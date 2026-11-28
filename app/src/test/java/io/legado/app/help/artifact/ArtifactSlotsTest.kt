@@ -8,15 +8,15 @@ import org.junit.Test
 /**
  * P06 名物槽装配登记表纯 JVM 验收（只用 org.junit + kotlin stdlib，不依赖 Android / Compose / 资源）。
  *
- * 覆盖：十七类装配完整性（每类要么既有槽承接、要么显式登记 EntityProvider）、既有槽三类不进实体链、
- * 其余十四类走通用入口、典故不挂名物表、映射单源无重复键。
+ * 覆盖：十八类装配完整性（每类要么既有槽承接、要么显式登记 EntityProvider）、既有槽三类不进实体链、
+ * 其余十五类走通用入口、典故不挂名物表、映射单源无重复键。
  */
 class ArtifactSlotsTest {
 
     @Test
-    fun `十七类每类都有唯一装配登记`() {
-        assertEquals(17, ArtifactCategory.entries.size)
-        assertEquals(17, ArtifactSlots.byCategory.size)
+    fun `十八类每类都有唯一装配登记`() {
+        assertEquals(18, ArtifactCategory.entries.size)
+        assertEquals(18, ArtifactSlots.byCategory.size)
         assertEquals(ArtifactCategory.entries.size, ArtifactSlots.byCategory.size)
         ArtifactCategory.entries.forEach { category ->
             val slot = ArtifactSlots.slotOf(category)
@@ -40,8 +40,8 @@ class ArtifactSlotsTest {
     }
 
     @Test
-    fun `其余十四类走通用实体提供者且类型非空`() {
-        assertEquals(14, ArtifactSlots.entitySlots.size)
+    fun `其余十五类走通用实体提供者且类型非空`() {
+        assertEquals(15, ArtifactSlots.entitySlots.size)
         ArtifactSlots.entitySlots.forEach { slot ->
             assertEquals(ArtifactRoute.ENTITY_PROVIDER, slot.route)
             assertTrue(!slot.schemaType.isNullOrBlank())
@@ -81,5 +81,17 @@ class ArtifactSlotsTest {
         assertEquals("landscape", landscape.schemaTable)
         assertEquals("mountain", landscape.schemaType)
         assertEquals(ArtifactSlots.SLOT_PLACE, ArtifactSlots.slotOf(ArtifactCategory.PLACE).existingSlot)
+    }
+
+    @Test
+    fun `deity神仙槽登记走实体链且可被气泡适配层遍历到`() {
+        val deity = ArtifactSlots.slotOf(ArtifactCategory.DEITY)
+        assertEquals(ArtifactRoute.ENTITY_PROVIDER, deity.route)
+        assertEquals("deity", deity.schemaTable)
+        assertEquals("deity", deity.schemaType)
+        assertNull(deity.existingSlot)
+        assertTrue(deity.basis.isNotBlank())
+        // W5 漏接则 ArtifactBubbleProvider.kt:41 只遍历 entitySlots，deity 永不被查询。
+        assertTrue(ArtifactSlots.entitySlots.any { it.category == ArtifactCategory.DEITY })
     }
 }

@@ -5,7 +5,7 @@ import io.legado.app.help.bubble.contract.BubbleContent
 /**
  * D16 通用 [EntityProvider] 空数据实现（本单只落接口 + 空实现，不接解析链、不造真实数据）。
  *
- * 覆盖全部十七类：无论命中哪一类、type 已知或未知、anchor 是否带年份，都回退到
+ * 覆盖全部十八类：无论命中哪一类、type 已知或未知、anchor 是否带年份，都回退到
  * [ArtifactFallback] 的结构完整气泡；不返回 null、不抛异常、不读网络、不读本地文件。
  *
  * 真实数据源（PlantProvider 800 / AnimalProvider 600 / MedicineProvider 1800 /
@@ -22,15 +22,16 @@ class EmptyEntityProvider : EntityProvider {
     }
 
     /**
-     * 按类别直查的兜底入口，供十七类逐类验收与后续真实 Provider 对齐签名。
+     * 按类别直查的兜底入口，供十八类逐类验收与后续真实 Provider 对齐签名。
      * 空实现同样返回结构完整的未命中气泡。
      */
     fun queryByCategory(name: String, category: ArtifactCategory, anchor: Any?): BubbleContent =
         ArtifactFallback.notFound(name, category, FallbackState.NO_DATA).content
 
     /**
-     * 由 schema type 反查类别；type 属于新表但无对应十七类条目（如 vehicle/seal/jade/armor），
+     * 由 schema type 反查类别；type 属于新表但无对应十八类条目（如 vehicle/seal/jade/armor），
      * 或表名 / type 未知时返回 null，走通用兜底，不抛异常。
+     * deity 表 wire 与四体系 type 同归 DEITY；四体系分流不另造类别。
      */
     private fun categoryForType(type: String): ArtifactCategory? = when (type) {
         // 既有表名（09:24）：装配层以表名作 type 透传时保留类别保真度，不一律退化为 Kind.WORD。
@@ -50,6 +51,8 @@ class EmptyEntityProvider : EntityProvider {
         "star", "constellation", "planet", "asterism", "calendar_term" -> ArtifactCategory.ASTRONOMY
         "wine", "tea", "dish", "snack", "ingredient" -> ArtifactCategory.FOOD
         "mountain", "river", "lake", "sea", "waterfall", "cave", "boundary" -> ArtifactCategory.LANDSCAPE
+        // deity 表 wire + 四体系 type（state_cult 国家祀典 / myth 上古神话 / taoist 道教 / folk 民间）同归神仙类。
+        "deity", "state_cult", "myth", "taoist", "folk" -> ArtifactCategory.DEITY
         else -> null
     }
 }

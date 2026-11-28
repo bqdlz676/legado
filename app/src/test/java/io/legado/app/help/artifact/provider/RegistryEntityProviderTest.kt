@@ -181,4 +181,48 @@ class RegistryEntityProviderTest {
         assertNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
     }
+
+    @Test
+    fun `deity四体系type各命中本体系条目且详情动作类别为deity`() {
+        val provider = RegistryEntityProvider()
+        // 四体系 wire 分流：各取本体系一条种子名查询，均应命中 deity 登记。
+        val bySystem = mapOf(
+            "state_cult" to "昊天上帝",
+            "myth" to "东皇太一",
+            "taoist" to "天官",
+            "folk" to "城隍",
+        )
+        bySystem.forEach { (type, name) ->
+            val hit = provider.query(name, type, null)
+            assertTrue("$type 应命中 deity 条目「$name」", hit.source != MISSING_SOURCE)
+            assertEquals(name, hit.token)
+        }
+        // 一级跳转动作：artifactId 为 deity 条目 id，动作类别固定 "deity"，不带四体系 wire。
+        val content = provider.query("昊天上帝", "state_cult", null)
+        val openArtifact = content.actions.filterIsInstance<Action.OpenArtifact>()
+        assertEquals(1, openArtifact.size)
+        assertEquals("deity-01", openArtifact.first().artifactId)
+        assertEquals("deity", openArtifact.first().type)
+    }
+
+    @Test
+    fun `deity骨架条目body留空时气泡兜底headline或name不出空气泡`() {
+        val provider = RegistryEntityProvider()
+        // C/D 骨架 duty/body/detail 空；气泡 body 兜底到 headline，再兜底到条目名，不得出空气泡。
+        listOf("天官" to "taoist", "城隍" to "folk").forEach { (name, type) ->
+            val content = provider.query(name, type, null)
+            assertTrue(content.source != MISSING_SOURCE)
+            assertTrue("骨架条目「$name」气泡 body 不得为空", content.body.isNotBlank())
+            assertTrue(content.body == content.headline || content.body == content.token)
+        }
+    }
+
+    @Test
+    fun `deity未知type查询走未收录兜底不串到别的类`() {
+        val provider = RegistryEntityProvider()
+        val miss = provider.query("昊天上帝", "no_such_type", null)
+        assertNotNull(miss)
+        assertEquals(MISSING_SOURCE, miss.source)
+        assertTrue(miss.actions.isEmpty())
+    }
 }

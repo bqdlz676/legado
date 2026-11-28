@@ -1,7 +1,7 @@
 package io.legado.app.help.artifact
 
 /**
- * D16 十七类 → 气泡槽位的唯一装配登记表（P06 单源）。
+ * D16 十八类 → 气泡槽位的唯一装配登记表（P06 单源；末项 deity 为 N-020 第 18 类扩项）。
  *
  * 为什么只有这一处定义：09:31 冻结「D1/D2/D3 走原 Provider 路径不双轨」；人物 / 地名 / 典故
  * 已被既有槽位承接，适配层不得对这三类二次出气泡；其余类别由通用 [EntityProvider] 泛化
@@ -22,7 +22,7 @@ enum class ArtifactRoute {
 /**
  * 单条类槽登记。
  *
- * @param category    十七类条目（[ArtifactCategory]）。
+ * @param category    十八类条目（[ArtifactCategory]）。
  * @param route       承接路由：既有槽 or 通用实体入口。
  * @param schemaTable 落库 schema 表名（既有表或新表）；典故冲突裁决回填前为 null。
  * @param schemaType  传给 [EntityProvider.query] 的代表 type；多子类别时取首项，全量子类见 [ArtifactSchema]。
@@ -191,9 +191,18 @@ object ArtifactSlots {
             existingSlot = null,
             basis = "09:23/37 独立 landscape 表；山川坐标归 LandscapeStore，城邑归 PlaceStore，两域不混",
         ),
+        ArtifactSlot(
+            category = ArtifactCategory.DEITY,
+            route = ArtifactRoute.ENTITY_PROVIDER,
+            schemaTable = "deity",
+            schemaType = "deity",
+            existingSlot = null,
+            // W5 漏接则 ArtifactBubbleProvider.kt:41 只遍历 entitySlots，deity 永不被查询（静默缺口）。
+            basis = "N-020 第 18 类 deity 独立表；通用 EntityProvider 承接；四体系 state_cult/myth/taoist/folk 见 ArtifactSchema DEITY",
+        ),
     )
 
-    /** 十七类 → 槽位登记；键唯一，装配完整性与单源断言以此为准。 */
+    /** 十八类 → 槽位登记；键唯一，装配完整性与单源断言以此为准。 */
     val byCategory: Map<ArtifactCategory, ArtifactSlot> = ALL.associateBy { it.category }
 
     /** 走通用 EntityProvider 的类别；适配层只遍历这一组，其余类别不重复查询。 */
@@ -202,6 +211,6 @@ object ArtifactSlots {
     /** 既有槽承接的类别；适配层禁止对这三组二次出气泡，防双轨。 */
     val existingSlots: List<ArtifactSlot> = ALL.filter { it.route == ArtifactRoute.EXISTING_SLOT }
 
-    /** 按类别取登记；十七类之外的未知类别调用方应先走 [ArtifactCategory.byWire] 判空。 */
+    /** 按类别取登记；十八类之外的未知类别调用方应先走 [ArtifactCategory.byWire] 判空。 */
     fun slotOf(category: ArtifactCategory): ArtifactSlot = byCategory.getValue(category)
 }

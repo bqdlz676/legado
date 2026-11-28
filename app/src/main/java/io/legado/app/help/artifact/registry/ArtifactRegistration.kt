@@ -5,7 +5,7 @@ import io.legado.app.help.artifact.ArtifactRoute
 import io.legado.app.help.bubble.contract.Kind
 
 /**
- * D16 十七类注册表单条登记（F-07 定稿名单，`docs/口径冻结-2026-11-24-15点后.md:20`）。
+ * D16 十八类注册表单条登记（F-07 定稿名单，`docs/口径冻结-2026-11-24-15点后.md:20`；末项 deity 为 N-020 扩项）。
  *
  * 为什么一类一条、字段封闭在此：09:13「加新类别只加数据表，不改 Provider/UI」——
  * 新增类别时只在 [ArtifactRegistry] 追加一条本登记，路由、懒加载、来源许可都随条目自带，

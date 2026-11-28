@@ -4,8 +4,8 @@ import io.legado.app.help.artifact.ArtifactCategory
 import io.legado.app.help.artifact.ArtifactRoute
 
 /**
- * D16 十七类注册表（唯一单源；F-07 定稿名单，`docs/口径冻结-2026-11-24-15点后.md:20`；
- * 原文 09:11 / 09:13 / 09:68 / 09:72 / 09:75）。
+ * D16 十八类注册表（唯一单源；F-07 定稿名单，`docs/口径冻结-2026-11-24-15点后.md:20`；
+ * 原文 09:11 / 09:13 / 09:68 / 09:72 / 09:75；第 18 类 deity 经甲案裁决放行）。
  *
  * 为什么注册表与 Provider 分离：加新类别只在此追加一条 [ArtifactRegistration]，
  * 不改 Provider 路由代码、不改 UI（09:13）；Provider 只读本表做路由，不内嵌类清单。
@@ -22,7 +22,7 @@ object ArtifactRegistry {
     private const val PD_SYNTH = "公版古籍辑录（著作权过期）；种子为公版合成口径，全量许可归数据片逐源登记"
     private const val PD_CC = "公版古籍辑录；第三方历史条目按原条目 CC BY-SA 标注；种子为公版合成口径"
 
-    /** 十七类登记，顺序照抄 F-07 定稿名单，序号仅为清点。 */
+    /** 十八类登记，顺序照抄 F-07 定稿名单；末项 deity 为 N-020 第 18 类扩项，序号仅为清点。 */
     val REGISTRATIONS: List<ArtifactRegistration> = listOf(
         ArtifactRegistration(
             id = "person",
@@ -244,6 +244,19 @@ object ArtifactRegistry {
             route = ArtifactRoute.ENTITY_PROVIDER,
             category = ArtifactCategory.LANDSCAPE,
             basis = "09:23/37 独立 landscape 表；山川坐标归 LandscapeStore，城邑归 PlaceStore 两域不混",
+        ),
+        ArtifactRegistration(
+            id = "deity",
+            displayName = "神仙",
+            schemaTable = "deity",
+            schemaTypes = listOf("state_cult", "myth", "taoist", "folk"),
+            assetPath = "artifact/seed/deity.json",
+            lazy = false,
+            source = "N-020 神仙体系，46 条 A27/B12/C4/D3，五帝五神 10 名；A/B 出库内公版古籍辑录，C/D 7 条骨架待外部公版回源",
+            license = "公版古籍辑录；C/D 7 条骨架未登许可台账，licenseRegistered=false 不进全量；种子为公版合成口径，全量许可归数据片逐源登记",
+            route = ArtifactRoute.ENTITY_PROVIDER,
+            category = ArtifactCategory.DEITY,
+            basis = "N-020 神仙体系 46 条（国家祀典 27 / 上古神话 12 / 道教 4 / 民间 3），五帝五神 10 名含在 A 组 18–27；甲案裁决放行第 18 类；复用通用 EntityProvider，不新 Provider、不进 person 表、不建第二张神表",
         ),
     )
 

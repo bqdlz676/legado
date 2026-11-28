@@ -13,7 +13,7 @@ import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.contract.BubbleContent
 
 /**
- * D16 通用 [EntityProvider] 注册表路由实现（本片第 2 片：十七类注册 + 路由 + 懒加载 + 种子）。
+ * D16 通用 [EntityProvider] 注册表路由实现（本片第 2 片：十八类注册 + 路由 + 懒加载 + 种子）。
  *
  * 职责链（每一步都有兜底，绝不抛异常到 UI、绝不返回 null）：
  *  1. 注册表路由：type / id 经 [ArtifactRegistry.byType] 反查登记；查不到 → 「未收录」气泡。
@@ -104,17 +104,21 @@ class RegistryEntityProvider(
         suspected: Boolean,
     ): BubbleContent {
         val actions = mutableListOf<Action>()
-        // 一级跳转挂点：名物详情 Sheet。
-        actions.add(Action.OpenArtifact(entry.id, registration.schemaType ?: entry.type))
+        // 一级跳转挂点：名物详情 Sheet。既有十七类保持原口径（注册代表 type，缺省回落条目 type）；
+        // deity 条目自身 type 是四体系 wire（state_cult/myth/taoist/folk），不用于动作类别，动作类别固定 "deity"。
+        val actionType = if (registration.id == "deity") "deity" else (registration.schemaType ?: entry.type)
+        actions.add(Action.OpenArtifact(entry.id, actionType))
         // 二级跳转挂点：有关联地名才挂地图；无地名不造占位地图按钮。
         entry.relatedPlaceId?.let { placeId ->
             actions.add(Action.OpenMap(placeId))
         }
 
+        // 气泡 body 不得为空：C/D 骨架条目 body 留空待回源，兜底到 headline，再兜底到条目名；detail 允许空（不点 Sheet 无内容）。
+        val fallbackBody = entry.body.ifBlank { entry.headline.ifBlank { entry.name } }
         val body = if (suspected) {
-            "${entry.body}（同名多条，取首条，疑似待核）"
+            "$fallbackBody（同名多条，取首条，疑似待核）"
         } else {
-            entry.body
+            fallbackBody
         }
 
         return BubbleContent(

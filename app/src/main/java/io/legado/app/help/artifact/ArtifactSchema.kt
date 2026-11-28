@@ -6,7 +6,8 @@ package io.legado.app.help.artifact
  * 本文件只落「表结构 + type 取值清单」，不造真实数据；草木 800 / 鸟兽 600 /
  * 药名 1800 / 山川 300+ 等数据量级由后续数据源单填充，本层不下载、不内置样例条目。
  *
- * 五张新表 type 取值与 09:19-24 逐字一致，顺序照抄原文，便于 grep 回证。
+ * 前五张新表 type 取值与 09:19-24 逐字一致，顺序照抄原文，便于 grep 回证；
+ * deity 表为 N-020 第 18 类扩项，四体系 type 经甲案裁决放行。
  */
 data class SchemaTable(
     /** 表名（落库 / 回传字面值）。 */
@@ -54,8 +55,17 @@ object ArtifactSchema {
         types = listOf("mountain", "river", "lake", "sea", "waterfall", "cave", "boundary"),
     )
 
-    /** 本单新建的五张表。 */
-    val NEW_TABLES: List<SchemaTable> = listOf(ARTIFACT, ARCHITECTURE, ASTRONOMY, FOOD, LANDSCAPE)
+    /**
+     * `deity`（神仙，N-020 第 18 类）；type 为四体系 wire：state_cult 国家祀典 /
+     * myth 上古神话 / taoist 道教神谱 / folk 民间神祇。独立成表，不混 artifact，不进 person 库。
+     */
+    val DEITY: SchemaTable = SchemaTable(
+        name = "deity",
+        types = listOf("state_cult", "myth", "taoist", "folk"),
+    )
+
+    /** 本单新建的六张表。 */
+    val NEW_TABLES: List<SchemaTable> = listOf(ARTIFACT, ARCHITECTURE, ASTRONOMY, FOOD, LANDSCAPE, DEITY)
 
     /**
      * 既有表（09:24）：person+person_alias、place+place_name、plant、animal、medicine。

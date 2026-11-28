@@ -1,11 +1,13 @@
 package io.legado.app.help.artifact.entry
 
+import io.legado.app.help.person.ConfidenceTier
+
 /**
  * D16 名物条目（注册表路由命中后的最小数据载体）。
  *
  * 为什么字段收敛在「气泡壳 + 详情挂点」两层：09:73 最小共同气泡字段——气泡壳只放名称 +
  * 一句话，完整释义进半屏 Sheet；本类的 [body] 供气泡壳，[detail] 供后续详情 Sheet，
- * 十七类共用同一结构，不为某一类另扩字段。
+ * 十八类共用同一基础结构；deity 专属字段以默认值形参挂在尾部，不为旧类另扩必传字段。
  *
  * 纯 JVM 数据类：不 import Android / Compose 类型，普通 JVM 单测可直接构造断言。
  *
@@ -24,6 +26,25 @@ package io.legado.app.help.artifact.entry
  *                            供后续「相关名物 → 详情 Sheet」一级跳转展开，本片只留挂点。
  * @param longitude           经度；山川坐标归 D16 landscape 域，城邑坐标归 D3 place 域（09:37）。
  * @param latitude            纬度；不可考为 null，不猜值。
+ *
+ * 以下为第 18 类 deity（神仙）专属扩展形参，全部带默认值：既有十七类 61 个构造点不传这些形参，
+ * 零改动编译通过；非 deity 条目保持默认口径，不替条目猜体系 / 职司 / 分层（裁决 N-020 deity 字段类型口径）。
+ * @param system              神祇体系 wire，钉死小写四值 `state_cult / myth / taoist / folk`；非 deity 条目为 null。
+ * @param duty                职司一句话，独立结构化承载；与 [body] 分工：body 放引文 / 语境短述，职司不双写。
+ * @param originCitation      出处篇卷（公版书名 + 篇名）；非 deity 条目留空串。
+ * @param sourceAnchor        库内回源锚点（形如 `礼记.txt:875`）；外部公版 / 骨架条目为 null。
+ * @param licenseRegistered   许可登记闸：外部公版典籍先登许可台账才置 true；骨架池条目为 false。
+ * @param parentId            从属神祇条目 id（如句芒 → 大皞）；不与目录树父子节点混读。
+ * @param relations           同列 / 配祀 / 从属文字注记列表；不强行建图。
+ * @param variantNote         诸说并存标注；只列异说，不写取舍结论。
+ * @param disambiguation      同名消歧注记（后土 / 土地 / 东君等同名异轨条目分立说明）。
+ * @param tier                置信分层，复用人物库 [ConfidenceTier]；孤证 / 骨架兜底 L3，不另造 DeityTier。
+ * @param proofread           校核标记；口径同人物库「confidence 管可靠性、proofread 管校没校过」两轴分离。
+ * @param reviewTag           三源展示标注（待校 / 待考·来源冲突）；null 不标。
+ * @param wuxing              五行（木 / 火 / 土 / 金 / 水）；道相五行筛神键，无归属置 null。
+ * @param direction           方位（东 / 南 / 中 / 西 / 北）；五方锚点筛神键，不造第六锚点。
+ * @param yueLingMonth        月令月次（孟春 / 仲春 … 中央土）；节气盘筛神键，与月令全谱表同值。
+ * @param guardianStar        所司星宿名，回链既有 astronomy 星宿条目；不新建星宿条目，无对应置 null。
  */
 data class ArtifactEntry(
     val id: String,
@@ -38,4 +59,21 @@ data class ArtifactEntry(
     val relatedArtifactIds: List<String>,
     val longitude: Double?,
     val latitude: Double?,
+    // ---- deity（第 18 类）专属扩展，默认值兜底；既有十七类构造点不传 ----
+    val system: String? = null,
+    val duty: String = "",
+    val originCitation: String = "",
+    val sourceAnchor: String? = null,
+    val licenseRegistered: Boolean = false,
+    val parentId: String? = null,
+    val relations: List<String> = emptyList(),
+    val variantNote: String? = null,
+    val disambiguation: String? = null,
+    val tier: ConfidenceTier = ConfidenceTier.L3,
+    val proofread: Boolean = false,
+    val reviewTag: String? = null,
+    val wuxing: String? = null,
+    val direction: String? = null,
+    val yueLingMonth: String? = null,
+    val guardianStar: String? = null,
 )

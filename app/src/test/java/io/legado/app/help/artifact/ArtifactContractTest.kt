@@ -16,14 +16,14 @@ import org.junit.Test
  * D16 名物库契约层纯 JVM 验收（只用 org.junit + java.*，不依赖 Android / Compose / 资源）。
  *
  * 对照锚点卡 `docs/锚点/D16-名物库.md` §三判据 1-4 与 §四兜底边界四条：
- * 十七类计数与逐字、schema 表名与 type 合法性、空数据回退字段齐全、同名多候选、
+ * 十八类计数与逐字、schema 表名与 type 合法性、空数据回退字段齐全、同名多候选、
  * 未知 type 兜底、landscape 不落 artifact、断网缓存未命中标记、缺年份不过滤、分域 Store 分立。
  */
 class ArtifactContractTest {
 
     @Test
-    fun `十七类枚举清点为十七项`() {
-        assertEquals(17, ArtifactCategory.entries.size)
+    fun `十八类枚举清点为十八项`() {
+        assertEquals(18, ArtifactCategory.entries.size)
     }
 
     @Test
@@ -31,15 +31,15 @@ class ArtifactContractTest {
         val expected = listOf(
             "人物", "地名", "草木", "鸟兽", "药名", "名剑", "名马", "名寺(古刹)", "名道观",
             "名楼(台阁)", "名琴(乐器)", "名鼎(礼器)", "星宿(天文)", "名酒(名食)",
-            "名锦(名瓷/服饰)", "典故", "山川风物",
+            "名锦(名瓷/服饰)", "典故", "山川风物", "神仙",
         )
         assertEquals(expected, ArtifactCategory.WIRES)
     }
 
     @Test
-    fun `五张新表名与type取值逐字一致`() {
+    fun `六张新表名与type取值逐字一致`() {
         val byName = ArtifactSchema.NEW_TABLES.associateBy { it.name }
-        assertEquals(5, byName.size)
+        assertEquals(6, byName.size)
         assertEquals(
             listOf("sword", "horse", "instrument", "vessel", "textile", "vehicle", "seal", "jade", "armor"),
             byName.getValue("artifact").types,
@@ -60,15 +60,24 @@ class ArtifactContractTest {
             listOf("mountain", "river", "lake", "sea", "waterfall", "cave", "boundary"),
             byName.getValue("landscape").types,
         )
+        assertEquals(
+            listOf("state_cult", "myth", "taoist", "folk"),
+            byName.getValue("deity").types,
+        )
     }
 
     @Test
     fun `合法type通过校验未知type返回false`() {
         assertTrue(ArtifactSchema.isValidType("artifact", "sword"))
         assertTrue(ArtifactSchema.isValidType("landscape", "river"))
+        assertTrue(ArtifactSchema.isValidType("deity", "state_cult"))
+        assertTrue(ArtifactSchema.isValidType("deity", "myth"))
+        assertTrue(ArtifactSchema.isValidType("deity", "taoist"))
+        assertTrue(ArtifactSchema.isValidType("deity", "folk"))
         assertFalse(ArtifactSchema.isValidType("artifact", "river"))
         assertFalse(ArtifactSchema.isValidType("no_such_table", "sword"))
         assertFalse(ArtifactSchema.isValidType("food", "no_such_type"))
+        assertFalse(ArtifactSchema.isValidType("deity", "no_such_system"))
     }
 
     @Test
@@ -88,7 +97,7 @@ class ArtifactContractTest {
     }
 
     @Test
-    fun `空实现覆盖全部十七类均返回完整未命中气泡`() {
+    fun `空实现覆盖全部十八类均返回完整未命中气泡`() {
         val provider = EmptyEntityProvider()
         ArtifactCategory.entries.forEach { category ->
             val content = provider.queryByCategory("测试名", category, null)

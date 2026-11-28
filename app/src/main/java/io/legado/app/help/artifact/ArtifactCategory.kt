@@ -3,15 +3,16 @@ package io.legado.app.help.artifact
 import io.legado.app.help.bubble.contract.Kind
 
 /**
- * D16 名物库十七类枚举（锚点卡 `docs/锚点/D16-名物库.md` §二参数表；
+ * D16 名物库十八类枚举（锚点卡 `docs/锚点/D16-名物库.md` §二参数表；
  * 原文 `docs/落文-原文/落文-原文-09-名物库完整方案.md:11`）。
  *
  * 为什么 [wire] 持中文原文字面值：类别名必须与 09:11 逐字一致，不另造英文对外暴露；
- * 序号仅为清点用途，类别名不许改写、不许增删（判据三-1）。
+ * 序号仅为清点用途。第 18 项 [DEITY] 为 N-020 神仙体系扩项，经甲案裁决
+ * （`docs/裁决-D16第18类甲案-主控代拍板-2026-11-29.md`）放行，不删旧项、不改旧 wire。
  *
  * 冲突待裁（不擅裁）：[ALLUSION]「典故」在 09:11 被列入十七类；而
  * `docs/问题清单.md` D16 行按 F-07 剔除典故（典故属 Allusion Provider）。
- * 本枚举按锚点卡逐字保留 17 项，冲突出处写在条目注释里，裁决回填前不做并类或拆类。
+ * 本枚举按锚点卡逐字保留该项，冲突出处写在条目注释里，裁决回填前不做并类或拆类。
  */
 enum class ArtifactCategory(
     /** 中文类别名，与 09:11 逐字对齐。 */
@@ -75,11 +76,14 @@ enum class ArtifactCategory(
 
     /** 17 山川风物（独立 landscape 表，不混 artifact；09:23/37）。 */
     LANDSCAPE("山川风物", "landscape", Kind.WORD),
+
+    /** 18 神仙（deity 独立表；N-020 第 18 类扩项，甲案裁决放行；四体系 state_cult/myth/taoist/folk）。 */
+    DEITY("神仙", "deity", Kind.WORD),
     ;
 
     companion object {
 
-        /** 十七类逐字 wire 列表，供清点与单测逐字对照。 */
+        /** 十八类逐字 wire 列表，供清点与单测逐字对照。 */
         val WIRES: List<String> = entries.map { it.wire }
 
         /** 按中文类别名反查；未登记返回 null（未知类别走兜底，不抛异常）。 */
