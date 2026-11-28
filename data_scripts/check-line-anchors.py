@@ -47,7 +47,7 @@ ALLOW_REL = 'docs/.line-anchors-allow.txt'
 # 键 = 引用文档|级别|目标文件|书写锚点，锚点被改到别处即视为新键，不给位置型后门。
 BASELINE_REL = 'data_scripts/line-anchors-baseline.json'
 # 按既有惯例排除：原始切片（规格来源不是报告）、锚点卡（设计件）、原文转储（逐字底稿）。
-EXCLUDE_DIRS = {'落文-规格切片', '锚点', '落文-原文'}
+EXCLUDE_DIRS = {'落文-规格切片', '锚点', '落文-原文', '落文-原始'}
 EXTS = r'(?:kt|md|py|sh|xml|json|yml|yaml|gradle|txt)'
 
 FULL_ANCHOR_RE = re.compile(
