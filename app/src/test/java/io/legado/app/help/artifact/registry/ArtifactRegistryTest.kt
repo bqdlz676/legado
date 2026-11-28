@@ -66,6 +66,9 @@ class ArtifactRegistryTest {
                 "${registration.id} 种子数应在 3~5 条之间，实际 ${seeds.size}",
                 seeds.size in 3..5,
             )
+            // 既有表（plant/animal/medicine 等）不在 NEW_TABLES 清单内，isValidType 只对新表生效；
+            // 既有表改按「type 归属本登记 schemaTypes」断言，避免把既有表误判为非法 type。
+            val newTableNames = ArtifactSchema.NEW_TABLES.map { it.name }
             seeds.forEach { entry ->
                 assertTrue(entry.id.isNotBlank())
                 assertTrue(entry.name.isNotBlank())
@@ -74,9 +77,14 @@ class ArtifactRegistryTest {
                 assertTrue(entry.body.isNotBlank())
                 assertTrue(entry.detail.isNotBlank())
                 assertTrue(entry.source.isNotBlank())
+                val typeLegal = if (registration.schemaTable in newTableNames) {
+                    ArtifactSchema.isValidType(registration.schemaTable, entry.type)
+                } else {
+                    entry.type in registration.schemaTypes
+                }
                 assertTrue(
                     "${registration.id} 条目 type「${entry.type}」不在 ${registration.schemaTable} 合法清单",
-                    ArtifactSchema.isValidType(registration.schemaTable, entry.type),
+                    typeLegal,
                 )
             }
         }
