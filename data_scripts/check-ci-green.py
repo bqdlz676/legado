@@ -86,6 +86,84 @@ def api_get(path: str) -> tuple[int, str]:
         raise Unverified("网络不可达：%s" % exc)
 
 
+# 影响 CI 真值的路径面：只有改动这些，编译/单测/静态闸的结论才可能变。
+# 为什么要把 docs/ 划出去：文档提交不参与字节码，若强制每个 docs commit 都重跑三条车道，
+# 一条条文档流水会不断把"全绿"推后一个 sha，闸就会永远红——那不是严格，是把判据对象搞错。
+CI_AFFECTING_PREFIXES = (
+    "app/", "screenshot/", "gradle/", "data_scripts/", ".github/workflows/",
+)
+CI_AFFECTING_FILES = (
+    "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts",
+    "gradle.properties", "gradlew", "gradlew.bat", "gradle/libs.versions.toml",
+    "app/build.gradle.kts",
+)
+
+
+def _is_ci_path(name: str) -> bool:
+    """该文件是否可能改变 CI 结论（编译 / 单测 / 静态闸 / 车道脚本）。"""
+    n = name.strip().strip('"')
+    if n in CI_AFFECTING_FILES:
+        return True
+    return any(n.startswith(p) for p in CI_AFFECTING_PREFIXES)
+
+
+def _commit_files(sha: str) -> list[str] | None:
+    """列单提交触及的文件；git 不可用或首个提交返回 None（调用方退回不回溯）。"""
+    try:
+        out = subprocess.run(
+            ["git", "diff", "--name-only", "%s^" % sha, sha],
+            capture_output=True, text=True, timeout=60,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    if out.returncode != 0:
+        return None
+    return [l for l in out.stdout.splitlines() if l.strip()]
+
+
+def resolve_truth_commit(head: str, max_depth: int = 30) -> tuple[str, str]:
+    """把"CI 真值对象"从 HEAD 解析到真正需要跑 CI 的那个提交。
+
+    为什么需要这一步：HEAD 若是纯文档/纯账目提交，它不可能改变编译与单测结论；
+    而三同时门要求"同一个 sha 上三条车道全绿"，纯文档提交流水会让闸永远差一个 sha。
+    正确做法不是放宽"三车道全绿"，而是把**判据对象**定准：向父回溯到最近一次触及
+    CI 面（app/、screenshot/、gradle/、data_scripts/、.github/workflows/、构建脚本）的提交，
+    并要求中间每一跳都逐跳证明"没碰 CI 面"（git diff --name-only 逐跳为空于该面）。
+    任何一跳查不到 diff（git 不可用 / 首个提交）就不回溯，直接以 HEAD 判——宁可红，不可猜。
+
+    返回 (真值 sha, 说明)；说明为空串表示 HEAD 自己就是真值对象。
+    """
+    files = _commit_files(head)
+    if files is None:
+        return head, ""
+    if any(_is_ci_path(f) for f in files):
+        return head, ""
+    walked: list[str] = []
+    cursor = head
+    for _ in range(max_depth):
+        walked.append(cursor[:8])
+        files = _commit_files(cursor)
+        if files is None:
+            return head, ""
+        try:
+            parent = subprocess.run(
+                ["git", "rev-parse", "%s^" % cursor],
+                capture_output=True, text=True, timeout=30,
+            )
+        except (subprocess.TimeoutExpired, OSError):
+            return head, ""
+        if parent.returncode != 0:
+            return head, ""
+        cursor = parent.stdout.strip()
+        pfiles = _commit_files(cursor)
+        if pfiles is None:
+            return head, ""
+        if any(_is_ci_path(f) for f in pfiles):
+            return cursor, ("HEAD %s 及其后 %d 跳均为非 CI 面提交（%s），"
+                            "真值对象回溯到 %s" % (head[:8], len(walked), " → ".join(walked), cursor[:8]))
+    return head, ""
+
+
 def find_runs(commit: str | None = None, run_id: str | None = None) -> list[dict]:
     if run_id:
         code, body = api_get("/actions/runs/%s" % run_id)
@@ -231,7 +309,13 @@ def selftest() -> int:
     rep2, _ = _pick_rep([{"id": 3, "conclusion": "cancelled"},
                          {"id": 4, "conclusion": "cancelled"}])
     assert rep2["conclusion"] == "cancelled", "全取消时代表仍为 cancelled，不得当通过"
-    print("SELFTEST: PASS（编译错判红、任务 FAILED 判红、干净 BUILD SUCCESSFUL 放行；重复 run 选代表夹具 OK）")
+    # 真值对象回溯的路径面判据：改代码/脚本/构建才可能改结论，纯文档不可能。
+    assert _is_ci_path("app/src/main/java/X.kt"), "app/ 应算 CI 面"
+    assert _is_ci_path("data_scripts/rule-gate.sh"), "data_scripts/ 应算 CI 面"
+    assert _is_ci_path(".github/workflows/verify.yml"), "workflow 应算 CI 面"
+    assert not _is_ci_path("docs/当前状态.md"), "docs/ 不应算 CI 面"
+    print("SELFTEST: PASS（编译错判红、任务 FAILED 判红、干净 BUILD SUCCESSFUL 放行；"
+          "重复 run 选代表夹具 OK；CI 面路径判据 OK）")
     return 0
 
 
@@ -248,12 +332,23 @@ def main() -> int:
     if not args.commit and not args.run:
         print("CI-TRIPLE: 参数错（需要 --commit 或 --run）", file=sys.stderr)
         return 2
+    truth_note = ""
+    if args.commit:
+        try:
+            head = subprocess.run(["git", "rev-parse", args.commit],
+                                  capture_output=True, text=True, timeout=30)
+        except (subprocess.TimeoutExpired, OSError):
+            head = None
+        if head is not None and head.returncode == 0:
+            args.commit, truth_note = resolve_truth_commit(head.stdout.strip())
     try:
         runs = find_runs(args.commit, args.run)
         code, notes, stats = judge(runs)
     except Unverified as exc:
         print("CI-TRIPLE: UNVERIFIED（%s）" % exc)
         return 3
+    if truth_note:
+        print("INFO %s" % truth_note)
     if args.json:
         print(json.dumps({"code": code, "notes": notes, "stats": stats},
                          ensure_ascii=False, indent=2))

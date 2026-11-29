@@ -83,7 +83,9 @@ def render(items, heading, who, n_sec):
         if g != cur:
             cur = g
             out += ['### %s.%s %s（总纲 %s 段）' % (n_sec, g, GROUPS.get(g, g), g), '']
-        out += ['#### %s（总纲 :%d）' % (code, ln), '', block, '']
+        # 生成侧直接写全路径锚点：裸行号会被锚点闸按"上文最近文件"猜归属，
+        # 曾把 `（总纲 :117）` 猜成 `docs/机制-验收代理必读.md:117`（该文件仅 114 行）判越界 82 条。
+        out += ['#### %s（docs/落文-规矩总纲.md:%d）' % (code, ln), '', block, '']
     out.append(END)
     return '\n'.join(out)
 
@@ -112,7 +114,13 @@ def parse_copy(path):
         return None
     items, cur, buf = [], None, []
     for line in block.splitlines():
-        m = re.match(r'^#### ?([A-Za-z0-9-]+)（总纲 :(\d+)）$', line.strip())
+        # 两种标题形态都要认：旧裸行号 `（总纲 :29）` 与全路径 `（docs/落文-规矩总纲.md:29）`。
+        # 为什么：裸行号在锚点闸 g62/g74 眼里没有文件名归属，会被就近猜成别的文件而误判越界；
+        # 规范化后的全路径形态必须同样可解析条号，否则改文档就把本闸打成"缺 110 条"的假红。
+        m = re.match(
+            r'^#### ?([A-Za-z0-9-]+)（(?:总纲 :|docs/落文-规矩总纲\.md:)(\d+)）$',
+            line.strip(),
+        )
         if m:
             if cur:
                 items.append((cur, '\n'.join(buf).strip()))
