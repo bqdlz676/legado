@@ -150,6 +150,22 @@ class RegistryEntityProviderTest {
     }
 
     @Test
+    fun `deity后土双挂别名与主名两条候选不被首条静默吞掉`() {
+        val provider = RegistryEntityProvider()
+        // deity-08 社神（别名「后土」）与 deity-25 五神·后土（主名「后土」）同名异轨；
+        // 两条都必须进 candidates，首条取种子序首位，另一条不得被 first-hit 静默丢弃。
+        val content = provider.query("后土", "deity", null)
+        assertTrue(content.source != MISSING_SOURCE)
+        assertEquals("社神", content.token)
+        assertEquals(2, content.candidates.size)
+        assertTrue(content.candidates.any { it.query.startsWith("社神") })
+        assertTrue(content.candidates.any { it.query == "后土" })
+        assertTrue(content.body.contains("疑似"))
+        val openArtifact = content.actions.filterIsInstance<Action.OpenArtifact>()
+        assertEquals("deity-08", openArtifact.first().artifactId)
+    }
+
+    @Test
     fun `实体链每类种子均可被本类type命中至少一条`() {
         val provider = RegistryEntityProvider()
         ArtifactRegistry.entityRegistrations.forEach { registration ->
