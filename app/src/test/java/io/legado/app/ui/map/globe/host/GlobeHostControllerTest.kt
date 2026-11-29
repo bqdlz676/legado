@@ -65,6 +65,17 @@ class GlobeHostControllerTest {
     }
 
     @Test
+    fun `登记星空素材缓存后星空域升混合地球域仍兜底`() {
+        val host = newHost(online = true)
+        host.markAssetCached(TextureKind.STAR_SKY, null)
+        val snapshot = host.frame(0.016, System.currentTimeMillis())
+        // 改坏推演：若分域未接线、聚合档位串到地球域，下面 degradation 断言先红；
+        // skyDegradation 跟随聚合则第二条红。
+        assertEquals(DegradationLevel.CACHED_MIX, snapshot.skyDegradation)
+        assertEquals(DegradationLevel.PROCEDURAL_ONLY, snapshot.degradation)
+    }
+
+    @Test
     fun `切换战役路线跟随且回合归零`() {
         val host = newHost()
         host.selectCampaign("alexander_east")

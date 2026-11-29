@@ -66,4 +66,16 @@ class SceneSnapshotTest {
         assertEquals(DegradationLevel.PROCEDURAL_ONLY, snapshot.skyDegradation)
         assertEquals(12, snapshot.fallbackResolutions.size)
     }
+
+    @Test
+    fun `缓存星空素材后星空域升混合地球域仍兜底`() {
+        val controller = GlobeController()
+        controller.markAssetCached(io.legado.app.ui.map.globe.offline.TextureKind.STAR_SKY, null)
+        val snapshot = controller.nextFrame(0.016, System.currentTimeMillis())
+        // 改坏推演：若装配把聚合档位写进 degradation，或星空缓存被跨域计入地球档，
+        // 下一行 skyDegradation 断言先红；地球域无真实纹理仍 PROCEDURAL_ONLY。
+        assertEquals(DegradationLevel.CACHED_MIX, snapshot.skyDegradation)
+        assertEquals(DegradationLevel.PROCEDURAL_ONLY, snapshot.degradation)
+        assertEquals(12, snapshot.fallbackResolutions.size)
+    }
 }
