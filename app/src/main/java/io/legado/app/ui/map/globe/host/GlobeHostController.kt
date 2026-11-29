@@ -60,6 +60,29 @@ class GlobeHostController(
 
     fun seekTurn(turn: Double) = controller.seekTurn(turn)
 
+    // ───────────────────── 道相反跳聚焦（§7.6 / §9.2）─────────────────────
+
+    /** 反跳聚焦标量；null = 普通地球仪进入，无定位键。 */
+    var cosmoFocus: CosmoFocus? = null
+        private set
+
+    /**
+     * 装配反跳聚焦：phase 非法 / 缺失回退 EARTH；deityId / cosmoAnchor 空白视为未带键。
+     * 只存标量，不持条目对象引用（§7.6.3）。
+     */
+    fun applyCosmoFocus(phase: String?, deityId: String?, cosmoAnchor: String?) {
+        val safePhase = if (phase in CosmoFocus.VALID_PHASES) {
+            phase ?: CosmoFocus.PHASE_EARTH
+        } else {
+            CosmoFocus.PHASE_EARTH
+        }
+        cosmoFocus = CosmoFocus(
+            phase = safePhase,
+            deityId = deityId?.takeIf { it.isNotBlank() },
+            cosmoAnchor = cosmoAnchor?.takeIf { it.isNotBlank() },
+        )
+    }
+
     // ───────────────────── 离线兜底 ─────────────────────
 
     fun setOnline(online: Boolean) = controller.setOnline(online)

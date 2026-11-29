@@ -91,4 +91,55 @@ class SearchHighlightTest {
         assertEquals("史记", seg.first().text)
         assertTrue(seg.first().highlighted)
     }
+
+    @Test
+    fun `oversized 10k needle matches truncated prefix without inflating segments`() {
+        val prefix = "春".repeat(SearchHighlight.MAX_HIGHLIGHT_NEEDLE_LENGTH)
+        val hay = prefix + "末"
+        val needle = "春".repeat(10_000)
+        val seg = SearchHighlight.split(hay, needle)
+
+        // 不抛异常；超长 needle 先截断到上限，只拿前缀命中；高亮段长度等于上限而非 10k；
+        // 片段拼回仍等于原文，总长不增、不越界。
+        assertEquals(2, seg.size)
+        assertTrue(seg.first().highlighted)
+        assertEquals(prefix, seg.first().text)
+        assertEquals(SearchHighlight.MAX_HIGHLIGHT_NEEDLE_LENGTH, seg.first().text.length)
+        assertFalse(seg.last().highlighted)
+        assertEquals("末", seg.last().text)
+        assertEquals(hay.length, seg.sumOf { it.text.length })
+    }
+
+    @Test
+    fun `needle exactly at upper bound still matches`() {
+        val needle = "史".repeat(SearchHighlight.MAX_HIGHLIGHT_NEEDLE_LENGTH)
+        val hay = needle + "附文"
+        val seg = SearchHighlight.split(hay, needle)
+
+        assertEquals(2, seg.size)
+        assertTrue(seg.first().highlighted)
+        assertEquals(SearchHighlight.MAX_HIGHLIGHT_NEEDLE_LENGTH, seg.first().text.length)
+        assertEquals(hay.length, seg.sumOf { it.text.length })
+    }
+
+    @Test
+    fun `text shorter than bound needle falls back to normal`() {
+        val hay = "春秋"
+        val needle = "春秋左传·庄公十年" // 10 字，在守卫上限内，但长于正文
+        val seg = SearchHighlight.split(hay, needle)
+
+        assertEquals(1, seg.size)
+        assertFalse(seg.single().highlighted)
+        assertEquals(hay.length, seg.sumOf { it.text.length })
+    }
+
+    @Test
+    fun `mixed case query matches case insensitively within guard`() {
+        val hay = "Spring and Autumn Annals"
+        val seg = SearchHighlight.split(hay, "SPRING and autumn")
+
+        assertTrue(seg.first().highlighted)
+        assertEquals("Spring and Autumn", seg.first().text)
+        assertEquals(hay.length, seg.sumOf { it.text.length })
+    }
 }

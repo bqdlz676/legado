@@ -15,9 +15,10 @@ import io.legado.app.help.person.ConfidenceTier
  * 键为 [io.legado.app.help.artifact.registry.ArtifactRegistration.id]；既有槽类别
  * （person / place）本表不重复种子，数据归 D2 / D3 原库（09:31 不双轨）。
  *
- * deity（第 18 类，N-020）为 46 条扩项：A 国家祀典 27 / B 上古神话 12 / C 道教骨架 4 /
- * D 民间骨架 3；C/D 7 条库内无正文，duty/body/detail 留空、tier=L3、sourceAnchor=null、
- * licenseRegistered=false，待外部公版回源后补；A/B 锚点逐条回库内公版原文。
+ * deity（第 18 类，N-020）为 46 条扩项：A 国家祀典 27 / B 上古神话 12 / C 道教 4 /
+ * D 民间 3；C/D 七条中六条已按台账定位公版文本（S-05/S-06/S-08/S-09/S-10/S-12）回填史源句，
+ * 在线转录版本待核、licenseRegistered 仍为 false，待版本复核闭环；土地（S-11）史源边界待裁
+ * 仍留骨架；人格神格职司依赖待核道经（S-13/S-14），不录；A/B 锚点逐条回库内公版原文。
  */
 object ArtifactSeedTable {
 
@@ -1026,66 +1027,66 @@ object ArtifactSeedTable {
                 tier = ConfidenceTier.L3,
             ),
 
-            // ===== C 组 · 道教神谱骨架（taoist，4 条；库内无正文，骨架待回源） =====
+            // ===== C 组 · 道教神谱（taoist，4 条；S-05/S-12 史源句已回填，人格神格职司待 S-13/S-14 核） =====
             ArtifactEntry(
                 id = "deity-40", name = "天官", type = "taoist",
-                headline = "道教骨架 · 天官（三官）",
-                body = "",
-                detail = "",
-                aliases = emptyList(), source = "外部公版引入（出处篇目待核，库内无直接典源，详文不填）",
+                headline = "道教三官 · 天官",
+                body = "《三国志》卷八《张鲁传》裴注引鱼豢《典略》：「作三通，其一上之天，著山上，其一埋之地，其一沉之水，谓之三官手书。」",
+                detail = "东汉末五斗米道三官手书祭仪：三通文书一上于天（著山上）、一埋于地、一沉于水；该句证天地水三方受书之祭仪，尚未人格化为天官大帝。人格神名号与定型职司出自晚出《三官经》（S-13，待核，不录）。库内「天官」为《周礼》官制篇名，与三官神格同名异轨。",
+                aliases = emptyList(), source = "《三国志》卷八《张鲁传》裴注引鱼豢《典略》",
                 relatedPlaceId = null, relatedArtifactIds = listOf("deity-41", "deity-42"), longitude = null, latitude = null,
-                system = "taoist", duty = "",
-                originCitation = "", sourceAnchor = null, licenseRegistered = false,
+                system = "taoist", duty = "史源未载：《典略》仅记三官手书祭仪，人格神定型职司待道藏本复核（S-13 待核）",
+                originCitation = "《三国志》卷八《张鲁传》裴注引《典略》", sourceAnchor = "S-05", licenseRegistered = false,
                 relations = listOf("三官同列；库内「天官」仅《周礼》官制篇名，无三官神格正文"),
                 tier = ConfidenceTier.L3,
             ),
             ArtifactEntry(
                 id = "deity-41", name = "地官", type = "taoist",
-                headline = "道教骨架 · 地官（三官）",
-                body = "",
-                detail = "",
-                aliases = emptyList(), source = "外部公版引入（出处篇目待核，库内无直接典源，详文不填）",
+                headline = "道教三官 · 地官",
+                body = "《三国志》卷八《张鲁传》裴注引鱼豢《典略》：「作三通，其一上之天，著山上，其一埋之地，其一沉之水，谓之三官手书。」",
+                detail = "三官手书祭仪三通之一埋于地；该句证地官受书之祭仪，尚未人格化为地官大帝。人格神名号与定型职司出自晚出《三官经》（S-13，待核，不录）。库内「地官」为《周礼》地官司徒官制篇名，同名异轨。",
+                aliases = emptyList(), source = "《三国志》卷八《张鲁传》裴注引鱼豢《典略》",
                 relatedPlaceId = null, relatedArtifactIds = listOf("deity-40", "deity-42"), longitude = null, latitude = null,
-                system = "taoist", duty = "",
-                originCitation = "", sourceAnchor = null, licenseRegistered = false,
+                system = "taoist", duty = "史源未载：《典略》仅记三官手书祭仪，人格神定型职司待道藏本复核（S-13 待核）",
+                originCitation = "《三国志》卷八《张鲁传》裴注引《典略》", sourceAnchor = "S-05", licenseRegistered = false,
                 relations = listOf("三官同列；库内「地官」仅《周礼》官制篇名，无地官神格正文"),
                 tier = ConfidenceTier.L3,
             ),
             ArtifactEntry(
                 id = "deity-42", name = "水官", type = "taoist",
-                headline = "道教骨架 · 水官（三官）",
-                body = "",
-                detail = "",
-                aliases = emptyList(), source = "外部公版引入（出处篇目待核，库内无直接典源，详文不填）",
+                headline = "道教三官 · 水官",
+                body = "《三国志》卷八《张鲁传》裴注引鱼豢《典略》：「作三通，其一上之天，著山上，其一埋之地，其一沉之水，谓之三官手书。」",
+                detail = "三官手书祭仪三通之一沉于水；该句证水官受书之祭仪，尚未人格化为水官大帝。人格神名号与定型职司出自晚出《三官经》（S-13，待核，不录）。库内「水官」为职官称谓，与《左传》水正玄冥分立，非三官神。",
+                aliases = emptyList(), source = "《三国志》卷八《张鲁传》裴注引鱼豢《典略》",
                 relatedPlaceId = null, relatedArtifactIds = listOf("deity-40", "deity-41"), longitude = null, latitude = null,
-                system = "taoist", duty = "",
-                originCitation = "", sourceAnchor = null, licenseRegistered = false,
+                system = "taoist", duty = "史源未载：《典略》仅记三官手书祭仪，人格神定型职司待道藏本复核（S-13 待核）",
+                originCitation = "《三国志》卷八《张鲁传》裴注引《典略》", sourceAnchor = "S-05", licenseRegistered = false,
                 relations = listOf("三官同列；库内「水官」为职官称谓，非三官神"),
                 tier = ConfidenceTier.L3,
             ),
             ArtifactEntry(
                 id = "deity-43", name = "北斗星君", type = "taoist",
-                headline = "道教骨架 · 北斗星君（七星）",
-                body = "",
-                detail = "",
-                aliases = listOf("七星"), source = "外部公版引入（出处篇目待核，库内无直接典源，详文不填）",
+                headline = "道教 · 北斗星君（七星）",
+                body = "《史记》卷二十七《天官书》：「北斗七星，所谓旋玑玉衡，以齐七政。……斗为帝车，运于中央，临制四乡，分阴阳，建四时，均五行，移节度，定诸纪，皆系于斗。」",
+                detail = "本条仅录北斗七星星名与星象句，属天文星名 / 天象记述，不支撑星君神格；七星君名号定型于道藏《北斗经》（S-14，待核，不录）。与 astronomy 星宿条目显式切分：星名入天文表，神格星君入 deity，拆分待二期裁决。",
+                aliases = listOf("七星"), source = "《史记》卷二十七《天官书》",
                 relatedPlaceId = null, relatedArtifactIds = emptyList(), longitude = null, latitude = null,
-                system = "taoist", duty = "",
-                originCitation = "", sourceAnchor = null, licenseRegistered = false,
+                system = "taoist", duty = "史源未载：《史记·天官书》仅录星名星象，星君神格职司待道藏本复核（S-14 待核）",
+                originCitation = "《史记》卷二十七《天官书》", sourceAnchor = "S-12", licenseRegistered = false,
                 relations = listOf("与 astronomy 星宿条目区分：星宿是天文星名，星君是神格化条目；二期回源复核拆分"),
                 tier = ConfidenceTier.L3,
             ),
 
-            // ===== D 组 · 民间神祇骨架（folk，3 条；库内无正文，骨架待回源） =====
+            // ===== D 组 · 民间神祇（folk，3 条；城隍 / 门神回填公版文本史源，转录待核；土地 S-11 待核留骨架） =====
             ArtifactEntry(
                 id = "deity-44", name = "城隍", type = "folk",
-                headline = "民间骨架 · 城隍",
-                body = "",
-                detail = "",
-                aliases = emptyList(), source = "外部公版引入（库内无史部正文可回源，详文不填）",
+                headline = "民间神祇 · 城隍",
+                body = "《北齐书》卷二十《慕容俨传》：「城中先有神祠一所，俗號城隍神，公私每有祈禱。」",
+                detail = "本条证北齐时郢城已有「城隍神」俗号神祠；围城祷神、风浪漂断荻洪及「冥祐」「神助」等应验叙事不录。「城池守护神」定型职司在已核公版史文中无对应句，待后续史源补核。库内「城隍」《庄子》指城壕 / 城池，非城隍神。",
+                aliases = emptyList(), source = "《北齐书》卷二十《慕容俨传》",
                 relatedPlaceId = null, relatedArtifactIds = emptyList(), longitude = null, latitude = null,
-                system = "folk", duty = "",
-                originCitation = "", sourceAnchor = null, licenseRegistered = false,
+                system = "folk", duty = "史源未载：已核公版史文仅记城隍神俗号神祠，城池守护神定型职司待后续史源补核",
+                originCitation = "《北齐书》卷二十《慕容俨传》", sourceAnchor = "S-06", licenseRegistered = false,
                 relations = listOf("库内「城隍」《庄子》指城壕 / 城池，非城隍神；神格正文待回源"),
                 tier = ConfidenceTier.L3,
             ),
@@ -1094,24 +1095,24 @@ object ArtifactSeedTable {
                 headline = "民间骨架 · 土地",
                 body = "",
                 detail = "",
-                aliases = emptyList(), source = "外部公版引入（库内无土地神正文，详文不填）",
+                aliases = emptyList(), source = "外部公版引入（S-11《搜神记》卷五蒋子文条，史源边界待裁，裁决前只作线索登记）",
                 relatedPlaceId = null, relatedArtifactIds = listOf("deity-08"), longitude = null, latitude = null,
-                system = "folk", duty = "",
+                system = "folk", duty = "史源未载：S-11 史源边界待规格裁决，裁决前只作线索登记",
                 originCitation = "", sourceAnchor = null, licenseRegistered = false,
                 disambiguation = "与条目 8 社神同名异轨：本项为民间土地神骨架；社神为国家祀典，分立",
                 tier = ConfidenceTier.L3,
             ),
             ArtifactEntry(
                 id = "deity-46", name = "神荼郁垒", type = "folk",
-                headline = "民间骨架 · 门神·神荼 / 郁垒",
-                body = "",
-                detail = "",
-                aliases = listOf("神荼", "郁垒"), source = "外部公版引入（旧说出《山海经》，库内无正文，详文不填）",
+                headline = "民间门神 · 神荼 / 郁垒",
+                body = "《论衡·订鬼》引古本《山海经》：「沧海之中，有度朔之山。上有大桃木，其屈蟠三千里，其枝间东北曰鬼门，万鬼所出入也。上有二神人，一曰神荼，一曰郁垒，主阅领万鬼。恶害之鬼，执以苇索，而以食虎。」《荆楚岁时记》：「绘二神贴户左右，左神荼，右郁垒，俗谓之门神。」",
+                detail = "二神人于度朔山阅领万鬼，执恶害之鬼以苇索食虎；汉魏六朝文献中执鬼、立桃人、门户画像叙事链条完整。所出为古本《山海经》佚文，转引自《论衡·订鬼》《后汉书·礼仪志》刘昭注，今本《山海经》无此段，不标今本篇目。《后汉书·礼仪志中》刘昭注引名作「郁櫑」，与「郁垒」异文并列。",
+                aliases = listOf("神荼", "郁垒"), source = "《论衡·订鬼》；《后汉书》志第五《礼仪志中》刘昭注；《荆楚岁时记》",
                 relatedPlaceId = null, relatedArtifactIds = listOf("deity-15"), longitude = null, latitude = null,
-                system = "folk", duty = "",
-                originCitation = "", sourceAnchor = null, licenseRegistered = false,
-                variantNote = "旧说出《山海经》，库内无正文；与条目 15 祀典门神分立",
-                tier = ConfidenceTier.L3,
+                system = "folk", duty = "主阅领万鬼；门户画像二神，左神荼，右郁垒",
+                originCitation = "《论衡》卷二十二《订鬼篇》；《后汉书》志第五《礼仪志中》刘昭注；《荆楚岁时记》", sourceAnchor = "S-08；S-09；S-10", licenseRegistered = false,
+                variantNote = "古本《山海经》佚文，转引自《论衡·订鬼》/《后汉书·礼仪志》刘昭注，今本无此段；异文：郁垒一作郁櫑；与条目 15 祀典门神分立",
+                tier = ConfidenceTier.L2,
             ),
         ),
     )

@@ -119,17 +119,50 @@ class ArtifactRegistryTest {
         assertTrue(tenNames.all { it in names })
         assertEquals(10, tenNames.count { it in names })
 
-        // C/D 7 条骨架：duty/body/detail 空、tier=L3、未登许可、无库内锚点；其余 39 条 A/B 有正文与锚点。
-        val skeleton = seeds.filter { it.system == "taoist" || it.system == "folk" }
-        assertEquals(7, skeleton.size)
-        skeleton.forEach { entry ->
-            assertEquals("", entry.duty)
-            assertEquals("", entry.body)
-            assertEquals("", entry.detail)
-            assertEquals(ConfidenceTier.L3, entry.tier)
-            assertFalse(entry.licenseRegistered)
-            assertNull(entry.sourceAnchor)
+        // C/D 7 条：六条按台账定位公版文本（S-05/S-06/S-08/S-09/S-10/S-12）回填史源句，
+        // 在线转录版本待核，licenseRegistered 仍为 false；土地（deity-45，S-11 待核）仍留骨架。
+        val cd = seeds.filter { it.system == "taoist" || it.system == "folk" }
+        assertEquals(7, cd.size)
+        val cdById = cd.associateBy { it.id }
+
+        // 七条许可闸均未闭环：公版文本不等于版本复核通过，不得提前置 true。
+        cdById.values.forEach { entry ->
+            assertFalse("${entry.id} 许可应未闭环", entry.licenseRegistered)
+            assertTrue("${entry.id} duty 不得留空串", entry.duty.isNotBlank())
         }
+
+        // 已回填六条：body/detail 非空、锚点为台账 S 编号；锚点逐条可回源。
+        val filledAnchors = mapOf(
+            "deity-40" to "S-05",
+            "deity-41" to "S-05",
+            "deity-42" to "S-05",
+            "deity-43" to "S-12",
+            "deity-44" to "S-06",
+            "deity-46" to "S-08；S-09；S-10",
+        )
+        filledAnchors.forEach { (id, anchor) ->
+            val entry = cdById.getValue(id)
+            assertTrue("${id} body 应非空", entry.body.isNotBlank())
+            assertTrue("${id} detail 应非空", entry.detail.isNotBlank())
+            assertEquals("${id} 锚点", anchor, entry.sourceAnchor)
+        }
+        // 无定型职司句者 duty 写「史源未载」并说明，不留空串；神荼郁垒 duty 据 S-08/S-10 原文填文献职司。
+        listOf("deity-40", "deity-41", "deity-42", "deity-43", "deity-44", "deity-45").forEach {
+            assertTrue("${it} duty 应标注史源未载", cdById.getValue(it).duty.startsWith("史源未载"))
+        }
+        assertTrue(cdById.getValue("deity-46").duty.isNotBlank())
+        // tier 按可回源程度判：46 三源公版互证 L2；其余单源 / 待核 L3，不为好看升层。
+        assertEquals(ConfidenceTier.L2, cdById.getValue("deity-46").tier)
+        listOf("deity-40", "deity-41", "deity-42", "deity-43", "deity-44", "deity-45").forEach {
+            assertEquals(ConfidenceTier.L3, cdById.getValue(it).tier)
+        }
+
+        // 土地（S-11 待核）：史源边界裁决前不进全量数据，body/detail 留空、无锚点；duty 标注史源未载。
+        val land = cdById.getValue("deity-45")
+        assertEquals("", land.body)
+        assertEquals("", land.detail)
+        assertNull(land.sourceAnchor)
+
         val sourced = seeds.filter { it.system == "state_cult" || it.system == "myth" }
         assertEquals(39, sourced.size)
         sourced.forEach { entry ->
@@ -137,6 +170,27 @@ class ArtifactRegistryTest {
             assertTrue(entry.detail.isNotBlank())
             assertNotNull(entry.sourceAnchor)
             assertTrue(entry.sourceAnchor!!.isNotBlank())
+        }
+    }
+
+    @Test
+    fun `deity数据块禁词零命中红线扫描`() {
+        // 红线：deity 条目正文 / 注记不得出现祈福灵验、香火保佑、占验吉凶等表述；
+        // 古礼记述（阅领万鬼、食虎等）带出处保留，不在此列。
+        val forbidden = listOf(
+            "吉凶", "宜忌", "祈福", "供奉", "灵验", "占验", "现役宗教", "封神",
+            "保佑", "显灵", "降祸", "香火", "赐福", "禳祷", "签运",
+        )
+        val seeds = ArtifactSeedTable.forRegistration("deity")
+        seeds.forEach { entry ->
+            val text = listOf(
+                entry.headline, entry.body, entry.detail, entry.source, entry.originCitation,
+                entry.duty, entry.variantNote ?: "", entry.disambiguation ?: "",
+                entry.aliases.joinToString(), entry.relations.joinToString(),
+            ).joinToString()
+            forbidden.forEach { word ->
+                assertFalse("${entry.id} 命中禁词「$word」", text.contains(word))
+            }
         }
     }
 

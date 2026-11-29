@@ -3,6 +3,7 @@ package io.legado.app.ui.map.globe.host
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import io.legado.app.help.artifact.closure.DeityClosure
 import io.legado.app.ui.map.globe.offline.TextureKind
 import io.legado.app.utils.NetworkUtils
 
@@ -24,6 +25,19 @@ class GlobeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         host = GlobeHostController()
 
+        // §7.6 / §9.2：读取反跳 extra（phase / deityId / cosmoAnchor）；非法 / 缺失回退 EARTH，不崩、不留空态。
+        host.applyCosmoFocus(
+            phase = intent.getStringExtra(EXTRA_PHASE),
+            deityId = intent.getStringExtra(EXTRA_DEITY_ID),
+            cosmoAnchor = intent.getStringExtra(EXTRA_COSMO_ANCHOR),
+        )
+        // 闭环十条反跳：定位既有五方锚点（中央组落中原 34N/112E，不造第六锚点）；非闭环 / 查不到不飞行。
+        host.cosmoFocus?.deityId?.let { deityId ->
+            DeityClosure.viewRouteForId(deityId)?.let { route ->
+                host.flyTo(route.anchor.lat, route.anchor.lng)
+            }
+        }
+
         // 网络观察层写入：在线 / 离线决定门面走真实纹理还是缓存 / 程序化兜底。
         host.setOnline(NetworkUtils.isAvailable())
         // 内置种子素材随包就位，按预缓存登记；卫星 / 云层等远程纹理未命中时走兜底。
@@ -40,5 +54,12 @@ class GlobeActivity : AppCompatActivity() {
         super.onResume()
         // 回前台时刷新一次网络档位，覆盖中途断网 / 复网的情况。
         host.setOnline(NetworkUtils.isAvailable())
+    }
+
+    private companion object {
+        /** extra 键（§7.6.1）：相位 / 神仙反跳主键 / 定位锚点键。 */
+        const val EXTRA_PHASE: String = "phase"
+        const val EXTRA_DEITY_ID: String = "deityId"
+        const val EXTRA_COSMO_ANCHOR: String = "cosmoAnchor"
     }
 }

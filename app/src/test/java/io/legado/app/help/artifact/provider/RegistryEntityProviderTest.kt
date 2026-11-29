@@ -224,13 +224,12 @@ class RegistryEntityProviderTest {
     @Test
     fun `deity骨架条目body留空时气泡兜底headline或name不出空气泡`() {
         val provider = RegistryEntityProvider()
-        // C/D 骨架 duty/body/detail 空；气泡 body 兜底到 headline，再兜底到条目名，不得出空气泡。
-        listOf("天官" to "taoist", "城隍" to "folk").forEach { (name, type) ->
-            val content = provider.query(name, type, null)
-            assertTrue(content.source != MISSING_SOURCE)
-            assertTrue("骨架条目「$name」气泡 body 不得为空", content.body.isNotBlank())
-            assertTrue(content.body == content.headline || content.body == content.token)
-        }
+        // 仅土地（deity-45，S-11 待核）仍为骨架：duty/body/detail 空；气泡 body 兜底到 headline，
+        // 再兜底到条目名，不得出空气泡。其余 C/D 条目已回填史源句，body 不再走兜底。
+        val content = provider.query("土地", "folk", null)
+        assertTrue(content.source != MISSING_SOURCE)
+        assertTrue("骨架条目「土地」气泡 body 不得为空", content.body.isNotBlank())
+        assertTrue(content.body == content.headline || content.body == content.token)
     }
 
     @Test

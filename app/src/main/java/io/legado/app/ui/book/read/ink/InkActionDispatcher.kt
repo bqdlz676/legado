@@ -2,12 +2,14 @@ package io.legado.app.ui.book.read.ink
 
 import android.content.Context
 import android.content.Intent
+import io.legado.app.help.artifact.closure.DeityClosure
 import io.legado.app.help.bubble.Action
 import io.legado.app.help.bubble.contract.Action as ContractAction
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.ui.main.PersonDetailActivity
 import io.legado.app.ui.main.PlaceMapActivity
 import io.legado.app.ui.main.RelationActivity
+import io.legado.app.ui.map.globe.host.GlobeActivity
 
 /**
  * 气泡动作分发层（切片-02 §1 Action 冻结五子类；模块契约 §2 气泡契约）。
@@ -121,6 +123,32 @@ object InkActionDispatcher {
     ): Boolean = routeContract(action, anchor) != null
 
     /**
+     * 道相反跳路由（§9.2）：神仙卡「观」仅对闭环十条（18–27）可反跳道相；
+     * 非闭环 / 查不到返回 null，卡面不出死按钮。纯判定，不碰 Context、不做副作用。
+     */
+    fun routeCosmo(deityId: String, anchor: ContextAnchor = ContextAnchor): InkRoute.CosmoView? =
+        DeityClosure.viewRouteForId(deityId)?.let { route ->
+            InkRoute.CosmoView(
+                deityId = route.deityId,
+                phase = route.phase,
+                lat = route.anchor.lat,
+                lng = route.anchor.lng,
+                direction = route.direction,
+                wuxing = route.wuxing,
+                yueLingMonth = route.yueLingMonth,
+            )
+        }
+
+    /**
+     * 分发道相反跳：接通则拉起 [GlobeActivity] 并返回 true；未接通返回 false，
+     * 调用方不做兜底跳转。拉起失败（目标页缺失 / 进程受限等）不崩，回 false。
+     */
+    fun dispatchCosmo(deityId: String, context: Context, anchor: ContextAnchor): Boolean {
+        val route = routeCosmo(deityId, anchor) ?: return false
+        return runCatching { context.startActivity(buildIntent(context, route)) }.isSuccess
+    }
+
+    /**
      * 分发动作（冻结集成签名）。接通则拉起目标页并返回 true；未接通返回 false，
      * 调用方不应再做兜底跳转。拉起失败（目标页缺失 / 进程受限等极端情况）不崩，回 false。
      */
@@ -153,6 +181,12 @@ object InkActionDispatcher {
             putExtra("year", route.year)
             route.label?.let { putExtra("label", it) }
         }
+
+        is InkRoute.CosmoView -> Intent(context, GlobeActivity::class.java).apply {
+            putExtra("phase", route.phase)
+            putExtra("deityId", route.deityId)
+            route.direction?.let { putExtra("cosmoAnchor", it) }
+        }
     }
 }
 
@@ -181,4 +215,18 @@ sealed interface InkRoute {
 
     /** 纪年时间轴：公元年（负 = 公元前）+ 可选轴标题。 */
     data class Timeline(val year: Int, val label: String?) : InkRoute
+
+    /**
+     * 道相反跳：定位既有五方锚点 / 月令月；lat/lng 为锚点示意坐标，
+     * 中央组（黄帝 / 后土）即中原 34N/112E，不造第六锚点。
+     */
+    data class CosmoView(
+        val deityId: String,
+        val phase: String,
+        val lat: Double,
+        val lng: Double,
+        val direction: String?,
+        val wuxing: String?,
+        val yueLingMonth: String?,
+    ) : InkRoute
 }
