@@ -191,7 +191,6 @@ def selftest():
         print('SELFTEST: FAIL（篡改必读后仍 PASS，机检无效）')
         return 1
     print('PASS 2/4 篡改必读被判 FAIL')
-    shutil.copy(tmp / 'docs' / '落文-规矩总纲.md', ZONGKONG) if False else None
     ZONGKONG.write_text(t, encoding='utf-8')
     t2 = ZONGZHANG.read_text(encoding='utf-8')
     # 删条夹具必须跟上生成侧的标题形态：照录段已是全路径标题，

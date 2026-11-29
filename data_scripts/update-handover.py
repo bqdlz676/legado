@@ -81,14 +81,21 @@ def read_token():
 
 
 def ci_runs():
-    """最近三 main 分支 run：[(sha7, status, conclusion)]；失败/不可达返回 []。"""
+    """最近三【当前分支】run：[(sha7, status, conclusion, branch)]；失败/不可达返回 []。"""
     token = read_token()
     if not token:
-        return [], "无 token"
+        return [], "无 token", "main"
     repo = subprocess.run(["git", "remote", "get-url", "origin"],
                           cwd=ROOT, capture_output=True, text=True, timeout=10)
     slug = re.sub(r"\.git$", "", repo.stdout.strip().removeprefix("https://github.com/"))
-    url = f"https://api.github.com/repos/{slug}/actions/runs?branch=main&per_page=3"
+    # 查当前分支而不是写死 main：隔离分支（wip/*）上写死 main 会把 main 的绿报成自己的绿，
+    # 接手人据此下判断＝拿别人的成绩单当自己的。取不到分支名时退回 main（老行为）。
+    try:
+        branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"],
+                                capture_output=True, text=True, timeout=20).stdout.strip() or "main"
+    except (subprocess.TimeoutExpired, OSError):
+        branch = "main"
+    url = f"https://api.github.com/repos/{slug}/actions/runs?branch={branch}&per_page=3"
     req = urllib.request.Request(url, headers={
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
@@ -100,10 +107,10 @@ def ci_runs():
         out = []
         for run in data.get("workflow_runs", [])[:3]:
             sha = (run.get("head_sha") or "")[:7]
-            out.append((sha, run.get("status") or "?", run.get("conclusion") or "?"))
-        return out, None
+            out.append((sha, run.get("status") or "?", run.get("conclusion") or "?", branch))
+        return out, None, branch
     except Exception as exc:  # 网络/鉴权/限流都降级，不让快照脚本崩
-        return [], str(exc)[:80]
+        return [], str(exc)[:80], branch
 
 
 def flying_items():
@@ -272,7 +279,7 @@ def build_snapshot(queue_items: list[dict]) -> str:
     """生成 §6 快照段正文。"""
     now = datetime.datetime.now(CST).strftime("%Y-%m-%d %H:%M")
     sha, subject = git_head()
-    runs, ci_err = ci_runs()
+    runs, ci_err, cur_branch = ci_runs()
     fly = flying_items()
     pend = [f"{x['qid']} {x['title']}" for x in queue_items if x["kind"] == "PENDING"]
     pend += [f"{x['qid']} {x['title']}" for x in queue_items if x["kind"] == "RUNNING"]
@@ -282,8 +289,8 @@ def build_snapshot(queue_items: list[dict]) -> str:
     lines.append(f"- 生成时间：{now}（CST）")
     lines.append(f"- HEAD：`{sha}`（{subject}）")
     if runs:
-        ci_txt = "；".join(f"`{s}` {st}/{co}" for s, st, co in runs)
-        lines.append(f"- CI：最近三 main run——{ci_txt}")
+        ci_txt = "；".join(f"`{s}` {st}/{co}" for s, st, co, _b in runs)
+        lines.append(f"- CI：最近三 {cur_branch} 分支 run——{ci_txt}")
     else:
         lines.append(f"- CI：API 不可达（{ci_err or '无数据'}），以 STEP 0 rule-gate 结论为准")
     fly_txt = "、".join(t for t, _ in fly[:5]) or "无"
