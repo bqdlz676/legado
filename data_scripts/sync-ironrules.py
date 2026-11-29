@@ -194,7 +194,12 @@ def selftest():
     shutil.copy(tmp / 'docs' / '落文-规矩总纲.md', ZONGKONG) if False else None
     ZONGKONG.write_text(t, encoding='utf-8')
     t2 = ZONGZHANG.read_text(encoding='utf-8')
-    ZONGZHANG.write_text(re.sub(r'^#### A1（总纲 :\d+）\n', '', t2, count=1, flags=re.M), encoding='utf-8')
+    # 删条夹具必须跟上生成侧的标题形态：照录段已是全路径标题，
+    # 只删旧裸格式会打不中，负向自测空转成假 PASS（Q-647 验收判出）。
+    ZONGZHANG.write_text(
+        re.sub(r'^#### A1（(?:总纲 :|docs/落文-规矩总纲\.md:)\d+）\n', '', t2, count=1, flags=re.M),
+        encoding='utf-8',
+    )
     if not check(verbose=False):
         print('SELFTEST: FAIL（总账删条后仍 PASS）')
         return 1

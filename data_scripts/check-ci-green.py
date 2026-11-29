@@ -159,7 +159,7 @@ def resolve_truth_commit(head: str, max_depth: int = 30) -> tuple[str, str]:
         if pfiles is None:
             return head, ""
         if any(_is_ci_path(f) for f in pfiles):
-            return cursor, ("HEAD %s 及其后 %d 跳均为非 CI 面提交（%s），"
+            return cursor, ("HEAD %s 与中间 %d 个提交（%s）均未触及 CI 面，"
                             "真值对象回溯到 %s" % (head[:8], len(walked), " → ".join(walked), cursor[:8]))
     return head, ""
 
