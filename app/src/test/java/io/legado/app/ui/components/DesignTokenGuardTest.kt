@@ -157,7 +157,10 @@ class DesignTokenGuardTest {
             // S-12 接线后该文件裸 hex 已收口到 InkDerivedColors（K-18），故从基线移除；
             // 保持"命中集==基线集"双向对账，防止旧基线变成永远对不上的脏数据。
             "io/legado/app/ui/main/PersonDetailActivity.kt",
-            "io/legado/app/ui/main/RelationActivity.kt",
+            // a1ffabc 关系图去 WebView 改 Compose 后，RelationActivity 的裸 hex（旧 webView 底色 0xFF05060F）
+            // 已随 WebView 一并移除，颜色改由 RelationGraphCanvas 内 InkTokens 承载；基线条目失效，按
+            // "命中集==基线集"双向对账摘除。为什么这不是放宽：unexpected 分支仍会拦下任何新增裸色值，
+            // 此处只清 stale（已收口文件留在基线会反向触发本测试 :85 红）。
             "io/legado/app/ui/main/bookshelf/ShelfTokens.kt",
             "io/legado/app/ui/main/chrono/ChronoTokens.kt",
             "io/legado/app/ui/main/explore/ExploreInkFragment.kt",

@@ -134,7 +134,10 @@ object ForcePhysics {
             val dy = ni.y - nj.y
             val d = hypot(dx, dy).coerceAtLeast(MIN_DIST)
             val ideal = SPRING_NATURAL_LENGTH - min(link.weight, 10) * 2f
-            val f = SPRING_STIFFNESS * (d - ideal)
+            // 符号口径：r̂=(dx/d,dy/d) 由 j 指向 i；拉伸(d>ideal)时 i 应被拉向 j，力沿 -r̂，故 f 必须带负号。
+            // 为什么改：原正号把弹簧变成"越远越推"的反弹簧，节点被斥力+反弹簧甩到画布角落堆叠、沿墙慢爬，
+            // 300 步内凑不齐连续 30 帧小位移，settle 返回 false（CI run 46296298673，RelationForceModelTest.kt:56 红）。
+            val f = -SPRING_STIFFNESS * (d - ideal)
             val fx = f * dx / d
             val fy = f * dy / d
             ax[i] += fx; ay[i] += fy
