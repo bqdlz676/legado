@@ -113,11 +113,11 @@
 - `zh_ci.bin`（**23,687,327 B / 9,147,863 B**）—— 三大头之一。
   - 依据：`app/src/main/java/io/legado/app/help/ChineseDict.kt:176` `CompactDict.open` 读入；中文词释义紧凑词典（26 万条级）。
   - 处置：随词典包按需；未下载时中文气泡释义走空数据回退。
-- `allusion.txt`（5,646,780 B / 2,785,676 B）：典故库；`AllusionDict.kt:40,50`、`ReadBookActivity.kt:585` 阅读页预载。按需。
-- `ci_pinyin.bin`（5,549,350 B / 1,520,107 B）：词级拼音；`ChineseDict.kt:126`。按需。
-- `char_dict.txt`（3,792,288 B / 1,367,157 B）：字典字表；`ChineseDict.kt:156`。按需。
+- `allusion.txt`（5,646,780 B / 2,785,676 B）：典故库；`app/src/main/java/io/legado/app/help/AllusionDict.kt:40,50`、`ReadBookActivity.kt:585` 阅读页预载。按需。
+- `ci_pinyin.bin`（5,549,350 B / 1,520,107 B）：词级拼音；`app/src/main/java/io/legado/app/help/ChineseDict.kt:126`。按需。
+- `char_dict.txt`（3,792,288 B / 1,367,157 B）：字典字表；`app/src/main/java/io/legado/app/help/ChineseDict.kt:156`。按需。
 - `person.txt`（3,004,133 B / 1,330,715 B）：CBDB 兜底全量候选池；`PersonAssets.kt:245`。`App.kt:131` 注释已注明 bulk 全量留待首查 / 后台按需。
-- 字表族其余分量：`char_usage.txt` 1,713,478 B / 589,000 B、`char_pinyin.txt` 1,318,324 B / 307,020 B、`char_shuowen.txt` 1,122,066 B / 276,893 B、`ci_prefix.txt` 898,852 B / 444,573 B；`ChineseDict.kt:78,188,214,238`。随字典包按需。
+- 字表族其余分量：`char_usage.txt` 1,713,478 B / 589,000 B、`char_pinyin.txt` 1,318,324 B / 307,020 B、`char_shuowen.txt` 1,122,066 B / 276,893 B、`ci_prefix.txt` 898,852 B / 444,573 B；`app/src/main/java/io/legado/app/help/ChineseDict.kt:78,188,214,238`。随字典包按需。
 - 人物分层余量：`person_dup.txt` 509,937 B / 202,325 B（同名分组，`PersonAssets.kt:239`）、`person_terms.txt` 264,955 B / 132,484 B（`NameResolver.kt`、`PersonGraphExtractor.kt`）。按需；`person_terms.txt` 体量小，组装时可评估留核心。
 - `map/` 高程 / 河网（合计 1,621,363 B 未压缩 / 480,795 B 压缩后）
   - `china_height.js` 1,398,229 B / 318,461 B、`china_height.png` 128,523 B / 128,523 B、`rivers.js` 94,611 B / 33,811 B。

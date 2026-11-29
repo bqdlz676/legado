@@ -28,3 +28,13 @@
 ## 三、结论
 
 三道闸门均无 FAIL；唯一告警为工作区既有未提交改动（非本轮文档改动引入）。
+
+## 四、2026-11-29 HEAD `1deb881` CI 真值（第 18 棒实查）
+
+- 提交链真值：`ececef6` Verify run `46223326014` **failure**（编译红，已由后续修复）；`7f12097` run `46224351012`、`b0efad8` run `46224422828` 均 **cancelled**（同 ref 连推排队互相顶替，不作绿证据）；`1deb881` Verify run `46225237990` **success**（event=workflow_dispatch，branch=`wip/q549-q553-20261129`）。
+- 三同时实查（`python3 data_scripts/check-ci-green.py --run 46225237990`）：车道 Verify=success、编译错 0、测试失败行 0、BUILD SUCCESSFUL 在位；聚合 3979 条 failures=0 errors=0 skipped=0。
+- 另两条车道现状：`screenshot.yml` 只在 main 的 push/PR 触发且 job 带 `if: refs/heads/main`；`package.yml` 由 Verify `workflow_run` 链式触发。本分支为隔离开发分支（用户口径「主分支不动」），两条车道未触发，属结构性事实，非 Verify 红。
+- 门禁 69 结论：Verify 车道绿，但三同时要求三条车道齐；在 wip 分支上 69 保持 audit 红，解除条件＝本批合入 main 后由 main 触发 Screenshot/Package 并留 run id。
+
+### 四·续（44118d1 复验）
+- `44118d1`（fix(test) 三处语料断言，仅三个测试文件）Verify run `46239328331` **success**：四片 1/4~4/4 全 success、Aggregate & assert test totals success、Slow bench success、Rhino eval success、Static gate success；编译错 0、测试失败行 0、BUILD SUCCESSFUL 在位。Screenshot/Package 仍未触发（wip 分支结构，同 G-14）。
