@@ -19,12 +19,10 @@ import io.legado.app.help.book.isLocal
 import io.legado.app.help.book.isVideo
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.primaryColor
-import io.legado.app.ui.book.read.HighlightNoteDialog
 import io.legado.app.ui.widget.recycler.UpLinearLayoutManager
 import io.legado.app.ui.widget.recycler.VerticalDivider
 import io.legado.app.utils.applyNavigationBarPadding
 import io.legado.app.utils.setEdgeEffectColor
-import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Job
@@ -160,7 +158,9 @@ class HighlightFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_bookmar
     }
 
     override fun onLongClick(highlight: BookHighlight) {
-        showDialogFragment(HighlightNoteDialog(highlight))
+        // B30-R1：打开点收口到宿主 [TocActivity] 入口，过宿主级离场双闸
+        // （canOpen 挡离场段、tryOpen 挡在场段叠节点），不在 Fragment 侧另造闸实例。
+        (activity as? TocActivity)?.openHighlightNoteDialog(highlight)
     }
 
     private fun supportsHighlightPosition(book: Book): Boolean {

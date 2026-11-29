@@ -12,8 +12,8 @@
 
 - 闸实例归属：每宿主一份 `NoteDialogExitGate` 实例，非全局单例。阅读页宿主 `app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt:329`：「private val noteEntryGate = NoteDialogExitGate()」；toc 宿主 `app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:59`：「private val noteEntryGate = NoteDialogExitGate()」。
 - 闸本体：`app/src/main/java/io/legado/app/ui/book/read/NoteDialogExitGate.kt:19`：「class NoteDialogExitGate : SheetExitPhaseGate()」；基类 `app/src/main/java/io/legado/app/ui/book/read/ink/SheetExitPhaseGate.kt:92-99` `tryOpen()` 仅 REMOVED 段放行，`:152-153` `canOpen` 仅 EXITING 段拒收。
-- toc 宿主入口：`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:135-141` `openHighlightNoteDialog(highlight)`，第一道 `:137` `canOpen`、第二道 `:139` `tryOpen()`，两道都过才在 `:140` show。
-- 阶段镜像：`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:79` 注册 `registerNoteEntryGateMirror()`；方法体 `:110-128`，resumed 回 OPEN、destroyed 进离场段后延时收束复位。
+- toc 宿主入口：`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:147-152` `openHighlightNoteDialog(highlight)`，第一道 `:149` `canOpen`、第二道 `:151` `tryOpen()`，两道都过才在 `:152` show。
+- 阶段镜像：`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:79` 注册 `registerNoteEntryGateMirror()`；方法体 `:122-140`，resumed 回 OPEN、destroyed 进离场段后延时收束复位。
 - Fragment 收口：`app/src/main/java/io/legado/app/ui/book/toc/HighlightFragment.kt:160-164` `onLongClick` 委托宿主入口，`:163`：「(activity as? TocActivity)?.openHighlightNoteDialog(highlight)」；Fragment 侧不持有闸实例、不直接实例化弹窗。
 
 ## 可测判据
@@ -26,7 +26,7 @@
 
 ## 边界 / 不覆盖什么
 
-- **宿主约束（显式固化，防重构哑弹）**：`HighlightFragment` 的宿主只能是 `TocActivity`；`HighlightFragment()` 全仓唯一实例化点在 `app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:301` 内部适配器 `TabFragmentPageAdapter.getItem`，全仓无 XML 布局声明、无反射实例化。`app/src/main/java/io/legado/app/ui/book/toc/HighlightFragment.kt:163` 的 `(activity as? TocActivity)` 未命中即静默不弹，该路径当前由唯一实例化点兜住、不可达；将来若有重构把本 Fragment 嵌入其它 Activity，不得沿用这条静默 `as?` 委托——须先在新宿主补同型宿主闸入口（`canOpen` → `tryOpen` 双闸 + 阶段镜像），再挂 Fragment，否则长按批注会静默不弹且无报错。
+- **宿主约束（显式固化，防重构哑弹）**：`HighlightFragment` 的宿主只能是 `TocActivity`；`HighlightFragment()` 全仓唯一实例化点在 `app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:313` 内部适配器 `TabFragmentPageAdapter.getItem`，全仓无 XML 布局声明、无反射实例化。`app/src/main/java/io/legado/app/ui/book/toc/HighlightFragment.kt:163` 的 `(activity as? TocActivity)` 未命中即静默不弹，该路径当前由唯一实例化点兜住、不可达；将来若有重构把本 Fragment 嵌入其它 Activity，不得沿用这条静默 `as?` 委托——须先在新宿主补同型宿主闸入口（`canOpen` → `tryOpen` 双闸 + 阶段镜像），再挂 Fragment，否则长按批注会静默不弹且无报错。
 - 不覆盖 B30-R2：`app/src/main/java/io/legado/app/ui/config/sections/BackupSection.kt` 的 `qrExit` 程序化 open 缺 `canOpen` 前置，归 R2 另单，本卡不判。
 - 不覆盖 toc 域其它弹窗：`TxtTocRuleDialog` / `AppLogDialog` 是否两段式收口另单评估，本单未为其登记闸实例。
 - 不覆盖编译咬合、JVM 单测实跑与真机离场动画帧对齐：沙箱禁编译，待云端 CI `testAppDebugUnitTest` 与出包后复验。

@@ -64,8 +64,8 @@ override fun onLongClick(highlight: BookHighlight) {
    - `private val noteEntryExitMs = HalfSheetExitDurations.exitMs`（两段动画时长同源，不另造魔法数）
    - `private val noteEntryExitRunnable = Runnable { noteEntryGate.finishExit() }`
    - `private val handler by lazy { buildMainHandler() }`
-2. 镜像注册（`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:79` `registerNoteEntryGateMirror()`；方法体 `app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:110-128`）：Fragment resumed 且闸未组合 → `open()` 回在场段；Fragment destroyed → `beginExit()` + 延时 `finishExit()` 收束复位；回调只认 `HighlightNoteDialog` 类型，不串其它弹窗阶段。
-3. 唯一宿主打开点（`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:135-141`）：
+2. 镜像注册（`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:79` `registerNoteEntryGateMirror()`；方法体 `app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:122-140`）：Fragment resumed 且闸未组合 → `open()` 回在场段；Fragment destroyed → `beginExit()` + 延时 `finishExit()` 收束复位；回调只认 `HighlightNoteDialog` 类型，不串其它弹窗阶段。
+3. 唯一宿主打开点（`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:147-152`）：
 
 ```kotlin
 fun openHighlightNoteDialog(highlight: BookHighlight) {
@@ -89,8 +89,8 @@ app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt:1568:          
 app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt:1593:    private fun openHighlightNoteDialog(highlight: BookHighlight) {
 app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt:1598:        showDialogFragment(HighlightNoteDialog(highlight))
 app/src/main/java/io/legado/app/ui/book/toc/HighlightFragment.kt:163:        (activity as? TocActivity)?.openHighlightNoteDialog(highlight)
-app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:135:    fun openHighlightNoteDialog(highlight: BookHighlight) {
-app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:140:        showDialogFragment(HighlightNoteDialog(highlight))
+app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:147:    fun openHighlightNoteDialog(highlight: BookHighlight) {
+app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:152:        showDialogFragment(HighlightNoteDialog(highlight))
 ```
 
 Fragment 侧残留符号扫描（`HighlightNoteDialog` / `showDialogFragment` / `NoteDialogExitGate` 在 `HighlightFragment.kt` 内仅余委托行一处命中）：
@@ -191,7 +191,7 @@ B21 `ReaderSheetExitGate` 与 B26 `NoteDialogExitGate` 同继承 B30 基类 `She
 - 配置重建场景：镜像在 Fragment resumed 时把宿主闸拉回 OPEN，覆盖 Activity 重建、Fragment 被系统保留而宿主闸复位的场景；与阅读页 `app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt:545-548` 同口径。
 - 收束延时同源：`noteEntryExitMs` 取 `HalfSheetExitDurations.exitMs`（遮罩回亮 + Sheet 下降两段之和），与弹窗内 `app/src/main/java/io/legado/app/ui/book/read/HighlightNoteDialog.kt:109` 的 `LaunchedEffect` 延时同一常量来源；动画时长调整时两处跟随。
 - 实例回收：闸实例随 `TocActivity` 销毁而回收，不进全局容器，无跨 Activity 阶段残留；toc 退出后下次进入为初始 REMOVED 态。
-- 嵌入宿主边界：`activity as? TocActivity` 未命中时静默不弹，不兜底直 show——兜底直 show 会重新引入绕闸路径。生产链路中 `HighlightFragment` 唯一宿主即 `TocActivity`（`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:301` `2 -> HighlightFragment()`），该分支当前不可达。
+- 嵌入宿主边界：`activity as? TocActivity` 未命中时静默不弹，不兜底直 show——兜底直 show 会重新引入绕闸路径。生产链路中 `HighlightFragment` 唯一宿主即 `TocActivity`（`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:313` `2 -> HighlightFragment()`），该分支当前不可达。
 - 三阶维护成本：toc 域新增第三个 `HighlightNoteDialog` 实例化点时，必须走 `openHighlightNoteDialog` 入口；测试用例 4 已文本锁死 Fragment 侧不得直接实例化，后续绕过会被单测拦住。
 
 ## 八、反例与边界
@@ -217,7 +217,7 @@ B21 `ReaderSheetExitGate` 与 B26 `NoteDialogExitGate` 同继承 B30 基类 `She
 ## 十一、新发现问题（跨模块观察项与交接）
 
 - **toc 宿主 handler 收束回调销毁摘除（已闭环，补强 D1）**：阅读页在 `app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt:3535` `handler.removeCallbacksAndMessages(null)` 统一清消息；`TocActivity` 原无 `onDestroy` 覆写，收束延时 Runnable 在 Activity 销毁窗口内仍可能排队。补强落地：`app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:110-113` 新增 `onDestroy`，`handler.removeCallbacks(noteEntryExitRunnable)` 后 `super.onDestroy()`；窄口径只摘本闸这一条回调，不做全清（理由见 §3.2 第 4 条）。风险窗约为两段动画时长之和（`HalfSheetExitDurations.exitMs`），回调只 mutate 纯 JVM 闸字段、不触 UI。处置状态：已闭环（静态层）。
-- **宿主约束显式固化（已闭环，补强 D5）**：`HighlightFragment` 宿主只能是 `TocActivity`，`HighlightFragment()` 全仓唯一实例化点在 `app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:301` 适配器内；`app/src/main/java/io/legado/app/ui/book/toc/HighlightFragment.kt:163` 的 `as? TocActivity` 未命中静默路径当前不可达。约束已写入锚点卡「边界 / 不覆盖什么」首条：将来嵌入新宿主须先补同型宿主闸入口，不得沿用静默 `as?` 委托。处置状态：已闭环。
+- **宿主约束显式固化（已闭环，补强 D5）**：`HighlightFragment` 宿主只能是 `TocActivity`，`HighlightFragment()` 全仓唯一实例化点在 `app/src/main/java/io/legado/app/ui/book/toc/TocActivity.kt:313` 适配器内；`app/src/main/java/io/legado/app/ui/book/toc/HighlightFragment.kt:163` 的 `as? TocActivity` 未命中静默路径当前不可达。约束已写入锚点卡「边界 / 不覆盖什么」首条：将来嵌入新宿主须先补同型宿主闸入口，不得沿用静默 `as?` 委托。处置状态：已闭环。
 - **toc 域其它弹窗未接两段式离场闸（已入队）**：`TxtTocRuleDialog` / `AppLogDialog` 非 `HighlightNoteDialog` 同型半屏，是否两段式收口另单评估；本单未为它们登记闸实例，镜像回调也不串其生命周期。处置状态：已入队，归 toc 域弹窗离场闸统一评估单。
 - **前序文档锚点存量红 43 条（已入队）**：`docs/复核-清单B段现状-2026-11-29.md`、`docs/修红-62闸锚点B组-2026-11-29.md`、`docs/修红-62闸锚点D组-2026-11-29.md` 内 43 条 NEW DEADFILE / OUTOFRANGE 归对应修红单回修；本单未触碰这些文档与指向源码。处置状态：已入队，不属本单文件域。
 - **B30-R1 toc 双闸接线（已闭环）**：本单补的宿主闸 + 双闸顺序 + 镜像接线，由四条闸行为用例（含补强 D4 收束后重开）与一条接线文本用例覆盖；编译咬合与 JVM 单测实跑待云端 CI `testAppDebugUnitTest` 复验。处置状态：已闭环（静态层），CI 复验通过后转已修。

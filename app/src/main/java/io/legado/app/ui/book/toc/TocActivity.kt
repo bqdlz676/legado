@@ -8,11 +8,13 @@ import android.view.MenuItem
 import androidx.activity.viewModels
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentPagerAdapter
 import com.google.android.material.tabs.TabLayout
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
 import io.legado.app.data.entities.Book
+import io.legado.app.data.entities.BookHighlight
 import io.legado.app.databinding.ActivityChapterListBinding
 import io.legado.app.help.book.isEpub
 import io.legado.app.help.book.isPdf
@@ -22,10 +24,14 @@ import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.about.AppLogDialog
+import io.legado.app.ui.book.read.HighlightNoteDialog
+import io.legado.app.ui.book.read.NoteDialogExitGate
 import io.legado.app.ui.book.toc.rule.TxtTocRuleDialog
 import io.legado.app.ui.file.HandleFileContract
+import io.legado.app.ui.sheet.HalfSheetExitDurations
 import io.legado.app.ui.widget.dialog.WaitDialog
 import io.legado.app.utils.applyTint
+import io.legado.app.utils.buildMainHandler
 import io.legado.app.utils.gone
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.viewbindingdelegate.viewBinding
@@ -44,6 +50,22 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(),
     private var menu: Menu? = null
     private var searchView: SearchView? = null
     private val waitDialog by lazy { WaitDialog(this) }
+
+    /**
+     * B30-R1 宿主级批注弹窗离场闸：与阅读页 `ReadBookActivity.noteEntryGate` 同型，每宿主一份
+     * [NoteDialogExitGate] 实例（全仓无全局单例，见 B30 复查 §归属证据）；阶段枚举 / 迁移规则 /
+     * 派生口径全部复用 B26 守卫与 B30 纯 JVM 基类，本宿主不另造阶段定义。
+     */
+    private val noteEntryGate = NoteDialogExitGate()
+
+    /** 离场收束延时：与弹窗内两段动画时长同源（遮罩回亮 + Sheet 下降），不另造魔法数。 */
+    private val noteEntryExitMs = HalfSheetExitDurations.exitMs
+
+    /** 离场段收束回调：复位宿主闸到 REMOVED，放行下一次打开。 */
+    private val noteEntryExitRunnable = Runnable { noteEntryGate.finishExit() }
+
+    private val handler by lazy { buildMainHandler() }
+
     private val exportDir = registerForActivityResult(HandleFileContract()) {
         it.uri?.let { uri ->
             when (it.requestCode) {
@@ -54,6 +76,7 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(),
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
+        registerNoteEntryGateMirror()
         tabLayout = binding.titleBar.findViewById(R.id.tab_layout)
         tabLayout.isTabIndicatorFullWidth = false
         tabLayout.setSelectedTabIndicatorColor(accentColor)
@@ -75,6 +98,58 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(),
         intent.getStringExtra("bookUrl")?.let {
             viewModel.initBook(it)
         }
+    }
+
+    /**
+     * B30-R1 补强（验收 D1）：Activity 销毁前摘除收束延时 Runnable。
+     * 只摘 [noteEntryExitRunnable] 这一条回调：本宿主 [handler] 仅此一条延时负载
+     * （见 [registerNoteEntryGateMirror] 内 postDelayed），不存在其它排队消息；
+     * 故不照搬参考宿主 `removeCallbacksAndMessages(null)` 全清——全清是面向多消息
+     * 宿主的兜底口径，本宿主无此契约，窄口径摘除与镜像回调内的 removeCallbacks 同型。
+     */
+    override fun onDestroy() {
+        handler.removeCallbacks(noteEntryExitRunnable)
+        super.onDestroy()
+    }
+
+    /**
+     * B30-R1 宿主闸阶段镜像：批注 Fragment 恢复在场时把宿主闸同步到 OPEN（覆盖配置重建后
+     * Activity 重建、Fragment 被系统保留而宿主闸复位的场景）；Fragment 摘除时先进离场段，
+     * 等效离场时长后收束复位。回调只认 [HighlightNoteDialog] 类型，不串其他弹窗阶段。
+     * 口径同 `ReadBookActivity.registerNoteEntryGateMirror`。
+     */
+    @Suppress("DEPRECATION")
+    private fun registerNoteEntryGateMirror() {
+        supportFragmentManager.registerFragmentLifecycleCallbacks(
+            object : FragmentManager.FragmentLifecycleCallbacks() {
+                override fun onFragmentResumed(fm: FragmentManager, f: Fragment) {
+                    if (f is HighlightNoteDialog && !noteEntryGate.isComposed) {
+                        noteEntryGate.open()
+                    }
+                }
+
+                override fun onFragmentDestroyed(fm: FragmentManager, f: Fragment) {
+                    if (f !is HighlightNoteDialog) return
+                    noteEntryGate.beginExit()
+                    handler.removeCallbacks(noteEntryExitRunnable)
+                    handler.postDelayed(noteEntryExitRunnable, noteEntryExitMs)
+                }
+            },
+            false,
+        )
+    }
+
+    /**
+     * B30-R1 批注弹窗唯一宿主打开点：第一道 [noteEntryGate.canOpen] 挡离场动画段（EXITING）
+     * 二次打开；第二道 [noteEntryGate.tryOpen] 挡在场段（OPEN）叠第二个 Fragment 节点；
+     * 两道都通过才 show。口径同 `ReadBookActivity.openHighlightNoteDialog`。
+     */
+    fun openHighlightNoteDialog(highlight: BookHighlight) {
+        // 第一道：离场段拒收（动画播放中不叠新弹窗）；在场段判重不归本闸，走第二道。
+        if (!noteEntryGate.canOpen) return
+        // 第二道：在场段不叠第二个 Fragment 节点；tryOpen 仅 REMOVED 放行并登记新会话。
+        if (!noteEntryGate.tryOpen()) return
+        showDialogFragment(HighlightNoteDialog(highlight))
     }
 
     override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {

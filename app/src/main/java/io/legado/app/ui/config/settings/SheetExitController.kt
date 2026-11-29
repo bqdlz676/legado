@@ -51,8 +51,27 @@ class SheetExitController internal constructor(
     val isExiting: Boolean
         get() = exitingState.value
 
-    /** 新开会话：回到在场段。 */
+    /** 新开会话：回到在场段。仅用于宿主已用 [canOpen] 预检过的点击路径；程序化打开点走 [openIfAllowed]。 */
     fun open() = gate.open()
+
+    /**
+     * 程序化打开唯一过闸入口：先问闸、再开。
+     *
+     * 〔为什么需要这个薄封装〕
+     * 放行口径由 B30 纯 JVM 基类 [io.legado.app.ui.book.read.ink.SheetExitPhaseGate]
+     * 的 `tryOpen()` 作为唯一事实源：仅 [io.legado.app.ui.book.read.ink.ReaderSheetExitPhase.REMOVED]
+     * 段放行并进入在场段；OPEN（节点已在场）与 EXITING（离场动画播放中）一律拒收，阶段与负载
+     * 均不改动。本封装只把该口径接到 Compose 接线层，供 `LaunchedEffect` 等程序化打开点一次性
+     * 完成「先问闸、再 open」；打开点不在本层手写阶段判断、不另造第二份状态机。
+     *
+     * 〔与 [open] / [canOpen] 的口径差异〕
+     * - [open] 直入在场段，调用前提是宿主已自行预检；无宿主槽位预检的程序化打开必须走本入口；
+     * - [canOpen] 仅按 EXITING 拒收，OPEN 段重复请求的判重仍归宿主槽位；本封装连 OPEN 段
+     *   重复请求一并拒收（基类 `tryOpen()` 口径），不替代宿主槽位判重。
+     *
+     * @return true = 放行并已回到在场段；false = 拒收，阶段与负载均未改动。
+     */
+    fun openIfAllowed(): Boolean = gate.tryOpen()
 
     /** 第一段：进离场段；子树保留、visible=false 播组件内离场动画。 */
     fun beginExit() {

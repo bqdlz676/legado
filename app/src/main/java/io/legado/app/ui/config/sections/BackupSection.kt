@@ -298,7 +298,8 @@ fun BackupSection(actions: SectionActions) {
             )
         }
         is LanState.Qr -> {
-            LaunchedEffect(lanSheet) { qrExit.open() }
+            // 程序化打开先过闸：离场段拒收，避免离场动画与新二维码面板叠放打架（B30-R2）。
+            LaunchedEffect(lanSheet) { qrExit.openIfAllowed() }
             SheetExitHost(qrExit, onFinished = { lanSheet = LanState.Closed }) {
                 InkBottomSheetHost(visible = qrExit.visible, title = stringRes(R.string.lan_backup_send), onDismiss = { qrExit.beginExit() }) {
                     Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
