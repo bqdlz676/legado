@@ -1,5 +1,14 @@
 # 修复-D4 超长 needle 高亮守卫未落地（U8-5）
 
+## 守则回执
+
+守则回执：
+- 指纹：docs/机制-总控必读.md=4321d8bda542；docs/机制-子代理必读.md=ab354b280391；docs/机制-验收代理必读.md=51472ea750a4；docs/机制-文档子代理必读.md=6dd8114a6a74
+- 逐字引用 1：「不许 add/commit/push/revert/checkout——提交由总控统一做。」（docs/机制-子代理必读.md:11）
+- 逐字引用 2：「只碰任务书白名单里的文件；工作区里别人未提交的改动（`git status` 里不是你的）」（docs/机制-子代理必读.md:13）
+- 逐字引用 3：「报告头必须带当前必读文件的 sha256 指纹与三条逐字引用」（docs/机制-文档子代理必读.md:38）
+- 适用条款：守则回执——按 `docs/机制-守则回执规范.md` 贴当前磁盘指纹与三条逐字引用（docs/机制-文档子代理必读.md:38）；文件域独占——仅改本报告，未碰 `docs/修复-D38-暗星按需落盘.md`，未改任何 `.kt` 源文件与测试文件（docs/机制-子代理必读.md:13）；禁 git 写操作——未执行 add/commit/push/revert/checkout（docs/机制-子代理必读.md:11）；未验证项声明——沙箱禁编译，Kotlin/JVM 单测红绿留云端 CI，见第七节。
+
 - 基线：任务书指定开工基线 main `c9ac3c2`；写码期间 HEAD 被他人文档提交前移至 `4abc6c8`（Q-549～Q-553 队列文档），本单未做任何 git 写操作，改动仍在工作区未提交。
 - 任务范围：仅 `app/src/main/java/io/legado/app/ui/main/search/SearchHighlight.kt` 与其单测 `SearchHighlightTest.kt`。未改 UI 视觉、未改搜索排序与匹配打分、未新增第二份高亮实现、未碰其他搜索文件。
 - 必读回源：`docs/问题清单.md:133`（D4，U8-5 🔴）；`docs/锚点/U8-搜索浮层.md:21-38`（U8-5 行 21；兜底边界行 38「超长 needle：高亮守卫先截断再渲染，不越界、不拖垮列表」）；`docs/审计-红项与源码对账-2026-11-27.md:170-173`（证据：`:24` 空串回退、`:28` 仅判 needle 比正文长，无长度上限/截断/退避守卫）。
@@ -130,3 +139,7 @@ fun split(text: String, query: String): List<MatchSegment> {
 
 - 观察项（非缺陷）：`SearchTokens.QUERY_MAX_LEN=50`（VM 检索/入库截断）与本单 `MAX_HIGHLIGHT_NEEDLE_LENGTH=64`（高亮守卫）并存，阈值与职责两层不同。若后续要统一查询长度口径，建议另立一单同时评估 VM 截断层与高亮守卫层，本单不合并。
 - 未发现其他属于本文件域之外的可疑缺陷。
+
+## 九、新发现问题
+
+- 代理对截断边界切半（已知限制，待裁）：`MAX_HIGHLIGHT_NEEDLE_LENGTH=64` 按 UTF-16 码元计数，`trimmed.take(MAX_HIGHLIGHT_NEEDLE_LENGTH)` 在截断边界可能把一个 UTF-16 代理对（emoji 等非 BMP 字符）切半；BMP 内中文、拉丁字符各占 1 码元不受影响，VM 层 `substring(0, QUERY_MAX_LEN)` 同为码元口径（见第五节「代理对/emoji 边界」条）。本单未处理、未立单：待裁——将来若支持 emoji 长句检索，须连同 VM 截断层与高亮守卫层一并改为码点计数，另立一单评估。
