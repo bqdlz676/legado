@@ -1,19 +1,21 @@
 package io.legado.app.ui.book.read.ink
 
-import io.legado.app.help.bubble.Action
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 
 /**
- * 落文 · 气泡动作分发路由单测（切片-02 §1 Action 冻结四类；模块契约 §2 气泡契约）。
+ * 落文 · 气泡动作分发路由单测（切片-02 §1 Action 冻结五子类；模块契约 §2 气泡契约）。
  *
- * 只测纯函数 [InkActionDispatcher.route] 与 [InkActionDispatcher.canDispatch]：
- * 四类 Action → Map / Person / Relation / Timeline 路由映射、字段透传、地名回退口径、
- * 年代取共享锚点年。Intent 装配属 Android 层，由静态走查核对 extra 键，不在 JVM 单测构造 Context。
+ * 纯函数层测 [InkActionDispatcher.route] 与 [InkActionDispatcher.canDispatch]：
+ * 五子类动作 → Map / Person / Relation / Timeline 路由映射、字段透传、地名回退口径、
+ * 年代取共享锚点年。Intent 装配属 Android 层，JVM 不构造 Context；Relation 分支 name extra
+ * 按仓内既有源码走查口径核对（读装配源码断言 extra 键，与 Activity 读取键同符号）。
  */
 class InkActionDispatcherTest {
 
@@ -69,6 +71,28 @@ class InkActionDispatcherTest {
     }
 
     @Test
+    fun `Relation 路由带名时 Intent 透传 name extra，且与 Activity 读取键一致`() {
+        // 纯路由层：动作姓名 → 路由模型 name（输入回显，断言透传一致性，不依赖语料收录现状）。
+        val route = InkActionDispatcher.route(Action.OpenRelation("孔子"), ContextAnchor) as InkRoute.Relation
+        assertEquals("孔子", route.name)
+
+        // Intent 装配需 Android Context，JVM 单测不构造；按仓内既有源码走查缝核对 extra 键：
+        // Relation 分支必须把 route.name 写入 "name"，RelationActivity 必须按同一 key 读取。
+        val dispatcher = readMain("ui/book/read/ink/InkActionDispatcher.kt")
+        val activity = readMain("ui/main/RelationActivity.kt")
+
+        val relationBranch = branchOf(dispatcher, "is InkRoute.Relation ->", "is InkRoute.Timeline ->")
+        assertTrue(
+            "Relation 分支必须 putExtra(\"name\", route.name)",
+            relationBranch.contains("putExtra(\"name\", route.name)"),
+        )
+        assertTrue(
+            "RelationActivity 必须按 key \"name\" 读取路由姓名",
+            activity.contains("intent.getStringExtra(\"name\")"),
+        )
+    }
+
+    @Test
     fun `锚点未定年时人物或关系路由年代为 null，不猜年份`() {
         ContextAnchor.reset()
         val person = InkActionDispatcher.route(Action.OpenPerson("孔子"), ContextAnchor) as InkRoute.Person
@@ -99,6 +123,23 @@ class InkActionDispatcherTest {
         ContextAnchor.reset()
         val route = InkActionDispatcher.route(Action.OpenMap("P1"), ContextAnchor) as InkRoute.Map
         assertNull(route.year)
+    }
+
+    /** 读生产源码：兼容模块根（app/src/main/java）与仓根两种测试工作目录。 */
+    private fun readMain(relative: String): String {
+        val root = sequenceOf(File("src/main/java"), File("app/src/main/java"))
+            .firstOrNull { File(it, "io/legado/app/$relative").exists() }
+        requireNotNull(root) { "找不到源码根: $relative" }
+        return File(root, "io/legado/app/$relative").readText()
+    }
+
+    /** 截取装配 `when` 内两个分支标记之间的源码段，避免相邻分支同名 extra 串扰断言。 */
+    private fun branchOf(source: String, startMark: String, endMark: String): String {
+        val start = source.indexOf(startMark)
+        val end = source.indexOf(endMark, start + 1)
+        assertTrue("路由分支 $startMark 必须存在", start >= 0)
+        assertTrue("路由分支 $endMark 必须存在且位于其后", end > start)
+        return source.substring(start, end)
     }
 
     @Test

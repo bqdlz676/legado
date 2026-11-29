@@ -1,19 +1,16 @@
 package io.legado.app.ui.main
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.ViewGroup
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.webkit.WebViewAssetLoader
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
 import io.legado.app.help.ChineseDict
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.coroutine.Coroutine
@@ -24,18 +21,25 @@ import io.legado.app.help.person.graph.Graph
 import io.legado.app.help.person.graph.Node
 import io.legado.app.help.person.graph.PersonGraphExtractor
 import io.legado.app.model.ReadBook
+import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.utils.printOnDebug
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import kotlin.math.minOf
 
 /**
- * 人物关系图网
- * 取当前书的正文，抽人名与共现，交给 cytoscape 画力导向图
+ * 人物关系图（D14）：取当前书正文抽人名与共现，Compose Canvas 自绘力导向「当前人 + 直连一层」。
+ *
+ * 路线：`docs/路线-D14-力导向Compose.md`——自研 Canvas、不引图库；力模型纯 Kotlin 可测，
+ * 布局在协程算、绘制在主线程；一期只做一层展开，不动人物数据层。
+ *
+ * TODO(D14 收口 · 先接好再删旧，路线 §四)：旧 WebView 资产 `app/src/main/assets/relation/*`
+ * （cytoscape.min.js / index.html）与 WebView 壳代码，待本 Compose 链路验收通过后，
+ * 在单独提交里物理删除；本单只切入口，不删资产、不留 JS 桥兼容层。
  */
 class RelationActivity : AppCompatActivity() {
-
-    private lateinit var webView: WebView
 
     @Volatile
     private var lastGraph: Graph? = null
@@ -47,65 +51,53 @@ class RelationActivity : AppCompatActivity() {
     @Volatile
     private var anchorLabel: String? = null
 
-    /** 页面没加载完就先存着，onPageFinished 再画 */
-    @Volatile
-    private var pendingJson: String? = null
+    /** 路由透传的当前人物名（人名气泡进关系图时带）；未带时一层切片回退提及次数最高者。 */
+    private var centerName: String? = null
 
-    @Volatile
-    private var pageReady = false
+    /** Compose 展示态：抽取 / 缓存回填后驱动画布；空 = 骨架等待。 */
+    private var viewState by mutableStateOf<RelationView?>(null)
 
-    @SuppressLint("SetJavaScriptEnabled")
+    /** 空态文案：无正文 / 空图 / 抽取失败后置非空，挂既有 [InkEmptyState]；null = 未到空态（加载中或已出图）。 */
+    private var emptyMessage by mutableStateOf<String?>(null)
+
+    /** 整本 / 本章范围：沿用现役口径，默认整本；范围切换控件待 Compose 链路后续单补。 */
+    private var scopeAll = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        webView = WebView(this)
-        webView.setBackgroundColor(0xFF05060F.toInt())
-        webView.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            allowFileAccess = false
-            cacheMode = WebSettings.LOAD_DEFAULT
-            setSupportZoom(false)
-            builtInZoomControls = false
-            displayZoomControls = false
-            useWideViewPort = true
-            loadWithOverviewMode = true
-        }
-
-        val assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
-            .build()
-
-        webView.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(
-                view: WebView,
-                request: WebResourceRequest
-            ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
-
-            override fun onPageFinished(view: WebView, url: String) {
-                pageReady = true
-                val json = pendingJson ?: return
-                render(view, json)
-            }
-        }
-        webView.webChromeClient = WebChromeClient()
-        webView.addJavascriptInterface(PersonBridge(), "AndroidPerson")
-        setContentView(webView, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        ))
-        webView.loadUrl("https://appassets.androidplatform.net/assets/relation/index.html")
-
+        centerName = intent.getStringExtra("name")?.takeIf { it.isNotBlank() }
         // 锚点年代：气泡路由透传优先；未带时回退共享锚点总线，供图页标注与下传人物详情。
         anchorYear = intent.getIntExtra("anchorYear", Int.MIN_VALUE)
             .takeIf { it != Int.MIN_VALUE } ?: ContextAnchor.getYear()
         anchorLabel = intent.getStringExtra("anchorLabel")?.takeIf { it.isNotBlank() }
             ?: ContextAnchor.eraLabel()
 
+        setContentView(ComposeView(this).apply {
+            setContent {
+                val view = viewState
+                val empty = emptyMessage
+                when {
+                    view != null -> RelationGraphCanvas(
+                        view = view,
+                        onSwitchCenter = ::switchCenter,
+                        onOpenPerson = ::openPerson,
+                    )
+                    // 抽取失败 / 空图 / 无正文：既有空态组件占位，带重试入口；骨架只在加载期出现，不长驻。
+                    empty != null -> InkEmptyState(
+                        message = empty,
+                        state = ComponentVisualState.EMPTY,
+                        actionLabel = "重新加载",
+                        onAction = ::reloadGraph,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    else -> RelationGraphSkeleton()
+                }
+            }
+        })
+
         buildGraph()
     }
-
-    private var scopeAll = true
 
     private fun buildGraph() {
         val book = ReadBook.book
@@ -124,87 +116,82 @@ class RelationActivity : AppCompatActivity() {
                     Toast.makeText(
                         this@RelationActivity,
                         "这本是书源的书，正文还没落盘；先缓存几章或导入本地 TXT",
-                        Toast.LENGTH_LONG
+                        Toast.LENGTH_LONG,
                     ).show()
+                    emptyMessage = "正文还没落盘，先缓存几章或导入本地 TXT"
                 }
                 return@async
             }
             // 同一本书同一段正文，抽一次就落盘；第二次进关系图直接读，不再整本重扫
             val key = cacheKey(book.bookUrl, scopeAll, text)
             val cached = readGraphCache(key)
-            if (cached != null) {
+            val graph = if (cached != null) {
                 // 缓存里只有抽取快照，节点档案仍按 D2 现目录富化一遍；
-                // 渲染用富化后重序列化的 JSON，避免落盘旧缓存把旧档案字段带回页面
-                val restored = enrichGraph(graphFromJson(cached, book.name))
-                lastGraph = restored
-                val json = toJson(restored)
-                pendingJson = json
-                onUi {
-                    if (pageReady) render(webView, json)
-                }
-                return@async
+                // 渲染用富化后重序列化的口径，避免落盘旧缓存把旧档案字段带回页面
+                enrichGraph(graphFromJson(cached, book.name))
+            } else {
+                val extracted = PersonGraphExtractor.extract(this@RelationActivity, listOf(book.name to text), book.name)
+                // 抽取只负责人名 / 共现；阵营、身份、生卒、称谓以 D2 档案为准覆盖富化
+                val enriched = enrichGraph(extracted)
+                writeGraphCache(key, toJson(enriched))
+                enriched
             }
-            val extracted = PersonGraphExtractor.extract(this@RelationActivity, listOf(book.name to text), book.name)
-            // 抽取只负责人名 / 共现；阵营、身份、生卒、称谓以 D2 档案为准覆盖富化
-            val graph = enrichGraph(extracted)
             lastGraph = graph
             if (graph.nodes.isEmpty()) {
                 onUi {
                     Toast.makeText(
                         this@RelationActivity,
                         "没抽到稳定人名，换个书名或章节试试",
-                        Toast.LENGTH_LONG
+                        Toast.LENGTH_LONG,
                     ).show()
+                    emptyMessage = "未抽取到稳定人物，换个章节或书目试试"
                 }
                 return@async
             }
-            val json = toJson(graph)
-            writeGraphCache(key, json)
-            pendingJson = json
             onUi {
-                if (pageReady) {
-                    render(webView, json)
-                }
+                // 一层切片：当前人 + 直连一层；超 60 人按共现权重截断（规则见 RelationLayerSelect）。
+                viewState = RelationLayerSelect.select(graph, centerName)
             }
         }.onError {
             it.printOnDebug()
+            onUi { emptyMessage = "关系图加载失败，点下方重试" }
         }
     }
 
-    inner class PersonBridge {
-        @android.webkit.JavascriptInterface
-        fun toggleScope() {
-            scopeAll = !scopeAll
-            runOnUiThread {
-                webView.evaluateJavascript(
-                    "window.setScope && window.setScope(" + scopeAll + ")", null
-                )
-                if (lastGraph != null) buildGraph()
-            }
-        }
+    /** 空态重试：清掉空态与旧视图后重走抽取 / 缓存链路；重试期间回到加载骨架，不出常驻空态。 */
+    private fun reloadGraph() {
+        emptyMessage = null
+        viewState = null
+        buildGraph()
+    }
 
-        @android.webkit.JavascriptInterface
-        fun open(name: String) {
-            val g = lastGraph
-            val app = g?.nodes?.firstOrNull { it.name == name || it.id == name }
-            val arr = JSONArray()
-            app?.appearances?.forEach { a ->
-                val o = JSONObject()
-                o.put("chapter", a.chapter)
-                o.put("text", a.text)
-                arr.put(o)
-            }
-            // 同名消歧：把 D2 主键一并带到详情页，详情页按主键精确定位同名者；
-            // 图页所持锚点年代继续下传，详情页据此标注所处年代。
-            val personId = PersonProfile.profileOf(name)?.personId
-            val intent = Intent(this@RelationActivity, PersonDetailActivity::class.java)
-                .putExtra("name", name)
-                .putExtra("appearances", arr.toString())
-            personId?.let { intent.putExtra("personId", it) }
-            anchorYear?.let { intent.putExtra("anchorYear", it) }
-            anchorLabel?.let { intent.putExtra("anchorLabel", it) }
-            startActivity(intent)
+    /** 单击换中心：旧一层收回，以被点节点为新中心重新展开一层（路线 §三.3 ①）。 */
+    private fun switchCenter(node: ForceNode) {
+        val graph = lastGraph ?: return
+        viewState = RelationLayerSelect.switchCenter(graph, node.id)
+    }
+
+    /** 双击进人物详情：沿用现役 PersonDetailActivity 路由口径（同名主键 + 锚点年代透传）。 */
+    private fun openPerson(node: ForceNode) {
+        val graph = lastGraph
+        val source = graph?.nodes?.firstOrNull { it.id == node.id || it.name == node.name }
+        val arr = JSONArray()
+        source?.appearances?.forEach { a ->
+            val o = JSONObject()
+            o.put("chapter", a.chapter)
+            o.put("text", a.text)
+            arr.put(o)
         }
+        // 同名消歧：把 D2 主键一并带到详情页，详情页按主键精确定位同名者；
+        // 图页所持锚点年代继续下传，详情页据此标注所处年代。
+        val personId = PersonProfile.profileOf(node.name)?.personId
+        val intent = Intent(this, PersonDetailActivity::class.java)
+            .putExtra("name", node.name)
+            .putExtra("appearances", arr.toString())
+        personId?.let { intent.putExtra("personId", it) }
+        anchorYear?.let { intent.putExtra("anchorYear", it) }
+        anchorLabel?.let { intent.putExtra("anchorLabel", it) }
+        startActivity(intent)
     }
 
     /** 用 D2 档案批量富化图谱节点；抽取器产出的共现次数与出场段落原样保留。 */
@@ -266,24 +253,6 @@ class RelationActivity : AppCompatActivity() {
         }.getOrNull()
     }
 
-    /**
-     * 渲染入口：整串 JSON 先做 JS 字符串字面量转义，避免引号/换行把脚本截断；
-     * 捕获异常并把错误回传到日志，不再静默失败。
-     */
-    private fun render(view: WebView, json: String) {
-        val quoted = JSONObject.quote(json)
-        val js = "try{" +
-            "if(!window.renderGraph){throw new Error('renderGraph 未定义');}" +
-            "window.renderGraph(JSON.parse($quoted));" +
-            "'ok'" +
-            "}catch(e){'ERR:'+e.message}"
-        view.evaluateJavascript(js) { r ->
-            if (r != null && r.contains("ERR")) {
-                android.util.Log.e("RelationGraph", "render failed: $r")
-            }
-        }
-    }
-
     /** 取当前阅读位置的本章正文 */
     private fun chapterTextOf(book: io.legado.app.data.entities.Book, full: String): String {
         return runCatching {
@@ -332,8 +301,8 @@ class RelationActivity : AppCompatActivity() {
                         ap.add(
                             Appearance(
                                 a.optString("chapter"),
-                                a.optString("text")
-                            )
+                                a.optString("text"),
+                            ),
                         )
                     }
                 }
@@ -350,8 +319,8 @@ class RelationActivity : AppCompatActivity() {
                         appearances = ap,
                         identity = o.optString("identity"),
                         lifeSpan = o.optString("lifeSpan"),
-                        aliases = al
-                    )
+                        aliases = al,
+                    ),
                 )
             }
             val ea = root.optJSONArray("edges") ?: JSONArray()
@@ -363,8 +332,8 @@ class RelationActivity : AppCompatActivity() {
                         target = o.optString("target"),
                         weight = o.optInt("weight"),
                         label = o.optString("label"),
-                        chapters = emptyList()
-                    )
+                        chapters = emptyList(),
+                    ),
                 )
             }
         }
@@ -411,10 +380,5 @@ class RelationActivity : AppCompatActivity() {
         }
         root.put("edges", edgeArr)
         return root.toString()
-    }
-
-    override fun onDestroy() {
-        webView.destroy()
-        super.onDestroy()
     }
 }

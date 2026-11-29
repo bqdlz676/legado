@@ -3,8 +3,7 @@ package io.legado.app.ui.book.read.ink
 import android.content.Context
 import android.content.Intent
 import io.legado.app.help.artifact.closure.DeityClosure
-import io.legado.app.help.bubble.Action
-import io.legado.app.help.bubble.contract.Action as ContractAction
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.ui.main.PersonDetailActivity
 import io.legado.app.ui.main.PlaceMapActivity
@@ -16,31 +15,30 @@ import io.legado.app.ui.map.globe.host.GlobeActivity
  *
  * 职责边界：本层只做「动作 → 目标页 / 卡片」的路由与 Intent 装配；
  * 目标页内部的数据加载、消歧、渲染由各页自己负责，本层不复制其逻辑。
- * 未接通的动作 [route] / [routeContract] 返回 null，气泡侧 chip 据此置灰不可点，不呈现为可点击。
+ * 未接通的动作 [route] 返回 null，气泡侧 chip 据此置灰不可点，不呈现为可点击。
  *
- * 动作契约双轨口径（B4-08）：
- *  - 既有链 [Action]（help.bubble.BubbleModels 旧 C2 实现）：四子类，供存量 Provider 产出的
- *    旧 [BubbleContent] 消费；[route] / [canDispatch] / [dispatch] 与其签名对齐。
- *  - 冻结契约 [ContractAction]（help.bubble.contract，索引:150 五子类 OpenMap /
- *    OpenPerson / OpenTimeline / OpenRelation / OpenArtifact，此后不再增删）：
- *    [routeContract] / [canDispatchContract] 按五子类穷尽分支映射；名物详情
- *    OpenArtifact 的 Sheet 消费方尚未接线，本单返回 null，chip 置灰，不兜底跳转。
+ * 动作契约口径（Q-584 收束后）：`Action` 唯一声明在 `help.bubble.contract` 包，五子类
+ * OpenMap / OpenPerson / OpenTimeline / OpenRelation / OpenArtifact，此后不再增删；
+ * 本层 [route] / [canDispatch] / [dispatch] 与这一套签名对齐，不再保留第二套类型缝。
+ * OpenArtifact 名物详情 Sheet 消费方尚未接线，[route] 返 null，chip 置灰，不兜底跳转。
  *
  * 不变式（归位口径，B4-05）：
  *  - 唯一出口：拉起目标页的 `startActivity` 全仓只经 [dispatch] 一处；[route] /
- *    [routeContract] / [canDispatch] / [canDispatchContract] 是纯判定，不碰 Context、不做副作用；
+ *    [canDispatch] 是纯判定，不碰 Context、不做副作用；
  *    [buildIntent] 仅为静态走查与单测核对 extra 键的内部接缝；
  *  - Action 动作集合冻结不增删（A5）；未接通 / 拉起失败均回 false，调用方不做兜底跳转；
  *  - 本对象为无状态路由表，不持有 Context / Activity 缓存，Context 由每次调用入参传入。
  *
- * 路由口径（既有链，四类穷尽分支，不许增删 Action）：
+ * 路由口径（五子类穷尽分支，不许增删 Action）：
  *  - [Action.OpenMap]      → 古今地图 [PlaceMapActivity]；地名优先取 placeName，缺省回退 placeId；
  *                            年代取共享锚点 [ContextAnchor] 当前年，供地图选朝代图层。
  *  - [Action.OpenPerson]   → 人物档案 [PersonDetailActivity]；personId 随 extra 透传（页面暂按名检索）；
  *                            文本所处年代（锚点公元年 + 朝代 / 干支标签）一并透传，页面显示「所处年代」。
- *  - [Action.OpenRelation] → 人物关系图 [RelationActivity]；图由页面按当前书正文抽取；锚点年代
- *                            随 extra 透传，供图页标注所处年代，并在点节点进详情时继续带下。
+ *  - [Action.OpenRelation] → 人物关系图 [RelationActivity]；图由页面按当前书正文抽取；姓名随
+ *                            extra 透传用于立为中心；锚点年代随 extra 透传，供图页标注所处年代，
+ *                            并在点节点进详情时继续带下。
  *  - [Action.OpenTimeline] → 纪年时间轴 [InkTimelineActivity]；year 为公元年（负数为公元前），label 作轴标题。
+ *  - [Action.OpenArtifact] → 名物详情 Sheet；消费方尚未接线，路由返 null，chip 置灰，不兜底跳转。
  *
  * 「联网检索 / 加入生字本」不是导航动作，由 BubbleContent.allowWebSearch /
  * allowNotebook 标志位驱动，走壳层 onFallback 通道，不进本分发层。
@@ -48,7 +46,8 @@ import io.legado.app.ui.map.globe.host.GlobeActivity
 object InkActionDispatcher {
 
     /**
-     * 动作 → 路由映射（纯函数，可单测）。
+     * 动作 → 路由映射（纯函数，可单测）。五子类显式穷尽，不用 `else` 吞掉未知子类；
+     * 将来冻结契约新增 / 删除子类时，本 `when` 必须在编译期暴露缺口。
      * @param anchor 共享时空锚点；取其当前年供地图选图层。
      * @return 目标路由；null = 本动作暂无接通消费方，UI 应禁用对应按钮。
      */
@@ -75,52 +74,14 @@ object InkActionDispatcher {
             year = action.year,
             label = action.label,
         )
+
+        // 名物详情：详情 Sheet 消费方归后续名物详情接线单；未接通前不映射路由。
+        is Action.OpenArtifact -> null
     }
 
     /** 该动作是否已有真实消费方；气泡 chip 启用 / 置灰据此判定。 */
     fun canDispatch(action: Action, anchor: ContextAnchor = ContextAnchor): Boolean =
         route(action, anchor) != null
-
-    /**
-     * 冻结契约五子类 → 路由映射（纯函数，可单测）。
-     *
-     * 契约动作主键比既有链更窄（无 placeName / personId / label 附加信息），附加字段回退 null；
-     * 锚点年代口径与既有链一致。[ContractAction.OpenArtifact] 名物详情 Sheet 消费方尚未接线，
-     * 返回 null：chip 置灰不可点，不呈现为可点击，也不做兜底跳转。
-     */
-    fun routeContract(action: ContractAction, anchor: ContextAnchor): InkRoute? = when (action) {
-        is ContractAction.OpenMap -> InkRoute.Map(
-            placeName = action.placeId,
-            year = anchor.getYear(),
-        )
-
-        is ContractAction.OpenPerson -> InkRoute.Person(
-            name = action.name,
-            personId = null,
-            anchorYear = anchor.getYear(),
-            anchorLabel = anchor.eraLabel(),
-        )
-
-        is ContractAction.OpenRelation -> InkRoute.Relation(
-            name = action.name,
-            anchorYear = anchor.getYear(),
-            anchorLabel = anchor.eraLabel(),
-        )
-
-        is ContractAction.OpenTimeline -> InkRoute.Timeline(
-            year = action.year,
-            label = null,
-        )
-
-        // 名物详情：详情 Sheet 消费方归后续名物详情接线单；未接通前不映射路由。
-        is ContractAction.OpenArtifact -> null
-    }
-
-    /** 冻结契约五子类是否已有接通消费方；未接通返回 false，UI 禁用对应按钮。 */
-    fun canDispatchContract(
-        action: ContractAction,
-        anchor: ContextAnchor = ContextAnchor,
-    ): Boolean = routeContract(action, anchor) != null
 
     /**
      * 道相反跳路由（§9.2）：神仙卡「观」仅对闭环十条（18–27）可反跳道相；
@@ -173,6 +134,8 @@ object InkActionDispatcher {
         }
 
         is InkRoute.Relation -> Intent(context, RelationActivity::class.java).apply {
+            // 姓名随 extra 透传：人物气泡进关系图即立为该人物中心（Activity 按 key "name" 读取）。
+            putExtra("name", route.name)
             route.anchorYear?.let { putExtra("anchorYear", it) }
             route.anchorLabel?.takeIf { it.isNotBlank() }?.let { putExtra("anchorLabel", it) }
         }
