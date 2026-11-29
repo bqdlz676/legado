@@ -262,7 +262,8 @@ private fun hitNode(
     view.nodes.forEach { node ->
         val logical = positions[node.id] ?: Offset(node.x, node.y)
         val dist = (logical - logicalOffset).getDistance()
-        val hitRadius = node.radius.dp.toPx(density) + HIT_TOLERANCE_DP.dp.toPx(density)
+        // Dp.toPx() 是 Density 扩展函数；hitNode 无 Density 接收者，显式 with(density) 提供接收者（同 :281 先例）。
+        val hitRadius = with(density) { node.radius.dp.toPx() + HIT_TOLERANCE_DP.dp.toPx() }
         if (dist <= hitRadius && dist < bestDist) {
             best = node
             bestDist = dist
