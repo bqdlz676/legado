@@ -67,8 +67,13 @@ class DeityClosureTest {
     fun `正向十条经名物链命中且详情动作为OpenArtifact带deity类别`() {
         closure.forEach { (id, name) ->
             val content = provider.query(name, DeityClosure.DEITY_TYPE, null)
+            // 「后土」是 deity-08 社神别名与 deity-25 五神正名双挂：按规格首条取种子序首位（社神），
+            // 正名不保证是 token。正向路由以动作 artifactId 为唯一判据，token 只要求命中该名或候选表。
             assertTrue("「$name」应命中 deity 条目", content.source != MISSING_SOURCE)
-            assertEquals(name, content.token)
+            assertTrue(
+                "「$name」应在 token 或候选表中可见",
+                content.token == name || content.candidates.contains(name),
+            )
             val openArtifact = content.actions.filterIsInstance<Action.OpenArtifact>()
             assertEquals(1, openArtifact.size)
             assertEquals(id, openArtifact.first().artifactId)
