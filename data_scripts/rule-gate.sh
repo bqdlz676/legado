@@ -397,7 +397,13 @@ else skip_audit "⑲锚点卡"; fi
 # ⑩ 铁律30/88（本地禁编译）：本地构建能力必须=0
 if gate_active g15; then
 BUILD_CAP=0
-if command -v gradle >/dev/null 2>&1; then BUILD_CAP=1; fi
+# ⑩ 判据修正（2026-11-30）：`command -v gradle` 会命中 F-107 的拦截 shim（~/.local/bin/gradle），
+#    而 shim 恰恰证明「不能编译」，把它当能力会造成装了闸反而判红的假阳性。
+#    故只认「不是 shim 的真身」——真身存在才叫有本地构建能力。
+GRADLE_BIN=$(command -v gradle 2>/dev/null || true)
+if [ -n "$GRADLE_BIN" ] && ! grep -q 'F-107 本地禁止编译' "$GRADLE_BIN" 2>/dev/null; then BUILD_CAP=1; fi
+# ⑩ JDK 目录也是能力：~/tools/jdk17|jdk21 曾被用来试编译（2026-11-29 限流事故），有即算能力
+if ls -d "$HOME"/tools/jdk1* "$HOME"/tools/jdk-* 2>/dev/null | grep -q .; then BUILD_CAP=1; fi
 if [ -n "$ANDROID_HOME$ANDROID_SDK_ROOT" ]; then BUILD_CAP=1; fi
 if ls "$HOME/.gradle/jdks" 2>/dev/null | grep -qv 'CACHEDIR.TAG'; then BUILD_CAP=1; fi
 # ⑩ 进程探测用「不会自匹配」的模式：旧写法 pgrep -f 'gradle|kotlinc|assemble' 会把
@@ -969,6 +975,17 @@ if gate_active g60; then
 IE60=$(python3 data_scripts/check-idle-empty.py 2>&1)
 if [ $? -eq 0 ]; then ok "60主AI空等" "$(echo "$IE60" | grep 'IDLE-EMPTY: PASS' | head -1)"; else bad "60主AI空等" "$(echo "$IE60" | grep -E 'FAIL|  - ' | head -3 | tr '\n' ' ')"; fi
 else skip_audit "60主AI空等"; fi
+
+# 79 队列存活（2026-11-30 补齐：沙箱重建后 5 条 RUNNING 死单仍被 ⑨/⑯ 计为在飞，报「在飞 9 超限」假饱和）。
+#   为什么：⑨ 并发上限与 ⑯ 台账新鲜度都只数队列里的 RUNNING 行，判不到「这一行的子代理是否还存在」；
+#   死单一挂，门禁就把死单当在飞——既不敢派新单，又查不出谁在跑（本次真事故：Q-618/620/621/622/623）。
+#   判据只有一条、故意做窄：RUNNING 行必须解析出子代理 id，且该 id 的轨迹目录存在；无 id 与全组 id 已死都判红。
+#   audit 理由：.sessions 只在调度沙箱存在，CI 容器里判不了；定位不到 agents_root 一律 SKIP 不判红，避免造噪声；
+#   补偿走 dispatch_realtime（调度层派单前实时核对）。
+if gate_active g79; then
+QL79=$(python3 data_scripts/check-queue-liveness.py 2>&1)
+if [ $? -eq 0 ]; then ok "79队列存活" "$(echo "$QL79" | grep 'QUEUE-LIVENESS' | head -1)"; else bad "79队列存活" "$(echo "$QL79" | grep -E 'FAIL|QUEUE-LIVENESS: FAIL' | head -3 | tr '\n' ' ')"; fi
+else skip_audit "79队列存活"; fi
 
 # 存量留痕跳过清单进末行摘要：跳过必须可审计，不许静默豁免。
 if [ ${#SKIP_LEGACY[@]} -gt 0 ]; then

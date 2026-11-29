@@ -493,15 +493,9 @@
       "script": "check-no-local-build.py",
       "nature": "bad",
       "scope": "env",
-      "level": "audit",
-      "reason": "本地构建痕迹/进程是沙箱纪律检查，不判定提交代码能否编译；唯一可信编译验证在 CI。",
-      "compensation": {
-        "channels": [
-          "ci_compile_contract",
-          "full_gate_round"
-        ],
-        "note": "CI 唯一编译契约；全量 gate 扫近段本地构建痕迹与 daemon 残留，违规入纪律台账。"
-      }
+      "level": "blocking",
+      "reason": "2026-11-30 由 audit 升 blocking：本地跑 gradle 在 2 核 4G 沙箱里既产假绿假红，又会拉依赖打满网络触发限流（2026-11-29T21:51 daemon-58085 实证），是整队停摆的根因级事故，不能只靠全量 gate 事后发现。",
+      "compensation": null
     },
     {
       "id": "g34",
@@ -1162,6 +1156,23 @@
         "note": "全量 gate 收口复跑；收口单核对台账已验收行的验收代理与产物链闭合。"
       },
       "added": "2026-11-28"
+    },
+    {
+      "id": "g79",
+      "label": "79",
+      "name": "队列存活",
+      "script": "check-queue-liveness.py",
+      "nature": "bad",
+      "scope": "live-queue",
+      "level": "audit",
+      "reason": "2026-11-30 补齐：沙箱重建后 5 条 RUNNING 的子代理全已死亡，但队列行仍是 RUNNING；⑨ 并发上限与 ⑯ 台账新鲜度只数行不判存活，于是把死单当在飞报「在飞 9 超限」——假饱和导致既不敢派新单又查不出谁在跑。判据：RUNNING 行必须解析出子代理 id 且轨迹目录存在；无 id 与全组 id 已死均判红；一行多 id 时任一存活即放行（同域串行多件写法）。定 audit 理由：.sessions 仅在调度沙箱存在，CI 容器判不了，定位不到 agents_root 一律 SKIP 不判红；补偿走 dispatch_realtime。",
+      "compensation": {
+        "channels": [
+          "dispatch_realtime"
+        ],
+        "note": "调度层派单前实时核对当前 RUNNING 行对应的子代理是否存在；沙箱重建后首轮必须先跑本闸把死单清成 DONE/作废。"
+      },
+      "added": "2026-11-30"
     }
   ],
   "compensation_channels": {
