@@ -121,6 +121,25 @@ def _commit_files(sha: str) -> list[str] | None:
     return [l for l in out.stdout.splitlines() if l.strip()]
 
 
+def _parent_of(sha: str) -> str | None:
+    """取父提交；git 不可用或已是首个提交返回 None（调用方退回 HEAD，宁可红不可猜）。
+
+    单独成函数是为了让 --selftest 能替换它做合成 git 视图：回溯守卫（三条判据对象规则）
+    必须能在仓库内自测，否则像「HEAD 自己改了 CI 面却零 run」这类洗绿路径只能靠外部临时
+    夹具发现，夹具不入库就守不住回归。
+    """
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "%s^" % sha],
+            capture_output=True, text=True, timeout=30,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    if out.returncode != 0:
+        return None
+    return out.stdout.strip() or None
+
+
 def runs_for(commit: str) -> list[dict]:
     """取某 commit 的名下 run（可能为空；空表示"没有证据"，交调用方按判据对象规则处理）。"""
     code, body = api_get("/actions/runs?per_page=30")
@@ -139,8 +158,10 @@ def resolve_truth_commit(head: str, max_depth: int = 30) -> tuple[str, str]:
     判据对象怎么取（三条规则，缺一不可）：
       1. HEAD 自己已有任何一个 run → 就地判 HEAD。哪怕红、哪怕车道不足，也照实判红：
          绝不允许拿父提交的绿顶替 HEAD 的红（那是洗绿）。
-      2. HEAD 零 run → 向父回溯。遇到第一个「有 run」的提交即作为证据对象，但前提是
-         从头到它之间的每一跳都逐跳证明未触及 CI 面（app/、screenshot/、gradle/、
+      2. HEAD 零 run → 先看 HEAD 自己改了哪些文件：**只要触及 CI 面就立刻判红**（缺口在
+         HEAD 身上，父提交的绿不能顶），这一步不能省——回溯循环只看父链，看不到 HEAD 自身。
+         只有 HEAD 纯文档/纯台账，才向父回溯；遇到第一个「有 run」的提交即作为证据对象，
+         前提是从头到它之间的每一跳都逐跳证明未触及 CI 面（app/、screenshot/、gradle/、
          data_scripts/、.github/workflows/、构建脚本）——代码没变，证据才可迁移。
       3. 回溯途中遇到「触及 CI 面却没有 run」的提交 → 立刻停，返回 HEAD 的失败态（调用方
          会因找不到 run 判红）。既有代码改动又无 CI 证据，不许拿更早的绿来顶。
@@ -152,30 +173,28 @@ def resolve_truth_commit(head: str, max_depth: int = 30) -> tuple[str, str]:
         return head, ""
     if runs_for(head):
         return head, ""
-    walked: list[str] = []
+    if any(_is_ci_path(f) for f in files):
+        # HEAD 自己改了 CI 面却零 run：缺口就在 HEAD 身上，不许拿父提交的绿顶掉（洗绿）。
+        # 这一句放在回溯之前，是因为回溯循环只看父链、天然看不到 HEAD 自身的改动面。
+        return head, ""
+    walked: list[str] = [head[:8]]
     cursor = head
     for _ in range(max_depth):
-        walked.append(cursor[:8])
-        try:
-            parent = subprocess.run(
-                ["git", "rev-parse", "%s^" % cursor],
-                capture_output=True, text=True, timeout=30,
-            )
-        except (subprocess.TimeoutExpired, OSError):
+        cursor = _parent_of(cursor)
+        if cursor is None:
             return head, ""
-        if parent.returncode != 0:
-            return head, ""
-        cursor = parent.stdout.strip()
         pfiles = _commit_files(cursor)
         if pfiles is None:
             return head, ""
         if runs_for(cursor):
-            return cursor, ("HEAD %s 与中间 %d 个提交（%s）均未触及 CI 面，"
+            mids = " → ".join(walked[1:]) or "无"
+            return cursor, ("HEAD %s 未触及 CI 面，中间 %d 个提交（%s）同样未触及，"
                             "证据对象取 %s 的三车道结论"
-                            % (head[:8], len(walked) - 1, " → ".join(walked[:-1]) or "无", cursor[:8]))
+                            % (head[:8], len(walked) - 1, mids, cursor[:8]))
         if any(_is_ci_path(f) for f in pfiles):
             # 有代码/脚本改动却没有任何 CI 证据：停在这里，交调用方判红。
             return head, ""
+        walked.append(cursor[:8])
     return head, ""
 
 
@@ -301,6 +320,67 @@ def judge(runs: list[dict]) -> tuple[int, list[str], dict]:
     return (0 if ok else 1), notes, stats
 
 
+def _selftest_truth_object() -> None:
+    """真值对象三条规则的合成自测（替换 git/网络取数，不碰仓库也不碰 API）。
+
+    为什么必须内置：Q-648 在仓库外临时夹具里才发现「HEAD 自己改了 CI 面却零 run」会被
+    父提交的绿顶掉——那是洗绿。夹具不入库，这个洞就会在下次重构时重新长出来。
+    四个样本分别钉：HEAD 有 run 就地判 / HEAD 改 CI 面零 run 判红 / 纯文档回溯到有 run 的父 /
+    回溯途中撞上「改 CI 面却零 run」的中间提交即停。
+    """
+    global _commit_files, runs_for, _parent_of
+    real_files, real_runs, real_parent = _commit_files, runs_for, _parent_of
+    ok, fail = [{"conclusion": "success"}], [{"conclusion": "failure"}]
+
+    # 合成提交图：sha 短名 → (触及文件, 名下 run, 父提交)
+    graph = {
+        "headci": (["data_scripts/check-ci-green.py"], [], "p1"),
+        "docsonly": (["docs/当前状态.md"], [], "parentgreen"),
+        "hasrun": (["app/src/main/java/X.kt"], fail, "p1"),
+        "p1": (["docs/a.md"], [], "midci"),
+        "midci": (["app/src/main/java/Y.kt"], [], "oldgreen"),
+        "docsmid": (["docs/b.md"], [], "midci"),
+        "parentgreen": (["gradle/libs.versions.toml"], ok, "oldgreen"),
+        "oldgreen": (["app/build.gradle.kts"], ok, None),
+    }
+
+    def fake_files(sha):
+        return list(graph[sha][0])
+
+    def fake_runs(sha):
+        return list(graph[sha][1])
+
+    def fake_parent(sha):
+        return graph[sha][2]
+
+    _commit_files, runs_for, _parent_of = fake_files, fake_runs, fake_parent
+    try:
+        # ① HEAD 有 run（哪怕红）→ 就地判 HEAD，禁止父绿顶替。
+        got, note = resolve_truth_commit("hasrun")
+        assert got == "hasrun" and note == "", "HEAD 有 run 却未就地判：%s %s" % (got, note)
+
+        # ② HEAD 改了 CI 面却零 run → 立即判红（返回 HEAD，由调用方因找不到 run 判红）。
+        got, note = resolve_truth_commit("headci")
+        assert got == "headci" and note == "", "HEAD 改 CI 面零 run 被回溯洗绿：%s %s" % (got, note)
+
+        # ③ 纯文档 HEAD，父提交有 run 且父也无 CI 面改动 → 取父为证据对象，并给出可读 INFO。
+        got, note = resolve_truth_commit("docsonly")
+        assert got == "parentgreen", "纯文档 HEAD 未回溯到有 run 的父：%s" % got
+        assert "中间 0 个提交" in note, "INFO 文案未如实报中间条数：%s" % note
+
+        # ④ 回溯途中撞上「改 CI 面却零 run」的中间提交 → 停在 HEAD 判红，不许越过它拿更早的绿。
+        got, note = resolve_truth_commit("docsmid")
+        assert got == "docsmid", "回溯越过 CI 面改动：%s %s" % (got, note)
+        assert note == "", "越过 CI 面改动仍给出取证 INFO：%s" % note
+
+        # ⑤ git 不可用（父取不到）→ 退回 HEAD，宁可红不可猜。
+        graph["docsonly2"] = (["docs/c.md"], [], None)
+        got, note = resolve_truth_commit("docsonly2")
+        assert got == "docsonly2" and note == "", "父不可取时未退回 HEAD：%s" % got
+    finally:
+        _commit_files, runs_for, _parent_of = real_files, real_runs, real_parent
+
+
 def selftest() -> int:
     """双向自测：伪造日志文本，确认违规样本判红、合规样本放行。"""
     bad = "2026-11-28T02:27:09.3642925Z e: file:///x/Sky.kt:137:1 Syntax error: Unclosed comment.\n"
@@ -324,8 +404,9 @@ def selftest() -> int:
     assert _is_ci_path("data_scripts/rule-gate.sh"), "data_scripts/ 应算 CI 面"
     assert _is_ci_path(".github/workflows/verify.yml"), "workflow 应算 CI 面"
     assert not _is_ci_path("docs/当前状态.md"), "docs/ 不应算 CI 面"
+    _selftest_truth_object()
     print("SELFTEST: PASS（编译错判红、任务 FAILED 判红、干净 BUILD SUCCESSFUL 放行；"
-          "重复 run 选代表夹具 OK；CI 面路径判据 OK）")
+          "重复 run 选代表夹具 OK；CI 面路径判据 OK；真值对象三条规则夹具 OK）")
     return 0
 
 
