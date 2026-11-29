@@ -17,8 +17,8 @@ import org.junit.Test
  * （包装 B26 [NoteDialogExitGate]，守卫继承 B30 纯 JVM 基类
  * [io.legado.app.ui.book.read.ink.SheetExitPhaseGate]）。Composable 函数体在纯 JVM 单测里
  * 不可实例化驱动，故本文件分两层：
- *  - 行为层：真实构造控制器 / 共享守卫，驱动 open → beginExit → finishExit，断言状态位、
- *    迁移返回值与子树保留 / 摘除口径；
+ *  - 行为层：真实构造控制器 / 共享守卫，驱动 open → beginExit → finishExit，断言状态位
+ *    组合与子树保留 / 摘除口径（控制器侧 beginExit/finishExit 返回 Unit，无返回值可断言）；
  *  - 契约层：锁共享阶段枚举三态闭集合、HalfSheet 两段时长常数与 palette 时长同源
  *    （口径同 HighlightNoteEntryGateTest 止损先例；Composable 工厂 / 函数体接线由闸本体
  *    行为用例加控制器公开签名面兜住）。
@@ -78,16 +78,18 @@ class B29R1HandleFileSheetExitTest {
 
     @Test
     fun `关闭入口 beginExit 进离场段 置离场标志 子树保留`() {
-        // 行为：遮罩点击 / 取消按钮走 beginExit：OPEN → EXITING，返回 true 表示迁移成功；
+        // 行为：遮罩点击 / 取消按钮走 beginExit：OPEN → EXITING；控制器侧 beginExit 返回 Unit
+        // （无返回值），迁移成功不由返回值表达，而由 EXITING 段状态位组合表达。
         // 离场段 visible=false、子树仍保留、exitingState 置位以驱动收束 LaunchedEffect。
         // 什么情况下会红：关闭入口改成直接 finishExit / 直接摘窗口（跳过离场段），
-        // beginExit 返回 false 或 isExiting 不置位 → 红。
+        // 未进入 EXITING 段（visible/isComposed/canOpen 组合不符）或 isExiting 不置位 → 红。
         val controller = newController()
         controller.open()
 
-        val migrated = controller.beginExit()
+        // 为什么这么改：生产 beginExit() 返回 Unit，不能用 val 接住再当布尔断言；先调用，
+        // 再用 EXITING 段四态位组合判迁移成功（visible=false 且 isComposed=true 且 canOpen=false 且 isExiting=true）。
+        controller.beginExit()
 
-        assertTrue(migrated)
         assertTrue(controller.isExiting)
         assertFalse(controller.visible)
         assertTrue(controller.isComposed)
@@ -103,9 +105,10 @@ class B29R1HandleFileSheetExitTest {
         controller.open()
         controller.beginExit()
 
-        val finished = controller.finishExit()
+        // 为什么这么改：生产 finishExit() 返回 Unit，不能用 val 接住再当布尔断言；先调用，
+        // 再用 REMOVED 段状态位组合判收束成功（isComposed=false、visible=false、isExiting=false、canOpen=true）。
+        controller.finishExit()
 
-        assertTrue(finished)
         assertFalse(controller.isComposed)
         assertFalse(controller.visible)
         assertFalse(controller.isExiting)
