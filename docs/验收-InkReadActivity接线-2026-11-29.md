@@ -145,7 +145,7 @@ R-2 审计指出的核心失效——`onLayoutPageCompleted` 等 6 处模型回�
 - ok 分支（`app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt:181-184`）：`ReadAloud.detachReadAloudFollow()` 脱朗读跟随 → `ReadBook.setProgress(progress)` 回写云端进度。符号核对：`app/src/main/java/io/legado/app/model/ReadAloud.kt:68 detachReadAloudFollow()`、`app/src/main/java/io/legado/app/model/ReadBook.kt:737 setProgress(progress: BookProgress)` 均存在。
 - no 分支（`app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt:185`）：`noButton()` 空体，不回写、不脱朗读，留在本地进度；未把「确认」偷换成「自动覆盖本地进度」。
 - 旧壳同型对照 `app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt:3478-3488`：ok 分支序列逐字一致（detachReadAloudFollow → setProgress），noButton 同型。
-- 资源核对：`R.string.get_book_progress`、`R.string.cloud_progress_exceeds_current` 均在 `res/values/strings.xml:796/:799`；`Context.alert(titleResource: Int?, ...)` 重载在 `lib/dialogs/AndroidDialogs.kt:33-47`，返回 `AlertDialog`，与字段类型 `syncDialog: AlertDialog?`（`app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt:74`）匹配。
+- 资源核对：`R.string.get_book_progress`、`R.string.cloud_progress_exceeds_current` 均在 `app/src/main/res/values/strings.xml:796/:799` <!-- 锚点校正：strings.xml 补全 main/res 全路径；796/799 两行 string 回源命中 -->；`Context.alert(titleResource: Int?, ...)` 重载在 `lib/dialogs/AndroidDialogs.kt:33-47`，返回 `AlertDialog`，与字段类型 `syncDialog: AlertDialog?`（`app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt:74`）匹配。
 
 ### 5.2 对话框收口（泄漏核验）
 

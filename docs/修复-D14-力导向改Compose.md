@@ -151,7 +151,7 @@ $ grep -n "RelationGraphCanvas\|RelationLayerSelect" app/src/main/java/io/legado
 
 ## 六、交接（发现但未改的跨模块问题）
 
-1. **路由 name 未透传（待后续单）**：`app/src/main/java/io/legado/app/ui/book/read/ink/InkActionDispatcher.kt:175-180` 的 `InkRoute.Relation` 分支装配 Intent 时未 `putExtra("name", route.name)`（路由模型 `app/src/main/java/io/legado/app/ui/book/read/ink/InkActionDispatcher.kt:210` 带 `name` 字段）。本单 Activity 已读 `intent.getStringExtra("name")` 兜底，补齐透传后人名气泡进图即立为中心；归属阅读页路由单，本单不越界改。
+1. **路由 name 未透传（待后续单）**：`app/src/main/java/io/legado/app/ui/book/read/ink/InkActionDispatcher.kt:175-180` 的 `InkRoute.Relation` 分支装配 Intent 时未 `putExtra("name", route.name)`（路由模型 `app/src/main/java/io/legado/app/ui/book/read/ink/InkActionDispatcher.kt:173` 带 `name` 字段 <!-- 锚点校正：InkRoute.Relation 现行落在 173 行（旧 210 随重构越界） -->）。本单 Activity 已读 `intent.getStringExtra("name")` 兜底，补齐透传后人名气泡进图即立为中心；归属阅读页路由单，本单不越界改。
 2. **整本 / 本章切换控件未挂（待后续单）**：现役 WebView 桥有 `toggleScope` 范围按钮；新画布 HUD 未挂对应 Compose 控件，`scopeAll` 字段保留默认整本。归属画布控件补齐单。
 3. **敌对关系分色未做（规格后置）**：问题清单 D14 行提「朱砂虚线（敌对）」，路线 §三.4 只要求暖金细线；本期边色统一铜色，敌对标签透传不分红，待数据层关系类型稳定后补。
 4. **Paparazzi 离线资源依赖未实证**：`PersonPopCard` 内部 `CardBase` 若直挂 `R` 资源，`:screenshot` 离线渲染可能抛 `Resources$NotFoundException`；本单未编译未出帧，待 CI record 复验，红则按 `MainShellSnapshotTest` 替身口径处理。

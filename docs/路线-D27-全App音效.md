@@ -42,7 +42,7 @@
 
 ### 1.1 模块归属与实例口径
 
-- 模块域：`app/src/main/java/io/legado/app/help/audio/`（契约索引 `:222` 记 `audio/`，`InkSoundPool` 全局单例，新建）；与既有 `help/audio/AudioCacheManager.kt`、`AudioCachePolicy.kt`（朗读缓存族）同包不同类，**不合并**——后者服务朗读文件缓存，前者服务短音效池。
+- 模块域：`app/src/main/java/io/legado/app/help/audio/`（`docs/落文-模块契约索引.md:222` 记 `audio/`，`InkSoundPool` 全局单例，新建） <!-- 锚点校正：222 归属模块契约索引，原裸锚点错挂 ToastUtils.kt -->；与既有 `help/audio/AudioCacheManager.kt`、`AudioCachePolicy.kt`（朗读缓存族）同包不同类，**不合并**——后者服务朗读文件缓存，前者服务短音效池。
 - 实例形态照切片-23 骨架（`:47–:67`）：
 
 ```kotlin
