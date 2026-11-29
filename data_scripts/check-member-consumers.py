@@ -521,7 +521,16 @@ def parse_decls(text: str) -> dict:
 
         # 子类声明走括号配平扫描器：支持函数类型 / 嵌套括号构造参数、同行多个声明。
         # 先过掩码抹掉字符串 / 字符内容，避免串里写着 `object Foo : Bar` 被全局扫描误登记。
-        for sub_name, sub_parent in _iter_sub_heads(_mask_code(line)):
+        # 多行构造器声明：`data class OpenMap(` / `    val placeId: String,` / `) : Action()`
+        # 的父类名落在第 3 行，逐行扫描会漏登记 → 成员被当成「已删除」，再拿全仓活引用
+        # 当「残留」判红。2026-11-30 实测：contract/BubbleContractModels.kt 三处改签名
+        # （新增可空尾参后改成多行写法）被判删成员，35/27/26 处活引用被判为残留（假红）。
+        # 只在括号未配平时并入续行；不推进 i，避免吞掉 enum / companion 的块扫描。
+        logical, cont = line, i
+        while _mask_code(logical).count('(') > _mask_code(logical).count(')') and cont + 1 < len(lines):
+            cont += 1
+            logical += '\n' + lines[cont]
+        for sub_name, sub_parent in _iter_sub_heads(_mask_code(logical)):
             sub_parent = re.sub(r'<[^>]*>$', '', sub_parent)
             subs.append((sub_name, sub_parent))
         i += 1
@@ -535,6 +544,18 @@ def parse_decls(text: str) -> dict:
                 enums.append((type_name, em.group(0)))
 
     return {'enums': enums, 'subs': subs, 'consts': consts}
+
+
+def _declares_type(text: str, name: str) -> bool:
+    """本段源码里有没有声明名为 name 的类型（class / interface / object 三种任一）。
+
+    只用于「父类型是否随之消失」这一条判断（同名不同包的类型靠它区分），
+    不做成员解析；剥注释后再匹配，避免注释里的 `sealed class Action` 被当真。
+    """
+    if not name:
+        return False
+    return re.search(r'\b(?:class|interface|object)\s+' + re.escape(name) + r'\b',
+                     strip_comments(text or '')) is not None
 
 
 def _decl_key(kind: str, name: str) -> str:
@@ -796,6 +817,43 @@ def evaluate(pairs: list, roots: list, audit: bool) -> tuple:
     fails, warns, infos, records = [], [], [], []
     removed_all, added_all = [], []
     per_file = []
+    pair_text = {rel: (old, new) for rel, old, new in pairs}
+    moved_cache = {}
+
+    def _parent_moved(rel: str, parent: str) -> bool:
+        """成员的父类型是否「同名旧声明在本文件被删、新声明仍活在别处」。
+
+        为什么需要：成员残留是按「名字 + 父类型短名」grep 判的，分不清同名不同包的两个
+        同类型。2026-11-30 实测：`BubbleModels.kt` 删掉旧 `Action` 的四子类后，契约里的
+        新 `Action.OpenMap` 等 86 处活引用被全判成残留（假红，挡 push）。
+        安全边界：只在「本文件旧文本声明过 P、新文本不再声明 P」且「别处还有 P 声明」时
+        降为留痕；父类型整体消失时引用会编译错，仍照常判红。
+        """
+        pshort = _parent_short(parent)
+        key = (rel, pshort)
+        if key in moved_cache:
+            return moved_cache[key]
+        old, new = pair_text.get(rel, ('', ''))
+        verdict = False
+        if pshort and _declares_type(old, pshort) and not _declares_type(new, pshort):
+            self_abs = os.path.abspath(os.path.join(ROOT, rel))
+            # roots 是 source root 目录（app/src 等），必须先展开成 .kt 文件再读；
+            # 直接 open(目录) 会被下面的 OSError 吞掉，判定会静默退化成「别处没有」。
+            for root_dir in roots:
+                for f in _kt_files(root_dir):
+                    if os.path.abspath(f) == self_abs:
+                        continue
+                    try:
+                        with open(f, encoding='utf-8', errors='ignore') as fh:
+                            if _declares_type(fh.read(), pshort):
+                                verdict = True
+                                break
+                    except OSError:
+                        continue
+                if verdict:
+                    break
+        moved_cache[key] = verdict
+        return verdict
 
     for rel, old, new in pairs:
         d = diff_decls(old, new)
@@ -808,6 +866,12 @@ def evaluate(pairs: list, roots: list, audit: bool) -> tuple:
     #    仅同名局部变量 / 裸标识符支持的命中降为 INFO 提示，不进 blocking。
     for rel, kind, name, parent in removed_all:
         hits = grep_name(name, roots)
+        # 同名旧类型被删、同名新类型仍在别处：同名引用归属新类型，不按残留判红（见 _parent_moved）。
+        if _parent_moved(rel, parent):
+            records.append(
+                f'MEMBER-MOVED {rel} 删除 {kind} 成员 `{name}`（{parent}）：父类型同名旧声明已在本文件删除、'
+                f'新声明仍在别处，{len(hits)} 处同名引用归属新类型，不计残留')
+            continue
         blocking = [h for h in hits if h['strong'] or not h['local']]
         shadow = [h for h in hits if not h['strong'] and h['local']]
         if blocking:
@@ -1273,6 +1337,51 @@ def selftest() -> int:
         print(f'  SELFTEST FAIL 夹具十三 跨父改名不应配对：rc={rc} ren={cross_ren} infos={infos}')
     else:
         print('[selftest] 夹具十三 跨父改名跳过 OK：' + skip[0][:70])
+
+    # 夹具十四（多行构造器声明：改签名不判删、真删仍判红）：
+    # 放行样本——成员从单行改写成多行、只加一个可空尾参，成员仍在册，不得判「删成员」。
+    # 这是 2026-11-30 实跑出来的假红形态（contract/BubbleContractModels.kt 三处），
+    # 逐行扫描会漏登记多行声明的父类型，于是把活引用全当残留。
+    fix6_widen = {
+        'app/src/main/java/a/Models.kt': (
+            'package a\nsealed class Bar { data class OldFoo(val id: String) : Bar }\n',
+            'package a\nsealed class Bar {\n'
+            '    data class OldFoo(\n'
+            '        val id: String,\n'
+            '        val label: String? = null,\n'
+            '    ) : Bar\n'
+            '}\n'),
+        'app/src/main/java/a/Caller.kt': (
+            'package a\nfun f() = Bar.OldFoo("1")\n',
+            'package a\nfun f() = Bar.OldFoo("1")\n'),
+    }
+    rc, fails, _, _, _ = _run_case(fix6_widen)
+    if rc != 0 or fails:
+        ok = False
+        print(f'  SELFTEST FAIL 夹具十四 多行改签名不应判删成员：rc={rc} fails={fails}')
+    else:
+        print('[selftest] 夹具十四 多行改签名放行 OK：成员仍在册，未误报残留')
+
+    # 必失败样本——多行声明的成员真被删、消费方仍引用，必须照常判红点名。
+    fix6_del = {
+        'app/src/main/java/a/Models.kt': (
+            'package a\nsealed class Bar {\n'
+            '    data class Gone(\n'
+            '        val id: String,\n'
+            '    ) : Bar\n'
+            '}\n',
+            'package a\nsealed class Bar {\n'
+            '}\n'),
+        'app/src/main/java/a/Caller.kt': (
+            'package a\nfun f() = Bar.Gone("1")\n',
+            'package a\nfun f() = Bar.Gone("1")\n'),
+    }
+    rc, fails, _, _, _ = _run_case(fix6_del)
+    if rc != 1 or not any('Gone' in f for f in fails):
+        ok = False
+        print(f'  SELFTEST FAIL 夹具十四 多行声明真删应判红：rc={rc} fails={fails}')
+    else:
+        print('[selftest] 夹具十四 多行声明真删必失败 OK：' + fails[0][:70])
 
     if not ok:
         print('SELFTEST: FAIL（存在未通过的夹具）')

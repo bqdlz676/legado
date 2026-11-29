@@ -81,7 +81,7 @@
 ## 七、二阶 / 三阶推演
 
 - 二阶（ReadBook 回调链）：6 处接线全部回源 ReadBook 唯一状态源（R5），未在壳内建第二份章 / 页 / 进度镜像；`refreshProgress` 只读 `ReadBook.durChapterIndex / durPageIndex`，不写回。
-- 二阶（性能）：`onLayoutPageCompleted` 逐页触发，若走全量 `syncChapterFromReadBook` 会把竖排引擎按页重排一遍；故新增 `refreshProgress` 轻量缝，重排仍只由章就绪 / 翻页 / 书变更等既有回调承担。
+- 二阶（性能）：`onLayoutPageCompleted` 逐页触发，若走全量 `syncChapterFromReadBook` 会把分页引擎（竖排模式）按页重排一遍；故新增 `refreshProgress` 轻量缝，重排仍只由章就绪 / 翻页 / 书变更等既有回调承担。
 - 二阶（朗读）：确认采用云端进度时先脱朗读跟随再回写，避免朗读停在旧章旧页；拒绝则朗读状态不动。
 - 三阶（androidTest）：本单未改旧壳，45 个引用 `ReadBookActivity` 的用例不受影响；新壳 0 测试引用，后续补阅读页用例时以本卡判据 1-4 为基线。
 - 三阶（包体 / 启动路径）：无新增 layout / 资源 / 深链；Manifest 条目未改；`spen_remote_actions.xml` 为共享资源，不随本单增减。

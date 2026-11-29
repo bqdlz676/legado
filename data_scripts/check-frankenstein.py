@@ -71,6 +71,9 @@ INLINE_EXEMPT_RE = re.compile(r"缝合怪豁免|留档豁免|frankenstein[ _-]?e
 
 DECL_RE = re.compile(r"^\s*(?:override\s+)?(?:fun|val|object|class|interface)\s+([A-Za-z_]\w*)")
 
+# [1b] 同一 sealed 名在主源码树重复声明：sealed 层级被复制两套（Q-584 Action 双轨防复发）。
+SEALED_RE = re.compile(r"^\s*sealed\s+(?:class|interface)\s+([A-Za-z_]\w*)")
+
 
 def rel(path: str, root: str = ROOT) -> str:
     return os.path.relpath(path, root)
@@ -141,6 +144,22 @@ def check_dual_track(files, root):
             line_no = next((i + 1 for i, ln in enumerate(text_by_file[p].splitlines())
                             if any(term in ln for term in pair["old"])), 1)
             hits.append((rel(p, root), note, line_no))
+    return hits
+
+
+def check_duplicate_sealed(text_by_file, root):
+    """[1b] 同一 sealed class/interface 名在主源码树声明多次 = 层级被复制两套（双轨）。"""
+    by_name = {}
+    for p, t in text_by_file.items():
+        for i, ln in enumerate(t.splitlines(), 1):
+            m = SEALED_RE.match(ln)
+            if m:
+                by_name.setdefault(m.group(1), []).append((rel(p, root), i))
+    hits = []
+    for name, locs in by_name.items():
+        if len(locs) > 1:
+            for path, ln in locs:
+                hits.append((path, f"sealed {name} 重复声明 {len(locs)} 处（层级双轨）", ln))
     return hits
 
 
@@ -257,6 +276,8 @@ def run(root: str, wip_branches=None):
     rows, ledger_text = load_ledger(root)
 
     dual = check_dual_track(files, root)
+    text_by_file = {p: read_text(p) for p in files}
+    dual += check_duplicate_sealed(text_by_file, root)
     compat = check_compat(files, root)
     oversized_warn, oversized_hard = check_oversized(files, root)
     deprecated = check_deprecated(files, root)
@@ -338,6 +359,16 @@ def selftest():
             f.write('@Deprecated("旧版弃用", ReplaceWith("newThing()"))\nfun oldThing() = 1\n')
         with open(os.path.join(app_java, "LegacyCaller.kt"), "w") as f:
             f.write("class L { fun x() = oldThing() }\n")
+        # [1b] 夹具 1（FAIL 通路 sealed-dup-two-pkg）：两个不同包各声明同名
+        # sealed class Action，应被 [1b] 判层级双轨，且命中点名两个文件。
+        os.makedirs(os.path.join(app_java, "dupPkgA"))
+        os.makedirs(os.path.join(app_java, "dupPkgB"))
+        dup_a = os.path.join(app_java, "dupPkgA", "ActionDupA.kt")
+        dup_b = os.path.join(app_java, "dupPkgB", "ActionDupB.kt")
+        with open(dup_a, "w") as f:
+            f.write("sealed class Action { data class OpenMap(val placeId: String) }\n")
+        with open(dup_b, "w") as f:
+            f.write("sealed class Action { data class OpenRelation(val name: String) }\n")
         # 空台账
         open(os.path.join(tmp, LEDGER), "w").close()
 
@@ -345,6 +376,51 @@ def selftest():
         if rc_fail != 1:
             print("SELFTEST FAIL：空台账下应判 FAIL")
             return 1
+
+        # [1b] 真断言：双包同名 sealed 必须命中 2 处，且两个夹具文件都被点名。
+        dup_text = {dup_a: read_text(dup_a), dup_b: read_text(dup_b)}
+        dup_hits = check_duplicate_sealed(dup_text, tmp)
+        dup_paths = sorted(h[0] for h in dup_hits)
+        if len(dup_hits) != 2 or len(set(dup_paths)) != 2:
+            print("SELFTEST FAIL：[1b] sealed-dup-two-pkg 应命中 2 处，实得 %d 处" % len(dup_hits))
+            return 1
+        if not (any("ActionDupA.kt" in p for p in dup_paths)
+                and any("ActionDupB.kt" in p for p in dup_paths)):
+            print("SELFTEST FAIL：[1b] 命中未点名两个夹具文件：%s" % dup_paths)
+            return 1
+        print("SELFTEST [1b] 夹具 sealed-dup-two-pkg：双包同名 sealed class Action 命中 2 处，点名 ActionDupA.kt / ActionDupB.kt")
+
+        # [1b] 夹具 2（PASS 通路 sealed-distinct-names）：独立临时树放两个文件，
+        # 各声明**不同名** sealed class / interface；按名聚合的 [1b] 不得跨名误报。
+        tmp2 = tempfile.mkdtemp(prefix="frankenstein-selftest-sealed-once-")
+        try:
+            once_dir = os.path.join(tmp2, JAVA_DIR, "io", "legado", "app", "once")
+            os.makedirs(once_dir)
+            once_file = os.path.join(once_dir, "OnceAction.kt")
+            other_file = os.path.join(once_dir, "OtherBubble.kt")
+            with open(once_file, "w") as f:
+                f.write("sealed class Action { data class OpenArtifact(val artifactId: String) }\n")
+            with open(other_file, "w") as f:
+                f.write("sealed interface Bubble { data object Close : Bubble }\n")
+            distinct_text = {once_file: read_text(once_file), other_file: read_text(other_file)}
+            once_hits = check_duplicate_sealed(distinct_text, tmp2)
+            if once_hits:
+                print("SELFTEST FAIL：[1b] sealed-distinct-names 不同名 sealed 不应误报，实得 %d 处：%s"
+                      % (len(once_hits), once_hits))
+                return 1
+            print("SELFTEST [1b] 夹具 sealed-distinct-names：两个文件不同名 sealed class/interface 0 命中，未误报")
+        finally:
+            shutil.rmtree(tmp2, ignore_errors=True)
+
+        # [1b] 夹具 3（FAIL 通路 sealed-interface-dup）：锁定正则的 interface 备选分支——
+        # 两份临时文本各声明同名 sealed interface State，必须命中 2 处。
+        iface_a = "sealed interface State { data object Idle : State }\n"
+        iface_b = "sealed interface State { data object Busy : State }\n"
+        iface_hits = check_duplicate_sealed({"a.kt": iface_a, "b.kt": iface_b}, tmp)
+        if len(iface_hits) != 2:
+            print("SELFTEST FAIL：[1b] sealed interface 同名重复应命中 2 处，实得 %d 处" % len(iface_hits))
+            return 1
+        print("SELFTEST [1b] 夹具 sealed-interface-dup：双文件同名 sealed interface State 命中 2 处")
 
         # ---- PASS 通路：台账逐条豁免 ----
         ledger = os.path.join(tmp, LEDGER)
@@ -356,6 +432,8 @@ def selftest():
                 "| F-86-T2 | `OldCompat.kt` | 形态3 | 兼容层 | 风险 | 留+理由：测试夹具 | 留档 |\n"
                 "| F-86-T3 | `Legacy.kt` | 形态6 | 废弃调用 | 风险 | 留+理由：测试夹具 | 留档 |\n"
                 "| F-86-T4 | `wip/selftest-unregistered` | 形态6 | 半成品分支 | 风险 | 留+理由：测试夹具 | 留档 |\n"
+                "| F-86-T5 | `ActionDupA.kt` | 形态1 | sealed 重名双轨 | 风险 | 留+理由：测试夹具 | 留档 |\n"
+                "| F-86-T6 | `ActionDupB.kt` | 形态1 | sealed 重名双轨 | 风险 | 留+理由：测试夹具 | 留档 |\n"
             )
         rc_pass = run(tmp, wip_branches=["wip/selftest-unregistered"])
         if rc_pass != 0:

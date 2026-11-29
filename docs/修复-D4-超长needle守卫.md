@@ -13,7 +13,7 @@
 
 - 基线：任务书指定开工基线 main `c9ac3c2`；写码期间 HEAD 被他人文档提交前移至 `4abc6c8`（Q-549～Q-553 队列文档），本单未做任何 git 写操作，改动仍在工作区未提交。
 - 任务范围：仅 `app/src/main/java/io/legado/app/ui/main/search/SearchHighlight.kt` 与其单测 `SearchHighlightTest.kt`。未改 UI 视觉、未改搜索排序与匹配打分、未新增第二份高亮实现、未碰其他搜索文件。
-- 必读回源：`docs/问题清单.md:133`（D4，U8-5 🔴）；`docs/锚点/U8-搜索浮层.md:21-38`（U8-5 行 21；兜底边界行 38「超长 needle：高亮守卫先截断再渲染，不越界、不拖垮列表」）；`docs/审计-红项与源码对账-2026-11-27.md:170-173`（证据：`:24` 空串回退、`:28` 仅判 needle 比正文长，无长度上限/截断/退避守卫）。
+- 必读回源：`docs/问题清单.md:133`（D4，U8-5 🔴）；`docs/锚点/U8-搜索浮层.md:21-38`（U8-5 行 21；兜底边界行 38「超长 needle：高亮守卫先截断再渲染，不越界、不拖垮列表」）；`docs/审计-红项与源码对账-2026-11-27.md:170-173`（证据：`docs/审计-红项与源码对账-2026-11-27.md:24` 空串回退、`docs/审计-红项与源码对账-2026-11-27.md:28` 仅判 needle 比正文长，无长度上限/截断/退避守卫）。
 
 ## 一、任务与范围
 
@@ -90,7 +90,7 @@ fun split(text: String, query: String): List<MatchSegment> {
 137:    fun `mixed case query matches case insensitively within guard`() {
 ```
 
-调用方回证（新常量非死代码）：`grep -rn MAX_HIGHLIGHT_NEEDLE_LENGTH app/src` 命中源文件第 26/45/46 行与测试第 97/107/115/121 行；`SearchHighlight.split` 在 main 层唯一调用方为 `SearchResultList.kt:147`（`highlightedTitle`），签名未变。
+调用方回证（新常量非死代码）：`grep -rn MAX_HIGHLIGHT_NEEDLE_LENGTH app/src` 命中源文件第 26/45/46 行与测试第 97/107/115/121 行；`SearchHighlight.split` 在 main 层唯一调用方为 `app/src/main/java/io/legado/app/ui/main/search/SearchResultList.kt:147`（`highlightedTitle`），签名未变。
 
 机检结果：
 

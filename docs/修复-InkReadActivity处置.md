@@ -99,7 +99,7 @@
 ### 3.2 控制器新增轻量缝
 
 - `app/src/main/java/io/legado/app/ui/book/read/ink/InkReadController.kt:225` `fun refreshProgress()`：`progress = readBookProgress()`，不重排引擎、不清气泡缓存；对照旧壳 `upProgressThrottle`。
-- 理由：`onLayoutPageCompleted` 在逐页循环内高频触发，走全量 `syncChapterFromReadBook` 会把竖排引擎按页重排一遍（二阶性能回退），故进度回源独立成轻量缝。
+- 理由：`onLayoutPageCompleted` 在逐页循环内高频触发，走全量 `syncChapterFromReadBook` 会把分页引擎（竖排模式）按页重排一遍（二阶性能回退），故进度回源独立成轻量缝。
 
 ### 3.3 旧 View 桥接桩 10 处处置
 

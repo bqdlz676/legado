@@ -753,8 +753,8 @@ def selftest() -> int:
             'package ink\n'
             'class GoodEchoTest {\n'
             '    @Test fun `人名透传回显`() {\n'
-            '        val route = InkActionDispatcher.routeContract(\n'
-            '            ContractAction.OpenPerson("孔子"), ContextAnchor)\n'
+            '        val route = InkActionDispatcher.route(\n'
+            '            Action.OpenPerson("孔子"), ContextAnchor)\n'
             '        assertEquals("孔子", route.name)\n'
             '    }\n}\n'),
     }
