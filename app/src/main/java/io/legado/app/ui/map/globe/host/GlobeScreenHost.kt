@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
@@ -38,6 +39,8 @@ import io.legado.app.ui.map.globe.astro.ui.SkyAttribution
 import io.legado.app.ui.map.globe.astro.ui.SkySheet
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.render.FrameSnapshot
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.io.File
 
 /**
@@ -73,24 +76,36 @@ fun GlobeScreenHost(
     val context = LocalContext.current
     val density = context.resources.displayMetrics.density
     var starStore by remember { mutableStateOf(StarStoreProvider.get(context.assets)) }
+    val scope = rememberCoroutineScope()
     val skyHandler = remember {
         SkyInputHandler(
             controller = host.controller,
             renderer = SkyCanvasRenderer,
             pyramidLoader = { level -> starStore.ensurePyramid(level, StarStoreProvider.pyramidCacheDir) },
             onPyramidError = { msg -> SkyCanvasRenderer.externalPyramidError = msg },
+            // 下载 / 落盘 / 解析走 IO 协程；四态结果回主线程分流，主线程不做网络 IO。
+            backgroundRunner = { block -> scope.launch(Dispatchers.IO) { block() } },
+            foregroundRunner = { block -> scope.launch(Dispatchers.Main) { block() } },
         )
     }
     // 金字塔缓存根：未被测试 / 上层注入时，落应用 filesDir 下 astro/pyramid（A 件触发链缓存位）。
     if (StarStoreProvider.pyramidCacheDir == null) {
         StarStoreProvider.pyramidCacheDir = File(context.filesDir, "astro/pyramid")
     }
+    // 新装设备目录可能不存在：装配期先建一次；下载段落盘前仍会再 mkdirs 兜底。
+    StarStoreProvider.pyramidCacheDir?.mkdirs()
+    // 远程片源基址默认走仓库 raw 发布目录（StarStoreProvider.DEFAULT_PYRAMID_REMOTE_BASE）；
+    // 回滚旧分支 / 走 tag / 换镜像源时在装配期覆盖 StarStoreProvider.pyramidRemoteBase，
+    // 目录层 StarCatalog 不硬编码分支。
     // 金字塔加载真实比值 → 渲染金线外部进度面；总量未知（total<=0）时不回填假比例。
     // 抽成可重复绑定：重试重建 store 后需挂到新目录钩子，否则进度回调断链（二阶影响）。
     val bindPyramidProgress: (StarStore) -> Unit = { s ->
         s.bindPyramidProgress { _, done, total ->
-            SkyCanvasRenderer.externalPyramidProgress =
-                if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else -1f
+            // 进度回调来自后台线程；回填渲染静态面统一回主线程，避免跨帧撕裂读。
+            scope.launch(Dispatchers.Main) {
+                SkyCanvasRenderer.externalPyramidProgress =
+                    if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else -1f
+            }
         }
     }
     bindPyramidProgress(starStore)

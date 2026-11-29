@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.globe.astro.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
@@ -46,6 +47,9 @@ class StarCatalogPyramidTest {
 
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    /** 把临时目录成本地 `file:` 源站地址：纯 JVM 跑默认下载链路，不碰外网。 */
+    private fun fileBase(dir: File): String = dir.toURI().toURL().toString()
 
     private fun writeShard(
         dir: File,
@@ -303,5 +307,61 @@ class StarCatalogPyramidTest {
         assertEquals(PyramidResult.Missing, fail.loadPyramid(1, dirFail))
         assertEquals(0, fail.pyramidSize)
         assertEquals(2, fail.size)
+    }
+
+    @Test
+    fun `file 源全新目录下载 临时片校验后原子落成 无 part 残留`() {
+        val remote = tmpDir("pyramid-remote-src-")
+        writeGzShard(remote, 1, listOf(pyrRow(6001, "12.5", "30.0", "8.0", "0.5")))
+        val c = catalog()
+        c.pyramidRemoteBase = fileBase(remote)
+        // 目录预先不存在：验证落盘前 mkdirs 闭环。
+        val dir = File(System.getProperty("java.io.tmpdir"), "pyramid-fresh-${System.nanoTime()}")
+        assertFalse(dir.exists())
+        // 改坏推演：若目录不创建直接 outputStream，下载抛 IO 回 Missing，下一行 Loaded 断言先红。
+        assertEquals(PyramidResult.Loaded(1, 1), c.loadPyramid(1, dir))
+        assertTrue(File(dir, "level_1.csv.gz").exists())
+        assertTrue(File(dir, "level_1.csv.gz.sha256").exists())
+        assertEquals(0, dir.listFiles()!!.count { it.name.endsWith(".part") })
+    }
+
+    @Test
+    fun `远程旁证校验不符 回 Missing 清临时片不留半片`() {
+        val remote = tmpDir("pyramid-remote-badsum-")
+        writeGzShard(remote, 1, listOf(pyrRow(6002, "12.5", "30.0", "8.0", "0.5")))
+        // 翻转旁证校验和：临时片 sha256 必不符，不得升级成有效片。
+        File(remote, "level_1.csv.gz.sha256").writeText("deadbeef  level_1.csv.gz\n", Charsets.UTF_8)
+        val c = catalog()
+        c.pyramidRemoteBase = fileBase(remote)
+        val dir = tmpDir("pyramid-download-bad-")
+        assertEquals(PyramidResult.Missing, c.loadPyramid(1, dir))
+        assertFalse(File(dir, "level_1.csv.gz").exists())
+        assertEquals(0, dir.listFiles()!!.count { it.name.endsWith(".part") })
+        assertEquals(0, c.pyramidSize)
+    }
+
+    @Test
+    fun `远程缺片 404 回 Missing 临时片清走`() {
+        val remote = tmpDir("pyramid-remote-404-")
+        val c = catalog()
+        c.pyramidRemoteBase = fileBase(remote)
+        val dir = tmpDir("pyramid-download-404-")
+        // 改坏推演：若缺片抛异常未收敛，下一行断言前先红；若半片残留，part 计数断言变红。
+        assertEquals(PyramidResult.Missing, c.loadPyramid(1, dir))
+        assertEquals(0, dir.listFiles()!!.count { it.name.endsWith(".part") })
+    }
+
+    @Test
+    fun `上轮崩溃残留 part 被清走 不升级为有效片`() {
+        val remote = tmpDir("pyramid-remote-stale-")
+        writeGzShard(remote, 1, listOf(pyrRow(6003, "12.5", "30.0", "8.0", "0.5")))
+        val c = catalog()
+        c.pyramidRemoteBase = fileBase(remote)
+        val dir = tmpDir("pyramid-download-stale-")
+        // 伪造上一轮崩溃残留的坏临时片。
+        File(dir, "level_1.csv.gz.part").writeBytes(byteArrayOf(1, 2, 3))
+        File(dir, "level_1.csv.gz.sha256.part").writeText("stale\n", Charsets.UTF_8)
+        assertEquals(PyramidResult.Loaded(1, 1), c.loadPyramid(1, dir))
+        assertEquals(0, dir.listFiles()!!.count { it.name.endsWith(".part") })
     }
 }

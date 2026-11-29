@@ -32,6 +32,16 @@ object StarStoreProvider {
     @Volatile
     var pyramidCacheDir: File? = null
 
+    /**
+     * 金字塔远程片源基址（宿主 / 配置层可覆盖；null = 纯本地缓存，缺片直接 Missing）。
+     *
+     * 默认指向仓库 raw 发布目录。基址属部署侧关切（回滚 / tag / 镜像源都要改它），故挂在
+     * 本接线门面而不是数据层 [StarCatalog]：目录层不硬编码分支，避免旧包取到错片；换源 / 自测
+     * 在首次 [get] 之前覆盖本字段即可，注入动作发生在宿主装配期。
+     */
+    @Volatile
+    var pyramidRemoteBase: String? = DEFAULT_PYRAMID_REMOTE_BASE
+
     private val lock = Any()
 
     /**
@@ -43,6 +53,8 @@ object StarStoreProvider {
         synchronized(lock) {
             cached?.let { return it }
             val catalog = StarCatalog.fromAssets(assets)
+            // 接线期把当前远程基址带进目录层；目录层自身不持有默认分支地址。
+            catalog.pyramidRemoteBase = pyramidRemoteBase
             val entries = loadFieldEntries(assets)
             val members = loadMemberMap(assets)
             val store = StarStore(catalog, null, null, null, entries, members)
@@ -110,5 +122,15 @@ object StarStoreProvider {
         } catch (_: Exception) {
             emptyMap()
         }
+    }
+
+    companion object {
+        /**
+         * 默认发布片基址：仓库 `data/pyramid/` 的只读公开 raw 端点，不带 token、不写仓库。
+         * 回滚旧分支 / 走 tag / 换镜像源时必须覆盖 [pyramidRemoteBase]，故默认值只在本接线层
+         * 出现，数据层 [StarCatalog] 不硬编码分支。
+         */
+        const val DEFAULT_PYRAMID_REMOTE_BASE: String =
+            "https://raw.githubusercontent.com/bqdlz676/legado/main/data/pyramid"
     }
 }

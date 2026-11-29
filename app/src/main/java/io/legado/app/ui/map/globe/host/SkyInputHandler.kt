@@ -31,6 +31,16 @@ class SkyInputHandler(
     private val onPyramidProgress: (level: Int, done: Long, total: Long) -> Unit = { _, _, _ -> },
     /** 金字塔错误态回填（Corrupt / LowMemory）；默认空实现。 */
     private val onPyramidError: (String) -> Unit = {},
+    /**
+     * 后台执行器：跑 [pyramidLoader] 块（内含远程下载 / 落盘 / 解析，禁占主线程）。
+     * 默认直跑 = 纯 JVM 测试口径；生产由宿主绑 `Dispatchers.IO` 协程。
+     */
+    private val backgroundRunner: (block: () -> Unit) -> Unit = { it() },
+    /**
+     * 结果回前台执行器：四态分流与错误 / 进度回填在主线程执行。默认直跑；
+     * 生产由宿主绑 `Dispatchers.Main`。
+     */
+    private val foregroundRunner: (block: () -> Unit) -> Unit = { it() },
     /** 可注入时间源（ms epoch）；测试推进时钟用，默认系统时钟。 */
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) {
@@ -142,27 +152,40 @@ class SkyInputHandler(
         val until = cooldownUntil[level] ?: 0L
         if (now < until) return
         inFlight.add(level)
-        try {
-            val result = pyramidLoader(level) ?: return
-            when (result) {
-                is PyramidResult.Loaded -> {
-                    cooldownUntil.remove(level)
-                    onPyramidProgress(level, result.added.toLong(), result.added.toLong())
-                }
-                PyramidResult.Missing -> {
-                    // 瞬时网络态：记冷却但不弹错误提示，不判损坏、不清 L0。
-                    cooldownUntil[level] = now + PYRAMID_RETRY_COOLDOWN_MS
-                }
-                PyramidResult.Corrupt, PyramidResult.LowMemory -> {
-                    cooldownUntil[level] = now + PYRAMID_RETRY_COOLDOWN_MS
-                    onPyramidError(
-                        if (result is PyramidResult.Corrupt) "星表切片损坏，已回落内置亮星层；点按重试"
-                        else "内存不足，暗星层暂未加载；已回落内置亮星层",
-                    )
+        // loader 内含网络 IO / 落盘 / 解析：交后台执行器，主线程不碰 URL 与磁盘；
+        // 结果回前台分流。在途标记先占住，后台未返回前重复触发仍被 inFlight 拦下，
+        // 不并发重复下载（§6 并发边界）。
+        backgroundRunner {
+            val result = runCatching { pyramidLoader(level) }.getOrNull()
+            foregroundRunner {
+                try {
+                    if (result != null) handlePyramidResult(level, result)
+                } finally {
+                    inFlight.remove(level)
                 }
             }
-        } finally {
-            inFlight.remove(level)
+        }
+    }
+
+    /** 四态分流（Loaded / Missing / Corrupt / LowMemory）；在途清理由 [triggerPyramid] 收口。 */
+    private fun handlePyramidResult(level: Int, result: PyramidResult) {
+        val now = clock()
+        when (result) {
+            is PyramidResult.Loaded -> {
+                cooldownUntil.remove(level)
+                onPyramidProgress(level, result.added.toLong(), result.added.toLong())
+            }
+            PyramidResult.Missing -> {
+                // 瞬时网络态：记冷却但不弹错误提示，不判损坏、不清 L0。
+                cooldownUntil[level] = now + PYRAMID_RETRY_COOLDOWN_MS
+            }
+            PyramidResult.Corrupt, PyramidResult.LowMemory -> {
+                cooldownUntil[level] = now + PYRAMID_RETRY_COOLDOWN_MS
+                onPyramidError(
+                    if (result is PyramidResult.Corrupt) "星表切片损坏，已回落内置亮星层；点按重试"
+                    else "内存不足，暗星层暂未加载；已回落内置亮星层",
+                )
+            }
         }
     }
 

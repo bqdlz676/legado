@@ -112,9 +112,12 @@ class StarCatalog private constructor(
     }
 
     /**
-     * 远程片源基址（宿主注入仓库 raw URL，如
-     * `https://raw.githubusercontent.com/<org>/<repo>/main/data/pyramid`）；null = 纯本地缓存，
-     * 本地缺片直接回 Missing。片文件名为 `level_<N>.csv.gz` 与同名单 `.sha256` 旁证。
+     * 远程片源基址（宿主 / 测试注入；null = 纯本地缓存，本地缺片直接回 Missing）。
+     *
+     * 为什么数据层不硬编码分支：片源地址是部署侧关切——回滚旧分支、走 tag 或镜像源时，
+     * 分支名必须随发布动作改变；目录层写死 `main` 会在旧包上取到错片。故默认基址只挂在
+     * 接线层（[io.legado.app.ui.map.globe.astro.data.StarStoreProvider]），由宿主注入本字段；
+     * 数据层本身不认识仓库、分支或网络拓扑。片文件名为 `level_<N>.csv.gz` 与同名 `.sha256` 旁证。
      */
     internal var pyramidRemoteBase: String? = null
 
@@ -256,16 +259,59 @@ class StarCatalog private constructor(
         return null
     }
 
-    /** 默认远程下载：流式拉切片与旁证落缓存目录；任一失败返回 false（不残留坏片）。 */
+    /**
+     * 默认远程下载：先建目录 → 切片 / 旁证各写 `*.part` 临时片 → 旁证校验通过后原子改名；
+     * 任一步失败清临时文件并返回 false（不残留半片、不把半片当有效片）。
+     *
+     * 线程口径：本方法含网络 IO，只能在后台线程 / IO 协程调用；主线程触发链由宿主接线层
+     * 收口，数据层自身不切线程（保持纯 JVM 可测）。
+     */
     private fun downloadRemote(level: Int, dir: File, base: String): Boolean = runCatching {
         val name = "level_$level.csv.gz"
-        fetchToFile("$base/$name", File(dir, name), level) &&
-            fetchToFile("$base/$name.sha256", File(dir, "$name.sha256"))
+        val shardPart = File(dir, "$name.part")
+        val sidecarPart = File(dir, "$name.sha256.part")
+        // 新装设备目录可能不存在：落盘前先建目录；建不出（权限 / 路径占用）按失败处理，不抛。
+        if (!dir.isDirectory && !dir.mkdirs()) return@runCatching false
+        // 清掉上一轮崩溃残留的同名临时片，避免旧 .part 被改名升级成有效片。
+        runCatching { shardPart.delete() }
+        runCatching { sidecarPart.delete() }
+        try {
+            val shardOk = fetchToFile("$base/$name", shardPart, level)
+            val sidecarOk = fetchToFile("$base/$name.sha256", sidecarPart, level = -1)
+            if (!shardOk || !sidecarOk) return@runCatching false
+            // 升级前先按旁证校验临时片：不符直接弃用，final 文件名一个字节都不碰。
+            val raw = shardPart.readBytes()
+            val expected = try {
+                sidecarPart.readText(Charsets.UTF_8).trim().split(Regex("\\s+"))[0]
+            } catch (_: Exception) {
+                return@runCatching false
+            }
+            if (!sha256Hex(raw).equals(expected, ignoreCase = true)) return@runCatching false
+            val shardFinal = File(dir, name)
+            val sidecarFinal = File(dir, "$name.sha256")
+            // 本地缺片路径下 final 一般不存在；存在先删，避免 renameTo 在部分文件系统上不覆盖。
+            runCatching { shardFinal.delete() }
+            runCatching { sidecarFinal.delete() }
+            if (!shardPart.renameTo(shardFinal)) return@runCatching false
+            if (!sidecarPart.renameTo(sidecarFinal)) return@runCatching false
+            true
+        } finally {
+            // 失败路径：临时片一律清走；成功路径下 part 已被改名搬走，delete 为无效操作被吞掉。
+            runCatching { shardPart.delete() }
+            runCatching { sidecarPart.delete() }
+        }
     }.getOrDefault(false)
 
-    /** 流式落盘并按块回传已读字节；level=-1（旁证）不回传进度。总量未知时 total=-1，不伪造。 */
+    /**
+     * 流式落盘并按块回传已读字节；level=-1（旁证）不回传进度。总量未知时 total=-1，不伪造。
+     * 连接 / 读取超时见 [PYRAMID_CONNECT_TIMEOUT_MS] / [PYRAMID_READ_TIMEOUT_MS]：弱网挂死不能
+     * 拖住后台线程无限期；超时按失败回 Missing，由触发链冷却后重试。
+     */
     private fun fetchToFile(url: String, dest: File, level: Int = -1): Boolean = runCatching {
-        URL(url).openStream().use { input ->
+        val connection = URL(url).openConnection()
+        connection.connectTimeout = PYRAMID_CONNECT_TIMEOUT_MS.toInt()
+        connection.readTimeout = PYRAMID_READ_TIMEOUT_MS.toInt()
+        connection.getInputStream().use { input ->
             dest.outputStream().use { output ->
                 val buf = ByteArray(8192)
                 var copied = 0L
@@ -398,6 +444,12 @@ class StarCatalog private constructor(
 
         /** 金字塔单行扁平数组估算字节（ra 8 + dec 8 + mag 4 + id 8 + bv 8 + 引用 12），内存评估用。 */
         private const val PYRAMID_ROW_BYTES: Long = 48L
+
+        /** 远程片连接超时 15s：弱网握手挂死不能无限占后台线程。 */
+        private const val PYRAMID_CONNECT_TIMEOUT_MS: Long = 15_000L
+
+        /** 远程片读取超时 20s：单块读不到即判失败，回 Missing 走冷却重试。 */
+        private const val PYRAMID_READ_TIMEOUT_MS: Long = 20_000L
 
         /**
          * 从 `assets/astro/stars.csv` 加载内置星表。
