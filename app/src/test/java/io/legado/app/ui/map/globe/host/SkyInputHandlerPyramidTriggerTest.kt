@@ -108,6 +108,7 @@ class SkyInputHandlerPyramidTriggerTest {
             controller,
             SkyCanvasRenderer,
             pyramidLoader = { PyramidResult.Corrupt },
+            onPyramidError = { errorMsg = it },
             backgroundRunner = { block -> background += block },
             foregroundRunner = { block -> foreground += block },
             clock = { now },

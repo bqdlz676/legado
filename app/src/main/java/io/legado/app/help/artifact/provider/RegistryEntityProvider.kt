@@ -70,7 +70,10 @@ class RegistryEntityProvider(
             return ArtifactFallback.notFound(clean, registration.category, FallbackState.NO_DATA).content
         }
 
-        val matched = entries.filter { it.name == clean || clean in it.aliases }
+        // 正名优先于别名：同名异轨（如「后土」既是五神正名、又是社神别名）时，
+        // 精确主名命中必须压过别名命中，否则别名会抢走正名条目（D16 后土/社神回归）。
+        val matched = entries.filter { it.name == clean }
+            .ifEmpty { entries.filter { clean in it.aliases } }
         if (matched.isEmpty()) {
             return ArtifactFallback.notFound(clean, registration.category, FallbackState.NO_DATA).content
         }
