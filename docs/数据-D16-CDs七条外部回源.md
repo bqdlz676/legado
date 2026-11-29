@@ -191,3 +191,29 @@
 - 本次报告引文取自正史 / 子书 / 道经 / 笔记的事实性记述句；经文内祈福、忏罪、解厄、应验诸韵与笔记内灾异、降祸叙事均已逐条标出「不录」，未转写入条目口径。
 - 报告全文未使用「灵验、祈福、保佑、显灵、降祸、宜忌、供奉、香火、赐福（作为职司断语）、禳祷、签运」等禁词作条目释义；「赐福 / 赦罪 / 解厄」仅在追溯定型出处时以引文形式出现，并标注晚出道经与红线边界。
 - 未引用《封神演义》及后世戏曲小说作为史源；八仙等晚出系统不在本报告范围。
+
+## 六、骨架七条字段一致性核对（2026-11-29 只读核对）
+
+> 核对对象：`app/src/main/java/io/legado/app/help/artifact/seed/ArtifactSeedTable.kt` 中 deity-40…46 七条种子。
+> 口径基准：本报告 §二逐条回源、`docs/数据-D16-CDs外部典籍许可补登单.md` S-05～S-14、`ArtifactEntry.kt` 字段契约（`sourceAnchor` 外部/骨架条目为 null；`licenseRegistered` 骨架池为 false；`tier` 骨架兜底 L3；`originCitation` 骨架留空串）。
+> 核对方式：只读 grep / 读码，未改代码、未改种子表、未改台账。
+
+逐条结论：
+
+1. **deity-40 天官 — 一致。** `id=deity-40`，`name=天官`，`type=taoist`，`system=taoist`；`body/detail/duty` 均空串，`originCitation` 空串；`sourceAnchor=null`，`licenseRegistered=false`，`tier=L3`；`relatedArtifactIds=[deity-41, deity-42]`；relations「三官同列；库内『天官』仅《周礼》官制篇名，无三官神格正文」，与本报告消歧口径一致；无祈福灵验表述。
+2. **deity-41 地官 — 一致。** `type/system=taoist`；空字段 / 锚点 / 许可 / 分层同上；`related=[deity-40, deity-42]`；relations 以《周礼》地官司徒官制消歧，与报告一致。
+3. **deity-42 水官 — 一致。** `type/system=taoist`；骨架字段同上；`related=[deity-40, deity-41]`；relations「库内『水官』为职官称谓，非三官神」，与报告一致。
+4. **deity-43 北斗星君 — 一致。** `type/system=taoist`；`aliases=[七星]`；`body/detail/duty` 空；`sourceAnchor=null`、`licenseRegistered=false`、`tier=L3`；`related` 为空；relations「与 astronomy 星宿条目区分：星宿是天文星名，星君是神格化条目；二期回源复核拆分」，与报告星名 / 神格拆分口径一致。
+5. **deity-44 城隍 — 一致。** `type/system=folk`；骨架字段同上；`related` 为空；relations「库内『城隍』《庄子》指城壕 / 城池，非城隍神；神格正文待回源」，与报告一致。
+6. **deity-45 土地 — 一致。** `type/system=folk`；`related=[deity-08]`（社神）；disambiguation「与条目 8 社神同名异轨：本项为民间土地神骨架；社神为国家祀典，分立」，与报告分立消歧口径一致。
+7. **deity-46 神荼郁垒 — 一致。** `type/system=folk`；`aliases=[神荼, 郁垒]`；`related=[deity-15]`（祀典门神）；variantNote「旧说出《山海经》，库内无正文；与条目 15 祀典门神分立」，与报告异说 / 分立口径一致。
+
+汇总：七条 id 唯一（deity-40…46 各一条，无重复）；`type` / `system` 与 C=taoist、D=folk 映射全对；`body/detail/duty/originCitation` 全空；`sourceAnchor=null`、`licenseRegistered=false`、`tier=L3` 七条全符合；relations / 消歧 / 异文挂点与本报告口径一致；`proofread` / `reviewTag` / `wuxing` / `direction` / `parentId` / `guardianStar` 等专属字段均走默认值，未擅置。**未发现阻塞性不符。**
+
+待办与交接（仅记录，不改码；交接 s_000KQYQkpgT）：
+
+1. 七条 `source` 字段现为通用占位句「外部公版引入（出处篇目待核 / 库内无…）」，未回填台账 S-05～S-14 编号；当前 `licenseRegistered=false`、`sourceAnchor=null`，不回填合规。待各条许可登记闭环、版本复核通过后，由数据片按补登单回填 S 编号与 `originCitation`。
+2. deity-42 relations 未注记与 A 组五神·水正玄冥（《春秋左传》蔡墨论龙段）的区分；报告已提示须消歧，建议后续补一条 relations 注记，不阻塞骨架池。
+3. deity-46 `source` / variantNote 措辞「旧说出《山海经》」：报告口径为古本《山海经》佚文、转引自《论衡·订鬼》/《后汉书·礼仪志》刘昭注，未标今本篇目；现措辞未越界。后续回填出处时按「佚文转引」口径写，不得标今本《山海经》某篇。
+4. deity-43 七星君名号待《正统道藏》本复核全七名后回填；星名（S-12）与神格（S-14）拆分待二期裁决，现 relations 已留拆分注记。
+5. 红线扫描：七条 `body/detail/duty` 全空，relations / variantNote / disambiguation 无祈福、灵验、吉凶占验、供奉香火表述，符合禁词口径。
