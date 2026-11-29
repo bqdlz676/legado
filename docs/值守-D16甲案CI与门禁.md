@@ -1,7 +1,7 @@
 # 值守 · D16 甲案 CI 与全量门禁巡检记录
 
 > 性质：值守巡检与门禁红项归因。值守过程未改 W1–W7 业务代码、未改主源码、未替验收报告改写结论；仅观测 CI、跑门禁、逐条归因与交接。本值守报告随收口提交，只含本文件，不夹带 B / D 代理在飞路径。
-> 值守时点：2026-11-29（Asia/Shanghai）。共享工作区被代码 / 文档代理并发落盘，下文所有 CI 结论与门禁计数均为对应时点快照；收口轮须以全量 `bash data_scripts/rule-gate.sh` 与 af58 终态 CI 复跑为准。
+> 值守时点：2026-11-29（Asia/Shanghai）。共享工作区被代码 / 文档代理并发落盘，下文历史段 CI 结论为对应时点快照；收口结论以 af58 终态 CI 与全量 `bash data_scripts/rule-gate.sh` 复跑为准。
 > 凭据取法：`awk -F'[:@]' '/github.com/{print $3}' ~/.git-credentials | head -1`，经 GitHub Actions REST API 与 check-runs 双路核对。
 
 ## 一、HEAD 与两布尔（最终收口）
@@ -100,6 +100,6 @@
 ## 五、收口结论与边界声明
 
 - 值守未改 W1–W7 业务代码、未改主源码、未改种子表；未替验收报告补回执、补锚点或改写验收结论。
-- 收口结论：af58 三车道全绿——Verify run `46206302423` `success`、Screenshot run `46206302420` `success`、Package run `46206309349` `success`（test-only 豁免通过）；锚点行号门禁 LINE-ANCHORS PASS，新增 OUTOFRANGE 0（922 份 / 48370 条）；全量 GATE 收口 PASS。
+- 收口结论：af58 三车道全绿——Verify run `46206302423` `success`、Screenshot run `46206302420` `success`、Package run `46206309349` `success`（test-only 豁免通过）；锚点行号门禁 LINE-ANCHORS PASS，新增 OUTOFRANGE 0（922 份 / 48346 条）；全量 GATE 收口 PASS。
 - 本报告随收口提交，只 `add` 本文件 `docs/值守-D16甲案CI与门禁.md`，不夹带 B / D 代理在飞的 docs 与 src 路径；工作区其余 dirty 文件归对应代理自行收口。
 - 遗留待办（不阻断本次 GATE）：验收报告 `docs/验收-D16甲案接线.md` 的 CI 快照仍记 490ab99 / 2d 时点结论，待 D 代理按 af58 三绿终态改写；g74 裸锚点 15 条 audit 项随 D 报告收口全路径化。
