@@ -38,3 +38,18 @@
 
 ### 四·续（44118d1 复验）
 - `44118d1`（fix(test) 三处语料断言，仅三个测试文件）Verify run `46239328331` **success**：四片 1/4~4/4 全 success、Aggregate & assert test totals success、Slow bench success、Rhino eval success、Static gate success；编译错 0、测试失败行 0、BUILD SUCCESSFUL 在位。Screenshot/Package 仍未触发（wip 分支结构，同 G-14）。
+
+## 六·续（2026-11-29 22:2x 拆单 push 与分支取证）
+
+- 拆单 push：`4493d43`（只含 `.github/workflows/screenshot.yml` 三增两删，不碰应用代码），`fff86b8..4493d43` 已推 `wip/q549-q553-20261129`；其余未验收改动全部留在工作区，未 add、未 commit、未上远端。
+- Verify：wip 上 push 不自动跑（`verify.yml` 只 `push: main` / `pull_request: main` / dispatch），已手动 dispatch → run `46249434565`（head_sha `4493d43b`）。
+- Package 分支真值：显式 dispatch 到 wip → run `46248859499`（head_sha `fff86b89`，dispatch 前 HEAD）。注意 `fff86b8` 自动唤起的 `46240043938` 归默认分支、构建 main 树，属废 run。
+- Screenshot 取证：待 `46249434565` 绿后 dispatch screenshot 取 PNG + frames.json；该 run 记「分支取证、非交付口径」，交付口径仍等合 main。
+
+## 七、Package 分支真值与出包链脚本（2026-11-29 第 18 棒实测）
+
+- run `46248859499`（`fff86b8` 树，**显式 dispatch 到 `wip/q549-q553-20261129`**）= `success`，产物两件：`legado-release-apk`、`legado-debug-apk`。这是分支真值，可登记。
+- 出包链已脚本化 `data_scripts/fetch-apk.sh <run_id> [out]`，实测输出：`OK run=46248859499 sha=fff86b8 branch=wip/...`；`APK=artifacts/46248859499/app/release/app-app-release.apk`；`SHA256=230bc4d5146177d589178326e2f3921c401b6f5bcfdeb6e6bd860ac9e4acaf71`；`SIZE_BYTES=88539908`（88.5MB）。
+- 脚本三条拒收：非 `success`、`event != workflow_dispatch`（废 run 一律拒，含 `workflow_run` 唤起的那类）、`head_branch` 不是工作分支。
+- 签名判据说明：本包**无 v1 清单**（`META-INF/MANIFEST.MF` 缺），只有 v2/v3 方案签名；`minSdk 26` 下合规。脚本只判结构，真签有效性由 CI 的 `apksigner` 判定。
+- 已知风险：release APK 88.5MB 远超 25MB 预期（清单 `APK25MB超标` 条），出包基线若以此为基准，必须同时登记包体债务，不许把 88.5MB 当「合格基线」。
