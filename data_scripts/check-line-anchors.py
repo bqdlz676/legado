@@ -282,14 +282,26 @@ def main(root: str = ROOT, allow_rel: str = ALLOW_REL, baseline_rel: str = BASEL
     for m in malformed:
         print('BADALLOW  %s' % m)
     fail_keys = set()
+    suspect_lines = []
     for sev, rel, lineno, written, target, msg in all_findings:
         if sev == 'SUSPECT':
             # SUSPECT 只 WARN，不进基线：它随时可能因目标文件正常改动而退出/进入，冻结它只会骗自己。
-            print('  SUSPECT %s:%d %s → %s（%s）' % (rel, lineno, written, target, msg))
+            # 默认只列前 40 条 + 计数：实测 5934 条逐行 echo 会把 rule-gate 的输出淹没、并让全量
+            # 门禁跑不完（2026-11-30 首跑 6007 行拿不到 GATE 结论），与「存量键默认不列」同口径。
+            # 要看全量：LINE_ANCHORS_VERBOSE=1。
+            suspect_lines.append('  SUSPECT %s:%d %s → %s（%s）' % (rel, lineno, written, target, msg))
             continue
         key = finding_key(rel, sev, target, written)
         fail_keys.add(key)
         print('  %s %s:%d %s → %s（%s）' % (sev, rel, lineno, written, target, msg))
+
+    verbose = os.environ.get('LINE_ANCHORS_VERBOSE') == '1'
+    shown_suspects = suspect_lines if verbose else suspect_lines[:40]
+    for line in shown_suspects:
+        print(line)
+    if len(suspect_lines) > len(shown_suspects):
+        print('  … 另有 %d 条 SUSPECT（WARN，不计退出码）未逐行列出；全量设 LINE_ANCHORS_VERBOSE=1'
+              % (len(suspect_lines) - len(shown_suspects)))
 
     baseline = load_baseline(root, baseline_rel)
     new_keys = fail_keys - baseline

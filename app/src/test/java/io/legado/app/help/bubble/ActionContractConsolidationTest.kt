@@ -48,8 +48,8 @@ class ActionContractConsolidationTest {
         assertEquals(Action.OpenMap::class.java, withName::class.java)
         assertEquals(Action.OpenMap::class.java, withoutName::class.java)
         // 缺省可选字段按 null 读取兜底，不抛缺字段异常。
-        assertNull(withoutName.placeName)
-        assertEquals("NAME", withName.placeName)
+        assertNull((withoutName as Action.OpenMap).placeName)
+        assertEquals("NAME", (withName as Action.OpenMap).placeName)
     }
 
     @Test
@@ -61,8 +61,8 @@ class ActionContractConsolidationTest {
         assertTrue(withoutId is Action.OpenPerson)
         assertEquals(Action.OpenPerson::class.java, withId::class.java)
         assertEquals(Action.OpenPerson::class.java, withoutId::class.java)
-        assertNull(withoutId.personId)
-        assertEquals("CBDB-1", withId.personId)
+        assertNull((withoutId as Action.OpenPerson).personId)
+        assertEquals("CBDB-1", (withId as Action.OpenPerson).personId)
     }
 
     @Test
@@ -74,8 +74,8 @@ class ActionContractConsolidationTest {
         assertTrue(withoutLabel is Action.OpenTimeline)
         assertEquals(Action.OpenTimeline::class.java, withLabel::class.java)
         assertEquals(Action.OpenTimeline::class.java, withoutLabel::class.java)
-        assertNull(withoutLabel.label)
-        assertEquals("LABEL", withLabel.label)
+        assertNull((withoutLabel as Action.OpenTimeline).label)
+        assertEquals("LABEL", (withLabel as Action.OpenTimeline).label)
     }
 
     @Test
@@ -85,8 +85,8 @@ class ActionContractConsolidationTest {
         // 防再次分叉：若 OpenArtifact 被复制到另一套类型，本 is 分支不会命中，断言即红。
         assertEquals("artifact", classify(artifact))
         assertTrue(artifact is Action.OpenArtifact)
-        assertEquals("ART-1", artifact.artifactId)
-        assertEquals("sword", artifact.type)
+        assertEquals("ART-1", (artifact as Action.OpenArtifact).artifactId)
+        assertEquals("sword", (artifact as Action.OpenArtifact).type)
 
         // 名物详情 Sheet 消费方尚未接线：分发层路由返 null、chip 置灰，但动作本身不被丢弃。
         assertNull(InkActionDispatcher.route(artifact, ContextAnchor))

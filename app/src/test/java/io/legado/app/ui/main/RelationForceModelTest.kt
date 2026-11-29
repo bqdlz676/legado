@@ -38,12 +38,12 @@ class RelationForceModelTest {
     fun `收敛后节点留在画布内且末步位移趋小`() {
         val nodes = (1..6).map { node("n$it", count = it) }
         val links = listOf(
-            ForceLink("n1", "n2", 3),
-            ForceLink("n2", "n3", 3),
-            ForceLink("n3", "n4", 3),
-            ForceLink("n4", "n5", 3),
-            ForceLink("n5", "n6", 3),
-            ForceLink("n6", "n1", 3),
+            ForceLink("n1", "n2", 3, "co"),
+            ForceLink("n2", "n3", 3, "co"),
+            ForceLink("n3", "n4", 3, "co"),
+            ForceLink("n4", "n5", 3, "co"),
+            ForceLink("n5", "n6", 3, "co"),
+            ForceLink("n6", "n1", 3, "co"),
         )
         val view = RelationView(
             centerId = "n1",
