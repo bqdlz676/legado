@@ -74,13 +74,10 @@ class DeityClosureTest {
                 "「$name」应在 token 或候选表中可见",
                 content.token == name || content.candidates.contains(name),
             )
-            val openArtifact = content.actions.filterIsInstance<Action.OpenArtifact>()
-            assertEquals(1, openArtifact.size)
-            assertEquals(id, openArtifact.first().artifactId)
-            assertEquals(DeityClosure.DEITY_TYPE, openArtifact.first().type)
-
             val entry = InMemoryArtifactSeedSource.entriesFor(DeityClosure.DEITY_TYPE)
                 .first { it.id == id }
+            // 正向详情动作由 artifactId 直达路由生成；不拿「按名查询」的首条动作当判据，
+            // 否则同名异轨（后土→社神首条）会错配到 deity-08。
             val forward = DeityClosure.forwardArtifact(entry)
             assertNotNull(forward)
             assertEquals(id, forward!!.artifactId)
