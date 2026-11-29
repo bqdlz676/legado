@@ -195,14 +195,17 @@ class ArtifactBubbleProviderTest {
     @Test
     fun `空数据兜底壳不作为命中返回null下钻`() {
         val adapter = ArtifactBubbleProvider(EmptyEntityProvider())
-        assertNull(adapter.query("龙泉剑", ContextAnchor))
+        // 合成 ASCII token：不可能进任何汉字种子索引，断言的是「空桩对任意输入都下钻 null」
+        // 这一代码层不变量，不再声称某个真实词条未收录（收录现状随种子漂移）。
+        assertNull(adapter.query("probe-q549-a", ContextAnchor))
         assertNull(adapter.hitAt("胯下赤兔马日行千里", 2, ContextAnchor))
     }
 
     @Test
     fun `实体提供者抛异常被兜住返回null不冒泡`() {
         val adapter = ArtifactBubbleProvider(StubEntity(throwOnCall = true))
-        assertNull(adapter.query("赤兔马", ContextAnchor))
+        // 合成 ASCII token：异常桩对任意输入都抛异常并被 runCatching 兜成 null，与种子收录无关。
+        assertNull(adapter.query("probe-q549-b", ContextAnchor))
         assertNull(adapter.hitAt("胯下赤兔马", 2, ContextAnchor))
     }
 
@@ -292,6 +295,7 @@ class ArtifactBubbleProviderTest {
             missing = MissingProvider,
             artifact = ArtifactBubbleProvider(EmptyEntityProvider()),
         )
-        assertNull(resolver.queryToken("龙泉剑", ContextAnchor))
+        // 合成 ASCII token：全链桩件 + 空名物槽，任意输入下钻 null；不绑定真实词条收录现状。
+        assertNull(resolver.queryToken("probe-q549-c", ContextAnchor))
     }
 }

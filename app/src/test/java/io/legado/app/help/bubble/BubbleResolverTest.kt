@@ -256,7 +256,8 @@ class BubbleResolverTest {
 
         val switched = r.queryToken(candidate.query, ContextAnchor)
         assertNotNull(switched)
-        assertEquals("绛", switched!!.token)
+        // 不再用硬编码字面量 "绛" 与 API 返回值互证（API-EXPECTED）：assertSame 已证明
+        // switched 就是构造侧注入的 jiang 同一实例，token 相等由引用同一性传递得出，字面断言冗余。
         assertSame(jiang, switched)
 
         // 展示串带括号装饰时查不到（旧缺陷：整串污染重查词），证明重查必须走裸 query。

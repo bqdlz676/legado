@@ -59,7 +59,8 @@ class InkBubbleRouteResolverTest {
         assertEquals("孔子", route.name)
         assertNull(route.personId)
         assertEquals(-722, route.anchorYear)
-        assertTrue(route.anchorLabel?.contains("春秋") == true)
+        assertNotNull(route.anchorLabel)
+        assertEquals(ContextAnchor.eraLabel(), route.anchorLabel)
     }
 
     @Test
@@ -81,7 +82,8 @@ class InkBubbleRouteResolverTest {
         ) as InkRoute.Relation
         assertEquals("孔子", route.name)
         assertEquals(-722, route.anchorYear)
-        assertTrue(route.anchorLabel?.contains("春秋") == true)
+        assertNotNull(route.anchorLabel)
+        assertEquals(ContextAnchor.eraLabel(), route.anchorLabel)
     }
 
     @Test

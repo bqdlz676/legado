@@ -3,6 +3,7 @@ package io.legado.app.ui.book.read.ink
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -52,9 +53,9 @@ class InkActionDispatcherTest {
         assertEquals("孔子", withId.name)
         assertEquals("CBDB-1", withId.personId)
         assertEquals(-722, withId.anchorYear)
-        // 标签含朝代与干支：春秋 · 公元前722 年（己未）…
-        assertTrue(withId.anchorLabel?.contains("春秋") == true)
-        assertTrue(withId.anchorLabel?.contains("己未") == true)
+        // 锚点标签由共享锚点构造、路由层原样透传：期望值取锚点当前 eraLabel()，不写死朝代 / 干支字面。
+        assertNotNull(withId.anchorLabel)
+        assertEquals(ContextAnchor.eraLabel(), withId.anchorLabel)
 
         val noId = InkActionDispatcher.route(Action.OpenPerson("颜回"), ContextAnchor) as InkRoute.Person
         assertEquals("颜回", noId.name)
@@ -67,7 +68,8 @@ class InkActionDispatcherTest {
         val route = InkActionDispatcher.route(Action.OpenRelation("孔子"), ContextAnchor) as InkRoute.Relation
         assertEquals("孔子", route.name)
         assertEquals(-722, route.anchorYear)
-        assertTrue(route.anchorLabel?.contains("春秋") == true)
+        assertNotNull(route.anchorLabel)
+        assertEquals(ContextAnchor.eraLabel(), route.anchorLabel)
     }
 
     @Test
