@@ -131,9 +131,11 @@ class DeityClosureTest {
 
     @Test
     fun `五方示意锚点方位坐标逐字落位中央复用中原`() {
-        assertEquals(34.0, DeityClosure.anchorFor("东")!!.lng, 1e-9)
+        assertEquals(34.0, DeityClosure.anchorFor("东")!!.lat, 1e-9)
+        assertEquals(117.0, DeityClosure.anchorFor("东")!!.lng, 1e-9)
         assertEquals(30.0, DeityClosure.anchorFor("南")!!.lat, 1e-9)
-        assertEquals(34.0, DeityClosure.anchorFor("西")!!.lng, 1e-9)
+        assertEquals(34.0, DeityClosure.anchorFor("西")!!.lat, 1e-9)
+        assertEquals(107.0, DeityClosure.anchorFor("西")!!.lng, 1e-9)
         assertEquals(38.0, DeityClosure.anchorFor("北")!!.lat, 1e-9)
         assertEquals(DeityClosure.CENTRAL_LAT, DeityClosure.anchorFor("中")!!.lat, 1e-9)
         assertEquals(DeityClosure.CENTRAL_LNG, DeityClosure.anchorFor("中")!!.lng, 1e-9)
