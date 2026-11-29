@@ -217,6 +217,15 @@ class InkReadController(
         return (ReadBook.durPageIndex.toFloat() / (size - 1)).coerceIn(0f, 1f)
     }
 
+    /**
+     * 单页排版完成后的轻量回源：只重算派生进度，不重排引擎、不清气泡缓存。
+     * 对照旧壳 `ReadView.onLayoutPageCompleted` 的 `upProgressThrottle`——排版逐页回调
+     * 频率高，走全量 [syncChapterFromReadBook] 会把竖排引擎按页重排一遍，属二阶性能回退。
+     */
+    fun refreshProgress() {
+        progress = readBookProgress()
+    }
+
     // ---------- ReaderShellHost ----------
 
     override fun probeChar(x: Float, y: Float): CharHit? {

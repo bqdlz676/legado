@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
@@ -22,6 +23,7 @@ import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.bubble.NotebookStore
+import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
 import io.legado.app.service.BaseReadAloudService
@@ -64,6 +66,12 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
      * 故不再由 remember 在组合内创建，改在 onCreate 实例化后传入 [InkReaderBook]。
      */
     private lateinit var controller: InkReadController
+
+    /**
+     * 云端进度领先确认对话框（对照旧壳 `ReadBookActivity.syncDialog`）。
+     * 同一冲突二次弹起前先收旧框；宿主销毁时一并 dismiss，避免对话框持有已销毁宿主。
+     */
+    private var syncDialog: AlertDialog? = null
 
     /**
      * 内容编辑面板状态与数据桥（B31 承接件第 1 件）。
@@ -109,13 +117,22 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     }
 
     /**
-     * ReadBook 全局回调适配：只承接「章节内容就绪 / 翻页 / 书变更」等刷新信号，
-     * 其余 Legacy 菜单 / 排版回调在新壳内无对应物，留空实现不抢手势。
+     * ReadBook 全局回调适配：章节内容就绪 / 翻页 / 书变更 / 单页排版完成 / 章节列表重载 /
+     * 云端进度冲突 / 选中态清理等模型信号均按旧壳同口径回源壳内状态；旧菜单条、旧分页
+     * delegate 等竖排壳无对应物的部分，落到回源重排或留待后续批次，不在此复制旧 UI 态。
      */
     private val readCallback = object : ReadBook.CallBack {
-        override fun upMenuView() = Unit
+        override fun upMenuView() {
+            // 同口径对照 ReadBookActivity:1911-1917：旧侧重排菜单与章标题；竖排壳菜单 / 标题
+            // 由 Compose 自 ReadBook 状态派生，回源刷新章锚即可，不另存菜单镜像。
+            refreshFromReadBook()
+        }
 
-        override fun loadChapterList(book: Book) = Unit
+        override fun loadChapterList(book: Book) {
+            // 同口径对照 ReadBookActivity:1919-1922：章节列表重载交 ViewModel；旧侧
+            // ReadBook.upMsg 的菜单提示条在竖排壳无观察物，本侧不复制该菜单态。
+            viewModel.loadChapterList(book)
+        }
 
         override fun upContent(
             relativePosition: Int,
@@ -145,17 +162,41 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
             refreshFromReadBook()
         }
 
-        override fun upPageAnim(upRecorder: Boolean) = Unit
+        override fun upPageAnim(upRecorder: Boolean) {
+            // 同口径对照 ReadBookActivity:1995-2000：旧侧按翻页动画偏好重绑 PageDelegate；
+            // 竖排壳翻页动画由 VerticalPageView 固定，无 delegate 切换物，本回调落到回源重排。
+            refreshFromReadBook()
+        }
 
         override fun notifyBookChanged() {
             refreshFromReadBook()
         }
 
-        override fun sureNewProgress(progress: BookProgress) = Unit
+        override fun sureNewProgress(progress: BookProgress) {
+            // 同口径对照 ReadBookActivity:3478-3488：云端进度领先当前时先问用户，确认后
+            // 脱朗读跟随并回写进度；拒绝则留在本地进度，不静默采用云端进度。
+            syncDialog?.dismiss()
+            syncDialog = alert(R.string.get_book_progress) {
+                setMessage(R.string.cloud_progress_exceeds_current)
+                okButton {
+                    ReadAloud.detachReadAloudFollow()
+                    ReadBook.setProgress(progress)
+                }
+                noButton()
+            }
+        }
 
-        override fun cancelSelect() = Unit
+        override fun cancelSelect() {
+            // 同口径对照 ReadBookActivity:2009-2013：内容更新前清掉瞬时选中 / 锚定态；
+            // 竖排壳文本选区尚未接入（归 B4-08~B4-10 剥桩），先清气泡锚点，不留残留高亮。
+            if (::controller.isInitialized) controller.dismissBubble()
+        }
 
-        override fun onLayoutPageCompleted(index: Int, page: io.legado.app.ui.book.read.page.entities.TextPage) = Unit
+        override fun onLayoutPageCompleted(index: Int, page: io.legado.app.ui.book.read.page.entities.TextPage) {
+            // 同口径对照 ReadBookActivity:3127-3130：单页排版完成后回源进度；旧侧走
+            // readView.onLayoutPageCompleted + 进度节流，竖排壳只重算派生进度，不按页重排。
+            if (::controller.isInitialized) controller.refreshProgress()
+        }
 
         override fun onLayoutCompleted() {
             refreshFromReadBook()
@@ -284,6 +325,8 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     }
 
     override fun onDestroy() {
+        syncDialog?.dismiss()
+        syncDialog = null
         ReadBook.unregister(readCallback)
         // 控制器摘挂回路（B4-05 验收遗留 O1）：清两级缓存 / 引擎缓存与 View 监听闭包，
         // 避免控制器闭包持有已销毁宿主；ReadBook 全局单例反注册在上一行已完成。
@@ -419,9 +462,12 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
 
     // ── ContentTextView.CallBack（B4-07 文字面宿主桥接） ──────────────────────────
     // 旧壳由 ReadView 承接 pageFactory / pageDelegate；新壳 C 阶段文字面为静态单页上屏，
-    // 工厂经 ReadBookTextDataSource 只读映射 ReadBook 唯一状态源。图片长按 / 点评 / 高亮 /
-    // 选区 / 详情半屏等壳桩回调归后续剥桩批次（B4-08~B4-10），此处给安全空实现：
-    // 不抢手势、不弹旧对话框、不出空气泡。
+    // 工厂经 ReadBookTextDataSource 只读映射 ReadBook 唯一状态源。下列 10 处桩回调
+    // （滚动 / 选区起止 / 图片长按与点击 / 取消选区 / 点评 / 高亮点击 / 高亮规则点击 /
+    // 详情半屏请求）只由旧分页 View 在旧手势链路下回调；竖排壳自绘 VerticalPageView
+    // 不经此桥触发，故当前无可转发的壳内物。属在册延后债务（B4-08~B4-10 剥桩批次，
+    // 见 docs/锚点/B4-07-文字面上屏.md §二交接、docs/审计-旧Activity双实现清点.md:159），
+    // 不是静默吞回调：桩体不抢手势、不弹旧对话框、不出空气泡；剥桩批次接线时逐条替换。
 
     /** 旧分页引擎工厂：懒构造，数据源只读映射 ReadBook；不另存章 / 页镜像（R5）。 */
     private val textPageFactory: TextPageFactory by lazy {
