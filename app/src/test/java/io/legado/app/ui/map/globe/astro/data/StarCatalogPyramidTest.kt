@@ -7,6 +7,7 @@ import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.CyclicBarrier
 import java.util.zip.GZIPOutputStream
 
 /**
@@ -363,5 +364,42 @@ class StarCatalogPyramidTest {
         File(dir, "level_1.csv.gz.sha256.part").writeText("stale\n", Charsets.UTF_8)
         assertEquals(PyramidResult.Loaded(1, 1), c.loadPyramid(1, dir))
         assertEquals(0, dir.listFiles()!!.count { it.name.endsWith(".part") })
+    }
+
+    @Test
+    fun `跨层并发并入 L1 L2 同进临界区 星数与索引无丢失`() {
+        val c = catalog()
+        val dir = tmpDir("pyramid-race-")
+        writeShard(
+            dir, 1, listOf(
+                pyrRow(7001, "12.5", "30.0", "8.0", "0.5"),
+                pyrRow(7002, "13.5", "-10.0", "8.5", ""),
+            ),
+        )
+        writeShard(
+            dir, 2, listOf(
+                pyrRow(7003, "20.0", "20.0", "10.0", "0.2"),
+                pyrRow(7004, "21.0", "-20.0", "10.5", ""),
+            ),
+        )
+        // done==0L 是解析段起点进度：两路 loader 在此挂屏障同时放行，随后并发进入并入段。
+        // 去掉互斥后两路基于同一旧长度各自扩容、后写覆盖先写，必有一层星从数组丢失，
+        // 对应主键索引查不到，下面 pyramidSize=4 与四条索引断言变红（D1 返工回归锁）。
+        val barrier = CyclicBarrier(2)
+        c.pyramidProgress = { _, done, _ -> if (done == 0L) barrier.await() }
+        val results = arrayOfNulls<PyramidResult>(2)
+        val t1 = Thread { results[0] = c.loadPyramid(1, dir) }
+        val t2 = Thread { results[1] = c.loadPyramid(2, dir) }
+        t1.start()
+        t2.start()
+        t1.join()
+        t2.join()
+        assertEquals(PyramidResult.Loaded(1, 2), results[0])
+        assertEquals(PyramidResult.Loaded(2, 2), results[1])
+        // 最终星数 = L1 有效行 2 + L2 有效行 2，不重不漏。
+        assertEquals(4, c.pyramidSize)
+        listOf(7001L, 7002L, 7003L, 7004L).forEach { id ->
+            assertTrue("并发并入后暗星 $id 索引应可查无丢失", c.pyramidIndexOfId(id) >= 0)
+        }
     }
 }

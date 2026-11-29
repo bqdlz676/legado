@@ -7,6 +7,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.URL
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.GZIPInputStream
 
 /**
@@ -71,37 +73,48 @@ class StarCatalog private constructor(
     // 口径（方案 §4.4）：增量追加为独立扁平原始类型数组，查询期按索引访问、不 new 实体列表；
     // L0 主键锚点不变，金字塔层只增暗星渲染点，不回写 L0、不覆盖既有索引。
 
-    internal var pyramidRaDeg: DoubleArray = DoubleArray(0)
+    // 六个扁平数组引用由后台 IO 协程在临界区内重分配发布；@Volatile 保证主线程帧循环读侧
+    // 拿到完整新数组引用，不会读到半替换视图（D1 返工：跨层并发可见性口径，不能只锁写侧）。
+    @Volatile internal var pyramidRaDeg: DoubleArray = DoubleArray(0)
         private set
-    internal var pyramidDecDeg: DoubleArray = DoubleArray(0)
+    @Volatile internal var pyramidDecDeg: DoubleArray = DoubleArray(0)
         private set
-    internal var pyramidMagVt: FloatArray = FloatArray(0)
+    @Volatile internal var pyramidMagVt: FloatArray = FloatArray(0)
         private set
-    internal var pyramidIds: LongArray = LongArray(0)
+    @Volatile internal var pyramidIds: LongArray = LongArray(0)
         private set
-    internal var pyramidConstellations: Array<String> = emptyArray()
+    @Volatile internal var pyramidConstellations: Array<String> = emptyArray()
         private set
-    internal var pyramidColorBv: DoubleArray = DoubleArray(0)
+    @Volatile internal var pyramidColorBv: DoubleArray = DoubleArray(0)
         private set
 
-    private val pyramidIdToIndex = HashMap<Long, Int>()
-    private val loadedLevels = HashSet<Int>()
-    private var pyramidBadCoord = 0
-    private var pyramidNanMag = 0
-    private var pyramidBandMag = 0
-    private var pyramidDupId = 0
+    // 索引表并发安全：渲染线程在 pyramidIndexOfId 高频只读，走 ConcurrentHashMap 免逐星加锁；
+    // 建表写入仍在 pyramidLock 临界区内串行（D1 返工）。
+    private val pyramidIdToIndex = ConcurrentHashMap<Long, Int>()
+    // 已加载层集合并发安全；诊断串取快照后排序，不并发遍历普通 HashSet（D1 返工）。
+    private val loadedLevels: MutableSet<Int> = ConcurrentHashMap.newKeySet<Int>()
+    // 异常计数跨线程累加：AtomicInteger 保证 addAndGet 读改写原子，并发并入不丢计数。
+    private val pyramidBadCoord = AtomicInteger(0)
+    private val pyramidNanMag = AtomicInteger(0)
+    private val pyramidBandMag = AtomicInteger(0)
+    private val pyramidDupId = AtomicInteger(0)
+
+    /** 金字塔并入互斥锁：数组重分配、索引建表与 loadedLevels 标记必须在同一临界区内串行。 */
+    private val pyramidLock = Any()
 
     /** 金字塔增量星数（已并入的 L1/L2 合计；L0 内置星不计入，[size] 语义不变）。 */
     val pyramidSize: Int get() = pyramidIds.size
 
     /** 金字塔层异常计数合计（越界坐标 + 非有限/越带星等 + 跨层重复 id）。 */
     val pyramidAnomalies: Int
-        get() = pyramidBadCoord + pyramidNanMag + pyramidBandMag + pyramidDupId
+        get() = pyramidBadCoord.get() + pyramidNanMag.get() +
+            pyramidBandMag.get() + pyramidDupId.get()
 
     /** 金字塔导入留痕文本；未加载过任何层时为空串口径。 */
     val pyramidReport: String
-        get() = "pyramid loaded=[${loadedLevels.sorted().joinToString(",")}] " +
-            "badCoord=$pyramidBadCoord nanMag=$pyramidNanMag bandMag=$pyramidBandMag dupId=$pyramidDupId"
+        get() = "pyramid loaded=[${loadedLevels.toList().sorted().joinToString(",")}] " +
+            "badCoord=${pyramidBadCoord.get()} nanMag=${pyramidNanMag.get()} " +
+            "bandMag=${pyramidBandMag.get()} dupId=${pyramidDupId.get()}"
 
     /**
      * 合并前内存评估钩子（可注入便于纯 JVM 单测；生产默认按行均扁平字节估算对照空闲内存）。
@@ -234,10 +247,20 @@ class StarCatalog private constructor(
             return PyramidResult.LowMemory
         }
 
-        appendPyramid(parsed)
-        loadedLevels.add(level)
-        notifyProgress(level, parsed.valid.toLong(), totalLines.toLong())
-        return PyramidResult.Loaded(level, parsed.valid)
+        // 临界区内二次检查同层：解析完成、进锁前先在锁内复查，若已被并发的另一路并入，
+        // 返回 Loaded(level, 0) 不重复追加；appendPyramid 建表与 loadedLevels.add 必须在
+        // 同一把锁内串行，杜绝两层基于同一旧长度各自扩容后互相覆盖丢星、索引损坏（D1 返工）。
+        var added = parsed.valid
+        synchronized(pyramidLock) {
+            if (loadedLevels.contains(level)) {
+                added = 0
+            } else {
+                appendPyramid(parsed)
+                loadedLevels.add(level)
+            }
+        }
+        notifyProgress(level, added.toLong(), totalLines.toLong())
+        return PyramidResult.Loaded(level, added)
     }
 
     /** 坏片隔离：CSV 与旁证改名 `.corrupt-<epoch>`，不覆盖好片；下次按缺文件走 Missing 重下。 */
@@ -391,16 +414,20 @@ class StarCatalog private constructor(
             k++
         }
 
-        pyramidBadCoord += badCoord
-        pyramidNanMag += nanMag
-        pyramidBandMag += bandMag
-        pyramidDupId += dupId
+        pyramidBadCoord.addAndGet(badCoord)
+        pyramidNanMag.addAndGet(nanMag)
+        pyramidBandMag.addAndGet(bandMag)
+        pyramidDupId.addAndGet(dupId)
         return PyramidParsed(
             ids.copyOf(k), ra.copyOf(k), dec.copyOf(k), mag.copyOf(k),
             bv.copyOf(k), cons.copyOf(k) as Array<String>, k,
         )
     }
 
+    /**
+     * 并入扁平数组并建主键索引；调用方必须持有 [pyramidLock]（本方法自身不再加锁，
+     * 避免临界区嵌套误判；数组引用在锁内发布，配合字段 @Volatile 对读侧可见）。
+     */
     private fun appendPyramid(p: PyramidParsed) {
         val old = pyramidIds.size
         val n = p.valid
