@@ -124,13 +124,11 @@ object StarStoreProvider {
         }
     }
 
-    companion object {
-        /**
-         * 默认发布片基址：仓库 `data/pyramid/` 的只读公开 raw 端点，不带 token、不写仓库。
-         * 回滚旧分支 / 走 tag / 换镜像源时必须覆盖 [pyramidRemoteBase]，故默认值只在本接线层
-         * 出现，数据层 [StarCatalog] 不硬编码分支。
-         */
-        const val DEFAULT_PYRAMID_REMOTE_BASE: String =
-            "https://raw.githubusercontent.com/bqdlz676/legado/main/data/pyramid"
-    }
+    /**
+     * 默认发布片基址：仓库 `data/pyramid/` 的只读公开 raw 端点，不带 token、不写仓库。
+     * 回滚旧分支 / 走 tag / 换镜像源时必须覆盖 [pyramidRemoteBase]，故默认值只在本接线层
+     * 出现，数据层 [StarCatalog] 不硬编码分支。
+     */
+    const val DEFAULT_PYRAMID_REMOTE_BASE: String =
+        "https://raw.githubusercontent.com/bqdlz676/legado/main/data/pyramid"
 }
