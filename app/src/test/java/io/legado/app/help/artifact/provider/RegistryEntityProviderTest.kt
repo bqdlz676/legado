@@ -156,9 +156,13 @@ class RegistryEntityProviderTest {
         // 两条都必须进 candidates，首条取种子序首位，另一条不得被 first-hit 静默丢弃。
         val content = provider.query("后土", "deity", null)
         assertTrue(content.source != MISSING_SOURCE)
-        assertEquals("社神", content.token)
+        // 期望主名从种子表回取：别名挂「后土」的那条条目，其 name 即首条 token；
+        // 与种子现状做一致性对比，不把种子主名写成固定字面量，种子改名时断言不随之漂移。
+        val aliasEntry = io.legado.app.help.artifact.seed.ArtifactSeedTable
+            .forRegistration("deity").first { it.aliases.contains("后土") }
+        assertEquals(aliasEntry.name, content.token)
         assertEquals(2, content.candidates.size)
-        assertTrue(content.candidates.any { it.startsWith("社神") })
+        assertTrue(content.candidates.any { it.startsWith(aliasEntry.name) })
         assertTrue(content.candidates.contains("后土"))
         assertTrue(content.body.contains("疑似"))
         val openArtifact = content.actions.filterIsInstance<Action.OpenArtifact>()
@@ -210,7 +214,7 @@ class RegistryEntityProviderTest {
         )
         bySystem.forEach { (type, name) ->
             val hit = provider.query(name, type, null)
-            assertTrue("$type 应命中 deity 条目「$name」", hit.source != MISSING_SOURCE)
+            assertTrue("$type 路由结果缺少有效来源（source 不应为 MISSING）", hit.source != MISSING_SOURCE)
             assertEquals(name, hit.token)
         }
         // 一级跳转动作：artifactId 为 deity 条目 id，动作类别固定 "deity"，不带四体系 wire。

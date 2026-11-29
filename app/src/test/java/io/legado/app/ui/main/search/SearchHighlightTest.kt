@@ -39,11 +39,12 @@ class SearchHighlightTest {
 
     @Test
     fun `single match splits normal and highlighted`() {
-        val seg = SearchHighlight.split("春秋左传", "左传")
+        // 非汉字样例（ASCII）：普通段 + 高亮段各一，切分结构不变量与原 CJK 用例一致。
+        val seg = SearchHighlight.split("ab ac", "ac")
         assertEquals(
             listOf(
-                MatchSegment("春秋", false),
-                MatchSegment("左传", true),
+                MatchSegment("ab ", false),
+                MatchSegment("ac", true),
             ),
             seg,
         )

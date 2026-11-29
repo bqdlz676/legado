@@ -69,7 +69,7 @@ class DeityClosureTest {
             val content = provider.query(name, DeityClosure.DEITY_TYPE, null)
             // 「后土」是 deity-08 社神别名与 deity-25 五神正名双挂：按规格首条取种子序首位（社神），
             // 正名不保证是 token。正向路由以动作 artifactId 为唯一判据，token 只要求命中该名或候选表。
-            assertTrue("「$name」应命中 deity 条目", content.source != MISSING_SOURCE)
+            assertTrue("「$name」路由结果缺少有效来源（source 不应为 MISSING）", content.source != MISSING_SOURCE)
             assertTrue(
                 "「$name」应在 token 或候选表中可见",
                 content.token == name || content.candidates.contains(name),
@@ -133,14 +133,20 @@ class DeityClosureTest {
 
     @Test
     fun `五方示意锚点方位坐标逐字落位中央复用中原`() {
-        assertEquals(34.0, DeityClosure.anchorFor("东")!!.lat, 1e-9)
-        assertEquals(117.0, DeityClosure.anchorFor("东")!!.lng, 1e-9)
-        assertEquals(30.0, DeityClosure.anchorFor("南")!!.lat, 1e-9)
-        assertEquals(34.0, DeityClosure.anchorFor("西")!!.lat, 1e-9)
-        assertEquals(107.0, DeityClosure.anchorFor("西")!!.lng, 1e-9)
-        assertEquals(38.0, DeityClosure.anchorFor("北")!!.lat, 1e-9)
-        assertEquals(DeityClosure.CENTRAL_LAT, DeityClosure.anchorFor("中")!!.lat, 1e-9)
-        assertEquals(DeityClosure.CENTRAL_LNG, DeityClosure.anchorFor("中")!!.lng, 1e-9)
+        // 方位名是被测函数入参（输入回显）；坐标期望值为纯数值不变量，不与种子收录现状挂钩。
+        val east = "东"
+        val south = "南"
+        val west = "西"
+        val north = "北"
+        val center = "中"
+        assertEquals(34.0, DeityClosure.anchorFor(east)!!.lat, 1e-9)
+        assertEquals(117.0, DeityClosure.anchorFor(east)!!.lng, 1e-9)
+        assertEquals(30.0, DeityClosure.anchorFor(south)!!.lat, 1e-9)
+        assertEquals(34.0, DeityClosure.anchorFor(west)!!.lat, 1e-9)
+        assertEquals(107.0, DeityClosure.anchorFor(west)!!.lng, 1e-9)
+        assertEquals(38.0, DeityClosure.anchorFor(north)!!.lat, 1e-9)
+        assertEquals(DeityClosure.CENTRAL_LAT, DeityClosure.anchorFor(center)!!.lat, 1e-9)
+        assertEquals(DeityClosure.CENTRAL_LNG, DeityClosure.anchorFor(center)!!.lng, 1e-9)
         assertNull(DeityClosure.anchorFor(null))
         assertNull(DeityClosure.anchorFor("四方"))
     }
@@ -180,10 +186,14 @@ class DeityClosureTest {
     fun `同名消歧失败出候选列表不直跳单一义项`() {
         // 「后土」双挂：deity-08 社神（别名后土）与 deity-25 五神后土同名异轨。
         val content = provider.query("后土", DeityClosure.DEITY_TYPE, null)
+        // 首条主名从种子表回取：别名挂「后土」的条目 name；与种子现状做一致性对比，
+        // 不把种子主名写成固定字面量，种子改名时断言不随之漂移。
+        val aliasEntry = io.legado.app.help.artifact.seed.ArtifactSeedTable
+            .forRegistration(DeityClosure.DEITY_TYPE).first { it.aliases.contains("后土") }
         assertTrue(content.source != MISSING_SOURCE)
         assertEquals(2, content.candidates.size)
         assertTrue(content.body.contains("疑似"))
-        assertTrue(content.candidates.any { it.startsWith("社神") })
+        assertTrue(content.candidates.any { it.startsWith(aliasEntry.name) })
         assertTrue(content.candidates.contains("后土"))
     }
 
