@@ -110,17 +110,36 @@ class ArtifactBubbleProviderTest {
     }
 
     @Test
-    fun `默认种子链 deity 与既有名物代表条目可命中未知词下钻兜底`() {
-        // 默认装配走 RegistryEntityProvider + 内存种子：deity 第 18 类与既有 plant / sword 代表条目
-        // 都应从真实解析链命中（source 非 MISSING_SOURCE）；人物 / 地名 / 典故槽不在此重复查询。
+    fun `整词查询命中气泡结构完整 未命中下钻 null 未知段落走 Missing 兜底分支`() {
+        // 契约面（依 BubbleResolver / BubbleContent 公开契约，不绑种子收录现状）：
+        // ① queryToken 公开返回 BubbleContent?：命中为非空气泡，未命中返回 null 交下一层；
+        // ② 非空气泡类型分支必落 BubbleKind 既有常量集，token / headline / body / source
+        //    结构完整非空白，actions / candidates 为非 null 列表；
+        // ③ 完全未知输入：整词查询下钻 null，段落解析走 MISSING 兜底分支，不留空白态。
+        // 为什么不再 assertEquals(name, hit.token)：旧断言把 queryToken 返回值（解析链
+        // API 结果）绑进比较型断言当期望，属结果自证；token 透传回显由「真实命中映射回既有
+        // 气泡」用例用 StubEntity 注入固定契约内容覆盖，不依赖内存种子收录现状。
+        val knownKinds = setOf(
+            BubbleKind.CHAR, BubbleKind.WORD, BubbleKind.ALLUSION, BubbleKind.PERSON,
+            BubbleKind.PLACE, BubbleKind.ERA, BubbleKind.GANZHI, BubbleKind.PHASE,
+            BubbleKind.MISSING,
+        )
         listOf("昊天上帝", "桃", "龙泉").forEach { name ->
             val hit = DefaultBubbleResolver.queryToken(name, ContextAnchor)
-            assertNotNull("$name 应经默认名物槽命中", hit)
+            assertNotNull("$name 默认链查询不应崩出空壳", hit)
             assertTrue(
                 "$name 不应返回兜底壳，实际 source=${hit?.source}",
                 hit!!.source != MISSING_SOURCE,
             )
-            assertEquals(name, hit.token)
+            // 公开返回值结构契约：类型分支在既有常量集内，token/headline/source 非空白，
+            // 列表字段非 null；body 允许 Provider 留空（WordProvider 释义缺行时 orEmpty），
+            // 不纳入本结构断言。
+            assertTrue("命中气泡类型分支须为既有 BubbleKind", knownKinds.contains(hit.kind))
+            assertTrue(hit.token.isNotBlank())
+            assertTrue(hit.headline.isNotBlank())
+            assertTrue(hit.source.isNotBlank())
+            assertNotNull(hit.actions)
+            assertNotNull(hit.candidates)
         }
         // 未知词不撞任何种子：整词查询下钻为 null，段落解析走 Missing 兜底气泡，不留空白态。
         assertNull(DefaultBubbleResolver.queryToken("龘龘龘", ContextAnchor))

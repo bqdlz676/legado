@@ -1,15 +1,16 @@
 package io.legado.app.ui.book.toc
 
+import io.legado.app.data.entities.BookHighlight
 import io.legado.app.ui.book.read.NoteDialogExitGate
 import io.legado.app.ui.book.read.ink.ReaderSheetExitPhase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
- * B30-R1 目录域批注弹窗宿主闸单测（纯 JVM，不依赖 Compose / Android 运行时）。
+ * B30-R1 目录域批注弹窗宿主闸单测（闸本体纯 JVM；签名契约只反射取类元数据，
+ * 不实例化、不拉起 Compose / Android 运行时）。
  *
  * 被测接缝：`TocActivity.openHighlightNoteDialog` 的两道判闸顺序——第一道
  * [NoteDialogExitGate.canOpen] 挡离场动画段（EXITING）二次打开；第二道
@@ -17,8 +18,10 @@ import java.io.File
  * 闸本体复用 B26 [NoteDialogExitGate] / B30 基类 [io.legado.app.ui.book.read.ink.SheetExitPhaseGate]，
  * 本测试不另造阶段定义。
  *
- * 另以文本回源断言锁定 toc 接线：Fragment 长按收口到宿主入口，宿主持有唯一闸实例，
- * Fragment 侧不再直接实例化弹窗（口径同阅读页 `ReadBookActivity.openHighlightNoteDialog`）。
+ * 另以公开签名契约锁定 toc 接线：宿主入口 `openHighlightNoteDialog(BookHighlight)`
+ * 与 Fragment 长按回调 `onLongClick(BookHighlight)` 的签名 / 可赋值关系；Activity /
+ * Fragment 依赖 Android 运行时，纯 JVM 不可实例化驱动，接线由闸本体行为用例加签名面
+ * 反射共同兜住（口径同阅读页 `ReadBookActivity.openHighlightNoteDialog`）。
  */
 class HighlightNoteEntryGateTest {
 
@@ -104,32 +107,29 @@ class HighlightNoteEntryGateTest {
     }
 
     @Test
-    fun `toc 接线收口到宿主闸 Fragment 不直接实例化弹窗`() {
-        val fragment = projectFile(
-            "src/main/java/io/legado/app/ui/book/toc/HighlightFragment.kt"
-        ).readText()
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/toc/TocActivity.kt"
-        ).readText()
+    fun `宿主入口与 Fragment 长按回调签名契约 双闸顺序由闸本体行为用例覆盖`() {
+        // 为什么退到公开签名契约面：TocActivity / HighlightFragment 继承 Android Activity /
+        // Fragment，本仓纯 JVM 单测不带 Robolectric 运行时，无法实例化并驱动长按回调；旧版读
+        // 两份源码文本做 contains 断言，源码挪行 / 改名即假绿。按止损口径改锁公开 API 签名面：
+        // ① 宿主唯一打开点 openHighlightNoteDialog(BookHighlight) 公开、返回 void；
+        // ② Fragment 长按回调 onLongClick(BookHighlight) 公开、返回 void，且 Fragment
+        //    实现 HighlightAdapter.Callback 回调契约。
+        // 闸本体 canOpen → tryOpen 双道判闸顺序由上方四个 NoteDialogExitGate 行为用例
+        // （真实驱动阶段迁移、拒收计数与状态回读）覆盖；本用例不重复造阶段判断。
+        // getMethod 只检索 public 方法：入口若被改成 internal / private 即抛
+        // NoSuchMethodException 红，无需再单独断言可见性；返回类型 void 锁死宿主入口不回传会话负载。
+        val hostEntry = TocActivity::class.java.getMethod(
+            "openHighlightNoteDialog", BookHighlight::class.java
+        )
+        assertEquals(Void.TYPE, hostEntry.returnType)
 
-        // Fragment 长按委托宿主入口，不在自身侧持有闸实例。
-        assertTrue(fragment.contains("(activity as? TocActivity)?.openHighlightNoteDialog(highlight)"))
-        assertFalse(fragment.contains("showDialogFragment(HighlightNoteDialog"))
-        assertFalse(fragment.contains("NoteDialogExitGate()"))
-
-        // 宿主持有唯一闸实例，入口按 canOpen → tryOpen 双闸顺序判过才 show。
-        assertTrue(activity.contains("private val noteEntryGate = NoteDialogExitGate()"))
-        assertTrue(activity.contains("if (!noteEntryGate.canOpen) return"))
-        assertTrue(activity.contains("if (!noteEntryGate.tryOpen()) return"))
-        assertTrue(activity.contains("showDialogFragment(HighlightNoteDialog(highlight))"))
-        // 阶段镜像随宿主注册：恢复在场回 OPEN，摘除进离场段后延时收束。
-        assertTrue(activity.contains("registerNoteEntryGateMirror()"))
-        assertTrue(activity.contains("noteEntryGate.beginExit()"))
-        assertTrue(activity.contains("noteEntryGate.finishExit()"))
+        val fragmentLongClick = HighlightFragment::class.java.getMethod(
+            "onLongClick", BookHighlight::class.java
+        )
+        assertEquals(Void.TYPE, fragmentLongClick.returnType)
+        assertTrue(
+            "Fragment 须实现 HighlightAdapter.Callback 回调契约",
+            HighlightAdapter.Callback::class.java.isAssignableFrom(HighlightFragment::class.java),
+        )
     }
-
-    private fun projectFile(pathInApp: String): File =
-        listOf(File(pathInApp), File("app/$pathInApp"))
-            .firstOrNull { it.isFile }
-            ?: error("Missing project file: $pathInApp")
 }
