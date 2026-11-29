@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import io.legado.app.help.bubble.Action
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.chrono.ContextAnchor
 
@@ -51,7 +51,7 @@ fun InkReaderBook(
 ) {
     val context = LocalContext.current
 
-    // 缺省动作分发：四类 Action 接对应页 / 卡片；未接通的动作 chip 置灰（见 InkActionDispatcher）。
+    // 缺省动作分发：五子类 Action 接对应页 / 卡片；未接通的动作 chip 置灰（见 InkActionDispatcher）。
     // 冻结签名：dispatch(action, context, anchor)，锚点取共享时空总线。
     val actionHandler: (Action) -> Unit = onBubbleAction ?: { action ->
         InkActionDispatcher.dispatch(action, context, ContextAnchor)

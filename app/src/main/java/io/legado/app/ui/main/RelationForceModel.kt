@@ -5,7 +5,6 @@ import io.legado.app.help.person.graph.Node
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
-import kotlin.math.minOf
 import kotlin.math.sin
 
 /**

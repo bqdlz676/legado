@@ -4,10 +4,9 @@ package io.legado.app.help.bubble.contract
  * S-02 气泡协议 · 冻结契约骨架（`docs/落文-规格切片/切片-02-气泡协议.md:1-18`；
  * `docs/落文-模块契约索引.md:134-136` 气泡 FROZEN 段）。
  *
- * 为什么独立 `contract` 子包：旧 `help/bubble/BubbleModels.kt` 是 C2 早期实现，已被旧阅读壳
- * （`ui/book/read/ink/InkBubble.kt`）按旧字段接线；本单只新增文件、不动旧接线，
- * 若在同包重声明 `BubbleContent / Action` 会直接造成类名冲突编译红。冻结契约先落子包立骨架，
- * 旧实现拆除与壳层切换归后续接线单（新逻辑先接好再删旧，不留兼容层）。
+ * 为什么独立 `contract` 子包：`Action` 冻结动作层级的唯一声明在本包（Q-584 收束后旧
+ * `help/bubble/BubbleModels.kt` 不再复制第二套 sealed class）；旧 C2 壳层仍按旧
+ * `BubbleContent` 字段接线，内容模型整体切壳归后续接线单（新逻辑先接好再删旧，不留兼容层）。
  *
  * 本文件纯 JVM：不 import 任何 Android / Compose 类型，保证普通 JVM 单测可直接实例化断言。
  */
@@ -29,21 +28,38 @@ enum class Kind(val wire: String) {
 
 /**
  * 气泡可执行动作 · 冻结五子类（索引:135：OpenMap / OpenPerson / OpenTimeline /
- * OpenRelation / OpenArtifact）。新增跳转意图必须先改冻结契约，本 sealed 此后不再增删。
+ * OpenRelation / OpenArtifact）。新增跳转意图必须先改冻结契约，本 sealed 此后不再增删；
+ * UI 层 `when(action)` 按五子类穷尽分支，新增 / 删除子类必须让编译期报错，不许用
+ * `else -> {}` 吞掉未显式处理的子类。
  *
- * 主键参数逐字对齐切片-02:15-18 与索引:136；不挂路由附加信息，附加字段由后续 Provider
- * 在接线层另议，不在冻结动作构造器里扩参。
+ * 「联网检索 / 加入生字本」不是导航动作，属于 Missing 兜底入口，改由
+ * [BubbleContent.allowWebSearch] / [BubbleContent.allowNotebook] 两个标志位告知 UI 出按钮，
+ * 不进本 sealed 层级。
+ *
+ * 冻结口径（自旧 `help/bubble/BubbleModels.kt` 迁入，未随删除丢失）：各子类构造器末尾的
+ * 可空字段是路由附加信息（地名展示名 / 人物主键 / 时间轴标题），不是新增动作类型；冻结主键参
+ * [placeId] / [name] / [year] / [artifactId] / [type] 不可改，序列化字段名一个不改；
+ * 旧落盘 / 回放数据缺可选字段时按 null 读取兜底，不抛缺字段异常。
  */
 sealed class Action {
 
-    /** 打开古今地图；[placeId] 对齐时空本体 place 主键。 */
-    data class OpenMap(val placeId: String) : Action()
+    /** 打开古今地图；[placeId] 对齐时空本体 place 主键；[placeName] 供无主键时按名检索，可空。 */
+    data class OpenMap(
+        val placeId: String,
+        val placeName: String? = null,
+    ) : Action()
 
-    /** 打开人物档案页；[name] 为本名。 */
-    data class OpenPerson(val name: String) : Action()
+    /** 打开人物档案页；[name] 为本名；[personId] 对齐 CBDB / 人物库主键，可空（仅按名检索时）。 */
+    data class OpenPerson(
+        val name: String,
+        val personId: String? = null,
+    ) : Action()
 
-    /** 打开纪年时间轴；[year] 为公元年，负数为公元前。 */
-    data class OpenTimeline(val year: Int) : Action()
+    /** 打开纪年时间轴（同年各政权横向对照 + 干支 + 距今）；[year] 为公元年，负数为公元前；[label] 供轴标题，可空。 */
+    data class OpenTimeline(
+        val year: Int,
+        val label: String? = null,
+    ) : Action()
 
     /** 打开人物关系图；[name] 为本名。 */
     data class OpenRelation(val name: String) : Action()

@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.help.bubble.Action
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
@@ -443,6 +443,7 @@ private fun actionLabel(action: Action): String = when (action) {
     is Action.OpenPerson -> "人物"
     is Action.OpenTimeline -> "纪年"
     is Action.OpenRelation -> "关系"
+    is Action.OpenArtifact -> "名物"
 }
 
 private fun resolveBody(content: BubbleContent): String {

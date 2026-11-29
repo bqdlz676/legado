@@ -1,5 +1,7 @@
 package io.legado.app.help.bubble
 
+import io.legado.app.help.bubble.contract.Action
+
 /**
  * 落文 · 气泡协议数据模型（规格切片-02 §1「统一内容协议」，字段名与顺序不可变）。
  *
@@ -41,43 +43,6 @@ object BubbleKind {
 }
 
 /**
- * 气泡可执行动作。冻结契约只允许四类：OpenMap / OpenPerson / OpenTimeline / OpenRelation，
- * 不许增删；UI 层 `when(action)` 按这四类穷尽分支。
- *
- * 「联网检索 / 加入生字本」不是导航动作，属于 Missing 兜底入口，改由
- * [BubbleContent.allowWebSearch] / [BubbleContent.allowNotebook] 两个标志位告知 UI 出按钮，
- * 不进本 sealed 层级。
- *
- * 各子类构造器末尾的可空字段是路由附加信息（地名展示名 / 人物主键 / 时间轴标题），
- * 不是新增动作类型；冻结主键参 [placeId] / [name] / [year] 不可改。
- */
-sealed class Action {
-
-    /** 打开古今地图。[placeId] 对齐时空本体 place 主键；[placeName] 供无主键时按名检索。 */
-    data class OpenMap(
-        val placeId: String,
-        val placeName: String? = null,
-    ) : Action()
-
-    /** 打开人物档案页。[name] 为本名；[personId] 对齐 CBDB / 人物库主键，可空（仅按名检索时）。 */
-    data class OpenPerson(
-        val name: String,
-        val personId: String? = null,
-    ) : Action()
-
-    /** 打开纪年时间轴（同年各政权横向对照 + 干支 + 距今）。[year] 为公元年，负数为公元前；[label] 供轴标题。 */
-    data class OpenTimeline(
-        val year: Int,
-        val label: String? = null,
-    ) : Action()
-
-    /** 打开人物关系图。 */
-    data class OpenRelation(
-        val name: String,
-    ) : Action()
-}
-
-/**
  * 一张气泡的完整内容（字段顺序对齐冻结协议，不可调序）。
  *
  * @param kind       [BubbleKind] 之一
@@ -86,7 +51,7 @@ sealed class Action {
  * @param headline   一行摘要，如「郑庄公 · 春秋初霸」
  * @param body       气泡内 2~3 行解释
  * @param detail     进半屏 sheet 的完整内容（全义项 / 生卒 / 今地 / 出处 / 对照年等，可多行）
- * @param actions    可执行动作（冻结四类），顺序即按钮顺序
+ * @param actions    可执行动作（冻结五子类，见 [contract.Action]），顺序即按钮顺序
  * @param candidates 同名 / 多义候选；[BubbleCandidate.query] 为可查裸 token/id（重查用），
  *                   [BubbleCandidate.display] 为带朝代 / 辖区等括号装饰的展示名；无候选为空列表，绝不塞假数据
  * @param source     出处标注，如「Harvard CBDB #xxx」「《说文解字》」；每条数据必须带来源与版本

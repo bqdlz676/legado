@@ -20,11 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkTokens
@@ -62,6 +64,8 @@ fun RelationGraphCanvas(
     var popNode by remember { mutableStateOf<ForceNode?>(null) }
     // 文字画笔跨帧复用；必须在 Composable 作用域持有，不能进 Canvas 绘制 lambda。
     val textPaint = rememberTextPaint()
+    // 非 DrawScope 的命中检测辅助函数没有 Density 接收者，由 Composable 作用域取当前密度传入。
+    val density = LocalDensity.current
 
     // 布局计算：协程内做初始落环 + 力导向收敛，结果回主线程驱动绘制（路线 §三.5）。
     LaunchedEffect(view.centerId, view.nodes.size) {
@@ -85,13 +89,13 @@ fun RelationGraphCanvas(
                 .pointerInput(view.centerId) {
                     detectTapGestures(
                         onTap = { offset ->
-                            hitNode(offset, view, positions, size.width, size.height)?.let {
+                            hitNode(offset, view, positions, size.width.toFloat(), size.height.toFloat(), density)?.let {
                                 popNode = null
                                 onSwitchCenter(it)
                             }
                         },
                         onDoubleTap = { offset ->
-                            hitNode(offset, view, positions, size.width, size.height)
+                            hitNode(offset, view, positions, size.width.toFloat(), size.height.toFloat(), density)
                                 ?.let { popNode = it }
                         },
                     )
@@ -101,7 +105,7 @@ fun RelationGraphCanvas(
             drawRect(InkTokens.BG_PAGE)
 
             // 极淡宣纸噪点：28 颗确定性散点，低 alpha，不抢正文视线。
-            drawDust(size.width, size.height)
+            drawDust(width = size.width, height = size.height)
 
             val sx = size.width / DEFAULT_LAYOUT_WIDTH
             val sy = size.height / DEFAULT_LAYOUT_HEIGHT
@@ -247,6 +251,7 @@ private fun hitNode(
     positions: Map<String, Offset>,
     canvasWidth: Float,
     canvasHeight: Float,
+    density: Density,
 ): ForceNode? {
     val logicalOffset = Offset(
         offset.x * DEFAULT_LAYOUT_WIDTH / canvasWidth,
@@ -257,7 +262,7 @@ private fun hitNode(
     view.nodes.forEach { node ->
         val logical = positions[node.id] ?: Offset(node.x, node.y)
         val dist = (logical - logicalOffset).getDistance()
-        val hitRadius = node.radius.dp.toPx() + HIT_TOLERANCE_DP.dp.toPx()
+        val hitRadius = node.radius.dp.toPx(density) + HIT_TOLERANCE_DP.dp.toPx(density)
         if (dist <= hitRadius && dist < bestDist) {
             best = node
             bestDist = dist
@@ -282,8 +287,8 @@ private fun rememberTextPaint(): Paint {
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDust(width: Float, height: Float) {
     repeat(DUST_COUNT) { i ->
         val angle = (i * 2.0 * Math.PI / DUST_COUNT).toFloat()
-        val x = width * (0.5f + 0.42f * cos(angle) * sin(i * 1.7))
-        val y = height * (0.5f + 0.42f * sin(angle) * cos(i * 1.3))
+        val x = width * (0.5f + 0.42f * cos(angle) * sin(i * 1.7f))
+        val y = height * (0.5f + 0.42f * sin(angle) * cos(i * 1.3f))
         drawCircle(color = InkTokens.TEXT_TERTIARY, radius = 1.2f, center = Offset(x, y), alpha = 0.05f)
     }
 }

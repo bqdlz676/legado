@@ -27,7 +27,6 @@ import io.legado.app.utils.printOnDebug
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import kotlin.math.minOf
 
 /**
  * 人物关系图（D14）：取当前书正文抽人名与共现，Compose Canvas 自绘力导向「当前人 + 直连一层」。
@@ -35,7 +34,7 @@ import kotlin.math.minOf
  * 路线：`docs/路线-D14-力导向Compose.md`——自研 Canvas、不引图库；力模型纯 Kotlin 可测，
  * 布局在协程算、绘制在主线程；一期只做一层展开，不动人物数据层。
  *
- * TODO(D14 收口 · 先接好再删旧，路线 §四)：旧 WebView 资产 `app/src/main/assets/relation/*`
+ * TODO(D14 收口 · 先接好再删旧，路线 §四)：旧 WebView 资产目录 `app/src/main/assets/relation/`
  * （cytoscape.min.js / index.html）与 WebView 壳代码，待本 Compose 链路验收通过后，
  * 在单独提交里物理删除；本单只切入口，不删资产、不留 JS 桥兼容层。
  */
