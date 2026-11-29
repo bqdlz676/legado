@@ -164,18 +164,22 @@ def resolve_truth_commit(head: str, max_depth: int = 30) -> tuple[str, str]:
     return head, ""
 
 
+def runs_for(commit: str) -> list[dict]:
+    """取某 commit 的全部 run（可能为空，交调用方决定退不退回溯）。"""
+    code, body = api_get("/actions/runs?per_page=30")
+    if code != 200:
+        raise SystemExit("FAIL：runs 列表查询失败 HTTP %s" % code)
+    runs = json.loads(body)["workflow_runs"]
+    return [r for r in runs if r["head_sha"].startswith(commit)]
+
+
 def find_runs(commit: str | None = None, run_id: str | None = None) -> list[dict]:
     if run_id:
         code, body = api_get("/actions/runs/%s" % run_id)
         if code != 200:
             raise SystemExit("FAIL：run %s 查询失败 HTTP %s" % (run_id, code))
         return [json.loads(body)]
-    code, body = api_get("/actions/runs?per_page=30")
-    if code != 200:
-        raise SystemExit("FAIL：runs 列表查询失败 HTTP %s" % code)
-    runs = json.loads(body)["workflow_runs"]
-    if commit:
-        runs = [r for r in runs if r["head_sha"].startswith(commit)]
+    runs = runs_for(commit) if commit else runs_for("")
     if not runs:
         raise SystemExit("FAIL：找不到 commit %s 的 workflow run（可能还没触发或被取消）" % commit)
     return runs
@@ -340,7 +344,13 @@ def main() -> int:
         except (subprocess.TimeoutExpired, OSError):
             head = None
         if head is not None and head.returncode == 0:
-            args.commit, truth_note = resolve_truth_commit(head.stdout.strip())
+            sha = head.stdout.strip()
+            # 判据对象的取法：HEAD 自己已有任何一个 run，就地判 HEAD——哪怕它是红的、车道不足，
+            # 也照实判红，不许拿"父提交全绿"顶替（否则失败可被回溯洗绿）。
+            # 只有 HEAD 一条 run 都没有（例如只在上一提交上补跑过车道）时，才回溯到最近 CI 面提交。
+            if not runs_for(sha):
+                sha, truth_note = resolve_truth_commit(sha)
+                args.commit = sha
     try:
         runs = find_runs(args.commit, args.run)
         code, notes, stats = judge(runs)
