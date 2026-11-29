@@ -129,7 +129,9 @@ def main() -> int:
         if not line.startswith('|'):
             continue
         cells = [c.strip() for c in line.strip().strip('|').split('|')]
-        if any(c.startswith(('🟡 在飞', '在飞')) for c in cells):
+        # 三种在飞前缀都认：台账实际写法混用 🔵 / 🟡 / 无前缀，只认两种会把 🔵 行漏成 0
+        # （2026-11-30 实测：本台账 6 行用 🔵 在飞，判据只认 🟡，在飞数被算成 0 而队列有 1 行 RUNNING）。
+        if any(c.startswith(('🔵 在飞', '🟡 在飞', '在飞')) for c in cells):
             ledger_marked += 1
     queue_running = 0
     if os.path.isfile(queue_path):
