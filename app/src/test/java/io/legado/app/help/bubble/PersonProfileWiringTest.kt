@@ -1,5 +1,6 @@
 package io.legado.app.help.bubble
 
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.person.ConfidenceTier
 import io.legado.app.help.person.PersonDirectory

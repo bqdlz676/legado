@@ -8,7 +8,7 @@ import java.net.URLEncoder
 /**
  * Missing 兜底入口的真实接线（规格 §2：全空走 Missing，允许「查网络 / 加入生字本」）。
  *
- * 为什么单列一层：兜底动作不是导航动作，不进 [Action] sealed 四类；
+ * 为什么单列一层：兜底动作不是导航动作，不进 contract.Action 冻结五子类层级；
  * UI 读到 [BubbleContent.allowWebSearch] / [BubbleContent.allowNotebook] 后回调这里。
  *
  * - 联网检索：拼通用搜索引擎 URL，走 [Intent.ACTION_VIEW] 交给浏览器 / 搜索 App；

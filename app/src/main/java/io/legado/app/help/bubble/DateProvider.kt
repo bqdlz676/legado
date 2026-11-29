@@ -1,5 +1,6 @@
 package io.legado.app.help.bubble
 
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
 

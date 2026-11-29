@@ -8,11 +8,13 @@ import io.legado.app.help.artifact.EntityProvider
 import io.legado.app.help.artifact.FallbackState
 import io.legado.app.help.artifact.provider.RegistryEntityProvider
 import io.legado.app.help.bubble.contract.BubbleContent as ContractContent
-import io.legado.app.help.bubble.contract.Action as ContractAction
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.contract.Kind
 import io.legado.app.help.bubble.contract.MISSING_SOURCE
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.ui.book.read.ink.InkActionDispatcher
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -67,7 +69,7 @@ class ArtifactBubbleProviderTest {
         kind: Kind,
         token: String,
         candidates: List<String> = emptyList(),
-        actions: List<ContractAction> = emptyList(),
+        actions: List<Action> = emptyList(),
         source: String = "seed:test",
     ) = ContractContent(
         kind = kind,
@@ -193,7 +195,7 @@ class ArtifactBubbleProviderTest {
             Kind.WORD,
             "龙泉剑",
             candidates = listOf("龙泉", "龙渊"),
-            actions = listOf(ContractAction.OpenMap("P-LONGQUAN")),
+            actions = listOf(Action.OpenMap("P-LONGQUAN")),
         )
         val adapter = ArtifactBubbleProvider(StubEntity(hit = hit))
         val bubble = adapter.query("龙泉剑", ContextAnchor)
@@ -208,16 +210,22 @@ class ArtifactBubbleProviderTest {
     }
 
     @Test
-    fun `契约名物动作在既有链无路由时丢弃不抛异常`() {
+    fun `契约名物动作透传保留进既有气泡，未接通路由由分发器置灰`() {
         val hit = contractContent(
             Kind.WORD,
             "龙泉剑",
-            actions = listOf(ContractAction.OpenArtifact("art-1", "sword")),
+            actions = listOf(Action.OpenArtifact("art-1", "sword")),
         )
         val adapter = ArtifactBubbleProvider(StubEntity(hit = hit))
         val bubble = adapter.query("龙泉剑", ContextAnchor)
         assertNotNull(bubble)
-        assertTrue(bubble!!.actions.isEmpty())
+        // Q-584 收束后类型已并一，适配层不再丢弃 OpenArtifact；动作随气泡保留，
+        // chip 是否可点由 InkActionDispatcher.route 返 null 判定（本层不做丢弃收敛）。
+        val artifactAction = bubble!!.actions.filterIsInstance<Action.OpenArtifact>().singleOrNull()
+        assertNotNull(artifactAction)
+        assertEquals("art-1", artifactAction!!.artifactId)
+        assertEquals("sword", artifactAction.type)
+        assertFalse(InkActionDispatcher.canDispatch(artifactAction, ContextAnchor))
     }
 
     @Test

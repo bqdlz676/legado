@@ -39,7 +39,7 @@
      未收录由 resolver 产出 `BubbleKind.MISSING` 兜底内容，壳只负责渲染。
    - `dismissBubble / isTextSelected / isPageAnimating`。
 2. 在阅读页 `AndroidView` 之外套 `InkReaderShell`；`pageTick / scrollTick` 随翻页、滚动自增。
-3. 气泡动作 `InkAction.OpenMap / OpenPerson / OpenTimeline / OpenRelation` 接对应 Sheet / 地图。
+3. 气泡动作 `Action.OpenMap / OpenPerson / OpenTimeline / OpenRelation / OpenArtifact`（`help.bubble.contract.Action`）接对应 Sheet / 地图。
 
 ## 待主控接入的 Gradle 依赖（本目录不改动 build 文件）
 

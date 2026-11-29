@@ -1,5 +1,6 @@
 package io.legado.app.help.bubble
 
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ChronoPlaces
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.Assert.assertEquals
@@ -533,16 +534,17 @@ class BubbleResolverTest {
     }
 
     @Test
-    fun `action sealed keeps exactly four frozen subclasses`() {
+    fun `action sealed keeps exactly five frozen subclasses`() {
         // JVM 单测环境不挂 kotlin-reflect，不能走 sealedSubclasses 反射枚举；
-        // 改为直接列全四个冻结子类：逐个校验其为 Action 子类，类名与冻结契约逐一对应。
+        // 改为直接列全五个冻结子类：逐个校验其为 Action 子类，类名与冻结契约逐一对应。
         val frozenSubclasses = setOf(
             Action.OpenMap::class.java,
             Action.OpenPerson::class.java,
             Action.OpenTimeline::class.java,
             Action.OpenRelation::class.java,
+            Action.OpenArtifact::class.java,
         )
-        assertEquals(4, frozenSubclasses.size)
+        assertEquals(5, frozenSubclasses.size)
         frozenSubclasses.forEach { subclass ->
             assertTrue(
                 "$subclass 必须是 Action 子类",
@@ -550,7 +552,7 @@ class BubbleResolverTest {
             )
         }
         assertEquals(
-            setOf("OpenMap", "OpenPerson", "OpenTimeline", "OpenRelation"),
+            setOf("OpenMap", "OpenPerson", "OpenTimeline", "OpenRelation", "OpenArtifact"),
             frozenSubclasses.map { it.simpleName }.toSet(),
         )
     }

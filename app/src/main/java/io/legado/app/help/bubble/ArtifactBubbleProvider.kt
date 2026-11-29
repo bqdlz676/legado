@@ -70,11 +70,12 @@ class ArtifactBubbleProvider(
         ArtifactFallback.notFound(name, category, state)
 
     /**
-     * 冻结契约气泡 → 既有链气泡映射。动作按既有冻结 Action 四子类收敛；契约第五子类
-     * OpenArtifact 在既有链暂无对应路由，暂置空丢弃，详情跳转归后续 UI 接线单（登记另单）。
+     * 冻结契约气泡 → 既有链气泡映射。Q-584 收束后两侧 `Action` 已是同一 sealed 层级，
+     * 动作原样透传，不再做类型收敛；`OpenArtifact` 名物详情 Sheet 消费方尚未接线，
+     * 该动作随气泡保留进旧链，chip 置灰由 [InkActionDispatcher] 路由返 null 判定，
+     * 适配层不丢弃动作（详情跳转归后续 UI 接线单，登记另单）。
      */
     internal fun toLegacy(content: io.legado.app.help.bubble.contract.BubbleContent): BubbleContent {
-        val legacyActions = content.actions.mapNotNull { mapAction(it) }
         return BubbleContent(
             kind = content.kind.wire,
             token = content.token,
@@ -82,18 +83,10 @@ class ArtifactBubbleProvider(
             headline = content.headline,
             body = content.body,
             detail = content.detail,
-            actions = legacyActions,
+            actions = content.actions,
             candidates = content.candidates.map { BubbleCandidate(query = it, display = it) },
             source = content.source,
         )
-    }
-
-    private fun mapAction(action: io.legado.app.help.bubble.contract.Action): Action? = when (action) {
-        is io.legado.app.help.bubble.contract.Action.OpenMap -> Action.OpenMap(action.placeId)
-        is io.legado.app.help.bubble.contract.Action.OpenPerson -> Action.OpenPerson(action.name)
-        is io.legado.app.help.bubble.contract.Action.OpenTimeline -> Action.OpenTimeline(action.year)
-        is io.legado.app.help.bubble.contract.Action.OpenRelation -> Action.OpenRelation(action.name)
-        is io.legado.app.help.bubble.contract.Action.OpenArtifact -> null
     }
 
     private companion object {

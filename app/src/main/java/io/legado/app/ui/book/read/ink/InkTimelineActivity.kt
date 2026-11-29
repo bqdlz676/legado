@@ -39,7 +39,7 @@ import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
 
 /**
- * 纪年时间轴页（气泡 [io.legado.app.help.bubble.Action.OpenTimeline] 的消费方）。
+ * 纪年时间轴页（气泡 [io.legado.app.help.bubble.contract.Action.OpenTimeline] 的消费方）。
  *
  * 规格切片-03「纪年时间轴页」+ 切片-04 §3 Timeline 组件：竖线 + 年份节点 + 政权对照行，
  * 左右箭头切到相邻年份；纪年换算走 C1 [Chronology]，本层只做渲染与切年兜底，不复制纪年逻辑。

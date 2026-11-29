@@ -1,9 +1,8 @@
 package io.legado.app.ui.book.read.ink
 
-import io.legado.app.help.bubble.Action
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleKind
 import io.legado.app.help.bubble.BubbleResolver
-import io.legado.app.help.bubble.contract.Action as ContractAction
 import io.legado.app.help.chrono.ChronoPlaces
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.Assert.assertEquals
@@ -19,7 +18,7 @@ import org.junit.Test
  *
  * 覆盖两类面：
  *  1. 冻结契约五子类（contract.Action：OpenMap / OpenPerson / OpenTimeline /
- *     OpenRelation / OpenArtifact）经 [InkActionDispatcher.routeContract] 穷尽归类；
+ *     OpenRelation / OpenArtifact）经 [InkActionDispatcher.route] 穷尽归类；
  *     OpenArtifact 名物详情 Sheet 消费方尚未接线，路由为空、chip 置灰。
  *  2. 解析兜底：Provider 全空 / 未知符号 / 空段落落 Missing 兜底气泡，结构完整、不抛异常、
  *     不留空白态；越界字位先夹取到末位下标，再按正常优先级链解析（末位所在整词被词槽
@@ -42,20 +41,20 @@ class InkBubbleRouteResolverTest {
 
     @Test
     fun `contract OpenMap 映射地图路由，透传 placeId 与锚点年`() {
-        val route = InkActionDispatcher.routeContract(
-            ContractAction.OpenMap("P-JIN"), ContextAnchor,
+        val route = InkActionDispatcher.route(
+            Action.OpenMap("P-JIN"), ContextAnchor,
         ) as InkRoute.Map
         assertEquals("P-JIN", route.placeName)
         assertEquals(-722, route.year)
-        assertTrue(InkActionDispatcher.canDispatchContract(
-            ContractAction.OpenMap("P-JIN"), ContextAnchor,
+        assertTrue(InkActionDispatcher.canDispatch(
+            Action.OpenMap("P-JIN"), ContextAnchor,
         ))
     }
 
     @Test
     fun `contract OpenPerson 映射人物路由，主键回退 null，锚点年代一并携带`() {
-        val route = InkActionDispatcher.routeContract(
-            ContractAction.OpenPerson("孔子"), ContextAnchor,
+        val route = InkActionDispatcher.route(
+            Action.OpenPerson("孔子"), ContextAnchor,
         ) as InkRoute.Person
         assertEquals("孔子", route.name)
         assertNull(route.personId)
@@ -65,20 +64,20 @@ class InkBubbleRouteResolverTest {
 
     @Test
     fun `contract OpenTimeline 映射时间轴路由，公元前负数与空标题透传`() {
-        val route = InkActionDispatcher.routeContract(
-            ContractAction.OpenTimeline(-722), ContextAnchor,
+        val route = InkActionDispatcher.route(
+            Action.OpenTimeline(-722), ContextAnchor,
         ) as InkRoute.Timeline
         assertEquals(-722, route.year)
         assertNull(route.label)
-        assertTrue(InkActionDispatcher.canDispatchContract(
-            ContractAction.OpenTimeline(618), ContextAnchor,
+        assertTrue(InkActionDispatcher.canDispatch(
+            Action.OpenTimeline(618), ContextAnchor,
         ))
     }
 
     @Test
     fun `contract OpenRelation 映射关系图路由，透传姓名与锚点年代`() {
-        val route = InkActionDispatcher.routeContract(
-            ContractAction.OpenRelation("孔子"), ContextAnchor,
+        val route = InkActionDispatcher.route(
+            Action.OpenRelation("孔子"), ContextAnchor,
         ) as InkRoute.Relation
         assertEquals("孔子", route.name)
         assertEquals(-722, route.anchorYear)
@@ -87,21 +86,21 @@ class InkBubbleRouteResolverTest {
 
     @Test
     fun `contract OpenArtifact 暂无接通消费方，路由为空且 chip 置灰`() {
-        val route = InkActionDispatcher.routeContract(
-            ContractAction.OpenArtifact("ARTIFACT-1", "weapon"), ContextAnchor,
+        val route = InkActionDispatcher.route(
+            Action.OpenArtifact("ARTIFACT-1", "weapon"), ContextAnchor,
         )
         assertNull(route)
         assertFalse(
-            InkActionDispatcher.canDispatchContract(
-                ContractAction.OpenArtifact("ARTIFACT-1", "weapon"), ContextAnchor,
+            InkActionDispatcher.canDispatch(
+                Action.OpenArtifact("ARTIFACT-1", "weapon"), ContextAnchor,
             ),
         )
     }
 
-    // ---------- 既有链四类回归 ----------
+    // ---------- 已接通四类回归（OpenArtifact 未接通，单列上条断言） ----------
 
     @Test
-    fun `既有链四类动作均有接通消费方，路由非空`() {
+    fun `已接通四类动作均有消费方，路由非空`() {
         val legacyActions = listOf(
             Action.OpenMap("P1"),
             Action.OpenPerson("孔子"),
