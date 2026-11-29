@@ -121,30 +121,41 @@ def _commit_files(sha: str) -> list[str] | None:
     return [l for l in out.stdout.splitlines() if l.strip()]
 
 
+def runs_for(commit: str) -> list[dict]:
+    """取某 commit 的名下 run（可能为空；空表示"没有证据"，交调用方按判据对象规则处理）。"""
+    code, body = api_get("/actions/runs?per_page=30")
+    if code != 200:
+        raise SystemExit("FAIL：runs 列表查询失败 HTTP %s" % code)
+    runs = json.loads(body)["workflow_runs"]
+    return [r for r in runs if r["head_sha"].startswith(commit)]
+
+
 def resolve_truth_commit(head: str, max_depth: int = 30) -> tuple[str, str]:
-    """把"CI 真值对象"从 HEAD 解析到真正需要跑 CI 的那个提交。
+    """把「CI 真值对象」从 HEAD 解析到真正有 CI 证据、且证据覆盖当前代码面的那个提交。
 
-    为什么需要这一步：HEAD 若是纯文档/纯账目提交，它不可能改变编译与单测结论；
-    而三同时门要求"同一个 sha 上三条车道全绿"，纯文档提交流水会让闸永远差一个 sha。
-    正确做法不是放宽"三车道全绿"，而是把**判据对象**定准：向父回溯到最近一次触及
-    CI 面（app/、screenshot/、gradle/、data_scripts/、.github/workflows/、构建脚本）的提交，
-    并要求中间每一跳都逐跳证明"没碰 CI 面"（git diff --name-only 逐跳为空于该面）。
-    任何一跳查不到 diff（git 不可用 / 首个提交）就不回溯，直接以 HEAD 判——宁可红，不可猜。
+    为什么要这一步：三同时门要求「同一 sha 上三条车道全绿」，但记账/文档提交不产生字节码，
+    若每条 docs 提交都必须重跑三条车道，闸会永远差一个 sha——那不是严格，是判据对象错位。
 
-    返回 (真值 sha, 说明)；说明为空串表示 HEAD 自己就是真值对象。
+    判据对象怎么取（三条规则，缺一不可）：
+      1. HEAD 自己已有任何一个 run → 就地判 HEAD。哪怕红、哪怕车道不足，也照实判红：
+         绝不允许拿父提交的绿顶替 HEAD 的红（那是洗绿）。
+      2. HEAD 零 run → 向父回溯。遇到第一个「有 run」的提交即作为证据对象，但前提是
+         从头到它之间的每一跳都逐跳证明未触及 CI 面（app/、screenshot/、gradle/、
+         data_scripts/、.github/workflows/、构建脚本）——代码没变，证据才可迁移。
+      3. 回溯途中遇到「触及 CI 面却没有 run」的提交 → 立刻停，返回 HEAD 的失败态（调用方
+         会因找不到 run 判红）。既有代码改动又无 CI 证据，不许拿更早的绿来顶。
+
+    任何一跳 git diff 取不到（git 不可用 / 首个提交）→ 同样退回 HEAD，宁可红不可猜。
     """
     files = _commit_files(head)
     if files is None:
         return head, ""
-    if any(_is_ci_path(f) for f in files):
+    if runs_for(head):
         return head, ""
     walked: list[str] = []
     cursor = head
     for _ in range(max_depth):
         walked.append(cursor[:8])
-        files = _commit_files(cursor)
-        if files is None:
-            return head, ""
         try:
             parent = subprocess.run(
                 ["git", "rev-parse", "%s^" % cursor],
@@ -158,19 +169,14 @@ def resolve_truth_commit(head: str, max_depth: int = 30) -> tuple[str, str]:
         pfiles = _commit_files(cursor)
         if pfiles is None:
             return head, ""
-        if any(_is_ci_path(f) for f in pfiles):
+        if runs_for(cursor):
             return cursor, ("HEAD %s 与中间 %d 个提交（%s）均未触及 CI 面，"
-                            "真值对象回溯到 %s" % (head[:8], len(walked), " → ".join(walked), cursor[:8]))
+                            "证据对象取 %s 的三车道结论"
+                            % (head[:8], len(walked) - 1, " → ".join(walked[:-1]) or "无", cursor[:8]))
+        if any(_is_ci_path(f) for f in pfiles):
+            # 有代码/脚本改动却没有任何 CI 证据：停在这里，交调用方判红。
+            return head, ""
     return head, ""
-
-
-def runs_for(commit: str) -> list[dict]:
-    """取某 commit 的全部 run（可能为空，交调用方决定退不退回溯）。"""
-    code, body = api_get("/actions/runs?per_page=30")
-    if code != 200:
-        raise SystemExit("FAIL：runs 列表查询失败 HTTP %s" % code)
-    runs = json.loads(body)["workflow_runs"]
-    return [r for r in runs if r["head_sha"].startswith(commit)]
 
 
 def find_runs(commit: str | None = None, run_id: str | None = None) -> list[dict]:
@@ -344,13 +350,9 @@ def main() -> int:
         except (subprocess.TimeoutExpired, OSError):
             head = None
         if head is not None and head.returncode == 0:
-            sha = head.stdout.strip()
-            # 判据对象的取法：HEAD 自己已有任何一个 run，就地判 HEAD——哪怕它是红的、车道不足，
-            # 也照实判红，不许拿"父提交全绿"顶替（否则失败可被回溯洗绿）。
-            # 只有 HEAD 一条 run 都没有（例如只在上一提交上补跑过车道）时，才回溯到最近 CI 面提交。
-            if not runs_for(sha):
-                sha, truth_note = resolve_truth_commit(sha)
-                args.commit = sha
+            # 判据对象取法见 resolve_truth_commit 文档串：HEAD 有 run 就地判，
+            # 零 run 才回溯，且回溯途中遇到「改了 CI 面却没 run」的提交即停（判红）。
+            args.commit, truth_note = resolve_truth_commit(head.stdout.strip())
     try:
         runs = find_runs(args.commit, args.run)
         code, notes, stats = judge(runs)
