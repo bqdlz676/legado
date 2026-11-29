@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.map.sandbox.DemTerrainCache
 import io.legado.app.ui.map.sandbox.DemTerrainLoader
 import io.legado.app.ui.map.sandbox.TerrainElevation
 
@@ -49,11 +51,19 @@ fun ReplayScreenHost(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    // 高程来源优先级：外部显式注入 > 外部导演自带 > 加载器取同一 DEM 实例。
-    // 回放域内不二次解码 PNG；解码失败由加载器回落 Flat。显式传导演时不再触发资产解码。
-    val resolvedElevation: TerrainElevation? = elevation
-        ?: director?.elevation
-        ?: remember(context) { DemTerrainLoader.load(context) }
+    // 高程来源优先级：外部显式注入 > 外部导演自带 > 单例缓存订阅（首帧 Flat，后台解码后重组拿真值）。
+    // 回放域内不二次解码 PNG；解码失败由加载器回落 Flat。显式传导演 / 注入高程时不触发资产解码。
+    val injectedElevation: TerrainElevation? = elevation ?: director?.elevation
+    var cachedElevation by remember {
+        mutableStateOf<TerrainElevation?>(DemTerrainCache.peek(DemTerrainLoader.ASSET_PATH))
+    }
+    DisposableEffect(context) {
+        if (injectedElevation == null) DemTerrainLoader.load(context)
+        val unsubscribe = DemTerrainCache.observe(DemTerrainLoader.ASSET_PATH) { cachedElevation = it }
+        onDispose { unsubscribe() }
+    }
+    val resolvedElevation: TerrainElevation? =
+        injectedElevation ?: cachedElevation ?: TerrainElevation.Flat
     val activeDirector = director ?: remember(resolvedElevation) {
         ReplayDirector(SeedReplay.changping, elevation = resolvedElevation!!)
     }

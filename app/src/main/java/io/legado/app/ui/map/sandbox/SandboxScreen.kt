@@ -2,7 +2,6 @@ package io.legado.app.ui.map.sandbox
 
 // F-73 冻结：本模块无具体规格，暂停扩写与新派单；须先出 ≥2 份候选规格→独立选型→再重做（审计 表四#6，U10 沙盘，待 D17 壳吸收后定去留）
 
-import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -184,21 +184,39 @@ private fun TimelineLine(turn: Double, campaignRounds: Int) {
     }
 }
 
-/** 默认场景：进入沙盘时延迟加载 DEM 栅格；资产缺失由加载器回落平面地形。 */
+/** 默认场景：DEM 栅格订阅单例缓存；首帧 Flat 兜底，后台解码完成重组拿真值。 */
 @Composable
 private fun rememberSandboxScene(): SandboxScene {
-    val context = LocalContext.current
-    return remember(context) { defaultScene(context) }
+    val elevation = rememberDemElevation()
+    return remember(elevation) { defaultScene(elevation) }
 }
 
-private fun defaultScene(context: Context): SandboxScene = SandboxScene(
+/**
+ * 订阅 DEM 缓存状态：组合期只读 [DemTerrainCache.peek]，不做同步解码；
+ * 未命中时 [DemTerrainLoader.load] 在后台触发解码，写回后观察回调刷新本状态。
+ */
+@Composable
+private fun rememberDemElevation(): TerrainElevation {
+    val context = LocalContext.current
+    var state by remember {
+        mutableStateOf<TerrainElevation?>(DemTerrainCache.peek(DemTerrainLoader.ASSET_PATH))
+    }
+    DisposableEffect(context) {
+        DemTerrainLoader.load(context)
+        val unsubscribe = DemTerrainCache.observe(DemTerrainLoader.ASSET_PATH) { state = it }
+        onDispose { unsubscribe() }
+    }
+    return state ?: TerrainElevation.Flat
+}
+
+private fun defaultScene(elevation: TerrainElevation): SandboxScene = SandboxScene(
     powers = PowerLayer(SeedSandbox.powers),
     cities = SeedSandbox.cities,
     rivers = SeedSandbox.rivers,
     sites = SeedSandbox.sites,
     chokes = SeedSandbox.chokes,
     trails = emptyList(),
-    elevation = DemTerrainLoader.load(context),
+    elevation = elevation,
 )
 
 private const val ROTATE_SPEED_DEG: Float = 0.2f
