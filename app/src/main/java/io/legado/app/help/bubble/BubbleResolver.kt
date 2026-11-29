@@ -1,7 +1,7 @@
 package io.legado.app.help.bubble
 
 import io.legado.app.help.allusion.AllusionAnchorProvider
-import io.legado.app.help.artifact.EmptyEntityProvider
+import io.legado.app.help.artifact.provider.RegistryEntityProvider
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.dict.ChineseDict
@@ -32,7 +32,8 @@ import java.util.LinkedHashMap
  * @param allusion 典故 Provider
  * @param person   人名 Provider
  * @param place    地名 Provider
- * @param artifact D16 名物适配 Provider（通用 EntityProvider 泛化入口；默认空数据兜底实现）
+ * @param artifact D16 名物适配 Provider（通用 EntityProvider 泛化入口；默认接内存种子的 RegistryEntityProvider，
+ *                  仍可注入空实现 / 桩件做兜底与编排验收）
  * @param word     多字词 Provider
  * @param char     单字 Provider
  * @param missing  兜底 Provider
@@ -46,7 +47,7 @@ class BubbleResolverImpl(
     private val word: BubbleProvider,
     private val char: BubbleProvider,
     private val missing: BubbleProvider,
-    private val artifact: BubbleProvider = ArtifactBubbleProvider(EmptyEntityProvider()),
+    private val artifact: BubbleProvider = ArtifactBubbleProvider(RegistryEntityProvider()),
     private val cacheSize: Int = 64,
 ) {
 
@@ -142,9 +143,10 @@ class BubbleResolverImpl(
  * 优先级编排与本入口不动。典故槽与多字词槽共用 [WordProvider]，由其内部
  * [BubbleProvider.matchAllusion] / [BubbleProvider.matchWord] 分流出典故事与普通词。
  *
- * 名物槽 [ArtifactBubbleProvider] 在此装配处实例化通用 [EmptyEntityProvider]（D16 包外首个
- * 真实消费点）；人物 / 地名 / 典故按 [io.legado.app.help.artifact.ArtifactSlots] 登记表走既有槽，
- * 不在名物槽重复查询。真实名物数据表落地后只替换 EntityProvider 注入实现，编排不动。
+ * 名物槽 [ArtifactBubbleProvider] 在此装配处实例化 [RegistryEntityProvider]（内存种子：既有十七类
+ * 基线样本 + deity 46 条）；人物 / 地名 / 典故按 [io.legado.app.help.artifact.ArtifactSlots] 登记表
+ * 走既有槽，不在名物槽重复查询。后续全量数据落地只替换 EntityProvider 注入实现，编排不动；
+ * 空数据实现仍保留为可注入入口，供兜底与编排桩件验收。
  */
 val DefaultBubbleResolver = BubbleResolverImpl(
     date = DateProvider,
@@ -154,7 +156,7 @@ val DefaultBubbleResolver = BubbleResolverImpl(
     word = WordProvider,
     char = CharProvider,
     missing = MissingProvider,
-    artifact = ArtifactBubbleProvider(EmptyEntityProvider()),
+    artifact = ArtifactBubbleProvider(RegistryEntityProvider()),
 )
 
 /** 全局唯一入口对象，委托给默认装配。 */

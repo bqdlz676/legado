@@ -6,6 +6,7 @@ import io.legado.app.help.artifact.ArtifactSlots
 import io.legado.app.help.artifact.EmptyEntityProvider
 import io.legado.app.help.artifact.EntityProvider
 import io.legado.app.help.artifact.FallbackState
+import io.legado.app.help.artifact.provider.RegistryEntityProvider
 import io.legado.app.help.bubble.contract.BubbleContent as ContractContent
 import io.legado.app.help.bubble.contract.Action as ContractAction
 import io.legado.app.help.bubble.contract.Kind
@@ -95,7 +96,7 @@ class ArtifactBubbleProviderTest {
     // ---------- 装配 ----------
 
     @Test
-    fun `默认装配实例化名物适配提供者并注入空数据实现`() {
+    fun `默认装配实例化名物适配提供者并注入内存种子注册提供者`() {
         val artifactField = BubbleResolverImpl::class.java.getDeclaredField("artifact")
         artifactField.isAccessible = true
         val artifact = artifactField.get(DefaultBubbleResolver)
@@ -103,7 +104,27 @@ class ArtifactBubbleProviderTest {
 
         val entityField = ArtifactBubbleProvider::class.java.getDeclaredField("entity")
         entityField.isAccessible = true
-        assertTrue(entityField.get(artifact) is EmptyEntityProvider)
+        assertTrue(entityField.get(artifact) is RegistryEntityProvider)
+    }
+
+    @Test
+    fun `默认种子链 deity 与既有名物代表条目可命中未知词下钻兜底`() {
+        // 默认装配走 RegistryEntityProvider + 内存种子：deity 第 18 类与既有 plant / sword 代表条目
+        // 都应从真实解析链命中（source 非 MISSING_SOURCE）；人物 / 地名 / 典故槽不在此重复查询。
+        listOf("昊天上帝", "桃", "龙泉").forEach { name ->
+            val hit = DefaultBubbleResolver.queryToken(name, ContextAnchor)
+            assertNotNull("$name 应经默认名物槽命中", hit)
+            assertTrue(
+                "$name 不应返回兜底壳，实际 source=${hit?.source}",
+                hit!!.source != MISSING_SOURCE,
+            )
+            assertEquals(name, hit.token)
+        }
+        // 未知词不撞任何种子：整词查询下钻为 null，段落解析走 Missing 兜底气泡，不留空白态。
+        assertNull(DefaultBubbleResolver.queryToken("龘龘龘", ContextAnchor))
+        val missing = DefaultBubbleResolver.resolve("龘龘龘", 0)
+        assertNotNull(missing)
+        assertEquals(BubbleKind.MISSING, missing!!.kind)
     }
 
     @Test

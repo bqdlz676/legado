@@ -15,7 +15,7 @@ enum class ArtifactRoute {
     /** 既有七槽 Provider 承接（人物 / 地名 / 典故）；不经过 EntityProvider，防双轨气泡。 */
     EXISTING_SLOT,
 
-    /** 通用 EntityProvider 泛化入口承接；数据未接时由 EmptyEntityProvider 走 B25 五态兜底。 */
+    /** 通用 EntityProvider 泛化入口承接；空实现保留为兜底注入入口，B25 五态兜底口径不变。 */
     ENTITY_PROVIDER,
 }
 
