@@ -29,9 +29,14 @@ class DesignTokenGuardTest {
         // text-accent 与 color-link 同为 #C23B2E 是冻结原样，两个常量必须独立存在，禁止合并
         assertTrue("TEXT_ACCENT 必须独立声明", ComponentPalette.TEXT_ACCENT == 0xFFC23B2EL)
         assertTrue("COLOR_LINK 必须独立声明", ComponentPalette.COLOR_LINK == 0xFFC23B2EL)
-        val paletteSource = File(sourceRoot, palettePath).readText()
-        assertTrue("TEXT_ACCENT 必须独立声明", paletteSource.contains("val TEXT_ACCENT"))
-        assertTrue("COLOR_LINK 必须独立声明", paletteSource.contains("val COLOR_LINK"))
+        // 契约：两个朱砂常量都作为独立条目登记进 12 色主 token 清单（未被合并成一个别名）；
+        // 值正确性由上方两条断言收口，此处只回证公开常量存在且属主 token 集合，不重复断值。
+        // 为什么仍然有效：判据落在令牌对象的成员关系上；常量被删 / 改名会编译红，被移出
+        // mainTokens 清单则成员判定红，不再依赖源码文本里是否写着 `val TEXT_ACCENT`。
+        assertTrue("TEXT_ACCENT 必须在主 token 清单内",
+            ComponentPalette.mainTokens.contains(ComponentPalette.TEXT_ACCENT))
+        assertTrue("COLOR_LINK 必须在主 token 清单内",
+            ComponentPalette.mainTokens.contains(ComponentPalette.COLOR_LINK))
 
         // 四条缓动曲线：系数逐条照切片-03 动效层增补表
         assertEasing(ComponentPalette.CARD_ENTER_EASING, 0.22f, 0.61f, 0.36f, 1f)
@@ -47,23 +52,43 @@ class DesignTokenGuardTest {
         assertEquals(200, ComponentPalette.DURATION_MASK)
         assertEquals(2800, ComponentPalette.DURATION_BOOT)
 
-        // 锚点卡 kebab 语义名与原始 rgba / hex 文本必须留在单源文件 KDoc 内，供回源核对
-        listOf(
-            "bg-page", "bg-surface", "bg-overlay",
-            "text-primary", "text-secondary", "text-tertiary", "text-accent",
-            "brand-gold", "brand-copper",
-            "color-link", "color-divider", "color-glow",
-        ).forEach { name ->
-            assertTrue("单源文件缺少锚点语义名 $name", paletteSource.contains(name))
-        }
-        listOf(
-            "#F7F1E6", "#EFE8D8", "rgba(26,20,16,.45)",
-            "#1A1410", "#5C4F3A", "#9B9687", "#C23B2E",
-            "#D4A54A", "#8B6914",
-            "rgba(26,20,16,.08)", "rgba(212,165,74,.3)",
-        ).forEach { value ->
-            assertTrue("单源文件缺少锚点色值 $value", paletteSource.contains(value))
-        }
+        // 12 个语义名 → 主 token 公开常量（顺序即规格顺序）：直接对令牌对象取值比对清单，
+        // 不再读源码 KDoc 文本找 kebab 名。语义名仅作测试内回源标签；判据是 mainTokens 清单
+        // 与 12 个公开常量逐一相等（成员 + 顺序 + 值）。为什么仍然有效：清单漏项 / 换序 / 常量值
+        // 被改，逐项比对即红；KDoc 文案挪动或改写不会再造成假绿。
+        val expectedMainTokens = listOf(
+            "bg-page" to ComponentPalette.BG_PAGE,
+            "bg-surface" to ComponentPalette.BG_SURFACE,
+            "bg-overlay" to ComponentPalette.BG_OVERLAY,
+            "text-primary" to ComponentPalette.TEXT_PRIMARY,
+            "text-secondary" to ComponentPalette.TEXT_SECONDARY,
+            "text-tertiary" to ComponentPalette.TEXT_TERTIARY,
+            "text-accent" to ComponentPalette.TEXT_ACCENT,
+            "brand-gold" to ComponentPalette.BRAND_GOLD,
+            "brand-copper" to ComponentPalette.BRAND_COPPER,
+            "color-link" to ComponentPalette.COLOR_LINK,
+            "color-divider" to ComponentPalette.COLOR_DIVIDER,
+            "color-glow" to ComponentPalette.COLOR_GLOW,
+        )
+        assertEquals("主 token 清单必须与 12 个语义常量按规格顺序一一对应",
+            expectedMainTokens.map { it.second }, ComponentPalette.mainTokens)
+
+        // 冻结 hex / rgba 规格 → 常量 ARGB 分量回证：直接拆公开常量的 A/R/G/B 字节比对规格
+        // RGB 与透明度，不再在源码文本里找 hex / rgba 字面量。整值全等由 ComponentPaletteTest
+        // 收口；此处补 rgba(...,alpha) 三档透明度（.45 / .08 / .30）的 alpha 字节换算，证明
+        // 遮罩 / 分隔线 / 辉光的透明度编码没有落错常量。为什么仍然有效：RGB 或 alpha 字节与
+        // 规格不符即红；源码注释里删改色值文本不再影响判定。
+        assertArgb(ComponentPalette.BG_PAGE, 0xFF, 0xF7, 0xF1, 0xE6)          // #F7F1E6
+        assertArgb(ComponentPalette.BG_SURFACE, 0xFF, 0xEF, 0xE8, 0xD8)     // #EFE8D8
+        assertArgb(ComponentPalette.BG_OVERLAY, 0x73, 0x1A, 0x14, 0x10)    // rgba(26,20,16,.45)
+        assertArgb(ComponentPalette.TEXT_PRIMARY, 0xFF, 0x1A, 0x14, 0x10)  // #1A1410
+        assertArgb(ComponentPalette.TEXT_SECONDARY, 0xFF, 0x5C, 0x4F, 0x3A) // #5C4F3A
+        assertArgb(ComponentPalette.TEXT_TERTIARY, 0xFF, 0x9B, 0x96, 0x87) // #9B9687
+        assertArgb(ComponentPalette.TEXT_ACCENT, 0xFF, 0xC2, 0x3B, 0x2E)   // #C23B2E
+        assertArgb(ComponentPalette.BRAND_GOLD, 0xFF, 0xD4, 0xA5, 0x4A)    // #D4A54A
+        assertArgb(ComponentPalette.BRAND_COPPER, 0xFF, 0x8B, 0x69, 0x14)  // #8B6914
+        assertArgb(ComponentPalette.COLOR_DIVIDER, 0x14, 0x1A, 0x14, 0x10) // rgba(26,20,16,.08)
+        assertArgb(ComponentPalette.COLOR_GLOW, 0x4D, 0xD4, 0xA5, 0x4A)    // rgba(212,165,74,.3)
     }
 
     @Test
@@ -108,6 +133,14 @@ class DesignTokenGuardTest {
         assertEquals(y1, actual[1], 1e-6f)
         assertEquals(x2, actual[2], 1e-6f)
         assertEquals(y2, actual[3], 1e-6f)
+    }
+
+    /** 拆 ARGB Long 的 A/R/G/B 字节逐一比对；alpha 字节按规格透明度（.45/.08/.30）换算落档。 */
+    private fun assertArgb(token: Long, a: Int, r: Int, g: Int, b: Int) {
+        assertEquals(a, (token ushr 24 and 0xFFL).toInt())
+        assertEquals(r, (token ushr 16 and 0xFFL).toInt())
+        assertEquals(g, (token ushr 8 and 0xFFL).toInt())
+        assertEquals(b, (token and 0xFFL).toInt())
     }
 
     /** 去掉行注释与 KDoc 行；注释里「不包裹 MaterialTheme」这类否定说明不算代码引用。 */

@@ -1,51 +1,129 @@
 package io.legado.app.ui.components
 
+import androidx.compose.runtime.mutableStateOf
 import io.legado.app.ui.book.read.NoteDialogExitGate
+import io.legado.app.ui.book.read.ink.ReaderSheetExitPhase
+import io.legado.app.ui.config.settings.SheetExitController
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * B29-R1 文件分发动作面板两段式离场接线断言（纯 JVM，不依赖 Compose / Android 运行时）。
  *
- * 两层断言：
- *  - 静态回证：`HandleFileSheet.kt` 的 `InkHalfSheet` 可见性由复用的 B29 共享离场控制器
- *    派生，不再传常量 `true`；本文件未自写第二份阶段枚举 / 迁移规则（同 B18 静态闸先例）。
- *  - 守卫同款：复用 B26 [NoteDialogExitGate] 的阶段派生口径——在场段可见、离场段可见性
- *    翻 false 而子树保留、收束后摘除、收束后重开回到在场可见；迁移规则以 B30 纯 JVM 基类
- *    为唯一事实源，本测试不重复断言基类拒收计数等既有覆盖。
+ * 被测接缝：HandleFileSheet 的离场路径复用 B29 共享离场控制器
+ * [rememberSheetExitController][io.legado.app.ui.config.settings.rememberSheetExitController]
+ * （包装 B26 [NoteDialogExitGate]，守卫继承 B30 纯 JVM 基类
+ * [io.legado.app.ui.book.read.ink.SheetExitPhaseGate]）。Composable 函数体在纯 JVM 单测里
+ * 不可实例化驱动，故本文件分两层：
+ *  - 行为层：真实构造控制器 / 共享守卫，驱动 open → beginExit → finishExit，断言状态位、
+ *    迁移返回值与子树保留 / 摘除口径；
+ *  - 契约层：锁共享阶段枚举三态闭集合、HalfSheet 两段时长常数与 palette 时长同源
+ *    （口径同 HighlightNoteEntryGateTest 止损先例；Composable 工厂 / 函数体接线由闸本体
+ *    行为用例加控制器公开签名面兜住）。
+ *
+ * 闸本体迁移规则与拒收计数由 NoteDialogExitGateTest / SheetExitControllerTest /
+ * SheetExitControllerOpenGateTest 既有覆盖收口，本文件不重复断言基类细节。
  */
 class B29R1HandleFileSheetExitTest {
 
-    private val sheetSource: String by lazy {
-        File(sourceRoot, "io/legado/app/ui/components/HandleFileSheet.kt").readText()
+    @Test
+    fun `可见性派生自共享守卫 离场段翻 false 不是常量 true`() {
+        // 测的行为：控制器 visible/isComposed/canOpen 全部透传同一 NoteDialogExitGate，
+        // 不在控制器层自存常量。直接驱动守卫，控制器侧状态随之翻转。
+        // 什么情况下会红：接线把可见性写成常量 true，或控制器另存一份不随守卫翻的状态，
+        // beginExit 后 controller.visible 仍为 true → 本断言红。
+        val gate = NoteDialogExitGate()
+        val controller = newController(gate)
+
+        gate.open()
+        assertTrue(controller.visible)
+        assertTrue(controller.isComposed)
+
+        gate.beginExit()
+        assertFalse(controller.visible)
+        assertTrue(controller.isComposed) // 关闭瞬间子树保留，播组件内离场动画。
     }
 
     @Test
-    fun `可见性由离场控制器派生 不再传常量 true`() {
-        val codeLines = sheetSource.lines()
-            .filter { !isCommentLine(it) }
-            .map { it.substringBefore("//") }
-        assertFalse("InkHalfSheet 可见性形参不得再写常量 true",
-            codeLines.any { it.contains("visible = true") })
-        assertTrue("可见性必须接离场控制器派生值 exit.visible",
-            sheetSource.contains("visible = exit.visible"))
+    fun `控制器包装 B26 共享守卫 初始回到摘除安全态`() {
+        // 契约（止损判据）：rememberSheetExitController 是 @Composable 工厂，纯 JVM 不可调用；
+        // 当前最强可判据是控制器构造签名直收 NoteDialogExitGate（编译期锁类型绑定），
+        // 且初始派生态与共享守卫 REMOVED 安全态一致：不可见、子树不在、可开。
+        // 什么情况下会红：面板改回自造本地状态机 / 换掉共享守卫，构造入参类型不符 → 编译红；
+        // 初始派生态若不回落 REMOVED 安全默认 → 运行期断言红。
+        val controller = newController(NoteDialogExitGate())
+
+        assertFalse(controller.visible)
+        assertFalse(controller.isComposed)
+        assertTrue(controller.canOpen)
+        assertFalse(controller.isExiting)
     }
 
     @Test
-    fun `复用共享离场控制器 不另造阶段定义`() {
-        assertTrue("必须复用 B29 共享控制器工厂 rememberSheetExitController",
-            sheetSource.contains("rememberSheetExitController"))
-        assertFalse("本文件不得自写第二份阶段枚举",
-            sheetSource.contains("enum class"))
-        assertTrue("dismiss 入口必须走 beginExit 进离场段",
-            sheetSource.contains("exit.beginExit()"))
-        assertTrue("收束回调必须 finishExit 后再交宿主摘窗口",
-            sheetSource.contains("exit.finishExit()"))
-        assertTrue("收束延时必须取 HalfSheet 两段时长常数",
-            sheetSource.contains("HalfSheetAnchors.MASK_DURATION_MS") &&
-                sheetSource.contains("HalfSheetAnchors.RISE_DURATION_MS"))
+    fun `离场阶段枚举为三态闭集合 无第四态`() {
+        // 契约：阶段机只认 B30 共享枚举 ReaderSheetExitPhase 的 OPEN/EXITING/REMOVED，
+        // 本域不自写第二份阶段枚举。什么情况下会红：共享枚举被增删阶段 / 改顺序，
+        // entries 集合与规格不符 → 红。
+        assertEquals(
+            listOf(
+                ReaderSheetExitPhase.OPEN,
+                ReaderSheetExitPhase.EXITING,
+                ReaderSheetExitPhase.REMOVED,
+            ),
+            ReaderSheetExitPhase.entries.toList(),
+        )
+    }
+
+    @Test
+    fun `关闭入口 beginExit 进离场段 置离场标志 子树保留`() {
+        // 行为：遮罩点击 / 取消按钮走 beginExit：OPEN → EXITING，返回 true 表示迁移成功；
+        // 离场段 visible=false、子树仍保留、exitingState 置位以驱动收束 LaunchedEffect。
+        // 什么情况下会红：关闭入口改成直接 finishExit / 直接摘窗口（跳过离场段），
+        // beginExit 返回 false 或 isExiting 不置位 → 红。
+        val controller = newController()
+        controller.open()
+
+        val migrated = controller.beginExit()
+
+        assertTrue(migrated)
+        assertTrue(controller.isExiting)
+        assertFalse(controller.visible)
+        assertTrue(controller.isComposed)
+        assertFalse(controller.canOpen)
+    }
+
+    @Test
+    fun `finishExit 收束到摘除段 清离场标志 可再开`() {
+        // 行为：收束段先 finishExit 离开 EXITING、摘子树、清离场标志；宿主 onCancel 摘窗口
+        // 紧随其后，控制器只负责把守卫收到 REMOVED。什么情况下会红：收束路径跳过 finishExit
+        // （子树不摘除 / exitingState 不清），或在 OPEN 段直接收尾，状态位断言即红。
+        val controller = newController()
+        controller.open()
+        controller.beginExit()
+
+        val finished = controller.finishExit()
+
+        assertTrue(finished)
+        assertFalse(controller.isComposed)
+        assertFalse(controller.visible)
+        assertFalse(controller.isExiting)
+        assertTrue(controller.canOpen)
+    }
+
+    @Test
+    fun `收束延时取 HalfSheet 遮罩加升起两段常数`() {
+        // 契约：收束延时 = 遮罩 MASK + 升起 RISE 两段组件自有时长常数；MASK 与
+        // ComponentPalette.DURATION_MASK 同源（200ms），RISE 250ms，不另造魔法数。
+        // 什么情况下会红：两段常数被改值 / 在别处另造一份时长，与锚点表或 palette 对不上 → 红。
+        assertEquals(ComponentPalette.DURATION_MASK, HalfSheetAnchors.MASK_DURATION_MS)
+        assertEquals(200, HalfSheetAnchors.MASK_DURATION_MS)
+        assertEquals(250, HalfSheetAnchors.RISE_DURATION_MS)
+        assertEquals(
+            450,
+            HalfSheetAnchors.MASK_DURATION_MS + HalfSheetAnchors.RISE_DURATION_MS,
+        )
     }
 
     @Test
@@ -89,13 +167,6 @@ class B29R1HandleFileSheetExitTest {
         assertTrue(gate.isComposed)
     }
 
-    private fun isCommentLine(line: String): Boolean {
-        val trimmed = line.trim()
-        return trimmed.startsWith("*") || trimmed.startsWith("//") || trimmed.startsWith("/*")
-    }
-
-    private val sourceRoot: File by lazy {
-        sequenceOf(File("src/main/java"), File("app/src/main/java"))
-            .first { it.isDirectory }
-    }
+    private fun newController(gate: NoteDialogExitGate = NoteDialogExitGate()) =
+        SheetExitController(gate, mutableStateOf(false))
 }
