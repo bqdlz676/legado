@@ -95,6 +95,15 @@ fun split(text: String, query: String): List<MatchSegment> {
 - `python3 data_scripts/kotlin-syntax-lint.py` 对两个文件均 `KOTLIN-LINT: PASS`。
 - `python3 data_scripts/check-orphan-entries.py --list` 清单中无 `MAX_HIGHLIGHT_NEEDLE_LENGTH`（常量在 `split` 内被引用，非孤儿入口）。
 - 高亮实现唯一：`ui/main/search/` 内 `indexOf`/`MatchSegment` 切分只存在于 `SearchHighlight.kt`；`SearchMatcher.kt` 的 lowercase 属打分排序，未触碰。
+- 守则回执机检：命令 `python3 data_scripts/check-onboarding.py`（本单补回执块与「新发现问题」小节后复跑），真实输出：
+
+  ```
+  FAIL docs/修复-D38-暗星按需落盘.md：逐字引用不足 3 条（实际 0）
+  ONBOARD: FAIL（3 份报告）
+  rc=1
+  ```
+
+  该 FAIL 行为 `docs/修复-D38-暗星按需落盘.md`（另一在飞单，本单未碰）；本单报告不在 FAIL 清单内。回执块经 `check_report` 直判 PASS（四枚指纹均为当前磁盘值、三条逐字引用回源命中、适用条款在册）；「新发现问题」节经 `check-problem-finding.py` 直判 PASS（1 条，含处置状态词「待裁」）。
 
 改动统计（`git diff --numstat`，仅本单两文件）：
 
