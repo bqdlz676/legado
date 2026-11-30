@@ -43,6 +43,9 @@ internal object AppearanceStore {
      * [bookId] 为空（书未加载）同样跳过。同书同章重复登记的覆盖语义由
      * [PersonDirectory.recordAppearance] 承担，本层不另写去重表。
      *
+     * [chapterTitle] 为空 / 空白时不在本层猜标题，由表层统一归一为「第(order+1)章」，
+     * 落盘与回填同口径，避免空标题导致回填塌缩（Q-772 / O-3）。
+     *
      * @param line 出场段落摘要；调用方负责截到 46 字以内，Tab / 换行由记录编解码层剥离。
      */
     fun record(

@@ -13,8 +13,11 @@ import io.legado.app.help.HanConv
 import io.legado.app.help.bubble.PersonProfileWiring
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.help.person.AppearanceRecord
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
+import io.legado.app.model.ReadBook
+import io.legado.app.ui.book.read.ink.InkReadActivity
 import org.json.JSONArray
 
 /**
@@ -118,6 +121,9 @@ class PersonDetailActivity : AppCompatActivity() {
         // 动态插到「出场段落」之前，不改动布局 XML；字段无载则整行省略。
         prof?.let { insertProfileNotes(it) }
 
+        // 出场摘要行（Q-770）：档案信息区，排在档案说明之后、同名分组块之前；零记录也占一行兜底。
+        insertAppearanceSummary(name)
+
         // 同名分组块：排在称谓 / 档案说明之后、出场段落之前；无分组退一行固定兜底。
         insertDupGroup(name)
 
@@ -149,6 +155,62 @@ class PersonDetailActivity : AppCompatActivity() {
             root.addView(infoLine("$label　$value"), pos)
             pos++
         }
+    }
+
+    /**
+     * 出场摘要行（Q-770）：把 Q-763 持久化出场表在详情页可见化。
+     * 口径 A：在读书 URL 与登记侧同口径（均为 `book.bookUrl`），本书有记录时只算本书；
+     * 口径 B：无在读书 / 本书零记录时退全库聚合，前缀改「全书」，不冒充本书。
+     */
+    private fun insertAppearanceSummary(raw: String) {
+        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
+        val root = appearBox.parent as? LinearLayout ?: return
+        val pos = root.indexOfChild(appearBox)
+
+        // 读侧整体包 runCatching：持久化表为阅读副产物，任何异常都退空列表，页面不凭姓名猜身份。
+        val records = runCatching { PersonDirectory.appearancesOf(raw) }.getOrElse { emptyList() }
+
+        // 详情页启动器不透传 bookUrl extra，bookId 只从单例状态源 ReadBook 取，与登记侧同一状态源。
+        val currentBookUrl = ReadBook.book?.bookUrl?.takeIf { it.isNotBlank() }
+        // matched 显式收成非空列表：否定 isNullOrEmpty 不触发可空智能转换，避免下游按可空 List 编译报错。
+        val matched = currentBookUrl?.let { url -> records.filter { it.bookId == url } }.orEmpty()
+        val useBookScope = currentBookUrl != null && matched.isNotEmpty()
+
+        // 口径判定：当前书可定位且本书记录非空才算 A；否则 B 取全库聚合，避免把别书出场记到本书头上。
+        val scoped = if (useBookScope) matched else records
+        val scopeLabel = if (useBookScope) "本书" else "全书"
+
+        // 零记录兜底：整行不隐藏、不空白、不可点击，固定文案如实告知。
+        if (scoped.isEmpty()) {
+            root.addView(infoLine("本书暂无出场记录"), pos)
+            return
+        }
+
+        // 最近一条：order（章序号）最大者；同 order 取 eventTime 后者。eventTime 为纪年标签字符串，
+        // 无解析型时间戳时以字符串序作代理比较，空值沉底，不编时间先后。
+        val latest = scoped.maxWithOrNull(
+            compareByDescending<AppearanceRecord> { it.order }
+                .thenByDescending { it.eventTime ?: "" }
+        ) ?: return
+
+        // 章节标题复用 PersonDirectory.chapterTitleOf 归一口径（入桶/落盘/回填同一份兜底，负序钳到 1）；读侧不另写兜底串，避免双源漂移。
+        val chapterLabel = PersonDirectory.chapterTitleOf(latest)
+        val line = infoLine("$scopeLabel出场 ${scoped.size} 次 · 最近：$chapterLabel")
+
+        // 跳转：InkReadActivity 吃 bookUrl extra；order 作章序号 index，chapterPos 无载置 0（章首定位）。
+        // bookId 空白说明记录不可回书，不挂监听退化为不可点击；startActivity 异常包 runCatching 不崩。
+        if (latest.bookId.isNotBlank()) {
+            line.setOnClickListener {
+                runCatching {
+                    val intent = Intent(this, InkReadActivity::class.java)
+                        .putExtra("bookUrl", latest.bookId)
+                        .putExtra("index", latest.order)
+                        .putExtra("chapterPos", 0)
+                    startActivity(intent)
+                }
+            }
+        }
+        root.addView(line, pos)
     }
 
     /**
