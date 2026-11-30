@@ -19,9 +19,11 @@
   python3 data_scripts/check-onboarding.py --audit    # 扫历史报告，列老账（不判 FAIL）
 退出码：0 = 合规或无需检查；1 = 有报告缺回执 / 引用回源不到 / 指纹过期；3 = ENV（git status 等环境错误，拿不到改动范围，必须记失败）。
 """
+import contextlib
 import fnmatch
 import glob
 import hashlib
+import io
 import os
 import re
 import shutil
@@ -95,8 +97,17 @@ def check_report(path):
     # rfind 又会被回执之后的散文复述截断（A08 踩到）——两次都是同一根因：把散文里
     # 提到的词当块标记。行首匹配把「提到」与「标块」区分开，且对只有一处标记的
     # 既有报告行为不变；回归用例见 --selftest 的混合样本。
+    # 2026-11-30 放宽入口（宁窄勿宽）：标题四字前可带章节编号前缀（`一、` `13.` `0.`
+    # `①` `附：`），行尾可带括号注记（`守则回执（块）`）；前缀/后缀都被 `^` 与 `$`
+    # 锁在同一独占行，散文句中段提到「守则回执」仍不构成标题——只放行编号与注记，
+    # 不放行散文续句（见 A06/A08 回归样本）。
     import re as _re
-    _marks = [m.start() for m in _re.finditer(r'(?m)^[ \t#>*\-]*守则回执[ \t:：]*$', text)]
+    _mark_re = _re.compile(
+        r'(?m)^[ \t#>*\-]*'
+        r'(?:[一二三四五六七八九十百〇\d]+(?:[、.）)])?\s*|[①-⑳]\s*|附：\s*)?'
+        r'守则回执'
+        r'(?:[ \t:：]*(?:[（(][^）)\n]*[）)])?[ \t:：]*)?$')
+    _marks = [m.start() for m in _mark_re.finditer(text)]
     idx = _marks[-1] if _marks else text.find('守则回执')
     if idx < 0:
         if LEGACY_NOTE in text:
@@ -341,6 +352,164 @@ def selftest() -> int:
         globals()['ROOT'] = saved_root
         shutil.rmtree(bad, ignore_errors=True)
 
+    # 夹具五（2026-11-30 标题入口回归）：章节编号/注记变体标题必须被认成块标题并 PASS。
+    # 覆盖：中文序号 `一、`、阿拉伯序号 `13.`/`0.`、圈码 `①`、前缀 `附：`、后缀括号注记 `（块）`。
+    titled = tempfile.mkdtemp(prefix='onboarding-selftest-titled-')
+    try:
+        tdocs = os.path.join(titled, 'docs')
+        os.makedirs(tdocs, exist_ok=True)
+        for rel in RULES.values():
+            shutil.copy(os.path.join(saved_root, rel), os.path.join(tdocs, os.path.basename(rel)))
+        globals()['ROOT'] = titled
+        fpt = sha12('docs/机制-子代理必读.md')
+        headers = ['## 一、守则回执', '## 13. 守则回执', '## 0. 守则回执',
+                   '## ① 守则回执', '## 附：守则回执', '### 守则回执（块）']
+        for i, head in enumerate(headers, 1):
+            rel_t = 'docs/修复-selftest-title-%d.md' % i
+            tlines = ['# 修复-selftest-title-%d' % i, head,
+                      f'- 指纹：docs/机制-子代理必读.md={fpt}',
+                      '- 逐字引用 1：「你不接追加任务；改完即交报告，不再等新指示。」（docs/机制-子代理必读.md:12）',
+                      '- 逐字引用 2：「不许 add/commit/push/revert/checkout——提交由总控统一做。」（docs/机制-子代理必读.md:13）',
+                      '- 逐字引用 3：「不许编造 sha、行号、计数、测试结果。」（docs/机制-子代理必读.md:35）',
+                      '- 适用条款：B2、C3、F8']
+            open(os.path.join(titled, rel_t), 'w', encoding='utf-8').write('\n'.join(tlines) + '\n')
+            probs = check_report(os.path.join(titled, rel_t))
+            assert probs == [], f"编号/注记标题 `{head}` 应 PASS，probs={probs}"
+        print('[selftest] 编号/注记标题变体样本（一、/13./0./①/附：/（块））PASS 通路 OK')
+    finally:
+        globals()['ROOT'] = saved_root
+        shutil.rmtree(titled, ignore_errors=True)
+
+    # 夹具六（2026-11-30 标题入口负样本）：空块、散文提及「守则回执」但无独占行标题，仍必须 FAIL。
+    tneg = tempfile.mkdtemp(prefix='onboarding-selftest-tneg-')
+    try:
+        ndocs = os.path.join(tneg, 'docs')
+        os.makedirs(ndocs, exist_ok=True)
+        for rel in RULES.values():
+            shutil.copy(os.path.join(saved_root, rel), os.path.join(ndocs, os.path.basename(rel)))
+        globals()['ROOT'] = tneg
+        # 空块：有独占标题行，块内无指纹/引用/条款 → FAIL（判据不因"有标题"就放行空壳）。
+        rel_empty = 'docs/修复-selftest-empty.md'
+        open(os.path.join(tneg, rel_empty), 'w', encoding='utf-8').write(
+            '# 修复-selftest-empty\n## 守则回执\n本段未贴指纹、引用与条款。\n')
+        probs_empty = check_report(os.path.join(tneg, rel_empty))
+        assert probs_empty, f"空回执块应 FAIL，probs={probs_empty}"
+        # 散文提及：关键词只出现在正文句中，无独占行标题 → FAIL（行首匹配思路不许回退成 find）。
+        rel_prose = 'docs/修复-selftest-prose.md'
+        open(os.path.join(tneg, rel_prose), 'w', encoding='utf-8').write(
+            '# 修复-selftest-prose\n交接说明：本单的守则回执在正文里被提到一句，但并未贴出真正的回执块。\n')
+        probs_prose = check_report(os.path.join(tneg, rel_prose))
+        assert probs_prose, f"散文提及不带块应 FAIL，probs={probs_prose}"
+        print('[selftest] 空块/散文提及样本 FAIL 通路 OK：空块 %d 条；散文 %d 条'
+              % (len(probs_empty), len(probs_prose)))
+    finally:
+        globals()['ROOT'] = saved_root
+        shutil.rmtree(tneg, ignore_errors=True)
+
+    # 夹具七（2026-11-30 旧判据不降回归）：四条判据逐条构造坏样本，必须仍判红。
+    crit = tempfile.mkdtemp(prefix='onboarding-selftest-crit-')
+    try:
+        cdocs = os.path.join(crit, 'docs')
+        os.makedirs(cdocs, exist_ok=True)
+        for rel in RULES.values():
+            shutil.copy(os.path.join(saved_root, rel), os.path.join(cdocs, os.path.basename(rel)))
+        globals()['ROOT'] = crit
+
+        def write_crit(name, body_lines):
+            rel = 'docs/修复-selftest-%s.md' % name
+            open(os.path.join(crit, rel), 'w', encoding='utf-8').write(
+                '# 修复-selftest-%s\n' % name + '\n'.join(body_lines) + '\n')
+            return check_report(os.path.join(crit, rel))
+
+        q1 = '你不接追加任务；改完即交报告，不再等新指示。'
+        q2 = '不许 add/commit/push/revert/checkout——提交由总控统一做。'
+        q3 = '不许编造 sha、行号、计数、测试结果。'
+        fpc = sha12('docs/机制-子代理必读.md')
+        # 判据一：指纹至少一枚现行命中 —— 全部过期应判死。
+        p_stale = write_crit('stale', [
+            '守则回执：', '- 指纹：docs/机制-子代理必读.md=000000000000',
+            f'- 逐字引用 1：「{q1}」（docs/机制-子代理必读.md:12）',
+            f'- 逐字引用 2：「{q2}」（docs/机制-子代理必读.md:13）',
+            f'- 逐字引用 3：「{q3}」（docs/机制-子代理必读.md:35）',
+            '- 适用条款：B2、C3、F8'])
+        assert any('指纹全部过期' in p for p in p_stale), f"指纹全过期应 FAIL，probs={p_stale}"
+        # 判据二：逐字引用 ≥3 条 —— 只贴两条应判死。
+        p_less = write_crit('less', [
+            '守则回执：', f'- 指纹：docs/机制-子代理必读.md={fpc}',
+            f'- 逐字引用 1：「{q1}」（docs/机制-子代理必读.md:12）',
+            f'- 逐字引用 2：「{q2}」（docs/机制-子代理必读.md:13）',
+            '- 适用条款：B2、C3'])
+        assert any('逐字引用不足 3 条' in p for p in p_less), f"引用不足 3 条应 FAIL，probs={p_less}"
+        # 判据三：片段 ≥6 字 —— 两字引用应判死。
+        p_short = write_crit('short', [
+            '守则回执：', f'- 指纹：docs/机制-子代理必读.md={fpc}',
+            '- 逐字引用 1：「测试」（docs/机制-子代理必读.md:12）',
+            f'- 逐字引用 2：「{q2}」（docs/机制-子代理必读.md:13）',
+            f'- 逐字引用 3：「{q3}」（docs/机制-子代理必读.md:35）',
+            '- 适用条款：B2、C3、F8'])
+        assert any('引用过短' in p for p in p_short), f"短引用应 FAIL，probs={p_short}"
+        # 判据四：引用回源命中 —— 守则里找不到的句子应判死。
+        p_miss = write_crit('miss', [
+            '守则回执：', f'- 指纹：docs/机制-子代理必读.md={fpc}',
+            '- 逐字引用 1：「本段守则里绝不可能出现的虚构长句甲乙丙丁戊己庚」（docs/机制-子代理必读.md:12）',
+            f'- 逐字引用 2：「{q2}」（docs/机制-子代理必读.md:13）',
+            f'- 逐字引用 3：「{q3}」（docs/机制-子代理必读.md:35）',
+            '- 适用条款：B2、C3、F8'])
+        assert any('回源失败' in p for p in p_miss), f"回源失败应 FAIL，probs={p_miss}"
+        print('[selftest] 旧判据负样本（指纹过期/引用<3/片段<6字/回源失败）FAIL 通路 OK')
+    finally:
+        globals()['ROOT'] = saved_root
+        shutil.rmtree(crit, ignore_errors=True)
+
+    # 夹具八（2026-11-30 文案一致性回归）：有问题样本走 main()，末行不许再出现
+    # ONBOARD: PASS，退出码必须 1；干净样本对照：末行 PASS、rc=0。文案与 rc 同一 boolean。
+    cons = tempfile.mkdtemp(prefix='onboarding-selftest-cons-')
+    saved_changed = changed_reports
+    saved_wired = check_model_wired
+    saved_argv = sys.argv
+    try:
+        cdocs = os.path.join(cons, 'docs')
+        os.makedirs(cdocs, exist_ok=True)
+        for rel in RULES.values():
+            shutil.copy(os.path.join(saved_root, rel), os.path.join(cdocs, os.path.basename(rel)))
+        globals()['ROOT'] = cons
+        rel_bad = 'docs/修复-selftest-cons-bad.md'
+        open(os.path.join(cons, rel_bad), 'w', encoding='utf-8').write(
+            '# 修复-selftest-cons-bad\n只有正文，未贴任何阅读凭证。\n')
+        rel_good = 'docs/修复-selftest-cons-good.md'
+        fpc = sha12('docs/机制-子代理必读.md')
+        glines = ['# 修复-selftest-cons-good', '守则回执：',
+                  f'- 指纹：docs/机制-子代理必读.md={fpc}',
+                  '- 逐字引用 1：「你不接追加任务；改完即交报告，不再等新指示。」（docs/机制-子代理必读.md:12）',
+                  '- 逐字引用 2：「不许 add/commit/push/revert/checkout——提交由总控统一做。」（docs/机制-子代理必读.md:13）',
+                  '- 逐字引用 3：「不许编造 sha、行号、计数、测试结果。」（docs/机制-子代理必读.md:35）',
+                  '- 适用条款：B2、C3、F8']
+        open(os.path.join(cons, rel_good), 'w', encoding='utf-8').write('\n'.join(glines) + '\n')
+        globals()['changed_reports'] = lambda: [rel_bad]
+        globals()['check_model_wired'] = lambda: []
+        sys.argv = [sys.argv[0]]
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc_bad = main()
+        out_bad = buf.getvalue()
+        assert rc_bad == 1, f"坏样本 main() rc 应为 1，实际 {rc_bad}"
+        assert 'ONBOARD: PASS' not in out_bad, f"坏样本输出不许出现 ONBOARD: PASS：{out_bad}"
+        assert 'ONBOARD: FAIL' in out_bad, f"坏样本应有 ONBOARD: FAIL 文案：{out_bad}"
+        globals()['changed_reports'] = lambda: [rel_good]
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc_good = main()
+        out_good = buf.getvalue()
+        assert rc_good == 0 and 'ONBOARD: PASS' in out_good, \
+            f"干净样本应 PASS rc=0：rc={rc_good} out={out_good}"
+        print('[selftest] main() 文案一致性：坏样本 FAIL/rc=1 且无 PASS 文案；干净样本 PASS/rc=0 OK')
+    finally:
+        globals()['ROOT'] = saved_root
+        globals()['changed_reports'] = saved_changed
+        globals()['check_model_wired'] = saved_wired
+        sys.argv = saved_argv
+        shutil.rmtree(cons, ignore_errors=True)
+
     print('[selftest] 夹具已自删，双向自测通过。')
     return 0
 
@@ -399,11 +568,14 @@ def main():
         for p in probs:
             print('FAIL %s：%s' % (rel, p))
             bad += 1
-    if wired:
+    # 文案与退出码必须由同一个 boolean 决定：有 wired 或有 bad 即 FAIL，
+    # 杜绝旧实现「逐条 FAIL 行 + ONBOARD: PASS 文案 + rc=1」的分叉（日志说通过、退出码失败）。
+    failed = bool(wired) or bad > 0
+    if failed:
         print('ONBOARD: FAIL（必读样板未接通 %d 处 + 报告问题 %d 处）' % (len(wired), bad))
         return 1
     print('ONBOARD: PASS（%d 份报告；样板已接通四份必读）' % len(files))
-    return 0 if bad == 0 else 1
+    return 0
 
 
 if __name__ == '__main__':
