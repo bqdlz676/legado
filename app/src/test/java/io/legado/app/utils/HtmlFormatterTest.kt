@@ -80,7 +80,9 @@ class HtmlFormatterTest {
             assertTrue(File(repositoryRoot, path).readText().contains("HtmlFormatter.formatIntro("))
         }
 
-        val bookInfo = File(repositoryRoot, introSources.first()).readText()
+        val bookInfo = File(repositoryRoot, introSources.first()).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(bookInfo.contains("startsWith(\"<usehtml>\")"))
         assertTrue(bookInfo.contains("startsWith(\"<md>\")"))
         assertTrue(bookInfo.contains("startsWith(\"<useweb>\")"))

@@ -9,7 +9,9 @@ class VerticalSeekBarMigrationTest {
 
     @Test
     fun brightnessControlUsesRotatedAppCompatSeekBar() {
-        val layout = projectFile("src/main/res/layout/view_read_menu.xml").readText()
+        val layout = projectFile("src/main/res/layout/view_read_menu.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(layout.contains("VerticalSeekBarWrapper"))
         assertTrue(layout.contains("androidx.appcompat.widget.AppCompatSeekBar"))
@@ -24,7 +26,9 @@ class VerticalSeekBarMigrationTest {
             projectFile("src/main/java/io/legado/app/ui/widget/seekbar/VerticalSeekBar.kt")
                 .exists()
         )
-        val attrs = projectFile("src/main/res/values/attrs.xml").readText()
+        val attrs = projectFile("src/main/res/values/attrs.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertFalse(attrs.contains("name=\"VerticalSeekBar\""))
         assertFalse(attrs.contains("name=\"seekBarRotation\""))
     }
@@ -33,10 +37,14 @@ class VerticalSeekBarMigrationTest {
     fun wrapperKeepsDirectionAndCompactMeasurementRules() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/widget/seekbar/VerticalSeekBarWrapper.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val readMenu = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadMenu.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("ViewCompat.LAYOUT_DIRECTION_LTR"))
         assertTrue(source.contains("MeasureSpec.makeMeasureSpec(contentHeight"))

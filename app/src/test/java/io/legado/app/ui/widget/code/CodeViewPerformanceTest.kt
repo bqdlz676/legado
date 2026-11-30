@@ -22,7 +22,10 @@ class CodeViewPerformanceTest {
         val codeView = File(
             repositoryRoot(),
             "app/src/main/java/io/legado/app/ui/widget/code/CodeView.kt"
-        ).readText().substringAfter("override fun dispatchKeyEvent")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .substringAfter("override fun dispatchKeyEvent")
             .substringBefore("override fun showDropDown")
 
         assertTrue(codeView.contains("if (super.dispatchKeyEvent(event)) return true"))
@@ -50,11 +53,15 @@ class CodeViewPerformanceTest {
         val codeView = File(
             root,
             "app/src/main/java/io/legado/app/ui/widget/code/CodeView.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val adapter = File(
             root,
             "app/src/main/java/io/legado/app/base/adapter/DiffRecyclerAdapter.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertFalse(codeView.contains("val s = editable.toString()"))
         assertFalse(File(root, "app/src/main/res/layout/view_refresh_recycler.xml").exists())

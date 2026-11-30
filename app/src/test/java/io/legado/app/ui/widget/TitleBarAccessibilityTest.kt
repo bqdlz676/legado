@@ -11,7 +11,9 @@ class TitleBarAccessibilityTest {
     fun `back navigation uses the localized app label`() {
         val titleBar = projectFile(
             "src/main/java/io/legado/app/ui/widget/TitleBar.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(titleBar.contains("?: context.getText(R.string.back)"))
         assertTrue(
             titleBar.contains(
@@ -21,7 +23,9 @@ class TitleBarAccessibilityTest {
 
         val changeSourceNavigation = projectFile(
             "src/main/java/io/legado/app/ui/book/changesource/ChangeBookSourceDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .substringAfter("private fun initNavigationView()")
             .substringBefore("\n    private fun")
         assertTrue(changeSourceNavigation.contains("R.string.back"))
@@ -29,7 +33,9 @@ class TitleBarAccessibilityTest {
 
         val reviewDetail = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReviewDetailDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(
             reviewDetail.contains("setNavigationContentDescription(R.string.close)")
         )

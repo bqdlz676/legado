@@ -9,7 +9,9 @@ class UrlOptionDialogContractTest {
 
     private val source by lazy {
         projectFile("src/main/java/io/legado/app/ui/widget/dialog/UrlOptionDialog.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .replace("\r\n", "\n")
     }
 

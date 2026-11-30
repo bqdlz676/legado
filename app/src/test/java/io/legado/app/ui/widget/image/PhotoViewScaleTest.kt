@@ -32,10 +32,14 @@ class PhotoViewScaleTest {
     fun singleTapWaitsForDoubleTapDecision() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/widget/image/PhotoView.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val dialogSource = projectFile(
             "src/main/java/io/legado/app/ui/widget/dialog/PhotoDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(
             source.contains(

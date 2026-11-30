@@ -15,10 +15,14 @@ class SleepTimerDialogWiringTest {
     fun presetsAndCustomInputKeepMainlineTimerContracts() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/widget/dialog/SleepTimerDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val preferKey = projectFile(
             "src/main/java/io/legado/app/constant/PreferKey.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("TIME_PRESETS = intArrayOf(15, 30, 45, 60)"))
         assertTrue(source.contains("CHAPTER_PRESETS = intArrayOf(1, 2, 3, 5)"))
