@@ -307,11 +307,11 @@ def selftest():
         ok &= (r == 0)
         print("[selftest] 注释面尺寸不计 → %s" % ("PASS" if r == 0 else "FAIL"))
 
-        # 负样本：空扫描不许 PASS
+        # 负样本：源码根不存在判 3（ENV，验不了；与生产 :159 return 3 一致）
         r = run(argparse.Namespace(root=os.path.join(td, "nope"), baseline=base, paths=None,
                                    changed=False, baseline_update=False, stats=False))
-        ok &= (r == 2)
-        print("[selftest] 源码根不存在判错 → %s" % ("PASS" if r == 2 else "FAIL"))
+        ok &= (r == 3)
+        print("[selftest] 源码根不存在判 3 → %s" % ("PASS" if r == 3 else "FAIL"))
 
         # 负样本：基线收紧被拒（放宽即红）
         write("ui/main/B.kt", "val x = 8.dp\nval y = 30.dp\n")

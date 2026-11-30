@@ -47,11 +47,16 @@ def changed_kt_files():
     """本轮新增/改动的 kt 文件；工作区干净时返回空列表（调用方按"无需检查"处理）。
     git 执行失败时返回 None：异常空集不许吞成"无改动"，由调用方判环境错误 rc=3。"""
     # -uall：未跟踪目录默认被折叠成一条目录记录，列不出里面的 .kt，必须展开到文件级
-    proc = subprocess.run(
-        ["git", "-c", "core.quotepath=false", "status", "--porcelain", "-uall"],
-        cwd=ROOT, capture_output=True, text=True,
-        env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
-    )
+    try:
+        proc = subprocess.run(
+            ["git", "-c", "core.quotepath=false", "status", "--porcelain", "-uall"],
+            cwd=ROOT, capture_output=True, text=True,
+            env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
+        )
+    except Exception:
+        # git 未安装/不可执行等（FileNotFoundError 等）：兜住异常返回 None，
+        # 交 main() 的 files is None 分支走 ENV rc=3，不许 traceback 退出 1。
+        return None
     if proc.returncode != 0:
         return None
     out = proc.stdout

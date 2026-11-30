@@ -156,9 +156,19 @@ def check_report(path):
 
 
 def changed_reports():
-    out = subprocess.run(['git', '-c', 'core.quotepath=false', 'status', '--porcelain'],
-                         cwd=ROOT,
-                         capture_output=True, text=True).stdout
+    """本轮有改动的回执报告；工作区干净时返回空列表（合法空集，走 PASS 通路）。
+    git 不可用/退出码非零时返回 None：异常空集不许吞成"无改动"，由 main() 按 ENV rc=3 判红。"""
+    try:
+        proc = subprocess.run(['git', '-c', 'core.quotepath=false', 'status', '--porcelain'],
+                              cwd=ROOT,
+                              capture_output=True, text=True)
+    except Exception:
+        # git 未安装/不可执行（FileNotFoundError 等）：兜住异常返回 None，交调用方判 ENV。
+        return None
+    if proc.returncode != 0:
+        # git 退出码非零：拿不到改动面，验不了；不许按"无改动"静默 PASS。
+        return None
+    out = proc.stdout
     files = []
     for row in out.splitlines():
         status, path = row[:2], row[3:].strip().strip('"')
@@ -336,6 +346,11 @@ def main():
     for p in wired:
         print('FAIL %s' % p)
     files = changed_reports()
+    if files is None:
+        # ENV（rc=3）：git status 失败属环境/输入错误——拿不到改动范围，验不了；
+        # 不能在空集上判 PASS，也不许按 EMPTY 放行。
+        print('ONBOARD: FAIL（git status 执行失败，无法判定改动范围）')
+        return 3
     if not files:
         # 空集早返前必须先复核 wired：样板未接通是判据不满足，不能被"本轮无报告改动"绕过判红。
         if wired:
