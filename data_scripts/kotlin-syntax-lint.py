@@ -155,6 +155,18 @@ def check_cond_trailing_comma(clean: str):
     return errs
 
 
+def check_template_glued_cjk(src: str):
+    """S4：字符串模板 `$ident` 紧跟汉字 —— Kotlin 把汉字当标识符字符，整个粘连成
+    一个未定义标识符（实测两次：`"$scopeLabel出场"`、`"$rareChar又笑了一声"`，
+    均只由云端 CI 抓出）。判据精确到 CJK 统一表意文字块，不误伤 `$x，`（引号外）。"""
+    errs = []
+    for m in re.finditer(r'\$[A-Za-z_][A-Za-z0-9_]*([\u4e00-\u9fff])', src):
+        ln = src.count('\n', 0, m.start()) + 1
+        errs.append((ln, '字符串模板 %s%s 粘连汉字（须写成 ${%s}%s）'
+                     % (m.group(0)[:-1], m.group(1), m.group(0)[1:-1], m.group(1))))
+    return errs
+
+
 def check_style_only_params(clean: str):
     """S3：BasicText/Text 不接 fontFamily —— 它只能写在 TextStyle 里。
 
@@ -199,7 +211,14 @@ def check_new_oversized(path: str):
         return []
     if lines < LINE_WARN:
         return []
-    in_head = subprocess.run(['git', 'cat-file', '-e', 'HEAD:%s' % path],
+    # 绝对路径会让 `git cat-file HEAD:<abs>` 永远失败 → 跟踪文件被误判为新增（假红）。
+    # 统一换成仓库相对路径再问 HEAD（2026-12-01 实证：证据包透传绝对路径导致假红）。
+    rel = path
+    top = subprocess.run(['git', 'rev-parse', '--show-toplevel'],
+                         capture_output=True, text=True).stdout.strip()
+    if top and path.startswith(top + '/'):
+        rel = os.path.relpath(path, top)
+    in_head = subprocess.run(['git', 'cat-file', '-e', 'HEAD:%s' % rel],
                              capture_output=True).returncode == 0
     if in_head:
         return []
@@ -551,6 +570,7 @@ def main() -> int:
             continue
         clean = strip_noise(src)
         for ln, why in (check_balance(clean) + check_cond_trailing_comma(clean)
+                         + check_template_glued_cjk(src)
                          + check_style_only_params(clean) + check_new_oversized(f)
                          + check_import_package(f, pmap) + check_symbol_origin(f, clean)
                          + check_unit_ext_import(f, clean)
