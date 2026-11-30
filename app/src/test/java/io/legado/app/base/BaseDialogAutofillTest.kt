@@ -9,7 +9,9 @@ class BaseDialogAutofillTest {
     @Test
     fun `dialog windows disable autofill like activity windows`() {
         val source = projectFile("src/main/java/io/legado/app/base/BaseDialogFragment.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("dialog?.window?.decorView?.disableAutoFill()"))
     }

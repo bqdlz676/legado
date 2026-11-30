@@ -10,7 +10,9 @@ class SelectionIntervalGuardTest {
     fun `selection interval returns before reading empty bounds`() {
         // 旧适配器口径：checkSelectedInterval() 内先判空再 Collections.min。
         legacyAdapters.forEach { relativePath ->
-            val source = File(sourceRoot, relativePath).readText()
+            val source = File(sourceRoot, relativePath).readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
             val methodStart = source.indexOf("fun checkSelectedInterval()")
             val guard = source.indexOf("if (selectedPosition.isEmpty()) return", methodStart)
             val min = source.indexOf("Collections.min(selectedPosition)", methodStart)
@@ -25,7 +27,9 @@ class SelectionIntervalGuardTest {
         val viewModel = File(
             sourceRoot,
             "io/legado/app/ui/book/source/manage/SourceManageViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val methodStart = viewModel.indexOf("fun selectCheckedInterval()")
         val guard = viewModel.indexOf("if (positions.isEmpty()) return", methodStart)
         val min = viewModel.indexOf("positions.min()", methodStart)
@@ -39,7 +43,9 @@ class SelectionIntervalGuardTest {
         val source = File(
             sourceRoot,
             "io/legado/app/ui/book/manage/BookAdapter.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(source.contains("HashSet<String>"))
         assertTrue(source.contains("AdvanceCallback<String>"))
         assertTrue(source.contains("selectedBookUrls.contains(it.bookUrl)"))

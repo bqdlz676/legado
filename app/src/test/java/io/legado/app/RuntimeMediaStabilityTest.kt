@@ -71,7 +71,9 @@ class RuntimeMediaStabilityTest {
         val source = listOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
             .resolve("io/legado/app/ui/widget/image/CoverImageView.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val load = source.substringAfter("path: String? = null,")
             .substringBefore("override fun onDetachedFromWindow")
         val emptyPath = load.substringAfter("if (currentPath == null) {")
@@ -95,7 +97,9 @@ class RuntimeMediaStabilityTest {
         val source = listOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
             .resolve("io/legado/app/ui/widget/image/CoverImageView.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val cache = source.substringAfter("companion object {")
             .substringBefore("private val needNameBitmap")
         val generation = source.substringAfter("private fun generateCoverAsync")
@@ -118,7 +122,9 @@ class RuntimeMediaStabilityTest {
         val source = listOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
             .resolve("io/legado/app/ui/widget/image/CoverImageView.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val titleLoop = source.substringAfter("var startY = viewHeight * 0.2f")
             .substringBefore("if (!drawAuthor)")
 
@@ -161,7 +167,9 @@ class RuntimeMediaStabilityTest {
         val source = listOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
             .resolve("io/legado/app/ui/widget/image/CoverImageView.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val horizontal = source.substringAfter("private fun drawHorizontalTextCover")
             .substringBefore("fun setHeight")
 
@@ -196,7 +204,9 @@ class RuntimeMediaStabilityTest {
         val source = listOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
             .resolve("io/legado/app/ui/book/audio/AudioPlayActivity.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val upCover = source.substringAfter("private fun upCover(path: String?)")
             .substringBefore("override fun upLyric")
 

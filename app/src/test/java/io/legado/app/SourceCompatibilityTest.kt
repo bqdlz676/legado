@@ -218,7 +218,9 @@ class SourceCompatibilityTest {
 
         val source = File(
             "src/main/java/io/legado/app/ui/book/read/config/SpeakEngineDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(source.contains("if (httpTTS.shouldOpenLoginOnSelection())"))
         assertFalse(source.contains("&& httpTTS.getLoginInfo().isNullOrBlank()"))
     }

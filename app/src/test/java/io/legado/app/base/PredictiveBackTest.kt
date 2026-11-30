@@ -11,7 +11,9 @@ class PredictiveBackTest {
     fun `base activity leaves default back navigation to the system`() {
         val baseActivity = File(
             "src/main/java/io/legado/app/base/BaseActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val blanketFinishCallback = Regex(
             """onBackPressedDispatcher\.addCallback\(this\)\s*\{\s*finish\(\)\s*}"""
         )
@@ -20,7 +22,9 @@ class PredictiveBackTest {
         assertTrue(baseActivity.contains("OnBackInvokedCallback { onBackPressedDispatcher.onBackPressed() }"))
         assertFalse(baseActivity.contains("OnBackInvokedCallback { finish() }"))
 
-        val manifest = File("src/main/AndroidManifest.xml").readText()
+        val manifest = File("src/main/AndroidManifest.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(manifest.contains("""android:enableOnBackInvokedCallback="true"""))
     }
 
@@ -46,7 +50,9 @@ class PredictiveBackTest {
             """onBackPressedDispatcher\.addCallback\(this\)\s*\{[^}]*\bfinish\(\)"""
         )
         oldShell.forEach { path ->
-            val source = File(path).readText()
+            val source = File(path).readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
             assertTrue(guardedFinishCallback.containsMatchIn(source))
             assertTrue(source.contains("override fun finish()"))
         }
@@ -59,13 +65,17 @@ class PredictiveBackTest {
             "src/main/java/io/legado/app/ui/replace/edit/ReplaceEditActivity.kt",
         )
         composeShell.forEach { path ->
-            val source = File(path).readText()
+            val source = File(path).readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
             assertTrue("$path must route back through dirty-guarded exit",
                 source.contains("requestExit()") || source.contains("isDirty()"))
         }
         val bookSourceEdit = File(
             "src/main/java/io/legado/app/ui/book/source/edit/BookSourceEditActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(bookSourceEdit.contains("onBackPressedDispatcher.addCallback(this)"))
         assertTrue(bookSourceEdit.contains("if (isDirty()) showExitConfirm = true else finish()"))
 
@@ -82,7 +92,9 @@ class PredictiveBackTest {
     fun `replace editor handles cursor only result after discarded code edit`() {
         val source = File(
             "src/main/java/io/legado/app/ui/replace/edit/ReplaceEditActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         // 新壳单字段编辑：全量编辑器回传 text / textFile 草稿，经 VM 写回 pattern；
         // 启动时仍带 cursorPosition 供编辑器定位（旧 fieldId 多字段路由随旧适配器拆除）。

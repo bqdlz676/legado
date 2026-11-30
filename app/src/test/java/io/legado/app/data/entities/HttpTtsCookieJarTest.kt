@@ -28,8 +28,12 @@ class HttpTtsCookieJarTest {
         assertTrue(roundTrip.enabledCookieJar == true)
 
         val source = appFile("src/main/java/io/legado/app/ui/book/read/config/HttpTtsEditDialog.kt")
-            .readText()
-        val layout = appFile("src/main/res/layout/dialog_http_tts_edit.xml").readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val layout = appFile("src/main/res/layout/dialog_http_tts_edit.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(source.contains("tvJsLib.setText(httpTTS.jsLib)"))
         assertTrue(source.contains("jsLib = binding.tvJsLib.text?.toString()"))
         assertTrue(source.contains("cbIsEnableCookie.isChecked = httpTTS.enabledCookieJar == true"))
