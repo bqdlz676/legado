@@ -48,6 +48,10 @@ ALLOW_REL = 'docs/.line-anchors-allow.txt'
 BASELINE_REL = 'data_scripts/line-anchors-baseline.json'
 # 按既有惯例排除：原始切片（规格来源不是报告）、锚点卡（设计件）、原文转储（逐字底稿）。
 EXCLUDE_DIRS = {'落文-规格切片', '锚点', '落文-原文', '落文-原始'}
+# 冻结快照目录前缀：docs/机制/骨架-vX.Y.Z/ 是仓外机制骨架的只读留档，其 templates/ demo/
+# 内的 文件:行 是骨架自带占位夹具，路径相对骨架自身；本闸索引根只含落文源码/文档根，
+# 解析不到属预期，不参与落文报告锚点判定。与上面三类同属"非报告材料"排除口径，不是放宽判定。
+EXCLUDE_DIR_PREFIXES = ('骨架-',)
 EXTS = r'(?:kt|md|py|sh|xml|json|yml|yaml|gradle|txt)'
 
 FULL_ANCHOR_RE = re.compile(
@@ -228,7 +232,9 @@ def collect_docs(root: str) -> list:
     if not os.path.isdir(docs_dir):
         return out
     for dirpath, dirs, files in os.walk(docs_dir):
-        dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+        dirs[:] = [d for d in dirs
+                   if d not in EXCLUDE_DIRS
+                   and not d.startswith(EXCLUDE_DIR_PREFIXES)]
         for fn in files:
             if fn.endswith('.md'):
                 rel = os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, '/')
