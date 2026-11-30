@@ -1,5 +1,7 @@
 # 实现报告 · SheetHostContract NaN/Inf 与 fraction 越界 clamp 边界测试补测（只增测试，禁碰生产件，2026-11-30）
 
+锚点卡：`docs/锚点/实现-SheetHostNaN与Clamp边界测试-2026-11-30.md`
+
 - 必读文件：`docs/机制-子代理必读.md`，sha256 前 12 位：`393f2d9f249f`
 - 必读逐字引用三条（回源 `docs/机制-子代理必读.md`）：
   1. L19：「1. **改前/改后代码对照**（逐处：文件:行号 + before + after）。」
@@ -26,7 +28,7 @@
 
 ### 2.1 判定真身
 
-`shouldDismiss`（`SheetHostContract.kt:201-206`，private，经 `SheetHostReducer.reduce` 公开入口驱动）：
+`shouldDismiss`（`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:201-206`，private，经 `SheetHostReducer.reduce` 公开入口驱动）：
 
 ```kotlin
 private fun shouldDismiss(fraction: Float, velocityPxPerSec: Float): Boolean {
@@ -37,7 +39,7 @@ private fun shouldDismiss(fraction: Float, velocityPxPerSec: Float): Boolean {
 }
 ```
 
-Drag 分支落点夹持（`SheetHostContract.kt:153-166`，`:159`）：
+Drag 分支落点夹持（`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:153-166`，`:159`）：
 
 ```kotlin
 is SheetHostContract.HostAction.Drag ->
@@ -221,6 +223,16 @@ is SheetHostContract.HostAction.Drag ->
 | core 纯度 | `python3 data_scripts/check-core-purity.py` | `✓ core 纯净：39 个 .kt 无平台/androidx 与 ui 反向依赖` | PASS |
 | 测试名合法 | `python3 data_scripts/check-test-fun-names.py` | `TEST-FUN-NAME: PASS（无反引号函数名含 . : [ ] / ; < >）` | PASS |
 | 测试源陷阱 | `python3 data_scripts/check-test-source.py` | `ERROR：0  WARN：0  ERROR=0 WARN=0` | PASS |
+
+### 4.6 证据锚点（全路径回源，2026-11-30 工作树 `sed -n` 实测）
+
+- `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:201` — `private fun shouldDismiss(...)` 签名
+- `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:159` — Drag 落点 `action.fraction.coerceIn(...)`
+- `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:205` — 判定式 `val clamped = fraction.coerceIn(...)`
+- `core/src/test/java/io/legado/app/core/host/SheetHostContractTest.kt:156` — 用例 `拖拽负越界占屏比例被夹到下界`
+- `core/src/test/java/io/legado/app/core/host/SheetHostContractTest.kt:198` — 用例 `非数字占屏比例坏帧被丢弃进度保留上一合法值`
+- `core/src/test/java/io/legado/app/core/host/SheetHostContractTest.kt:239` — 用例 `正无穷速度中段快甩必须关闭`
+- `core/src/test/java/io/legado/app/core/host/SheetHostContractTest.kt:249` — 用例 `负无穷速度中段松手保持展开`
 
 ## 五、二阶三阶影响与边界复核
 

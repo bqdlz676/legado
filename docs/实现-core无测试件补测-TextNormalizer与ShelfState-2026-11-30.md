@@ -1,5 +1,7 @@
 # 实现 · core 无测试件补测 TextNormalizer 与 ShelfState（2026-11-30）
 
+锚点卡：`docs/锚点/实现-core无测试件补测-TextNormalizer与ShelfState-2026-11-30.md`
+
 ## 0. ANCHOR-ACK（首段逐字）
 
 1. 任务首行逐字：为 core 两件无测试文件 TextNormalizer 与 ShelfState 各新建测试（只增不改，禁碰生产件）。

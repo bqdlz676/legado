@@ -1,5 +1,7 @@
 # 实现报告 · SheetHostContract.shouldDismiss 三处边界测试补测（只增测试，禁碰生产件，2026-11-30）
 
+锚点卡：`docs/锚点/实现-SheetHost边界测试补测-2026-11-30.md`
+
 - 必读文件：`docs/机制-子代理必读.md`，sha256 前 12 位：`393f2d9f249f`
 - 必读逐字引用三条（回源 `docs/机制-子代理必读.md`）：
   1. L19：「1. **改前/改后代码对照**（逐处：文件:行号 + before + after）。」
@@ -24,7 +26,7 @@
 
 ## 二、源码真身与缺口核对（以 core 源码为准）
 
-`shouldDismiss` 真身（`SheetHostContract.kt:201-206`，private，经 `SheetHostReducer.reduce` 公开入口驱动）：
+`shouldDismiss` 真身（`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:201-206`，private，经 `SheetHostReducer.reduce` 公开入口驱动）：
 
 ```kotlin
 private fun shouldDismiss(fraction: Float, velocityPxPerSec: Float): Boolean {
@@ -36,8 +38,8 @@ private fun shouldDismiss(fraction: Float, velocityPxPerSec: Float): Boolean {
 ```
 
 - 判定式为严格 `<` / 严格 `>`：等值不落入关闭分支。
-- 早退分支：`SheetHostContract.kt:154-155`（Drag，`!state.open` 原样返回）、`:169-170`（Release，`!state.open` 原样返回）。
-- closable 分支：`SheetHostContract.kt:185-193`（`state.open && state.closable` 才吞并并关闭；否则不吞并、状态原样）。
+- 早退分支：`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:154-155`（Drag，`!state.open` 原样返回）、`:169-170`（Release，`!state.open` 原样返回）。
+- closable 分支：`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:185-193`（`state.open && state.closable` 才吞并并关闭；否则不吞并、状态原样）。
 
 ### 与任务书摘要 / 审计原文的差异点名
 
@@ -191,6 +193,16 @@ ERROR=0 WARN=0
 rc=0
 ```
 
+### 4.6 证据锚点（全路径回源，2026-11-30 工作树 `sed -n` 实测）
+
+- `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:201` — `private fun shouldDismiss(...)` 签名
+- `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:154` — Drag 分支早退条件行（`!state.open` 早退）
+- `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:159` — Drag 落点 `action.fraction.coerceIn(...)`
+- `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:184` — `HostAction.BackPressed` 分支
+- `core/src/test/java/io/legado/app/core/host/SheetHostContractTest.kt:85` — 用例 `占屏比例恰等于低段阈值松手保持展开`
+- `core/src/test/java/io/legado/app/core/host/SheetHostContractTest.kt:118` — 用例 `收起态拖拽松手均原样早退`
+- `core/src/test/java/io/legado/app/core/host/SheetHostContractTest.kt:137` — 用例 `不可关闭态返回键不吞并且状态原样`
+
 ## 五、二阶三阶影响
 
 - 直接效果：三处缺口被行为级断言锁住——严格不等号等值方向、收起态早退、不可关态返回键口径。
@@ -216,6 +228,6 @@ rc=0
 
 ## 九、交接（发现但未改的跨模块问题）
 
-1. 审计 §3-10 第四点：`Drag` fraction 越界 clamp 到 0..0.60 的落点未直接断言（`SheetHostContract.kt:159-161`）；不在本单三缺口内，建议另派一条 clamp 落点补测单。
+1. 审计 §3-10 第四点：`Drag` fraction 越界 clamp 到 0..0.60 的落点未直接断言（`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:159-161`）；不在本单三缺口内，建议另派一条 clamp 落点补测单。
 2. 口径待产品确认：`closable=false` 当前只拦返回键，不拦拖拽 / 快甩关闭；若降级态（加载 / 禁用）要求手势也不可关，源码缺该守卫，需产品确认后另立生产件改动单。
 3. 双份常数：`Contract` 阈值 / 速度 / 上限与 `ui/components/HalfSheetModel.kt` 的 `HalfSheetAnchors` 双份镜像，源码注释已登记「旧件下沉 core 后收口」，本单不处理。

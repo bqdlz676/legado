@@ -1,5 +1,7 @@
 # 修复报告 · SheetHostContract.shouldDismiss NaN 静默失效（穷举全部入口一次性加守卫，2026-11-30）
 
+锚点卡：`docs/锚点/修复-SheetHostNaN静默失效-2026-11-30.md`
+
 - 必读文件：`docs/机制-子代理必读.md`，sha256 前 12 位：`393f2d9f249f`
 - 必读逐字引用三条（回源 `docs/机制-子代理必读.md`）：
   1. L19：「1. **改前/改后代码对照**（逐处：文件:行号 + before + after）。」
@@ -337,7 +339,7 @@ after：
 - **二阶（受影响接口 / 调用方）**：未改 `reduce` 签名、`HostState` / `HostAction` 字段、`Contract` 常数；视觉侧 `InkHalfSheetBare.kt:140/:143` 的 `HostAction.Drag` / `Release` 调用无需改签名。唯一行为差：以前 NaN 帧静默滞留，现在 NaN 帧被丢弃、进度停在上一合法值。
 - **三阶（长期维护成本）**：守卫集中在两个分支点，未新增抽象；后续若 Drag 分支开始消费 `Drag.velocityPxPerSec`，须记得给该字段补同一 NaN 守卫（候选 2 已登记）。
 
-### 八-2 · 反例与边界（极端参数兜底）
+### 八-2 · 自查反例 / 改坏推演（反例与边界，极端参数兜底）
 
 1. **fraction 与 velocity 双 NaN**：`shouldDismiss` 守卫 `||` 两支任一 NaN 即短路 false；双 NaN 同样不可关闭。本单未另拼双 NaN 用例，语义由同一守卫覆盖。
 2. **±0 / 极小负数 / 常规越界**：`-0.0f` 与 `0f` 等值，走既有 clamp 路径；`-0.5f` / `1.5f` / ±Inf 的既有 clamp 落点断言未动，既有 4 条用例兜住。
