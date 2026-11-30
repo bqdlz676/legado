@@ -14,7 +14,9 @@ class ChapterListAdapterContractTest {
         val source = sequenceOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
             .resolve("io/legado/app/ui/book/toc/ChapterListAdapter.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("displayTitleMap[item.key]"))
         assertTrue(source.contains("private fun getDisplayTitle(item: TocListItem)"))
@@ -27,7 +29,9 @@ class ChapterListAdapterContractTest {
         val source = sequenceOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
             .resolve("io/legado/app/ui/book/toc/ChapterListFragment.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val initBook = source.substringAfter("private fun initBook(book: Book)")
             .substringBefore("private fun submitChapterItems")
         val clearCache = initBook.indexOf("adapter.clearDisplayTitle()")
@@ -41,7 +45,9 @@ class ChapterListAdapterContractTest {
         val source = sequenceOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
             .resolve("io/legado/app/ui/book/toc/ChapterListAdapter.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .replace("\r\n", "\n")
         val clearCache = source.substringAfter("fun clearDisplayTitle()")
             .substringBefore("fun upDisplayTitles")

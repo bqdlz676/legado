@@ -21,7 +21,9 @@ class TtsPageFollowTest {
         val service = listOf(
             File("src/main/java/io/legado/app/service/TTSReadAloudService.kt"),
             File("app/src/main/java/io/legado/app/service/TTSReadAloudService.kt")
-        ).first(File::isFile).readText()
+        ).first(File::isFile).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(service.contains("AppConfig.recordLog && !startCallbackLogged"))
         assertTrue(service.contains("AppConfig.recordLog && !rangeCallbackLogged"))
@@ -33,7 +35,9 @@ class TtsPageFollowTest {
         val service = listOf(
             File("src/main/java/io/legado/app/service/TTSReadAloudService.kt"),
             File("app/src/main/java/io/legado/app/service/TTSReadAloudService.kt")
-        ).first(File::isFile).readText()
+        ).first(File::isFile).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(service.contains("private val playbackSessionId = AtomicLong()"))
         assertTrue(service.contains("speakCurrent("))

@@ -55,7 +55,10 @@ class HttpTtsPauseTest {
         val source = listOf(
             File("src/main/java/io/legado/app/service/HttpReadAloudService.kt"),
             File("app/src/main/java/io/legado/app/service/HttpReadAloudService.kt")
-        ).first { it.isFile }.readText().replace("\r\n", "\n")
+        ).first { it.isFile }.readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
         val playStop = source.substringAfter("override fun playStop()")
             .substringBefore("private fun updateNextPos")
         val speechRate = source.substringAfter("override fun upSpeechRate")

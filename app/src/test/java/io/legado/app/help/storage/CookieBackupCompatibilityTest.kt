@@ -67,17 +67,27 @@ class CookieBackupCompatibilityTest {
     fun cookieBackupIsEncryptedAndRestoresThroughCookieStore() {
         // 旧 BackupConfigFragment 已随设置页 Compose 重写拆除（commit 93e1946）；
         // 备份 / WebDAV 恢复编排落在 ConfigViewModel，清单回吐落在 BackupSection。
-        val backup = projectFile("src/main/java/io/legado/app/help/storage/Backup.kt").readText()
-        val restore = projectFile("src/main/java/io/legado/app/help/storage/Restore.kt").readText()
+        val backup = projectFile("src/main/java/io/legado/app/help/storage/Backup.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val restore = projectFile("src/main/java/io/legado/app/help/storage/Restore.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val cookieStore = projectFile(
             "src/main/java/io/legado/app/help/http/CookieStore.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val configViewModel = projectFile(
             "src/main/java/io/legado/app/ui/config/ConfigViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val backupSection = projectFile(
             "src/main/java/io/legado/app/ui/config/sections/BackupSection.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val mainViewModel = projectFile(
             "src/main/java/io/legado/app/ui/main/MainViewModel.kt"
         ).readText()

@@ -16,13 +16,22 @@ class AutoTaskEditActivitySourceTest {
     fun `unsaved edits prompt only after a task has been bound`() {
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/autoTask/AutoTaskEditViewModel.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
         val screen = projectFile(
             "src/main/java/io/legado/app/ui/autoTask/AutoTaskEditScreen.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/autoTask/AutoTaskEditActivity.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
         val loadBlock = viewModel.substringAfter("fun load(id: String?)")
             .substringBefore("fun update(")
         val saveBlock = viewModel.substringAfter("fun save(after:")
@@ -45,10 +54,16 @@ class AutoTaskEditActivitySourceTest {
     fun `full editor routes supported code fields and keeps result state`() {
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/autoTask/AutoTaskEditActivity.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
         val screen = projectFile(
             "src/main/java/io/legado/app/ui/autoTask/AutoTaskEditScreen.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
 
         // 全屏编辑仍走 CodeEditActivity；结果经 pendingField 回写草稿，不落库。
         assertTrue(activity.contains("CodeEditActivity::class.java"))
@@ -75,10 +90,16 @@ class AutoTaskEditActivitySourceTest {
     fun `login url uses the same multiline code input as login ui`() {
         val screen = projectFile(
             "src/main/java/io/legado/app/ui/autoTask/AutoTaskEditScreen.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/autoTask/AutoTaskEditActivity.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
 
         val loginUrlField = screen.substringAfter("\"登录 URL\"")
             .substringBefore("\"登录 UI\"")
@@ -99,10 +120,16 @@ class AutoTaskEditActivitySourceTest {
     fun `copy and paste keep task identity and leave pasted values unsaved`() {
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/autoTask/AutoTaskEditViewModel.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
         val screen = projectFile(
             "src/main/java/io/legado/app/ui/autoTask/AutoTaskEditScreen.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
         val copyBlock = viewModel.substringAfter("fun copyRule()")
             .substringBefore("fun pasteRule()")
         val pasteBlock = viewModel.substringAfter("fun pasteRule()")

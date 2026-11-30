@@ -10,7 +10,10 @@ class BottomWebViewDialogLifecycleContractTest {
     private val source by lazy {
         projectFile(
             "src/main/java/io/legado/app/ui/widget/dialog/BottomWebViewDialog.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
     }
 
     @Test
@@ -126,7 +129,9 @@ class BottomWebViewDialogLifecycleContractTest {
     @Test
     fun `browser dialog uses the edge to edge bottom sheet theme`() {
         val theme = section("override fun getTheme", "@Suppress(\"DEPRECATION\")")
-        val styles = projectFile("src/main/res/values/styles.xml").readText()
+        val styles = projectFile("src/main/res/values/styles.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(theme.contains("R.style.ThemeOverlay_Legado_BottomWebViewDialog"))
         assertTrue(styles.contains("name=\"ThemeOverlay.Legado.BottomWebViewDialog\""))
