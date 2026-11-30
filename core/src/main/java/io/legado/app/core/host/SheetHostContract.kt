@@ -129,60 +129,68 @@ object SheetHostReducer : SheetHostContract {
 
     /**
      * 纯函数迁移：不读全局状态、不调平台 API。
-     * @param state 当前快照
-     * @param action 视觉侧翻译出的动作
-     * @return 下一个快照 + 返回键是否吞并
+     *
+     * 〔写法口径·勿回退〕Kotlin 不把接口内嵌套类型带进实现体作用域，裸写
+     * HostState / HostAction.X / ReduceResult / Contract 全部 Unresolved，
+     * typealias 走 `别名.Open` 同样解析不到（CI 实红 46392879867 / 46393607105）。
+     * 实现体一律全限定：SheetHostContract.X。
      */
-    fun reduce(state: SheetState, action: SheetAction): SheetReduce = when (action) {
-        is SheetAction.Open -> SheetReduce(
+    fun reduce(
+        state: SheetHostContract.HostState,
+        action: SheetHostContract.HostAction
+    ): SheetHostContract.ReduceResult = when (action) {
+        is SheetHostContract.HostAction.Open -> SheetHostContract.ReduceResult(
             next = state.copy(open = true, progress = 1f, closable = true),
             consumeBack = false,
         )
 
-        is SheetAction.Close -> SheetReduce(
+        is SheetHostContract.HostAction.Close -> SheetHostContract.ReduceResult(
             // §5.4：关闭只改开合与进度，contentSlots 原样保留。
             next = state.copy(open = false, progress = 0f),
             consumeBack = false,
         )
 
-        is SheetAction.Drag ->
+        is SheetHostContract.HostAction.Drag ->
             if (!state.open) {
-                SheetReduce(state, consumeBack = false)
+                SheetHostContract.ReduceResult(state, consumeBack = false)
             } else {
-                SheetReduce(
+                SheetHostContract.ReduceResult(
                     next = state.copy(
-                        progress = action.fraction.coerceIn(0f, SheetConst.MAX_HEIGHT_FRACTION),
+                        progress = action.fraction.coerceIn(
+                            0f,
+                            SheetHostContract.Contract.MAX_HEIGHT_FRACTION
+                        ),
                     ),
                     consumeBack = false,
                 )
             }
 
-        is SheetAction.Release ->
+        is SheetHostContract.HostAction.Release ->
             if (!state.open) {
-                SheetReduce(state, consumeBack = false)
+                SheetHostContract.ReduceResult(state, consumeBack = false)
             } else if (shouldDismiss(state.progress, action.velocityPxPerSec)) {
-                SheetReduce(
+                SheetHostContract.ReduceResult(
                     next = state.copy(open = false, progress = 0f),
                     consumeBack = false,
                 )
             } else {
                 // 未过阈值：回弹到唯一停留锚点（全升），槽位不动。
-                SheetReduce(
+                SheetHostContract.ReduceResult(
                     next = state.copy(progress = 1f),
                     consumeBack = false,
                 )
             }
 
-        is SheetAction.BackPressed ->
+        is SheetHostContract.HostAction.BackPressed ->
             if (state.open && state.closable) {
                 // 展开态返回键被吞并：本 Sheet 消费，转关闭态，不上溯宿主返回栈。
-                SheetReduce(
+                SheetHostContract.ReduceResult(
                     next = state.copy(open = false, progress = 0f),
                     consumeBack = true,
                 )
             } else {
                 // 收起态（或降级不可关态）：不吞并，交还宿主处理。
-                SheetReduce(state, consumeBack = false)
+                SheetHostContract.ReduceResult(state, consumeBack = false)
             }
     }
 
@@ -191,9 +199,9 @@ object SheetHostReducer : SheetHostContract {
      * 判定式原样沿用 `HalfSheetModel.kt:75-79`，仅阈值常数改为本契约镜像值。
      */
     private fun shouldDismiss(fraction: Float, velocityPxPerSec: Float): Boolean {
-        val clamped = fraction.coerceIn(0f, SheetConst.MAX_HEIGHT_FRACTION)
-        return clamped < SheetConst.DISMISS_THRESHOLD ||
-            (clamped < SheetConst.MAX_HEIGHT_FRACTION &&
-                velocityPxPerSec > SheetConst.DISMISS_VELOCITY_PX_PER_SEC)
+        val c = SheetHostContract.Contract
+        val clamped = fraction.coerceIn(0f, c.MAX_HEIGHT_FRACTION)
+        return clamped < c.DISMISS_THRESHOLD ||
+            (clamped < c.MAX_HEIGHT_FRACTION && velocityPxPerSec > c.DISMISS_VELOCITY_PX_PER_SEC)
     }
 }

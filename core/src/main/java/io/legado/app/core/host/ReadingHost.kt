@@ -64,34 +64,35 @@ interface ReadingHost {
  * 后续若状态机与具体功能单元绑定膨胀，可下沉 L2 feature 包，本对象只留
  * [ReadingHost.HostState] / [ReadingHost.HostAction] / [ReadingHost.Contract]
  * 类型契约（见实现报告 §架构判断）。
+ *
+ * 〔写法口径·勿回退〕本 object 实现 [ReadingHost]，但 Kotlin **不把接口内嵌套类型
+ * 带进实现体作用域**：裸写 HostState / HostAction、或用 typealias 走 `别名.Press`
+ * 都会 Unresolved（CI 两次实红于 46392879867 / 46393607105）。故实现体内一律用
+ * 全限定名 ReadingHost.HostState / ReadingHost.HostAction.X，唯一正确写法。
  */
-// Kotlin 规则：`object X : Interface` 不会把接口内嵌套类型带进作用域，
-// 裸写 HostState / HostAction 会 Unresolved reference（CI 实红于 46392879867）。
-// 故取文件级别名：对外契约名一字不改（测试仍以 ReadingHost.HostState 全限定引用），
-// 只解决实现体内部的作用域问题，不放宽任何接口。
-private typealias ReadingState = ReadingHost.HostState
-private typealias ReadingAction = ReadingHost.HostAction
-
 object ReadingHostReducer : ReadingHost {
 
-    fun reduce(state: ReadingState, action: ReadingAction): ReadingState {
+    fun reduce(
+        state: ReadingHost.HostState,
+        action: ReadingHost.HostAction
+    ): ReadingHost.HostState {
         return when (action) {
-            ReadingAction.Press ->
+            ReadingHost.HostAction.Press ->
                 // 降级终态：Disabled 不响应按压，保持原态。
-                if (state.interaction == ReadingState.Interaction.Disabled) state
-                else state.copy(interaction = ReadingState.Interaction.Pressing)
+                if (state.interaction == ReadingHost.HostState.Interaction.Disabled) state
+                else state.copy(interaction = ReadingHost.HostState.Interaction.Pressing)
 
-            ReadingAction.Release ->
-                if (state.interaction != ReadingState.Interaction.Pressing) state
-                else state.copy(interaction = ReadingState.Interaction.Loading)
+            ReadingHost.HostAction.Release ->
+                if (state.interaction != ReadingHost.HostState.Interaction.Pressing) state
+                else state.copy(interaction = ReadingHost.HostState.Interaction.Loading)
 
-            ReadingAction.PrevChapter ->
+            ReadingHost.HostAction.PrevChapter ->
                 if (!state.canPrev) state
-                else state.copy(interaction = ReadingState.Interaction.Idle)
+                else state.copy(interaction = ReadingHost.HostState.Interaction.Idle)
 
-            ReadingAction.NextChapter ->
+            ReadingHost.HostAction.NextChapter ->
                 if (!state.canNext) state
-                else state.copy(interaction = ReadingState.Interaction.Idle)
+                else state.copy(interaction = ReadingHost.HostState.Interaction.Idle)
         }
     }
 }
