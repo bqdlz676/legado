@@ -139,11 +139,12 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize" />
-        <!-- 人物详情 -->
+        <!-- 人物详情：singleTop 栈顶复用，自指跳转不再逐层叠加回退栈（Q-795 N3） -->
         <activity
             android:name=".ui.main.PersonDetailActivity"
             android:exported="false"
             android:label="人物详情"
+            android:launchMode="singleTop"
             android:theme="@style/AppTheme.Light" />
 
         <!-- 人物关系图 -->

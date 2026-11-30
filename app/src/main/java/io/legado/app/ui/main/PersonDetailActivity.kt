@@ -29,6 +29,9 @@ import org.json.JSONArray
  */
 class PersonDetailActivity : AppCompatActivity() {
 
+    // XML 固定子 View 计数：setContentView 后捕获；onNewIntent 整页重建时只清基线之后的动态插入行，保留固定控件。
+    private var baselineChildCount = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_person_detail)
@@ -36,19 +39,50 @@ class PersonDetailActivity : AppCompatActivity() {
         HanConv.ensureLoaded(this)
         Chronology.ensureLoaded(this)
 
+        findViewById<ImageButton>(R.id.btn_back).setOnClickListener { finish() }
+
+        // 捕获基线：必须在任何动态 insertView 之前，计数才是 XML 原始固定子 View 数。
+        baselineChildCount = (findViewById<LinearLayout>(R.id.layout_appear).parent as? LinearLayout)?.childCount ?: 0
+
+        // N3：首建与栈顶复用共用同一渲染入口，两条路径不各写一份五块重建逻辑。
+        renderFor(intent)
+    }
+
+    /**
+     * N3：Manifest 设 singleTop 后，栈顶实例收到新 Intent 走本回调而非新建 Activity。
+     * 先 setIntent 把入口 Intent 换成新 Intent，再整页重建；避免回退栈逐层叠加。
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // 先 setIntent：anchorLabel 口径仍从 this@PersonDetailActivity.intent 读取（Q-762 D-1 教训），
+        // 必须在 renderFor 之前替换入口 Intent，否则锚点年代沿用上一人物。
+        setIntent(intent)
+        renderFor(intent)
+    }
+
+    /**
+     * 按传入 Intent 整页渲染：onCreate 首建与 onNewIntent 栈顶复用共用本方法，重建人物 / 同名分组 /
+     * 出场摘要 / 最近出场 / 同章同现五个块及出场段落列表。
+     * name / personId 取传入 Intent；anchorLabel 显式读本 Activity 入口 Intent（this.intent），
+     * 与两处跳转监听的 D-1 口径一致，不被局部新 Intent 遮蔽为 null。
+     */
+    private fun renderFor(intent: Intent) {
+        // 清上一轮动态插入行（年代 / 档案说明 / 摘要 / 同名分组 / 最近出场 / 同现）；固定基线控件保留，
+        // 出场段落容器内的旧行由 renderAppearances() 自行 removeAllViews。
+        clearDynamicViews()
+
         val name = intent.getStringExtra("name").orEmpty()
         if (name.isEmpty()) {
             finish()
             return
         }
 
-        findViewById<ImageButton>(R.id.btn_back).setOnClickListener { finish() }
-
         // 路由层可透传 personId：同名多人时按主键精确定位，避免默认命中张冠李戴
         val personId = intent.getStringExtra("personId")
         // 文本所处年代：气泡路由透传锚点年代（朝代 · 公元年 · 干支）；
         // 路由未带时回退共享锚点总线；仍无锚点则不占行，不猜年份。
-        val anchorLabel = intent.getStringExtra("anchorLabel")?.takeIf { it.isNotBlank() }
+        // 口径：显式读 this.intent（onNewIntent 已先 setIntent），不读形参局部 Intent（Q-762 D-1）。
+        val anchorLabel = this@PersonDetailActivity.intent.getStringExtra("anchorLabel")?.takeIf { it.isNotBlank() }
             ?: ContextAnchor.eraLabel()
         val prof = PersonProfile.profileOf(name, personId)
         val display = HanConv.toTrad(prof?.name ?: name)
@@ -134,6 +168,19 @@ class PersonDetailActivity : AppCompatActivity() {
         insertDupGroup(name)
 
         renderAppearances()
+    }
+
+    /**
+     * 移除基线之后动态插入的根 View：baselineChildCount 取自 setContentView 后的 XML 固定子 View 计数；
+     * 计数捕获失败（≤0）则不清根，避免误删固定控件。出场段落容器 layout_appear 本身是固定子 View，不在清除范围。
+     */
+    private fun clearDynamicViews() {
+        if (baselineChildCount <= 0) return
+        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
+        val root = appearBox.parent as? LinearLayout ?: return
+        for (i in root.childCount - 1 downTo baselineChildCount) {
+            root.removeViewAt(i)
+        }
     }
 
     /** 在出场段落列表之前插入「所处年代」行（当前文本锚定的朝代 / 公元年 / 干支）。 */
@@ -327,9 +374,10 @@ class PersonDetailActivity : AppCompatActivity() {
 
         var insertPos = pos + 1
         for ((pid, chapters) in co) {
-            // 人名走档案目录按主键查；查不到不猜，兜底取 personId 尾 6 位（短 id 取全串），回执注明该兜底口径。
+            // 人名走档案目录按主键查；查不到不猜，兜底加「人物#」前缀 + personId 尾 6 位（短 id 取全串），
+            // 前缀便于与真实姓名区分，避免裸尾串被误认作真名（Q-795 N2）。
             val resolved = PersonProfile.profileOf("", pid)?.name?.takeIf { it.isNotBlank() }
-            val display = resolved ?: pid.takeLast(6)
+            val display = resolved ?: "人物#${pid.takeLast(6)}"
             // 明细行复用 infoLine 既有档案行常量，单行 END 省略不换行撑高；不新造字号 / 颜色 / 行距 / padding 数字。
             val line = infoLine("$display · 共现 $chapters 章", singleLine = true)
             line.tag = TAG_CO_APPEARANCES
