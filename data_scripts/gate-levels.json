@@ -1191,6 +1191,24 @@
     "note": "全量 gate 每轮跑 g80；收口单（对话流水/状态页）收口时核对事故清单统计行与标题例数。"
    },
    "added": "2026-11-30"
+  },
+  {
+   "id": "g81",
+   "label": "81",
+   "name": "g64 计划覆盖",
+   "script": "check-g64-plan-coverage.py",
+   "nature": "bad",
+   "scope": "docs-plan",
+   "level": "audit",
+   "reason": "2026-11-30 立：`docs/计划-g64断言真值存量清理.md` 里存量文件同时写在「总量表」与「各批次清单」两处；我肉眼扫 A13 那行（一行塞 9 个文件）误判 `utils/ImageDecoderContractTest.kt` 19 处无人认领并写进台账——长行肉眼必漏。三条机械判据：C1 批次清单合计须等于计划声明的 950 处 / 109 文件；C2 总量表出现的每个 .kt 必须被至少一个批次清单点名；C3 同一文件在两处的处数必须相等。定 audit 理由：只影响排班与台账口径，不影响代码；补偿靠每轮全量 gate 加批次收口核对该闸末行。误报边界：只解析 `- A/M/Xxx（N）：` 与 `| n | 处数 | 文件 |` 两种行式，散文里提到的文件名不计。",
+   "compensation": {
+    "channels": [
+     "full_gate_round",
+     "closing_report_check"
+    ],
+    "note": "全量 gate 每轮跑 g81；批次收口时核对「109 文件 / 950 处」是否仍一致。"
+   },
+   "added": "2026-11-30"
   }
  ],
  "compensation_channels": {
