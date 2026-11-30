@@ -5,6 +5,10 @@ import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
 
 /**
+ * 【视觉面冻结（2026-11-30）】本件视觉面冻结留作对照参考，非删除；由
+ * `io.legado.app.core.host.SheetHostContract` + `InkHalfSheetBare` 接替。
+ * 解冻条件见 docs/冻结-未验收视觉面-2026-11-30.md。本文件逻辑一行未改，仅加本冻结标记。
+ *
  * U6 半屏 Sheet · 纯模型层（切片-11 逐字落地）。
  *
  * 本文件**不引用任何 Compose / Android 类型**，可在普通 JVM 单测中断言；

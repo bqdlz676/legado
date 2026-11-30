@@ -65,26 +65,33 @@ interface ReadingHost {
  * [ReadingHost.HostState] / [ReadingHost.HostAction] / [ReadingHost.Contract]
  * 类型契约（见实现报告 §架构判断）。
  */
+// Kotlin 规则：`object X : Interface` 不会把接口内嵌套类型带进作用域，
+// 裸写 HostState / HostAction 会 Unresolved reference（CI 实红于 46392879867）。
+// 故取文件级别名：对外契约名一字不改（测试仍以 ReadingHost.HostState 全限定引用），
+// 只解决实现体内部的作用域问题，不放宽任何接口。
+private typealias ReadingState = ReadingHost.HostState
+private typealias ReadingAction = ReadingHost.HostAction
+
 object ReadingHostReducer : ReadingHost {
 
-    fun reduce(state: HostState, action: HostAction): HostState {
+    fun reduce(state: ReadingState, action: ReadingAction): ReadingState {
         return when (action) {
-            HostAction.Press ->
+            ReadingAction.Press ->
                 // 降级终态：Disabled 不响应按压，保持原态。
-                if (state.interaction == HostState.Interaction.Disabled) state
-                else state.copy(interaction = HostState.Interaction.Pressing)
+                if (state.interaction == ReadingState.Interaction.Disabled) state
+                else state.copy(interaction = ReadingState.Interaction.Pressing)
 
-            HostAction.Release ->
-                if (state.interaction != HostState.Interaction.Pressing) state
-                else state.copy(interaction = HostState.Interaction.Loading)
+            ReadingAction.Release ->
+                if (state.interaction != ReadingState.Interaction.Pressing) state
+                else state.copy(interaction = ReadingState.Interaction.Loading)
 
-            HostAction.PrevChapter ->
+            ReadingAction.PrevChapter ->
                 if (!state.canPrev) state
-                else state.copy(interaction = HostState.Interaction.Idle)
+                else state.copy(interaction = ReadingState.Interaction.Idle)
 
-            HostAction.NextChapter ->
+            ReadingAction.NextChapter ->
                 if (!state.canNext) state
-                else state.copy(interaction = HostState.Interaction.Idle)
+                else state.copy(interaction = ReadingState.Interaction.Idle)
         }
     }
 }

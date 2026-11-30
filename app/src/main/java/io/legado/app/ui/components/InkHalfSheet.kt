@@ -57,6 +57,10 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
+ * 【视觉面冻结（2026-11-30）】本件视觉面冻结留作对照参考，非删除；由
+ * [InkHalfSheetBare] + `io.legado.app.core.host.SheetHostContract` 接替。
+ * 解冻条件见 docs/冻结-未验收视觉面-2026-11-30.md。本文件逻辑一行未改，仅加本冻结标记。
+ *
  * U6 半屏 Sheet（切片-11 逐字落地，统一收口组件）。
  *
  * 视觉契约（§5.1）：
