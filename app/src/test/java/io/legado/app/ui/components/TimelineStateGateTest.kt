@@ -115,7 +115,9 @@ class TimelineStateGateTest {
     // ───────────────────────── 源码静态反证 ─────────────────────────
 
     private val timelineSource: String by lazy {
-        File(sourceRoot, "io/legado/app/ui/components/Timeline.kt").readText()
+        File(sourceRoot, "io/legado/app/ui/components/Timeline.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
     }
 
     @Test

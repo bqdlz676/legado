@@ -43,10 +43,14 @@ class HighlightTocIntegrationTest {
     fun `toc hosts and searches the highlight page`() {
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/TocActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/TocViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val activityLayout = parseLayout("activity_chapter_list.xml")
 
         assertEquals(
@@ -65,7 +69,9 @@ class HighlightTocIntegrationTest {
     fun `highlight flow belongs to the current view`() {
         val fragment = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/HighlightFragment.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(fragment.contains("bookData.observe(viewLifecycleOwner)"))
         assertTrue(fragment.contains("viewLifecycleOwner.lifecycleScope.launch"))
@@ -80,7 +86,9 @@ class HighlightTocIntegrationTest {
     fun `tab searches do not stack bookmark collectors`() {
         val fragment = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/BookmarkFragment.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(fragment.contains("bookData.observe(viewLifecycleOwner)"))
         assertTrue(fragment.contains("viewLifecycleOwner.lifecycleScope.launch"))
@@ -93,7 +101,9 @@ class HighlightTocIntegrationTest {
     fun `recreated chapter page restores the shared search`() {
         val fragment = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/ChapterListFragment.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(fragment.contains("viewModel.searchKey?.takeIf { it.isNotBlank() }"))
         assertTrue(fragment.contains("currentSearchKey = normalizedSearchKey"))
@@ -105,10 +115,14 @@ class HighlightTocIntegrationTest {
     fun `recreated chapter page does not stack observers`() {
         val fragment = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/ChapterListFragment.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val eventBusExtensions = projectFile(
             "src/main/java/io/legado/app/utils/EventBusExtensions.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val fragmentObserver = eventBusExtensions
             .substringAfter("inline fun <reified EVENT> Fragment.observeEvent(")
             .substringBefore("inline fun <reified EVENT> Fragment.observeEventSticky(")
@@ -126,16 +140,24 @@ class HighlightTocIntegrationTest {
     fun `highlight jump waits for current layout coordinates`() {
         val fragment = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/HighlightFragment.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val readBook = projectFile(
             "src/main/java/io/legado/app/model/ReadBook.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val bookInfo = projectFile(
             "src/main/java/io/legado/app/ui/book/info/BookInfoActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val readViewModel = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(fragment.contains("EXTRA_HIGHLIGHT_LAYOUT_TITLE_LENGTH"))
         assertTrue(fragment.contains("EXTRA_HIGHLIGHT_ANCHOR_TEXT"))
@@ -169,10 +191,14 @@ class HighlightTocIntegrationTest {
     fun `highlight queries use the stable book owner`() {
         val dao = projectFile(
             "src/main/java/io/legado/app/data/dao/BookHighlightDao.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val fragment = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/HighlightFragment.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(dao.contains("where bookUrl = :bookUrl"))
         assertTrue(dao.contains("fun flowByBook(bookUrl: String)"))

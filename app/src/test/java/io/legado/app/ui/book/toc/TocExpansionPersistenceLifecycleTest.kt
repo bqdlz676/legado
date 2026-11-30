@@ -10,7 +10,9 @@ class TocExpansionPersistenceLifecycleTest {
     fun `toc preference outlives the directory view model and updates active readers`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/TocViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val setBlock = source.substringAfter("fun setTocExpanded")
             .substringBefore("fun startChapterListSearch")
 

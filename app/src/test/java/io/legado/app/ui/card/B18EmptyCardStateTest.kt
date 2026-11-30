@@ -19,7 +19,9 @@ import java.io.File
 class B18EmptyCardStateTest {
 
     private val emptyCardSource: String by lazy {
-        File(sourceRoot, "io/legado/app/ui/card/EmptyStateCard.kt").readText()
+        File(sourceRoot, "io/legado/app/ui/card/EmptyStateCard.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
     }
 
     // ─────────────────────────── 判据 4：自持状态映射统一六态 ───────────────────────────

@@ -42,21 +42,27 @@ class TocExpansionPreferenceTest {
 
     @Test
     fun `toc expansion toggle is wired through menu and activity`() {
-        val menu = projectFile("src/main/res/menu/book_toc.xml").readText()
+        val menu = projectFile("src/main/res/menu/book_toc.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(menu.contains("@+id/menu_expand_toc"))
         assertTrue(menu.contains("android:checkable=\"true\""))
         assertTrue(menu.contains("@string/expand_toc"))
 
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/TocActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(activity.contains("getTocExpanded()"))
         assertTrue(activity.contains("R.id.menu_expand_toc"))
         assertTrue(activity.contains("viewModel.setTocExpanded(expanded)"))
 
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/TocViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(viewModel.contains("book.setTocExpanded(expanded)"))
         assertTrue(viewModel.contains("bookDao.updateTocExpanded(book.bookUrl, expanded)"))
         assertTrue(viewModel.contains("resetCollapse = true"))
@@ -64,7 +70,9 @@ class TocExpansionPreferenceTest {
             .substringBefore("fun startChapterListSearch")
         assertFalse(updateBlock.contains("book.update()"))
 
-        val dao = projectFile("src/main/java/io/legado/app/data/dao/BookDao.kt").readText()
+        val dao = projectFile("src/main/java/io/legado/app/data/dao/BookDao.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(dao.contains("fun updateTocExpanded(bookUrl: String, expanded: Boolean)"))
     }
 

@@ -14,7 +14,9 @@ import java.io.File
 class B18HandleFileSheetGateTest {
 
     private val sheetSource: String by lazy {
-        File(sourceRoot, "io/legado/app/ui/components/HandleFileSheet.kt").readText()
+        File(sourceRoot, "io/legado/app/ui/components/HandleFileSheet.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
     }
 
     @Test

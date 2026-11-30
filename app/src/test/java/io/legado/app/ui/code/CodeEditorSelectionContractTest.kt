@@ -10,8 +10,12 @@ class CodeEditorSelectionContractTest {
     fun `overflow select all uses the editor document instead of ime extracted text`() {
         val activity = projectFile(
             "app/src/main/java/io/legado/app/ui/code/CodeEditActivity.kt"
-        ).readText()
-        val menu = projectFile("app/src/main/res/menu/code_edit_activity.xml").readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val menu = projectFile("app/src/main/res/menu/code_edit_activity.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(menu.contains("@+id/menu_select_all"))
         assertTrue(menu.contains("@string/select_all"))
