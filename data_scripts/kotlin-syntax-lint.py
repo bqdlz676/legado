@@ -201,6 +201,25 @@ def check_inline_hex(path: str, src: str):
     return errs
 
 
+_INTERNAL_IMPORTS = {
+    # RowScope.weight 是成员扩展，Row{ } 内直接可用；显式 import 会解析到 internal 的
+    # RowColumnParentData?.weight → 云端编译 "Cannot access ... it is internal"（run 46533697558 实测）。
+    'androidx.compose.foundation.layout.weight':
+        'RowScope.weight 是成员扩展，删掉该 import 即可（Row{ } 内可直接 Modifier.weight）',
+}
+
+
+def check_internal_import(path: str, src: str):
+    """S6：显式 import 了 Compose 的 internal 符号 —— 编译期必红，本地零成本拦。"""
+    errs = []
+    for m in re.finditer(r'^\s*import\s+([\w.]+)\s*$', src, re.M):
+        hit = _INTERNAL_IMPORTS.get(m.group(1))
+        if hit:
+            ln = src.count('\n', 0, m.start()) + 1
+            errs.append((ln, 'internal 符号 import：%s —— %s' % (m.group(1), hit)))
+    return errs
+
+
 def check_style_only_params(clean: str):
     """S3：BasicText/Text 不接 fontFamily —— 它只能写在 TextStyle 里。
 
@@ -605,6 +624,7 @@ def main() -> int:
         clean = strip_noise(src)
         for ln, why in (check_balance(clean) + check_cond_trailing_comma(clean)
                          + check_template_glued_cjk(src) + check_inline_hex(f, src)
+                         + check_internal_import(f, src)
                          + check_style_only_params(clean) + check_new_oversized(f)
                          + check_import_package(f, pmap) + check_symbol_origin(f, clean)
                          + check_unit_ext_import(f, clean)
