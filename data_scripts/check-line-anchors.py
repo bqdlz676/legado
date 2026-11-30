@@ -259,7 +259,13 @@ def finding_key(rel: str, sev: str, target: str, written: str) -> str:
 
 
 def main(root: str = ROOT, allow_rel: str = ALLOW_REL, baseline_rel: str = BASELINE_REL,
-         update_baseline: bool = False) -> int:
+         update_baseline: bool = False, paths: tuple = ()) -> int:
+    """paths 非空时只统计给定前缀下的 findings（交付前域内自查用）。
+
+    为什么需要：仓级闸把并行工作流（如名著沙盘）的红与本工作流的红混在一行里，
+    验收代理只能靠肉眼过滤（V-667 实测：81 条 NEW 全属他批，自己 0 条）。这里给一个
+    「域内视图」，末行显式标 DOMAIN，防止被误当成全仓门禁结论（门禁仍跑无参全量）。
+    """
     entries, malformed = load_allow(root, allow_rel)
     docs = collect_docs(root)
     base_index = build_base_index(root)
@@ -270,6 +276,8 @@ def main(root: str = ROOT, allow_rel: str = ALLOW_REL, baseline_rel: str = BASEL
         # 锚点总数按解析到的全部条目计（含放行的合法锚点），findings 只记命中三类问题的。
         doc_findings, doc_anchor_count = scan_doc(rel, root, base_index, entries)
         total_anchors += doc_anchor_count
+        if paths and not any(rel.startswith(pfx) for pfx in paths):
+            continue  # 域内视图：只收本域的 findings，域外连计数都不进
         for sev, lineno, written, target, msg in doc_findings:
             all_findings.append((sev, rel, lineno, written, target, msg))
             if sev == 'DEADFILE':
@@ -308,6 +316,11 @@ def main(root: str = ROOT, allow_rel: str = ALLOW_REL, baseline_rel: str = BASEL
     fixed_keys = baseline - fail_keys
 
     # 存量键逐条说明：默认模式不列（4200 条会把真信号淹没），只在末行报计数。
+    if update_baseline and paths:
+        # 二阶影响：域内视图里 fail_keys 只含本域，直接写基线＝把域外 3429 条存量键当"已修复"抹掉，
+        # 之后全仓再红就查不到来源。所以域内视图一律拒绝收紧，必须用无参全量跑 --baseline-update。
+        print('LINE-ANCHORS: REFUSED（--paths 与 --baseline-update 不能同用：域内视图会丢掉域外存量键）')
+        return 1
     if update_baseline:
         path = os.path.join(root, baseline_rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -325,9 +338,10 @@ def main(root: str = ROOT, allow_rel: str = ALLOW_REL, baseline_rel: str = BASEL
         print('  提醒：上调基线＝接受债务增加，必须在 docs/台账-三件缺项.md 记一行理由。')
         return 0
 
+    scope_tag = ('（DOMAIN 视图 paths=%s；全仓结论请看无参全量）' % ','.join(paths)) if paths else ''
     if malformed or new_keys:
-        print('LINE-ANCHORS: FAIL（新增 DEADFILE/OUTOFRANGE %d 条 / 基线豁免存量 %d 条 / 白名单缺理由 %d 条）'
-              % (len(new_keys), len(fail_keys) - len(new_keys), len(malformed)))
+        print('LINE-ANCHORS: FAIL（新增 DEADFILE/OUTOFRANGE %d 条 / 基线豁免存量 %d 条 / 白名单缺理由 %d 条）%s'
+              % (len(new_keys), len(fail_keys) - len(new_keys), len(malformed), scope_tag))
         for k in sorted(new_keys)[:6]:
             print('  NEW %s' % k)
         if len(new_keys) > 6:
@@ -336,9 +350,9 @@ def main(root: str = ROOT, allow_rel: str = ALLOW_REL, baseline_rel: str = BASEL
 
     # 未冻结的死锚点若全部落在基线内即 PASS；同时把「基线可收紧多少」明说出来，
     # 不给「存量永久合法」的错觉——修掉的老账应当用 --baseline-update 收下来。
-    print('LINE-ANCHORS: PASS（扫描 %d 份，锚点 %d 条；新增 0 / 基线存量 %d 条；SUSPECT %d 条仅提示）'
-          % (len(docs), total_anchors, len(fail_keys), suspect))
-    if fixed_keys:
+    print('LINE-ANCHORS: PASS（扫描 %d 份，锚点 %d 条；新增 0 / 基线存量 %d 条；SUSPECT %d 条仅提示）%s'
+          % (len(docs), total_anchors, len(fail_keys), suspect, scope_tag))
+    if fixed_keys and not paths:
         print('  可收紧：%d 条基线键已不再命中，跑 `python3 data_scripts/check-line-anchors.py --baseline-update` 收下存量'
               % len(fixed_keys))
     return 0
@@ -451,4 +465,9 @@ def selftest() -> int:
 if __name__ == '__main__':
     if '--selftest' in sys.argv:
         sys.exit(selftest())
-    sys.exit(main(update_baseline='--baseline-update' in sys.argv))
+    # --paths a,b：交付前域内自查（多前缀逗号分隔）。不带该参数＝全仓门禁口径，行为不变。
+    _paths = ()
+    for _i, _a in enumerate(sys.argv):
+        if _a == '--paths' and _i + 1 < len(sys.argv):
+            _paths = tuple(x for x in sys.argv[_i + 1].split(',') if x)
+    sys.exit(main(update_baseline='--baseline-update' in sys.argv, paths=_paths))

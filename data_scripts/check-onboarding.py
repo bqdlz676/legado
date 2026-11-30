@@ -85,15 +85,22 @@ def check_report(path):
     problems = []
     if LEGACY_NOTE in text:
         return []  # 旧报告留档豁免（报告内已明写并进台账）
-    # 取最后一次出现：正文别处顺带提到「守则回执」四个字时（A06 报告实测踩到），
-    # find() 会把散文句当块起点，导致真回执被截断后判「指纹过期」。rfind 对只有一处
-    # 标记的既有报告行为完全不变，属收紧而非放宽（负向用例见 --selftest）。
-    idx = text.rfind('守则回执')
+    # 只认同「独占行首的块标记」（可带 # 与冒号），并在多处时取最后一次。
+    # 为什么不是 find/rfind 直接搜子串：find 会被正文先出现的散文句截断（A06 踩到），
+    # rfind 又会被回执之后的散文复述截断（A08 踩到）——两次都是同一根因：把散文里
+    # 提到的词当块标记。行首匹配把「提到」与「标块」区分开，且对只有一处标记的
+    # 既有报告行为不变；回归用例见 --selftest 的混合样本。
+    import re as _re
+    _marks = [m.start() for m in _re.finditer(r'(?m)^[ \t#>*\-]*守则回执[ \t:：]*$', text)]
+    idx = _marks[-1] if _marks else text.find('守则回执')
     if idx < 0:
         if LEGACY_NOTE in text:
             return []  # 规则上线前交付的旧报告：留档豁免（但必须在台账里挂号）
         return ['缺「守则回执」块']
-    block = '\n'.join(text[idx:].splitlines()[:20]).split('## ')[0]  # 回执块只到下一个二级标题止：否则 ANCHOR-ACK 里的编号行会被当成"逐字引用"误判回源失败
+    # 从标记行的下一行起算（标记行只有标题，不含指纹/引用），再截到下一个二级标题止：
+    # 否则 ANCHOR-ACK 里的编号行会被当成"逐字引用"误判回源失败。
+    _lines = text[idx:].splitlines()
+    block = '\n'.join(_lines[1:21]).split('\n## ')[0]
 
     # 指纹：至少一枚与当前磁盘一致
     fps = dict(re.findall(r'(docs/机制-[^\s；;=]+\.md)\s*=\s*([0-9a-f]{6,})', block))
@@ -243,6 +250,35 @@ def selftest() -> int:
     finally:
         globals()['ROOT'] = saved_root
         shutil.rmtree(mixed, ignore_errors=True)
+
+    # 夹具四（A08 事故回归）：真回执在前部，正文后段散文里又复述了一次「守则回执」四个字。
+    # 为什么必须有：rfind 修法会被后段散文截断（A08 实测），行首标记匹配才能分开。
+    tail = tempfile.mkdtemp(prefix='onboarding-selftest-tail-')
+    try:
+        tdocs = os.path.join(tail, 'docs')
+        os.makedirs(tdocs, exist_ok=True)
+        for rel in RULES.values():
+            shutil.copy(os.path.join(saved_root, rel), os.path.join(tdocs, os.path.basename(rel)))
+        globals()['ROOT'] = tail
+        fpt = sha12('docs/机制-总控必读.md')
+        tlines = ['# 修复-selftest-tail',
+                  '守则回执：',
+                  f'- 指纹：docs/机制-总控必读.md={fpt}',
+                  '- 逐字引用 1：「永远找问题，解决问题，提出问题」（docs/机制-总控必读.md:546）',
+                  '- 逐字引用 2：「规格未覆盖的边界自行判断兜底，不降级、不砍、不允许空白态或崩溃。」（docs/机制-总控必读.md:355）',
+                  '- 逐字引用 3：「改动后先 grep 确认代码真写入，未生效不许编译更不许报完成。」（docs/机制-总控必读.md:278）',
+                  '- 适用条款：B2、C3、F8',
+                  '',
+                  '## 交接',
+                  '本单的守则回执见报告开头，指纹取自当次 --emit。']
+        rel_t = 'docs/修复-selftest-tail.md'
+        open(os.path.join(tail, rel_t), 'w', encoding='utf-8').write('\n'.join(tlines) + '\n')
+        probs_t = check_report(os.path.join(tail, rel_t))
+        assert probs_t == [], f"回执在前+后段复述应 PASS，probs={probs_t}"
+        print('[selftest] 尾部复述样本（回执在前、后段散文复述关键词）PASS 通路 OK')
+    finally:
+        globals()['ROOT'] = saved_root
+        shutil.rmtree(tail, ignore_errors=True)
 
     bad = tempfile.mkdtemp(prefix='onboarding-selftest-')
     try:

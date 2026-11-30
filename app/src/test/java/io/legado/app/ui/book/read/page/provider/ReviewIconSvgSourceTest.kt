@@ -11,7 +11,10 @@ class ReviewIconSvgSourceTest {
     fun `svg icon settings are persisted and exported`() {
         val source = projectFile(
             "src/main/java/io/legado/app/help/config/ReadBookConfig.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(source.contains("var reviewIconSvg: String = \"\""))
         assertTrue(
@@ -37,10 +40,16 @@ class ReviewIconSvgSourceTest {
     fun `provider caches rendered svg and keeps the built in fallback`() {
         val provider = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val column = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/entities/column/ReviewColumn.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(provider.contains("private const val reviewIconPlaceholder = \"{{count}}\""))
         assertTrue(provider.contains("reviewIconCacheMaxBytes = 1024 * 1024"))
@@ -72,7 +81,10 @@ class ReviewIconSvgSourceTest {
     fun `legacy image reviews reuse the native renderer and keep image fallback`() {
         val column = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/entities/column/ImageColumn.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(column.contains("parseImageReviewOption(src, click)"))
         assertTrue(column.contains("takeUnless { textLine.isImage }"))
@@ -86,13 +98,22 @@ class ReviewIconSvgSourceTest {
     fun `settings validate svg and refresh current review columns`() {
         val dialog = projectFile(
             "src/main/java/io/legado/app/ui/book/read/config/BgTextConfigDialog.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val adapter = projectFile(
             "src/main/java/io/legado/app/ui/book/read/config/ReviewIconSvgTemplateAdapter.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val layout = projectFile(
             "src/main/res/layout/dialog_read_bg_text.xml"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(dialog.contains("isValidReviewIconSvg(newSvg)"))
         assertTrue(dialog.contains("ReadBookConfig.durConfig.reviewIconSvgTemplates"))
@@ -117,7 +138,10 @@ class ReviewIconSvgSourceTest {
     fun `svg text parsing keeps the existing bitmap limits`() {
         val source = projectFile(
             "src/main/java/io/legado/app/utils/SvgUtils.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(source.contains("MAX_SVG_TEXT_LENGTH = 512 * 1024"))
         assertTrue(source.contains("fun createBitmapFromSvgText("))

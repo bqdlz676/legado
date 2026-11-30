@@ -13,7 +13,10 @@ class NativeReviewProviderSourceTest {
     fun `failed body content cannot enable review rendering`() {
         val provider = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val readBook = projectFile(
             "src/main/java/io/legado/app/model/ReadBook.kt"
         ).readText().normalizeLines()
@@ -64,13 +67,22 @@ class NativeReviewProviderSourceTest {
     fun `rendering and clicks use the same title offset`() {
         val provider = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val contentView = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val layout = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val refreshBlock = provider.substringAfter(
             "private fun refreshReviewColumns(textChapter: TextChapter?)"
         ).substringBefore("fun getReviewCount(")
@@ -103,7 +115,10 @@ class NativeReviewProviderSourceTest {
     fun `drawing overflow remains inside the screen clip`() {
         val provider = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val layoutBlock = provider.substringAfter("fun upLayout()")
             .substringBefore("private fun setFallbackLayout()")
         val visibleRectBlock = layoutBlock.substringAfter("visibleRect.set(")

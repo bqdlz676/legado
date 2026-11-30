@@ -10,7 +10,10 @@ class ReviewIconColorSourceTest {
     fun `review icon color is persisted and exported`() {
         val source = projectFile(
             "src/main/java/io/legado/app/help/config/ReadBookConfig.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(source.contains("var reviewIconColor: Int = 0"))
         assertTrue(source.contains("get() = config.reviewIconColor"))
@@ -22,7 +25,10 @@ class ReviewIconColorSourceTest {
     fun `provider prefers configured color and keeps theme fallback`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(
             Regex(
@@ -37,13 +43,22 @@ class ReviewIconColorSourceTest {
     fun `color picker uses a unique id and refreshes review rendering`() {
         val dialog = projectFile(
             "src/main/java/io/legado/app/ui/book/read/config/BgTextConfigDialog.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val layout = projectFile(
             "src/main/res/layout/dialog_read_bg_text.xml"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(dialog.contains("const val REVIEW_ICON_COLOR = 124"))
         assertTrue(dialog.contains(".setDialogId(REVIEW_ICON_COLOR)"))
