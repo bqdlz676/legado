@@ -151,7 +151,7 @@ object SheetHostReducer : SheetHostContract {
         )
 
         is SheetHostContract.HostAction.Drag ->
-            if (!state.open) {
+            if (!state.open || action.fraction.isNaN()) { // !open 早退；fraction 为 NaN 的坏帧丢弃，进度保留上一合法值（coerceIn 对 NaN 无效，不入库污染状态）
                 SheetHostContract.ReduceResult(state, consumeBack = false)
             } else {
                 SheetHostContract.ReduceResult(
@@ -199,6 +199,8 @@ object SheetHostReducer : SheetHostContract {
      * 判定式原样沿用 `HalfSheetModel.kt:80-84`，仅阈值常数改为本契约镜像值。
      */
     private fun shouldDismiss(fraction: Float, velocityPxPerSec: Float): Boolean {
+        // NaN 守卫：coerceIn 对 NaN 夹持无效、NaN 与任何值比较恒 false；NaN 视为不可关闭（保守短路 false，不误关，与未打开态早退同口径）。
+        if (fraction.isNaN() || velocityPxPerSec.isNaN()) return false
         val c = SheetHostContract.Contract
         val clamped = fraction.coerceIn(0f, c.MAX_HEIGHT_FRACTION)
         return clamped < c.DISMISS_THRESHOLD ||

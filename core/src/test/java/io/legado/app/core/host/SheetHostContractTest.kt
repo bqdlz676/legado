@@ -189,25 +189,28 @@ class SheetHostContractTest {
     }
 
     // ── NaN / Inf 输入覆盖（Q-734 挂账②）─────────────────────────────────────
-    // 〔缺陷锁现状·标红〕`Float.coerceIn` 内部用 `<` / `>` 比较，而 NaN 与任何值
+    // 〔修复后口径·原锁缺陷〕`Float.coerceIn` 内部用 `<` / `>` 比较，而 NaN 与任何值
     // 比较恒为 false，故 clamp 对 NaN 无效、NaN 原样落进进度；判定式 `NaN < x`
-    // 同样恒 false，导致「永不关闭」的静默失效。以下用例只锁当前实际行为，不美化；
-    // 修复需另派单，本单不改生产件。
+    // 同样恒 false，曾导致「永不关闭」的静默失效。修复后：Drag 分支丢弃 NaN 坏帧不入库，
+    // shouldDismiss 前置 NaN 守卫短路返回 false（视为不可关闭）。以下用例锁修复后正确行为。
 
     @Test
-    fun `非数字占屏比例不被夹持原样进入进度`() {
-        // 〔缺陷〕NaN fraction：coerceIn 两支比较均 false，NaN 原样进入进度字段。
+    fun `非数字占屏比例坏帧被丢弃进度保留上一合法值`() {
+        // 〔修复后行为·原锁缺陷〕NaN fraction：coerceIn 两支比较均 false，无法夹持；
+        // 守卫在 Drag 分支丢弃该坏帧，进度保留上一合法值（openState 的 1f），不把 NaN 入库污染状态。
         val state = openState(listOf("action", "cast"))
         val result = SheetHostReducer.reduce(state, HostAction.Drag(Float.NaN, 0f))
 
-        assertTrue("非数字占屏比例当前原样进入进度", result.next.progress.isNaN())
+        assertEquals("非数字占屏比例坏帧不得入库污染进度", 1f, result.next.progress, 1e-6f)
+        assertTrue("坏帧丢弃后保持展开", result.next.open)
         assertEquals("非数字拖拽槽位原样", listOf("action", "cast"), result.next.contentSlots)
     }
 
     @Test
     fun `非数字进度松手即使快甩也不关闭`() {
-        // 〔缺陷〕progress=NaN 且下甩速度 900 px/s（远超 600 阈值）：判定式两支
-        // 对 NaN 均为 false，结果不关闭——静默永不关闭，本用例锁住该现状待修复单。
+        // 〔修复后行为·原锁缺陷〕progress=NaN 且下甩速度 900 px/s（远超 600 阈值）：
+        // shouldDismiss 前置 NaN 守卫短路返回 false，视为不可关闭；不再依赖「比较恒 false」
+        // 的缺陷成因。未达标回弹全升锚点。
         val nanState = HostState(
             open = true,
             progress = Float.NaN,
@@ -216,18 +219,20 @@ class SheetHostContractTest {
         )
         val result = SheetHostReducer.reduce(nanState, HostAction.Release(900f))
 
-        assertTrue("非数字进度现状下即使快甩也不关闭", result.next.open)
+        assertTrue("非数字进度守卫短路后即使快甩也不关闭", result.next.open)
+        assertEquals("未达标回弹到全升锚点", 1f, result.next.progress, 1e-6f)
     }
 
     @Test
     fun `非数字速度中段松手不关闭`() {
-        // 〔缺陷〕中段高度 0.40f、velocity=NaN：第二支 `NaN > 600f` 为 false，
-        // 判定式不成立，保持展开。锁住现状。
+        // 〔修复后行为·原锁缺陷〕中段高度 0.40f、velocity=NaN：shouldDismiss 前置
+        // NaN 守卫短路返回 false，视为不可关闭，保持展开并回弹全升锚点。
         var state = openState(listOf("shuowen"))
         state = SheetHostReducer.reduce(state, HostAction.Drag(0.40f, 0f)).next
         val result = SheetHostReducer.reduce(state, HostAction.Release(Float.NaN))
 
-        assertTrue("非数字速度现状下不关闭", result.next.open)
+        assertTrue("非数字速度守卫短路后不关闭", result.next.open)
+        assertEquals("未达标回弹到全升锚点", 1f, result.next.progress, 1e-6f)
     }
 
     @Test
