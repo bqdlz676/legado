@@ -75,13 +75,23 @@ def _porcelain_path(line: str) -> str:
 
 
 def changed_reports():
+    """本轮有改动的报告；工作区干净时返回空列表（合法空集，调用方走 EMPTY rc=2 / 无改动通路）。
+    git 不可用/退出码非零时返回 None：异常空集不许吞成"无改动"，由 main() 按 ENV rc=3 判红。"""
     # 必须带 `-c core.quotepath=false`：git 默认把中文路径转义成八进制串（如 `"docs/\344\276..."`），
     # 前缀正则匹配不到真实路径，聚合会把中文未跟踪/修改报告整批漏掉，误报"本轮无报告改动"假绿。
     # `-uall`：未跟踪目录默认会被折叠成 `?? docs/`，文件级条目取不到；逐文件列出才能做前缀匹配（同 55/g65 口径）。
-    out = subprocess.run(["git", "-c", "core.quotepath=false", "status", "--porcelain", "-uall"],
-                         cwd=ROOT,
-                         capture_output=True, text=True,
-                         env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"}).stdout
+    try:
+        proc = subprocess.run(["git", "-c", "core.quotepath=false", "status", "--porcelain", "-uall"],
+                              cwd=ROOT,
+                              capture_output=True, text=True,
+                              env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+    except Exception:
+        # git 未安装/不可执行（FileNotFoundError/PermissionError 等）：兜住异常返回 None，交调用方判 ENV rc=3。
+        return None
+    if proc.returncode != 0:
+        # git 退出码非零：拿不到改动面，验不了；不许按"无改动"静默 PASS。
+        return None
+    out = proc.stdout
     paths = []
     for line in out.splitlines():
         p = _porcelain_path(line)
@@ -289,8 +299,14 @@ def main():
         if '--paths' in sys.argv:
             pref = [x for x in sys.argv[sys.argv.index('--paths') + 1].split(',') if x]
         # 只查工作区未推送/未跟踪的报告（存量历史报告不追溯，见 check_status_words 注释）
+        files = changed_reports()
+        if files is None:
+            # ENV（rc=3）：git status 失败属环境/输入错误——拿不到改动范围，验不了；
+            # 不能在空集上判 PASS，也不许按 EMPTY 放行。
+            print('REPORT-STATUS: FAIL（git status 执行失败，无法判定改动范围）')
+            return 3
         bad = []
-        for p in changed_reports():
+        for p in files:
             if pref and not any(p.startswith(x) or os.path.basename(p) in x for x in pref):
                 continue
             bad += check_status_words(p)
@@ -301,7 +317,15 @@ def main():
             return 1
         print('REPORT-STATUS: PASS（本轮报告的问题条目均带状态词）')
         return 0
-    paths = [a for a in sys.argv[1:] if not a.startswith('-')] or changed_reports()
+    paths = [a for a in sys.argv[1:] if not a.startswith('-')]
+    if not paths:
+        files = changed_reports()
+        if files is None:
+            # ENV（rc=3）：git status 失败属环境/输入错误——拿不到改动范围，验不了；
+            # 不能在空集上判 PASS，也不许按 EMPTY 放行。
+            print('REPORT-FIELDS: FAIL（git status 执行失败，无法判定改动范围）')
+            return 3
+        paths = files
     if not paths:
         # 空集不判 PASS（㊾）：没检出待检报告＝没有可核验对象，不是"合规"；同 ⑲/55 口径报 EMPTY，退出码 2。
         print("EMPTY: 未提供待检报告（空集不判 PASS；聚合口径走 changed_reports）")

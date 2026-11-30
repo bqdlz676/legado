@@ -15,7 +15,7 @@
   python3 data_scripts/check-onboarding.py            # 查本轮新增/改动的报告
   python3 data_scripts/check-onboarding.py --emit     # 打印当前指纹块，派单时贴进任务书
   python3 data_scripts/check-onboarding.py --audit    # 扫历史报告，列老账（不判 FAIL）
-退出码：0 = 合规或无需检查；1 = 有报告缺回执 / 引用回源不到 / 指纹过期。
+退出码：0 = 合规或无需检查；1 = 有报告缺回执 / 引用回源不到 / 指纹过期；3 = ENV（git status 等环境错误，拿不到改动范围，必须记失败）。
 """
 import fnmatch
 import glob

@@ -18,7 +18,7 @@
        - sym 首字母小写（函数/属性形态）→ WARN（可能是未收录构件里的扩展函数，不判死）
        - sym 首字母大写（类/对象/枚举形态）→ FAIL（类不存在，硬事实）
 
-退出码：0 = 无 FAIL（WARN 不计失败）；1 = 有 FAIL。
+退出码：0 = 无 FAIL（WARN 不计失败）；1 = 有 FAIL；3 = ENV（git status 等环境错误，拿不到改动范围）。
 用法：
   python3 data_scripts/check-dependency-symbols.py <kt 文件…>   # 指定文件
   python3 data_scripts/check-dependency-symbols.py             # 只查 git 本轮改动的 kt
