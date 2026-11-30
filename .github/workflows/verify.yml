@@ -756,11 +756,82 @@ jobs:
           if-no-files-found: warn
 
   # ---------- 汇总：needs 全部分片、Rhino 与 slow-bench 独立 job，求和 XML tests= 并硬断言基线 ----------
+  # ---------- core 模块纯 JVM 单测（2026-11-30 新增）----------
+  # 为什么必须有这个 job：core 模块自 2026-11-30 落地以来，CI 只跑 :app:testAppDebugUnitTest，
+  # 从未跑过 :core:testDebugUnitTest —— core/src/test 下 157 条 @Test 全部只被 kotlin 语法 lint 扫过，
+  # 从未编译也从未运行。这意味着所有 core 契约的「测试真值」在 CI 里是空集，全绿只证明 main 编译通过。
+  # 为什么不并入 test-shard：Discover 按 app 测试类切分并产出 manifest.json，Aggregate 会硬断言
+  # 「报告里的类必须在 manifest 内」；把 core XML 下进 results/ 会直接判红。故独立 job、自断言、不产 artifact。
+  # 隔离口径：aggregate 的 needs 挂本 job，core 红时整链失败（不会被跳过掩盖）。
+  core-unit-tests:
+    name: Core unit tests (pure JVM)
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    needs: [classify-paths]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流（说明见 test-shard 同名步骤）。
+      - name: Set up JDK 21 (preinstalled, no network)
+        run: |
+          set -euo pipefail
+          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
+            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
+              echo "$H/bin" >> "$GITHUB_PATH"
+              "$H/bin/java" -version 2>&1 | head -3
+              echo "using preinstalled JDK21 at $H"
+              exit 0
+            fi
+          done
+          echo "::error::runner 未预装 JDK21，本 job 不做联网回退（避免与分片抢 Adoptium 配额）"; exit 1
+
+      - name: Cache Gradle wrapper and modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-core-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          restore-keys: |
+            gradle-core-
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+
+      # 只跑 core 模块的单测；不带 --tests，跑该源集全部测试类。
+      - name: Run core module unit tests
+        run: |
+          set -uo pipefail
+          ./gradlew :core:testDebugUnitTest --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-core-test.log
+          exit "${PIPESTATUS[0]}"
+
+      # 硬断言：core 测试必须真的跑出结果（total>0）且零失败零跳过，防「0 条也算绿」的假绿。
+      - name: Assert core test results
+        run: python3 data_scripts/assert-core-tests.py
+
+      - name: Dump core failure diagnostics
+        if: failure()
+        run: |
+          {
+            echo "### core-unit-tests 失败诊断"
+            echo "- XML 数: $(ls core/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)"
+            echo '```text'
+            grep -E 'FAILED|error:|Exception|No tests found|Could not|FAILURE|BUILD' gradle-core-test.log 2>/dev/null | head -40 || true
+            echo '--- tail 40 ---'
+            tail -40 gradle-core-test.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   test-aggregate:
     name: Aggregate & assert test totals
     # 车道闸：仅码变车道执行基线总数硬断言；非码变车道本 job 跳过，结论由 lane-summary 给出。
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
-    needs: [classify-paths, discover, test-shard, rhino-eval-tests, slow-bench-tests]
+    needs: [classify-paths, discover, test-shard, rhino-eval-tests, slow-bench-tests, core-unit-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -977,13 +1048,19 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run all module unit tests and benches (baseline full)
-        run: ./gradlew testAppDebugUnitTest --no-daemon --build-cache --stacktrace
+        run: ./gradlew testAppDebugUnitTest :core:testDebugUnitTest --no-daemon --build-cache --stacktrace
+
+      # 基线全量车道同样必须覆盖 core：此前只有 :app:，core 157 条测试在基线里也是漏跑。
+      - name: Assert core test results (baseline lane)
+        run: python3 data_scripts/assert-core-tests.py
 
       - name: Upload baseline JUnit XML results
         uses: actions/upload-artifact@v4
         with:
           name: test-results-baseline
-          path: app/build/test-results/testAppDebugUnitTest/*.xml
+          path: |
+            app/build/test-results/testAppDebugUnitTest/*.xml
+            core/build/test-results/testDebugUnitTest/*.xml
           if-no-files-found: warn
 
   # ---------- 门禁报告（第一批：A 组机制自洽 + B 组台账/文档对账，只报告不阻断）----------
