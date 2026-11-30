@@ -17,6 +17,13 @@ import io.legado.app.core.port.FontSourcePort
  *
  * 边界：本策略不构造平台句柄（Typeface / FontFamily 归视觉侧），构造缝以 `(ByteArray) -> Any?`
  * 接入，返回空即判构造失败；不持有目录名、阈值数值、颜色字号等外观与装配常量。
+ *
+ * 〔写法口径·勿回退〕`LoadFailed` 是嵌套在 [FontLoadOutcome] 内的二级分型，Kotlin **不把
+ * 接口内嵌套类型带进外层 / 实现体作用域**：厂外引用三条失败态必须写全限定名
+ * `FontLoadOutcome.LoadFailed.SizeUnreadable` / `FontLoadOutcome.LoadFailed.BytesUnreadable`
+ * / `FontLoadOutcome.LoadFailed.HandleConstructionFailed`；漏掉 `LoadFailed` 这一层、
+ * 或用 typealias 走别名再点分型，都会 Unresolved（本仓已两次踩坑，
+ * 口径同 `core/src/main/java/io/legado/app/core/host/ReadingHost.kt` 末尾注释）。
  */
 object FontLoadPolicy {
 
@@ -65,7 +72,7 @@ object FontLoadPolicy {
         constructHandle: (ByteArray) -> Any?,
     ): FontLoadOutcome {
         val bytes = source.sizeOf(identity)
-            ?: return FontLoadOutcome.SizeUnreadable(identity)
+            ?: return FontLoadOutcome.LoadFailed.SizeUnreadable(identity)
 
         when (val verdict = judgeBudget(bytes, budgetBytes)) {
             is BudgetVerdict.ExceedsBudget ->
@@ -78,10 +85,10 @@ object FontLoadPolicy {
         }
 
         val payload = source.bytesOf(identity)
-            ?: return FontLoadOutcome.BytesUnreadable(identity)
+            ?: return FontLoadOutcome.LoadFailed.BytesUnreadable(identity)
 
         val handle = constructHandle(payload)
-            ?: return FontLoadOutcome.HandleConstructionFailed(identity)
+            ?: return FontLoadOutcome.LoadFailed.HandleConstructionFailed(identity)
 
         return FontLoadOutcome.Ready(
             identity = identity,
