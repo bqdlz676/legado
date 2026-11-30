@@ -17,7 +17,9 @@ class BookSourceEditLayoutTest {
 
     @Test
     fun `options use a compact card with one accessible header`() {
-        val screen = File(repositoryRoot, SCREEN_PATH).readText()
+        val screen = File(repositoryRoot, SCREEN_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         // 选项面板仍是单张圆角卡片，不引第三方 Material 卡片壳。
         assertTrue(screen.contains("clip(RoundedCornerShape(ComponentTokens.cardRadius))"))
@@ -39,7 +41,9 @@ class BookSourceEditLayoutTest {
 
     @Test
     fun `type and six existing switches start inside collapsed content`() {
-        val screen = File(repositoryRoot, SCREEN_PATH).readText()
+        val screen = File(repositoryRoot, SCREEN_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         // 面板初始收起（旧 XML options_content visibility=gone 的 Compose 对应物）。
         assertTrue(screen.contains("var optionsExpanded by remember { mutableStateOf(false) }"))
@@ -64,8 +68,12 @@ class BookSourceEditLayoutTest {
 
     @Test
     fun `activity refreshes summary and keeps every source option mapping`() {
-        val viewModel = File(repositoryRoot, VIEW_MODEL_PATH).readText()
-        val screen = File(repositoryRoot, SCREEN_PATH).readText()
+        val viewModel = File(repositoryRoot, VIEW_MODEL_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val screen = File(repositoryRoot, SCREEN_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         // 装配方向：类型下标 → BookSourceType（旧 getSource 映射的新落点）。
         listOf(
@@ -142,7 +150,9 @@ class BookSourceEditLayoutTest {
 
         // 书源侧已改为 Compose 列表，无 ViewHolder 复用；超长文本内联不可编辑的兜底收口到
         // EditSafety 阈值，超过阈值才走全屏编辑器文件传输（旧适配器安全态关注点的新落点）。
-        val activity = File(repositoryRoot, ACTIVITY_PATH).readText()
+        val activity = File(repositoryRoot, ACTIVITY_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(activity.contains("EditSafety.MAX_INLINE_TEXT_LENGTH"))
         assertTrue(activity.contains("CodeTextTransfer.write(this, it)"))
         assertTrue(activity.contains("CodeTextTransfer.delete(this, textPath)"))
@@ -151,7 +161,9 @@ class BookSourceEditLayoutTest {
     @Test
     fun `large source fields use file transport for full editor`() {
         listOf(ACTIVITY_PATH, RSS_ACTIVITY_PATH).forEach { path ->
-            val source = File(repositoryRoot, path).readText()
+            val source = File(repositoryRoot, path).readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
 
             assertTrue(
                 "$path must opt into file transport",
@@ -175,8 +187,12 @@ class BookSourceEditLayoutTest {
 
     @Test
     fun `source editor keeps the caret visible after selection and layout changes`() {
-        val codeView = File(repositoryRoot, CODE_VIEW_PATH).readText()
-        val layoutManager = File(repositoryRoot, LAYOUT_MANAGER_PATH).readText()
+        val codeView = File(repositoryRoot, CODE_VIEW_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val layoutManager = File(repositoryRoot, LAYOUT_MANAGER_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         // CodeView 光标可见性机制原样保留（旧 initView 聚焦接线随旧 RecyclerView 壳拆除，不再断言）。
         assertTrue(codeView.contains("override fun onSelectionChanged(selStart: Int, selEnd: Int)"))
@@ -203,7 +219,11 @@ class BookSourceEditLayoutTest {
     @Test
     fun `ported panel stays independent from legadoT theme stack`() {
         val source = listOf(SCREEN_PATH, VIEW_MODEL_PATH, ACTIVITY_PATH)
-            .joinToString("\n") { File(repositoryRoot, it).readText() }
+            .joinToString("\n") {
+                File(repositoryRoot, it).readText().lines()
+                    .filterNot { line -> line.trimStart().startsWith("*") || line.trimStart().startsWith("//") }
+                    .joinToString("\n")
+            }
 
         listOf(
             "Widget.Material3",
@@ -219,17 +239,23 @@ class BookSourceEditLayoutTest {
     @Test
     fun `source and auto task editors share main field tab navigation`() {
         // 书源编辑：Compose 标签页由 EditTab 枚举驱动。
-        val screen = File(repositoryRoot, SCREEN_PATH).readText()
+        val screen = File(repositoryRoot, SCREEN_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(screen.contains("TabRow(activeTab = activeTab"))
         assertTrue(screen.contains("EditTab.entries.forEach"))
 
         // RSS 编辑仍是旧壳，字段导航接线保留。
-        val rssActivity = File(repositoryRoot, RSS_ACTIVITY_PATH).readText()
+        val rssActivity = File(repositoryRoot, RSS_ACTIVITY_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(rssActivity.contains("binding.fieldNav.bindFieldNavigation(binding.recyclerView)"))
         assertTrue(rssActivity.contains("binding.fieldNav.setFieldLabels(entities.map { it.hint })"))
 
         // 字段导航辅助函数（RecyclerView 与 NestedScrollView 两条同步路径）保留。
-        val helper = File(repositoryRoot, FIELD_NAVIGATION_PATH).readText()
+        val helper = File(repositoryRoot, FIELD_NAVIGATION_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(helper.contains("recyclerView.scrollState == RecyclerView.SCROLL_STATE_IDLE"))
         assertTrue(helper.contains("spanSizeLookup.getSpanIndex"))
         assertTrue(helper.contains("scrollView.scrollTo(0, field.top)"))

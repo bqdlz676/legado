@@ -15,7 +15,9 @@ class BookSourceViewModelGroupContractTest {
 
     private val source by lazy {
         projectFile("src/main/java/io/legado/app/ui/book/source/manage/SourceManageViewModel.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .replace("\r\n", "\n")
             .replace(Regex("\\s+"), " ")
     }

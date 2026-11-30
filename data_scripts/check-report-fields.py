@@ -89,7 +89,7 @@ def changed_reports():
         p = os.path.normpath(p.replace("\\", "/")) if p else p
         if is_fixture(p):
             continue
-        if re.match(r"docs/(修复|验收|组装|分析)-.*\.md$", p) and not only_backfill(p):
+        if re.match(r"docs/(修复|验收|组装|分析|实现)-.*\.md$", p) and not only_backfill(p):
             paths.append(p)
     return paths
 

@@ -121,10 +121,14 @@ class JsSourceDirectDebugTest {
 
     @Test
     fun `source editor wires hidden optional action and persisted flow state`() {
-        val codeEditorMenu = projectFile("app/src/main/res/menu/code_edit_activity.xml").readText()
+        val codeEditorMenu = projectFile("app/src/main/res/menu/code_edit_activity.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val sourceEditor = projectFile(
             "app/src/main/java/io/legado/app/ui/book/source/edit/JsSourceEditActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val debugLauncher = sourceEditor.indexOf("private val debugResult")
         val editorLauncher = sourceEditor.indexOf("private val editorResult")
         val loginLauncher = sourceEditor.indexOf("private val loginResult")
