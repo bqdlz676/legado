@@ -34,13 +34,20 @@ class BookshelfManageOrderTest {
 
     @Test
     fun `bookshelf drag writes only shelf order fields`() {
-        val dao = projectFile("src/main/java/io/legado/app/data/dao/BookDao.kt").readText()
+        val dao = projectFile("src/main/java/io/legado/app/data/dao/BookDao.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val adapter = projectFile(
             "src/main/java/io/legado/app/ui/book/manage/BookAdapter.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/book/manage/BookshelfManageViewModel.kt"
-        ).readText().substringAfter("fun updateBookOrder").substringBefore("fun deleteBook")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .substringAfter("fun updateBookOrder").substringBefore("fun deleteBook")
 
         assertTrue(
             dao.contains(

@@ -67,7 +67,9 @@ class BookInfoEditLayoutTest {
     fun `introduction is visibly multiline and layout uses logical spacing`() {
         val document = parse(LAYOUT_PATH)
         val introduction = document.elementById("tie_book_intro")
-        val source = File(repositoryRoot, LAYOUT_PATH).readText()
+        val source = File(repositoryRoot, LAYOUT_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertEquals("4", introduction.androidAttribute("minLines"))
         assertEquals("top|start", introduction.androidAttribute("gravity"))

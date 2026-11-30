@@ -9,13 +9,19 @@ class BookGroupCreationLimitContractTest {
     @Test
     fun `only 63 positive group ids can be created`() {
         val daoSource = projectFile("src/main/java/io/legado/app/data/dao/BookGroupDao.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val manageSource = projectFile(
             "src/main/java/io/legado/app/ui/book/group/GroupManageDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val editSource = projectFile(
             "src/main/java/io/legado/app/ui/book/group/GroupEditDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(
             daoSource.contains(

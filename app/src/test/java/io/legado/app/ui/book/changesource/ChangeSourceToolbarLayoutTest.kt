@@ -12,7 +12,9 @@ class ChangeSourceToolbarLayoutTest {
             "dialog_book_change_source.xml",
             "dialog_chapter_change_source.xml",
         ).forEach { name ->
-            val source = projectFile("src/main/res/layout/$name").readText()
+            val source = projectFile("src/main/res/layout/$name").readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
             assertTrue(
                 "$name must reserve the action end inset",
                 source.contains("app:contentInsetEndWithActions=\"16dp\"")

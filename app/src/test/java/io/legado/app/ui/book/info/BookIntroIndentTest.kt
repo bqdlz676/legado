@@ -32,7 +32,9 @@ class BookIntroIndentTest {
         val source = File(
             repositoryRoot,
             "app/src/main/java/io/legado/app/ui/book/info/BookInfoActivity.kt",
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("setPlainBookIntro(tvIntro, intro)"))
         assertTrue(source.contains("LeadingMarginSpan.Standard(indentWidth, 0)"))

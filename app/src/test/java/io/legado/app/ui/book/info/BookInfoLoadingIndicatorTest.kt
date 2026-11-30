@@ -87,7 +87,9 @@ class BookInfoLoadingIndicatorTest {
 
     @Test
     fun `activity uses the auto loading color and both web requests are tracked`() {
-        val activity = projectFile(ACTIVITY_PATH).readText()
+        val activity = projectFile(ACTIVITY_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val viewModel = projectFile(VIEW_MODEL_PATH).readText()
 
         assertTrue(activity.contains("refreshProgressBar.secondColor = accentColor"))
@@ -135,7 +137,9 @@ class BookInfoLoadingIndicatorTest {
         val loadChapter = bookInfoViewModel
             .substringAfter("fun loadChapter(")
             .substringBefore("fun loadGroup(")
-        val mainViewModel = projectFile(MAIN_VIEW_MODEL_PATH).readText()
+        val mainViewModel = projectFile(MAIN_VIEW_MODEL_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val normalBookRefresh = loadBookInfo
             .substringAfter("if (it.isWebFile) {")
             .substringAfter("} else {")

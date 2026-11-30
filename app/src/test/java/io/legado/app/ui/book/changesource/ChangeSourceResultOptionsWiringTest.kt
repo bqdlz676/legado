@@ -9,12 +9,16 @@ class ChangeSourceResultOptionsWiringTest {
 
     @Test
     fun `both change source dialogs share result option controls`() {
-        val menu = projectFile("src/main/res/menu/change_source.xml").readText()
+        val menu = projectFile("src/main/res/menu/change_source.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(menu.contains("@+id/menu_sort_respond_time"))
         assertTrue(menu.contains("@+id/menu_word_count_filter"))
 
         DIALOGS.forEach { path ->
-            val source = projectFile(path).readText()
+            val source = projectFile(path).readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
             assertTrue(path, source.contains("R.id.menu_sort_respond_time"))
             assertTrue(path, source.contains("R.id.menu_word_count_filter"))
             assertTrue(path, source.contains("syncChangeSourceResultOptions()"))
@@ -24,7 +28,9 @@ class ChangeSourceResultOptionsWiringTest {
 
     @Test
     fun `display and automatic source selection use the same result policy`() {
-        val source = projectFile(VIEW_MODEL).readText()
+        val source = projectFile(VIEW_MODEL).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("ChangeSourceResultOptions.apply("))
         assertTrue(source.contains("currentResults().forEach"))
@@ -32,8 +38,12 @@ class ChangeSourceResultOptionsWiringTest {
 
     @Test
     fun `only chapter source results pin the current book`() {
-        val bookViewModel = projectFile(VIEW_MODEL).readText()
-        val chapterViewModel = projectFile(CHAPTER_VIEW_MODEL).readText()
+        val bookViewModel = projectFile(VIEW_MODEL).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val chapterViewModel = projectFile(CHAPTER_VIEW_MODEL).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(bookViewModel.contains("protected open val pinCurrentSource = false"))
         assertTrue(
@@ -47,7 +57,9 @@ class ChangeSourceResultOptionsWiringTest {
     @Test
     fun `both adapters refresh measured result fields`() {
         ADAPTERS.forEach { path ->
-            val source = projectFile(path).readText()
+            val source = projectFile(path).readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
             assertTrue(path, source.contains("oldItem.chapterWordCountText == newItem.chapterWordCountText"))
             assertTrue(path, source.contains("oldItem.respondTime == newItem.respondTime"))
         }
@@ -55,8 +67,12 @@ class ChangeSourceResultOptionsWiringTest {
 
     @Test
     fun `result options reuse cached searches without changing the base preference`() {
-        val viewModel = projectFile(VIEW_MODEL).readText()
-        val appConfig = projectFile(APP_CONFIG).readText()
+        val viewModel = projectFile(VIEW_MODEL).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val appConfig = projectFile(APP_CONFIG).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(viewModel.contains("AppConfig.changeSourceLoadWordCount -> startRefreshList(true)"))
         assertTrue(viewModel.contains("operationState.reserveMeasurementRefresh("))

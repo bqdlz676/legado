@@ -37,7 +37,9 @@ class ExplorePaginationStateTest {
     fun `page picker starts selected page explicitly`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/book/explore/ExploreShowActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val skip = source.indexOf("viewModel.skipPage(it)")
         val stopTop = source.indexOf("loadMoreViewTop.stopLoad()", skip)
         val startBottom = source.indexOf("loadMoreView.hasMore()", stopTop)
