@@ -134,6 +134,21 @@ class SheetHostContractTest {
     }
 
     @Test
+    fun `展开但降级不可关时拖到底松手仍不关闭`() {
+        // 依据：SheetHostContract.kt:33 —— closable「加载 / 禁用等降级态不可由拖拽/返回键关掉」。
+        // 补于 Q-755 X-1：此前 Release 分支未校验 closable，拖到底松手会把降级态关掉。
+        val slots = listOf("action", "cast")
+        var state = HostState(open = true, progress = 1f, closable = false, contentSlots = slots)
+        state = SheetHostReducer.reduce(state, HostAction.Drag(0.05f, 0f)).next
+        val result = SheetHostReducer.reduce(state, HostAction.Release(0f))
+
+        assertTrue("降级不可关态：拖到底松手不得关闭", result.next.open)
+        assertEquals("回弹全升锚点", 1f, result.next.progress, 1e-6f)
+        assertFalse("closable 标志原样保留", result.next.closable)
+        assertEquals("槽位不重排不丢失", slots, result.next.contentSlots)
+    }
+
+    @Test
     fun `不可关闭态返回键不吞并且状态原样`() {
         // closable=false 分支：展开但降级不可关时 BackPressed 不吞并，状态原样交还宿主。
         val slots = listOf("action", "timeline")

@@ -171,7 +171,10 @@ object SheetHostReducer : SheetHostContract {
         is SheetHostContract.HostAction.Release ->
             if (!state.open) {
                 SheetHostContract.ReduceResult(state, consumeBack = false)
-            } else if (shouldDismiss(state.progress, action.velocityPxPerSec)) {
+            } else if (state.closable && shouldDismiss(state.progress, action.velocityPxPerSec)) {
+                // closable=false（加载/禁用等降级态）：KDoc :33 明写「不可由拖拽/返回键关掉」。
+                // 此前 Release 分支未校验 closable，只有 BackPressed 校验，导致降级态拖到底松手会关掉——
+                // 与契约冲突（Q-755 X-1）。dragOffset 跟手照旧，只是松手不落地关闭、回弹全升。
                 SheetHostContract.ReduceResult(
                     next = state.copy(open = false, progress = 0f),
                     consumeBack = false,
