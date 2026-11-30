@@ -10,7 +10,9 @@ class AudioOfflineCachePlaybackTest {
     fun `playback checks persistent cache before consuming preloaded url`() {
         val source = projectFile(
             "src/main/java/io/legado/app/model/AudioPlay.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val loadBody = source.substringAfter("private fun loadPlayUrl()")
             .substringBefore("private fun loadRemotePlayUrl(")
 
@@ -26,14 +28,18 @@ class AudioOfflineCachePlaybackTest {
     fun `media cache supports content uri upstream data sources`() {
         val source = projectFile(
             "src/main/java/io/legado/app/help/exoplayer/ExoPlayerHelper.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("DefaultDataSource.Factory(appCtx, okhttpDataFactory)"))
         assertTrue(source.contains("setUpstreamDataSourceFactory(defaultDataSourceFactory)"))
 
         val serviceSource = projectFile(
             "src/main/java/io/legado/app/service/AudioPlayService.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(serviceSource.contains("requestUrl = AudioPlay.durMediaUrl"))
         assertTrue(serviceSource.contains("localMediaItem(requestUrl) ?: analyzeUrl.getMediaItem()"))
         assertTrue(serviceSource.contains("url.startsWith(\"content://\", true)"))
@@ -43,7 +49,9 @@ class AudioOfflineCachePlaybackTest {
     fun `persistent cache requires a completed sidecar marker`() {
         val source = projectFile(
             "src/main/java/io/legado/app/help/audio/AudioCacheManager.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("private const val COMPLETE_SUFFIX = \".complete\""))
         assertTrue(source.contains("createCompleteMarker(folder, installedFile, playUrl)"))
@@ -57,7 +65,9 @@ class AudioOfflineCachePlaybackTest {
     fun `cache events from an old folder do not update the current toc`() {
         val activitySource = projectFile(
             "src/main/java/io/legado/app/ui/book/audio/AudioPlayActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val selectionBody = activitySource.substringAfter("if (available) {")
             .substringBefore("pendingAudioCacheAction = null")
         assertTrue(
@@ -67,7 +77,9 @@ class AudioOfflineCachePlaybackTest {
 
         val tocSource = projectFile(
             "src/main/java/io/legado/app/ui/book/toc/ChapterListFragment.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(
             tocSource.contains("if (event.treeUri != AppConfig.audioCacheTreeUri)")
         )
@@ -79,7 +91,9 @@ class AudioOfflineCachePlaybackTest {
     fun `broken persistent cache retries before reporting a terminal error`() {
         val source = projectFile(
             "src/main/java/io/legado/app/service/AudioPlayService.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val errorBody = source.substringAfter("private fun handlePlayerError")
             .substringBefore("private fun setTimer")
 
@@ -90,7 +104,9 @@ class AudioOfflineCachePlaybackTest {
 
         val playSource = projectFile(
             "src/main/java/io/legado/app/model/AudioPlay.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val retryBody = playSource.substringAfter("fun retryAfterCachedPlaybackError")
             .substringBefore("private fun findNextPlayableChapter")
         assertTrue(retryBody.contains("val cachedKey = playingCacheKey ?: return false"))

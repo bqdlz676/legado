@@ -36,10 +36,14 @@ class AudioSkipPolicyTest {
     fun serviceDefersIntroAndRejectsStaleChapterCallbacks() {
         val source = projectFile(
             "src/main/java/io/legado/app/service/AudioPlayService.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val audioPlay = projectFile(
             "src/main/java/io/legado/app/model/AudioPlay.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val play = source.substringAfter("private fun play(")
             .substringBefore("private fun localMediaItem")
         val resume = source.substringAfter("private fun resume()")

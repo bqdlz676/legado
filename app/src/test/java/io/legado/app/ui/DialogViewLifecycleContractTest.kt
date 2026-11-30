@@ -199,7 +199,9 @@ class DialogViewLifecycleContractTest {
     @Test
     fun `text dialog search is help only and rejects stale posted scrolls`() {
         val source = source("widget/dialog/TextDialog.kt")
-        val layout = projectFile("src/main/res/layout/dialog_text_view.xml").readText()
+        val layout = projectFile("src/main/res/layout/dialog_text_view.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val markdownSetup = source.section(
             "Mode.MD.name -> {",
             "viewLifecycleOwner.lifecycleScope.launch",

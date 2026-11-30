@@ -80,7 +80,9 @@ class ReadBookHighlightIsolationTest {
 
     @Test
     fun `automatic matching validates async result ownership before caching`() {
-        val source = projectFile("src/main/java/io/legado/app/model/ReadBook.kt").readText()
+        val source = projectFile("src/main/java/io/legado/app/model/ReadBook.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("launch(Default, start = CoroutineStart.LAZY)"))
         assertTrue(source.contains("highlightRulesVersion != version"))
@@ -96,7 +98,9 @@ class ReadBookHighlightIsolationTest {
 
     @Test
     fun `completed layouts always trigger automatic matching`() {
-        val source = projectFile("src/main/java/io/legado/app/model/ReadBook.kt").readText()
+        val source = projectFile("src/main/java/io/legado/app/model/ReadBook.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val observer = source.substringAfter("private fun observeHighlightRuleLayout")
             .substringBefore("private fun invalidateHighlightRuleMatches")
 
@@ -109,7 +113,9 @@ class ReadBookHighlightIsolationTest {
 
     @Test
     fun `chapter navigation cancels matching for evicted chapters`() {
-        val source = projectFile("src/main/java/io/legado/app/model/ReadBook.kt").readText()
+        val source = projectFile("src/main/java/io/legado/app/model/ReadBook.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val next = source.substringAfter("fun moveToNextChapter(")
             .substringBefore("suspend fun moveToNextChapterAwait(")
         val nextAwait = source.substringAfter("suspend fun moveToNextChapterAwait(")

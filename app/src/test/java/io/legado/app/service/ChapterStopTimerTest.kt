@@ -68,9 +68,15 @@ class ChapterStopTimerTest {
     fun notificationTimerButtonsAndDialogUseSharedPreference() {
         val root = listOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
-        val audio = File(root, "io/legado/app/service/AudioPlayService.kt").readText()
-        val readAloud = File(root, "io/legado/app/service/BaseReadAloudService.kt").readText()
-        val dialog = File(root, "io/legado/app/ui/widget/dialog/SleepTimerDialog.kt").readText()
+        val audio = File(root, "io/legado/app/service/AudioPlayService.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val readAloud = File(root, "io/legado/app/service/BaseReadAloudService.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val dialog = File(root, "io/legado/app/ui/widget/dialog/SleepTimerDialog.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val incrementCall = "timeMinute, chapterToStop, AppConfig.sleepTimerPreferChapter"
 
         assertTrue(audio.contains(incrementCall))
@@ -83,8 +89,12 @@ class ChapterStopTimerTest {
     fun onlyNaturalReadAloudTransitionsConsumeChapterCount() {
         val root = listOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
-        val base = File(root, "io/legado/app/service/BaseReadAloudService.kt").readText()
-        val http = File(root, "io/legado/app/service/HttpReadAloudService.kt").readText()
+        val base = File(root, "io/legado/app/service/BaseReadAloudService.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val http = File(root, "io/legado/app/service/HttpReadAloudService.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val tts = File(root, "io/legado/app/service/TTSReadAloudService.kt").readText()
 
         assertTrue(base.contains("IntentAction.next -> nextChapter()"))

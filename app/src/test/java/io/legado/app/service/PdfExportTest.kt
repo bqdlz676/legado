@@ -135,11 +135,19 @@ class PdfExportTest {
     fun `pdf export stays wired to the cache screen and closes documents`() {
         val service = projectFile(
             "src/main/java/io/legado/app/service/ExportBookService.kt"
-        ).readText().replace("\r\n", "\n")
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/cache/CacheActivity.kt"
-        ).readText().replace("\r\n", "\n")
-        val webDav = projectFile("src/main/java/io/legado/app/help/AppWebDav.kt").readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .replace("\r\n", "\n")
+        val webDav = projectFile("src/main/java/io/legado/app/help/AppWebDav.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val exportPdf = service.substringAfter("private suspend fun exportPdf(fileDoc")
             .substringBefore("private fun decodePdfBitmap")
 

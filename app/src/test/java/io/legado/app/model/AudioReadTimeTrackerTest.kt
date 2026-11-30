@@ -74,7 +74,9 @@ class AudioReadTimeTrackerTest {
     fun `service records only actual playing state`() {
         val source = projectFile(
             "src/main/java/io/legado/app/service/AudioPlayService.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val callback = source.substringAfter("private fun handleIsPlayingChanged(")
             .substringBefore("override fun onSharedPreferenceChanged")
             .replace(Regex("\\s+"), " ")
@@ -96,20 +98,26 @@ class AudioReadTimeTrackerTest {
         )
 
         val model = projectFile("src/main/java/io/legado/app/model/AudioPlay.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .replace(Regex("\\s+"), " ")
         assertTrue(model.contains("@Synchronized fun upReadTime()"))
         assertTrue(model.contains("executor.execute { record.saveWithCover(snapshotBook, elapsed) }"))
 
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/book/audio/AudioPlayViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(viewModel.contains("AudioPlay.replaceBook(book)"))
     }
 
     @Test
     fun `generation invalidation settles old playback before stopping the player`() {
-        val model = projectFile("src/main/java/io/legado/app/model/AudioPlay.kt").readText()
+        val model = projectFile("src/main/java/io/legado/app/model/AudioPlay.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val stopRequest = model.substringAfter("private fun stopPlayAndGetGeneration()")
             .substringBefore("fun stopPlay()")
         val stopAction = stopRequest.indexOf("IntentAction.stopPlay")
@@ -117,7 +125,9 @@ class AudioReadTimeTrackerTest {
 
         val service = projectFile(
             "src/main/java/io/legado/app/service/AudioPlayService.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val stopBranch = service.substringAfter("IntentAction.stopPlay -> {")
             .substringBefore("IntentAction.pause ->")
         val clearPlaying = stopBranch.indexOf("isPlaying = false")
