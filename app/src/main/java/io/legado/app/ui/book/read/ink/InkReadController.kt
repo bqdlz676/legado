@@ -11,7 +11,9 @@ import androidx.compose.ui.geometry.Rect
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
+import io.legado.app.help.bubble.BubbleKind
 import io.legado.app.help.bubble.BubbleResolver
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.config.AppConfig
 import io.legado.app.model.ReadBook
@@ -282,17 +284,42 @@ class InkReadController(
         val chapterUrl = ReadBook.curTextChapter?.chapter?.url.orEmpty()
         val cacheKey = "$chapterUrl:${engine?.currentPage?.pageIndex ?: 0}:${hit.paragraphText}:${hit.pos}"
         val cached = bubbleCache[cacheKey]
-        if (cached != null) {
-            bubbleContent = cached
-            return
-        }
-
-        val content = runCatching {
+        val content = cached ?: runCatching {
             BubbleResolver.resolve(hit.paragraphText, hit.pos, ContextAnchor)
         }.getOrNull()
         // Resolver 内部由 Missing 兜底、正常不返回 null；极端兜底为空则关闭气泡，不出空气泡。
-        if (content != null) bubbleCache[cacheKey] = content
+        if (cached == null && content != null) bubbleCache[cacheKey] = content
         bubbleContent = content
+        // 人物命中即登记出场（复用 Resolver 已识别结果，不另做全量扫描）；非人物 / 未命中档案静默跳过。
+        content?.let { registerAppearance(it, hit) }
+    }
+
+    /**
+     * 人物气泡命中 → 登记一条整本出场记录（Q-763）。
+     * 书 / 章上下文取自状态源 [ReadBook]；personId 以冻结动作 [Action.OpenPerson] 携带的主键为准，
+     * 为空说明档案未命中，按兜底边界跳过，不凭姓名猜身份造主键。
+     */
+    private fun registerAppearance(content: BubbleContent, hit: CharHit) {
+        if (content.kind != BubbleKind.PERSON) return
+        val openPerson = content.actions.firstOrNull { it is Action.OpenPerson } as? Action.OpenPerson
+            ?: return
+        val personId = openPerson.personId?.takeIf { it.isNotBlank() } ?: return
+        val book = ReadBook.book ?: return
+        val chapter = ReadBook.curTextChapter
+        val line = hit.paragraphText
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .let {
+                if (it.length > APPEARANCE_LINE_MAX) it.take(APPEARANCE_LINE_MAX - 1) + "…" else it
+            }
+        AppearanceStore.record(
+            personId = personId,
+            bookId = book.bookUrl,
+            chapterId = chapter?.chapter?.url.orEmpty(),
+            order = ReadBook.durChapterIndex,
+            chapterTitle = chapter?.title.orEmpty(),
+            line = line,
+        )
     }
 
     override fun dismissBubble() {
@@ -453,6 +480,9 @@ class InkReadController(
 
         /** 气泡解析结果缓存条数（够一章反复点按）。 */
         const val BUBBLE_CACHE_MAX = 32
+
+        /** 出场记录段落摘要上限（对齐 PersonDirectory.trimLine 的 46 字口径）。 */
+        const val APPEARANCE_LINE_MAX = 46
 
         /**
          * 「禁用返回键」偏好原始键名，与旧壳 pref_config_read.xml 及 ReadBookActivity:631

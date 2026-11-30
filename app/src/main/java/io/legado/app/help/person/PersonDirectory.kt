@@ -127,7 +127,8 @@ internal object PersonDirectory {
 
     // ---- D2 回填：整本出场持久化表 ----
 
-    /** 出场记录（按书、章序号排序）；无出场返回空列表。 */
+    /** 出场记录（按书、章序号排序）；无出场返回空列表。锁内排序生成新列表，不暴露内部 MutableList。 */
+    @Synchronized
     fun appearancesOf(raw: String): List<AppearanceRecord> {
         val id = profileOf(raw)?.personId ?: normalize(raw)
         if (id.isEmpty()) return emptyList()
@@ -136,7 +137,8 @@ internal object PersonDirectory {
             .orEmpty()
     }
 
-    /** 首次出场 → 关键事迹 → 末次出场一句话摘要；无出场返回「未收录」。 */
+    /** 首次出场 → 关键事迹 → 末次出场一句话摘要；无出场返回「未收录」。内部调 [appearancesOf] 属同线程 monitor 重入，JVM 允许。 */
+    @Synchronized
     fun appearanceSummary(raw: String): String {
         val list = appearancesOf(raw)
         if (list.isEmpty()) return "未收录"
@@ -156,9 +158,11 @@ internal object PersonDirectory {
         return sb.toString()
     }
 
+    @Synchronized
     fun appearanceCount(): Int = appearanceMap.values.sumOf { it.size }
 
-    /** 序列化为落盘行（整本出场表可重建，行式文本不引 Room）。 */
+    /** 序列化为落盘行（整本出场表可重建，行式文本不引 Room）。锁内遍历并生成新行列表，作为可落盘快照。 */
+    @Synchronized
     fun dumpAppearanceLines(): List<String> =
         appearanceMap.values.flatten().map(AppearanceRecord.Companion::encode)
 
@@ -171,7 +175,7 @@ internal object PersonDirectory {
         }
     }
 
-    /** 落盘到指定文件（临时文件 + 原子改名，旧文件先删再换）。 */
+    /** 落盘到指定文件（临时文件 + 原子改名，旧文件先删再换）。先经 [dumpAppearanceLines] 在对象锁内取不可变快照，出锁后再做文件 IO，避免持锁写盘阻塞登记线程。 */
     fun persistAppearances(file: File) {
         val lines = dumpAppearanceLines()
         val tmp = File(file.parentFile, "${file.name}.tmp")

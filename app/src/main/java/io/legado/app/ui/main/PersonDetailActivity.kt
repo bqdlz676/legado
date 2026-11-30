@@ -1,5 +1,6 @@
 package io.legado.app.ui.main
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
@@ -12,6 +13,7 @@ import io.legado.app.help.HanConv
 import io.legado.app.help.bubble.PersonProfileWiring
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import org.json.JSONArray
 
@@ -116,6 +118,9 @@ class PersonDetailActivity : AppCompatActivity() {
         // 动态插到「出场段落」之前，不改动布局 XML；字段无载则整行省略。
         prof?.let { insertProfileNotes(it) }
 
+        // 同名分组块：排在称谓 / 档案说明之后、出场段落之前；无分组退一行固定兜底。
+        insertDupGroup(name)
+
         renderAppearances()
     }
 
@@ -146,6 +151,61 @@ class PersonDetailActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 同名分组块（规格 §3.4：同一本书内同名人物分组，跨书不串；切片-11 ⑤ 同名的其他 N 人）。
+     * 提示语与候选标签均取 D2 同名分组持久化表 API 返回值，UI 不另写一套人数 / 生卒文案；
+     * 空名、API 抛异常、分组为空均退一行固定兜底，不空白、不崩、不伪造人数。
+     */
+    private fun insertDupGroup(raw: String) {
+        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
+        val root = appearBox.parent as? LinearLayout ?: return
+        val pos = root.indexOfChild(appearBox)
+
+        val rows = runCatching { PersonDirectory.duplicatesOf(raw) }.getOrElse { emptyList() }
+
+        // D-2：分组块独立成区，插到「出场段落」标题之前。历史 helper（所处年代 / 档案说明）
+        // 已先插在标题与 appearBox 之间，故从 pos-1 向前回溯定位标题 TextView；
+        // 找不到标题则退回 appearBox 紧前的原插入点，不崩、不空白。
+        val titleIdx = (pos - 1 downTo 0).firstOrNull { i ->
+            root.getChildAt(i) is TextView &&
+                (root.getChildAt(i) as TextView).text?.toString() == "出场段落"
+        } ?: pos
+
+        var insertPos = titleIdx
+        // 块首独立小标题，样式对齐「出场段落」标题：15sp、bold、#3A3122，上留白 18dp。
+        root.addView(sectionTitle("同名的其他人物"), insertPos)
+        insertPos++
+
+        if (rows.isEmpty()) {
+            root.addView(infoLine("本书未见同名分组"), insertPos)
+            return
+        }
+
+        // 首行提示直接取 dupTag；不足两人或无分组时为 null，此时不占提示行，只列候选。
+        val hint = runCatching { PersonDirectory.dupTag(raw) }.getOrNull()
+            ?.takeIf { it.isNotBlank() }
+        if (hint != null) {
+            root.addView(infoLine(hint), insertPos)
+            insertPos++
+        }
+        for (row in rows) {
+            val line = infoLine("${row.name} · ${row.tag()}")
+            line.setOnClickListener {
+                // 只透传姓名，不传 personId：由 profileOf 按称呼 + 锚点年代自行消歧；
+                // 锚点年代属上下文，随原入口下传；出场段落属上一人物，不沿袭。
+                val nextIntent = Intent(this, PersonDetailActivity::class.java)
+                    .putExtra("name", row.name)
+                // D-1：显式读 Activity 入口 Intent，避免局部新 Intent 遮蔽导致 anchorLabel 恒 null。
+                this@PersonDetailActivity.intent.getStringExtra("anchorLabel")
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { nextIntent.putExtra("anchorLabel", it) }
+                startActivity(nextIntent)
+            }
+            root.addView(line, insertPos)
+            insertPos++
+        }
+    }
+
     private fun renderAppearances() {
         val raw = intent.getStringExtra("appearances").orEmpty()
         val box = findViewById<LinearLayout>(R.id.layout_appear)
@@ -170,6 +230,16 @@ class PersonDetailActivity : AppCompatActivity() {
         textSize = 14.5f
         setLineSpacing(6f, 1.1f)
         setPadding(0, 10, 0, 10)
+    }
+
+    /** 区块小标题：对齐 XML「出场段落」标题（15sp、bold、#3A3122、上留白 18dp，下留白 0）。 */
+    private fun sectionTitle(s: String): TextView = TextView(this).apply {
+        text = s
+        setTextColor(0xFF3A3122.toInt())
+        textSize = 15f
+        setTypeface(typeface, android.graphics.Typeface.BOLD)
+        val topPad = (18 * resources.displayMetrics.density).toInt()
+        setPadding(0, topPad, 0, 0)
     }
 
     private fun itemText(s: String): TextView = infoLine(s)

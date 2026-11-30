@@ -39,6 +39,7 @@ import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.sendToClip
 import io.legado.app.utils.toastOnUi
 import io.legado.app.R
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
@@ -216,6 +217,11 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         viewModel.initData(intent)
         refreshFromReadBook()
 
+        // 出场持久化回填（Q-763）：私有目录行式文本，IO 收后台线程；文件缺失 / 坏行静默兜底。
+        lifecycleScope.launch(Dispatchers.IO) {
+            AppearanceStore.restore(applicationContext)
+        }
+
         // 进程重建恢复编辑面板草稿：带草稿直接沿用；无草稿（加载中被重建）回磁盘重载兜底。
         val editRestored = contentEditState.restoreFromBundle(savedInstanceState, STATE_EDIT_PANEL)
         editRestoredWithDraft = editRestored && contentEditState.content.isNotEmpty()
@@ -311,6 +317,10 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     }
 
     override fun onStop() {
+        // 离开阅读上下文落盘一次（Q-763）：后台线程写私有目录，异常静默兜底，不阻塞退出链路。
+        lifecycleScope.launch(Dispatchers.IO) {
+            AppearanceStore.persist(applicationContext)
+        }
         runCatching { unregisterReceiver(mediaButtonReceiver) }
         super.onStop()
     }
