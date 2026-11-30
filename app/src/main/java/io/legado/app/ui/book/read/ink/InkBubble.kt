@@ -460,12 +460,15 @@ private fun PersonSummaryRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 可点判定单点定义：点击使能与读屏播报同源，避免两处判断漂移；
+    // 本组件 onClick 为非空 lambda，动作是否存在已由宿主 summaryEnabled 收敛（openPerson 为空即不可点）。
+    val clickable = enabled
     InkIconButton(
         onClick = onClick,
-        enabled = enabled,
+        enabled = clickable,
         modifier = modifier.semantics {
-            // 无障碍标签固定目标页「查看人物档案」；兜底态按钮虽置灰，标签仍描述其归属。
-            contentDescription = "查看人物档案"
+            // 可点态播报动作目标；不可点态如实播报当前状态文案（加载中/暂无统计），不播报不可执行的动作。
+            contentDescription = if (clickable) "查看人物档案" else text
         },
     ) {
         BasicText(
