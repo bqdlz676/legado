@@ -977,3 +977,246 @@ jobs:
           name: test-results-baseline
           path: app/build/test-results/testAppDebugUnitTest/*.xml
           if-no-files-found: warn
+
+  # ---------- 门禁报告（第一批：A 组机制自洽 + B 组台账/文档对账，只报告不阻断）----------
+  # 为什么独立成 job、且 continue-on-error: true：首跑必然暴露存量 audit 红项（g37/g62/g78/g80 等，
+  # 清单见 docs/实现-门禁接CI第一批-2026-11-30.md），一上来阻断会让 CI 全红、开发停摆；
+  # 先跑一周期收集清单，存量修完再评估切阻断。
+  # 隔离口径：本 job 不被任何现有 job needs，也不 needs 任何现有 job；整块删除本 job 即回滚，
+  # 不触碰 classify-paths / static-gate / discover / test-shard / rhino / slow-bench / aggregate / lane-summary。
+  # 四态口径（同 data_scripts/rule-gate.sh 与 pre-push-check.sh）：0=PASS，1=FAIL，2=EMPTY 合法空集
+  # （中性，不判 PASS 也不硬红），3=ENV/UNVERIFIED 验不了；其余退出码按 FAIL(rc=N) 记。
+  # 接线范围：仅 A/B 两组；C 组源码静态扫描、D 组 git 历史/diff 面、E 组网络类、F 组产物后均未接。
+  gate-report-ab:
+    name: Gate report (A/B groups, report-only)
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run A/B gate report (collect-only, non-blocking)
+        run: |
+          set +e
+          REPORT=gate-report-ab.txt
+          : > "$REPORT"
+          PASS=0; FAIL=0; EMPTY=0; ENV=0
+
+          classify() {
+            # $1=rc；状态词回显到 stdout（四态口径见 job 头注释）
+            case "$1" in
+              0) echo "PASS" ;;
+              1) echo "FAIL" ;;
+              2) echo "EMPTY(rc=2)" ;;
+              3) echo "ENV(rc=3)" ;;
+              *) echo "FAIL(rc=$1)" ;;
+            esac
+          }
+
+          record() {
+            # $1=gid $2=name $3=rc $4=detail；逐条记退出码并累计四态计数
+            local gid="$1" name="$2" rc="$3" detail="$4" st
+            st="$(classify "$rc")"
+            case "$rc" in
+              0) PASS=$((PASS+1)) ;;
+              2) EMPTY=$((EMPTY+1)) ;;
+              3) ENV=$((ENV+1)) ;;
+              *) FAIL=$((FAIL+1)) ;;
+            esac
+            local line="$gid $name → $st"
+            [ -n "$detail" ] && line="$line — $detail"
+            echo "$line" | tee -a "$REPORT"
+          }
+
+          dump_block() {
+            # $1=gid $2=name $3=完整输出；落盘报告文件，便于回看存量红项
+            local gid="$1" name="$2" out="$3"
+            {
+              echo "----- $gid $name 完整输出 -----"
+              printf '%s\n' "$out"
+              echo
+            } >> "$REPORT"
+          }
+
+          run_script() {
+            # $1=gid $2=name；其余为门禁实际命令（逐条抄自 data_scripts/rule-gate.sh 执行块，不自创参数）
+            local gid="$1" name="$2"; shift 2
+            local out rc
+            out="$("$@" 2>&1)"
+            rc=$?
+            dump_block "$gid" "$name" "$out"
+            record "$gid" "$name" "$rc" "$(printf '%s' "$out" | grep -E 'PASS|FAIL|UNVERIFIED|EMPTY|✗|·' | tail -1 | cut -c1-160)"
+          }
+
+          echo "== A 组 · 机制自洽 ==" | tee -a "$REPORT"
+
+          # g03 当日流水（rule-gate.sh:227-229）：只读按当天日期命名的流水 md。
+          # 注意：runner 默认 UTC，日期口径与 +0800 存在跨日窗口风险；当日文件未入库记 FAIL，报告口径不阻断。
+          TODAY=$(date +%F)
+          LOG="docs/落文-对话流水-$TODAY.md"
+          if [ -s "$LOG" ]; then
+            record g03 当日流水 0 "$LOG"
+          else
+            record g03 当日流水 1 "缺 $LOG（铁律54 违反；runner UTC 日期口径，见报告风险 9）"
+          fi
+
+          # g04 规矩随口令（rule-gate.sh:234）：总纲含最新口令标记 D8。
+          if [ -f docs/落文-规矩总纲.md ]; then
+            if grep -q "D8 反思文件交接" docs/落文-规矩总纲.md; then
+              record g04 规矩随口令 0 "反思交接+并发动态 在册"
+            else
+              record g04 规矩随口令 1 "D8 缺失（规矩未随口令更新）"
+            fi
+          else
+            record g04 规矩随口令 3 "缺 docs/落文-规矩总纲.md（ENV）"
+          fi
+
+          # g05 索引版本（rule-gate.sh:239-249）：索引版本号语义比较 ≥ v2.36。
+          IDX_VER=$(grep -o '版本：v[0-9.]*' docs/落文-模块契约索引.md | head -1 | sed 's/版本：v//')
+          VER_OK=0
+          if [ -n "$IDX_VER" ]; then
+            VER_OK=$(python3 -c "
+          import sys
+          cur=tuple(int(x) for x in '$IDX_VER'.split('.'))
+          base=tuple(int(x) for x in '2.36'.split('.'))
+          print(1 if cur>=base else 0)
+          ")
+          fi
+          if [ "$VER_OK" = "1" ]; then
+            record g05 索引版本 0 "v$IDX_VER≥v2.36"
+          else
+            record g05 索引版本 1 "未升版（当前 v$IDX_VER，期望≥v2.36）"
+          fi
+
+          # g06 一问题一代理（rule-gate.sh:254-273）：台账标题列单行 ≥2 个不同缺陷号即打包违规。
+          LEDGER=docs/派单台账.md
+          if [ -f "$LEDGER" ]; then
+            MULTI=$(python3 - "$LEDGER" <<'PY2'
+          import re,sys
+          n=0
+          for line in open(sys.argv[1],encoding='utf-8'):
+              if not line.startswith('|'): continue
+              cells=line.split('|')
+              if len(cells)<3: continue
+              title=re.sub(r'[A-Za-z]\d[0-9A-Za-z]*–[A-Za-z]\d[0-9A-Za-z]*','RANGE',cells[2])
+              ids=set(re.findall(r'(?<![A-Za-z0-9])(B|C|D|E|F|N)(\d+R?\d*)(?![0-9])', title))
+              if len({a+b for a,b in ids})>=2: n+=1
+          print(n)
+          PY2
+          )
+            if [ "$MULTI" -eq 0 ]; then
+              record g06 一问题一代理 0 "台账无打包行"
+            else
+              record g06 一问题一代理 1 "$MULTI 行含多缺陷号"
+            fi
+          else
+            record g06 一问题一代理 1 "缺 $LEDGER"
+          fi
+
+          # g07 在飞计数（rule-gate.sh:279-282）：queue_stats.py 单一事实源，info 型只出快照计数。
+          if [ -f "$LEDGER" ]; then
+            QOUT7=$(python3 data_scripts/queue_stats.py 2>&1)
+            RC7=$?
+            OPEN7=$(printf '%s' "$QOUT7" | grep -oE 'RUNNING=[0-9]+' | cut -d= -f2)
+            dump_block g07 在飞计数 "$QOUT7"
+            if [ "$RC7" -eq 0 ]; then
+              record g07 在飞计数 0 "RUNNING $OPEN7 条（info 型，CI 提交时点快照口径）"
+            else
+              record g07 在飞计数 "$RC7" "queue_stats.py 退出码 $RC7"
+            fi
+          else
+            record g07 在飞计数 3 "缺 $LEDGER（ENV）"
+          fi
+
+          # g08 级别自报（rule-gate.sh:287-288）：docs 含「验收通过」文件计数，info 型不判红。
+          HIT=$(grep -rl "验收通过" docs/ 2>/dev/null | wc -l)
+          record g08 级别自报 0 "docs 含'验收通过'的文件 $HIT 个（info 型，级别核对交人工/验收代理）"
+
+          # g12 档位表在册（rule-gate.sh:344-349）：口径冻结含三档串，档位文件含「当前档位：」行。
+          SPEC=docs/口径冻结-2026-11-24-15点后.md
+          TIER=docs/并发档位.md
+          TIER_OK=1
+          for T in "5 = 4 写 + 1 查" "6 = 4 写 + 2 查" "8 = 5 写 + 3 查"; do
+            grep -qF "$T" "$SPEC" 2>/dev/null || TIER_OK=0
+          done
+          if [ -f "$TIER" ] && grep -q '当前档位：' "$TIER"; then TIER_OK2=1; else TIER_OK2=0; fi
+          if [ "$TIER_OK" -eq 1 ] && [ "$TIER_OK2" -eq 1 ]; then
+            record g12 档位表在册 0 "三档串与档位文件齐全"
+          else
+            record g12 档位表在册 1 "三档串/档位文件缺失（F-82 未落地）"
+          fi
+
+          # g30 队首推进（rule-gate.sh:753）
+          run_script g30 队首推进 python3 data_scripts/check-queue-running.py
+
+          echo "== B 组 · 台账/文档对账 ==" | tee -a "$REPORT"
+
+          # g16 规格完整性（rule-gate.sh:420）
+          run_script g16 规格完整性 bash data_scripts/spec-check.sh
+          # g17 规格流入巡检（rule-gate.sh:428）
+          run_script g17 规格流入巡检 python3 data_scripts/check-spec-flow.py
+          # g24 规则总账（rule-gate.sh:709）
+          run_script g24 规则总账 python3 data_scripts/check-rule-ledger.py --check ledger
+          # g25 缺项台账（rule-gate.sh:715）
+          run_script g25 缺项台账 python3 data_scripts/check-rule-ledger.py --check gap
+          # g26 组合验收覆盖（rule-gate.sh:722）
+          run_script g26 组合验收覆盖 python3 data_scripts/check-combo-coverage.py
+          # g31 事故清单完整性（rule-gate.sh:760）
+          run_script g31 事故清单完整性 python3 data_scripts/check-incident-register.py
+          # g36 锚点防洗白（rule-gate.sh:794）
+          run_script g36 锚点防洗白 python3 data_scripts/check-anchor-integrity.py
+          # g37 验收字样（rule-gate.sh:800）
+          run_script g37 验收字样 python3 data_scripts/check-accept-claim.py
+          # g41 队列台账一致（rule-gate.sh:833）
+          run_script g41 队列台账一致 python3 data_scripts/check-queue-ledger.py
+          # g42 清单状态词（rule-gate.sh:840）
+          run_script g42 清单状态词 python3 data_scripts/check-ledger-status.py
+          # g45 铁律全量同步（rule-gate.sh:864）
+          run_script g45 铁律全量同步 python3 data_scripts/sync-ironrules.py --check
+          # g46 第一读顺序（rule-gate.sh:871）
+          run_script g46 第一读顺序 python3 data_scripts/check-first-read.py
+          # g58 人工节（rule-gate.sh:960）
+          run_script g58 人工节 python3 data_scripts/check-manual-section.py
+          # g62 锚点行号（rule-gate.sh:463）
+          run_script g62 锚点行号 python3 data_scripts/check-line-anchors.py
+          # g72 计数漂移（rule-gate.sh:564）
+          run_script g72 计数漂移 python3 data_scripts/check-count-drift.py
+          # g73 层属错置（rule-gate.sh:572；rc=3 UNVERIFIED）
+          run_script g73 层属错置 python3 data_scripts/check-layer-misreference.py
+          # g77 文件域互斥（rule-gate.sh:609；rc=3 UNVERIFIED）
+          run_script g77 文件域互斥 python3 data_scripts/check-file-domain-conflict.py
+          # g78 判据证据对齐（rule-gate.sh:618；rc=3 UNVERIFIED）
+          run_script g78 判据证据对齐 python3 data_scripts/check-verdict-evidence.py
+          # g80 事故台账自洽（rule-gate.sh:991）
+          run_script g80 事故台账自洽 python3 data_scripts/check-incident-ledger.py
+          # g81 g64 计划覆盖（rule-gate.sh:996）
+          run_script g81 g64计划覆盖 python3 data_scripts/check-g64-plan-coverage.py
+          # g83 视觉设计规格包自检（rule-gate.sh:1005）
+          run_script g83 视觉设计规格包自检 python3 data_scripts/check-visual-spec.py
+
+          SUMMARY_LINE="合计: PASS $PASS / FAIL $FAIL / EMPTY $EMPTY / ENV $ENV"
+          echo "$SUMMARY_LINE" | tee -a "$REPORT"
+
+          {
+            echo "# 门禁报告（A/B 组 · 只报告不阻断）"
+            echo
+            echo "- 触发事件：${GITHUB_EVENT_NAME:-local}；HEAD：$(git rev-parse --short HEAD 2>/dev/null || echo NA)"
+            echo "- 四态口径：0=PASS / 1=FAIL / 2=EMPTY 合法空集 / 3=ENV(UNVERIFIED)；本 job continue-on-error，红项不阻断流水线。"
+            echo "- 接线范围：A 组 8 条 + B 组 21 条；C/D/E/F 组未接（见 docs/实现-门禁接CI第一批-2026-11-30.md）。"
+            echo
+            echo '```text'
+            cat "$REPORT"
+            echo '```'
+            echo
+            echo "**$SUMMARY_LINE**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload gate report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-report-ab
+          path: gate-report-ab.txt
+          if-no-files-found: warn
