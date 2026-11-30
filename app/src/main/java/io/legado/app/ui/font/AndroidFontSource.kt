@@ -1,5 +1,11 @@
 package io.legado.app.ui.font
 
+/*
+ * 〔冻结 2026-11-30 · U9 去视觉重做〕旧实现逻辑冻结：本单只加本注释、不改代码行为。
+ * 本类是 FontSourcePort 的 Android 宿主实现；资产读取编排参照 core/port/FontSourcePort.kt，
+ * 平台装配留视觉侧，后续迁移单再按端口接线。
+ */
+
 import android.content.Context
 
 /**

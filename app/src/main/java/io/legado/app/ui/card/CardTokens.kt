@@ -1,5 +1,10 @@
 package io.legado.app.ui.card
 
+// ── 视觉面已冻结（D29 去视觉重做，2026-11-30）──
+// 本对象全部色值 / 圆角 / 间距 / 颗粒 / 字号 / 弹簧参数均为视觉外观，归视觉侧；
+// core 侧只在 io.legado.app.core.host.card.CardAppearanceProvider 声明槽位名与档位语义，
+// 不持有任何具体值。本文件留作对照参考，数值不再改动。
+
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit

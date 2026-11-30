@@ -1,5 +1,10 @@
 package io.legado.app.ui.font
 
+/*
+ * 〔冻结 2026-11-30 · U9 去视觉重做〕外观列表控件冻结，属视觉侧，不向 core 下沉。
+ * 本文件逻辑不改；core 端口只收口字体来源枚举、取字节与缺字回退，列表绘制留视觉侧。
+ */
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface

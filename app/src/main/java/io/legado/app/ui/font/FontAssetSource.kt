@@ -1,5 +1,11 @@
 package io.legado.app.ui.font
 
+/*
+ * 〔冻结 2026-11-30 · U9 去视觉重做〕旧实现逻辑冻结：本单只加本注释、不改代码行为。
+ * 可复用的来源/回退内核已下沉 core/src/main/java/io/legado/app/core/port/
+ * （FontSourcePort / FontResolvePolicy）；本文件留作视觉侧装配参照，后续迁移单再接线。
+ */
+
 /**
  * 资产读取缝：把 Android [android.content.res.AssetManager] 隔离在接口之后，
  * 使注册表 / 缓存 / 兜底决策可在宿主 JVM 单测中用假实现跑通，不依赖 Robolectric。

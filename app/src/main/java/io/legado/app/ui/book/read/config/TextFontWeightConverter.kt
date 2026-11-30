@@ -1,5 +1,10 @@
 package io.legado.app.ui.book.read.config
 
+/*
+ * 〔冻结 2026-11-30 · U9 去视觉重做〕外观控件冻结，属视觉侧，不向 core 下沉。
+ * 本文件逻辑不改；字重切换的控件绘制、着色与弹窗留视觉侧，core 不持有外观类型。
+ */
+
 import android.content.Context
 import android.text.Spannable
 import android.text.SpannableString

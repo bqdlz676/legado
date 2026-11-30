@@ -1,5 +1,10 @@
 package io.legado.app.ui.card
 
+// ── 视觉面已冻结（D29 去视觉重做，2026-11-30）──
+// 本文件的交互五态语义已下沉 core：io.legado.app.core.host.card.CardHostContract；
+// 阴影 / 圆角 / 抬升 / 颗粒 / 骨架光带等视觉外观归视觉侧，core 不持有。本文件留作对照参考，
+// 逻辑不再改动；新卡片接入请依赖 core 契约，勿复制本文件视觉实现。
+
 import android.content.res.Resources
 import android.graphics.drawable.BitmapDrawable
 import android.util.Log

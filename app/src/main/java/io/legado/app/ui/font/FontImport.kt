@@ -1,5 +1,10 @@
 package io.legado.app.ui.font
 
+/*
+ * 〔冻结 2026-11-30 · U9 去视觉重做〕旧实现逻辑冻结：本单只加本注释、不改代码行为。
+ * 导入落盘/重名去重为纯 JVM 功能逻辑，后续单下沉 core；本文件留作行为参照，不在本单搬迁。
+ */
+
 import java.io.File
 import java.io.IOException
 import java.io.InputStream

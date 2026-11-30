@@ -1,5 +1,11 @@
 package io.legado.app.ui.book.read.ink
 
+/*
+ * 〔冻结 2026-11-30 · U9 去视觉重做〕阅读页门面冻结：本单只加本注释、不改代码行为。
+ * 槽位编排与回退参照 core/port/FontResolvePolicy.kt；Typeface/FontFamily 呈现留视觉侧，
+ * 后续迁移单再按端口接线。
+ */
+
 import android.content.Context
 import android.graphics.Typeface
 import androidx.compose.ui.text.font.Font

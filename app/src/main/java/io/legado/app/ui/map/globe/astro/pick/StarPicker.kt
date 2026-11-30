@@ -1,5 +1,7 @@
 package io.legado.app.ui.map.globe.astro.pick
 
+// 【U13 去视觉重做冻结留档 2026-11-30】本件纯计算（几何/寻路/LOD/相机/拾取）已镜像到 core/src/main/java/io/legado/app/core/globe/；冻结留作对照参考、非删除；本文件逻辑一行未改，仅加本标记；渲染/着色/材质/贴图仍归视觉侧，不在本单改动。
+
 /**
  * 星空拾取：24dp 网格分桶 + 20dp 候选半径 + 重叠取最亮（§九.3）。
  *
