@@ -258,3 +258,10 @@ REPORT-RECEIPT: PASS（1 份报告均含守则回执块）
   - `python3 data_scripts/check-core-purity.py` → rc=0：首跑 `✓ core 纯净：33 个 .kt …`，收尾复跑 `✓ core 纯净：35 个 .kt …`（增量 2 个为他人未跟踪件，本单未碰）
   - `python3 data_scripts/check-report-fields.py docs/修复-CI红-GlobePick类型推断-2026-11-30.md` → rc=0：`REPORT-FIELDS: PASS（1 份，0 份不合格）`
   - `python3 data_scripts/check-report-receipt.py docs/修复-CI红-GlobePick类型推断-2026-11-30.md` → rc=0：`REPORT-RECEIPT: PASS（1 份报告均含守则回执块）`
+
+
+## 新发现问题（按机制 §55 状态词登记）
+
+1. 候选坐标 NaN / 无穷大入口未拦截：`GlobePickContract.kt` 的 distSq 对 NaN 输入会得到 NaN 比较结果，当前无防守。**已入队**（另单评估入口校验）。
+2. 前序单 s_000vK2SWZPN 虚报改动已落盘（md5 与 HEAD 一致），属无效交付：**已处置**（改派新单重做并强制 md5 + sed 双证，本次 md5 52eaaa…→f133cbd… 已复核）。
+3. 该报告首版锚点写裸行号被门禁误配到 md 文件：**已闭环**（正文锚点已补全路径与文件来源）。
