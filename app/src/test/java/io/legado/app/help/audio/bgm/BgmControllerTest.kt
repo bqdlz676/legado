@@ -224,15 +224,56 @@ class BgmControllerTest {
         assertEquals(listOf(BgmAssetKeys.CELLO_PIZZICATO), pool.keys)
     }
 
+    // ---- D1 收尾口径（第①案 宿主定格通知）：FINALE 由宿主调 finale() 显式进入 ----
+
     @Test
-    fun `收尾路径战后轨结算后再次进入命中 FINALE 箫轨`() {
+    fun `宿主定格通知 finale 单次调用进入 FINALE 箫轨`() {
+        val pool = SpyPool()
+        BgmController.bindPool(pool)
+        BgmController.bindPlayerSide("red")
+
+        BgmController.finale()
+
+        assertEquals(listOf(BgmPhase.FINALE), pool.phases)
+        assertEquals(listOf(BgmAssetKeys.XIAO_ECHO), pool.keys)
+    }
+
+    @Test
+    fun `finale 重复调用幂等只播放一次不重播`() {
+        val pool = SpyPool()
+        BgmController.bindPool(pool)
+        BgmController.bindPlayerSide("red")
+
+        BgmController.finale()
+        BgmController.finale()
+
+        assertEquals("FINALE 重复通知不得重播同轨", 1, pool.playCount)
+        assertEquals(listOf(BgmPhase.FINALE), pool.phases)
+    }
+
+    @Test
+    fun `未绑定己方阵营调用 finale 先告警再进入 FINALE`() {
+        val pool = SpyPool()
+        val sink = RecordingSink()
+        BgmController.bindPool(pool)
+        BgmController.bindWarningSink(sink)
+
+        BgmController.finale()
+
+        assertEquals(listOf(BgmPhase.FINALE), pool.phases)
+        assertTrue("未绑定己方阵营须留一条降级告警", sink.messages.isNotEmpty())
+        assertTrue(sink.messages.any { it.contains("己方阵营") })
+    }
+
+    @Test
+    fun `战后轨之后宿主定格通知进入 FINALE 序列`() {
         val pool = SpyPool()
         BgmController.bindPool(pool)
         BgmController.bindPlayerSide("red")
         val victory = VictoryResult("red", "annihilate", "测试胜利")
 
         BgmController.checkPhase(stubResult(victory = victory))
-        BgmController.checkPhase(stubResult(victory = victory))
+        BgmController.finale()
 
         assertEquals(listOf(BgmPhase.POST_WIN, BgmPhase.FINALE), pool.phases)
         assertEquals(listOf(BgmAssetKeys.XIAO_ECHO, BgmAssetKeys.XIAO_ECHO), pool.keys)

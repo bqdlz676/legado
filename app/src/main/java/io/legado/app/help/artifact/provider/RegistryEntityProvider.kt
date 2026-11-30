@@ -39,6 +39,27 @@ class RegistryEntityProvider(
     private val loadStrategy: ArtifactLoadStrategy? = null,
 ) : EntityProvider {
 
+    /**
+     * 按登记 id 缓存的 AC 索引槽：同时持有词表引用与索引。
+     * 词表引用变更（reload / update 返回新列表）→ 引用不等即丢弃旧索引重建，不许沿用旧索引。
+     */
+    private class IndexSlot(val entries: List<ArtifactEntry>, val index: ArtifactAcIndex)
+
+    private val indexCache = mutableMapOf<String, IndexSlot>()
+
+    /**
+     * 懒构建：首次按类查询时从已加载词表建一次 AC 索引；词表引用相同则复用，引用不同则重建。
+     * 为什么按引用比对：种子源重载 / 更新后返回新列表，引用变化即可识别旧索引失效；
+     * 既有内存种子表每次返回同一列表引用，索引稳定复用。
+     */
+    private fun indexFor(registrationId: String, entries: List<ArtifactEntry>): ArtifactAcIndex {
+        val cached = indexCache[registrationId]
+        if (cached != null && cached.entries === entries) return cached.index
+        val index = ArtifactAcIndex(entries)
+        indexCache[registrationId] = IndexSlot(entries, index)
+        return index
+    }
+
     override fun query(name: String, type: String, anchor: Any?): BubbleContent {
         val clean = name.trim()
         if (clean.isEmpty()) {
@@ -70,7 +91,9 @@ class RegistryEntityProvider(
             return ArtifactFallback.notFound(clean, registration.category, FallbackState.NO_DATA).content
         }
 
-        val matched = entries.filter { it.name == clean || clean in it.aliases }
+        // 内部检索替换为 AC 索引整串相等匹配；口径与旧线性 filter 一致（主名相等或别名整词相等），
+        // 候选顺序保持种子序；全文最长匹配扫描能力见 [ArtifactAcIndex.scanLongest]，供后续索引片使用。
+        val matched = indexFor(registration.id, entries).exactMatches(clean)
         if (matched.isEmpty()) {
             return ArtifactFallback.notFound(clean, registration.category, FallbackState.NO_DATA).content
         }

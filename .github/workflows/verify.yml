@@ -183,6 +183,13 @@ jobs:
           python3 data_scripts/astro_check_catalog.py
           python3 data_scripts/astro_check_catalog.py --selftest
 
+      # D24 / F-21 GPU 不竞争静态审计：盘点渲染路径外 GPU 资源持有面；HARD/RISK 判红，
+      # WARN/INFO 仅清单。纯静态只读，不装 JDK/Gradle；自测同 catalog 闸口径双跑。
+      - name: GPU contention static audit (D24/F-21)
+        run: |
+          python3 data_scripts/check-gpu-contention.py
+          python3 data_scripts/check-gpu-contention.py --selftest
+
   # ---------- 分片 0：编译测试源码，枚举测试类并切成 4 份确定性清单 ----------
   discover:
     name: Discover test classes (shard lists)

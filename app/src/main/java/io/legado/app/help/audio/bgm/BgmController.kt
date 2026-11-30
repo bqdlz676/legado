@@ -10,6 +10,8 @@ import io.legado.app.help.sim.TurnResult
  * （docs/裁决-A组三条-2026-11-30.md:14 至 docs/裁决-A组三条-2026-11-30.md:19）。
  * 六路径判据：docs/锚点/D26-批2-六路径.md:21 至 docs/锚点/D26-批2-六路径.md:25；
  * 胜败分流裁决：docs/裁决-D26批2己方判定-2026-11-30.md:7 至 docs/裁决-D26批2己方判定-2026-11-30.md:10。
+ * 收尾口径（D1 第①案 宿主定格通知）：FINALE 由宿主在定格完成回调调 [finale]，
+ * 不从 `TurnResult` 字段推断收尾。
  *
  * 通道隔离：本模块不复用既有长轨播放队列与媒体会话链路
  * （docs/落文-规格切片/切片-22-推演BGM.md:80）。
@@ -95,16 +97,45 @@ object BgmController {
     }
 
     /**
-     * 阶段调度入口（链路末段，docs/落文-规格切片/切片-22-推演BGM.md:60）。
+     * 回合结果调度入口（链路末段，docs/落文-规格切片/切片-22-推演BGM.md:60）。
      *
      * OFF 闸门提前返回，不触达底层池（批 0 语义保持）；阶段未变直接 return，
-     * 不重起同轨；六路径经 [resolvePhase] 分流后各切对应轨。
+     * 不重起同轨；五条回合内 / 战后路径经 [resolvePhase] 分流后各切对应轨。
+     * 收尾 FINALE 不由本入口推断：定格镜头由宿主调 [finale] 显式通知（D1 裁决第①案）。
      */
     fun checkPhase(turnResult: TurnResult?) {
         // 三态闸门：OFF 时不启新轨，提前返回，不触达任何底层播放。
         if (currentSwitch == BgmSwitch.OFF) return
         val phase = resolvePhase(turnResult, playerSide) ?: return
-        // 阶段未变不重起同轨：枚举相等即 return，禁止计时器去抖。
+        dispatch(phase)
+    }
+
+    /**
+     * 宿主定格通知入口（D1 裁决第①案：宿主定格事件主动通知控制器）。
+     *
+     * 动画 / 结算链路播完、定格画面出现时，由宿主显式调用一次；不依赖 `TurnResult`
+     * 推断收尾——七字段无 finale / 回合结束 / 定格标记
+     * （app/src/main/java/io/legado/app/help/sim/SimEngine.kt:164 至 :171）。
+     * 幂等：已进 FINALE 后重复调用不重播、不抛；OFF 闸门提前返回，不触达底层池。
+     */
+    fun finale() {
+        // 三态闸门：OFF 时收尾轨同样不启，提前返回，不触达任何底层播放。
+        if (currentSwitch == BgmSwitch.OFF) return
+        if (playerSide == null) {
+            // 与胜利分流同口径：未绑定己方阵营也留一条可观测告警，不静默 no-op。
+            warningSink.onBgmWarning(
+                "BGM 未绑定己方阵营 side，收尾轨按 FINALE 降级播放",
+                null,
+            )
+        }
+        dispatch(BgmPhase.FINALE)
+    }
+
+    /**
+     * 阶段下发：阶段未变不重起同轨（枚举相等即 return，禁止计时器去抖）；
+     * 阶段变更新触达底层池。资产键只取 [BgmAssetKeys] 既有常量，不新造键值字面量。
+     */
+    private fun dispatch(phase: BgmPhase) {
         if (lastPhase == phase) return
         lastPhase = phase
         when (phase) {
@@ -118,21 +149,18 @@ object BgmController {
     }
 
     /**
-     * 六路径阶段解析；返回 null 表示不切轨（`turnResult` 为 null 时返回 null）。
+     * 回合内 / 战后阶段解析；返回 null 表示不切轨（`turnResult` 为 null 时返回 null）。
      *
      * 判据口径（docs/锚点/D26-批2-六路径.md:21 至 :25）：
      * ① 部署：`turn == 0`；② 行军：`moves` 非空且无遭遇；③ 交战：`encounters` 非空；
-     * ④ 战后胜 / 战后败：`victory != null` 且 `winner` 与 [playerSide] 相等比较分流；
-     * ⑤ 收尾：胜利结算之后进入 FINALE（定格镜头）。
+     * ④ 战后胜 / 战后败：`victory != null` 且 `winner` 与 [playerSide] 相等比较分流。
+     * 收尾 FINALE 不经本方法解析：定格镜头由宿主调 [finale] 显式进入（D1 裁决第①案），
+     * 不再从 `TurnResult` 字段或上一阶段推断。
      */
     private fun resolvePhase(turnResult: TurnResult?, playerSide: String?): BgmPhase? {
         if (turnResult == null) return null
         val victory = turnResult.victory
         if (victory != null) {
-            // 收尾：上一阶段已是战后分句，本次胜利结算之后进入剧场收尾，不重播战后轨。
-            if (lastPhase == BgmPhase.POST_WIN || lastPhase == BgmPhase.POST_LOSE) {
-                return BgmPhase.FINALE
-            }
             if (playerSide == null) {
                 // 裁决第 3 条：宁可放错一条轨也要发可观测告警，不允许静默 no-op。
                 warningSink.onBgmWarning(
