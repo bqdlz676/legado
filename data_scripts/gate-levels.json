@@ -1245,6 +1245,42 @@
     "note": "全量 gate 每轮跑本闸；规格包转 final 后升 blocking。"
    },
    "added": "2026-11-30"
+  },
+  {
+   "id": "g84",
+   "label": "84",
+   "name": "报告守则回执块存在性",
+   "script": "check-report-receipt.py",
+   "nature": "bad",
+   "scope": "docs-report-receipt",
+   "level": "audit",
+   "reason": "2026-11-30 立：回执层机器化第一条（脚本本体见 docs/实现-回执门禁第一条-2026-11-30.md）。一份声称完成的报告，正文必须留下行首「守则回执」块标题，且块内至少命中一类可回查痕迹（指纹对 / 文件:行号锚 / 符号锚 / 提交锚 / 仓内脚本命令）；只有标题头、块内全是散文的空块按「没有回执」判红。两条判据缺一即红；痕迹真伪（指纹现行否、引用回源否、适用条款写没写）归 check-onboarding.py 细判域，本闸不重复造、也不放宽它。四态口径：0 PASS / 1 FAIL / 2 EMPTY（本轮无新增/改动报告，空集不判 PASS）/ 3 ENV（git 不可用、拿不到改动范围，验不了）。定 audit 理由：19 份存量报告缺块/空块属历史欠账，先只报告不阻断，避免在飞批次被存量顶死；补偿走 full_gate_round 与 closing_report_check——全量 gate 每轮跑本闸，收口单核对本轮报告回执块。误报边界：只判块在不在、有没有可回查痕迹，不验回执内容真伪；锚点卡（docs/锚点/）与回归夹具跳过；不判锚点漂移失联（归 check-drift.py）。",
+   "compensation": {
+    "channels": [
+     "full_gate_round",
+     "closing_report_check"
+    ],
+    "note": "全量 gate 每轮跑本闸；19 份存量缺块/空块清完后评估升级 blocking。"
+   },
+   "added": "2026-11-30"
+  },
+  {
+   "id": "g85",
+   "label": "85",
+   "name": "APK 包体预算（25MiB 硬上限）",
+   "script": "check-apk-budget.py",
+   "nature": "bad",
+   "scope": "asset",
+   "level": "audit",
+   "reason": "2026-11-30 立：规则依据总纲 P-04 / 切片-21:25「APK 内置 ≤25MB（25 MiB = 26,214,400 B）硬上限；超出必须列明细说明哪个资源超标、砍哪个；按需下载资源不受此限」。脚本只度量出包 APK 文件字节数（同时打印十进制 MB 与二进制 MiB），不解包、不做内置/外置拆分。四态口径：0 PASS（全部 ≤ 预算）/ 1 FAIL（存在超预算或 0 字节，验过且不合规）/ 2 EMPTY（未提供 APK 路径，空集不判 PASS）/ 3 ENV（APK 缺失或路径非文件，输入错误验不了，不许按空集放行）。定 audit 理由：实测 release 89,046,264 B（84.92 MiB）、debug 106,871,224 B（101.92 MiB），远超预算；当前先只报告真实超支明细、不阻断出包链，与 G5 同节奏「门禁接 CI 先报告一周期」，待资源迁移把包体砍到阈值内再评估升 blocking。误报边界：只判 APK 文件字节数；内置/按需下载的资源级拆分归 D24 DoD-3 另项义务；不重复造资源清单。",
+   "compensation": {
+    "channels": [
+     "full_gate_round",
+     "ci_compile_contract"
+    ],
+    "note": "全量 gate 每轮跑本闸；出包链 package.yml 的 APK budget measure 步继续报实测字节。包体连续 ≤25MiB 后评估升级 blocking。"
+   },
+   "added": "2026-11-30"
   }
  ],
  "compensation_channels": {

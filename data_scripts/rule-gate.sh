@@ -1006,6 +1006,18 @@ VSP83=$(python3 data_scripts/check-visual-spec.py 2>&1)
 if [ $? -eq 0 ]; then ok "83视觉设计规格包自检" "$(echo "$VSP83" | grep 'VISUAL-SPEC: PASS' | head -1)"; else bad "83视觉设计规格包自检" "$(echo "$VSP83" | grep -E 'FAIL' | head -3 | tr '\n' ' ')"; fi
 else skip_audit "83视觉设计规格包自检"; fi
 
+# 84 报告守则回执块存在性（2026-11-30 登记；回执层机器化第一条，脚本本体见 docs/实现-回执门禁第一条-2026-11-30.md）。
+#   为什么：报告说做完了但正文没有回执痕迹，既有脚本都不拦；本闸只验「块在 + 至少一处可回查痕迹」，
+#   痕迹真伪（指纹现行/引用回源/条款）归 check-onboarding.py 细判域。四态：0 PASS / 1 FAIL / 2 EMPTY / 3 ENV。
+if gate_active g84; then
+RR84=$(python3 data_scripts/check-report-receipt.py 2>&1)
+RC84=$?
+if [ "$RC84" -eq 0 ]; then ok "84报告守则回执" "$(echo "$RR84" | grep 'REPORT-RECEIPT: PASS' | head -1)"
+elif [ "$RC84" -eq 2 ]; then say "84报告守则回执" "EMPTY：本轮无新增/改动报告（空集不判 PASS，不记失败）"
+elif [ "$RC84" -eq 3 ]; then skip_audit "84报告守则回执(UNVERIFIED)"
+else bad "84报告守则回执" "$(echo "$RR84" | grep -E 'FAIL|REPORT-RECEIPT: FAIL' | head -3 | tr '\n' ' ')"; fi
+else skip_audit "84报告守则回执"; fi
+
 
 # 存量留痕跳过清单进末行摘要：跳过必须可审计，不许静默豁免。
 if [ ${#SKIP_LEGACY[@]} -gt 0 ]; then

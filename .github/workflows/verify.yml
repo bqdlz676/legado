@@ -1196,6 +1196,8 @@ jobs:
           run_script g81 g64计划覆盖 python3 data_scripts/check-g64-plan-coverage.py
           # g83 视觉设计规格包自检（rule-gate.sh:1005）
           run_script g83 视觉设计规格包自检 python3 data_scripts/check-visual-spec.py
+          # g84 报告守则回执块存在性（rule-gate.sh:1013；rc=2 EMPTY / rc=3 ENV）
+          run_script g84 报告守则回执 python3 data_scripts/check-report-receipt.py
 
           SUMMARY_LINE="合计: PASS $PASS / FAIL $FAIL / EMPTY $EMPTY / ENV $ENV"
           echo "$SUMMARY_LINE" | tee -a "$REPORT"
@@ -1205,7 +1207,7 @@ jobs:
             echo
             echo "- 触发事件：${GITHUB_EVENT_NAME:-local}；HEAD：$(git rev-parse --short HEAD 2>/dev/null || echo NA)"
             echo "- 四态口径：0=PASS / 1=FAIL / 2=EMPTY 合法空集 / 3=ENV(UNVERIFIED)；本 job continue-on-error，红项不阻断流水线。"
-            echo "- 接线范围：A 组 8 条 + B 组 21 条；C/D/E/F 组未接（见 docs/实现-门禁接CI第一批-2026-11-30.md）。"
+            echo "- 接线范围：A 组 8 条 + B 组 22 条；C/D/E/F 组未接（见 docs/实现-门禁接CI第一批-2026-11-30.md）。"
             echo
             echo '```text'
             cat "$REPORT"
