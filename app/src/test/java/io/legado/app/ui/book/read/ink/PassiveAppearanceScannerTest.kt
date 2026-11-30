@@ -150,7 +150,7 @@ class PassiveAppearanceScannerTest {
         // Q-809：补充平面代理对（emoji 😀 U+1F600、生僻字 𠮷 U+20BB7）出现在正文中，
         // 纯函数按码元索引查找不应抛异常、不应把半个代理对串到相邻字符；生僻字整对命中一条，emoji 不计入名单。
         val rareChar = "𠮷"
-        val text = "只见$rareChar😀与那少年相对而立，$rareChar又笑了一声😊"
+        val text = "只见${rareChar}😀与那少年相对而立，${rareChar}又笑了一声😊"
         val result = PassiveAppearanceScanner.matchNames(text, listOf(rareChar), 200)
         assertEquals("补充平面生僻字应整对命中一条，实际 $result", listOf(rareChar), result)
         assertTrue("结果不应包含 emoji，实际 $result", result.none { it.contains("😀") || it.contains("😊") })
