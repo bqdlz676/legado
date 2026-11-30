@@ -15,13 +15,21 @@ class AutoTaskPersistenceContractTest {
 
     @Test
     fun `database and dao keep ordered non-destructive task storage`() {
-        val database = file("app/src/main/java/io/legado/app/data/AppDatabase.kt").readText()
-        val dao = file("app/src/main/java/io/legado/app/data/dao/AutoTaskRuleDao.kt").readText()
-        val autoTask = file("app/src/main/java/io/legado/app/model/AutoTask.kt").readText()
+        val database = file("app/src/main/java/io/legado/app/data/AppDatabase.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val dao = file("app/src/main/java/io/legado/app/data/dao/AutoTaskRuleDao.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val autoTask = file("app/src/main/java/io/legado/app/model/AutoTask.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         // 列表订阅旧由 AutoTaskActivity 持有；Compose 重写后归 AutoTaskListViewModel。
         val listViewModel = file(
             "app/src/main/java/io/legado/app/ui/autoTask/AutoTaskListViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val databaseVersion = Regex("""version = (\d+)""")
             .find(database)
             ?.groupValues
@@ -56,15 +64,23 @@ class AutoTaskPersistenceContractTest {
 
     @Test
     fun `batch cron update changes only cron and refreshes scheduling once`() {
-        val dao = file("app/src/main/java/io/legado/app/data/dao/AutoTaskRuleDao.kt").readText()
-        val autoTask = file("app/src/main/java/io/legado/app/model/AutoTask.kt").readText()
+        val dao = file("app/src/main/java/io/legado/app/data/dao/AutoTaskRuleDao.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val autoTask = file("app/src/main/java/io/legado/app/model/AutoTask.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         // 旧 AutoTaskAdapter 随 Compose 重写拆除；选择集归 ViewModel，批量定时入口归 Screen。
         val listViewModel = file(
             "app/src/main/java/io/legado/app/ui/autoTask/AutoTaskListViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val screen = file(
             "app/src/main/java/io/legado/app/ui/autoTask/AutoTaskScreen.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val update = autoTask.substringAfter("fun updateCron(").substringBefore("fun updateRunState(")
         val cronQuery = Regex("""@Query\("([^"]+)"\)\s+fun updateCron""")
             .find(dao)
@@ -87,15 +103,23 @@ class AutoTaskPersistenceContractTest {
 
     @Test
     fun `batch selection actions update only selected state and refresh scheduling once`() {
-        val dao = file("app/src/main/java/io/legado/app/data/dao/AutoTaskRuleDao.kt").readText()
-        val autoTask = file("app/src/main/java/io/legado/app/model/AutoTask.kt").readText()
+        val dao = file("app/src/main/java/io/legado/app/data/dao/AutoTaskRuleDao.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val autoTask = file("app/src/main/java/io/legado/app/model/AutoTask.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         // 旧 auto_task_sel.xml 菜单随 Compose 重写拆除；批量动作归 ViewModel + SelectionBar。
         val listViewModel = file(
             "app/src/main/java/io/legado/app/ui/autoTask/AutoTaskListViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val screen = file(
             "app/src/main/java/io/legado/app/ui/autoTask/AutoTaskScreen.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val update = autoTask.substringAfter("fun updateEnabled(").substringBefore("fun updateCron(")
         val enabledQuery = Regex("""@Query\("([^"]+)"\)\s+fun updateEnabled""")
             .find(dao)
@@ -125,15 +149,23 @@ class AutoTaskPersistenceContractTest {
 
     @Test
     fun `clearing automatic task log keeps its last run time`() {
-        val dao = file("app/src/main/java/io/legado/app/data/dao/AutoTaskRuleDao.kt").readText()
-        val autoTask = file("app/src/main/java/io/legado/app/model/AutoTask.kt").readText()
+        val dao = file("app/src/main/java/io/legado/app/data/dao/AutoTaskRuleDao.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val autoTask = file("app/src/main/java/io/legado/app/model/AutoTask.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         // 日志弹窗旧由 Activity showLog 承载；Compose 重写后归 Screen LogSheet + ViewModel.clearLog。
         val screen = file(
             "app/src/main/java/io/legado/app/ui/autoTask/AutoTaskScreen.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val listViewModel = file(
             "app/src/main/java/io/legado/app/ui/autoTask/AutoTaskListViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val clearQuery = dao.substringBefore("fun clearRunLog").substringAfterLast("@Query")
         val clearModel = autoTask.substringAfter("fun clearRunLog(")
             .substringBefore("fun updateRunState(")
@@ -156,13 +188,19 @@ class AutoTaskPersistenceContractTest {
         // 搜索过滤归 ViewModel.visibleRules()，选择集回收归 ViewModel.observeRules()，空态归 Screen。
         val listViewModel = file(
             "app/src/main/java/io/legado/app/ui/autoTask/AutoTaskListViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val screen = file(
             "app/src/main/java/io/legado/app/ui/autoTask/AutoTaskScreen.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val models = file(
             "app/src/main/java/io/legado/app/ui/autoTask/AutoTaskModels.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val observeBlock = listViewModel.substringAfter("private fun observeRules()")
             .substringBefore("fun retry()")
 
@@ -180,7 +218,9 @@ class AutoTaskPersistenceContractTest {
     fun `exported room schema contains automatic task table`() {
         val schema = file("app/schemas/io.legado.app.data.AppDatabase/95.json")
         assertTrue("Room schema 95 must be committed", schema.isFile)
-        val text = schema.readText()
+        val text = schema.readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(text.contains("\"version\": 95"))
         assertTrue(text.contains("\"tableName\": \"auto_task_rules\""))
         assertTrue(text.contains("\"columnName\": \"customOrder\""))
@@ -188,11 +228,21 @@ class AutoTaskPersistenceContractTest {
 
     @Test
     fun `persisted jobs and settings keep lifecycle contract`() {
-        val manifest = file("app/src/main/AndroidManifest.xml").readText()
-        val scheduler = file("app/src/main/java/io/legado/app/service/AutoTaskScheduler.kt").readText()
-        val service = file("app/src/main/java/io/legado/app/service/AutoTaskJobService.kt").readText()
-        val preferences = file("app/src/main/res/xml/pref_main.xml").readText()
-        val myFragment = file("app/src/main/java/io/legado/app/ui/main/my/MyFragment.kt").readText()
+        val manifest = file("app/src/main/AndroidManifest.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val scheduler = file("app/src/main/java/io/legado/app/service/AutoTaskScheduler.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val service = file("app/src/main/java/io/legado/app/service/AutoTaskJobService.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val preferences = file("app/src/main/res/xml/pref_main.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val myFragment = file("app/src/main/java/io/legado/app/ui/main/my/MyFragment.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(manifest.contains("android.permission.RECEIVE_BOOT_COMPLETED"))
         assertTrue(manifest.contains("android.permission.BIND_JOB_SERVICE"))
         assertTrue(manifest.contains(".service.AutoTaskJobService"))
@@ -241,8 +291,12 @@ class AutoTaskPersistenceContractTest {
     @Test
     fun `startup refresh stays in background and notification denial is non-fatal`() {
         val app = file("app/src/main/java/io/legado/app/App.kt").readText()
-        val protocol = file("app/src/main/java/io/legado/app/model/AutoTaskProtocol.kt").readText()
-        val runner = file("app/src/main/java/io/legado/app/model/AutoTaskRunner.kt").readText()
+        val protocol = file("app/src/main/java/io/legado/app/model/AutoTaskProtocol.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val runner = file("app/src/main/java/io/legado/app/model/AutoTaskRunner.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val asyncIndex = app.indexOf("Coroutine.async {")
         val refreshIndex = app.indexOf("AutoTaskScheduler.refresh(this@App)")
         assertTrue(asyncIndex >= 0 && refreshIndex > asyncIndex)
@@ -264,8 +318,12 @@ class AutoTaskPersistenceContractTest {
 
     @Test
     fun `backup and restore include persisted automatic tasks`() {
-        val backup = file("app/src/main/java/io/legado/app/help/storage/Backup.kt").readText()
-        val restore = file("app/src/main/java/io/legado/app/help/storage/Restore.kt").readText()
+        val backup = file("app/src/main/java/io/legado/app/help/storage/Backup.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val restore = file("app/src/main/java/io/legado/app/help/storage/Restore.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(backup.contains("\"autoTask.json\""))
         assertTrue(backup.contains("appDb.autoTaskRuleDao.all()"))
