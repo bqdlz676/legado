@@ -87,7 +87,9 @@ class BookExportFileNameTest {
         val source = File(
             repositoryRoot,
             "app/src/main/java/io/legado/app/help/book/BookExtensions.kt",
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(
             source.contains(

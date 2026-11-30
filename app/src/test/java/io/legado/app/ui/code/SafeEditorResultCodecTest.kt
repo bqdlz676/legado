@@ -140,7 +140,9 @@ class SafeEditorResultCodecTest {
         val viewModel = File(
             root,
             "app/src/main/java/io/legado/app/ui/code/CodeEditViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val runtime = File(root, "app/src/main/assets/scripts/beautify.min.js")
         val license = File(root, "app/src/main/assets/scripts/beautify.LICENSE.txt")
 
@@ -190,7 +192,9 @@ class SafeEditorResultCodecTest {
         val viewModel = File(
             repositoryRoot(),
             "app/src/main/java/io/legado/app/ui/code/CodeEditViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(viewModel.contains("val source = editor.text.toString()"))
         assertTrue(viewModel.contains("editor.text.toString() == source"))
         assertTrue(viewModel.contains("editor.text.replace(0, editor.text.length, formatted)"))

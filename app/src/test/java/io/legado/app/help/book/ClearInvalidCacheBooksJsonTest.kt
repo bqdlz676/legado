@@ -14,7 +14,9 @@ class ClearInvalidCacheBooksJsonTest {
 
     private val source = projectFile(
         "src/main/java/io/legado/app/help/book/BookHelp.kt"
-    ).readText()
+    ).readText().lines()
+        .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+        .joinToString("\n")
 
     private val cleanup = source
         .substringAfter("suspend fun clearInvalidCache()")

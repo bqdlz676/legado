@@ -99,7 +99,9 @@ class FontModuleContractTest {
         projectFile(mainDir).walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
             .forEach { file ->
-                val text = file.readText()
+                val text = file.readText().lines()
+                    .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                    .joinToString("\n")
                 assertTrue("${file.name} 出现 hex 颜色字面量", !hexRegex.containsMatchIn(text))
                 assertTrue(
                     "${file.name} 引入了 Material",

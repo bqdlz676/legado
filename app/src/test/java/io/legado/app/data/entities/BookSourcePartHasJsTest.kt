@@ -16,17 +16,23 @@ class BookSourcePartHasJsTest {
 
     private val partSource = projectFile(
         "src/main/java/io/legado/app/data/entities/BookSourcePart.kt"
-    ).readText()
+    ).readText().lines()
+        .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+        .joinToString("\n")
     private val normalizedPartSource = partSource.replace(Regex("\\s+"), " ")
     private val databaseSource = projectFile(
         "src/main/java/io/legado/app/data/AppDatabase.kt"
-    ).readText()
+    ).readText().lines()
+        .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+        .joinToString("\n")
     private val schemaSource = projectFile(
         "schemas/io.legado.app.data.AppDatabase/93.json"
     ).readText()
     private val rowSource = projectFile(
         "src/main/java/io/legado/app/ui/book/source/manage/SourceManageRow.kt"
-    ).readText()
+    ).readText().lines()
+        .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+        .joinToString("\n")
     private val stringsSource = projectFile(
         "src/main/res/values/strings.xml"
     ).readText()
