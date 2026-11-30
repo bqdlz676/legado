@@ -20,6 +20,7 @@ import io.legado.app.ui.map.crossing.model.VictoryDef
 import io.legado.app.ui.map.crossing.model.VictoryType
 import io.legado.app.ui.map.crossing.model.visionRadiusCells
 import io.legado.app.ui.map.crossing.terrain.HeightRaster
+import io.legado.app.ui.map.crossing.terrain.TerrainCost
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -164,7 +165,7 @@ class CrossingV1BaselineTest {
     }
 
     @Test
-    fun `基线-04 控制器网格 / 日行 / 遭遇 / 日志常量锁定 v1 口径`() {
+    fun `基线-04 控制器网格、日行、遭遇、日志常量锁定 v1 口径`() {
         // 出处：CampaignController.kt:1038-1044、1175-1184。
         assertEquals(32, CampaignController.GRID_N)
         assertEquals(4, CampaignController.BASE_DAILY_CELLS)
@@ -250,7 +251,7 @@ class CrossingV1BaselineTest {
     // ── 维度 4：胜负判定纯函数 v1 结论 ─────────────────────────
 
     @Test
-    fun `基线-09 歼灭 / 防御 / 溃退三态胜负判定锁定 v1 结论`() {
+    fun `基线-09 歼灭、防御、溃退三态胜负判定锁定 v1 结论`() {
         val point = Geo(lat = 28.35, lng = 105.85)
         val pointKey = "${"%.4f".format(point.lng)},${"%.4f".format(point.lat)}"
 
