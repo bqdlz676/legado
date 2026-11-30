@@ -29,9 +29,6 @@ import org.json.JSONArray
  */
 class PersonDetailActivity : AppCompatActivity() {
 
-    // XML 固定子 View 计数：setContentView 后捕获；onNewIntent 整页重建时只清基线之后的动态插入行，保留固定控件。
-    private var baselineChildCount = 0
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_person_detail)
@@ -40,9 +37,6 @@ class PersonDetailActivity : AppCompatActivity() {
         Chronology.ensureLoaded(this)
 
         findViewById<ImageButton>(R.id.btn_back).setOnClickListener { finish() }
-
-        // 捕获基线：必须在任何动态 insertView 之前，计数才是 XML 原始固定子 View 数。
-        baselineChildCount = (findViewById<LinearLayout>(R.id.layout_appear).parent as? LinearLayout)?.childCount ?: 0
 
         // N3：首建与栈顶复用共用同一渲染入口，两条路径不各写一份五块重建逻辑。
         renderFor(intent)
@@ -67,8 +61,8 @@ class PersonDetailActivity : AppCompatActivity() {
      * 与两处跳转监听的 D-1 口径一致，不被局部新 Intent 遮蔽为 null。
      */
     private fun renderFor(intent: Intent) {
-        // 清上一轮动态插入行（年代 / 档案说明 / 摘要 / 同名分组 / 最近出场 / 同现）；固定基线控件保留，
-        // 出场段落容器内的旧行由 renderAppearances() 自行 removeAllViews。
+        // 清上一轮动态插入行（年代 / 档案说明 / 摘要 / 同名分组 / 最近出场 / 同现）：按统一 tag 精确移除，
+        // XML 固定控件（含 layout_appear 容器）一律不动；容器内旧行由 renderAppearances() 自行 removeAllViews。
         clearDynamicViews()
 
         val name = intent.getStringExtra("name").orEmpty()
@@ -171,15 +165,17 @@ class PersonDetailActivity : AppCompatActivity() {
     }
 
     /**
-     * 移除基线之后动态插入的根 View：baselineChildCount 取自 setContentView 后的 XML 固定子 View 计数；
-     * 计数捕获失败（≤0）则不清根，避免误删固定控件。出场段落容器 layout_appear 本身是固定子 View，不在清除范围。
+     * 移除上一轮重建残留的动态行：只按统一 tag [TAG_DYNAMIC] 精确移除根容器内本页动态插入的 View。
+     * 为什么不用基线子 View 计数：动态行插在 layout_appear 之前，计数倒删会把右移后的 appearBox 误删并残留孤儿行（Q-801 D-1）；
+     * XML 固定控件 tag 为 null，不在删除集合内，appearBox 与全部 XML 节点一律保留。
      */
     private fun clearDynamicViews() {
-        if (baselineChildCount <= 0) return
         val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
         val root = appearBox.parent as? LinearLayout ?: return
-        for (i in root.childCount - 1 downTo baselineChildCount) {
-            root.removeViewAt(i)
+        // 倒序遍历：removeViewAt 不改变尚未遍历的低下标相对位置；只认 tag，固定控件 tag 为 null 不受影响。
+        for (i in root.childCount - 1 downTo 0) {
+            val child = root.getChildAt(i)
+            if (child.tag == TAG_DYNAMIC) root.removeViewAt(i)
         }
     }
 
@@ -188,7 +184,10 @@ class PersonDetailActivity : AppCompatActivity() {
         val appearBox = findViewById<LinearLayout>(R.id.layout_appear)
         val root = appearBox.parent as? LinearLayout ?: return
         val pos = root.indexOfChild(appearBox)
-        root.addView(infoLine("所处年代　$label"), pos)
+        // 打统一动态 tag：重建清旧时按 tag 精确移除，不按计数倒删（Q-801）。
+        val row = infoLine("所处年代　$label")
+        row.tag = TAG_DYNAMIC
+        root.addView(row, pos)
     }
 
     /** 在出场段落列表之前插入档案说明行；无载字段不占行。 */
@@ -205,7 +204,10 @@ class PersonDetailActivity : AppCompatActivity() {
         )
         for ((label, value) in notes) {
             if (value.isBlank()) continue
-            root.addView(infoLine("$label　$value"), pos)
+            // 打统一动态 tag：重建清旧时按 tag 精确移除，避免计数口径误删固定容器（Q-801）。
+            val row = infoLine("$label　$value")
+            row.tag = TAG_DYNAMIC
+            root.addView(row, pos)
             pos++
         }
     }
@@ -235,7 +237,10 @@ class PersonDetailActivity : AppCompatActivity() {
         // 零记录兜底：整行不隐藏、不空白、不可点击。当前书可定位才标「本书」；无在读书不挂「本书」字样，避免跨书错标（Q-784 O-2）。
         if (scoped.isEmpty()) {
             val emptyLabel = if (currentBookUrl != null) "本书暂无出场记录" else "暂无出场记录"
-            root.addView(infoLine(emptyLabel), pos)
+            // 打统一动态 tag：零记录兜底行同样属重建清旧集合，不残留孤儿行（Q-801）。
+            val row = infoLine(emptyLabel)
+            row.tag = TAG_DYNAMIC
+            root.addView(row, pos)
             return
         }
 
@@ -255,6 +260,8 @@ class PersonDetailActivity : AppCompatActivity() {
         val arrow = if (jumpable) " ›" else ""
         // 摘要行可能超长：单行 END 省略不换行撑高；字号/颜色/行距沿用 infoLine 既有档案行常量，不新造样式数字（Q-784 观感）。
         val line = infoLine("${scopeLabel}出场 ${scoped.size} 次 · 最近：$chapterLabel$arrow", singleLine = true)
+        // 打统一动态 tag：摘要行随重建清旧按 tag 移除，不叠加（Q-801）。
+        line.tag = TAG_DYNAMIC
         // TalkBack：可跳转明确说「查看该书该章」；不可跳转如实说「无可跳转章节」，不靠视觉箭头猜（Q-784 O-1）。
         line.contentDescription = if (jumpable) "查看该书该章" else "无可跳转章节"
 
@@ -294,13 +301,9 @@ class PersonDetailActivity : AppCompatActivity() {
         val useBookScope = currentBookUrl != null && matched.isNotEmpty()
         val scoped = if (useBookScope) matched else records
 
-        // 防叠加：同页重复进入（onResume / rebuild）会再走一遍插入逻辑；先按 tag 倒序移除旧块全部子 View，再重挂，避免 addView 块叠加。
-        for (i in root.childCount - 1 downTo 0) {
-            val child = root.getChildAt(i)
-            if (child.tag == TAG_RECENT_APPEARANCES) root.removeViewAt(i)
-        }
+        // 防叠加：旧块已由 renderFor 入口的 clearDynamicViews() 按统一 TAG_DYNAMIC 清掉，本方法不再重复清旧，避免两套清旧口径并存（Q-801）。
 
-        // 零记录整块不渲染：摘要行已有「暂无出场记录」兜底，本块不重复占行；旧块也已在上一步清掉，不残留。
+        // 零记录整块不渲染：摘要行已有「暂无出场记录」兜底，本块不重复占行；旧块已由入口清旧移除，不残留。
         if (scoped.isEmpty()) return
 
         // 排序：order（章序号）降序；同 order 取 eventTime 后者；eventTime 为纪年标签字符串，无解析型时间戳时以字符串序作代理比较，空值沉底，不编先后。
@@ -310,9 +313,9 @@ class PersonDetailActivity : AppCompatActivity() {
         ).take(RECENT_LIMIT)
         if (recent.isEmpty()) return
 
-        // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打 tag 供 rebuild 去重识别。
+        // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打统一动态 tag 供入口清旧识别。
         val title = sectionTitle("最近出场")
-        title.tag = TAG_RECENT_APPEARANCES
+        title.tag = TAG_DYNAMIC
         root.addView(title, pos)
 
         var insertPos = pos + 1
@@ -324,7 +327,7 @@ class PersonDetailActivity : AppCompatActivity() {
             val text = if (summary != null) "$chapterLabel · $summary" else chapterLabel
             // 明细行复用 infoLine 既有档案行常量，单行 END 省略不换行撑高；不新造字号 / 颜色 / 行距 / padding 数字。
             val line = infoLine(text, singleLine = true)
-            line.tag = TAG_RECENT_APPEARANCES
+            line.tag = TAG_DYNAMIC
 
             // 跳转与摘要行逐字一致：bookUrl + index(order) + chapterPos=0；bookId 空白不挂监听，不可点击。
             val jumpable = record.bookId.isNotBlank()
@@ -348,7 +351,7 @@ class PersonDetailActivity : AppCompatActivity() {
 
     /**
      * 同章同现块（Q-791）：最近出场块下方列共现人物（章数降序 → personId 升序，默认前 8），只读展示，不新增数据源。
-     * 数据源 [PersonDirectory.coAppearedPersonIds]；零结果整块省略；重复进入先按 tag 清旧块防叠加。
+     * 数据源 [PersonDirectory.coAppearedPersonIds]；零结果整块省略；旧块由 renderFor 入口 clearDynamicViews() 按统一 tag 清旧防叠加（Q-801）。
      */
     private fun insertCoAppearances(target: String) {
         val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
@@ -358,18 +361,14 @@ class PersonDetailActivity : AppCompatActivity() {
         // 读侧整体包 runCatching：与既有出场块同一容错口径，出场表异常退空列表，页面不崩、不凭姓名猜身份。
         val co = runCatching { PersonDirectory.coAppearedPersonIds(target) }.getOrElse { emptyList() }
 
-        // 防叠加：同页重复进入（onResume / rebuild）先按 tag 倒序移除旧块全部子 View，再重挂，避免 addView 块叠加。
-        for (i in root.childCount - 1 downTo 0) {
-            val child = root.getChildAt(i)
-            if (child.tag == TAG_CO_APPEARANCES) root.removeViewAt(i)
-        }
+        // 防叠加：旧块已由 renderFor 入口的 clearDynamicViews() 按统一 TAG_DYNAMIC 清掉，本方法不再重复清旧（Q-801）。
 
-        // 零结果整块不渲染：小标题与明细行均在非空分支内 addView；旧块已在上一步清掉，不残留。
+        // 零结果整块不渲染：小标题与明细行均在非空分支内 addView；旧块已由入口清旧移除，不残留。
         if (co.isEmpty()) return
 
-        // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打 tag 供 rebuild 去重识别。
+        // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打统一动态 tag 供入口清旧识别。
         val title = sectionTitle("同章同现")
-        title.tag = TAG_CO_APPEARANCES
+        title.tag = TAG_DYNAMIC
         root.addView(title, pos)
 
         var insertPos = pos + 1
@@ -380,7 +379,7 @@ class PersonDetailActivity : AppCompatActivity() {
             val display = resolved ?: "人物#${pid.takeLast(6)}"
             // 明细行复用 infoLine 既有档案行常量，单行 END 省略不换行撑高；不新造字号 / 颜色 / 行距 / padding 数字。
             val line = infoLine("$display · 共现 $chapters 章", singleLine = true)
-            line.tag = TAG_CO_APPEARANCES
+            line.tag = TAG_DYNAMIC
 
             // 跳转同 Activity：personId 为主键目标；name 带当前解析名（兜底尾段），入口缺 name 会 finish，故必须带上。
             line.setOnClickListener {
@@ -420,12 +419,17 @@ class PersonDetailActivity : AppCompatActivity() {
         } ?: pos
 
         var insertPos = titleIdx
-        // 块首独立小标题，样式对齐「出场段落」标题：15sp、bold、#3A3122，上留白 18dp。
-        root.addView(sectionTitle("同名的其他人物"), insertPos)
+        // 块首独立小标题，样式对齐「出场段落」标题：15sp、bold、#3A3122，上留白 18dp；打统一动态 tag 供入口清旧识别（Q-801）。
+        val groupTitle = sectionTitle("同名的其他人物")
+        groupTitle.tag = TAG_DYNAMIC
+        root.addView(groupTitle, insertPos)
         insertPos++
 
         if (rows.isEmpty()) {
-            root.addView(infoLine("本书未见同名分组"), insertPos)
+            // 兜底行同样属动态集合：重建清旧按 tag 移除，不残留孤儿行（Q-801）。
+            val emptyLine = infoLine("本书未见同名分组")
+            emptyLine.tag = TAG_DYNAMIC
+            root.addView(emptyLine, insertPos)
             return
         }
 
@@ -433,11 +437,14 @@ class PersonDetailActivity : AppCompatActivity() {
         val hint = runCatching { PersonDirectory.dupTag(raw) }.getOrNull()
             ?.takeIf { it.isNotBlank() }
         if (hint != null) {
-            root.addView(infoLine(hint), insertPos)
+            val hintLine = infoLine(hint)
+            hintLine.tag = TAG_DYNAMIC
+            root.addView(hintLine, insertPos)
             insertPos++
         }
         for (row in rows) {
             val line = infoLine("${row.name} · ${row.tag()}")
+            line.tag = TAG_DYNAMIC
             line.setOnClickListener {
                 // 只透传姓名，不传 personId：由 profileOf 按称呼 + 锚点年代自行消歧；
                 // 锚点年代属上下文，随原入口下传；出场段落属上一人物，不沿袭。
@@ -456,7 +463,8 @@ class PersonDetailActivity : AppCompatActivity() {
 
     private fun renderAppearances() {
         val raw = intent.getStringExtra("appearances").orEmpty()
-        val box = findViewById<LinearLayout>(R.id.layout_appear)
+        // appearBox 空判：防未来清旧逻辑误删固定容器导致 findViewById 落空；取不到直接 return，不裸调 removeAllViews 触发 NPE（Q-801）。
+        val box = findViewById<LinearLayout>(R.id.layout_appear) ?: return
         box.removeAllViews()
 
         val list = runCatching { JSONArray(raw) }.getOrNull()
@@ -512,10 +520,10 @@ class PersonDetailActivity : AppCompatActivity() {
         /** 最近出场明细只列前 3 条：详情页档案区不宜堆长列表，超出部分由摘要行「最近：…」覆盖。 */
         private const val RECENT_LIMIT = 3
 
-        /** 最近出场块内所有 View 的去重标识：rebuild / 重复进入前先按 tag 移除旧块，防 addView 叠加。 */
-        private const val TAG_RECENT_APPEARANCES = "person_detail_recent_appearances"
-
-        /** 同章同现块内所有 View 的去重标识：与最近出场块同口径，rebuild / 重复进入前先按 tag 移除旧块。 */
-        private const val TAG_CO_APPEARANCES = "person_detail_co_appearances"
+        /**
+         * 根容器动态行统一标识：年代行 / 档案说明行 / 摘要行 / 最近出场块 / 同章同现块 / 同名分组块的小标题与行都打此 tag；
+         * rebuild 时 clearDynamicViews() 只按 tag 精确移除，XML 固定控件（含 layout_appear）永不入删除集合（Q-801）。
+         */
+        private const val TAG_DYNAMIC = "person_detail_dynamic"
     }
 }
