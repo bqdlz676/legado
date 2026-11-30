@@ -106,4 +106,50 @@ class GlobePickContractTest {
         assertEquals(1, result.alternatives.size)
         assertEquals(21L, result.alternatives.first().id)
     }
+
+    // —— 比较器级用例：直接对内部比较器断言双向符号，与列表遍历序解耦（D-1-R1）。 ——
+
+    @Test
+    fun `nearest comparator ties on distance and breaks by index both ways`() {
+        // 等距：A index 0 (100f,90f) distSq=100，B index 1 (110f,100f) distSq=100；
+        // 第二键索引升序生效时 compare(A,B)<0 且 compare(B,A)>0，严格非 0。
+        val cmp = GlobePickContract.nearestComparator(100f, 100f)
+        val a: Pair<Int, GlobePickCandidate> = 0 to candidate(11, "洛邑", 100f, 90f, 1)
+        val b: Pair<Int, GlobePickCandidate> = 1 to candidate(12, "邯郸", 110f, 100f, 1)
+        assertTrue(cmp.compare(a, b) < 0)
+        assertTrue(cmp.compare(b, a) > 0)
+    }
+
+    @Test
+    fun `nearest comparator prefers shorter distance over index order`() {
+        // 不等距：A index 0 (110f,100f) distSq=100（索引占优但距离更远），
+        // B index 1 (105f,100f) distSq=25；主键距离决定胜负，与索引方向相反。
+        val cmp = GlobePickContract.nearestComparator(100f, 100f)
+        val a: Pair<Int, GlobePickCandidate> = 0 to candidate(12, "邯郸", 110f, 100f, 1)
+        val b: Pair<Int, GlobePickCandidate> = 1 to candidate(13, "南阳", 105f, 100f, 1)
+        assertTrue(cmp.compare(a, b) > 0)
+        assertTrue(cmp.compare(b, a) < 0)
+    }
+
+    @Test
+    fun `topmost comparator ties on rank and breaks by index both ways`() {
+        // 等 rank：A index 0 rank 2，B index 1 rank 2；第二键索引升序生效时
+        // compare(A,B)<0 且 compare(B,A)>0，严格非 0。
+        val cmp = GlobePickContract.topmostComparator()
+        val a: Pair<Int, GlobePickCandidate> = 0 to candidate(21, "邺城", 100f, 100f, 2)
+        val b: Pair<Int, GlobePickCandidate> = 1 to candidate(22, "许昌", 102f, 100f, 2)
+        assertTrue(cmp.compare(a, b) < 0)
+        assertTrue(cmp.compare(b, a) > 0)
+    }
+
+    @Test
+    fun `topmost comparator prefers higher rank over index order`() {
+        // 不等 rank：A index 0 rank 1（索引占优但层级更低），B index 1 rank 2；
+        // 主键 rank 决定胜负，与索引方向相反。
+        val cmp = GlobePickContract.topmostComparator()
+        val a: Pair<Int, GlobePickCandidate> = 0 to candidate(21, "邺城", 100f, 100f, 1)
+        val b: Pair<Int, GlobePickCandidate> = 1 to candidate(22, "许昌", 102f, 100f, 2)
+        assertTrue(cmp.compare(a, b) < 0)
+        assertTrue(cmp.compare(b, a) > 0)
+    }
 }

@@ -133,6 +133,23 @@ object GlobePickContract {
         radiusPx, mode,
     )
 
+    /**
+     * NEAREST 比较器（internal 可测）：主键距离平方升序，并列取索引靠前（索引升序）。
+     * 提为独立函数：测试直接对比较器断言双向符号，与列表遍历序解耦；第二键被删即红。
+     */
+    internal fun nearestComparator(
+        touchX: Float,
+        touchY: Float,
+    ): Comparator<Pair<Int, GlobePickCandidate>> =
+        compareBy({ distSq(touchX, touchY, it.second) }, { it.first })
+
+    /**
+     * TOPMOST 比较器（internal 可测）：主键 rank 升序（由 maxWith 取大者），并列取索引升序；
+     * 提为独立函数供比较器级用例直接断言，与遍历序解耦。
+     */
+    internal fun topmostComparator(): Comparator<Pair<Int, GlobePickCandidate>> =
+        compareBy({ it.second.rank }, { it.first })
+
     private fun choose(
         within: List<Pair<Int, GlobePickCandidate>>,
         mode: GlobePickMode,
@@ -140,16 +157,10 @@ object GlobePickContract {
         touchY: Float,
     ): Pair<Int, GlobePickCandidate> = when (mode) {
         // NEAREST：距离平方最小；并列取索引靠前（严格小于才替换，结果确定可复测）。
-        // minWith 收 Comparator；compareBy 两级选择键均为 Comparable（Float / Int），
-        // 不再把 Pair 当选择键（Pair 非 Comparable，旧选择算子类型推断失败）。
-        GlobePickMode.NEAREST -> within.minWith(
-            compareBy({ distSq(touchX, touchY, it.second) }, { it.first })
-        )
+        GlobePickMode.NEAREST -> within.minWith(nearestComparator(touchX, touchY))
 
         // TOPMOST：rank 最大；并列取索引靠后（后列为准）。
-        GlobePickMode.TOPMOST -> within.maxWith(
-            compareBy({ it.second.rank }, { it.first })
-        )
+        GlobePickMode.TOPMOST -> within.maxWith(topmostComparator())
     }
 
     private fun distSq(touchX: Float, touchY: Float, c: GlobePickCandidate): Float {
