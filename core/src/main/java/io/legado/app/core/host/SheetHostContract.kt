@@ -10,10 +10,10 @@ package io.legado.app.core.host
  *
  * 〔迁移规则从哪来〕开合 / 拖拽阈值 / 下甩速度 / 回弹 / 返回键吞并 / 关闭后内容不丢，
  * 这套业务语义原样沿用既有 `ui/components/HalfSheetModel.kt` 的 `HalfSheetAnchors`：
- * - 低段阈值 0.15f：`HalfSheetModel.kt:32`（`DISMISS_THRESHOLD`）；
- * - 下甩速度 600 px/s：`HalfSheetModel.kt:35`（`DISMISS_VELOCITY_PX_PER_SEC`）；
- * - 高度上限 60%：`HalfSheetModel.kt:23`（`MAX_HEIGHT_FRACTION`）；
- * - 判定式：`HalfSheetModel.kt:75-79`（`shouldDismiss`）。
+ * - 低段阈值 0.15f：`HalfSheetModel.kt:37`（`DISMISS_THRESHOLD`）；
+ * - 下甩速度 600 px/s：`HalfSheetModel.kt:40`（`DISMISS_VELOCITY_PX_PER_SEC`）；
+ * - 高度上限 60%：`HalfSheetModel.kt:28`（`MAX_HEIGHT_FRACTION`）；
+ * - 判定式：`HalfSheetModel.kt:80-84`（`shouldDismiss`）。
  * 为什么常数在这里再写一份：core 纯度闸禁止 core 反向 import ui 包，无法直接引用
  * `HalfSheetAnchors`；故阈值/速度/上限在本契约镜像一份，注释指向源头行。双份常数的
  * 单源合并留待旧件下沉 core 后收口（登记见实现报告「新发现问题」节），本单不重写业务
@@ -89,13 +89,13 @@ interface SheetHostContract {
 
     /** 契约常数与迁移文字声明（视觉侧实现必须满足；外观表现不受约束）。 */
     object Contract {
-        /** 拖拽低于该占屏比例视为关闭（未过阈值回弹）；源头 `HalfSheetModel.kt:32`。 */
+        /** 拖拽低于该占屏比例视为关闭（未过阈值回弹）；源头 `HalfSheetModel.kt:37`。 */
         const val DISMISS_THRESHOLD: Float = 0.15f
 
-        /** 快速下甩关闭速度阈值（px/s，正值向下）；源头 `HalfSheetModel.kt:35`。 */
+        /** 快速下甩关闭速度阈值（px/s，正值向下）；源头 `HalfSheetModel.kt:40`。 */
         const val DISMISS_VELOCITY_PX_PER_SEC: Float = 600f
 
-        /** Sheet 最大高度占屏比例；源头 `HalfSheetModel.kt:23`。 */
+        /** Sheet 最大高度占屏比例；源头 `HalfSheetModel.kt:28`。 */
         const val MAX_HEIGHT_FRACTION: Float = 0.60f
 
         /**
@@ -196,7 +196,7 @@ object SheetHostReducer : SheetHostContract {
 
     /**
      * 是否跟手关闭：拖出高度低于低段阈值，或中段高度下快速下甩。
-     * 判定式原样沿用 `HalfSheetModel.kt:75-79`，仅阈值常数改为本契约镜像值。
+     * 判定式原样沿用 `HalfSheetModel.kt:80-84`，仅阈值常数改为本契约镜像值。
      */
     private fun shouldDismiss(fraction: Float, velocityPxPerSec: Float): Boolean {
         val c = SheetHostContract.Contract

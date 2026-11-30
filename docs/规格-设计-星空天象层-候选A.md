@@ -196,7 +196,7 @@ field_allocation 表（分野）：
 22. Sheet 顶部圆角 20dp（`SHEET_RADIUS_DP`）。
 23. 星名印式小方框圆角 2dp（刻意的"硬"，像印章，不套 16dp 卡片圆角）。
 24. 列表 `spacedBy` 8dp（UX-03 下限）。
-25. Sheet 三段高度 30% / 60% / 90%（`SHEET_DETENT_LOW/MID/HIGH`），关闭阈值 0.12（`SHEET_DISMISS_THRESHOLD`）。
+25. Sheet 三段高度 30% / 60% / 90%（`SHEET_DETENT_LOW/MID/HIGH`），关闭阈值 0.12（`SHEET_LOW_OVERSHOOT`）。
 
 宿主拆分的尺寸理由：
 
