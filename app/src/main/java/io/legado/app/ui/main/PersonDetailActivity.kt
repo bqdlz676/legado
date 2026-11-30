@@ -152,6 +152,9 @@ class PersonDetailActivity : AppCompatActivity() {
         // 出场摘要行（Q-770）：档案信息区，排在档案说明之后、同名分组块之前；零记录也占一行兜底。
         insertAppearanceSummary(name)
 
+        // 出场节奏块（Q-807）：摘要行下方、最近出场块之上，按章节归一位置分桶画密度条；口径与摘要行同源，零记录整块省略。
+        insertAppearanceRhythm(name)
+
         // 最近出场明细块（Q-787）：摘要行下方前 3 条只读明细；零记录整块省略，口径与摘要行同源。
         insertRecentAppearances(name)
 
@@ -281,6 +284,58 @@ class PersonDetailActivity : AppCompatActivity() {
             }
         }
         root.addView(line, pos)
+    }
+
+    /**
+     * 出场节奏块（Q-807）：摘要行下方画一条横向密度条，把出场记录按章节 order 归一到桶，看出人物在全书哪一段活跃。
+     * 口径与 [insertAppearanceSummary] / [insertRecentAppearances] 完全同源：有在读书且本书有记录 → 本书；否则全库聚合。
+     * 只做分桶展示，不改出场表口径，不新增数据源；旧块由 renderFor 入口 clearDynamicViews() 按统一 tag 清旧防叠加（Q-801）。
+     */
+    private fun insertAppearanceRhythm(raw: String) {
+        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
+        val root = appearBox.parent as? LinearLayout ?: return
+        val pos = root.indexOfChild(appearBox)
+
+        // 读侧整体包 runCatching：与摘要行同一容错口径，持久化表异常退空列表，页面不崩、不凭姓名猜身份。
+        val records = runCatching { PersonDirectory.appearancesOf(raw) }.getOrElse { emptyList() }
+
+        // 口径判定与摘要行逐字对齐：当前书可定位且本书记录非空才算本书，否则全库聚合，避免把别书出场记到本书名下。
+        val currentBookUrl = ReadBook.book?.bookUrl?.takeIf { it.isNotBlank() }
+        val matched = currentBookUrl?.let { url -> records.filter { it.bookId == url } }.orEmpty()
+        val useBookScope = currentBookUrl != null && matched.isNotEmpty()
+        val scoped = if (useBookScope) matched else records
+
+        // 零记录整块不渲染：摘要行已有「暂无出场记录」兜底，节奏条不重复占行；旧块已由入口清旧移除，不残留。
+        if (scoped.isEmpty()) return
+
+        // order 为负按 0 处理：分桶坐标只认非负章序号，负序钳到 0，避免桶下标为负越界。
+        val orders = scoped.map { it.order.coerceAtLeast(0) }
+        val minOrder = orders.minOrNull() ?: 0
+        val maxOrder = orders.maxOrNull() ?: 0
+        // 章节跨度（章数）：单章（min==max）时跨度钳到 1，全部落同一桶，不做除零除法。
+        val chapterCount = (maxOrder - minOrder + 1).coerceAtLeast(1)
+        // 桶数取实际章节跨度：跨度 <24 用实际段数，避免单章人物也被压成 24 格虚分；跨度大默认 24 桶。
+        val bucketCount = min(DEFAULT_RHYTHM_BUCKETS, chapterCount)
+        val buckets = IntArray(bucketCount)
+        for (order in orders) {
+            // 归一到桶：整数映射后钳到末桶，防止舍入把最后一章挤出数组下标。
+            val idx = ((order - minOrder) * bucketCount / chapterCount).coerceIn(0, bucketCount - 1)
+            buckets[idx]++
+        }
+
+        // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打统一动态 tag 供入口清旧识别。
+        val title = sectionTitle("出场节奏")
+        title.tag = TAG_DYNAMIC
+        root.addView(title, pos)
+
+        val bar = AppearanceRhythmBar(this)
+        bar.setData(buckets, scoped.size)
+        bar.tag = TAG_DYNAMIC
+        // 高度 36dp：密度条只占观感一条，不堆高档案区；dp 换算不硬编码 px。
+        val barHeight = (36 * resources.displayMetrics.density).toInt()
+        bar.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, barHeight)
+        bar.contentDescription = "出场节奏：共 ${scoped.size} 次出场的章节分布"
+        root.addView(bar, pos + 1)
     }
 
     /**
@@ -522,6 +577,9 @@ class PersonDetailActivity : AppCompatActivity() {
     companion object {
         /** 最近出场明细只列前 3 条：详情页档案区不宜堆长列表，超出部分由摘要行「最近：…」覆盖。 */
         private const val RECENT_LIMIT = 3
+
+        /** 出场节奏默认桶数：章节跨度大于 24 时压成 24 格；跨度更小用实际章数，避免虚分。 */
+        private const val DEFAULT_RHYTHM_BUCKETS = 24
 
         /**
          * 根容器动态行统一标识：年代行 / 档案说明行 / 摘要行 / 最近出场块 / 同章同现块 / 同名分组块的小标题与行都打此 tag；
