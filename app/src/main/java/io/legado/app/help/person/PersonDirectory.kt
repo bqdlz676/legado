@@ -18,8 +18,11 @@ import java.io.File
  *
  * 回填能力（交接清单 #17）全部经本对象的 register 系列扩展点灌入，不另起门面：
  * 在位起讫 [PersonProfile.reignStart] / [PersonProfile.reignEnd]；
- * L1/L2/L3 置信分层 [PersonProfile.tier]；整本出场持久化表 [AppearanceRecord]；
- * 同名分组持久化 [PersonDupRow]；人名专用异读拼音 [PersonProfile.pinyin]。
+ * L1/L2/L3 置信分层 [PersonProfile.tier]；同名分组持久化 [PersonDupRow]；
+ * 人名专用异读拼音 [PersonProfile.pinyin]。
+ *
+ * Q-781：整本出场持久化表 [AppearanceRecord] 已整体拆到 [AppearanceTable]；本对象上
+ * 保留的出场相关方法均为同名薄委托，对外签名不变，出场表锁由 [AppearanceTable] 自持。
  */
 internal object PersonDirectory {
 
@@ -38,20 +41,8 @@ internal object PersonDirectory {
     /** 同名分组持久化表：归一化本名 → 分组行（L2 在前，孤证沉底）。 */
     private val dupGroups: MutableMap<String, MutableList<PersonDupRow>> = mutableMapOf()
 
-    /** 整本出场持久化表：personId → 出场记录（同书同章重复登记覆盖旧记录）。 */
-    private val appearanceMap: MutableMap<String, MutableList<AppearanceRecord>> = mutableMapOf()
-
-    /** 每人物出场上限 N：同 personId 只保留最近 N 条（O-1 容量收口，防超长连载单人物表无限增长）。 */
-    private const val APPEARANCE_PER_PERSON_MAX = 200
-
-    /** 全局出场上限 M：全表合计超 M 时按最旧事件时间淘汰，防止跨书跨会话累积撑爆内存与落盘文件。 */
-    private const val APPEARANCE_GLOBAL_MAX = 50000
-
-    /** 每本书跨书保留条数 K：非当前阅读书的各 bookId 组各留最近 K 条，旧书只留梗概密度。 */
-    private const val APPEARANCE_PER_BOOK_MAX = 50
-
-    /** 当前正在读的 bookId：跨书裁剪时整组保留，避免误删当前书的最近章节记录；仅登记侧写入。 */
-    private var activeBookId: String? = null
+    // Q-781 拆分动因：出场表状态（appearanceMap / 三个容量常量 / activeBookId）整体搬入
+    // AppearanceTable.kt，由它自己持有唯一监视器；本对象只保留档案侧状态，不再持有出场表锁。
 
     /** 档案外注册的整词异读拼音覆盖：归一化称呼 → 读音。 */
     private val pinyinOverrides: MutableMap<String, String> = mutableMapOf()
@@ -137,76 +128,40 @@ internal object PersonDirectory {
 
     fun dupGroupCount(): Int = dupGroups.size
 
-    // ---- D2 回填：整本出场持久化表 ----
+    // ---- D2 回填：整本出场持久化表（Q-781 拆入 AppearanceTable；此处仅留薄委托）----
+    // 拆分动因：出场表是自带可变状态与三级裁剪收口的独立职责，整体搬入 AppearanceTable；
+    // 锁归属：appearanceMap 的唯一监视器在 AppearanceTable，本对象不再对出场表加锁，
+    // 委托方法体不加 @Synchronized，避免跨对象嵌套加锁；对外签名与基线逐字一致，调用方零改动。
 
-    /** 出场记录（按书、章序号排序）；无出场返回空列表。锁内排序生成新列表，不暴露内部 MutableList。 */
-    @Synchronized
-    fun appearancesOf(raw: String): List<AppearanceRecord> {
-        val id = profileOf(raw)?.personId ?: normalize(raw)
-        if (id.isEmpty()) return emptyList()
-        return appearanceMap[id]
-            ?.sortedWith(compareBy({ it.bookId }, { it.order }, { it.chapterId }))
-            .orEmpty()
-    }
+    /** 出场记录（按书、章序号排序）；委托 [AppearanceTable]，无出场返回空列表。 */
+    fun appearancesOf(raw: String): List<AppearanceRecord> = AppearanceTable.appearancesOf(raw)
 
-    /** 首次出场 → 关键事迹 → 末次出场一句话摘要；无出场返回「未收录」。内部调 [appearancesOf] 属同线程 monitor 重入，JVM 允许。 */
-    @Synchronized
-    fun appearanceSummary(raw: String): String {
-        val list = appearancesOf(raw)
-        if (list.isEmpty()) return "未收录"
-        val first = list.first()
-        val last = list.last()
-        val sb = StringBuilder()
-        sb.append("首次　").append(chapterLabel(first)).append("　").append(trimLine(first.line))
-        if (list.size > 2) {
-            val mid = list[list.size / 2]
-            sb.append("\n关键　").append(chapterLabel(mid)).append("　").append(trimLine(mid.line))
-        }
-        sb.append("\n末次　").append(chapterLabel(last)).append("　").append(trimLine(last.line))
-        val books = list.map { it.bookId }.distinct().size
-        val chapters = list.map { "${it.bookId}/${it.chapterId}" }.distinct().size
-        sb.append("\n共 ").append(books).append(" 书 · ").append(chapters).append(" 章 · ")
-            .append(list.size).append(" 段")
-        return sb.toString()
-    }
+    /** 首次出场 → 关键事迹 → 末次出场一句话摘要；委托 [AppearanceTable]，无出场返回「未收录」。 */
+    fun appearanceSummary(raw: String): String = AppearanceTable.appearanceSummary(raw)
 
-    @Synchronized
-    fun appearanceCount(): Int = appearanceMap.values.sumOf { it.size }
+    /** 出场记录总条数；委托 [AppearanceTable]。 */
+    fun appearanceCount(): Int = AppearanceTable.appearanceCount()
 
-    /** 序列化为落盘行（整本出场表可重建，行式文本不引 Room）。锁内遍历并生成新行列表，作为可落盘快照。 */
-    @Synchronized
-    fun dumpAppearanceLines(): List<String> =
-        appearanceMap.values.flatten().map { r ->
-            // 写入侧归一：空章名不落空串，避免回填后按空标题塌缩成一条（O-3）。
-            AppearanceRecord.encode(r.copy(chapterTitle = normalizedChapterTitle(r)))
-        }
+    /** 序列化为落盘行；委托 [AppearanceTable]，行格式与编解码一字未改。 */
+    fun dumpAppearanceLines(): List<String> = AppearanceTable.dumpAppearanceLines()
 
-    /** 从落盘行回填出场表；容错：坏行跳过，不抛异常。 */
-    fun loadAppearanceLines(lines: List<String>) {
-        synchronized(this) {
-            lines.forEach { ln ->
-                AppearanceRecord.decode(ln)?.let { decoded ->
-                    // restore 侧同口径兜底：旧盘里的空标题在此一并归一，与落盘侧规则一致，不产生双份标题。
-                    insertRecord(decoded.copy(chapterTitle = normalizedChapterTitle(decoded)), trackActive = false)
-                }
-            }
-        }
-    }
+    /** 从落盘行回填出场表；委托 [AppearanceTable]，坏行跳过不抛异常。 */
+    fun loadAppearanceLines(lines: List<String>) = AppearanceTable.loadAppearanceLines(lines)
 
-    /** 落盘到指定文件（临时文件 + 原子改名，旧文件先删再换）。先经 [dumpAppearanceLines] 在对象锁内取不可变快照，出锁后再做文件 IO，避免持锁写盘阻塞登记线程。 */
-    fun persistAppearances(file: File) {
-        val lines = dumpAppearanceLines()
-        val tmp = File(file.parentFile, "${file.name}.tmp")
-        tmp.bufferedWriter().use { w -> lines.forEach { w.write(it); w.newLine() } }
-        if (file.exists()) file.delete()
-        tmp.renameTo(file)
-    }
+    /** 落盘到指定文件；委托 [AppearanceTable]，锁内取快照、锁外文件 IO 的口径不变。 */
+    fun persistAppearances(file: File) = AppearanceTable.persistAppearances(file)
 
-    /** 从指定文件回填出场表；文件不存在或读失败保持空表，不崩。 */
-    fun restoreAppearances(file: File) {
-        if (!file.exists()) return
-        runCatching { loadAppearanceLines(file.readLines()) }
-    }
+    /** 从指定文件回填出场表；委托 [AppearanceTable]，文件不存在或读失败保持空表。 */
+    fun restoreAppearances(file: File) = AppearanceTable.restoreAppearances(file)
+
+    /** 登记一条出场记录；委托 [AppearanceTable]，同书同章重复登记覆盖旧记录。 */
+    fun recordAppearance(record: AppearanceRecord) = AppearanceTable.recordAppearance(record)
+
+    /** 批量登记出场记录；委托 [AppearanceTable]。 */
+    fun recordAppearances(records: List<AppearanceRecord>) = AppearanceTable.recordAppearances(records)
+
+    /** 读侧标题归一入口；委托 [AppearanceTable]，入桶/落盘/回填同一份兜底口径（负序钳到 1）。 */
+    fun chapterTitleOf(r: AppearanceRecord): String = AppearanceTable.chapterTitleOf(r)
 
     // ---- register 扩展点（冻结签名 + 回填附属表）----
 
@@ -248,71 +203,8 @@ internal object PersonDirectory {
         }
     }
 
-    /** 登记一条出场记录；同书同章重复登记覆盖旧记录；淘汰在仍持锁内完成，避免淘汰与读并发。 */
-    @Synchronized
-    fun recordAppearance(record: AppearanceRecord) = insertRecord(record, trackActive = true)
-
-    /** 批量登记出场记录（章节正文粗稿灌入）。 */
-    @Synchronized
-    fun recordAppearances(records: List<AppearanceRecord>) = records.forEach { insertRecord(it, trackActive = true) }
-
-    /**
-     * 入桶 + 三级裁剪的唯一收口；[trackActive] 为 true 时把本条 bookId 记为当前在读书，
-     * 回填路径传 false，避免旧盘书籍覆盖当前书标记。全部动作在调用方持有的对象锁内执行，不另起锁。
-     */
-    private fun insertRecord(record: AppearanceRecord, trackActive: Boolean) {
-        // personId 空串不建桶：与登记侧拦截、decode 空主键返 null 同口径。
-        if (record.personId.isBlank()) return
-        if (trackActive && record.bookId.isNotBlank()) activeBookId = record.bookId
-        val bucket = appearanceMap.getOrPut(record.personId) { mutableListOf() }
-        bucket.removeAll { it.bookId == record.bookId && it.chapterId == record.chapterId }
-        // 入桶前归一标题：内存表、落盘、回填三处同口径，空标题不留空串。
-        bucket.add(record.copy(chapterTitle = normalizedChapterTitle(record)))
-        trimBucketByBook(bucket)
-        trimBucketByPerson(bucket)
-        trimGlobalAppearances()
-    }
-
-    /** 跨书裁剪：非当前阅读书的各 bookId 组各留最近 K 条；当前书组整组保留，不误删在读章节。 */
-    private fun trimBucketByBook(bucket: MutableList<AppearanceRecord>) {
-        // 保护组缺失时裁剪等于无差别削历史：activeBookId 为 null/空白（尚无活登记命中当前书）时跳过跨书裁剪，宁可多留不误删，只走后续人桶/全局上限。
-        val active = activeBookId?.takeIf { it.isNotBlank() } ?: return
-        val kept = bucket.groupBy { it.bookId }.flatMap { (bookId, rows) ->
-            if (bookId == active) rows else rows.sortedWith(newerComparator).take(APPEARANCE_PER_BOOK_MAX)
-        }
-        bucket.clear()
-        bucket.addAll(kept)
-    }
-
-    /** 每人物裁剪：桶超 N 条时按新近度保留最近 N 条，最旧的先淘汰。 */
-    private fun trimBucketByPerson(bucket: MutableList<AppearanceRecord>) {
-        if (bucket.size <= APPEARANCE_PER_PERSON_MAX) return
-        val kept = bucket.sortedWith(newerComparator).take(APPEARANCE_PER_PERSON_MAX)
-        bucket.clear()
-        bucket.addAll(kept)
-    }
-
-    /** 全局裁剪：全表超 M 条时按最旧 eventTime 淘汰；eventTime 无载（null）视为最新受保护，不优先清理。 */
-    private fun trimGlobalAppearances() {
-        val total = appearanceMap.values.sumOf { it.size }
-        if (total <= APPEARANCE_GLOBAL_MAX) return
-        val kept = appearanceMap.values.flatten()
-            .sortedWith(globalOldestComparator)
-            .takeLast(APPEARANCE_GLOBAL_MAX)
-        appearanceMap.clear()
-        kept.groupBy { it.personId }.forEach { (pid, rows) -> appearanceMap[pid] = rows.toMutableList() }
-    }
-
-    /** 新近度比较：order 大者更新；order 相同有 eventTime 者优先；末位用 chapterId/line 定序，同序淘汰结果确定。 */
-    private val newerComparator: Comparator<AppearanceRecord> =
-        compareByDescending<AppearanceRecord> { it.order }
-            .thenByDescending { it.eventTime != null }
-            .thenBy { it.chapterId }
-            .thenBy { it.line }
-
-    /** 全局淘汰序（旧→新）：eventTime null 排到最后（受保护），非 null 按 order 升序，旧条目先被淘汰。 */
-    private val globalOldestComparator: Comparator<AppearanceRecord> =
-        compareBy({ it.eventTime == null }, { it.order }, { it.chapterId }, { it.line })
+    // Q-781：入桶收口 insertRecord、三级裁剪（trimBucketByBook/Person/Global）与两个
+    // 比较器整体搬入 AppearanceTable；本对象不再持有出场表桶与裁剪状态。
 
     // ---- 内部实现 ----
 
@@ -385,23 +277,8 @@ internal object PersonDirectory {
         return s.replace(Regex("\\s+"), "")
     }
 
-    /** 空章名兜底标题：章未加载时 title 落空串会导致回填塌缩，统一归一为「第(order+1)章」；order 为负时序号钳到 1，不出现第0章。 */
-    private fun fallbackChapterTitle(order: Int): String = "第${(order + 1).coerceAtLeast(1)}章"
-
-    /** 标题归一入口：空白标题替换为兜底标题；已是非空标题原样返回，入桶 / 落盘 / 回填三处同口径。 */
-    private fun normalizedChapterTitle(r: AppearanceRecord): String =
-        r.chapterTitle.takeIf { it.isNotBlank() } ?: fallbackChapterTitle(r.order)
-
-    /** 读侧归一入口：供详情页等读侧复用与入桶/落盘/回填同一份兜底口径（负序钳到 1）；UI 不另写第二份兜底串，避免双源漂移。 */
-    fun chapterTitleOf(r: AppearanceRecord): String = normalizedChapterTitle(r)
-
-    private fun chapterLabel(r: AppearanceRecord): String =
-        "${normalizedChapterTitle(r)}（${r.bookId}）"
-
-    private fun trimLine(s: String): String {
-        val one = s.replace('\n', ' ')
-        return if (one.length <= 46) one else one.take(45) + "…"
-    }
+    // Q-781：标题归一链（fallbackChapterTitle / normalizedChapterTitle / chapterLabel /
+    // trimLine / 读侧入口 chapterTitleOf）整体搬入 AppearanceTable；兜底串单源不再留在本对象。
 
     // ---- 种子档案（公版史料出处；生卒无载置 null）----
 

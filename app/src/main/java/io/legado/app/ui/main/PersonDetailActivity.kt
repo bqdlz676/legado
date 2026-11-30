@@ -195,7 +195,7 @@ class PersonDetailActivity : AppCompatActivity() {
 
         // 章节标题复用 PersonDirectory.chapterTitleOf 归一口径（入桶/落盘/回填同一份兜底，负序钳到 1）；读侧不另写兜底串，避免双源漂移。
         val chapterLabel = PersonDirectory.chapterTitleOf(latest)
-        val line = infoLine("$scopeLabel出场 ${scoped.size} 次 · 最近：$chapterLabel")
+        val line = infoLine("${scopeLabel}出场 ${scoped.size} 次 · 最近：$chapterLabel")
 
         // 跳转：InkReadActivity 吃 bookUrl extra；order 作章序号 index，chapterPos 无载置 0（章首定位）。
         // bookId 空白说明记录不可回书，不挂监听退化为不可点击；startActivity 异常包 runCatching 不崩。
