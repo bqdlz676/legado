@@ -12,7 +12,9 @@ class TextActionMenuSourceTest {
     fun `selection popup stays bottom anchored above selected text`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/book/read/TextActionMenu.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val show = source.substringAfter("fun show(")
             .substringBefore("inner class Adapter")
 
@@ -27,7 +29,9 @@ class TextActionMenuSourceTest {
     fun `reader popups use the popup window coordinate height`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertEquals(
             2,

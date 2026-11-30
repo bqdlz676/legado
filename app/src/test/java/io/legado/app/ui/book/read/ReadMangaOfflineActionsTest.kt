@@ -10,21 +10,37 @@ class ReadMangaOfflineActionsTest {
     fun `manga reader exposes offline cache and long press image saving`() {
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/manga/ReadMangaActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/book/manga/ReadMangaViewModel.kt"
-        ).readText()
-        val menu = projectFile("src/main/res/menu/book_manga.xml").readText()
-        val preferKey = projectFile("src/main/java/io/legado/app/constant/PreferKey.kt").readText()
-        val appConfig = projectFile("src/main/java/io/legado/app/help/config/AppConfig.kt").readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val menu = projectFile("src/main/res/menu/book_manga.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val preferKey = projectFile("src/main/java/io/legado/app/constant/PreferKey.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val appConfig = projectFile("src/main/java/io/legado/app/help/config/AppConfig.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val downloadDialog = projectFile(
             "src/main/java/io/legado/app/ui/book/read/BaseReadBookActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val cacheBook = projectFile("src/main/java/io/legado/app/model/CacheBook.kt").readText()
         val mangaViewHolder = projectFile(
             "src/main/java/io/legado/app/ui/book/manga/recyclerview/MangaVH.kt"
-        ).readText()
-        val bookCover = projectFile("src/main/java/io/legado/app/model/BookCover.kt").readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val bookCover = projectFile("src/main/java/io/legado/app/model/BookCover.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(menu.contains("android:id=\"@+id/menu_download\""))
         assertTrue(menu.contains("@+id/menu_manga_long_click_save_image"))

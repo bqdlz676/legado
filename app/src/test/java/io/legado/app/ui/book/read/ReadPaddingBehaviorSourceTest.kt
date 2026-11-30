@@ -11,7 +11,10 @@ class ReadPaddingBehaviorSourceTest {
     fun `detail seek bar preserves final callback order`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/widget/DetailSeekBar.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(source.contains("if (fromUser) onDragging?.invoke(progress)"))
         assertTrue(source.contains("onTrackingStart?.invoke()"))
@@ -24,7 +27,10 @@ class ReadPaddingBehaviorSourceTest {
     fun `detail seek bar owns its saved progress state`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/widget/DetailSeekBar.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(source.contains("dispatchFreezeSelfOnly(container)"))
         assertTrue(source.contains("dispatchThawSelfOnly(container)"))

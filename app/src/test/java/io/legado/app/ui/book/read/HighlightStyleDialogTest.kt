@@ -74,11 +74,17 @@ class HighlightStyleDialogTest {
 
     @Test
     fun `underline tuning entry uses the shared half dp controls`() {
-        val row = projectFile("src/main/res/layout/item_highlight_channel.xml").readText()
-        val dialog = projectFile("src/main/res/layout/dialog_highlight_underline.xml").readText()
+        val row = projectFile("src/main/res/layout/item_highlight_channel.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val dialog = projectFile("src/main/res/layout/dialog_highlight_underline.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val source = projectFile(
             "src/main/java/io/legado/app/ui/book/read/HighlightStyleDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(row.contains("@+id/tv_tune"))
         assertTrue(source.contains("highlight_underline_adjust"))
@@ -105,13 +111,17 @@ class HighlightStyleDialogTest {
         val source = sequenceOf(
             File("src/main/java/io/legado/app/ui/font/FontSelectDialog.kt"),
             File("app/src/main/java/io/legado/app/ui/font/FontSelectDialog.kt")
-        ).first(File::isFile).readText()
+        ).first(File::isFile).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val callback = source.substringAfter("override fun onFontSelect")
             .substringBefore("private fun onDefaultFontChange")
         val highlightDialog = sequenceOf(
             File("src/main/java/io/legado/app/ui/book/read/HighlightStyleDialog.kt"),
             File("app/src/main/java/io/legado/app/ui/book/read/HighlightStyleDialog.kt")
-        ).first(File::isFile).readText()
+        ).first(File::isFile).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(callback.contains("callBack?.selectFont"))
         assertFalse(callback.contains("execute"))

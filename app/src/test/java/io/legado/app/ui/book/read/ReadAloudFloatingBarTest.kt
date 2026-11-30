@@ -25,11 +25,17 @@ class ReadAloudFloatingBarTest {
 
     @Test
     fun `floating actions and host include remain wired`() {
-        val layout = projectFile("src/main/res/layout/view_read_aloud_float_bar.xml").readText()
-        val host = projectFile("src/main/res/layout/activity_book_read.xml").readText()
+        val layout = projectFile("src/main/res/layout/view_read_aloud_float_bar.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val host = projectFile("src/main/res/layout/activity_book_read.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(layout.contains("@+id/ll_back_to_speech"))
         assertTrue(layout.contains("@+id/ll_read_from_here"))
@@ -38,7 +44,9 @@ class ReadAloudFloatingBarTest {
         assertTrue(host.contains("@layout/view_read_aloud_float_bar"))
         assertTrue(activity.contains("backToSpeakingPosition()"))
         assertTrue(activity.contains("ReadBook.readAloud()"))
-        val controls = projectFile("src/main/java/io/legado/app/ui/book/read/ReadAloudControls.kt").readText()
+        val controls = projectFile("src/main/java/io/legado/app/ui/book/read/ReadAloudControls.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(controls.contains("ReadAloudBarVisibility.shouldShow"))
     }
 
@@ -46,7 +54,9 @@ class ReadAloudFloatingBarTest {
     fun `follow changes publish a dedicated refresh event`() {
         val eventBus = projectFile(
             "src/main/java/io/legado/app/constant/EventBus.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val service = projectFile(
             "src/main/java/io/legado/app/service/BaseReadAloudService.kt"
         ).readText()

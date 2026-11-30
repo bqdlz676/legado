@@ -10,10 +10,16 @@ class ReviewDialogResizeSourceTest {
     fun `review dialog exposes an isolated bounded resize handle`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReviewDetailDialog.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val layout = projectFile(
             "src/main/res/layout/dialog_recycler_view.xml"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(source.contains("binding.dragHandle.visible()"))
         assertTrue(source.contains("binding.dragHandle.setOnClickListener"))
