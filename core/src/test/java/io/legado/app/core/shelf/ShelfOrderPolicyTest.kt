@@ -67,6 +67,48 @@ class ShelfOrderPolicyTest {
     }
 
     @Test
+    fun `title order sorts two Chinese titles by UTF-16 code unit order`() {
+        // 断言⑪：两个中文标题的确定次序。当前按 UTF-16 代码单元序，期望值据此推算；
+        // 将来换 Collator / 码点序 / 拼音序时，先改实现再同步改本用例期望序列。
+        // 码值推算（BMP 汉字代码单元 == 码点，十进制）：
+        //   红 U+7EA2=32418，楼 U+697C=27004，梦 U+68A6=26790；
+        //   水 U+6C34=27700，浒 U+6D52=27986，传 U+4F20=20256。
+        // 首字比较：水 27700 < 红 32418，故「水浒传」在前、「红楼梦」在后。
+        val hong = entry("a", title = "红楼梦")
+        val shui = entry("b", title = "水浒传")
+        val sorted = ShelfOrderPolicy.sort(listOf(hong, shui), ShelfOrderKey.TITLE)
+        assertEquals(listOf("b", "a"), sorted.map { it.id })
+    }
+
+    @Test
+    fun `author order sorts two Chinese authors by UTF-16 code unit order`() {
+        // 断言⑫：两个中文作者的确定次序。当前按 UTF-16 代码单元序，期望值据此推算；
+        // 将来换排序策略时须同步改本用例期望序列。
+        // 码值推算（十进制）：施 U+65BD=26045，耐 U+8010=32784，庵 U+5EB5=24245；
+        //   曹 U+66F9=26361，雪 U+96EA=38634，芹 U+82B9=33465。
+        // 首字比较：施 26045 < 曹 26361，故「施耐庵」在前、「曹雪芹」在后。
+        val cao = entry("a", author = "曹雪芹")
+        val shi = entry("b", author = "施耐庵")
+        val sorted = ShelfOrderPolicy.sort(listOf(cao, shi), ShelfOrderKey.AUTHOR)
+        assertEquals(listOf("b", "a"), sorted.map { it.id })
+    }
+
+    @Test
+    fun `mixed ASCII and Chinese titles keep deterministic UTF-16 code unit order`() {
+        // 断言⑬：中文与 ASCII 混排时的确定次序。当前按 UTF-16 代码单元序，期望值据此推算；
+        // 将来换排序策略时须同步改本用例期望序列。
+        // 码值推算（十进制）：A U+0041=65；红 U+7EA2=32418，楼 U+697C=27004，梦 U+68A6=26790。
+        // ① 首字 A=65 < 红=32418，故「A-红楼梦」最前；
+        // ② 「红楼A梦」与「红楼梦」前两字红 32418 / 楼 27004 相同，第三字 A=65 < 梦 26790，
+        //    故「红楼A梦」次之、「红楼梦」最后。期望 id 次序：b, c, a。
+        val chinese = entry("a", title = "红楼梦")
+        val asciiLead = entry("b", title = "A-红楼梦")
+        val mixed = entry("c", title = "红楼A梦")
+        val sorted = ShelfOrderPolicy.sort(listOf(chinese, mixed, asciiLead), ShelfOrderKey.TITLE)
+        assertEquals(listOf("b", "c", "a"), sorted.map { it.id })
+    }
+
+    @Test
     fun `equal primary key keeps original relative order (stable sort)`() {
         // 断言⑤：主键并列时保持输入原相对顺序（稳定排序），不互相抖动。
         val first = entry("a", lastReadTime = 500L)

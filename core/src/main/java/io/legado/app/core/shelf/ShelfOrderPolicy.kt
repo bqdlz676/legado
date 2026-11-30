@@ -88,10 +88,16 @@ object ShelfOrderPolicy {
     }
 
     /**
-     * 文本比较：先折叠空白再按 Unicode 码点字典序。
+     * 文本比较：先折叠空白，再按 UTF-16 代码单元（Char）字典序比较（Kotlin `String.compareTo` 语义）。
+     *
+     * 口径说明：BMP 平面内字符（码点 ≤ U+FFFF，含常用汉字）的 UTF-16 代码单元即码点本身，
+     * 在此序下等价于码点序；补充平面字符（码点 > U+FFFF）以代理对两个代码单元参与比较，
+     * 其次序与纯码点序在「BMP 字符 / 补充平面字符」混合比较时可能不一致。
      *
      * 为什么不用 `java.text.Collator`：Collator 依赖默认 Locale，纯 JVM 单测在不同时区 /
-     * 语言环境下结果可能漂移；码点字典序确定、可复现，中文排序观感差异归后续视觉 / 本地化批次。
+     * 语言环境下结果可能漂移；当前 UTF-16 代码单元序确定、可复现，中文拼音 / 笔画 /
+     * 本地化观感差异归后续视觉 / 本地化批次。若将来改 Collator / 码点序 / 拼音序，
+     * 必须同步改本注释与 `ShelfOrderPolicyTest.kt` 中文用例的期望次序。
      */
     private fun compareText(x: String, y: String): Int =
         x.trim().replace(Regex("\\s+"), " ").compareTo(y.trim().replace(Regex("\\s+"), " "))
