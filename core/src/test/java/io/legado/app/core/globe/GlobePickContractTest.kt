@@ -1,0 +1,79 @@
+package io.legado.app.core.globe
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * 拾取契约单测：最近邻命中、重叠取上层、同名消歧、半径外降级兜底（不返回 null 了事）、空候选哨兵。
+ */
+class GlobePickContractTest {
+
+    private fun candidate(id: Long, label: String, x: Float, y: Float, rank: Int) =
+        GlobePickCandidate(id = id, label = label, x = x, y = y, rank = rank)
+
+    @Test
+    fun `nearest candidate within radius wins`() {
+        val candidates = listOf(
+            candidate(1, "长安", 100f, 100f, 1),
+            candidate(2, "洛阳", 105f, 100f, 1),
+        )
+        val result = GlobePickContract.pick(100f, 100f, candidates, 20f)
+        assertTrue(result.hit)
+        assertNotNull(result.chosen)
+        assertEquals(1L, result.chosen!!.id)
+        assertFalse(result.degraded)
+    }
+
+    @Test
+    fun `overlapping topmost candidate wins by rank`() {
+        val candidates = listOf(
+            candidate(1, "长安", 100f, 100f, 1),
+            candidate(3, "洛阳", 102f, 100f, 2),
+        )
+        val result = GlobePickContract.pick(100f, 100f, candidates, 20f, GlobePickMode.TOPMOST)
+        assertTrue(result.hit)
+        assertEquals(3L, result.chosen!!.id)
+        // 落选的同半径候选进 alternatives，供上层展开重叠清单。
+        assertEquals(1, result.alternatives.size)
+        assertEquals(1L, result.alternatives.first().id)
+    }
+
+    @Test
+    fun `duplicate name resolves to nearest of same label`() {
+        val candidates = listOf(
+            candidate(2, "洛阳", 105f, 100f, 1),
+            candidate(3, "洛阳", 104f, 100f, 1),
+        )
+        val result = GlobePickContract.pickByName(100f, 100f, candidates, "洛阳", 20f)
+        assertTrue(result.hit)
+        assertEquals(3L, result.chosen!!.id)
+        assertEquals(1, result.alternatives.size)
+        assertEquals(2L, result.alternatives.first().id)
+    }
+
+    @Test
+    fun `miss degrades to nearest fallback instead of null result`() {
+        val candidates = listOf(
+            candidate(9, "远方", 300f, 300f, 1),
+        )
+        val result = GlobePickContract.pick(100f, 100f, candidates, 20f)
+        assertFalse(result.hit)
+        assertNull(result.chosen)
+        assertNotNull(result.fallback)
+        assertEquals(9L, result.fallback!!.id)
+        assertTrue(result.degraded)
+    }
+
+    @Test
+    fun `empty candidates returns empty sentinel without null`() {
+        val result = GlobePickContract.pick(100f, 100f, emptyList(), 20f)
+        assertFalse(result.hit)
+        assertNull(result.chosen)
+        assertNull(result.fallback)
+        assertEquals(GlobePickResult.EMPTY, result)
+    }
+}
