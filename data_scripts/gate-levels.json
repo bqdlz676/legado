@@ -1338,6 +1338,14 @@
     "data_scripts/check-manual-section.py"
    ],
    "command": "python3 data_scripts/check-manual-section.py"
+  },
+  "manual_recheck": {
+   "description": "人工复核渠道（无自动脚本可代跑）：闸的判据依赖人工判断时（如 g82 槽读取器尚未落地、g83 规格包尚未转 final），由责任人在下一次收口报告的「守则回执」块内逐条写明复核结论与证据（文件:行 / commit:sha / 命令输出）。它不是免检通道——连续两轮复核结论都写「暂无变化且无证据」视为无效补偿，按 FAIL 处理。",
+   "evidence": [
+    "docs/机制-守则回执规范.md",
+    "data_scripts/check-report-receipt.py"
+   ],
+   "command": "python3 data_scripts/check-report-receipt.py <本轮报告>（回执块内写复核结论）"
   }
  }
 }
