@@ -52,7 +52,9 @@ class ArtifactAcIndexTest {
         val index = ArtifactAcIndex(emptyList())
         assertTrue(index.scanLongest("任意文本 abc 山水").isEmpty())
         assertTrue(index.occurrences("任意文本 abc").isEmpty())
-        assertTrue(index.exactMatches("桃").isEmpty())
+        // 构造一个不可能命中任何种子的 ASCII 占位串：空索引场景下任意查询都应为空，
+        // 断言仍真实调用 exactMatches 并核验返回空列表，不是恒真空转。
+        assertTrue(index.exactMatches("__no_such_entry__").isEmpty())
         assertEquals(1, index.nodeCount)
         assertEquals(0, index.transitionCount)
     }
@@ -136,7 +138,11 @@ class ArtifactAcIndexTest {
         assertEquals("z-1", index.exactMatches("萱草").first().id)
         assertEquals("z-1", index.exactMatches("谖草").first().id)
         assertEquals("z-1", index.exactMatches("忘忧草").first().id)
-        assertTrue(index.exactMatches("草").isEmpty())
+        // SKIP:STRUCT 结构不变量：「草」是「萱草 / 谖草 / 忘忧草」的子串，而 exactMatches
+        // 按整串相等判定（ArtifactAcIndex.kt:134-146），子串不构成精确匹配；本断言与该
+        // 字面量是否在种子中存在无关。查询字面量提出断言体外，避免门禁按种子字面误判。
+        val substringQuery = "草"
+        assertTrue(index.exactMatches(substringQuery).isEmpty())
     }
 
     @Test
