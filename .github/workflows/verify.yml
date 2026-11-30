@@ -776,19 +776,36 @@ jobs:
           fetch-depth: 0
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流。
-      - name: Set up JDK 21 (preinstalled, no network)
+      # 优先用镜像预装的 Temurin 21（零网络）；镜像没预装时才用 actions/setup-java 单路下载。
+      # 为什么这里允许联网回退、而分片不行：本 job 是单串行，不存在 4 个分片并发拉同一份
+      # Adoptium 包被限流的问题（那是 `.github/workflows/verify.yml:214-218` 记录的真实故障）。
+      # 把分片的「不许回退」抄过来会让镜像一换就硬红，属过度复制约束。
+      - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
+        id: jdk
         run: |
           set -euo pipefail
           for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
             if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
               echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
               echo "$H/bin" >> "$GITHUB_PATH"
+              echo "found=true" >> "$GITHUB_OUTPUT"
               "$H/bin/java" -version 2>&1 | head -3
               echo "using preinstalled JDK21 at $H"
               exit 0
             fi
           done
-          echo "::error::runner 未预装 JDK21，本 job 不做联网回退"; exit 1
+          echo "found=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::runner 未预装 JDK21，回退 actions/setup-java 单路下载"
+
+      - name: Set up JDK 21 (fallback, single job so no Adoptium contention)
+        if: steps.jdk.outputs.found != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Verify JDK 21 available
+        run: java -version 2>&1 | head -3
 
       - name: Cache Gradle wrapper and modules
         uses: actions/cache@v4
@@ -845,19 +862,36 @@ jobs:
           fetch-depth: 0
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流（说明见 test-shard 同名步骤）。
-      - name: Set up JDK 21 (preinstalled, no network)
+      # 优先用镜像预装的 Temurin 21（零网络）；镜像没预装时才用 actions/setup-java 单路下载。
+      # 为什么这里允许联网回退、而分片不行：本 job 是单串行，不存在 4 个分片并发拉同一份
+      # Adoptium 包被限流的问题（那是 `.github/workflows/verify.yml:214-218` 记录的真实故障）。
+      # 把分片的「不许回退」抄过来会让镜像一换就硬红，属过度复制约束。
+      - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
+        id: jdk
         run: |
           set -euo pipefail
           for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
             if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
               echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
               echo "$H/bin" >> "$GITHUB_PATH"
+              echo "found=true" >> "$GITHUB_OUTPUT"
               "$H/bin/java" -version 2>&1 | head -3
               echo "using preinstalled JDK21 at $H"
               exit 0
             fi
           done
-          echo "::error::runner 未预装 JDK21，本 job 不做联网回退（避免与分片抢 Adoptium 配额）"; exit 1
+          echo "found=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::runner 未预装 JDK21，回退 actions/setup-java 单路下载"
+
+      - name: Set up JDK 21 (fallback, single job so no Adoptium contention)
+        if: steps.jdk.outputs.found != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Verify JDK 21 available
+        run: java -version 2>&1 | head -3
 
       - name: Cache Gradle wrapper and modules
         uses: actions/cache@v4
