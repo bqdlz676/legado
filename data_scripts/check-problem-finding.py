@@ -285,7 +285,9 @@ def judge(text: str) -> tuple[bool, str]:
     missing = [it for it in items if not any(w in it for w in STATE_WORDS)]
     if missing:
         first = missing[0].splitlines()[0].strip()[:40]
-        return False, f'{len(missing)}/{len(items)} 条缺处置状态（如：{first}…）'
+        # 报错里直接给出合法枚举：子代理读到即可自查补词，不必等 CI 判红再返工（2026-12-01 实证：观察项/挂账两类自造词连红两轮）。
+        return False, (f'{len(missing)}/{len(items)} 条缺处置状态（如：{first}…）；'
+                      f'合法状态词仅六种：{"/".join(STATE_WORDS)}')
     return True, f'问题 {len(items)} 条，逐条含处置状态'
 
 
