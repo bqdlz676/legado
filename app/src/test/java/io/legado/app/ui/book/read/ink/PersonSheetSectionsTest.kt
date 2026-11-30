@@ -1,0 +1,363 @@
+package io.legado.app.ui.book.read.ink
+
+import io.legado.app.help.person.AppearanceRecord
+import io.legado.app.help.person.PersonProfile
+import io.legado.app.help.person.PersonSource
+import io.legado.app.ui.book.read.page.ReaderDetailKind
+import io.legado.app.ui.book.read.page.ReaderDetailRequest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Q-825 人物 Sheet 五段装配纯函数 JVM 单测（纯 JVM，不触 Android / ReadBook / 协程）。
+ *
+ * 被测：[buildPersonSheetSections]（PersonSheetSections.kt:132）；桩实现 [StubResolver]
+ * 覆盖档案 / 出场 / 共现 / 候选 / 取名 / 当前书六路出口，不直连 PersonDirectory 单例。
+ *
+ * 断言口径逐字对齐源码：段标题「本段行为」「本段同场人物」「本书时间轴」「档案」
+ * 「同名的其他 N 人 ›」；缺值占位「无载」（HalfSheetModel.kt:179 MISSING_TEXT）；
+ * 出场行前缀「首次　」「关键　」「末次　」；共现上限 CAST_LIMIT = 8（PersonSheetSections.kt:108）。
+ */
+class PersonSheetSectionsTest {
+
+    /**
+     * 桩 resolver：六路出口全部由用例注入；[coAppeared] 按 limit 截断，对齐生产出口
+     * PersonDirectory.coAppearedPersonIds(personId, limit) 的限流口径；三路可挂抛异常回调模拟断网 / 坏数据。
+     */
+    private open class StubResolver(
+        var profile: PersonProfile? = null,
+        var appearances: List<AppearanceRecord> = emptyList(),
+        var co: List<Pair<String, Int>> = emptyList(),
+        var candidates: List<PersonProfile> = emptyList(),
+        var names: Map<String, String> = emptyMap(),
+        var currentBook: String? = "book-1",
+        var profilePersonIdArg: String? = null,
+        val onCo: (() -> Unit)? = null,
+        val onCandidates: (() -> Unit)? = null,
+        val onAppearances: (() -> Unit)? = null,
+    ) : PersonSheetResolver {
+
+        override fun profileOf(name: String, personId: String?): PersonProfile? {
+            profilePersonIdArg = personId
+            return profile
+        }
+
+        override fun appearancesOf(name: String): List<AppearanceRecord> {
+            onAppearances?.invoke()
+            return appearances
+        }
+
+        override fun coAppeared(personId: String, limit: Int): List<Pair<String, Int>> {
+            onCo?.invoke()
+            return co.take(limit)
+        }
+
+        override fun candidatesOf(name: String): List<PersonProfile> {
+            onCandidates?.invoke()
+            return candidates
+        }
+
+        override fun displayNameOf(personId: String): String =
+            names[personId]?.takeIf { it.isNotBlank() } ?: "人物#${personId.takeLast(6)}"
+
+        override fun currentBookId(): String? = currentBook
+    }
+
+    private fun prof(
+        pid: String,
+        name: String,
+        courtesy: String? = null,
+        style: String? = null,
+        titles: List<String> = emptyList(),
+        birth: Int? = null,
+        death: Int? = null,
+        lineage: List<String> = emptyList(),
+        event: String = "",
+    ): PersonProfile = PersonProfile(
+        personId = pid,
+        name = name,
+        courtesyName = courtesy,
+        styleName = style,
+        titles = titles,
+        birthYear = birth,
+        deathYear = death,
+        lineage = lineage,
+        notableEvent = event,
+        nationality = "周",
+        identity = "测试身份",
+        biography = "x",
+        source = PersonSource.Classic("《测试》"),
+    )
+
+    private fun appear(
+        pid: String,
+        bookId: String,
+        chapterId: String,
+        order: Int,
+        title: String,
+        line: String,
+    ): AppearanceRecord = AppearanceRecord(
+        personId = pid,
+        bookId = bookId,
+        chapterId = chapterId,
+        order = order,
+        chapterTitle = title,
+        line = line,
+    )
+
+    private fun req(
+        token: String,
+        excerpt: String = "",
+        detail: String = "",
+        personId: String? = null,
+        bookId: String? = "book-1",
+    ): ReaderDetailRequest = ReaderDetailRequest(
+        kind = ReaderDetailKind.PERSON,
+        token = token,
+        excerpt = excerpt,
+        detail = detail,
+        personId = personId,
+        bookId = bookId,
+    )
+
+    // ---------- ① 五段齐全 ----------
+
+    @Test
+    fun `五段齐全 段序严格为 ACTION CAST TIMELINE ARCHIVE DOUBLETS`() {
+        val self = prof(
+            "p-self", "刘邦",
+            courtesy = "季", style = "沛公", titles = listOf("汉王"),
+            birth = -256, death = -195, lineage = listOf("刘太公之子"),
+            event = "约法三章",
+        )
+        val appearances = listOf(
+            appear("p-self", "book-1", "ch-1", 0, "沛县起事", "斩白蛇而起义，众皆惊服。"),
+            appear("p-self", "book-1", "ch-2", 1, "入关约法", "约法三章，秋毫无犯。"),
+            appear("p-self", "book-1", "ch-3", 2, "垓下合围", "围项羽于垓下，楚歌四起。"),
+        )
+        val others = listOf(prof("p-o1", "刘季（异代）"), prof("p-o2", "沛公（唐末）"))
+        val resolver = StubResolver(
+            profile = self,
+            appearances = appearances,
+            co = listOf("p-x1" to 3, "p-x2" to 2, "p-x3" to 1),
+            candidates = listOf(self) + others,
+            names = mapOf("p-x1" to "张良", "p-x2" to "萧何", "p-x3" to "韩信"),
+        )
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "沛公拔剑斩蛇起义。", personId = "p-self"),
+            resolver,
+        )
+
+        assertEquals(5, sections.size)
+        assertEquals(
+            listOf(
+                PersonSectionKind.ACTION,
+                PersonSectionKind.CAST,
+                PersonSectionKind.TIMELINE,
+                PersonSectionKind.ARCHIVE,
+                PersonSectionKind.DOUBLETS,
+            ),
+            sections.map { it.kind },
+        )
+
+        // ① 本段行为：excerpt 首句截到句读标点，首行加粗。
+        assertEquals("本段行为", sections[0].title)
+        assertEquals(listOf("沛公拔剑斩蛇起义。"), sections[0].lines)
+        assertTrue(sections[0].boldFirst)
+
+        // ② 本段同场人物：共现三人，展示名逐行对齐。
+        assertEquals("本段同场人物", sections[1].title)
+        assertEquals(listOf("张良", "萧何", "韩信"), sections[1].lines)
+
+        // ③ 本书时间轴：首次 → 关键事迹 → 末次，按 order 升序。
+        assertEquals("本书时间轴", sections[2].title)
+        assertEquals(
+            listOf(
+                "首次　沛县起事　斩白蛇而起义，众皆惊服。",
+                "关键　约法三章",
+                "末次　垓下合围　围项羽于垓下，楚歌四起。",
+            ),
+            sections[2].lines,
+        )
+
+        // ④ 档案：六行左标签右值，生卒负数为公元前。
+        assertEquals("档案", sections[3].title)
+        assertEquals(listOf("本名", "字", "号", "封号", "生卒", "谱系"), sections[3].labels)
+        assertEquals(
+            listOf("刘邦", "季", "沛公", "汉王", "前256 · 前195", "刘太公之子"),
+            sections[3].lines,
+        )
+
+        // ⑤ 同名的其他 2 人：本人已剔除。
+        assertEquals("同名的其他 2 人 ›", sections[4].title)
+        assertEquals(listOf("刘季（异代）", "沛公（唐末）"), sections[4].lines)
+    }
+
+    // ---------- ① 空段省略 ----------
+
+    @Test
+    fun `excerpt 与 detail 皆空 无 ACTION 段 其余段按序`() {
+        val resolver = StubResolver(
+            profile = prof("p-self", "刘邦", event = "约法三章"),
+            appearances = listOf(
+                appear("p-self", "book-1", "ch-1", 0, "沛县起事", "斩白蛇起义。"),
+            ),
+            co = listOf("p-x1" to 1),
+            candidates = listOf(prof("p-self", "刘邦"), prof("p-o1", "刘季")),
+        )
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "", detail = "", personId = "p-self"),
+            resolver,
+        )
+
+        assertFalse(sections.any { it.kind == PersonSectionKind.ACTION })
+        assertEquals(
+            listOf(
+                PersonSectionKind.CAST,
+                PersonSectionKind.TIMELINE,
+                PersonSectionKind.ARCHIVE,
+                PersonSectionKind.DOUBLETS,
+            ),
+            sections.map { it.kind },
+        )
+    }
+
+    // ---------- ② 同场上限 8 ----------
+
+    @Test
+    fun `同场上限 桩返回 12 人 CAST 段恰好 8 行`() {
+        val co = (1..12).map { "p-%02d".format(it) to it }
+        val resolver = StubResolver(profile = prof("p-self", "刘邦"), co = co)
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "行为。", personId = "p-self"),
+            resolver,
+        )
+
+        val cast = sections.first { it.kind == PersonSectionKind.CAST }
+        assertEquals(8, cast.lines.size)
+        assertEquals(8, cast.links.size)
+    }
+
+    // ---------- ③ 时间轴只按当前书分桶 ----------
+
+    @Test
+    fun `时间轴只按当前书分桶 他书章节不入列`() {
+        val appearances = listOf(
+            appear("p-self", "book-1", "ch-1", 0, "沛县起事", "斩白蛇起义。"),
+            appear("p-self", "book-1", "ch-2", 1, "彭城兵败", "兵败东走。"),
+            appear("p-self", "book-1", "ch-3", 2, "垓下合围", "楚歌四起。"),
+            appear("p-other", "book-2", "ch-x1", 0, "异书章节甲", "他书事迹一。"),
+            appear("p-other", "book-2", "ch-x2", 1, "异书章节乙", "他书事迹二。"),
+        )
+        val resolver = StubResolver(
+            profile = prof("p-self", "刘邦"),
+            appearances = appearances,
+        )
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "行为。", personId = "p-self", bookId = "book-1"),
+            resolver,
+        )
+
+        val timeline = sections.first { it.kind == PersonSectionKind.TIMELINE }
+        assertTrue(timeline.lines.any { it.contains("沛县起事") })
+        assertTrue(timeline.lines.any { it.contains("垓下合围") })
+        assertFalse(timeline.lines.any { it.contains("异书章节甲") })
+        assertFalse(timeline.lines.any { it.contains("异书章节乙") })
+    }
+
+    // ---------- ③ 空段兜底 ----------
+
+    @Test
+    fun `appearancesOf 返回空 TIMELINE 段按源码口径省略`() {
+        val resolver = StubResolver(
+            profile = prof("p-self", "刘邦", event = "约法三章"),
+            appearances = emptyList(),
+        )
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "行为。", personId = "p-self"),
+            resolver,
+        )
+
+        // 源码 timelineSection 空列表返空段（PersonSheetSections.kt:215-217），
+        // 装配层空段不入列（:156-158）；故结果中无 TIMELINE 段。
+        assertFalse(sections.any { it.kind == PersonSectionKind.TIMELINE })
+    }
+
+    // ---------- ④ 档案全空兜底 ----------
+
+    @Test
+    fun `档案各字段全空 缺值显无载 本名回退称呼`() {
+        val emptyProfile = prof("p-self", "", event = "")
+        val resolver = StubResolver(profile = emptyProfile)
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "行为。", personId = "p-self"),
+            resolver,
+        )
+
+        val archive = sections.first { it.kind == PersonSectionKind.ARCHIVE }
+        assertEquals(listOf("本名", "字", "号", "封号", "生卒", "谱系"), archive.labels)
+        assertEquals(
+            listOf("刘邦", "无载", "无载", "无载", "无载", "无载"),
+            archive.lines,
+        )
+    }
+
+    // ---------- ⑤ 仅本人 ----------
+
+    @Test
+    fun `candidatesOf 仅返回本人一条 无 DOUBLETS 段`() {
+        val self = prof("p-self", "刘邦")
+        val resolver = StubResolver(profile = self, candidates = listOf(self))
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "行为。", personId = "p-self"),
+            resolver,
+        )
+
+        assertFalse(sections.any { it.kind == PersonSectionKind.DOUBLETS })
+    }
+
+    // ---------- 容错：三路取值抛异常 ----------
+
+    @Test
+    fun `共现候选出场三路抛异常 装配不抛 对应段按空处理`() {
+        val resolver = StubResolver(
+            profile = null,
+            onCo = { throw IllegalStateException("co 炸") },
+            onCandidates = { throw IllegalStateException("candidates 炸") },
+            onAppearances = { throw IllegalStateException("appearances 炸") },
+        )
+
+        val sections = buildPersonSheetSections(req("刘邦", excerpt = "行为。"), resolver)
+
+        assertTrue(sections.isNotEmpty())
+        assertTrue(sections.size >= 1)
+        assertFalse(sections.any { it.kind == PersonSectionKind.CAST })
+        assertFalse(sections.any { it.kind == PersonSectionKind.TIMELINE })
+        assertFalse(sections.any { it.kind == PersonSectionKind.DOUBLETS })
+    }
+
+    // ---------- 称呼兜底：personId 为 null ----------
+
+    @Test
+    fun `personId 为 null profileOf 收到 null 且不崩溃`() {
+        val resolver = StubResolver(profile = prof("p-self", "刘邦"))
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "行为。", personId = null, bookId = null),
+            resolver,
+        )
+
+        assertNull(resolver.profilePersonIdArg)
+        assertTrue(sections.isNotEmpty())
+    }
+}
