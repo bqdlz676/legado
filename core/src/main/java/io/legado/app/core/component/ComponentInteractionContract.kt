@@ -105,20 +105,20 @@ interface ComponentInteractionContract {
     /**
      * 按优先级把输入快照归并到唯一交互态。
      *
-     * 〔优先级，高 → 低〕禁用 > 离线 > 空 > 加载 > 选中 > 点击 > 悬浮 > 默认。
+     * 〔优先级，高 → 低〕禁用 > 离线 > 空 > 加载 > 选中 > 点击 > 悬浮 > 默认。（SELECTED 位已裁维持，依据与回退条件见 docs/裁决-U1-SELECTED优先级-2026-11-30.md）
      * 前四档与 app 侧 `ComponentState.kt:48-56` 的 when 链逐档一致：禁用 > 离线 >
      * 空数据 > 加载 > 点击 > 悬浮 > 默认；禁用时不响应任何手势，离线兜底缓存并提示，
      * 空数据走 EmptyState，加载中阻止点击回调（源头
      * `app/src/main/java/io/legado/app/ui/components/ComponentState.kt:20`）。
      *
-     * 〔SELECTED 插入位置 · 待裁依据〕仓内**无归并链依据**：app 侧 `resolve()` when 链
+     * 〔SELECTED 优先级 · 已裁：维持此位，依据与回退条件见 docs/裁决-U1-SELECTED优先级-2026-11-30.md〕仓内**曾无归并链依据**：app 侧 `resolve()` when 链
      * （`ComponentState.kt:48-56`）未列入 selected 分支；旧三布尔
      * `componentStateOf(enabled, pressed, selected)` 已删除不留兼容层
      * （`ComponentSystemContract.kt:53-57`）；`ComponentSystemContract.kt:37` 的
      * SELECTED 只是枚举声明序（排在 PRESSED 之后），不构成优先级证据。
-     * **待裁：SELECTED 优先级无仓内依据。** 本单按任务书兜底口径置于「加载」之下、
-     * 「点击」之上（LOADING > SELECTED > PRESSED）；后续若仓内补出选中态归并证据，
-     * 以此处注释为回源锚点再裁定。
+     * **已裁：维持现值位 LOADING > SELECTED > PRESSED，不改判。** 依据：app 侧恒传
+     * selected=false（死分支，位置不影响现有行为）；SELECTED 属持久交互态，低于 empty/loading
+     * 内容态、高于 pressed/hovered 瞬时态；回退条件与两种候选位次见 docs/裁决-U1-SELECTED优先级-2026-11-30.md。
      *
      * @param input 手势 / 业务布尔快照；纯数据，不被本函数改写
      * @return 归并后的唯一交互态；同一输入多次调用结果相同
@@ -143,7 +143,7 @@ interface ComponentInteractionContract {
             input.offline -> ComponentInteractionState.OFFLINE
             input.empty -> ComponentInteractionState.EMPTY
             input.loading -> ComponentInteractionState.LOADING
-            input.selected -> ComponentInteractionState.SELECTED
+            input.selected -> ComponentInteractionState.SELECTED // 已裁：维持此位，见 docs/裁决-U1-SELECTED优先级-2026-11-30.md
             input.pressed -> ComponentInteractionState.PRESSED
             input.hovered -> ComponentInteractionState.HOVERED
             else -> ComponentInteractionState.DEFAULT
