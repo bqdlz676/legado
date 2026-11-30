@@ -177,7 +177,14 @@ private fun actionLine(request: ReaderDetailRequest): String? {
     return sentence.trim().ifEmpty { null }
 }
 
-/** ② 同场人物段；查询失败 / 零共现返回空段。 */
+/**
+ * ② 同场人物段；查询失败 / 零共现返回空段。
+ *
+ * 空主键口径（Q-828 复核）：[selfId] 为空时回退称呼 [name] 作查询键，不做候选剔除；
+ * 己方排除由出场表 `AppearanceTable.aggregateCoAppeared` 在成员层按解析出的己方 id
+ * 完成（`if (otherId == id) continue`），装配层不存在「拿主键剔候选」这一步，
+ * 故空主键不会像 ⑤ 那样把本人漏进「他人」列表；称呼消歧失败时表侧己方章集合为空、退空表。
+ */
 private fun castSection(
     resolver: PersonSheetResolver,
     selfId: String?,
@@ -284,12 +291,26 @@ private fun fmtYear(year: Int?): String? = when {
     else -> "$year"
 }
 
-/** ⑤ 同名候选段：剔除本人后为 0 则整段省略；标题计数 N 随候选数。 */
+/**
+ * ⑤ 同名候选段：剔除本人后为 0 则整段省略；标题计数 N 随候选数。
+ *
+ * 空主键边界（Q-828）：[selfId] 为 null 或空白（档案查不到、入口请求也没带主键）时，
+ * 无稳定主键即无法区分本人与同名他人——宁缺不错，整段省略，不按姓名猜测剔人。
+ * 同名同人不同人各持独立 personId，姓名不构成剔除依据；旧实现此时过滤恒真，
+ * 本人会被算进「同名的其他 N 人」，点进去等于自指死循环。返回形态与
+ * 「剔除本人后为 0 也空段」一致：title 空串、lines 空列表，装配层空段不入列。
+ * 标题计数 N = 过滤后 `others.size`，只在非空路径渲染；空主键早退时标题不构造，
+ * 不存在先错算 N 再省略的计数口径问题。
+ */
 private fun doubletSection(
     resolver: PersonSheetResolver,
     name: String,
     selfId: String?,
 ): PersonSheetSection {
+    if (selfId.isNullOrBlank()) {
+        // 无主键不猜身份：整段省略，不查候选、不列他人。
+        return PersonSheetSection(PersonSectionKind.DOUBLETS, "", emptyList())
+    }
     val candidates = runCatching { resolver.candidatesOf(name) }
         .getOrElse { emptyList() }
     val others = candidates.filter { it.personId != selfId }

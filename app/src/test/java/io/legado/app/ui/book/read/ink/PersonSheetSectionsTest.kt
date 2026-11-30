@@ -360,4 +360,46 @@ class PersonSheetSectionsTest {
         assertNull(resolver.profilePersonIdArg)
         assertTrue(sections.isNotEmpty())
     }
+
+    // ---------- ⑤ 空主键边界（Q-828） ----------
+
+    @Test
+    fun `profileOf 与 request personId 皆空 同名候选不列本人 无 DOUBLETS 段`() {
+        // 档案查不到（profile=null）且入口请求没带主键（personId=null）：
+        // 无主键无法区分本人与同名他人，宁缺不错，⑤ 整段省略，不做姓名猜测剔人。
+        val resolver = StubResolver(
+            profile = null,
+            candidates = listOf(prof("p-a", "刘邦"), prof("p-b", "刘邦")),
+        )
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "行为。", personId = null),
+            resolver,
+        )
+
+        assertFalse(sections.any { it.kind == PersonSectionKind.DOUBLETS })
+    }
+
+    @Test
+    fun `profileOf 返 null 但 request personId 有值 仍按主键剔除本人 仅剩他人一行`() {
+        // 档案未命中（profile=null）但请求带上了主键：selfId 回退 request.personId，
+        // ⑤ 仍按主键剔除本人；本人 + 1 同名他人 → 只剩他人一行，链接编码他人主键。
+        val resolver = StubResolver(
+            profile = null,
+            candidates = listOf(
+                prof("p-self", "刘邦"),
+                prof("p-other", "刘季（异代）"),
+            ),
+        )
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "行为。", personId = "p-self"),
+            resolver,
+        )
+
+        val doublets = sections.first { it.kind == PersonSectionKind.DOUBLETS }
+        assertEquals(1, doublets.lines.size)
+        assertEquals(listOf("刘季（异代）"), doublets.lines)
+        assertEquals(listOf(PERSON_LINK_PREFIX + "p-other"), doublets.links)
+    }
 }
