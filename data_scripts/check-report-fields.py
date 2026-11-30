@@ -94,6 +94,36 @@ def changed_reports():
     return paths
 
 
+STATUS_WORDS = ('已入队', '待裁', '已裁', '已闭环', '已修', '已落', '待定', '已登记', '不修', '误报')
+
+def check_status_words(path):
+    """E 判据：`## 新发现问题` 节下的每条问题必须带处置状态词。
+
+    为什么单列一个函数、且不走 check()：存量 382 份报告里 327 份没有状态词（历史口径不同），
+    若塞进 check() 会让全量闸集体判红，反而逼人删节。所以只在 `--pending-status` 下检查
+    工作区未推送的那几份，让验收代理在收报告时就能点名「问题没有归属」。
+    """
+    full = os.path.join(ROOT, path)
+    if not os.path.isfile(full):
+        return ['%s: 文件不存在' % path]
+    body = open(full, encoding='utf-8', errors='ignore').read()
+    if '新发现问题' not in body:
+        return []
+    seg = body[body.index('新发现问题'):]
+    seg = seg[:seg.index('\n## ') if '\n## ' in seg else len(seg)]
+    bad = []
+    for ln in seg.splitlines():
+        st = ln.strip()
+        if not st.startswith(('- ', '*')):
+            continue
+        item = st[2:].strip()
+        if item.startswith('无') or '无新发现' in item:
+            continue
+        if not any(w in item for w in STATUS_WORDS):
+            bad.append('%s: 「新发现问题」条目缺状态词：%s' % (path, item[:60]))
+    return bad
+
+
 def check(path):
     full = os.path.join(ROOT, path)
     if not os.path.isfile(full):
@@ -252,7 +282,26 @@ def selftest() -> int:
 def main():
     if '--selftest' in sys.argv:
         return selftest()
-    paths = sys.argv[1:] or changed_reports()
+    if '--pending-status' in sys.argv:
+        # 可选域内过滤：--paths a,b 只看这些路径前缀（与 check-line-anchors.py 的 --paths 同口径），
+        # 因为工作区常同时躺着别的工作流文件，全量点名会把别家的红算到本单头上（V-667 提过）。
+        pref = []
+        if '--paths' in sys.argv:
+            pref = [x for x in sys.argv[sys.argv.index('--paths') + 1].split(',') if x]
+        # 只查工作区未推送/未跟踪的报告（存量历史报告不追溯，见 check_status_words 注释）
+        bad = []
+        for p in changed_reports():
+            if pref and not any(p.startswith(x) or os.path.basename(p) in x for x in pref):
+                continue
+            bad += check_status_words(p)
+        for b in bad:
+            print('  ✗ ' + b)
+        if bad:
+            print('REPORT-STATUS: FAIL（%d 条问题无处置状态词）' % len(bad))
+            return 1
+        print('REPORT-STATUS: PASS（本轮报告的问题条目均带状态词）')
+        return 0
+    paths = [a for a in sys.argv[1:] if not a.startswith('-')] or changed_reports()
     if not paths:
         # 空集不判 PASS（㊾）：没检出待检报告＝没有可核验对象，不是"合规"；同 ⑲/55 口径报 EMPTY，退出码 2。
         print("EMPTY: 未提供待检报告（空集不判 PASS；聚合口径走 changed_reports）")
