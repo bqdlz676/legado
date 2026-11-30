@@ -89,13 +89,16 @@ interface SheetHostContract {
 
     /** 契约常数与迁移文字声明（视觉侧实现必须满足；外观表现不受约束）。 */
     object Contract {
-        /** 拖拽低于该占屏比例视为关闭（未过阈值回弹）；源头 `HalfSheetModel.kt:37`。 */
+        /** 拖拽低于该占屏比例视为关闭（未过阈值回弹）；源头 `HalfSheetModel.kt:37`。
+         *  判据为严格 `fraction < DISMISS_THRESHOLD`：恰等于 0.15f 不算达标、回弹（Q-755 M-2 补明）。 */
         const val DISMISS_THRESHOLD: Float = 0.15f
 
-        /** 快速下甩关闭速度阈值（px/s，正值向下）；源头 `HalfSheetModel.kt:40`。 */
+        /** 快速下甩关闭速度阈值（px/s，正值向下）；源头 `HalfSheetModel.kt:40`。
+         *  判据为严格 `velocity > DISMISS_VELOCITY_PX_PER_SEC`：恰等于 600f 不算达标（Q-755 M-2 补明）。 */
         const val DISMISS_VELOCITY_PX_PER_SEC: Float = 600f
 
-        /** Sheet 最大高度占屏比例；源头 `HalfSheetModel.kt:28`。 */
+        /** Sheet 最大高度占屏比例；源头 `HalfSheetModel.kt:28`。
+         *  判据为严格 `fraction < MAX_HEIGHT_FRACTION`：恰等于 0.60f 时若速度未达标则不关闭（Q-755 M-2 补明）。 */
         const val MAX_HEIGHT_FRACTION: Float = 0.60f
 
         /**
