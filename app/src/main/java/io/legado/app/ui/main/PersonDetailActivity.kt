@@ -127,6 +127,9 @@ class PersonDetailActivity : AppCompatActivity() {
         // 最近出场明细块（Q-787）：摘要行下方前 3 条只读明细；零记录整块省略，口径与摘要行同源。
         insertRecentAppearances(name)
 
+        // 同章同现块（Q-791）：最近出场块下方列共现人物；零结果整块省略；纯读出场表，不改写。
+        insertCoAppearances(prof?.personId ?: personId ?: name)
+
         // 同名分组块：排在称谓 / 档案说明之后、出场段落之前；无分组退一行固定兜底。
         insertDupGroup(name)
 
@@ -297,6 +300,58 @@ class PersonDetailActivity : AppCompatActivity() {
     }
 
     /**
+     * 同章同现块（Q-791）：最近出场块下方列共现人物（章数降序 → personId 升序，默认前 8），只读展示，不新增数据源。
+     * 数据源 [PersonDirectory.coAppearedPersonIds]；零结果整块省略；重复进入先按 tag 清旧块防叠加。
+     */
+    private fun insertCoAppearances(target: String) {
+        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
+        val root = appearBox.parent as? LinearLayout ?: return
+        val pos = root.indexOfChild(appearBox)
+
+        // 读侧整体包 runCatching：与既有出场块同一容错口径，出场表异常退空列表，页面不崩、不凭姓名猜身份。
+        val co = runCatching { PersonDirectory.coAppearedPersonIds(target) }.getOrElse { emptyList() }
+
+        // 防叠加：同页重复进入（onResume / rebuild）先按 tag 倒序移除旧块全部子 View，再重挂，避免 addView 块叠加。
+        for (i in root.childCount - 1 downTo 0) {
+            val child = root.getChildAt(i)
+            if (child.tag == TAG_CO_APPEARANCES) root.removeViewAt(i)
+        }
+
+        // 零结果整块不渲染：小标题与明细行均在非空分支内 addView；旧块已在上一步清掉，不残留。
+        if (co.isEmpty()) return
+
+        // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打 tag 供 rebuild 去重识别。
+        val title = sectionTitle("同章同现")
+        title.tag = TAG_CO_APPEARANCES
+        root.addView(title, pos)
+
+        var insertPos = pos + 1
+        for ((pid, chapters) in co) {
+            // 人名走档案目录按主键查；查不到不猜，兜底取 personId 尾 6 位（短 id 取全串），回执注明该兜底口径。
+            val resolved = PersonProfile.profileOf("", pid)?.name?.takeIf { it.isNotBlank() }
+            val display = resolved ?: pid.takeLast(6)
+            // 明细行复用 infoLine 既有档案行常量，单行 END 省略不换行撑高；不新造字号 / 颜色 / 行距 / padding 数字。
+            val line = infoLine("$display · 共现 $chapters 章", singleLine = true)
+            line.tag = TAG_CO_APPEARANCES
+
+            // 跳转同 Activity：personId 为主键目标；name 带当前解析名（兜底尾段），入口缺 name 会 finish，故必须带上。
+            line.setOnClickListener {
+                val nextIntent = Intent(this, PersonDetailActivity::class.java)
+                    .putExtra("name", display)
+                    .putExtra("personId", pid)
+                // anchorLabel 口径与同名分组块一致：显式读本 Activity 入口 extra，避免局部新 Intent 遮蔽导致恒 null。
+                this@PersonDetailActivity.intent.getStringExtra("anchorLabel")
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { nextIntent.putExtra("anchorLabel", it) }
+                // startActivity 异常包 runCatching，跳转失败不崩当前页。
+                runCatching { startActivity(nextIntent) }
+            }
+            root.addView(line, insertPos)
+            insertPos++
+        }
+    }
+
+    /**
      * 同名分组块（规格 §3.4：同一本书内同名人物分组，跨书不串；切片-11 ⑤ 同名的其他 N 人）。
      * 提示语与候选标签均取 D2 同名分组持久化表 API 返回值，UI 不另写一套人数 / 生卒文案；
      * 空名、API 抛异常、分组为空均退一行固定兜底，不空白、不崩、不伪造人数。
@@ -411,5 +466,8 @@ class PersonDetailActivity : AppCompatActivity() {
 
         /** 最近出场块内所有 View 的去重标识：rebuild / 重复进入前先按 tag 移除旧块，防 addView 叠加。 */
         private const val TAG_RECENT_APPEARANCES = "person_detail_recent_appearances"
+
+        /** 同章同现块内所有 View 的去重标识：与最近出场块同口径，rebuild / 重复进入前先按 tag 移除旧块。 */
+        private const val TAG_CO_APPEARANCES = "person_detail_co_appearances"
     }
 }

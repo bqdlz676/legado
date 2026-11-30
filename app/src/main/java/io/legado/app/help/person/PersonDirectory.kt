@@ -142,6 +142,10 @@ internal object PersonDirectory {
     /** 出场记录总条数；委托 [AppearanceTable]。 */
     fun appearanceCount(): Int = AppearanceTable.appearanceCount()
 
+    /** 同章同现人物（共现章数降序 → personId 升序，取前 [limit]）；委托 [AppearanceTable]，纯读不改写。 */
+    fun coAppearedPersonIds(personId: String, limit: Int = 8): List<Pair<String, Int>> =
+        AppearanceTable.coAppearedPersonIds(personId, limit)
+
     /** 序列化为落盘行；委托 [AppearanceTable]，行格式与编解码一字未改。 */
     fun dumpAppearanceLines(): List<String> = AppearanceTable.dumpAppearanceLines()
 

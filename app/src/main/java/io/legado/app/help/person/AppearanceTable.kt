@@ -68,6 +68,40 @@ internal object AppearanceTable {
         return sb.toString()
     }
 
+    /**
+     * 同章同现查询（Q-791，纯读）：给出人物所在的每个 (bookId, chapterId) 章，
+     * 找同书同章出现的其他人物，按共现章数聚合；不改写路径、不落盘。
+     * 排序：共现章数降序 → personId 升序（同数不同人次序确定）；取前 [limit]。
+     */
+    @Synchronized
+    fun coAppearedPersonIds(personId: String, limit: Int = 8): List<Pair<String, Int>> {
+        // 空主键 / 非正上限直接退空表：不建桶、不遍历，边界在函数入口收口。
+        if (personId.isBlank() || limit <= 0) return emptyList()
+        // 主键解析与 appearancesOf 同一管道（profileOf 精确命中 → normalize 兜底），避免读侧两套归一。
+        val id = PersonDirectory.profileOf(personId)?.personId ?: PersonDirectory.normalize(personId)
+        if (id.isEmpty()) return emptyList()
+        // 己方章集合：同书同章重复登记只占一个章键，多段记录不重复计入共现基数。
+        val ownChapters = appearanceMap[id]
+            ?.map { it.bookId to it.chapterId }
+            ?.toSet()
+            .orEmpty()
+        if (ownChapters.isEmpty()) return emptyList()
+        // 聚合其他人物在己方章集合内出现过的不同章；自己一律排除，不把自己算成共现者。
+        val shared = mutableMapOf<String, MutableSet<Pair<String, String>>>()
+        for ((otherId, rows) in appearanceMap) {
+            if (otherId == id) continue
+            for (record in rows) {
+                if (record.bookId to record.chapterId in ownChapters) {
+                    shared.getOrPut(otherId) { mutableSetOf() }.add(record.bookId to record.chapterId)
+                }
+            }
+        }
+        // 章数降序为主键，personId 升序为次键稳定排序；章键去重后取 Set 大小为共现章数。
+        return shared.map { it.key to it.value.size }
+            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
+            .take(limit)
+    }
+
     @Synchronized
     fun appearanceCount(): Int = appearanceMap.values.sumOf { it.size }
 
