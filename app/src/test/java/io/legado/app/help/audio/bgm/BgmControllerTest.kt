@@ -1,7 +1,12 @@
 package io.legado.app.help.audio.bgm
 
+import io.legado.app.help.sim.CombatResolver
+import io.legado.app.help.sim.MoveRecord
+import io.legado.app.help.sim.TurnResult
+import io.legado.app.help.sim.VictoryResult
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -23,16 +28,64 @@ class BgmControllerTest {
         }
     }
 
-    /** 假池 spy：只记调用次数与命中阶段，不发声。 */
+    /** 假池 spy：只记调用次数、命中阶段与命中资产键，不发声。 */
     private class SpyPool : BgmController.BgmPool {
         var playCount = 0
         val phases = mutableListOf<BgmPhase>()
+        val keys = mutableListOf<String>()
 
         override fun play(assetKey: String, phase: BgmPhase) {
             playCount++
             phases += phase
+            keys += assetKey
         }
     }
+
+    /** 告警记录桩：逐条留存消息，供断言未绑定己方阵营时降级告警被触发（不触达 Android 日志）。 */
+    private class RecordingSink : BgmWarningSink {
+        val messages = mutableListOf<String>()
+
+        override fun onBgmWarning(message: String, throwable: Throwable?) {
+            messages += message
+        }
+    }
+
+    /** 桩造一个无遭遇、无移动、无胜利的回合结果；字段对齐 TurnResult 七字段，不跑真实 SimEngine。 */
+    private fun stubResult(
+        turn: Int = 1,
+        moves: List<MoveRecord> = emptyList(),
+        encounters: List<CombatResolver.CombatResult> = emptyList(),
+        victory: VictoryResult? = null,
+    ): TurnResult = TurnResult(
+        turn = turn,
+        moves = moves,
+        encounters = encounters,
+        highlights = emptyList(),
+        events = emptyList(),
+        notes = emptyList(),
+        victory = victory,
+    )
+
+    private fun stubMove(): MoveRecord = MoveRecord(
+        armyId = "army-1",
+        name = "测试军",
+        side = "red",
+        intent = "advance",
+        from = doubleArrayOf(0.0, 0.0),
+        to = doubleArrayOf(1.0, 1.0),
+        reason = "行军",
+        animation = "move",
+    )
+
+    private fun stubCombat(): CombatResolver.CombatResult = CombatResolver.CombatResult(
+        winnerId = "army-1",
+        loserId = "army-2",
+        attackerId = "army-1",
+        defenderId = "army-2",
+        attackerLoss = 1,
+        defenderLoss = 2,
+        pos = doubleArrayOf(2.0, 2.0),
+    )
 
     @After
     fun tearDown() {
@@ -110,5 +163,105 @@ class BgmControllerTest {
             ),
             BgmAssetKeys.ALL,
         )
+    }
+
+    // ---- 批 2：六路径桩驱动切轨（docs/锚点/D26-批2-六路径.md:21 至 :25） ----
+
+    @Test
+    fun `部署路径 turn 为 0 命中 DEPLOY 鼓点轨`() {
+        val pool = SpyPool()
+        BgmController.bindPool(pool)
+
+        BgmController.checkPhase(stubResult(turn = 0))
+
+        assertEquals(listOf(BgmPhase.DEPLOY), pool.phases)
+        assertEquals(listOf(BgmAssetKeys.DRUM_BASS), pool.keys)
+    }
+
+    @Test
+    fun `行军路径有移动无遭遇命中 MARCH 二胡轨`() {
+        val pool = SpyPool()
+        BgmController.bindPool(pool)
+
+        BgmController.checkPhase(stubResult(moves = listOf(stubMove())))
+
+        assertEquals(listOf(BgmPhase.MARCH), pool.phases)
+        assertEquals(listOf(BgmAssetKeys.ERHU_SHORT_BOW), pool.keys)
+    }
+
+    @Test
+    fun `交战路径有遭遇命中 CLASH 琵琶扫弦轨`() {
+        val pool = SpyPool()
+        BgmController.bindPool(pool)
+
+        BgmController.checkPhase(stubResult(encounters = listOf(stubCombat())))
+
+        assertEquals(listOf(BgmPhase.CLASH), pool.phases)
+        assertEquals(listOf(BgmAssetKeys.PIPA_SCRATCH), pool.keys)
+    }
+
+    @Test
+    fun `战后胜路径 winner 等于己方命中 POST_WIN 箫轨`() {
+        val pool = SpyPool()
+        BgmController.bindPool(pool)
+        BgmController.bindPlayerSide("red")
+
+        BgmController.checkPhase(stubResult(victory = VictoryResult("red", "annihilate", "测试胜利")))
+
+        assertEquals(listOf(BgmPhase.POST_WIN), pool.phases)
+        assertEquals(listOf(BgmAssetKeys.XIAO_ECHO), pool.keys)
+    }
+
+    @Test
+    fun `战后败路径 winner 不等于己方命中 POST_LOSE 大提琴轨`() {
+        val pool = SpyPool()
+        BgmController.bindPool(pool)
+        BgmController.bindPlayerSide("red")
+
+        BgmController.checkPhase(stubResult(victory = VictoryResult("blue", "rout", "测试败北")))
+
+        assertEquals(listOf(BgmPhase.POST_LOSE), pool.phases)
+        assertEquals(listOf(BgmAssetKeys.CELLO_PIZZICATO), pool.keys)
+    }
+
+    @Test
+    fun `收尾路径战后轨结算后再次进入命中 FINALE 箫轨`() {
+        val pool = SpyPool()
+        BgmController.bindPool(pool)
+        BgmController.bindPlayerSide("red")
+        val victory = VictoryResult("red", "annihilate", "测试胜利")
+
+        BgmController.checkPhase(stubResult(victory = victory))
+        BgmController.checkPhase(stubResult(victory = victory))
+
+        assertEquals(listOf(BgmPhase.POST_WIN, BgmPhase.FINALE), pool.phases)
+        assertEquals(listOf(BgmAssetKeys.XIAO_ECHO, BgmAssetKeys.XIAO_ECHO), pool.keys)
+    }
+
+    @Test
+    fun `阶段未变不重起同轨连续两次仅播放一次`() {
+        val pool = SpyPool()
+        BgmController.bindPool(pool)
+        val result = stubResult(moves = listOf(stubMove()))
+
+        BgmController.checkPhase(result)
+        BgmController.checkPhase(result)
+
+        assertEquals("阶段未变不得重起同轨", 1, pool.playCount)
+        assertEquals(listOf(BgmPhase.MARCH), pool.phases)
+    }
+
+    @Test
+    fun `未绑定己方阵营且胜利非空按 POST_WIN 播放并记录告警`() {
+        val pool = SpyPool()
+        val sink = RecordingSink()
+        BgmController.bindPool(pool)
+        BgmController.bindWarningSink(sink)
+
+        BgmController.checkPhase(stubResult(victory = VictoryResult("blue", "rout", "测试未绑定")))
+
+        assertEquals(listOf(BgmPhase.POST_WIN), pool.phases)
+        assertTrue("未绑定己方阵营须留一条降级告警", sink.messages.isNotEmpty())
+        assertTrue(sink.messages.any { it.contains("己方阵营") })
     }
 }
