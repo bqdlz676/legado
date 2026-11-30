@@ -90,14 +90,26 @@ internal object PassiveAppearanceScanner {
             val text = paragraph.replace(Regex("\\s+"), " ").trim()
             if (text.isEmpty()) continue
 
-            for ((name, personId) in nameIndex) {
+            // 剩余候选：排除本章已登记 personId 的称呼；命中判定 / 名单去重 / 上限收口下沉到纯函数 matchNames，
+            // 该纯函数不接触协程上下文与档案类，可直接 JVM 单测锁定边界。
+            val remaining = nameIndex.filter { it.second !in seenPersonIds }
+            val hits = matchNames(
+                text = text,
+                names = remaining.map { it.first },
+                limit = MAX_APPEARANCES_PER_CHAPTER - registered,
+            )
+            for (name in hits) {
                 currentCoroutineContext().ensureActive()
                 if (registered >= MAX_APPEARANCES_PER_CHAPTER) break
+                val personId = remaining.first { it.first == name }.second
                 if (personId in seenPersonIds) continue
-                // 字面量 indexOf 匹配：不走正则，称呼里的 `.` `*` `?` `+` 等元字符按普通字符处理，不会炸扫描。
-                val hitIndex = text.indexOf(name)
-                if (hitIndex < 0) continue
+                // 写表前二次活性判断：上一次 ensureActive 到 AppearanceStore.record 之间仍隔着一段未被检查的窗口；
+                // 协程取消是协作式的，检查点之后、record 之前的代码无法被中断。这里再判一次，把迟到写表窗口压到
+                // 「检查点 → record 调用」单条语句内；残留极小窗口由写层 @Synchronized + runCatching 兜底，
+                // 且 chapterId 在触发时已固化为本章，迟到记录只能落到旧章自身行，不会串入新章。
+                currentCoroutineContext().ensureActive()
                 seenPersonIds += personId
+                val hitIndex = text.indexOf(name)
                 AppearanceStore.record(
                     personId = personId,
                     bookId = bookId,
@@ -136,6 +148,26 @@ internal object PassiveAppearanceScanner {
     }
 
     /**
+     * 纯函数：在一段文本中字面量命中给定称呼，返回去重后的命中名单（按输入顺序，截断到 [limit] 条）。
+     *
+     * 抽出为纯函数的原因：命中规则只依赖字符串比较，不接触协程上下文 / 档案 / Android 类，
+     * 可在 JVM 单测里直接锁定五类边界（空表 / 空文本 / 上限 / 名单去重 / 元字符字面量）。
+     *
+     * 口径：字面量 [String.indexOf] 查找，称呼里的 `.` `*` `+` `?` `()` `[]` 等正则元字符按普通字符处理；
+     * 返回名单在本函数内按称呼去重；personId 级去重、长度门槛与写表仍由 [scan] / [buildCallNameIndex] 外层承担。
+     */
+    internal fun matchNames(text: String, names: List<String>, limit: Int): List<String> {
+        if (text.isEmpty() || names.isEmpty() || limit <= 0) return emptyList()
+        val out = LinkedHashSet<String>()
+        for (name in names) {
+            if (out.size >= limit) break
+            if (name.isEmpty()) continue
+            if (text.indexOf(name) >= 0) out += name
+        }
+        return out.toList()
+    }
+
+    /**
      * 超长章按 UTF-8 字节截断：总字节 ≤1MB 全量扫；>1MB 只保留前 200KB 的段落，
      * 末段按字节余量截断，避免把一个字符切成半个代理对。
      */
@@ -156,7 +188,7 @@ internal object PassiveAppearanceScanner {
         return kept to true
     }
 
-    /** 按 UTF-8 字节预算截一段文本；预算耗尽即停，保留完整字符。 */
+    /** 按 UTF-8 字节预算截一段文本；预算耗尽即停，保留完整字符；尾部孤高代理整对舍弃。 */
     private fun truncateParagraphByBytes(text: String, budget: Int): String {
         if (budget <= 0) return ""
         val sb = StringBuilder()
@@ -166,6 +198,12 @@ internal object PassiveAppearanceScanner {
             if (used + b > budget) break
             sb.append(ch)
             used += b
+        }
+        // 代理对收口：UTF-16 高代理（0xD800..0xDBFF）必须与紧随的低代理成对出现；当预算余量只够高代理 4 字节、
+        // 低代理被断在外侧时，尾部会留下未配对的孤高代理，后续按码点解码会把它当替换符并错位吞掉下一个字符。
+        // 因此边界再退一个 code unit，把这半个代理对整对舍弃：宁可少留一个补充平面字符，不留坏代理。
+        sb.lastOrNull()?.let { last ->
+            if (last.isHighSurrogate()) sb.deleteCharAt(sb.length - 1)
         }
         return sb.toString()
     }
