@@ -2,6 +2,7 @@ package io.legado.app.help.person
 
 import io.legado.app.utils.DebugLog
 import java.io.File
+import java.io.FileOutputStream
 import java.util.concurrent.Executors
 
 /**
@@ -89,7 +90,9 @@ internal object AppearanceTable {
      * 最近一次 restore / persist 传入的主表文件：journal 文件名由主表名派生（`<主表名>.journal`）。
      * 为什么要缓存：登记入口 [recordAppearance] 签名不带文件，沿用既有冻结签名不扩参；首次登记早于
      * restore 回调时为 null，该条只入内存表，由下一次全量落盘兜底（与改造前行为同口径）。
+     * 为什么 @Volatile（Q-817 O2）：写侧在 restore/persist 调用线程、读侧在 journalIo 线程，普通 var 跨线程可见性无监视器保证；单次赋值/读取不参与复合判定，volatile 单独足够。
      */
+    @Volatile
     private var lastMainFile: File? = null
 
     // ---- 对外查询（PersonDirectory facade 转发到这里）----
@@ -201,8 +204,8 @@ internal object AppearanceTable {
         if (journal.exists()) {
             runCatching { loadAppearanceLines(journal.readLines()) }
                 .onFailure { DebugLog.w(TAG, "journal 回放失败：${it.message}") }
-            // 回放完成压实一次：全量写主表（原子改名），成功后清掉 journal，避免下次启动重复回放。
-            compactToMain(file)
+            // 回放后压实也排入 journalIo FIFO（Q-817 O1）：restore 由 Dispatchers.IO 协程调起、不在本队列线程，自排队不死锁；submit(...).get() 沿用 persist 同步返回口径。
+            runCatching { journalIo.submit { compactToMain(file) }.get() }
         }
     }
 
@@ -235,8 +238,10 @@ internal object AppearanceTable {
         val journal = journalFile(main)
         journalIo.execute {
             runCatching {
+                // 淘汰复核（Q-817 O3）：写盘前锁内查桶，已被三级裁剪淘汰的记录跳过不写，淘汰优先于落盘。
+                if (!recordStillInTable(record)) return@runCatching
                 val line = AppearanceRecord.encode(record.copy(chapterTitle = normalizedChapterTitle(record)))
-                journal.bufferedWriter(append = true).use { w ->
+                FileOutputStream(journal, true).bufferedWriter().use { w ->
                     w.write(line)
                     w.newLine()
                     w.flush()
@@ -246,21 +251,31 @@ internal object AppearanceTable {
         }
     }
 
+    /** 淘汰复核（Q-817 O3）：锁内查桶判断记录是否仍在内存表；口径与 insertRecord 覆盖键一致（personId 桶内 bookId+chapterId 命中），锁内只做内存查表无 IO。 */
+    @Synchronized
+    private fun recordStillInTable(record: AppearanceRecord): Boolean {
+        val bucket = appearanceMap[record.personId] ?: return false
+        return bucket.any { it.bookId == record.bookId && it.chapterId == record.chapterId }
+    }
+
     /** 批量追加：一次打开 / 关闭文件句柄写完所有行；口径与单条追加一致。 */
     private fun enqueueJournalAppends(records: List<AppearanceRecord>) {
         val main = lastMainFile ?: return
         val journal = journalFile(main)
         journalIo.execute {
             runCatching {
-                journal.bufferedWriter(append = true).use { w ->
+                var written = 0
+                FileOutputStream(journal, true).bufferedWriter().use { w ->
                     records.forEach { r ->
+                        if (!recordStillInTable(r)) return@forEach // Q-817 O3 淘汰复核：淘汰优先于落盘
                         val line = AppearanceRecord.encode(r.copy(chapterTitle = normalizedChapterTitle(r)))
                         w.write(line)
                         w.newLine()
+                        written++
                     }
                     w.flush()
                 }
-                bumpPendingBy(records.size, main)
+                bumpPendingBy(written, main)
             }.onFailure { DebugLog.w(TAG, "journal 批量追加失败：${it.message}") }
         }
     }
