@@ -295,6 +295,12 @@ REPORT-RECEIPT: PASS（1 份报告均含守则回执块）
 
 回执闸 rc=0。
 
+## 新发现问题
+
+1. 索引双列状态：提交前 `git status` 显示两份 `FontLoadPolicy*.kt` 为 `D ` + `??` 双列（索引被 `git rm --cached` 剔除、工作区文件仍在），非本单所为。已处置：总控改用独立索引 `git read-tree HEAD` + 逐文件 `git add` 提交，提交 638a230c 已核对 `git show --stat` 只含本单 4 件。
+2. 分型层级双轨：本文件同时存在 `BudgetVerdict`（:31，判预算两态）与 `FontLoadOutcome`（:108，判加载结局），失败态挂在 `LoadFailed`（:129）二级嵌套下。调用方要同时消费两个 sealed 层级，认知成本偏高，且嵌套第二层正是本轮 Unresolved 的成因。待裁：是否合并为单一 sealed（合并会破 `evaluate` 返回类型，需同批改测试）。
+3. 同坑先例注释只在两个文件里有（本件 :20-26 与 `ReadingHost.kt` 末尾），没有门禁能机械拦住「少写一层限定名」。待裁：是否给 lint 加一条「sealed 二级嵌套类型引用须三层全限定」判据。
+
 ## 七、守则回执块
 
 - 指纹（当前磁盘实算，sha256 前 12 位）：`docs/机制-子代理必读.md=393f2d9f249f`；`docs/规范-工作模范样板.md=6ed1f64fac43`
