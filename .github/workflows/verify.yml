@@ -1201,6 +1201,9 @@ jobs:
 
           # g85 APK 包体预算（rule-gate.sh:1022；rc=2 EMPTY / rc=3 ENV；audit 只报告）
           # 本 job 不构建 APK：app/build/outputs/apk 无产物时落 EMPTY；有产物则逐条报实测字节对照 25 MiB 预算。
+          # 常态口径：verify 车道不构建也不下拉 APK，g85 在本 job 常态落 EMPTY（假接线只在此处空转）；
+          # 真实 release/debug 字节数在 package 车道 "APK budget report" 步出数（step summary + artifact
+          # apk-budget-report），本 job 不报真实体积，回看数字请去 package run。
           APKS85=$(find app/build/outputs/apk -name '*.apk' -type f 2>/dev/null)
           if [ -z "$APKS85" ]; then
             record g85 APK包体预算 2 "EMPTY：verify job 不构建 APK；未检出产物（空集不判 PASS）"

@@ -238,6 +238,46 @@ jobs:
             python3 data_scripts/check-apk-budget.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
           done
 
+      # g85 出包后体积闸（真出数）：build-apks 复合 action 已上传 legado-debug-apk /
+      # legado-release-apk 之后，把本轮全部产物 APK 一次性交 check-apk-budget.py 判字节数；
+      # 完整输出写入 step summary 并落 artifact apk-budget-report。本步 continue-on-error
+      # 不阻断出包链（当前 release/debug 均超 25 MiB，构成见 docs/实现-APK体积接线与构成-2026-11-30.md §四）；
+      # 切阻断条件与改法见 docs/实现-APK闸真出数-2026-11-30.md。
+      - name: APK budget report (post-build, summary + artifact)
+        continue-on-error: true
+        run: |
+          set +e
+          REPORT=apk-budget-report.txt
+          : > "$REPORT"
+          echo "### g85 APK 包体预算报告（出包后实测；预算 25 MiB = 26,214,400 B）" >> "$GITHUB_STEP_SUMMARY"
+          APKS=$(find app/build/outputs/apk -name '*.apk' -type f | sort)
+          RC=0
+          if [ -z "$APKS" ]; then
+            echo "EMPTY：未检出 APK 产物（app/build/outputs/apk 无 .apk；空集不判 PASS）" | tee -a "$REPORT"
+            RC=2
+          else
+            # 多 APK 一次调用（CLI：<apk路径> [apk路径...]）；判据阈值本单未改。
+            python3 data_scripts/check-apk-budget.py $APKS 2>&1 | tee -a "$REPORT"
+            RC=${PIPESTATUS[0]}
+          fi
+          # 完整输出同时落 step summary；artifact apk-budget-report 留档同一份内容。
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          case "$RC" in
+            0)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：PASS（全部 APK ≤ 25 MiB）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            1)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：FAIL（存在 APK 超 25 MiB 预算；各包超支 MiB 见上方 OVER_BUDGET 行）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            2)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：EMPTY（无产物/未提供 APK 路径，空集不判 PASS、不记失败）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            3)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：ENV（产物缺失/非文件，验不了）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            *)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：FAIL(rc=$RC)；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
+
+      - name: Upload APK budget report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-budget-report
+          path: apk-budget-report.txt
+          if-no-files-found: warn
+
   # ---------- 出包（baseline 路径）：仅手动 workflow_dispatch 勾选 baseline_full_test 时运行 ----------
   build-baseline:
     name: Build & verify APKs (baseline path)
@@ -347,6 +387,46 @@ jobs:
           for apk in $(find app/build/outputs/apk -name '*.apk' -type f); do
             python3 data_scripts/check-apk-budget.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+
+      # g85 出包后体积闸（真出数）：build-apks 复合 action 已上传 legado-debug-apk /
+      # legado-release-apk 之后，把本轮全部产物 APK 一次性交 check-apk-budget.py 判字节数；
+      # 完整输出写入 step summary 并落 artifact apk-budget-report。本步 continue-on-error
+      # 不阻断出包链（当前 release/debug 均超 25 MiB，构成见 docs/实现-APK体积接线与构成-2026-11-30.md §四）；
+      # 切阻断条件与改法见 docs/实现-APK闸真出数-2026-11-30.md。
+      - name: APK budget report (post-build, summary + artifact)
+        continue-on-error: true
+        run: |
+          set +e
+          REPORT=apk-budget-report.txt
+          : > "$REPORT"
+          echo "### g85 APK 包体预算报告（出包后实测；预算 25 MiB = 26,214,400 B）" >> "$GITHUB_STEP_SUMMARY"
+          APKS=$(find app/build/outputs/apk -name '*.apk' -type f | sort)
+          RC=0
+          if [ -z "$APKS" ]; then
+            echo "EMPTY：未检出 APK 产物（app/build/outputs/apk 无 .apk；空集不判 PASS）" | tee -a "$REPORT"
+            RC=2
+          else
+            # 多 APK 一次调用（CLI：<apk路径> [apk路径...]）；判据阈值本单未改。
+            python3 data_scripts/check-apk-budget.py $APKS 2>&1 | tee -a "$REPORT"
+            RC=${PIPESTATUS[0]}
+          fi
+          # 完整输出同时落 step summary；artifact apk-budget-report 留档同一份内容。
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          case "$RC" in
+            0)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：PASS（全部 APK ≤ 25 MiB）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            1)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：FAIL（存在 APK 超 25 MiB 预算；各包超支 MiB 见上方 OVER_BUDGET 行）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            2)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：EMPTY（无产物/未提供 APK 路径，空集不判 PASS、不记失败）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            3)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：ENV（产物缺失/非文件，验不了）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            *)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：FAIL(rc=$RC)；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
+
+      - name: Upload APK budget report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-budget-report
+          path: apk-budget-report.txt
+          if-no-files-found: warn
 
   # ---------- 非码变车道汇总：docs-only / scripts-only 给出显式"本轮不出包"结论 ----------
   # 为什么独立成 job：needs 只挂恒存在的 classify-paths，不依赖会被整链跳过的 build-shard；
