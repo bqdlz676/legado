@@ -167,6 +167,40 @@ def check_template_glued_cjk(src: str):
     return errs
 
 
+_TOKEN_GUARD_TEST = 'app/src/test/java/io/legado/app/ui/components/DesignTokenGuardTest.kt'
+_HEX8 = re.compile(r'(?<![0-9A-Fa-f])0x[0-9A-Fa-f]{8}(?![0-9A-Fa-fLu])')
+
+
+def _token_guard_sets():
+    """从设计令牌守护测试里读基线清单：它才是唯一事实源，脚本不另立一份（否则两处漂移）。"""
+    try:
+        src = open(_TOKEN_GUARD_TEST, encoding='utf-8').read()
+    except OSError:
+        return None
+    baseline = set(re.findall(r'"(io/legado/app/ui/[^"]+\.kt)"', src))
+    return baseline | {'io/legado/app/ui/components/ComponentPalette.kt'}
+
+
+def check_inline_hex(path: str, src: str):
+    """S5：ui 层基线外的 8 位裸色值 —— 会直接判红 DesignTokenGuardTest（实测 Q-807 新增自绘 View 踩到）。
+    基线清单从守护测试自身解析，保证本地预检与云端单测同一口径。"""
+    rel = path.replace('\\', '/')
+    if 'app/src/main/java/io/legado/app/ui/' not in rel:
+        return []
+    idx = rel.find('io/legado/app/ui/')
+    if idx < 0:
+        return []
+    rel_ui = rel[idx:]
+    allowed = _token_guard_sets()
+    if allowed is None or rel_ui in allowed:
+        return []
+    errs = []
+    for m in _HEX8.finditer(src):
+        errs.append((src.count('\n', 0, m.start()) + 1,
+                     'ui 层基线外裸色值 %s（改走 ComponentPalette 令牌，否则 DesignTokenGuardTest 判红）' % m.group(0)))
+    return errs
+
+
 def check_style_only_params(clean: str):
     """S3：BasicText/Text 不接 fontFamily —— 它只能写在 TextStyle 里。
 
@@ -570,7 +604,7 @@ def main() -> int:
             continue
         clean = strip_noise(src)
         for ln, why in (check_balance(clean) + check_cond_trailing_comma(clean)
-                         + check_template_glued_cjk(src)
+                         + check_template_glued_cjk(src) + check_inline_hex(f, src)
                          + check_style_only_params(clean) + check_new_oversized(f)
                          + check_import_package(f, pmap) + check_symbol_origin(f, clean)
                          + check_unit_ext_import(f, clean)
