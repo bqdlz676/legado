@@ -85,7 +85,10 @@ def check_report(path):
     problems = []
     if LEGACY_NOTE in text:
         return []  # 旧报告留档豁免（报告内已明写并进台账）
-    idx = text.find('守则回执')
+    # 取最后一次出现：正文别处顺带提到「守则回执」四个字时（A06 报告实测踩到），
+    # find() 会把散文句当块起点，导致真回执被截断后判「指纹过期」。rfind 对只有一处
+    # 标记的既有报告行为完全不变，属收紧而非放宽（负向用例见 --selftest）。
+    idx = text.rfind('守则回执')
     if idx < 0:
         if LEGACY_NOTE in text:
             return []  # 规则上线前交付的旧报告：留档豁免（但必须在台账里挂号）
@@ -211,6 +214,35 @@ def selftest() -> int:
     finally:
         globals()['ROOT'] = saved_root
         shutil.rmtree(good, ignore_errors=True)
+
+    # 夹具三（A06 事故回归）：正文别处先出现「守则回执」四个字，末尾才是真回执块。
+    # 为什么必须有这条：rfind 修法若被后人改回 find，这一条会立刻红，防止回退。
+    mixed = tempfile.mkdtemp(prefix='onboarding-selftest-mixed-')
+    try:
+        mdocs = os.path.join(mixed, 'docs')
+        os.makedirs(mdocs, exist_ok=True)
+        for rel in RULES.values():
+            shutil.copy(os.path.join(saved_root, rel), os.path.join(mdocs, os.path.basename(rel)))
+        globals()['ROOT'] = mixed
+        fpm = sha12('docs/机制-总控必读.md')
+        mlines = ['# 修复-selftest-mixed',
+                  '交接说明：本单不改必读，守则回执见文末。',
+                  '- 指纹：docs/机制-总控必读.md=000000000000',
+                  '',
+                  '## 守则回执',
+                  f'- 指纹：docs/机制-总控必读.md={fpm}',
+                  '- 逐字引用 1：「永远找问题，解决问题，提出问题」（docs/机制-总控必读.md:546）',
+                  '- 逐字引用 2：「规格未覆盖的边界自行判断兜底，不降级、不砍、不允许空白态或崩溃。」（docs/机制-总控必读.md:355）',
+                  '- 逐字引用 3：「改动后先 grep 确认代码真写入，未生效不许编译更不许报完成。」（docs/机制-总控必读.md:278）',
+                  '- 适用条款：B2、C3、F8']
+        rel_m = 'docs/修复-selftest-mixed.md'
+        open(os.path.join(mixed, rel_m), 'w', encoding='utf-8').write('\n'.join(mlines) + '\n')
+        probs_m = check_report(os.path.join(mixed, rel_m))
+        assert probs_m == [], f"正文提及+末尾真回执应 PASS，probs={probs_m}"
+        print('[selftest] 混合样本（正文先提及、末尾真回执）PASS 通路 OK')
+    finally:
+        globals()['ROOT'] = saved_root
+        shutil.rmtree(mixed, ignore_errors=True)
 
     bad = tempfile.mkdtemp(prefix='onboarding-selftest-')
     try:
