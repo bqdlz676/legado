@@ -43,7 +43,9 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE_ROOTS = ['app/src', 'screenshot/src']
+# core/src 含 interface/abstract 契约与其 object 实现，缺 override 判定的父类型表与
+# 实现方反查都必须覆盖 core（2026-11-30 源集漏扫穷举补齐，口径与 g65 对齐）。
+SOURCE_ROOTS = ['app/src', 'core/src', 'screenshot/src']
 
 # ---- 声明头正则 -------------------------------------------------------------
 

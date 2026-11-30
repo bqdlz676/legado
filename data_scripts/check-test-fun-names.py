@@ -18,17 +18,21 @@ ILLEGAL = '.:[]/;<>'
 FUN_RE = re.compile(r'fun `([^`]*)`\s*\(')
 
 
-def main(root: str) -> int:
-    base = Path(root).resolve()
+def main(root) -> int:
+    # root 可传单根字符串（selftest 夹具）或多根列表；core/src/test 已有反引号用例，
+    # JVM 非法字符判据同样必须覆盖（2026-11-30 源集漏扫穷举补齐）。
+    roots = [root] if isinstance(root, str) else list(root)
     hits = []
-    for p in sorted(base.rglob('*.kt')):
-        text = p.read_text(encoding='utf-8', errors='ignore')
-        for m in FUN_RE.finditer(text):
-            name = m.group(1)
-            bad = [c for c in name if c in ILLEGAL]
-            if bad:
-                line = text[:m.start()].count('\n') + 1
-                hits.append((p, line, name, ''.join(sorted(set(bad)))))
+    for base_dir in roots:
+        base = Path(base_dir).resolve()
+        for p in sorted(base.rglob('*.kt')):
+            text = p.read_text(encoding='utf-8', errors='ignore')
+            for m in FUN_RE.finditer(text):
+                name = m.group(1)
+                bad = [c for c in name if c in ILLEGAL]
+                if bad:
+                    line = text[:m.start()].count('\n') + 1
+                    hits.append((p, line, name, ''.join(sorted(set(bad)))))
     if hits:
         print('TEST-FUN-NAME: FAIL（反引号函数名含 JVM 非法字符，CI 会在 compileAppDebugUnitTestKotlin 红）')
         for p, line, name, bad in hits:
@@ -110,4 +114,5 @@ def selftest() -> int:
 if __name__ == '__main__':
     if '--selftest' in sys.argv:
         sys.exit(selftest())
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else 'app/src/test'))
+    roots = [a for a in sys.argv[1:] if a != '--selftest']
+    sys.exit(main(roots if roots else ['app/src/test', 'core/src/test']))

@@ -442,7 +442,7 @@ else skip_audit "⑫扩展import"; fi
 #    R1 反引号名非法字符 / R2 静态调实例方法 = ERROR 计入失败；R3 尾随 lambda 绑错形参 /
 #    R4 可空 map 键 / R5 泛型无法推断 = WARN 仅提示。脚本退出码只由 ERROR 决定。）
 if gate_active g19; then
-TSTSRC=$(python3 data_scripts/check-test-source.py app/src 2>&1)
+TSTSRC=$(python3 data_scripts/check-test-source.py app/src core/src 2>&1)
 TSTSRC_RC=$?
 if [ "$TSTSRC_RC" -eq 0 ]; then ok "⑬测试源码陷阱" "$(echo "$TSTSRC" | grep -F 'ERROR=')"; else bad "⑬测试源码陷阱" "$(echo "$TSTSRC" | grep -E 'R1|R2' | head -3)"; fi
 else skip_audit "⑬测试源码陷阱"; fi

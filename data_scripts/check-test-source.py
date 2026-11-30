@@ -225,13 +225,17 @@ def scan_file(path, src, is_test):
     return errors, warns
 
 
-def main(root: str) -> int:
+def main(root) -> int:
+    # root 可传单根字符串（selftest 夹具）或多根列表；core/src 同为编译陷阱面，
+    # R1/R2/R3/R4/R5 判据与 UI 无关，必须覆盖 core/main 与 core/test（2026-11-30 补齐）。
+    roots = [root] if isinstance(root, str) else list(root)
     errors, warns = [], []
     kt_files = []
-    for base, _, files in os.walk(root):
-        for fn in files:
-            if fn.endswith('.kt'):
-                kt_files.append(os.path.join(base, fn))
+    for base_dir in roots:
+        for base, _, files in os.walk(base_dir):
+            for fn in files:
+                if fn.endswith('.kt'):
+                    kt_files.append(os.path.join(base, fn))
     kt_files.sort()
 
     for path in kt_files:
@@ -333,4 +337,5 @@ def selftest() -> int:
 if __name__ == '__main__':
     if '--selftest' in sys.argv:
         sys.exit(selftest())
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else 'app/src'))
+    roots = [a for a in sys.argv[1:] if a != '--selftest']
+    sys.exit(main(roots if roots else ['app/src', 'core/src']))

@@ -90,7 +90,9 @@ def main():
         if len(stem) < 4:
             continue
         hits = []
-        for row in run("grep", "-rn", stem, "app/src", "screenshot/src", "modules").splitlines():
+        # core/src 是同仓独立编译单元：删除 core 文件后，core 内残留引用也必须反查到
+        # （2026-11-30 源集漏扫穷举补齐；F2/F3 的 WARN 面尚未纳入 core，登记待裁）。
+        for row in run("grep", "-rn", stem, "app/src", "core/src", "screenshot/src", "modules").splitlines():
             parts = row.split(":", 2)
             if len(parts) < 3 or parts[0].endswith(os.path.basename(path)):
                 continue

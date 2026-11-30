@@ -34,7 +34,9 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE_ROOTS = ['app/src', 'screenshot/src']
+# core/src 同为 Kotlin 符号面：enum/sealed interface/companion 成员的删除/改名残留
+# 必须在 core 内反查得到（2026-11-30 源集漏扫穷举补齐，口径与 check-symbol-existence 对齐）。
+SOURCE_ROOTS = ['app/src', 'core/src', 'screenshot/src']
 
 # ---- 声明头扫描 -------------------------------------------------------------
 
