@@ -6,9 +6,11 @@
 而我同一天连犯四类错。用户原话："为什么即使写了也不是实际就读了"。
 
 所以把"读过"变成可验事实：
-  1) 报告头必须有「守则回执」块，含当前必读文件的 sha256 前 12 位；
-     文件一改，旧指纹失效 → 逼重读，吃老本当场被抓。
-  2) 至少三条「逐字引用」必须回源到该文件真实存在的整句（子串比对）。
+  1) 报告头必须有「守则回执」块，贴你所读那份必读的 sha256 前 12 位；
+     RULES 是全项目必读集合（总控/写码/验收/文档各按身份取自己那一份），
+     不是每份报告都要读全四份；文件一改，旧指纹失效 → 逼重读，吃老本当场被抓。
+  2) 至少三条「逐字引用」必须回源命中：可取自你所读必读文件或任务书点名的
+     规则文件；子串比对在全集合内任一命中即可，不要求同出一份。
   3) 写明实际照做的条款编号。
 
 用法：
@@ -29,6 +31,9 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# 全项目必读集合（注意：不是"每份报告都要读全四份"）。每个代理按身份取自己那一份：
+# total 总控 / writer 写码（子代理）/ verifier 验收 / doc 文档；回执块只贴自己所读
+# 那份的指纹。判据只要求"至少一枚现行命中"，不要求把集合里四份全贴上。
 RULES = {
     'total': 'docs/机制-总控必读.md',
     'writer': 'docs/机制-子代理必读.md',
@@ -200,7 +205,7 @@ def audit_all():
 
 def selftest() -> int:
     """双向自测：回执块（现行指纹 + 三条回源命中引用 + 适用条款）→ check_report 空问题 PASS；
-    无回执块 → FAIL。做法：临时目录接管 ROOT，四份必读真身复制进副本后直接调生产 check_report()，
+    无回执块 → FAIL。做法：临时目录接管 ROOT，必读集合真身复制进副本后直接调生产 check_report()，
     指纹/回源/条款判据全走原函数；夹具不污染真实 docs。"""
     saved_root = ROOT
 
@@ -211,15 +216,16 @@ def selftest() -> int:
         for rel in RULES.values():
             shutil.copy(os.path.join(saved_root, rel), os.path.join(gdocs, os.path.basename(rel)))
         globals()['ROOT'] = good
-        fp = sha12('docs/机制-总控必读.md')
-        # 三条引用逐字取自副本内总控必读原句（行号见 grep 回源），长度 ≥6 字可回源
+        fp = sha12('docs/机制-子代理必读.md')
+        # 三条引用逐字取自副本内子代理必读原句（行号见 grep 回源），长度 ≥6 字可回源；
+        # 夹具示范「写码代理只读 writer 那一份」这条合法路径，不引用总控必读。
         quotes = [
-            ('改动后先 grep 确认代码真写入，未生效不许编译更不许报完成。', 'docs/机制-总控必读.md:278'),
-            ('规格未覆盖的边界自行判断兜底，不降级、不砍、不允许空白态或崩溃。', 'docs/机制-总控必读.md:355'),
-            ('永远找问题，解决问题，提出问题', 'docs/机制-总控必读.md:546'),
+            ('你不接追加任务；改完即交报告，不再等新指示。', 'docs/机制-子代理必读.md:12'),
+            ('不许 add/commit/push/revert/checkout——提交由总控统一做。', 'docs/机制-子代理必读.md:13'),
+            ('不许编造 sha、行号、计数、测试结果。', 'docs/机制-子代理必读.md:35'),
         ]
         lines = ['# 修复-selftest-good', '守则回执：',
-                 f'- 指纹：docs/机制-总控必读.md={fp}']
+                 f'- 指纹：docs/机制-子代理必读.md={fp}']
         for i, (q, loc) in enumerate(quotes, 1):
             lines.append(f'- 逐字引用 {i}：「{q}」（{loc}）')
         lines.append('- 适用条款：B2、C3、F8')
@@ -232,6 +238,35 @@ def selftest() -> int:
         globals()['ROOT'] = saved_root
         shutil.rmtree(good, ignore_errors=True)
 
+    # 夹具二（2026-11-30 根治"必读逼供"）：写码代理只贴 writer 必读一枚指纹，三条
+    # 引用全部取自 writer 必读，不碰总控/验收/文档三份 —— 这条路径必须判 PASS。
+    # 为什么必须有：旧夹具全拿总控必读句子当样板，代理想过门禁最稳做法是把四份都读
+    # 一遍；本用例锁死"只读一份"是合法路径，判据本身（至少一枚命中 / ≥3 条 / ≥6 字 /
+    # 回源命中）一条不降，只是把"读哪份"从隐含全读改回按身份取自己那份。
+    writer = tempfile.mkdtemp(prefix='onboarding-selftest-writer-')
+    try:
+        wdocs = os.path.join(writer, 'docs')
+        os.makedirs(wdocs, exist_ok=True)
+        for rel in RULES.values():
+            shutil.copy(os.path.join(saved_root, rel), os.path.join(wdocs, os.path.basename(rel)))
+        globals()['ROOT'] = writer
+        fpw = sha12('docs/机制-子代理必读.md')
+        wlines = ['# 修复-selftest-writer-only',
+                  '守则回执：',
+                  f'- 指纹：docs/机制-子代理必读.md={fpw}',
+                  '- 逐字引用 1：「你不接追加任务；改完即交报告，不再等新指示。」（docs/机制-子代理必读.md:12）',
+                  '- 逐字引用 2：「不许 add/commit/push/revert/checkout——提交由总控统一做。」（docs/机制-子代理必读.md:13）',
+                  '- 逐字引用 3：「不许编造 sha、行号、计数、测试结果。」（docs/机制-子代理必读.md:35）',
+                  '- 适用条款：R48 一次性；禁 git 写操作；编数字禁令']
+        rel_w = 'docs/修复-selftest-writer-only.md'
+        open(os.path.join(writer, rel_w), 'w', encoding='utf-8').write('\n'.join(wlines) + '\n')
+        probs_w = check_report(os.path.join(writer, rel_w))
+        assert probs_w == [], f"只读 writer 一份必读应 PASS，probs={probs_w}"
+        print('[selftest] 写码代理样本（仅 writer 指纹 + 三条 writer 引用）PASS 通路 OK')
+    finally:
+        globals()['ROOT'] = saved_root
+        shutil.rmtree(writer, ignore_errors=True)
+
     # 夹具三（A06 事故回归）：正文别处先出现「守则回执」四个字，末尾才是真回执块。
     # 为什么必须有这条：rfind 修法若被后人改回 find，这一条会立刻红，防止回退。
     mixed = tempfile.mkdtemp(prefix='onboarding-selftest-mixed-')
@@ -241,16 +276,16 @@ def selftest() -> int:
         for rel in RULES.values():
             shutil.copy(os.path.join(saved_root, rel), os.path.join(mdocs, os.path.basename(rel)))
         globals()['ROOT'] = mixed
-        fpm = sha12('docs/机制-总控必读.md')
+        fpm = sha12('docs/机制-子代理必读.md')
         mlines = ['# 修复-selftest-mixed',
                   '交接说明：本单不改必读，守则回执见文末。',
-                  '- 指纹：docs/机制-总控必读.md=000000000000',
+                  '- 指纹：docs/机制-子代理必读.md=000000000000',
                   '',
                   '## 守则回执',
-                  f'- 指纹：docs/机制-总控必读.md={fpm}',
-                  '- 逐字引用 1：「永远找问题，解决问题，提出问题」（docs/机制-总控必读.md:546）',
-                  '- 逐字引用 2：「规格未覆盖的边界自行判断兜底，不降级、不砍、不允许空白态或崩溃。」（docs/机制-总控必读.md:355）',
-                  '- 逐字引用 3：「改动后先 grep 确认代码真写入，未生效不许编译更不许报完成。」（docs/机制-总控必读.md:278）',
+                  f'- 指纹：docs/机制-子代理必读.md={fpm}',
+                  '- 逐字引用 1：「你不接追加任务；改完即交报告，不再等新指示。」（docs/机制-子代理必读.md:12）',
+                  '- 逐字引用 2：「不许 add/commit/push/revert/checkout——提交由总控统一做。」（docs/机制-子代理必读.md:13）',
+                  '- 逐字引用 3：「不许编造 sha、行号、计数、测试结果。」（docs/机制-子代理必读.md:35）',
                   '- 适用条款：B2、C3、F8']
         rel_m = 'docs/修复-selftest-mixed.md'
         open(os.path.join(mixed, rel_m), 'w', encoding='utf-8').write('\n'.join(mlines) + '\n')
@@ -270,13 +305,13 @@ def selftest() -> int:
         for rel in RULES.values():
             shutil.copy(os.path.join(saved_root, rel), os.path.join(tdocs, os.path.basename(rel)))
         globals()['ROOT'] = tail
-        fpt = sha12('docs/机制-总控必读.md')
+        fpt = sha12('docs/机制-子代理必读.md')
         tlines = ['# 修复-selftest-tail',
                   '守则回执：',
-                  f'- 指纹：docs/机制-总控必读.md={fpt}',
-                  '- 逐字引用 1：「永远找问题，解决问题，提出问题」（docs/机制-总控必读.md:546）',
-                  '- 逐字引用 2：「规格未覆盖的边界自行判断兜底，不降级、不砍、不允许空白态或崩溃。」（docs/机制-总控必读.md:355）',
-                  '- 逐字引用 3：「改动后先 grep 确认代码真写入，未生效不许编译更不许报完成。」（docs/机制-总控必读.md:278）',
+                  f'- 指纹：docs/机制-子代理必读.md={fpt}',
+                  '- 逐字引用 1：「你不接追加任务；改完即交报告，不再等新指示。」（docs/机制-子代理必读.md:12）',
+                  '- 逐字引用 2：「不许 add/commit/push/revert/checkout——提交由总控统一做。」（docs/机制-子代理必读.md:13）',
+                  '- 逐字引用 3：「不许编造 sha、行号、计数、测试结果。」（docs/机制-子代理必读.md:35）',
                   '- 适用条款：B2、C3、F8',
                   '',
                   '## 交接',
