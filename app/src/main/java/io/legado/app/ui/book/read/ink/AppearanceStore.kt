@@ -12,11 +12,12 @@ import java.io.File
  * 表结构、同书同章覆盖、行式编解码、坏行容错全部留在 [PersonDirectory] / [AppearanceRecord]，
  * 本件不复制去重逻辑、不改既有 API 签名。
  *
- * 持久化口径（规格 3.4）：整本阅读过程中的人物出场记录；离开阅读上下文时落盘一次，
- * 重复进出不累加。落盘文件固定在应用私有目录（filesDir），不写 assets / 仓库。
+ * 持久化口径（规格 3.4 / Q-815）：整本阅读过程中的人物出场记录；登记成功后增量追加到
+ * `<主表文件>.journal`，离开阅读上下文时压实全量写主表并清 journal，重复进出不累加。
+ * 落盘文件固定在应用私有目录（filesDir），不写 assets / 仓库。
  *
  * 兜底：任何 IO 异常、目录不可写、文件缺失 / 损坏行一律 [runCatching] 静默吞掉，
- * 阅读不崩、不弹错；登记只做内存写，本件不触发主线程 IO。
+ * 阅读不崩、不弹错；追加 IO 由表内单线程 IO 队列承担，本件不在主线程做文件 IO。
  */
 internal object AppearanceStore {
 
@@ -31,7 +32,7 @@ internal object AppearanceStore {
         PersonDirectory.restoreAppearances(appearanceFile(context))
     }
 
-    /** 离开阅读上下文：整本出场表落盘一次；IO 异常静默兜底，不阻塞退出链路。 */
+    /** 离开阅读上下文：压实全量写主表并清 journal；IO 异常静默兜底，不阻塞退出链路。 */
     fun persist(context: Context) = runCatching {
         PersonDirectory.persistAppearances(appearanceFile(context))
     }

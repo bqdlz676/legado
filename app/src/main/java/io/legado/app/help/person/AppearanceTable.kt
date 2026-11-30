@@ -2,6 +2,7 @@ package io.legado.app.help.person
 
 import io.legado.app.utils.DebugLog
 import java.io.File
+import java.util.concurrent.Executors
 
 /**
  * 人物出场表（整本出场持久化表 + 三级容量裁剪 + 空标题归一 + 落盘/回填）。
@@ -17,6 +18,10 @@ import java.io.File
  * 落盘格式（Q-781 一字未改）：行式文本 Tab 分隔
  * `personId \t bookId \t chapterId \t order \t chapterTitle \t line \t eventTime`，
  * 编解码仍走 [AppearanceRecord.encode] / [AppearanceRecord.decode]，老盘数据可读。
+ *
+ * 增量落盘（Q-815）：登记成功后把该行同格式追加到 `<主表文件>.journal` 追加文件，
+ * 不再等退出阅读才整表重写；恢复时先读主表再顺序重放 journal，压实一次（复用全量写 + 原子改名）
+ * 后清 journal。追加 / 压实 / 清理全部走内部单线程 IO 队列串行，监视器内只做内存与快照，不做 IO。
  */
 internal object AppearanceTable {
 
@@ -56,6 +61,36 @@ internal object AppearanceTable {
 
     /** 当前正在读的 bookId：跨书裁剪时整组保留，避免误删当前书的最近章节记录；仅登记侧写入。 */
     private var activeBookId: String? = null
+
+    /**
+     * journal 压实阈值：累计追加达到该行数即触发一次全量压实（复用全量写 + 原子改名后清 journal）。
+     * 为什么取 200：单行编码后约 100~200 字节，200 行 ≈ 20~40 KB，远小于主表数 MB；一次全量压实成本
+     * 被 200 次追加摊薄，崩溃恢复时 journal 回放面也可控。低于 50 会退化为频繁全量重写（问题 A 复发），
+     * 高于 500 则进程被杀后回放过长、journal 占盘偏久。
+     */
+    private const val JOURNAL_COMPACT_THRESHOLD = 200
+
+    /**
+     * journal 单线程 IO 队列：追加 / 压实 / 清理全部在这一条后台线程 FIFO 串行执行。
+     * 为什么单线程：追加与压实若在两条线程交错，可能出现「压实 rename 主表后、清 journal 前」夹进一条
+     * 未落地追加，该条既不在新主表也不在旧 journal。单线程把 append 与 compact 排成先后两段：先到的
+     * 追加先落盘，后到的压实快照一定含它；压实清 journal 后再到的追加重建 journal，不丢条。
+     * 为什么不用登记调用方线程：点字登记在 UI 线程、被动扫描在 Default 协程，两侧都不许直接做文件 IO
+     * （锁内无 IO 口径延伸到登记路径）；线程设为 daemon，不阻塞进程退出。
+     */
+    private val journalIo = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "appearance-journal").apply { isDaemon = true }
+    }
+
+    /** 尚未压实进主表的 journal 追加条数；只在本对象监视器内读写，用于阈值判定。 */
+    private var journalPendingCount = 0
+
+    /**
+     * 最近一次 restore / persist 传入的主表文件：journal 文件名由主表名派生（`<主表名>.journal`）。
+     * 为什么要缓存：登记入口 [recordAppearance] 签名不带文件，沿用既有冻结签名不扩参；首次登记早于
+     * restore 回调时为 null，该条只入内存表，由下一次全量落盘兜底（与改造前行为同口径）。
+     */
+    private var lastMainFile: File? = null
 
     // ---- 对外查询（PersonDirectory facade 转发到这里）----
 
@@ -149,8 +184,33 @@ internal object AppearanceTable {
         }
     }
 
-    /** 落盘到指定文件（临时文件 + 原子改名，旧文件先删再换）。先经 [dumpAppearanceLines] 在对象锁内取不可变快照，出锁后再做文件 IO，避免持锁写盘阻塞登记线程。 */
+    /** 落盘到指定文件：先在 IO 队列内排队等既有追加落地，再全量快照写主表（临时文件 + 原子改名），成功后清掉 journal 与待压实计数。同步阻塞调用方直到写完，沿用既有落盘口径（调用方已在 IO 线程）。 */
     fun persistAppearances(file: File) {
+        lastMainFile = file
+        runCatching { journalIo.submit { compactToMain(file) }.get() }
+    }
+
+    /** 从指定文件回填出场表：先读主表，再顺序重放 journal；主表缺失但 journal 存在时仍从 journal 重放出数据。回放后压实一次；坏行 decode 返 null 跳过，读失败只记日志不崩。 */
+    fun restoreAppearances(file: File) {
+        lastMainFile = file
+        val journal = journalFile(file)
+        if (file.exists()) {
+            runCatching { loadAppearanceLines(file.readLines()) }
+                .onFailure { DebugLog.w(TAG, "主表读取失败：${it.message}") }
+        }
+        if (journal.exists()) {
+            runCatching { loadAppearanceLines(journal.readLines()) }
+                .onFailure { DebugLog.w(TAG, "journal 回放失败：${it.message}") }
+            // 回放完成压实一次：全量写主表（原子改名），成功后清掉 journal，避免下次启动重复回放。
+            compactToMain(file)
+        }
+    }
+
+    /** journal 文件派生路径：与主表同目录，文件名加 `.journal` 后缀；行格式与主表逐字一致，复用既有 decode 回放。 */
+    private fun journalFile(main: File): File = File(main.parentFile, "${main.name}.journal")
+
+    /** 全量快照写主表（临时文件 + 原子改名，旧文件先删再换）；先经 [dumpAppearanceLines] 在对象锁内取不可变快照，出锁后再做文件 IO，避免持锁写盘阻塞登记线程。 */
+    private fun persistSnapshot(file: File) {
         val lines = dumpAppearanceLines()
         val tmp = File(file.parentFile, "${file.name}.tmp")
         tmp.bufferedWriter().use { w -> lines.forEach { w.write(it); w.newLine() } }
@@ -158,21 +218,78 @@ internal object AppearanceTable {
         tmp.renameTo(file)
     }
 
-    /** 从指定文件回填出场表；文件不存在或读失败保持空表，不崩。 */
-    fun restoreAppearances(file: File) {
-        if (!file.exists()) return
-        runCatching { loadAppearanceLines(file.readLines()) }
+    /** 压实：全量写主表 → 删 journal → 计数归零；任一步失败只记日志，不向调用链路抛崩。 */
+    private fun compactToMain(main: File) {
+        runCatching {
+            persistSnapshot(main)
+            journalFile(main).let { if (it.exists()) it.delete() }
+            synchronized(this) { journalPendingCount = 0 }
+        }.onFailure { DebugLog.w(TAG, "journal 压实失败：${it.message}") }
+    }
+
+    // ---- journal 追加（Q-815；全部 IO 在 journalIo 单线程，监视器内只排任务不做 IO）----
+
+    /** 单条追加入 journal 队列：编码 / 写盘 / flush 全在 IO 队列线程；追加失败只记日志，内存表已入桶，下一次压实仍带上本条，不崩登记链路。 */
+    private fun enqueueJournalAppend(record: AppearanceRecord) {
+        val main = lastMainFile ?: return
+        val journal = journalFile(main)
+        journalIo.execute {
+            runCatching {
+                val line = AppearanceRecord.encode(record.copy(chapterTitle = normalizedChapterTitle(record)))
+                journal.bufferedWriter(append = true).use { w ->
+                    w.write(line)
+                    w.newLine()
+                    w.flush()
+                }
+                bumpPendingBy(1, main)
+            }.onFailure { DebugLog.w(TAG, "journal 追加失败：${it.message}") }
+        }
+    }
+
+    /** 批量追加：一次打开 / 关闭文件句柄写完所有行；口径与单条追加一致。 */
+    private fun enqueueJournalAppends(records: List<AppearanceRecord>) {
+        val main = lastMainFile ?: return
+        val journal = journalFile(main)
+        journalIo.execute {
+            runCatching {
+                journal.bufferedWriter(append = true).use { w ->
+                    records.forEach { r ->
+                        val line = AppearanceRecord.encode(r.copy(chapterTitle = normalizedChapterTitle(r)))
+                        w.write(line)
+                        w.newLine()
+                    }
+                    w.flush()
+                }
+                bumpPendingBy(records.size, main)
+            }.onFailure { DebugLog.w(TAG, "journal 批量追加失败：${it.message}") }
+        }
+    }
+
+    /** 追加成功后累计待压实条数；达到阈值即在同一队列尾部排一次压实（FIFO：排在本次追加之后，压实快照含本条）。 */
+    private fun bumpPendingBy(count: Int, main: File) {
+        val hit = synchronized(this) {
+            journalPendingCount += count
+            journalPendingCount >= JOURNAL_COMPACT_THRESHOLD
+        }
+        if (hit) journalIo.execute { compactToMain(main) }
     }
 
     // ---- register 扩展点（冻结签名 + 回填附属表）----
 
-    /** 登记一条出场记录；同书同章重复登记覆盖旧记录；淘汰在仍持锁内完成，避免淘汰与读并发。 */
+    /** 登记一条出场记录；同书同章重复登记覆盖旧记录；淘汰在仍持锁内完成，避免淘汰与读并发。入桶成功后把该行追加进 journal 队列。 */
     @Synchronized
-    fun recordAppearance(record: AppearanceRecord) = insertRecord(record, trackActive = true)
+    fun recordAppearance(record: AppearanceRecord) {
+        insertRecord(record, trackActive = true)
+        enqueueJournalAppend(record)
+    }
 
-    /** 批量登记出场记录（章节正文粗稿灌入）。 */
+    /** 批量登记出场记录（章节正文粗稿灌入）；批量追加只开关一次文件句柄。 */
     @Synchronized
-    fun recordAppearances(records: List<AppearanceRecord>) = records.forEach { insertRecord(it, trackActive = true) }
+    fun recordAppearances(records: List<AppearanceRecord>) {
+        if (records.isEmpty()) return
+        records.forEach { insertRecord(it, trackActive = true) }
+        enqueueJournalAppends(records)
+    }
 
     /**
      * 入桶 + 三级裁剪的唯一收口；[trackActive] 为 true 时把本条 bookId 记为当前在读书，
