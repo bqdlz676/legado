@@ -189,6 +189,27 @@ def check_naming(spec_dir):
     return fails
 
 
+LEGACY_MARKS = ("规格设计-", "规格候选-", "视觉基准")
+
+
+def check_legacy_refs(spec_dir):
+    """C6：规格包不许把已作废的旧视觉规格当依据。
+
+    为什么：用户已判旧视觉规格全部作废、只作参考。规格包若引用旧文件名（色号/构图/基准图），
+    等于把作废件偷偷复活。允许出现的前提是同处标注「作废」或「参考」。
+    """
+    fails = []
+    for dp, _, fn in os.walk(spec_dir):
+        for f in fn:
+            if not f.endswith((".md", ".json")):
+                continue
+            path = os.path.join(dp, f)
+            for i, l in enumerate(io.open(path, encoding="utf-8", errors="ignore").read().splitlines(), 1):
+                if any(k in l for k in LEGACY_MARKS) and not ("作废" in l or "参考" in l or "legacy" in l.lower()):
+                    fails.append("C6 %s:%d 引用旧视觉规格且未标注作废/参考" % (os.path.relpath(path, spec_dir), i))
+    return fails
+
+
 def run(spec_dir):
     fails, warns = [], []
     f1, _, status = check_tokens(spec_dir)
@@ -196,7 +217,8 @@ def run(spec_dir):
     f3, slots = check_slots(spec_dir, names)
     f4 = check_coverage(spec_dir)
     f5 = check_naming(spec_dir)
-    fails = f1 + f2 + f3 + f4 + f5
+    f6 = check_legacy_refs(spec_dir)
+    fails = f1 + f2 + f3 + f4 + f5 + f6
     fatal = any("判据失效" in x for x in fails)
     draft = (status == "draft") and not fatal
     if draft:
@@ -300,6 +322,25 @@ def selftest():
             r = run(spec)
             ok &= (r == 1)
             print("[selftest] 槽缺 fallback 判红 → %s" % ("PASS" if r == 1 else "FAIL"))
+
+            # 恢复槽表（上一条夹具把它改坏了）
+            io.open(os.path.join(spec, "90-槽位对照表.json"), "w", encoding="utf-8").write(json.dumps(
+                {"slots": [{"id": "app_icon", "file": "filesDir/user_skin/app_icon", "fallback": "res 兜底图标",
+                            "spec_ref": "00-总则#图标"}]}))
+            # 负样本 C6：引用旧视觉规格未标注
+            io.open(os.path.join(spec, "02-屏规格", "U1.md"), "w", encoding="utf-8").write(
+                screen_body + "配色照 docs/视觉基准-名著沙盘.md\n")
+            r = run(spec)
+            ok &= (r == 1)
+            print("[selftest] 引用旧视觉规格未标注判红 → %s" % ("PASS" if r == 1 else "FAIL"))
+
+            # 好样本 C6：标注作废后允许出现
+            io.open(os.path.join(spec, "02-屏规格", "U1.md"), "w", encoding="utf-8").write(
+                screen_body + "旧件 docs/视觉基准-名著沙盘.md 已作废，仅参考\n")
+            r = run(spec)
+            ok &= (r == 0)
+            print("[selftest] 标注作废后允许参考 → %s" % ("PASS" if r == 0 else "FAIL"))
+            io.open(os.path.join(spec, "02-屏规格", "U1.md"), "w", encoding="utf-8").write(screen_body)
         finally:
             SPEC_DIR, MODULE_INDEX, CODE_ROOT = old
     print("SELFTEST: %s" % ("PASS" if ok else "FAIL"))

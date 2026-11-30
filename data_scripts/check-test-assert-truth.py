@@ -70,6 +70,16 @@ EMPTY_ASSERT_PAT = re.compile(
 # 白名单关键词：块体内出现即视为已剥注释面 / 已滤行，属合规写法。
 WHITELIST_MARKS = ('filterNot', 'filter {', 'strip_comments')
 
+# 断言对象扩展名识别（X 组收口，2026-11-30）：
+# g64 只管「断言对象是 Kotlin 源码」的情形——只有 .kt/.kts 里的 KDoc 会被 readText 读进断言语料。
+# 断言对象是 yml/sh/py/gradle/toml/pro/txt/json/js/md/java/xml 时，剥 Kotlin 注释对断言对象毫无意义，
+# 强行套剥离链会把数据行删掉（如 .sh 里的 # 注释、xml 里的文本），属判据对象错配。
+# 为什么按「RHS 路径字面量」判而不用文件级白名单：文件级名单会被顺手加满，等于关闸。
+KT_TARGET_EXTS = ('kt', 'kts')
+OTHER_TARGET_EXTS = ('yml', 'yaml', 'sh', 'py', 'gradle', 'gradle.kts', 'toml', 'pro',
+                     'txt', 'json', 'js', 'md', 'java', 'xml', 'csv', 'properties', 'lock')
+_TARGET_LIT = re.compile(r'"([^"\n]{0,200}?\.(' + '|'.join(OTHER_TARGET_EXTS + KT_TARGET_EXTS) + r'))"')
+
 
 def strip_comments(text: str) -> str:
     """剥掉 // 行注释、/* */ 块注释，并把字符串外的内容原样留下。
@@ -410,6 +420,50 @@ def _assert_arg_body(code: str, start: int) -> str:
     return code[start:j + 1]
 
 
+def _file_ext_profile(code: str) -> set:
+    """本文件出现过的全部路径扩展名（文件级画像，间接引用的兜底）。"""
+    return {m.group(2) for m in _TARGET_LIT.finditer(code)}
+
+
+def _const_ext_map(code: str) -> dict:
+    """同文件 `val NAME = <含路径字面量的 RHS>` 的扩展名映射，用于解析变量间接引用。
+
+    为什么需要：大量测试把路径放在 `private val xxFile = File(root, "x.txt")`，
+    断言处只写 `xxFile.readText()`，RHS 里没有字面量，单看绑定无法判对象类型。
+    """
+    mp = {}
+    for m in re.finditer(r'\b(?:const\s+)?val\s+([A-Za-z_]\w*)\s*(?::[^=\n]{0,60})?=\s*([^\n]{0,240})', code):
+        exts = {x.group(2) for x in _TARGET_LIT.finditer(m.group(2))}
+        if exts:
+            mp.setdefault(m.group(1), set()).update(exts)
+    return mp
+
+
+def _target_is_kotlin(code: str, start: int, expr: str, const_map=None, profile=None) -> bool:
+    """判定 readText 的断言对象是否 Kotlin 源码（受本闸管辖）。
+
+    三级回退，一级比一级保守：
+    1. RHS 直接含路径字面量 → 按扩展名判（含 .kt/.kts 即受管）。
+    2. RHS 不含字面量但引用了同文件已知路径变量 → 按该变量扩展名判。
+    3. 都没有 → 按文件级画像判：文件里出现过非 Kotlin 路径且从未出现过 Kotlin 路径，视为数据/配置契约（X02）；
+       文件里出现过 Kotlin 路径、或一个路径字面量都没有 → 保守判受管（宁可判红）。
+    """
+    seg = code[start:start + len(expr)]
+    exts = [m.group(2) for m in _TARGET_LIT.finditer(seg)]
+    if exts:
+        return any(e in KT_TARGET_EXTS for e in exts)
+    if const_map:
+        for ident in set(re.findall(r'[A-Za-z_]\w*', seg)):
+            got = const_map.get(ident)
+            if got:
+                return any(e in KT_TARGET_EXTS for e in got)
+    if profile:
+        if any(e in KT_TARGET_EXTS for e in profile):
+            return True
+        return False
+    return True
+
+
 def extract_readtext_bindings(code: str) -> dict:
     """收集「读全文且未过滤」的绑定名 → 声明行号。
 
@@ -424,6 +478,8 @@ def extract_readtext_bindings(code: str) -> dict:
     """
     str_ranges = _scan_string_ranges(code)
     masked = _mask_strings(code)
+    const_map = _const_ext_map(code)
+    profile = _file_ext_profile(code)
     bindings = {}
     declared = {}  # name → (声明行号, 是否 var)；var 才可被后续裸赋值归并
 
@@ -457,6 +513,8 @@ def extract_readtext_bindings(code: str) -> dict:
             continue  # 绑定 RHS / lazy 块代码面没有 readText，不属本闸对象
         if any(_slice_has(masked, start, expr, mark) for mark in WHITELIST_MARKS):
             continue  # 已剥注释面 / 已滤行，属合规写法（串内字样已被掩码剔除）
+        if not _target_is_kotlin(code, start, expr, const_map, profile):
+            continue  # 断言对象是 yml/sh/py/gradle 等非 Kotlin 文本：剥 Kotlin 注释无意义（X01）
         bindings.setdefault(name, decl_line)
 
     # D1 跨语句归并：var 声明后又出现裸赋值 `name = ...`，RHS 代码面带 readText 即并入同一绑定。
@@ -473,6 +531,8 @@ def extract_readtext_bindings(code: str) -> dict:
             if not _slice_has(masked, rhs_start, expr, 'readText'):
                 continue
             if any(_slice_has(masked, rhs_start, expr, mark) for mark in WHITELIST_MARKS):
+                continue
+            if not _target_is_kotlin(code, rhs_start, expr, const_map, profile):
                 continue
             bindings.setdefault(name, decl_line)
             break
@@ -653,6 +713,13 @@ def selftest() -> int:
          '    }\n}\n'),
         ('EMPTYASSERT 空断言',
          'package a\nclass BadEmptyTest { fun t() { org.junit.Assert.assertTrue(true) } }\n'),
+        ('RAWSOURCE 同文件常量指向 .kt 的间接引用仍判红（防间接白名单滥用）',
+         'package a\nclass BadIndirectKtTest {\n'
+         '    private val srcFile = java.io.File(root, "app/A.kt")\n'
+         '    fun t() {\n'
+         '        val code = srcFile.readText()\n'
+         '        org.junit.Assert.assertFalse("不得预判", code.contains("mastered"))\n'
+         '    }\n}\n'),
     ]
     for label, body in bad_cases:
         assert _one_file(body) == 1, f'{label} 单样本应 FAIL'
@@ -716,6 +783,19 @@ def selftest() -> int:
         ('普通字符串断言（无 readText 绑定）',
          'package a\nclass GoodPlainTest { fun t() { val code = "x".trim()\n'
          '        org.junit.Assert.assertFalse("k", code.contains("mastered")) } }\n'),
+        ('非 Kotlin 对象（yml）不受本闸管辖，直接放行',
+         'package a\nclass GoodYmlTest {\n'
+         '    fun t() {\n'
+         '        val cfg = java.io.File(root, ".github/workflows/verify.yml").readText()\n'
+         '        org.junit.Assert.assertTrue("含 lane", cfg.contains("verify"))\n'
+         '    }\n}\n'),
+        ('非 Kotlin 对象（同文件常量指向 .txt）间接放行',
+         'package a\nclass GoodTxtConstTest {\n'
+         '    private val licenseFile = java.io.File(root, "app/src/main/assets/scripts/x.LICENSE.txt")\n'
+         '    fun t() {\n'
+         '        val license = licenseFile.readText()\n'
+         '        org.junit.Assert.assertTrue("MIT", license.contains("The MIT License"))\n'
+         '    }\n}\n'),
     ]
     for label, body in good_cases:
         assert _one_file(body) == 0, f'{label} 单样本应 PASS'
