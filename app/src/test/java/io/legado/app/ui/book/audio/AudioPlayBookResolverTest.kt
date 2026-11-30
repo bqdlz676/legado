@@ -82,10 +82,14 @@ class AudioPlayBookResolverTest {
     fun `audio notifications carry book identity`() {
         val playService = projectFile(
             "src/main/java/io/legado/app/service/AudioPlayService.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val cacheService = projectFile(
             "src/main/java/io/legado/app/service/AudioCacheService.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(playService.contains("putExtra(\"bookUrl\", it.bookUrl)"))
         assertFalse(playService.contains("putExtra(\"inBookshelf\""))
@@ -98,7 +102,9 @@ class AudioPlayBookResolverTest {
     fun `audio activity consumes notification updates`() {
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/audio/AudioPlayActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val onNewIntent = activity.substringAfter("override fun onNewIntent(intent: Intent)")
             .substringBefore("override fun onCompatCreateOptionsMenu")
         val beforeInit = onNewIntent.substringBefore("viewModel.initData(")
@@ -113,7 +119,9 @@ class AudioPlayBookResolverTest {
     fun `audio initialization is serialized and refreshes shelf state`() {
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/book/audio/AudioPlayViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(viewModel.contains("private val initSemaphore = Semaphore(1)"))
         assertTrue(viewModel.contains("initTask?.cancel()"))
@@ -132,7 +140,9 @@ class AudioPlayBookResolverTest {
 
         val audioPlay = projectFile(
             "src/main/java/io/legado/app/model/AudioPlay.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val upData = audioPlay.substringAfter("fun upData(book: Book, preserveProgress: Boolean)")
             .substringBefore("fun resetData(book: Book)")
         assertTrue(upData.contains("val playbackChanged = synchronized(this)"))
@@ -148,10 +158,14 @@ class AudioPlayBookResolverTest {
     fun `source change refreshes the running notification`() {
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/book/audio/AudioPlayViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val service = projectFile(
             "src/main/java/io/legado/app/service/AudioPlayService.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val updateAction = service.substringAfter("ACTION_UPDATE_NOTIFICATION ->")
             .substringBefore("IntentAction.stop ->")
 
@@ -167,7 +181,9 @@ class AudioPlayBookResolverTest {
     fun `book loading failure is propagated`() {
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/book/audio/AudioPlayViewModel.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(viewModel.contains("private suspend fun initBook(book: Book): Boolean"))
         assertTrue(

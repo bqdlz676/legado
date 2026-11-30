@@ -25,7 +25,9 @@ class AudioEpisodeUnitTest {
     fun audioPlayerUsesEpisodeLabelsWhileReadAloudKeepsChapterLabels() {
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/audio/AudioPlayActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val readAloudDialog = projectFile(
             "src/main/java/io/legado/app/ui/book/read/config/ReadAloudDialog.kt"
         ).readText()
@@ -84,7 +86,9 @@ class AudioEpisodeUnitTest {
     fun lyricPlayerWaitsForLayoutBeforeLoading() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/book/audio/AudioPlayActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val upLyric = source.substringAfter("override fun upLyric(lyric: String?)")
             .substringBefore("override fun upLyricP(position: Int)")
         val invisible = upLyric.indexOf("lyricViewX.invisible()")
@@ -107,7 +111,9 @@ class AudioEpisodeUnitTest {
     fun lyricPlayerHidesEmptyParsedLyricsAndRejectsStaleResults() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/book/audio/AudioPlayActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val upLyric = source.substringAfter("override fun upLyric(lyric: String?)")
             .substringBefore("override fun upLyricP(position: Int)")
         val hide = upLyric.indexOf("binding.lyricViewX.gone()")

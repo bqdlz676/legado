@@ -15,7 +15,9 @@ class UpdateDialogDownloadContractTest {
     fun `beta update uses the system download flow`() {
         val source = File(
             "src/main/java/io/legado/app/ui/about/UpdateDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val downloadClosure = source.substringAfter("onDownload = {")
             .substringBefore("onDownloadBackup")
 
@@ -25,7 +27,9 @@ class UpdateDialogDownloadContractTest {
 
     @Test
     fun `beta update exposes browser fallback in toolbar`() {
-        val source = File("src/main/java/io/legado/app/ui/about/UpdateDialog.kt").readText()
+        val source = File("src/main/java/io/legado/app/ui/about/UpdateDialog.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val browserClosure = source.substringAfter("onOpenBrowser = {")
             .substringBefore("onIgnore")
 

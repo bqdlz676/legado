@@ -11,11 +11,15 @@ class UpdateDialogLifecycleTest {
     fun `update callbacks skip dialogs after fragment state is saved`() {
         val shared = projectFile(
             "src/main/java/io/legado/app/ui/about/CheckAppUpdate.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertGuardBeforeDialog(shared, "isAdded && !childFragmentManager.isStateSaved")
         // Q-280：旧关于页 Activity 已整体删除（产品裁决），检查更新 / Beta 分支仅保留 MyFragment 路由基线。
-        val caller = projectFile("src/main/java/io/legado/app/ui/main/my/MyFragment.kt").readText()
+        val caller = projectFile("src/main/java/io/legado/app/ui/main/my/MyFragment.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(caller.contains("\"check_update\" -> checkAppUpdate()"))
         assertTrue(caller.contains("\"check_beta_update\" -> checkAppUpdate(beta = true)"))
     }
@@ -24,7 +28,9 @@ class UpdateDialogLifecycleTest {
     fun `update dialog carries release metadata into the toolbar`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/about/UpdateDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("putLong(\"size\", updateInfo.size)"))
         assertTrue(source.contains("putLong(\"createdAt\", updateInfo.createdAt)"))
@@ -36,7 +42,9 @@ class UpdateDialogLifecycleTest {
     fun `update dialog uses the system download action for beta and formal updates`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/about/UpdateDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val downloadClosure = source.substringAfter("onDownload = {")
             .substringBefore("onDownloadBackup")
         val browserClosure = source.substringAfter("onOpenBrowser = {")
@@ -55,7 +63,9 @@ class UpdateDialogLifecycleTest {
     fun `formal update hides only the primary toolbar download action`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/about/UpdateDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         // 旧工具栏菜单显隐口径随 Compose 壳拆除：正式版额外的备份 / 镜像 / 备用镜像行与忽略版本
         // 均由 `if (!isBeta)` 条件渲染；测试版顶部只保留取消 + 立即更新。
@@ -77,7 +87,9 @@ class UpdateDialogLifecycleTest {
     fun `formal update dialog exposes the backup cdn separately from github`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/about/UpdateDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         // 备份 CDN / 镜像 / 备用镜像三路 URL 仍由 arguments 透传，分别接到独立下载闭包。
         assertTrue(source.contains("putString(\"mirrorUrl\", updateInfo.mirrorDownloadUrl)"))
@@ -100,7 +112,9 @@ class UpdateDialogLifecycleTest {
     fun `manual update errors show their message without a redundant action prefix`() {
         val shared = projectFile(
             "src/main/java/io/legado/app/ui/about/CheckAppUpdate.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(shared.contains("AppUpdate.checkBeta(lifecycleScope)"))
         assertTrue(shared.contains("AppUpdate.gitHubUpdate.check(lifecycleScope)"))
         assertTrue(shared.contains("appCtx.toastOnUi(it.localizedMessage)"))
