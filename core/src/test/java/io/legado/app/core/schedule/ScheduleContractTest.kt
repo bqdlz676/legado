@@ -105,12 +105,18 @@ class ScheduleContractTest {
     }
 
     @Test
-    fun `leap day exists in leap year and non leap year falls back to feb twenty eight`() {
-        // 闰年口径：2024-02-29 合法存在；2025 非闰年 2 月只有 28 日，29 日不构造（日期合法性交 java.time）。
-        val leapDay = LocalDate.of(2024, 2, 29)
-        assertEquals(2, leapDay.monthValue)
-        assertEquals(29, leapDay.dayOfMonth)
-        val nonLeapFeb = LocalDate.of(2025, 2, 28)
-        assertEquals(28, nonLeapFeb.dayOfMonth)
+    fun `interval anchored on leap day stays in range and matches non leap spring day`() {
+        // 回源 KDoc（生产件 ScheduleContract.kt，2026-11-30 实读行号）：
+        //   :209-210 inRange 闭区间：起始日含、endDate=null 长期有效；
+        //   :217 Interval 自起始日经过天数能被间隔整除（首日余数 0 命中）；
+        //   :223 elapsed = ChronoUnit.DAYS.between(unit.startDate, date)。
+        // 跨闰年手工核算（python datetime 实测，报告 §三 贴数）：2024-02-29 → 2025-03-01 = 366 天；
+        // Interval(1)：366 >= 0 且 366 % 1 == 0L，命中；查询日不早于起始日、无上界，落在闭区间内。
+        // 本用例真跑 Contract.inRange 与 Contract.ruleMatches，不再是只构造 LocalDate 的恒真空转。
+        val leapStart = LocalDate.of(2024, 2, 29)
+        val u = unit(Interval(1), startDate = leapStart)
+        val query = LocalDate.of(2025, 3, 1)
+        assertTrue(ScheduleContract.Contract.inRange(u, query))
+        assertTrue(ScheduleContract.Contract.ruleMatches(Interval(1), u, query))
     }
 }

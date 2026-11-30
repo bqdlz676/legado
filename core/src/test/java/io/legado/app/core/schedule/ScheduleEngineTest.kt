@@ -13,6 +13,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -219,6 +220,73 @@ class ScheduleEngineTest {
             clockAt(LocalDate.of(2024, 3, 1)),
         )
         assertEquals(1, outcome.today.size)
+    }
+
+    @Test
+    fun `interval one started on leap day matches on that leap day`() {
+        // 回源 KDoc：ScheduleContract.kt:217 首日余数 0 命中；ScheduleEngine.kt:93-101
+        // 今日在区间内且规则命中即进 todayList。Interval(1) 锚定 2024-02-29 当日，今天该读它。
+        val leapDay = LocalDate.of(2024, 2, 29)
+        val outcome = resolve(
+            ScheduleState(units = listOf(unit("a", Interval(1), start = leapDay)), records = emptyList()),
+            clockAt(leapDay),
+        )
+        assertEquals(1, outcome.today.size)
+        assertEquals(leapDay, outcome.today.first().date)
+    }
+
+    @Test
+    fun `leap day anchored interval resolves across non leap year by elapsed day axis`() {
+        // 回源 KDoc：ScheduleContract.kt:217「自起始日起经过天数能被间隔整除」；:223 elapsed =
+        // ChronoUnit.DAYS.between(start, date)；ScheduleEngine.kt:93-94 区间与规则两轴同时满足才命中。
+        // 跨闰年手工核算（python datetime 实测，报告 §三 贴数）：
+        //   2024-02-29 → 2025-02-28 = 365 天；2024-02-29 → 2025-03-01 = 366 天。
+        // Interval(1)：365 % 1 == 0、366 % 1 == 0，两天都命中（每日轴无漏配日）。
+        // Interval(365)：365 % 365 == 0 → 2025-02-28 命中；366 % 365 == 1 → 2025-03-01 不命中，
+        //   钉住判定走经过天数整除，不是「月日相同」的日历回退。
+        // 〔KDoc 未定义，此断言锁现实现，待产品口径〕KDoc 未定义锚定 2/29 的计划在平年 2 月
+        // 如何回退（落 2/28 还是 3/1）；现实现沿 LocalDate 自然日轴推进，不构造伪 2/29 槽位。
+        // 本用例锁的是现实现行为，不是契约承诺；口径待产品裁定（报告「新发现问题」挂号）。
+        val leapDay = LocalDate.of(2024, 2, 29)
+        val dailyUnit = unit("daily", Interval(1), start = leapDay)
+        val yearlyUnit = unit("yearly", Interval(365), start = leapDay)
+        val state = ScheduleState(units = listOf(dailyUnit, yearlyUnit), records = emptyList())
+
+        val feb28 = resolve(state, clockAt(LocalDate.of(2025, 2, 28)))
+        assertEquals(2, feb28.today.size) // Interval(1) 与 Interval(365) 同日都命中
+
+        val mar01 = resolve(state, clockAt(LocalDate.of(2025, 3, 1)))
+        assertEquals(1, mar01.today.size) // Interval(1) 命中；Interval(365) 经过 366 天不整除
+        assertEquals("daily", mar01.today.first().unitId)
+    }
+
+    @Test
+    fun `interval seven crosses month boundary within same year`() {
+        // 回源 KDoc：ScheduleContract.kt:217 整除口径；:209-210 闭区间含首尾；
+        // ScheduleEngine.kt:118/:127 逾期上界取终止日与昨天的较早者；:133 命中且未完成才计漏配。
+        // 单元 2026-01-30 → 2026-03-02，Interval(7)；同年跨月、不跨年。
+        // 手工核算（python datetime 实测）：起始 1/30，匹配日 1/30(0)、2/6(7)、2/13(14)、2/20(21)、2/27(28)。
+        val start = LocalDate.of(2026, 1, 30)
+        val end = LocalDate.of(2026, 3, 2)
+        val u = unit("a", Interval(7), start = start, end = end)
+        val state = ScheduleState(units = listOf(u), records = emptyList())
+
+        // 2026-02-13：elapsed 14，14 % 7 == 0，今日命中；漏配 1/30、2/6 共 2 天，最早 1/30。
+        val mid = resolve(state, clockAt(LocalDate.of(2026, 2, 13)))
+        assertEquals(1, mid.today.size)
+        assertEquals(2, mid.overdue.first().missedCount)
+        assertEquals(start, mid.overdue.first().oldestMissedDate)
+
+        // 2026-02-27：elapsed 28，28 % 7 == 0，今日命中；漏配 1/30、2/6、2/13、2/20 共 4 天。
+        val late = resolve(state, clockAt(LocalDate.of(2026, 2, 27)))
+        assertEquals(1, late.today.size)
+        assertEquals(4, late.overdue.first().missedCount)
+        assertEquals(start, late.overdue.first().oldestMissedDate)
+
+        // 辅助反例 2026-02-14：elapsed 15，15 % 7 == 1，今日不命中；漏配 1/30、2/6、2/13 共 3 天。
+        val off = resolve(state, clockAt(LocalDate.of(2026, 2, 14)))
+        assertTrue(off.today.isEmpty())
+        assertEquals(3, off.overdue.first().missedCount)
     }
 
     @Test
