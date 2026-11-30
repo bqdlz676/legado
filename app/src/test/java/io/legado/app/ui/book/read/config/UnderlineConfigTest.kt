@@ -204,14 +204,18 @@ class UnderlineConfigTest {
 
         val dialog = projectFile(
             "src/main/java/io/legado/app/ui/book/read/config/BgTextConfigDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(dialog.contains("ReadBookConfig.underlineWidth * 2f"))
         assertTrue(dialog.contains("ReadBookConfig.underlineWidth = progress / 2f"))
         assertFalse(dialog.contains("underlineWidth - 1f"))
 
         val renderer = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/entities/TextLine.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(renderer.contains("(lineBase - lineTop) + ReadBookConfig.underlineDistance.dpToPx()"))
         assertFalse(renderer.contains("ChapterProvider.lineSpacingExtra * 10 - 11"))
         assertTrue(renderer.contains("ReadBookConfig.underlineTitleEnabled"))
@@ -220,7 +224,9 @@ class UnderlineConfigTest {
         assertTrue(renderer.contains("canvasRecorder.recordIfNeededThenDraw(canvas, view.width, renderedHeight())"))
         assertTrue(renderer.contains("fun renderBottom(): Float = lineTop + renderedHeight()"))
         assertTrue(renderer.contains("waveAmplitudePx = ReadBookConfig.underlineWidth.dpToPx()"))
-        val page = projectFile("src/main/java/io/legado/app/ui/book/read/page/entities/TextPage.kt").readText()
+        val page = projectFile("src/main/java/io/legado/app/ui/book/read/page/entities/TextPage.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(page.contains("lines.maxOf { it.renderBottom() }"))
         assertTrue(page.contains("renderBottom + overflow"))
     }

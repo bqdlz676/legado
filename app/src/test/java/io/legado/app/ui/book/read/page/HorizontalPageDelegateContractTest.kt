@@ -11,7 +11,9 @@ class HorizontalPageDelegateContractTest {
     fun `horizontal gestures use focal point and can reverse direction`() {
         val source = File(
             "src/main/java/io/legado/app/ui/book/read/page/delegate/HorizontalPageDelegate.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("val focusX = sumX / div"))
         assertTrue(source.contains("val focusY = sumY / div"))

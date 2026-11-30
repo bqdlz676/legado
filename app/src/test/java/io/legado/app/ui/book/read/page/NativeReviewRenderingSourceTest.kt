@@ -32,13 +32,22 @@ class NativeReviewRenderingSourceTest {
     fun `image review has a baseline and bounded hit target`() {
         val layout = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val reviewColumn = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/entities/column/ReviewColumn.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
         val contentView = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt"
-        ).readText().normalizeLines()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
 
         assertTrue(layout.contains("textLine.lineBase = textLine.lineBottom"))
         assertTrue(reviewColumn.contains("val extraTouchWidth = if (textLine.isImage)"))
