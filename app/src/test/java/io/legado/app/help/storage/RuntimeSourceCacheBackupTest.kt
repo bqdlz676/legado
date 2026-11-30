@@ -64,14 +64,23 @@ class RuntimeSourceCacheBackupTest {
     fun runtimeBackupContractIsOptInEncryptedMergeAndLanSafe() {
         val backup = projectFile(
             "src/main/java/io/legado/app/help/storage/Backup.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val restore = projectFile(
             "src/main/java/io/legado/app/help/storage/Restore.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val config = projectFile(
             "src/main/java/io/legado/app/help/storage/BackupConfig.kt"
-        ).readText()
-        val dao = projectFile("src/main/java/io/legado/app/data/dao/CacheDao.kt").readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val dao = projectFile("src/main/java/io/legado/app/data/dao/CacheDao.kt")
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(config.contains("runtimeSourceCacheContentKey = \"backupSourceVariables\""))
         assertTrue(config.contains("runtimeSourceCacheIgnoreKey = \"ignoreSourceVariables\""))

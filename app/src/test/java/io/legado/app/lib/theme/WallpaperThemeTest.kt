@@ -40,16 +40,24 @@ class WallpaperThemeTest {
     fun `wallpaper changes refresh activities and restored settings sync listeners`() {
         val themeConfig = File(
             "src/main/java/io/legado/app/help/config/ThemeConfig.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val lifecycleHelp = File(
             "src/main/java/io/legado/app/help/LifecycleHelp.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val restore = File(
             "src/main/java/io/legado/app/help/storage/Restore.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val wallpaperTheme = File(
             "src/main/java/io/legado/app/lib/theme/WallpaperTheme.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(themeConfig.contains("LifecycleHelp.recreateActivities()"))
         assertTrue(lifecycleHelp.contains("fun recreateActivities()"))

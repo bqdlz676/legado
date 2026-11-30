@@ -10,7 +10,9 @@ class ReadConfigRestoreOrderingTest {
     fun `restore applies selected reading style before underline normalization`() {
         val restore = projectFile(
             "src/main/java/io/legado/app/help/storage/Restore.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val shareConfigIndex = restore.indexOf(
             "ReadBookConfig.initShareConfig(normalizeUnderline = false)"
         )
@@ -29,7 +31,9 @@ class ReadConfigRestoreOrderingTest {
 
         val config = projectFile(
             "src/main/java/io/legado/app/help/config/ReadBookConfig.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(config.contains("fun initShareConfig(normalizeUnderline: Boolean = true)"))
         assertTrue(config.contains("if (normalizeUnderline) normalizeUnderlineConfig()"))
     }

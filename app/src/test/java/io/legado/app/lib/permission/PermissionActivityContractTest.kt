@@ -10,7 +10,9 @@ class PermissionActivityContractTest {
     fun `suppressed rationale completes the denied request before finishing`() {
         val source = projectFile(
             "app/src/main/java/io/legado/app/lib/permission/PermissionActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val marker = "if (getDenyCount(it) > 5) {"
         assertTrue(source.contains(marker))
         val suppressedRequest = source

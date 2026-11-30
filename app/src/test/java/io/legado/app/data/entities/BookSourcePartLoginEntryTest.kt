@@ -10,7 +10,9 @@ class BookSourcePartLoginEntryTest {
         File("src/main/java/io/legado/app/data/entities/BookSourcePart.kt").readText()
     private val normalizedPartSource = partSource.replace(Regex("\\s+"), " ")
     private val databaseSource =
-        File("src/main/java/io/legado/app/data/AppDatabase.kt").readText()
+        File("src/main/java/io/legado/app/data/AppDatabase.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
     @Test
     fun `login entry covers js form sources`() {

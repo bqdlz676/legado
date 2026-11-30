@@ -35,7 +35,9 @@ class BookHelpChapterIndexContractTest {
     @Test
     fun `chapter ratio maps old progress into the new list`() {
         val source = projectFile("src/main/java/io/legado/app/help/book/BookHelp.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .replace("\r\n", "\n")
 
         assertTrue(source.contains("if (oldChapterListSize == 0) oldDurChapterIndex"))
@@ -58,12 +60,16 @@ class BookHelpChapterIndexContractTest {
     @Test
     fun `chapter number lookup is not limited to the nearby index window`() {
         val bookHelpSource = projectFile("src/main/java/io/legado/app/help/book/BookHelp.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .replace("\r\n", "\n")
         val dialogSource = projectFile(
             "src/main/java/io/legado/app/ui/book/changesource/ChangeChapterSourceDialog.kt"
         )
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .replace("\r\n", "\n")
 
         assertTrue(dialogSource.contains("searchAllChapterNumbers = true"))

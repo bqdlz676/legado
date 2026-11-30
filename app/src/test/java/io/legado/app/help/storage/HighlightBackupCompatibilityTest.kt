@@ -69,8 +69,14 @@ class HighlightBackupCompatibilityTest {
 
     @Test
     fun `backup and restore include automatic highlight rules`() {
-        val backup = projectFile("src/main/java/io/legado/app/help/storage/Backup.kt").readText()
-        val restore = projectFile("src/main/java/io/legado/app/help/storage/Restore.kt").readText()
+        val backup = projectFile("src/main/java/io/legado/app/help/storage/Backup.kt")
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val restore = projectFile("src/main/java/io/legado/app/help/storage/Restore.kt")
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(backup.contains("\"highlightRule.json\""))
         assertTrue(backup.contains("appDb.highlightRuleDao.all"))

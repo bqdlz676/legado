@@ -8,7 +8,9 @@ class WebJsExtensionsConfigContractTest {
 
     private val source by lazy {
         projectFile("src/main/java/io/legado/app/help/webView/WebJsExtensions.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .replace("\r\n", "\n")
     }
 
