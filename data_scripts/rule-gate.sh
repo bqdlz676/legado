@@ -996,6 +996,16 @@ if gate_active g81; then
 PC81=$(python3 data_scripts/check-g64-plan-coverage.py 2>&1)
 if [ $? -eq 0 ]; then ok "81g64计划覆盖" "$(echo "$PC81" | grep 'G64-PLAN-COVERAGE: PASS' | head -1)"; else bad "81g64计划覆盖" "$(echo "$PC81" | grep -E '✗|G64-PLAN-COVERAGE: FAIL' | head -4 | tr '\n' ' ')"; fi
 else skip_audit "81g64计划覆盖"; fi
+if gate_active g82; then
+VS82=$(python3 data_scripts/check-visual-separation.py 2>&1)
+if [ $? -eq 0 ]; then ok "82视觉与运作代码分离" "$(echo "$VS82" | grep 'VISUAL-SEP: PASS' | head -1)"; else bad "82视觉与运作代码分离" "$(echo "$VS82" | grep -E 'FAIL' | head -3 | tr '\n' ' ')"; fi
+else skip_audit "82视觉与运作代码分离"; fi
+
+if gate_active g83; then
+VSP83=$(python3 data_scripts/check-visual-spec.py 2>&1)
+if [ $? -eq 0 ]; then ok "83视觉设计规格包自检" "$(echo "$VSP83" | grep 'VISUAL-SPEC: PASS' | head -1)"; else bad "83视觉设计规格包自检" "$(echo "$VSP83" | grep -E 'FAIL' | head -3 | tr '\n' ' ')"; fi
+else skip_audit "83视觉设计规格包自检"; fi
+
 
 # 存量留痕跳过清单进末行摘要：跳过必须可审计，不许静默豁免。
 if [ ${#SKIP_LEGACY[@]} -gt 0 ]; then

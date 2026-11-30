@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-28",
+ "updated": "2026-11-30",
  "owner": "Q-271 门禁分级降噪",
  "policy": {
   "blocking": "阻断 push：只保留影响代码能否编译/运行、改动能否回源、清单与 CI 能否执行、门禁机制自身是否会假绿的门禁。--blocking-only 模式下只跑本集。",
@@ -1207,6 +1207,42 @@
      "closing_report_check"
     ],
     "note": "全量 gate 每轮跑 g81；批次收口时核对「109 文件 / 950 处」是否仍一致。"
+   },
+   "added": "2026-11-30"
+  },
+  {
+   "id": "g82",
+   "label": "82",
+   "name": "视觉与运作代码分离",
+   "script": "check-visual-separation.py",
+   "nature": "bad",
+   "scope": "code-visual",
+   "level": "audit",
+   "reason": "2026-11-30 立：用户口径「视觉=所有能看到的东西，必须与运作代码彻底分开，运作的代码与看到的图彻底分开」。过往没有任何机械判据，dp/sp/颜色以「就调一下间距」的名义渗进运作代码无人察觉。实测运作域（ui/ 之外）110 处 / 34 文件——0 处颜色、0 处 dp/sp，污染全部是 R.drawable 类资源直引（83）与位图解码（24），说明分离成本远低于预估。四条判据：C1 运作域逐文件不得超基线（新增即红）；C2 运作域总数只许降；C3 界面域总数只许降；C4 槽读取器之外的资源直引先 audit（SkinAssets 未落地）。棘轮由脚本强制：--baseline-update 遇变松直接拒绝写入。域定义唯一：只认 ui/ 前缀，任何单子不得自定义。定 audit 理由：C4 依赖尚未落地的槽读取器；C1–C3 已可判红，但先观察两轮避免误伤在飞批次；补偿走 full_gate_round 与视觉分离规范第六节人工复核。误报边界：剥注释面后统计，注释里写尺寸不计；不判命名风格、不判视觉好坏。",
+   "compensation": {
+    "channels": [
+     "full_gate_round",
+     "manual_recheck"
+    ],
+    "note": "全量 gate 每轮跑本闸；槽读取器落地后 C4 转 blocking。"
+   },
+   "added": "2026-11-30"
+  },
+  {
+   "id": "g83",
+   "label": "83",
+   "name": "视觉设计规格包自检",
+   "script": "check-visual-spec.py",
+   "nature": "bad",
+   "scope": "docs-visual-spec",
+   "level": "audit",
+   "reason": "2026-11-30 立：用户口径「先把功能做出来，然后视觉全部重新整理规范规格，设计规格重新自检之后再贴上去」。规格若只靠人读一遍就算自检，贴上去必然尺寸走形、槽缺失导致白屏。五条判据：C1 token 四字段齐 + spacing 4 倍数 + 字阶≥12sp + 触控≥48dp；C2 屏规格四块（空态/加载态/错误态/槽位清单）；C3 槽位闭合（屏规格点名的槽必须在槽位表且有 fallback）；C4 覆盖度（模块表每个编号必须有落点，解析到 0 个编号视为判据失效直接 FAIL，draft 也不豁免）；C5 命名唯一（与既有 token 重名必须声明 replaces）。DRAFT 豁免允许骨架期先落地，但降级条数打进末行，转 final 前必须清零。八夹具双向自测含「好样本必 PASS」「draft 降级」「槽缺 fallback」「覆盖缺口」四条负样本。定 audit 理由：规格包当前 status=draft，骨架期不应阻塞任何代码单；补偿走 full_gate_round 与阶段 2 出口检查。误报边界：不评价设计好坏、不判配色美观，只判结构与闭合。",
+   "compensation": {
+    "channels": [
+     "full_gate_round",
+     "manual_recheck"
+    ],
+    "note": "全量 gate 每轮跑本闸；规格包转 final 后升 blocking。"
    },
    "added": "2026-11-30"
   }
