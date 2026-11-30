@@ -1199,6 +1199,18 @@ jobs:
           # g84 报告守则回执块存在性（rule-gate.sh:1013；rc=2 EMPTY / rc=3 ENV）
           run_script g84 报告守则回执 python3 data_scripts/check-report-receipt.py
 
+          # g85 APK 包体预算（rule-gate.sh:1022；rc=2 EMPTY / rc=3 ENV；audit 只报告）
+          # 本 job 不构建 APK：app/build/outputs/apk 无产物时落 EMPTY；有产物则逐条报实测字节对照 25 MiB 预算。
+          APKS85=$(find app/build/outputs/apk -name '*.apk' -type f 2>/dev/null)
+          if [ -z "$APKS85" ]; then
+            record g85 APK包体预算 2 "EMPTY：verify job 不构建 APK；未检出产物（空集不判 PASS）"
+          else
+            OUT85=$(python3 data_scripts/check-apk-budget.py $APKS85 2>&1)
+            RC85=$?
+            dump_block g85 APK包体预算 "$OUT85"
+            record g85 APK包体预算 "$RC85" "$(printf '%s' "$OUT85" | grep -E 'PASS|FAIL|EMPTY|ENV|OVER_BUDGET' | tail -1 | cut -c1-160)"
+          fi
+
           SUMMARY_LINE="合计: PASS $PASS / FAIL $FAIL / EMPTY $EMPTY / ENV $ENV"
           echo "$SUMMARY_LINE" | tee -a "$REPORT"
 

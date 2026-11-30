@@ -1018,6 +1018,24 @@ elif [ "$RC84" -eq 3 ]; then skip_audit "84报告守则回执(UNVERIFIED)"
 else bad "84报告守则回执" "$(echo "$RR84" | grep -E 'FAIL|REPORT-RECEIPT: FAIL' | head -3 | tr '\n' ' ')"; fi
 else skip_audit "84报告守则回执"; fi
 
+# 85 APK 包体预算（2026-11-30 登记；D24/F-05，25 MiB 硬上限，audit 只报告不阻断；脚本本体 data_scripts/check-apk-budget.py）。
+#   为什么：P-04 要求超出必须列明细；本闸把出包 APK 真实字节数纳入全量 gate 报告。四态：0 PASS / 1 FAIL / 2 EMPTY / 3 ENV。
+#   口径：产物目录对齐 package.yml 的 find app/build/outputs/apk；无产物时按 EMPTY 空集处置，不记失败；
+#   文件缺失/非文件由脚本按 rc=3 ENV 交 skip_audit(UNVERIFIED)，不当 FAIL。
+if gate_active g85; then
+  APKS85=$(find app/build/outputs/apk -name '*.apk' -type f 2>/dev/null)
+  if [ -z "$APKS85" ]; then
+    say "85APK包体预算" "EMPTY：未检出 APK 产物（app/build/outputs/apk 无 .apk；空集不判 PASS，不记失败）"
+  else
+    AB85=$(python3 data_scripts/check-apk-budget.py $APKS85 2>&1)
+    RC85=$?
+    if [ "$RC85" -eq 0 ]; then ok "85APK包体预算" "$(echo "$AB85" | grep 'APK-BUDGET: PASS' | head -1)"
+    elif [ "$RC85" -eq 2 ]; then say "85APK包体预算" "EMPTY：未提供 APK 路径（空集不判 PASS）"
+    elif [ "$RC85" -eq 3 ]; then skip_audit "85APK包体预算(UNVERIFIED)"
+    else bad "85APK包体预算" "$(echo "$AB85" | grep -E 'FAIL|OVER_BUDGET|APK-BUDGET: FAIL' | head -3 | tr '\n' ' ')"; fi
+  fi
+else skip_audit "85APK包体预算"; fi
+
 
 # 存量留痕跳过清单进末行摘要：跳过必须可审计，不许静默豁免。
 if [ ${#SKIP_LEGACY[@]} -gt 0 ]; then
