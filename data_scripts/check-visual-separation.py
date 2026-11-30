@@ -108,8 +108,9 @@ def collect(root, targets=None):
             elif os.path.isfile(t) and t.endswith(".kt"):
                 files.append(t)
             else:
-                print("VISUAL-SEP: FAIL（范围不存在或非 .kt：%s）" % t)
-                sys.exit(2)
+                # ENV(rc=3)：显式传入的范围不存在或非 .kt，属输入错误，验不了。
+                print("VISUAL-SEP: ENV（范围不存在或非 .kt：%s）" % t)
+                sys.exit(3)
     else:
         for dp, _, fn in os.walk(root):
             files += [os.path.join(dp, f) for f in fn if f.endswith(".kt")]

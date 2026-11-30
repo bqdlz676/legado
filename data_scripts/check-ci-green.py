@@ -421,8 +421,8 @@ def main() -> int:
     if args.selftest:
         return selftest()
     if not args.commit and not args.run:
-        print("CI-TRIPLE: 参数错（需要 --commit 或 --run）", file=sys.stderr)
-        return 2
+        print("CI-TRIPLE: ENV（参数错：需要 --commit 或 --run）", file=sys.stderr)
+        return 3
     truth_note = ""
     if args.commit:
         try:

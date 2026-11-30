@@ -179,8 +179,8 @@ def main(argv=None) -> int:
     try:
         hits = scan(Path(args.root))
     except FileNotFoundError as e:
-        print("GPU-CONTENTION: UNVERIFIED（%s）" % e)
-        return 2
+        print("GPU-CONTENTION: ENV（根路径缺失，UNVERIFIED：%s）" % e)
+        return 3
     return report(hits)
 
 

@@ -207,14 +207,14 @@ def main(argv=None):
 
     tok = load_token()
     if not tok:
-        print('FAIL: 凭据缺失（~/.git-credentials 无 github token）')
-        return 2
+        print('ENV: 凭据缺失（~/.git-credentials 无 github token，验不了）')
+        return 3
     deadline = time.monotonic() + args.timeout
     try:
         all_runs = fetch_runs(tok, args.limit, deadline)
     except InfraError as e:
-        print('FAIL: %s' % e)
-        return 2
+        print('ENV: %s' % e)
+        return 3
     verify_runs = [r for r in all_runs if is_verify(r)]
     print('TRIGGER-CHECK repo=%s 最近 %d 条 Verify（共拉到 %d 条 runs）'
           % (REPO, args.limit, len(all_runs)))

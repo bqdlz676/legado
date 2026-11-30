@@ -13,10 +13,12 @@
   - 本脚本只度量「出包产物 APK 文件本身」；内置/按需下载的资源级拆分清单是 D24 DoD-3 的
     另一项义务（切片:25/:26），不在本脚本职责内。
 
-退出码：
+退出码（四态 0 PASS / 1 FAIL / 2 EMPTY / 3 ENV）：
   0  全部传入 APK ≤ 预算
-  1  存在 APK 超预算（或被测文件 0 字节）
-  2  基础设施/用法错误：路径缺失、不是文件、参数错（与「超预算」区分，禁止把缺包当成不达标）
+  1  存在 APK 超预算（或被测文件 0 字节）——验过且不合规
+  2  EMPTY：未提供 APK 路径（空集，没有可验对象）
+  3  ENV：APK 文件缺失 / 路径不是文件——输入错误，验不了（与「超预算」区分，
+     禁止把缺包当成不达标，也不许按空集放行）
 
 用法：
   python3 data_scripts/check-apk-budget.py <apk路径> [apk路径...]
@@ -81,7 +83,7 @@ def _sparse(path: Path, size: int) -> None:
 
 
 def selftest() -> int:
-    """双向自测：24MiB 稀疏假文件 PASS；26MiB 稀疏假文件 FAIL；缺失文件退出码 2。
+    """双向自测：24MiB 稀疏假文件 PASS；26MiB 稀疏假文件 FAIL；缺失文件退出码 3（ENV）。
     稀疏文件不实际分配 24/26MB 数据；不依赖真实 APK。"""
     tmp = Path(tempfile.mkdtemp(prefix="apk-budget-selftest-"))
     try:
@@ -99,7 +101,7 @@ def selftest() -> int:
 
         r_missing = judge_apk(tmp / "nope.apk", BUDGET_BYTES)
         assert r_missing["reasons"] == ["NO_FILE: 文件不存在"], r_missing
-        print("[selftest] 缺失文件判 NO_FILE（退出码 2 通路）OK")
+        print("[selftest] 缺失文件判 NO_FILE（退出码 3 ENV 通路）OK")
 
         # 换算自检：25MiB 边界值两侧各取 1B，分界判定正确。
         edge_lo = tmp / "lo.apk"
@@ -138,13 +140,16 @@ def main(argv=None) -> int:
         apk = Path(raw)
         res = judge_apk(apk, budget)
         print(format_line(res, budget))
-        if res["reasons"] and "NO_FILE" in res["reasons"][0]:
+        tag = res["reasons"][0].split(":")[0] if res["reasons"] else ""
+        if tag in ("NO_FILE", "NOT_FILE"):
+            # ENV(rc=3)：文件缺失/路径不是文件——拿不到可验对象，验不了，不许按空集放行。
             missing += 1
         elif res["verdict"] != "PASS":
+            # FAIL(rc=1)：文件在且可读，0 字节或超预算——验过且不合规。
             bad += 1
     if missing:
-        print("APK-BUDGET: FAIL（%d 个文件缺失；%d 个超预算）" % (missing, bad))
-        return 2
+        print("APK-BUDGET: ENV（%d 个文件缺失/非文件；%d 个超预算）" % (missing, bad))
+        return 3
     if bad:
         print("APK-BUDGET: FAIL（%d 个 APK 超 25MiB 预算；%d 个通过）" % (bad, len(args.apks) - bad))
         return 1

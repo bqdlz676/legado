@@ -268,14 +268,17 @@ def _glob(root: str, pattern: str):
 
 def emit(root: str, out_path: str, force: bool):
     if os.path.abspath(out_path) == os.path.abspath(DEFAULT_CONTRACT) and not force:
+        # ENV(rc=3)：保护动作出口——未跑任何 token 合规比对，只是调用缺必要条件 --force，
+        # 属输入/调用条件不满足（验不了），不是验出对象不合规（FAIL 1）。
         print("拒绝覆盖锁定契约 docs/契约-设计token.json；如需覆写加 --force。", file=sys.stderr)
-        return 2
+        return 3
 
     records = []
     src_root = os.path.join(root, "app", "src", "main", "java")
     if not os.path.isdir(src_root):
+        # ENV(rc=3)：源码根目录缺失，抽取判据拿不到输入，验不了。
         print(f"源码根不存在：{src_root}", file=sys.stderr)
-        return 2
+        return 3
 
     for dirpath, _, files in os.walk(src_root):
         for fn in files:

@@ -382,8 +382,10 @@ def main(argv: list[str] | None = None) -> int:
     if not targets:
         targets = _default_frame_paths(args.all)
     if not targets:
+        # ENV(rc=3)：帧产物缺席（artifacts/ 与本地 build 输出均无 PNG），像素判据拿不到
+        # 可验输入，验不了；不是本轮口径下的合法空集（空集对象应为"本轮无改动帧"）。
         print("未收集到任何 PNG 帧（artifacts/ 与本地 build 输出均缺席）。", file=sys.stderr)
-        return 2
+        return 3
 
     results = [analyze_frame(p) for p in sorted(targets)]
 
