@@ -183,8 +183,11 @@ private fun BubbleCard(
                 val records = PersonDirectory.appearancesOf(pid)
                 // 表空（该人物无任何出场记录）：无统计可显，落兜底不可点。
                 if (records.isEmpty()) return@runCatching null
+                // N 按当前书过滤计数：覆盖键是 bookId + chapterId（每人每章最多一条），
+                // 故 count 得到的是「本书章数」而非出场次数，量词用「章」不用「次」。
                 val n = records.count { it.bookId == bookUrl }
-                val m = PersonDirectory.coAppearedPersonIds(pid, limit = 999).size
+                // M 取真值共现人数：只计数接口不构造 Pair 列表、不排序、不做 999 封顶截断。
+                val m = PersonDirectory.coAppearedCount(pid)
                 n to m
             }.getOrNull()
         }
@@ -192,7 +195,7 @@ private fun BubbleCard(
             summaryText = "暂无出场统计"
             summaryEnabled = false
         } else {
-            summaryText = "本书出场 ${stats.first} 次 · 同现 ${stats.second} 人"
+            summaryText = "本书出现 ${stats.first} 章 · 同现 ${stats.second} 人"
             summaryEnabled = true
         }
     }

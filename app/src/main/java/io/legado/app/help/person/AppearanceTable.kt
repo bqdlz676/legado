@@ -136,15 +136,46 @@ internal object AppearanceTable {
      */
     @Synchronized
     fun coAppearedPersonIds(personId: String, limit: Int = 8): List<Pair<String, Int>> {
-        // 空主键 / 非正上限直接退空表：不建桶、不遍历，边界在函数入口收口。
-        if (personId.isBlank() || limit <= 0) return emptyList()
+        // 非正上限直接退空表：不建桶、不遍历，边界在函数入口收口；主键 / 己方章边界在聚合辅助内收口。
+        if (limit <= 0) return emptyList()
+        val shared = aggregateCoAppeared(personId) ?: return emptyList()
+        // 章数降序为主键，personId 升序为次键稳定排序；章键去重后取 Set 大小为共现章数。
+        return shared.map { it.key to it.value.size }
+            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
+            .take(limit)
+    }
+
+    /**
+     * 只计数的共现查询（Q-827，纯读）：统计与己方在**同一书同一章**共现过的不同人物个数。
+     * 与 [coAppearedPersonIds] 走同一份私有聚合 [aggregateCoAppeared]（同锁、同主键解析、
+     * 同倒排索引口径），不另写一套遍历；本方法不构造 Pair 列表、不排序、不做 limit 截断，
+     * 返回真值个数——不存在 999 封顶。空主键 / 归并失败 / 己方章集合为空 → 0；己方一律不计入。
+     */
+    @Synchronized
+    fun coAppearedCount(personId: String): Int {
+        val shared = aggregateCoAppeared(personId) ?: return 0
+        return shared.size
+    }
+
+    /**
+     * 共现聚合唯一收口（Q-827 抽出）：解析主键 → 取己方章集合 → 聚合「其他人物 → 共现章键集合」。
+     * 两条公开读方法 [coAppearedPersonIds] / [coAppearedCount] 都走这里，避免两套口径漂移；
+     * 返回 null 表示边界（空主键 / 归并失败 / 己方无章），调用方各自退空表或 0。
+     * 为什么只聚合不排序不截断：列表口径要排序取前 N，计数口径只要键个数；同一份聚合结果
+     * 分别满足两种出口，章键去重与自己排除的规则只在此处写一遍。
+     */
+    private fun aggregateCoAppeared(
+        personId: String,
+    ): MutableMap<String, MutableSet<Pair<String, String>>>? {
+        // 空主键直接退：不建桶、不遍历，边界在函数入口收口。
+        if (personId.isBlank()) return null
         // 主键解析与 appearancesOf 同一管道（profileOf 精确命中 → normalize 兜底），避免读侧两套归一。
         val id = PersonDirectory.profileOf(personId)?.personId ?: PersonDirectory.normalize(personId)
-        if (id.isEmpty()) return emptyList()
+        if (id.isEmpty()) return null
         // 己方章集合走反向索引 byPerson：同书同章重复登记只占一个章键，多段记录不重复计入共现基数；
         // 不再回扫人桶记录列表推导章键（Q-813）。
         val ownChapters = byPerson[id].orEmpty()
-        if (ownChapters.isEmpty()) return emptyList()
+        if (ownChapters.isEmpty()) return null
         // 聚合其他人物在己方章集合内出现过的不同章；只遍历命中章的成员（byChapter），
         // 不再全表扫各人桶；自己一律排除，不把自己算成共现者。
         val shared = mutableMapOf<String, MutableSet<Pair<String, String>>>()
@@ -155,10 +186,7 @@ internal object AppearanceTable {
                 shared.getOrPut(otherId) { mutableSetOf() }.add(chapterKey)
             }
         }
-        // 章数降序为主键，personId 升序为次键稳定排序；章键去重后取 Set 大小为共现章数。
-        return shared.map { it.key to it.value.size }
-            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
-            .take(limit)
+        return shared
     }
 
     @Synchronized

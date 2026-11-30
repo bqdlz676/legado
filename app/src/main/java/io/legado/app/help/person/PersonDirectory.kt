@@ -146,6 +146,9 @@ internal object PersonDirectory {
     fun coAppearedPersonIds(personId: String, limit: Int = 8): List<Pair<String, Int>> =
         AppearanceTable.coAppearedPersonIds(personId, limit)
 
+    /** 同章同现人物个数（真值，不做 limit 截断 / 不排序）；委托 [AppearanceTable]，纯读不改写。 */
+    fun coAppearedCount(personId: String): Int = AppearanceTable.coAppearedCount(personId)
+
     /** 序列化为落盘行；委托 [AppearanceTable]，行格式与编解码一字未改。 */
     fun dumpAppearanceLines(): List<String> = AppearanceTable.dumpAppearanceLines()
 
