@@ -35,6 +35,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.host.SheetHostContract
 import io.legado.app.ui.components.contract.ComponentVisualState
 import kotlin.math.abs
 import kotlinx.coroutines.launch
@@ -65,8 +66,8 @@ object SheetDetent {
      */
     fun shouldDismiss(fraction: Float, velocityPxPerSec: Float): Boolean {
         val low = fractions.first()
-        return fraction < low - ComponentPalette.SHEET_DISMISS_THRESHOLD ||
-            (fraction < low && velocityPxPerSec > 600f)
+        return fraction < low - ComponentPalette.SHEET_LOW_OVERSHOOT ||
+            (fraction < low && velocityPxPerSec > SheetHostContract.Contract.DISMISS_VELOCITY_PX_PER_SEC)
     }
 
     /** 遮罩透明度与 Sheet 升起进度联动（0 落下 → 1 全升） */

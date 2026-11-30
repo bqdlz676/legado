@@ -1,5 +1,6 @@
 package io.legado.app.ui.components
 
+import io.legado.app.core.host.SheetHostContract
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
@@ -23,8 +24,8 @@ import io.legado.app.help.bubble.BubbleKind
  */
 object HalfSheetAnchors {
 
-    /** Sheet 最大高度占屏高比例：屏幕 × 60% */
-    const val MAX_HEIGHT_FRACTION: Float = 0.60f
+    /** Sheet 最大高度占屏高比例：屏幕 × 60%（单一源 core [SheetHostContract.Contract.MAX_HEIGHT_FRACTION]） */
+    const val MAX_HEIGHT_FRACTION: Float = SheetHostContract.Contract.MAX_HEIGHT_FRACTION
 
     /** 背后阅读页暗化程度：40% */
     const val DIM_ALPHA: Float = 0.40f
@@ -32,11 +33,11 @@ object HalfSheetAnchors {
     /** 弹起时阅读页整体下沉量（dp） */
     const val HOST_SINK_DP: Int = 8
 
-    /** 拖拽低于该占屏比例视为关闭（未过阈值回弹） */
-    const val DISMISS_THRESHOLD: Float = 0.15f
+    /** 拖拽低于该占屏比例视为关闭（未过阈值回弹）；单一源 core [SheetHostContract.Contract.DISMISS_THRESHOLD] */
+    const val DISMISS_THRESHOLD: Float = SheetHostContract.Contract.DISMISS_THRESHOLD
 
-    /** 快速下甩关闭速度阈值（px/s，正值向下） */
-    const val DISMISS_VELOCITY_PX_PER_SEC: Float = 600f
+    /** 快速下甩关闭速度阈值（px/s，正值向下）；单一源 core [SheetHostContract.Contract.DISMISS_VELOCITY_PX_PER_SEC] */
+    const val DISMISS_VELOCITY_PX_PER_SEC: Float = SheetHostContract.Contract.DISMISS_VELOCITY_PX_PER_SEC
 
     /** 金杠横杠高度（dp）：4dp 金色横杠，不是圆角条 */
     const val GRABBER_BAR_HEIGHT_DP: Int = 4

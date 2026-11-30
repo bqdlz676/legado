@@ -1,5 +1,7 @@
 package io.legado.app.ui.components
 
+import io.legado.app.core.host.SheetHostContract
+
 /**
  * 落文组件库 · 纯数值调色板（平台无关层）
  *
@@ -129,14 +131,17 @@ object ComponentPalette {
     /** 低段 30% */
     const val SHEET_DETENT_LOW: Float = 0.30f
 
-    /** 中段 60%（人物详情 / 气泡详情默认） */
-    const val SHEET_DETENT_MID: Float = 0.60f
+    /** 中段 60%（人物详情 / 气泡详情默认）；单一源 core [SheetHostContract.Contract.MAX_HEIGHT_FRACTION] */
+    const val SHEET_DETENT_MID: Float = SheetHostContract.Contract.MAX_HEIGHT_FRACTION
 
     /** 高段 90% */
     const val SHEET_DETENT_HIGH: Float = 0.90f
 
-    /** 拖拽超过该比例且速度向下时关闭，否则回弹到最近分段 */
-    const val SHEET_DISMISS_THRESHOLD: Float = 0.12f
+    /**
+     * 低段超调量：`fraction < SHEET_DETENT_LOW - SHEET_LOW_OVERSHOOT` 视为关闭；
+     * 与 core `Contract.DISMISS_THRESHOLD=0.15f`（半屏关闭阈值）语义不同，禁混用。
+     */
+    const val SHEET_LOW_OVERSHOOT: Float = 0.12f
 
     val sheetDetents: List<Float> = listOf(SHEET_DETENT_LOW, SHEET_DETENT_MID, SHEET_DETENT_HIGH)
 
