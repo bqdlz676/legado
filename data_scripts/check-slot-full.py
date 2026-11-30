@@ -24,6 +24,32 @@ CAP = int(os.environ.get('SLOT_CAP', '5'))
 ROW = re.compile(r'^\|\s*(Q-\d+)\s*\|')
 
 
+def voided_with_agent(path: pathlib.Path) -> list[tuple[str, str]]:
+    """收「状态格写 作废/被作废 但备注里带 agent id」的行。
+
+    为什么单列一条：2026-11-30 实测（事故 D-16）共享台账被并行工作流改写，
+    把本工作流仍在跑的行标成「作废（容器重启…）」，于是 SLOT-FULL 的在飞数
+    变成别人的数、我的人不算入账。这里不判红（作废可能是真的），只在末行
+    前打 WARN，让调度层看得见「被作废但轨迹还活着」的行。
+    """
+    out = []
+    aid_re = re.compile(r'(s_[0-9A-Za-z]{8,})')
+    for line in path.read_text(encoding='utf-8').splitlines():
+        m = ROW.match(line)
+        if not m:
+            continue
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        if len(cells) <= 3:
+            continue
+        status = cells[3]
+        if not re.match(r'^[⛔\s]*作废', status) and '作废' not in status:
+            continue
+        ids = aid_re.findall(line)
+        if ids:
+            out.append((m.group(1), ids[0]))
+    return out
+
+
 def parse(path: pathlib.Path) -> tuple[int, int, list[str]]:
     pend = run = 0
     rows = []
@@ -67,6 +93,20 @@ def main(argv: list[str]) -> int:
         return 1
     p, r, names = parse(QUEUE)
     ok, why = judge(p, r)
+
+    # 作废活体提示（不判红）：状态写「作废」但 agent 轨迹近 30 分钟内有更新 → 可能被并行
+    # 工作流误标。为什么只 WARN：作废也可能是真的（代理已死、结果已废），判红会逼人删行。
+    import glob as _glob, time as _time
+    for qid, aid in voided_with_agent(QUEUE):
+        hits = sorted(_glob.glob(os.path.expanduser(
+            '~/.doubao/agent_mode/workspace/.sessions/*/agents/%s/system/trajectory.jsonl' % aid)),
+            key=os.path.getmtime)
+        if not hits:
+            continue
+        age = (_time.time() - os.path.getmtime(hits[-1])) / 60.0
+        if age <= 30:
+            print('  WARN  %s 状态写「作废」但 %s 的轨迹 %.0f 分钟前仍在写（疑似被误标，查是不是共享台账被并行工作流改写）'
+                  % (qid, aid, age))
     if not ok:
         print('SLOT-FULL: FAIL（' + why + '）')
         if names:
