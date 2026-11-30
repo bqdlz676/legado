@@ -1,0 +1,193 @@
+package io.legado.app.ui.book.read.ink
+
+import io.legado.app.help.person.PersonDirectory
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
+/**
+ * 阅读期被动出场扫描器（Q-783）。
+ *
+ * 职责边界：只做「章节正文 → 档案已知人名/别名字面量命中 → 交 [AppearanceStore.record]
+ * 登记」的纯匹配收口；档案归并 / 同名消歧 / 出场表容量裁剪 / 落盘格式全部留在
+ * [PersonDirectory] / [AppearanceTable]，本件不复制去重与裁剪逻辑、不改既有签名。
+ *
+ * 与点字路径的关系：点字路径（[InkReadController.registerAppearance]）由 Resolver 命中
+ * 人物后登记；本件补被动通道——章节正文出现人名即登记。两条通道共用同一写入入口
+ * [AppearanceStore.record]，bookId / chapterId / order / chapterTitle 口径与点字路径一致。
+ *
+ * 性能口径：匹配为 CPU 密集活，由控制器挂在 `Dispatchers.Default` 协程内调用；按段落
+ * 分块，块间 [ensureActive] 响应切章取消；单章登记条数有硬上限，防长章爆炸。
+ *
+ * 兜底口径：人物表为空 / 正文为空 / 名称含正则元字符 / 中途取消 / 匹配异常，一律静默
+ * 跳过不抛；本件不碰 UI 文案与布局，不触发主线程 IO。
+ */
+internal object PassiveAppearanceScanner {
+
+    /** 单章最多登记人数上限：防超长章人名密集命中撑爆本章候选；超出部分静默不记。 */
+    private const val MAX_APPEARANCES_PER_CHAPTER = 200
+
+    /** 章节正文超过此 UTF-8 字节数（1MB）即不再全量扫描，只扫前 [TRUNCATE_SCAN_BYTES]。 */
+    private const val FULL_SCAN_BYTES = 1_000_000
+
+    /** 超长章截断扫描窗口：只扫前 200KB，保证后台匹配耗时有上界。 */
+    private const val TRUNCATE_SCAN_BYTES = 200_000
+
+    /** 参与匹配的最短称呼长度：单字称呼（如单字「字」）歧义过大，不参与被动登记。 */
+    private const val MIN_NAME_LENGTH = 2
+
+    /** 出场段落摘要上限：对齐点字路径 APPEARANCE_LINE_MAX 与 AppearanceTable.trimLine 的 46 字口径。 */
+    private const val LINE_CONTEXT_MAX = 46
+
+    /**
+     * 扫描结果回执（仅供控制器 / 报告核对取舍口径，不上屏、不弹错）。
+     *
+     * @param candidateNames 参与本轮匹配的称呼条数（长度达标、档案可解析）；
+     * @param registered 本轮实际登记人数（同章同人只记一次，且不超 [MAX_APPEARANCES_PER_CHAPTER]）；
+     * @param truncated 正文是否超过 1MB 而截断到 200KB 扫描；
+     * @param reason 截断 / 跳过的取舍说明，未截断为空串。
+     */
+    data class ScanSummary(
+        val candidateNames: Int,
+        val registered: Int,
+        val truncated: Boolean,
+        val reason: String,
+    )
+
+    /**
+     * 扫描一章正文并登记命中人物。
+     *
+     * @param bookId 书标识，口径同点字路径取 `ReadBook.book.bookUrl`；
+     * @param chapterId 章标识，取当前章 `chapter.url`；
+     * @param order 章序号，取 `ReadBook.durChapterIndex`；
+     * @param chapterTitle 章标题，空白由出场表层统一归一，本层不猜标题；
+     * @param paragraphs 章节正文按段落切分后的文本块；空列表直接返回空回执。
+     */
+    suspend fun scan(
+        bookId: String,
+        chapterId: String,
+        order: Int,
+        chapterTitle: String,
+        paragraphs: List<String>,
+    ): ScanSummary {
+        // bookId / chapterId 空白不登记：与 AppearanceStore.record 的双空白拦截同口径，不造空主键记录。
+        if (bookId.isBlank() || chapterId.isBlank()) return ScanSummary(0, 0, false, "bookId/chapterId 为空，跳过")
+        if (paragraphs.isEmpty()) return ScanSummary(0, 0, false, "章节正文为空，跳过")
+
+        val nameIndex = buildCallNameIndex()
+        if (nameIndex.isEmpty()) return ScanSummary(0, 0, false, "人物表为空，跳过")
+
+        val (scannedParagraphs, truncated) = truncateByBytes(paragraphs)
+        val reason = if (truncated) "正文超 1MB，仅扫前 200KB" else ""
+
+        // 同章同人只记一次：personId 去重集合；写层另有同书同章覆盖兜底，双保险。
+        val seenPersonIds = HashSet<String>()
+        var registered = 0
+
+        for (paragraph in scannedParagraphs) {
+            // 块间响应切章取消：旧章 job 被 cancel 后此处抛 CancellationException，由控制器 runCatching 收敛。
+            currentCoroutineContext().ensureActive()
+            if (registered >= MAX_APPEARANCES_PER_CHAPTER) break
+            val text = paragraph.replace(Regex("\\s+"), " ").trim()
+            if (text.isEmpty()) continue
+
+            for ((name, personId) in nameIndex) {
+                currentCoroutineContext().ensureActive()
+                if (registered >= MAX_APPEARANCES_PER_CHAPTER) break
+                if (personId in seenPersonIds) continue
+                // 字面量 indexOf 匹配：不走正则，称呼里的 `.` `*` `?` `+` 等元字符按普通字符处理，不会炸扫描。
+                val hitIndex = text.indexOf(name)
+                if (hitIndex < 0) continue
+                seenPersonIds += personId
+                AppearanceStore.record(
+                    personId = personId,
+                    bookId = bookId,
+                    chapterId = chapterId,
+                    order = order,
+                    chapterTitle = chapterTitle,
+                    line = lineContext(text, hitIndex),
+                )
+                registered++
+            }
+        }
+        return ScanSummary(nameIndex.size, registered, truncated, reason)
+    }
+
+    /**
+     * 构建「归一化称呼 → personId」索引：只读 [PersonDirectory] 公开查询能力
+     * （[PersonDirectory.allRecords] + [PersonProfile.allCallNames] + [PersonDirectory.profileOf]），
+     * 不新增档案侧入口、不改既有签名。同名撞称时走 profileOf 的默认消歧结果，与点字路径默认命中口径一致。
+     */
+    private fun buildCallNameIndex(): List<Pair<String, String>> {
+        val out = LinkedHashMap<String, String>()
+        val records = runCatching { PersonDirectory.allRecords() }.getOrElse { emptyList() }
+        for (profile in records) {
+            val callNames = runCatching { profile.allCallNames }.getOrElse { emptyList() }
+            for (call in callNames) {
+                val key = PersonDirectory.normalize(call)
+                // 长度门槛在归一化后判定：去空白后不足 2 字的称呼歧义过大，不参与被动登记。
+                if (key.length < MIN_NAME_LENGTH) continue
+                if (out.containsKey(key)) continue
+                val resolved = runCatching { PersonDirectory.profileOf(key)?.personId }.getOrNull()
+                    ?: profile.personId
+                out[key] = resolved
+            }
+        }
+        return out.map { it.key to it.value }
+    }
+
+    /**
+     * 超长章按 UTF-8 字节截断：总字节 ≤1MB 全量扫；>1MB 只保留前 200KB 的段落，
+     * 末段按字节余量截断，避免把一个字符切成半个代理对。
+     */
+    private fun truncateByBytes(paragraphs: List<String>): Pair<List<String>, Boolean> {
+        val total = paragraphs.sumOf { utf8Bytes(it) }
+        if (total <= FULL_SCAN_BYTES) return paragraphs to false
+        val kept = ArrayList<String>()
+        var used = 0
+        for (paragraph in paragraphs) {
+            val bytes = utf8Bytes(paragraph)
+            if (used + bytes > TRUNCATE_SCAN_BYTES) {
+                kept.add(truncateParagraphByBytes(paragraph, TRUNCATE_SCAN_BYTES - used))
+                break
+            }
+            kept.add(paragraph)
+            used += bytes
+        }
+        return kept to true
+    }
+
+    /** 按 UTF-8 字节预算截一段文本；预算耗尽即停，保留完整字符。 */
+    private fun truncateParagraphByBytes(text: String, budget: Int): String {
+        if (budget <= 0) return ""
+        val sb = StringBuilder()
+        var used = 0
+        for (ch in text) {
+            val b = utf8ByteSize(ch)
+            if (used + b > budget) break
+            sb.append(ch)
+            used += b
+        }
+        return sb.toString()
+    }
+
+    /** UTF-8 字节估算：ASCII 1 字节，BMP 内非 ASCII 2~3 字节，代理对按 4 字节计。 */
+    private fun utf8Bytes(text: String): Int = text.sumOf { utf8ByteSize(it) }
+
+    private fun utf8ByteSize(ch: Char): Int = when {
+        ch.code < 0x80 -> 1
+        ch.code < 0x800 -> 2
+        ch.isSurrogate() -> 4
+        else -> 3
+    }
+
+    /**
+     * 命中位置上下文截取：以首次出现下标为中心取 46 字窗口；超出 46 字按既有口径
+     * 截到 45 字加省略号，与点字路径 / [AppearanceTable.trimLine] 同一摘要长度。
+     */
+    private fun lineContext(text: String, hitIndex: Int): String {
+        if (text.length <= LINE_CONTEXT_MAX) return text
+        val half = LINE_CONTEXT_MAX / 2
+        val start = (hitIndex - half).coerceIn(0, (text.length - LINE_CONTEXT_MAX).coerceAtLeast(0))
+        return text.substring(start, start + LINE_CONTEXT_MAX - 1) + "…"
+    }
+}

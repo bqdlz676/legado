@@ -158,9 +158,9 @@ class PersonDetailActivity : AppCompatActivity() {
     }
 
     /**
-     * 出场摘要行（Q-770）：把 Q-763 持久化出场表在详情页可见化。
+     * 出场摘要行（Q-770 / Q-784）：把 Q-763 持久化出场表在详情页可见化。
      * 口径 A：在读书 URL 与登记侧同口径（均为 `book.bookUrl`），本书有记录时只算本书；
-     * 口径 B：无在读书 / 本书零记录时退全库聚合，前缀改「全书」，不冒充本书。
+     * 口径 B：无在读书 / 本书零记录时退全库聚合，前缀改「全库」，不冒充本书。
      */
     private fun insertAppearanceSummary(raw: String) {
         val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
@@ -178,11 +178,11 @@ class PersonDetailActivity : AppCompatActivity() {
 
         // 口径判定：当前书可定位且本书记录非空才算 A；否则 B 取全库聚合，避免把别书出场记到本书头上。
         val scoped = if (useBookScope) matched else records
-        val scopeLabel = if (useBookScope) "本书" else "全书"
 
-        // 零记录兜底：整行不隐藏、不空白、不可点击，固定文案如实告知。
+        // 零记录兜底：整行不隐藏、不空白、不可点击。当前书可定位才标「本书」；无在读书不挂「本书」字样，避免跨书错标（Q-784 O-2）。
         if (scoped.isEmpty()) {
-            root.addView(infoLine("本书暂无出场记录"), pos)
+            val emptyLabel = if (currentBookUrl != null) "本书暂无出场记录" else "暂无出场记录"
+            root.addView(infoLine(emptyLabel), pos)
             return
         }
 
@@ -195,11 +195,19 @@ class PersonDetailActivity : AppCompatActivity() {
 
         // 章节标题复用 PersonDirectory.chapterTitleOf 归一口径（入桶/落盘/回填同一份兜底，负序钳到 1）；读侧不另写兜底串，避免双源漂移。
         val chapterLabel = PersonDirectory.chapterTitleOf(latest)
-        val line = infoLine("${scopeLabel}出场 ${scoped.size} 次 · 最近：$chapterLabel")
+        // 口径 B 为跨书全库聚合，前缀用「全库」；禁止把别书出场记到「本书」名下（Q-784 O-2）。
+        val scopeLabel = if (useBookScope) "本书" else "全库"
+        // 可跳转才在行尾加轻量字符箭头「›」；不可跳转无箭头，避免假装能点（Q-784 O-1 观感）。
+        val jumpable = latest.bookId.isNotBlank()
+        val arrow = if (jumpable) " ›" else ""
+        // 摘要行可能超长：单行 END 省略不换行撑高；字号/颜色/行距沿用 infoLine 既有档案行常量，不新造样式数字（Q-784 观感）。
+        val line = infoLine("${scopeLabel}出场 ${scoped.size} 次 · 最近：$chapterLabel$arrow", singleLine = true)
+        // TalkBack：可跳转明确说「查看该书该章」；不可跳转如实说「无可跳转章节」，不靠视觉箭头猜（Q-784 O-1）。
+        line.contentDescription = if (jumpable) "查看该书该章" else "无可跳转章节"
 
         // 跳转：InkReadActivity 吃 bookUrl extra；order 作章序号 index，chapterPos 无载置 0（章首定位）。
         // bookId 空白说明记录不可回书，不挂监听退化为不可点击；startActivity 异常包 runCatching 不崩。
-        if (latest.bookId.isNotBlank()) {
+        if (jumpable) {
             line.setOnClickListener {
                 runCatching {
                     val intent = Intent(this, InkReadActivity::class.java)
@@ -286,12 +294,17 @@ class PersonDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun infoLine(s: String): TextView = TextView(this).apply {
+    // singleLine=true 时单行 END 省略（摘要行文案可能超长）；其余档案行默认 false，字号/颜色/行距/ padding 与既有行逐字一致，不新造样式常量。
+    private fun infoLine(s: String, singleLine: Boolean = false): TextView = TextView(this).apply {
         text = s
         setTextColor(0xFF473E2E.toInt())
         textSize = 14.5f
         setLineSpacing(6f, 1.1f)
         setPadding(0, 10, 0, 10)
+        if (singleLine) {
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
     }
 
     /** 区块小标题：对齐 XML「出场段落」标题（15sp、bold、#3A3122、上留白 18dp，下留白 0）。 */

@@ -26,6 +26,12 @@ import io.legado.app.ui.book.read.vertical.verticalBodyText
 import io.legado.app.ui.book.read.vertical.verticalTitle
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefString
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
@@ -81,6 +87,18 @@ class InkReadController(
     val pageView: VerticalPageView = VerticalPageView(context)
 
     private var engine: VerticalLayoutEngine? = null
+
+    /**
+     * 被动出场扫描协程作用域（Q-783）：人名匹配是 CPU 密集活，挂 Default 调度离开主线程；
+     * 独立于生命周期 scope，release 时整体 cancel，避免控制器闭包持有已销毁宿主。
+     */
+    private val scanScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** 当前章被动扫描任务引用：切章 / 摘挂前 cancel，旧章匹配结果不得写入新章记录。 */
+    private var appearanceScanJob: Job? = null
+
+    /** 已扫描完成（或已启动扫描）的章 id：同一章重复回源不重复扫；写层另有同书同章去重兜底。 */
+    private var lastScannedChapterId: String? = null
 
     /** 气泡解析结果按页缓存：同一页反复点同一字直接回填，不重走 Provider 链。 */
     private val bubbleCache = object : LinkedHashMap<String, BubbleContent>(32, 0.75f, true) {
@@ -189,6 +207,8 @@ class InkReadController(
         bubbleContent = null
         engine?.invalidateCache()
         layoutIfNeeded(pageView.width, pageView.height)
+        // 章节内容就绪后触发一次被动出场扫描（Q-783）；正文尚未就绪时方法内部静默返回，等下次回源再触发。
+        schedulePassiveAppearanceScan()
     }
 
     /** 版面尺寸确定 / 变化后重排；空尺寸兜底直接返回，不崩。正文从 [ReadBook] 当前章现取。 */
@@ -320,6 +340,43 @@ class InkReadController(
             chapterTitle = chapter?.title.orEmpty(),
             line = line,
         )
+    }
+
+    /**
+     * 被动出场扫描触发（Q-783）：章节正文就绪后，后台协程遍历档案已知人名 / 别名做字面量命中登记。
+     *
+     * 口径与点字路径一致：bookId 取 [ReadBook.book].bookUrl，chapterId 取当前章 url，
+     * order 取 [ReadBook.durChapterIndex]，标题取当前章 title；写入入口同为 [AppearanceStore.record]。
+     * 同一章重复回源（翻页 / 进度刷新回调）由 [lastScannedChapterId] 拦重扫；切章先 cancel 旧任务再启新任务。
+     */
+    private fun schedulePassiveAppearanceScan() {
+        val book = ReadBook.book ?: return
+        val chapter = ReadBook.curTextChapter ?: return
+        val chapterId = chapter.chapter?.url.orEmpty()
+        // 章标识为空 / 本章已扫过：静默返回，不重复登记；写层同书同章覆盖另有兜底。
+        if (chapterId.isEmpty() || chapterId == lastScannedChapterId) return
+        val body = chapter.verticalBodyText()
+        // 正文尚未就绪（空串）不记扫描标记：等 contentLoadFinish 再次回源时重新触发，避免空章被永久跳过。
+        if (body.isBlank()) return
+
+        appearanceScanJob?.cancel()
+        lastScannedChapterId = chapterId
+        val bookId = book.bookUrl
+        val order = ReadBook.durChapterIndex
+        val chapterTitle = chapter.title.orEmpty()
+        // 按段落分块传入扫描器；块间取消检查在扫描器内完成，单章扫描不阻塞翻页主线程。
+        val paragraphs = body.split('\n')
+        appearanceScanJob = scanScope.launch(Dispatchers.Default) {
+            runCatching {
+                PassiveAppearanceScanner.scan(
+                    bookId = bookId,
+                    chapterId = chapterId,
+                    order = order,
+                    chapterTitle = chapterTitle,
+                    paragraphs = paragraphs,
+                )
+            }
+        }
     }
 
     override fun dismissBubble() {
@@ -465,6 +522,9 @@ class InkReadController(
      * ReadBook 全局单例的注册 / 反注册由宿主 Activity 生命周期管理，不在本摘挂范围内。
      */
     fun release() {
+        // 摘挂被动扫描：先 cancel 在跑任务，再整体关扫描作用域，避免后台协程持有已销毁宿主继续写表。
+        appearanceScanJob?.cancel()
+        scanScope.cancel()
         bubbleCache.clear()
         bubbleContent = null
         onReadAloudToggle = null
