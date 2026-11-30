@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -44,9 +46,13 @@ import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
+import io.legado.app.help.person.PersonDirectory
+import io.legado.app.model.ReadBook
 import io.legado.app.ui.components.HalfSheetFallback
 import io.legado.app.ui.components.HalfSheetMapper
 import io.legado.app.ui.components.InkHalfSheet
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
@@ -154,6 +160,43 @@ private fun BubbleCard(
     val cycle = remember(content) { CandidateCycle(content.candidates) }
     var sheetOpen by remember(content) { mutableStateOf(false) }
 
+    // Q-799 人物出场摘要：首帧先占位（不读表、不阻塞气泡入场），后台协程算完回主线程回填；
+    // personId 取既有 OpenPerson 动作携带的主键，为空说明档案未命中，落兜底态不凭姓名猜身份。
+    val openPerson = content.actions.firstOrNull { it is Action.OpenPerson } as? Action.OpenPerson
+    var summaryText by remember(content.token) { mutableStateOf("出场统计加载中") }
+    var summaryEnabled by remember(content.token) { mutableStateOf(false) }
+
+    LaunchedEffect(content.token, openPerson?.personId) {
+        val pid = openPerson?.personId?.takeIf { it.isNotBlank() }
+        if (pid == null) {
+            // personId 空：无档案主键可查，直接兜底不可点，不进读表分支。
+            summaryText = "暂无出场统计"
+            summaryEnabled = false
+            return@LaunchedEffect
+        }
+        val stats = withContext(Dispatchers.Default) {
+            // 读表离主线程：出场表自持锁纯读；整段 runCatching 收敛异常，不抛穿渲染层。
+            runCatching {
+                val bookUrl = ReadBook.book?.bookUrl.orEmpty()
+                // 当前书不可定位：空串不拿去做 bookId 匹配，直接落兜底。
+                if (bookUrl.isEmpty()) return@runCatching null
+                val records = PersonDirectory.appearancesOf(pid)
+                // 表空（该人物无任何出场记录）：无统计可显，落兜底不可点。
+                if (records.isEmpty()) return@runCatching null
+                val n = records.count { it.bookId == bookUrl }
+                val m = PersonDirectory.coAppearedPersonIds(pid, limit = 999).size
+                n to m
+            }.getOrNull()
+        }
+        if (stats == null) {
+            summaryText = "暂无出场统计"
+            summaryEnabled = false
+        } else {
+            summaryText = "本书出场 ${stats.first} 次 · 同现 ${stats.second} 人"
+            summaryEnabled = true
+        }
+    }
+
     val arrowLocalX = (placement.arrowX - placement.x).roundToInt()
     val accent = variantAccent(content.kind)
 
@@ -258,6 +301,16 @@ private fun BubbleCard(
                             fontSize = 10.sp,
                             color = InkTokens.TEXT_TERTIARY,
                         ),
+                    )
+                }
+
+                // Q-799 人物出场摘要行：独立 View，仅人物气泡渲染；点击复用既有 onAction 通道
+                // （与动作 chip 同一回调 → InkActionDispatcher.dispatch → PersonDetailActivity），不另造跳转。
+                if (content.kind == BubbleKind.PERSON) {
+                    PersonSummaryRow(
+                        text = summaryText,
+                        enabled = summaryEnabled,
+                        onClick = { openPerson?.let { onAction(it) } },
                     )
                 }
 
@@ -389,6 +442,40 @@ private fun ActionChip(label: String, enabled: Boolean, onClick: () -> Unit) {
                 color = if (enabled) InkTokens.BRAND_COPPER else InkTokens.TEXT_TERTIARY,
             ),
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        )
+    }
+}
+
+/**
+ * Q-799 人物气泡出场摘要行：独立可点 View（不与既有正文 / 出处拼串）。
+ *
+ * 文案由宿主协程回填：加载中 / 兜底态 [enabled] = false，文字走 tertiary 置灰不可点；
+ * 可点态文字走 link 色。点击只转发既有 [onAction] 通道，跳转路由与 extra 口径完全复用
+ * 既有动作 chip，本组件不持有 Context、不构造 Intent。
+ */
+@Composable
+private fun PersonSummaryRow(
+    text: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    InkIconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.semantics {
+            // 无障碍标签固定目标页「查看人物档案」；兜底态按钮虽置灰，标签仍描述其归属。
+            contentDescription = "查看人物档案"
+        },
+    ) {
+        BasicText(
+            text = text,
+            style = TextStyle(
+                fontFamily = InkFonts.composeFamily,
+                fontSize = 12.sp,
+                color = if (enabled) InkTokens.COLOR_LINK else InkTokens.TEXT_TERTIARY,
+            ),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
         )
     }
 }
