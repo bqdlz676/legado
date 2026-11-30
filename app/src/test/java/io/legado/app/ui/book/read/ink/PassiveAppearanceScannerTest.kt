@@ -9,6 +9,8 @@ import org.junit.Test
  *
  * Q-789 覆盖五类边界：空人物表 / 空章节文本 / 超 200 人上限 / 同章同人去重 / 人名含正则元字符字面量匹配。
  * Q-792 补三条确定性拦截用例：通用敬称停用不登记 / 两字别称不登记 / 三字本名登记。
+ * Q-809 补七类边界：停用表代表词对照 / 两字门槛分层对照 / 重复出现幂等 / 标点换行引号邻接 /
+ * 补充平面代理对 / limit 零一超上限 / 守卫口径双空。
  * 只调扫描器内抽出的纯函数 [PassiveAppearanceScanner.matchNames]，不触协程上下文、档案与 Android 类，
  * 可在纯 JVM 环境跑；写表 / 取消 / 截断口径由 scan 链路在 CI 真机与后续用例兜底。
  */
@@ -85,5 +87,101 @@ class PassiveAppearanceScannerTest {
         val candidate = PassiveAppearanceScanner.CallCandidate("诸葛亮", "p1", realName = true)
         val result = PassiveAppearanceScanner.matchGuardedNames("诸葛亮躬耕于南阳", listOf(candidate), 200)
         assertEquals("三字本名应字面量命中且只记一条，实际 $result", listOf(candidate), result)
+    }
+
+    @Test
+    fun `通用敬称即便登记为本名也被停用表跳过不登记`() {
+        // Q-809：停用表代表词（公子/姑娘/夫人/先生/老爷）即便档案按本名收录，字面量命中也跳过。
+        // 停用表常量为 private，测试件不可直接引用；这里经 matchGuardedNames 公开面等价行为锁定拦截口径。
+        val candidates = listOf(
+            PassiveAppearanceScanner.CallCandidate("公子", "p1", realName = true),
+            PassiveAppearanceScanner.CallCandidate("姑娘", "p2", realName = true),
+            PassiveAppearanceScanner.CallCandidate("夫人", "p3", realName = true),
+            PassiveAppearanceScanner.CallCandidate("先生", "p4", realName = true),
+            PassiveAppearanceScanner.CallCandidate("老爷", "p5", realName = true),
+        )
+        val text = "公子唤姑娘，夫人随先生，老爷端坐堂上"
+        val result = PassiveAppearanceScanner.matchGuardedNames(text, candidates, 200)
+        assertEquals(
+            "停用表内通用敬称应全部跳过不登记，实际命中 $result",
+            emptyList<PassiveAppearanceScanner.CallCandidate>(),
+            result,
+        )
+    }
+
+    @Test
+    fun `两字本名放行两字别称跳过三字别称放行`() {
+        // Q-809：两字门槛分层对照口径——两字本名登记；两字字号/别称跳过；三字以上别称放行。
+        val candidates = listOf(
+            PassiveAppearanceScanner.CallCandidate("赵云", "p1", realName = true),
+            PassiveAppearanceScanner.CallCandidate("子龙", "p1", realName = false),
+            PassiveAppearanceScanner.CallCandidate("卧龙居士", "p2", realName = false),
+        )
+        val text = "赵云字子龙，号卧龙居士，常山真定人也"
+        val result = PassiveAppearanceScanner.matchGuardedNames(text, candidates, 200)
+        assertEquals(
+            "应只放行两字本名与三字别称，两字别称被拦截，实际 ${result.map { it.name }}",
+            listOf("赵云", "卧龙居士"),
+            result.map { it.name },
+        )
+    }
+
+    @Test
+    fun `同一候选章内多次出现纯函数层只记一条`() {
+        // Q-809：幂等同章同人在纯函数层按候选去重；personId 级去重在 scan 链路外层兜底。
+        val candidate = PassiveAppearanceScanner.CallCandidate("张三", "p1", realName = true)
+        val result = PassiveAppearanceScanner.matchGuardedNames("张三 张三 张三 又唤张三", listOf(candidate), 200)
+        assertEquals("同一候选重复出现应只记一条，实际 $result", listOf(candidate), result)
+    }
+
+    @Test
+    fun `人名紧邻标点换行引号仍字面量命中`() {
+        // Q-809：字面量 indexOf 不依赖词边界；人名后接逗号/句号/引号/换行均应命中且只记一条。
+        val result = PassiveAppearanceScanner.matchNames(
+            "「李寻欢，」踱入院内。\n李寻欢立在廊下不语",
+            listOf("李寻欢"),
+            200,
+        )
+        assertEquals("紧邻标点/换行/引号的人名应命中且去重，实际 $result", listOf("李寻欢"), result)
+    }
+
+    @Test
+    fun `正文夹emoji与生僻扩展区汉字不抛异常不串位`() {
+        // Q-809：补充平面代理对（emoji 😀 U+1F600、生僻字 𠮷 U+20BB7）出现在正文中，
+        // 纯函数按码元索引查找不应抛异常、不应把半个代理对串到相邻字符；生僻字整对命中一条，emoji 不计入名单。
+        val rareChar = "𠮷"
+        val text = "只见$rareChar😀与那少年相对而立，$rareChar又笑了一声😊"
+        val result = PassiveAppearanceScanner.matchNames(text, listOf(rareChar), 200)
+        assertEquals("补充平面生僻字应整对命中一条，实际 $result", listOf(rareChar), result)
+        assertTrue("结果不应包含 emoji，实际 $result", result.none { it.contains("😀") || it.contains("😊") })
+    }
+
+    @Test
+    fun `limit为零或一或超上限时条数不超限且不重复`() {
+        // Q-809：limit=0 空结果；limit=1 最多一条且不重复；limit 超过候选数时全量返回且保持去重有序。
+        val names = (1..5).map { "N" + it.toString().padStart(3, '0') }
+        val longText = names.joinToString(" ") + "　".repeat(2000)
+        val zero = PassiveAppearanceScanner.matchNames(longText, names, 0)
+        assertEquals("limit=0 应返回空名单，实际 $zero", emptyList<String>(), zero)
+
+        val one = PassiveAppearanceScanner.matchNames(longText, names, 1)
+        assertEquals("limit=1 应只保留一条，实际 ${one.size} 条", 1, one.size)
+        assertEquals("limit=1 结果应无重复，实际 $one", one.distinct(), one)
+
+        val over = PassiveAppearanceScanner.matchNames(longText, names, 999)
+        assertEquals("limit 超候选数应全量返回，实际 ${over.size} 条", names.size, over.size)
+        assertEquals("全量结果应保持有序去重，实际 $over", names, over)
+        assertEquals("全量结果不应有重复项，实际 $over", over.distinct(), over)
+    }
+
+    @Test
+    fun `空文本空候选表在守卫口径下返回空不抛`() {
+        // Q-809：守卫纯函数双空分支——空正文 / 空候选表均返回空名单，不抛异常。
+        val candidate = PassiveAppearanceScanner.CallCandidate("张三", "p1", realName = true)
+        val byEmptyText = PassiveAppearanceScanner.matchGuardedNames("", listOf(candidate), 200)
+        assertEquals("空正文应返回空名单，实际 $byEmptyText", emptyList<PassiveAppearanceScanner.CallCandidate>(), byEmptyText)
+
+        val byEmptyCandidates = PassiveAppearanceScanner.matchGuardedNames("张三推门进屋", emptyList(), 200)
+        assertEquals("空候选表应返回空名单，实际 $byEmptyCandidates", emptyList<PassiveAppearanceScanner.CallCandidate>(), byEmptyCandidates)
     }
 }
