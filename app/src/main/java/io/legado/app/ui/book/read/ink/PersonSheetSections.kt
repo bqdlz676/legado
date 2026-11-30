@@ -111,6 +111,16 @@ private const val CAST_LIMIT = 8
 private const val LINE_TRIM = 45
 
 /**
+ * 人物跳转链接载荷前缀：装配层把主键编码进 `links`，覆盖层凭此前缀在本地「保持开窗切人」，
+ * 不外抛宿主。装配层（本文件）与覆盖层（[ReaderSheetOverlay]）两层共用此常量，禁止各写一遍字面量。
+ */
+internal const val PERSON_LINK_PREFIX = "person:"
+
+/** 行链接编码：主键非空 → `person:<主键>`；空主键给空串（沿用「空串表示该行不可点」既有契约）。 */
+private fun personLinkOrEmpty(personId: String): String =
+    personId.takeIf { it.isNotBlank() }?.let { PERSON_LINK_PREFIX + it }.orEmpty()
+
+/**
  * 装配人物 Sheet 五段（非 Composable 纯函数，可补 JVM 单测）。
  *
  * 容错口径（任务约束 4）：档案 / 出场 / 共现 / 候选每一路取值都包 [runCatching]，
@@ -180,11 +190,13 @@ private fun castSection(
         runCatching { resolver.displayNameOf(pid) }
             .getOrElse { "人物#${pid.takeLast(6)}" }
     }
+    // 链接只编码主键，与 [lines] 逐行对齐；展示文案不在链接载荷里。
+    val links = co.map { (pid, _) -> personLinkOrEmpty(pid) }
     return PersonSheetSection(
         kind = PersonSectionKind.CAST,
         title = "本段同场人物",
         lines = lines,
-        links = lines,
+        links = links,
     )
 }
 
@@ -287,11 +299,13 @@ private fun doubletSection(
     val lines = others.map { other ->
         other.name.takeIf { it.isNotBlank() } ?: "人物#${other.personId.takeLast(6)}"
     }
+    // 链接编码候选主键，与 [lines] 逐行对齐；空主键该行不可点（空串契约）。
+    val links = others.map { other -> personLinkOrEmpty(other.personId) }
     return PersonSheetSection(
         kind = PersonSectionKind.DOUBLETS,
         title = "同名的其他 ${others.size} 人 ›",
         lines = lines,
-        links = lines,
+        links = links,
     )
 }
 

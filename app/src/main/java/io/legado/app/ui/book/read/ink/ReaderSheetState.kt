@@ -53,7 +53,8 @@ internal object SheetGenerationPolicy {
  * - 异字口径（锚点卡判据 2 二选一，本单选「拒绝」）：打开中到达的不同字请求同样拒收，
  *   不替换请求、不重采快照。竞态窗口内宿主触摸已被 Dialog 独立窗口截获，正常手势路径
  *   不会再发请求；日后若要支持开着 Sheet 切查另一字，需另走「先关后开」重采弹起前快照
- *   并重走开合动画，属另一条需求，本单不做。
+ *   并重走开合动画，属另一条需求，本单不做。Q-826 后唯一的开着 Sheet 就地切换通道是
+ *   [switchPerson]（仅限人物链路换人，不重采快照、不走离场动画），不改变上述拒收口径。
  * - close 路径：冗余 dismiss（已关态）不再回写 after 快照，避免两轮开合串味。
  *
  * 〔B21 离场两段式口径〕
@@ -141,6 +142,30 @@ class ReaderSheetState(
         }
         exitGate.open(request)
         this.request = request
+    }
+
+    /**
+     * 保持开窗、就地换请求内容（Q-826：人物 Sheet 内点同场人物 / 同名候选「切过去」，
+     * 全程不关窗、不跳正文）。与 [open] 的 B20 拒收闸是两条独立通道：[open] 管外部新开会话，
+     * 本方法管已在场会话内由人物链接触发的就地替换，不经过「先关后开」。
+     *
+     * 〔不变式〕
+     * 1. 仅当前处于 OPEN 在场可见态才切；EXITING / REMOVED / 未开态直接 return，不抛异常、
+     *    不改阶段、不动基线快照。
+     * 2. 离场两段式链路全程不碰：不调 [dismiss]、不调 [finishExitAnimation]，阶段停留 OPEN，
+     *    [isComposed] 始终为 true，子树不被摘除；`visible` 保持 true，不播离场 / 入场动画。
+     * 3. 离场段保留槽位 [exitRequest] 不清空，只把在场会话负载替换为 [next]（覆盖层内容源即此槽）。
+     * 4. 守卫快照基线（[snapshotBefore]）原样保留：切人不改阅读页，关闭后仍按首份基线做
+     *    §5.4 一字不差比对，不重采弹起前快照。
+     * 5. 本类不持有滚动位移字段（阅读滚动 / 选中 / 下划线归宿主），无位移字段需归零；
+     *    内容从顶部重新开始由覆盖层按新请求重组列表实现。
+     */
+    fun switchPerson(next: ReaderDetailRequest) {
+        // 闸：非 OPEN 在场可见态一律早退；isOpen 覆盖 REMOVED / 已关，isExiting 覆盖离场动画中。
+        if (!isOpen || isExiting) return
+        // 复用离场闸在场登记入口：阶段已是 OPEN，enterOpen 幂等回落 OPEN，只替换保留负载、不触发阶段迁移。
+        exitGate.open(next)
+        this.request = next
     }
 
     /**

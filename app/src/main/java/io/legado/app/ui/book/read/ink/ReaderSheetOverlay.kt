@@ -38,7 +38,8 @@ import kotlinx.coroutines.delay
  *
  * @param state 状态持有者；离场收束后无保留请求时覆盖层整体不组合。
  * @param onDismiss 关闭回调；宿主据此采关闭后快照并收口覆盖层。
- * @param onLinkSelected 分区行点击回传跳转 query（同名候选 / 同场人物切换）；遗留通道暂无候选映射时为空操作。
+ * @param onLinkSelected 分区行点击回传的非人物跳转 query；`person:` 前缀人物链接由本覆盖层
+ *        经 [handleSheetLink] 本地拦截就地换人，不外抛此回调；其余三类 Sheet 既有链路不变。
  */
 @Composable
 fun ReaderSheetOverlay(
@@ -62,12 +63,59 @@ fun ReaderSheetOverlay(
         }
     }
 
-    when (request.kind) {
-        ReaderDetailKind.PERSON -> PersonSheetBody(request, visible, onDismiss, onLinkSelected)
-        ReaderDetailKind.YEAR -> YearSheetBody(request, visible, onDismiss, onLinkSelected)
-        ReaderDetailKind.CHAR -> CharSheetBody(request, visible, onDismiss, onLinkSelected)
-        ReaderDetailKind.PLACE -> PlaceSheetBody(request, visible, onDismiss, onLinkSelected)
+    // 四个 body 调用点统一走同一分派口：人物前缀本地切人，其余 query 照旧外抛，
+    // 不许只接 PERSON 一处导致纪年 / 字词 / 地名三类回归。
+    val handleLink: (String) -> Unit = { link ->
+        handleSheetLink(link, request, state, onLinkSelected)
     }
+
+    when (request.kind) {
+        ReaderDetailKind.PERSON -> PersonSheetBody(request, visible, onDismiss, handleLink)
+        ReaderDetailKind.YEAR -> YearSheetBody(request, visible, onDismiss, handleLink)
+        ReaderDetailKind.CHAR -> CharSheetBody(request, visible, onDismiss, handleLink)
+        ReaderDetailKind.PLACE -> PlaceSheetBody(request, visible, onDismiss, handleLink)
+    }
+}
+
+/**
+ * 行点击本地分派（Q-826）：链接以 [PERSON_LINK_PREFIX] 开头 = 人物主键链接，构造新 PERSON
+ * 请求交 [ReaderSheetState.switchPerson] 保持开窗就地换人；其余 query 原样回传外部
+ * [onLinkSelected]，第二 / 第三 / 第四类 Sheet 的既有行为零改动。
+ *
+ * 取名依据：链接载荷只编码主键，既有 `PersonSheetSectionList` 回调只透传 link、不透出行内
+ * 展示文本，故按主键回查档案取名；档案查不到时按 [DefaultPersonSheetResolver.displayNameOf]
+ * 同口径兜底「人物#」+ 主键尾 6 位，不凭姓名猜身份。`bookId` / `chapterId` / `source`
+ * 沿用当前请求；非 OPEN 态下 [ReaderSheetState.switchPerson] 内部直接 return，本层不另判。
+ */
+private fun handleSheetLink(
+    link: String,
+    request: ReaderDetailRequest,
+    state: ReaderSheetState,
+    onLinkSelected: (String) -> Unit,
+) {
+    if (!link.startsWith(PERSON_LINK_PREFIX)) {
+        onLinkSelected(link)
+        return
+    }
+    val pid = link.removePrefix(PERSON_LINK_PREFIX)
+    // 空主键按「空串不可点」契约本不该挂手势；防御性回落外抛，不崩、不留空白态。
+    if (pid.isBlank()) {
+        onLinkSelected(link)
+        return
+    }
+    val displayName = runCatching { DefaultPersonSheetResolver.displayNameOf(pid) }
+        .getOrNull()
+        ?.takeIf { it.isNotBlank() }
+        ?: "人物#${pid.takeLast(6)}"
+    val next = ReaderDetailRequest(
+        kind = ReaderDetailKind.PERSON,
+        token = displayName,
+        personId = pid,
+        bookId = request.bookId,
+        chapterId = request.chapterId,
+        source = request.source,
+    )
+    state.switchPerson(next)
 }
 
 /** 人物 Sheet 调用点（切片-11 §5.2 五段固定顺序；装配走纯函数 [buildPersonSheetSections]，渲染层只列表）。 */
