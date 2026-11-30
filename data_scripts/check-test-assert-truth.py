@@ -528,6 +528,25 @@ def changed_files() -> list:
     return [n for n in names if os.path.isfile(n)]
 
 
+def main_single_file(path: str) -> int:
+    """单文件模式：只判被点名的那份文件（批量验收最小单元）。
+
+    为什么单独一条：调用方（派单书）要求「逐文件跑并贴末行」，若把单文件当目录扫，
+    collect() 返回空 → 旧实现直接 PASS。这里明确对单文件判，命中即红、无命中即放行。
+    """
+    if not path.endswith('.kt'):
+        print('TEST-ASSERT-TRUTH: FAIL（单文件模式只接 .kt：%s）' % path)
+        return 1
+    issues = check_file(path)
+    for kind, line, msg in issues:
+        print('FAIL %s:%s [%s] %s' % (path, line, kind, msg))
+    if issues:
+        print('TEST-ASSERT-TRUTH: FAIL（扫描 1 个测试文件，命中 %d 处）' % len(issues))
+        return 1
+    print('TEST-ASSERT-TRUTH: PASS（扫描 1 个测试文件，REFLECT/RAWSOURCE/EMPTYASSERT 三类 0 命中）')
+    return 0
+
+
 def main(root: str = TEST_ROOT, only_changed: bool = False) -> int:
     files = changed_files() if only_changed else collect(root)
     total, bad = 0, 0
@@ -538,6 +557,11 @@ def main(root: str = TEST_ROOT, only_changed: bool = False) -> int:
             bad += 1
             print(f'FAIL {f}:{line} [{kind}] {msg}')
         total += 1
+    if total == 0 and not only_changed:
+        # 空集不判 PASS（对齐 ㊾ 口径）。为什么加：传入多个文件路径时，旧入口只把最后一个
+        # 当 root，扫描数变 0 仍报 PASS——批量验收会拿到一条假绿（2026-11-30 实测踩到）。
+        print('TEST-ASSERT-TRUTH: FAIL（扫描 0 个测试文件：路径参数不是目录，或目录里没有 .kt）')
+        return 1
     if bad:
         print(f'TEST-ASSERT-TRUTH: FAIL（扫描 {total} 个测试文件，命中 {bad} 处）')
         return 1
@@ -706,7 +730,15 @@ if __name__ == '__main__':
         sys.exit(selftest())
     root = TEST_ROOT
     only_changed = '--changed' in sys.argv
-    for a in sys.argv[1:]:
-        if not a.startswith('-'):
-            root = a
+    paths = [a for a in sys.argv[1:] if not a.startswith('-')]
+    if len(paths) > 1:
+        # 一次只认一个 root：多路径若静默取最后一个，其余文件根本没扫（假绿）。
+        print('TEST-ASSERT-TRUTH: FAIL（一次只接受一个目录或一个文件；批量验收请逐个文件跑）')
+        sys.exit(1)
+    if paths:
+        root = paths[0]
+        if os.path.isfile(root):
+            # 单文件模式：直接对这一个文件判，避免被当成目录扫出 0 个
+            rc = main_single_file(root)
+            sys.exit(rc)
     sys.exit(main(root, only_changed))
