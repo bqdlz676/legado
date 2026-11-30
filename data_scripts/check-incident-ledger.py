@@ -13,6 +13,10 @@ A 族章节标题写「共 8 例判废」，实际 11 条；§六 的 K-20/K-21 
   C2 统计句与实测一致：形如「K 族 25 条」的数字，必须等于该族 `grep -c` 的条数；若同一行
      出现「合计 N 条」，N 必须等于四族之和。
   C3 章节标题例数与实测一致：形如「（A 族，共 11 例判废）」的例数必须等于 A 族条数。
+  C4 处置归类覆盖：每条事故编号必须出现在「已闭环 ✅」「机制化 🔁」「仍未闭环 ⚠」三段
+     之一（支持 `K-01~K-08` 区间写法）。为什么：本条闸上线前 D-12~D-17 六条新事故
+     已写了处置，却没人把这些编号回填进「机制化」行——事故写了一堆，机制化清单还是
+     D-08~D-11，等于「沉淀成判据」只停留在人脑里（W-16 要求每条事故落到判据）。
      为什么单独判标题：标题是滚动时第一眼看到的口径，漂移了比正文漂移更误导。
 
 退出码：0 = 全 PASS；1 = 有判红项。任一条判据读不到数据（文件缺失）也判红，不许静默放行。
@@ -36,6 +40,11 @@ ENTRY_RE = re.compile(r'^- \*\*([KASD])-(\d+)\*\*', re.M)
 COUNT_RE = re.compile(r'([KASD]) 族\s*(\d+)\s*条')
 TOTAL_RE = re.compile(r'合计\s*(\d+)\s*条')
 TITLE_RE = re.compile(r'（A 族，共\s*(\d+)\s*例判废')
+
+
+# C4 用：区间写法 `K-01~K-08` 与单点写法 `K-11`（只在处置归类三行内解析）
+RANGE_RE = re.compile(r'([KASD])-(\d+)\s*[~～]\s*\1?-(\d+)')
+BARE_RE = re.compile(r'([KASD])-(\d+)')
 
 
 def actual_counts(text):
@@ -71,6 +80,23 @@ def judge(text):
         if int(num) != sum(counts.values()):
             problems.append('C2 合计写 %s 条，实测 %d 条' % (num, sum(counts.values())))
 
+    # C4 处置归类覆盖（机制化清单必须回填新编号）
+    placed = set()
+    for line in text.splitlines():
+        ls = line.strip().lstrip('-* ').strip()
+        if not (ls.startswith('已闭环') or ls.startswith('机制化') or ls.startswith('仍未闭环')):
+            continue
+        for fam, a, b in RANGE_RE.findall(ls):
+            for n in range(int(a), int(b) + 1):
+                placed.add((fam, n))
+        for fam, n in BARE_RE.findall(ls):
+            placed.add((fam, int(n)))
+    unplaced = ['%s-%s' % (f, n) for (f, n) in sorted(
+        {(f, int(n)) for f, n in ENTRY_RE.findall(text)} - placed)]
+    if unplaced:
+        problems.append('C4 事故编号未做处置归类（已闭环/机制化/仍未闭环三段都没提到）：'
+                        + '，'.join(unplaced))
+
     # C3 章节标题例数
     for num in TITLE_RE.findall(text):
         if int(num) != counts['A']:
@@ -93,7 +119,7 @@ def main(path=None):
         for p in problems:
             print('  ✗ ' + p)
         return 1
-    print('INCIDENT-LEDGER: PASS（编号唯一 / 统计句与实测一致 / 标题例数一致）')
+    print('INCIDENT-LEDGER: PASS（编号唯一 / 统计句与实测一致 / 标题例数一致 / 处置归类全覆盖）')
     return 0
 
 
@@ -114,6 +140,8 @@ GOOD = """## 一、K 族
 - **A-01** c
 - **A-02** d
 - 逐条计数：K 族 2 条；A 族 2 条；S 族 0 条；D 族 0 条。合计 4 条。
+- 已闭环 ✅：K-01。
+- 机制化 🔁：K-02、A-01~A-02。
 """
 
 
@@ -128,6 +156,7 @@ def selftest():
     assert 'C1' in codes, '坏样本未判 C1 编号重复：%s' % bad_problems
     assert 'C2' in codes, '坏样本未判 C2 统计漂移：%s' % bad_problems
     assert 'C3' in codes, '坏样本未判 C3 标题例数：%s' % bad_problems
+    assert 'C4' in codes, '坏样本未判 C4 处置归类缺失：%s' % bad_problems
     good_problems, _ = judge(GOOD)
     assert not good_problems, '好样本被误判：%s' % good_problems
     # 文件路径不存在时不许静默 PASS
@@ -137,7 +166,10 @@ def selftest():
         with contextlib.redirect_stdout(buf):
             rc = main(missing)
         assert rc == 1, '台账缺失时应判红'
-    print('SELFTEST: PASS（C1/C2/C3 三判据各有坏样本命中；好样本放行；缺文件判红）')
+    # C4 单独再验一条：编号齐全但归类漏一条必须判红（防止好样本靠区间蒙过去）
+    partial, _ = judge(GOOD.replace('A-01~A-02', 'A-01'))
+    assert any(x.startswith('C4') for x in partial), '漏归类一条应判 C4：%s' % partial
+    print('SELFTEST: PASS（C1/C2/C3/C4 四判据各有坏样本命中；好样本放行；漏归类单验判红；缺文件判红）')
     return 0
 
 
