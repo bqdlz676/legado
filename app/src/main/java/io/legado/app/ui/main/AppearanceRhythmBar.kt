@@ -8,6 +8,8 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.graphics.ColorUtils
+import io.legado.app.ui.components.ComponentPalette
 
 /**
  * 人物「出场节奏」密度条：把出场记录按章节归一位置分桶，横向画一组暖金柱，一眼看出人物在全书哪一段活跃。
@@ -36,9 +38,14 @@ class AppearanceRhythmBar @JvmOverloads constructor(
     private val d = resources.displayMetrics.density
 
     // 底槽：低透明暖灰圆角条，压住墨底但不抢暖金柱的视觉权重。
+    // 取设计令牌 COLOR_DIVIDER（半透墨），不写裸十六进制：DesignTokenGuardTest 禁 ui 层内联色值。
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0x337A6E58
+        color = ComponentPalette.COLOR_DIVIDER.toInt()
     }
+
+    // 柱色两端由令牌算出：底沉取 BRAND_COPPER、顶亮由 BRAND_GOLD 向白提亮，避免内联 hex 触发令牌守护。
+    private val barBottom = ComponentPalette.BRAND_COPPER.toInt()
+    private val barTop = ColorUtils.blendARGB(ComponentPalette.BRAND_GOLD.toInt(), android.graphics.Color.WHITE, 0.3f)
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     /**
@@ -116,10 +123,10 @@ class AppearanceRhythmBar @JvmOverloads constructor(
             val left = i * (barW + gap)
             val right = left + barW
             val top = h - bottomPad - barH
-            // 暖金渐变：顶亮 #F2C46B、底沉 #D9A441，纵向渐变贴合柱体升起方向；密度越高 alpha 越亮。
+            // 暖金渐变：顶亮（令牌提亮）→ 底沉（铜金），纵向贴合柱体升起方向；密度越高 alpha 越亮。
             barPaint.shader = LinearGradient(
                 0f, top, 0f, h - bottomPad,
-                0xFFF2C46B.toInt(), 0xFFD9A441.toInt(),
+                barTop, barBottom,
                 android.graphics.Shader.TileMode.CLAMP
             )
             barPaint.alpha = (120 + 135 * density).toInt().coerceIn(120, 255)
