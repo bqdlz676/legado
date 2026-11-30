@@ -1,10 +1,10 @@
 package io.legado.app.core.schedule
 
-import io.legado.app.core.schedule.ScheduleContract.Interval
+import io.legado.app.core.schedule.ScheduleContract.ScheduleRule.Interval
 import io.legado.app.core.schedule.ScheduleContract.ScheduleRule
 import io.legado.app.core.schedule.ScheduleContract.ScheduleUnit
 import io.legado.app.core.schedule.ScheduleContract.Weekday
-import io.legado.app.core.schedule.ScheduleContract.Weekly
+import io.legado.app.core.schedule.ScheduleContract.ScheduleRule.Weekly
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
