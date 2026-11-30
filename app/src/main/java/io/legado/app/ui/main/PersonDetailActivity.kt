@@ -161,7 +161,7 @@ class PersonDetailActivity : AppCompatActivity() {
         // 同名分组块：排在称谓 / 档案说明之后、出场段落之前；无分组退一行固定兜底。
         insertDupGroup(name)
 
-        renderAppearances()
+        renderAppearances(intent)
     }
 
     /**
@@ -181,7 +181,8 @@ class PersonDetailActivity : AppCompatActivity() {
 
     /** 在出场段落列表之前插入「所处年代」行（当前文本锚定的朝代 / 公元年 / 干支）。 */
     private fun insertAnchorEra(label: String) {
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear)
+        // 缺控件即放弃本节：findViewById 落空（XML 结构变动）时早退，不裸取 .parent 触发 NPE，与其余 helper 空判口径统一。
+        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
         val root = appearBox.parent as? LinearLayout ?: return
         val pos = root.indexOfChild(appearBox)
         // 打统一动态 tag：重建清旧时按 tag 精确移除，不按计数倒删（Q-801）。
@@ -192,7 +193,8 @@ class PersonDetailActivity : AppCompatActivity() {
 
     /** 在出场段落列表之前插入档案说明行；无载字段不占行。 */
     private fun insertProfileNotes(prof: PersonProfile) {
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear)
+        // 缺控件即放弃本节：findViewById 落空（XML 结构变动）时早退，不裸取 .parent 触发 NPE，与其余 helper 空判口径统一。
+        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
         val root = appearBox.parent as? LinearLayout ?: return
         var pos = root.indexOfChild(appearBox)
 
@@ -461,7 +463,8 @@ class PersonDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderAppearances() {
+    /** 出场段落列表：appearances extra 取 renderFor 显式传下的形参 Intent，不再回读 this.intent，杜绝局部 Intent 与入口 Intent 双口径（Q-805 N-2）。 */
+    private fun renderAppearances(intent: Intent) {
         val raw = intent.getStringExtra("appearances").orEmpty()
         // appearBox 空判：防未来清旧逻辑误删固定容器导致 findViewById 落空；取不到直接 return，不裸调 removeAllViews 触发 NPE（Q-801）。
         val box = findViewById<LinearLayout>(R.id.layout_appear) ?: return
