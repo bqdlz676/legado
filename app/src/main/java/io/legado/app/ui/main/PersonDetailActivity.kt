@@ -287,9 +287,11 @@ class PersonDetailActivity : AppCompatActivity() {
     }
 
     /**
-     * 出场节奏块（Q-807）：摘要行下方画一条横向密度条，把出场记录按章节 order 归一到桶，看出人物在全书哪一段活跃。
-     * 口径与 [insertAppearanceSummary] / [insertRecentAppearances] 完全同源：有在读书且本书有记录 → 本书；否则全库聚合。
-     * 只做分桶展示，不改出场表口径，不新增数据源；旧块由 renderFor 入口 clearDynamicViews() 按统一 tag 清旧防叠加（Q-801）。
+     * 出场节奏块（Q-807 / Q-810）：摘要行下方画一条横向密度条，把【当前书】出场记录按章节 order 归一到桶，看出人物在本书哪一段活跃。
+     * Q-810 口径修正（N-1）：B 口径（无在读书 / 本书零记录）下 order 来自不同书，章节序号跨书不可比，压到同一横轴会失真；
+     * 因此节奏条只按当前书范围分桶；当前书无来源时不再画条，节奏条整块省略，只留一句口径 B 说明文字，不留空块。
+     * 点击动线：点某一桶跳到该桶内代表性记录（eventTime 升序最早一条）所在章节；复用最近出场既有 startActivity + runCatching 通道，不新造 Intent 约定。
+     * 只做分桶展示与跳章，不改出场表口径，不新增数据源；旧块由 renderFor 入口 clearDynamicViews() 按统一 tag 清旧防叠加（Q-801）。
      */
     private fun insertAppearanceRhythm(raw: String) {
         val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
@@ -303,10 +305,32 @@ class PersonDetailActivity : AppCompatActivity() {
         val currentBookUrl = ReadBook.book?.bookUrl?.takeIf { it.isNotBlank() }
         val matched = currentBookUrl?.let { url -> records.filter { it.bookId == url } }.orEmpty()
         val useBookScope = currentBookUrl != null && matched.isNotEmpty()
-        val scoped = if (useBookScope) matched else records
 
-        // 零记录整块不渲染：摘要行已有「暂无出场记录」兜底，节奏条不重复占行；旧块已由入口清旧移除，不残留。
-        if (scoped.isEmpty()) return
+        // 口径 B 兜底：本书无来源时，各书 order 序列互不可比（N-1），不再分桶压条。
+        // 为什么只按当前书分桶：跨书章序压到同一横轴，会把别书章节位置误读成本书进度，观感失真比缺一条更糟；
+        // 故节奏条省略，只留一句说明文字交代全库次数，不画空槽占行；摘要行已列全库次数与最近章节，此处不重复。
+        if (!useBookScope) {
+            // 全库也零记录：摘要行已有「暂无出场记录」兜底，节奏块不重复占行（与最近出场同一零记录口径）。
+            if (records.isEmpty()) return
+            // 文案对齐摘要行 Q-784 口径：当前书可定位才标「本书」；无在读书不挂「本书」字样，避免跨书错标。
+            val hint = if (currentBookUrl != null) {
+                "本书暂无出场，全书 ${records.size} 次"
+            } else {
+                "全书出场 ${records.size} 次，暂不展示章节分布"
+            }
+            val line = infoLine(hint)
+            line.tag = TAG_DYNAMIC
+            line.contentDescription = hint
+            root.addView(line, pos)
+            return
+        }
+
+        // 走到这里 matched 非空（useBookScope 已保证）；显式收成本书范围列表，避免下游按可空 List 触发智能转换报错。
+        val scoped = matched
+
+        // 桶内代表性记录按 eventTime 升序取最早一条：点桶回溯到人物在该段最早登场的那一章，符合「出场节奏」向前看的动线；
+        // eventTime 为纪年标签字符串，无解析型时间戳时以字符串序作代理比较，空值沉底用 "" 占位，不编先后（与最近出场排序同一口径）。
+        val orderedByTime = scoped.sortedWith(compareBy<AppearanceRecord> { it.eventTime ?: "" })
 
         // order 为负按 0 处理：分桶坐标只认非负章序号，负序钳到 0，避免桶下标为负越界。
         val orders = scoped.map { it.order.coerceAtLeast(0) }
@@ -315,12 +339,24 @@ class PersonDetailActivity : AppCompatActivity() {
         // 章节跨度（章数）：单章（min==max）时跨度钳到 1，全部落同一桶，不做除零除法。
         val chapterCount = (maxOrder - minOrder + 1).coerceAtLeast(1)
         // 桶数取实际章节跨度：跨度 <24 用实际段数，避免单章人物也被压成 24 格虚分；跨度大默认 24 桶。
-        val bucketCount = min(DEFAULT_RHYTHM_BUCKETS, chapterCount)
+        // 用 coerceAtMost 替代裸 kotlin.math.min 调用：该函数未 import 会编译红（CI 46509527567 L318 Unresolved reference 'min'），不新增 import 赌解析。
+        val bucketCount = DEFAULT_RHYTHM_BUCKETS.coerceAtMost(chapterCount)
         val buckets = IntArray(bucketCount)
-        for (order in orders) {
+        // 逐桶代表性记录：orderedByTime 已按时间升序，先到即最早，后到不覆盖；null 表示该桶无可回书记录。
+        val bucketRep = arrayOfNulls<AppearanceRecord>(bucketCount)
+        for (record in orderedByTime) {
+            val order = record.order.coerceAtLeast(0)
             // 归一到桶：整数映射后钳到末桶，防止舍入把最后一章挤出数组下标。
             val idx = ((order - minOrder) * bucketCount / chapterCount).coerceIn(0, bucketCount - 1)
             buckets[idx]++
+            if (bucketRep[idx] == null) bucketRep[idx] = record
+        }
+
+        // 可点桶判定：代表性记录 bookId 空白说明不可回书，该桶不挂监听、不可点击（与摘要行/最近出场同一 jumpable 口径）；
+        // order 缺失在解码侧已钳 0（AppearanceRecord.decode），读侧不另判 null。
+        val clickableBuckets = BooleanArray(bucketCount) { i ->
+            val rep = bucketRep[i]
+            rep != null && rep.bookId.isNotBlank()
         }
 
         // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打统一动态 tag 供入口清旧识别。
@@ -329,12 +365,31 @@ class PersonDetailActivity : AppCompatActivity() {
         root.addView(title, pos)
 
         val bar = AppearanceRhythmBar(this)
-        bar.setData(buckets, scoped.size)
+        bar.setData(buckets, scoped.size, clickableBuckets)
         bar.tag = TAG_DYNAMIC
         // 高度 36dp：密度条只占观感一条，不堆高档案区；dp 换算不硬编码 px。
         val barHeight = (36 * resources.displayMetrics.density).toInt()
         bar.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, barHeight)
-        bar.contentDescription = "出场节奏：共 ${scoped.size} 次出场的章节分布"
+
+        // 读屏语义：整体分布播报章数与最活跃区段百分比；最活跃桶取计数最大者（并列取最早桶，indexOf 命中首个）。
+        val activeIdx = buckets.indexOf(buckets.maxOrNull() ?: 0).coerceIn(0, bucketCount - 1)
+        val startPct = activeIdx * 100 / bucketCount
+        val endPct = (activeIdx + 1) * 100 / bucketCount
+        bar.contentDescription = "出场分布：共 ${chapterCount} 章，最活跃在 ${startPct}%–${endPct}% 区段"
+
+        // 桶点击：复用最近出场既有跳转通道（InkReadActivity extra bookUrl/index/chapterPos=0），不新造 Intent 约定；
+        // 不可回书的桶已在 clickableBuckets 置 false，View 不派发；startActivity 异常包 runCatching 不崩。
+        bar.setOnBucketClickListener { bucketIndex ->
+            val rep = bucketRep.getOrNull(bucketIndex) ?: return@setOnBucketClickListener
+            if (rep.bookId.isBlank()) return@setOnBucketClickListener
+            runCatching {
+                val intent = Intent(this, InkReadActivity::class.java)
+                    .putExtra("bookUrl", rep.bookId)
+                    .putExtra("index", rep.order)
+                    .putExtra("chapterPos", 0)
+                startActivity(intent)
+            }
+        }
         root.addView(bar, pos + 1)
     }
 

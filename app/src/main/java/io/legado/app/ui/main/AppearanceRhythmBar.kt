@@ -6,14 +6,18 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
 
 /**
  * 人物「出场节奏」密度条：把出场记录按章节归一位置分桶，横向画一组暖金柱，一眼看出人物在全书哪一段活跃。
  *
  * 为什么分桶：全书章节可能上百，逐章画柱会碎成细缝且看不清趋势；压成固定桶数后，柱高与亮度表达该段密度。
- * 本 View 只做观感自绘：不读表、不算口径、不做排序；分桶数据由调用方按既有出场查询口径算好后 [setData] 传入。
+ * 本 View 只做观感自绘 + 桶命中分发：不读表、不算口径、不做排序；分桶数据与可点标记由调用方算好后 [setData] 传入。
  * 无数据时整条不绘制；是否占高度（整块省略）由调用方决定，本 View 不自行 GONE。
+ *
+ * Q-810：支持按桶点击跳章。View 不持有出场记录、不判 bookId/order 有效性；哪些桶可点由调用方按
+ * [setData] 的 clickableBuckets 对齐传入，回调只回桶下标，跳转 Intent 通道由调用方复用既有详情页写法。
  */
 class AppearanceRhythmBar @JvmOverloads constructor(
     context: Context,
@@ -24,6 +28,10 @@ class AppearanceRhythmBar @JvmOverloads constructor(
     /** 默认桶数 24：跨度大的书压成 24 格，密度足够看出活跃段又不至于碎成细缝；跨度小由调用方给更小桶数。 */
     private var buckets: IntArray = IntArray(0)
     private var total: Int = 0
+    // 与 buckets 逐桶对齐：true 表示该桶有可回书的代表性记录，触摸命中后才派发点击；false 桶不响应点击。
+    private var clickableBuckets: BooleanArray = BooleanArray(0)
+    // 桶点击回调：参数为桶下标；null 时整条不可点，不挂触摸响应、不置 clickable。
+    private var onBucketClick: ((Int) -> Unit)? = null
 
     private val d = resources.displayMetrics.density
 
@@ -34,13 +42,45 @@ class AppearanceRhythmBar @JvmOverloads constructor(
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     /**
-     * 入桶计数 + 总出场次数；传入后触发重绘。
+     * 入桶计数 + 总出场次数 + 可点桶标记；传入后触发重绘。
      * 为什么 total 单独传：空桶数组与全零桶（异常数据）都要能早退，不靠数组成员和推断。
+     * 为什么 clickableBuckets 由调用方给：是否可跳取决于记录的 bookId 是否有效、order 是否可用，属出场表口径，View 不持有该知识。
      */
-    fun setData(buckets: IntArray, total: Int) {
+    fun setData(buckets: IntArray, total: Int, clickableBuckets: BooleanArray = BooleanArray(0)) {
         this.buckets = buckets
         this.total = total
+        this.clickableBuckets = clickableBuckets
         invalidate()
+    }
+
+    /**
+     * 注册桶点击回调；传 null 解除。回调只回桶下标，bookId/order 由调用方按自己持有的代表性记录取。
+     * 为什么有回调才置 clickable：无障碍 TalkBack 与触摸链路按可点态播报；无回调时不响应点击，避免假装能点（与摘要行/最近出场同一观感口径）。
+     */
+    fun setOnBucketClickListener(listener: ((Int) -> Unit)?) {
+        onBucketClick = listener
+        isClickable = listener != null
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_UP) {
+            val n = buckets.size
+            val w = width.toFloat()
+            // 零桶 / 尚未布局：无桶可命中，交回父级默认处理，不越界取宽。
+            if (n == 0 || w <= 0f) return super.onTouchEvent(event)
+            // 命中判定按桶宽取整：x 除以单桶宽后取整归桶；边界桶下标夹紧到 0..n-1，防止贴边误判到不存在的桶。
+            val barW = w / n
+            var idx = (event.x / barW).toInt()
+            idx = idx.coerceIn(0, n - 1)
+            val listener = onBucketClick ?: return super.onTouchEvent(event)
+            val clickable = idx < clickableBuckets.size && clickableBuckets[idx]
+            if (!clickable) return false
+            // 必须走 performClick() 分发：无障碍规范要求点击动作由 performClick 触发，不直接调监听方法。
+            performClick()
+            listener.invoke(idx)
+            return true
+        }
+        return super.onTouchEvent(event)
     }
 
     override fun onDraw(canvas: Canvas) {
