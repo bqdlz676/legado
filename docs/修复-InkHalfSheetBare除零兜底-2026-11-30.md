@@ -1,5 +1,7 @@
 # 修复报告 · InkHalfSheetBare 拖拽 fraction 除零兜底（Q-745，2026-11-30）
 
+锚点卡：docs/锚点/修复-InkHalfSheetBare除零兜底-2026-11-30.md
+
 - 必读文件：`docs/机制-子代理必读.md`，sha256 前 12 位：`393f2d9f249f`
 - 必读逐字引用三条（回源 `docs/机制-子代理必读.md`）：
   1. L19：「1. **改前/改后代码对照**（逐处：文件:行号 + before + after）。」
@@ -249,3 +251,50 @@ symbol exit=0
 - **方案 B 残留口径**：异常帧 progress 被夹 0f 后 Release 仍可能误关；若要「坏帧整帧丢弃、进度保留上一合法值」，需在 `onDragStopped` 入口加 `maxHeightPx <= 0f` 早退守卫（方案 A），涉及 lambda 标签与控制流，建议待本组件接入真实宿主、有真机复现路径后再评估是否升级。
 - **Q-745 收口依据**：本单结论——除零风险在约束上界为 0 的帧可达、无既有防护、Compose 不保证非 0，故成立；app 壳层已落分母兜底，core 侧 Inf 入口未在本单扩展（core 归 Q-742 后续），仅 NaN 有守卫。
 - **行号漂移登记（未改他人文档）**：Q-742 既有报告 `docs/修复-SheetHostNaN静默失效-2026-11-30.md:359,363` 与 `docs/反思-修复-SheetHostNaN静默失效-2026-11-30.md:17` 引用旧 `InkHalfSheetBare.kt:138`；本单在原 `:138` 前插入一行注释，除法表达式现位于 `:139`。这两份为他人历史文档，本单文件域不回改，留待文档归档单统一回填行号。
+
+## 八、自查反例（改坏推演，验收 D-1/D-2/D-3 返工补）
+
+**反例一：假设「风险不成立」**。若 `BoxWithConstraints.maxHeight` 在 Compose 里恒大于 0，
+本单改动纯属多余，且引入亚像素 `(0,1)` 帧的商偏移。反证：`BoxWithConstraintsScope.maxHeight`
+是父级传入的约束上界，`Constraints.Infinity` 之外的 0 是合法值（父级高度塌缩、首次测量未定型、
+被 `Modifier.height(0.dp)` 包裹都会给出 0）；本组件自身没有任何 `heightIn(min=...)` 兜底。
+且改后在 `maxHeightPx >= 1f`（正常帧，如 812.5px）商值与改前逐位相等，无副作用。
+结论：风险成立，改法可留。
+
+**反例二：假设「改分母掩盖了真实缺陷」**。真正该修的是「坏帧整帧丢弃」而非「让商变成有限值」。
+这一点成立且已被本报告 §七「方案 B 残留」承认：`coerceAtLeast(1f)` 只消除 ±Inf/NaN 字面量，
+坏帧仍可能被夹成 0f 后触发 Release 误关。本单目标写的是「除零兜底」而非「坏帧语义修正」，
+方案 A（`maxHeightPx <= 0f` 早退）留待有真机复现路径后评估，不冒充已解决。
+
+**反例三（验收 D-3 要求披露）：分支 A 的行为在改动前后发生了翻转**。
+`maxHeightPx=0` 且 `dragOffsetPx=0`（0/0 分支）：
+- 改前：`0f/0f = NaN` → core `SheetHostContract.kt:154` 的 `fraction.isNaN()` 守卫丢弃该帧，
+  progress 保留上一合法值（通常为 1f）→ Release 判定 `1f < 0.15f = false` → **保持打开**；
+- 改后：`0f/1f = 0f` → 0f 入库 → Release 判定 `0f < 0.15f = true` → **关闭**。
+即「0/0 坏帧」的后果从「保持」变成「关闭」。本单不改这一点（本单目标是消除 Inf/NaN 字面量、
+让商可预测），但必须如实披露：若宿主真出现零高度 + 零拖拽的坏帧，语义变化是「保持 → 关闭」。
+若产品口径要求坏帧一律保持，应走方案 A（入口早退），不是继续调分母。
+
+## 九、守则回执
+
+- W9（每处改动贴真实输出）：§二 改前/改后逐字对照 + `grep -n 'coerceAtLeast(1f)'` 真实输出已贴。
+- W10（计数现场实测）：`git show 31e0cba2 --stat` = 1 file, 2 insertions(+), 1 deletion(-)；改后表达式位于 `:139`。
+- W11（两道独立验收）：本单为写入方；独立验收 `docs/验收-InkHalfSheetBare除零兜底-2026-11-30.md` 判「有条件通过」，
+  D-1/D-2/D-3 三项由本节与本报告新增章节返工销项，D-4 另行入队。
+- W12（判低返工必复验）：D-1~D-3 销项后交原验收单复核，禁自评。
+- W14（裁决给回退条件）：回退条件 = 若产品确认「零高度坏帧应保持打开」，则撤回分母兜底、改走方案 A 入口早退。
+- 回执锚点：app/src/main/java/io/legado/app/ui/components/InkHalfSheetBare.kt:139；
+  core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:154；提交 31e0cba2；
+  命令 `python3 data_scripts/check-report-fields.py docs/修复-InkHalfSheetBare除零兜底-2026-11-30.md`。
+
+## 十、新发现问题
+
+1. **【已修】`InkHalfSheetBare.kt:139` 分母除零出 -Inf 被夹 0f 误判关闭**：本单 `31e0cba2` 落 `coerceAtLeast(1f)` 兜底。
+2. **【已入队】三处范围外同类裸除**：`InkHalfSheet.kt:272`（冻结件）、`InkBottomSheet.kt:217`、
+   `PanelLiftStateMachine.kt:75/:85`——均无分母防护，交 Sheet 模块单统一评估，本单未碰。
+3. **【待裁】0/0 坏帧语义翻转**：改前 NaN 守卫丢弃保持打开、改后 0f 入库判关（见 §八反例三）；
+   是否按产品口径改为「坏帧一律保持」需方案 A，属 Sheet 手势语义裁决，本单不代拍。
+4. **【已处置】Q-742 旧文档行号漂移**：`docs/修复-SheetHostNaN静默失效-2026-11-30.md:359,363` 与
+   反思 `:17` 引用旧 `:138`，实际表达式已到 `:139`；属他人文档，按「不擅改历史正文」原则仅登记不改。
+5. **【待裁】本组件当前零生产调用方**：零高度帧可达性来自约束层推演而非运行时观测，
+   接入真实宿主后需回采一次真机证据。
