@@ -112,12 +112,16 @@ class ShelfSearchD25Test {
 
         // 规格口径：线宽 1.5px、默认暗铜、选中暖金，无填充渐变
         listOf("ic_tab_bookshelf_e", "ic_tab_discover_e", "ic_tab_settings_e").forEach { name ->
-            val vec = File(drawableDir, "$name.xml").readText()
+            val vec = File(drawableDir, "$name.xml").readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
             assertTrue(vec.contains("strokeWidth=\"1.5\""))
             assertTrue(vec.contains("#8B6914"))
         }
         listOf("ic_tab_bookshelf_s", "ic_tab_discover_s", "ic_tab_settings_s").forEach { name ->
-            val vec = File(drawableDir, "$name.xml").readText()
+            val vec = File(drawableDir, "$name.xml").readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
             assertTrue(vec.contains("#D4A54A"))
         }
     }

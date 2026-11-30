@@ -29,7 +29,9 @@ class LoginEntryRoutingTest {
     fun `auto task management login routes by task id`() {
         val source = File(
             "src/main/java/io/legado/app/ui/autoTask/AutoTaskEditActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("SourceLoginActivity"))
         assertTrue(source.contains("putExtra(\"type\", \"autoTask\")"))

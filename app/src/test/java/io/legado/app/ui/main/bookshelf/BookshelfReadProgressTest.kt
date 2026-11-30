@@ -72,11 +72,15 @@ class BookshelfReadProgressTest {
             BookshelfReadProgressMode.thicknessDp(BookshelfReadProgressMode.ENHANCED),
         )
 
-        val appConfig = projectFile("src/main/java/io/legado/app/help/config/AppConfig.kt").readText()
+        val appConfig = projectFile("src/main/java/io/legado/app/help/config/AppConfig.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(appConfig.contains("PreferKey.bookshelfReadProgressMode"))
         assertTrue(appConfig.contains("PreferKey.showBookshelfReadProgress"))
 
-        val restore = projectFile("src/main/java/io/legado/app/help/storage/Restore.kt").readText()
+        val restore = projectFile("src/main/java/io/legado/app/help/storage/Restore.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(restore.contains("PreferKey.bookshelfReadProgressMode !in map"))
         assertTrue(restore.contains("BookshelfReadProgressMode.STANDARD"))
     }

@@ -63,7 +63,9 @@ class HighlightRuleEditDialogTest {
     fun `rule preview uses the shared fill renderer`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/highlight/edit/HighlightRuleEditDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("HighlightFillPreviewDrawable"))
         assertTrue(!source.contains("setBackgroundColor(editingStyle.fill)"))
@@ -73,7 +75,9 @@ class HighlightRuleEditDialogTest {
     fun `rule creation preserves the source manual highlight`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/highlight/edit/HighlightRuleEditDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(!source.contains("ReadBook.removeHighlight"))
         assertTrue(!source.contains("sourceHighlightTime"))
@@ -83,7 +87,9 @@ class HighlightRuleEditDialogTest {
     fun `save ignores repeated confirmation while insertion is running`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/highlight/edit/HighlightRuleEditDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("if (!isLoaded || isSaving) return"))
         assertTrue(source.contains("isSaving = true"))
@@ -95,7 +101,9 @@ class HighlightRuleEditDialogTest {
     fun `existing rule cannot save an empty state before loading`() {
         val source = projectFile(
             "src/main/java/io/legado/app/ui/highlight/edit/HighlightRuleEditDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains("private var isLoaded = false"))
         assertTrue(source.contains("binding.btnOk.isEnabled = false"))

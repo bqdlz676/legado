@@ -149,7 +149,9 @@ class ShelfOverlaySearchTest {
         val screen = File(
             javaRoot,
             "io/legado/app/ui/main/bookshelf/BookshelfScreen.kt",
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue("浮层历史/热门面板必须复用 SearchHistoryPanel", screen.contains("SearchHistoryPanel("))
         assertTrue("浮层结果列表必须复用 SearchResultList", screen.contains("SearchResultList("))
@@ -174,7 +176,9 @@ class ShelfOverlaySearchTest {
         val fragment = File(
             javaRoot,
             "io/legado/app/ui/main/bookshelf/InkShelfFragment.kt",
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         listOf(
             "InkSearchViewModel",

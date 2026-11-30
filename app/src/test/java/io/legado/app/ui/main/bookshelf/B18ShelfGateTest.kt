@@ -135,7 +135,9 @@ class B18ShelfGateTest {
 
     @Test
     fun `书架按钮渲染点 接墨触闸而非裸手势`() {
-        val screen = File(sourceRoot, "io/legado/app/ui/main/bookshelf/BookshelfScreen.kt").readText()
+        val screen = File(sourceRoot, "io/legado/app/ui/main/bookshelf/BookshelfScreen.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue("ShelfInkButton 必须经 rememberInkGesture 取 gestureModifier",
             screen.contains("rememberInkGesture("))
         assertTrue("ShelfInkButton 必须读 resolveEventsAllowed 闸门布尔",

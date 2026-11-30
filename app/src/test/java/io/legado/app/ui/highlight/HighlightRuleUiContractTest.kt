@@ -12,11 +12,15 @@ class HighlightRuleUiContractTest {
 
     @Test
     fun `rule manager is registered and reachable from reading`() {
-        val manifest = projectFile("src/main/AndroidManifest.xml").readText()
+        val manifest = projectFile("src/main/AndroidManifest.xml").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val readMenu = parseXml("src/main/res/menu/book_read.xml")
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(manifest.contains(".ui.highlight.HighlightRuleActivity"))
         assertEquals(1, readMenu.elementsWithAndroidId("@+id/menu_highlight_rule"))
@@ -27,7 +31,9 @@ class HighlightRuleUiContractTest {
     fun `reading actions use the themed popup menu`() {
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(activity.contains("ACTION_HIGHLIGHT_CREATE_RULE"))
         assertTrue(activity.contains("popupActionMenu(this)"))
@@ -39,7 +45,9 @@ class HighlightRuleUiContractTest {
     fun `rule editor reuses the current style host`() {
         val editor = projectFile(
             "src/main/java/io/legado/app/ui/highlight/edit/HighlightRuleEditDialog.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val layout = parseXml("src/main/res/layout/dialog_highlight_rule_edit.xml")
 
         assertTrue(editor.contains("HighlightStyleDialog.StyleHost"))

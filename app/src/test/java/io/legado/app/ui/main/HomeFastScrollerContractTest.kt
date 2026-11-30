@@ -54,7 +54,9 @@ class HomeFastScrollerContractTest {
 
         val config = projectFile(
             "src/main/java/io/legado/app/help/config/AppConfig.kt",
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(
             config.contains(
                 "get() = appCtx.getPrefBoolean(PreferKey.showDiscoveryFastScroller, false)",
@@ -65,7 +67,9 @@ class HomeFastScrollerContractTest {
         // 同一偏好键、默认 false、标题文案不变。
         val otherSection = projectFile(
             "src/main/java/io/legado/app/ui/config/sections/OtherSection.kt",
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(
             otherSection.contains(
                 "SwitchRow(PreferKey.showDiscoveryFastScroller, stringRes(R.string.show_discovery_fast_scroller), def = false)",
@@ -81,13 +85,19 @@ class HomeFastScrollerContractTest {
     private fun assertBookshelfSinglePathContract() {
         val shelfFragment = projectFile(
             "src/main/java/io/legado/app/ui/main/bookshelf/InkShelfFragment.kt",
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val shelfScreen = projectFile(
             "src/main/java/io/legado/app/ui/main/bookshelf/BookshelfScreen.kt",
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val mainActivity = projectFile(
             "src/main/java/io/legado/app/ui/main/MainActivity.kt",
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         // 正向：新单路入口存在，宿主 Fragment 把画面交给 Compose Screen，主界面按单路反射实例化。
         assertTrue(shelfFragment.contains("ComposeView"))
