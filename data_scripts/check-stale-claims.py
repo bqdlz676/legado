@@ -299,10 +299,14 @@ def main():
         return selftest()
 
     out = []
-    run(args.registry, args.root, out)
+    stale_registry, stale_claims, _ = run(args.registry, args.root, out)
     for line in out:
         print(line)
-    return 0  # audit 级：恒不拦 push
+    # 检出登记表过期 / 陈旧口径即判红（rc=1）；只打印不进退出码等于把问题吞成 PASS。
+    if stale_registry or stale_claims:
+        print("STALE-CLAIMS: FAIL（登记表过期 %d 处 / 陈旧口径 %d 处）" % (stale_registry, stale_claims))
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

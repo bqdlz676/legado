@@ -337,6 +337,10 @@ def main():
         print('FAIL %s' % p)
     files = changed_reports()
     if not files:
+        # 空集早返前必须先复核 wired：样板未接通是判据不满足，不能被"本轮无报告改动"绕过判红。
+        if wired:
+            print('ONBOARD: FAIL（必读样板未接通 %d 处；本轮无报告改动）' % len(wired))
+            return 1
         print('ONBOARD: PASS（本轮无报告改动）')
         return 0
     bad = 0

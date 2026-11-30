@@ -44,13 +44,17 @@ def load_index():
 
 
 def changed_kt_files():
-    """本轮新增/改动的 kt 文件；工作区干净时返回空列表（调用方按"无需检查"处理）。"""
+    """本轮新增/改动的 kt 文件；工作区干净时返回空列表（调用方按"无需检查"处理）。
+    git 执行失败时返回 None：异常空集不许吞成"无改动"，由调用方判环境错误 rc=2。"""
     # -uall：未跟踪目录默认被折叠成一条目录记录，列不出里面的 .kt，必须展开到文件级
-    out = subprocess.run(
+    proc = subprocess.run(
         ["git", "-c", "core.quotepath=false", "status", "--porcelain", "-uall"],
         cwd=ROOT, capture_output=True, text=True,
         env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
-    ).stdout
+    )
+    if proc.returncode != 0:
+        return None
+    out = proc.stdout
     files = []
     for row in out.splitlines():
         status, path = row[:2], row[3:].strip().strip('"')
@@ -103,6 +107,10 @@ def main():
     packages, roots = load_index()
 
     files = args or changed_kt_files()
+    if files is None:
+        # git status 失败属环境/输入错误：拿不到改动面，不能在空集上判 PASS。
+        print("DEP-SYMBOLS: FAIL（git status 执行失败，无法判定改动范围）")
+        return 2
     if not files:
         print("DEP-SYMBOLS: PASS（本轮无 kt 改动）")
         return 0

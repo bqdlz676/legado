@@ -163,7 +163,9 @@ def run(args):
                 ["git", "diff", "--name-only", "HEAD"], text=True, stderr=subprocess.DEVNULL
             )
         except Exception:
-            out = ""
+            # git 执行失败属环境/输入错误（rc=2）：异常空集不许吞成"无改动"判 PASS。
+            print("VISUAL-SEP: FAIL（--changed：git diff 执行失败，无法判定改动范围）")
+            return 2
         targets = [l.strip() for l in out.splitlines() if l.strip().endswith(".kt") and os.path.isfile(l)]
         if not targets:
             print("VISUAL-SEP: PASS（--changed：无 .kt 改动，0 处判据对象）")

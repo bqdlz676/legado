@@ -32,15 +32,19 @@ FRESHNESS_MINUTES = 60
 HARD_CAP = 5  # 基线满编 5；档位放宽由 ⑨ 读并发档位文件复核，此处只兜底硬上限
 
 
-def head_commit_ts() -> float:
+def head_commit_ts() -> float | None:
+    """HEAD 提交时间戳；git log 不可用/非零退出时返回 None。
+    为什么不吞成 0.0：0.0 会让 main 跳过新鲜度比较，git 异常被静默放行（假绿⑤）。"""
     try:
         out = subprocess.run(
             ["git", "log", "-1", "--format=%ct"],
             cwd=ROOT, capture_output=True, text=True, timeout=10,
         )
-        return float(out.stdout.strip() or 0)
+        if out.returncode != 0:
+            return None
+        return float(out.stdout.strip())
     except Exception:
-        return 0.0
+        return None
 
 
 def main() -> int:
@@ -56,6 +60,10 @@ def main() -> int:
     # ① 新鲜度：HEAD 比台账新 >60 分钟 → FAIL
     ledger_mtime = os.path.getmtime(LEDGER)
     head_ts = head_commit_ts()
+    if head_ts is None:
+        # git log 失败属环境/输入错误（rc=2）：拿不到 HEAD 时间戳，新鲜度判据不能整段跳过。
+        print("FAIL  无法读取 HEAD 提交时间（git log 执行失败），新鲜度判据无法判定")
+        return 2
     if head_ts > 0:
         gap_min = (head_ts - ledger_mtime) / 60.0
         if gap_min > FRESHNESS_MINUTES:
