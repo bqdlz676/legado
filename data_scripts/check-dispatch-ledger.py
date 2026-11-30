@@ -191,9 +191,11 @@ def _write(root: str, rel: str, content: str) -> None:
 def selftest() -> int:
     """双向自测：台账/队列/路径齐全且新鲜 → PASS；缺台账 / 台账落后 HEAD / 幻影路径 /
     在飞数不一致 / 超硬上限 → FAIL rc=1；当日无登记行 → WARN rc=0。
-    夹具 tempfile.mkdtemp + rmtree 自删；LEDGER 路径与 head_commit_ts 临时接管并在 finally 还原，
+    ENV 负样本：真 head_commit_ts() 在断裂环境跑 git log（非 git 目录 / git 二进制缺失）
+    → 返回 None → main 判 ENV rc=3；既有夹具用 lambda 注入时间戳，从未触发该分支，本批补测。
+    夹具 tempfile.mkdtemp + rmtree 自删；LEDGER 路径 / ROOT / head_commit_ts 临时接管并在 finally 还原，
     判定回调生产 main()；基线 json 走真实棘轮比对（夹具 Q 号均同时登记在台账，不触发新增欠账）。"""
-    saved_ledger, saved_head = LEDGER, head_commit_ts
+    saved_ledger, saved_head, saved_root = LEDGER, head_commit_ts, ROOT
     today = datetime.date.today().isoformat()
 
     def _make_docs(ledger_rows: list[str], queue_rows: list[str] | None,
@@ -291,9 +293,52 @@ def selftest() -> int:
             print('[selftest] WARN 通路（台账无今日行）提示通路 OK')
         finally:
             shutil.rmtree(warn, ignore_errors=True)
+
+        # ENV 负样本一：保留生产 head_commit_ts() 不做 lambda 注入，把 ROOT 指向非 git 临时目录，
+        # git log 非零退出 → 函数返回 None → main 的 head_ts is None 分支判 ENV rc=3。
+        # 既有夹具全部注入了 lambda 时间戳，这条 git 断裂通路此前从未被机器跑到。
+        env1 = tempfile.mkdtemp(prefix='dispatch-ledger-env1-')
+        try:
+            edocs = os.path.join(env1, 'docs')
+            os.makedirs(edocs, exist_ok=True)
+            _write(edocs, '派单台账.md', '# 派单台账（ENV 夹具一）\n')
+            # 前置 _run 夹具已把全局 head_commit_ts 换成 lambda；这里先还原生产函数，
+            # 才能让真 git log 断裂通路被跑到（否则 lambda 直接返回时间戳，ENV 分支永远不触发）。
+            globals()['head_commit_ts'] = saved_head
+            globals()['LEDGER'] = os.path.join(edocs, '派单台账.md')
+            globals()['ROOT'] = env1
+            rc_env1 = main()
+            assert rc_env1 == 3, f"git log 非零退出应走 ENV rc=3，rc={rc_env1}"
+            print('[selftest] ENV 负样本一（非 git 目录 git log 失败）环境错误通路 OK')
+        finally:
+            shutil.rmtree(env1, ignore_errors=True)
+
+        # ENV 负样本二：PATH 只含空目录、找不到 git 二进制 → head_commit_ts() 内 subprocess.run
+        # 抛 FileNotFoundError，被 except Exception 兜成 None → 同样判 ENV rc=3（异常兜底分支）。
+        env2 = tempfile.mkdtemp(prefix='dispatch-ledger-env2-')
+        try:
+            edocs = os.path.join(env2, 'docs')
+            os.makedirs(edocs, exist_ok=True)
+            _write(edocs, '派单台账.md', '# 派单台账（ENV 夹具二）\n')
+            no_git_bin = os.path.join(env2, 'empty-bin')
+            os.makedirs(no_git_bin, exist_ok=True)
+            saved_path = os.environ.get('PATH', '')
+            os.environ['PATH'] = no_git_bin
+            try:
+                globals()['head_commit_ts'] = saved_head
+                globals()['LEDGER'] = os.path.join(edocs, '派单台账.md')
+                globals()['ROOT'] = env2
+                rc_env2 = main()
+                assert rc_env2 == 3, f"git 不可执行应走 ENV rc=3，rc={rc_env2}"
+                print('[selftest] ENV 负样本二（git 二进制缺失/不可执行）异常兜底通路 OK')
+            finally:
+                os.environ['PATH'] = saved_path
+        finally:
+            shutil.rmtree(env2, ignore_errors=True)
     finally:
         globals()['LEDGER'] = saved_ledger
         globals()['head_commit_ts'] = saved_head
+        globals()['ROOT'] = saved_root
 
     print('[selftest] 夹具已自删，双向自测通过。')
     return 0

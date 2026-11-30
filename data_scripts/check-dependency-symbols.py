@@ -141,8 +141,10 @@ def main():
 
 def selftest() -> int:
     """双向自测：索引内符号 → PASS；包不在索引 / 类不在分桶 → FAIL rc=1；
-    小驼峰符号未收录 → WARN rc=0；索引文件缺失 → FAIL rc=1。
-    夹具 tempfile.mkdtemp + rmtree 自删；ROOT/INDEX 临时接管并在 finally 还原，判定回调生产 main()。"""
+    小驼峰符号未收录 → WARN rc=0；索引文件缺失 → FAIL rc=1；
+    ENV 负样本：假 git 非零退出 / git 二进制不可执行 → 收集函数返回 None → rc=3；
+    EMPTY 对照：真 git 仓无 kt 改动 → 空集通路，不许被带进 ENV(rc=3)。
+    夹具 tempfile.mkdtemp + rmtree 自删；ROOT/INDEX/PATH 临时接管并在 finally 还原，判定回调生产 main()。"""
     saved_root, saved_index = ROOT, INDEX
 
     # 夹具索引：只登记 foundation 包的 Row / Modifier / RowKt，其余符号按生产分桶规则判据
@@ -206,6 +208,64 @@ def selftest() -> int:
         rc_skip = _run(['src/Skip.kt'])
         assert rc_skip == 0, f"非根前缀应跳过，rc={rc_skip}"
         print('[selftest] 跳过通路（非根前缀包）按设计放行 OK')
+
+        # ENV 负样本一：PATH 首位放一个退出非零的假 git 可执行文件 → git status 非零退出，
+        # changed_kt_files() 返回 None → main 的 files is None 分支判 ENV rc=3。
+        # 为什么用假 git 而不是只靠非 git 目录：非零退出分支不依赖 /tmp 上方有无 .git，条件确定必败。
+        env1 = tempfile.mkdtemp(prefix='dep-symbols-env1-')
+        try:
+            fake_bin = os.path.join(env1, 'bin')
+            os.makedirs(fake_bin, exist_ok=True)
+            fake_git = os.path.join(fake_bin, 'git')
+            with open(fake_git, 'w', encoding='utf-8') as fg:
+                fg.write('#!/bin/sh\necho "fake git: boom" >&2\nexit 128\n')
+            os.chmod(fake_git, 0o755)
+            saved_path = os.environ.get('PATH', '')
+            os.environ['PATH'] = fake_bin + os.pathsep + saved_path
+            try:
+                globals()['ROOT'] = env1
+                rc_env1 = _run([])
+                assert rc_env1 == 3, f"git 非零退出应走 ENV rc=3，rc={rc_env1}"
+                print('[selftest] ENV 负样本一（假 git 退出非零）环境错误通路 OK')
+            finally:
+                os.environ['PATH'] = saved_path
+        finally:
+            shutil.rmtree(env1, ignore_errors=True)
+
+        # ENV 负样本二：PATH 只含空目录、找不到 git 二进制 → subprocess.run 抛 FileNotFoundError，
+        # 被 changed_kt_files() 的 except Exception 兜成 None → 同样判 ENV rc=3（异常兜底分支）。
+        env2 = tempfile.mkdtemp(prefix='dep-symbols-env2-')
+        try:
+            no_git_bin = os.path.join(env2, 'empty-bin')
+            os.makedirs(no_git_bin, exist_ok=True)
+            saved_path = os.environ.get('PATH', '')
+            os.environ['PATH'] = no_git_bin
+            try:
+                globals()['ROOT'] = env2
+                rc_env2 = _run([])
+                assert rc_env2 == 3, f"git 不可执行应走 ENV rc=3，rc={rc_env2}"
+                print('[selftest] ENV 负样本二（git 二进制缺失/不可执行）异常兜底通路 OK')
+            finally:
+                os.environ['PATH'] = saved_path
+        finally:
+            shutil.rmtree(env2, ignore_errors=True)
+
+        # EMPTY 对照夹具：真初始化一个 git 仓、工作区无任何 .kt 改动 → 收集流程正常跑完得空集，
+        # 必须走空集通路，不许被误判成 ENV(rc=3)。现有设计空集出口为 rc=0；0→2 的 EMPTY 码值
+        # 迁移属前批挂账事项，本单不改判据，仅在此锁死「空集 ≠ 环境错误」的分流。
+        empty_repo = tempfile.mkdtemp(prefix='dep-symbols-empty-')
+        try:
+            subprocess.run(['git', 'init', '-q'], cwd=empty_repo, capture_output=True, text=True)
+            subprocess.run(['git', 'config', 'user.email', 'selftest@example.com'],
+                           cwd=empty_repo, capture_output=True, text=True)
+            subprocess.run(['git', 'config', 'user.name', 'selftest'],
+                           cwd=empty_repo, capture_output=True, text=True)
+            globals()['ROOT'] = empty_repo
+            rc_empty = _run([])
+            assert rc_empty != 3, f"合法空集不得走 ENV rc=3，rc={rc_empty}"
+            print(f'[selftest] EMPTY 对照（真 git 仓无 kt 改动）空集与 ENV 分流 OK（现有设计 rc={rc_empty}）')
+        finally:
+            shutil.rmtree(empty_repo, ignore_errors=True)
     finally:
         # 索引缺失 FAIL 通路须在还原前单独跑：INDEX 指向不存在文件，main 直接守卫返回
         globals()['INDEX'] = os.path.join(tmp, 'no-such-index.json')
