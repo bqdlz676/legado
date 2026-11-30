@@ -1,5 +1,6 @@
 package io.legado.app.ui.components
 
+import io.legado.app.core.component.ComponentInteractionContract
 import io.legado.app.ui.components.contract.ComponentVisualState as ContractVisualState
 
 /**
@@ -44,15 +45,40 @@ data class InkInteraction(
     val empty: Boolean = false,
     val offline: Boolean = false,
 ) {
-    /** 按优先级解析出唯一可视态（禁用 > 离线 > 空 > 加载 > 点击 > 悬浮 > 默认）。 */
-    fun resolve(): ComponentVisualState = when {
-        disabled -> ComponentVisualState.DISABLED
-        offline -> ComponentVisualState.OFFLINE
-        empty -> ComponentVisualState.EMPTY
-        loading -> ComponentVisualState.LOADING
-        pressed -> ComponentVisualState.PRESSED
-        hovered -> ComponentVisualState.HOVERED
-        else -> ComponentVisualState.DEFAULT
+    /**
+     * 按优先级解析出唯一可视态：归并规则委托 core [ComponentInteractionContract.resolve]，
+     * app 快照层只做布尔映射与态名回映；优先级口径不再在 app 侧抄第二份 when 链（双源收口）。
+     */
+    fun resolve(): ComponentVisualState =
+        toVisualState(ComponentInteractionContract.resolve(toInteractionInput()))
+
+    /**
+     * 六 Boolean 快照 → core 交互输入。app 快照层无 selected 位（仓内无调用点使用，不新增字段
+     * 扩面）；core 输入的 selected 恒传 false，选中态归 core 契约档位，待快照层需要选中语义时再补。
+     */
+    private fun toInteractionInput(): ComponentInteractionContract.InteractionInput =
+        ComponentInteractionContract.InteractionInput(
+            hovered = hovered,
+            pressed = pressed,
+            disabled = disabled,
+            loading = loading,
+            empty = empty,
+            offline = offline,
+            selected = false,
+        )
+
+    /** core 交互态 → app 可视态（八态名一一对应，纯接缝映射；两套枚举不合并，留待下一批）。 */
+    private fun toVisualState(
+        state: ComponentInteractionContract.ComponentInteractionState,
+    ): ComponentVisualState = when (state) {
+        ComponentInteractionContract.ComponentInteractionState.DEFAULT -> ComponentVisualState.DEFAULT
+        ComponentInteractionContract.ComponentInteractionState.HOVERED -> ComponentVisualState.HOVERED
+        ComponentInteractionContract.ComponentInteractionState.PRESSED -> ComponentVisualState.PRESSED
+        ComponentInteractionContract.ComponentInteractionState.SELECTED -> ComponentVisualState.SELECTED
+        ComponentInteractionContract.ComponentInteractionState.DISABLED -> ComponentVisualState.DISABLED
+        ComponentInteractionContract.ComponentInteractionState.LOADING -> ComponentVisualState.LOADING
+        ComponentInteractionContract.ComponentInteractionState.EMPTY -> ComponentVisualState.EMPTY
+        ComponentInteractionContract.ComponentInteractionState.OFFLINE -> ComponentVisualState.OFFLINE
     }
 
     /**

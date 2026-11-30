@@ -1,5 +1,6 @@
 package io.legado.app.ui.components.contract
 
+import io.legado.app.core.component.ComponentInteractionContract
 import io.legado.app.ui.components.ComponentPalette
 
 /**
@@ -19,34 +20,53 @@ import io.legado.app.ui.components.ComponentPalette
  * 读取这两个字段落 alpha 与 clickable 开关。
  */
 enum class ComponentVisualState(
-    /** 整体不透明度系数（1f = 不压淡） */
+    /** 整体不透明度系数（1f = 不压淡）；视觉量留 app，不下沉 core。 */
     val contentAlpha: Float,
-    /** 是否允许事件（点击 / 手势回调） */
-    val eventsAllowed: Boolean,
 ) {
     /** 默认态：完整不透明，允许事件。 */
-    DEFAULT(contentAlpha = 1f, eventsAllowed = true),
+    DEFAULT(1f),
 
     /** 悬停态：指针悬停（桌面 / 触控悬停）；完整不透明，允许事件。 */
-    HOVERED(contentAlpha = 1f, eventsAllowed = true),
+    HOVERED(1f),
 
     /** 按下态：按压中（touchstart / mousedown）；完整不透明，允许事件。 */
-    PRESSED(contentAlpha = 1f, eventsAllowed = true),
+    PRESSED(1f),
 
     /** 选中态：当前被选中（标签 / Tab / 条目高亮）；完整不透明，允许事件。 */
-    SELECTED(contentAlpha = 1f, eventsAllowed = true),
+    SELECTED(1f),
 
     /** 禁用态：整体压淡到 [ComponentPalette.DISABLED_OPACITY]（云灰 30%），禁止一切事件。 */
-    DISABLED(contentAlpha = ComponentPalette.DISABLED_OPACITY, eventsAllowed = false),
+    DISABLED(ComponentPalette.DISABLED_OPACITY),
 
     /** 加载中：三点 / 骨架屏占位；不压淡透明度，但阻止点击回调（既有模型 Loading 同口径）。 */
-    LOADING(contentAlpha = 1f, eventsAllowed = false),
+    LOADING(1f),
 
     /** 空数据：兜底占位；不压淡透明度（旧模型 empty 仍 1f），允许点击回调（旧模型 empty 可点）。 */
-    EMPTY(contentAlpha = 1f, eventsAllowed = true),
+    EMPTY(1f),
 
     /** 离线：降级缓存 + 提示；不压淡透明度，但阻止点击回调（旧模型 offline 禁点）。 */
-    OFFLINE(contentAlpha = 1f, eventsAllowed = false);
+    OFFLINE(1f);
+
+    /**
+     * 是否允许事件（点击 / 手势回调）：口径委托 core
+     * [ComponentInteractionContract.eventsAllowed]，app 枚举构造参数里不再抄第二套布尔；
+     * 逐态取值与 core 契约一致，对照表见实现报告第三节。
+     */
+    val eventsAllowed: Boolean
+        get() = ComponentInteractionContract.eventsAllowed(toCoreState())
+
+    /** app 可视态 → core 交互态（八态一一对应，纯接缝映射；枚举不合并，留待下一批）。 */
+    private fun toCoreState(): ComponentInteractionContract.ComponentInteractionState =
+        when (this) {
+            DEFAULT -> ComponentInteractionContract.ComponentInteractionState.DEFAULT
+            HOVERED -> ComponentInteractionContract.ComponentInteractionState.HOVERED
+            PRESSED -> ComponentInteractionContract.ComponentInteractionState.PRESSED
+            SELECTED -> ComponentInteractionContract.ComponentInteractionState.SELECTED
+            DISABLED -> ComponentInteractionContract.ComponentInteractionState.DISABLED
+            LOADING -> ComponentInteractionContract.ComponentInteractionState.LOADING
+            EMPTY -> ComponentInteractionContract.ComponentInteractionState.EMPTY
+            OFFLINE -> ComponentInteractionContract.ComponentInteractionState.OFFLINE
+        }
 }
 
 /**
