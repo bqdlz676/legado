@@ -1,0 +1,5 @@
+{
+  "baseline": "17b8c5c7fab83d2829104a00b7340ff7b5b06799",
+  "note": "g75 判 baseline..HEAD 之后的提交；基线之前含三次已知污染：d42514c（八态截图单带走兄弟代理件）、15f9917（调度层误提交带走 Q-501 整单）、17b8c5c7（docs 声明带 .gitignore 防证据资产入仓）、62bf5168（docs 声明带 ProjectedStars.kt 5 行补死链黄因），均已在 docs/台账-三件缺项.md G-13 留痕；不回滚已推送历史，基线前移 cc6b080，之后新提交照判。",
+  "updated": "2026-11-28"
+}
