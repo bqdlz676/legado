@@ -65,10 +65,12 @@ class RelationActivity : AppCompatActivity() {
     private var scopeAll = true
 
     /** 共现兜底图（Q-796）节点上限：有出场记录人物按出场条数降序截断，超量不收进画布。 */
-    private const val FALLBACK_MAX_NODES = 40
+    // 类体内不允许 const val（编译错），改用只读属性：本值仅运行期读取，无编译期常量折叠需求。
+    private val FALLBACK_MAX_NODES = 40
 
     /** 共现兜底图（Q-796）边数上限：按共现章数权重降序截断，防力导向图边数爆炸拖慢布局。 */
-    private const val FALLBACK_MAX_EDGES = 120
+    // 同上：类体内只读属性，避免 Const 'val' is only allowed on top level 编译错。
+    private val FALLBACK_MAX_EDGES = 120
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
