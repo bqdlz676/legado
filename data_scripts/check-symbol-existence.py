@@ -43,7 +43,9 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE_ROOTS = ['app/src', 'screenshot/src']
+# 定义索引与调用扫描覆盖的源集：core/src 与 app/src 并列。2026-11-30 前只扫 app+screenshot，
+# 导致 core 契约层嵌套类型（如 SheetHostContract.HostState）反查不到定义，刷 NODEF 假红。
+SOURCE_ROOTS = ['app/src', 'core/src', 'screenshot/src']
 OWN_PREFIX = 'io.legado'
 
 # 外部库根前缀：import 落到这些根上一律按外部符号跳过。
@@ -166,6 +168,13 @@ CLASS_RE = re.compile(
     r'(?:data\s+|value\s+|inner\s+|open\s+|abstract\s+|sealed\s+|final\s+)?'
     r'class\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)'
     r'(?P<tail>[^\{:;]*)'
+)
+# 单例 object 声明：data object / 私有 object 等也收进存在性索引（kind=object），
+# 仅做名字存在性反查，不参与 ARITY 配平（object 不能被当构造调用）。
+OBJECT_RE = re.compile(
+    r'(?:(?:public|private|protected|internal|open|final|sealed|data|enum|'
+    r'expect|actual|inner|annotation)\s+)*'
+    r'object\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)'
 )
 # 安全调用 `?.` 必须并入接收者链：初版只认 `a.b.`，于是 `chapter?.verticalTitle()` 被当成
 # 裸调用，拿去和同名的顶层 fun verticalTitle(String)（arity=1）配平，刷出必红假报 ARITY。
@@ -326,6 +335,14 @@ def parse_definitions(src: str) -> dict:
         index.setdefault(name, []).append({
             'arity': len(params), 'vararg': vararg, 'default': default,
             'receiver': '', 'kind': 'ctor',
+        })
+    for m in OBJECT_RE.finditer(src):
+        name = m.group('name')
+        if name in KEYWORDS:
+            continue
+        index.setdefault(name, []).append({
+            'arity': 0, 'vararg': False, 'default': False,
+            'receiver': '', 'kind': 'object',
         })
     return index
 
@@ -1109,6 +1126,57 @@ fun String.ext(x: Int): String = this + x
         print('[selftest] 放行样本（嵌套类/伴生成员外层 import）PASS 通路 OK')
     finally:
         shutil.rmtree(t9, ignore_errors=True)
+
+    # 放行样本十五（2026-11-30 回归锁）：core/src 内 interface 嵌套 data class，经外层 FQN
+    # import 到 app/src 使用 —— 定义索引覆盖 core 源集后不得再报 NODEF（HostState 误报回归）。
+    t25 = tempfile.mkdtemp(prefix='symbol-exist-selftest-')
+    try:
+        _kt(t25, 'core/src/main/java/io/legado/app/contract/SheetHostContract.kt',
+            'package io.legado.app.contract\n\n'
+            'interface SheetHostContract {\n'
+            '    data class HostState(\n'
+            '        val open: Boolean,\n'
+            '        val progress: Float,\n'
+            '        val closable: Boolean,\n'
+            '        val contentSlots: List<String>,\n'
+            '    )\n'
+            '}\n')
+        _kt(t25, 'app/src/main/java/io/legado/app/use/UseHost.kt',
+            'package io.legado.app.use\n\n'
+            'import io.legado.app.contract.SheetHostContract.HostState\n\n'
+            'fun call() = HostState(false, 0f, true, emptyList())\n')
+        rc, calls, pkgs, _st = analyze(t25)
+        assert rc == 0, f"core interface 嵌套 data class 外层 import 应 PASS，rc={rc}"
+        assert not calls and not pkgs, f"放行仓不应有 issues：{calls} {pkgs}"
+        print('[selftest] 放行样本（core interface 嵌套 data class，复刻 HostState 形态）PASS 通路 OK')
+    finally:
+        shutil.rmtree(t25, ignore_errors=True)
+
+    # 放行样本十六（2026-11-30 回归锁）：object / companion object 内嵌套 data class，
+    # 同样必须被识别为已定义，不得判 NODEF / PACKAGE。
+    t26 = tempfile.mkdtemp(prefix='symbol-exist-selftest-')
+    try:
+        _kt(t26, 'core/src/main/java/io/legado/app/contract/Holder.kt',
+            'package io.legado.app.contract\n\n'
+            'object Holder {\n'
+            '    data class Nested(val x: Int)\n'
+            '}\n\n'
+            'class C {\n'
+            '    companion object {\n'
+            '        data class Inner(val y: Int)\n'
+            '    }\n'
+            '}\n')
+        _kt(t26, 'app/src/main/java/io/legado/app/use/UseNested2.kt',
+            'package io.legado.app.use\n\n'
+            'import io.legado.app.contract.Holder.Nested\n'
+            'import io.legado.app.contract.C.Inner\n\n'
+            'fun call() = Nested(1).let { Inner(2) }\n')
+        rc, calls, pkgs, _st = analyze(t26)
+        assert rc == 0, f"object/companion 内嵌套 data class 应 PASS，rc={rc}"
+        assert not calls and not pkgs, f"放行仓不应有 issues：{calls} {pkgs}"
+        print('[selftest] 放行样本（object/companion 内嵌套 data class）PASS 通路 OK')
+    finally:
+        shutil.rmtree(t26, ignore_errors=True)
 
     # 放行样本五（N4 通路夹具三）：泛型接收者扩展 `fun <T> HashMap<String, T>.get(...)`，
     # EXT_DECL_RE 收不进泛型接收者，由声明位扫描器兜底；同包 import 必须放行，不得误判 PACKAGE。

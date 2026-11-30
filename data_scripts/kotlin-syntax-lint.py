@@ -219,6 +219,20 @@ Override Deprecated Suppress JvmInline OptIn ExperimentalStdlibApi'''.split())
 DECL_RE = re.compile(r'\b(?:class|object|interface|fun|val|var|typealias|enum\s+class|annotation\s+class)\s+([A-Z][A-Za-z0-9_]*)')
 USE_RE = re.compile(r'(?<![\w.])([A-Z][A-Za-z0-9_]{2,})')
 
+# 同包声明表 / 可见性表 / 全量兜底扫描覆盖的源集：app 与 core 的 main、test 都要收。
+# 为什么按完整包名建索引：core 包前缀 io.legado.app.core.*、app 包前缀 io.legado.app.ui.*，
+# 二者无同名包（实测 comm 交集为空），按包名字典 key 归并不会把跨源集同名符号并到一起。
+SOURCE_ROOTS = ['app/src', 'core/src']
+
+
+def _kt_files():
+    """跨源集收集 .kt（相对 CWD）；替代旧版只扫 app/src 的单源集 glob。"""
+    out = []
+    for rel in SOURCE_ROOTS:
+        out.extend(glob.glob(os.path.join(rel, '**/*.kt'), recursive=True))
+    return out
+
+
 _PKG = {}
 
 
@@ -226,7 +240,7 @@ def pkg_decls():
     """package -> 该包下声明过的顶层名集合（S8 判"同包可见"用）。"""
     if _PKG:
         return _PKG
-    for f in glob.glob('app/src/**/*.kt', recursive=True):
+    for f in _kt_files():
         try:
             src = open(f, encoding='utf-8', errors='ignore').read()
         except OSError:
@@ -321,7 +335,7 @@ def internal_types():
     """typeName -> 'internal'/'private'（全局收集，S7 判可见性传递用）。"""
     if _VIS:
         return _VIS
-    for f in glob.glob('app/src/**/*.kt', recursive=True):
+    for f in _kt_files():
         try:
             src = open(f, encoding='utf-8', errors='ignore').read()
         except OSError:
@@ -445,7 +459,8 @@ def check_import_package(path: str, pmap):
 
 def gen_tolerance():
     """从 HEAD 生成容忍集：跑同一套判据，把"无出处但存量如此"的名字收进 json。"""
-    files = [f for f in subprocess.run(['git', 'ls-tree', '-r', '--name-only', 'HEAD', '--', 'app/src'],
+    files = [f for f in subprocess.run(['git', 'ls-tree', '-r', '--name-only', 'HEAD', '--',
+                                        'app/src', 'core/src'],
                                        capture_output=True, text=True).stdout.split() if f.endswith('.kt')]
     with open(TOLERANCE, 'w', encoding='utf-8') as fh:
         fh.write('[]')  # 先清空：否则旧容忍集会把本应新收集的符号全吞掉（实测踩过）
@@ -462,8 +477,56 @@ def gen_tolerance():
     print('TOLERANCE: %d 个存量容忍符号写入 %s' % (len(tol), TOLERANCE))
 
 
+def selftest() -> int:
+    """双向自测（tempfile 迷你仓，判定走生产 check_symbol_origin，夹具自删）。
+
+    正例：core/src/main 声明的类型，core/src/test 同包裸用 —— 同包声明表扩到 core 后
+    必须收录，不得再判「无出处」（本次 O1 误报回归锁）。
+    反例：app 文件引用仓内根本不存在的大写符号 —— 必须仍判红，防止修成全部放行。
+    """
+    import shutil
+    import tempfile
+    old_cwd = os.getcwd()
+    t = tempfile.mkdtemp(prefix='kt-lint-selftest-')
+    try:
+        os.chdir(t)
+        os.makedirs('core/src/main/java/io/legado/app/core/demo', exist_ok=True)
+        os.makedirs('core/src/test/java/io/legado/app/core/demo', exist_ok=True)
+        open('core/src/main/java/io/legado/app/core/demo/CoreState.kt', 'w', encoding='utf-8').write(
+            'package io.legado.app.core.demo\n\n'
+            'data class CoreState(val x: Int)\n')
+        use = 'core/src/test/java/io/legado/app/core/demo/UseDemo.kt'
+        open(use, 'w', encoding='utf-8').write(
+            'package io.legado.app.core.demo\n\nfun demo() = CoreState(1)\n')
+        _PKG.clear()
+        _VIS.clear()
+        clean = strip_noise(open(use, encoding='utf-8').read())
+        errs = check_symbol_origin(use, clean)
+        assert not errs, 'core 同包跨文件声明不得误报，实得：%s' % errs
+        print('[selftest] 正例（core main/test 同包跨文件声明）不误报 OK')
+
+        os.makedirs('app/src/main/java/io/legado/app/use', exist_ok=True)
+        badf = 'app/src/main/java/io/legado/app/use/PhantomCall.kt'
+        open(badf, 'w', encoding='utf-8').write(
+            'package io.legado.app.use\n\nfun call() = PhantomWidget(1)\n')
+        _PKG.clear()
+        _VIS.clear()
+        clean2 = strip_noise(open(badf, encoding='utf-8').read())
+        errs2 = check_symbol_origin(badf, clean2)
+        assert any('PhantomWidget' in why for _, why in errs2), \
+            '真缺失符号必须判红，实得：%s' % errs2
+        print('[selftest] 反例（仓内不存在的符号）仍判红 OK：%s' % errs2[0][1])
+    finally:
+        os.chdir(old_cwd)
+        shutil.rmtree(t, ignore_errors=True)
+    print('[selftest] 夹具已自删，双向自测通过。')
+    return 0
+
+
 def main() -> int:
     args = sys.argv[1:]
+    if '--selftest' in args:
+        return selftest()
     if '--gen-tolerance' in args:
         gen_tolerance()
         return 0
@@ -478,7 +541,7 @@ def main() -> int:
             if path.endswith('.kt'):
                 files.append(path)
         if not files:
-            files = glob.glob('app/src/**/*.kt', recursive=True)
+            files = _kt_files()
     bad = 0
     pmap = load_pack_map()
     for f in files:
