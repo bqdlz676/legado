@@ -199,7 +199,7 @@ object SkyParams {
     /** Sheet 第三段 detent 90%（§五.7）。 */
     const val SHEET_DETENT_FRACTION_3: Float = 0.90f
 
-    /** Sheet 关闭阈值 0.12（§五.7）。 */
+    /** Sheet 关闭阈值，值 0.12f（§五.7）。隔离：与 ComponentPalette.kt:144 SHEET_LOW_OVERSHOOT 数值同为 0.12f 但域不同（星空层 Sheet vs 半屏 Sheet），禁混用；当前零生产消费，仅 SkyContractTest.kt:100 钉值；将来接线须先回规格 §五.7 确认语义（绝对阈值 / 相对余量）。 */
     const val SHEET_CLOSE_THRESHOLD_RATIO: Float = 0.12f
 
     // ─────────────────────────── §六 叠加层派生比率（token 解析归接线单）───────────────────────────
