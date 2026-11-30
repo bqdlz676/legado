@@ -210,7 +210,7 @@ class CrossingV1BaselineTest {
     }
 
     @Test
-    fun `基线-07 高地防御：守方战力 1.5 倍，攻方不胜且守方后撤`() {
+    fun `基线-07 高地防御：守方战力一倍半，攻方不胜且守方后撤`() {
         // 手算：effA=100，effD=10²×1.5=150，effSum=250，pool=4.0；
         // attackerLoss=4×150/250=2.4，defenderLoss=4×100/250=1.6；
         // effA<effD 攻方不胜；defenderLoss(1.6)≤attackerLoss(2.4) → 守方后撤。
