@@ -101,10 +101,22 @@ def check(path, props):
 
 
 def files_from_args(args):
+    """本轮改动的 .kt 文件；显式传参时原样返回。
+
+    git 不可用/退出码非零时返回 None：异常空集不许吞成"无改动"，由 main() 按 ENV rc=3 判红。
+    git 成功、工作区确无 .kt 改动时退回全量 glob（既有口径，保持原 PASS 通路不变）。"""
     if args:
         return args
-    out = subprocess.run(['git', '-c', 'core.quotepath=false', 'status', '--porcelain', '-uno'],
-                         cwd=ROOT, capture_output=True, text=True).stdout
+    try:
+        proc = subprocess.run(['git', '-c', 'core.quotepath=false', 'status', '--porcelain', '-uno'],
+                              cwd=ROOT, capture_output=True, text=True)
+    except Exception:
+        # git 未安装/不可执行（FileNotFoundError/PermissionError 等）：兜住异常返回 None，交 main() 判 ENV rc=3。
+        return None
+    if proc.returncode != 0:
+        # git 退出码非零：拿不到改动面，验不了；不许按"无改动"静默回退全量 glob 兜底放行。
+        return None
+    out = proc.stdout
     fs = []
     for row in out.splitlines():
         p = row[3:].strip().strip('"')
@@ -122,6 +134,11 @@ def main() -> int:
     props = load_props()
     bad = 0
     fs = files_from_args(args)
+    if fs is None:
+        # ENV（rc=3）：git status 失败属环境/输入错误——拿不到改动范围，验不了；
+        # 不能在空集上判 PASS，也不许按全量 glob 兜底放行。
+        print('READONLY-SETTER: FAIL（git status 执行失败，无法判定改动范围）')
+        return 3
     for f in fs:
         for ln, why in check(f, props):
             print('FAIL %s:%d %s' % (os.path.relpath(f, ROOT), ln, why))

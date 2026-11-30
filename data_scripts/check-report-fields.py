@@ -32,19 +32,34 @@ def only_backfill(path):
     为什么放行：Q-199/200 这类存量补录会触碰 87 份老报告头部，老报告成文早于
     锚点卡/证据三件套规则，拿新规回头判死它们等于让补录永远推不上去。判据要严：
     必须是 +N/-0（纯插入）且每行都含「回执补录」或「回执缺失（规则上线前交付」。
-    """
-    out = subprocess.run(["git", "diff", "--numstat", "--", path], cwd=ROOT,
-                         capture_output=True, text=True,
-                         env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"}).stdout.strip()
+
+    git 不可用/退出码非零时返回 None：异常空集不许吞成"非补录"，由 changed_reports()
+    向上传 None，main() 按 ENV rc=3 判红。"""
+    try:
+        num = subprocess.run(["git", "diff", "--numstat", "--", path], cwd=ROOT,
+                             capture_output=True, text=True,
+                             env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+    except Exception:
+        # git 未安装/不可执行（FileNotFoundError/PermissionError 等）：兜住异常返回 None，交上层判 ENV rc=3。
+        return None
+    if num.returncode != 0:
+        # git 退出码非零：取不到 numstat，判据通道断裂；不许按"非补录"并入正常检查通路。
+        return None
+    out = num.stdout.strip()
     if not out:
         return False
     added, deleted = out.split("\t")[:2]
     if deleted != "0":
         return False
-    diff = subprocess.run(["git", "diff", "-U0", "--", path], cwd=ROOT,
-                          capture_output=True, text=True,
-                          env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"}).stdout
-    ins = [l[1:].strip() for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++")]
+    try:
+        diff = subprocess.run(["git", "diff", "-U0", "--", path], cwd=ROOT,
+                              capture_output=True, text=True,
+                              env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+    except Exception:
+        return None
+    if diff.returncode != 0:
+        return None
+    ins = [l[1:].strip() for l in diff.stdout.splitlines() if l.startswith("+") and not l.startswith("+++")]
     ins = [l for l in ins if l]
     return bool(ins) and all(("回执补录" in l) or ("回执缺失" in l and "留档" in l) for l in ins)
 
@@ -99,7 +114,14 @@ def changed_reports():
         p = os.path.normpath(p.replace("\\", "/")) if p else p
         if is_fixture(p):
             continue
-        if re.match(r"docs/(修复|验收|组装|分析|实现)-.*\.md$", p) and not only_backfill(p):
+        if not re.match(r"docs/(修复|验收|组装|分析|实现)-.*\.md$", p):
+            continue
+        bf = only_backfill(p)
+        if bf is None:
+            # ENV（rc=3）：该路径的 git diff 通道断裂，补录谓词验不了；
+            # 不许把 None 当 False 并入正常检查通路，向上传 None 交 main() 判 ENV。
+            return None
+        if not bf:
             paths.append(p)
     return paths
 
