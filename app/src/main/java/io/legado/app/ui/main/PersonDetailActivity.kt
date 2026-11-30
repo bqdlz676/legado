@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import io.legado.app.R
+import io.legado.app.data.appDb
 import io.legado.app.help.ChineseDict
 import io.legado.app.help.HanConv
 import io.legado.app.help.bubble.PersonProfileWiring
@@ -147,7 +148,7 @@ class PersonDetailActivity : AppCompatActivity() {
 
         // 事迹 / 小传 / 谱系 / 出处：D2 冻结字段里有、旧页没位置展示，
         // 动态插到「出场段落」之前，不改动布局 XML；字段无载则整行省略。
-        prof?.let { insertProfileNotes(it) }
+        prof?.let { insertProfileNotes(it, name) }
 
         // 出场摘要行（Q-770）：档案信息区，排在档案说明之后、同名分组块之前；零记录也占一行兜底。
         insertAppearanceSummary(name)
@@ -194,14 +195,50 @@ class PersonDetailActivity : AppCompatActivity() {
         root.addView(row, pos)
     }
 
-    /** 在出场段落列表之前插入档案说明行；无载字段不占行。 */
-    private fun insertProfileNotes(prof: PersonProfile) {
+    /**
+     * 在出场段落列表之前插入档案说明行；无载字段不占行。
+     * 规格切片-11 §5.2 ④：本名 / 字 / 号 / 封号 / 生卒 / 谱系 顺序；身份行（本名 / 字号 / 封号 / 生卒 / 别名）
+     * 排在既有事迹 / 小传 / 谱系 / 出处之前，标签均两字与既有档案行对齐。
+     *
+     * @param titleToken 页面标题展示的入口称呼（Intent 透传的 name）；本名与之相同则省略本名行，避免标题与档案区重复同一称呼。
+     */
+    private fun insertProfileNotes(prof: PersonProfile, titleToken: String) {
         // 缺控件即放弃本节：findViewById 落空（XML 结构变动）时早退，不裸取 .parent 触发 NPE，与其余 helper 空判口径统一。
         val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
         val root = appearBox.parent as? LinearLayout ?: return
         var pos = root.indexOfChild(appearBox)
 
-        val notes = listOf(
+        // 身份行先于事迹 / 小传 / 谱系 / 出处入列；空值一律不入列，不留空行或占位符。
+        val identityRows = buildList {
+            // 本名：标题行已展示入口称呼；若经别名 / 字 / 号点入、归并后本名与标题不同，才补本名行便于核对身份；相同则省略，避免重复同一行。
+            prof.name.takeIf { it.isNotBlank() && it != titleToken }?.let { add("本名" to it) }
+            // 字 / 号合并为「字号」一行：标签与既有两字标签（事迹 / 小传…）对齐；二者皆空则整行省略，不拆出单字标签。
+            val ziHao = listOfNotNull(
+                prof.courtesyName?.takeIf { it.isNotBlank() },
+                prof.styleName?.takeIf { it.isNotBlank() }
+            )
+            if (ziHao.isNotEmpty()) add("字号" to ziHao.joinToString(" · "))
+            // 封号：多封号顿号分隔；空条目先过滤，避免出现空段或连续顿号。
+            val sealTitles = prof.titles.filter { it.isNotBlank() }
+            if (sealTitles.isNotEmpty()) add("封号" to sealTitles.joinToString("、"))
+            // 生卒：古籍人物往往只存生年或卒年其一，单边无载用「—」占位空缺侧（仅生年 `公元 123—`，仅卒年 `公元 —167`），
+            // 不猜约数；两侧皆无则省略本行。负数年份为公元前，按「前 N」书写；0 不做公元前折算，原样显示。
+            val birth = prof.birthYear
+            val death = prof.deathYear
+            val noteYear: (Int) -> String = { y -> if (y < 0) "前 ${-y}" else "$y" }
+            val lifeNote = when {
+                birth != null && death != null -> "公元 ${noteYear(birth)}—${noteYear(death)}"
+                birth != null -> "公元 ${noteYear(birth)}—"
+                death != null -> "公元 —${noteYear(death)}"
+                else -> null
+            }
+            lifeNote?.let { add("生卒" to it) }
+            // 别名：归并后与本名重复的别称剔除，非空才出列；避免与本名行 / 标题重复造成噪音。
+            val extraAliases = prof.aliases.filter { it.isNotBlank() && it != prof.name }
+            if (extraAliases.isNotEmpty()) add("别名" to extraAliases.joinToString("、"))
+        }
+
+        val notes = identityRows + listOf(
             "事迹" to prof.notableEvent,
             "小传" to prof.biography,
             "谱系" to prof.lineage.joinToString("、"),
@@ -249,35 +286,43 @@ class PersonDetailActivity : AppCompatActivity() {
             return
         }
 
-        // 最近一条：order（章序号）最大者；同 order 取 eventTime 后者。eventTime 为纪年标签字符串，
-        // 无解析型时间戳时以字符串序作代理比较，空值沉底，不编时间先后。
-        val latest = scoped.maxWithOrNull(
-            compareByDescending<AppearanceRecord> { it.order }
-                .thenByDescending { it.eventTime ?: "" }
-        ) ?: return
+        // 口径 A（本书有记录）才在本书内按 order 取最近一条；order 是各书自有的章序号，跨书不可比（Q-824）。
+        val latest = if (useBookScope) {
+            scoped.maxWithOrNull(
+                compareByDescending<AppearanceRecord> { it.order }
+                    .thenByDescending { it.eventTime ?: "" }
+            )
+        } else null
 
-        // 章节标题复用 PersonDirectory.chapterTitleOf 归一口径（入桶/落盘/回填同一份兜底，负序钳到 1）；读侧不另写兜底串，避免双源漂移。
-        val chapterLabel = PersonDirectory.chapterTitleOf(latest)
-        // 口径 B 为跨书全库聚合，前缀用「全库」；禁止把别书出场记到「本书」名下（Q-784 O-2）。
-        val scopeLabel = if (useBookScope) "本书" else "全库"
-        // 可跳转才在行尾加轻量字符箭头「›」；不可跳转无箭头，避免假装能点（Q-784 O-1 观感）。
-        val jumpable = latest.bookId.isNotBlank()
+        // 口径 B（本书无记录 / 无在读书）：跨书 order 不可比，不再挑单一「最近第 X 章」冒充本书进度；只按书聚合计数，无单一可跳目标（Q-824）。
+        if (!useBookScope) {
+            // 覆盖键 bookId+chapterId 每人每章一条；distinct bookId 即涉及书数，空 id 不计入书分组。
+            val bookCount = scoped.map { it.bookId }.filter { it.isNotBlank() }.distinct().size
+            val text = if (bookCount > 0) "全书出现 ${scoped.size} 章，分布于 $bookCount 本书" else "全书出现 ${scoped.size} 章"
+            val line = infoLine(text, singleLine = true)
+            line.tag = TAG_DYNAMIC
+            line.contentDescription = text
+            root.addView(line, pos)
+            return
+        }
+
+        val latestRecord = latest ?: return
+        // 章节标题复用 chapterTitleOf 归一口径（负序钳 1）；覆盖键每人每章一条，size 即章数，文案用「章」不用「次」（Q-824）。
+        val chapterLabel = PersonDirectory.chapterTitleOf(latestRecord)
+        val jumpable = latestRecord.bookId.isNotBlank()
         val arrow = if (jumpable) " ›" else ""
-        // 摘要行可能超长：单行 END 省略不换行撑高；字号/颜色/行距沿用 infoLine 既有档案行常量，不新造样式数字（Q-784 观感）。
-        val line = infoLine("${scopeLabel}出场 ${scoped.size} 次 · 最近：$chapterLabel$arrow", singleLine = true)
-        // 打统一动态 tag：摘要行随重建清旧按 tag 移除，不叠加（Q-801）。
+        val line = infoLine("本书出现 ${scoped.size} 章 · 最近：$chapterLabel$arrow", singleLine = true)
         line.tag = TAG_DYNAMIC
-        // TalkBack：可跳转明确说「查看该书该章」；不可跳转如实说「无可跳转章节」，不靠视觉箭头猜（Q-784 O-1）。
         line.contentDescription = if (jumpable) "查看该书该章" else "无可跳转章节"
 
-        // 跳转：InkReadActivity 吃 bookUrl extra；order 作章序号 index，chapterPos 无载置 0（章首定位）。
-        // bookId 空白说明记录不可回书，不挂监听退化为不可点击；startActivity 异常包 runCatching 不崩。
+        // 跳转必须用该条记录自己的 bookId 作 bookUrl，逐字取行内字段，防止跨书时错用当前书 url（Q-824）；
+        // bookId 空白不可回书，不挂监听；startActivity 异常包 runCatching 不崩。
         if (jumpable) {
             line.setOnClickListener {
                 runCatching {
                     val intent = Intent(this, InkReadActivity::class.java)
-                        .putExtra("bookUrl", latest.bookId)
-                        .putExtra("index", latest.order)
+                        .putExtra("bookUrl", latestRecord.bookId)
+                        .putExtra("index", latestRecord.order)
                         .putExtra("chapterPos", 0)
                     startActivity(intent)
                 }
@@ -308,15 +353,15 @@ class PersonDetailActivity : AppCompatActivity() {
 
         // 口径 B 兜底：本书无来源时，各书 order 序列互不可比（N-1），不再分桶压条。
         // 为什么只按当前书分桶：跨书章序压到同一横轴，会把别书章节位置误读成本书进度，观感失真比缺一条更糟；
-        // 故节奏条省略，只留一句说明文字交代全库次数，不画空槽占行；摘要行已列全库次数与最近章节，此处不重复。
+        // 故节奏条省略，只留一句说明文字交代全库章数，不画空槽占行；摘要行已列全库章数与分布书数，此处不重复。
         if (!useBookScope) {
             // 全库也零记录：摘要行已有「暂无出场记录」兜底，节奏块不重复占行（与最近出场同一零记录口径）。
             if (records.isEmpty()) return
             // 文案对齐摘要行 Q-784 口径：当前书可定位才标「本书」；无在读书不挂「本书」字样，避免跨书错标。
             val hint = if (currentBookUrl != null) {
-                "本书暂无出场，全书 ${records.size} 次"
+                "本书暂无出场，全书 ${records.size} 章"
             } else {
-                "全书出场 ${records.size} 次，暂不展示章节分布"
+                "全书出现 ${records.size} 章，暂不展示章节分布"
             }
             val line = infoLine(hint)
             line.tag = TAG_DYNAMIC
@@ -418,10 +463,17 @@ class PersonDetailActivity : AppCompatActivity() {
         // 零记录整块不渲染：摘要行已有「暂无出场记录」兜底，本块不重复占行；旧块已由入口清旧移除，不残留。
         if (scoped.isEmpty()) return
 
-        // 排序：order（章序号）降序；同 order 取 eventTime 后者；eventTime 为纪年标签字符串，无解析型时间戳时以字符串序作代理比较，空值沉底，不编先后。
+        // 排序分两支（Q-824）：A 口径本书内 order 降序、同序 eventTime 后者；B 口径跨书 order 不可比，
+        // 先按 bookId 分组稳定排序、同书内再 order 降序——单按 order 会把别书章号混入本书序列，跳章跳错书。
         val recent = scoped.sortedWith(
-            compareByDescending<AppearanceRecord> { it.order }
-                .thenByDescending { it.eventTime ?: "" }
+            if (useBookScope) {
+                compareByDescending<AppearanceRecord> { it.order }
+                    .thenByDescending { it.eventTime ?: "" }
+            } else {
+                compareBy<AppearanceRecord> { it.bookId }
+                    .thenByDescending { it.order }
+                    .thenByDescending { it.eventTime ?: "" }
+            }
         ).take(RECENT_LIMIT)
         if (recent.isEmpty()) return
 
@@ -434,14 +486,21 @@ class PersonDetailActivity : AppCompatActivity() {
         for (record in recent) {
             // 章节标题走 chapterTitleOf 归一口径（空标题兜底「第N章」、负序钳 1）；读侧不另写兜底串，避免双源漂移。
             val chapterLabel = PersonDirectory.chapterTitleOf(record)
+            // B 口径跨书：行首带书名《…》，否则同章号在不同书之间无法辨认；A 口径全为本书，不加书名前缀，沿用既有行式。
+            val bookPrefix = if (useBookScope) "" else "《${bookLabelOf(record.bookId)}》"
             // 行摘要为空时只显示章节；非空以「·」分隔，与既有档案行分隔符口径一致。
             val summary = record.line.takeIf { it.isNotBlank() }
-            val text = if (summary != null) "$chapterLabel · $summary" else chapterLabel
+            val text = when {
+                bookPrefix.isEmpty() && summary != null -> "$chapterLabel · $summary"
+                bookPrefix.isEmpty() -> chapterLabel
+                summary != null -> "$bookPrefix$chapterLabel · $summary"
+                else -> "$bookPrefix$chapterLabel"
+            }
             // 明细行复用 infoLine 既有档案行常量，单行 END 省略不换行撑高；不新造字号 / 颜色 / 行距 / padding 数字。
             val line = infoLine(text, singleLine = true)
             line.tag = TAG_DYNAMIC
 
-            // 跳转与摘要行逐字一致：bookUrl + index(order) + chapterPos=0；bookId 空白不挂监听，不可点击。
+            // 跳转与摘要行同一通道；跨书必须用该行自己的 bookId 作 bookUrl，不许套用当前在读书 url（Q-824）；bookId 空白不挂监听。
             val jumpable = record.bookId.isNotBlank()
             // TalkBack 沿用摘要行两分支语义：可跳转明确说「查看该书该章」；不可跳转如实说「无可跳转章节」。
             line.contentDescription = if (jumpable) "查看该书该章" else "无可跳转章节"
@@ -624,6 +683,13 @@ class PersonDetailActivity : AppCompatActivity() {
         val b = fmtYear(birth)
         val d = fmtYear(death)
         return if (birth != null && death != null) "$b — $d（${death - birth}岁）" else "$b — $d"
+    }
+
+    /** B 口径跨书行首书名解析（Q-824）：记录只存 bookId 不存书名，故查书架库；查无 / 空白用 bookId 尾 6 位兜底，不猜书名。 */
+    private fun bookLabelOf(bookId: String): String {
+        if (bookId.isBlank()) return "佚名书"
+        val name = runCatching { appDb.bookDao.getBook(bookId)?.name }.getOrNull().orEmpty()
+        return name.takeIf { it.isNotBlank() } ?: "书#${bookId.takeLast(6)}"
     }
 
     private fun fmtYear(y: Int?): String =
