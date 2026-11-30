@@ -221,7 +221,9 @@ interface ScheduleContract {
             is ScheduleRule.Weekly -> Weekday.fromIso(date.dayOfWeek.value) in rule.weekdays
             is ScheduleRule.Interval -> {
                 val elapsed = ChronoUnit.DAYS.between(unit.startDate, date)
-                elapsed >= 0 && elapsed % rule.days == 0
+                // ChronoUnit.DAYS.between 返回 Long；rule.days 是 Int，取余后仍是 Long，
+                // 右操作数必须写 0L —— Kotlin 不允许 Long == Int（CI run 46443591525 的 ScheduleContract.kt:224 编译错）。
+                elapsed >= 0 && elapsed % rule.days == 0L
             }
         }
     }
