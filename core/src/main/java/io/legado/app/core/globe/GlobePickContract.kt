@@ -140,13 +140,16 @@ object GlobePickContract {
         touchY: Float,
     ): Pair<Int, GlobePickCandidate> = when (mode) {
         // NEAREST：距离平方最小；并列取索引靠前（严格小于才替换，结果确定可复测）。
-        GlobePickMode.NEAREST -> within.minBy { (index, c) ->
-            // 距离为主键，索引为并列次序键；元组比较先距离后索引。
-            distSq(touchX, touchY, c) to index
-        }
+        // minWith 收 Comparator；compareBy 两级选择键均为 Comparable（Float / Int），
+        // 不再把 Pair 当选择键（Pair 非 Comparable，旧选择算子类型推断失败）。
+        GlobePickMode.NEAREST -> within.minWith(
+            compareBy({ distSq(touchX, touchY, it.second) }, { it.first })
+        )
 
         // TOPMOST：rank 最大；并列取索引靠后（后列为准）。
-        GlobePickMode.TOPMOST -> within.maxBy { (index, c) -> c.rank to index }
+        GlobePickMode.TOPMOST -> within.maxWith(
+            compareBy({ it.second.rank }, { it.first })
+        )
     }
 
     private fun distSq(touchX: Float, touchY: Float, c: GlobePickCandidate): Float {
