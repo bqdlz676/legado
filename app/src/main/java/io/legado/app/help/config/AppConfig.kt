@@ -842,6 +842,15 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
         get() = appCtx.getPrefInt(PreferKey.audioSkipCloseCredits, 0)
         set(value) = appCtx.putPrefInt(PreferKey.audioSkipCloseCredits, value.coerceAtLeast(0))
 
+    /**
+     * D26 推演 BGM 三态持久化：0=ON 开（默认）/ 1=LOW 低音量 / 2=OFF 关。
+     * 枚举映射在 BGM 控制器层收口（docs/路线-D26-推演BGM.md:125）；
+     * 三态口径见 docs/落文-规格切片/切片-22-推演BGM.md:70。
+     */
+    var bgmSwitch: Int
+        get() = appCtx.getPrefInt(PreferKey.bgmSwitch, 0)
+        set(value) = appCtx.putPrefInt(PreferKey.bgmSwitch, value.coerceIn(0, 2))
+
     var audioCacheTreeUri: String?
         get() = appCtx.getPrefString(PreferKey.audioCacheTreeUri)
         set(value) {

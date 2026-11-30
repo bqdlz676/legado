@@ -224,6 +224,7 @@ object PreferKey {
     const val webServiceWakeLock = "webServiceWakeLock"
     const val audioPlayWakeLock = "audioPlayWakeLock"
     const val readAloudWakeLock = "readAloudWakeLock"
+    const val bgmSwitch = "bgmSwitch"
     const val showLastUpdateTime = "showLastUpdateTime"
     const val showSearchReadRecord = "showSearchReadRecord"
     const val contentSearchScope = "contentSearchScope"
