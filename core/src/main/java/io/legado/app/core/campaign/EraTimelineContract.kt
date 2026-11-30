@@ -170,7 +170,9 @@ object EraTimelineReducer : EraTimelineContract {
             year = snapped,
             granularity = granularity,
             degraded = degraded,
-            fallbackYear = fallback,
+            // 兜底年份只在降级时有意义：有直接数据时最近已知年就是自身，若照填会让调用方
+            // 把「无兜底」误读成「兜底到当年」，KDoc 口径为 null = 无兜底。
+            fallbackYear = if (degraded) fallback else null,
         )
     }
 }

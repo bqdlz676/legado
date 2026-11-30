@@ -64,6 +64,7 @@ class TextNormalizerTest {
         // 红点：DefaultTextNormalizer 若未实现 TextNormalizer 接口（类型不兼容），编译即红；
         // 实现类若换了归一规则，经接口引用调用的结果与真实行为不符，本用例红。
         val viaInterface: TextNormalizer = DefaultTextNormalizer()
-        assertEquals("案上无书", viaInterface.normalize(" 案上 无书 "))
+        // 期望值按接口 KDoc 口径：连续空白折叠为单个空格、去首尾空白，中间原有单空格保留。
+        assertEquals("案上 无书", viaInterface.normalize(" 案上 无书 "))
     }
 }

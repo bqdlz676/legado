@@ -52,9 +52,9 @@ class ShelfReducerTest {
         // 断言①：切排序后锚点按书 id 恢复到新位置，不留在旧索引上。
         // LAST_READ 次序：b(900) > c(500) > a(100)；锚点 index=0 指向 b。
         val books = listOf(
-            entry("a", title = "Alpha", lastReadTime = 100L),
             entry("b", title = "Bravo", lastReadTime = 900L),
             entry("c", title = "Charlie", lastReadTime = 500L),
+            entry("a", title = "Alpha", lastReadTime = 100L),
         )
         val old = state(books, anchor = ShelfAnchor(0, 12))
         val next = ShelfReducer.reduce(old, ShelfAction.SetOrderKey(ShelfOrderKey.TITLE))

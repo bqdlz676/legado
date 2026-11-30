@@ -41,7 +41,7 @@ class EraTimelineContractTest {
         // 边界夹取：落点早于战役下界，回收到 startYear，不出现区间外年份。
         val next = EraTimelineReducer.reduce(state(), EraAction.Seek(1900))
         assertEquals("越界早年夹取下界", 1925, next.year)
-        assertFalse("夹取后落在数据区间内", next.degraded)
+        assertTrue("夹取后落区间内但仍无该年数据，标降级", next.degraded)
     }
 
     @Test
