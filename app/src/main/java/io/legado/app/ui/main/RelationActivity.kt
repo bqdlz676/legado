@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.ComposeView
 import io.legado.app.help.ChineseDict
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.coroutine.Coroutine
+import io.legado.app.help.person.AppearanceRecord
+import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.graph.Appearance
 import io.legado.app.help.person.graph.Edge
@@ -61,6 +63,12 @@ class RelationActivity : AppCompatActivity() {
 
     /** 整本 / 本章范围：沿用现役口径，默认整本；范围切换控件待 Compose 链路后续单补。 */
     private var scopeAll = true
+
+    /** 共现兜底图（Q-796）节点上限：有出场记录人物按出场条数降序截断，超量不收进画布。 */
+    private const val FALLBACK_MAX_NODES = 40
+
+    /** 共现兜底图（Q-796）边数上限：按共现章数权重降序截断，防力导向图边数爆炸拖慢布局。 */
+    private const val FALLBACK_MAX_EDGES = 120
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -135,8 +143,15 @@ class RelationActivity : AppCompatActivity() {
                 writeGraphCache(key, toJson(enriched))
                 enriched
             }
-            lastGraph = graph
-            if (graph.nodes.isEmpty()) {
+            // Q-796 兜底：缓存 JSON / 抽取链路都出空图时，用整本出场表自建共现图；
+            // 原两条路径优先级不变（缓存 JSON > 抽取器），本兜底只在节点为空时最后介入，不回写缓存、不改原装配口径。
+            val assembled = if (graph.nodes.isEmpty()) {
+                buildGraphFromAppearances(book.name)?.let { enrichGraph(it) } ?: graph
+            } else {
+                graph
+            }
+            lastGraph = assembled
+            if (assembled.nodes.isEmpty()) {
                 onUi {
                     Toast.makeText(
                         this@RelationActivity,
@@ -149,7 +164,7 @@ class RelationActivity : AppCompatActivity() {
             }
             onUi {
                 // 一层切片：当前人 + 直连一层；超 60 人按共现权重截断（规则见 RelationLayerSelect）。
-                viewState = RelationLayerSelect.select(graph, centerName)
+                viewState = RelationLayerSelect.select(assembled, centerName)
             }
         }.onError {
             it.printOnDebug()
@@ -212,6 +227,68 @@ class RelationActivity : AppCompatActivity() {
             lifeSpan = if (span != "生卒无载") span else node.lifeSpan,
             aliases = calls.ifEmpty { node.aliases },
         )
+    }
+
+    /**
+     * 出场表兜底装配（Q-796）：JSON 缓存与抽取链路均出空图时，用整本出场表自建共现图。
+     * 只读出场表：节点 = 有出场记录的在册人物（出场条数降序取前 [FALLBACK_MAX_NODES]）；
+     * 边 = 共现章数 ≥1 的直连对（权重 = 共现章数，降序取前 [FALLBACK_MAX_EDGES]）。
+     * 不写出场表、不写图谱缓存；档案富化仍交既有 [enrichGraph]。返回 null 表示出场表无可建图人物。
+     */
+    private fun buildGraphFromAppearances(bookName: String): Graph? {
+        // 出场登记只收档案命中的 personId（扫描器未命中即跳过），故遍历在册档案核对出场记录即可覆盖全表，无需在档案侧新增枚举入口。
+        val persons = PersonDirectory.allRecords().map { profile ->
+            val records = runCatching { PersonDirectory.appearancesOf(profile.personId) }
+                .getOrElse { emptyList() }
+            profile to records
+        }.filter { it.second.isNotEmpty() }
+        // 出场表为空：返回 null 交回既有空态文案，不新增空白态、不造占位节点。
+        if (persons.isEmpty()) return null
+        // 节点按出场条数降序截断；同数按 personId 升序定序，结果不依赖 Map 遍历序。
+        val kept = persons
+            .sortedWith(
+                compareByDescending<Pair<PersonProfile, List<AppearanceRecord>>> { it.second.size }
+                    .thenBy { it.first.personId },
+            )
+            .take(FALLBACK_MAX_NODES)
+        val nodeById = kept.associate { (profile, records) ->
+            // 档案本名缺失时用 personId 尾 6 位兜底，不猜名、不补约字；短 id takeLast(6) 自然取全串。
+            val name = profile.name.takeIf { it.isNotBlank() }
+                ?: "人物#${profile.personId.takeLast(6)}"
+            val appearances = records.take(2).map { Appearance(it.chapterTitle, it.line) }
+            profile.personId to Node(
+                id = profile.personId,
+                name = name,
+                faction = "",
+                count = records.size,
+                appearances = appearances,
+            )
+        }
+        // 共现边：对每个保留人物查同章同现；端点不在保留节点集内的边丢弃，避免悬空端点。
+        val edgeSeen = HashSet<String>()
+        val edges = ArrayList<Edge>()
+        for ((profile, _) in kept) {
+            val co = runCatching { PersonDirectory.coAppearedPersonIds(profile.personId, FALLBACK_MAX_NODES) }
+                .getOrElse { emptyList() }
+            for ((otherId, chapters) in co) {
+                // 共现章数 ≥1 才成边；共现查询按非空章集返回，此处为兜底口径再挡一道 0 章。
+                if (chapters < 1) continue
+                if (otherId !in nodeById) continue
+                // 无向边去重：两人互查各返回一次，按键序拼接的键只留一条，不画双向重边。
+                val key = if (profile.personId < otherId) "${profile.personId}::$otherId" else "$otherId::${profile.personId}"
+                if (!edgeSeen.add(key)) continue
+                edges.add(Edge(profile.personId, otherId, chapters, "同现", emptyList()))
+            }
+        }
+        // 边按权重（共现章数）降序截断；同权按 source/target 升序定序，结果确定。
+        val sortedEdges = edges
+            .sortedWith(
+                compareByDescending<Edge> { it.weight }
+                    .thenBy { it.source }
+                    .thenBy { it.target },
+            )
+            .take(FALLBACK_MAX_EDGES)
+        return Graph(nodeById.values.toList(), sortedEdges, bookName)
     }
 
     /** 生卒年格式化：公元前用「前 N」，生卒双全都算岁数；无载标「?」。 */
