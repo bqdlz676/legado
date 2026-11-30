@@ -32,13 +32,30 @@ def git(root, *args):
                           capture_output=True, text=True)
 
 
+def _base_ref(root):
+    """取「真正的未上云基线」：优先 origin/<当前分支>，拿不到才退回 origin/main。
+
+    为什么改（2026-11-30，实测假红 44 份）：原实现写死 origin/main。本队在长寿命 wip 分支上
+    干活，`origin/main..HEAD` 积累了整条分支的全部历史提交，一次「主控修订必读」就让 44 份
+    早已推送、当时合规的历史报告因指纹过期集体判红——这不是严格，是判据对象取错：
+    「还没上云」应以当前分支的远端引用为准，与本队实际干活的分支绑死（同 W-02 条）。
+    """
+    cur = git(root, 'rev-parse', '--abbrev-ref', 'HEAD').stdout.strip()
+    if cur and cur != 'HEAD':
+        ref = 'origin/%s' % cur
+        if git(root, 'rev-parse', '--verify', ref).returncode == 0:
+            return ref
+    return 'origin/main'
+
+
 def candidate_reports(root):
     """已提交未推送 ∪ 工作区改动的报告类 md。"""
     out = set()
-    base = git(root, 'rev-parse', '--verify', 'origin/main')
+    base_ref = _base_ref(root)
+    base = git(root, 'rev-parse', '--verify', base_ref)
     if base.returncode == 0:
         # 只判"本轮新增"的报告：存量件在各自那一轮已判过，重复判会让一次编码修复把历史件全拖进来。
-        for line in git(root, 'diff', '--diff-filter=A', '--name-only', 'origin/main..HEAD').stdout.splitlines():
+        for line in git(root, 'diff', '--diff-filter=A', '--name-only', '%s..HEAD' % base_ref).stdout.splitlines():
             if REPORT_RE.match(line.strip()):
                 out.add(line.strip())
     else:
