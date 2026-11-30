@@ -87,7 +87,9 @@ class RssSourceEditLayoutTest {
 
     @Test
     fun `long text stays out of the inline editor`() {
-        val adapter = File(repositoryRoot, ADAPTER_PATH).readText()
+        val adapter = File(repositoryRoot, ADAPTER_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val activity = File(repositoryRoot, ACTIVITY_PATH).readText()
         val refresh = activity.section(
             "private fun refreshEditedEntity(",

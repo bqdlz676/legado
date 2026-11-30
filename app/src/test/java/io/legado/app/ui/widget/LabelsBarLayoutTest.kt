@@ -44,7 +44,9 @@ class LabelsBarLayoutTest {
         val source = File(
             repositoryRoot,
             "app/src/main/java/io/legado/app/ui/widget/LabelsBar.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
         assertTrue(source.contains(": FlexboxLayout(context, attrs)"))
         assertTrue(source.contains("FlexboxLayout.LayoutParams("))

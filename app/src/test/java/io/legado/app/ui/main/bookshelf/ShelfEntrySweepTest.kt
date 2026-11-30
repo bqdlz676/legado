@@ -152,7 +152,9 @@ class ShelfEntrySweepTest {
         val shell = File(javaRoot, "io/legado/app/ui/main/search/InkSearchActivity.kt")
         assertFalse("独立搜索壳文件应已删除", shell.isFile)
 
-        val manifest = manifestFile.readText()
+        val manifest = manifestFile.readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertFalse("Manifest 不应再注册 InkSearchActivity",
             manifest.contains(".ui.main.search.InkSearchActivity"))
     }
@@ -166,7 +168,9 @@ class ShelfEntrySweepTest {
         assertFalse("分享入口不应再启动独立搜索壳",
             receiver.contains("InkSearchActivity"))
 
-        val manifest = manifestFile.readText()
+        val manifest = manifestFile.readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val receiverBlock = manifest.substringAfter(".receiver.SharedReceiverActivity")
             .substringBefore("</activity>")
         assertTrue("分享 Activity 必须保持 exported=true 承接系统入口",

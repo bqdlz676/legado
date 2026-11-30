@@ -154,7 +154,9 @@ class SearchContractTest {
 
     @Test
     fun `standalone search activity removed from manifest and old entry stays gone`() {
-        val manifest = manifestFile().readText()
+        val manifest = manifestFile().readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         // D25 清剿：独立搜索壳 InkSearchActivity 已从 Manifest 摘除，搜索只走书架浮层。
         assertFalse(manifest.contains(".ui.main.search.InkSearchActivity"))
         assertFalse(manifest.contains(".ui.book.search.SearchActivity"))

@@ -12,14 +12,18 @@ class SourceImmersiveBackgroundTest {
 
     @Test
     fun sourceEditorsMatchTitleBarTransparency() {
-        val titleBar = projectFile("src/main/java/io/legado/app/ui/widget/TitleBar.kt").readText()
+        val titleBar = projectFile("src/main/java/io/legado/app/ui/widget/TitleBar.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(titleBar.contains("if (AppConfig.isEInkMode)"))
         assertTrue(titleBar.contains("else if (!opaque && context.transparentNavBar)"))
 
         // RSS 编辑仍是旧 ViewBinding 壳：标题栏 / 字段导航条按透明状态栏口径取色。
         val rssEdit = projectFile(
             "src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(rssEdit.contains("transparentNavBar && !AppConfig.isEInkMode"))
         assertTrue(rssEdit.contains("listOf(binding.tabLayout, binding.fieldNav)"))
         assertTrue(rssEdit.contains("if (transparentBar) Color.TRANSPARENT else backgroundColor"))
@@ -29,7 +33,9 @@ class SourceImmersiveBackgroundTest {
         // 标题栏 / 页面底色走组件 token，不再有 ViewBinding 导航条透明 hook。
         val bookScreen = projectFile(
             "src/main/java/io/legado/app/ui/book/source/edit/SourceEditScreen.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(bookScreen.contains(".background(ComponentTokens.bgPage)"))
         assertFalse(bookScreen.contains("binding.tabLayout"))
         assertFalse(bookScreen.contains("binding.fieldNav"))
@@ -52,13 +58,17 @@ class SourceImmersiveBackgroundTest {
     @Test
     fun transparentTitleBarsUseVisibleBackgroundForContrast() {
         val theme = projectFile("src/main/java/io/legado/app/lib/theme/MaterialValueHelper.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(
             theme.contains("toolbarBackgroundColor(transparentBar, primaryColor, backgroundColor)")
         )
 
         val titleBar = projectFile("src/main/java/io/legado/app/ui/widget/TitleBar.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(titleBar.contains("automaticForeground = themeMode == 0 && !opaque"))
         assertTrue(titleBar.contains("!AppConfig.isEInkMode && background?.alpha == 0"))
         assertTrue(titleBar.contains("context.getToolbarTextColor(true)"))
@@ -71,11 +81,17 @@ class SourceImmersiveBackgroundTest {
         assertTrue(titleBar.contains("R.color.md_dark_secondary"))
         assertTrue(titleBar.contains("toolbar.menu.forEach { item ->"))
 
-        val menu = projectFile("src/main/java/io/legado/app/utils/MenuExtensions.kt").readText()
+        val menu = projectFile("src/main/java/io/legado/app/utils/MenuExtensions.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(menu.contains("(impl.actionView as? SearchView)?.applyTint(tintColor)"))
 
-        val activity = projectFile("src/main/java/io/legado/app/base/BaseActivity.kt").readText()
-        val fragment = projectFile("src/main/java/io/legado/app/base/BaseFragment.kt").readText()
+        val activity = projectFile("src/main/java/io/legado/app/base/BaseActivity.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val fragment = projectFile("src/main/java/io/legado/app/base/BaseFragment.kt").readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(
             activity.contains("transparentBar = titleBar?.usesTransparentForeground == true")
         )
@@ -85,7 +101,9 @@ class SourceImmersiveBackgroundTest {
     @Test
     fun navigationBarsDisablePlatformContrastScrimOnAndroidQ() {
         val source = projectFile("src/main/java/io/legado/app/utils/ActivityExtensions.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .substringAfter("fun Activity.setNavigationBarColorAuto")
             .substringBefore("\nfun ")
         assertTrue(source.contains("if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)"))
@@ -97,7 +115,9 @@ class SourceImmersiveBackgroundTest {
         // RSS 调试仍是旧壳：帮助面板展开时隐藏日志列表，loading 与透明状态栏口径保留。
         val rssDebug = projectFile(
             "src/main/java/io/legado/app/ui/rss/source/debug/RssSourceDebugActivity.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(rssDebug.contains("transparentNavBar && !AppConfig.isEInkMode"))
         assertTrue(rssDebug.contains("Color.TRANSPARENT else backgroundColor"))
         assertTrue(rssDebug.contains("binding.recyclerView.visibility = View.GONE"))
@@ -119,7 +139,9 @@ class SourceImmersiveBackgroundTest {
         // 面板与日志列表互斥渲染，底色走组件 token。
         val bookDebug = projectFile(
             "src/main/java/io/legado/app/ui/book/source/debug/SourceDebugScreen.kt"
-        ).readText()
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         assertTrue(bookDebug.contains("state.helpOpen -> HelpPanel(state = state, actions = actions)"))
         assertTrue(bookDebug.contains("state.logs.isEmpty() && !state.loading"))
         assertTrue(bookDebug.contains("itemsIndexed(state.logs)"))

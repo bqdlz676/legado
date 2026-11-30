@@ -14,7 +14,9 @@ class ReplaceRuleViewModelGroupContractTest {
 
     private val source by lazy {
         projectFile("src/main/java/io/legado/app/ui/replace/ReplaceRuleListViewModel.kt")
-            .readText()
+            .readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
             .replace("\r\n", "\n")
             .replace(Regex("\\s+"), " ")
     }
