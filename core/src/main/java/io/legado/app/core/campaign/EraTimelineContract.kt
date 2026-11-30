@@ -36,7 +36,7 @@ interface EraTimelineContract {
      * @param granularity 当前吸附粒度
      * @param knownYears 数据覆盖年份集合；空集 = 本战役暂无年份数据，走基线降级
      * @param degraded true = 当前年份无直接数据，命中 [fallbackYear] 兜底；false = 直取当年
-     * @param fallbackYear 兜底年份；null = 无可用兜底（空数据集），由视觉侧渲染基线层
+     * @param fallbackYear 兜底年份；null = 无可用兜底（空数据集，或 degraded=false 直取当年时亦为 null），由视觉侧渲染基线层
      */
     data class EraState(
         val startYear: Int,
