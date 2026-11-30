@@ -1,5 +1,6 @@
 package io.legado.app.help.person
 
+import io.legado.app.utils.DebugLog
 import java.io.File
 
 /**
@@ -21,6 +22,28 @@ internal object AppearanceTable {
 
     /** 整本出场持久化表：personId → 出场记录（同书同章重复登记覆盖旧记录）。 */
     private val appearanceMap: MutableMap<String, MutableList<AppearanceRecord>> = mutableMapOf()
+
+    /**
+     * 章级倒排索引（Q-813）：章键 (bookId, chapterId) → 本章出现过的 personId 集合。
+     * 为什么维护这份索引：共现查询原实现锁内遍历全表各人桶逐条比对章键，复杂度 O(全表段数)，
+     * 记录逼近全局上限 50000 时进详情页 / 点气泡都有明显耗时；倒排后只合并「己方章」的成员集合，
+     * 复杂度降到 O(Σ 命中章人数)。
+     * 为什么章键取 (bookId, chapterId) 而非 (bookId, order)：主表去重与共现口径一直以 chapterId
+     * 为章标识（insertRecord 覆盖键、旧共现章键去重均如此），order 是章内序号、同章多段相同；
+     * 索引键必须与主表口径逐字一致，否则共现配对错位。
+     */
+    private val byChapter: MutableMap<Pair<String, String>, MutableSet<String>> = mutableMapOf()
+
+    /**
+     * personId → 参与过的章键集合（反向倒排，Q-813）。
+     * 为什么需要 personId→章 反向索引：共现查询先要回答「该人物在哪些章出场」；原实现从人桶
+     * 记录列表逐条推导章键，反向索引把这一步收成 O(己方章数)，且与 [byChapter] 同生命周期、
+     * 由本对象同一把监视器保护。
+     */
+    private val byPerson: MutableMap<String, MutableSet<Pair<String, String>>> = mutableMapOf()
+
+    /** 日志 tag：索引一致性自检异常只记日志，不在线上抛崩（与本对象容错口径一致）。 */
+    private const val TAG = "AppearanceTable"
 
     /** 每人物出场上限 N：同 personId 只保留最近 N 条（O-1 容量收口，防超长连载单人物表无限增长）。 */
     private const val APPEARANCE_PER_PERSON_MAX = 200
@@ -80,20 +103,18 @@ internal object AppearanceTable {
         // 主键解析与 appearancesOf 同一管道（profileOf 精确命中 → normalize 兜底），避免读侧两套归一。
         val id = PersonDirectory.profileOf(personId)?.personId ?: PersonDirectory.normalize(personId)
         if (id.isEmpty()) return emptyList()
-        // 己方章集合：同书同章重复登记只占一个章键，多段记录不重复计入共现基数。
-        val ownChapters = appearanceMap[id]
-            ?.map { it.bookId to it.chapterId }
-            ?.toSet()
-            .orEmpty()
+        // 己方章集合走反向索引 byPerson：同书同章重复登记只占一个章键，多段记录不重复计入共现基数；
+        // 不再回扫人桶记录列表推导章键（Q-813）。
+        val ownChapters = byPerson[id].orEmpty()
         if (ownChapters.isEmpty()) return emptyList()
-        // 聚合其他人物在己方章集合内出现过的不同章；自己一律排除，不把自己算成共现者。
+        // 聚合其他人物在己方章集合内出现过的不同章；只遍历命中章的成员（byChapter），
+        // 不再全表扫各人桶；自己一律排除，不把自己算成共现者。
         val shared = mutableMapOf<String, MutableSet<Pair<String, String>>>()
-        for ((otherId, rows) in appearanceMap) {
-            if (otherId == id) continue
-            for (record in rows) {
-                if (record.bookId to record.chapterId in ownChapters) {
-                    shared.getOrPut(otherId) { mutableSetOf() }.add(record.bookId to record.chapterId)
-                }
+        for (chapterKey in ownChapters) {
+            val members = byChapter[chapterKey] ?: continue
+            for (otherId in members) {
+                if (otherId == id) continue
+                shared.getOrPut(otherId) { mutableSetOf() }.add(chapterKey)
             }
         }
         // 章数降序为主键，personId 升序为次键稳定排序；章键去重后取 Set 大小为共现章数。
@@ -122,6 +143,9 @@ internal object AppearanceTable {
                     insertRecord(decoded.copy(chapterTitle = normalizedChapterTitle(decoded)), trackActive = false)
                 }
             }
+            // restore 尾部按恢复数据全量重建索引（Q-813 兜底）：即便回填途中裁剪路径有漏删，
+            // 此处以主表为事实源一次性对齐两份索引，并跑一致性自检。
+            rebuildIndex()
         }
     }
 
@@ -159,9 +183,17 @@ internal object AppearanceTable {
         if (record.personId.isBlank()) return
         if (trackActive && record.bookId.isNotBlank()) activeBookId = record.bookId
         val bucket = appearanceMap.getOrPut(record.personId) { mutableListOf() }
+        // 删路径①（同书同章覆盖）：旧记录先从两份索引摘除再 removeAll；漏删即脏索引 → 旧章成员
+        // 残留在倒排里，共现数据会错把已退场人物算成同章。为什么在 removeAll 之前摘：此时旧记录
+        // 仍在桶内，索引键可逐字取到。
+        val replaced = bucket.filter { it.bookId == record.bookId && it.chapterId == record.chapterId }
+        replaced.forEach { indexRemove(it) }
         bucket.removeAll { it.bookId == record.bookId && it.chapterId == record.chapterId }
         // 入桶前归一标题：内存表、落盘、回填三处同口径，空标题不留空串。
-        bucket.add(record.copy(chapterTitle = normalizedChapterTitle(record)))
+        val normalized = record.copy(chapterTitle = normalizedChapterTitle(record))
+        bucket.add(normalized)
+        // 新记录入主表后同步进两份索引；索引与主表同由本对象监视器保护，锁内不做 IO。
+        indexAdd(normalized)
         trimBucketByBook(bucket)
         trimBucketByPerson(bucket)
         trimGlobalAppearances()
@@ -174,6 +206,9 @@ internal object AppearanceTable {
         val kept = bucket.groupBy { it.bookId }.flatMap { (bookId, rows) ->
             if (bookId == active) rows else rows.sortedWith(newerComparator).take(APPEARANCE_PER_BOOK_MAX)
         }
+        // 删路径②（跨书裁剪）：被旧书组超限丢弃的记录同步出两份索引；不摘则旧书章在倒排里残留
+        // 已淘汰成员，共现查询会召回已被 K 口径收口的人物。
+        bucket.filterNot { it in kept }.forEach { indexRemove(it) }
         bucket.clear()
         bucket.addAll(kept)
     }
@@ -182,6 +217,9 @@ internal object AppearanceTable {
     private fun trimBucketByPerson(bucket: MutableList<AppearanceRecord>) {
         if (bucket.size <= APPEARANCE_PER_PERSON_MAX) return
         val kept = bucket.sortedWith(newerComparator).take(APPEARANCE_PER_PERSON_MAX)
+        // 删路径③（人桶超限淘汰）：最旧的 N 条被淘汰，同步从两份索引摘除；
+        //  kept 内记录引用不变，仅淘汰条出索引。
+        bucket.filterNot { it in kept }.forEach { indexRemove(it) }
         bucket.clear()
         bucket.addAll(kept)
     }
@@ -195,6 +233,57 @@ internal object AppearanceTable {
             .takeLast(APPEARANCE_GLOBAL_MAX)
         appearanceMap.clear()
         kept.groupBy { it.personId }.forEach { (pid, rows) -> appearanceMap[pid] = rows.toMutableList() }
+        // 删路径④（全局淘汰）：被淘汰记录散在各人桶、逐条追删比对成本高且易漏；主表既已整表重建，
+        // 索引直接按 kept 全量重建，与主表同生命周期收口（删路径同步的兜底形态）。
+        rebuildIndex()
+    }
+
+    // ---- 章级索引维护（Q-813；全部在对象锁内调用，不做 IO）----
+
+    /** 索引写入：一条记录入主表后同步进两份索引；章键 = (bookId, chapterId)，与主表覆盖键同口径。 */
+    private fun indexAdd(record: AppearanceRecord) {
+        val chapterKey = record.bookId to record.chapterId
+        byChapter.getOrPut(chapterKey) { mutableSetOf() }.add(record.personId)
+        byPerson.getOrPut(record.personId) { mutableSetOf() }.add(chapterKey)
+    }
+
+    /**
+     * 索引删除：一条记录从主表移除后同步清两份索引；成员 / 章集合空桶即摘除，不留空壳。
+     * 为什么删路径必须逐条同步：索引是主表的派生视图，漏删一条就会让已退场人物在某章成员里
+     * 残留，共现章数被虚增；空壳键还会让重建自检的章键集合对不上。
+     */
+    private fun indexRemove(record: AppearanceRecord) {
+        val chapterKey = record.bookId to record.chapterId
+        byChapter[chapterKey]?.let { members ->
+            members.remove(record.personId)
+            if (members.isEmpty()) byChapter.remove(chapterKey)
+        }
+        byPerson[record.personId]?.let { chapters ->
+            chapters.remove(chapterKey)
+            if (chapters.isEmpty()) byPerson.remove(record.personId)
+        }
+    }
+
+    /**
+     * 索引全量重建 + 一致性自检（Q-813 兜底）：怀疑索引与主表不一致（restore 回填 / 全局淘汰后）
+     * 时按主表重算两份索引。主表是事实源，索引只是派生视图；任何漏删都可由本函数一次性纠偏。
+     * 自检口径：byChapter 章键集合与主表去重章键集合必须相等；不等只记 [DebugLog.w]，
+     * 不在线上抛崩（本对象落盘 / 回填一路容错，索引告警不阻断登记链路）。
+     */
+    private fun rebuildIndex() {
+        byChapter.clear()
+        byPerson.clear()
+        appearanceMap.values.flatten().forEach { indexAdd(it) }
+        val mainChapterKeys = appearanceMap.values.flatten()
+            .map { it.bookId to it.chapterId }
+            .toSet()
+        if (byChapter.keys != mainChapterKeys) {
+            DebugLog.w(TAG, "rebuildIndex: 索引章键 ${byChapter.size} 与主表章键 ${mainChapterKeys.size} 不一致，已按主表重建")
+        }
+        // 反向索引自检：byPerson 的人键集合必须与主表人桶键集合相等；不等同样只记日志不抛崩。
+        if (byPerson.keys != appearanceMap.keys) {
+            DebugLog.w(TAG, "rebuildIndex: 索引人键 ${byPerson.size} 与主表人桶 ${appearanceMap.size} 不一致，已按主表重建")
+        }
     }
 
     /** 新近度比较：order 大者更新；order 相同有 eventTime 者优先；末位用 chapterId/line 定序，同序淘汰结果确定。 */
