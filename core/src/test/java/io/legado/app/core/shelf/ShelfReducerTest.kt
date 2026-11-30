@@ -67,7 +67,7 @@ class ShelfReducerTest {
     @Test
     fun `switching group mode keeps books and anchor intact`() {
         // 断言②：切分组模式不改书籍集合，也不动锚点。
-        val books = listOf(entry("a", tags = ["诗词"]), entry("b"))
+        val books = listOf(entry("a", tags = listOf("诗词")), entry("b"))
         val old = state(books, anchor = ShelfAnchor(1, 0))
         val next = ShelfReducer.reduce(old, ShelfAction.SetGroupMode(ShelfGroupMode.TAG))
         assertEquals(old.books.map { it.id }, next.books.map { it.id })

@@ -154,7 +154,7 @@ class ShelfOrderPolicyTest {
     @Test
     fun `tag group puts multi-tag book into several groups and untagged fall back`() {
         // 断言⑨：一书多标签进多个标签组；无标签回落「未标签」；书籍不丢。
-        val multi = entry("a", tags = ["诗词", "唐宋"])
+        val multi = entry("a", tags = listOf("诗词", "唐宋"))
         val untagged = entry("b", tags = emptyList())
         val groups = ShelfOrderPolicy.group(listOf(multi, untagged), ShelfGroupMode.TAG)
         assertTrue(groups.containsKey("诗词"))
