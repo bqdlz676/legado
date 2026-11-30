@@ -76,4 +76,34 @@ class GlobePickContractTest {
         assertNull(result.fallback)
         assertEquals(GlobePickResult.EMPTY, result)
     }
+
+    @Test
+    fun `nearest tie of equal distance picks earlier index`() {
+        // 两候选到触点 (100f,100f) 距离平方严格相等：A(100f,90f)=100，B(110f,100f)=100；
+        // NEAREST 主键相等时第二键索引升序，索引 0（前列）者胜出。
+        val candidates = listOf(
+            candidate(11, "洛邑", 100f, 90f, 1),
+            candidate(12, "邯郸", 110f, 100f, 1),
+        )
+        val result = GlobePickContract.pick(100f, 100f, candidates, 20f)
+        assertTrue(result.hit)
+        assertEquals(11L, result.chosen!!.id)
+        assertEquals(1, result.alternatives.size)
+        assertEquals(12L, result.alternatives.first().id)
+    }
+
+    @Test
+    fun `topmost tie of equal rank picks later index`() {
+        // 两候选 rank 同为 Int 2，坐标均在半径内；TOPMOST 主键相等时第二键索引升序，
+        // maxWith 下索引 1（后列）者胜出。
+        val candidates = listOf(
+            candidate(21, "邺城", 100f, 100f, 2),
+            candidate(22, "许昌", 102f, 100f, 2),
+        )
+        val result = GlobePickContract.pick(100f, 100f, candidates, 20f, GlobePickMode.TOPMOST)
+        assertTrue(result.hit)
+        assertEquals(22L, result.chosen!!.id)
+        assertEquals(1, result.alternatives.size)
+        assertEquals(21L, result.alternatives.first().id)
+    }
 }
