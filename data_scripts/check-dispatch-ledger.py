@@ -61,9 +61,10 @@ def main() -> int:
     ledger_mtime = os.path.getmtime(LEDGER)
     head_ts = head_commit_ts()
     if head_ts is None:
-        # git log 失败属环境/输入错误（rc=2）：拿不到 HEAD 时间戳，新鲜度判据不能整段跳过。
+        # ENV（rc=3）：git log 失败属环境/输入错误——拿不到 HEAD 时间戳，新鲜度判据
+        # 验不了，不能整段跳过；按环境错误记失败，不许按 EMPTY 放行。
         print("FAIL  无法读取 HEAD 提交时间（git log 执行失败），新鲜度判据无法判定")
-        return 2
+        return 3
     if head_ts > 0:
         gap_min = (head_ts - ledger_mtime) / 60.0
         if gap_min > FRESHNESS_MINUTES:
