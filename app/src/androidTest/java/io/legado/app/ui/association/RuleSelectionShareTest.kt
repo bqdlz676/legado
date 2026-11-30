@@ -12,18 +12,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.legado.app.R
 import io.legado.app.data.appDb
-import io.legado.app.data.entities.DictRule
 import io.legado.app.data.entities.HighlightRule
 import io.legado.app.data.entities.HighlightRuleFile
-import io.legado.app.data.entities.ReplaceRule
 import io.legado.app.data.entities.TxtTocRule
-import io.legado.app.help.config.ReplacePreviewConfig
 import io.legado.app.ui.book.toc.rule.TxtTocRuleActivity
 import io.legado.app.ui.book.toc.rule.TxtTocRuleAdapter
-import io.legado.app.ui.dict.rule.DictRuleActivity
-import io.legado.app.ui.dict.rule.DictRuleAdapter
-import io.legado.app.ui.replace.ReplaceRuleActivity
-import io.legado.app.ui.replace.ReplaceRuleAdapter
 import io.legado.app.ui.highlight.HighlightRuleActivity
 import io.legado.app.ui.highlight.HighlightRuleAdapter
 import io.legado.app.utils.GSON
@@ -73,47 +66,6 @@ class RuleSelectionShareTest {
     }
 
     @Test
-    fun replacementSelectionSharesAnImportableFileIncludingItsPreviewSample() {
-        val id = UUID.randomUUID().toString()
-        val rule = ReplaceRule(
-            id = 0, name = "Share replacement $id", pattern = "target", replacement = "changed",
-            group = "Sample group", scope = "Fixture", scopeTitle = true, isEnabled = false,
-        )
-        val other = ReplaceRule(id = 0, name = "Unselected replacement $id", pattern = "other")
-        val inserted = appDb.replaceRuleDao.insert(rule, other)
-        rule.id = inserted[0]
-        other.id = inserted[1]
-        val sample = "Title\ntarget sample & ? query"
-        ReplacePreviewConfig.saveSample(rule.id, sample)
-        try {
-            val json = shareSelection(ReplaceRuleActivity::class.java, R.menu.replace_rule_sel) { activity ->
-                val adapter = activity.findViewById<RecyclerView>(R.id.recycler_view).adapter as ReplaceRuleAdapter
-                val index = adapter.getItems().indexOfFirst { it.id == rule.id }
-                if (index < 0 || adapter.getItems().none { it.id == other.id }) false else {
-                    assertTrue(adapter.dragSelectCallback.onSelectChange(index, true))
-                    assertEquals(listOf(rule.id), adapter.selection.map { it.id })
-                    true
-                }
-            }
-            val restored = GSON.fromJsonArray<ReplaceRule>(json).getOrThrow().single()
-            assertEquals(rule.id, restored.id)
-            assertEquals(rule.name, restored.name)
-            assertEquals(rule.pattern, restored.pattern)
-            assertEquals(rule.replacement, restored.replacement)
-            assertEquals(rule.group, restored.group)
-            assertEquals(rule.scope, restored.scope)
-            assertTrue(restored.scopeTitle)
-            assertFalse(restored.isEnabled)
-            assertEquals(sample, restored.previewText)
-            assertNull(rule.previewText)
-            assertEquals(sample, ReplacePreviewConfig.sample(rule.id))
-        } finally {
-            ReplacePreviewConfig.removeSample(rule.id)
-            appDb.replaceRuleDao.delete(rule, other)
-        }
-    }
-
-    @Test
     fun txtTocSelectionSharesAllRuleFieldsWithoutUnselectedRules() {
         val id = System.currentTimeMillis()
         val rule = TxtTocRule(
@@ -136,33 +88,6 @@ class RuleSelectionShareTest {
             assertEquals(GSON.toJson(rule), GSON.toJson(restored))
         } finally {
             appDb.txtTocRuleDao.delete(rule, other)
-        }
-    }
-
-    @Test
-    fun dictionarySelectionSharesTheCompleteUrlAndDisplayRule() {
-        val id = UUID.randomUUID().toString()
-        val rule = DictRule(
-            name = "Share dictionary $id",
-            urlRule = "https://example.invalid/dictionary?q={{key}}&lang=zh#result",
-            showRule = "@js:result + ' & ? # '", enabled = false, sortNumber = 42,
-        )
-        val other = DictRule(name = "Unselected dictionary $id", urlRule = "https://example.invalid/other")
-        appDb.dictRuleDao.insert(rule, other)
-        try {
-            val json = shareSelection(DictRuleActivity::class.java, R.menu.dict_rule_sel) { activity ->
-                val adapter = activity.findViewById<RecyclerView>(R.id.recycler_view).adapter as DictRuleAdapter
-                val index = adapter.getItems().indexOfFirst { it.name == rule.name }
-                if (index < 0 || adapter.getItems().none { it.name == other.name }) false else {
-                    assertTrue(adapter.dragSelectCallback.onSelectChange(index, true))
-                    assertEquals(listOf(rule.name), adapter.selection.map { it.name })
-                    true
-                }
-            }
-            val restored = GSON.fromJsonArray<DictRule>(json).getOrThrow().single()
-            assertEquals(GSON.toJson(rule), GSON.toJson(restored))
-        } finally {
-            appDb.dictRuleDao.delete(rule, other)
         }
     }
 

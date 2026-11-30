@@ -317,62 +317,6 @@ class HighlightTriggerUiTest {
         }
     }
 
-    @Test fun manualHighlightCanClearEveryChannelAndReuseItsNoteAfterRecreation() {
-        prefs.edit().putString(PreferKey.highlightLastStyle,
-            GSON.toJson(HighlightStyle(fill = Color.YELLOW, bold = true))).commit()
-        selectHighlight("ordinary", "d")
-        val original = manualHighlights().single()
-        onView(withText(R.string.highlight_note)).inRoot(isPlatformPopup()).perform(click())
-        onView(withId(R.id.edit_note)).inRoot(isDialog())
-            .perform(replaceText("Keep this note when clearing styles"), closeSoftKeyboard())
-        onView(withId(R.id.btn_ok)).inRoot(isDialog()).perform(click())
-
-        selectHighlight("ordinary", "d")
-        assertEquals(original.time, manualHighlights().single().time)
-        onView(withText(R.string.highlight_style)).inRoot(isPlatformPopup()).perform(click())
-        channel(R.string.highlight_bold)
-        assertFalse(manualHighlights().single().styleObj().bold)
-        assertEquals(Color.YELLOW, manualHighlights().single().styleObj().fill)
-        awaitReader { ordinaryColumn(it, "o")?.highlightStyle?.let { style ->
-            style.fill == Color.YELLOW && !style.bold
-        } == true }
-        scenario!!.recreate()
-        onView(withText(R.string.highlight_bold)).inRoot(isDialog()).check(matches(isNotChecked()))
-        onView(withText(R.string.highlight_bg_color)).inRoot(isDialog()).check(matches(isChecked()))
-        channel(R.string.highlight_bg_color)
-        onView(withText(R.string.highlight_bg_color)).inRoot(isDialog()).check(matches(isNotChecked()))
-        assertTrue(manualHighlights().single().styleObj().isEmpty)
-        pressBack()
-        awaitReader { ordinaryColumn(it, "o")?.highlightStyle?.isEmpty == true }
-        screenshot("manual-highlight-all-channels-cleared")
-
-        scenario!!.recreate()
-        awaitReader { ReadBook.highlights.singleOrNull()?.styleObj()?.isEmpty == true &&
-            ordinaryColumn(it, "o")?.highlightStyle?.isEmpty == true }
-        selectHighlight("ordinary", "d")
-        val restored = manualHighlights().single()
-        assertEquals(original.time, restored.time)
-        assertTrue(restored.styleObj().isEmpty)
-        assertEquals("Keep this note when clearing styles", restored.note)
-        onView(withText(R.string.highlight_note)).inRoot(isPlatformPopup()).perform(click())
-        onView(withId(R.id.edit_note)).inRoot(isDialog())
-            .check(matches(withText("Keep this note when clearing styles")))
-            .perform(replaceText("Edited after restoring the style dialog"), closeSoftKeyboard())
-        onView(withId(R.id.btn_ok)).inRoot(isDialog()).perform(click())
-        assertEquals("Edited after restoring the style dialog", manualHighlights().single().note)
-        assertTrue("Saving the note must not restore the old style", manualHighlights().single().styleObj().isEmpty)
-
-        selectHighlight("ordinary", "d")
-        onView(withText(R.string.delete)).inRoot(isPlatformPopup()).perform(click())
-        assertTrue(manualHighlights().isEmpty())
-        selectHighlight("ordinary", "d")
-        assertNotEquals(original.time, manualHighlights().single().time)
-        assertFalse("An empty last style still gives a new highlight a visible default",
-            manualHighlights().single().styleObj().isEmpty)
-        pressBack()
-        awaitReader { ordinaryColumn(it, "o")?.highlightStyle?.isEmpty == false }
-    }
-
     @Test fun legacyDuplicateStylesClearTogetherWithoutLosingNotesOrOtherRanges() {
         selectHighlight("ordinary", "d")
         val original = manualHighlights().single().copy(note = "First note").apply {

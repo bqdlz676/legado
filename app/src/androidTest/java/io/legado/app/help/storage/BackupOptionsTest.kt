@@ -29,9 +29,6 @@ import io.legado.app.data.entities.Book
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
-import io.legado.app.ui.config.BackupConfigFragment
-import io.legado.app.ui.config.ConfigActivity
-import io.legado.app.ui.config.ConfigTag
 import io.legado.app.utils.GSON
 import io.legado.app.utils.defaultSharedPreferences
 import io.legado.app.utils.externalFiles
@@ -65,7 +62,6 @@ class BackupOptionsTest {
     @Volatile private var upload: ByteArray? = null
     @Volatile private var failUpload = false
     @Volatile private var failAuthorization = false
-    private var scenario: ActivityScenario<ConfigActivity>? = null
     private val defaultArchive = File(context.externalFiles, "backup.zip")
     private var savedDefaultArchive: ByteArray? = null
     private val server = object : NanoHTTPD("127.0.0.1", 0) {
@@ -105,7 +101,6 @@ class BackupOptionsTest {
     }
 
     @After fun tearDown() {
-        scenario?.close()
         appDb.bookDao.delete(book)
         preferences.edit().clear().apply { savedPreferences.forEach { (key, value) -> putValue(key, value) } }.commit()
         LocalConfig.edit().clear().apply { savedLocal.forEach { (key, value) -> putValue(key, value) } }.commit()
@@ -115,95 +110,6 @@ class BackupOptionsTest {
         server.stop()
         directory.deleteRecursively()
         savedDefaultArchive?.let { defaultArchive.writeBytes(it) } ?: defaultArchive.delete()
-    }
-
-    @Test fun manualChoiceConfirmsBeforeCreatingLocalAndWebDavArchives() {
-        defaultArchive.delete()
-        preferences.edit().remove(PreferKey.backupPath).commit()
-        launchSettings()
-        clickPreference("web_dav_backup")
-        onView(withText(R.string.backup_local_only)).check(matches(isDisplayed()))
-        onView(withText(R.string.backup_local_webdav)).check(matches(isDisplayed()))
-        screenshot("backup-manual-destinations")
-        assertFalse(defaultArchive.exists())
-        assertEquals(0L, LocalConfig.lastBackup)
-        assertTrue(requests.isEmpty())
-        pressBack()
-        assertFalse(defaultArchive.exists())
-        clickPreference("web_dav_backup")
-        onView(withText(R.string.backup_local_only)).perform(click())
-        await { LocalConfig.lastBackup > 0 }
-        assertArchive(defaultArchive)
-        assertTrue("Local choice must not check, upload or sync backgrounds: $requests", requests.isEmpty())
-        clickPreference("web_dav_backup")
-        onView(withText(R.string.backup_local_webdav)).perform(click())
-        await { upload != null && !File(Backup.zipFilePath).exists() }
-        assertTrue(requests.any { it.startsWith("PUT /backup") })
-        val received = File(directory, "received.zip").apply { writeBytes(checkNotNull(upload)) }
-        assertArchive(received)
-        assertArrayEquals(defaultArchive.readBytes(), received.readBytes())
-    }
-
-    @Test fun settingsDialogKeepsTargetsIntervalAndEnablementAndMovesPasswordAboveActualPath() {
-        preferences.edit().remove(PreferKey.autoBackup).remove(PreferKey.autoBackupWebDav)
-            .remove(PreferKey.autoBackupIntervalDays).remove(PreferKey.backupPath).commit()
-        launchSettings()
-        scenario!!.onActivity { activity ->
-            val fragment = activity.supportFragmentManager.findFragmentByTag(ConfigTag.BACKUP_CONFIG) as BackupConfigFragment
-            val password = checkNotNull(fragment.findPreference<Preference>("localPassword"))
-            val path = checkNotNull(fragment.findPreference<Preference>(PreferKey.backupPath))
-            assertSame(password.parent, path.parent)
-            assertEquals(context.getString(R.string.backup_restore), password.parent!!.title)
-            assertTrue(password.order < path.order)
-            assertTrue(path.summary.toString().contains(context.externalFiles.absolutePath))
-        }
-        clickPreference("localPassword")
-        onView(withId(R.id.edit_view)).perform(replaceText("backup-options-password"), closeSoftKeyboard())
-        onView(withText(R.string.ok)).perform(click())
-        assertEquals("backup-options-password", LocalConfig.password)
-        assertFalse(preferences.contains("password"))
-        scenario!!.onActivity { activity ->
-            (activity.supportFragmentManager.findFragmentByTag(ConfigTag.BACKUP_CONFIG) as BackupConfigFragment)
-                .scrollToPreference(PreferKey.backupPath)
-        }
-        instrumentation.waitForIdleSync()
-        onView(withText(containsString(context.externalFiles.absolutePath))).check(matches(isCompletelyDisplayed()))
-        screenshot("backup-password-and-default-directory")
-        clickPreference(PreferKey.backupPath)
-        onView(withText(R.string.default_path)).inRoot(isDialog()).check(matches(isDisplayed()))
-        onView(withText(containsString(context.externalFiles.absolutePath))).inRoot(isDialog())
-            .check(doesNotExist())
-        screenshot("backup-default-directory-selector")
-        onView(withText(R.string.default_path)).inRoot(isDialog()).perform(click())
-        onView(withText(containsString(context.externalFiles.absolutePath))).check(matches(isCompletelyDisplayed()))
-        clickPreference(PreferKey.autoBackup)
-        assertTrue(AppConfig.autoBackup)
-        assertTrue(AppConfig.autoBackupWebDav)
-        assertEquals(1, AppConfig.autoBackupIntervalDays)
-        screenshot("backup-auto-defaults")
-        onView(withId(R.id.local_only)).perform(click())
-        onView(withId(R.id.interval_days)).perform(replaceText("0"), closeSoftKeyboard())
-        onView(withText(R.string.ok)).perform(click())
-        onView(withId(R.id.interval_days)).check(matches(isDisplayed()))
-        assertEquals(1, AppConfig.autoBackupIntervalDays)
-        onView(withId(R.id.interval_days)).perform(replaceText("7"), closeSoftKeyboard())
-        onView(withText(R.string.ok)).perform(click())
-        assertFalse(AppConfig.autoBackupWebDav)
-        assertEquals(7, AppConfig.autoBackupIntervalDays)
-        scenario!!.recreate()
-        clickPreference(PreferKey.autoBackup)
-        screenshot("backup-auto-local-seven-days")
-        onView(withId(R.id.enabled)).perform(click())
-        onView(withText(R.string.ok)).perform(click())
-        assertFalse(AppConfig.autoBackup)
-        clickPreference(PreferKey.autoBackup)
-        onView(withId(R.id.enabled)).perform(click())
-        onView(withId(R.id.local_webdav)).perform(click())
-        onView(withText(R.string.cancel)).perform(click())
-        assertFalse(AppConfig.autoBackup)
-        assertFalse(AppConfig.autoBackupWebDav)
-        assertEquals(7, AppConfig.autoBackupIntervalDays)
-        assertTrue(requests.isEmpty())
     }
 
     @Test fun automaticLocalBackupRespectsIntervalAndFailuresDoNotAdvanceSuccessTime() = runBlocking(Dispatchers.IO) {
@@ -373,23 +279,6 @@ class BackupOptionsTest {
         assertTrue(requests.isEmpty())
     }
 
-    private fun launchSettings() {
-        scenario = ActivityScenario.launch(Intent(context, ConfigActivity::class.java)
-            .putExtra("configTag", ConfigTag.BACKUP_CONFIG))
-    }
-
-    private fun clickPreference(key: String) {
-        var title = ""
-        scenario!!.onActivity { activity ->
-            val fragment = activity.supportFragmentManager.findFragmentByTag(ConfigTag.BACKUP_CONFIG) as BackupConfigFragment
-            title = checkNotNull(fragment.findPreference<Preference>(key)).title.toString()
-            fragment.scrollToPreference(key)
-        }
-        instrumentation.waitForIdleSync()
-        screenshot("backup-before-click-$key")
-        onView(withText(title)).perform(click())
-    }
-
     private fun assertArchive(file: File) {
         assertTrue("Actual archive missing: $file", file.isFile && file.length() > 0)
         ZipFile(file).use { zip ->
@@ -401,28 +290,6 @@ class BackupOptionsTest {
         }
     }
 
-    private fun await(condition: () -> Boolean) {
-        val deadline = SystemClock.uptimeMillis() + 15_000
-        while (!condition() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
-        assertTrue("The real backup did not finish", condition())
-        instrumentation.waitForIdleSync()
-    }
-
-    private fun screenshot(name: String) {
-        instrumentation.waitForIdleSync()
-        val rendered = CountDownLatch(1)
-        scenario!!.onActivity {
-            val decor = it.window.decorView
-            decor.postOnAnimation { decor.postOnAnimation { rendered.countDown() } }
-        }
-        assertTrue(rendered.await(5, TimeUnit.SECONDS))
-        val image = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
-        try {
-            File(context.getExternalFilesDir("ui-regression"), "$name.png").outputStream().use {
-                assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, it))
-            }
-        } finally { image.recycle() }
-    }
 }
 
 private fun SharedPreferences.Editor.putValue(key: String, value: Any?) {

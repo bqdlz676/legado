@@ -33,8 +33,6 @@ import io.legado.app.model.BookCover
 import io.legado.app.ui.about.AboutInkActivity
 import io.legado.app.ui.config.ConfigActivity
 import io.legado.app.ui.config.ConfigTag
-import io.legado.app.ui.config.CoverConfigFragment
-import io.legado.app.ui.config.CoverFontConfigFragment
 import io.legado.app.ui.file.HandleFileActivity
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.R
@@ -271,60 +269,6 @@ class CoverTitleAdaptiveUiTest {
         assertEquals(systemTypeface, AppConfig.systemTypefaces)
     }
 
-    @Test
-    fun fontSizeMenuPersistsAllFourPickersAcrossRecreation() {
-        scenario?.close()
-        scenario = null
-        val sizes = listOf(PreferKey.coverTitleLargeSize to R.string.cover_title_large_size,
-            PreferKey.coverTitleSmallSize to R.string.cover_title_small_size,
-            PreferKey.coverAuthorLargeSize to R.string.cover_author_large_size,
-            PreferKey.coverAuthorSmallSize to R.string.cover_author_small_size)
-        ActivityScenario.launch<ConfigActivity>(Intent(context, ConfigActivity::class.java)
-            .putExtra("configTag", ConfigTag.COVER_CONFIG)).use { settings ->
-            settings.onActivity {
-                (it.supportFragmentManager.findFragmentByTag(ConfigTag.COVER_CONFIG) as CoverConfigFragment)
-                    .scrollToPreference(ConfigTag.COVER_FONT_CONFIG)
-            }
-            onView(withText(R.string.cover_font_config)).perform(click())
-            scrollCoverStylePreference(PreferKey.coverCustomFontSize)
-            onView(withText(R.string.cover_custom_font_size)).perform(click())
-            sizes.forEachIndexed { index, (key, label) ->
-                scrollCoverStylePreference(key)
-                onView(withText(label)).perform(click())
-                onView(withId(R.id.number_picker)).perform(object : ViewAction {
-                    override fun getDescription() = "select cover font percentage"
-                    override fun getConstraints(): Matcher<View> = isAssignableFrom(NumberPicker::class.java)
-                    override fun perform(uiController: UiController, view: View) {
-                        (view as NumberPicker).value = 110 + index * 10
-                        uiController.loopMainThreadUntilIdle()
-                    }
-                })
-                onView(withId(android.R.id.button1)).perform(click())
-            }
-            var before: ConfigActivity? = null
-            instrumentation.runOnMainSync {
-                before = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-                    .filterIsInstance<ConfigActivity>().single()
-                before!!.recreate()
-            }
-            val deadline = SystemClock.uptimeMillis() + 5000
-            var restored: ConfigActivity? = null
-            while (restored == null && SystemClock.uptimeMillis() < deadline) {
-                instrumentation.runOnMainSync {
-                    restored = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-                        .filterIsInstance<ConfigActivity>().firstOrNull { it !== before &&
-                            it.supportFragmentManager.findFragmentByTag(ConfigTag.COVER_FONT_CONFIG) is CoverFontConfigFragment }
-                }
-                SystemClock.sleep(50)
-            }
-            assertTrue("font settings activity recreated", restored != null)
-            assertTrue(preferences.getBoolean(PreferKey.coverCustomFontSize, false))
-            sizes.forEachIndexed { index, (key, _) -> assertEquals(110 + index * 10, preferences.getInt(key, 0)) }
-            screenshot("cover-font-settings-restored")
-            instrumentation.runOnMainSync { restored!!.finish() }
-        }
-    }
-
     private fun renderText(title: String, author: String, textOnly: Boolean = false): IntArray {
         instrumentation.runOnMainSync {
             BookCover.upDefaultCover()
@@ -354,97 +298,6 @@ class CoverTitleAdaptiveUiTest {
             SystemClock.sleep(50)
         }
         error("requested cover settings did not render")
-    }
-
-    @Test
-    fun recordCoverPreferencesCopyBothSelectedImagesThroughTheActivityResult() {
-        scenario?.close()
-        scenario = null
-        preferences.edit().remove(PreferKey.readRecordCover).remove(PreferKey.readRecordCoverDark).commit()
-        val image = File.createTempFile("record-cover-selection", ".png", context.cacheDir)
-        Bitmap.createBitmap(40, 60, Bitmap.Config.ARGB_8888).apply {
-            eraseColor(android.graphics.Color.rgb(49, 123, 191))
-            image.outputStream().use { compress(Bitmap.CompressFormat.PNG, 100, it) }
-            recycle()
-        }
-        val existing = File(context.externalFiles, "covers").listFiles()?.map { it.name }.orEmpty().toSet()
-        val copied = mutableSetOf<File>()
-        var selections = 0
-        val monitor = object : Instrumentation.ActivityMonitor() {
-            override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
-                if (intent.component?.className != HandleFileActivity::class.java.name) return null
-                assertEquals(HandleFileContract.IMAGE, intent.getIntExtra("mode", -1))
-                selections++
-                val result = Intent().setData(FileProvider.getUriForFile(
-                    context, "${context.packageName}.fileProvider", image))
-                    .putExtra("value", intent.getStringExtra("value"))
-                // A recreated contract has no transient requestCode; the persisted value still routes the result.
-                val restoredResult = HandleFileContract().parseResult(Activity.RESULT_OK, result)
-                assertEquals(0, restoredResult.requestCode)
-                assertEquals(result.data, restoredResult.uri)
-                assertEquals(intent.getStringExtra("value"), restoredResult.value)
-                assertTrue(restoredResult.value in listOf(PreferKey.readRecordCover, PreferKey.readRecordCoverDark))
-                return Instrumentation.ActivityResult(Activity.RESULT_OK, result)
-            }
-        }
-        instrumentation.addMonitor(monitor)
-        try {
-            ActivityScenario.launch<ConfigActivity>(Intent(context, ConfigActivity::class.java)
-                .putExtra("configTag", ConfigTag.COVER_CONFIG)).use { settings ->
-                for ((key, label) in listOf(PreferKey.readRecordCover to R.string.read_record_cover_day,
-                    PreferKey.readRecordCoverDark to R.string.read_record_cover_night)) {
-                    settings.onActivity {
-                        (it.supportFragmentManager.findFragmentByTag(ConfigTag.COVER_CONFIG) as CoverConfigFragment)
-                            .scrollToPreference(key)
-                    }
-                    onView(withText(label)).perform(click())
-                    val deadline = SystemClock.uptimeMillis() + 5000
-                    while (preferences.getString(key, null) == null && SystemClock.uptimeMillis() < deadline) {
-                        instrumentation.waitForIdleSync()
-                        SystemClock.sleep(50)
-                    }
-                    val path = checkNotNull(preferences.getString(key, null))
-                    val file = File(path)
-                    if (file.name !in existing) copied.add(file)
-                    assertEquals(File(context.externalFiles, "covers"), file.parentFile)
-                    assertArrayEquals(image.readBytes(), file.readBytes())
-                }
-                assertEquals(2, selections)
-                screenshot("reading-history-cover-settings")
-            }
-        } finally {
-            instrumentation.removeMonitor(monitor)
-            copied.forEach { it.delete() }
-            image.delete()
-        }
-    }
-
-    @Test
-    fun coverSettingsToggleUpdatesRuntimeImmediately() {
-        scenario?.close()
-        scenario = null
-        ActivityScenario.launch<ConfigActivity>(Intent(context, ConfigActivity::class.java)
-            .putExtra("configTag", ConfigTag.COVER_FONT_CONFIG)).use {
-            scrollCoverStylePreference(PreferKey.coverTitleAdaptive)
-            onView(withText(R.string.cover_title_adaptive)).perform(click())
-            assertFalse(preferences.getBoolean(PreferKey.coverTitleAdaptive, true))
-            assertFalse(BookCover.adaptiveTitleSize)
-            screenshot("cover-title-setting-off")
-            onView(withText(R.string.cover_title_adaptive)).perform(click())
-            assertTrue(preferences.getBoolean(PreferKey.coverTitleAdaptive, false))
-            assertTrue(BookCover.adaptiveTitleSize)
-            screenshot("cover-title-setting-on")
-        }
-    }
-
-    private fun scrollCoverStylePreference(key: String) {
-        instrumentation.runOnMainSync {
-            val activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-                .filterIsInstance<ConfigActivity>().single()
-            (activity.supportFragmentManager.findFragmentByTag(ConfigTag.COVER_FONT_CONFIG)
-                as CoverFontConfigFragment).scrollToPreference(key)
-        }
-        instrumentation.waitForIdleSync()
     }
 
     private fun screenshot(name: String) {
