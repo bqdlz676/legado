@@ -755,6 +755,75 @@ jobs:
           path: app/build/test-results/**/*.xml
           if-no-files-found: warn
 
+  # ---------- androidTest 编译闸（report-only，2026-11-30 新增）----------
+  # 为什么必须有：app/src/androidTest 下有 62 个 .kt / 333 个 @Test，而 CI 全仓
+  # grep "connectedAndroidTest|androidTest|instrumentTest" 零命中——这 333 条仪器测试从未被编译过。
+  # 与 core 单测漏跑同族：没进 CI 的测试等于不存在，编译不过也无人知道。
+  # 为什么不直接跑：instrumentation test 要模拟器（KVM + emulator），hosted runner 上成本高且不稳；
+  # 本闸只保证「编译得过」这一最低底线，真机验证另计。
+  # 为什么先 report-only：首次编译必然暴露存量债，一上来阻断会让 CI 全红停摆（同 gate-report-ab 先例）。
+  androidtest-compile:
+    name: AndroidTest compile gate (report-only)
+    continue-on-error: true
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    needs: [classify-paths]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流。
+      - name: Set up JDK 21 (preinstalled, no network)
+        run: |
+          set -euo pipefail
+          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
+            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
+              echo "$H/bin" >> "$GITHUB_PATH"
+              "$H/bin/java" -version 2>&1 | head -3
+              echo "using preinstalled JDK21 at $H"
+              exit 0
+            fi
+          done
+          echo "::error::runner 未预装 JDK21，本 job 不做联网回退"; exit 1
+
+      - name: Cache Gradle wrapper and modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-androidtest-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          restore-keys: |
+            gradle-androidtest-
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+
+      # 只编译 androidTest 源集，不执行任何仪器测试。
+      - name: Compile androidTest sources
+        run: |
+          set -uo pipefail
+          ./gradlew :app:compileAppDebugAndroidTestKotlin --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-androidtest-compile.log
+          exit "${PIPESTATUS[0]}"
+
+      # 无论成败都把规模与失败点数写进 summary，供后续派单量化存量债。
+      - name: Summarize androidTest compile
+        if: always()
+        run: |
+          {
+            echo "### androidTest 编译闸（report-only）"
+            echo "- androidTest .kt 数：$(find app/src/androidTest -name '*.kt' 2>/dev/null | wc -l)"
+            echo "- androidTest @Test 数：$(grep -rc '@Test' app/src/androidTest --include=*.kt 2>/dev/null | awk -F: '{s+=$2} END {print s+0}')"
+            echo '- 编译错误数：'"$(grep -cE '^e: ' gradle-androidtest-compile.log 2>/dev/null || echo 0)"
+            echo '```text'
+            grep -E '^e: |FAILED|BUILD' gradle-androidtest-compile.log 2>/dev/null | head -30 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   # ---------- 汇总：needs 全部分片、Rhino 与 slow-bench 独立 job，求和 XML tests= 并硬断言基线 ----------
   # ---------- core 模块纯 JVM 单测（2026-11-30 新增）----------
   # 为什么必须有这个 job：core 模块自 2026-11-30 落地以来，CI 只跑 :app:testAppDebugUnitTest，
