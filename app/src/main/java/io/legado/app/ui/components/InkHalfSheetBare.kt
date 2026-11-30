@@ -135,7 +135,8 @@ fun InkHalfSheetBare(
                         state = draggableState,
                         orientation = Orientation.Vertical,
                         onDragStopped = { velocity ->
-                            val fraction = (maxSheetHeightPx - dragOffsetPx) / maxHeightPx
+                            // 分母兜底 1px：测量高度尚未成型/被压成 0 的坏帧避免除零出 ±Inf（core 的 Drag 守卫只挡 NaN，不挡 Inf）。
+                            val fraction = (maxSheetHeightPx - dragOffsetPx) / maxHeightPx.coerceAtLeast(1f)
                             state = SheetHostReducer
                                 .reduce(state, HostAction.Drag(fraction, velocity))
                                 .next
