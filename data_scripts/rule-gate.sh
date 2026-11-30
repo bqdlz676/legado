@@ -987,6 +987,11 @@ QL79=$(python3 data_scripts/check-queue-liveness.py 2>&1)
 if [ $? -eq 0 ]; then ok "79队列存活" "$(echo "$QL79" | grep 'QUEUE-LIVENESS' | head -1)"; else bad "79队列存活" "$(echo "$QL79" | grep -E 'FAIL|QUEUE-LIVENESS: FAIL' | head -3 | tr '\n' ' ')"; fi
 else skip_audit "79队列存活"; fi
 
+if gate_active g80; then
+IL80=$(python3 data_scripts/check-incident-ledger.py 2>&1)
+if [ $? -eq 0 ]; then ok "80事故台账自洽" "$(echo "$IL80" | grep 'INCIDENT-LEDGER: PASS' | head -1)"; else bad "80事故台账自洽" "$(echo "$IL80" | grep -E '✗|INCIDENT-LEDGER: FAIL' | head -4 | tr '\n' ' ')"; fi
+else skip_audit "80事故台账自洽"; fi
+
 # 存量留痕跳过清单进末行摘要：跳过必须可审计，不许静默豁免。
 if [ ${#SKIP_LEGACY[@]} -gt 0 ]; then
   echo "SKIP-LEGACY 合计 ${#SKIP_LEGACY[@]} 份（存量件仅头部留痕，⑲/⑭/⑮ 豁免）："
