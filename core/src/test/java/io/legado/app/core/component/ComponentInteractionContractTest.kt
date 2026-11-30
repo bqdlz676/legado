@@ -57,6 +57,40 @@ class ComponentInteractionContractTest {
         )
     }
 
+    // ── 一·补、相邻两档争用隔离补锁（两字段同真，逐对锁住优先级胜负）─────────
+
+    @Test
+    fun `禁用优先于离线 两标志同真归并禁用态`() {
+        assertEquals(
+            ComponentInteractionState.DISABLED,
+            ComponentInteractionContract.resolve(InteractionInput(disabled = true, offline = true)),
+        )
+    }
+
+    @Test
+    fun `离线优先于空数据 两标志同真归并离线态`() {
+        assertEquals(
+            ComponentInteractionState.OFFLINE,
+            ComponentInteractionContract.resolve(InteractionInput(offline = true, empty = true)),
+        )
+    }
+
+    @Test
+    fun `空数据优先于加载 两标志同真归并空数据态`() {
+        assertEquals(
+            ComponentInteractionState.EMPTY,
+            ComponentInteractionContract.resolve(InteractionInput(empty = true, loading = true)),
+        )
+    }
+
+    @Test
+    fun `加载优先于选中 两标志同真归并加载态`() {
+        assertEquals(
+            ComponentInteractionState.LOADING,
+            ComponentInteractionContract.resolve(InteractionInput(loading = true, selected = true)),
+        )
+    }
+
     @Test
     fun `选中优先于按下 按下优先于悬浮`() {
         assertEquals(
