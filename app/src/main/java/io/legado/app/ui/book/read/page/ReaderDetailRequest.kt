@@ -38,6 +38,10 @@ enum class ReaderDetailKind {
  * @param detail 气泡阶段已采集的释义 / 小传 / 纪年对照 / 地名沿革正文，空串由覆盖层兜底。
  * @param source 出处标注（如 CBDB 编号 / 《说文解字》版本）；空串不渲染脚注。
  * @param placeOthers 地名同名候选列表；其余入口为空。
+ * @param personId 人物入口档案稳定主键；未解析到档案为 null，装配层回退 [token] 称呼查档。
+ *                 既有调用方只传称呼（别名 / 字 / 号可能撞称），无主键可填，默认 null 不破坏旧路径。
+ * @param bookId 当前阅读书标识（bookUrl）；人物时间轴按当前书过滤出场，空则跨书保留。
+ * @param chapterId 当前章标识；预留定位用，现装配层不消费。
  */
 data class ReaderDetailRequest(
     val kind: ReaderDetailKind,
@@ -47,4 +51,7 @@ data class ReaderDetailRequest(
     val detail: String = "",
     val source: String = "",
     val placeOthers: List<String> = emptyList(),
+    val personId: String? = null,
+    val bookId: String? = null,
+    val chapterId: String? = null,
 )

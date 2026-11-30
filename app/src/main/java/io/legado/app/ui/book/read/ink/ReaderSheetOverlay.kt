@@ -70,7 +70,7 @@ fun ReaderSheetOverlay(
     }
 }
 
-/** 人物 Sheet 调用点（切片-11 §5.2 固定顺序由组件模型层收口；遗留通道先以摘录 + 小传正文落槽）。 */
+/** 人物 Sheet 调用点（切片-11 §5.2 五段固定顺序；装配走纯函数 [buildPersonSheetSections]，渲染层只列表）。 */
 @Composable
 private fun PersonSheetBody(
     request: ReaderDetailRequest,
@@ -78,6 +78,8 @@ private fun PersonSheetBody(
     onDismiss: () -> Unit,
     onLinkSelected: (String) -> Unit,
 ) {
+    // 装配在非 Composable 纯函数内完成（可补 JVM 单测）；此处只持有分区列表喂给渲染层。
+    val sections = buildPersonSheetSections(request, DefaultPersonSheetResolver)
     InkHalfSheet(
         visible = visible,
         onDismiss = onDismiss,
@@ -85,7 +87,20 @@ private fun PersonSheetBody(
         title = request.token,
         source = request.source,
         onLinkSelected = onLinkSelected,
-        content = { DetailBodyLines(request) },
+        content = {
+            if (sections.isEmpty()) {
+                BasicText(
+                    text = HalfSheetFallback.MISSING_TEXT,
+                    style = TextStyle(
+                        color = ComponentTokens.textTertiary,
+                        fontSize = 14.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+            } else {
+                PersonSheetSectionList(sections, onLinkSelected)
+            }
+        },
     )
 }
 
