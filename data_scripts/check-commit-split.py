@@ -192,8 +192,10 @@ def check_recent(repo: str, count: int) -> int:
             full, subject = rec.split('\x1f', 1)
             commits.append((full.strip(), subject.strip()))
     if not commits:
-        print('COMMIT-SPLIT: PASS（无历史 commit 可检）')
-        return 0
+        # EMPTY（rc=2）：git log 正常返回但窗口内 0 条 commit＝本轮无可验提交；
+        # 空集不判 PASS（假绿），也不记失败。git log 断裂已在上方 rc=1 兜底。
+        print('COMMIT-SPLIT: EMPTY（无可验对象：窗口内无历史 commit）')
+        return 2
 
     mixed = []
     exempted = 0
@@ -323,6 +325,17 @@ def selftest() -> int:
         assert not ok_d, '改区间外人工节+代码同提交应 FAIL，实际 PASS'
         assert not gen_d, f'夹具 D 人工节改动不应进 generated 桶，实际：{gen_d}'
         print('[selftest] 区间外人工节改写+代码同提交 FAIL 通路 OK，命中：', line_d.strip())
+
+        # 夹具 E：git log 正常返回但窗口 0 条 commit → EMPTY rc=2（不判 PASS，不走 ENV/FAIL）。
+        # 零提交仓 git log 非零退出归 FAIL/ENV 既有口径；此处注入空输出锁死空集出口码值。
+        saved_git = globals()['git']
+        try:
+            globals()['git'] = lambda repo, *args: (0, '')
+            rc_empty = check_recent(tmp, 10)
+        finally:
+            globals()['git'] = saved_git
+        assert rc_empty == 2, f'窗口空集应 EMPTY rc=2，rc={rc_empty}'
+        print('[selftest] EMPTY 通路（窗口内无历史 commit）空集 rc=2 出口 OK')
 
         print('[selftest] 夹具已自删，双向自测通过。')
         return 0

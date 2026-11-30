@@ -82,33 +82,9 @@ SCALAR_NAMES = {
 # 代码块 = if 条件行 + 其后分支体行（去行尾空白后拼接）；改动任一行哈希即变，豁免自动失效。
 # 查表是三元组整键精确相等：不做文件名/路径前缀或目录级匹配（前缀可被改名伪造，见 ㊼）；
 # 历史豁免存量只许随代码变化而缩小，禁止把单条豁免放宽成整文件/整目录免检。
+# 2026-11-30 空集迁移 EMPTY(rc=2)：diff 型/区间型空集分支已统一 return 2，不再命中 return 0 结构，
+# 对应旧豁免条目随代码退役删除；此处只保留 WARN 型（只提示状态、未把空集说成合规）分支。
 ALLOWLIST = {
-    # diff 型门禁：待检集合来自 git 改动面，本轮无改动 = 没有需要核验的对象，
-    # 空集是真实状态而非接线漏传；与 CLI 逐报告传入的 files 性质不同。
-    ('data_scripts/check-onboarding.py', 'files', 'eb1ece3c6b08'):
-        'diff 型门禁：files 来自 git status 本轮改动报告，无改动即无可核验对象；'
-        '非 CLI 漏传，空集为真实干净状态。',
-    ('data_scripts/check-report-fields.py', 'paths', '53fabe213b5e'):
-        'diff 型门禁：paths 为 changed_reports() 算出的本轮报告，空集 = 本轮无报告改动；'
-        '字段核验无对象可验，不构成假绿。',
-    ('data_scripts/check-dependency-symbols.py', 'files', 'cc556ab09ea1'):
-        'diff 型门禁：files 为 args 或 changed_kt_files()，本轮无 kt 改动时无源文件可扫；'
-        '索引缺失已在上方 return 1 单独兜底，此处空集不掩盖索引故障。',
-    # 提交区间型门禁：区间内无提交 = 工作树干净 / 无待推提交，是真实状态；
-    # 判的是"待推 commit 是否合规"，空区间不是漏检。
-    ('data_scripts/check-commit-trailer.py', 'commits', '4153e96c2c73'):
-        '区间型 WARN 门禁：commits 为未推提交清单，空集 = 无待推提交（干净树）；'
-        'git log 不可用已在上方 return 1 兜底，空集分支打印 INFO 非 PASS，未把空集说成合规；'
-        '脚本整体 WARN 型、退出码恒 0，不阻断 push（Q-257 收紧后块哈希更新）。',
-    ('data_scripts/check-push-track.py', 'shas', '4760bf4009dc'):
-        '区间型门禁：shas 为 rev-list 算出的待推提交，空集 = 指定 range 内无提交；'
-        '轨型分类无对象可分，打印"干净"与空集一致，非漏检。',
-    ('data_scripts/check-commit-split.py', 'commits', '040b63a248fc'):
-        '历史型门禁：commits 取自 git log，空集仅发生在零提交仓库；CI 必有历史提交，'
-        '且 git log 不可用已在上方 return 1 兜底，此空集分支在常规环境不可达。',
-    ('data_scripts/check-commit-provenance.py', 'commits', '1508651e032a'):
-        '历史型门禁：commits 取自 git log，空集仅发生在零提交仓库；CI 必有历史提交，'
-        '且 git log 不可用已在上方 return 1 兜底；分支打印 INFO 非 PASS，未把空集说成合规。',
     # WARN 型分支：只提示状态、未把空集说成合规，不入 FAIL；登记理由备查。
     ('data_scripts/check-anchor-integrity.py', 'anchors', '5e5944523212'):
         '空锚点分支打印 WARN（非 PASS）即 return 0；无处置锚点表示台账未到处置阶段，'

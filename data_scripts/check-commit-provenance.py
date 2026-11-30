@@ -118,8 +118,10 @@ def check_recent(repo: str, count: int) -> int:
         print('COMMIT-PROVENANCE: FAIL（git log 不可用，无法核验提交来源回源）')
         return 1
     if not commits:
-        print('COMMIT-PROVENANCE: INFO（窗口内无 commit，无可核验对象）')
-        return 0
+        # EMPTY（rc=2）：收集流程正常跑完、窗口内 0 条 commit＝本轮无可验提交；
+        # 空集不判 PASS（假绿），也不记失败。git log 断裂已在上方 commits is None 分支走 rc=3。
+        print('COMMIT-PROVENANCE: EMPTY（无可验对象：窗口内无 commit）')
+        return 2
     for sha, path in offenders:
         print(f'  - {sha[:7]} {path}（窗口内提交，docs 报告未提及该文件）')
     if offenders:
@@ -181,10 +183,21 @@ def selftest() -> int:
         if documented('bookshelf/ 目录调整', 'app/src/main/java/x/bookshelf/Baz.kt'):
             fail.append('目录名串被误判为文件级回源')
 
+        # 夹具 4：收集流程正常跑完、窗口 commits 列表为空 → EMPTY rc=2（不判 PASS，也不走 ENV rc=3）。
+        # 零提交仓 git log 非零退出归 ENV rc=3（既有口径，本单不追溯）；此处注入空列表锁死空集出口码值。
+        saved_wc = globals()['window_commits']
+        try:
+            globals()['window_commits'] = lambda repo, count: []
+            rc_empty = check_recent(str(dir_only), 10)
+        finally:
+            globals()['window_commits'] = saved_wc
+        if rc_empty != 2:
+            fail.append('夹具4 窗口空集未判 EMPTY rc=2（rc=%s）' % rc_empty)
+
         if fail:
             print('SELFTEST: FAIL（' + '；'.join(fail) + '）')
             return 1
-        print('SELFTEST: PASS（3/3 夹具：有报告 PASS；无报告红；仅目录名提及红；目录名不构成回源）')
+        print('SELFTEST: PASS（4/4 夹具：有报告 PASS；无报告红；仅目录名提及红；窗口空集 EMPTY rc=2；目录名不构成回源）')
         return 0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

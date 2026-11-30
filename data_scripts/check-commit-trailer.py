@@ -84,9 +84,10 @@ def main() -> int:
         print('COMMIT-TRAILER: FAIL（git log 不可用，无法核验认证书尾，不得按空集放行）')
         return 1
     if not commits:
-        # 空集是真实"窗口内无提交"，只报 INFO，不表述为合规结论（Q-257 收紧）。
-        print('COMMIT-TRAILER: INFO（窗口内无提交，无可核验对象）')
-        return 0
+        # EMPTY（rc=2）：收集流程正常跑完、窗口内 0 条提交＝本轮无可验对象；
+        # 空集不判 PASS（假绿），也不记失败。git log 断裂已在上方 git_ok 分支走 FAIL rc=1。
+        print('COMMIT-TRAILER: EMPTY（无可验对象：窗口内无提交）')
+        return 2
 
     rows = []
     for sha, subject, body in commits:
@@ -191,6 +192,17 @@ def selftest() -> int:
         print('[selftest] 坏样本三（trailer 多行 INVALID）WARN 通路 OK（WARN-only 不阻断）')
     finally:
         shutil.rmtree(warn_invalid, ignore_errors=True)
+
+    # EMPTY 通路：collect 正常返回空 commits（git 可用、窗口无提交）→ EMPTY rc=2。
+    # 零提交仓 git log 非零退出归 git 不可用 FAIL rc=1（坏样本一已覆盖）；此处注入空列表锁空集码值。
+    saved_collect = globals()['collect']
+    try:
+        globals()['collect'] = lambda repo: ([], False, True)
+        rc_empty = _run([good])
+    finally:
+        globals()['collect'] = saved_collect
+    assert rc_empty == 2, f"窗口空集应 EMPTY rc=2，rc={rc_empty}"
+    print('[selftest] EMPTY 通路（窗口内无提交）空集 rc=2 出口 OK')
 
     print('[selftest] 夹具已自删，双向自测通过。')
     return 0

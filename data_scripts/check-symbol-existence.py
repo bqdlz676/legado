@@ -880,10 +880,10 @@ def main(root: str = ROOT, only_changed: bool = False) -> int:
     changed = git_changed_kt(root) if only_changed else None
     rc, all_issues, pkg_bad, stats = analyze(root, changed_files=changed)
 
-    # 改动面为空：本轮没有待检 .kt，中性放行——不拿空集冒充全仓 PASS，也不判红。
+    # 改动面为空：本轮没有待检 .kt，EMPTY rc=2——不拿空集冒充全仓 PASS（假绿），也不判红。
     if only_changed and stats['files'] == 0:
-        print('SYMBOL-EXISTENCE: EMPTY（--changed 口径下改动面无待检 .kt 文件；空集不判 PASS 也不判红）')
-        return 0
+        print('SYMBOL-EXISTENCE: EMPTY（无可验对象：--changed 口径改动面无待检 .kt 文件；空集不判 PASS 也不判红）')
+        return 2
 
     for rel, line, path_, real in pkg_bad:
         print('  PACKAGE %s:%d import %s → 仓内同名定义实际在 %s' % (rel, line, path_, real))
@@ -1408,6 +1408,15 @@ fun String.ext(x: Int): String = this + x
         print('[selftest] 放行样本（--changed 改动面过滤；面外坏样本不判红，全仓口径仍抓到）PASS 通路 OK')
     finally:
         shutil.rmtree(t24, ignore_errors=True)
+
+    # EMPTY 通路：--changed 口径改动面 0 个 .kt 文件 → EMPTY rc=2（不判 PASS，也不判红）。
+    t_empty = tempfile.mkdtemp(prefix='symbol-exist-empty-')
+    try:
+        rc_empty = main(root=t_empty, only_changed=True)
+        assert rc_empty == 2, f"改动面空集应 EMPTY rc=2，rc={rc_empty}"
+        print('[selftest] EMPTY 通路（--changed 改动面无待检 .kt）空集 rc=2 出口 OK')
+    finally:
+        shutil.rmtree(t_empty, ignore_errors=True)
 
     print('[selftest] 夹具已自删，双向自测通过。')
     return 0

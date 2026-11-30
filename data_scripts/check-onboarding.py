@@ -502,6 +502,17 @@ def selftest() -> int:
         out_good = buf.getvalue()
         assert rc_good == 0 and 'ONBOARD: PASS' in out_good, \
             f"干净样本应 PASS rc=0：rc={rc_good} out={out_good}"
+        # EMPTY 通路：本轮无报告改动且样板已接通（wired=[]）→ 双侧空集，EMPTY rc=2。
+        # 反向边界：样板未接通（wired 非空）+ 无报告改动仍 FAIL rc=1，上方坏样本口径已覆盖。
+        globals()['changed_reports'] = lambda: []
+        globals()['check_model_wired'] = lambda: []
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc_empty = main()
+        out_empty = buf.getvalue()
+        assert rc_empty == 2, f"双侧空集应 EMPTY rc=2，实际 {rc_empty}"
+        assert 'ONBOARD: EMPTY' in out_empty, f"空集应有 EMPTY 文案：{out_empty}"
+        print('[selftest] EMPTY 通路（本轮无报告改动、样板已接通）空集 rc=2 出口 OK')
         print('[selftest] main() 文案一致性：坏样本 FAIL/rc=1 且无 PASS 文案；干净样本 PASS/rc=0 OK')
     finally:
         globals()['ROOT'] = saved_root
@@ -560,8 +571,9 @@ def main():
         if wired:
             print('ONBOARD: FAIL（必读样板未接通 %d 处；本轮无报告改动）' % len(wired))
             return 1
-        print('ONBOARD: PASS（本轮无报告改动）')
-        return 0
+        # 双侧皆空＝本轮无可验报告对象，EMPTY rc=2；不判 PASS（假绿），也不记失败。
+        print('ONBOARD: EMPTY（无可验对象：本轮无新增/改动报告）')
+        return 2
     bad = 0
     for rel in files:
         probs = check_report(os.path.join(ROOT, rel))

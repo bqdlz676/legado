@@ -18,7 +18,8 @@
        - sym 首字母小写（函数/属性形态）→ WARN（可能是未收录构件里的扩展函数，不判死）
        - sym 首字母大写（类/对象/枚举形态）→ FAIL（类不存在，硬事实）
 
-退出码：0 = 无 FAIL（WARN 不计失败）；1 = 有 FAIL；3 = ENV（git status 等环境错误，拿不到改动范围）。
+退出码：0 = 无 FAIL（WARN 不计失败）；1 = 有 FAIL；2 = EMPTY（本轮无 .kt 改动/未传入文件，无可验对象）；
+3 = ENV（git status 等环境错误，拿不到改动范围）。
 用法：
   python3 data_scripts/check-dependency-symbols.py <kt 文件…>   # 指定文件
   python3 data_scripts/check-dependency-symbols.py             # 只查 git 本轮改动的 kt
@@ -118,8 +119,11 @@ def main():
         print("DEP-SYMBOLS: FAIL（git status 执行失败，无法判定改动范围）")
         return 3
     if not files:
-        print("DEP-SYMBOLS: PASS（本轮无 kt 改动）")
-        return 0
+        # EMPTY（rc=2）：收集流程正常跑完得空集，本轮无 .kt 改动＝没有可验对象；
+        # 空集不判 PASS（"什么都没检查"不允许伪装成"检查通过"），也不记失败；
+        # 聚合口径见 pre-push-check.sh run_step：rc=2 入 EMPTY 清单，不置 FAILED。
+        print("DEP-SYMBOLS: EMPTY（无可验对象：本轮无 .kt 改动且未传入文件）")
+        return 2
 
     total_fail = total_warn = total_checked = total_skip = 0
     for path in files:
@@ -143,7 +147,7 @@ def selftest() -> int:
     """双向自测：索引内符号 → PASS；包不在索引 / 类不在分桶 → FAIL rc=1；
     小驼峰符号未收录 → WARN rc=0；索引文件缺失 → FAIL rc=1；
     ENV 负样本：假 git 非零退出 / git 二进制不可执行 → 收集函数返回 None → rc=3；
-    EMPTY 对照：真 git 仓无 kt 改动 → 空集通路，不许被带进 ENV(rc=3)。
+    EMPTY 对照：真 git 仓无 kt 改动 → 空集通路 rc=2，不许被带进 ENV(rc=3)，也不再判 PASS(rc=0)。
     夹具 tempfile.mkdtemp + rmtree 自删；ROOT/INDEX/PATH 临时接管并在 finally 还原，判定回调生产 main()。"""
     saved_root, saved_index = ROOT, INDEX
 
@@ -251,8 +255,7 @@ def selftest() -> int:
             shutil.rmtree(env2, ignore_errors=True)
 
         # EMPTY 对照夹具：真初始化一个 git 仓、工作区无任何 .kt 改动 → 收集流程正常跑完得空集，
-        # 必须走空集通路，不许被误判成 ENV(rc=3)。现有设计空集出口为 rc=0；0→2 的 EMPTY 码值
-        # 迁移属前批挂账事项，本单不改判据，仅在此锁死「空集 ≠ 环境错误」的分流。
+        # 必须走空集通路 rc=2（EMPTY），既不许被误判成 ENV(rc=3)，也不许再按旧口径判 PASS(rc=0)。
         empty_repo = tempfile.mkdtemp(prefix='dep-symbols-empty-')
         try:
             subprocess.run(['git', 'init', '-q'], cwd=empty_repo, capture_output=True, text=True)
@@ -262,8 +265,8 @@ def selftest() -> int:
                            cwd=empty_repo, capture_output=True, text=True)
             globals()['ROOT'] = empty_repo
             rc_empty = _run([])
-            assert rc_empty != 3, f"合法空集不得走 ENV rc=3，rc={rc_empty}"
-            print(f'[selftest] EMPTY 对照（真 git 仓无 kt 改动）空集与 ENV 分流 OK（现有设计 rc={rc_empty}）')
+            assert rc_empty == 2, f"合法空集应走 EMPTY rc=2，rc={rc_empty}"
+            print('[selftest] EMPTY 对照（真 git 仓无 kt 改动）空集 rc=2 通路 OK（且未误判 ENV rc=3）')
         finally:
             shutil.rmtree(empty_repo, ignore_errors=True)
     finally:

@@ -57,6 +57,9 @@ def main() -> int:
 
     text = open(LEDGER, encoding="utf-8").read()
 
+    # 台账 Q 号派单行（空集判据对象）；表头/正文/分隔行不计入。
+    ledger_qrows = [ln for ln in text.splitlines() if re.match(r'^\s*\|\s*Q-\d+', ln)]
+
     # ① 新鲜度：HEAD 比台账新 >60 分钟 → FAIL
     ledger_mtime = os.path.getmtime(LEDGER)
     head_ts = head_commit_ts()
@@ -107,6 +110,13 @@ def main() -> int:
         else:
             print('ok    台账内容对账：队列 %d 个 Q 号均在台账内或已在历史基线（基线 %d 条待销）'
                   % (len(qids), len(base)))
+
+    # 空集出口（rc=2 EMPTY）：台账与队列双侧均无 Q 号派单行＝本轮无可验台账记录；
+    # 队列有单而台账缺登已在上方 ①b 记 FAIL，落不到此分支。空集不判 PASS（假绿），也不记失败。
+    queue_qids = qids if os.path.isfile(queue_path) else []
+    if not ledger_qrows and not queue_qids:
+        print("EMPTY  台账/队列均无 Q 号派单行（无可验对象：本轮无派单记录可对账）")
+        return 2
 
     # ①c 幻影路径（M-31 同族）：台账里点名的报告路径必须真实存在，否则等于"记账抵了交付"。
     phantom = []
@@ -293,6 +303,16 @@ def selftest() -> int:
             print('[selftest] WARN 通路（台账无今日行）提示通路 OK')
         finally:
             shutil.rmtree(warn, ignore_errors=True)
+
+        # EMPTY 通路：台账无 Q 号派单行、队列文件也缺失 → 双侧空集，本轮无可验记录，rc=2。
+        # 反向边界：队列有单而台账缺登属 ①b FAIL（坏样本三/四已覆盖 rc=1），不落此空集出口。
+        empty = _make_docs([], None)
+        try:
+            rc_empty = _run(empty, time.time() - 300)
+            assert rc_empty == 2, f"台账/队列双侧空集应 EMPTY rc=2，rc={rc_empty}"
+            print('[selftest] EMPTY 通路（台账/队列均无 Q 号行）空集 rc=2 出口 OK')
+        finally:
+            shutil.rmtree(empty, ignore_errors=True)
 
         # ENV 负样本一：保留生产 head_commit_ts() 不做 lambda 注入，把 ROOT 指向非 git 临时目录，
         # git log 非零退出 → 函数返回 None → main 的 head_ts is None 分支判 ENV rc=3。

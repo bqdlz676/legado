@@ -171,8 +171,10 @@ def run(args):
             return 3
         targets = [l.strip() for l in out.splitlines() if l.strip().endswith(".kt") and os.path.isfile(l)]
         if not targets:
-            print("VISUAL-SEP: PASS（--changed：无 .kt 改动，0 处判据对象）")
-            return 0
+            # EMPTY（rc=2）：git diff 成功、改动面 0 个 .kt＝本轮无可验对象；
+            # 空集不判 PASS（假绿），也不判红。git 断裂已在上方 rc=3。
+            print("VISUAL-SEP: EMPTY（无可验对象：--changed 口径无 .kt 改动，0 处判据对象）")
+            return 2
     files = collect(root, targets)
     if not files:
         print("VISUAL-SEP: FAIL（扫描 0 个 .kt 文件——空扫描不许判 PASS）")
@@ -313,6 +315,18 @@ def selftest():
                                    changed=False, baseline_update=False, stats=False))
         ok &= (r == 3)
         print("[selftest] 源码根不存在判 3 → %s" % ("PASS" if r == 3 else "FAIL"))
+
+        # EMPTY 通路：--changed 口径 git diff 成功但改动面 0 个 .kt → EMPTY rc=2。
+        # git diff 断裂走上方 rc=3（既有 ENV 口径）；此处注入空输出锁空集出口码值。
+        saved_co = subprocess.check_output
+        subprocess.check_output = lambda *a, **k: ''
+        try:
+            r = run(argparse.Namespace(root=root, baseline=base, paths=None, changed=True,
+                                        baseline_update=False, stats=False))
+            ok &= (r == 2)
+            print("[selftest] --changed 改动面空集判 EMPTY rc=2 → %s" % ("PASS" if r == 2 else "FAIL"))
+        finally:
+            subprocess.check_output = saved_co
 
         # 负样本：基线收紧被拒（放宽即红）
         write("ui/main/B.kt", "val x = 8.dp\nval y = 30.dp\n")

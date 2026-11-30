@@ -14,7 +14,7 @@
   两类混在同一个 commit → 违规，指向 F-112（文档与代码必须逐路径分离）
 
 用法：python3 data_scripts/check-push-track.py [--range origin/main..HEAD] [--sha <sha>] [repo]
-退出码：0 = 只有 A/B 轨（或干净）；1 = 存在混合 commit。
+退出码：0 = 只有 A/B 轨；1 = 存在混合 commit（或 git 断裂）；2 = EMPTY（窗口内无待推提交，无可验对象）。
 注意：本脚本只判轨别、不替你决定推不推；A 轨要不要推仍由验收结论决定。
 """
 import argparse
@@ -72,8 +72,10 @@ def main():
 
     shas = [a.sha] if a.sha else [s for s in git(a.repo, 'rev-list', a.range).split() if s]
     if not shas:
-        print(f'PUSH-TRACK: 干净（{a.range} 无待推提交）')
-        return 0
+        # EMPTY（rc=2）：rev-list 正常返回、窗口内 0 条待推提交＝本轮无可验提交；
+        # 空集不判 PASS（假绿），也不记失败。git 断裂已在上方 RuntimeError → rc=1。
+        print(f'PUSH-TRACK: EMPTY（无可验对象：{a.range} 无待推提交）')
+        return 2
 
     bad = []
     for sha in shas:
@@ -172,14 +174,14 @@ def selftest() -> int:
     finally:
         shutil.rmtree(bad2, ignore_errors=True)
 
-    # 边界·空集：origin/main 与 HEAD 同点，窗口内无提交 → 干净 PASS，现有设计放行
+    # 边界·空集：origin/main 与 HEAD 同点，窗口内无提交 → EMPTY rc=2（不判 PASS，也不记失败）。
     empty = _make_repo([('chore: 基线', {'docs/base.md': '# base\n'}),
                         ('docs: 第二笔', {'docs/other.md': '# other\n'})],
                        base_ref='HEAD')
     try:
         rc_empty = _run([empty])
-        assert rc_empty == 0, f"空窗口现有设计应 rc=0，rc={rc_empty}"
-        print('[selftest] 边界·空集（窗口内无提交）按现有设计放行，已记录口径')
+        assert rc_empty == 2, f"空窗口应 EMPTY rc=2，rc={rc_empty}"
+        print('[selftest] 边界·空集（窗口内无提交）EMPTY rc=2 出口 OK')
     finally:
         shutil.rmtree(empty, ignore_errors=True)
 
