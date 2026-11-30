@@ -5,7 +5,8 @@
  "policy": {
   "blocking": "阻断 push：只保留影响代码能否编译/运行、改动能否回源、清单与 CI 能否执行、门禁机制自身是否会假绿的门禁。--blocking-only 模式下只跑本集。",
   "audit": "不阻断 push：台账新鲜度、队列双源一致、文档字段完整性、锚点卡格式、历史欠账累积类。默认全量模式照常出结论；--blocking-only 跳过，进收口全量 gate 与收口单复核。每条必须有 compensation（事后发现渠道，且渠道键必须在册 compensation_channels），无补偿不许降级。",
-  "fail_safe": "JSON 缺失或门禁 id 未登记时，shell 侧默认按 blocking 处理，新门禁未分级前不允许被静默跳过。"
+  "fail_safe": "JSON 缺失或门禁 id 未登记时，shell 侧默认按 blocking 处理，新门禁未分级前不允许被静默跳过。",
+  "tier": "tier 只用于流程分组，不改定级：fast=每单必跑（副本同源/提交域纯度/台账），分钟级；full=收口轮全量。新增门禁默认 full，除非登记进 fast。"
  },
  "gates": [
   {
@@ -23,7 +24,8 @@
      "full_gate_round"
     ],
     "note": "pre-push-check.sh 提交前盘工作区；全量 gate 收口跑时本项再出结论。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g02",
@@ -34,7 +36,8 @@
    "scope": "git-history",
    "level": "blocking",
    "reason": "远端已有外来提交或分叉时强推会覆盖他人历史，属 push 动作本身的安全性，必须拦在 push 前。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g03",
@@ -51,7 +54,8 @@
      "full_gate_round"
     ],
     "note": "收口单核查当日流水；全量 gate 收口跑时本项出结论。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g04",
@@ -68,7 +72,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑本项；口令落地单回执在收口单核对总纲在册。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g05",
@@ -85,7 +90,8 @@
      "full_gate_round"
     ],
     "note": "索引生成器刷新后复核版本；全量 gate 收口跑本项。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g06",
@@ -102,7 +108,8 @@
      "closing_report_check"
     ],
     "note": "调度层派单复核；收口单回查台账打包行，打包行回退重派。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g07",
@@ -118,7 +125,8 @@
      "dispatch_realtime"
     ],
     "note": "queue_stats.py 实时出 RUNNING 计数，与队列/台账双源对账。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g08",
@@ -135,7 +143,8 @@
      "full_gate_round"
     ],
     "note": "验收代理在收口单逐个核级别；全量 gate 跑本项列含「验收通过」文件。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g09",
@@ -146,7 +155,8 @@
    "scope": "asset",
    "level": "blocking",
    "reason": "出厂图标资产哈希被改是交付物回归，CI 不比对冻结哈希，必须在 push 前拦住误改。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g10",
@@ -162,7 +172,8 @@
      "dispatch_realtime"
     ],
     "note": "调度层按负载实时降档，超限当轮停派新单。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g11",
@@ -179,7 +190,8 @@
      "closing_report_check"
     ],
     "note": "在飞超限由调度层实时兜；收口单回写台账新鲜度。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g12",
@@ -196,7 +208,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑本项；档位变更单登记时核对口径冻结与档位文件。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g13",
@@ -212,7 +225,8 @@
      "dispatch_realtime"
     ],
     "note": "队列/台账双源实时对账，丢单/空转入收口单。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g14",
@@ -223,7 +237,8 @@
    "scope": "changed-files",
    "level": "blocking",
    "reason": "本单新增/修改的写码验收报告必须能按编号反查到锚点卡，否则改动不可回源；孤儿卡扫描本就仅 WARN。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g15",
@@ -240,7 +255,8 @@
      "full_gate_round"
     ],
     "note": "CI 为唯一可信编译源；全量 gate 跑本项环境探测。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g16",
@@ -257,7 +273,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑 spec-check；新规格派单前收口单核对登记册，缺口入立项收口单。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g17",
@@ -274,7 +291,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑 spec-flow 四向对账；收口单回查切片登记与派单踪迹。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g18",
@@ -285,7 +303,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "Compose 扩展函数漏 import 语法合法、IDE 无感，只有 CI 编译才红，沙箱无法本地复现，必须靠此静态闸 push 前拦。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g19",
@@ -296,7 +315,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "R1/R2 类 ERROR（非法字符名、静态调实例方法）直接造成编译红，属代码能不能编译的硬判据。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g20",
@@ -307,7 +327,8 @@
    "scope": "changed-files",
    "level": "blocking",
    "reason": "本单报告缺 E1 命令证据/E2 文件:行定位/E3 实测结论即空回执，改动不可核验；判据只限本轮改动件，不追历史。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g21",
@@ -318,7 +339,8 @@
    "scope": "changed-files",
    "level": "blocking",
    "reason": "本单实现/交付报告缺规格/选型/验收三锚点即流水线断链，回不到设计与选型依据；只限本轮改动件。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g22",
@@ -329,7 +351,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "app/src 双轨实现/兼容层/wip 半成品即使能编译也会污染运行时行为，CI 编译期不报这类结构问题，须 push 前拦。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g23",
@@ -345,7 +368,8 @@
      "handover_report"
     ],
     "note": "跨棒交接单核查六段与快照新鲜度，缺段在交接时补齐。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g24",
@@ -362,7 +386,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑规则总账；规则改版收口单核对 F 编号覆盖与冲突指向。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g25",
@@ -379,7 +404,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑缺项台账；收口单核对逾期条目，超期升级阻断派新单。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g26",
@@ -396,7 +422,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑组合覆盖；验收金字塔收口复核，未覆盖关键对排入验收槽。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g27",
@@ -413,7 +440,8 @@
      "closing_report_check"
     ],
     "note": "调度层复核首轮工具调用；跑题产物入收口判废单。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g28",
@@ -424,7 +452,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "反引号函数名含非法字符会让 compileAppDebugUnitTestKotlin 直接 FAIL，属测试代码编译硬判据。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g29",
@@ -440,7 +469,8 @@
      "dispatch_realtime"
     ],
     "note": "调度层轮询心跳，空转时段入调度复盘。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g30",
@@ -456,7 +486,8 @@
      "dispatch_realtime"
     ],
     "note": "调度层队首推进监控，积压行回查派单记录。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g31",
@@ -473,7 +504,8 @@
      "full_gate_round"
     ],
     "note": "复盘收口单强制登记事故；全量 gate 跑事故清单与 CI 归因文档对账。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g32",
@@ -484,7 +516,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "float*double 推成 Double 而返回 Float 缺 toFloat() 即编译红，属类型编译硬判据。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g33",
@@ -495,7 +528,8 @@
    "scope": "env",
    "level": "blocking",
    "reason": "2026-11-30 由 audit 升 blocking：本地跑 gradle 在 2 核 4G 沙箱里既产假绿假红，又会拉依赖打满网络触发限流（2026-11-29T21:51 daemon-58085 实证），是整队停摆的根因级事故，不能只靠全量 gate 事后发现。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g34",
@@ -506,7 +540,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "Groovy 构建脚本行首 # 非法注释会让 Gradle 连 Task 都进不去，属构建脚本可执行硬判据。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g35",
@@ -523,7 +558,8 @@
      "dispatch_realtime"
     ],
     "note": "pre-push.sh 15 分钟时间戳守卫；调度层在飞 run 终态对账。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g36",
@@ -540,7 +576,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑锚点完整性；违规处置收口单复核锚点 epoch 与新增行。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g37",
@@ -557,7 +594,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑全量 claim 扫描；独立验收代理复核 claim 判据锚，无锚字样报告回退重验。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g38",
@@ -573,7 +611,8 @@
      "dispatch_realtime"
     ],
     "note": "调度层超时监控与熔断，超时空行清理或转判废。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g39",
@@ -590,7 +629,8 @@
      "full_gate_round"
     ],
     "note": "收口单补登 trailer；全量 gate 跑提交追溯扫描，缺尾 commit 入追溯台账。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g40",
@@ -601,7 +641,8 @@
    "scope": "git-history",
    "level": "blocking",
    "reason": "同一 commit 混 docs 与 app/src 会让目录级 add 把未验收在飞代码扫进提交（E-05 事故），commit 与单号无法回源，必须阻断。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g41",
@@ -617,7 +658,8 @@
      "dispatch_realtime"
     ],
     "note": "队列↔台账双源实时对账；收口单回写两侧状态，清理僵尸 RUNNING。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g42",
@@ -634,7 +676,8 @@
      "full_gate_round"
     ],
     "note": "收口单回写清单状态；全量 gate 跑清单-报告对账，脱钩行与非白名单词入待办。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g43",
@@ -651,7 +694,8 @@
      "closing_report_check"
     ],
     "note": "调度层先清验收再发新写码单；收口单核对积压深度，超阈值升级排程。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g44",
@@ -668,7 +712,8 @@
      "closing_report_check"
     ],
     "note": "调度层当轮清理僵尸行；收口单把残留负样本与超时单入判废/回炉单。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g45",
@@ -685,7 +730,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑铁律双文件逐条比对；规则改版单回执核对两处照录。"
-   }
+   },
+   "tier": "fast"
   },
   {
    "id": "g46",
@@ -702,7 +748,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑第一读核查；会话开场核查纠正漂移，漂移入规则改版单。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g47",
@@ -713,7 +760,8 @@
    "scope": "gate-machinery",
    "level": "blocking",
    "reason": "位置型豁免改名即可蒙过，会架空其余所有门禁的豁免边界；豁免必须绑 git 跟踪/内容哈希身份，属门禁机制可信度，必须拦。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g48",
@@ -724,7 +772,8 @@
    "scope": "changed-files",
    "level": "blocking",
    "reason": "已提交未推送的报告同样必须过回执，堵住'先提交就永不进判据'的缺口（Q-209 事故）；判据覆盖 origin/main..HEAD ∪ 工作区。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g49",
@@ -735,7 +784,8 @@
    "scope": "gate-machinery",
    "level": "blocking",
    "reason": "检查器空集 return 0 把'没有检查对象'表述成'合规'，删报告/漏传参数即可假绿；门禁机制自身不许带这种结构上线。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g50",
@@ -752,7 +802,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑规则文本扫描；口令落地单核对两份规则文件无挂起条款。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g51",
@@ -769,7 +820,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑 selftest 欠账台账；新增门禁当轮必须带 --selftest，基线只许缩小。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g52",
@@ -785,7 +837,8 @@
      "full_gate_round"
     ],
     "note": "P0 截图基建启动后纳入阻断集；全量 gate 收口登记观感基线缺口。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g53",
@@ -796,7 +849,8 @@
    "scope": "ci-contract",
    "level": "blocking",
    "reason": "workflow_run 引用名与契约测试路径必须真实存在，否则 CI 矩阵永不触发或整组误红，属 CI 清单可执行硬判据。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g54",
@@ -807,7 +861,8 @@
    "scope": "gate-machinery",
    "level": "blocking",
    "reason": "判据写了不跑等于清单不可执行；新门禁当轮未接线必须拦，孤儿基线只许缩小。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g55",
@@ -818,7 +873,8 @@
    "scope": "changed-files",
    "level": "blocking",
    "reason": "现行报告缺'新发现问题'节或缺状态词即核心假绿：审计停在自己手里；判据已按分界提交豁免规则前存量，只判现行报告。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g56",
@@ -835,7 +891,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑规则文本反向扫描；锁规则变更单核对新旧口径标记。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g57",
@@ -851,7 +908,8 @@
      "dispatch_realtime"
     ],
     "note": "调度层满槽监控，积压单回查派单时延。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g58",
@@ -868,7 +926,8 @@
      "full_gate_round"
     ],
     "note": "索引生成器改写后人工节复核；全量 gate 跑人工节守卫，人工行被吞即回滚生成器输出。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g59",
@@ -879,7 +938,8 @@
    "scope": "git-history",
    "level": "blocking",
    "reason": "源码文件进提交必须有 docs 报告文件级回源，否则目录级 add 把未验收在飞产物扫进提交并导致 CI 编译真红（5ec4ada/ImportSourceGroup.kt 事故），必须阻断。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g60",
@@ -890,7 +950,8 @@
    "scope": "live-queue",
    "level": "blocking",
    "reason": "空等会让整条流水线停摆且用户看不到：调度层 PENDING 悬挂、槽未满空转、主控轨迹挂起等待任一发生即全线停摆且无外部可见动静；输入空集不可判定亦不许假绿，必须阻断。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g61",
@@ -901,7 +962,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "三类形态（scope 成员扩展顶层 import / 非 Composable 事件 lambda 内调 Composable / 动画工厂裸类型参）都是 kotlinc ERROR，文本层完全合法，kotlin-syntax-lint 与既有扩展 import 闸判不到；沙箱无编译链无法本地复现，只有 CI 才红，与 ⑫/⑬/㉜ 同属代码能否编译的硬判据，必须 push 前拦住。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g62",
@@ -918,7 +980,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 跑锚点行号扫描；收口单回查漂移锚点清单，各单责任人按清单回修文档，白名单豁免须带理由与登记单。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g63",
@@ -929,7 +992,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "仓内无该重载却按多参调用（87c7e0d matchesB3Query 一参扩展被四参调用）是 kotlinc Argument count mismatch ERROR，文本层合法、回执闸只数调用名不核定义配平；沙箱无编译链无法本地复现，与 ⑫/⑬/㉜/61 同属代码能否编译的硬判据，必须 push 前拦住。PACKAGE 形态：名字仓内有但包不对——import 指向别的包同名声明，或通配符 import 的目标包在仓内无任何 package 声明，kotlinc 报 Unresolved reference ERROR；旧判据只查名字有无，包不对照样放行。2026-11-27 加固：宽松兜底 fun 分支限定到行首/缩进后声明位且名字紧接左括号，不跨函数体匹配后续提及；自有 `包.*` 通配符 import 纳入 PACKAGE 判定；自测坏样本断言类别标签（NODEF/ARITY/PACKAGE）与被判文件行；补扩展跨包错引、嵌套/伴生外层放行、泛型接收者扩展放行、通配符包存在/不存在通路夹具。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g64",
@@ -940,7 +1004,8 @@
    "scope": "test-code",
    "level": "blocking",
    "reason": "三类写法文本层全合法、运行期却打不出真值：①X::class.members 反射取成员，单测 classpath 无 kotlin-reflect，运行期必抛 KotlinReflectionNotSupportedError（实测 DiscoverViewModelTest.kt:210）；②拿 readText() 整份源文件直接 contains，源文件 KDoc 里写着同一句话就自证成红（实测 DiscoverModelsTest.kt:200）；③assertTrue(true) 类空断言判据恒真，打不假任何实现。三种都是「单测写了但等于没测」，只有 CI 跑起来才红，必须 push 前拦住。全仓存量 306 处属历史债务、按 audit 台账清，门禁只判相对 origin/main 的改动面，避免红墙变噪声。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g65",
@@ -951,7 +1016,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "删掉 enum entry / sealed 子类 / 伴生常量前不查消费方，残留的 import、when 分支、类型引用与字符串 handler 映射只有编译期才炸（DiscoverRegion 删前未 grep；InkReadController 跨包 import 是真红）；静态闸在 push 前全仓 token 边界反查残留，属代码能否编译的硬判据。新增面 when 缺 else 只 WARN 点名不硬红；全仓存量走 audit 清单，不挡 push。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g66",
@@ -962,7 +1028,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "实现方同签名重声明接口/抽象类成员却缺 override 修饰符，kotlinc 报 hides member of supertype and needs an 'override' modifier（2026-11-27 CI 红 0c9fd30：InkReadController.kt:141/:149 两个重写方法缺 override，修红提交 35bbb54 只补两个关键字；当时 g63 NODEF/ARITY/PACKAGE 全 0、g64/g65/compose 陷阱/lint 全绿，无静态闸能拦）。静态闸先建接口/抽象类成员表（名字+参数个数+类型串归一），再对继承方同签名声明核对 override；private 成员、不同接收者扩展函数、泛型实参不同的异签名、局部函数、伴生对象同名、接口外顶层同名六类建放行样本。间接实现沿父类型链 BFS 追表；Java/Android 父类与中间具体类自带 open 成员不在表内。默认只判改动面（--changed），全仓存量走 audit 清单，不挡 push。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g67",
@@ -973,7 +1040,8 @@
    "scope": "test-code",
    "level": "blocking",
    "reason": "CI run 45946032048（HEAD 259482c2，shard 3/4）红根因：单测断言把「字典语料恰好收录/未收录某词」当成代码层固定事实——resolve(\"春秋\",99) 期望 MISSING/token 秋、resolve(\"魑魅魍魉\",0) 期望整词 token，期望值随 WORD_TSV/CHAR_TSV 种子漂移（修法见 docs/CI核验-InkBubbleRouteResolverTest修红.md，修红提交 558273f 换成 ※ 非汉字符号与夹取一致性对比）。g64 只管空断言/整文件 contains/反射取成员，管不到「断言期望值来自语料数据」这一类。静态闸扫 app/src/test 与 screenshot/src/test 的 Kotlin 测试，拦四类：LITERAL-ENTRY 断言字面量精确命中种子词目/字头/专名；LITERAL-TSV 断言字面量是制表符分隔语料行形态；API-EXPECTED 语料查询 API（wordAt/getChar/getShuowen/getUsage/counts/queryToken 等）返回值进比较型断言当 expected；CORPUS-WORDING 必须命中/未收录类数据依赖字样且同文件引用语料常量。五类放行各有夹具：NONHAN 非汉字符号（※ U+203B）、ECHO 输入回显透传、SELF 两次调用输出自洽对比、STRUCT 非空/非崩/不空白结构完整性、INVARIANT 纯函数不变量。默认只判改动面（--changed），全仓存量走 --audit 清单登记不判红；空集 EMPTY rc=2 不判 PASS。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g68",
@@ -984,7 +1052,8 @@
    "scope": "product-code",
    "level": "blocking",
    "reason": "2026-11-28 §14 事故七：星空天象层 enterSky/setSkyBlend/draw(store) 编译与单测全绿、CI 三绿，但全仓零生产调用方，scene.sky 恒 null、渲染器首行 return，8920 颗星一颗不显示；编译/单测/CI 都只证明代码能跑、证明不了有人调它，死链路只有静态引用计数能在 push 前抓住（沙箱无编译链、真机后置）。判据：扫指定根 globe/astro/、host/Sky*、render/Field* 下的 .kt 顶层 fun/class/object/interface 声明（不收集 private/internal），在 app/src/main 全量文本数外部引用，引用数 0 且不在白名单即 FAIL。边界：只扫新层指定根、不扫全仓 UI（反射/序列化/Compose 预览入口会误判红）；val/var 默认不查（噪声大）；只证存在外部引用、不证链路可达，可达性归验收单；白名单键 相对路径::符号名 必须写清谁在用/为什么静态扫不到，自报无条目仍判 FAIL。定 blocking 理由：死链路是运行期静默失效——功能在编译面与 CI 全绿下完全不生效，与 g63/g65/g66 同属 push 前必须拦的代码硬判据；扫描根窄、白名单身份化，误判面可控。",
-   "compensation": null
+   "compensation": null,
+   "tier": "full"
   },
   {
    "id": "g69",
@@ -1001,7 +1070,8 @@
      "ci_compile_contract"
     ],
     "note": "全量 gate 收口复跑；CI 转绿登记由人核对 job 步骤表，补判被 skip/取消口径。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g70",
@@ -1018,7 +1088,8 @@
      "dispatch_realtime"
     ],
     "note": "全量 gate 收口复跑；在飞单由调度层实时回看子代理轨迹与回执。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g71",
@@ -1035,7 +1106,8 @@
      "ci_compile_contract"
     ],
     "note": "全量 gate 收口复跑；CI 状态以编译契约转绿登记为准，人核红窗派出单型。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g72",
@@ -1051,7 +1123,8 @@
      "full_gate_round"
     ],
     "note": "全量 gate 收口复跑；派生件计数回写由收口轮人工按 F-118 单点口径对齐。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g73",
@@ -1068,7 +1141,8 @@
      "dispatch_realtime"
     ],
     "note": "全量 gate 收口复跑；派单取卡前由调度层实时核对引用对象是否权威层。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g74",
@@ -1084,7 +1158,8 @@
      "full_gate_round"
     ],
     "note": "全量 gate 收口复跑；存量锚点补全由收口轮按 M-32 口径分批回写。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g75",
@@ -1102,7 +1177,8 @@
     ],
     "note": "全量 gate 收口复跑；派单前调度层实时核对暂存清单只含本单文件（人判与门禁双轨）。"
    },
-   "added": "2026-11-28"
+   "added": "2026-11-28",
+   "tier": "fast"
   },
   {
    "id": "g76",
@@ -1119,7 +1195,8 @@
      "closing_report_check"
     ],
     "note": "全量 gate 收口复跑；派单前的写码单报告须自陈新增公开成员的生产调用方，收口单核对台账只许缩短。"
-   }
+   },
+   "tier": "full"
   },
   {
    "id": "g77",
@@ -1137,7 +1214,8 @@
     ],
     "note": "全量 gate 收口复跑；派单前调度层实时核对两单文件域不重叠（人判与门禁双轨）。"
    },
-   "added": "2026-11-28"
+   "added": "2026-11-28",
+   "tier": "full"
   },
   {
    "id": "g78",
@@ -1155,7 +1233,8 @@
     ],
     "note": "全量 gate 收口复跑；收口单核对台账已验收行的验收代理与产物链闭合。"
    },
-   "added": "2026-11-28"
+   "added": "2026-11-28",
+   "tier": "full"
   },
   {
    "id": "g79",
@@ -1172,7 +1251,8 @@
     ],
     "note": "调度层派单前实时核对当前 RUNNING 行对应的子代理是否存在；沙箱重建后首轮必须先跑本闸把死单清成 DONE/作废。"
    },
-   "added": "2026-11-30"
+   "added": "2026-11-30",
+   "tier": "full"
   },
   {
    "id": "g80",
@@ -1190,7 +1270,8 @@
     ],
     "note": "全量 gate 每轮跑 g80；收口单（对话流水/状态页）收口时核对事故清单统计行与标题例数。"
    },
-   "added": "2026-11-30"
+   "added": "2026-11-30",
+   "tier": "full"
   },
   {
    "id": "g81",
@@ -1208,7 +1289,8 @@
     ],
     "note": "全量 gate 每轮跑 g81；批次收口时核对「109 文件 / 950 处」是否仍一致。"
    },
-   "added": "2026-11-30"
+   "added": "2026-11-30",
+   "tier": "full"
   },
   {
    "id": "g82",
@@ -1226,7 +1308,8 @@
     ],
     "note": "全量 gate 每轮跑本闸；槽读取器落地后 C4 转 blocking。"
    },
-   "added": "2026-11-30"
+   "added": "2026-11-30",
+   "tier": "full"
   },
   {
    "id": "g83",
@@ -1244,7 +1327,8 @@
     ],
     "note": "全量 gate 每轮跑本闸；规格包转 final 后升 blocking。"
    },
-   "added": "2026-11-30"
+   "added": "2026-11-30",
+   "tier": "full"
   },
   {
    "id": "g84",
@@ -1262,7 +1346,8 @@
     ],
     "note": "全量 gate 每轮跑本闸；19 份存量缺块/空块清完后评估升级 blocking。"
    },
-   "added": "2026-11-30"
+   "added": "2026-11-30",
+   "tier": "full"
   },
   {
    "id": "g85",
@@ -1280,7 +1365,8 @@
     ],
     "note": "全量 gate 每轮跑本闸；出包链 package.yml 的 APK budget measure 步继续报实测字节。包体连续 ≤25MiB 后评估升级 blocking。"
    },
-   "added": "2026-11-30"
+   "added": "2026-11-30",
+   "tier": "full"
   }
  ],
  "compensation_channels": {
