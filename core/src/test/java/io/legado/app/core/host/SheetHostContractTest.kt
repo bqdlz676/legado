@@ -147,4 +147,107 @@ class SheetHostContractTest {
         assertFalse("不可关闭标志原样", result.next.closable)
         assertEquals("不可关闭态槽位原样", slots, result.next.contentSlots)
     }
+
+    // ── 越界 fraction 的 clamp 落点（Q-734 挂账①）────────────────────────────
+    // 生产件 Drag 与 shouldDismiss 两处均用 `coerceIn(0f, MAX_HEIGHT_FRACTION)` 夹持；
+    // 以下用例锁住 clamp 后的真实落点。MAX_HEIGHT_FRACTION = 0.60f。
+
+    @Test
+    fun `拖拽负越界占屏比例被夹到下界`() {
+        // 越界负 fraction -0.5f：低于下界，clamp 落点应为 0f（不落负值）。
+        val state = openState(listOf("action"))
+        val result = SheetHostReducer.reduce(state, HostAction.Drag(-0.5f, 0f))
+
+        assertEquals("负越界占屏比例必须夹到下界零", 0f, result.next.progress, 1e-6f)
+    }
+
+    @Test
+    fun `拖拽上越界占屏比例被夹到高度上限`() {
+        // 越界正 fraction 1.5f：高于上限，clamp 落点应为 MAX_HEIGHT_FRACTION 0.60f。
+        val state = openState(listOf("cast"))
+        val result = SheetHostReducer.reduce(state, HostAction.Drag(1.5f, 0f))
+
+        assertEquals("上越界占屏比例必须夹到高度上限", 0.60f, result.next.progress, 1e-6f)
+    }
+
+    @Test
+    fun `拖拽正无穷占屏比例被夹到高度上限`() {
+        // +Inf fraction：大于上限，clamp 落点应为 0.60f。
+        val state = openState(listOf("action"))
+        val result = SheetHostReducer.reduce(state, HostAction.Drag(Float.POSITIVE_INFINITY, 0f))
+
+        assertEquals("正无穷占屏比例必须夹到高度上限", 0.60f, result.next.progress, 1e-6f)
+    }
+
+    @Test
+    fun `拖拽负无穷占屏比例被夹到下界`() {
+        // -Inf fraction：小于下界，clamp 落点应为 0f。
+        val state = openState(listOf("cast"))
+        val result = SheetHostReducer.reduce(state, HostAction.Drag(Float.NEGATIVE_INFINITY, 0f))
+
+        assertEquals("负无穷占屏比例必须夹到下界零", 0f, result.next.progress, 1e-6f)
+    }
+
+    // ── NaN / Inf 输入覆盖（Q-734 挂账②）─────────────────────────────────────
+    // 〔缺陷锁现状·标红〕`Float.coerceIn` 内部用 `<` / `>` 比较，而 NaN 与任何值
+    // 比较恒为 false，故 clamp 对 NaN 无效、NaN 原样落进进度；判定式 `NaN < x`
+    // 同样恒 false，导致「永不关闭」的静默失效。以下用例只锁当前实际行为，不美化；
+    // 修复需另派单，本单不改生产件。
+
+    @Test
+    fun `非数字占屏比例不被夹持原样进入进度`() {
+        // 〔缺陷〕NaN fraction：coerceIn 两支比较均 false，NaN 原样进入进度字段。
+        val state = openState(listOf("action", "cast"))
+        val result = SheetHostReducer.reduce(state, HostAction.Drag(Float.NaN, 0f))
+
+        assertTrue("非数字占屏比例当前原样进入进度", result.next.progress.isNaN())
+        assertEquals("非数字拖拽槽位原样", listOf("action", "cast"), result.next.contentSlots)
+    }
+
+    @Test
+    fun `非数字进度松手即使快甩也不关闭`() {
+        // 〔缺陷〕progress=NaN 且下甩速度 900 px/s（远超 600 阈值）：判定式两支
+        // 对 NaN 均为 false，结果不关闭——静默永不关闭，本用例锁住该现状待修复单。
+        val nanState = HostState(
+            open = true,
+            progress = Float.NaN,
+            closable = true,
+            contentSlots = listOf("pronunciation"),
+        )
+        val result = SheetHostReducer.reduce(nanState, HostAction.Release(900f))
+
+        assertTrue("非数字进度现状下即使快甩也不关闭", result.next.open)
+    }
+
+    @Test
+    fun `非数字速度中段松手不关闭`() {
+        // 〔缺陷〕中段高度 0.40f、velocity=NaN：第二支 `NaN > 600f` 为 false，
+        // 判定式不成立，保持展开。锁住现状。
+        var state = openState(listOf("shuowen"))
+        state = SheetHostReducer.reduce(state, HostAction.Drag(0.40f, 0f)).next
+        val result = SheetHostReducer.reduce(state, HostAction.Release(Float.NaN))
+
+        assertTrue("非数字速度现状下不关闭", result.next.open)
+    }
+
+    @Test
+    fun `正无穷速度中段快甩必须关闭`() {
+        // +Inf velocity：`Inf > 600f` 成立，中段高度下走快甩关闭分支（Inf 不致静默失效）。
+        var state = openState(listOf("action"))
+        state = SheetHostReducer.reduce(state, HostAction.Drag(0.40f, 0f)).next
+        val result = SheetHostReducer.reduce(state, HostAction.Release(Float.POSITIVE_INFINITY))
+
+        assertFalse("正无穷速度中段快甩必须关闭", result.next.open)
+    }
+
+    @Test
+    fun `负无穷速度中段松手保持展开`() {
+        // -Inf velocity：`-Inf > 600f` 不成立，未达快甩标准，回弹保持展开。
+        var state = openState(listOf("cast"))
+        state = SheetHostReducer.reduce(state, HostAction.Drag(0.40f, 0f)).next
+        val result = SheetHostReducer.reduce(state, HostAction.Release(Float.NEGATIVE_INFINITY))
+
+        assertTrue("负无穷速度不构成快甩保持展开", result.next.open)
+        assertEquals("未达标回弹到全升锚点", 1f, result.next.progress, 1e-6f)
+    }
 }
