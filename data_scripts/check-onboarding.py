@@ -34,6 +34,9 @@ RULES = {
     'writer': 'docs/机制-子代理必读.md',
     'verifier': 'docs/机制-验收代理必读.md',
     'doc': 'docs/机制-文档子代理必读.md',
+    # 公共前提：本棒实战沉淀的工作方式样板。为什么进必读集：不进集就没人校验
+    # 「到底读没读」，接棒方会只读自己那份机制文档，把踩过的坑再踩一遍。
+    'model': 'docs/规范-工作模范样板.md',
 }
 
 # 只管「执行类」报告（写码/验收/实现/组装）：这些报告的结论会被拿去推代码或判收口。
@@ -229,6 +232,29 @@ def selftest() -> int:
     return 0
 
 
+MODEL_DOC = 'docs/规范-工作模范样板.md'
+
+
+def check_model_wired():
+    """校验「工作模范样板」真的被四份必读必读到了，而不是只躺在 docs 里。
+
+    为什么要有这一条：把一份新规范加进 RULES 只保证「报告回执里能写它的指纹」，
+    保证不了任何一份必读文档提到过它——接棒方照着自己那份必读开工，永远看不到它。
+    适用条件：只校验「必读文档里出现该文件全路径」这一机械事实，不判内容深浅。
+    """
+    problems = []
+    full = os.path.join(ROOT, MODEL_DOC)
+    if not os.path.isfile(full):
+        return ['必读样板文件缺失：%s' % MODEL_DOC]
+    for key, rel in RULES.items():
+        if rel == MODEL_DOC:
+            continue
+        src = open(os.path.join(ROOT, rel), encoding='utf-8', errors='ignore').read()
+        if MODEL_DOC not in src:
+            problems.append('%s 未引用 %s（接棒方照它开工就看不到样板）' % (rel, MODEL_DOC))
+    return problems
+
+
 def main():
     if '--selftest' in sys.argv:
         return selftest()
@@ -238,6 +264,9 @@ def main():
         return 0
     if '--audit' in args:
         return audit_all()
+    wired = check_model_wired()
+    for p in wired:
+        print('FAIL %s' % p)
     files = changed_reports()
     if not files:
         print('ONBOARD: PASS（本轮无报告改动）')
@@ -248,8 +277,11 @@ def main():
         for p in probs:
             print('FAIL %s：%s' % (rel, p))
             bad += 1
-    print('ONBOARD: %s（%d 份报告）' % ('FAIL' if bad else 'PASS', len(files)))
-    return 1 if bad else 0
+    if wired:
+        print('ONBOARD: FAIL（必读样板未接通 %d 处 + 报告问题 %d 处）' % (len(wired), bad))
+        return 1
+    print('ONBOARD: PASS（%d 份报告；样板已接通四份必读）' % len(files))
+    return 0 if bad == 0 else 1
 
 
 if __name__ == '__main__':
