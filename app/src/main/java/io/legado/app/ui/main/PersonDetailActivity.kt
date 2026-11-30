@@ -124,6 +124,9 @@ class PersonDetailActivity : AppCompatActivity() {
         // 出场摘要行（Q-770）：档案信息区，排在档案说明之后、同名分组块之前；零记录也占一行兜底。
         insertAppearanceSummary(name)
 
+        // 最近出场明细块（Q-787）：摘要行下方前 3 条只读明细；零记录整块省略，口径与摘要行同源。
+        insertRecentAppearances(name)
+
         // 同名分组块：排在称谓 / 档案说明之后、出场段落之前；无分组退一行固定兜底。
         insertDupGroup(name)
 
@@ -219,6 +222,78 @@ class PersonDetailActivity : AppCompatActivity() {
             }
         }
         root.addView(line, pos)
+    }
+
+    /**
+     * 最近出场明细块（Q-787）：摘要行下方列前 [RECENT_LIMIT] 条出场记录，只读展示，不新增数据源。
+     * 口径与 [insertAppearanceSummary] 完全同源：有在读书且本书有记录 → 本书；否则全库聚合；
+     * 排序先按 order 降序、同 order 按 eventTime 降序（空值沉底），超出上限部分不在本块展开。
+     */
+    private fun insertRecentAppearances(raw: String) {
+        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
+        val root = appearBox.parent as? LinearLayout ?: return
+        val pos = root.indexOfChild(appearBox)
+
+        // 读侧整体包 runCatching：与摘要行同一容错口径，持久化表异常退空列表，页面不崩、不凭姓名猜身份。
+        val records = runCatching { PersonDirectory.appearancesOf(raw) }.getOrElse { emptyList() }
+
+        // 口径判定与摘要行逐字对齐：当前书可定位且本书记录非空才算本书，否则全库聚合，避免把别书出场记到本书名下。
+        val currentBookUrl = ReadBook.book?.bookUrl?.takeIf { it.isNotBlank() }
+        // matched 显式收成非空列表：与摘要行同一写法，避免下游按可空 List 触发智能转换报错。
+        val matched = currentBookUrl?.let { url -> records.filter { it.bookId == url } }.orEmpty()
+        val useBookScope = currentBookUrl != null && matched.isNotEmpty()
+        val scoped = if (useBookScope) matched else records
+
+        // 防叠加：同页重复进入（onResume / rebuild）会再走一遍插入逻辑；先按 tag 倒序移除旧块全部子 View，再重挂，避免 addView 块叠加。
+        for (i in root.childCount - 1 downTo 0) {
+            val child = root.getChildAt(i)
+            if (child.tag == TAG_RECENT_APPEARANCES) root.removeViewAt(i)
+        }
+
+        // 零记录整块不渲染：摘要行已有「暂无出场记录」兜底，本块不重复占行；旧块也已在上一步清掉，不残留。
+        if (scoped.isEmpty()) return
+
+        // 排序：order（章序号）降序；同 order 取 eventTime 后者；eventTime 为纪年标签字符串，无解析型时间戳时以字符串序作代理比较，空值沉底，不编先后。
+        val recent = scoped.sortedWith(
+            compareByDescending<AppearanceRecord> { it.order }
+                .thenByDescending { it.eventTime ?: "" }
+        ).take(RECENT_LIMIT)
+        if (recent.isEmpty()) return
+
+        // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打 tag 供 rebuild 去重识别。
+        val title = sectionTitle("最近出场")
+        title.tag = TAG_RECENT_APPEARANCES
+        root.addView(title, pos)
+
+        var insertPos = pos + 1
+        for (record in recent) {
+            // 章节标题走 chapterTitleOf 归一口径（空标题兜底「第N章」、负序钳 1）；读侧不另写兜底串，避免双源漂移。
+            val chapterLabel = PersonDirectory.chapterTitleOf(record)
+            // 行摘要为空时只显示章节；非空以「·」分隔，与既有档案行分隔符口径一致。
+            val summary = record.line.takeIf { it.isNotBlank() }
+            val text = if (summary != null) "$chapterLabel · $summary" else chapterLabel
+            // 明细行复用 infoLine 既有档案行常量，单行 END 省略不换行撑高；不新造字号 / 颜色 / 行距 / padding 数字。
+            val line = infoLine(text, singleLine = true)
+            line.tag = TAG_RECENT_APPEARANCES
+
+            // 跳转与摘要行逐字一致：bookUrl + index(order) + chapterPos=0；bookId 空白不挂监听，不可点击。
+            val jumpable = record.bookId.isNotBlank()
+            // TalkBack 沿用摘要行两分支语义：可跳转明确说「查看该书该章」；不可跳转如实说「无可跳转章节」。
+            line.contentDescription = if (jumpable) "查看该书该章" else "无可跳转章节"
+            if (jumpable) {
+                line.setOnClickListener {
+                    runCatching {
+                        val intent = Intent(this, InkReadActivity::class.java)
+                            .putExtra("bookUrl", record.bookId)
+                            .putExtra("index", record.order)
+                            .putExtra("chapterPos", 0)
+                        startActivity(intent)
+                    }
+                }
+            }
+            root.addView(line, insertPos)
+            insertPos++
+        }
     }
 
     /**
@@ -329,4 +404,12 @@ class PersonDetailActivity : AppCompatActivity() {
 
     private fun fmtYear(y: Int?): String =
         y?.let { if (it <= 0) "前${1 - it}" else "$it" } ?: "?"
+
+    companion object {
+        /** 最近出场明细只列前 3 条：详情页档案区不宜堆长列表，超出部分由摘要行「最近：…」覆盖。 */
+        private const val RECENT_LIMIT = 3
+
+        /** 最近出场块内所有 View 的去重标识：rebuild / 重复进入前先按 tag 移除旧块，防 addView 叠加。 */
+        private const val TAG_RECENT_APPEARANCES = "person_detail_recent_appearances"
+    }
 }
