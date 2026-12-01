@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：33 张卡（台账 33 行，0 行无有效 commit 跳过）
+统计：34 张卡（台账 34 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -794,6 +794,29 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `07d5dc6e` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W52 ｜ 配对写码：W52 地图标注避让
+
+- 卡号：`V-W52`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`d74ee2de`
+- 域：`core/globe`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/globe/MapLabelPlacement.kt`（465 行；符号 MapLabelPlacement@24、GeoPoint@222、LabelKind@228、MapLabelCandidate@259）
+  - `core/src/test/java/io/legado/app/core/globe/MapLabelPlacementTest.kt`（315 行；20 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 地图渲染接线（标注位 → 画布绘制、文字实测尺寸回填、遮挡端口接地形隆起网格）另单交接；本内核只出落位决策数据快照，不持有画布 / 文字测量 / 手势命中。
+  - 交接观察：工作区另有其他槽位未跟踪产出（`core/.../compute/LayoutCacheContract.kt` 及对应测试），非本单所改，未触碰，留对应槽位收口。
+- 结果态候选（8）：GeoPoint / LabelKind / MapLabelCandidate / PlacedLabel / Placed / Degraded / Empty / InsufficientData
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 20
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `d74ee2de` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
