@@ -70,6 +70,20 @@ DIVIDER = re.compile(r'^(-{3,}|_{3,}|\*{3,})$')
 # .github/workflows 入索引：CI 核验报告大量引用 verify.yml / package.yml 等 workflow 短名。
 INDEX_ROOTS = ['app/src', 'screenshot/src', 'data_scripts', 'docs', 'modules', '.github/workflows']
 
+# 目标文件行缓存（2026-11-30 全量超时治理）：同一份目标被多条锚点重复引用时只读一次。
+# 为什么安全：纯只读，单次门禁运行内文件内容不变；落点行比对规则一字未改，只是去掉重复 open/read。
+_TARGET_LINES_CACHE: dict[str, list | None] = {}
+
+
+def _read_lines_cached(target: str) -> list | None:
+    if target not in _TARGET_LINES_CACHE:
+        try:
+            with open(target, encoding='utf-8', errors='replace') as fh:
+                _TARGET_LINES_CACHE[target] = fh.readlines()
+        except OSError:
+            _TARGET_LINES_CACHE[target] = None
+    return _TARGET_LINES_CACHE[target]
+
 
 def build_base_index(root: str) -> dict:
     """基名 -> 全路径列表；重名时 resolve 再按 endswith 收窄。"""
@@ -151,13 +165,6 @@ def load_allow(root: str, allow_rel: str):
     return entries, malformed
 
 
-def exempt(rel_doc: str, anchor_written: str, entries: list) -> bool:
-    for doc, anchor, _reason, _ticket in entries:
-        if doc == rel_doc and anchor == anchor_written:
-            return True
-    return False
-
-
 def iter_anchors(line: str):
     """产出 (kind, path_ref, start, end, written)；full 先吃，bare 在剩余片段里找。"""
     pos = 0
@@ -174,7 +181,7 @@ def iter_anchors(line: str):
                int(bm.group('end')) if bm.group('end') else None, bm.group(0))
 
 
-def scan_doc(rel: str, root: str, base_index: dict, entries: list) -> tuple[list, int]:
+def scan_doc(rel: str, root: str, base_index: dict, exempt_set: set) -> tuple[list, int]:
     """单份文档判定。返回 (findings, anchor_count)；
     findings=[(severity, line_no, anchor_written, target, msg)]，anchor_count=解析到的锚点总数。"""
     findings = []
@@ -195,15 +202,14 @@ def scan_doc(rel: str, root: str, base_index: dict, entries: list) -> tuple[list
             if path_ref is None:
                 continue  # 无文件上下文的裸锚点不猜归属
             anchor_count += 1
-            if exempt(rel, written, entries):
+            if (rel, written) in exempt_set:
                 continue
             target = resolve(path_ref, root, base_index)
             if target is None:
                 findings.append(('DEADFILE', lineno, written, path_ref, '文件不存在（相对路径与唯一基名均解析不到）'))
                 continue
-            try:
-                target_lines = open(target, encoding='utf-8', errors='replace').readlines()
-            except OSError:
+            target_lines = _read_lines_cached(target)
+            if target_lines is None:
                 findings.append(('DEADFILE', lineno, written, path_ref, '目标文件不可读'))
                 continue
             total = len(target_lines)
@@ -273,6 +279,7 @@ def main(root: str = ROOT, allow_rel: str = ALLOW_REL, baseline_rel: str = BASEL
     「域内视图」，末行显式标 DOMAIN，防止被误当成全仓门禁结论（门禁仍跑无参全量）。
     """
     entries, malformed = load_allow(root, allow_rel)
+    exempt_set = {(doc, anchor) for doc, anchor, _reason, _ticket in entries}
     docs = collect_docs(root)
     base_index = build_base_index(root)
     dead = oob = suspect = 0
@@ -280,7 +287,7 @@ def main(root: str = ROOT, allow_rel: str = ALLOW_REL, baseline_rel: str = BASEL
     all_findings: list = []
     for rel in docs:
         # 锚点总数按解析到的全部条目计（含放行的合法锚点），findings 只记命中三类问题的。
-        doc_findings, doc_anchor_count = scan_doc(rel, root, base_index, entries)
+        doc_findings, doc_anchor_count = scan_doc(rel, root, base_index, exempt_set)
         total_anchors += doc_anchor_count
         if paths and not any(rel.startswith(pfx) for pfx in paths):
             continue  # 域内视图：只收本域的 findings，域外连计数都不进

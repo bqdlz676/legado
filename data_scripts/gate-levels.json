@@ -25,7 +25,7 @@
     ],
     "note": "pre-push-check.sh 提交前盘工作区；全量 gate 收口跑时本项再出结论。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g02",
@@ -37,7 +37,7 @@
    "level": "blocking",
    "reason": "远端已有外来提交或分叉时强推会覆盖他人历史，属 push 动作本身的安全性，必须拦在 push 前。",
    "compensation": null,
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g03",
@@ -55,7 +55,7 @@
     ],
     "note": "收口单核查当日流水；全量 gate 收口跑时本项出结论。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g04",
@@ -73,7 +73,7 @@
     ],
     "note": "全量 gate 跑本项；口令落地单回执在收口单核对总纲在册。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g05",
@@ -91,7 +91,7 @@
     ],
     "note": "索引生成器刷新后复核版本；全量 gate 收口跑本项。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g06",
@@ -109,7 +109,7 @@
     ],
     "note": "调度层派单复核；收口单回查台账打包行，打包行回退重派。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g07",
@@ -126,7 +126,7 @@
     ],
     "note": "queue_stats.py 实时出 RUNNING 计数，与队列/台账双源对账。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g08",
@@ -144,7 +144,7 @@
     ],
     "note": "验收代理在收口单逐个核级别；全量 gate 跑本项列含「验收通过」文件。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g09",
@@ -156,7 +156,7 @@
    "level": "blocking",
    "reason": "出厂图标资产哈希被改是交付物回归，CI 不比对冻结哈希，必须在 push 前拦住误改。",
    "compensation": null,
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g10",
@@ -173,7 +173,7 @@
     ],
     "note": "调度层按负载实时降档，超限当轮停派新单。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g11",
@@ -191,7 +191,7 @@
     ],
     "note": "在飞超限由调度层实时兜；收口单回写台账新鲜度。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g12",
@@ -209,7 +209,7 @@
     ],
     "note": "全量 gate 跑本项；档位变更单登记时核对口径冻结与档位文件。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g13",
@@ -226,7 +226,7 @@
     ],
     "note": "队列/台账双源实时对账，丢单/空转入收口单。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g14",
@@ -256,7 +256,7 @@
     ],
     "note": "CI 为唯一可信编译源；全量 gate 跑本项环境探测。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g16",
@@ -292,7 +292,7 @@
     ],
     "note": "全量 gate 跑 spec-flow 四向对账；收口单回查切片登记与派单踪迹。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g18",
@@ -369,7 +369,7 @@
     ],
     "note": "跨棒交接单核查六段与快照新鲜度，缺段在交接时补齐。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g24",
@@ -423,7 +423,7 @@
     ],
     "note": "全量 gate 跑组合覆盖；验收金字塔收口复核，未覆盖关键对排入验收槽。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g27",
@@ -470,7 +470,7 @@
     ],
     "note": "调度层轮询心跳，空转时段入调度复盘。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g30",
@@ -487,7 +487,7 @@
     ],
     "note": "调度层队首推进监控，积压行回查派单记录。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g31",
@@ -505,7 +505,7 @@
     ],
     "note": "复盘收口单强制登记事故；全量 gate 跑事故清单与 CI 归因文档对账。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g32",
@@ -529,7 +529,7 @@
    "level": "blocking",
    "reason": "2026-11-30 由 audit 升 blocking：本地跑 gradle 在 2 核 4G 沙箱里既产假绿假红，又会拉依赖打满网络触发限流（2026-11-29T21:51 daemon-58085 实证），是整队停摆的根因级事故，不能只靠全量 gate 事后发现。",
    "compensation": null,
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g34",
@@ -559,7 +559,7 @@
     ],
     "note": "pre-push.sh 15 分钟时间戳守卫；调度层在飞 run 终态对账。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g36",
@@ -577,7 +577,7 @@
     ],
     "note": "全量 gate 跑锚点完整性；违规处置收口单复核锚点 epoch 与新增行。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g37",
@@ -612,7 +612,7 @@
     ],
     "note": "调度层超时监控与熔断，超时空行清理或转判废。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g39",
@@ -659,7 +659,7 @@
     ],
     "note": "队列↔台账双源实时对账；收口单回写两侧状态，清理僵尸 RUNNING。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g42",
@@ -695,7 +695,7 @@
     ],
     "note": "调度层先清验收再发新写码单；收口单核对积压深度，超阈值升级排程。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g44",
@@ -749,7 +749,7 @@
     ],
     "note": "全量 gate 跑第一读核查；会话开场核查纠正漂移，漂移入规则改版单。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g47",
@@ -761,7 +761,7 @@
    "level": "blocking",
    "reason": "位置型豁免改名即可蒙过，会架空其余所有门禁的豁免边界；豁免必须绑 git 跟踪/内容哈希身份，属门禁机制可信度，必须拦。",
    "compensation": null,
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g48",
@@ -785,7 +785,7 @@
    "level": "blocking",
    "reason": "检查器空集 return 0 把'没有检查对象'表述成'合规'，删报告/漏传参数即可假绿；门禁机制自身不许带这种结构上线。",
    "compensation": null,
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g50",
@@ -821,7 +821,7 @@
     ],
     "note": "全量 gate 跑 selftest 欠账台账；新增门禁当轮必须带 --selftest，基线只许缩小。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g52",
@@ -838,7 +838,7 @@
     ],
     "note": "P0 截图基建启动后纳入阻断集；全量 gate 收口登记观感基线缺口。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g53",
@@ -862,7 +862,7 @@
    "level": "blocking",
    "reason": "判据写了不跑等于清单不可执行；新门禁当轮未接线必须拦，孤儿基线只许缩小。",
    "compensation": null,
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g55",
@@ -892,7 +892,7 @@
     ],
     "note": "全量 gate 跑规则文本反向扫描；锁规则变更单核对新旧口径标记。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g57",
@@ -909,7 +909,7 @@
     ],
     "note": "调度层满槽监控，积压单回查派单时延。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g58",
@@ -927,7 +927,7 @@
     ],
     "note": "索引生成器改写后人工节复核；全量 gate 跑人工节守卫，人工行被吞即回滚生成器输出。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g59",
@@ -951,7 +951,7 @@
    "level": "blocking",
    "reason": "空等会让整条流水线停摆且用户看不到：调度层 PENDING 悬挂、槽未满空转、主控轨迹挂起等待任一发生即全线停摆且无外部可见动静；输入空集不可判定亦不许假绿，必须阻断。",
    "compensation": null,
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g61",
@@ -1107,7 +1107,7 @@
     ],
     "note": "全量 gate 收口复跑；CI 状态以编译契约转绿登记为准，人核红窗派出单型。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g72",
@@ -1124,7 +1124,7 @@
     ],
     "note": "全量 gate 收口复跑；派生件计数回写由收口轮人工按 F-118 单点口径对齐。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g73",
@@ -1142,7 +1142,7 @@
     ],
     "note": "全量 gate 收口复跑；派单取卡前由调度层实时核对引用对象是否权威层。"
    },
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g74",
@@ -1178,7 +1178,7 @@
     "note": "全量 gate 收口复跑；派单前调度层实时核对暂存清单只含本单文件（人判与门禁双轨）。"
    },
    "added": "2026-11-28",
-   "tier": "fast"
+   "tier": "full"
   },
   {
    "id": "g76",
@@ -1215,7 +1215,7 @@
     "note": "全量 gate 收口复跑；派单前调度层实时核对两单文件域不重叠（人判与门禁双轨）。"
    },
    "added": "2026-11-28",
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g78",
@@ -1252,7 +1252,7 @@
     "note": "调度层派单前实时核对当前 RUNNING 行对应的子代理是否存在；沙箱重建后首轮必须先跑本闸把死单清成 DONE/作废。"
    },
    "added": "2026-11-30",
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g80",
@@ -1271,7 +1271,7 @@
     "note": "全量 gate 每轮跑 g80；收口单（对话流水/状态页）收口时核对事故清单统计行与标题例数。"
    },
    "added": "2026-11-30",
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g81",
@@ -1290,7 +1290,7 @@
     "note": "全量 gate 每轮跑 g81；批次收口时核对「109 文件 / 950 处」是否仍一致。"
    },
    "added": "2026-11-30",
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g82",
@@ -1328,7 +1328,7 @@
     "note": "全量 gate 每轮跑本闸；规格包转 final 后升 blocking。"
    },
    "added": "2026-11-30",
-   "tier": "full"
+   "tier": "fast"
   },
   {
    "id": "g84",
@@ -1366,7 +1366,7 @@
     "note": "全量 gate 每轮跑本闸；出包链 package.yml 的 APK budget measure 步继续报实测字节。包体连续 ≤25MiB 后评估升级 blocking。"
    },
    "added": "2026-11-30",
-   "tier": "full"
+   "tier": "fast"
   }
  ],
  "compensation_channels": {
