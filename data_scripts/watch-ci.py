@@ -10,6 +10,9 @@
 退出码：0 全绿 / 1 有红 / 2 仍在跑 / 3 无 run / 4 凭据缺失
 凭据：只读 ~/.git-credentials 里的 github 行，绝不打印 token。
 """
+# 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
+# 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
+import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import argparse
 import json
 import os

@@ -35,6 +35,9 @@ vararg/默认参判配平。它是编译期错误的前置筛子，不替代编�
 否则未改动文件里的自有符号会在改动文件里被反查成 NODEF。改动面为空时不判红，
 只打印 EMPTY 中性结论；不带 `--changed` 维持全仓扫描，既有行为不变。
 """
+# 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
+# 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
+import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import os
 import re
 import shutil

@@ -24,6 +24,9 @@ STARTED。本脚本把「肉眼找 culprit」变成一条命令：按 STARTED / 
     实际通过的用例，只能作候选指向，不可定罪。
 """
 
+# 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
+# 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
+import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import argparse
 import json
 import os

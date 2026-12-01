@@ -17,6 +17,9 @@
 边界：门禁是工作区快照，"连续两轮"无法在单次脚本运行内累计；E3/E4 按当前
 积压有无判空转，轮次连续性由调度层每次调度快照（工具调用顺带读取）复核，禁止挂起。
 """
+# 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
+# 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
+import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import datetime
 import os
 import re

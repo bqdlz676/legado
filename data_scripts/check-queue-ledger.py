@@ -17,6 +17,9 @@
 边界：历史追加账小节的 4 列留档行不进状态机；台账行若未登记该 Q-xx，C4 跳过
 （不反向要求台账补登，那是 ⑯ 新鲜度门禁的职责）。
 """
+# 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
+# 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
+import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import os
 import re
 import shutil

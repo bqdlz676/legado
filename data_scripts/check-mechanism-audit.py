@@ -189,7 +189,7 @@ def audit(root_override=None):
 
     # M9 每 30 分钟重读【所有】机制文件：docs/.supervisor-reread 记录「时间戳 + 全量合并哈希」。
     # 判两条：①记录哈希 == 当前全量机制文件合并哈希（说明重读的是最新全量）
-    #         ②距上次重读 ≤ 1800 秒。
+    #         ②距上次重读 ≤ 600 秒。
     # 为什么必须是全量：机制互相咬合（禁等/监察/验收/派单），只读自己那份会按旧口径监督新现实。
     if not root_override:
         stamp = read('docs/.supervisor-reread')
@@ -209,8 +209,8 @@ def audit(root_override=None):
                 if want and (len(parts) < 2 or parts[1] != want):
                     fails.append(f'M9 重读记录过期：记录哈希 {parts[1] if len(parts)>1 else "无"} ≠ 机制全量 {want}'
                                  f'（须重跑 sync-supervisor-handbook.py --reread）')
-                elif age > 1800:
-                    fails.append(f'M9 超过 30 分钟未重读全部机制文件（距今 {int(age)} 秒），监察代理须重读并刷新')
+                elif age  > 300:
+                    fails.append(f'M9 超过 10 分钟未重读全部机制文件（距今 {int(age)} 秒），监察代理须重读并刷新')
             except (ValueError, IndexError):
                 fails.append(f'M9 重读时间戳格式错：{stamp.strip()[:40]}（须 YYYY-MM-DDTHH:MM:SS sha12）')
 
@@ -236,7 +236,7 @@ def audit(root_override=None):
                     fails.append(f'M11 判据自测不过 {gp}（rc={r.returncode}，'
                                  f'末行={(r.stdout or r.stderr).strip().splitlines()[-1][:60] if (r.stdout or r.stderr).strip() else "无输出"}）')
 
-    # M12 互相监督·互不空转：监察代理自己的轨迹必须在 30 分钟内有过写入。
+    # M12 互相监督·互不空转：监察代理自己的轨迹必须在 10 分钟内有过写入。
     # 为什么：㊿ 只抓 wait_agent / 裸 sleep 两种显式挂起；一个"醒了但什么都不做"的监察
     # 在行为面是干净的，却能一整晚不看仓库。用轨迹 mtime 兜住这类隐性空转。
     # 适用条件：marker 里登记了非主控的常驻 agent（当前即监察位）；无登记则跳过。
@@ -250,9 +250,27 @@ def audit(root_override=None):
                 continue
             newest = max(os.path.getmtime(x) for x in tjs)
             idle = _t.time() - newest
-            if idle > 1800:
+            if idle  > 300:
                 fails.append(f'M12 互不空转：常驻代理 {aid[:12]} 轨迹 {int(idle/60)} 分钟无写入'
                              f'（监察位不得隐性空转，须跑判据并产出结论）')
+
+    # M13 永续循环体·心跳断供：docs/.supervisor-heartbeat 记录主控最后一次唤醒监察的时间。
+    # 为什么加：监察在框架里是"每被唤醒跑一轮就返回结果"的子代理形态，返回即进 idle-resumable，
+    # 表现为"它自己停了"——但监察没有完成态，停=机制失守。责任必须落在主控：主控每轮收尾必须
+    # 发一次心跳唤醒，断供超过 5 分钟即判红（与 M12 互补：M12 查监察没在跑，M13 查主控没在叫）。
+    if not root_override:
+        import time as _t2
+        hb = read('docs/.supervisor-heartbeat')
+        if hb is None:
+            fails.append('M13 心跳：docs/.supervisor-heartbeat 不存在（主控从未登记心跳，监察无永续驱动）')
+        else:
+            try:
+                ts = float(hb.strip().split()[0])
+            except (ValueError, IndexError):
+                ts = 0.0
+            if _t2.time() - ts  > 300:
+                fails.append('M13 心跳断供：距主控上次唤醒监察已 %d 分钟（>5），按"监察停摆"计红'
+                             % int((_t2.time() - ts) / 60))
 
     return fails, warns
 

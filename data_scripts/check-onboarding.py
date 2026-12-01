@@ -19,6 +19,9 @@
   python3 data_scripts/check-onboarding.py --audit    # 扫历史报告，列老账（不判 FAIL）
 退出码：0 = 合规或无需检查；1 = 有报告缺回执 / 引用回源不到 / 指纹过期；3 = ENV（git status 等环境错误，拿不到改动范围，必须记失败）。
 """
+# 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
+# 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
+import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import contextlib
 import fnmatch
 import glob

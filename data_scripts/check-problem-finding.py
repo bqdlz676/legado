@@ -34,6 +34,9 @@ Q-227 基线内容指纹收口（对照 Q-222 盲区一/二）：
   python3 data_scripts/check-problem-finding.py <file...>  # 只判指定文件
   python3 data_scripts/check-problem-finding.py --selftest # 双向自测
 """
+# 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
+# 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
+import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import hashlib
 import json
 import re

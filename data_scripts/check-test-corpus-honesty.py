@@ -48,6 +48,9 @@ kind=WORD、token=`春秋`）；`resolve("魑魅魍魉", 0)` 期望 token=`魑�
 不表述为 PASS（同 ㊾ / check-triple-anchor / check-report-fields 空集口径）。
 退出码：0 = 改动面无命中；1 = 有红；2 = 空集。
 """
+# 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
+# 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
+import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import os
 import re
 import shutil

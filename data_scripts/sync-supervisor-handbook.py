@@ -8,7 +8,7 @@
 
 用法：
   python3 data_scripts/sync-supervisor-handbook.py            # 只打印当前哈希
-  python3 data_scripts/sync-supervisor-handbook.py --reread    # 刷新时间戳（监察代理每 30 分钟跑一次）
+  python3 data_scripts/sync-supervisor-handbook.py --reread    # 刷新时间戳（监察代理每 10 分钟跑一次）
 """
 import datetime
 import hashlib

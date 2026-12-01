@@ -12,6 +12,9 @@
 用法：python3 data_scripts/check-dispatch-compliance.py [--selftest]
 退出码：0 PASS / 1 FAIL；selftest 自建 /tmp 夹具，双向验证后退出。
 """
+# 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
+# 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
+import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import argparse
 import glob
 import os
