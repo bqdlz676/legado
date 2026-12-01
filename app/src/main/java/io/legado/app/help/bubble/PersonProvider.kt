@@ -3,6 +3,7 @@ package io.legado.app.help.bubble
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.person.ConfidenceTier
+import io.legado.app.help.person.NameVariantKey
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
 import kotlin.math.abs
@@ -68,28 +69,29 @@ object PersonProvider : BubbleProvider {
         val birth = selected.birthYear
         val death = selected.deathYear
 
-        val callNames = buildList {
+        // 归一键只做比对去重：同键变体（繁简 / 全半角 / 首尾空白 / 零宽）只留首现原文，显示文本不改写、不换简体。
+        val callNames = NameVariantKey.distinctByKey(buildList {
             selected.courtesyName?.let { add("字 $it") }
             selected.styleName?.let { add("号 $it") }
             addAll(selected.titles.map { "爵谥 $it" })
             addAll(selected.aliases)
-        }.distinct()
+        })
 
         val bodyParts = ArrayList<String>(4)
         bodyParts += BubbleSupport.lifeSpanText(birth, death)
         if (selected.nationality.isNotBlank()) bodyParts += selected.nationality
         if (selected.identity.isNotBlank()) bodyParts += selected.identity
         if (selected.biography.isNotBlank()) bodyParts += selected.biography
-        if (callNames.isNotEmpty()) bodyParts += "称谓　" + callNames.joinToString("、")
+        if (callNames.isNotEmpty()) bodyParts += "称谓　" + NameVariantKey.distinctByKey(callNames).joinToString("、")
 
         val detailParts = ArrayList<String>(6)
         detailParts += "本名　${selected.name}"
-        if (callNames.isNotEmpty()) detailParts += "字 / 号 / 别称　" + callNames.joinToString("、")
+        if (callNames.isNotEmpty()) detailParts += "字 / 号 / 别称　" + NameVariantKey.distinctByKey(callNames).joinToString("、")
         detailParts += "生卒　" + BubbleSupport.lifeSpanText(birth, death)
         if (selected.identity.isNotBlank()) detailParts += "身份　${selected.nationality}·${selected.identity}"
         if (selected.biography.isNotBlank()) detailParts += "小传　${selected.biography}"
         if (selected.notableEvent.isNotBlank()) detailParts += "事迹　${selected.notableEvent}"
-        if (selected.lineage.isNotEmpty()) detailParts += "谱系　" + selected.lineage.joinToString("、")
+        if (selected.lineage.isNotEmpty()) detailParts += "谱系　" + NameVariantKey.distinctByKey(selected.lineage).joinToString("、")
 
         val candidates = others.map { other ->
             val decor = listOfNotNull(other.dynasty, other.identity)
