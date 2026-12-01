@@ -15,6 +15,7 @@ import io.legado.app.help.bubble.PersonProfileWiring
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.person.AppearanceRecord
+import io.legado.app.help.person.NameVariantKey
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.model.ReadBook
@@ -219,7 +220,7 @@ class PersonDetailActivity : AppCompatActivity() {
         // 身份行先于事迹 / 小传 / 谱系 / 出处入列；空值一律不入列，不留空行或占位符。
         val identityRows = buildList {
             // 本名：标题行已展示入口称呼；若经别名 / 字 / 号点入、归并后本名与标题不同，才补本名行便于核对身份；相同则省略，避免重复同一行。
-            prof.name.takeIf { it.isNotBlank() && it != titleToken }?.let { add("本名" to it) }
+            prof.name.takeIf { it.isNotBlank() && NameVariantKey.key(it) != NameVariantKey.key(titleToken) }?.let { add("本名" to it) }
             // 字 / 号合并为「字号」一行：标签与既有两字标签（事迹 / 小传…）对齐；二者皆空则整行省略，不拆出单字标签。
             val ziHao = listOfNotNull(
                 prof.courtesyName?.takeIf { it.isNotBlank() },
@@ -227,7 +228,7 @@ class PersonDetailActivity : AppCompatActivity() {
             )
             if (ziHao.isNotEmpty()) add("字号" to ziHao.joinToString(" · "))
             // 封号：多封号顿号分隔；空条目先过滤，避免出现空段或连续顿号。
-            val sealTitles = prof.titles.filter { it.isNotBlank() }
+            val sealTitles = NameVariantKey.distinctByKey(prof.titles)
             if (sealTitles.isNotEmpty()) add("封号" to sealTitles.joinToString("、"))
             // 生卒：古籍人物往往只存生年或卒年其一，单边无载用「—」占位空缺侧（仅生年 `公元 123—`，仅卒年 `公元 —167`），
             // 不猜约数；两侧皆无则省略本行。负数年份为公元前，按「前 N」书写；0 不做公元前折算，原样显示。
@@ -242,7 +243,8 @@ class PersonDetailActivity : AppCompatActivity() {
             }
             lifeNote?.let { add("生卒" to it) }
             // 别名：归并后与本名重复的别称剔除，非空才出列；避免与本名行 / 标题重复造成噪音。
-            val extraAliases = prof.aliases.filter { it.isNotBlank() && it != prof.name }
+            val nameKey = NameVariantKey.key(prof.name)
+            val extraAliases = NameVariantKey.distinctByKey(prof.aliases.filter { NameVariantKey.key(it) != nameKey })
             if (extraAliases.isNotEmpty()) add("别名" to extraAliases.joinToString("、"))
         }
 

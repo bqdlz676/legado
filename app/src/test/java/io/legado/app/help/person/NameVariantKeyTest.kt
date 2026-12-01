@@ -1,0 +1,69 @@
+package io.legado.app.help.person
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Q-841 · 姓名变体归一工具纯 JVM 验收。
+ *
+ * 覆盖：首尾空白 / 零宽字符同键、全角空格与全角字符同键、繁简退化路径（JVM stub 不抛且返回原文）、
+ * 不同人不同键、distinctByKey 保留首次原文、空白项剔除、英文不做小写、连续空白压单空格。
+ *
+ * 口径说明：JVM classpath 上 `android.icu` 为 stub，繁转简退化恒等；**繁简同键只能在设备 ICU 可用时生效**，
+ * 本测试只锁退化路径不抛、不崩、返回可比对键，设备侧繁简合并真值以云端 CI / 真机为准。
+ */
+class NameVariantKeyTest {
+
+    @Test
+    fun `首尾空白与零宽字符差异 归一为同键`() {
+        assertEquals(NameVariantKey.key("宝玉"), NameVariantKey.key("宝\u200B玉"))
+        assertEquals(NameVariantKey.key("宝玉"), NameVariantKey.key(" 宝玉 "))
+        assertEquals(NameVariantKey.key("宝玉"), NameVariantKey.key("\uFEFF宝玉\u200D"))
+    }
+
+    @Test
+    fun `全角空格与全角字符 归一为半角同键`() {
+        assertEquals(NameVariantKey.key("宝 玉"), NameVariantKey.key("宝　玉"))
+        assertEquals("123", NameVariantKey.key("１２３"))
+    }
+
+    @Test
+    fun `JVM 退化路径 繁转简不可用不抛 键保留原文`() {
+        // JVM stub 下 Transliterator.getInstance 抛异常，runCatching 退化为恒等；本条断言不抛且键为原文归一结果。
+        val k = NameVariantKey.key("寶玉")
+        assertEquals("寶玉", k)
+        assertFalse(k.isEmpty())
+    }
+
+    @Test
+    fun `不同人 不同键`() {
+        assertNotEquals(NameVariantKey.key("刘邦"), NameVariantKey.key("项羽"))
+        assertNotEquals(NameVariantKey.key("张良"), NameVariantKey.key("韩信"))
+    }
+
+    @Test
+    fun `distinctByKey 保留首次出现原文 后续变体剔除`() {
+        val items = listOf(" 刘邦 ", "刘邦", "　刘邦　", "刘邦")
+        assertEquals(listOf(" 刘邦 "), NameVariantKey.distinctByKey(items))
+    }
+
+    @Test
+    fun `空白与零宽项 被剔除`() {
+        val dropped = NameVariantKey.distinctByKey(listOf("", " ", "\u3000", "\u200B", "\uFEFF"))
+        assertTrue(dropped.isEmpty())
+    }
+
+    @Test
+    fun `不做小写 英文人名大小写保留`() {
+        assertEquals("Tom", NameVariantKey.key("Tom"))
+        assertNotEquals(NameVariantKey.key("Tom"), NameVariantKey.key("jerry"))
+    }
+
+    @Test
+    fun `连续空白压成单空格`() {
+        assertEquals("刘 邦", NameVariantKey.key("刘   邦"))
+    }
+}

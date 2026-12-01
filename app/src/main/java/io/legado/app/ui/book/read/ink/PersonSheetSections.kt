@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.person.AppearanceRecord
+import io.legado.app.help.person.NameVariantKey
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.model.ReadBook
@@ -254,11 +255,16 @@ private fun archiveSection(
     profile: PersonProfile?,
 ): PersonSheetSection {
     val fallbackName = request.token.trim()
+    val courtesy = profile?.courtesyName?.takeIf { it.isNotBlank() }
+    // 号与字同键（繁简 / 全半角 / 空白变体）时省略号行，避免同一称呼占两行；六行字段顺序不变。
+    val style = profile?.styleName?.takeIf { it.isNotBlank() }
+        ?.takeIf { NameVariantKey.key(it) != NameVariantKey.key(courtesy ?: "") }
+    val sealTitles = NameVariantKey.distinctByKey(profile?.titles ?: emptyList())
     val rows = listOf(
         "本名" to (profile?.name?.takeIf { it.isNotBlank() } ?: fallbackName),
-        "字" to profile?.courtesyName,
-        "号" to profile?.styleName,
-        "封号" to profile?.titles?.joinToString("、"),
+        "字" to courtesy,
+        "号" to style,
+        "封号" to sealTitles.joinToString("、"),
         "生卒" to lifeSpanText(profile),
         "谱系" to profile?.lineage?.joinToString("、"),
     )
