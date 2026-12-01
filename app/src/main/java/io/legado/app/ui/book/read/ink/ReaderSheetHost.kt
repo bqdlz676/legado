@@ -1,9 +1,11 @@
 package io.legado.app.ui.book.read.ink
 
+import android.os.Bundle
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.platform.ComposeView
 import io.legado.app.model.ReadBook
+import io.legado.app.ui.book.read.page.ReaderDetailKind
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.components.ReaderSnapshot
 
@@ -42,8 +44,8 @@ class ReaderSheetHost(
      *  - 同一 Activity 多次 open：首份请求与弹起前快照由 B20 守卫锁定，后续请求被拒收，不切换内容；
      *  - 双击连点：`open` 同步置位 request，第二击在同一帧读到 `isOpen=true` 早退；状态层闸双保险；
      *  - 旋转重建：新 Activity 持全新 Host / State（request=null），旧实例 [release] 摘层收口，
-     *    不残留弹层；基线跨重建恢复槽位（`saveSnapshotBaseline` / `restoreAfterRecreation`）
-     *    本单未桥接，口径同老壳，留后续单接线。
+     *    不残留弹层；在场请求经 [saveRestoreState] / [restoreStateFromBundle] 随
+     *    savedInstanceState 回灌（Q-838），基线以恢复态只读快照为准。
      */
     fun open(request: ReaderDetailRequest) {
         if (state.isOpen || state.isExiting) return
@@ -91,6 +93,86 @@ class ReaderSheetHost(
     }
 
     /**
+     * 重建前把在场请求逐字段落进 Bundle（Q-838 方案 A：Bundle 桥接收口在宿主接线件；
+     * 纯状态层 [ReaderSheetState] 不引入 Android 类型，保持普通 JVM 可测）。
+     *
+     * 〔落盘口径〕
+     * 1. 只存 OPEN 在场段：离场段（EXITING）保留请求属两段式动画瞬态，重建后不恢复、不留残影；
+     *    未开态不落任何键。
+     * 2. 逐字段搬运纯数据，不序列化整个 [ReaderDetailRequest]：该 data class 未实现 Parcelable，
+     *    整体 putParcelable 无可用实现；可空字段缺失时由恢复侧按缺省值兜底。
+     * 3. 落盘只读请求负载，不回写阅读位置 / 选中 / 下划线；快照基线不随本路径搬运
+     *    （恢复侧以恢复当下只读快照作为新基线，理由见 [restoreStateFromBundle]）。
+     */
+    fun saveRestoreState(outState: Bundle) {
+        val request = state.request ?: return
+        outState.putString("$STATE_PREFIX.kind", request.kind.name)
+        outState.putString("$STATE_PREFIX.token", request.token)
+        outState.putString("$STATE_PREFIX.personId", request.personId)
+        outState.putString("$STATE_PREFIX.bookId", request.bookId)
+        outState.putString("$STATE_PREFIX.chapterId", request.chapterId)
+        request.year?.let { outState.putInt("$STATE_PREFIX.year", it) }
+        outState.putString("$STATE_PREFIX.excerpt", request.excerpt)
+        outState.putString("$STATE_PREFIX.detail", request.detail)
+        outState.putString("$STATE_PREFIX.source", request.source)
+        if (request.placeOthers.isNotEmpty()) {
+            outState.putStringArrayList("$STATE_PREFIX.placeOthers", ArrayList(request.placeOthers))
+        }
+    }
+
+    /**
+     * 配置变更 / 重建后从 Bundle 回灌在场请求（Q-838）。任一闸不命中即静默不恢复，不抛异常。
+     *
+     * 〔校验闸〕
+     * 1. 字段损坏：`kind` 无法解析回 [ReaderDetailKind]、或 `token` 空白 → 静默放弃；
+     *    全新实例本就未开，不清态、不崩。
+     * 2. 换书闸：落盘请求 `bookId` 必须等于当前 [ReadBook.book] 的 bookUrl；当前书为空、
+     *    落盘 bookId 缺失或两侧不一致 → 放弃恢复并经 [ReaderSheetState.releaseOnHostDestroy]
+     *    清态，不显示别书的 Sheet。
+     *
+     * 〔基线口径〕不重采弹起前快照：重建前那份基线随旧实例销毁，恢复时以恢复当下 ReadBook
+     * 真值采一次只读快照作为新基线；§5.4 后续关闭比对以恢复态为准。阅读位置 / 滚动 / 下划线
+     * 由 ReadBook 自身持久化恢复，本路径全程只读不回写。
+     *
+     * 〔幂等与动画〕全新宿主实例状态初始未开；既有 [ReaderSheetState.open] 闸（isOpen /
+     * isExiting / 代次 / B20 守卫）拒收重复请求，多次旋转不叠第二层。恢复直接进 OPEN 在场态，
+     * 覆盖层 Animatable 初值随 visible=true 取 1f，首组合不跑入场 animateTo；不触发重复查询，
+     * 内容装配仍走既有 Overlay 链路。
+     */
+    fun restoreStateFromBundle(bundle: Bundle?) {
+        bundle ?: return
+        val kindName = bundle.getString("$STATE_PREFIX.kind") ?: return
+        val kind = runCatching { ReaderDetailKind.valueOf(kindName) }.getOrNull() ?: return
+        val token = bundle.getString("$STATE_PREFIX.token")?.takeIf { it.isNotBlank() } ?: return
+        val savedBookId = bundle.getString("$STATE_PREFIX.bookId")
+        val currentBookUrl = ReadBook.book?.bookUrl
+        // 换书闸：当前书锚点缺失 / 落盘 bookId 缺失 / 两侧不一致，任一命中放弃恢复并清态。
+        if (currentBookUrl.isNullOrBlank() || savedBookId.isNullOrBlank() || savedBookId != currentBookUrl) {
+            state.releaseOnHostDestroy()
+            return
+        }
+        val request = ReaderDetailRequest(
+            kind = kind,
+            token = token,
+            year = if (bundle.containsKey("$STATE_PREFIX.year")) {
+                bundle.getInt("$STATE_PREFIX.year")
+            } else {
+                null
+            },
+            excerpt = bundle.getString("$STATE_PREFIX.excerpt").orEmpty(),
+            detail = bundle.getString("$STATE_PREFIX.detail").orEmpty(),
+            source = bundle.getString("$STATE_PREFIX.source").orEmpty(),
+            placeOthers = bundle.getStringArrayList("$STATE_PREFIX.placeOthers").orEmpty(),
+            personId = bundle.getString("$STATE_PREFIX.personId"),
+            bookId = savedBookId,
+            chapterId = bundle.getString("$STATE_PREFIX.chapterId"),
+        )
+        // 代次：全新实例默认活进程代次（LIVE_GENERATION=1），回灌请求经既有 open 闸放行；
+        // 基线取恢复当下只读快照，不回采旧弹起前快照。
+        state.open(request, captureReaderSnapshot())
+    }
+
+    /**
      * Sheet 非人物链接 query 回调（纪年 / 字词 / 地名三类候选行；`person:` 前缀人物链接
      * 已在 Overlay 本地 `handleSheetLink` 走 switchPerson 拦截，不会到达本回调）。
      *
@@ -125,5 +207,10 @@ class ReaderSheetHost(
             underlineVisible = ReadBook.highlights.any { it.bookUrl == bookUrl },
             selectedSegments = emptySet(),
         )
+    }
+
+    companion object {
+        /** 重建恢复 Bundle 键前缀，隔离宿主其它状态槽（与 Activity 的 STATE_EDIT_PANEL 同口径）。 */
+        private const val STATE_PREFIX = "readerSheetRequest"
     }
 }

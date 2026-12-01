@@ -243,6 +243,10 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         // 宿主阅读页不被重排 / 重算 layout（切片-11 §5.4）；幂等只挂一次。
         readerSheetHost.attachReaderSheetOverlay()
 
+        // 旋转 / 配置变更重建恢复（Q-838，方案 A）：从 savedInstanceState 回灌在场请求；
+        // 换书 / 字段损坏 / 离场段残留三类静默不恢复，不叠层、不播入场动画。
+        readerSheetHost.restoreStateFromBundle(savedInstanceState)
+
         // 返回键 / 系统手势返回统一出口：层级裁决全部在 controller.handleBack()，
         // 与手势路由 GestureRouter.onBack 走同一函数；Activity 只按裁决结果做副作用
         // （暂停提示 / 退出回书架），不在此复制气泡 / 朗读 / 偏好判定。
@@ -472,6 +476,7 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         contentEditState.saveToBundle(outState, STATE_EDIT_PANEL)
+        readerSheetHost.saveRestoreState(outState)
     }
 
     /**
