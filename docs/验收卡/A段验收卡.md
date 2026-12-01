@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：20 张卡（台账 20 行，0 行无有效 commit 跳过）
+统计：21 张卡（台账 21 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -491,6 +491,28 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `39bcfefb` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W38 ｜ 配对写码：W38 战果统计
+
+- 卡号：`V-W38`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`d20806bf`
+- 域：`core/campaign`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/campaign/BattleOutcomeSummary.kt`（595 行；符号 BattleOutcomeSummaryContract@20、BattleOutcomeSummaryAdvisor@586）
+  - `core/src/test/java/io/legado/app/core/campaign/BattleOutcomeSummaryTest.kt`（308 行；16 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - UI 战报卡接线另单：本内核只出封闭结论与偏差表，战报卡排版、偏差高亮、回放入口归上层视觉侧；`BattleOutcomeSummaryAdvisor` 当前无 app/main 调用方，待接线单接入。
+- 结果态候选（8）：SideTurnSnapshot / CityChange / TurnEvent / CasualtyBaseline / HistoricalBaseline / BattleSummary / Deviation / Summarized
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `d20806bf` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
