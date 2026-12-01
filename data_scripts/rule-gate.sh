@@ -341,7 +341,7 @@ pool_reg g37 "验收字样"     "python3 data_scripts/check-accept-claim.py"
 pool_reg g42 "清单状态词"   "python3 data_scripts/check-ledger-status.py"
 pool_reg g44 "调度执行合规" "python3 data_scripts/check-dispatch-compliance.py"
 pool_reg g47 "豁免身份化"   "python3 data_scripts/check-exempt-identity.py"
-pool_reg g48 "未推送报告回执" "python3 data_scripts/check-unpushed-reports.py"
+# RETIRED 2026-12-01 判据与 check-onboarding 守则回执重复，聚合面只留单份判据: pool_reg g48 "未推送报告回执" "python3 data_scripts/check-unpushed-reports.py"
 pool_reg g49 "空集不判PASS" "python3 data_scripts/check-vacuous-pass.py"
 pool_reg g50 "无等待条款"   "python3 data_scripts/check-no-wait-rule.py"
 pool_reg g51 "自测覆盖"     "python3 data_scripts/check-selftest-coverage.py"
@@ -371,7 +371,7 @@ pool_reg g80 "事故台账自洽" "python3 data_scripts/check-incident-ledger.py
 pool_reg g81 "g64计划覆盖"  "python3 data_scripts/check-g64-plan-coverage.py"
 pool_reg g82 "视觉与运作分离" "python3 data_scripts/check-visual-separation.py"
 pool_reg g83 "视觉设计规格包" "python3 data_scripts/check-visual-spec.py"
-pool_reg g84 "报告守则回执" "python3 data_scripts/check-report-receipt.py"
+# RETIRED 2026-12-01 判据与 check-onboarding 守则回执重复，聚合面只留单份判据: pool_reg g84 "报告守则回执" "python3 data_scripts/check-report-receipt.py"
 # 按分级/档位过滤后入队；gate_active 为假的闸不占 job，下方执行块走 SKIP 分支。
 # 先全部入队再补位启动：登记阶段零阻塞，顺序闸与池内闸从第一刻起并行推进。
 for gid in "${POOL_ORDER[@]}"; do
