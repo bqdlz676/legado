@@ -186,6 +186,10 @@ interface BookDao {
     @Query("SELECT bookUrl FROM books WHERE bookUrl IN (:bookUrls)")
     fun findExistingBookUrls(bookUrls: List<String>): List<String>
 
+    // Q-834：详情页最近出场明细按去重 bookId 一次批量取书名，替代主线程逐条 getBook；空列表由调用方先过滤。
+    @Query("SELECT * FROM books WHERE bookUrl IN (:bookUrls)")
+    fun findByBookUrls(bookUrls: List<String>): List<Book>
+
     @get:Query("SELECT COUNT(*) FROM books")
     val allBookCount: Int
 

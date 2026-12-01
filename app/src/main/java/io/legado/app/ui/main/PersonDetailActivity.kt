@@ -7,8 +7,8 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import io.legado.app.R
-import io.legado.app.data.appDb
 import io.legado.app.help.ChineseDict
 import io.legado.app.help.HanConv
 import io.legado.app.help.bubble.PersonProfileWiring
@@ -19,6 +19,8 @@ import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.ink.InkReadActivity
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 
 /**
@@ -29,6 +31,12 @@ import org.json.JSONArray
  * D2 为纯 JVM 目录，无 Context 预热；查无此人返回 null，页面不凭姓名猜身份。
  */
 class PersonDetailActivity : AppCompatActivity() {
+
+    /** 最近出场书名回填协程：新一轮 render 先 cancel 上一轮未完成查询，避免两轮结果互相覆盖（Q-834）。 */
+    private var recentLabelsJob: Job? = null
+
+    /** 最近出场回填轮次号：每次 renderFor 自增；协程回主线程后比对，轮次不符即丢弃旧结果（Q-834）。 */
+    private var recentLabelsRound = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -483,11 +491,15 @@ class PersonDetailActivity : AppCompatActivity() {
         root.addView(title, pos)
 
         var insertPos = pos + 1
+        // 本轮明细行留存：书名后台批量取回后按行回填；轮次不符 / 行已被清旧时丢弃结果（Q-834）。
+        val recentRows = mutableListOf<RecentBookRow>()
         for (record in recent) {
             // 章节标题走 chapterTitleOf 归一口径（空标题兜底「第N章」、负序钳 1）；读侧不另写兜底串，避免双源漂移。
             val chapterLabel = PersonDirectory.chapterTitleOf(record)
             // B 口径跨书：行首带书名《…》，否则同章号在不同书之间无法辨认；A 口径全为本书，不加书名前缀，沿用既有行式。
-            val bookPrefix = if (useBookScope) "" else "《${bookLabelOf(record.bookId)}》"
+            // 查询未完成前先落既有兜底串（空 id「佚名书」/ 查无「书#尾6位」），真实书名后台取回后回填，不出《》空号或字面 null。
+            val fallbackLabel = PersonDetailBookLabels.fallbackLabel(record.bookId)
+            val bookPrefix = if (useBookScope) "" else "《$fallbackLabel》"
             // 行摘要为空时只显示章节；非空以「·」分隔，与既有档案行分隔符口径一致。
             val summary = record.line.takeIf { it.isNotBlank() }
             val text = when {
@@ -516,7 +528,37 @@ class PersonDetailActivity : AppCompatActivity() {
                 }
             }
             root.addView(line, insertPos)
+            recentRows.add(RecentBookRow(line, record.bookId, chapterLabel, summary))
             insertPos++
+        }
+
+        // A 口径全为本书，无书名前缀，不触发书架查询；B 口径才批量离主线程取书名回贴（Q-834）。
+        if (!useBookScope) scheduleRecentBookLabels(root, recentRows)
+    }
+
+    /**
+     * B 口径书名后台回填（Q-834）：bookId 去重后一次批量查，[Dispatchers.IO] 取完回主线程；
+     * 回填前双闸校验——轮次闸防两轮渲染结果互覆，视图闸防写进已被清旧移除 / 切人后的旧行。
+     * 作用域挂 [lifecycleScope]：Activity 销毁时协程随生命周期取消，回调不再触碰视图。
+     */
+    private fun scheduleRecentBookLabels(root: LinearLayout, rows: List<RecentBookRow>) {
+        val bookIds = rows.map { it.bookId }.filter { it.isNotBlank() }.distinct()
+        if (bookIds.isEmpty()) return
+        recentLabelsJob?.cancel()
+        val round = ++recentLabelsRound
+        recentLabelsJob = lifecycleScope.launch {
+            val labels = PersonDetailBookLabels.resolve(bookIds)
+            // 轮次闸：本轮渲染已被 onNewIntent / 二次 renderFor 取代，旧结果丢弃，不回写新页面。
+            if (round != recentLabelsRound) return@launch
+            rows.forEach { row ->
+                // 视图闸：行已被 clearDynamicViews 移除（切人 / 重建）时不再触碰；tag 复核防误写固定控件。
+                if (row.line.parent !== root || row.line.tag != TAG_DYNAMIC) return@forEach
+                // 落空 / 空白名保留既有兜底串，不覆盖成空书名号或字面 null。
+                val realName = labels[row.bookId]?.takeIf { it.isNotBlank() } ?: return@forEach
+                val prefix = "《$realName》"
+                val text = if (row.summary != null) "$prefix${row.chapterLabel} · ${row.summary}" else "$prefix${row.chapterLabel}"
+                row.line.text = text
+            }
         }
     }
 
@@ -685,12 +727,13 @@ class PersonDetailActivity : AppCompatActivity() {
         return if (birth != null && death != null) "$b — $d（${death - birth}岁）" else "$b — $d"
     }
 
-    /** B 口径跨书行首书名解析（Q-824）：记录只存 bookId 不存书名，故查书架库；查无 / 空白用 bookId 尾 6 位兜底，不猜书名。 */
-    private fun bookLabelOf(bookId: String): String {
-        if (bookId.isBlank()) return "佚名书"
-        val name = runCatching { appDb.bookDao.getBook(bookId)?.name }.getOrNull().orEmpty()
-        return name.takeIf { it.isNotBlank() } ?: "书#${bookId.takeLast(6)}"
-    }
+    /** 本轮最近出场明细行留存（Q-834）：后台书名取回后按行定位回填，不重查视图树；行引用随本轮动态行一并被清旧移除。 */
+    private data class RecentBookRow(
+        val line: TextView,
+        val bookId: String,
+        val chapterLabel: String,
+        val summary: String?
+    )
 
     private fun fmtYear(y: Int?): String =
         y?.let { if (it <= 0) "前${1 - it}" else "$it" } ?: "?"
