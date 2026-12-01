@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：41 张卡（台账 41 行，0 行无有效 commit 跳过）
+统计：42 张卡（台账 42 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -980,6 +980,28 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `9049d435` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W58 ｜ 配对写码：W58 名物检索建议
+
+- 卡号：`V-W58`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`4c7b959c`
+- 域：`help/artifact`
+- 只读文件域（验收代理只读，禁写）：
+  - `app/src/main/java/io/legado/app/help/artifact/ArtifactSuggestContract.kt`（437 行；符号 SuggestMatchKind@29、SuggestEntry@58、SuggestionItem@76、ArtifactSuggestResult@88）
+  - `app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt`（265 行；18 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 搜索框 UI 接线另单：本层只出封闭结论与建议项，输入框挂接、候选列表渲染、纠错气泡与别名标记样式均归后置接线 / 视觉层，不在本单范围。
+- 结果态候选（7）：SuggestMatchKind / SuggestEntry / SuggestionItem / Suggested / CorrectedOnly / None / InsufficientData
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 18
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `4c7b959c` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
