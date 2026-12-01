@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：19 张卡（台账 19 行，0 行无有效 commit 跳过）
+统计：20 张卡（台账 20 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -468,6 +468,29 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `e37d3e7a` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W37 ｜ 配对写码：W37 注音夹注排版
+
+- 卡号：`V-W37`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`39bcfefb`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/AnnotationRubyLayout.kt`（484 行；符号 AnnotationRubyLayout@23、RubyUnit@382、NotePlacement@398、RubyPlacement@420）
+  - `core/src/test/java/io/legado/app/core/compute/AnnotationRubyLayoutTest.kt`（270 行；16 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 渲染接线另单：注音小字 x/y 坐标、第二注音行落点、后缀标注随文尾随位置、无衬线字体取号、
+  - 列序绕排归分页引擎 / 接线层；本件只出格数与档位决策，不出坐标、不出视觉样式。
+- 结果态候选（7）：RubyUnit / NotePlacement / RubyPlacement / Laid / Compressed / Degraded / InsufficientData
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `39bcfefb` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
