@@ -1,3 +1,5 @@
+锚点卡：docs/锚点/修复-测试编译错-DiscoverTimeout-20261201.md
+
 ANCHOR-ACK 开工前必读（按序，只读这三份）
 
 # 修复 · 测试编译错 DiscoverTimeout（2026-12-01，Q-896 线收尾夹具）
@@ -178,3 +180,18 @@ import kotlinx.coroutines.withTimeout
 
 - 本报告：`/home/user/Doubao/chats/38454122521460994/legado/docs/修复-测试编译错-DiscoverTimeout-20261201.md`
 - 锚点卡：`/home/user/Doubao/chats/38454122521460994/legado/docs/锚点/修复-测试编译错-DiscoverTimeout-20261201.md`
+
+## 守则回执
+
+守则回执：
+- 指纹：docs/机制-总控必读.md=8b699785475d；docs/机制-子代理必读.md=bb14d074664d；docs/机制-验收代理必读.md=aed62135458c；docs/机制-文档子代理必读.md=1ff00f6633c3；docs/规范-工作模范样板.md=6ed1f64fac43
+- 逐字引用 1：「**R57 一条缺陷一单**：只修任务书点名的那一条。发现别的缺陷 → 记进报告"交接"节，**不要动手改**。」（docs/机制-子代理必读.md:14）
+- 逐字引用 2：「**编数字**：不许编造 sha、行号、计数、测试结果。」（docs/机制-子代理必读.md:39）
+- 逐字引用 3：「**每条销项须给证据**：`文件:行` 或 grep 真实命中（命令 + 输出）；无证据的销项视为未验，判 FAIL。」（docs/机制-验收代理必读.md:66）
+- 适用条款：R57 一条缺陷一单（只改 `DiscoverViewModelTest.kt` 一处，其余测试件与 `docs/.no-wait-since` 均未碰）；编数字不许（行号、19 增 1 删、lint 末行均为实跑取数）；每条销项给证据（grep 回证 + `git diff --stat`）；禁本地编译（未跑 gradle/javac/kotlinc，`KOTLIN-LINT: PASS` 属 Python 静态脚本）；禁 git 写操作（提交由主控统一做）。
+
+## 新发现问题
+
+1. **测试源集编译错与主源集编译错是两条独立红灯**：同一轮 CI 里 `Core unit tests` 已 success（主源集通过），而 `app:compileAppDebugUnitTestKotlin` 因测试侧一处 `internal` 构造调用单点失败，连带红掉 Discover/Rhino/Slow bench 三辆车。教训：只验主源集编译会漏掉测试源集整整一类红。处置状态：已修（本单），并建议把「测试源集编译」单列为一类自查项。证据：run `46655554203` 三辆车同一行 `DiscoverViewModelTest.kt:174:39`。
+2. **`TimeoutCancellationException` 构造函数为 internal 属库行为，不可在测试里 new**：仓内既有可借鉴写法 `JsSourceConfigTest.kt` 用 `runBlocking { withTimeout(...) }` 取真实实例。处置状态：已修（本单夹具 `realTimeoutException()`）。
+3. **派单模板缺项（主控侧）**：本单任务书未附 `check-onboarding.py --emit` 指纹块、未点名「新发现问题」节，导致报告初稿缺两节、须回补。处置状态：已入队（改 `docs/模板-派单三件套.md` 与后续派单前置）。
