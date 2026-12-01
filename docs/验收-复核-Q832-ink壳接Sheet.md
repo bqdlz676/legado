@@ -8,7 +8,7 @@
 - 任务号：Q-836（独立验收代理；被验写码单 Q-832）
 - 线＝功能 F：只做宿主挂载 / 开合收口 / 只读快照接线；配色 / 渐变 / 圆角 / 间距 / 动效曲线 / 自绘像素参数零改动。
 - 被验 commit：`6ea5b051`（`feat(Q-832): ink 壳接上半屏 Sheet 宿主`；完整 sha `6ea5b051ba49a84d44c005fd1314e8ce297d36b8`）；判定集严格限定 `git diff 5f89e323~2 5f89e323~1 -- app/src`（单笔提交，即 `87446114..6ea5b051`），工作区其余在途改动不纳入本单判定。
-- 判定结论：**有条件通过（编译面待 CI）**——八项静态判据逐项销项成立，未发现实质阻断缺陷；本单含新增文件 + 新增 import + 新增公开类 / 公开方法 / 公开属性，按验收硬规最高只能判「有条件通过（编译面待 CI）」，禁止判 PASS。
+- 判定结论：**有条件通过（编译面待 CI）**——八项静态判据逐项销项成立；被验提交单点含一处 CI 已实证编译红（`ReaderSheetHost.kt:85` `Window.removeView` Unresolved reference，CI run 46543615208），已由后继提交 `b8501cda` 闭环修复；本单含新增文件 + 新增 import + 新增公开类 / 公开方法 / 公开属性，按验收硬规最高只能判「有条件通过（编译面待 CI）」，禁止判 PASS。
 
 ## ANCHOR-ACK
 
@@ -19,7 +19,7 @@
    - /home/user/Doubao/chats/38454122521460994/legado/docs/修复-Q-832-ink壳接Sheet.md（写码方回执，对照不作证据）
    - /home/user/Doubao/chats/38454122521460994/legado/app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt（被验，只读）
    - /home/user/Doubao/chats/38454122521460994/legado/app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt（被验，只读）
-3. 边界声明：本验收全程只读——未改任何 Kotlin / 规格文档（本报告与队列台账登记除外），未做 git add/commit/push/checkout/revert，未跑 gradlew/gradle/javac/kotlinc/本地单测。两被验文件工作区与被验提交逐字一致（`git diff 6ea5b051 -- <两文件>` 空输出，0 行）；行号按提交快照复核。工作区另有 `ReaderSheetOverlay.kt`、`BookDao.kt`、`PersonDetailActivity.kt`、若干 docs 与 data_scripts 在途改动，均不在判定集，未复核、不归因本单。
+3. 边界声明：本验收全程只读——未改任何 Kotlin / 规格文档（本报告与队列台账登记除外），未做 git add/commit/push/checkout/revert，未跑 gradlew/gradle/javac/kotlinc/本地单测。判定集严格按 `6ea5b051` 提交快照复核（`git diff 5f89e323~2 5f89e323~1 -- app/src`），行号取自该提交版本；提交之后的后继提交（`b8501cda` 修摘层编译红、`200ca036` / `1882bb0a` 等）与工作区在途改动均不在判定集，未复核、不归因本单。
 4. 第一步命令：`git status --porcelain`、`git log --oneline -8`、`git diff 5f89e323~2 5f89e323~1 -- app/src --stat` 取 HEAD 与改动面；再按八项判据逐项自取数（提交版两文件全文、diff 全量、指定 grep、证据包与门禁脚本）。
 
 ## 守则回执
@@ -43,6 +43,7 @@
 3. **公开面编译咬合**：新增 `ReaderSheetHost` 公开类 / 构造（Host:24-26）、公开属性 `state`（Host:29）、公开方法 `open` / `attachReaderSheetOverlay` / `release`（Host:48 / 58 / 84）与 `ReaderSheetState` 公开签名（`open` / `dismiss` / `releaseOnHostDestroy` / `isOpen` / `isExiting`）的重载解析、可空性、类型推断只有编译器能判。
 4. **六条 import 解析**：`android.view.ViewGroup`、`androidx.appcompat.app.AppCompatActivity`、`androidx.compose.ui.platform.ComposeView`、`io.legado.app.model.ReadBook`、`io.legado.app.ui.book.read.page.ReaderDetailRequest`、`io.legado.app.ui.components.ReaderSnapshot` 在 main 依赖作用域真实可用；`::handleLink` 方法引用适配 `(String) -> Unit` 形参（Overlay:48 / 65）。
 5. **销毁 / 旋转时序无残影无泄漏**：`release()` 摘 View 后 Compose 闭包是否随 detach 完整释放、旋转重建后旧窗口遮罩 / 半屏是否残留，属运行期 GC 与窗口时序，静态不可判。
+6. **已闭环红点不再重复验证**：`Host:85` `Window.removeView` 编译红已由后继 `b8501cda` 改为父容器移除收口（CI 46543615208 实证）；当前 HEAD 是否全绿编译 + 单测仍以云端 CI 为准，不在静态面背书。
 
 ## 二、逐项销项（八项，逐条给自取证据）
 
@@ -62,9 +63,10 @@
 
 - **幂等标志**：`ReaderSheetHost.kt:32` `private var sheetHost: ComposeView? = null`（null = 尚未挂载，release 后置 null，幂等判据凭此位）；`attachReaderSheetOverlay()` `:59` `if (sheetHost != null) return`；挂载成功 `:76` `sheetHost = sheetView`。重复进入 onCreate 路径不叠第二层 ComposeView。
 - **onDestroy 摘层**：`InkReadActivity.kt:347` `override fun onDestroy()`；`:350` `readerSheetHost.release()`，先于既有 `syncDialog?.dismiss()` / `ReadBook.unregister(readCallback)` / `controller.release()` 顺序执行。
-- **释放链**：`ReaderSheetHost.kt:85` `sheetHost?.let { activity.window.removeView(it) }`；`:86` `sheetHost = null`；`:87` `state.releaseOnHostDestroy()` → `ReaderSheetState.kt:210-213` 离场闸回落 REMOVED、`request = null`，不持 / 不回调已销毁宿主。
+- **释放链（提交版）**：`ReaderSheetHost.kt:85` `sheetHost?.let { activity.window.removeView(it) }`；`:86` `sheetHost = null`；`:87` `state.releaseOnHostDestroy()` → `ReaderSheetState.kt:210-213` 离场闸回落 REMOVED、`request = null`，不持 / 不回调已销毁宿主。
+- **⚠ 本提交一处已实证编译红（后继闭环）**：提交版 `:85` 接收方是 `android.view.Window`，Window 无 `removeView(View)` 方法（仓内既有摘层一律走 `(parent as? ViewGroup).removeView(...)`：`WebViewPool.kt:78`、`BookMemoDialog.kt:75`、`BadgeView.kt:198`；`WindowManager.removeView` 才存在，见 `VideoPlayService.kt:626`，接收方不同）。CI run `46543615208`（归因 `docs/CI归因-46543615208.md:24`）实证 `ReaderSheetHost.kt:85:42 Unresolved reference 'removeView' on receiver of type 'Window'`（同线 `:85:20` Cannot infer type parameter R）。后继提交 `b8501cda`（`fix(Q-832): 摘层改从 View 父容器移除，修 Window 无 removeView 编译红`）已将该行改为 `(view.parent as? ViewGroup)?.removeView(view)` 收口。该红点不属「待 CI 验证」，属被验提交内存在、已由后继提交闭环的历史缺陷；当前 HEAD 编译真值仍待云端 CI。
 - **持有引用类型**：`ReaderSheetHost.kt:25` `private val activity: AppCompatActivity`——**强引用**（Activity 接线引用）。本类是唯一持有宿主 Activity 引用的接线件；`state`（Host:29，`ReaderSheetState`）为纯状态层，已通读 State 全文：不注册全局单例 / object，无 Context 回传。Host 实例仅由 `InkReadActivity.kt:92` `private val readerSheetHost = ReaderSheetHost(this)` 字段持有，Activity 销毁后该引用链随宿主实例一并可回收。
-- **残留观察（非阻断，入新发现 N-6）**：`activity` 为 `val` 不可置空；`setContent { … ::handleLink }` 闭包经方法引用持有 Host → activity。摘层断开依赖 `removeView` 后 ComposeView detach 生命周期处置 composition，代码未显式调 `disposeComposition()`；静态面无全局回传通道，运行期释放完整性列 CI / 真机面（见项一第 5 条）。
+- **残留观察（非阻断，入新发现 N-6）**：`activity` 为 `val` 不可置空；`setContent { … ::handleLink }` 闭包经方法引用持有 Host → activity。摘层断开依赖父容器 `removeView` 后 ComposeView detach 生命周期处置 composition，代码未显式调 `disposeComposition()`；静态面无全局回传通道，运行期释放完整性列 CI / 真机面（见项一第 5 条）。
 
 ### 项 3 · 快照真实性：五字段各自来源与「与实际阅读位置不符」风险 —— PASS（含两条待裁口径）
 
@@ -232,3 +234,4 @@ EXIT=0
 5. **状态：已处置**。§5.1 视觉参数（下沉 8dp / 暗化 40% / 最大高度 60% / 跟手下拉关闭）归属既有 `InkHalfSheet` / `HalfSheetParams` 组件，本单接线未触碰；落点已 grep 回证（HalfSheetParams.kt:39 / :42，InkHalfSheet.kt:111 / :233）。
 6. **状态：已入队**。`release()` 未显式调 Compose `disposeComposition()`，闭包断开依赖 ComposeView detach 生命周期；运行期 GC / 窗口时序无残影无泄漏列入 CI 组装级与后续真机复核面（见项一第 5 条）。
 7. **状态：已闭环**。快照五字段来源已逐字段标注：章 / 段 / 页序号取 ReadBook 真值，下划线沿用老壳存储口径，选中段无模型置空集；前后两次同口径采集，`isRestoredExactly`（ReaderSnapshot.kt:59-64）可机械比对，无编造固定值。
+8. **状态：已闭环**。被验提交 `6ea5b051` `ReaderSheetHost.kt:85` 摘层调用 `activity.window.removeView(it)` 为编译红（CI run 46543615208 实证 `Unresolved reference 'removeView' on receiver of type 'Window'`，见 `docs/CI归因-46543615208.md:24`）；后继提交 `b8501cda` 已改 `(view.parent as? ViewGroup)?.removeView(view)` 收口。该条为被验提交内存在、后继已修的历史缺陷，不再挂待办。
