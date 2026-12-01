@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：36 张卡（台账 36 行，0 行无有效 commit 跳过）
+统计：38 张卡（台账 38 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -864,6 +864,51 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `458be44c` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W54 ｜ 配对写码：W54 渲染预算降档
+
+- 卡号：`V-W54`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`fcc422ea`
+- 域：`core/render`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/render/RenderBudgetContract.kt`（424 行；符号 RenderBudgetContract@21、RenderBudgetTracker@368）
+  - `core/src/test/java/io/legado/app/core/render/RenderBudgetContractTest.kt`（226 行；15 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 真机帧耗时采集（vsync / 帧绘制埋点）与渲染层接线（按预算调粒子场、磨砂、扫光、噪点层数）另单；本单为纯 JVM 内核，不接触 Canvas / RenderEffect。
+  - 中性带（中位数介于健康余量与慢帧余量之间）当前保持防抖计数原状、不推进也不重置；该口径是否需要在接线层暴露为独立信号，待渲染接线单定夺。
+- 结果态候选（8）：EffectLoad / FrameBudget / Budgeted / Degraded / Stable / InsufficientData / TierProfile / Transition
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 15
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `fcc422ea` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W53 ｜ 配对写码：W53 战报文案装配
+
+- 卡号：`V-W53`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`d242e64a`
+- 域：`core/campaign`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt`（389 行；符号 BattleReportComposerContract@19、BattleReportComposerAdvisor@374）
+  - `core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt`（261 行；18 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 战报卡 UI 接线另单：`ComposerResult` 四态到排版层、偏差高亮、卡面槽位渲染均未接线；core 不持有视图状态，由 app 侧战报卡接续。
+- 结果态候选（8）：ReportSlot / ReportRequest / Composed / PartialComposed / Rejected / InsufficientData / BuiltinTemplate / BattleReportComposerAdvisor
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 18
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `d242e64a` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
