@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
@@ -88,11 +87,11 @@ class AddToBookshelfDialog() : DialogFragment() {
             dismiss()
             return ComposeView(requireContext())
         }
-        val loadState by rememberLiveDataState(viewModel.loadStateLiveData, false)
-        val loadError by rememberLiveDataState(viewModel.loadErrorLiveData, "")
-
         return ComposeView(requireContext()).apply {
             setContent {
+                // rememberLiveDataState 是 @Composable 桥，只能放在 setContent 的 Composable 作用域内订阅。
+                val loadState by rememberLiveDataState(viewModel.loadStateLiveData, false)
+                val loadError by rememberLiveDataState(viewModel.loadErrorLiveData, "")
                 LaunchedEffect(bookUrl) {
                     viewModel.load(bookUrl) { book ->
                         viewModel.saveSearchBook(book) {

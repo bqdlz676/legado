@@ -56,14 +56,15 @@ class ImportDataDialog() : DialogFragment() {
         val type = requireArguments().getString("type").orEmpty()
         val source = requireArguments().getString("source").orEmpty()
         val backup = type == "backup"
-        val name = remember(source) {
-            runCatching { FileDoc.fromUri(Uri.parse(source), false).name }.getOrNull() ?: source
-        }
-        val importing by rememberLiveDataState(viewModel.importingData, false)
-        val imported by rememberLiveDataState(viewModel.importedData, false)
 
         return ComposeView(requireContext()).apply {
             setContent {
+                // remember / rememberLiveDataState 是 @Composable，只能在 setContent 的 Composable 作用域内调用。
+                val name = remember(source) {
+                    runCatching { FileDoc.fromUri(Uri.parse(source), false).name }.getOrNull() ?: source
+                }
+                val importing by rememberLiveDataState(viewModel.importingData, false)
+                val imported by rememberLiveDataState(viewModel.importedData, false)
                 LaunchedEffect(imported) {
                     if (imported) dismissAllowingStateLoss()
                 }

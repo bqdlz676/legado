@@ -35,7 +35,8 @@ import io.legado.app.ui.components.InkButtonVariant
  */
 class OnLineImportActivity : FragmentActivity() {
 
-    override val viewModel by viewModels<OnLineImportViewModel>()
+    // 父类 FragmentActivity 没有 open viewModel 可覆写；去掉 override，按既有 Activity 口径私有委托。
+    private val viewModel by viewModels<OnLineImportViewModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,7 +86,7 @@ class OnLineImportActivity : FragmentActivity() {
                 ) {
                     when {
                         pending != null -> Column(
-                            Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             BasicText(
@@ -123,7 +124,7 @@ class OnLineImportActivity : FragmentActivity() {
                         }
 
                         outcome != null -> Column(
-                            Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             BasicText(

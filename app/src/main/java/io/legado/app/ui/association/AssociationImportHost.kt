@@ -183,7 +183,12 @@ fun AssociationImportSheet(
                     val (alpha, translate) = rememberRowReveal(index)
                     Box(
                         Modifier
-                            .graphicsLayer(alpha = alpha, translationY = translate.dp)
+                            // 本版 Compose 的 graphicsLayer 具名重载 translationX/Y 形参为 Float(px)，不收 Dp；
+                            // 走 lambda 块在 GraphicsLayerScope(已实现 Density) 内把 dp 折算成 px。
+                            .graphicsLayer {
+                                this.alpha = alpha
+                                translationY = translate.dp.toPx()
+                            }
                             .fillMaxWidth(),
                     ) {
                         ImportRow(

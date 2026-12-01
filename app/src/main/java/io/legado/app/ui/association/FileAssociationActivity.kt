@@ -55,6 +55,11 @@ class FileAssociationActivity : FragmentActivity() {
 
     private val viewModel by viewModels<FileAssociationViewModel>()
 
+    // Compose 状态提到 Activity 字段：dispatchIntent / dispatchUri / chooseBookDirectory 等私有方法
+    // 与 onCreate 内观察器都会写这两个状态；旧 ViewBinding 字段已随 Compose 重写移除，不再回引。
+    private var loading by mutableStateOf(true)
+    private var dirConfirm by mutableStateOf(false)
+
     private val localBookTreeSelect = registerForActivityResult(HandleFileContract()) {
         it.uri?.let { directory -> AppConfig.defaultBookTreeUri = directory.toString() }
         viewModel.selectLocalBookDirectory(it.uri)
@@ -65,10 +70,8 @@ class FileAssociationActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        var loading by mutableStateOf(true)
         var mixedTypes by mutableStateOf(false)
         var notSupported by mutableStateOf<Pair<Uri, String>?>(null)
-        var dirConfirm by mutableStateOf(false)
 
         setContentView(ComposeView(this).apply {
             setContent {

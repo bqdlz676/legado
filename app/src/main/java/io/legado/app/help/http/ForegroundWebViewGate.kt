@@ -28,8 +28,9 @@ import kotlinx.coroutines.sync.Semaphore
 internal object ForegroundWebViewGate {
 
     // 许可数对齐池上限；额度由 Semaphore 持有，常量仅作文档与测试锚点。
-    // Q-874：fair = true 显式声明 FIFO 公平排队，不依赖 kotlinx-coroutines 默认值（防库默认翻转后 FIFO 声明落空）。
-    private val permits = Semaphore(WebViewPool.CACHED_WEB_VIEW_MAX_NUM, fair = true)
+    // 许可数对齐池预算；kotlinx-coroutines 1.11.0 的 Semaphore 公开构造形参表只有 permits，
+    // 不存在 fair 形参（CI 报 No parameter with name 'fair'），排队公平性交运行时默认，不在此声明。
+    private val permits = Semaphore(WebViewPool.CACHED_WEB_VIEW_MAX_NUM)
 
     // Q-874：在飞前台许可计数，作为跨闸嵌套守卫的可断言锚点；与 permits 配对增减，供桥入口守卫与契约测试读取。
     internal var heldCount: Int = 0
