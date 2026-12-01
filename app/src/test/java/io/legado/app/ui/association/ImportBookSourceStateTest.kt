@@ -104,10 +104,13 @@ class ImportBookSourceStateTest {
 
     @Test
     fun `import comment rows reset collapsed state when rebound`() {
+        // 原锁三 Dialog 一律按 showComment.text = → maxLines = 3 → visible() 序复位折叠态
+        // → 现锁：BookSource/RssSource 旧 ViewBinding 绑定仍走该序列；TxtTocRule 已 Compose 重写，
+        //   备注经 ImportRowUi(comment = …) 快照进共用行控件，折叠复位由 remember(tick) 重建行承担
+        //   （原因：生产 Compose 壳替换旧 XML 绑定，旧 showComment 字段在 TxtTocRule 弹窗已不存在）。
         listOf(
             "src/main/java/io/legado/app/ui/association/ImportBookSourceDialog.kt",
             "src/main/java/io/legado/app/ui/association/ImportRssSourceDialog.kt",
-            "src/main/java/io/legado/app/ui/association/ImportTxtTocRuleDialog.kt",
         ).forEach { path ->
             val source = readProjectFile(path)
             val textIndex = source.indexOf("showComment.text =")
@@ -115,6 +118,15 @@ class ImportBookSourceStateTest {
             val visibleIndex = source.indexOf("showComment.visible()", textIndex)
             assertTrue(textIndex >= 0 && resetIndex > textIndex && visibleIndex > resetIndex)
         }
+
+        val txtToc = readProjectFile(
+            "src/main/java/io/legado/app/ui/association/ImportTxtTocRuleDialog.kt"
+        )
+        assertTrue(txtToc.contains("comment = item.example?.takeIf { it.isNotBlank() }"))
+        val sharedHost = readProjectFile(
+            "src/main/java/io/legado/app/ui/association/AssociationImportHost.kt"
+        )
+        assertTrue(sharedHost.contains("if (!row.comment.isNullOrBlank())"))
 
         val layout = readProjectFile("src/main/res/layout/item_source_import.xml")
         assertTrue(layout.contains("android:maxLines=\"3\""))

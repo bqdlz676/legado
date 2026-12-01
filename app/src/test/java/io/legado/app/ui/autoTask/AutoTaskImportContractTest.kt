@@ -29,10 +29,13 @@ class AutoTaskImportContractTest {
         assertTrue(base.contains("map.containsKey(\"cron\") && map.containsKey(\"script\")"))
         assertEquals("autoTask", jsonImportType(mapOf("cron" to "0 * * * *", "script" to "test")))
         assertTrue(base.contains("successLive.postValue(type to uri.toString())"))
-        assertTrue(online.contains("\"/autoTask\" -> showDialogFragment("))
+        // 原锁 "/autoTask"/"autoTask" -> showDialogFragment(...) 旧工具扩展包装
+        // → 现锁私有 showDialog(DialogFragment) 分流（原因：两个宿主 Activity 已统一改走私有 showDialog；
+        //   旧 showDialogFragment 扩展仅 MainActivity 口令解码路径仍在用）。
+        assertTrue(online.contains("\"/autoTask\" -> showDialog(ImportAutoTaskDialog(url, true))"))
         assertTrue(online.contains("\"/auto\" -> viewModel.determineType("))
-        assertTrue(online.contains("\"autoTask\" -> showDialogFragment("))
-        assertTrue(file.contains("\"autoTask\" -> showDialogFragment("))
+        assertTrue(online.contains("\"autoTask\" -> showDialog(ImportAutoTaskDialog(it.second, true))"))
+        assertTrue(file.contains("\"autoTask\" -> showDialog(ImportAutoTaskDialog(it.second, true))"))
         assertTrue(activity.contains("onImportLocal"))
         assertTrue(activity.contains("onOpenImportOnline"))
     }

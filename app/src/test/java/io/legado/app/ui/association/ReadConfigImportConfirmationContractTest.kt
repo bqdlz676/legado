@@ -16,8 +16,11 @@ class ReadConfigImportConfirmationContractTest {
         val viewModel = projectFile(
             "src/main/java/io/legado/app/ui/association/OnLineImportViewModel.kt"
         )
-        val confirmation = activity.substringAfter("private fun confirmReadConfigImport()")
-            .substringBefore("private fun finallyDialog")
+        // 原锁 confirmReadConfigImport() 私有函数内 yesButton（旧 DialogFragment 确认按钮名）
+        // → 现锁 readConfigPending 确认分支内 InkButton 的 ok/cancel 回调（原因：生产已改为 Compose 壳，
+        //   确认 UI 由 readConfigPending 状态驱动，旧私有函数与 yesButton 字段在现行源码均不存在）。
+        val confirmation = activity.substringAfter("pending != null -> Column(")
+            .substringBefore("outcome != null ->")
         val directLoad = viewModel.substringAfter("fun getReadConfig(url: String)")
             .substringBefore("fun importReadConfig()")
         val confirmedImport = viewModel.substringAfter("fun importReadConfig()")
@@ -32,9 +35,10 @@ class ReadConfigImportConfirmationContractTest {
             activity.indexOf("if (viewModel.intentHandled) return") <
                     activity.indexOf("intent.data?.let")
         )
-        assertTrue(confirmation.contains("yesButton"))
+        assertTrue(confirmation.contains("getString(R.string.ok)"))
         assertTrue(confirmation.contains("viewModel.importReadConfig()"))
         assertTrue(confirmation.contains("viewModel.cancelReadConfigImport()"))
+        assertTrue(confirmation.contains("getString(R.string.cancel)"))
         assertFalse(directLoad.contains("ReadBookConfig.import"))
         assertTrue(confirmedImport.contains("val bytes = readConfigLive.value ?: return"))
         assertTrue(
