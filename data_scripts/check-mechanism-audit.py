@@ -27,7 +27,7 @@ import glob
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REG = 'docs/机制-监察登记.md'
+REG = 'docs/机制-监察.md'  # 2026-12-01 登记表并入机制正文（用户口径：没必要写那么多文件）
 MECH_GLOB = 'docs/机制-*.md'
 
 # 这些机制文档本身是"索引/必读/模板/回执"，不含闸承诺，允许无闸但仍需登记
@@ -35,7 +35,7 @@ SAMPLE_NAME_RE = re.compile(r'(xxx|test-|ZZ-|neg-|临时|坏样本|样本)')
 NO_GATE_OK = {
     '机制-总控必读.md', '机制-子代理必读.md', '机制-验收代理必读.md',
     '机制-文档子代理必读.md', '机制-运行路径.md', '机制-验收单模板.md',
-    '机制-监察登记.md', '机制-监察代理必读.md',
+    '机制-监察.md',
 }
 
 
@@ -159,12 +159,15 @@ def audit(root_override=None):
             elif not evidence.search(fix):
                 fails.append(f'M7 违规有状态无整改证据 {cells[0]} → 处置缺"复跑/提交号/PASS"')
 
-    # M8 必读内嵌同源：监察代理必读里的 GEN:MECH 区间必须等于机制正文（防两份漂移）。
-    m8 = __import__('subprocess').run(
-        [sys.executable, os.path.join(ROOT, 'data_scripts', 'sync-supervisor-handbook.py'), '--check'],
-        capture_output=True, text=True)
-    if m8.returncode != 0 and not root_override:
-        fails.append('M8 必读内嵌机制已漂移：' + (m8.stdout or m8.stderr).strip().split('\n')[-1])
+    # M8 守则段在册：合并后没有独立必读文件，改为要求机制正文含「附一、执行者守则」段，
+    # 且该段里有可执行命令（data_scripts/*.py）。为什么：单文件合并后唯一的失效模式是
+    # "正文还在、守则段被顺手删掉"，代理就没有执行细节可依。
+    if not root_override:
+        mech_txt = read('docs/机制-监察.md') or ''
+        if '附一、执行者守则' not in mech_txt:
+            fails.append('M8 机制正文缺「附一、执行者守则」段（合并后守则必须同文件在册）')
+        elif not re.search(r'data_scripts/[\w\-.]+\.py', mech_txt.split('附一、执行者守则')[-1]):
+            fails.append('M8 守则段无任何可执行判据命令（data_scripts/*.py）')
 
     # M9 半小时重读：docs/.supervisor-reread 必须 ①哈希与机制正文一致 ②时间距今 ≤30 分钟。
     # 为什么：机制会被改，代理的"记忆"停在上次读到的版本；不强制重读，它就按旧机制监督新现实。

@@ -127,6 +127,27 @@ def main_object_id(filename: str, text: str):
     return None
 
 
+INLINE_HEAD = re.compile(r'^##\s*锚点卡\s*$', re.M)
+INLINE_CITE = re.compile(r'`[\w./\-]+\.(?:kt|py|sh|md):\d+`')
+
+
+def inline_card_ok(text):
+    """报告内嵌锚点卡：含 `## 锚点卡` 段且段内全路径引文（path:line）≥3 条即算卡已落。
+
+    为什么：每单一卡会让 docs 里一半文件是"卡"，而卡的内容就是引文 + 判据表，
+    完全可以作为报告的一节；文件数与可回源性不成正比——减文件不减回源。
+    适用条件：2026-12-01 用户口径「没必要写那么多文件」后启用。
+    """
+    m = INLINE_HEAD.search(text)
+    if not m:
+        return False
+    seg = text[m.start():]
+    nxt = re.search(r'^##\s', seg[3:], re.M)
+    if nxt:
+        seg = seg[:3 + nxt.start()]
+    return len(INLINE_CITE.findall(seg)) >= 3
+
+
 def check_file(path: str, anchor_idx: dict):
     if not os.path.isfile(path):
         return {"path": path, "ok": False, "missing": ["文件不存在"], "warns": []}
@@ -142,7 +163,11 @@ def check_file(path: str, anchor_idx: dict):
     m = ANCHOR_RE.search(text)
     anchor = m.group(1).strip(" `'\"") if m else None
     if not anchor:
-        missing.append("缺锚点卡路径")
+        # 内嵌卡放行：报告自带 `## 锚点卡` 段且引文达标，不再要求独立卡文件。
+        if inline_card_ok(text):
+            warns.append("锚点卡为报告内嵌（无独立文件），已按内嵌判据通过")
+        else:
+            missing.append("缺锚点卡路径（且无合规的内嵌 `## 锚点卡` 段）")
     else:
         anchor_abs = os.path.join(ROOT, anchor)
         if not os.path.isfile(anchor_abs):
