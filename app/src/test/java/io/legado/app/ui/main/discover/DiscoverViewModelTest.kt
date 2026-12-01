@@ -10,6 +10,9 @@ import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.concurrent.thread
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 
 /**
  * B6-03 · DiscoverViewModel 编排单测（纯 JVM，不引 Android 类、不拉起 Compose 运行时）。
@@ -60,6 +63,19 @@ class DiscoverViewModelTest {
             notebookSource = NotebookSourcePort { np.load() },
         )
         return vm
+    }
+
+    // TimeoutCancellationException 的主构造函数在 kotlinx.coroutines 中为 internal，
+    // 测试侧无法直接 new；这里用真实的 withTimeout 超时跑出一个实例再抛出，
+    // 避免反射与内部 API。生产 DiscoverViewModel.kt 的 isTimeoutLike 按类型识别，实例来源不影响判据。
+    private fun realTimeoutException(): TimeoutCancellationException {
+        var caught: TimeoutCancellationException? = null
+        try {
+            runBlocking { withTimeout(1L) { delay(50) } }
+        } catch (t: TimeoutCancellationException) {
+            caught = t
+        }
+        return caught ?: error("withTimeout(1L) 应当先抛 TimeoutCancellationException")
     }
 
     // ─────────────────────────── 初始状态 ───────────────────────────
@@ -171,7 +187,9 @@ class DiscoverViewModelTest {
         var recovered = false
         val heroPort = object : HeroSourcePort {
             override fun load(): List<HeroSource> {
-                if (!recovered) throw TimeoutCancellationException("hero source timed out")
+                // 用真实超时实例（构造函数为 internal，见 realTimeoutException 注释）；
+                // 生产侧 TCE 与 SocketTimeoutException 等价识别为弱网超时。
+                if (!recovered) throw realTimeoutException()
                 return listOf(HeroSource(kind = HeroKind.Marx, title = "合成马克思卡"))
             }
         }
