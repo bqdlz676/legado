@@ -11,6 +11,7 @@ import android.os.Looper
 import android.webkit.WebSettings
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppLog
+import io.legado.app.core.port.ClockPort
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
@@ -93,6 +94,10 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
     }
 
     companion object {
+        // 时间敏感点：崩溃记录时间戳、7 天清理截止线、两处堆转储文件名毫秒戳共用同一时钟源；
+        // 伴生函数可被静态调用（无实例），故时钟持有在伴生对象内，不挂实例构造尾参；测试可注入固定时钟核对命名 / 清理口径。
+        private val clock: ClockPort = SystemClockPort
+
         /**
          * 存储异常和参数信息
          */
@@ -148,7 +153,8 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
             val result = writer.toString()
             sb.append(result)
             val crashLog = sb.toString()
-            val timestamp = System.currentTimeMillis()
+            // 时间敏感点：崩溃记录时间戳，随崩溃日志落缓存目录；与清理截止线、堆转储文件名毫秒戳同源，epoch 毫秒口径不改。
+            val timestamp = clock.nowMillis()
             val time = format.format(Date())
             val fileName = "crash-$time-$timestamp.log"
             try {
@@ -162,7 +168,8 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
             }
             kotlin.runCatching {
                 appCtx.externalCacheDir?.let { rootFile ->
-                    val exceedTimeMillis = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7)
+                    // 时间敏感点：7 天前崩溃日志清理截止线；窗口值 TimeUnit.DAYS.toMillis(7) 与比较方向 < 不改，与记录时间戳同源。
+                    val exceedTimeMillis = clock.nowMillis() - TimeUnit.DAYS.toMillis(7)
                     rootFile.getFile("crash").listFiles()?.forEach {
                         if (it.lastModified() < exceedTimeMillis) {
                             it.delete()
@@ -183,9 +190,11 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
                 .getFile("heapDump")
             heapDir.createFolderReplace()
             val fileName = if (manually) {
-                "heap-dump-manually-${System.currentTimeMillis()}.hprof"
+                // 时间敏感点：手动堆转储文件名毫秒戳；前后缀与 .hprof 扩展名不改，毫秒段与记录时间戳同源。
+                "heap-dump-manually-${clock.nowMillis()}.hprof"
             } else {
-                "heap-dump-${System.currentTimeMillis()}.hprof"
+                // 时间敏感点：自动堆转储文件名毫秒戳；前后缀与 .hprof 扩展名不改，毫秒段与记录时间戳同源。
+                "heap-dump-${clock.nowMillis()}.hprof"
             }
             val heapFile = heapDir.getFile(fileName)
             val heapDumpName = heapFile.absolutePath
