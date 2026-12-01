@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：34 张卡（台账 34 行，0 行无有效 commit 跳过）
+统计：35 张卡（台账 35 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -817,6 +817,29 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `d74ee2de` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W51 ｜ 配对写码：W51 排版缓存失效
+
+- 卡号：`V-W51`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`be86caad`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/LayoutCacheContract.kt`（371 行；符号 LayoutCacheContract@18、TextDirection@243、LayoutCacheSpec@264、LayoutCacheKey@283）
+  - `core/src/test/java/io/legado/app/core/compute/LayoutCacheContractTest.kt`（281 行；18 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 缓存落地另单：本件只出决策数据，真实缓存表、LRU 链表 / 访问戳维护、条目回填与排版结果序列化不在本单。
+  - UI 接线另单：阅读页调用本契约、未命中后触发重排、淘汰后清理条目等接线归后续单。
+- 结果态候选（8）：LayoutCacheSpec / LayoutCacheKey / LayoutCacheEntry / CacheSnapshot / Hit / Miss / Evicted / InsufficientData
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 18
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `be86caad` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
