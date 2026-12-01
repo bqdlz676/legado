@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：45 张卡（台账 45 行，0 行无有效 commit 跳过）
+统计：46 张卡（台账 46 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -1073,6 +1073,28 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `2bc4621f` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W61 ｜ 配对写码：W61 竖排标点悬挂
+
+- 卡号：`V-W61`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`2892d18d`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/VerticalPunctuationHang.kt`（427 行；符号 VerticalPunctuationHang@27、MutableColumnLayout@263、PunctuationKinsoku@304、HangRequest@335）
+  - `core/src/test/java/io/legado/app/core/compute/VerticalPunctuationHangTest.kt`（260 行；16 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 渲染接线另单：列序（右起左行）、突出版心外的实际像素偏移、叠用错排距离、与 W33 分页预算 / W47 注音带契约的装配，归接线层消费布局表后另单处理。
+- 结果态候选（8）：MutableColumnLayout / PunctuationKinsoku / HangRequest / CellEntry / ColumnLayout / Laid / Squeezed / Rejected
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `2892d18d` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
