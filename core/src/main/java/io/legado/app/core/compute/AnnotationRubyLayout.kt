@@ -57,6 +57,21 @@ object AnnotationRubyLayout {
     const val MIN_RUBY_RATIO: Float = 0.5f
 
     /**
+     * 注音内 CJK 字符在基准字身下的占格（格）：汉字等宽，一字一身。
+     *
+     * 依据：与 [LineBreakPolicy.CJK_CHAR_CELLS] 同口径；注音里夹注的汉字 / 反切字按整格估。
+     */
+    const val RUBY_CJK_CHAR_CELLS: Float = 1f
+
+    /**
+     * 注音内拉丁字母 / 数字在基准字身下的占格（格）：西文窄体按半格估。
+     *
+     * 依据：拼音拉丁小写字面窄于汉字，整格估会把常规拼音误判成超宽；半格是保守估算，
+     * 精确字形宽度归度量端口，本件不读 `Paint` 测量。
+     */
+    const val RUBY_LATIN_CHAR_CELLS: Float = 0.5f
+
+    /**
      * 注音基线抬升（格）：注音小字基线相对正文基线抬离的高度，取一个注音字身高。
      *
      * 依据：注音挂在正文上方，抬升不足会压到正文笔画；默认值由接线层可按版式覆盖，
@@ -224,7 +239,9 @@ object AnnotationRubyLayout {
             // 单字多注分支：首注落上方，其余读音原样留存备选，不丢弃、不自行消歧。
             val primary = unit.ruby.first()
             val alternatives = unit.ruby.drop(1)
-            val naturalWidth = primary.length * RUBY_FONT_RATIO
+            val bodyWidth = rubyBodyWidth(primary)
+            val naturalWidth = bodyWidth * RUBY_FONT_RATIO
+            val fitRatio = 1f / bodyWidth
 
             when {
                 // 第一档：自然宽度不超过本字格，原位落注。
@@ -244,14 +261,13 @@ object AnnotationRubyLayout {
                 }
 
                 // 第二档：超本字格，先压字号到可容；比例不低于可读下限。
-                naturalWidth > 1f + SQUEEZE_EPSILON &&
-                    (1f / primary.length) >= MIN_RUBY_RATIO -> {
+                naturalWidth > 1f + SQUEEZE_EPSILON && fitRatio >= MIN_RUBY_RATIO -> {
                     anyCompressed = true
                     placements += RubyPlacement(
                         charIndex = unit.charIndex,
                         text = unit.text,
                         ruby = primary,
-                        fontRatio = 1f / primary.length,
+                        fontRatio = fitRatio,
                         baselineLiftCells = requestedLiftCells,
                         occupiedCells = 1f,
                         compressed = true,
@@ -310,6 +326,13 @@ object AnnotationRubyLayout {
     }
 
     // ---- 内部实现 ----
+
+    /**
+     * 读音在基准字身下的占格：CJK 整格，拉丁字母 / 数字半格；空读音已被数据闸拦截。
+     */
+    private fun rubyBodyWidth(ruby: String): Float = ruby.fold(0f) { acc, ch ->
+        acc + if (ch.code in 0x4E00..0x9FFF) RUBY_CJK_CHAR_CELLS else RUBY_LATIN_CHAR_CELLS
+    }
 
     /**
      * 夹注落位：按夹注字号比例与括号内外字距算占格；括号本身不另占格，气口计入间隙。
