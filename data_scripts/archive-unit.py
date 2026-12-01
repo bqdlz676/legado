@@ -86,13 +86,38 @@ def main():
     return ledger_then_cards(a, files, commit)
 
 
+def run_machine_checks(files):
+    """机检列必须由本地静态闸真跑得出，不许把子代理自报当事实。
+    为什么改：旧写法硬编码 `LINT PASS（子报）`，与 check-ledger-schema 只认 PASS/UNRUN 的契约冲突，
+    2026-12-01 连续多单被判 FAIL 靠人手归一（W53/W54/W58/W68…），同一成本反复支付；
+    且硬编码 PASS 等于永远声称绿，违反「禁恒真」。改为：真跑 kotlin-syntax-lint 得 lint 结论，
+    真扫 import 行得纯净结论，两者皆绿才写 PASS，否则写 UNRUN 并把原因带进末行。
+    注意：纯净只判本单 .kt 的 import 行，不复跑全仓 purity 闸——并发槽位的半成品会污染全仓扫描。
+    """
+    kts = [f for f in files if f.endswith(".kt")]
+    if not kts:
+        return "UNRUN", "本单无 .kt，机检不适用"
+    p = subprocess.run([sys.executable, "data_scripts/kotlin-syntax-lint.py"] + kts,
+                       cwd=ROOT, capture_output=True, text=True)
+    tail = (p.stdout.strip().splitlines() or [""])[-1]
+    if "KOTLIN-LINT: PASS" not in tail:
+        return "UNRUN", "lint 未绿：%s" % (tail[:60] or "无输出")
+    bad = [f for f in kts
+           if re.search(r"(?m)^\s*import\s+(android\.|io\.legado\.app\.ui\.)",
+                        open(os.path.join(ROOT, f), encoding="utf-8").read())]
+    if bad:
+        return "UNRUN", "反向依赖：%s" % "、".join(os.path.basename(b) for b in bad)
+    return "PASS", ""
+
+
 def ledger_then_cards(a, files, commit):
     loc = 0
     for f in files:
         if f.endswith(".kt"):
             loc += open(os.path.join(ROOT, f), encoding="utf-8").read().count("\n") + 1
-    row = "| %s %s | %s | +%d | %d | LINT PASS（子报） | %s | %s |\n" % (
-        a.id, a.name, commit, loc, a.tests, a.note, "、".join(files))
+    gate, why = run_machine_checks(files)
+    row = "| %s %s | %s | +%d | %d | %s | %s | %s |\n" % (
+        a.id, a.name, commit, loc, a.tests, gate, a.note, "、".join(files))
     with open(LEDGER, "a", encoding="utf-8") as fp:
         fp.write(row)
 
@@ -105,8 +130,10 @@ def ledger_then_cards(a, files, commit):
     tail = gen[-1] if gen else "ACCEPTANCE-CARDS: 未运行"
     head = sh("git", "rev-parse", "--short", "HEAD")
     ok = "PASS" in tail
-    print("ARCHIVE: %s（%s %s / %s / +%d 行 / %d @Test）｜%s"
-          % ("OK" if ok else "FAIL", a.id, a.name, commit, loc, a.tests, tail))
+    print("ARCHIVE: %s（%s %s / %s / +%d 行 / %d @Test / 机检 %s）｜%s"
+          % ("OK" if ok else "FAIL", a.id, a.name, commit, loc, a.tests, gate, tail))
+    if gate != "PASS":
+        print("机检未绿：%s（台账已记 UNRUN，不得据本行声称机检绿）" % why)
     print("HEAD: %s" % head)
     return 0 if ok else 1
 

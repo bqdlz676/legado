@@ -275,40 +275,89 @@ def build():
     return "\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n", len(cards), skipped, bad, lacks
 
 
-def write_volumes(text):
-    """卡数 >50 时按 50 张一卷切分，并写索引；<=50 只留单文件（当前形态，B 段无感）。
-    为什么：A 段预计 120–180 单，单文件会涨到上万行，取一张卡都要 grep，卡的「一眼定位」就没了。"""
+VOL = re.compile(r"A段验收卡-\d+\.md$")
+IDX = "A段验收卡-索引.md"
+
+
+def plan_volumes(text):
+    """把整份卡文本拆成「卷文件内容清单」，<=50 张返回 None 表示走单文件形态。
+    为什么单独成函数：写盘与 --check 必须共用同一份切分结果，否则校验和真实产物
+    各算各的，分卷后 --check 会永远报绿而卷文件其实陈旧（这是分卷最容易漏的二阶坑）。"""
     blocks = re.split(r"(?m)^(?=## V-)", text)
     head, cards = blocks[0], blocks[1:]
     if len(cards) <= 50:
-        return
-    for old in os.listdir(os.path.dirname(OUT)):
-        if re.match(r"A段验收卡-\d+\.md$", old):
-            os.remove(os.path.join(os.path.dirname(OUT), old))
-    idx = [head.rstrip(), "", "## 分卷索引（%d 张卡）" % len(cards), ""]
+        return None
+    out, idx = [], [head.rstrip(), "", "## 分卷索引（%d 张卡，每卷 50）" % len(cards), ""]
     for i in range(0, len(cards), 50):
         chunk = cards[i:i + 50]
         no = i // 50 + 1
-        fn = os.path.join(os.path.dirname(OUT), "A段验收卡-%02d.md" % no)
-        open(fn, "w", encoding="utf-8").write(head + "".join(chunk).rstrip() + "\n")
+        name = "A段验收卡-%02d.md" % no
+        out.append((name, head + "".join(chunk).rstrip() + "\n"))
         ids = [re.match(r"## (V-\S+)", c).group(1) for c in chunk if re.match(r"## (V-\S+)", c)]
-        idx.append("- `docs/验收卡/A段验收卡-%02d.md`：%s ~ %s（%d 张）"
-                   % (no, ids[0], ids[-1], len(chunk)))
-    open(os.path.join(os.path.dirname(OUT), "A段验收卡-索引.md"), "w", encoding="utf-8").write(
-        "\n".join(idx) + "\n")
+        idx.append("- `docs/验收卡/%s`：%s ~ %s（%d 张）" % (name, ids[0], ids[-1], len(chunk)))
+    idx.append("")
+    idx.append("读法：先在本索引按 W 号找卷，再进该卷 `grep -n \"## V-W##\"`；主文件 `A段验收卡.md` 在分卷形态下只留表头与索引指针，不再含卡。")
+    return out, "\n".join(idx) + "\n"
+
+
+def write_volumes(text):
+    """按 plan 落盘。单文件形态：主文件即全量；分卷形态：主文件只留表头+索引指针。
+    为什么主文件要瘦下来：分卷的意义是让「取一张卡」从 grep 上万行变成翻一卷，
+    若主文件仍写全量，卡就有两份副本，既算双份行数又会与卷文件不同步漂移。"""
+    d = os.path.dirname(OUT)
+    os.makedirs(d, exist_ok=True)
+    plan = plan_volumes(text)
+    if plan is None:
+        cur = set()
+    else:
+        vols, index = plan
+        cur = set(n for n, _ in vols)
+        for n, body in vols:
+            open(os.path.join(d, n), "w", encoding="utf-8").write(body)
+        open(os.path.join(d, IDX), "w", encoding="utf-8").write(index)
+        cur.add(IDX)
+    for old in os.listdir(d):  # 清掉上一形态的残留：卡数回落时卷文件会变成第二份事实源
+        if (VOL.match(old) or old == IDX) and old not in cur:
+            os.remove(os.path.join(d, old))
+    if plan is None:
+        open(OUT, "w", encoding="utf-8").write(text)  # 单文件形态：全量落主文件
+    else:
+        head = re.split(r"(?m)^(?=## V-)", text)[0]
+        open(OUT, "w", encoding="utf-8").write(
+            head.rstrip() + "\n\n> 已分卷，卡本体见 `docs/验收卡/" + IDX + "`。\n")
+
+
+def check_volumes(text):
+    """--check 的卷校验：卷文件必须与本轮切分逐字节一致，索引必须列出全部卷。"""
+    d = os.path.dirname(OUT)
+    plan = plan_volumes(text)
+    if plan is None:
+        return [o for o in os.listdir(d) if VOL.match(o) or o == IDX] if os.path.isdir(d) else []
+    vols, index = plan
+    bad = []
+    for n, body in vols:
+        p = os.path.join(d, n)
+        if not os.path.exists(p) or open(p, encoding="utf-8").read() != body:
+            bad.append(n)
+    p = os.path.join(d, IDX)
+    if not os.path.exists(p) or open(p, encoding="utf-8").read() != index:
+        bad.append(IDX)
+    return bad
 
 
 def main():
     text, n, skipped, bad, lacks = build()
     check = "--check" in sys.argv
+    volbad = []
     if not check:
-        os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        open(OUT, "w", encoding="utf-8").write(text)
         write_volumes(text)
-    ok = (n > 0 and not bad)
+    else:
+        volbad = check_volumes(text)
+    ok = (n > 0 and not bad and not volbad)
     print("ACCEPTANCE-CARDS: %s（%d 卡 / 缺卡 %d / 纯净违例 %d）%s"
           % ("PASS" if ok else "FAIL", n, skipped, len(bad),
-             "" if not check else "｜--check 只比对未写盘"))
+             ("｜卷不一致：%s" % "、".join(volbad)) if volbad
+             else ("" if not check else "｜--check 只比对未写盘")))
     return 0 if ok else 1
 
 
