@@ -201,7 +201,7 @@ rc=0
 
 ## 七、单测取舍（逐件说明，非一句「无需测试」）
 
-1. `saveCrashInfo2File`：**需要但留后**。路径依赖 `appCtx.externalCacheDir`、SAF `FileDoc.fromUri` / `createFileIfNotExist` / `writeText` 与 `AppConfig.backupPath` 配置，纯 JVM 环境造不出可写缓存目录；仓内亦无该处理器的 JVM 测试基座。可脱离 Android 验证的口径只有「截止线 = 基准时刻 - 7 天」减法与文件名拼接格式，已由默认实现逐毫秒等价保证、§四格式证明锁定。后续补测需先把目录根 / 文件写入抽成端口，再用固定时钟锁定「陈旧日志删 / 新日志留」两分支；本单不为此抽端口（越界）。
+1. `saveCrashInfo2File`：**需要但留后**。路径依赖 `appCtx.externalCacheDir`、SAF `FileDoc.fromUri` / `createFileIfNotExist` / `writeText` 与 `AppConfig.backupPath` 配置，纯 JVM 环境造不出可写缓存目录；仓内亦无该处理器的 JVM 测试基座。可脱离 Android 验证的口径只有「截止线 = 基准时刻 - 7 天」减法与文件名拼接格式，已由默认实现逐毫秒等价保证、§四格式证明锁定。后续补测需先把目录根 / 文件写入抽成端口，再用固定时钟锁定「陈旧日志删 / 新日志留」两分支〔凭据：已入队台账 Q-845〕；本单不为此抽端口（越界）〔凭据：已入队台账 Q-845〕。
 2. `doHeapDump`：**需要但留后**。出口是 `Debug.dumpHprofData(absolutePath)`（Android 调试 API），目录根经 `appCtx.externalCache` 懒加载，纯 JVM 不可执行；可测口径仅文件名拼接模板（前缀 + 毫秒段 + `.hprof`），本单未改模板。后续随缓存目录端口抽象一并补固定时钟用例。
 - 共性理由：本件是崩溃兜底链路，状态依赖 Android 运行时与外部存储；本单只做时间源依赖收敛，不连带抽运行时端口（避免扩大战场）。时钟可注入的价值在后续装配点替换实现时兑现。
 
