@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：38 张卡（台账 38 行，0 行无有效 commit 跳过）
+统计：41 张卡（台账 41 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -909,6 +909,77 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `d242e64a` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W55 ｜ 配对写码：W55 横排分页预算
+
+- 卡号：`V-W55`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`d81646b6`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/HorizontalPaginationBudget.kt`（468 行；符号 HorizontalPaginationBudget@21、ImageWrap@352、InlineImage@370、ContentBlock@380）
+  - `core/src/test/java/io/legado/app/core/compute/HorizontalPaginationBudgetTest.kt`（224 行；16 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 渲染接线另单：左右页序、插图框 x/y 坐标、绕排文字基线、西文窄体字宽度量、3D 地形隆起与墨爆粒子位均归接线层；本件只出页级 / 块级决策数据，不出坐标与字形度量。
+  - 边界留口：绕排窄栏内长段超出图高后恢复全宽续排，窄栏内是否再分栏归接线层；插图跨页切分本件不支持，超整页图走缩放或不可解分支。
+- 结果态候选（8）：Resolved / Rejected / ResolvedFigure / InlineImage / Paragraph / Figure / HorizontalPageSpec / Paged
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `d81646b6` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W57 ｜ 配对写码：W57 人物档案聚合
+
+- 卡号：`V-W57`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`25e6c3af`
+- 域：`help/artifact`
+- 只读文件域（验收代理只读，禁写）：
+  - `app/src/main/java/io/legado/app/help/artifact/PersonProfileMerge.kt`（448 行；符号 PersonField@23、PersonSourceKind@56、PersonSource@87、PersonFieldCandidate@101）
+  - `app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt`（273 行；15 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 人物卡 UI 接线另单：本层为纯内核契约与纯函数，当前无 app/main 调用方；人物卡展示、冲突徽标、缺项降级视图由后续接线单接入。
+  - 籍贯矛盾目前以归一后逐字相左为判据；同地异名（如「琅琊」与「琅琊阳都」）不做地名层级放宽，留地名词典接线后补强。
+- 结果态候选（8）：PersonField / PersonSourceKind / PersonSource / PersonFieldCandidate / PersonFieldConflict / MergedPersonProfile / Merged / Ambiguous
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 15
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `25e6c3af` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W59 ｜ 配对写码：W59 书页阴影层
+
+- 卡号：`V-W59`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`9049d435`
+- 域：`core/render`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/render/PageShadowContract.kt`（308 行；符号 PageShadowContract@28、PageShadowResolver@288）
+  - `core/src/test/java/io/legado/app/core/render/PageShadowContractTest.kt`（277 行；16 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - > 本段为 A 段（写码期）：不派验收、不跑 CI、不做门禁与问题发现；质量靠单测 + 纯函数 + sealed 边界钉在代码结构里。本单只做书页厚度与投影阴影参数求解（纯 JVM，无绘制），不碰 Canvas / Compose 接…
+  - L34 `enum class ShadowDirection`：`FORWARD` / `BACKWARD` / `UNKNOWN`；方向只决定横向偏移符号，镜像归接线层解释。
+  - 3. `docs/写码-书页阴影-20261201.md`（本报告，三节：§交付 / §自检 / §未验证项与交接）。
+  - 绘制接线（阴影层合成、厚度条 / 暗角的 Canvas 或 Compose 渲染、方向镜像解释）属视觉交互层，另单实现；本内核只产出参数数据，不持有任何绘制状态。
+- 结果态候选（6）：PageShadowParams / Resolved / Clamped / Unsupported / InsufficientData / PageShadowResolver
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `9049d435` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
