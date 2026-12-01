@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：17 张卡（台账 17 行，0 行无有效 commit 跳过）
+统计：19 张卡（台账 19 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -421,6 +421,53 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `3b820d0b` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W35 ｜ 配对写码：W35 卷首题解排版
+
+- 卡号：`V-W35`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`9818983a`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/PrefaceLayoutContract.kt`（580 行；符号 PrefaceLayoutContract@16、PageBlock@435、SealAnchor@442、Seal@455）
+  - `core/src/test/java/io/legado/app/core/compute/PrefaceLayoutContractTest.kt`（259 行；16 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：3 个
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 渲染接线另单：本件只出决策数据（块种类 / 矩形 / 页内关系 / 微缩比例 / 页序号 / 非空原因），实际字形渲染、墨色、字距行距、印章朱色、微缩后字号取值均归皮肤层与分页接线层。
+- 结果态候选（8）：Fitted / Unresolvable / Placed / Conflict / Shortage / PageBlock / Seal / PrefaceBlockInput
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `9818983a` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W36 ｜ 配对写码：W36 关系图投影聚合
+
+- 卡号：`V-W36`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`e37d3e7a`
+- 域：`core/globe`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/globe/RelationGraphProjection.kt`（524 行；符号 RelationGraphProjection@24、RelationGraphNode@326、RelationGraphEdge@335、ProjectedScreenNode@344）
+  - `core/src/test/java/io/legado/app/core/globe/RelationGraphProjectionTest.kt`（260 行；17 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 3. `docs/写码-关系图投影-20261201.md`（本报告，三节：§交付 / §自检 / §未验证项与交接）。
+  - Compose 绘制（节点 / 簇 / 标签 / 边的画布渲染、配色、字号）与手势（拖拽、捏合缩放、点击拾取）属视觉交互层，另单实现；本内核只产出屏幕坐标与决策数据，不持有任何绘制状态。
+  - 本件目前无 app/main 调用方，属新增内核层待接线；app 侧接线另单，本单未碰 `app/src/main`。
+- 结果态候选（8）：LabelPlacementResult / LabelRect / RelationGraphNode / RelationGraphEdge / ProjectedScreenNode / ProjectedScreenEdge / ScreenCluster / ScreenLabel
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 17
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `e37d3e7a` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
