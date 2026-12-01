@@ -34,6 +34,9 @@
   python3 data_scripts/check-idle-scan.py --selftest
 """
 from __future__ import annotations
+# 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
+# 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
+import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 
 import argparse
 import glob

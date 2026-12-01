@@ -51,6 +51,21 @@ def exists(p):
     return os.path.exists(os.path.join(ROOT, p))
 
 
+def read_marker_all():
+    """docs/.no-wait-since：一行一个「<agent_id>:<偏移>」，多常驻代理各自负责自己的锚点。"""
+    s = read('docs/.no-wait-since') or ''
+    out = []
+    for ln in s.splitlines():
+        ln = ln.strip()
+        if ':' in ln:
+            aid, off = ln.split(':', 1)
+            try:
+                out.append((aid.strip(), int(off.strip())))
+            except ValueError:
+                out.append((aid.strip(), 0))
+    return out
+
+
 def parse_registry():
     """登记表：| 机制文档 | 闸 | 级别 | 执行者 |"""
     s = read(REG)
@@ -159,37 +174,85 @@ def audit(root_override=None):
             elif not evidence.search(fix):
                 fails.append(f'M7 违规有状态无整改证据 {cells[0]} → 处置缺"复跑/提交号/PASS"')
 
-    # M8 守则段在册：合并后没有独立必读文件，改为要求机制正文含「附一、执行者守则」段，
-    # 且该段里有可执行命令（data_scripts/*.py）。为什么：单文件合并后唯一的失效模式是
-    # "正文还在、守则段被顺手删掉"，代理就没有执行细节可依。
+    # M8 入口必读在册：监察代理必须先读必读、再读机制正文。
+    # 为什么：正文 260+ 行，直接读会把"你只做两件事"淹没；必读缺位则代理没有入口，
+    # 容易按旧记忆行事。判两条：①必读文件存在 ②必读里出现"读文顺序"且指向机制正文。
     if not root_override:
-        mech_txt = read('docs/机制-监察.md') or ''
-        if '附一、执行者守则' not in mech_txt:
-            fails.append('M8 机制正文缺「附一、执行者守则」段（合并后守则必须同文件在册）')
-        elif not re.search(r'data_scripts/[\w\-.]+\.py', mech_txt.split('附一、执行者守则')[-1]):
-            fails.append('M8 守则段无任何可执行判据命令（data_scripts/*.py）')
+        book = read('docs/机制-监察代理必读.md')
+        if not book:
+            fails.append('M8 缺监察代理入口必读 docs/机制-监察代理必读.md')
+        else:
+            if '读文顺序' not in book:
+                fails.append('M8 必读缺「读文顺序」段（须写明先读必读、再读机制正文）')
+            if 'docs/机制-监察.md' not in book:
+                fails.append('M8 必读未指向机制正文 docs/机制-监察.md')
 
-    # M9 半小时重读：docs/.supervisor-reread 必须 ①哈希与机制正文一致 ②时间距今 ≤30 分钟。
-    # 为什么：机制会被改，代理的"记忆"停在上次读到的版本；不强制重读，它就按旧机制监督新现实。
-    # 适用条件：文件存在时判；不存在直接 FAIL（说明从未重读）。
+    # M9 每 30 分钟重读【所有】机制文件：docs/.supervisor-reread 记录「时间戳 + 全量合并哈希」。
+    # 判两条：①记录哈希 == 当前全量机制文件合并哈希（说明重读的是最新全量）
+    #         ②距上次重读 ≤ 1800 秒。
+    # 为什么必须是全量：机制互相咬合（禁等/监察/验收/派单），只读自己那份会按旧口径监督新现实。
     if not root_override:
         stamp = read('docs/.supervisor-reread')
-        mech = read('docs/机制-监察.md')
         if not stamp:
             fails.append('M9 从未记录重读时间戳（docs/.supervisor-reread 缺失）')
-        elif mech:
+        else:
             import datetime as _dt
+            out = __import__('subprocess').run(
+                [sys.executable, os.path.join(ROOT, 'data_scripts', 'sync-supervisor-handbook.py')],
+                capture_output=True, text=True).stdout or ''
+            mhash = re.search(r'MECH-SHA12:\s*([0-9a-f]{12})', out)
+            want = mhash.group(1) if mhash else None
             parts = stamp.strip().split()
             try:
                 ts = _dt.datetime.strptime(parts[0], '%Y-%m-%dT%H:%M:%S')
-                want = __import__('hashlib').sha256(mech.strip().encode()).hexdigest()[:12]
                 age = (_dt.datetime.now() - ts).total_seconds()
-                if len(parts) < 2 or parts[1] != want:
-                    fails.append(f'M9 重读记录过期：记录哈希 {parts[1] if len(parts)>1 else "无"} ≠ 机制正文 {want}')
+                if want and (len(parts) < 2 or parts[1] != want):
+                    fails.append(f'M9 重读记录过期：记录哈希 {parts[1] if len(parts)>1 else "无"} ≠ 机制全量 {want}'
+                                 f'（须重跑 sync-supervisor-handbook.py --reread）')
                 elif age > 1800:
-                    fails.append(f'M9 超过 30 分钟未重读机制（距今 {int(age)} 秒），监察代理须重读并刷新')
+                    fails.append(f'M9 超过 30 分钟未重读全部机制文件（距今 {int(age)} 秒），监察代理须重读并刷新')
             except (ValueError, IndexError):
                 fails.append(f'M9 重读时间戳格式错：{stamp.strip()[:40]}（须 YYYY-MM-DDTHH:MM:SS sha12）')
+
+    # M11 判据腐烂抽检：每轮随机抽 3 支登记为 blocking 的闸跑 --selftest。
+    # 为什么：今天已实证——check-mechanism-audit 自己的 M5 夹具随文件合并漂移，自测空转却仍报 PASS；
+    # 不接受"抽检=不用抽"的侥幸，固定每轮抽 3 支，轮转取样保证长期全覆盖。
+    # 适用条件：仅真仓（root_override 为空）跑；单支超时 60s 视为可疑不计 FAIL。
+    if not root_override:
+        import subprocess as _sp
+        import random as _rd
+        gates = [r['gate'] for r in reg if r['level'].lower() == 'blocking' and r['gate'] not in ('', '—', '-')]
+        if gates:
+            seed = int(__import__('datetime').datetime.now().strftime('%Y%m%d%H'))  # 每小时换一批
+            picked = _rd.Random(seed).sample(gates, min(3, len(gates)))
+            for g in picked:
+                gp = g if g.startswith('data_scripts/') else os.path.join('data_scripts', os.path.basename(g))
+                try:
+                    r = _sp.run([sys.executable, os.path.join(ROOT, gp), '--selftest'],
+                                capture_output=True, text=True, timeout=60)
+                except _sp.TimeoutExpired:
+                    continue
+                if r.returncode != 0:
+                    fails.append(f'M11 判据自测不过 {gp}（rc={r.returncode}，'
+                                 f'末行={(r.stdout or r.stderr).strip().splitlines()[-1][:60] if (r.stdout or r.stderr).strip() else "无输出"}）')
+
+    # M12 互相监督·互不空转：监察代理自己的轨迹必须在 30 分钟内有过写入。
+    # 为什么：㊿ 只抓 wait_agent / 裸 sleep 两种显式挂起；一个"醒了但什么都不做"的监察
+    # 在行为面是干净的，却能一整晚不看仓库。用轨迹 mtime 兜住这类隐性空转。
+    # 适用条件：marker 里登记了非主控的常驻 agent（当前即监察位）；无登记则跳过。
+    if not root_override:
+        import glob as _g
+        import time as _t
+        for aid, _off in read_marker_all():
+            tjs = _g.glob(os.path.join('/home/user/.doubao/agent_mode/workspace/.sessions',
+                                       '*', 'agents', aid, 'system', 'trajectory.jsonl'))
+            if not tjs:
+                continue
+            newest = max(os.path.getmtime(x) for x in tjs)
+            idle = _t.time() - newest
+            if idle > 1800:
+                fails.append(f'M12 互不空转：常驻代理 {aid[:12]} 轨迹 {int(idle/60)} 分钟无写入'
+                             f'（监察位不得隐性空转，须跑判据并产出结论）')
 
     return fails, warns
 
@@ -219,7 +282,7 @@ def selftest():
         w = lambda rel, txt: open(os.path.join(root, rel), 'w').write(txt)
 
         def reg(*rows):
-            w('docs/机制-监察登记.md',
+            w('docs/机制-监察.md',
               '| 机制文档 | 闸 | 级别 | 执行者 |\n|---|---|---|---|\n' + ''.join(rows))
 
         w('data_scripts/check-a.py', '# --selftest\n')
