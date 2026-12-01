@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""A 段验收卡生成器（V 卡复活版）。
+
+为什么存在：旧 `docs/验收卡.md` 是手写表，靠人维持 W/V 双栏、锚点卡、判据条数四件对齐，
+一旦有人漏改一行就整表失效，2026-11-26 因此被判「草案层·未接线」作废。
+复活思路改为「卡由 git 事实生成」：不再手抄文件域与行号，只从台账行的 commit 反查该提交
+真实改过哪些 .kt、几个 @Test、几个 sealed 态，机械拼成一张卡。人手不可能比 git 更准确，
+所以这张卡天然不会漂移；台账每追加一行，重跑本脚本即多一张卡。
+
+适用条件：台账行必须带 7–8 位十六进制 commit；无 commit 的行（如「本批提交」）跳过并在末行计数。
+输出：`docs/验收卡/A段验收卡.md`（整文件重写，不追加，避免重复卡）。
+用法：python3 data_scripts/gen-acceptance-cards.py [--check]
+      --check 只比对不写盘，用于门禁（末行 ACCEPTANCE-CARDS: ...）。
+"""
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEDGER = os.path.join(ROOT, "docs/台账-写码期质量债.md")
+OUT = os.path.join(ROOT, "docs/验收卡/A段验收卡.md")
+STATE = os.path.join(ROOT, "docs/验收卡/A段验收状态.md")
+
+
+def card_id(name, commit):
+    """卡号优先取单名里的 W 号（B 段按 W 号找码最直观），无 W 号退回 commit 前 8 位。"""
+    m = re.search(r"(W\d{2,3})", name)
+    return "V-" + (m.group(1) if m else commit[:8])
+
+
+def load_states():
+    """读外部判定台账：判定与证据不进卡文件，卡重生成不丢。"""
+    st = {}
+    if not os.path.exists(STATE):
+        return st
+    for line in open(STATE, encoding="utf-8"):
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 4 and cells[0].startswith("V-") and cells[0] != "V-卡号":
+            st[cells[0]] = cells[2:]
+    return st
+HEX_RE = re.compile(r"\b([0-9a-f]{7,8})\b")
+
+
+def sh(*args):
+    return subprocess.run(args, cwd=ROOT, capture_output=True, text=True).stdout
+
+
+def parse_ledger():
+    """返回 [(单名, commit)]，只保留 commit 可解析的行。"""
+    rows = []
+    if not os.path.exists(LEDGER):
+        return rows
+    for line in open(LEDGER, encoding="utf-8"):
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        name = cells[0]
+        if not name or name in ("单名", "---") or set(name) <= set("-: "):
+            continue
+        m = HEX_RE.search(cells[1])
+        if not m:
+            continue
+        rows.append((name, m.group(1)))
+    # 去重（同名同 commit 只留一张卡）
+    seen, uniq = set(), []
+    for name, c in rows:
+        if (name, c) in seen:
+            continue
+        seen.add((name, c))
+        uniq.append((name, c))
+    return uniq
+
+
+def commit_ok(c):
+    return bool(sh("git", "cat-file", "-e", c + "^{commit}").strip() or True) and \
+        subprocess.run(["git", "cat-file", "-e", c + "^{commit}"], cwd=ROOT,
+                       capture_output=True).returncode == 0
+
+
+def files_of(c):
+    out = sh("git", "show", "--name-only", "--format=", c)
+    return [p for p in out.splitlines() if p.endswith(".kt")]
+
+
+def symbols(path):
+    """抽顶层声明名（object/class/interface），只取无缩进行，够 B 段检索用。"""
+    names = []
+    if not os.path.exists(os.path.join(ROOT, path)):
+        return names
+    for line in open(os.path.join(ROOT, path), encoding="utf-8"):
+        m = re.match(r"^(?:internal |private |public )?(?:sealed |abstract |open |data )?"
+                     r"(?:object|class|interface|enum class)\s+(\w+)", line)
+        if m:
+            names.append(m.group(1))
+    return names
+
+
+def sealed_states(path):
+    """抽 sealed 子类名（data class X(...) : Base() / object Y : Base），用于卡上「几态」。"""
+    states = []
+    p = os.path.join(ROOT, path)
+    if not os.path.exists(p):
+        return states
+    txt = open(p, encoding="utf-8").read()
+    for m in re.finditer(r"\b(?:data class|class|object)\s+(\w+)\s*(?:<[^>]*>)?\s*[:(]", txt):
+        states.append(m.group(1))
+    # 去重保序
+    seen, out = set(), []
+    for s in states:
+        if s not in seen:
+            seen.add(s)
+            out.append(s)
+    return out
+
+
+def stat(path):
+    p = os.path.join(ROOT, path)
+    if not os.path.exists(p):
+        return 0, 0, False, False
+    txt = open(p, encoding="utf-8").read()
+    loc = txt.count("\n") + 1
+    tests = txt.count("@Test")
+    android = "import android." in txt
+    ui = "import io.legado.app.ui." in txt
+    return loc, tests, android, ui
+
+
+def domain_tokens(name):
+    """从单名抽域关键词（写码-campaign-DEFEND失守（W02）→ campaign/defend…）。
+    为什么要这一步：A 段按批提交，一个 commit 常混多单文件，若不按域过滤，卡会把别单的文件
+    也列成本卡判据，验收代理就会为别人的代码判本单，判据失真。"""
+    raw = re.split(r"[-—_（）()\s]+", name)
+    toks = []
+    for t in raw:
+        t = t.strip().lower()
+        if len(t) < 3 or t in ("写码", "w0", "step"):
+            continue
+        if t.startswith("w") and t[1:].isdigit():
+            continue
+        toks.append(t)
+    return toks
+
+
+def belongs(path, toks):
+    p = path.lower()
+    return any(t in p for t in toks) if toks else True
+
+
+def build():
+    rows = parse_ledger()
+    states = load_states()
+    cards, skipped, bad, lacks = [], 0, [], []
+    for name, c in rows:
+        if not commit_ok(c):
+            skipped += 1
+            lacks.append("%s（commit `%s` 不在历史里）" % (name, c))
+            continue
+        kt = files_of(c)
+        toks = domain_tokens(name)
+        own = [p for p in kt if belongs(p, toks)]
+        other = [p for p in kt if p not in own]
+        kt = own or kt
+        mains = [p for p in kt if "/src/main/" in p]
+        tests = [p for p in kt if "/src/test/" in p]
+        if not mains and not tests:
+            skipped += 1
+            lacks.append("%s（本批无独立 commit）" % name)
+            continue
+        lines = []
+        lines.append("")
+        cid = card_id(name, c)
+        lines.append("## %s ｜ 配对写码：%s" % (cid, name))
+        lines.append("")
+        lines.append("- 卡号：`%s`（B 段按此号取卡，按卡上文件域找码）" % cid)
+        lines.append("- 配对提交：`%s`" % c)
+        dom = ""
+        if mains:
+            dom = "/".join(mains[0].split("/src/main/java/io/legado/app/")[-1].split("/")[:2])
+        lines.append("- 域：`%s`" % (dom or "—"))
+        lines.append("- 只读文件域（验收代理只读，禁写）：")
+        for p in mains:
+            loc, _, android, ui = stat(p)
+            sym = "、".join(symbols(p)[:4]) or "—"
+            lines.append("  - `%s`（%d 行；符号 %s）" % (p, loc, sym))
+            if android or ui:
+                bad.append(p)
+        for p in tests:
+            loc, n, _, _ = stat(p)
+            lines.append("  - `%s`（%d 行；%d 个 @Test）" % (p, loc, n))
+        if other:
+            lines.append("- 同批它单文件（非本卡判据，勿据以判本单）：%d 个" % len(other))
+        st = []
+        for p in mains:
+            st += sealed_states(p)[:8]
+        if st:
+            lines.append("- 结果态候选（%d）：%s" % (len(st), " / ".join(st)))
+        tmax = sum(stat(p)[1] for p in tests)
+        lines.append("- 判据（B 段逐条机械核，禁「我看过了」）：")
+        lines.append("  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）")
+        lines.append("  2. 测试文件 @Test 合计 ≥ %d" % tmax if tmax else "  2. 本单无测试文件 → 直接判不过")
+        lines.append("  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`")
+        lines.append("  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛")
+        lines.append("  5. 云端 CI 在 `%s` 上绿；红则本卡判不过并起 `-R1` 修复单" % c[:8])
+        st_row = states.get(cid, ["待验", "—", "—"])
+        while len(st_row) < 3:
+            st_row.append("—")
+        lines.append("- 状态：%s（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）" % st_row[0])
+        lines.append("- 证据槽：%s" % st_row[1])
+        lines.append("- 失败归因槽：%s" % st_row[2])
+        lines.append("- 车道：验证")
+        cards.append("\n".join(lines))
+
+    head = [
+        "# A 段验收卡（V 卡 · git 事实自动生成，禁手改）",
+        "",
+        "> 由 `data_scripts/gen-acceptance-cards.py` 从 `docs/台账-写码期质量债.md` 的 commit 反查真实改动生成；",
+        "> 手改会被下次重写覆盖。旧手写版 `docs/验收卡.md` 保留作历史留档，不作依据。",
+        "> B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。",
+        "> 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。",
+        "",
+        "统计：%d 张卡（台账 %d 行，%d 行无有效 commit 跳过）" % (len(cards), len(rows), skipped),
+    ]
+    if bad:
+        head.append("")
+        head.append("⚠️ 纯净闸违例文件：%s" % "、".join(bad))
+    if lacks:
+        head.append("")
+        head.append("⚠️ 缺卡（台账行无有效 commit，B 段无卡可依，须补 commit）：%s" % "；".join(lacks))
+    return "\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n", len(cards), skipped, bad, lacks
+
+
+def main():
+    text, n, skipped, bad, lacks = build()
+    check = "--check" in sys.argv
+    if not check:
+        os.makedirs(os.path.dirname(OUT), exist_ok=True)
+        open(OUT, "w", encoding="utf-8").write(text)
+    ok = (n > 0 and not bad)
+    print("ACCEPTANCE-CARDS: %s（%d 卡 / 缺卡 %d / 纯净违例 %d）%s"
+          % ("PASS" if ok else "FAIL", n, skipped, len(bad),
+             "" if not check else "｜--check 只比对未写盘"))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

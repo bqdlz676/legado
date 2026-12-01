@@ -1,0 +1,203 @@
+# A 段验收卡（V 卡 · git 事实自动生成，禁手改）
+
+> 由 `data_scripts/gen-acceptance-cards.py` 从 `docs/台账-写码期质量债.md` 的 commit 反查真实改动生成；
+> 手改会被下次重写覆盖。旧手写版 `docs/验收卡.md` 保留作历史留档，不作依据。
+> B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
+> 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
+
+统计：9 张卡（台账 9 行，0 行无有效 commit 跳过）
+
+## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
+
+- 卡号：`V-W02`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`05157904`
+- 域：`core/campaign`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/campaign/DefendHoldContract.kt`（271 行；符号 DefendHoldContract、DefendHoldAdvisor）
+  - `core/src/test/java/io/legado/app/core/campaign/DefendHoldContractTest.kt`（216 行；12 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：2 个
+- 结果态候选（7）：DefendSnapshot / Holding / Withdrawn / Routed / TimeoutUnencircled / Unspecified / DefendHoldAdvisor
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 12
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `05157904` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W06 ｜ 配对写码：写码-bubble-同场与出场（W06）
+
+- 卡号：`V-W06`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`3872ebdf`
+- 域：`help/bubble`
+- 只读文件域（验收代理只读，禁写）：
+  - `app/src/main/java/io/legado/app/help/bubble/AppearIndexProvider.kt`（225 行；符号 AppearIndexProvider、AppearIndexResult）
+  - `app/src/main/java/io/legado/app/help/bubble/CoPresenceProvider.kt`（220 行；符号 CoPresenceProvider、CoPresenceResult、CoPresentPerson）
+  - `app/src/test/java/io/legado/app/help/bubble/AppearIndexProviderTest.kt`（197 行；7 个 @Test）
+  - `app/src/test/java/io/legado/app/help/bubble/CoPresenceProviderTest.kt`（156 行；6 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：2 个
+- 结果态候选（13）：AppearIndexProvider / Hit / BookNotIndexed / PositionMissing / AmbiguousCrossBook / UnknownPerson / CoPresenceProvider / Hit / Ambiguous / InsufficientRoster / EmptyRoster / UnknownPerson / CoPresentPerson
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 13
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `3872ebdf` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W07 ｜ 配对写码：写码-bubble-常见词前缀（W07）
+
+- 卡号：`V-W07`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`5b46d7af`
+- 域：`help/bubble`
+- 只读文件域（验收代理只读，禁写）：
+  - `app/src/main/java/io/legado/app/help/bubble/CommonPrefixProvider.kt`（223 行；符号 CommonPrefixProvider、PrefixEntry、DeicticPrefix、NotFoundReason）
+  - `app/src/test/java/io/legado/app/help/bubble/CommonPrefixProviderTest.kt`（167 行；10 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：2 个
+- 结果态候选（6）：PrefixEntry / DeicticPrefix / Matched / Ambiguous / NotFound / InsufficientData
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 10
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `5b46d7af` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W08 ｜ 配对写码：写码-名物库十七类（W08）
+
+- 卡号：`V-W08`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`5b46d7af`
+- 域：`help/artifact`
+- 只读文件域（验收代理只读，禁写）：
+  - `app/src/main/java/io/legado/app/help/artifact/ArtifactTaxonomy.kt`（472 行；符号 ArtifactTaxonomy、CategoryAssignment、MatchVia、TaxonomyLookup）
+  - `app/src/main/java/io/legado/app/help/bubble/CommonPrefixProvider.kt`（223 行；符号 CommonPrefixProvider、PrefixEntry、DeicticPrefix、NotFoundReason）
+  - `app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt`（171 行；13 个 @Test）
+  - `app/src/test/java/io/legado/app/help/bubble/CommonPrefixProviderTest.kt`（167 行；10 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：4 个
+- 结果态候选（14）：ArtifactTaxonomy / Mapped / Split / OutOfScope / Extension / Unmapped / Hit / Ambiguous / PrefixEntry / DeicticPrefix / Matched / Ambiguous / NotFound / InsufficientData
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 23
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `5b46d7af` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W23 ｜ 配对写码：W23 卡片模型归一
+
+- 卡号：`V-W23`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`c26caf89`
+- 域：`help/artifact`
+- 只读文件域（验收代理只读，禁写）：
+  - `app/src/main/java/io/legado/app/help/artifact/ArtifactCitationCheck.kt`（377 行；符号 CitationField、ArtifactCitation、ArtifactCitationSource、ArtifactCitationLibrary）
+  - `core/src/main/java/io/legado/app/core/compute/ChapterSplitContract.kt`（372 行；符号 ChapterSplitContract）
+  - `app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt`（197 行；15 个 @Test）
+  - `core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt`（187 行；14 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：4 个
+- 结果态候选（14）：CitationField / ArtifactCitation / ArtifactCitationSource / ArtifactCitationLibrary / CitationDiff / Verified / Mismatch / MissingField / ChapterEntry / SplitProbe / Keep / MergeInto / SplitAt / Unresolvable
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 29
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `c26caf89` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W25 ｜ 配对写码：W25 出处校验
+
+- 卡号：`V-W25`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`ee435a7d`
+- 域：`core/globe`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout、RelationNodeInput、RelationEdgeInput、RelationPoint）
+  - `core/src/test/java/io/legado/app/core/globe/RelationForceLayoutTest.kt`（238 行；14 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：2 个
+- 结果态候选（8）：RelationNodeInput / RelationEdgeInput / RelationPoint / RelationFrame / RelationForceConfig / Converged / StepLimit / Degraded
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 14
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `ee435a7d` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W26 ｜ 配对写码：W26 章节切分归并
+
+- 卡号：`V-W26`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`ee435a7d`
+- 域：`core/globe`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout、RelationNodeInput、RelationEdgeInput、RelationPoint）
+  - `core/src/test/java/io/legado/app/core/globe/RelationForceLayoutTest.kt`（238 行；14 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：2 个
+- 结果态候选（8）：RelationNodeInput / RelationEdgeInput / RelationPoint / RelationFrame / RelationForceConfig / Converged / StepLimit / Degraded
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 14
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `ee435a7d` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W16 ｜ 配对写码：W16 力导向布局
+
+- 卡号：`V-W16`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`ee435a7d`
+- 域：`core/globe`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout、RelationNodeInput、RelationEdgeInput、RelationPoint）
+  - `core/src/test/java/io/legado/app/core/globe/RelationForceLayoutTest.kt`（238 行；14 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：2 个
+- 结果态候选（8）：RelationNodeInput / RelationEdgeInput / RelationPoint / RelationFrame / RelationForceConfig / Converged / StepLimit / Degraded
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 14
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `ee435a7d` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W21 ｜ 配对写码：W21 翻章预取决策
+
+- 卡号：`V-W21`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`04cf5db7`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/ChapterPrefetchPolicy.kt`（247 行；符号 ChapterPrefetchPolicy）
+  - `core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt`（182 行；16 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：2 个
+- 结果态候选（7）：NetworkSnapshot / PrefetchInput / PrefetchNext / PrefetchAfter / Skip / InsufficientData / VerdictGate
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `04cf5db7` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
