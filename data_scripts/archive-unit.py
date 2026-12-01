@@ -66,10 +66,31 @@ def main():
 
     sh("rm", "-f", ".git/index.lock", check=False)
     sh("git", "add", *files)
-    sh("git", "commit", "-q", "-m", "wip(%s): %s %s（A 段未验证）" % (a.id.lower(), a.id, a.name))
+    # 三件都已在 HEAD 且无改动（被并发批量 add 扫走）时，无需再提交，直接沿用当前 HEAD
+    dirty = subprocess.run(["git", "diff", "--quiet", "HEAD", "--"] + files, cwd=ROOT).returncode != 0
+    staged = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode != 0
+    if not dirty and not staged:
+        files = files  # 保留清单，供台账登记
+        commit = sh("git", "rev-parse", "--short", "HEAD")
+        return ledger_then_cards(a, files, commit)
+    r = subprocess.run(["git", "commit", "-q", "-m", "wip(%s): %s %s（A 段未验证）" % (a.id.lower(), a.id, a.name)],
+                       cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        # 文件已被并发槽位的批量 add 扫进上一笔提交：不算失败，沿用当前 HEAD 记账
+        out = (r.stdout or "") + (r.stderr or "")
+        if "nothing to commit" not in out and "无文件要提交" not in out:
+            print("ARCHIVE: FAIL（commit）%s" % out.strip()[:200])
+            sys.exit(1)
     sh("git", "push", "-q", "origin", "HEAD", check=False)
     commit = sh("git", "rev-parse", "--short", "HEAD")
+    return ledger_then_cards(a, files, commit)
 
+
+def ledger_then_cards(a, files, commit):
+    loc = 0
+    for f in files:
+        if f.endswith(".kt"):
+            loc += open(os.path.join(ROOT, f), encoding="utf-8").read().count("\n") + 1
     row = "| %s %s | %s | +%d | %d | LINT PASS（子报） | %s | %s |\n" % (
         a.id, a.name, commit, loc, a.tests, a.note, "、".join(files))
     with open(LEDGER, "a", encoding="utf-8") as fp:
