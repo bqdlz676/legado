@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：25 张卡（台账 25 行，0 行无有效 commit 跳过）
+统计：27 张卡（台账 27 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -606,6 +606,54 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `3d47b32b` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W44 ｜ 配对写码：W44 书法笔顺动画
+
+- 卡号：`V-W44`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`7e043cea`
+- 域：`core/render`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/render/BrushWritingTimeline.kt`（390 行；符号 BrushWritingTimeline@22、BuiltTimeline@273）
+  - `core/src/test/java/io/legado/app/core/render/BrushWritingTimelineTest.kt`（251 行；17 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - Canvas 描边（墨线落笔、笔锋宽剖面落宽、墨色辉光 / 飞白分层）与 Compose 动画驱动（帧时钟采集、帧率节流、spring 衔接、手势接线）另单；本内核只出时刻 / 已显笔画 / 内进度决策数据，不出坐标、不出绘制对象。
+  - 笔锋宽剖面引用 `profile` 允许暂缺（null）：剖面由 `InkStrokeProfile.profile(...)` 推演后回填；时间轴只读引用、不读几何，剖面缺失不阻断编排，接线层须在描边前补齐。
+  - 显式起 / 止时刻由上层按笔顺给定；按点数 × 每点步长反推单笔时长、自动笔间停顿的调度策略归接线层 / 另单，本件只校验时刻合法性与推算停顿回显。
+  - 倒放时已显笔画口径未做视觉反转约定（倒放是否逐笔擦除归视觉层）；本件倒放只镜像时间与笔画内进度，擦除动画策略另单定。
+- 结果态候选（8）：BrushStrokeInput / ScheduledStroke / Frame / Paused / Rejected / InsufficientData / Ready / BrushTimelineConfig
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 17
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `7e043cea` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W43 ｜ 配对写码：W43 名物关联推理
+
+- 卡号：`V-W43`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`3e0a23f7`
+- 域：`help/artifact`
+- 只读文件域（验收代理只读，禁写）：
+  - `app/src/main/java/io/legado/app/help/artifact/ArtifactRelationInference.kt`（461 行；符号 RelationKind@14、RelationDirection@40、ArtifactSourceRef@45、ArtifactRelationEntry@63）
+  - `app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt`（236 行；16 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 图谱可视化另单：本层只出封闭结论与证据清单，关系图渲染、节点布局、3D 地形隆起与粒子挂接均属视觉侧，不在本单范围。
+  - app 接线另单：`infer` / `disambiguate` 当前无 app/main 调用方，条目快照如何从条目表 / 共现段落索引 / 引证挂点折形传入，归后续接线单。
+- 结果态候选（8）：RelationKind / ArtifactSourceRef / ArtifactRelationEntry / RelationEvidence / InferredRelation / DisambiguationCandidate / Inferred / Ambiguous
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `3e0a23f7` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
