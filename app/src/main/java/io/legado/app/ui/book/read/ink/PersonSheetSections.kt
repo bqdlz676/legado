@@ -266,7 +266,7 @@ private fun archiveSection(
         "号" to style,
         "封号" to sealTitles.joinToString("、"),
         "生卒" to lifeSpanText(profile),
-        "谱系" to profile?.lineage?.joinToString("、"),
+        "谱系" to profile?.lineage?.let { NameVariantKey.distinctByKey(it).joinToString("、") },
     )
     if (rows.all { it.second.isNullOrBlank() }) {
         return PersonSheetSection(PersonSectionKind.ARCHIVE, "档案", emptyList())

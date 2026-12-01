@@ -22,7 +22,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import splitties.init.appCtx
 import java.util.Stack
-import kotlin.math.max
 import kotlin.random.Random
 
 object WebViewPool {
@@ -34,7 +33,9 @@ object WebViewPool {
     private val inUsePool = mutableMapOf<String, PooledWebView>()
 
     private var needInitialize = true
-    private val CACHED_WEB_VIEW_MAX_NUM = max(AppConfig.threadCount / 10, 5) // 池子总容量（闲置+使用）
+    // Q-848：容量固定 3。池只承担闲置实例复用缓存，不是并发额度（在用实例由 acquire 按需新建、不受此上限约束）；
+    // 与 threadCount 解耦，避免低线程数下缓存槽被压到 1 造成频繁新建/销毁；旧下限 5 不再保留。
+    private const val CACHED_WEB_VIEW_MAX_NUM = 3
     private const val IDLE_TIME_OUT: Long = 5 * 60 * 1000 // 闲置5分钟后销毁
     private const val IDLE_TIME_OUT_LAST: Long = 30 * 60 * 1000 // 最后一个闲置30分钟后销毁
     private val cleanupScope by lazy {

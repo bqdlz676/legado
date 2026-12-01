@@ -57,6 +57,19 @@ class NameVariantKeyTest {
     }
 
     @Test
+    fun `首尾空白与零宽变体 只留首现原文`() {
+        // 边界与既有「刘邦」用例分开：首现原文带首尾空格逐字保留，内部零宽变体被剔除，不替换首现写法。
+        // 注：繁简对（寶玉 / 宝玉）同键合并仅设备 ICU 可用时生效；JVM stub 退化恒等，繁简两侧不合并，口径见类注释。
+        val items = listOf(" 寶玉 ", "寶\u200B玉")
+        assertEquals(listOf(" 寶玉 "), NameVariantKey.distinctByKey(items))
+    }
+
+    @Test
+    fun `空白项与有效项混合 剔除空白仅留有效首现`() {
+        assertEquals(listOf("甲"), NameVariantKey.distinctByKey(listOf("", "  ", "甲")))
+    }
+
+    @Test
     fun `不做小写 英文人名大小写保留`() {
         assertEquals("Tom", NameVariantKey.key("Tom"))
         assertNotEquals(NameVariantKey.key("Tom"), NameVariantKey.key("jerry"))

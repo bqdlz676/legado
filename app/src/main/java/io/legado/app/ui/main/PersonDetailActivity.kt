@@ -222,10 +222,11 @@ class PersonDetailActivity : AppCompatActivity() {
             // 本名：标题行已展示入口称呼；若经别名 / 字 / 号点入、归并后本名与标题不同，才补本名行便于核对身份；相同则省略，避免重复同一行。
             prof.name.takeIf { it.isNotBlank() && NameVariantKey.key(it) != NameVariantKey.key(titleToken) }?.let { add("本名" to it) }
             // 字 / 号合并为「字号」一行：标签与既有两字标签（事迹 / 小传…）对齐；二者皆空则整行省略，不拆出单字标签。
-            val ziHao = listOfNotNull(
+            // 先按归一键去重：同键（繁简 / 全半角 / 空白 / 零宽变体）只保留先出现的原文，避免「寶玉 · 宝玉」式同称呼重复；分隔符与标签不动。
+            val ziHao = NameVariantKey.distinctByKey(listOfNotNull(
                 prof.courtesyName?.takeIf { it.isNotBlank() },
                 prof.styleName?.takeIf { it.isNotBlank() }
-            )
+            ))
             if (ziHao.isNotEmpty()) add("字号" to ziHao.joinToString(" · "))
             // 封号：多封号顿号分隔；空条目先过滤，避免出现空段或连续顿号。
             val sealTitles = NameVariantKey.distinctByKey(prof.titles)
@@ -251,7 +252,7 @@ class PersonDetailActivity : AppCompatActivity() {
         val notes = identityRows + listOf(
             "事迹" to prof.notableEvent,
             "小传" to prof.biography,
-            "谱系" to prof.lineage.joinToString("、"),
+            "谱系" to NameVariantKey.distinctByKey(prof.lineage).joinToString("、"),
             "出处" to prof.source.label,
         )
         for ((label, value) in notes) {

@@ -456,4 +456,24 @@ class PersonSheetSectionsTest {
         assertFalse(sections.any { it.kind == PersonSectionKind.TIMELINE })
         assertTrue(sections.none { section -> section.lines.any { it.isBlank() } })
     }
+
+    // ---------- ④ 字号同键去重（Q-849） ----------
+
+    @Test
+    fun `档案行 号与字零宽变体同键 号行省略只出字行`() {
+        // 字「季」与号「季\u200B」经归一键相等（零宽剔除在 stub 下仍生效）；号值置 null，下行按既有「无载」兜底，六行标签顺序不变。
+        // 注：繁简对（如 號 / 号）同键合并仅设备 ICU 可用时生效，JVM 单测锁零宽 / 空白归一轴。
+        val resolver = StubResolver(
+            profile = prof("p-self", "刘邦", courtesy = "季", style = "季\u200B"),
+        )
+
+        val sections = buildPersonSheetSections(
+            req("刘邦", excerpt = "行为。", personId = "p-self"),
+            resolver,
+        )
+
+        val archive = sections.first { it.kind == PersonSectionKind.ARCHIVE }
+        assertEquals(listOf("本名", "字", "号", "封号", "生卒", "谱系"), archive.labels)
+        assertEquals(listOf("刘邦", "季", "无载", "无载", "无载", "无载"), archive.lines)
+    }
 }
