@@ -92,16 +92,17 @@ def files_of(c, exts=(".kt",)):
     return [p for p in out.splitlines() if p.endswith(exts)]
 
 
-def symbols(path):
-    """抽顶层声明名（object/class/interface），只取无缩进行，够 B 段检索用。"""
+def symbols(path, with_line=False):
+    """抽顶层声明名（object/class/interface）；with_line=True 时返回「名@行号」。
+    为什么要行号：卡若只给文件名，B 段仍要通读整个文件才知道看哪几行；给了行号就是原文切片索引。"""
     names = []
     if not os.path.exists(os.path.join(ROOT, path)):
         return names
-    for line in open(os.path.join(ROOT, path), encoding="utf-8"):
+    for i, line in enumerate(open(os.path.join(ROOT, path), encoding="utf-8"), 1):
         m = re.match(r"^(?:internal |private |public )?(?:sealed |abstract |open |data )?"
                      r"(?:object|class|interface|enum class)\s+(\w+)", line)
         if m:
-            names.append(m.group(1))
+            names.append("%s@%d" % (m.group(1), i) if with_line else m.group(1))
     return names
 
 
@@ -199,7 +200,7 @@ def build():
         lines.append("- 只读文件域（验收代理只读，禁写）：")
         for p in mains:
             loc, _, android, ui = stat(p)
-            sym = "、".join(symbols(p)[:4]) or "—"
+            sym = "、".join(symbols(p, True)[:4]) or "—"
             lines.append("  - `%s`（%d 行；符号 %s）" % (p, loc, sym))
             if android or ui:
                 bad.append(p)

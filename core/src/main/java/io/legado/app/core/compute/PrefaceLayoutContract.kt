@@ -523,23 +523,24 @@ data class RectCells(
             yCells + heightCells > other.yCells
 
     /**
-     * 与另一矩形最小轴对齐间隙（格）；相交返回负值重叠量，不相交返回横 / 纵间隙较大者
-     * （贴合边为 0）。
+     * 与另一矩形最小轴对齐间隙（格）。两轴都相交时返回负的最小重叠量；其余情形返回未
+     * 相交那一轴的间隙（另一轴相叠记 0），贴合边为 0。
      */
     fun clearanceTo(other: RectCells): Float {
-        val dx = when {
-            xCells + widthCells <= other.xCells -> other.xCells - (xCells + widthCells)
-            other.xCells + other.widthCells <= xCells -> xCells - (other.xCells + other.widthCells)
-            else -> -(minOf(xCells + widthCells, other.xCells + other.widthCells) -
-                maxOf(xCells, other.xCells))
-        }
-        val dy = when {
-            yCells + heightCells <= other.yCells -> other.yCells - (yCells + heightCells)
-            other.yCells + other.heightCells <= yCells -> yCells - (other.yCells + other.heightCells)
-            else -> -(minOf(yCells + heightCells, other.yCells + other.heightCells) -
-                maxOf(yCells, other.yCells))
-        }
-        return if (dx < 0f || dy < 0f) minOf(dx, dy) else maxOf(dx, dy)
+        val xOverlap = minOf(xCells + widthCells, other.xCells + other.widthCells) -
+            maxOf(xCells, other.xCells)
+        val yOverlap = minOf(yCells + heightCells, other.yCells + other.heightCells) -
+            maxOf(yCells, other.yCells)
+        if (xOverlap > 0f && yOverlap > 0f) return -minOf(xOverlap, yOverlap)
+        val xGap = if (xOverlap <= 0f) {
+            if (xCells + widthCells <= other.xCells) other.xCells - (xCells + widthCells)
+            else xCells - (other.xCells + other.widthCells)
+        } else 0f
+        val yGap = if (yOverlap <= 0f) {
+            if (yCells + heightCells <= other.yCells) other.yCells - (yCells + heightCells)
+            else yCells - (other.yCells + other.heightCells)
+        } else 0f
+        return maxOf(xGap, yGap)
     }
 }
 

@@ -13,7 +13,7 @@
 - 配对提交：`05157904`
 - 域：`core/campaign`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/campaign/DefendHoldContract.kt`（271 行；符号 DefendHoldContract、DefendHoldAdvisor）
+  - `core/src/main/java/io/legado/app/core/campaign/DefendHoldContract.kt`（271 行；符号 DefendHoldContract@27、DefendHoldAdvisor@258）
   - `core/src/test/java/io/legado/app/core/campaign/DefendHoldContractTest.kt`（216 行；12 个 @Test）
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
 - 结果态候选（7）：DefendSnapshot / Holding / Withdrawn / Routed / TimeoutUnencircled / Unspecified / DefendHoldAdvisor
@@ -34,8 +34,8 @@
 - 配对提交：`3872ebdf`
 - 域：`help/bubble`
 - 只读文件域（验收代理只读，禁写）：
-  - `app/src/main/java/io/legado/app/help/bubble/AppearIndexProvider.kt`（225 行；符号 AppearIndexProvider、AppearIndexResult）
-  - `app/src/main/java/io/legado/app/help/bubble/CoPresenceProvider.kt`（220 行；符号 CoPresenceProvider、CoPresenceResult、CoPresentPerson）
+  - `app/src/main/java/io/legado/app/help/bubble/AppearIndexProvider.kt`（225 行；符号 AppearIndexProvider@25、AppearIndexResult@200）
+  - `app/src/main/java/io/legado/app/help/bubble/CoPresenceProvider.kt`（220 行；符号 CoPresenceProvider@23、CoPresenceResult@194、CoPresentPerson@215）
   - `app/src/test/java/io/legado/app/help/bubble/AppearIndexProviderTest.kt`（197 行；7 个 @Test）
   - `app/src/test/java/io/legado/app/help/bubble/CoPresenceProviderTest.kt`（156 行；6 个 @Test）
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
@@ -57,7 +57,7 @@
 - 配对提交：`5b46d7af`
 - 域：`help/bubble`
 - 只读文件域（验收代理只读，禁写）：
-  - `app/src/main/java/io/legado/app/help/bubble/CommonPrefixProvider.kt`（223 行；符号 CommonPrefixProvider、PrefixEntry、DeicticPrefix、NotFoundReason）
+  - `app/src/main/java/io/legado/app/help/bubble/CommonPrefixProvider.kt`（223 行；符号 CommonPrefixProvider@19、PrefixEntry@149、DeicticPrefix@161、NotFoundReason@164）
   - `app/src/test/java/io/legado/app/help/bubble/CommonPrefixProviderTest.kt`（167 行；10 个 @Test）
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
 - 结果态候选（6）：PrefixEntry / DeicticPrefix / Matched / Ambiguous / NotFound / InsufficientData
@@ -78,8 +78,8 @@
 - 配对提交：`5b46d7af`
 - 域：`help/artifact`
 - 只读文件域（验收代理只读，禁写）：
-  - `app/src/main/java/io/legado/app/help/artifact/ArtifactTaxonomy.kt`（472 行；符号 ArtifactTaxonomy、CategoryAssignment、MatchVia、TaxonomyLookup）
-  - `app/src/main/java/io/legado/app/help/bubble/CommonPrefixProvider.kt`（223 行；符号 CommonPrefixProvider、PrefixEntry、DeicticPrefix、NotFoundReason）
+  - `app/src/main/java/io/legado/app/help/artifact/ArtifactTaxonomy.kt`（472 行；符号 ArtifactTaxonomy@39、CategoryAssignment@279、MatchVia@432、TaxonomyLookup@435）
+  - `app/src/main/java/io/legado/app/help/bubble/CommonPrefixProvider.kt`（223 行；符号 CommonPrefixProvider@19、PrefixEntry@149、DeicticPrefix@161、NotFoundReason@164）
   - `app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt`（171 行；13 个 @Test）
   - `app/src/test/java/io/legado/app/help/bubble/CommonPrefixProviderTest.kt`（167 行；10 个 @Test）
 - ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
@@ -102,8 +102,8 @@
 - 配对提交：`c26caf89`
 - 域：`help/artifact`
 - 只读文件域（验收代理只读，禁写）：
-  - `app/src/main/java/io/legado/app/help/artifact/ArtifactCitationCheck.kt`（377 行；符号 CitationField、ArtifactCitation、ArtifactCitationSource、ArtifactCitationLibrary）
-  - `core/src/main/java/io/legado/app/core/compute/ChapterSplitContract.kt`（372 行；符号 ChapterSplitContract）
+  - `app/src/main/java/io/legado/app/help/artifact/ArtifactCitationCheck.kt`（377 行；符号 CitationField@27、ArtifactCitation@54、ArtifactCitationSource@68、ArtifactCitationLibrary@76）
+  - `core/src/main/java/io/legado/app/core/compute/ChapterSplitContract.kt`（372 行；符号 ChapterSplitContract@22）
   - `app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt`（197 行；15 个 @Test）
   - `core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt`（187 行；14 个 @Test）
 - ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
@@ -126,7 +126,7 @@
 - 配对提交：`ee435a7d`
 - 域：`core/globe`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout、RelationNodeInput、RelationEdgeInput、RelationPoint）
+  - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout@25、RelationNodeInput@247、RelationEdgeInput@254、RelationPoint@260）
   - `core/src/test/java/io/legado/app/core/globe/RelationForceLayoutTest.kt`（238 行；14 个 @Test）
 - ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
@@ -148,7 +148,7 @@
 - 配对提交：`ee435a7d`
 - 域：`core/globe`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout、RelationNodeInput、RelationEdgeInput、RelationPoint）
+  - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout@25、RelationNodeInput@247、RelationEdgeInput@254、RelationPoint@260）
   - `core/src/test/java/io/legado/app/core/globe/RelationForceLayoutTest.kt`（238 行；14 个 @Test）
 - ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
@@ -170,7 +170,7 @@
 - 配对提交：`ee435a7d`
 - 域：`core/globe`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout、RelationNodeInput、RelationEdgeInput、RelationPoint）
+  - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout@25、RelationNodeInput@247、RelationEdgeInput@254、RelationPoint@260）
   - `core/src/test/java/io/legado/app/core/globe/RelationForceLayoutTest.kt`（238 行；14 个 @Test）
 - ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
@@ -192,7 +192,7 @@
 - 配对提交：`04cf5db7`
 - 域：`core/compute`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/compute/ChapterPrefetchPolicy.kt`（247 行；符号 ChapterPrefetchPolicy）
+  - `core/src/main/java/io/legado/app/core/compute/ChapterPrefetchPolicy.kt`（247 行；符号 ChapterPrefetchPolicy@20）
   - `core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt`（182 行；16 个 @Test）
 - ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
@@ -214,11 +214,11 @@
 - 配对提交：`5a29c7e9`
 - 域：`core/compute`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy、LineSlice、SqueezeKind、SqueezeRecord）
-  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak、TerrainSample、FieldBuildResult、DisplacementResult）
-  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract）
-  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract、FrostedGlassResolver）
-  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem、InkBurstSpec、InkBurstConfig、EvictionPolicy）
+  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy@19、LineSlice@453、SqueezeKind@460、SqueezeRecord@475）
+  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak@38、TerrainSample@48、FieldBuildResult@78、DisplacementResult@95）
+  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract@27）
+  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract@30、FrostedGlassResolver@353）
+  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem@30、InkBurstSpec@303、InkBurstConfig@322、EvictionPolicy@350）
   - `core/src/test/java/io/legado/app/core/compute/LineBreakPolicyTest.kt`（184 行；15 个 @Test）
   - `core/src/test/java/io/legado/app/core/globe/TerrainElevationFieldTest.kt`（274 行；16 个 @Test）
   - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
@@ -244,11 +244,11 @@
 - 配对提交：`5a29c7e9`
 - 域：`core/compute`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy、LineSlice、SqueezeKind、SqueezeRecord）
-  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak、TerrainSample、FieldBuildResult、DisplacementResult）
-  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract）
-  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract、FrostedGlassResolver）
-  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem、InkBurstSpec、InkBurstConfig、EvictionPolicy）
+  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy@19、LineSlice@453、SqueezeKind@460、SqueezeRecord@475）
+  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak@38、TerrainSample@48、FieldBuildResult@78、DisplacementResult@95）
+  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract@27）
+  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract@30、FrostedGlassResolver@353）
+  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem@30、InkBurstSpec@303、InkBurstConfig@322、EvictionPolicy@350）
   - `core/src/test/java/io/legado/app/core/compute/LineBreakPolicyTest.kt`（184 行；15 个 @Test）
   - `core/src/test/java/io/legado/app/core/globe/TerrainElevationFieldTest.kt`（274 行；16 个 @Test）
   - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
@@ -274,11 +274,11 @@
 - 配对提交：`5a29c7e9`
 - 域：`core/compute`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy、LineSlice、SqueezeKind、SqueezeRecord）
-  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak、TerrainSample、FieldBuildResult、DisplacementResult）
-  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract）
-  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract、FrostedGlassResolver）
-  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem、InkBurstSpec、InkBurstConfig、EvictionPolicy）
+  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy@19、LineSlice@453、SqueezeKind@460、SqueezeRecord@475）
+  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak@38、TerrainSample@48、FieldBuildResult@78、DisplacementResult@95）
+  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract@27）
+  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract@30、FrostedGlassResolver@353）
+  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem@30、InkBurstSpec@303、InkBurstConfig@322、EvictionPolicy@350）
   - `core/src/test/java/io/legado/app/core/compute/LineBreakPolicyTest.kt`（184 行；15 个 @Test）
   - `core/src/test/java/io/legado/app/core/globe/TerrainElevationFieldTest.kt`（274 行；16 个 @Test）
   - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
@@ -304,11 +304,11 @@
 - 配对提交：`5a29c7e9`
 - 域：`core/compute`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy、LineSlice、SqueezeKind、SqueezeRecord）
-  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak、TerrainSample、FieldBuildResult、DisplacementResult）
-  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract）
-  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract、FrostedGlassResolver）
-  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem、InkBurstSpec、InkBurstConfig、EvictionPolicy）
+  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy@19、LineSlice@453、SqueezeKind@460、SqueezeRecord@475）
+  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak@38、TerrainSample@48、FieldBuildResult@78、DisplacementResult@95）
+  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract@27）
+  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract@30、FrostedGlassResolver@353）
+  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem@30、InkBurstSpec@303、InkBurstConfig@322、EvictionPolicy@350）
   - `core/src/test/java/io/legado/app/core/compute/LineBreakPolicyTest.kt`（184 行；15 个 @Test）
   - `core/src/test/java/io/legado/app/core/globe/TerrainElevationFieldTest.kt`（274 行；16 个 @Test）
   - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
@@ -334,11 +334,11 @@
 - 配对提交：`5a29c7e9`
 - 域：`core/compute`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy、LineSlice、SqueezeKind、SqueezeRecord）
-  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak、TerrainSample、FieldBuildResult、DisplacementResult）
-  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract）
-  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract、FrostedGlassResolver）
-  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem、InkBurstSpec、InkBurstConfig、EvictionPolicy）
+  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy@19、LineSlice@453、SqueezeKind@460、SqueezeRecord@475）
+  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak@38、TerrainSample@48、FieldBuildResult@78、DisplacementResult@95）
+  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract@27）
+  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract@30、FrostedGlassResolver@353）
+  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem@30、InkBurstSpec@303、InkBurstConfig@322、EvictionPolicy@350）
   - `core/src/test/java/io/legado/app/core/compute/LineBreakPolicyTest.kt`（184 行；15 个 @Test）
   - `core/src/test/java/io/legado/app/core/globe/TerrainElevationFieldTest.kt`（274 行；16 个 @Test）
   - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
@@ -364,7 +364,7 @@
 - 配对提交：`6bdf905f`
 - 域：`core/campaign`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/campaign/MarchRouteContract.kt`（352 行；符号 MarchRouteContract、MarchRouteAdvisor）
+  - `core/src/main/java/io/legado/app/core/campaign/MarchRouteContract.kt`（352 行；符号 MarchRouteContract@31、MarchRouteAdvisor@346）
   - `core/src/test/java/io/legado/app/core/campaign/MarchRouteContractTest.kt`（327 行；17 个 @Test）
 - 交接项（B 段据此防悬空依赖，最多列 4 条）：
   - 地图渲染接线另单：路线层箭头、宿营点图标、3D 地形隆起与粒子挂接均属视觉侧，本内核只出封闭结论；`MarchRouteAdvisor` 当前无 app/main 调用方，待接线单接入。
@@ -386,7 +386,7 @@
 - 配对提交：`23b03952`
 - 域：`core/globe`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/globe/TerrainMeshTiling.kt`（333 行；符号 MeshWindow、TerrainMeshResult、TerrainMeshTiling）
+  - `core/src/main/java/io/legado/app/core/globe/TerrainMeshTiling.kt`（333 行；符号 MeshWindow@36、TerrainMeshResult@46、TerrainMeshTiling@81）
   - `core/src/test/java/io/legado/app/core/globe/TerrainMeshTilingTest.kt`（247 行；16 个 @Test）
 - 交接项（B 段据此防悬空依赖，最多列 4 条）：
   - 着色器 / 材质接线另单：本层顶点只给单位平面归一化坐标 `(x=u, y=v, z=位移)`，未做球面展开、未传法线 / 坡度、未接 GL 缓冲与背面剔除朝向确认；球面投影、光照贴图、材质配色归渲染层切片。
@@ -408,7 +408,7 @@
 - 配对提交：`3b820d0b`
 - 域：`core/compute`
 - 只读文件域（验收代理只读，禁写）：
-  - `core/src/main/java/io/legado/app/core/compute/VerticalPaginationBudget.kt`（321 行；符号 VerticalPaginationBudget、VerticalPageSpec、VerticalPaginationResult）
+  - `core/src/main/java/io/legado/app/core/compute/VerticalPaginationBudget.kt`（321 行；符号 VerticalPaginationBudget@27、VerticalPageSpec@262、VerticalPaginationResult@277）
   - `core/src/test/java/io/legado/app/core/compute/VerticalPaginationBudgetTest.kt`（175 行；16 个 @Test）
 - 交接项（B 段据此防悬空依赖，最多列 4 条）：
   - 与 W14 竖排标点衔接点：悬挂 / 压缩省下的格数应由 `VerticalPunctuationPolicy.plan` 产出的 `CharDecision.Suspended`（`inlineCells=0`）与 `Compres…
