@@ -75,7 +75,7 @@ class AppearanceTableJournalTest {
 
         PersonDirectory.persistAppearances(main)
         assertTrue("压实后主表应存在", main.isFile)
-        assertTrue("主表应收录该行", main.readLines().any { it.startsWith("jt:a\t") })
+        assertTrue("压实后主表应含该记号的持久化行", main.readLines().any { it.startsWith("jt:a\t") })
         assertFalse("压实后 journal 应清空删除", journal.exists())
     }
 
