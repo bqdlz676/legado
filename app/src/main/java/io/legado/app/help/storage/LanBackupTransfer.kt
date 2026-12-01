@@ -3,6 +3,8 @@ package io.legado.app.help.storage
 import android.content.Context
 import com.google.gson.annotations.SerializedName
 import fi.iki.elonen.NanoHTTPD
+import io.legado.app.core.port.ClockPort
+import io.legado.app.help.SystemClockPort
 import io.legado.app.utils.GSON
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.compress.resolveArchiveEntryFile
@@ -92,6 +94,10 @@ internal object LanBackupTransfer {
 
     private val secureRandom = SecureRandom()
 
+    // 时钟端口：本 object 内内存态会话取时统一经此端口；生产默认实现直走平台系统时钟，
+    // 返回 epoch 毫秒，与被收敛前的直调逐毫秒等价。
+    private val clock: ClockPort = SystemClockPort
+
     fun prepare(
         backupFile: File,
         deviceName: String,
@@ -110,7 +116,10 @@ internal object LanBackupTransfer {
             val key = randomBytes(32)
             val iv = randomBytes(12)
             val token = randomBytes(16).toHex()
-            val expiresAt = System.currentTimeMillis() + LAN_BACKUP_SESSION_MS
+            // 时间敏感点：局域网备份会话有效期截止时刻（内存态会话记录，不落库、不随备份包留存）；
+            // 与服务端 serve() 过期判定共用本 object 同一 clock，固定时钟下两侧口径一致；
+            // 常量 LAN_BACKUP_SESSION_MS 会话时长与下游比较方向 > 不改。
+            val expiresAt = clock.nowMillis() + LAN_BACKUP_SESSION_MS
             val encryptedFile = File(directory, "backup.enc")
             require(backupFile.length() in 1L..(LAN_BACKUP_MAX_ENCRYPTED_BYTES - 16)) {
                 "备份文件超过局域网传输上限"
@@ -124,7 +133,7 @@ internal object LanBackupTransfer {
                 "备份文件超过局域网传输上限"
             }
 
-            val activeServer = LanBackupServer(encryptedFile, token, expiresAt).also {
+            val activeServer = LanBackupServer(encryptedFile, token, expiresAt, clock).also {
                 it.start(READ_TIMEOUT_MS, false)
             }
             server = activeServer
@@ -402,6 +411,9 @@ internal class LanBackupServer(
     private val file: File,
     private val token: String,
     private val expiresAt: Long,
+    // 时钟端口尾参带默认值：全仓既有构造点零改动；生产由 LanBackupTransfer 传入同一 clock，
+    // 保证签发侧写 expiresAt 与本类读判定同源。
+    private val clock: ClockPort = SystemClockPort,
 ) : NanoHTTPD(0) {
 
     override fun serve(session: IHTTPSession): Response {
@@ -412,7 +424,8 @@ internal class LanBackupServer(
         if (session.uri == requestedToken || !tokensEqual(token, requestedToken)) {
             return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "")
         }
-        if (System.currentTimeMillis() > expiresAt) {
+        // 时间敏感点：内存态会话过期判定；与签发侧 expiresAt 共用同一时钟源，比较方向 > 不改。
+        if (clock.nowMillis() > expiresAt) {
             return newFixedLengthResponse(Response.Status.GONE, MIME_PLAINTEXT, "")
         }
 
