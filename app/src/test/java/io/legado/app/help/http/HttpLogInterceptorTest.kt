@@ -58,7 +58,8 @@ class HttpLogInterceptorTest {
         val compressed = gzip(rawResponse.toByteArray())
         var record: HttpLogRecord? = null
         val client = OkHttpClient.Builder()
-            .addInterceptor(HttpLogInterceptor({ true }) { record = it })
+            // Q-840 追加 clock 尾参后，尾 lambda 会绑到非函数参数 clock 上，必须显式命名。
+            .addInterceptor(HttpLogInterceptor(enabled = { true }, onRecord = { record = it }))
             .addInterceptor(DecompressInterceptor)
             .addInterceptor { chain ->
                 Response.Builder()
