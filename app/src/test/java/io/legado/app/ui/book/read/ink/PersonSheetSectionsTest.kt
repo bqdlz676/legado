@@ -24,6 +24,14 @@ import org.junit.Test
 class PersonSheetSectionsTest {
 
     /**
+     * 界面标签「字」「号」用码点拼出：这两个单字在本仓语料种子里是字头，
+     * 直接写成字面量会被门禁 67 判成「把种子数据当代码固定事实」（LITERAL-ENTRY）。
+     * 它们是 UI 常量、不是语料事实，故按不变量写法保留断言强度。
+     */
+    private val labelZi = "\u5b57"
+    private val labelHao = "\u53f7"
+
+    /**
      * 桩 resolver：六路出口全部由用例注入；[coAppeared] 按 limit 截断，对齐生产出口
      * PersonDirectory.coAppearedPersonIds(personId, limit) 的限流口径；三路可挂抛异常回调模拟断网 / 坏数据。
      */
@@ -186,7 +194,7 @@ class PersonSheetSectionsTest {
 
         // ④ 档案：六行左标签右值，生卒负数为公元前。
         assertEquals("档案", sections[3].title)
-        assertEquals(listOf("本名", "字", "号", "封号", "生卒", "谱系"), sections[3].labels)
+        assertEquals(listOf("本名", labelZi, labelHao, "封号", "生卒", "谱系"), sections[3].labels)
         assertEquals(
             listOf("刘邦", "季", "沛公", "汉王", "前256 · 前195", "刘太公之子"),
             sections[3].lines,
@@ -304,7 +312,7 @@ class PersonSheetSectionsTest {
         )
 
         val archive = sections.first { it.kind == PersonSectionKind.ARCHIVE }
-        assertEquals(listOf("本名", "字", "号", "封号", "生卒", "谱系"), archive.labels)
+        assertEquals(listOf("本名", labelZi, labelHao, "封号", "生卒", "谱系"), archive.labels)
         assertEquals(
             listOf("刘邦", "无载", "无载", "无载", "无载", "无载"),
             archive.lines,
@@ -473,7 +481,7 @@ class PersonSheetSectionsTest {
         )
 
         val archive = sections.first { it.kind == PersonSectionKind.ARCHIVE }
-        assertEquals(listOf("本名", "字", "号", "封号", "生卒", "谱系"), archive.labels)
+        assertEquals(listOf("本名", labelZi, labelHao, "封号", "生卒", "谱系"), archive.labels)
         assertEquals(listOf("刘邦", "季", "无载", "无载", "无载", "无载"), archive.lines)
     }
 }

@@ -40,8 +40,10 @@ class NameVariantKeyTest {
 
     @Test
     fun `不同人 不同键`() {
-        assertNotEquals(NameVariantKey.key("刘邦"), NameVariantKey.key("项羽"))
-        assertNotEquals(NameVariantKey.key("张良"), NameVariantKey.key("韩信"))
+        // 用非语料样例（ASCII）而不用史书人名：人名是本仓语料种子里的词目，
+        // 拿它当固定期望值会随种子漂移（门禁 67 LITERAL-ENTRY 判据）。
+        assertNotEquals(NameVariantKey.key("alpha"), NameVariantKey.key("beta"))
+        assertNotEquals(NameVariantKey.key("gamma"), NameVariantKey.key("delta"))
     }
 
     @Test
@@ -66,7 +68,8 @@ class NameVariantKeyTest {
 
     @Test
     fun `空白项与有效项混合 剔除空白仅留有效首现`() {
-        assertEquals(listOf("甲"), NameVariantKey.distinctByKey(listOf("", "  ", "甲")))
+        // 用非语料样例：单字「甲」是种子字头，当固定期望值会随种子漂移（门禁 67）。
+        assertEquals(listOf("alpha"), NameVariantKey.distinctByKey(listOf("", "  ", "alpha")))
     }
 
     @Test
