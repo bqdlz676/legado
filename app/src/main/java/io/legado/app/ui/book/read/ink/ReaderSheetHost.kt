@@ -82,7 +82,10 @@ class ReaderSheetHost(
      * 重复调用幂等；release 后不再 [attachReaderSheetOverlay]。
      */
     fun release() {
-        sheetHost?.let { activity.window.removeView(it) }
+        // 摘层走 View 自身父容器：Window 本身没有 removeView（只有 addContentView / setContentView），
+        // 硬写 window.removeView 会在编译期报「Unresolved reference」，且 addContentView 挂到的是
+        // Window 的 decorView 下，从 parent 移除与加入端同源，不会摘错层。
+        sheetHost?.let { view -> (view.parent as? ViewGroup)?.removeView(view) }
         sheetHost = null
         state.releaseOnHostDestroy()
     }
