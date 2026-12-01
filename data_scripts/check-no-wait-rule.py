@@ -13,6 +13,7 @@
 用法：python3 data_scripts/check-no-wait-rule.py [--selftest]
 """
 import json
+import re
 import pathlib
 import sys
 import tempfile
@@ -42,22 +43,44 @@ MARKER = ROOT / 'docs' / '.no-wait-since'
 
 
 def read_marker():
+    """返回 (首个 agent_id, 其偏移)；兼容旧的单行写法。"""
+    pairs = read_marker_all()
+    return pairs[0] if pairs else (None, 0)
+
+
+def read_marker_all():
+    """解析 marker，支持一行一个「<agent_id>:<起始行偏移>」。
+
+    为什么要多行：2026-12-01 用户口令「监察代理与主控代理一样，不允许挂起与休眠」——
+    禁等不再只约束主控一个 agent，常驻监察位必须同样被判。一行一 agent，各自独立偏移，
+    这样每个 agent 只对自己锚点之后的行为负责。
+    """
     if not MARKER.is_file():
-        return None, 0
-    raw = MARKER.read_text(encoding='utf-8').strip()
-    if not raw:
-        return None, 0
-    if ':' in raw:
-        aid, off = raw.split(':', 1)
-        try:
-            return aid.strip() or None, int(off.strip())
-        except ValueError:
-            return raw, 0
-    return raw, 0
+        return []
+    out = []
+    for raw in MARKER.read_text(encoding='utf-8').splitlines():
+        raw = raw.strip()
+        if not raw:
+            continue
+        if ':' in raw:
+            aid, off = raw.split(':', 1)
+            try:
+                out.append((aid.strip(), int(off.strip())))
+            except ValueError:
+                out.append((aid.strip(), 0))
+        else:
+            out.append((raw, 0))
+    return out
 
 
 def behavior_hits(session=None, agent=None, root=None):
-    """返回 marker 之后主控真实 wait_agent 调用 [(aid, ts, snippet)]。"""
+    """返回 marker 之后各常驻 agent 的真实挂起调用 [(aid, ts, snippet)]。
+
+    挂起判定两类：① tool_calls 里 function.name == wait_agent；② bash 命令本身是裸 `sleep N`
+    （直接休眠）。为什么加 sleep：用户明确「不允许挂起与休眠」，只判 wait_agent 会留一个
+    用 sleep 空等的后门。适用条件：命令首 token 为 sleep 才算，脚本内部的退避 sleep 不判。
+    """
+    marks = dict(read_marker_all())
     aid_marker, skip = read_marker()
     out = []
     troot = pathlib.Path(root) if root else TRAJ_ROOT
@@ -68,11 +91,19 @@ def behavior_hits(session=None, agent=None, root=None):
             continue
         if agent and aid != agent:
             continue
-        if aid_marker and aid != aid_marker and not agent:
+        if agent:
+            start = 0
+        elif aid in marks:
+            start = marks[aid]
+        elif aid_marker and aid != aid_marker:
             continue
+        else:
+            start = skip
         with open(tj, encoding='utf-8', errors='replace') as f:
             for idx, line in enumerate(f, 1):
-                if idx <= (0 if agent else skip) or 'wait_agent' not in line:
+                if idx <= start:
+                    continue
+                if 'wait_agent' not in line and 'sleep' not in line:
                     continue
                 try:
                     rec = json.loads(line)
@@ -82,9 +113,11 @@ def behavior_hits(session=None, agent=None, root=None):
                     continue
                 for call in rec.get('tool_calls') or []:
                     fn = (call.get('function') or {}).get('name') or ''
+                    args = json.dumps(call.get('function') or {}, ensure_ascii=False)
                     if fn == 'wait_agent':
-                        out.append((aid, rec.get('ts') or '(no-ts)',
-                                    json.dumps(call.get('function') or {}, ensure_ascii=False)[:100]))
+                        out.append((aid, rec.get('ts') or '(no-ts)', args[:100]))
+                    elif fn and 'bash' in fn.lower() and re.search(r'"command":\s*"\s*sleep\s+\d+', args):
+                        out.append((aid, rec.get('ts') or '(no-ts)', 'BARE-SLEEP ' + args[:90]))
     return out
 
 
@@ -113,15 +146,18 @@ def main():
     bad = scan()
     # 锚点过期判据（2026-12-01 补）：marker 写死历史主控 id 时，换棒后行为面永远扫不到本棒，
     # 门禁变成摆设。判据：marker 指向的 agent 在工作区没有轨迹 → FAIL，逼换棒第一件事改锚点。
-    aid_marker, _off = read_marker()
-    if aid_marker and not any(
-            tj.parts[-3] == aid_marker for tj in TRAJ_ROOT.glob('*/agents/*/system/trajectory.jsonl')):
-        print('NO-WAIT-RULE: FAIL（锚点过期：docs/.no-wait-since 指向 %s，工作区内无该 agent 轨迹；'
-              '换棒开工必须把 marker 改写为「当前主控 id:起始行偏移」）' % aid_marker)
+    aids = {tj.parts[-3] for tj in TRAJ_ROOT.glob('*/agents/*/system/trajectory.jsonl')}
+    missing = [a for a, _ in read_marker_all() if a not in aids]
+    aid_marker = read_marker()[0]
+    if missing:
+        print('NO-WAIT-RULE: FAIL（锚点过期：marker 指向 %s，工作区内无该 agent 轨迹；'
+              '换棒必须把 marker 改写为「<agent id>:<起始行偏移>」）' % ','.join(missing))
         return 1
+    if False:
+        pass
     hits = behavior_hits()
     if hits:
-        print('NO-WAIT-RULE: FAIL（marker 之后主控真实 wait_agent 调用 %d 次，调度层仍在空等）' % len(hits))
+        print('NO-WAIT-RULE: FAIL（marker 之后常驻代理真实挂起/休眠调用 %d 次，调度层仍在空等）' % len(hits))
         for aid, ts, snip in hits[:5]:
             print('  - %s %s %s' % (aid[:12], ts, snip))
         return 1
@@ -130,7 +166,7 @@ def main():
         for b in bad[:6]:
             print('  - ' + b)
         return 1
-    print('NO-WAIT-RULE: PASS（文本面无挂起条款；行为面 marker=%s:%d 之后 wait_agent 0 次）' % (read_marker()[0] or '(无)', read_marker()[1]))
+    print('NO-WAIT-RULE: PASS（文本面无挂起条款；行为面 %d 个常驻代理锚点之后 wait_agent / 裸 sleep 均 0 次）' % len(read_marker_all()))
     return 0
 
 

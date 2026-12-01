@@ -111,12 +111,15 @@ def audit(root_override=None):
             val = open(mk, encoding='utf-8').read().strip()
         except OSError:
             continue
-        m = re.match(r'^(o_[A-Za-z0-9]+)\s*:\s*(\d+)$', val)
-        if not m:
-            fails.append(f'M3 marker 格式 {os.path.basename(mk)} = {val!r}（须 <agent_id>:<偏移>）')
-            continue
-        if live_ids and m.group(1) not in live_ids:
-            fails.append(f'M3 marker 过期 {os.path.basename(mk)} 指向 {m.group(1)}，该 agent 在工作区已无轨迹')
+        # marker 支持一行一个常驻代理（主控 + 监察位），逐行校验格式与存活。
+        # 历史只认单行；2026-12-01 监察位纳入禁等后必须多行，故这里逐行判。
+        for ln in [x.strip() for x in val.splitlines() if x.strip()]:
+            m = re.match(r'^([os]_[A-Za-z0-9]+)\s*:\s*(\d+)$', ln)
+            if not m:
+                fails.append(f'M3 marker 格式 {os.path.basename(mk)} 行={ln!r}（须 <agent_id>:<偏移>）')
+                continue
+            if live_ids and m.group(1) not in live_ids:
+                fails.append(f'M3 marker 过期 {os.path.basename(mk)} 指向 {m.group(1)}，该 agent 在工作区已无轨迹')
 
     # M4 未登记 / M5 登记幻影 / M6 自测可得
     for d in mech_docs:
