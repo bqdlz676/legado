@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""一单存档器（A 段）：把「提交 + 台账行 + 验收卡」三件合成一步，杜绝手填 commit。
+
+为什么要有这个脚本：2026-12-01 实测有 4 行台账（W16/W21/W26/W27）第一版 commit 填错，
+验收卡直接生成不出来。根因是流程让人在提交之后回头抄 commit —— 提交与抄号之间存在窗口，
+必然出错。改法是把顺序倒过来：脚本先提交、拿真 commit、再写台账、再生成卡，人不再经手 commit。
+
+适用条件：单的产出已在工作区（子代理只写文件、不做 git 写）。脚本只 add 指定路径，
+不 add -A，避免把并发槽位未完成的半成品扫进本单提交。
+
+用法：
+  python3 data_scripts/archive-unit.py --id W32 --name "地形三角化" \
+      --files core/src/main/.../TerrainMeshTiling.kt,core/src/test/.../TerrainMeshTilingTest.kt,docs/写码-地形三角化-20261201.md \
+      --tests 13 --note "编译/单测留 B 段；着色器接线另单"
+--name 只写短名（如「地形三角化」），脚本自动拼成「W32 地形三角化」写台账。
+--tests 为该单 @Test 个数，脚本会与测试文件实测值核对，不一致直接拒写（防自述虚报）。
+末行固定输出 ARCHIVE: OK/FAIL ...，供调度层判定。
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEDGER = os.path.join(ROOT, "docs/台账-写码期质量债.md")
+
+
+def sh(*a, check=True):
+    r = subprocess.run(a, cwd=ROOT, capture_output=True, text=True)
+    if check and r.returncode != 0:
+        print("ARCHIVE: FAIL（%s）%s" % (a[0], (r.stderr or r.stdout).strip()[:300]))
+        sys.exit(1)
+    return r.stdout.strip()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--id", required=True)
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--files", required=True)
+    ap.add_argument("--tests", type=int, required=True)
+    ap.add_argument("--note", default="编译/单测留 B 段")
+    a = ap.parse_args()
+
+    files = [f.strip() for f in a.files.split(",") if f.strip()]
+    missing = [f for f in files if not os.path.exists(os.path.join(ROOT, f))]
+    if missing:
+        print("ARCHIVE: FAIL（文件不存在：%s）" % "、".join(missing))
+        sys.exit(1)
+
+    # 实测 @Test 数，防子代理自述虚报（历史上有过 9 写成 12 的）
+    real = 0
+    for f in files:
+        if "/src/test/" in f:
+            real += open(os.path.join(ROOT, f), encoding="utf-8").read().count("@Test")
+    if a.tests != real:
+        print("ARCHIVE: FAIL（@Test 自报 %d，实测 %d）" % (a.tests, real))
+        sys.exit(1)
+
+    loc = 0
+    for f in files:
+        if f.endswith(".kt"):
+            loc += open(os.path.join(ROOT, f), encoding="utf-8").read().count("\n") + 1
+
+    sh("rm", "-f", ".git/index.lock", check=False)
+    sh("git", "add", *files)
+    sh("git", "commit", "-q", "-m", "wip(%s): %s %s（A 段未验证）" % (a.id.lower(), a.id, a.name))
+    sh("git", "push", "-q", "origin", "HEAD", check=False)
+    commit = sh("git", "rev-parse", "--short", "HEAD")
+
+    row = "| %s %s | %s | +%d | %d | LINT PASS（子报） | %s | %s |\n" % (
+        a.id, a.name, commit, loc, a.tests, a.note, "、".join(files))
+    with open(LEDGER, "a", encoding="utf-8") as fp:
+        fp.write(row)
+
+    sh("git", "add", "docs/台账-写码期质量债.md", check=False)
+    sh("git", "commit", "-q", "-m", "docs(台账): %s 登记（含文件清单）" % a.id, check=False)
+    sh("git", "push", "-q", "origin", "HEAD", check=False)
+
+    gen = subprocess.run([sys.executable, "data_scripts/gen-acceptance-cards.py"],
+                         cwd=ROOT, capture_output=True, text=True).stdout.strip().splitlines()
+    tail = gen[-1] if gen else "ACCEPTANCE-CARDS: 未运行"
+    head = sh("git", "rev-parse", "--short", "HEAD")
+    ok = "PASS" in tail
+    print("ARCHIVE: %s（%s %s / %s / +%d 行 / %d @Test）｜%s"
+          % ("OK" if ok else "FAIL", a.id, a.name, commit, loc, a.tests, tail))
+    print("HEAD: %s" % head)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

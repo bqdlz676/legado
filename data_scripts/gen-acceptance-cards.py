@@ -66,14 +66,18 @@ def parse_ledger():
         m = HEX_RE.search(cells[1])
         if not m:
             continue
-        rows.append((name, m.group(1)))
+        files_col = cells[6] if len(cells) > 6 else ""
+        # 只认像路径的片段：老行第 7 列是「编译/单测留 B 段」这类说明，按「/ 且 .kt/.md 结尾」过滤
+        flist = [x.strip() for x in files_col.split("、")
+                 if "/" in x and x.strip().endswith((".kt", ".md"))]
+        rows.append((name, m.group(1), flist))
     # 去重（同名同 commit 只留一张卡）
     seen, uniq = set(), []
-    for name, c in rows:
+    for name, c, fl in rows:
         if (name, c) in seen:
             continue
         seen.add((name, c))
-        uniq.append((name, c))
+        uniq.append((name, c, fl))
     return uniq
 
 
@@ -83,9 +87,9 @@ def commit_ok(c):
                        capture_output=True).returncode == 0
 
 
-def files_of(c):
+def files_of(c, exts=(".kt",)):
     out = sh("git", "show", "--name-only", "--format=", c)
-    return [p for p in out.splitlines() if p.endswith(".kt")]
+    return [p for p in out.splitlines() if p.endswith(exts)]
 
 
 def symbols(path):
@@ -157,16 +161,23 @@ def build():
     rows = parse_ledger()
     states = load_states()
     cards, skipped, bad, lacks = [], 0, [], []
-    for name, c in rows:
+    for name, c, flist in rows:
         if not commit_ok(c):
             skipped += 1
             lacks.append("%s（commit `%s` 不在历史里）" % (name, c))
             continue
         kt = files_of(c)
         toks = domain_tokens(name)
-        own = [p for p in kt if belongs(p, toks)]
-        other = [p for p in kt if p not in own]
-        ambiguous = not own
+        if flist:
+            # 台账自带文件清单：这是唯一可信来源，不再猜域、不再受同批提交污染
+            # 台账文件清单为唯一来源：不与 commit 求交，否则早期批次里被扫走的文件会丢
+            own = flist
+            other = [p for p in kt if p not in own]
+            ambiguous = False
+        else:
+            own = [p for p in kt if belongs(p, toks)]
+            other = [p for p in kt if p not in own]
+            ambiguous = not own
         kt = own or kt
         mains = [p for p in kt if "/src/main/" in p]
         tests = [p for p in kt if "/src/test/" in p]
@@ -199,6 +210,30 @@ def build():
             lines.append("- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判")
         if other:
             lines.append("- 同批它单文件（非本卡判据，勿据以判本单）：%d 个" % len(other))
+        hand = []
+        docs = files_of(c, (".md",))
+        if flist:
+            docs = [d for d in flist if d.endswith(".md") and "/写码-" in d] or docs
+        for p in docs:
+            if p.startswith("docs/写码-") and p.endswith(".md"):
+                fp = os.path.join(ROOT, p)
+                if not os.path.exists(fp):
+                    continue
+                for ln in open(fp, encoding="utf-8"):
+                    ln = ln.strip().lstrip("-*• ").strip()
+                    if not ln or ln.startswith("#") or len(ln) < 12:
+                        continue
+                    # 去掉 markdown 粗体/标题残留，避免把「交接（…）**」这种小标题当交接项
+                    ln = re.sub(r"\*\*", "", ln).strip()
+                    if ln.endswith(("）", ")")) and "另单" not in ln and "接线" not in ln:
+                        continue
+                    if any(k in ln for k in ("交接", "另单", "接线", "待接")):
+                        hand.append(ln if len(ln) <= 120 else ln[:117] + "…")
+        if hand:
+            lines.append("- 交接项（B 段据此防悬空依赖，最多列 4 条）：")
+            for x in hand[:4]:
+                lines.append("  - %s" % x)
+
         st = []
         for p in mains:
             st += sealed_states(p)[:8]
@@ -239,12 +274,36 @@ def build():
     return "\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n", len(cards), skipped, bad, lacks
 
 
+def write_volumes(text):
+    """卡数 >50 时按 50 张一卷切分，并写索引；<=50 只留单文件（当前形态，B 段无感）。
+    为什么：A 段预计 120–180 单，单文件会涨到上万行，取一张卡都要 grep，卡的「一眼定位」就没了。"""
+    blocks = re.split(r"(?m)^(?=## V-)", text)
+    head, cards = blocks[0], blocks[1:]
+    if len(cards) <= 50:
+        return
+    for old in os.listdir(os.path.dirname(OUT)):
+        if re.match(r"A段验收卡-\d+\.md$", old):
+            os.remove(os.path.join(os.path.dirname(OUT), old))
+    idx = [head.rstrip(), "", "## 分卷索引（%d 张卡）" % len(cards), ""]
+    for i in range(0, len(cards), 50):
+        chunk = cards[i:i + 50]
+        no = i // 50 + 1
+        fn = os.path.join(os.path.dirname(OUT), "A段验收卡-%02d.md" % no)
+        open(fn, "w", encoding="utf-8").write(head + "".join(chunk).rstrip() + "\n")
+        ids = [re.match(r"## (V-\S+)", c).group(1) for c in chunk if re.match(r"## (V-\S+)", c)]
+        idx.append("- `docs/验收卡/A段验收卡-%02d.md`：%s ~ %s（%d 张）"
+                   % (no, ids[0], ids[-1], len(chunk)))
+    open(os.path.join(os.path.dirname(OUT), "A段验收卡-索引.md"), "w", encoding="utf-8").write(
+        "\n".join(idx) + "\n")
+
+
 def main():
     text, n, skipped, bad, lacks = build()
     check = "--check" in sys.argv
     if not check:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         open(OUT, "w", encoding="utf-8").write(text)
+        write_volumes(text)
     ok = (n > 0 and not bad)
     print("ACCEPTANCE-CARDS: %s（%d 卡 / 缺卡 %d / 纯净违例 %d）%s"
           % ("PASS" if ok else "FAIL", n, skipped, len(bad),
