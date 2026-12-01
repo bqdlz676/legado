@@ -166,6 +166,7 @@ def build():
         toks = domain_tokens(name)
         own = [p for p in kt if belongs(p, toks)]
         other = [p for p in kt if p not in own]
+        ambiguous = not own
         kt = own or kt
         mains = [p for p in kt if "/src/main/" in p]
         tests = [p for p in kt if "/src/test/" in p]
@@ -194,6 +195,8 @@ def build():
         for p in tests:
             loc, n, _, _ = stat(p)
             lines.append("  - `%s`（%d 行；%d 个 @Test）" % (p, loc, n))
+        if ambiguous:
+            lines.append("- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判")
         if other:
             lines.append("- 同批它单文件（非本卡判据，勿据以判本单）：%d 个" % len(other))
         st = []

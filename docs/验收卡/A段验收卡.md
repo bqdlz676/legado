@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：12 张卡（台账 12 行，0 行无有效 commit 跳过）
+统计：13 张卡（台账 13 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -82,6 +82,7 @@
   - `app/src/main/java/io/legado/app/help/bubble/CommonPrefixProvider.kt`（223 行；符号 CommonPrefixProvider、PrefixEntry、DeicticPrefix、NotFoundReason）
   - `app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt`（171 行；13 个 @Test）
   - `app/src/test/java/io/legado/app/help/bubble/CommonPrefixProviderTest.kt`（167 行；10 个 @Test）
+- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：4 个
 - 结果态候选（14）：ArtifactTaxonomy / Mapped / Split / OutOfScope / Extension / Unmapped / Hit / Ambiguous / PrefixEntry / DeicticPrefix / Matched / Ambiguous / NotFound / InsufficientData
 - 判据（B 段逐条机械核，禁「我看过了」）：
@@ -105,6 +106,7 @@
   - `core/src/main/java/io/legado/app/core/compute/ChapterSplitContract.kt`（372 行；符号 ChapterSplitContract）
   - `app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt`（197 行；15 个 @Test）
   - `core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt`（187 行；14 个 @Test）
+- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：4 个
 - 结果态候选（14）：CitationField / ArtifactCitation / ArtifactCitationSource / ArtifactCitationLibrary / CitationDiff / Verified / Mismatch / MissingField / ChapterEntry / SplitProbe / Keep / MergeInto / SplitAt / Unresolvable
 - 判据（B 段逐条机械核，禁「我看过了」）：
@@ -126,6 +128,7 @@
 - 只读文件域（验收代理只读，禁写）：
   - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout、RelationNodeInput、RelationEdgeInput、RelationPoint）
   - `core/src/test/java/io/legado/app/core/globe/RelationForceLayoutTest.kt`（238 行；14 个 @Test）
+- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
 - 结果态候选（8）：RelationNodeInput / RelationEdgeInput / RelationPoint / RelationFrame / RelationForceConfig / Converged / StepLimit / Degraded
 - 判据（B 段逐条机械核，禁「我看过了」）：
@@ -147,6 +150,7 @@
 - 只读文件域（验收代理只读，禁写）：
   - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout、RelationNodeInput、RelationEdgeInput、RelationPoint）
   - `core/src/test/java/io/legado/app/core/globe/RelationForceLayoutTest.kt`（238 行；14 个 @Test）
+- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
 - 结果态候选（8）：RelationNodeInput / RelationEdgeInput / RelationPoint / RelationFrame / RelationForceConfig / Converged / StepLimit / Degraded
 - 判据（B 段逐条机械核，禁「我看过了」）：
@@ -168,6 +172,7 @@
 - 只读文件域（验收代理只读，禁写）：
   - `core/src/main/java/io/legado/app/core/globe/RelationForceLayout.kt`（373 行；符号 RelationForceLayout、RelationNodeInput、RelationEdgeInput、RelationPoint）
   - `core/src/test/java/io/legado/app/core/globe/RelationForceLayoutTest.kt`（238 行；14 个 @Test）
+- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
 - 结果态候选（8）：RelationNodeInput / RelationEdgeInput / RelationPoint / RelationFrame / RelationForceConfig / Converged / StepLimit / Degraded
 - 判据（B 段逐条机械核，禁「我看过了」）：
@@ -189,6 +194,7 @@
 - 只读文件域（验收代理只读，禁写）：
   - `core/src/main/java/io/legado/app/core/compute/ChapterPrefetchPolicy.kt`（247 行；符号 ChapterPrefetchPolicy）
   - `core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt`（182 行；16 个 @Test）
+- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：2 个
 - 结果态候选（7）：NetworkSnapshot / PrefetchInput / PrefetchNext / PrefetchAfter / Skip / InsufficientData / VerdictGate
 - 判据（B 段逐条机械核，禁「我看过了」）：
@@ -218,6 +224,7 @@
   - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
   - `core/src/test/java/io/legado/app/core/render/FrostedGlassContractTest.kt`（199 行；14 个 @Test）
   - `core/src/test/java/io/legado/app/core/render/InkBurstParticleSystemTest.kt`（240 行；15 个 @Test）
+- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：10 个
 - 结果态候选（39）：Unit / Fitted / Unbreakable / LineSlice / SqueezeRecord / Broken / Squeezed / InsufficientData / ReliefPeak / Sampled / OutOfBounds / EmptyField / InsufficientData / Built / Ok / InteractionSnapshot / Tap / LongPress / Expand / Collapse / DragStart / DragEnd / Cancel / RgbaColor / WarmGlow / FrostedParams / Resolved / Clamped / Unsupported / InsufficientData / TierProfile / InkBurstParticleSystem / Particle / InkBurstSpec / InkBurstConfig / ParticleSnapshot / InkBurstSnapshot / Advanced / Saturated
 - 判据（B 段逐条机械核，禁「我看过了」）：
@@ -247,6 +254,7 @@
   - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
   - `core/src/test/java/io/legado/app/core/render/FrostedGlassContractTest.kt`（199 行；14 个 @Test）
   - `core/src/test/java/io/legado/app/core/render/InkBurstParticleSystemTest.kt`（240 行；15 个 @Test）
+- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：10 个
 - 结果态候选（39）：Unit / Fitted / Unbreakable / LineSlice / SqueezeRecord / Broken / Squeezed / InsufficientData / ReliefPeak / Sampled / OutOfBounds / EmptyField / InsufficientData / Built / Ok / InteractionSnapshot / Tap / LongPress / Expand / Collapse / DragStart / DragEnd / Cancel / RgbaColor / WarmGlow / FrostedParams / Resolved / Clamped / Unsupported / InsufficientData / TierProfile / InkBurstParticleSystem / Particle / InkBurstSpec / InkBurstConfig / ParticleSnapshot / InkBurstSnapshot / Advanced / Saturated
 - 判据（B 段逐条机械核，禁「我看过了」）：
@@ -276,6 +284,37 @@
   - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
   - `core/src/test/java/io/legado/app/core/render/FrostedGlassContractTest.kt`（199 行；14 个 @Test）
   - `core/src/test/java/io/legado/app/core/render/InkBurstParticleSystemTest.kt`（240 行；15 个 @Test）
+- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
+- 同批它单文件（非本卡判据，勿据以判本单）：10 个
+- 结果态候选（39）：Unit / Fitted / Unbreakable / LineSlice / SqueezeRecord / Broken / Squeezed / InsufficientData / ReliefPeak / Sampled / OutOfBounds / EmptyField / InsufficientData / Built / Ok / InteractionSnapshot / Tap / LongPress / Expand / Collapse / DragStart / DragEnd / Cancel / RgbaColor / WarmGlow / FrostedParams / Resolved / Clamped / Unsupported / InsufficientData / TierProfile / InkBurstParticleSystem / Particle / InkBurstSpec / InkBurstConfig / ParticleSnapshot / InkBurstSnapshot / Advanced / Saturated
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 79
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `5a29c7e9` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W27 ｜ 配对写码：W27 墨爆粒子核
+
+- 卡号：`V-W27`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`5a29c7e9`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy、LineSlice、SqueezeKind、SqueezeRecord）
+  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak、TerrainSample、FieldBuildResult、DisplacementResult）
+  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract）
+  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract、FrostedGlassResolver）
+  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem、InkBurstSpec、InkBurstConfig、EvictionPolicy）
+  - `core/src/test/java/io/legado/app/core/compute/LineBreakPolicyTest.kt`（184 行；15 个 @Test）
+  - `core/src/test/java/io/legado/app/core/globe/TerrainElevationFieldTest.kt`（274 行；16 个 @Test）
+  - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
+  - `core/src/test/java/io/legado/app/core/render/FrostedGlassContractTest.kt`（199 行；14 个 @Test）
+  - `core/src/test/java/io/legado/app/core/render/InkBurstParticleSystemTest.kt`（240 行；15 个 @Test）
+- ⚠️ 本单名无法抽出 ASCII 域关键词，卡上文件来自整笔提交，B 段须先人工确认哪些属于本单再判
 - 同批它单文件（非本卡判据，勿据以判本单）：10 个
 - 结果态候选（39）：Unit / Fitted / Unbreakable / LineSlice / SqueezeRecord / Broken / Squeezed / InsufficientData / ReliefPeak / Sampled / OutOfBounds / EmptyField / InsufficientData / Built / Ok / InteractionSnapshot / Tap / LongPress / Expand / Collapse / DragStart / DragEnd / Cancel / RgbaColor / WarmGlow / FrostedParams / Resolved / Clamped / Unsupported / InsufficientData / TierProfile / InkBurstParticleSystem / Particle / InkBurstSpec / InkBurstConfig / ParticleSnapshot / InkBurstSnapshot / Advanced / Saturated
 - 判据（B 段逐条机械核，禁「我看过了」）：
