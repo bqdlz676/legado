@@ -382,12 +382,16 @@ def selftest():
     # FAIL 夹具：总账缺锚点列值、冲突缺裁决、缺项超期、否决串裸奔
     w("docs/规则总账.md", ledger_ok.replace("总纲:198", ""))
     w("docs/规则冲突清单.md", conflict_ok.replace("以后令为准", "待定"))
-    w("docs/台账-三件缺项.md", gap_ok.replace("2026-11-26", "2026-11-20"))
+    w("docs/台账-三件缺项.md", gap_ok.replace("2099-12-31", "2026-11-20"))  # 换真逾期日：须仍判 FAIL，防夹具改远期后逾期通路失灵
     w("docs/临时-裸奔.md", "# 留档\n进度只报三布尔含 APK。\n")
     # (c) 裸奔旧条文：引号外的「只许 3 槽」必须 FAIL，引述豁免不得放行。
     w("docs/自检-裸奔槽位.md", "进度只许 3 槽，两个写一个查。\n")
     # (d) 反后门夹具：旧串包在引号内但本行无位置回指词，仍必须 FAIL（不得"含引号就放过"）。
     w("docs/自检-引号无回指.md", "正文沿用「有无 APK」作为小节标题。\n")
+    # (g) 池语境豁免误放反例（Q-871）：含裸 WebView 但写的是真并发旧口径，必须 FAIL。
+    w("docs/自检-池豁免误放.md", "WebView 页面调度层：进度满编 3 槽，两个写一个查，这是现行并发口径。\n")
+    # (h) 池语境真例：WebView 对象池的「3 槽」不是并发口径，必须 PASS（整行跳过）。
+    w("docs/自检-池语境真例.md", "WebView 池上限 3，在飞 3 档与闲置 3 槽对齐，归还实例优先复用。\n")
     ok2, _, problems2, _ = run_checks(tmp)
     assert not ok2, "违规夹具应 FAIL，实际 PASS"
     fail_groups = [k for k, v in problems2.items() if v]
@@ -396,7 +400,11 @@ def selftest():
     e_hits = problems2["E否决串裸奔"]
     assert any("只许 3 槽" in h for h in e_hits), f"裸奔槽位夹具必须被 E 组抓到：{e_hits}"
     assert any("有无 APK" in h for h in e_hits), f"引号内无回指词的反后门夹具必须被抓到：{e_hits}"
-    print("[selftest] 回归 (c) 裸奔「只许 3 槽」FAIL 通路 OK；(d) 引号无回指词反后门 FAIL 通路 OK")
+    assert any("池豁免误放" in h for h in e_hits), f"池语境豁免不得放过含裸 WebView 的真旧口径：{e_hits}"
+    assert not any("池语境真例" in h for h in e_hits), f"WebView 对象池语境应整行豁免：{e_hits}"
+    assert any("G-01 已超期" in x for x in problems2["D缺项逾期"]), "逾期通路灵敏度丢失"
+    print("[selftest] 回归 (c) 裸奔「只许 3 槽」FAIL 通路 OK；(d) 引号无回指词反后门 FAIL 通路 OK；"
+          "(g) 池豁免误放 FAIL 通路 OK；(h) 池语境真例 PASS 通路 OK；(i) 真逾期 FAIL 通路 OK")
 
     import shutil
     shutil.rmtree(tmp)
