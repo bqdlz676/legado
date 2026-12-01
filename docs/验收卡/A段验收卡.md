@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：22 张卡（台账 22 行，0 行无有效 commit 跳过）
+统计：23 张卡（台账 23 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -535,6 +535,30 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `e567e338` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W40 ｜ 配对写码：W40 竖排翻页动画
+
+- 卡号：`V-W40`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`5ed4aedb`
+- 域：`core/render`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/render/PageTurnMotionContract.kt`（450 行；符号 PageTurnMotionContract@23、PageTurnMotionResolver@411）
+  - `core/src/test/java/io/legado/app/core/render/PageTurnMotionContractTest.kt`（265 行；17 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - Compose 绘制（掀角 / 卷轴 / 翻纸视觉、墨爆粒子衔接）与手势采集接线另单；本内核只出相位 / 进度 / 速度决策数据，不出坐标、不出绘制对象。
+  - 弹簧刚度 / 阻尼比默认值未接设计 token；默认剖面（刚度 220、阻尼比 0.75）为测试口径，机型档位映射与 token 取值得接线层按端口灌入。
+  - 过阻尼支在 ζ 远大于 1 时的整定时长未做帧预算校核；帧率掉线下的抽帧 / 插值策略归视觉层另单。
+- 结果态候选（8）：SpringParams / MotionFrame / Advanced / Settled / Rebounded / Rejected / SpringState / PageTurnMotionResolver
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 17
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `5ed4aedb` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
