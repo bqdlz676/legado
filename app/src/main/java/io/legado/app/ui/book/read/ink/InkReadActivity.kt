@@ -539,7 +539,11 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     override fun openReaderSheet(request: ReaderDetailRequest) {
         // 入口闸 / 快照采集 / 覆盖层挂载全部收口在 [ReaderSheetHost]；本回调只做转发，
         // 不在 Activity 内复制状态与窗口逻辑。
-        readerSheetHost.open(request)
+        // bookId 兜底注入（Q-843）：四个点字入口分散在页面渲染域 ContentTextView，本回调是
+        // 全仓唯一收口点；在收口点按当前书 bookUrl 补注入，避免逐个改入口四处重复、也不越界
+        // 触碰页面渲染域。注入纯规则在文件内 [withBookIdFallback]，纯 JVM 可测、不持宿主。
+        val bookUrl = ReadBook.book?.bookUrl
+        readerSheetHost.open(withBookIdFallback(request, bookUrl))
     }
 
     companion object {
@@ -549,4 +553,26 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         /** 编辑面板 savedInstanceState 前缀，隔离宿主其它状态键。 */
         private const val STATE_EDIT_PANEL = "inkContentEdit"
     }
+}
+
+/**
+ * bookId 兜底注入纯规则（Q-843；纯 JVM 可测，签名不持 Activity / Context / 任何 Android 类型）。
+ *
+ * 〔为什么收口在转发点而非四个入口〕
+ * 点字请求由页面渲染域 `ContentTextView` 四处构造（YEAR / PERSON / PLACE / CHAR），
+ * 逐个填 `bookId` 既扩面又会与页面渲染域冲突；`openReaderSheet` 是这些入口抛向宿主的
+ * 唯一收口回调，在此一处补注入即覆盖全部入口，渲染域代码零改动。
+ *
+ * 〔规则〕
+ * 1. 当前书 `bookUrl` 非空、请求 `bookId` 为 null 或纯空白 → 用 bookUrl 覆盖；
+ * 2. 请求 `bookId` 已有非空值 → 原样保留，不覆盖；
+ * 3. `bookUrl` 为 null 或纯空白 → 请求原样转发，`bookId` 保持原值（含 null），不写入空串。
+ */
+internal fun withBookIdFallback(
+    request: ReaderDetailRequest,
+    bookUrl: String?,
+): ReaderDetailRequest {
+    val currentUrl = bookUrl?.takeIf { it.isNotBlank() } ?: return request
+    if (!request.bookId.isNullOrBlank()) return request
+    return request.copy(bookId = currentUrl)
 }
