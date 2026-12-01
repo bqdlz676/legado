@@ -86,6 +86,12 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     private var editRestoredWithDraft = false
 
     /**
+     * 点字详情半屏宿主接线件（B1；Q-832 抽出同目录 [ReaderSheetHost]）：覆盖层挂载 /
+     * 开合闸 / 只读快照收口在该件内；状态持有者纯层不持 Activity，摘层收口见 [ReaderSheetHost.release]。
+     */
+    private val readerSheetHost = ReaderSheetHost(this)
+
+    /**
      * MEDIA_BUTTON 广播接收器（交接清单 #11 遗留：新壳此前未订阅媒体键）。
      * 耳机线控 / 蓝牙遥控的上一曲 / 下一曲在此翻页，播放暂停键交朗读切换；
      * 键码 → 命令的纯解析规则在 [InkPageKeys]，本接收器只取 KeyEvent 转发。
@@ -233,6 +239,10 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
             if (BaseReadAloudService.isRun) ReadAloud.pause(this) else ReadAloud.play(this)
         }
 
+        // 点字详情半屏覆盖层挂独立 ComposeView：InkHalfSheet 以 dialog 模式起独立窗口，
+        // 宿主阅读页不被重排 / 重算 layout（切片-11 §5.4）；幂等只挂一次。
+        readerSheetHost.attachReaderSheetOverlay()
+
         // 返回键 / 系统手势返回统一出口：层级裁决全部在 controller.handleBack()，
         // 与手势路由 GestureRouter.onBack 走同一函数；Activity 只按裁决结果做副作用
         // （暂停提示 / 退出回书架），不在此复制气泡 / 朗读 / 偏好判定。
@@ -335,6 +345,9 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     }
 
     override fun onDestroy() {
+        // 摘详情半屏覆盖层：移除 Window 内 ComposeView 并收口状态持有者，避免 Window / View 泄漏；
+        // 摘层细节与幂等口径见 [ReaderSheetHost.release]。
+        readerSheetHost.release()
         syncDialog?.dismiss()
         syncDialog = null
         ReadBook.unregister(readCallback)
@@ -518,7 +531,11 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
 
     override fun onHighlightRuleClick(ruleId: Long, x: Float, y: Float) = Unit
 
-    override fun openReaderSheet(request: ReaderDetailRequest) = Unit
+    override fun openReaderSheet(request: ReaderDetailRequest) {
+        // 入口闸 / 快照采集 / 覆盖层挂载全部收口在 [ReaderSheetHost]；本回调只做转发，
+        // 不在 Activity 内复制状态与窗口逻辑。
+        readerSheetHost.open(request)
+    }
 
     companion object {
         /** 纯文本模式偏好键，与旧 ContentEditDialog 同键，老用户设置不丢。 */
