@@ -136,6 +136,26 @@ def audit(root_override=None):
             src = open(os.path.join(root, gpath), encoding='utf-8', errors='ignore').read()
             if 'selftest' not in src:
                 fails.append(f'M6 闸不可自测 {gpath}（登记为 blocking 但无 --selftest）')
+    # M7 违规未闭环：台账里每行违规的「处置」必须同时有状态词与可复跑证据。
+    # 为什么：违规登记最容易被写成"已纠正"三个字然后没人复核，等于没改。
+    # 适用条件：docs/台账-主控违规.md 存在且含违规行时；证据词认"复跑/PASS/提交号"。
+    viol = read('docs/台账-主控违规.md', root)
+    if viol and not root_override:
+        state_word = re.compile(r'已纠正|已入队|待裁')
+        evidence = re.compile(r'复跑|PASS|\b[0-9a-f]{7,8}\b')
+        for line in viol.splitlines():
+            if not line.startswith('| 2026') and not line.startswith('|　'):
+                continue
+            cells = [c.strip() for c in line.strip().strip('|').split('|')]
+            if len(cells) < 6:
+                fails.append(f'M7 违规行缺列（须 6 列：时间/主控/形态/次数/锚点/处置）→ {cells[:2]}')
+                continue
+            fix = cells[5]
+            if not state_word.search(fix):
+                fails.append(f'M7 违规未给状态词 {cells[0]} → 处置={fix[:30]}')
+            elif not evidence.search(fix):
+                fails.append(f'M7 违规有状态无整改证据 {cells[0]} → 处置缺"复跑/提交号/PASS"')
+
     return fails, warns
 
 
