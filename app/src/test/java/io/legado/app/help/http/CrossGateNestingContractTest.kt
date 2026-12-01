@@ -1,6 +1,7 @@
 package io.legado.app.help.http
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -139,14 +140,26 @@ class CrossGateNestingContractTest {
             ajaxBody.contains("forbidBackstageNestingIfForegroundBound()"),
         )
 
-        // 守卫锚点：前台闸暴露在飞计数；谓词为「已绑前台桥 且 仍持牌」合取，文本入锁；两闸 Semaphore 显式 fair = true。
+        // 守卫锚点：前台闸暴露在飞计数；谓词为「已绑前台桥 且 仍持牌」合取，文本入锁。
         assertTrue("foreground gate must expose heldCount anchor", foregroundGate.contains("heldCount"))
         assertTrue(
             "foreground gate predicate must be conjunction foregroundBridgeBound && heldCount > 0",
             foregroundGate.contains("foregroundBridgeBound && heldCount > 0"),
         )
-        assertTrue("foreground gate semaphore must be fair", foregroundGate.contains("fair = true"))
-        assertTrue("backstage gate semaphore must be fair", backstageGate.contains("fair = true"))
+
+        // 原锁：两闸 Semaphore 显式 fair = true（声明 FIFO 公平排队）。
+        // 失效因：kotlinx-coroutines 1.11.0 的 Semaphore 公开构造形参表只有 permits，不存在 fair 形参
+        // （CI 报 No parameter with name 'fair'）；旧断言锁的是一个不存在的 API 形参，生产码已删该实参。
+        // 现锁：两闸各自独立持有一份 Semaphore，许可数对齐池预算常量 CACHED_WEB_VIEW_MAX_NUM
+        // （有界、不无限放行）；每闸仅声明一份许可实例；公平性交运行时默认，不再声明不存在的形参。
+        // 反向回归锁：源码不得再出现 fair = 实参，防止有人按旧记忆把不存在的形参加回来。
+        val permitsDecl = "private val permits = Semaphore(WebViewPool.CACHED_WEB_VIEW_MAX_NUM)"
+        assertTrue("foreground gate holds its own bounded semaphore", foregroundGate.contains(permitsDecl))
+        assertTrue("backstage gate holds its own bounded semaphore", backstageGate.contains(permitsDecl))
+        assertEquals(1, foregroundGate.lines().count { it.contains("Semaphore(") })
+        assertEquals(1, backstageGate.lines().count { it.contains("Semaphore(") })
+        assertFalse("nonexistent fair constructor argument must not return", foregroundGate.contains("fair = "))
+        assertFalse("nonexistent fair constructor argument must not return", backstageGate.contains("fair = "))
 
         // 弹窗展示期置桥绑定态、teardown 复位。
         val dialog = readSource(DIALOG).joinToString("\n")

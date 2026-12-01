@@ -187,8 +187,12 @@ class HighlightRuleImportTest {
             base.indexOf("map[\"type\"] == HighlightRuleFile.TYPE") <
                 base.indexOf("map.containsKey(\"pattern\")")
         )
-        assertTrue(file.contains("\"highlightRule\" -> showImportHighlightRuleDialog(it.second, true)"))
-        assertTrue(online.contains("\"highlightRule\" -> showImportHighlightRuleDialog(it.second, true)"))
+        // 原锁：两条宿主路由直接调旧弹窗扩展方法 showImportHighlightRuleDialog(it.second, true)。
+        // 失效因：C5 Compose 重写后宿主统一走私有 showDialog(DialogFragment) 包装，旧扩展方法不再被路由调用。
+        // 现锁：两条宿主仍把 "highlightRule" 类型分流到 ImportHighlightRuleDialog 实例（经 showDialog 包装）。
+        val highlightRoute = "\"highlightRule\" -> showDialog(ImportHighlightRuleDialog(it.second, true))"
+        assertTrue(file.contains(highlightRoute))
+        assertTrue(online.contains(highlightRoute))
     }
 
     @Test
