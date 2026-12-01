@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：16 张卡（台账 16 行，0 行无有效 commit 跳过）
+统计：17 张卡（台账 17 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -397,6 +397,30 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `23b03952` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W33 ｜ 配对写码：W33 竖排分页预算
+
+- 卡号：`V-W33`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`3b820d0b`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/VerticalPaginationBudget.kt`（321 行；符号 VerticalPaginationBudget、VerticalPageSpec、VerticalPaginationResult）
+  - `core/src/test/java/io/legado/app/core/compute/VerticalPaginationBudgetTest.kt`（175 行；16 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 与 W14 竖排标点衔接点：悬挂 / 压缩省下的格数应由 `VerticalPunctuationPolicy.plan` 产出的 `CharDecision.Suspended`（`inlineCells=0`）与 `Compres…
+  - 渲染接线另单：列序（右起左行）、插图绕排与图旁注、注音小字位、每列每字 x/y 坐标与测量缓存、挤压后行距实际取值、悬挂偏移量，均归分页引擎·竖排模式接线层；本件只出格数与切点决策，不出坐标、不出视觉样式。
+  - 阈值口径待 B 段回源：`REF_BODY_FONT_SIZE_PX=18`、`MIN_LINE_SPACING_RATIO=0.85` 为核心默认档；规格切片-09 给的是 18sp、行距 1.8×，sp→px 换算与生产行距档位由…
+- 结果态候选（5）：VerticalPageSpec / Paged / Squeezed / Unresolvable / InsufficientData
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `3b820d0b` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
