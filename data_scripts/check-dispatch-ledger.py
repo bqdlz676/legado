@@ -131,7 +131,11 @@ def main() -> int:
         if '（预定）' in line:
             continue
         for rel in re.findall(r'docs/[^\s|），]+?\.md', line):
-            if not os.path.isfile(os.path.join(os.path.dirname(LEDGER), '..', rel)):
+            base = os.path.join(os.path.dirname(LEDGER), '..')
+            # 归档口径：docs/归档-治理/<name> 与 docs/<name> 视为同一份留档（2026-12-01 批量归档后
+            # 台账路径仍是历史事实，不篡改；只让判据认归档落点）。
+            archived = os.path.join(base, 'docs', '归档-治理', os.path.basename(rel))
+            if not (os.path.isfile(os.path.join(base, rel)) or os.path.isfile(archived)):
                 phantom.append(rel)
     if phantom:
         fails.append('台账点名 %d 个不存在的报告路径：%s' % (len(phantom), '、'.join(sorted(set(phantom))[:5])))
