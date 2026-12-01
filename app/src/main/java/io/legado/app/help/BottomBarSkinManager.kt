@@ -7,6 +7,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.StateListDrawable
 import io.legado.app.constant.EventBus
 import io.legado.app.constant.PreferKey
+import io.legado.app.core.port.ClockPort
 import io.legado.app.utils.SvgUtils
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.postEvent
@@ -30,6 +31,9 @@ object BottomBarSkinManager {
     private const val MAX_SOURCE_DIMENSION = 8192
     private const val MAX_SOURCE_PIXELS = 32L * 1024 * 1024
     private const val STORED_ICON_SIZE = 512
+
+    // 时间敏感点：遗留皮肤会话目录清理截止线的基准时刻；纯文件系统清理、不入库，测试可注入固定时钟核对会话存活口径。
+    private val clock: ClockPort = SystemClockPort
 
     private val rootDir: File by lazy {
         File(appCtx.filesDir, "bottomBarSkins").apply {
@@ -278,7 +282,8 @@ object BottomBarSkinManager {
     }
 
     private fun cleanupStaleDirectories(root: File) {
-        val cutoff = System.currentTimeMillis() - SESSION_MAX_AGE_MILLIS
+        // 时间敏感点：当前时刻减会话最大存活常量作为过期目录删除截止线；比较方向 < 不改，常量 SESSION_MAX_AGE_MILLIS 不改。
+        val cutoff = clock.nowMillis() - SESSION_MAX_AGE_MILLIS
         root.listFiles { file -> file.isDirectory && file.lastModified() < cutoff }
             ?.forEach(File::deleteRecursively)
     }

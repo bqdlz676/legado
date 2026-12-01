@@ -8,6 +8,8 @@ import android.view.ViewGroup
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import io.legado.app.core.port.ClockPort
+import io.legado.app.help.SystemClockPort
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.rss.read.VisibleWebView
 import io.legado.app.utils.setDarkeningAllowed
@@ -39,6 +41,9 @@ object WebViewPool {
         CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     }
     private var cleanupJob: Job? = null
+
+    // 时间敏感点：回收入池时刻 / 唯一 id 毫秒段 / 空闲清理基准三处共用；内存态池、不入库，测试可注入固定时钟核对闲置超时口径。
+    private val clock: ClockPort = SystemClockPort
 
     // 获取一个WebView
     @Synchronized
@@ -124,7 +129,8 @@ object WebViewPool {
                             webview.onPause()
                         }
                         pooledWebView.isInUse = false
-                        pooledWebView.lastUseTime = System.currentTimeMillis()
+                        // 时间敏感点：回收入池时刻写入内存态 lastUseTime，供清理基准比较；不入库，时钟可注入。
+                        pooledWebView.lastUseTime = clock.nowMillis()
                         idlePool.push(pooledWebView)
                     }
                 }
@@ -140,7 +146,8 @@ object WebViewPool {
     }
 
     private fun generateId(): String {
-        return "web_${System.currentTimeMillis()}_${Random.nextLong()}"
+        // 时间敏感点：唯一 id 的毫秒段；唯一性由毫秒段 + Random.nextLong() 双保险，随机数与文件名格式不改。
+        return "web_${clock.nowMillis()}_${Random.nextLong()}"
     }
 
     // 初始化
@@ -168,7 +175,8 @@ object WebViewPool {
         cleanupJob = cleanupScope.launch {
             while (true) {
                 delay(30_000) // 每30秒执行一次清理
-                val now = System.currentTimeMillis()
+                // 时间敏感点：空闲 WebView 清理基准时刻；清理周期 delay(30_000) 与超时常量不改，比较方向 > 不改。
+                val now = clock.nowMillis()
                 val toRemove = mutableListOf<PooledWebView>()
                 var shouldCancel = false
                 synchronized(this@WebViewPool) {

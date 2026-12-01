@@ -3,9 +3,11 @@ package io.legado.app.help.audio
 import androidx.annotation.WorkerThread
 import androidx.core.net.toUri
 import io.legado.app.constant.AppLog
+import io.legado.app.core.port.ClockPort
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookSource
+import io.legado.app.help.SystemClockPort
 import io.legado.app.model.AudioCacheKey
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.model.webBook.WebBook
@@ -42,6 +44,9 @@ object AudioCacheManager {
     private const val COMPLETE_SUFFIX = ".complete"
     private const val STALE_PARTIAL_AGE_MILLIS = 60 * 60 * 1000L
     private val chapterLocks = Array(16) { Mutex() }
+
+    // 时间敏感点：未提交分片清理截止线的基准时刻；纯本地文件清理、不入库，测试可注入固定时钟核对陈旧口径。
+    private val clock: ClockPort = SystemClockPort
 
     @WorkerThread
     fun isCacheDirAvailable(treeUri: String?): Boolean {
@@ -301,7 +306,8 @@ object AudioCacheManager {
 
     private fun cleanupUncommittedFiles(folder: FileDoc, key: AudioCacheKey) {
         val files = folder.list() ?: return
-        val staleBefore = System.currentTimeMillis() - STALE_PARTIAL_AGE_MILLIS
+        // 时间敏感点：当前时刻减陈旧年龄常量作为未提交分片删除截止线，仅按文件 lastModified() 比较；常量 STALE_PARTIAL_AGE_MILLIS 与比较口径不改。
+        val staleBefore = clock.nowMillis() - STALE_PARTIAL_AGE_MILLIS
         val completeNames = files.asSequence()
             .filter { !it.isDir && it.name.endsWith(COMPLETE_SUFFIX) }
             .map { it.name.removeSuffix(COMPLETE_SUFFIX) }
