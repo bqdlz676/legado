@@ -25,36 +25,27 @@ interface BattleOutcomeSummaryContract {
      * @param sideId 阵营标识；空白串落 InsufficientData
      * @param sideName 可读名（仅描述回源，不参与裁决）
      * @param strengthBefore 结算前可战规模；必须 ≥ 0
-     * @param strengthAfter 结算后可战规模；必须 ≥ 0 且不得大于 before（负伤亡拒绝）
+     * @param strengthAfter 结算后可战规模；≥ 0 且不得大于 before（负伤亡拒绝）
      * @param supplyBefore 结算前补给存量；必须 ≥ 0
      * @param supplyAfter 结算后补给存量；必须 ≥ 0
      * @param unit 计量单位标识（人 / 队 / 日）；空白或与基准不一致落数据不足，不做换算
      */
     data class SideTurnSnapshot(
-        val sideId: String,
-        val sideName: String,
-        val strengthBefore: Double,
-        val strengthAfter: Double,
-        val supplyBefore: Double,
-        val supplyAfter: Double,
-        val unit: String,
+        val sideId: String, val sideName: String,
+        val strengthBefore: Double, val strengthAfter: Double,
+        val supplyBefore: Double, val supplyAfter: Double, val unit: String,
     )
 
     /**
-     * 城池易手记录：不可变。
+     * 城池易手记录：不可变。[fromSideId] / [toSideId] 为 null 表示无主 / 撤离后空城。
      *
      * @param cityId 城池标识；空白串落 InsufficientData
      * @param cityName 可读名（仅描述回源）
-     * @param fromSideId 易手前归属；null = 无主
-     * @param toSideId 易手后归属；null = 撤离后空城
      * @param turn 易手回合号；回源核对用
      */
     data class CityChange(
-        val cityId: String,
-        val cityName: String,
-        val fromSideId: String?,
-        val toSideId: String?,
-        val turn: Int,
+        val cityId: String, val cityName: String,
+        val fromSideId: String?, val toSideId: String?, val turn: Int,
     )
 
     /**
@@ -73,21 +64,18 @@ interface BattleOutcomeSummaryContract {
     )
 
     /**
-     * 单阵营伤亡史实区间（闭区间 [minLoss, maxLoss]，同单位）。
+     * 单阵营伤亡史实区间（闭区间 [minLoss, maxLoss]，同单位）；下界 > 上界落 InsufficientData。
      *
      * @param sideId 对照阵营标识；推演未出现按零损耗记账并出偏差条目
      * @param minLoss 史实损耗下界（含）；必须 ≥ 0 且 ≤ [maxLoss]
-     * @param maxLoss 史实损耗上界（含）；倒挂落 InsufficientData
+     * @param maxLoss 史实损耗上界（含）
      */
     data class CasualtyBaseline(
-        val sideId: String,
-        val minLoss: Double,
-        val maxLoss: Double,
+        val sideId: String, val minLoss: Double, val maxLoss: Double,
     )
 
     /**
-     * 史实基准：不可变；缺失维度以 null / 空表表示，不补默认值；基准整体缺位落
-     * [BattleOutcomeResult.Partial]，不做偏差比对。
+     * 史实基准：不可变；缺失维度以 null / 空表表示，不补默认值；整体缺位落 Partial。
      *
      * @param expectedWinnerSideId 史实胜方；null = 不做胜败颠倒比对
      * @param expectedLoserSideId 史实败方；null = 不做胜败颠倒比对
@@ -97,24 +85,20 @@ interface BattleOutcomeSummaryContract {
      * @param unit 基准计量单位；与推演单位不一致落 InsufficientData
      */
     data class HistoricalBaseline(
-        val expectedWinnerSideId: String?,
-        val expectedLoserSideId: String?,
+        val expectedWinnerSideId: String?, val expectedLoserSideId: String?,
         val casualtyIntervals: List<CasualtyBaseline>,
         val expectedCityHoldings: Map<String, String?>,
-        val expectedObjectiveAchieved: Boolean?,
-        val unit: String,
+        val expectedObjectiveAchieved: Boolean?, val unit: String,
     )
 
     /**
      * 汇总战果：不可变纯数据；供战报卡与偏差比对消费，不持有运行时状态。
      *
      * @param turnCount 纳入汇总的回合事件条数
-     * @param firstTurn 首个回合号
-     * @param lastTurn 末个回合号
+     * @param firstTurn 首个回合号；[lastTurn] 末个回合号
      * @param durationTurns 持续回合数（末 - 首 + 1），供战报「历时 N 回合」
      * @param sideLosses 各阵营累计兵力损耗（before - after 逐回合求和）
-     * @param sideSupplyLeft 各阵营末回合补给余量
-     * @param sideNames 阵营标识 → 可读名
+     * @param sideSupplyLeft 各阵营末回合补给余量；[sideNames] 标识 → 可读名
      * @param cityChanges 按回合顺序展开的易手全表
      * @param finalHoldings 终局归属：cityId → 末态归属（null = 空城）
      * @param repeatedTradeCityIds 反复易手的城池标识（相邻两次归属不同即记一次）
@@ -123,19 +107,14 @@ interface BattleOutcomeSummaryContract {
      * @param loserSideId 推演败方（末态兵力严格最低）；平局 / 单方会战为 null
      */
     data class BattleSummary(
-        val turnCount: Int,
-        val firstTurn: Int,
-        val lastTurn: Int,
+        val turnCount: Int, val firstTurn: Int, val lastTurn: Int,
         val durationTurns: Int,
-        val sideLosses: Map<String, Double>,
-        val sideSupplyLeft: Map<String, Double>,
-        val sideNames: Map<String, String>,
-        val cityChanges: List<CityChange>,
+        val sideLosses: Map<String, Double>, val sideSupplyLeft: Map<String, Double>,
+        val sideNames: Map<String, String>, val cityChanges: List<CityChange>,
         val finalHoldings: Map<String, String?>,
         val repeatedTradeCityIds: List<String>,
         val objectiveAchieved: Boolean?,
-        val winnerSideId: String?,
-        val loserSideId: String?,
+        val winnerSideId: String?, val loserSideId: String?,
     )
 
     /** 偏差类别封闭枚举：伤亡超界 / 偏低 / 城池归属 / 反复易手 / 目标达成不符。 */
@@ -174,46 +153,31 @@ interface BattleOutcomeSummaryContract {
     /**
      * 单条史实偏差：类别 + 等级 + 目标标识 + 中文描述；列表按类别 / 标识确定性排序。
      *
-     * @param category 偏差类别
-     * @param level 偏差等级
-     * @param targetId 对照对象标识（阵营 / 城池）
+     * @param category 偏差类别；[level] 偏差等级；[targetId] 对照对象标识（阵营 / 城池）
      * @param description 中文短句，可直接进战报卡偏差栏
      */
     data class Deviation(
-        val category: DeviationCategory,
-        val level: DeviationLevel,
-        val targetId: String,
-        val description: String,
+        val category: DeviationCategory, val level: DeviationLevel,
+        val targetId: String, val description: String,
     )
 
     /**
-     * 四态封闭结论：汇总 / 部分汇总 / 硬冲突 / 数据不足，互斥，禁 null 兜底。
+     * 四态封闭结论：汇总 / 部分汇总 / 硬冲突 / 数据不足，互斥，禁 null 兜底；
      * 上层按 sealed 分支逐态接战，不得把任一态解释为「与史实吻合」。
      */
     sealed interface BattleOutcomeResult {
 
         /** 汇总完成：回合与基准齐备且无硬冲突；空偏差表即全程吻合。 */
-        data class Summarized(
-            val summary: BattleSummary,
-            val deviations: List<Deviation>,
-        ) : BattleOutcomeResult
+        data class Summarized(val summary: BattleSummary, val deviations: List<Deviation>) : BattleOutcomeResult
 
         /** 部分汇总：缺回合或缺基准；[missing] 逐项列明缺什么，[reason] 说明口径。 */
-        data class Partial(
-            val summary: BattleSummary,
-            val missing: List<String>,
-            val reason: String,
-        ) : BattleOutcomeResult
+        data class Partial(val summary: BattleSummary, val missing: List<String>, val reason: String) : BattleOutcomeResult
 
         /** 硬冲突：与史实硬口径相悖（如胜败颠倒）；[reasons] 逐条写明，不再分级。 */
-        data class Contradicted(
-            val reasons: List<String>,
-        ) : BattleOutcomeResult
+        data class Contradicted(val reasons: List<String>) : BattleOutcomeResult
 
         /** 数据不足：非法 / 缺位输入；上层走待补数据 / 重判分支，不得解释为「战局平稳」。 */
-        data class InsufficientData(
-            val reason: String,
-        ) : BattleOutcomeResult
+        data class InsufficientData(val reason: String) : BattleOutcomeResult
     }
 
     /** 判定规则口径（纯函数，阈值常量单一来源，供单测逐例核对）。 */
@@ -549,7 +513,6 @@ interface BattleOutcomeSummaryContract {
                     }
 
                     // 落区间内：吻合，不出条目。
-                    else -> Unit
                 }
             }
 
