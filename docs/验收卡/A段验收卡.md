@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：27 张卡（台账 27 行，0 行无有效 commit 跳过）
+统计：28 张卡（台账 28 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -654,6 +654,30 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `3e0a23f7` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W45 ｜ 配对写码：W45 绢帛纹理平铺
+
+- 卡号：`V-W45`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`9440af5b`
+- 域：`core/render`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/render/SilkTextureContract.kt`（420 行；符号 SilkTextureContract@23、SilkTextureResolver@396）
+  - `core/src/test/java/io/legado/app/core/render/SilkTextureContractTest.kt`（232 行；18 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 3. 本报告：`docs/写码-绢帛底纹-20261201.md`（仅 §交付 / §自检 / §未验证项与交接 三节）。
+  - Canvas 平铺绘制另单：本内核不含任何着色、位图、墨色与辉光；`Speckle` 相对坐标与比例仅供上层摆放，上屏绘制、资源位图生成与平铺消费归渲染接线单。
+  - 坐标系语义未定：`Speckle.x/y` 为单元内 [0,1) 相对比例，物理像素换算与朝向由接线层约定，内核不解释坐标方向。
+- 结果态候选（8）：SilkTile / Speckle / InkNoiseProfile / Resolved / Clamped / Unsupported / InsufficientData / TierProfile
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 18
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `9440af5b` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
