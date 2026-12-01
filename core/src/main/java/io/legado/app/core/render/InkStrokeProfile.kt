@@ -8,38 +8,26 @@ import kotlin.math.min
 /**
  * 墨线笔锋几何内核（纯 JVM，零视觉依赖）。
  *
- * 归属理由：一笔手写感的几何推演——沿路径采样点算笔宽剖面（起笔按压力爬升、
- * 行笔按速度收窄、收笔出锋衰减）、转折处圆角与顿笔加粗、按种子确定性抖动微扰坐标、
- * 尾端收束成尖——全部只吃 Double 标量与二维坐标；上不上屏、用什么墨色与辉光描边、
- * 动画接线一律不在本文件（Canvas 描边与动画另单）。core 侧不 import `android.*` 与
- * `io.legado.app.ui.*`，可被纯 JVM 单测逐点钉死。
+ * 归属理由：一笔手写感的几何推演——笔宽剖面（起笔压力爬升 / 行笔速度收窄 / 收笔出锋衰减）、
+ * 转折顿笔加粗、种子确定性抖动、尾端收束成尖——只吃 Double 标量与二维坐标；上不上屏、
+ * 墨色辉光描边、动画接线一律不在本文件（Canvas 描边与动画另单）。core 侧不 import
+ * `android.*` 与 `io.legado.app.ui.*`，可被纯 JVM 单测逐点钉死。
  *
- * 〔规格依据〕`docs/落文-设计规格.md` §7.4 笔锋：
- *  - 有压感：`线宽 = base × (0.3 + pressure × 0.7)`；
- *  - 无压感：按速度反推，快扫飞白、缓行顿笔：`w = base × (0.5 + 0.5 / (1 + speed × 0.3))`。
- * 压感 / 时间戳由上层 Bridge 注入，内核不读平台事件。
+ * 规格依据 `docs/落文-设计规格.md` §7.4：有压感 `线宽 = base × (0.3 + pressure × 0.7)`；
+ * 无压感 `w = base × (0.5 + 0.5 / (1 + speed × 0.3))`。压感 / 时间戳由上层 Bridge 注入。
  *
- * 边界口径（对齐 core 纯净约定：禁 null 兜底、禁裸抛，非法输入进 sealed 结果）：
- *  - 空路径 / 非有限坐标 / 基准宽度 ≤0 / 总长度为零 / 采样上限配置非法 →
- *    [InkStrokeProfileResult.Rejected]，带原因码；
- *  - 单点路径：无对偶方向可算法向与笔锋 → [InkStrokeProfileResult.InsufficientData]；
- *  - 采样数超上限：均匀抽稀保留首尾端点 → [InkStrokeProfileResult.Smoothed]，
- *    如实上报原始点数与保留点数，不静默丢弃；
- *  - 正常推演 → [InkStrokeProfileResult.Sampled]。
- *
- * 确定性：全程不持 `kotlin.random.Random` / `java.util.Random`；抖动坐标由构造种子
- * 驱动的堆内 xorshift 序列派生，同一种子两次跑逐点快照一致。
+ * 边界口径（禁 null 兜底、禁裸抛，非法输入进 sealed 结果）：空路径 / 非有限 / 基准宽 ≤0 /
+ * 总长度为零 / 采样上限非法 → [InkStrokeProfileResult.Rejected]；单点 →
+ * [InkStrokeProfileResult.InsufficientData]；采样超上限抽稀 → [InkStrokeProfileResult.Smoothed]；
+ * 正常推演 → [InkStrokeProfileResult.Sampled]。确定性：抖动由种子驱动 xorshift 序列派生，
+ * 同种子逐点复现。
  */
 object InkStrokeProfile {
 
-    /**
-     * 推演一笔的笔锋剖面。输入列表不可变，结果为纯数据快照序列（逐采样点位置 / 法向 /
-     * 宽度 + 分段折线）。
-     *
+    /** 推演一笔剖面；输入不可变，输出逐点位置 / 法向 / 宽度 + 分段折线只读快照。
      * @param points 路径采样点序列；压感与时间戳可逐点缺省（null 走对应兜底模型）。
      * @param seed 抖动种子；同种子复现，异种子发散。
-     * @param config 笔宽剖面参数与阈值集中配置；默认值见 [InkStrokeProfileConfig]。
-     */
+     * @param config 笔宽剖面参数与阈值集中配置；默认值见 [InkStrokeProfileConfig]。 */
     fun profile(
         points: List<StrokePointInput>,
         seed: Long,
@@ -49,19 +37,15 @@ object InkStrokeProfile {
         if (points.isEmpty()) {
             return InkStrokeProfileResult.Rejected(RejectionReason.EMPTY_PATH)
         }
-
         // ② 基准宽度 ≤0 或非有限：笔宽剖面无合法尺度，先于坐标判定拒入。
         if (!config.baseWidth.isFinite() || config.baseWidth <= 0.0) {
             return InkStrokeProfileResult.Rejected(RejectionReason.BASE_WIDTH_NON_POSITIVE)
         }
-
         // ③ 采样上限 <2：抽稀后无法成段，属于配置错误，显式拒入。
         if (config.maxSampleCount < 2) {
             return InkStrokeProfileResult.Rejected(RejectionReason.SAMPLE_LIMIT_INVALID)
         }
-
-        // ④ 非有限坐标 / 压感 / 时间戳：NaN / ±Infinity 会沿长度、速度、宽度链污染整笔，
-        //    入口即拒，不进推演。
+        // ④ 非有限坐标 / 压感 / 时间戳：NaN / ±Infinity 会沿长度、速度、宽度链污染整笔，入口即拒。
         if (points.any {
                 !it.x.isFinite() || !it.y.isFinite() ||
                     (it.pressure != null && !it.pressure.isFinite()) ||
@@ -70,29 +54,24 @@ object InkStrokeProfile {
         ) {
             return InkStrokeProfileResult.Rejected(RejectionReason.NON_FINITE_INPUT)
         }
-
         // ⑤ 单点：无对偶方向可算法向、切线与起收笔剖面，显式数据不足态，不兜底成线段。
         if (points.size == 1) {
             return InkStrokeProfileResult.InsufficientData(InsufficientReason.SINGLE_POINT)
         }
-
-        // ⑥ 总长度为零：相邻点全部重合，路径退化成一个点；零长度段无法定义速度与法向。
+        // ⑥ 总长度为零：相邻点全部重合，路径退化成点；零长度段无法定义速度与法向。
         val rawLengths = segmentLengths(points, config.zeroLengthEps)
         val totalLength = rawLengths.sum()
         if (totalLength <= config.zeroLengthEps) {
             return InkStrokeProfileResult.Rejected(RejectionReason.ZERO_LENGTH_PATH)
         }
-
         // ⑦ 采样过密：均匀抽稀到上限并强制保留首尾端点（起收笔剖面依赖端点不丢）；
-        //    抽稀是显式策略，不是尾部静默丢弃，原始 / 保留点数随 Smoothed 上报。
+        //    抽稀是显式策略不是尾部静默丢弃，原始 / 保留点数随 Smoothed 上报。
         val originalCount = points.size
         val kept = if (originalCount > config.maxSampleCount) {
             decimate(points, config.maxSampleCount)
         } else {
             points
         }
-        val keptCount = kept.size
-
         val profile = buildProfile(kept, totalLength, seed, config)
 
         return if (originalCount > config.maxSampleCount) {
@@ -100,14 +79,12 @@ object InkStrokeProfile {
                 profile = profile,
                 reason = SmoothReason.OVERSAMPLED_DECIMATED,
                 originalCount = originalCount,
-                keptCount = keptCount,
+                keptCount = kept.size,
             )
         } else {
             InkStrokeProfileResult.Sampled(profile)
         }
     }
-
-    // ─────────────────────────── 几何推演 ───────────────────────────
 
     /** 合成只读剖面：弧长 → 切线 / 法向 → 速度 → 笔宽剖面 → 种子抖动 → 分段折线。 */
     private fun buildProfile(
@@ -119,10 +96,9 @@ object InkStrokeProfile {
         val n = points.size
         val lengths = segmentLengths(points, config.zeroLengthEps)
         val cumArc = cumulativeArc(lengths, totalLength)
-
         val tangents = tangents(points)
         val speeds = speeds(points, lengths)
-        val cornerMask = cornerMask(points, tangents, config.cornerAngleRadians)
+        val cornerMask = cornerMask(tangents, config.cornerAngleRadians)
 
         val rng = DeterministicRng(seed)
         val amp = config.jitterAmplitudeRatio * config.baseWidth
@@ -134,24 +110,20 @@ object InkStrokeProfile {
             val tangent = tangents[i]
             val normal = normalOf(tangent)
 
-            val rawWidth = rawWidth(p, speeds[i], config)
-            var width = applyOnset(rawWidth, arcRatio, config)
+            var width = applyOnset(rawWidth(p, speeds[i], config), arcRatio, config)
             width = applyRelease(width, arcRatio, config)
             width = applyCornerBoost(width, cornerMask, i, config)
-            // 笔宽必须保持正值：尾锋收束到 tipWidthRatio 比例即止，不允许出现 0 / 负宽。
+            // 笔宽恒正：尾锋收束到 tipWidthRatio 比例即止，不允许出现 0 / 负宽。
             width = width.coerceAtLeast(config.tipWidthRatio * config.baseWidth)
 
-            // 抖动沿切线 / 法向两个正交方向各叠加一份确定性微扰；振幅按基准宽度比例给，
+            // 抖动沿切线 / 法向两正交方向各叠一份确定性微扰；振幅按基准宽度比例给，
             // 宽笔抖得略多、细笔抖得略少，避免细锋被抖断。
             val jitterT = (rng.nextUnit() * 2.0 - 1.0) * amp
             val jitterN = (rng.nextUnit() * 2.0 - 1.0) * amp
-            val jitteredX = p.x + tangent.tx * jitterT + normal.nx * jitterN
-            val jitteredY = p.y + tangent.ty * jitterT + normal.ny * jitterN
-
             profilePoints.add(
                 StrokeProfilePoint(
-                    x = jitteredX,
-                    y = jitteredY,
+                    x = p.x + tangent.tx * jitterT + normal.nx * jitterN,
+                    y = p.y + tangent.ty * jitterT + normal.ny * jitterN,
                     tangentX = tangent.tx,
                     tangentY = tangent.ty,
                     normalX = normal.nx,
@@ -165,20 +137,9 @@ object InkStrokeProfile {
 
         val segments = ArrayList<StrokeProfileSegment>(n - 1)
         for (i in 0 until n - 1) {
-            segments.add(
-                StrokeProfileSegment(
-                    startIndex = i,
-                    endIndex = i + 1,
-                    length = lengths[i],
-                )
-            )
+            segments.add(StrokeProfileSegment(startIndex = i, endIndex = i + 1, length = lengths[i]))
         }
-
-        return InkStrokeProfile(
-            points = profilePoints,
-            segments = segments,
-            totalLength = totalLength,
-        )
+        return InkStrokeProfile(points = profilePoints, segments = segments, totalLength = totalLength)
     }
 
     /** 逐段长度；零长度段记 0，总长度判定在上游统一做，段内不静默合并重合点。 */
@@ -203,7 +164,7 @@ object InkStrokeProfile {
         return out
     }
 
-    /** 逐点单位切线：内部点用中心差分，端点用唯一邻段；零向量退化为 +x 方向。 */
+    /** 逐点单位切线：内部点中心差分，端点用唯一邻段；零向量退化为 +x 方向。 */
     private fun tangents(points: List<StrokePointInput>): List<UnitDir> {
         val n = points.size
         val out = ArrayList<UnitDir>(n)
@@ -225,7 +186,7 @@ object InkStrokeProfile {
         return out
     }
 
-    /** 逐点速度（坐标单位 / 秒）：段速度 = 段长 / 时间差；时间戳缺省或倒挂时按参考步长反推。 */
+    /** 逐点速度（坐标单位 / 秒）：段速度 = 段长 / 时间差；时间戳缺省或倒挂按参考步长反推。 */
     private fun speeds(points: List<StrokePointInput>, lengths: List<Double>): List<Double> {
         val n = points.size
         val segSpeed = ArrayList<Double>(max(0, n - 1))
@@ -253,20 +214,15 @@ object InkStrokeProfile {
         return out
     }
 
-    /** 转折掩码：内部点入 / 出切线夹角 ≥ 阈值记为顿笔转折点；邻位点记半强过渡位。 */
-    private fun cornerMask(
-        points: List<StrokePointInput>,
-        tangents: List<UnitDir>,
-        cornerAngleRadians: Double,
-    ): List<CornerSlot> {
-        val n = points.size
+    /** 转折掩码：内部点入 / 出切线夹角 ≥ 阈值记转折点；邻位点记半强过渡位。 */
+    private fun cornerMask(tangents: List<UnitDir>, cornerAngleRadians: Double): List<CornerSlot> {
+        val n = tangents.size
         val strong = BooleanArray(n)
         for (i in 1 until n - 1) {
             val a = tangents[i - 1]
             val b = tangents[i]
             val cosAngle = (a.tx * b.tx + a.ty * b.ty).coerceIn(-1.0, 1.0)
-            val angle = acos(cosAngle)
-            strong[i] = angle >= cornerAngleRadians
+            strong[i] = acos(cosAngle) >= cornerAngleRadians
         }
         val out = ArrayList<CornerSlot>(n)
         for (i in 0 until n) {
@@ -278,8 +234,6 @@ object InkStrokeProfile {
         }
         return out
     }
-
-    // ─────────────────────────── 笔宽剖面 ───────────────────────────
 
     /** 行笔基础宽：有点位压感走压感模型，否则走速度反推模型（对齐规格 §7.4 两条公式）。 */
     private fun rawWidth(p: StrokePointInput, speed: Double, config: InkStrokeProfileConfig): Double {
@@ -314,15 +268,13 @@ object InkStrokeProfile {
         mask: List<CornerSlot>,
         index: Int,
         config: InkStrokeProfileConfig,
-    ): Double {
-        return when (mask[index]) {
-            CornerSlot.STRONG -> width * config.cornerBoost
-            CornerSlot.NEIGHBOR -> width * (1.0 + (config.cornerBoost - 1.0) * NEIGHBOR_BOOST_RATIO)
-            CornerSlot.NONE -> width
-        }
+    ): Double = when (mask[index]) {
+        CornerSlot.STRONG -> width * config.cornerBoost
+        CornerSlot.NEIGHBOR -> width * (1.0 + (config.cornerBoost - 1.0) * NEIGHBOR_BOOST_RATIO)
+        CornerSlot.NONE -> width
     }
 
-    /** 回显给上层的档位：有压感回显归一化压感；无压感回显速度反向档位 ∈ [0,1]，供墨色 / 飞白使用。 */
+    /** 回显档位：有压感回显归一化压感；无压感回显速度反向档位 ∈ [0,1]，供墨色 / 飞白分层。 */
     private fun pressureRatio(p: StrokePointInput, speed: Double, config: InkStrokeProfileConfig): Double {
         val pressure = p.pressure
         if (pressure != null) return pressure.coerceIn(0.0, 1.0)
@@ -336,8 +288,7 @@ object InkStrokeProfile {
         val step = (n - 1).toDouble() / (cap - 1)
         val out = ArrayList<StrokePointInput>(cap)
         for (k in 0 until cap) {
-            val idx = min(n - 1, (k * step).toInt())
-            out.add(input[idx])
+            out.add(input[min(n - 1, (k * step).toInt())])
         }
         return out
     }
@@ -352,7 +303,7 @@ object InkStrokeProfile {
     private data class UnitDir(val tx: Double, val ty: Double) {
         fun normalized(): UnitDir {
             val len = hypot(tx, ty)
-            if (len <= 1e-12) return UnitDir(1.0, 0.0)
+            if (len <= ZERO_VECTOR_EPS) return UnitDir(1.0, 0.0)
             return UnitDir(tx / len, ty / len)
         }
     }
@@ -383,25 +334,21 @@ object InkStrokeProfile {
     private companion object {
         /** 参考时间步（秒）：时间戳缺省 / 倒挂时按 60fps 等步长反推速度，测试不绑真实帧率。 */
         const val REFERENCE_DT: Double = 1.0 / 60.0
-
         /** 起笔爬升段宽度下限占满宽比例；起步不贴零，避免起笔成针尖断点。 */
         const val ONSET_FLOOR: Double = 0.35
-
-        /** 邻位顿笔加粗占满倍率的比例；半强过渡避免转折两侧宽度跳变。 */
+        /** 邻位顿笔加粗占满倍率比例；半强过渡避免转折两侧宽度跳变。 */
         const val NEIGHBOR_BOOST_RATIO: Double = 0.5
-
+        /** 零向量判定阈值：分量平方和小于此值按零向量处理，避开浮点噪声误判。 */
+        const val ZERO_VECTOR_EPS: Double = 1e-12
         const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
         const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
     }
 }
 
 /**
- * 一笔路径的采样点输入（不可变；内核坐标系单位由接线层约定，内核不解释像素 / 逻辑单位）。
- *
- * @param x 点 x 坐标。
- * @param y 点 y 坐标。
+ * 一笔路径采样点输入（不可变；坐标系单位由接线层约定，内核不解释像素 / 逻辑单位）。
  * @param pressure 压感 ∈ [0,1]；null 表示无压感笔（手指 / 鼠标），该点走速度反推模型。
- * @param elapsedSeconds 相对起笔时刻的时间戳（秒）；null 表示无时间戳，速度按参考步长反推。
+ * @param elapsedSeconds 相对起笔时刻时间戳（秒）；null 表示无时间戳，速度按参考步长反推。
  */
 data class StrokePointInput(
     val x: Double,
@@ -411,15 +358,7 @@ data class StrokePointInput(
 )
 
 /**
- * 剖面上单个采样点的只读快照：位置（已叠确定性抖动）/ 单位切线 / 单位法向 / 全宽笔宽。
- *
- * @param x 抖动后 x 坐标。
- * @param y 抖动后 y 坐标。
- * @param tangentX 单位切线 x 分量（路径走向）。
- * @param tangentY 单位切线 y 分量。
- * @param normalX 单位法向 x 分量（切线逆时针 90°）。
- * @param normalY 单位法向 y 分量。
- * @param width 全宽笔宽（直径语义，半宽由绘制层自取）；恒 > 0。
+ * 剖面上单个采样点只读快照：位置（已叠确定性抖动）/ 单位切线 / 单位法向 / 全宽笔宽。
  * @param pressureRatio 归一化档位回显：压感值或速度反向档位 ∈ [0,1]，供墨色 / 飞白分层。
  * @param arcRatio 累计弧长比例 ∈ [0,1]，供上层按位置做墨色渐变。
  */
@@ -435,13 +374,7 @@ data class StrokeProfilePoint(
     val arcRatio: Double,
 )
 
-/**
- * 剖面上相邻两点构成的分段折线；下标回指 [InkStrokeProfile.points]，长度为抖动前几何长度。
- *
- * @param startIndex 起点下标。
- * @param endIndex 终点下标（恒为 startIndex + 1）。
- * @param length 段长（坐标单位）。
- */
+/** 分段折线：下标回指 [InkStrokeProfile.points]，长度为抖动前几何长度。 */
 data class StrokeProfileSegment(
     val startIndex: Int,
     val endIndex: Int,
@@ -456,8 +389,7 @@ data class InkStrokeProfile(
 )
 
 /**
- * 笔锋参数与阈值集中配置。阈值 / 系数全部钉在这一处，函数体内不散落魔法数；
- * 调参只动本类，不碰剖面推演逻辑。
+ * 笔锋参数与阈值集中配置；阈值 / 系数钉在这一处，函数体内不散落魔法数，调参只动本类。
  */
 data class InkStrokeProfileConfig(
     /** 基准笔宽（直径语义）；必须 > 0，否则整笔拒入。 */
@@ -499,15 +431,13 @@ data class InkStrokeProfileConfig(
     }
 }
 
-/**
- * 单名推演结果（sealed）：四种出口一一对应一条边界分支，禁 null、禁裸抛。
- */
+/** 单名推演结果（sealed）：四种出口一一对应一条边界分支，禁 null、禁裸抛。 */
 sealed class InkStrokeProfileResult {
 
     /** 正常推演：采样数未超上限，附只读剖面。 */
     data class Sampled(val profile: InkStrokeProfile) : InkStrokeProfileResult()
 
-    /** 采样过密已抽稀：附抽稀后剖面，reason 说明抽稀策略，原始 / 保留点数如实上报。 */
+    /** 采样过密已抽稀：附抽稀后剖面，reason 说明策略，原始 / 保留点数如实上报。 */
     data class Smoothed(
         val profile: InkStrokeProfile,
         val reason: SmoothReason,
