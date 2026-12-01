@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：47 张卡（台账 47 行，0 行无有效 commit 跳过）
+统计：48 张卡（台账 48 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -1120,6 +1120,29 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `24c37b5f` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W62 ｜ 配对写码：W62 断句与韵律标注
+
+- 卡号：`V-W62`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`a3dbf2d7`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/ProsodySentenceSplitter.kt`（506 行；符号 ProsodySentenceSplitter@27、ProsoLevel@412、ProsoSource@418、UnresolvedKind@421）
+  - `core/src/test/java/io/legado/app/core/compute/ProsodySentenceSplitterTest.kt`（183 行；16 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 渲染高亮接线另单：本件只出断点层级、配对区间与韵簇决策；停顿宽度、墨色、韵律高亮、
+  - 句读符号补绘归渲染接线层，本件不出坐标、不出视觉样式。
+- 结果态候选（8）：Clause / ProsoMark / CoupletPair / RhymeFinal / RhymeCluster / UnresolvedUnit / Split / PartialSplit
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `a3dbf2d7` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
