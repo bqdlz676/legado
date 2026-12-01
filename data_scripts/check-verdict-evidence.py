@@ -70,7 +70,7 @@ RUN_RE = re.compile(r'(?<![0-9])(\d{10,})(?![0-9])')
 # 不匹配散文里的编号枚举（「1. 2. 3.」）与正文顺带提及的 D-/Q- 编号，避免把推理段落
 # 误判成待销项判据（误报边界见模块 docstring）。
 CRITERION_RE = re.compile(r'判据\s*\d+|P\d{2}|^\s*\|[^|]*[CDQ]-\d+|^\s*#{1,4}\s*判据')
-INDEX_ROOTS = ['docs', 'data_scripts', 'app/src', 'screenshot/src', 'modules', '.github/workflows']
+INDEX_ROOTS = ['docs', 'data_scripts', 'app/src', 'core/src', 'screenshot/src', 'modules', '.github/workflows']
 
 
 # ---------- 台账解析 ----------
