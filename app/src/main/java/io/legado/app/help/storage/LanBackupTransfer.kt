@@ -41,7 +41,9 @@ internal const val LAN_BACKUP_MAX_ENTRIES = 10_000
 private const val CONNECT_TIMEOUT_MS = 15_000
 private const val READ_TIMEOUT_MS = 60_000
 private const val MIN_FREE_SPACE_BYTES = 32L * 1024L * 1024L
-private const val CLOCK_SKEW_MS = 5 * 60_000L
+// 为什么放开为 internal 而不是 public：测试要用同一容差构造过期边界，硬编码会让测试与实现
+// 各写一份 5 分钟，改动时静默脱钩；internal 只对本模块测试可见，不扩外部 API 面。
+internal const val CLOCK_SKEW_MS = 5 * 60_000L
 private const val AES_TRANSFORMATION = "AES/GCM/NoPadding"
 private val HEX_PATTERN = Regex("^[0-9a-f]+$")
 
