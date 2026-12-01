@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：44 张卡（台账 44 行，0 行无有效 commit 跳过）
+统计：45 张卡（台账 45 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -1051,6 +1051,28 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `16fbc866` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W64 ｜ 配对写码：W64 引文出处校核
+
+- 卡号：`V-W64`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`2bc4621f`
+- 域：`help/artifact`
+- 只读文件域（验收代理只读，禁写）：
+  - `app/src/main/java/io/legado/app/help/artifact/QuotationProvenance.kt`（319 行；符号 ProvenanceQuery@41、ProvenanceSource@59、MatchedSpan@74、VariantCharDiff@86）
+  - `app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt`（268 行；14 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 出处卡 UI 接线另单：本层未接任何界面 / 视图模型；`Ambiguous` 并列清单如何在出处卡上展示、`Variant` 异文如何逐字高亮，交后续接线片。
+- 结果态候选（8）：ProvenanceQuery / ProvenanceSource / MatchedSpan / VariantCharDiff / Verified / Variant / Ambiguous / NotFound
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 14
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `2bc4621f` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
