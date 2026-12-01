@@ -111,6 +111,14 @@ def main():
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     bad = scan()
+    # 锚点过期判据（2026-12-01 补）：marker 写死历史主控 id 时，换棒后行为面永远扫不到本棒，
+    # 门禁变成摆设。判据：marker 指向的 agent 在工作区没有轨迹 → FAIL，逼换棒第一件事改锚点。
+    aid_marker, _off = read_marker()
+    if aid_marker and not any(
+            tj.parts[-3] == aid_marker for tj in TRAJ_ROOT.glob('*/agents/*/system/trajectory.jsonl')):
+        print('NO-WAIT-RULE: FAIL（锚点过期：docs/.no-wait-since 指向 %s，工作区内无该 agent 轨迹；'
+              '换棒开工必须把 marker 改写为「当前主控 id:起始行偏移」）' % aid_marker)
+        return 1
     hits = behavior_hits()
     if hits:
         print('NO-WAIT-RULE: FAIL（marker 之后主控真实 wait_agent 调用 %d 次，调度层仍在空等）' % len(hits))
