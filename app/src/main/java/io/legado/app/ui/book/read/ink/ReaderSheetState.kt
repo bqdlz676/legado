@@ -159,13 +159,37 @@ class ReaderSheetState(
      *    §5.4 一字不差比对，不重采弹起前快照。
      * 5. 本类不持有滚动位移字段（阅读滚动 / 选中 / 下划线归宿主），无位移字段需归零；
      *    内容从顶部重新开始由覆盖层按新请求重组列表实现。
+     * 6. 同人判重（Q-837）：[next] 与当前在场请求指向同一人物时直接 return，不替换负载、
+     *    不重组合；只有切到另一个人物才走下方替换链路。
      */
     fun switchPerson(next: ReaderDetailRequest) {
         // 闸：非 OPEN 在场可见态一律早退；isOpen 覆盖 REMOVED / 已关，isExiting 覆盖离场动画中。
         if (!isOpen || isExiting) return
+        // Q-837 同人判重：当前在场请求与 next 指向同一人物时直接 return，不替换保留负载、
+        // 不触发覆盖层列表重组与滚动复位。为什么判重：用户在「同名的其他 N 人」/ 同场名单里
+        // 连点同一行时，未经判重会连续替换为同一请求，每次替换都让列表重组合、滚动回顶，
+        // 属无效抖动；换人（不同主键）路径不受此闸影响。
+        val current = request
+        if (current != null && isSamePerson(current, next)) return
         // 复用离场闸在场登记入口：阶段已是 OPEN，enterOpen 幂等回落 OPEN，只替换保留负载、不触发阶段迁移。
         exitGate.open(next)
         this.request = next
+    }
+
+    /**
+     * Q-837 同人判重辅助：优先比对档案稳定主键 [ReaderDetailRequest.personId]；两侧主键
+     * 都为空（未解析到档案、装配层只传称呼 [ReaderDetailRequest.token]）时，退回比对
+     * [ReaderDetailRequest.token] 且 [ReaderDetailRequest.kind] 相同。
+     *
+     * 为什么不只用 token：同名消歧失败 / 别名撞称时，两个不同人物可能共用同一称呼；只比
+     * token 会把「切到另一个同名的人」误判为同人而拒收。任一侧带主键而另一侧不带，身份
+     * 不能互相确认，按不同人处理，走既有替换链路。
+     */
+    private fun isSamePerson(a: ReaderDetailRequest, b: ReaderDetailRequest): Boolean {
+        val pidA = a.personId?.takeIf { it.isNotBlank() }
+        val pidB = b.personId?.takeIf { it.isNotBlank() }
+        if (pidA != null || pidB != null) return pidA != null && pidA == pidB
+        return a.kind == b.kind && a.token == b.token
     }
 
     /**
