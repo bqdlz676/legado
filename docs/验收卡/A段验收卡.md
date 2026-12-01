@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：9 张卡（台账 9 行，0 行无有效 commit 跳过）
+统计：12 张卡（台账 12 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -197,6 +197,93 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `04cf5db7` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W28 ｜ 配对写码：W28 地形隆起高度场
+
+- 卡号：`V-W28`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`5a29c7e9`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy、LineSlice、SqueezeKind、SqueezeRecord）
+  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak、TerrainSample、FieldBuildResult、DisplacementResult）
+  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract）
+  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract、FrostedGlassResolver）
+  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem、InkBurstSpec、InkBurstConfig、EvictionPolicy）
+  - `core/src/test/java/io/legado/app/core/compute/LineBreakPolicyTest.kt`（184 行；15 个 @Test）
+  - `core/src/test/java/io/legado/app/core/globe/TerrainElevationFieldTest.kt`（274 行；16 个 @Test）
+  - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
+  - `core/src/test/java/io/legado/app/core/render/FrostedGlassContractTest.kt`（199 行；14 个 @Test）
+  - `core/src/test/java/io/legado/app/core/render/InkBurstParticleSystemTest.kt`（240 行；15 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：10 个
+- 结果态候选（39）：Unit / Fitted / Unbreakable / LineSlice / SqueezeRecord / Broken / Squeezed / InsufficientData / ReliefPeak / Sampled / OutOfBounds / EmptyField / InsufficientData / Built / Ok / InteractionSnapshot / Tap / LongPress / Expand / Collapse / DragStart / DragEnd / Cancel / RgbaColor / WarmGlow / FrostedParams / Resolved / Clamped / Unsupported / InsufficientData / TierProfile / InkBurstParticleSystem / Particle / InkBurstSpec / InkBurstConfig / ParticleSnapshot / InkBurstSnapshot / Advanced / Saturated
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 79
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `5a29c7e9` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W29 ｜ 配对写码：W29 横排断行禁则
+
+- 卡号：`V-W29`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`5a29c7e9`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy、LineSlice、SqueezeKind、SqueezeRecord）
+  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak、TerrainSample、FieldBuildResult、DisplacementResult）
+  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract）
+  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract、FrostedGlassResolver）
+  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem、InkBurstSpec、InkBurstConfig、EvictionPolicy）
+  - `core/src/test/java/io/legado/app/core/compute/LineBreakPolicyTest.kt`（184 行；15 个 @Test）
+  - `core/src/test/java/io/legado/app/core/globe/TerrainElevationFieldTest.kt`（274 行；16 个 @Test）
+  - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
+  - `core/src/test/java/io/legado/app/core/render/FrostedGlassContractTest.kt`（199 行；14 个 @Test）
+  - `core/src/test/java/io/legado/app/core/render/InkBurstParticleSystemTest.kt`（240 行；15 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：10 个
+- 结果态候选（39）：Unit / Fitted / Unbreakable / LineSlice / SqueezeRecord / Broken / Squeezed / InsufficientData / ReliefPeak / Sampled / OutOfBounds / EmptyField / InsufficientData / Built / Ok / InteractionSnapshot / Tap / LongPress / Expand / Collapse / DragStart / DragEnd / Cancel / RgbaColor / WarmGlow / FrostedParams / Resolved / Clamped / Unsupported / InsufficientData / TierProfile / InkBurstParticleSystem / Particle / InkBurstSpec / InkBurstConfig / ParticleSnapshot / InkBurstSnapshot / Advanced / Saturated
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 79
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `5a29c7e9` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W31 ｜ 配对写码：W31 磨砂层合成
+
+- 卡号：`V-W31`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`5a29c7e9`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/LineBreakPolicy.kt`（511 行；符号 LineBreakPolicy、LineSlice、SqueezeKind、SqueezeRecord）
+  - `core/src/main/java/io/legado/app/core/globe/TerrainElevationField.kt`（415 行；符号 ReliefPeak、TerrainSample、FieldBuildResult、DisplacementResult）
+  - `core/src/main/java/io/legado/app/core/host/interact/CardInteractionContract.kt`（423 行；符号 CardInteractionContract）
+  - `core/src/main/java/io/legado/app/core/render/FrostedGlassContract.kt`（375 行；符号 FrostedGlassContract、FrostedGlassResolver）
+  - `core/src/main/java/io/legado/app/core/render/InkBurstParticleSystem.kt`（431 行；符号 InkBurstParticleSystem、InkBurstSpec、InkBurstConfig、EvictionPolicy）
+  - `core/src/test/java/io/legado/app/core/compute/LineBreakPolicyTest.kt`（184 行；15 个 @Test）
+  - `core/src/test/java/io/legado/app/core/globe/TerrainElevationFieldTest.kt`（274 行；16 个 @Test）
+  - `core/src/test/java/io/legado/app/core/host/interact/CardInteractionContractTest.kt`（305 行；19 个 @Test）
+  - `core/src/test/java/io/legado/app/core/render/FrostedGlassContractTest.kt`（199 行；14 个 @Test）
+  - `core/src/test/java/io/legado/app/core/render/InkBurstParticleSystemTest.kt`（240 行；15 个 @Test）
+- 同批它单文件（非本卡判据，勿据以判本单）：10 个
+- 结果态候选（39）：Unit / Fitted / Unbreakable / LineSlice / SqueezeRecord / Broken / Squeezed / InsufficientData / ReliefPeak / Sampled / OutOfBounds / EmptyField / InsufficientData / Built / Ok / InteractionSnapshot / Tap / LongPress / Expand / Collapse / DragStart / DragEnd / Cancel / RgbaColor / WarmGlow / FrostedParams / Resolved / Clamped / Unsupported / InsufficientData / TierProfile / InkBurstParticleSystem / Particle / InkBurstSpec / InkBurstConfig / ParticleSnapshot / InkBurstSnapshot / Advanced / Saturated
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 79
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `5a29c7e9` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—

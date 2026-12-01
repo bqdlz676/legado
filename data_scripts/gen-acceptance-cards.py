@@ -126,8 +126,9 @@ def stat(path):
     txt = open(p, encoding="utf-8").read()
     loc = txt.count("\n") + 1
     tests = txt.count("@Test")
-    android = "import android." in txt
-    ui = "import io.legado.app.ui." in txt
+    # 只认真正的 import 行：KDoc 里写「禁 import android.」不算违例（曾误判过一次）
+    android = re.search(r"(?m)^\s*import\s+android\.", txt) is not None
+    ui = re.search(r"(?m)^\s*import\s+io\.legado\.app\.ui\.", txt) is not None
     return loc, tests, android, ui
 
 
