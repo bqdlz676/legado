@@ -1,6 +1,7 @@
 package io.legado.app.help.storage
 
 import com.google.gson.JsonParser
+import io.legado.app.core.port.ClockPort
 import io.legado.app.utils.GSON
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -45,6 +46,39 @@ class LanBackupTransferTest {
                 now = 1_000,
             ).isFailure
         )
+    }
+
+    @Test
+    fun `expiry verdict reproduces under injected fixed clock`() {
+        val fixedMillis = 1_700_000_000_000L
+        val clock = FixedClock(fixedMillis)
+        // 会话截止时刻已落在负向时钟偏斜容差之外：固定时钟下重复两次判定一致，
+        // 不随真实系统时钟漂移而翻成通过；断言消息锁死为过期文案。
+        val expired = validDescriptor(expiresAt = fixedMillis - CLOCK_SKEW_MS - 1)
+        repeat(2) {
+            val verdict = LanBackupTransfer.validateDescriptor(expired, now = clock.nowMillis())
+            assertTrue(verdict.isFailure)
+            assertEquals("传输会话已过期", verdict.exceptionOrNull()?.message)
+        }
+        // 同一固定时钟下，落在有效期窗口内的描述符校验通过，正反两侧口径成对锁定。
+        val fresh = validDescriptor(expiresAt = fixedMillis)
+        assertTrue(LanBackupTransfer.validateDescriptor(fresh, now = clock.nowMillis()).isSuccess)
+    }
+
+    @Test
+    fun `clock offset does not change decoded descriptor`() {
+        val baseMillis = 1_700_000_000_000L
+        val clockA = FixedClock(baseMillis)
+        val clockB = FixedClock(baseMillis + 10_000)
+        val descriptor = validDescriptor(expiresAt = baseMillis)
+        val json = GSON.toJson(descriptor)
+        // 两个相差 10 秒的时钟取时下，解码出的描述符逐字段相等；时钟偏移只影响有效期
+        // 窗口判定，不改写 / 重排任何描述符字段。
+        val decodedA = LanBackupTransfer.decodeDescriptor(json, now = clockA.nowMillis()).getOrThrow()
+        val decodedB = LanBackupTransfer.decodeDescriptor(json, now = clockB.nowMillis()).getOrThrow()
+        assertEquals(descriptor, decodedA)
+        assertEquals(descriptor, decodedB)
+        assertEquals(decodedA, decodedB)
     }
 
     @Test
@@ -235,6 +269,24 @@ class LanBackupTransferTest {
         } finally {
             directory.deleteRecursively()
         }
+    }
+
+    /** 合成合法描述符：字段全为 ASCII / 十六进制样例，不引用任何语料种子条目。 */
+    private fun validDescriptor(expiresAt: Long) = LanBackupDescriptor(
+        hosts = listOf("192.168.1.2"),
+        port = 12345,
+        token = "01".repeat(16),
+        key = "02".repeat(32),
+        iv = "03".repeat(12),
+        size = 17,
+        sha256 = "04".repeat(32),
+        deviceName = "test",
+        expiresAt = expiresAt,
+    )
+
+    /** 测试缝 Fake：在内存固定一个 epoch 毫秒，重复调用不推进（口径同 RestoreClockTest）。 */
+    private class FixedClock(private val millis: Long) : ClockPort {
+        override fun nowMillis(): Long = millis
     }
 
     private fun projectSource(pathInApp: String): String =

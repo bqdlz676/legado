@@ -95,7 +95,8 @@ internal object LanBackupTransfer {
     private val secureRandom = SecureRandom()
 
     // 时钟端口：本 object 内内存态会话取时统一经此端口；生产默认实现直走平台系统时钟，
-    // 返回 epoch 毫秒，与被收敛前的直调逐毫秒等价。
+    // 返回 epoch 毫秒，与被收敛前的直调逐毫秒等价。会话签发、服务端过期判定、
+    // 描述符解码 / 校验的默认 `now` 均从本端口取，固定时钟下两侧口径一致。
     private val clock: ClockPort = SystemClockPort
 
     fun prepare(
@@ -189,17 +190,20 @@ internal object LanBackupTransfer {
         }
     }
 
+    // 时间敏感点：二维码描述符解码时的会话有效期判定；默认 `now` 由本 object 同一 clock 取时，
+    // 不再直调系统时钟；调用点可显式传 `now` 走固定时钟单测接缝，比较方向 / 窗口常量不改。
     fun decodeDescriptor(
         text: String,
-        now: Long = System.currentTimeMillis(),
+        now: Long = clock.nowMillis(),
     ): Result<LanBackupDescriptor> = runCatching {
         val descriptor = GSON.fromJsonObject<LanBackupDescriptor>(text).getOrThrow()
         validateDescriptor(descriptor, now).getOrThrow()
     }
 
+    // 时间敏感点：描述符有效期上下界校验；默认 `now` 同源 clock；纯校验不做日期格式化 / 时区换算。
     fun validateDescriptor(
         descriptor: LanBackupDescriptor,
-        now: Long = System.currentTimeMillis(),
+        now: Long = clock.nowMillis(),
     ): Result<LanBackupDescriptor> = runCatching {
         require(descriptor.protocol == LAN_BACKUP_PROTOCOL) { "不是阅读局域网备份" }
         require(descriptor.version == LAN_BACKUP_VERSION) { "不支持的局域网备份版本" }
