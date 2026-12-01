@@ -35,7 +35,8 @@ object WebViewPool {
     private var needInitialize = true
     // Q-848：容量固定 3。池只承担闲置实例复用缓存，不是并发额度（在用实例由 acquire 按需新建、不受此上限约束）；
     // 与 threadCount 解耦，避免低线程数下缓存槽被压到 1 造成频繁新建/销毁；旧下限 5 不再保留。
-    private const val CACHED_WEB_VIEW_MAX_NUM = 3
+    // Q-851：可见性提为 internal，后台抓取在飞并发闸 BackstageScrapeGate 复用本常量做额度对齐，不另开魔数。
+    internal const val CACHED_WEB_VIEW_MAX_NUM = 3
     private const val IDLE_TIME_OUT: Long = 5 * 60 * 1000 // 闲置5分钟后销毁
     private const val IDLE_TIME_OUT_LAST: Long = 30 * 60 * 1000 // 最后一个闲置30分钟后销毁
     private val cleanupScope by lazy {

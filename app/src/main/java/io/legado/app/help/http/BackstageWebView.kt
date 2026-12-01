@@ -72,34 +72,37 @@ class BackstageWebView(
     private var pooledWebView: PooledWebView? = null
 
     suspend fun getStrResponse(): StrResponse = withTimeout(timeout ?: 60000L) {
-        suspendCancellableCoroutine { block ->
-            block.invokeOnCancellation {
-                runOnUI {
-                    destroy()
+        // Q-851：后台抓取在飞并发闸；许可不足在此排队等位，异常/取消由闸的 finally 归还许可。
+        BackstageScrapeGate.withScrapePermit {
+            suspendCancellableCoroutine { block ->
+                block.invokeOnCancellation {
+                    runOnUI {
+                        destroy()
+                    }
                 }
-            }
-            runOnUI {
-                if (!block.isActive) return@runOnUI
-                callback = object : Callback() {
-                    override fun onResult(response: StrResponse) {
-                        if (block.isActive) {
-                            block.resume(response)
+                runOnUI {
+                    if (!block.isActive) return@runOnUI
+                    callback = object : Callback() {
+                        override fun onResult(response: StrResponse) {
+                            if (block.isActive) {
+                                block.resume(response)
+                            }
+                        }
+
+                        override fun onError(error: Throwable) {
+                            if (block.isActive)
+                                block.resumeWithException(error)
                         }
                     }
-
-                    override fun onError(error: Throwable) {
-                        if (block.isActive)
-                            block.resumeWithException(error)
+                    if (javaScript == null && delayTime == 0L) {
+                        delayTime = 900L
                     }
-                }
-                if (javaScript == null && delayTime == 0L) {
-                    delayTime = 900L
-                }
-                try {
-                    load(block.context)
-                } catch (error: Throwable) {
-                    callback?.onError(error)
-                    destroy()
+                    try {
+                        load(block.context)
+                    } catch (error: Throwable) {
+                        callback?.onError(error)
+                        destroy()
+                    }
                 }
             }
         }
