@@ -11,7 +11,7 @@ package io.legado.app.core.port
  * 标记（是否可被其他应用读取由生产实现层策略决定）。
  *
  * 边界：只承载纯文本，不承载富文本 / 图片 / 粘板项；读不到返回 `null`；写空串视为
- * 清空，不抛异常。零 `android.*` 依赖。
+ * 清空，不抛异常。零平台包依赖（不引用任何平台 / ui 包）。
  */
 interface ClipboardPort {
 

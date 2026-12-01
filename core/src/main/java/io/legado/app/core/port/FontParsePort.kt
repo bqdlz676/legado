@@ -13,7 +13,7 @@ package io.legado.app.core.port
  * 调用。
  *
  * 边界：只回纯数据元数据，不构造平台字体句柄（句柄归视觉侧）；字节损坏 / 不支持返回
- * `null`，不抛异常。零 `android.*` 依赖。
+ * `null`，不抛异常。零平台包依赖（不引用任何平台 / ui 包）。
  */
 interface FontParsePort {
 

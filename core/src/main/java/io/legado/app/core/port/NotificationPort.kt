@@ -11,7 +11,7 @@ package io.legado.app.core.port
  * 通道 ID、通知图标等外观与装配常量。
  *
  * 边界：只承载一条通知的标题与正文，不承载动作按钮、大图、渠道分组；`id` 重复为覆盖
- * 语义；发出失败返回 `false`，不抛异常。零 `android.*` 依赖。
+ * 语义；发出失败返回 `false`，不抛异常。零平台包依赖（不引用任何平台 / ui 包）。
  */
 interface NotificationPort {
 

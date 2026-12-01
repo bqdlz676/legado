@@ -11,7 +11,7 @@ package io.legado.app.core.port
  * 比例与占位，不持有位图对象（位图解码与绘制归视觉侧）。
  *
  * 边界：只回宽高两个整数，不回像素密度 / 角点 / 透明度；字节损坏 / 格式不支持返回
- * `null`，宽高非法（≤0）不构造成员。零 `android.*` 依赖。
+ * `null`，宽高非法（≤0）不构造成员。零平台包依赖（不引用任何平台 / ui 包）。
  */
 interface ImageMeasurePort {
 

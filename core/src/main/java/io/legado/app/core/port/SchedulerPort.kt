@@ -13,7 +13,7 @@ package io.legado.app.core.port
  *
  * 边界：只做单次延时任务，不做周期循环、不做闹钟持久化；任务体抛异常的行为由生产实现
  * 兜底，端口契约不承诺跨任务隔离；`delayMillis <= 0` 表示尽快执行，不抛异常。
- * 零 `android.*` 依赖。
+ * 零平台包依赖（不引用任何平台 / ui 包）。
  */
 interface SchedulerPort {
 

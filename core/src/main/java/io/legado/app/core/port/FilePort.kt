@@ -12,7 +12,7 @@ package io.legado.app.core.port
  *
  * 边界：路径视为实现层内部的相对标识，本端口不做路径合法性裁决（越权 / 穿越由生产
  * 实现层拒绝并返回失败）；文本编解码固定 UTF-8；读不到返回 `null`，写 / 删失败返回
- * `false`，不抛异常。零 `android.*` 依赖。
+ * `false`，不抛异常。零平台包依赖（不引用任何平台 / ui 包）。
  */
 interface FilePort {
 

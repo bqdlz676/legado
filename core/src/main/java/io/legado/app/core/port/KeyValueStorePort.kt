@@ -12,7 +12,7 @@ package io.legado.app.core.port
  * SharedPreferences、DataStore 还是内存表。
  *
  * 边界：值类型只支持字符串（结构化值由上层序列化成字符串再写入）；不提供批量事务、
- * 不提供观察者订阅；读不到返回 `null`，不抛异常。零 `android.*` 依赖。
+ * 不提供观察者订阅；读不到返回 `null`，不抛异常。零平台包依赖（不引用任何平台 / ui 包）。
  */
 interface KeyValueStorePort {
 
