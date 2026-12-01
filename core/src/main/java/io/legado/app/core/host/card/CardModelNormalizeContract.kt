@@ -32,7 +32,16 @@ object CardModelNormalizeContract {
     const val MAX_CARDS_PER_BATCH: Int = 1000
 
     /** 卡片类型封闭集合（与 [io.legado.app.core.component.ComponentKind.CARD] 族对应口径）。 */
-    enum class RawCardKind { Book, Series, Person, Word, Place, Topic, Chapter, Note }
+    enum class RawCardKind {
+        Book,
+        Series,
+        Person,
+        Word,
+        Place,
+        Topic,
+        Chapter,
+        Note,
+    }
 
     /**
      * 归一前的异构字段槽位值。
