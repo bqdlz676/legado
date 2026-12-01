@@ -1,9 +1,13 @@
 package io.legado.app.help
 
+import io.legado.app.core.port.ClockPort
 import java.net.URI
 import kotlin.random.Random
 
 object SourceSharePassphrase {
+
+    // 时间敏感点：口令有效期基准时刻；encode/decode 缺省入参从本端口取时，测试可注入固定时钟核对过期判定。
+    private val clock: ClockPort = SystemClockPort
 
     const val MAX_EXPIRY_DAYS = 36500
     private const val MILLIS_PER_DAY = 24L * 60 * 60 * 1000
@@ -74,7 +78,8 @@ object SourceSharePassphrase {
         url: String,
         type: Type,
         expiryDays: Int,
-        time: Long = System.currentTimeMillis(),
+        // 时间敏感点：口令签发时刻，与 expiryDays 折算 expiresAt；显式传 time 的调用方口径不变。
+        time: Long = clock.nowMillis(),
     ): String {
         require(canEncode(url)) { "URL cannot be safely shared as a passphrase" }
         val random = Random(time)
@@ -104,7 +109,8 @@ object SourceSharePassphrase {
 
     fun decode(
         text: String,
-        time: Long = System.currentTimeMillis(),
+        // 时间敏感点：口令过期判定基准时刻；显式传 time 的调用方口径不变。
+        time: Long = clock.nowMillis(),
     ): DecodeResult {
         val prefixIndex = text.indexOf(PREFIX)
         if (prefixIndex < 0) return DecodeResult.NotFound

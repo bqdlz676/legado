@@ -3,6 +3,7 @@ package io.legado.app.help
 import android.webkit.JavascriptInterface
 import androidx.annotation.Keep
 import androidx.collection.LruCache
+import io.legado.app.core.port.ClockPort
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Cache
 import io.legado.app.model.analyzeRule.QueryTTF
@@ -52,6 +53,9 @@ object AppCacheManager {
 @Suppress("unused")
 object CacheManager {
 
+    // 时间敏感点：缓存截止时间与过期判定基准时刻；测试可注入固定时钟核对 TTL 口径。
+    private val clock: ClockPort = SystemClockPort
+
     /**
      * saveTime 单位为秒
      */
@@ -59,7 +63,8 @@ object CacheManager {
     @Synchronized
     fun put(key: String, value: Any, saveTime: Int = 0) {
         val deadline =
-            if (saveTime == 0) 0L else System.currentTimeMillis() + saveTime * 1000L
+            // 时间敏感点：持久化截止时间戳 = 基准时刻 + saveTime 秒；saveTime 口径（秒）不变。
+            if (saveTime == 0) 0L else clock.nowMillis() + saveTime * 1000L
         when (value) {
             is ByteArray -> ACache.get().put(key, value, saveTime)
             else -> {
@@ -94,7 +99,8 @@ object CacheManager {
             if (it is String) return it
         }
         val cache = appDb.cacheDao.get(key)
-        if (cache != null && (cache.deadline == 0L || cache.deadline > System.currentTimeMillis())) {
+        // 时间敏感点：磁盘缓存过期判定基准时刻；deadline==0 永久有效的口径不变。
+        if (cache != null && (cache.deadline == 0L || cache.deadline > clock.nowMillis())) {
             return cache.value?.also {
                 if (cache.deadline == 0L) {
                     putMemory(key, it)
@@ -110,7 +116,8 @@ object CacheManager {
             return get(key)
         }
         val cache = appDb.cacheDao.get(key)
-        if (cache != null && (cache.deadline == 0L || cache.deadline > System.currentTimeMillis())) {
+        // 时间敏感点：仅磁盘读取的过期判定基准时刻；与上一个 get 出口同口径。
+        if (cache != null && (cache.deadline == 0L || cache.deadline > clock.nowMillis())) {
             return cache.value
         }
         return null
