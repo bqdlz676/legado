@@ -470,7 +470,14 @@ def main():
     for status, path, target in lint_jobs:
         if not os.path.exists(target):
             continue
-        res = run_script('kotlin-syntax-lint.py', target)
+        if REV:
+            # --rev 快照落在临时目录（/tmp/evidence-rev-*），S4 跟踪态判定不能从
+            # 快照绝对路径猜仓库 rel；把该文件在仓库内的相对路径经 --git-rel 显式
+            # 传给 lint（2026-12-01 Q-842：在册大文件被误判新增的第二次复发根治）。
+            rel = path[2:] if path.startswith('./') else path
+            res = run_script('kotlin-syntax-lint.py', '--git-rel', rel, target)
+        else:
+            res = run_script('kotlin-syntax-lint.py', target)
         fail_lines = [ln for ln in res['stdout'].splitlines() if ln.startswith('FAIL')]
         lint_per_file.append({'path': path, 'rc': res['rc'],
                               'verdict': 'FAIL' if res['rc'] != 0 else 'PASS',

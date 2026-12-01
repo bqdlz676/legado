@@ -12,8 +12,11 @@ SearchPagingOrchestrator.kt:75 `),` 后接 `)`，if 条件里多了一个逗号�
   S2 if/while 条件内多余尾逗号（Kotlin 允许实参列表尾逗号，但不允许在
      条件表达式里跟 ),  —— 这是本仓真实踩到的坑）
 
-用法：python3 data_scripts/kotlin-syntax-lint.py [文件...]
+用法：python3 data_scripts/kotlin-syntax-lint.py [--git-rel <仓库相对路径>] [文件...]
 （不给文件时：只查 git 本轮改动/新增的 .kt，避免历史文件误伤）
+--git-rel：显式给出被验文件在仓库内的相对路径，S4 跟踪态判定用它问 HEAD；
+  快照模式（文件落在 /tmp 临时目录）从路径猜不出 rel，必须由调用方传。
+  不传时退回原有「路径 → 仓库相对路径」推断，旧调用方零影响（向后兼容）。
 退出码：0 = 无硬错；1 = 有硬错（不推）。
 """
 import glob
@@ -251,12 +254,15 @@ def check_style_only_params(clean: str):
 LINE_WARN = 600  # 与 check-frankenstein.py 的 LINE_WARN 同口径（p95）
 
 
-def check_new_oversized(path: str):
+def check_new_oversized(path: str, git_rel: str = None):
     """S4：新增文件 >=600 行 -> FAIL。
 
     为什么只管"新增"：仓内既有 50 个 >=600 行文件是历史包袱（棘轮在册），
     对新文件判死才既止血又不误杀。实测 2026-11-26：新面板 731 行把债务棘轮
     oversized_warn 从 50 顶到 51，推送前才发现，白跑一轮拆分单。
+
+    git_rel：被验文件在仓库内的相对路径（快照模式由调用方显式传入）。HEAD 跟踪态
+    判定只认这个路径；不传时退回从传入路径猜仓库相对路径（旧行为，向后兼容）。
     """
     try:
         lines = sum(1 for _ in open(path, encoding='utf-8', errors='ignore'))
@@ -265,12 +271,16 @@ def check_new_oversized(path: str):
     if lines < LINE_WARN:
         return []
     # 绝对路径会让 `git cat-file HEAD:<abs>` 永远失败 → 跟踪文件被误判为新增（假红）。
-    # 统一换成仓库相对路径再问 HEAD（2026-12-01 实证：证据包透传绝对路径导致假红）。
-    rel = path
-    top = subprocess.run(['git', 'rev-parse', '--show-toplevel'],
-                         capture_output=True, text=True).stdout.strip()
-    if top and path.startswith(top + '/'):
-        rel = os.path.relpath(path, top)
+    # 快照模式（/tmp/evidence-rev-*）路径不在仓库树内，前缀匹配必然失败；2026-12-01
+    # 第二次实证（Q-830 后复发）：证据包透传快照绝对路径，754 行在册包袱被误判新增。
+    if git_rel:
+        rel = git_rel
+    else:
+        rel = path
+        top = subprocess.run(['git', 'rev-parse', '--show-toplevel'],
+                             capture_output=True, text=True).stdout.strip()
+        if top and path.startswith(top + '/'):
+            rel = os.path.relpath(path, top)
     in_head = subprocess.run(['git', 'cat-file', '-e', 'HEAD:%s' % rel],
                              capture_output=True).returncode == 0
     if in_head:
@@ -602,9 +612,22 @@ def main() -> int:
     if '--gen-tolerance' in args:
         gen_tolerance()
         return 0
-    if args:
-        files = args
-    else:
+    # 抽取 --git-rel <rel>：显式仓库相对路径，仅供 S4 跟踪态判定；
+    # 其余参数仍是被验文件。不传 git_rel 时 check_new_oversized 退回旧推断行为。
+    git_rel = None
+    files = []
+    i = 0
+    while i < len(args):
+        if args[i] == '--git-rel':
+            if i + 1 < len(args):
+                git_rel = args[i + 1]
+                i += 2
+            else:
+                i += 1
+        else:
+            files.append(args[i])
+            i += 1
+    if not files:
         files = []
         out = subprocess.run(['git', 'status', '--porcelain', '-uno'],
                              capture_output=True, text=True).stdout
@@ -625,7 +648,7 @@ def main() -> int:
         for ln, why in (check_balance(clean) + check_cond_trailing_comma(clean)
                          + check_template_glued_cjk(src) + check_inline_hex(f, src)
                          + check_internal_import(f, src)
-                         + check_style_only_params(clean) + check_new_oversized(f)
+                         + check_style_only_params(clean) + check_new_oversized(f, git_rel)
                          + check_import_package(f, pmap) + check_symbol_origin(f, clean)
                          + check_unit_ext_import(f, clean)
                          + check_visibility(f, clean)):
