@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：29 张卡（台账 29 行，0 行无有效 commit 跳过）
+统计：30 张卡（台账 30 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -700,6 +700,30 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `f7d7378f` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W46 ｜ 配对写码：W46 典籍目录树
+
+- 卡号：`V-W46`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`8d1679fb`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/CatalogTreeContract.kt`（439 行；符号 CatalogTreeContract@17）
+  - `core/src/test/java/io/legado/app/core/compute/CatalogTreeContractTest.kt`（265 行；16 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - 3. `docs/写码-典籍目录树-20261201.md`（本报告，三节：§交付 / §自检 / §未验证项与交接）。
+  - 目录树控件渲染（缩进、虚实节点置灰 / 虚线、折叠箭头、点击拾取）与翻页手势属视觉交互层，另单实现；本内核只产出树快照、可见行序列与窗口决策数据，不持有任何绘制状态。
+  - 本件目前无 app/main 调用方，属新增内核层待接线；app 侧接线另单，本单未碰 `app/src/main`。
+- 结果态候选（8）：CatalogRow / TreeNode / RepairRecord / AllExpanded / AllCollapsed / ExpandedFirstLevel / ByIds / TreeRowView
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 16
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `8d1679fb` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
