@@ -180,6 +180,7 @@ class AnalyzeRule(
      * 获取webJs结果
      */
     private fun getWebJsResult(jsStr: String, result: Any): String {
+        forbidBackstageNestingIfForegroundBound() // Q-874：持前台许可期间禁止经此规则链路嵌套进后台闸
         if (isMainThread) {
             error("webJs must be called on a background thread")
         }

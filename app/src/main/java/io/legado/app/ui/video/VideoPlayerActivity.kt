@@ -44,6 +44,7 @@ import io.legado.app.help.WebCacheManager
 import io.legado.app.help.book.removeType
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.gsyVideo.VideoPlayer
+import io.legado.app.help.http.ForegroundWebViewGate
 import io.legado.app.help.webView.PooledWebView
 import io.legado.app.help.webView.WebJsExtensions
 import io.legado.app.help.webView.WebJsExtensions.Companion.getInjectionString
@@ -90,6 +91,7 @@ import io.noties.markwon.ext.tables.TablePlugin
 import io.noties.markwon.html.HtmlPlugin
 import io.noties.markwon.image.glide.GlideImagesPlugin
 import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -109,6 +111,8 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         view
     }
     private var pooledWebView: PooledWebView? = null
+    // Q-858：前台在飞闸许可持有标记；与池实例同生同灭，destroyWeb/onDestroy 配对归还。
+    private var foregroundPermitHeld = false
     private val imgAvailableWidth by lazy {
         val textView = introTextView
         textView.width - textView.paddingLeft - textView.paddingRight - 8.dpToPx()
@@ -321,30 +325,7 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
                 return
             }
             val html = intro.substring(8, lastIndex)
-            val pooledWebView = this.pooledWebView ?: let{
-                val pooledWebView = WebViewPool.acquire(this)
-                val webView = pooledWebView.realWebView
-                webView.onResume()
-                webView.webViewClient = CustomWebViewClient()
-                webView.addJavascriptInterface(WebCacheManager, nameCache)
-                VideoPlay.source?.let {
-                    webView.addJavascriptInterface(it, nameSource)
-                    val webJsExtensions = WebJsExtensions(it, null, webView)
-                    webView.addJavascriptInterface(webJsExtensions, nameJava)
-                }
-                pooledWebView
-            }
-            val webView = pooledWebView.realWebView
-            if (isIntroTextViewAttached || this.pooledWebView == null) {
-                isIntroTextViewAttached = false
-                this.pooledWebView = pooledWebView
-                binding.tvIntroContainer.removeAllViews()
-                binding.tvIntroContainer.addView(webView)
-            }
-            val bookUrl = VideoPlay.book?.bookUrl
-                ?.takeIf { it.startsWith("http", true) }
-                ?.substringBefore(",")
-            webView.loadDataWithBaseURL(bookUrl, html, "text/html", "utf-8", bookUrl)
+            showVideoIntroWeb(html)
             return
         }
         val tvIntro = introTextView
@@ -414,6 +395,48 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         } else {
             tvIntro.text = intro
         }
+    }
+
+    private fun showVideoIntroWeb(html: String) {
+        val reused = pooledWebView
+        if (reused != null) {
+            attachVideoIntroWeb(reused, html)
+            return
+        }
+        lifecycleScope.launch {
+            // Q-858：前台取池先过独立在飞闸；许可不足 FIFO 排队，不静默丢弃。
+            ForegroundWebViewGate.acquire()
+            if (!isActive) {
+                ForegroundWebViewGate.release()
+                return@launch
+            }
+            foregroundPermitHeld = true
+            val pooled = WebViewPool.acquire(this@VideoPlayerActivity)
+            val webView = pooled.realWebView
+            webView.onResume()
+            webView.webViewClient = CustomWebViewClient()
+            webView.addJavascriptInterface(WebCacheManager, nameCache)
+            VideoPlay.source?.let {
+                webView.addJavascriptInterface(it, nameSource)
+                val webJsExtensions = WebJsExtensions(it, null, webView)
+                webView.addJavascriptInterface(webJsExtensions, nameJava)
+            }
+            pooledWebView = pooled
+            attachVideoIntroWeb(pooled, html)
+        }
+    }
+
+    private fun attachVideoIntroWeb(pooled: PooledWebView, html: String) {
+        val webView = pooled.realWebView
+        if (isIntroTextViewAttached || pooledWebView == null) {
+            isIntroTextViewAttached = false
+            binding.tvIntroContainer.removeAllViews()
+            binding.tvIntroContainer.addView(webView)
+        }
+        val bookUrl = VideoPlay.book?.bookUrl
+            ?.takeIf { it.startsWith("http", true) }
+            ?.substringBefore(",")
+        webView.loadDataWithBaseURL(bookUrl, html, "text/html", "utf-8", bookUrl)
     }
 
     private fun showCover(book: Book) {
@@ -822,5 +845,9 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
     private fun destroyWeb() {
         pooledWebView?.let { WebViewPool.release(it) }
         pooledWebView = null
+        if (foregroundPermitHeld) {
+            ForegroundWebViewGate.release()
+            foregroundPermitHeld = false
+        }
     }
 }

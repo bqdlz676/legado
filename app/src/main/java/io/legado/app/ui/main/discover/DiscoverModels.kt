@@ -3,6 +3,7 @@ package io.legado.app.ui.main.discover
 import io.legado.app.ui.card.BattleCardData
 import io.legado.app.ui.card.ClassicBook
 import io.legado.app.ui.card.HeroKind
+import io.legado.app.ui.card.SourceLicense
 import io.legado.app.ui.card.TopicCardData
 
 /**
@@ -78,6 +79,11 @@ data class TopicSource(
  * @param subtitle 副标题；缺省留空。
  * @param yearStart 时间线左端年份；缺源留空，不画示例年份假卡。
  * @param yearEnd 时间线右端年份；缺源留空。
+ * @param events 生平事件条目；可空，缺源走卡片待核空态。
+ * @param works 代表著作条目；可空。
+ * @param concepts 核心概念条目；可空。
+ * @param tracks 行迹条目；可空。
+ * @param license 出处许可（FU-403）；可空，未接入公开源时为 null。
  */
 data class HeroSource(
     val kind: HeroKind,
@@ -85,6 +91,11 @@ data class HeroSource(
     val subtitle: String? = null,
     val yearStart: String? = null,
     val yearEnd: String? = null,
+    val events: List<String>? = null,
+    val works: List<String>? = null,
+    val concepts: List<String>? = null,
+    val tracks: List<String>? = null,
+    val license: SourceLicense? = null,
 )
 
 /**
@@ -99,13 +110,21 @@ data class NotebookEntrySource(
     val timestamp: Long,
 )
 
-/** 马恩党史卡页面层传参草稿；B6-05 分区壳逐字段交 [TopicHeroCard][io.legado.app.ui.card.TopicHeroCard]。 */
+/**
+ * 马恩党史卡页面层传参草稿；B6-05 分区壳逐字段交 [TopicHeroCard][io.legado.app.ui.card.TopicHeroCard]。
+ * 条目列表缺源归一为空列表，许可缺源为 null；卡片渲染层按待核空态承接。
+ */
 data class HeroCardDraft(
     val kind: HeroKind,
     val title: String,
     val subtitle: String,
     val yearStart: String,
     val yearEnd: String,
+    val events: List<String> = emptyList(),
+    val works: List<String> = emptyList(),
+    val concepts: List<String> = emptyList(),
+    val tracks: List<String> = emptyList(),
+    val license: SourceLicense? = null,
 )
 
 /**
@@ -155,13 +174,18 @@ fun TopicSource.toTopicCard(): TopicCardData = TopicCardData(
     allusionCount = allusionCount.coerceAtLeast(0),
 )
 
-/** 马恩党史入参 → 页面层传参草稿；年份缺源留空，不补示例年份。 */
+/** 马恩党史入参 → 页面层传参草稿；年份缺源留空，不补示例年份；列表 / 许可原样透传。 */
 fun HeroSource.toHeroDraft(): HeroCardDraft = HeroCardDraft(
     kind = kind,
     title = requireNonBlank(title),
     subtitle = subtitle.orEmpty().trim(),
     yearStart = yearStart.orEmpty().trim(),
     yearEnd = yearEnd.orEmpty().trim(),
+    events = events.orEmpty().map { it.trim() }.filter { it.isNotBlank() },
+    works = works.orEmpty().map { it.trim() }.filter { it.isNotBlank() },
+    concepts = concepts.orEmpty().map { it.trim() }.filter { it.isNotBlank() },
+    tracks = tracks.orEmpty().map { it.trim() }.filter { it.isNotBlank() },
+    license = license,
 )
 
 // ─────────────────────────── 批量安全映射（坏条目过滤并计数） ───────────────────────────

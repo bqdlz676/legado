@@ -24,7 +24,8 @@ import kotlinx.coroutines.sync.Semaphore
 internal object BackstageScrapeGate {
 
     // 许可数对齐池上限；额度由 Semaphore 持有，常量仅作文档与测试锚点。
-    private val permits = Semaphore(WebViewPool.CACHED_WEB_VIEW_MAX_NUM)
+    // Q-874：fair = true 显式声明 FIFO 公平排队，不依赖 kotlinx-coroutines 默认值（与前台闸同口径）。
+    private val permits = Semaphore(WebViewPool.CACHED_WEB_VIEW_MAX_NUM, fair = true)
 
     /** 获取一个在飞许可；许可不足时挂起排队，可被协程取消打断（取消时未持有许可，无需归还）。 */
     suspend fun acquire() = permits.acquire()

@@ -11,6 +11,7 @@ import io.legado.app.R
 import io.legado.app.constant.AppConst.androidId
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.PreferKey
+import io.legado.app.core.port.ClockPort
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.AutoTaskRule
 import io.legado.app.data.entities.Book
@@ -39,6 +40,7 @@ import io.legado.app.help.AppCacheManager
 import io.legado.app.help.DirectLinkUpload
 import io.legado.app.help.HighlightStyle
 import io.legado.app.help.LauncherIconHelp
+import io.legado.app.help.SystemClockPort
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.book.normalizeLegacyPersistedCover
 import io.legado.app.help.book.upType
@@ -141,11 +143,26 @@ internal fun parseRuntimeSourceCacheBackup(json: String): List<Cache> {
 }
 
 /**
+ * 恢复完成后回写「上次备份时刻」的纯函数接缝（纯 JVM 可测，不碰偏好存储）。
+ *
+ * 口径：恢复完成时刻即作为新的 `LocalConfig.lastBackup`；与 Backup 写侧
+ * `LocalConfig.lastBackup = clock.nowMillis()` 同口径，`now` 由注入时钟提供。
+ * 抽接缝理由：`Restore` object 绑定 appCtx / appDb / 偏好存储，纯 JVM 不可装配；
+ * 把「时钟毫秒 → 待落写时刻」这一步从 Android 绑定链路里剥出，固定时钟可直接喂入锁定。
+ * 等价性：纯透传 `now`，不做区间夹取 / 时区换算；默认时钟传入的仍是系统 epoch 毫秒。
+ */
+internal fun restoreLastBackupAt(now: Long): Long = now
+
+/**
  * 恢复
  */
 object Restore {
 
     private const val TAG = "Restore"
+
+    // 时间敏感点：恢复完成后回写 lastBackup 的取时统一从本端口走；默认实现直走平台系统时钟，
+    // 返回值与被收敛前的系统毫秒直调逐毫秒等价，与 Backup 写侧同一 ClockPort 口径。
+    private val clock: ClockPort = SystemClockPort
 
     suspend fun restore(context: Context, uri: Uri): Unit = backupRestoreMutex.withLock {
         LogUtils.d(TAG, "开始恢复备份 uri:$uri")
@@ -219,7 +236,7 @@ object Restore {
         } else {
             restore(path)
         }
-        LocalConfig.lastBackup = System.currentTimeMillis()
+        LocalConfig.lastBackup = restoreLastBackupAt(clock.nowMillis())
     }
 
     private suspend fun restore(path: String, lanTransfer: Boolean = false) {

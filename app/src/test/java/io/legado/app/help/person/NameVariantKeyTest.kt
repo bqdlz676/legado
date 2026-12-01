@@ -84,15 +84,26 @@ class NameVariantKeyTest {
     }
 
     @Test
-    fun `别称与谱系拼接 两处出口共用常量 产出同一字符串`() {
-        // Q-861：阅读页别称行（NameResolver）与气泡称谓 / 字号别称 / 谱系行（PersonProvider）
-        // 必须共用同一分隔符常量；任一站点写回裸顿号字面量，同输入下即与本出口分叉。
-        val aliases = listOf("甲支称", "乙支称", "丙支称")
-        val resolverSite = aliases.joinToString(NameVariantKey.ALIAS_JOINER)
-        val providerSite = aliases.joinToString(NameVariantKey.ALIAS_JOINER)
-        assertEquals("甲支称、乙支称、丙支称", resolverSite)
-        assertEquals(resolverSite, providerSite)
-        // 锁死当前可见文案：分隔符仍是顿号；将来按语言环境切换须先改本常量并同步本条期望。
+    fun `生产出口 joinVariants 归一去重后 用常量分隔产出固定串`() {
+        // Q-869/Q-861 收口：人物卡 PersonSheetSections 与人物详情 PersonDetailActivity
+        // 两条 UI 线都委托 NameVariantKey.joinVariants 这一个生产纯函数；本条直调该出口，
+        // 期望串写死字面量、不经常量反推——站点回退裸顿号字面量或改分隔符，期望即对不上而红。
+        val items = listOf("alpha", "beta", "gamma")
+        assertEquals("alpha、beta、gamma", NameVariantKey.joinVariants(items))
+        // 去重保留首现原文：同键后续写法只留先出现的写法，不出重复段。
+        val variants = listOf("  dup ", "dup", "　dup　")
+        assertEquals("  dup ", NameVariantKey.joinVariants(variants))
+    }
+
+    @Test
+    fun `拼接出口随注入分隔符变化 函数体不写死顿号字面量`() {
+        // 反向锁：内部重载接收分隔符参数，换入其它分隔符产出必须随之改变；
+        // 若出口把顿号写死在函数体里，替换 joiner 时期望串对不上即红。
+        val items = listOf("alpha", "beta")
+        assertEquals("alpha|beta", NameVariantKey.joinVariants(items, "|"))
+        assertEquals("alpha/beta", NameVariantKey.joinVariants(items, "/"))
+        // 默认出口仍走常量；空列表不产出尾部分隔符。
+        assertEquals("", NameVariantKey.joinVariants(emptyList()))
         assertEquals("、", NameVariantKey.ALIAS_JOINER)
     }
 }

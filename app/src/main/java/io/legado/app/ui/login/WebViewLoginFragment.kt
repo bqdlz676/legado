@@ -16,11 +16,13 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.fragment.app.activityViewModels
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import io.legado.app.R
 import io.legado.app.base.BaseFragment
 import io.legado.app.data.entities.BaseSource
 import io.legado.app.databinding.FragmentWebViewLoginBinding
 import io.legado.app.help.http.CookieStore
+import io.legado.app.help.http.ForegroundWebViewGate
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.webView.PooledWebView
 import io.legado.app.lib.theme.accentColor
@@ -35,6 +37,8 @@ import io.legado.app.utils.viewbindingdelegate.viewBinding
 import androidx.core.net.toUri
 import io.legado.app.help.webView.WebViewPool
 import io.legado.app.help.webView.toWebViewRequestConfig
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import splitties.views.bottomPadding
 
 class WebViewLoginFragment : BaseFragment(R.layout.fragment_web_view_login) {
@@ -43,6 +47,8 @@ class WebViewLoginFragment : BaseFragment(R.layout.fragment_web_view_login) {
     private val viewModel by activityViewModels<SourceLoginViewModel>()
     private var pooledWebView: PooledWebView? = null
     private var currentWebView: WebView? = null
+    // Q-858：前台在飞闸许可持有标记；与 WebViewPool 实例同生同灭，onDestroy 配对归还。
+    private var foregroundPermitHeld = false
 
     private var checking = false
 
@@ -80,6 +86,20 @@ class WebViewLoginFragment : BaseFragment(R.layout.fragment_web_view_login) {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun initWebView(source: BaseSource) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            // Q-858：前台取池先过独立在飞闸；许可不足 FIFO 排队，不静默丢弃。
+            ForegroundWebViewGate.acquire()
+            if (!isActive) {
+                ForegroundWebViewGate.release()
+                return@launch
+            }
+            foregroundPermitHeld = true
+            setupLoginWebView(source)
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun setupLoginWebView(source: BaseSource) {
         val webView = WebViewPool.acquire(requireContext()).let {
             pooledWebView = it
             it.realWebView
@@ -172,6 +192,10 @@ class WebViewLoginFragment : BaseFragment(R.layout.fragment_web_view_login) {
     override fun onDestroy() {
         super.onDestroy()
         pooledWebView?.let { WebViewPool.release(it) }
+        if (foregroundPermitHeld) {
+            ForegroundWebViewGate.release()
+            foregroundPermitHeld = false
+        }
         pooledWebView = null
         currentWebView = null
     }

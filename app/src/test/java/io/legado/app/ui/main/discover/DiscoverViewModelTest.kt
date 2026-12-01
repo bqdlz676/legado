@@ -1,12 +1,15 @@
 package io.legado.app.ui.main.discover
 
+import io.legado.app.ui.card.HeroKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.concurrent.thread
+import kotlinx.coroutines.TimeoutCancellationException
 
 /**
  * B6-03 · DiscoverViewModel 编排单测（纯 JVM，不引 Android 类、不拉起 Compose 运行时）。
@@ -115,6 +118,101 @@ class DiscoverViewModelTest {
         // 不做掌握态判定）。这是 B6-05 装配时要注意的：EMPTY 状态也有一张卡，壳层不得再叠空态卡。
         assertEquals(1, state.notebook.items.size)
         assertEquals(0, state.notebook.items.first().count)
+    }
+
+    // ─────────────────────────── 默认兜底接线（Q-862 收口 Q-855 阻断项 1） ───────────────────────────
+
+    @Test
+    fun `hero region falls back to offline empty source when no hero port injected`() {
+        // 装配点未显式注入 heroSource 时，构造器缺省兜底为 OfflineEmptyHeroSource：
+        // 刷新马恩党史区落待核空态（EMPTY + 空列表），不抛错、不置离线位。
+        // 摘掉构造器默认值（heroSource 变回必填形参）本用例即编译红，锁住这条兜底接线。
+        val model = DiscoverViewModel(
+            battleSource = BattleSourcePort { CountingPort(emptyList<BattleSource>()).load() },
+            classicSource = ClassicSourcePort { CountingPort(emptyList<ClassicSource>()).load() },
+            topicSource = TopicSourcePort { CountingPort(emptyList<TopicSource>()).load() },
+            notebookSource = NotebookSourcePort { CountingPort(emptyList<NotebookEntrySource>()).load() },
+        )
+        model.refreshHero()
+        val state = model.heroState()
+        assertEquals(RegionStatus.EMPTY, state.status)
+        assertTrue(state.items.isEmpty())
+        assertFalse(state.offline)
+        assertEquals("", state.errorMessage)
+    }
+
+    // ─────────────────────────── 弱网抖动判定（Q-863） ───────────────────────────
+
+    @Test
+    fun `hero timeout renders pending empty state without throwing`() {
+        // 弱网抖动：端口连接存在但读取超时（SocketTimeoutException），与完全离线同落待核
+        // 空态（OFFLINE + 空列表 + offline 位），不抛错；来源标记 WEAK_NETWORK，与 OFFLINE 可分。
+        val heroPort = HeroSourcePort { throw SocketTimeoutException("read timed out") }
+        val model = DiscoverViewModel(
+            battleSource = BattleSourcePort { CountingPort(emptyList<BattleSource>()).load() },
+            classicSource = ClassicSourcePort { CountingPort(emptyList<ClassicSource>()).load() },
+            topicSource = TopicSourcePort { CountingPort(emptyList<TopicSource>()).load() },
+            heroSource = heroPort,
+            notebookSource = NotebookSourcePort { CountingPort(emptyList<NotebookEntrySource>()).load() },
+        )
+        model.refreshHero()
+        val state = model.heroState()
+        assertEquals(RegionStatus.OFFLINE, state.status)
+        assertTrue(state.offline)
+        assertTrue(state.items.isEmpty())
+        assertEquals(SourceOrigin.WEAK_NETWORK, state.origin)
+        assertEquals("read timed out", state.errorMessage)
+    }
+
+    @Test
+    fun `hero region returns remote content after weak network recovers`() {
+        // 先超时（弱网待核空态），弱网恢复后再次刷新回到远端结果：CONTENT + 条目 +
+        // 来源标记回 NORMAL；重试入口即 refreshHero 本身，无需换端口、不新造重试态。
+        var recovered = false
+        val heroPort = object : HeroSourcePort {
+            override fun load(): List<HeroSource> {
+                if (!recovered) throw TimeoutCancellationException("hero source timed out")
+                return listOf(HeroSource(kind = HeroKind.Marx, title = "合成马克思卡"))
+            }
+        }
+        val model = DiscoverViewModel(
+            battleSource = BattleSourcePort { CountingPort(emptyList<BattleSource>()).load() },
+            classicSource = ClassicSourcePort { CountingPort(emptyList<ClassicSource>()).load() },
+            topicSource = TopicSourcePort { CountingPort(emptyList<TopicSource>()).load() },
+            heroSource = heroPort,
+            notebookSource = NotebookSourcePort { CountingPort(emptyList<NotebookEntrySource>()).load() },
+        )
+        model.refreshHero()
+        assertEquals(RegionStatus.OFFLINE, model.heroState().status)
+        assertEquals(SourceOrigin.WEAK_NETWORK, model.heroState().origin)
+        recovered = true
+        model.refreshHero()
+        val state = model.heroState()
+        assertEquals(RegionStatus.CONTENT, state.status)
+        assertEquals(1, state.items.size)
+        assertEquals("合成马克思卡", state.items.first().title)
+        assertEquals(SourceOrigin.NORMAL, state.origin)
+        assertFalse(state.offline)
+        assertEquals("", state.errorMessage)
+    }
+
+    @Test
+    fun `hero non timeout failure marks offline origin`() {
+        // 非超时类不可达异常归 OFFLINE 来源标记，与弱网 WEAK_NETWORK 分流互斥；
+        // 防止把断网 / 拒绝连接也误标成弱网抖动文案。
+        val heroPort = HeroSourcePort { throw RuntimeException("断网") }
+        val model = DiscoverViewModel(
+            battleSource = BattleSourcePort { CountingPort(emptyList<BattleSource>()).load() },
+            classicSource = ClassicSourcePort { CountingPort(emptyList<ClassicSource>()).load() },
+            topicSource = TopicSourcePort { CountingPort(emptyList<TopicSource>()).load() },
+            heroSource = heroPort,
+            notebookSource = NotebookSourcePort { CountingPort(emptyList<NotebookEntrySource>()).load() },
+        )
+        model.refreshHero()
+        val state = model.heroState()
+        assertEquals(RegionStatus.OFFLINE, state.status)
+        assertEquals(SourceOrigin.OFFLINE, state.origin)
+        assertTrue(state.offline)
     }
 
     // ─────────────────────────── 坏条目 ───────────────────────────

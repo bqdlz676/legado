@@ -102,4 +102,19 @@ object NameVariantKey {
         }
         return out
     }
+
+    /**
+     * 别称 / 封号 / 谱系上屏拼接出口（Q-861 收口）：先按 [key] 去重保留首现原文，
+     * 再用 [ALIAS_JOINER] 拼为上屏串。人物卡（PersonSheetSections）、人物详情
+     * （PersonDetailActivity）与 help 层称谓 / 气泡 / 谱系共用这一个纯函数，拼接出口唯一；
+     * 纯 JVM 可测，不触碰 Android 控件。本函数只服务显示，不参与 [key] 归一键计算。
+     */
+    fun joinVariants(items: List<String>): String = joinVariants(items, ALIAS_JOINER)
+
+    /**
+     * 分隔符可注入的内部拼接口：默认出口走 [ALIAS_JOINER]；重载只供单测反向锁使用，
+     * 生产站点不得绕过默认出口自传分隔符。
+     */
+    internal fun joinVariants(items: List<String>, joiner: String): String =
+        distinctByKey(items).joinToString(joiner)
 }

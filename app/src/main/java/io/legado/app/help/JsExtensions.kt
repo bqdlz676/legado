@@ -17,6 +17,7 @@ import io.legado.app.data.entities.BaseSource
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.http.BackstageWebView
+import io.legado.app.help.http.ForegroundWebViewGate
 import io.legado.app.help.http.CookieManager.cookieJarHeader
 import io.legado.app.help.http.CookieStore
 import io.legado.app.help.http.SSLHelper
@@ -135,6 +136,14 @@ interface JsExtensions : JsEncodeUtils {
     fun getBatchContext(): BatchContentContext? = null
 
     /**
+     * Q-874 跨闸嵌套守卫：前台展示期桥回调禁止再嵌套进后台抓取闸。
+     * 未绑桥的后台规则引擎通路（[ForegroundWebViewGate.foregroundBridgeBound]=false）不受此限，保留合法并发占用。
+     */
+    fun forbidBackstageNestingIfForegroundBound() {
+        ForegroundWebViewGate.assertNoForegroundNesting()
+    }
+
+    /**
      * 批量下载时回存单章正文。
      *
      * 书源在 contentBatch 规则(或 JS 源的 getContentBatch 函数)里每处理完一章即可调用,
@@ -178,6 +187,7 @@ interface JsExtensions : JsEncodeUtils {
     }
 
     fun ajax(url: Any, callTimeout: Long?): String? {
+        forbidBackstageNestingIfForegroundBound() // Q-874：持前台许可期间禁止经此桥链路嵌套进后台闸
         val urlStr = if (url is List<*>) {
             url.firstOrNull().toString()
         } else {
@@ -201,6 +211,7 @@ interface JsExtensions : JsEncodeUtils {
         return ajaxAll(urlList, false)
     }
     fun ajaxAll(urlList: Array<String>, skipRateLimit: Boolean): Array<StrResponse> {
+        forbidBackstageNestingIfForegroundBound() // Q-874：持前台许可期间禁止经此桥链路嵌套进后台闸
         return runBlocking(context) {
             urlList.asFlow().mapAsync(AppConfig.threadCount) { url ->
                 val analyzeUrl = AnalyzeUrl(
@@ -220,6 +231,7 @@ interface JsExtensions : JsEncodeUtils {
         return ajaxTestAll(urlList, timeout, false)
     }
     fun ajaxTestAll(urlList: Array<String>, timeout: Int, skipRateLimit: Boolean): Array<StrResponse> {
+        forbidBackstageNestingIfForegroundBound() // Q-874：持前台许可期间禁止经此桥链路嵌套进后台闸
         return runBlocking(context) {
             urlList.asFlow().mapAsync(AppConfig.threadCount) { url ->
                 val analyzeUrl = AnalyzeUrl(
@@ -238,6 +250,7 @@ interface JsExtensions : JsEncodeUtils {
      * 访问网络,返回Response<String>
      */
     fun connect(urlStr: String): StrResponse {
+        forbidBackstageNestingIfForegroundBound() // Q-874：持前台许可期间禁止经此桥链路嵌套进后台闸
         val analyzeUrl = AnalyzeUrl(
             urlStr,
             source = getSource(),
@@ -258,6 +271,7 @@ interface JsExtensions : JsEncodeUtils {
     }
 
     fun connect(urlStr: String, header: String?, callTimeout: Long?): StrResponse {
+        forbidBackstageNestingIfForegroundBound() // Q-874：持前台许可期间禁止经此桥链路嵌套进后台闸
         val headerMap = GSON.fromJsonObject<Map<String, String>>(header).getOrNull()
         val analyzeUrl = AnalyzeUrl(
             urlStr,
@@ -289,6 +303,7 @@ interface JsExtensions : JsEncodeUtils {
      * @return 返回js获取的内容
      */
     fun webView(html: String?, url: String?, js: String?, cacheFirst: Boolean): String? {
+        forbidBackstageNestingIfForegroundBound() // Q-874：持前台许可期间禁止经此桥链路嵌套进后台闸
         if (isMainThread) {
             error("webView must be called on a background thread")
         }
@@ -322,6 +337,7 @@ interface JsExtensions : JsEncodeUtils {
         cacheFirst: Boolean,
         delayTime:Long
     ): String? {
+        forbidBackstageNestingIfForegroundBound() // Q-874：持前台许可期间禁止经此桥链路嵌套进后台闸
         if (isMainThread) {
             error("webViewGetSource must be called on a background thread")
         }

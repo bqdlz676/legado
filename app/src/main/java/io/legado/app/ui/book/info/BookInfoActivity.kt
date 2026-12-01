@@ -55,6 +55,7 @@ import io.legado.app.help.book.removeType
 import io.legado.app.help.book.update
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
+import io.legado.app.help.http.ForegroundWebViewGate
 import io.legado.app.help.webView.PooledWebView
 import io.legado.app.help.webView.WebJsExtensions
 import io.legado.app.help.webView.WebJsExtensions.Companion.getInjectionString
@@ -127,6 +128,7 @@ import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -230,6 +232,8 @@ class BookInfoActivity :
     private val introTextView by introTextViewDelegate
 
     private var pooledWebView: PooledWebView? = null
+    // Q-858：前台在飞闸许可持有标记；与池实例同生同灭，destroyWeb/onDestroy 配对归还。
+    private var foregroundPermitHeld = false
 
     private val imgAvailableWidth by lazy {
         val textView = introTextView
@@ -701,30 +705,7 @@ class BookInfoActivity :
             introCanCollapse = false
             updateIntroToggle()
             val html = intro.substring(8, lastIndex)
-            val pooledWebView = this.pooledWebView ?: let{
-                val pooledWebView = WebViewPool.acquire(this)
-                val webView = pooledWebView.realWebView
-                webView.onResume()
-                webView.webViewClient = CustomWebViewClient()
-                webView.addJavascriptInterface(WebCacheManager, nameCache)
-                viewModel.bookSource?.let {
-                    webView.addJavascriptInterface(it as BaseSource, nameSource)
-                    val webJsExtensions = WebJsExtensions(it, null, webView)
-                    webView.addJavascriptInterface(webJsExtensions, nameJava)
-                }
-                pooledWebView
-            }
-            val webView = pooledWebView.realWebView
-            if (isIntroTextViewAttached || this.pooledWebView == null) {
-                isIntroTextViewAttached = false
-                this.pooledWebView = pooledWebView
-                binding.tvIntroContainer.removeAllViews()
-                binding.tvIntroContainer.addView(webView)
-            }
-            val bookUrl = viewModel.getBook()?.bookUrl
-                ?.takeIf { it.startsWith("http", true) }
-                ?.substringBefore(",")
-            webView.loadDataWithBaseURL(bookUrl, html, "text/html", "utf-8", bookUrl)
+            showBookIntroWeb(html)
             return
         }
         val tvIntro = prepareIntroTextView()
@@ -794,6 +775,48 @@ class BookInfoActivity :
             setPlainBookIntro(tvIntro, intro)
             scheduleIntroOverflowCheck(renderGeneration)
         }
+    }
+
+    private fun showBookIntroWeb(html: String) {
+        val reused = pooledWebView
+        if (reused != null) {
+            attachIntroWeb(reused, html)
+            return
+        }
+        lifecycleScope.launch {
+            // Q-858：前台取池先过独立在飞闸；许可不足 FIFO 排队，不静默丢弃。
+            ForegroundWebViewGate.acquire()
+            if (!isActive) {
+                ForegroundWebViewGate.release()
+                return@launch
+            }
+            foregroundPermitHeld = true
+            val pooled = WebViewPool.acquire(this@BookInfoActivity)
+            val webView = pooled.realWebView
+            webView.onResume()
+            webView.webViewClient = CustomWebViewClient()
+            webView.addJavascriptInterface(WebCacheManager, nameCache)
+            viewModel.bookSource?.let {
+                webView.addJavascriptInterface(it as BaseSource, nameSource)
+                val webJsExtensions = WebJsExtensions(it, null, webView)
+                webView.addJavascriptInterface(webJsExtensions, nameJava)
+            }
+            pooledWebView = pooled
+            attachIntroWeb(pooled, html)
+        }
+    }
+
+    private fun attachIntroWeb(pooled: PooledWebView, html: String) {
+        val webView = pooled.realWebView
+        if (isIntroTextViewAttached || pooledWebView == null) {
+            isIntroTextViewAttached = false
+            binding.tvIntroContainer.removeAllViews()
+            binding.tvIntroContainer.addView(webView)
+        }
+        val bookUrl = viewModel.getBook()?.bookUrl
+            ?.takeIf { it.startsWith("http", true) }
+            ?.substringBefore(",")
+        webView.loadDataWithBaseURL(bookUrl, html, "text/html", "utf-8", bookUrl)
     }
 
     private fun setPlainBookIntro(textView: ScrollTextView, intro: String) {
@@ -1615,6 +1638,10 @@ class BookInfoActivity :
     private fun destroyWeb() {
         pooledWebView?.let { WebViewPool.release(it) }
         pooledWebView = null
+        if (foregroundPermitHeld) {
+            ForegroundWebViewGate.release()
+            foregroundPermitHeld = false
+        }
     }
 
 }

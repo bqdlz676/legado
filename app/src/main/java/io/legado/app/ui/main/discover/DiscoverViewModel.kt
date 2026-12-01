@@ -3,6 +3,8 @@ package io.legado.app.ui.main.discover
 import io.legado.app.ui.card.BattleCardData
 import io.legado.app.ui.card.ClassicBook
 import io.legado.app.ui.card.TopicCardData
+import kotlinx.coroutines.TimeoutCancellationException
+import java.net.SocketTimeoutException
 
 /**
  * B6-03 · DiscoverViewModel 状态与数据源编排（承接旧 `ExploreViewModel` 能力边界）。
@@ -29,6 +31,13 @@ import io.legado.app.ui.card.TopicCardData
 enum class RegionStatus { LOADING, CONTENT, EMPTY, OFFLINE, ERROR }
 
 /**
+ * 分区来源标记（Q-863）：正常返回（含远端空结果）/ 完全离线不可达 / 弱网抖动超时。
+ * 三态供 UI 文案分流：远端正常返空是「待核 · 无条目」，超时是「网络抖动 · 稍后重试」，
+ * 离线是「当前不可达」。除马恩党史区外恒为 [SourceOrigin.NORMAL]。
+ */
+enum class SourceOrigin { NORMAL, OFFLINE, WEAK_NETWORK }
+
+/**
  * 分区不可变快照。
  *
  * @param status 分区当前状态位
@@ -36,6 +45,8 @@ enum class RegionStatus { LOADING, CONTENT, EMPTY, OFFLINE, ERROR }
  * @param dropped 被过滤的坏条目计数（映射层 `MapOutcome.dropped` 透传）
  * @param offline 数据源不可达位；true 时保留上一轮已展示内容，不空白不崩溃
  * @param errorMessage 异常摘要；无异常为空串
+ * @param origin 来源标记（[SourceOrigin]）；区分正常空结果 / 完全离线 / 弱网超时，
+ *        供 UI 文案分流，不改变失败兜底分支的保留口径
  */
 data class RegionState<T>(
     val status: RegionStatus = RegionStatus.LOADING,
@@ -43,6 +54,7 @@ data class RegionState<T>(
     val dropped: Int = 0,
     val offline: Boolean = false,
     val errorMessage: String = "",
+    val origin: SourceOrigin = SourceOrigin.NORMAL,
 )
 
 // ─────────────────────────── 数据源端口（只读入口边界） ───────────────────────────
@@ -70,6 +82,15 @@ fun interface HeroSourcePort {
     fun load(): List<HeroSource>
 }
 
+/**
+ * 马恩党史区离线空适配（Q-855 骨架）：仓内 0 条目、0 可回灌种子
+ * （`docs/研究-D18D19数据管线-2026-12-01.md:19`），[load] 恒返空列表，编排侧走 EMPTY 空态。
+ * 不联网、不写死任何条目；后续公开源适配落地后，由挂载单替换注入真实端口实现。
+ */
+object OfflineEmptyHeroSource : HeroSourcePort {
+    override fun load(): List<HeroSource> = emptyList()
+}
+
 /** 生字本区数据源端口。真实适配层从既有生字本 Entry 只读列表读取，只认四字段契约。 */
 fun interface NotebookSourcePort {
     fun load(): List<NotebookEntrySource>
@@ -92,14 +113,18 @@ data class DiscoverPageState(
  * @param battleSource 战役区只读端口
  * @param classicSource 典籍区只读端口
  * @param topicSource 专题区只读端口
- * @param heroSource 马恩党史区只读端口
+ * @param heroSource 马恩党史区只读端口；缺省兜底为 [OfflineEmptyHeroSource]
+ *        （离线 / 无真实公开源适配时走待核空态）。在线真源由挂载装配点显式注入
+ *        覆盖默认值；端口选择只发生在装配层，编排本类不做网络判定、不碰 Context。
+ *        端口调用超时异常（`TimeoutCancellationException` / `SocketTimeoutException`）
+ *        在编排侧按异常类型归弱网标记，与完全离线同落待核空态分支。
  * @param notebookSource 生字本区只读端口
  */
 class DiscoverViewModel(
     private val battleSource: BattleSourcePort,
     private val classicSource: ClassicSourcePort,
     private val topicSource: TopicSourcePort,
-    private val heroSource: HeroSourcePort,
+    private val heroSource: HeroSourcePort = OfflineEmptyHeroSource,
     private val notebookSource: NotebookSourcePort,
 ) {
 
@@ -138,10 +163,26 @@ class DiscoverViewModel(
         synchronized(lock) { topicState = applyRegion(topicState, mapped) }
     }
 
-    /** 刷新马恩党史区。 */
+    /**
+     * 刷新马恩党史区。
+     *
+     * 弱网抖动（端口连接存在但请求超时）与完全离线归同一待核空态分支：无旧内容落
+     * OFFLINE、有旧内容保留并落 ERROR，口径复用 [offlineCopy]。二者靠 [RegionState.origin]
+     * 区分——超时类异常标 [SourceOrigin.WEAK_NETWORK]，其余不可达异常标 [SourceOrigin.OFFLINE]，
+     * 远端正常返空 / 成功标 [SourceOrigin.NORMAL]。重试入口即 [refreshHero] 本身：
+     * 弱网恢复后页面层再次调用，回到远端结果路径，不换端口、不新造重试态。
+     */
     fun refreshHero() {
         val mapped = runCatching { heroSource.load() }.mapCatching { it.toHeroDrafts() }
-        synchronized(lock) { heroState = applyRegion(heroState, mapped) }
+        synchronized(lock) {
+            val failure = mapped.exceptionOrNull()
+            heroState = if (failure != null) {
+                offlineCopy(heroState, failure)
+                    .copy(origin = if (failure.isTimeoutLike()) SourceOrigin.WEAK_NETWORK else SourceOrigin.OFFLINE)
+            } else {
+                applyRegion(heroState, mapped).copy(origin = SourceOrigin.NORMAL)
+            }
+        }
     }
 
     /**
@@ -229,6 +270,24 @@ class DiscoverViewModel(
             offline = false,
             errorMessage = "",
         )
+    }
+
+    /**
+     * 超时类异常识别（Q-863）：适配层经既有 `kotlinx.coroutines.withTimeout` 预算掐断后抛
+     * [TimeoutCancellationException]，连同 JDK 套接字超时 [SocketTimeoutException] 一并识别；
+     * 沿 [Throwable.cause] 链回溯，被包装的超时不丢判定。编排层只按异常类型分流，
+     * 不做联网探测、不触 Context；可达性判定仍属装配壳职责。
+     */
+    private fun Throwable.isTimeoutLike(): Boolean {
+        var probe: Throwable? = this
+        while (probe != null) {
+            when (probe) {
+                is TimeoutCancellationException -> return true
+                is SocketTimeoutException -> return true
+            }
+            probe = probe.cause
+        }
+        return false
     }
 
     /**

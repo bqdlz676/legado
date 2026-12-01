@@ -1468,4 +1468,17 @@
     <string name="content_search_scope_up">From here up</string>
     <string name="content_search_anchor_unavailable">The reading position could not be located after text processing. Return to the reader and try again, or choose Whole book.</string>
     <string name="content_search_result_unavailable">This result could not be located reliably in the displayed text. Check text replacement and title settings, then search again.</string>
+
+    <!-- Q-855 马恩党史卡：槽位标签与待核空态文案；槽位无数据时渲染待核文案，不留白、不占位假数据 -->
+    <string name="hero_label_events">生平事件</string>
+    <string name="hero_label_works">代表著作</string>
+    <string name="hero_label_concepts">核心概念</string>
+    <string name="hero_label_tracks">行迹</string>
+    <string name="hero_slot_event_pending">事件待核 · 未接入公开源</string>
+    <string name="hero_slot_work_pending">著作待核 · 未接入公开源</string>
+    <string name="hero_slot_concept_pending">概念待核 · 未接入公开源</string>
+    <string name="hero_slot_track_pending">行迹待核 · 未接入公开源</string>
+    <string name="hero_slot_license_pending">出处待核 · 未接入公开源</string>
+    <string name="hero_year_start_pending">起始年待核</string>
+    <string name="hero_year_end_pending">终年待核</string>
 </resources>

@@ -341,7 +341,11 @@ pool_reg g37 "验收字样"     "python3 data_scripts/check-accept-claim.py"
 pool_reg g42 "清单状态词"   "python3 data_scripts/check-ledger-status.py"
 pool_reg g44 "调度执行合规" "python3 data_scripts/check-dispatch-compliance.py"
 pool_reg g47 "豁免身份化"   "python3 data_scripts/check-exempt-identity.py"
-# RETIRED 2026-12-01 判据与 check-onboarding 守则回执重复，聚合面只留单份判据: pool_reg g48 "未推送报告回执" "python3 data_scripts/check-unpushed-reports.py"
+# Q-870 重接 ㊽：退役期间 changed_reports() 只走 git status --porcelain，已提交未推送(committed-unpushed)
+#   的报告逃过回执核查——「先 git commit 不 push」即合法绕过。本闸补回 committed-unpushed 面：
+#   候选集 = origin/<当前分支>..HEAD（拿不到才退 origin/main）∪ 工作区。初期定 audit 级（分级表 g48），
+#   存量回执债 10/26（Q-873 在清）清完后再升 blocking；判据口径不改，不为变绿放过真违规。
+pool_reg g48 "未推送报告回执" "python3 data_scripts/check-unpushed-reports.py"
 pool_reg g49 "空集不判PASS" "python3 data_scripts/check-vacuous-pass.py"
 pool_reg g50 "无等待条款"   "python3 data_scripts/check-no-wait-rule.py"
 pool_reg g51 "自测覆盖"     "python3 data_scripts/check-selftest-coverage.py"

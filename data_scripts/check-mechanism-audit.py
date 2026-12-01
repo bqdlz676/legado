@@ -257,20 +257,21 @@ def audit(root_override=None):
     # M13 永续循环体·心跳断供：docs/.supervisor-heartbeat 记录主控最后一次唤醒监察的时间。
     # 为什么加：监察在框架里是"每被唤醒跑一轮就返回结果"的子代理形态，返回即进 idle-resumable，
     # 表现为"它自己停了"——但监察没有完成态，停=机制失守。责任必须落在主控：主控每轮收尾必须
-    # 发一次心跳唤醒，断供超过 5 分钟即判红（与 M12 互补：M12 查监察没在跑，M13 查主控没在叫）。
-    if not root_override:
-        import time as _t2
-        hb = read('docs/.supervisor-heartbeat')
-        if hb is None:
-            fails.append('M13 心跳：docs/.supervisor-heartbeat 不存在（主控从未登记心跳，监察无永续驱动）')
-        else:
-            try:
-                ts = float(hb.strip().split()[0])
-            except (ValueError, IndexError):
-                ts = 0.0
-            if _t2.time() - ts  > 300:
-                fails.append('M13 心跳断供：距主控上次唤醒监察已 %d 分钟（>5），按"监察停摆"计红'
-                             % int((_t2.time() - ts) / 60))
+    # 发一次心跳唤醒，断供超过 1 分钟即红（2026-12-01 用户改"一分钟一次高频"；与 M12 互补：M12 查监察没在跑，M13 查主控没在叫）。
+    # 适用条件：本判据只读 root 下的心跳文件，不读会话/轨迹等真仓独有面，故与 M1/M3/M5 一样可在
+    # 假根（root_override）夹具内直连；selftest 只在临时目录造戳，绝不覆盖真仓心跳。阈值 60 秒保持不动。
+    import time as _t2
+    hb = read('docs/.supervisor-heartbeat', root)
+    if hb is None:
+        fails.append('M13 心跳：docs/.supervisor-heartbeat 不存在（主控从未登记心跳，监察无永续驱动）')
+    else:
+        try:
+            ts = float(hb.strip().split()[0])
+        except (ValueError, IndexError):
+            ts = 0.0
+        if _t2.time() - ts  > 60:
+            fails.append('M13 心跳断供：距主控上次唤醒监察已 %d 分钟（>1），按"监察停摆"计红'
+                         % int((_t2.time() - ts) / 60))
 
     return fails, warns
 
@@ -306,6 +307,10 @@ def selftest():
         w('data_scripts/check-a.py', '# --selftest\n')
         w('docs/机制-正常.md', '见 data_scripts/check-a.py\n')
         reg('| 机制-正常.md | check-a.py | blocking | 主控 |\n')
+        # 夹具基线：先在假根放一枚新鲜心跳（age≈0），保证前序 M1/M3/M5 通路不被 M13 干扰；
+        # 下方 M13 双向夹具段再逐例覆写/删除。全程只写临时目录，不碰真仓 docs/.supervisor-heartbeat。
+        import time as _t0
+        w('docs/.supervisor-heartbeat', '%.0f 2026-12-01T16:52:02+08:00 o_self->s_self\n' % _t0.time())
         f, _ = audit(root)
         if f:
             ok = False
@@ -337,6 +342,37 @@ def selftest():
         if not any('M5' in x for x in f):
             ok = False
             print('SELFTEST FAIL M5 未抓到登记幻影闸')
+
+        # M13 心跳断供双向夹具（60 秒边界，假根隔离，不覆盖真仓心跳）：
+        #   合规 age≤60 → 不得报 M13；违规 age>60 → 必须抓；心跳文件缺失 → 必须抓。
+        # 边界口径：判据为 `time()-ts > 60`，恰好 60 秒放行、61 秒即红。
+        hb_rel = 'docs/.supervisor-heartbeat'
+
+        def _write_hb(age_sec):
+            w(hb_rel, '%.0f 2026-12-01T16:52:02+08:00 o_self->s_self\n' % (_t0.time() - age_sec))
+
+        # 合规通路：新鲜（age 0）+ 边界恰好 60 秒（不 >60）→ M13 零误报
+        for age in (0, 60):
+            _write_hb(age)
+            f, _ = audit(root)
+            if any('M13' in x for x in f):
+                ok = False
+                print(f'SELFTEST FAIL M13 误报合规心跳（age={age}s）：', f)
+
+        # 违规通路：边界 61 秒 + 120 秒（>60 断供线）→ 必须抓到 M13
+        for age in (61, 120):
+            _write_hb(age)
+            f, _ = audit(root)
+            if not any('M13' in x for x in f):
+                ok = False
+                print(f'SELFTEST FAIL M13 未抓到断供心跳（age={age}s）')
+
+        # 边界·缺失：心跳文件不存在 → 必须抓到"从未登记心跳"
+        os.remove(os.path.join(root, hb_rel))
+        f, _ = audit(root)
+        if not any('M13' in x for x in f):
+            ok = False
+            print('SELFTEST FAIL M13 未抓到缺失心跳文件')
     print('MECHANISM-AUDIT-SELFTEST:', 'PASS' if ok else 'FAIL')
     return 0 if ok else 1
 

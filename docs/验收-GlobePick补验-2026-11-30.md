@@ -35,7 +35,7 @@
 |---|---|---|---|
 | 1.1 | 平台 / UI 反向依赖扫描 | PASS | `grep -rn "@Composable\|androidx\.\|import android\." core/src/main/java/io/legado/app/core/globe` → 0 命中，rc=1（§九 命令 2） |
 | 1.2 | 目标件 import 面 | PASS | `grep -n "import " core/.../GlobePickContract.kt` → 0 命中；仅用 stdlib 标量与集合，无显式 import |
-| 1.3 | 颜色 / dp / sp 常量 | PASS | `grep -n "dp\|sp\|Color\|0x[0-9A-Fa-f]\{6\}" GlobePickContract.kt` → 唯一命中 `:70` 注释文字「20dp」（口径说明，非尺寸常量）；无颜色常量 |
+| 1.3 | 颜色 / dp / sp 常量 | PASS | `grep -n "dp\|sp\|Color\|0x[0-9A-Fa-f]\{6\}" GlobePickContract.kt` → 唯一命中 `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:70` 注释文字「20dp」（口径说明，非尺寸常量）；无颜色常量 |
 | 1.4 | 纯度门禁脚本 | PASS | `python3 data_scripts/check-core-purity.py` → `✓ core 纯净：35 个 .kt 无平台/androidx 与 ui 反向依赖`，rc=0（§九 命令 3） |
 
 ### 维度 2 · 语义正确性（本单重点） —— PASS
@@ -51,12 +51,12 @@
 
 | 模式 | 落点 | 推导 | 判定 |
 |---|---|---|---|
-| NEAREST | `GlobePickContract.kt:145-147` `minWith(compareBy({ distSq(...) }, { it.first }))` | 距离平方主键升序；两候选距离平方相等时，第二键索引升序：索引小者 `compare(e, cur) < 0`，`minWith` 保留索引靠前（先出现）者。与契约注释 `:18`「并列取列表靠前」一致，方向未反转 | PASS |
-| TOPMOST | `GlobePickContract.kt:150-152` `maxWith(compareBy({ it.second.rank }, { it.first }))` | rank 主键升序；两候选 rank 相等时，第二键索引升序：索引大者 `compare(e, cur) > 0`，`maxWith` 替换为索引靠后（后出现）者。与契约注释 `:21`「并列取列表靠后（后列为准）」一致，方向未反转 | PASS |
+| NEAREST | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:160` `minWith(compareBy({ distSq(...) }, { it.first }))` | 距离平方主键升序；两候选距离平方相等时，第二键索引升序：索引小者 `compare(e, cur) < 0`，`minWith` 保留索引靠前（先出现）者。与契约注释 `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:18`「并列取列表靠前」一致，方向未反转 | PASS |
+| TOPMOST | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:163` `maxWith(compareBy({ it.second.rank }, { it.first }))` | rank 主键升序；两候选 rank 相等时，第二键索引升序：索引大者 `compare(e, cur) > 0`，`maxWith` 替换为索引靠后（后出现）者。与契约注释 `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:21`「并列取列表靠后（后列为准）」一致，方向未反转 | PASS |
 
 反例边界自查：
 
-- 反例一：若第二选择器（索引键）被漏写，并列时胜负退化为比较器相等保留首位——`maxWith` 下 TOPMOST 会取索引靠前，与「后列为准」契约反转。现状：两处第二选择器均在位（`:146`、`:151`）。
+- 反例一：若第二选择器（索引键）被漏写，并列时胜负退化为比较器相等保留首位——`maxWith` 下 TOPMOST 会取索引靠前，与「后列为准」契约反转。现状：两处第二选择器均在位（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:144`、`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:151`）。
 - 反例二：若 TOPMOST 误用降序键或 `compareByDescending`，并列次序同样反转。现状：rank、索引均为升序，`maxWith` 取末位，方向已逐条核对。
 - 止损边界：本单推导与契约注释无冲突；若推导与注释冲突应直接判 FAIL，本轮未发生该情形。
 
@@ -66,9 +66,9 @@
 
 | # | 落点（生产件） | 断言落点（测试件） | 判定 | 证据 |
 |---|---|---|---|---|
-| 3.1 | 半径外最近邻降级：`GlobePickContract.kt:111-119`，`minByOrNull` 取整体最近邻作 `fallback`，`degraded=true` | `GlobePickContractTest.kt:59-69` | PASS | 断言 `hit=false`、`chosen=null`、`fallback` 非 null 且 id=9、`degraded=true`，四条全在 |
-| 3.2 | 同名二次落选：`pickByName` `:123-134` 按 `label` 过滤后走 `pick`；落选同名候选进 `alternatives` | `GlobePickContractTest.kt:46-56` | PASS | 两条「洛阳」：id3 距离 16 胜出，id2（距离 25）进 `alternatives`，`alternatives.size=1` |
-| 3.3 | 空候选哨兵恒非 null：`:89` 空列表早退返回 `GlobePickResult.EMPTY`；结果快照本身恒非 null（`chosen` / `fallback` 字段按设计可为 null） | `GlobePickContractTest.kt:72-78` | PASS | 断言结果等于 `GlobePickResult.EMPTY`，`chosen=null`、`fallback=null`；快照引用非 null |
+| 3.1 | 半径外最近邻降级：`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:111-119`，`minByOrNull` 取整体最近邻作 `fallback`，`degraded=true` | `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:58-69` | PASS | 断言 `hit=false`、`chosen=null`、`fallback` 非 null 且 id=9、`degraded=true`，四条全在 |
+| 3.2 | 同名二次落选：`pickByName` `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:123-134` 按 `label` 过滤后走 `pick`；落选同名候选进 `alternatives` | `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:45-56` | PASS | 两条「洛阳」：id3 距离 16 胜出，id2（距离 25）进 `alternatives`，`alternatives.size=1` |
+| 3.3 | 空候选哨兵恒非 null：`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:89` 空列表早退返回 `GlobePickResult.EMPTY`；结果快照本身恒非 null（`chosen` / `fallback` 字段按设计可为 null） | `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:71-78` | PASS | 断言结果等于 `GlobePickResult.EMPTY`，`chosen=null`、`fallback=null`；快照引用非 null |
 
 ### 维度 4 · 纯函数性 —— PASS
 
@@ -76,9 +76,9 @@
 
 | # | 落点 | 判定 | 证据 |
 |---|---|---|---|
-| 4.1 | 无 IO / 时钟 / 随机 / 可变状态 | PASS | 目标件内 `var`、`System.`、`Random`、`File`、`println`、`mutableList`、`Thread`、`Locale`、`java.time` 扫描 0 命中；全件仅 `const val DEFAULT_RADIUS_PX`（`:71`）、`val EMPTY`（`:58`）与局部 `val`，无可变全局 |
-| 4.2 | `choose()` 私有、签名未变 | PASS | `:136` `private fun choose(within: List<Pair<Int, GlobePickCandidate>>, mode: GlobePickMode, touchX: Float, touchY: Float): Pair<Int, GlobePickCandidate>`；唯一调用点 `:98`（`pick()` 内） |
-| 4.3 | 公开签名面 | PASS | `pick` `:81`、`pickByName` `:123` 签名与返回快照 `GlobePickResult` 结构未变；上层无需跟随改 |
+| 4.1 | 无 IO / 时钟 / 随机 / 可变状态 | PASS | 目标件内 `var`、`System.`、`Random`、`File`、`println`、`mutableList`、`Thread`、`Locale`、`java.time` 扫描 0 命中；全件仅 `const val DEFAULT_RADIUS_PX`（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:71`）、`val EMPTY`（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:58`）与局部 `val`，无可变全局 |
+| 4.2 | `choose()` 私有、签名未变 | PASS | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:153` `private fun choose(within: List<Pair<Int, GlobePickCandidate>>, mode: GlobePickMode, touchX: Float, touchY: Float): Pair<Int, GlobePickCandidate>`；唯一调用点 `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:98`（`pick()` 内） |
+| 4.3 | 公开签名面 | PASS | `pick` `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:81`、`pickByName` `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:123` 签名与返回快照 `GlobePickResult` 结构未变；上层无需跟随改 |
 
 ### 维度 5 · 测试覆盖（并列次序锁定） —— FAIL（硬缺陷 D-1）
 
@@ -87,8 +87,8 @@
 | # | 落点 | 判定 | 证据 |
 |---|---|---|---|
 | 5.1 | 并列 / tie / 索引关键词 | FAIL | `grep -n "并列\|tie\|index" GlobePickContractTest.kt` → 0 命中，rc=1（§九 命令 4） |
-| 5.2 | 五用例主键是否相等 | FAIL | 逐用例核对：`:19-29` nearest 距离 0 vs 25；`:32-43` topmost rank 1 vs 2；`:46-56` 同名距离 25 vs 16；`:59-69` 降级；`:72-78` 空候选。**无一对距离平方相等，无一对 rank 相等** |
-| 5.3 | 次序键行为是否被断言锁定 | FAIL | 第二选择器 `it.first`（索引次序键，`:146`、`:151`）的并列胜负路径无任何断言；次序键被误删、方向写反或算子调换时，现有五个用例仍会全绿，测试锁不住该行为 |
+| 5.2 | 五用例主键是否相等 | FAIL | 逐用例核对：`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:18-29` nearest 距离 0 vs 25；`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:31-43` topmost rank 1 vs 2；`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:45-56` 同名距离 25 vs 16；`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:58-69` 降级；`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:71-78` 空候选。**无一对距离平方相等，无一对 rank 相等** |
+| 5.3 | 次序键行为是否被断言锁定 | FAIL | 第二选择器 `it.first`（索引次序键，`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:144`、`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:151`）的并列胜负路径无任何断言；次序键被误删、方向写反或算子调换时，现有五个用例仍会全绿，测试锁不住该行为 |
 
 ### 维度 6 · 报告一致性（修复报告锚点回源） —— PASS
 
@@ -96,19 +96,19 @@
 
 | # | 报告锚点（修复报告 / 锚点卡） | 磁盘回源 | 判定 |
 |---|---|---|---|
-| 6.1 | `GlobePickContract.kt:112` `minByOrNull`（Float 键，保留未动） | `:112` `val nearest = scored.minByOrNull { (_, c) -> distSq(...) }!!` | PASS |
-| 6.2 | `:145` `minWith`；`:146` `compareBy({ distSq(...) }, { it.first })` | `:145` `GlobePickMode.NEAREST -> within.minWith(`；`:146` 比较器逐字命中 | PASS |
-| 6.3 | `:150` `maxWith`；`:151` `compareBy({ it.second.rank }, { it.first })` | `:150` `GlobePickMode.TOPMOST -> within.maxWith(`；`:151` 比较器逐字命中 | PASS |
-| 6.4 | `:136` 私有选择函数；`:98` 唯一调用点 | `:136` `private fun choose(`；`:98` `val chosen = choose(within, mode, touchX, touchY)` | PASS |
-| 6.5 | `:94` `mapIndexed { index, c -> index to c }` | `:94` 逐字命中 | PASS |
-| 6.6 | `:57-65` 空候选哨兵 `EMPTY` | `:57` 注释、`:58-64` `EMPTY` 定义、`:65` 闭合，区间一致 | PASS |
-| 6.7 | `:18-19` NEAREST 注释「并列取列表靠前」；`:21-22` TOPMOST 注释「并列取列表靠后」 | 两段注释逐字命中（§九 命令 5） | PASS |
-| 6.8 | `:88` 触点有限性拦截；`:89` 空候选早退；`:97` `within` 非空守卫 | 三行逐字命中 | PASS |
-| 6.9 | 测试件锚点 `:19 / :32 / :46 / :59 / :72` 五用例 | 五个 `@Test` 函数首行逐字命中 | PASS |
-| 6.10 | 先例锚点 `EraTimelineContract.kt:94`、`MapFocusContract.kt:176` 同型 `compareBy`；全 core 无显式 `kotlin.comparisons` 导入 | 两处 `compareBy` 命中；`grep -rn "kotlin.comparisons" core/` 计数 0 | PASS |
+| 6.1 | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:112` `minByOrNull`（Float 键，保留未动） | `:112` `val nearest = scored.minByOrNull { (_, c) -> distSq(...) }!!` | PASS |
+| 6.2 | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:160` `minWith`；`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:144` `compareBy({ distSq(...) }, { it.first })` | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:160` `GlobePickMode.NEAREST -> within.minWith(`；`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:144` 比较器逐字命中 | PASS |
+| 6.3 | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:163` `maxWith`；`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:151` `compareBy({ it.second.rank }, { it.first })` | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:163` `GlobePickMode.TOPMOST -> within.maxWith(`；`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:151` 比较器逐字命中 | PASS |
+| 6.4 | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:153` 私有选择函数；`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:98` 唯一调用点 | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:153` `private fun choose(`；`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:98` `val chosen = choose(within, mode, touchX, touchY)` | PASS |
+| 6.5 | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:94` `mapIndexed { index, c -> index to c }` | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:94` 逐字命中 | PASS |
+| 6.6 | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:57-65` 空候选哨兵 `EMPTY` | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:57` 注释、`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:58-64` `EMPTY` 定义、`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:65` 闭合，区间一致 | PASS |
+| 6.7 | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:18-19` NEAREST 注释「并列取列表靠前」；`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:21-22` TOPMOST 注释「并列取列表靠后」 | 两段注释逐字命中（§九 命令 5） | PASS |
+| 6.8 | `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:88` 触点有限性拦截；`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:89` 空候选早退；`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:97` `within` 非空守卫 | 三行逐字命中 | PASS |
+| 6.9 | 测试件锚点 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:18 / core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:31 / core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:45 / core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:58 / core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:71` 五用例 | 五个 `@Test` 函数首行逐字命中 | PASS |
+| 6.10 | 先例锚点 `core/src/main/java/io/legado/app/core/campaign/EraTimelineContract.kt:94`、`core/src/main/java/io/legado/app/core/campaign/MapFocusContract.kt:176` 同型 `compareBy`；全 core 无显式 `kotlin.comparisons` 导入 | 两处 `compareBy` 命中；`grep -rn "kotlin.comparisons" core/` 计数 0 | PASS |
 | 6.11 | 修复报告 §6.1 改后 md5 `f133cbd890ebac1a298346ec5a3279db` | 当前磁盘 `md5sum` 同值（§九 命令 6） | PASS |
 
-附注：修复报告 `:10` 与锚点卡 `:6` 所记基线 HEAD `92d46316…` 为开工基线标注，与当前 HEAD `0177cb6c…` 不构成行号漂移；锚点行号以当前磁盘为准已逐条复核。
+附注：修复报告 `docs/修复-CI红-GlobePick类型推断-2026-11-30.md:10` 与锚点卡 `docs/锚点/修复-CI红-GlobePick类型推断-2026-11-30.md:6` 所记基线 HEAD `92d46316…` 为开工基线标注，与当前 HEAD `0177cb6c…` 不构成行号漂移；锚点行号以当前磁盘为准已逐条复核。
 
 ### 维度 7 · 越界（提交面） —— PASS
 
@@ -117,7 +117,7 @@
 | # | 落点 | 判定 | 证据 |
 |---|---|---|---|
 | 7.1 | 提交改动集合 | PASS | `git show ae92f9a8 --name-status --pretty=format:"%H"`：生产件仅 `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt`（M）；其余 8 份均为 `docs/` 下修复 / 验收 / 反思 / 锚点文档（A/M）。无 `app/src/`、无其他 core 生产件 |
-| 7.2 | 提交内源码 diff | PASS | 源码 diff 仅两处选择算子块：`minBy { distSq to index }` → `minWith(compareBy(...))`；`maxBy { rank to index }` → `maxWith(compareBy(...))`；`:112` `minByOrNull` 未在 diff 内 |
+| 7.2 | 提交内源码 diff | PASS | 源码 diff 仅两处选择算子块：`minBy { distSq to index }` → `minWith(compareBy(...))`；`maxBy { rank to index }` → `maxWith(compareBy(...))`；`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:112` `minByOrNull` 未在 diff 内 |
 
 ## 二、缺陷清单
 
@@ -126,9 +126,9 @@
 - 编号：D-1
 - 文件:行：`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt`（全件 5 个用例均无并列场景）
 - 现状原文（用例主键取值，逐字取自测试件）：
-  - `:21-22` nearest：候选 1 `(100f,100f)`、候选 2 `(105f,100f)`，距离平方 0 vs 25；
-  - `:34-35` topmost：rank 1 vs 2；
-  - `:48-49` 同名：距离平方 25 vs 16。
+  - `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:21-22` nearest：候选 1 `(100f,100f)`、候选 2 `(105f,100f)`，距离平方 0 vs 25；
+  - `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:34-35` topmost：rank 1 vs 2；
+  - `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt:48-49` 同名：距离平方 25 vs 16。
 - 判据：维度 5 要求并列次序被真正锁住；当前第二选择器 `it.first` 的胜负路径零断言，次序键误删 / 方向反转 / 算子调换均不会被测试捕获。
 - 应改成什么（可测、可复验）：
   1. 新增 NEAREST 并列用例：触点 `(100f,100f)`，半径内两候选距离平方相等——候选 A `(100f,90f)`（index 0）、候选 B `(110f,100f)`（index 1），两者 `distSq` 均为 100；断言 `result.chosen!!.id` 等于 A（索引靠前）。
@@ -139,12 +139,12 @@
 ## 三、观察项（非硬缺陷，登记入队）
 
 - O-1（契约层未接线）：全仓 `grep -rn "GlobePickContract\|GlobePickMode\|GlobePickCandidate\|GlobePickResult" --include=*.kt .` 除定义件与测试件外 0 命中（rc=1）。契约层当前无生产调用点，属待上层集成状态；本单不判生产件缺陷，建议上层集成单顺调用链核对可达性（机制 §8 陷阱 1：有引用只证非孤儿，可达性仍需走链）。
-- O-2（候选坐标有限性未拦截）：`pick()` 入口 `:88` 只校验触点 `touchX/touchY` 有限性，候选坐标为 NaN / 无穷大时 `distSq` 比较行为未防守。此为旧实现既有问题，修复报告 §五「交接」已登记；本单按一条缺陷一单未动，建议另单评估入口校验。
+- O-2（候选坐标有限性未拦截）：`pick()` 入口 `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:88` 只校验触点 `touchX/touchY` 有限性，候选坐标为 NaN / 无穷大时 `distSq` 比较行为未防守。此为旧实现既有问题，修复报告 §五「交接」已登记；本单按一条缺陷一单未动，建议另单评估入口校验。
 
 ## 四、改坏推演（编译面风险清单）
 
 - 本单被验生产件在 `ae92f9a8` 内的改动：仅 `choose()` 两处选择调用由 `minBy`/`maxBy`（Pair 键）改为 `minWith`/`maxWith` + `compareBy`（Float / Int 标量键）；未改函数签名、未改可见性、未新增 import（`minWith`/`maxWith`/`compareBy` 为 stdlib 默认导入）。
-- 若此处错了 CI 会怎么红：类型参数 R 推不出上界 / 返回值不满足 `Comparable<R>` 的编译错误集中在 `:145-147`、`:150-152`；现状两级键均为标量 Comparable，静态面未见悬置类型参数。
+- 若此处错了 CI 会怎么红：类型参数 R 推不出上界 / 返回值不满足 `Comparable<R>` 的编译错误集中在 `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:160`、`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt:163`；现状两级键均为标量 Comparable，静态面未见悬置类型参数。
 - 编译面口径（机制 §9）：本单为修红后首次验收，静态核验成立但不替 CI 背书；编译 + 单测全绿以云端 `clean` 编译与 `testAppDebugUnitTest` 为准。
 
 ## 五、未验证项（显式声明）
@@ -314,12 +314,12 @@ REPORT-RECEIPT: PASS（1 份报告均含守则回执块）
 receipt rc=0
 ```
 
-## 守则回执块
+## 守则回执
 
-- 指纹（当前磁盘实算，sha256 前 12 位）：`docs/机制-验收代理必读.md=aed62135458c`
-- 逐字引用 1：「**不采信写码方的自评**：它说"已验证"不算证据；它给的计数要你自己重算。」（`docs/机制-验收代理必读.md:9`）
-- 逐字引用 2：「对以下三类**必须逐字比对，不许概括、不许抽样、不许"意思对"**：」（`docs/机制-验收代理必读.md:17`）
-- 逐字引用 3：「自己算行数、字节、`sha256`、`mtime`；自己写脚本比对（例：逐块逐字节比对原文与重排产物）。」（`docs/机制-验收代理必读.md:26`）
+- 指纹：docs/机制-验收代理必读.md=aed62135458c
+- 逐字引用 1：「**不复用写码代理**：如果发现写码方与验收方是同一上下文/同一代理，直接判定本次验收无效。」（docs/机制-验收代理必读.md:12）
+- 逐字引用 2：「自己算行数、字节、`sha256`、`mtime`；自己写脚本比对（例：逐块逐字节比对原文与重排产物）。」（docs/机制-验收代理必读.md:26）
+- 逐字引用 3：「**每条销项须给证据**：`文件:行` 或 grep 真实命中（命令 + 输出）；无证据的销项视为未验，判 FAIL。」（docs/机制-验收代理必读.md:66）
 - 适用条款：
   - 独立把关：未采信修复报告自评，计数 / 行号 / 锚点均本单自取复核（`docs/机制-验收代理必读.md:9`）。
   - 逐字对照：契约签名、语义口径、验收判据逐条回源，不概括不抽样（`docs/机制-验收代理必读.md:17`）。

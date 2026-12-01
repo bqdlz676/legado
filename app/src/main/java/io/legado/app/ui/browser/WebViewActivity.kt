@@ -20,11 +20,13 @@ import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.size
+import androidx.lifecycle.lifecycleScope
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.AppConst.imagePathKey
 import io.legado.app.databinding.ActivityWebViewBinding
 import io.legado.app.help.http.CookieStore
+import io.legado.app.help.http.ForegroundWebViewGate
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.source.SourceVerificationHelp
 import io.legado.app.lib.dialogs.SelectItem
@@ -61,6 +63,8 @@ import io.legado.app.help.webView.WebViewPool.BLANK_HTML
 import io.legado.app.help.webView.WebViewPool.DATA_HTML
 import io.legado.app.help.webView.toWebViewRequestConfig
 import io.legado.app.model.Download
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import splitties.systemservices.powerManager
 import splitties.views.bottomPadding
 import java.lang.ref.WeakReference
@@ -79,6 +83,8 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
 
     private lateinit var pooledWebView: PooledWebView
     private lateinit var currentWebView: WebView
+    // Q-858：前台在飞闸许可持有标记；与池实例同生同灭，onDestroy 配对归还。
+    private var foregroundPermitHeld = false
 
     override val binding by viewBinding(ActivityWebViewBinding::inflate)
     override val viewModel by viewModels<WebViewModel>()
@@ -108,6 +114,19 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
             view.bottomPadding = windowInsets.getInsets(typeMask).bottom
             windowInsets
         }
+        lifecycleScope.launch {
+            // Q-858：前台取池先过独立在飞闸；许可不足 FIFO 排队，不静默丢弃。
+            ForegroundWebViewGate.acquire()
+            if (!isActive) {
+                ForegroundWebViewGate.release()
+                return@launch
+            }
+            foregroundPermitHeld = true
+            setupBrowserWebView()
+        }
+    }
+
+    private fun setupBrowserWebView() {
         pooledWebView = WebViewPool.acquire(this)
         currentWebView = pooledWebView.realWebView
         binding.webViewContainer.addView(currentWebView)
@@ -370,7 +389,12 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
 
     override fun onDestroy() {
         hideCustomView()
-        WebViewPool.release(pooledWebView)
+        // 推迟取池时可能尚未完成初始化，lateinit 守卫避免销毁期二次崩溃。
+        if (::pooledWebView.isInitialized) WebViewPool.release(pooledWebView)
+        if (foregroundPermitHeld) {
+            ForegroundWebViewGate.release()
+            foregroundPermitHeld = false
+        }
         super.onDestroy()
     }
 

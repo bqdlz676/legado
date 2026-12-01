@@ -770,9 +770,12 @@
    "script": "check-unpushed-reports.py",
    "nature": "bad",
    "scope": "changed-files",
-   "level": "blocking",
-   "reason": "已提交未推送的报告同样必须过回执，堵住'先提交就永不进判据'的缺口（Q-209 事故）；判据覆盖 origin/main..HEAD ∪ 工作区。",
-   "compensation": null,
+   "level": "audit",
+   "reason": "已提交未推送的报告同样必须过回执，堵住'先 commit 不 push 就永不进判据'的缺口（Q-209 事故，Q-870 收口）；候选集 = origin/<当前分支>..HEAD（远端引用拿不到才退 origin/main，勿写死 origin/main，否则长寿命 wip 分支会拉进整条历史造成假红）∪ 工作区。定 audit 理由：当前存量回执债 10/26（Q-873 在清），重接初期只报告不阻断，避免在飞批次被存量顶死；存量清完后评估升 blocking。判据口径不改，不为变绿放过真违规。",
+   "compensation": {
+    "channels": ["full_gate_round", "closing_report_check"],
+    "note": "全量 gate 每轮跑本闸（含已提交未推送面）；收口单核对本轮报告回执。10/26 存量回执债随 Q-873 清完后，评估升级 blocking。"
+   },
    "tier": "full"
   },
   {

@@ -74,6 +74,7 @@ import androidx.core.view.size
 import io.legado.app.constant.AppConst.imagePathKey
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.coroutine.Coroutine
+import io.legado.app.help.http.ForegroundWebViewGate
 import io.legado.app.help.http.newCallResponse
 import io.legado.app.help.http.newCallResponseBody
 import io.legado.app.help.http.okHttpClient
@@ -93,6 +94,7 @@ import io.legado.app.utils.get
 import io.legado.app.utils.writeBytes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -303,6 +305,18 @@ class BottomWebViewDialog() : BottomSheetDialogFragment(R.layout.dialog_web_view
         }
     }
     private var pooledWebView: PooledWebView? = null
+    // Q-858/Q-868：前台在飞闸许可持有标记；展示阶段 acquire、onDestroyView 配对归还，
+    // 持有期不覆盖辅助后台抓取段（Q-868 收口跨闸嵌套）。
+    private var foregroundPermitHeld = false
+
+    // Q-874：持牌守卫下的补偿归还；正常路径由 onDestroyView 配对归还，异常/取消路径经此兜底，
+    // 保证 acquire 之后必 release，且未 acquire 的通路（抓取失败/源 null/取消自归还）不误还一次。
+    private fun releaseForegroundPermitIfHeld() {
+        if (foregroundPermitHeld) {
+            ForegroundWebViewGate.release()
+            foregroundPermitHeld = false
+        }
+    }
     private val currentWebView: WebView
         get() = checkNotNull(pooledWebView).realWebView
     private var source: BaseSource? = null
@@ -800,6 +814,12 @@ class BottomWebViewDialog() : BottomSheetDialogFragment(R.layout.dialog_web_view
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Q-868：前台许可不在 bootstrap 期预占；辅助后台抓取返回、进入展示阶段后再 acquire。
+        // 后台抓取调用栈内不持有前台许可，收口 F→B 跨闸嵌套（两闸独立、不互相嵌套、不重复套层）。
+        setupDialogWebView(view)
+    }
+
+    private fun setupDialogWebView(view: View) {
         pooledWebView = WebViewPool.acquire(requireContext())
         needClearHistory = true
         view.setBackgroundColor(0)
@@ -858,28 +878,46 @@ class BottomWebViewDialog() : BottomSheetDialogFragment(R.layout.dialog_web_view
                 if (html.isNullOrEmpty()) {
                     throw NoStackTraceException("html is NullOrEmpty")
                 }
-                preloadJs = args.getString("preloadJs")
-                val spliceHtml = if (preloadJs.isNullOrEmpty()) {
-                    html
-                } else {
-                    val headIndex = html.indexOf("<head", ignoreCase = true)
-                    if (headIndex >= 0) {
-                        val closingHeadIndex = html.indexOf('>', startIndex = headIndex)
-                        if (closingHeadIndex >= 0) {
-                            val insertPos = closingHeadIndex + 1
-                            StringBuilder(html).insert(insertPos, JS_URL).toString()
+                // Q-868：后台抓取已返回，此刻才取前台在飞许可；许可持有期从展示阶段开始，
+                // 不跨越上面的后台抓取调用栈——持前台许可期间不再进后台闸。
+                ForegroundWebViewGate.acquire()
+                if (!isActive) {
+                    ForegroundWebViewGate.release()
+                    return@launch
+                }
+                foregroundPermitHeld = true
+                // Q-874：展示期桥接入绑定态置真；跨闸守卫据此禁止本桥回调嵌套进后台抓取闸。
+                ForegroundWebViewGate.bindForegroundBridge(true)
+                try {
+                    preloadJs = args.getString("preloadJs")
+                    val spliceHtml = if (preloadJs.isNullOrEmpty()) {
+                        html
+                    } else {
+                        val headIndex = html.indexOf("<head", ignoreCase = true)
+                        if (headIndex >= 0) {
+                            val closingHeadIndex = html.indexOf('>', startIndex = headIndex)
+                            if (closingHeadIndex >= 0) {
+                                val insertPos = closingHeadIndex + 1
+                                StringBuilder(html).insert(insertPos, JS_URL).toString()
+                            } else {
+                                JS_URL + html
+                            }
                         } else {
                             JS_URL + html
                         }
-                    } else {
-                        JS_URL + html
                     }
-                }
-                val bookType = args.getInt("bookType", 0)
-                withContext(Dispatchers.Main) {
-                    currentWebView.onResume() //缓存库拿的需要激活
-                    initWebView(analyzeUrl.url, spliceHtml, analyzeUrl.headerMap, bookType)
-                    currentWebView.clearHistory()
+                    val bookType = args.getInt("bookType", 0)
+                    withContext(Dispatchers.Main) {
+                        currentWebView.onResume() //缓存库拿的需要激活
+                        initWebView(analyzeUrl.url, spliceHtml, analyzeUrl.headerMap, bookType)
+                        currentWebView.clearHistory()
+                    }
+                } catch (e: Throwable) {
+                    // Q-874：acquire 之后抛异常/被取消，finally 等价兜底先补偿归还许可并复位标记；
+                    // 同时复位桥绑定态；正常退出不进此分支，许可仍由 onDestroyView 按守卫配对归还，不提前释放展示期额度。
+                    releaseForegroundPermitIfHeld()
+                    ForegroundWebViewGate.bindForegroundBridge(false)
+                    throw e
                 }
             }.onFailure { error ->
                 if (error is CancellationException) throw error
@@ -1012,6 +1050,9 @@ class BottomWebViewDialog() : BottomSheetDialogFragment(R.layout.dialog_web_view
         customWebViewCallback?.onCustomViewHidden()
         pooledWebView?.let(WebViewPool::release)
         pooledWebView = null
+        // Q-874：teardown 配对归还（守卫不误还），并复位前台桥绑定态，避免标记残留影响后续通路。
+        releaseForegroundPermitIfHeld()
+        ForegroundWebViewGate.bindForegroundBridge(false)
         originOrientation?.let {
             activity?.requestedOrientation = it
         }

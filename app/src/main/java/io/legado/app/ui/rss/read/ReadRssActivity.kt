@@ -42,6 +42,7 @@ import io.legado.app.help.webView.WebJsExtensions
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.http.CookieManager
 import io.legado.app.help.http.CookieStore
+import io.legado.app.help.http.ForegroundWebViewGate
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.help.http.text
 import io.legado.app.lib.dialogs.SelectItem
@@ -101,6 +102,7 @@ import io.legado.app.help.webView.shouldInjectPreloadJs
 import io.legado.app.model.Download
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.isActive
 import java.lang.ref.WeakReference
 import splitties.systemservices.powerManager
 import java.net.URLDecoder
@@ -123,6 +125,8 @@ class ReadRssActivity :
 
     private lateinit var pooledWebView: PooledWebView
     private lateinit var currentWebView: WebView
+    // Q-858：前台在飞闸许可持有标记；与池实例同生同灭，onDestroy 配对归还。
+    private var foregroundPermitHeld = false
 
     private var starMenuItem: MenuItem? = null
     private var ttsMenuItem: MenuItem? = null
@@ -174,6 +178,19 @@ class ReadRssActivity :
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
+        lifecycleScope.launch {
+            // Q-858：前台取池先过独立在飞闸；许可不足 FIFO 排队，不静默丢弃。
+            ForegroundWebViewGate.acquire()
+            if (!isActive) {
+                ForegroundWebViewGate.release()
+                return@launch
+            }
+            foregroundPermitHeld = true
+            setupRssReadWebView()
+        }
+    }
+
+    private fun setupRssReadWebView() {
         pooledWebView = WebViewPool.acquire(this)
         currentWebView = pooledWebView.realWebView
         binding.webViewContainer.addView(currentWebView)
@@ -523,7 +540,12 @@ class ReadRssActivity :
     }
 
     override fun onDestroy() {
-        WebViewPool.release(pooledWebView)
+        // 推迟取池时可能尚未完成初始化，lateinit 守卫避免销毁期二次崩溃。
+        if (::pooledWebView.isInitialized) WebViewPool.release(pooledWebView)
+        if (foregroundPermitHeld) {
+            ForegroundWebViewGate.release()
+            foregroundPermitHeld = false
+        }
         super.onDestroy()
     }
 

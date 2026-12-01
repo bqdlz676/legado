@@ -228,9 +228,9 @@ class PersonDetailActivity : AppCompatActivity() {
                 prof.styleName?.takeIf { it.isNotBlank() }
             ))
             if (ziHao.isNotEmpty()) add("字号" to ziHao.joinToString(" · "))
-            // 封号：多封号顿号分隔；空条目先过滤，避免出现空段或连续顿号。
-            val sealTitles = NameVariantKey.distinctByKey(prof.titles)
-            if (sealTitles.isNotEmpty()) add("封号" to sealTitles.joinToString("、"))
+            // 封号：多封号经共享出口拼接；空条目先过滤，避免出现空段或连续顿号。
+            val sealTitles = NameVariantKey.joinVariants(prof.titles)
+            if (sealTitles.isNotEmpty()) add("封号" to sealTitles)
             // 生卒：古籍人物往往只存生年或卒年其一，单边无载用「—」占位空缺侧（仅生年 `公元 123—`，仅卒年 `公元 —167`），
             // 不猜约数；两侧皆无则省略本行。负数年份为公元前，按「前 N」书写；0 不做公元前折算，原样显示。
             val birth = prof.birthYear
@@ -246,13 +246,13 @@ class PersonDetailActivity : AppCompatActivity() {
             // 别名：归并后与本名重复的别称剔除，非空才出列；避免与本名行 / 标题重复造成噪音。
             val nameKey = NameVariantKey.key(prof.name)
             val extraAliases = NameVariantKey.distinctByKey(prof.aliases.filter { NameVariantKey.key(it) != nameKey })
-            if (extraAliases.isNotEmpty()) add("别名" to extraAliases.joinToString("、"))
+            if (extraAliases.isNotEmpty()) add("别名" to NameVariantKey.joinVariants(extraAliases))
         }
 
         val notes = identityRows + listOf(
             "事迹" to prof.notableEvent,
             "小传" to prof.biography,
-            "谱系" to NameVariantKey.distinctByKey(prof.lineage).joinToString("、"),
+            "谱系" to NameVariantKey.joinVariants(prof.lineage),
             "出处" to prof.source.label,
         )
         for ((label, value) in notes) {
