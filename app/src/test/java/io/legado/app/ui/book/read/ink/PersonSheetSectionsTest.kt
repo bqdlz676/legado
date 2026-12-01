@@ -402,4 +402,58 @@ class PersonSheetSectionsTest {
         assertEquals(listOf("刘季（异代）"), doublets.lines)
         assertEquals(listOf(PERSON_LINK_PREFIX + "p-other"), doublets.links)
     }
+
+    // ---------- Q-835 切人重采摘录：新请求 excerpt/detail 双空，①段省略 ----------
+
+    @Test
+    fun `切人后请求双空 无 ACTION 段 前任摘录不入任何段`() {
+        // 模拟 handleSheetLink 就地切人构造的新请求：只带新 token/personId，
+        // excerpt/detail 显式置空（方案 A）；前任摘录串只留在断言里，不进请求。
+        val formerExcerpt = "沛公拔剑斩蛇起义。"
+        val resolver = StubResolver(
+            profile = prof("p-new", "张良", event = "运筹帷幄"),
+            appearances = listOf(
+                appear("p-new", "book-1", "ch-1", 0, "博浪沙刺秦", "张良狙击始皇于博浪沙。"),
+            ),
+            co = listOf("p-other" to 1),
+            candidates = listOf(prof("p-new", "张良")),
+            names = mapOf("p-other" to "项伯"),
+        )
+
+        val sections = buildPersonSheetSections(
+            req("张良", excerpt = "", detail = "", personId = "p-new", bookId = "book-1"),
+            resolver,
+        )
+
+        // ① 段按既有空段省略口径整段不入列。
+        assertFalse(sections.any { it.kind == PersonSectionKind.ACTION })
+        // 前任摘录串不出现在任何段的展示行里（拿 A 的证据讲 B 的路径在装配层不可达）。
+        assertTrue(sections.none { section -> section.lines.any { it.contains(formerExcerpt) } })
+        // 其余段按新人物重算：档案本名张良、时间轴取新人出场章、同场为新人共现者。
+        val archive = sections.first { it.kind == PersonSectionKind.ARCHIVE }
+        assertEquals("张良", archive.lines.first())
+        val timeline = sections.first { it.kind == PersonSectionKind.TIMELINE }
+        assertTrue(timeline.lines.any { it.contains("博浪沙刺秦") })
+        val cast = sections.first { it.kind == PersonSectionKind.CAST }
+        assertEquals(listOf("项伯"), cast.lines)
+    }
+
+    @Test
+    fun `切人后新人无出场记录 ①段省略 时间轴按空段省略不塞假数据`() {
+        // 边界：新人物出场表为空（档案可命中），双空请求下①段省略；
+        // 时间轴按既有口径空段省略，不补任何编造文本。
+        val resolver = StubResolver(
+            profile = prof("p-new", "张良"),
+            appearances = emptyList(),
+        )
+
+        val sections = buildPersonSheetSections(
+            req("张良", excerpt = "", detail = "", personId = "p-new", bookId = "book-1"),
+            resolver,
+        )
+
+        assertFalse(sections.any { it.kind == PersonSectionKind.ACTION })
+        assertFalse(sections.any { it.kind == PersonSectionKind.TIMELINE })
+        assertTrue(sections.none { section -> section.lines.any { it.isBlank() } })
+    }
 }

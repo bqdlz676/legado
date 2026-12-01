@@ -85,7 +85,9 @@ fun ReaderSheetOverlay(
  * 取名依据：链接载荷只编码主键，既有 `PersonSheetSectionList` 回调只透传 link、不透出行内
  * 展示文本，故按主键回查档案取名；档案查不到时按 [DefaultPersonSheetResolver.displayNameOf]
  * 同口径兜底「人物#」+ 主键尾 6 位，不凭姓名猜身份。`bookId` / `chapterId` / `source`
- * 沿用当前请求；非 OPEN 态下 [ReaderSheetState.switchPerson] 内部直接 return，本层不另判。
+ * 沿用当前请求；`excerpt` / `detail` 显式置空：①段「本段行为」采集自点字当下段落，
+ * 就地切人未重采摘录，不沿用前任摘录（避免拿 A 的证据讲 B），新人无采集数据时①段按既有
+ * 空段省略口径自然消失；非 OPEN 态下 [ReaderSheetState.switchPerson] 内部直接 return，本层不另判。
  */
 private fun handleSheetLink(
     link: String,
@@ -114,6 +116,10 @@ private fun handleSheetLink(
         bookId = request.bookId,
         chapterId = request.chapterId,
         source = request.source,
+        // 切人不沿用前任本段摘录 / 小传：双字段显式置空，①段按新人物无采集数据自然省略；
+        // 采集链路未随就地切人接通，不拿前任证据讲新人，也不凑出场表文本充本段行为。
+        excerpt = "",
+        detail = "",
     )
     state.switchPerson(next)
 }
