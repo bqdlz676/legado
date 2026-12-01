@@ -58,6 +58,20 @@ class PriorityTaskQueueTest {
     }
 
     @Test
+    fun `取消已知任务后剩余任务按优先级重排`() {
+        // 红点：取消只标记不移除、或取消后未重排，ready 顺序 / 数量断言会红。
+        val queue = PriorityTaskQueue(maxConcurrency = 3)
+        val pending = listOf(
+            task("a", deadline = 100L, weight = 3),
+            task("b", deadline = 100L, weight = 2),
+            task("c", deadline = 200L, weight = 9),
+        )
+        val next = queue.cancel(pending, "a")
+        val plan = queue.dispatch(next, activeCount = 0)
+        assertEquals(listOf("b", "c"), plan.ready.map { it.id })
+    }
+
+    @Test
     fun `去重键命中旧任务被新任务整体替换`() {
         // 红点：去重键未覆盖、新旧两条堆叠，size / id 断言会红。
         val queue = PriorityTaskQueue(maxConcurrency = 2)
