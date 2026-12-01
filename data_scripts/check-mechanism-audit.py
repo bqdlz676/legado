@@ -156,6 +156,35 @@ def audit(root_override=None):
             elif not evidence.search(fix):
                 fails.append(f'M7 违规有状态无整改证据 {cells[0]} → 处置缺"复跑/提交号/PASS"')
 
+    # M8 必读内嵌同源：监察代理必读里的 GEN:MECH 区间必须等于机制正文（防两份漂移）。
+    m8 = __import__('subprocess').run(
+        [sys.executable, os.path.join(ROOT, 'data_scripts', 'sync-supervisor-handbook.py'), '--check'],
+        capture_output=True, text=True)
+    if m8.returncode != 0 and not root_override:
+        fails.append('M8 必读内嵌机制已漂移：' + (m8.stdout or m8.stderr).strip().split('\n')[-1])
+
+    # M9 半小时重读：docs/.supervisor-reread 必须 ①哈希与机制正文一致 ②时间距今 ≤30 分钟。
+    # 为什么：机制会被改，代理的"记忆"停在上次读到的版本；不强制重读，它就按旧机制监督新现实。
+    # 适用条件：文件存在时判；不存在直接 FAIL（说明从未重读）。
+    if not root_override:
+        stamp = read('docs/.supervisor-reread')
+        mech = read('docs/机制-监察.md')
+        if not stamp:
+            fails.append('M9 从未记录重读时间戳（docs/.supervisor-reread 缺失）')
+        elif mech:
+            import datetime as _dt
+            parts = stamp.strip().split()
+            try:
+                ts = _dt.datetime.strptime(parts[0], '%Y-%m-%dT%H:%M:%S')
+                want = __import__('hashlib').sha256(mech.strip().encode()).hexdigest()[:12]
+                age = (_dt.datetime.now() - ts).total_seconds()
+                if len(parts) < 2 or parts[1] != want:
+                    fails.append(f'M9 重读记录过期：记录哈希 {parts[1] if len(parts)>1 else "无"} ≠ 机制正文 {want}')
+                elif age > 1800:
+                    fails.append(f'M9 超过 30 分钟未重读机制（距今 {int(age)} 秒），监察代理须重读并刷新')
+            except (ValueError, IndexError):
+                fails.append(f'M9 重读时间戳格式错：{stamp.strip()[:40]}（须 YYYY-MM-DDTHH:MM:SS sha12）')
+
     return fails, warns
 
 
