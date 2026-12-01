@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：42 张卡（台账 42 行，0 行无有效 commit 跳过）
+统计：43 张卡（台账 43 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -1002,6 +1002,30 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `4c7b959c` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W60 ｜ 配对写码：W60 战局回放时间轴
+
+- 卡号：`V-W60`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`c5300cb3`
+- 域：`core/campaign`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/campaign/BattleReplayTimeline.kt`（488 行；符号 BattleReplayTimelineContract@22、BattleReplayTimelineAdvisor@466）
+  - `core/src/test/java/io/legado/app/core/campaign/BattleReplayTimelineTest.kt`（372 行；17 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - `docs/写码-战局回放-20261201.md`（本件）——三节交付 / 自检 / 未验证项与交接。
+  - 回放 UI 与地图联动另单：滑条拖动手势、刻度文案、配色、墨爆粒子、地图镜头跟随与关键帧高亮均不在本单；本内核只提供帧表 / 关键帧 / 时点状态纯数据与定位纯函数。
+  - 终局胜负归属未拆解：`ReplayTurnFrame.terminal` 只记终局标志，胜败方 / 终局类型复用 `TurnAdvanceContract.EndType` 的裁决口径由上层接线单接入，本单不二次拆解。
+- 结果态候选（8）：ReplaySideSnapshot / ReplayTurnFrame / Keyframe / SideStrengthSummary / ReplayState / Timeline / SparseTimeline / Empty
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 17
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `c5300cb3` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
