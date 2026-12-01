@@ -79,6 +79,27 @@ run_step() {
   fi
 }
 
+# run_warn_step <步骤名> <日志尾行数> <命令...>
+# 弱接入 WARN 段（Q-847 观察期专用）：与 run_step 同一套落日志 + 取真实退出码口径，
+# 但 rc=1 只回显 WARN findings，不置 FAILED、不入 FAIL_STEPS；rc=2 EMPTY / 其他 ENV
+# 同样只提示不阻断。为什么先 WARN：新闸的尾 lambda 识别是启发式（正则 + 括号配平，
+# 非真 AST），直接 blocking 会误杀在飞单；先跑几轮看误报率，确认口径稳定后由后续
+# 单独提级为 run_step 阻断（提级改动不在本单）。
+run_warn_step() {
+  local name="$1" tailn="$2"; shift 2
+  local log="/tmp/pre-push-$(printf '%s' "$name" | tr '/ ' '--').log"
+  "$@" >"$log" 2>&1
+  local rc=$?
+  tail -n "$tailn" "$log" 2>/dev/null || true
+  if [ "$rc" -eq 0 ]; then
+    echo "PASS $name"
+  elif [ "$rc" -eq 2 ]; then
+    echo "EMPTY $name —— 空集/输入提示（WARN 观察期不阻断；完整输出见 $log）"
+  else
+    echo "WARN $name —— 退出码 $rc（启发式观察期不阻断；完整输出见 $log；复核确认为真红后再提级 blocking）"
+  fi
+}
+
 # 1) 僵尸锁：只有 0 字节且没有 git 进程持有才删，避免误删真正在跑的 git。
 if [ -f .git/index.lock ]; then
   if [ ! -s .git/index.lock ] && ! pgrep -x git >/dev/null 2>&1; then
@@ -134,6 +155,12 @@ run_step "3.6-Kotlin语法" 3 python3 data_scripts/kotlin-syntax-lint.py
 
 # 3.61) S6 依赖符号存在性：import 的包/类必须在真实依赖索引里存在（离线不编译；脚本自行只取本轮改动 kt）
 run_step "3.61-依赖符号" 3 python3 data_scripts/check-dependency-symbols.py
+
+# 3.62) 构造尾参追加 · 尾 lambda 绑定破坏（Q-847；弱接入 WARN 观察期，不阻断 push）。
+# 事故根因：fd8e1752 给 HttpLogInterceptor 追加非函数 clock 尾参，既有尾 lambda
+# 调用绑到末位非函数参数，CI 46555106297 编译红 7 条。本闸在 commit 范围内比对构造
+# 参数尾部追加、全仓反查尾 lambda 调用点；函数类型尾参只 WARN。启发式口径先观察几轮。
+run_warn_step "3.62-尾参尾lambda" 6 python3 data_scripts/check-ctor-tail-param.py
 
 # 3.7) 守则回执（写了不等于读了：报告必须出示当前必读指纹 + 三条回源引用）
 run_step "3.7-守则回执" 3 python3 data_scripts/check-onboarding.py
