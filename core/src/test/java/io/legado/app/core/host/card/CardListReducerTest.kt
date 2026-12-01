@@ -113,7 +113,7 @@ class CardListReducerTest {
         val sorted = CardListReducer.reduce(list, CardListAction.SortByTitle)
         assertEquals(CardListOutcome.SORTED, sorted.outcome)
 
-        // 汉书在前；两个「史记」并列，按键 a? 不——并列项键为 b 与 c，按键字典序 b 先于 c。
+        // 汉书在前；两个「史记」并列，按键字典序兜底：键 b 先于 c。
         assertEquals(listOf("a", "b", "c"), sorted.items.map { it.key })
         assertEquals("汉书", sorted.items[0].content.title)
     }
