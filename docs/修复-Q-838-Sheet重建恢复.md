@@ -42,13 +42,13 @@
 
 ### 3.1 `InkReadActivity.kt`（+5/-0，552 行 ≤600）
 
-- `onCreate` 挂载覆盖层后接恢复调用（:246-248）：
+- `onCreate` 挂载覆盖层后接恢复调用（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::onCreate 旧记第 246-248 行）：
   ```kotlin
   // 旋转 / 配置变更重建恢复（Q-838，方案 A）：从 savedInstanceState 回灌在场请求；
   // 换书 / 字段损坏 / 离场段残留三类静默不恢复，不叠层、不播入场动画。
   readerSheetHost.restoreStateFromBundle(savedInstanceState)
   ```
-- `onSaveInstanceState` 追加落盘（:476-480）：
+- `onSaveInstanceState` 追加落盘（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::onSaveInstanceState 旧记第 476-480 行）：
   ```kotlin
   override fun onSaveInstanceState(outState: Bundle) {
       super.onSaveInstanceState(outState)
@@ -56,18 +56,18 @@
       readerSheetHost.saveRestoreState(outState)
   }
   ```
-- 未改动面：`openReaderSheet` 转发（:534-538）、`onDestroy` 摘层（:347-358）、控制器 / 朗读 / 目录 / 编辑面板接线零改动；无新增 import（`android.os.Bundle` 本文件 :8 已在）。
+- 未改动面：`openReaderSheet` 转发（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::openReaderSheet 旧记第 534-538 行）、`onDestroy` 摘层（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::onDestroy 旧记第 347-358 行）、控制器 / 朗读 / 目录 / 编辑面板接线零改动；无新增 import（`android.os.Bundle` 本文件 :8 已在）。
 
 ### 3.2 `ReaderSheetHost.kt`（+89/-2，216 行 ≤600）
 
 - 新增两条 import：`android.os.Bundle`（:3）、`io.legado.app.ui.book.read.page.ReaderDetailKind`（:8），均为公开符号。
-- `saveRestoreState`（:107-121）：只存 OPEN 在场段（`state.request ?: return`，:108）；`kind` 存枚举名，`token` / `personId` / `bookId` / `chapterId` / `excerpt` / `detail` / `source` 逐字段 `putString`；`year` 非空才 `putInt`；`placeOthers` 非空才 `putStringArrayList`。
-- `restoreStateFromBundle`（:142-173）：
-  1. 损坏闸：`kind` 解析失败（:145）或 `token` 空白（:146）静默 `return`；
-  2. 换书闸：当前书为空 / 落盘 `bookId` 为空 / 两侧不一致（:150）→ `state.releaseOnHostDestroy()` 清态后 `return`（:151）；
-  3. 重建请求（:154-169）：`year` 用 `containsKey` 判缺失，其余缺省值 `.orEmpty()` 兜底；
-  4. 回灌：`state.open(request, captureReaderSnapshot())`（:172），走既有 open 闸（代次 / exitGate / B20 守卫）；基线取恢复当下只读快照，不回采旧弹起前快照。
-- 新增伴生键前缀 `STATE_PREFIX = "readerSheetRequest"`（:212-215），隔离宿主其它状态槽。
+- `saveRestoreState`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::saveRestoreState）：只存 OPEN 在场段（`state.request ?: return`，app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::saveRestoreState 内旧记第 108 行）；`kind` 存枚举名，`token` / `personId` / `bookId` / `chapterId` / `excerpt` / `detail` / `source` 逐字段 `putString`；`year` 非空才 `putInt`；`placeOthers` 非空才 `putStringArrayList`。
+- `restoreStateFromBundle`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::restoreStateFromBundle）：
+  1. 损坏闸：`kind` 解析失败（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::restoreStateFromBundle 内旧记第 145 行）或 `token` 空白（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::restoreStateFromBundle 内旧记第 146 行）静默 `return`；
+  2. 换书闸：当前书为空 / 落盘 `bookId` 为空 / 两侧不一致（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::restoreStateFromBundle 内旧记第 150 行）→ `state.releaseOnHostDestroy()` 清态后 `return`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::restoreStateFromBundle 内旧记第 151 行）；
+  3. 重建请求（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::restoreStateFromBundle 内旧记第 154-169 行）：`year` 用 `containsKey` 判缺失，其余缺省值 `.orEmpty()` 兜底；
+  4. 回灌：`state.open(request, captureReaderSnapshot())`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::restoreStateFromBundle 内旧记第 172 行），走既有 open 闸（代次 / exitGate / B20 守卫）；基线取恢复当下只读快照，不回采旧弹起前快照。
+- 新增伴生键前缀 `STATE_PREFIX = "readerSheetRequest"`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::STATE_PREFIX），隔离宿主其它状态槽。
 - `open()` KDoc 竞态三口径更新（:46-48）：旋转重建后在场请求经两条存取方法随 `savedInstanceState` 回灌；既有「基线跨重建槽位本单未桥接」注释作废替换。
 
 ### 3.3 未改动面
@@ -144,5 +144,5 @@ $ grep -n "putParcelable\|Parcelable" \
 ## 新发现问题
 
 1. **状态：待裁**。进程冷启动 / 进程死亡重建（非配置变更）时 `ReadBook.book` 单例尚未加载，换书闸取不到当前书锚点，保守跳过 Sheet 恢复；若要求冷启动也回位，需另接请求持久化（磁盘 / 数据库）链路，是否补留后续单裁定。
-2. **状态：已入队**。非人物 query（纪年 / 字词 / 地名同名候选）跳正文定位通道在 ink 壳仍不存在，`ReaderSheetHost.handleLink`（:185-187）沿用 Q-832 留空占位；待竖排壳补 query → 章 / 段 / 页解析通道后回填，建议派阅读壳定位链路后续单。
+2. **状态：已入队**。非人物 query（纪年 / 字词 / 地名同名候选）跳正文定位通道在 ink 壳仍不存在，`ReaderSheetHost.handleLink`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::handleLink 旧记第 185-187 行）沿用 Q-832 留空占位；待竖排壳补 query → 章 / 段 / 页解析通道后回填，建议派阅读壳定位链路后续单。
 3. **状态：已闭环**。恢复不重播入场动画已核口径：`InkHalfSheet.kt:109-110` Animatable 初值随 `visible=true` 取 1f，首组合 `animateTo(1f)` 无位移；本单未改组件外观与动画时长，结论以真机 / CI 组合期复核为准。

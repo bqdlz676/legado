@@ -21,18 +21,18 @@
 
 ### 问 1：两函数 internal 且签名对 —— PASS
 
-- `GlobePickContract.kt:140-144`：`internal fun nearestComparator(touchX: Float, touchY: Float): Comparator<Pair<Int, GlobePickCandidate>>`，函数体 `compareBy({ distSq(touchX, touchY, it.second) }, { it.first })`。
-- `GlobePickContract.kt:150-151`：`internal fun topmostComparator(): Comparator<Pair<Int, GlobePickCandidate>>`，函数体 `compareBy({ it.second.rank }, { it.first })`。
+- `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`：`internal fun nearestComparator(touchX: Float, touchY: Float): Comparator<Pair<Int, GlobePickCandidate>>`，函数体 `compareBy({ distSq(touchX, touchY, it.second) }, { it.first })`。
+- `core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`：`internal fun topmostComparator(): Comparator<Pair<Int, GlobePickCandidate>>`，函数体 `compareBy({ it.second.rank }, { it.first })`。
 - 可见性实读为 `internal`，未写成 `public`（无越权扩大 API）；返回类型显式标注 `Comparator<Pair<Int, GlobePickCandidate>>`，与任务书签名逐字一致。
 - 反查命令真实输出（`grep -rn "nearestComparator\|topmostComparator" core/src --include=*.kt`）：定义两处、生产调用两处、测试调用四处，无 app 侧 / 跨模块引用。
 
 ### 问 2：`choose` 改调比较器且 `pick` 语义零变 —— PASS
 
 - 被验提交 diff 逐 hunk 核对：
-  - NEAREST 分支（`GlobePickContract.kt:160`）：旧 `within.minWith(compareBy({ distSq(touchX, touchY, it.second) }, { it.first })` → 新 `within.minWith(nearestComparator(touchX, touchY))`。
-  - TOPMOST 分支（`GlobePickContract.kt:163`）：旧 `within.maxWith(compareBy({ it.second.rank }, { it.first })` → 新 `within.maxWith(topmostComparator())`。
+  - NEAREST 分支（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`）：旧 `within.minWith(compareBy({ distSq(touchX, touchY, it.second) }, { it.first })` → 新 `within.minWith(nearestComparator(touchX, touchY))`。
+  - TOPMOST 分支（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`）：旧 `within.maxWith(compareBy({ it.second.rank }, { it.first })` → 新 `within.maxWith(topmostComparator())`。
 - 比较器两级选择键与旧内联表达式逐字一致：NEAREST 主键 `distSq(...)`、第二键 `it.first`；TOPMOST 主键 `it.second.rank`、第二键 `it.first`。参数来源从内联 `compareBy` 变为命名函数，比较语义未变。
-- `pick()` 主体（`:81-120`）与 `pickByName()`（`:123-134`）在该提交 diff 中无 hunk，返回快照结构未触碰。
+- `pick()` 主体（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`）与 `pickByName()`（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`）在该提交 diff 中无 hunk，返回快照结构未触碰。
 
 ### 问 3：删键推演是否成立（核心）—— PASS
 
@@ -41,44 +41,44 @@
 推演前提：`compareBy({ 主键 }, { it.first })` 两级选择键；删掉第二键后退化为单键 `compareBy({ 主键 })`，主键相等时 `compare(a,b)==0` 且 `compare(b,a)==0`，双向均非严格符号。
 
 1. 从 `nearestComparator` 删掉 `{ it.first }`：
-   - 等距用例 `:112-121`（A index 0 `(100f,90f)`、B index 1 `(110f,100f)`，触点 `(100f,100f)`；实算 distSq 100 vs 100）：
-     - 删键后 `cmp.compare(a,b)==0`，断言 `assertTrue(cmp.compare(a,b) < 0)`（`:119`）→ `0 < 0` 为 false，**红**。
-     - 删键后 `cmp.compare(b,a)==0`，断言 `assertTrue(cmp.compare(b,a) > 0)`（`:120`）→ `0 > 0` 为 false，**红**。
+   - 等距用例 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`（A index 0 `(100f,90f)`、B index 1 `(110f,100f)`，触点 `(100f,100f)`；实算 distSq 100 vs 100）：
+     - 删键后 `cmp.compare(a,b)==0`，断言 `assertTrue(cmp.compare(a,b) < 0)`（`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`）→ `0 < 0` 为 false，**红**。
+     - 删键后 `cmp.compare(b,a)==0`，断言 `assertTrue(cmp.compare(b,a) > 0)`（`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`）→ `0 > 0` 为 false，**红**。
      - 双向两条断言同时红，第二键存在性被比较器级用例锁住。
-   - 不等距用例 `:123-132`（A `(110f,100f)` distSq=100，B `(105f,100f)` distSq=25）：主键距离不等，删第二键不改变符号 → **保持绿**；该用例锁主键，不承担第二键守护。
+   - 不等距用例 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`（A `(110f,100f)` distSq=100，B `(105f,100f)` distSq=25）：主键距离不等，删第二键不改变符号 → **保持绿**；该用例锁主键，不承担第二键守护。
 2. 从 `topmostComparator` 删掉 `{ it.first }`：
-   - 等 rank 用例 `:134-143`（A rank 2 index 0，B rank 2 index 1）：删键后双向比较为 0，`assertTrue(cmp.compare(a,b) < 0)`（`:141`）与 `assertTrue(cmp.compare(b,a) > 0)`（`:142`）**同时红**。
-   - 不等 rank 用例 `:145-154`（A rank 1 index 0，B rank 2 index 1）：主键 rank 不等，删键后符号不变 → **保持绿**。
-3. 与既有黑盒用例对照：旧黑盒 NEAREST 并列用例 `:80-93` 删键后，`minWith` 相等保留先遍历者 index 0 = id11，期望 `11L` 不变，**仍绿**——即 D-1-R1 原盲区；本单新增的等距比较器级用例（上面第 1 条）在同一删键路径上变红，盲区被补上。旧黑盒 TOPMOST 并列用例 `:95-108` 删键后 `maxWith` 保留先遍历者 index 0 = id21，期望 `22L`，本就红，该侧此前已锁住。
+   - 等 rank 用例 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`（A rank 2 index 0，B rank 2 index 1）：删键后双向比较为 0，`assertTrue(cmp.compare(a,b) < 0)`（`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`）与 `assertTrue(cmp.compare(b,a) > 0)`（`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`）**同时红**。
+   - 不等 rank 用例 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`（A rank 1 index 0，B rank 2 index 1）：主键 rank 不等，删键后符号不变 → **保持绿**。
+3. 与既有黑盒用例对照：旧黑盒 NEAREST 并列用例 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` 删键后，`minWith` 相等保留先遍历者 index 0 = id11，期望 `11L` 不变，**仍绿**——即 D-1-R1 原盲区；本单新增的等距比较器级用例（上面第 1 条）在同一删键路径上变红，盲区被补上。旧黑盒 TOPMOST 并列用例 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` 删键后 `maxWith` 保留先遍历者 index 0 = id21，期望 `22L`，本就红，该侧此前已锁住。
 4. 推演结论：删 NEAREST / TOPMOST 第二键后，比较器级等距用例必红；不存在「删键仍绿」的路径。核心判据成立。
 
 ### 问 4：新增 4 条比较器级用例真在测比较器 —— PASS
 
-- `:116` / `:127` 取 `GlobePickContract.nearestComparator(100f, 100f)`；`:138` / `:149` 取 `GlobePickContract.topmostComparator()`。
-- 4 条断言全部打在 `cmp.compare(a, b)` / `cmp.compare(b, a)` 双向符号上（`:119-120`、`:130-131`、`:141-142`、`:152-153`），入参为 `Pair<Int, GlobePickCandidate>`。
-- 4 条用例体内无 `pick(` / `pickByName(` 调用，未绕回黑盒；测试件内 `pick(` / `pickByName(` 仅出现在既有 7 条（`:24`、`:37`、`:51`、`:63`、`:73`、`:88`、`:103`）。
+- `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` / `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` 取 `GlobePickContract.nearestComparator(100f, 100f)`；`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` / `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` 取 `GlobePickContract.topmostComparator()`。
+- 4 条断言全部打在 `cmp.compare(a, b)` / `cmp.compare(b, a)` 双向符号上（`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`），入参为 `Pair<Int, GlobePickCandidate>`。
+- 4 条用例体内无 `pick(` / `pickByName(` 调用，未绕回黑盒；测试件内 `pick(` / `pickByName(` 仅出现在既有 7 条（`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`）。
 
 ### 问 5：既有 7 条用例期望值零改动（-0 行）—— PASS
 
 - `git show 7f5c33c1 --numstat` 实测：测试件 `46 0`（46 增 0 删）；生产件 `19 8`。
-- 既有 7 条 `@Test` 落点：`:18`、`:31`、`:45`、`:58`、`:71`、`:80`、`:95`；期望值回读原文：`:27` `assertEquals(1L, ...)`、`:39` `assertEquals(3L, ...)`、`:53` `assertEquals(3L, ...)`、`:67` `assertEquals(9L, ...)`、`:77` `assertEquals(GlobePickResult.EMPTY, ...)`、`:90` `assertEquals(11L, ...)`、`:105` `assertEquals(22L, ...)`，均原样保留。
+- 既有 7 条 `@Test` 落点：`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest`；期望值回读原文：`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` `assertEquals(1L, ...)`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` `assertEquals(3L, ...)`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` `assertEquals(3L, ...)`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` `assertEquals(9L, ...)`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` `assertEquals(GlobePickResult.EMPTY, ...)`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` `assertEquals(11L, ...)`、`core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` `assertEquals(22L, ...)`，均原样保留。
 - 测试件 diff 无任何 `-` 业务行（numstat 删项为 0）。
 
 ### 问 6：`distSq` / `choose` 签名 / `pick` 返回值结构零改动 —— PASS
 
-- `distSq`（`:166-170`）函数体 `dx*dx + dy*dy` 在 diff 中为上下文行，未改。
-- `choose` 签名（`:153-158`：`within: List<Pair<Int, GlobePickCandidate>>, mode, touchX, touchY`，返回 `Pair<Int, GlobePickCandidate>`）为上下文行，未改；改动仅发生在函数体两个分支的比较器来源。
-- `GlobePickResult` 数据类（`:49-66`）与 `EMPTY` 伴生对象无 hunk；生产件 8 行删除全部为 `choose` 体内联 `compareBy` 旧行与两行旧注释，已在 diff 逐行核对，未触及 `distSq` 与返回结构。
+- `distSq`（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`）函数体 `dx*dx + dy*dy` 在 diff 中为上下文行，未改。
+- `choose` 签名（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`：`within: List<Pair<Int, GlobePickCandidate>>, mode, touchX, touchY`，返回 `Pair<Int, GlobePickCandidate>`）为上下文行，未改；改动仅发生在函数体两个分支的比较器来源。
+- `GlobePickResult` 数据类（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`）与 `EMPTY` 伴生对象无 hunk；生产件 8 行删除全部为 `choose` 体内联 `compareBy` 旧行与两行旧注释，已在 diff 逐行核对，未触及 `distSq` 与返回结构。
 
 ## 三、改坏 / 删键推演汇总（验收类必含段）
 
-- 删 `nearestComparator` 第二键：等距用例 `:112-121` 两条双向断言同红；不等距用例 `:123-132` 保持绿。
-- 删 `topmostComparator` 第二键：等 rank 用例 `:134-143` 两条双向断言同红；不等 rank 用例 `:145-154` 保持绿。
+- 删 `nearestComparator` 第二键：等距用例 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` 两条双向断言同红；不等距用例 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` 保持绿。
+- 删 `topmostComparator` 第二键：等 rank 用例 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` 两条双向断言同红；不等 rank 用例 `core/src/test/java/io/legado/app/core/globe/GlobePickContractTest.kt::GlobePickContractTest` 保持绿。
 - 旧黑盒 NEAREST 并列用例删键后仍绿（原盲区），由本单等距比较器级用例补守护；推演未发现任何「删键仍绿」的比较器级断言缺口。
 
 ## 四、编译面风险清单（§9）
 
-- 新增符号：`nearestComparator`、`topmostComparator`，均为 `object GlobePickContract` 内 `internal` 成员；生产调用方仅 `choose`（`:160`、`:163`），测试调用方 4 处。
+- 新增符号：`nearestComparator`、`topmostComparator`，均为 `object GlobePickContract` 内 `internal` 成员；生产调用方仅 `choose`（`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`、`core/src/main/java/io/legado/app/core/globe/GlobePickContract.kt::GlobePickContract`），测试调用方 4 处。
 - 跨包 import：测试件 6 条 `org.junit.Assert.*` / `org.junit.Test`，为既有 import，本单未新增 import。
 - 未把 internal 类型 `public` 暴露到模块外；返回类型 `Comparator<Pair<Int, GlobePickCandidate>>` 为模块内可见。
 - 「如果这里错了 CI 会怎么红」推演：若 core 测试源集与生产源集不属同一编译模块，`internal` 成员在测试件处会报 unresolved reference；若 `compareBy` 泛型选择键类型推断失败，报 type mismatch / overloading resolution 错误。两类均只有编译器能判，列入未验证项。

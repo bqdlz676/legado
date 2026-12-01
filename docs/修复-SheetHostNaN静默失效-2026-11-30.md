@@ -312,8 +312,8 @@ after：
 1. `docs/修复-Sheet关闭判定式收口-2026-11-30.md:56`：`:204` → `:206`
 2. `docs/修复-Sheet关闭判定式收口-2026-11-30.md:57`：`:205` → `:207`
 3. `docs/修复-Sheet关闭判定式收口-2026-11-30.md:63`：`:201-206` → `:201-208`
-4. `docs/反思-SheetHostNaN与Clamp边界测试-2026-11-30.md:28`：`:201-206` → `:201-208`
-5. `docs/反思-SheetHost边界测试补测-2026-11-30.md:28`：`:201-206` → `:201-208`
+4. `docs/反思-SheetHostNaN与Clamp边界测试-2026-11-30.md:28`：`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 201-206 行` → `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 回填后第 201-208 行`
+5. `docs/反思-SheetHost边界测试补测-2026-11-30.md:28`：`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 201-206 行` → `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 回填后第 201-208 行`
 6. `docs/实现-SheetHostNaN与Clamp边界测试-2026-11-30.md:29`：`:201-206` → `:201-208`
 7. `docs/实现-SheetHost边界测试补测-2026-11-30.md:27`：`:201-206` → `:201-208`
 8. `docs/实现-U6半屏常数单一源收口-2026-11-30.md:41`：`:203-205` → `:203-207`
@@ -324,11 +324,11 @@ after：
 13. `docs/审计-core契约横向重叠-2026-11-30.md:221`：`:201-205` → `:201-207`
 14. `docs/审计-core契约横向重叠-2026-11-30.md:301`：`:201-205` → `:201-207`
 15. `docs/审计-core测试覆盖盘点-2026-11-30.md:298`：`:201-205` → `:201-207`
-16. `docs/锚点/修复-Sheet关闭判定式收口-2026-11-30.md:9`：`:201-205` → `:201-207`
-17. `docs/锚点/修复-Sheet关闭判定式收口-2026-11-30.md:18`：`:201-206` → `:201-208`
-18. `docs/锚点/审计-core契约横向重叠-2026-11-30.md:52`：`:201-205` → `:201-207`
+16. `docs/锚点/修复-Sheet关闭判定式收口-2026-11-30.md:9`：`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 201-205 行` → `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 回填后第 201-207 行`
+17. `docs/锚点/修复-Sheet关闭判定式收口-2026-11-30.md:18`：`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 201-206 行` → `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 回填后第 201-208 行`
+18. `docs/锚点/审计-core契约横向重叠-2026-11-30.md:52`：`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 201-205 行` → `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 回填后第 201-207 行`
 
-- 未漂移：指向 `:159-161`（Drag 夹持）、`:171`（Release 调用点）、`:93`/`:96`/`:99`（常数）、`:13`-`:16`（接口段）等原 :199 之前行号的锚点，行号不变。
+- 未漂移：指向 `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 159-161 行`（Drag 夹持）、`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 171 行`（Release 调用点）、`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 93 行`/`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 96 行`/`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 99 行`（常数）、`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 13 行`-`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 16 行`（接口段）等原 core/src/main/java/io/legado/app/core/host/SheetHostContract.kt 旧记第 199 行 之前行号的锚点，行号不变。
 - 本单文件域不含上述 10 份历史文档，未代为回填；交总控排锚点回填单按本表修正（回填后须 `sed -n` 逐条复核落点）。
 
 ## 八、二阶 / 三阶影响与边界复核

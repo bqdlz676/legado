@@ -50,19 +50,19 @@ $ git show 44fe5ad7:app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheet
 
 | 键（前缀后） | 写入落点 | 读取落点 | 对称 |
 |---|---|---|---|
-| kind | Host.kt:109 | Host.kt:144 | 是 |
-| token | Host.kt:110 | Host.kt:146 | 是 |
-| personId | Host.kt:111 | Host.kt:166 | 是 |
-| bookId | Host.kt:112 | Host.kt:147 / :167 | 是 |
-| chapterId | Host.kt:113 | Host.kt:168 | 是 |
-| year（条件落盘，非空才 putInt） | Host.kt:114 | Host.kt:157-158（`containsKey` 守卫） | 是 |
-| excerpt | Host.kt:115 | Host.kt:162 | 是 |
-| detail | Host.kt:116 | Host.kt:163 | 是 |
-| source | Host.kt:117 | Host.kt:164 | 是 |
-| placeOthers（条件落盘，非空才 putStringArrayList） | Host.kt:118-119 | Host.kt:165 | 是 |
+| kind | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | 是 |
+| token | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | 是 |
+| personId | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | 是 |
+| bookId | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost / app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | 是 |
+| chapterId | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | 是 |
+| year（条件落盘，非空才 putInt） | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost（`containsKey` 守卫） | 是 |
+| excerpt | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | 是 |
+| detail | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | 是 |
+| source | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | 是 |
+| placeOthers（条件落盘，非空才 putStringArrayList） | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost | 是 |
 
 - 写而不读：无；读而不写：无。`year` / `placeOthers` 两条条件键在读取侧分别有 `containsKey` 与 `.orEmpty()` 兜底，缺键不抛。
-- 命名空间：本槽前缀 `readerSheetRequest`（Host.kt:214）；Activity 另一状态槽 `STATE_EDIT_PANEL = "inkContentEdit"`（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt:550），两套前缀字面不同，无撞名。Activity 内除 `contentEditState.saveToBundle/restoreFromBundle`（:232 / :478）外无其它 `putString/putInt` 直写槽位。
+- 命名空间：本槽前缀 `readerSheetRequest`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）；Activity 另一状态槽 `STATE_EDIT_PANEL = "inkContentEdit"`（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt:550），两套前缀字面不同，无撞名。Activity 内除 `contentEditState.saveToBundle/restoreFromBundle`（:232 / :478）外无其它 `putString/putInt` 直写槽位。
 - 判定：**PASS（静态）**。
 
 ### 销项 2：恢复时机（宿主初始化之后、挂载之后；savedInstanceState 为空安全不恢复）
@@ -96,13 +96,13 @@ $ grep -n "readerSheetHost" app/src/main/java/io/legado/app/ui/book/read/ink/Ink
 ```
 
 - 顺序：宿主实例化 :92（属性初始化，早于 onCreate 方法体）→ 挂载覆盖层 :244 → 恢复回灌 :248。恢复调用在 `readerSheetHost` 初始化之后、在 `attachReaderSheetOverlay()` 之后；Compose 首组合发生在 View 挂载后的遍历阶段，恢复在首组合前同步完成置位（时序细节见销项 5 竞态提示）。
-- 空包安全：`restoreStateFromBundle` 首行 `bundle ?: return`（Host.kt:143）；`savedInstanceState == null`（冷启动 / 非重建）时直接早退，不读任何键、不触状态层。
-- 存盘点：`onSaveInstanceState` :476 → `super` → 编辑面板草稿 :478 → `readerSheetHost.saveRestoreState(outState)` :479。
+- 空包安全：`restoreStateFromBundle` 首行 `bundle ?: return`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）；`savedInstanceState == null`（冷启动 / 非重建）时直接早退，不读任何键、不触状态层。
+- 存盘点：`onSaveInstanceState` app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::InkReadActivity → `super` → 编辑面板草稿 app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::InkReadActivity → `readerSheetHost.saveRestoreState(outState)` app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::InkReadActivity。
 - 判定：**PASS（静态）**。
 
 ### 销项 3：换书闸真实性（两侧口径同源核对——最高风险点）
 
-闸体原文（Host.kt:147-153）：
+闸体原文（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）：
 
 ```
 147:        val savedBookId = bundle.getString("$STATE_PREFIX.bookId")
@@ -124,7 +124,7 @@ $ grep -n "readerSheetHost" app/src/main/java/io/legado/app/ui/book/read/ink/Ink
 
 ### 销项 4：损坏闸（枚举解析失败 / token 空白不抛异常、不留半初始化状态）
 
-闸体原文（Host.kt:144-146）：
+闸体原文（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）：
 
 ```
 144:        val kindName = bundle.getString("$STATE_PREFIX.kind") ?: return
@@ -133,8 +133,8 @@ $ grep -n "readerSheetHost" app/src/main/java/io/legado/app/ui/book/read/ink/Ink
 ```
 
 - `runCatching` 覆盖范围：仅包裹唯一可能抛异常的 `ReaderDetailKind.valueOf(kindName)`（枚举名不匹配抛 `IllegalArgumentException`）；`.getOrNull() ?: return` 吞掉异常静默放弃。
-- 后续读取无抛点：`getString` / `getStringArrayList` 缺键返回 null，不抛；`year` 经 `containsKey` 守卫后才 `getInt`（Host.kt:157-158），缺键不取默认 0 污染；`placeOthers` `.orEmpty()`（:165）。
-- 半态排查：kind / token 失败早退时全新实例 `state.request` 本就为 null，不清态也不留半开态；换书不一致走 `releaseOnHostDestroy()`（:151）把离场闸回落 REMOVED、`request=null`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetState.kt:234-237），不残留半初始化会话。
+- 后续读取无抛点：`getString` / `getStringArrayList` 缺键返回 null，不抛；`year` 经 `containsKey` 守卫后才 `getInt`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost），缺键不取默认 0 污染；`placeOthers` `.orEmpty()`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）。
+- 半态排查：kind / token 失败早退时全新实例 `state.request` 本就为 null，不清态也不留半开态；换书不一致走 `releaseOnHostDestroy()`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）把离场闸回落 REMOVED、`request=null`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetState.kt:234-237），不残留半初始化会话。
 - 边界推演：Bundle 被串槽写入非 Int 的 `year`，`getInt` 按类型不匹配返回默认 0 不抛；`placeOthers` 类型不符返回 null 后 `.orEmpty()` 兜底。
 - 判定：**PASS（静态）**。
 
@@ -165,8 +165,8 @@ $ grep -n "readerSheetHost" app/src/main/java/io/legado/app/ui/book/read/ink/Ink
 ```
 
 - 初值派生：`remember` 种子在首组合按当时 `visible` 取值——`visible=true` 首帧即 1f / 1f，`animateTo(1f)` 从终值起步无位移；`visible` 由 `state.exitVisible` 派生（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetOverlay.kt:54），OPEN 段 `visible=true`（SheetExitPhaseGate 基类：仅 OPEN 段 visible=true）。
-- 主路径：恢复在挂载后、首组合前同步 `state.open(...)` 置位（Host.kt:172），首组合读到 `visible=true`，种子直取 1f，不播入场 `animateTo`。
-- **残留闪动路径（静态不可排除）**：`remember` 种子只在首组合求值一次；若 ComposeView 在 `addContentView` 后被 eager 触发首组合、且该组合先于 :248 恢复调用读到 `visible=false`，种子落 0f；随后恢复置位触发重组，`LaunchedEffect(visible)` 走 `animateTo(1f)` 播一遍入场升起 + 遮罩淡入。标准 Compose AndroidView 组合发生在 attach / measure 阶段，主路径不至此分支，但静态取证无法在不运行时排除该一帧竞态，登记 N-3，需真机 / 组合期复核。
+- 主路径：恢复在挂载后、首组合前同步 `state.open(...)` 置位（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost），首组合读到 `visible=true`，种子直取 1f，不播入场 `animateTo`。
+- **残留闪动路径（静态不可排除）**：`remember` 种子只在首组合求值一次；若 ComposeView 在 `addContentView` 后被 eager 触发首组合、且该组合先于 app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::InkReadActivity 恢复调用读到 `visible=false`，种子落 0f；随后恢复置位触发重组，`LaunchedEffect(visible)` 走 `animateTo(1f)` 播一遍入场升起 + 遮罩淡入。标准 Compose AndroidView 组合发生在 attach / measure 阶段，主路径不至此分支，但静态取证无法在不运行时排除该一帧竞态，登记 N-3，需真机 / 组合期复核。
 - 本单未改 `InkHalfSheet.kt`（见销项 6 域外零改动）。
 - 判定：**有条件成立（主路径 PASS；一帧竞态待真机复核）**。
 
@@ -197,7 +197,7 @@ app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt:103:  *    �
 ```
 
 - Activity:103 为既有代码（父提交 `44fe5ad7^` 同位置已存在，已 `git show` 复核），非本单引入。
-- Host.kt:102-103 为 KDoc 注释文字，非代码；判定集 diff 内无 `putParcelable` 调用、无 `Parcelable` 实现 / 继承：
+- app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost 为 KDoc 注释文字，非代码；判定集 diff 内无 `putParcelable` 调用、无 `Parcelable` 实现 / 继承：
 
 ```
 $ git diff 44fe5ad7^ 44fe5ad7 -- app/src | grep -n "putParcelable\|Parcelable"
@@ -299,13 +299,13 @@ exit=0
 - `debt-ratchet.py`：`RATCHET: FAIL（债务只许减不许增；wip 由 2 增到 3）`——统计口径为工作树全量在飞债务，非本提交引入；本单未新增债务条目。
 - `check-combo-coverage.py`：`COMBO-COV: PASS（关键对 27 条，缺陷 9 条均已落层归因）`。
 
-编译面风险推演（§9 要求）：新增符号引用 `android.os.Bundle`、`ReaderDetailKind` 均为公开包符号；两 public 方法被 `InkReadActivity` 跨文件调用。若 CI 红，最可能落点为 Host.kt:3 / :8 import 解析或 :107 / :142 签名形参类型解析；`ReaderDetailKind.valueOf` 为枚举既有 API，无泛型 / 重载歧义。
+编译面风险推演（§9 要求）：新增符号引用 `android.os.Bundle`、`ReaderDetailKind` 均为公开包符号；两 public 方法被 `InkReadActivity` 跨文件调用。若 CI 红，最可能落点为 app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost / app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost import 解析或 app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost / app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost 签名形参类型解析；`ReaderDetailKind.valueOf` 为枚举既有 API，无泛型 / 重载歧义。
 
 ### 销项 8：二阶影响自查（excerpt / detail / source 是否回灌；人物 Sheet ①段会不会变空段）
 
 回灌链路：
 
-- 写入：excerpt Host.kt:115、detail :116、source :117；读取：excerpt :162、detail :163、source :164，逐字段进入重建后的 `ReaderDetailRequest`（:154-169）。
+- 写入：excerpt app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost、detail app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost、source app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost；读取：excerpt app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost、detail app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost、source app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost，逐字段进入重建后的 `ReaderDetailRequest`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）。
 - ①段消费（app/src/main/java/io/legado/app/ui/book/read/ink/PersonSheetSections.kt:169-175）：
 
 ```
@@ -320,7 +320,7 @@ exit=0
 
 - 缓存的 excerpt / detail / source 确随请求回灌；重建后①段优先用回灌 excerpt，缺失回退回灌 detail 首行，两者皆空则整段省略，**不会渲染成空加粗行 / 空段**。
 - 跨模块边界：②同场人物 / ③本书时间轴 / ⑤同名候选依赖 `resolver` 与 `AppearanceStore` 现场查询（app/src/main/java/io/legado/app/ui/book/read/ink/PersonSheetSections.kt:137、:166、:218），这三段数据不在请求缓存内；进程重建后出场表由 `AppearanceStore.restore` 在 IO 协程异步回填（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt:232-243），首帧可能暂空、回填后补显——此为既有装配行为，非本单引入，登记 N-5 口径复核成立。
-- 基线二阶影响：恢复路径不重采旧弹起前快照，以恢复当下只读快照为新基线（Host.kt:172 + captureReaderSnapshot :201-210）；本轮关闭比对口径变为「恢复态 → 关闭态」，旋转前位置若被持久化微调不会被误判 §5.4 失败，与写码方报告二阶推演一致。
+- 基线二阶影响：恢复路径不重采旧弹起前快照，以恢复当下只读快照为新基线（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost + captureReaderSnapshot app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）；本轮关闭比对口径变为「恢复态 → 关闭态」，旋转前位置若被持久化微调不会被误判 §5.4 失败，与写码方报告二阶推演一致。
 - 判定：**PASS（静态）**。
 
 ## 自查反例（先假设本单实现是错的，找推翻证据）
@@ -334,10 +334,10 @@ exit=0
 
 ## 编译面风险清单（§9）
 
-- 新增 import：`android.os.Bundle`（Host.kt:3）、`io.legado.app.ui.book.read.page.ReaderDetailKind`（Host.kt:8）。
-- 新增 public 面：`ReaderSheetHost.saveRestoreState(outState: Bundle)`（:107）、`ReaderSheetHost.restoreStateFromBundle(bundle: Bundle?)`（:142）；调用方 app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt:248 / :479。
+- 新增 import：`android.os.Bundle`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）、`io.legado.app.ui.book.read.page.ReaderDetailKind`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）。
+- 新增 public 面：`ReaderSheetHost.saveRestoreState(outState: Bundle)`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）、`ReaderSheetHost.restoreStateFromBundle(bundle: Bundle?)`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）；调用方 app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt:248 / :479。
 - 未 public 暴露 internal 类型；未搬迁既有 import；`ReaderDetailRequest` / `ReaderSheetState` 签名零改动。
-- CI 若红：优先看 Host.kt:3 / :8 import 解析、:107 / :142 形参类型；Bundle 存取 API 均为框架基础 API，无泛型推断风险。
+- CI 若红：优先看 app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost / app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost import 解析、app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost / app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost 形参类型；Bundle 存取 API 均为框架基础 API，无泛型推断风险。
 
 ## 守则回执
 
@@ -350,8 +350,8 @@ exit=0
 
 ## 新发现问题
 
-- **N-1｜待裁**：上游四处点字入口（app/src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt:585 / :619 / :632 / :1361）构造 `ReaderDetailRequest` 均未填 `bookId`，Activity 回调（:539）与 Overlay 切人（:116）也不补；落盘 `savedBookId` 恒 null，换书闸 Host.kt:150 `savedBookId.isNullOrBlank()` 恒命中清态，当前可达路径下旋转重建后 Sheet 不会被恢复。可执行方向二选一待裁：① 在宿主 `open` / 回调出口统一按 `ReadBook.book?.bookUrl` 回填 `bookId`（及 `chapterId`）；② 若允许空 bookId 跨书不滤，则调整换书闸口径。返工需补一条「重建后在场 Sheet 回位」的静态 / 单测锁定。
+- **N-1｜待裁**：上游四处点字入口（app/src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt:585 / :619 / :632 / :1361）构造 `ReaderDetailRequest` 均未填 `bookId`，Activity 回调（:539）与 Overlay 切人（:116）也不补；落盘 `savedBookId` 恒 null，换书闸 app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost `savedBookId.isNullOrBlank()` 恒命中清态，当前可达路径下旋转重建后 Sheet 不会被恢复。可执行方向二选一待裁：① 在宿主 `open` / 回调出口统一按 `ReadBook.book?.bookUrl` 回填 `bookId`（及 `chapterId`）；② 若允许空 bookId 跨书不滤，则调整换书闸口径。返工需补一条「重建后在场 Sheet 回位」的静态 / 单测锁定。
 - **N-2｜已入队**：进程冷启动 / 进程死亡重建（非配置变更）时 `ReadBook.book` 单例尚未加载，换书闸取不到当前书锚点，保守跳过恢复；若要求冷启动也回位，需另接请求磁盘 / 数据库持久化链路，是否补留后续单裁定（与写码方报告新发现第 1 条一致，复核维持）。
 - **N-3｜待裁**：不重播动画存在一帧组合竞态——`remember { Animatable(if (visible) 1f else 0f) }` 种子只在首组合求值；若首组合先于恢复置位读到 `visible=false`，种子落 0f 后 `LaunchedEffect(visible)` 会播入场升起 / 遮罩动画。静态无法排除，需真机或组合期日志复核；若复现，改法为恢复路径在组合前强制同步可见态，或组件种子改为读状态层终值而非首帧派生值。
-- **N-4｜已处置**：非人物 query（纪年 / 字词 / 地名同名候选）跳正文定位通道在 ink 壳仍不存在，`ReaderSheetHost.handleLink`（:185-187）沿用 Q-832 留空占位；不归本单域，待竖排壳补 query → 章 / 段 / 页解析通道后回填。
-- **N-5｜已闭环**：excerpt / detail / source 缓存回灌口径复核成立（Host.kt:115-117 写、:162-164 读；app/src/main/java/io/legado/app/ui/book/read/ink/PersonSheetSections.kt:171-175 excerpt→detail 首行→空段省略），重建后①段不会出空加粗行；②③⑤段依赖现场查询与出场表异步回填，属既有行为，不在本单缺陷域。
+- **N-4｜已处置**：非人物 query（纪年 / 字词 / 地名同名候选）跳正文定位通道在 ink 壳仍不存在，`ReaderSheetHost.handleLink`（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost）沿用 Q-832 留空占位；不归本单域，待竖排壳补 query → 章 / 段 / 页解析通道后回填。
+- **N-5｜已闭环**：excerpt / detail / source 缓存回灌口径复核成立（app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost 写、app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt::ReaderSheetHost 读；app/src/main/java/io/legado/app/ui/book/read/ink/PersonSheetSections.kt:171-175 excerpt→detail 首行→空段省略），重建后①段不会出空加粗行；②③⑤段依赖现场查询与出场表异步回填，属既有行为，不在本单缺陷域。

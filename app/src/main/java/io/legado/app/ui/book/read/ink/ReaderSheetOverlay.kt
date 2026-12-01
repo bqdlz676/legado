@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read.ink
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -52,6 +53,11 @@ fun ReaderSheetOverlay(
     if (!state.isComposed) return
     val request = state.exitRequest ?: return
     val visible = state.exitVisible
+
+    // 一级：点字详情半屏在场（state.isOpen 为真）→ 返回键先走既有离场通道收口半屏，
+    // 不落到 Activity 退出阅读。对照旧壳 ReadBookActivity.kt:670-674「弹层可见先关弹层」层级；
+    // 判据取状态层真实开合位 ReaderSheetState.isOpen；离场段 isOpen=false，不二次拦截。
+    BackHandler(enabled = state.isOpen) { onDismiss() }
 
     // 离场段：等效延时对齐组件内离场动画总时长（遮罩 + Sheet 顺序播放），收束后再摘子树。
     // InkHalfSheet 契约未暴露动画完成回调，按锚点卡允许的「等效延时」口径收口；时长只引

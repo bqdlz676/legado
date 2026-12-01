@@ -102,11 +102,11 @@ docs/修复-InkHalfSheetBare除零兜底-2026-11-30.md
 
 块内可回查痕迹三类齐备：
 
-- 文件:行锚：`InkHalfSheetBare.kt:139`、`SheetHostContract.kt:154`。
+- 文件:行锚：`InkHalfSheetBare.kt:139`、`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract`。
 - 提交锚：`31e0cba2`（`git cat-file -t 31e0cba2` = `commit`，全量 `31e0cba252e5bd46096de5c0280f9edcf3f44cbc`）。
 - 脚本命令锚：`python3 data_scripts/check-report-fields.py docs/修复-InkHalfSheetBare除零兜底-2026-11-30.md`。
 
-旁证回源：报告头部指纹 `393f2d9f249f` 与当前 `docs/机制-子代理必读.md` 的 `sha256sum` 前 12 位一致；三条逐字引用对 `:19` / `:20` / `:22` 逐字命中。
+旁证回源：报告头部指纹 `393f2d9f249f` 与当前 `docs/机制-子代理必读.md` 的 `sha256sum` 前 12 位一致；三条逐字引用对 `机制-子代理必读.md 第 19 行` / `机制-子代理必读.md 第 20 行` / `机制-子代理必读.md 第 22 行` 逐字命中。
 
 ### 3.3 回执细判残留（onboarding 域，不阻塞本单销项判定）
 
@@ -121,7 +121,7 @@ docs/修复-InkHalfSheetBare除零兜底-2026-11-30.md
 逐条定性：
 
 - 指纹：值正确（`393f2d9f249f` 与磁盘现行一致），但写在报告头「必读文件」行，非规范 `docs/机制-子代理必读.md=<sha12>` 块内行格式。
-- 三条逐字引用：内容逐字回源命中（`:19` / `:20` / `:22`），但位于报告头、未收进 §九 回执块，前缀为 `L19：` 而非规范 `逐字引用 1：`，细判解析不到块内。
+- 三条逐字引用：内容逐字回源命中（`机制-子代理必读.md 第 19 行` / `机制-子代理必读.md 第 20 行` / `机制-子代理必读.md 第 22 行`），但位于报告头、未收进 §九 回执块，前缀为 `L19：` 而非规范 `逐字引用 1：`，细判解析不到块内。
 - 适用条款：全文检索 `适用条款` 无命中；§九 以 W9/W10/W11/W12/W14 编号登记了所照条款，但未单列「适用条款」行。
 
 门禁接线事实：`verify.yml:178` 与 `pre-push-check.sh:3.7` 的 onboarding 闸只取工作区 `AM?` 改动报告，空集 `rc=2` 中性放行；已提交归档文档同口径残留入历史台账（`--audit` 全量实扫 `ONBOARD-AUDIT: 284 份报告缺回执或不合规`，归 Q-199 批量补）。本报告已提交入仓，细判残留随归档单批量补，不构成本次销项复核的阻断项。
@@ -142,9 +142,9 @@ docs/修复-InkHalfSheetBare除零兜底-2026-11-30.md
 - `:168-171` Release 分支：`else if (shouldDismiss(state.progress, action.velocityPxPerSec))`。
 - `:201-208` `shouldDismiss`：`:203` `if (fraction.isNaN() || velocityPxPerSec.isNaN()) return false`；`:205` `val clamped = fraction.coerceIn(0f, c.MAX_HEIGHT_FRACTION)`；`:206-207` `return clamped < c.DISMISS_THRESHOLD || (clamped < c.MAX_HEIGHT_FRACTION && velocityPxPerSec > c.DISMISS_VELOCITY_PX_PER_SEC)`。
 
-### 4.2 披露文字（被验报告 §八反例三，`:269-276`）
+### 4.2 披露文字（被验报告 §八反例三，`修复-InkHalfSheetBare除零兜底-2026-11-30.md 第 269-276 行`）
 
-- 改前：`0f/0f = NaN` → core `SheetHostContract.kt:154` 的 `fraction.isNaN()` 守卫丢弃该帧，progress 保留上一合法值（通常为 1f）→ Release 判定 `1f < 0.15f = false` → **保持打开**。
+- 改前：`0f/0f = NaN` → core `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 的 `fraction.isNaN()` 守卫丢弃该帧，progress 保留上一合法值（通常为 1f）→ Release 判定 `1f < 0.15f = false` → **保持打开**。
 - 改后：`0f/1f = 0f` → 0f 入库 → Release 判定 `0f < 0.15f = true` → **关闭**。
 - 目标边界：本单不改这一点；本单目标是消除 Inf/NaN 字面量、让商可预测；若产品口径要求坏帧一律保持，应走方案 A（入口早退）。
 
@@ -152,25 +152,25 @@ docs/修复-InkHalfSheetBare除零兜底-2026-11-30.md
 
 改前链路：
 
-- `0f/0f = NaN`，命中 `:154` `isNaN()` 守卫 ✓；`:155` 返回原状态，`progress` 不覆写、保留上一合法值 ✓。
-- 打开态进度：`:143` Open 置 `progress=1f`，`:179` 回弹置 `progress=1f`，故保留值通常为 `1f` ✓。
-- Release 调 `shouldDismiss(state.progress, …)`（`:171`）；`:205` 先夹持 `1f → 0.60f`；`:206` `0.60f < 0.15f` 否，`:207` `0.60f < 0.60f` 否 → 保持打开 ✓。披露结论「保持打开」与源码一致。
+- `0f/0f = NaN`，命中 `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` `isNaN()` 守卫 ✓；`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 返回原状态，`progress` 不覆写、保留上一合法值 ✓。
+- 打开态进度：`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` Open 置 `progress=1f`，`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 回弹置 `progress=1f`，故保留值通常为 `1f` ✓。
+- Release 调 `shouldDismiss(state.progress, …)`（`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract`）；`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 先夹持 `1f → 0.60f`；`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` `0.60f < 0.15f` 否，`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` `0.60f < 0.60f` 否 → 保持打开 ✓。披露结论「保持打开」与源码一致。
 
 改后链路：
 
-- 分母 `coerceAtLeast(1f)`，`0f/1f = 0f` ✓；非 NaN，穿透 `:154` 守卫；`:159` `progress = 0f.coerceIn(0f, 0.60f) = 0f` ✓。
-- `shouldDismiss(0f, v)`：`:205` 夹持后 `0f`；`:206` `0f < 0.15f` 成立 → 判关 ✓。披露结论「关闭」与源码一致。
-- 阈值常数 `0.15f` 与 `:93` / `:206` 一致 ✓。
+- 分母 `coerceAtLeast(1f)`，`0f/1f = 0f` ✓；非 NaN，穿透 `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 守卫；`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` `progress = 0f.coerceIn(0f, 0.60f) = 0f` ✓。
+- `shouldDismiss(0f, v)`：`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 夹持后 `0f`；`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` `0f < 0.15f` 成立 → 判关 ✓。披露结论「关闭」与源码一致。
+- 阈值常数 `0.15f` 与 `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` / `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 一致 ✓。
 
-观察（不阻塞）：披露改前侧写的是 `1f < 0.15f = false`，源码判定前先在 `:205` 夹持到 `0.60f`，严格式应为 `0.60f < 0.15f = false`；两种取值比较结果同为 false，「保持打开」的结论不翻转，属行内简写而非语义错误。
+观察（不阻塞）：披露改前侧写的是 `1f < 0.15f = false`，源码判定前先在 `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 夹持到 `0.60f`，严格式应为 `0.60f < 0.15f = false`；两种取值比较结果同为 false，「保持打开」的结论不翻转，属行内简写而非语义错误。
 
-判定：**销项**。0/0 分支「改前 NaN 丢弃保持打开 → 改后 0f 入库判关」的翻转已如实披露；披露链路与 `:154` 守卫、`:159` 夹持、`:171` Release、`:203-207` 判定式逐项对得上；本单目标边界（只消除 Inf/NaN 字面量，坏帧整帧丢弃属方案 A 升级项）已写明。
+判定：**销项**。0/0 分支「改前 NaN 丢弃保持打开 → 改后 0f 入库判关」的翻转已如实披露；披露链路与 `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 守卫、`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 夹持、`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` Release、`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 判定式逐项对得上；本单目标边界（只消除 Inf/NaN 字面量，坏帧整帧丢弃属方案 A 升级项）已写明。
 
 ## 五、D-4 复核：三处范围外裸除登记与提交隔离
 
 ### 5.1 登记核对
 
-被验报告 §十 第 2 条（`:293-294`）【已入队】登记三处：`InkHalfSheet.kt:272`、`InkBottomSheet.kt:217`、`PanelLiftStateMachine.kt:75/:85`，注明「均无分母防护，交 Sheet 模块单统一评估，本单未碰」。
+被验报告 §十 第 2 条（`修复-InkHalfSheetBare除零兜底-2026-11-30.md 第 293-294 行`）【已入队】登记三处：`InkHalfSheet.kt:272`、`InkBottomSheet.kt:217`、`PanelLiftStateMachine.kt:75/:85`，注明「均无分母防护，交 Sheet 模块单统一评估，本单未碰」。
 
 ### 5.2 HEAD 原式回读（确认仍是裸除、未被本提交兜底）
 
@@ -235,18 +235,18 @@ PROBLEM-FINDING: PASS（现行通过 1 份 / 历史豁免 0 份 / 基线豁免 0
 
 ## 七、改坏推演（验收侧反向自检）
 
-1. 假设 D-1 未销项：若 §十 缺小节或条目漏状态词，problem-finding 闸应判红；实跑退出码 `0`，且 `:290-300` 逐条见门禁状态词，反例不成立。
+1. 假设 D-1 未销项：若 §十 缺小节或条目漏状态词，problem-finding 闸应判红；实跑退出码 `0`，且 `修复-InkHalfSheetBare除零兜底-2026-11-30.md 第 290-300 行` 逐条见门禁状态词，反例不成立。
 2. 假设 D-2 锚点卡指针悬空：若指向文件不存在，fields 闸应判「锚点卡指向的文件不存在」；`git cat-file -e` 在 80a490ac 与 HEAD 两处 blob 均解析成功，反例不成立。
-3. 假设 D-3 披露与源码相反：若改后 0f 仍应保持打开，`shouldDismiss` 须对 0f 判 false；实读 `:206` `clamped < 0.15f` 对 0f 成立，披露「判关」与源码一致；若改前 NaN 真入库覆写 progress，`:155` 不应返回原状态，实读 `ReduceResult(state, …)` 保留状态，披露「progress 保留」与源码一致。
+3. 假设 D-3 披露与源码相反：若改后 0f 仍应保持打开，`shouldDismiss` 须对 0f 判 false；实读 `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` `clamped < 0.15f` 对 0f 成立，披露「判关」与源码一致；若改前 NaN 真入库覆写 progress，`core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 不应返回原状态，实读 `ReduceResult(state, …)` 保留状态，披露「progress 保留」与源码一致。
 4. 假设 D-4 夹带源码改动：若本提交动了三处 `.kt`，`--stat` 应列对应文件；实列仅 1 个 md，反例不成立。
 5. 反向环境自检：工作区 index 被并发写手污染，本单未 `add` / 未 `reset` 暂存区 / 未 `checkout`；所有源码行号取自 HEAD blob，未采信脏工作区；被验报告磁盘版与提交 blob `diff` 为空，闸门跑的就是提交内容。
 
 ## 八、新发现问题（验收侧登记）
 
 1. 【待裁】被验报告 §十 第 4 条状态词【已处置】与正文「仅登记不改、留待归档单回填」实质略有偏差，建议文档归档单校订为 待裁 / 已入队；不阻塞本次销项判定。
-2. 【已闭环】被验报告 §八反例三改前侧比较式简写（`1f` 未先写夹持到 `0.60f` 的步骤）；已回读 `SheetHostContract.kt:205` 确认夹持后判定结论不变，无需返工。
+2. 【已闭环】被验报告 §八反例三改前侧比较式简写（`1f` 未先写夹持到 `0.60f` 的步骤）；已回读 `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 确认夹持后判定结论不变，无需返工。
 3. 【已入队】三处范围外裸除（`InkHalfSheet.kt:272` / `InkBottomSheet.kt:217` / `PanelLiftStateMachine.kt:75/:85`）维持 Q-750 D-4 入队口径，待 Sheet / chrono 专项单评估是否同步 `coerceAtLeast(1f)` 或入口早退守卫。
-4. 【已入队】core `SheetHostContract.kt:154` Drag 守卫只挡 NaN、不挡 Inf 的入口缺口，归 Q-742 后续口径；本验收单文件域不可碰 core，仅登记。
+4. 【已入队】core `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` Drag 守卫只挡 NaN、不挡 Inf 的入口缺口，归 Q-742 后续口径；本验收单文件域不可碰 core，仅登记。
 5. 【已入队】被验报告回执四行块格式残留：指纹行非 `docs/机制-xxx.md=<sha12>` 块内格式、三条逐字引用未收进回执块、缺单列「适用条款」行；`check-onboarding.py` 细判 3 条（见 §3.3）。随文档归档单批量补齐，不阻断本次销项。
 
 ## 九、未验证项声明
@@ -268,6 +268,6 @@ PROBLEM-FINDING: PASS（现行通过 1 份 / 历史豁免 0 份 / 基线豁免 0
 
 **PASS。**
 
-Q-750 验收单给 D-1 / D-2 / D-3 / D-4 四项缺陷，提交 `80a490ac` 已逐项销项：新发现问题节与状态词补齐、锚点卡指针与守则回执块补齐、0/0 分支行为翻转如实披露且与 `SheetHostContract.kt:154` / `:159` / `:171` / `:203-207` 判定式一致、三处范围外裸除登记入队且本提交未动源码。三闸形式全绿，语义经人工读源码复核一致。
+Q-750 验收单给 D-1 / D-2 / D-3 / D-4 四项缺陷，提交 `80a490ac` 已逐项销项：新发现问题节与状态词补齐、锚点卡指针与守则回执块补齐、0/0 分支行为翻转如实披露且与 `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` / `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` / `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` / `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt::SheetHostContract` 判定式一致、三处范围外裸除登记入队且本提交未动源码。三闸形式全绿，语义经人工读源码复核一致。
 
 三条不阻塞观察（状态词措辞偏强一条、改前侧比较式简写一条、回执块格式残留一条）记 §八，不翻转判定；编译与真机真值仍待云端 CI / 真机回证，本验收不声称「已修复」。

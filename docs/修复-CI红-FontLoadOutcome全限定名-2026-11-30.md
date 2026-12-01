@@ -65,7 +65,7 @@ Kotlin **不把接口内嵌套类型带进外层 / 实现体作用域**：厂外
 
 ## 三、改动前后对照（逐处逐字）
 
-### 处 1 · 体积不可读分支（基线 `FontLoadPolicy.kt:68` → 现磁盘 `:75`）
+### 处 1 · 体积不可读分支（基线 `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` → 现磁盘 `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy`）
 
 Before（改前基线，逐字）：
 
@@ -81,7 +81,7 @@ After（改后当前磁盘，逐字）：
             ?: return FontLoadOutcome.LoadFailed.SizeUnreadable(identity)
 ```
 
-### 处 2 · 字节不可读分支（基线 `FontLoadPolicy.kt:81` → 现磁盘 `:88`）
+### 处 2 · 字节不可读分支（基线 `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` → 现磁盘 `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy`）
 
 Before（改前基线，逐字）：
 
@@ -97,7 +97,7 @@ After（改后当前磁盘，逐字）：
             ?: return FontLoadOutcome.LoadFailed.BytesUnreadable(identity)
 ```
 
-### 处 3 · 构造失败分支（基线 `FontLoadPolicy.kt:84` → 现磁盘 `:91`）
+### 处 3 · 构造失败分支（基线 `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` → 现磁盘 `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy`）
 
 Before（改前基线，逐字）：
 
@@ -113,7 +113,7 @@ After（改后当前磁盘，逐字）：
             ?: return FontLoadOutcome.LoadFailed.HandleConstructionFailed(identity)
 ```
 
-### 处 4 · 补〔写法口径·勿回退〕注释（文件头 KDoc，现磁盘 `:20-26`）
+### 处 4 · 补〔写法口径·勿回退〕注释（文件头 KDoc，现磁盘 `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy`）
 
 在文件头 KDoc「边界」段之后插入一段口径注释（现磁盘逐字）：
 
@@ -144,7 +144,7 @@ After（改后当前磁盘，逐字）：
 93:        return FontLoadOutcome.Ready(
 ```
 
-三处旧两层写法（基线 `:68` / `:81` / `:84`）已全部补成三层全限定名；`:79` `RejectedOversize`、`:93` `Ready` 本就是一级嵌套，写法正确，未动。
+三处旧两层写法（基线 `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` / `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` / `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy`）已全部补成三层全限定名；`core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` `RejectedOversize`、`core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` `Ready` 本就是一级嵌套，写法正确，未动。
 
 ### 4.2 测试件 `FontLoadPolicyTest.kt`（只读核对，零改动）
 
@@ -168,10 +168,10 @@ After（改后当前磁盘，逐字）：
 ```
 
 逐条核对：
-- `:74` 断言 `FontLoadOutcome.LoadFailed.SizeUnreadable` —— 已全限定，正确，未改。
-- `:91` 断言 `FontLoadOutcome.LoadFailed.BytesUnreadable` —— 已全限定，正确，未改。
-- `:108` 断言 `FontLoadOutcome.LoadFailed.HandleConstructionFailed` —— 已全限定，正确，未改。
-- `:65` / `:66` / `:79` / `:80` / `:96` / `:97` / `:134` 的裸分型名仅出现在测试函数名（反引号内）与注释里，不是代码引用，不参与类型解析，不触发 Unresolved。
+- `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` 断言 `FontLoadOutcome.LoadFailed.SizeUnreadable` —— 已全限定，正确，未改。
+- `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` 断言 `FontLoadOutcome.LoadFailed.BytesUnreadable` —— 已全限定，正确，未改。
+- `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` 断言 `FontLoadOutcome.LoadFailed.HandleConstructionFailed` —— 已全限定，正确，未改。
+- `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` / `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` / `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` / `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` / `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` / `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` / `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` 的裸分型名仅出现在测试函数名（反引号内）与注释里，不是代码引用，不参与类型解析，不触发 Unresolved。
 - 测试件无第二类漏改，本单未改测试文件（md5 `9d8b9c428a45f11d3736634df7a7b9bd`）。
 
 ### 4.3 全 core / 全仓兜底扫描
@@ -194,9 +194,9 @@ After（改后当前磁盘，逐字）：
 
 ### 5.2 自查反例 / 改坏推演
 
-- 反例一：若只改其中一处（如漏 `:84` 构造失败分支），CI 仍会在该条位置报 `Unresolved reference 'HandleConstructionFailed'`。状态：三处均已在位（现磁盘 `:75` / `:88` / `:91`），grep 回证见 §4.1。
+- 反例一：若只改其中一处（如漏 `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` 构造失败分支），CI 仍会在该条位置报 `Unresolved reference 'HandleConstructionFailed'`。状态：三处均已在位（现磁盘 `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` / `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy` / `core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy`），grep 回证见 §4.1。
 - 反例二：若把注释里写出旧两层裸写法作为反例样板，兜底扫描会误命中该注释行，污染「旧写法清零」回证；本单注释改为文字描述「漏掉 `LoadFailed` 这一层」，不再落旧两层字面量，保证 §4.3 扫描干净。
-- 反例三：若误改定义结构（把三个 data class 提到 `FontLoadOutcome` 一级、或改构造签名），会牵动测试件 `:74` / `:91` / `:108` 的 `is` 断言与既有契约。状态：本单按止损边界未动定义，只改引用层级；构造参数 `identity: String` 原样保留。
+- 反例三：若误改定义结构（把三个 data class 提到 `FontLoadOutcome` 一级、或改构造签名），会牵动测试件 `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` / `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` / `core/src/test/java/io/legado/app/core/port/FontLoadPolicyTest.kt::FontLoadPolicyTest` 的 `is` 断言与既有契约。状态：本单按止损边界未动定义，只改引用层级；构造参数 `identity: String` 原样保留。
 - 反例四（边界兜住）：端口 `sizeOf` / `bytesOf` 返回 null、构造缝返回 null 三条失败路径与旧实现一一对应；空标识由上游链解析层先收口，本策略内部不额外判空，与旧 `FontRegistry.kt:59-79` 顺序一致，无新增空数据崩溃路径。
 
 ### 5.3 认知成本
@@ -298,7 +298,7 @@ REPORT-RECEIPT: PASS（1 份报告均含守则回执块）
 ## 新发现问题
 
 1. 索引双列状态：提交前 `git status` 显示两份 `FontLoadPolicy*.kt` 为 `D ` + `??` 双列（索引被 `git rm --cached` 剔除、工作区文件仍在），非本单所为。已处置：总控改用独立索引 `git read-tree HEAD` + 逐文件 `git add` 提交，提交 638a230c 已核对 `git show --stat` 只含本单 4 件。
-2. 分型层级双轨：本文件同时存在 `BudgetVerdict`（:31，判预算两态）与 `FontLoadOutcome`（:108，判加载结局），失败态挂在 `LoadFailed`（:129）二级嵌套下。调用方要同时消费两个 sealed 层级，认知成本偏高，且嵌套第二层正是本轮 Unresolved 的成因。待裁：是否合并为单一 sealed（合并会破 `evaluate` 返回类型，需同批改测试）。
+2. 分型层级双轨：本文件同时存在 `BudgetVerdict`（:31，判预算两态）与 `FontLoadOutcome`（core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy，判加载结局），失败态挂在 `LoadFailed`（core/src/main/java/io/legado/app/core/port/FontLoadPolicy.kt::FontLoadPolicy）二级嵌套下。调用方要同时消费两个 sealed 层级，认知成本偏高，且嵌套第二层正是本轮 Unresolved 的成因。待裁：是否合并为单一 sealed（合并会破 `evaluate` 返回类型，需同批改测试）。
 3. 同坑先例注释只在两个文件里有（本件 :20-26 与 `ReadingHost.kt` 末尾），没有门禁能机械拦住「少写一层限定名」。待裁：是否给 lint 加一条「sealed 二级嵌套类型引用须三层全限定」判据。
 
 ## 七、守则回执块

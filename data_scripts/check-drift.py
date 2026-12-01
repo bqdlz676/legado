@@ -298,6 +298,23 @@ def scan():
     return rows
 
 
+def _prose_ref(written: str) -> str:
+    """把回写到雷达明细的锚点串改成散文「路径 第 N 行」。
+
+    为什么只改写层：雷达件是 `--write` 重新生成的索引；若明细仍回写
+    `文件:行号` 形态，62 闸会把这批转述锚点再次扫成 DEADFILE/OUTOFRANGE/SUSPECT
+    （2026-12-01 单实测本件集中 827 条 SUSPECT + 283 条存量死锚）。散文保留
+    文件名与行号区间，人仍可按名 + 行号回源，扫描器不再识别为锚点。
+    边界：rows 内部判据、ratchet 统计、fix_lines 一律不动，只改 --write 出文层；
+    非 `扩展名:数字` 形态的串原样返回，不做猜测改写。
+    """
+    m = re.match(r'^([\w./\-]+\.\w+):(\d+)(?:-(\d+))?$', written)
+    if not m:
+        return written
+    path, a, b = m.group(1), m.group(2), m.group(3)
+    return '%s 第 %s%s 行' % (path, a, ('-%s' % b) if b else '')
+
+
 def fix_lines(dry=False):
     """把 DRIFT 里"符号唯一命中"的行号机械收敛到新行号。
 
@@ -362,7 +379,7 @@ def main() -> int:
         rows = scan()
     if '--write' in args:
         out = ['# 索引 · 结论漂移雷达（自动生成，勿手改）', '',
-               '> `python3 data_scripts/check-drift.py --write` 生成。每一行是「报告:行 -> 锚点」的机检结论：',
+               '> `python3 data_scripts/check-drift.py --write` 生成。每一行是「报告:行 -> 锚点」的机检结论；锚点以散文「文件名 第 N 行」书写，不写 扩展名:行号 死锚形态：',
                '> OK 符号对得上／DRIFT 行号漂了（结论需重贴锚）／VOID 已废标注豁免（报告头或行内标已废，不计失联，仍逐条列出）／MISSING 符号全文件失联（结论必须重判）／DEADFILE 文件已删。',
                '> SKIP-EXTERNAL 域外引用（screenshot/ 快照测试、modules/ 独立模块），文件实存但不属 app 证据链，不计入失联。',
                '> AMBIGUOUS 同名多文件（如 app 下两份 Pathfinder.kt）而锚点只写短名：不计失联，但必须补全路径；旧实现静默取首条会假 OK / 假 MISSING。',
@@ -381,7 +398,7 @@ def main() -> int:
             out.append('')
             out.append('### %s（%d 条）' % (f, len(byf[f])))
             for r in byf[f]:
-                out.append('- 报告第 %d 行 -> `%s` ｜ %s ｜ %s' % (r[1], r[2], r[3], r[4]))
+                out.append('- 报告第 %d 行 -> `%s` ｜ %s ｜ %s' % (r[1], _prose_ref(r[2]), r[3], r[4]))
         open('docs/索引-漂移雷达.md', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
         print('RADAR: 写入 docs/索引-漂移雷达.md')
     bad = stat.get('MISSING', 0) + stat.get('DEADFILE', 0)

@@ -75,7 +75,7 @@ internal fun withBookIdFallback(
 
 **取数核对**：
 - 取数字段：`ReadBook.book` 类型为 `Book?`（`app/src/main/java/io/legado/app/model/ReadBook.kt:167` `var book: Book? = null`）；`Book.bookUrl` 为主键字符串（`app/src/main/java/io/legado/app/data/entities/Book.kt:43` `override var bookUrl: String = ""`），`Book.name` 在 `Book.kt:55`，本单未取 `name`；`Book` 实体无 `bookId` 字段，请求侧 `bookId` 契约口径即 bookUrl（`app/src/main/java/io/legado/app/ui/book/read/page/ReaderDetailRequest.kt:43`「当前阅读书标识（bookUrl）」）。
-- 同一变量链：局部 `bookUrl`（:545）→ 形参 `bookUrl`（:573）→ `currentUrl`（:575，`takeIf` 判空后唯一派生）→ `copy(bookId = currentUrl)`（:577），比较与写入均用 `currentUrl`，无第二来源。
+- 同一变量链：局部 `bookUrl`（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 545 行）→ 形参 `bookUrl`（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 573 行）→ `currentUrl`（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 575 行，`takeIf` 判空后唯一派生）→ `copy(bookId = currentUrl)`（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 577 行），比较与写入均用 `currentUrl`，无第二来源。
 - 调用点 grep（`grep -rn "withBookIdFallback" app/src/main --include=*.kt`）：
 
 ```
@@ -178,7 +178,7 @@ val inBook = records.filter { bookId.isEmpty() || it.bookId == bookId }
 
 兜底源 `resolver.currentBookId()` 实现于 `PersonSheetSections.kt:105` `= ReadBook.book?.bookUrl`。注入前 `request.bookId` 恒 null，时间轴靠渲染瞬间再读 `ReadBook` 兜底；注入后优先用打开瞬间锚定的 bookUrl，兜底源仍保留为第二道。
 
-**规格对照**：`docs/落文-规格切片/切片-11-半屏Sheet.md:22` 逐字原文「③ 本书时间轴（竖排时间线：首次出场→关键事迹→末次）」。段名即「本书时间轴」，按当前书过滤是规格目标口径；契约 `ReaderDetailRequest.kt:43`「空则跨书保留」与 :221 `bookId.isEmpty()` 跨书分支只是当前书不可定位时的退化兜底。**判定：收口，不是回退**——稳态下请求锚点与 `resolver.currentBookId()` 同源同口径，过滤结果与既有兜底路径一致；跨书混排只在锚点与兜底皆空时出现，与既有契约一致。
+**规格对照**：`docs/落文-规格切片/切片-11-半屏Sheet.md:22` 逐字原文「③ 本书时间轴（竖排时间线：首次出场→关键事迹→末次）」。段名即「本书时间轴」，按当前书过滤是规格目标口径；契约 `ReaderDetailRequest.kt:43`「空则跨书保留」与 app/src/main/java/io/legado/app/ui/book/read/ink/PersonSheetSections.kt 第 221 行 `bookId.isEmpty()` 跨书分支只是当前书不可定位时的退化兜底。**判定：收口，不是回退**——稳态下请求锚点与 `resolver.currentBookId()` 同源同口径，过滤结果与既有兜底路径一致；跨书混排只在锚点与兜底皆空时出现，与既有契约一致。
 
 其余分段核对：① 本段行为（`actionLine`）、② 本段同场（`castSection`）、④ 档案（`archiveSection`）、⑤ 同名候选（`doubletSection`）均不读 `request.bookId`（写码报告 §4.2 主张经 grep 复核成立）。
 
@@ -250,9 +250,9 @@ REPORT-FIELDS: PASS（1 份，0 份不合格）   exit=0
 **判据原句**：新增 26 行是否引入对象分配 / 每次点字都 copy；`ReaderDetailRequest` 是 data class，copy 新建实例；评估「点字 → Sheet 弹出」热路径影响；说明链路中是否已有等价拷贝。
 
 **逐语句开销**：
-- `val bookUrl = ReadBook.book?.bookUrl`（:545）：单例属性读 + 可空取值，无对象分配。
+- `val bookUrl = ReadBook.book?.bookUrl`（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt 旧记第 545 行）：单例属性读 + 可空取值，无对象分配。
 - `withBookIdFallback` 早退路径：`currentUrl` 为空 或 `request.bookId` 已有非空值时 `return request` 原引用返回，**不 copy、不新建实例**。
-- copy 路径（:577）：`ReaderDetailRequest` 为 `data class`（`ReaderDetailRequest.kt:55` 起），copy 做一次浅拷贝，新建 1 个 10 字段实例 + 引用复制；仅在 bookId 缺失 / 空白且 bookUrl 非空时发生一次。
+- copy 路径（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 577 行）：`ReaderDetailRequest` 为 `data class`（`ReaderDetailRequest.kt:55` 起），copy 做一次浅拷贝，新建 1 个 10 字段实例 + 引用复制；仅在 bookId 缺失 / 空白且 bookUrl 非空时发生一次。
 
 **热路径定性**：本回调在「点字 → Sheet 弹出」离散动作上触发一次，不在滚动 / 翻页 / 帧绘制循环内；一次浅拷贝相对同路径既有开销（`captureReaderSnapshot()` 快照采集、`resolver.appearancesOf` 出场查询、Compose 覆盖层组合）可忽略，无每帧分配。
 
@@ -262,17 +262,17 @@ REPORT-FIELDS: PASS（1 份，0 份不合格）   exit=0
 
 ## 改坏推演（如果这里错了，CI / 运行期会怎么红）
 
-- **取数字段写错（:545 误取 `name` 或别书 id）**：`Book.name` / `bookUrl` 同为 `String`，编译期不红；但恢复闸 `ReaderSheetHost.kt:150` 走 `savedBookId != currentBookUrl` 字符串相等，两侧字段不一致即恒不等，运行期重建后 Sheet 仍永不恢复（表现为 Q-838 旧病复发，非编译红）。本单销项 1 已回源字段链 `ReadBook.kt:167` → `Book.kt:43`。
-- **判空 guard 漏接（:575 早退分支被删）**：空白 / null `bookUrl` 会直落到 :577 把空白串写入 `bookId`；编译不红，时间轴 :221 `it.bookId == bookId` 等值比对与闸 :150 `isNullOrBlank()` 口径错位。
+- **取数字段写错（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt 旧记第 545 行 误取 `name` 或别书 id）**：`Book.name` / `bookUrl` 同为 `String`，编译期不红；但恢复闸 `ReaderSheetHost.kt:150` 走 `savedBookId != currentBookUrl` 字符串相等，两侧字段不一致即恒不等，运行期重建后 Sheet 仍永不恢复（表现为 Q-838 旧病复发，非编译红）。本单销项 1 已回源字段链 `ReadBook.kt:167` → `Book.kt:43`。
+- **判空 guard 漏接（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 575 行 早退分支被删）**：空白 / null `bookUrl` 会直落到 app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 577 行 把空白串写入 `bookId`；编译不红，时间轴 app/src/main/java/io/legado/app/ui/book/read/ink/PersonSheetSections.kt 第 221 行 `it.bookId == bookId` 等值比对与闸 app/src/main/java/io/legado/app/ui/book/read/ink/ReaderSheetHost.kt 第 150 行 `isNullOrBlank()` 口径错位。
 - **纯规则签名拖入 Android 类型**：若形参 / 局部引用 `Activity` / `Context`，测试件纯 JVM classpath 加载顶层函数所属类时触发类加载缺失（`NoClassDefFoundError` / Android 桩不可用），单测期红；当前签名仅 `ReaderDetailRequest`（纯数据类）+ `String?`，证据包第 3 节已列测试件 5 条 import。
-- **漏 import 或参数名拼错**：测试件 `ReaderDetailKind` / `ReaderDetailRequest` 漏引 → 编译 `Unresolved reference`；:577 copy 实参名误写（如 `bookid`）→ 编译报无对应形参；现 :577 `bookId = currentUrl` 对齐契约字段名 `ReaderDetailRequest.kt:55`。
-- **data class 假设不成立**：若 `ReaderDetailRequest` 日后被改为普通类（去 `data` 修饰），:577 `copy(...)` 编译直接红 `Unresolved reference 'copy'`；现定义为 `data class`（`ReaderDetailRequest.kt:55` 起）。
+- **漏 import 或参数名拼错**：测试件 `ReaderDetailKind` / `ReaderDetailRequest` 漏引 → 编译 `Unresolved reference`；app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 577 行 copy 实参名误写（如 `bookid`）→ 编译报无对应形参；现 app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 577 行 `bookId = currentUrl` 对齐契约字段名 `ReaderDetailRequest.kt:55`。
+- **data class 假设不成立**：若 `ReaderDetailRequest` 日后被改为普通类（去 `data` 修饰），app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 577 行 `copy(...)` 编译直接红 `Unresolved reference 'copy'`；现定义为 `data class`（`ReaderDetailRequest.kt:55` 起）。
 
 ## 自查反例（方案可能错在哪 + 每条兜底复核）
 
 1. **打开瞬间 `ReadBook.book` 恰为 null**（换书 / 退出中 / 章节未载完）：`bookUrl` 为 null，注入退化为原样转发，bookId 保持 null。复核兜底：时间轴有第二道 `resolver.currentBookId()`（`PersonSheetSections.kt:219-220`）；换书闸当前书为空时按既有口径清态，不显示别书 Sheet；全程不抛异常、不留半态。该退化窗口与 Q-838 N-2 同属「当前书不可定位」边界，本单不硬填假锚点。
-2. **bookUrl 为纯空白串 / 损坏 URL**：:575 `takeIf { isNotBlank() }` 按 null 处理，不把空白锚点写进请求污染下游 `==` 等值判定；测试 :50-53 锁定此路径 bookId 仍为 null。
-3. **请求自带 bookId 与当前书不一致**：规则第 2 条（:576）不覆盖，原样保留既有锚点。注入只兜底「缺失」，不纠「既有错锚」；若后续发现装配层错锚，另立单在装配层校验，不在收口点抢既有值。
+2. **bookUrl 为纯空白串 / 损坏 URL**：app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 575 行 `takeIf { isNotBlank() }` 按 null 处理，不把空白锚点写进请求污染下游 `==` 等值判定；测试 app/src/test/java/io/legado/app/ui/book/read/ink/ReaderSheetBookIdTest.kt 旧记第 50-53 行 锁定此路径 bookId 仍为 null。
+3. **请求自带 bookId 与当前书不一致**：规则第 2 条（app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 576 行）不覆盖，原样保留既有锚点。注入只兜底「缺失」，不纠「既有错锚」；若后续发现装配层错锚，另立单在装配层校验，不在收口点抢既有值。
 4. **打开后、渲染前用户切到别书**（极端竞态）：请求锚点仍是打开瞬间旧书 bookUrl。复核兜底：重建恢复路径由换书闸 :150 拦截别书 Sheet；在场会话内 B21 / B20 入口闸拒收新请求（`ReaderSheetHost.kt:50-52`、`ReaderSheetState.kt:127-146`），不切换负载。
 5. **纯函数落在 Activity 文件内，JVM 单测类加载拖入 Android 类型**：函数签名仅 `ReaderDetailRequest`（纯数据类，`ui.book.read.page` 包）与 `String?`，无 Context / Activity 引用；Kotlin 顶层声明编译为独立 `InkReadActivityKt` 类。低概率风险留待 CI classpath 实测；备选落点为 `ReaderSheetState.kt` 侧纯件，迁函数不动调用点。
 6. **假设本单把 bookId 口径接错源（取了 name / 别书 id）**：反证已在销项 1 逐字段核对——取数 `ReadBook.book?.bookUrl`（`ReadBook.kt:167` → `Book.kt:43`），与落盘 / 恢复两侧同字段；若取错源，闸 :150 字符串相等必不成立，静态可回源。
@@ -288,7 +288,7 @@ REPORT-FIELDS: PASS（1 份，0 份不合格）   exit=0
 
 ## 新发现问题
 
-1. **状态：待裁**。测试分支缺口：「bookId 为非空原值 + bookUrl 为 null / 纯空白 → 原值保留」一例未写 `@Test`；现行空白 url 两例（:44-48 / :50-54）只断言 null 保持 null。生产规则 :575 早退不触 copy，逻辑成立但缺断言锁定，建议后续补一例 `assertEquals(原值, result.bookId)`。
+1. **状态：待裁**。测试分支缺口：「bookId 为非空原值 + bookUrl 为 null / 纯空白 → 原值保留」一例未写 `@Test`；现行空白 url 两例（app/src/test/java/io/legado/app/ui/book/read/ink/ReaderSheetBookIdTest.kt 旧记第 44-48 行 / app/src/test/java/io/legado/app/ui/book/read/ink/ReaderSheetBookIdTest.kt 旧记第 50-54 行）只断言 null 保持 null。生产规则 app/src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt::withBookIdFallback 旧记第 575 行 早退不触 copy，逻辑成立但缺断言锁定，建议后续补一例 `assertEquals(原值, result.bookId)`。
 2. **状态：已入队**。冷启动 / 进程死亡重建（非配置变更）时 `ReadBook` 单例尚未加载，在场 Sheet 请求无磁盘 / 数据库持久化回位槽位；Q-838 N-2 已在册，本单不重复派，待请求持久化链路单处置。
 3. **状态：待裁**。旧壳 `ReadBookActivity.kt:1615-1618` 转发链路同样原样透传 request，未补同口径 bookId 注入（已静态复核：:1617 `readerSheetState.open(request, captureReaderSnapshot())`）。旧壳属待下线遗产（B4-31 批次）：随下线一并移除，还是先补注入保持两套宿主口径一致，请总控裁定。
 4. **状态：已闭环**。本单门禁机检：`kotlin-syntax-lint` / `acceptance-evidence` / `check-ext-imports` / `check-problem-finding` / `check-test-assert-truth` / `check-report-fields` / `check-anchor-card` / `check-combo-coverage` / `cross-module-guard` 均 PASS；①②④⑤段与切人链路 bookId 消费面核对完毕，不读 / 透传关系明确。

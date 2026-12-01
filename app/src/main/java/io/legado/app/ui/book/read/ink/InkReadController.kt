@@ -396,23 +396,27 @@ class InkReadController(
      * 本方法不触碰引擎与正文，直接落到朗读 / 偏好 / 退出分支，不出空白态、不崩。
      */
     override fun handleBack(): InkBackResult {
-        // 层级 1：气泡开着 → 先关气泡。半屏详情 Dialog 由其窗口自身消费返回，
+        // 一级：bubbleContent 非空（气泡在场）→ dismissBubble() 关气泡，页内消化。
+        // 对照旧壳 ReadBookActivity.kt:670-674 「弹层可见先关弹层」层级；点字详情半屏 /
+        // 内容编辑面板两处 Dialog 覆盖层由各自 Compose BackHandler 在组合层先行拦截，
         // 运行时到不了本分支；Dialog 关闭后气泡仍在时，再按本层关气泡。
         if (bubbleContent != null) {
             dismissBubble()
             return InkBackResult.BubbleDismissed
         }
-        // 层级 2：朗读播放中 → 暂停（旧壳 622–626 同分支）。toggle 回调在播放态即暂停。
+        // 二级：BaseReadAloudService.isPlay() 为真（朗读播放中）→ onReadAloudToggle 暂停朗读。
+        // 对照旧壳 ReadBookActivity.kt:680-684 朗读暂停分支；暂停后的提示 toast 由宿主 Activity 收口。
         if (BaseReadAloudService.isPlay()) {
             onReadAloudToggle?.invoke()
             return InkBackResult.ReadAloudPaused
         }
-        // 层级 3：「禁用返回键」偏好开启 → 消费返回不退出（旧壳 631–633 同口径；
-        // 旧分支附带的「菜单不可见」条件在新壳无动作菜单对应物，不移植）。
+        // 三级：disableReturnKey 偏好为真 → 消费返回、不退出。
+        // 对照旧壳 ReadBookActivity.kt:689-691 禁用返回键分支；旧分支附带的
+        // 「!menuLayoutIsVisible（菜单不可见）」条件在新壳无动作菜单对应物，不移植。
         if (prefsContext.getPrefBoolean(PREF_DISABLE_RETURN_KEY)) {
             return InkBackResult.ReturnKeyLocked
         }
-        // 层级 4：无可消化覆盖层 → 交 Activity finish() 回书架。
+        // 四级：无可消化覆盖层 → 交 Activity finish() 回书架。对照旧壳 ReadBookActivity.kt:692 兜底 finish()。
         return InkBackResult.ExitToShelf
     }
 

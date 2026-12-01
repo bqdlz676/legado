@@ -81,7 +81,7 @@ interface ReaderShellHost {
 /**
  * 返回统一出口的裁决结果。
  *
- * 层级顺序（与旧壳 611–635 分支一一对应；旧壳有对应物的才移植）：
+ * 层级顺序（与旧壳 ReadBookActivity.kt:669-692 分支一一对应；旧壳有对应物的才移植）：
  *  1. [BubbleDismissed]  气泡开着 → 关气泡，页内消化；
  *  2. [ReadAloudPaused]  朗读播放中 → 暂停朗读，页内消化；
  *  3. [ReturnKeyLocked]  「禁用返回键」偏好开启 → 消费返回、不退出；

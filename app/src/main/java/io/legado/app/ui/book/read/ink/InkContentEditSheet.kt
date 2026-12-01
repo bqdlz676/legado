@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read.ink
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -88,6 +89,11 @@ fun InkContentEditSheet(
     onDismiss: () -> Unit,
 ) {
     if (!state.visible) return
+
+    // 一级：内容编辑面板在场（state.visible 为真）→ 返回键走面板离场裁决（脏数据先挂放弃确认层，
+    // 干净态直接收口），不落到 Activity 退出阅读。对照旧壳 ReadBookActivity.kt:670-674
+    // 「弹层可见先关弹层」层级；判据取状态层真实开合位 InkContentEditState.visible。
+    BackHandler(enabled = state.visible) { onDismiss() }
 
     // 编辑器滚动态提升到面板层：位置进度条与正文滚动共用同一状态，避免两条滚动轴脱节。
     val editorScroll = rememberScrollState()
