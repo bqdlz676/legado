@@ -5,7 +5,7 @@
 > B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。
 > 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。
 
-统计：48 张卡（台账 48 行，0 行无有效 commit 跳过）
+统计：49 张卡（台账 49 行，0 行无有效 commit 跳过）
 
 ## V-W02 ｜ 配对写码：写码-campaign-DEFEND失守（W02）
 
@@ -1143,6 +1143,31 @@
   3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
   4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
   5. 云端 CI 在 `a3dbf2d7` 上绿；红则本卡判不过并起 `-R1` 修复单
+- 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
+- 证据槽：—
+- 失败归因槽：—
+- 车道：验证
+
+## V-W66 ｜ 配对写码：W66 章节锚点索引
+
+- 卡号：`V-W66`（B 段按此号取卡，按卡上文件域找码）
+- 配对提交：`54da48bd`
+- 域：`core/compute`
+- 只读文件域（验收代理只读，禁写）：
+  - `core/src/main/java/io/legado/app/core/compute/ChapterAnchorIndex.kt`（434 行；符号 ChapterAnchorIndex@28）
+  - `core/src/test/java/io/legado/app/core/compute/ChapterAnchorIndexTest.kt`（268 行；17 个 @Test）
+- 交接项（B 段据此防悬空依赖，最多列 4 条）：
+  - > 本段为 A 段（写码期）：不派验收、不跑 CI、不做门禁与问题发现；质量靠单测 + 纯函数 + sealed 边界钉在代码结构里。本单只做「章节标题 → 卷次 → 序号 → 稳定锚」索引：标题精确 / 前缀模糊查、按锚反查、跨版本…
+  - 与 W46 职责边界：W46 目录树服务「层级展示」（父子层级、折叠、祖先链、分页窗口）；本件服务「检索索引与锚对齐」（标题查章、锚反查位置、跨版本对齐），不组织层级、不做折叠分页；两套 id 前缀显式分开，接线层各自挂载。
+  - 3. `docs/写码-章节锚点-20261201.md`（本报告，三节：§交付 / §自检 / §未验证项与交接）。
+  - 目录树控件渲染、目录抓取与标题正则识别（卷一 / 篇 / 章 / 节切分）归前置解析与视觉交互层，另单实现；本内核只消费已摘平的 `ChapterRecord` 列表。
+- 结果态候选（8）：ChapterRecord / CatalogRevision / AnchorEntry / MissingEntry / Indexed / PartiallyIndexed / Ambiguous / InsufficientData
+- 判据（B 段逐条机械核，禁「我看过了」）：
+  1. 上面每个路径都在磁盘存在，行数与卡上数字一致（±10% 内视为未漂移）
+  2. 测试文件 @Test 合计 ≥ 17
+  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`
+  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛
+  5. 云端 CI 在 `54da48bd` 上绿；红则本卡判不过并起 `-R1` 修复单
 - 状态：待验（判定写在 `docs/验收卡/A段验收状态.md`，本卡重写不覆盖）
 - 证据槽：—
 - 失败归因槽：—
