@@ -7,10 +7,12 @@ import androidx.documentfile.provider.DocumentFile
 import io.legado.app.R
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.PreferKey
+import io.legado.app.core.port.ClockPort
 import io.legado.app.data.appDb
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.DirectLinkUpload
+import io.legado.app.help.SystemClockPort
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.config.ReadBookConfig
@@ -105,6 +107,32 @@ internal val lanTransferIgnoredPrefKeys = setOf(
 )
 
 /**
+ * 由 epoch 毫秒与设备名拼备份压缩包文件名（纯函数，便于固定时钟单测锁定日期段）。
+ *
+ * 时间敏感点：日期段来自传入的 [nowMillis]，不再直调系统时钟；设备名空 / 空白时
+ * 退化为无设备名文件名。日期格式 `yyyy-MM-dd` 与 [normalizeFileName] 规范化口径
+ * 与改造前逐字一致，默认时钟传入的仍是系统 epoch 毫秒。
+ */
+internal fun zipFileNameFor(nowMillis: Long, deviceName: String?): String {
+    val backupDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        .format(Date(nowMillis))
+    return if (deviceName?.isNotBlank() == true) {
+        "backup${backupDate}-${deviceName}.zip"
+    } else {
+        "backup${backupDate}.zip"
+    }.normalizeFileName()
+}
+
+/**
+ * 自动备份间隔判定的纯函数部分（纯 JVM 可测，不碰偏好存储）。
+ *
+ * 口径：距上次备份 [lastBackup] 已超过 [intervalDays] 天则应备份；比较方向 `>=`、
+ * 天→毫秒换算 [TimeUnit.DAYS] 与改造前一致。
+ */
+internal fun shouldBackupAt(now: Long, lastBackup: Long, intervalDays: Long): Boolean =
+    now - lastBackup >= TimeUnit.DAYS.toMillis(intervalDays)
+
+/**
  * 备份
  */
 object Backup {
@@ -116,20 +144,15 @@ object Backup {
 
     private const val TAG = "Backup"
 
-    private fun getNowZipFileName(): String {
-        val backupDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-            .format(Date(System.currentTimeMillis()))
-        val deviceName = AppConfig.webDavDeviceName
-        return if (deviceName?.isNotBlank() == true) {
-            "backup${backupDate}-${deviceName}.zip"
-        } else {
-            "backup${backupDate}.zip"
-        }.normalizeFileName()
-    }
+    // 时间敏感点：备份文件名日期段、自动备份间隔判定、运行源缓存截止时刻、lastBackup 落写
+    // 四处取时统一从本端口走；默认实现直走平台系统时钟，返回值与改造前逐毫秒等价。
+    private val clock: ClockPort = SystemClockPort
 
-    internal fun shouldBackup(now: Long = System.currentTimeMillis()): Boolean {
-        return now - LocalConfig.lastBackup >= TimeUnit.DAYS.toMillis(AppConfig.autoBackupIntervalDays.toLong())
-    }
+    private fun getNowZipFileName(): String =
+        zipFileNameFor(clock.nowMillis(), AppConfig.webDavDeviceName)
+
+    internal fun shouldBackup(now: Long = clock.nowMillis()): Boolean =
+        shouldBackupAt(now, LocalConfig.lastBackup, AppConfig.autoBackupIntervalDays.toLong())
 
     fun autoBack(context: Context) {
         if (!AppConfig.autoBackup || !shouldBackup()) return
@@ -319,7 +342,8 @@ object Backup {
             ).writeText(encryptedCookies)
         }
         if (BackupConfig.runtimeSourceCacheContentKey in enabledContentKeys) {
-            val runtimeCaches = appDb.cacheDao.getRuntimeSourceCaches(System.currentTimeMillis())
+            // 时间敏感点：运行源缓存只备份 deadline 尚未越过当前时刻的条目；截止基准走注入时钟。
+            val runtimeCaches = appDb.cacheDao.getRuntimeSourceCaches(clock.nowMillis())
             val encryptedRuntimeCaches = aes.encryptBase64(GSON.toJson(runtimeCaches))
             FileUtils.createFileIfNotExist(
                 backupPath + File.separator + BackupConfig.runtimeSourceCacheFileName
@@ -461,7 +485,8 @@ object Backup {
                 }
             }
             currentCoroutineContext().ensureActive()
-            if (!lanTransfer) LocalConfig.lastBackup = System.currentTimeMillis()
+            // 时间敏感点：本地备份落写「上次备份时刻」，供自动备份间隔判定；取值走注入时钟。
+            if (!lanTransfer) LocalConfig.lastBackup = clock.nowMillis()
             return true
         } finally {
             FileUtils.delete(backupPath)

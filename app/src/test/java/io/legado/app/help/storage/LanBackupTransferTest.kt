@@ -159,7 +159,7 @@ class LanBackupTransferTest {
             .substringBefore("private suspend fun writeListToJson")
         assertTrue(completedBackup.contains("return true"))
         assertTrue(completedBackup.indexOf("copyBackup(") < completedBackup.indexOf("return true"))
-        assertTrue(completedBackup.contains("if (!lanTransfer) LocalConfig.lastBackup = System.currentTimeMillis()"))
+        assertTrue(completedBackup.contains("if (!lanTransfer) LocalConfig.lastBackup = clock.nowMillis()"))
         assertTrue(backup.contains("lan_backup/send/${'$'}{UUID.randomUUID()}"))
         assertTrue(backup.contains("val workingZipFile = File(directory, \"tmp_backup.zip\")"))
         assertTrue(backup.contains("workingZipFile = workingZipFile"))

@@ -121,7 +121,7 @@ class CookieBackupCompatibilityTest {
         assertTrue(backupFunction.contains("val aes = BackupAES(password)"))
         assertTrue(
             backupFunction.indexOf("password.isNullOrBlank()") <
-                backupFunction.indexOf("LocalConfig.lastBackup = System.currentTimeMillis()")
+                backupFunction.indexOf("LocalConfig.lastBackup = clock.nowMillis()")
         )
         assertTrue(restoreFunction.contains("!BackupConfig.ignoreCookies"))
         assertTrue(restoreFunction.contains("val password = LocalConfig.password"))
