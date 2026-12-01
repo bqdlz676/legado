@@ -58,7 +58,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ---- 阈值（规格写死 30 分钟 / 60 秒；env 只给自测与未来调参留口，默认值不许改）----
-STALE_MIN = int(os.environ.get('IDLE_EMPTY_STALE_MIN', '30'))   # 判据①：PENDING 悬挂线（分钟）
+STALE_MIN = int(os.environ.get('IDLE_EMPTY_STALE_MIN', '10'))  # 用户 2026-12-01 口径：三十分钟改十分钟   # 判据①：PENDING 悬挂线（分钟）
 IDLE_MIN = int(os.environ.get('IDLE_EMPTY_IDLE_MIN', '30'))     # 判据②：空转无新动静线（分钟）
 WAIT_SEC = int(os.environ.get('IDLE_EMPTY_WAIT_SEC', '60'))     # 判据③：单次挂起等待线（秒）
 # 判据③「本轮」行级锚定：以最近一条 role=user 消息为界，只扫其后的 tool_calls。

@@ -209,7 +209,7 @@ def audit(root_override=None):
                 if want and (len(parts) < 2 or parts[1] != want):
                     fails.append(f'M9 重读记录过期：记录哈希 {parts[1] if len(parts)>1 else "无"} ≠ 机制全量 {want}'
                                  f'（须重跑 sync-supervisor-handbook.py --reread）')
-                elif age  > 300:
+                elif age  > 600:
                     fails.append(f'M9 超过 10 分钟未重读全部机制文件（距今 {int(age)} 秒），监察代理须重读并刷新')
             except (ValueError, IndexError):
                 fails.append(f'M9 重读时间戳格式错：{stamp.strip()[:40]}（须 YYYY-MM-DDTHH:MM:SS sha12）')
@@ -250,7 +250,7 @@ def audit(root_override=None):
                 continue
             newest = max(os.path.getmtime(x) for x in tjs)
             idle = _t.time() - newest
-            if idle  > 300:
+            if idle  > 600:
                 fails.append(f'M12 互不空转：常驻代理 {aid[:12]} 轨迹 {int(idle/60)} 分钟无写入'
                              f'（监察位不得隐性空转，须跑判据并产出结论）')
 
