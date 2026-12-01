@@ -171,7 +171,7 @@ class DefendHoldContractTest {
         val outcome = DefendHoldContract.Contract.evaluate(
             snapshot(
                 daysHeld = DefendHoldContract.Contract.MAX_HOLD_DAYS,
-                encirclement = DefendHoldContract.REQUIRED_ENCIRCLEMENT,
+                encirclement = DefendHoldContract.Contract.REQUIRED_ENCIRCLEMENT,
             ),
             directive,
         )
