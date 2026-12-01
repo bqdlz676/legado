@@ -58,14 +58,14 @@
 139:                            val fraction = (maxSheetHeightPx - dragOffsetPx) / maxHeightPx.coerceAtLeast(1f)
 ```
 
-- `InkHalfSheetBare.kt:97` 为 `BoxWithConstraints(modifier = modifier.fillMaxSize())`；`:98` 的 `maxHeight` 是 `BoxWithConstraintsScope.maxHeight: Dp`，取的是父级测量约束上界 `constraints.maxHeight`，不是测量后的实际高度；`:99` `maxSheetHeightPx` 是 `maxHeightPx` 乘 `0.60f` 的派生量，不独立取约束。
+- `app/src/main/java/io/legado/app/ui/components/InkHalfSheetBare.kt:97` 为 `BoxWithConstraints(modifier = modifier.fillMaxSize())`；`:98` 的 `maxHeight` 是 `BoxWithConstraintsScope.maxHeight: Dp`，取的是父级测量约束上界 `constraints.maxHeight`，不是测量后的实际高度；`:99` `maxSheetHeightPx` 是 `maxHeightPx` 乘 `0.60f` 的派生量，不独立取约束。
 - 既有防护排查：命令 `grep -nE 'coerceAtLeast|coerceAtMost|<= 0f|> 0f|isNaN' app/src/main/java/io/legado/app/ui/components/InkHalfSheetBare.kt` 真实输出仅两行——`:116` 的正 delta 累加判断、`:139` 新增兜底；除新增注释与表达式外，本文件此前无任何分母防护。
 
 ### 2.2 约束上界能否为 0
 
 - Compose `Constraints.maxHeight` 取值域为 `0 .. Infinity`，约束上界 0 是合法约束：父级把容器压成零高度、或测量帧高度尚未成型时都可能给出 0；`Dp(0).toPx() = 0f`。Compose 生命周期不保证该约束非 0，`onDragStopped` 回调也不绑定一次成功测量契约，拖拽起止之间经历重组 / 测量（旋转、IME 弹收、内容塌缩）后，停止帧约束可能已变为 0。
 - 反向止损条件复核：`maxHeightPx` 在本文件别处未做 `coerceAtLeast` 或非 0 判断；core 侧守卫也不兜底 Inf（见维度 2）。两条「若已有防护则判不成立」的止损条件均不满足。
-- 可达性边界（如实记录）：命令 `grep -rn 'InkHalfSheetBare' app/src/main --include='*.kt'` 仅命中 `HalfSheetModel.kt:10`、`InkHalfSheet.kt:61` 两处注释提及与本文件定义，当前无生产接线调用方。`maxHeightPx = 0` 是约束层面的可达性推演，未在真机 / 运行时观测到真实复现路径；风险结构性成立，但触发概率未实测。实现报告 §六 已如实声明这一点，未夸大为已复现缺陷。
+- 可达性边界（如实记录）：命令 `grep -rn 'InkHalfSheetBare' app/src/main --include='*.kt'` 仅命中 `app/src/main/java/io/legado/app/ui/components/HalfSheetModel.kt:10`、`app/src/main/java/io/legado/app/ui/components/InkHalfSheet.kt:61` 两处注释提及与本文件定义，当前无生产接线调用方。`maxHeightPx = 0` 是约束层面的可达性推演，未在真机 / 运行时观测到真实复现路径；风险结构性成立，但触发概率未实测。实现报告 §六 已如实声明这一点，未夸大为已复现缺陷。
 
 维度 1 结论：**风险成立（窄路径、未运行时复现）**；无既有防护，Compose 不保证约束非 0。
 
@@ -97,7 +97,7 @@
 - IEEE 结果：正有限值 / `+0f = +Inf`（numpy 复算 `isposinf=True`）。
 - 入库路径：穿透守卫；夹持到上界 `0.6f`，`progress = 0.6f`。
 - Release：`0.6f < 0.15f` 否，`0.6f < 0.60f` 否 → **保持（回弹打开）**。
-- 可达性注记：本文件 `InkHalfSheetBare.kt:116` 为 `if (delta > 0f) dragOffsetPx += delta`，只累加正 delta；`:146` 松手后 `dragOffsetPx = 0f` 复位。故 `dragOffsetPx` 构造上不可为负，分支 C 在当前实现里不可达，仅按任务书要求穷举登记。
+- 可达性注记：本文件 `app/src/main/java/io/legado/app/ui/components/InkHalfSheetBare.kt:116` 为 `if (delta > 0f) dragOffsetPx += delta`，只累加正 delta；`:146` 松手后 `dragOffsetPx = 0f` 复位。故 `dragOffsetPx` 构造上不可为负，分支 C 在当前实现里不可达，仅按任务书要求穷举登记。
 
 改后公式复算（分母 `coerceAtLeast(1f)`，坏帧分母兜底为 `1f`）：
 
@@ -137,11 +137,11 @@ numpy 复算（`h = 0.5px`，`off = 0.1px`）：改前商 `0.40000004`，改后�
 
 未加兜底的同类落点共三处（本单 Bare 之外）：
 
-1. `app/src/main/java/io/legado/app/ui/components/InkHalfSheet.kt:272`：`val fraction = (maxSheetHeightPx - dragOffsetPx) / maxHeightPx`，同式裸除，无分母防护。该件为文档注明的冻结对照件（`InkHalfSheetBare.kt:54`：旧 `InkHalfSheet` / `HalfSheetModel` 视觉面已冻结留作参考，不删不改逻辑）。
-2. `app/src/main/java/io/legado/app/ui/components/InkBottomSheet.kt:217`：`val fraction = sheetHeightPx / maxHeightPx`，裸除；分母来源同为 `BoxWithConstraints` 的 `maxHeight.toPx()`（`InkBottomSheet.kt:137`）。该件未在冻结声明内。
+1. `app/src/main/java/io/legado/app/ui/components/InkHalfSheet.kt:272`：`val fraction = (maxSheetHeightPx - dragOffsetPx) / maxHeightPx`，同式裸除，无分母防护。该件为文档注明的冻结对照件（`app/src/main/java/io/legado/app/ui/components/InkHalfSheetBare.kt:54`：旧 `InkHalfSheet` / `HalfSheetModel` 视觉面已冻结留作参考，不删不改逻辑）。
+2. `app/src/main/java/io/legado/app/ui/components/InkBottomSheet.kt:217`：`val fraction = sheetHeightPx / maxHeightPx`，裸除；分母来源同为 `BoxWithConstraints` 的 `maxHeight.toPx()`（`app/src/main/java/io/legado/app/ui/components/InkBottomSheet.kt:137`）。该件未在冻结声明内。
 3. `app/src/main/java/io/legado/app/ui/main/chrono/PanelLiftStateMachine.kt:75` 与 `:85`：`progress = 1f - dragDownPx / panelHeightPx`、`draggedFraction = dragDownPx / panelHeightPx`，同类按高度 px 做分母且无 `coerceAtLeast`；属 chrono 模块跨域观察项。
 
-对照面（已有防护，不列入遗留）：`InkBottomBar.kt:121` 以 `if (trackWidth > 0f)` 守卫；`InkContentEditEditor.kt:127` 以 `if (scrollState.maxValue > 0)` 守卫；地图 / 天球域 `GlobeProjection.kt`、`StarPicker.kt` 的 radius / cell 除法属不同计算域，不与本类混算。
+对照面（已有防护，不列入遗留）：`app/src/main/java/io/legado/app/ui/book/read/ink/InkBottomBar.kt:121` 以 `if (trackWidth > 0f)` 守卫；`app/src/main/java/io/legado/app/ui/book/read/ink/InkContentEditEditor.kt:127` 以 `if (scrollState.maxValue > 0)` 守卫；地图 / 天球域 `GlobeProjection.kt`、`StarPicker.kt` 的 radius / cell 除法属不同计算域，不与本类混算。
 
 范围归属判定：本单独占文件域仅 `InkHalfSheetBare.kt` 一件；上述三处均不属本单返工范围，但属同类除零风险，应入队另派单评估（见 D-4）。实现报告 §七 已登记前两处，方向正确；`PanelLiftStateMachine.kt` 两处未被实现报告覆盖，本验收补登。
 
@@ -152,7 +152,7 @@ numpy 复算（`h = 0.5px`，`off = 0.1px`）：改前商 `0.40000004`，改后�
 - 「新发现问题」小节：**缺失**。正文章节为「任务与范围 / 四步判定 / grep 回证 / 二阶三阶影响 / 反例与边界 / 未验证项声明 / 交接」，无标题主体为「新发现问题」的小节；跨模块遗留写在 §七「交接」内。机检命令 `python3 data_scripts/check-problem-finding.py docs/修复-InkHalfSheetBare除零兜底-2026-11-30.md` 真实退出码 `1`，判词：`缺「新发现问题」小节`。
 - 处置状态词：§七 三条遗留（冻结件两件裸除、方案 B 残留、行号漂移登记）逐条均未带 mandated 状态词（已修 / 已入队 / 判废 / 待裁 / 已闭环 / 已处置）；全文唯一「已修」子串出现在否定句「本单不声称『已修复』」中，不构成处置状态。
 - 锚点卡指针：**缺失**。主报告首三行无 `锚点卡：docs/锚点/...` 行，正文亦无 `docs/锚点/` 路径；机检 `python3 data_scripts/check-report-fields.py docs/修复-InkHalfSheetBare除零兜底-2026-11-30.md` 退出码 `1`，判词含 `A 首行缺锚点卡`。
-- 证据锚点数量：连写形式 `文件.ext:行号` 共 7 处（`HalfSheetModel.kt:10`、`InkHalfSheet.kt:61`、`InkHalfSheet.kt:272`、`InkBottomSheet.kt:217`、两份历史 `.md:359` / `.md:17`、`InkHalfSheetBare.kt:138`），≥5 达标；但大量行号以裸 `:98`、`:139` 形式与文件名分离，机检正则不计入，可读性回源成本偏高。
+- 证据锚点数量：连写形式 `文件.ext:行号` 共 7 处（`app/src/main/java/io/legado/app/ui/components/HalfSheetModel.kt:10`、`app/src/main/java/io/legado/app/ui/components/InkHalfSheet.kt:61`、`app/src/main/java/io/legado/app/ui/components/InkHalfSheet.kt:272`、`app/src/main/java/io/legado/app/ui/components/InkBottomSheet.kt:217`、两份历史 `.md:359` / `.md:17`、`app/src/main/java/io/legado/app/ui/components/InkHalfSheetBare.kt:138`），≥5 达标；但大量行号以裸 `:98`、`:139` 形式与文件名分离，机检正则不计入，可读性回源成本偏高。
 - 守则回执块：**缺失**。机检 `python3 data_scripts/check-report-receipt.py docs/修复-InkHalfSheetBare除零兜底-2026-11-30.md` 退出码 `1`，判词：`缺「守则回执」块`。
 
 ### 6.2 锚点卡（`docs/锚点/修复-InkHalfSheetBare除零兜底-2026-11-30.md`）
@@ -168,14 +168,14 @@ numpy 复算（`h = 0.5px`，`off = 0.1px`）：改前商 `0.40000004`，改后�
 - **D-1（文档合规·必返）**：主报告缺「新发现问题」小节，跨模块遗留未逐条挂处置状态词。返工要求：补该小节，将冻结件裸除、方案 B 残留、行号漂移三条逐条列出并各标一个处置状态词（已入队 / 待裁 / 已闭环 之一），不得用一条状态词给整节兜底。
 - **D-2（文档合规·必返）**：主报告缺锚点卡指针与守则回执块。返工要求：报告头首行补 `锚点卡：docs/锚点/修复-InkHalfSheetBare除零兜底-2026-11-30.md`；按规范补四行回执块（指纹行 + 三条逐字引用 `文件:行` + 适用条款）。
 - **D-3（披露完整性·应补）**：方案 B 的目标边界被表述为「防除零出 -Inf」，但报告未写明该修复不消除坏帧误关，且未单列分支 A 行为翻转（改前 NaN 丢弃保持打开 → 改后 0f 入库判关）。返工要求：在交接 / 反思节补记该分支翻转与残留口径，明确「本单消除的是 Inf/NaN 字面量，坏帧整帧丢弃、进度保留上一合法值属方案 A 升级项」。
-- **D-4（范围外观察项·入队另单，不阻塞本单）**：`InkHalfSheet.kt:272`、`InkBottomSheet.kt:217`、`PanelLiftStateMachine.kt:75` / `:85` 同类裸除未兜底；另派单评估是否同步 `coerceAtLeast(1f)` 或入口早退守卫。
+- **D-4（范围外观察项·入队另单，不阻塞本单）**：`app/src/main/java/io/legado/app/ui/components/InkHalfSheet.kt:272`、`app/src/main/java/io/legado/app/ui/components/InkBottomSheet.kt:217`、`app/src/main/java/io/legado/app/ui/main/chrono/PanelLiftStateMachine.kt:75` / `:85` 同类裸除未兜底；另派单评估是否同步 `coerceAtLeast(1f)` 或入口早退守卫。
 
 ## 八、新发现问题（验收侧登记）
 
-- 旧冻结件 `InkHalfSheet.kt:272` 与 `InkBottomSheet.kt:217` 同类裸除无分母防护 —— 已入队（建议另立 Sheet 除零专项单，本单不改动）。
-- `PanelLiftStateMachine.kt:75` / `:85` 按 `panelHeightPx` 做分母无兜底，跨 chrono 域 —— 待裁（是否并入同一专项单由总控排期）。
+- 旧冻结件 `app/src/main/java/io/legado/app/ui/components/InkHalfSheet.kt:272` 与 `app/src/main/java/io/legado/app/ui/components/InkBottomSheet.kt:217` 同类裸除无分母防护 —— 已入队（建议另立 Sheet 除零专项单，本单不改动）。
+- `app/src/main/java/io/legado/app/ui/main/chrono/PanelLiftStateMachine.kt:75` / `:85` 按 `panelHeightPx` 做分母无兜底，跨 chrono 域 —— 待裁（是否并入同一专项单由总控排期）。
 - 方案 B 残留：坏帧负 / 零商被夹 0f 后 Release 仍可能误关，分支 A 存在改前保持、改后判关的行为翻转 —— 待裁（待组件接入真实宿主、有真机复现路径后再评估升级方案 A 早退守卫）。
-- core `SheetHostContract.kt:154` Drag 守卫只挡 NaN 不挡 Inf 的入口缺口 —— 已入队（归 Q-742 后续口径，本单文件域不可碰 core）。
+- core `core/src/main/java/io/legado/app/core/host/SheetHostContract.kt:154` Drag 守卫只挡 NaN 不挡 Inf 的入口缺口 —— 已入队（归 Q-742 后续口径，本单文件域不可碰 core）。
 - 穷举面已闭环：`app/`、`core/` 全量 `.kt` 内 `/ maxHeightPx`、`maxSheetHeightPx - dragOffsetPx`、`/ panelHeightPx` 及 `fraction =` 除法赋值均已扫描；除上述落点外，其余 fraction 除法已有 `> 0` 前置守卫。
 
 ## 九、未验证项声明

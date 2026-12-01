@@ -204,8 +204,8 @@ $ git diff <该文件> | grep -E "^[+-].*(ForegroundWebViewGate|foregroundPermit
 
 ## 九、新发现问题（带处置状态词）
 
-- F→B 跨闸嵌套：`BottomWebViewDialog.kt:874` 持前台许可期间经 `AnalyzeUrl.kt:497` / `:509` 进入 `BackstageWebView.kt:76` 后台闸，与闸面 `ForegroundWebViewGate.kt:25` 声明抵触 —— 对应 Q-868，PENDING 未收口。
+- F→B 跨闸嵌套：`BottomWebViewDialog.kt:874` 持前台许可期间经 `AnalyzeUrl.kt:497` / `:509` 进入 `BackstageWebView.kt:76` 后台闸，与闸面 `ForegroundWebViewGate.kt:25` 声明抵触 —— 对应 Q-868，PENDING 未收口，（处置：待裁，本报告未记录处置）
 - 六处裸 acquire/release 无 finally 兜底：异常配对依赖销毁口必达 —— 已入队（沿用上一版验收 §九-2）。
 - fair 未显式传参：两闸依赖库默认 `fair=true` —— 已入队。
 - 许可生命周期覆盖整屏：前台许可从取池持有到销毁，期间间接后台抓取长持有双占 —— 待裁。
-- 证据包 / 跨模块闸在本环境超时：非代码缺陷，属共享仓扫描性能问题 —— 已登记，待环境复测。
+- 证据包 / 跨模块闸在本环境超时：非代码缺陷，属共享仓扫描性能问题 —— 已登记，待环境复测，（处置：待裁，本报告未记录处置）
