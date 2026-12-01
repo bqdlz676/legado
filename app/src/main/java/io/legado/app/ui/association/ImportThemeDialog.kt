@@ -1,30 +1,29 @@
 package io.legado.app.ui.association
 
-import android.annotation.SuppressLint
-import android.content.Context
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
 import io.legado.app.R
-import io.legado.app.base.BaseDialogFragment
-import io.legado.app.base.adapter.ItemViewHolder
-import io.legado.app.base.adapter.RecyclerAdapter
-import io.legado.app.databinding.DialogRecyclerViewBinding
-import io.legado.app.databinding.ItemSourceImportBinding
 import io.legado.app.help.config.ThemeConfig
-import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.widget.dialog.CodeDialog
-import io.legado.app.ui.widget.dialog.WaitDialog
 import io.legado.app.utils.GSON
-import io.legado.app.utils.setLayout
 import io.legado.app.utils.showDialogFragment
-import io.legado.app.utils.viewbindingdelegate.viewBinding
-import io.legado.app.utils.visible
-import splitties.views.onClick
 
-class ImportThemeDialog() : BaseDialogFragment(R.layout.dialog_recycler_view) {
+/**
+ * 落文 · 阅读主题导入弹窗（Compose 自绘壳，C5 重写）。
+ * 保留旧构造口径；解析 / 比对 / 落库归 [ImportThemeViewModel]。
+ */
+class ImportThemeDialog() : DialogFragment() {
 
     constructor(source: String, finishOnDismiss: Boolean = false) : this() {
         arguments = Bundle().apply {
@@ -33,139 +32,90 @@ class ImportThemeDialog() : BaseDialogFragment(R.layout.dialog_recycler_view) {
         }
     }
 
-    private val binding by viewBinding(DialogRecyclerViewBinding::bind)
     private val viewModel by viewModels<ImportThemeViewModel>()
-    private val adapter by lazy { SourcesAdapter(requireContext()) }
+    private var finishOnDismiss: Boolean = false
 
-    override fun onStart() {
-        super.onStart()
-        setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
-    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        binding.toolBar.setBackgroundColor(primaryColor)
-        binding.toolBar.setTitle(R.string.import_theme)
-        binding.rotateLoading.visible()
-        binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        binding.recyclerView.adapter = adapter
-        binding.tvCancel.visible()
-        binding.tvCancel.setOnClickListener {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        finishOnDismiss = arguments?.getBoolean("finishOnDismiss") ?: false
+        val source = arguments?.getString("source").orEmpty()
+        if (source.isBlank()) {
             dismissAllowingStateLoss()
-        }
-        binding.tvOk.visible()
-        binding.tvOk.setOnClickListener {
-            val waitDialog = WaitDialog(requireContext())
-            waitDialog.show()
-            viewModel.importSelect {
-                waitDialog.dismiss()
-                dismissAllowingStateLoss()
-            }
-        }
-        binding.tvFooterLeft.visible()
-        binding.tvFooterLeft.setOnClickListener {
-            val selectAll = viewModel.isSelectAll
-            viewModel.selectStatus.forEachIndexed { index, b ->
-                if (b != !selectAll) {
-                    viewModel.selectStatus[index] = !selectAll
-                }
-            }
-            adapter.notifyDataSetChanged()
-            upSelectText()
-        }
-        viewModel.errorLiveData.observe(this) {
-            binding.rotateLoading.gone()
-            binding.tvMsg.apply {
-                text = it
-                visible()
-            }
-        }
-        viewModel.successLiveData.observe(this) {
-            binding.rotateLoading.gone()
-            if (it > 0) {
-                adapter.setItems(viewModel.allSources)
-                upSelectText()
-            } else {
-                binding.tvMsg.apply {
-                    setText(R.string.wrong_format)
-                    visible()
-                }
-            }
-        }
-        val source = arguments?.getString("source")
-        if (source.isNullOrEmpty()) {
-            dismiss()
-            return
-        }
-        viewModel.importSource(source)
-    }
-
-    private fun upSelectText() {
-        if (viewModel.isSelectAll) {
-            binding.tvFooterLeft.text = getString(
-                R.string.select_cancel_count,
-                viewModel.selectCount,
-                viewModel.allSources.size
-            )
         } else {
-            binding.tvFooterLeft.text = getString(
-                R.string.select_all_count,
-                viewModel.selectCount,
-                viewModel.allSources.size
-            )
+            viewModel.importSource(source)
         }
-    }
+        return ComposeView(requireContext()).apply {
+            setContent {
+                val error by rememberLiveDataState(viewModel.errorLiveData, "")
+                val success by rememberLiveDataState(viewModel.successLiveData, -1)
+                var tick by remember { mutableIntStateOf(0) }
+                var importing by remember { mutableStateOf(false) }
+                LaunchedEffect(success, error) { tick++ }
 
-    inner class SourcesAdapter(context: Context) :
-        RecyclerAdapter<ThemeConfig.Config, ItemSourceImportBinding>(context) {
-
-        override fun getViewBinding(parent: ViewGroup): ItemSourceImportBinding {
-            return ItemSourceImportBinding.inflate(inflater, parent, false)
-        }
-
-        override fun convert(
-            holder: ItemViewHolder,
-            binding: ItemSourceImportBinding,
-            item: ThemeConfig.Config,
-            payloads: MutableList<Any>
-        ) {
-            binding.apply {
-                cbSourceName.isChecked = viewModel.selectStatus[holder.layoutPosition]
-                cbSourceName.text = item.themeName
-                val localSource = viewModel.checkSources[holder.layoutPosition]
-                tvSourceState.setText(
-                    when {
-                        localSource == null -> R.string.import_status_new
-                        localSource != item -> R.string.import_status_update
-                        else -> R.string.import_status_exist
+                val rows = remember(tick) {
+                    viewModel.allSources.indices.map { index ->
+                        val item = viewModel.allSources[index]
+                        val local = viewModel.checkSources.getOrNull(index)
+                        val stateLabel = when {
+                            local == null -> getString(R.string.import_status_new)
+                            local != item -> getString(R.string.import_status_update)
+                            else -> getString(R.string.import_status_exist)
+                        }
+                        ImportRowUi(
+                            key = index,
+                            title = item.themeName,
+                            stateLabel = stateLabel,
+                            checked = viewModel.selectStatus.getOrElse(index) { false },
+                            enabled = true,
+                        )
                     }
+                }
+
+                AssociationImportSheet(
+                    title = getString(R.string.import_theme),
+                    rows = rows,
+                    loading = success < 0 && error.isBlank() || importing,
+                    error = error.ifBlank { null },
+                    emptyMessage = getString(R.string.wrong_format),
+                    selectCount = viewModel.selectCount,
+                    total = viewModel.allSources.size,
+                    importLabel = "导入（${viewModel.selectCount}）",
+                    onToggle = { index, checked ->
+                        viewModel.selectStatus[index] = checked
+                        tick++
+                    },
+                    onToggleAll = {
+                        val selectAll = viewModel.isSelectAll
+                        viewModel.selectStatus.indices.forEach { viewModel.selectStatus[it] = !selectAll }
+                        tick++
+                    },
+                    onOpen = { index ->
+                        val item = viewModel.allSources.getOrNull(index) ?: return@AssociationImportSheet
+                        showDialogFragment(
+                            CodeDialog(
+                                GSON.toJson(item),
+                                disableEdit = false,
+                                requestId = index.toString(),
+                            )
+                        )
+                    },
+                    onImport = {
+                        importing = true
+                        viewModel.importSelect {
+                            importing = false
+                            dismissAllowingStateLoss()
+                            if (finishOnDismiss) activity?.finish()
+                        }
+                    },
+                    onDismiss = {
+                        dismissAllowingStateLoss()
+                        if (finishOnDismiss) activity?.finish()
+                    },
                 )
             }
         }
-
-        override fun registerListener(holder: ItemViewHolder, binding: ItemSourceImportBinding) {
-            binding.apply {
-                cbSourceName.setOnUserCheckedChangeListener { isChecked ->
-                    viewModel.selectStatus[holder.layoutPosition] = isChecked
-                    upSelectText()
-                }
-                root.onClick {
-                    cbSourceName.isChecked = !cbSourceName.isChecked
-                    viewModel.selectStatus[holder.layoutPosition] = cbSourceName.isChecked
-                    upSelectText()
-                }
-                tvOpen.setOnClickListener {
-                    val source = viewModel.allSources[holder.layoutPosition]
-                    showDialogFragment(
-                        CodeDialog(
-                            GSON.toJson(source),
-                            disableEdit = false,
-                            requestId = holder.layoutPosition.toString()
-                        )
-                    )
-                }
-            }
-        }
-
     }
 }

@@ -110,15 +110,41 @@ class CrossGateNestingContractTest {
         // 正向计数：守卫定义确实存在，避免删空后断言空转。
         assertTrue("JsExtensions must declare nesting guard", jsExtensions.contains("fun forbidBackstageNestingIfForegroundBound()"))
 
-        // 后台闸可达委托（ajax / ajaxAll / ajaxTestAll / connect×2 / webView / webViewGetSource）入口均调守卫。
-        val guardCalls = jsExtensions.lines().count { it.contains("forbidBackstageNestingIfForegroundBound()") }
-        assertTrue("JsExtensions backstage delegates must pass guard (found $guardCalls)", guardCalls >= 6)
+        // 后台闸可达委托承载重载（ajax / ajaxAll / ajaxTestAll / connect×2 / webView / webViewGetSource /
+        // webViewGetOverrideUrl，D-1 收口后共 8 处）入口均调守卫；点数化锁定，删掉任一委托守卫即红。
+        val jsLines = jsExtensions.lines()
+        val guardCallCount = jsLines.count {
+            it.contains("forbidBackstageNestingIfForegroundBound()") && !it.trimStart().startsWith("fun ")
+        }
+        assertEquals(8, guardCallCount)
 
-        // AnalyzeRule 的 BackstageWebView 直达点同样过守卫。
-        assertTrue("AnalyzeRule webJs result must pass guard", analyzeRule.contains("forbidBackstageNestingIfForegroundBound()"))
+        // D-1 锚点：webViewGetOverrideUrl 六参承载重载体内过守卫（1/2 参委托链落到该重载）。
+        val overrideSigIndex = jsLines.indexOfLast { it.trim() == "fun webViewGetOverrideUrl(" }
+        assertTrue("webViewGetOverrideUrl carrying overload must exist", overrideSigIndex >= 0)
+        val overrideBody = jsLines.subList(overrideSigIndex, minOf(overrideSigIndex + 12, jsLines.size)).joinToString("\n")
+        assertTrue(
+            "webViewGetOverrideUrl carrying overload must pass guard",
+            overrideBody.contains("forbidBackstageNestingIfForegroundBound()"),
+        )
 
-        // 守卫锚点：前台闸暴露在飞计数；两闸 Semaphore 显式 fair = true。
+        // AnalyzeRule 的两处 BackstageWebView 可达点（getWebJsResult / ajax，D-2）同样过守卫，点数化锁定。
+        val analyzeRuleLines = analyzeRule.lines()
+        val analyzeRuleGuardCount = analyzeRuleLines.count { it.contains("forbidBackstageNestingIfForegroundBound()") }
+        assertEquals(2, analyzeRuleGuardCount)
+        val ajaxSigIndex = analyzeRuleLines.indexOfFirst { it.contains("override fun ajax(url: Any)") }
+        assertTrue("AnalyzeRule ajax overload must exist", ajaxSigIndex >= 0)
+        val ajaxBody = analyzeRuleLines.subList(ajaxSigIndex, minOf(ajaxSigIndex + 12, analyzeRuleLines.size)).joinToString("\n")
+        assertTrue(
+            "AnalyzeRule ajax overload must pass guard",
+            ajaxBody.contains("forbidBackstageNestingIfForegroundBound()"),
+        )
+
+        // 守卫锚点：前台闸暴露在飞计数；谓词为「已绑前台桥 且 仍持牌」合取，文本入锁；两闸 Semaphore 显式 fair = true。
         assertTrue("foreground gate must expose heldCount anchor", foregroundGate.contains("heldCount"))
+        assertTrue(
+            "foreground gate predicate must be conjunction foregroundBridgeBound && heldCount > 0",
+            foregroundGate.contains("foregroundBridgeBound && heldCount > 0"),
+        )
         assertTrue("foreground gate semaphore must be fair", foregroundGate.contains("fair = true"))
         assertTrue("backstage gate semaphore must be fair", backstageGate.contains("fair = true"))
 

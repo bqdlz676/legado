@@ -1,17 +1,44 @@
 package io.legado.app.ui.association
 
-import android.app.Dialog
 import android.content.DialogInterface
 import android.net.Uri
 import android.os.Bundle
-import androidx.appcompat.app.AlertDialog
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import io.legado.app.R
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.utils.FileDoc
 
-/** Confirmation for shared book lists and backups, with the existing import/restore operations. */
+/**
+ * 落文 · 书架 / 备份导入确认弹窗（Compose 自绘壳，C5 重写）。
+ * 保留旧构造口径与 onDismiss 收尾逻辑；导入执行归 [FileAssociationViewModel]。
+ */
 class ImportDataDialog() : DialogFragment() {
+
     constructor(type: String, source: String) : this() {
         arguments = Bundle().apply {
             putString("type", type)
@@ -21,35 +48,69 @@ class ImportDataDialog() : DialogFragment() {
 
     private val viewModel by activityViewModels<FileAssociationViewModel>()
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val backup = requireArguments().getString("type") == "backup"
-        val uri = Uri.parse(requireArguments().getString("source"))
-        val name = FileDoc.fromUri(uri, false).name
-        return AlertDialog.Builder(requireContext())
-            .setTitle(if (backup) R.string.restore_confirmation else R.string.import_bookshelf)
-            .setMessage(if (backup) "$name\n${getString(R.string.restore_message)}" else name)
-            .setPositiveButton(R.string.ok, null)
-            .setNegativeButton(R.string.cancel, null)
-            .create()
-    }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val type = requireArguments().getString("type").orEmpty()
+        val source = requireArguments().getString("source").orEmpty()
+        val backup = type == "backup"
+        val name = remember(source) {
+            runCatching { FileDoc.fromUri(Uri.parse(source), false).name }.getOrNull() ?: source
+        }
+        val importing by rememberLiveDataState(viewModel.importingData, false)
+        val imported by rememberLiveDataState(viewModel.importedData, false)
 
-    override fun onStart() {
-        super.onStart()
-        val alert = requireDialog() as AlertDialog
-        alert.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            viewModel.importData(
-                requireArguments().getString("type")!!,
-                requireArguments().getString("source")!!,
-            )
-        }
-        viewModel.importingData.observe(this) { importing ->
-            isCancelable = !importing
-            alert.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = !importing
-            alert.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = !importing
-            if (importing) alert.setMessage(getString(R.string.importing))
-        }
-        viewModel.importedData.observe(this) { imported ->
-            if (imported) dismissAllowingStateLoss()
+        return ComposeView(requireContext()).apply {
+            setContent {
+                LaunchedEffect(imported) {
+                    if (imported) dismissAllowingStateLoss()
+                }
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    BasicText(
+                        if (backup) getString(R.string.restore_confirmation)
+                        else getString(R.string.import_bookshelf),
+                        style = TextStyle(
+                            color = ComponentTokens.textPrimary,
+                            fontSize = 17.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                    BasicText(
+                        if (backup) "$name\n${getString(R.string.restore_message)}" else name,
+                        style = TextStyle(
+                            color = ComponentTokens.textSecondary,
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        InkButton(
+                            getString(R.string.cancel),
+                            { dismissAllowingStateLoss() },
+                            variant = InkButtonVariant.GHOST,
+                            enabled = !importing,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        InkButton(
+                            if (importing) getString(R.string.importing) else getString(R.string.ok),
+                            { viewModel.importData(type, source) },
+                            variant = InkButtonVariant.PRIMARY,
+                            enabled = !importing,
+                        )
+                    }
+                }
+            }
         }
     }
 

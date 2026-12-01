@@ -131,7 +131,7 @@
             android:layout_margin="8dp"
             android:contentDescription="@string/adjust_pos"
             android:src="@drawable/ic_swap_horiz"
-            app:tint="@color/white" />
+            app:tint="@color/ink_text_primary" />
 
     </LinearLayout>
 

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "owner": "Q-271 门禁分级降噪",
  "policy": {
   "blocking": "阻断 push：只保留影响代码能否编译/运行、改动能否回源、清单与 CI 能否执行、门禁机制自身是否会假绿的门禁。--blocking-only 模式下只跑本集。",
@@ -1369,6 +1369,25 @@
     "note": "全量 gate 每轮跑本闸；出包链 package.yml 的 APK budget measure 步继续报实测字节。包体连续 ≤25MiB 后评估升级 blocking。"
    },
    "added": "2026-11-30",
+   "tier": "fast"
+  },
+  {
+   "id": "g86",
+   "label": "86",
+   "name": "在册反向差集",
+   "script": "check-agent-roster-diff.py",
+   "nature": "bad",
+   "scope": "live-queue",
+   "level": "audit",
+   "reason": "2026-12-01 接线（Q-864）：既有 ㊹ 调度合规 / ㉗ 子代理存活 / 79 队列存活只做正向「在册→轨迹存活」与「零工具→台账留档」，本闸补反向方向——近窗（默认 30 分钟）活跃 s_ 代理 − 队列 RUNNING id − 台账在飞 id，差集内 tools>0 逐个点名（2026-12-01 撤监察位后无常驻豁免）。定 audit 理由：活工作区兄弟代理、刚收口未出 30 分钟窗的代理属调度运行态抖动，与 ㊹/79 同口径，不挡代码 push；差集成员由调度层实时补登队列或回写台账消除。误报边界：轨迹 mtime 未出窗的已收口代理会被点名（口径内行为，非误判）；tools=0 空轨迹归 ㉗ 跑题守卫，本闸不点名；agents 目录或队列/台账缺失判 SKIP（rc=0）不报噪声红；状态识别不出不猜成在飞，保守方向宁可漏注册被点名也不假绿。",
+   "compensation": {
+    "channels": [
+     "dispatch_realtime",
+     "full_gate_round"
+    ],
+    "note": "调度层派单前实时核对差集 id：在跑补登队列，已收口回写台账；全量 gate 每轮复跑本闸，收口单核对差集清零。"
+   },
+   "added": "2026-12-01",
    "tier": "fast"
   }
  ],

@@ -36,7 +36,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -177,7 +176,7 @@ private fun ChronoGlassBar(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color.White.copy(alpha = 0.10f),
+                            ChronoTokens.textPrimary.copy(alpha = 0.10f),
                             ChronoTokens.bgOverlay.copy(alpha = 0.55f),
                         ),
                     ),
@@ -216,10 +215,10 @@ private fun ChronoGlassBar(
             Modifier
                 .fillMaxSize()
                 .clip(RoundedCornerShape(ChronoTokens.BAR_RADIUS_DP.dp))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(ChronoTokens.BAR_RADIUS_DP.dp))
+                .border(1.dp, ChronoTokens.textPrimary.copy(alpha = 0.12f), RoundedCornerShape(ChronoTokens.BAR_RADIUS_DP.dp))
                 .drawBehind {
                     drawRect(
-                        color = Color.White.copy(alpha = 0.18f),
+                        color = ChronoTokens.textPrimary.copy(alpha = 0.18f),
                         size = Size(size.width, 1f),
                     )
                 },
@@ -358,8 +357,8 @@ private fun GlassBackdrop(modifier: Modifier) {
                 modifier = Modifier.fillMaxSize(),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
             )
-            // 亮度压到 0.62：叠一层 38% 深色
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
+            // 亮度压到 0.62：叠一层 38% 深墨
+            Box(Modifier.fillMaxSize().background(ChronoTokens.bgDeep.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
         } else {
             // 占位暗底暖光渐变：沙盘实时源接入前的兜底，机制（模糊/压暗/叠色）一致
             Box(
@@ -372,7 +371,7 @@ private fun GlassBackdrop(modifier: Modifier) {
                     ),
                 ),
             )
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
+            Box(Modifier.fillMaxSize().background(ChronoTokens.bgDeep.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
         }
     }
 }

@@ -12,6 +12,8 @@ import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.config.b3.B3SettingScreen
+import io.legado.app.ui.main.explore.ExploreLoadState
+import io.legado.app.ui.main.explore.InkExploreScreen
 
 /**
  * B2 壳内页面挂载槽：三槽各自的页面编排归后续批次，未接线槽只给空态兜底占位，
@@ -36,22 +38,23 @@ fun ShellPageSlot(
         // B3：设置页本体；行视觉收口到 [SettingRowCard] 实例卡，壳状态 / 底栏 / 导航不动。
         ShellTab.SETTINGS -> B3SettingScreen(modifier = modifier, reduceMotion = reduceMotion)
 
-        ShellTab.BOOKSHELF, ShellTab.EXPLORE -> Box(
+        ShellTab.BOOKSHELF -> Box(
             modifier = modifier
                 .fillMaxSize()
                 .background(ComponentTokens.bgPage),
             contentAlignment = Alignment.Center,
         ) {
-            val message = when (tab) {
-                ShellTab.BOOKSHELF -> stringResource(R.string.bookshelf)
-                ShellTab.EXPLORE -> stringResource(R.string.discovery)
-                ShellTab.SETTINGS -> stringResource(R.string.setting)
-            }
             InkEmptyState(
-                message = message,
+                message = stringResource(R.string.bookshelf),
                 state = ComponentVisualState.EMPTY,
                 compact = true,
             )
         }
+
+        // C5：发现页本体挂 Ink 自绘屏；数据源端口装配前落 EMPTY 契约空态，带重试入口，不留白屏。
+        ShellTab.EXPLORE -> InkExploreScreen(
+            state = ExploreLoadState.Empty,
+            modifier = modifier,
+        )
     }
 }

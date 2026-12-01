@@ -6,7 +6,7 @@
 
 ## 守则回执
 
-- 指纹（`python3 data_scripts/check-onboarding.py --emit` 实跑）：docs/机制-总控必读.md=7b2382791fda；docs/机制-子代理必读.md=50e36992be35；docs/机制-验收代理必读.md=aed62135458c；docs/机制-文档子代理必读.md=1ff00f6633c3；docs/规范-工作模范样板.md=6ed1f64fac43。
+- 指纹（`python3 data_scripts/check-onboarding.py --emit` 实跑）：docs/机制-总控必读.md=7b2382791fda；docs/机制-子代理必读.md=bb14d074664d；docs/机制-验收代理必读.md=aed62135458c；docs/机制-文档子代理必读.md=1ff00f6633c3；docs/规范-工作模范样板.md=6ed1f64fac43。
 - 逐字引用 1：「**R57 一条缺陷一单**：只修任务书点名的那一条。发现别的缺陷 → 记进报告"交接"节，**不要动手改**。」（docs/机制-子代理必读.md:14）
 - 逐字引用 2：「**禁本地编译**：不许跑 gradle / kotlinc / assemble。编译只在云端 CI 发生。」（docs/机制-子代理必读.md:18）
 - 逐字引用 3：「**grep 回证**：每一处改动后用 `grep -n` 贴出真实输出（证明代码真的写入、证明旧符号真的清零）。没贴 grep 的改动视为未改。」（docs/机制-子代理必读.md:24）

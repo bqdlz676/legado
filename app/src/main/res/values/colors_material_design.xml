@@ -18,8 +18,8 @@
     <!-- other specifications -->
     <color name="md_light_statusbar">@color/md_grey_300</color>
     <color name="md_light_appbar">@color/md_grey_100</color>
-    <color name="md_light_cards">@color/md_white_1000</color>
-    <color name="md_light_dialogs">@color/md_white_1000</color>
+    <color name="md_light_cards">@color/ink_bg_surface</color>
+    <color name="md_light_dialogs">@color/ink_bg_surface</color>
 
     <!-- Items Dark -->
     <color name="md_dark_background">@color/md_grey_850</color>
@@ -31,9 +31,9 @@
     <color name="md_dark_secondary">#B3FFFFFF</color>
     <color name="md_dark_primary_icon">#B3FFFFFF</color>
     <!-- 100% -->
-    <color name="md_dark_primary_text">#FFFFFFFF</color>
+    <color name="md_dark_primary_text">@color/ink_bg_page</color>
     <!-- other specifications -->
-    <color name="md_dark_statusbar">@color/md_black_1000</color>
+    <color name="md_dark_statusbar">@color/ink_text_primary</color>
     <color name="md_dark_appbar">@color/md_grey_900</color>
     <color name="md_dark_cards">@color/md_grey_800</color>
     <color name="md_dark_dialogs">@color/md_grey_800</color>
@@ -332,7 +332,7 @@
     <color name="md_blue_grey_900">#263238</color>
 
     <!-- Black & White -->
-    <color name="md_black_1000">#000000</color>
-    <color name="md_white_1000">#FFFFFF</color>
+    <color name="md_black_1000">@color/ink_text_primary</color>
+    <color name="md_white_1000">@color/ink_bg_page</color>
 
 </resources>

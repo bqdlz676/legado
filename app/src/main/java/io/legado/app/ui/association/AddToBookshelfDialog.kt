@@ -3,29 +3,47 @@ package io.legado.app.ui.association
 import android.annotation.SuppressLint
 import android.app.Application
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import io.legado.app.R
-import io.legado.app.base.BaseDialogFragment
 import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookSource
-import io.legado.app.databinding.DialogAddToBookshelfBinding
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.model.webBook.WebBook
 import io.legado.app.ui.book.info.BookInfoActivity
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.utils.GSON
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.fromJsonObject
-import io.legado.app.utils.setLayout
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 
 /**
  * 添加书籍链接到书架，需要对应网站书源
@@ -34,8 +52,11 @@ import io.legado.app.utils.viewbindingdelegate.viewBinding
  * - UrlOption中的指定的书源网址bookSourceUrl
  * - 在所有启用的书源中匹配orgin
  * - 在所有启用的书源中使用详情页正则匹配${origin}/${path}, {origin: bookSourceUrl}
+ *
+ * 落文 · Compose 自绘壳（C5 重写）：旧 XML / Binding / 旋转 loading 全部移除；
+ * 书源匹配 / 落库 / 跳转逻辑原样保留在内嵌 [ViewModel]。
  */
-class AddToBookshelfDialog() : BaseDialogFragment(R.layout.dialog_add_to_bookshelf) {
+class AddToBookshelfDialog() : DialogFragment() {
 
     constructor(bookUrl: String, finishOnDismiss: Boolean = false) : this() {
         arguments = Bundle().apply {
@@ -44,21 +65,18 @@ class AddToBookshelfDialog() : BaseDialogFragment(R.layout.dialog_add_to_bookshe
         }
     }
 
-    val binding by viewBinding(DialogAddToBookshelfBinding::bind)
     val viewModel by viewModels<ViewModel>()
 
-    override fun onStart() {
-        super.onStart()
-        setLayout(0.9f, ViewGroup.LayoutParams.WRAP_CONTENT)
-    }
-
-    @SuppressLint("SetTextI18n")
-    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
         val bookUrl = arguments?.getString("bookUrl")
         if (bookUrl.isNullOrBlank()) {
             toastOnUi("url不能为空")
             dismiss()
-            return
+            return ComposeView(requireContext())
         }
         appDb.bookDao.getBook(bookUrl)?.let { //已在书架时直接跳转到书籍详情页
             AppLog.put("${it.name} 已在书架", null, true)
@@ -68,31 +86,57 @@ class AddToBookshelfDialog() : BaseDialogFragment(R.layout.dialog_add_to_bookshe
                 putExtra("bookUrl", it.bookUrl)
             }
             dismiss()
-            return
+            return ComposeView(requireContext())
         }
-        viewModel.loadStateLiveData.observe(this) {
-            if (it) {
-                binding.rotateLoading.visible()
-            } else {
-                binding.rotateLoading.gone()
-            }
-        }
-        viewModel.loadErrorLiveData.observe(this) {
-            toastOnUi(it)
-            dismiss()
-        }
-        viewModel.load(bookUrl) {
-            viewModel.saveSearchBook(it) {
-                startActivity<BookInfoActivity> {
-                    putExtra("name", it.name)
-                    putExtra("author", it.author)
-                    putExtra("bookUrl", it.bookUrl)
+        val loadState by rememberLiveDataState(viewModel.loadStateLiveData, false)
+        val loadError by rememberLiveDataState(viewModel.loadErrorLiveData, "")
+
+        return ComposeView(requireContext()).apply {
+            setContent {
+                LaunchedEffect(bookUrl) {
+                    viewModel.load(bookUrl) { book ->
+                        viewModel.saveSearchBook(book) {
+                            startActivity<BookInfoActivity> {
+                                putExtra("name", book.name)
+                                putExtra("author", book.author)
+                                putExtra("bookUrl", book.bookUrl)
+                            }
+                            dismiss()
+                        }
+                    }
                 }
-                dismiss()
+                LaunchedEffect(loadError) {
+                    if (loadError.isNotBlank()) {
+                        toastOnUi(loadError)
+                        dismiss()
+                    }
+                }
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(120.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            if (loadState) "正在匹配书源…" else "准备中…",
+                            style = TextStyle(
+                                color = ComponentTokens.textTertiary,
+                                fontSize = 14.sp,
+                                fontFamily = FontFamily.Serif,
+                            ),
+                        )
+                    }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                        InkButton("取消", { dismiss() }, variant = InkButtonVariant.GHOST)
+                    }
+                }
             }
-        }
-        binding.tvCancel.setOnClickListener {
-            dismiss()
         }
     }
 
@@ -104,9 +148,6 @@ class AddToBookshelfDialog() : BaseDialogFragment(R.layout.dialog_add_to_bookshe
 
         fun load(bookUrl: String, success: (book: Book) -> Unit) {
             execute {
-//                appDb.bookDao.getBook(bookUrl)?.let {
-//                    throw NoStackTraceException("${it.name} 已在书架")
-//                } //onFragmentCreated的时候已经判断
                 val baseUrl = NetworkUtils.getBaseUrl(bookUrl)
                     ?: throw NoStackTraceException("书籍地址格式不对")
                 val urlMatcher = AnalyzeUrl.paramPattern.matcher(bookUrl)

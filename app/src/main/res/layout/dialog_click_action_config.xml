@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/click_regional_config"
-            android:textColor="@color/white" />
+            android:textColor="@color/ink_bg_page" />
 
         <ImageView
             android:id="@+id/iv_close"
@@ -36,7 +36,7 @@
             android:layout_height="wrap_content"
             android:contentDescription="@string/close"
             android:src="@drawable/ic_baseline_close"
-            app:tint="@color/white" />
+            app:tint="@color/ink_bg_page" />
 
     </LinearLayout>
 
@@ -54,7 +54,7 @@
             android:layout_weight="1"
             android:background="@drawable/shape_translucent_card"
             android:gravity="center"
-            android:textColor="@color/white"
+            android:textColor="@color/ink_bg_page"
             tools:text="上一页" />
 
         <TextView
@@ -65,7 +65,7 @@
             android:layout_weight="1"
             android:background="@drawable/shape_translucent_card"
             android:gravity="center"
-            android:textColor="@color/white"
+            android:textColor="@color/ink_bg_page"
             tools:text="上一页" />
 
         <TextView
@@ -76,7 +76,7 @@
             android:layout_weight="1"
             android:background="@drawable/shape_translucent_card"
             android:gravity="center"
-            android:textColor="@color/white"
+            android:textColor="@color/ink_bg_page"
             tools:text="下一页" />
 
     </LinearLayout>
@@ -95,7 +95,7 @@
             android:layout_weight="1"
             android:background="@drawable/shape_translucent_card"
             android:gravity="center"
-            android:textColor="@color/white"
+            android:textColor="@color/ink_bg_page"
             tools:text="上一页" />
 
         <TextView
@@ -107,7 +107,7 @@
             android:background="@drawable/shape_translucent_card"
             android:gravity="center"
             android:text="@string/menu"
-            android:textColor="@color/white" />
+            android:textColor="@color/ink_bg_page" />
 
         <TextView
             android:id="@+id/tv_middle_right"
@@ -117,7 +117,7 @@
             android:layout_weight="1"
             android:background="@drawable/shape_translucent_card"
             android:gravity="center"
-            android:textColor="@color/white"
+            android:textColor="@color/ink_bg_page"
             tools:text="下一页" />
 
     </LinearLayout>
@@ -136,7 +136,7 @@
             android:layout_weight="1"
             android:background="@drawable/shape_translucent_card"
             android:gravity="center"
-            android:textColor="@color/white"
+            android:textColor="@color/ink_bg_page"
             tools:ignore="NestedWeights"
             tools:text="上一页" />
 
@@ -148,7 +148,7 @@
             android:layout_weight="1"
             android:background="@drawable/shape_translucent_card"
             android:gravity="center"
-            android:textColor="@color/white"
+            android:textColor="@color/ink_bg_page"
             tools:text="下一页" />
 
         <TextView
@@ -159,7 +159,7 @@
             android:layout_weight="1"
             android:background="@drawable/shape_translucent_card"
             android:gravity="center"
-            android:textColor="@color/white"
+            android:textColor="@color/ink_bg_page"
             tools:text="下一页" />
 
     </LinearLayout>

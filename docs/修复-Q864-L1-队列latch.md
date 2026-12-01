@@ -197,7 +197,7 @@ ROSTER-DIFF: FAIL（差集内未登记且活跃代理 6 个：s_000vLOF2wiF, s_0
 ## 守则回执
 
 守则回执：
-- 指纹：docs/机制-总控必读.md=51c8e0a5b618；docs/机制-子代理必读.md=50e36992be35；docs/机制-验收代理必读.md=aed62135458c；docs/机制-文档子代理必读.md=1ff00f6633c3（sha256 前 12 位，与磁盘现行文件一致）。
+- 指纹：docs/机制-总控必读.md=51c8e0a5b618；docs/机制-子代理必读.md=bb14d074664d；docs/机制-验收代理必读.md=aed62135458c；docs/机制-文档子代理必读.md=1ff00f6633c3（sha256 前 12 位，与磁盘现行文件一致）。
 1. `docs/机制-子代理必读.md:17`：「不许 add/commit/push/revert/checkout——提交由总控统一做。」
 2. `docs/机制-子代理必读.md:18`：「不许跑 gradle / kotlinc / assemble。编译只在云端 CI 发生。」
 3. `docs/机制-子代理必读.md:19`：「只碰任务书白名单里的文件；工作区里别人未提交的改动（`git status` 里不是你的）**不许删、不许改、不许提交**。」

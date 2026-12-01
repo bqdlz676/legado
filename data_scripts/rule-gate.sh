@@ -17,9 +17,22 @@ bad() {
   FAIL=1
   local flat=${2//$'\n'/ / }
   flat=$(printf '%s' "$flat" | sed 's/[[:space:]]\+/ /g')
+  # 前缀幂等剥离（仅表现层；不改门禁判定条件、级别、退出码语义）：子闸消息体本身已带
+  # FAIL 前缀（半角冒号 / 全角冒号 / 空格分隔）时不再二次拼接，避免失单清单与控制台出现
+  # `FAIL  FAIL: ...` 双前缀；循环最多剥三层兜底嵌套，每层剥完清一次前导空白。
+  local _pass=0
+  while [ "$_pass" -lt 3 ]; do
+    case "$flat" in
+      FAIL:*|FAIL：*) flat="${flat#FAIL:}"; flat="${flat#FAIL：}" ;;
+      FAIL\ *) flat="${flat#FAIL }" ;;
+      *) break ;;
+    esac
+    flat="${flat#"${flat%%[![:space:]]*}"}"
+    _pass=$((_pass+1))
+  done
   FAIL_ITEMS+=("$1｜$flat")
   printf '%s｜%s\n' "$1" "$flat" >> "$MANIFEST"
-  say "$1" "FAIL  $2"
+  say "$1" "FAIL  $flat"
 }
 ok()  { say "$1" "ok    $2"; }
 
@@ -326,6 +339,9 @@ is_legacy_header_only() {
 #   彼此不读对方产物，可在池内两并发跑；命令串与下方各执行块逐字一致，不自创参数。
 # 不进池的闸：内联 shell 判定、网络闸（g02/g69/g71 含 ls-remote/fetch/Actions API）、
 #   依赖本轮动态报告清单的改文件闸（g14/g20/g21）、env/产物盘点闸（g15/g33/g85）。
+# 2026-12-01 用户令撤监察机制，M1~M13 随之停用：`data_scripts/check-mechanism-audit.py`
+#   未在本编排器登记/执行（历史即未接线，见 docs/修复-接线roster-diff进rule-gate.md §7），
+#   脚本本体留档于 data_scripts/，勿再接线；此处不再保留其 pool_reg 登记与执行块。
 pool_reg g16 "规格完整性"   "bash data_scripts/spec-check.sh"
 pool_reg g17 "规格流入巡检" "python3 data_scripts/check-spec-flow.py"
 pool_reg g18 "扩展import"   "python3 data_scripts/check-ext-imports.py app/src/main/java"
@@ -375,6 +391,9 @@ pool_reg g80 "事故台账自洽" "python3 data_scripts/check-incident-ledger.py
 pool_reg g81 "g64计划覆盖"  "python3 data_scripts/check-g64-plan-coverage.py"
 pool_reg g82 "视觉与运作分离" "python3 data_scripts/check-visual-separation.py"
 pool_reg g83 "视觉设计规格包" "python3 data_scripts/check-visual-spec.py"
+# Q-864 反向差集闸（2026-12-01 接线）：只读，扫近窗活跃 s_ 代理与队列/台账在册集求差集；
+# 写操作仅存在于 --selftest 临时夹具，主流程不写 docs、不碰 git，可入并行池。
+pool_reg g86 "在册反向差集" "python3 data_scripts/check-agent-roster-diff.py"
 # RETIRED 2026-12-01 判据与 check-onboarding 守则回执重复，聚合面只留单份判据: pool_reg g84 "报告守则回执" "python3 data_scripts/check-report-receipt.py"
 # 按分级/档位过滤后入队；gate_active 为假的闸不占 job，下方执行块走 SKIP 分支。
 # 先全部入队再补位启动：登记阶段零阻塞，顺序闸与池内闸从第一刻起并行推进。
@@ -1390,6 +1409,22 @@ tick_begin g85
   fi
 tick_end g85 "85APK包体预算"
 else skip_audit "85APK包体预算"; fi
+
+# 86 在册↔活跃反向差集（Q-864，2026-12-01 接线；脚本本体 data_scripts/check-agent-roster-diff.py）。
+#   为什么补这条：㊹ 调度合规 / ㉗ 子代理存活 / 79 队列存活都只做正向——在册 DONE/RUNNING → 轨迹
+#   目录存活，零工具调用 → 存活台账留档；缺反向方向：某代理工具调用活跃，却既没进队列 RUNNING、
+#   也没进台账在飞，并发计数与在册对账都看不见它。本闸求差集：活跃 s_ 代理 − 在册 id（主控由 glob 排除；无常驻豁免位）。
+#   口径：差集内 tools>0 逐个 FAIL 点名；tools=0 空轨迹归 ㉗ 跑题守卫，本闸不点名；无 agents 目录
+#   或队列/台账缺失判 SKIP rc=0，不报噪声红。定 audit：活工作区兄弟代理与刚收口未出 30 分钟窗的
+#   代理属调度运行态抖动，与 ㊹/79 同口径，不挡代码 push；补偿走 dispatch_realtime 与 full_gate_round。
+if gate_active g86; then
+pool_reap g86; pool_read g86
+RD86="$PG_OUT"
+RC86="$PG_RC"
+if [ "$RC86" -eq 0 ]; then ok "86在册反向差集" "$(echo "$RD86" | grep -E 'ROSTER-DIFF: PASS|ROSTER-DIFF: SKIP' | head -1)"
+else bad "86在册反向差集" "$(echo "$RD86" | grep -E 'FAIL|ROSTER-DIFF: FAIL' | head -4 | tr '\n' ' ')"; fi
+tick_end g86 "在册反向差集" "$PG_RC" "$PG_MS"
+else skip_audit "86在册反向差集"; fi
 
 
 # 存量留痕跳过清单进末行摘要：跳过必须可审计，不许静默豁免。

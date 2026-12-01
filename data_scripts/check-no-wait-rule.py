@@ -51,8 +51,8 @@ def read_marker():
 def read_marker_all():
     """解析 marker，支持一行一个「<agent_id>:<起始行偏移>」。
 
-    为什么要多行：2026-12-01 用户口令「监察代理与主控代理一样，不允许挂起与休眠」——
-    禁等不再只约束主控一个 agent，常驻监察位必须同样被判。一行一 agent，各自独立偏移，
+    为什么要多行：2026-12-01 用户口令「在飞代理与主控代理一样，不允许挂起与休眠」——
+    禁等不再只约束主控一个 agent，各在飞代理都同样被判。一行一 agent，各自独立偏移，
     这样每个 agent 只对自己锚点之后的行为负责。
     """
     if not MARKER.is_file():
@@ -74,7 +74,7 @@ def read_marker_all():
 
 
 def behavior_hits(session=None, agent=None, root=None):
-    """返回 marker 之后各常驻 agent 的真实挂起调用 [(aid, ts, snippet)]。
+    """返回 marker 之后各 agent 的真实挂起调用 [(aid, ts, snippet)]。
 
     挂起判定两类：① tool_calls 里 function.name == wait_agent；② bash 命令本身是裸 `sleep N`
     （直接休眠）。为什么加 sleep：用户明确「不允许挂起与休眠」，只判 wait_agent 会留一个

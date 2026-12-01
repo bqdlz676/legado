@@ -36,6 +36,8 @@ import subprocess
 import sys
 import urllib.request
 
+from queue_tables import scan_tables
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENTRY = os.path.join(ROOT, "docs", "接手", "00-入口.md")
 LEDGER = os.path.join(ROOT, "docs", "派单台账.md")
@@ -45,6 +47,8 @@ CST = datetime.timezone(datetime.timedelta(hours=8))
 
 START_RE = re.compile(r"^## 6\. .*$", re.M)
 EIGHT_RE = re.compile(r"^## 8\. .*$", re.M)
+# 首列派单号身份锚点（与 queue_tables.QID_RE 同口径）。
+QID_RE = re.compile(r"Q-\d+")
 
 # STEP 0 三条自检命令（与入口 §0 逐字一致；结论取输出中的 PASS 标记串）
 STEP0 = [
@@ -153,63 +157,51 @@ def _is_separator(cells: list[str]) -> bool:
     return bool(cells) and set("".join(cells)) <= set("-: ")
 
 
-def parse_queue():
-    """解析派单队列：返回 (items, degrade)。
+def parse_queue(path: str = QUEUE):
+    """解析派单队列全部同构表（主表 + 后续同构续表）。
 
     items: [{"kind": RUNNING/PENDING, "qid", "title", "anchor", "line"}]，按文件顺序。
     degrade: 字符串，表头解析失败时说明原因；成功为 None。
     防御：先按表头列名定位列，列数漂移（Q-68 重构）时不按死列号硬取。
+    表格块识别口径单源在 queue_tables.scan_tables，与 ㊶ 队列台账闸同源同口径
+    （Q-876：旧版遇二级标题 break，标题之后的第三张同构表整段脱出解析域）。
     """
-    if not os.path.isfile(QUEUE):
+    if not os.path.isfile(path):
         return [], "派单队列.md 不存在"
-    lines = open(QUEUE, encoding="utf-8").read().splitlines()
-    col: dict[str, int] = {}
-    header_idx = None
-    for i, line in enumerate(lines):
-        if not line.startswith("|"):
-            continue
-        cells = _split_row(line)
-        if any("标题" in c for c in cells) and any("状态" in c for c in cells):
-            header_idx = i
-            for j, c in enumerate(cells):
-                if "标题" in c:
-                    col["title"] = j
-                elif "状态" in c:
-                    col["status"] = j
-                elif "序号" in c or "编号" in c:
-                    col["id"] = j
-                elif "依赖" in c or "判据" in c:
-                    col.setdefault("anchor", j)
-            break
-    if header_idx is None or "status" not in col or "title" not in col:
+    scanned = scan_tables(path)
+    header = scanned["header"]
+    if header is None:
         return [], "队列表头未定位到「标题」「状态」列（Q-68 重构中列数可能漂移），队列段退化"
 
+    col: dict[str, int] = {}
+    for j, c in enumerate(header):
+        if "标题" in c:
+            col["title"] = j
+        elif "状态" in c:
+            col["status"] = j
+        elif "序号" in c or "编号" in c:
+            col["id"] = j
+        elif "依赖" in c or "判据" in c:
+            col.setdefault("anchor", j)
+    if "status" not in col or "title" not in col:
+        return [], "队列表头缺「标题」或「状态」列，队列段退化"
+
     items = []
-    for offset, line in enumerate(lines[header_idx + 1:], start=header_idx + 2):
-        # 主表止于下一个小节标题；「历史追加账」留档行不参与状态机解析（队列结构声明）
-        if re.match(r"^##\s", line):
-            break
-        if not line.startswith("|"):
+    for r in scanned["rows"]:
+        if not QID_RE.match(r["id"] or ""):
             continue
-        cells = _split_row(line)
-        if _is_separator(cells) or len(cells) <= col["status"]:
-            continue
-        status = cells[col["status"]]
+        status = r["status"]
         if "RUNNING" in status:
             kind = "RUNNING"
         elif "PENDING" in status:
             kind = "PENDING"
         else:
             continue
-        qid = clean_text(cells[col["id"]]) if "id" in col and len(cells) > col["id"] else "?"
-        title = clean_text(cells[col["title"]]) if len(cells) > col["title"] else ""
-        anchor = clean_text(cells[col["anchor"]]) if "anchor" in col and len(cells) > col["anchor"] else ""
-        # 依赖列写「无」时退到最后一列（文件域/判据锚）：判据锚常写在那里，空着会让 §7
-        # 每条都落成「判据锚 无」，下一棒失去回源入口（2026-11-27 实测三条全空）。
-        if anchor in ("", "无"):
-            anchor = clean_text(cells[-1]) if len(cells) > 1 else ""
+        qid = r["id"]
+        title = clean_text(r["title"])
+        anchor = clean_text(r["dep"]) if r["dep"] not in ("", "无") else clean_text(r["domain"])
         items.append({"kind": kind, "qid": qid, "title": title,
-                      "anchor": anchor, "line": offset})
+                      "anchor": anchor, "line": r["line"]})
     return items, None
 
 
@@ -374,10 +366,59 @@ def rewrite(dry_run: bool) -> int:
     return 0
 
 
+def selftest() -> int:
+    """双向自测（Q-876）：单表解析 PASS；第三张同构表真单必须入解析；异构表不混入；
+    夹具跑完自删、仓内零残留。解析口径与 ㊶ 队列台账闸同源（queue_tables.scan_tables）。
+    """
+    import tempfile
+    import shutil
+    tmp = tempfile.mkdtemp(prefix="handover-queue-selftest-")
+    try:
+        docs = os.path.join(tmp, "docs")
+        os.makedirs(docs, exist_ok=True)
+        qpath = os.path.join(docs, "派单队列.md")
+        good = """# 派单队列（自测夹具）
+
+| 序号 | 派单标题 | 创建时间 | 状态 | 依赖 | 文件域/判据锚 |
+|---|---|---|---|---|---|
+| Q-01 | 在飞单 | 2026-11-25 23:5x | RUNNING（s_000abc123，起始 23:5x） | docs/锚点/X.md | ui/book/read/** |
+| Q-02 | 待派单 | 2026-11-25 22:00 | PENDING | 无 | docs/验收-X.md |
+
+## 第二批续表（同构追加表）
+
+| 序号 | 派单标题 | 创建时间 | 状态 | 依赖 | 文件域/判据锚 |
+|---|---|---|---|---|---|
+| Q-03 | 第三表续单 | 2026-11-25 22:30 | PENDING | 无 | docs/验收-Y.md |
+
+## 早期留档（异构 4 列表）
+
+| 序号 | 条目 | 标题/范围 | 状态（留档原文） |
+|---|---|---|---|
+| Q-98 | 旧留档 | 异构行 | DONE old |
+"""
+        with open(qpath, "w", encoding="utf-8") as f:
+            f.write(good)
+        items, degrade = parse_queue(qpath)
+        assert degrade is None, f"表头定位不应退化：{degrade}"
+        ids = {x["qid"] for x in items}
+        assert {"Q-01", "Q-02", "Q-03"} <= ids, f"单表 + 第三表真单都应解析到：{ids}"
+        assert "Q-98" not in ids, "异构表行不得混入同构集合"
+        print("[selftest] 单表 PASS / 第三表真单入解析 / 异构表不混入 OK：",
+              [(x["qid"], x["kind"]) for x in items])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    assert not os.path.exists(tmp), "夹具目录必须自删、仓内零残留"
+    print("[selftest] 夹具已自删，双向自测通过。")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="只预览新快照与下一步，不写文件")
+    ap.add_argument("--selftest", action="store_true", help="双向夹具自测，跑完即删临时目录")
     args = ap.parse_args()
+    if args.selftest:
+        sys.exit(selftest())
     sys.exit(rewrite(args.dry_run))
 
 

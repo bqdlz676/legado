@@ -61,11 +61,11 @@
 
     <!--base-color-->
     <color name="translucent">#99343434</color>
-    <color name="black">#000000</color>
-    <color name="white">#ffffff</color>
+    <color name="black">@color/ink_text_primary</color>
+    <color name="white">@color/ink_bg_page</color>
 
     <!-- btn -->
-    <color name="btn_write">#ffffffff</color>
+    <color name="btn_write">@color/ink_bg_page</color>
     <color name="btn_write_press">#efe0e0e0</color>
 
     <!--"control" means checkbox / radio button-->
@@ -108,7 +108,7 @@
     <color name="ate_icon_dark">#B3FFFFFF</color>
     <color name="ate_control_normal_dark">#B3FFFFFF</color>
     <!-- 100% -->
-    <color name="ate_primary_text_dark">#FFFFFFFF</color>
+    <color name="ate_primary_text_dark">@color/ink_bg_page</color>
     <!--Grey 400, #BDBDBD, Opacity  100%-->
     <color name="ate_switch_thumb_normal_dark">#FFBDBDBD</color>
     <!--Grey 800, #424242, Opacity 100%-->

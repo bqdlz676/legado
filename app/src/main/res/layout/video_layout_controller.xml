@@ -25,7 +25,7 @@
         android:layout_alignParentTop="true"
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
-        android:background="#000000"
+        android:background="@color/ink_text_primary"
         android:scaleType="fitCenter" />
 
     <LinearLayout
@@ -44,7 +44,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:text="00:00"
-            android:textColor="#ffffff" />
+            android:textColor="@color/ink_bg_page" />
 
         <SeekBar
             android:id="@+id/progress"
@@ -67,7 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
             android:text="00:00"
-            android:textColor="#ffffff" />
+            android:textColor="@color/ink_bg_page" />
 
         <TextView
             android:id="@+id/toggle_danmaku"
@@ -76,7 +76,7 @@
             android:gravity="center"
             android:minEms="2"
             android:text="关弹幕"
-            android:textColor="#ffffff"
+            android:textColor="@color/ink_bg_page"
             android:visibility="gone"
             tools:visibility="visible" />
 

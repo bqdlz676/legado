@@ -7,7 +7,7 @@
 
 ## 守则回执
 
-- 指纹：docs/机制-验收代理必读.md=aed62135458c；docs/机制-总控必读.md=7b2382791fda；docs/机制-子代理必读.md=50e36992be35；docs/机制-文档子代理必读.md=1ff00f64fac43；docs/规范-工作模范样板.md=6ed1f64fac43（命令：`python3 data_scripts/check-onboarding.py --emit`，本会话实跑输出）。
+- 指纹：docs/机制-验收代理必读.md=aed62135458c；docs/机制-总控必读.md=7b2382791fda；docs/机制-子代理必读.md=bb14d074664d；docs/机制-文档子代理必读.md=1ff00f64fac43；docs/规范-工作模范样板.md=6ed1f64fac43（命令：`python3 data_scripts/check-onboarding.py --emit`，本会话实跑输出）。
 - 逐字引用 1：「对已完结的过程性内容（日志、流水、历史对话）才允许压缩概括。」（docs/机制-验收代理必读.md:22）
 - 逐字引用 2：「无证据的销项视为未验，判 FAIL。」（docs/机制-验收代理必读.md:66）
 - 逐字引用 3：「凡是**新增文件 / 拆分文件 / 新增 import / 改函数签名 / 改可见性**的单，验收结论最高只能到「有条件通过（编译面待 CI）」，**禁止判 PASS**。」（docs/机制-验收代理必读.md:89）
@@ -93,7 +93,7 @@
 ```
 $ python3 data_scripts/check-onboarding.py --emit
 （emit 输出指纹行）
-- 指纹：docs/机制-总控必读.md=7b2382791fda；docs/机制-子代理必读.md=50e36992be35；docs/机制-验收代理必读.md=aed62135458c；docs/机制-文档子代理必读.md=1ff00f64fac43；docs/规范-工作模范样板.md=6ed1f64fac43
+- 指纹：docs/机制-总控必读.md=7b2382791fda；docs/机制-子代理必读.md=bb14d074664d；docs/机制-验收代理必读.md=aed62135458c；docs/机制-文档子代理必读.md=1ff00f64fac43；docs/规范-工作模范样板.md=6ed1f64fac43
 ```
 
 - 前台闸接线全仓回读：

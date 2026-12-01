@@ -10,7 +10,7 @@
     <item android:bottom="1dp">
         <shape>
             <!--    背景颜色    -->
-            <solid android:color="@color/white" />
+            <solid android:color="@color/ink_bg_surface" />
         </shape>
     </item>
 </layer-list>

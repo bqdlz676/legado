@@ -958,6 +958,7 @@ class AnalyzeRule(
      * js实现跨域访问,不能删
      */
     override fun ajax(url: Any): String? {
+        forbidBackstageNestingIfForegroundBound() // Q-874：持前台许可期间禁止经此规则链路嵌套进后台闸
         val urlStr = if (url is List<*>) {
             url.firstOrNull().toString()
         } else {

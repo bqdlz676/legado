@@ -373,6 +373,7 @@ interface JsExtensions : JsEncodeUtils {
         cacheFirst: Boolean,
         delayTime:Long
     ): String? {
+        forbidBackstageNestingIfForegroundBound() // Q-874：持前台许可期间禁止经此桥链路嵌套进后台闸
         if (isMainThread) {
             error("webViewGetOverrideUrl must be called on a background thread")
         }

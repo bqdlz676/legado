@@ -136,9 +136,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMountain(
     }
     drawContext.canvas.nativeCanvas.drawPath(path, linePaint)
 
-    // 山腰白雾：两道半透明白色横带，随 mistOffset 左右缓移
+    // 山腰云雾：两道半透明暖绢横带，随 mistOffset 左右缓移（原冷纯白改用黑底纸色 glyphPaper）
     val mistPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.White.copy(alpha = alpha * 0.35f).toArgb()
+        color = LuowenSplash.glyphPaper.copy(alpha = alpha * 0.35f).toArgb()
     }
     val mistY = size.height * 0.72f
     val offset = engine.mistOffset

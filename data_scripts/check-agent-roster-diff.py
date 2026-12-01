@@ -12,11 +12,11 @@
   扫 `<agents_dir>/s_*/system/trajectory.jsonl`，取 mtime 在 `--window-min`
   （默认 30）分钟内的 `s_` 前缀代理，统计工具调用数；与
   `docs/派单队列.md`（RUNNING 行内 id）+ `docs/派单台账.md`（在飞行内 id）
-  求在册集合；差集 = 活跃 s_ 代理 − 在册 id − {常驻监察位} − {o_ 前缀主控}。
+  求在册集合；差集 = 活跃 s_ 代理 − 在册 id − {o_ 前缀主控}。
   差集内 tools>0 者逐个 FAIL 点名；tools=0 的空轨迹代理不计本闸（归 ㉗ 跑题守卫）。
 
 排除口径：
-  - 常驻监察位 `s_000vs16A0h6`：跨棒复用、不计在飞槽，任何状态下都不点名；
+  - 2026-12-01 撤监察位后无常驻豁免：原常驻监察位 id 已终止，不再保留任何常驻排除项；
   - `o_` 前缀主控：扫描 glob 只取 `s_*`，主控目录天然不进候选集；
   - 台账「常驻 / 待回排 / 完成 / DONE / 收口 / 作废」行不算在飞，其 id 不入在册集
     （反例：Q-868 验收代理 s_000vjtmuPKa 已收口，若按全文取 id 会被错误豁免）。
@@ -34,6 +34,8 @@ import sys
 import tempfile
 import time
 
+from queue_tables import scan_tables
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUEUE_REL = "docs/派单队列.md"
 LEDGER_REL = "docs/派单台账.md"
@@ -42,8 +44,7 @@ DEFAULT_AGENTS_DIR = (
     "/home/user/.doubao/agent_mode/workspace/.sessions/"
     "38454122521460994/agents"
 )
-# 常驻监察位：跨棒复用、不计在飞槽（docs/派单台账.md Q-854 行）
-SUPERVISOR_ID = "s_000vs16A0h6"
+# 2026-12-01 撤监察位：原常驻监察位（s_000vs16A0h6）已终止，无常驻豁免 id 保留。
 
 ID_RE = re.compile(r"s_[0-9A-Za-z]{6,}")
 # 「验收在飞 / 独立验收在飞 / Q-xxx 在飞」：在飞方是验收代理，不是本行写码代理。
@@ -100,32 +101,16 @@ def registered_ids(queue_path, ledger_path):
     ids = set()
 
     if os.path.isfile(queue_path):
-        in_history = False
-        with open(queue_path, encoding="utf-8") as fh:
-            for line in fh:
-                # M-01：「历史追加账」小节为早期 4 列留档，不参与状态机解析。
-                if line.startswith("##") and "历史追加账" in line:
-                    in_history = True
-                    continue
-                # 其他小节标题 = 历史段已收尾，latch 复位回主表解析（双保险）。
-                if line.startswith("##"):
-                    in_history = False
-                if not line.lstrip().startswith("|"):
-                    continue
-                cells = _cells(line)
-                # Q-864-L1：历史小节内出现非 4 列表行 = 主表续段回归。真实队列
-                # 历史段后无新标题、主表行直接续到 EOF；latch 若不解除，续段
-                # RUNNING 行整段漏入不了在册集，只登队列未登台账的活跃代理会被
-                # 假红点名为"未登记差集"。历史 4 列留档行仍留在 latch 内不计。
-                if in_history and len(cells) != 4:
-                    in_history = False
-                if in_history:
-                    continue
-                if len(cells) < 4:
-                    continue
-                # 队列 6 列：序号｜标题｜创建时间｜状态｜依赖｜文件域/判据锚
-                if "RUNNING" in cells[3].upper():
-                    ids |= set(ID_RE.findall(line))
+        # 表格块识别口径单源在 queue_tables.scan_tables，与 ㊶ 队列台账闸、交接闸
+        # 同源同口径（Q-876：旧 latch 遇「历史追加账」标题即停，历史段后的同构续段
+        # RUNNING 会整段漏入不了在册集；现口径认全部同构表，异构表整表 SKIP 留痕）。
+        scanned = scan_tables(queue_path)
+        for row in scanned["rows"]:
+            # 队列主表固定 6 列；异构留档行（4/5 列）不入在册集（旧口径同此排除）。
+            if len(row["cells"]) != 6:
+                continue
+            if "RUNNING" in row["status"].upper():
+                ids |= set(ID_RE.findall(" ".join(row["cells"])))
 
     if os.path.isfile(ledger_path):
         with open(ledger_path, encoding="utf-8") as fh:
@@ -189,8 +174,7 @@ def scan_active(agents_dir, window_min):
     for traj in sorted(glob.glob(os.path.join(agents_dir, "s_*", "system",
                                               "trajectory.jsonl"))):
         agent_id = os.path.basename(os.path.dirname(os.path.dirname(traj)))
-        # 监察位保留在候选集里，交给 evaluate 按排除口径豁免并计数；
-        # o_ 主控由 glob `s_*` 天然挡在候选集外。
+        # o_ 主控由 glob `s_*` 天然挡在候选集外；2026-12-01 撤监察位后无常驻豁免。
         if os.path.getmtime(traj) >= cutoff:
             active[agent_id] = tool_count(read_rows(traj))
     return active
@@ -199,21 +183,17 @@ def scan_active(agents_dir, window_min):
 # ---------- 主判定 ----------
 
 def evaluate(agents_dir, queue_path, ledger_path, window_min):
-    """返回 (fails, active, registered, excluded_supervisor)。"""
+    """返回 (fails, active, registered)。2026-12-01 撤监察位后无常驻豁免项。"""
     registered = registered_ids(queue_path, ledger_path)
     active = scan_active(agents_dir, window_min)
 
     fails = []
-    excluded = 0
     for agent_id, tools in sorted(active.items()):
         if agent_id in registered:
             continue
-        if agent_id == SUPERVISOR_ID:
-            excluded += 1
-            continue
         if tools > 0:
             fails.append((agent_id, tools))
-    return fails, active, registered, excluded
+    return fails, active, registered
 
 
 def run(argv):
@@ -235,12 +215,11 @@ def run(argv):
               % (QUEUE_REL, LEDGER_REL))
         return 0
 
-    fails, active, registered, excluded = evaluate(
+    fails, active, registered = evaluate(
         agents_dir, queue_path, ledger_path, args.window_min)
 
-    print("ROSTER-DIFF agents_dir=%s window=%.0fmin active_s=%d registered=%d "
-          "excluded_supervisor=%d"
-          % (agents_dir, args.window_min, len(active), len(registered), excluded))
+    print("ROSTER-DIFF agents_dir=%s window=%.0fmin active_s=%d registered=%d"
+          % (agents_dir, args.window_min, len(active), len(registered)))
     for agent_id, tools in fails:
         print("  FAIL %s tools=%d（队列 RUNNING 与台账在飞均无此 id；"
               "若已收口请回写台账，若在跑请补登队列）" % (agent_id, tools))
@@ -249,7 +228,7 @@ def run(argv):
         print("ROSTER-DIFF: FAIL（差集内未登记且活跃代理 %d 个：%s）"
               % (len(fails), ", ".join(i for i, _ in fails)))
         return 1
-    print("ROSTER-DIFF: PASS（近窗活跃 s_ 代理 %d 个全部在册；监察位/主控已排除）"
+    print("ROSTER-DIFF: PASS（近窗活跃 s_ 代理 %d 个全部在册；主控已由 glob 排除，无常驻豁免）"
           % len(active))
     return 0
 
@@ -294,9 +273,7 @@ def selftest():
         _write_fixture_agent(agents, "s_LEDGER00003", tool_rows=3)
         # 好样本 3：历史追加账段之后回归的主表续段 RUNNING 在册 → 必豁免（Q-864-L1）
         _write_fixture_agent(agents, "s_RESUME00015", tool_rows=1)
-        # 排除位 1：常驻监察位，tools 再多也不点名
-        _write_fixture_agent(agents, SUPERVISOR_ID, tool_rows=420)
-        # 排除位 2：主控 o_ 前缀，glob 不扫
+        # 排除位：主控 o_ 前缀，glob 不扫（2026-12-01 撤监察位后无常驻豁免夹具）
         _write_fixture_agent(agents, "o_000MASTER001", tool_rows=5)
         # 边界：近窗外的老轨迹 → 不进候选
         _write_fixture_agent(agents, "s_STALE0000004", tool_rows=9, age_min=120)
@@ -324,7 +301,7 @@ def selftest():
                      "s_ACCEPT00013 | — | L1 |\n"
                      "| L-T5 | s_PROSE00014 | - | ✅ 已交付（在飞补登完成） | 待派 | — | L1 |\n")
 
-        fails, active, registered, excluded = evaluate(
+        fails, active, registered = evaluate(
             agents, queue, ledger, window_min=30)
         fail_ids = {i for i, _ in fails}
 
@@ -332,7 +309,6 @@ def selftest():
             ("坏样本-未登记活跃必红", "s_BAD00000001" in fail_ids),
             ("好样本-队列在册必绿", "s_QUEUED00002" not in fail_ids),
             ("好样本-台账在飞必绿", "s_LEDGER00003" not in fail_ids),
-            ("排除-监察位必豁免", SUPERVISOR_ID not in fail_ids and excluded == 1),
             ("排除-主控o_前缀不扫描", "o_000MASTER001" not in fail_ids
              and "o_000MASTER001" not in active),
             ("边界-超窗老轨迹不入选", "s_STALE0000004" not in active),
