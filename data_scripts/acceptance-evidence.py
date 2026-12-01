@@ -54,7 +54,9 @@ DECL_RE = re.compile(
     r'([A-Z][A-Za-z0-9_]*)')
 USE_RE = re.compile(r'(?<![\w.])([A-Z][A-Za-z0-9_]{2,})')
 PKG_RE = re.compile(r'^package\s+([\w.]+)', re.M)
-IMPORT_RE = re.compile(r'^import\s+([\w.]+)(?:\s+as\s+(\w+))?')
+# 星号导入必须整体进第 1 组（历史 bug：`[\w.]+` 吃不掉结尾 `*`，`import x.y.*` 被解析成 full='x.y.'）。
+# 适用条件：所有 Kotlin 文件头导入行；星号导入的 short 由 parse_imports 统一给 '*'。
+IMPORT_RE = re.compile(r'^import\s+([\w.]+\.\*|[\w.]+)(?:\s+as\s+(\w+))?')  # 星号分支必须在前，否则贪婪的 [\w.]+ 先吃掉 'x.y.'，剩下 '*' 匹配不上
 FUN_RE = re.compile(
     r'(?m)^[ \t]*(?:@[\w.]+(?:<[^>]*>)?[ \t]+)*'
     r'(?:(?:internal|private|public|protected|open|abstract|suspend|override|'
@@ -187,7 +189,12 @@ def parse_imports(src):
         if not m:
             continue
         full = m.group(1)
-        short = m.group(2) or full.rsplit('.', 1)[-1]
+        # 星号导入 full 以 '.*' 结尾，short 必须是 '*'，不能走 rsplit 得到 ''。
+        # 适用条件：Kotlin `import a.b.*`；非星号仍按别名优先、否则取末段。
+        if full.endswith('.*'):
+            short = '*'
+        else:
+            short = m.group(2) or full.rsplit('.', 1)[-1]
         pkg = full.rsplit('.', 1)[0] if '.' in full else ''
         out.append((i, full, short, pkg))
     return out
@@ -199,10 +206,19 @@ def fun_vis_map(clean):
     out = {}
     for m in FUN_RE.finditer(clean):
         ln = clean.count('\n', 0, m.start())
-        prev = ' '.join(lines[max(0, ln - 2):ln + 1])
-        if re.search(r'\binternal\b', prev):
+        # 只看本行 + 紧邻上一行，且上一行必须是"纯修饰符行"（如单独一行 internal）。
+        # 历史 bug：窗口取 ln-2..ln，连续两个函数时上一个函数的 internal 会串到下一个函数，
+        # 把 public 函数误判成 internal，进而让可见性漂移风险全部漏报。
+        # 适用条件：Kotlin 单行修饰符写法；注解行（@Foo）跳过。
+        cur = lines[ln] if ln < len(lines) else ''
+        scope = cur
+        if not re.search(r'\b(internal|private|public|protected)\b', cur) and ln > 0:
+            up = lines[ln - 1].strip()
+            if re.fullmatch(r'(?:@\w+\s+)*(?:internal|private|public|protected)\s*', up):
+                scope = up + ' ' + cur
+        if re.search(r'\binternal\b', scope):
             vis = 'internal'
-        elif re.search(r'\bprivate\b', prev):
+        elif re.search(r'\bprivate\b', scope):
             vis = 'private'
         else:
             vis = 'public'
@@ -371,14 +387,55 @@ def run_script(script, *args):
 REV = None  # 模块级，供风险文案引用基线名
 
 
+def selftest():
+    """判据自测：只测四个纯函数（去噪 / 导入解析 / 函数可见性 / 外层可见性）。
+
+    为什么必须能自测：本脚本登记为 blocking 闸，若它自己坏了（正则漂移、去噪失效），
+    整条验收证据链会静默恒绿。监察代理 M6 判据要求 blocking 闸都能证明自己还活着。
+    适用条件：纯函数、无 git 无仓依赖，任何环境可跑。
+    """
+    ok = True
+
+    def chk(name, cond, got=''):
+        nonlocal ok
+        if not cond:
+            ok = False
+            print('  SELFTEST FAIL %s → %r' % (name, got))
+
+    # 1 去噪：注释与字符串里的括号不得被当成代码
+    s = strip_noise('fun a() { // )))\n    val x = "((("\n}\n')
+    chk('strip_noise 注释内容剔除', ')))' not in s, s)
+    chk('strip_noise 字符串内容剔除', '(((' not in s, s)
+    chk('strip_noise 保留换行数', s.count('\n') == 3, s.count('\n'))
+    # 2 导入解析
+    imps = parse_imports('import a.b.C\nimport x.y.*\nimport p.q.R as S\nfun f() {}\n')
+    chk('parse_imports 条数', len(imps) == 3, imps)
+    chk('parse_imports 星号', imps[1][2] == '*', imps[1])
+    chk('parse_imports 别名', imps[2][2] == 'S', imps[2])
+    chk('parse_imports 行号', imps[0][0] == 1, imps[0])
+    # 3 函数可见性
+    fv = fun_vis_map(strip_noise('internal fun secret() {}\nfun open() {}\n'))
+    chk('fun_vis_map internal', fv.get('secret') == 'internal', fv)
+    chk('fun_vis_map public 默认', fv.get('open') == 'public', fv)
+    # 4 外层可见性
+    src = strip_noise('internal object O {\n    fun m() {}\n}\nclass P {\n    fun n() {}\n}\n')
+    chk('enclosing_visibility internal 类', enclosing_visibility(src, 1) == 'internal', '')
+    chk('enclosing_visibility public 类', enclosing_visibility(src, 5) == 'public', '')
+    print('ACCEPTANCE-EVIDENCE-SELFTEST:', 'PASS' if ok else 'FAIL')
+    return 0 if ok else 1
+
+
 def main():
     global REV
     ap = argparse.ArgumentParser()
+    ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--paths', nargs='*', default=[])
     ap.add_argument('--rev', default=None)
     ap.add_argument('--report', default=None)
     ap.add_argument('--json', action='store_true')
     args = ap.parse_args()
+    if args.selftest:
+        return selftest()
     REV = args.rev
 
     # 1. 确定改动文件集合。
