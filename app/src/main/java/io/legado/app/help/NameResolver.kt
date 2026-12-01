@@ -2,6 +2,7 @@ package io.legado.app.help
 
 import android.content.Context
 import io.legado.app.help.chrono.Chronology
+import io.legado.app.help.person.NameVariantKey
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 
@@ -253,7 +254,7 @@ object NameResolver {
         if (span.isNotEmpty()) sb.append(span)
         if (p.aliases.isNotEmpty()) {
             if (sb.isNotEmpty()) sb.append('\n')
-            sb.append("称谓　").append(p.aliases.joinToString("、"))
+            sb.append("称谓　").append(p.aliases.joinToString(NameVariantKey.ALIAS_JOINER))
         }
         if (sb.isEmpty()) sb.append("生平待考")
         return sb.toString()

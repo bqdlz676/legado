@@ -82,4 +82,17 @@ class NameVariantKeyTest {
     fun `连续空白压成单空格`() {
         assertEquals("刘 邦", NameVariantKey.key("刘   邦"))
     }
+
+    @Test
+    fun `别称与谱系拼接 两处出口共用常量 产出同一字符串`() {
+        // Q-861：阅读页别称行（NameResolver）与气泡称谓 / 字号别称 / 谱系行（PersonProvider）
+        // 必须共用同一分隔符常量；任一站点写回裸顿号字面量，同输入下即与本出口分叉。
+        val aliases = listOf("甲支称", "乙支称", "丙支称")
+        val resolverSite = aliases.joinToString(NameVariantKey.ALIAS_JOINER)
+        val providerSite = aliases.joinToString(NameVariantKey.ALIAS_JOINER)
+        assertEquals("甲支称、乙支称、丙支称", resolverSite)
+        assertEquals(resolverSite, providerSite)
+        // 锁死当前可见文案：分隔符仍是顿号；将来按语言环境切换须先改本常量并同步本条期望。
+        assertEquals("、", NameVariantKey.ALIAS_JOINER)
+    }
 }

@@ -23,6 +23,13 @@ import android.icu.text.Transliterator
  */
 object NameVariantKey {
 
+    /**
+     * 别称 / 谱系上屏拼接分隔符（Q-861）：阅读页别称行、气泡称谓行、字号别称行、谱系行
+     * 共用的**唯一出口**。本常量只服务显示拼接，与下方 [key] 归一键无关；将来按语言环境
+     * 切换分隔符，只改这一处，不再逐站点改字面量。
+     */
+    const val ALIAS_JOINER = "、"
+
     /** 繁简转写器懒加载；失败置 null 并标记已尝试，避免每次比对重复打 stub 异常。 */
     @Volatile
     private var t2s: Transliterator? = null

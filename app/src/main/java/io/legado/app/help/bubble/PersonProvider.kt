@@ -82,16 +82,16 @@ object PersonProvider : BubbleProvider {
         if (selected.nationality.isNotBlank()) bodyParts += selected.nationality
         if (selected.identity.isNotBlank()) bodyParts += selected.identity
         if (selected.biography.isNotBlank()) bodyParts += selected.biography
-        if (callNames.isNotEmpty()) bodyParts += "称谓　" + NameVariantKey.distinctByKey(callNames).joinToString("、")
+        if (callNames.isNotEmpty()) bodyParts += "称谓　" + NameVariantKey.distinctByKey(callNames).joinToString(NameVariantKey.ALIAS_JOINER)
 
         val detailParts = ArrayList<String>(6)
         detailParts += "本名　${selected.name}"
-        if (callNames.isNotEmpty()) detailParts += "字 / 号 / 别称　" + NameVariantKey.distinctByKey(callNames).joinToString("、")
+        if (callNames.isNotEmpty()) detailParts += "字 / 号 / 别称　" + NameVariantKey.distinctByKey(callNames).joinToString(NameVariantKey.ALIAS_JOINER)
         detailParts += "生卒　" + BubbleSupport.lifeSpanText(birth, death)
         if (selected.identity.isNotBlank()) detailParts += "身份　${selected.nationality}·${selected.identity}"
         if (selected.biography.isNotBlank()) detailParts += "小传　${selected.biography}"
         if (selected.notableEvent.isNotBlank()) detailParts += "事迹　${selected.notableEvent}"
-        if (selected.lineage.isNotEmpty()) detailParts += "谱系　" + NameVariantKey.distinctByKey(selected.lineage).joinToString("、")
+        if (selected.lineage.isNotEmpty()) detailParts += "谱系　" + NameVariantKey.distinctByKey(selected.lineage).joinToString(NameVariantKey.ALIAS_JOINER)
 
         val candidates = others.map { other ->
             val decor = listOfNotNull(other.dynasty, other.identity)
