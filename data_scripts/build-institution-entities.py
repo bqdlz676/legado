@@ -14,8 +14,10 @@
   - 纯标准库、只读 books/、不联网、不跑编译；连跑两次产物字节不变（幂等：无时间戳、
     固定排序、固定源序）。
 
-边界兜底：底本缺失（唐六典 / 唐律疏议 / 大明律集解附例 / 大清律例 / 宋刑统）在报告
-记 pending，不伪造锚点；切分存疑、名目含缺字符的候选进 unresolved 并写原因。
+边界兜底：四部律典（唐律疏议 / 宋刑统 / 大明律集解附例 / 大清律例）已入库为刑律表
+主源；《唐六典》仍不在殆知阁树与 books 库存，职官侧改以通典·职官 / 明会典 /
+晋书·职官志 / 隋书·百官志交叉抽证，报告记 pending，不伪造锚点；切分存疑、名目
+含缺字符的候选进 unresolved 并写原因。
 """
 from __future__ import annotations
 
@@ -59,6 +61,11 @@ SOURCES = {
         ("宋会要辑稿.txt", 1, None),
         ("晋书.txt", 1, None),
         ("隋书.txt", 1, None),
+        # 2026-12-03 入库四部律典：唐律疏议 / 宋刑统 / 大明律集解附例 / 大清律例。
+        ("唐律疏议.txt", 1, None),
+        ("宋建隆详定刑统 宋刑统.txt", 1, None),
+        ("大明律集解附例.txt", 1, None),
+        ("大清律例.txt", 1, None),
     ],
 }
 
@@ -88,6 +95,17 @@ OFFICE_TITLES = """
 宫伯 内宰 趣马 缀衣 虎贲 旅贲 宫正 寺人 内小臣 大长秋 小黄门 中官
 内臣 殿中丞 詹事司直 知匦使 谏议大夫 殿中侍御史 监察御史 四门博士
 国子司业 太府少卿 将作少监 都水少监 内侍省 内常侍 掖庭令 宫闱令
+# 2026-12-03 明代官署 / 官名（明会典「某某司…设…官」句式切条用）。
+吏部 户部 礼部 兵部 刑部 工部 都察院 通政使司 大理寺 宗人府 詹事府
+左右春坊 司经局 上林苑监 光禄寺 太仆寺 鸿胪寺 太常寺 国子监 钦天监
+太医院 僧录司 道录司 教坊司 五军都督府 留守司 都指挥使司 卫指挥使司
+千户所 百户所 镇抚司 六科 中书科 行人司 尚宝司 文选司 验封司 稽勋司
+考功司 职方司 车驾司 武选司 武库司 营缮司 都水司 虞衡司 屯田司 仪制司
+祠祭司 精膳司 给事中 都御史 副都御史 佥都御史 通政使 大理寺卿 少卿
+寺丞 博士 助教 五官正 御医 大使 副使 经历 照磨 检校 提举 千户 百户
+镇抚 指挥同知 指挥佥事 守备 参将 游击将军 驿丞 税课司 河泊所 兵马指挥
+兵马副指挥 吏目 典簿 录事 知事 殿阁大学士 庶子 谕德 洗马 校书 正字
+侍读 侍讲 赞善 司直 孔目 都事 副千户 仓大使 通事舍人
 """
 
 # 刑律名（罪名 / 刑名 / 制度名；与政书索引标题取并集）。
@@ -106,6 +124,19 @@ STATUTE_TERMS = """
 杖督 考讯 拷讯 平反 奏谳 定赃 正赃 枉法赃 不枉法赃 窃赃 强盗赃 坐赃
 法条 律文 令文 格文 式文 断例 类刑 刑统 疏议 狱 讼 囚 禁 劾 捕 决
 谳 罪 刑 罚 赃 律疏
+# 2026-12-03 律典罪名 / 刑名补词（四部律典切条用）。
+十恶 常赦 不原 累减 公罪 私罪 监守 主守 六赃 枉法赃 不枉法赃 窃赃
+强盗赃 正赃 斩罪 绞罪 枷号 充军 发遣 律条 罪名 奸党 自首 首从
+造意 随从 保辜 议亲 议故 议贤 议能 议功 议贵 议勤 议宾 诬告
+阑入 犯跸 罚金 鞭笞 杖督 考讯 拷讯 平反 法条 律文 疏议 城旦
+鬼薪 白粲 隶臣妾 司寇 罚作 复作 加役流 折杖 刺配 缘坐 除名 免官
+罚俸 赃物 强盗 窃盗 杀人 伤人 奸非 奸淫 受财 故出入罪 失出入罪
+谋杀 故杀 斗杀 误杀 戏杀 劫杀 监守自盗 常人盗 枉法赃 不枉法赃 窃赃
+强盗赃 首露 阑入 犯夜 越诉 劫囚 发冢 和奸 强奸 免所居官 诬告反坐
+威逼人致死 宿卫 狱讼 科条 赦令 德音 录囚 详刑 城旦 鬼薪 白粲 隶妾
+司寇 罚作 复作 议亲 议故 议贤 议能 议功 议贵 议勤 议宾 徒罪 流罪
+死罪 笞罪 杖罪 枷号 监临 主守 故纵 不觉 同职 公罪 私罪 赃罪 刑名
+罪名 疏议 律文 法条 平反 匿罪 拷讯 城旦
 """
 
 # 职官界定句职掌标记；刑律界定句法刑标记。
@@ -117,6 +148,18 @@ SINGLE_STATUTE = {"律", "令", "格", "式", "例", "科", "比", "法", "典",
 
 HEADING_RE = re.compile(r"^\s*(通典|文献通考|●卷|卷[一二三四五六七八九十百]+|　{2,}(总论|诸卿|六部|刑部|吏部|都察院))")
 CLAUSE_RE = re.compile(r"[。；，！？「」“”\"'（）()：:]")
+
+# 官署 / 官名后缀（明会典「某某司…设…官」句式回退择名用）；确定性取最长后缀候选。
+OFFICE_SUFFIX_RE = re.compile(
+    r"[一-鿿]{2,8}?(?:寺|监|府|司|局|院|卫|所|署|库|科|堂|房|卿|郎|大夫|使|"
+    r"令|史|丞|簿|博士|主事|员外郎|郎中|侍郎|尚书|都御史|佥事|参议|参将|"
+    r"游击|守备|千户|百户|镇抚|大使|副使|经历|照磨|检校|提举|驿丞|指挥)")
+
+# 回退择名仅在新源启用：office 仅明会典（明代官署），statute 仅四部律典；
+# 既有政书源维持词表命中口径，不放大历史条目面。
+LAW_BOOKS = {"唐律疏议.txt", "宋建隆详定刑统 宋刑统.txt",
+             "大明律集解附例.txt", "大清律例.txt"}
+MING_BOOKS = {"明会典.txt"}
 
 
 def _titles(text: str) -> list[str]:
@@ -163,13 +206,64 @@ def valid_name(name: str, domain: str) -> bool:
         return False
     if ORDINAL_RE.match(name):
         return False
+    # 2026-12-03：statute 不再收单字泛称（法/令/律/例/科/典/敕/式/格/比），
+    # 单字词多为句中动词或篇名残字，不作独立实体名；名额让给律典罪名 / 条标。
     if domain == "statute" and len(name) == 1:
-        return name in SINGLE_STATUTE
+        return False
     return 2 <= len(name) <= 8 and bool(re.fullmatch(f"[{CJK}·]+", name))
 
 
 def clauses_of(text: str) -> list[str]:
     return [c.strip("　 ") for c in CLAUSE_RE.split(text) if c.strip("　 ")]
+
+
+# 官署 / 官名回退名中不得出现的泛称、虚字与介词动词（排除「凡本司」「后为寺」类噪声）。
+OFFICE_BAD_CHARS = set("凡本各该此其之上前后内外新旧今古有诸官为之者于以及与而则故")
+
+
+OFFICE_NAME_BAD_HEAD = set("一二三四五六七八九十上下天地本各该此其凡今后前内外新旧有诸官公私")
+OFFICE_NAME_NUMERAL = set("壹贰叁肆伍陆柒捌玖拾百千万〇零")
+
+
+def office_fallback_name(clause: str) -> str | None:
+    """词表未命中时，按官署 / 官名后缀回退择名；取最长候选，同长按字典序。
+    剔除起首泛称、含数字序号者，避免「一王国所」「二十三年令」类残片。"""
+    cands = []
+    for c in OFFICE_SUFFIX_RE.findall(clause):
+        if any(ch in OFFICE_BAD_CHARS for ch in c):
+            continue
+        if c[0] in OFFICE_NAME_BAD_HEAD:
+            continue
+        if any(ch in OFFICE_NAME_NUMERAL for ch in c):
+            continue
+        cands.append(c)
+    if not cands:
+        return None
+    cands.sort(key=lambda t: (-len(t), t))
+    return cands[0]
+
+
+# 律典条标 / 罪名：整句 2–8 汉字；须含罪名 / 律目核心字；排除笞杖徒流死等量刑句。
+LAW_TITLE_RE = re.compile(r"^[一-鿿]{2,8}$")
+# 编号条标：剥离「４０６．」「二十八、」等序号前缀后取罪名。
+LAW_NUM_TITLE_RE = re.compile(r"^(?:[０-９0-9]+[．.、])?([一-鿿]{2,8})$")
+LAW_TITLE_CORE = set("罪犯盗贼杀伤奸非赃赎官军民例律刑亲夫妇奴婢僧道良贱畜田债婚户"
+                      "库诈伪斗讼捕亡断狱卫禁制兴杂老幼疾士庶工乐谋逆叛反故过失违"
+                      "宫阙庙陵宝印符节兵仗财物钱粮宅长幼宗室觉罗荫袭封爵勋赏罚俸")
+LAW_SENTENCE_RE = re.compile(r"笞|杖|徒|流|死|绞|斩|赎|加|减|里|年|斤|合|处|各|"
+                              r"亦|犹|听|论|一|二|三|四|五|六|七|八|九|十|百|千|万")
+
+
+def statute_fallback_name(line: str) -> str | None:
+    """律典条标行：整行剥离编号序号后为 2–8 汉字、含律目核心字、非量刑句。
+    仅认整行条标；律文句不做句段截取，避免注疏残片充当罪名。"""
+    mt = LAW_NUM_TITLE_RE.match(line.strip())
+    if not mt:
+        return None
+    body = mt.group(1)
+    if any(ch in body for ch in LAW_TITLE_CORE) and not LAW_SENTENCE_RE.search(body):
+        return body
+    return None
 
 
 def extract(domain: str) -> tuple[list[dict], list[dict]]:
@@ -192,20 +286,34 @@ def extract(domain: str) -> tuple[list[dict], list[dict]]:
             if not text.strip() or HEADING_RE.match(text):
                 continue
             # 目录/卷次行：整句无句号分号、且含两个以上全宽空格分隔项，跳过。
-            if "。" not in text and "；" not in text and text.count("　") >= 2:
-                continue
+            # 明会典 / 律典正文以全宽空格作分句间隔，不套目录守卫。
+            if book not in MING_BOOKS and book not in LAW_BOOKS:
+                if "。" not in text and "；" not in text and text.count("　") >= 2:
+                    continue
+            # 整行是否为律典条标（编号条 / 篇目罪名行）；仅律典源启用。
+            line_heading = (domain == "statute" and book in LAW_BOOKS
+                            and LAW_NUM_TITLE_RE.match(text.strip()) is not None)
             for clause in clauses_of(text):
                 if not (4 <= len(clause) <= 120):
                     continue
                 hits = [t for t in lex if t in clause]
-                if not hits:
+                fallback_scope = (domain == "office" and book in MING_BOOKS) or (
+                    domain == "statute" and book in LAW_BOOKS)
+                if hits:
+                    # 确定性择名：长度降序、同长按字典序，避免集合迭代顺序影响结果。
+                    name = sorted(hits, key=lambda t: (-len(t), t))[0]
+                elif fallback_scope:
+                    name = office_fallback_name(clause) if domain == "office" else \
+                        statute_fallback_name(text)
+                else:
                     continue
-                # 确定性择名：长度降序、同长按字典序，避免集合迭代顺序影响结果。
-                name = sorted(hits, key=lambda t: (-len(t), t))[0]
-                if not valid_name(name, domain):
+                if not name or not valid_name(name, domain):
                     # 单字动作词 / 含缺字符的切分噪声不进台账，静默跳过。
                     continue
-                if not any(m in clause for m in mark):
+                # 律典条标行（大明律 / 大清律 / 宋刑统篇目罪名）不含量刑字，
+                # 不套量刑词 mark 过滤；其余分句仍须命中域内标志字。
+                is_law_heading = domain == "statute" and book in LAW_BOOKS and line_heading
+                if not any(m in clause for m in mark) and not is_law_heading:
                     continue
                 # 枚举罗列句（顿号分隔三项以上）且无界定动词，不收作职官/刑律条目。
                 if len([t for t in clause.split("、") if t.strip()]) >= 3 and not any(
