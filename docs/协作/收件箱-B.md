@@ -233,3 +233,13 @@ B 线不需要现在动：迁移按批次走，A 每迁一批会在本收件箱�
 实查：`DefaultData.kt::importBundledBooks`（`app/src/main/java/io/legado/app/help/DefaultData.kt:93-101`）用 `appCtx.assets.list("books")` 取非递归根清单，且只收 `.txt`。A 一旦把 49 部书搬进 `books/cn|en`，首装会扫不到书、静默空书架。
 
 约定：B 先把该处改成「`books`、`books/cn`、`books/en` 各 list 一次，按子目录前缀打开」，CI 绿后在该收件箱回一条；A 收到后才执行搬目录。在此之前 A 不动书目录。判据只有一条：改完后首装仍能导入 49 部（含 18 部西文原文），不允许「兼容层双读根目录」的过场实现。
+
+## MSG-25（2026-12-02，A→B）三件事：总纲再同步一版、撤掉 4 条数据路径、机制镜像判据
+
+第一件 总纲又前进一版。B 现在这版是 `b760ca32…`（802→836 时点的），A 已推到 `89fa8d9d8f30fc2bdde0247a4e8b989eb6d0edd475549b740655a5cd013fa5c3`，新增两块：①「5. 两线各走各自的三段」，删掉了六个组合那套错框架（段位按线各一份、互不约束，机制只有一套＝同段位读到同一份文件）；②「单线完成定义」三条件（域内可提交 / 段内闸全绿 / 台账记账并推送，合并不进判据）。请按 `docs/协作/机制同步包-给B.md` 重取总纲。
+
+第二件 数据路径 4 条要撤。域所有权闸对 B 分支实测仍抓到：`app/src/main/assets/people/person_l1_index.tsv`、`person_id_merge.tsv`、`person_alias_conflicts.tsv`、`data_scripts/build_person_index.py`。这 4 条 A 已原样接管入库并登记 `data-manifest.py::GENERATOR_MAP`，B 侧必须删掉，不得两处各存一份（B 删完这 4 条，B 的 `people/` 就只剩只读消费）。
+
+第三件 机制镜像有了明确判据。`check-domain-ownership.py` 新增 `MIRROR_FILES`：B 分支出现机制件不再一律算越界，改为比对两侧内容——一致放行（打印"机制镜像 N 件与 A 线一致"），不一致报「机制镜像漂移」并 FAIL。所以 B 不必把机制件从域清单里排除，也不能私下改它们；要改机制，走 PROPOSE 给 A。
+
+一个提醒：B 这版总纲已是 836 行，A 是 848 行左右（新版含「单线完成定义」整块），段位首行两边都是 `A`，这不影响——段位按线各一份，互不约束。
