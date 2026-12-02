@@ -6,7 +6,9 @@
  "terrainFocus": {
   "center": null,
   "centerName": "官渡（今河南中牟东北）",
-  "radius": 50
+  "radius": 50,
+  "coordTier": 3,
+  "coordSource": "谭其骧《中国历史地图集》释文：官渡在今河南中牟县东北；白马今河南滑县东、延津今河南延津县东，今地对照据《中国历史地图集》，点位为文献推定。"
  },
  "duration": 40,
  "victory": {
@@ -45,7 +47,7 @@
    "morale": "steady",
    "intent": "advance",
    "target": null,
-   "srcNote": "《三国志·魏书·袁绍传》：绍众十余万；为约数，实数无明载整数。"
+   "srcNote": "《三国志·魏书·袁绍传》：绍众十余万；为约数，实数无明载整数；原文未载实数整数。"
   },
   {
    "id": "yanliang",
@@ -57,7 +59,8 @@
    "fatigue": 0,
    "morale": "steady",
    "intent": "advance",
-   "target": null
+   "target": null,
+   "srcNote": "《三国志·魏书·武帝纪》《魏书·袁绍传》原文未载颜良部兵力整数。"
   },
   {
    "id": "wenchou",
@@ -69,7 +72,8 @@
    "fatigue": 0,
    "morale": "steady",
    "intent": "advance",
-   "target": null
+   "target": null,
+   "srcNote": "《三国志·魏书·武帝纪》：延津之战文丑与刘备将五六千骑前后至；「五六千」为约数，原文未载整数兵力。"
   },
   {
    "id": "caocao",
@@ -82,7 +86,7 @@
    "morale": "steady",
    "intent": "hold",
    "target": null,
-   "srcNote": "《三国志·魏书·武帝纪》：时公兵不满万，伤者十二三；裴松之注以为记述者欲以少见奇，非其实录，实数存疑不录整数。"
+   "srcNote": "《三国志·魏书·武帝纪》：时公兵不满万，伤者十二三；裴松之注以为记述者欲以少见奇，非其实录，实数存疑不录整数；原文未载实数整数。"
   },
   {
    "id": "xunyou",
@@ -94,7 +98,8 @@
    "fatigue": 1,
    "morale": "steady",
    "intent": "advance",
-   "target": null
+   "target": null,
+   "srcNote": "《三国志·魏书·武帝纪》《魏书·荀攸传》原文未载荀攸所部兵力整数。"
   }
  ],
  "events": [
@@ -139,27 +144,102 @@
   {
    "phase": "白马延津前哨",
    "note": "关羽白马斩颜良，延津纵兵诛文丑，袁军两失名将",
-   "source": "《三国志·魏书·武帝纪》"
+   "source": "《三国志·魏书·武帝纪》",
+   "start": 0,
+   "end": 8,
+   "states": [
+    {
+     "side": "yuan",
+     "morale": "steady",
+     "fatigue": 0
+    },
+    {
+     "side": "cao",
+     "morale": "high",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
    "phase": "官渡相持",
    "note": "绍连营稍前，起土山地道；公亦分营相当，众少粮尽",
-   "source": "《三国志·魏书·武帝纪》"
+   "source": "《三国志·魏书·武帝纪》",
+   "start": 8,
+   "end": 16,
+   "states": [
+    {
+     "side": "yuan",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "cao",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "许攸来奔",
    "note": "绍谋臣许攸贪财不得，来奔，因说公击淳于琼等乌巢护粮兵",
-   "source": "《三国志·魏书·武帝纪》"
+   "source": "《三国志·魏书·武帝纪》",
+   "start": 16,
+   "end": 24,
+   "states": [
+    {
+     "side": "yuan",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "cao",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "乌巢烧粮",
    "note": "曹操自将步骑五千夜袭乌巢，烧其粮谷宝货，斩督将眭元进等",
-   "source": "《三国志·魏书·武帝纪》"
+   "source": "《三国志·魏书·武帝纪》",
+   "start": 24,
+   "end": 32,
+   "states": [
+    {
+     "side": "yuan",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "cao",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "河北溃退",
    "note": "张郃、高览降，袁绍军溃，绍独与袁谭等渡河走",
-   "source": "《三国志·魏书·袁绍传》"
+   "source": "《三国志·魏书·袁绍传》",
+   "start": 32,
+   "end": 40,
+   "states": [
+    {
+     "side": "yuan",
+     "morale": "broken",
+     "fatigue": 2
+    },
+    {
+     "side": "cao",
+     "morale": "high",
+     "fatigue": 2
+    }
+   ],
+   "action": "rout"
   }
  ],
  "terrain": {
@@ -209,7 +289,7 @@
  ],
  "_notes": [
   "袁绍军「众十余万」为约数，曹操军「兵不满万」裴注存疑；双方兵力实数均无明载整数，strength 置 null，文献未载。",
-  "战场中心地名未命中 place_entity 与 modern 表，center 置 null，仅记 centerName；各军 initialPos 一并置 null，待 D3 地名层补坐标。",
+  "战场中心与各军点位按古地名今地对照推定（谭其骧《中国历史地图集》释文，coordTier=3）；place_entity 与 modern 表无对应古地名点，未拿邻县坐标冒充实测。",
   "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
  ]
 }

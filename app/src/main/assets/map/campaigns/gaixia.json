@@ -9416,17 +9416,62 @@
   {
    "phase": "会师合围",
    "note": "刘邦约韩信、彭越、英布会师，围项羽于垓下",
-   "source": "《史记·高祖本纪》"
+   "source": "《史记·高祖本纪》",
+   "start": 0,
+   "end": 10,
+   "states": [
+    {
+     "side": "chu",
+     "morale": "steady",
+     "fatigue": 0
+    },
+    {
+     "side": "han",
+     "morale": "high",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
    "phase": "四面楚歌",
    "note": "夜闻汉军四面楚歌，楚军士气崩溃",
-   "source": "《史记·项羽本纪》"
+   "source": "《史记·项羽本纪》",
+   "start": 10,
+   "end": 20,
+   "states": [
+    {
+     "side": "chu",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "han",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "突围乌江",
    "note": "项羽溃围南出，至乌江自刎",
-   "source": "《史记·项羽本纪》"
+   "source": "《史记·项羽本纪》",
+   "start": 20,
+   "end": 30,
+   "states": [
+    {
+     "side": "chu",
+     "morale": "broken",
+     "fatigue": 2
+    },
+    {
+     "side": "han",
+     "morale": "high",
+     "fatigue": 2
+    }
+   ],
+   "action": "annihilate"
   }
  ],
  "source": "《史记·项羽本纪》；《史记·高祖本纪》",

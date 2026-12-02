@@ -226,22 +226,122 @@
   {
    "phase": "晋阳被围",
    "note": "智伯瑶率韩魏围赵襄子于晋阳",
-   "source": "《史记·晋世家》"
+   "source": "《史记·晋世家》",
+   "start": 0,
+   "end": 10,
+   "states": [
+    {
+     "side": "zhi",
+     "morale": "steady",
+     "fatigue": 0
+    },
+    {
+     "side": "zhao",
+     "morale": "high",
+     "fatigue": 0
+    },
+    {
+     "side": "han",
+     "morale": "steady",
+     "fatigue": 0
+    },
+    {
+     "side": "wei",
+     "morale": "steady",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
    "phase": "汾水灌城",
    "note": "引汾水灌晋阳，城中易子而食",
-   "source": "《战国策·赵策一》"
+   "source": "《战国策·赵策一》",
+   "start": 10,
+   "end": 20,
+   "states": [
+    {
+     "side": "zhi",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "zhao",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "han",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "wei",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "韩魏反戈",
    "note": "张孟谈夜说韩康子、魏桓子，三家盟而反智",
-   "source": "《战国策·赵策一》"
+   "source": "《战国策·赵策一》",
+   "start": 20,
+   "end": 30,
+   "states": [
+    {
+     "side": "zhi",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "zhao",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "han",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "wei",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "智氏覆灭",
    "note": "韩魏赵共杀智伯瑶，三分其地",
-   "source": "《史记·晋世家》"
+   "source": "《史记·晋世家》",
+   "start": 30,
+   "end": 40,
+   "states": [
+    {
+     "side": "zhi",
+     "morale": "broken",
+     "fatigue": 2
+    },
+    {
+     "side": "zhao",
+     "morale": "high",
+     "fatigue": 2
+    },
+    {
+     "side": "han",
+     "morale": "broken",
+     "fatigue": 2
+    },
+    {
+     "side": "wei",
+     "morale": "broken",
+     "fatigue": 2
+    }
+   ],
+   "action": "annihilate"
   }
  ],
  "terrain": {

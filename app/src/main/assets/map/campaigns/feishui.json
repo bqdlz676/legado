@@ -164,22 +164,82 @@
   {
    "phase": "前锋接战",
    "note": "苻融前锋陷寿阳，刘牢之破梁成于洛涧",
-   "source": "《资治通鉴》卷一百五"
+   "source": "《资治通鉴》卷一百五",
+   "start": 0,
+   "end": 5,
+   "states": [
+    {
+     "side": "qin",
+     "morale": "steady",
+     "fatigue": 0
+    },
+    {
+     "side": "jin",
+     "morale": "high",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
    "phase": "淝水对峙",
    "note": "苻坚屯寿阳，晋军陈兵淝水东岸",
-   "source": "《晋书·谢玄传》"
+   "source": "《晋书·谢玄传》",
+   "start": 5,
+   "end": 10,
+   "states": [
+    {
+     "side": "qin",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "jin",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "后撤让渡",
    "note": "苻坚许晋军半渡，下令后撤让渡",
-   "source": "《资治通鉴》卷一百五"
+   "source": "《资治通鉴》卷一百五",
+   "start": 10,
+   "end": 15,
+   "states": [
+    {
+     "side": "qin",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "jin",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "溃退争渡",
    "note": "朱序阵后呼「秦兵败矣」，秦军大溃，自相蹈藉",
-   "source": "《晋书·谢玄传》"
+   "source": "《晋书·谢玄传》",
+   "start": 15,
+   "end": 20,
+   "states": [
+    {
+     "side": "qin",
+     "morale": "broken",
+     "fatigue": 2
+    },
+    {
+     "side": "jin",
+     "morale": "high",
+     "fatigue": 2
+    }
+   ],
+   "action": "rout"
   }
  ],
  "terrain": {

@@ -54,7 +54,7 @@
     113.86,
     29.68
    ],
-   "srcNote": "兵力实数无明载整数：《三国志·周瑜传》裴注引《江表传》周瑜估中原兵不过十五六万、所得荆州降众七八万；曹操遗孙权书自称水军八十万众，为虚称。"
+   "srcNote": "兵力实数无明载整数：《三国志·周瑜传》裴注引《江表传》周瑜估中原兵不过十五六万、所得荆州降众七八万；曹操遗孙权书自称水军八十万众，为虚称；原文未载实数整数。"
   },
   {
    "id": "caojun",
@@ -72,7 +72,8 @@
    "target": [
     113.86,
     29.68
-   ]
+   ],
+   "srcNote": "《三国志·魏书·武帝纪》《吴书·周瑜传》原文未载曹军水军各部兵力整数；周瑜所估中原十五六万、荆州降众七八万为将帅约估，不录为实数。"
   },
   {
    "id": "zhouyu",
@@ -109,7 +110,8 @@
    "target": [
     113.93,
     29.74
-   ]
+   ],
+   "srcNote": "《三国志·吴书·周瑜传》：程普与周瑜同将三万人逆操；原文未载程普部单独兵力整数。"
   },
   {
    "id": "beijun",
@@ -178,22 +180,82 @@
   {
    "phase": "长坂南奔",
    "note": "曹操南征，刘备自长坂东走，诸葛亮使吴结盟",
-   "source": "《三国志·蜀书·先主传》"
+   "source": "《三国志·蜀书·先主传》",
+   "start": 0,
+   "end": 6,
+   "states": [
+    {
+     "side": "cao",
+     "morale": "steady",
+     "fatigue": 0
+    },
+    {
+     "side": "sunliu",
+     "morale": "high",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
    "phase": "联军会赤壁",
    "note": "周瑜、程普将兵三万，与刘备军二万并力逆操，遇于赤壁",
-   "source": "《三国志·吴书·周瑜传》"
+   "source": "《三国志·吴书·周瑜传》",
+   "start": 6,
+   "end": 12,
+   "states": [
+    {
+     "side": "cao",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "sunliu",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "黄盖诈降火攻",
    "note": "黄盖诈降，十舰纵火，东南风急，烧尽北船与岸上营落",
-   "source": "《三国志·吴书·周瑜传》"
+   "source": "《三国志·吴书·周瑜传》",
+   "start": 12,
+   "end": 18,
+   "states": [
+    {
+     "side": "cao",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "sunliu",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "华容败退",
    "note": "操从华容道步走，联军水陆并进追至南郡，三国鼎立之势始定",
-   "source": "《三国志·魏书·武帝纪》"
+   "source": "《三国志·魏书·武帝纪》",
+   "start": 18,
+   "end": 24,
+   "states": [
+    {
+     "side": "cao",
+     "morale": "broken",
+     "fatigue": 2
+    },
+    {
+     "side": "sunliu",
+     "morale": "high",
+     "fatigue": 2
+    }
+   ],
+   "action": "rout"
   }
  ],
  "terrain": {

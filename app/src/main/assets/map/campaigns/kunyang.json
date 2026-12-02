@@ -6,7 +6,9 @@
  "terrainFocus": {
   "center": null,
   "centerName": "昆阳（今河南叶县）",
-  "radius": 50
+  "radius": 50,
+  "coordTier": 3,
+  "coordSource": "谭其骧《中国历史地图集》释文：昆阳在今河南叶县；点位为文献推定。"
  },
  "duration": 18,
  "victory": {
@@ -58,7 +60,7 @@
    "morale": "steady",
    "intent": "hold",
    "target": null,
-   "srcNote": "城中唯有八九千人，为约数；strength 置 null，文献未载整数。"
+   "srcNote": "城中唯有八九千人，为约数；strength 置 null，文献未载整数；原文未载实数整数。"
   },
   {
    "id": "wangyi",
@@ -83,7 +85,8 @@
    "fatigue": 0,
    "morale": "steady",
    "intent": "advance",
-   "target": null
+   "target": null,
+   "srcNote": "《后汉书·光武帝纪上》原文未载王寻所部单独兵力整数；与王邑同领四十二万余众。"
   }
  ],
  "events": [
@@ -129,22 +132,82 @@
   {
    "phase": "昆阳被围",
    "note": "王邑、王寻发精兵四十二万余围昆阳，云车地道攻城",
-   "source": "《后汉书·光武帝纪上》"
+   "source": "《后汉书·光武帝纪上》",
+   "start": 0,
+   "end": 4,
+   "states": [
+    {
+     "side": "gengshi",
+     "morale": "high",
+     "fatigue": 0
+    },
+    {
+     "side": "xinmang",
+     "morale": "steady",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
    "phase": "十三骑求援",
    "note": "刘秀等十三骑夜出南门，赴郾、定陵悉发营兵",
-   "source": "《后汉书·光武帝纪上》"
+   "source": "《后汉书·光武帝纪上》",
+   "start": 4,
+   "end": 9,
+   "states": [
+    {
+     "side": "gengshi",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "xinmang",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "敢死冲中坚",
    "note": "敢死三千从城西水上冲其中坚，王寻阵死",
-   "source": "《后汉书·光武帝纪上》"
+   "source": "《后汉书·光武帝纪上》",
+   "start": 9,
+   "end": 14,
+   "states": [
+    {
+     "side": "gengshi",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "xinmang",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "里外夹击大溃",
    "note": "城中鼓噪而出，莽军大溃，走者相腾践，赴水死者以万数",
-   "source": "《后汉书·光武帝纪上》"
+   "source": "《后汉书·光武帝纪上》",
+   "start": 14,
+   "end": 18,
+   "states": [
+    {
+     "side": "gengshi",
+     "morale": "high",
+     "fatigue": 2
+    },
+    {
+     "side": "xinmang",
+     "morale": "broken",
+     "fatigue": 2
+    }
+   ],
+   "action": "rout"
   }
  ],
  "terrain": {
@@ -186,7 +249,7 @@
  ],
  "_notes": [
   "莽军四十二万余为《后汉书·光武帝纪上》明载；城中八九千为约数、王寻所部兵力未载，strength 置 null，文献未载。",
-  "战场中心地名未命中 place_entity 与 modern 表，center 置 null；各军 initialPos 一并置 null，待 D3 地名层补坐标。",
+  "战场中心与各军点位按古地名今地对照推定（谭其骧《中国历史地图集》释文，coordTier=3）；place_entity 与 modern 表无对应古地名点。",
   "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
  ]
 }

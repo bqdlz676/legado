@@ -412,7 +412,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-001"
+   "id": "ne110-001",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "布拉马普特拉河",
@@ -619,7 +621,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-002"
+   "id": "ne110-002",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "刚果河",
@@ -910,7 +914,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-003"
+   "id": "ne110-003",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "多瑙河",
@@ -1213,7 +1219,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-004"
+   "id": "ne110-004",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "勒拿河",
@@ -1596,7 +1604,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-005"
+   "id": "ne110-005",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "湄公河",
@@ -1891,7 +1901,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-006"
+   "id": "ne110-006",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "密西西比河",
@@ -2674,7 +2686,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-007"
+   "id": "ne110-007",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "尼罗河",
@@ -3153,7 +3167,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-008"
+   "id": "ne110-008",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "鄂畢河",
@@ -3604,7 +3620,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-009"
+   "id": "ne110-009",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "巴拉那河",
@@ -3891,7 +3909,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-010"
+   "id": "ne110-010",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "皮斯河",
@@ -4310,7 +4330,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-011"
+   "id": "ne110-011",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "长江",
@@ -4761,7 +4783,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-012"
+   "id": "ne110-012",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "长江",
@@ -4784,7 +4808,9 @@
    "minZoom": 3,
    "source": "Natural Earth 110m",
    "license": "Public Domain",
-   "id": "ne110-013"
+   "id": "ne110-013",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   }
  ]
 }

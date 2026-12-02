@@ -54,7 +54,7 @@
     115.1,
     37.24
    ],
-   "srcNote": "楚军兵力《史记·项羽本纪》未载整数，文献未载。"
+   "srcNote": "楚军兵力《史记·项羽本纪》未载整数，文献未载；原文未载实数整数。"
   },
   {
    "id": "qinbu",
@@ -72,7 +72,8 @@
    "target": [
     115.04,
     37.22
-   ]
+   ],
+   "srcNote": "《史记·项羽本纪》原文未载英布所部兵力整数。"
   },
   {
    "id": "wangli",
@@ -91,7 +92,7 @@
     115.16,
     37.18
    ],
-   "srcNote": "王离围巨鹿之军兵力《史记》未载整数，文献未载。"
+   "srcNote": "王离围巨鹿之军兵力《史记》未载整数，文献未载；原文未载实数整数。"
   },
   {
    "id": "zhanghan",
@@ -109,7 +110,8 @@
    "target": [
     115.16,
     37.18
-   ]
+   ],
+   "srcNote": "《史记·项羽本纪》原文未载章邯军兵力整数。"
   }
  ],
  "events": [
@@ -159,22 +161,82 @@
   {
    "phase": "巨鹿被围",
    "note": "王离围巨鹿，章邯军棘原护甬道；诸侯壁上观，莫敢纵兵",
-   "source": "《史记·项羽本纪》"
+   "source": "《史记·项羽本纪》",
+   "start": 0,
+   "end": 8,
+   "states": [
+    {
+     "side": "chu",
+     "morale": "high",
+     "fatigue": 0
+    },
+    {
+     "side": "qin",
+     "morale": "steady",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
    "phase": "破釜沉舟",
    "note": "项羽渡河沉船破釜，持三日粮，示士卒必死无还心",
-   "source": "《史记·项羽本纪》"
+   "source": "《史记·项羽本纪》",
+   "start": 8,
+   "end": 15,
+   "states": [
+    {
+     "side": "chu",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "qin",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "九战破秦",
    "note": "九战绝甬道，虏王离，诸侯军膝行而前",
-   "source": "《史记·项羽本纪》"
+   "source": "《史记·项羽本纪》",
+   "start": 15,
+   "end": 22,
+   "states": [
+    {
+     "side": "chu",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "qin",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "章邯降楚",
    "note": "章邯军棘原，连战不利，遣长史欣请约，降项羽于殷墟",
-   "source": "《史记·项羽本纪》"
+   "source": "《史记·项羽本纪》",
+   "start": 22,
+   "end": 30,
+   "states": [
+    {
+     "side": "chu",
+     "morale": "high",
+     "fatigue": 2
+    },
+    {
+     "side": "qin",
+     "morale": "broken",
+     "fatigue": 2
+    }
+   ],
+   "action": "annihilate"
   }
  ],
  "terrain": {

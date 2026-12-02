@@ -2,24 +2,25 @@
  "id": "thermopylae",
  "title": "温泉关战役",
  "era": "前480",
- "context": "列奥尼达率三百斯巴达勇士及希腊联军扼守狭窄山道，阻波斯大军三日；叛徒引路抄后，守军战死，主力得以撤退。",
+ "context": "列奥尼达率希腊联军扼守温泉关小道；薛西斯大军连日强攻，叛徒引道迂回，三百斯巴达人力战战死。",
  "terrainFocus": {
+  "radius": 40,
   "center": [
    22.53,
    38.79
   ],
-  "radius": 30
+  "centerName": "温泉关（希腊马利亚湾沿岸）"
  },
- "duration": 8,
+ "duration": 12,
  "victory": {
-  "type": "defend",
-  "target": "leonidas",
+  "type": "rout",
+  "target": "xerxes",
   "side": "greece"
  },
  "sides": [
   {
    "id": "greece",
-   "name": "希腊联军",
+   "name": "希腊",
    "color": "#3C6E9E"
   },
   {
@@ -40,56 +41,149 @@
    "id": "leonidas",
    "name": "列奥尼达",
    "side": "greece",
-   "initialPos": [
-    22.45,
-    38.82
-   ],
-   "strength": 5,
+   "initialPos": null,
+   "strength": null,
    "type": "elite",
    "fatigue": 1,
    "morale": "high",
-   "intent": "hold"
+   "intent": "hold",
+   "srcNote": "希罗多德《历史》卷七：斯巴达人三百（希腊联军总数约七千为叙述口径）；strength 置 null；原文未载实数整数。"
   },
   {
    "id": "xerxes",
    "name": "薛西斯",
    "side": "persia",
-   "initialPos": [
-    22.7,
-    38.75
-   ],
-   "strength": 12,
+   "initialPos": null,
+   "strength": null,
    "type": "regular",
    "fatigue": 1,
-   "morale": "steady",
+   "morale": "high",
    "intent": "advance",
-   "target": [
-    22.5,
-    38.8
-   ]
+   "srcNote": "希罗多德《历史》卷七波斯大军数字诸说不一，未录可靠整数，strength 置 null；原文未载实数整数。"
   }
  ],
  "events": [
   {
    "trigger": {
-    "turn": 5
+    "turn": 3
    },
-   "action": "flank",
+   "action": "setIntent",
    "target": "leonidas",
-   "reason": "波斯间道迂回山后"
+   "value": "hold",
+   "reason": "扼守山道窄口，阻波斯大军连日进攻",
+   "srcNote": "希罗多德《历史》卷七：退守窄道，奋勇拒敌。"
   },
   {
    "trigger": {
-    "army": "leonidas",
-    "strengthBelow": 2
+    "turn": 9
    },
-   "action": "annihilate",
+   "action": "moraleChange",
    "target": "leonidas",
-   "reason": "三百勇士殿后战死"
+   "value": "broken",
+   "reason": "叛徒厄菲阿尔特引波斯军迂回后山，腹背受敌",
+   "srcNote": "希罗多德《历史》卷七。"
   }
  ],
- "phases": [],
- "source": "Wikipedia/军事史公开数据",
+ "phases": [
+  {
+   "phase": "扼守隘道",
+   "start": 0,
+   "end": 4,
+   "states": [
+    {
+     "side": "greece",
+     "morale": "high",
+     "fatigue": 1
+    },
+    {
+     "side": "persia",
+     "morale": "high",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold",
+   "note": "希腊联军据温泉关窄道，拒薛西斯大军",
+   "source": "希罗多德《历史》卷七"
+  },
+  {
+   "phase": "连日强攻",
+   "start": 4,
+   "end": 9,
+   "states": [
+    {
+     "side": "greece",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "persia",
+     "morale": "wavering",
+     "fatigue": 2
+    }
+   ],
+   "action": "hold",
+   "note": "波斯精锐迭攻不克，联军坚守山口",
+   "source": "希罗多德《历史》卷七"
+  },
+  {
+   "phase": "腹背战死",
+   "start": 9,
+   "end": 12,
+   "states": [
+    {
+     "side": "greece",
+     "morale": "broken",
+     "fatigue": 3
+    },
+    {
+     "side": "persia",
+     "morale": "high",
+     "fatigue": 1
+    }
+   ],
+   "action": "rout",
+   "note": "迂回后山得手，列奥尼达与三百斯巴达人力战阵亡",
+   "source": "希罗多德《历史》卷七"
+  }
+ ],
+ "terrain": {
+  "ridges": [
+   {
+    "x": 0.25,
+    "y": 0.3,
+    "h": 0.7,
+    "w": 0.25
+   }
+  ],
+  "rivers": [
+   {
+    "pts": [
+     [
+      0.1,
+      0.55
+     ],
+     [
+      0.5,
+      0.6
+     ],
+     [
+      0.9,
+      0.58
+     ]
+    ]
+   }
+  ],
+  "procedural": true
+ },
+ "source": "《希罗多德《历史》·卷七》",
  "confidence": "medium",
- "world": true
+ "sources": [
+  {
+   "book": "希罗多德《历史》",
+   "chapter": "卷七"
+  }
+ ],
+ "_notes": [
+  "三百斯巴达人为《历史》明载；联军总数与波斯兵力数字诸说不一，strength 置 null。"
+ ]
 }

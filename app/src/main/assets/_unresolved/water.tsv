@@ -1,2 +1,3 @@
 # water 域未解台账（collect-unresolved.py 汇总生成；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
+water-r2-ne10m	water	南海诸岛岛礁岸线缺失；河流 Strahler 为几何推导代理值	中沙/南沙岛礁 10m 岸线；权威河网 Strahler 分级	ne_10m_coastline|data_scripts/_cache/ne_10m_coastline.geojson|18°N 以南仅西沙 6 小段，中沙/南沙无岸线段;ne_10m_rivers_lake_centerlines|data_scripts/_cache/ne_10m_rivers_lake_centerlines.geojson|无 order/strahler 分级属性	自然资源部海岛岸线公报|-|待获取官方岛礁岸线矢量;流域机构权威河网分级数据|-|待补 Strahler 权威分级	weekly: 官方岸线源或权威分级数据可达时重跑本脚本	1	2026-12-02T00:00:00Z	NEW	NE PD 快照无中沙/南沙岛礁段；Strahler 由汇流节点数推导标 DERIVED，非权威分级；areaKm2 为球面梯形近似推导

@@ -204,22 +204,82 @@
   {
    "phase": "对峙坚壁",
    "note": "廉颇筑垒固守，秦军屡攻不下",
-   "source": "《史记·白起王翦列传》"
+   "source": "《史记·白起王翦列传》",
+   "start": 0,
+   "end": 15,
+   "states": [
+    {
+     "side": "qin",
+     "morale": "high",
+     "fatigue": 0
+    },
+    {
+     "side": "zhao",
+     "morale": "steady",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
    "phase": "易将出击",
    "note": "赵括代廉颇，悉军出击求战",
-   "source": "《史记·赵世家》"
+   "source": "《史记·赵世家》",
+   "start": 15,
+   "end": 30,
+   "states": [
+    {
+     "side": "qin",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "zhao",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "绝道合围",
    "note": "白起奇兵二万五千绝赵军后，断赵粮道",
-   "source": "《史记·白起王翦列传》"
+   "source": "《史记·白起王翦列传》",
+   "start": 30,
+   "end": 45,
+   "states": [
+    {
+     "side": "qin",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "zhao",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "决战",
    "note": "赵括中箭死，赵军降；坑杀降卒数目史书有异说，本件不录数值",
-   "source": "《史记·白起王翦列传》"
+   "source": "《史记·白起王翦列传》",
+   "start": 45,
+   "end": 60,
+   "states": [
+    {
+     "side": "qin",
+     "morale": "high",
+     "fatigue": 2
+    },
+    {
+     "side": "zhao",
+     "morale": "broken",
+     "fatigue": 2
+    }
+   ],
+   "action": "annihilate"
   }
  ],
  "terrain": {
