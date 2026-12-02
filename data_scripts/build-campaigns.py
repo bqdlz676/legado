@@ -131,9 +131,10 @@ def build_doc(c: dict) -> dict:
 
 
 def _out_path(c: dict) -> str:
-    d = WORLD_DIR if c.get("dir") == "world" else CAMPAIGN_DIR
-    os.makedirs(d, exist_ok=True)
-    return os.path.join(d, f"{c['id']}.json")
+    # 契约 §四 要求战役平铺在 map/campaigns/，地域只作 dir 字段；
+    # 为什么改：旧版按 dir 分写 cn/world 子目录，与 build_geo 争同一 id 造成同 id 两份、字节不同。
+    os.makedirs(CAMPAIGN_DIR, exist_ok=True)
+    return os.path.join(CAMPAIGN_DIR, f"{c['id']}.json")
 
 
 def write_updates(only: str | None) -> list[str]:
@@ -295,8 +296,10 @@ def _check_doc(doc: dict, errs: list[str], world: bool) -> dict:
     return {"phases": len(phases), "armies": len(armies), "null_strength": null_strength}
 
 
-def _scan_dir(directory: str, world: bool, errs: list[str],
+def _scan_dir(directory: str, errs: list[str],
               totals: dict, seen: set[str]) -> None:
+    # world 判定改由文件内 dir 字段决定：平铺后目录不再承载地域，按目录传参会让世界战役拿到
+    # 中国坐标校验口径（经度范围、村界裁切），把合法世界坐标误判越界。
     if not os.path.isdir(directory):
         errs.append(f"战役目录不存在：{directory}")
         return
@@ -307,7 +310,7 @@ def _scan_dir(directory: str, world: bool, errs: list[str],
         with open(os.path.join(directory, name), encoding="utf-8") as fh:
             doc = json.load(fh)
         seen.add(cid)
-        stat = _check_doc(doc, errs, world)
+        stat = _check_doc(doc, errs, doc.get("dir") == "world")
         totals["campaigns"] += 1
         totals["phases"] += stat["phases"]
         totals["armies"] += stat["armies"]
@@ -347,8 +350,7 @@ def run_check(only: str | None, with_routes: bool) -> int:
     totals = {"campaigns": 0, "phases": 0, "armies": 0, "null_strength": 0}
     seen: set[str] = set()
 
-    _scan_dir(CAMPAIGN_DIR, world=False, errs=errs, totals=totals, seen=seen)
-    _scan_dir(WORLD_DIR, world=True, errs=errs, totals=totals, seen=seen)
+    _scan_dir(CAMPAIGN_DIR, errs=errs, totals=totals, seen=seen)
 
     if not only:
         for rid in R1_IDS:
