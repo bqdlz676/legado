@@ -702,7 +702,7 @@
 㚽	qiǎo	女	8	used in girl's name	unihan	low
 㚾	xiōng	女	8	to have fun; to sport; to play; to frolic	unihan	low
 㚿	páo	女	8	a goddess's name in legend; the sister and successor of Fu Xi 伏羲, (interchangeable 庖), last name	unihan	low
-㛀	chú	女	8	待考	unihan;待考	low
+㛀	chú	女	8	婦人妊身也（说文解字:8097）；好也（广雅:47）	unihan;说文解字:8097;广雅:47	high
 㛁	pēng	女	8	quick; urgent; anxious, loyal sincere and respectful	unihan	low
 㛂	nuǒ	女	9	weak and small	unihan	low
 㛃	jié	女	9	clean; pure; clear, usually used for names	unihan	low
@@ -4285,7 +4285,7 @@
 䒼	qū	艸	10	(same as 曲) a bamboo tray for raising silkworms	unihan	low
 䒽	wǎng	艸	10	Illicium anisatum, and kind of poisonous shrub	unihan	low
 䒾	yī	艸	10	待考	unihan;待考	low
-䒿	liáo	艸	10	待考	unihan;待考	low
+䒿	liáo	艸	10	牛腸脂也（说文解字:2675）	unihan;说文解字:2675	high
 䓀		艸	10	待考	unihan;待考	low
 䓁		艸	10	待考	unihan;待考	low
 䓂	yán	艸	11	name of a variety of grass, last name	unihan	low
@@ -13854,7 +13854,7 @@
 橥	zhū	木	15	橥  拴牲口的小木桩 橥（櫫）zhū小木桩。用于拴牲口。	kangxi;unihan;ctext-freq	high
 橦	tóng	木	16	古书上指木棉树。；古代指旗杆、桅杆等。	kangxi;unihan;ctext-freq	high
 橧	zēng	木	16	〔橧巢〕古人用柴薪架成的住处，如“昔者先王未有宫室，冬则居营窟，夏则居橧橧。”；猪圈和猪睡的垫草。	kangxi;unihan;ctext-freq	high
-橨	fén	木	16	待考	unihan;ctext-freq;待考	low
+橨	fén	木	16	柎也（广雅:127）	unihan;ctext-freq;广雅:127	medium
 橩	qióng	木	16	古代类似色子的一种游戏用具。；古书上说的一种树。	kangxi;unihan	medium
 橪	rǎn	木	16	古书上说的一种枣：“黄甘橙楱，枇杷橪柿”。；染。；〔橪支〕ａ．古书上说的一种香草；ｂ．古书上说的一种树。均亦称“撚支”。	kangxi;unihan;ctext-freq	high
 橫	héng	木	15	横〈名〉 (形声。从木,黄声。本义门框下部的横木) 同本义  横,闲木也。	kangxi;unihan;ctext-freq	high
@@ -27723,7 +27723,7 @@
 𠊾	kuí	人	11	□ ，左右兩視（说文解字:legacy）	unihan;说文解字:legacy	low
 𠊿		人	11	待考	unihan;待考	low
 𠋀		人	11	待考	unihan;待考	low
-𠋆	chèn	人	11	待考	unihan;待考	low
+𠋆	chèn	人	11	仞也（广雅:95）	unihan;广雅:95	medium
 𠋖	liàn	人	11	待考	unihan;待考	low
 𠋗	yā	人	11	待考	unihan;待考	low
 𠋜	guò	人	11	待考	unihan;待考	low
@@ -27874,7 +27874,7 @@
 𠒄	wù	儿	8	待考	unihan;待考	low
 𠒅		儿	8	待考	unihan;待考	low
 𠒆		儿	8	待考	unihan;待考	low
-𠒇		儿	8	待考	unihan;待考	low
+𠒇		儿	8	仁人也。古文奇字人也（说文解字:5432）；子也（广雅:105）	unihan;说文解字:5432;广雅:105	high
 𠒎		儿	9	待考	unihan;待考	low
 𠒐		儿	10	milligram	unihan	low
 𠒑		儿	10	待考	unihan;待考	low
@@ -28558,7 +28558,7 @@
 𠯘	bàn	口	7	待考	unihan;待考	low
 𠯙	jié	口	7	待考	unihan;待考	low
 𠯜	hōu	口	7	待考	unihan;待考	low
-𠯟	xiàn	口	7	待考	unihan;待考	low
+𠯟	xiàn	口	7	不歐而吐也（说文解字:886）；吐也（广雅:82）	unihan;说文解字:886;广雅:82	high
 𠯠	huī	口	7	to speak falsely or wrongly; ugly	unihan	low
 𠯦		口	7	(Cant.) to eat, take a meal	unihan	low
 𠯩	zhā	口	7	待考	unihan;待考	low
@@ -29717,7 +29717,7 @@
 𡠚	bì	女	14	待考	unihan;待考	low
 𡠜	mó	女	14	a good but ugly woman	unihan	low
 𡠞	fú	女	14	待考	unihan;待考	low
-𡠟	zhú	女	14	待考	unihan;待考	low
+𡠟	zhú	女	14	謹也（说文解字:8200）；善也（广雅:47）	unihan;说文解字:8200;广雅:47	high
 𡠠		女	14	待考	unihan;待考	low
 𡠥	qiáng	女	14	待考	unihan;待考	low
 𡠨		女	14	待考	unihan;待考	low
@@ -30195,7 +30195,7 @@
 𡶐	qié	山	8	待考	unihan;待考	low
 𡶑	gān	山	8	待考	unihan;待考	low
 𡶒		山	8	待考	unihan;待考	low
-𡶢	kuàng	山	8	待考	unihan;待考	low
+𡶢	kuàng	山	8	寒水也（说文解字:7127）	unihan;说文解字:7127	high
 𡶣	suì	山	8	待考	unihan;待考	low
 𡶤	bēng	用	8	待考	unihan;待考	low
 𡶥	jiā	山	8	待考	unihan;待考	low
@@ -31135,7 +31135,7 @@
 𢙐	náo	心	9	upset; to regret	unihan	low
 𢙑	mái	心	9	待考	unihan;待考	low
 𢙒	xiāo	心	9	待考	unihan;待考	low
-𢙓	wèi	心	9	待考	unihan;待考	low
+𢙓	wèi	心	9	恶也（广雅:69）	unihan;广雅:69	medium
 𢙢		心	9	to fear	unihan	low
 𢙣		心	10	待考	unihan;待考	low
 𢙨		心	9	待考	unihan;待考	low
@@ -31544,7 +31544,7 @@
 𢫓	nǔ	手	8	待考	unihan;待考	low
 𢫔	shàn	手	8	待考	unihan;待考	low
 𢫕		手	8	(Cant.) to throw away	unihan	low
-𢫘	lú	手	8	待考	unihan;待考	low
+𢫘	lú	手	8	挐持也（说文解字:8039）；引也（广雅:47）	unihan;说文解字:8039;广雅:47	high
 𢫢	jiá	手	8	待考	unihan;待考	low
 𢫦		手	9	(variant of 拍) to clap, tap, beat; a beat or rhythm	unihan	low
 𢫧	zhǒu	手	9	待考	unihan;待考	low
@@ -32297,7 +32297,7 @@
 𣎄	gèng	月	13	待考	unihan;待考	low
 𣎅	yì	月	13	待考	unihan;待考	low
 𣎆	luò	月	13	animals with short hair	unihan	low
-𣎑	kuān	月	14	待考	unihan;待考	low
+𣎑	kuān	月	14	尻也（广雅:105）	unihan;广雅:105	medium
 𣎓	xuǎn	月	15	待考	unihan;待考	low
 𣎔	niàn	月	15	待考	unihan;待考	low
 𣎚	hú	月	16	待考	unihan;待考	low
@@ -32345,7 +32345,7 @@
 𣐏	niǎn	木	9	待考	unihan;待考	low
 𣐑	cí	木	9	待考	unihan;待考	low
 𣐓	yí	木	9	待考	unihan;待考	low
-𣐕	jìng	木	9	待考	unihan;待考	low
+𣐕	jìng	木	9	桱桯也，東方（说文解字:3662）	unihan;说文解字:3662	high
 𣐤	jiù	木	9	待考	unihan;待考	low
 𣐫	yāng	木	9	待考	unihan;待考	low
 𣐬	lí	木	9	待考	unihan;待考	low
@@ -32375,7 +32375,7 @@
 𣒅	zhèn	木	11	待考	unihan;待考	low
 𣒆	qiào	木	11	待考	unihan;待考	low
 𣒇	tū	木	11	待考	unihan;待考	low
-𣒌	guō	木	11	待考	unihan;待考	low
+𣒌	guō	木	11	盛膏器（说文解字:3764）	unihan;说文解字:3764	high
 𣒗	què	木	11	angle steel, legs of a table	unihan	low
 𣒷	hàn	木	11	待考	unihan;待考	low
 𣒸	kuàng	木	11	待考	unihan;待考	low
@@ -32558,7 +32558,7 @@
 𣚖	ān	木	16	待考	unihan;待考	low
 𣚘	yì	木	16	待考	unihan;待考	low
 𣚙	jiān	木	16	待考	unihan;待考	low
-𣚚	zhú	木	16	待考	unihan;待考	low
+𣚚	zhú	木	16	斫也，齊（说文解字:3677）	unihan;说文解字:3677	high
 𣚜	sōng	木	16	待考	unihan;待考	low
 𣚝	wǒ	木	16	待考	unihan;待考	low
 𣚟	sè	木	16	待考	unihan;待考	low
@@ -33123,7 +33123,7 @@
 𣯐	róng	毛	14	待考	unihan;待考	low
 𣯚	tà	毛	14	待考	unihan;待考	low
 𣯜	sōu	毛	14	待考	unihan;待考	low
-𣯣	mén	毛	15	待考	unihan;待考	low
+𣯣	mén	毛	15	以毳爲□，色如虋。故（说文解字:legacy）	unihan;说文解字:legacy	low
 𣯤	lí	毛	15	待考	unihan;待考	low
 𣯧	cuǐ	毛	15	待考	unihan;待考	low
 𣯨	zōng	毛	15	待考	unihan;待考	low
@@ -33797,7 +33797,7 @@
 𤒝	yào	火	20	待考	unihan;待考	low
 𤒤		火	21	待考	unihan;待考	low
 𤒦	liàn	火	21	待考	unihan;待考	low
-𤒹		火	21	待考	unihan;待考	low
+𤒹		火	21	盛也（说文解字:6476）	unihan;说文解字:6476	high
 𤒻	tà	火	22	待考	unihan;待考	low
 𤒼		火	23	待考	unihan;待考	low
 𤓉		火	23	待考	unihan;待考	low
@@ -34236,7 +34236,7 @@
 𤡯	shuò	犬	15	待考	unihan;待考	low
 𤡰	bān	犬	15	待考	unihan;待考	low
 𤡱	guì	犬	15	待考	unihan;待考	low
-𤡲	kāi	犬	15	待考	unihan;待考	low
+𤡲	kāi	犬	15	獟犬也（说文解字:legacy）	unihan;说文解字:legacy	low
 𤡳	chēn	犬	15	待考	unihan;待考	low
 𤡶	xù	犬	15	待考	unihan;待考	low
 𤡾	è	犬	15	待考	unihan;待考	low
@@ -34351,7 +34351,7 @@
 𤥻		玉	12	待考	unihan;待考	low
 𤥽	yū	玉	12	待考	unihan;待考	low
 𤥿	yì	玉	12	待考	unihan;待考	low
-𤦀	mí	玉	12	待考	unihan;待考	low
+𤦀	mí	玉	12	弛弓也（说文解字:8455）	unihan;说文解字:8455	high
 𤦃	lái	玉	12	待考	unihan;待考	low
 𤦄	zhì	玉	12	待考	unihan;待考	low
 𤦈		玉	12	待考	unihan;待考	low
@@ -34815,7 +34815,7 @@
 𤸌		疒	14	待考	unihan;待考	low
 𤸎	kě	疒	14	待考	unihan;待考	low
 𤸏	nà	疒	14	待考	unihan;待考	low
-𤸑	fù	疒	14	待考	unihan;待考	low
+𤸑	fù	疒	14	病也（方言:211）	unihan;方言:211	medium
 𤸒	yù	疒	14	待考	unihan;待考	low
 𤸓	zhǐ	疒	14	待考	unihan;待考	low
 𤸕	hān	疒	14	待考	unihan;待考	low
@@ -36201,7 +36201,7 @@
 𥬙	jù	竹	11	待考	unihan;待考	low
 𥬜	yǐn	竹	11	待考	unihan;待考	low
 𥬝	bái	竹	11	待考	unihan;待考	low
-𥬞	niè	竹	11	待考	unihan;待考	low
+𥬞	niè	竹	11	箝也（说文解字:2954）	unihan;说文解字:2954	high
 𥬠	chōu	竹	11	a utensil used to filter wine; a filter	unihan	low
 𥬪	róng	竹	12	待考	unihan;待考	low
 𥬫	chuǎn	竹	12	待考	unihan;待考	low
@@ -36901,16 +36901,16 @@
 𦈃	nàng	糸	28	待考	unihan;待考	low
 𦈅	dié	糸	29	待考	unihan;待考	low
 𦈈	chè		8	待考	unihan;待考	low
-𦈉	yùn		9	待考	unihan;待考	low
+𦈉	yùn		9	緯也（说文解字:8497）；束也（广雅:69）	unihan;说文解字:8497;广雅:69	high
 𦈋	xiǔ		10	待考	unihan;待考	low
 𦈌	shū		10	a kind of sackcloth	unihan	low
-𦈎	chǎn		11	待考	unihan;待考	low
+𦈎	chǎn		11	帶緩也（说文解字:8605）；缓也（广雅:59）	unihan;说文解字:8605;广雅:59	high
 𦈏	mín		11	(variant of 緡) a fishing-line; cord; string of coins; a paper or straw string	unihan	low
 𦈐	lián		11	to tangle, knot, kink, get twisted; to get complicated	unihan	low
 𦈑	yīn		12	待考	unihan;待考	low
 𦈒	xīng		12	待考	unihan;待考	low
 𦈓	wēi		12	a decorative knot made of colorful silk (blue, yellow, red, white and black)	unihan	low
-𦈔	gǔ		12	待考	unihan;待考	low
+𦈔	gǔ		12	結也（说文解字:8536）；结也（广雅:82）	unihan;说文解字:8536;广雅:82	high
 𦈕	tóu		12	net	unihan	low
 𦈖	tā		13	to get something with a lasso	unihan	low
 𦈗	fěi		13	待考	unihan;待考	low
@@ -36919,7 +36919,7 @@
 𦈚	cù		14	待考	unihan;待考	low
 𦈛	zuǒ		15	待考	unihan;待考	low
 𦈜	jié		15	to gather; to assemble; to come together; to blend; to mix, disorderly; mixed, a general term for wealthy goods and textiles (in southern minority group)	unihan	low
-𦈝	xuàn		15	待考	unihan;待考	low
+𦈝	xuàn		15	索也（广雅:116）；环也（方言:446）	unihan;广雅:116;方言:446	medium
 𦈞	bó		16	to weave silk ribbons, (interchangeable 澼) to wash; to launder	unihan	low
 𦈟	jīn		16	silk, a general name of silk fabrics or goods, (interchangeable 紺) reddish dark color; violet or purple	unihan	low
 𦈠	yǐn		17	to sew clothes; to do needle-work	unihan	low
@@ -37518,7 +37518,7 @@
 𦝳	xù	肉	13	待考	unihan;待考	low
 𦝴	yìn	肉	13	待考	unihan;待考	low
 𦝷	bèng	肉	13	待考	unihan;待考	low
-𦝼	lǘ	肉	13	待考	unihan;待考	low
+𦝼	lǘ	肉	13	楚俗以二月祭飲食也（说文解字:2659）	unihan;说文解字:2659	high
 𦞁	zāi	肉	13	待考	unihan;待考	low
 𦞂	dā	肉	13	待考	unihan;待考	low
 𦞆	niè	肉	13	待考	unihan;待考	low
@@ -38121,7 +38121,7 @@
 𦳾	rú	艸	13	待考	unihan;待考	low
 𦳿	còu	艸	13	待考	unihan;待考	low
 𦴀	zhī	艸	13	待考	unihan;待考	low
-𦴇	qióng	艸	13	待考	unihan;待考	low
+𦴇	qióng	艸	13	艸旋皃也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦴉	hú	艸	13	待考	unihan;待考	low
 𦴊	yāng	艸	13	待考	unihan;待考	low
 𦴌	jùn	艸	13	待考	unihan;待考	low
@@ -38852,7 +38852,7 @@
 𧏑	píng	虫	16	待考	unihan;待考	low
 𧏓	liú	虫	16	待考	unihan;待考	low
 𧏖	pín	虫	16	oyster	unihan	low
-𧏗	cī	虫	16	待考	unihan;待考	low
+𧏗	cī	虫	16	蜒也（广雅:225）；蠖也（方言:901）	unihan;广雅:225;方言:901	medium
 𧏥	jié	虫	16	待考	unihan;待考	low
 𧏧	huì	虫	16	待考	unihan;待考	low
 𧏫	shà	虫	16	待考	unihan;待考	low
@@ -38903,7 +38903,7 @@
 𧑌	yì	虫	18	待考	unihan;待考	low
 𧑍	huá	虫	18	待考	unihan;待考	low
 𧑎	cuì	虫	18	蟲也（说文解字:legacy）	unihan;说文解字:legacy	low
-𧑏	zhú	虫	18	待考	unihan;待考	low
+𧑏	zhú	虫	18	蜒也（广雅:225）；转也（方言:913）	unihan;广雅:225;方言:913	medium
 𧑐	yù	虫	18	□蟥也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧑑	běng	虫	18	待考	unihan;待考	low
 𧑒	tūn	虫	18	待考	unihan;待考	low
@@ -39028,7 +39028,7 @@
 𧕦	tuó	虫	24	待考	unihan;待考	low
 𧕧	chài	虫	24	待考	unihan;待考	low
 𧕨	zàng	虫	24	待考	unihan;待考	low
-𧕮	lí	虫	24	待考	unihan;待考	low
+𧕮	lí	虫	24	若龍而黃，北方（说文解字:8854）	unihan;说文解字:8854	high
 𧕯	lí	虫	25	待考	unihan;待考	low
 𧕱	xiá	虫	25	待考	unihan;待考	low
 𧕲	juǎn	虫	25	待考	unihan;待考	low
@@ -39452,7 +39452,7 @@
 𧤽	yuè	角	19	待考	unihan;待考	low
 𧤾		角	19	待考	unihan;待考	low
 𧥄	jí	角	20	待考	unihan;待考	low
-𧥅	xī	角	20	待考	unihan;待考	low
+𧥅	xī	角	20	室也（广雅:176）	unihan;广雅:176	medium
 𧥆	sù	角	20	待考	unihan;待考	low
 𧥈	jiān	角	21	待考	unihan;待考	low
 𧥊	kūn	角	21	待考	unihan;待考	low
@@ -39695,7 +39695,7 @@
 𧮓	tuí	言	25	譟也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧮗	liú	言	25	待考	unihan;待考	low
 𧮙	zuó	言	26	待考	unihan;待考	low
-𧮛	lí	言	26	待考	unihan;待考	low
+𧮛	lí	言	26	謧詍，多言也（说文解字:1625）	unihan;说文解字:1625	high
 𧮝	pín	言	26	待考	unihan;待考	low
 𧮞	xuè	言	27	待考	unihan;待考	low
 𧮠	nèn	言	27	待考	unihan;待考	low
@@ -41495,12 +41495,12 @@
 𨰹		金	30	待考	unihan;待考	low
 𨰻	bǎo	金	32	待考	unihan;待考	low
 𨰾	mǎ		8	待考	unihan;待考	low
-𨰿	xì		8	待考	unihan;待考	low
+𨰿	xì		8	乘輿馬頭上防□。插以翟尾、□翮（说文解字:9374）	unihan;说文解字:9374	high
 𨱀	hù		9	待考	unihan;待考	low
 𨱁	yì		9	待考	unihan;待考	low
-𨱂	é		9	待考	unihan;待考	low
+𨱂	é		9	吪圜也（说文解字:9405）；刓也（广雅:95）	unihan;说文解字:9405;广雅:95	high
 𨱃	gū		10	待考	unihan;待考	low
-𨱄	tú		10	待考	unihan;待考	low
+𨱄	tú		10	钝也（广雅:69）	unihan;广雅:69	medium
 𨱅	zhēn		10	待考	unihan;待考	low
 𨱆			10	待考	unihan;待考	low
 𨱇	qiú		12	chisel	unihan	low
@@ -41514,8 +41514,8 @@
 𨱏	dā		15	technetium (element 43, Tc)	unihan	low
 𨱐	lòu		16	待考	unihan;待考	low
 𨱑	huáng		17	bell	unihan	low
-𨱒	shòu		16	待考	unihan;待考	low
-𨱓	jiāo		17	待考	unihan;待考	low
+𨱒	shòu		16	利也（说文解字:9399）	unihan;说文解字:9399	high
+𨱓	jiāo		17	鐎斗也（说文解字:9265）	unihan;说文解字:9265	high
 𨱔	zūn		17	cap	unihan	low
 𨱕	gǎi		18	待考	unihan;待考	low
 𨱖	wéi		18	hooks to hang; to suspend something	unihan	low
@@ -41743,7 +41743,7 @@
 𨸉	tǎ		13	待考	unihan;待考	low
 𨸋	jiāo		15	待考	unihan;待考	low
 𨸌	yē		15	待考	unihan;待考	low
-𨸎	yuè		20	待考	unihan;待考	low
+𨸎	yuè		20	關下牡也（说文解字:legacy）	unihan;说文解字:legacy	low
 𨸏		阜	8	待考	unihan;待考	low
 𨸐	réng	阜	4	待考	unihan;待考	low
 𨸑	qiǎo	阜	4	待考	unihan;待考	low
@@ -42707,7 +42707,7 @@
 𩖍	yǐng	頁	26	待考	unihan;待考	low
 𩖒	guān	頁	29	待考	unihan;待考	low
 𩖔	niǎo	鳥	31	待考	unihan;待考	low
-𩖕	xū		14	待考	unihan;待考	low
+𩖕	xū		14	待也（说文解字:legacy）	unihan;说文解字:legacy	low
 𩖖	tán		14	待考	unihan;待考	low
 𩖗	jìn		19	weak and dull, to gnash the teeth (in anger or hatred)	unihan	low
 𩖛	péng	風	12	待考	unihan;待考	low
@@ -43263,7 +43263,7 @@
 𩧘	qú	馬	28	待考	unihan;待考	low
 𩧜	zhuǎn	馬	28	待考	unihan;待考	low
 𩧡	jué	馬	30	待考	unihan;待考	low
-𩧦	jiè		7	待考	unihan;待考	low
+𩧦	jiè		7	系馬尾也（说文解字:legacy）	unihan;说文解字:legacy	low
 𩧨	zhòu		8	待考	unihan;待考	low
 𩧩	xiàn		8	待考	unihan;待考	low
 𩧪	lóng		8	(same as 龐) huge, rich; abundance, to fill up; full of (same as 龍) a legendary; miraculous; marvelous animal; the dragon, associated with rain, floods, and geomancy, an emblem of imperialism	unihan	low
@@ -43274,7 +43274,7 @@
 𩧯	bō		8	待考	unihan;待考	low
 𩧰	hún		9	a legendary animal, a wild horse; mustang	unihan	low
 𩧱	jì		9	待考	unihan;待考	low
-𩧲	dòng		9	待考	unihan;待考	low
+𩧲	dòng		9	馳馬洞去也（说文解字:6188）	unihan;说文解字:6188	high
 𩧳	zhōu		9	待考	unihan;待考	low
 𩧴	quān		9	待考	unihan;待考	low
 𩧵	jié		9	待考	unihan;待考	low
@@ -43731,7 +43731,7 @@
 𩵣	pēi	魚	15	待考	unihan;待考	low
 𩵥	fèi	魚	15	待考	unihan;待考	low
 𩵦	mù	魚	15	待考	unihan;待考	low
-𩵩	fū	魚	15	待考	unihan;待考	low
+𩵩	fū	魚	15	鯕魚。出東萊（说文解字:legacy）	unihan;说文解字:legacy	low
 𩵬	hú	魚	15	待考	unihan;待考	low
 𩵭	wáng	魚	15	待考	unihan;待考	low
 𩵮	shā	魚	15	待考	unihan;待考	low
@@ -43984,7 +43984,7 @@
 𩿢	tǒu	鳥	16	鳥也（说文解字:legacy）	unihan;说文解字:legacy	low
 𩿣	mò	鳥	16	待考	unihan;待考	low
 𩿤	zhá	鳥	16	待考	unihan;待考	low
-𩿥	qú	鳥	16	待考	unihan;待考	low
+𩿥	qú	鳥	16	沈凫（尔雅:1526）	unihan;尔雅:1526	medium
 𩿧	fū	鳥	16	待考	unihan;待考	low
 𩿩	qú	鳥	16	待考	unihan;待考	low
 𩿪	chì	鳥	16	待考	unihan;待考	low
@@ -44271,15 +44271,15 @@
 𪉂	yùn		9	a name for the pigeon or the turtle dove	unihan	low
 𪉃	wén		9	待考	unihan;待考	low
 𪉄	chì		10	待考	unihan;待考	low
-𪉅	chì		11	待考	unihan;待考	low
-𪉆	zhī		11	待考	unihan;待考	low
-𪉈	cí		11	待考	unihan;待考	low
+𪉅	chì		11	谿□，水鳥（说文解字:legacy）	unihan;说文解字:legacy	low
+𪉆	zhī		11	瞑鴲也（说文解字:2401）	unihan;说文解字:2401	high
+𪉈	cí		11	□鴜也（说文解字:2443）	unihan;说文解字:2443	high
 𪉉	zhuàng		11	待考	unihan;待考	low
-𪉊	huá		11	待考	unihan;待考	low
+𪉊	huá		11	谷也（广雅:229）	unihan;广雅:229	medium
 𪉋	jié		11	待考	unihan;待考	low
 𪉌	qú		12	待考	unihan;待考	low
 𪉍	tū		12	moulting, bald	unihan	low
-𪉎	mín		13	待考	unihan;待考	low
+𪉎	mín		13	鳥也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪉏	méi		14	待考	unihan;待考	low
 𪉐	yú		14	待考	unihan;待考	low
 𪉑	áo		15	a bird of ill-omen to the state	unihan	low
@@ -44886,13 +44886,13 @@
 𪞝	duó	冫	7	an icicle	unihan	low
 𪟎	jiān	刀	12	cut into thin slices; to mince, sharp	unihan	low
 𪟝	jì	力	10	achievements, conduct deserving	unihan	low
-𪠀	kū	卜	14	待考	unihan;待考	low
+𪠀	kū	卜	14	囚突出也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪠏	yǎn	厂	11	(Cant.) a scar	unihan	low
 𪠟	zhěn	厶	12	to plough; to till, black color	unihan	low
 𪠡	sā	厶	15	待考	unihan;待考	low
 𪠳	chē	口	7	(Cant.) interjection	unihan	low
 𪠵	lún	口	7	an interjection used in poems and songs	unihan	low
-𪠸	hù	口	8	待考	unihan;待考	low
+𪠸	hù	口	8	食辛嚛也（说文解字:821）	unihan;说文解字:821	high
 𪠽	dāng	口	9	sound of bells	unihan	low
 𪡀	qiáo	口	9	(Cant.) coincidental	unihan	low
 𪡃	mǎi	口	9	待考	unihan;待考	low
@@ -44900,7 +44900,7 @@
 𪡋	yǎn	口	10	the movement of a fish's mouth at the surface of the water	unihan	low
 𪡏	zhān	口	16	gruel	unihan	low
 𪡛	hé	口	11	to laugh loudly, to blame; to reprimand, entrance to a cave or to a gorge	unihan	low
-𪡞	kuì	口	12	待考	unihan;待考	low
+𪡞	kuì	口	12	怜也（方言:801）	unihan;方言:801	medium
 𪡺	lài	口	14	待考	unihan;待考	low
 𪢌	lán	口	15	prolix speech, (same as 讕) to make a false charge; to lay a false accusation	unihan	low
 𪢐		口	16	(Cant.) to leave behind, omit	unihan	low
@@ -44917,7 +44917,7 @@
 𪥠	réng	大	15	待考	unihan;待考	low
 𪥫	shuāng	女	7	待考	unihan;待考	low
 𪥰	níng	女	8	待考	unihan;待考	low
-𪥿	dú	女	11	待考	unihan;待考	low
+𪥿	dú	女	11	媟嬻也（说文解字:8229）	unihan;说文解字:8229	high
 𪧀	yīng	子	14	a baby, especially a girl, an infant	unihan	low
 𪧘	jù	宀	12	poor, impoverished	unihan	low
 𪨇	tuí	尢	12	待考	unihan;待考	low
@@ -44927,7 +44927,7 @@
 𪨩	yà	山	8	待考	unihan;待考	low
 𪨰	qū	山	9	待考	unihan;待考	low
 𪨶	shē	山	10	沙田禾輋, Hong Kong toponym	unihan	low
-𪨷	yán	山	10	待考	unihan;待考	low
+𪨷	yán	山	10	髙也（广雅:82）	unihan;广雅:82	medium
 𪨹	tuó	山	10	待考	unihan;待考	low
 𪩇	lǒu	山	12	mountain top; summit	unihan	low
 𪩎	yǐng	山	14	待考	unihan;待考	low
@@ -44942,7 +44942,7 @@
 𪫌	lòng	彳	8	待考	unihan;待考	low
 𪫡	lì	心	7	待考	unihan;待考	low
 𪫷	chóu	心	10	(same as 懤) grieved; pained; in deep grief; to lament deeply	unihan	low
-𪫸	què	心	10	待考	unihan;待考	low
+𪫸	què	心	10	勞也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪫺	xiān	心	10	to flatter; crafty, having a specious tongue	unihan	low
 𪬚	pīn	心	13	待考	unihan;待考	low
 𪭝	wěi	手	7	待考	unihan;待考	low
@@ -44958,13 +44958,13 @@
 𪮶	là	手	16	to clutch; to grab at; to rub or scrape; to tear; (Cant.) to leave behind, omit	unihan	low
 𪯋	shǎn	攴	10	uncertain; not yet settled, irregular, to raise one's hands, to exhaust; to use up, to complete; to finish, all; entirely; totally; completely	unihan	low
 𪰶	fèi	日	13	待考	unihan;待考	low
-𪱥	fèn	月	13	待考	unihan;待考	low
+𪱥	fèn	月	13	□也（说文解字:2703）；臛也（广雅:127）	unihan;说文解字:2703;广雅:127	high
 𪱷	bèi	木	8	a palm-tree	unihan	low
 𪲎	jī	木	10	a kind of tree suitable for use to make axles for large carts	unihan	low
 𪲔	lì	木	11	beam	unihan	low
 𪲛	jì	木	11	Loropetalum chinense, Chinese fringe flower	unihan	low
-𪲮	fèi	木	12	待考	unihan;待考	low
-𪳍	shè	木	14	待考	unihan;待考	low
+𪲮	fèi	木	12	椵（尔雅:1237）	unihan;尔雅:1237	medium
+𪳍	shè	木	14	虎櫐（尔雅:1265）；杖也（广雅:127）	unihan;尔雅:1265;广雅:127	medium
 𪴙	cuán	木	20	gather	unihan	low
 𪴯	ē	欠	13	待考	unihan;待考	low
 𪵑	xiāo	殳	17	待考	unihan;待考	low
@@ -44986,9 +44986,9 @@
 𪺷	cāng	犬	7	待考	unihan;待考	low
 𪺹	nǔ	犬	12	a tribe in southwest Yunnan	unihan	low
 𪺻	nóng	犬	9	fierce dog with long shaggy hair; an old name for a part of the Miao nationality (in southwestern China)	unihan	low
-𪺽	yìn	犬	10	待考	unihan;待考	low
+𪺽	yìn	犬	10	犬張齗怒也（说文解字:6322）	unihan;说文解字:6322	high
 𪻐	cōng	玉	8	tinkling of jade pendants	unihan	low
-𪻨	dú	玉	12	待考	unihan;待考	low
+𪻨	dú	玉	12	瑕也（广雅:195）	unihan;广雅:195	medium
 𪻲	kūn	玉	12	待考	unihan;待考	low
 𪻺	guī	玉	13	待考	unihan;待考	low
 𪼋	bǐ	玉	14	a jade tube with white and nature colors, jade with the colour of nature (green; blue; black), sapphire	unihan	low
@@ -44997,8 +44997,8 @@
 𪽭	jiàn	疒	10	待考	unihan;待考	low
 𪽮	lú	疒	10	carbuncle (interchangeable 廬) used in naming of a place, a swelling of the abdomen from constipation	unihan	low
 𪽴	shè	疒	14	待考	unihan;待考	low
-𪽷	yì	疒	15	待考	unihan;待考	low
-𪾔	xǔ	皿	14	待考	unihan;待考	low
+𪽷	yì	疒	15	靜也（说文解字:6705）；审也（方言:536）	unihan;说文解字:6705;方言:536	high
+𪾔	xǔ	皿	14	□盨，負戴器也（说文解字:3136）	unihan;说文解字:3136	high
 𪾢	xiàn	目	9	to look at fearfully; overly cautious	unihan	low
 𪾦	lú	目	10	the pupil of the eye; to see	unihan	low
 𪾸	pín	目	15	an angry glare; to open the eyes with anger	unihan	low
@@ -45010,18 +45010,18 @@
 𫀬	chú	禾	10	stalk of the panicled millet; stalk of the rice plant	unihan	low
 𫀮	dǎng	禾	11	待考	unihan;待考	low
 𫁂	bà	禾	15	the swing of rice plant, a kind of paddy	unihan	low
-𫁟	zhuǎn	立	9	待考	unihan;待考	low
+𫁟	zhuǎn	立	9	等也（说文解字:6650）	unihan;说文解字:6650	high
 𫁡	lì	立	10	kingfisher	unihan	low
 𫁲	wú	竹	10	black skinned bamboo	unihan	low
 𫁳	wěi	竹	10	待考	unihan;待考	low
 𫁷	shuāng	竹	10	a sail (of a boat), a utensil made of bamboo used to filter or to strain out wine	unihan	low
-𫂃	mǐn	竹	13	待考	unihan;待考	low
-𫂆	guì	竹	14	待考	unihan;待考	low
+𫂃	mǐn	竹	13	筡中（尔雅:1177）	unihan;尔雅:1177	medium
+𫂆	guì	竹	14	防也（广雅:116）；恢也（释名:930）	unihan;广雅:116;释名:930	medium
 𫂈	fèi	竹	14	coarse bamboo mats	unihan	low
-𫂖	ài	竹	16	待考	unihan;待考	low
+𫂖	ài	竹	16	蔽不見也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫂙	sù	竹	17	luxuriant and dense vegetation; a fine sieve	unihan	low
-𫂿	sà	米	12	待考	unihan;待考	low
-𫃗	jiū	米	22	待考	unihan;待考	low
+𫂿	sà	米	12	□□，□之也（说文解字:legacy）	unihan;说文解字:legacy	low
+𫃗	jiū	米	22	收束也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫃜	kòu	糸	9	a button; a plaited knob; to fasten; to hook back	unihan	low
 𫄙	jiū		4	to collaborate; to band together	unihan	low
 𫄚	hù		7	an implement to draw or to collect ropes or cords	unihan	low
@@ -45030,10 +45030,10 @@
 𫄝	diào		7	待考	unihan;待考	low
 𫄞	bì		8	to band together; to twist; to wring and to disperse fiber then to make thin silk, cloth, cotton-yarn or rope	unihan	low
 𫄟	shī		8	rough, indelicate silk	unihan	low
-𫄠	huán		9	待考	unihan;待考	low
+𫄠	huán		9	緩也（说文解字:8614）	unihan;说文解字:8614	high
 𫄡	dòng		9	待考	unihan;待考	low
 𫄢	fú		9	to harness a horse a board in front of a carriage for the driver to lean on	unihan	low
-𫄣	nǒng		9	待考	unihan;待考	low
+𫄣	nǒng		9	善也（广雅:103）	unihan;广雅:103	medium
 𫄤	da		10	a knot (of a rope)	unihan	low
 𫄥	lí		10	long; dangling; kerchief; rope	unihan	low
 𫄦	jié		10	待考	unihan;待考	low
@@ -45041,20 +45041,20 @@
 𫄨	chī		10	fine linen, fine hemp cloth	unihan	low
 𫄩	fán		10	ravelled silk	unihan	low
 𫄪	sāng		11	待考	unihan;待考	low
-𫄫	lì		11	待考	unihan;待考	low
+𫄫	lì		11	帛戾艸染色（说文解字:8592）；防也（广雅:116）	unihan;说文解字:8592;广雅:116	high
 𫄬	xiè		12	cord	unihan	low
 𫄭	fù		12	待考	unihan;待考	low
 𫄮	tīng		12	slow; leisurely, to delay; to slacken, silk ribbons	unihan	low
 𫄰	bāng		13	to bind (shoes)	unihan	low
-𫄱	sè		14	待考	unihan;待考	low
+𫄱	sè		14	缝也（广雅:59）	unihan;广雅:59	medium
 𫄲	mù		14	待考	unihan;待考	low
 𫄳	xǐ		14	band for the hair	unihan	low
 𫄴	lǜ		14	to let down slowly	unihan	low
 𫄵	bēng		15	待考	unihan;待考	low
 𫄶	qiǎng		15	string of copper coins; swaddling clothes	unihan	low
-𫄷	yì		16	待考	unihan;待考	low
+𫄷	yì		16	束也（广雅:69）；缝中紃也（毛诗正义:序:3020）	unihan;广雅:69;毛诗正义:序:3020	medium
 𫄸	xūn		17	light red, pink	unihan	low
-𫄹	zuī		21	待考	unihan;待考	low
+𫄹	zuī		21	維綱，中繩（说文解字:8631）；带也（广雅:116）	unihan;说文解字:8631;广雅:116	high
 𫅅	jǐ	网	11	to strain out; to filter wine; to squeeze juice out of; to draw; to press milk	unihan	low
 𫅗	fén	羊	15	spirit	unihan	low
 𫅭	pīn	羽	16	flying	unihan	low
@@ -45063,11 +45063,11 @@
 𫇘		舌	19	(Cant.) to lick, lap up	unihan	low
 𫇦	yìng	艸	6	brilliant	unihan	low
 𫇪	gāng	艸	8	待考	unihan;待考	low
-𫇭	wěi	艸	8	待考	unihan;待考	low
+𫇭	wěi	艸	8	艸也（说文解字:451）；匕也（广雅:69）	unihan;说文解字:451;广雅:69	high
 𫇴	chú	艸	9	to cut grass; hay; fodder	unihan	low
 𫇽	nóng	艸	10	待考	unihan;待考	low
 𫈉	jiān	艸	11	agueweed	unihan	low
-𫈎	qíng	艸	11	待考	unihan;待考	low
+𫈎	qíng	艸	11	山（尔雅:1011）	unihan;尔雅:1011	medium
 𫈟	chén	艸	12	a variety of artemisia	unihan	low
 𫈰	qià	艸	12	june grass	unihan	low
 𫈵	jué	艸	13	handful	unihan	low
@@ -45075,49 +45075,49 @@
 𫉄	shǔ	艸	14	yam, tuber, potato	unihan	low
 𫉬		艸	17	obtain, get, receive; seize	unihan	low
 𫊪	cháng	虫	10	millipede, (of a road) winding; zigzag	unihan	low
-𫊮	lú	虫	11	待考	unihan;待考	low
+𫊮	lú	虫	11	蜴也（广雅:227）；解也（方言:700）	unihan;广雅:227;方言:700	medium
 𫊱	jiǎn	虫	11	待考	unihan;待考	low
 𫊸	jiǎo	虫	12	insect	unihan	low
 𫊻	xún	虫	12	a kind of crab	unihan	low
 𫋇	xiāo	虫	14	待考	unihan;待考	low
-𫋌	tè	虫	15	待考	unihan;待考	low
+𫋌	tè	虫	15	蟲，食苗葉者。吏乞貸則生蟘（说文解字:8766）	unihan;说文解字:8766	high
 𫋐	gǒng	虫	16	to wriggle; to work through, as smoke through a crevice	unihan	low
 𫋲	ōu	衣	9	clothes made of poor fabric, head-dress for children (or minority group), an infant's bib	unihan	low
-𫋷	zé	衣	10	待考	unihan;待考	low
-𫋹	ráo	衣	11	待考	unihan;待考	low
-𫋻	guì	衣	11	待考	unihan;待考	low
+𫋷	zé	衣	10	絝也（说文解字:5271）；襦也（广雅:116）	unihan;说文解字:5271;广雅:116	high
+𫋹	ráo	衣	11	衣也（广雅:127）	unihan;广雅:127	medium
+𫋻	guì	衣	11	會福祭也（说文解字:58）	unihan;说文解字:58	high
 𫌀	jī	衣	13	a pleat, fold, tuck, crease	unihan	low
 𫌇	zhě	衣	15	a pleat in a skirt	unihan	low
 𫌋	shù	衣	16	待考	unihan;待考	low
 𫌨	luó		9	to explain in detail	unihan	low
-𫌪	mì		10	待考	unihan;待考	low
+𫌪	mì		10	衺視也（说文解字:7463）；相也（尔雅:186）	unihan;说文解字:7463;尔雅:186	high
 𫌫	liàn		13	待考	unihan;待考	low
-𫌭	wéi		17	待考	unihan;待考	low
+𫌭	wéi		17	司也（说文解字:5473）；覗也（广雅:69）	unihan;说文解字:5473;广雅:69	high
 𫌯	jiào	角	13	high; curved; long horns	unihan	low
-𫍐	pín	言	20	待考	unihan;待考	low
+𫍐	pín	言	20	匹也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫍙	yì		5	arrogant, overbearing, mean; to deceive, cheat	unihan	low
 𫍚	yāo		6	待考	unihan;待考	low
 𫍛	fēn		6	待考	unihan;待考	low
 𫍜	qǔ		7	待考	unihan;待考	low
-𫍞	hū		7	待考	unihan;待考	low
+𫍞	hū		7	召也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫍟	yí		7	待考	unihan;待考	low
 𫍠	yuǎn		7	to console; to comfort; to soothe; to show sympathy for, ill-will; enmity; animus	unihan	low
 𫍡	tuó		7	cheat	unihan	low
 𫍢	náo		8	wrangling; to quarrel	unihan	low
-𫍣	tóng		8	待考	unihan;待考	low
+𫍣	tóng		8	共也（说文解字:1561）	unihan;说文解字:1561	high
 𫍤	jiǎo		8	待考	unihan;待考	low
 𫍥	tiǎo		8	tempt	unihan	low
 𫍦	nóng		8	待考	unihan;待考	low
-𫍧	chī		9	待考	unihan;待考	low
+𫍧	chī		9	误也（广雅:69）	unihan;广雅:69	medium
 𫍨	zhèn		9	待考	unihan;待考	low
-𫍩	huà		9	待考	unihan;待考	low
-𫍪	jì		9	待考	unihan;待考	low
+𫍩	huà		9	疾言也（说文解字:1652）	unihan;说文解字:1652	high
+𫍪	jì		9	誡也（说文解字:1527）；告也（广雅:69）	unihan;说文解字:1527;广雅:69	high
 𫍫	yàn		10	to malign, to hide; to conceal	unihan	low
 𫍬	wǎng		10	待考	unihan;待考	low
 𫍮	qū		10	待考	unihan;待考	low
 𫍯	xián		11	in harmony; in agreement; sincere	unihan	low
 𫍰	xǐ		11	apprehensive	unihan	low
-𫍱	zhuān		11	待考	unihan;待考	low
+𫍱	zhuān		11	數也（说文解字:1687）；让也（广雅:59）	unihan;说文解字:1687;广雅:59	high
 𫍲	xiǎo		11	scold, censure; lead people toward virtuous ways; small, little	unihan	low
 𫍳	zhòng		11	待考	unihan;待考	low
 𫍴	lóu		11	chatter	unihan	low
@@ -45125,11 +45125,11 @@
 𫍶	zhǐ		12	待考	unihan;待考	low
 𫍷	kuì		12	待考	unihan;待考	low
 𫍸	shàn		12	beguile, cajole	unihan	low
-𫍹	jiē		13	待考	unihan;待考	low
+𫍹	jiē		13	謯，娽也（说文解字:1585）	unihan;说文解字:1585	high
 𫍺	shǎ		13	待考	unihan;待考	low
 𫍻	xī		14	scream	unihan	low
 𫍼	zhòng		14	待考	unihan;待考	low
-𫍽	xuān		15	待考	unihan;待考	low
+𫍽	xuān		15	譞，慧也（说文解字:1564）	unihan;说文解字:1564	high
 𫍾	níng		16	待考	unihan;待考	low
 𫍿	jiǎn		17	shallow; stupid	unihan	low
 𫎆	zōng	豕	11	young pig	unihan	low
@@ -45159,29 +45159,29 @@
 𫐇	nà		8	reins	unihan	low
 𫐈	bá		9	sacrifice	unihan	low
 𫐉	líng		9	wooden cross-piece on front inside of carriage box	unihan	low
-𫐊	fàn		9	待考	unihan;待考	low
-𫐋	zhì		10	待考	unihan;待考	low
+𫐊	fàn		9	带也（广雅:116）；藩也（释名:1385）	unihan;广雅:116;释名:1385	medium
+𫐋	zhì		10	抵也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫐌	píng		10	curtained carriage used by women	unihan	low
 𫐍	tián		11	待考	unihan;待考	low
-𫐎	yǐ		12	待考	unihan;待考	low
-𫐏	zhōu		12	待考	unihan;待考	low
+𫐎	yǐ		12	車□也（说文解字:9489）	unihan;说文解字:9489	high
+𫐏	zhōu		12	重也（说文解字:9531）；仾也（广雅:82）	unihan;说文解字:9531;广雅:82	high
 𫐐	ní		12	the cross-bar at the end of a carriage pole; linchpin of a large carriage	unihan	low
-𫐑	guǎn		12	待考	unihan;待考	low
-𫐒	hōng		13	待考	unihan;待考	low
+𫐑	guǎn		12	轂端沓也（说文解字:9511）；链也（方言:754）	unihan;说文解字:9511;方言:754	high
+𫐒	hōng		13	声也（广雅:103）	unihan;广雅:103	medium
 𫐓	róu		13	outer rim of a wheel, felly	unihan	low
 𫐔	kē		14	待考	unihan;待考	low
 𫐕	wèi		15	axle-tip	unihan	low
 𫐖	jiāo		15	complicated, confused; dispute	unihan	low
-𫐗	bú		16	待考	unihan;待考	low
+𫐗	bú		16	車伏兔也（说文解字:9496）；兎也（广雅:116）	unihan;说文解字:9496;广雅:116	high
 𫐘	kǎn		17	fail	unihan	low
 𫐙	léi		19	待考	unihan;待考	low
-𫐷	lóu	辵	12	待考	unihan;待考	low
-𫑘	zhuān	邑	6	待考	unihan;待考	low
-𫑡	méng	邑	10	待考	unihan;待考	low
-𫑷	yàn	酉	14	待考	unihan;待考	low
+𫐷	lóu	辵	12	連遱也（说文解字:1195）	unihan;说文解字:1195	high
+𫑘	zhuān	邑	6	言易也（春秋左传:1906）	unihan;春秋左传:1906	medium
+𫑡	méng	邑	10	江夏縣（说文解字:4078）	unihan;说文解字:4078	high
+𫑷	yàn	酉	14	酢□也（说文解字:9813）	unihan;说文解字:9813	high
 𫒶	hán	金	17	armor	unihan	low
 𫓥	bā		7	待考	unihan;待考	low
-𫓦	zǐ		8	待考	unihan;待考	low
+𫓦	zǐ		8	防也（广雅:127）	unihan;广雅:127	medium
 𫓧	fū		9	an ax, hatchet	unihan	low
 𫓨	guō		9	待考	unihan;待考	low
 𫓩	cōng		9	a short spear	unihan	low
@@ -45191,22 +45191,22 @@
 𫓮	liú		10	待考	unihan;待考	low
 𫓯	jī		11	待考	unihan;待考	low
 𫓰	xù		11	待考	unihan;待考	low
-𫓱	qiáo		11	待考	unihan;待考	low
+𫓱	qiáo		11	似鼎而長足（说文解字:9250）	unihan;说文解字:9250	high
 𫓲	jūn		11	a weight of thirty catties	unihan	low
 𫓴	máo		11	spear	unihan	low
 𫓵	shèn		12	待考	unihan;待考	low
 𫓶	xuān		12	a small basin; rings on a cart of carriage	unihan	low
 𫓸	wàn		13	待考	unihan;待考	low
 𫓹	jī		13	hoe	unihan	low
-𫓺	lǔ		13	待考	unihan;待考	low
+𫓺	lǔ		13	煎膠器也（说文解字:9281）；鬴也（广雅:116）	unihan;说文解字:9281;广雅:116	high
 𫓻	niè		13	待考	unihan;待考	low
 𫓼	hé		13	待考	unihan;待考	low
 𫓽	cóng		13	待考	unihan;待考	low
-𫓾	yù		13	待考	unihan;待考	low
+𫓾	yù		13	盂也（广雅:116）	unihan;广雅:116	medium
 𫔀	liàn		14	smelt metals, forge; refine	unihan	low
-𫔁	fén		14	待考	unihan;待考	low
+𫔁	fén		14	鐵屬（说文解字:9228）	unihan;说文解字:9228	high
 𫔂	dī		14	spoon, key	unihan	low
-𫔄	róu		14	待考	unihan;待考	low
+𫔄	róu		14	□之耎也（说文解字:9407）	unihan;说文解字:9407	high
 𫔅	suǒ		15	chain; wire	unihan	low
 𫔆	bà		15	a farm tool to crush the clod of earth into pieces and make the land flat, a big iron stick, to till lands; to plough; to cultivate; to harrow	unihan	low
 𫔇	bī		15	plowshare; barb, lancet	unihan	low
@@ -45218,15 +45218,15 @@
 𫔍	fán		17	vanadium (element 23, V)	unihan	low
 𫔎	jué		17	hasp of a lock	unihan	low
 𫔏	chán		17	待考	unihan;待考	low
-𫔑	zhǎn		18	待考	unihan;待考	low
+𫔑	zhǎn		18	伐擊也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫔔	xī		23	to engrave or carve, as a block for printing	unihan	low
 𫔖	nóng	長	13	待考	unihan;待考	low
 𫔭	kāi		7	open; initiate, begin, start	unihan	low
 𫔯	dòu		7	待考	unihan;待考	low
-𫔰	biàn		8	待考	unihan;待考	low
+𫔰	biàn		8	門欂櫨也（说文解字:7709）	unihan;说文解字:7709	high
 𫔱	lán		9	待考	unihan;待考	low
 𫔲	xiāo		10	待考	unihan;待考	low
-𫔴	lìn		11	待考	unihan;待考	low
+𫔴	lìn		11	今閵。似雊鵒而黃（说文解字:2276）	unihan;说文解字:2276	high
 𫔵	zhì		13	very dense; no break; to cluster together	unihan	low
 𫔶	niè		13	the doorsill	unihan	low
 𫕥	yǔn	雨	15	fall	unihan	low
@@ -45250,7 +45250,7 @@
 𫖳	yūn		13	(Cant.) 大頭頵, a big head	unihan	low
 𫖴	zé		14	待考	unihan;待考	low
 𫖵	yuè		14	(Cant.) to raise the head	unihan	low
-𫖶	qiān		14	待考	unihan;待考	low
+𫖶	qiān		14	頭鬢少髮也（说文解字:5643）	unihan;说文解字:5643	high
 𫖸	yuàn		16	desire, want; wish; ambition	unihan	low
 𫖹	cù		17	frown	unihan	low
 𫖺	fán		21	ugly	unihan	low
@@ -45258,7 +45258,7 @@
 𫗈	bó		11	待考	unihan;待考	low
 𫗉	bèng		12	(Cant.) classifier for odors	unihan	low
 𫗊	àn		13	hurricane; gale; cyclone	unihan	low
-𫗋	sè		17	待考	unihan;待考	low
+𫗋	sè		17	风也（广雅:103）	unihan;广雅:103	medium
 𫗚	jiǎn	食	19	待考	unihan;待考	low
 𫗞	zhān		6	well-boiled congee or gruel; thick, rich	unihan	low
 𫗟	yuán		7	round shaped cakes	unihan	low
@@ -45283,71 +45283,71 @@
 𫗴	zhān		16	gruel	unihan	low
 𫗵	xiǎng		20	rations and pay for soldiers; dried rice	unihan	low
 𫘛	hàn		6	待考	unihan;待考	low
-𫘜	wén		7	待考	unihan;待考	low
+𫘜	wén		7	馬赤鬣縞身，目若黃金，名曰□。吉皇之乘，周文王時，犬戎獻之（说文解字:6150）	unihan;说文解字:6150	high
 𫘝	jué		7	gallop	unihan	low
 𫘞	tuó		8	camel	unihan	low
-𫘟	pǒ		8	待考	unihan;待考	low
-𫘠	zhì		9	待考	unihan;待考	low
-𫘡	jiōng		9	待考	unihan;待考	low
+𫘟	pǒ		8	駊騀也（说文解字:6167）	unihan;说文解字:6167	high
+𫘠	zhì		9	止也（广雅:69）	unihan;广雅:69	medium
+𫘡	jiōng		9	馬盛肥也（说文解字:6153）	unihan;说文解字:6153	high
 𫘣	hàn		10	a fierce horse; to rage, run wild	unihan	low
 𫘤	ái		10	stupid; foolish	unihan	low
 𫘥	kūn		11	fine horse	unihan	low
-𫘦	táo		11	待考	unihan;待考	low
+𫘦	táo		11	騊駼，北野之良馬（说文解字:6220）	unihan;说文解字:6220	high
 𫘧	lù		11	name of a legendary swift horse	unihan	low
 𫘨	tí		12	a horse, mule	unihan	low
 𫘩	huáng		12	待考	unihan;待考	low
 𫘪	yuán		13	bay	unihan	low
 𫘫	yàn		13	待考	unihan;待考	low
-𫘬	xí		13	待考	unihan;待考	low
+𫘬	xí		13	驒騱馬也（说文解字:6219）；鹿也（广雅:236）	unihan;说文解字:6219;广雅:236	high
 𫘭	shuāng		14	horse	unihan	low
 𫘮	zhé		14	a kind of beast, a kind of mule	unihan	low
 𫘯	céng		15	待考	unihan;待考	low
-𫘰	zhān		16	待考	unihan;待考	low
-𫘱	xí		21	待考	unihan;待考	low
+𫘰	zhān		16	駗驙也（说文解字:6196）；难也（广雅:69）	unihan;说文解字:6196;广雅:69	high
+𫘱	xí		21	如马，一角，不角者骐（尔雅:1607）	unihan;尔雅:1607	medium
 𫘽	kuò	髟	16	to make a top knot; (Cant.) 鬅鬠, to be slovenly dressed	unihan	low
 𫙹		魚	23	blizzard	unihan	low
 𫚈	xù		11	silver carp (Hypophthalmichthys molitrix); bream	unihan	low
 𫚉	hóng		11	a ray, skate	unihan	low
-𫚊	yáng		11	待考	unihan;待考	low
+𫚊	yáng		11	鲖也（广雅:227）	unihan;广雅:227	medium
 𫚋	zhuān		12	anchovy	unihan	low
 𫚌	shā		12	shark family, including some rays and skates	unihan	low
 𫚍	fén		12	shrimp	unihan	low
-𫚎	bǐng		13	待考	unihan;待考	low
+𫚎	bǐng		13	蚌也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫚏	qiáo		13	a kind of medium sized fish grown in the sea, long and flat; with a big mouth	unihan	low
 𫚐	yāng		13	a kind of small fish	unihan	low
-𫚑	bì		13	待考	unihan;待考	low
+𫚑	bì		13	魚名（说文解字:7634）；鳟（尔雅:1434）	unihan;说文解字:7634;尔雅:1434	high
 𫚒	fú		10	curtained carriage used by women	unihan	low
 𫚓	liè		14	待考	unihan;待考	low
 𫚔	huí		14	a small sturgeon found in the Yangzi; catfish	unihan	low
 𫚕	shī		14	a yellowtail (fish)	unihan	low
 𫚖	cǐ		14	fish	unihan	low
-𫚗	gé		14	待考	unihan;待考	low
+𫚗	gé		14	物也（广雅:201）	unihan;广雅:201	medium
 𫚙	pū		15	the skate or ray	unihan	low
 𫚚	zhé		15	dried fish	unihan	low
 𫚛	tuō		15	待考	unihan;待考	low
 𫚜	guī		16	the globefish; blowfish; puffer	unihan	low
-𫚝	huà		16	待考	unihan;待考	low
+𫚝	huà		16	鱧也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫚞	lí		16	待考	unihan;待考	low
 𫚠			16	(record in an antique books) a kind of fish (same as 鱔) eels	unihan	low
 𫚡	zhǒu		16	待考	unihan;待考	low
 𫚢	yǎn		17	sheat	unihan	low
-𫚣	biān		17	待考	unihan;待考	low
+𫚣	biān		17	魚名（说文解字:7567）	unihan;说文解字:7567	high
 𫚤	zī		17	待考	unihan;待考	low
 𫚥	xiā		17	shrimp, prawn	unihan	low
-𫚦	yóng		18	待考	unihan;待考	low
+𫚦	yóng		18	魚也（说文解字:7550）	unihan;说文解字:7550	high
 𫚧	qiú		19	herring	unihan	low
 𫚨	bù		19	待考	unihan;待考	low
 𫚪	yù		20	待考	unihan;待考	low
-𫚫	sāo		21	待考	unihan;待考	low
+𫚫	sāo		21	鮏臭也（说文解字:7622）；臭也（广雅:127）	unihan;说文解字:7622;广雅:127	high
 𫚭	liè		23	(Cant.) 赤鱲角, Hong Kong place name	unihan	low
-𫛚	jiān		9	待考	unihan;待考	low
+𫛚	jiān		9	石鳥。一名雝□（说文解字:2292）；（尔雅:1488）	unihan;说文解字:2292;尔雅:1488	high
 𫛛	zhī		9	jay (Garrulus lidthi)	unihan	low
-𫛜	fǒu		9	待考	unihan;待考	low
+𫛜	fǒu		9	胜也（广雅:229）	unihan;广雅:229	medium
 𫛝	huān		9	待考	unihan;待考	low
 𫛞	jué		9	a shrike, butcherbird	unihan	low
-𫛟	lóng		10	待考	unihan;待考	low
+𫛟	lóng		10	鹜也（广雅:229）	unihan;广雅:229	medium
 𫛠	zhá		10	待考	unihan;待考	low
-𫛡	fú		10	待考	unihan;待考	low
+𫛡	fú		10	戴鵀（尔雅:1522）	unihan;尔雅:1522	medium
 𫛢	níng		10	(archaic) a wren	unihan	low
 𫛣	yù		10	swoop	unihan	low
 𫛤	jiā		10	待考	unihan;待考	low
@@ -45360,13 +45360,13 @@
 𫛬	tú		12	(same as 鵌) a kind of bird which shares its nest with rats	unihan	low
 𫛭	kuáng		12	待考	unihan;待考	low
 𫛮	biē		12	a legendary bird; second name for an owl	unihan	low
-𫛯	fǎng		12	待考	unihan;待考	low
+𫛯	fǎng		12	泽虞（尔雅:1523）	unihan;尔雅:1523	medium
 𫛰	qí		13	(same as 鶀) small wild goose	unihan	low
 𫛱	zhuó		13	pheasant	unihan	low
 𫛲	diāo		13	eagle, vulture; Aquila species (various)	unihan	low
 𫛳	fú		13	owl-like bird; buzzard; Otus scops	unihan	low
-𫛴	tí		13	待考	unihan;待考	low
-𫛵	qū		13	待考	unihan;待考	low
+𫛴	tí		13	鳺也（广雅:229）	unihan;广雅:229	medium
+𫛵	qū		13	鶌鳩也（说文解字:2369）	unihan;说文解字:2369	high
 𫛶	chì		14	a duck-like bird	unihan	low
 𫛷	hú		14	pelican	unihan	low
 𫛸	tí		14	a kind of hawk; cuckoo	unihan	low
@@ -45375,17 +45375,17 @@
 𫛼	kuí		14	(standard form) a small pigeon	unihan	low
 𫛽	lì		15	待考	unihan;待考	low
 𫛾	chú		15	待考	unihan;待考	low
-𫜀	chén		16	待考	unihan;待考	low
+𫜀	chén		16	鷐風也（说文解字:2452）	unihan;说文解字:2452	high
 𫜁	bì		16	pheasant	unihan	low
 𫜂	zhāng		16	待考	unihan;待考	low
-𫜃	yín		17	待考	unihan;待考	low
+𫜃	yín		17	负雀（尔雅:1493）	unihan;尔雅:1493	medium
 𫜄	zūn		17	待考	unihan;待考	low
 𫜅	huán		18	a kind of water bird; deep eyed, general term for a group of bird	unihan	low
 𫜊	wēn		16	待考	unihan;待考	low
-𫜑	fēng		11	待考	unihan;待考	low
+𫜑	fēng		11	煑麥也（说文解字:3343）	unihan;说文解字:3343	high
 𫜒	tuō		12	cakes and biscuits	unihan	low
 𫜔	pí		15	a small round piece of distiller's grains or yeast	unihan	low
-𫜕	kū		17	待考	unihan;待考	low
+𫜕	kū		17	餅□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫜙	yìng	黑	20	black color, black specks; mottles on the face, black face, (same as 暈) to faint; giddy and dizzy	unihan	low
 𫜟	cù		17	待考	unihan;待考	low
 𫜨	bā		12	irregular and prominent teeth	unihan	low
@@ -45395,11 +45395,11 @@
 𫜭	chǔ		16	toothache	unihan	low
 𫜮	yǎn		17	待考	unihan;待考	low
 𫜯	jiè		18	待考	unihan;待考	low
-𫜰	yà		21	待考	unihan;待考	low
+𫜰	yà		21	缺齒也（说文解字:1297）	unihan;说文解字:1297	high
 𫜲	lóng		11	a halter	unihan	low
 𫜳	rán		12	the edge; the hem or the margin of the tortoise shell	unihan	low
 𫜶		肉	16	cheeks	unihan	low
-𫜷	shòu	邑	10	待考	unihan;待考	low
+𫜷	shòu	邑	10	蜀江原地（说文解字:legacy）	unihan;说文解字:legacy	low
 𫜸	huà	口	5	待考	unihan;待考	low
 𫝈	hún	人	8	last name, girl's name	unihan	low
 𫝋	shù	人	13	待考	unihan;待考	low
@@ -45416,7 +45416,7 @@
 𫝵	dǎo	山	10	待考	unihan;待考	low
 𫞅	xún	月	10	待考	unihan;待考	low
 𫞗	mǐn	水	10	to pollute, contaminate	unihan	low
-𫞚	zī	水	13	待考	unihan;待考	low
+𫞚	zī	水	13	久雨涔資也（说文解字:7273）	unihan;说文解字:7273	high
 𫞛	zhū	水	13	name of a stream in Hebei Province Hengshan, name of a river (same as 涂水)	unihan	low
 𫞝	jué	水	16	待考	unihan;待考	low
 𫞠	líng	火	11	待考	unihan;待考	low
@@ -45428,11 +45428,11 @@
 𫞧	láo	玉	12	待考	unihan;待考	low
 𫞨	lán	玉	14	待考	unihan;待考	low
 𫞩	mén	玉	15	reddish	unihan	low
-𫞷	kuài	禾	11	待考	unihan;待考	low
+𫞷	kuài	禾	11	穅也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫟃	rèn		9	to lay the warp; to weave	unihan	low
 𫟄	hóng		10	待考	unihan;待考	low
 𫟅	liáng		11	待考	unihan;待考	low
-𫟆	chóng		12	待考	unihan;待考	low
+𫟆	chóng		12	增益也（说文解字:8629）	unihan;说文解字:8629	high
 𫟇			17	待考	unihan;待考	low
 𫟑	líng	艸	11	name of a variety of grass; nasturtium	unihan	low
 𫟕	jī	艸	15	(same as 蘄) name of a county in ancient times; today's south of Anhui Province, Suxian	unihan	low
@@ -45449,7 +45449,7 @@
 𫟲	qiú		7	待考	unihan;待考	low
 𫟳	sì		8	待考	unihan;待考	low
 𫟴	fēn		9	待考	unihan;待考	low
-𫟵	yǔn		9	待考	unihan;待考	low
+𫟵	yǔn		9	侍臣所執兵也（说文解字:9357）	unihan;说文解字:9357	high
 𫟶	shàn		10	待考	unihan;待考	low
 𫟷	lì		10	待考	unihan;待考	low
 𫟸	shì		11	待考	unihan;待考	low
@@ -45479,20 +45479,20 @@
 𫠦		一	7	待考	unihan;待考	low
 𫡑	yīn	丿	6	待考	unihan;待考	low
 𫡒		丿	6	to loose, take off, get rid of	unihan	low
-𫡬	wō	乙	10	待考	unihan;待考	low
+𫡬	wō	乙	10	鷙鳥食已，吐其皮毛如丸（说文解字:legacy）	unihan;说文解字:legacy	low
 𫡶	dàn	二	13	待考	unihan;待考	low
 𫡷		二	14	hectare	unihan	low
 𫢊		人	5	money, currency, coins	unihan	low
 𫢒	lǒng	人	7	rude; barbarous	unihan	low
 𫢔	guì	人	7	待考	unihan;待考	low
-𫢘	duì	人	7	待考	unihan;待考	low
+𫢘	duì	人	7	帀也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫢙	dòng	人	8	labor; work	unihan	low
-𫢪	liàn	人	9	待考	unihan;待考	low
+𫢪	liàn	人	9	防也（广雅:69）；子也（方言:173）	unihan;广雅:69;方言:173	medium
 𫢬	láo	人	9	待考	unihan;待考	low
-𫢭	wěi	人	9	待考	unihan;待考	low
+𫢭	wěi	人	9	安也（方言:768）	unihan;方言:768	medium
 𫢸	dàn	人	10	sincere	unihan	low
 𫢹	chòng	人	10	待考	unihan;待考	low
-𫢺	cān	人	10	待考	unihan;待考	low
+𫢺	cān	人	10	好皃（说文解字:4983）；防也（方言:1213）	unihan;说文解字:4983;方言:1213	high
 𫣉	lán	人	12	待考	unihan;待考	low
 𫣊	ài	人	12	like	unihan	low
 𫣛	qiān	人	14	待考	unihan;待考	low
@@ -45515,7 +45515,7 @@
 𫧮		卜	9	待考	unihan;待考	low
 𫧯	xiè	卜	9	used in old names; phonetic seol used in Korean names	unihan	low
 𫧿	dú	卩	15	待考	unihan;待考	low
-𫨆	xiá	厂	8	待考	unihan;待考	low
+𫨆	xiá	厂	8	□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫩕	hōng	口	6	待考	unihan;待考	low
 𫩖		口	6	phonetic	unihan	low
 𫩚	gāng	口	7	待考	unihan;待考	low
@@ -45543,7 +45543,7 @@
 𫪚	zàn	口	11	to blink	unihan	low
 𫪢		口	11	to turn, skip, shake	unihan	low
 𫪧	jiāo	口	11	待考	unihan;待考	low
-𫪪	zhì	口	11	待考	unihan;待考	low
+𫪪	zhì	口	11	野人言之（说文解字:legacy）	unihan;说文解字:legacy	low
 𫪱		口	12	to wave away	unihan	low
 𫪺	tì	口	12	(same as 嚏) to sneeze; a running at the nose	unihan	low
 𫪽	jìn	口	12	待考	unihan;待考	low
@@ -45579,7 +45579,7 @@
 𫭢	lǔn	土	7	待考	unihan;待考	low
 𫭨	fá	土	8	待考	unihan;待考	low
 𫭪	qiāo	土	9	stony	unihan	low
-𫭮	cè	土	9	待考	unihan;待考	low
+𫭮	cè	土	9	遏遮也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫭯	xún	土	9	待考	unihan;待考	low
 𫭲	yán	土	10	待考	unihan;待考	low
 𫭼	láo	土	10	待考	unihan;待考	low
@@ -45588,30 +45588,30 @@
 𫮜	yín	土	14	(ancient form of 垠) a bank; a boundary	unihan	low
 𫮬	jiàng	土	15	a prop, support	unihan	low
 𫯒	nóng	夕	12	待考	unihan;待考	low
-𫯥	huò	大	9	待考	unihan;待考	low
+𫯥	huò	大	9	空大也（说文解字:6573）	unihan;说文解字:6573	high
 𫯶	yūn	大	14	deep and broad (expanse of water); abyss	unihan	low
-𫰂	duǒ	大	19	待考	unihan;待考	low
-𫰍	wéi	女	7	待考	unihan;待考	low
+𫰂	duǒ	大	19	富奲奲皃（说文解字:6621）；大也（广雅:47）	unihan;说文解字:6621;广雅:47	high
+𫰍	wéi	女	7	不說皃（说文解字:8270）	unihan;说文解字:8270	high
 𫰛	xíng	女	8	beautiful woman	unihan	low
 𫰠		女	9	待考	unihan;待考	low
 𫰡	huà	女	9	beautiful; used in girls' names	unihan	low
-𫰢	huì	女	9	待考	unihan;待考	low
+𫰢	huì	女	9	女黑色也（说文解字:8293）	unihan;说文解字:8293	high
 𫰨	mái	女	9	crafty; artful	unihan	low
-𫰰	xiān	女	10	待考	unihan;待考	low
-𫰹	guī	女	11	待考	unihan;待考	low
+𫰰	xiān	女	10	敏疾也（说文解字:8208）	unihan;说文解字:8208	high
+𫰹	guī	女	11	媞也（说文解字:8189）；好也（广雅:47）	unihan;说文解字:8189;广雅:47	high
 𫱕	làn	女	13	to go beyond normal limit; excessive; out of control, to covet; greedy, to be impolite, used in girl's name	unihan	low
 𫱿	qiā	女	16	待考	unihan;待考	low
 𫲗	zàn	女	19	white color; no respect; imprudent; (Cant.) interesting, good	unihan	low
-𫲸	fēng	宀	7	待考	unihan;待考	low
+𫲸	fēng	宀	7	大屋也（说文解字:4548）；大也（广雅:47）	unihan;说文解字:4548;广雅:47	high
 𫳃	yā	宀	9	pretend to be delicate and beautiful, to hang or be hanged, to be in suspension; unfounded	unihan	low
 𫳗		宀	11	to trample; a pit	unihan	low
 𫵒		尢	16	待考	unihan;待考	low
 𫵘		尸	8	待考	unihan;待考	low
 𫵱		山	5	(Cant.) penis	unihan	low
-𫵵	yáng	山	6	待考	unihan;待考	low
+𫵵	yáng	山	6	崵山，在遼西（说文解字:5835）	unihan;说文解字:5835	high
 𫵶		山	7	待考	unihan;待考	low
 𫵷	lì	山	7	a mountain in Jiangxi Province; southeast of Jingde county	unihan	low
-𫵸	kēng	山	8	待考	unihan;待考	low
+𫵸	kēng	山	8	谷也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫶅		山	11	irregular outline of a range of hills	unihan	low
 𫶇	dié	山	12	towering; a tall mountain	unihan	low
 𫶊	lǎn	山	13	待考	unihan;待考	low
@@ -45620,18 +45620,18 @@
 𫷅	kūn	巾	9	drawers; trousers or pants	unihan	low
 𫷈	xū	巾	12	待考	unihan;待考	low
 𫷉	xiǎn	巾	12	curtain at front of carriage	unihan	low
-𫷌	lán	巾	13	待考	unihan;待考	low
-𫷬	lái	广	10	待考	unihan;待考	low
+𫷌	lán	巾	13	楚謂無緣衣也（说文解字:legacy）	unihan;说文解字:legacy	low
+𫷬	lái	广	10	舍也（广雅:114）	unihan;广雅:114	medium
 𫷮	yìn	广	10	shade; protect, shade, cover	unihan	low
 𫷷	xīn	广	12	to prepare horses and chariots for battle	unihan	low
 𫷹	lóu	广	12	building of two or more stories	unihan	low
-𫷾	yǐng	广	14	待考	unihan;待考	low
+𫷾	yǐng	广	14	安止也（说文解字:5925）	unihan;说文解字:5925	high
 𫸩	kōu	弓	7	nock at end of bow; stretch	unihan	low
 𫹮	yǔ	心	6	待考	unihan;待考	low
-𫹴	wěi	心	7	待考	unihan;待考	low
+𫹴	wěi	心	7	憾也（广雅:82）	unihan;广雅:82	medium
 𫹷		心	7	terrified, afraid	unihan	low
 𫹼	dōng	心	8	待考	unihan;待考	low
-𫹽	shāng	心	8	待考	unihan;待考	low
+𫹽	shāng	心	8	憂也（说文解字:6891）；忧也（广雅:47）	unihan;说文解字:6891;广雅:47	high
 𫺁	qiè	心	10	to think; to contemplate; to consider, to pant because of fear	unihan	low
 𫺂	qiè	心	9	待考	unihan;待考	low
 𫺆	huá	心	9	lavish; luxurious, wasteful	unihan	low
@@ -45673,13 +45673,13 @@
 𫾁	yǎn	手	14	待考	unihan;待考	low
 𫾃	sù	手	14	待考	unihan;待考	low
 𫾉		手	15	(same as 揮) to move; to shake; to wield; to direct, to arouse	unihan	low
-𫾲	lǐ	攴	11	待考	unihan;待考	low
+𫾲	lǐ	攴	11	數也（说文解字:legacy）	unihan;说文解字:legacy	low
 𫿗	shǔ	攴	16	待考	unihan;待考	low
 𬀥	huò	无	11	待考	unihan;待考	low
 𬀩	wěi	日	8	the bright shining of the sun	unihan	low
 𬀪	xiàn	日	8	sunlight	unihan	low
 𬀮	duì	日	9	luxuriant; exuberant; lush; flourishing	unihan	low
-𬀱	kǎi	日	10	待考	unihan;待考	low
+𬀱	kǎi	日	10	美也（广雅:47）；照也（方言:1401）	unihan;广雅:47;方言:1401	medium
 𬀷	shāng	日	11	to injure; to wound	unihan	low
 𬁠		曰	7	待考	unihan;待考	low
 𬁵	ōu	月	8	待考	unihan;待考	low
@@ -45691,14 +45691,14 @@
 𬂉	shèng	月	14	leftovers, residue, remains	unihan	low
 𬂠	mó	木	8	a beech tree	unihan	low
 𬂩	jiā	木	10	chopstick	unihan	low
-𬂮	shā	木	10	待考	unihan;待考	low
+𬂮	shā	木	10	似茱萸。出淮南（说文解字:3495）；萸也（广雅:223）	unihan;说文解字:3495;广雅:223	high
 𬂰	nóng	木	10	待考	unihan;待考	low
 𬃀	guī	木	12	zelkova tree	unihan	low
-𬃊	zhì	木	12	待考	unihan;待考	low
+𬃊	zhì	木	12	柎也（说文解字:3824）；椹也（广雅:127）	unihan;说文解字:3824;广雅:127	high
 𬃘	èr	木	13	jujube	unihan	low
 𬃦	jiān	木	13	待考	unihan;待考	low
 𬃫	xiǎn	木	13	Excentrodendron hsienmu	unihan	low
-𬃮	fèi	木	13	待考	unihan;待考	low
+𬃮	fèi	木	13	木也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬃲	lín	木	14	to bend (or lower) one's head; to bow (usually refer to submission or admission of a wrong doing)	unihan	low
 𬃳	yán	木	14	待考	unihan;待考	low
 𬄩	yǐn	木	16	shape wood by use of heat; tool for shaping bent wood	unihan	low
@@ -45706,15 +45706,15 @@
 𬅥	guā	欠	11	待考	unihan;待考	low
 𬅫	pēn	欠	13	spurt, blow out, puff out	unihan	low
 𬆛	nǎo	歹	13	to poison	unihan	low
-𬆦	jī	殳	11	待考	unihan;待考	low
+𬆦	jī	殳	11	相擊中也。如車相擊。故（说文解字:1953）	unihan;说文解字:1953	high
 𬆮	kòu	殳	15	chicks, fledglings	unihan	low
-𬆾	mào	毛	8	待考	unihan;待考	low
+𬆾	mào	毛	8	擇也（说文解字:5491）；视也（广雅:47）	unihan;说文解字:5491;广雅:47	high
 𬇃	jiàn	毛	14	待考	unihan;待考	low
 𬇄	bīn	毛	14	待考	unihan;待考	low
 𬇇	dié	毛	17	fine cotton cloth; fine woolen cloth	unihan	low
 𬇕	wàn	水	6	待考	unihan;待考	low
 𬇘	tuán	水	7	dewy	unihan	low
-𬇙	bèi	水	7	待考	unihan;待考	low
+𬇙	bèi	水	7	水。出樂浪鏤方，東入海（说文解字:7067）	unihan;说文解字:7067	high
 𬇰	mèn	水	10	filled with water; full of water, annoyed; vexed; depressed; bored, to make tea by boiling water and then put the lid on to cover it	unihan	low
 𬇹	guó	水	11	a river	unihan	low
 𬈁	tān	水	11	a rapid; a sand-bank; a foreshore	unihan	low
@@ -45723,23 +45723,23 @@
 𬈧	sè	水	14	astringent; harsh, rough; uneven	unihan	low
 𬈱	pō	水	14	待考	unihan;待考	low
 𬈾	huá	水	15	待考	unihan;待考	low
-𬉂	fèn	水	15	待考	unihan;待考	low
+𬉂	fèn	水	15	水浸也（说文解字:7320）；大出尾下（尔雅:986）	unihan;说文解字:7320;尔雅:986	high
 𬉇	shà	水	15	to overflow; to spread	unihan	low
 𬉋	wěi	水	15	待考	unihan;待考	low
-𬉠	lán	水	18	待考	unihan;待考	low
+𬉠	lán	水	18	潘也（说文解字:7342）	unihan;说文解字:7342	high
 𬉡		水	18	sap	unihan	low
 𬉧	hán	水	20	待考	unihan;待考	low
 𬉼	ǒu	火	8	great drought; heat	unihan	low
 𬊂	chǎo	火	9	to fry, sauté	unihan	low
 𬊈	xún	火	10	reheat food	unihan	low
 𬊉	dá	火	10	a foot-warmer	unihan	low
-𬊍	chóu	火	11	待考	unihan;待考	low
+𬊍	chóu	火	11	溥覆照也（说文解字:6490）	unihan;说文解字:6490	high
 𬊎	gòng	火	11	待考	unihan;待考	low
 𬊖	měi	火	11	(Cant.) to suck or chew without using the teeth	unihan	low
 𬊗	jiān	火	12	待考	unihan;待考	low
 𬊜		火	12	smoky or burning smell	unihan	low
 𬊤	chǎn	火	12	to make a fire; blaze	unihan	low
-𬊦	shǎn	火	12	待考	unihan;待考	low
+𬊦	shǎn	火	12	暫見也（说文解字:5474）；见也（广雅:69）	unihan;说文解字:5474;广雅:69	high
 𬊵	tǎng	火	14	待考	unihan;待考	low
 𬊶	làn	火	14	待考	unihan;待考	low
 𬊺	wēi	火	14	待考	unihan;待考	low
@@ -45747,11 +45747,11 @@
 𬋃	liàn	火	15	待考	unihan;待考	low
 𬋍	lài	火	17	fierce of fire, cruel; malicious, fire; flame	unihan	low
 𬌗	hé	牙	10	待考	unihan;待考	low
-𬌝	chú	牛	9	待考	unihan;待考	low
-𬌮	yào	犬	9	待考	unihan;待考	low
+𬌝	chú	牛	9	以芻莖養牛也（说文解字:761）	unihan;说文解字:761	high
+𬌮	yào	犬	9	□犬也（说文解字:6336）；狂也（广雅:82）	unihan;说文解字:6336;广雅:82	high
 𬌷	shān	犬	11	dogs wormed through a narrow place, to oppress cruelly; to injure heartlessly, dogs biting, dog's hair, legendary monster (looks like a dwarf), bark	unihan	low
 𬍙	zhǎn	玉	9	carved jade wine cup	unihan	low
-𬍛	lì	玉	9	待考	unihan;待考	low
+𬍛	lì	玉	9	玓瓅（说文解字:195）	unihan;说文解字:195	high
 𬍡	dàng	玉	11	yellow gold	unihan	low
 𬍤	xún	玉	10	待考	unihan;待考	low
 𬎆	yíng	玉	14	used in people's names	unihan	low
@@ -45765,28 +45765,28 @@
 𬏷	fèn	疒	14	sick; depress and melancholy, swelling, heat rashes; heat spots; prickly heat	unihan	low
 𬐚	hǎi	皿	10	a wine-jar	unihan	low
 𬐠	yáng	皿	12	待考	unihan;待考	low
-𬑆	gùn	目	9	待考	unihan;待考	low
+𬑆	gùn	目	9	目大也（说文解字:2106）	unihan;说文解字:2106	high
 𬑇	chàng	目	9	待考	unihan;待考	low
 𬑍	chǒu	目	10	to see; to look at; to gaze	unihan	low
 𬑏	yǐng	目	10	to look straight forward, to look, eyesight blurred; not clear	unihan	low
 𬑒	kōu	目	11	(same as 眗) hollow-eyed	unihan	low
 𬑓	yè	目	11	待考	unihan;待考	low
 𬑔	zhòng	目	11	multitude, crowd; masses, public	unihan	low
-𬑕	hùn	目	11	待考	unihan;待考	low
+𬑕	hùn	目	11	大目出也（说文解字:2104）	unihan;说文解字:2104	high
 𬑗	xián	目	12	spy, peep; cornea	unihan	low
 𬑙	mài	目	13	待考	unihan;待考	low
 𬑡	chǒu	目	15	to see; to look at; to gaze	unihan	low
 𬑧	mián	目	16	待考	unihan;待考	low
 𬒆	yè	石	10	待考	unihan;待考	low
 𬒇	làn	石	10	待考	unihan;待考	low
-𬒈	què	石	10	待考	unihan;待考	low
+𬒈	què	石	10	石（说文解字:6000）	unihan;说文解字:6000	high
 𬒍	yǔn	石	12	to fall from or into	unihan	low
 𬒎	kēng	石	12	simple and crude (same as 硜) the sound of pebbles or stones knocking together, obstinate; determined; resolute	unihan	low
 𬒔	gěng	石	13	place name in Guangdong; (Cant.) for something hard or bulging to press against the body and cause it discomfort	unihan	low
 𬒕	sù	石	13	black colored grindstone or whetstone	unihan	low
 𬒗	lán	石	14	待考	unihan;待考	low
 𬒘	xìn	石	14	arsenic (element 33, As)	unihan	low
-𬓠	jǐ	禾	7	待考	unihan;待考	low
+𬓠	jǐ	禾	7	禾穖也（说文解字:4394）	unihan;说文解字:4394	high
 𬓫	qiū	禾	12	autumn, fall; year	unihan	low
 𬓱	bèn	禾	14	待考	unihan;待考	low
 𬓵		禾	15	over-ripe, over-cooked, worn out	unihan	low
@@ -45795,17 +45795,17 @@
 𬔂		禾	19	(Cant.) exclamation in calling a person	unihan	low
 𬔯	ōu	竹	10	待考	unihan;待考	low
 𬕂	lǒng	竹	13	the name of bamboo hat	unihan	low
-𬕄	shī	竹	13	待考	unihan;待考	low
+𬕄	shī	竹	13	竹器也。可以取粗去細（说文解字:2905）	unihan;说文解字:2905	high
 𬕊	jiàn	竹	13	(non-classical form) to observe; to watch; to examine	unihan	low
 𬕛	kū	竹	15	a thin and long strip of bamboo for making baskets, etc.; thin (bamboo) laths, name of a variety of bamboo, (corrupted form of 簬) used for arrows	unihan	low
 𬕦	ōu	竹	15	a cradle	unihan	low
 𬕬	lǐng	竹	17	待考	unihan;待考	low
-𬖃	zuǎn	竹	22	待考	unihan;待考	low
+𬖃	zuǎn	竹	22	竹器也（说文解字:2926）	unihan;说文解字:2926	high
 𬖑	xiàn	米	10	待考	unihan;待考	low
 𬖖	chōu	米	11	待考	unihan;待考	low
-𬖘	shì	米	11	待考	unihan;待考	low
+𬖘	shì	米	11	潰米也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬖠	lǒu	米	13	to rob; to loot; to plunder	unihan	low
-𬖮	xiàn	米	16	待考	unihan;待考	low
+𬖮	xiàn	米	16	饘也（广雅:127）	unihan;广雅:127	medium
 𬘃		糸	20	disorder; confused mass	unihan	low
 𬘓	xún		6	a cord	unihan	low
 𬘔	miè		7	待考	unihan;待考	low
@@ -45819,12 +45819,12 @@
 𬘝	zhěn		8	turns or twist; a switch	unihan	low
 𬘞	diǎo		8	待考	unihan;待考	low
 𬘟	xiàn		9	待考	unihan;待考	low
-𬘠	gǎi		9	待考	unihan;待考	low
+𬘠	gǎi		9	彈彄也（说文解字:8681）；韘也（广雅:127）	unihan;说文解字:8681;广雅:127	high
 𬘡	yīn		9	matting; coverlet; cloudy	unihan	low
 𬘢	kuàng		9	fine silks; floss	unihan	low
 𬘤	lǚ		9	a silk gauze	unihan	low
-𬘥	quán		9	待考	unihan;待考	low
-𬘦	pài		9	待考	unihan;待考	low
+𬘥	quán		9	細布也（说文解字:8702）	unihan;说文解字:8702	high
+𬘦	pài		9	散絲也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬘧	jì		9	待考	unihan;待考	low
 𬘨	zhī		10	待考	unihan;待考	low
 𬘩	tīng		9	silk braided cord	unihan	low
@@ -45834,13 +45834,13 @@
 𬘭	chēn		11	to stop; adjusted, in order	unihan	low
 𬘮	mì		11	ropes; cords; cables	unihan	low
 𬘯	zhǔn		11	待考	unihan;待考	low
-𬘰	ruǎn		12	待考	unihan;待考	low
+𬘰	ruǎn		12	衣戚也（说文解字:8641）；缩也（广雅:69）	unihan;说文解字:8641;广雅:69	high
 𬘱	yāo		12	a pleat; fold, a piece of string; ribbon used to tie clothes, a rope; a line; a cord	unihan	low
 𬘲	zhǎ		12	cotton and silk to be laid and attached each other	unihan	low
 𬘳	xū		12	待考	unihan;待考	low
 𬘴			12	(same as 鞦) a swing; (same as 緧) a crupper; traces	unihan	low
 𬘵	gēng		12	a rope	unihan	low
-𬘶	qiū		12	待考	unihan;待考	low
+𬘶	qiū		12	馬紂也（说文解字:8670）	unihan;说文解字:8670	high
 𬘷	cuō		13	to twist	unihan	low
 𬘸	nì		12	待考	unihan;待考	low
 𬘺	tào		13	band	unihan	low
@@ -45853,41 +45853,41 @@
 𬙃	qiǎn		15	待考	unihan;待考	low
 𬙅	zhǔ		14	待考	unihan;待考	low
 𬙆	fān		15	to interpret; to flap, flutter in the wind	unihan	low
-𬙇	rán		15	待考	unihan;待考	low
+𬙇	rán		15	絲勞也（说文解字:8515）	unihan;说文解字:8515	high
 𬙈	lín		15	待考	unihan;待考	low
-𬙉	dàn		16	待考	unihan;待考	low
+𬙉	dàn		16	襌也（方言:331）	unihan;方言:331	medium
 𬙊	mò		17	cord	unihan	low
 𬙋	xiāng		20	belt	unihan	low
 𬙎	lú	缶	11	earthen stand for wine jug	unihan	low
-𬙝	bì	网	11	待考	unihan;待考	low
+𬙝	bì	网	11	率也（广雅:116）	unihan;广雅:116	medium
 𬙭	wěi	羊	10	to chase each other (of sheep or goats)	unihan	low
 𬚄	sù	羽	14	birds flying, sound of the flying wings	unihan	low
 𬛸	niē	臼	9	to fill up; hole	unihan	low
 𬛹	dàng	臼	9	to pound (grain) in order to remove the husk	unihan	low
 𬛼	yú	臼	16	envy; hate, dislike; resentment	unihan	low
 𬜔	dá	舟	12	待考	unihan;待考	low
-𬜥	lán	艸	7	待考	unihan;待考	low
-𬜧	fà	艸	8	待考	unihan;待考	low
+𬜥	lán	艸	7	艸得風皃（说文解字:544）	unihan;说文解字:544	high
+𬜧	fà	艸	8	廗也（广雅:127）	unihan;广雅:127	medium
 𬜨	huì	艸	9	dirty, unclean; immoral, obscene	unihan	low
 𬜬	màn	艸	9	待考	unihan;待考	low
 𬜯	liǎng	艸	11	name of a variety of grass	unihan	low
 𬜸	huái	艸	10	待考	unihan;待考	low
-𬜾	xián	艸	11	待考	unihan;待考	low
+𬜾	xián	艸	11	牢也（广雅:47）	unihan;广雅:47	medium
 𬜿	guó	艸	11	待考	unihan;待考	low
 𬝁	yú	艸	11	name of a variety of grass; perilla ocimoides, whose seeds are a bird feed	unihan	low
 𬝃	láo	艸	11	待考	unihan;待考	low
 𬝊	sī	艸	11	待考	unihan;待考	low
 𬝋	jié	艸	11	待考	unihan;待考	low
 𬝠	zéi	艸	13	待考	unihan;待考	low
-𬝯	pín	艸	13	待考	unihan;待考	low
+𬝯	pín	艸	13	大蓱也（说文解字:285）	unihan;说文解字:285	high
 𬝴	rán	艸	14	name of a variety of grass	unihan	low
 𬞋	jiàn	艸	14	待考	unihan;待考	low
 𬞕	lán	艸	16	orchid; elegant, graceful	unihan	low
-𬞘	tuī	艸	15	待考	unihan;待考	low
+𬞘	tuī	艸	15	牛蘈（尔雅:1125）	unihan;尔雅:1125	medium
 𬞟	pín	艸	16	apple	unihan	low
 𬞣	sēn	艸	16	待考	unihan;待考	low
-𬞫	làn	艸	16	待考	unihan;待考	low
-𬟁	yì	艸	18	待考	unihan;待考	low
+𬞫	làn	艸	16	瓜菹也（说文解字:598）	unihan;说文解字:598	high
+𬟁	yì	艸	18	绶（尔雅:1035）	unihan;尔雅:1035	medium
 𬟪	xì	虍	12	待考	unihan;待考	low
 𬟺	cóng	虫	10	待考	unihan;待考	low
 𬟽	dōng	虫	11	rainbow	unihan	low
@@ -45897,7 +45897,7 @@
 𬠐	sǐ	虫	14	待考	unihan;待考	low
 𬠠	zéi	虫	16	paddy-destroying grub	unihan	low
 𬠷	tuó	虫	20	待考	unihan;待考	low
-𬡇	niǎo	衣	9	待考	unihan;待考	low
+𬡇	niǎo	衣	9	以組帶馬也（说文解字:5347）	unihan;说文解字:5347	high
 𬡍	diāo	衣	10	待考	unihan;待考	low
 𬡎	zhòu	衣	10	待考	unihan;待考	low
 𬡒	jiá	衣	11	lined garment	unihan	low
@@ -45909,24 +45909,24 @@
 𬡻	chǎn	襾	18	to hull rice roughly (to make a rush pounding of the rice); coarse rice, to grind (grains, millet, etc.)	unihan	low
 𬢇	hā		6	待考	unihan;待考	low
 𬢈	dòng		9	待考	unihan;待考	low
-𬢉	cī		9	待考	unihan;待考	low
+𬢉	cī		9	□覰，闚觀也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬢊	sì		9	peek	unihan	low
 𬢋	tiào		10	mission	unihan	low
 𬢌	zhì		11	待考	unihan;待考	low
 𬢎	dǔ		12	see, gaze at, witness	unihan	low
-𬢏	dān		13	待考	unihan;待考	low
+𬢏	dān		13	内視也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬢐	qì		13	to see; to look at, to examine, to spy upon, to wait upon	unihan	low
 𬢑	yǐng		12	to see; to look at, to examine	unihan	low
-𬢒	míng		14	待考	unihan;待考	low
+𬢒	míng		14	小見也（说文解字:5468）	unihan;说文解字:5468	high
 𬢔	dēng		16	待考	unihan;待考	low
 𬢕		角	12	a cup	unihan	low
 𬢪	zhōu	言	14	deceive, cheat; hurried, bustling	unihan	low
-𬢯	yīng	言	15	待考	unihan;待考	low
-𬢳	cān	言	15	待考	unihan;待考	low
+𬢯	yīng	言	15	聲也。从言賏聲（说文解字:1475）；鸣也（广雅:103）	unihan;说文解字:1475;广雅:103	high
+𬢳	cān	言	15	相怒使也（说文解字:1604）	unihan;说文解字:1604	high
 𬢿		言	16	to mutter	unihan	low
 𬣀	wèi	言	17	to exaggerate; incredible	unihan	low
 𬣙	xū		5	boast, exaggerate; great, broad	unihan	low
-𬣚	kǒu		5	待考	unihan;待考	low
+𬣚	kǒu		5	扣也。如求婦先□叕之（说文解字:legacy）	unihan;说文解字:legacy	low
 𬣛	zhì		6	do not know, to know nothing about, quickly; fast, sharp; keen	unihan	low
 𬣜	hào		6	(interchangeable 耗) news; tidings; report; information; message	unihan	low
 𬣝	jùn		6	(Cant.) to fool, deceive, hoodwink	unihan	low
@@ -45947,31 +45947,31 @@
 𬣭	dǎng		8	待考	unihan;待考	low
 𬣮	míng		8	待考	unihan;待考	low
 𬣯	rén		8	to think of; to remember (someone), to read out aloud, loquacious, guttural sound, noise; uproar; turmoil	unihan	low
-𬣰	huì		8	待考	unihan;待考	low
-𬣱	chóu		8	待考	unihan;待考	low
+𬣰	huì		8	膽气滿（说文解字:1624）	unihan;说文解字:1624	high
+𬣱	chóu		8	譸也（说文解字:1614）	unihan;说文解字:1614	high
 𬣲	bìng		8	待考	unihan;待考	low
 𬣳	hěn		8	difficulty in speaking; wrangling	unihan	low
 𬣶	zhà		9	(Cant.) 𧧝𧨊, to bar the way, obstruct	unihan	low
-𬣷	sù		9	待考	unihan;待考	low
+𬣷	sù		9	餔旋促也（说文解字:1535）；檄也（广雅:82）	unihan;说文解字:1535;广雅:82	high
 𬣸	hàn		9	loquacity, boasting; hyperbole, to talk harshly; to shout angrily	unihan	low
 𬣹	cù		9	urgently; hastily; hurriedly, a hasty speech	unihan	low
 𬣻	tìng		8	待考	unihan;待考	low
 𬣼	lǎng		9	待考	unihan;待考	low
-𬣽	lián		9	待考	unihan;待考	low
-𬣾	zhā		10	待考	unihan;待考	low
+𬣽	lián		9	謰謱也（说文解字:1601）；謱也（广雅:103）	unihan;说文解字:1601;广雅:103	high
+𬣾	zhā		10	大（说文解字:1590）	unihan;说文解字:1590	high
 𬣿	láo		9	sound, noisy; full of confused noises; clamorous	unihan	low
 𬤀	xià		10	to intimidate	unihan	low
 𬤁	táo		10	baby talk, to pray, to felicitate	unihan	low
 𬤂	tàn		10	(Cant.) to fool, trick, cheat	unihan	low
-𬤄	càn		10	待考	unihan;待考	low
+𬤄	càn		10	相怒使也（说文解字:1604）	unihan;说文解字:1604	high
 𬤅	jí		10	待考	unihan;待考	low
 𬤆	gùn		10	待考	unihan;待考	low
-𬤇	yīn		11	待考	unihan;待考	low
+𬤇	yīn		11	敬也（尔雅:118）	unihan;尔雅:118	medium
 𬤉	huì		11	to suspend; to interrupt, to become aware; to realize	unihan	low
 𬤊	shì		11	to examine; to consider; honest	unihan	low
 𬤋	còng		11	待考	unihan;待考	low
 𬤌	chā		11	loquacious, to break into a conversation, an irrelevant episode	unihan	low
-𬤍	huáng		11	待考	unihan;待考	low
+𬤍	huáng		11	音也（方言:1089）	unihan;方言:1089	medium
 𬤎	xuān		11	noisy, uproarious; forget	unihan	low
 𬤏	duó		10	待考	unihan;待考	low
 𬤐	gē		12	song; sing, chant; praise	unihan	low
@@ -45992,11 +45992,11 @@
 𬤡	ào		14	expression; sentence, speech, to tell; to inform; to accuse; to report	unihan	low
 𬤢	zǔn		14	to talk, converse	unihan	low
 𬤣	duì		14	dislike	unihan	low
-𬤤	zēng		14	待考	unihan;待考	low
+𬤤	zēng		14	加也（说文解字:1640）	unihan;说文解字:1640	high
 𬤥	zhuàn		14	to eulogize; to compose, write	unihan	low
-𬤦	yí		14	待考	unihan;待考	low
+𬤦	yí		14	怒也（广雅:59）	unihan;广雅:59	medium
 𬤨	zào		15	clamor, noise, din; slander	unihan	low
-𬤩	ài		16	待考	unihan;待考	low
+𬤩	ài		16	騃也（说文解字:1606）；调也（广雅:82）	unihan;说文解字:1606;广雅:82	high
 𬤪	tà		15	to speak recklessly or without forethought; a wild talk, use words to investigate	unihan	low
 𬤫	háo		16	to shout, roar, terrify; swiftly	unihan	low
 𬤬	tuān		16	uncertain	unihan	low
@@ -46004,13 +46004,13 @@
 𬤮	zàn		18	praise, commend, eulogize	unihan	low
 𬤯	jiǎn		19	待考	unihan;待考	low
 𬤰	huān		19	cheer; noise, noisy	unihan	low
-𬤱	tuí		20	待考	unihan;待考	low
+𬤱	tuí		20	譟也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬥄	zhé	豕	17	good, fine pig; an ancient term for pigs used in Liangzhou	unihan	low
 𬥈	mào	豸	13	(ancient form of 貌) facial appearance, manner; bearing	unihan	low
 𬥳	chuàng		8	待考	unihan;待考	low
 𬥴	hān		9	待考	unihan;待考	low
 𬥵	yì		9	(same as 貤) to change hands; to shift, a series, steps; grades, to promote; to reward; ennobled; to bestow, to extend; to prolong	unihan	low
-𬥶	bì		9	待考	unihan;待考	low
+𬥶	bì		9	迻予也（说文解字:3941）；益也（广雅:47）	unihan;说文解字:3941;广雅:47	high
 𬥷	zhèng		10	(Cant.) to owe	unihan	low
 𬥸	chuàn		11	待考	unihan;待考	low
 𬥺	yǎn		13	corresponding; equivalent, appropriate, to compare the length of two articles	unihan	low
@@ -46024,7 +46024,7 @@
 𬦠		足	9	to step, trample	unihan	low
 𬦣	lì	足	11	待考	unihan;待考	low
 𬦥	bèi	足	11	walk slowly because of the wrong position of the feet, (same as 狽) a kind of wolf with shorter forelegs, lame; crippled	unihan	low
-𬦧	lún	足	11	待考	unihan;待考	low
+𬦧	lún	足	11	行也（广雅:47）	unihan;广雅:47	medium
 𬦩	zǒu	足	12	待考	unihan;待考	low
 𬦫	duò	足	12	待考	unihan;待考	low
 𬦯	xié	足	13	待考	unihan;待考	low
@@ -46044,9 +46044,9 @@
 𬨁	máo		8	待考	unihan;待考	low
 𬨂	qí		8	axle-tip	unihan	low
 𬨄	yǎng		9	待考	unihan;待考	low
-𬨅	niǎn		9	待考	unihan;待考	low
+𬨅	niǎn		9	轢也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬨆	gǒng		10	rim of a wheel; felly; felloe, (or a wheel) to run over, to oppress, the shafts of a cart or carriage	unihan	low
-𬨇	kǎi		10	待考	unihan;待考	low
+𬨇	kǎi		10	平也（广雅:103）	unihan;广雅:103	medium
 𬨈	wǎn		11	mourn; pull; draw	unihan	low
 𬨉	tián		11	sound of moving carriages	unihan	low
 𬨋	zàng		11	待考	unihan;待考	low
@@ -46061,9 +46061,9 @@
 𬨔	pì		17	vehicles and garments (commonly used in feudal times to reward vassals), covering on the crossbar at the ends of carriage poles, crank axle of a shade	unihan	low
 𬩎	huò	辵	14	待考	unihan;待考	low
 𬩽	xún	邑	9	county in Shandong province	unihan	low
-𬩾	lái	邑	10	待考	unihan;待考	low
-𬪍	mào	邑	12	待考	unihan;待考	low
-𬪧	yù	酉	11	待考	unihan;待考	low
+𬩾	lái	邑	10	谋伐许也（春秋左传:173）	unihan;春秋左传:173	medium
+𬪍	mào	邑	12	會稽縣（说文解字:4098）	unihan;说文解字:4098	high
+𬪧	yù	酉	11	私宴□也（说文解字:9798）	unihan;说文解字:9798	high
 𬪨	zhǎn	酉	12	wine cup; muddy wine	unihan	low
 𬪩	nóng	酉	13	strong wine; dense, thick	unihan	low
 𬪺	guàng	釆	10	待考	unihan;待考	low
@@ -46074,15 +46074,15 @@
 𬬩	yì		8	待考	unihan;待考	low
 𬬪	kòu		8	button; buckle, clasp; engrave	unihan	low
 𬬫	pī		9	an ancient type of arrow	unihan	low
-𬬬	wéi		9	待考	unihan;待考	low
+𬬬	wéi		9	臿也（广雅:127）；梩也（方言:436）	unihan;广雅:127;方言:436	medium
 𬬭	lún		9	待考	unihan;待考	low
 𬬮	chǎng		9	sharp; a keen edge; sharp point	unihan	low
 𬬯	rén		9	待考	unihan;待考	low
 𬬰	qiāng		9	rifle, small arms, hand gun	unihan	low
 𬬱	jīn		9	hew, chop, smooth	unihan	low
 𬬲	zhāo		9	a farmer's hoeing fork	unihan	low
-𬬳	qí		9	待考	unihan;待考	low
-𬬵	chén		9	待考	unihan;待考	low
+𬬳	qí		9	利也（说文解字:legacy）	unihan;说文解字:legacy	low
+𬬵	chén		9	臿屬（说文解字:9299）	unihan;说文解字:9299	high
 𬬷	shí		10	待考	unihan;待考	low
 𬬸	shù		10	needle	unihan	low
 𬬹	shén		10	待考	unihan;待考	low
@@ -46091,12 +46091,12 @@
 𬬼			10	待考	unihan;待考	low
 𬬽	zuó		10	待考	unihan;待考	low
 𬬾	níng		10	待考	unihan;待考	low
-𬬿	zhāo		10	待考	unihan;待考	low
+𬬿	zhāo		10	大□也（说文解字:9312）；鎌也（广雅:127）	unihan;说文解字:9312;广雅:127	high
 𬭀	sì		10	待考	unihan;待考	low
 𬭁	mǔ		10	待考	unihan;待考	low
 𬭂	hóng		10	待考	unihan;待考	low
 𬭃	pī		11	待考	unihan;待考	low
-𬭅	xiàng		11	待考	unihan;待考	low
+𬭅	xiàng		11	铃也（广雅:127）	unihan;广雅:127	medium
 𬭆	duǒ		11	short; incomplete; deficient; (same as 剁) to chop; to mince; to hash	unihan	low
 𬭇	guó		11	待考	unihan;待考	low
 𬭈	chá		11	an ornament at the end of a belt used in ancient times	unihan	low
@@ -46105,13 +46105,13 @@
 𬭌	huá		12	sword	unihan	low
 𬭍	hàn		12	solder, weld; leg armor, greaves	unihan	low
 𬭎	hóng		12	state in today's Hubei province	unihan	low
-𬭏	yáng		12	待考	unihan;待考	low
+𬭏	yáng		12	馬頭飾也（说文解字:9377）	unihan;说文解字:9377	high
 𬭑	zì		13	待考	unihan;待考	low
-𬭓	tiǎn		13	待考	unihan;待考	low
+𬭓	tiǎn		13	朝鮮謂釜曰錪（说文解字:9257）；重也（广雅:69）	unihan;说文解字:9257;广雅:69	high
 𬭔	chuò		13	待考	unihan;待考	low
-𬭕	diāo		13	待考	unihan;待考	low
+𬭕	diāo		13	鈍也（说文解字:9408）；钝也（广雅:69）	unihan;说文解字:9408;广雅:69	high
 𬭖	péng		13	待考	unihan;待考	low
-𬭗	nèi		13	待考	unihan;待考	low
+𬭗	nèi		13	側意（说文解字:9411）	unihan;说文解字:9411	high
 𬭙			13	待考	unihan;待考	low
 𬭚	chún		13	instrument	unihan	low
 𬭛	bō		13	待考	unihan;待考	low
@@ -46120,7 +46120,7 @@
 𬭞	dā		14	待考	unihan;待考	low
 𬭟	còu		14	待考	unihan;待考	low
 𬭠	chǎ		14	cymbals	unihan	low
-𬭡	zhāo		13	待考	unihan;待考	low
+𬭡	zhāo		13	锥也（广雅:127）	unihan;广雅:127	medium
 𬭢	guì		14	a cupboard; a press; a wardrobe shop-counter	unihan	low
 𬭣	xiàn		14	metal wire	unihan	low
 𬭤	hóu		14	arrow	unihan	low
@@ -46130,10 +46130,10 @@
 𬭩	wēng		15	待考	unihan;待考	low
 𬭪	xiá		15	the linch-pin of a wheel to govern or control the noise of a barrow	unihan	low
 𬭫	zhǎn		15	待考	unihan;待考	low
-𬭬	huì		16	待考	unihan;待考	low
+𬭬	huì		16	鼎也（说文解字:9267）；鼎也（广雅:127）	unihan;说文解字:9267;广雅:127	high
 𬭭	qī		16	axe	unihan	low
 𬭯	piě		16	(same as 鐅) the blade or edge of a spade, an open-lidded shallow pan used to boil salt	unihan	low
-𬭰	yí		16	待考	unihan;待考	low
+𬭰	yí		16	防也（广雅:127）；胡也（方言:722）	unihan;广雅:127;方言:722	medium
 𬭲	suǒ		16	a lock, padlock; shackles, chains	unihan	low
 𬭳	xǐ		17	待考	unihan;待考	low
 𬭴	jié		17	a kind of sickle, chemical element; old translation of (鎳); Nickel Ni, to carve	unihan	low
@@ -46145,14 +46145,14 @@
 𬭻	jiǎo		18	to cut with shears	unihan	low
 𬭼	suì		17	lens	unihan	low
 𬭽	bì		18	待考	unihan;待考	low
-𬭿	jī		20	待考	unihan;待考	low
+𬭿	jī		20	牢也（广雅:47）；坚也（方言:137）	unihan;广雅:47;方言:137	medium
 𬮀			20	待考	unihan;待考	low
-𬮁	bó		21	待考	unihan;待考	low
+𬮁	bó		21	大鐘，湻于之屬，所以應鐘磬也。堵以二，金樂則鼓鏄應之（说文解字:9340）；铃也（广雅:127）	unihan;说文解字:9340;广雅:127	high
 𬮃	zuǎn		25	待考	unihan;待考	low
 𬮄	jiào	長	13	待考	unihan;待考	low
 𬮘	huò		5	待考	unihan;待考	low
-𬮟	lìn		7	待考	unihan;待考	low
-𬮠	xiǎ		8	待考	unihan;待考	low
+𬮟	lìn		7	火皃（说文解字:6405）	unihan;说文解字:6405	high
+𬮠	xiǎ		8	大開也（说文解字:7720）；开也（广雅:69）	unihan;说文解字:7720;广雅:69	high
 𬮡	mǎ		8	待考	unihan;待考	low
 𬮢	hòng		9	boisterous; clamor, noise	unihan	low
 𬮣	kuāng		9	the frame of a door or window fixed in a wall	unihan	low
@@ -46163,16 +46163,16 @@
 𬮪	shā		10	待考	unihan;待考	low
 𬮭	kuī		11	flash; flashing; steal look	unihan	low
 𬮯	què		11	待考	unihan;待考	low
-𬮰	ē		11	待考	unihan;待考	low
+𬮰	ē		11	門傾也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬮱	yīn		12	curved, bent; a curved wall	unihan	low
-𬮲	yǎo		12	待考	unihan;待考	low
+𬮲	yǎo		12	遮也（广雅:59）	unihan;广雅:59	medium
 𬮳	bǎn		12	boss, the owner, person in charge	unihan	low
 𬮴	àn		12	close, shut; dark, dismal	unihan	low
 𬮵	xiàn		12	待考	unihan;待考	low
 𬮹	dēng		15	待考	unihan;待考	low
 𬮺	mà	阜	6	to increase; to profit; to augment, artful; clever; skillful, chips (in gambling, etc.), a number (for identification), abundant; rich; exuberant; flourishing; prosperous	unihan	low
 𬮻	wù	阜	7	entrenchment, bank, low wall	unihan	low
-𬮿	gài	阜	9	待考	unihan;待考	low
+𬮿	gài	阜	9	长也（广雅:59）；立也（方言:625）	unihan;广雅:59;方言:625	medium
 𬯀	jī	阜	9	to rise up; a rainbow; to fall	unihan	low
 𬯅	xiá	阜	11	narrow	unihan	low
 𬯎	tuí	阜	12	to fall in ruins; to collapse	unihan	low
@@ -46183,33 +46183,33 @@
 𬰥	liǎng	革	16	(same as 緉) a unit to count shoes in ancient times; a pair	unihan	low
 𬰱	jiān		7	待考	unihan;待考	low
 𬰳	dié		9	a metal ornament on some kind of belt (clothing of the Northern barbarians)	unihan	low
-𬰶	suì		16	待考	unihan;待考	low
+𬰶	suì		16	櫜紐也（说文解字:3372）	unihan;说文解字:3372	high
 𬰷	chān		17	a shield; a screen, (same as 襜) the low front of a robe, gown, etc., a short coat that have no lining, a small mud guard, or fender, a leather garment worn during sacrificial rituals in ancient times	unihan	low
 𬰸	yù		20	待考	unihan;待考	low
 𬰺	yè	音	14	待考	unihan;待考	low
 𬱓	qiú		8	cheekbone	unihan	low
-𬱔	yòu		10	待考	unihan;待考	low
-𬱕	mò		10	待考	unihan;待考	low
+𬱔	yòu		10	顫也（说文解字:legacy）	unihan;说文解字:legacy	low
+𬱕	mò		10	内頭水中也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬱖	dí		11	good and beautiful	unihan	low
 𬱗	dān		11	(Cant.) to raise the head	unihan	low
 𬱙	pàn		11	Zhou dynasty school; disperse; fall apart	unihan	low
-𬱛	zhuàn		12	待考	unihan;待考	low
-𬱜	lèi		12	待考	unihan;待考	low
+𬱛	zhuàn		12	選具也（说文解字:legacy）	unihan;说文解字:legacy	low
+𬱜	lèi		12	頭不正也（说文解字:5646）	unihan;说文解字:5646	high
 𬱝	gěn		12	待考	unihan;待考	low
 𬱟	wěi		12	quiet	unihan	low
-𬱠	guā		12	待考	unihan;待考	low
+𬱠	guā		12	短面也（说文解字:5618）	unihan;说文解字:5618	high
 𬱢	wèn		12	待考	unihan;待考	low
 𬱣	cén		13	ugly, to bend (or lower) of one's head	unihan	low
 𬱥	hōng		13	待考	unihan;待考	low
 𬱦	qī		14	ugly; physical or moral deformity; the mask worn by an exorcist	unihan	low
 𬱪	yí		14	待考	unihan;待考	low
-𬱫	dìng		14	待考	unihan;待考	low
+𬱫	dìng		14	题也（尔雅:394）	unihan;尔雅:394	medium
 𬱬	sǎn		14	to shake one's head	unihan	low
 𬱭	pò		15	待考	unihan;待考	low
 𬱮	āo		15	sunken eyes, a hollow	unihan	low
 𬱯	shǒu		15	the eldest son, to give birth to the first child	unihan	low
 𬱰	pī		16	short hair and beard	unihan	low
-𬱱	zhǎn		18	待考	unihan;待考	low
+𬱱	zhǎn		18	倨視人也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬱳	yù		23	beg, appeal for help	unihan	low
 𬱵	wěi		8	待考	unihan;待考	low
 𬱷	xuè		8	breeze; light wind, sound of the wind	unihan	low
@@ -46218,7 +46218,7 @@
 𬱽	xuàn		11	whirlwind	unihan	low
 𬱿	guó		12	hot air; hot vapor, wind of the heat	unihan	low
 𬲀	hū		12	the sound of wind, a gale; a typhoon	unihan	low
-𬲅	liáo		16	待考	unihan;待考	low
+𬲅	liáo		16	风也（广雅:82）	unihan;广雅:82	medium
 𬲆	yù		16	待考	unihan;待考	low
 𬲕	jiǎn	食	17	tasteless; without enough salt; insipid; dull; not interesting, to taste food before royalty partook	unihan	low
 𬲜	chēng	食	20	to eat much; to distend by eating	unihan	low
@@ -46238,7 +46238,7 @@
 𬲹	māng		9	待考	unihan;待考	low
 𬲺	bǎo		10	待考	unihan;待考	low
 𬲻	tí		10	cakes and biscuits	unihan	low
-𬲼	yè		11	待考	unihan;待考	low
+𬲼	yè		11	饵也（广雅:127）；防也（方言:1417）	unihan;广雅:127;方言:1417	medium
 𬲾	hú		11	cakes, (same as 餬) congee; porridge; gruel	unihan	low
 𬲿			11	(Cant.) soft rice for a small child	unihan	low
 𬳀	yì		11	(same as 噎) to choke on food, (ancient form of 饐) decayed; rotten and smelly	unihan	low
@@ -46269,7 +46269,7 @@
 𬳻	kuāng		9	待考	unihan;待考	low
 𬳽	shēn		9	crowd	unihan	low
 𬳾	chí		9	(same as 馳) to go swiftly; to fleet; to rush; to speed	unihan	low
-𬳿	tú		10	待考	unihan;待考	low
+𬳿	tú		10	騊駼也（说文解字:6221）	unihan;说文解字:6221	high
 𬴀	liáng		10	待考	unihan;待考	low
 𬴁	àn		11	white from forehead to lips of a horse, reddish (of a horse head), horse head	unihan	low
 𬴂	fēi		11	horse; run	unihan	low
@@ -46287,7 +46287,7 @@
 𬴨	nào	髟	16	待考	unihan;待考	low
 𬴩	nóng	髟	16	待考	unihan;待考	low
 𬵨	mì	魚	22	待考	unihan;待考	low
-𬶀	jiē		10	待考	unihan;待考	low
+𬶀	jiē		10	楚人謂治魚也（说文解字:2794）；割也（广雅:59）	unihan;说文解字:2794;广雅:59	high
 𬶁	rén		10	mermaid; manatee	unihan	low
 𬶂	dù		11	待考	unihan;待考	low
 𬶄	diào		11	待考	unihan;待考	low
@@ -46300,22 +46300,22 @@
 𬶍	tuó		13	snakefish	unihan	low
 𬶎	jié		13	a kind of fish; grown in fresh water; with flat body; orange color or blue colored pattern	unihan	low
 𬶏	wéi		14	a kind of shad with a head like a sturgeon	unihan	low
-𬶐	zhào		14	待考	unihan;待考	low
+𬶐	zhào		14	魚名（说文解字:7642）	unihan;说文解字:7642	high
 𬶓	tíng		14	a kind of fish, something like the sheatfish	unihan	low
 𬶔	kào		15	待考	unihan;待考	low
-𬶕	tí		15	待考	unihan;待考	low
+𬶕	tí		15	大鮎也（说文解字:7593）；鮎也（广雅:227）	unihan;说文解字:7593;广雅:227	high
 𬶖			16	待考	unihan;待考	low
 𬶗	láo		15	a kind of fish	unihan	low
 𬶛	shàn		16	eel	unihan	low
 𬶞	hú		17	待考	unihan;待考	low
 𬶟	là		17	待考	unihan;待考	low
 𬶠	liàn		17	a herring	unihan	low
-𬶢	xīng		17	待考	unihan;待考	low
+𬶢	xīng		17	臭也（广雅:127）	unihan;广雅:127	medium
 𬶣	zhǎ		18	(standard form) (same as 鮓) a condiment made from minced fish salted, preserved fish	unihan	low
 𬶤	tí		17	Parasilurus asotus; small fish, fry; large carp	unihan	low
 𬶦	yóu		17	待考	unihan;待考	low
 𬶧	róu		17	待考	unihan;待考	low
-𬶨	jì		17	待考	unihan;待考	low
+𬶨	jì		17	是鱁（尔雅:1426）	unihan;尔雅:1426	medium
 𬶪	nì		17	待考	unihan;待考	low
 𬶫	huáng		19	the sturgeon	unihan	low
 𬶬	qū		19	待考	unihan;待考	low
@@ -46346,11 +46346,11 @@
 𬸎	lí		12	待考	unihan;待考	low
 𬸏	láng		12	待考	unihan;待考	low
 𬸐	chuáng		12	待考	unihan;待考	low
-𬸑	yuè		12	待考	unihan;待考	low
+𬸑	yuè		12	鳥也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬸒	qí		13	待考	unihan;待考	low
 𬸕	yīng		13	the mango-bird; the Chinese oriole	unihan	low
 𬸖	yán		13	待考	unihan;待考	low
-𬸘	yǎn		14	待考	unihan;待考	low
+𬸘	yǎn		14	鳥也。其雌皇（说文解字:2400）；凤（尔雅:1500）	unihan;说文解字:2400;尔雅:1500	high
 𬸙	miáo		14	待考	unihan;待考	low
 𬸚	yuè		14	a legendary waterfowl; a young phoenix	unihan	low
 𬸛	huáng		14	(same as 凰) the female phoenix, a legendary bird in Chinese mythology, (standard form of 皇) beautiful; brilliant, royal	unihan	low
@@ -46359,7 +46359,7 @@
 𬸞	lǘ		14	待考	unihan;待考	low
 𬸠	gē		15	a goose	unihan	low
 𬸡	lán		15	待考	unihan;待考	low
-𬸢	gāo		15	待考	unihan;待考	low
+𬸢	gāo		15	防也（方言:686）	unihan;方言:686	medium
 𬸣	xiān		15	to soar	unihan	low
 𬸤	piāo		16	待考	unihan;待考	low
 𬸥	chōng		16	待考	unihan;待考	low
@@ -46395,42 +46395,42 @@
 𬹣	zhū		14	the spider	unihan	low
 𬹺	yá		12	待考	unihan;待考	low
 𬹻	nà		12	待考	unihan;待考	low
-𬹼	xiè		12	待考	unihan;待考	low
+𬹼	xiè		12	齒相切也（说文解字:1286）；怒也（广雅:59）	unihan;说文解字:1286;广雅:59	high
 𬹽	háng		12	待考	unihan;待考	low
 𬺀	zhā		13	待考	unihan;待考	low
-𬺁	zhì		14	待考	unihan;待考	low
+𬺁	zhì		14	齒堅也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬺂	niè		14	待考	unihan;待考	low
 𬺃	ái		14	to grind the teeth, teeth	unihan	low
-𬺄	kuò		14	待考	unihan;待考	low
+𬺄	kuò		14	噍（说文解字:legacy）	unihan;说文解字:legacy	low
 𬺅	chǎn		14	待考	unihan;待考	low
-𬺇	cuó		15	待考	unihan;待考	low
+𬺇	cuó		15	齒差跌皃（说文解字:legacy）	unihan;说文解字:legacy	low
 𬺈	yǐ		16	bite	unihan	low
 𬺉	zé		16	upper and lower teeth in order and corresponding each other, to gnaw; to bite	unihan	low
 𬺊	yǔn		16	待考	unihan;待考	low
-𬺋	zú		16	待考	unihan;待考	low
+𬺋	zú		16	□，齚也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬺌	yá		16	(Cant.) to grin, smile	unihan	low
 𬺍	jiān		17	to gnaw; to bite, to hold in the mouth	unihan	low
 𬺎	cī		18	待考	unihan;待考	low
-𬺏	bó		18	待考	unihan;待考	low
+𬺏	bó		18	噍堅也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬺒	yǐn		19	待考	unihan;待考	low
 𬺓	chǔ		21	待考	unihan;待考	low
 𬺔	jìn		21	待考	unihan;待考	low
 𬺕	chà		22	sharp teeth; to break something hard like a knife, sand (in food), ugly	unihan	low
 𬺖	jué		25	待考	unihan;待考	low
 𬺜	lóng		9	a cage, a pen, a grating, bars, window; window frame	unihan	low
-𬺟	yào	龠	21	待考	unihan;待考	low
+𬺟	yào	龠	21	視誤也（说文解字:legacy）	unihan;说文解字:legacy	low
 𬺩		卜	6	待考	unihan;待考	low
 𰀡	qiān	丨	4	hard; wise	unihan	low
 𰀢	jiān	丨	5	待考	unihan;待考	low
 𰁜	luán	亠	6	待考	unihan;待考	low
-𰁧	sǒng	人	6	待考	unihan;待考	low
+𰁧	sǒng	人	6	走也（广雅:103）	unihan;广雅:103	medium
 𰁸	dàng	人	8	stop	unihan	low
 𰁾	fù	人	8	follow	unihan	low
-𰂋	xiàn	人	9	待考	unihan;待考	low
+𰂋	xiàn	人	9	宽大也（毛诗故训传:584）	unihan;毛诗故训传:584	medium
 𰂎	xiàn	人	9	courageous; martial; dignified	unihan	low
-𰂏	yù	人	10	待考	unihan;待考	low
+𰂏	yù	人	10	賣也（说文解字:5057）	unihan;说文解字:5057	high
 𰂗	dì	人	11	待考	unihan;待考	low
-𰂜	tuǐ	人	11	待考	unihan;待考	low
+𰂜	tuǐ	人	11	嫺也（说文解字:4969）；长也（广雅:59）	unihan;说文解字:4969;广雅:59	high
 𰂦	lǚ	人	12	待考	unihan;待考	low
 𰂭	sì	人	14	complete	unihan	low
 𰃆	zǎn	人	18	to accumulate, to hoard, to store up	unihan	low
@@ -46445,7 +46445,7 @@
 𰅦	dān	匚	10	utensils used anciently in ancestral temples	unihan	low
 𰅻	xiá	十	11	待考	unihan;待考	low
 𰆕	wēi	厂	5	a lofty peak; a mountain peak	unihan	low
-𰆚	lán	厂	9	待考	unihan;待考	low
+𰆚	lán	厂	9	厱諸，治玉石也（说文解字:5958）	unihan;说文解字:5958	high
 𰇀	gài	又	11	profound significance, just now; then; in that case	unihan	low
 𰇎	dǒng	口	8	loquacity	unihan	low
 𰇕	jiá	口	9	(Cant.) to hold fast, press	unihan	low
@@ -46469,14 +46469,14 @@
 𰉄	zá	口	19	待考	unihan;待考	low
 𰉘	wěi	土	7	(non-classical form of 韓) a fence, name of a star, a small feudal State, old name for Korea	unihan	low
 𰉙	gāng	土	7	earthen jug, crock, cistern	unihan	low
-𰉚	xiàn	土	7	待考	unihan;待考	low
-𰉣	yì	土	8	待考	unihan;待考	low
+𰉚	xiàn	土	7	涂也（说文解字:9015）；涂也（广雅:114）	unihan;说文解字:9015;广雅:114	high
+𰉣	yì	土	8	迒也（广雅:114）	unihan;广雅:114	medium
 𰉥	jiā	土	9	待考	unihan;待考	low
 𰉩	què	土	9	待考	unihan;待考	low
 𰉪	yè	土	9	待考	unihan;待考	low
 𰉱	jiǎn	土	10	soda; alkaline	unihan	low
 𰉽	xué	土	11	(same as 嶨) hills with lots of big rocks	unihan	low
-𰊂	zhì	土	12	待考	unihan;待考	low
+𰊂	zhì	土	12	蔽也（广雅:103）	unihan;广雅:103	medium
 𰊅	zhàn	土	12	待考	unihan;待考	low
 𰊈	qiǎng	土	12	待考	unihan;待考	low
 𰊑	xiàn	土	13	待考	unihan;待考	low
@@ -46485,14 +46485,14 @@
 𰊡	yán	土	14	待考	unihan;待考	low
 𰊢	qiàn	土	14	moat around a city. a channel	unihan	low
 𰋖	lǒu	夕	15	待考	unihan;待考	low
-𰋸	dàng	女	6	待考	unihan;待考	low
-𰋹	zhuān	女	7	待考	unihan;待考	low
-𰋽	yān	女	9	待考	unihan;待考	low
+𰋸	dàng	女	6	婬也（广雅:47）；婬也（方言:573）	unihan;广雅:47;方言:573	medium
+𰋹	zhuān	女	7	壹也（说文解字:8204）	unihan;说文解字:8204	high
+𰋽	yān	女	9	好也（说文解字:8153）；好也（广雅:47）	unihan;说文解字:8153;广雅:47	high
 𰋾	bì	女	9	待考	unihan;待考	low
 𰌀	yīng	女	9	lady	unihan	low
 𰌂	zhēng	女	9	待考	unihan;待考	low
 𰌆	qiàn	女	11	beautiful; pretty, used in girl's name	unihan	low
-𰌇	zé	女	11	待考	unihan;待考	low
+𰌇	zé	女	11	齊也（说文解字:8206）	unihan;说文解字:8206	high
 𰌉	yùn	女	11	待考	unihan;待考	low
 𰌙	lǎn	女	16	lazy, languid, listless	unihan	low
 𰌦	yā	子	9	待考	unihan;待考	low
@@ -46502,26 +46502,26 @@
 𰎏	dōng	山	8	place name in Guangxi province	unihan	low
 𰎐	lú	山	8	name of a mountain	unihan	low
 𰎑	yè	山	8	待考	unihan;待考	low
-𰎔	yáo	山	9	待考	unihan;待考	low
+𰎔	yáo	山	9	捽也（广雅:69）	unihan;广雅:69	medium
 𰎖	zè	山	9	lofty	unihan	low
 𰎛	kuài	山	9	待考	unihan;待考	low
-𰎞	náo	山	9	待考	unihan;待考	low
+𰎞	náo	山	9	薂（尔雅:1197）；白也（广雅:127）	unihan;尔雅:1197;广雅:127	medium
 𰎠	yán	山	10	cliff, precipice; cave, grotto	unihan	low
 𰎢	wéi	山	10	待考	unihan;待考	low
 𰎫	yuè	山	12	mountain peak, summit	unihan	low
 𰎹	yǎn	山	16	待考	unihan;待考	low
 𰏁	cuán	山	19	待考	unihan;待考	low
 𰏓	wù	巾	7	待考	unihan;待考	low
-𰏕	sàn	巾	8	待考	unihan;待考	low
+𰏕	sàn	巾	8	帬也（说文解字:4851）	unihan;说文解字:4851	high
 𰏜	lóu	巾	12	a sack used to feed the horses, an old family name	unihan	low
 𰏟	lán	巾	15	official dress	unihan	low
 𰏲	mà	广	6	待考	unihan;待考	low
-𰏶	kuài	广	9	待考	unihan;待考	low
+𰏶	kuài	广	9	芻藁之藏（说文解字:5912）；仓也（广雅:114）	unihan;说文解字:5912;广雅:114	high
 𰏼	dài	广	12	待考	unihan;待考	low
 𰐾	kuǎng	心	6	待考	unihan;待考	low
 𰑁	tuán	心	7	sad	unihan	low
-𰑄	lún	心	7	待考	unihan;待考	low
-𰑔	zhí	心	10	待考	unihan;待考	low
+𰑄	lún	心	7	欲知之皃（说文解字:6732）	unihan;说文解字:6732	high
+𰑔	zhí	心	10	悑也（说文解字:6918）	unihan;说文解字:6918	high
 𰑕	yān	心	10	satiated; contented	unihan	low
 𰑙	liú	心	9	be glad, pleased, delighted	unihan	low
 𰑟	gōng	心	11	待考	unihan;待考	low
@@ -46530,12 +46530,12 @@
 𰑪	shéng	心	11	待考	unihan;待考	low
 𰑫	luǒ	心	11	ashamed; abashed; mortified; humiliated, few; little scarce; rare	unihan	low
 𰑬	zhì	心	11	enraged; resentful.to hate. to desist	unihan	low
-𰑵	dì	心	13	待考	unihan;待考	low
+𰑵	dì	心	13	高也（说文解字:6719）	unihan;说文解字:6719	high
 𰑸	yì	心	13	(same as 瘱) quiet; calm; still peaceful, gracefully quiet, clear and evident; obvious, deep and far; profound and abstruse, to conceal; to hide	unihan	low
 𰑿	tǎng	心	13	待考	unihan;待考	low
-𰒆	mán	心	14	待考	unihan;待考	low
-𰒒	chì	心	16	待考	unihan;待考	low
-𰒖	miǎo	心	17	待考	unihan;待考	low
+𰒆	mán	心	14	忘也。慲兜也（说文解字:6813）	unihan;说文解字:6813	high
+𰒒	chì	心	16	惉懘也（说文解字:6939）	unihan;说文解字:6939	high
+𰒖	miǎo	心	17	美也（说文解字:legacy）	unihan;说文解字:legacy	low
 𰓄	chéng	手	7	待考	unihan;待考	low
 𰓆	wǔ	手	7	to cover with the hand; to hide	unihan	low
 𰓔	shǎn	手	8	swift; rapid quick; speedy, (same as 掞) easy; smooth; suave; comfortable	unihan	low
@@ -46546,13 +46546,13 @@
 𰓬	lì	手	10	待考	unihan;待考	low
 𰓱	kēng	手	10	(Cant.) to knock, hit	unihan	low
 𰓷	ruán	手	10	to rub between the hands	unihan	low
-𰓻	guī	手	11	待考	unihan;待考	low
+𰓻	guī	手	11	裁也（广雅:59）；裁也（方言:133）	unihan;广雅:59;方言:133	medium
 𰓼	chàn	手	11	raze	unihan	low
 𰔇	dì	手	12	(Cant.) to hit	unihan	low
 𰔋	guì	手	12	待考	unihan;待考	low
 𰔨		手	15	(Cant.) to put down	unihan	low
 𰔲	qiān	手	16	待考	unihan;待考	low
-𰔶	yú	手	18	待考	unihan;待考	low
+𰔶	yú	手	18	對舉也（说文解字:legacy）	unihan;说文解字:legacy	low
 𰔺		手	19	(Cant.) to poke	unihan	low
 𰕁	xún	支	10	待考	unihan;待考	low
 𰕅	qū	攴	8	expel, drive away; beat, assault	unihan	low
@@ -46563,11 +46563,11 @@
 𰖠	nàn	日	14	gentle; mild; temperate, tender; loving; caressing	unihan	low
 𰖩	lí	日	15	a kind of turban used in ancient time	unihan	low
 𰗆	huì	月	10	待考	unihan;待考	low
-𰗓	huǎng	木	7	待考	unihan;待考	low
+𰗓	huǎng	木	7	所以几器（说文解字:3705）	unihan;说文解字:3705	high
 𰗖	lún	木	8	camphor tree	unihan	low
 𰗙	chōu	木	9	a small ring or a small piece of board attached to the muzzle of an ox; to thread through a halter	unihan	low
 𰗚	xiě	木	9	待考	unihan;待考	low
-𰗛	zhái	木	9	待考	unihan;待考	low
+𰗛	zhái	木	9	椶也（广雅:223）	unihan;广雅:223	medium
 𰗜	yǎn	木	10	mulberry	unihan	low
 𰗡	chǎn	木	10	a tree, a mattress	unihan	low
 𰗢	huī	木	10	peg	unihan	low
@@ -46577,7 +46577,7 @@
 𰗬	qiān	木	11	待考	unihan;待考	low
 𰗵	shěn	木	12	a kind of tree; the juice of which is used to make wine	unihan	low
 𰗹	sù	木	12	tall tree	unihan	low
-𰗺	fén	木	13	待考	unihan;待考	low
+𰗺	fén	木	13	柎也（广雅:127）	unihan;广雅:127	medium
 𰘀	dài	木	13	pillar or post of a frame on which silkworms spin	unihan	low
 𰘈	jú	木	14	待考	unihan;待考	low
 𰘓	qǐng	木	14	grassy plant with fibres from which cloth is made	unihan	low
@@ -46587,12 +46587,12 @@
 𰘳	lài	木	17	待考	unihan;待考	low
 𰘶	sū	木	17	待考	unihan;待考	low
 𰘸	sǒu	木	17	待考	unihan;待考	low
-𰙋	wū	欠	8	待考	unihan;待考	low
+𰙋	wū	欠	8	心有所惡，若吐也（说文解字:5519）	unihan;说文解字:5519	high
 𰙎	hān	欠	11	draw back, fold back; collect	unihan	low
 𰙑	xiào	欠	12	roar, howl, scream; whistle	unihan	low
 𰙕	lòu	欠	13	待考	unihan;待考	low
 𰚔	níng	毛	9	a hairy dog	unihan	low
-𰚦	lǘ	毛	13	待考	unihan;待考	low
+𰚦	lǘ	毛	13	罽也（广雅:127）	unihan;广雅:127	medium
 𰚪	rán	毛	14	long hairy	unihan	low
 𰚱	yè	毛	15	待考	unihan;待考	low
 𰛊	mǎ	水	6	待考	unihan;待考	low
@@ -46605,17 +46605,17 @@
 𰛥	ái	水	9	待考	unihan;待考	low
 𰛦	huì	水	9	vast, expansive, deep; dirty	unihan	low
 𰛩	shǎn	水	9	the current of a stream, brave; courageous; decision with courage; (a person) of determination, swift flowing of the water currents, to float; to waft, to overflow	unihan	low
-𰛪	luán	水	10	待考	unihan;待考	low
+𰛪	luán	水	10	漏流也（说文解字:7238）；浞也（广雅:59）	unihan;说文解字:7238;广雅:59	high
 𰛮	lǔ	水	10	thick gravy, sauce, broth; brine	unihan	low
 𰛲	liàn	水	10	overflowing	unihan	low
 𰛵	xián	水	10	待考	unihan;待考	low
 𰛻		水	10	待考	unihan;待考	low
 𰛽	dǐng	水	11	(same as 濎) (water etc.) boiling	unihan	low
 𰜐	lǎn	水	12	marinate in salt	unihan	low
-𰜜	qìn	水	12	待考	unihan;待考	low
+𰜜	qìn	水	12	水。出南陽舞陽中陽山，入潁（说文解字:7018）	unihan;说文解字:7018	high
 𰜝	yàng	水	12	waves, ripples, rapids; overflow	unihan	low
 𰜢	hè	水	12	name of a river	unihan	low
-𰜨	jiàn	水	13	待考	unihan;待考	low
+𰜨	jiàn	水	13	水至也（说文解字:7182）	unihan;说文解字:7182	high
 𰜳	yíng	水	14	待考	unihan;待考	low
 𰝅	yíng	水	15	待考	unihan;待考	low
 𰝋	yīn	水	15	an ancient name of a river in Henan Province Dengfengxian	unihan	low
@@ -46634,28 +46634,28 @@
 𰞻	fén	火	13	待考	unihan;待考	low
 𰟘	yàn	火	15	flame; brilliant, blazing	unihan	low
 𰠛	jiān	片	9	memorandum, official note	unihan	low
-𰠫	gāng	牛	8	待考	unihan;待考	low
+𰠫	gāng	牛	8	特牛也（说文解字:733）；特也（毛诗正义:序:7014）	unihan;说文解字:733;毛诗正义:序:7014	high
 𰠲	kēng	牛	9	ox shank, person's name	unihan	low
 𰠴	yǎo	牛	10	a kind of animal, cattle and horses to prance; to be lively	unihan	low
 𰠹	pái	牛	14	待考	unihan;待考	low
 𰡄	lú	犬	8	a hound	unihan	low
 𰡊	xiāo	犬	9	dog	unihan	low
-𰡋	huī	犬	9	待考	unihan;待考	low
-𰡎	lái	犬	10	待考	unihan;待考	low
+𰡋	huī	犬	9	獸名（说文解字:legacy）	unihan;说文解字:legacy	low
+𰡎	lái	犬	10	狸也（方言:674）	unihan;方言:674	medium
 𰡏	wō	犬	10	待考	unihan;待考	low
 𰡔	chán	犬	11	待考	unihan;待考	low
 𰡞	bèn	犬	12	待考	unihan;待考	low
 𰡢	yīng	犬	14	待考	unihan;待考	low
 𰡩	qí	犬	19	待考	unihan;待考	low
 𰡰	chē	玉	8	待考	unihan;待考	low
-𰡵	lú	玉	9	待考	unihan;待考	low
+𰡵	lú	玉	9	瑕也（广雅:195）	unihan;广雅:195	medium
 𰡻	nǎo	玉	10	agate; cornelian	unihan	low
-𰡽	shú	玉	11	待考	unihan;待考	low
+𰡽	shú	玉	11	玉器也（说文解字:140）	unihan;说文解字:140	high
 𰢄	sù	玉	12	待考	unihan;待考	low
 𰢢	wǔ	瓦	9	jar	unihan	low
 𰢤	yīng	瓦	13	a pot, pitcher; a small-mouthed clay vessel	unihan	low
-𰢦	lǒu	瓦	14	待考	unihan;待考	low
-𰣦	wěi	疒	9	待考	unihan;待考	low
+𰢦	lǒu	瓦	14	瓶也（广雅:116）；甖也（方言:407）	unihan;广雅:116;方言:407	medium
+𰣦	wěi	疒	9	口咼也（说文解字:legacy）	unihan;说文解字:legacy	low
 𰣩	níng	疒	10	待考	unihan;待考	low
 𰣬	jì	疒	11	sick	unihan	low
 𰣯	xián	疒	12	epilepsy, convulsions	unihan	low
@@ -46666,7 +46666,7 @@
 𰤕	lì	白	10	待考	unihan;待考	low
 𰤨	tà	皮	12	jutting on the epidermis or the cuticle (of plants); (Cant.) skin peeling off	unihan	low
 𰤫	dú	皮	13	待考	unihan;待考	low
-𰤬	dú	皮	13	待考	unihan;待考	low
+𰤬	dú	皮	13	藏也（广雅:127）；丸也（方言:760）	unihan;广雅:127;方言:760	medium
 𰥊	kàn	皿	26	vessel; container; a box; a chest; a trunk, a small cup	unihan	low
 𰥒	cōng	目	9	待考	unihan;待考	low
 𰥛	fèn	目	10	to sleep	unihan	low
@@ -46675,41 +46675,41 @@
 𰥢	xǐ	目	12	to stare at	unihan	low
 𰥣	kēng	目	12	待考	unihan;待考	low
 𰥨	xián	目	12	to peep; to spy	unihan	low
-𰥪	guī	目	13	待考	unihan;待考	low
+𰥪	guī	目	13	视也（广雅:47）	unihan;广雅:47	medium
 𰥭	měng	目	13	待考	unihan;待考	low
-𰥹	tǎng	目	15	待考	unihan;待考	low
+𰥹	tǎng	目	15	目無精直視也（说文解字:2115）	unihan;说文解字:2115	high
 𰦔		矢	9	(standard form of 規) regulations; laws; rules; customs or usages, a pair of compasses	unihan	low
-𰦜	bà	矢	15	待考	unihan;待考	low
+𰦜	bà	矢	15	短也（广雅:59）；短也（方言:839）	unihan;广雅:59;方言:839	medium
 𰦦	lì	石	9	待考	unihan;待考	low
 𰦨	huǐ	石	9	(same as 毀) to ruin, to destroy, to break down	unihan	low
-𰦭	lóng	石	10	待考	unihan;待考	low
+𰦭	lóng	石	10	磨也（广雅:69）	unihan;广雅:69	medium
 𰦰	zé	石	10	待考	unihan;待考	low
 𰦴	yā	石	11	uneven or rugged terrains	unihan	low
 𰦷	láo	石	11	stoneware; stone implement, soap-stone, sound of the bumping rocks, (in music) a chord	unihan	low
-𰦾	yán	石	12	待考	unihan;待考	low
+𰦾	yán	石	12	石山也（说文解字:6006）	unihan;说文解字:6006	high
 𰦿	tuó	石	12	待考	unihan;待考	low
 𰧃	jiàn	石	12	brook, mountain stream	unihan	low
 𰧇	xián	石	13	待考	unihan;待考	low
-𰧉	zhì	石	13	待考	unihan;待考	low
+𰧉	zhì	石	13	柱下石也（说文解字:6037）	unihan;说文解字:6037	high
 𰧎	qīn	石	14	name of a mountain (same as 嶔) lofty (of a mountain)	unihan	low
-𰧔	jiān	石	15	待考	unihan;待考	low
+𰧔	jiān	石	15	砺也（广雅:127）	unihan;广雅:127	medium
 𰧘	zhū	石	15	a whetstone used to grind precious stone (jade; a gem)	unihan	low
 𰧰	yáng	示	8	to drive out demons, etc., as was done at the new-year	unihan	low
-𰧻	guì	示	11	待考	unihan;待考	low
+𰧻	guì	示	11	祭也（广雅:186）	unihan;广雅:186	medium
 𰧾	nóng	示	11	待考	unihan;待考	low
 𰨖	tí	示	20	待考	unihan;待考	low
-𰨜	kuàng	禾	8	待考	unihan;待考	low
+𰨜	kuàng	禾	8	芒粟也（说文解字:4382）	unihan;说文解字:4382	high
 𰨦	jì	禾	11	sheaf	unihan	low
 𰨳	zī	禾	15	to accumulate or to store up rice, to purchase grain with public funds and store it against famine	unihan	low
 𰩅	lǒng	穴	10	a hole; a cleft; empty	unihan	low
-𰩏	tiǎo	穴	12	待考	unihan;待考	low
-𰩓	chēng	穴	14	待考	unihan;待考	low
+𰩏	tiǎo	穴	12	杳窱也（说文解字:4659）；深也（广雅:69）	unihan;说文解字:4659;广雅:69	high
+𰩓	chēng	穴	14	正視也（说文解字:4642）；视也（广雅:47）	unihan;说文解字:4642;广雅:47	high
 𰩧	xū	立	14	to wait for; to wait (same as 須) to stop at, to have to, a moment; a while, (interchangeable 需) to need; demand	unihan	low
-𰩮	tuán	竹	10	待考	unihan;待考	low
+𰩮	tuán	竹	10	圜竹器也（说文解字:2917）	unihan;说文解字:2917	high
 𰩲	lú	竹	11	bamboo; the handle of the spear	unihan	low
 𰩸	jiāo	竹	12	a large pipe; a farm tool	unihan	low
 𰩹	dàng	竹	12	bamboo	unihan	low
-𰩺	yuē	竹	12	待考	unihan;待考	low
+𰩺	yuē	竹	12	小籟也（说文解字:2982）	unihan;说文解字:2982	high
 𰩻	zhuā	竹	13	empty	unihan	low
 𰪊	zhōng	竹	15	待考	unihan;待考	low
 𰪏	lù	竹	16	fine bamboo	unihan	low
@@ -46721,77 +46721,77 @@
 𰫖	làn	米	22	待考	unihan;待考	low
 𰫼	zhěng		5	待考	unihan;待考	low
 𰫽	fóu		7	fresh	unihan	low
-𰬀	jì		7	待考	unihan;待考	low
+𰬀	jì		7	宜滑也（毛诗正义:序:3258）	unihan;毛诗正义:序:3258	medium
 𰬁			7	待考	unihan;待考	low
 𰬂			8	(an abbreviated form of 䋪) fine and delicate silk, plain white sackcloth for mourning	unihan	low
 𰬃	liè		8	to tie; to knot, to join	unihan	low
-𰬅	fū		8	待考	unihan;待考	low
-𰬆	qú		8	待考	unihan;待考	low
+𰬅	fū		8	布也（说文解字:8697）；防也（广雅:116）	unihan;说文解字:8697;广雅:116	high
+𰬆	qú		8	纑繩絇也（说文解字:8656）	unihan;说文解字:8656	high
 𰬇	zhù		8	待考	unihan;待考	low
 𰬈	xián		8	string on musical instrument	unihan	low
 𰬉	tuó		8	a strand of silk	unihan	low
-𰬋	hóng		8	待考	unihan;待考	low
+𰬋	hóng		8	系也（广雅:59）	unihan;广雅:59	medium
 𰬌	gēng		9	a rope	unihan	low
-𰬍	xié		9	待考	unihan;待考	low
-𰬎	bì		9	待考	unihan;待考	low
-𰬏	zhū		9	待考	unihan;待考	low
+𰬍	xié		9	□綊也（说文解字:8665）	unihan;说文解字:8665	high
+𰬎	bì		9	止也（说文解字:8546）；缝也（广雅:59）	unihan;说文解字:8546;广雅:59	high
+𰬏	zhū		9	純赤也。《虞書》"丹朱"如此（说文解字:8574）	unihan;说文解字:8574	high
 𰬐	qiāo		9	to wind (as a spring)	unihan	low
 𰬑	zhēng		9	to wind round the ropes, crooked; winding; bends; turns; curves; turns and twists, to play a sound of hasty (fast) string (of a musical instrument)	unihan	low
 𰬒	cì		9	待考	unihan;待考	low
-𰬓	gāi		9	待考	unihan;待考	low
+𰬓	gāi		9	束也（广雅:69）	unihan;广雅:69	medium
 𰬔	bēng		9	to baste for sewing; to connect	unihan	low
 𰬖	chéng		10	待考	unihan;待考	low
 𰬗	qiú		10	urgent	unihan	low
 𰬘	fú		10	rope	unihan	low
 𰬙	chēn		10	待考	unihan;待考	low
-𰬚	yún		10	待考	unihan;待考	low
+𰬚	yún		10	持綱紐也（说文解字:8633）	unihan;说文解字:8633	high
 𰬛	zhèn		10	待考	unihan;待考	low
 𰬜	miǎn		10	mourning	unihan	low
 𰬞	qīn		10	thread	unihan	low
 𰬟	yù		11	seam	unihan	low
 𰬠	huà		11	obstinate; perverse	unihan	low
 𰬡	qiè		11	to join, to splice, to braid	unihan	low
-𰬢	qī		11	待考	unihan;待考	low
-𰬣	xī		11	待考	unihan;待考	low
+𰬢	qī		11	白文皃。《詩》曰："緀兮斐兮，成是貝錦。"（说文解字:8568）	unihan;说文解字:8568	high
+𰬣	xī		11	細布也（说文解字:8705）	unihan;说文解字:8705	high
 𰬤	bì		11	待考	unihan;待考	low
 𰬥	zǒng		11	collect; overall, altogether	unihan	low
 𰬦	hū		11	待考	unihan;待考	low
-𰬧	tián		11	待考	unihan;待考	low
+𰬧	tián		11	白鮮衣皃（说文解字:8594）	unihan;说文解字:8594	high
 𰬩	xiù		11	embroider; embroidery; ornament	unihan	low
 𰬪	shān		11	streamer	unihan	low
 𰬫	zhì		12	delicate, fine; dense	unihan	low
-𰬬	miáo		12	待考	unihan;待考	low
+𰬬	miáo		12	旄絲也（说文解字:8520）	unihan;说文解字:8520	high
 𰬭	běng		12	hempen sandals, leather shoes (for children)	unihan	low
 𰬮	qiàn		12	tow line	unihan	low
 𰬯	zōng		12	net	unihan	low
 𰬰	zǒng		12	collect; overall, altogether	unihan	low
 𰬱	suǒ		13	(non-classical form of 索) a thick rope; a cable, alone, to tighten; to squeeze, to need, to demand	unihan	low
 𰬲	quán		13	orange or reddish-yellow silk	unihan	low
-𰬳	nì		13	待考	unihan;待考	low
+𰬳	nì		13	綬維也（说文解字:8609）	unihan;说文解字:8609	high
 𰬴	zài		13	matter, affair	unihan	low
-𰬵	xuàn		14	待考	unihan;待考	low
+𰬵	xuàn		14	以長繩繫牛也（说文解字:8674）；系也（广雅:59）	unihan;说文解字:8674;广雅:59	high
 𰬶	qiè		14	lace; embroidered hem (of a garment), (same as 緁) a narrow strip of woven material (such as the hem of a straw hat)	unihan	low
 𰬷	sǎn		15	umbrella, parasol, parachute	unihan	low
 𰬸	suì		15	fine cloth	unihan	low
 𰬹	zuǎn		15	待考	unihan;待考	low
-𰬺	zūn		15	待考	unihan;待考	low
+𰬺	zūn		15	薉貉中，女子無絝，以帛爲脛空，用絮補核，名曰繜衣，狀如襜褕（说文解字:8623）	unihan;说文解字:8623	high
 𰬻	yù		15	rope	unihan	low
 𰬼	là		16	待考	unihan;待考	low
 𰬽	xiè		16	to work as a tailor, and do washing-for a living	unihan	low
 𰬾	lián		16	待考	unihan;待考	low
-𰬿	pú		17	待考	unihan;待考	low
+𰬿	pú		17	裳削幅（说文解字:8619）	unihan;说文解字:8619	high
 𰭀	yōu		18	待考	unihan;待考	low
-𰭁	cōng		18	待考	unihan;待考	low
+𰭁	cōng		18	帛青色（说文解字:legacy）	unihan;说文解字:legacy	low
 𰭄	guàn	缶	14	jar, jug, pitcher, pot	unihan	low
 𰭔	juàn	网	15	to trap, snare	unihan	low
 𰭚	lóu	羊	15	待考	unihan;待考	low
-𰭢	shà	羽	12	待考	unihan;待考	low
+𰭢	shà	羽	12	捷也。飛之疾也（说文解字:2256）；捷也（尔雅:190）	unihan;说文解字:2256;尔雅:190	high
 𰭣	dào	羽	13	streamer adorned with feathers	unihan	low
 𰭹	lóng	耳	11	(same as 聾) deaf; hard of hearing	unihan	low
 𰮅	xiāng	肉	7	soup	unihan	low
 𰮇	hū	肉	8	fine	unihan	low
 𰮙	zhù	肉	9	to wrinkle; to contract, beautiful; elegant, dried and seasoned meat, excellent food; delicacies	unihan	low
-𰮝	xiāo	肉	10	待考	unihan;待考	low
+𰮝	xiāo	肉	10	豕肉羹也（说文解字:2695）；馨也（广雅:127）	unihan;说文解字:2695;广雅:127	high
 𰮲	sōu	肉	12	preserved and dried meat, (a dialect) fried; cooked small pieces of meat, meat broth	unihan	low
 𰯋	ní	肉	16	待考	unihan;待考	low
 𰯎	mán	肉	15	待考	unihan;待考	low
@@ -46800,20 +46800,20 @@
 𰰋	shuāng	舟	10	ship	unihan	low
 𰰌	zhōu	舟	11	ocean-going liner, steamer, a boat; a ship; vessel	unihan	low
 𰰏	dài	舟	15	a long narrow vessel with two masts; (Cant.) a rudder	unihan	low
-𰰑	lóu	舟	15	待考	unihan;待考	low
+𰰑	lóu	舟	15	舟也（广雅:209）	unihan;广雅:209	medium
 𰰠	xù	艸	7	fine	unihan	low
 𰰢	tāng	艸	7	待考	unihan;待考	low
-𰰤	qiū	艸	8	待考	unihan;待考	low
+𰰤	qiū	艸	8	艸也（说文解字:348）	unihan;说文解字:348	high
 𰰨	lún	艸	8	待考	unihan;待考	low
-𰰮	kuī	艸	9	待考	unihan;待考	low
-𰰱	duì	艸	9	待考	unihan;待考	low
+𰰮	kuī	艸	9	薺實也（说文解字:677）；葵也（广雅:221）	unihan;说文解字:677;广雅:221	high
+𰰱	duì	艸	9	茂也（广雅:103）	unihan;广雅:103	medium
 𰰳	shī	艸	10	待考	unihan;待考	low
 𰰴	qǐ	艸	10	a kind of plant, the root is used for food	unihan	low
 𰰵	shā	艸	10	待考	unihan;待考	low
 𰰶	zá	艸	10	a curtain; a shade; screen; blinds	unihan	low
-𰰷	fù	艸	10	待考	unihan;待考	low
+𰰷	fù	艸	10	王萯也（说文解字:356）	unihan;说文解字:356	high
 𰰹	liú	艸	10	待考	unihan;待考	low
-𰰺	shè	艸	10	待考	unihan;待考	low
+𰰺	shè	艸	10	香艸也（说文解字:577）；香也（广雅:103）	unihan;说文解字:577;广雅:103	high
 𰰾	kē	艸	11	empty, hungry-looking	unihan	low
 𰱀	gòng	艸	11	lush growth of grass, trees and fruits	unihan	low
 𰱇	jiān	艸	11	Valeriana villosa, climbing plant	unihan	low
@@ -46822,41 +46822,41 @@
 𰱌	nà	艸	11	待考	unihan;待考	low
 𰱍	fén	艸	11	待考	unihan;待考	low
 𰱐	xù	艸	12	water plant	unihan	low
-𰱑	jiàn	艸	12	待考	unihan;待考	low
+𰱑	jiàn	艸	12	艸相蔪苞也（说文解字:574）	unihan;说文解字:574	high
 𰱛	zhōng	艸	12	待考	unihan;待考	low
 𰱝	xiàng	艸	13	待考	unihan;待考	low
 𰱟	fén	艸	13	luxurious, abundant; hemp seeds	unihan	low
-𰱦	fù	艸	13	待考	unihan;待考	low
+𰱦	fù	艸	13	盜庚也（说文解字:368）；盗庚（尔雅:1147）	unihan;说文解字:368;尔雅:1147	high
 𰱩	lǘ	艸	13	Compositae; chrysanthemum family; perennial herbage; herb medicine	unihan	low
 𰱮	lǘ	艸	14	madder	unihan	low
-𰱯	bēi	艸	14	待考	unihan;待考	low
-𰱱	cí	艸	14	待考	unihan;待考	low
-𰱲	zhī	艸	15	待考	unihan;待考	low
+𰱯	bēi	艸	14	艸也（说文解字:477）	unihan;说文解字:477	high
+𰱱	cí	艸	14	艸多皃（说文解字:535）	unihan;说文解字:535	high
+𰱲	zhī	艸	15	黄蒢（尔雅:1152）	unihan;尔雅:1152	medium
 𰱾	lài	艸	17	shade	unihan	low
 𰲁	tuí	艸	17	待考	unihan;待考	low
 𰲂	téng	艸	17	待考	unihan;待考	low
-𰲒	lèi	艸	20	待考	unihan;待考	low
+𰲒	lèi	艸	20	薡蕫（尔雅:1068）	unihan;尔雅:1068	medium
 𰲖		艸	22	(same as 虈) angelica; the root of Dahurian angelica	unihan	low
 𰲟	wū	虍	12	a tiger	unihan	low
-𰲠	zhàn	虍	13	待考	unihan;待考	low
-𰲫	wú	虫	10	待考	unihan;待考	low
+𰲠	zhàn	虍	13	虎竊毛（说文解字:3109）	unihan;说文解字:3109	high
+𰲫	wú	虫	10	蚨也（广雅:225）	unihan;广雅:225	medium
 𰲬	chē	虫	10	待考	unihan;待考	low
 𰲮	qiǎn	虫	10	待考	unihan;待考	low
 𰲯	zōng	虫	10	the solitary wasp, lice on cattle, a kind of gad-fly	unihan	low
-𰲰	lún	虫	10	待考	unihan;待考	low
+𰲰	lún	虫	10	蛇屬，黑色，潛于神淵，能興風雨（说文解字:8856）	unihan;说文解字:8856	high
 𰲲	guǐ	虫	10	待考	unihan;待考	low
 𰲳	zhàn	虫	11	the millipede, a kind of cicada; big and with black color	unihan	low
-𰲴	lóng	虫	11	待考	unihan;待考	low
+𰲴	lóng	虫	11	丁螘也（说文解字:8792）；朾蚁（尔雅:1381）	unihan;说文解字:8792;尔雅:1381	high
 𰲵	zé	虫	11	待考	unihan;待考	low
-𰲶	xīng	虫	11	待考	unihan;待考	low
-𰲸	è	虫	12	待考	unihan;待考	low
+𰲶	xīng	虫	11	丁蛵，負勞也（说文解字:8773）	unihan;说文解字:8773	high
+𰲸	è	虫	12	镻也（说文解字:8850）	unihan;说文解字:8850	high
 𰲹	yǐ	虫	12	ant	unihan	low
 𰲺	guò	虫	13	待考	unihan;待考	low
 𰲻	dá	虫	13	待考	unihan;待考	low
 𰳁	jī	虫	14	待考	unihan;待考	low
-𰳂	jiàn	虫	14	待考	unihan;待考	low
+𰳂	jiàn	虫	14	螹離也（说文解字:8875）	unihan;说文解字:8875	high
 𰳄	chén	虫	14	待考	unihan;待考	low
-𰳊	féi	虫	15	待考	unihan;待考	low
+𰳊	féi	虫	15	蜒也（广雅:225）	unihan;广雅:225	medium
 𰳗	yīng	虫	17	待考	unihan;待考	low
 𰳚	wèi	虫	17	a small gadfly that sucks blood of horse or cow; weevil found in rice, etc.	unihan	low
 𰳲	lóng	衣	11	legs of trousers; overalls worn by workmen	unihan	low
@@ -46866,22 +46866,22 @@
 𰳺	nóng	衣	12	fine clothes	unihan	low
 𰳻		衣	13	待考	unihan;待考	low
 𰳼	shī	衣	13	待考	unihan;待考	low
-𰴂	sēn	衣	14	待考	unihan;待考	low
-𰴕	miè		9	待考	unihan;待考	low
+𰴂	sēn	衣	14	帬也（广雅:116）	unihan;广雅:116	medium
+𰴕	miè		9	蔽不相見也（说文解字:5492）	unihan;说文解字:5492	high
 𰴖	shào		9	to see; to observe, to appear, now; present, ready, to summon; to call up, far, deep; profound	unihan	low
 𰴗	lì		11	to search out; to examine into, (Cant.) to give an angry glances at somebody	unihan	low
 𰴘	jiàn		11	steal look; peep at; spy on	unihan	low
 𰴙	jūn		11	待考	unihan;待考	low
 𰴚	lóu		13	to look closely	unihan	low
-𰴛	dōu		14	待考	unihan;待考	low
+𰴛	dōu		14	目蔽垢也（说文解字:legacy）	unihan;说文解字:legacy	low
 𰴜	qū		15	to spy; to watch for	unihan	low
 𰴝	luó		16	to look about; order, sequence	unihan	low
 𰴞	qū		17	peep at; watch, spy on	unihan	low
-𰴢	lì	角	12	待考	unihan;待考	low
+𰴢	lì	角	12	角也（说文解字:2819）	unihan;说文解字:2819	high
 𰴣	xué	角	12	to process or carve horns	unihan	low
 𰴤	dǎi	角	14	the middle of the horn	unihan	low
-𰴯	yíng	言	13	待考	unihan;待考	low
-𰵊	jiào		4	待考	unihan;待考	low
+𰴯	yíng	言	13	小（说文解字:1589）	unihan;说文解字:1589	high
+𰵊	jiào		4	大呼也（说文解字:1655）；鸣也（广雅:59）	unihan;说文解字:1655;广雅:59	high
 𰵌	yáng		5	待考	unihan;待考	low
 𰵍	zhùn		6	待考	unihan;待考	low
 𰵎	yóu		6	fault	unihan	low
@@ -46890,10 +46890,10 @@
 𰵑	é		6	false, erroneous	unihan	low
 𰵒	chén		6	sincere; faithful	unihan	low
 𰵓	xù		7	to beguile with false stories	unihan	low
-𰵔	yì		7	待考	unihan;待考	low
+𰵔	yì		7	多言也（说文解字:1626）	unihan;说文解字:1626	high
 𰵖	yì		7	talk in one's sleep, somniloquy	unihan	low
-𰵗	yàng		7	待考	unihan;待考	low
-𰵙	dié		7	待考	unihan;待考	low
+𰵗	yàng		7	早知也（说文解字:1500）；问也（广雅:59）	unihan;说文解字:1500;广雅:59	high
+𰵙	dié		7	忘也（说文解字:1641）；忘也（广雅:59）	unihan;说文解字:1641;广雅:59	high
 𰵚	líng		7	to sell	unihan	low
 𰵛	gòu		7	blame	unihan	low
 𰵜	táo		7	to provoke or arouse (ill-will, etc.) to cause disputes; to sow discord between two parties, to talk nonsense; to talk incoherently or unintelligibly; lies or wild talks	unihan	low
@@ -46902,7 +46902,7 @@
 𰵠	náo		7	gibberish; to wrangle	unihan	low
 𰵡	kēng		7	待考	unihan;待考	low
 𰵢	jiá		8	待考	unihan;待考	low
-𰵣	hé		8	待考	unihan;待考	low
+𰵣	hé		8	諧也（说文解字:1549）	unihan;说文解字:1549	high
 𰵤	è		8	orders	unihan	low
 𰵥	yí		8	part	unihan	low
 𰵦	xiào		8	genus of cicada, Cosmopsaltria	unihan	low
@@ -46919,33 +46919,33 @@
 𰵲	qī		10	to cheat	unihan	low
 𰵳	zhuó		10	待考	unihan;待考	low
 𰵴	chù		10	待考	unihan;待考	low
-𰵵	nì		10	待考	unihan;待考	low
-𰵶	zhuì		10	待考	unihan;待考	low
+𰵵	nì		10	言相誽司也（说文解字:1638）	unihan;说文解字:1638	high
+𰵶	zhuì		10	諈諉，纍也（说文解字:1552）；累也（尔雅:296）	unihan;说文解字:1552;尔雅:296	high
 𰵷	zhuó		10	to suck, sip, sob, kiss; to chatter	unihan	low
-𰵸	tà		10	待考	unihan;待考	low
+𰵸	tà		10	□誻也（说文解字:1631）	unihan;说文解字:1631	high
 𰵹	niè		12	to chatter	unihan	low
-𰵺	yuán		12	待考	unihan;待考	low
+𰵺	yuán		12	徐語也（说文解字:1499）；度也（广雅:47）	unihan;说文解字:1499;广雅:47	high
 𰵻	huá		12	待考	unihan;待考	low
 𰵼	huò		12	sound of flesh and bone being separated	unihan	low
 𰵽	tāo		12	flatter; suspect, be uncertain	unihan	low
 𰵾	xǐ		12	shame, disgrace	unihan	low
-𰵿	hè		12	待考	unihan;待考	low
-𰶀	yú		13	待考	unihan;待考	low
+𰵿	hè		12	崇谗慝也（毛诗正义:序:5842）	unihan;毛诗正义:序:5842	medium
+𰶀	yú		13	妄言也（说文解字:1659）	unihan;说文解字:1659	high
 𰶁	yí		13	待考	unihan;待考	low
 𰶂	còng		13	待考	unihan;待考	low
-𰶃	xí		13	待考	unihan;待考	low
-𰶄	zhā		14	待考	unihan;待考	low
+𰶃	xí		13	言謵讋也（说文解字:1671）	unihan;说文解字:1671	high
+𰶄	zhā		14	譇拏，羞窮也（说文解字:1598）	unihan;说文解字:1598	high
 𰶅	hào		14	待考	unihan;待考	low
-𰶆	hàn		14	待考	unihan;待考	low
+𰶆	hàn		14	誕也（说文解字:1643）；调也（广雅:82）	unihan;说文解字:1643;广雅:82	high
 𰶇	tuō		14	to withdraw; to decline, clever	unihan	low
 𰶈	chí		14	(same as 謘) slow on talking; incapable; obtuse; awkward	unihan	low
-𰶉	tán		15	待考	unihan;待考	low
+𰶉	tán		15	缓也（广雅:59）；语也（方言:848）	unihan;广雅:59;方言:848	medium
 𰶊	yī		15	待考	unihan;待考	low
 𰶌	nòu		16	待考	unihan;待考	low
-𰶍	juàn		16	待考	unihan;待考	low
+𰶍	juàn		16	流言也（说文解字:1699）；求也（广雅:69）	unihan;说文解字:1699;广雅:69	high
 𰶎	sè		16	wriggling	unihan	low
-𰶏	yào		19	待考	unihan;待考	low
-𰶑	lóng	谷	12	待考	unihan;待考	low
+𰶏	yào		19	误也（广雅:69）	unihan;广雅:69	medium
+𰶑	lóng	谷	12	大長谷也（说文解字:7468）	unihan;说文解字:7468	high
 𰶔	dú	谷	15	待考	unihan;待考	low
 𰶨	mì	豕	15	待考	unihan;待考	low
 𰶬	lóu	豕	16	a sow	unihan	low
@@ -46963,9 +46963,9 @@
 𰷫	biāo		16	待考	unihan;待考	low
 𰷬	zhuàn		17	to earn, sell at a profit	unihan	low
 𰷭	zāng		18	booty, loot, stolen goods; bribe	unihan	low
-𰷮	xuàn		20	待考	unihan;待考	low
+𰷮	xuàn		20	分別也（说文解字:3123）；有力（尔雅:1623）	unihan;说文解字:3123;尔雅:1623	high
 𰷴	lì	走	12	to jump; to leap; to bounce; to spring, to run over; to oppress	unihan	low
-𰷵	qiāo	走	13	待考	unihan;待考	low
+𰷵	qiāo	走	13	行輕皃（说文解字:997）	unihan;说文解字:997	high
 𰷶	qiáo	走	13	nimble	unihan	low
 𰷸	dú	走	15	待考	unihan;待考	low
 𰸇	shuāng	足	11	待考	unihan;待考	low
@@ -46974,15 +46974,15 @@
 𰸎	chǎn	足	13	待考	unihan;待考	low
 𰸐	xǐ	足	14	sandal	unihan	low
 𰸔	lián	足	15	待考	unihan;待考	low
-𰸚	dài	足	16	待考	unihan;待考	low
+𰸚	dài	足	16	踶也（说文解字:1363）	unihan;说文解字:1363	high
 𰸛	chì	足	16	to go, to walk in one leg; leap; crippled, (ancient form of 逝) to pass; to be gone; to depart, (interchangeable 滯) in a standstill; stagnant; impeded; blocked	unihan	low
 𰸞	tuí	足	16	待考	unihan;待考	low
 𰹀	duǒ	身	15	to droop, hang down	unihan	low
 𰹲	wèi		7	a brass parts for a cart in ancient China	unihan	low
 𰹳	chūn		7	something used to bind the frame work in a cart (compartment) of old times, (same as 輴) a hearse; a funeral carriage, (interchangeable 巡) to inspect (said of ranking officials)	unihan	low
-𰹴	fàn		7	待考	unihan;待考	low
+𰹴	fàn		7	車軾前也（说文解字:9483）；车轼前也（毛诗正义:序:782）	unihan;说文解字:9483;毛诗正义:序:782	high
 𰹵	yǐ		7	rings on a yoke	unihan	low
-𰹶	kuáng		8	待考	unihan;待考	low
+𰹶	kuáng		8	紡車也（说文解字:9560）	unihan;说文解字:9560	high
 𰹷	yuè		8	(same as 軏) the cross-bar at the end of the pole of a carriage	unihan	low
 𰹸	tún		8	war car	unihan	low
 𰹺	fǎn		8	the protruded sides of a carriage (used in ancient times to screen off muddy dust)	unihan	low
@@ -46990,74 +46990,74 @@
 𰹼	zhàn		9	待考	unihan;待考	low
 𰹽	pēng		9	surname	unihan	low
 𰹾	xiàn		9	待考	unihan;待考	low
-𰹿	rǒng		9	待考	unihan;待考	low
-𰺀	dǐ		9	待考	unihan;待考	low
+𰹿	rǒng		9	反推車，令有所付也（说文解字:9548）	unihan;说文解字:9548	high
+𰺀	dǐ		9	大車後也（说文解字:9552）；防也（广雅:116）	unihan;说文解字:9552;广雅:116	high
 𰺁	qú		9	yoke	unihan	low
 𰺂	páo		9	待考	unihan;待考	low
-𰺃	duì		9	待考	unihan;待考	low
+𰺃	duì		9	車橫軨也（说文解字:9488）	unihan;说文解字:9488	high
 𰺄	gǒng		10	待考	unihan;待考	low
-𰺅	jú		10	待考	unihan;待考	low
+𰺅	jú		10	大車駕馬也（说文解字:9556）；载也（广雅:59）	unihan;说文解字:9556;广雅:59	high
 𰺆	hōng		10	待考	unihan;待考	low
 𰺇	wàn		11	待考	unihan;待考	low
-𰺈	yǐn		11	待考	unihan;待考	low
+𰺈	yǐn		11	軺車前橫木也（说文解字:9494）；釭也（广雅:116）	unihan;说文解字:9494;广雅:116	high
 𰺉	qiàn		12	a pall to cover the hearse	unihan	low
 𰺊	líng		12	a car-rut; rumbling of a cart	unihan	low
 𰺋	zhé		12	then; each; rack on chariot for luggage or weapons	unihan	low
 𰺌	lù		12	待考	unihan;待考	low
 𰺍	guǒ		12	grease pot hung under axle of cart	unihan	low
-𰺎	pái		12	待考	unihan;待考	low
-𰺏	péng		12	待考	unihan;待考	low
+𰺎	pái		12	箱也（广雅:116）	unihan;广雅:116	medium
+𰺏	péng		12	兵車也（说文解字:9476）	unihan;说文解字:9476	high
 𰺐	kǎn		12	(same as 轗) to fail; a difficulty, misfortune	unihan	low
 𰺑	yuān		12	a rear covering of a big carriage, an armed carriage; a military cart; cart used by the soldiers, name of a carriage	unihan	low
 𰺒	chuán		13	待考	unihan;待考	low
 𰺓	fù		13	two pieces of wood underneath a cart	unihan	low
 𰺔	zǒng		13	待考	unihan;待考	low
 𰺕	duó		13	待考	unihan;待考	low
-𰺖	zhēn		14	待考	unihan;待考	low
+𰺖	zhēn		14	大車簀也（说文解字:9553）	unihan;说文解字:9553	high
 𰺗	jiàn		14	a vehicle for transporting prisoners	unihan	low
 𰺘	kēng		15	strong and durable (same as 轂) hub (of a wheel), wheel	unihan	low
 𰺙	sè		15	framework of lattice on cart	unihan	low
 𰺚	ér		16	待考	unihan;待考	low
 𰺛	lǎo		16	rut	unihan	low
-𰺜	fān		16	待考	unihan;待考	low
+𰺜	fān		16	箱也（广雅:116）	unihan;广雅:116	medium
 𰺝	chōng		16	carriage used in ancient times to take enemy position, (interchangeable 幢) a curtain for a carriage	unihan	low
 𰺞	zhàn		16	sleeping cart	unihan	low
-𰺟	jí		17	待考	unihan;待考	low
+𰺟	jí		17	車轄相擊也（说文解字:9544）	unihan;说文解字:9544	high
 𰺠	niè		17	high cartloads, (same as 轙) rings on the yokes	unihan	low
 𰺡	xiá		18	(same as 轄) noise of vehicles	unihan	low
 𰺢	luò		19	待考	unihan;待考	low
 𰺣	lìn		19	待考	unihan;待考	low
 𰺤	mín		19	(same as 䡑) shake of a cart, awning in front of a cart, covering the horse or mule in the shafts; (same as 軒) high front of a chariot or carriage	unihan	low
 𰺨	huò	辛	15	待考	unihan;待考	low
-𰺭	chén	辰	13	待考	unihan;待考	low
+𰺭	chén	辰	13	日月合宿（说文解字:legacy）	unihan;说文解字:legacy	low
 𰺲	dàng	辵	7	a time; a row; to fall, miss	unihan	low
 𰺷	rào	辵	10	entwine; wind around; surround	unihan	low
 𰻆	dì	辵	13	grunting sound of pigs; clash	unihan	low
 𰻝	biáng	辵	43	biangbiang noodles	unihan	low
 𰻞	biáng	辵	58	biangbiang noodles	unihan	low
-𰻡	xǔ	邑	7	待考	unihan;待考	low
+𰻡	xǔ	邑	7	炎帝太嶽之胤，甫矦所封，在潁川（说文解字:4059）	unihan;说文解字:4059	high
 𰻦	wéi	邑	7	place in Henan province	unihan	low
-𰻮	qiāo	邑	11	待考	unihan;待考	low
+𰻮	qiāo	邑	11	鉅鹿縣（说文解字:4055）	unihan;说文解字:4055	high
 𰻳	bì	邑	12	待考	unihan;待考	low
 𰼅	yì	酉	12	待考	unihan;待考	low
 𰼋	láo	酉	15	待考	unihan;待考	low
-𰼏	làn	酉	17	待考	unihan;待考	low
+𰼏	làn	酉	17	泛齊，行酒也（说文解字:legacy）	unihan;说文解字:legacy	low
 𰼑	mí	酉	18	rotten paste or soybean sauce; to grow mildewed	unihan	low
-𰼻	qīng	金	17	待考	unihan;待考	low
+𰼻	qīng	金	17	金（说文解字:9350）	unihan;说文解字:9350	high
 𰽕	jī		7	hook, barb, catch, spring	unihan	low
 𰽖	bā		7	待考	unihan;待考	low
 𰽗	huá		8	an alms bowl; a small bell	unihan	low
 𰽘	dì		8	fetters; to fetter	unihan	low
 𰽚	kuàng		8	mine; mineral, ore	unihan	low
-𰽛	qiǎo		8	待考	unihan;待考	low
-𰽜	ōu		9	待考	unihan;待考	low
+𰽛	qiǎo		8	好也（广雅:47）；好也（方言:85）	unihan;广雅:47;方言:85	medium
+𰽜	ōu		9	铃也（广雅:127）	unihan;广雅:127	medium
 𰽝	lì		9	(same as 鬲) cooking utensil used in old times, sacrificial vessel; a heavy three-legged caldron; huge tripod of bronze with two ears	unihan	low
 𰽞	è		9	(Cant.) bracelet; bangle	unihan	low
 𰽠	zhǐ		9	(obsolete) germanium	unihan	low
 𰽡	rì		9	待考	unihan;待考	low
 𰽢	xiàn		9	small chisel	unihan	low
-𰽣	yǐn		9	待考	unihan;待考	low
-𰽥	bǐng		10	待考	unihan;待考	low
+𰽣	yǐn		9	錫也（说文解字:9221）	unihan;说文解字:9221	high
+𰽥	bǐng		10	固也（广雅:59）；固也（方言:1097）	unihan;广雅:59;方言:1097	medium
 𰽦	lóng		10	待考	unihan;待考	low
 𰽧	pī		10	待考	unihan;待考	low
 𰽨	zhǎi		10	待考	unihan;待考	low
@@ -47066,28 +47066,28 @@
 𰽬	hé		10	the bells on the cart in ancient China	unihan	low
 𰽭	gōu		10	hook, barb; sickle; stroke with	unihan	low
 𰽮	fú		10	待考	unihan;待考	low
-𰽯	zhù		10	待考	unihan;待考	low
+𰽯	zhù		10	置也（广雅:82）	unihan;广雅:82	medium
 𰽰	bàn		10	待考	unihan;待考	low
 𰽱	fú		10	待考	unihan;待考	low
 𰽲	jí		11	待考	unihan;待考	low
-𰽳	qīn		11	待考	unihan;待考	low
+𰽳	qīn		11	低頭也（说文解字:5631）；动也（广雅:47）	unihan;说文解字:5631;广雅:47	high
 𰽴	kuǎ		11	待考	unihan;待考	low
 𰽵	guāng		11	point of a sword	unihan	low
-𰽶	tóng		11	待考	unihan;待考	low
-𰽷	huì		11	待考	unihan;待考	low
+𰽶	tóng		11	□屬（说文解字:9307）	unihan;说文解字:9307	high
+𰽷	huì		11	盛也（广雅:103）	unihan;广雅:103	medium
 𰽸	pī		11	to split; to slash or rip open (by means of a knife), jewels or ornaments on a sword, to analyze; to study; to investigate	unihan	low
-𰽹	chǐ		11	待考	unihan;待考	low
+𰽹	chǐ		11	曲鉹也（说文解字:9246）	unihan;说文解字:9246	high
 𰽺	guǐ		11	agricultural implements; from tools, shining iron, a plectrum from stringed the teeth of a saw	unihan	low
 𰽻	rén		11	待考	unihan;待考	low
 𰽼	bǐng		11	plate; (Cant.) a penny	unihan	low
 𰽽	róng		11	待考	unihan;待考	low
-𰽾	guǒ		12	待考	unihan;待考	low
-𰽿	zhé		12	待考	unihan;待考	low
+𰽾	guǒ		12	釭也（广雅:116）；锲也（方言:441）	unihan;广雅:116;方言:441	medium
+𰽿	zhé		12	鉆也（说文解字:9316）	unihan;说文解字:9316	high
 𰾀	bó		12	待考	unihan;待考	low
 𰾁	hòng		12	mercury (element 80, Hg)	unihan	low
 𰾃	zhuó		12	fetters, shackles	unihan	low
 𰾄	méi		12	bit cup	unihan	low
-𰾅	hán		12	待考	unihan;待考	low
+𰾅	hán		12	盛也（广雅:69）；受也（方言:485）	unihan;广雅:69;方言:485	medium
 𰾆	yù		12	a poker; brass filings; to file	unihan	low
 𰾇	tūn		12	待考	unihan;待考	low
 𰾈	shā		12	a small gong, a sieve; a sifter; a strainer	unihan	low
@@ -47095,7 +47095,7 @@
 𰾋			12	待考	unihan;待考	low
 𰾌	jiàn		13	待考	unihan;待考	low
 𰾍	biǎo		13	a watch, clock	unihan	low
-𰾎	pī		13	待考	unihan;待考	low
+𰾎	pī		13	鈭錍也（说文解字:9294）；防也（广雅:116）	unihan;说文解字:9294;广雅:116	high
 𰾏	táo		13	待考	unihan;待考	low
 𰾐	fèi		13	a tiny needle; thin pin; one of the nine needles used in Chinese medicine, (same as 扉) a door leaf	unihan	low
 𰾑	qiān		13	待考	unihan;待考	low
@@ -47106,14 +47106,14 @@
 𰾗	zhēn		14	needle, pin, tack; prick; inject	unihan	low
 𰾘	chěn		14	待考	unihan;待考	low
 𰾙	yú		14	待考	unihan;待考	low
-𰾚	wěi		14	待考	unihan;待考	low
+𰾚	wěi		14	鍡鑸，不平也（说文解字:9387）；平也（广雅:103）	unihan;说文解字:9387;广雅:103	high
 𰾛	jiè		14	(Cant.) to saw; to cut	unihan	low
-𰾜	duān		14	待考	unihan;待考	low
+𰾜	duān		14	锥也（广雅:127）	unihan;广雅:127	medium
 𰾝	shēng		14	(Cant.) rust	unihan	low
 𰾞	zōng		14	a headstall, ornament on a bride	unihan	low
-𰾟	fù		14	待考	unihan;待考	low
+𰾟	fù		14	釜大口者（说文解字:9255）；鬴也（广雅:116）	unihan;说文解字:9255;广雅:116	high
 𰾡	hōng		14	待考	unihan;待考	low
-𰾢	shī		14	待考	unihan;待考	low
+𰾢	shī		14	矜也（方言:726）	unihan;方言:726	medium
 𰾤	xiá		14	to forge, work	unihan	low
 𰾥	kuí		14	待考	unihan;待考	low
 𰾦	zuǎn		14	short spear or lance	unihan	low
@@ -47124,19 +47124,19 @@
 𰾬	dá		15	thallium (element 81, Tl)	unihan	low
 𰾭	ài		15	ionium	unihan	low
 𰾮	lián		15	sickle	unihan	low
-𰾯	táng		15	待考	unihan;待考	low
+𰾯	táng		15	鎕銻，火齊（说文解字:9403）	unihan;说文解字:9403	high
 𰾰	cuī		16	待考	unihan;待考	low
-𰾱	zǒng		16	待考	unihan;待考	low
-𰾲	lù		16	待考	unihan;待考	low
+𰾱	zǒng		16	鎗鍃也（说文解字:9347）	unihan;说文解字:9347	high
+𰾲	lù		16	苞也（释名:1399）	unihan;释名:1399	medium
 𰾳	lán		17	待考	unihan;待考	low
 𰾴	sī		17	待考	unihan;待考	low
 𰾶	huì		17	待考	unihan;待考	low
-𰾷	zān		17	待考	unihan;待考	low
+𰾷	zān		17	可以綴著物者（说文解字:9320）；磨也（广雅:69）	unihan;说文解字:9320;广雅:69	high
 𰾸	dǐng		17	huge tripod of bronze with two ears; sacrificial vessel	unihan	low
 𰾹	juān		17	engraving tool; carve, engrave	unihan	low
 𰾻	tián		17	(same as 鈿) silver of gold filigree, hairpin, inlaid work	unihan	low
-𰾼	quān		17	待考	unihan;待考	low
-𰾽	zhú		17	待考	unihan;待考	low
+𰾼	quān		17	所以鉤門戶樞也（说文解字:9391）	unihan;说文解字:9391	high
+𰾽	zhú		17	诛也（释名:1250）	unihan;释名:1250	medium
 𰾾	niè		18	待考	unihan;待考	low
 𰾿	là		18	待考	unihan;待考	low
 𰿀			18	待考	unihan;待考	low
@@ -47147,10 +47147,10 @@
 𰿅			20	(same as 鐫) to engrave or carve; as a block for printing	unihan	low
 𰿆	zuān		21	drill, bore; pierce; diamond	unihan	low
 𰿇	zhá		21	(same as 鍘) a hinged shear or long knife for cutting fodder or hay; sheet-iron, etc., to cut up	unihan	low
-𰿈	jiān		22	待考	unihan;待考	low
-𰿉	lěi		23	待考	unihan;待考	low
-𰿊	luó		24	待考	unihan;待考	low
-𰿦	zhèn		5	待考	unihan;待考	low
+𰿈	jiān		22	□器也（说文解字:9272）；锐也（广雅:82）	unihan;说文解字:9272;广雅:82	high
+𰿉	lěi		23	鍡鑸也（说文解字:9388）；平也（广雅:103）	unihan;说文解字:9388;广雅:103	high
+𰿊	luó		24	銼□也（说文解字:legacy）	unihan;说文解字:legacy	low
+𰿦	zhèn		5	登也（说文解字:legacy）	unihan;说文解字:legacy	low
 𰿨	guǎn		7	(interchangeable 管) a mechanical device for lead ore, (non-classical form of 閌) high; tall and big; lofty (said of the door)	unihan	low
 𰿩	xiā		7	待考	unihan;待考	low
 𰿪	xiè		7	待考	unihan;待考	low
@@ -47161,7 +47161,7 @@
 𰿴	yà		12	sound of the door	unihan	low
 𰿵	yú		12	待考	unihan;待考	low
 𰿹	guāng		14	待考	unihan;待考	low
-𰿺	táng		14	待考	unihan;待考	low
+𰿺	táng		14	闛闛，盛皃（说文解字:7738）	unihan;说文解字:7738	high
 𰿻	xì		15	peacefully; quietly	unihan	low
 𰿾	pì		16	open; settle, develop, open up	unihan	low
 𱀑	zhì	阜	10	stallion; promote	unihan	low
@@ -47172,8 +47172,8 @@
 𱁳	duó	革	14	待考	unihan;待考	low
 𱁴	bì	革	15	leather arm guard	unihan	low
 𱁶	qiān	革	16	swing	unihan	low
-𱁷	dú	革	17	待考	unihan;待考	low
-𱁹	guì	革	18	待考	unihan;待考	low
+𱁷	dú	革	17	弓矢韇也（说文解字:1836）	unihan;说文解字:1836	high
+𱁹	guì	革	18	韋繡也（说文解字:1793）；强也（广雅:82）	unihan;说文解字:1793;广雅:82	high
 𱁺	lóu	革	18	待考	unihan;待考	low
 𱁽	lán	革	21	a container for bows and arrows	unihan	low
 𱁾	lán	革	25	a case for a bow	unihan	low
@@ -47181,46 +47181,46 @@
 𱂄	mèi		9	red	unihan	low
 𱂅	bì		9	something made of bamboo put in the bow case to protect from damage	unihan	low
 𱂆	gé		10	knee-pad made of red-dyed leather	unihan	low
-𱂇	quàn		10	待考	unihan;待考	low
+𱂇	quàn		10	革中辨（说文解字:3382）；曲也（广雅:47）	unihan;说文解字:3382;广雅:47	high
 𱂈	yùn		10	待考	unihan;待考	low
 𱂉	qiào		11	a sheath, scabbard	unihan	low
 𱂊	shè		13	archer's thumb ring	unihan	low
 𱂋	dú		17	bow-bag	unihan	low
 𱂌	hù		18	leather thong wound around the handle of a sword	unihan	low
-𱂍	duì	韭	14	待考	unihan;待考	low
+𱂍	duì	韭	14	齏也（说文解字:legacy）	unihan;说文解字:legacy	low
 𱂎	xiè	韭	20	shallots or scallions, small (piece of land); narrow (minded)	unihan	low
 𱂐	yùn	音	16	rhyme; vowel	unihan	low
-𱂠	duó		9	待考	unihan;待考	low
+𱂠	duó		9	顱也（说文解字:legacy）	unihan;说文解字:legacy	low
 𱂡	kū		10	待考	unihan;待考	low
 𱂢	zhuō		11	the cheek-bone; the malar bone; the malar	unihan	low
-𱂣	yáo		12	待考	unihan;待考	low
+𱂣	yáo		12	高長頭（说文解字:5609）；髙也（广雅:82）	unihan;说文解字:5609;广雅:82	high
 𱂤	huì		12	待考	unihan;待考	low
 𱂥	é		12	the forehead; a fixed number	unihan	low
 𱂦	pīng		12	待考	unihan;待考	low
-𱂧	lèi		12	待考	unihan;待考	low
+𱂧	lèi		12	難曉也（说文解字:5657）	unihan;说文解字:5657	high
 𱂨	è		12	(nose) bridge	unihan	low
 𱂩	fù		13	待考	unihan;待考	low
-𱂫	yǎn		13	待考	unihan;待考	low
+𱂫	yǎn		13	□皃（说文解字:5598）	unihan;说文解字:5598	high
 𱂬	kuí		13	cheekbone	unihan	low
-𱂭	chuí		14	待考	unihan;待考	low
+𱂭	chuí		14	出頟也（说文解字:5596）	unihan;说文解字:5596	high
 𱂮	pǐ		14	bowed one's head	unihan	low
 𱂯	cuì		14	be worn out, be haggard	unihan	low
-𱂰	hàn		14	待考	unihan;待考	low
+𱂰	hàn		14	颌也（广雅:105）	unihan;广雅:105	medium
 𱂱	kǎn		15	yellow	unihan	low
 𱂲	sāi		15	lower part of face; jaw; gills of a fish	unihan	low
 𱂳	gǎo		15	待考	unihan;待考	low
 𱂴	jiǎng		16	待考	unihan;待考	low
-𱂵	kuī		16	待考	unihan;待考	low
+𱂵	kuī		16	大頭也（说文解字:5607）；大也（广雅:47）	unihan;说文解字:5607;广雅:47	high
 𱂶	xìn		16	top of the head; skull	unihan	low
 𱂷	zhān		16	待考	unihan;待考	low
-𱂸	bīn		16	待考	unihan;待考	low
+𱂸	bīn		16	懑也（广雅:59）；懑也（方言:997）	unihan;广雅:59;方言:997	medium
 𱂺	piǎo		17	待考	unihan;待考	low
 𱂻	qiáo		18	be worn-out, emaciated, haggard	unihan	low
 𱃔	biāo		7	待考	unihan;待考	low
 𱃕	xiā		8	待考	unihan;待考	low
 𱃖	yǒu		9	sound of the wind	unihan	low
 𱃗	tái		9	typhoon	unihan	low
-𱃘	liè		10	待考	unihan;待考	low
+𱃘	liè		10	烈風也（说文解字:8946）	unihan;说文解字:8946	high
 𱃙	liú		10	sound of wind	unihan	low
 𱃚	lì		10	a gale; a gust of swift wind, timely wind	unihan	low
 𱃜	ruí		12	breeze	unihan	low
@@ -47237,43 +47237,43 @@
 𱃸	zhì		9	(same as 銍) a sickle	unihan	low
 𱃹	èn		9	food (wheat gruel, etc.) to welcome the guest in old times, to eat to the full; surfeited	unihan	low
 𱃺	tiǎn		9	to obtain by hook	unihan	low
-𱃼	fēn		11	待考	unihan;待考	low
+𱃼	fēn		11	馏也（毛诗故训传:绵:3008）	unihan;毛诗故训传:绵:3008	medium
 𱃽	è		11	hiccough	unihan	low
 𱃾	bù		11	待考	unihan;待考	low
 𱃿	tán		11	incite	unihan	low
-𱄀	fēn		12	待考	unihan;待考	low
+𱄀	fēn		12	稔也（尔雅:269）；糒也（广雅:127）	unihan;尔雅:269;广雅:127	medium
 𱄁	tǒu		12	待考	unihan;待考	low
 𱄃	jiàn		12	(same as 餰) congee; rice gruel, (same as 饘) thick congee or porridge	unihan	low
 𱄄	huì		12	待考	unihan;待考	low
 𱄆	xī		15	wine and food eaten with wine	unihan	low
-𱄇	shǎng		15	待考	unihan;待考	low
+𱄇	shǎng		15	晝食也（说文解字:legacy）	unihan;说文解字:legacy	low
 𱄈	méng		17	well-filled dish	unihan	low
 𱄉	èn		17	food (wheat gruel, etc.) to welcome the guest in old times, to eat to the full; surfeited	unihan	low
-𱄊	zàn		19	待考	unihan;待考	low
+𱄊	zàn		19	以羹澆飯也（说文解字:3210）	unihan;说文解字:3210	high
 𱄼	zhù		6	horse with white back legs	unihan	low
 𱄽	zhé		6	camel	unihan	low
 𱄾	guāng		6	待考	unihan;待考	low
 𱄿	dú		6	run, race	unihan	low
 𱅀	bǎo		7	待考	unihan;待考	low
-𱅁	zhí		7	待考	unihan;待考	low
-𱅂	sà		7	待考	unihan;待考	low
+𱅁	zhí		7	絆馬也（说文解字:6202）	unihan;说文解字:6202	high
+𱅂	sà		7	馬行相及也（说文解字:6173）；及也（广雅:47）	unihan;说文解字:6173;广雅:47	high
 𱅃	jù		8	offspring of a stallion and a she-mule	unihan	low
 𱅄	bá		8	horse with long hair	unihan	low
 𱅅	lóng		8	待考	unihan;待考	low
-𱅇	zhěn		8	待考	unihan;待考	low
+𱅇	zhěn		8	馬載重難也（说文解字:6195）	unihan;说文解字:6195	high
 𱅈	bì		8	strong horse	unihan	low
-𱅉	róng		9	待考	unihan;待考	low
+𱅉	róng		9	馬高八尺（说文解字:6224）	unihan;说文解字:6224	high
 𱅊	zhì		9	heavy horse; horse unable to move because of twisted leg; plodding	unihan	low
 𱅋	ěr		9	name of a legendary swift horse	unihan	low
 𱅍	xù		9	待考	unihan;待考	low
 𱅎	fú		9	待考	unihan;待考	low
-𱅏	táo		9	待考	unihan;待考	low
+𱅏	táo		9	鹿也（广雅:236）	unihan;广雅:236	medium
 𱅐	bó		9	a kind of fierce animal; join; argue; transfer; piebald horse, variegated	unihan	low
 𱅓	bó		10	待考	unihan;待考	low
 𱅔	sǒng		10	待考	unihan;待考	low
 𱅕	lái		10	tall (7 chi) horse	unihan	low
 𱅖	xuān		10	grey	unihan	low
-𱅗	ě		10	待考	unihan;待考	low
+𱅗	ě		10	馬搖頭也（说文解字:6166）；鹿也（广雅:236）	unihan;说文解字:6166;广雅:236	high
 𱅙	tuì		10	run away	unihan	low
 𱅚	shè		11	待考	unihan;待考	low
 𱅛	tuó		11	dappled	unihan	low
@@ -47282,50 +47282,50 @@
 𱅞	xiá		12	bay	unihan	low
 𱅟	róu		12	待考	unihan;待考	low
 𱅠	hàn		13	long-hair horse	unihan	low
-𱅡	guī		13	待考	unihan;待考	low
-𱅢	chéng		13	待考	unihan;待考	low
-𱅣	tāo		13	待考	unihan;待考	low
+𱅡	guī		13	馬淺黑色（说文解字:6117）	unihan;说文解字:6117	high
+𱅢	chéng		13	犗馬也（说文解字:6199）	unihan;说文解字:6199	high
+𱅣	tāo		13	馬行皃（说文解字:legacy）	unihan;说文解字:legacy	low
 𱅤	pīn		13	待考	unihan;待考	low
 𱅦	huáng		14	(same as 騜) horse with mixed colors of yellow and white, chestnut color mixed with white	unihan	low
 𱅧	xū		14	待考	unihan;待考	low
-𱅩	xí		14	待考	unihan;待考	low
+𱅩	xí		14	馬豪骭也（说文解字:6136）	unihan;说文解字:6136	high
 𱅪	diàn		15	black horse	unihan	low
 𱅫	yù		15	black horses	unihan	low
-𱅬	yàn		19	待考	unihan;待考	low
+𱅬	yàn		19	馬白州也（说文解字:6135）	unihan;说文解字:6135	high
 𱅮	xiāo	骨	15	待考	unihan;待考	low
-𱆀	qiān	髟	17	待考	unihan;待考	low
+𱆀	qiān	髟	17	鬢秃也（说文解字:5732）；秃也（广雅:59）	unihan;说文解字:5732;广雅:59	high
 𱆁	qiān	髟	17	to go bald	unihan	low
 𱆃	kuì	髟	19	to twist the hair in a knot on the top of the head	unihan	low
 𱆄	fèi	髟	19	待考	unihan;待考	low
 𱆅	lán	髟	20	long hair, hairy, sparse hair	unihan	low
-𱆆	mán	髟	21	待考	unihan;待考	low
+𱆆	mán	髟	21	髮長也（说文解字:5704）	unihan;说文解字:5704	high
 𱆈	zuǎn	髟	26	fine hair; luster of hair; smooth and glossy of the hair, the woman's hair in a knot on the top of the head, hairy	unihan	low
-𱆌	shāng	鬲	15	待考	unihan;待考	low
+𱆌	shāng	鬲	15	饪也（广雅:95）	unihan;广雅:95	medium
 𱆍	chǎo	鬲	15	待考	unihan;待考	low
 𱆙	chāo	鬼	16	nimble and active ghost, to move swiftly, strong, crafty; cunning; wily, smart; clever; shrewd	unihan	low
 𱆚	kuǐ	鬼	16	a wry neck, a large head	unihan	low
-𱆛	chǒu	鬼	17	待考	unihan;待考	low
+𱆛	chǒu	鬼	17	弃也（毛诗故训传:氓:857）；弃也（毛诗正义:序:1608）	unihan;毛诗故训传:氓:857;毛诗正义:序:1608	medium
 𱆥	dān	魚	15	Devario chrysotaeniatus	unihan	low
 𱇍	yà		9	the sheatfish	unihan	low
-𱇏	tuō		11	待考	unihan;待考	low
+𱇏	tuō		11	哆口魚也（说文解字:7588）	unihan;说文解字:7588	high
 𱇐	yuán		12	待考	unihan;待考	low
 𱇑	bèi		12	the globefish, blowfish, puffer	unihan	low
-𱇒	pí		12	待考	unihan;待考	low
+𱇒	pí		12	文魮，魚名（说文解字:7646）	unihan;说文解字:7646	high
 𱇓	hú		12	待考	unihan;待考	low
-𱇔	nà		12	待考	unihan;待考	low
+𱇔	nà		12	鲵也（广雅:227）	unihan;广雅:227	medium
 𱇕	yú		12	(same as 漁) to catch fish, to fish, to seize	unihan	low
 𱇖	bǎn		12	sole or flounder	unihan	low
 𱇗	lún		12	待考	unihan;待考	low
-𱇘	háng		12	待考	unihan;待考	low
+𱇘	háng		12	大貝也（说文解字:7631）；魠也（广雅:227）	unihan;说文解字:7631;广雅:227	high
 𱇙	shěn		12	the young of fish	unihan	low
 𱇚	mò		13	(same as 鱴 鮆) the mullet, a kind of fish grown in the sea; like abalone; a salted fish	unihan	low
 𱇛	wèi		13	待考	unihan;待考	low
-𱇜	qū		13	待考	unihan;待考	low
-𱇝	pī		13	待考	unihan;待考	low
+𱇜	qū		13	魚也（说文解字:7545）	unihan;说文解字:7545	high
+𱇝	pī		13	大鳠也。其小者名鮡（说文解字:7579）；大鳠；小者鮡（尔雅:1423）	unihan;说文解字:7579;尔雅:1423	high
 𱇞	shàn		13	(same as 鱔) the eel	unihan	low
 𱇟	xiá		13	待考	unihan;待考	low
-𱇠	qiú		13	待考	unihan;待考	low
-𱇡	xīng		13	待考	unihan;待考	low
+𱇠	qiú		13	黑鰦（尔雅:1420）	unihan;尔雅:1420	medium
+𱇡	xīng		13	魚臭也（说文解字:7621）	unihan;说文解字:7621	high
 𱇢	gǔn		13	a legendary giant fish	unihan	low
 𱇣	bō		13	待考	unihan;待考	low
 𱇤	yǒu		13	a fish; common carp	unihan	low
@@ -47334,7 +47334,7 @@
 𱇧	yí		14	the sheatfish	unihan	low
 𱇨	shū		14	待考	unihan;待考	low
 𱇩	jiǎo		14	待考	unihan;待考	low
-𱇪	luò		14	待考	unihan;待考	low
+𱇪	luò		14	叔鮪也（说文解字:7555）；鮛鲔（尔雅:1428）	unihan;说文解字:7555;尔雅:1428	high
 𱇫	rú		14	待考	unihan;待考	low
 𱇬	yí		15	globefish; blowfish; puffer	unihan	low
 𱇭	lái		15	to confer; to bestow on an inferior; to reward	unihan	low
@@ -47344,31 +47344,31 @@
 𱇱	tiáo		15	freshwater minnow	unihan	low
 𱇲	fū		15	globefish; blowfish; puffer	unihan	low
 𱇳	suō		15	dace; Canton dace	unihan	low
-𱇴	nà		15	待考	unihan;待考	low
+𱇴	nà		15	魚。似鼈，無甲，有尾，無足，口在腹下（说文解字:legacy）	unihan;说文解字:legacy	low
 𱇵	jì		16	待考	unihan;待考	low
 𱇶	lù		16	待考	unihan;待考	low
 𱇷	cuò		16	shark	unihan	low
-𱇸	yìng		16	待考	unihan;待考	low
+𱇸	yìng		16	小鱼（尔雅:1427）	unihan;尔雅:1427	medium
 𱇹	zhì		16	a kind of fish; silver-gray color with black dots; with small mouth and no teeth	unihan	low
 𱇺	jì		16	待考	unihan;待考	low
 𱇻	xiàn		16	(same as 鱤)	unihan	low
-𱇼	jiù		16	待考	unihan;待考	low
+𱇼	jiù		16	當互也（说文解字:7630）；当魱（尔雅:1429）	unihan;说文解字:7630;尔雅:1429	high
 𱇽	jú		16	the globefish; blowfish; puffer	unihan	low
 𱇾	zōng		16	待考	unihan;待考	low
 𱇿	sù		16	dried fish	unihan	low
 𱈀	jù		16	(an ancient name) a kind of silver fish, a kind of insect	unihan	low
 𱈁	shān		16	待考	unihan;待考	low
-𱈂	yú		17	待考	unihan;待考	low
+𱈂	yú		17	魚名。皮有文，出樂浪東暆。神爵四年，初捕收輸考工。周成王時，揚州獻鰅（说文解字:7611）；防也（广雅:227）	unihan;说文解字:7611;广雅:227	high
 𱈃	wèi		17	待考	unihan;待考	low
 𱈄	hóu		17	blowfish	unihan	low
 𱈅	zōng		17	待考	unihan;待考	low
 𱈆	lóu		17	a carp-like savory fish	unihan	low
 𱈇	gèng		17	tuna	unihan	low
 𱈈	gèng		17	(same as 䱭) tuna	unihan	low
-𱈉	qián		18	待考	unihan;待考	low
+𱈉	qián		18	防也（广雅:227）	unihan;广雅:227	medium
 𱈊	liú		18	待考	unihan;待考	low
-𱈋	hào		18	待考	unihan;待考	low
-𱈌	xiū		18	待考	unihan;待考	low
+𱈋	hào		18	大鰕也（说文解字:7629）；大虾（尔雅:1424）	unihan;说文解字:7629;尔雅:1424	high
+𱈌	xiū		18	鲤也（广雅:227）	unihan;广雅:227	medium
 𱈍	ruò		18	a sardine	unihan	low
 𱈎	sǎng		18	待考	unihan;待考	low
 𱈏	zhú		19	待考	unihan;待考	low
@@ -47376,7 +47376,7 @@
 𱈑	huī		19	待考	unihan;待考	low
 𱈒	sī		20	a kind of fish; tuna	unihan	low
 𱈓	xún		20	a ray, skate	unihan	low
-𱈔	cén		20	待考	unihan;待考	low
+𱈔	cén		20	魚名（说文解字:legacy）	unihan;说文解字:legacy	low
 𱈕	fān		20	待考	unihan;待考	low
 𱈖	lài		21	shad	unihan	low
 𱈗	rú		22	待考	unihan;待考	low
@@ -47389,32 +47389,32 @@
 𱉈	diāo		7	待考	unihan;待考	low
 𱉊	gān		8	待考	unihan;待考	low
 𱉋	hàn		8	待考	unihan;待考	low
-𱉌	yí		8	待考	unihan;待考	low
+𱉌	yí		8	鵔鸃也（说文解字:2460）	unihan;说文解字:2460	high
 𱉍	yù		9	待考	unihan;待考	low
 𱉎	fū		9	待考	unihan;待考	low
 𱉏	tuán		9	待考	unihan;待考	low
 𱉐	jú		9	shrike; Lanius species (various)	unihan	low
 𱉑	bān		9	the wild pigeon	unihan	low
 𱉒	huān		9	待考	unihan;待考	low
-𱉓	hù		9	待考	unihan;待考	low
+𱉓	hù		9	鴳（尔雅:1496）	unihan;尔雅:1496	medium
 𱉔	jué		9	the tailor-bird; the working bird	unihan	low
-𱉕	gē		10	待考	unihan;待考	low
+𱉕	gē		10	鴚鵝也（说文解字:2413）；鴚也（方言:692）	unihan;说文解字:2413;方言:692	high
 𱉖	pí		10	osprey; water hawk	unihan	low
 𱉗	dàn		10	a kind of nightingale	unihan	low
-𱉘	jū		10	待考	unihan;待考	low
+𱉘	jū		10	王鴡也（说文解字:2449）	unihan;说文解字:2449	high
 𱉙	zhǐ		10	a kind of bird which shares its nest with rats, sound of birds	unihan	low
-𱉚	dié		10	待考	unihan;待考	low
+𱉚	dié		10	餔（尔雅:1543）	unihan;尔雅:1543	medium
 𱉛	zhì		10	待考	unihan;待考	low
 𱉜	fū		10	待考	unihan;待考	low
-𱉝	bī		10	待考	unihan;待考	low
+𱉝	bī		10	□鵖也（说文解字:2428）	unihan;说文解字:2428	high
 𱉞	wǔ		10	(same as 鵡) parrot	unihan	low
 𱉟	zé		10	待考	unihan;待考	low
 𱉠	jīng		10	待考	unihan;待考	low
 𱉡	biǎn		10	待考	unihan;待考	low
-𱉢	yǎo		10	待考	unihan;待考	low
+𱉢	yǎo		10	头（尔雅:1527）	unihan;尔雅:1527	medium
 𱉣	sōng		11	待考	unihan;待考	low
 𱉤	guì		11	cuckoo, pelican, (same as 鴃) a shrike; butcherbird	unihan	low
-𱉥	jiá		11	待考	unihan;待考	low
+𱉥	jiá		11	谷也（广雅:229）	unihan;广雅:229	medium
 𱉦	lǎo		11	a kind of water bird, a vulture; a condor	unihan	low
 𱉧	yuān		11	a kind of bird, a hawk; sparrow hawk	unihan	low
 𱉨	yā		11	crow, raven; Corvus species (various)	unihan	low
@@ -47423,13 +47423,13 @@
 𱉫	zhū		11	待考	unihan;待考	low
 𱉬	jiāo		11	long-tailed pheasant	unihan	low
 𱉭	guǐ		11	待考	unihan;待考	low
-𱉮	luò		11	待考	unihan;待考	low
+𱉮	luò		11	烏鸔也（说文解字:2402）；鵋<其鸟>（尔雅:1479）	unihan;说文解字:2402;尔雅:1479	high
 𱉯	yáng		11	待考	unihan;待考	low
 𱉰	yù		11	eastern jackdaw; Corvus monedula	unihan	low
-𱉱	kūn		11	待考	unihan;待考	low
+𱉱	kūn		11	鶤雞也（说文解字:2388）	unihan;说文解字:2388	high
 𱉲	móu		11	a crested ibis	unihan	low
-𱉳	mǎi		11	待考	unihan;待考	low
-𱉴	yáng		12	待考	unihan;待考	low
+𱉳	mǎi		11	鳺也（广雅:229）	unihan;广雅:229	medium
+𱉴	yáng		12	白鷢（尔雅:1537）	unihan;尔雅:1537	medium
 𱉵	lái		12	待考	unihan;待考	low
 𱉶	hàn		12	a sort of nightingale which is said to sing for the dawn; also the name for a large bat with a wingspread of two feet, a sort of pheasant	unihan	low
 𱉷	yì		12	待考	unihan;待考	low
@@ -47439,31 +47439,31 @@
 𱉻	tuǒ		12	待考	unihan;待考	low
 𱉼	jí		12	wagtail	unihan	low
 𱉽	jì		12	待考	unihan;待考	low
-𱉾	jùn		12	待考	unihan;待考	low
-𱉿	jùn		12	待考	unihan;待考	low
-𱊀	lù		13	待考	unihan;待考	low
+𱉾	jùn		12	属也（广雅:229）	unihan;广雅:229	medium
+𱉿	jùn		12	鵔鸃，鷩也（说文解字:2459）	unihan;说文解字:2459	high
+𱊀	lù		13	鷜鹅（尔雅:1483）	unihan;尔雅:1483	medium
 𱊁	qí		13	待考	unihan;待考	low
 𱊂	míng		13	a legendary bird, divine birds; the phoenix	unihan	low
 𱊃	lí		13	待考	unihan;待考	low
 𱊄	yì		13	hawk; Ardea cinerea	unihan	low
 𱊅	zhuī		13	pigeon; turtle-dove; a hawk	unihan	low
 𱊆	tù		13	待考	unihan;待考	low
-𱊇	jú		13	待考	unihan;待考	low
+𱊇	jú		13	鸠也（广雅:229）；防也（方言:686）	unihan;广雅:229;方言:686	medium
 𱊈	yì		13	hawk; Ardea cinerea	unihan	low
 𱊊	kōng		13	a fabulous night-bird, grotesque monster	unihan	low
-𱊋	jiān		13	待考	unihan;待考	low
+𱊋	jiān		13	鹞也（广雅:229）	unihan;广雅:229	medium
 𱊌	jū		13	a sea-bird with a white breast	unihan	low
-𱊍	duò		13	待考	unihan;待考	low
-𱊎	zī		13	待考	unihan;待考	low
-𱊏	fú		14	待考	unihan;待考	low
-𱊐	jiē		14	待考	unihan;待考	low
+𱊍	duò		13	鵽鳩也（说文解字:2411）	unihan;说文解字:2411	high
+𱊎	zī		13	鵵轨（尔雅:1480）	unihan;尔雅:1480	medium
+𱊏	fú		14	胜也（广雅:229）；鵀也（方言:688）	unihan;广雅:229;方言:688	medium
+𱊐	jiē		14	刘疾（尔雅:1510）	unihan;尔雅:1510	medium
 𱊑	chūn		14	待考	unihan;待考	low
 𱊒	yuán		14	a bird which frequents the sea-shore	unihan	low
 𱊓	mò		14	to look at in surprise (said of bird)	unihan	low
-𱊕	tí		14	待考	unihan;待考	low
-𱊖	tú		14	待考	unihan;待考	low
+𱊕	tí		14	鹞也（广雅:229）	unihan;广雅:229	medium
+𱊖	tú		14	{胡鸟}鸟（尔雅:1530）	unihan;尔雅:1530	medium
 𱊗	róu		14	待考	unihan;待考	low
-𱊘	chuàn		14	待考	unihan;待考	low
+𱊘	chuàn		14	<其鸟>老（尔雅:1495）	unihan;尔雅:1495	medium
 𱊙	zhèn		15	a swarm of flying birds; birds soar in groups	unihan	low
 𱊚	tián		15	Caprimulgus indicus	unihan	low
 𱊛	sǔn		15	a hawk	unihan	low
@@ -47477,17 +47477,17 @@
 𱊤	yōng		16	待考	unihan;待考	low
 𱊥	shāng		16	待考	unihan;待考	low
 𱊦	yì		17	cormorant	unihan	low
-𱊧	jué		17	待考	unihan;待考	low
-𱊨			17	待考	unihan;待考	low
+𱊧	jué		17	白鷢，王鴡也（说文解字:2448）	unihan;说文解字:2448	high
+𱊨			17	□□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𱊩	tú		17	待考	unihan;待考	low
 𱊪	líng		18	crane; small swan; (non-classical form of 鴒) wagtail	unihan	low
 𱊫	yú		18	待考	unihan;待考	low
-𱊬	chǔ		18	待考	unihan;待考	low
+𱊬	chǔ		18	山乌（尔雅:1534）	unihan;尔雅:1534	medium
 𱊭	yù		18	eastern jackdaw; Corvus monedula	unihan	low
-𱊮	luó		18	待考	unihan;待考	low
+𱊮	luó		18	爵也（方言:694）	unihan;方言:694	medium
 𱊯	jī		18	待考	unihan;待考	low
 𱊰	yì		18	swallow	unihan	low
-𱊱	dí		19	待考	unihan;待考	low
+𱊱	dí		19	山雉（尔雅:1556）	unihan;尔雅:1556	medium
 𱊲	bǔ		20	待考	unihan;待考	low
 𱊳	lěi		20	待考	unihan;待考	low
 𱊵	yuè		22	待考	unihan;待考	low
@@ -47496,7 +47496,7 @@
 𱊼	chuài		19	salt, soybean sauce; soy	unihan	low
 𱊽	huái		23	待考	unihan;待考	low
 𱋆	shàn		10	cakes of leaven; yeast, ferment for brewing, crumbs of barley	unihan	low
-𱋇	hé		10	待考	unihan;待考	low
+𱋇	hé		10	堅麥也（说文解字:3337）	unihan;说文解字:3337	high
 𱋈	kuàng		10	待考	unihan;待考	low
 𱋊	mò		12	flour, rice flour	unihan	low
 𱋋	qù		12	porridge	unihan	low
@@ -47518,44 +47518,44 @@
 𱋫	kuàng		19	a kind of barley, dust of ferment for brewing; small crumbs of grains from the distillery	unihan	low
 𱋬	lián		19	待考	unihan;待考	low
 𱋮	méng		21	(same as 䴿) grains from the distillery, crumbs of barley, crumbs of rice	unihan	low
-𱋱	fén	麻	20	待考	unihan;待考	low
+𱋱	fén	麻	20	枲实（尔雅:1112）	unihan;尔雅:1112	medium
 𱋴	chǎn	黃	20	yellow, (dialect) yellowish black; dark yellow	unihan	low
-𱋶	lú	黑	17	待考	unihan;待考	low
-𱋾	cù		13	待考	unihan;待考	low
+𱋶	lú	黑	17	齊謂黑爲黸（说文解字:6511）；黑也（广雅:127）	unihan;说文解字:6511;广雅:127	high
+𱋾	cù		13	圥鼀，詹諸也。其鳴詹諸，其皮鼀鼀，其行圥圥（说文解字:8958）	unihan;说文解字:8958	high
 𱋿	qù		13	待考	unihan;待考	low
 𱌀	yāng		13	待考	unihan;待考	low
 𱌁	qú		13	a kind of frog; a kind of sea turtle; with two horns; and pattern on the tortoise shell	unihan	low
 𱌃	wā		14	(same as 鼃 蛙) frog, (interchangeable 哇) retch, noise of vomiting	unihan	low
 𱌄	zhī		16	spider	unihan	low
 𱌅	mí		16	待考	unihan;待考	low
-𱌆	měng		18	待考	unihan;待考	low
+𱌆	měng		18	冥也（说文解字:4287）；冥也（广雅:82）	unihan;说文解字:4287;广雅:82	high
 𱌇	biē		19	a fresh-water turtle, Trionyx sinensis	unihan	low
 𱌈	má		19	待考	unihan;待考	low
 𱌉	bì		21	待考	unihan;待考	low
 𱌊	chāng	鼓	17	drumming	unihan	low
-𱌏	hún	鼠	19	待考	unihan;待考	low
+𱌏	hún	鼠	19	鼠。出丁零胡，皮可作□（说文解字:6379）；防也（广雅:232）	unihan;说文解字:6379;广雅:232	high
 𱌖	nòng	鼻	20	cold in the head; catarrh of the nose; mucus from the nose	unihan	low
 𱌗	jì		10	steam	unihan	low
-𱌘	zī		11	待考	unihan;待考	low
-𱌙	zī		12	待考	unihan;待考	low
+𱌘	zī		11	黍稷在器以祀者（说文解字:3128）	unihan;说文解字:3128	high
+𱌙	zī		12	緶也（说文解字:legacy）	unihan;说文解字:legacy	low
 𱌫	yǎn		13	to display the teeth	unihan	low
 𱌬	zé		13	to chew	unihan	low
-𱌭	zōu		13	待考	unihan;待考	low
+𱌭	zōu		13	齒搚也（说文解字:1289）；齧也（广雅:69）	unihan;说文解字:1289;广雅:69	high
 𱌮	chū		13	act; stanza; time, occasion	unihan	low
 𱌯	chī		13	to chew the cud	unihan	low
 𱌰	yǎo		14	to gnaw; to bite	unihan	low
 𱌱	xiè		14	待考	unihan;待考	low
-𱌲	quán		14	待考	unihan;待考	low
+𱌲	quán		14	缺齒也（说文解字:1295）	unihan;说文解字:1295	high
 𱌳	yǔn		14	toothless	unihan	low
 𱌴	zhāi		15	待考	unihan;待考	low
 𱌵	zhān		15	in the manner a toothless person chewing food	unihan	low
-𱌶	zōu		16	待考	unihan;待考	low
+𱌶	zōu		16	齵也（说文解字:1292）	unihan;说文解字:1292	high
 𱌷	yí		16	待考	unihan;待考	low
 𱌸	jì		16	待考	unihan;待考	low
 𱌹	óu		17	uneven (teeth)	unihan	low
 𱌺	diān		18	待考	unihan;待考	low
-𱌽	yì		18	待考	unihan;待考	low
-𱍁	gōng		8	待考	unihan;待考	low
+𱌽	yì		18	鹿麋粻（说文解字:1320）	unihan;说文解字:1320	high
+𱍁	gōng		8	慤也（说文解字:1764）	unihan;说文解字:1764	high
 𱍂	dá		10	flight of a dragon	unihan	low
 𱍄	rán		11	待考	unihan;待考	low
 𱍅	gōu		11	待考	unihan;待考	low
