@@ -1,0 +1,331 @@
+{
+ "schemaVersion": 1,
+ "topic": "cpc",
+ "layer": "long_march",
+ "note": "中央红军（红一方面军）长征主路线 17 段，纯展示数据；起讫坐标为今址概位，非古代坐标；未命中本地名表的节点见 long_march_unresolved.tsv。",
+ "segments": [
+  {
+   "segIndex": 1,
+   "name": "瑞金出发",
+   "fromPlace": "瑞金",
+   "toPlace": "于都",
+   "fromLat": 25.88,
+   "fromLng": 116.02,
+   "toLat": 25.96,
+   "toLng": 115.39,
+   "viaPoints": [
+    [
+     115.7,
+     25.92
+    ]
+   ],
+   "year": 1934,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 2,
+   "name": "湘江战役",
+   "fromPlace": "于都",
+   "toPlace": "兴安",
+   "fromLat": 25.96,
+   "fromLng": 115.39,
+   "toLat": 25.58,
+   "toLng": 110.67,
+   "viaPoints": [
+    [
+     113.2,
+     25.8
+    ]
+   ],
+   "year": 1934,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 3,
+   "name": "通道转兵",
+   "fromPlace": "兴安",
+   "toPlace": "通道",
+   "fromLat": 25.58,
+   "fromLng": 110.67,
+   "toLat": 26.16,
+   "toLng": 109.78,
+   "viaPoints": [
+    [
+     110.2,
+     25.9
+    ]
+   ],
+   "year": 1934,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 4,
+   "name": "黎平会议",
+   "fromPlace": "通道",
+   "toPlace": "黎平",
+   "fromLat": 26.16,
+   "fromLng": 109.78,
+   "toLat": 26.23,
+   "toLng": 109.17,
+   "viaPoints": [
+    [
+     109.45,
+     26.18
+    ]
+   ],
+   "year": 1934,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 5,
+   "name": "猴场会议",
+   "fromPlace": "黎平",
+   "toPlace": "瓮安猴场",
+   "fromLat": 26.23,
+   "fromLng": 109.17,
+   "toLat": 27.07,
+   "toLng": 107.49,
+   "viaPoints": [
+    [
+     108.3,
+     26.6
+    ]
+   ],
+   "year": 1934,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 6,
+   "name": "遵义会议",
+   "fromPlace": "猴场",
+   "toPlace": "遵义",
+   "fromLat": 27.07,
+   "fromLng": 107.49,
+   "toLat": 27.73,
+   "toLng": 106.93,
+   "viaPoints": [
+    [
+     107.2,
+     27.35
+    ]
+   ],
+   "year": 1935,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 7,
+   "name": "四渡赤水",
+   "fromPlace": "遵义",
+   "toPlace": "土城（赤水）",
+   "fromLat": 27.73,
+   "fromLng": 106.93,
+   "toLat": 28.35,
+   "toLng": 106.22,
+   "viaPoints": [
+    [
+     106.6,
+     28.0
+    ]
+   ],
+   "year": 1935,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 8,
+   "name": "巧渡金沙江",
+   "fromPlace": "土城",
+   "toPlace": "皎平渡",
+   "fromLat": 28.35,
+   "fromLng": 106.22,
+   "toLat": 26.296,
+   "toLng": 102.386,
+   "viaPoints": [
+    [
+     104.3,
+     27.3
+    ]
+   ],
+   "year": 1935,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 9,
+   "name": "强渡大渡河",
+   "fromPlace": "皎平渡",
+   "toPlace": "安顺场",
+   "fromLat": 26.296,
+   "fromLng": 102.386,
+   "toLat": 29.269,
+   "toLng": 102.284,
+   "viaPoints": [
+    [
+     102.4,
+     27.8
+    ]
+   ],
+   "year": 1935,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 10,
+   "name": "飞夺泸定桥",
+   "fromPlace": "安顺场",
+   "toPlace": "泸定",
+   "fromLat": 29.269,
+   "fromLng": 102.284,
+   "toLat": 29.91,
+   "toLng": 102.23,
+   "viaPoints": [
+    [
+     102.25,
+     29.6
+    ]
+   ],
+   "year": 1935,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 11,
+   "name": "翻夹金山",
+   "fromPlace": "泸定",
+   "toPlace": "夹金山北麓",
+   "fromLat": 29.91,
+   "fromLng": 102.23,
+   "toLat": 30.68,
+   "toLng": 102.48,
+   "viaPoints": [
+    [
+     102.35,
+     30.3
+    ]
+   ],
+   "year": 1935,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 12,
+   "name": "懋功会师",
+   "fromPlace": "夹金山北麓",
+   "toPlace": "懋功（小金）",
+   "fromLat": 30.68,
+   "fromLng": 102.48,
+   "toLat": 30.99,
+   "toLng": 102.36,
+   "viaPoints": [
+    [
+     102.42,
+     30.83
+    ]
+   ],
+   "year": 1935,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 13,
+   "name": "过草地",
+   "fromPlace": "懋功",
+   "toPlace": "班佑",
+   "fromLat": 30.99,
+   "fromLng": 102.36,
+   "toLat": 33.62,
+   "toLng": 102.97,
+   "viaPoints": [
+    [
+     101.9,
+     32.2
+    ]
+   ],
+   "year": 1935,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 14,
+   "name": "腊子口战斗",
+   "fromPlace": "班佑",
+   "toPlace": "腊子口",
+   "fromLat": 33.62,
+   "fromLng": 102.97,
+   "toLat": 34.1,
+   "toLng": 103.89,
+   "viaPoints": [
+    [
+     103.4,
+     33.9
+    ]
+   ],
+   "year": 1935,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 15,
+   "name": "吴起镇会师",
+   "fromPlace": "腊子口",
+   "toPlace": "吴起镇",
+   "fromLat": 34.1,
+   "fromLng": 103.89,
+   "toLat": 36.93,
+   "toLng": 108.17,
+   "viaPoints": [
+    [
+     106.0,
+     35.5
+    ]
+   ],
+   "year": 1935,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 16,
+   "name": "会宁会师",
+   "fromPlace": "吴起镇",
+   "toPlace": "会宁",
+   "fromLat": 36.93,
+   "fromLng": 108.17,
+   "toLat": 35.69,
+   "toLng": 105.06,
+   "viaPoints": [
+    [
+     106.6,
+     36.3
+    ]
+   ],
+   "year": 1936,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  },
+  {
+   "segIndex": 17,
+   "name": "进抵延安",
+   "fromPlace": "会宁",
+   "toPlace": "延安",
+   "fromLat": 35.69,
+   "fromLng": 105.06,
+   "toLat": 36.59,
+   "toLng": 109.49,
+   "viaPoints": [
+    [
+     107.3,
+     36.1
+    ]
+   ],
+   "year": 1937,
+   "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
+   "confidence": "medium"
+  }
+ ]
+}

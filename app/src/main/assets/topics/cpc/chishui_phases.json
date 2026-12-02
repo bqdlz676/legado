@@ -1,0 +1,68 @@
+{
+ "schemaVersion": 1,
+ "topic": "cpc",
+ "layer": "chishui_phases",
+ "id": "chishui-cpc",
+ "title": "四渡赤水（反事实推演场景数据 · D19 唯一特例）",
+ "era": "1935年1月—1935年3月",
+ "disclaimer": "推演非史实、仅战术探讨",
+ "sides": [
+  {"id": "red", "name": "中央红军", "color": "#C23B2E"},
+  {"id": "enemy", "name": "国民党军", "color": "#8B6914"}
+ ],
+ "phases": [
+  {
+   "name": "一渡赤水",
+   "fromYear": 1935,
+   "fromMonth": 1,
+   "toYear": 1935,
+   "toMonth": 1,
+   "armies": [
+    {"id": "red-1", "name": "红一方面军主力", "side": "red", "strength": null, "objective": "脱离川滇黔边境合围，向西寻求机动"},
+    {"id": "enemy-1", "name": "国民党军追击部队", "side": "enemy", "strength": null, "objective": "追击侧堵，企图围歼红军于川南"}
+   ],
+   "objective": "土城战斗后一渡赤水，甩开当面敌军寻求新的机动方向"
+  },
+  {
+   "name": "二渡赤水",
+   "fromYear": 1935,
+   "fromMonth": 2,
+   "toYear": 1935,
+   "toMonth": 2,
+   "armies": [
+    {"id": "red-2", "name": "红一方面军主力", "side": "red", "strength": null, "objective": "回师黔北，待机歼敌"},
+    {"id": "enemy-2", "name": "国民党军川黔部队", "side": "enemy", "strength": null, "objective": "分兵把守要点，跟踪回防"}
+   ],
+   "objective": "回师遵义再占黔北，调动敌军于运动中打击"
+  },
+  {
+   "name": "三渡赤水",
+   "fromYear": 1935,
+   "fromMonth": 3,
+   "toYear": 1935,
+   "toMonth": 3,
+   "armies": [
+    {"id": "red-3", "name": "红一方面军主力", "side": "red", "strength": null, "objective": "再入川南，诱敌向西"},
+    {"id": "enemy-3", "name": "国民党军合围部队", "side": "enemy", "strength": null, "objective": "向川南集结，寻求决战"}
+   ],
+   "objective": "三渡赤水示形于西，调动敌军主力西移"
+  },
+  {
+   "name": "四渡赤水",
+   "fromYear": 1935,
+   "fromMonth": 3,
+   "toYear": 1935,
+   "toMonth": 3,
+   "armies": [
+    {"id": "red-4", "name": "红一方面军主力", "side": "red", "strength": null, "objective": "折返向东，南渡乌江跳出合围"},
+    {"id": "enemy-4", "name": "国民党军追击部队", "side": "enemy", "strength": null, "objective": "回防堵截，保卫贵阳方向"}
+   ],
+   "objective": "四渡赤水折返向南，突破敌军封锁线西进云南"
+  }
+ ],
+ "_notes": [
+  "兵力数字口径：本次取用的公开出版物未逐条核到各 phase 明载兵力，armies[].strength 一律 null，不填估算值；待公开文献核到明载数字后再补录。",
+  "本文件只供 U12 通用推演引擎装载场景数据，不含任何推演算法；算法归 crossing/engine（A* + 规则意图 + 兰彻斯特结算）。",
+  "除四渡赤水印一例外，长征其余 16 段只做纯展示，不接入反事实推演；推演结论位必须由界面显式标注 disclaimer 原文「推演非史实、仅战术探讨」。"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "topic": "cpc",
+ "license": "公开出版物引用 + 公版信息 + CC0 事实层；逐条出处见 sources.md",
+ "lastUpdated": "2026-12-02",
+ "files": [
+  {
+   "path": "app/src/main/assets/topics/cpc/base_areas.json",
+   "rows": 44,
+   "bytes": 49703,
+   "sha256": "7bfdc2383b14ea2ba758d4cbfcc3d6bb471155cb1611b77f511e257ad3b69eb3"
+  },
+  {
+   "path": "app/src/main/assets/topics/cpc/long_march.json",
+   "rows": 17,
+   "bytes": 9755,
+   "sha256": "41d661d175e746da9b27eeb8ba0c63628a6873ab224875e649af31a45341c1cd"
+  },
+  {
+   "path": "app/src/main/assets/topics/cpc/events.json",
+   "rows": 85,
+   "bytes": 34691,
+   "sha256": "95e361f737b2b819b06662c1b1693891628493682c96edec1073e28c86a9cebb"
+  },
+  {
+   "path": "app/src/main/assets/topics/cpc/chishui_phases.json",
+   "rows": 4,
+   "bytes": 2974,
+   "sha256": "2e786cd065ebbe3b91a6eb8510178bf6b1d7e1a85a78ab820afeb088433c33cc"
+  },
+  {
+   "path": "app/src/main/assets/topics/cpc/long_march_unresolved.tsv",
+   "rows": 34,
+   "bytes": 7774,
+   "sha256": "4a75a78db433b1c3c71d4d2163343381e9e0ad222cf77d12c6fa7e2ab31235c8"
+  },
+  {
+   "path": "app/src/main/assets/topics/cpc/sources.md",
+   "rows": 0,
+   "bytes": 3750,
+   "sha256": "9fd939f19210b7b1448ce67429a9457ec9aee6a8e6fe1a778829fc34c1fb8a20"
+  }
+ ],
+ "counts": {
+  "baseAreas": 44,
+  "baseAreaYears": 23,
+  "segments": 17,
+  "events": 85,
+  "phases": 4,
+  "unresolved": 34
+ }
+}
