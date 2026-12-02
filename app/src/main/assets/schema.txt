@@ -25,7 +25,7 @@
 词	拼音（词级，来自 CC-CEDICT，CC BY-SA）
 多音词取词级读音，不按字拼。
 
-[allusion]  30140 条  assets/allusion.txt
+[allusion]  30895 条  assets/allusion.txt
 典故词	拼音	释义	出处原文
 
 [place_entity]  68 行  assets/place_entity.txt
