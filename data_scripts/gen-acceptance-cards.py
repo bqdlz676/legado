@@ -161,7 +161,7 @@ def belongs(path, toks):
 def build():
     rows = parse_ledger()
     states = load_states()
-    cards, skipped, bad, lacks = [], 0, [], []
+    cards, skipped, bad, lacks, tooling = [], 0, [], [], []
     for name, c, flist in rows:
         if not commit_ok(c):
             skipped += 1
@@ -183,6 +183,12 @@ def build():
         mains = [p for p in kt if "/src/main/" in p]
         tests = [p for p in kt if "/src/test/" in p]
         if not mains and not tests:
+            # 工具单/文档单（只交 .py/.md）本就没有可验的 .kt，不该计入缺卡。
+            # 为什么单列：工具单混进「缺卡」会让缺卡数永远回不到 0，真缺卡被噪声掩盖（2026-12-02 W221 实证）。
+            tool = [p for p in flist if p.endswith((".py", ".md"))]
+            if tool:
+                tooling.append("%s（%d 件）" % (name, len(tool)))
+                continue
             skipped += 1
             lacks.append("%s（本批无独立 commit）" % name)
             continue
@@ -264,7 +270,8 @@ def build():
         "> B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。",
         "> 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。",
         "",
-        "统计：%d 张卡（台账 %d 行，%d 行无有效 commit 跳过）" % (len(cards), len(rows), skipped),
+        "统计：%d 张卡（台账 %d 行，%d 行无有效 commit 跳过，%d 单为非代码工具单不计卡）"
+        % (len(cards), len(rows), skipped, len(tooling)),
     ]
     if bad:
         head.append("")
@@ -272,7 +279,7 @@ def build():
     if lacks:
         head.append("")
         head.append("⚠️ 缺卡（台账行无有效 commit，B 段无卡可依，须补 commit）：%s" % "；".join(lacks))
-    return "\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n", len(cards), skipped, bad, lacks
+    return "\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n", len(cards), skipped, bad, lacks, len(tooling)
 
 
 VOL = re.compile(r"A段验收卡-\d+\.md$")
@@ -346,7 +353,7 @@ def check_volumes(text):
 
 
 def main():
-    text, n, skipped, bad, lacks = build()
+    text, n, skipped, bad, lacks, ntool = build()
     check = "--check" in sys.argv
     volbad = []
     if not check:
@@ -354,8 +361,8 @@ def main():
     else:
         volbad = check_volumes(text)
     ok = (n > 0 and not bad and not volbad)
-    print("ACCEPTANCE-CARDS: %s（%d 卡 / 缺卡 %d / 纯净违例 %d）%s"
-          % ("PASS" if ok else "FAIL", n, skipped, len(bad),
+    print("ACCEPTANCE-CARDS: %s（%d 卡 / 缺卡 %d / 纯净违例 %d / 工具单 %d）%s"
+          % ("PASS" if ok else "FAIL", n, skipped, len(bad), ntool,
              ("｜卷不一致：%s" % "、".join(volbad)) if volbad
              else ("" if not check else "｜--check 只比对未写盘")))
     return 0 if ok else 1
