@@ -25,13 +25,17 @@
     机械抽取（卷首提要 / 目录行与正文行难以区分），留人工回填时核。
 
 用法（仓库根）
-  python3 data_scripts/build-allusion.py --check   # 体检 + 派生清单逐字节比对，漂移退出 1
-  python3 data_scripts/build-allusion.py --update  # 只刷新补源清单 TSV；不写源表
-  python3 data_scripts/build-allusion.py           # 同 --update
+  python3 data_scripts/build-allusion.py --check      # 体检 + 两份清单逐字节比对，漂移退出 1
+  python3 data_scripts/build-allusion.py --update     # 刷新两份清单 TSV；不写源表
+  python3 data_scripts/build-allusion.py              # 同 --update
+  python3 data_scripts/build-allusion.py --fix-pinyin          # 拼音硬非法修复 dry-run 预演
+  python3 data_scripts/build-allusion.py --fix-pinyin --apply  # 写盘修复；写前打印将改行号
 
 产物
   app/src/main/assets/dict/_todo_allusion_source.tsv
     列：term / pinyin / missing（出处|释义|二者）/ suggest_source / priority（high|medium|low）
+  app/src/main/assets/dict/_todo_allusion_tone.tsv
+    列：term / pinyin / class（neutral|missing）/ reason / priority（high|medium|low）
 """
 
 from __future__ import annotations
@@ -46,6 +50,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "app" / "src" / "main" / "assets"
 SRC_PATH = ASSETS / "allusion.txt"
 TODO_TSV = ASSETS / "dict" / "_todo_allusion_source.tsv"
+TODO_TONE_TSV = ASSETS / "dict" / "_todo_allusion_tone.tsv"
 BOOKS_DIR = ASSETS / "books"
 LANG_TSV = BOOKS_DIR / "_language.tsv"
 CATALOG_TSV = BOOKS_DIR / "_catalog.tsv"
@@ -65,6 +70,17 @@ NEUTRAL = {
     "de", "le", "me", "ne", "ba", "ma", "zi", "men", "zhe", "guo",
     "li", "jia", "hu", "lu", "tai", "shang", "xi", "er", "bo",
 }
+# 词典式轻声额外音节：NEUTRAL 表之外，词末轻读本就不标调的常见音节（张罗/先生/屁股/苍蝇/疙瘩）。
+NEUTRAL_EXTRA = {"luo", "sheng", "gu", "ying", "da"}
+# 数字调号音节 → 带调元音写法；仅收录已据仓内 ci_pinyin.bin 逐字核定者，未核定不猜。
+DIGIT_TONE_MAP = {"diu1": "diū"}
+# 显式逐行修法（行号 → (原拼音, 新拼音, 依据说明)）；? 缺损分分隔符缺损 / 韵母缺损两类。
+FIX_EXPLICIT = {
+    29510: ("zhuā?ěr sāo sāi", "zhuā ěr sāo sāi",
+            "? 为缺失的音节分隔符，补半角空格；耳 ěr 据词库「抓耳挠腮」核定"),
+    29925: ("zú chǐ ji?èr", "zú chǐ jiā èr",
+            "? 为缺损韵母，补 ā 并补分隔空格；加 jiā、二 èr 据词库核定"),
+}
 # 仓内古典小说（见用例不等于见出处）；其余中文文本按经史注疏类古籍对待。
 NOVEL_TITLES = {"西游记", "水浒传", "三国演义", "红楼梦"}
 # 出处书名 → books/ 文件标题的保守别名（仅 1:1 明确对应；不确定的不映射）。
@@ -80,6 +96,7 @@ BOOK_ALIAS = {
 
 # 清单固定表头（与既有派生 TSV 一致，首行 # 起头）。
 TODO_HEADER = "# term\tpinyin\tmissing\tsuggest_source\tpriority"
+TONE_HEADER = "# term\tpinyin\tclass\treason\tpriority"
 
 
 # ---------------------------------------------------------------------------
@@ -347,12 +364,140 @@ def render_todo(rows: list[list[str]]) -> str:
 
 
 # ---------------------------------------------------------------------------
+# 未标调分类（neutral 词典式轻声 / missing 脱调残缺）
+# ---------------------------------------------------------------------------
+
+def classify_untoned(pinyin: str) -> tuple[str, str, str]:
+    """返回 (class, reason, priority)；class: ``neutral`` | ``missing``。"""
+    syllables = [s for s in pinyin.split(" ") if s]
+    untoned = [s for s in syllables
+               if not (set(s) & TONE_VOWELS) and s not in NEUTRAL]
+    if untoned and all(s in NEUTRAL_EXTRA for s in untoned):
+        return ("neutral",
+                "未标调音节 " + "、".join(untoned) + " 属词典式轻声，词末轻读本就不标调，无需回源补调",
+                "low")
+    # 残缺片段：音节里没有任何元音字母（j / zh / sh / zhng 等）。
+    fragments = [s for s in untoned if not re.search(r"[aeiouü]", s)]
+    if fragments:
+        return ("missing",
+                "音节残缺为辅音片段 " + "、".join(fragments) + "，需回源核字补全并补调",
+                "high")
+    if len(untoned) >= 3:
+        return ("missing", "整行多处音节脱调，需回源逐字补标声调", "medium")
+    return ("missing",
+            "单音节脱调（" + "、".join(untoned) + "），需回源核定声调后补标", "low")
+
+
+def build_tone_todo(records: list[dict]) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for rec in records:
+        cat, _ = audit_pinyin(rec["pinyin"])
+        if cat != "untoned":
+            continue
+        cls, reason, priority = classify_untoned(rec["pinyin"])
+        rows.append([rec["term"], rec["pinyin"], cls, reason, priority])
+    rows.sort(key=lambda r: ({"high": 0, "medium": 1, "low": 2}[r[4]], r[0]))
+    return rows
+
+
+def render_tone_todo(rows: list[list[str]]) -> str:
+    body = [TONE_HEADER] + ["\t".join(r) for r in rows]
+    return "\n".join(body) + "\n"
+
+
+# ---------------------------------------------------------------------------
 # 写盘 / 校验
 # ---------------------------------------------------------------------------
 
 def write_todo(text: str) -> None:
     TODO_TSV.parent.mkdir(parents=True, exist_ok=True)
     TODO_TSV.write_text(text, encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# 拼音硬非法就地修复（--fix-pinyin；默认 dry-run，--apply 才写盘）
+# ---------------------------------------------------------------------------
+
+def propose_fix(line_no: int, pinyin: str) -> tuple[str, str] | None:
+    """生成单行拼音修法；安全可核定返回 (新拼音, 依据说明)，否则 None（留人工，不猜）。"""
+    notes: list[str] = []
+    proposal = pinyin
+    if "　" in proposal:
+        proposal = proposal.replace("　", " ")
+        notes.append("全角空格 U+3000 转半角空格")
+    if "ɡ" in proposal:
+        proposal = proposal.replace("ɡ", "g")
+        notes.append("脚本 g U+0261 转标准 g")
+    for old, new in DIGIT_TONE_MAP.items():
+        if old in proposal:
+            proposal = proposal.replace(old, new)
+            notes.append("数字调号转带调元音（据仓内词库核定）")
+    if "@" in proposal:
+        proposal = proposal.replace("@", " ")
+        notes.append("@ 为缺失的音节分隔符，补半角空格")
+    if line_no in FIX_EXPLICIT:
+        old, new, note = FIX_EXPLICIT[line_no]
+        if pinyin != old:
+            return None
+        proposal = new
+        notes.append(note)
+    if "?" in proposal:  # 未识别的 ? 缺损形态，不猜，留人工核定
+        return None
+    cat, _ = audit_pinyin(proposal)
+    if cat != "ok":
+        return None
+    return proposal, "；".join(notes)
+
+
+def fix_pinyin(apply: bool) -> int:
+    records, raw, stats = load_records()
+    hard = {i: (term, py) for i, term, py, _ in stats["py_hard_illegal"]}
+    planned: list[dict] = []
+    untouched: list[tuple[int, str, str]] = []
+    for line_no, (term, old) in sorted(hard.items()):
+        res = propose_fix(line_no, old)
+        if res is None:
+            untouched.append((line_no, term, old))
+            continue
+        new, note = res
+        planned.append({"line": line_no, "term": term, "old": old,
+                         "new": new, "note": note})
+
+    if not apply:
+        print(f"FIX-PINYIN(dry-run): 拟改 {len(planned)} 行；未敢改 {len(untouched)} 行")
+        for p in planned:
+            print(f"  第 {p['line']} 行 {p['term']}: {p['old']} → {p['new']}（{p['note']}）")
+        for line_no, term, old in untouched:
+            print(f"  未敢改 第 {line_no} 行 {term}: {old}")
+        return 0
+
+    if untouched:
+        print("FIX-PINYIN-ABORT: 存在未核定行，--apply 不写盘；请先人工核定", file=sys.stderr)
+        return 1
+
+    # 写前安全闸：行数与体检一致；逐行只换拼音字段，其余四列逐字节保留。
+    lines = raw.split(b"\n")
+    if lines and lines[-1] == b"":
+        lines = lines[:-1]
+    if len(lines) != stats["rows"]:
+        print("FIX-PINYIN-ABORT: 行数与体检不符，中止", file=sys.stderr)
+        return 1
+    fix_by_line = {p["line"]: p["new"] for p in planned}
+    out: list[bytes] = []
+    for idx, line in enumerate(lines, start=1):
+        fields = line.split(b"\t")
+        if idx in fix_by_line:
+            if len(fields) != 5:
+                print(f"FIX-PINYIN-ABORT: 第 {idx} 行列数非 5，中止", file=sys.stderr)
+                return 1
+            fields[1] = fix_by_line[idx].encode("utf-8")
+        out.append(b"\t".join(fields))
+
+    print(f"FIX-PINYIN(apply): 将写 {SRC_PATH.relative_to(ROOT)}，改 {len(planned)} 行："
+          + "、".join(str(p["line"]) for p in planned))
+    SRC_PATH.write_bytes(b"\n".join(out) + b"\n")
+    print(f"FIX-PINYIN(apply): 写盘完成；行数 {len(out)}（源表行序 / 词条 / 出处未动）")
+    return 0
 
 
 def print_audit(stats: dict, repro: dict) -> None:
@@ -392,6 +537,12 @@ def check(records: list[dict], stats: dict, repro: dict,
         existing = TODO_TSV.read_text(encoding="utf-8")
         if existing != text:
             errors.append(f"{TODO_TSV.name} 与重算不一致（幂等失败）")
+    tone_rows = build_tone_todo(records)
+    tone_text = render_tone_todo(tone_rows)
+    if not TODO_TONE_TSV.exists():
+        errors.append(f"缺派生清单: {TODO_TONE_TSV.name}（--update 生成）")
+    elif TODO_TONE_TSV.read_text(encoding="utf-8") != tone_text:
+        errors.append(f"{TODO_TONE_TSV.name} 与重算不一致（幂等失败）")
     # 体检硬伤：列数 / 非法 confidence / 重复词条 直接判失败；拼音风格问题只告警。
     if stats["col_bad"]:
         errors.append(f"列数非 5 行: {stats['col_bad'][:5]}")
@@ -403,7 +554,7 @@ def check(records: list[dict], stats: dict, repro: dict,
         for e in errors[:20]:
             print("CHECK-FAIL:", e, file=sys.stderr)
         return 1
-    print(f"ALLUSION-CHECK: OK（补源清单 {len(rows)} 行，逐字节一致）")
+    print(f"ALLUSION-CHECK: OK（补源清单 {len(rows)} 行；拼音待核清单 {len(tone_rows)} 行，逐字节一致）")
     return 0
 
 
@@ -411,7 +562,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="典故源复现体检 + 补源清单派生")
     parser.add_argument("--update", action="store_true", help="刷新补源清单 TSV（不写 allusion.txt）")
     parser.add_argument("--check", action="store_true", help="体检 + 清单逐字节比对，漂移退出 1")
+    parser.add_argument("--fix-pinyin", action="store_true",
+                        help="拼音硬非法修复预演；配合 --apply 才写盘")
+    parser.add_argument("--apply", action="store_true",
+                        help="--fix-pinyin 写盘开关；缺省 dry-run 只打印将改行号")
     args = parser.parse_args()
+
+    if args.fix_pinyin:
+        return fix_pinyin(args.apply)
 
     records, _data, stats = load_records()
     zh = decode_ldic(ZH_CI_BIN.read_bytes()) if ZH_CI_BIN.exists() else {}
@@ -427,8 +585,12 @@ def main() -> int:
 
     rows = build_todo(records, seeds, hit_map)
     write_todo(render_todo(rows))
+    tone_rows = build_tone_todo(records)
+    TODO_TONE_TSV.parent.mkdir(parents=True, exist_ok=True)
+    TODO_TONE_TSV.write_text(render_tone_todo(tone_rows), encoding="utf-8")
     print_audit(stats, repro)
     print(f"ALLUSION-UPDATE: 补源清单已写 {TODO_TSV.relative_to(ROOT)}（{len(rows)} 行）；"
+          f"拼音待核清单已写 {TODO_TONE_TSV.relative_to(ROOT)}（{len(tone_rows)} 行）；"
           "allusion.txt 未改动（不可复现，禁止回写）")
     return 0
 
