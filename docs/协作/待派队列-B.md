@@ -19,7 +19,7 @@
 - 范围：`app/src/main/assets/people/person_events.json`、`data_scripts/build-person-events.py`
 - 产物：三部「人物—回目—事件」三元组；`apply-D03.sh`；`docs/数据-出场扩展-<日期>.md`
 - DoD：每部 ≥40 人 / ≥150 事件；每条带 `chapter`（阅读顺序号）+ `source`（书名+回目）+ `confidence`；重复 0；回目讹脱按阅读顺序定章。
-- 依赖：与 B-01 文件域重叠（people/），串行在 B-01 之后做；若要并行，先各自写独立分片文件，A 线合并时统一重建。
+- 依赖：与 B-01 同目录但**不同文件**（B-01 写 `person_l1_index.tsv`/`person_id_merge.tsv`，B-02 写 `person_events.json`/`build-person-events.py`），可并行；唯一共同点是 id 口径，双方都只读 `person_l1.txt` 不改它。
 
 ## B-03 · D-07 星官星表扩量
 - 状态：待取
