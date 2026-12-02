@@ -1,0 +1,486 @@
+{
+ "schemaVersion": 1,
+ "topic": "marx",
+ "layer": "concepts",
+ "note": "概念地图力导向节点；prev/next 为概念 id 链；excerpt 为 null 表示摘录待补（见 unresolved）。",
+ "concepts": [
+  {
+   "id": "alienation",
+   "label": "异化劳动",
+   "firstYear": 1844,
+   "work": "1844 年经济学哲学手稿",
+   "excerpt": "劳动所生产的对象，即劳动的产品，作为一种异己的存在物，作为不依赖于生产者的力量，同劳动相对立。",
+   "prev": [],
+   "next": [
+    "private-property",
+    "practice"
+   ],
+   "source": "S2b",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "private-property",
+   "label": "私有财产",
+   "firstYear": 1844,
+   "work": "1844 年经济学哲学手稿",
+   "excerpt": "共产主义是私有财产即人的自我异化的积极的扬弃，因而是通过人并且为了人而对人的本质的真正占有。",
+   "prev": [
+    "alienation"
+   ],
+   "next": [
+    "commodity"
+   ],
+   "source": "S2b",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "practice",
+   "label": "实践",
+   "firstYear": 1845,
+   "work": "关于费尔巴哈的提纲",
+   "excerpt": "哲学家们只是用不同的方式解释世界，问题在于改变世界。",
+   "prev": [
+    "alienation"
+   ],
+   "next": [
+    "historical-materialism"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "historical-materialism",
+   "label": "历史唯物主义（唯物史观）",
+   "firstYear": 1859,
+   "work": "政治经济学批判·序言",
+   "excerpt": "不是人们的意识决定人们的存在，相反，是人们的社会存在决定人们的意识。",
+   "prev": [
+    "practice",
+    "dialectical-materialism",
+    "social-formations",
+    "origin-family-state"
+   ],
+   "next": [
+    "class-conflict",
+    "scientific-socialism",
+    "false-consciousness"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "class-conflict",
+   "label": "阶级斗争",
+   "firstYear": 1848,
+   "work": "共产党宣言",
+   "excerpt": "至今一切社会的历史都是阶级斗争的历史。",
+   "prev": [
+    "historical-materialism",
+    "false-consciousness",
+    "three-classes"
+   ],
+   "next": [
+    "proletariat"
+   ],
+   "source": "S2c",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "proletariat",
+   "label": "无产阶级",
+   "firstYear": 1848,
+   "work": "共产党宣言",
+   "excerpt": "资产阶级不仅锻造了置自身于死地的武器；它还产生了将要运用这种武器的人——现代的工人，即无产者。",
+   "prev": [
+    "class-conflict"
+   ],
+   "next": [
+    "communism"
+   ],
+   "source": "S2c",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "communism",
+   "label": "共产主义",
+   "firstYear": 1848,
+   "work": "共产党宣言",
+   "excerpt": "共产党人可以把自己的理论概括为一句话：消灭私有制。",
+   "prev": [
+    "proletariat",
+    "lower-higher-stage"
+   ],
+   "next": [],
+   "source": "S2c",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "scientific-socialism",
+   "label": "科学社会主义",
+   "firstYear": 1880,
+   "work": "社会主义从空想到科学的发展",
+   "excerpt": "唯物主义历史观和通过剩余价值揭开资本主义生产的秘密——这两个伟大的发现，使社会主义变成了科学。",
+   "prev": [
+    "utopian-socialism",
+    "historical-materialism",
+    "authority"
+   ],
+   "next": [],
+   "source": "S2c",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "utopian-socialism",
+   "label": "空想社会主义",
+   "firstYear": 1880,
+   "work": "社会主义从空想到科学的发展",
+   "excerpt": "空想社会主义者（圣西门、傅立叶、欧文）揭露了资本主义社会的弊端，但还没有找到实现社会主义的社会力量，他们的学说带有空想的性质。",
+   "prev": [],
+   "next": [
+    "scientific-socialism"
+   ],
+   "source": "S2c",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "commodity",
+   "label": "商品",
+   "firstYear": 1867,
+   "work": "资本论·第一卷",
+   "excerpt": "资本主义生产方式占统治地位的社会的财富，表现为“庞大的商品堆积”，单个的商品表现为这种财富的元素形式。",
+   "prev": [
+    "private-property"
+   ],
+   "next": [
+    "commodity-duality",
+    "labor-power"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "commodity-duality",
+   "label": "商品二因素",
+   "firstYear": 1867,
+   "work": "资本论·第一卷",
+   "excerpt": "物的有用性使物成为使用价值。",
+   "prev": [
+    "commodity"
+   ],
+   "next": [
+    "labor-duality"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "labor-duality",
+   "label": "劳动二重性",
+   "firstYear": 1867,
+   "work": "资本论·第一卷",
+   "excerpt": "一切劳动，从一方面看，是人类劳动力在生理学意义上的耗费；作为相同的或抽象的人类劳动，它形成商品价值。一切劳动，从另一方面看，是人类劳动力在特殊的有一定目的的形式上的耗费；作为具体的有用劳动，它生产使用价值。",
+   "prev": [
+    "commodity-duality"
+   ],
+   "next": [
+    "value-form"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "value-form",
+   "label": "价值形式",
+   "firstYear": 1867,
+   "work": "资本论·第一卷",
+   "excerpt": "商品形式的奥秘不过在于：商品形式在人们面前把人们本身劳动的社会性质反映成劳动产品本身的物的性质，从而把生产者同总劳动的社会关系反映成存在于生产者之外的物与物之间的社会关系。",
+   "prev": [
+    "labor-duality"
+   ],
+   "next": [
+    "money-capital"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "money-capital",
+   "label": "货币转化为资本",
+   "firstYear": 1867,
+   "work": "资本论·第一卷",
+   "excerpt": "商品流通是资本的起点。",
+   "prev": [
+    "value-form"
+   ],
+   "next": [
+    "surplus-value"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "surplus-value",
+   "label": "剩余价值",
+   "firstYear": 1867,
+   "work": "资本论·第一卷",
+   "excerpt": "剩余价值的生产是资本主义生产的直接目的和决定性动机。",
+   "prev": [
+    "money-capital"
+   ],
+   "next": [
+    "absolute-surplus-value",
+    "relative-surplus-value",
+    "exploitation"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "absolute-surplus-value",
+   "label": "绝对剩余价值",
+   "firstYear": 1867,
+   "work": "资本论·第一卷",
+   "excerpt": "我把通过延长工作日而生产的剩余价值，叫做绝对剩余价值。",
+   "prev": [
+    "surplus-value"
+   ],
+   "next": [
+    "exploitation"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "relative-surplus-value",
+   "label": "相对剩余价值",
+   "firstYear": 1867,
+   "work": "资本论·第一卷",
+   "excerpt": "我把通过缩短必要劳动时间、相应地改变工作日的两个组成部分的量的比例而生产的剩余价值，叫做相对剩余价值。",
+   "prev": [
+    "surplus-value"
+   ],
+   "next": [
+    "exploitation"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "exploitation",
+   "label": "剥削（劳动力受剥削）",
+   "firstYear": 1867,
+   "work": "资本论·第一卷",
+   "excerpt": "劳动力是一种商品，但它是一种特殊的商品：它的使用价值本身具有成为价值源泉的独特属性。",
+   "prev": [
+    "surplus-value",
+    "absolute-surplus-value",
+    "relative-surplus-value",
+    "labor-power"
+   ],
+   "next": [
+    "profit-rate-fall",
+    "primitive-accumulation"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "primitive-accumulation",
+   "label": "所谓原始积累",
+   "firstYear": 1867,
+   "work": "资本论·第一卷",
+   "excerpt": "资本的原始积累，即资本的历史起源，意味着直接生产者的被剥夺，即以自己劳动为基础的私有制的解体。",
+   "prev": [
+    "exploitation"
+   ],
+   "next": [],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "social-formations",
+   "label": "三大社会形态",
+   "firstYear": 1857,
+   "work": "1857—1858 年经济学手稿",
+   "excerpt": "人的依赖关系（起初完全是自然发生的），是最初的社会形式；以物的依赖性为基础的人的独立性，是第二大形式；建立在个人全面发展和他们共同的、社会的生产能力成为从属于他们的社会财富这一基础上的自由个性，是第三个阶段。",
+   "prev": [],
+   "next": [
+    "historical-materialism"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "three-classes",
+   "label": "现代社会三大阶级",
+   "firstYear": 1894,
+   "work": "资本论·第三卷",
+   "excerpt": "单纯劳动力的所有者、资本的所有者和土地的所有者，他们各自的收入源泉是工资、利润和地租，也就是说，雇佣工人、资本家和土地所有者，形成建立在资本主义生产方式基础上的现代社会的三大阶级。",
+   "prev": [
+    "trinity-formula"
+   ],
+   "next": [
+    "class-conflict"
+   ],
+   "source": "S2b",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "ground-rent",
+   "label": "地租（级差地租与绝对地租）",
+   "firstYear": 1894,
+   "work": "资本论·第三卷",
+   "excerpt": "在分析地租时，我们首先要从下面这个前提出发：支付这种地租的产品，也就是有一部分剩余价值、因而有一部分总价格转化为地租的产品。",
+   "prev": [
+    "profit-rate-fall"
+   ],
+   "next": [
+    "trinity-formula"
+   ],
+   "source": "S2b",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "profit-rate-fall",
+   "label": "利润率趋向下降",
+   "firstYear": 1894,
+   "work": "资本论·第三卷",
+   "excerpt": "资本主义生产，随着可变资本同不变资本相比的日益减少，使总资本的有机构成不断提高，由此产生的直接结果是：在劳动剥削程度不变甚至提高的情况下，剩余价值率会表现为一个不断下降的一般利润率。",
+   "prev": [
+    "exploitation"
+   ],
+   "next": [
+    "ground-rent"
+   ],
+   "source": "S2b",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "trinity-formula",
+   "label": "三位一体公式",
+   "firstYear": 1894,
+   "work": "资本论·第三卷",
+   "excerpt": "资本-利润（企业主收入加上利息），土地-地租，劳动-工资，这就是把社会生产过程的一切秘密都包括在内的三位一体的公式。",
+   "prev": [
+    "ground-rent"
+   ],
+   "next": [
+    "three-classes"
+   ],
+   "source": "S2b",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "transition-period",
+   "label": "过渡时期",
+   "firstYear": 1875,
+   "work": "哥达纲领批判",
+   "excerpt": "在资本主义社会和共产主义社会之间，有一个从前者变为后者的革命转变时期。同这个时期相适应的也有一个政治上的过渡时期，这个时期的国家只能是无产阶级的革命专政。",
+   "prev": [],
+   "next": [
+    "lower-higher-stage"
+   ],
+   "source": "S2c",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "lower-higher-stage",
+   "label": "共产主义两阶段",
+   "firstYear": 1875,
+   "work": "哥达纲领批判",
+   "excerpt": "在共产主义社会高级阶段，在迫使个人奴隶般地服从分工的情形已经消失，从而脑力劳动和体力劳动的对立也随之消失之后，社会才能在自己的旗帜上写上：各尽所能，按需分配！",
+   "prev": [
+    "transition-period"
+   ],
+   "next": [
+    "communism"
+   ],
+   "source": "S2c",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "authority",
+   "label": "权威",
+   "firstYear": 1873,
+   "work": "论权威",
+   "excerpt": "权威与自治是相对的东西，它们的应用范围是随着社会发展阶段的不同而改变的。",
+   "prev": [],
+   "next": [
+    "scientific-socialism"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "origin-family-state",
+   "label": "家庭与国家起源",
+   "firstYear": 1884,
+   "work": "家庭、私有制和国家的起源",
+   "excerpt": "国家是社会在一定发展阶段上的产物；国家是表示：这个社会陷入了不可解决的自我矛盾，分裂为不可调和的对立面而又无力摆脱这些对立面。",
+   "prev": [],
+   "next": [
+    "historical-materialism"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "labor-human",
+   "label": "劳动在从猿到人转变",
+   "firstYear": 1876,
+   "work": "劳动在从猿到人转变过程中的作用",
+   "excerpt": "劳动创造了人本身。",
+   "prev": [],
+   "next": [
+    "dialectical-materialism"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "dialectical-materialism",
+   "label": "辩证唯物主义",
+   "firstYear": 1878,
+   "work": "反杜林论",
+   "excerpt": "世界的真正的统一性在于它的物质性，而这种物质性不是由魔术师的三两句话所证明的，而是由哲学和自然科学的长期的和持续的发展所证明的。",
+   "prev": [
+    "labor-human"
+   ],
+   "next": [
+    "historical-materialism"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "false-consciousness",
+   "label": "虚假意识",
+   "firstYear": 1846,
+   "work": "德意志意识形态",
+   "excerpt": "统治阶级的思想在每一时代都是占统治地位的思想。",
+   "prev": [
+    "historical-materialism"
+   ],
+   "next": [
+    "class-conflict"
+   ],
+   "source": "S2c",
+   "license": "TRANSLATION-CPC-PENDING"
+  },
+  {
+   "id": "labor-power",
+   "label": "劳动力",
+   "firstYear": 1865,
+   "work": "工资、价格和利润",
+   "excerpt": "工人出卖的不是他的劳动，而是他的劳动力。",
+   "prev": [
+    "commodity"
+   ],
+   "next": [
+    "exploitation"
+   ],
+   "source": "S2a",
+   "license": "TRANSLATION-CPC-PENDING"
+  }
+ ]
+}

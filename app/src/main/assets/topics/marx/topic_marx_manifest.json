@@ -1,0 +1,71 @@
+{
+ "schemaVersion": 1,
+ "topic": "marx",
+ "lastUpdated": "2026-12-02",
+ "counts": {
+  "years": 33,
+  "events": 13,
+  "works": 32,
+  "concepts": 32,
+  "routes": 16,
+  "unresolved": 24,
+  "crossPoints": [
+   "伦敦",
+   "巴黎",
+   "布鲁塞尔",
+   "柏林"
+  ]
+ },
+ "licenseDistribution": {
+  "DBPEDIA-BYSA": 25,
+  "SPEC-ANCHOR": 5,
+  "TRANSLATION-CPC-PENDING": 62,
+  "GEO-FACT": 1
+ },
+ "crossPoints": [
+  "伦敦",
+  "巴黎",
+  "布鲁塞尔",
+  "柏林"
+ ],
+ "validation": {
+  "ok": false,
+  "errors": [
+   "关键年 1835 无条目（见 unresolved）",
+   "关键年 1864 无条目（见 unresolved）",
+   "时间轴覆盖年份 33 低于下限 60（赤字 27 年）"
+  ]
+ },
+ "files": [
+  {
+   "path": "app/src/main/assets/topics/marx/timeline.json",
+   "rows": 35,
+   "bytes": 12374,
+   "sha256": "68782bc813f3beb3d27b397b18cd4b78f941d1dddacbf9dd160ac4b62c7fb607"
+  },
+  {
+   "path": "app/src/main/assets/topics/marx/concepts.json",
+   "rows": 32,
+   "bytes": 14409,
+   "sha256": "714c175bd472be74bf633fdf2bdf564607d28dea5c930112ed3c678ac1fa1be7"
+  },
+  {
+   "path": "app/src/main/assets/topics/marx/routes.json",
+   "rows": 16,
+   "bytes": 3149,
+   "sha256": "f3e4ff0b6d35b6493821c82a79dcaffaa3d5b70825a73a389cf95e15f23c8f9e"
+  },
+  {
+   "path": "app/src/main/assets/topics/marx/sources.md",
+   "rows": 44,
+   "bytes": 4853,
+   "sha256": "f81feae04857cf5e76526c1c9bc6c3612a6c8b3c65719874486af91aa86476c0"
+  },
+  {
+   "path": "app/src/main/assets/topics/marx/marx_unresolved.tsv",
+   "rows": 25,
+   "bytes": 3033,
+   "sha256": "8bcfe84d876aa149603fc0ee30e0ca5b4b427a3c044c38be6bad95cbb1034d17"
+  }
+ ]
+}

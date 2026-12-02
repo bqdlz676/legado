@@ -1,0 +1,168 @@
+{
+ "schemaVersion": 1,
+ "topic": "marx",
+ "layer": "routes",
+ "note": "全球行迹；马克思暖金实线 / 恩格斯铜虚线；巴黎·布鲁塞尔·伦敦为同名交汇点（脚本按同名地点自动判）；坐标 null 跳过不画断线。",
+ "routes": [
+  {
+   "person": "marx",
+   "place": "特里尔",
+   "lat": 49.7567,
+   "lng": 6.6414,
+   "fromYear": 1818,
+   "toYear": null,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "marx",
+   "place": "波恩",
+   "lat": null,
+   "lng": null,
+   "fromYear": null,
+   "toYear": null,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "marx",
+   "place": "柏林",
+   "lat": 52.52,
+   "lng": 13.405,
+   "fromYear": null,
+   "toYear": null,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "marx",
+   "place": "耶拿",
+   "lat": 50.9272,
+   "lng": 11.5861,
+   "fromYear": null,
+   "toYear": null,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "marx",
+   "place": "巴黎",
+   "lat": 48.86,
+   "lng": 2.35,
+   "fromYear": 1843,
+   "toYear": null,
+   "source": "S3",
+   "license": "GEO-FACT"
+  },
+  {
+   "person": "marx",
+   "place": "布鲁塞尔",
+   "lat": 50.8467,
+   "lng": 4.3525,
+   "fromYear": 1845,
+   "toYear": null,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "marx",
+   "place": "科隆",
+   "lat": 50.9364,
+   "lng": 6.9528,
+   "fromYear": null,
+   "toYear": null,
+   "source": "S4",
+   "license": "SPEC-ANCHOR"
+  },
+  {
+   "person": "marx",
+   "place": "伦敦",
+   "lat": 51.5072,
+   "lng": -0.1275,
+   "fromYear": 1849,
+   "toYear": 1883,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "marx",
+   "place": "卡尔斯巴德",
+   "lat": 50.2306,
+   "lng": 12.8725,
+   "fromYear": null,
+   "toYear": null,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "engels",
+   "place": "巴门（今伍珀塔尔）",
+   "lat": 51.2667,
+   "lng": 7.1833,
+   "fromYear": 1820,
+   "toYear": null,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "engels",
+   "place": "不来梅",
+   "lat": 53.0758,
+   "lng": 8.8072,
+   "fromYear": null,
+   "toYear": null,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "engels",
+   "place": "柏林",
+   "lat": 52.52,
+   "lng": 13.405,
+   "fromYear": null,
+   "toYear": null,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "engels",
+   "place": "曼彻斯特",
+   "lat": 53.479,
+   "lng": -2.2452,
+   "fromYear": null,
+   "toYear": null,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  },
+  {
+   "person": "engels",
+   "place": "巴黎",
+   "lat": 48.86,
+   "lng": 2.35,
+   "fromYear": null,
+   "toYear": null,
+   "source": "S4",
+   "license": "SPEC-ANCHOR"
+  },
+  {
+   "person": "engels",
+   "place": "布鲁塞尔",
+   "lat": 50.8467,
+   "lng": 4.3525,
+   "fromYear": null,
+   "toYear": null,
+   "source": "S4",
+   "license": "SPEC-ANCHOR"
+  },
+  {
+   "person": "engels",
+   "place": "伦敦",
+   "lat": 51.5072,
+   "lng": -0.1275,
+   "fromYear": null,
+   "toYear": 1895,
+   "source": "S1",
+   "license": "DBPEDIA-BYSA"
+  }
+ ]
+}

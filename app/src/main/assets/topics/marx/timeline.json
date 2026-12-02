@@ -1,0 +1,639 @@
+{
+ "schemaVersion": 1,
+ "topic": "marx",
+ "layer": "timeline",
+ "note": "生平时间轴 + 著作年表；age 为脚本按生年计算；事件/著作逐条带来源与许可；同期世界史本轮留空（见 unresolved）。",
+ "persons": {
+  "marx": {
+   "birthYear": 1818,
+   "deathYear": 1883
+  },
+  "engels": {
+   "birthYear": 1820,
+   "deathYear": 1895
+  }
+ },
+ "entries": [
+  {
+   "person": "marx",
+   "year": 1818,
+   "age": 0,
+   "events": [
+    {
+     "text": "5 月 5 日生于特里尔（普鲁士王国）。",
+     "source": "S1",
+     "confidence": "high",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1836,
+   "age": 18,
+   "events": [
+    {
+     "text": "1836 年特里尔学生「白马」留影中包含马克思；其后先后就读波恩大学、柏林大学、耶拿大学。",
+     "source": "S1",
+     "confidence": "medium",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1841,
+   "age": 23,
+   "events": [
+    {
+     "text": "博士论文《德谟克利特与伊壁鸠鲁自然哲学之差别》完成，获耶拿大学哲学博士学位；博士导师布鲁诺·鲍威尔。",
+     "source": "S1",
+     "confidence": "high",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [
+    {
+     "title": "德谟克利特与伊壁鸠鲁自然哲学之差别（博士论文）",
+     "year": 1841,
+     "kind": "论文",
+     "source": "S1",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1843,
+   "age": 25,
+   "events": [
+    {
+     "text": "6 月 19 日与燕妮·冯·威斯特华伦结婚。",
+     "source": "S1",
+     "confidence": "high",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1844,
+   "age": 26,
+   "events": [
+    {
+     "text": "巴黎手稿完成，提出异化劳动（规格流水登记锚点）。",
+     "source": "S4",
+     "confidence": "medium",
+     "license": "SPEC-ANCHOR"
+    },
+    {
+     "text": "同年西里西亚纺织工人起义（规格流水登记锚点）。",
+     "source": "S4",
+     "confidence": "medium",
+     "license": "SPEC-ANCHOR"
+    }
+   ],
+   "works": [
+    {
+     "title": "1844 年经济学哲学手稿",
+     "year": 1844,
+     "kind": "手稿",
+     "source": "S2b",
+     "license": "TRANSLATION-CPC-PENDING"
+    },
+    {
+     "title": "黑格尔法哲学批判·导言",
+     "year": 1844,
+     "kind": "论文",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    },
+    {
+     "title": "论犹太人问题",
+     "year": 1844,
+     "kind": "论文",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1845,
+   "age": 27,
+   "events": [],
+   "works": [
+    {
+     "title": "神圣家族（与恩格斯合著）",
+     "year": 1845,
+     "kind": "著作",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    },
+    {
+     "title": "关于费尔巴哈的提纲",
+     "year": 1845,
+     "kind": "论文",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1846,
+   "age": 28,
+   "events": [],
+   "works": [
+    {
+     "title": "德意志意识形态（与恩格斯合著，1845—1846）",
+     "year": 1846,
+     "kind": "手稿",
+     "source": "S2c",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1847,
+   "age": 29,
+   "events": [],
+   "works": [
+    {
+     "title": "哲学的贫困",
+     "year": 1847,
+     "kind": "著作",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    },
+    {
+     "title": "雇佣劳动与资本",
+     "year": 1847,
+     "kind": "论文",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1848,
+   "age": 30,
+   "events": [],
+   "works": [
+    {
+     "title": "共产党宣言（与恩格斯合著）",
+     "year": 1848,
+     "kind": "著作",
+     "source": "S2c",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1850,
+   "age": 32,
+   "events": [],
+   "works": [
+    {
+     "title": "1848 年至 1850 年的法兰西阶级斗争",
+     "year": 1850,
+     "kind": "著作",
+     "source": "S1",
+     "confidence": "medium",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1851,
+   "age": 33,
+   "events": [
+    {
+     "text": "寓居伦敦苏霍区迪恩街 28 号（1851—1856）。",
+     "source": "S1",
+     "confidence": "medium",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1852,
+   "age": 34,
+   "events": [],
+   "works": [
+    {
+     "title": "路易·波拿巴的雾月十八日",
+     "year": 1852,
+     "kind": "著作",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    },
+    {
+     "title": "致约·魏德迈书信（1852-03-05）",
+     "year": 1852,
+     "kind": "书信",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1857,
+   "age": 39,
+   "events": [],
+   "works": [
+    {
+     "title": "1857—1858 年经济学手稿",
+     "year": 1857,
+     "kind": "手稿",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1859,
+   "age": 41,
+   "events": [],
+   "works": [
+    {
+     "title": "政治经济学批判·序言",
+     "year": 1859,
+     "kind": "论文",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1861,
+   "age": 43,
+   "events": [
+    {
+     "text": "1861 年 5 月肖像留影（人物肖像档案）。",
+     "source": "S1",
+     "confidence": "medium",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1862,
+   "age": 44,
+   "events": [],
+   "works": [
+    {
+     "title": "剩余价值理论（1862—1863）",
+     "year": 1862,
+     "kind": "手稿",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1865,
+   "age": 47,
+   "events": [],
+   "works": [
+    {
+     "title": "工资、价格和利润",
+     "year": 1865,
+     "kind": "论文",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1867,
+   "age": 49,
+   "events": [],
+   "works": [
+    {
+     "title": "资本论·第一卷",
+     "year": 1867,
+     "kind": "著作",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1871,
+   "age": 53,
+   "events": [],
+   "works": [
+    {
+     "title": "法兰西内战",
+     "year": 1871,
+     "kind": "著作",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1872,
+   "age": 54,
+   "events": [],
+   "works": [
+    {
+     "title": "论住宅问题（恩格斯）",
+     "year": 1872,
+     "kind": "论文",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1873,
+   "age": 55,
+   "events": [],
+   "works": [
+    {
+     "title": "论权威（恩格斯）",
+     "year": 1873,
+     "kind": "论文",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    },
+    {
+     "title": "自然辩证法（恩格斯，1873—1883）",
+     "year": 1873,
+     "kind": "手稿",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1875,
+   "age": 57,
+   "events": [],
+   "works": [
+    {
+     "title": "哥达纲领批判",
+     "year": 1875,
+     "kind": "著作",
+     "source": "S2c",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1876,
+   "age": 58,
+   "events": [],
+   "works": [
+    {
+     "title": "劳动在从猿到人转变过程中的作用（恩格斯）",
+     "year": 1876,
+     "kind": "论文",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1878,
+   "age": 60,
+   "events": [],
+   "works": [
+    {
+     "title": "反杜林论（恩格斯）",
+     "year": 1878,
+     "kind": "著作",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1880,
+   "age": 62,
+   "events": [],
+   "works": [
+    {
+     "title": "社会主义从空想到科学的发展（恩格斯）",
+     "year": 1880,
+     "kind": "著作",
+     "source": "S2c",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1881,
+   "age": 63,
+   "events": [
+    {
+     "text": "12 月 2 日燕妮·冯·威斯特华伦去世。",
+     "source": "S1",
+     "confidence": "high",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1883,
+   "age": 65,
+   "events": [
+    {
+     "text": "3 月 14 日卒于伦敦。",
+     "source": "S1",
+     "confidence": "high",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [
+    {
+     "title": "在马克思墓前的讲话（恩格斯）",
+     "year": 1883,
+     "kind": "论文",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1884,
+   "age": 64,
+   "events": [],
+   "works": [
+    {
+     "title": "家庭、私有制和国家的起源（恩格斯）",
+     "year": 1884,
+     "kind": "著作",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1885,
+   "age": 67,
+   "events": [],
+   "works": [
+    {
+     "title": "资本论·第二卷（恩格斯整理遗稿）",
+     "year": 1885,
+     "kind": "著作",
+     "source": "S2b",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1886,
+   "age": 66,
+   "events": [],
+   "works": [
+    {
+     "title": "路德维希·费尔巴哈和德国古典哲学的终结（恩格斯）",
+     "year": 1886,
+     "kind": "著作",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1894,
+   "age": 76,
+   "events": [],
+   "works": [
+    {
+     "title": "资本论·第三卷（恩格斯整理遗稿）",
+     "year": 1894,
+     "kind": "著作",
+     "source": "S2b",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1820,
+   "age": 0,
+   "events": [
+    {
+     "text": "11 月 28 日生于巴门（普鲁士王国）。",
+     "source": "S1",
+     "confidence": "high",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1845,
+   "age": 25,
+   "events": [],
+   "works": [
+    {
+     "title": "英国工人阶级状况（恩格斯）",
+     "year": 1845,
+     "kind": "著作",
+     "source": "S2a",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1878,
+   "age": 58,
+   "events": [
+    {
+     "text": "9 月 12 日与莉希·白恩士结婚。",
+     "source": "S1",
+     "confidence": "high",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1895,
+   "age": 75,
+   "events": [
+    {
+     "text": "8 月 5 日卒于伦敦。",
+     "source": "S1",
+     "confidence": "high",
+     "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  }
+ ]
+}
