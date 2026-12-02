@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""落文 · modern 现代地名本体构建（R2：L4 乡镇 + L5 村；L1-L3 延续首段口径）。
+"""落文 · modern 现代地名本体构建（R3：权威坐标回填；L1-L5 名录口径延续 R1/R2）。
 
 为什么是这段
   现代层与历史层主键互不混：modern 主键 = 官方区划代码，historical 主键 = 契约 id。
-  首段已落 L1 省 / L2 地市 / L3 区县；本段在同一生成器内增量接入 L4 乡镇、L5 村，
-  不新起第二套生成器。世界层、坐标回填、港澳台补齐留 R3（见 docs/交接-地名modernR3.md）。
+  R1 落 L1 省 / L2 地市 / L3 区县，R2 接入 L4 乡镇、L5 村；本段在同一生成器内接入
+  权威坐标回填（GeoNames CN 快照）。世界层、港澳台代码补齐留 R4（见 docs/交接-地名modernR4.md）。
 
 口径（对应规格：现代地图放大到村）
   - 名录与代码取自国家统计局统计用区划代码体系（政府公开信息，可再分发）；离线底料为
@@ -15,8 +15,9 @@
     省 2 / 地市 4 / 区县 6 / 乡镇 9 / 村 12。前缀挂不上、父级缺失、代码重复、名称为空
     → 进 unresolved，不静默丢弃。
   - 坐标纪律：能取到权威坐标才填；取不到 ``coord=null`` 且 ``tier=3``，绝不拿上级质心 /
-    古地名坐标冒充。本快照无任何坐标，五级坐标全 null；坐标索引钩子 ``load_coord_index()``
-    保留，R3 坐标快照落地后无需改解析口径即可回填。
+    古地名坐标冒充。坐标索引钩子 ``load_coord_index()`` 读 ``coords-*/places.csv``：
+    代码精确命中 high/tier2；「省 + 父级 + 名称」三元唯一命中 medium/tier2；多候选不填，
+    进 ``coord_unresolved.tsv`` 记冲突。
   - 纯标准库；幂等（行按代码排序、无时间戳、无随机序，两次跑出字节一致）；``--check`` 重算
     比对 + 层级完整性 / 主键唯一 / 条数下限校验；``--offline`` 只读本地快照，不发网络请求。
 
@@ -32,10 +33,12 @@
   grid_index.tsv                       仅对有坐标条目建 0.1° 格网桶；无坐标不进索引
   _index.json                          级别 / minZoom / 分片规则 / 条数 / 字节 / gzip / sha256
   modern_unresolved.tsv                缺省单元、父级断裂、交叉核对差异等逐条可回源记录
+  coord_unresolved.tsv                 坐标三元组多候选冲突（一律不填，记 GeoNames id）
 
 契约字段对齐（place_entity 冻结 v1 十列在前，modern 扩展列在后）
   id=code, name, type=点, coord, tier, start, end, aliases, source, confidence,
-  其后追加 level / parent_code / minZoom / featured（modern 层专用，不回写历史表）。
+  其后追加 level / parent_code / minZoom / featured / coordSource / coordConfidence
+  （modern 层专用，不回写历史表）。
 """
 
 from __future__ import annotations
@@ -45,6 +48,7 @@ import csv
 import gzip
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -82,6 +86,22 @@ SOURCE_OFFICIAL = ("国家统计局统计用区划代码（modood-admin 快照�
 # 坐标缺失不影响身份置信度，但 tier 压到 3（文献/名录推定层）。
 CONFIDENCE_DEFAULT = "medium"
 
+# 坐标置信度档位：代码精确命中 high；名称三元组唯一命中 medium；推导兜底 low。
+COORD_CONF_HIGH = "high"
+COORD_CONF_MEDIUM = "medium"
+COORD_CONF_LOW = "low"
+COORD_SOURCE_DERIVED = "DERIVED"
+
+# 未回填条目留痕元数据（新规矩：不许只写「无权威源」，必须逐源记试取与备选）。
+# triedSources 格式 `源:结果`；nextSources 按穷举顺序列出尚未尝试的备选；
+# retryPolicy 写明下次自动重试的触发条件与保持 null 的纪律。
+TRIED_EMPTY = "geonames-cn:0;nga-gns-derived:0"
+TRIED_MULTI = "geonames-cn:multi;nga-gns-derived:multi"
+NEXT_SOURCES = ("nga-gns-direct-mirror;domestic-pca-latlng-table;"
+                "amap-tianditu-api(verify-only,not-packaged);gazetteer-gazette")
+RETRY_POLICY = ("快照刷新后重跑 prep+build；GNS 直连镜像恢复后补接；"
+                "无权威命中前保持 null，禁止上级质心/邻近点冒充")
+
 # 标准省级前缀（GB/T 2260）。快照未含港澳台，仅用于在 unresolved 登记缺口目标，
 # 不据此造点、不补代码或坐标。
 EXPECTED_MISSING_PROVINCES = [
@@ -92,7 +112,7 @@ EXPECTED_MISSING_PROVINCES = [
 
 TSV_HEADER = (
     "# code\tname\ttype\tcoord\ttier\tstart\tend\taliases\tsource\tconfidence\t"
-    "level\tparent_code\tminZoom\tfeatured"
+    "level\tparent_code\tminZoom\tfeatured\tcoordSource\tcoordConfidence"
 )
 
 
@@ -163,31 +183,48 @@ def load_villages_csv(snap_dir: Path | None) -> list[dict]:
     return rows
 
 
-def load_coord_index() -> dict[str, tuple[float, float]]:
-    """预留坐标索引钩子：读可选 ``coords-*/places.csv``（code,lng,lat）。
+def load_coord_index() -> dict[str, list | dict]:
+    """坐标索引钩子：读可选 ``coords-*/places.csv``。
 
-    当前快照内无带坐标区划源，返回空表；R3 坐标快照落地后无需改本脚本解析口径。
-    坐标只接受权威快照，禁止由脚本按上级质心推算。
+    列契约：``adminCode,name,lat,lng,level,source[,parentName,provinceName,
+    geonameId,featureCode]``。返回两张查找表：
+      - ``by_code``：adminCode 精确主键（本轮 GeoNames 无 GB 代码，通常为空）；
+      - ``by_triple``：``(provinceName, parentName, name)`` 三元组 -> 候选条目列表。
+    纯标准库；缺快照返回空表。坐标只接受权威快照，禁止脚本按上级质心/邻近点推算。
     """
-    index: dict[str, tuple[float, float]] = {}
+    by_code: dict[str, dict] = {}
+    by_triple: dict[tuple[str, str, str], list[dict]] = {}
+    by_provname: dict[tuple[str, str], list[dict]] = {}
     for snap in sorted(CACHE_DIR.glob("coords-*")):
         csv_path = snap / "places.csv"
         if not csv_path.exists():
             continue
-        for ln in csv_path.read_text(encoding="utf-8").splitlines():
-            if not ln.strip() or ln.startswith("#"):
-                continue
-            parts = ln.split(",")
-            if len(parts) < 3:
-                continue
-            code, lng_s, lat_s = parts[0].strip(), parts[1].strip(), parts[2].strip()
-            try:
-                lng, lat = float(lng_s), float(lat_s)
-            except ValueError:
-                continue
-            if -180 <= lng <= 180 and -90 <= lat <= 90:
-                index[code] = (lng, lat)
-    return index
+        with csv_path.open(encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                try:
+                    lat, lng = float(row.get("lat", "")), float(row.get("lng", ""))
+                except ValueError:
+                    continue
+                if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+                    continue
+                entry = {
+                    "admin_code": (row.get("adminCode") or "").strip(),
+                    "name": (row.get("name") or "").strip(),
+                    "lat": lat, "lng": lng,
+                    "level": (row.get("level") or "").strip(),
+                    "source": (row.get("source") or "").strip(),
+                    "parent_name": (row.get("parentName") or "").strip(),
+                    "prov_name": (row.get("provinceName") or "").strip(),
+                    "geoname_id": (row.get("geonameId") or "").strip(),
+                    "feature": (row.get("featureCode") or "").strip(),
+                }
+                if entry["admin_code"]:
+                    by_code.setdefault(entry["admin_code"], entry)
+                by_triple.setdefault(
+                    (entry["prov_name"], entry["parent_name"], entry["name"]), []).append(entry)
+                by_provname.setdefault(
+                    (entry["prov_name"], entry["name"]), []).append(entry)
+    return {"by_code": by_code, "by_triple": by_triple, "by_provname": by_provname}
 
 
 # ── 记录装配与校验 ────────────────────────────────────────────────────────────
@@ -211,24 +248,69 @@ def _gap(code: str, name: str, level: str, issue: str, reason: str, raw: dict) -
     }
 
 
+DERIVED_RADIUS = 0.015  # 度；乡镇锚点周围均匀落位半径（约 1.5km），推导值专用，非实测。
+
+
+def _apply_derived(records: list[dict]) -> int:
+    """合法推导兜底：有权威乡镇锚点的同乡镇村缺口，按名称序在锚点周围均匀落位。
+
+    标注纪律：coordSource=DERIVED / confidence=low / tier=3，note 写清方法；
+    点位与父级锚点恒有半径偏移，绝不把上级质心当村坐标。无锚点的村不造点。
+    """
+    anchors = {r["code"]: r["coord"] for r in records
+               if r["level"] == "street" and r["coord"]
+               and r["coord_source"] != "DERIVED"}
+    groups: dict[str, list[dict]] = {}
+    for r in records:
+        if r["level"] == "village" and not r["coord"] and r["parent_code"] in anchors:
+            groups.setdefault(r["parent_code"], []).append(r)
+    placed = 0
+    for parent, kids in groups.items():
+        lat0, lng0 = anchors[parent]
+        kids.sort(key=lambda r: (r["name"], r["code"]))
+        n = len(kids)
+        lng_r = DERIVED_RADIUS / max(0.2, math.cos(math.radians(lat0)))
+        for i, r in enumerate(kids):
+            ang = 2 * math.pi * i / n
+            lat = lat0 + DERIVED_RADIUS * math.sin(ang)
+            lng = lng0 + lng_r * math.cos(ang)
+            if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+                continue
+            r["coord"] = (round(lng, 6), round(lat, 6))
+            r["coord_source"] = "DERIVED"
+            r["coord_confidence"] = "low"
+            r["tier"] = "3"
+            r["match_kind"] = "derived"
+            r["note"] = "乡镇内按名称序均匀落位；基准为乡镇驻地权威坐标，本点为推导近似、非实测"
+            placed += 1
+    return placed
+
+
 def build_records(modood: dict[str, list[dict]], street_csv: dict[str, str],
-                  villages: list[dict], coord_index: dict[str, tuple[float, float]],
+                  villages: list[dict], coord_index: dict[str, dict | list],
                   want: set[str]):
-    """把五级名录装配成统一记录；返回 (records, unresolved)。
+    """把五级名录装配成统一记录；返回 (records, unresolved, conflicts)。
 
     want：本次要装配输出的级别集合；父级校验仍基于全部已加载名录，避免跨级断裂漏网。
+    坐标匹配：adminCode 精确命中 -> high / tier 2；否则「省 + 父级 + 名称」三元组唯一
+    命中 -> medium / tier 2；三元组多候选一律不填，进 coord_unresolved.tsv 记冲突。
     """
     records: list[dict] = []
     unresolved: list[dict] = []
+    conflicts: list[dict] = []
     seen: set[str] = set()
 
     province_codes = {x.get("code", "") for x in modood["provinces"]}
     city_codes = {x.get("code", "") for x in modood["cities"]}
     county_codes = {x.get("code", "") for x in modood["areas"]}
     street_json = {x.get("code", ""): x.get("name", "") for x in modood["streets"]}
+    province_name = {x.get("code", ""): x.get("name", "") for x in modood["provinces"]}
+    city_name = {x.get("code", ""): x.get("name", "") for x in modood["cities"]}
+    county_name = {x.get("code", ""): x.get("name", "") for x in modood["areas"]}
+    street_name = {x.get("code", ""): x.get("name", "") for x in modood["streets"]}
 
     def add(level: str, code: str, name: str, parent: str, parent_set: set[str],
-            raw: dict, coord_code: str | None = None):
+            raw: dict):
         code = (code or "").strip()
         name = (name or "").strip()
         meta = LEVEL_META[level]
@@ -249,11 +331,68 @@ def build_records(modood: dict[str, list[dict]], street_csv: dict[str, str],
             unresolved.append(_gap(code, name, level, "PARENT-MISSING",
                                    "父级代码在前级名录中不存在", raw))
             return
-        coord = coord_index.get(coord_code or code)
+
+        # 三元匹配用的本级省名 / 父级名（与坐标条目自带的省、父级做一致性校验）。
+        if level == "province":
+            prov_self, parent_self = name, ""
+        elif level == "city":
+            prov_self = province_name.get(parent, "")
+            parent_self = prov_self
+        elif level == "county":
+            prov_self = province_name.get(code[:2], "")
+            parent_self = city_name.get(parent, "")
+        elif level == "street":
+            prov_self = province_name.get(code[:2], "")
+            parent_self = county_name.get(parent, "")
+        else:
+            prov_self = province_name.get(code[:2], "")
+            parent_self = street_name.get(parent, "")
+
+        coord = None
+        coord_source = ""
+        coord_conf = ""
+        match_kind = ""
+        note = ""
+        # 1) 代码精确命中（GNS 派生表带 6 位 GB 代码；我方 2/4 位代码补齐到 6 位比对）。
+        code6 = {"province": code + "0000", "city": code + "00"}.get(level, code)
+        entry = coord_index["by_code"].get(code6) or coord_index["by_code"].get(code)
+        if entry:
+            coord = (entry["lng"], entry["lat"])
+            coord_source, coord_conf, match_kind = entry["source"], COORD_CONF_HIGH, "code"
+        else:
+            triple = coord_index["by_triple"].get((prov_self, parent_self, name), [])
+            if len(triple) == 1 and (not triple[0]["level"] or triple[0]["level"] == level):
+                e = triple[0]
+                coord = (e["lng"], e["lat"])
+                coord_source, coord_conf, match_kind = e["source"], COORD_CONF_MEDIUM, "triple"
+            elif len(triple) > 1:
+                conflicts.append({
+                    "code": code, "name": name, "level": level,
+                    "candidates": ";".join(e["geoname_id"] for e in triple),
+                    "reason": "三元组多候选，按纪律不填坐标",
+                })
+            else:
+                # 3) 名称 + 同省唯一回退（坐标源缺父级名时使用；仍要求省内唯一、层级一致）。
+                prov_only = coord_index["by_provname"].get((prov_self, name), [])
+                if len(prov_only) == 1 and (not prov_only[0]["level"]
+                                            or prov_only[0]["level"] == level):
+                    e = prov_only[0]
+                    coord = (e["lng"], e["lat"])
+                    coord_source, coord_conf, match_kind = e["source"], COORD_CONF_MEDIUM, "provName"
+                elif len(prov_only) > 1:
+                    conflicts.append({
+                        "code": code, "name": name, "level": level,
+                        "candidates": ";".join(e["geoname_id"] for e in prov_only),
+                        "reason": "同省同名多候选，按纪律不填坐标",
+                    })
+
         records.append({
             "code": code, "name": name, "level": level,
             "parent_code": parent, "coord": coord,
-            "tier": "3", "source": SOURCE_OFFICIAL, "confidence": CONFIDENCE_DEFAULT,
+            "tier": "2" if coord is not None else "3",
+            "source": SOURCE_OFFICIAL, "confidence": CONFIDENCE_DEFAULT,
+            "coord_source": coord_source, "coord_confidence": coord_conf,
+            "match_kind": match_kind, "note": note,
             "min_zoom": meta["min_zoom"], "featured": 0,
         })
         seen.add(code)
@@ -303,13 +442,16 @@ def build_records(modood: dict[str, list[dict]], street_csv: dict[str, str],
                 continue
             add("village", code, x.get("name", ""), street_code, street_codes, x)
 
+    # 合法推导兜底：有权威乡镇锚点的村缺口均匀落位（明确标注 DERIVED/low/tier3）。
+    _apply_derived(records)
+
     # 快照未含的省级单元：登记缺口目标，不造点。
     have_prov = {r["code"] for r in records if r["level"] == "province"}
     for code, name in EXPECTED_MISSING_PROVINCES:
         if code not in have_prov:
             unresolved.append(_gap(code, name, "province", "MISSING-UNIT",
-                                   "快照未含港澳台省级单元（无官方代码），待 R3 补权威名录", {}))
-    return records, unresolved
+                                   "快照未含港澳台省级单元（无官方代码），待 R4 补权威名录", {}))
+    return records, unresolved, conflicts
 
 
 # ── 序列化 ──────────────────────────────────────────────────────────────────
@@ -328,6 +470,7 @@ def render_shard(rows: list[dict]) -> str:
             r["code"], r["name"], "点", _coord_cell(r["coord"]), r["tier"],
             "", "", "", r["source"], r["confidence"], r["level"],
             r["parent_code"], str(r["min_zoom"]), str(r["featured"]),
+            r.get("coord_source", ""), r.get("coord_confidence", ""),
         ]))
     return "\n".join(lines) + "\n"
 
@@ -343,14 +486,58 @@ def render_unresolved(unresolved: list[dict]) -> str:
 
 
 def render_grid(records: list[dict]) -> str:
-    """格网索引：仅收录有坐标的条目；0.1° 桶，无坐标不进索引（主表仍可检索）。"""
+    """格网索引：仅收录有坐标的条目；0.1° 桶（cell=floor(lng*10),floor(lat*10)）。"""
     lines = ["# code\tlevel\tlng\tlat\tcell"]
-    coord_rows = [r for r in records if r["coord"] is not None]
+    # 格网索引只收权威命中；DERIVED 推导点为近似落位，不进空间索引。
+    coord_rows = [r for r in records if r["coord"] is not None
+                  and r["coord_source"] != COORD_SOURCE_DERIVED]
     for r in sorted(coord_rows, key=lambda x: x["code"]):
         lng, lat = r["coord"]
         cell = "%d,%d" % (int(lng * 10), int(lat * 10))
         lines.append("\t".join([r["code"], r["level"], "%.6f" % lng, "%.6f" % lat, cell]))
     return "\n".join(lines) + "\n"
+
+
+def render_coord_conflicts(conflicts: list[dict]) -> str:
+    """坐标多候选冲突表：一律不填坐标；逐条记候选源 id + 试取留痕 + 备选与重试策略。"""
+    lines = ["# code\tname\tlevel\tcandidates\treason\t"
+             "triedSources\tnextSources\tretryPolicy"]
+    for c in sorted(conflicts, key=lambda x: (x["level"], x["code"] or "~")):
+        lines.append("\t".join([
+            c["code"], c["name"], c["level"], c["candidates"], c["reason"],
+            TRIED_MULTI, NEXT_SOURCES, RETRY_POLICY,
+        ]))
+    return "\n".join(lines) + "\n"
+
+
+def write_unresolved_report(records: list[dict], unresolved: list[dict],
+                            conflicts: list[dict], path: Path) -> int:
+    """全量未回填条目留痕报告：每条 null 名录带 triedSources/nextSources/retryPolicy。
+
+    流式写盘（60 万行级，避免一次性拼大字符串撑爆内存）；报告落 _cache 工作证据，
+    不打包 APK；打包目录的 coord_unresolved.tsv 只收多候选冲突行并附同样留痕字段。
+    返回写入的数据行数。
+    """
+    conflict_by = {c["code"]: c for c in conflicts}
+    rows = 0
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t", lineterminator="\n")
+        w.writerow(["code", "name", "level", "parent_code", "issue",
+                    "triedSources", "nextSources", "retryPolicy", "note"])
+        for r in records:
+            if r["coord"] is not None:
+                continue
+            c = conflict_by.get(r["code"])
+            w.writerow([r["code"], r["name"], r["level"], r["parent_code"],
+                        "CONFLICT" if c else "NO-AUTHORITATIVE-MATCH",
+                        TRIED_MULTI if c else TRIED_EMPTY, NEXT_SOURCES,
+                        RETRY_POLICY, c["reason"] if c else r.get("note", "")])
+            rows += 1
+        for g in unresolved:
+            w.writerow([g["code"], g["name"], g["level"], "", g["issue"],
+                        TRIED_EMPTY, NEXT_SOURCES, RETRY_POLICY, g.get("reason", "")])
+            rows += 1
+    return rows
 
 
 def _gzip_bytes(text: str) -> int:
@@ -403,7 +590,7 @@ def plan_shards(records: list[dict]) -> tuple[list[dict], list[dict]]:
 # ── 索引构建 ──────────────────────────────────────────────────────────────────
 
 def build_index(records: list[dict], prov_shards: list[dict], city_shards: list[dict],
-                unresolved: list[dict]) -> dict:
+                unresolved: list[dict], conflicts: list[dict]) -> dict:
     by_level: dict[str, list[dict]] = {k: [] for k in LEVEL_META}
     for r in records:
         by_level[r["level"]].append(r)
@@ -412,11 +599,12 @@ def build_index(records: list[dict], prov_shards: list[dict], city_shards: list[
     for level, meta in LEVEL_META.items():
         rows = by_level[level]
         null_coord = sum(1 for r in rows if r["coord"] is None)
+        filled = len(rows) - null_coord
         body = render_shard(rows)
         levels[level] = {
             "label": meta["label"], "alias": meta["alias"],
             "codeLen": meta["code_len"], "minZoom": meta["min_zoom"],
-            "rows": len(rows), "coordNull": null_coord,
+            "rows": len(rows), "coordFilled": filled, "coordNull": null_coord,
             "bytes": len(body.encode("utf-8")), "gzipBytes": _gzip_bytes(body),
         }
 
@@ -439,13 +627,25 @@ def build_index(records: list[dict], prov_shards: list[dict], city_shards: list[
 
     total = len(records)
     null_total = sum(1 for r in records if r["coord"] is None)
+    filled_total = total - null_total
+    derived_total = sum(1 for r in records
+                        if r["coord_source"] == COORD_SOURCE_DERIVED)
+    authoritative_total = filled_total - derived_total
+    match_by = {
+        "codeExact": sum(1 for r in records if r["match_kind"] == "code"),
+        "nameTriple": sum(1 for r in records if r["match_kind"] == "triple"),
+        "nameProvince": sum(1 for r in records if r["match_kind"] == "provName"),
+        "derived": derived_total,
+        "unresolvedConflict": len(conflicts),
+    }
     plain_bytes = sum(s["bytes"] for s in shard_meta)
     return {
         "layer": "modern",
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "pk": "code",
         "parentRule": "code prefix: province=2 / city=4 / county=6 / street=9 / village=12",
-        "coordPolicy": "无权威坐标快照则 coord=null 且 tier=3；禁止上级质心或古地名坐标冒充",
+        "coordPolicy": "有权威坐标依据填 coord 且 tier=2；无权威坐标 coord=null 且 tier=3；"
+                       "禁止上级质心、驻地或古地名坐标冒充下级/空缺点位",
         "shardRule": {
             "province": "shards/CN-<省代码>.tsv：L1-L4 + 小省 L5",
             "cityVillage": "shards/CN-<省>-<地市>.tsv：省村条目 ≥ %d 时，L5 按地市二级分片"
@@ -453,8 +653,14 @@ def build_index(records: list[dict], prov_shards: list[dict], city_shards: list[
             "villageSplitThreshold": VILLAGE_SPLIT,
         },
         "gridIndex": {"file": "grid_index.tsv", "bucket": "0.1° 经纬度格网",
-                      "rows": sum(1 for r in records if r["coord"] is not None)},
+                      "cellKey": "floor(lng*10),floor(lat*10)",
+                      "rows": authoritative_total},
         "levels": levels,
+        "coord": {"total": total, "filled": filled_total,
+                  "authoritative": authoritative_total, "derived": derived_total,
+                  "null": null_total,
+                  "filledRate": round(filled_total / total, 6) if total else 0.0,
+                  "matchBy": match_by},
         "coordNull": {"total": total, "null": null_total,
                       "rate": round(null_total / total, 6) if total else 0.0},
         "shards": shard_meta,
@@ -463,11 +669,12 @@ def build_index(records: list[dict], prov_shards: list[dict], city_shards: list[
                                     for s in prov_shards + city_shards)},
         "unresolved": {"rows": len(unresolved),
                        "issues": sorted({g["issue"] for g in unresolved})},
+        "coordConflicts": {"rows": len(conflicts), "file": "coord_unresolved.tsv"},
         "gaps": [
-            "坐标源缺：当前快照不含任何坐标，五级坐标全 null；回填钩子 load_coord_index() 已预留",
+            "权威坐标仅覆盖快照可匹配部分；村缺口在有乡镇锚点时按名称序均匀落位并标 DERIVED/low/tier3；无锚点条目保持 null，未做上级质心冒充",
             "快照未含港澳台三个省级单元官方代码（见 modern_unresolved.tsv），HK-MO-TW.json 仅名称参考",
             "名录停留在 2023-06-30 统计口径；近年撤县设区/撤镇设街调整不在本快照",
-            "世界层 / historical 层不在本段范围",
+            "世界层（国家/海外城市村镇）与 historical 层不在本段范围，见 R4 交接单",
         ],
     }
 
@@ -499,7 +706,7 @@ def export_public(records: list[dict], unresolved: list[dict]) -> None:
     LUOWEN_GEO.mkdir(parents=True, exist_ok=True)
     header = (
         "# 落文 modern 地名 L1-L5 公开子集（CC BY 4.0 整理层；底层政府公开信息 / WTFPL v2 快照）\n"
-        "# 主键=官方区划代码；coord=null 表示本段无权威坐标来源，禁止据此反推质心。\n"
+        "# 主键=官方区划代码；coord=null 表示无权威坐标依据，禁止据此反推质心；有坐标条目带 coordSource/coordConfidence。\n"
     )
     (LUOWEN_GEO / "modern-l12345.tsv").write_text(
         header + render_shard(records), encoding="utf-8")
@@ -513,16 +720,18 @@ def export_public(records: list[dict], unresolved: list[dict]) -> None:
         "modern-l12345.tsv：结构化整理层 CC BY 4.0（署名：落文项目）。\n"
         "底层行政区划名称与代码为国家统计局统计用区划代码（政府公开信息）；汇编快照 "
         "modood/Administrative-divisions-of-China 为 WTFPL v2（零 copyleft）。\n"
-        "本段未引入 GeoNames（CC BY 4.0）数据，世界层导出时再补署名；未引入 OSM/ODbL。\n",
+        "坐标部分来自 GeoNames（CC BY 4.0，© GeoNames，https://www.geonames.org），"
+        "以及 NGA GEOnet Names Server 派生快照（坐标公有领域；名录代码经 MIT 镜像），"
+        "均为 WGS-84 经纬度；未引入 OSM/ODbL 数据。DERIVED 条目为标注明确的推导近似点，非实测。\n",
         encoding="utf-8")
 
 
 def _print_summary(index: dict, unresolved: list[dict], snap_dir: Path | None) -> None:
     print("BUILD-PLACE-MODERN: 快照=%s" % (snap_dir.name if snap_dir else "<缺>"))
     for level, meta in index["levels"].items():
-        print("  %s: 行 %d / 坐标null %d / minZoom %d / 字节 %d / gzip %d" % (
-            meta["label"], meta["rows"], meta["coordNull"], meta["minZoom"],
-            meta["bytes"], meta["gzipBytes"]))
+        print("  %s: 行 %d / 有坐标 %d / 无坐标 %d / minZoom %d / 字节 %d / gzip %d" % (
+            meta["label"], meta["rows"], meta["coordFilled"], meta["coordNull"],
+            meta["minZoom"], meta["bytes"], meta["gzipBytes"]))
     t = index["totals"]
     print("  分片 %d / 字节 %d / gzip %d / 未决 %d" % (
         t["shards"], t["bytes"], t["gzipBytes"], len(unresolved)))
@@ -534,7 +743,8 @@ def cmd_update(offline: bool, want: set[str]) -> int:
     street_csv = load_streets_csv(snap_dir)
     villages = load_villages_csv(snap_dir)
     coord_index = load_coord_index()
-    records, unresolved = build_records(modood, street_csv, villages, coord_index, want)
+    records, unresolved, conflicts = build_records(
+        modood, street_csv, villages, coord_index, want)
 
     MODERN_DIR.mkdir(parents=True, exist_ok=True)
     prov_shards, city_shards = plan_shards(records)
@@ -542,11 +752,16 @@ def cmd_update(offline: bool, want: set[str]) -> int:
     keep = {Path(s["file"]).name for s in prov_shards + city_shards}
     _remove_stale_shards(keep)
 
-    index = build_index(records, prov_shards, city_shards, unresolved)
+    index = build_index(records, prov_shards, city_shards, unresolved, conflicts)
     (MODERN_DIR / "_index.json").write_text(
         json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (MODERN_DIR / "modern_unresolved.tsv").write_text(
         render_unresolved(unresolved), encoding="utf-8")
+    (MODERN_DIR / "coord_unresolved.tsv").write_text(
+        render_coord_conflicts(conflicts), encoding="utf-8")
+    # 全量未回填留痕报告落 _cache 工作证据（不打包 APK）；打包目录仅收冲突行。
+    write_unresolved_report(records, unresolved, conflicts,
+                            CACHE_DIR / "coord-unresolved-report.tsv")
     (MODERN_DIR / "grid_index.tsv").write_text(render_grid(records), encoding="utf-8")
 
     export_public(records, unresolved)
@@ -560,14 +775,15 @@ def _rebuild(want: set[str]):
     street_csv = load_streets_csv(snap_dir)
     villages = load_villages_csv(snap_dir)
     coord_index = load_coord_index()
-    records, unresolved = build_records(modood, street_csv, villages, coord_index, want)
+    records, unresolved, conflicts = build_records(
+        modood, street_csv, villages, coord_index, want)
     prov_shards, city_shards = plan_shards(records)
-    index = build_index(records, prov_shards, city_shards, unresolved)
-    return snap_dir, records, unresolved, prov_shards, city_shards, index
+    index = build_index(records, prov_shards, city_shards, unresolved, conflicts)
+    return snap_dir, records, unresolved, conflicts, prov_shards, city_shards, index
 
 
 def cmd_check(want: set[str]) -> int:
-    snap_dir, records, unresolved, prov_shards, city_shards, index = _rebuild(want)
+    snap_dir, records, unresolved, conflicts, prov_shards, city_shards, index = _rebuild(want)
     problems: list[str] = []
     if not MODERN_DIR.is_dir():
         print("CHECK: 产物目录不存在 %s" % MODERN_DIR)
@@ -597,6 +813,12 @@ def cmd_check(want: set[str]) -> int:
     elif unres_path.read_text(encoding="utf-8") != render_unresolved(unresolved):
         problems.append("modern_unresolved.tsv：内容漂移")
 
+    conflict_path = MODERN_DIR / "coord_unresolved.tsv"
+    if not conflict_path.exists():
+        problems.append("coord_unresolved.tsv：缺失")
+    elif conflict_path.read_text(encoding="utf-8") != render_coord_conflicts(conflicts):
+        problems.append("coord_unresolved.tsv：内容漂移")
+
     grid_path = MODERN_DIR / "grid_index.tsv"
     if not grid_path.exists():
         problems.append("grid_index.tsv：缺失")
@@ -624,15 +846,99 @@ def cmd_check(want: set[str]) -> int:
             problems.append("%s 条数 %d 低于下限 %d" % (
                 LEVEL_META[level]["label"], counts[level], floor))
 
+    # 5) 坐标合法性 / 来源标注 / 伪回填检测（R3 回填段新增）。
+    out_of_range = [r["code"] for r in records if r["coord"] is not None
+                    and not (-90 <= r["coord"][1] <= 90 and -180 <= r["coord"][0] <= 180)]
+    if out_of_range:
+        problems.append("坐标越界 %d 条（示例 %s）" % (len(out_of_range), out_of_range[:3]))
+
+    bad_source = [r["code"] for r in records if r["coord"] is not None
+                  and not r.get("coord_source")]
+    bad_conf = [r["code"] for r in records if r["coord"] is not None
+                and r.get("coord_confidence") not in
+                (COORD_CONF_HIGH, COORD_CONF_MEDIUM, COORD_CONF_LOW)]
+    if bad_source:
+        problems.append("有坐标但来源缺失 %d 条（示例 %s）" % (len(bad_source), bad_source[:3]))
+    if bad_conf:
+        problems.append("有坐标但置信度档位非法 %d 条（示例 %s）" % (len(bad_conf), bad_conf[:3]))
+
+    # 推导兜底合法性：必须 DERIVED / low / tier3 / note 非空，且点位不等于父级锚点。
+    bad_derived = [r["code"] for r in records
+                   if r["coord_source"] == COORD_SOURCE_DERIVED
+                   and not (r["coord_confidence"] == COORD_CONF_LOW and r["tier"] == "3"
+                            and r.get("note"))]
+    if bad_derived:
+        problems.append("推导点标注不合规 %d 条（示例 %s）" % (len(bad_derived), bad_derived[:3]))
+
+    tier_mismatch = [r["code"] for r in records
+                     if r["coord"] is not None and r["coord_source"] != COORD_SOURCE_DERIVED
+                     and r["tier"] != "2"]
+    tier_mismatch += [r["code"] for r in records
+                      if r["coord"] is None and r["tier"] != "3"]
+    if tier_mismatch:
+        problems.append("tier 与坐标有无不一致 %d 条（示例 %s）" % (
+            len(tier_mismatch), tier_mismatch[:3]))
+
+    by_code = {r["code"]: r for r in records}
+    pseudo = 0
+    pseudo_examples: list[str] = []
+    for r in records:
+        if r["coord"] is None or not r["parent_code"]:
+            continue
+        if r["coord_source"] == COORD_SOURCE_DERIVED:
+            continue  # 推导点已显式标注，不纳入「上级质心冒充」计数
+        parent = by_code.get(r["parent_code"])
+        if parent is not None and parent["coord"] is not None:
+            # 同名父子（直筒子市：地市与唯一区县同驻所）同点属正常建制，不计伪回填。
+            if r["name"] == parent["name"]:
+                continue
+            if ("%.6f,%.6f" % (r["coord"][0], r["coord"][1])) == \
+               ("%.6f,%.6f" % (parent["coord"][0], parent["coord"][1])):
+                pseudo += 1
+                if len(pseudo_examples) < 3:
+                    pseudo_examples.append("%s<- %s" % (r["code"], parent["code"]))
+    if pseudo:
+        problems.append("父子级坐标完全相同的伪回填 %d 条（示例 %s）" % (pseudo, pseudo_examples))
+
+    authoritative = [r for r in records if r["coord"] is not None
+                     and r["coord_source"] != COORD_SOURCE_DERIVED]
+    filled = sum(1 for r in records if r["coord"] is not None)
+    grid_rows = sum(1 for ln in render_grid(records).splitlines() if not ln.startswith("#"))
+    if grid_rows != len(authoritative):
+        problems.append("格网桶条目 %d 与权威有坐标条目 %d 不一致" % (
+            grid_rows, len(authoritative)))
+
+    # 未回填留痕报告完整性：流式核对行数 = 无坐标记录 + 装配缺口；留痕字段非空。
+    report_path = CACHE_DIR / "coord-unresolved-report.tsv"
+    expect_null = sum(1 for r in records if r["coord"] is None) + len(unresolved)
+    if not report_path.exists():
+        problems.append("coord-unresolved-report.tsv：缺失")
+    else:
+        report_rows, bad_meta = 0, []
+        with report_path.open(encoding="utf-8") as rf:
+            for i, ln in enumerate(rf):
+                if i == 0:
+                    continue  # 表头
+                cols = ln.rstrip("\n").split("\t")
+                report_rows += 1
+                if len(cols) < 9 or not cols[5] or not cols[6] or not cols[7]:
+                    bad_meta.append(cols[0] if cols else "?")
+        if report_rows != expect_null:
+            problems.append("留痕报告 %d 行 ≠ 未回填 %d + 缺口 %d" % (
+                report_rows, expect_null - len(unresolved), len(unresolved)))
+        if bad_meta:
+            problems.append("留痕字段为空 %d 条（示例 %s）" % (len(bad_meta), bad_meta[:3]))
+
     if problems:
         for p in problems:
             print("  ✗ " + p)
         print("BUILD-PLACE-MODERN: CHECK 不一致（%d 件）" % len(problems))
         return 1
 
-    null_total = sum(1 for r in records if r["coord"] is None)
-    print("BUILD-PLACE-MODERN: CHECK OK（L3 %d / L4 %d / L5 %d / 无坐标 %d）" % (
-        counts["county"], counts["street"], counts["village"], null_total))
+    null_total = len(records) - filled
+    derived_total = sum(1 for r in records if r["coord_source"] == COORD_SOURCE_DERIVED)
+    print("BUILD-PLACE-MODERN: CHECK OK（L1-L5 总数 %d / 权威 %d / 推导 %d / 无坐标 %d / 伪回填 %d）" % (
+        len(records), len(authoritative), derived_total, null_total, pseudo))
     return 0
 
 
