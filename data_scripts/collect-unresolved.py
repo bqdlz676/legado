@@ -70,12 +70,14 @@ DEFAULT_POLICY = "weekly: 周更 CI 自动重试；连续三轮仍缺转人工�
 SOURCE_RULES = [
     ("people/person_l1_unresolved.tsv", "people", "person_l1"),
     ("people/person_events_unresolved.tsv", "people", "person_events"),
+    ("people/person_alias_unresolved.tsv", "people", "person_alias"),
     ("map/modern/coord_unresolved.tsv", "place", "coord"),
     ("map/modern/modern_unresolved.tsv", "place", "modern_unit"),
     ("entity/trees_unresolved.tsv", "entity", "trees"),
     ("astro/asterism_members_unresolved.tsv", "astro", "astro_mem"),
     ("topics/cpc/long_march_unresolved.tsv", "campaign", "long_march"),
     ("topics/cpc/events_unresolved.tsv", "campaign", "cpc_events"),
+    ("map/campaigns/battle_unresolved.tsv", "campaign", "battlefield"),
     ("topics/marx/marx_unresolved.tsv", "marx", "marx"),
 ]
 
@@ -144,6 +146,17 @@ def ad_person_events(rel: str, cols: list[str], lineno: int) -> dict | None:
                 cols[3] if len(cols) > 3 else "")
 
 
+def ad_person_alias(rel: str, cols: list[str], lineno: int) -> dict | None:
+    # 别名未解账：别名 / 推定人物 / 为什么对不上 / 出处（含 book:line 可回源）。
+    if len(cols) < 3:
+        return None
+    return _row("people", f"people-alias-{cols[0]}#{cols[1]}",
+                f"{cols[0]} 归 {cols[1]}", cols[2],
+                "local-derived|-|条目由 build-person-alias-expand.py 登记",
+                ";".join(DEFAULT_NEXT["people"]), DEFAULT_POLICY,
+                cols[3] if len(cols) > 3 else "")
+
+
 def ad_coord(rel: str, cols: list[str], lineno: int) -> dict | None:
     if len(cols) < 5:
         return None
@@ -197,6 +210,15 @@ def ad_cpc_events(rel: str, cols: list[str], lineno: int) -> dict | None:
     return None
 
 
+def ad_battlefield(rel: str, cols: list[str], lineno: int) -> dict | None:
+    # 战役域坐标未解源表：列序 id / subject / missingFields / triedSources /
+    # nextSources / retryPolicy / note，与台账 campaign.tsv 对账。
+    if len(cols) < 6 or cols[0] == "id":
+        return None
+    return _row("campaign", cols[0], cols[1], cols[2], cols[3], cols[4],
+                cols[5], cols[6] if len(cols) > 6 else "")
+
+
 def ad_marx(rel: str, cols: list[str], lineno: int) -> dict | None:
     if len(cols) < 3:
         return None
@@ -208,12 +230,14 @@ def ad_marx(rel: str, cols: list[str], lineno: int) -> dict | None:
 ADAPTERS = {
     "person_l1": ad_person_l1,
     "person_events": ad_person_events,
+    "person_alias": ad_person_alias,
     "coord": ad_coord,
     "modern_unit": ad_modern_unit,
     "trees": ad_trees,
     "astro_mem": ad_astro_mem,
     "long_march": ad_long_march,
     "cpc_events": ad_cpc_events,
+    "battlefield": ad_battlefield,
     "marx": ad_marx,
 }
 
