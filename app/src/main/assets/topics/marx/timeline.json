@@ -77,6 +77,18 @@
      "source": "S1",
      "confidence": "high",
      "license": "DBPEDIA-BYSA"
+    },
+    {
+     "text": "3 月发表辞职声明，退出《莱茵报》。",
+     "source": "S5g",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "10 月底应卢格之邀抵达巴黎，筹办《德法年鉴》。",
+     "source": "S5c",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
     }
    ],
    "works": [],
@@ -98,6 +110,18 @@
      "source": "S4",
      "confidence": "medium",
      "license": "SPEC-ANCHOR"
+    },
+    {
+     "text": "2 月在《德法年鉴》发表《〈黑格尔法哲学批判〉导言》与《论犹太人问题》。",
+     "source": "S5g",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "8 月底与恩格斯在巴黎摄政咖啡馆会面，结成终身合作。",
+     "source": "S5c",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
     }
    ],
    "works": [
@@ -129,7 +153,14 @@
    "person": "marx",
    "year": 1845,
    "age": 27,
-   "events": [],
+   "events": [
+    {
+     "text": "2 月被法国政府驱逐，携家人迁居布鲁塞尔；恩格斯随后寄款纾困。",
+     "source": "S5f",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "神圣家族（与恩格斯合著）",
@@ -152,7 +183,14 @@
    "person": "marx",
    "year": 1846,
    "age": 28,
-   "events": [],
+   "events": [
+    {
+     "text": "初在布鲁塞尔创立共产主义通讯委员会；3 月 30 日会议批判魏特林的空想社会主义。",
+     "source": "S5b",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "德意志意识形态（与恩格斯合著，1845—1846）",
@@ -168,7 +206,20 @@
    "person": "marx",
    "year": 1847,
    "age": 29,
-   "events": [],
+   "events": [
+    {
+     "text": "8 月与恩格斯在布鲁塞尔建立德意志工人协会。",
+     "source": "S5f",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "11 月 29 日—12 月 8 日出席共产主义者同盟第二次代表大会，受委托起草《共产党宣言》。",
+     "source": "S5b",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "哲学的贫困",
@@ -191,7 +242,20 @@
    "person": "marx",
    "year": 1848,
    "age": 30,
-   "events": [],
+   "events": [
+    {
+     "text": "2 月《共产党宣言》在伦敦出版。",
+     "source": "S5b",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "春返回科隆，6 月 1 日创办《新莱茵报》并任主编。",
+     "source": "S5f",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "共产党宣言（与恩格斯合著）",
@@ -207,7 +271,20 @@
    "person": "marx",
    "year": 1850,
    "age": 32,
-   "events": [],
+   "events": [
+    {
+     "text": "4 月因欠租家具被查封拍卖，全家被逐出切尔西住所。",
+     "source": "S5l",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "6 月获大英博物馆阅览证，长期入馆研读。",
+     "source": "S5c",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "1848 年至 1850 年的法兰西阶级斗争",
@@ -230,6 +307,12 @@
      "source": "S1",
      "confidence": "medium",
      "license": "DBPEDIA-BYSA"
+    },
+    {
+     "text": "8 月应邀担任《纽约每日论坛报》通讯员。",
+     "source": "S5e",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
     }
    ],
    "works": [],
@@ -239,7 +322,20 @@
    "person": "marx",
    "year": 1852,
    "age": 34,
-   "events": [],
+   "events": [
+    {
+     "text": "10 月 4 日—11 月 12 日科隆共产党人审判案发生（《宣言》序言追溯）。",
+     "source": "S2c",
+     "confidence": "medium",
+     "license": "TRANSLATION-CPC-PENDING"
+    },
+    {
+     "text": "小女儿弗兰希斯卡病逝，贫病交加。",
+     "source": "S5e",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "路易·波拿巴的雾月十八日",
@@ -325,7 +421,14 @@
    "person": "marx",
    "year": 1865,
    "age": 47,
-   "events": [],
+   "events": [
+    {
+     "text": "本年之前《资本论》三卷四册大部分初稿基本写出；第二卷第一手稿成于 1864 下半年至本年春。",
+     "source": "S5i",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "工资、价格和利润",
@@ -341,7 +444,14 @@
    "person": "marx",
    "year": 1867,
    "age": 49,
-   "events": [],
+   "events": [
+    {
+     "text": "3 月完成《资本论》第一卷修订誊写，9 月在汉堡出版。",
+     "source": "S5e",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "资本论·第一卷",
@@ -357,7 +467,14 @@
    "person": "marx",
    "year": 1871,
    "age": 53,
-   "events": [],
+   "events": [
+    {
+     "text": "国际法国支部参加并领导巴黎公社运动。",
+     "source": "S5d",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "法兰西内战",
@@ -373,7 +490,20 @@
    "person": "marx",
    "year": 1872,
    "age": 54,
-   "events": [],
+   "events": [
+    {
+     "text": "6 月 24 日与恩格斯署名《宣言》伦敦序言；纽约《伍德赫尔和克拉夫林周刊》刊出英译。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    },
+    {
+     "text": "7 月推出《资本论》第一卷德文第二版第一分册；法文版 1872—1875 年分 9 辑 44 册推出。",
+     "source": "S5i",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "论住宅问题（恩格斯）",
@@ -412,7 +542,14 @@
    "person": "marx",
    "year": 1875,
    "age": 57,
-   "events": [],
+   "events": [
+    {
+     "text": "迁居梅特兰公园路 41 号，为此后伦敦最后住所。",
+     "source": "S5h",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "哥达纲领批判",
@@ -428,7 +565,14 @@
    "person": "marx",
    "year": 1876,
    "age": 58,
-   "events": [],
+   "events": [
+    {
+     "text": "第一国际正式宣布解散。",
+     "source": "S5d",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "劳动在从猿到人转变过程中的作用（恩格斯）",
@@ -514,7 +658,14 @@
    "person": "engels",
    "year": 1884,
    "age": 64,
-   "events": [],
+   "events": [
+    {
+     "text": "3 月起着手整理马克思遗稿；10 月 15 日致贝克尔信自述甘当第二提琴手。",
+     "source": "S5e",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "家庭、私有制和国家的起源（恩格斯）",
@@ -530,7 +681,14 @@
    "person": "marx",
    "year": 1885,
    "age": 67,
-   "events": [],
+   "events": [
+    {
+     "text": "7 月《资本论》第二卷出版（恩格斯整理）。",
+     "source": "S5e",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "资本论·第二卷（恩格斯整理遗稿）",
@@ -562,7 +720,14 @@
    "person": "marx",
    "year": 1894,
    "age": 76,
-   "events": [],
+   "events": [
+    {
+     "text": "11 月《资本论》第三卷出版（恩格斯整理）。",
+     "source": "S5e",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
    "works": [
     {
      "title": "资本论·第三卷（恩格斯整理遗稿）",
@@ -630,6 +795,582 @@
      "source": "S1",
      "confidence": "high",
      "license": "DBPEDIA-BYSA"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1830,
+   "age": 12,
+   "events": [
+    {
+     "text": "12 岁进入特里尔威廉中学就读。",
+     "source": "S5a",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1835,
+   "age": 17,
+   "events": [
+    {
+     "text": "17 岁中学毕业，作文《青年在选择职业时的考虑》表达为人类幸福而工作的志向。",
+     "source": "S5a",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "10 月进入波恩大学法律系学习。",
+     "source": "S5j",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1837,
+   "age": 19,
+   "events": [
+    {
+     "text": "4 月遵医嘱赴柏林郊区施特拉劳村休养。",
+     "source": "S5j",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "致信父亲汇报柏林大学的学习阅读与思想演变（全集第 40 卷仅存此一封家信）。",
+     "source": "S5k",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1838,
+   "age": 20,
+   "events": [
+    {
+     "text": "父亲亨利希·马克思去世；遗产由姨夫莱昂受托监管。",
+     "source": "S5h",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1840,
+   "age": 22,
+   "events": [
+    {
+     "text": "下半年起在布鲁诺·鲍威尔建议下撰写博士论文。",
+     "source": "S5j",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1842,
+   "age": 24,
+   "events": [
+    {
+     "text": "春起为《莱茵报》撰稿。",
+     "source": "S5a",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "10 月起担任《莱茵报》编辑，撰文抨击专制制度、维护劳苦大众利益。",
+     "source": "S5g",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1849,
+   "age": 31,
+   "events": [
+    {
+     "text": "6 月初被逐后抵达巴黎；《新莱茵报》5 月 19 日停刊。",
+     "source": "S5g",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "携家人赴英国，此后定居伦敦。",
+     "source": "S5c",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1855,
+   "age": 37,
+   "events": [
+    {
+     "text": "8 岁幼子埃德加因营养不良与延误医治夭折。",
+     "source": "S5l",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1856,
+   "age": 38,
+   "events": [
+    {
+     "text": "燕妮继承亲属遗产，全家由迪恩街迁居伦敦北部汉普斯特德格拉夫顿·特勒斯 46 号。",
+     "source": "S5h",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1863,
+   "age": 45,
+   "events": [
+    {
+     "text": "《资本论》第三卷手稿写于 1863—1865 年间。",
+     "source": "S5e",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "《宣言》首个俄译本本年在日内瓦出版（序言追溯）。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1864,
+   "age": 46,
+   "events": [
+    {
+     "text": "国际工人协会（第一国际）在伦敦成立，马克思为创始人之一、实际领袖。",
+     "source": "S5d",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    },
+    {
+     "text": "协会成立大会于 9 月 28 日在伦敦召开（《宣言》1888 年序言追溯）。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1866,
+   "age": 48,
+   "events": [
+    {
+     "text": "国际日内瓦代表大会宣布八小时工作日决议（《宣言》1890 年序言追溯）。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1868,
+   "age": 50,
+   "events": [
+    {
+     "text": "春撰写《资本论》第一卷第一章草稿；第二卷后续手稿陆续起草。",
+     "source": "S5i",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1874,
+   "age": 56,
+   "events": [
+    {
+     "text": "国际工人协会解散（《宣言》1888 年序言追溯；人民网记 1876 年正式宣布解散，分歧见 unresolved）。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1877,
+   "age": 59,
+   "events": [
+    {
+     "text": "摘录评论摩尔根本年发表的《古代社会》，留下 98 页摘录、106 条批注。",
+     "source": "S5i",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1879,
+   "age": 61,
+   "events": [
+    {
+     "text": "摘录评论科瓦列夫斯基《公社土地占有制，其解体的原因、进程和结果》。",
+     "source": "S5i",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1882,
+   "age": 64,
+   "events": [
+    {
+     "text": "1 月 21 日与恩格斯署名《宣言》俄文版序言（查苏利奇译本，日内瓦）。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1886,
+   "age": 68,
+   "events": [
+    {
+     "text": "8 月 18 日恩格斯致倍倍尔信，正面采用并论证「马克思主义」概念。",
+     "source": "S5e",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1887,
+   "age": 69,
+   "events": [
+    {
+     "text": "恩格斯出席斯温西工会代表大会，声明大陆社会主义已不再可怕（《宣言》1890 年序言追溯）。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1888,
+   "age": 70,
+   "events": [
+    {
+     "text": "赛米尔·穆尔翻译、作者认可的《宣言》英译本在伦敦出版，恩格斯校订加注并撰序。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1890,
+   "age": 72,
+   "events": [
+    {
+     "text": "5 月 1 日恩格斯于伦敦撰写《宣言》德文版序言。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1891,
+   "age": 73,
+   "events": [
+    {
+     "text": "5 月 12 日恩格斯于伦敦撰写德文第四版序言。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1892,
+   "age": 74,
+   "events": [
+    {
+     "text": "2 月 10 日恩格斯于伦敦撰写波兰文版序言。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "marx",
+   "year": 1893,
+   "age": 75,
+   "events": [
+    {
+     "text": "2 月 1 日恩格斯于伦敦撰写意大利文版序言。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1837,
+   "age": 17,
+   "events": [
+    {
+     "text": "中学辍学，遵父命学习经商。",
+     "source": "S5e",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1838,
+   "age": 18,
+   "events": [
+    {
+     "text": "8 月赴不来梅一家批发商行学习商业与外贸外汇业务。",
+     "source": "S5f",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1841,
+   "age": 21,
+   "events": [
+    {
+     "text": "3 月底离开不来梅；9 月底赴柏林服一年兵役，军训之余旁听柏林大学课程。",
+     "source": "S5f",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1842,
+   "age": 22,
+   "events": [
+    {
+     "text": "秋赴曼彻斯特欧门—恩格斯纺织厂任职。",
+     "source": "S5e",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1843,
+   "age": 23,
+   "events": [
+    {
+     "text": "年底到科隆《莱茵报》拜访马克思，两人第一次见面。",
+     "source": "S5e",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1847,
+   "age": 27,
+   "events": [
+    {
+     "text": "6 月出席共产主义者同盟第一次代表大会，受委托起草《共产主义信条草案》。",
+     "source": "S5b",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1849,
+   "age": 29,
+   "events": [
+    {
+     "text": "受通缉流亡，先到巴黎，后步行 700 多公里赴瑞士伯尔尼。",
+     "source": "S5f",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1850,
+   "age": 30,
+   "events": [
+    {
+     "text": "11 月再到曼彻斯特父亲与人合伙的纺织厂工作，以收入资助马克思。",
+     "source": "S5f",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1860,
+   "age": 40,
+   "events": [
+    {
+     "text": "出任公司襄理，对马克思月资助增至 10 英镑（1851—1869 年共汇款 3121 英镑）。",
+     "source": "S5e",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1869,
+   "age": 49,
+   "events": [
+    {
+     "text": "本年为 1851—1869 长期汇款资助阶段的末年；结束经商经过待核（见 unresolved）。",
+     "source": "S5e",
+     "confidence": "low",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1870,
+   "age": 50,
+   "events": [
+    {
+     "text": "9 月脱离曼彻斯特棉纺企业，迁居伦敦，与马克思长期团聚并参加国际总委员会。",
+     "source": "S5f",
+     "confidence": "medium",
+     "license": "PUBLIC-WEB-FACT"
+    }
+   ],
+   "works": [],
+   "worldContext": []
+  },
+  {
+   "person": "engels",
+   "year": 1889,
+   "age": 69,
+   "events": [
+    {
+     "text": "巴黎工人代表大会再度宣布在法律上确立八小时正常工作日（《宣言》1890 年序言追溯）。",
+     "source": "S2c",
+     "confidence": "low",
+     "license": "TRANSLATION-CPC-PENDING"
     }
    ],
    "works": [],

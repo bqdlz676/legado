@@ -37,6 +37,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 from datetime import date
 
@@ -44,6 +45,13 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARX_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "topics", "marx")
 CACHE_DIR = os.path.join(REPO_ROOT, "data_scripts", "_cache", "marx-20261202")
 MANIFEST_NAME = "topic_marx_manifest.json"
+
+# --mine-local 扫描的选读件快照（S2a/S2b/S2c）；行号锚点写进候选 source 字段
+LOCAL_SOURCE_FILES = {
+    "src_makesi.txt": "S2a",
+    "src_cn_makesi_x.txt": "S2b",
+    "src_cn_makesi_zz.txt": "S2c",
+}
 
 # 产物文件名（清单登记用；清单自身不登记，避免自引用哈希漂移）
 DATA_FILES = [
@@ -86,6 +94,10 @@ LICENSES = {
     },
     "SPEC-ANCHOR": {
         "full": "仓内规格/流水登记锚点（非外部事实源；仅作流程锚点，不替代史实出处）",
+        "openPackage": False,
+    },
+    "PUBLIC-WEB-FACT": {
+        "full": "公开出版物网页事实层（人民日报/光明日报/人民周刊/中央党史和文献研究院/人民网/国家智慧教育平台/高校站点公网 PDF）；事件年份与地点为史实事实，app 侧标注出版物名、URL 与取用日期；正文与译文版权未清",
         "openPackage": False,
     },
 }
@@ -134,6 +146,91 @@ SOURCES = {
         "retrieved": "2026-12-02",
         "url": "docs/流水-2026-11-24-15点后-逐字.md:320,:322；落文-全规格备案-含凭据.md:720,:955-961",
         "scope": "专题内已登记的事件/城市锚点；非外部史实出处，涉具体年份仍以 S1/S2 为准",
+    },
+    # ── R2 公开出版物网页事实层（S5a–S5l；只取年份/事件/地点事实，不复制大段正文） ──
+    "S5a": {
+        "name": "中国网《大咖谈马克思》（转我苏网）",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "http://news.china.com.cn/2018-06/09/content_51881919.htm",
+        "scope": "1830 入中学、1835 毕业作文、1842 为《莱茵报》撰稿、1843 初报纸被查封、1844 大纲与巴黎会面等生平节点",
+    },
+    "S5b": {
+        "name": "人民周刊《共产主义者同盟》李志勇",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "https://paper.people.com.cn/rmzk/html/2021-03/01/content_2036503.htm",
+        "scope": "1846 通讯委员会、1847 同盟一大/二大日期、1848 年 2 月《宣言》出版",
+    },
+    "S5c": {
+        "name": "人民日报《探寻马克思的革命足迹》冯雪珺/许立群/强薇（2018-05-03 23 版）",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "http://world.people.com.cn/GB/n1/2018/0503/c1002-29961565.html",
+        "scope": "1843 年 10 月底抵巴黎、1844 年 5 月巴黎手稿、1849 赴英、1850 年 6 月阅览证、1851—1856 迪恩街",
+    },
+    "S5d": {
+        "name": "人民网·历史上的今天《1864 年 10 月 11 日马克思领导的第一国际在伦敦成立》",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "http://m.people.cn/n4/2016/1011/c2771-7700467.html",
+        "scope": "1864 国际工人协会成立、马克思为创始人之一；1871 公社参与；1876 国际正式宣布解散",
+    },
+    "S5e": {
+        "name": "人民网-中国共产党新闻网《恩格斯与马克思主义》王相坤（《刊授党校》授权）",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "http://cpc.people.com.cn/n1/2017/0425/c223633-29234332.html",
+        "scope": "恩格斯 1837 辍学、1841 柏林兵役、1842 曼彻斯特、1843 底科隆首晤；1851 论坛报通讯员、1860 襄理资助、1863—1865 三卷手稿、1867 一卷出版、1884 整理遗稿、1885 二卷、1886 马克思主义定名、1894 三卷",
+    },
+    "S5f": {
+        "name": "中华读书报/光明网《理解恩格斯：七十五载人生，八个“生活驿站”》聂锦芳（2020-11-25 13 版）",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "https://epaper.gmw.cn/zhdsb/html/2020-11/25/nw.D110000zhdsb_20201125_1-13.htm",
+        "scope": "1838 不来梅、1841 离不来梅/赴柏林、1845 布鲁塞尔、1847 工人协会、1849 流亡伯尔尼、1850 曼彻斯特、1870 迁居伦敦",
+    },
+    "S5g": {
+        "name": "中央党史和文献研究院《马克思心中的蓝天和太阳——纪念燕妮·马克思》",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "https://www.dswxyjy.org.cn/n1/2021/0702/c427184-32147325.html",
+        "scope": "1842 年 10 月莱茵报编辑、1843 年 3 月辞职、1844 年 2 月德法年鉴两篇、1849 年 6 月初抵巴黎",
+    },
+    "S5h": {
+        "name": "中华读书报/光明网《追寻马克思的足迹》（2019-09-11 1-07 版）",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "https://epaper.gmw.cn/zhdsb/html/2019-09/11/nw.D110000zhdsb_20190911_1-07.htm",
+        "scope": "1838 父亲去世、1850 迪恩街 64 号、1856 迁居汉普斯特德、1863—1864 莫德纳别墅、1875 梅特兰公园路 41 号",
+    },
+    "S5i": {
+        "name": "中华读书报/光明网《马克思为什么没有完成〈资本论〉的定稿工作》（2017-09-06 1-10 版）",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "https://epaper.gmw.cn/zhdsb/html/2017-09/06/nw.D110000zhdsb_20170906_1-10.htm",
+        "scope": "1864 下—1865 春第一手稿、1868 第一章草稿、1872 二版/法文版、1877 摩尔根《古代社会》摘录、1879 科瓦列夫斯基摘录、1880—1881 最后手稿",
+    },
+    "S5j": {
+        "name": "国家高等教育智慧教育平台 慕课《马克思大学好时光》第二章（1835.10—1841.4）",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "https://higher.smartedu.cn/course/69052bbf5345b68214576eb3",
+        "scope": "1835 年 10 月入波恩大学、1836 年 10 月转柏林大学、1837 年 4 月施特拉劳休养、1840 下半年起写博士论文",
+    },
+    "S5k": {
+        "name": "《马克思恩格斯全集》第四十卷公网扫描 PDF（高校站点；1837《给父亲的信》）",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "http://lkb.csnu.edu.cn/upload/history/mksy/upload/102072/upload/file/2021-08-27/1630036363333081288.pdf",
+        "scope": "青年马克思 1835—1843 著作与书信编年；1837 年《给父亲的信》",
+    },
+    "S5l": {
+        "name": "光明日报《马克思伦敦居所变迁的微历史》陆伟芳（2026-08-24 14 版，光明网转载）",
+        "license": "PUBLIC-WEB-FACT",
+        "retrieved": "2026-12-02",
+        "url": "http://m.toutiao.com/group/7677300022504997385/",
+        "scope": "1849 初切尔西安德森街、1850 年 4 月欠租被逐、1850—1856 迪恩街、1855 幼子埃德加夭折、1856 迁居肯蒂什镇",
     },
 }
 
@@ -436,6 +533,222 @@ TIMELINE_SEED = [
     },
 ]
 
+# ── R2 增补锚点（2026-12-02 第二轮；只补时间轴，概念/行迹不动） ──────────────
+# 每条事件均可回 S2c 选读件行号或 S5 公开出版物网页；confidence: 双源/直述=medium，
+# 单源/序言追溯=low。合并时按 (person, year) 归并，事件按文本去重。
+TIMELINE_R2_SEED = [
+    # ── 马克思：早年与大学时期 ─────────────────────────────────────────────
+    {"person": "marx", "year": 1830, "events": [
+        {"text": "12 岁进入特里尔威廉中学就读。", "source": "S5a", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1835, "events": [
+        {"text": "17 岁中学毕业，作文《青年在选择职业时的考虑》表达为人类幸福而工作的志向。",
+         "source": "S5a", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+        {"text": "10 月进入波恩大学法律系学习。", "source": "S5j", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1837, "events": [
+        {"text": "4 月遵医嘱赴柏林郊区施特拉劳村休养。", "source": "S5j", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+        {"text": "致信父亲汇报柏林大学的学习阅读与思想演变（全集第 40 卷仅存此一封家信）。",
+         "source": "S5k", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1838, "events": [
+        {"text": "父亲亨利希·马克思去世；遗产由姨夫莱昂受托监管。", "source": "S5h", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1840, "events": [
+        {"text": "下半年起在布鲁诺·鲍威尔建议下撰写博士论文。", "source": "S5j", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    # ── 马克思：莱茵报与巴黎时期 ───────────────────────────────────────────
+    {"person": "marx", "year": 1842, "events": [
+        {"text": "春起为《莱茵报》撰稿。", "source": "S5a", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+        {"text": "10 月起担任《莱茵报》编辑，撰文抨击专制制度、维护劳苦大众利益。",
+         "source": "S5g", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1843, "events": [
+        {"text": "3 月发表辞职声明，退出《莱茵报》。", "source": "S5g", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+        {"text": "10 月底应卢格之邀抵达巴黎，筹办《德法年鉴》。", "source": "S5c", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1844, "events": [
+        {"text": "2 月在《德法年鉴》发表《〈黑格尔法哲学批判〉导言》与《论犹太人问题》。",
+         "source": "S5g", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+        {"text": "8 月底与恩格斯在巴黎摄政咖啡馆会面，结成终身合作。", "source": "S5c", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1845, "events": [
+        {"text": "2 月被法国政府驱逐，携家人迁居布鲁塞尔；恩格斯随后寄款纾困。",
+         "source": "S5f", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1846, "events": [
+        {"text": "初在布鲁塞尔创立共产主义通讯委员会；3 月 30 日会议批判魏特林的空想社会主义。",
+         "source": "S5b", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1847, "events": [
+        {"text": "8 月与恩格斯在布鲁塞尔建立德意志工人协会。", "source": "S5f", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+        {"text": "11 月 29 日—12 月 8 日出席共产主义者同盟第二次代表大会，受委托起草《共产党宣言》。",
+         "source": "S5b", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1848, "events": [
+        {"text": "2 月《共产党宣言》在伦敦出版。", "source": "S5b", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+        {"text": "春返回科隆，6 月 1 日创办《新莱茵报》并任主编。", "source": "S5f", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1849, "events": [
+        {"text": "6 月初被逐后抵达巴黎；《新莱茵报》5 月 19 日停刊。", "source": "S5g", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+        {"text": "携家人赴英国，此后定居伦敦。", "source": "S5c", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    # ── 马克思：伦敦流亡时期 ───────────────────────────────────────────────
+    {"person": "marx", "year": 1850, "events": [
+        {"text": "4 月因欠租家具被查封拍卖，全家被逐出切尔西住所。", "source": "S5l", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+        {"text": "6 月获大英博物馆阅览证，长期入馆研读。", "source": "S5c", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1851, "events": [
+        {"text": "8 月应邀担任《纽约每日论坛报》通讯员。", "source": "S5e", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1852, "events": [
+        {"text": "10 月 4 日—11 月 12 日科隆共产党人审判案发生（《宣言》序言追溯）。",
+         "source": "S2c", "confidence": "medium", "license": "TRANSLATION-CPC-PENDING"},
+        {"text": "小女儿弗兰希斯卡病逝，贫病交加。", "source": "S5e", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1855, "events": [
+        {"text": "8 岁幼子埃德加因营养不良与延误医治夭折。", "source": "S5l", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1856, "events": [
+        {"text": "燕妮继承亲属遗产，全家由迪恩街迁居伦敦北部汉普斯特德格拉夫顿·特勒斯 46 号。",
+         "source": "S5h", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1863, "events": [
+        {"text": "《资本论》第三卷手稿写于 1863—1865 年间。", "source": "S5e", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+        {"text": "《宣言》首个俄译本本年在日内瓦出版（序言追溯）。", "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1864, "events": [
+        {"text": "国际工人协会（第一国际）在伦敦成立，马克思为创始人之一、实际领袖。",
+         "source": "S5d", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+        {"text": "协会成立大会于 9 月 28 日在伦敦召开（《宣言》1888 年序言追溯）。",
+         "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1865, "events": [
+        {"text": "本年之前《资本论》三卷四册大部分初稿基本写出；第二卷第一手稿成于 1864 下半年至本年春。",
+         "source": "S5i", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1866, "events": [
+        {"text": "国际日内瓦代表大会宣布八小时工作日决议（《宣言》1890 年序言追溯）。",
+         "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1867, "events": [
+        {"text": "3 月完成《资本论》第一卷修订誊写，9 月在汉堡出版。", "source": "S5e", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1868, "events": [
+        {"text": "春撰写《资本论》第一卷第一章草稿；第二卷后续手稿陆续起草。",
+         "source": "S5i", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1871, "events": [
+        {"text": "国际法国支部参加并领导巴黎公社运动。", "source": "S5d", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1872, "events": [
+        {"text": "6 月 24 日与恩格斯署名《宣言》伦敦序言；纽约《伍德赫尔和克拉夫林周刊》刊出英译。",
+         "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+        {"text": "7 月推出《资本论》第一卷德文第二版第一分册；法文版 1872—1875 年分 9 辑 44 册推出。",
+         "source": "S5i", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1874, "events": [
+        {"text": "国际工人协会解散（《宣言》1888 年序言追溯；人民网记 1876 年正式宣布解散，分歧见 unresolved）。",
+         "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1875, "events": [
+        {"text": "迁居梅特兰公园路 41 号，为此后伦敦最后住所。", "source": "S5h", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1876, "events": [
+        {"text": "第一国际正式宣布解散。", "source": "S5d", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1877, "events": [
+        {"text": "摘录评论摩尔根本年发表的《古代社会》，留下 98 页摘录、106 条批注。",
+         "source": "S5i", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1879, "events": [
+        {"text": "摘录评论科瓦列夫斯基《公社土地占有制，其解体的原因、进程和结果》。",
+         "source": "S5i", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1882, "events": [
+        {"text": "1 月 21 日与恩格斯署名《宣言》俄文版序言（查苏利奇译本，日内瓦）。",
+         "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1885, "events": [
+        {"text": "7 月《资本论》第二卷出版（恩格斯整理）。", "source": "S5e", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1886, "events": [
+        {"text": "8 月 18 日恩格斯致倍倍尔信，正面采用并论证「马克思主义」概念。",
+         "source": "S5e", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1887, "events": [
+        {"text": "恩格斯出席斯温西工会代表大会，声明大陆社会主义已不再可怕（《宣言》1890 年序言追溯）。",
+         "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1888, "events": [
+        {"text": "赛米尔·穆尔翻译、作者认可的《宣言》英译本在伦敦出版，恩格斯校订加注并撰序。",
+         "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1890, "events": [
+        {"text": "5 月 1 日恩格斯于伦敦撰写《宣言》德文版序言。", "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1891, "events": [
+        {"text": "5 月 12 日恩格斯于伦敦撰写德文第四版序言。", "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1892, "events": [
+        {"text": "2 月 10 日恩格斯于伦敦撰写波兰文版序言。", "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1893, "events": [
+        {"text": "2 月 1 日恩格斯于伦敦撰写意大利文版序言。", "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "marx", "year": 1894, "events": [
+        {"text": "11 月《资本论》第三卷出版（恩格斯整理）。", "source": "S5e", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    # ── 恩格斯：早年与流亡时期 ──────────────────────────────────────────────
+    {"person": "engels", "year": 1837, "events": [
+        {"text": "中学辍学，遵父命学习经商。", "source": "S5e", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1838, "events": [
+        {"text": "8 月赴不来梅一家批发商行学习商业与外贸外汇业务。", "source": "S5f", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1841, "events": [
+        {"text": "3 月底离开不来梅；9 月底赴柏林服一年兵役，军训之余旁听柏林大学课程。",
+         "source": "S5f", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1842, "events": [
+        {"text": "秋赴曼彻斯特欧门—恩格斯纺织厂任职。", "source": "S5e", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1843, "events": [
+        {"text": "年底到科隆《莱茵报》拜访马克思，两人第一次见面。", "source": "S5e", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1847, "events": [
+        {"text": "6 月出席共产主义者同盟第一次代表大会，受委托起草《共产主义信条草案》。",
+         "source": "S5b", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1849, "events": [
+        {"text": "受通缉流亡，先到巴黎，后步行 700 多公里赴瑞士伯尔尼。", "source": "S5f", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1850, "events": [
+        {"text": "11 月再到曼彻斯特父亲与人合伙的纺织厂工作，以收入资助马克思。",
+         "source": "S5f", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1860, "events": [
+        {"text": "出任公司襄理，对马克思月资助增至 10 英镑（1851—1869 年共汇款 3121 英镑）。",
+         "source": "S5e", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1869, "events": [
+        {"text": "本年为 1851—1869 长期汇款资助阶段的末年；结束经商经过待核（见 unresolved）。",
+         "source": "S5e", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1870, "events": [
+        {"text": "9 月脱离曼彻斯特棉纺企业，迁居伦敦，与马克思长期团聚并参加国际总委员会。",
+         "source": "S5f", "confidence": "medium", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1889, "events": [
+        {"text": "巴黎工人代表大会再度宣布在法律上确立八小时正常工作日（《宣言》1890 年序言追溯）。",
+         "source": "S2c", "confidence": "low", "license": "TRANSLATION-CPC-PENDING"},
+    ], "works": [], "worldContext": []},
+    {"person": "engels", "year": 1884, "events": [
+        {"text": "3 月起着手整理马克思遗稿；10 月 15 日致贝克尔信自述甘当第二提琴手。",
+         "source": "S5e", "confidence": "low", "license": "PUBLIC-WEB-FACT"},
+    ], "works": [], "worldContext": []},
+]
+
 # 概念地图节点：id / label / firstYear / work / excerpt / prev / next / source / license
 # excerpt 为 null 表示公版/译文摘录未取到（对应条目入 unresolved）；prev/next 为概念 id。
 CONCEPT_SEED = [
@@ -586,30 +899,28 @@ ROUTE_SEED = [
 # 未解清单：kind / anchor / reason / source / confidence
 # kind: event / work / concept-excerpt / route-coord / route-year / world-context / translation-license
 UNRESOLVED_SEED = [
-    {"kind": "event", "anchor": "1819—1835 早年逐年事件", "reason": "公版/MIA/Wikidata 直连均不可达，无回源事实；1835 年中学毕业等条目未取得可核验出处，不凭记忆补", "source": "S1（DBpedia 无逐年早年事件）", "confidence": "low"},
-    {"kind": "event", "anchor": "1837—1840 柏林大学时期事件", "reason": "同上，逐年事件无可达出处", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1842 莱茵报时期", "reason": "任职与撰稿经过无可达出处核实", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1844 巴黎日常事件", "reason": "除手稿/起义锚点外的逐日经过无出处", "source": "S4", "confidence": "low"},
-    {"kind": "event", "anchor": "1845 迁居布鲁塞尔经过", "reason": "迁居日期与路线无可达出处核实", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1847 共产主义者同盟大会", "reason": "大会日期与代表名单无可达出处", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1848 革命年逐日事件", "reason": "革命期间行踪无可达出处；DBpedia 仅存 1848 革命类别链接", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1849 被逐与赴伦敦经过", "reason": "离境时间与路线无可达出处", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1850—1856 伦敦流亡日常/撰稿年表", "reason": "除 1851—1856 迪恩街寓居外，逐年经历无出处", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1857—1863 著述年表", "reason": "报刊撰稿与手稿进度无可达出处", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1864 国际工人协会成立", "reason": "DBpedia 仅列政党归属，成立年份(1864)未在可达结构化字段中核到；关键年 1864 条目待补", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1867 资本论第一卷出版事件", "reason": "出版日期与发行经过无可达出处（著作年表已落 1867）", "source": "S2a", "confidence": "low"},
-    {"kind": "event", "anchor": "1871 巴黎公社参与经过", "reason": "个人在公社期间的活动无可达出处核实（著作《法兰西内战》已落）", "source": "S2a", "confidence": "low"},
-    {"kind": "event", "anchor": "1872 海牙代表大会", "reason": "行踪与发言无可达出处", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1882 最后旅行", "reason": "疗养行程无可达出处", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "恩格斯 1821—1841 早年/求学事件", "reason": "逐年事件无可达出处", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "恩格斯 不来梅/曼彻斯特居留年份", "reason": "起止年份未在可达字段中核到", "source": "S1", "confidence": "low"},
+    {"kind": "event", "anchor": "1819—1829 马克思童年逐年", "reason": "S1 DBpedia 无童年字段；S2 选读件无此段；S5a/S5j 公开网页仅核到 1830 入学，逐年无可核条目", "source": "S1/S5a", "confidence": "low"},
+    {"kind": "event", "anchor": "1839 柏林大学时期", "reason": "S1 无；S2 无；S5j 慕课章节仅覆盖 1837/1840 节点；该年无可达出处", "source": "S5j", "confidence": "low"},
+    {"kind": "event", "anchor": "1853—1854 伦敦流亡/论坛报撰稿年表", "reason": "S5c/S5l 居所编年止于 1852/1855；S5e 仅记 1851 通讯员；逐年撰稿无出处", "source": "S5c/S5e", "confidence": "low"},
+    {"kind": "event", "anchor": "1858 经济学手稿进度", "reason": "S2a 仅落 1857—1858 手稿整体；1858 单年活动无出处", "source": "S2a", "confidence": "low"},
+    {"kind": "event", "anchor": "1869 恩格斯结束经商经过", "reason": "S5e 仅记汇款区间 1851—1869；结束经商的具体年份与经过未在可达页面核到；1869 条目按区间末年落，confidence low", "source": "S5e", "confidence": "low"},
+    {"kind": "event", "anchor": "1872 海牙代表大会", "reason": "S1 无；S5 各页未载大会行踪与发言", "source": "S1", "confidence": "low"},
+    {"kind": "event", "anchor": "1882 马克思疗养旅行行程", "reason": "S2c 仅落俄译序言；具体疗养路线无出处", "source": "S2c", "confidence": "low"},
+    {"kind": "event", "anchor": "恩格斯 1821—1836 童年/求学", "reason": "S1 无；S5e/S5f 早年从 1837 辍学习商起述，此前逐年无出处", "source": "S5e/S5f", "confidence": "low"},
+    {"kind": "event", "anchor": "恩格斯 1846—1848 布鲁塞尔/革命期逐日", "reason": "S5b/S5f 仅落同盟大会与 1849 流亡节点，逐日行踪无出处", "source": "S5b/S5f", "confidence": "low"},
+    {"kind": "event", "anchor": "1857—1863 报刊撰稿与手稿逐年", "reason": "除 1857/1859/1861/1862/1863 锚点外，逐年无出处", "source": "S2a/S5e", "confidence": "low"},
+    {"kind": "event", "anchor": "1878—1882 马克思晚年疾病/疗养", "reason": "除 1880/1881/1882 锚点外无出处", "source": "S1", "confidence": "low"},
     {"kind": "world-context", "anchor": "1818—1895 逐年同期世界史", "reason": "世界史条目无可达公版/CC0 源；worldContext 数组本轮留空，待公版编年史接入后补", "source": "—", "confidence": "low"},
     {"kind": "concept-excerpt", "anchor": "全部概念的原著德/英公版原文摘录", "reason": "MIA/Wikisource/PG/Archive 均不可达，未取到公版原文；当前摘录为中文选读件译文，已标译本", "source": "S2a/S2b/S2c", "confidence": "low"},
     {"kind": "route-coord", "anchor": "波恩（马克思）", "reason": "DBpedia 实体无坐标谓词；仓内地名表未收录；坐标留 null，渲染侧跳过不画断线", "source": "S1", "confidence": "low"},
-    {"kind": "route-year", "anchor": "科隆/卡尔斯巴德/不来梅/曼彻斯特/巴黎(恩格斯)/布鲁塞尔(恩格斯) 起止年份", "reason": "居留起止年无可达出处核到；fromYear/toYear 留 null", "source": "S1/S4", "confidence": "low"},
+    {"kind": "route-year", "anchor": "科隆/卡尔斯巴德/巴黎(恩格斯)/布鲁塞尔(恩格斯) 起止年份", "reason": "不来梅 1838、曼彻斯特 1842/1850、伦敦 1849/1883 已补；其余居留起止年仍无出处，fromYear/toYear 留 null", "source": "S1/S4", "confidence": "low"},
     {"kind": "translation-license", "anchor": "编译局/人民出版社通行译本版权状态", "reason": "译本版权归属与授权范围待法务复核；本轮以 TRANSLATION-CPC-PENDING 标注，开源包禁入", "source": "—", "confidence": "low"},
     {"kind": "work", "anchor": "政治经济学批判大纲（1844，署名存疑）", "reason": "仓内选读件署名为马克思，通行考订为恩格斯 1844 年著作；署名歧义未核清前不入库", "source": "S2a", "confidence": "low"},
     {"kind": "work", "anchor": "《英国工人阶级状况》出版年 1844/1845 分歧", "reason": "DBpedia 链接标 1844，仓内选读件标 1845；年份分歧未核清前按选读件 1845 落，分歧记入待核", "source": "S1/S2a", "confidence": "low"},
+    {"kind": "conflict", "anchor": "1864 第一国际成立日期", "reason": "S2c 序言追溯作 9 月 28 日成立大会；S5d 记 10 月 11 日正式成立；两套日期并存待核", "source": "S2c/S5d", "confidence": "low"},
+    {"kind": "conflict", "anchor": "大英博物馆阅览证年份", "reason": "S5c 作 1850 年 6 月；中国网视频页作 1852 年 6 月；本轮按 S5c 落 1850，分歧待核", "source": "S5c", "confidence": "low"},
+    {"kind": "conflict", "anchor": "第一国际解散年份", "reason": "S2c 序言追溯作 1874 年解散；S5d 记 1876 年正式宣布解散；两条目并存，分歧待核", "source": "S2c/S5d", "confidence": "low"},
+    {"kind": "conflict", "anchor": "马恩科隆首晤年份", "reason": "S5e 作 1843 年底科隆拜访；另有公开页面作 1842 年 11 月；本轮按 S5e 落 1843 年底，分歧待核", "source": "S5e", "confidence": "low"},
 ]
 
 
@@ -655,10 +966,38 @@ def _valid_coord(lat, lng, errs, where):
     return True
 
 
+def _norm_text(text) -> str:
+    """事件文本归一化（去空白），供 year+text 去重。"""
+    return re.sub(r"\s+", "", str(text))
+
+
+def merge_timeline_rows(*row_lists):
+    """按 (person, year) 归并多组时间轴种子；事件按文本、著作按标题+年份去重。"""
+    by, order = {}, []
+    for rows in row_lists:
+        for row in rows:
+            key = (row["person"], row["year"])
+            if key not in by:
+                by[key] = {"person": row["person"], "year": row["year"],
+                           "events": [], "works": [], "worldContext": []}
+                order.append(key)
+            entry = by[key]
+            for ev in row.get("events", []):
+                if not any(_norm_text(x["text"]) == _norm_text(ev["text"]) for x in entry["events"]):
+                    entry["events"].append(ev)
+            for w in row.get("works", []):
+                if not any((x["title"], x["year"]) == (w["title"], w["year"]) for x in entry["works"]):
+                    entry["works"].append(w)
+            for wc in row.get("worldContext", []):
+                if wc not in entry["worldContext"]:
+                    entry["worldContext"].append(wc)
+    return [by[k] for k in order]
+
+
 def build_timeline():
     """组装时间轴；age 由脚本计算。"""
     entries = []
-    for row in TIMELINE_SEED:
+    for row in merge_timeline_rows(TIMELINE_SEED, TIMELINE_R2_SEED):
         if row["person"] not in BIRTH_YEAR:
             raise ValueError(f"非法 person: {row['person']}")
         age = row["year"] - BIRTH_YEAR[row["person"]]
@@ -808,6 +1147,44 @@ def build_unresolved_rows():
     return UNRESOLVED_SEED
 
 
+def mine_local() -> int:
+    """--mine-local：逐行扫描选读件快照，抽 18xx 年份候选写 mined_local.json（审计留痕）。
+
+    原始候选不直接并入产品；入产品的条目已逐条人工核定落 TIMELINE_R2_SEED。
+    每条候选记 source=<源码>:<文件名>:L<行号>、license=TRANSLATION-CPC-PENDING。
+    """
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    candidates = []
+    for fn, sid in LOCAL_SOURCE_FILES.items():
+        path = os.path.join(CACHE_DIR, fn)
+        if not os.path.exists(path):
+            continue
+        lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
+        for i, line in enumerate(lines, 1):
+            years = sorted(set(re.findall(r"18\d{2}", line)))
+            if not years:
+                continue
+            candidates.append({
+                "file": fn, "line": i, "years": years,
+                "kind": "header" if line.strip().startswith("#") else "body",
+                "text": line.strip()[:200],
+                "source": f"{sid}:{fn}:L{i}",
+                "license": "TRANSLATION-CPC-PENDING",
+                "confidence": "low",
+            })
+    payload = {
+        "generated": date.today().isoformat(),
+        "sourceDir": "data_scripts/_cache/marx-20261202",
+        "note": "R2 --mine-local 原始候选；入产品条目已逐条核定并落 TIMELINE_R2_SEED，原始候选仅作审计留痕。",
+        "candidates": candidates,
+    }
+    out = os.path.join(CACHE_DIR, "mined_local.json")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    return len(candidates)
+
+
 def build_sources_md(unresolved_count: int) -> str:
     lines = [
         "# 马克思（D18）条目数据 · 来源与许可说明",
@@ -824,7 +1201,7 @@ def build_sources_md(unresolved_count: int) -> str:
         lines += [
             f"### 源 {sid}：{s['name']}",
             f"- 许可：`{s['license']}` —— {lic['full']}",
-            f"- 开源包收录：{'允许' if lic['openPackage'] else '禁入（编译局/人民出版社译本与 BY-SA 事实不进 luowen-data）'}",
+            f"- 开源包收录：{'允许' if lic['openPackage'] else '禁入（译本 / BY-SA / 网页事实层 / 规格锚点 / 坐标表均不进 luowen-data）'}",
             f"- 取用日期：{s['retrieved']}",
             f"- 出处/URL：{s['url']}",
             f"- 取用范围：{s['scope']}",
@@ -980,7 +1357,16 @@ def write_products(docs):
 def main() -> int:
     parser = argparse.ArgumentParser(description="D-09 马克思条目数据构建与校验")
     parser.add_argument("--check", action="store_true", help="只校验并比对清单，不写文件")
+    parser.add_argument("--mine-local", action="store_true",
+                        help="扫描选读件快照抽取年份候选，写 mined_local.json（审计留痕，不并入产品）")
+    parser.add_argument("--merge", action="store_true",
+                        help="把 R2 新锚点按 year+text 去重合入 timeline.json，重写产物与清单")
     args = parser.parse_args()
+
+    if args.mine_local:
+        n = mine_local()
+        print(f"MARX-MINE: 候选 {n} 条 -> data_scripts/_cache/marx-20261202/mined_local.json")
+        return 0
 
     docs, errs, counts, license_dist = scan_data()
     validation = {"ok": not errs, "errors": errs}
