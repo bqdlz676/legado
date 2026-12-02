@@ -43,8 +43,23 @@ GEO_RADIUS_KM = 42164.0              # GEO 标称轨道半径 km
 ISS_ALT_KM = 400.0                   # ISS 标称高度 km
 LITERATURE_GPS_NET_US_PER_DAY = 38.5  # Ashby/NIST 公开口径 GPS 净日差 μs/日，仅对照
 
-DERIVATION_DATE = "2026-12-02"
-EPOCH_ISO = "2026-12-02T00:00:00Z"
+# 派生日期单点常量：--date 参数 > 环境变量 LEGADO_DATA_DATE > 今天；
+# 不在代码里写死日历日。轨道历元 EPOCH_ISO 由派生日期派生，不再独立烘焙。
+DERIVATION_DATE = date.today().isoformat()
+EPOCH_ISO = f"{DERIVATION_DATE}T00:00:00Z"
+
+
+def _resolve_derivation_date(cli_date: str | None) -> str:
+    """解析派生日期并校验 ISO YYYY-MM-DD；非法输入硬报错退出码 2，不用默认值静默顶替。"""
+    raw = (cli_date or os.environ.get("LEGADO_DATA_DATE") or "").strip()
+    if not raw:
+        raw = date.today().isoformat()
+    try:
+        date.fromisoformat(raw)
+    except ValueError:
+        print(f"RELATIVITY: FAIL 派生日期非法 {raw!r}，需 YYYY-MM-DD", file=sys.stderr)
+        sys.exit(2)
+    return raw
 
 # 自测站点（仅算法对照，不做默认观察者；真实站点由 app 运行期取用户位置传入）
 SELF_TEST_STATIONS = [
@@ -574,9 +589,13 @@ def cmd_check() -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description="相对论卫星数据层 R1 构建/校验")
     ap.add_argument("--check", action="store_true", help="只校验，不写文件")
+    ap.add_argument("--date", help="派生日期 YYYY-MM-DD（默认今天；环境变量 LEGADO_DATA_DATE 亦可注入）")
     args = ap.parse_args()
     if args.check:
         return cmd_check()
+    global DERIVATION_DATE, EPOCH_ISO
+    DERIVATION_DATE = _resolve_derivation_date(args.date)
+    EPOCH_ISO = f"{DERIVATION_DATE}T00:00:00Z"
     return cmd_update()
 
 
