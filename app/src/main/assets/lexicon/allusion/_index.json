@@ -6,14 +6,16 @@
     "by_source.tsv": "书名 → 条目 id 列表；书名取 source 首个 · 之前，解析不出归 待考；ids 逗号相连。",
     "by_confidence.tsv": "high/medium/low 三档 → 条数 + id 区间（id_min / id_max，行号序）。",
     "by_term.tsv": "词条首字 → 条目定位；line 为源表 1-based 物理行号，byte_offset 为源表 0-based 字节偏移，seek 后 readline 即原行。",
+    "by_head2.tsv": "首两字桶 → 命中词条串；一桶一行，命中以 ; 分隔，命中内 词条|拼音|出处|行号；行号为源表 1-based 物理行号。单字词条归 _单字，非汉字开头归 _其他。",
+    "by_head2_stats.tsv": "首两字桶 → 条数；桶键与条数逐桶对应 by_head2.tsv 明细。",
     "allusion_stats.tsv": "按书名统计条数、三档分布、平均释义长度（码点均值，1 位小数）。",
     "id": "al:#####，源表物理行号补零；重跑不变，不引入源表之外的新主键。"
   },
   "source": {
     "file": "allusion.txt",
     "rows": 30140,
-    "bytes": 3527747,
-    "sha256": "639ad470945dd750678ec1655aaf13d5b2e87f2a10d16aa9423dc1bc2d74ee8c"
+    "bytes": 3527576,
+    "sha256": "1ce5e255e7a007839f1e5b72eaf5c837111ed86631b0145db37db7ce5eae748c"
   },
   "files": {
     "by_source.tsv": {
@@ -29,7 +31,17 @@
     "by_term.tsv": {
       "rows": 30140,
       "bytes": 793514,
-      "sha256": "a7e35e6d06059938db49227fd5dedecc5c2f1ec6f799eea38fe73fc958f1d17d"
+      "sha256": "b8baebfd1658b08858bde1c0061b31cafb637eb68d1c4cd9d8998fb30d509581"
+    },
+    "by_head2.tsv": {
+      "rows": 19463,
+      "bytes": 1793217,
+      "sha256": "f0c45ef0a5c837c5f92311dee78f2d14162d1b8c6809268335465510a1e8e09b"
+    },
+    "by_head2_stats.tsv": {
+      "rows": 19463,
+      "bytes": 175261,
+      "sha256": "814a1a5f2255f1c767a85462fdb077adc171f09762ae239c4313a07de87e10ec"
     },
     "allusion_stats.tsv": {
       "rows": 6058,
@@ -41,6 +53,9 @@
     "entries": 30140,
     "books": 6058,
     "firstChars": 3103,
+    "head2Buckets": 19463,
+    "head2Single": 0,
+    "head2Other": 0,
     "resolved": 23272,
     "unresolved": 6868,
     "parseRate": 0.7721,
@@ -50,5 +65,5 @@
       "low": 6868
     }
   },
-  "generatedAt": "2026-12-02T17:11:14+08:00"
+  "generatedAt": "2026-12-02T22:45:06+08:00"
 }
