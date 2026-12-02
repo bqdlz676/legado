@@ -125,8 +125,8 @@
    "toPlace": "土城（赤水）",
    "fromLat": 27.73,
    "fromLng": 106.93,
-   "toLat": 28.35,
-   "toLng": 106.22,
+   "toLat": 28.2925,
+   "toLng": 105.99389,
    "viaPoints": [
     [
      106.6,
@@ -135,15 +135,16 @@
    ],
    "year": 1935,
    "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
-   "confidence": "medium"
+   "confidence": "medium",
+   "_notes": "推定值·非实测·来源=geonames-cn-20261202 快照 习水县 土城镇 点位（geonameId 1792435，street/PPLA4）；confidence 维持 medium 不升档。"
   },
   {
    "segIndex": 8,
    "name": "巧渡金沙江",
    "fromPlace": "土城",
    "toPlace": "皎平渡",
-   "fromLat": 28.35,
-   "fromLng": 106.22,
+   "fromLat": 28.2925,
+   "fromLng": 105.99389,
    "toLat": 26.296,
    "toLng": 102.386,
    "viaPoints": [
@@ -154,7 +155,8 @@
    ],
    "year": 1935,
    "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
-   "confidence": "medium"
+   "confidence": "medium",
+   "_notes": "推定值·非实测·来源=geonames-cn-20261202 快照 习水县 土城镇 点位（geonameId 1792435，street/PPLA4）；confidence 维持 medium 不升档。"
   },
   {
    "segIndex": 9,
@@ -163,8 +165,8 @@
    "toPlace": "安顺场",
    "fromLat": 26.296,
    "fromLng": 102.386,
-   "toLat": 29.269,
-   "toLng": 102.284,
+   "toLat": 29.27682,
+   "toLng": 102.28548,
    "viaPoints": [
     [
      102.4,
@@ -173,15 +175,16 @@
    ],
    "year": 1935,
    "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
-   "confidence": "medium"
+   "confidence": "medium",
+   "_notes": "推定值·非实测·来源=geonames-cn-20261202 快照 石棉县 安顺（安顺场）点位（geonameId 1817967，village/PPL）；快照同名「安顺场」32.0976,104.9440 在松潘/茂县一带，已排除；confidence 维持 medium 不升档。"
   },
   {
    "segIndex": 10,
    "name": "飞夺泸定桥",
    "fromPlace": "安顺场",
    "toPlace": "泸定",
-   "fromLat": 29.269,
-   "fromLng": 102.284,
+   "fromLat": 29.27682,
+   "fromLng": 102.28548,
    "toLat": 29.91,
    "toLng": 102.23,
    "viaPoints": [
@@ -192,7 +195,8 @@
    ],
    "year": 1935,
    "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
-   "confidence": "medium"
+   "confidence": "medium",
+   "_notes": "推定值·非实测·来源=geonames-cn-20261202 快照 石棉县 安顺（安顺场）点位（geonameId 1817967，village/PPL）；快照同名「安顺场」32.0976,104.9440 在松潘/茂县一带，已排除；confidence 维持 medium 不升档。"
   },
   {
    "segIndex": 11,
@@ -220,8 +224,8 @@
    "toPlace": "懋功（小金）",
    "fromLat": 30.68,
    "fromLng": 102.48,
-   "toLat": 30.99,
-   "toLng": 102.36,
+   "toLat": 30.99907,
+   "toLng": 102.36019,
    "viaPoints": [
     [
      102.42,
@@ -230,17 +234,18 @@
    ],
    "year": 1935,
    "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
-   "confidence": "medium"
+   "confidence": "medium",
+   "_notes": "推定值·非实测·来源=geonames-cn-20261202 快照 小金县 县城驻地（street/PPLA3，旧名懋功，geonameId 1800792）；confidence 维持 medium 不升档。"
   },
   {
    "segIndex": 13,
    "name": "过草地",
    "fromPlace": "懋功",
    "toPlace": "班佑",
-   "fromLat": 30.99,
-   "fromLng": 102.36,
-   "toLat": 33.62,
-   "toLng": 102.97,
+   "fromLat": 30.99907,
+   "fromLng": 102.36019,
+   "toLat": 33.50874,
+   "toLng": 103.02897,
    "viaPoints": [
     [
      101.9,
@@ -249,15 +254,16 @@
    ],
    "year": 1935,
    "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
-   "confidence": "medium"
+   "confidence": "medium",
+   "_notes": "起点推定值·非实测·来源=geonames-cn-20261202 快照 小金县 县城驻地（street/PPLA3，旧名懋功，geonameId 1800792）；终点推定值·非实测·来源=快照 若尔盖县 班佑村（village/PPL，geonameId 1812695）；confidence 维持 medium 不升档。"
   },
   {
    "segIndex": 14,
    "name": "腊子口战斗",
    "fromPlace": "班佑",
    "toPlace": "腊子口",
-   "fromLat": 33.62,
-   "fromLng": 102.97,
+   "fromLat": 33.50874,
+   "fromLng": 103.02897,
    "toLat": 34.1,
    "toLng": 103.89,
    "viaPoints": [
@@ -268,7 +274,8 @@
    ],
    "year": 1935,
    "source": "《中国工农红军长征史料丛书》（公开出版物）；新华网/人民网公开长征路线报道（标注来源）；今址经纬度为公开地理事实；本地 place_entity.txt/place_name.txt 未命中（近现代地名层缺录）",
-   "confidence": "medium"
+   "confidence": "medium",
+   "_notes": "推定值·非实测·来源=geonames-cn-20261202 快照 若尔盖县 班佑村（village/PPL，geonameId 1812695）；confidence 维持 medium 不升档。"
   },
   {
    "segIndex": 15,
