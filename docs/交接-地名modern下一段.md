@@ -89,3 +89,21 @@
 - modern 产物：`app/src/main/assets/map/modern/`
 - 历史只读底料：`app/src/main/assets/place_entity.txt`、`place_name.txt`、`place.txt`、`place_geo.json`、`world_place.txt`、`world_place_en.txt`
 - 快照目录：`data_scripts/_cache/modood-admin-20261202/`、`data_scripts/_cache/geonames-20261202/`
+
+## 交接前置：下一轮仍是数据优先
+
+1. **数据优先，不加界面**：下一轮仍是数据优先，12 包 D-01~D-12 补满补到可更新之前不谈界面；界面是数据的下游，数据没到位就做出的界面是要返工的假货。
+2. **缺口穷举七步**：主源直连 → 镜像/CDN → `git clone --depth 1`（本仓实测可绕 2MB 单文件上限）→ 数据分片分卷 → 换同类 PD/CC 源（NGA GNS、Natural Earth、GeoNames、DBpedia 镜像、政府公开信息）→ 公版原文结构化抽取 → 上位数据推导（标 `coordSource=DERIVED` / `confidence=low` / 写清方法与误差，不许冒充实测）。
+3. **未解三要素进 `_unresolved/`**：每条未解必须带 `triedSources[]`（试了哪个源、返回什么、为什么取不到）、`nextSources[]`、`retryPolicy`，汇总进 `app/src/main/assets/_unresolved/<域>.tsv`，由 `data_scripts/retry-unresolved.py` 接周更 CI 自动重试。
+4. **只写「待考」二字算未交付**：只写「待考」二字＝未交付，退回重做；有据存疑用 `confidence=low` 并写依据，无据才进 unresolved，二者必须分开。
+
+> 用户原话：「缺数据就找数据想办法，凭什么标待考留给用户」。
+
+## 本域下一轮数据优先事项
+
+1. L4 乡镇：底料 `streets.json`（41,352 条）已缓存，仿 `build-place-modern.py` 装配 L4 记录、父级=`code[:6]`；无权威坐标继续 `null`/`tier=3`，不把乡镇名挂到区县质心坐标上。
+2. L5 村：本地与可达源均无村级（社区/村）名录快照；先解决统计用城乡划分代码村级表（政府公开信息），落 `_cache/modern-admin-<日期>/` 后再装配；名录未到位前保持空 schema + 缺口记录，不许造村名。
+3. 世界层：补 countries / admin1 / cities5000 成包快照；主键 ISO 国家码 + GeoNames id，独立命名空间；OSM 不引入。
+4. historical 历史时空本体与 modern 平行另立：只读底料六件（`place_entity.txt` / `place_name.txt` / `place.txt` / `place_geo.json` / `world_place.txt` / `world_place_en.txt`）；先做同地异名互斥裁决表与 `place_unresolved.tsv`；挂不上 modern 区划代码写 `modern_code=null` 进 unresolved。
+5. 源路径：快照 `_cache/modood-admin-20261202/`、`_cache/geonames-20261202/`；大文件受 2MB 上限约束，落盘后 `unzip -t` / 核对行数尾行，截断件勿入索引。
+
