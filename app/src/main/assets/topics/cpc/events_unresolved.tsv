@@ -1,0 +1,5 @@
+# events_unresolved.tsv —— 党史事件未解条目清单（R2 起新增）
+# 口径：取不到公开出版物/公版文献出处（source）的条目不写入 events.json，登记本表待核；
+#       与 long_march_unresolved.tsv 同体例，# 开头为注释行，不计入清单条数。
+# 数据列：title	year	month	reason	fallback（列义见上，未解条目按此五列登记）。
+# R2（2026-12-02）：本轮追加条目均核到在册来源族（S1/S2/S5），未解 0 条。

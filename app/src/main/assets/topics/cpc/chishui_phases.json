@@ -7,7 +7,7 @@
  "era": "1935年1月—1935年3月",
  "disclaimer": "推演非史实、仅战术探讨",
  "sides": [
-  {"id": "red", "name": "中央红军", "color": "#C23B2E"},
+  {"id": "red", "name": "中央红军（红一方面军）", "color": "#C23B2E"},
   {"id": "enemy", "name": "国民党军", "color": "#8B6914"}
  ],
  "phases": [
@@ -15,35 +15,62 @@
    "name": "一渡赤水",
    "fromYear": 1935,
    "fromMonth": 1,
+   "fromDay": 29,
    "toYear": 1935,
    "toMonth": 1,
+   "toDay": 29,
+   "crossings": ["土城浑溪口", "蔡家沱", "猿猴场（今元厚）"],
    "armies": [
-    {"id": "red-1", "name": "红一方面军主力", "side": "red", "strength": null, "objective": "脱离川滇黔边境合围，向西寻求机动"},
-    {"id": "enemy-1", "name": "国民党军追击部队", "side": "enemy", "strength": null, "objective": "追击侧堵，企图围歼红军于川南"}
+    {"id": "red-1", "name": "红一军团", "side": "red", "strength": null, "objective": "随主力西渡赤水，向古蔺、叙永方向前进"},
+    {"id": "red-2", "name": "红三军团", "side": "red", "strength": null, "objective": "土城战斗后掩护主力脱离接触，西渡赤水"},
+    {"id": "red-3", "name": "红五军团", "side": "red", "strength": null, "objective": "担任后卫，阻击尾追川军"},
+    {"id": "red-4", "name": "红九军团", "side": "red", "strength": null, "objective": "随主力机动，掩护侧翼"},
+    {"id": "red-5", "name": "军委纵队（干部团）", "side": "red", "strength": null, "objective": "随中央机关西渡赤水"},
+    {"id": "enemy-1", "name": "川军潘文华部（郭勋祺旅等）", "side": "enemy", "strength": null, "objective": "尾追堵截，企图把红军围歼于川南"},
+    {"id": "enemy-2", "name": "中央军薛岳兵团", "side": "enemy", "strength": null, "objective": "由黔北分路向川南追击"},
+    {"id": "enemy-3", "name": "黔军王家烈部", "side": "enemy", "strength": null, "objective": "跟踪侧堵，配合中央军合围"}
    ],
-   "objective": "土城战斗后一渡赤水，甩开当面敌军寻求新的机动方向"
+   "objective": "土城战斗后一渡赤水，甩开当面敌军进入川南，寻求新的机动方向"
   },
   {
    "name": "二渡赤水",
    "fromYear": 1935,
    "fromMonth": 2,
+   "fromDay": 18,
    "toYear": 1935,
    "toMonth": 2,
+   "toDay": 21,
+   "crossings": ["淋滩", "太平渡", "二郎滩"],
    "armies": [
-    {"id": "red-2", "name": "红一方面军主力", "side": "red", "strength": null, "objective": "回师黔北，待机歼敌"},
-    {"id": "enemy-2", "name": "国民党军川黔部队", "side": "enemy", "strength": null, "objective": "分兵把守要点，跟踪回防"}
+    {"id": "red-6", "name": "红一军团", "side": "red", "strength": null, "objective": "东渡赤水回师黔北，向遵义方向进击"},
+    {"id": "red-7", "name": "红三军团", "side": "red", "strength": null, "objective": "协同一军团再占遵义，歼击黔军与吴奇伟部"},
+    {"id": "red-8", "name": "红五军团", "side": "red", "strength": null, "objective": "后卫掩护，牵制追兵"},
+    {"id": "red-9", "name": "红九军团", "side": "red", "strength": null, "objective": "随主力回师黔北"},
+    {"id": "red-10", "name": "军委纵队（干部团）", "side": "red", "strength": null, "objective": "随中央机关东渡赤水"},
+    {"id": "enemy-4", "name": "黔军王家烈部", "side": "enemy", "strength": null, "objective": "分兵把守黔北要点，跟踪回防"},
+    {"id": "enemy-5", "name": "中央军吴奇伟部", "side": "enemy", "strength": null, "objective": "驰援遵义，企图夹击回师红军"},
+    {"id": "enemy-6", "name": "川军潘文华部", "side": "enemy", "strength": null, "objective": "由川南压向黔北，配合合围"}
    ],
-   "objective": "回师遵义再占黔北，调动敌军于运动中打击"
+   "objective": "回师黔北再占遵义，调动敌军于运动中打击"
   },
   {
    "name": "三渡赤水",
    "fromYear": 1935,
    "fromMonth": 3,
+   "fromDay": 16,
    "toYear": 1935,
    "toMonth": 3,
+   "toDay": 17,
+   "crossings": ["茅台渡口", "茅台附近渡口"],
    "armies": [
-    {"id": "red-3", "name": "红一方面军主力", "side": "red", "strength": null, "objective": "再入川南，诱敌向西"},
-    {"id": "enemy-3", "name": "国民党军合围部队", "side": "enemy", "strength": null, "objective": "向川南集结，寻求决战"}
+    {"id": "red-11", "name": "红一军团", "side": "red", "strength": null, "objective": "由茅台西渡赤水，示形于北渡长江"},
+    {"id": "red-12", "name": "红三军团", "side": "red", "strength": null, "objective": "随主力再入川南古蔺方向"},
+    {"id": "red-13", "name": "红五军团", "side": "red", "strength": null, "objective": "后卫掩护，吸引追兵向西"},
+    {"id": "red-14", "name": "红九军团", "side": "red", "strength": null, "objective": "随主力机动，牵制敌军"},
+    {"id": "red-15", "name": "军委纵队（干部团）", "side": "red", "strength": null, "objective": "随中央机关西渡赤水"},
+    {"id": "enemy-7", "name": "中央军周浑元、吴奇伟纵队", "side": "enemy", "strength": null, "objective": "向川南集结，寻求决战"},
+    {"id": "enemy-8", "name": "川军潘文华部", "side": "enemy", "strength": null, "objective": "沿长江南岸布防，堵截北渡"},
+    {"id": "enemy-9", "name": "滇军孙渡部", "side": "enemy", "strength": null, "objective": "向毕节、镇雄方向急进截击"}
    ],
    "objective": "三渡赤水示形于西，调动敌军主力西移"
   },
@@ -51,17 +78,27 @@
    "name": "四渡赤水",
    "fromYear": 1935,
    "fromMonth": 3,
+   "fromDay": 21,
    "toYear": 1935,
    "toMonth": 3,
+   "toDay": 22,
+   "crossings": ["二郎滩", "九溪口", "太平渡"],
    "armies": [
-    {"id": "red-4", "name": "红一方面军主力", "side": "red", "strength": null, "objective": "折返向东，南渡乌江跳出合围"},
-    {"id": "enemy-4", "name": "国民党军追击部队", "side": "enemy", "strength": null, "objective": "回防堵截，保卫贵阳方向"}
+    {"id": "red-16", "name": "红一军团", "side": "red", "strength": null, "objective": "折返东渡赤水，向南急进突破封锁线"},
+    {"id": "red-17", "name": "红三军团", "side": "red", "strength": null, "objective": "随主力南渡乌江，威逼贵阳"},
+    {"id": "red-18", "name": "红五军团", "side": "red", "strength": null, "objective": "后卫掩护主力南进"},
+    {"id": "red-19", "name": "红九军团", "side": "red", "strength": null, "objective": "暂留马鬃岭地区向长干山佯攻，吸引敌军北向"},
+    {"id": "red-20", "name": "军委纵队（干部团）", "side": "red", "strength": null, "objective": "随中央机关东渡赤水后南进"},
+    {"id": "enemy-10", "name": "中央军追击部队", "side": "enemy", "strength": null, "objective": "回防堵截，保卫贵阳方向"},
+    {"id": "enemy-11", "name": "滇军孙渡部", "side": "enemy", "strength": null, "objective": "驰援贵阳，回防滇黔通道"},
+    {"id": "enemy-12", "name": "黔军王家烈部", "side": "enemy", "strength": null, "objective": "封锁鸭溪、白腊坎一线要点"}
    ],
-   "objective": "四渡赤水折返向南，突破敌军封锁线西进云南"
+   "objective": "四渡赤水折返向东，南渡乌江跳出合围，转进云南"
   }
  ],
  "_notes": [
-  "兵力数字口径：本次取用的公开出版物未逐条核到各 phase 明载兵力，armies[].strength 一律 null，不填估算值；待公开文献核到明载数字后再补录。",
+  "兵力数字口径：公开出版物未逐条核到各 phase 明载兵力，armies[].strength 一律 null，文献未载；不填估算值，待公开文献核到明载数字后再补录。",
+  "军团番号、渡口与起止日期取自《中国工农红军长征史料丛书》及中央党史和文献研究院、人民网公开大事记口径；日期精确到日，地点为今址概位。",
   "本文件只供 U12 通用推演引擎装载场景数据，不含任何推演算法；算法归 crossing/engine（A* + 规则意图 + 兰彻斯特结算）。",
   "除四渡赤水印一例外，长征其余 16 段只做纯展示，不接入反事实推演；推演结论位必须由界面显式标注 disclaimer 原文「推演非史实、仅战术探讨」。"
  ]

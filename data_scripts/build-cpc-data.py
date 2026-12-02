@@ -36,6 +36,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 from datetime import date
 
@@ -50,8 +51,14 @@ DATA_FILES = [
     "events.json",
     "chishui_phases.json",
     "long_march_unresolved.tsv",
+    "events_unresolved.tsv",
     "sources.md",
 ]
+
+# R2 事件扩量门禁：总条数下限与逐年下限（任务书硬要求）。
+MIN_EVENTS = 200
+MIN_EVENTS_PER_YEAR = 3
+EVENT_YEAR_LO, EVENT_YEAR_HI = 1921, 1949
 
 # 中国境内粗略包围盒（任务书给定；只做粗筛，不替代精确地理校验）。
 LNG_MIN, LNG_MAX = 73.0, 135.0
@@ -97,6 +104,12 @@ def _require_source_confidence(record, errs, where):
         errs.append(f"{where}: 缺 source 出处字段")
     if not str(record.get("confidence", "")).strip():
         errs.append(f"{where}: 缺 confidence 置信度字段")
+
+
+def _event_key(title, year):
+    """去重键：标题去标点空白归一 + 年份；同键即视为重复条目（R2 门禁）。"""
+    t = re.sub(r"[\s　，。、（）()《》“”‘’·：:—-]", "", str(title)).lower()
+    return (t, year)
 
 
 # --------------------------------------------------------------------------- #
@@ -163,6 +176,9 @@ def _check_events(doc, errs):
     events = doc.get("events", [])
     lo, hi = YEAR_RANGES["events"]
     seen_ids = set()
+    seen_keys = set()
+    dup_keys = []
+    year_count = {}
     for e in events:
         where = f"events/{e.get('id', '?')}"
         if e["id"] in seen_ids:
@@ -179,6 +195,18 @@ def _check_events(doc, errs):
         if len(summary) > 60:
             errs.append(f"{where}: summary {len(summary)} 字 > 60")
         _require_source_confidence(e, errs, where)
+        key = _event_key(e.get("title", ""), e["year"])
+        if key in seen_keys:
+            dup_keys.append(key)
+            errs.append(f"{where}: 与既有条目 title+year 重复（{e.get('title')} / {e['year']}）")
+        seen_keys.add(key)
+        year_count[e["year"]] = year_count.get(e["year"], 0) + 1
+    # R2 扩量门禁：总条数下限 + 逐年下限（1921—1949 每年至少 MIN_EVENTS_PER_YEAR 条）。
+    if len(events) < MIN_EVENTS:
+        errs.append(f"events 总条数 {len(events)} 低于下限 {MIN_EVENTS}")
+    for y in range(EVENT_YEAR_LO, EVENT_YEAR_HI + 1):
+        if year_count.get(y, 0) < MIN_EVENTS_PER_YEAR:
+            errs.append(f"events {y} 年仅 {year_count.get(y, 0)} 条，低于逐年下限 {MIN_EVENTS_PER_YEAR}")
     return events
 
 
@@ -193,10 +221,16 @@ def _check_chishui(doc, errs):
         for side in doc.get("sides", []):
             if not side.get("id") or not side.get("name"):
                 errs.append(f"{where}: sides 条目缺 id/name")
+        for dfield in ("fromDay", "toDay"):
+            dv = p.get(dfield)
+            if dv is not None and not (isinstance(dv, int) and 1 <= dv <= 31):
+                errs.append(f"{where}: {dfield}={dv!r} 非法（1-31 整数或 null）")
         for army in p.get("armies", []):
-            if army.get("strength") is not None:
-                # 红线：兵力只写文献明载数字；无载必须 null，不填估算值。
-                errs.append(f"{where}/{army.get('id', '?')}: strength 无文献明载必须 null")
+            strength = army.get("strength")
+            if strength is not None:
+                # 红线：兵力只写文献明载整数；无载必须 null，不填估算值。
+                if not (isinstance(strength, int) and not isinstance(strength, bool) and strength >= 0):
+                    errs.append(f"{where}/{army.get('id', '?')}: strength 仅允许非负整数或 null，实得 {strength!r}")
         if not p.get("objective"):
             errs.append(f"{where}: 缺 objective")
     return phases
