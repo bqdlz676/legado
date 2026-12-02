@@ -72,3 +72,34 @@
 - 淮南子 — 刘安（撰） — 西汉 — LICENSE-PENDING（旧项目快照，来源未核，仅 app 内，不进开源包） — 待核
 - 列子 — 列御寇（传） — 先秦 — LICENSE-PENDING（旧项目快照，来源未核，仅 app 内，不进开源包） — 待核
 - 战国策 — 刘向（集录） — 西汉 — LICENSE-PENDING（旧项目快照，来源未核，仅 app 内，不进开源包） — 待核
+
+## 五、正史与编年底本（殆知阁快照 20261202·公版古籍整理本）
+
+> 底本来源：殆知阁古代文献库（garychowcmu/daizhigev20）稀疏快照 20261202；古籍原文为公版，整理本无版权声明（PD）。逐部字节数/行数/全量 sha256 见 `_catalog.tsv`。
+
+- 史记 — 司马迁 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/史记.txt ｜ 取件 2026-12-03 00:08 CST ｜ sha256 5329b81243df
+- 汉书 — 班固 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/前汉书.txt ｜ 取件 2026-12-03 00:08 CST ｜ sha256 3fccbee46cbe
+- 三国志 — 陈寿 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/三国志.txt ｜ 取件 2026-12-03 00:08 CST ｜ sha256 1180137e6663
+- 后汉书 — 范晔 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/后汉书.txt ｜ 取件 2026-12-03 00:08 CST ｜ sha256 d4512ac05019
+- 资治通鉴 — 司马光 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/编年/资治通鉴.txt ｜ 取件 2026-12-03 00:08 CST ｜ sha256 5e8dae266962
+- 晋书 — 房玄龄 等 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/晋书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 127a31a12cc3
+- 宋书 — 沈约 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/宋书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 82bb1910c9b1
+- 南齐书 — 萧子显 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/南齐书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 3b7935c7f818
+- 梁书 — 姚思廉 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/梁书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 01c9040b60c0
+- 陈书 — 姚思廉 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/陈书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 938ee7aaa75d
+- 魏书 — 魏收 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/魏书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 2ebc338d2bba
+- 北齐书 — 李百药 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/北齐书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 546b63cc73d9
+- 周书 — 令狐德棻 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/周书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 53d27769bf33
+- 隋书 — 魏徵 等 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/隋书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 d2bb7d6980a4
+- 南史 — 李延寿 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/南史.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 73884998e710
+- 北史 — 李延寿 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/北史.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 db61695c558f
+- 旧唐书 — 刘昫 等 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/旧唐书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 ff840f4e9f94
+- 新唐书 — 欧阳修、宋祁 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/新唐书.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 c9b7a46b1f4f
+- 旧五代史 — 薛居正 等 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/旧五代史.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 a29a61866c73
+- 新五代史 — 欧阳修 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/新五代史.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 1252b12b8482
+- 宋史 — 脱脱 等 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/宋史.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 3f9445db886a
+- 辽史 — 脱脱 等 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/辽史.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 eccf5a42b78a
+- 金史 — 脱脱 等 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/金史.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 d9b36e0a2a3e
+- 元史 — 宋濂 等 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/元史.txt ｜ 取件 2026-12-03 00:13 CST ｜ sha256 37f82318c49f
+- 明史 — 张廷玉 等 — 殆知阁古代文献库快照 20261202·公版古籍整理本 — PD（古籍原文，整理本无版权声明） — https://github.com/garychowcmu/daizhigev20 ｜ 史藏/正史/明史.txt ｜ 取件 2026-12-03 00:14 CST ｜ sha256 c03b01709bd0
+

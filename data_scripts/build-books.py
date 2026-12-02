@@ -27,7 +27,9 @@ CATALOG_PATH = os.path.join(BOOKS_DIR, "_catalog.tsv")
 SOURCES_PATH = os.path.join(BOOKS_DIR, "SOURCES.md")
 
 # 当前随包语料总数；目录后续增减时本常量与 --check 门禁同步更新（不静默放宽）。
-EXPECTED_TOTAL = 49
+# 2026-12-02：旧项目快照迁入六部（全唐诗/全宋词/国语/淮南子/列子/战国策），49 → 55。
+# 2026-12-03：正史与编年主干部落盘廿五部（史记/汉书/三国志/后汉书/资治通鉴 + 廿史），55 → 80。
+EXPECTED_TOTAL = 80
 STATUS_OK = "已核"
 STATUS_PENDING = "待核"
 ALLOWED_STATUS = {STATUS_OK, STATUS_PENDING}

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-02T23:24:56+08:00",
+  "generated_at": "2026-12-03T00:18:23+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 391,
+  "entryCount": 458,
   "domains": {
     "ALLUSION": {
       "label": "典故",
       "files": 1,
-      "rows": 30140,
-      "bytes": 3527576,
+      "rows": 30895,
+      "bytes": 3666357,
       "confidence": {}
     },
     "ASTRO": {
@@ -20,27 +20,30 @@
     },
     "BOOK": {
       "label": "书籍",
-      "files": 49,
-      "rows": 372366,
-      "bytes": 42388687,
+      "files": 80,
+      "rows": 1131895,
+      "bytes": 158997814,
       "confidence": {}
     },
     "DICT": {
       "label": "词典",
-      "files": 10,
-      "rows": 132165,
-      "bytes": 71112197,
-      "confidence": {}
+      "files": 16,
+      "rows": 351904,
+      "bytes": 91236489,
+      "confidence": {
+        "medium": 25066,
+        "high": 92988
+      }
     },
     "ENTITY": {
       "label": "名物",
-      "files": 6,
-      "rows": 2542,
-      "bytes": 182494,
+      "files": 17,
+      "rows": 5419,
+      "bytes": 401069,
       "confidence": {
-        "high": 1164,
-        "medium": 667,
-        "low": 17
+        "high": 1634,
+        "medium": 1983,
+        "low": 109
       }
     },
     "ERA": {
@@ -52,12 +55,12 @@
     },
     "GEO": {
       "label": "地理",
-      "files": 297,
-      "rows": 2193342,
-      "bytes": 220279784,
+      "files": 316,
+      "rows": 2293815,
+      "bytes": 229565257,
       "confidence": {
-        "medium": 665498,
-        "low": 207,
+        "medium": 762587,
+        "low": 301,
         "high": 35
       }
     },
@@ -78,9 +81,9 @@
     {
       "path": "allusion.txt",
       "domain": "ALLUSION",
-      "rows": 30140,
-      "bytes": 3527576,
-      "sha256": "1ce5e255e7a007839f1e5b72eaf5c837111ed86631b0145db37db7ce5eae748c",
+      "rows": 30895,
+      "bytes": 3666357,
+      "sha256": "63ebb7d1f14c20ecccc18524bfdcb97eaecc27e4a9b01846ce0800f16cfd4e16",
       "generator": "unmapped",
       "legacy_flat": true,
       "has_source": false,
@@ -186,6 +189,17 @@
       "confidence": null
     },
     {
+      "path": "books/三国志.txt",
+      "domain": "BOOK",
+      "rows": 2324,
+      "bytes": 2214813,
+      "sha256": "1180137e666366039465d794f24ab0d5dd83a70e844e9ec209afdd078c1b15b4",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/中庸章句集注.txt",
       "domain": "BOOK",
       "rows": 74,
@@ -230,11 +244,99 @@
       "confidence": null
     },
     {
+      "path": "books/元史.txt",
+      "domain": "BOOK",
+      "rows": 13302,
+      "bytes": 5715920,
+      "sha256": "37f82318c49ff13a65cefa7e576888b09eba1c2337ccdc6e7c474f06784f5f38",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/全唐诗.txt",
+      "domain": "BOOK",
+      "rows": 325890,
+      "bytes": 13483493,
+      "sha256": "0885bd03701e42485b147443951054015d8f333a35c93392c802f8657a468f7c",
+      "generator": "import-legacy-luowen.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/全宋词.txt",
+      "domain": "BOOK",
+      "rows": 171242,
+      "bytes": 5551540,
+      "sha256": "f0d6b52e7e397894bcd2c21719d362c29d6e8daaa9bb66cd93d03bbde32fcc08",
+      "generator": "import-legacy-luowen.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/列子.txt",
+      "domain": "BOOK",
+      "rows": 18,
+      "bytes": 111609,
+      "sha256": "25f9fd8ee792922a0084b30b11b4b8bbcfe0ae9cdf8c7e0e9893fda893b668fd",
+      "generator": "import-legacy-luowen.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/勃朗特·简爱.txt",
       "domain": "BOOK",
       "rows": 16397,
       "bytes": 1029909,
       "sha256": "c408eb480a46bd11d9749c8e6558e228d7699c7b33adfd819338069602bf456d",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/北史.txt",
+      "domain": "BOOK",
+      "rows": 7339,
+      "bytes": 4091397,
+      "sha256": "db61695c558fcabc105805f2d71cac10338cc8f934ebbdd2d643d5756297b8d1",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/北齐书.txt",
+      "domain": "BOOK",
+      "rows": 1577,
+      "bytes": 867144,
+      "sha256": "546b63cc73d96010d8ed9424f803775d4cc186393613bfeecb4b5b659e153d1b",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/南史.txt",
+      "domain": "BOOK",
+      "rows": 6621,
+      "bytes": 2455466,
+      "sha256": "73884998e7107171e7efa1fcc6d657a09098604b5bd2bd2ee139bb85faedca04",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/南齐书.txt",
+      "domain": "BOOK",
+      "rows": 3568,
+      "bytes": 1097388,
+      "sha256": "3b7935c7f818e2206f4303393251f181053b88424e75de06711b49db529f8888",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
@@ -252,11 +354,44 @@
       "confidence": null
     },
     {
+      "path": "books/史记.txt",
+      "domain": "BOOK",
+      "rows": 6003,
+      "bytes": 1784829,
+      "sha256": "5329b81243df51821f9bf15faacfce77bd5e697ee182c2cb92cb3396beb0b5b8",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/后汉书.txt",
+      "domain": "BOOK",
+      "rows": 11260,
+      "bytes": 2716418,
+      "sha256": "d4512ac05019865b67ae319c07b37df8789e7eea118c5775c94f9360ec366d0b",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/吴承恩·西游记.txt",
       "domain": "BOOK",
       "rows": 3528,
       "bytes": 2155985,
       "sha256": "bd71b14ec077d766fc9faffcae518d4ec063e6cb09714b686c35080f843f0c76",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/周书.txt",
+      "domain": "BOOK",
+      "rows": 2133,
+      "bytes": 968862,
+      "sha256": "53d27769bf33bbc8d2d173e9b3e541f626c95af1425cf1bc4c2b734d3b733e3a",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
@@ -280,6 +415,17 @@
       "bytes": 776770,
       "sha256": "e40ac2ca6985c9d43ccaf3642fc014773f4dcb35475325c704a05b2dd0eec33c",
       "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/国语.txt",
+      "domain": "BOOK",
+      "rows": 777,
+      "bytes": 266765,
+      "sha256": "b8d9e5838fbbc67331a4d2b2e05acaa0bb9bab5258d77bf1f533edb6fe7dca87",
+      "generator": "import-legacy-luowen.py",
       "legacy_flat": true,
       "has_source": false,
       "confidence": null
@@ -345,6 +491,28 @@
       "rows": 288,
       "bytes": 364950,
       "sha256": "3303482da3c269f7e3e8c2cc1f711919bbd1fe9a3e8b541e6c751bba9d062f2a",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/宋书.txt",
+      "domain": "BOOK",
+      "rows": 7315,
+      "bytes": 3020553,
+      "sha256": "82bb1910c9b1edb22e55ccd6263ebd15def140f3e79e6cff9a525e328eb699d6",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/宋史.txt",
+      "domain": "BOOK",
+      "rows": 50765,
+      "bytes": 14660798,
+      "sha256": "3f9445db886ac7844608e8e614cbc8bb8e9f335768bcd9ed732cefadd16b03d9",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
@@ -417,6 +585,17 @@
       "confidence": null
     },
     {
+      "path": "books/战国策.txt",
+      "domain": "BOOK",
+      "rows": 1301,
+      "bytes": 470922,
+      "sha256": "f5f7a326b0daa26fcf3733ee8f100a38361abd9825cfcd0a883db8c5be9939df",
+      "generator": "import-legacy-luowen.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/托尔斯泰·安娜卡列尼娜.txt",
       "domain": "BOOK",
       "rows": 31476,
@@ -433,6 +612,28 @@
       "rows": 51273,
       "bytes": 3206697,
       "sha256": "472367471d844d88a3975b8cdb9899edd24a74a5c6d43bc152221a7f3b75cdcf",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/新五代史.txt",
+      "domain": "BOOK",
+      "rows": 2465,
+      "bytes": 1067683,
+      "sha256": "1252b12b84824b53f674027693d15b2ca19316f57b4236a75d40710c1155fe6d",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/新唐书.txt",
+      "domain": "BOOK",
+      "rows": 18183,
+      "bytes": 6149418,
+      "sha256": "c9b7a46b1f4f1c3950c40a5e4b30f3ccb3bfd19acd2d638d38359d0db7f5f559",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
@@ -461,6 +662,39 @@
       "confidence": null
     },
     {
+      "path": "books/旧五代史.txt",
+      "domain": "BOOK",
+      "rows": 1517,
+      "bytes": 1143449,
+      "sha256": "a29a61866c7308d0c468e304f97b4ca9bef03989379b104cd85e2388ac706f6c",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/旧唐书.txt",
+      "domain": "BOOK",
+      "rows": 17439,
+      "bytes": 7347729,
+      "sha256": "ff840f4e9f94cdee86f3e6db86b99ecb923fea56046d30803d2576459400c0fd",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/明史.txt",
+      "domain": "BOOK",
+      "rows": 24279,
+      "bytes": 10085530,
+      "sha256": "c03b01709bd071c7f6301874104dbca44b606c79463a1e322e6a80568210a1b2",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/春秋左传.txt",
       "domain": "BOOK",
       "rows": 3319,
@@ -483,11 +717,33 @@
       "confidence": null
     },
     {
+      "path": "books/晋书.txt",
+      "domain": "BOOK",
+      "rows": 8933,
+      "bytes": 4287998,
+      "sha256": "127a31a12cc3ea24beeadcc0fba5592532135c83664872eb7181a909fa20c88a",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/曹雪芹·红楼梦.txt",
       "domain": "BOOK",
       "rows": 2596,
       "bytes": 2593336,
       "sha256": "fdba5391556a95d59369bde9c1fcedb94ef6ffb6acea054d636bf72a65a8a095",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/梁书.txt",
+      "domain": "BOOK",
+      "rows": 1799,
+      "bytes": 1090865,
+      "sha256": "01c9040b60c0224463085c5150386ab3dbac92b624fa6f939975ff68be62b84c",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
@@ -544,6 +800,28 @@
       "bytes": 3889033,
       "sha256": "29a52d40d2c44ccb4cf78f8796c9618c9908e85dde24923787ec78f3301f7a41",
       "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/汉书.txt",
+      "domain": "BOOK",
+      "rows": 5005,
+      "bytes": 4263119,
+      "sha256": "3fccbee46cbe1f7b0eb79a2e5151e6d4795c321a34ffcdf69c855636cdfedf29",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/淮南子.txt",
+      "domain": "BOOK",
+      "rows": 479,
+      "bytes": 476244,
+      "sha256": "8c4600caeff430d2378294200acdad79614e97f726fb6229eff99599bb806170",
+      "generator": "import-legacy-luowen.py",
       "legacy_flat": true,
       "has_source": false,
       "confidence": null
@@ -703,6 +981,28 @@
       "confidence": null
     },
     {
+      "path": "books/资治通鉴.txt",
+      "domain": "BOOK",
+      "rows": 29936,
+      "bytes": 9588649,
+      "sha256": "5e8dae266962e53467f32487a73825b5da302fae427272d17d2a74f0d6bc0e3a",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/辽史.txt",
+      "domain": "BOOK",
+      "rows": 10708,
+      "bytes": 1346202,
+      "sha256": "eccf5a42b78ad8eb0308b849cb4b1ae13d75f7fa24d4b8b932ed7200f12604c7",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/释名.txt",
       "domain": "BOOK",
       "rows": 1477,
@@ -714,11 +1014,55 @@
       "confidence": null
     },
     {
+      "path": "books/金史.txt",
+      "domain": "BOOK",
+      "rows": 7615,
+      "bytes": 3386067,
+      "sha256": "d9b36e0a2a3ead8d6f9d9a2b5f796a7d199d8fde60b64ef346e4015929bf62fb",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/陀思妥耶夫斯基·罪与罚.txt",
       "domain": "BOOK",
       "rows": 17983,
       "bytes": 1134999,
       "sha256": "cf491f1058e58c7c98dee997230425f7827f07db146e1a5396ac1a2683589050",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/陈书.txt",
+      "domain": "BOOK",
+      "rows": 989,
+      "bytes": 600370,
+      "sha256": "938ee7aaa75df8ad1191be698844d10f3481e15fca523b1ef5e53f9fd987cdd4",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/隋书.txt",
+      "domain": "BOOK",
+      "rows": 7339,
+      "bytes": 2546435,
+      "sha256": "d2bb7d6980a4863a1f42510181c2ad57aa06cb4cdf7978370237da60a9359906",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/魏书.txt",
+      "domain": "BOOK",
+      "rows": 11408,
+      "bytes": 3751452,
+      "sha256": "2ebc338d2bbaa0d0f93675b89e4f6a49ff39e09b14067972094bb9e1cc313895",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
@@ -791,6 +1135,75 @@
       "confidence": null
     },
     {
+      "path": "dict/allusion_delta.tsv",
+      "domain": "DICT",
+      "rows": 756,
+      "bytes": 134844,
+      "sha256": "588ecded29afdb2a821b2bba1bb7f78d0aa7be84732a5bde8b10752c51a2d4ab",
+      "generator": "unmapped",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "dict/allusion_full.tsv",
+      "domain": "DICT",
+      "rows": 30896,
+      "bytes": 4309389,
+      "sha256": "5394a1cf566ca495785311f465805a162caa5c273decf8fca72cf721c6aef625",
+      "generator": "unmapped",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "dict/char_dict_cn.tsv",
+      "domain": "DICT",
+      "rows": 15794,
+      "bytes": 3564983,
+      "sha256": "4dceafbaac9e9e03eb512a01841fc25435098306dc01a94f6a422977f153c97a",
+      "generator": "unmapped",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "dict/char_dict_cn_short.tsv",
+      "domain": "DICT",
+      "rows": 6374,
+      "bytes": 59219,
+      "sha256": "1e42ede2c084732527bf0139f43bf0eaf6706319c48d5b88b6f96d0cb6b1bce7",
+      "generator": "unmapped",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "dict/char_dict_gap.tsv",
+      "domain": "DICT",
+      "rows": 47863,
+      "bytes": 1461575,
+      "sha256": "03a34f6d6deb6d1d1d4afe564f1146de995ee1162ed8e8c4396a6bacdb3d497b",
+      "generator": "unmapped",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "dict/char_means.tsv",
+      "domain": "DICT",
+      "rows": 118056,
+      "bytes": 10594282,
+      "sha256": "72c0d72a1436efd37c1e75477d55125f6764172980b7998f5da58ee9fcc0601c",
+      "generator": "build-char-means.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": {
+        "medium": 25066,
+        "high": 92988
+      }
+    },
+    {
       "path": "en_dict.bin",
       "domain": "DICT",
       "rows": null,
@@ -827,16 +1240,117 @@
       "confidence": null
     },
     {
+      "path": "entity/architecture.tsv",
+      "domain": "ENTITY",
+      "rows": 330,
+      "bytes": 25045,
+      "sha256": "f9a0c0c32619e155b7bac1d61a3394066c6fca327cb589cebf09834b3f2db38a",
+      "generator": "build-entity-expansion.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "high": 80,
+        "medium": 249
+      }
+    },
+    {
+      "path": "entity/architecture_unresolved.tsv",
+      "domain": "ENTITY",
+      "rows": 125,
+      "bytes": 8589,
+      "sha256": "e2acd4fb5ae7aa660b27630f4b11674f6f27c0934e35758e6fac8509f6802805",
+      "generator": "build-entity-expansion.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "entity/astro_object.tsv",
+      "domain": "ENTITY",
+      "rows": 306,
+      "bytes": 20633,
+      "sha256": "8c2ed7ea46937177c80fa802a9ff69ce107808be98ff11dea42e1bcd55bf66ec",
+      "generator": "build-entity-expansion.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "high": 179,
+        "medium": 34,
+        "low": 92
+      }
+    },
+    {
+      "path": "entity/astro_object_unresolved.tsv",
+      "domain": "ENTITY",
+      "rows": 122,
+      "bytes": 9298,
+      "sha256": "ab21eaab7187bfb14705941c837e1b0a09328ed69a68d9038a80689c3820c82b",
+      "generator": "build-entity-expansion.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "entity/food.tsv",
+      "domain": "ENTITY",
+      "rows": 250,
+      "bytes": 20901,
+      "sha256": "39fed8d864a2d407f6d511cab6c91467b09e5ea30f6540cd0d0af97ef1406ecd",
+      "generator": "build-entity-expansion.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 249
+      }
+    },
+    {
+      "path": "entity/food_unresolved.tsv",
+      "domain": "ENTITY",
+      "rows": 271,
+      "bytes": 19740,
+      "sha256": "2f326e088461c5d544e5a46c298a8c65161c2ffe63cab108ed3a4d350f2c5d3a",
+      "generator": "build-entity-expansion.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "entity/implement.tsv",
+      "domain": "ENTITY",
+      "rows": 896,
+      "bytes": 76450,
+      "sha256": "0ab7b18bee8dec2f43fe9d25f5685d912dcb7056401e50e8726e19b57c8d47c4",
+      "generator": "build-entity-expansion.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "high": 173,
+        "medium": 722
+      }
+    },
+    {
+      "path": "entity/implement_unresolved.tsv",
+      "domain": "ENTITY",
+      "rows": 331,
+      "bytes": 24232,
+      "sha256": "48121c2132e0bd2408ed4ef592f0238720b318a8cdcb827bedacc46e44f00d7f",
+      "generator": "build-entity-expansion.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "entity/landscape.tsv",
       "domain": "ENTITY",
-      "rows": 204,
-      "bytes": 10662,
-      "sha256": "dd04737d216d192454df5f97683dc1cad939502917b09be5128836fadbbe6d40",
+      "rows": 301,
+      "bytes": 15264,
+      "sha256": "5c664aeb3e67eb8537ff0872d1d22d7e6c03e0f7b1d7044b83da329756d4455b",
       "generator": "unmapped",
       "legacy_flat": true,
       "has_source": false,
       "confidence": {
-        "high": 203
+        "high": 241,
+        "medium": 59
       }
     },
     {
@@ -845,6 +1359,41 @@
       "rows": 23,
       "bytes": 2650,
       "sha256": "8b56fdd67809751fb45ff8f2991657011e50f4977724a169465ea2c92e8a5e8f",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "entity/medicine.tsv",
+      "domain": "ENTITY",
+      "rows": 4,
+      "bytes": 339,
+      "sha256": "0f4c086e73dbe439dc493ec8ba1dc70c663553e307aeaa008e134029a12ef7ff",
+      "generator": "build-entity-expansion.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 3
+      }
+    },
+    {
+      "path": "entity/medicine_unresolved.tsv",
+      "domain": "ENTITY",
+      "rows": 77,
+      "bytes": 6485,
+      "sha256": "1f929829db4c4c085ce504e587110f0f1fc9446c7a4786a3969d1162ab919c48",
+      "generator": "build-entity-expansion.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "entity/shijing_notes.tsv",
+      "domain": "ENTITY",
+      "rows": 68,
+      "bytes": 2261,
+      "sha256": "88b39132a395d11598f2a379f763dc01e998397b1ee693e6fef8bc47b9c23e85",
       "generator": "unmapped",
       "legacy_flat": true,
       "has_source": false,
@@ -4570,6 +5119,148 @@
       }
     },
     {
+      "path": "map/modern/world_adm.tsv",
+      "domain": "GEO",
+      "rows": 2483,
+      "bytes": 228496,
+      "sha256": "ae4a83b990a147b40a0e5d01fda5254f32f8c07573b3bb4f6855e9573527ec33",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "map/modern/world_adm1.tsv",
+      "domain": "GEO",
+      "rows": 3866,
+      "bytes": 238969,
+      "sha256": "d16753ed44db98f6ed9cbd25e51da42a8259f72cb394df162474215dd778c663",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 3865
+      }
+    },
+    {
+      "path": "map/modern/world_places_merged.tsv",
+      "domain": "GEO",
+      "rows": 313,
+      "bytes": 23687,
+      "sha256": "70120d4a86582187af3d2c82987c4e33ae8709f92b764d84bbe4f748bfb77939",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 311,
+        "low": 1
+      }
+    },
+    {
+      "path": "map/modern/world_shards/WW-AD.tsv",
+      "domain": "GEO",
+      "rows": 73,
+      "bytes": 6815,
+      "sha256": "40d0bf1fb99697d2019fe54fd91c5a4e9c4debcc42ba1200d90ae9a52fead6d8",
+      "generator": "fetch-world-geonames.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 72
+      }
+    },
+    {
+      "path": "map/modern/world_shards/WW-AE.tsv",
+      "domain": "GEO",
+      "rows": 2407,
+      "bytes": 223266,
+      "sha256": "655d8f45b318bebf598b6986a9f27f96620f48f8c56f082c820dc734f1ca555e",
+      "generator": "fetch-world-geonames.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 2406
+      }
+    },
+    {
+      "path": "map/modern/world_shards/WW-AF.tsv",
+      "domain": "GEO",
+      "rows": 32575,
+      "bytes": 3098704,
+      "sha256": "f021742c3a324cf75bb49a76e3081e201ccb4711375382faa01a147f6b2ec778",
+      "generator": "fetch-world-geonames.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 32574
+      }
+    },
+    {
+      "path": "map/modern/world_shards/WW-AG.tsv",
+      "domain": "GEO",
+      "rows": 191,
+      "bytes": 18025,
+      "sha256": "b4bc44f8b47172636a2227476c51eb19a64cb9ec6042b6bf4fe31044339bd64b",
+      "generator": "fetch-world-geonames.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 190
+      }
+    },
+    {
+      "path": "map/modern/world_shards/WW-AI.tsv",
+      "domain": "GEO",
+      "rows": 46,
+      "bytes": 4253,
+      "sha256": "62ba571522a526e41b42e32b0879f85fa42d16796933afbbeacd1a390bbc1e5c",
+      "generator": "fetch-world-geonames.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 45
+      }
+    },
+    {
+      "path": "map/modern/world_shards/WW-AL.tsv",
+      "domain": "GEO",
+      "rows": 4449,
+      "bytes": 407347,
+      "sha256": "59dff8fd2af3527333369c43679ff8b2d9cfc7cf36790ef828f2d45a62ba8d2b",
+      "generator": "fetch-world-geonames.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 4448
+      }
+    },
+    {
+      "path": "map/modern/world_shards/WW-AM.tsv",
+      "domain": "GEO",
+      "rows": 2272,
+      "bytes": 207595,
+      "sha256": "aaa7a07f5368f4f4e30cb4bb2eaa47dd24849d37ba1f6d6e673efdf416522021",
+      "generator": "fetch-world-geonames.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 2271
+      }
+    },
+    {
+      "path": "map/modern/world_shards/WW-JP.tsv",
+      "domain": "GEO",
+      "rows": 50801,
+      "bytes": 4771787,
+      "sha256": "ea858cf753dd7f3b3a13afd55f58385e190cebe9c154e20d82461d849eda422c",
+      "generator": "fetch-world-geonames.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 50800
+      }
+    },
+    {
       "path": "map/water/coastline_cn.json",
       "domain": "GEO",
       "rows": 39424,
@@ -4587,6 +5278,50 @@
       "bytes": 68200,
       "sha256": "0bfe7739cf31e87432f9c6117015ce33f512d6617189b037ffdc922ec723b425",
       "generator": "build-water-layers.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "map/water/huanghe/han.geojson",
+      "domain": "GEO",
+      "rows": 175,
+      "bytes": 4459,
+      "sha256": "a60809a8f4402096da25ef700d10a10b06e99e3533212272db6b5f058ffde4fa",
+      "generator": "build-water-huanghe.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "map/water/huanghe/huanghe_vertices.tsv",
+      "domain": "GEO",
+      "rows": 41,
+      "bytes": 3555,
+      "sha256": "e6df16899d5c7b5baea7f2b3a41c4d2d244a30e621d655deb393f679c9642a50",
+      "generator": "build-water-huanghe.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "map/water/huanghe/qing.geojson",
+      "domain": "GEO",
+      "rows": 219,
+      "bytes": 5496,
+      "sha256": "b45dd64163e7c635e029c0e2184f9549a4b53909971767b7da1bb47d8d6cf7a7",
+      "generator": "build-water-huanghe.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "map/water/huanghe/tang.geojson",
+      "domain": "GEO",
+      "rows": 142,
+      "bytes": 3552,
+      "sha256": "4fb0c836add851ac6c3e4e9dce9cb24414f3ecabd28c548b71c5ac8d56dc5405",
+      "generator": "build-water-huanghe.py",
       "legacy_flat": false,
       "has_source": false,
       "confidence": null
@@ -4625,6 +5360,39 @@
       "confidence": null
     },
     {
+      "path": "map/water/paleo_lakes/yunmeng_han.geojson",
+      "domain": "GEO",
+      "rows": 113,
+      "bytes": 3137,
+      "sha256": "44ba44d7671f4f64ccd09a61c9fbddb76d8101735a97c39156ae8ac3eb423b88",
+      "generator": "build-water-paleo.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "map/water/paleo_lakes/yunmeng_tang.geojson",
+      "domain": "GEO",
+      "rows": 91,
+      "bytes": 2555,
+      "sha256": "707db5f336173ef621ae7e5dfb7f0f3be7971f8bed5f4d0a54d43628b457d244",
+      "generator": "build-water-paleo.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "map/water/paleo_lakes/yunmeng_vertices.tsv",
+      "domain": "GEO",
+      "rows": 15,
+      "bytes": 1352,
+      "sha256": "84342488d95063cbb334787c7f4faa1545d05a5ed5214ee760209f7316b1d221",
+      "generator": "build-water-paleo.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "map/water/rivers_z3-6.json",
       "domain": "GEO",
       "rows": 4816,
@@ -4645,6 +5413,20 @@
       "legacy_flat": false,
       "has_source": false,
       "confidence": null
+    },
+    {
+      "path": "map/water/shuijingzhu.tsv",
+      "domain": "GEO",
+      "rows": 201,
+      "bytes": 32423,
+      "sha256": "bdaa138df608a42e36bf7fd22209ee83f9af83b9062ccd8b3f35c88043e1a6ab",
+      "generator": "build-water-layers.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 107,
+        "low": 93
+      }
     },
     {
       "path": "people/person_alias_conflicts.tsv",

@@ -54,3 +54,28 @@ file	bytes	chars	lines	sha256	title	author	底本(版本)	许可	来源	status
 淮南子.txt	476244	158708	479	8c4600caeff430d2378294200acdad79614e97f726fb6229eff99599bb806170	淮南子	刘安（撰）	西汉 · 旧项目快照	LICENSE-PENDING（旧项目快照，来源未核，仅 app 内，不进开源包）	宿主旧项目 2026-11-19 快照；电子文本来源待核	待核
 列子.txt	111609	37261	18	25f9fd8ee792922a0084b30b11b4b8bbcfe0ae9cdf8c7e0e9893fda893b668fd	列子	列御寇（传）	先秦 · 旧项目快照	LICENSE-PENDING（旧项目快照，来源未核，仅 app 内，不进开源包）	宿主旧项目 2026-11-19 快照；电子文本来源待核	待核
 战国策.txt	470922	156575	1301	f5f7a326b0daa26fcf3733ee8f100a38361abd9825cfcd0a883db8c5be9939df	战国策	刘向（集录）	西汉 · 旧项目快照	LICENSE-PENDING（旧项目快照，来源未核，仅 app 内，不进开源包）	宿主旧项目 2026-11-19 快照；电子文本来源待核	待核
+史记.txt	1784829	592368	6003	5329b81243df51821f9bf15faacfce77bd5e697ee182c2cb92cb3396beb0b5b8	史记	司马迁	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/史记.txt	已核
+汉书.txt	4263119	1408571	5005	3fccbee46cbe1f7b0eb79a2e5151e6d4795c321a34ffcdf69c855636cdfedf29	汉书	班固	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/前汉书.txt	已核
+三国志.txt	2214813	731321	2324	1180137e666366039465d794f24ab0d5dd83a70e844e9ec209afdd078c1b15b4	三国志	陈寿	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/三国志.txt	已核
+后汉书.txt	2716418	910410	11260	d4512ac05019865b67ae319c07b37df8789e7eea118c5775c94f9360ec366d0b	后汉书	范晔	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/后汉书.txt	已核
+资治通鉴.txt	9588649	3127186	29936	5e8dae266962e53467f32487a73825b5da302fae427272d17d2a74f0d6bc0e3a	资治通鉴	司马光	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/编年/资治通鉴.txt	已核
+晋书.txt	4287998	1401820	8933	127a31a12cc3ea24beeadcc0fba5592532135c83664872eb7181a909fa20c88a	晋书	房玄龄 等	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/晋书.txt	已核
+宋书.txt	3020553	984708	7315	82bb1910c9b1edb22e55ccd6263ebd15def140f3e79e6cff9a525e328eb699d6	宋书	沈约	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/宋书.txt	已核
+南齐书.txt	1097388	355574	3568	3b7935c7f818e2206f4303393251f181053b88424e75de06711b49db529f8888	南齐书	萧子显	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/南齐书.txt	已核
+梁书.txt	1090865	358816	1799	01c9040b60c0224463085c5150386ab3dbac92b624fa6f939975ff68be62b84c	梁书	姚思廉	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/梁书.txt	已核
+陈书.txt	600370	197493	989	938ee7aaa75df8ad1191be698844d10f3481e15fca523b1ef5e53f9fd987cdd4	陈书	姚思廉	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/陈书.txt	已核
+魏书.txt	3751452	1208414	11408	2ebc338d2bbaa0d0f93675b89e4f6a49ff39e09b14067972094bb9e1cc313895	魏书	魏收	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/魏书.txt	已核
+北齐书.txt	867144	287591	1577	546b63cc73d96010d8ed9424f803775d4cc186393613bfeecb4b5b659e153d1b	北齐书	李百药	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/北齐书.txt	已核
+周书.txt	968862	317336	2133	53d27769bf33bbc8d2d173e9b3e541f626c95af1425cf1bc4c2b734d3b733e3a	周书	令狐德棻	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/周书.txt	已核
+隋书.txt	2546435	829026	7339	d2bb7d6980a4863a1f42510181c2ad57aa06cb4cdf7978370237da60a9359906	隋书	魏徵 等	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/隋书.txt	已核
+南史.txt	2455466	801688	6621	73884998e7107171e7efa1fcc6d657a09098604b5bd2bd2ee139bb85faedca04	南史	李延寿	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/南史.txt	已核
+北史.txt	4091397	1344965	7339	db61695c558fcabc105805f2d71cac10338cc8f934ebbdd2d643d5756297b8d1	北史	李延寿	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/北史.txt	已核
+旧唐书.txt	7347729	2389416	17439	ff840f4e9f94cdee86f3e6db86b99ecb923fea56046d30803d2576459400c0fd	旧唐书	刘昫 等	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/旧唐书.txt	已核
+新唐书.txt	6149418	2000682	18183	c9b7a46b1f4f1c3950c40a5e4b30f3ccb3bfd19acd2d638d38359d0db7f5f559	新唐书	欧阳修、宋祁	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/新唐书.txt	已核
+旧五代史.txt	1143449	377016	1517	a29a61866c7308d0c468e304f97b4ca9bef03989379b104cd85e2388ac706f6c	旧五代史	薛居正 等	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/旧五代史.txt	已核
+新五代史.txt	1067683	348474	2465	1252b12b84824b53f674027693d15b2ca19316f57b4236a75d40710c1155fe6d	新五代史	欧阳修	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/新五代史.txt	已核
+宋史.txt	14660798	4748361	50765	3f9445db886ac7844608e8e614cbc8bb8e9f335768bcd9ed732cefadd16b03d9	宋史	脱脱 等	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/宋史.txt	已核
+辽史.txt	1346202	425422	10708	eccf5a42b78ad8eb0308b849cb4b1ae13d75f7fa24d4b8b932ed7200f12604c7	辽史	脱脱 等	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/辽史.txt	已核
+金史.txt	3386067	1109146	7615	d9b36e0a2a3ead8d6f9d9a2b5f796a7d199d8fde60b64ef346e4015929bf62fb	金史	脱脱 等	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/金史.txt	已核
+元史.txt	5715920	1869741	13302	37f82318c49ff13a65cefa7e576888b09eba1c2337ccdc6e7c474f06784f5f38	元史	宋濂 等	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/元史.txt	已核
+明史.txt	10085530	3305450	24279	c03b01709bd071c7f6301874104dbca44b606c79463a1e322e6a80568210a1b2	明史	张廷玉 等	殆知阁古代文献库快照 20261202·公版古籍整理本	PD（古籍原文，整理本无版权声明）	data_scripts/_cache/dz-sparse/史藏/正史/明史.txt	已核
