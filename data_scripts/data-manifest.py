@@ -124,6 +124,7 @@ DIR_GENERATOR = {
     "map/water/paleo_lakes/": "build-water-paleo.py",
     "map/modern/": "build-place-modern.py",
     "map/water/": "build-water-layers.py",
+    "map/ancient/": "build-ancient-places.py",
     "books/": "build-books.py",
 }
 
@@ -155,7 +156,7 @@ def classify(rel_path: str) -> str:
         return "GEO"
     # 分层现代/历史地名层（D-04 两段式：modern 代码主键 / historical 契约 id 主键）；
     # map/water 为 R1 现代河流/湖中线底图层（自定 schema，见其 _index.json）。
-    if len(parts) >= 2 and "/".join(parts[:2]) in ("map/modern", "map/historical", "map/water"):
+    if len(parts) >= 2 and "/".join(parts[:2]) in ("map/modern", "map/historical", "map/water", "map/ancient"):
         return "GEO"
     if base in PERSON_FILES or base.startswith(PERSON_PREFIXES):
         return "PERSON"

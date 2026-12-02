@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-03T01:04:42+08:00",
+  "generated_at": "2026-12-03T01:10:16+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 491,
+  "entryCount": 497,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -20,9 +20,9 @@
     },
     "BOOK": {
       "label": "书籍",
-      "files": 107,
-      "rows": 1497423,
-      "bytes": 273520079,
+      "files": 113,
+      "rows": 1674846,
+      "bytes": 328520080,
       "confidence": {}
     },
     "DICT": {
@@ -475,6 +475,17 @@
       "confidence": null
     },
     {
+      "path": "books/唐会要.txt",
+      "domain": "BOOK",
+      "rows": 7383,
+      "bytes": 2869333,
+      "sha256": "d9040196e221fc560b3debf268608799a1924faa7ac56f03a601754ec271cf1f",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/唐开元占经.txt",
       "domain": "BOOK",
       "rows": 6548,
@@ -535,6 +546,17 @@
       "rows": 3792,
       "bytes": 296392,
       "sha256": "a3f1636d139260b400a49299a0ae7b0dadc30eb12149b117e2cd5a4cb5da307c",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/大唐开元礼.txt",
+      "domain": "BOOK",
+      "rows": 4059,
+      "bytes": 1639753,
+      "sha256": "4381f6b140e78b1da967e53257281911abc03b0a1cbc5bc3a7d6322db165fe27",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
@@ -634,6 +656,17 @@
       "rows": 7315,
       "bytes": 3020553,
       "sha256": "82bb1910c9b1edb22e55ccd6263ebd15def140f3e79e6cff9a525e328eb699d6",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/宋会要辑稿.txt",
+      "domain": "BOOK",
+      "rows": 91390,
+      "bytes": 27718977,
+      "sha256": "421acddf5728f34a364ef1f1887367ed6e9bb971b812ae90c0de4421b49a9a4c",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
@@ -761,6 +794,17 @@
       "confidence": null
     },
     {
+      "path": "books/文献通考.txt",
+      "domain": "BOOK",
+      "rows": 33222,
+      "bytes": 14100485,
+      "sha256": "c97947867d14ab38133034edd3fb1196989ebd133598dc4b80ddad9cfeb0d588",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/新五代史.txt",
       "domain": "BOOK",
       "rows": 2465,
@@ -832,6 +876,17 @@
       "rows": 17439,
       "bytes": 7347729,
       "sha256": "ff840f4e9f94cdee86f3e6db86b99ecb923fea56046d30803d2576459400c0fd",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/明会典.txt",
+      "domain": "BOOK",
+      "rows": 26608,
+      "bytes": 2505774,
+      "sha256": "3a1c1a63d06c4f14199d0c27484e82c4c8361ab98b60a4ae3f2dc50aad54e494",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
@@ -1283,6 +1338,17 @@
       "rows": 10708,
       "bytes": 1346202,
       "sha256": "eccf5a42b78ad8eb0308b849cb4b1ae13d75f7fa24d4b8b932ed7200f12604c7",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/通典.txt",
+      "domain": "BOOK",
+      "rows": 14761,
+      "bytes": 6165679,
+      "sha256": "d58bce70ab341db181ee46a23499c62998235d28c7541bd89a0a20c402dcb907",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
