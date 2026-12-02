@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-02T23:03:43+08:00",
+  "generated_at": "2026-12-02T23:24:56+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 393,
+  "entryCount": 391,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -52,9 +52,9 @@
     },
     "GEO": {
       "label": "地理",
-      "files": 299,
-      "rows": 2202065,
-      "bytes": 223927022,
+      "files": 297,
+      "rows": 2193342,
+      "bytes": 220279784,
       "confidence": {
         "medium": 665498,
         "low": 207,
@@ -899,33 +899,11 @@
       "confidence": null
     },
     {
-      "path": "map/modern/coord_resolved_candidates.tsv",
-      "domain": "GEO",
-      "rows": 165,
-      "bytes": 11439,
-      "sha256": "81d09ef6c6c6b169cdcbd8d20be354acab327c783368ce75edf68a3dad3abd0b",
-      "generator": "build-place-modern.py",
-      "legacy_flat": false,
-      "has_source": false,
-      "confidence": null
-    },
-    {
       "path": "map/modern/coord_unresolved.tsv",
       "domain": "GEO",
       "rows": 8722,
       "bytes": 3671176,
       "sha256": "8f588ff61f02c1e4faf18ab2b121000c2e1ed7ab83c9df60d909386af827df53",
-      "generator": "build-place-modern.py",
-      "legacy_flat": false,
-      "has_source": false,
-      "confidence": null
-    },
-    {
-      "path": "map/modern/coord_unresolved_after.tsv",
-      "domain": "GEO",
-      "rows": 8558,
-      "bytes": 3635799,
-      "sha256": "a54024bba4b9cb39d23b92eae6678535e1fdf579fcbcf0bc0ed3d81526044775",
       "generator": "build-place-modern.py",
       "legacy_flat": false,
       "has_source": false,
