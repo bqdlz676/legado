@@ -77,7 +77,7 @@ TABLES = {
         # 为什么补在这里：表定义是「这张表允许有哪些列」的唯一定义处，漏登记就会把正常列判成脏列。
         "fields": ["id", "name", "type", "coord|geometry", "tier",
                    "start", "end", "aliases", "source", "confidence",
-                   "朝代", "说明", "geometry", "上级", "seat"],
+                   "朝代", "说明", "上级", "seat"],
         "required": ["id", "name", "source", "confidence"],
         "needs_source": True,
         "needs_confidence": True,
@@ -456,7 +456,14 @@ def check_tsv(reg: dict) -> dict:
     actual_cols = collections_counter_len(data_rows)
     if physical and actual_cols != physical:
         bump("FIELD-COUNT:%d!=%d" % (actual_cols, physical))
-    mapped = set(cols.values())
+    # 复合列（如 coord: "3,4"）要展开成两个物理下标再判额外列；
+    # 为什么：不展开时 "3,4" 这个字符串进不了 range(actual_cols)，经纬两列会被误判成 FIELD-EXTRA。
+    mapped = set()
+    for v in cols.values():
+        if isinstance(v, str) and "," in v:
+            mapped.update(int(x) for x in v.split(",") if x.strip().isdigit())
+        elif isinstance(v, int):
+            mapped.add(v)
     extras = [i for i in range(actual_cols) if i not in mapped]
     if extras:
         bump("FIELD-EXTRA:%d列" % len(extras))
