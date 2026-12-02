@@ -1,0 +1,90 @@
+# name	alias	kind	gloss	book	line	confidence
+室	宫	palace	室谓之宫	尔雅.txt	728	high
+东西墙	序	palace	东西墙谓之序	尔雅.txt	730	high
+柣	阈	gate	柣谓之阈	尔雅.txt	732	high
+长者	阁	palace	长者谓之阁	尔雅.txt	738	high
+阇	台	palace	阇谓之台	尔雅.txt	739	high
+有木者	榭	palace	有木者谓之榭	尔雅.txt	739	high
+杗廇	梁	bridge	杗廇谓之梁	尔雅.txt	742	high
+门屏之间	宁	gate	门屏之间谓之宁	尔雅.txt	749	high
+门		gate	门	尔雅.txt	750	high
+正门	应门	gate	正门谓之应门	尔雅.txt	750	high
+观	阙	palace	观谓之阙	尔雅.txt	750	high
+宫中之门	闱	palace	宫中之门谓之闱	尔雅.txt	750	high
+门	闳	gate	门谓之闳	尔雅.txt	751	high
+门侧之堂	塾	palace	门侧之堂谓之塾	尔雅.txt	751	high
+宫中		palace	宫中	尔雅.txt	755	high
+堂途	陈	palace	堂途谓之陈	尔雅.txt	756	high
+室中	时	palace	室中谓之时	尔雅.txt	761	high
+堂上	行	palace	堂上谓之行	尔雅.txt	761	high
+堂下	步	palace	堂下谓之步	尔雅.txt	761	high
+门外	趋	gate	门外谓之趋	尔雅.txt	761	high
+隄	梁	bridge	隄谓之梁	尔雅.txt	763	high
+无室曰榭		palace	无室曰榭	尔雅.txt	764	high
+四方而高曰台		palace	四方而高曰台	尔雅.txt	764	high
+奥		palace	室中西南隅曰奥不见户明所在秘奥也	释名.txt	1027	medium
+中		palace	中央曰中霤古者寝穴后室之霤当今之栋下直室之中古者霤下之处也	释名.txt	1031	medium
+睥		fortification	城上垣曰睥睨言于其孔中睥睨非常也亦曰陴陴裨也言裨助城之高也亦曰女墙言其卑小比之于城若女子之于丈夫也	释名.txt	1040	medium
+掇		bridge	儒也梁上短柱也掇儒犹侏儒短故以名之也	释名.txt	1053	medium
+牾		bridge	在梁上两头相触牾也	释名.txt	1054	medium
+殿		palace	有殿鄂也陛卑也有高卑也天子殿谓之纳陛言所以纳人言之阶陛也	释名.txt	1066	medium
+陈		palace	堂涂也言宾主相迎陈列之处也	释名.txt	1068	medium
+屏		fortification	自障屏也	释名.txt	1069	medium
+序		palace	次序也	释名.txt	1072	medium
+夹		palace	夹室在堂两头故曰夹也	释名.txt	1073	medium
+堂		palace	犹堂堂高显貌也	释名.txt	1074	medium
+阙		palace	在门两旁中央阙然为道也	释名.txt	1080	medium
+罘		gate	罳在门外罘复也罳思也臣将入请事于此复重思之也	释名.txt	1081	medium
+观		palace	观也于上观望也	释名.txt	1082	medium
+庑		palace	大屋曰庑庑幠也幠覆也并冀人谓之庌庌正也屋之正大者也	释名.txt	1093	medium
+溷		palace	厕言人杂在上非一也或曰溷言溷浊也或曰圊至秽之处宜常修治使洁清也或曰轩前有伏似殿轩也	释名.txt	1104	medium
+宣		palace	天子宣室也。从宀□聲。	说文解字.txt	4540	medium
+宧		palace	養也。室之東北隅，食所居。从宀□聲。	说文解字.txt	4542	medium
+奥		palace	宛也。室之西南隅。从宀□聲。	说文解字.txt	4544	medium
+宂		palace	□也。从宀，人在屋下，無田事。《周書》曰："宮中之穴食。"	说文解字.txt	4571	medium
+穴		palace	土室也。从宀八聲。凡穴之屬皆从穴。	说文解字.txt	4614	medium
+窨		palace	地室。从穴音聲。	说文解字.txt	4616	medium
+屋		palace	居也。从尸。尸，所主也。一曰尸，象屋形。从至。至，所至止。室、屋皆从至。	说文解字.txt	5398	medium
+庠		palace	禮官養老。夏曰校，殷曰庠，周曰序。从广羊聲。	说文解字.txt	5897	medium
+庭		palace	宮中也。从广廷聲。	说文解字.txt	5899	medium
+庌		palace	廡也。从广牙聲。《周禮》曰："夏庌馬。"	说文解字.txt	5902	medium
+廡		palace	堂下周屋。从广無聲。	说文解字.txt	5903	medium
+廣		palace	殿之大屋也。从广黃聲。	说文解字.txt	5911	medium
+廛		district	一畝半，一家之居。从广、里、八、土。	说文解字.txt	5916	medium
+廊		palace	東西序也。从广郎聲。《漢書》通用郎。	说文解字.txt	5944	medium
+門		gate	聞也。从二戶。象形。凡門之屬皆从門。	说文解字.txt	7694	medium
+閶		gate	天門也。从門昌聲。楚人名門曰閶闔。	说文解字.txt	7695	medium
+闈		palace	宮中之門也。从門韋聲。	说文解字.txt	7696	medium
+閎		gate	□門也。从門厷聲。	说文解字.txt	7698	medium
+閤		gate	門□戶也。从門合聲。	说文解字.txt	7700	medium
+閈		gate	門也。从門干聲。汝南平輿里門曰閈。	说文解字.txt	7702	medium
+閭		gate	里門也。从門呂聲。《周禮》："五家爲比，五比爲閭。"閭，侶也，二十五家相羣侶也。	说文解字.txt	7703	medium
+閻		gate	里中門也。从門臽聲。	说文解字.txt	7704	medium
+闠		gate	市外門也。从門貴聲。	说文解字.txt	7705	medium
+闉		gate	城内重門也。从門垔聲。《詩》曰："出其闉闍。"	说文解字.txt	7706	medium
+闕		palace	門觀也。从門欮聲。	说文解字.txt	7708	medium
+閞		gate	門欂櫨也。从門弁聲。	说文解字.txt	7709	medium
+闔		gate	門扇也。一曰閉也。从門盍聲。	说文解字.txt	7711	medium
+闑		gate	門梱也。从門臬聲。	说文解字.txt	7712	medium
+閾		gate	門榍也。从門或聲。《論語》曰："行不履閾。"	说文解字.txt	7713	medium
+閬		gate	門高也。从門良聲。巴郡有閬中縣。	说文解字.txt	7714	medium
+開		gate	張也。从門从幵。	说文解字.txt	7718	medium
+閘		gate	開閉門也。从門甲聲。	说文解字.txt	7721	medium
+閟		gate	閉門也。从門必聲。《春秋傳》曰："閟門而與之言。"	说文解字.txt	7722	medium
+閒		gate	隟也。从門从月。	说文解字.txt	7724	medium
+闌		gate	門遮也。从門柬聲。	说文解字.txt	7730	medium
+閑		gate	闌也。从門中有木。	说文解字.txt	7731	medium
+閉		gate	闔門也。从門；才，所以歫門也。	说文解字.txt	7732	medium
+闇		gate	閉門也。从門音聲。	说文解字.txt	7734	medium
+關		gate	以木橫持門戶也。从門□聲。	说文解字.txt	7735	medium
+閹		palace	豎也。宮中奄閽閉門者。从門奄聲。	说文解字.txt	7739	medium
+閽		gate	常以昏閉門隸也。从門从昏，昏亦聲。	说文解字.txt	7740	medium
+閃		gate	闚頭門中也。从人在門中。	说文解字.txt	7744	medium
+閱		gate	具數於門中也。从門，說省聲。	说文解字.txt	7745	medium
+闋		gate	事巳，閉門也。从門癸聲。	说文解字.txt	7746	medium
+閔		gate	弔者在門也。从門文聲。	说文解字.txt	7749	medium
+闖		gate	馬出門皃。从馬在門中。讀若郴。	说文解字.txt	7750	medium
+闤		district	市垣也。从門瞏聲。	说文解字.txt	7751	medium
+闥		gate	門也。从門達聲。	说文解字.txt	7752	medium
+閌		gate	閌閬，高門也。从門亢聲。	说文解字.txt	7753	medium
+閥		palace	閥閱，自序也。从門伐聲。義當通用伐。	说文解字.txt	7754	medium
