@@ -127,6 +127,21 @@ MD_SECTION_WORDS = {
 MD_WATERMARK = {"钦定四库全书", "四库全书", "明会典序", "校正明会典官员职名",
                 "总裁", "副总裁", "纂修", "誊録", "誊录"}
 
+# 条目级（条例/记事）起手信号：可独立引用的一条，不是整卷或整段铺陈。
+# 三类起手：引文/注疏家说、按语、编年（朝代帝王年号）与则例「凡/事例/则例」。
+REC_CIT = re.compile(r"(《[^》]{1,12}》[曰云]|又曰|又云|又引)")
+REC_COMMENT = re.compile(r"^[一-龥]{1,4}氏[曰云]|^按：|^臣谨按|^右，")
+REC_CHRON = re.compile(
+    r"^(周|秦|汉|后汉|东汉|晋|东晋|西晋|宋|后魏|北魏|后周|北齐|隋|大唐|唐|魏|"
+    r"梁|陈|后晋|后唐|前秦|后秦|南齐|南梁|夏|商|周制|皇帝|皇太子|太上|"
+    r"高祖|太宗|高宗|中宗|睿宗|玄宗|肃宗|代宗|德宗|顺宗|宪宗|穆宗|文宗|"
+    r"武宗|宣宗|懿宗|僖宗|昭宗|太祖|武帝|文帝|宣帝|明帝|洪武|永乐|宣德|"
+    r"正统|景泰|天顺|成化|弘治|正德|嘉靖|隆庆|万历|凡|事例|则例)")
+
+
+def _is_record_line(s: str) -> bool:
+    return bool(REC_CIT.search(s) or REC_COMMENT.match(s) or REC_CHRON.match(s))
+
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -385,6 +400,89 @@ def parse_songhuiyao(lines, book_title):
     return rows, unresolved, untitled
 
 
+def collect_records(kind, lines, book_title):
+    """条目级二次切分：在既有门类/细目父级之下，把可独立引用的条例/记事逐条成目。
+
+    只覆盖通典、文献通考、明会典三部；其余政书体例无清晰条例起手，不强切。
+    返回 (record_rows, unresolved)。父级类目或卷次取不到的候选进 unresolved。
+    """
+    rows, unres = [], []
+    division = subject = parent = ""
+
+    def emit(i, s):
+        title = parent or subject or division
+        if not title:
+            unres.append({"book": book_title, "line": i + 1, "title": "",
+                          "reason": "条例行位于首个门类/细目之前，父级类目与卷次均缺失"})
+            return
+        rows.append({"book": book_title, "division": division, "subject": subject,
+                     "title": title, "line": i + 1, "head": _snippet(s), "_ord": len(rows)})
+
+    if kind == "tongkao":
+        for i, raw in enumerate(lines):
+            s = raw.strip()
+            if not s:
+                continue
+            vm = TK_VOL.match(s)
+            if vm:
+                subject = "卷" + vm.group(1)
+                division = re.sub(r"[一二三四五六七八九十]+$", "", vm.group(2).strip())
+                parent = ""
+                continue
+            sm = TK_SUB.match(s)
+            if sm:
+                parent = sm.group(1).strip()
+                continue
+            if _is_record_line(s):
+                emit(i, s)
+    elif kind == "tongdian":
+        for i, raw in enumerate(lines):
+            s = raw.strip()
+            if not s:
+                continue
+            bm = TD_BANNER.match(s)
+            if bm:
+                division = bm.group(1) + "典"
+                continue
+            vm = TD_VOL.match(s)
+            if vm:
+                subject = vm.group(2).strip() or ("卷" + vm.group(1))
+                if not division:
+                    division = subject[:2]
+                continue
+            tokens = [t for t in re.split(r"[　\s]+", s) if t]
+            tokens = [t for t in tokens if t not in DYNASTY_TOKENS and len(t) > 1]
+            clean = [t for t in tokens if len(t) <= 6 and not PUNCT.search(t)]
+            if clean:
+                parent = " ".join(clean)
+                continue
+            if _is_record_line(s):
+                emit(i, s)
+    elif kind == "minghuidian":
+        for i, raw in enumerate(lines):
+            s = raw.strip()
+            if not s:
+                continue
+            vm = MD_VOL.match(s)
+            if vm:
+                subject = "卷" + vm.group(1).strip()
+                continue
+            if s in MD_WATERMARK:
+                continue
+            bm = MD_BU.match(s)
+            if bm and len(s) <= 6:
+                division = bm.group(1)
+                continue
+            is_office = bool(MD_SUFFIX.search(s)) and len(s) <= 10
+            is_section = s in MD_SECTION_WORDS
+            if _is_short_title(s) and (is_office or is_section):
+                parent = s
+                continue
+            if _is_record_line(s):
+                emit(i, s)
+    return rows, unres
+
+
 PARSERS = {
     "tongdian": parse_tongdian,
     "tongkao": parse_tongkao,
@@ -396,8 +494,11 @@ PARSERS = {
 
 
 def collect():
-    """重算全部索引产物；返回 (entries_rows, unresolved, meta)。纯函数，不落盘。"""
-    all_rows, all_unres = [], []
+    """重算全部索引产物；返回 (entries_rows, unresolved, meta)。纯函数，不落盘。
+
+    phase1＝既有门类/细目行（前缀保持不变）；phase2＝条目级条例/记事行，追加在后。
+    """
+    phase1, phase2, all_unres = [], [], []
     per_book = {}
     sources = {}
     for cfg in BOOKS:
@@ -406,6 +507,7 @@ def collect():
         text = raw.decode("utf-8")
         lines = text.splitlines()
         rows, unres, untitled = PARSERS[cfg["kind"]](lines, cfg["title"])
+        rec_rows, rec_unres = collect_records(cfg["kind"], lines, cfg["title"])
 
         # 回源校验：line 必须落在底本行号区间且原行非空；失配登记 unresolved。
         anchor_bad = 0
@@ -418,8 +520,20 @@ def collect():
                                   "reason": "锚点行号越界或原行为空，无法回查原句"})
                 continue
             anchored.append(r)
-        all_rows.extend(anchored)
+        anchored_rec = []
+        for r in rec_rows:
+            ln = r["line"]
+            if ln < 1 or ln > len(lines) or not lines[ln - 1].strip():
+                anchor_bad += 1
+                all_unres.append({"book": cfg["title"], "line": ln, "title": r["title"],
+                                  "reason": "条目级锚点行号越界或原行为空，无法回查原句"})
+                continue
+            anchored_rec.append(r)
+
+        phase1.extend(anchored)
+        phase2.extend(anchored_rec)
         all_unres.extend(unres)
+        all_unres.extend(rec_unres)
 
         domain_hits = {k: 0 for k in DOMAIN_PATTERNS}
         nonempty = 0
@@ -432,7 +546,9 @@ def collect():
                     domain_hits[k] += 1
         per_book[cfg["title"]] = {
             "file": cfg["file"],
-            "indexed": len(anchored),
+            "indexed": len(anchored) + len(anchored_rec),
+            "header_level": len(anchored),
+            "record_level": len(anchored_rec),
             "untitled_lines": untitled,
             "unresolved": sum(1 for u in unres if u["book"] == cfg["title"]),
             "anchor_bad": anchor_bad,
@@ -447,7 +563,9 @@ def collect():
             "sha256": _sha256_bytes(raw),
         }
     order = {cfg["title"]: idx for idx, cfg in enumerate(BOOKS)}
-    all_rows.sort(key=lambda r: (order[r["book"]], r["line"], r["_ord"]))
+    phase1.sort(key=lambda r: (order[r["book"]], r["line"], r["_ord"]))
+    phase2.sort(key=lambda r: (order[r["book"]], r["line"], r["_ord"]))
+    all_rows = phase1 + phase2
     all_unres.sort(key=lambda u: (u["book"], u["line"], u["title"]))
     meta = {"per_book": per_book, "sources": sources, "total": len(all_rows)}
     return all_rows, all_unres, meta
@@ -501,6 +619,7 @@ def render_index(meta, entries_bytes, unresolved_bytes):
             "books": len(BOOKS),
             "entries": meta["total"],
             "by_book": {b: meta["per_book"][b]["indexed"] for b in meta["per_book"]},
+            "record_level": {b: meta["per_book"][b]["record_level"] for b in meta["per_book"]},
             "untitled_lines": {b: meta["per_book"][b]["untitled_lines"] for b in meta["per_book"]},
             "anchor_bad": {b: meta["per_book"][b]["anchor_bad"] for b in meta["per_book"]},
             "unresolved": {b: meta["per_book"][b]["unresolved"] for b in meta["per_book"]},

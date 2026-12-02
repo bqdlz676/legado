@@ -116,8 +116,12 @@ def _clean_class_title(raw):
 
 
 def parse_yulan(lines, title):
-    """御览：卷—子目—引文条目。"""
-    rows, unresolved = [], []
+    """御览：卷—子目（父条）—引文条目（条目级，一条引文一行）。
+
+    返回 (类级 rows, untitled, unresolved, 引文级 cite_rows)。
+    cite_rows 的 title 继承父类名，line 指到引文原行，head 为该行逐字片段。
+    """
+    rows, unresolved, cite_rows = [], [], []
     volume = section = klass = ""
     untitled = 0
     cite_in_class = 0  # 当前子目下已收引文数（判空类目）
@@ -142,8 +146,10 @@ def parse_yulan(lines, title):
             cite_in_class = 0
             continue
         if CITATION.search(s):
-            # 引文为子目下的正文铺底，不逐条立目；计入子目覆盖，不做引文级切片。
+            # 条目级：一条起手引文成一条，父条为当前子目；取不到父类名进 unresolved。
             if klass:
+                cite_rows.append({"book": title, "volume": volume, "section": section,
+                                   "title": klass, "line": i + 1, "head": _snippet(s)})
                 cite_in_class += 1
             else:
                 unresolved.append({"book": title, "line": i + 1, "title": "",
@@ -162,7 +168,7 @@ def parse_yulan(lines, title):
             continue
         untitled += 1
     flush_empty()
-    return rows, untitled, unresolved
+    return rows, untitled, unresolved, cite_rows
 
 
 def parse_leiju(lines, title):
@@ -301,36 +307,55 @@ PARSERS = {"yulan": parse_yulan, "leiju": parse_leiju,
            "shuchao": parse_shuchao, "chuxue": parse_chuxue}
 
 
+def _anchor_check(rows, lines, book, unresolved):
+    """回源校验：line 落在区间且原行非空；失配登记 unresolved，返回可锚定行。"""
+    anchor_bad = 0
+    anchored = []
+    for r in rows:
+        ln = r["line"]
+        if ln < 1 or ln > len(lines) or not lines[ln - 1].strip():
+            anchor_bad += 1
+            unresolved.append({"book": book, "line": ln, "title": r["title"],
+                               "reason": "锚点行号越界或原行为空，无法回查原句"})
+            continue
+        anchored.append(r)
+    return anchored, anchor_bad
+
+
 def collect():
-    entries, unresolved = [], []
+    # phase1＝既有类级/条目级行（前缀保持不变）；phase2＝条目级新增引文行，追加在后。
+    phase1, phase2, unresolved = [], [], []
     stats = {}
+    order = {c["title"]: i for i, c in enumerate(BOOKS)}
     for cfg in BOOKS:
         path = os.path.join(BOOKS_DIR, cfg["file"])
         with open(path, encoding="utf-8") as fh:
             lines = fh.read().splitlines()
-        rows, untitled, unres = PARSERS[cfg["style"]](lines, cfg["title"])
+        res = PARSERS[cfg["style"]](lines, cfg["title"])
+        if len(res) == 4:
+            rows, untitled, unres, cite_rows = res
+        else:
+            rows, untitled, unres = res
+            cite_rows = []
 
-        # 回源校验：line 必须落在底本行号区间且原行非空；失配登记 unresolved。
-        anchor_bad = 0
-        anchored = []
-        for r in rows:
-            ln = r["line"]
-            if ln < 1 or ln > len(lines) or not lines[ln - 1].strip():
-                anchor_bad += 1
-                unresolved.append({"book": cfg["title"], "line": ln, "title": r["title"],
-                                   "reason": "锚点行号越界或原行为空，无法回查原句"})
-                continue
-            anchored.append(r)
-        entries.extend(anchored)
+        anchored, anchor_bad = _anchor_check(rows, lines, cfg["title"], unresolved)
+        for ord_, r in enumerate(cite_rows):
+            r["_ord"] = ord_
+        anchored_cite, cite_bad = _anchor_check(cite_rows, lines, cfg["title"], unresolved)
+        anchor_bad += cite_bad
+
+        phase1.extend(anchored)
+        phase2.extend(anchored_cite)
         unresolved.extend(unres)
 
-        # 每卷条目数分布（空卷一并计入）。
         per_vol = {}
-        for r in anchored:
+        for r in anchored + anchored_cite:
             per_vol[r["volume"]] = per_vol.get(r["volume"], 0) + 1
         stats[cfg["title"]] = {
             "file": cfg["file"],
-            "indexed": len(anchored),
+            "indexed": len(anchored) + len(anchored_cite),
+            "class_level": len(anchored),
+            "citation_level": len(anchored_cite),
             "untitled_lines": untitled,
             "unresolved": sum(1 for u in unres if u["book"] == cfg["title"]),
             "anchor_bad": anchor_bad,
@@ -346,8 +371,10 @@ def collect():
             "source_sha256": _sha256_bytes(open(path, "rb").read()),
         }
 
-    entries.sort(key=lambda r: (next(i for i, c in enumerate(BOOKS)
-                                     if c["title"] == r["book"]), r["line"], r["title"]))
+    # 既有行按原口径排序；新增引文行按行号稳定追加在后，不重排既有前缀。
+    phase1.sort(key=lambda r: (order[r["book"]], r["line"], r["title"]))
+    phase2.sort(key=lambda r: (order[r["book"]], r["line"], r["_ord"]))
+    entries = phase1 + phase2
     unresolved.sort(key=lambda u: (u["book"], u["line"], u["title"]))
     return entries, unresolved, stats
 
@@ -376,11 +403,12 @@ def render_index(entries, unresolved, stats):
     payload = {
         "schema": "lexicon-leishu-entries-v2",
         "columns": ["book", "volume", "section", "title", "line", "head"],
-        "note": "卷/部—子目—条目两级以上回源；line 为底本 1-based 物理行号，head 为首句前24非空白字符。",
+        "note": "卷/部—子目（父条）—引文条目（条目级）回源；line 为底本 1-based 物理行号，head 为该行逐字片段前24非空白字符。既有类级行为前缀，条目级引文行追加在后。",
         "totals": {
             "entries": len(entries),
             "unresolved": len(unresolved),
             "by_book": by_book,
+            "citation_level": {t: stats[t]["citation_level"] for t in stats},
             "unresolved_by_book": unres_book,
             "untitled_lines": {t: s["untitled_lines"] for t, s in stats.items()},
             "anchor_bad": {t: s["anchor_bad"] for t, s in stats.items()},

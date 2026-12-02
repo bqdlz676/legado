@@ -8,15 +8,21 @@
     "line",
     "head"
   ],
-  "note": "卷/部—子目—条目两级以上回源；line 为底本 1-based 物理行号，head 为首句前24非空白字符。",
+  "note": "卷/部—子目（父条）—引文条目（条目级）回源；line 为底本 1-based 物理行号，head 为该行逐字片段前24非空白字符。既有类级行为前缀，条目级引文行追加在后。",
   "totals": {
-    "entries": 31285,
+    "entries": 96041,
     "unresolved": 1208,
     "by_book": {
-      "太平御览": 5528,
+      "太平御览": 70284,
       "艺文类聚": 2226,
       "北堂书钞": 14142,
       "初学记": 9389
+    },
+    "citation_level": {
+      "太平御览": 64756,
+      "艺文类聚": 0,
+      "北堂书钞": 0,
+      "初学记": 0
     },
     "unresolved_by_book": {
       "北堂书钞": 916,
@@ -45,7 +51,9 @@
   "per_book": {
     "太平御览": {
       "file": "太平御览.txt",
-      "indexed": 5528,
+      "indexed": 70284,
+      "class_level": 5528,
+      "citation_level": 64756,
       "untitled_lines": 66132,
       "unresolved": 290,
       "anchor_bad": 0,
@@ -53,15 +61,17 @@
       "nonempty_lines": 73661,
       "volumes": 1000,
       "entries_per_volume": {
-        "min": 1,
-        "max": 73,
-        "avg": 5.53
+        "min": 2,
+        "max": 234,
+        "avg": 70.28
       },
       "source_sha256": "370af14157aec0279eb8f666b2d645d0e5d64a603a6fd70fff324a988ba32a88"
     },
     "艺文类聚": {
       "file": "艺文类聚.txt",
       "indexed": 2226,
+      "class_level": 2226,
+      "citation_level": 0,
       "untitled_lines": 13110,
       "unresolved": 2,
       "anchor_bad": 0,
@@ -78,6 +88,8 @@
     "北堂书钞": {
       "file": "北堂书钞.txt",
       "indexed": 14142,
+      "class_level": 14142,
+      "citation_level": 0,
       "untitled_lines": 624,
       "unresolved": 916,
       "anchor_bad": 0,
@@ -94,6 +106,8 @@
     "初学记": {
       "file": "初学记.txt",
       "indexed": 9389,
+      "class_level": 9389,
+      "citation_level": 0,
       "untitled_lines": 1642,
       "unresolved": 0,
       "anchor_bad": 0,
