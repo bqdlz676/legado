@@ -86,6 +86,13 @@ for _f in ("stars.csv", "constellation_lines.csv", "asterisms.csv", "field_alloc
 GENERATOR_MAP["star_names.csv"] = "astro_build_names.py"
 for _f in ("trees.tsv", "trees_unresolved.tsv"):
     GENERATOR_MAP[_f] = "build-artifacts-trees.py"
+# D-08 扩类五表（器用/建筑/天文/饮食/药名）及其未解表，同由扩类构建器落盘。
+for _f in ("implement.tsv", "implement_unresolved.tsv",
+           "architecture.tsv", "architecture_unresolved.tsv",
+           "astro_object.tsv", "astro_object_unresolved.tsv",
+           "food.tsv", "food_unresolved.tsv",
+           "medicine.tsv", "medicine_unresolved.tsv"):
+    GENERATOR_MAP[_f] = "build-entity-expansion.py"
 for _f in ("asterism_members.csv", "asterism_members_unresolved.tsv",
            "asterism_members_conflicts.tsv", "asterism_members_name_drift.tsv"):
     GENERATOR_MAP[_f] = "build_asterism_members.py"
@@ -100,6 +107,9 @@ PATH_GENERATOR = {
     "people/person_l1_index.tsv": "build_person_index.py",
     "people/person_id_merge.tsv": "build_person_index.py",
     "people/person_alias_conflicts.tsv": "build_person_index.py",
+    "map/water/huanghe/huanghe_vertices.tsv": "build-water-huanghe.py",
+    "map/water/paleo_lakes/yunmeng_vertices.tsv": "build-water-paleo.py",
+    "dict/char_means.tsv": "build-char-means.py",
     "map/modern/_index.json": "build-place-modern.py",
     "map/modern/modern_unresolved.tsv": "build-place-modern.py",
     "map/water/_index.json": "build-water-layers.py",
@@ -107,6 +117,11 @@ PATH_GENERATOR = {
 
 # 目录前缀 → 生成脚本（分片文件名随代码变化，按目录归属反查）。
 DIR_GENERATOR = {
+    # 世界地名分片与全量行政层级由 fetch-world-geonames.py 抓、verify 脚本校验；
+    # 为什么归抓取脚本：分片是原始 dump 的切片产物，没有二次生成逻辑。
+    "map/modern/world_shards/": "fetch-world-geonames.py",
+    "map/water/huanghe/": "build-water-huanghe.py",
+    "map/water/paleo_lakes/": "build-water-paleo.py",
     "map/modern/": "build-place-modern.py",
     "map/water/": "build-water-layers.py",
     "books/": "build-books.py",
