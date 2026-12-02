@@ -1489,17 +1489,27 @@ CAMPAIGN_REQUIRED = ["id", "title", "era", "context", "terrainFocus", "duration"
 
 
 def write_campaigns():
+    """战役 JSON 的种子补写：只补不覆盖。
+
+    为什么改：`build-campaigns.py::write_updates` 才是战役的权威写出方（它带坐标补源与更新逻辑），
+    本函数原先无条件覆写 `campaigns/cn|world`，两个脚本同写一个目录且都不清理已删 id 的旧 JSON，
+    重跑顺序不同结果就不同（W327 实测双写失控）。改成「目标文件已存在就跳过」后，
+    本函数只在空目录里铺种子，永远不会冲掉 build-campaigns 的成果。
+    返回值仍是全部战役 JSON 路径，供 validate() 继续用。
+    """
     CAMP_CN.mkdir(parents=True, exist_ok=True)
     CAMP_WORLD.mkdir(parents=True, exist_ok=True)
-    written = []
-    for camp in CN_CAMPAIGNS:
-        path = CAMP_CN / f"{camp['id']}.json"
-        path.write_text(json.dumps(camp, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        written.append(path)
-    for camp in WORLD_CAMPAIGNS:
-        path = CAMP_WORLD / f"{camp['id']}.json"
-        path.write_text(json.dumps(camp, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        written.append(path)
+    written, seeded = [], 0
+    for root, camps in ((CAMP_CN, CN_CAMPAIGNS), (CAMP_WORLD, WORLD_CAMPAIGNS)):
+        for camp in camps:
+            path = root / f"{camp['id']}.json"
+            if not path.exists():
+                path.write_text(json.dumps(camp, ensure_ascii=False, indent=1) + "\n",
+                                encoding="utf-8")
+                seeded += 1
+            written.append(path)
+    if seeded:
+        print(f"战役种子补写 {seeded} 件（其余已存在，跳过不覆盖）")
     return written
 
 
