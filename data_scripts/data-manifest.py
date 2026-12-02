@@ -95,6 +95,11 @@ PATH_GENERATOR = {
     "people/person_l1.txt": "build-person-l1.py",
     "people/person_l1_map.tsv": "build-person-l1.py",
     "people/person_l1_unresolved.tsv": "build-person-l1.py",
+    # 2026-12-02 数据域归 A 时从 B 线接管：三表由 B 产、A 落盘登记，脚本随数据一起入库。
+    # 为什么必须登记：不登记则清单看不见，等于三张无人校验的表进包。
+    "people/person_l1_index.tsv": "build_person_index.py",
+    "people/person_id_merge.tsv": "build_person_index.py",
+    "people/person_alias_conflicts.tsv": "build_person_index.py",
     "map/modern/_index.json": "build-place-modern.py",
     "map/modern/modern_unresolved.tsv": "build-place-modern.py",
     "map/water/_index.json": "build-water-layers.py",

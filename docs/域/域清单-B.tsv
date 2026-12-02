@@ -30,8 +30,13 @@ app/src/test/java/io/legado/app/ui/book/**
 app/src/test/java/io/legado/app/ui/main/**
 app/src/test/java/io/legado/app/core/render/**
 docs/协作/收件箱-B.md
+docs/协作/收件箱-A.md
 docs/协作/STATUS-B.md
 docs/域/域清单-B.tsv
+docs/写码-*.md
+docs/交接-*.md
+# 总纲只经机制同步写入（git show 单向取），不许手改；写这项是给同步动作留的口子
+docs/落文-规矩总纲.md
 
 # ── 明确不可写（要改先提 IFACE） ──
 # app/src/main/assets/**            数据全域属 A

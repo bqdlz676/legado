@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generated_at": "2026-12-02T18:20:31+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 379,
+  "entryCount": 382,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -63,9 +63,9 @@
     },
     "PERSON": {
       "label": "人物",
-      "files": 15,
-      "rows": 272247,
-      "bytes": 16976306,
+      "files": 18,
+      "rows": 273441,
+      "bytes": 17020979,
       "confidence": {
         "high": 391,
         "medium": 38726,
@@ -4543,6 +4543,17 @@
       "confidence": null
     },
     {
+      "path": "people/person_alias_conflicts.tsv",
+      "domain": "PERSON",
+      "rows": 6,
+      "bytes": 540,
+      "sha256": "919ff91e9678a88d2e3a2df0791af99b33376980bdce26765f8798ac24f4c49d",
+      "generator": "build_person_index.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "people/person_events.json",
       "domain": "PERSON",
       "rows": 27513,
@@ -4565,6 +4576,17 @@
       "confidence": null
     },
     {
+      "path": "people/person_id_merge.tsv",
+      "domain": "PERSON",
+      "rows": 91,
+      "bytes": 3655,
+      "sha256": "02e53fd0e8f60250dfcc5b1497f361280cf189eb336caaa7377caaa1ddefc0cf",
+      "generator": "build_person_index.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "people/person_l1.txt",
       "domain": "PERSON",
       "rows": 362,
@@ -4578,6 +4600,17 @@
         "medium": 23,
         "low": 77
       }
+    },
+    {
+      "path": "people/person_l1_index.tsv",
+      "domain": "PERSON",
+      "rows": 1097,
+      "bytes": 40478,
+      "sha256": "c10bed44e0b6cb371eb431771336f6ae63675957fbd0c1e9342ef6ca9082bd7d",
+      "generator": "build_person_index.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
     },
     {
       "path": "people/person_l1_map.tsv",
