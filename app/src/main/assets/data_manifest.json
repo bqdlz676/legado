@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-03T00:18:23+08:00",
+  "generated_at": "2026-12-03T00:25:37+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 458,
+  "entryCount": 461,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -20,9 +20,9 @@
     },
     "BOOK": {
       "label": "书籍",
-      "files": 80,
-      "rows": 1131895,
-      "bytes": 158997814,
+      "files": 83,
+      "rows": 1258248,
+      "bytes": 202178755,
       "confidence": {}
     },
     "DICT": {
@@ -38,12 +38,12 @@
     "ENTITY": {
       "label": "名物",
       "files": 17,
-      "rows": 5419,
-      "bytes": 401069,
+      "rows": 5418,
+      "bytes": 375919,
       "confidence": {
-        "high": 1634,
-        "medium": 1983,
-        "low": 109
+        "high": 1267,
+        "medium": 1122,
+        "low": 64
       }
     },
     "ERA": {
@@ -827,6 +827,17 @@
       "confidence": null
     },
     {
+      "path": "books/清史稿.txt",
+      "domain": "BOOK",
+      "rows": 28534,
+      "bytes": 15648733,
+      "sha256": "fa21dbb3c70184e89b16ecdb861d803bd15ac20aacbf3577c6d764b6473f31d0",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "books/狄更斯·远大前程.txt",
       "domain": "BOOK",
       "rows": 15950,
@@ -843,6 +854,28 @@
       "rows": 1827,
       "bytes": 389937,
       "sha256": "b4036a5deeefddf1cfa96c5c1770491aa25c050349e564d29d51e4655f8b8d99",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/续资治通鉴.txt",
+      "domain": "BOOK",
+      "rows": 37166,
+      "bytes": 8016714,
+      "sha256": "3f39902c5bdea253764daa07e03855dff2840153489447e7520601a892db1c54",
+      "generator": "build-books.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/续资治通鉴长编.txt",
+      "domain": "BOOK",
+      "rows": 60653,
+      "bytes": 19515494,
+      "sha256": "35d197bb16e60ef8fce0ba1169a0cc7ea220a235a69d3b5616b56b10acc3f363",
       "generator": "build-books.py",
       "legacy_flat": true,
       "has_source": false,
@@ -1242,23 +1275,23 @@
     {
       "path": "entity/architecture.tsv",
       "domain": "ENTITY",
-      "rows": 330,
-      "bytes": 25045,
-      "sha256": "f9a0c0c32619e155b7bac1d61a3394066c6fca327cb589cebf09834b3f2db38a",
+      "rows": 90,
+      "bytes": 6965,
+      "sha256": "67265e69d38d4aafb5223789cae6a25cd1da64adf82ff0ab44da86dd155f0e6f",
       "generator": "build-entity-expansion.py",
       "legacy_flat": true,
       "has_source": false,
       "confidence": {
-        "high": 80,
-        "medium": 249
+        "high": 23,
+        "medium": 66
       }
     },
     {
       "path": "entity/architecture_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 125,
-      "bytes": 8589,
-      "sha256": "e2acd4fb5ae7aa660b27630f4b11674f6f27c0934e35758e6fac8509f6802805",
+      "rows": 365,
+      "bytes": 21672,
+      "sha256": "989aa19aa4324d30ac757d418925fdfdde676f1c7b82f9207ea49fb025a319e5",
       "generator": "build-entity-expansion.py",
       "legacy_flat": true,
       "has_source": false,
@@ -1267,24 +1300,24 @@
     {
       "path": "entity/astro_object.tsv",
       "domain": "ENTITY",
-      "rows": 306,
-      "bytes": 20633,
-      "sha256": "8c2ed7ea46937177c80fa802a9ff69ce107808be98ff11dea42e1bcd55bf66ec",
+      "rows": 58,
+      "bytes": 4599,
+      "sha256": "2ce1a7645258d957a82a905206606bf170d713c5b1a03df551611750cfc07eac",
       "generator": "build-entity-expansion.py",
       "legacy_flat": true,
       "has_source": false,
       "confidence": {
-        "high": 179,
-        "medium": 34,
-        "low": 92
+        "high": 9,
+        "medium": 1,
+        "low": 47
       }
     },
     {
       "path": "entity/astro_object_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 122,
-      "bytes": 9298,
-      "sha256": "ab21eaab7187bfb14705941c837e1b0a09328ed69a68d9038a80689c3820c82b",
+      "rows": 369,
+      "bytes": 23319,
+      "sha256": "046c9c6fd23c06d1852f9e4150a4d8fc92429881983aa961216a41b5d17553dd",
       "generator": "build-entity-expansion.py",
       "legacy_flat": true,
       "has_source": false,
@@ -1293,22 +1326,22 @@
     {
       "path": "entity/food.tsv",
       "domain": "ENTITY",
-      "rows": 250,
-      "bytes": 20901,
-      "sha256": "39fed8d864a2d407f6d511cab6c91467b09e5ea30f6540cd0d0af97ef1406ecd",
+      "rows": 118,
+      "bytes": 10806,
+      "sha256": "ad0034a3ca767d26765c4239cc3f4feb36bb0bc095764ce6603ed5aee0192c9f",
       "generator": "build-entity-expansion.py",
       "legacy_flat": true,
       "has_source": false,
       "confidence": {
-        "medium": 249
+        "medium": 117
       }
     },
     {
       "path": "entity/food_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 271,
-      "bytes": 19740,
-      "sha256": "2f326e088461c5d544e5a46c298a8c65161c2ffe63cab108ed3a4d350f2c5d3a",
+      "rows": 403,
+      "bytes": 26620,
+      "sha256": "0294f5d8c0d5f62b4550f3c45e3e6f4f2bf4d14406fd4e82179e1494905a91f4",
       "generator": "build-entity-expansion.py",
       "legacy_flat": true,
       "has_source": false,
@@ -1317,23 +1350,23 @@
     {
       "path": "entity/implement.tsv",
       "domain": "ENTITY",
-      "rows": 896,
-      "bytes": 76450,
-      "sha256": "0ab7b18bee8dec2f43fe9d25f5685d912dcb7056401e50e8726e19b57c8d47c4",
+      "rows": 243,
+      "bytes": 23807,
+      "sha256": "c8433324db841a5cd540c9ebab2b92b388bf28a48223e76120c45d12fde00dee",
       "generator": "build-entity-expansion.py",
       "legacy_flat": true,
       "has_source": false,
       "confidence": {
-        "high": 173,
-        "medium": 722
+        "high": 33,
+        "medium": 209
       }
     },
     {
       "path": "entity/implement_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 331,
-      "bytes": 24232,
-      "sha256": "48121c2132e0bd2408ed4ef592f0238720b318a8cdcb827bedacc46e44f00d7f",
+      "rows": 984,
+      "bytes": 61950,
+      "sha256": "05f259db34b34c4b7cc42b968d7787c016593b51f2648b4dc67f252c5be156be",
       "generator": "build-entity-expansion.py",
       "legacy_flat": true,
       "has_source": false,

@@ -16,15 +16,28 @@
 
 纪律（对应项目数据契约）：
   * 不改既有 52 部语料、不改 ``.kt``、不改总纲契约；``allusion.txt`` /
-    ``char_dict.txt`` 本体只允许经 ``data_overlay.py --repair`` 回填台账登记的单元格，
-    本脚本绝不手写主表。
+    ``char_dict.txt`` 本体只允许经 ``data_overlay.py --repair`` 回填台账登记的单元格；
+    唯一例外是本脚本的 ``--merge-allusion``：只把旁表 ``dict/allusion_delta.tsv``
+    中主表尚缺的词条整行追加进 ``allusion.txt``，既有行逐字节不动。
   * 台账（``data_scripts/_overlay/*.tsv``）只能由 ``data_overlay.py`` 写；本脚本通过
     子进程调 ``--promote`` 登记，不直接拼台账文件。
   * 旧库来源未核：许可口径一律 ``LICENSE-PENDING``，仅 app 内使用，不进开源包。
 
+典故主表扩容（W387）列映射（主表物理 5 列：词 0 / 拼音 1 / 释义 2 / source 3 /
+confidence 4；旁表 4 列：term / src / mean / use）：
+  * term  → 列 0 词条；
+  * 旁表无读音字段 → 列 1 拼音留空串，不造拼音；
+  * mean  → 列 2 释义；use 非「无」/非空时并入释义末尾（「　用例：…」），
+    主表无独立用例列，不新增列，例句事实不丢弃；
+  * src   → 列 3 出处，剥外层书名号《》、保留内部 · 与并列书名；空出处记「待考」；
+  * confidence 列 4 定档：出处带篇名（含 ·）high；仅著录书名 medium；
+    无出处 / 待考 low（出处缺位不得占中高档）。
+
 用法（仓库根）：
   python3 data_scripts/import-legacy-luowen.py --check   # 只比对不写盘
   python3 data_scripts/import-legacy-luowen.py --apply   # 落盘 + 台账登记 + 回填
+  python3 data_scripts/import-legacy-luowen.py --merge-allusion  # 幂等追加典故缺行
+  python3 data_scripts/import-legacy-luowen.py --merge-check      # 只校验扩容后口径
   幂等：连续跑两次，所有产物 sha256 一致（manifest 时间戳除外）。
 """
 from __future__ import annotations
@@ -76,6 +89,16 @@ NEW_DICT_FILES = {
     "dict/char_dict_gap.tsv",
 }
 NEW_ENTITY_FILES = {"entity/shijing_notes.tsv"}
+
+# 典故主表扩容（W387）：2026-12-02 对账基线 30140 行；旁表净新增 755 条，
+# 已由 allu.db 表 a 逐条回源命中且与主表零重复。常量只用于扩容后口径断言。
+MAIN_ALLUSION_REL = "allusion.txt"
+DELTA_ALLUSION_REL = "dict/allusion_delta.tsv"
+MAIN_ALLUSION_COLS = 5
+BASELINE_MAIN_ROWS = 30140
+DELTA_NEW_ROWS = 755
+EXPECTED_MERGED_ROWS = BASELINE_MAIN_ROWS + DELTA_NEW_ROWS
+ALLUSION_CONFIDENCE = ("high", "medium", "low")
 
 
 # ---------- 基础工具 ----------
@@ -432,6 +455,154 @@ def refresh_manifest() -> None:
         f.write("\n")
 
 
+# ---------- 典故主表幂等扩容（W387） ----------
+
+def read_allusion_main() -> tuple[bytes, list[list[str]], set[str]]:
+    """只读主表：返回原始字节、逐行字段、词条集合；既有行不做任何改写。"""
+    path = os.path.join(ASSETS, MAIN_ALLUSION_REL)
+    data = open(path, "rb").read()
+    rows: list[list[str]] = []
+    terms: set[str] = set()
+    for line in data.decode("utf-8").splitlines():
+        if not line.strip():
+            continue
+        parts = line.split("\t")
+        rows.append(parts)
+        if parts:
+            terms.add(parts[0].strip())
+    return data, rows, terms
+
+
+def load_delta_allusion() -> list[list[str]]:
+    """读旁表 4 列（term / src / mean / use）；# 表头跳过。"""
+    path = os.path.join(ASSETS, DELTA_ALLUSION_REL)
+    out: list[list[str]] = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            out.append(line.split("\t"))
+    return out
+
+
+def normalize_allusion_source(raw: str) -> str:
+    """出处归一：剥外层书名号《》，保留内部 · 与并列书名；不补造篇目。"""
+    src = (raw or "").strip()
+    if src.startswith("《") and src.endswith("》"):
+        src = src[1:-1].strip()
+    return src
+
+
+def allusion_confidence(src: str) -> str:
+    """定档沿用契约补列第一批规则：带篇名 high；仅书名 medium；无据 low。"""
+    if not src:
+        return "low"
+    if "·" in src:
+        return "high"
+    return "medium"
+
+
+def compose_allusion_row(term: str, src: str, mean: str, use: str) -> list[str]:
+    """旁表一行 → 主表 5 列；缺列留空串，不新增列（映射见模块 docstring）。"""
+    src_norm = normalize_allusion_source(src)
+    conf = allusion_confidence(src_norm)
+    if not src_norm:
+        src_norm = "待考"
+    gloss = (mean or "").strip()
+    use_norm = (use or "").strip()
+    if use_norm and use_norm != "无":
+        gloss = "%s　用例：%s" % (gloss, use_norm)
+    return [term.strip(), "", gloss, src_norm, conf]
+
+
+def patch_manifest_allusion() -> None:
+    """窄口径刷新清单：只更新 allusion.txt 这一条的 rows / bytes / sha256，
+    其余条目逐字节不动；清单汇总块不由本脚本重算。"""
+    manifest_path = os.path.join(ASSETS, "data_manifest.json")
+    with open(manifest_path, encoding="utf-8") as f:
+        manifest = json.load(f)
+    entry = next((e for e in manifest["entries"] if e["path"] == MAIN_ALLUSION_REL), None)
+    if entry is None:
+        return
+    st = file_stats(os.path.join(ASSETS, MAIN_ALLUSION_REL))
+    entry["rows"] = st["lines"]
+    entry["bytes"] = st["bytes"]
+    entry["sha256"] = st["sha256"]
+    with open(manifest_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def check_allusion() -> int:
+    """扩容后主表口径校验：总数 / 重复 / 列数 / 置信档 / 出处降档 / 台账漂移 0。"""
+    _data, rows, terms = read_allusion_main()
+    problems: list[str] = []
+    n = len(rows)
+    print("ALLUSION-MERGE-CHECK: 主表 %d 行（基线 %d + 旁表 %d）"
+          % (n, BASELINE_MAIN_ROWS, DELTA_NEW_ROWS))
+    if n != EXPECTED_MERGED_ROWS:
+        problems.append("总行数不符：%d ≠ %d" % (n, EXPECTED_MERGED_ROWS))
+    if len(terms) != n:
+        problems.append("存在重复词条：%d 行 / %d 词" % (n, len(terms)))
+    bad_cols = [(i + 1, len(r)) for i, r in enumerate(rows) if len(r) != MAIN_ALLUSION_COLS]
+    if bad_cols:
+        problems.append("非 5 列行：%d 行 %s" % (len(bad_cols), bad_cols[:5]))
+    bad_conf = [(i + 1, r[4]) for i, r in enumerate(rows)
+                if len(r) == MAIN_ALLUSION_COLS and r[4] not in ALLUSION_CONFIDENCE]
+    if bad_conf:
+        problems.append("非法置信档：%d 行 %s" % (len(bad_conf), bad_conf[:5]))
+    downgrade = [(i + 1, r[0], r[4]) for i, r in enumerate(rows)
+                 if len(r) == MAIN_ALLUSION_COLS
+                 and (not r[3].strip() or r[3].strip() == "待考") and r[4] != "low"]
+    if downgrade:
+        problems.append("无出处条目未降档：%d 行 %s" % (len(downgrade), downgrade[:5]))
+
+    overlay = subprocess.run(
+        [sys.executable, OVERLAY_SCRIPT, "--check", "--domain", "allusion"],
+        capture_output=True, text=True,
+    )
+    print("  " + overlay.stdout.replace("\n", "\n  ").strip())
+    if overlay.returncode != 0:
+        problems.append("典故域台账漂移非 0")
+
+    if problems:
+        for p in problems:
+            print("  ✗ " + p)
+        print("ALLUSION-MERGE-CHECK: FAIL")
+        return 1
+    print("ALLUSION-MERGE-CHECK: OK（无重复 / 5 列齐 / 出处降档合规 / 台账漂移 0）")
+    return 0
+
+
+def merge_allusion(apply: bool) -> int:
+    """幂等追加旁表缺行；apply=False 只预演将追加条数，不写盘。"""
+    _data, rows, terms = read_allusion_main()
+    delta = load_delta_allusion()
+    pending = [r for r in delta if r[0].strip() not in terms]
+    composed = [compose_allusion_row(*(r + ["", "", "", ""])[:4]) for r in pending]
+    print("MERGE-ALLUSION: 旁表 %d 条 / 主表现有 %d 条 / 待追加 %d 条"
+          % (len(delta), len(rows), len(composed)))
+
+    if apply and composed:
+        path = os.path.join(ASSETS, MAIN_ALLUSION_REL)
+        out = _data
+        if not out.endswith(b"\n"):
+            out += b"\n"
+        out += ("\n".join("\t".join(r) for r in composed)).encode("utf-8") + b"\n"
+        with open(path, "wb") as f:
+            f.write(out)
+        print("MERGE-ALLUSION: 追加 %d 行；既有 %d 行字节未动" % (len(composed), len(rows)))
+        patch_manifest_allusion()
+    elif not composed:
+        print("MERGE-ALLUSION: 无需追加（幂等重跑，主表字节不变）")
+
+    if not apply:
+        print("MERGE-ALLUSION: 预演未写盘")
+        return 0
+    return check_allusion()
+
+
 # ---------- 主流程 ----------
 
 def cmd_check() -> int:
@@ -544,7 +715,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="只比对不写盘")
     ap.add_argument("--apply", action="store_true", help="落盘并登记")
+    ap.add_argument("--merge-allusion", action="store_true",
+                    help="幂等把旁表缺行追加进典故主表")
+    ap.add_argument("--merge-check", action="store_true",
+                    help="只校验典故主表扩容后口径，不写盘")
     args = ap.parse_args()
+    if args.merge_allusion:
+        return merge_allusion(apply=True)
+    if args.merge_check:
+        return check_allusion()
     if args.check:
         return cmd_check()
     if args.apply:
