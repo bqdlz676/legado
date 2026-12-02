@@ -9430,6 +9430,16 @@
   }
  ],
  "source": "《史记·项羽本纪》；《史记·高祖本纪》",
+ "sources": [
+  {
+   "book": "史记",
+   "chapter": "项羽本纪"
+  },
+  {
+   "book": "史记",
+   "chapter": "高祖本纪"
+  }
+ ],
  "confidence": "high",
  "_notes": [
   "兵力 strength 为引擎推演相对值，非史书实数；phases 为叙事脉络分段，非精确纪年。"

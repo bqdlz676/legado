@@ -1,0 +1,225 @@
+{
+ "id": "julu",
+ "title": "巨鹿之战",
+ "era": "前207",
+ "context": "章邯、王离秦军围巨鹿，诸侯救兵十余壁莫敢纵兵。项羽渡河，沉船破釜，持三日粮，九战绝秦甬道，虏王离；诸侯军膝行而前，章邯后降于殷墟。",
+ "terrainFocus": {
+  "center": [
+   115.1,
+   37.2
+  ],
+  "centerName": "巨鹿（今河北平乡西南）",
+  "radius": 60
+ },
+ "duration": 30,
+ "victory": {
+  "type": "annihilate",
+  "target": "wangli",
+  "side": "chu"
+ },
+ "sides": [
+  {
+   "id": "chu",
+   "name": "楚",
+   "color": "#C23B2E"
+  },
+  {
+   "id": "qin",
+   "name": "秦",
+   "color": "#8B6914"
+  }
+ ],
+ "diplomacy": [
+  {
+   "a": "chu",
+   "b": "qin",
+   "relation": "hostile"
+  }
+ ],
+ "armies": [
+  {
+   "id": "xiangyu",
+   "name": "项羽",
+   "side": "chu",
+   "initialPos": [
+    115.18,
+    37.18
+   ],
+   "strength": null,
+   "type": "elite",
+   "fatigue": 1,
+   "morale": "high",
+   "intent": "advance",
+   "target": [
+    115.1,
+    37.24
+   ],
+   "srcNote": "楚军兵力《史记·项羽本纪》未载整数，文献未载。"
+  },
+  {
+   "id": "qinbu",
+   "name": "英布",
+   "side": "chu",
+   "initialPos": [
+    115.16,
+    37.15
+   ],
+   "strength": null,
+   "type": "cavalry",
+   "fatigue": 1,
+   "morale": "high",
+   "intent": "flank",
+   "target": [
+    115.04,
+    37.22
+   ]
+  },
+  {
+   "id": "wangli",
+   "name": "王离",
+   "side": "qin",
+   "initialPos": [
+    115.1,
+    37.24
+   ],
+   "strength": null,
+   "type": "elite",
+   "fatigue": 1,
+   "morale": "steady",
+   "intent": "hold",
+   "target": [
+    115.16,
+    37.18
+   ],
+   "srcNote": "王离围巨鹿之军兵力《史记》未载整数，文献未载。"
+  },
+  {
+   "id": "zhanghan",
+   "name": "章邯",
+   "side": "qin",
+   "initialPos": [
+    115.02,
+    37.12
+   ],
+   "strength": null,
+   "type": "regular",
+   "fatigue": 1,
+   "morale": "wavering",
+   "intent": "hold",
+   "target": [
+    115.16,
+    37.18
+   ]
+  }
+ ],
+ "events": [
+  {
+   "trigger": {
+    "turn": 3
+   },
+   "action": "moraleChange",
+   "target": "wangli",
+   "value": "wavering",
+   "reason": "诸侯军救巨鹿下者十余壁，莫敢纵兵；楚独当秦",
+   "srcNote": "《史记·项羽本纪》：诸侯军救巨鹿下者十余壁，莫敢纵兵。"
+  },
+  {
+   "trigger": {
+    "turn": 6
+   },
+   "action": "setIntent",
+   "target": "xiangyu",
+   "value": "rush",
+   "targetPos": [
+    115.1,
+    37.24
+   ],
+   "reason": "项羽悉引兵渡河，皆沉船，破釜甑，烧庐舍，持三日粮"
+  },
+  {
+   "trigger": {
+    "turn": 12
+   },
+   "action": "moraleChange",
+   "target": "wangli",
+   "value": "broken",
+   "reason": "九战，绝其甬道，大破之，杀苏角，虏王离"
+  },
+  {
+   "trigger": {
+    "turn": 22
+   },
+   "action": "moraleChange",
+   "target": "zhanghan",
+   "value": "wavering",
+   "reason": "章邯军棘原，项羽军漳南；章邯狐疑，后使长史欣请约，降于殷墟"
+  }
+ ],
+ "phases": [
+  {
+   "phase": "巨鹿被围",
+   "note": "王离围巨鹿，章邯军棘原护甬道；诸侯壁上观，莫敢纵兵",
+   "source": "《史记·项羽本纪》"
+  },
+  {
+   "phase": "破釜沉舟",
+   "note": "项羽渡河沉船破釜，持三日粮，示士卒必死无还心",
+   "source": "《史记·项羽本纪》"
+  },
+  {
+   "phase": "九战破秦",
+   "note": "九战绝甬道，虏王离，诸侯军膝行而前",
+   "source": "《史记·项羽本纪》"
+  },
+  {
+   "phase": "章邯降楚",
+   "note": "章邯军棘原，连战不利，遣长史欣请约，降项羽于殷墟",
+   "source": "《史记·项羽本纪》"
+  }
+ ],
+ "terrain": {
+  "ridges": [
+   {
+    "x": 0.25,
+    "y": 0.3,
+    "h": 0.7,
+    "w": 0.25
+   }
+  ],
+  "rivers": [
+   {
+    "pts": [
+     [
+      0.1,
+      0.55
+     ],
+     [
+      0.5,
+      0.6
+     ],
+     [
+      0.9,
+      0.58
+     ]
+    ]
+   }
+  ],
+  "procedural": true
+ },
+ "source": "《史记·项羽本纪》；《史记·秦楚之际月表》",
+ "confidence": "high",
+ "sources": [
+  {
+   "book": "史记",
+   "chapter": "项羽本纪"
+  },
+  {
+   "book": "史记",
+   "chapter": "秦楚之际月表"
+  }
+ ],
+ "_notes": [
+  "楚、秦双方兵力《史记》均未载整数，strength 全部置 null，文献未载。",
+  "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
+ ]
+}

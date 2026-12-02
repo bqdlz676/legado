@@ -1,0 +1,214 @@
+{
+ "id": "saerhu",
+ "title": "萨尔浒之战",
+ "era": "1619",
+ "context": "明经略杨镐督师，分杜松、马林、刘綎、李如柏四路出边，合击赫图阿拉。努尔哈赤「任他几路来，我只一路去」，先破西路杜松于萨尔浒，回军摧北、东二路，南路李如柏溃还。",
+ "terrainFocus": {
+  "center": null,
+  "centerName": "萨尔浒（今辽宁抚顺东浑河南岸）",
+  "radius": 60
+ },
+ "duration": 16,
+ "victory": {
+  "type": "annihilate",
+  "target": "dusu",
+  "side": "jin"
+ },
+ "sides": [
+  {
+   "id": "jin",
+   "name": "后金",
+   "color": "#C23B2E"
+  },
+  {
+   "id": "ming",
+   "name": "明",
+   "color": "#3C5C6E"
+  }
+ ],
+ "diplomacy": [
+  {
+   "a": "jin",
+   "b": "ming",
+   "relation": "hostile"
+  }
+ ],
+ "armies": [
+  {
+   "id": "nurhaci",
+   "name": "努尔哈赤",
+   "side": "jin",
+   "initialPos": null,
+   "strength": null,
+   "type": "elite",
+   "fatigue": 0,
+   "morale": "high",
+   "intent": "advance",
+   "target": null,
+   "srcNote": "后金兵力诸说不一：八旗约六万，《三朝辽事实录》称近十万；实数无明载整数，strength 置 null。"
+  },
+  {
+   "id": "dusu",
+   "name": "杜松",
+   "side": "ming",
+   "initialPos": null,
+   "strength": null,
+   "type": "regular",
+   "fatigue": 1,
+   "morale": "steady",
+   "intent": "advance",
+   "target": null,
+   "srcNote": "西路杜松部三万余人见诸清修实录与战后记述；明方实数诸说不一，strength 置 null，文献未载整数。"
+  },
+  {
+   "id": "malin",
+   "name": "马林",
+   "side": "ming",
+   "initialPos": null,
+   "strength": null,
+   "type": "regular",
+   "fatigue": 1,
+   "morale": "steady",
+   "intent": "advance",
+   "target": null
+  },
+  {
+   "id": "liuting",
+   "name": "刘綎",
+   "side": "ming",
+   "initialPos": null,
+   "strength": null,
+   "type": "regular",
+   "fatigue": 1,
+   "morale": "steady",
+   "intent": "advance",
+   "target": null
+  },
+  {
+   "id": "lirubai",
+   "name": "李如柏",
+   "side": "ming",
+   "initialPos": null,
+   "strength": null,
+   "type": "regular",
+   "fatigue": 0,
+   "morale": "wavering",
+   "intent": "hold",
+   "target": null
+  }
+ ],
+ "events": [
+  {
+   "trigger": {
+    "turn": 2
+   },
+   "action": "setIntent",
+   "target": "nurhaci",
+   "value": "advance",
+   "reason": "明四路分进合击；后金探知西路杜松先至，集中八旗先击西路",
+   "srcNote": "《清太祖武皇帝实录》卷三：明以二十万兵，号四十七万，分四路来攻。"
+  },
+  {
+   "trigger": {
+    "turn": 6
+   },
+   "action": "surrender",
+   "target": "dusu",
+   "reason": "萨尔浒击破西路，杜松战死，西路军歼"
+  },
+  {
+   "trigger": {
+    "turn": 9
+   },
+   "action": "moraleChange",
+   "target": "malin",
+   "value": "broken",
+   "reason": "回军破北路马林于尚间崖，马林遁走"
+  },
+  {
+   "trigger": {
+    "turn": 12
+   },
+   "action": "moraleChange",
+   "target": "liuting",
+   "value": "broken",
+   "reason": "再破东路刘綎于阿布达里冈，刘綎战死；南路李如柏闻溃撤还"
+  }
+ ],
+ "phases": [
+  {
+   "phase": "明师四路出师",
+   "note": "杨镐督师，杜松西路、马林北路、刘綎东路、李如柏南路，期会攻赫图阿拉",
+   "source": "《明史·杨镐传》"
+  },
+  {
+   "phase": "先破西路",
+   "note": "努尔哈赤集中八旗破杜松于萨尔浒，杜松战死",
+   "source": "《清太祖武皇帝实录》卷三"
+  },
+  {
+   "phase": "再摧北东",
+   "note": "回军破马林于尚间崖，再设伏破刘綎于阿布达里冈",
+   "source": "《明史·神宗本纪》"
+  },
+  {
+   "phase": "南路溃还",
+   "note": "李如柏南路闻北东二路溃，引军撤还；是役后金五天破三路",
+   "source": "《明史·杨镐传》"
+  }
+ ],
+ "terrain": {
+  "ridges": [
+   {
+    "x": 0.25,
+    "y": 0.3,
+    "h": 0.7,
+    "w": 0.25
+   }
+  ],
+  "rivers": [
+   {
+    "pts": [
+     [
+      0.1,
+      0.55
+     ],
+     [
+      0.5,
+      0.6
+     ],
+     [
+      0.9,
+      0.58
+     ]
+    ]
+   }
+  ],
+  "procedural": true
+ },
+ "source": "《明史·神宗本纪》；《明史·杨镐传》；《清太祖武皇帝实录·卷三》；《满文老档·卷八》",
+ "confidence": "medium",
+ "sources": [
+  {
+   "book": "明史",
+   "chapter": "神宗本纪"
+  },
+  {
+   "book": "明史",
+   "chapter": "杨镐传"
+  },
+  {
+   "book": "清太祖武皇帝实录",
+   "chapter": "卷三"
+  },
+  {
+   "book": "满文老档",
+   "chapter": "卷八"
+  }
+ ],
+ "_notes": [
+  "明军实数《明神宗实录》杨镐奏仅七万余、《三朝辽事实录》八万八千余，清修实录作二十万号四十七万；后金八旗约六万、一说近十万；双方实数均无明载整数，strength 全部置 null，文献未载。",
+  "战场中心地名未命中 place_entity 与 modern 表，center 置 null；各军 initialPos 一并置 null，待 D3 地名层补坐标。",
+  "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
+ ]
+}

@@ -1,0 +1,215 @@
+{
+ "id": "guandu",
+ "title": "官渡之战",
+ "era": "200",
+ "context": "袁绍并四州之地，众十余万进军攻许；曹操兵少，还军官渡相持。白马斩颜良、延津诛文丑，许攸来奔，曹操自将步骑五千夜袭乌巢，尽烧袁军粮谷，袁绍军溃。",
+ "terrainFocus": {
+  "center": null,
+  "centerName": "官渡（今河南中牟东北）",
+  "radius": 50
+ },
+ "duration": 40,
+ "victory": {
+  "type": "rout",
+  "target": "yuanshao",
+  "side": "cao"
+ },
+ "sides": [
+  {
+   "id": "yuan",
+   "name": "袁绍",
+   "color": "#8B6914"
+  },
+  {
+   "id": "cao",
+   "name": "曹操",
+   "color": "#C23B2E"
+  }
+ ],
+ "diplomacy": [
+  {
+   "a": "yuan",
+   "b": "cao",
+   "relation": "hostile"
+  }
+ ],
+ "armies": [
+  {
+   "id": "yuanshao",
+   "name": "袁绍",
+   "side": "yuan",
+   "initialPos": null,
+   "strength": null,
+   "type": "elite",
+   "fatigue": 1,
+   "morale": "steady",
+   "intent": "advance",
+   "target": null,
+   "srcNote": "《三国志·魏书·袁绍传》：绍众十余万；为约数，实数无明载整数。"
+  },
+  {
+   "id": "yanliang",
+   "name": "颜良",
+   "side": "yuan",
+   "initialPos": null,
+   "strength": null,
+   "type": "regular",
+   "fatigue": 0,
+   "morale": "steady",
+   "intent": "advance",
+   "target": null
+  },
+  {
+   "id": "wenchou",
+   "name": "文丑",
+   "side": "yuan",
+   "initialPos": null,
+   "strength": null,
+   "type": "regular",
+   "fatigue": 0,
+   "morale": "steady",
+   "intent": "advance",
+   "target": null
+  },
+  {
+   "id": "caocao",
+   "name": "曹操",
+   "side": "cao",
+   "initialPos": null,
+   "strength": null,
+   "type": "elite",
+   "fatigue": 2,
+   "morale": "steady",
+   "intent": "hold",
+   "target": null,
+   "srcNote": "《三国志·魏书·武帝纪》：时公兵不满万，伤者十二三；裴松之注以为记述者欲以少见奇，非其实录，实数存疑不录整数。"
+  },
+  {
+   "id": "xunyou",
+   "name": "荀攸",
+   "side": "cao",
+   "initialPos": null,
+   "strength": null,
+   "type": "cavalry",
+   "fatigue": 1,
+   "morale": "steady",
+   "intent": "advance",
+   "target": null
+  }
+ ],
+ "events": [
+  {
+   "trigger": {
+    "turn": 6
+   },
+   "action": "moraleChange",
+   "target": "yuanshao",
+   "value": "wavering",
+   "reason": "白马之战关羽斩颜良，袁军大震",
+   "srcNote": "《三国志·魏书·武帝纪》：关羽策马刺良于万众之中，斩其首还。"
+  },
+  {
+   "trigger": {
+    "turn": 10
+   },
+   "action": "moraleChange",
+   "target": "yuanshao",
+   "value": "wavering",
+   "reason": "延津之战文丑与刘备将五六千骑前后至，曹操纵兵击之，斩文丑"
+  },
+  {
+   "trigger": {
+    "turn": 22
+   },
+   "action": "supplyCut",
+   "target": "yuanshao",
+   "reason": "许攸来奔，曹操自将步骑五千人夜袭乌巢，尽烧袁绍粮谷宝货"
+  },
+  {
+   "trigger": {
+    "turn": 28
+   },
+   "action": "moraleChange",
+   "target": "yuanshao",
+   "value": "broken",
+   "reason": "粮谷尽烧，张郃、高览降曹，袁绍军大溃，独与长子谭等渡河走"
+  }
+ ],
+ "phases": [
+  {
+   "phase": "白马延津前哨",
+   "note": "关羽白马斩颜良，延津纵兵诛文丑，袁军两失名将",
+   "source": "《三国志·魏书·武帝纪》"
+  },
+  {
+   "phase": "官渡相持",
+   "note": "绍连营稍前，起土山地道；公亦分营相当，众少粮尽",
+   "source": "《三国志·魏书·武帝纪》"
+  },
+  {
+   "phase": "许攸来奔",
+   "note": "绍谋臣许攸贪财不得，来奔，因说公击淳于琼等乌巢护粮兵",
+   "source": "《三国志·魏书·武帝纪》"
+  },
+  {
+   "phase": "乌巢烧粮",
+   "note": "曹操自将步骑五千夜袭乌巢，烧其粮谷宝货，斩督将眭元进等",
+   "source": "《三国志·魏书·武帝纪》"
+  },
+  {
+   "phase": "河北溃退",
+   "note": "张郃、高览降，袁绍军溃，绍独与袁谭等渡河走",
+   "source": "《三国志·魏书·袁绍传》"
+  }
+ ],
+ "terrain": {
+  "ridges": [
+   {
+    "x": 0.25,
+    "y": 0.3,
+    "h": 0.7,
+    "w": 0.25
+   }
+  ],
+  "rivers": [
+   {
+    "pts": [
+     [
+      0.1,
+      0.55
+     ],
+     [
+      0.5,
+      0.6
+     ],
+     [
+      0.9,
+      0.58
+     ]
+    ]
+   }
+  ],
+  "procedural": true
+ },
+ "source": "《三国志·魏书·武帝纪》；《三国志·魏书·袁绍传》；《资治通鉴·卷六十三·汉纪五十五》",
+ "confidence": "high",
+ "sources": [
+  {
+   "book": "三国志",
+   "chapter": "魏书·武帝纪"
+  },
+  {
+   "book": "三国志",
+   "chapter": "魏书·袁绍传"
+  },
+  {
+   "book": "资治通鉴",
+   "chapter": "卷六十三·汉纪五十五"
+  }
+ ],
+ "_notes": [
+  "袁绍军「众十余万」为约数，曹操军「兵不满万」裴注存疑；双方兵力实数均无明载整数，strength 置 null，文献未载。",
+  "战场中心地名未命中 place_entity 与 modern 表，center 置 null，仅记 centerName；各军 initialPos 一并置 null，待 D3 地名层补坐标。",
+  "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
+ ]
+}

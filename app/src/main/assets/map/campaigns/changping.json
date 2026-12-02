@@ -258,6 +258,16 @@
   "procedural": true
  },
  "source": "《史记·白起王翦列传》；《史记·赵世家》",
+ "sources": [
+  {
+   "book": "史记",
+   "chapter": "白起王翦列传"
+  },
+  {
+   "book": "史记",
+   "chapter": "赵世家"
+  }
+ ],
  "confidence": "high",
  "_notes": [
   "兵力 strength 为引擎推演相对值，非史书实数；phases 为叙事脉络分段，非精确纪年。",

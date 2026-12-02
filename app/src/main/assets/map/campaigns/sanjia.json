@@ -284,6 +284,16 @@
   "procedural": true
  },
  "source": "《史记·晋世家》；《战国策·赵策一》",
+ "sources": [
+  {
+   "book": "史记",
+   "chapter": "晋世家"
+  },
+  {
+   "book": "战国策",
+   "chapter": "赵策一"
+  }
+ ],
  "confidence": "high",
  "_notes": [
   "兵力 strength 为引擎推演相对值，非史书实数；phases 为叙事脉络分段，非精确纪年。",
