@@ -16,7 +16,7 @@
 | Natural Earth | 地理：水系/底图矢量 | 公有领域（Public Domain） | `naturalearth-<YYYYMMDD>/` | 年度 | 现状 `ne_50m_rivers.geojson`、`ne_110m_rivers.geojson`（待迁规范目录） |
 | Wikidata | 交叉验证：人物/地名消歧 | CC0（公有领域贡献） | `wikidata-<YYYYMMDD>/` | 季度 | **缺口**：尚无快照 |
 | HYG / BSC5（Yale Bright Star Catalogue） | 天文：亮星坐标/星等/光谱 | 公版研究数据；HYG 汇编见其 LICENSE | `hyg-<YYYYMMDD>/` | 年度 | 现状 `src/hygdata_v41.csv`（待迁规范目录） |
-| modood 行政区划汇编（源：民政部/统计用区划代码，政府公开信息） | modern：省/地市/区县/乡镇名录与官方代码 | 汇编 WTFPL（零 copyleft）；底层名录为政府公开信息 | `modood-admin-20261202/` | 年度 | 现状 provinces/cities/areas/streets.json；**缺口**：未含港澳台省级单元、无村级名录、无坐标 |
+| modood 行政区划汇编（源：国家统计局 2023 统计用区划代码，政府公开信息） | modern：省/地市/区县/乡镇/村五级名录与官方代码 | 汇编 WTFPL v2（零 copyleft）；底层名录为政府公开信息；许可原文见快照 `LICENSE.md` / `LICENSE-WTFPL.txt` | `modood-admin-20261202/` | 年度 | 现状 provinces/cities/areas/streets.json + streets.csv（L4 交叉核对，41352 双源零差异）+ villages.csv（L5，620573）+ HK-MO-TW.json（仅名称参考，无代码）；上游停更于 2023-06-30；**缺口**：港澳台无官方代码、无坐标 |
 | GeoNames | modern/世界：城市与一级/二级区划坐标、中外名对照 | CC BY 4.0（需署名） | `geonames-20261202/` | 年度 | **部分缺口**：仅 `admin1CodesASCII.txt` 落全；代理 2MB 上限内 CN.zip(32MB)/cities5000.zip(5.7MB)/admin2Codes.txt(2.37MB) 未能完整下载，坐标索引本段未启用 |
 
 ## 二、本地基线与派生缓存（非外部源）
