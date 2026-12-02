@@ -179,6 +179,12 @@ def main() -> int:
                 if cells[5].startswith(('运行中', '派单中')):
                     slot_running += 1
     if slot_running is not None:
+        # 同一本账里出现两张槽位表时，人手读会读串、机器读会双计。这里只告警不判红，
+        # 因为历史留痕表允许保留行号（删行会打偏锚点），但必须提醒读表的人以首张为准。
+        _heads = sum(1 for l in open(slot_path, encoding='utf-8').read().splitlines()
+                     if l.replace(' ', '').startswith('|槽|单号|'))
+        if _heads > 1:
+            warns.append('槽位账本含 %d 张槽位表，以「## 槽位表」下第一张为准（其余应为「已并入上表」留痕）' % _heads)
         if ledger_marked != slot_running:
             fails.append('在飞数不一致：台账标记 %d 条 / 槽位账本运行中 %d 格（台账必须如实反映在飞）'
                          % (ledger_marked, slot_running))
@@ -195,7 +201,10 @@ def main() -> int:
     read_n = sum(1 for ln in text.splitlines() if ln.startswith('| Q-') and "验收" in ln)
     print(f"ok    写/查分列：写类 {write_n} 条 / 查类 {read_n} 条（比例 {write_n}:{read_n}）")
 
-    open_count = queue_running
+    # 2026-12-02 修：原 open_count 取 queue_running（Q 体系队列），W 体系下恒 0，
+    # 屏幕打出「在飞 0 条」会让调度层误判槽位全空而重复派单——这是「假满」的镜像缺陷，危害相同。
+    # 有槽位账本时以账本「运行中」格数为真值，无账本才回退队列。
+    open_count = slot_running if slot_running is not None else queue_running
     if open_count > HARD_CAP:
         fails.append(f"在飞 {open_count} 条，超硬上限 {HARD_CAP}")
     else:
