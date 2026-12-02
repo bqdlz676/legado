@@ -38,6 +38,8 @@ confidence 4；旁表 4 列：term / src / mean / use）：
   python3 data_scripts/import-legacy-luowen.py --apply   # 落盘 + 台账登记 + 回填
   python3 data_scripts/import-legacy-luowen.py --merge-allusion  # 幂等追加典故缺行
   python3 data_scripts/import-legacy-luowen.py --merge-check      # 只校验扩容后口径
+  python3 data_scripts/import-legacy-luowen.py --merge-from-wenzongji
+  # 文总集引文候选幂等并入；复用上方同一套 5 列映射与 high/medium/low 定档。
   幂等：连续跑两次，所有产物 sha256 一致（manifest 时间戳除外）。
 """
 from __future__ import annotations
@@ -99,6 +101,26 @@ BASELINE_MAIN_ROWS = 30140
 DELTA_NEW_ROWS = 755
 EXPECTED_MERGED_ROWS = BASELINE_MAIN_ROWS + DELTA_NEW_ROWS
 ALLUSION_CONFIDENCE = ("high", "medium", "low")
+
+# 文总集语料典故扩容（2026-12-02 单）：从 75 部新入库总集的「《书名》曰/云/稱」式
+# 引文抽候选词条，复用上方 W387 同一套列映射与定档逻辑，不另写字段映射。
+WENZONGJI_MANIFEST = os.path.join(
+    REPO_ROOT, "data_scripts", "_cache", "wenzongji-import-20261202.json")
+PERSON_NAMES_REL = "person.txt"
+ANCIENT_PLACES_REL = "map/ancient/ancient_places.tsv"
+# 引文动词后接的引号原句（与 analyze-wenzongji 剖面同一正则口径）。
+import re as _re
+RE_QUOTE = _re.compile(r"《([^》]{1,12})》(?:曰|云|言|谓|称|记|传)")
+RE_QSEG = _re.compile(r"[「『“‘]([^」』”’]{1,40})[」』”’]")
+# 词条内出现这些标点视为多句/多短语，不收（单短语才入典故表）。
+RE_INNER_PUNCT = _re.compile(r"[，、；：？！?]")
+# 出典书名属注疏/解题泛称者，不算独立出典，定档 medium（仅原句可据）。
+META_CITED_TITLES = {
+    "注", "疏", "笺", "正义", "索隐", "别录", "案", "志", "钞", "纂",
+    "略", "类聚", "鉴", "衡", "林", "苑", "英华", "粹", "海", "纪",
+    "音", "例", "物", "文", "说", "义", "篇", "赋", "记", "传", "录",
+    "考", "辨", "解", "诂", "训", "故", "注疏", "笺注",
+}
 
 
 # ---------- 基础工具 ----------
@@ -534,15 +556,11 @@ def patch_manifest_allusion() -> None:
         f.write("\n")
 
 
-def check_allusion() -> int:
-    """扩容后主表口径校验：总数 / 重复 / 列数 / 置信档 / 出处降档 / 台账漂移 0。"""
+def _generic_allusion_problems() -> list[str]:
+    """通用口径体检：重复 / 列数 / 置信档 / 出处降档 / 台账漂移；不含历史行数断言。"""
     _data, rows, terms = read_allusion_main()
     problems: list[str] = []
     n = len(rows)
-    print("ALLUSION-MERGE-CHECK: 主表 %d 行（基线 %d + 旁表 %d）"
-          % (n, BASELINE_MAIN_ROWS, DELTA_NEW_ROWS))
-    if n != EXPECTED_MERGED_ROWS:
-        problems.append("总行数不符：%d ≠ %d" % (n, EXPECTED_MERGED_ROWS))
     if len(terms) != n:
         problems.append("存在重复词条：%d 行 / %d 词" % (n, len(terms)))
     bad_cols = [(i + 1, len(r)) for i, r in enumerate(rows) if len(r) != MAIN_ALLUSION_COLS]
@@ -565,6 +583,18 @@ def check_allusion() -> int:
     print("  " + overlay.stdout.replace("\n", "\n  ").strip())
     if overlay.returncode != 0:
         problems.append("典故域台账漂移非 0")
+    return problems
+
+
+def check_allusion() -> int:
+    """W387 旁表并入后口径校验：含历史基线/旁表行数断言（仅老流程使用）。"""
+    _data, rows, _terms = read_allusion_main()
+    problems = _generic_allusion_problems()
+    n = len(rows)
+    print("ALLUSION-MERGE-CHECK: 主表 %d 行（基线 %d + 旁表 %d）"
+          % (n, BASELINE_MAIN_ROWS, DELTA_NEW_ROWS))
+    if n != EXPECTED_MERGED_ROWS:
+        problems.append("总行数不符：%d ≠ %d" % (n, EXPECTED_MERGED_ROWS))
 
     if problems:
         for p in problems:
@@ -601,6 +631,176 @@ def merge_allusion(apply: bool) -> int:
         print("MERGE-ALLUSION: 预演未写盘")
         return 0
     return check_allusion()
+
+
+# ---------- 文总集语料典故扩容（--merge-from-wenzongji） ----------
+
+def load_person_names() -> set[str]:
+    """人名精确撞名表：person.txt 首列本名 + 次列「、」分隔的字/号别名。"""
+    names: set[str] = set()
+    path = os.path.join(ASSETS, PERSON_NAMES_REL)
+    if not os.path.exists(path):
+        return names
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            p = line.rstrip("\n").split("\t")
+            if not p:
+                continue
+            if p[0].strip():
+                names.add(p[0].strip())
+            if len(p) > 1 and p[1].strip():
+                for alias in p[1].split("、"):
+                    if alias.strip():
+                        names.add(alias.strip())
+    return names
+
+
+def load_place_names() -> set[str]:
+    """地名精确撞名表：ancient_places.tsv 的 place 列（第 5 列）。"""
+    names: set[str] = set()
+    path = os.path.join(ASSETS, ANCIENT_PLACES_REL)
+    if not os.path.exists(path):
+        return names
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if line.startswith("#"):
+                continue
+            p = line.rstrip("\n").split("\t")
+            if len(p) > 4 and p[4].strip():
+                names.add(p[4].strip())
+    return names
+
+
+def _clean_wenzongji_term(seg: str) -> tuple[str | None, str | None]:
+    """引号原句 → 候选词条；返回 (词条, None) 或 (None, 剔除原因)。规则见模块 docstring。"""
+    term = seg.strip().strip("。！？；，、 ").strip()
+    if not term:
+        return None, "空短语"
+    if "《" in term or "》" in term:  # 内嵌书名，非短语
+        return None, "内嵌书名"
+    if RE_INNER_PUNCT.search(term):  # 多句/多短语
+        return None, "句内标点"
+    if any("\ue000" <= ch <= "\uf8ff" for ch in term):  # 私用区乱码
+        return None, "私用乱码"
+    if any(ch in "□�◇◆○●" for ch in term):  # 底本缺字占位符
+        return None, "含缺字占位"
+    if len(term) > 8:
+        return None, "词条超长"
+    if len(term) < 3:
+        return None, "词条过短"
+    if sum(1 for ch in term if "一" <= ch <= "鿿") < 2:  # 汉字不足
+        return None, "汉字不足"
+    return term, None
+
+
+def extract_wenzongji_candidates() -> tuple[dict[str, dict], dict[str, int], int]:
+    """扫 75 部文总集引文行，产出候选词条；返回 (候选, 剔除计数, 回源失败数)。
+
+    候选不写主表，只在本函数内完成：新词 / 长度 / 人名 / 地名 四道剔除；
+    释义取引文原行上下文（逐字子串，≤120 字），source 记出典书名 + book:line 锚点。
+    """
+    with open(WENZONGJI_MANIFEST, encoding="utf-8") as f:
+        manifest = json.load(f)
+    persons = load_person_names()
+    places = load_place_names()
+    _data, _rows, main_terms = read_allusion_main()
+
+    candidates: dict[str, dict] = {}
+    reject: dict[str, int] = {}
+    source_fail = 0
+
+    def bump(reason: str) -> None:
+        reject[reason] = reject.get(reason, 0) + 1
+
+    for entry in manifest["entries"]:
+        fname = entry["file"]
+        path = os.path.join(ASSETS, "books", fname)
+        if not os.path.exists(path):
+            source_fail += 1  # 锚点回不到底本，计回源失败
+            continue
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+        for lineno, raw in enumerate(lines, start=1):
+            line = raw.strip()
+            if not line:
+                continue
+            for m in RE_QUOTE.finditer(line):
+                cited = m.group(1).strip()
+                qm = RE_QSEG.search(line[m.end():])
+                if not qm:
+                    bump("无引号原句")
+                    continue
+                term, why = _clean_wenzongji_term(qm.group(1))
+                if term is None:
+                    bump(why or "长度或字符越界")
+                    continue
+                if term in main_terms:
+                    bump("主表已有")
+                    continue
+                if term in persons:
+                    bump("纯人名")
+                    continue
+                if term in places:
+                    bump("纯地名")
+                    continue
+                if term in candidates:
+                    bump("候选内部重复")
+                    continue
+                anchor = "%s:%d" % (fname, lineno)
+                if cited in META_CITED_TITLES:
+                    # 注疏/解题泛称，无独立出典：source 只留锚点，定档 medium。
+                    src = anchor
+                else:
+                    src = "%s · %s" % (cited, anchor)
+                # 释义为原行上下文逐字子串；剥掉行内制表符/换行，避免拆列。
+                gloss = line[:120].replace("\t", " ").replace("\n", " ").strip()
+                candidates[term] = {
+                    "term": term, "src": src, "mean": gloss, "use": "",
+                }
+    return candidates, reject, source_fail
+
+
+def merge_from_wenzongji(apply: bool) -> int:
+    """幂等追加文总集候选；apply=False 只预演计数，不写盘。"""
+    candidates, reject, source_fail = extract_wenzongji_candidates()
+    _data, rows, terms = read_allusion_main()
+    pending = [c for c in candidates.values() if c["term"] not in terms]
+    composed = [compose_allusion_row(c["term"], c["src"], c["mean"], c["use"])
+                for c in pending]
+    high = sum(1 for r in composed if r[4] == "high")
+    medium = sum(1 for r in composed if r[4] == "medium")
+    print("MERGE-WENZONGJI: 候选 %d 条 / 主表现有 %d 条 / 待追加 %d 条"
+          % (len(candidates), len(rows), len(composed)))
+    print("MERGE-WENZONGJI: 追加档 high %d / medium %d；回源失败 %d"
+          % (high, medium, source_fail))
+    for reason, n in sorted(reject.items()):
+        print("  剔除 · %s: %d" % (reason, n))
+
+    if apply and composed:
+        path = os.path.join(ASSETS, MAIN_ALLUSION_REL)
+        out = _data
+        if not out.endswith(b"\n"):
+            out += b"\n"
+        out += ("\n".join("\t".join(r) for r in composed)).encode("utf-8") + b"\n"
+        with open(path, "wb") as f:
+            f.write(out)
+        print("MERGE-WENZONGJI: 追加 %d 行；既有 %d 行字节未动"
+              % (len(composed), len(rows)))
+        patch_manifest_allusion()
+    elif not composed:
+        print("MERGE-WENZONGJI: 无需追加（幂等重跑，主表字节不变）")
+
+    if not apply:
+        print("MERGE-WENZONGJI: 预演未写盘")
+        return 0
+    problems = _generic_allusion_problems()
+    if problems:
+        for p in problems:
+            print("  ✗ " + p)
+        print("MERGE-WENZONGJI: FAIL")
+        return 1
+    print("MERGE-WENZONGJI: OK（无重复 / 5 列齐 / 出处降档合规 / 台账漂移 0）")
+    return 0
 
 
 # ---------- 主流程 ----------
@@ -719,7 +919,11 @@ def main() -> int:
                     help="幂等把旁表缺行追加进典故主表")
     ap.add_argument("--merge-check", action="store_true",
                     help="只校验典故主表扩容后口径，不写盘")
+    ap.add_argument("--merge-from-wenzongji", action="store_true",
+                    help="从文总集引文抽候选，幂等追加进典故主表")
     args = ap.parse_args()
+    if args.merge_from_wenzongji:
+        return merge_from_wenzongji(apply=True)
     if args.merge_allusion:
         return merge_allusion(apply=True)
     if args.merge_check:
