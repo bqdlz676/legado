@@ -324,6 +324,12 @@ def cmd_check():
     disk = {e["path"]: e for e in scan_entries()}
     registered = {e["path"]: e for e in manifest.get("entries", [])}
 
+    # 取值自证（W322）：--check 是双侧对账，打印清单侧文件/表与磁盘侧遍历范围及命中
+    # 件数；不打印取值对象，清单与磁盘读串了在屏幕上看不见。
+    print("SRC  双侧取值：清单 %s 的 entries 表（path 列，%d 条）；磁盘实况 "
+          "app/src/main/assets/ 递归遍历（%d 件）"
+          % (os.path.relpath(MANIFEST_PATH, REPO_ROOT), len(registered), len(disk)))
+
     problems = []
 
     # 清单有、磁盘无：缺失文件。

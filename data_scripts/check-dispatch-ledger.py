@@ -169,9 +169,14 @@ def main() -> int:
     # 为什么保留 Q 分支：Q 时代的历史夹具与自测走 queue 路径，改槽位源后仍能跑。
     slot_path = os.path.join(os.path.dirname(LEDGER), '槽位账本.md')
     slot_running = None
+    slot_heads = 0
     if os.path.isfile(slot_path):
         slot_running = 0
-        for line in open(slot_path, encoding='utf-8').read().splitlines():
+        slot_lines = open(slot_path, encoding='utf-8').read().splitlines()
+        # 表头张数：双表歧义判据（留痕表与活表并存），自证行据此说明读的是第几张。
+        slot_heads = sum(1 for l in slot_lines
+                         if l.replace(' ', '').startswith('|槽|单号|'))
+        for line in slot_lines:
             if not line.startswith('|'):
                 continue
             cells = [c.strip() for c in line.strip().strip('|').split('|')]
@@ -181,8 +186,7 @@ def main() -> int:
     if slot_running is not None:
         # 同一本账里出现两张槽位表时，人手读会读串、机器读会双计。这里只告警不判红，
         # 因为历史留痕表允许保留行号（删行会打偏锚点），但必须提醒读表的人以首张为准。
-        _heads = sum(1 for l in open(slot_path, encoding='utf-8').read().splitlines()
-                     if l.replace(' ', '').startswith('|槽|单号|'))
+        _heads = slot_heads
         if _heads > 1:
             warns.append('槽位账本含 %d 张槽位表，以「## 槽位表」下第一张为准（其余应为「已并入上表」留痕）' % _heads)
         if ledger_marked != slot_running:
@@ -205,6 +209,16 @@ def main() -> int:
     # 屏幕打出「在飞 0 条」会让调度层误判槽位全空而重复派单——这是「假满」的镜像缺陷，危害相同。
     # 有槽位账本时以账本「运行中」格数为真值，无账本才回退队列。
     open_count = slot_running if slot_running is not None else queue_running
+    # 取值自证（W322）：在飞数从哪个文件、第几张表、哪一列取、命中几行，打印到屏幕。
+    # 为什么必须自证：本闸曾 open_count 取 Q 体系队列行数，W 体系下恒 0，屏幕打
+    # 「在飞 0 条」误导调度层重复派单；不打印取值对象，读错来源也无人看得见。
+    if slot_running is not None:
+        print('SRC  在飞数取自 docs/槽位账本.md（第 1 张槽位表，共 %d 张，余为留痕）：'
+              '单号列第 2 格（W 开头）/ 状态列第 6 格（运行中·派单中），命中 %d 格'
+              % (slot_heads, slot_running))
+    else:
+        print('SRC  在飞数取自 docs/派单队列.md（槽位账本缺失时回退）：'
+              '单号列（Q- 开头）/ 状态列（RUNNING），命中 %d 行' % queue_running)
     if open_count > HARD_CAP:
         fails.append(f"在飞 {open_count} 条，超硬上限 {HARD_CAP}")
     else:
