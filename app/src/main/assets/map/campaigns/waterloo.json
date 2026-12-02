@@ -206,5 +206,6 @@
  "_notes": [
   "兵员数字近代史料诸说不一，strength 置 null；本条 sources 为汇编层，confidence 标 low，待古典/战时档案复核。",
   "坐标为公开地理事实概位，待世界地名层复核。"
- ]
+ ],
+ "dir": "world"
 }

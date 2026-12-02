@@ -220,5 +220,6 @@
  "_notes": [
   "窦建德众十余万为约数，不入 strength；唐、郑兵力未载整数，strength 全部置 null。",
   "坐标命中地名表 P055 虎牢（ctext 地理注释，tier 3）。"
- ]
+ ],
+ "dir": "cn"
 }

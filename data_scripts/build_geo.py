@@ -13,8 +13,7 @@
   world_place_en.txt    英文名 → 中文名
   map/powers_poly.js    18 套朝代图层矢量（GeoJSON 中间产物 → JS）
   map/rivers.js         Natural Earth(PD) 全球水系 + 黄河汉/唐/清改道版本
-  map/campaigns/cn/     中国战役 JSON（同构，引擎可读）
-  map/campaigns/world/  世界战役 JSON（同构，引擎可读）
+  map/campaigns/        战役 JSON 平铺（契约 §四 口径；地域不再是目录层，仅作 dir 字段）
   map/routes/routes.json 预设路线 120 条
 
 三来源交叉（地名 = CHGIS / 谭其骧《中国历史地图集》/ ctext 地理注释）：
@@ -42,8 +41,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "app" / "src" / "main" / "assets"
 MAP = ASSETS / "map"
-CAMP_CN = MAP / "campaigns" / "cn"
-CAMP_WORLD = MAP / "campaigns" / "world"
+# 战役目录单点：契约 §四 要求平铺在 map/campaigns/，地域只作 JSON 的 dir 字段，
+# 不再按 cn/world 分子目录——旧双目录已清理，避免「同 id 两份、字节不同」的双落位。
+CAMP_DIR = MAP / "campaigns"
 ROUTES = MAP / "routes"
 GEOJSON_DIR = ROOT / "data_scripts" / "geojson_layers"
 CACHE_DIR = ROOT / "data_scripts" / "_cache"
@@ -1497,10 +1497,9 @@ def write_campaigns():
     本函数只在空目录里铺种子，永远不会冲掉 build-campaigns 的成果。
     返回值仍是全部战役 JSON 路径，供 validate() 继续用。
     """
-    CAMP_CN.mkdir(parents=True, exist_ok=True)
-    CAMP_WORLD.mkdir(parents=True, exist_ok=True)
+    CAMP_DIR.mkdir(parents=True, exist_ok=True)
     written, seeded = [], 0
-    for root, camps in ((CAMP_CN, CN_CAMPAIGNS), (CAMP_WORLD, WORLD_CAMPAIGNS)):
+    for root, camps in ((CAMP_DIR, CN_CAMPAIGNS), (CAMP_DIR, WORLD_CAMPAIGNS)):
         for camp in camps:
             path = root / f"{camp['id']}.json"
             if not path.exists():

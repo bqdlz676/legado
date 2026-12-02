@@ -188,5 +188,6 @@
  ],
  "_notes": [
   "双方兵员古典史著未载可靠整数，strength 全部置 null。"
- ]
+ ],
+ "dir": "world"
 }

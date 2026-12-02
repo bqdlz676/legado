@@ -194,5 +194,6 @@
  "_notes": [
   "双方兵力《史记·孙子吴起列传》未载整数，strength 全部置 null。",
   "马陵地望有山东莘县、河南范县诸说，confidence 标 medium。"
- ]
+ ],
+ "dir": "cn"
 }

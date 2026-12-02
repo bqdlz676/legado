@@ -196,5 +196,6 @@
  "_notes": [
   "双方兵力《北史》《通鉴》未载整数；连营四十里为营垒规模，不入 strength，strength 置 null。",
   "玉壁地名表无对应点，center 置 null 待 D3 地名层校位。"
- ]
+ ],
+ "dir": "cn"
 }
