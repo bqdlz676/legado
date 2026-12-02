@@ -21,6 +21,7 @@
 | NGA GNS（GEOnet Names Server）派生快照 | modern：省/地市/县级市代码锚点 + 2,457 条地名坐标；WGS-84 公有领域坐标 | 数据坐标源自美国 NGA GNS（公有领域）；名录代码经 MIT 镜像 yzchan/district 取自民政部国家地名信息库；npm 包 `astrology-china-locations` v1.1.1 代码 MIT（LICENSE 已存档） | `gns-derived-20261202/`；派生 `coords-nga-gns-20261202/places.csv`（2,768 行） | 年度 | NGA 主站 geonames.nga.mil 直连 502/连接重置不可达；本轮经 npm 派生包接入。GNS 原始 China.zip(209MB) 未直连下载，sha256 记录在 DATA-SOURCES.md |
 | Mapzen/TileZen Terrarium 高程瓦片（AWS Open Data 桶 elevation-tiles-prod） | 地形：全球底图 z2–z5 高程栅格（2D 晕渲/等高线、3D 沙盘隆起、3D 球面位移共用） | 底层 DEM 为美国联邦政府作品（SRTM NASA/USGS、ETOPO NOAA、GMTED2010）公有领域；桶未随附独立 LICENSE，按 PD/CC0 等价口径使用；存疑说明见快照 `LICENSE.txt`；未用 OSM/ODbL | `terrarium-20261202/` | 年度 | R1 落 z2–z5 共 1,360 片，0 缺口；2 个越界坏点像素登记 `_defects.tsv`，源片未改写；z6 未下载（体量外推约 180MB，列按需下载档） |
 
+| NASA Blue Marble: Next Generation w/ Topography and Bathymetry (2004-08) | 地图：全球卫星底图纹理（3D 沙盘 / 地球仪卫星层，切片-19 LOD0–2 共用） | 美国联邦政府作品，公有领域（NASA 内容在美国一般不受版权约束；须署名 NASA；禁暗示背书） | `blue-marble-<YYYYMMDD>/` | 年度 | 快照 `blue-marble-20261202/`（原图 + LICENSE.txt + MANIFEST.tsv；源 URL 见 MANIFEST.tsv） |
 ## 二、本地基线与派生缓存（非外部源）
 
 | 目录 / 文件 | 性质 | 说明 |
