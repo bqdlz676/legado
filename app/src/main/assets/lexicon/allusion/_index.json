@@ -1,0 +1,54 @@
+{
+  "layer": "allusion-index",
+  "schemaVersion": 1,
+  "note": "由 allusion.txt 派生的只读倒排索引；R1 不含朝代 / 主题分类与出场位置正排索引（见交接-典故R2）。",
+  "schema": {
+    "by_source.tsv": "书名 → 条目 id 列表；书名取 source 首个 · 之前，解析不出归 待考；ids 逗号相连。",
+    "by_confidence.tsv": "high/medium/low 三档 → 条数 + id 区间（id_min / id_max，行号序）。",
+    "by_term.tsv": "词条首字 → 条目定位；line 为源表 1-based 物理行号，byte_offset 为源表 0-based 字节偏移，seek 后 readline 即原行。",
+    "allusion_stats.tsv": "按书名统计条数、三档分布、平均释义长度（码点均值，1 位小数）。",
+    "id": "al:#####，源表物理行号补零；重跑不变，不引入源表之外的新主键。"
+  },
+  "source": {
+    "file": "allusion.txt",
+    "rows": 30140,
+    "bytes": 3527747,
+    "sha256": "639ad470945dd750678ec1655aaf13d5b2e87f2a10d16aa9423dc1bc2d74ee8c"
+  },
+  "files": {
+    "by_source.tsv": {
+      "rows": 6058,
+      "bytes": 383078,
+      "sha256": "fbb33c96fdfcaa1d2fc5a8e952699876dc4b799d74ca80b68321611034c8ee08"
+    },
+    "by_confidence.tsv": {
+      "rows": 3,
+      "bytes": 120,
+      "sha256": "a3a1fc4afe777ffcc6a8e24005fbafc6ab2f4c28ace31e7ee3985f1aed3d2c3f"
+    },
+    "by_term.tsv": {
+      "rows": 30140,
+      "bytes": 793514,
+      "sha256": "a7e35e6d06059938db49227fd5dedecc5c2f1ec6f799eea38fe73fc958f1d17d"
+    },
+    "allusion_stats.tsv": {
+      "rows": 6058,
+      "bytes": 177985,
+      "sha256": "e3f035a9b6928d96c43f37b988d0af7245f242c2b5e6b137fafb7f6db523366d"
+    }
+  },
+  "totals": {
+    "entries": 30140,
+    "books": 6058,
+    "firstChars": 3103,
+    "resolved": 23272,
+    "unresolved": 6868,
+    "parseRate": 0.7721,
+    "confidence": {
+      "high": 11741,
+      "medium": 11531,
+      "low": 6868
+    }
+  },
+  "generatedAt": "2026-12-02T17:11:14+08:00"
+}
