@@ -119,17 +119,15 @@ if [ "$CHECK_ONLY" = "1" ]; then
 fi
 
 # 步骤编排：地理 → 人物 → 词典 → 天文抓取 → 金字塔 → 星名锚点 → 星官成员 → 人物硬化派生。
-# 离线附加参数：build_dict.py、build-person-l1.py 支持 --offline；其余沿用本地缓存。
-# 仅离线分支传 --offline；"0" 不得被展开，故先显式组数组。
-dict_offline=()
+# build_dict.py 默认即纯离线（缺快照报错退出），无离线开关可传；仅 build-person-l1.py
+# 在离线分支附加 --offline；"0" 不得被展开，故先显式组数组。
 l1_offline=()
-[ "$OFFLINE" = "1" ] && dict_offline=(--offline)
 [ "$OFFLINE" = "1" ] && l1_offline=(--offline)
 
 run_step "地理疆域（build_geo）"        "build_geo.py"           "no"
 run_step "人物基础（build_people）"    "build_people.py"        "no"
 run_step "人员分层（build-person-l1）" "build-person-l1.py"     "no" "${l1_offline[@]}"
-run_step "词典字表（build_dict）"      "build_dict.py"          "no" "${dict_offline[@]}"
+run_step "词典字表（build_dict）"      "build_dict.py"          "no"
 run_step "天文抓取（astro_fetch_tycho）" "astro_fetch_tycho.py"  "no"
 run_step "天文金字塔（astro_build_pyramid）" "astro_build_pyramid.py" "no"
 run_step "星名锚点（astro_build_names）" "astro_build_names.py"   "no"

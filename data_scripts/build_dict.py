@@ -24,8 +24,8 @@
   * 英汉词库 = 既有 en_dict.bin 原样重打包
 
 用法：
-  python3 data_scripts/build_dict.py            # 全量重跑；源缺失时自动下载到 data_scripts/sources/
-  python3 data_scripts/build_dict.py --offline  # 仅用本地缓存，不联网
+  python3 data_scripts/build_dict.py            # 默认纯离线：只读本地 sources/ 快照，缺源即报错退出
+  python3 data_scripts/build_dict.py --online   # 显式授权联网拉取 Unihan latest / npm 包；不传则绝不联网
 
 产出（app/src/main/assets/）：
   char_dict.txt    字头 \\t 读音 \\t 部首 \\t 笔画 \\t 释义 \\t source \\t confidence
@@ -107,11 +107,12 @@ def ideograph(ch: str) -> bool:
     )
 
 
-def fetch(url: str, dest: str, offline: bool) -> bool:
-    """下载到缓存；已存在或离线失败时返回 False（调用方按缺源兜底）。"""
+def fetch(url: str, dest: str, online: bool) -> bool:
+    """缓存已在 → True；否则仅在 --online 显式授权时联网下载；离线直接返回 False。
+    （离线是默认姿态：缺快照不静默兜底、不隐式联网，由 build 统一报错退出。）"""
     if os.path.exists(dest) and os.path.getsize(dest) > 0:
         return True
-    if offline:
+    if not online:
         return False
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     try:
@@ -389,10 +390,27 @@ def write_ldic(path: str, records: list[tuple[str, str]]) -> int:
 # 主流程
 # --------------------------------------------------------------------------- #
 
-def build(offline: bool) -> dict:
+# 联网源清单：每条 (URL, 本地快照路径, 中文说明)。离线重跑必须全部命中本地快照。
+REQUIRED_SOURCES: tuple[tuple[str, str, str], ...] = (
+    (UNIHAN_URL, UNIHAN_ZIP, "Unihan UCD 官方 zip（Readings / IRGSources）"),
+    (KANGXI_URL, KANGXI_TGZ, "shunshi-kangxi-core npm 包（MIT 包装；1716 公版底本）"),
+)
+
+
+def build(online: bool) -> dict:
     os.makedirs(CACHE, exist_ok=True)
-    fetch(UNIHAN_URL, UNIHAN_ZIP, offline)
-    fetch(KANGXI_URL, KANGXI_TGZ, offline)
+
+    # 先取本地快照；--online 才允许补下载。任一远程源本地缺失即报错退出，
+    # 不允许静默降级、更不允许在未授权时隐式联网。
+    missing: list[tuple[str, str]] = []
+    for url, dest, label in REQUIRED_SOURCES:
+        if not fetch(url, dest, online):
+            missing.append((label, dest))
+    if missing:
+        print("[error] 离线快照缺失，本次未联网；请补齐以下本地源后重跑：", file=sys.stderr)
+        for label, dest in missing:
+            print(f"  ✗ {label}: {os.path.relpath(dest, ROOT)}", file=sys.stderr)
+        sys.exit(2)
 
     # 214 康熙部首表：直接由 Unicode 康熙部首区块 NFKC 规范化得到，避免手写错漏
     radical_table = [
@@ -407,11 +425,21 @@ def build(offline: bool) -> dict:
     freq, corpus_sentences = load_corpus(os.path.join(ASSETS, "books"))
     corpus_heads = set(freq)
 
-    # legacy 种子载入
+    # legacy 种子载入（纯文本四表）：上一轮产物作为种子基线单向回填缺字。
     leg_dict = load_legacy_dict()
     leg_py = load_legacy_pinyin()
     leg_shuowen = load_legacy_shuowen()
     leg_usage = load_legacy_usage()
+    # 下面三个 LDIC 属「回灌」而非独立种子：读回本脚本上一轮写出的 bin 产物，
+    # 本轮再打包回去——输出目录同时充当种子目录，形成自反馈闭环。
+    #   · zh_ci.bin：旧词条 / 释义 / 置信度沿链保留。风险：历史脏条目无法被三源
+    #     清洗剔除，只能靠自合成新词增量；source 已强制带 *-legacy 便于追溯。
+    #   · ci_pinyin.bin：旧词级定读沿链保留，回灌性质同上。
+    #   · en_dict.bin：本应是冻结的外部种子基线（脚本不生成英汉释义），但同样以
+    #     「上一轮 bin」为载体回读；风险：基线一旦被某次重打包污染即代代相传。
+    # 隔离建议（本轮不改逻辑，仅记录）：后续把冻结种子迁到独立 seeds/ 目录，
+    # 输出 assets/*.bin 不再被回读；确需回灌的条目单独打 seed-round 标记，
+    # 并提供一次性「清空回灌、从外部种子重灌」的旁路，避免闭环污染累积。
     leg_zh_ci = read_ldic(F_ZH_CI)
     leg_ci_py = read_ldic(F_CI_PINYIN)
     leg_en = read_ldic(F_EN_DICT)
@@ -691,10 +719,13 @@ def self_check(report: dict) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="落文字典词库生成脚本")
-    parser.add_argument("--offline", action="store_true", help="仅用本地缓存，不联网")
+    parser.add_argument(
+        "--online", action="store_true",
+        help="显式授权联网拉取远程源；默认纯离线，只读本地 sources/ 快照",
+    )
     args = parser.parse_args()
 
-    report = build(args.offline)
+    report = build(online=args.online)
 
     print("=== 落文字典词库生成报告 ===")
     print(f"字头总数        : {report['heads']}")
