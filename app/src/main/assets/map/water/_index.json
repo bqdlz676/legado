@@ -1,0 +1,83 @@
+{
+  "layer": "water",
+  "schemaVersion": 1,
+  "note": "非 place_entity v1 冻结表：本段新建 map/water/ 自定 schema，面向线/面水系图层；place_entity 冻结十列（id/name/type/coord/...）不适用于本层。",
+  "schema": {
+    "id": "图层内稳定主键：ne110-### / ne50-###，按快照排序后顺序编号，重跑不变",
+    "name": "中文正名；快照无中文名时退英文；允许为空（计入无名）",
+    "nameEn": "英文名（NE name_en / name 原值）",
+    "featureClass": "河 | 湖 | 水库 | 运河；水库本段无源，枚举位保留给 R2",
+    "geometry": "GeoJSON LineString / MultiLineString；湖泊条目为湖中线代理（见 lakeNote）",
+    "scalerank": "Natural Earth 原始比例尺等级（1 最大 → 6 最细），渲染可据此调线宽",
+    "minZoom": "文件 LOD 起始缩放：110m=3，50m=7",
+    "source": "Natural Earth 110m / Natural Earth 50m",
+    "license": "Public Domain"
+  },
+  "files": {
+    "rivers_z3-6.json": {
+      "file": "rivers_z3-6.json",
+      "rows": 13,
+      "bytes": 59411,
+      "gzipBytes": 13427,
+      "sha256": "51217dcc3032bdf45b428218fc1c315fdaab069ab519b296806ebe1d68ac7388",
+      "minZoom": 3,
+      "source": "Natural Earth 110m"
+    },
+    "rivers_z7+.json": {
+      "file": "rivers_z7+.json",
+      "rows": 360,
+      "bytes": 1383488,
+      "gzipBytes": 257765,
+      "sha256": "6f6a781ee1884ff2d9ca1a6a4c8882f1dba728ff49cb3451ddee523697ac442a",
+      "minZoom": 7,
+      "source": "Natural Earth 50m"
+    },
+    "lakes.json": {
+      "file": "lakes.json",
+      "rows": 101,
+      "bytes": 106253,
+      "gzipBytes": 17987,
+      "sha256": "9d186eb2567cf5df16848409f63d0d8422ae374b9cc1215729f97d61aa87ed53",
+      "minZoom": 7,
+      "source": "Natural Earth 50m"
+    },
+    "major_rivers.tsv": {
+      "file": "major_rivers.tsv",
+      "rows": 8,
+      "bytes": 1847,
+      "gzipBytes": 1042,
+      "sha256": "a73cdc971130557624837ca51a346d7614251d0468149da60fe5f2d9cb41245c",
+      "minZoom": "",
+      "source": "curated（见 source 列）"
+    }
+  },
+  "totals": {
+    "rivers": 373,
+    "lakes": 101,
+    "major": 8,
+    "unnamed": 12,
+    "skipped": 1,
+    "featureClass": {
+      "河": 367,
+      "湖": 101,
+      "水库": 0,
+      "运河": 6
+    }
+  },
+  "skipped": [
+    {
+      "name": "Loire",
+      "nameEn": "Loire",
+      "source": "Natural Earth 50m",
+      "reason": "几何坐标为空或类型非法，快照退化记录，未入图层"
+    }
+  ],
+  "lakeNote": "本地快照无湖泊面（Polygon）要素；lakes.json 收录 50m 河流数据集的 Lake Centerline（湖中线，线几何），仅作占位与标注辅助，不是湖泊边界；湖泊面边界、古湖泊年代边界留 R2。",
+  "license": "Public Domain",
+  "gaps": [
+    "湖泊面要素缺：快照仅有河流与湖中线，无 Natural Earth lakes 多边形；待 R2 补 lakes 快照。",
+    "古河道 / 《水经注》补注 / 古湖泊年代边界 / landscape 十子类不在 R1 范围（见交接-水系R2）。",
+    "50m 快照无中文名；name 退英文。110m 中文名为 NE 原值（含繁体），简繁归一留后续段。",
+    "黑龙江界河段流经省区、河口缺权威流域机构源，major_rivers.tsv 对应单元格留空。"
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-02T16:42:49+08:00",
+  "generated_at": "2026-12-02T16:51:43+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 377,
+  "entryCount": 379,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -32,6 +32,17 @@
       "bytes": 70612901,
       "confidence": {}
     },
+    "ENTITY": {
+      "label": "名物",
+      "files": 2,
+      "rows": 1154,
+      "bytes": 82435,
+      "confidence": {
+        "high": 295,
+        "low": 28,
+        "medium": 628
+      }
+    },
     "ERA": {
       "label": "纪年",
       "files": 1,
@@ -43,7 +54,7 @@
       "label": "地理",
       "files": 292,
       "rows": 787235,
-      "bytes": 140572375,
+      "bytes": 140572415,
       "confidence": {
         "medium": 665498,
         "low": 207,
@@ -786,6 +797,32 @@
       "bytes": 32086240,
       "sha256": "8d6d0d4bdb5d403dfaf1d8f378e67bd49c1b3b5014d31f8b28fd8c541c74efa4",
       "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "entity/trees.tsv",
+      "domain": "ENTITY",
+      "rows": 952,
+      "bytes": 62842,
+      "sha256": "be973fed86a1ef499cfc70383c85d0ad2884e8f0d08167d3470d9bb653e5c2bb",
+      "generator": "build-artifacts-trees.py",
+      "legacy_flat": true,
+      "has_source": true,
+      "confidence": {
+        "high": 295,
+        "low": 28,
+        "medium": 628
+      }
+    },
+    {
+      "path": "entity/trees_unresolved.tsv",
+      "domain": "ENTITY",
+      "rows": 202,
+      "bytes": 19593,
+      "sha256": "9908fee96ddd09d0640f62c79906a1ea692325a90f990aa0f35674a9a1b2045d",
+      "generator": "build-artifacts-trees.py",
       "legacy_flat": true,
       "has_source": false,
       "confidence": null
@@ -4455,7 +4492,7 @@
       "domain": "GEO",
       "rows": 83,
       "bytes": 3279,
-      "sha256": "8832942120ec0d4b249409e90e0d5e3ed65dc6f4526926e4348b4e2d466cba5e",
+      "sha256": "27d06169c81b9e5a3df01709b8d4b112bc9782bac1e9a821ea1b95d8ddffe57c",
       "generator": "build-water-layers.py",
       "legacy_flat": false,
       "has_source": false,
@@ -4476,8 +4513,8 @@
       "path": "map/water/major_rivers.tsv",
       "domain": "GEO",
       "rows": 9,
-      "bytes": 1807,
-      "sha256": "493a919574b41be1df95ccbc18df20e6bcb27fa920f5a72d37949c01f9a1177e",
+      "bytes": 1847,
+      "sha256": "a73cdc971130557624837ca51a346d7614251d0468149da60fe5f2d9cb41245c",
       "generator": "build-water-layers.py",
       "legacy_flat": false,
       "has_source": false,

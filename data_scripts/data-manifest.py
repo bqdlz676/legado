@@ -64,7 +64,7 @@ SKIP_EXTS = {".md", ".bak", ".sqlite", ".sqlite3", ".sha256"}
 
 DOMAIN_LABEL = {
     "GEO": "地理", "PERSON": "人物", "DICT": "词典", "ALLUSION": "典故",
-    "ASTRO": "天文", "ERA": "纪年", "BOOK": "书籍",
+    "ASTRO": "天文", "ERA": "纪年", "BOOK": "书籍", "ENTITY": "名物",
 }
 
 # ---- generator 映射表：basename -> 生成脚本（相对 data_scripts/）--------------
@@ -84,6 +84,8 @@ for _f in DICT_FILES:
 for _f in ("stars.csv", "constellation_lines.csv", "asterisms.csv", "field_allocations.csv"):
     GENERATOR_MAP[_f] = "astro_fetch_tycho.py"
 GENERATOR_MAP["star_names.csv"] = "astro_build_names.py"
+for _f in ("trees.tsv", "trees_unresolved.tsv"):
+    GENERATOR_MAP[_f] = "build-artifacts-trees.py"
 for _f in ("asterism_members.csv", "asterism_members_unresolved.tsv",
            "asterism_members_conflicts.tsv", "asterism_members_name_drift.tsv"):
     GENERATOR_MAP[_f] = "build_asterism_members.py"
@@ -95,11 +97,13 @@ PATH_GENERATOR = {
     "people/person_l1_unresolved.tsv": "build-person-l1.py",
     "map/modern/_index.json": "build-place-modern.py",
     "map/modern/modern_unresolved.tsv": "build-place-modern.py",
+    "map/water/_index.json": "build-water-layers.py",
 }
 
 # 目录前缀 → 生成脚本（分片文件名随代码变化，按目录归属反查）。
 DIR_GENERATOR = {
     "map/modern/": "build-place-modern.py",
+    "map/water/": "build-water-layers.py",
 }
 
 UNMAPPED = "unmapped"
@@ -112,12 +116,15 @@ def classify(rel_path: str) -> str:
     head = parts[0]
     if head == "astro":
         return "ASTRO"
+    if head == "entity":
+        return "ENTITY"
     if head == "books":
         return "BOOK"
     if base in GEO_FILES:
         return "GEO"
-    # 分层现代/历史地名层（D-04 两段式：modern 代码主键 / historical 契约 id 主键）。
-    if len(parts) >= 2 and "/".join(parts[:2]) in ("map/modern", "map/historical"):
+    # 分层现代/历史地名层（D-04 两段式：modern 代码主键 / historical 契约 id 主键）；
+    # map/water 为 R1 现代河流/湖中线底图层（自定 schema，见其 _index.json）。
+    if len(parts) >= 2 and "/".join(parts[:2]) in ("map/modern", "map/historical", "map/water"):
         return "GEO"
     if base in PERSON_FILES or base.startswith(PERSON_PREFIXES):
         return "PERSON"
