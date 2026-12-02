@@ -5,8 +5,11 @@
  "context": "魏庞涓伐韩，齐孙膑减灶示弱，诱魏军深入马陵道；伏弩齐发，庞涓自刎，魏师溃败。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
-  "centerName": "马陵（今山东莘县一带，地望存说）"
+  "center": [
+   115.67,
+   35.98
+  ],
+  "centerName": "马陵（今山东莘县西南，一说郯城马陵山）"
  },
  "duration": 16,
  "victory": {
@@ -193,7 +196,8 @@
  ],
  "_notes": [
   "双方兵力《史记·孙子吴起列传》未载整数，strength 全部置 null。",
-  "马陵地望有山东莘县、河南范县诸说，confidence 标 medium。"
+  "马陵地望有山东莘县、河南范县诸说，confidence 标 medium。",
+  "马陵地望有莘县、郯城两说，未定论：本轮 center 取莘县说并在此留痕，坐标属推定值（confidence 仍 medium），不参与古地名默认命中。"
  ],
  "dir": "cn"
 }
