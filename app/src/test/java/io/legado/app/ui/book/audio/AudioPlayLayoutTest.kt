@@ -33,8 +33,10 @@ class AudioPlayLayoutTest {
             )
         }
 
-        assertEquals("#FFFFFFFF", vectorFillColor("ic_play_24dp.xml"))
-        assertEquals("#FFFFFFFF", vectorFillColor("ic_pause_24dp.xml"))
+        // 断言改为 token 级：向量填色已由视觉修色单统一挂 @color/ink_bg_page（纸白），
+        // 写死 #FFFFFFFF 会在每次调色板变更时误红；断 token 仍能抓住"改回纯白/改别的色"的回归。
+        assertEquals("@color/ink_bg_page", vectorFillColor("ic_play_24dp.xml"))
+        assertEquals("@color/ink_bg_page", vectorFillColor("ic_pause_24dp.xml"))
     }
 
     @Test
