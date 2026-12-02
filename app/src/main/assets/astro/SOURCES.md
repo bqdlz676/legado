@@ -26,8 +26,10 @@
 
 - 二十八宿与三垣名目取自公版古籍：《史记·天官书》卷二十七、《晋书·天文志》、
   《步天歌》；每条出处登记在 `asterisms.csv` 的 `source` 列。
-- 成员位次名（如「参宿四」）仅落库有公版依据的锚点星；其余成员待古籍逐星校订后补录，
-  未校订前不编造位次。
+- 成员位次名（如「参宿四」）落库锚定星；逐条出处、锚点与置信度见
+  `asterism_members_sources.md`，未解成员见 `asterism_members_unresolved.tsv`。
+  high 为距星/亮星且与星名表互证；medium 为现代复原定位的暗星，位次待校；未锚定者
+  入未解清单，不编造位次。生成脚本：`data_scripts/build_asterism_members.py`。
 
 ## 4. 分野表 `field_allocations.csv`
 
