@@ -15,15 +15,21 @@
     短名逐一切分；单名细目一并收录）。
   - 文献通考：二十四考。division 为考名（如 田赋考），subject 为卷次，
     title 为 ``○`` 小题；无标记的独立短行亦按小题收录。
-  - 唐会要：按目分门。body 自 ``唐会要卷一`` 起；division 为卷目，
-    subject 为卷次，title 为独立短行的子目；目录区不收入。
+  - 唐会要：门类级（phase1）按目分门，body 自 ``唐会要卷一`` 起；division
+    为卷目，subject 为卷次，title 为独立短行的子目；目录区不收入。条目级
+    （phase2，专用体例 A）每个事类段落成目：起于年号/帝号+事由，止于下一条
+    年月或卷末；title 取段首句事由短语（≤20 字，逐字子串），父级取卷次与类名。
   - 明会典：六部 + 宗人府/院寺司厅。division 为部，subject 为卷次，
     title 为衙门/条目短名；正文长句、「凡」字条例行不作小题。
-  - 大唐开元礼：五礼（吉/宾/嘉/军/凶）。division 为礼名（OCR「防礼」
-    归并为凶礼），subject 为卷次，title 为仪名。
-  - 宋会要辑稿：徐松自《永乐大典》辑佚残本。division 为门类，subject 为
-    卷次，title 为小题（含辑者拟题，照录不改）；``〔…今拟加〕`` 等校勘
-    说明随题保留。
+  - 大唐开元礼：门类级（phase1）五礼（吉/宾/嘉/军/凶）。division 为礼名
+    （OCR「防礼」归并为凶礼），subject 为卷次，title 为仪名。条目级
+    （phase2，专用体例 B）每个仪节步骤成目：斋戒/陈设/省牲器/奠玉帛/进熟/
+    初献之类；title=仪节名，父级取卷次与仪名，head 留该节首句片段。
+  - 宋会要辑稿：门类级（phase1）徐松自《永乐大典》辑佚残本。division 为门类，
+    subject 为卷次，title 为小题（含辑者拟题，照录不改）；``〔…今拟加〕``
+    等校勘说明随题保留。条目级（phase2，专用体例 C）每个「帝号/门类·事目」
+    小节记事成目：起于门类下的「XX年」条，止于下一条；题名断简时以门类+年号
+    补位，置信降 medium（计入 index 的 fallback_medium）。
 
 纪律
   - 纯标准库；幂等：行序按（书序、行号、标题）排定，产物无时间戳、无随机
@@ -400,6 +406,236 @@ def parse_songhuiyao(lines, book_title):
     return rows, unresolved, untitled
 
 
+# ===========================================================================
+# 第三棒：三书专用条例级体例（事类连段 / 仪节步骤 / 辑佚残目）
+# 既有 phase1 门类行口径不动；以下采集器只产出追加在后的条目级新行。
+# 纪律同全脚本：line 回源 1-based 物理行号，head 为首句 24 字非空白片段；
+# 取不到干净题名的候选进 _unresolved.tsv，reason 写明具体原因。
+# ===========================================================================
+
+# 唐会要体例 A：事类段落起手信号——唐年号、帝号庙号、皇族称谓、案语驳议、旧制故事。
+TANG_ERAS = ("武德", "贞观", "永徽", "显庆", "龙朔", "麟德", "干封", "总章", "咸亨",
+             "上元", "仪凤", "调露", "永隆", "开耀", "永淳", "宏道", "嗣圣", "神龙",
+             "景龙", "唐隆", "景云", "太极", "延和", "先天", "开元", "天宝", "至德",
+             "乾元", "宝应", "广德", "永泰", "大历", "建中", "兴元", "贞元", "永贞",
+             "元和", "长庆", "宝历", "大和", "开成", "会昌", "大中", "咸通", "乾符",
+             "广明", "中和", "光启", "文德", "龙纪", "大顺", "景福", "乾宁", "光化",
+             "天复", "天祐", "天佑")
+TANG_EMPER = ("献祖", "懿祖", "太祖", "世祖", "高祖", "太宗", "高宗", "中宗", "睿宗",
+              "元宗", "玄宗", "肃宗", "代宗", "德宗", "顺宗", "宪宗", "穆宗", "文宗",
+              "武宗", "宣宗", "懿宗", "僖宗", "昭宗", "哀帝", "殇皇帝", "让皇帝",
+              "奉天皇帝", "承天皇帝")
+TANG_SIG = re.compile(
+    r"^[　\s]*(?:" + "|".join(TANG_ERAS + TANG_EMPER) +
+    r"|国初|旧制|旧例|凡|右|故事|按：|谨按|驳曰|议曰|其年)")
+TANG_BIO = re.compile(r"^[　\s]*[一-龥]{2,12}皇帝讳")
+TANG_ROSTER = re.compile(r"^[　\s]*(宰相|使相|丞相)[一二三四五六七八九十百]+人")
+TANG_VOL = re.compile(r"^唐会要卷(.+)$")
+
+# 开元礼体例 B：body 区内独立短行（单 token、≤8 字、无句读）判为仪节步骤名。
+KY_STEP_BLACKLIST = {"钦定四库全书"}
+KY_HEADER = re.compile(r"^[　\s]*大唐开元礼卷([0-9一二三四五六七八九十百]+)")
+KY_LI_TAIL = re.compile(r"(吉礼|宾礼|嘉礼|军礼|凶礼|防礼)\s*$")
+
+# 宋会要辑稿体例 C：帝号+年号起手，或裸「X年X月」续纪起手。
+SONG_EMPER = ("太祖", "太宗", "真宗", "仁宗", "英宗", "神宗", "哲宗", "徽宗", "钦宗",
+              "高宗", "孝宗", "光宗", "宁宗", "理宗", "度宗", "僖祖", "顺祖", "翼祖", "宣祖")
+SONG_ERAS = ("建隆", "干德", "开宝", "太平兴国", "雍熙", "端拱", "淳化", "至道", "咸平",
+             "景德", "大中祥符", "天禧", "干兴", "天圣", "明道", "景佑", "宝元", "庆历",
+             "皇佑", "至和", "嘉佑", "治平", "熙宁", "元丰", "元佑", "绍圣", "元符",
+             "崇宁", "大观", "政和", "重和", "宣和", "建炎", "绍兴", "隆兴", "乾道",
+             "淳熙", "绍熙", "庆元", "嘉泰", "开禧", "嘉定", "宝庆", "绍定", "端平",
+             "嘉熙", "淳佑", "宝佑", "开庆", "景定", "咸淳")
+SONG_SIG = re.compile(r"^[　\s]*(?:" + "|".join(SONG_EMPER + SONG_ERAS) + r")")
+SONG_BARE = re.compile(r"^[　\s]*[一二三四五六七八九十百]+年[一二三四五六七八九十]+月")
+SONG_MARK = re.compile(r"^【[^】]*】$")
+SONG_SRC_NOTE = re.compile(r"^《[^》]+》")
+SONG_SRC_TAIL = re.compile(r"^以上《")
+SONG_TITLE_SHORT = re.compile(r"^[^\s，。；！？、]{1,16}$")
+
+def _strip_date_prefix(text: str, emperors, eras) -> str:
+    """剥掉段首帝号、年号、年月前缀（含「元年」「九载」、闰月、无月款）；返回剩余事由短语。"""
+    pat = re.compile(
+        r"^(?:(?:" + "|".join(emperors + eras) + r")?)[一二三四五六七八九十百千万元]+"
+        r"[年载](?:闰)?(?:[一二三四五六七八九十正]+月(?:[一二三四五六七八九十]+日)?)?[，,、]?")
+    return pat.sub("", text).strip("，。：；、 ")
+
+
+_BARE_MONTH = re.compile(r"^[一二三四五六七八九十正]+月(?:[一二三四五六七八九十]+日)?$")
+# 剥掉年月后仅剩的发语/文书字，不成立目事由，继续退取次句。
+WEAK_REASON = {"敕", "诏", "奏", "表", "议", "按", "令", "制", "诰", "疏"}
+
+
+def _clause_title(line: str, emperors, eras, weak_prefix=(), max_len: int = 20) -> str:
+    """取段首句事由短语：逐句剥掉帝号/年号/年月前缀与发语词，首句剥完非空即用；
+    纯月份残句继续退取次句。返回逐字取自原行的短语；全句剥空返回空串，交调用方补位。"""
+    compact = "".join(line.split())
+    clauses = [c for c in re.split(r"[。！？]", compact) if c]
+    for clause in clauses:
+        reason = clause
+        for w in weak_prefix:
+            if reason.startswith(w):
+                reason = reason[len(w):].strip("，。：；、")
+                break
+        reason = _strip_date_prefix(reason, emperors, eras)
+        if reason and not _BARE_MONTH.fullmatch(reason) and reason not in WEAK_REASON:
+            return reason[:max_len]
+    return ""
+
+
+# 唐会要段首的发语/承接词；作题名时需剥掉，取其后事由短语。
+TANG_WEAK_PREFIX = ("旧制", "旧例", "国初", "凡", "右", "故事", "按", "谨按",
+                    "驳曰", "议曰", "其年")
+
+
+def _tang_title(raw: str) -> str:
+    return _clause_title(raw, TANG_EMPER, TANG_ERAS, weak_prefix=TANG_WEAK_PREFIX)
+
+
+def collect_tang_records(lines, book_title):
+    """唐会要体例 A：卷X·类名 之下，每个事类段落成一条目。
+
+    起于年号/帝号+事由，止于下一条年月或卷末；title 取段首句事由短语（≤20 字，
+    逐字子串），division=类名，subject=卷次。宰相/使相名单是前一帝纪的续行，
+    不独立成目；无起手信号的正文续行散条不强切。返回 (rows, unresolved, fallback)。
+    """
+    rows, unres = [], []
+    division = subject = ""
+    body_started = False
+    for i, raw in enumerate(lines):
+        s = raw.strip()
+        if not s:
+            continue
+        vm = TANG_VOL.match(s)
+        if vm:
+            body_started = True
+            subject = "卷" + vm.group(1).strip()
+            continue
+        if not body_started:
+            continue
+        if s in ("宋王溥撰", "王溥撰"):
+            continue
+        if TANG_ROSTER.match(raw):
+            continue  # 帝纪续行（宰相/使相名单），不独立成目
+        if TANG_SIG.match(raw) or TANG_BIO.match(raw):
+            title = _tang_title(raw)
+            compact = "".join(raw.split())
+            if not title or title not in compact:
+                unres.append({"book": book_title, "line": i + 1, "title": "",
+                              "reason": "事类段落起手可辨，但首句无干净事由短语可立目"})
+                continue
+            rows.append({"book": book_title, "division": division, "subject": subject,
+                         "title": title, "line": i + 1, "head": _snippet(raw),
+                         "_ord": len(rows)})
+            continue
+        if _is_short_title(s):
+            division = s  # 卷内类目短行，继承给后续事类段
+    return rows, unres, 0
+
+
+def collect_kai_records(lines, book_title):
+    """大唐开元礼体例 B：卷X·仪名 之下，每个仪节步骤成一条目。
+
+    body 区内独立短行（单 token、≤8 字、无句读）判为仪节；title=仪节名，
+    subject=卷次+仪名，head=次行首句片段。目录双列步骤名（多 token）与水印
+    「钦定四库全书」不立目。返回 (rows, unresolved, fallback)。
+    """
+    rows, unres = [], []
+    division = subject = yi_name = ""
+    body_started = False
+    expect_yiming = False
+    for i, raw in enumerate(lines):
+        s = raw.strip()
+        if not s:
+            continue
+        hm = KY_HEADER.match(s)
+        if hm:
+            subject = "卷" + hm.group(1)
+            if "撰" in s:
+                body_started = True
+                lm = KY_LI_TAIL.search(s)
+                if lm:
+                    division = "凶礼" if lm.group(1) == "防礼" else lm.group(1)
+                yi_name = ""
+                expect_yiming = True
+            continue
+        if not body_started:
+            continue
+        toks = [t for t in re.split(r"[　\s]+", s) if t]
+        lm = KY_LI.match(s)
+        if lm:
+            division = "凶礼" if lm.group(1) == "防礼" else lm.group(1)
+            continue  # 独立礼名行只更新五礼归属，不作仪名
+        if expect_yiming:
+            # 卷首题下第一条短行记为仪名（父级），不立条目
+            yi_name = s
+            expect_yiming = False
+            continue
+        if len(toks) >= 2:
+            continue  # 目录双列步骤名，非正文仪节
+        tok = toks[0]
+        if tok in KY_STEP_BLACKLIST:
+            continue
+        if len(tok) < 2 or len(tok) > 8 or PUNCT.search(tok) or tok.startswith("右"):
+            continue  # 长句正文 / OCR 残片 / 「右…」案语，非仪节短名
+        nxt = _next_nonblank(lines, i)
+        head = "" if (KY_HEADER.match(nxt) or KY_LI_TAIL.match(nxt)) else _snippet(nxt)
+        rows.append({"book": book_title, "division": division,
+                     "subject": (subject + " " + yi_name).strip(),
+                     "title": tok, "line": i + 1, "head": head, "_ord": len(rows)})
+    return rows, unres, 0
+
+
+def collect_song_records(lines, book_title):
+    """宋会要辑稿体例 C：门类·事目 之下，每个「XX年」记事成一条目。
+
+    起于门类下的帝号/年号或裸「X年X月」条，止于下一条；题名断简时以门类+年号
+    补位，置信降 medium（计入 fallback）。源注《…》、辑佚尾注「以上《…》」、
+    【宋会要】标记不独立成目。返回 (rows, unresolved, fallback)。
+    """
+    rows, unres = [], []
+    division = subject = parent = ""
+    fallback = 0
+    for i, raw in enumerate(lines):
+        s = raw.strip()
+        if not s:
+            continue
+        hm = SH_HEADER.match(s)
+        if hm:
+            subject = hm.group(1).strip()
+            division = re.sub(r"[一二三四五六七八九十百]+○?$", "", subject)
+            continue
+        im = SH_INLINE.match(s)
+        if im:
+            division, subject, parent = im.group(1), im.group(2), _clean_song_title(im.group(3))
+            continue
+        if SONG_MARK.match(s) or SONG_SRC_NOTE.match(s) or SONG_SRC_TAIL.match(s):
+            continue
+        if SONG_TITLE_SHORT.match(s):
+            parent = s  # 卷内事目短行，继承给后续记事条
+            continue
+        if not (SONG_SIG.match(raw) or SONG_BARE.match(raw)):
+            continue
+        title = _clause_title(raw, SONG_EMPER, SONG_ERAS)
+        compact = "".join(raw.split())
+        if not title or title not in compact:
+            # 题名断简：门类+年号补位，置信降 medium
+            era_m = re.search(r"(?:" + "|".join(SONG_ERAS) + r")[^，。：；]*", compact)
+            title = (division or subject) + ("·" + era_m.group(0) if era_m else "")
+            fallback += 1
+        rows.append({"book": book_title, "division": division, "subject": subject,
+                     "title": title, "line": i + 1, "head": _snippet(raw),
+                     "_ord": len(rows)})
+    return rows, unres, fallback
+
+
+DEDICATED_COLLECTORS = {
+    "tanghuiyao": collect_tang_records,
+    "kaiyuanli": collect_kai_records,
+    "songhuiyao": collect_song_records,
+}
+
+
 def collect_records(kind, lines, book_title):
     """条目级二次切分：在既有门类/细目父级之下，把可独立引用的条例/记事逐条成目。
 
@@ -498,7 +734,7 @@ def collect():
 
     phase1＝既有门类/细目行（前缀保持不变）；phase2＝条目级条例/记事行，追加在后。
     """
-    phase1, phase2, all_unres = [], [], []
+    phase1, phase2, phase3, all_unres = [], [], [], []
     per_book = {}
     sources = {}
     for cfg in BOOKS:
@@ -508,6 +744,11 @@ def collect():
         lines = text.splitlines()
         rows, unres, untitled = PARSERS[cfg["kind"]](lines, cfg["title"])
         rec_rows, rec_unres = collect_records(cfg["kind"], lines, cfg["title"])
+        # 三书专用体例采集器（事类段落 / 仪节步骤 / 辑佚残目），追加在条例级之后。
+        ded_rows, ded_unres, ded_fallback = [], [], 0
+        if cfg["kind"] in DEDICATED_COLLECTORS:
+            ded_rows, ded_unres, ded_fallback = DEDICATED_COLLECTORS[cfg["kind"]](
+                lines, cfg["title"])
 
         # 回源校验：line 必须落在底本行号区间且原行非空；失配登记 unresolved。
         anchor_bad = 0
@@ -529,11 +770,22 @@ def collect():
                                   "reason": "条目级锚点行号越界或原行为空，无法回查原句"})
                 continue
             anchored_rec.append(r)
+        anchored_ded = []
+        for r in ded_rows:
+            ln = r["line"]
+            if ln < 1 or ln > len(lines) or not lines[ln - 1].strip():
+                anchor_bad += 1
+                all_unres.append({"book": cfg["title"], "line": ln, "title": r["title"],
+                                  "reason": "条目级锚点行号越界或原行为空，无法回查原句"})
+                continue
+            anchored_ded.append(r)
 
         phase1.extend(anchored)
         phase2.extend(anchored_rec)
+        phase3.extend(anchored_ded)
         all_unres.extend(unres)
         all_unres.extend(rec_unres)
+        all_unres.extend(ded_unres)
 
         domain_hits = {k: 0 for k in DOMAIN_PATTERNS}
         nonempty = 0
@@ -546,12 +798,14 @@ def collect():
                     domain_hits[k] += 1
         per_book[cfg["title"]] = {
             "file": cfg["file"],
-            "indexed": len(anchored) + len(anchored_rec),
+            "indexed": len(anchored) + len(anchored_rec) + len(anchored_ded),
             "header_level": len(anchored),
             "record_level": len(anchored_rec),
+            "dedicated_level": len(anchored_ded),
             "untitled_lines": untitled,
-            "unresolved": sum(1 for u in unres if u["book"] == cfg["title"]),
+            "unresolved": sum(1 for u in unres if u["book"] == cfg["title"]) + len(ded_unres),
             "anchor_bad": anchor_bad,
+            "fallback_medium": ded_fallback,
             "nonempty_lines": nonempty,
             "domains": domain_hits,
             "source_sha256": _sha256_bytes(raw),
@@ -565,7 +819,9 @@ def collect():
     order = {cfg["title"]: idx for idx, cfg in enumerate(BOOKS)}
     phase1.sort(key=lambda r: (order[r["book"]], r["line"], r["_ord"]))
     phase2.sort(key=lambda r: (order[r["book"]], r["line"], r["_ord"]))
-    all_rows = phase1 + phase2
+    phase3.sort(key=lambda r: (order[r["book"]], r["line"], r["_ord"]))
+    # 追加式保全：既有 phase1/phase2 行相对顺序不动，专用体例新行统一追加在末尾。
+    all_rows = phase1 + phase2 + phase3
     all_unres.sort(key=lambda u: (u["book"], u["line"], u["title"]))
     meta = {"per_book": per_book, "sources": sources, "total": len(all_rows)}
     return all_rows, all_unres, meta
@@ -609,7 +865,7 @@ def render_index(meta, entries_bytes, unresolved_bytes):
         "note": "由六部政书底本派生的只读典章条目索引；只收有明确门类或小题的条目，无标题散条不入索引（见 untitled_lines）。line 为底本 1-based 物理行号，head 为条目首句前 24 个非空白字符，可回查原行。",
         "schema": {
             "entries.tsv": "book 书名；division 门类（通典九门/通考二十四考/会要目/明会典六部/开元礼五礼/辑稿门类）；subject 细目（卷次或类名）；title 条目小题；line 回源行号；head 条目首句片段。",
-            "granularity": "通典收卷内细目；文献通考收○小题与独立短行；唐会要/明会典收目与衙门短名；开元礼收仪名；宋会要辑稿收卷次锚与小题（含辑者拟题）。六书体例不一，分级口径见 build-dianzhang-index.py docstring。",
+            "granularity": "通典收卷内细目；文献通考收○小题与独立短行；唐会要/明会典收目与衙门短名；开元礼收仪名；宋会要辑稿收卷次锚与小题（含辑者拟题）。条目级：唐会要按事类段落、开元礼按仪节步骤、辑稿按帝号/门类·事目记事切片；辑稿题名断简以门类+年号补位，置信 medium（fallback_medium 计数）。六书体例不一，分级口径见 build-dianzhang-index.py docstring。",
             "unresolved.tsv": "book 书名；line 底本行号；title 候选题名；reason 未立目的具体原因（不含「待人工」）。",
             "domains": "guanzhi 官制 / lizhi 礼制 / bingzhi 兵制 / xinglv 刑律，均为行级启发式抽样，互不排斥，仅给量级。",
         },
@@ -623,6 +879,7 @@ def render_index(meta, entries_bytes, unresolved_bytes):
             "untitled_lines": {b: meta["per_book"][b]["untitled_lines"] for b in meta["per_book"]},
             "anchor_bad": {b: meta["per_book"][b]["anchor_bad"] for b in meta["per_book"]},
             "unresolved": {b: meta["per_book"][b]["unresolved"] for b in meta["per_book"]},
+            "fallback_medium": {b: meta["per_book"][b]["fallback_medium"] for b in meta["per_book"]},
             "domains": {b: meta["per_book"][b]["domains"] for b in meta["per_book"]},
         },
     }
