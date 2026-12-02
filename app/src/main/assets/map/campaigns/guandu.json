@@ -148,30 +148,10 @@
  ],
  "phases": [
   {
-   "phase": "白马延津前哨",
-   "note": "关羽白马斩颜良，延津纵兵诛文丑，袁军两失名将",
+   "phase": "前哨相持",
+   "note": "关羽白马斩颜良、延津纵兵诛文丑，袁军两失名将；绍连营稍前起土山地道，公亦分营相当、众少粮尽",
    "source": "《三国志·魏书·武帝纪》",
    "start": 0,
-   "end": 8,
-   "states": [
-    {
-     "side": "yuan",
-     "morale": "steady",
-     "fatigue": 0
-    },
-    {
-     "side": "cao",
-     "morale": "high",
-     "fatigue": 0
-    }
-   ],
-   "action": "advance"
-  },
-  {
-   "phase": "官渡相持",
-   "note": "绍连营稍前，起土山地道；公亦分营相当，众少粮尽",
-   "source": "《三国志·魏书·武帝纪》",
-   "start": 8,
    "end": 16,
    "states": [
     {
@@ -188,30 +168,10 @@
    "action": "hold"
   },
   {
-   "phase": "许攸来奔",
-   "note": "绍谋臣许攸贪财不得，来奔，因说公击淳于琼等乌巢护粮兵",
+   "phase": "奇袭乌巢",
+   "note": "绍谋臣许攸来奔，说公击淳于琼等护粮兵；曹操自将步骑五千夜袭乌巢，烧其粮谷宝货、斩督将眭元进等",
    "source": "《三国志·魏书·武帝纪》",
    "start": 16,
-   "end": 24,
-   "states": [
-    {
-     "side": "yuan",
-     "morale": "steady",
-     "fatigue": 2
-    },
-    {
-     "side": "cao",
-     "morale": "steady",
-     "fatigue": 2
-    }
-   ],
-   "action": "flank"
-  },
-  {
-   "phase": "乌巢烧粮",
-   "note": "曹操自将步骑五千夜袭乌巢，烧其粮谷宝货，斩督将眭元进等",
-   "source": "《三国志·魏书·武帝纪》",
-   "start": 24,
    "end": 32,
    "states": [
     {

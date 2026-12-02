@@ -128,30 +128,10 @@
  ],
  "phases": [
   {
-   "phase": "孟津会师",
-   "note": "武王东伐，师渡孟津，庸蜀羌髳微卢彭濮诸族来会",
-   "source": "《史记·周本纪》",
+   "phase": "会师誓师",
+   "note": "武王东伐师渡孟津、庸蜀羌髳微卢彭濮诸族来会；甲子昧爽陈于商郊牧野，武王作《牧誓》誓师",
+   "source": "《史记·周本纪》；《尚书·牧誓》",
    "start": 0,
-   "end": 4,
-   "states": [
-    {
-     "side": "zhou",
-     "morale": "high",
-     "fatigue": 0
-    },
-    {
-     "side": "shang",
-     "morale": "steady",
-     "fatigue": 0
-    }
-   ],
-   "action": "advance"
-  },
-  {
-   "phase": "陈师牧野",
-   "note": "甲子昧爽陈于商郊牧野，武王作《牧誓》誓师",
-   "source": "《尚书·牧誓》",
-   "start": 4,
    "end": 8,
    "states": [
     {

@@ -233,30 +233,10 @@
    "action": "advance"
   },
   {
-   "phase": "易将出击",
-   "note": "赵括代廉颇，悉军出击求战",
-   "source": "《史记·赵世家》",
+   "phase": "出击合围",
+   "note": "赵括代廉颇悉军出击求战；白起奇兵二万五千绝赵军后、断赵粮道",
+   "source": "《史记·赵世家》；《史记·白起王翦列传》",
    "start": 15,
-   "end": 30,
-   "states": [
-    {
-     "side": "qin",
-     "morale": "steady",
-     "fatigue": 1
-    },
-    {
-     "side": "zhao",
-     "morale": "steady",
-     "fatigue": 1
-    }
-   ],
-   "action": "hold"
-  },
-  {
-   "phase": "绝道合围",
-   "note": "白起奇兵二万五千绝赵军后，断赵粮道",
-   "source": "《史记·白起王翦列传》",
-   "start": 30,
    "end": 45,
    "states": [
     {

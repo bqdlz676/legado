@@ -126,30 +126,10 @@
  ],
  "phases": [
   {
-   "phase": "晋军南渡",
-   "note": "晋厉公伐郑，楚共王救郑；晋军渡颍水而南",
+   "phase": "南渡压阵",
+   "note": "晋厉公伐郑、楚共王救郑；晋军渡颍水而南，晨压楚营而阵、楚不能出，栾书主张固垒以待",
    "source": "《左传·成公十六年》",
    "start": 0,
-   "end": 5,
-   "states": [
-    {
-     "side": "jin",
-     "morale": "high",
-     "fatigue": 0
-    },
-    {
-     "side": "chu",
-     "morale": "steady",
-     "fatigue": 0
-    }
-   ],
-   "action": "advance"
-  },
-  {
-   "phase": "晨压楚营",
-   "note": "晋军晨压楚营而阵，楚不能出，元帅栾书主张固垒以待",
-   "source": "《左传·成公十六年》",
-   "start": 5,
    "end": 10,
    "states": [
     {

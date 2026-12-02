@@ -211,30 +211,10 @@
    "action": "hold"
   },
   {
-   "phase": "后撤让渡",
-   "note": "苻坚许晋军半渡，下令后撤让渡",
-   "source": "《资治通鉴》卷一百五",
+   "phase": "后撤崩溃",
+   "note": "苻坚许晋军半渡下令后撤让渡；朱序阵后呼「秦兵败矣」，秦军大溃自相蹈藉",
+   "source": "《资治通鉴》卷一百五；《晋书·谢玄传》",
    "start": 10,
-   "end": 15,
-   "states": [
-    {
-     "side": "qin",
-     "morale": "steady",
-     "fatigue": 2
-    },
-    {
-     "side": "jin",
-     "morale": "steady",
-     "fatigue": 2
-    }
-   ],
-   "action": "flank"
-  },
-  {
-   "phase": "溃退争渡",
-   "note": "朱序阵后呼「秦兵败矣」，秦军大溃，自相蹈藉",
-   "source": "《晋书·谢玄传》",
-   "start": 15,
    "end": 20,
    "states": [
     {

@@ -181,30 +181,10 @@
  ],
  "phases": [
   {
-   "phase": "长坂南奔",
-   "note": "曹操南征，刘备自长坂东走，诸葛亮使吴结盟",
-   "source": "《三国志·蜀书·先主传》",
+   "phase": "会师列阵",
+   "note": "曹操南征，刘备自长坂东走、诸葛亮使吴结盟；周瑜程普将兵三万与刘备军二万并力逆操，遇于赤壁",
+   "source": "《三国志·蜀书·先主传》；《三国志·吴书·周瑜传》",
    "start": 0,
-   "end": 6,
-   "states": [
-    {
-     "side": "cao",
-     "morale": "steady",
-     "fatigue": 0
-    },
-    {
-     "side": "sunliu",
-     "morale": "high",
-     "fatigue": 0
-    }
-   ],
-   "action": "advance"
-  },
-  {
-   "phase": "联军会赤壁",
-   "note": "周瑜、程普将兵三万，与刘备军二万并力逆操，遇于赤壁",
-   "source": "《三国志·吴书·周瑜传》",
-   "start": 6,
    "end": 12,
    "states": [
     {

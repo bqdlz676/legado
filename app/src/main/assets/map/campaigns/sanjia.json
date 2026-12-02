@@ -235,40 +235,10 @@
  ],
  "phases": [
   {
-   "phase": "晋阳被围",
-   "note": "智伯瑶率韩魏围赵襄子于晋阳",
-   "source": "《史记·晋世家》",
+   "phase": "围困灌城",
+   "note": "智伯瑶率韩魏围赵襄子于晋阳；引汾水灌晋阳、城中易子而食",
+   "source": "《史记·晋世家》；《战国策·赵策一》",
    "start": 0,
-   "end": 10,
-   "states": [
-    {
-     "side": "zhi",
-     "morale": "steady",
-     "fatigue": 0
-    },
-    {
-     "side": "zhao",
-     "morale": "high",
-     "fatigue": 0
-    },
-    {
-     "side": "han",
-     "morale": "steady",
-     "fatigue": 0
-    },
-    {
-     "side": "wei",
-     "morale": "steady",
-     "fatigue": 0
-    }
-   ],
-   "action": "advance"
-  },
-  {
-   "phase": "汾水灌城",
-   "note": "引汾水灌晋阳，城中易子而食",
-   "source": "《战国策·赵策一》",
-   "start": 10,
    "end": 20,
    "states": [
     {
