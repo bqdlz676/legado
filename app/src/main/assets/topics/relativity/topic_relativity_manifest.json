@@ -31,8 +31,8 @@
   {
    "path": "app/src/main/assets/topics/relativity/observer_runtime.json",
    "rows": 0,
-   "bytes": 1470,
-   "sha256": "4dc43c971f7fd2c0b91799a91a6197a231c0c8d06b4df8fbf2a54c31c8794067"
+   "bytes": 4055,
+   "sha256": "9f74c2771c0a0d0d514eb8f2bc8c78d9f3840d6272b1e505f22e971055c03730"
   },
   {
    "path": "app/src/main/assets/topics/relativity/lab.json",
@@ -43,8 +43,8 @@
   {
    "path": "app/src/main/assets/topics/relativity/sources.md",
    "rows": 0,
-   "bytes": 1892,
-   "sha256": "989e481566f73f247b125905657115d863afd1dd4884c4cf060d90b309bbdbee"
+   "bytes": 4634,
+   "sha256": "81f0ab465c154d8fe9410ef0ca68b08192848c78426ca087dea9680bf9878964"
   }
  ],
  "counts": {

@@ -32,6 +32,19 @@
   ],
   "fallback": "无罗盘/陀螺仪时退回触屏拖动天球，不得空白态"
  },
+ "phoneClock": {
+  "referenceClock": "用户手机系统钟（地面参考钟）",
+  "satelliteAheadUsPerDay": {
+   "iss": -24.7209,
+   "gps": 38.4521,
+   "beidou_geo": 46.4462,
+   "beidou_igso": 46.4462,
+   "galileo": 40.66,
+   "tiangong": -24.8462
+  },
+  "phoneDriftNote": "手机晶振典型 ±20 ppm ≈ ±1.728 秒/日，属本地硬件漂移，必须与相对论效应分开标注，不得计入相对论数值。",
+  "measurable": "相对论量级为 μs/日，肉眼与普通秒表不可辨；需靠 GPS 授时比对（接收机 1PPS 与本地钟比对）才能测出。"
+ },
  "defaultObserver": {
   "latLng": null,
   "altM": null,
@@ -66,19 +79,6 @@
   ],
   "direction": "右拖 az 增大（正北 0° 顺时针）；上拖 el 增大，下拖 el 减小",
   "note": "口径：skyProjection.fovDeg.default=60°，整屏横向拖动一个屏宽对应 az 走一个 FOV（60°），整屏纵向拖动一个屏高对应 el 走 60°；度/像素按参考屏 1080×1920 折算（60/1080≈0.0556，60/1920=0.0313），R4 接线须按运行期真实 View 尺寸重算每像素度数，不得把参考值写死。el 夹在 −90~90，az 按 360° 循环；拖拽增量只改镜头指向，不回写星历与过境窗口。"
- },
- "phoneClock": {
-  "referenceClock": "用户手机系统钟（地面参考钟）",
-  "satelliteAheadUsPerDay": {
-   "iss": -24.7209,
-   "gps": 38.4521,
-   "beidou_geo": 46.4462,
-   "beidou_igso": 46.4462,
-   "galileo": 40.66,
-   "tiangong": -24.8462
-  },
-  "phoneDriftNote": "手机晶振典型 ±20 ppm ≈ ±1.728 秒/日，属本地硬件漂移，必须与相对论效应分开标注，不得计入相对论数值。",
-  "measurable": "相对论量级为 μs/日，肉眼与普通秒表不可辨；需靠 GPS 授时比对（接收机 1PPS 与本地钟比对）才能测出。"
  },
  "terrainOcclusion": {
   "available": false,
