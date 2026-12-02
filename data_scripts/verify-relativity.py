@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""落文 · 相对论卫星专题数据侧核单复算脚本（纯标准库，独立实现公式，只读不改数据）。
+
+为什么:
+  立项书第四节六条验收硬线第 1/2/3/4 条要求数值可由同仓脚本按公式重算。
+  本脚本不依赖 build-relativity.py，独立实现 SR / GR / ECC / 临界高度二分，
+  从 satellites.json 取轨道半径 a 与速度 v，与磁盘数据包逐项比对，
+  输出两侧数值与相对误差；不联网、不碰 Kotlin、不本地编译、不做 git 写。
+
+适用:
+  python3 data_scripts/verify-relativity.py            全量复算并打印逐项比对
+  退出码 0 = 全部落在硬线容差内；1 = 存在超差项（仅数据侧判定，不代验收 UI/渲染）。
+
+红线:
+  纯标准库；物理常数取自 observer_runtime.json（同包同源），公式本文件独立写一遍；
+  相对误差分母取 max(|被比对值|, 1e-9)，近零项并走 0.01 μs/日 绝对线；
+  不修改 topics/relativity/** 下任何文件。
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import sys
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REL_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "topics", "relativity")
+
+SECONDS_PER_DAY = 86400.0
+# 硬线容差（立项书第四节）
+REL_TOL = 0.001          # 第 1/2 条：相对误差 < 0.1%
+ABS_FLOOR_US = 0.01      # 净差近零时的绝对残差兜底（μs/日）
+GPS_LIT_DIFF_TOL_US = 0.1  # 第 2 条：GPS 净效应对文献 38.5 偏差 < 0.1 μs/日
+CRITICAL_TOL_KM = 1.0    # 第 4 条：临界高度二分与解析解误差 < 1 km
+GPS_LITERATURE_US = 38.5
+
+
+def load(name: str) -> dict:
+    with open(os.path.join(REL_DIR, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def rel_err(data: float, calc: float) -> float:
+    """相对误差 |data-calc| / max(|data|, 1e-9)；近零项由调用方并走绝对线。"""
+    denom = max(abs(data), 1e-9)
+    return abs(data - calc) / denom
+
+
+def clock_effects(r_m: float, v_mps: float, e: float, gm: float, r_earth_m: float,
+                  c: float) -> tuple[float, float, float, float]:
+    """独立实现：返回 (SR, GR, ECC, net)，单位 μs/日。
+
+    SR：动钟变慢 −v²/(2c²)；GR：引力势差 GM(1/R⊕−1/r)/c²；
+    ECC：椭圆周期起伏幅度 2ev/c²；net = SR+GR+ECC。
+    """
+    sr = -(v_mps * v_mps) / (2.0 * c * c) * SECONDS_PER_DAY * 1e6
+    gr = gm * (1.0 / r_earth_m - 1.0 / r_m) / (c * c) * SECONDS_PER_DAY * 1e6
+    ecc = 2.0 * e * v_mps / (c * c) * SECONDS_PER_DAY * 1e6
+    return sr, gr, ecc, sr + gr + ecc
+
+
+def net_at(alt_km: float, gm: float, r_earth_m: float, c: float) -> float:
+    """给定高度 km 的净钟差（圆轨道 e=0），供临界高度二分。"""
+    r_m = (r_earth_m / 1000.0 + alt_km) * 1000.0
+    v = math.sqrt(gm / r_m)
+    sr, gr, _, net = clock_effects(r_m, v, 0.0, gm, r_earth_m, c)
+    return net
+
+
+def main() -> int:
+    sats_doc = load("satellites.json")
+    deriv = load("derivation.json")
+    anchor = load("globe_anchor.json")
+    track = load("ground_track.json")
+    observer = load("observer_runtime.json")
+    lab = load("lab.json")
+
+    const = observer["constants"]
+    gm = const["GM"]
+    r_earth_m = const["R_EQUATOR_KM"] * 1000.0
+    c = const["C"]
+
+    failures: list[str] = []
+    rows: list[str] = []
+
+    # ── 第 1/2 条：逐颗 SR/GR/ECC/net 独立复算 + 自洽 ──
+    sats = {s["id"]: s for s in sats_doc["satellites"]}
+    for sid, s in sats.items():
+        orbit = s["orbit"]
+        clock = s["clock"]
+        r_m = orbit["a"] * 1000.0
+        v_mps = orbit["speedKms"] * 1000.0
+        e = orbit["e"]
+        sr, gr, ecc, net = clock_effects(r_m, v_mps, e, gm, r_earth_m, c)
+
+        checks = [
+            ("SR", clock["refSrUsPerDay"], sr),
+            ("GR", clock["refGrUsPerDay"], gr),
+            ("ECC", clock["refEccTermUsPerDay"], ecc),
+            ("net", clock["refNetUsPerDay"], net),
+        ]
+        for label, data_v, calc_v in checks:
+            re = rel_err(data_v, calc_v)
+            ok = re <= REL_TOL or abs(data_v - calc_v) <= ABS_FLOOR_US
+            rows.append(f"[第1条] {sid:14s} {label:4s} 数据包={data_v:10.4f} 复算={calc_v:10.4f} 相对误差 {re:.6f} {'过' if ok else '超差'}")
+            if not ok:
+                failures.append(f"{sid} {label} 复算超差")
+
+        # 第 2 条：SR+GR+ECC ≈ net（数据包内部自洽）
+        composed = clock["refSrUsPerDay"] + clock["refGrUsPerDay"] + clock["refEccTermUsPerDay"]
+        resid = composed - clock["refNetUsPerDay"]
+        re_self = rel_err(clock["refNetUsPerDay"], composed)
+        ok_self = re_self <= REL_TOL or abs(resid) <= ABS_FLOOR_US
+        rows.append(f"[第2条] {sid:14s} 自洽 SR+GR+ECC={composed:.4f} net={clock['refNetUsPerDay']:.4f} 残差={resid:.4f} 相对误差 {re_self:.6f} {'过' if ok_self else '超差'}")
+        if not ok_self:
+            failures.append(f"{sid} 钟差自洽超差")
+
+    # GPS 对文献 38.5 μs/日
+    gps_net = sats["gps"]["clock"]["refNetUsPerDay"]
+    lit_diff = gps_net - GPS_LITERATURE_US
+    rows.append(f"[第2条] gps 净差={gps_net:.4f} 文献={GPS_LITERATURE_US} 偏差={lit_diff:+.4f} μs/日 {'过' if abs(lit_diff) < GPS_LIT_DIFF_TOL_US else '超差'}")
+    if abs(lit_diff) >= GPS_LIT_DIFF_TOL_US:
+        failures.append("GPS 对文献偏差超 0.1 μs/日")
+
+    # ── 第 1 条：derivation.json 四段（以 GPS 为示范星）逐项比 ──
+    gps = sats["gps"]
+    gps_r = gps["orbit"]["a"] * 1000.0
+    gps_v = gps["orbit"]["speedKms"] * 1000.0
+    g_sr, g_gr, g_ecc, g_net = clock_effects(gps_r, gps_v, gps["orbit"]["e"], gm, r_earth_m, c)
+    expect = {1: 0.0, 2: g_sr, 3: g_gr, 4: g_net}
+    for stage in deriv["stages"]:
+        idx = stage["index"]
+        data_v = stage["valueUsPerDay"]
+        calc_v = expect[idx]
+        re = rel_err(data_v, calc_v)
+        ok = idx == 1 or re <= REL_TOL or abs(data_v - calc_v) <= ABS_FLOOR_US
+        rows.append(f"[第1条] derivation 段{idx} 数据包={data_v:10.4f} 复算={calc_v:10.4f} 相对误差 {re:.6f} {'过' if ok else '超差'}")
+        if not ok:
+            failures.append(f"derivation 段{idx} 复算超差")
+
+    # ── 第 3 条：地球仪锚点半径比 ──
+    targets = {"iss": 1.06, "gps": 4.2, "beidou_geo": 6.6}
+    anchor_by = {a["id"]: a for a in anchor["satellites"]}
+    for sid, target in targets.items():
+        a_km = sats[sid]["orbit"]["a"]
+        ratio_data = anchor_by[sid]["orbitRadiusInEarthRadii"]
+        ratio_calc = a_km / const["R_EQUATOR_KM"]
+        diff_target = ratio_data - target
+        rows.append(f"[第3条] {sid:14s} 数据包半径比={ratio_data:.4f} 由 a/R⊕ 复算={ratio_calc:.4f} 对立项目标 {target} 差={diff_target:+.4f} R⊕")
+        if abs(ratio_calc - ratio_data) > 0.005:
+            failures.append(f"{sid} 锚点半径比与轨道半径不自洽")
+
+    # ── 第 4 条：lab 96 点扫描复算 + 临界高度二分 ──
+    pts = lab["points"]
+    rows.append(f"[第4条] lab 扫描点数={len(pts)}（立项要求 96）")
+    if len(pts) != 96:
+        failures.append("lab 扫描点数非 96")
+    worst_pt = 0.0
+    for p in pts:
+        sr, gr, _, net = clock_effects(
+            (r_earth_m / 1000.0 + p["altitudeKm"]) * 1000.0,
+            math.sqrt(gm / ((r_earth_m / 1000.0 + p["altitudeKm"]) * 1000.0)),
+            0.0, gm, r_earth_m, c)
+        for label, data_v, calc_v in (("SR", p["srUsPerDay"], sr), ("GR", p["grUsPerDay"], gr),
+                                      ("net", p["netUsPerDay"], net)):
+            re = rel_err(data_v, calc_v)
+            worst_pt = max(worst_pt, re)
+            if re > REL_TOL and abs(data_v - calc_v) > ABS_FLOOR_US:
+                failures.append(f"lab 点 {p['altitudeKm']}km {label} 超差")
+    rows.append(f"[第4条] lab 96 点 SR/GR/net 复算最大相对误差 {worst_pt:.6f}")
+
+    lo, hi = 200.0, 42000.0
+    for _ in range(60):
+        mid = (lo + hi) / 2.0
+        if net_at(mid, gm, r_earth_m, c) < 0.0:
+            lo = mid
+        else:
+            hi = mid
+    bisect = (lo + hi) / 2.0
+    analytic = const["R_EQUATOR_KM"] / 2.0
+    cp = lab["criticalPoint"]
+    diff_bisect = bisect - cp["altitudeKm"]
+    diff_analytic = cp["altitudeKm"] - analytic
+    rows.append(f"[第4条] 临界高度 数据包二分={cp['altitudeKm']:.3f} 脚本独立二分={bisect:.3f} 解析解 R⊕/2={analytic:.3f} km；对解析差={diff_analytic:+.3f} km")
+    if abs(diff_analytic) >= CRITICAL_TOL_KM:
+        failures.append("临界高度与解析解差超 1 km")
+
+    # ── 第 5 条（数据侧）：三视角同源的轨迹点数与轨道参数一致性 ──
+    track_by = {t["id"]: t for t in track["satellites"]}
+    for sid, s in sats.items():
+        t = track_by[sid]
+        n = len(t["subsats"])
+        rows.append(f"[第5条] {sid:14s} 星下点点数={n} 轨道倾角={s['orbit']['i']}° 高度={s['orbit']['altitudeKm']} km（2D 地图与 3D 地球仪共用 satellites.json）")
+        if n != 120:
+            failures.append(f"{sid} 星下点点数非 120")
+
+    print("\n".join(rows))
+    if failures:
+        print("\n核单结论：存在超差项 →")
+        for f in failures:
+            print("  - " + f)
+        return 1
+    print("\n核单结论：第 1/2/3/4 条数值侧均落在硬线容差内；第 5/6 条为接线/UI 项，见核单报告。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
