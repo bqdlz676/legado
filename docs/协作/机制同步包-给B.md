@@ -35,7 +35,7 @@ sha256sum docs/落文-规矩总纲.md \
 ## 期望 sha256（对不上就是没同步成功）
 
 - `b760ca320dd42722eb05bd1c21f3697199cc1692fc40d4fff6b1441fb4624663` · docs/落文-规矩总纲.md（836 行）
-- `df9ca730034eba117fd8ed3a238458e00adbbc5dcd947341b0ce4847d019e1ce` · data_scripts/check-data-contract.py
+- `d31a1cf7a5b4a5625824f659e9b148a300f2e5c9887b2eb30b7b29adbcd3d7e2` · data_scripts/check-data-contract.py
 - `6cfece76bb01475591de2be38ad4e10f6eccc9565e7b88648046110781244b0b` · data_scripts/check-dispatch-ledger.py
 - `639599188249e9abd79b0d114ff10d9437e05aa517143ba8394ba3510739915e` · data_scripts/check-gate-consistency.py
 - `39950d38f2291d2f79c6e2e191de2d1e2cf9db946502b857d61b6559ea11e3a2` · data_scripts/check-onboarding.py

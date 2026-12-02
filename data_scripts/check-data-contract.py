@@ -72,8 +72,12 @@ ENUMS = {
 TABLES = {
     "place_entity": {
         "label": "地名实体",
+        # 朝代/说明/geometry/seat 四列是 v1 之后新增的实列（今址参考层与三源置信需要），
+        # 过去只在其 FILE_REGISTRY::cols 里落位、未进表定义，导致每次跑闸都报 FIELD-EXTRA；
+        # 为什么补在这里：表定义是「这张表允许有哪些列」的唯一定义处，漏登记就会把正常列判成脏列。
         "fields": ["id", "name", "type", "coord|geometry", "tier",
-                   "start", "end", "aliases", "source", "confidence"],
+                   "start", "end", "aliases", "source", "confidence",
+                   "朝代", "说明", "geometry", "上级", "seat"],
         "required": ["id", "name", "source", "confidence"],
         "needs_source": True,
         "needs_confidence": True,
@@ -198,7 +202,8 @@ FILE_REGISTRY = [
         "expect_dir": "map/",
         "cols": {"id": 0, "name": 2, "type": 1, "coord": "3,4", "tier": 8,
                  "start": 5, "end": 6, "aliases": 10, "source": 13,
-                 "confidence": 15},
+                 "confidence": 15, "朝代": 7, "说明": 9, "geometry": 11,
+                 "上级": 12, "seat": 14},
         "physical_cols": 16,
     },
     {
