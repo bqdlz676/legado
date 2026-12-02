@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-02T16:05:08+08:00",
+  "generated_at": "2026-12-02T16:12:33+08:00",
   "assetsDir": "app/src/main/assets",
   "entryCount": 89,
   "domains": {
@@ -29,7 +29,7 @@
       "label": "词典",
       "files": 10,
       "rows": 132165,
-      "bytes": 70308471,
+      "bytes": 70588213,
       "confidence": {}
     },
     "ERA": {
@@ -717,8 +717,8 @@
       "path": "char_dict.txt",
       "domain": "DICT",
       "rows": 47862,
-      "bytes": 3792288,
-      "sha256": "079edc384c2329a1c1d2dbbea23a8e4eed3e14a9dcada43ac624e75467cda893",
+      "bytes": 4072030,
+      "sha256": "21d19f28e789206f5ef183d7c1758057830c9d0452cca505a5ada57e713d5790",
       "generator": "build_dict.py",
       "legacy_flat": true,
       "has_source": false,
