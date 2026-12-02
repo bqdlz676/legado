@@ -1,0 +1,206 @@
+# 战役行军路线层（build-routes.py 生成；坐标 WGS-84 [经度,纬度] 5 位小数）
+# route_id	battle_slug	side	from	to	via	seq	coord	method	book	line
+MR-001	baideng	han	晋阳	白登	晋阳	0	112.53458,37.86697	modern-seat	史记	4446
+MR-001	baideng	han	晋阳	白登	平城	1	113.60455,40.03952	modern-seat	史记	4446
+MR-001	baideng	han	晋阳	白登		2	113.63334,40.10484	battle-center	史记	4446
+MR-002	baima	cao	许都	白马	许都	0	113.83211,34.04729	modern-seat	三国志	311
+MR-002	baima	cao	许都	白马	延津	1	114.25000,35.26667	modern-seat	三国志	311
+MR-002	baima	cao	许都	白马		2	114.66667,35.46667	battle-center	三国志	311
+MR-003	baixiang	jin	太原	柏乡	太原	0	112.53458,37.86697	modern-seat	旧五代史	264
+MR-003	baixiang	jin	太原	柏乡	赵州	1	114.47861,38.04139	modern-seat	旧五代史	264
+MR-003	baixiang	jin	太原	柏乡		2	114.70000,37.50000	battle-center	旧五代史	264
+MR-004	bi	jin	绛	邲	绛	0	111.62825,35.48431	modern-seat	左传	1691
+MR-004	bi	jin	绛	邲	河阴	1	112.75000,34.91667	modern-seat	左传	1691
+MR-004	bi	jin	绛	邲		2	113.35000,34.78333	battle-center	左传	1691
+MR-005	bibi	tang	太原	柏壁	太原	0	112.53458,37.86697	modern-seat	旧唐书	276
+MR-005	bibi	tang	太原	柏壁	浍州	1	111.83397,35.69716	modern-seat	旧唐书	276
+MR-005	bibi	tang	太原	柏壁		2	111.16290,35.60787	battle-center	旧唐书	276
+MR-006	boju	wu	吴都	柏举	吴都	0	120.59538,31.30408	modern-seat	左传	3530
+MR-006	boju	wu	吴都	柏举	豫章	1	115.88333,28.68333	modern-seat	左传	3530
+MR-006	boju	wu	吴都	柏举		2	115.10771,31.31911	battle-center	左传	3530
+MR-007	buyuerhai	ming	大宁	捕鱼儿海	大宁	0	110.69535,36.43656	modern-seat	明史	103
+MR-007	buyuerhai	ming	大宁	捕鱼儿海	庆州	1		unresolved	明史	103
+MR-007	buyuerhai	ming	大宁	捕鱼儿海		2	117.50000,47.48000	battle-center	明史	103
+MR-008	caishi	song	建康	采石	建康	0	118.77778,32.06167	modern-seat	宋史	381
+MR-008	caishi	song	建康	采石	和州	1	118.27033,31.68081	modern-seat	宋史	381
+MR-008	caishi	song	建康	采石		2	118.48000,30.70000	battle-center	宋史	381
+MR-009	canhepi	northwei	盛乐	参合陂	盛乐	0	111.63129,40.73533	modern-seat	魏书	169
+MR-009	canhepi	northwei	盛乐	参合陂	西河	1		unresolved	魏书	169
+MR-009	canhepi	northwei	盛乐	参合陂		2	112.50000,40.60000	battle-center	魏书	169
+MR-010	changping	qin	咸阳	长平	咸阳	0	108.71816,34.34634	modern-seat	史记	479
+MR-010	changping	qin	咸阳	长平	上党	1	113.10528,36.18389	modern-seat	史记	479
+MR-010	changping	qin	咸阳	长平		2	112.85000,35.85000	battle-center	史记	479
+MR-011	changshao	lu	曲阜	长勺	曲阜	0	116.96528,35.62111	modern-seat	左传	497
+MR-011	changshao	lu	曲阜	长勺	嬴	1		unresolved	左传	497
+MR-011	changshao	lu	曲阜	长勺		2	116.92790,36.61607	battle-center	左传	497
+MR-012	chanzhou	song	开封	澶州	开封	0	114.32907,34.80147	modern-seat	宋史	34
+MR-012	chanzhou	song	开封	澶州	濮阳	1	115.04363,35.75641	modern-seat	宋史	34
+MR-012	chanzhou	song	开封	澶州		2	115.04363,35.75641	battle-center	宋史	34
+MR-013	chencang	shu	汉中	陈仓	汉中	0	107.02214,33.07507	modern-seat	三国志	325
+MR-013	chencang	shu	汉中	陈仓	散关	1	107.16450,34.37246	modern-seat	三国志	325
+MR-013	chencang	shu	汉中	陈仓		2	107.16450,34.37246	battle-center	三国志	325
+MR-014	chenggao	han	荥阳	成皋	荥阳	0	113.35000,34.78333	modern-seat	史记	485
+MR-014	chenggao	han	荥阳	成皋	巩县	1	113.05000,34.68333	modern-seat	史记	485
+MR-014	chenggao	han	荥阳	成皋		2	113.35000,34.78333	battle-center	史记	485
+MR-015	chengpu	jin	绛	城濮	绛	0	111.62825,35.48431	modern-seat	左传	656
+MR-015	chengpu	jin	绛	城濮	曹	1	115.49472,34.88667	modern-seat	左传	656
+MR-015	chengpu	jin	绛	城濮		2	115.37200,35.47110	battle-center	左传	656
+MR-016	chibi	sunliu	柴桑	赤壁	柴桑	0	115.98333,29.73333	modern-seat	三国志	318
+MR-016	chibi	sunliu	柴桑	赤壁	夏口	1	114.26667,30.58333	modern-seat	三国志	318
+MR-016	chibi	sunliu	柴桑	赤壁		2	113.90000,29.72000	battle-center	三国志	318
+MR-017	chenqingzhi	liang	彭城	考城	彭城	0	117.15707,34.18045	modern-seat	南史	1014
+MR-017	chenqingzhi	liang	彭城	考城	梁城	1		unresolved	南史	1014
+MR-017	chenqingzhi	liang	彭城	考城		2	115.16904,34.68746	battle-center	南史	1014
+MR-018	chentaoxie	tang	武功	陈涛斜	武功	0	108.17750,34.29111	modern-seat	旧唐书	700
+MR-018	chentaoxie	tang	武功	陈涛斜	咸阳	1	108.71816,34.34634	modern-seat	旧唐书	700
+MR-018	chentaoxie	tang	武功	陈涛斜		2	108.71816,34.34634	battle-center	旧唐书	700
+MR-019	dafeichuan	tang	鄯城	大非川	鄯城	0	101.75739,36.62554	modern-seat	旧唐书	425
+MR-019	dafeichuan	tang	鄯城	大非川	乌海	1	106.81583,39.68442	modern-seat	旧唐书	425
+MR-019	dafeichuan	tang	鄯城	大非川		2	100.43919,35.81725	battle-center	旧唐书	425
+MR-020	dingchuan	song	延州	定川寨	延州	0	109.48401,36.58583	modern-seat	宋史	28
+MR-020	dingchuan	song	延州	定川寨	镇戎军	1	106.28083,36.00667	modern-seat	宋史	28
+MR-020	dingchuan	song	延州	定川寨		2	106.28083,36.00667	battle-center	宋史	28
+MR-021	duangu	shu	祁山	段谷	祁山	0		unresolved	三国志	2323
+MR-021	duangu	shu	祁山	段谷	上邽	1	105.72722,34.58028	modern-seat	三国志	2323
+MR-021	duangu	shu	祁山	段谷		2	105.72722,34.58028	battle-center	三国志	2323
+MR-022	fangtou	jin	姑孰	枋头	姑孰	0	118.64003,31.46442	modern-seat	晋书	333
+MR-022	fangtou	jin	姑孰	枋头	淮南	1	116.78813,32.73824	modern-seat	晋书	333
+MR-022	fangtou	jin	姑孰	枋头		2	114.46667,35.66667	battle-center	晋书	333
+MR-023	fanxiang	shu	江陵	樊城	江陵	0	112.50447,30.12804	modern-seat	三国志	328
+MR-023	fanxiang	shu	江陵	樊城	襄阳	1	112.14479,32.04220	modern-seat	三国志	328
+MR-023	fanxiang	shu	江陵	樊城		2	112.14479,32.04220	battle-center	三国志	328
+MR-024	feishui	jin	广陵	淝水	广陵	0	119.52527,32.73198	modern-seat	资治通鉴	25984
+MR-024	feishui	jin	广陵	淝水	洛涧	1		unresolved	资治通鉴	25984
+MR-024	feishui	jin	广陵	淝水		2	117.05000,32.62000	battle-center	资治通鉴	25984
+MR-025	fuping	song	京兆	关中	京兆	0	108.92861,34.25833	modern-seat	金史	346
+MR-025	fuping	song	京兆	关中	富平	1	109.22785,34.90244	modern-seat	金史	346
+MR-025	fuping	song	京兆	关中		2	109.22785,34.90244	battle-center	金史	346
+MR-026	gaixia	han	荥阳	垓下	荥阳	0	113.35000,34.78333	modern-seat	史记	698
+MR-026	gaixia	han	荥阳	垓下	固陵	1	114.86007,34.08275	modern-seat	史记	698
+MR-026	gaixia	han	荥阳	垓下		2	117.20000,33.50000	battle-center	史记	698
+MR-027	gaochang	tang	敦煌	高昌	敦煌	0	94.86163,40.76726	modern-seat	旧唐书	237
+MR-027	gaochang	tang	敦煌	高昌	碛口	1		unresolved	旧唐书	237
+MR-027	gaochang	tang	敦煌	高昌		2	89.17848,42.94074	battle-center	旧唐书	237
+MR-028	gaolianghe	song	镇州	高梁河	镇州	0	114.56667,38.21667	modern-seat	宋史	419
+MR-028	gaolianghe	song	镇州	高梁河	幽州	1	116.38887,39.92882	modern-seat	宋史	419
+MR-028	gaolianghe	song	镇州	高梁河		2	116.38887,39.92882	battle-center	宋史	419
+MR-029	gaoping	zhou	开封	高平	开封	0	114.32907,34.80147	modern-seat	新五代史	225
+MR-029	gaoping	zhou	开封	高平	潞州	1	113.10528,36.18389	modern-seat	新五代史	225
+MR-029	gaoping	zhou	开封	高平		2	112.90494,35.80880	battle-center	新五代史	225
+MR-030	guandu	cao	许昌	乌巢	许昌	0	113.83211,34.04729	modern-seat	三国志	310
+MR-030	guandu	cao	许昌	乌巢	官渡	1	114.03333,34.70000	modern-seat	三国志	310
+MR-030	guandu	cao	许昌	乌巢		2	114.03333,34.70000	battle-center	三国志	310
+MR-031	guiling	qi	临淄	桂陵	临淄	0	118.06333,36.79056	modern-seat	史记	2707
+MR-031	guiling	qi	临淄	桂陵	大梁	1	114.32907,34.80147	modern-seat	史记	2707
+MR-031	guiling	qi	临淄	桂陵		2	114.75000,35.21667	battle-center	史记	2707
+MR-032	guling	han	荥阳	固陵	荥阳	0	113.35000,34.78333	modern-seat	史记	697
+MR-032	guling	han	荥阳	固陵	阳夏	1	114.86007,34.08275	modern-seat	史记	697
+MR-032	guling	han	荥阳	固陵		2	114.86007,34.08275	battle-center	史记	697
+MR-033	handan	zhao	大梁	邯郸	大梁	0	114.32907,34.80147	modern-seat	史记	480
+MR-033	handan	zhao	大梁	邯郸	邺	1	114.56667,36.25000	modern-seat	史记	480
+MR-033	handan	zhao	大梁	邯郸		2	114.49000,36.61000	battle-center	史记	480
+MR-034	hanzhong	shu	阳平	定军山	阳平	0	106.65000,33.20056	modern-seat	三国志	1789
+MR-034	hanzhong	shu	阳平	定军山	沔水	1		unresolved	三国志	1789
+MR-034	hanzhong	shu	阳平	定军山		2	106.66000,33.03000	battle-center	三国志	1789
+MR-035	haoshuichuan	song	陇州	好水川	陇州	0	106.76629,34.87416	modern-seat	宋史	1775
+MR-035	haoshuichuan	song	陇州	好水川	隆德	1	106.06326,35.58665	modern-seat	宋史	1775
+MR-035	haoshuichuan	song	陇州	好水川		2	106.06326,35.58665	battle-center	宋史	1775
+MR-036	hesanguan	song	汉中	和尚原	汉中	0	107.02214,33.07507	modern-seat	宋史	3923
+MR-036	hesanguan	song	汉中	和尚原	大散关	1	107.16450,34.37246	modern-seat	宋史	3923
+MR-036	hesanguan	song	汉中	和尚原		2	107.16450,34.37246	battle-center	宋史	3923
+MR-037	hexi	han	陇西	河西	陇西	0	104.61959,35.10008	modern-seat	史记	5028
+MR-037	hexi	han	陇西	河西	焉支山	1	101.22603,38.53086	modern-seat	史记	5028
+MR-037	hexi	han	陇西	河西		2	101.27000,38.50000	battle-center	史记	5028
+MR-038	heyang	tang	太原	河阳	太原	0	112.53458,37.86697	modern-seat	旧唐书	324
+MR-038	heyang	tang	太原	河阳	怀州	1	112.88333,35.11667	modern-seat	旧唐书	324
+MR-038	heyang	tang	太原	河阳		2	112.75000,34.91667	battle-center	旧唐书	324
+MR-039	hongdu	zhu	应天	洪都	应天	0	118.77778,32.06167	modern-seat	明史	18
+MR-039	hongdu	zhu	应天	洪都	安庆	1	117.04723,30.51365	modern-seat	明史	18
+MR-039	hongdu	zhu	应天	洪都		2	115.88333,28.68333	battle-center	明史	18
+MR-040	huangtiandang	song	镇江	黄天荡	镇江	0	119.45508,32.21086	modern-seat	宋史	85883
+MR-040	huangtiandang	song	镇江	黄天荡	金山	1		unresolved	宋史	85883
+MR-040	huangtiandang	song	镇江	黄天荡		2	119.45000,32.22000	battle-center	宋史	85883
+MR-041	hulao	tang	洛阳	虎牢	洛阳	0	112.43684,34.67345	modern-seat	旧唐书	9757
+MR-041	hulao	tang	洛阳	虎牢	巩县	1	113.05000,34.68333	modern-seat	旧唐书	9757
+MR-041	hulao	tang	洛阳	虎牢		2	113.10000,34.80000	battle-center	旧唐书	9757
+MR-042	huoyi	tang	太原	临汾	太原	0	112.53458,37.86697	modern-seat	旧唐书	224
+MR-042	huoyi	tang	太原	临汾	霍邑	1	111.82131,36.58627	modern-seat	旧唐书	224
+MR-042	huoyi	tang	太原	临汾		2	111.82131,36.58627	battle-center	旧唐书	224
+MR-043	jiana	jin	绛	鞌	绛	0	111.62825,35.48431	modern-seat	左传	651
+MR-043	jiana	jin	绛	鞌	卫	1	115.04363,35.75641	modern-seat	左传	651
+MR-043	jiana	jin	绛	鞌		2	116.99722,36.66833	battle-center	左传	651
+MR-044	jieting	shu	汉中	街亭	汉中	0	107.02214,33.07507	modern-seat	三国志	445
+MR-044	jieting	shu	汉中	街亭	祁山	1		unresolved	三国志	445
+MR-044	jieting	shu	汉中	街亭		2	105.97337,35.00093	battle-center	三国志	445
+MR-045	jiluoshan	han	朔方	稽落山	朔方	0		unresolved	后汉书	877
+MR-045	jiluoshan	han	朔方	稽落山	塞外	1		unresolved	后汉书	877
+MR-045	jiluoshan	han	朔方	稽落山		2	102.65000,47.45000	battle-center	后汉书	877
+MR-046	jingxing	han	晋阳	邯郸	晋阳	0	112.53458,37.86697	modern-seat	史记	501
+MR-046	jingxing	han	晋阳	邯郸	井陉口	1	114.08333,37.98333	modern-seat	史记	501
+MR-046	jingxing	han	晋阳	邯郸		2	114.08333,37.98333	battle-center	史记	501
+MR-047	julu	chu	彭城	巨鹿	彭城	0	117.15707,34.18045	modern-seat	史记	523
+MR-047	julu	chu	彭城	巨鹿	漳水	1	114.56667,36.25000	modern-seat	史记	523
+MR-047	julu	chu	彭城	巨鹿		2	115.03000,37.22000	battle-center	史记	523
+MR-048	junjishan	han	居延	浚稽山	居延	0		unresolved	汉书	963
+MR-048	junjishan	han	居延	浚稽山	遮虏障	1		unresolved	汉书	963
+MR-048	junjishan	han	居延	浚稽山		2	96.60000,45.45000	battle-center	汉书	963
+MR-049	kunyang	gengshi	郾	昆阳	郾	0	114.03261,33.57424	modern-seat	后汉书	145
+MR-049	kunyang	gengshi	郾	昆阳	定陵	1	113.69130,33.56166	modern-seat	后汉书	145
+MR-049	kunyang	gengshi	郾	昆阳		2	113.36472,33.54724	battle-center	后汉书	145
+MR-050	mling	qi	临淄	马陵	临淄	0	118.06333,36.79056	modern-seat	史记	458
+MR-050	mling	qi	临淄	马陵	外黄	1	115.16904,34.68746	modern-seat	史记	458
+MR-050	mling	qi	临淄	马陵		2	115.67000,35.98000	battle-center	史记	458
+MR-051	mobei	han	定襄	漠北	定襄	0	113.00191,38.52454	modern-seat	史记	4964
+MR-051	mobei	han	定襄	漠北	大漠	1		unresolved	史记	4964
+MR-051	mobei	han	定襄	漠北		2	105.00000,47.50000	battle-center	史记	4964
+MR-052	muye	zhou	丰镐	牧野	丰镐	0	108.92861,34.25833	modern-seat	尚书	289
+MR-052	muye	zhou	丰镐	牧野	孟津	1	112.75000,34.91667	modern-seat	尚书	289
+MR-052	muye	zhou	丰镐	牧野		2	113.90000,35.30000	battle-center	尚书	289
+MR-053	nanjun	wu	赤壁	江陵	赤壁	0	113.95535,29.76744	modern-seat	三国志	318
+MR-053	nanjun	wu	赤壁	江陵	公安	1	112.16599,29.93288	modern-seat	三国志	318
+MR-053	nanjun	wu	赤壁	江陵		2	112.50683,30.00407	battle-center	三国志	318
+MR-054	pengcheng	chu	城阳	彭城	城阳	0		unresolved	史记	523
+MR-054	pengcheng	chu	城阳	彭城	砀	1		unresolved	史记	523
+MR-054	pengcheng	chu	城阳	彭城		2	117.15707,34.18045	battle-center	史记	523
+MR-055	poyang	ming	应天	康郎山	应天	0	118.77778,32.06167	modern-seat	明史	19
+MR-055	poyang	ming	应天	康郎山	湖口	1	116.30677,29.71086	modern-seat	明史	19
+MR-055	poyang	ming	应天	康郎山		2	116.30000,29.10000	battle-center	明史	19
+MR-056	qigouguan	song	开封	岐沟关	开封	0	114.32907,34.80147	modern-seat	宋史	36
+MR-056	qigouguan	song	开封	岐沟关	涿州	1	115.98333,39.48333	modern-seat	宋史	36
+MR-056	qigouguan	song	开封	岐沟关		2	115.98333,39.48333	battle-center	宋史	36
+MR-057	ruxu	wei	合肥	濡须	合肥	0	117.28083,31.86389	modern-seat	三国志	323
+MR-057	ruxu	wei	合肥	濡须	巢湖	1	117.83230,31.43130	modern-seat	三国志	323
+MR-057	ruxu	wei	合肥	濡须		2	117.83230,31.43130	battle-center	三国志	323
+MR-058	saerhu	jin	赫图阿拉	尚间崖	赫图阿拉	0		unresolved	明史	17097
+MR-058	saerhu	jin	赫图阿拉	尚间崖	萨尔浒	1	124.74528,41.80194	modern-seat	明史	17097
+MR-058	saerhu	jin	赫图阿拉	尚间崖		2	123.90639,41.88250	battle-center	明史	17097
+MR-059	shayuan	westwei	长安	沙苑	长安	0	108.92861,34.25833	modern-seat	周书	153
+MR-059	shayuan	westwei	长安	沙苑	渭水	1		unresolved	周书	153
+MR-059	shayuan	westwei	长安	沙苑		2	110.02000,34.80000	battle-center	周书	153
+MR-060	shuiyuan	tang	长安	浅水原	长安	0	108.92861,34.25833	modern-seat	旧唐书	235
+MR-060	shuiyuan	tang	长安	浅水原	豳州	1	108.81506,34.34634	modern-seat	旧唐书	235
+MR-060	shuiyuan	tang	长安	浅水原		2	107.82130,35.16967	battle-center	旧唐书	235
+MR-061	suyang	tang	雍丘	宁陵	雍丘	0	114.76507,34.50847	modern-seat	旧唐书	657
+MR-061	suyang	tang	雍丘	宁陵	睢阳	1	115.65613,34.41430	modern-seat	旧唐书	657
+MR-061	suyang	tang	雍丘	宁陵		2	115.65000,34.41000	battle-center	旧唐书	657
+MR-062	talusi	tang	安西	怛罗斯	安西	0	80.38550,41.18418	modern-seat	旧唐书	332
+MR-062	talusi	tang	安西	怛罗斯	碎叶	1		unresolved	旧唐书	332
+MR-062	talusi	tang	安西	怛罗斯		2	71.36100,42.90800	battle-center	旧唐书	332
+MR-063	tongguan	tang	长安	潼关	长安	0	108.92861,34.25833	modern-seat	旧唐书	225
+MR-063	tongguan	tang	长安	潼关	华阴	1	110.04278,34.49694	modern-seat	旧唐书	225
+MR-063	tongguan	tang	长安	潼关		2	110.26361,34.48639	battle-center	旧唐书	225
+MR-064	yiling	shu	白帝	夷陵	白帝	0	106.52422,29.51169	modern-seat	三国志	394
+MR-064	yiling	shu	白帝	夷陵	巫峡	1	110.69763,30.91876	modern-seat	三国志	394
+MR-064	yiling	shu	白帝	夷陵		2	111.42310,30.53598	battle-center	三国志	394
+MR-065	yique	qin	咸阳	伊阙	咸阳	0	108.71816,34.34634	modern-seat	史记	367
+MR-065	yique	qin	咸阳	伊阙	宜阳	1	112.03333,34.48333	modern-seat	史记	367
+MR-065	yique	qin	咸阳	伊阙		2	112.46280,34.54328	battle-center	史记	367
+MR-066	yancheng	song	襄阳	郾城	襄阳	0	112.14479,32.04220	modern-seat	宋史	747
+MR-066	yancheng	song	襄阳	郾城	颍昌	1	113.83211,34.04729	modern-seat	宋史	747
+MR-066	yancheng	song	襄阳	郾城		2	113.95861,33.65812	battle-center	宋史	747
+MR-067	zhongli	liang	建康	钟离	建康	0	118.77778,32.06167	modern-seat	梁书	155
+MR-067	zhongli	liang	建康	钟离	邵阳洲	1	117.60710,32.77770	modern-seat	梁书	155
+MR-067	zhongli	liang	建康	钟离		2	117.60710,32.77770	battle-center	梁书	155
+MR-068	weishui	han	历下	潍水	历下	0	116.99722,36.66833	modern-seat	史记	2736
+MR-068	weishui	han	历下	潍水	高密	1	119.68222,36.35583	modern-seat	史记	2736
+MR-068	weishui	han	历下	潍水		2	119.54230,36.18208	battle-center	史记	2736
