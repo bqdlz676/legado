@@ -36,6 +36,7 @@ import csv
 import glob
 import hashlib
 import json
+import math
 import os
 import re
 import sys
@@ -45,9 +46,19 @@ CAMPAIGN_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "map", "c
 ANCIENT_TSV = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "map", "ancient",
                            "ancient_places.tsv")
 MODERN_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "map", "modern")
+WATER_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "map", "water")
 BOOKS_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "books")
 ROUTES_TSV = os.path.join(CAMPAIGN_DIR, "routes.tsv")
 UNRES_TSV = os.path.join(CAMPAIGN_DIR, "route_unresolved.tsv")
+
+# 域外战役语料不在 BOOK_FILE 公版书目内，回源锚改取战役档自身文本（标题/context/
+# centerName/srcNote），line 固定记 1；不联网、不改战役 JSON，只读其文本做锚点核对。
+SPECIAL_BOOK = "__campaign__"
+# 里程自算口径：沿用全仓库 1 古里 = 0.42 km（与 backfill-campaign-coords 同口径）。
+LI_KM = 0.42
+# 方位角 → 经纬度分量（北正南负、东正西负）。
+_DIR_VEC = {"北": (0, 1), "南": (0, -1), "东": (1, 0), "西": (-1, 0),
+            "东北": (1, 1), "西北": (-1, 1), "东南": (1, -1), "西南": (-1, -1)}
 
 # 语料书名 → 语料文件（与 build-campaigns.BOOK_FILE 同口径，只读复用）。
 BOOK_FILE = {
@@ -75,6 +86,27 @@ ANCIENT_ALIAS = {
     "大梁": "开封", "汴梁": "开封", "邺": "临漳", "姑臧": "武威",
     "凉州": "武威", "狄道": "临洮", "临菑": "淄博", "白帝": "奉节",
     "上党": "长治", "蓟城": "北京", "幽州": "北京", "雒阳": "洛阳",
+    # 新增路线补录别名：出师地/途经州郡 → 今地治所概位。
+    "咸阳": "咸阳", "洛阳": "洛阳", "许昌": "许昌", "郑州": "郑州",
+    "荥阳": "荥阳", "濮阳": "濮阳", "寿春": "寿县", "合肥": "合肥",
+    "广陵": "扬州", "江陵": "江陵", "汉中": "汉中", "成都": "成都",
+    "太原": "太原", "大同": "大同", "保定": "保定", "北京": "北京",
+    "南阳": "南阳", "叶县": "叶县", "信阳": "信阳", "柘城": "柘城",
+    "新郑": "新郑", "禹州": "禹州", "太康": "太康", "商於": "商洛",
+    "宿州": "宿州", "徐州": "徐州", "孟州": "孟州", "尉氏": "尉氏",
+    "邯郸": "邯郸", "临漳": "临漳", "清河": "清河", "巨野": "巨野",
+    "富平": "富平", "沈阳": "沈阳", "辽阳": "辽阳", "苏州": "苏州",
+    "马鞍山": "马鞍山", "陇县": "陇县", "长治": "长治", "庆州": "庆阳",
+    "洪洞": "洪洞", "塔山": "葫芦岛", "当涂": "当涂", "义乌": "义乌",
+    "宁海": "宁海", "临洮": "临洮", "宣化": "宣化", "怀来": "怀来",
+    "舒城": "舒城", "徽县": "徽县", "房县": "房县", "鲁山": "鲁山",
+    "武安": "武安", "潮州": "潮州", "定襄": "定襄", "新绛": "新绛",
+    "漯河": "漯河", "涿鹿": "涿鹿", "开封": "开封", "郾城": "漯河",
+    # 三源补录救援别名：古地名 → 今地全名次级治所（CN 分片直名命中）。
+    "居延": "额济纳旗", "赫图阿拉": "新宾满族自治县", "砀": "砀山县",
+    "朔方": "灵武市", "居庸关": "昌平区", "宣府": "宣化区",
+    "野狐岭": "万全区", "崖山": "新会区", "西河": "离石区",
+    "城阳": "莒县", "金山": "镇江市", "嬴": "莱芜区",
 }
 
 SUFFIX = ("市", "县", "郡", "州", "府", "路", "军", "监", "邑", "城")
@@ -102,6 +134,7 @@ def normalize_book(raw: str) -> str:
 # ---------------------------------------------------------------------------
 ROUTES: list[dict] = [
     {"slug": "baideng", "side": "han", "book": "史记", "anchor": "白登",
+     "retreat": 2,
      "points": [("晋阳", "太原"), ("平城", "大同"), ("白登", "")]},
     {"slug": "baima", "side": "cao", "book": "三国志", "anchor": "白马",
      "points": [("许都", "许昌"), ("延津", "延津"), ("白马", "")]},
@@ -180,6 +213,7 @@ ROUTES: list[dict] = [
     {"slug": "hongdu", "side": "zhu", "book": "明史", "anchor": "洪都",
      "points": [("应天", "南京"), ("安庆", "安庆"), ("洪都", "南昌")]},
     {"slug": "huangtiandang", "side": "song", "book": "宋史", "anchor": "黄天荡",
+     "retreat": 2,
      "points": [("镇江", "镇江"), ("金山", ""), ("黄天荡", "")]},
     {"slug": "hulao", "side": "tang", "book": "旧唐书", "anchor": "虎牢",
      "points": [("洛阳", "洛阳"), ("巩县", "巩义"), ("虎牢", "荥阳")]},
@@ -237,6 +271,188 @@ ROUTES: list[dict] = [
      "points": [("建康", "南京"), ("邵阳洲", "凤阳"), ("钟离", "")]},
     {"slug": "weishui", "side": "han", "book": "史记", "anchor": "潍水",
      "points": [("历下", "济南"), ("高密", "高密"), ("潍水", "")]},
+
+    # ------------------------------------------------------------------
+    # 补录一：已归势力战役（70 场）。points 出师 → 途经 → 战场；别名仅查坐标。
+    # ------------------------------------------------------------------
+    {"slug": "beijing", "side": "ming", "book": "明史", "anchor": "北京",
+     "points": [("大同", "大同"), ("居庸关", ""), ("北京", "北京")]},
+    {"slug": "caizhou", "side": "alliance", "book": "宋史", "anchor": "蔡州",
+     "points": [("襄阳", "襄阳"), ("信阳", "信阳"), ("蔡州", "汝南")]},
+    {"slug": "changshe", "side": "han", "book": "后汉书", "anchor": "长社",
+     "points": [("阳翟", "禹州"), ("颍川", "禹州"), ("长社", "长葛")]},
+    {"slug": "chenxia", "side": "han", "book": "史记", "anchor": "陈下",
+     "points": [("荥阳", "荥阳"), ("阳夏", "太康"), ("陈下", "淮阳")]},
+    {"slug": "danyang", "side": "qin", "book": "史记", "anchor": "丹阳",
+     "points": [("蓝田", "蓝田"), ("商於", "商洛"), ("丹阳", "淅川")]},
+    {"slug": "fengtian", "side": "tang", "book": "旧唐书", "anchor": "奉天",
+     "points": [("长安", "西安"), ("咸阳", "咸阳"), ("奉天", "乾县")]},
+    {"slug": "fuling", "side": "jin", "book": "宋史", "anchor": "符离",
+     "points": [("徐州", "徐州"), ("宿州", "宿州"), ("符离", "宿州")]},
+    {"slug": "guangzong", "side": "han", "book": "后汉书", "anchor": "广宗",
+     "points": [("颍川", "禹州"), ("东郡", "濮阳"), ("广宗", "威县")]},
+    {"slug": "hefeixincheng", "side": "wei", "book": "三国志", "anchor": "合肥新城",
+     "points": [("寿春", "寿县"), ("合肥", "合肥"), ("合肥新城", "合肥")]},
+    {"slug": "henandi", "side": "han", "book": "史记", "anchor": "河南地",
+     "points": [("云中", "托克托"), ("阳山", ""), ("河南地", "河套")]},
+    {"slug": "heqiao", "side": "dongwei", "book": "周书", "anchor": "河桥",
+     "points": [("晋阳", "太原"), ("河阳", "孟州"), ("河桥", "孟州")]},
+    {"slug": "hongshui", "side": "chu", "book": "左传", "anchor": "泓水",
+     "points": [("郢", "荆州"), ("柘城", "柘城"), ("泓水", "柘城")]},
+    {"slug": "huayang", "side": "qin", "book": "史记", "anchor": "华阳",
+     "points": [("咸阳", "咸阳"), ("新郑", "新郑"), ("华阳", "郑州")]},
+    {"slug": "hulubei", "side": "jin", "book": "旧五代史", "anchor": "胡柳陂",
+     "points": [("太原", "太原"), ("濮阳", "濮阳"), ("胡柳陂", "鄄城")]},
+    {"slug": "jieqiao", "side": "yuanshao", "book": "三国志", "anchor": "界桥",
+     "points": [("邺城", "临漳"), ("清河", "清河"), ("界桥", "威县")]},
+    {"slug": "jimo", "side": "qi", "book": "史记", "anchor": "即墨",
+     "points": [("莒", "莒县"), ("安平", ""), ("即墨", "平度")]},
+    {"slug": "jinzhai", "side": "jin", "book": "旧五代史", "anchor": "潞州",
+     "points": [("太原", "太原"), ("潞州", "长治"), ("夹寨", "长治")]},
+    {"slug": "jixia", "side": "han", "book": "史记", "anchor": "历下",
+     "points": [("荥阳", "荥阳"), ("巨野", "巨野"), ("历下", "济南")]},
+    {"slug": "lantian", "side": "qin", "book": "史记", "anchor": "蓝田",
+     "points": [("咸阳", "咸阳"), ("灞上", "西安"), ("蓝田", "蓝田")]},
+    {"slug": "liangtianpi", "side": "tang", "book": "新唐书", "anchor": "梁田",
+     "points": [("华阴", "华阴"), ("渭北", "富平"), ("梁田", "华阴")]},
+    {"slug": "liaoshen", "side": "houjin", "book": "明史", "anchor": "沈阳",
+     "points": [("赫图阿拉", "新宾"), ("沈阳", "沈阳"), ("辽阳", "辽阳")]},
+    {"slug": "lize", "side": "yue", "book": "左传", "anchor": "笠泽",
+     "points": [("会稽", "绍兴"), ("吴都", "苏州"), ("笠泽", "苏州")]},
+    {"slug": "longwan", "side": "zhu", "book": "明史", "anchor": "龙湾",
+     "points": [("应天", "南京"), ("采石", "马鞍山"), ("龙湾", "南京")]},
+    {"slug": "lueyang", "side": "han", "book": "后汉书", "anchor": "略阳",
+     "points": [("长安", "西安"), ("陇县", "陇县"), ("略阳", "秦安")]},
+    {"slug": "lukuan", "side": "qianqin", "book": "晋书", "anchor": "潞川",
+     "points": [("长安", "西安"), ("上党", "长治"), ("潞川", "潞城")]},
+    {"slug": "luoshui", "side": "tang", "book": "旧唐书", "anchor": "洺水",
+     "points": [("并州", "太原"), ("洺州", "邯郸"), ("洺水", "曲周")]},
+    {"slug": "mangshan", "side": "dongwei", "book": "北史", "anchor": "邙山",
+     "points": [("晋阳", "太原"), ("河桥", "孟州"), ("邙山", "洛阳")]},
+    {"slug": "mayiyi", "side": "han", "book": "史记", "anchor": "马邑",
+     "retreat": 2,
+     "points": [("长安", "西安"), ("雁门", "代县"), ("马邑", "朔州")]},
+    {"slug": "mie_shu", "side": "wei", "book": "三国志", "anchor": "成都",
+     "points": [("长安", "西安"), ("汉中", "汉中"), ("成都", "成都")]},
+    {"slug": "miechen", "side": "sui", "book": "隋书", "anchor": "建康",
+     "points": [("寿春", "寿县"), ("横江", "和县"), ("建康", "南京")]},
+    {"slug": "miewu", "side": "jin", "book": "晋书", "anchor": "建业",
+     "points": [("成都", "成都"), ("江陵", "江陵"), ("建业", "南京")]},
+    {"slug": "mingtiao", "side": "shangtang", "book": "史记", "anchor": "鸣条",
+     "points": [("亳", "商丘"), ("安邑", "运城"), ("鸣条", "运城")]},
+    {"slug": "ningyuan", "side": "ming", "book": "明史", "anchor": "宁远",
+     "points": [("山海关", "秦皇岛"), ("前屯", "绥中"), ("宁远", "兴城")]},
+    {"slug": "pingjiang", "side": "zhu", "book": "明史", "anchor": "平江",
+     "points": [("应天", "南京"), ("湖州", "湖州"), ("平江", "苏州")]},
+    {"slug": "quyue", "side": "jin", "book": "宋书", "anchor": "却月阵",
+     "points": [("彭城", "徐州"), ("河津", "河津"), ("却月阵", "孟津")]},
+    {"slug": "sanchuankou", "side": "xia", "book": "宋史", "anchor": "三川口",
+     "points": [("庆州", "庆阳"), ("延州", "延安"), ("三川口", "延安")]},
+    {"slug": "sanfengshan", "side": "meng", "book": "金史", "anchor": "三峰山",
+     "points": [("榆林", "榆林"), ("钧州", "禹州"), ("三峰山", "禹州")]},
+    {"slug": "sanjia", "side": "zhao", "book": "史记", "anchor": "晋阳",
+     "points": [("绛", "侯马"), ("赵城", "洪洞"), ("晋阳", "太原")]},
+    {"slug": "shiting", "side": "wu", "book": "三国志", "anchor": "石亭",
+     "points": [("建业", "南京"), ("皖城", "潜山"), ("石亭", "潜山")]},
+    {"slug": "shiyuan", "side": "shun", "book": "明史", "anchor": "柿园",
+     "points": [("潼关", "潼关"), ("郏县", "郏县"), ("柿园", "郏县")]},
+    {"slug": "shouchun", "side": "wei", "book": "三国志", "anchor": "寿春",
+     "points": [("许昌", "许昌"), ("颍川", "禹州"), ("寿春", "寿县")]},
+    {"slug": "songjin", "side": "qing", "book": "明史", "anchor": "松山",
+     "points": [("沈阳", "沈阳"), ("塔山", "葫芦岛"), ("松山", "凌海")]},
+    {"slug": "sujun", "side": "jin", "book": "晋书", "anchor": "建康",
+     "points": [("广陵", "扬州"), ("姑孰", "当涂"), ("建康", "南京")]},
+    {"slug": "taiyuan_ming", "side": "ming", "book": "明史", "anchor": "太原",
+     "points": [("北平", "北京"), ("保定", "保定"), ("太原", "太原")]},
+    {"slug": "taizhou_ming", "side": "ming", "book": "明史", "anchor": "台州",
+     "points": [("义乌", "义乌"), ("宁海", "宁海"), ("台州", "临海")]},
+    {"slug": "taoxi", "side": "shu", "book": "三国志", "anchor": "洮西",
+     "points": [("汉中", "汉中"), ("狄道", "临洮"), ("洮西", "临洮")]},
+    {"slug": "tumubao", "side": "oyrad", "book": "明史", "anchor": "土木堡",
+     "points": [("宣府", "宣化"), ("怀来", "怀来"), ("土木堡", "怀来")]},
+    {"slug": "wancheng", "side": "zhangxiu", "book": "三国志", "anchor": "宛城",
+     "points": [("许昌", "许昌"), ("叶县", "叶县"), ("宛城", "南阳")]},
+    {"slug": "wancheng_wan", "side": "wu", "book": "三国志", "anchor": "皖城",
+     "points": [("建业", "南京"), ("舒城", "舒城"), ("皖城", "潜山")]},
+    {"slug": "xiangyang", "side": "yuan", "book": "宋史", "anchor": "襄阳",
+     "points": [("江陵", "江陵"), ("樊城", "襄阳"), ("襄阳", "襄阳")]},
+    {"slug": "xianrenguan", "side": "song", "book": "宋史", "anchor": "仙人关",
+     "points": [("汉中", "汉中"), ("河池", "徽县"), ("仙人关", "徽县")]},
+    {"slug": "xiao", "side": "jin", "book": "左传", "anchor": "崤",
+     "points": [("绛", "侯马"), ("崤山", "三门峡"), ("崤", "三门峡")]},
+    {"slug": "xiaoyaojin", "side": "wei", "book": "三国志", "anchor": "逍遥津",
+     "points": [("寿春", "寿县"), ("合肥", "合肥"), ("逍遥津", "合肥")]},
+    {"slug": "xiling", "side": "wu", "book": "三国志", "anchor": "西陵",
+     "points": [("建业", "南京"), ("夷陵", "宜昌"), ("西陵", "宜昌")]},
+    {"slug": "xincheng", "side": "wei", "book": "晋书", "anchor": "新城",
+     "points": [("宛城", "南阳"), ("房陵", "房县"), ("新城", "房县")]},
+    {"slug": "xiuyu", "side": "qin", "book": "史记", "anchor": "修鱼",
+     "points": [("咸阳", "咸阳"), ("洛阳", "洛阳"), ("修鱼", "原阳")]},
+    {"slug": "xuge", "side": "zheng", "book": "左传", "anchor": "繻葛",
+     "points": [("郑", "新郑"), ("长葛", "长葛"), ("繻葛", "长葛")]},
+    {"slug": "yangren", "side": "sunjian", "book": "三国志", "anchor": "阳人",
+     "points": [("鲁阳", "鲁山"), ("梁县", "汝州"), ("阳人", "汝州")]},
+    {"slug": "yanjin", "side": "cao", "book": "三国志", "anchor": "延津",
+     "points": [("白马", "滑县"), ("延津", "延津"), ("延津", "延津")]},
+    {"slug": "yanling", "side": "jin", "book": "左传", "anchor": "鄢陵",
+     "points": [("绛", "侯马"), ("鄢陵", "鄢陵"), ("鄢陵", "鄢陵")]},
+    {"slug": "yanmen", "side": "sui", "book": "隋书", "anchor": "雁门",
+     "points": [("洛阳", "洛阳"), ("雁门", "代县"), ("雁门", "代县")]},
+    {"slug": "yanyu", "side": "zhao", "book": "史记", "anchor": "阏与",
+     "points": [("邯郸", "邯郸"), ("武安", "武安"), ("阏与", "和顺")]},
+    {"slug": "yashan", "side": "yuan", "book": "宋史", "anchor": "崖山",
+     "points": [("潮州", "潮州"), ("崖山", "新会"), ("崖山", "新会")]},
+    {"slug": "yehuling", "side": "meng", "book": "金史", "anchor": "野狐岭",
+     "points": [("临潢", "巴林左旗"), ("野狐岭", "万全"), ("野狐岭", "万全")]},
+    {"slug": "yijing", "side": "yuanshao", "book": "三国志", "anchor": "易京",
+     "points": [("邺城", "临漳"), ("易京", "雄县"), ("易京", "雄县")]},
+    {"slug": "yinshan", "side": "tang", "book": "旧唐书", "anchor": "阴山",
+     "points": [("定襄", "定襄"), ("阴山", "阴山"), ("阴山", "阴山")]},
+    {"slug": "yubi", "side": "xiwei", "book": "北史", "anchor": "玉壁",
+     "points": [("长安", "西安"), ("绛州", "新绛"), ("玉壁", "稷山")]},
+    {"slug": "zhaogao", "side": "song", "book": "宋史", "anchor": "柘皋",
+     "points": [("庐州", "合肥"), ("柘皋", "巢湖"), ("柘皋", "巢湖")]},
+    {"slug": "zhuolu", "side": "huangdi", "book": "史记", "anchor": "涿鹿",
+     "points": [("阪泉", "涿鹿"), ("涿鹿", "涿鹿"), ("涿鹿", "涿鹿")]},
+    {"slug": "zhuxianzhen", "side": "song", "book": "宋史", "anchor": "朱仙镇",
+     "retreat": 2,
+     "points": [("郾城", "漯河"), ("朱仙镇", "开封"), ("朱仙镇", "开封")]},
+
+    # ------------------------------------------------------------------
+    # 补录二：域外战役（16 场；4 场半岛载于中文正史，12 场取战役档文本为锚）。
+    # ------------------------------------------------------------------
+    {"slug": "baijiangkou", "side": "tang", "book": "旧唐书", "anchor": "白江口",
+     "points": [("金城", "庆州"), ("熊津", ""), ("白江口", "首尔")]},
+    {"slug": "bitiguan", "side": "ri", "book": "明史", "anchor": "碧蹄馆",
+     "points": [("平壤", "平壤"), ("汉城", "首尔"), ("碧蹄馆", "首尔")]},
+    {"slug": "pingrang", "side": "ming", "book": "明史", "anchor": "平壤",
+     "points": [("义州", "义州"), ("平壤", "平壤"), ("平壤", "平壤")]},
+    {"slug": "sashui", "side": "gaogouli", "book": "隋书", "anchor": "萨水",
+     "points": [("鸭绿水", ""), ("萨水", "平壤"), ("萨水", "平壤")]},
+    {"slug": "actium", "side": "octavian", "book": SPECIAL_BOOK, "anchor": "亚克兴角",
+     "points": [("罗马", "罗马"), ("科孚", ""), ("亚克兴角", "")]},
+    {"slug": "gaugamela", "side": "macedon", "book": SPECIAL_BOOK, "anchor": "高加米拉",
+     "points": [("马其顿", ""), ("巴比伦", "巴比伦"), ("高加米拉", "")]},
+    {"slug": "hastings", "side": "norman", "book": SPECIAL_BOOK, "anchor": "森拉克山",
+     "points": [("诺曼底", ""), ("森拉克山", ""), ("森拉克山", "")]},
+    {"slug": "hattin", "side": "ayyubid", "book": SPECIAL_BOOK, "anchor": "哈丁角",
+     "points": [("大马士革", ""), ("提比里亚", ""), ("哈丁角", "")]},
+    {"slug": "manzikert", "side": "seljuk", "book": SPECIAL_BOOK, "anchor": "曼齐克特",
+     "points": [("君士坦丁堡", "伊斯坦布尔"), ("曼齐克特", ""), ("曼齐克特", "")]},
+    {"slug": "marathon", "side": "athens", "book": SPECIAL_BOOK, "anchor": "马拉松平原",
+     "points": [("雅典", "雅典"), ("马拉松平原", ""), ("马拉松平原", "")]},
+    {"slug": "plataea", "side": "greek", "book": SPECIAL_BOOK, "anchor": "普拉提亚",
+     "points": [("雅典", "雅典"), ("普拉提亚", "普拉提亚"), ("普拉提亚", "")]},
+    {"slug": "salamis", "side": "greece", "book": SPECIAL_BOOK, "anchor": "萨拉米斯岛",
+     "points": [("雅典", "雅典"), ("萨拉米斯岛", ""), ("萨拉米斯岛", "")]},
+    {"slug": "teutoburg", "side": "germanic", "book": SPECIAL_BOOK, "anchor": "条顿堡森林",
+     "points": [("莱茵河", ""), ("条顿堡森林", ""), ("条顿堡森林", "")]},
+    {"slug": "thermopylae", "side": "greece", "book": SPECIAL_BOOK, "anchor": "温泉关",
+     "points": [("斯巴达", "斯巴达"), ("温泉关", "温泉关"), ("温泉关", "")]},
+    {"slug": "waterloo", "side": "allied", "book": SPECIAL_BOOK, "anchor": "滑铁卢",
+     "points": [("布鲁塞尔", ""), ("滑铁卢", "滑铁卢"), ("滑铁卢", "")]},
+    {"slug": "zama", "side": "rome", "book": SPECIAL_BOOK, "anchor": "扎马",
+     "points": [("迦太基", "迦太基"), ("扎马", "扎马"), ("扎马", "")]},
 ]
 
 
@@ -245,18 +461,85 @@ ROUTES: list[dict] = [
 # ---------------------------------------------------------------------------
 
 def load_campaigns() -> dict[str, dict]:
-    """战役 JSON：slug → center / centerName / sides。"""
+    """战役 JSON：slug → center / centerName / sides / era / 回源文本。"""
     out: dict[str, dict] = {}
     for path in glob.glob(os.path.join(CAMPAIGN_DIR, "*.json")):
         with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
         focus = doc.get("terrainFocus") or {}
+        notes = " ".join(a.get("srcNote", "") for a in doc.get("armies", []))
+        anchor_text = " ".join([doc.get("title", ""), doc.get("context", ""),
+                                focus.get("centerName", ""), notes])
         out[doc["id"]] = {
             "center": focus.get("center"),
             "centerName": focus.get("centerName") or "",
             "sides": [s.get("id") for s in doc.get("sides", [])],
+            "era": doc.get("era", "") or "",
+            "anchor_text": anchor_text,
         }
     return out
+
+
+def load_water() -> dict[str, str]:
+    """水系底表：水名（《水经注》河名/古名/今名 + 主流江河与别名）→ 干流河名。
+
+    只读 map/water/，不回写；跨河判定按名匹配，几何相交另由河流线图层 proximity 判定。
+    今名若为津渡/峡（如孟津、巫峡），回挂到所属干流河名，津渡名单列 ferry。
+    """
+    water: dict[str, str] = {}
+    sjz = os.path.join(WATER_DIR, "shuijingzhu.tsv")
+    if os.path.exists(sjz):
+        with open(sjz, encoding="utf-8") as fh:
+            for row in csv.DictReader(fh, delimiter="\t"):
+                river = (row.get("river") or row.get("# river") or "").strip()
+                anc = (row.get("ancientName") or "").strip()
+                mod = (row.get("modernName") or "").strip()
+                canonical = river or mod or anc
+                for v in (river, anc):
+                    if v:
+                        water.setdefault(v, canonical)
+                if mod:
+                    water.setdefault(mod, canonical)
+    major = os.path.join(WATER_DIR, "major_rivers.tsv")
+    if os.path.exists(major):
+        with open(major, encoding="utf-8") as fh:
+            for row in csv.DictReader(fh, delimiter="\t"):
+                name = (row.get("# name") or row.get("name") or "").strip()
+                if name:
+                    water.setdefault(name, name)
+                for tok in (row.get("neTokens") or "").split(";"):
+                    tok = tok.strip()
+                    if tok:
+                        water.setdefault(tok, name)
+    return water
+
+
+def load_ferries(ancient: dict[str, list[dict]]) -> dict[str, str]:
+    """渡口索引：古表中类型为渡/津的点 → 渡口名；按水名邻接回挂。"""
+    ferries: dict[str, str] = {}
+    for rows in ancient.values():
+        for row in rows:
+            kind = row.get("类型", "")
+            if ("渡" in kind or "津" in kind) and row.get("place"):
+                for adj in (row.get("邻接") or "",):
+                    if adj:
+                        ferries.setdefault(adj, row["place"])
+    return ferries
+
+
+def load_major_lines() -> list[tuple[str, list[list[float]]]]:
+    """主流江河 LineString（z3-6），供跨河点几何相交 proximity 判定。"""
+    lines: list[tuple[str, list[list[float]]]] = []
+    geo = os.path.join(WATER_DIR, "rivers_z3-6.json")
+    if not os.path.exists(geo):
+        return lines
+    with open(geo, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    for feat in doc.get("features", []):
+        geom = feat.get("geometry") or {}
+        if geom.get("type") == "LineString":
+            lines.append((feat.get("name", ""), geom["coordinates"]))
+    return lines
 
 
 def load_evidence() -> dict[str, tuple[list[float], str]]:
@@ -357,8 +640,19 @@ def book_lines(book: str) -> list[str] | None:
     return _BOOK_CACHE[fn]
 
 
-def locate_anchor(book: str, anchor: str, labels: list[str]) -> tuple[int, str]:
-    """回源锚定位：返回 (line 1 起, 命中词)；未命中返回 (0, "")。"""
+def locate_anchor(book: str, anchor: str, labels: list[str],
+                   campaign: dict | None = None) -> tuple[int, str]:
+    """回源锚定位：返回 (line 1 起, 命中词)；未命中返回 (0, "")。
+
+    SPECIAL_BOOK 不取公版语料行，改在战役档标题/context/centerName/srcNote 文本内
+    核对（域外战役无对应正史底本），line 固定 1。
+    """
+    if book == SPECIAL_BOOK:
+        text = (campaign or {}).get("anchor_text", "")
+        for token in [anchor] + labels:
+            if token and token in text:
+                return 1, token
+        return 0, ""
     lines = book_lines(book)
     if lines is None:
         return 0, ""
@@ -376,12 +670,46 @@ def locate_anchor(book: str, anchor: str, labels: list[str]) -> tuple[int, str]:
 # ---------------------------------------------------------------------------
 
 def _modern_hit(index: dict[str, list[dict]], label: str, alias: str) -> dict | None:
-    for key in (label, alias, base_name(label), base_name(alias)):
+    # 全局古地名别名表兜底：点级 alias 优先，其次 ANCIENT_ALIAS 古名→今地治所。
+    global_alias = ANCIENT_ALIAS.get(label) or ANCIENT_ALIAS.get(alias) or ""
+    for key in (label, alias, base_name(label), base_name(alias), global_alias):
         if not key:
             continue
         cands = index.get(key)
         if cands:
             return cands[0]
+    return None
+
+
+def _mile_offset(anchor: list[float], direction: str, li: str) -> list[float] | None:
+    """按古表方位 + 里程里数自算偏移：1 古里 = 0.42 km；返回 WGS 坐标或 None。"""
+    if not anchor or direction not in _DIR_VEC or not li:
+        return None
+    try:
+        li_n = float(li)
+    except ValueError:
+        return None
+    if li_n <= 0:
+        return None
+    km = li_n * LI_KM
+    dx, dy = _DIR_VEC[direction]
+    lat = anchor[1] + dy * km / 111.0
+    lng = anchor[0] + dx * km / (111.0 * math.cos(math.radians(anchor[1])))
+    return [round(lng, 5), round(lat, 5)]
+
+
+def _ancient_anchor(rows: list[dict], modern: dict) -> dict | None:
+    """古表行 → 上级政区今地基准点；带里程方位时在基准点上做方位偏移。"""
+    for row in rows:
+        up = row.get("上级", "")
+        if not up:
+            continue
+        up_hit = _modern_hit(modern, up, "")
+        if not up_hit:
+            continue
+        coord = _mile_offset(list(up_hit["coord"]), row.get("方位", ""),
+                             row.get("里程里", "")) or list(up_hit["coord"])
+        return {"coord": coord, "method": "ancient-anchor", "reason": ""}
     return None
 
 
@@ -400,7 +728,7 @@ def resolve_point(label: str, alias: str, role: str, slug: str,
         return {"coord": None, "method": "unresolved",
                 "reason": "battle-center-missing"}
 
-    # ②③ 现代分片 / 世界地名直名命中（强制不采现代坐标的点直接跳级）。
+    # ② 现代分片 / 世界地名直名命中（强制不采现代坐标的点直接跳级）。
     if not force_no_modern:
         hit = _modern_hit(modern, label, alias)
         if hit:
@@ -408,18 +736,28 @@ def resolve_point(label: str, alias: str, role: str, slug: str,
                 else "modern-seat"
             return {"coord": list(hit["coord"]), "method": method, "reason": ""}
 
-    # ② 古地名里程记载：借上级政区命中现代基准点。
+    # ③ 三源补录之一：古地名同名记载，借上级政区今地基准（含里程方位偏移）。
     anc_rows = ancient.get(label)
     if anc_rows:
-        for row in anc_rows:
-            up = row.get("上级", "")
-            if up:
-                up_hit = _modern_hit(modern, up, "")
-                if up_hit:
-                    return {"coord": list(up_hit["coord"]), "method": "ancient-anchor",
-                            "reason": ""}
+        anchored = _ancient_anchor(anc_rows, modern)
+        if anchored:
+            return anchored
         return {"coord": None, "method": "unresolved",
                 "reason": "ancient-attested-no-modern-anchor"}
+
+    # ③ 三源补录之二：邻接列记载（行内「邻接」即本点），借行上级基准并里程偏移。
+    adj_rows = [r for rs in ancient.values() for r in rs if r.get("邻接") == label]
+    if adj_rows:
+        anchored = _ancient_anchor(adj_rows, modern)
+        if anchored:
+            return anchored
+        return {"coord": None, "method": "unresolved",
+                "reason": "adj-mileage-unstable"}
+
+    # 非聚落地名（川/山/泽/漠/塞/河等）：今地治所表本就不收，单列原因便于台账核对。
+    if label and label[-1] in "水川山泽漠塞陂涧渡河":
+        return {"coord": None, "method": "unresolved",
+                "reason": "water-feature-no-settlement"}
 
     return {"coord": None, "method": "unresolved", "reason": "no-name-match"}
 
@@ -428,16 +766,41 @@ def resolve_point(label: str, alias: str, role: str, slug: str,
 # 生成
 # ---------------------------------------------------------------------------
 
+def _near_line(coord: list[float], line: list[list[float]], tol: float = 0.12) -> bool:
+    """坐标点是否落在某条江河 LineString 容差带内（粗判，供 intersect 标注）。"""
+    lng, lat = coord
+    for i in range(len(line) - 1):
+        x1, y1 = line[i]
+        x2, y2 = line[i + 1]
+        # 经纬度平面粗判：包围盒先筛，再点到线段距离（度）。
+        if not (min(x1, x2) - tol <= lng <= max(x1, x2) + tol and
+                min(y1, y2) - tol <= lat <= max(y1, y2) + tol):
+            continue
+        dx, dy = x2 - x1, y2 - y1
+        if dx == 0 and dy == 0:
+            dist = math.hypot(lng - x1, lat - y1)
+        else:
+            t = max(0.0, min(1.0, ((lng - x1) * dx + (lat - y1) * dy) /
+                             (dx * dx + dy * dy)))
+            dist = math.hypot(lng - (x1 + t * dx), lat - (y1 + t * dy))
+        if dist <= tol:
+            return True
+    return False
+
+
 def build() -> tuple[list[dict], list[dict], dict]:
     campaigns = load_campaigns()
     evidence = load_evidence()
     ancient = load_ancient()
     modern = load_modern()
+    water = load_water()
+    ferries = load_ferries(ancient)
+    major_lines = load_major_lines()
 
     rows: list[dict] = []
     unresolved: list[dict] = []
     stats = {"routes": 0, "points": 0, "missing": 0, "anchor_fail": 0,
-             "by_method": {}, "by_reason": {}}
+             "water_cross": 0, "by_method": {}, "by_reason": {}}
 
     for idx, route in enumerate(ROUTES, start=1):
         slug = route["slug"]
@@ -447,7 +810,8 @@ def build() -> tuple[list[dict], list[dict], dict]:
             continue
         route_id = "MR-%03d" % idx
         labels = [p[0] for p in route["points"]]
-        line, anchor_hit = locate_anchor(route["book"], route["anchor"], labels)
+        campaign = campaigns[slug]
+        line, anchor_hit = locate_anchor(route["book"], route["anchor"], labels, campaign)
         if line == 0:
             stats["anchor_fail"] += 1
             unresolved.append({"route_id": route_id, "battle_slug": slug, "place": route["anchor"],
@@ -457,6 +821,8 @@ def build() -> tuple[list[dict], list[dict], dict]:
 
         start_label = labels[0]
         end_label = labels[-1]
+        seg_date = campaign.get("era", "")
+        retreat_seq = route.get("retreat", -1)
         seq = 0
         for p_i, point in enumerate(route["points"]):
             label, alias = point[0], point[1]
@@ -467,11 +833,28 @@ def build() -> tuple[list[dict], list[dict], dict]:
             coord = res["coord"]
             coord_s = "" if coord is None else "%.5f,%.5f" % (coord[0], coord[1])
             via = label if role == "via" else ""
+
+            # 水系联动：折点地名命中《水经注》/主流江河名 → 挂干流河名与渡口；
+            # 坐标贴近主流江河线时追加 intersect 标注。津渡/峡名（孟津、巫峡）
+            # 回挂所属干流，津渡名单列 ferry。
+            cross = ""
+            ferry = ""
+            if label in water:
+                river = water[label]
+                cross = river
+                ferry = label if ("津" in label or "渡" in label) else ferries.get(label, "")
+                if coord is not None and any(_near_line(coord, ln) for _, ln in major_lines):
+                    cross = river + "|intersect"
+                stats["water_cross"] += 1
+
             rows.append({
                 "route_id": route_id, "battle_slug": slug, "side": route["side"],
                 "from": start_label, "to": end_label, "via": via, "seq": seq,
                 "coord": coord_s, "method": res["method"], "book": route["book"],
                 "line": str(line),
+                "seg_order": seq, "seg_date": seg_date,
+                "retreat": "retreat" if seq == retreat_seq else "",
+                "ferry": ferry, "river_cross": cross,
             })
             stats["points"] += 1
             stats["by_method"][res["method"]] = stats["by_method"].get(res["method"], 0) + 1
@@ -488,8 +871,10 @@ def build() -> tuple[list[dict], list[dict], dict]:
     return rows, unresolved, stats
 
 
+# 既有 11 列保持原序不动；新增 5 列只在末尾追加（分段次序/时刻/回撤/渡口/水系）。
 HEADER = ["route_id", "battle_slug", "side", "from", "to", "via", "seq",
-          "coord", "method", "book", "line"]
+          "coord", "method", "book", "line",
+          "seg_order", "seg_date", "retreat", "ferry", "river_cross"]
 UNRES_HEADER = ["route_id", "battle_slug", "place", "seq", "reason",
                 "method", "book", "line"]
 
@@ -521,6 +906,7 @@ def sha256_file(path: str) -> str:
 
 def check() -> int:
     rows, unresolved, stats = build()
+    campaigns = load_campaigns()
     # 回读落盘件做门禁口径校验（--check 不写盘时用内存件对账）。
     errs: list[str] = []
     by_route: dict[str, list[dict]] = {}
@@ -534,27 +920,32 @@ def check() -> int:
         if len(pts) < 3:
             errs.append(f"{rid}: 折线不足 3 点（{len(pts)}）")
         anchor = anchor_by_slug.get(pts[0]["battle_slug"], "")
+        slug0 = pts[0]["battle_slug"]
         for p in pts:
             if p["coord"]:
                 lng, lat = (float(x) for x in p["coord"].split(","))
                 # battle-center 为战役档既有坐标，已由 build-campaigns 校验；
-                # 域外战役终点可能在中国包围盒外，不再按中国 bbox 复判。
-                if p["method"] != "battle-center" and not (
+                # world-shard 为域外/世界地名概位，终点与域外途经点可能在中国
+                # 包围盒外，不再按中国 bbox 复判。
+                if p["method"] not in ("battle-center", "world-shard") and not (
                         LNG_MIN <= lng <= LNG_MAX and LAT_MIN <= lat <= LAT_MAX):
                     errs.append(f"{rid} seq {p['seq']}: 坐标越界 {p['coord']}")
             if not p["book"] or not p["line"]:
                 errs.append(f"{rid} seq {p['seq']}: 回源锚缺失")
         # 回源锚：记录行必须逐字含锚点地名或任一折点地名。
         book, line = pts[0]["book"], int(pts[0]["line"])
-        lines = book_lines(book)
-        if lines is None:
-            errs.append(f"{rid}: 回源语料缺失 {book}")
+        if book == SPECIAL_BOOK:
+            row_text = campaigns.get(slug0, {}).get("anchor_text", "")
         else:
+            lines = book_lines(book)
+            if lines is None:
+                errs.append(f"{rid}: 回源语料缺失 {book}")
+                continue
             row_text = lines[line - 1] if 1 <= line <= len(lines) else ""
-            labels = [q["from"] for q in pts] + [q["to"] for q in pts] + \
-                     [q["via"] for q in pts if q["via"]]
-            if not any(t and t in row_text for t in [anchor] + labels):
-                errs.append(f"{rid}: 回源行 {book}:{line} 不含锚点 {anchor}")
+        labels = [q["from"] for q in pts] + [q["to"] for q in pts] + \
+                 [q["via"] for q in pts if q["via"]]
+        if not any(t and t in row_text for t in [anchor] + labels):
+            errs.append(f"{rid}: 回源行 {book}:{line} 不含锚点 {anchor}")
     if stats["anchor_fail"] != 0:
         errs.append(f"回源失败 {stats['anchor_fail']}（须为 0）")
 
@@ -567,7 +958,8 @@ def check() -> int:
 
     sha = sha256_file(ROUTES_TSV) if os.path.exists(ROUTES_TSV) else "(未落盘)"
     print(f"ROUTES: OK（路线 {stats['routes']} / 点数 {stats['points']} "
-          f"/ 缺坐标 {stats['missing']} / 回源失败 {stats['anchor_fail']}）")
+          f"/ 缺坐标 {stats['missing']} / 跨河 {stats['water_cross']} "
+          f"/ 回源失败 {stats['anchor_fail']}）")
     print(f"ROUTES-SHA256: {sha}")
     print("ROUTES-METHOD: " + " ".join(f"{k}={v}" for k,
           v in sorted(stats["by_method"].items())))
