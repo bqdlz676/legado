@@ -161,7 +161,30 @@ def main() -> int:
         for line in open(queue_path, encoding='utf-8').read().splitlines():
             if re.match(r'^\s*\|?\s*Q-\d+', line) and re.search(r'\|\s*RUNNING', line):
                 queue_running += 1
-    if ledger_marked != queue_running:
+    # 2026-12-02 口径修正：单号从 Q 体系换成 W 体系后，本门禁只在 `| Q-` 行上数在飞，
+    # W 单永远算 0，于是「槽位假满」这类事故它一条都抓不到——写码线曾因此静默停摆 6 小时。
+    # 现把在飞真值改为 docs/槽位账本.md：该表就是「此刻五个位子在干什么」的唯一事实源。
+    # 为什么不算放宽判据：本门禁只做「两侧台账对齐」，假满（账本运行中、agent 已死）
+    # 由槽位账本内的轨迹 mtime 活性判据兜，两者分工不重叠。
+    # 为什么保留 Q 分支：Q 时代的历史夹具与自测走 queue 路径，改槽位源后仍能跑。
+    slot_path = os.path.join(os.path.dirname(LEDGER), '槽位账本.md')
+    slot_running = None
+    if os.path.isfile(slot_path):
+        slot_running = 0
+        for line in open(slot_path, encoding='utf-8').read().splitlines():
+            if not line.startswith('|'):
+                continue
+            cells = [c.strip() for c in line.strip().strip('|').split('|')]
+            if len(cells) >= 6 and cells[1].startswith('W'):
+                if cells[5].startswith(('运行中', '派单中')):
+                    slot_running += 1
+    if slot_running is not None:
+        if ledger_marked != slot_running:
+            fails.append('在飞数不一致：台账标记 %d 条 / 槽位账本运行中 %d 格（台账必须如实反映在飞）'
+                         % (ledger_marked, slot_running))
+        else:
+            print('ok    在飞数一致：台账 %d 条 = 槽位账本 %d 格' % (ledger_marked, slot_running))
+    elif ledger_marked != queue_running:
         fails.append('在飞数不一致：台账标记 %d 条 / 队列 RUNNING %d 行（台账必须如实反映在飞）'
                      % (ledger_marked, queue_running))
     # G-08 写/查分列（2026-11-28 补齐）：台账「代理」列本身写明单型（写码/测试/截图/证据/
