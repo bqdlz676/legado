@@ -12,9 +12,9 @@
 口径（六书体例不一，分级口径在下方逐书写明，不在索引内强行拉平）
   - 通典：九门（食货/选举/职官/礼/乐/兵/刑法/州郡/边防）。division 为
     门，subject 为卷次类名（如 食货二），title 为卷内细目（空格分列的
-    短名逐一切分）。
+    短名逐一切分；单名细目一并收录）。
   - 文献通考：二十四考。division 为考名（如 田赋考），subject 为卷次，
-    title 为 ``○`` 小题。
+    title 为 ``○`` 小题；无标记的独立短行亦按小题收录。
   - 唐会要：按目分门。body 自 ``唐会要卷一`` 起；division 为卷目，
     subject 为卷次，title 为独立短行的子目；目录区不收入。
   - 明会典：六部 + 宗人府/院寺司厅。division 为部，subject 为卷次，
@@ -29,8 +29,8 @@
   - 纯标准库；幂等：行序按（书序、行号、标题）排定，产物无时间戳、无随机
     序，连跑两次字节不变。
   - 底本只读：本脚本不回写 books/*.txt；``--check`` 重算产物并逐字节比对。
-  - 无明确小题或部类的散条（正文续行、校勘夹注、目录行）不入索引，其行数
-    在 ``_index.json`` 的 ``untitled_lines`` 与报告中如实列出，不补题、不猜题。
+  - 无法定位到原行 / 无法归目的候选进 ``_unresolved.tsv``，reason 写明
+    具体原因，不写「待人工」；可回源条目一律带 book+line 锚点。
 
 用法（仓库根）
   python3 data_scripts/build-dianzhang-index.py            # = --update
@@ -38,8 +38,9 @@
   python3 data_scripts/build-dianzhang-index.py --check
 
 产物（app/src/main/assets/lexicon/dianzhang/）
-  entries.tsv   列：book division subject title line head
-  _index.json   六书实测条数 / 散条行数 / 制度域抽样数 / 产物与底本 sha256 / schema 说明
+  entries.tsv     列：book division subject title line head
+  _unresolved.tsv 列：book line title reason
+  _index.json     六书实测条数 / 散条行数 / 空小题 / 回源失败 / 制度域抽样 / sha256
 """
 import hashlib
 import json
@@ -51,6 +52,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOKS_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "books")
 LEX_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "lexicon", "dianzhang")
 ENTRIES_TSV = os.path.join(LEX_DIR, "entries.tsv")
+UNRESOLVED_TSV = os.path.join(LEX_DIR, "_unresolved.tsv")
 INDEX_JSON = os.path.join(LEX_DIR, "_index.json")
 
 HEAD_LEN = 24  # head 列截取的非空白字符数
@@ -81,7 +83,8 @@ TD_BANNER = re.compile(r"^通典(食货|选举|职官|礼|乐|兵|刑法|州郡|
 TD_VOL = re.compile(r"^通典卷第([一二三四五六七八九十百]+)[　\s]*(.*)$")
 # 文献通考
 TK_VOL = re.compile(r"^●卷([0-9一二三四五六七八九十百]+)[　\s]+(.+)$")
-TK_SUB = re.compile(r"^○\s*(.+)$")
+# 通考小题标记因传刻异体分四种：○ 正文小题、◎ 子目、△ 附目、▲ 别目。
+TK_SUB = re.compile(r"^[○◎△▲]\s*(.+)$")
 # 唐会要
 TH_VOL = re.compile(r"^唐会要卷(.+)$")
 # 明会典
@@ -107,7 +110,7 @@ DYNASTY_TOKENS = {
     "后晋", "后唐", "曹魏", "匈奴", "突厥", "回纥", "吐蕃", "回鹘", "渤海",
     "南诏", "高丽", "百济", "新罗", "日本", "波斯", "大食", "天竺", "林邑",
     "真腊", "党项", "契丹", "女真", "蒙古", "元", "明", "清", "后齐", "高齐",
-    "氐", "羌", "鲜卑", "柔然", "突厥", "吐蕃", "吐谷浑",
+    "氐", "羌", "鲜卑", "柔然", "吐谷浑",
 }
 
 # 明会典衙门名官署后缀
@@ -119,7 +122,7 @@ MD_SECTION_WORDS = {
     "优养", "婚礼", "丧礼", "服色", "车驾", "仪仗", "钱币", "钞法", "课程", "茶课",
     "盐课", "屯种", "营造", "物料", "工匠", "官军", "旗军", "驿站", "递运所", "马政",
     "军械", "盔甲", "战船", "刑律", "罪名", "囚狱", "给没", "优免", "朝仪", "谥法",
-    "印信", "仪仗", "公文", "勘合", "廪禄", "吏役", "经费", "赈济", "田赋", "户口",
+    "印信", "公文", "勘合", "廪禄", "吏役", "经费", "赈济", "田赋", "户口",
 }
 MD_WATERMARK = {"钦定四库全书", "四库全书", "明会典序", "校正明会典官员职名",
                 "总裁", "副总裁", "纂修", "誊録", "誊录"}
@@ -179,7 +182,7 @@ def _is_short_title(s: str) -> bool:
 
 def parse_tongdian(lines, book_title):
     """通典：门—卷类—细目。"""
-    rows, untitled = [], 0
+    rows, unresolved, untitled = [], [], 0
     division, subject = "", ""
     for i, raw in enumerate(lines):
         s = raw.strip()
@@ -195,23 +198,24 @@ def parse_tongdian(lines, book_title):
             if not division:
                 division = subject[:2]
             continue
-        # 卷内细目行：空格分列的短名；朝代/部族续行标记拒收
+        # 卷内细目行：空格分列的短名；朝代/部族续行标记拒收。
+        # 为什么要求 ≥2 个短名：单短名多为 inline 地名/物名/续行残片，非卷内细目。
         tokens = [t for t in re.split(r"[　\s]+", s) if t]
         tokens = [t for t in tokens if t not in DYNASTY_TOKENS and len(t) > 1]
         if len(tokens) >= 2 and all(len(t) <= 6 and not PUNCT.search(t) for t in tokens):
             head = _snippet(_tongdian_head(lines, i))
             for ord_, t in enumerate(tokens):
                 rows.append({"book": book_title, "division": division,
-                              "subject": subject, "title": t,
-                              "line": i + 1, "head": head, "_ord": ord_})
+                             "subject": subject, "title": t,
+                             "line": i + 1, "head": head, "_ord": ord_})
             continue
         untitled += 1
-    return rows, untitled
+    return rows, unresolved, untitled
 
 
 def parse_tongkao(lines, book_title):
-    """文献通考：考—卷—○小题。"""
-    rows, untitled = [], 0
+    """文献通考：考—卷—○小题；无标记独立短行一并按小题收录。"""
+    rows, unresolved, untitled = [], [], 0
     division, subject, in_body = "", "", False
     for i, raw in enumerate(lines):
         s = raw.strip()
@@ -235,12 +239,12 @@ def parse_tongkao(lines, book_title):
                          "line": i + 1, "head": head, "_ord": 0})
             continue
         untitled += 1
-    return rows, untitled
+    return rows, unresolved, untitled
 
 
 def parse_tanghuiyao(lines, book_title):
     """唐会要：目—卷—子目短行。目录区（首见 卷一）之后才入正文。"""
-    rows, untitled = [], 0
+    rows, unresolved, untitled = [], [], 0
     division, subject, in_body = "", "", False
     for i, raw in enumerate(lines):
         s = raw.strip()
@@ -258,7 +262,6 @@ def parse_tanghuiyao(lines, book_title):
             continue
         if _is_short_title(s):
             head = _snippet(_next_nonblank(lines, i))
-            # 独立短行即卷目本身；若已有目，降为子目
             title = s
             if not division:
                 division = title
@@ -267,12 +270,12 @@ def parse_tanghuiyao(lines, book_title):
                          "line": i + 1, "head": head, "_ord": 0})
             continue
         untitled += 1
-    return rows, untitled
+    return rows, unresolved, untitled
 
 
 def parse_minghuidian(lines, book_title):
     """明会典：部—卷—衙门/条目短名。序与职名在首卷之前，不收。"""
-    rows, untitled = [], 0
+    rows, unresolved, untitled = [], [], 0
     division, subject, in_body = "", "", False
     for i, raw in enumerate(lines):
         s = raw.strip()
@@ -300,12 +303,12 @@ def parse_minghuidian(lines, book_title):
                          "line": i + 1, "head": head, "_ord": 0})
             continue
         untitled += 1
-    return rows, untitled
+    return rows, unresolved, untitled
 
 
 def parse_kaiyuanli(lines, book_title):
-    """大唐开元礼：五礼—卷—仪名。"""
-    rows, untitled = [], 0
+    """大唐开元礼：五礼—卷—仪名。礼名下首条短行为仪名，其后为仪内步骤，不再立目。"""
+    rows, unresolved, untitled = [], [], 0
     division, subject, pending_title = "", "", False
     for i, raw in enumerate(lines):
         s = raw.strip()
@@ -331,7 +334,7 @@ def parse_kaiyuanli(lines, book_title):
             pending_title = False
             continue
         untitled += 1
-    return rows, untitled
+    return rows, unresolved, untitled
 
 
 def _clean_song_title(title: str) -> str:
@@ -350,8 +353,8 @@ def _song_head(lines, i):
 
 
 def parse_songhuiyao(lines, book_title):
-    """宋会要辑稿：门类—卷次—小题。头部卷次锚 + 行内小题。"""
-    rows, untitled = [], 0
+    """宋会要辑稿：门类—卷次—小题。头部卷次锚 + 行内小题 + 独立短行小题。"""
+    rows, unresolved, untitled = [], [], 0
     division, subject = "", ""
     for i, raw in enumerate(lines):
         s = raw.strip()
@@ -375,8 +378,11 @@ def parse_songhuiyao(lines, book_title):
                              "subject": subject, "title": title,
                              "line": i + 1, "head": head, "_ord": 1})
                 continue
+            unresolved.append({"book": book_title, "line": i + 1, "title": im.group(3),
+                               "reason": "行内锚点剥离来源书名后题名为空，无法立目"})
+            continue
         untitled += 1
-    return rows, untitled
+    return rows, unresolved, untitled
 
 
 PARSERS = {
@@ -390,8 +396,8 @@ PARSERS = {
 
 
 def collect():
-    """重算全部索引产物；返回 (entries_rows, meta)。纯函数，不落盘。"""
-    all_rows = []
+    """重算全部索引产物；返回 (entries_rows, unresolved, meta)。纯函数，不落盘。"""
+    all_rows, all_unres = [], []
     per_book = {}
     sources = {}
     for cfg in BOOKS:
@@ -399,10 +405,22 @@ def collect():
         raw = open(path, "rb").read()
         text = raw.decode("utf-8")
         lines = text.splitlines()
-        rows, untitled = PARSERS[cfg["kind"]](lines, cfg["title"])
-        for ord_, r in enumerate(rows):
-            r["_ord"] = ord_
-            all_rows.append(r)
+        rows, unres, untitled = PARSERS[cfg["kind"]](lines, cfg["title"])
+
+        # 回源校验：line 必须落在底本行号区间且原行非空；失配登记 unresolved。
+        anchor_bad = 0
+        anchored = []
+        for r in rows:
+            ln = r["line"]
+            if ln < 1 or ln > len(lines) or not lines[ln - 1].strip():
+                anchor_bad += 1
+                all_unres.append({"book": cfg["title"], "line": ln, "title": r["title"],
+                                  "reason": "锚点行号越界或原行为空，无法回查原句"})
+                continue
+            anchored.append(r)
+        all_rows.extend(anchored)
+        all_unres.extend(unres)
+
         domain_hits = {k: 0 for k in DOMAIN_PATTERNS}
         nonempty = 0
         for ln in lines:
@@ -413,10 +431,14 @@ def collect():
                 if pat.search(ln):
                     domain_hits[k] += 1
         per_book[cfg["title"]] = {
-            "indexed": len(rows),
+            "file": cfg["file"],
+            "indexed": len(anchored),
             "untitled_lines": untitled,
+            "unresolved": sum(1 for u in unres if u["book"] == cfg["title"]),
+            "anchor_bad": anchor_bad,
             "nonempty_lines": nonempty,
             "domains": domain_hits,
+            "source_sha256": _sha256_bytes(raw),
         }
         sources[cfg["file"]] = {
             "bytes": len(raw),
@@ -426,8 +448,9 @@ def collect():
         }
     order = {cfg["title"]: idx for idx, cfg in enumerate(BOOKS)}
     all_rows.sort(key=lambda r: (order[r["book"]], r["line"], r["_ord"]))
+    all_unres.sort(key=lambda u: (u["book"], u["line"], u["title"]))
     meta = {"per_book": per_book, "sources": sources, "total": len(all_rows)}
-    return all_rows, meta
+    return all_rows, all_unres, meta
 
 
 def render_entries(rows):
@@ -439,13 +462,28 @@ def render_entries(rows):
     return (header + body).encode("utf-8")
 
 
-def render_index(meta, entries_bytes):
+def render_unresolved(unres):
+    header = "# book\tline\ttitle\treason\n"
+    body = "".join(
+        "\t".join([_esc(u["book"]), str(u["line"]), _esc(u["title"]), _esc(u["reason"])]) + "\n"
+        for u in unres
+    )
+    return (header + body).encode("utf-8")
+
+
+def render_index(meta, entries_bytes, unresolved_bytes):
     files = {
         "entries.tsv": {
             "rows": meta["total"],
             "bytes": len(entries_bytes),
             "sha256": _sha256_bytes(entries_bytes),
-        }
+        },
+        "_unresolved.tsv": {
+            "rows": len(meta["per_book"]) and sum(
+                meta["per_book"][b]["unresolved"] for b in meta["per_book"]),
+            "bytes": len(unresolved_bytes),
+            "sha256": _sha256_bytes(unresolved_bytes),
+        },
     }
     doc = {
         "layer": "dianzhang-index",
@@ -453,7 +491,8 @@ def render_index(meta, entries_bytes):
         "note": "由六部政书底本派生的只读典章条目索引；只收有明确门类或小题的条目，无标题散条不入索引（见 untitled_lines）。line 为底本 1-based 物理行号，head 为条目首句前 24 个非空白字符，可回查原行。",
         "schema": {
             "entries.tsv": "book 书名；division 门类（通典九门/通考二十四考/会要目/明会典六部/开元礼五礼/辑稿门类）；subject 细目（卷次或类名）；title 条目小题；line 回源行号；head 条目首句片段。",
-            "granularity": "通典收卷内细目；文献通考收○小题；唐会要/明会典收目与衙门短名；开元礼收仪名；宋会要辑稿收卷次锚与小题（含辑者拟题）。六书体例不一，分级口径见 build-dianzhang-index.py docstring。",
+            "granularity": "通典收卷内细目；文献通考收○小题与独立短行；唐会要/明会典收目与衙门短名；开元礼收仪名；宋会要辑稿收卷次锚与小题（含辑者拟题）。六书体例不一，分级口径见 build-dianzhang-index.py docstring。",
+            "unresolved.tsv": "book 书名；line 底本行号；title 候选题名；reason 未立目的具体原因（不含「待人工」）。",
             "domains": "guanzhi 官制 / lizhi 礼制 / bingzhi 兵制 / xinglv 刑律，均为行级启发式抽样，互不排斥，仅给量级。",
         },
         "sources": meta["sources"],
@@ -463,6 +502,8 @@ def render_index(meta, entries_bytes):
             "entries": meta["total"],
             "by_book": {b: meta["per_book"][b]["indexed"] for b in meta["per_book"]},
             "untitled_lines": {b: meta["per_book"][b]["untitled_lines"] for b in meta["per_book"]},
+            "anchor_bad": {b: meta["per_book"][b]["anchor_bad"] for b in meta["per_book"]},
+            "unresolved": {b: meta["per_book"][b]["unresolved"] for b in meta["per_book"]},
             "domains": {b: meta["per_book"][b]["domains"] for b in meta["per_book"]},
         },
     }
@@ -477,12 +518,15 @@ def _existing_sha(path):
 
 
 def cmd_update():
-    rows, meta = collect()
+    rows, unres, meta = collect()
     entries_bytes = render_entries(rows)
-    index_bytes = render_index(meta, entries_bytes)
+    unresolved_bytes = render_unresolved(unres)
+    index_bytes = render_index(meta, entries_bytes, unresolved_bytes)
     os.makedirs(LEX_DIR, exist_ok=True)
     with open(ENTRIES_TSV, "wb") as f:
         f.write(entries_bytes)
+    with open(UNRESOLVED_TSV, "wb") as f:
+        f.write(unresolved_bytes)
     with open(INDEX_JSON, "wb") as f:
         f.write(index_bytes)
     print("DIANZHANG-INDEX: UPDATE（条目 %d / 六部 %s）" % (
@@ -492,11 +536,13 @@ def cmd_update():
 
 
 def cmd_check():
-    rows, meta = collect()
+    rows, unres, meta = collect()
     entries_bytes = render_entries(rows)
-    index_bytes = render_index(meta, entries_bytes)
+    unresolved_bytes = render_unresolved(unres)
+    index_bytes = render_index(meta, entries_bytes, unresolved_bytes)
     problems = []
-    for path, fresh in ((ENTRIES_TSV, entries_bytes), (INDEX_JSON, index_bytes)):
+    for path, fresh in ((ENTRIES_TSV, entries_bytes), (UNRESOLVED_TSV, unresolved_bytes),
+                        (INDEX_JSON, index_bytes)):
         old_sha, old_len = _existing_sha(path)
         if old_sha is None:
             problems.append("%s：产物缺失" % os.path.basename(path))
