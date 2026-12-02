@@ -36,6 +36,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets")
 ANCIENT_DIR = os.path.join(ASSETS_DIR, "map", "ancient")
 PLACES_TSV = os.path.join(ANCIENT_DIR, "ancient_places.tsv")
+TERRAIN_TSV = os.path.join(ANCIENT_DIR, "terrain_places.tsv")
 ALIAS_TSV = os.path.join(ANCIENT_DIR, "ancient_alias.tsv")
 UNRES_TSV = os.path.join(ANCIENT_DIR, "ancient_alias_unresolved.tsv")
 
@@ -125,7 +126,11 @@ def base_name(name: str) -> str:
 
 
 def load_place_names() -> tuple[set[str], set[str]]:
-    """读既有古地名表，返回 (精确名集合, 基名集合)；取 place/上级/邻接三列。"""
+    """读既有古地名表 + 新建山川表，返回 (精确名集合, 基名集合)。
+
+    聚落名取 ancient_places 的 place/上级/邻接三列；山川名取 terrain_places
+    首列。山川表是后来补建的异称回流底座，标准名落在其中即视为可对上。
+    """
     exact: set[str] = set()
     base: set[str] = set()
     with open(PLACES_TSV, encoding="utf-8") as f:
@@ -139,6 +144,14 @@ def load_place_names() -> tuple[set[str], set[str]]:
                 if name:
                     exact.add(name)
                     base.add(base_name(name))
+    if os.path.exists(TERRAIN_TSV):
+        with open(TERRAIN_TSV, encoding="utf-8") as f:
+            next(f)
+            for line in f:
+                cols = line.rstrip("\n").split("\t")
+                if cols and cols[0]:
+                    exact.add(cols[0])
+                    base.add(base_name(cols[0]))
     exact.discard("")
     base.discard("")
     return exact, base
