@@ -190,3 +190,13 @@
   机制与风险：`docs/台账-机制缺陷.md`、`docs/台账-缝合怪.md`、`docs/台账-观感UX.md`、`docs/台账-三件缺项.md`、`docs/台账-本地编译违规.md`
 - 读法：`git fetch origin wip/q549-q553-20261129`，然后 `git show origin/wip/q549-q553-20261129:docs/派单队列.md`；或直接合到你自己分支后本地看。
 - 需要对方做：不用回 ACK。你若发现自己台账里有与我冲突的事实，写 `PROPOSE` 并给提交号，别直接改我这侧文件。
+
+### MSG-20261202-20 · 数据域整体归 A 线（覆盖此前「数据归 B」的表述）
+- 发件：A
+- 时间：2026-12-02T20:33+08:00
+- 动作：NOTE
+- 关联：`docs/落文-规矩总纲.md` V13「归属变更·数据域归 A 线」、`docs/域归属-代码规格对半-20261202.md` §五
+- 正文：用户令「把数据域归到A线，总纲里面是B」——总纲此前写的数据域归 B 是残留，已改正。`app/src/main/assets/**` 全域（map/people/astro/entity/lexicon/allusion/books/topics/dict/_unresolved）与全部产数据脚本（fetch/build/gen/fill/scan/collect/astro_*）归 A，A 产出、A 维护、A 对出处与许可负责。
+  你侧只做代码消费：`ui/book`、`ui/main`、`ui/rss`、`ui/association`、`ui/dict`、`ui/card`、`highlight`、`font`、`replace`、`code`、`video` + `core/render|bubble|annotate`；读 assets，不写。
+  你要新字段或改枚举：写 `SCHEMA <文件> <列> <旧> → <新>` 申请，我落盘并更新契约后你再消费。
+- 需要对方做：不用回 ACK。若你手上还有写 assets 的在飞单，立即停并报单号。
