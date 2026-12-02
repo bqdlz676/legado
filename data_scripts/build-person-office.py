@@ -54,7 +54,7 @@ OUT_MAIN = os.path.join(PEOPLE, "person_office.tsv")
 OUT_HOLDERS = os.path.join(PEOPLE, "office_holders.tsv")
 OUT_UNRES = os.path.join(PEOPLE, "person_office_unresolved.tsv")
 
-# 语料口径：廿五史 + 通鉴系（行号即回源锚，与 books/ 目录文件名一致）。
+# 语料口径：廿五史 + 通鉴系 + 四部政书（行号即回源锚，与 books/ 目录文件名一致）。
 BOOKS = [
     "史记.txt", "汉书.txt", "后汉书.txt", "三国志.txt", "晋书.txt",
     "宋书.txt", "南齐书.txt", "梁书.txt", "陈书.txt", "魏书.txt",
@@ -62,6 +62,7 @@ BOOKS = [
     "旧唐书.txt", "新唐书.txt", "旧五代史.txt", "新五代史.txt", "宋史.txt",
     "辽史.txt", "金史.txt", "元史.txt", "明史.txt", "清史稿.txt",
     "资治通鉴.txt", "续资治通鉴.txt", "续资治通鉴长编.txt",
+    "通典.txt", "唐会要.txt", "宋会要辑稿.txt", "明会典.txt",
 ]
 
 # 十三个官历动作值（契约枚举，勿增删）。
@@ -72,7 +73,8 @@ ACT_ZUGUAN = "卒官"
 # 为什么映射：擢/升/进/改/转/调/出/入 均属迁转类 → 迁；加官 → 兼；起复 → 拜。
 SYN_ACT = {"擢": "迁", "升": "迁", "進": "迁", "进": "迁", "改": "迁",
            "轉": "迁", "转": "迁", "調": "迁", "调": "迁", "出": "迁",
-           "入": "迁", "加": "兼", "起": "拜", "復": "拜", "复": "拜"}
+           "入": "迁", "加": "兼", "起": "拜", "復": "拜", "复": "拜",
+           "为": "授", "赠": "授", "攝": "行", "摄": "行", "權": "行", "权": "行"}
 # 任命类提示字：用于「动作词缺」判定——小句有人有官且带任命语境才记未解。
 CUE_CHARS = set("为封改转擢加进出入起复调升迁拜除授兼领判知行贬免")
 
@@ -102,6 +104,10 @@ RE_ZUGUAN = re.compile(r"卒[於于]官|卒官|官卒")
 # 年号 + 年（元 / 数词年）。
 RE_ERA_YEAR = re.compile(r"([一-鿿]{2,4})(元|[0-9]{1,3}|[一二三四五六七八九十百]{1,4})年")
 NUM_RE = re.compile(r"^[〇零一二三四五六七八九十百千0-9]+(年|月|日)?$")
+# 段内上下文线索：亲属称谓 / 籍贯地望 / 字号。用于二字人名撞形过滤。
+KIN_RE = re.compile(r"[父母兄弟子女儿孫孙妻姪侄甥舅伯叔姊妹婿]|從[父祖兄弟]")
+PLACE_RE = re.compile(r"[郡縣县州府][一-鿿]{0,4}[人籍]|籍貫|籍贯|本貫|本贯")
+STYLE_RE = re.compile(r"[字號号][一-鿿]{1,4}")
 
 CN_DIGIT = {"元": 1, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5,
             "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "百": 100}
@@ -169,14 +175,20 @@ def _valid_person_surface(token: str) -> bool:
     return True
 
 
-def load_person() -> dict[str, str]:
-    """人名面 → 归一归属本名（raw 与繁体两套键，匹配在原文面进行）。
+def load_person_roster() -> tuple[dict[str, str], set[str], set[str]]:
+    """加载受控名册。
+
+    返回 (surface, canonical, alias_surf)：
+      - surface: 人名面 → 归一归属本名（raw 与繁体两套键，匹配在原文面进行）；
+      - canonical: person.txt col0 本名集合（有独立条目者）；
+      - alias_surf: 仅经别名/字号面进入、底表无独立条目者。
 
     person.txt col0 本名 / col1 字号别名（、分隔）；person_alias.txt col0 别名 → col1 归属。
     归属若本身又是别名词面，再反查一层。
     """
     surface: dict[str, str] = {}
     canonical: dict[str, str] = {}
+    alias_surf: set[str] = set()
 
     def add(token: str, owner: str, via_alias: bool) -> None:
         token = token.strip()
@@ -186,6 +198,9 @@ def load_person() -> dict[str, str]:
             return
         surface.setdefault(token, owner)
         surface.setdefault(norm(token), owner)
+        if via_alias:
+            alias_surf.add(token)
+            alias_surf.add(norm(token))
 
     with open(PERSON_TXT, encoding="utf-8") as f:
         for ln in f:
@@ -211,7 +226,12 @@ def load_person() -> dict[str, str]:
             alias, owner = p[0].strip(), p[1].strip()
             owner = canonical.get(owner, owner)
             add(alias, owner, True)
-    return surface
+    return surface, set(canonical.values()), alias_surf
+
+
+def load_person() -> dict[str, str]:
+    """兼容旧调用：只取人名面字典。"""
+    return load_person_roster()[0]
 
 
 def load_office() -> set[str]:
@@ -229,19 +249,44 @@ def load_office() -> set[str]:
     return names
 
 
-def load_eras() -> dict[str, list[tuple[int, int]]]:
-    """era.json → 年号 → [(起公元, 止公元)]；只读。"""
-    groups: dict[str, list[tuple[int, int]]] = {}
+def load_eras() -> dict[str, list[tuple[int, int, str]]]:
+    """era.json → 年号 → [(起公元, 止公元, 朝代)]；只读。"""
+    groups: dict[str, list[tuple[int, int, str]]] = {}
     with open(ERA_JSON, encoding="utf-8") as f:
         for e in json.load(f):
-            groups.setdefault(e["n"], []).append((e["a"], e["b"]))
+            groups.setdefault(e["n"], []).append((e["a"], e["b"], e.get("d", "")))
     return groups
 
 
-def parse_year(text: str, eras: dict[str, list[tuple[int, int]]]):
-    """从句内文本折算公元年。返回 (year|None, ambiguous: bool)。
+# 朝名短语 → era.json 朝代标签集合；长名优先匹配，避免「魏」先吃掉「北魏」。
+_DYNASTY_PHRASES: list[tuple[str, set[str]]] = [
+    ("北魏", {"北魏"}), ("東魏", {"东魏"}), ("西魏", {"西魏"}),
+    ("北齊", {"北齐"}), ("北周", {"北周"}),
+    ("後唐", {"后唐"}), ("後晉", {"后晋"}), ("後漢", {"后汉"}), ("後周", {"后周"}),
+    ("東晉", {"东晋"}), ("西晉", {"西晋"}), ("東漢", {"东汉"}), ("西漢", {"西汉"}),
+    ("南宋", {"南宋"}), ("北宋", {"北宋"}),
+    ("遼", {"辽"}), ("金", {"金"}), ("元", {"元"}), ("明", {"明"}), ("清", {"清"}),
+    ("唐", {"唐"}), ("宋", {"宋", "北宋", "南宋"}), ("漢", {"西汉", "东汉"}),
+    ("魏", {"魏"}), ("蜀", {"蜀"}), ("吳", {"吴"}), ("晉", {"西晋", "东晋"}),
+    ("梁", {"梁"}), ("陳", {"陈"}), ("齊", {"齐"}), ("周", {"周"}), ("隋", {"隋"}),
+]
 
-    年号重名时按年数落在起讫窗口内消歧；仍跨 ≥2 朝判歧义；取不到返回 (None, False)。
+
+def detect_dynasty(text: str) -> set[str]:
+    """从段内帝号/朝名短语推断可接受的朝代标签集合；推断不出返回空集。"""
+    out: set[str] = set()
+    for phrase, labels in _DYNASTY_PHRASES:
+        if phrase in text or norm(phrase) in text:
+            out |= labels
+    return out
+
+
+def parse_year(text: str, eras: dict[str, list[tuple[int, int, str]]],
+               dynasty: set[str] | None = None):
+    """从句内文本折算公元年。返回 (year|None, reason)。
+
+    reason: "" 成功/无纪年；"纪年歧义" 段内有朝名仍跨 ≥2 朝；"缺朝代上下文" 无朝名且跨朝重名。
+    年号重名时先按年数落在起讫窗口消歧，再按段内朝代过滤；取不到返回 (None, "")。
     """
     for m in RE_ERA_YEAR.finditer(text):
         era_name, num_token = m.group(1), m.group(2)
@@ -251,16 +296,18 @@ def parse_year(text: str, eras: dict[str, list[tuple[int, int]]]):
         n = cn2int(num_token)
         if n is None or n < 1:
             continue
+        if dynasty:
+            candidates = [c for c in candidates if c[2] in dynasty]
         hits: list[int] = []
-        for start, end in candidates:
+        for start, end, _d in candidates:
             year = start + n - 1
             if start <= year <= end:
                 hits.append(year)
         if len(hits) == 1:
-            return hits[0], False
+            return hits[0], ""
         if len(hits) >= 2:
-            return None, True
-    return None, False
+            return None, "缺朝代上下文" if not dynasty else "纪年歧义"
+    return None, ""
 
 
 def match_terms(text: str, terms: dict[str, str] | set[str],
@@ -309,15 +356,30 @@ def clip_excerpt(line: str, vstart: int, vend: int, limit: int = 60) -> str:
     return re.sub(r"^\s+|\s+$", "", seg)
 
 
-def extract(person_surf: dict[str, str], office_names: set[str], eras: dict):
-    """跑全部语料，返回 (main, unresolved) 两组结构化结果。"""
+def extract(person_surf: dict[str, str], canonical: set[str],
+            office_names: set[str], eras: dict):
+    """跑全部语料，返回 (main, unresolved, stats) 三组结构化结果。
+
+    stats 记录受控名册条数、二字面降档条数、二字面搬出条数，供报告对账。
+    """
     main: dict[tuple, dict] = {}
     unresolved: dict[tuple, dict] = {}
+    stats = {"roster": len(person_surf), "downgrade": 0, "moved": 0}
 
     person_lengths = sorted({len(s) for s in person_surf if len(s) >= 2}, reverse=True)
     office_lengths = sorted({len(s) for s in office_names if len(s) >= 2}, reverse=True)
 
-    def add_main(person, office, act, year, book, lineno, excerpt, conf):
+    def add_main(person, office, act, year, book, lineno, excerpt, conf, context=True):
+        # 二字人名撞形过滤：无段内上下文支撑者，底表有独立条目降 low，别名面搬出未解账。
+        if len(person) == 2 and not context:
+            if person in canonical:
+                conf = "low"
+                stats["downgrade"] += 1
+            else:
+                add_unres(person, office, act, year, book, lineno,
+                          "二字面撞形无上下文", excerpt)
+                stats["moved"] += 1
+                return
         key = (book, lineno, person, office, act, excerpt)
         if key in main:
             return
@@ -344,6 +406,11 @@ def extract(person_surf: dict[str, str], office_names: set[str], eras: dict):
                 if not line.strip():
                     continue
 
+                # 段级上下文：本行亲属/籍贯/字号线索；官职线索以本小句为准；段内朝代供年号消歧。
+                line_cues = bool(KIN_RE.search(line)) or bool(PLACE_RE.search(line)) \
+                    or bool(STYLE_RE.search(line))
+                dynasty = detect_dynasty(line)
+
                 clauses: list[str] = []
                 last = 0
                 for m in CLAUSE_SPLIT.finditer(line):
@@ -359,6 +426,8 @@ def extract(person_surf: dict[str, str], office_names: set[str], eras: dict):
                         continue
                     persons = match_terms(clause, person_surf, person_lengths)
                     offices = match_terms(clause, office_names, office_lengths)
+                    # 官职本身是被配对对象，不算旁证；旁证只认亲属/籍贯/字号。
+                    clause_context = line_cues
 
                     # ---- 动作 + 官职 配对 ----
                     pairs: list[dict] = []
@@ -379,8 +448,8 @@ def extract(person_surf: dict[str, str], office_names: set[str], eras: dict):
                                     break
                                 skip += 1
                             if off_hit:
-                                canonical = SYN_ACT.get(act, act)
-                                pairs.append({"act": canonical, "vstart": i,
+                                canonical_act = SYN_ACT.get(act, act)
+                                pairs.append({"act": canonical_act, "vstart": i,
                                               "vend": off_hit[1], "office": off_hit[2],
                                               "adjacent": skip == 1,
                                               "synonym": act in SYN_ACT})
@@ -398,15 +467,15 @@ def extract(person_surf: dict[str, str], office_names: set[str], eras: dict):
                         owner = before[-1] if before else None
                         owner_raw = owner[3] if owner else None
 
-                        year, ambiguous = parse_year(clause, eras)
-                        if year is None and not ambiguous:
-                            year, ambiguous = parse_year(prev_clause, eras)
+                        year, year_reason = parse_year(clause, eras, dynasty)
+                        if year is None and not year_reason:
+                            year, year_reason = parse_year(prev_clause, eras, dynasty)
 
                         excerpt = clip_excerpt(line, pair["vstart"], pair["vend"])
 
-                        if ambiguous:
+                        if year_reason:
                             add_unres(owner_raw or "", pair["office"], pair["act"],
-                                      "", book, lineno, "纪年歧义", excerpt)
+                                      "", book, lineno, year_reason, excerpt)
                             continue
 
                         if owner_raw is not None:
@@ -414,7 +483,7 @@ def extract(person_surf: dict[str, str], office_names: set[str], eras: dict):
                                 conf = "high" if (pair["adjacent"] and owner
                                                   and not pair["synonym"]) else "low"
                                 add_main(owner_raw, pair["office"], pair["act"], year,
-                                         book, lineno, excerpt, conf)
+                                         book, lineno, excerpt, conf, clause_context)
                             else:
                                 add_unres(owner_raw, "", pair["act"], year, book,
                                           lineno, "官职未命中", excerpt)
@@ -427,7 +496,7 @@ def extract(person_surf: dict[str, str], office_names: set[str], eras: dict):
                             owner_raw = prev_persons[0][3]
                             if pair["office"]:
                                 add_main(owner_raw, pair["office"], pair["act"], year,
-                                         book, lineno, excerpt, "medium")
+                                         book, lineno, excerpt, "medium", clause_context)
                             else:
                                 add_unres(owner_raw or "", "", pair["act"], year,
                                           book, lineno, "官职未命中", excerpt)
@@ -450,7 +519,7 @@ def extract(person_surf: dict[str, str], office_names: set[str], eras: dict):
                         if best and best[0] <= 10:
                             _d, owner, off = best
                             owner_raw = owner[3]
-                            year, _ = parse_year(clause, eras)
+                            year, _ = parse_year(clause, eras, dynasty)
                             excerpt = clip_excerpt(line, off[0], off[1])
                             add_unres(owner_raw or "", off[2], "", year, book,
                                       lineno, "动作词缺", excerpt)
@@ -473,7 +542,7 @@ def extract(person_surf: dict[str, str], office_names: set[str], eras: dict):
 
                     prev_clause = clause
 
-    return main, unresolved
+    return main, unresolved, stats
 
 
 def build_holders(main_rows: list[dict]) -> list[dict]:
@@ -503,10 +572,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
 
-    person_surf = load_person()
+    person_surf, canonical, _alias_surf = load_person_roster()
     office_names = load_office()
     eras = load_eras()
-    main, unresolved = extract(person_surf, office_names, eras)
+    main, unresolved, stats = extract(person_surf, canonical, office_names, eras)
 
     main_rows = sorted(main.values(), key=lambda r: (r["book"], r["line"],
                                                      r["person"], r["office"], r["act"]))
@@ -538,6 +607,8 @@ def main(argv: list[str]) -> int:
 
     print("主表行：%d；官职覆盖：%d；持有人聚合行：%d；未解账：%d" %
           (len(main_lines), len(holders), len(holder_lines), len(unres_lines)))
+    print("受控名册面：%d；二字面降档：%d；二字面搬出：%d" %
+          (stats["roster"], stats["downgrade"], stats["moved"]))
     print("动作分布：" + " ".join("%s=%d" % (k, v) for k, v in sorted(act_dist.items())))
     print("置信分布：" + " ".join("%s=%d" % (k, v) for k, v in sorted(conf_dist.items())))
     print("未解分布：" + " ".join("%s=%d" % (k, v) for k, v in sorted(reason_dist.items())))

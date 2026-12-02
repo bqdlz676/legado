@@ -48,7 +48,8 @@ load_person = _build.load_person
 
 ACTS_ALL = set(ACTS) | {ACT_ZUGUAN}
 CONFIDENCE = {"high", "medium", "low"}
-REASONS = {"人名未对上", "官职未命中", "动作词缺", "纪年歧义", "跨句指代不明"}
+REASONS = {"人名未对上", "官职未命中", "动作词缺", "纪年歧义", "缺朝代上下文",
+           "跨句指代不明", "二字面撞形无上下文"}
 
 _LINE_CACHE: dict[str, list[str] | None] = {}
 
