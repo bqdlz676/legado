@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-02T22:44:17+08:00",
+  "generated_at": "2026-12-02T22:54:05+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 387,
+  "entryCount": 391,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -34,13 +34,13 @@
     },
     "ENTITY": {
       "label": "名物",
-      "files": 2,
-      "rows": 1150,
-      "bytes": 81651,
+      "files": 6,
+      "rows": 2542,
+      "bytes": 182494,
       "confidence": {
-        "high": 295,
-        "low": 17,
-        "medium": 652
+        "high": 1164,
+        "medium": 667,
+        "low": 17
       }
     },
     "ERA": {
@@ -797,6 +797,55 @@
       "bytes": 32086240,
       "sha256": "8d6d0d4bdb5d403dfaf1d8f378e67bd49c1b3b5014d31f8b28fd8c541c74efa4",
       "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "entity/animal.tsv",
+      "domain": "ENTITY",
+      "rows": 682,
+      "bytes": 51800,
+      "sha256": "0b79f74ccebfc12008a9d3fd7ae93e3c1c90e1d83b3226260c3456873f7d4085",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "high": 666,
+        "medium": 15
+      }
+    },
+    {
+      "path": "entity/animal_unresolved.tsv",
+      "domain": "ENTITY",
+      "rows": 483,
+      "bytes": 35731,
+      "sha256": "110ecb25ec843855f2d28b043f6767fd55aba19bc1176788b0430f9649b139cc",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "entity/landscape.tsv",
+      "domain": "ENTITY",
+      "rows": 204,
+      "bytes": 10662,
+      "sha256": "dd04737d216d192454df5f97683dc1cad939502917b09be5128836fadbbe6d40",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "high": 203
+      }
+    },
+    {
+      "path": "entity/landscape_unresolved.tsv",
+      "domain": "ENTITY",
+      "rows": 23,
+      "bytes": 2650,
+      "sha256": "8b56fdd67809751fb45ff8f2991657011e50f4977724a169465ea2c92e8a5e8f",
+      "generator": "unmapped",
       "legacy_flat": true,
       "has_source": false,
       "confidence": null
