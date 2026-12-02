@@ -35,10 +35,7 @@ import math
 import os
 import struct
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import terrain_common as tc
 
@@ -63,37 +60,9 @@ DEFECT_PATH = LEVEL_DIR / "_defects.tsv"
 
 
 # ----------------------------------------------------------------------------
-# 取数白名单 / HTTP（口径照抄 terrain_common；本地用 urlsplit 解析主机与路径）
-# 交接记录：terrain_common.allow_url 读 ``Request.hostname/.path``，Python 3.12
-# Request 无此二属性（实为 ``.host/.selector``），AttributeError 被吞成一律拒绝；
-# 本单不改共享模块，内联同款判定；该 latent bug 另单交回 terrain_common 维护方。
+# 取数白名单 / HTTP：统一走 terrain_common.http_get（allow_url 已按 urlsplit 修平，
+# Python 3.12 兼容；本脚本不再内联第二份白名单，避免口径漂移）。
 # ----------------------------------------------------------------------------
-
-def allow_url_local(url: str) -> bool:
-    u = urlsplit(url)
-    host = u.hostname or ""
-    if host in tc.ALLOWED_HOST_EXACT:
-        return u.path.startswith(tc.ALLOWED_PATH_PREFIX)
-    return host == tc.ALLOWED_HOST_SUFFIX or host.endswith("." + tc.ALLOWED_HOST_SUFFIX)
-
-
-def http_get_local(url: str) -> bytes:
-    if not allow_url_local(url):
-        raise RuntimeError(f"url_not_allowed: {url}")
-    last = "fetch_failed"
-    for _attempt in range(tc.RETRIES):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": tc.UA})
-            with urllib.request.urlopen(req, timeout=tc.TIMEOUT) as resp:
-                return resp.read()
-        except urllib.error.HTTPError as e:
-            last = f"http_{e.code}"
-            if e.code == 404:
-                break
-        except Exception as e:
-            last = type(e).__name__ + ":" + str(e)
-    raise RuntimeError(last)
-
 
 # ----------------------------------------------------------------------------
 # 瓦片几何（与 terrain_common 同一 Web Mercator 投影；整片按边界 inclusive 取）
@@ -180,7 +149,7 @@ def fetch_one(x: int, y: int, offline: bool):
         return None, None, "offline_missing"
     url = tc.URL_TEMPLATE.format(z=Z, x=x, y=y)
     try:
-        body = http_get_local(url)
+        body = tc.http_get(url)
         tc.decode_png(body)  # 先验可解码再落快照
     except Exception as e:
         return None, None, f"fetch_error:{type(e).__name__}:{e}"
