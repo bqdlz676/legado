@@ -10,6 +10,9 @@
       "id": "anc-huanghe-han-001",
       "name": "黄河（西汉·大河故渎 / 禹河故道）",
       "featureClass": "古河道",
+      "properties": {
+        "vertexTable": "huanghe_vertices.tsv"
+      },
       "geometry": {
         "type": "LineString",
         "coordinates": [

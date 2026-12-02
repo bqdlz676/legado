@@ -37,6 +37,10 @@ PALE0_DIR = os.path.join(
 
 VALID_CONFIDENCE = {"high", "medium", "low"}
 
+# 顶点级回源表（与本目录 geojson 同目录；消费侧按 properties.vertexTable 定位逐点出处）
+VERTEX_TABLE = "yunmeng_vertices.tsv"
+TSV_HEADER = ["version", "序号", "lon", "lat", "name", "srcNote", "confidence"]
+
 # 云梦泽汉代边界节点（西汉—魏晋；泽域横跨江汉平原南部）
 HAN_NODES: list[tuple[str, float, float, str, str]] = [
     ("华容", 112.55, 30.28, "《汉书·地理志》南郡华容县：「云梦泽在南」", "high"),
@@ -104,6 +108,7 @@ def _feature(version_key: str, meta: dict[str, Any]) -> dict[str, Any]:
         "id": f"anc-lake-{version_key}-001",
         "name": meta["lake"],
         "featureClass": "古湖泊",
+        "properties": {"vertexTable": VERTEX_TABLE},
         "geometry": {"type": "Polygon", "coordinates": [ring]},
         "vertices": vertices,
         "source": "文献推定（《周礼·职方》《尔雅·释地》《汉书·地理志》《水经注》《元和郡县志》《太平寰宇记》《子虚赋》）；" + CHGIS_NOTE,
@@ -208,8 +213,73 @@ def validate_index(index: dict[str, Any]) -> list[str]:
     return failures
 
 
+def _read_vertex_table() -> list[dict[str, str]]:
+    """读顶点回源 TSV；表头不符直接抛错，由 check 记为失败。"""
+    path = os.path.join(PALE0_DIR, VERTEX_TABLE)
+    if not os.path.isfile(path):
+        return []
+    lines = open(path, encoding="utf-8").read().splitlines()
+    if not lines:
+        return []
+    header = lines[0].split("\t")
+    if header != TSV_HEADER:
+        raise ValueError(f"顶点表表头不符：{header}")
+    rows: list[dict[str, str]] = []
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        rows.append(dict(zip(TSV_HEADER, line.split("\t"))))
+    return rows
+
+
+def validate_vertex_table(
+    version_key: str, doc: dict[str, Any], rows: list[dict[str, str]]
+) -> list[str]:
+    """逐点核对 TSV 与外环：行数相等（含闭合点）、序号无缺、srcNote 非空、
+    confidence 在白名单、lon/lat 与 geojson 外环对应下标逐位相等（容差 0）；
+    并核对 properties.vertexTable 指向。"""
+    failures: list[str] = []
+    feat = doc.get("features", [{}])[0]
+    rings = feat.get("geometry", {}).get("coordinates", [])
+    ring = rings[0] if rings else []
+    vrows = [r for r in rows if r["version"] == version_key]
+    if len(vrows) != len(ring):
+        failures.append(f"{version_key}: 顶点表 {len(vrows)} 行与外环点 {len(ring)} 不等")
+        return failures
+    indices: list[int] = []
+    for i, row in enumerate(vrows):
+        try:
+            idx = int(row["序号"])
+        except ValueError:
+            failures.append(f"{version_key}: 边界节点 {i} 序号非整数：{row['序号']}")
+            continue
+        indices.append(idx)
+        if idx != i:
+            failures.append(f"{version_key}: 序号缺/乱：第 {i} 行序号={idx}")
+        if not row["srcNote"].strip():
+            failures.append(f"{version_key}: 边界节点 {idx} srcNote 为空")
+        if row["confidence"] not in VALID_CONFIDENCE:
+            failures.append(f"{version_key}: 边界节点 {idx} confidence 非法：{row['confidence']}")
+        lon, lat = ring[i]
+        if float(row["lon"]) != lon or float(row["lat"]) != lat:
+            failures.append(f"{version_key}: 边界节点 {idx} 表内坐标与几何不一致（容差 0）")
+    if sorted(indices) != list(range(len(ring))):
+        failures.append(f"{version_key}: 序号集合缺环/重复：{indices}")
+    props = feat.get("properties") or {}
+    if props.get("vertexTable") != VERTEX_TABLE:
+        failures.append(f"{version_key}: properties.vertexTable 未指向 {VERTEX_TABLE}")
+    return failures
+
+
 def check() -> int:
     failures: list[str] = []
+    try:
+        tsv_rows = _read_vertex_table()
+    except ValueError as exc:
+        failures.append(str(exc))
+        tsv_rows = []
+    if not tsv_rows:
+        failures.append(f"缺顶点表：{VERTEX_TABLE}")
     for key, meta in VERSIONS.items():
         path = os.path.join(PALE0_DIR, meta["file"])
         if not os.path.isfile(path):
@@ -217,6 +287,7 @@ def check() -> int:
             continue
         on_disk = json.loads(open(path, encoding="utf-8").read())
         failures.extend(validate_document(key, on_disk))
+        failures.extend(validate_vertex_table(key, on_disk, tsv_rows))
         if _serialize(on_disk) != _serialize(build_document(key)):
             failures.append(f"{key}: 盘上产物与 canonical 表不一致（幂等失败）")
     index_path = os.path.join(PALE0_DIR, "_index.json")

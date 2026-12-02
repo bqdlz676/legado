@@ -10,6 +10,9 @@
       "id": "anc-lake-yunmeng_tang-001",
       "name": "云梦泽（梦泽散湖群）",
       "featureClass": "古湖泊",
+      "properties": {
+        "vertexTable": "yunmeng_vertices.tsv"
+      },
       "geometry": {
         "type": "Polygon",
         "coordinates": [

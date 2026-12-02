@@ -38,6 +38,10 @@ HUANGHE_DIR = os.path.join(WATER_DIR, "huanghe")
 
 VALID_CONFIDENCE = {"high", "medium", "low"}
 
+# 顶点级回源表（与本目录 geojson 同目录；消费侧按 properties.vertexTable 定位逐点出处）
+VERTEX_TABLE = "huanghe_vertices.tsv"
+TSV_HEADER = ["version", "序号", "lon", "lat", "name", "srcNote", "confidence"]
+
 # 三版 canonical 顶点表：每条 = (名称, 经度, 纬度, 文献锚 srcNote, 置信度)
 # 坐标为今县治级近似定位；srcNote 必须含书名号书名与篇名，直引短句加引号。
 HAN_NODES: list[tuple[str, float, float, str, str]] = [
@@ -139,6 +143,7 @@ def _feature(version_key: str, meta: dict[str, Any]) -> dict[str, Any]:
         "id": f"anc-huanghe-{version_key}-001",
         "name": meta["title"],
         "featureClass": "古河道",
+        "properties": {"vertexTable": VERTEX_TABLE},
         "geometry": {"type": "LineString", "coordinates": coordinates},
         "vertices": vertices,
         "gapAfter": meta["gapAfter"],
@@ -237,8 +242,71 @@ def validate_index(index: dict[str, Any]) -> list[str]:
     return failures
 
 
+def _read_vertex_table() -> list[dict[str, str]]:
+    """读顶点回源 TSV；表头不符直接抛错，由 check 记为失败。"""
+    path = os.path.join(HUANGHE_DIR, VERTEX_TABLE)
+    if not os.path.isfile(path):
+        return []
+    lines = open(path, encoding="utf-8").read().splitlines()
+    if not lines:
+        return []
+    header = lines[0].split("\t")
+    if header != TSV_HEADER:
+        raise ValueError(f"顶点表表头不符：{header}")
+    rows: list[dict[str, str]] = []
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        rows.append(dict(zip(TSV_HEADER, line.split("\t"))))
+    return rows
+
+
+def validate_vertex_table(
+    version_key: str, doc: dict[str, Any], rows: list[dict[str, str]]
+) -> list[str]:
+    """逐点核对 TSV 与几何：行数相等、序号无缺、srcNote 非空、confidence 在白名单、
+    lon/lat 与 geojson 对应下标逐位相等（容差 0）；并核对 properties.vertexTable 指向。"""
+    failures: list[str] = []
+    feat = doc.get("features", [{}])[0]
+    coords = feat.get("geometry", {}).get("coordinates", [])
+    vrows = [r for r in rows if r["version"] == version_key]
+    if len(vrows) != len(coords):
+        failures.append(f"{version_key}: 顶点表 {len(vrows)} 行与几何点 {len(coords)} 不等")
+        return failures
+    indices: list[int] = []
+    for i, row in enumerate(vrows):
+        try:
+            idx = int(row["序号"])
+        except ValueError:
+            failures.append(f"{version_key}: 顶点 {i} 序号非整数：{row['序号']}")
+            continue
+        indices.append(idx)
+        if idx != i:
+            failures.append(f"{version_key}: 序号缺/乱：第 {i} 行序号={idx}")
+        if not row["srcNote"].strip():
+            failures.append(f"{version_key}: 顶点 {idx} srcNote 为空")
+        if row["confidence"] not in VALID_CONFIDENCE:
+            failures.append(f"{version_key}: 顶点 {idx} confidence 非法：{row['confidence']}")
+        lon, lat = coords[i]
+        if float(row["lon"]) != lon or float(row["lat"]) != lat:
+            failures.append(f"{version_key}: 顶点 {idx} 表内坐标与几何不一致（容差 0）")
+    if sorted(indices) != list(range(len(coords))):
+        failures.append(f"{version_key}: 序号集合缺环/重复：{indices}")
+    props = feat.get("properties") or {}
+    if props.get("vertexTable") != VERTEX_TABLE:
+        failures.append(f"{version_key}: properties.vertexTable 未指向 {VERTEX_TABLE}")
+    return failures
+
+
 def check() -> int:
     failures: list[str] = []
+    try:
+        tsv_rows = _read_vertex_table()
+    except ValueError as exc:
+        failures.append(str(exc))
+        tsv_rows = []
+    if not tsv_rows:
+        failures.append(f"缺顶点表：{VERTEX_TABLE}")
     for key in VERSIONS:
         path = os.path.join(HUANGHE_DIR, VERSIONS[key]["file"])
         if not os.path.isfile(path):
@@ -246,6 +314,7 @@ def check() -> int:
             continue
         on_disk = json.loads(open(path, encoding="utf-8").read())
         failures.extend(validate_document(key, on_disk))
+        failures.extend(validate_vertex_table(key, on_disk, tsv_rows))
         # 幂等：表内重算序列化结果必须与盘上字节一致
         if _serialize(on_disk) != _serialize(build_document(key)):
             failures.append(f"{key}: 盘上产物与 canonical 表不一致（幂等失败）")

@@ -10,6 +10,9 @@
       "id": "anc-huanghe-tang-001",
       "name": "黄河（唐代大河）",
       "featureClass": "古河道",
+      "properties": {
+        "vertexTable": "huanghe_vertices.tsv"
+      },
       "geometry": {
         "type": "LineString",
         "coordinates": [

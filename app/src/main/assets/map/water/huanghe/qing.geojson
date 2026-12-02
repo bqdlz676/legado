@@ -10,6 +10,9 @@
       "id": "anc-huanghe-qing-001",
       "name": "黄河（清晚期·铜瓦厢改道后）",
       "featureClass": "古河道",
+      "properties": {
+        "vertexTable": "huanghe_vertices.tsv"
+      },
       "geometry": {
         "type": "LineString",
         "coordinates": [
