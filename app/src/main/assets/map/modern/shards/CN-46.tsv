@@ -1,0 +1,34 @@
+# code	name	type	coord	tier	start	end	aliases	source	confidence	level	parent_code	minZoom	featured
+46	海南省	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	province		3	0
+4601	海口市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	46	5	0
+460105	秀英区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4601	7	0
+460106	龙华区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4601	7	0
+460107	琼山区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4601	7	0
+460108	美兰区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4601	7	0
+4602	三亚市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	46	5	0
+460202	海棠区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4602	7	0
+460203	吉阳区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4602	7	0
+460204	天涯区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4602	7	0
+460205	崖州区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4602	7	0
+4603	三沙市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	46	5	0
+460321	西沙群岛	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4603	7	0
+460322	南沙群岛	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4603	7	0
+460323	中沙群岛的岛礁及其海域	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4603	7	0
+4604	儋州市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	46	5	0
+460400	儋州市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4604	7	0
+4690	省直辖县级行政区划	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	46	5	0
+469001	五指山市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469002	琼海市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469005	文昌市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469006	万宁市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469007	东方市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469021	定安县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469022	屯昌县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469023	澄迈县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469024	临高县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469025	白沙黎族自治县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469026	昌江黎族自治县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469027	乐东黎族自治县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469028	陵水黎族自治县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469029	保亭黎族苗族自治县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0
+469030	琼中黎族苗族自治县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	4690	7	0

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-02T16:12:33+08:00",
+  "generated_at": "2026-12-02T16:26:29+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 89,
+  "entryCount": 122,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -29,7 +29,7 @@
       "label": "词典",
       "files": 10,
       "rows": 132165,
-      "bytes": 70588213,
+      "bytes": 70612901,
       "confidence": {}
     },
     "ERA": {
@@ -41,11 +41,11 @@
     },
     "GEO": {
       "label": "地理",
-      "files": 6,
-      "rows": 2668,
-      "bytes": 85993,
+      "files": 39,
+      "rows": 6355,
+      "bytes": 698286,
       "confidence": {
-        "medium": 219,
+        "medium": 3573,
         "low": 207,
         "high": 35
       }
@@ -717,8 +717,8 @@
       "path": "char_dict.txt",
       "domain": "DICT",
       "rows": 47862,
-      "bytes": 4072030,
-      "sha256": "21d19f28e789206f5ef183d7c1758057830c9d0452cca505a5ada57e713d5790",
+      "bytes": 4096718,
+      "sha256": "90a62628e27e6c5351ff03e22d46ce6c5a7a8899133e9a743d1c825bc9648e9c",
       "generator": "build_dict.py",
       "legacy_flat": true,
       "has_source": false,
@@ -800,6 +800,433 @@
       "legacy_flat": true,
       "has_source": false,
       "confidence": null
+    },
+    {
+      "path": "map/modern/_index.json",
+      "domain": "GEO",
+      "rows": 301,
+      "bytes": 8464,
+      "sha256": "b2e2f5447bc7f07f91cdfe57b449db99a0b54dbe0be387eecc108c1e18d263e5",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "map/modern/modern_unresolved.tsv",
+      "domain": "GEO",
+      "rows": 4,
+      "bytes": 781,
+      "sha256": "d80ab4df885033056d387772b8e3c3bdb19ef8a55e2968a72c33904faefc09cd",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 3
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-11.tsv",
+      "domain": "GEO",
+      "rows": 19,
+      "bytes": 3297,
+      "sha256": "7897ea079177e4129b63958ca05016d0dc27b5548d79836a941d257e44616ea1",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 18
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-12.tsv",
+      "domain": "GEO",
+      "rows": 19,
+      "bytes": 3294,
+      "sha256": "4908493065299fdf1179f7b1c850b9c29d12337759adc391eb9d5da9827a02f3",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 18
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-13.tsv",
+      "domain": "GEO",
+      "rows": 203,
+      "bytes": 36481,
+      "sha256": "b6db4299e14c11f0f14c21bf200d1fac3cdbd99f81a11731079397b5e812d05d",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 202
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-14.tsv",
+      "domain": "GEO",
+      "rows": 134,
+      "bytes": 23731,
+      "sha256": "dac15041e06ce5bd5374eac9239803d20262e1dd5c825ebb0606173167f56027",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 133
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-15.tsv",
+      "domain": "GEO",
+      "rows": 122,
+      "bytes": 22135,
+      "sha256": "4f000cbdb065ef579282231469d2fef3dfd84f114116fa4f9f16bcf7dd3d579d",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 121
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-21.tsv",
+      "domain": "GEO",
+      "rows": 116,
+      "bytes": 20635,
+      "sha256": "a3a2064c7905408fa46dba364ca24b5bc99cc5a239e6ed2317cb182b1babafaf",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 115
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-22.tsv",
+      "domain": "GEO",
+      "rows": 80,
+      "bytes": 14365,
+      "sha256": "65f3bc52888f517df0ad607f28cd044d7478aedc8890c0a86f4bf35b6377ee7d",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 79
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-23.tsv",
+      "domain": "GEO",
+      "rows": 141,
+      "bytes": 25067,
+      "sha256": "d6cf1f24dfc19c6b378817fa9148d4664186fd555d8fd69f3f81424ebb5b1b77",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 140
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-31.tsv",
+      "domain": "GEO",
+      "rows": 19,
+      "bytes": 3294,
+      "sha256": "5b9535a740d2e41ec2d268248e29ba0a108b16dc4686f0d89ac9bb3fee287a03",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 18
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-32.tsv",
+      "domain": "GEO",
+      "rows": 119,
+      "bytes": 21166,
+      "sha256": "aee528e034e448b1882e8db88a609a68b81c7c4314026ef27931707275b740d0",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 118
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-33.tsv",
+      "domain": "GEO",
+      "rows": 103,
+      "bytes": 18195,
+      "sha256": "a3663bea9701e56e4cda90fe9bdbfcaeb2517753ac5e699737a5876621456671",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 102
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-34.tsv",
+      "domain": "GEO",
+      "rows": 137,
+      "bytes": 24508,
+      "sha256": "640eee8669cddcb8e2fb26da7f2bdae16a9f5cc7bacdc4926c34c77d56a16b81",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 136
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-35.tsv",
+      "domain": "GEO",
+      "rows": 95,
+      "bytes": 16774,
+      "sha256": "eaa453f6949a4f4f4f88478227f1fadba6879e685687451919b838bf84321e1a",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 94
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-36.tsv",
+      "domain": "GEO",
+      "rows": 113,
+      "bytes": 19981,
+      "sha256": "9f806961c075daa52cd203f4a9cd79bc7ea851f0286115ce420fd64f25191cd8",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 112
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-37.tsv",
+      "domain": "GEO",
+      "rows": 169,
+      "bytes": 30192,
+      "sha256": "fdd0cc85c8b3c2e14cfbd5fd0d597ff60a873cb890c5fb45f35a37560c78cc96",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 168
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-41.tsv",
+      "domain": "GEO",
+      "rows": 201,
+      "bytes": 36116,
+      "sha256": "42e0800e3a75f67e0077463b9bd5623c652c4c3d9b41b004c15480a4d6dfcead",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 200
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-42.tsv",
+      "domain": "GEO",
+      "rows": 121,
+      "bytes": 21486,
+      "sha256": "331a7e628e509b2b07e9daa157c014a8e259f4ffc55496ebc801c481a287dc2f",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 120
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-43.tsv",
+      "domain": "GEO",
+      "rows": 150,
+      "bytes": 26876,
+      "sha256": "a215c4c18e97c99a0ac190333cb04c7b9425ef0052334b0f3dbbaa6020cde505",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 149
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-44.tsv",
+      "domain": "GEO",
+      "rows": 147,
+      "bytes": 25994,
+      "sha256": "17fc41701a698f89716c431b53a51e7239f9fa788a9b90e3ac5063c700a02d76",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 146
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-45.tsv",
+      "domain": "GEO",
+      "rows": 127,
+      "bytes": 22605,
+      "sha256": "06a6a4ea9ae1db0acba9e442a73722026b9a3832b242a71679007b0b5d307921",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 126
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-46.tsv",
+      "domain": "GEO",
+      "rows": 34,
+      "bytes": 6072,
+      "sha256": "bf0c6f11948e454bd1829d2f0eaab5e82b0fed06542ed13c495ad7cc7f8de30d",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 33
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-50.tsv",
+      "domain": "GEO",
+      "rows": 42,
+      "bytes": 7457,
+      "sha256": "7470ebde79cd63cd55fcb914c69b98f9afce8799977fdf660ea543c709ae0518",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 41
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-51.tsv",
+      "domain": "GEO",
+      "rows": 206,
+      "bytes": 36556,
+      "sha256": "f827f1dffade908a6d654c689576eb21035f22f24989c3a33715c6b8e29443c8",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 205
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-52.tsv",
+      "domain": "GEO",
+      "rows": 99,
+      "bytes": 17765,
+      "sha256": "f59ba1eb7ac4a3b0ede2a8a28bdfcd20a87c58ad9d393074d1df4909dbd1c4a2",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 98
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-53.tsv",
+      "domain": "GEO",
+      "rows": 147,
+      "bytes": 26633,
+      "sha256": "7ead4065097187279afe3977bef4f42d8e73122611867c1d43eab0fbab9fed5f",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 146
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-54.tsv",
+      "domain": "GEO",
+      "rows": 87,
+      "bytes": 15467,
+      "sha256": "114763213da14e74f19c9c0c552d84d1a71a70f2101ac5132287cf92182f5d0f",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 86
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-61.tsv",
+      "domain": "GEO",
+      "rows": 119,
+      "bytes": 21013,
+      "sha256": "7010c51b4dbb8d5fd744f51a6d0282185d2b5d550febf9e793fa2413ce4b96d2",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 118
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-62.tsv",
+      "domain": "GEO",
+      "rows": 104,
+      "bytes": 18475,
+      "sha256": "755cb04ddccd01b7d1e08a2b63dc667f6874a7f594245815b8969b94ee4e374e",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 103
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-63.tsv",
+      "domain": "GEO",
+      "rows": 55,
+      "bytes": 9864,
+      "sha256": "e9988975b266b6b95a5c113bb0f4c644dfc7140b879fd65c4ef110cd9ac31b3f",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 54
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-64.tsv",
+      "domain": "GEO",
+      "rows": 29,
+      "bytes": 5074,
+      "sha256": "54bb5ce617ac40b062e8f00f8122ae9c1a86e48e00fc990f5783ca4b43edc140",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 28
+      }
+    },
+    {
+      "path": "map/modern/shards/CN-65.tsv",
+      "domain": "GEO",
+      "rows": 125,
+      "bytes": 22480,
+      "sha256": "229f195ff742f49e2daee1f8cef8fca40f98382f733e4c43d85a958e51bfaa35",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "medium": 124
+      }
     },
     {
       "path": "people/person_l1.txt",

@@ -1,0 +1,29 @@
+# code	name	type	coord	tier	start	end	aliases	source	confidence	level	parent_code	minZoom	featured
+64	宁夏回族自治区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	province		3	0
+6401	银川市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	64	5	0
+640104	兴庆区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6401	7	0
+640105	西夏区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6401	7	0
+640106	金凤区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6401	7	0
+640121	永宁县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6401	7	0
+640122	贺兰县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6401	7	0
+640181	灵武市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6401	7	0
+6402	石嘴山市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	64	5	0
+640202	大武口区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6402	7	0
+640205	惠农区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6402	7	0
+640221	平罗县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6402	7	0
+6403	吴忠市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	64	5	0
+640302	利通区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6403	7	0
+640303	红寺堡区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6403	7	0
+640323	盐池县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6403	7	0
+640324	同心县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6403	7	0
+640381	青铜峡市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6403	7	0
+6404	固原市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	64	5	0
+640402	原州区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6404	7	0
+640422	西吉县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6404	7	0
+640423	隆德县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6404	7	0
+640424	泾源县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6404	7	0
+640425	彭阳县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6404	7	0
+6405	中卫市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	64	5	0
+640502	沙坡头区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6405	7	0
+640521	中宁县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6405	7	0
+640522	海原县	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	6405	7	0

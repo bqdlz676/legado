@@ -1,0 +1,301 @@
+{
+  "layer": "modern",
+  "schemaVersion": 1,
+  "pk": "code",
+  "parentRule": "code prefix: province=2 / city=4 / county=6",
+  "coordPolicy": "无权威坐标快照则 coord=null 且 tier=3；禁止上级质心或古地名坐标冒充",
+  "levels": {
+    "province": {
+      "label": "省",
+      "codeLen": 2,
+      "minZoom": 3,
+      "rows": 31,
+      "coordNull": 31
+    },
+    "city": {
+      "label": "地市",
+      "codeLen": 4,
+      "minZoom": 5,
+      "rows": 342,
+      "coordNull": 342
+    },
+    "county": {
+      "label": "区县",
+      "codeLen": 6,
+      "minZoom": 7,
+      "rows": 2978,
+      "coordNull": 2978
+    }
+  },
+  "coordNull": {
+    "total": 3351,
+    "null": 3351,
+    "rate": 1.0
+  },
+  "shards": [
+    {
+      "file": "shards/CN-11.tsv",
+      "provinceCode": "11",
+      "provinceName": "北京市",
+      "rows": 18,
+      "bytes": 3297,
+      "sha256": "7897ea079177e4129b63958ca05016d0dc27b5548d79836a941d257e44616ea1"
+    },
+    {
+      "file": "shards/CN-12.tsv",
+      "provinceCode": "12",
+      "provinceName": "天津市",
+      "rows": 18,
+      "bytes": 3294,
+      "sha256": "4908493065299fdf1179f7b1c850b9c29d12337759adc391eb9d5da9827a02f3"
+    },
+    {
+      "file": "shards/CN-13.tsv",
+      "provinceCode": "13",
+      "provinceName": "河北省",
+      "rows": 202,
+      "bytes": 36481,
+      "sha256": "b6db4299e14c11f0f14c21bf200d1fac3cdbd99f81a11731079397b5e812d05d"
+    },
+    {
+      "file": "shards/CN-14.tsv",
+      "provinceCode": "14",
+      "provinceName": "山西省",
+      "rows": 133,
+      "bytes": 23731,
+      "sha256": "dac15041e06ce5bd5374eac9239803d20262e1dd5c825ebb0606173167f56027"
+    },
+    {
+      "file": "shards/CN-15.tsv",
+      "provinceCode": "15",
+      "provinceName": "内蒙古自治区",
+      "rows": 121,
+      "bytes": 22135,
+      "sha256": "4f000cbdb065ef579282231469d2fef3dfd84f114116fa4f9f16bcf7dd3d579d"
+    },
+    {
+      "file": "shards/CN-21.tsv",
+      "provinceCode": "21",
+      "provinceName": "辽宁省",
+      "rows": 115,
+      "bytes": 20635,
+      "sha256": "a3a2064c7905408fa46dba364ca24b5bc99cc5a239e6ed2317cb182b1babafaf"
+    },
+    {
+      "file": "shards/CN-22.tsv",
+      "provinceCode": "22",
+      "provinceName": "吉林省",
+      "rows": 79,
+      "bytes": 14365,
+      "sha256": "65f3bc52888f517df0ad607f28cd044d7478aedc8890c0a86f4bf35b6377ee7d"
+    },
+    {
+      "file": "shards/CN-23.tsv",
+      "provinceCode": "23",
+      "provinceName": "黑龙江省",
+      "rows": 140,
+      "bytes": 25067,
+      "sha256": "d6cf1f24dfc19c6b378817fa9148d4664186fd555d8fd69f3f81424ebb5b1b77"
+    },
+    {
+      "file": "shards/CN-31.tsv",
+      "provinceCode": "31",
+      "provinceName": "上海市",
+      "rows": 18,
+      "bytes": 3294,
+      "sha256": "5b9535a740d2e41ec2d268248e29ba0a108b16dc4686f0d89ac9bb3fee287a03"
+    },
+    {
+      "file": "shards/CN-32.tsv",
+      "provinceCode": "32",
+      "provinceName": "江苏省",
+      "rows": 118,
+      "bytes": 21166,
+      "sha256": "aee528e034e448b1882e8db88a609a68b81c7c4314026ef27931707275b740d0"
+    },
+    {
+      "file": "shards/CN-33.tsv",
+      "provinceCode": "33",
+      "provinceName": "浙江省",
+      "rows": 102,
+      "bytes": 18195,
+      "sha256": "a3663bea9701e56e4cda90fe9bdbfcaeb2517753ac5e699737a5876621456671"
+    },
+    {
+      "file": "shards/CN-34.tsv",
+      "provinceCode": "34",
+      "provinceName": "安徽省",
+      "rows": 136,
+      "bytes": 24508,
+      "sha256": "640eee8669cddcb8e2fb26da7f2bdae16a9f5cc7bacdc4926c34c77d56a16b81"
+    },
+    {
+      "file": "shards/CN-35.tsv",
+      "provinceCode": "35",
+      "provinceName": "福建省",
+      "rows": 94,
+      "bytes": 16774,
+      "sha256": "eaa453f6949a4f4f4f88478227f1fadba6879e685687451919b838bf84321e1a"
+    },
+    {
+      "file": "shards/CN-36.tsv",
+      "provinceCode": "36",
+      "provinceName": "江西省",
+      "rows": 112,
+      "bytes": 19981,
+      "sha256": "9f806961c075daa52cd203f4a9cd79bc7ea851f0286115ce420fd64f25191cd8"
+    },
+    {
+      "file": "shards/CN-37.tsv",
+      "provinceCode": "37",
+      "provinceName": "山东省",
+      "rows": 168,
+      "bytes": 30192,
+      "sha256": "fdd0cc85c8b3c2e14cfbd5fd0d597ff60a873cb890c5fb45f35a37560c78cc96"
+    },
+    {
+      "file": "shards/CN-41.tsv",
+      "provinceCode": "41",
+      "provinceName": "河南省",
+      "rows": 200,
+      "bytes": 36116,
+      "sha256": "42e0800e3a75f67e0077463b9bd5623c652c4c3d9b41b004c15480a4d6dfcead"
+    },
+    {
+      "file": "shards/CN-42.tsv",
+      "provinceCode": "42",
+      "provinceName": "湖北省",
+      "rows": 120,
+      "bytes": 21486,
+      "sha256": "331a7e628e509b2b07e9daa157c014a8e259f4ffc55496ebc801c481a287dc2f"
+    },
+    {
+      "file": "shards/CN-43.tsv",
+      "provinceCode": "43",
+      "provinceName": "湖南省",
+      "rows": 149,
+      "bytes": 26876,
+      "sha256": "a215c4c18e97c99a0ac190333cb04c7b9425ef0052334b0f3dbbaa6020cde505"
+    },
+    {
+      "file": "shards/CN-44.tsv",
+      "provinceCode": "44",
+      "provinceName": "广东省",
+      "rows": 146,
+      "bytes": 25994,
+      "sha256": "17fc41701a698f89716c431b53a51e7239f9fa788a9b90e3ac5063c700a02d76"
+    },
+    {
+      "file": "shards/CN-45.tsv",
+      "provinceCode": "45",
+      "provinceName": "广西壮族自治区",
+      "rows": 126,
+      "bytes": 22605,
+      "sha256": "06a6a4ea9ae1db0acba9e442a73722026b9a3832b242a71679007b0b5d307921"
+    },
+    {
+      "file": "shards/CN-46.tsv",
+      "provinceCode": "46",
+      "provinceName": "海南省",
+      "rows": 33,
+      "bytes": 6072,
+      "sha256": "bf0c6f11948e454bd1829d2f0eaab5e82b0fed06542ed13c495ad7cc7f8de30d"
+    },
+    {
+      "file": "shards/CN-50.tsv",
+      "provinceCode": "50",
+      "provinceName": "重庆市",
+      "rows": 41,
+      "bytes": 7457,
+      "sha256": "7470ebde79cd63cd55fcb914c69b98f9afce8799977fdf660ea543c709ae0518"
+    },
+    {
+      "file": "shards/CN-51.tsv",
+      "provinceCode": "51",
+      "provinceName": "四川省",
+      "rows": 205,
+      "bytes": 36556,
+      "sha256": "f827f1dffade908a6d654c689576eb21035f22f24989c3a33715c6b8e29443c8"
+    },
+    {
+      "file": "shards/CN-52.tsv",
+      "provinceCode": "52",
+      "provinceName": "贵州省",
+      "rows": 98,
+      "bytes": 17765,
+      "sha256": "f59ba1eb7ac4a3b0ede2a8a28bdfcd20a87c58ad9d393074d1df4909dbd1c4a2"
+    },
+    {
+      "file": "shards/CN-53.tsv",
+      "provinceCode": "53",
+      "provinceName": "云南省",
+      "rows": 146,
+      "bytes": 26633,
+      "sha256": "7ead4065097187279afe3977bef4f42d8e73122611867c1d43eab0fbab9fed5f"
+    },
+    {
+      "file": "shards/CN-54.tsv",
+      "provinceCode": "54",
+      "provinceName": "西藏自治区",
+      "rows": 86,
+      "bytes": 15467,
+      "sha256": "114763213da14e74f19c9c0c552d84d1a71a70f2101ac5132287cf92182f5d0f"
+    },
+    {
+      "file": "shards/CN-61.tsv",
+      "provinceCode": "61",
+      "provinceName": "陕西省",
+      "rows": 118,
+      "bytes": 21013,
+      "sha256": "7010c51b4dbb8d5fd744f51a6d0282185d2b5d550febf9e793fa2413ce4b96d2"
+    },
+    {
+      "file": "shards/CN-62.tsv",
+      "provinceCode": "62",
+      "provinceName": "甘肃省",
+      "rows": 103,
+      "bytes": 18475,
+      "sha256": "755cb04ddccd01b7d1e08a2b63dc667f6874a7f594245815b8969b94ee4e374e"
+    },
+    {
+      "file": "shards/CN-63.tsv",
+      "provinceCode": "63",
+      "provinceName": "青海省",
+      "rows": 54,
+      "bytes": 9864,
+      "sha256": "e9988975b266b6b95a5c113bb0f4c644dfc7140b879fd65c4ef110cd9ac31b3f"
+    },
+    {
+      "file": "shards/CN-64.tsv",
+      "provinceCode": "64",
+      "provinceName": "宁夏回族自治区",
+      "rows": 28,
+      "bytes": 5074,
+      "sha256": "54bb5ce617ac40b062e8f00f8122ae9c1a86e48e00fc990f5783ca4b43edc140"
+    },
+    {
+      "file": "shards/CN-65.tsv",
+      "provinceCode": "65",
+      "provinceName": "新疆维吾尔自治区",
+      "rows": 124,
+      "bytes": 22480,
+      "sha256": "229f195ff742f49e2daee1f8cef8fca40f98382f733e4c43d85a958e51bfaa35"
+    }
+  ],
+  "totals": {
+    "rows": 3351,
+    "shards": 31,
+    "bytes": 603048
+  },
+  "unresolved": {
+    "rows": 3,
+    "issues": [
+      "MISSING-UNIT"
+    ]
+  },
+  "gaps": [
+    "坐标源缺：2MB 代理上限内无可完整下载的带坐标区划快照，本段三级坐标全 null",
+    "快照未含港澳台三个省级单元（见 modern_unresolved.tsv）",
+    "L4 乡镇 / L5 村 / 世界层 / historical 层不在本段范围"
+  ]
+}

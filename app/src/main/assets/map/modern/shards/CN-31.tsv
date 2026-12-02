@@ -1,0 +1,19 @@
+# code	name	type	coord	tier	start	end	aliases	source	confidence	level	parent_code	minZoom	featured
+31	上海市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	province		3	0
+3101	市辖区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	31	5	0
+310101	黄浦区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310104	徐汇区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310105	长宁区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310106	静安区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310107	普陀区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310109	虹口区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310110	杨浦区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310112	闵行区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310113	宝山区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310114	嘉定区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310115	浦东新区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310116	金山区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310117	松江区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310118	青浦区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310120	奉贤区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0
+310151	崇明区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	3101	7	0

@@ -1,0 +1,4 @@
+# code	name	level	issue	reason	source	confidence
+71	台湾省	province	MISSING-UNIT	本段快照未含港澳台省级单元，待下一段补权威名录	民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium
+81	香港特别行政区	province	MISSING-UNIT	本段快照未含港澳台省级单元，待下一段补权威名录	民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium
+82	澳门特别行政区	province	MISSING-UNIT	本段快照未含港澳台省级单元，待下一段补权威名录	民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium

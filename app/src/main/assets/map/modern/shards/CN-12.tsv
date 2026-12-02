@@ -1,0 +1,19 @@
+# code	name	type	coord	tier	start	end	aliases	source	confidence	level	parent_code	minZoom	featured
+12	天津市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	province		3	0
+1201	市辖区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	12	5	0
+120101	和平区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120102	河东区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120103	河西区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120104	南开区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120105	河北区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120106	红桥区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120110	东丽区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120111	西青区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120112	津南区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120113	北辰区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120114	武清区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120115	宝坻区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120116	滨海新区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120117	宁河区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120118	静海区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0
+120119	蓟州区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1201	7	0

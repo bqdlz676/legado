@@ -93,6 +93,13 @@ PATH_GENERATOR = {
     "people/person_l1.txt": "build-person-l1.py",
     "people/person_l1_map.tsv": "build-person-l1.py",
     "people/person_l1_unresolved.tsv": "build-person-l1.py",
+    "map/modern/_index.json": "build-place-modern.py",
+    "map/modern/modern_unresolved.tsv": "build-place-modern.py",
+}
+
+# 目录前缀 → 生成脚本（分片文件名随代码变化，按目录归属反查）。
+DIR_GENERATOR = {
+    "map/modern/": "build-place-modern.py",
 }
 
 UNMAPPED = "unmapped"
@@ -108,6 +115,9 @@ def classify(rel_path: str) -> str:
     if head == "books":
         return "BOOK"
     if base in GEO_FILES:
+        return "GEO"
+    # 分层现代/历史地名层（D-04 两段式：modern 代码主键 / historical 契约 id 主键）。
+    if len(parts) >= 2 and "/".join(parts[:2]) in ("map/modern", "map/historical"):
         return "GEO"
     if base in PERSON_FILES or base.startswith(PERSON_PREFIXES):
         return "PERSON"
@@ -191,7 +201,10 @@ def measure(path: str, rel_path: str) -> dict:
         "rows": None,
         "bytes": os.path.getsize(path),
         "sha256": _sha256_file(path),
-        "generator": PATH_GENERATOR.get(rel_path) or GENERATOR_MAP.get(os.path.basename(rel_path), UNMAPPED),
+        "generator": (PATH_GENERATOR.get(rel_path)
+                      or GENERATOR_MAP.get(os.path.basename(rel_path))
+                      or next((g for d, g in DIR_GENERATOR.items()
+                               if rel_path.startswith(d)), UNMAPPED)),
         "legacy_flat": not rel_path.startswith(("dict/", "people/", "map/")),
         "has_source": False,
         "confidence": None,

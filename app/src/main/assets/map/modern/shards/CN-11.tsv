@@ -1,0 +1,19 @@
+# code	name	type	coord	tier	start	end	aliases	source	confidence	level	parent_code	minZoom	featured
+11	北京市	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	province		3	0
+1101	市辖区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	city	11	5	0
+110101	东城区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110102	西城区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110105	朝阳区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110106	丰台区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110107	石景山区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110108	海淀区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110109	门头沟区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110111	房山区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110112	通州区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110113	顺义区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110114	昌平区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110115	大兴区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110116	怀柔区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110117	平谷区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110118	密云区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
+110119	延庆区	点	null	3				民政部/统计用区划代码（modood-admin 快照；原始为政府公开信息，快照 WTFPL；整理层 CC BY 4.0）	medium	county	1101	7	0
