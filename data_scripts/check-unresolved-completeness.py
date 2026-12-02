@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""未解条目完整性闸（数据获取铁律机器底座，第四节；判红，不只告警）。
+"""未解条目完整性闸（W321 / D-16；合并时三项闸门之一，判红不只告警）。
 
-三条判据：
-1. **三要素齐全**：台账任一行缺 ``triedSources`` / ``nextSources`` / ``retryPolicy``
-   即 FAIL（缺要素）；``retryPolicy`` 枚举非法一并计入。
-2. **裸待考**：``app/src/main/assets/**`` 业务数据行出现「待考」字样，但同域
-   ``_unresolved/`` 台账无对应条目即 FAIL。已登记进台账的不算裸待考。
-3. **候选积压**：``status=SOLVED-CANDIDATE`` 超过 14 天未复核记 WARN（不判红）。
+三项主判据（对应任务书 W321）：
+1. **三样齐全**：台账任一行缺 ``triedSources`` / ``nextSources`` / ``retryPolicy``
+   即计入「三样缺 m」；``retryPolicy`` 枚举非法另列告警。dict.tsv 为 R4 自有
+   五列格式，豁免三样检查（其契约由 R4 流水线脚本保证）。
+2. **孤儿域 k**：源表（``*_unresolved.tsv``）归出的域在台账里没有对应登记，
+   或台账出现预留清单之外、两边都对不上的域。预留域见 ``RESERVED_REGISTRY_ONLY``。
+3. **跨表矛盾**：域级台账 tsv 与源表 ``*_unresolved.tsv`` 在条目身份上对不上——
+   源表有而台账缺行、台账有而源表已无（待销账）、同 id 对象名不一致。
 
-扫描豁免口径（工程边界，写在闸内可追溯）：
-- ``books/`` 为公版原文，「待考」是经文用字，不是数据缺口；
-- ``lexicon/`` 为派生索引聚合，「待考」是统计桶标签；
-- ``#`` 开头注释/表头行、二进制、JSON/MD/SH 不逐行判；
-- ``char_dict.txt`` 属 D-01 字典空释义回填在飞流水线（fill-dict-gloss3.py），
-  其待考字头由 R4 台账 ``dict.tsv`` 跟踪，未匹配部分记 legacy 计数，不判 FAIL；
-- ``_unresolved/`` 目录自身是台账，不是被扫对象。
+次级判据（沿用既有底座保护，不进末行计数）：
+- 裸待考：业务数据行出现「待考」但同域台账无对应条目，判 FAIL；
+- 候选积压：``SOLVED-CANDIDATE`` 超 14 天未复核记 WARN。
 
 只读约束：不回写台账、不联网、纯标准库。
 
@@ -28,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import importlib.util
 import os
 import sys
 
@@ -35,11 +34,24 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets")
 UNRESOLVED_DIR = os.path.join(ASSETS_DIR, "_unresolved")
 
-COLUMNS = ["id", "domain", "subject", "missingFields", "triedSources",
-           "nextSources", "retryPolicy", "attempts", "lastAttemptUtc",
-           "status", "note"]
+# 复用同目录 collect-unresolved.py 的源表适配器与台账读取口径，避免三套归域/解析逻辑漂移。
+_here = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location(
+    "collect_unresolved", os.path.join(_here, "collect-unresolved.py"))
+collect = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(collect)
+
 POLICY_ENUMS = {"weekly", "on-source-change", "manual"}
 STALE_DAYS = 14
+
+# 台账侧合法的「预留域」：有台账但源表不走 *_unresolved.tsv，不算孤儿域。
+# 每条注明预留理由，便于后续裁撤时逐条核对。
+RESERVED_REGISTRY_ONLY = {
+    "dict": "R4 字典回填流水线自有五列格式，源表在流水线内",
+    "allusion": "铁律前遗留典故由 allusion.txt 待考行登记，不走源表",
+    "books": "公版原文预留空表头，当前无未解条目",
+    "water": "水系预留空表头，待 map/water 流水线追加",
+}
 
 # 回填在飞流水线独占的数据文件：其待考行由对应流水线台账跟踪，不计裸待考 FAIL。
 LEGACY_PIPELINE_FILES = {"char_dict.txt": "D-01 字典空释义回填流水线在飞（fill-dict-gloss3.py）"}
@@ -64,10 +76,10 @@ def domain_for(rel: str) -> str:
         return "entity"
     if head == "astro":
         return "astro"
-    if head == "topics" and len(parts) > 1:
-        if parts[1] == "cpc":
+    if head == "topics":
+        if len(parts) > 1 and parts[1] == "cpc":
             return "campaign"
-        if parts[1] == "marx":
+        if len(parts) > 1 and parts[1] == "marx":
             return "marx"
     if rel == "allusion.txt":
         return "allusion"
@@ -76,64 +88,73 @@ def domain_for(rel: str) -> str:
     return ""
 
 
-def load_registry() -> tuple[dict[str, set[str]], dict[str, dict]]:
-    """返回 (域→匹配集合[id/subject], 域→行dict)。dict.tsv 为 R4 五列格式，宽松读。"""
-    match: dict[str, set[str]] = {d: set() for d in
-                                   ["dict", "people", "place", "water", "campaign",
-                                    "entity", "allusion", "astro", "books", "marx"]}
-    rows_by_domain: dict[str, dict[str, dict]] = {}
-    if not os.path.isdir(UNRESOLVED_DIR):
-        return match, rows_by_domain
-    for name in sorted(os.listdir(UNRESOLVED_DIR)):
-        if not name.endswith(".tsv") or name.startswith("_"):
-            continue
-        domain = name[:-4]
-        path = os.path.join(UNRESOLVED_DIR, name)
-        rows_by_domain.setdefault(domain, {})
-        with open(path, encoding="utf-8", errors="ignore") as f:
-            for raw in f:
-                line = raw.rstrip("\n")
-                if not line.strip() or line.lstrip().startswith("#"):
-                    continue
-                cols = line.split("\t")
-                if cols[0] in ("id", "字头"):
-                    continue
-                if len(cols) >= len(COLUMNS):
-                    row = dict(zip(COLUMNS, cols))
-                else:
-                    # R4 dict.tsv：字头 / triedSources / nextSources / retryPolicy / 备注
-                    row = {"id": cols[0], "domain": "dict", "subject": cols[0],
-                           "triedSources": cols[1] if len(cols) > 1 else "",
-                           "nextSources": cols[2] if len(cols) > 2 else "",
-                           "retryPolicy": cols[3] if len(cols) > 3 else "",
-                           "status": "NEW", "note": cols[4] if len(cols) > 4 else ""}
-                rows_by_domain[domain][row["id"]] = row
-                match[domain].add(row["id"])
-                match[domain].add(row.get("subject", ""))
-    return match, rows_by_domain
-
-
-def check_elements(rows_by_domain: dict[str, dict[str, dict]]) -> list[str]:
-    """判据①：三要素缺失 / 策略枚举非法。"""
+def check_elements(rows_by_domain: dict[str, dict[str, dict]]) -> tuple[list[str], int, list[str]]:
+    """判据①：三样缺失。返回 (缺要素定位清单, 缺要素行数 m, 策略非法清单)。"""
     problems: list[str] = []
+    policy_bad: list[str] = []
+    missing_rows = 0
     for domain, rows in rows_by_domain.items():
         if domain == "dict":
-            continue  # R4 自有契约，三要素由其脚本保证
+            continue  # R4 自有契约，三样由其脚本保证
         for id_, row in rows.items():
             missing = [name for name in ("triedSources", "nextSources", "retryPolicy")
                        if not row.get(name, "").strip()]
             if missing:
+                missing_rows += 1
                 problems.append(f"{domain}/{id_}：缺要素（{'、'.join(missing)}）")
                 continue
-            policy = row["retryPolicy"].strip()
-            enum = policy.split(":", 1)[0].strip()
+            enum = row["retryPolicy"].split(":", 1)[0].strip()
             if enum not in POLICY_ENUMS:
-                problems.append(f"{domain}/{id_}：retryPolicy 枚举非法（{enum}）")
+                policy_bad.append(f"{domain}/{id_}：retryPolicy 枚举非法（{enum}）")
+    return problems, missing_rows, policy_bad
+
+
+def find_orphan_domains(registry: dict[str, dict[str, dict]],
+                        derived: dict[str, dict[str, dict]]) -> tuple[list[str], list[str]]:
+    """判据②：孤儿域。返回 (孤儿域清单, 说明清单)。
+
+    - 源表归出、台账零登记的域 → 源侧孤儿；
+    - 台账有域、不在预留清单、源表也推不出的域 → 台账侧孤儿。
+    """
+    notes: list[str] = []
+    orphans: list[str] = []
+    source_domains = {d for d, rows in derived.items() if rows}
+    # 台账侧只认有行的域；空表头预留域不在此列（books/water 由预留清单豁免）。
+    registry_domains = {d for d, rows in registry.items() if rows}
+    for dom in sorted(source_domains - registry_domains):
+        orphans.append(dom)
+        notes.append(f"孤儿域 {dom}：源表已登记，台账无对应域 tsv")
+    for dom in sorted(registry_domains - source_domains - set(RESERVED_REGISTRY_ONLY)):
+        orphans.append(dom)
+        notes.append(f"孤儿域 {dom}：台账有域，源表推不出且不在预留清单")
+    return orphans, notes
+
+
+def check_cross_table(registry: dict[str, dict[str, dict]],
+                      derived: dict[str, dict[str, dict]]) -> list[str]:
+    """判据③：域级台账 tsv 与源表 *_unresolved.tsv 互相矛盾。"""
+    problems: list[str] = []
+    all_doms = sorted(set(registry) | set(derived))
+    for dom in all_doms:
+        old, new = registry.get(dom, {}), derived.get(dom, {})
+        for id_, row in new.items():
+            if id_ not in old:
+                problems.append(f"{dom}/{id_}：源表有登记，台账缺行")
+                continue
+            old_subj = collect.clean(old[id_].get("subject", ""))
+            new_subj = collect.clean(row.get("subject", ""))
+            if old_subj and new_subj and old_subj != new_subj:
+                problems.append(f"{dom}/{id_}：对象名不一致（台账「{old_subj}」/ 源表「{new_subj}」）")
+        if dom in RESERVED_REGISTRY_ONLY:
+            continue  # 预留域（dict/allusion/books/water）不做销账对账
+        for id_ in old:
+            if id_ not in new:
+                problems.append(f"{dom}/{id_}：台账有行，源表已无（待销账）")
     return problems
 
 
 def scan_bare_daikao(match: dict[str, set[str]]) -> tuple[list[str], int]:
-    """判据②：裸待考扫描。返回 (定位清单, legacy 豁免计数)。"""
+    """次级判据：裸待考扫描。返回 (定位清单, legacy 豁免计数)。"""
     bare: list[str] = []
     legacy_count = 0
     for base_dir, _dirs, names in os.walk(ASSETS_DIR):
@@ -167,7 +188,7 @@ def scan_bare_daikao(match: dict[str, set[str]]) -> tuple[list[str], int]:
 
 
 def check_stale(rows_by_domain: dict[str, dict[str, dict]]) -> list[str]:
-    """判据③：候选积压超 14 天 WARN。"""
+    """次级判据：候选积压超 14 天 WARN。"""
     warns: list[str] = []
     now = datetime.datetime.now(datetime.timezone.utc)
     for domain, rows in rows_by_domain.items():
@@ -186,36 +207,51 @@ def check_stale(rows_by_domain: dict[str, dict[str, dict]]) -> list[str]:
     return warns
 
 
+def build_match(registry: dict[str, dict[str, dict]]) -> dict[str, set[str]]:
+    match: dict[str, set[str]] = {}
+    for dom, rows in registry.items():
+        match[dom] = {row["id"] for row in rows.values()}
+        match[dom].update(row.get("subject", "") for row in rows.values())
+    return match
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="未解条目完整性闸")
     parser.parse_args(argv)
 
-    match, rows_by_domain = load_registry()
-    element_problems = check_elements(rows_by_domain)
-    bare, legacy_count = scan_bare_daikao(match)
-    warns = check_stale(rows_by_domain)
+    registry = collect.load_existing_registry()
+    derived, _unmapped, _skipped, _scanned = collect.collect_from_sources(None)
+    collect.collect_legacy_allusion(derived)
 
-    total_entries = sum(len(v) for v in rows_by_domain.values())
-    domains_with_rows = sum(1 for v in rows_by_domain.values() if v)
-    complete = total_entries - len(element_problems)
+    element_problems, missing_rows, policy_bad = check_elements(registry)
+    orphans, orphan_notes = find_orphan_domains(registry, derived)
+    cross_problems = check_cross_table(registry, derived)
+    bare, legacy_count = scan_bare_daikao(build_match(registry))
+    warns = check_stale(registry)
+
+    total_entries = sum(len(v) for v in registry.values())
 
     for w in warns:
         print("  ⚠ " + w)
     for p in element_problems[:20]:
         print("  ✗ " + p)
+    for p in policy_bad[:20]:
+        print("  ✗ " + p)
+    for o in orphan_notes[:20]:
+        print("  ✗ " + o)
+    for c in cross_problems[:20]:
+        print("  ✗ " + c)
     for b in bare[:20]:
         print("  ✗ 裸待考 " + b)
 
-    failed = bool(element_problems or bare)
+    failed = bool(element_problems or orphans or cross_problems or bare)
     if legacy_count:
         print(f"  · legacy 在飞流水线待考字头：{legacy_count}（不判红，随 R4 回填销账）")
 
-    if failed:
-        print(f"UNRESOLVED: FAIL（裸待考 {len(bare)} / 缺要素 {len(element_problems)}）")
-        return 1
-    print(f"UNRESOLVED: OK（域 {domains_with_rows} / 条目 {total_entries} / "
-          f"三要素齐全 {complete} / 裸待考 0）")
-    return 0
+    verdict = "FAIL" if failed else "PASS"
+    print(f"UNRESOLVED-COMPLETENESS: {verdict}（条目 {total_entries} / "
+          f"三样缺 {missing_rows} / 孤儿域 {len(orphans)}）")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

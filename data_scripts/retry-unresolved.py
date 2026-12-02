@@ -1,26 +1,33 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""未解条目机器重试脚本（数据获取铁律机器底座，第三节）。
+"""未解条目机器重试（W321 / D-16 脚本层底座，按 retryPolicy 出本轮计划）。
 
-逐条按台账 ``nextSources`` 里的 URL 做**真实探测**（不是假装）：
-- HEAD 优先；源不支持 HEAD（405/403/连接异常）再 GET 前 4KB；
-- 超时 8 秒；UA 带本脚本标识；只取前 4KB 做可解析性判断。
+职责：
+- 读取 ``_unresolved/`` 各域台账，按 ``retryPolicy`` 与当前状态判定本轮该重试哪些条目；
+- **默认干跑：不联网、不落盘、不写任何回执**；``--apply`` 才真实探测；
+- ``--apply`` 的写动作被限制在 ``_unresolved/_evidence/`` 回执目录内：
+  逐条回执写 lastTry 时间与判定结果（新解 SOLVED-CANDIDATE / 仍缺 STILL-MISSING /
+  源失效 SOURCE-DEAD / 人工 MANUAL）；**绝不回写任何台账 tsv，绝不改各包主数据**。
 
-探测结果回写台账：
-- 通且有可解析内容 → ``status=SOLVED-CANDIDATE``，取回片段落
-  ``_unresolved/_evidence/<id>.txt`` 供人工/下一轮核对；**绝不自动改各包主数据**；
-- 通但无有效内容 → ``status=STILL-MISSING``，该源从 ``nextSources`` 移到 ``triedSources``；
-- 全源失败 → ``status=SOURCE-DEAD``，note 写「所有源失效，需换域外源」；
-- ``retryPolicy=manual`` 的条目不自动跑，只进统计（status=MANUAL）。
+策略口径：
+- ``weekly``：周更 CI 自动重试，进入本轮计划；
+- ``on-source-change``：候选源内容变更时才重核；本轮列入计划但备注触发条件；
+- ``manual``：不自动探测，只进统计（status=MANUAL）；
+- 策略枚举非法：告警计入 policy-unknown，不自动探测（避免按未知策略乱动）；
+- 状态排除：``SOURCE-DEAD``（等换域外源）、``SOLVED-CANDIDATE``（待人工复核）、
+  ``MANUAL``（人工挂起）不在自动轮里空转。
 
-约束：
-- 纯标准库；不编译；不回写各包主数据；``dict.tsv`` 归 R4 在飞流水线，本脚本不读写。
-- ``--dry-run`` 只出探测计划，不落盘、不写证据、不写日志。
-- 离线环境（``LEGADO_DATA_OFFLINE=1``）跳过联网探测，只统计跳过。
+探测口径（沿用既有底座）：HEAD 优先；源拒 HEAD（405/403）或连接异常再 GET 前 4KB；
+超时 8 秒；UA 带本脚本标识；只取前 4KB 做可解析性判断。离线环境
+（``LEGADO_DATA_OFFLINE=1``）跳过联网探测，只统计跳过。
+
+纯标准库；不编译；不做 git 写操作。
 
 用法（仓库根）：
-  python3 data_scripts/retry-unresolved.py [--domain people] [--limit 200]
-                                          [--dry-run] [--since 2026-11-01T00:00:00Z]
+  python3 data_scripts/retry-unresolved.py                 # 默认干跑，只出计划
+  python3 data_scripts/retry-unresolved.py --dry-run        # 显式干跑（同上）
+  python3 data_scripts/retry-unresolved.py --apply [--limit 200]
+  python3 data_scripts/retry-unresolved.py --domain people --since 2026-11-01T00:00:00Z
 """
 from __future__ import annotations
 
@@ -36,7 +43,6 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets")
 UNRESOLVED_DIR = os.path.join(ASSETS_DIR, "_unresolved")
 EVIDENCE_DIR = os.path.join(UNRESOLVED_DIR, "_evidence")
-RETRY_LOG = os.path.join(UNRESOLVED_DIR, "_retry_log.tsv")
 
 COLUMNS = ["id", "domain", "subject", "missingFields", "triedSources",
            "nextSources", "retryPolicy", "attempts", "lastAttemptUtc",
@@ -45,10 +51,13 @@ COLUMNS = ["id", "domain", "subject", "missingFields", "triedSources",
 # dict.tsv 由 R4 在飞流水线独占管理，本脚本不探测、不回写。
 READONLY_DOMAINS = {"dict"}
 
+POLICY_ENUMS = {"weekly", "on-source-change", "manual"}
+# 这些状态不在自动重试轮里空转。
+SKIP_STATUSES = {"SOURCE-DEAD", "SOLVED-CANDIDATE", "MANUAL"}
+
 UA = "Legado-DataRetry/1.0 (+data_scripts/retry-unresolved.py; data-getting iron rule)"
 TIMEOUT = 8
 FETCH_BYTES = 4096
-SKIP_STATUSES = {"SOURCE-DEAD"}  # 源已失效的条目等换域外源，不在自动轮里空转
 
 
 def clean(cell: str) -> str:
@@ -70,8 +79,9 @@ def parse_triples(cell: str) -> list[tuple[str, str, str]]:
     return out
 
 
-def fmt_triples(triples: list[tuple[str, str, str]]) -> str:
-    return ";".join(f"{n}|{u}|{r}" for n, u, r in triples)
+def policy_enum(policy: str) -> str:
+    """取 retryPolicy 冒号前的枚举名；空串返回空串。"""
+    return policy.split(":", 1)[0].strip()
 
 
 def load_registry(domain: str) -> dict[str, dict]:
@@ -85,21 +95,28 @@ def load_registry(domain: str) -> dict[str, dict]:
             if not line.strip() or line.lstrip().startswith("#"):
                 continue
             cols = line.split("\t")
-            if len(cols) < len(COLUMNS) or cols[0] == "id":
+            if cols[0] in ("id", "字头"):
                 continue
-            rows[cols[0]] = dict(zip(COLUMNS, cols))
+            if len(cols) >= len(COLUMNS):
+                rows[cols[0]] = dict(zip(COLUMNS, cols))
+            else:
+                # R4 dict 五列自有格式：只读占位，不进自动重试。
+                rows[cols[0]] = {"id": cols[0], "domain": "dict",
+                                 "subject": cols[0], "status": "NEW"}
     return rows
 
 
-def save_registry(domain: str, rows: dict[str, dict]) -> None:
-    path = os.path.join(UNRESOLVED_DIR, domain + ".tsv")
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(f"# {domain} 域未解台账（collect 汇总 + retry 回写状态；schema 见 README.md）\n")
-        f.write("\t".join(COLUMNS) + "\n")
-        for id_ in sorted(rows):
-            f.write("\t".join(clean(rows[id_].get(c, "")) for c in COLUMNS) + "\n")
-    os.replace(tmp, path)
+def plan_row(row: dict) -> tuple[str, str]:
+    """判定单条本轮归属。返回 (桶, 原因)；桶 ∈ eligible/manual/unknown/excluded。"""
+    status = row.get("status", "")
+    if status in SKIP_STATUSES:
+        return "excluded", f"状态 {status} 挂起"
+    enum = policy_enum(row.get("retryPolicy", ""))
+    if enum == "manual":
+        return "manual", "manual 策略，只统计不探测"
+    if enum not in POLICY_ENUMS:
+        return "unknown", f"策略枚举非法（{enum or '空'}）"
+    return "eligible", enum
 
 
 def probe(url: str) -> dict:
@@ -124,12 +141,9 @@ def probe(url: str) -> dict:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
                 result["reachable"] = True
                 result["httpStatus"] = getattr(resp, "status", 200)
-                ctype = resp.headers.get("Content-Type", "")
                 clength = resp.headers.get("Content-Length")
                 snippet = _read_body(resp) if method == "GET" else ""
                 if method == "HEAD":
-                    # HEAD 无正文：有 Content-Length 且 >0 视为可达有内容；
-                    # 拿不到长度时退一步用 GET 复核。
                     if clength is None:
                         continue
                     if int(clength) <= 0:
@@ -163,43 +177,42 @@ def evidence_path(entry_id: str) -> str:
     return os.path.join(EVIDENCE_DIR, safe + ".txt")
 
 
-def write_evidence(row: dict, source: tuple[str, str, str], probe_result: dict) -> None:
+def write_receipt(row: dict, outcome: str, source: tuple[str, str, str] | None,
+                  probe_result: dict, now_utc: str) -> None:
+    """逐条回执：只落 _evidence/，记录 lastTry 与判定结果（不回写台账 tsv）。"""
     os.makedirs(EVIDENCE_DIR, exist_ok=True)
     path = evidence_path(row["id"])
     with open(path, "w", encoding="utf-8") as f:
-        f.write(f"# 重试证据：{row['id']}\n")
+        f.write(f"# 重试回执：{row['id']}\n")
         f.write(f"# 域：{row['domain']}　对象：{row['subject']}\n")
-        f.write(f"# 候选源：{source[0]}　{source[1]}\n")
-        f.write(f"# 探测时间(UTC)：{datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')}\n")
-        f.write(f"# HTTP 状态：{probe_result['httpStatus']}\n")
+        f.write(f"# lastTryUtc：{now_utc}\n")
+        f.write(f"# 判定结果：{outcome}\n")
+        f.write(f"# 策略：{row.get('retryPolicy', '')}\n")
+        if source:
+            f.write(f"# 候选源：{source[0]}　{source[1]}\n")
+        if probe_result:
+            f.write(f"# HTTP 状态：{probe_result['httpStatus']}　"
+                    f"探测类别：{probe_result['kind']}\n")
+            if probe_result.get("error"):
+                f.write(f"# 探测异常：{probe_result['error']}\n")
         f.write("\n")
-        f.write(probe_result["snippet"] or "(HEAD 可达，无正文片段；请按源名/URL 人工复核)")
+        snippet = (probe_result or {}).get("snippet", "")
+        f.write(snippet or "(HEAD 可达，无正文片段；请按源名/URL 人工复核)")
         f.write("\n")
 
 
-def retry_one(row: dict, offline: bool) -> str:
-    """重试单条；返回结果类别 solved / still / dead / manual。"""
-    policy = row.get("retryPolicy", "")
-    if policy.startswith("manual"):
-        row["status"] = "MANUAL"
-        return "manual"
-
+def retry_one(row: dict, offline: bool) -> tuple[str, tuple[str, str, str] | None, dict]:
+    """探测单条；返回 (结果类别, 命中源, 探测结果)。类别 solved/still/dead/skipped。"""
     next_sources = parse_triples(row.get("nextSources", ""))
     # 只有 http(s) 源进入真实探测；本地派生源（URL=-）直接记已试，不算源失效。
     url_sources = [s for s in next_sources if s[1].startswith(("http://", "https://"))]
-    local_sources = [s for s in next_sources if not s[1].startswith(("http://", "https://"))]
     if not url_sources:
-        # 只有本地派生源，无可探测 URL：记仍缺，等对应包流水线消化。
-        row["status"] = "STILL-MISSING"
         row["note"] = (row.get("note", "") + "；无可探测 URL 候选源").strip("；")
-        return "still"
+        return "still", None, {}
 
     if offline:
-        return "skipped"
+        return "skipped", None, {}
 
-    tried = parse_triples(row.get("triedSources", ""))
-    for s in local_sources:
-        tried.append((s[0], "-", "local"))
     remaining: list[tuple[str, str, str]] = []
     candidate: tuple[str, str, str] | None = None
     candidate_probe: dict | None = None
@@ -207,7 +220,6 @@ def retry_one(row: dict, offline: bool) -> str:
 
     for source in url_sources:
         res = probe(source[1])
-        tried.append((source[0], source[1], res["kind"]))
         if res["kind"] == "candidate":
             candidate, candidate_probe = source, res
             all_failed = False
@@ -218,105 +230,104 @@ def retry_one(row: dict, offline: bool) -> str:
             remaining.append(source)
 
     if candidate is not None:
-        write_evidence(row, candidate, candidate_probe or {})
-        row["status"] = "SOLVED-CANDIDATE"
-        row["triedSources"] = fmt_triples(tried)
-        row["nextSources"] = fmt_triples(remaining)
-        return "solved"
-
+        return "solved", candidate, candidate_probe or {}
     if all_failed:
-        row["status"] = "SOURCE-DEAD"
-        row["note"] = (row.get("note", "") + "；所有源失效，需换域外源").strip("；")
-    else:
-        row["status"] = "STILL-MISSING"
-    row["triedSources"] = fmt_triples(tried)
-    row["nextSources"] = fmt_triples(remaining)
-    return "dead" if all_failed else "still"
-
-
-def append_log(domain: str, scanned: int, solved: int, still: int,
-               dead: int, manual: int, note: str) -> None:
-    new = not os.path.exists(RETRY_LOG)
-    with open(RETRY_LOG, "a", encoding="utf-8") as f:
-        if new:
-            f.write("timeUtc\tdomain\tscanned\tsolved\tstill\tdead\tmanual\tnote\n")
-        f.write("\t".join([
-            datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-            domain, str(scanned), str(solved), str(still), str(dead), str(manual), note,
-        ]) + "\n")
+        return "dead", None, {}
+    return "still", None, {}
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="未解条目机器重试（铁律底座）")
+    parser = argparse.ArgumentParser(description="未解条目机器重试（脚本层）")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="只出计划，不联网不落盘（默认行为）")
+    parser.add_argument("--apply", action="store_true",
+                        help="真实探测；回执只写 _evidence/，不回写台账 tsv")
     parser.add_argument("--domain", default=None, help="只处理指定域")
     parser.add_argument("--limit", type=int, default=200, help="本轮最多探测条目数")
-    parser.add_argument("--dry-run", action="store_true", help="只出计划，不落盘")
-    parser.add_argument("--since", default=None, help="只重测 lastAttemptUtc 早于该 ISO 时间的条目")
+    parser.add_argument("--since", default=None,
+                        help="只重测 lastAttemptUtc 早于该 ISO 时间的条目")
     args = parser.parse_args(argv)
 
     offline = os.environ.get("LEGADO_DATA_OFFLINE", "0") == "1"
-    domains = [args.domain] if args.domain else [
-        d[:-4] for d in os.listdir(UNRESOLVED_DIR)
-        if d.endswith(".tsv") and not d.startswith("_")
-    ]
-    domains = [d for d in sorted(domains) if d not in READONLY_DOMAINS]
+    if not os.path.isdir(UNRESOLVED_DIR):
+        print("RETRY-UNRESOLVED: DRY-RUN（台账目录不存在，条目 0；不落盘）")
+        return 0
 
-    totals = {"scanned": 0, "solved": 0, "still": 0, "dead": 0, "manual": 0, "skipped": 0}
+    all_domains = [d[:-4] for d in os.listdir(UNRESOLVED_DIR)
+                   if d.endswith(".tsv") and not d.startswith("_")]
+    domains = [args.domain] if args.domain else sorted(all_domains)
+    domains = [d for d in domains if d not in READONLY_DOMAINS]
+
+    totals = {"eligible": 0, "manual": 0, "unknown": 0, "excluded": 0,
+              "solved": 0, "still": 0, "dead": 0, "skipped": 0}
     plan_lines: list[str] = []
+    round_rows: list[tuple[str, str, str, str, str, str]] = []
+    selected: list[tuple[str, dict]] = []
 
     for domain in domains:
         rows = load_registry(domain)
-        selected: list[dict] = []
         for row in rows.values():
-            if row.get("status") in SKIP_STATUSES:
-                continue
             if args.since and row.get("lastAttemptUtc", "") >= args.since:
                 continue
-            selected.append(row)
-        selected.sort(key=lambda r: r["id"])
-
-        scanned = solved = still = dead = manual = 0
-        for row in selected:
-            if totals["scanned"] >= args.limit:
-                break
-            if row.get("retryPolicy", "").startswith("manual"):
-                manual += 1
+            bucket, reason = plan_row(row)
+            if bucket == "eligible":
+                totals["eligible"] += 1
+                selected.append((domain, row))
+            elif bucket == "manual":
                 totals["manual"] += 1
-                if not args.dry_run:
-                    row["status"] = "MANUAL"
-                continue
-            totals["scanned"] += 1
-            scanned += 1
-            if args.dry_run:
-                plan_lines.append(f"  · [{domain}] {row['id']} → "
-                                  + "; ".join(s[1] for s in parse_triples(row.get("nextSources", ""))))
-                continue
-            outcome = retry_one(row, offline)
-            if outcome == "solved":
-                solved += 1
-                totals["solved"] += 1
-            elif outcome == "still":
-                still += 1
-                totals["still"] += 1
-            elif outcome == "dead":
-                dead += 1
-                totals["dead"] += 1
+            elif bucket == "unknown":
+                totals["unknown"] += 1
+                print(f"  ! [{domain}] {row['id']}：{reason}")
             else:
-                totals["skipped"] += 1
+                totals["excluded"] += 1
 
-        if not args.dry_run:
-            save_registry(domain, rows)
-            append_log(domain, scanned, solved, still, dead, manual,
-                      "offline" if offline else "auto-retry")
+    selected.sort(key=lambda t: (t[0], t[1]["id"]))
 
-    if args.dry_run:
-        print("RETRY-UNRESOLVED: DRY-RUN（计划条目 %d；不落盘）" % totals["scanned"])
-        for line in plan_lines[: args.limit]:
+    if not args.apply:
+        for domain, row in selected[:args.limit]:
+            urls = "; ".join(s[1] for s in parse_triples(row.get("nextSources", "")))
+            plan_lines.append(f"  · [{domain}] {row['id']} → {urls or '（仅本地源）'}")
+        for line in plan_lines:
             print(line)
+        # 汇总行固定收尾，便于 CI/闸按末行核对。
+        print("RETRY-UNRESOLVED: DRY-RUN（计划条目 %d / 人工 %d / 策略存疑 %d / "
+              "挂起排除 %d；不联网不落盘）"
+              % (totals["eligible"], totals["manual"], totals["unknown"],
+                 totals["excluded"]))
         return 0
 
-    print(f"RETRY-UNRESOLVED: DONE（域 {len(domains)} / 条目 {totals['scanned']} / "
-          f"新解 {totals['solved']} / 仍缺 {totals['still']} / 源失效 {totals['dead']}）")
+    # --apply：真实探测，回执只落 _evidence/；台账 tsv 一律不回写。
+    now_utc = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    for domain, row in selected[:args.limit]:
+        outcome, source, probe_res = retry_one(row, offline)
+        if outcome == "solved":
+            totals["solved"] += 1
+            verdict = "SOLVED-CANDIDATE"
+        elif outcome == "dead":
+            totals["dead"] += 1
+            verdict = "SOURCE-DEAD"
+        elif outcome == "skipped":
+            totals["skipped"] += 1
+            verdict = "OFFLINE-SKIPPED"
+        else:
+            totals["still"] += 1
+            verdict = "STILL-MISSING"
+        write_receipt(row, verdict, source, probe_res, now_utc)
+        round_rows.append((now_utc, row["id"], domain, row["subject"],
+                           verdict, source[0] if source else "-"))
+
+    if round_rows:
+        os.makedirs(EVIDENCE_DIR, exist_ok=True)
+        round_path = os.path.join(EVIDENCE_DIR, "_retry-round-" +
+                                  now_utc.replace(":", "").replace("-", "") + ".tsv")
+        with open(round_path, "w", encoding="utf-8") as f:
+            f.write("timeUtc\tid\tdomain\tsubject\toutcome\tsource\n")
+            for r in round_rows:
+                f.write("\t".join(clean(x) for x in r) + "\n")
+
+    print(f"RETRY-UNRESOLVED: APPLY（探测 {len(round_rows)} / 新解 {totals['solved']} / "
+          f"仍缺 {totals['still']} / 源失效 {totals['dead']} / 离线跳过 {totals['skipped']}；"
+          f"回执仅落 _evidence/）")
     return 0
 
 

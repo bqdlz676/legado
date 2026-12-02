@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""未解条目单向汇总脚本（数据获取铁律机器底座，第二节）。
+"""未解条目单向汇总（W321 / D-16 脚本层底座，只出统一视图）。
 
 职责：
-- 扫描 ``app/src/main/assets/`` 下各包既有 ``*_unresolved.tsv``，按域映射并合并进
-  ``app/src/main/assets/_unresolved/<域>.tsv``（统一 11 列 schema，见目录 README.md）；
-- 同一 id 重复出现只保留一条，``triedSources`` 按源名合并去重；
-- 缺三要素（triedSources / nextSources / retryPolicy）的行标 ``status=INCOMPLETE``，
-  并在 ``note`` 写明缺哪样；
-- ``--check`` 只比对磁盘台账与源文件推导结果，不写任何文件。
+- 扫描 ``app/src/main/assets/`` 下各包既有 ``*_unresolved.tsv``（原始证据源表），
+  并读取 ``_unresolved/`` 下各域台账 tsv，合成统一 11 列视图（schema 见
+  ``_unresolved/README.md``）；
+- **默认（含 ``--dry-run``）只打印摘要，不写任何文件**；
+- ``--apply`` 显式落盘，且只允许写 ``_unresolved/_summary.tsv`` 这一个新文件；
+  既有域 tsv 一律只读：不回写、不删除、不截断（四条 map 数据单并行在飞，
+  重写整表会抹掉它们刚追加的未解行）。
 
-单向汇总约束（铁律）：
-- 只读取各包自己的未解源表，**禁止删除或改写**源文件（它们是各包自己的证据）；
-- ``dict.tsv`` 归 R4 在飞流水线所有（``fill-dict-gloss3.py`` 写），本脚本只读不写，
-  避免与回填进程抢文件；
-- 幂等：同一输入多次汇总产出一致，台账行内不写时间戳。
+边界兜底（铁律：禁崩溃、禁空白、禁静默跳过）：
+- 源表为空 / 列数不足 / 表头注释 → 宽松解析，跳过无效行并计入 skipped 告警；
+- 归不到已知域的源表 → 进 unmapped 清单明确告警，不强行归域；
+- dict.tsv 为 R4 在飞流水线自有五列格式，只读不解析回写。
 
-纯标准库；不联网；不编译。
+纯标准库；不联网；不编译；不做 git 写操作。
 
 用法（仓库根）：
-  python3 data_scripts/collect-unresolved.py            # 汇总写回 _unresolved/
-  python3 data_scripts/collect-unresolved.py --check  # 只比对，漂移即 exit 1
+  python3 data_scripts/collect-unresolved.py                # 默认干跑，只打印摘要
+  python3 data_scripts/collect-unresolved.py --dry-run     # 显式干跑（同上）
+  python3 data_scripts/collect-unresolved.py --apply       # 仅写 _summary.tsv
   python3 data_scripts/collect-unresolved.py --domain people
 """
 from __future__ import annotations
@@ -32,6 +33,7 @@ import sys
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets")
 UNRESOLVED_DIR = os.path.join(ASSETS_DIR, "_unresolved")
+SUMMARY_FILE = os.path.join(UNRESOLVED_DIR, "_summary.tsv")
 
 DOMAINS = ["dict", "people", "place", "water", "campaign", "entity",
            "allusion", "astro", "books", "marx"]
@@ -40,7 +42,7 @@ COLUMNS = ["id", "domain", "subject", "missingFields", "triedSources",
            "nextSources", "retryPolicy", "attempts", "lastAttemptUtc",
            "status", "note"]
 
-# dict.tsv 由 R4 在飞流水线（fill-dict-gloss3.py）独占写，本脚本不回写。
+# dict.tsv 由 R4 在飞流水线（fill-dict-gloss3.py）独占写，本脚本只读不回写。
 READONLY_DOMAINS = {"dict"}
 
 # 各域候选源默认值：源名|URL|结果；URL 无则填 -。
@@ -64,7 +66,7 @@ DEFAULT_NEXT = {
 }
 DEFAULT_POLICY = "weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源"
 
-# 源文件（相对 assets）→ 域 + 适配器名；顺序即归属优先级，未命中者进 unmapped 报告。
+# 源文件（相对 assets）→ 域 + 适配器名；顺序即归属优先级，未命中者进 unmapped。
 SOURCE_RULES = [
     ("people/person_l1_unresolved.tsv", "people", "person_l1"),
     ("people/person_events_unresolved.tsv", "people", "person_events"),
@@ -216,21 +218,33 @@ ADAPTERS = {
 }
 
 
-def read_source_rows(path: str) -> list[list[str]]:
+def read_source_rows(path: str) -> tuple[list[list[str]], int]:
+    """宽松读源表：跳过空行/注释行；返回 (有效列行, 解析跳过行数)。"""
     rows: list[list[str]] = []
+    skipped = 0
     with open(path, encoding="utf-8", errors="ignore") as f:
         for raw in f:
             line = raw.rstrip("\n")
             if not line.strip() or line.lstrip().startswith("#"):
                 continue
-            rows.append(line.split("\t"))
-    return rows
+            cols = line.split("\t")
+            if len(cols) < 2:
+                skipped += 1  # 列数不足：告警计数，不崩溃
+                continue
+            rows.append(cols)
+    return rows, skipped
 
 
 def collect_from_sources(domain_filter: str | None):
-    """从各包源表推导出统一台账行；返回 registry {domain: {id: row}} 与 unmapped 清单。"""
+    """从各包源表推导出统一台账行。
+
+    返回 (registry {domain: {id: row}}, unmapped 源表清单, skipped 告警清单,
+    已扫描源表数)。
+    """
     registry: dict[str, dict[str, dict]] = {d: {} for d in DOMAINS}
     unmapped: list[str] = []
+    skipped: list[str] = []
+    scanned = 0
     for base_dir, _dirs, names in os.walk(ASSETS_DIR):
         for name in sorted(names):
             if not name.endswith("_unresolved.tsv"):
@@ -239,6 +253,7 @@ def collect_from_sources(domain_filter: str | None):
             rel = os.path.relpath(full, ASSETS_DIR)
             if rel.startswith("_unresolved" + os.sep):
                 continue  # 本目录台账本身不是源表
+            scanned += 1
             domain = next((d for suf, d, _a in SOURCE_RULES if rel.endswith(suf)), "")
             adapter = next((ADAPTERS[a] for suf, _d, a in SOURCE_RULES if rel.endswith(suf)), None)
             if not domain:
@@ -247,16 +262,20 @@ def collect_from_sources(domain_filter: str | None):
                         domain, adapter = dom, None
                         break
             if not domain:
-                unmapped.append(rel)
+                unmapped.append(rel)  # 归域失败：明确告警，不强行归类
                 continue
             if domain_filter and domain != domain_filter:
                 continue
-            for lineno, cols in enumerate(read_source_rows(full), start=1):
+            rows, skipped_rows = read_source_rows(full)
+            for _ in range(skipped_rows):
+                skipped.append(f"{rel}: 列数不足的无效行")
+            for lineno, cols in enumerate(rows, start=1):
                 row = adapter(rel, cols, lineno) if adapter else None
                 if row is None:
+                    skipped.append(f"{rel}:{lineno} 适配器未产出有效行")
                     continue
                 registry[domain].setdefault(row["id"], row)
-    return registry, unmapped
+    return registry, unmapped, skipped, scanned
 
 
 def collect_legacy_allusion(registry: dict[str, dict[str, dict]]) -> int:
@@ -292,157 +311,128 @@ def collect_legacy_allusion(registry: dict[str, dict[str, dict]]) -> int:
     return added
 
 
-def load_existing_registry() -> dict[str, dict[str, dict]]:
-    """读磁盘既有台账（统一 schema）；dict.tsv 为 R4 自有格式，仅占位不解析回写。"""
-    registry: dict[str, dict[str, dict]] = {d: {} for d in DOMAINS}
-    for dom in DOMAINS:
-        path = os.path.join(UNRESOLVED_DIR, dom + ".tsv")
-        if not os.path.exists(path):
+def discover_registry_files() -> list[tuple[str, str]]:
+    """磁盘动态发现台账域 tsv（排除 ``_`` 开头的汇总/回执文件）。
+
+    为什么动态发现：四条 map 数据单并行在飞，会在本目录追加新域 tsv；
+    写死域清单会让完整性闸看不见新域（2026-12-02 terrain.tsv 实测暴露）。
+    """
+    out: list[tuple[str, str]] = []
+    if not os.path.isdir(UNRESOLVED_DIR):
+        return out
+    for name in sorted(os.listdir(UNRESOLVED_DIR)):
+        if not name.endswith(".tsv") or name.startswith("_"):
             continue
+        out.append((name[:-4], os.path.join(UNRESOLVED_DIR, name)))
+    return out
+
+
+def load_existing_registry() -> dict[str, dict[str, dict]]:
+    """读磁盘既有台账（统一 schema；dict 五列自有格式宽松读，仅占位）。"""
+    registry: dict[str, dict[str, dict]] = {d: {} for d in DOMAINS}
+    for dom, path in discover_registry_files():
+        registry.setdefault(dom, {})
         with open(path, encoding="utf-8", errors="ignore") as f:
             for raw in f:
                 line = raw.rstrip("\n")
                 if not line.strip() or line.lstrip().startswith("#"):
                     continue
                 cols = line.split("\t")
-                if len(cols) < len(COLUMNS) or cols[0] == "id":
+                if cols[0] in ("id", "字头"):
                     continue
-                row = dict(zip(COLUMNS, cols))
+                if len(cols) >= len(COLUMNS):
+                    row = dict(zip(COLUMNS, cols))
+                elif dom == "dict":
+                    # R4 dict.tsv 五列自有格式：宽松读，仅占位不回写。
+                    row = {"id": cols[0], "domain": "dict", "subject": cols[0],
+                           "triedSources": cols[1] if len(cols) > 1 else "",
+                           "nextSources": cols[2] if len(cols) > 2 else "",
+                           "retryPolicy": cols[3] if len(cols) > 3 else "",
+                           "status": "NEW", "note": cols[4] if len(cols) > 4 else ""}
+                else:
+                    row = {COLUMNS[i]: (cols[i] if i < len(cols) else "")
+                           for i in range(len(COLUMNS))}
                 registry[dom][row["id"]] = row
     return registry
 
 
-def merge_rows(old: dict | None, new: dict) -> tuple[dict, str]:
-    """合并新旧行：旧行保留已探测状态/轮次；新行补空字段；triedSources 按源名并集。
-
-    返回 (合并后行, 动作)：动作 `added` / `merged`。
-    """
-    if old is None:
-        return new, "added"
-    merged = dict(old)
-    for col in COLUMNS:
-        if not merged.get(col) and new.get(col):
-            merged[col] = new[col]
-    old_tried = {n: (n, u, r) for n, u, r in parse_triples(old.get("triedSources", ""))}
-    for n, u, r in parse_triples(new.get("triedSources", "")):
-        old_tried.setdefault(n, (n, u, r))
-    merged["triedSources"] = fmt_triples(list(old_tried.values()))
-    # 旧行已有判定状态时不被新推导覆盖；attempts / lastAttemptUtc 保留。
-    return merged, "merged"
-
-
-def mark_incomplete(row: dict) -> None:
-    """缺三要素即标 INCOMPLETE，并在 note 写明缺哪样。"""
-    missing = [name for name, col in
-               (("triedSources", "triedSources"), ("nextSources", "nextSources"),
-                ("retryPolicy", "retryPolicy")) if not row.get(col)]
-    if missing:
-        row["status"] = "INCOMPLETE"
-        row["note"] = (row.get("note", "") + "；缺要素：" + "、".join(missing)).strip("；")
-
-
-def write_registry(registry: dict[str, dict[str, dict]]) -> None:
-    os.makedirs(UNRESOLVED_DIR, exist_ok=True)
-    for dom, rows in registry.items():
-        if dom in READONLY_DOMAINS:
-            continue  # R4 独占写，跳过
-        path = os.path.join(UNRESOLVED_DIR, dom + ".tsv")
-        tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write(f"# {dom} 域未解台账（collect-unresolved.py 汇总生成；统一 schema 见 README.md）\n")
-            f.write("\t".join(COLUMNS) + "\n")
-            for id_ in sorted(rows):
-                row = rows[id_]
-                f.write("\t".join(clean(row.get(c, "")) for c in COLUMNS) + "\n")
-        os.replace(tmp, path)
-
-
-def render_registry(registry: dict[str, dict[str, dict]]) -> dict[str, dict[str, dict]]:
-    """补 INCOMPLETE 标记后的最终台账。"""
-    for dom in registry:
-        for row in registry[dom].values():
-            mark_incomplete(row)
-    return registry
-
-
-def cmd_check(domain_filter: str | None) -> int:
-    derived, unmapped = collect_from_sources(domain_filter)
-    collect_legacy_allusion(derived)
-    render_registry(derived)
-    existing = load_existing_registry()
-
-    problems: list[str] = []
-    total = 0
-    # 重试脚本自管的运行态列不参与汇总比对：重试回写状态/轮次/时间，并在
-    # tried↔next 之间搬动候选源，均属合法漂移；汇总只核对登记身份与静态口径。
-    RUNTIME_COLS = {"status", "attempts", "lastAttemptUtc",
-                    "triedSources", "nextSources"}
+def merge_view(derived: dict[str, dict[str, dict]],
+               existing: dict[str, dict[str, dict]]) -> dict[str, dict[str, dict]]:
+    """合成统一视图：以磁盘台账运行态为准，源表推导只补空身份字段。"""
+    merged: dict[str, dict[str, dict]] = {d: {} for d in DOMAINS}
     for dom in DOMAINS:
-        if domain_filter and dom != domain_filter:
-            continue
-        old, new = existing[dom], derived[dom]
-        total += len(new)
-        for id_, row in new.items():
-            if id_ not in old:
-                problems.append(f"{dom}/{id_}: 源文件有登记，磁盘台账缺行")
-            else:
-                for col in COLUMNS:
-                    if col in RUNTIME_COLS:
-                        continue
-                    if clean(old[id_].get(col, "")) != clean(row.get(col, "")):
-                        problems.append(f"{dom}/{id_}: 字段 {col} 漂移")
-        for id_ in old:
-            if id_ not in new:
-                problems.append(f"{dom}/{id_}: 磁盘台账有行，源文件已无（待销账）")
-
-    for rel in unmapped:
-        problems.append(f"未归域未解源表：{rel}")
-
-    for p in problems[:20]:
-        print("  ✗ " + p)
-    if problems:
-        print(f"COLLECT-UNRESOLVED: MISMATCH（域 {len(DOMAINS)} / 条目 {total} / 漂移 {len(problems)}）")
-        return 1
-    print(f"COLLECT-UNRESOLVED: OK（域 {len(DOMAINS)} / 条目 {total} / 漂移 0）")
-    return 0
-
-
-def cmd_update(domain_filter: str | None) -> int:
-    derived, unmapped = collect_from_sources(domain_filter)
-    legacy_added = collect_legacy_allusion(derived)
-    existing = load_existing_registry()
-
-    stats = {"added": 0, "merged": 0}
-    merged_registry: dict[str, dict[str, dict]] = {d: {} for d in DOMAINS}
-    for dom in DOMAINS:
-        if domain_filter and dom != domain_filter:
-            continue
+        for id_, old in existing[dom].items():
+            merged[dom][id_] = dict(old)
         for id_, new in derived[dom].items():
-            row, action = merge_rows(existing[dom].get(id_), new)
-            stats[action] += 1
-            merged_registry[dom][id_] = row
-    render_registry(merged_registry)
-    write_registry(merged_registry)
+            if id_ in merged[dom]:
+                for col in COLUMNS:
+                    if not merged[dom][id_].get(col) and new.get(col):
+                        merged[dom][id_][col] = new[col]
+            else:
+                merged[dom][id_] = dict(new)
+    return merged
 
-    total = sum(len(v) for v in merged_registry.values())
-    per_domain = {d: len(merged_registry[d]) for d in DOMAINS}
-    for dom, n in per_domain.items():
+
+def print_summary(merged: dict[str, dict[str, dict]], scanned: int,
+                  unmapped: list[str], skipped: list[str],
+                  legacy_added: int) -> int:
+    total = sum(len(v) for v in merged.values())
+    per_domain = {d: len(merged[d]) for d in DOMAINS if merged[d]}
+    for dom, n in sorted(per_domain.items()):
         print(f"  · {dom}: {n}")
+    print(f"  · 源表扫描：{scanned} 个 *_unresolved.tsv；遗留典故登记：{legacy_added}")
     if unmapped:
-        print("  ! 未归域源表：" + ", ".join(unmapped))
-    print(f"COLLECT-UNRESOLVED: DONE（域 {len(DOMAINS)} / 条目 {total} / "
-          f"新增 {stats['added']} / 合并 {stats['merged']} / 遗留典故登记 {legacy_added}）")
-    return 0
+        print(f"  ! 未归域源表 {len(unmapped)}：" + ", ".join(unmapped))
+    if skipped:
+        print(f"  ! 宽松解析告警 {len(skipped)} 行（前 10）：")
+        for s in skipped[:10]:
+            print("    - " + s)
+    print(f"COLLECT-UNRESOLVED: DRY-RUN（域 {len(per_domain)} / 条目 {total} / "
+          f"源表 {scanned} / 未归域 {len(unmapped)} / 解析告警 {len(skipped)}）")
+    return total
+
+
+def write_summary(merged: dict[str, dict[str, dict]]) -> int:
+    """--apply 唯一允许的写动作：覆写 _summary.tsv；绝不触碰既有域 tsv。"""
+    os.makedirs(UNRESOLVED_DIR, exist_ok=True)
+    tmp = SUMMARY_FILE + ".tmp"
+    total = 0
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("# _summary.tsv — collect-unresolved.py --apply 生成的统一视图；"
+                "只读各域台账与源表，不改写域 tsv。\n")
+        f.write("\t".join(COLUMNS) + "\n")
+        for dom in DOMAINS:
+            for id_ in sorted(merged[dom]):
+                row = merged[dom][id_]
+                f.write("\t".join(clean(row.get(c, "")) for c in COLUMNS) + "\n")
+                total += 1
+    os.replace(tmp, SUMMARY_FILE)
+    return total
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="未解条目单向汇总（铁律底座）")
-    parser.add_argument("--check", action="store_true", help="只比对不写")
+    parser = argparse.ArgumentParser(description="未解条目单向汇总（脚本层）")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="只打印摘要，不落盘（默认行为）")
+    parser.add_argument("--apply", action="store_true",
+                        help="显式落盘；只写 _unresolved/_summary.tsv")
     parser.add_argument("--domain", default=None, help="只处理指定域")
     args = parser.parse_args(argv)
-    if args.check:
-        return cmd_check(args.domain)
-    return cmd_update(args.domain)
+
+    derived, unmapped, skipped, scanned = collect_from_sources(args.domain)
+    legacy_added = collect_legacy_allusion(derived)
+    existing = load_existing_registry()
+    merged = merge_view(derived, existing)
+
+    if args.apply:
+        total = write_summary(merged)
+        print(f"COLLECT-UNRESOLVED: APPLY（条目 {total}；仅写 _summary.tsv，域 tsv 未改）")
+        if unmapped:
+            print("  ! 未归域源表：" + ", ".join(unmapped))
+        return 0
+
+    print_summary(merged, scanned, unmapped, skipped, legacy_added)
+    return 0
 
 
 if __name__ == "__main__":
