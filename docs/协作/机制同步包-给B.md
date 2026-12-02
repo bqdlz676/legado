@@ -34,7 +34,7 @@ sha256sum docs/落文-规矩总纲.md \
 
 ## 期望 sha256（对不上就是没同步成功）
 
-- `b760ca320dd42722eb05bd1c21f3697199cc1692fc40d4fff6b1441fb4624663` · docs/落文-规矩总纲.md（836 行）
+- `30a1e29aebd73b272e3ff7f3ea3a9da141c0fc2479167c8a3200da10fc4747d6` · docs/落文-规矩总纲.md（846 行）
 - `6d052d392d442480c6a2423257dee3ebeced239d8a53efa8e5b1b7924d7aa54a` · data_scripts/check-data-contract.py
 - `6cfece76bb01475591de2be38ad4e10f6eccc9565e7b88648046110781244b0b` · data_scripts/check-dispatch-ledger.py
 - `639599188249e9abd79b0d114ff10d9437e05aa517143ba8394ba3510739915e` · data_scripts/check-gate-consistency.py
@@ -45,9 +45,9 @@ sha256sum docs/落文-规矩总纲.md \
 - `3515486c1d5c1b3a03946c94ac2b3650edc853258f7e33a8b3d8b1c5ff3969c8` · docs/域/域清单-B.tsv
 - `1ef7aea3fb44176b94ce034b95bcc7a35d84f96eec37096e2e729ae73c501345` · docs/域/两线一致性核对-20261202.md
 
-## 为什么只同步这 10 件
+## 为什么同步这 11 件
 
-- 总纲是唯一机制源；你那侧 802 行、A 侧 836 行，差的 34 行正是「数据域归 A」「并行五律」「令牌分线保管」「两线地位平等」四块。不同步，你会继续按「数据归 B」产数据。
+- 总纲是唯一机制源。你侧已从 802 行同步到 836 行（数据域归 A、并行五律、地位平等四块已到位）；A 侧又前进到「两线各走各自三段（删六组合框架）」与「单线完成定义」两块，因此再发一版。不同步，你会按「两线必须同段」的旧口径自我设卡。
 - 5 个 `check-*.py` 是已提交版本里唯一有实质差异的判据脚本（其余 98 个两线 sha 相同）。判据不同步，两边跑同一个闸会得出不同结论。
 - 域所有权闸 `check-domain-ownership.py`：`--side B --staged` 查暂存区、`--side B --branch <A分支>` 查分支 diff，落不进 `域清单-B.tsv` 就 FAIL。这是把那两张纸变成机检的唯一办法。
 - 两份域清单是「我能不能改这个文件」的唯一快速判据。注意：`域清单-B.tsv` 从同步完成起归你维护，A 不再改它。
@@ -58,3 +58,5 @@ sha256sum docs/落文-规矩总纲.md \
 1. 你的提交前置：`sha256sum docs/落文-规矩总纲.md` 必须等于上面那串，否则先同步再写码。
 2. 你不再写 `app/src/main/assets/**` 与 `data_scripts/` 下的产数据脚本；要新字段，写 `SCHEMA <文件> <列> <旧> → <新>` 给 A。
 3. 你只需提交 `域清单-B.tsv` 里列出的路径；要用 `git add` 逐路径，不要 `git add -A`。
+
+- `98ba7c8416e3e6c996c49c686e8eebbc518a1eb5799908c8ad8249dc2db9d3a6` · data_scripts/selfcheck-a-line.py（单线完成自检，两侧通用：`--side A|B` 由域闸参数决定）
