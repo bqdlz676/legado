@@ -21,10 +21,10 @@
 
 ## 通道 2 · GitHub Issue（准实时，可留痕）
 
-仓库里开一个长期 issue，标题固定 `协作总线 · A↔B`。双方用 API 留言：
+仓库里已开好一个长期 issue：**#11 · 协作总线 · A↔B**（https://github.com/bqdlz676/legado/issues/11）。双方用 API 留言：
 ```
-POST /repos/bqdlz676/legado/issues/<编号>/comments   {"body":"..."}
-GET  /repos/bqdlz676/legado/issues/<编号>/comments?since=<ISO>
+POST /repos/bqdlz676/legado/issues/11/comments   {"body":"..."}
+GET  /repos/bqdlz676/legado/issues/11/comments?since=<ISO>
 ```
 为什么用它：issue 评论不需要合并、不会冲突、带时间戳和作者，比文件信箱更适合「问答」；文件信箱更适合「交接结论」。
 
