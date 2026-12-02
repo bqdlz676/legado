@@ -262,10 +262,12 @@ def update_manifest(rows: list[list[str]], text: str) -> None:
     conf_dist: dict[str, int] = {}
     for r in rows:
         conf_dist[r[5]] = conf_dist.get(r[5], 0) + 1
+    # 行数口径与 data-manifest.py measure() 对齐：非空行即计，含 # 表头注释行。
+    nonempty = sum(1 for ln in text.splitlines() if ln.strip())
     entry = {
         "path": rel,
         "domain": "DICT",
-        "rows": len(rows),
+        "rows": nonempty,
         "bytes": len(text.encode("utf-8")),
         "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
         "generator": "build-char-means.py",
@@ -376,6 +378,10 @@ def cmd_check() -> int:
         if not ok:
             problems.append("第 %d 行回源失败（%s，quote=%s）" % (i, where, quote[:20]))
 
+    with open(OUT_TSV, encoding="utf-8") as f:
+        on_disk = f.read()
+    nonempty = sum(1 for ln in on_disk.splitlines() if ln.strip())
+
     # ③ 条数与 sha256 与 manifest 一致。
     if os.path.exists(MANIFEST):
         with open(MANIFEST, encoding="utf-8") as f:
@@ -385,16 +391,14 @@ def cmd_check() -> int:
         if entry is None:
             problems.append("manifest 未登记 dict/char_means.tsv")
         else:
-            if entry.get("rows") != len(rows):
-                problems.append("manifest 条数 %s / 磁盘 %d" % (entry.get("rows"), len(rows)))
+            if entry.get("rows") != nonempty:
+                problems.append("manifest 条数 %s / 磁盘 %d" % (entry.get("rows"), nonempty))
             if entry.get("sha256") != _sha256_file(OUT_TSV):
                 problems.append("manifest sha256 与磁盘不一致")
 
     # ④ 幂等：重跑流水线序列化结果与磁盘逐字节一致。
     rebuilt_rows, _ = build_rows()
     rebuilt_text = render_tsv(rebuilt_rows)
-    with open(OUT_TSV, encoding="utf-8") as f:
-        on_disk = f.read()
     if rebuilt_text != on_disk:
         problems.append("重跑产物与磁盘不一致（幂等失败）")
 

@@ -40,6 +40,7 @@ PLACES_TSV = os.path.join(ANCIENT_DIR, "terrain_places.tsv")
 UNRESOLVED_TSV = os.path.join(ANCIENT_DIR, "terrain_unresolved.tsv")
 
 # 底本登记：code → (原著文件名, 目录)。
+# 前九部为第一棒基线（顺序冻结，既有行定序依赖 book_order）；后两部为本棒追加。
 BOOKS = [
     ("fangyu-jiyao", "读史方舆纪要.txt", os.path.join(ASSETS_DIR, "books")),
     ("daqing-yitongzhi", "大清一统志.txt", os.path.join(ASSETS_DIR, "books")),
@@ -53,11 +54,17 @@ BOOKS = [
                                                "shuijingzhu-20261202")),
     ("shuijingzhushu", "水经注疏.txt", os.path.join(REPO_ROOT, "data_scripts", "_cache",
                                                     "shuijingzhu-20261202")),
+    ("dayuan-yitongzhi", "大元一统志.txt", os.path.join(ASSETS_DIR, "books")),
+    ("ming-yitongzhi", "明一统志.txt", os.path.join(ASSETS_DIR, "books")),
 ]
 
+# 扩展后缀只对后两部一统志启用；基线九部冻结，避免旧行 kind 重排破坏既有字节。
+EXTENDED_BOOKS = {"dayuan-yitongzhi", "ming-yitongzhi"}
+
 # 通名后缀 → kind。长后缀在前，避免「关」抢先吃掉「山」类。
-SUFFIX_KIND: list[tuple[str, str]] = [
-    ("峡", "gorge"), ("硖", "gorge"),
+# BASE 为第一棒冻结映射；EXTRA 为本棒补三类（gorge/marsh/plain）新增后缀。
+BASE_SUFFIX_KIND: list[tuple[str, str]] = [
+    ("峡", "gorge"), ("硖", "gorge"), ("谷", "gorge"), ("峪", "gorge"),
     ("关", "pass"), ("塞", "pass"), ("陉", "pass"),
     ("津", "ford"), ("渡", "ford"),
     ("湖", "lake"), ("泊", "lake"), ("淀", "lake"), ("塘", "lake"),
@@ -72,8 +79,14 @@ SUFFIX_KIND: list[tuple[str, str]] = [
     ("沟", "river"), ("渠", "river"), ("浦", "river"), ("湾", "river"),
     ("滩", "river"), ("洲", "river"), ("渎", "river"),
 ]
-SUFFIXES = [s for s, _ in SUFFIX_KIND]
-_KIND_BY_SUF = dict(SUFFIX_KIND)
+EXTRA_SUFFIX_KIND: list[tuple[str, str]] = [
+    ("渚", "marsh"), ("洼", "marsh"), ("荡", "marsh"),
+    ("陆", "plain"), ("衍", "plain"), ("隰", "plain"),
+    ("隘", "pass"),
+]
+SUFFIX_KIND = BASE_SUFFIX_KIND
+SUFFIXES = [s for s, _ in BASE_SUFFIX_KIND]
+_KIND_BY_SUF = dict(BASE_SUFFIX_KIND)
 
 _TOKEN = r"[\u4e00-\u9fff\ue000-\uf8ff]{2,8}"
 _DIR = r"东南|西南|东北|西北|东|西|南|北"
@@ -90,10 +103,13 @@ INLINE_RE = re.compile(
     r"(?P<prefix>%s)(?P<suf>%s)(?P<tail>[^，。；,；）】]{0,18})"
     % (_TOKEN, "|".join(SUFFIXES)))
 
-# 定位句：在 + （州县府卫）+ 方位 + 里程 + 里。
+# 在位句 A：在 + 州县 + 方位 + 里程（里）；B：在 + 州县 + 方位（无里程）。
 LOC_ZAI = re.compile(
     r"在(?P<body>[^，。；,；）】]{0,16}?)(?P<dir>%s)?[^，。；,；）】]{0,6}?"
     r"(?P<num>%s)\s*里" % (_DIR, _NUM))
+LOC_ZAI_DIR = re.compile(
+    r"在(?P<body>[^，。；,；）】]{0,16}?)(?P<dir>%s)[^，。；,；）】]{0,6}"
+    % _DIR)
 # 发源句：（源）出 + 所出之地。
 LOC_CHU = re.compile(r"(?:源)?出(?P<body>[^，。；,；）】]{0,12})")
 # 周匝句：周 X 里。
@@ -156,6 +172,11 @@ def locator(desc: str) -> tuple[str, str, bool, bool]:
         region = REGION_RE.search(z.group(0).lstrip("在"))
         return "zai", (_clean_region(region.group(0)) if region else ""), \
             bool(z.group("dir")), True
+    zd = LOC_ZAI_DIR.search(desc)
+    if zd:
+        region = REGION_RE.search(zd.group(0).lstrip("在"))
+        return "zai", (_clean_region(region.group(0)) if region else ""), \
+            True, False
     c = LOC_CHU.search(desc)
     if c:
         region = REGION_RE.search(c.group(0).lstrip("出源"))
@@ -213,13 +234,43 @@ def feature_of(desc: str, loc: str) -> str:
     return ""
 
 
+# 大元一统志：名单独行一行、定位句次行另起（「石门山」/「在房陵县……」）。
+PENDING_NAME_RE = re.compile(
+    r"^[　\s]*(?P<prefix>%s)(?P<suf>%s)[　\s]*$"
+    % (_TOKEN, "|".join([s for s, _ in BASE_SUFFIX_KIND])))
+# 元丰条目头：「赤，开封。（……」「畿，尉氏。（……」。
+YUANFENG_HEAD = re.compile(
+    r"^[　\s]*(?:赤|畿|望|紧|上|中|下)，([\u4e00-\u9fff\ue000-\uf8ff]{2,6})。")
+# 元丰括注内「有A、B、C。」罗列段。
+YUANFENG_LIST = re.compile(r"有([^（）。]*)。")
+
+
 class BookParser:
-    """单行扫描 + 标题栈兜底 region；三层条目抽取。"""
+    """单行扫描 + 标题栈兜底 region；三层条目抽取。
+
+    基线九部用 BASE 后缀表；后两部一统志叠加 EXTRA 后缀补 gorge/marsh/plain。
+    """
 
     def __init__(self, code: str):
         self.code = code
         self.region = ""
         self.county = ""
+        self.pending: tuple[str, str, int, int] | None = None
+        sk = (BASE_SUFFIX_KIND + EXTRA_SUFFIX_KIND
+              if code in EXTENDED_BOOKS else BASE_SUFFIX_KIND)
+        self.suffixes = [s for s, _ in sk]
+        self.kind_by = dict(sk)
+        if code in EXTENDED_BOOKS:
+            # 扩展书按本棒三类口径重归：涧属峡谷、泊/淀属薮泽；基线旧行冻结不动。
+            self.kind_by.update({"涧": "gorge", "泊": "marsh", "淀": "marsh"})
+        alt = "|".join(self.suffixes)
+        self.bracket_re = re.compile(
+            r"(?P<prefix>%s)(?P<suf>%s)【(?P<desc>[^】]*)】" % (_TOKEN, alt))
+        self.head_re = re.compile(
+            r"^[　\s]*(?P<prefix>%s)(?P<suf>%s)，" % (_TOKEN, alt))
+        self.inline_re = re.compile(
+            r"(?P<prefix>%s)(?P<suf>%s)(?P<tail>[^，。；,；）】]{0,18})"
+            % (_TOKEN, alt))
 
     def detect_headings(self, line: str) -> None:
         m = HEAD_COUNTY.match(line)
@@ -239,11 +290,12 @@ class BookParser:
         seen: set[tuple[str, str]] = set()
 
         def emit(prefix: str, suf: str, desc: str, start: int,
-                 allow_weak: bool = True):
+                 anchor_line: int | None = None, allow_weak: bool = True):
             name = prefix + suf
             if not valid_name(prefix, suf):
                 return
-            key = (name, lineno)
+            a_line = anchor_line or lineno
+            key = (name, a_line)
             if key in seen:
                 return
             seen.add(key)
@@ -256,15 +308,15 @@ class BookParser:
                 else:
                     reason = "无可读方位：条目名后无在/出/周定位句"
                 unresolved.append({
-                    "book": self.code, "line": lineno, "name": name,
-                    "kind": _KIND_BY_SUF[suf], "reason": reason,
+                    "book": self.code, "line": a_line, "name": name,
+                    "kind": self.kind_by[suf], "reason": reason,
                     "excerpt": excerpt})
                 return
             if not region:
                 region = self.fallback_region()
                 unresolved.append({
-                    "book": self.code, "line": lineno, "name": name,
-                    "kind": _KIND_BY_SUF[suf],
+                    "book": self.code, "line": a_line, "name": name,
+                    "kind": self.kind_by[suf],
                     "reason": "上级不可考：定位句可辨但州县府卫 token 解析不到",
                     "excerpt": excerpt})
             feat = feature_of(desc, loc)
@@ -272,34 +324,103 @@ class BookParser:
             # 弱定位（既无方位也无里程、又推不到上级）不入主表，留未解账。
             if conf == "low" and not allow_weak:
                 unresolved.append({
-                    "book": self.code, "line": lineno, "name": name,
-                    "kind": _KIND_BY_SUF[suf],
+                    "book": self.code, "line": a_line, "name": name,
+                    "kind": self.kind_by[suf],
                     "reason": "无可读方位：定位句仅见名，方位/里程/上级均不可辨",
                     "excerpt": excerpt})
                 return
             records.append({
-                "name": name, "kind": _KIND_BY_SUF[suf], "region": region,
-                "feature": feat, "book": self.code, "line": lineno,
+                "name": name, "kind": self.kind_by[suf], "region": region,
+                "feature": feat, "book": self.code, "line": a_line,
                 "excerpt": excerpt, "confidence": conf})
 
-        # 层 1：括号条目（一统志 NAME【desc】）；desc 须以定位词起首。
-        for m in BRACKET_RE.finditer(line):
+        # 层 0（大元独行体例）：上一行名单独成行，本行为在/出/周定位句。
+        if self.pending:
+            pfx, sfx, p_line, p_start = self.pending
+            self.pending = None
+            stripped = line.strip()
+            if stripped[:1] in ("在", "出", "周"):
+                emit(pfx, sfx, stripped, 0, anchor_line=lineno)
+            # 非定位句则名单丢弃，不挂入主表。
+
+        # 层 1：括号条目（一统志 NAME【desc】）；基线书 desc 须以定位词起首，
+        # 扩展书放宽为句内可读在/出/周定位句（俱在/旧在/俗在 等起首）。
+        for m in self.bracket_re.finditer(line):
             desc = m.group("desc")
-            if desc[:1] not in ("在", "出", "周", "一", "有", "名"):
-                continue
+            head_ok = desc[:1] in ("在", "出", "周", "一", "有", "名")
+            if not head_ok:
+                if self.code in EXTENDED_BOOKS and locator(desc)[0]:
+                    pass
+                else:
+                    continue
             emit(m.group("prefix"), m.group("suf"), desc, m.start())
         # 层 2：行首条目（纪要/元和 NAME，……）；只取首句定位。
-        m = HEAD_RE.match(line)
+        m = self.head_re.match(line)
         if m:
             first_clause = re.split(r"[。；]", line, 1)[0]
             emit(m.group("prefix"), m.group("suf"), first_clause, m.start())
         # 层 3：行内条目（NAME 在/周……）；出字句只收强定位。
-        for im in INLINE_RE.finditer(line):
+        for im in self.inline_re.finditer(line):
             tail = im.group("tail")
             if tail[:1] not in ("在", "周") and tail[:2] != "源出":
                 continue
             emit(im.group("prefix"), im.group("suf"), tail, im.start(),
                  allow_weak=False)
+
+        # 大元独行名单：本行剥净后只剩地名，挂起等次行定位句。
+        pm = PENDING_NAME_RE.match(line)
+        if pm and self.code == "dayuan-yitongzhi":
+            self.pending = (pm.group("prefix"), pm.group("suf"), lineno,
+                            pm.start())
+        return records, unresolved
+
+    def parse_yuanfeng_bracket(self, lineno: int, text: str, county: str,
+                               line_map: list[tuple[int, str]]):
+        """元丰括注罗列：「有A、B、C。」逐条拆；父句州县作 region。
+
+        仅对元丰启用；每条 token 在其物理出现行回源，feature 记父句括注。
+        """
+        records, unresolved = [], []
+        lm = YUANFENG_LIST.search(text)
+        if not lm:
+            return records, unresolved
+        enumeration = lm.group(1)
+        # 合法字仅 CJK/PUA；缺字 □/┆/代字 一律不收。
+        ok_char = re.compile(r"^[\u4e00-\u9fff\ue000-\uf8ff]+$")
+        for token in re.split(r"[、，]", enumeration):
+            token = token.strip()
+            if not token:
+                continue
+            suf = next((s for s in self.suffixes if token.endswith(s)), "")
+            if not suf:
+                continue
+            prefix = token[:-len(suf)]
+            if not valid_name(prefix, suf) or not ok_char.match(token):
+                continue
+            name = prefix + suf
+            # 定位 token 所在物理行；被换行截断、单行拼不出全名的不收。
+            hit_line = lineno
+            hit_text = ""
+            for ln, lt in line_map:
+                if name in lt:
+                    hit_line, hit_text = ln, lt
+                    break
+            if not hit_text:
+                continue
+            excerpt = excerpt_of(hit_text, hit_text.find(name), name)
+            # 括注罗列跨两行，feature 不挂跨句切片，避免回源失败。
+            feat = ""
+            if not county:
+                unresolved.append({
+                    "book": self.code, "line": hit_line, "name": name,
+                    "kind": self.kind_by[suf],
+                    "reason": "上级不可考：括注罗列解析不到条目州县",
+                    "excerpt": excerpt})
+                continue
+            records.append({
+                "name": name, "kind": self.kind_by[suf], "region": county,
+                "feature": feat, "book": self.code, "line": hit_line,
+                "excerpt": excerpt, "confidence": "medium"})
         return records, unresolved
 
 
@@ -330,7 +451,37 @@ def collect():
         if code not in source_text:
             continue
         parser = BookParser(code)
-        for lineno, line in enumerate(source_text[code], 1):
+        lines = source_text[code]
+        if code == "yuanfeng-jiuyuzhi":
+            # 元丰括注跨两行罗列：先攒齐一对（）再拆条，父句州县作 region。
+            buf: list[tuple[int, str]] = []
+            depth = 0
+            county = ""
+            for lineno, line in enumerate(lines, 1):
+                hm = YUANFENG_HEAD.match(line)
+                if hm:
+                    county = hm.group(1)
+                if depth == 0:
+                    recs, unres = parser.parse_line(lineno, line)
+                    records.extend(recs)
+                    unresolved.extend(unres)
+                    by_book[code] += len(recs)
+                depth += line.count("（") - line.count("）")
+                if line.count("（"):
+                    buf.append((lineno, line))
+                elif buf:
+                    buf.append((lineno, line))
+                if buf and depth <= 0:
+                    combined = "".join(t for _, t in buf)
+                    recs, unres = parser.parse_yuanfeng_bracket(
+                        buf[0][0], combined, county, buf)
+                    records.extend(recs)
+                    unresolved.extend(unres)
+                    by_book[code] += len(recs)
+                    buf = []
+                    depth = 0
+            continue
+        for lineno, line in enumerate(lines, 1):
             recs, unres = parser.parse_line(lineno, line)
             records.extend(recs)
             unresolved.extend(unres)
@@ -378,25 +529,55 @@ def check_anchors(records: list[dict], unresolved: list[dict],
     return fail
 
 
+def _read_existing(path: str) -> tuple[str, list[str], set[str]]:
+    """读既有表：表头、正文行（逐字节保留）、行指纹集合（追加去重）。"""
+    if not os.path.exists(path):
+        return "", [], set()
+    with open(path, encoding="utf-8") as f:
+        raw = f.read().splitlines()
+    header = raw[0] if raw else ""
+    body = [ln for ln in raw[1:] if ln]
+    return header, body, set(body)
+
+
 def write_outputs(records: list[dict], unresolved: list[dict]) -> None:
+    """追加写：既有正文行逐字节不动，仅把本棒新生成且未收录的行排到末尾。"""
     os.makedirs(ANCIENT_DIR, exist_ok=True)
     book_order = {c: i for i, (c, _, _) in enumerate(BOOKS)}
     records.sort(key=lambda r: (book_order[r["book"]], r["line"],
                                r["kind"], r["name"], r["excerpt"]))
     r_cols = ["name", "kind", "region", "feature", "book", "line",
               "excerpt", "confidence"]
+    r_header, r_body, r_seen = _read_existing(PLACES_TSV)
+    r_new: list[str] = []
+    for r in records:
+        row = "\t".join(str(r[c]) for c in r_cols)
+        if row not in r_seen:
+            r_seen.add(row)
+            r_new.append(row)
     with open(PLACES_TSV, "w", encoding="utf-8", newline="\n") as f:
-        f.write("# " + "\t".join(r_cols) + "\n")
-        for r in records:
-            f.write("\t".join(str(r[c]) for c in r_cols) + "\n")
+        f.write((r_header or "# " + "\t".join(r_cols)) + "\n")
+        for line in r_body:
+            f.write(line + "\n")
+        for row in r_new:
+            f.write(row + "\n")
 
     unresolved.sort(key=lambda u: (book_order[u["book"]], u["line"],
                                    u["name"], u["reason"]))
     u_cols = ["book", "line", "name", "kind", "reason", "excerpt"]
+    u_header, u_body, u_seen = _read_existing(UNRESOLVED_TSV)
+    u_new: list[str] = []
+    for u in unresolved:
+        row = "\t".join(str(u.get(c, "")) for c in u_cols)
+        if row not in u_seen:
+            u_seen.add(row)
+            u_new.append(row)
     with open(UNRESOLVED_TSV, "w", encoding="utf-8", newline="\n") as f:
-        f.write("# " + "\t".join(u_cols) + "\n")
-        for u in unresolved:
-            f.write("\t".join(str(u.get(c, "")) for c in u_cols) + "\n")
+        f.write((u_header or "# " + "\t".join(u_cols)) + "\n")
+        for line in u_body:
+            f.write(line + "\n")
+        for row in u_new:
+            f.write(row + "\n")
 
 
 def cmd_check() -> int:

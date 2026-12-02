@@ -192,7 +192,10 @@ def load_catalog():
 
 
 def is_batch_row(row_cols) -> bool:
-    return BATCH_MARKER in row_cols[9]
+    """本单（志类）行：地理标记且文件名带「志」。记类批次行由
+    import-difangzhi-ji-20261203.py 维护，本单重建 catalog 时保留。"""
+    name = row_cols[0]
+    return BATCH_MARKER in row_cols[9] and "志" in name
 
 
 def fallback_author(name, head):
