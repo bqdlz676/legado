@@ -5,7 +5,10 @@
  "context": "魏大兴徒众，命邓艾、钟会大举伐蜀。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   104.06667,
+   30.66667
+  ],
   "centerName": "成都（今四川成都）"
  },
  "duration": 30,

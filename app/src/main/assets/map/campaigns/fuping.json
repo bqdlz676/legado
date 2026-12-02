@@ -5,7 +5,10 @@
  "context": "宋张浚合五路兵取陕西，骑兵六万步卒十二万壁富平；金军并进。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   109.22785,
+   34.90244
+  ],
   "centerName": "富平（今陕西富平北）"
  },
  "duration": 30,

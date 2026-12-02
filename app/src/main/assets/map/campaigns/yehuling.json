@@ -5,7 +5,10 @@
  "context": "成吉思汗南伐金，大元大兵至野狐岭，承裕丧气不敢拒战。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   114.62599,
+   40.8516
+  ],
   "centerName": "野狐岭（今河北万全西北）"
  },
  "duration": 30,

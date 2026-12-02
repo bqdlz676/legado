@@ -5,7 +5,10 @@
  "context": "李如松提督蓟辽保定兵援朝，围平壤，攻七星门、普通门。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   125.75,
+   39.03
+  ],
   "centerName": "平壤（今朝鲜平壤）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "史思明攻河阳，李光弼分城固守，命李抱玉守南城。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   112.75,
+   34.91667
+  ],
   "centerName": "河阳（今河南孟州南）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "高仲密以武牢降西魏，宇文泰围河桥，高欢帅师拒于邙山。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   112.43684,
+   34.67345
+  ],
   "centerName": "邙山（今河南洛阳北）"
  },
  "duration": 30,

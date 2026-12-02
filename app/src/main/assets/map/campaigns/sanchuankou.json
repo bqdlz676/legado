@@ -5,7 +5,10 @@
  "context": "元昊攻延州，刘平、石元孙赴援，遇夏师于三川口。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   109.48401,
+   36.58583
+  ],
   "centerName": "三川口（今陕西延安西北）"
  },
  "duration": 30,

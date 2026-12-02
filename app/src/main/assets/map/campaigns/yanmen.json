@@ -5,7 +5,10 @@
  "context": "炀帝北巡，突厥围车驾于雁门，隋将力守拒战。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.01364,
+   39.10684
+  ],
   "centerName": "雁门（今山西代县）"
  },
  "duration": 30,

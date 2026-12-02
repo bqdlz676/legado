@@ -5,7 +5,10 @@
  "context": "曹操自攻濡须，孙权相守，相持月余。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   117.8323,
+   31.4313
+  ],
   "centerName": "濡须口（今安徽巢湖东南）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "袁绍攻公孙瓒于易京，凿壕筑土山围之。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   116.15,
+   39.0
+  ],
   "centerName": "易京（今河北雄县西北）"
  },
  "duration": 30,

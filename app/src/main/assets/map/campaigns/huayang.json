@@ -5,7 +5,10 @@
  "context": "赵魏共攻韩华阳，秦白起救韩，破魏赵之师。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.64861,
+   34.75778
+  ],
   "centerName": "华阳（今河南郑州南）"
  },
  "duration": 30,

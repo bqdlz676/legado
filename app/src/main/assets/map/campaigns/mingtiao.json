@@ -5,7 +5,10 @@
  "context": "汤修德，诸侯归汤，汤遂率兵伐夏桀。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   110.99278,
+   35.02306
+  ],
   "centerName": "鸣条（今山西运城安邑西）"
  },
  "duration": 30,

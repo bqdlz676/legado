@@ -5,7 +5,10 @@
  "context": "曹操兼行趣白马，张辽、关羽前登，击破颜良。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   114.66667,
+   35.46667
+  ],
   "centerName": "白马（今河南滑县东）"
  },
  "duration": 30,

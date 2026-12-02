@@ -5,7 +5,10 @@
  "context": "宋太宗灭北汉后乘胜攻辽幽州，辽耶律休哥等夹击于高梁河。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   116.38887,
+   39.92882
+  ],
   "centerName": "高梁河（今北京西直门外）"
  },
  "duration": 30,

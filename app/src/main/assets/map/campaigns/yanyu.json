@@ -5,7 +5,10 @@
  "context": "秦伐韩军于阏与，赵奢将兵救之，卷甲而趋。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.45132,
+   37.35288
+  ],
   "centerName": "阏与（今山西和顺西北）"
  },
  "duration": 30,

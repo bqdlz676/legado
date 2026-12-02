@@ -5,7 +5,10 @@
  "context": "金兀术攻淮西，张俊、杨沂中、刘锜会师柘皋拒战。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   117.8323,
+   31.4313
+  ],
   "centerName": "柘皋（今安徽巢湖西北）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "李世民讨薛仁果，深沟高垒，候其粮疲出击于浅水原。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   107.8213,
+   35.16967
+  ],
   "centerName": "浅水原（今陕西长武北）"
  },
  "duration": 30,

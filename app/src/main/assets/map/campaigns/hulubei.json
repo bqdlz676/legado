@@ -5,7 +5,10 @@
  "context": "晋军攻梁至胡柳陂，梁军陈于野，两军鏖战。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.52573,
+   35.56675
+  ],
   "centerName": "胡柳陂（今山东鄄城西南）"
  },
  "duration": 30,

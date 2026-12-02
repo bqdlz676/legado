@@ -5,7 +5,10 @@
  "context": "皇甫嵩进兵击黄巾张梁于广宗。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.38333,
+   37.06667
+  ],
   "centerName": "广宗（今河北威县东）"
  },
  "duration": 30,

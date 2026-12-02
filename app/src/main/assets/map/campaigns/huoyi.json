@@ -5,7 +5,10 @@
  "context": "李渊自太原起兵南下，隋将宋老生守霍邑。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   111.82131,
+   36.58627
+  ],
   "centerName": "霍邑（今山西霍州）"
  },
  "duration": 30,

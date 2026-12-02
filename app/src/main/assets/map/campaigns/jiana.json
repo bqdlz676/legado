@@ -5,7 +5,10 @@
  "context": "晋郤克帅卫曹之师会鲁人，与齐侯战于鞌。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   116.99722,
+   36.66833
+  ],
   "centerName": "鞌（今山东济南西北）"
  },
  "duration": 30,

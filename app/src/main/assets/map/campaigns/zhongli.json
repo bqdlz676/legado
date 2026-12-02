@@ -5,7 +5,10 @@
  "context": "魏中山王英等围钟离，韦睿、曹景宗赴救，筑垒邵阳洲。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   117.6071,
+   32.7777
+  ],
   "centerName": "钟离邵阳洲（今安徽凤阳东北）"
  },
  "duration": 30,

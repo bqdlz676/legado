@@ -5,7 +5,10 @@
  "context": "袁绍渡河追至延津南，曹操饵敌，纵兵击文丑刘备。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   114.25,
+   35.26667
+  ],
   "centerName": "延津（今河南延津北）"
  },
  "duration": 30,

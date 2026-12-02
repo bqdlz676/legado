@@ -5,7 +5,10 @@
  "context": "刘黑闼据洺州称汉东王，李世民破之于洺水上。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.03333,
+   36.73333
+  ],
   "centerName": "洺水（今河北曲周东南）"
  },
  "duration": 30,

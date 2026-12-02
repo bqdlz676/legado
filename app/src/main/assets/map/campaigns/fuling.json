@@ -5,7 +5,10 @@
  "context": "张浚隆兴北伐，李显忠、邵宏渊攻符离，金军来争。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   116.97889,
+   33.63611
+  ],
   "centerName": "符离（今安徽宿州）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "金将乌鲁攻和尚原，吴玠乘险击之，列射迭击。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   107.1645,
+   34.37246
+  ],
   "centerName": "和尚原（今陕西宝鸡西南）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "孙传庭出潼关剿李自成，遇于柿园，大雨粮乏。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.24548,
+   33.98696
+  ],
   "centerName": "柿园（今河南郏县境内）"
  },
  "duration": 30,

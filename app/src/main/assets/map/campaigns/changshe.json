@@ -5,7 +5,10 @@
  "context": "皇甫嵩、朱儁讨颍川黄巾，波才围嵩于长社。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.87576,
+   34.23643
+  ],
   "centerName": "长社（今河南长葛东北）"
  },
  "duration": 30,

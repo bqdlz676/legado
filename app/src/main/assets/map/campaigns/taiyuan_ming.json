@@ -5,7 +5,10 @@
  "context": "徐达北伐，扩廓帖木儿赴救太原，达乘夜袭营。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   112.53458,
+   37.86697
+  ],
   "centerName": "太原（今山西太原）"
  },
  "duration": 30,

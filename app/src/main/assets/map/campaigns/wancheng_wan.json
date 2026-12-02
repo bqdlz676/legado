@@ -5,7 +5,10 @@
  "context": "孙权征皖城，闰月克之，获魏庐江太守朱光。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   117.10544,
+   30.57417
+  ],
   "centerName": "皖城（今安徽潜山）"
  },
  "duration": 30,

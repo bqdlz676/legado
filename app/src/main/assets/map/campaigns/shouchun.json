@@ -5,7 +5,10 @@
  "context": "诸葛诞据寿春反，连结吴蜀；司马昭督大军围之。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   116.74542,
+   32.22745
+  ],
   "centerName": "寿春（今安徽寿县）"
  },
  "duration": 30,

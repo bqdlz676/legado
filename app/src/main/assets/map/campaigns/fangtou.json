@@ -5,7 +5,10 @@
  "context": "桓温北伐前燕，次于枋头；慕容垂帅众拒温。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   114.46667,
+   35.66667
+  ],
   "centerName": "枋头（今河南浚县西南）"
  },
  "duration": 30,

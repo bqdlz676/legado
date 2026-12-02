@@ -5,7 +5,10 @@
  "context": "戚继光募义乌兵练鸳鸯阵，倭大掠桃渚圻头，继光急趋宁海扼之。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   121.20713,
+   28.85459
+  ],
   "centerName": "台州（今浙江临海一带）"
  },
  "duration": 30,

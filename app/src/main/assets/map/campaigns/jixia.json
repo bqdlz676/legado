@@ -5,7 +5,10 @@
  "context": "韩信东击齐，曹参击破齐历下军，遂取临菑。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   116.99722,
+   36.66833
+  ],
   "centerName": "历下（今山东济南）"
  },
  "duration": 30,

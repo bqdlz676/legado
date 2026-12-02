@@ -5,7 +5,10 @@
  "context": "陈友谅大举兵围洪都，朱文正督将士死守。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.88333,
+   28.68333
+  ],
   "centerName": "洪都（今江西南昌）"
  },
  "duration": 30,

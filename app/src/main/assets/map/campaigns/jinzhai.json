@@ -5,7 +5,10 @@
  "context": "梁将康怀英围潞州筑夹寨，李存勖嗣晋王位，出师袭夹寨。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.10528,
+   36.18389
+  ],
   "centerName": "潞州夹寨（今山西长治）"
  },
  "duration": 30,

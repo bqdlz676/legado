@@ -5,7 +5,10 @@
  "context": "李如松轻骑前侦至碧蹄馆，日军伏起围之。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   126.98,
+   37.57
+  ],
   "centerName": "碧蹄馆（今首尔西北）"
  },
  "duration": 30,

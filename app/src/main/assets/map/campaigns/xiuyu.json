@@ -5,7 +5,10 @@
  "context": "魏赵韩攻秦，秦庶长疾与战修鱼。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.95,
+   35.01667
+  ],
   "centerName": "修鱼（今河南原阳西南）"
  },
  "duration": 30,

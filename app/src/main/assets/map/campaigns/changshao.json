@@ -5,7 +5,10 @@
  "context": "齐师伐鲁，曹刿从鲁庄公御之，论战一鼓作气。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   116.9279,
+   36.61607
+  ],
   "centerName": "长勺（今山东莱芜东北）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "姜维议出祁山，魏邓艾与战于段谷，大破之。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   105.72722,
+   34.58028
+  ],
   "centerName": "段谷（今甘肃天水西南）"
  },
  "duration": 30,

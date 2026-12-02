@@ -5,7 +5,10 @@
  "context": "辽萧太后与圣宗大举南下，宋真宗亲征至澶州，弩射死辽将萧挞凛。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.04363,
+   35.75641
+  ],
   "centerName": "澶州（今河南濮阳）"
  },
  "duration": 30,

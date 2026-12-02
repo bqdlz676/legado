@@ -5,7 +5,10 @@
  "context": "汉王追项王至阳夏南，信越之兵不会，楚还击汉军。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   114.86007,
+   34.08275
+  ],
   "centerName": "固陵（今河南太康南）"
  },
  "duration": 30,

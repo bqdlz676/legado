@@ -5,7 +5,10 @@
  "context": "陈庆之送元颢北归，攻拔魏梁城，进屠考城。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.16904,
+   34.68746
+  ],
   "centerName": "考城（今河南民权东北）"
  },
  "duration": 30,

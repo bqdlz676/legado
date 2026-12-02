@@ -5,7 +5,10 @@
  "context": "吴西陵督步阐据城叛降晋，陆抗围阐，晋羊祜遣兵救之。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   111.32146,
+   30.77135
+  ],
   "centerName": "西陵（今湖北宜昌西北）"
  },
  "duration": 30,

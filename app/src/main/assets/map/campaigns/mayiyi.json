@@ -5,7 +5,10 @@
  "context": "汉伏兵三十余万匿马邑旁谷中，诱单于入塞；单于觉之，引兵去。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   112.4225,
+   39.31583
+  ],
   "centerName": "马邑（今山西朔州）"
  },
  "duration": 30,

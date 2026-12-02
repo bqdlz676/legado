@@ -5,7 +5,10 @@
  "context": "泾原兵变，德宗在奉天行宫，朱泚叛围行宫，浑瑊力拒守御。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   108.24806,
+   34.49694
+  ],
   "centerName": "奉天（今陕西乾县）"
  },
  "duration": 30,

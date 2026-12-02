@@ -5,7 +5,10 @@
  "context": "郑庄公与周王师战于繻葛，蔡、卫、陈皆奔。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.87576,
+   34.23643
+  ],
   "centerName": "繻葛（今河南长葛北）"
  },
  "duration": 30,

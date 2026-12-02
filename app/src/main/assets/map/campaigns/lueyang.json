@@ -5,7 +5,10 @@
  "context": "来歙袭取略阳，隗嚣悉兵围歙，攻围数月不下。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   105.70068,
+   34.94056
+  ],
   "centerName": "略阳（今甘肃秦安东北）"
  },
  "duration": 30,

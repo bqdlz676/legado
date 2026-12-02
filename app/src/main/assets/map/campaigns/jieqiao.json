@@ -5,7 +5,10 @@
  "context": "袁绍与公孙瓒合战于界桥南二十里，麴义先登陷阵。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.38333,
+   37.06667
+  ],
   "centerName": "界桥（今河北威县东北）"
  },
  "duration": 30,

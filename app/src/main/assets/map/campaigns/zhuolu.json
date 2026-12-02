@@ -5,7 +5,10 @@
  "context": "蚩尤作乱，黄帝徵师诸侯，与蚩尤战于涿鹿之野。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.21667,
+   40.1
+  ],
   "centerName": "涿鹿之野（今河北涿鹿东南）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "西夏寇镇戎军，宋将葛怀敏迎战于定川寨。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   106.28083,
+   36.00667
+  ],
   "centerName": "定川寨（今宁夏固原西北）"
  },
  "duration": 30,

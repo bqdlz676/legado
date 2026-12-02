@@ -5,7 +5,10 @@
  "context": "薛仁贵逻娑道征吐蕃，郭待封失期，吐蕃论钦陵邀击。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   100.43919,
+   35.81725
+  ],
   "centerName": "大非川（今青海共和西南）"
  },
  "duration": 30,

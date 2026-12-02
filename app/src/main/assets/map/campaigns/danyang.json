@@ -5,7 +5,10 @@
  "context": "秦楚交恶，楚发兵攻秦，战于丹阳。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   111.4415,
+   32.9806
+  ],
   "centerName": "丹阳（今河南淅川丹水北岸）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "梁将王景仁攻赵，李存勖与赵、定州兵会于柏乡拒之。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   114.7,
+   37.5
+  ],
   "centerName": "柏乡（今河北柏乡西南）"
  },
  "duration": 30,

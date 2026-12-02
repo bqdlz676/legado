@@ -5,7 +5,10 @@
  "context": "王猛率秦师伐燕，慕容评帅众四十余万拒于潞川。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.17583,
+   36.13214
+  ],
   "centerName": "潞川（今山西潞城东北）"
  },
  "duration": 30,

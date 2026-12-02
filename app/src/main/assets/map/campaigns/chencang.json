@@ -5,7 +5,10 @@
  "context": "诸葛亮围陈仓，郝昭固守，亮以云梯冲车攻之。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   107.1645,
+   34.37246
+  ],
   "centerName": "陈仓（今陕西宝鸡东）"
  },
  "duration": 30,

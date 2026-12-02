@@ -5,7 +5,10 @@
  "context": "北汉刘崇乘周世宗新立，合辽兵南下；世宗亲征拒于高平。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   112.90494,
+   35.8088
+  ],
   "centerName": "高平（今山西高平）"
  },
  "duration": 30,

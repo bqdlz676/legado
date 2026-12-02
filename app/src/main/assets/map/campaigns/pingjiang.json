@@ -5,7 +5,10 @@
  "context": "徐达、常遇春围张士诚于平江，筑长围、架木楼瞰城。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   120.59538,
+   31.30408
+  ],
   "centerName": "平江（今江苏苏州）"
  },
  "duration": 30,

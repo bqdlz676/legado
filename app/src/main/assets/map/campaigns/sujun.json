@@ -5,7 +5,10 @@
  "context": "苏峻举兵反陷建康；温峤、陶侃会师讨峻，峻众自南塘横击。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   118.77778,
+   32.06167
+  ],
   "centerName": "建康（今江苏南京）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "东西魏大战于河桥、邙山之间，东魏北据河桥，南属邙山为陈。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   112.75,
+   34.91667
+  ],
   "centerName": "河桥（今河南孟州西南）"
  },
  "duration": 30,

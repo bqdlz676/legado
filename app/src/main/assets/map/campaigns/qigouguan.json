@@ -5,7 +5,10 @@
  "context": "宋雍熙北伐，曹彬东路军至岐沟关，为辽耶律休哥所追。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.98333,
+   39.48333
+  ],
   "centerName": "岐沟关（今河北涿州西南）"
  },
  "duration": 30,

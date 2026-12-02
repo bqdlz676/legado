@@ -5,7 +5,10 @@
  "context": "燕将乐毅下齐七十余城，唯莒、即墨未下，田单守即墨。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   119.98556,
+   36.78278
+  ],
   "centerName": "即墨（今山东平度东南）"
  },
  "duration": 30,

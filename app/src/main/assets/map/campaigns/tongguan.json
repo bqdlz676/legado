@@ -5,7 +5,10 @@
  "context": "哥舒翰守潼关，杨国忠促出战，翰被迫出关，遇燕军于灵宝西原。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   110.26361,
+   34.48639
+  ],
   "centerName": "潼关（今陕西潼关东北）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "蔡侯以吴子及楚人战于柏举，吴师入郢。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.10771,
+   31.31911
+  ],
   "centerName": "柏举（今湖北麻城东北）"
  },
  "duration": 30,

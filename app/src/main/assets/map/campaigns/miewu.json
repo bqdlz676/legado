@@ -5,7 +5,10 @@
  "context": "王濬楼船下益州，顺流伐吴，直抵建业石头城。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   118.77778,
+   32.06167
+  ],
   "centerName": "建业（今江苏南京）"
  },
  "duration": 30,

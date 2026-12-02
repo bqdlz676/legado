@@ -5,7 +5,10 @@
  "context": "刘裕北伐后秦，魏骑蹑其后，武帝设却月阵于河岸。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   112.46667,
+   34.83333
+  ],
   "centerName": "黄河沿岸（今河南孟津北）"
  },
  "duration": 30,

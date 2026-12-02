@@ -5,7 +5,10 @@
  "context": "侯君集帅师讨高昌，何力副之，碛口进兵直抵其都。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   89.17848,
+   42.94074
+  ],
   "centerName": "高昌（今新疆吐鲁番东）"
  },
  "duration": 30,

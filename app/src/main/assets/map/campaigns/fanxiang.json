@@ -5,7 +5,10 @@
  "context": "关羽围曹仁于樊城，水淹七军；魏吴合谋袭羽后路。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   112.14479,
+   32.0422
+  ],
   "centerName": "樊城（今湖北襄阳）"
  },
  "duration": 30,

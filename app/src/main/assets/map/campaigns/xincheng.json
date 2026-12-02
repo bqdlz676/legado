@@ -5,7 +5,10 @@
  "context": "孟达据新城反，司马懿潜军进讨，八日至城下。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   110.59182,
+   32.09552
+  ],
   "centerName": "新城（今湖北房县）"
  },
  "duration": 30,

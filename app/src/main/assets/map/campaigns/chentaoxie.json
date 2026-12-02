@@ -5,7 +5,10 @@
  "context": "房琯自请将兵收复长安，以车战阵于陈涛斜。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   108.71816,
+   34.34634
+  ],
   "centerName": "陈涛斜（今陕西咸阳东）"
  },
  "duration": 30,

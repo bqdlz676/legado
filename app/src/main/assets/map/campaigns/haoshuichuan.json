@@ -5,7 +5,10 @@
  "context": "夏主元昊诱宋将任福深入，伏兵好水川口。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   106.06326,
+   35.58665
+  ],
   "centerName": "好水川（今宁夏隆德西北）"
  },
  "duration": 30,

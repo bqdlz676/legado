@@ -5,7 +5,10 @@
  "context": "陈友谅舟师东下应天，朱元璋诱敌深入，伏兵龙湾。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   118.77778,
+   32.06167
+  ],
   "centerName": "龙湾（今南京西北长江岸）"
  },
  "duration": 30,

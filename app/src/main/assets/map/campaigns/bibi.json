@@ -5,7 +5,10 @@
  "context": "刘武周将宋金刚陷晋浍，李世民屯柏壁相持，不战疲之。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   111.1629,
+   35.60787
+  ],
   "centerName": "柏壁（今山西新绛西南）"
  },
  "duration": 30,

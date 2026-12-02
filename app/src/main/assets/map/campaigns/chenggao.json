@@ -5,7 +5,10 @@
  "context": "楚汉相持荥阳成皋间，汉王得韩信军复振，深堑固守。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.35,
+   34.78333
+  ],
   "centerName": "成皋（今河南荥阳汜水镇）"
  },
  "duration": 30,

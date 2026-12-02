@@ -5,7 +5,10 @@
  "context": "金军复大入攻仙人关，吴玠兄弟守关，以驻队矢迭射反击。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   106.0218,
+   33.8652
+  ],
   "centerName": "仙人关（今甘肃徽县东南）"
  },
  "duration": 30,

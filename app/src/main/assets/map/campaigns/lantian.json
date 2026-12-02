@@ -5,7 +5,10 @@
  "context": "丹阳败后，楚复发兵袭秦，战于蓝田。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   109.37139,
+   34.09583
+  ],
   "centerName": "蓝田（今陕西蓝田西）"
  },
  "duration": 30,

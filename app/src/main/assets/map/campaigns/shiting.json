@@ -5,7 +5,10 @@
  "context": "魏曹休步骑十万向皖，陆逊督诸将邀击于石亭。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   117.10544,
+   30.57417
+  ],
   "centerName": "石亭（今安徽潜山东北）"
  },
  "duration": 30,

@@ -5,7 +5,10 @@
  "context": "宋襄公与楚成王争郑，战于泓水。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   115.29676,
+   34.10639
+  ],
   "centerName": "泓水（今河南柘城北）"
  },
  "duration": 30,
