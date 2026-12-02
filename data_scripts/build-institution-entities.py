@@ -359,7 +359,9 @@ def load_index_augment() -> None:
                 RITES_LEXICON.add(title)
             if re.search(r"舆服", division):
                 COSTUME_LEXICON.add(title)
-            if re.search(r"兵典|兵考|兵部|京城诸军|^兵$|边防", division):
+            # 兵制不纳边防典：该门类多为蕃部族名 / 驿堡地名（龟兹、疏勒、某某府），
+            # 不是军制条目；只取兵典 / 兵考 / 兵部 / 京城诸军等军制门类标题。
+            if re.search(r"兵典|兵考|兵部|京城诸军|^兵$", division):
                 MILITARY_LEXICON.add(title)
             if re.search(r"选举|贡举|学校|举贤|选部|吏部", division):
                 SELECTION_LEXICON.add(title)

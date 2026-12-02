@@ -69,6 +69,14 @@ ENUMS = {
     "office_kind": {"civil", "military", "eunuch", "local", "central", "honor"},
     # 刑律表 kind 枚举（2026-12-03 制度实体表）
     "statute_kind": {"statute", "ordinance", "precedent", "punishment"},
+    # 礼制表 kind 枚举（2026-12-03 新四域制度实体表）：五礼类目。
+    "rites_kind": {"祭祀", "朝仪", "婚丧", "军礼", "宾礼"},
+    # 服饰表 kind 枚举：首服 / 衣裳 / 足服 / 佩饰 / 发饰六类。
+    "costume_kind": {"冠", "衣", "裳", "履", "佩", "发饰"},
+    # 兵制表 kind 枚举：征兵方式 / 编制层级 / 军官职级 / 军需装备六类。
+    "military_system_kind": {"征兵", "府兵", "卫所", "募兵", "军阶", "军需"},
+    # 选举表 kind 枚举：科目 / 学校 / 铨选 / 荐举 / 武举 / 荫补六类。
+    "selection_kind": {"科目", "学校", "铨选", "荐举", "武举", "荫补"},
 }
 
 # 表契约：fields 为契约列顺序；required 为必填列（空值即 FAIL）；
@@ -199,6 +207,40 @@ TABLES = {
         "needs_source": False,
         "needs_confidence": True,
         "enum_cols": {"kind": "statute_kind", "confidence": "confidence"},
+    },
+    # 礼制 / 服饰 / 兵制 / 选举四张新制度实体表（2026-12-03）：7 列沿用名物表口径；
+    # book 列即出处锚点，无独立 source 列，故 needs_source=False；confidence 必填。
+    "rites": {
+        "label": "礼制制度实体",
+        "fields": ["name", "alias", "kind", "gloss", "book", "line", "confidence"],
+        "required": ["name", "book", "line", "confidence"],
+        "needs_source": False,
+        "needs_confidence": True,
+        "enum_cols": {"kind": "rites_kind", "confidence": "confidence"},
+    },
+    "costume": {
+        "label": "服饰制度实体",
+        "fields": ["name", "alias", "kind", "gloss", "book", "line", "confidence"],
+        "required": ["name", "book", "line", "confidence"],
+        "needs_source": False,
+        "needs_confidence": True,
+        "enum_cols": {"kind": "costume_kind", "confidence": "confidence"},
+    },
+    "military_system": {
+        "label": "兵制制度实体",
+        "fields": ["name", "alias", "kind", "gloss", "book", "line", "confidence"],
+        "required": ["name", "book", "line", "confidence"],
+        "needs_source": False,
+        "needs_confidence": True,
+        "enum_cols": {"kind": "military_system_kind", "confidence": "confidence"},
+    },
+    "selection": {
+        "label": "选举制度实体",
+        "fields": ["name", "alias", "kind", "gloss", "book", "line", "confidence"],
+        "required": ["name", "book", "line", "confidence"],
+        "needs_source": False,
+        "needs_confidence": True,
+        "enum_cols": {"kind": "selection_kind", "confidence": "confidence"},
     },
 }
 
@@ -379,6 +421,32 @@ FILE_REGISTRY = [
     },
     {
         "path": "entity/statute.tsv", "table": "statute", "kind": "tsv",
+        "cols": {"name": 0, "alias": 1, "kind": 2, "gloss": 3, "book": 4,
+                 "line": 5, "confidence": 6},
+        "physical_cols": 7,
+    },
+    # 礼制 / 服饰 / 兵制 / 选举新四域制度实体表（2026-12-03）：7 列平铺于 entity/，
+    # 与 office/statute 同口径；unresolved 台账不入文件注册表（AUX 降级由扫描器跳过）。
+    {
+        "path": "entity/rites.tsv", "table": "rites", "kind": "tsv",
+        "cols": {"name": 0, "alias": 1, "kind": 2, "gloss": 3, "book": 4,
+                 "line": 5, "confidence": 6},
+        "physical_cols": 7,
+    },
+    {
+        "path": "entity/costume.tsv", "table": "costume", "kind": "tsv",
+        "cols": {"name": 0, "alias": 1, "kind": 2, "gloss": 3, "book": 4,
+                 "line": 5, "confidence": 6},
+        "physical_cols": 7,
+    },
+    {
+        "path": "entity/military_system.tsv", "table": "military_system", "kind": "tsv",
+        "cols": {"name": 0, "alias": 1, "kind": 2, "gloss": 3, "book": 4,
+                 "line": 5, "confidence": 6},
+        "physical_cols": 7,
+    },
+    {
+        "path": "entity/selection.tsv", "table": "selection", "kind": "tsv",
         "cols": {"name": 0, "alias": 1, "kind": 2, "gloss": 3, "book": 4,
                  "line": 5, "confidence": 6},
         "physical_cols": 7,
