@@ -29,6 +29,17 @@
 | `pyramid/` | 派生缓存 | 天文金字塔分层，可由 `astro_build_pyramid.py` 重建 |
 | `rag-index.sqlite` | 派生缓存 | RAG 检索层索引，可删可重建，不当事实源 |
 
+## 二·补、已评估未采用源（R5 轮 · 20261202 探测留痕）
+
+| 源 / 端点 | 探测结果 | 未采用原因 |
+| --- | --- | --- |
+| NGA GNS 主站 `geonames.nga.mil` / `GNSData/China.zip` / `GNSData/` | 代理回 502，不可达；FTP `ftp://ftp.nga.mil` DNS 解析失败；web.archive.org / archive.org CONNECT 超时 | 直连与镜像、Internet Archive 快照本轮均不可取；沿用 R3 已接入 npm 派生包，待主站/官方镜像恢复后重跑预处理 |
+| GeoNames 全球别名表 `alternateNamesV2.zip`（205,214,200 B）/ `alternateNames.zip`（203,259,666 B） | `download.geonames.org/export/dump/` 200 | 全球表 99% 非 CN，需 geonameId 二次关联；4GB 内存 + 代理大文件易断；主表 CN.txt 第 4 字段已携行内中文别名，预处理已抽最长 CJK 专名。暂不入包 |
+| `thedavidweng/china-village-boundaries`（GitHub，挂 CC0-1.0，自述 WGS84/EPSG:4326，约 87.5 万条村级边界 Shapefile） | 检索命中并核 README | README 自陈原始出处不详、权利/授权状态不明、不建议商用，CC0 仅整理者放弃权利，上游瑕疵未清；边界多边形求驻点为质心、非实测点位；标准库无 Shapefile 解析能力。登记待评估，不进索引 |
+| Wikidata `www.wikidata.org` | SSL 连接超时 | 不可达；离线 dump 体量过大，本轮不取 |
+| DBpedia `dbpedia.org` 200；`downloads.dbpedia.org` 502 | 站点可达、下载域不可达 | 无现成可批量入包的国内乡镇/村 WGS-84 点位表 |
+| 红线排除（沿用 R3） | `88250/city-geo`（百度 BD-09）、`xiangyuecn` 类（高德 GCJ-02）、`xmc811/mapchina`（GPL-3 / OSM ODbL） | 坐标系非法或触零 copyleft 红线，一律不收 |
+
 ## 三、新增数据源规程
 
 1. 先在上表登记一行，注明许可与快照目录；许可原文随快照存档。

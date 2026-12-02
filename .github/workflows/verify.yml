@@ -2,7 +2,9 @@ name: Verify (unit tests)
 
 on:
   push:
-    branches: [ main ]
+    # 为什么加 wip/**：本项目直接推 wip/* 工作分支、不经 PR 合并；只列 main 时 wip 推送不触发任何 verify run
+    # （2026-12-02 实测：447145f9 之后 9 连推到 wip/q549-… 零新 run）。main 保留，与原语义一致。
+    branches: [ main, 'wip/**' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:

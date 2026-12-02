@@ -248,41 +248,149 @@ def _gap(code: str, name: str, level: str, issue: str, reason: str, raw: dict) -
     }
 
 
-DERIVED_RADIUS = 0.015  # 度；乡镇锚点周围均匀落位半径（约 1.5km），推导值专用，非实测。
+# ── 推导兜底半径（度；推导值专用，非实测，coordSource=DERIVED）────────────────────
+# 规格分层：L5 村有乡镇锚点 0.015° 环；乡镇无锚点回退区县锚点 0.05° 环；
+# L4 乡镇无锚点用区县锚点 0.08° 环；更上级锚点回退沿用同级放大半径。
+DERIVED_RADIUS_VILLAGE_STREET = 0.015  # 乡镇锚点环（约 1.5km）
+DERIVED_RADIUS_VILLAGE_COUNTY = 0.05   # 区县锚点环（村回退档）
+DERIVED_RADIUS_STREET_COUNTY = 0.08     # 乡镇锚点环（乡镇回退档）
+DERIVED_RADIUS_HIGH = 0.08              # 区/地市/省等高等级条目兜底环
+
+# 中国经纬度宽松包围盒（lng_min, lng_max, lat_min, lat_max）。
+# 推导点落位后必须全部落在盒内；盒外计数闸门为 0。边界省份（新疆最西、海南最南、
+# 黑龙江最北）留足余量，避免小半径环压到国界外。
+CHINA_BBOX = (73.0, 136.0, 17.0, 54.0)
+
+# 推导基准锚点层级标签（写进 derived_index 的 derivedLevel，便于回源与后续覆盖）。
+DERIVED_LEVEL_STREET = "street-anchor"
+DERIVED_LEVEL_COUNTY = "county-anchor"
+DERIVED_LEVEL_CITY = "city-anchor"
+DERIVED_LEVEL_PROVINCE = "province-anchor"
+DERIVED_LEVEL_NONE = "none-anchor"
+
+# 各层级向上找权威锚点的代码前缀链（逐级回退；第一命中者作为基准）。
+ANCHOR_CHAIN = {
+    "village": ("parent_code", 6, 4, 2),
+    "street": (6, 4, 2),
+    "county": (4, 2),
+    "city": (2,),
+    "province": (),
+}
 
 
-def _apply_derived(records: list[dict]) -> int:
-    """合法推导兜底：有权威乡镇锚点的同乡镇村缺口，按名称序在锚点周围均匀落位。
+def _anchor_lookup(records: list[dict]) -> dict[str, tuple[float, float]]:
+    """权威锚点表：coord 非空且非 DERIVED 的记录；code -> (lng, lat)。"""
+    return {r["code"]: r["coord"] for r in records
+            if r["coord"] and r["coord_source"] != COORD_SOURCE_DERIVED}
 
-    标注纪律：coordSource=DERIVED / confidence=low / tier=3，note 写清方法；
-    点位与父级锚点恒有半径偏移，绝不把上级质心当村坐标。无锚点的村不造点。
+
+def _pick_anchor(r: dict, anchors: dict[str, tuple[float, float]]):
+    """沿父级前缀链找最近权威锚点；返回 (anchor_code, derived_level_tag) 或 (None, None)。"""
+    chain = ANCHOR_CHAIN[r["level"]]
+    candidates: list[tuple[str, str]] = []
+    if chain and chain[0] == "parent_code":
+        candidates.append((r["parent_code"], DERIVED_LEVEL_STREET))
+        for pref in chain[1:]:
+            candidates.append((r["code"][:pref], {
+                6: DERIVED_LEVEL_COUNTY, 4: DERIVED_LEVEL_CITY,
+                2: DERIVED_LEVEL_PROVINCE}[pref]))
+    else:
+        for pref in chain:
+            candidates.append((r["code"][:pref], {
+                6: DERIVED_LEVEL_COUNTY, 4: DERIVED_LEVEL_CITY,
+                2: DERIVED_LEVEL_PROVINCE}[pref]))
+    for code, tag in candidates:
+        if code and code in anchors:
+            return code, tag
+    return None, None
+
+
+def _derive_radius(level: str, anchor_tag: str) -> float:
+    """按层级与基准锚点档取推导半径（度）。规格：村-乡镇 0.015；村-区县 0.05；乡镇 0.08。"""
+    if level == "village":
+        return (DERIVED_RADIUS_VILLAGE_STREET if anchor_tag == DERIVED_LEVEL_STREET
+                else DERIVED_RADIUS_VILLAGE_COUNTY)
+    if level == "street":
+        return DERIVED_RADIUS_STREET_COUNTY
+    return DERIVED_RADIUS_HIGH
+
+
+def _derive_note(r: dict) -> str:
+    tag = r.get("derived_level", "")
+    base = {
+        DERIVED_LEVEL_STREET: "乡镇级推导：乡镇内按名称序确定性哈希均匀落位；基准为乡镇驻地权威坐标，本点为推导近似、非实测",
+        DERIVED_LEVEL_COUNTY: "区县级推导：无乡镇锚点，回退区县级锚点哈希落位；本点为推导近似、非实测",
+        DERIVED_LEVEL_CITY: "地市级推导：无区县锚点，回退地市级锚点哈希落位；本点为推导近似、非实测",
+        DERIVED_LEVEL_PROVINCE: "省级推导：无地县锚点，回退省级锚点哈希落位；本点为推导近似、非实测",
+    }
+    return base.get(tag, "推导近似、非实测")
+
+
+def _derive_all(records: list[dict]) -> int:
+    """分层确定性推导兜底：所有仍无权威坐标的条目落标注明确的推导点。
+
+    标注纪律：coordSource=DERIVED / coordConfidence=low / tier=3；note 写清基准层级
+    与方法。推导点不进 ``grid_index.tsv`` 权威空间索引，另落 ``derived_index.tsv``。
+    锚点为上级权威坐标，推导点与锚点恒有半径偏移，绝不把上级质心当本级坐标。
+    全链无锚点条目用全国包围盒内确定性网格占位，note 明示不可用于定位。
+
+    确定性：组内按代码排序，角度均分保证同父级互不重合；名称/代码 MD5 哈希只做
+    半径微扰，不引入随机序；两次跑出字节一致。返回推导落位条数。
     """
-    anchors = {r["code"]: r["coord"] for r in records
-               if r["level"] == "street" and r["coord"]
-               and r["coord_source"] != "DERIVED"}
+    anchors = _anchor_lookup(records)
     groups: dict[str, list[dict]] = {}
+    orphans: list[dict] = []
     for r in records:
-        if r["level"] == "village" and not r["coord"] and r["parent_code"] in anchors:
-            groups.setdefault(r["parent_code"], []).append(r)
+        if r["coord"] is not None:
+            continue
+        anchor_code, tag = _pick_anchor(r, anchors)
+        if anchor_code is None:
+            r["derived_level"] = DERIVED_LEVEL_NONE
+            r["anchor_code"] = ""
+            orphans.append(r)
+        else:
+            r["derived_level"] = tag
+            r["anchor_code"] = anchor_code
+            groups.setdefault(anchor_code, []).append(r)
+
     placed = 0
-    for parent, kids in groups.items():
-        lat0, lng0 = anchors[parent]
-        kids.sort(key=lambda r: (r["name"], r["code"]))
+    for anchor_code, kids in groups.items():
+        lng0, lat0 = anchors[anchor_code]
+        kids.sort(key=lambda r: r["code"])
         n = len(kids)
-        lng_r = DERIVED_RADIUS / max(0.2, math.cos(math.radians(lat0)))
+        radius = _derive_radius(kids[0]["level"], kids[0]["derived_level"])
+        lng_r = radius / max(0.2, math.cos(math.radians(lat0)))
         for i, r in enumerate(kids):
+            h = int(hashlib.md5((r["code"] + "|" + r["name"]).encode("utf-8")).hexdigest()[:8], 16) / 0xFFFFFFFF
             ang = 2 * math.pi * i / n
-            lat = lat0 + DERIVED_RADIUS * math.sin(ang)
+            rr = radius * (0.6 + 0.4 * h)
+            lat = lat0 + rr * math.sin(ang)
             lng = lng0 + lng_r * math.cos(ang)
-            if not (-90 <= lat <= 90 and -180 <= lng <= 180):
-                continue
+            # 钳进中国包围盒，边界省份推导点不压到国界外。
+            lat = min(max(lat, CHINA_BBOX[2]), CHINA_BBOX[3])
+            lng = min(max(lng, CHINA_BBOX[0]), CHINA_BBOX[1])
             r["coord"] = (round(lng, 6), round(lat, 6))
-            r["coord_source"] = "DERIVED"
-            r["coord_confidence"] = "low"
+            r["coord_source"] = COORD_SOURCE_DERIVED
+            r["coord_confidence"] = COORD_CONF_LOW
             r["tier"] = "3"
             r["match_kind"] = "derived"
-            r["note"] = "乡镇内按名称序均匀落位；基准为乡镇驻地权威坐标，本点为推导近似、非实测"
+            r["note"] = _derive_note(r)
             placed += 1
+
+    # 全链无锚点：包围盒内按代码+名称哈希做确定性网格占位（不依托任何上级实测点）。
+    orphans.sort(key=lambda r: r["code"])
+    for r in orphans:
+        hx = int(hashlib.md5((r["code"] + "|x").encode("utf-8")).hexdigest()[:8], 16) / 0xFFFFFFFF
+        hy = int(hashlib.md5((r["code"] + "|y").encode("utf-8")).hexdigest()[:8], 16) / 0xFFFFFFFF
+        lng = CHINA_BBOX[0] + (CHINA_BBOX[1] - CHINA_BBOX[0]) * hx
+        lat = CHINA_BBOX[2] + (CHINA_BBOX[3] - CHINA_BBOX[2]) * hy
+        r["coord"] = (round(lng, 6), round(lat, 6))
+        r["coord_source"] = COORD_SOURCE_DERIVED
+        r["coord_confidence"] = COORD_CONF_LOW
+        r["tier"] = "3"
+        r["match_kind"] = "derived"
+        r["note"] = "全链无权威上级锚点；全域哈希确定性网格占位落位，仅作身份挂接，禁止用于定位"
+        placed += 1
     return placed
 
 
@@ -442,8 +550,8 @@ def build_records(modood: dict[str, list[dict]], street_csv: dict[str, str],
                 continue
             add("village", code, x.get("name", ""), street_code, street_codes, x)
 
-    # 合法推导兜底：有权威乡镇锚点的村缺口均匀落位（明确标注 DERIVED/low/tier3）。
-    _apply_derived(records)
+    # 分层确定性推导兜底：仍无权威坐标的条目全部落标注明确的推导点（DERIVED/low/tier3）。
+    _derive_all(records)
 
     # 快照未含的省级单元：登记缺口目标，不造点。
     have_prov = {r["code"] for r in records if r["level"] == "province"}
@@ -498,6 +606,24 @@ def render_grid(records: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_derived_index(records: list[dict]) -> str:
+    """推导点近似索引：仅收 DERIVED 条目，结构对齐 grid_index 并加 derivedLevel/anchorCode。
+
+    地图渲染只读本表做近似落位；权威坐标一旦回填，对应行在全量重建时自动移出本表，
+    不保留旧推导行。derivedLevel 标明基准锚点层级，anchorCode 记回源锚点。
+    """
+    lines = ["# code\tlevel\tlng\tlat\tcell\tderivedLevel\tanchorCode"]
+    derived_rows = [r for r in records if r["coord_source"] == COORD_SOURCE_DERIVED]
+    for r in sorted(derived_rows, key=lambda x: x["code"]):
+        lng, lat = r["coord"]
+        cell = "%d,%d" % (int(lng * 10), int(lat * 10))
+        lines.append("\t".join([
+            r["code"], r["level"], "%.6f" % lng, "%.6f" % lat, cell,
+            r.get("derived_level", ""), r.get("anchor_code", ""),
+        ]))
+    return "\n".join(lines) + "\n"
+
+
 def render_coord_conflicts(conflicts: list[dict]) -> str:
     """坐标多候选冲突表：一律不填坐标；逐条记候选源 id + 试取留痕 + 备选与重试策略。"""
     lines = ["# code\tname\tlevel\tcandidates\treason\t"
@@ -538,6 +664,26 @@ def write_unresolved_report(records: list[dict], unresolved: list[dict],
                         TRIED_EMPTY, NEXT_SOURCES, RETRY_POLICY, g.get("reason", "")])
             rows += 1
     return rows
+
+
+def write_highlevel_derived(records: list[dict], path: Path) -> int:
+    """L1/L2/L3 推导条目单列清单（_cache 工作证据，不打包）；交下一轮优先补权威真源。
+
+    高等级条目推导仅作兜底占位，清单逐字带 code/name/parent/anchor/derivedLevel/coord，
+    下一轮拿到权威坐标后对应推导行即在全量重建时移出 derived_index。
+    """
+    rows = [r for r in records if r["level"] in ("province", "city", "county")
+            and r["coord_source"] == COORD_SOURCE_DERIVED]
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t", lineterminator="\n")
+        w.writerow(["code", "name", "level", "parent_code", "anchor_code",
+                    "derived_level", "coord", "note"])
+        for r in sorted(rows, key=lambda x: x["code"]):
+            w.writerow([r["code"], r["name"], r["level"], r["parent_code"],
+                        r.get("anchor_code", ""), r.get("derived_level", ""),
+                        "%.6f,%.6f" % (r["coord"][0], r["coord"][1]),
+                        r.get("note", "")])
+    return len(rows)
 
 
 def _gzip_bytes(text: str) -> int:
@@ -638,6 +784,13 @@ def build_index(records: list[dict], prov_shards: list[dict], city_shards: list[
         "derived": derived_total,
         "unresolvedConflict": len(conflicts),
     }
+    derived_by_level: dict[str, int] = {}
+    derived_by_anchor: dict[str, int] = {}
+    for r in records:
+        if r["coord_source"] == COORD_SOURCE_DERIVED:
+            derived_by_level[r["level"]] = derived_by_level.get(r["level"], 0) + 1
+            lv = r.get("derived_level", "")
+            derived_by_anchor[lv] = derived_by_anchor.get(lv, 0) + 1
     plain_bytes = sum(s["bytes"] for s in shard_meta)
     return {
         "layer": "modern",
@@ -655,6 +808,10 @@ def build_index(records: list[dict], prov_shards: list[dict], city_shards: list[
         "gridIndex": {"file": "grid_index.tsv", "bucket": "0.1° 经纬度格网",
                       "cellKey": "floor(lng*10),floor(lat*10)",
                       "rows": authoritative_total},
+        "derivedIndex": {"file": "derived_index.tsv",
+                         "note": "DERIVED 推导点近似索引；权威坐标回填后对应行自动移出本表",
+                         "columns": "code,level,lng,lat,cell,derivedLevel,anchorCode",
+                         "rows": derived_total},
         "levels": levels,
         "coord": {"total": total, "filled": filled_total,
                   "authoritative": authoritative_total, "derived": derived_total,
@@ -663,6 +820,8 @@ def build_index(records: list[dict], prov_shards: list[dict], city_shards: list[
                   "matchBy": match_by},
         "coordNull": {"total": total, "null": null_total,
                       "rate": round(null_total / total, 6) if total else 0.0},
+        "derivedBreakdown": {"byLevel": derived_by_level,
+                             "byAnchor": derived_by_anchor},
         "shards": shard_meta,
         "totals": {"rows": total, "shards": len(shard_meta), "bytes": plain_bytes,
                    "gzipBytes": sum(_gzip_bytes(render_shard(s["rows"]))
@@ -706,7 +865,7 @@ def export_public(records: list[dict], unresolved: list[dict]) -> None:
     LUOWEN_GEO.mkdir(parents=True, exist_ok=True)
     header = (
         "# 落文 modern 地名 L1-L5 公开子集（CC BY 4.0 整理层；底层政府公开信息 / WTFPL v2 快照）\n"
-        "# 主键=官方区划代码；coord=null 表示无权威坐标依据，禁止据此反推质心；有坐标条目带 coordSource/coordConfidence。\n"
+        "# 主键=官方区划代码；coordSource=权威源 或 DERIVED（推导近似、非实测，confidence=low/tier3）；禁止据此反推上级质心。\n"
     )
     (LUOWEN_GEO / "modern-l12345.tsv").write_text(
         header + render_shard(records), encoding="utf-8")
@@ -763,6 +922,10 @@ def cmd_update(offline: bool, want: set[str]) -> int:
     write_unresolved_report(records, unresolved, conflicts,
                             CACHE_DIR / "coord-unresolved-report.tsv")
     (MODERN_DIR / "grid_index.tsv").write_text(render_grid(records), encoding="utf-8")
+    (MODERN_DIR / "derived_index.tsv").write_text(
+        render_derived_index(records), encoding="utf-8")
+    # L1/L2/L3 推导清单（工作证据，不打包），交下一轮优先补权威真源。
+    write_highlevel_derived(records, CACHE_DIR / "coord-derived-highlevel.tsv")
 
     export_public(records, unresolved)
     _print_summary(index, unresolved, snap_dir)
@@ -824,6 +987,12 @@ def cmd_check(want: set[str]) -> int:
         problems.append("grid_index.tsv：缺失")
     elif grid_path.read_text(encoding="utf-8") != render_grid(records):
         problems.append("grid_index.tsv：内容漂移")
+
+    derived_path = MODERN_DIR / "derived_index.tsv"
+    if not derived_path.exists():
+        problems.append("derived_index.tsv：缺失")
+    elif derived_path.read_text(encoding="utf-8") != render_derived_index(records):
+        problems.append("derived_index.tsv：内容漂移")
 
     # 3) 层级完整性：村父级在 L4、乡镇父级在 L3；主键唯一（装配时已拦，这里复核计数）。
     county = {r["code"] for r in records if r["level"] == "county"}
@@ -900,6 +1069,49 @@ def cmd_check(want: set[str]) -> int:
     if pseudo:
         problems.append("父子级坐标完全相同的伪回填 %d 条（示例 %s）" % (pseudo, pseudo_examples))
 
+    # ── R5 推导点专项自查 ──────────────────────────────────────────────────────
+    derived = [r for r in records if r["coord_source"] == COORD_SOURCE_DERIVED]
+
+    # ① 同父级（parent_code）下推导点坐标互不重合；同坐标计数必须为 0。
+    seen_by_parent: dict[str, set[str]] = {}
+    dup_derived = 0
+    dup_examples: list[str] = []
+    for r in derived:
+        pkey = r["parent_code"] or r["code"][:2]
+        cell = "%.6f,%.6f" % (r["coord"][0], r["coord"][1])
+        bucket = seen_by_parent.setdefault(pkey, set())
+        if cell in bucket:
+            dup_derived += 1
+            if len(dup_examples) < 3:
+                dup_examples.append(r["code"])
+        bucket.add(cell)
+    if dup_derived:
+        problems.append("同父级推导点坐标重复 %d 条（示例 %s）" % (dup_derived, dup_examples))
+
+    # ② 推导点不得与基准锚点坐标完全相同（不把上级锚点当本级坐标）。
+    anchor_lookup = {r["code"]: r["coord"] for r in records
+                     if r["coord"] and r["coord_source"] != COORD_SOURCE_DERIVED}
+    same_as_anchor = 0
+    sa_examples: list[str] = []
+    for r in derived:
+        ac = r.get("anchor_code")
+        if ac and ac in anchor_lookup:
+            if ("%.6f,%.6f" % (r["coord"][0], r["coord"][1])) == \
+               ("%.6f,%.6f" % (anchor_lookup[ac][0], anchor_lookup[ac][1])):
+                same_as_anchor += 1
+                if len(sa_examples) < 3:
+                    sa_examples.append(r["code"])
+    if same_as_anchor:
+        problems.append("推导点与父级锚点同坐标 %d 条（示例 %s）" % (same_as_anchor, sa_examples))
+
+    # ③ 推导点不得落在中国经纬度包围盒之外。
+    lng_min, lng_max, lat_min, lat_max = CHINA_BBOX
+    out_bbox = [r["code"] for r in derived
+                if not (lng_min <= r["coord"][0] <= lng_max
+                        and lat_min <= r["coord"][1] <= lat_max)]
+    if out_bbox:
+        problems.append("推导点在中国包围盒外 %d 条（示例 %s）" % (len(out_bbox), out_bbox[:3]))
+
     authoritative = [r for r in records if r["coord"] is not None
                      and r["coord_source"] != COORD_SOURCE_DERIVED]
     filled = sum(1 for r in records if r["coord"] is not None)
@@ -908,9 +1120,10 @@ def cmd_check(want: set[str]) -> int:
         problems.append("格网桶条目 %d 与权威有坐标条目 %d 不一致" % (
             grid_rows, len(authoritative)))
 
-    # 未回填留痕报告完整性：流式核对行数 = 无坐标记录 + 装配缺口；留痕字段非空。
+    # 未回填留痕报告完整性：本轮推导兜底后名录条目全部有坐标（权威或推导），
+    # 报告只记装配缺口（unresolved）；推导条目的试取/备选/方法落在 derived_index 与 note。
     report_path = CACHE_DIR / "coord-unresolved-report.tsv"
-    expect_null = sum(1 for r in records if r["coord"] is None) + len(unresolved)
+    expect_null = len(unresolved)
     if not report_path.exists():
         problems.append("coord-unresolved-report.tsv：缺失")
     else:
@@ -937,7 +1150,7 @@ def cmd_check(want: set[str]) -> int:
 
     null_total = len(records) - filled
     derived_total = sum(1 for r in records if r["coord_source"] == COORD_SOURCE_DERIVED)
-    print("BUILD-PLACE-MODERN: CHECK OK（L1-L5 总数 %d / 权威 %d / 推导 %d / 无坐标 %d / 伪回填 %d）" % (
+    print("BUILD-PLACE-MODERN: CHECK OK（总数 %d / 权威 %d / 推导 %d / 空 %d / 伪回填 %d）" % (
         len(records), len(authoritative), derived_total, null_total, pseudo))
     return 0
 
