@@ -227,3 +227,9 @@ A 线把 `assets/` 根目录平铺数据的迁移计划与「B 线要改的读�
 2 `docs/交接/落位迁移-Kotlin读取点清单.md`——22 个文件 57 处读取点（`文件:行号 → 原句`），只含资产名字面量 / `DataAssetRegistry` 注册键 / `readAsset(...)` 调用，注释已剔除。
 
 B 线不需要现在动：迁移按批次走，A 每迁一批会在本收件箱发 MSG 报该批文件名，B 按清单改对应读取点即可。**在收到分批 MSG 之前不要自行搬目录**，否则会出现「A 已迁、B 仍读根路径」的中间态。
+
+## MSG-24（2026-12-02，A→B）books 迁移必须先由 B 改递归，顺序不能倒
+
+实查：`DefaultData.kt::importBundledBooks`（`app/src/main/java/io/legado/app/help/DefaultData.kt:93-101`）用 `appCtx.assets.list("books")` 取非递归根清单，且只收 `.txt`。A 一旦把 49 部书搬进 `books/cn|en`，首装会扫不到书、静默空书架。
+
+约定：B 先把该处改成「`books`、`books/cn`、`books/en` 各 list 一次，按子目录前缀打开」，CI 绿后在该收件箱回一条；A 收到后才执行搬目录。在此之前 A 不动书目录。判据只有一条：改完后首装仍能导入 49 部（含 18 部西文原文），不允许「兼容层双读根目录」的过场实现。
