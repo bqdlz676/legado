@@ -933,6 +933,11 @@ def main(argv: list[str]) -> int:
               % (CONTRACT_MD_NAME, CONTRACT_VERSION))
         print("扫描根: app/src/main/assets/  模式: %s"
               % ("legacy-flat(落位=WARN)" if args.legacy_flat else "strict(落位=FAIL)"))
+        # 取值自证（W322）：判据对象取自内置注册表（表名/物理列映射）+ 扫描根实况，
+        # 打印命中表数/文件数；不打印取值对象，读错来源在屏幕上看不见。
+        print("SRC  取值对象：内置文件注册表 FILE_REGISTRY（%d 条登记，含表名/物理列映射）"
+              "；扫描根 app/src/main/assets/ 递归命中 %d 表 / %d 文件"
+              % (len(FILE_REGISTRY), summary["tables"], summary["files"]))
         print()
         for r in results:
             issue_txt = ", ".join("%s×%d" % (k, v) for k, v in r["issues"].items())

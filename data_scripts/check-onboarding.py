@@ -199,6 +199,31 @@ def changed_reports():
     return files
 
 
+DATA_REPORT_PATTERNS = ('docs/数据-*.md', 'docs/写码-*.md')
+
+
+def changed_data_reports():
+    """返回本轮 git status 里新增/改动的数据件报告（相对路径）。
+    为什么单列：数据件报告按规范只写三节（交付/证据/未验证），不写回执块，
+    不能拿 onboarding 的回执判据去量它——那是口径错配，不是报告缺陷。"""
+    try:
+        # 必须关 quotepath：中文文件名默认被 git 转成 \346\225\260 八进制转义，
+        # 与 glob 模式永远匹配不上（W317 撞出的第二层坑，第一层是 patterns 没覆盖 数据-*）。
+        out = subprocess.run(['git', '-c', 'core.quotepath=false', 'status', '--porcelain'],
+                             cwd=ROOT, capture_output=True, text=True, timeout=30).stdout
+    except Exception:
+        return []
+    hits = []
+    for line in out.splitlines():
+        if len(line) < 4:
+            continue
+        status, path = line[:2], line[3:].strip().strip('"')
+        if status.strip() and status[0] in 'AM?' and any(
+                fnmatch.fnmatch(path, pat) for pat in DATA_REPORT_PATTERNS):
+            hits.append(path)
+    return hits
+
+
 def audit_all():
     files = []
     for pat in REPORT_PATTERNS:
@@ -570,6 +595,15 @@ def main():
         print('ONBOARD: FAIL（git status 执行失败，无法判定改动范围）')
         return 3
     if not files:
+        # 2026-12-02 修（W317 撞出）：数据单报告按规范命名为 `数据-*`，三节结构里没有回执块，
+        # 不在本闸覆盖面内；此时若直接判 EMPTY rc=2，acceptance-evidence 会把「口径不覆盖」误读成红。
+        # 处理：认得出本轮确有数据件报告时打 N/A rc=0（不是 PASS、不是 FAIL），把裁定权留回数据闸三件。
+        _data_changed = changed_data_reports()
+        if _data_changed and not wired:
+            print('ONBOARD: N/A（本轮仅有数据件报告 %d 份：onboarding 只覆盖 修复/验收/实现/组装，'
+                  '数据件改由 DATA-CONTRACT / DATA-MANIFEST / UNRESOLVED-COMPLETENESS 三闸裁定）'
+                  % len(_data_changed))
+            return 0
         # 空集早返前必须先复核 wired：样板未接通是判据不满足，不能被"本轮无报告改动"绕过判红。
         if wired:
             print('ONBOARD: FAIL（必读样板未接通 %d 处；本轮无报告改动）' % len(wired))
