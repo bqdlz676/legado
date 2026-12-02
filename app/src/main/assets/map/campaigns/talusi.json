@@ -5,7 +5,10 @@
  "context": "高仙芝深入西域，与大食遇于怛逻斯，葛逻禄倒戈。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   71.361,
+   42.908
+  ],
   "centerName": "怛罗斯（今哈萨克斯坦江布尔附近）"
  },
  "duration": 30,
@@ -154,7 +157,7 @@
  ],
  "_notes": [
   "双方兵力原文未载整数，strength 全部置 null；phases 为叙事脉络分段，非精确纪年。",
-  "地名表无对应点，center 置 null 待 D3 地名层校位。",
+  "面状/域外概位：坐标取史书记载方位与现代同名地貌质心或表内锚点（center_evidence.tsv，method areal-centroid/ancient-anchor，confidence low），待 CHGIS 遗址点与域外地名层复核。",
   "怛罗斯，《旧唐书》作「怛逻斯」。"
  ]
 }

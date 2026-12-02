@@ -5,7 +5,10 @@
  "context": "李陵将步卒五千出居延，至浚稽山南，遇单于八万骑。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   96.6,
+   45.45
+  ],
   "centerName": "浚稽山（今蒙古国戈壁阿尔泰山）"
  },
  "duration": 30,
@@ -154,6 +157,6 @@
  ],
  "_notes": [
   "双方兵力原文未载整数，strength 全部置 null；phases 为叙事脉络分段，非精确纪年。",
-  "地名表无对应点，center 置 null 待 D3 地名层校位。"
+  "面状/域外概位：坐标取史书记载方位与现代同名地貌质心或表内锚点（center_evidence.tsv，method areal-centroid/ancient-anchor，confidence low），待 CHGIS 遗址点与域外地名层复核。"
  ]
 }
