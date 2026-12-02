@@ -1,0 +1,7 @@
+{
+  "schema": "artifact-seed/v1",
+  "category": "person",
+  "count": 0,
+  "entries": [],
+  "delegatedTo": "D2 person 表（person.txt / person_core.txt）"
+}
