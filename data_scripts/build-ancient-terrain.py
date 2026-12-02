@@ -145,7 +145,7 @@ def valid_name(prefix: str, suf: str) -> bool:
         return False
     if any(c in _BAD_INNER for c in prefix):
         return False
-    if prefix in _BAD_PREFIX:
+    if prefix in _BAD_PREFIX or any(prefix.startswith(b) for b in _BAD_PREFIX):
         return False
     if re.search(r"[0-9]", prefix):
         return False
@@ -291,6 +291,12 @@ class BookParser:
 
         def emit(prefix: str, suf: str, desc: str, start: int,
                  anchor_line: int | None = None, allow_weak: bool = True):
+            # 剥离行内段名标签（山川/古迹/形胜……），避免切进主体名。
+            for lab in ("山川", "古迹", "形胜", "土产", "人物", "风俗",
+                        "田赋", "户口"):
+                if prefix.startswith(lab) and len(prefix) - len(lab) >= 1:
+                    prefix = prefix[len(lab):]
+                    break
             name = prefix + suf
             if not valid_name(prefix, suf):
                 return
