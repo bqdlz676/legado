@@ -5,7 +5,10 @@
  "context": "刘备倾国东伐孙权，陆逊坚守夷陵、俟其疲敝，火攻连营七百里；蜀军大溃，退入白帝，三国鼎立之势定。",
  "terrainFocus": {
   "radius": 55,
-  "center": null,
+  "center": [
+   111.4231,
+   30.53598
+  ],
   "centerName": "夷陵猇亭（今湖北宜昌东南）"
  },
  "duration": 20,
@@ -211,7 +214,7 @@
  ],
  "_notes": [
   "刘备支党四万余、马二三千匹为约数，不入 strength；吴军兵力《三国志》未载整数，双方 strength 置 null。",
-  "夷陵猇亭地望在今宜昌东南，地名表无对应点，center 置 null 待校。"
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「猇亭区」（county/ADM3，宜昌市·湖北省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。"
  ],
  "dir": "cn"
 }

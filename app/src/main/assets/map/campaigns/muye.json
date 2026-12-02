@@ -113,7 +113,8 @@
    "action": "moraleChange",
    "target": "zhouwang",
    "value": "broken",
-   "reason": "纣师虽皆陈，皆无战之心，前徒倒戈，以攻其后"
+   "reason": "纣师虽皆陈，皆无战之心，前徒倒戈，以攻其后",
+   "srcNote": "《史记·周本纪》：纣师虽皆陈，皆无战之心，前徒倒戈以攻其后。"
   },
   {
    "trigger": {
@@ -121,7 +122,8 @@
    },
    "action": "surrender",
    "target": "zhouwang",
-   "reason": "纣走，反登鹿台，衣其宝玉衣，赴火而死"
+   "reason": "纣走，反登鹿台，衣其宝玉衣，赴火而死",
+   "srcNote": "《史记·周本纪》：纣走登鹿台，衣其宝玉衣，赴火而死。"
   }
  ],
  "phases": [

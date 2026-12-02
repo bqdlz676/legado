@@ -87,7 +87,8 @@
    "target": [
     112.55,
     37.87
-   ]
+   ],
+   "srcNote": "《史记·晋世家》：智伯瑶率韩魏围赵襄子于晋阳；兵力为引擎推演相对值，非史书实数。"
   },
   {
    "id": "zhijun",
@@ -105,7 +106,8 @@
    "target": [
     112.57,
     37.86
-   ]
+   ],
+   "srcNote": "《战国策·赵策一》：智氏引水灌晋阳；所部兵力为引擎推演相对值，非史书实数。"
   },
   {
    "id": "zhaoxiang",
@@ -123,7 +125,8 @@
    "target": [
     112.55,
     37.87
-   ]
+   ],
+   "srcNote": "《史记·晋世家》：赵襄子坚守晋阳；兵力为引擎推演相对值，非史书实数。"
   },
   {
    "id": "zhaojun",
@@ -137,7 +140,8 @@
    "type": "militia",
    "fatigue": 2,
    "morale": "steady",
-   "intent": "hold"
+   "intent": "hold",
+   "srcNote": "《战国策·赵策一》：城中易子而食，赵氏守军仍坚守；所部兵力为引擎推演相对值，非史书实数。"
   },
   {
    "id": "hanjun",
@@ -155,7 +159,8 @@
    "target": [
     112.56,
     37.86
-   ]
+   ],
+   "srcNote": "《史记·晋世家》：韩康子从智伯围晋阳；所部兵力为引擎推演相对值，非史书实数。"
   },
   {
    "id": "weijun",
@@ -173,7 +178,8 @@
    "target": [
     112.54,
     37.88
-   ]
+   ],
+   "srcNote": "《史记·晋世家》：魏桓子从智伯围晋阳；所部兵力为引擎推演相对值，非史书实数。"
   }
  ],
  "events": [
@@ -184,7 +190,8 @@
    "action": "moraleChange",
    "target": "zhibo",
    "value": "wavering",
-   "reason": "引汾水灌城，三月不拔，军心渐怠"
+   "reason": "引汾水灌城，三月不拔，军心渐怠",
+   "srcNote": "《战国策·赵策一》：引汾水灌晋阳，城中易子而食，军心渐怠。"
   },
   {
    "trigger": {
@@ -193,7 +200,8 @@
    "action": "moraleChange",
    "target": "hanjun",
    "value": "wavering",
-   "reason": "赵氏夜说韩魏：唇亡齿寒"
+   "reason": "赵氏夜说韩魏：唇亡齿寒",
+   "srcNote": "《战国策·赵策一》：张孟谈夜说韩康子、魏桓子，唇亡齿寒。"
   },
   {
    "trigger": {
@@ -202,7 +210,8 @@
    "action": "moraleChange",
    "target": "weijun",
    "value": "wavering",
-   "reason": "赵氏夜说韩魏：唇亡齿寒"
+   "reason": "赵氏夜说韩魏：唇亡齿寒",
+   "srcNote": "《战国策·赵策一》：张孟谈夜说韩康子、魏桓子，唇亡齿寒。"
   },
   {
    "trigger": {
@@ -211,7 +220,8 @@
    "action": "moraleChange",
    "target": "zhibo",
    "value": "broken",
-   "reason": "韩魏反戈，决水反灌智军"
+   "reason": "韩魏反戈，决水反灌智军",
+   "srcNote": "《史记·晋世家》：韩魏反戈，决水反灌智军，共杀智伯瑶。"
   },
   {
    "trigger": {
@@ -219,7 +229,8 @@
     "strengthBelow": 3
    },
    "action": "surrender",
-   "target": "zhibo"
+   "target": "zhibo",
+   "srcNote": "《史记·晋世家》：智伯军溃，三家共杀智伯瑶，三分其地。"
   }
  ],
  "phases": [

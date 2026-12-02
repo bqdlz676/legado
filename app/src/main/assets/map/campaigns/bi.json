@@ -5,7 +5,10 @@
  "context": "楚庄王围郑，晋军渡河救郑；将帅战守不一，楚军突阵，晋军溃败争舟渡河，楚庄王遂争霸中原。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   113.35,
+   34.78333
+  ],
   "centerName": "邲（今河南荥阳东北）"
  },
  "duration": 15,
@@ -196,7 +199,8 @@
   }
  ],
  "_notes": [
-  "晋楚双方兵力《左传·宣公十二年》《史记·晋世家》均未载整数，strength 全部置 null。"
+  "晋楚双方兵力《左传·宣公十二年》《史记·晋世家》均未载整数，strength 全部置 null。",
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「荥阳市」（county/ADM3，郑州市·河南省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。"
  ],
  "dir": "cn"
 }

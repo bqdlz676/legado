@@ -5,7 +5,10 @@
  "context": "晋文公联齐秦、宋，退避三舍避楚军锋芒；城濮一战击溃楚左师，遂成中原霸业。",
  "terrainFocus": {
   "radius": 55,
-  "center": null,
+  "center": [
+   115.372,
+   35.4711
+  ],
   "centerName": "城濮（今山东鄄城西南临濮集一带，地望存说）"
  },
  "duration": 18,
@@ -219,7 +222,8 @@
  ],
  "_notes": [
   "晋军车七百乘为车数，非兵力整数；双方兵力《左传》《史记》均未载，strength 置 null。",
-  "城濮地望有山东鄄城、河南范县诸说，confidence 标 medium。"
+  "城濮地望有山东鄄城、河南范县诸说，confidence 标 medium。",
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「临濮乡」（street/ADM4，山东省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。 鄄城县治（115.525730,35.566750）为旁证；城濮地望鄄城/范县两说已在既有 note 留痕。"
  ],
  "dir": "cn"
 }

@@ -5,7 +5,10 @@
  "context": "魏庞涓攻赵都邯郸，齐田忌、孙膑率军救赵；孙膑围魏救赵，桂陵邀击魏军。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   114.75,
+   35.21667
+  ],
   "centerName": "桂陵（今河南长垣西北，地望存说）"
  },
  "duration": 16,
@@ -197,7 +200,8 @@
  ],
  "_notes": [
   "双方兵力《史记·孙子吴起列传》《战国策·齐策》均未载整数，strength 全部置 null。",
-  "桂陵地望有河南长垣、山东菏泽东北诸说，confidence 标 medium。"
+  "桂陵地望有河南长垣、山东菏泽东北诸说，confidence 标 medium。",
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「长垣县」（county/ADM3，新乡市·河南省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。 桂陵地望长垣/菏泽东北两说已在既有 note 留痕。"
  ],
  "dir": "cn"
 }

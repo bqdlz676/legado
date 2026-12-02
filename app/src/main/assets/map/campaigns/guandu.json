@@ -4,7 +4,10 @@
  "era": "200",
  "context": "袁绍并四州之地，众十余万进军攻许；曹操兵少，还军官渡相持。白马斩颜良、延津诛文丑，许攸来奔，曹操自将步骑五千夜袭乌巢，尽烧袁军粮谷，袁绍军溃。",
  "terrainFocus": {
-  "center": null,
+  "center": [
+   114.03333,
+   34.7
+  ],
   "centerName": "官渡（今河南中牟东北）",
   "radius": 50,
   "coordTier": 3,
@@ -120,7 +123,8 @@
    "action": "moraleChange",
    "target": "yuanshao",
    "value": "wavering",
-   "reason": "延津之战文丑与刘备将五六千骑前后至，曹操纵兵击之，斩文丑"
+   "reason": "延津之战文丑与刘备将五六千骑前后至，曹操纵兵击之，斩文丑",
+   "srcNote": "《三国志·魏书·武帝纪》：文丑与刘备将五六千骑前后至，公纵兵击之，斩文丑。"
   },
   {
    "trigger": {
@@ -128,7 +132,8 @@
    },
    "action": "supplyCut",
    "target": "yuanshao",
-   "reason": "许攸来奔，曹操自将步骑五千人夜袭乌巢，尽烧袁绍粮谷宝货"
+   "reason": "许攸来奔，曹操自将步骑五千人夜袭乌巢，尽烧袁绍粮谷宝货",
+   "srcNote": "《三国志·魏书·武帝纪》：许攸来奔，公自将步骑五千人夜袭乌巢，尽燔袁绍粮谷宝货。"
   },
   {
    "trigger": {
@@ -137,7 +142,8 @@
    "action": "moraleChange",
    "target": "yuanshao",
    "value": "broken",
-   "reason": "粮谷尽烧，张郃、高览降曹，袁绍军大溃，独与长子谭等渡河走"
+   "reason": "粮谷尽烧，张郃、高览降曹，袁绍军大溃，独与长子谭等渡河走",
+   "srcNote": "《三国志·魏书·袁绍传》：张郃、高览降曹，袁绍军大溃，独与长子谭等渡河走。"
   }
  ],
  "phases": [
@@ -289,7 +295,7 @@
  ],
  "_notes": [
   "袁绍军「众十余万」为约数，曹操军「兵不满万」裴注存疑；双方兵力实数均无明载整数，strength 置 null，文献未载。",
-  "战场中心与各军点位按古地名今地对照推定（谭其骧《中国历史地图集》释文，coordTier=3）；place_entity 与 modern 表无对应古地名点，未拿邻县坐标冒充实测。",
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「中牟县」（county/ADM3，郑州市·河南省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。",
   "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
  ],
  "dir": "cn"

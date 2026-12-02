@@ -151,7 +151,8 @@
    "action": "setIntent",
    "target": "zhuyuanzhang",
    "value": "advance",
-   "reason": "遇于康郎山，太祖分军十一队御之；徐达击前锋，俞通海以火炮焚其舟数十"
+   "reason": "遇于康郎山，太祖分军十一队御之；徐达击前锋，俞通海以火炮焚其舟数十",
+   "srcNote": "《明史·太祖本纪》：遇于康郎山，徐达击前锋，俞通海以火炮焚其舟数十。"
   },
   {
    "trigger": {
@@ -160,7 +161,8 @@
    "action": "moraleChange",
    "target": "chenyouliang",
    "value": "broken",
-   "reason": "日晡大风起东北，敢死士操七舟实火药芦苇纵火，风烈火炽，湖水尽赤"
+   "reason": "日晡大风起东北，敢死士操七舟实火药芦苇纵火，风烈火炽，湖水尽赤",
+   "srcNote": "《明史纪事本末》卷三：日晡大风起东北，敢死士操七舟实火药芦苇纵火，湖水尽赤。"
   },
   {
    "trigger": {
@@ -168,7 +170,8 @@
    },
    "action": "surrender",
    "target": "chenyouliang",
-   "reason": "友谅食尽趋南湖觜，突湖口，泾江军遮击，友谅中流矢死，汉军溃"
+   "reason": "友谅食尽趋南湖觜，突湖口，泾江军遮击，友谅中流矢死，汉军溃",
+   "srcNote": "《明史·陈友谅传》：友谅食尽趋南湖觜，突湖口，中流矢死，汉军溃。"
   }
  ],
  "phases": [

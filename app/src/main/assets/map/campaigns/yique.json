@@ -5,7 +5,10 @@
  "context": "秦白起击韩魏联军于伊阙，各个击破，斩首二十四万，虏联军将公孙喜，拔五城，东向以临三晋。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   112.4628,
+   34.54328
+  ],
   "centerName": "伊阙（今河南洛阳南龙门）"
  },
  "duration": 16,
@@ -193,7 +196,7 @@
  ],
  "_notes": [
   "斩首二十四万为战果计数，不入 strength；秦与联军兵力《史记》未载整数，strength 全部置 null。",
-  "伊阙即今洛阳龙门，地名表无对应点，center 置 null 待校。"
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「龙门石窟街道」（street/ADM4，河南省洛阳市）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。"
  ],
  "dir": "cn"
 }

@@ -5,7 +5,10 @@
  "context": "完颜兀术（宗弼）率精骑突郾城，岳飞遣将挽麻扎刀、大斧入阵，破铁浮屠、拐子马，金军败退。",
  "terrainFocus": {
   "radius": 40,
-  "center": null,
+  "center": [
+   113.95861,
+   33.65812
+  ],
   "centerName": "郾城（今河南漯河郾城区）"
  },
  "duration": 12,
@@ -185,7 +188,7 @@
  ],
  "_notes": [
   "宋金双方兵力《宋史·岳飞传》《金史·宗弼传》均未载整数，strength 全部置 null。",
-  "郾城地名表无对应点，center 置 null 待 D3 地名层校位。"
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「郾城区」（county/ADM3，漯河市·河南省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。"
  ],
  "dir": "cn"
 }

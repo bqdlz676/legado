@@ -5,7 +5,10 @@
  "context": "韩信、张耳将兵数万东下井陉击赵；背水陈兵，遣轻骑拔赵壁旗鼓，赵军无所归，遂破赵斩陈馀。",
  "terrainFocus": {
   "radius": 50,
-  "center": null,
+  "center": [
+   114.08333,
+   37.98333
+  ],
   "centerName": "井陉口（今河北井陉县北）"
  },
  "duration": 16,
@@ -201,7 +204,8 @@
   }
  ],
  "_notes": [
-  "汉军数万、赵号二十万皆约数/号称，不入 strength；双方实数整数未载，strength 置 null。"
+  "汉军数万、赵号二十万皆约数/号称，不入 strength；双方实数整数未载，strength 置 null。",
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「井陉县」（county/ADM3，石家庄市·河北省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。"
  ],
  "dir": "cn"
 }

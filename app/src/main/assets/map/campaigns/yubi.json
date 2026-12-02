@@ -5,7 +5,10 @@
  "context": "东魏高欢大举攻玉壁，韦孝宽守御有方；东魏苦战五十日，死伤惨重，解围班师，玉壁遂为西魏东屏。",
  "terrainFocus": {
   "radius": 45,
-  "center": null,
+  "center": [
+   110.95596,
+   35.5824
+  ],
   "centerName": "玉壁（今山西稷山西南玉壁村）"
  },
  "duration": 22,
@@ -195,7 +198,7 @@
  ],
  "_notes": [
   "双方兵力《北史》《通鉴》未载整数；连营四十里为营垒规模，不入 strength，strength 置 null。",
-  "玉壁地名表无对应点，center 置 null 待 D3 地名层校位。"
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「稷山县」（county/ADM3，运城市·山西省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。"
  ],
  "dir": "cn"
 }
