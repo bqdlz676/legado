@@ -48,6 +48,13 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from world_common import (  # noqa: E402
+    offline_geo_index, load_world_place_txt, load_en_gloss,
+    find_book_line, norm_key, fmt5,
+    SRC_GEONAMES, SRC_CLASSIC, SRC_COMMON,
+)
+
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_ROOT = ROOT / "data_scripts" / "_cache"
 ASSETS = ROOT / "app" / "src" / "main" / "assets"
@@ -84,6 +91,14 @@ PENDING_OUT = WORLD_SHARD_DIR / "_pending.tsv"
 
 PLACE_HEADER = ["name", "name_zh", "lon", "lat", "kind", "epoch",
                  "source", "confidence"]
+
+# 域外古籍锚点种子表（S5）；与古都表共用，生成时实扫古籍回查行号。
+ANCHOR_SEED = ROOT / "data_scripts" / "sources" / "world_classic_anchors.tsv"
+# 每国人口大邑（PPL/PPLL ≥10 万）入表上限；行政首府（PPLC/PPLA/PPLA2/PPLG）全收，
+# 上限只压人口聚落，避免一国小地名刷屏。
+PER_CAP_POP = 8
+# 规格下限：世界地名合并层条数门槛（规格口径 500+，本单实测目标 ≥520）。
+PLACES_MIN = 520
 
 
 def iso_now() -> str:
@@ -249,12 +264,73 @@ def norm_zh(name: str) -> str:
     return re.sub(r"[（(].*?[)）]", "", name).strip()
 
 
-def build_places() -> dict[str, object]:
+# 行政等级筛选：只收首都(PPLC)、一级行政区首府(PPLA)、重要聚落(PPLG)；
+# PPLA2 及以下是区/县级驻地，粒度太细，不入合并层（分片里仍可按 zoom 查）。
+ADMIN_CODES = {"PPLC", "PPLA", "PPLG"}
+POP_CODES = {"PPL", "PPLL"}
+
+
+def _coord_key(lon: float, lat: float) -> str:
+    """坐标去重键：四舍五入到 0.01°，防止同一城址在多底表重复落行。"""
+    return "%.2f,%.2f" % (round(lon, 2), round(lat, 2))
+
+
+def _seed_anchors() -> list[dict[str, str]]:
+    """S5：域外古籍锚点种子；token 必须能在已入库古籍内回查到行号，否则作废。"""
+    anchors: list[dict[str, str]] = []
+    if not ANCHOR_SEED.is_file():
+        return anchors
+    for ln in ANCHOR_SEED.read_text(encoding="utf-8").splitlines():
+        if not ln.strip() or ln.startswith("#"):
+            continue
+        f = ln.split("\t")
+        if len(f) < 8:
+            continue
+        classic, modern, _country, lon_s, lat_s, _csrc, book, _note = f[:8]
+        try:
+            lon, lat = float(lon_s), float(lat_s)
+        except ValueError:
+            continue
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            continue
+        line = find_book_line(book, classic)
+        if line == 0:
+            # 古籍内查不到译名：锚点不成立，不凭印象补坐标。
+            continue
+        anchors.append({
+            "name": modern, "name_zh": modern,
+            "lon": fmt5(lon), "lat": fmt5(lat),
+            "kind": "settlement", "epoch": "",
+            "source": f"{SRC_CLASSIC}:{book}", "confidence": "medium",
+            "book": book, "line": str(line), "classic": classic,
+        })
+    return anchors
+
+
+def build_places(stage: Path | None = None, write: bool = True) -> dict[str, object]:
+    """合并世界地名：S1 旧古地名 + S2 世界战役 + S3 离线 geonames 重要聚落 +
+    S4 ADM1 行政中心 + S5 域外古籍锚点。返回统计；``write=False`` 只在内存装配（供 --check）。"""
     merged: dict[str, dict[str, str]] = {}
     dup = 0
+    zh_keys: set[str] = set()
+    name_keys: set[str] = set()
+    coord_keys: set[str] = set()
+    stats = {"txt": 0, "campaign": 0, "geonames_zip": 0,
+             "geonames_adm1": 0, "classic": 0, "dup": 0}
 
-    # world_place.txt：地名 纬度 经度 区域 说明（注意原表 lat 在前、lon 在后）。
-    txt_rows = 0
+    def add(row: dict[str, str], zh: str, name: str, lon: float, lat: float) -> bool:
+        nonlocal dup
+        zk = norm_key(zh)
+        nk = norm_key(name)
+        ck = _coord_key(lon, lat)
+        if zk in zh_keys or nk in name_keys or ck in coord_keys:
+            dup += 1
+            return False
+        zh_keys.add(zk); name_keys.add(nk); coord_keys.add(ck)
+        merged[zk or nk] = row
+        return True
+
+    # S1 world_place.txt：地名 纬度 经度 区域 说明（注意原表 lat 在前、lon 在后）。
     for ln in PLACE_TXT.read_text(encoding="utf-8").splitlines():
         if not ln.strip() or ln.startswith("#"):
             continue
@@ -266,21 +342,16 @@ def build_places() -> dict[str, object]:
         if not c:
             continue
         la, lo = c
-        key = norm_zh(name)
         row = {
             "name": name, "name_zh": name,
-            "lon": "%.6f" % lo, "lat": "%.6f" % la,
+            "lon": fmt5(lo), "lat": fmt5(la),
             "kind": kind_from_note(note), "epoch": "",
             "source": "world_place.txt", "confidence": "medium",
         }
-        if key in merged:
-            dup += 1
-            continue
-        merged[key] = row
-        txt_rows += 1
+        if add(row, name, name, lo, la):
+            stats["txt"] += 1
 
-    # campaigns/*.json 中 dir=world 的战役：centerName 取地名，center=[lon, lat]。
-    camp_rows = 0
+    # S2 campaigns/*.json 中 dir=world 的战役：centerName 取地名，center=[lon, lat]。
     for jp in sorted(CAMPAIGN_DIR.glob("*.json")):
         try:
             d = json.loads(jp.read_text(encoding="utf-8"))
@@ -300,27 +371,100 @@ def build_places() -> dict[str, object]:
             continue
         if not (-90 <= la <= 90 and -180 <= lo <= 180):
             continue
-        key = norm_zh(name)
         row = {
             "name": name, "name_zh": name,
-            "lon": "%.6f" % lo, "lat": "%.6f" % la,
+            "lon": fmt5(lo), "lat": fmt5(la),
             "kind": "battlefield", "epoch": str(d.get("era") or ""),
             "source": f"campaign:{d.get('id', jp.stem)}",
             "confidence": str(d.get("confidence") or "medium"),
         }
-        if key in merged:
-            dup += 1
-            continue
-        merged[key] = row
-        camp_rows += 1
+        if add(row, name, name, lo, la):
+            stats["campaign"] += 1
 
-    rows = sorted(merged.values(), key=lambda r: r["name_zh"])
+    # S3 离线 geonames 快照：行政首府全收；人口大邑每国取前 PER_CAP_POP。
+    gloss = load_en_gloss()
+    if stage is None:
+        stage = latest_stage()
+    for zp in sorted(stage.glob("*.zip")):
+        if not re.fullmatch(r"[A-Z]{2}.zip", zp.name):
+            continue
+        cc = zp.stem.upper()
+        if cc in EXCLUDE_CC:
+            continue
+        admin: list[tuple[str, float, float, str, int]] = []
+        pop: list[tuple[str, float, float, str, int]] = []
+        for f in read_dump(zp):
+            if f[6] != "P":
+                continue
+            c = valid_coord(f[4], f[5])
+            if c is None:
+                continue
+            la, lo = c
+            code, pop_s = f[7], f[14]
+            population = int(pop_s) if pop_s.isdigit() else 0
+            item = (f[1].strip(), lo, la, code, population)
+            if code in ADMIN_CODES:
+                admin.append(item)
+            elif code in POP_CODES and population >= 100_000:
+                pop.append(item)
+        pop.sort(key=lambda r: (-r[4], r[0]))
+        for name, lo, la, code, _p in admin + pop[:PER_CAP_POP]:
+            zh = gloss.get(norm_key(name), name)
+            row = {
+                "name": name, "name_zh": zh,
+                "lon": fmt5(lo), "lat": fmt5(la),
+                "kind": "settlement", "epoch": "",
+                "source": f"{SRC_GEONAMES}:zip:{cc}",
+                "confidence": "high" if code in ADMIN_CODES else "medium",
+            }
+            if add(row, zh, name, lo, la):
+                stats["geonames_zip"] += 1
+
+    # S4 world_adm1.tsv 带坐标的行政中心（离线兜底，不拿上级质心冒充）。
+    # 中国侧（含港澳台）由既有 CN-* 分片覆盖，世界侧不重复落片。
+    adm1 = MODERN_DIR / "world_adm1.tsv"
+    if adm1.is_file():
+        for ln in adm1.read_text(encoding="utf-8").splitlines()[1:]:
+            f = ln.split("\t")
+            if len(f) < 12 or not f[3]:
+                continue
+            if f[11].strip() in EXCLUDE_CC:
+                continue
+            coord = f[3].split(",")
+            if len(coord) != 2:
+                continue
+            c = valid_coord(coord[1], coord[0])
+            if c is None:
+                continue
+            la, lo = c
+            name = f[1].strip()
+            row = {
+                "name": name, "name_zh": gloss.get(norm_key(name), name),
+                "lon": fmt5(lo), "lat": fmt5(la),
+                "kind": "settlement", "epoch": "",
+                "source": f"{SRC_GEONAMES}:adm1", "confidence": "medium",
+            }
+            if add(row, name, name, lo, la):
+                stats["geonames_adm1"] += 1
+
+    # S5 域外古籍锚点（行号实扫回源，查不到的种子已在 _seed_anchors 剔除）。
+    for a in _seed_anchors():
+        lo, la = float(a["lon"]), float(a["lat"])
+        row = {k: a[k] for k in PLACE_HEADER}
+        if add(row, a["name_zh"], a["name"], lo, la):
+            stats["classic"] += 1
+
+    rows = sorted(merged.values(), key=lambda r: (r["name_zh"], r["name"]))
     lines = ["# " + "\t".join(PLACE_HEADER)]
     for r in rows:
         lines.append("\t".join(r[h] for h in PLACE_HEADER))
-    PLACES_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return {"total": len(rows), "txt": txt_rows, "campaign": camp_rows,
-            "dup": dup, "short_of_500": max(0, 500 - len(rows))}
+    text = "\n".join(lines) + "\n"
+    if write:
+        PLACES_OUT.write_text(text, encoding="utf-8")
+
+    missing = sum(1 for r in rows if not r["lon"] or not r["lat"])
+    return {"total": len(rows), "rows": rows, "text": text,
+            "missing_coord": missing, "dup": dup, **stats}
 
 
 # --------------------------------------------------------------------------- #
@@ -511,13 +655,60 @@ def fetch_focus(stage: Path, deadline: float) -> dict[str, object]:
             "pending_cc": [r["cc"] for r in pending]}
 
 
+def _source_tally(rows: list[dict[str, str]]) -> dict[str, int]:
+    """坐标来源分级计数：geonames / 古籍锚点 / 常识（common-knowledge）。"""
+    tally = {SRC_GEONAMES: 0, SRC_CLASSIC: 0, SRC_COMMON: 0}
+    for r in rows:
+        if r["source"].startswith(SRC_GEONAMES):
+            tally[SRC_GEONAMES] += 1
+        elif r["source"].startswith(SRC_CLASSIC):
+            tally[SRC_CLASSIC] += 1
+        else:
+            tally[SRC_COMMON] += 1
+    return tally
+
+
+def check_places() -> int:
+    """只读校验：现算结果与磁盘产物逐字节比对；缺坐标必须 0；条数达下限。"""
+    res = build_places(write=False)
+    problems: list[str] = []
+    if PLACES_OUT.is_file():
+        disk = PLACES_OUT.read_text(encoding="utf-8")
+        if disk != res["text"]:
+            problems.append("磁盘产物与现算结果字节不一致（需先跑 places 装配）")
+    else:
+        problems.append("产物缺失：world_places_merged.tsv")
+    if res["missing_coord"] != 0:
+        problems.append(f"缺坐标 {res['missing_coord']} 条")
+    if res["total"] < PLACES_MIN:
+        problems.append(f"条数 {res['total']} < 下限 {PLACES_MIN}")
+    tally = _source_tally(res["rows"])
+    if problems:
+        for p in problems:
+            print("  ✗ " + p)
+        print("WORLD-PLACES: CHECK FAIL")
+        return 1
+    print("WORLD-PLACES: CHECK PASS（条数 %d / 缺坐标 0 / geonames %d / 古籍锚点 %d / 常识 %d）"
+          % (res["total"], tally[SRC_GEONAMES], tally[SRC_CLASSIC], tally[SRC_COMMON]))
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="世界地名第二层装配")
-    ap.add_argument("cmd", choices=["adm1", "places", "assemble", "fetch"])
+    ap.add_argument("cmd", nargs="?", choices=["adm1", "places", "assemble", "fetch"])
     ap.add_argument("--date", help="快照目录日期 YYYYMMDD（默认字典序最新）")
     ap.add_argument("--deadline", type=float, default=1500,
                     help="fetch 子命令时间盒（秒），到点余下国家记 pending")
+    ap.add_argument("--check", action="store_true",
+                    help="只读校验地名合并产物（不写盘）")
     args = ap.parse_args()
+
+    if args.check:
+        return check_places()
+
+    if not args.cmd:
+        ap.print_help()
+        return 2
 
     stage = (CACHE_ROOT / f"geonames-{args.date}") if args.date else latest_stage()
     if not stage.is_dir():
@@ -528,9 +719,12 @@ def main() -> int:
         res = build_adm1(stage)
         print(f"[layer2] ADM1 行 {res['rows']}；缺坐标 {res['missing_coord']}")
     elif args.cmd == "places":
-        res = build_places()
-        print(f"[layer2] 地名合并 {res['total']}（txt {res['txt']} / 战役 {res['campaign']} / 去重 {res['dup']}）；"
-              f"距 500 差 {res['short_of_500']}")
+        res = build_places(stage)
+        tally = _source_tally(res["rows"])
+        print(f"[layer2] 地名合并 {res['total']}（旧古地名 {res['txt']} / 战役 {res['campaign']} / "
+              f"geonames 聚落 {res['geonames_zip']} / ADM1 中心 {res['geonames_adm1']} / "
+              f"古籍锚点 {res['classic']} / 去重 {res['dup']}）；缺坐标 {res['missing_coord']}；"
+              f"来源分级 geonames {tally[SRC_GEONAMES]} / 古籍锚点 {tally[SRC_CLASSIC]} / 常识 {tally[SRC_COMMON]}")
     elif args.cmd == "assemble":
         res = assemble_shards(stage)
         print(f"[layer2] 分片 {res['shards']} 片 / P 行 {res['p_rows']}")
