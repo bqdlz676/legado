@@ -242,6 +242,80 @@ TABLES = {
         "needs_confidence": True,
         "enum_cols": {"kind": "selection_kind", "confidence": "confidence"},
     },
+    # 方剂实体表（2026-12-03 医域单）：8 列平铺于 entity/；book/line 为回源锚点，
+    # indication/usage 可空（缺主治/用法降 medium/low），confidence 必填。
+    "prescription": {
+        "label": "方剂实体",
+        "fields": ["name", "indication", "composition", "usage", "book", "line",
+                   "excerpt", "confidence"],
+        "required": ["name", "composition", "book", "line", "excerpt", "confidence"],
+        "needs_source": False,
+        "needs_confidence": True,
+        "enum_cols": {"confidence": "confidence"},
+    },
+    # 度量衡表（2026-12-03 非文本域单）：value_in_base 必须能被 note 里的测值复算，
+    # 所以 note 必填；kind 五值限定域内语义，防止把「时辰」塞进 length。
+    "measure": {
+        "label": "度量衡换算",
+        "fields": ["name", "kind", "dynasty", "value_in_base", "base_unit", "note", "confidence"],
+        "required": ["name", "kind", "value_in_base", "base_unit", "note", "confidence"],
+        "needs_source": False,
+        "needs_confidence": True,
+        "enum_cols": {"confidence": "confidence"},
+    },
+    # 货币表（同上单）：起止年可空（纪年不可考不许臆造），但 ratio_note 必填——
+    # 没有换算关系的货币条目对消费侧无用，宁可进未解。
+    "currency": {
+        "label": "货币",
+        "fields": ["name", "dynasty", "start_year", "end_year", "material", "unit",
+                   "ratio_note", "confidence"],
+        "required": ["name", "dynasty", "material", "unit", "ratio_note", "confidence"],
+        "needs_source": False,
+        "needs_confidence": True,
+        "enum_cols": {"confidence": "confidence"},
+    },
+    # 历法五表（2026-12-03 历法单）：纯计算产物，无 book/line 锚点；
+    # 但每一行都必须能被 build-calendar-tables.py 按同一算法重算，故 needs_source=False。
+    "ganzhi_days": {
+        "label": "干支日",
+        "fields": ["date", "ganzhi_day", "weekday", "julian_day"],
+        "required": ["date", "ganzhi_day", "weekday", "julian_day"],
+        "needs_source": False,
+        "needs_confidence": False,
+        "enum_cols": {},
+    },
+    "ganzhi_years": {
+        "label": "干支年",
+        "fields": ["year", "ganzhi_year", "zodiac", "era_ref"],
+        "required": ["year", "ganzhi_year", "zodiac"],
+        "needs_source": False,
+        "needs_confidence": False,
+        "enum_cols": {},
+    },
+    "solar_terms": {
+        "label": "二十四节气",
+        "fields": ["year", "term", "datetime_local", "lon_sun"],
+        "required": ["year", "term", "datetime_local", "lon_sun"],
+        "needs_source": False,
+        "needs_confidence": False,
+        "enum_cols": {},
+    },
+    "new_moons": {
+        "label": "朔望",
+        "fields": ["datetime_local", "lunation_index", "synodic_month_len"],
+        "required": ["datetime_local", "lunation_index", "synodic_month_len"],
+        "needs_source": False,
+        "needs_confidence": False,
+        "enum_cols": {},
+    },
+    "shushu_tables": {
+        "label": "术数对照",
+        "fields": ["kind", "key", "value", "note"],
+        "required": ["kind", "key", "value"],
+        "needs_source": False,
+        "needs_confidence": False,
+        "enum_cols": {},
+    },
 }
 
 # 契约第四节落位（md §四）：目录 → 应在该目录下的登记文件名。
@@ -450,6 +524,52 @@ FILE_REGISTRY = [
         "cols": {"name": 0, "alias": 1, "kind": 2, "gloss": 3, "book": 4,
                  "line": 5, "confidence": 6},
         "physical_cols": 7,
+    },
+    # 方剂表（2026-12-03 医域单）：8 列；indication/usage 可空，其余列逐列对牢。
+    {
+        "path": "entity/prescription.tsv", "table": "prescription", "kind": "tsv",
+        "cols": {"name": 0, "indication": 1, "composition": 2, "usage": 3,
+                 "book": 4, "line": 5, "excerpt": 6, "confidence": 7},
+        "physical_cols": 8,
+    },
+    # 度量衡 / 货币（2026-12-03 非文本域单）
+    {
+        "path": "entity/measure.tsv", "table": "measure", "kind": "tsv",
+        "cols": {"name": 0, "kind": 1, "dynasty": 2, "value_in_base": 3,
+                 "base_unit": 4, "note": 5, "confidence": 6},
+        "physical_cols": 7,
+    },
+    {
+        "path": "entity/currency.tsv", "table": "currency", "kind": "tsv",
+        "cols": {"name": 0, "dynasty": 1, "start_year": 2, "end_year": 3,
+                 "material": 4, "unit": 5, "ratio_note": 6, "confidence": 7},
+        "physical_cols": 8,
+    },
+    # 历法五表（2026-12-03 历法单）：无 book/line，逐列对牢即可
+    {
+        "path": "calendar/ganzhi_days.tsv", "table": "ganzhi_days", "kind": "tsv",
+        "cols": {"date": 0, "ganzhi_day": 1, "weekday": 2, "julian_day": 3},
+        "physical_cols": 4,
+    },
+    {
+        "path": "calendar/ganzhi_years.tsv", "table": "ganzhi_years", "kind": "tsv",
+        "cols": {"year": 0, "ganzhi_year": 1, "zodiac": 2, "era_ref": 3},
+        "physical_cols": 4,
+    },
+    {
+        "path": "calendar/solar_terms.tsv", "table": "solar_terms", "kind": "tsv",
+        "cols": {"year": 0, "term": 1, "datetime_local": 2, "lon_sun": 3},
+        "physical_cols": 4,
+    },
+    {
+        "path": "calendar/new_moons.tsv", "table": "new_moons", "kind": "tsv",
+        "cols": {"datetime_local": 0, "lunation_index": 1, "synodic_month_len": 2},
+        "physical_cols": 3,
+    },
+    {
+        "path": "calendar/shushu_tables.tsv", "table": "shushu_tables", "kind": "tsv",
+        "cols": {"kind": 0, "key": 1, "value": 2, "note": 3},
+        "physical_cols": 4,
     },
 ]
 
