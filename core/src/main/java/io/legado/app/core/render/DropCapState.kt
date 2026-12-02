@@ -78,7 +78,7 @@ enum class FallbackReason {
 }
 
 /** 拒绝原因码：段落无法参与下沉规划，不补默认下沉、不补默认缩进。 */
-enum class RejectReason {
+enum class DropCapRejectReason {
     /** 空段 / 纯空白：无可排字符，下沉与缩进均无对象。 */
     EMPTY_PARAGRAPH,
 
@@ -146,7 +146,7 @@ sealed class DropCapState {
      */
     data class Rejected(
         val reason: String,
-        val reasonCode: RejectReason,
+        val reasonCode: DropCapRejectReason,
         val skippedWhitespace: Int,
     ) : DropCapState()
 }

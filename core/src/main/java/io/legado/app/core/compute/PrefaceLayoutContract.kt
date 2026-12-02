@@ -74,7 +74,7 @@ object PrefaceLayoutContract {
     fun plan(
         page: PageBlock,
         preface: PrefaceBlockInput?,
-        colophon: ColophonInput? = null,
+        colophon: PrefaceColophonInput? = null,
         bodyReservedHeightCells: Float = 0f,
     ): PrefaceLayoutDecision {
         // 版心边界：宽 / 高 0 无法落格，负值属字段非法，分别写明原因，不按 0 宽兜底。
@@ -323,7 +323,7 @@ object PrefaceLayoutContract {
      * [ILLUSTRATION_GAP_CELLS]，引首章不得压短句与图注。
      */
     private fun layoutColophon(
-        colophon: ColophonInput,
+        colophon: PrefaceColophonInput,
         innerWidth: Float,
         innerHeight: Float,
         topY: Float,
@@ -474,7 +474,7 @@ data class PrefaceBlockInput(
  * @param illustrationWidthCells 插图宽（格），`null` 或非正触发插图无尺寸分支。
  * @param illustrationHeightCells 插图高（格），`null` 或非正触发插图无尺寸分支。
  */
-data class ColophonInput(
+data class PrefaceColophonInput(
     val caption: String,
     val verticalLine: String = "",
     val illustrationWidthCells: Float?,

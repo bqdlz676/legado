@@ -55,11 +55,11 @@ fun SettingList(groups: List<SettingGroup>, modifier: Modifier = Modifier) {
                     is ValueRow -> "val-${row.title}"
                     is ListRow -> "list-${row.key}"
                     is ColorSwatchRow -> "color-${row.key}"
-                    is GroupHeader -> "h-${row.title}"
+                    is GroupHeaderRow -> "h-${row.title}"
                 }
             }) { row ->
                 when (row) {
-                    is GroupHeader -> GroupHeader(row.title)
+                    is GroupHeaderRow -> GroupHeader(row.title)
                     is SwitchRow -> SwitchRowItem(row)
                     is ValueRow -> ValueRowItem(row)
                     is ListRow -> ListRowItem(row)
@@ -134,7 +134,7 @@ private fun ListRowItem(row: ListRow) {
  * 匹配口径完全委托顶层 [configPreferenceMatches]，渲染层不另写一套大小写 / 空白规则。
  */
 private fun SettingRow.matchesSettingQuery(query: String): Boolean = when (this) {
-    is GroupHeader -> configPreferenceMatches(query, title, null, emptyList())
+    is GroupHeaderRow -> configPreferenceMatches(query, title, null, emptyList())
     is SwitchRow -> configPreferenceMatches(query, title, summary, keywords)
     is ValueRow -> configPreferenceMatches(query, title, summary, keywords)
     is ListRow -> configPreferenceMatches(query, title, summary, keywords)

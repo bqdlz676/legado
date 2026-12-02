@@ -100,10 +100,10 @@ class InkBurstParticleSystemTest {
 
         val withBurst = system.step(DT, spec(count = 4))
         assertTrue(withBurst is InkBurstStepResult.Rejected)
-        assertEquals(RejectionReason.CAPACITY_ZERO, (withBurst as InkBurstStepResult.Rejected).reason)
+        assertEquals(InkBurstRejectionReason.CAPACITY_ZERO, (withBurst as InkBurstStepResult.Rejected).reason)
 
         val withoutBurst = system.step(DT)
-        assertEquals(RejectionReason.CAPACITY_ZERO,
+        assertEquals(InkBurstRejectionReason.CAPACITY_ZERO,
             (withoutBurst as InkBurstStepResult.Rejected).reason)
     }
 
@@ -112,11 +112,11 @@ class InkBurstParticleSystemTest {
         val system = InkBurstParticleSystem(seed = 2L)
 
         val nanOrigin = system.step(DT, spec(originX = Double.NaN))
-        assertEquals(RejectionReason.NON_FINITE_INPUT,
+        assertEquals(InkBurstRejectionReason.NON_FINITE_INPUT,
             (nanOrigin as InkBurstStepResult.Rejected).reason)
 
         val infSpeed = system.step(DT, spec(speedMax = Double.POSITIVE_INFINITY))
-        assertEquals(RejectionReason.NON_FINITE_INPUT,
+        assertEquals(InkBurstRejectionReason.NON_FINITE_INPUT,
             (infSpeed as InkBurstStepResult.Rejected).reason)
     }
 
@@ -124,11 +124,11 @@ class InkBurstParticleSystemTest {
     fun `zero negative or non finite time step rejected`() {
         val system = InkBurstParticleSystem(seed = 4L)
 
-        assertEquals(RejectionReason.TIME_STEP_INVALID,
+        assertEquals(InkBurstRejectionReason.TIME_STEP_INVALID,
             (system.step(0.0, spec()) as InkBurstStepResult.Rejected).reason)
-        assertEquals(RejectionReason.TIME_STEP_INVALID,
+        assertEquals(InkBurstRejectionReason.TIME_STEP_INVALID,
             (system.step(-0.05, spec()) as InkBurstStepResult.Rejected).reason)
-        assertEquals(RejectionReason.TIME_STEP_INVALID,
+        assertEquals(InkBurstRejectionReason.TIME_STEP_INVALID,
             (system.step(Double.NaN, spec()) as InkBurstStepResult.Rejected).reason)
     }
 
@@ -138,7 +138,7 @@ class InkBurstParticleSystemTest {
 
         val result = system.step(DT, spec(dirX = 0.0, dirY = 0.0))
         assertTrue(result is InkBurstStepResult.Rejected)
-        assertEquals(RejectionReason.ZERO_DIRECTION,
+        assertEquals(InkBurstRejectionReason.ZERO_DIRECTION,
             (result as InkBurstStepResult.Rejected).reason)
     }
 
@@ -189,7 +189,7 @@ class InkBurstParticleSystemTest {
 
         val result = system.step(DT, spec(count = 20))
         assertTrue(result is InkBurstStepResult.Rejected)
-        assertEquals(RejectionReason.BATCH_OVERSIZED,
+        assertEquals(InkBurstRejectionReason.BATCH_OVERSIZED,
             (result as InkBurstStepResult.Rejected).reason)
     }
 
@@ -199,7 +199,7 @@ class InkBurstParticleSystemTest {
 
         val result = system.step(DT, spec(lifeMin = -0.1, lifeMax = 1.0))
         assertTrue(result is InkBurstStepResult.Rejected)
-        assertEquals(RejectionReason.NEGATIVE_LIFETIME,
+        assertEquals(InkBurstRejectionReason.NEGATIVE_LIFETIME,
             (result as InkBurstStepResult.Rejected).reason)
     }
 

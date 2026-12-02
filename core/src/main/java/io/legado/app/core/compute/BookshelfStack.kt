@@ -45,7 +45,7 @@ object BookshelfStack {
     /** 字号放大对脊厚的折算系数：字号超基准部分按此系数加厚度，避免大字号本脊身过窄。 */
     const val FONT_BOOST_RATIO: Float = 0.3f
 
-    /** 脊厚下限（格）：低于此值视为非法脊厚，走 [InsufficientReason.SPINE_NON_POSITIVE] 拒绝分支。 */
+    /** 脊厚下限（格）：低于此值视为非法脊厚，走 [BookshelfInsufficientReason.SPINE_NON_POSITIVE] 拒绝分支。 */
     const val MIN_SPINE_CELLS: Float = 0.4f
 
     /** 单卷脊厚上限（格）：大部头封顶，防止一行被一本挤爆；超限按上限夹取，不按真实厚度排。 */
@@ -93,21 +93,21 @@ object BookshelfStack {
         // ① 书数闸：空书架无书可排，不产出空行兜底。
         if (books.isEmpty()) {
             return BookshelfStackResult.InsufficientData(
-                InsufficientReason.BOOKSHELF_EMPTY,
+                BookshelfInsufficientReason.BOOKSHELF_EMPTY,
                 "书架为空：无书目可排布，须上层回传至少一本书",
             )
         }
         // ② 行宽闸：行宽 ≤ 0 无合法横向预算，显式数据不足，不按 0 宽兜底。
         if (rowWidthCells <= 0f) {
             return BookshelfStackResult.InsufficientData(
-                InsufficientReason.ROW_WIDTH_NON_POSITIVE,
+                BookshelfInsufficientReason.ROW_WIDTH_NON_POSITIVE,
                 "行宽非法：${rowWidthCells} 格（须 > 0）",
             )
         }
         // ③ 字号闸：字号 ≤ 0 无法折算厚度档位，拒绝进入几何推演。
         if (fontSize <= 0f) {
             return BookshelfStackResult.InsufficientData(
-                InsufficientReason.FONT_SIZE_NON_POSITIVE,
+                BookshelfInsufficientReason.FONT_SIZE_NON_POSITIVE,
                 "字号非法：${fontSize}（须 > 0）",
             )
         }
@@ -117,7 +117,7 @@ object BookshelfStack {
         books.forEachIndexed { index, book ->
             if (book.volumes.isEmpty()) {
                 return BookshelfStackResult.InsufficientData(
-                    InsufficientReason.VOLUME_COUNT_NON_POSITIVE,
+                    BookshelfInsufficientReason.VOLUME_COUNT_NON_POSITIVE,
                     "第 $index 本「${book.title}」卷数为 0：至少须有一卷，须上层回传有效卷次",
                 )
             }
@@ -125,14 +125,14 @@ object BookshelfStack {
             book.volumes.forEachIndexed { vIndex, volume ->
                 if (volume.pageCount < 0) {
                     return BookshelfStackResult.InsufficientData(
-                        InsufficientReason.PAGE_COUNT_NEGATIVE,
+                        BookshelfInsufficientReason.PAGE_COUNT_NEGATIVE,
                         "第 $index 本「${book.title}」第 $vIndex 卷页数为负：${volume.pageCount}（须 ≥ 0）",
                     )
                 }
                 val spine = spineThicknessCells(volume.pageCount, fontSize, volume.explicitThicknessCells)
                 if (spine <= 0f) {
                     return BookshelfStackResult.InsufficientData(
-                        InsufficientReason.SPINE_NON_POSITIVE,
+                        BookshelfInsufficientReason.SPINE_NON_POSITIVE,
                         "第 $index 本「${book.title}」第 $vIndex 卷脊厚非法：${spine} 格（须 > 0）",
                     )
                 }
@@ -197,13 +197,13 @@ object BookshelfStack {
     fun insertBook(books: List<ShelfBook>, newBook: ShelfBook, position: Int): ShelfInsertion {
         if (position < 0 || position > books.size) {
             return ShelfInsertion.Rejected(
-                InsufficientReason.INSERT_POSITION_OUT_OF_RANGE,
+                BookshelfInsufficientReason.INSERT_POSITION_OUT_OF_RANGE,
                 "插入位置 $position 越界：合法区间 0..${books.size}（既有 ${books.size} 本）",
             )
         }
         if (newBook.volumes.isEmpty()) {
             return ShelfInsertion.Rejected(
-                InsufficientReason.VOLUME_COUNT_NON_POSITIVE,
+                BookshelfInsufficientReason.VOLUME_COUNT_NON_POSITIVE,
                 "新书「${newBook.title}」卷数为 0：至少须有一卷",
             )
         }
@@ -337,9 +337,9 @@ object BookshelfStack {
  * 单卷输入（不可变纯数据；排布函数只读它，不就地改字段）。
  *
  * @param volumeId 卷次标识；同书内唯一即可，不参与几何。
- * @param pageCount 卷内页数（须 ≥ 0）；负值走 [InsufficientReason.PAGE_COUNT_NEGATIVE]。
+ * @param pageCount 卷内页数（须 ≥ 0）；负值走 [BookshelfInsufficientReason.PAGE_COUNT_NEGATIVE]。
  * @param explicitThicknessCells 上层已知脊厚（格）；`null` 表示按页数 + 字号估算。
- *   显式值 ≤ 0 走 [InsufficientReason.SPINE_NON_POSITIVE] 拒绝分支。
+ *   显式值 ≤ 0 走 [BookshelfInsufficientReason.SPINE_NON_POSITIVE] 拒绝分支。
  */
 data class ShelfVolume(
     val volumeId: String,
@@ -353,7 +353,7 @@ data class ShelfVolume(
  * @param bookId 书目身份键；同架内唯一，确定性兜底排序按它字典序。
  * @param title 书名；仅随快照回传展示，不参与几何推演。
  * @param openedAt 最近打开时间戳（大 = 最近打开）；排布归一为最近打开序在前。
- * @param volumes 卷次列表；空表走 [InsufficientReason.VOLUME_COUNT_NON_POSITIVE]。
+ * @param volumes 卷次列表；空表走 [BookshelfInsufficientReason.VOLUME_COUNT_NON_POSITIVE]。
  */
 data class ShelfBook(
     val bookId: String,
@@ -428,7 +428,7 @@ sealed class BookshelfStackResult {
         BookshelfStackResult()
 
     /** 数据不足 / 输入非法：空架、行宽 / 字号 / 脊厚非法、卷数为 0、页数负等；[detail] 非空说明回补要求。 */
-    data class InsufficientData(val reason: InsufficientReason, val detail: String) : BookshelfStackResult()
+    data class InsufficientData(val reason: BookshelfInsufficientReason, val detail: String) : BookshelfStackResult()
 }
 
 /** 压缩原因枚举；当前仅一条策略，预留档位便于上层区分压缩来源。 */
@@ -443,7 +443,7 @@ enum class PagedReason {
 }
 
 /** 数据不足 / 拒入原因枚举；与压缩 / 分页区分：输入合法但信息量 / 尺度撑不起排布。 */
-enum class InsufficientReason {
+enum class BookshelfInsufficientReason {
     /** 书目列表为空，无书可排。 */ BOOKSHELF_EMPTY,
 
     /** 行宽 ≤ 0，无合法横向预算。 */ ROW_WIDTH_NON_POSITIVE,
@@ -466,5 +466,5 @@ sealed class ShelfInsertion {
     data class Inserted(val books: List<ShelfBook>) : ShelfInsertion()
 
     /** 拒绝：位置越界或新书包卷次非法；[detail] 非空说明回补要求。 */
-    data class Rejected(val reason: InsufficientReason, val detail: String) : ShelfInsertion()
+    data class Rejected(val reason: BookshelfInsufficientReason, val detail: String) : ShelfInsertion()
 }

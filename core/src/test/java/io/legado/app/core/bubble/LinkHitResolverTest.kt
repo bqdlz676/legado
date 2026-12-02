@@ -239,7 +239,7 @@ class LinkHitResolverTest {
             regions = listOf(region(8, 3, HitRegionType.LINK, "链接-倒置")),
         )
         val rej = rejected(state)
-        assertEquals(RejectReason.INTERVAL_INVALID, rej.reason)
+        assertEquals(LinkHitRejectReason.INTERVAL_INVALID, rej.reason)
         assertEquals(1, rej.rejected.size)
     }
 
@@ -249,7 +249,7 @@ class LinkHitResolverTest {
             point = 0,
             regions = listOf(region(-1, 4, HitRegionType.REFERENCE, "引用-负起点")),
         )
-        assertEquals(RejectReason.INTERVAL_INVALID, rejected(state).reason)
+        assertEquals(LinkHitRejectReason.INTERVAL_INVALID, rejected(state).reason)
     }
 
     @Test
@@ -259,7 +259,7 @@ class LinkHitResolverTest {
             regions = listOf(region(3, 8, HitRegionType.LINK, "   ")),
         )
         val rej = rejected(state)
-        assertEquals(RejectReason.TARGET_BLANK, rej.reason)
+        assertEquals(LinkHitRejectReason.TARGET_BLANK, rej.reason)
         assertTrue(rej.message.isNotBlank())
     }
 

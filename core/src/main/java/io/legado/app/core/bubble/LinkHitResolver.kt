@@ -56,13 +56,13 @@ object LinkHitResolver {
         if (valid.isEmpty()) {
             return when {
                 invalidInterval.isNotEmpty() -> LinkHitState.Rejected(
-                    reason = RejectReason.INTERVAL_INVALID,
+                    reason = LinkHitRejectReason.INTERVAL_INVALID,
                     message = "区间起止非法（负偏移或起点大于止点），须上层回传合法偏移区间",
                     rejected = invalidInterval + blankTarget,
                 )
 
                 else -> LinkHitState.Rejected(
-                    reason = RejectReason.TARGET_BLANK,
+                    reason = LinkHitRejectReason.TARGET_BLANK,
                     message = "区间目标标识为空白，无可跳转对象，须上层补目标标识",
                     rejected = blankTarget,
                 )

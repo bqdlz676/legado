@@ -177,7 +177,7 @@ class SealStampLayoutTest {
         // 红点：空印文被兜底成空 Laid 章面，原因枚举断言会红。
         val result = SealStampLayout.plan(standardInput(text = "   "))
         assertTrue(result is SealStampLayoutResult.InsufficientData)
-        assertEquals(InsufficientReason.SEAL_TEXT_EMPTY, (result as SealStampLayoutResult.InsufficientData).reason)
+        assertEquals(SealStampInsufficientReason.SEAL_TEXT_EMPTY, (result as SealStampLayoutResult.InsufficientData).reason)
     }
 
     @Test
@@ -185,7 +185,7 @@ class SealStampLayoutTest {
         // 红点：零边长章面被按 0 宽兜底排下去，原因枚举断言会红。
         val result = SealStampLayout.plan(standardInput(edge = 0f))
         assertTrue(result is SealStampLayoutResult.InsufficientData)
-        assertEquals(InsufficientReason.FACE_NON_POSITIVE, (result as SealStampLayoutResult.InsufficientData).reason)
+        assertEquals(SealStampInsufficientReason.FACE_NON_POSITIVE, (result as SealStampLayoutResult.InsufficientData).reason)
     }
 
     @Test
@@ -194,7 +194,7 @@ class SealStampLayoutTest {
         val result = SealStampLayout.plan(standardInput(text = "五言绝句印"))
         assertTrue(result is SealStampLayoutResult.InsufficientData)
         assertEquals(
-            InsufficientReason.CHAR_COUNT_OUT_OF_RANGE,
+            SealStampInsufficientReason.CHAR_COUNT_OUT_OF_RANGE,
             (result as SealStampLayoutResult.InsufficientData).reason,
         )
     }
@@ -206,7 +206,7 @@ class SealStampLayoutTest {
         val result = SealStampLayout.plan(standardInput(offset = offset))
         assertTrue(result is SealStampLayoutResult.InsufficientData)
         assertEquals(
-            InsufficientReason.IMPRESSION_OFFSET_OUT_OF_FACE,
+            SealStampInsufficientReason.IMPRESSION_OFFSET_OUT_OF_FACE,
             (result as SealStampLayoutResult.InsufficientData).reason,
         )
     }
@@ -216,7 +216,7 @@ class SealStampLayoutTest {
         // 红点：越 [0,1] 墨比被就近截断后 Laid，原因枚举断言会红。
         val result = SealStampLayout.plan(standardInput(inkOverride = 1.5f))
         assertTrue(result is SealStampLayoutResult.InsufficientData)
-        assertEquals(InsufficientReason.INK_RATIO_INVALID, (result as SealStampLayoutResult.InsufficientData).reason)
+        assertEquals(SealStampInsufficientReason.INK_RATIO_INVALID, (result as SealStampLayoutResult.InsufficientData).reason)
     }
 
     @Test
@@ -225,7 +225,7 @@ class SealStampLayoutTest {
         val result = SealStampLayout.plan(standardInput(wear = 1.5f))
         assertTrue(result is SealStampLayoutResult.Clamped)
         val clamped = result as SealStampLayoutResult.Clamped
-        assertEquals(ClampReason.WEAR_LEVEL_CLAMPED, clamped.reason)
+        assertEquals(SealStampClampReason.WEAR_LEVEL_CLAMPED, clamped.reason)
         assertNotNull(clamped.stamp)
         assertEquals(SealStampLayout.MAX_WEAR, clamped.stamp!!.wearLevel, 1e-6f)
     }

@@ -86,7 +86,7 @@ object DropCapPlanner {
         if (paragraph.text.isBlank()) {
             val state = DropCapState.Rejected(
                 reason = "段落为空或纯空白：下沉与缩进均无对象，须上层回传含正文的段落",
-                reasonCode = RejectReason.EMPTY_PARAGRAPH,
+                reasonCode = DropCapRejectReason.EMPTY_PARAGRAPH,
                 skippedWhitespace = 0,
             )
             events += DropCapEvent.DecisionRecorded(state)
@@ -97,7 +97,7 @@ object DropCapPlanner {
         if (config.firstLineIndentChars < 0) {
             val state = DropCapState.Rejected(
                 reason = "首行缩进字数为 ${config.firstLineIndentChars}（负，越界）；须上层回传非负缩进字数",
-                reasonCode = RejectReason.INDENT_WIDTH_INVALID,
+                reasonCode = DropCapRejectReason.INDENT_WIDTH_INVALID,
                 skippedWhitespace = 0,
             )
             events += DropCapEvent.DecisionRecorded(state)
@@ -112,7 +112,7 @@ object DropCapPlanner {
                 reason = "下沉占行数为 ${config.dropCapLines}，越界 " +
                     "${DropCapThresholds.DROP_CAP_MIN_LINES}.." +
                     "${DropCapThresholds.DROP_CAP_MAX_LINES}；须上层回传区间内占行数",
-                reasonCode = RejectReason.LINES_INVALID,
+                reasonCode = DropCapRejectReason.LINES_INVALID,
                 skippedWhitespace = 0,
             )
             events += DropCapEvent.DecisionRecorded(state)
@@ -141,7 +141,7 @@ object DropCapPlanner {
         if (cursor >= paragraph.text.length) {
             val state = DropCapState.Rejected(
                 reason = "段首跳过 $skipped 个空白后无正文：下沉与缩进均无对象",
-                reasonCode = RejectReason.EMPTY_PARAGRAPH,
+                reasonCode = DropCapRejectReason.EMPTY_PARAGRAPH,
                 skippedWhitespace = skipped,
             )
             events += DropCapEvent.DecisionRecorded(state)
@@ -179,7 +179,7 @@ object DropCapPlanner {
                 // 跳空步已消化空白；走到此处属分类兜底，按空段拒绝，不静默下沉。
                 val state = DropCapState.Rejected(
                     reason = "首字分类为 ${kind.name}，不具下沉条件；须上层回传含正文的段落",
-                    reasonCode = RejectReason.EMPTY_PARAGRAPH,
+                    reasonCode = DropCapRejectReason.EMPTY_PARAGRAPH,
                     skippedWhitespace = skipped,
                 )
                 events += DropCapEvent.DecisionRecorded(state)

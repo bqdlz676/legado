@@ -169,7 +169,7 @@ class ColophonLayoutTest {
         // 红点：空落款被排空白块兜底，状态 / 原因枚举断言会红。
         val result = ColophonLayout.plan(standardInput(date = "", name = "  "))
         assertTrue(result is ColophonLayoutResult.InsufficientData)
-        assertEquals(InsufficientReason.COLOPHON_TEXT_EMPTY, (result as ColophonLayoutResult.InsufficientData).reason)
+        assertEquals(ColophonInsufficientReason.COLOPHON_TEXT_EMPTY, (result as ColophonLayoutResult.InsufficientData).reason)
     }
 
     @Test
@@ -178,7 +178,7 @@ class ColophonLayoutTest {
         val fullBody = RectCells(0f, 0f, 16f, 23f)
         val result = ColophonLayout.plan(standardInput(bodyRect = fullBody, allowNewPage = false))
         assertTrue(result is ColophonLayoutResult.InsufficientData)
-        assertEquals(InsufficientReason.PAGE_FULL_NO_NEW_PAGE, (result as ColophonLayoutResult.InsufficientData).reason)
+        assertEquals(ColophonInsufficientReason.PAGE_FULL_NO_NEW_PAGE, (result as ColophonLayoutResult.InsufficientData).reason)
     }
 
     @Test
@@ -187,7 +187,7 @@ class ColophonLayoutTest {
         val fourSeals = List(4) { ColophonSealInput(SealRole.LEISURE, 1.5f) }
         val result = ColophonLayout.plan(standardInput(seals = fourSeals))
         assertTrue(result is ColophonLayoutResult.InsufficientData)
-        assertEquals(InsufficientReason.TOO_MANY_SEALS, (result as ColophonLayoutResult.InsufficientData).reason)
+        assertEquals(ColophonInsufficientReason.TOO_MANY_SEALS, (result as ColophonLayoutResult.InsufficientData).reason)
     }
 
     @Test
@@ -220,7 +220,7 @@ class ColophonLayoutTest {
         val result = ColophonLayout.plan(standardInput(bodyMaxChars = 2, date = "丙午", name = "雪芹谨跋"))
         assertTrue("越下限应落 Clamped，实得 $result", result is ColophonLayoutResult.Clamped)
         val clamped = result as ColophonLayoutResult.Clamped
-        assertEquals(ClampReason.FONT_FLOOR_VIOLATION, clamped.reason)
+        assertEquals(ColophonClampReason.FONT_FLOOR_VIOLATION, clamped.reason)
         assertNull(clamped.colophon)
     }
 
@@ -231,7 +231,7 @@ class ColophonLayoutTest {
         val result = ColophonLayout.plan(standardInput(seals = hugeSeal))
         assertTrue("冲突无法消解应落 Clamped，实得 $result", result is ColophonLayoutResult.Clamped)
         val clamped = result as ColophonLayoutResult.Clamped
-        assertEquals(ClampReason.SEAL_TEXT_CONFLICT, clamped.reason)
+        assertEquals(ColophonClampReason.SEAL_TEXT_CONFLICT, clamped.reason)
     }
 
     @Test

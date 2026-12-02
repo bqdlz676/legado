@@ -14,7 +14,7 @@ package io.legado.app.ui.config.settings
 sealed interface SettingRow
 
 /** 分组标题行（不参与点击）。 */
-data class GroupHeader(val title: String) : SettingRow
+data class GroupHeaderRow(val title: String) : SettingRow
 
 /** 开关行：[key] 对应 SharedPreferences 布尔键；[def] 为缺省值。 */
 data class SwitchRow(

@@ -89,7 +89,7 @@ class PrefaceLayoutContractTest {
     @Test
     fun `题跋竖排短句与图注均避让插图不重叠`() {
         // 红点：竖排短句 / 图注矩形压进插图矩形，或间隙不足图跋间距下限，断言会红。
-        val colophon = ColophonInput(
+        val colophon = PrefaceColophonInput(
             caption = "石头记大观园图",
             verticalLine = "筆墨遺意",
             illustrationWidthCells = 10f,
@@ -154,7 +154,7 @@ class PrefaceLayoutContractTest {
     @Test
     fun `插图宽高缺失题跋无法定位走数据不足`() {
         // 红点：缺尺寸被猜成默认图继续排题跋，决策类型 / 原因断言会红。
-        val colophon = ColophonInput(
+        val colophon = PrefaceColophonInput(
             caption = "大观园图",
             illustrationWidthCells = null,
             illustrationHeightCells = 10f,
@@ -247,7 +247,7 @@ class PrefaceLayoutContractTest {
     @Test
     fun `插图宽度为零按缺尺寸走数据不足`() {
         // 红点：零宽图被当合法插图排题跋，决策类型断言会红。
-        val colophon = ColophonInput(
+        val colophon = PrefaceColophonInput(
             caption = "大观园图",
             illustrationWidthCells = 0f,
             illustrationHeightCells = 10f,

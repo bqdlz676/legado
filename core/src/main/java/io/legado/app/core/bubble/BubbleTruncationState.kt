@@ -77,7 +77,7 @@ enum class FailureReason {
 }
 
 /** 拒绝态原因码；超长拒绝与其他边界态分开，便于上层按码分流。 */
-enum class RejectReason {
+enum class TruncationRejectReason {
 
     /** 正文超出超长拒绝线，拒绝硬切，交上层分段。 */
     TOO_LONG,
@@ -157,12 +157,12 @@ sealed class BubbleTruncationState {
     /**
      * 超长拒绝态：正文超出超长拒绝线，本件不硬切，交上层分段处理。
      *
-     * @param reason 拒绝原因码，当前仅 [RejectReason.TOO_LONG]。
+     * @param reason 拒绝原因码，当前仅 [TruncationRejectReason.TOO_LONG]。
      * @param detail 非空定位说明，带实际长度与拒绝线，供上层留痕。
      * @param length 正文实际字符数。
      */
     data class Rejected(
-        val reason: RejectReason,
+        val reason: TruncationRejectReason,
         val detail: String,
         val length: Int,
     ) : BubbleTruncationState()

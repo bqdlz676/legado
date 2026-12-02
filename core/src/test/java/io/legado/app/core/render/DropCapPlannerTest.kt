@@ -67,7 +67,7 @@ class DropCapPlannerTest {
             DropCapConfig(dropCapLines = 1, firstLineIndentChars = 2),
         )
         val rejected = rejected(state)
-        assertEquals(RejectReason.LINES_INVALID, rejected.reasonCode)
+        assertEquals(DropCapRejectReason.LINES_INVALID, rejected.reasonCode)
         assertTrue(rejected.reason.isNotBlank())
     }
 
@@ -77,7 +77,7 @@ class DropCapPlannerTest {
             para("花落知多少"),
             DropCapConfig(dropCapLines = 4, firstLineIndentChars = 2),
         )
-        assertEquals(RejectReason.LINES_INVALID, rejected(state).reasonCode)
+        assertEquals(DropCapRejectReason.LINES_INVALID, rejected(state).reasonCode)
     }
 
     @Test
@@ -86,7 +86,7 @@ class DropCapPlannerTest {
             para("床前明月光"),
             DropCapConfig(dropCapLines = 0, firstLineIndentChars = 2),
         )
-        assertEquals(RejectReason.LINES_INVALID, rejected(state).reasonCode)
+        assertEquals(DropCapRejectReason.LINES_INVALID, rejected(state).reasonCode)
     }
 
     @Test
@@ -125,14 +125,14 @@ class DropCapPlannerTest {
     fun `空段拒绝`() {
         val state = DropCapPlanner.plan(para(""))
         val rejected = rejected(state)
-        assertEquals(RejectReason.EMPTY_PARAGRAPH, rejected.reasonCode)
+        assertEquals(DropCapRejectReason.EMPTY_PARAGRAPH, rejected.reasonCode)
         assertTrue(rejected.reason.isNotBlank())
     }
 
     @Test
     fun `纯空白段拒绝`() {
         val state = DropCapPlanner.plan(para("   \t "))
-        assertEquals(RejectReason.EMPTY_PARAGRAPH, rejected(state).reasonCode)
+        assertEquals(DropCapRejectReason.EMPTY_PARAGRAPH, rejected(state).reasonCode)
     }
 
     @Test
@@ -151,7 +151,7 @@ class DropCapPlannerTest {
             DropCapConfig(dropCapLines = 2, firstLineIndentChars = -1),
         )
         val rejected = rejected(state)
-        assertEquals(RejectReason.INDENT_WIDTH_INVALID, rejected.reasonCode)
+        assertEquals(DropCapRejectReason.INDENT_WIDTH_INVALID, rejected.reasonCode)
         assertTrue(rejected.reason.isNotBlank())
     }
 
@@ -203,7 +203,7 @@ class DropCapPlannerTest {
     fun `跳空后无正文按空段拒绝并记跳过量`() {
         val state = DropCapPlanner.plan(para("   "))
         val rejected = rejected(state)
-        assertEquals(RejectReason.EMPTY_PARAGRAPH, rejected.reasonCode)
+        assertEquals(DropCapRejectReason.EMPTY_PARAGRAPH, rejected.reasonCode)
         assertTrue(rejected.skippedWhitespace >= 0)
     }
 
@@ -223,7 +223,7 @@ class DropCapPlannerTest {
             DropCapConfig(dropCapLines = 5, firstLineIndentChars = 2),
         )
         val rejected = rejected(state)
-        assertEquals(RejectReason.LINES_INVALID, rejected.reasonCode)
+        assertEquals(DropCapRejectReason.LINES_INVALID, rejected.reasonCode)
         assertTrue(rejected.reason.contains("5"))
         assertTrue(rejected.reason.isNotBlank())
     }

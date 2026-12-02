@@ -54,7 +54,7 @@ object BubbleTruncator {
         val rejectLine = if (rejectAbove > 0) rejectAbove else BubbleTruncationBudget.REJECT_ABOVE_CHARS
         if (text.length > rejectLine) {
             return BubbleTruncationState.Rejected(
-                reason = RejectReason.TOO_LONG,
+                reason = TruncationRejectReason.TOO_LONG,
                 detail = "正文 ${text.length} 字超出超长拒绝线 $rejectLine，拒绝硬切，交上层分段",
                 length = text.length,
             )

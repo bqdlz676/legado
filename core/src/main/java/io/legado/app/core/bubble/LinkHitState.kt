@@ -72,7 +72,7 @@ data class HitRegion(
 }
 
 /** 拒绝态原因码：区间结构非法与目标空白分档，便于上层按码分流，不共用一条笼统失败。 */
-enum class RejectReason {
+enum class LinkHitRejectReason {
 
     /** 起止偏移非法（负偏移，或起点大于止点）。 */
     INTERVAL_INVALID,
@@ -146,7 +146,7 @@ sealed class LinkHitState {
      * @param rejected 被拒区间清单；可回源是哪一条因何出局。
      */
     data class Rejected(
-        val reason: RejectReason,
+        val reason: LinkHitRejectReason,
         val message: String,
         val rejected: List<HitRegion>,
     ) : LinkHitState()

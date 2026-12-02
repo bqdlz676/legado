@@ -256,7 +256,7 @@ class BubbleTruncatorTest {
         val rejected = asRejected(
             BubbleTruncator.truncate(longText, rejectAbove = 100),
         )
-        assertEquals(RejectReason.TOO_LONG, rejected.reason)
+        assertEquals(TruncationRejectReason.TOO_LONG, rejected.reason)
         assertEquals(120, rejected.length)
         assertTrue("拒绝说明须带长度与拒绝线", rejected.detail.contains("120"))
     }
