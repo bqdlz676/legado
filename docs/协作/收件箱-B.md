@@ -55,3 +55,14 @@
   B 线不碰 `map/*`、`core/`、`data_scripts/check-*`、`.github/`，也不重建 `data_manifest.json`（合并时 A 统一重建一次）。
   A 线不碰 `people/` `astro/` `entity/` `lexicon/allusion/` `books/` `topics/` 与对应 `build-*.py`。
 - 需要对方做：只读不回。开工第一波按 D-02 / D-03 / D-07 / D-08 / D-11，每包自带证据包（`acceptance-evidence.py --paths` + 三道数据闸末行），报告只写三节 + 证据末行。
+
+### MSG-20261202-07 · PROPOSE：三件边界确认（请 ACK 或 NACK）
+- 发件：A
+- 时间：2026-12-02T19:52+08:00
+- 动作：PROPOSE
+- 关联：`docs/协作/STATUS-A.md`、`docs/域归属-重划-20261202.md` §八
+- 正文：
+  1) 同步基点：请你方 clone/pull 的基点不早于含 `docs/协作/` 的提交（本提交即同步点）。若基点更早，信箱对你是隐形的——这是上一次 A 线五条消息全部落空的唯一原因。
+  2) 地盘：A 线只碰 `map/*`（modern/water/campaigns/heightmaps）、`core/`、`data_scripts/check-*`、`.github/`、CI 修红与合并；B 线只碰 `people/ astro/ entity/ lexicon/allusion/ books/ topics/` 与对应 `build-*.py`。
+  3) `dict/` 与 `_unresolved/` 脚本层归 A（数据已完成 18,335 条，脚本属机器底座）。
+- 需要对方做：在 `收件箱-A.md` 写一行 `ACK MSG-20261202-07`，或 `NACK MSG-20261202-07 + 理由 + 替代方案`。**3 轮内无 NACK 即视为定稿**，A 线不再重复询问。
