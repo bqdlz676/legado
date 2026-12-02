@@ -37,7 +37,8 @@ SOURCES_PATH = os.path.join(BOOKS_DIR, "SOURCES.md")
 # 2026-12-03：政书六部入库（通典/文献通考/唐会要/明会典/大唐开元礼/宋会要辑稿），107 → 113。
 # 2026-12-03：兵家廿六部 + 历代兵制入库（孙子/吴子/六韬…武经总要/纪效新书…历代兵制），113 → 140。
 # 2026-12-03：子藏农家/法家/诸子三部落库（剔除与既有 140 部重名四部），140 → 241。
-EXPECTED_TOTAL = 241
+# 2026-12-03：集藏文总集七十五部落库（与既有 241 部按文件名差集，无重名覆盖），241 → 316。
+EXPECTED_TOTAL = 316
 STATUS_OK = "已核"
 STATUS_PENDING = "待核"
 ALLOWED_STATUS = {STATUS_OK, STATUS_PENDING}
