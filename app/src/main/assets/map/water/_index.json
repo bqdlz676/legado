@@ -59,6 +59,15 @@
       "minZoom": "",
       "source": "curated（见 source 列）"
     },
+    "shuijingzhu.tsv": {
+      "file": "shuijingzhu.tsv",
+      "rows": 200,
+      "bytes": 56727,
+      "gzipBytes": 13912,
+      "sha256": "ba0dbd7f157e817ac6ae3bf683d0d4c2d835b1f9509b6ba1b48476ce41fd9eaa",
+      "minZoom": "",
+      "source": "公版底本回填：经文《水经》+郦注《水经注》（行锚见 tsv 底本/line 列）"
+    },
     "lakes_polygon.json": {
       "file": "lakes_polygon.json",
       "rows": 1355,
