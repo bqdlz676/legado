@@ -9,7 +9,6 @@
   person_alias.txt  别名表：别名 归属 类型 国 起年 止年 source confidence
   person_core.txt   L1 核心档案：id canonical dynasty birth death identity feat
                     state source confidence proofread zi hao fief chapter event_year
-  person_l1.txt     L1 草稿：本名 字 号 封号 生年 卒年 在位起 在位止 国 身份 最著名一事
   person_dup.txt    同名消歧分组：名 生 卒 朝代 身份 置信(L2/L3) 别名 source
   person_terms.txt  抽取兜底词表（2..5 字人名/别名，一行一条）
   princes.txt       王公世系：国 称号 即位公元年 在位年数 末年公元年 source confidence
@@ -1039,28 +1038,6 @@ def write_core(core):
                "chapter", "event_year"], body)
 
 
-def write_l1(core):
-    body = []
-    for c in core.values():
-        rs = c.get("reign_s")
-        re_ = c.get("reign_e")
-        if rs is None:
-            m = re.search(r"（(-?\d+)—(-?\d+)）", c["feat"])
-            if m:
-                rs, re_ = int(m.group(1)), int(m.group(2))
-        body.append([
-            c["name"], c["zi"], c["hao"], c["fief"],
-            "" if c["birth"] is None else c["birth"],
-            "" if c["death"] is None else c["death"],
-            "" if rs is None else rs, "" if re_ is None else re_,
-            c["state"], c["identity"], c["feat"],
-            c["source"], c["confidence"],
-        ])
-    write_tsv(ASSETS / "person_l1.txt",
-              ["本名", "字", "号", "封号", "生年", "卒年", "在位起", "在位止",
-               "国", "身份", "最著名一事", "source", "confidence"], body)
-
-
 def write_alias(rows):
     body = []
     for r in rows:
@@ -1251,7 +1228,8 @@ def main():
     write_dup(dup_rows)
     write_terms(terms)
     write_core(core)
-    write_l1(core)
+    # 旧扁平根表 person_l1.txt 已停写：契约 L1 表归 build-person-l1.py 写 people/person_l1.txt；
+    # 根表残骸待读取方迁移后再删（见 docs/数据-人物双落位收口-20261202.md），本脚本不再回写它。
     write_alias(aliases)
     write_princes(princes)
     write_era(eras)
