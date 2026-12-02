@@ -112,7 +112,17 @@ DIR_GENERATOR = {
     "books/": "build-books.py",
 }
 
+# 旧项目快照迁入的语料：源头是 `Luowen/app/src/main/assets/books/` 与
+# `backup/落文-旧项目-归档-20261124.zip`，唯一能重跑的生成脚本是导入器本身，
+# 故不走 books/ 目录默认的 build-books.py。为什么单列：build-books.py 只认
+# 公版来源登记表，重跑会把这些书当无源条目剔除；适用条件：仅这六部由导入器落盘，
+# 新增旧项目语料必须在同一处登记。
+
 UNMAPPED = "unmapped"
+
+for _legacy_book in ("全唐诗.txt", "全宋词.txt", "国语.txt", "战国策.txt",
+                     "淮南子.txt", "列子.txt"):
+    PATH_GENERATOR["books/" + _legacy_book] = "import-legacy-luowen.py"
 
 
 def classify(rel_path: str) -> str:
