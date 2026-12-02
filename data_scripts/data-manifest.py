@@ -104,6 +104,7 @@ PATH_GENERATOR = {
 DIR_GENERATOR = {
     "map/modern/": "build-place-modern.py",
     "map/water/": "build-water-layers.py",
+    "books/": "build-books.py",
 }
 
 UNMAPPED = "unmapped"
@@ -241,7 +242,7 @@ def iter_assets():
     for base_dir, _dirs, names in os.walk(ASSETS_DIR):
         names.sort()
         for name in names:
-            if name.startswith(".") or name == "data_manifest.json":
+            if name.startswith(".") or name.startswith("_") or name == "data_manifest.json":
                 continue
             # 备份 / 说明文档 / 派生索引不登记为数据产物。
             if os.path.splitext(name)[1].lower() in SKIP_EXTS:
@@ -350,7 +351,10 @@ def cmd_check():
             problems.append("%s：sha256 变（清单 %s… / 磁盘 %s…）" % (
                 rel, (old.get("sha256") or "")[:12], cur["sha256"][:12]))
         # 生成脚本：映射表能反查到脚本，但清单漏记 generator。
-        mapped = PATH_GENERATOR.get(rel) or GENERATOR_MAP.get(os.path.basename(rel))
+        mapped = (PATH_GENERATOR.get(rel)
+                  or GENERATOR_MAP.get(os.path.basename(rel))
+                  or next((g for d, g in DIR_GENERATOR.items()
+                           if rel.startswith(d)), None))
         if mapped and old.get("generator") != mapped:
             problems.append("%s：缺生成脚本（清单 %s / 应为 %s）" % (
                 rel, old.get("generator"), mapped))
