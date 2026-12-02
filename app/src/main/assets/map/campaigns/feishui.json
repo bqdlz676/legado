@@ -13,7 +13,8 @@
  "duration": 20,
  "victory": {
   "type": "rout",
-  "side": "jin"
+  "side": "jin",
+  "target": "fujian"
  },
  "sides": [
   {
@@ -159,7 +160,28 @@
    "reason": "晋军趁乱抢渡，直冲苻坚中军"
   }
  ],
- "phases": [],
+ "phases": [
+  {
+   "phase": "前锋接战",
+   "note": "苻融前锋陷寿阳，刘牢之破梁成于洛涧",
+   "source": "《资治通鉴》卷一百五"
+  },
+  {
+   "phase": "淝水对峙",
+   "note": "苻坚屯寿阳，晋军陈兵淝水东岸",
+   "source": "《晋书·谢玄传》"
+  },
+  {
+   "phase": "后撤让渡",
+   "note": "苻坚许晋军半渡，下令后撤让渡",
+   "source": "《资治通鉴》卷一百五"
+  },
+  {
+   "phase": "溃退争渡",
+   "note": "朱序阵后呼「秦兵败矣」，秦军大溃，自相蹈藉",
+   "source": "《晋书·谢玄传》"
+  }
+ ],
  "terrain": {
   "ridges": [
    {
@@ -188,5 +210,11 @@
    }
   ],
   "procedural": true
- }
+ },
+ "source": "《资治通鉴》卷一百五·晋纪二十七；《晋书·谢玄传》",
+ "confidence": "high",
+ "_notes": [
+  "victory.target 据前秦主帅推定；兵力 strength 为引擎推演相对值，非史书实数。",
+  "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
+ ]
 }

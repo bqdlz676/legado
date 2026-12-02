@@ -25,8 +25,10 @@ docs/.last_push_epoch
 # 设计 token 机读草稿（由 check-design-tokens.py --emit 生成、可再生产，入库会与 docs/契约-设计token.json 形成双源打架）
 docs/契约-设计token.emit.json
 
-# RAG 检索层缓存（可删可重建，不得当事实源，不进库）
-data_scripts/_cache/
+# RAG 检索层缓存（可删可重建，不得当事实源，不进库）；仅保留 README/SOURCES 模板入库。
+data_scripts/_cache/*
+!data_scripts/_cache/README.md
+!data_scripts/_cache/SOURCES.md
 
 # 代理产物与证据资产（帧/JSON/交付包）：不进库以免 git status 噪声与 add -A 误扫，且禁删（可回源证据）
 artifacts/

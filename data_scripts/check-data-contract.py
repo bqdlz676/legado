@@ -288,8 +288,8 @@ FILE_REGISTRY = [
     {
         "path": "allusion.txt", "table": "dict_word", "kind": "tsv",
         "expect_dir": "dict/",
-        "cols": {"词": 0, "拼音": 1, "释义": 2, "出处": 3},
-        "physical_cols": 4,
+        "cols": {"词": 0, "拼音": 1, "释义": 2, "source": 3, "confidence": 4},
+        "physical_cols": 5,
     },
     {
         "path": "era.json", "table": "era", "kind": "json-array",

@@ -1,0 +1,1072 @@
+{
+  "schemaVersion": 1,
+  "generated_at": "2026-12-02T16:02:13+08:00",
+  "assetsDir": "app/src/main/assets",
+  "entryCount": 89,
+  "domains": {
+    "ALLUSION": {
+      "label": "典故",
+      "files": 1,
+      "rows": 30140,
+      "bytes": 3527747,
+      "confidence": {}
+    },
+    "ASTRO": {
+      "label": "天文",
+      "files": 9,
+      "rows": 9823,
+      "bytes": 724188,
+      "confidence": {}
+    },
+    "BOOK": {
+      "label": "书籍",
+      "files": 49,
+      "rows": 372366,
+      "bytes": 42388687,
+      "confidence": {}
+    },
+    "DICT": {
+      "label": "词典",
+      "files": 10,
+      "rows": 132165,
+      "bytes": 70308471,
+      "confidence": {}
+    },
+    "ERA": {
+      "label": "纪年",
+      "files": 1,
+      "rows": 1,
+      "bytes": 66018,
+      "confidence": {}
+    },
+    "GEO": {
+      "label": "地理",
+      "files": 6,
+      "rows": 2668,
+      "bytes": 85993,
+      "confidence": {
+        "medium": 219,
+        "low": 207,
+        "high": 35
+      }
+    },
+    "PERSON": {
+      "label": "人物",
+      "files": 13,
+      "rows": 244723,
+      "bytes": 16159283,
+      "confidence": {
+        "high": 391,
+        "medium": 38726,
+        "low": 50428,
+        "L2": 15451
+      }
+    }
+  },
+  "entries": [
+    {
+      "path": "allusion.txt",
+      "domain": "ALLUSION",
+      "rows": 30140,
+      "bytes": 3527747,
+      "sha256": "639ad470945dd750678ec1655aaf13d5b2e87f2a10d16aa9423dc1bc2d74ee8c",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/asterism_members.csv",
+      "domain": "ASTRO",
+      "rows": 165,
+      "bytes": 32765,
+      "sha256": "d0c732bbcfc736b389a70fdbe5a625740db66ab8799944222dd294682bdc5bf4",
+      "generator": "build_asterism_members.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/asterism_members_conflicts.tsv",
+      "domain": "ASTRO",
+      "rows": 1,
+      "bytes": 41,
+      "sha256": "85ab4602666d6fb875763415749378c31adbc075eb4c74f76a22dc242b52b5d4",
+      "generator": "build_asterism_members.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/asterism_members_name_drift.tsv",
+      "domain": "ASTRO",
+      "rows": 8,
+      "bytes": 262,
+      "sha256": "85cf8eb173e5dbe3209cfffb373af939d685b499e7df5456357dc3ffaad0f359",
+      "generator": "build_asterism_members.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/asterism_members_unresolved.tsv",
+      "domain": "ASTRO",
+      "rows": 24,
+      "bytes": 4423,
+      "sha256": "6ee3ec9572fcb087e1f1863311db9cd46f1025a7e49196cb8d7f8b71139b9b90",
+      "generator": "build_asterism_members.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/asterisms.csv",
+      "domain": "ASTRO",
+      "rows": 32,
+      "bytes": 2778,
+      "sha256": "c3958d470246b2e8bc7f2aa8a8a336521abe7a1acab9047eda8306fc9eee6d70",
+      "generator": "astro_fetch_tycho.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/constellation_lines.csv",
+      "domain": "ASTRO",
+      "rows": 87,
+      "bytes": 2619,
+      "sha256": "e264ab7fbd3c1cd8a2d773922b10db5447498c1b824ed46ac1dbc7389ced2ed5",
+      "generator": "astro_fetch_tycho.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/field_allocations.csv",
+      "domain": "ASTRO",
+      "rows": 29,
+      "bytes": 1994,
+      "sha256": "45be32a79f821b8487016387bc55ed048d97f1b151e772cab1b53961a1c1872d",
+      "generator": "astro_fetch_tycho.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/star_names.csv",
+      "domain": "ASTRO",
+      "rows": 556,
+      "bytes": 44155,
+      "sha256": "b49305fa7b1d316ef120d1877068d77ed041912f65f30d66014da27c26361ff8",
+      "generator": "astro_build_names.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/stars.csv",
+      "domain": "ASTRO",
+      "rows": 8921,
+      "bytes": 635151,
+      "sha256": "fd3ed5ce1b0ea090655ce88671b8a489dc073732c078a9177f550fafea054f9c",
+      "generator": "astro_fetch_tycho.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/中庸章句集注.txt",
+      "domain": "BOOK",
+      "rows": 74,
+      "bytes": 52779,
+      "sha256": "7411f59135fe1b2ab744956c7d2dc968cbdbb3129e572a9eaf7ac49a42af8def",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/书经集传.txt",
+      "domain": "BOOK",
+      "rows": 139,
+      "bytes": 448520,
+      "sha256": "5d7ffe1e71e0ad7cb04a786abb278cf67c9b52fc10d480e8656c6f46a34220f1",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/仪礼.txt",
+      "domain": "BOOK",
+      "rows": 745,
+      "bytes": 214668,
+      "sha256": "c2007370fe9f9274cf98d2e340e373bc81523af81bdfbb494c76ffd7c582f05e",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/但丁·神曲.txt",
+      "domain": "BOOK",
+      "rows": 4480,
+      "bytes": 262823,
+      "sha256": "bf89f1acabc85e991e618013e787c9a2a0fcf30d3c941e8ee9c2192d9ef294c3",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/勃朗特·简爱.txt",
+      "domain": "BOOK",
+      "rows": 16397,
+      "bytes": 1029909,
+      "sha256": "c408eb480a46bd11d9749c8e6558e228d7699c7b33adfd819338069602bf456d",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/卡夫卡·变形记.txt",
+      "domain": "BOOK",
+      "rows": 1847,
+      "bytes": 119261,
+      "sha256": "0db60a23bb612c89716579704d2bf459089cb2c0fa5a7c35871e3132e1edc37f",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/吴承恩·西游记.txt",
+      "domain": "BOOK",
+      "rows": 3528,
+      "bytes": 2155985,
+      "sha256": "bd71b14ec077d766fc9faffcae518d4ec063e6cb09714b686c35080f843f0c76",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/周礼.txt",
+      "domain": "BOOK",
+      "rows": 698,
+      "bytes": 186754,
+      "sha256": "0dddf29f205f329708f65de0914b6b2eb43c3f6c8003be335a4522d974663be9",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/四书章句集注.txt",
+      "domain": "BOOK",
+      "rows": 1021,
+      "bytes": 776770,
+      "sha256": "e40ac2ca6985c9d43ccaf3642fc014773f4dcb35475325c704a05b2dd0eec33c",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/塞万提斯·堂吉诃德.txt",
+      "domain": "BOOK",
+      "rows": 34636,
+      "bytes": 2288220,
+      "sha256": "fee890e0bc51967a0850ee2e32da57e492360bdf7ec836f9795d5d3182868a4d",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/大仲马·基督山伯爵.txt",
+      "domain": "BOOK",
+      "rows": 42584,
+      "bytes": 2611914,
+      "sha256": "d4796cd3a5a27bf86c69ee4b359e1bf7ce1951a1bd6ef8f712394e60acc67b46",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/大学章句集注.txt",
+      "domain": "BOOK",
+      "rows": 31,
+      "bytes": 24937,
+      "sha256": "561d291da53493410412678c151d99fbedd740f82b75e8b95817dee1a9f8e225",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/奥斯丁·傲慢与偏见.txt",
+      "domain": "BOOK",
+      "rows": 10722,
+      "bytes": 684742,
+      "sha256": "ed9b544cde170e6b4c1eb6f3c99f8e9c7186e4ad563b9cd1c3aa3c203b98f89b",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/孟子.txt",
+      "domain": "BOOK",
+      "rows": 325,
+      "bytes": 137513,
+      "sha256": "8ced103ef51f971a7bc031f163f8f878483cafb71380e408556ea27598b19c53",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/孟子集注.txt",
+      "domain": "BOOK",
+      "rows": 288,
+      "bytes": 364950,
+      "sha256": "3303482da3c269f7e3e8c2cc1f711919bbd1fe9a3e8b541e6c751bba9d062f2a",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/尔雅.txt",
+      "domain": "BOOK",
+      "rows": 1644,
+      "bytes": 58031,
+      "sha256": "db019ee3b1f91a0fd809a229325a62e922189c90c2169b748371ff1a6b4786dc",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/尚书.txt",
+      "domain": "BOOK",
+      "rows": 535,
+      "bytes": 104221,
+      "sha256": "c8941cf64265f8325f12a04e9619de67ce7b8f3e28ce1d776b47834770c57805",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/左传杜林合注.txt",
+      "domain": "BOOK",
+      "rows": 1158,
+      "bytes": 1628904,
+      "sha256": "a37291e9f1d13ceea09568dee08f3fa496eaf6ecca66c1b48595b9f6587b2693",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/广雅.txt",
+      "domain": "BOOK",
+      "rows": 175,
+      "bytes": 118644,
+      "sha256": "a0952c868e574642b12972ec2f5438e98e053de4d69db5af66ca06531939ccf6",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/庄子集释.txt",
+      "domain": "BOOK",
+      "rows": 9948,
+      "bytes": 1722343,
+      "sha256": "d8d945d3ec77ecc592860f81dc33536213f328eebbd5180fbd89c1fb4f3c202d",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/惠特曼·草叶集.txt",
+      "domain": "BOOK",
+      "rows": 14173,
+      "bytes": 737307,
+      "sha256": "648c3d0958af32acbfb25a46288b2a46583873f3ceffd056d6577cf13e3ad120",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/托尔斯泰·安娜卡列尼娜.txt",
+      "domain": "BOOK",
+      "rows": 31476,
+      "bytes": 1966077,
+      "sha256": "d1a9f46beb1efc0c3927f0f78cab2439d3b8f0d6ded076ec439f5a7f3944dd24",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/托尔斯泰·战争与和平.txt",
+      "domain": "BOOK",
+      "rows": 51273,
+      "bytes": 3206697,
+      "sha256": "472367471d844d88a3975b8cdb9899edd24a74a5c6d43bc152221a7f3b75cdcf",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/方言.txt",
+      "domain": "BOOK",
+      "rows": 1334,
+      "bytes": 246125,
+      "sha256": "8adb1b2b1c75fe833ff6b3fa396ab1b065152b713b5aa636f0f97e42ec46a1a4",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/施耐庵·水浒传.txt",
+      "domain": "BOOK",
+      "rows": 3416,
+      "bytes": 2567342,
+      "sha256": "106622c812eba3bbdb0fab84aec60e079cf32338ba05c61f3148d4ae964c997e",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/春秋左传.txt",
+      "domain": "BOOK",
+      "rows": 3319,
+      "bytes": 785870,
+      "sha256": "9738e4366e900464abd0f9d66f42941b31b63961877a76a62a8247f420718ac4",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/春秋繁露.txt",
+      "domain": "BOOK",
+      "rows": 266,
+      "bytes": 217342,
+      "sha256": "ce8004a30d96e0adbcf2c1b2c22289c2a937f19a82d44f157a90f479e6a5691c",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/曹雪芹·红楼梦.txt",
+      "domain": "BOOK",
+      "rows": 2596,
+      "bytes": 2593336,
+      "sha256": "fdba5391556a95d59369bde9c1fcedb94ef6ffb6acea054d636bf72a65a8a095",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/梅尔维尔·白鲸.txt",
+      "domain": "BOOK",
+      "rows": 18564,
+      "bytes": 1215655,
+      "sha256": "447db4c790d2f2085031e7c0c3b320b9edd2e89a6928310c34e1fc7f7b057929",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/楚辞补注.txt",
+      "domain": "BOOK",
+      "rows": 318,
+      "bytes": 592592,
+      "sha256": "b41a00c899c4a00549ceb713b07f74d5e4ec1d300134dcbbad0470a3d26013a9",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/歌德·浮士德.txt",
+      "domain": "BOOK",
+      "rows": 2703,
+      "bytes": 169588,
+      "sha256": "f73763dbfa97c703c5aea96bdfd25f8c9dfb0aa70f5a3f17598528d07bb8ed16",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/毛诗故训传.txt",
+      "domain": "BOOK",
+      "rows": 2122,
+      "bytes": 607443,
+      "sha256": "799a7396929539d07c030de2f02ce55e381dd2c4f69e0d877c42802eeb1f0632",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/毛诗正义.txt",
+      "domain": "BOOK",
+      "rows": 4324,
+      "bytes": 3889033,
+      "sha256": "29a52d40d2c44ccb4cf78f8796c9618c9908e85dde24923787ec78f3301f7a41",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/狄更斯·远大前程.txt",
+      "domain": "BOOK",
+      "rows": 15950,
+      "bytes": 993884,
+      "sha256": "aae399384ca3446d5960048d10f792d70eaee6a7c0e215e389c405a9b91a37b6",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/礼记.txt",
+      "domain": "BOOK",
+      "rows": 1827,
+      "bytes": 389937,
+      "sha256": "b4036a5deeefddf1cfa96c5c1770491aa25c050349e564d29d51e4655f8b8d99",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/罗贯中·三国演义.txt",
+      "domain": "BOOK",
+      "rows": 1704,
+      "bytes": 1789049,
+      "sha256": "4108400440f0a29f43adcbd068f86e66cd89c974fe2b20f262af8d336b06051c",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/老子道德经王弼注.txt",
+      "domain": "BOOK",
+      "rows": 905,
+      "bytes": 72617,
+      "sha256": "25a948999d9f3f0f8e46eae0207a8438209fe951848a0b7a458a1de833c29d82",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/荷马史诗·伊利亚特.txt",
+      "domain": "BOOK",
+      "rows": 23234,
+      "bytes": 1154575,
+      "sha256": "0b112ccc36feebc62f3f6f6c58273c503c784cb1046ee29cff065bd5df17dceb",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/荷马史诗·奥德赛.txt",
+      "domain": "BOOK",
+      "rows": 15380,
+      "bytes": 698195,
+      "sha256": "72055781907d82041207e4f6efded0c8e7ee7b8186503fcba730cff36be9e936",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/莎士比亚·哈姆雷特.txt",
+      "domain": "BOOK",
+      "rows": 4758,
+      "bytes": 205493,
+      "sha256": "257f9ee464c762cfab3209b0a783f07a9bfc8868cf1c412ed78e5aa3189f3cc4",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/莎士比亚·李尔王.txt",
+      "domain": "BOOK",
+      "rows": 4132,
+      "bytes": 181384,
+      "sha256": "cee35e9bd844a0cad09bdf8400df8e3a6702a23a0375601050578828b7dc3d0f",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/莎士比亚·麦克白.txt",
+      "domain": "BOOK",
+      "rows": 2914,
+      "bytes": 121872,
+      "sha256": "749b15dbe3548ff61bff09547c0be30286e6db017b33bd7ccb6e201812f0d71d",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/论语集注.txt",
+      "domain": "BOOK",
+      "rows": 553,
+      "bytes": 299847,
+      "sha256": "5db4353604b133ad296d0c023971f35b1c6780472db7273077610ca470628561",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/论语集释.txt",
+      "domain": "BOOK",
+      "rows": 177,
+      "bytes": 84154,
+      "sha256": "623e7308414be8937c71c3dc7ec551f4a94a76548fe23f2159b7107c7e3287df",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/诗经.txt",
+      "domain": "BOOK",
+      "rows": 1813,
+      "bytes": 128448,
+      "sha256": "7bdec3c15c6577a55f7a5fee266d76b0797f3ffd54b00f7644807a80c1bcd5c5",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/诗集传.txt",
+      "domain": "BOOK",
+      "rows": 2868,
+      "bytes": 345690,
+      "sha256": "79127b1cab32adffe17de50d30acada7f00a4ec4abeed02d45b163a604e9f418",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/说文解字.txt",
+      "domain": "BOOK",
+      "rows": 9832,
+      "bytes": 925616,
+      "sha256": "8adbbf80a3a28e97f1170fc299b87168da5527233bc6e87c3de4d43d4e83d015",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/释名.txt",
+      "domain": "BOOK",
+      "rows": 1477,
+      "bytes": 76632,
+      "sha256": "83f97fec5c1a998da181e8a4bda0154b3a39eb67a247c988b73350a651ba2b87",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "books/陀思妥耶夫斯基·罪与罚.txt",
+      "domain": "BOOK",
+      "rows": 17983,
+      "bytes": 1134999,
+      "sha256": "cf491f1058e58c7c98dee997230425f7827f07db146e1a5396ac1a2683589050",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "char_dict.txt",
+      "domain": "DICT",
+      "rows": 47862,
+      "bytes": 3792288,
+      "sha256": "079edc384c2329a1c1d2dbbea23a8e4eed3e14a9dcada43ac624e75467cda893",
+      "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "char_pinyin.txt",
+      "domain": "DICT",
+      "rows": 43925,
+      "bytes": 1318324,
+      "sha256": "c2fc56998773c0acf3d93b5697b68a07f78c128ce8242e24e072832283c0b27c",
+      "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "char_shuowen.txt",
+      "domain": "DICT",
+      "rows": 9452,
+      "bytes": 1122066,
+      "sha256": "f289f3696e3f1ca42bc9527953751d9278db0f1fa09eedd616d1b02815cf3321",
+      "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "char_usage.txt",
+      "domain": "DICT",
+      "rows": 13375,
+      "bytes": 1713478,
+      "sha256": "f84e6b234db7eeb90ccc1027f477faccaa51ca90262a7d5e30bf108d11481271",
+      "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "ci_pinyin.bin",
+      "domain": "DICT",
+      "rows": null,
+      "bytes": 5549350,
+      "sha256": "bfc6e1ea40c5f72dbc3e9c34ac7c51fab9e7ef2a8bc83470a2eb050359dca79f",
+      "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "ci_prefix.txt",
+      "domain": "DICT",
+      "rows": 8462,
+      "bytes": 898852,
+      "sha256": "e73c76f1d6286dcb3e2d081b19ab9eb7bfa7c1920df204d3077728b9d6522dd8",
+      "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "en_dict.bin",
+      "domain": "DICT",
+      "rows": null,
+      "bytes": 32086240,
+      "sha256": "8d6d0d4bdb5d403dfaf1d8f378e67bd49c1b3b5014d31f8b28fd8c541c74efa4",
+      "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "era.json",
+      "domain": "ERA",
+      "rows": 1,
+      "bytes": 66018,
+      "sha256": "af6d0d844f942c308a24dbf7785b2d84d1e19dd3c4f771bb1f8710fb8e6f74f4",
+      "generator": "unmapped",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "people/person_l1.txt",
+      "domain": "PERSON",
+      "rows": 362,
+      "bytes": 31748,
+      "sha256": "3828d022926fc76d567658db060c3995d65686b85017ab9217af37ea211dfe5b",
+      "generator": "build_people.py",
+      "legacy_flat": false,
+      "has_source": true,
+      "confidence": {
+        "high": 261,
+        "medium": 23,
+        "low": 77
+      }
+    },
+    {
+      "path": "people/person_l1_map.tsv",
+      "domain": "PERSON",
+      "rows": 362,
+      "bytes": 9696,
+      "sha256": "61fa1740acb16531aee8aefe571e072034d332c92f1d9622d27e13eb4657b46e",
+      "generator": "unmapped",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": {
+        "low": 271,
+        "high": 47,
+        "medium": 43
+      }
+    },
+    {
+      "path": "people/person_l1_unresolved.tsv",
+      "domain": "PERSON",
+      "rows": 272,
+      "bytes": 23590,
+      "sha256": "3f9d3df212bf98da1985565605875a5504a5ba57c4605db4591567bbb8d46dc3",
+      "generator": "unmapped",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "person.txt",
+      "domain": "PERSON",
+      "rows": 88578,
+      "bytes": 3004133,
+      "sha256": "e2f29de65cfa933dc95c9db671979b127f855a692a3e4a9b2bacd07eb9784f82",
+      "generator": "build_people.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "person_alias.txt",
+      "domain": "PERSON",
+      "rows": 257,
+      "bytes": 8910,
+      "sha256": "0059f6c37807106b08edbe2e68c94af04bb2317b7c2465e40479a3be2bcbd1ce",
+      "generator": "build_people.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "person_confidence.tsv",
+      "domain": "PERSON",
+      "rows": 88579,
+      "bytes": 9078188,
+      "sha256": "cf0e576c7baba783e30ba1e790b79815183a51c2906dccd73b5dab4b048e9b1a",
+      "generator": "harden-people.py",
+      "legacy_flat": true,
+      "has_source": true,
+      "confidence": {
+        "low": 50080,
+        "medium": 38498
+      }
+    },
+    {
+      "path": "person_conflicts.tsv",
+      "domain": "PERSON",
+      "rows": 14101,
+      "bytes": 2050016,
+      "sha256": "a095b27f302ede73515823f4d2640eb959978f7cfa5397221d517d2e33d12aee",
+      "generator": "harden-people.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "person_core.txt",
+      "domain": "PERSON",
+      "rows": 246,
+      "bytes": 23947,
+      "sha256": "922f0b2e1820dd86dcb3826b3da835018d76b84d62419c4543a11cc41fc73ac1",
+      "generator": "build_people.py",
+      "legacy_flat": true,
+      "has_source": true,
+      "confidence": {
+        "high": 83,
+        "medium": 162
+      }
+    },
+    {
+      "path": "person_dup.txt",
+      "domain": "PERSON",
+      "rows": 15452,
+      "bytes": 509937,
+      "sha256": "f2f8d4e02a45fe6a5c3ee00599cc1e64cfc5376a542048dfcd1ca5be94142910",
+      "generator": "build_people.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "L2": 15451
+      }
+    },
+    {
+      "path": "person_dup_groups.tsv",
+      "domain": "PERSON",
+      "rows": 6216,
+      "bytes": 1144185,
+      "sha256": "5cd96db5dbff9df6ee50b4dfd8adfbbbc257f83fcd48b68057bd05ae49143c44",
+      "generator": "harden-people.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "person_l1.txt",
+      "domain": "PERSON",
+      "rows": 84,
+      "bytes": 4825,
+      "sha256": "22bced501a2dcca6520e98f593fa961eb0073bdfe3e8f3a4121f84fb7b1d225c",
+      "generator": "build_people.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "person_terms.txt",
+      "domain": "PERSON",
+      "rows": 30000,
+      "bytes": 264955,
+      "sha256": "9a1f2bb98e477e5a1b21c3d616eb5eaa52e7476e68a620cc12f5f9bf5f64e682",
+      "generator": "build_people.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "place.txt",
+      "domain": "GEO",
+      "rows": 157,
+      "bytes": 6053,
+      "sha256": "4c2980a40cc5c323931050f3d58951004aae33eededeee053e5d0ec6079b4272",
+      "generator": "build_geo.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "place_entity.txt",
+      "domain": "GEO",
+      "rows": 135,
+      "bytes": 17875,
+      "sha256": "a00bf1ac02575176bc805794b45a150cc6a88db223f54c158a3056132aa6ba38",
+      "generator": "build_geo.py",
+      "legacy_flat": true,
+      "has_source": true,
+      "confidence": {
+        "medium": 57,
+        "low": 65,
+        "high": 8
+      }
+    },
+    {
+      "path": "place_geo.json",
+      "domain": "GEO",
+      "rows": 1664,
+      "bytes": 23991,
+      "sha256": "85a93936b99412f1ec42ff9850c7506ae0a6af91c37768706ed7ba484f898fe8",
+      "generator": "build_geo.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "place_name.txt",
+      "domain": "GEO",
+      "rows": 334,
+      "bytes": 23110,
+      "sha256": "9bf0e8941a94391e4625aa6c5bb356af84b7ea371ce709358a378239a20b6cba",
+      "generator": "build_geo.py",
+      "legacy_flat": true,
+      "has_source": true,
+      "confidence": {
+        "medium": 162,
+        "low": 142,
+        "high": 27
+      }
+    },
+    {
+      "path": "princes.txt",
+      "domain": "PERSON",
+      "rows": 214,
+      "bytes": 5153,
+      "sha256": "3aae8e7e5b2455b02bebeee6bfeb03be5a27e0623d7e87611234fc5b372b6efb",
+      "generator": "build_people.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "st.txt",
+      "domain": "DICT",
+      "rows": 4028,
+      "bytes": 36026,
+      "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
+      "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "ts.txt",
+      "domain": "DICT",
+      "rows": 5061,
+      "bytes": 104520,
+      "sha256": "9ff46a7d30e5765375eb13d33f2b03a34d298913caf2b120380679f33ae1642d",
+      "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "world_place.txt",
+      "domain": "GEO",
+      "rows": 302,
+      "bytes": 13653,
+      "sha256": "c6183b8d9f37a7e9db1dd50bd21e24ae61f575f16739ae6612a3a36f40bdde35",
+      "generator": "build_geo.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "world_place_en.txt",
+      "domain": "GEO",
+      "rows": 76,
+      "bytes": 1311,
+      "sha256": "1f9f6fc26af2bbc3c4a0ea0bebae9e2b2973803b63bf6a0bd3a0aa84a1e16a21",
+      "generator": "build_geo.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "zh_ci.bin",
+      "domain": "DICT",
+      "rows": null,
+      "bytes": 23687327,
+      "sha256": "1c72fe6a3e5829e3f1fe6e1a4a8bef6cfe6bcd609715b7916f1fa58849904f2e",
+      "generator": "build_dict.py",
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    }
+  ],
+  "lastFailure": null
+}
