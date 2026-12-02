@@ -213,6 +213,9 @@ FILE_REGISTRY = [
         "expect_dir": "people/",
         "cols": {"id": 0, "本名": 1, "生": 3, "卒": 4, "身份": 5,
                  "国别": 7, "source": 8, "confidence": 9},
+        # aliases 不在本表：别名字面由 people/person_l1.txt 与 person_alias.txt 承载，
+        # 本表的 zi/hao/fief 是字号封号，语义不等于别名，不许硬映射成 aliases。
+        "field_delegated": {"aliases": "people/person_l1.txt"},
         "physical_cols": 14,
     },
     {
@@ -221,6 +224,11 @@ FILE_REGISTRY = [
         "cols": {"本名": 0, "aliases": 1, "生": 2, "卒": 3, "国别": 4, "身份": 5},
         "physical_cols": 6,
         "no_source_confidence": True,  # 历史兜底索引，未带标签列
+        # 兜底索引定位：id/source/confidence 由契约主表 people/person_l1.txt 提供。
+        # 不许往这张 88,578 行的 CBDB 兜底表里补标签——CBA 源头是 CC BY-NC，补标签等于伪造出处。
+        "field_delegated": {"id": "people/person_l1.txt",
+                            "source": "people/person_l1.txt",
+                            "confidence": "people/person_l1.txt"},
     },
     {
         "path": "person_alias.txt", "table": "person", "kind": "tsv",
@@ -418,16 +426,27 @@ def check_tsv(reg: dict) -> dict:
 
     # 1) 字段对齐：契约字段是否都有物理列映射；物理列是否超出映射。
     # coord|geometry 为二选一（契约 §一 place_entity），任一映射到即可。
+    # field_delegated：契约字段确实存在，但承载在另一张表（人名的 aliases 在 people/person_l1.txt，
+    # person.txt 是 CBDB 只读兜底索引，id/source/confidence 由 L1 表提供）。
+    # 为什么不算 FAIL：字段没丢、也没编造，只是不在同一物理文件；按 FAIL 判会逼人往兜底表里灌假标签。
+    # 为什么仍要 WARN：让人看得见"这张表靠别人补列"，不许悄悄当完整表用。
+    delegated = reg.get("field_delegated", {})
+
     def field_mapped(f: str) -> bool:
         if f in cols:
             return True
         if "|" in f:
             return any(opt in cols for opt in f.split("|"))
+        if f in delegated:
+            return True
         return False
 
     missing_fields = [f for f in table["fields"] if not field_mapped(f)]
     if missing_fields:
         bump("FIELD-MISSING:" + "/".join(missing_fields))
+    used_delegated = [f for f in table["fields"] if f not in cols and f in delegated]
+    if used_delegated:
+        bump("FIELD-DELEGATED:" + "/".join(used_delegated))
     physical = reg.get("physical_cols")
     actual_cols = collections_counter_len(data_rows)
     if physical and actual_cols != physical:
@@ -652,7 +671,7 @@ def summarize(issues: dict[str, int], reg: dict) -> str:
     warn_exact = {"NO-SOURCE-COLUMN", "NO-CONFIDENCE-COLUMN"}
     fail_prefixes = ("FIELD-MISSING", "REQUIRED-EMPTY", "ENUM-", "NO-SOURCE",
                      "NO-CONFIDENCE", "PARSE-ERR", "EMPTY", "MISSING-FILE")
-    warn_prefixes = ("FIELD-EXTRA", "FIELD-COUNT", "AUX-")
+    warn_prefixes = ("FIELD-EXTRA", "FIELD-COUNT", "AUX-", "FIELD-DELEGATED")
     for code in issues:
         if code in warn_exact:
             continue
