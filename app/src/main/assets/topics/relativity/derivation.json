@@ -1,0 +1,56 @@
+{
+ "schemaVersion": 1,
+ "note": "四段演化以 GPS 标称轨道为示范星；逐颗数值见 satellites.json。",
+ "stages": [
+  {
+   "index": 1,
+   "title": "地面参考钟（地面观测者手机系统钟）",
+   "formula": "Δt=0（基准）",
+   "symbols": [],
+   "valueUsPerDay": 0.0,
+   "explain": "站在地面的观测钟作为基准，狭义与广义效应都取零，后续各段相对它计量。",
+   "source": "S1 Ashby 2003 §2；口径由本脚本固定"
+  },
+  {
+   "index": 2,
+   "title": "轨道速度 → 狭义相对论变慢",
+   "formula": "Δt_SR/Δt ≈ −v²/(2c²)，v=√(GM/r)",
+   "symbols": [
+    "v 卫星圆轨道速度 m/s",
+    "c 真空光速 m/s",
+    "r 轨道地心距 m",
+    "GM 地球引力常数 m³/s²"
+   ],
+   "valueUsPerDay": -7.2087,
+   "explain": "卫星相对地心参考系运动，动钟变慢；速度越高负效应越大。",
+   "source": "S1 Ashby 2003 §3.1"
+  },
+  {
+   "index": 3,
+   "title": "引力势升高 → 广义相对论变快",
+   "formula": "Δt_GR/Δt ≈ ΔU/c²，ΔU=GM(1/R⊕−1/r)",
+   "symbols": [
+    "ΔU 单位质量引力势差 J/kg",
+    "R⊕ 地球赤道半径 m"
+   ],
+   "valueUsPerDay": 45.6608,
+   "explain": "卫星处于更弱引力势，钟变快；高度越高正效应越大。",
+   "source": "S1 Ashby 2003 §3.2"
+  },
+  {
+   "index": 4,
+   "title": "净钟差与偏心率周期项",
+   "formula": "net=Δt_SR+Δt_GR+Δt_e；Δt_e=2ev/c²（椭圆起伏幅度）",
+   "symbols": [
+    "e 轨道偏心率",
+    "Δt_e 偏心率周期起伏幅度，圆轨道为 0"
+   ],
+   "valueUsPerDay": 38.4521,
+   "explain": "两项相抵得净日差；椭圆轨道另有周期起伏，圆轨道近似为零。",
+   "source": "S1 Ashby 2003 §3.3；S2 NIST 1229",
+   "gpsFactoryOffsetUsPerDay": 38.4521,
+   "literatureReferenceUsPerDay": 38.5,
+   "literatureDiffUsPerDay": -0.0479
+  }
+ ]
+}

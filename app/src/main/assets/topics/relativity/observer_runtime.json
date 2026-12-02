@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "note": "说明性数据：app 侧按此实现计算链，数据侧只提供常数与阈值；不接实时 TLE 更新。",
+ "computationChain": [
+  "观察者经纬 + UTC",
+  "GMST 恒星时",
+  "ECI 卫星位置",
+  "站点 ECEF 位置",
+  "相对矢量 ρ",
+  "方位角 az / 仰角 el / 斜距"
+ ],
+ "constants": {
+  "GM": 398600441800000.0,
+  "R_EQUATOR_KM": 6378.137,
+  "C": 299792458.0,
+  "OMEGA_E": 7.2921159e-05,
+  "WGS84_f": 0.0033528106647474805
+ },
+ "sources": [
+  "WGS84 公开参数",
+  "IAU GMST 公式；NIST 时间服务公开说明"
+ ],
+ "skyProjection": {
+  "projection": "spherical_altaz",
+  "fovDeg": {
+   "default": 60
+  },
+  "upAxis": "phoneY",
+  "sensorRequired": [
+   "compass",
+   "gyro"
+  ],
+  "fallback": "无罗盘/陀螺仪时退回触屏拖动天球，不得空白态"
+ },
+ "phoneClock": {
+  "referenceClock": "用户手机系统钟（地面参考钟）",
+  "satelliteAheadUsPerDay": {
+   "iss": -24.7209,
+   "gps": 38.4521,
+   "beidou_geo": 46.4462,
+   "beidou_igso": 46.4462,
+   "galileo": 40.66,
+   "tiangong": -24.8462
+  },
+  "phoneDriftNote": "手机晶振典型 ±20 ppm ≈ ±1.728 秒/日，属本地硬件漂移，必须与相对论效应分开标注，不得计入相对论数值。",
+  "measurable": "相对论量级为 μs/日，肉眼与普通秒表不可辨；需靠 GPS 授时比对（接收机 1PPS 与本地钟比对）才能测出。"
+ },
+ "stalenessPolicy": {
+  "okDays": 7,
+  "warnDays": 30
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "schemaVersion": 1,
+ "topic": "relativity",
+ "satellites": [
+  {
+   "id": "iss",
+   "name": "国际空间站",
+   "nameEn": "ISS",
+   "type": "iss",
+   "orbit": {
+    "a": 6778.137,
+    "e": 0.0,
+    "i": 51.6,
+    "raan": 0.0,
+    "argP": 0.0,
+    "M0": 0.0,
+    "epochISO": "2026-12-02T00:00:00Z",
+    "altitudeKm": 400.0,
+    "speedKms": 7.6686,
+    "periodMin": 92.56
+   },
+   "clock": {
+    "refSrUsPerDay": -28.2664,
+    "refGrUsPerDay": 3.5454,
+    "refNetUsPerDay": -24.7209,
+    "refEccTermUsPerDay": 0.0
+   },
+   "source": "S3 NASA ISS 公开轨道参数",
+   "confidence": "high",
+   "lifecycle": "1998 年起建站、2000 年常驻，现役低轨空间站"
+  },
+  {
+   "id": "gps",
+   "name": "GPS 导航星",
+   "nameEn": "GPS MEO",
+   "type": "gps",
+   "orbit": {
+    "a": 26578.137,
+    "e": 0.0,
+    "i": 55.0,
+    "raan": 0.0,
+    "argP": 0.0,
+    "M0": 0.0,
+    "epochISO": "2026-12-02T00:00:00Z",
+    "altitudeKm": 20200.0,
+    "speedKms": 3.8726,
+    "periodMin": 718.698
+   },
+   "clock": {
+    "refSrUsPerDay": -7.2087,
+    "refGrUsPerDay": 45.6608,
+    "refNetUsPerDay": 38.4521,
+    "refEccTermUsPerDay": 0.0
+   },
+   "source": "S1 Ashby 2003；S2 NIST；标称 MEO 轨道",
+   "confidence": "high",
+   "lifecycle": "1995 年全面运行，现役 MEO 导航星座"
+  },
+  {
+   "id": "beidou_geo",
+   "name": "北斗 GEO 星",
+   "nameEn": "BeiDou GEO",
+   "type": "beidou",
+   "orbit": {
+    "a": 42164.137,
+    "e": 0.0,
+    "i": 0.0,
+    "raan": 0.0,
+    "argP": 0.0,
+    "M0": 0.0,
+    "epochISO": "2026-12-02T00:00:00Z",
+    "altitudeKm": 35786.0,
+    "speedKms": 3.0747,
+    "periodMin": 1436.067
+   },
+   "clock": {
+    "refSrUsPerDay": -4.544,
+    "refGrUsPerDay": 50.9901,
+    "refNetUsPerDay": 46.4462,
+    "refEccTermUsPerDay": 0.0
+   },
+   "source": "S4 北斗官方公开轨道口径",
+   "confidence": "medium",
+   "lifecycle": "BDS-3 GEO 星，现役地球同步轨道"
+  },
+  {
+   "id": "beidou_igso",
+   "name": "北斗 IGSO 星",
+   "nameEn": "BeiDou IGSO",
+   "type": "beidou",
+   "orbit": {
+    "a": 42164.137,
+    "e": 0.0,
+    "i": 55.0,
+    "raan": 0.0,
+    "argP": 0.0,
+    "M0": 0.0,
+    "epochISO": "2026-12-02T00:00:00Z",
+    "altitudeKm": 35786.0,
+    "speedKms": 3.0747,
+    "periodMin": 1436.067
+   },
+   "clock": {
+    "refSrUsPerDay": -4.544,
+    "refGrUsPerDay": 50.9901,
+    "refNetUsPerDay": 46.4462,
+    "refEccTermUsPerDay": 0.0
+   },
+   "source": "S4 北斗官方公开轨道口径",
+   "confidence": "medium",
+   "lifecycle": "BDS-3 IGSO 星，现役倾斜同步轨道"
+  },
+  {
+   "id": "galileo",
+   "name": "伽利略导航星",
+   "nameEn": "Galileo MEO",
+   "type": "galileo",
+   "orbit": {
+    "a": 29600.137,
+    "e": 0.0,
+    "i": 56.0,
+    "raan": 0.0,
+    "argP": 0.0,
+    "M0": 0.0,
+    "epochISO": "2026-12-02T00:00:00Z",
+    "altitudeKm": 23222.0,
+    "speedKms": 3.6696,
+    "periodMin": 844.696
+   },
+   "clock": {
+    "refSrUsPerDay": -6.4727,
+    "refGrUsPerDay": 47.1327,
+    "refNetUsPerDay": 40.66,
+    "refEccTermUsPerDay": 0.0
+   },
+   "source": "S5 ESA 公开星座口径",
+   "confidence": "medium",
+   "lifecycle": "2016 初始服务、2020 全球运行，现役 MEO 导航星座"
+  },
+  {
+   "id": "tiangong",
+   "name": "天宫空间站",
+   "nameEn": "Tiangong CSS",
+   "type": "tiangong",
+   "orbit": {
+    "a": 6768.137,
+    "e": 0.0,
+    "i": 41.58,
+    "raan": 0.0,
+    "argP": 0.0,
+    "M0": 0.0,
+    "epochISO": "2026-12-02T00:00:00Z",
+    "altitudeKm": 390.0,
+    "speedKms": 7.6742,
+    "periodMin": 92.356
+   },
+   "clock": {
+    "refSrUsPerDay": -28.3081,
+    "refGrUsPerDay": 3.4619,
+    "refNetUsPerDay": -24.8462,
+    "refEccTermUsPerDay": 0.0
+   },
+   "source": "S6 中国载人航天公开轨道口径",
+   "confidence": "high",
+   "lifecycle": "2021 年核心舱入轨，现役低轨空间站"
+  }
+ ]
+}
