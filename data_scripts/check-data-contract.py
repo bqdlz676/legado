@@ -65,6 +65,10 @@ ENUMS = {
     "army_type": {"elite", "regular", "militia", "cavalry"},
     # 异体字 reason 前缀（契约 §二 异体字）
     "variant_reason": ("避讳·", "异体", "俗字", "简化"),
+    # 职官表 kind 枚举（2026-12-03 制度实体表）
+    "office_kind": {"civil", "military", "eunuch", "local", "central", "honor"},
+    # 刑律表 kind 枚举（2026-12-03 制度实体表）
+    "statute_kind": {"statute", "ordinance", "precedent", "punishment"},
 }
 
 # 表契约：fields 为契约列顺序；required 为必填列（空值即 FAIL）；
@@ -177,6 +181,24 @@ TABLES = {
         "needs_source": False,
         "needs_confidence": False,
         "enum_cols": {},
+    },
+    # 职官制度实体表（2026-12-03）：7 列沿用名物表口径；book 列即出处锚点，
+    # 无独立 source 列，故 needs_source=False；confidence 仍为全局必填标签。
+    "office": {
+        "label": "职官制度实体",
+        "fields": ["name", "alias", "kind", "gloss", "book", "line", "confidence"],
+        "required": ["name", "book", "line", "confidence"],
+        "needs_source": False,
+        "needs_confidence": True,
+        "enum_cols": {"kind": "office_kind", "confidence": "confidence"},
+    },
+    "statute": {
+        "label": "刑律制度实体",
+        "fields": ["name", "alias", "kind", "gloss", "book", "line", "confidence"],
+        "required": ["name", "book", "line", "confidence"],
+        "needs_source": False,
+        "needs_confidence": True,
+        "enum_cols": {"kind": "statute_kind", "confidence": "confidence"},
     },
 }
 
@@ -347,6 +369,19 @@ FILE_REGISTRY = [
         "expect_dir": "dict/",
         "cols": {"variant": 0, "standard": 1},
         "physical_cols": 2, "aux": True,
+    },
+    # 职官 / 刑律制度实体表（2026-12-03）：7 列平铺于 entity/，与名物表同口径。
+    {
+        "path": "entity/office.tsv", "table": "office", "kind": "tsv",
+        "cols": {"name": 0, "alias": 1, "kind": 2, "gloss": 3, "book": 4,
+                 "line": 5, "confidence": 6},
+        "physical_cols": 7,
+    },
+    {
+        "path": "entity/statute.tsv", "table": "statute", "kind": "tsv",
+        "cols": {"name": 0, "alias": 1, "kind": 2, "gloss": 3, "book": 4,
+                 "line": 5, "confidence": 6},
+        "physical_cols": 7,
     },
 ]
 

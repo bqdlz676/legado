@@ -27,12 +27,22 @@ ENTITY_DIR = os.path.join(REPO, "app/src/main/assets/entity")
 CONFIDENCE = {"high", "medium", "low"}
 
 
+_LINE_CACHE: dict[str, list[str] | None] = {}
+
+
 def load_lines(book):
+    # 只读缓存：同一底本在一次校验中只解析一次；不改变任何判定语义，
+    # 仅避免大底本（如宋会要辑稿十一万余行）被逐行重复全量读取。
+    if book in _LINE_CACHE:
+        return _LINE_CACHE[book]
     path = os.path.join(BOOKS_DIR, book)
     if not os.path.isfile(path):
+        _LINE_CACHE[book] = None
         return None
     with open(path, encoding="utf-8") as f:
-        return f.read().splitlines()
+        lines = f.read().splitlines()
+    _LINE_CACHE[book] = lines
+    return lines
 
 
 def run(table, label, target):
