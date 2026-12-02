@@ -10,9 +10,9 @@
 源策略（许可红线）：
   - 可入包（PD 底本）：
       * 康熙字典 1716 原文 —— GitHub 镜像 7468696e6b/kangxiDictText（MIT 包装，
-        底本为公版），快照 ``_cache/dict-20261202/kangxiDictText/kangxizidian-v3f.txt``。
+        底本为公版），快照 ``_cache/dict-<日期>/kangxiDictText/kangxizidian-v3f.txt``。
       * 說文解字注（清·段玉裁）—— GitHub 镜像 lagrange-landada/shuowen，
-        快照 ``_cache/dict-20261202/shuowen-duanzhu/Codes/data/*.json``；
+        快照 ``_cache/dict-<日期>/shuowen-duanzhu/Codes/data/*.json``；
         仓库 JSON 未声明 SPDX 许可，底本为公版，摘录仅取許慎說文原文句。
   - 已评估但禁止入包（只登记、不搬运正文）：
       * cnshD/Kangxi-Dictionary：CC BY-NC 4.0（非商用）。
@@ -47,15 +47,14 @@ import shutil
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime
+from pathlib import Path
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(REPO_ROOT, "app", "src", "main", "assets")
 DICT_PATH = os.path.join(ASSETS, "char_dict.txt")
 CACHE_DIR = os.path.join(REPO_ROOT, "data_scripts", "_cache")
 BACKUP_DIR = os.path.join(REPO_ROOT, "data_scripts", "_backup")
-SNAP_DIR = os.path.join(CACHE_DIR, "dict-20261202")
-KANGXI_TXT = os.path.join(SNAP_DIR, "kangxiDictText", "kangxizidian-v3f.txt")
-DUANZHU_GLOB = os.path.join(SNAP_DIR, "shuowen-duanzhu", "Codes", "data", "*.json")
+DICT_PREFIX = "dict"
 VARIANT_TSV = os.path.join(CACHE_DIR, "char-variants.tsv")
 EVIDENCE_PATH = os.path.join(CACHE_DIR, "dict-gloss3-evidence.json")
 STATE_PATH = os.path.join(CACHE_DIR, "dict-gloss3-state.json")
@@ -136,6 +135,22 @@ def load_equivalence() -> dict[str, set[str]]:
 # 源索引
 # ---------------------------------------------------------------------------
 
+def _latest_dict_snapshot() -> Path:
+    """glob ``_cache/dict-*`` 取字典序最新快照目录（后缀即落库日期）。
+
+    一条目录都没有时硬报错退出码 2，不返回空目录、不给空表兜底；
+    反例：glob 命中的非目录条目一律剔除。目录在读取函数内懒解析，导入期不 glob。
+    """
+    cands = sorted(
+        p for p in Path(CACHE_DIR).glob(f"{DICT_PREFIX}-*") if p.is_dir()
+    )
+    if not cands:
+        print("DICT-GLOSS3: FAIL 未找到 dict-* 离线快照目录；"
+              "请先回源落康熙字典 / 說文解字注底本快照，禁止空快照兜底", file=sys.stderr)
+        sys.exit(2)
+    return cands[-1]
+
+
 def _strip_pua(text: str) -> str:
     """剔除底本里的私用区补字占位符（排版残片）；句内空白原样保留，
     只去首尾空白，保证摘录仍是底本清洗后的逐字子串。"""
@@ -147,9 +162,13 @@ def _strip_pua(text: str) -> str:
 def load_kangxi() -> dict[str, dict]:
     """康熙字典 v3f：字头 → {line, juan, radical, page, body}。"""
     out: dict[str, dict] = {}
-    if not os.path.exists(KANGXI_TXT):
-        return out
-    with open(KANGXI_TXT, encoding="utf-8") as fh:
+    snap = _latest_dict_snapshot()
+    kangxi_txt = snap / "kangxiDictText" / "kangxizidian-v3f.txt"
+    if not kangxi_txt.exists():
+        print(f"DICT-GLOSS3: FAIL 快照 {snap.name} 缺康熙字典底本 "
+              "kangxiDictText/kangxizidian-v3f.txt", file=sys.stderr)
+        sys.exit(2)
+    with open(kangxi_txt, encoding="utf-8") as fh:
         for lineno, line in enumerate(fh, 1):
             line = line.rstrip("\n")
             if not line:
@@ -172,7 +191,13 @@ def load_kangxi() -> dict[str, dict]:
 def load_duanzhu() -> dict[str, dict]:
     """說文解字注 JSON：字头 → {volume, radical, explanation, pronunciation}。"""
     out: dict[str, dict] = {}
-    for path in glob.glob(DUANZHU_GLOB):
+    snap = _latest_dict_snapshot()
+    duanzhu_paths = glob.glob(str(snap / "shuowen-duanzhu" / "Codes" / "data" / "*.json"))
+    if not duanzhu_paths:
+        print(f"DICT-GLOSS3: FAIL 快照 {snap.name} 缺說文解字注 JSON "
+              "shuowen-duanzhu/Codes/data/*.json", file=sys.stderr)
+        sys.exit(2)
+    for path in duanzhu_paths:
         try:
             data = json.load(io.open(path, encoding="utf-8"))
         except (ValueError, OSError):

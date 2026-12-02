@@ -19,7 +19,7 @@
 
 红线:
   - 年份、篇名、地名、引文必须可回源；取不到的条目入 marx_unresolved.tsv 并计数，脚本不凭记忆补。
-  - 纯标准库；不联网（取源结果已快照到 data_scripts/_cache/marx-20261202/）；
+  - 纯标准库；不联网（取源结果已快照到 data_scripts/_cache/marx-<日期>/）；
     不碰 Kotlin；不本地编译；不做 git 写；不改既有地名表与他人产物。
   - 开源包（luowen-data）只收公版原文 + CC0；DBpedia(BY-SA) 与编译局/人民出版社译本禁入，
     两边分目录存放并各带 license 字段。
@@ -40,11 +40,46 @@ import os
 import re
 import sys
 from datetime import date
+from pathlib import Path
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARX_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "topics", "marx")
-CACHE_DIR = os.path.join(REPO_ROOT, "data_scripts", "_cache", "marx-20261202")
+CACHE_ROOT = os.path.join(REPO_ROOT, "data_scripts", "_cache")
+MARX_PREFIX = "marx"
+# 输出目录日期单点：--date > LEGADO_DATA_DATE > 今天；目录名 marx-<YYYYMMDD>，
+# 不在代码里写死日历日。CACHE_DIR 由 main() 懒解析回填，导入期不 glob、不落目录。
+CACHE_DIR: str | None = None
 MANIFEST_NAME = "topic_marx_manifest.json"
+
+
+def _resolve_data_date(cli_date: str | None) -> str:
+    """解析快照目录日期后缀 YYYYMMDD：--date > 环境变量 LEGADO_DATA_DATE > 今天。
+
+    非法输入硬报错退出码 2，不用默认值静默顶替。
+    """
+    raw = (cli_date or os.environ.get("LEGADO_DATA_DATE") or "").strip()
+    if not raw:
+        raw = date.today().strftime("%Y%m%d")
+    if not (raw.isdigit() and len(raw) == 8):
+        print(f"MARX-DATA: FAIL 快照日期非法 {raw!r}，需 YYYYMMDD", file=sys.stderr)
+        sys.exit(2)
+    return raw
+
+
+def _latest_snapshot(prefix: str) -> Path:
+    """glob ``_cache/<prefix>-*`` 取字典序最新快照目录（后缀即落库日期）。
+
+    一条目录都没有时硬报错退出码 2，不返回空目录、不给空表兜底；
+    反例：glob 命中的非目录条目一律剔除。
+    """
+    cands = sorted(
+        p for p in Path(CACHE_ROOT).glob(f"{prefix}-*") if p.is_dir()
+    )
+    if not cands:
+        print(f"MARX-DATA: FAIL 未找到 {prefix}-* 离线快照目录；"
+              "请先回源落马克思选读件快照，禁止空快照兜底", file=sys.stderr)
+        sys.exit(2)
+    return cands[-1]
 
 # --mine-local 扫描的选读件快照（S2a/S2b/S2c）；行号锚点写进候选 source 字段
 LOCAL_SOURCE_FILES = {
@@ -110,27 +145,27 @@ SOURCES = {
         "retrieved": "2026-12-02",
         "url": "https://dbpedia.org/data/Karl_Marx.json ; https://dbpedia.org/data/Friedrich_Engels.json ; https://dbpedia.org/sparql",
         "scope": "生卒日期与地点、教育经历、学位/导师、政党归属、配偶、概念名词、城市经纬度；只取结构化事实，不复制 Wikipedia 正文",
-        "cache": "data_scripts/_cache/marx-20261202/dbp_persons_facts.json ; dbp_coords.json",
+        "cache": "@SNAP@/dbp_persons_facts.json ; dbp_coords.json",
     },
     "S2a": {
         "name": "仓外既存选读件 makesi.txt（人民出版社通行译本选段）",
         "license": "TRANSLATION-CPC-PENDING",
         "retrieved": "2026-12-02",
-        "url": "仓内快照：data_scripts/_cache/marx-20261202/src_makesi.txt（原文件位于并行 LlmApp 资产目录）",
+        "url": "仓内快照：@SNAP@/src_makesi.txt（原文件位于并行 LlmApp 资产目录）",
         "scope": "著作篇名、原著年代、概念中文摘录；译文依据人民出版社通行译本，原著作者作品为公版",
     },
     "S2b": {
         "name": "仓外既存选读件 cn_makesi_x.txt（中央编译局通行译本选段）",
         "license": "TRANSLATION-CPC-PENDING",
         "retrieved": "2026-12-02",
-        "url": "仓内快照：data_scripts/_cache/marx-20261202/src_cn_makesi_x.txt",
+        "url": "仓内快照：@SNAP@/src_cn_makesi_x.txt",
         "scope": "《1844 年经济学哲学手稿》《资本论》第二/三卷选段与章次；原著公版",
     },
     "S2c": {
         "name": "仓外既存选读件 cn_makesi_zz.txt（中央编译局通行译本选段）",
         "license": "TRANSLATION-CPC-PENDING",
         "retrieved": "2026-12-02",
-        "url": "仓内快照：data_scripts/_cache/marx-20261202/src_cn_makesi_zz.txt",
+        "url": "仓内快照：@SNAP@/src_cn_makesi_zz.txt",
         "scope": "《共产党宣言》《德意志意识形态·费尔巴哈》《哥达纲领批判》《社会主义从空想到科学的发展》选段；原著公版",
     },
     "S3": {
@@ -1152,14 +1187,20 @@ def mine_local() -> int:
 
     原始候选不直接并入产品；入产品的条目已逐条人工核定落 TIMELINE_R2_SEED。
     每条候选记 source=<源码>:<文件名>:L<行号>、license=TRANSLATION-CPC-PENDING。
+
+    读取侧 glob 最新 marx-* 输入快照；写出侧落 CACHE_DIR（main 按单点日期回填）。
     """
+    if not CACHE_DIR:
+        print("MARX-DATA: FAIL 输出目录未解析（main 未回填派生日期）", file=sys.stderr)
+        sys.exit(2)
+    read_dir = _latest_snapshot(MARX_PREFIX)
     os.makedirs(CACHE_DIR, exist_ok=True)
     candidates = []
     for fn, sid in LOCAL_SOURCE_FILES.items():
-        path = os.path.join(CACHE_DIR, fn)
-        if not os.path.exists(path):
+        path = read_dir / fn
+        if not path.exists():
             continue
-        lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         for i, line in enumerate(lines, 1):
             years = sorted(set(re.findall(r"18\d{2}", line)))
             if not years:
@@ -1174,7 +1215,7 @@ def mine_local() -> int:
             })
     payload = {
         "generated": date.today().isoformat(),
-        "sourceDir": "data_scripts/_cache/marx-20261202",
+        "sourceDir": os.path.relpath(CACHE_DIR, REPO_ROOT),
         "note": "R2 --mine-local 原始候选；入产品条目已逐条核定并落 TIMELINE_R2_SEED，原始候选仅作审计留痕。",
         "candidates": candidates,
     }
@@ -1186,28 +1227,30 @@ def mine_local() -> int:
 
 
 def build_sources_md(unresolved_count: int) -> str:
+    snap_rel = f"data_scripts/_cache/{_latest_snapshot(MARX_PREFIX).name}"
     lines = [
         "# 马克思（D18）条目数据 · 来源与许可说明",
         "",
         "> 合规口径（备案 :955-961 逐字）：「Marx/Engels 著作公版 + 中文译本（中央编译局）+ Marxists Internet Archive + Wikidata（CC0）+ Wikipedia（CC BY-SA 标注）」；",
         "> 「只用公开出版物 + 公版信息 + 标注出处，不用内部/涉密数据」。",
-        "> 取用日期：2026-12-02。取源快照：`data_scripts/_cache/marx-20261202/`。",
+        f"> 取用日期：2026-12-02。取源快照：`{snap_rel}/`。",
         "",
         "## 一、登记来源（每条 data 的 source 字段均可回此表）",
         "",
     ]
     for sid, s in SOURCES.items():
         lic = LICENSES[s["license"]]
+        url = s["url"].replace("@SNAP@", snap_rel)
         lines += [
             f"### 源 {sid}：{s['name']}",
             f"- 许可：`{s['license']}` —— {lic['full']}",
             f"- 开源包收录：{'允许' if lic['openPackage'] else '禁入（译本 / BY-SA / 网页事实层 / 规格锚点 / 坐标表均不进 luowen-data）'}",
             f"- 取用日期：{s['retrieved']}",
-            f"- 出处/URL：{s['url']}",
+            f"- 出处/URL：{url}",
             f"- 取用范围：{s['scope']}",
         ]
         if s.get("cache"):
-            lines.append(f"- 仓内快照：{s['cache']}")
+            lines.append(f"- 仓内快照：{s['cache'].replace('@SNAP@', snap_rel)}")
         lines.append("")
     lines += [
         "## 二、未取到的源（本轮不可达，相关条目已入 unresolved）",
@@ -1361,11 +1404,17 @@ def main() -> int:
                         help="扫描选读件快照抽取年份候选，写 mined_local.json（审计留痕，不并入产品）")
     parser.add_argument("--merge", action="store_true",
                         help="把 R2 新锚点按 year+text 去重合入 timeline.json，重写产物与清单")
+    parser.add_argument("--date", help="快照目录日期 YYYYMMDD（默认今天；环境变量 LEGADO_DATA_DATE 亦可注入）")
     args = parser.parse_args()
+
+    global CACHE_DIR
+    stamp = _resolve_data_date(args.date)
+    CACHE_DIR = os.path.join(CACHE_ROOT, f"{MARX_PREFIX}-{stamp}")
 
     if args.mine_local:
         n = mine_local()
-        print(f"MARX-MINE: 候选 {n} 条 -> data_scripts/_cache/marx-20261202/mined_local.json")
+        out_rel = os.path.relpath(os.path.join(CACHE_DIR, "mined_local.json"), REPO_ROOT)
+        print(f"MARX-MINE: 候选 {n} 条 -> {out_rel}")
         return 0
 
     docs, errs, counts, license_dist = scan_data()
