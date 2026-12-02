@@ -1,0 +1,49 @@
+# ---------- 数据资产周更与清单核对（D-00 地基） ----------
+# 对应 `docs/派单队列.md` 第 1289 行「周更」条：串起各包增量刷新，挂 CI 每周一次；
+# 刷新失败不阻断主构建，但必须在 manifest 留 lastFailure 与原因，不许静默降级。
+#
+# 本 workflow 与编译/打包链路物理拆分：独立触发、独立 job，不挂 needs、不 gate 主 run；
+# 步骤只跑只读核对（--check-only），不执行联网生成、不回写数据产物。
+# 注意：本文件不改动 verify.yml / package.yml / screenshot.yml 等既有 workflow 的触发条件。
+name: Data refresh (weekly)
+
+on:
+  # 每周一 02:30 UTC（北京 10:30）增量核对一次；允许手动 dispatch 取证。
+  schedule:
+    - cron: "30 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  data-refresh:
+    name: Weekly data manifest check
+    # 失败不阻断主构建：本 job 仅做数据清单核对，红了不拖垮编译/打包链路。
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Refresh chain (check-only)
+        continue-on-error: true
+        run: |
+          bash data_scripts/refresh-data.sh --check-only 2>&1 | tee /tmp/refresh.log
+
+      - name: Manifest check
+        continue-on-error: true
+        run: |
+          python3 data_scripts/data-manifest.py --check 2>&1 | tee /tmp/manifest.log
+
+      - name: Write gate lines to job summary
+        if: always()
+        run: |
+          {
+            echo "## Data refresh 门禁末行"
+            echo '```'
+            echo "refresh:  $(tail -n 1 /tmp/refresh.log)"
+            echo "manifest: $(tail -n 1 /tmp/manifest.log)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

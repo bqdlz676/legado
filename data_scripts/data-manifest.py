@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+"""数据资产清单与机械核对脚本（D-00 地基，纯标准库，只读数据产物）。
+
+职责（对应 `docs/派单队列.md` 第 1287 行「清单」条）：
+- ``--update``：扫描 ``app/src/main/assets/`` 下纳入登记口径的业务数据产物，
+  逐件记 ``path / domain / rows / bytes / sha256 / generator / legacy_flat``，
+  汇总 ``schemaVersion / generated_at / 按域 confidence 分布``，写进
+  ``assets/data_manifest.json``。时间戳只写进清单，不进任何数据行（第 1285 行「幂等」条）。
+- ``--check``：把磁盘实况与清单逐文件比对，输出末行门禁行；不一致 exit 1。
+
+纳入口径（只登记业务数据产物；阅读器壳资源不登记）：
+- GEO    根目录地名/实体/今地表（place* / world_place*）。
+- PERSON person* 基础表与三件硬化派生表（person_confidence/conflicts/dup_groups.tsv）。
+- DICT   char_* / ci_* / en_dict.bin / zh_ci.bin / ci_pinyin.bin / st.txt / ts.txt。
+- ALLUSION allusion.txt。
+- ASTRO  astro/*.csv。
+- ERA    era.json。
+- BOOK   books/*.txt。
+地图战役/势力 js、web/relation/textmate/defaultData/fonts/bg 等壳资源不在本清单口径，
+其缺口登记在 `docs/数据-可更新机制-20261202.md` 第三节。
+
+口径说明：
+- 行数只计非空行；``#`` 起头的表头/注释行不计入行数，但用于解析 confidence/source 列。
+- 二进制（.bin）行数记 ``null``，字节数与 sha256 照算。
+- ``generator`` 由内置映射表反查；映射表未覆盖者标 ``unmapped``，绝不猜测。
+- ``legacy_flat``：文件尚未落到契约目标分层目录（dict/ people/ map/ 等）即标 true；
+  W311 迁移落位后由刷新链按新路径自动跟随，本字段无需手改。
+"""
+import datetime
+import hashlib
+import json
+import os
+import sys
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ASSETS_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets")
+MANIFEST_PATH = os.path.join(ASSETS_DIR, "data_manifest.json")
+
+SCHEMA_VERSION = 1
+
+# ---- 纳入登记口径：basename 匹配（W311 分层迁移后路径变化仍可跟随）------------
+GEO_FILES = {
+    "place.txt", "place_entity.txt", "place_name.txt", "place_geo.json",
+    "world_place.txt", "world_place_en.txt",
+}
+PERSON_FILES = {
+    "person.txt", "person_core.txt", "person_alias.txt", "person_dup.txt",
+    "person_l1.txt", "person_terms.txt", "princes.txt",
+    "person_confidence.tsv", "person_conflicts.tsv", "person_dup_groups.tsv",
+}
+# 人物域派生表前缀（迁移过渡态新增的映射/未解析表，纳入登记但归属待对应脚本定稿）。
+PERSON_PREFIXES = ("person_l1_",)
+DICT_FILES = {
+    "char_dict.txt", "char_pinyin.txt", "char_shuowen.txt", "char_usage.txt",
+    "ci_prefix.txt", "en_dict.bin", "zh_ci.bin", "ci_pinyin.bin",
+    "st.txt", "ts.txt",
+}
+ALLUSION_FILES = {"allusion.txt"}
+ERA_FILES = {"era.json"}
+
+BINARY_EXTS = {".bin", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ttf", ".otf", ".woff"}
+# 备份 / 说明文档 / 派生索引不登记为数据产物。
+SKIP_EXTS = {".md", ".bak", ".sqlite", ".sqlite3", ".sha256"}
+
+DOMAIN_LABEL = {
+    "GEO": "地理", "PERSON": "人物", "DICT": "词典", "ALLUSION": "典故",
+    "ASTRO": "天文", "ERA": "纪年", "BOOK": "书籍",
+}
+
+# ---- generator 映射表：basename -> 生成脚本（相对 data_scripts/）--------------
+# 按 basename 归属，分层迁移后路径变化不丢归属；未在表内者标 unmapped，不反查、不猜。
+GENERATOR_MAP = {}
+for _f in GEO_FILES:
+    GENERATOR_MAP[_f] = "build_geo.py"
+for _f in ("person.txt", "person_core.txt", "person_alias.txt", "person_dup.txt",
+           "person_l1.txt", "person_terms.txt", "princes.txt"):
+    GENERATOR_MAP[_f] = "build_people.py"
+for _f in ("person_confidence.tsv", "person_conflicts.tsv", "person_dup_groups.tsv"):
+    GENERATOR_MAP[_f] = "harden-people.py"
+for _f in DICT_FILES:
+    GENERATOR_MAP[_f] = "build_dict.py"
+# astro：按当前产物的最终覆写脚本归属（fetch_tycho 初代全量写出，
+# star_names / asterism_members 由后续派生脚本覆写，故归后者）。
+for _f in ("stars.csv", "constellation_lines.csv", "asterisms.csv", "field_allocations.csv"):
+    GENERATOR_MAP[_f] = "astro_fetch_tycho.py"
+GENERATOR_MAP["star_names.csv"] = "astro_build_names.py"
+for _f in ("asterism_members.csv", "asterism_members_unresolved.tsv",
+           "asterism_members_conflicts.tsv", "asterism_members_name_drift.tsv"):
+    GENERATOR_MAP[_f] = "build_asterism_members.py"
+
+# 路径优先映射：同 basename 在分层目录与根目录归属不同脚本时，按相对路径精确指定。
+PATH_GENERATOR = {
+    "people/person_l1.txt": "build-person-l1.py",
+    "people/person_l1_map.tsv": "build-person-l1.py",
+    "people/person_l1_unresolved.tsv": "build-person-l1.py",
+}
+
+UNMAPPED = "unmapped"
+
+
+def classify(rel_path: str) -> str:
+    """把一件纳入口径的资产归入数据域；不在口径内返回空串。"""
+    base = os.path.basename(rel_path)
+    parts = rel_path.split(os.sep)
+    head = parts[0]
+    if head == "astro":
+        return "ASTRO"
+    if head == "books":
+        return "BOOK"
+    if base in GEO_FILES:
+        return "GEO"
+    if base in PERSON_FILES or base.startswith(PERSON_PREFIXES):
+        return "PERSON"
+    if head == "people":
+        return "PERSON"
+    if base in DICT_FILES:
+        return "DICT"
+    if head == "dict":
+        return "DICT"
+    if base in ALLUSION_FILES:
+        return "ALLUSION"
+    if base in ERA_FILES:
+        return "ERA"
+    return ""
+
+
+def _sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _split_line(line: str):
+    """按表头常见分隔符切列：优先制表符，其次逗号，再退到空白。"""
+    if "\t" in line:
+        return line.split("\t")
+    if "," in line:
+        return line.split(",")
+    return line.split()
+
+
+def _parse_confidence(lines):
+    """从文本行里解析 confidence 分布。
+
+    返回 ``(confidence_dict, has_source, confidence_col, source_col)``；
+    表头找不到 confidence 列时 confidence_dict 为 None。
+    """
+    header_idx = None
+    header_cols = []
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped.startswith("#"):
+            continue
+        cols = [c.strip().lstrip("#").strip() for c in _split_line(stripped)]
+        joined = " ".join(cols)
+        if "confidence" in joined or "置信" in joined:
+            header_idx, header_cols = i, cols
+            break
+    if header_idx is None:
+        return None, False, None, None
+
+    conf_col = next((j for j, c in enumerate(header_cols)
+                     if c in ("confidence", "置信", "置信度")), None)
+    src_col = next((j for j, c in enumerate(header_cols)
+                    if c in ("source", "source_ref", "来源")), None)
+    if conf_col is None:
+        return None, src_col is not None, None, src_col
+
+    dist = {}
+    for line in lines[header_idx + 1:]:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        cols = _split_line(stripped)
+        if conf_col >= len(cols):
+            continue
+        value = cols[conf_col].strip() or "(空)"
+        dist[value] = dist.get(value, 0) + 1
+    return dist, src_col is not None, conf_col, src_col
+
+
+def measure(path: str, rel_path: str) -> dict:
+    """读单件资产出指标；只读不写。"""
+    ext = os.path.splitext(rel_path)[1].lower()
+    binary = ext in BINARY_EXTS
+    entry = {
+        "path": rel_path,
+        "domain": classify(rel_path),
+        "rows": None,
+        "bytes": os.path.getsize(path),
+        "sha256": _sha256_file(path),
+        "generator": PATH_GENERATOR.get(rel_path) or GENERATOR_MAP.get(os.path.basename(rel_path), UNMAPPED),
+        "legacy_flat": not rel_path.startswith(("dict/", "people/", "map/")),
+        "has_source": False,
+        "confidence": None,
+    }
+    if binary:
+        return entry
+
+    try:
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            text = f.read()
+    except OSError:
+        entry["confidence"] = None
+        return entry
+
+    lines = text.splitlines()
+    entry["rows"] = len([ln for ln in lines if ln.strip()])
+    dist, has_source, _, _ = _parse_confidence(lines)
+    entry["has_source"] = has_source
+    entry["confidence"] = dist
+    return entry
+
+
+def iter_assets():
+    """遍历纳入口径的文件，产出 (full_path, rel_path)。"""
+    if not os.path.isdir(ASSETS_DIR):
+        return
+    for base_dir, _dirs, names in os.walk(ASSETS_DIR):
+        names.sort()
+        for name in names:
+            if name.startswith(".") or name == "data_manifest.json":
+                continue
+            # 备份 / 说明文档 / 派生索引不登记为数据产物。
+            if os.path.splitext(name)[1].lower() in SKIP_EXTS:
+                continue
+            full = os.path.join(base_dir, name)
+            rel = os.path.relpath(full, ASSETS_DIR)
+            if classify(rel):
+                yield full, rel
+
+
+def scan_entries():
+    entries = []
+    for full, rel in iter_assets():
+        entries.append(measure(full, rel))
+    entries.sort(key=lambda e: e["path"])
+    return entries
+
+
+def summarize(entries):
+    """按域汇总文件数 / 行数 / 字节数 / confidence 分布。"""
+    domains = {}
+    for e in entries:
+        bucket = domains.setdefault(e["domain"], {
+            "label": DOMAIN_LABEL[e["domain"]], "files": 0, "rows": 0, "bytes": 0,
+            "confidence": {},
+        })
+        bucket["files"] += 1
+        bucket["rows"] += e["rows"] or 0
+        bucket["bytes"] += e["bytes"]
+        if e["confidence"]:
+            for k, v in e["confidence"].items():
+                bucket["confidence"][k] = bucket["confidence"].get(k, 0) + v
+    return dict(sorted(domains.items()))
+
+
+def cmd_update():
+    entries = scan_entries()
+    domains = summarize(entries)
+    # 保留既有 lastFailure：中途失败痕迹不得被 --update 抹掉；清空只由刷新成功后的
+    # clear_failure 负责（见 refresh-data.sh）。首跑无旧清单时记 None。
+    prev_failure = None
+    if os.path.exists(MANIFEST_PATH):
+        try:
+            with open(MANIFEST_PATH, encoding="utf-8") as f:
+                prev_failure = json.load(f).get("lastFailure")
+        except (ValueError, OSError):
+            prev_failure = None
+    manifest = {
+        "schemaVersion": SCHEMA_VERSION,
+        "generated_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "assetsDir": os.path.relpath(ASSETS_DIR, REPO_ROOT),
+        "entryCount": len(entries),
+        "domains": domains,
+        "entries": entries,
+        "lastFailure": prev_failure,
+    }
+    with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    total_rows = sum(e["rows"] or 0 for e in entries)
+    print("DATA-MANIFEST: UPDATE（文件 %d / 行 %d / 字节 %d）" % (
+        len(entries), total_rows, sum(e["bytes"] for e in entries)))
+    return 0
+
+
+def _load_manifest():
+    if not os.path.exists(MANIFEST_PATH):
+        print("DATA-MANIFEST: MISSING（清单不存在，先跑 --update）")
+        return None
+    with open(MANIFEST_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def cmd_check():
+    manifest = _load_manifest()
+    if manifest is None:
+        return 1
+
+    disk = {e["path"]: e for e in scan_entries()}
+    registered = {e["path"]: e for e in manifest.get("entries", [])}
+
+    problems = []
+
+    # 清单有、磁盘无：缺失文件。
+    for rel, old in registered.items():
+        if rel not in disk:
+            problems.append("%s：清单登记但磁盘缺失" % rel)
+
+    # 磁盘有、清单无：新增未登记。
+    for rel, cur in disk.items():
+        if rel not in registered:
+            problems.append("%s：新增未登记（generator=%s）" % (rel, cur["generator"]))
+            continue
+
+        old = registered[rel]
+        # 行数比对。
+        if (cur["rows"] or 0) != (old.get("rows") or 0):
+            problems.append("%s：行数变（清单 %s / 磁盘 %s）" % (
+                rel, old.get("rows"), cur["rows"]))
+        # 字节数比对。
+        if cur["bytes"] != old.get("bytes"):
+            problems.append("%s：字节数变（清单 %s / 磁盘 %s）" % (
+                rel, old.get("bytes"), cur["bytes"]))
+        # sha256 比对。
+        if cur["sha256"] != old.get("sha256"):
+            problems.append("%s：sha256 变（清单 %s… / 磁盘 %s…）" % (
+                rel, (old.get("sha256") or "")[:12], cur["sha256"][:12]))
+        # 生成脚本：映射表能反查到脚本，但清单漏记 generator。
+        mapped = PATH_GENERATOR.get(rel) or GENERATOR_MAP.get(os.path.basename(rel))
+        if mapped and old.get("generator") != mapped:
+            problems.append("%s：缺生成脚本（清单 %s / 应为 %s）" % (
+                rel, old.get("generator"), mapped))
+        # 未映射产物在清单里也必须标 unmapped，不留空。
+        if not old.get("generator"):
+            problems.append("%s：generator 字段为空" % rel)
+
+    total_files = len(disk)
+    total_rows = sum(e["rows"] or 0 for e in disk.values())
+    bad = len(problems)
+
+    for p in problems:
+        print("  ✗ " + p)
+
+    if bad:
+        print("DATA-MANIFEST: MISMATCH（文件 %d / 行 %d / 不一致 %d）" % (
+            total_files, total_rows, bad))
+        return 1
+
+    print("DATA-MANIFEST: OK（文件 %d / 行 %d / 不一致 0）" % (total_files, total_rows))
+    return 0
+
+
+def main(argv):
+    if "--update" in argv:
+        return cmd_update()
+    if "--check" in argv:
+        return cmd_check()
+    print(__doc__.strip())
+    print("\n用法：python3 data_scripts/data-manifest.py --update | --check")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

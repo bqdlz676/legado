@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-02T16:02:13+08:00",
+  "generated_at": "2026-12-02T16:05:08+08:00",
   "assetsDir": "app/src/main/assets",
   "entryCount": 89,
   "domains": {
@@ -807,7 +807,7 @@
       "rows": 362,
       "bytes": 31748,
       "sha256": "3828d022926fc76d567658db060c3995d65686b85017ab9217af37ea211dfe5b",
-      "generator": "build_people.py",
+      "generator": "build-person-l1.py",
       "legacy_flat": false,
       "has_source": true,
       "confidence": {
@@ -822,7 +822,7 @@
       "rows": 362,
       "bytes": 9696,
       "sha256": "61fa1740acb16531aee8aefe571e072034d332c92f1d9622d27e13eb4657b46e",
-      "generator": "unmapped",
+      "generator": "build-person-l1.py",
       "legacy_flat": false,
       "has_source": false,
       "confidence": {
@@ -837,7 +837,7 @@
       "rows": 272,
       "bytes": 23590,
       "sha256": "3f9d3df212bf98da1985565605875a5504a5ba57c4605db4591567bbb8d46dc3",
-      "generator": "unmapped",
+      "generator": "build-person-l1.py",
       "legacy_flat": false,
       "has_source": false,
       "confidence": null
