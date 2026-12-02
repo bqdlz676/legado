@@ -176,30 +176,10 @@
    "action": "hold"
   },
   {
-   "phase": "敢死冲中坚",
-   "note": "敢死三千从城西水上冲其中坚，王寻阵死",
+   "phase": "反击夹击大溃",
+   "note": "敢死三千从城西水上冲其中坚、王寻阵死；城中鼓噪而出，莽军大溃、走者相腾践赴水死者以万数",
    "source": "《后汉书·光武帝纪上》",
    "start": 9,
-   "end": 14,
-   "states": [
-    {
-     "side": "gengshi",
-     "morale": "steady",
-     "fatigue": 2
-    },
-    {
-     "side": "xinmang",
-     "morale": "steady",
-     "fatigue": 2
-    }
-   ],
-   "action": "flank"
-  },
-  {
-   "phase": "里外夹击大溃",
-   "note": "城中鼓噪而出，莽军大溃，走者相腾践，赴水死者以万数",
-   "source": "《后汉书·光武帝纪上》",
-   "start": 14,
    "end": 18,
    "states": [
     {

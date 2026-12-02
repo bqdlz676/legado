@@ -168,30 +168,10 @@
    "action": "advance"
   },
   {
-   "phase": "先破西路",
-   "note": "努尔哈赤集中八旗破杜松于萨尔浒，杜松战死",
-   "source": "《清太祖武皇帝实录》卷三",
+   "phase": "逐路击破",
+   "note": "努尔哈赤集中八旗破杜松于萨尔浒、杜松战死；回军破马林于尚间崖，再设伏破刘綎于阿布达里冈",
+   "source": "《清太祖武皇帝实录》卷三；《明史·神宗本纪》",
    "start": 4,
-   "end": 8,
-   "states": [
-    {
-     "side": "jin",
-     "morale": "steady",
-     "fatigue": 1
-    },
-    {
-     "side": "ming",
-     "morale": "steady",
-     "fatigue": 1
-    }
-   ],
-   "action": "hold"
-  },
-  {
-   "phase": "再摧北东",
-   "note": "回军破马林于尚间崖，再设伏破刘綎于阿布达里冈",
-   "source": "《明史·神宗本纪》",
-   "start": 8,
    "end": 12,
    "states": [
     {
