@@ -40,7 +40,7 @@ sha256sum docs/落文-规矩总纲.md \
 - `639599188249e9abd79b0d114ff10d9437e05aa517143ba8394ba3510739915e` · data_scripts/check-gate-consistency.py
 - `39950d38f2291d2f79c6e2e191de2d1e2cf9db946502b857d61b6559ea11e3a2` · data_scripts/check-onboarding.py
 - `8e1fec25dcdadffe332a43f24740d11c6fd5d5c6143a793e6693cc9348596050` · data_scripts/check-unresolved-completeness.py
-- `d8bd3537f0d5c4c8bbcd5ec5c8cbd15b18759a6e012be79dee93ba9d66265978` · data_scripts/check-domain-ownership.py（域所有权闸）
+- `2cf4c15046c60de4f7f8bef96f6f9ab2efe59f99dd2fef98f6f2450658fec336` · data_scripts/check-domain-ownership.py（域所有权闸）
 - `6e75d10268ece762aa115cfa21503f95180296b244c641f4ec6610e12f8d0455` · docs/域/域清单-A.tsv
 - `3515486c1d5c1b3a03946c94ac2b3650edc853258f7e33a8b3d8b1c5ff3969c8` · docs/域/域清单-B.tsv
 - `1ef7aea3fb44176b94ce034b95bcc7a35d84f96eec37096e2e729ae73c501345` · docs/域/两线一致性核对-20261202.md

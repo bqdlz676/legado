@@ -74,6 +74,20 @@ def git(*args: str) -> str:
     return r.stdout
 
 
+def _unquote(raw: str) -> str:
+    # git 对非 ASCII 路径默认加双引号并把字面量写成 \345\215\217 这种八进制转义；
+    # 为什么在这里兜：--paths 的入参常由 `git show --name-only` 直接喂进来，
+    # 不解码就会拿转义串去比清单，中文路径永远命中不了（表现为"假越界"）。
+    s = raw.strip()
+    if len(s) >= 2 and s.startswith('"') and s.endswith('"'):
+        body = s[1:-1]
+        try:
+            return body.encode("latin1", "backslashreplace").decode("unicode_escape").encode("latin1").decode("utf-8")
+        except (UnicodeDecodeError, UnicodeEncodeError):
+            return body
+    return s
+
+
 def collect(args) -> list[str]:
     if args.staged:
         out = git("diff", "--cached", "--name-only")
@@ -81,11 +95,11 @@ def collect(args) -> list[str]:
         base = git("merge-base", "HEAD", args.branch).strip()
         out = git("diff", "--name-only", f"{base}..{args.branch}")
     elif args.paths:
-        out = "\n".join(args.paths)
+        out = "\n".join(args.paths)  # 逐条走 _unquote
     else:
         print("需要 --staged / --branch <ref> / --paths ... 之一")
         sys.exit(2)
-    return [p for p in (x.strip() for x in out.splitlines()) if p]
+    return [p for p in (_unquote(x) for x in out.splitlines()) if p]
 
 
 def main() -> int:
