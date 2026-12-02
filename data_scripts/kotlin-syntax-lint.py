@@ -254,15 +254,20 @@ def check_style_only_params(clean: str):
 
 
 
-LINE_WARN = 600  # 与 check-frankenstein.py 的 LINE_WARN 同口径（p95）
+LINE_WARN = 600  # 与 check-frankenstein.py 的 LINE_WARN 同口径（p95，只作审计告警）
+NEW_FILE_FAIL = 900  # 新增文件物理行硬顶，与 W20b 的 900 有效行硬顶同一数量级
 
 
 def check_new_oversized(path: str, git_rel: str = None):
-    """S4：新增文件 >=600 行 -> FAIL。
+    """S4：新增文件 >=900 物理行 -> FAIL。
 
-    为什么只管"新增"：仓内既有 50 个 >=600 行文件是历史包袱（棘轮在册），
-    对新文件判死才既止血又不误杀。实测 2026-11-26：新面板 731 行把债务棘轮
-    oversized_warn 从 50 顶到 51，推送前才发现，白跑一轮拆分单。
+    为什么从 600 放宽到 900（2026-12-02，用户令「让行数预算这些机制更加灵活一些」）：
+    600 与 W20b 的 900 上限互相打架，子代理按规则本该放行，却撞 lint 红，
+    W297 因此把 776 行压到 536 行（删注释与空行），属于为数字改结构；
+    预算的裁量权归 W20b 与派单 R 值，lint 只兜住真正的巨型文件。
+
+    为什么仍只管"新增"：仓内既有 50 个 >=600 行文件是历史包袱（棘轮在册），
+    只对新文件设顶，才既止血又不误杀存量。
 
     git_rel：被验文件在仓库内的相对路径（快照模式由调用方显式传入）。HEAD 跟踪态
     判定只认这个路径；不传时退回从传入路径猜仓库相对路径（旧行为，向后兼容）。
@@ -271,7 +276,7 @@ def check_new_oversized(path: str, git_rel: str = None):
         lines = sum(1 for _ in open(path, encoding='utf-8', errors='ignore'))
     except OSError:
         return []
-    if lines < LINE_WARN:
+    if lines < NEW_FILE_FAIL:
         return []
     # 绝对路径会让 `git cat-file HEAD:<abs>` 永远失败 → 跟踪文件被误判为新增（假红）。
     # 快照模式（/tmp/evidence-rev-*）路径不在仓库树内，前缀匹配必然失败；2026-12-01
