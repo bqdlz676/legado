@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-02T18:20:31+08:00",
+  "generated_at": "2026-12-02T22:44:17+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 385,
+  "entryCount": 387,
   "domains": {
     "ALLUSION": {
       "label": "典故",
       "files": 1,
       "rows": 30140,
-      "bytes": 3527747,
+      "bytes": 3527576,
       "confidence": {}
     },
     "ASTRO": {
@@ -52,9 +52,9 @@
     },
     "GEO": {
       "label": "地理",
-      "files": 295,
-      "rows": 2193176,
-      "bytes": 220254015,
+      "files": 297,
+      "rows": 2201899,
+      "bytes": 223901253,
       "confidence": {
         "medium": 665498,
         "low": 207,
@@ -67,9 +67,9 @@
       "rows": 273441,
       "bytes": 17020979,
       "confidence": {
-        "high": 391,
-        "medium": 38726,
-        "low": 50428,
+        "high": 1182,
+        "medium": 38798,
+        "low": 50661,
         "L2": 15451
       }
     }
@@ -79,8 +79,8 @@
       "path": "allusion.txt",
       "domain": "ALLUSION",
       "rows": 30140,
-      "bytes": 3527747,
-      "sha256": "639ad470945dd750678ec1655aaf13d5b2e87f2a10d16aa9423dc1bc2d74ee8c",
+      "bytes": 3527576,
+      "sha256": "1ce5e255e7a007839f1e5b72eaf5c837111ed86631b0145db37db7ce5eae748c",
       "generator": "unmapped",
       "legacy_flat": true,
       "has_source": false,
@@ -839,11 +839,33 @@
       "confidence": null
     },
     {
+      "path": "map/modern/coord_resolved_candidates.tsv",
+      "domain": "GEO",
+      "rows": 165,
+      "bytes": 11439,
+      "sha256": "81d09ef6c6c6b169cdcbd8d20be354acab327c783368ce75edf68a3dad3abd0b",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "map/modern/coord_unresolved.tsv",
       "domain": "GEO",
       "rows": 8722,
       "bytes": 3671176,
       "sha256": "8f588ff61f02c1e4faf18ab2b121000c2e1ed7ab83c9df60d909386af827df53",
+      "generator": "build-place-modern.py",
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "map/modern/coord_unresolved_after.tsv",
+      "domain": "GEO",
+      "rows": 8558,
+      "bytes": 3635799,
+      "sha256": "a54024bba4b9cb39d23b92eae6678535e1fdf579fcbcf0bc0ed3d81526044775",
       "generator": "build-place-modern.py",
       "legacy_flat": false,
       "has_source": false,
@@ -4643,7 +4665,11 @@
       "generator": "build_person_index.py",
       "legacy_flat": false,
       "has_source": false,
-      "confidence": null
+      "confidence": {
+        "high": 791,
+        "low": 233,
+        "medium": 72
+      }
     },
     {
       "path": "people/person_l1_map.tsv",
