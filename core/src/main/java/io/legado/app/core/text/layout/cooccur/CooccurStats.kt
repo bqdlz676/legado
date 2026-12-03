@@ -30,12 +30,12 @@ data class CooccurStats(
     val pairCount: Int,
     val crossChapterPairCount: Int,
     val topPairs: List<BookPairSummary>,
-)
+) {
 
 /**
  * 统计汇总：与索引、强度读数同源，不在统计层另立配对口径。
  */
-object CooccurStats {
+companion object {
 
     /**
      * 从提及清单直接汇总；空输入返回全零快照、空前三，不抛异常。
@@ -86,4 +86,5 @@ object CooccurStats {
             topPairs = top,
         )
     }
+}
 }
