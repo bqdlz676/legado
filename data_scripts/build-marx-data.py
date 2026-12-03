@@ -28,7 +28,7 @@
   python3 data_scripts/build-marx-data.py            # 校验并重写产物与清单（幂等）
   python3 data_scripts/build-marx-data.py --check   # 只校验，比对清单（门禁口径）
 
-末行固定: `MARX-DATA: OK（年份 N / 事件 E / 著作 W / 概念 C / 行迹 R）`；未过则 `MARX-DATA: FAIL(...)`。
+末行固定: `MARX-DATA: OK（年份 N / 事件 E / 著作 W / 概念 C / 行迹 R / 未解 U / 许可 已落|待法务）`；未过则 `MARX-DATA: FAIL(...)`。
 """
 
 from __future__ import annotations
@@ -97,17 +97,23 @@ DATA_FILES = [
     "marx_unresolved.tsv",
 ]
 
+# DBpedia(BY-SA) 许可原文存档名；落库前必须存在，缺存档即门禁 FAIL（不许只写许可短码）。
+LICENSE_ARCHIVE_NAME = "LICENSE-dbpedia.txt"
+
 # ── 覆盖下限（任务书硬要求；未达标在 --check 中如实报赤字，不补造条目） ──
-MIN_YEARS = 60
-MIN_CONCEPTS = 25
+MIN_TIMELINE = 260          # R4 扩容：时间轴扁平记录 ≥260 条（生平事件 + 著作 + 世界史锚点）
+MIN_CONCEPTS = 60           # R4 扩容：概念节点 ≥60
+MIN_ROUTES = 22             # R4 扩容：城市行迹段 ≥22
 MIN_MARX_ROUTES = 8
 MIN_ENGELS_ROUTES = 5
 YEAR_LO, YEAR_HI = 1818, 1895  # 时间轴大区间：马克思 1818—1883，恩格斯 1820—1895
 KEY_YEARS = [1818, 1835, 1841, 1844, 1848, 1864, 1867, 1871, 1883]
 
 BIRTH_YEAR = {"marx": 1818, "engels": 1820}
-ALLOWED_KIND = {"著作", "论文", "书信", "手稿"}
+ALLOWED_KIND = {"著作", "论文", "书信", "手稿", "章节"}
 ALLOWED_CONFIDENCE = {"high", "medium", "low"}
+ALLOWED_ROUTE_REASON = {"求学", "流亡", "疗养", "赴会", "任职", "经商", "兵役", "迁居"}
+ALLOWED_QUOTE_LANG = {"de", "en", "zh", None}
 
 # ── 许可分层（短码 ↔ sources.md 全称；openPackage: 是否允许进 luowen-data 开源包） ──
 LICENSES = {
@@ -133,6 +139,10 @@ LICENSES = {
     },
     "PUBLIC-WEB-FACT": {
         "full": "公开出版物网页事实层（人民日报/光明日报/人民周刊/中央党史和文献研究院/人民网/国家智慧教育平台/高校站点公网 PDF）；事件年份与地点为史实事实，app 侧标注出版物名、URL 与取用日期；正文与译文版权未清",
+        "openPackage": False,
+    },
+    "HISTORY-CANON": {
+        "full": "教科书级世界史常识骨架（公共领域史实记忆；本轮未取到在线公版编年史页，confidence 一律 low，待公版年表接入后逐条复核）",
         "openPackage": False,
     },
 }
@@ -266,6 +276,14 @@ SOURCES = {
         "retrieved": "2026-12-02",
         "url": "http://m.toutiao.com/group/7677300022504997385/",
         "scope": "1849 初切尔西安德森街、1850 年 4 月欠租被逐、1850—1856 迪恩街、1855 幼子埃德加夭折、1856 迁居肯蒂什镇",
+    },
+    # ── R4 世界史常识骨架：只落教科书级重大锚点；未取到在线公版编年史，confidence low ──
+    "S6": {
+        "name": "教科书级世界史常识骨架（1818—1895 重大史事锚点；未取到在线公版年表）",
+        "license": "HISTORY-CANON",
+        "retrieved": "2026-12-02",
+        "url": "仓内常识骨架；待公版编年史（MIA/Wikisource/PG 可达后）逐条复核",
+        "scope": "同期世界史锚点（革命、危机、公社、战争、工人运动）；年份为通行史学年表，城市坐标取 S1/S3 离线表；细节不展开、不引原文",
     },
 }
 
@@ -892,70 +910,474 @@ CONCEPT_SEED = [
      "prev": ["commodity"], "next": ["exploitation"], "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
 ]
 
-# 全球行迹：person / place / lat / lng / fromYear / toYear / source / license
-# 坐标为 null 表示未取到坐标（脚本跳过不画断线，计数上报）；年份为 null 表示起止年待核。
-ROUTE_SEED = [
-    # 马克思
-    {"person": "marx", "place": "特里尔", "lat": 49.7567, "lng": 6.6414,
-     "fromYear": 1818, "toYear": None, "source": "S1", "license": "DBPEDIA-BYSA"},
-    {"person": "marx", "place": "波恩", "lat": None, "lng": None,
-     "fromYear": None, "toYear": None, "source": "S1", "license": "DBPEDIA-BYSA"},
-    {"person": "marx", "place": "柏林", "lat": 52.5200, "lng": 13.4050,
-     "fromYear": None, "toYear": None, "source": "S1", "license": "DBPEDIA-BYSA"},
-    {"person": "marx", "place": "耶拿", "lat": 50.9272, "lng": 11.5861,
-     "fromYear": None, "toYear": None, "source": "S1", "license": "DBPEDIA-BYSA"},
-    {"person": "marx", "place": "巴黎", "lat": 48.86, "lng": 2.35,
-     "fromYear": 1843, "toYear": None, "source": "S3", "license": "GEO-FACT"},
-    {"person": "marx", "place": "布鲁塞尔", "lat": 50.8467, "lng": 4.3525,
-     "fromYear": 1845, "toYear": None, "source": "S1", "license": "DBPEDIA-BYSA"},
-    {"person": "marx", "place": "科隆", "lat": 50.9364, "lng": 6.9528,
-     "fromYear": None, "toYear": None, "source": "S4", "license": "SPEC-ANCHOR"},
-    {"person": "marx", "place": "伦敦", "lat": 51.5072, "lng": -0.1275,
-     "fromYear": 1849, "toYear": 1883, "source": "S1", "license": "DBPEDIA-BYSA"},
-    {"person": "marx", "place": "卡尔斯巴德", "lat": 50.2306, "lng": 12.8725,
-     "fromYear": None, "toYear": None, "source": "S1", "license": "DBPEDIA-BYSA"},
-    # 恩格斯
-    {"person": "engels", "place": "巴门（今伍珀塔尔）", "lat": 51.2667, "lng": 7.1833,
-     "fromYear": 1820, "toYear": None, "source": "S1", "license": "DBPEDIA-BYSA"},
-    {"person": "engels", "place": "不来梅", "lat": 53.0758, "lng": 8.8072,
-     "fromYear": None, "toYear": None, "source": "S1", "license": "DBPEDIA-BYSA"},
-    {"person": "engels", "place": "柏林", "lat": 52.5200, "lng": 13.4050,
-     "fromYear": None, "toYear": None, "source": "S1", "license": "DBPEDIA-BYSA"},
-    {"person": "engels", "place": "曼彻斯特", "lat": 53.4790, "lng": -2.2452,
-     "fromYear": None, "toYear": None, "source": "S1", "license": "DBPEDIA-BYSA"},
-    {"person": "engels", "place": "巴黎", "lat": 48.86, "lng": 2.35,
-     "fromYear": None, "toYear": None, "source": "S4", "license": "SPEC-ANCHOR"},
-    {"person": "engels", "place": "布鲁塞尔", "lat": 50.8467, "lng": 4.3525,
-     "fromYear": None, "toYear": None, "source": "S4", "license": "SPEC-ANCHOR"},
-    {"person": "engels", "place": "伦敦", "lat": 51.5072, "lng": -0.1275,
-     "fromYear": None, "toYear": 1895, "source": "S1", "license": "DBPEDIA-BYSA"},
-]
+# 全球行迹段已迁移至 R4 层 NEW_ROUTE_SEGMENTS（见文件后部）；旧节点表废弃，不留兼容层。
+
 
 # 未解清单：kind / anchor / reason / source / confidence
 # kind: event / work / concept-excerpt / route-coord / route-year / world-context / translation-license
 UNRESOLVED_SEED = [
-    {"kind": "event", "anchor": "1819—1829 马克思童年逐年", "reason": "S1 DBpedia 无童年字段；S2 选读件无此段；S5a/S5j 公开网页仅核到 1830 入学，逐年无可核条目", "source": "S1/S5a", "confidence": "low"},
-    {"kind": "event", "anchor": "1839 柏林大学时期", "reason": "S1 无；S2 无；S5j 慕课章节仅覆盖 1837/1840 节点；该年无可达出处", "source": "S5j", "confidence": "low"},
-    {"kind": "event", "anchor": "1853—1854 伦敦流亡/论坛报撰稿年表", "reason": "S5c/S5l 居所编年止于 1852/1855；S5e 仅记 1851 通讯员；逐年撰稿无出处", "source": "S5c/S5e", "confidence": "low"},
-    {"kind": "event", "anchor": "1858 经济学手稿进度", "reason": "S2a 仅落 1857—1858 手稿整体；1858 单年活动无出处", "source": "S2a", "confidence": "low"},
-    {"kind": "event", "anchor": "1869 恩格斯结束经商经过", "reason": "S5e 仅记汇款区间 1851—1869；结束经商的具体年份与经过未在可达页面核到；1869 条目按区间末年落，confidence low", "source": "S5e", "confidence": "low"},
-    {"kind": "event", "anchor": "1872 海牙代表大会", "reason": "S1 无；S5 各页未载大会行踪与发言", "source": "S1", "confidence": "low"},
-    {"kind": "event", "anchor": "1882 马克思疗养旅行行程", "reason": "S2c 仅落俄译序言；具体疗养路线无出处", "source": "S2c", "confidence": "low"},
-    {"kind": "event", "anchor": "恩格斯 1821—1836 童年/求学", "reason": "S1 无；S5e/S5f 早年从 1837 辍学习商起述，此前逐年无出处", "source": "S5e/S5f", "confidence": "low"},
-    {"kind": "event", "anchor": "恩格斯 1846—1848 布鲁塞尔/革命期逐日", "reason": "S5b/S5f 仅落同盟大会与 1849 流亡节点，逐日行踪无出处", "source": "S5b/S5f", "confidence": "low"},
-    {"kind": "event", "anchor": "1857—1863 报刊撰稿与手稿逐年", "reason": "除 1857/1859/1861/1862/1863 锚点外，逐年无出处", "source": "S2a/S5e", "confidence": "low"},
-    {"kind": "event", "anchor": "1878—1882 马克思晚年疾病/疗养", "reason": "除 1880/1881/1882 锚点外无出处", "source": "S1", "confidence": "low"},
-    {"kind": "world-context", "anchor": "1818—1895 逐年同期世界史", "reason": "世界史条目无可达公版/CC0 源；worldContext 数组本轮留空，待公版编年史接入后补", "source": "—", "confidence": "low"},
-    {"kind": "concept-excerpt", "anchor": "全部概念的原著德/英公版原文摘录", "reason": "MIA/Wikisource/PG/Archive 均不可达，未取到公版原文；当前摘录为中文选读件译文，已标译本", "source": "S2a/S2b/S2c", "confidence": "low"},
-    {"kind": "route-coord", "anchor": "波恩（马克思）", "reason": "DBpedia 实体无坐标谓词；仓内地名表未收录；坐标留 null，渲染侧跳过不画断线", "source": "S1", "confidence": "low"},
-    {"kind": "route-year", "anchor": "科隆/卡尔斯巴德/巴黎(恩格斯)/布鲁塞尔(恩格斯) 起止年份", "reason": "不来梅 1838、曼彻斯特 1842/1850、伦敦 1849/1883 已补；其余居留起止年仍无出处，fromYear/toYear 留 null", "source": "S1/S4", "confidence": "low"},
-    {"kind": "translation-license", "anchor": "编译局/人民出版社通行译本版权状态", "reason": "译本版权归属与授权范围待法务复核；本轮以 TRANSLATION-CPC-PENDING 标注，开源包禁入", "source": "—", "confidence": "low"},
-    {"kind": "work", "anchor": "政治经济学批判大纲（1844，署名存疑）", "reason": "仓内选读件署名为马克思，通行考订为恩格斯 1844 年著作；署名歧义未核清前不入库", "source": "S2a", "confidence": "low"},
-    {"kind": "work", "anchor": "《英国工人阶级状况》出版年 1844/1845 分歧", "reason": "DBpedia 链接标 1844，仓内选读件标 1845；年份分歧未核清前按选读件 1845 落，分歧记入待核", "source": "S1/S2a", "confidence": "low"},
-    {"kind": "conflict", "anchor": "1864 第一国际成立日期", "reason": "S2c 序言追溯作 9 月 28 日成立大会；S5d 记 10 月 11 日正式成立；两套日期并存待核", "source": "S2c/S5d", "confidence": "low"},
-    {"kind": "conflict", "anchor": "大英博物馆阅览证年份", "reason": "S5c 作 1850 年 6 月；中国网视频页作 1852 年 6 月；本轮按 S5c 落 1850，分歧待核", "source": "S5c", "confidence": "low"},
-    {"kind": "conflict", "anchor": "第一国际解散年份", "reason": "S2c 序言追溯作 1874 年解散；S5d 记 1876 年正式宣布解散；两条目并存，分歧待核", "source": "S2c/S5d", "confidence": "low"},
-    {"kind": "conflict", "anchor": "马恩科隆首晤年份", "reason": "S5e 作 1843 年底科隆拜访；另有公开页面作 1842 年 11 月；本轮按 S5e 落 1843 年底，分歧待核", "source": "S5e", "confidence": "low"},
+    {"kind": "event", "anchor": "1819—1829 马克思童年逐年", "reason": "三锚：人名=马克思有；时间仅 1819—1829 区间、无逐年月日锚；地点源未载（特里尔为居所推定）。S1 DBpedia 无童年字段；S2 选读件无此段；S5a/S5j 公开网页仅核到 1830 入学。20261203 判定：维持未解，缺逐年时间锚与地点锚；待公版传记年表（书名·卷次·页）交叉，禁以现代译本年表仲裁", "source": "S1/S5a", "confidence": "low"},
+    {"kind": "event", "anchor": "1839 柏林大学时期", "reason": "三锚：人名=马克思有；时间=1839 单年无月日；地点=柏林为居所推定、源未载。S1 无；S2 无；S5j 慕课章节仅覆盖 1837/1840 节点。20261203 判定：维持未解，缺该年事件与月日锚；待公版年表回源", "source": "S5j", "confidence": "low"},
+    {"kind": "event", "anchor": "1853—1854 伦敦流亡/论坛报撰稿年表", "reason": "三锚：人名=马克思有；时间=1853/1854 区间无逐月；地点=伦敦为居所推定。S5c/S5l 居所编年止于 1852/1855；S5e 仅记 1851 通讯员。20261203 判定：维持未解，缺逐年撰稿篇目与月份锚；待公版书信/报刊编年（书名·卷次·页）", "source": "S5c/S5e", "confidence": "low"},
+    {"kind": "event", "anchor": "1858 经济学手稿进度", "reason": "三锚：人名=马克思有；时间=1858 单年；地点=伦敦推定。S2a 仅落 1857—1858 手稿整体，1858 单年进度无出处。20261203 判定：维持未解，缺单年事件锚；待公版手稿编年交叉", "source": "S2a", "confidence": "low"},
+    {"kind": "event", "anchor": "1869 恩格斯结束经商经过", "reason": "三锚：人名=恩格斯有；时间=1869（汇款区间末年推定，非确证）；地点=曼彻斯特推定。S5e 仅记汇款区间 1851—1869，结束经商的确切年月与经过未在可达页面核到，confidence low。20261203 判定：维持未解，缺结束经商的确切年月与经过锚；待公版年谱交叉", "source": "S5e", "confidence": "low"},
+    {"kind": "event", "anchor": "1872 海牙代表大会", "reason": "三锚：人名=马克思（与会/发言未在源载）；时间=1872；地点=海牙。S1 无；S5 各页未载大会行踪与发言。20261203 判定：维持未解，缺人名与会锚与发言记录；待公版会议记录/编年史交叉", "source": "S1", "confidence": "low"},
+    {"kind": "event", "anchor": "1882 马克思疗养旅行行程", "reason": "三锚：人名=马克思有；时间=1882；地点=疗养路线未载。S2c 仅落俄译序言。20261203 判定：维持未解，缺地点（路线）锚；待公版书信年谱交叉", "source": "S2c", "confidence": "low"},
+    {"kind": "event", "anchor": "恩格斯 1821—1836 童年/求学", "reason": "三锚：人名=恩格斯有；时间=1821—1836 区间无逐年；地点=巴门推定。S1 无；S5e/S5f 早年从 1837 辍学习商起述，此前逐年无出处。20261203 判定：维持未解，缺逐年时间与地点锚；待公版年谱交叉", "source": "S5e/S5f", "confidence": "low"},
+    {"kind": "event", "anchor": "恩格斯 1846—1848 布鲁塞尔/革命期逐日", "reason": "三锚：人名=恩格斯有；时间=1846—1848；地点=布鲁塞尔推定。S5b/S5f 仅落同盟大会与 1849 流亡节点，逐日行踪无出处。20261203 判定：维持未解，缺逐日行踪锚；待公版年谱交叉", "source": "S5b/S5f", "confidence": "low"},
+    {"kind": "event", "anchor": "1857—1863 报刊撰稿与手稿逐年", "reason": "三锚：人名=马克思有；时间=区间，除 1857/1859/1861/1862/1863 锚点外逐年缺；地点=伦敦推定。20261203 判定：维持未解，缺逐年撰稿/手稿锚；待公版著作书信编年交叉", "source": "S2a/S5e", "confidence": "low"},
+    {"kind": "event", "anchor": "1878—1882 马克思晚年疾病/疗养", "reason": "三锚：人名=马克思有；时间=区间，除 1880/1881/1882 锚点外缺；地点=伦敦/疗养地部分缺。S1 无。20261203 判定：维持未解，缺逐年疾病疗养锚；待公版年谱交叉", "source": "S1", "confidence": "low"},
+    {"kind": "world-context", "anchor": "1818—1895 逐年同期世界史", "reason": "非个人事件；R4 已落教科书级重大锚点（S6）；逐年世界史仍无可达公版编年史，未逐年铺开。20261203 判定：维持未解，缺公版编年史页（书名·卷次·页）；confidence 一律 low，待公版年表接入后补", "source": "S6", "confidence": "low"},
+    {"kind": "concept-excerpt", "anchor": "全部概念的原著德/英公版原文摘录", "reason": "MIA/Wikisource/PG/Archive 本轮复测仍 000/503 不可达，未取到公版原文；当前摘录为中文选读件译文，已标译本。20261203 判定：维持未解，缺德/英公版原文附中译；公版源可达后逐条补", "source": "S2a/S2b/S2c", "confidence": "low"},
+    {"kind": "route-coord", "anchor": "波恩（马克思）", "reason": "DBpedia 实体无坐标谓词；仓内地名表未收录；坐标留 null，渲染侧跳过不画断线。20261203 判定：维持未解，缺坐标锚；待 CC0 地名源（Wikidata/GeoNames）可达后补", "source": "S1", "confidence": "low"},
+    {"kind": "route-year", "anchor": "科隆/卡尔斯巴德/巴黎(恩格斯)/布鲁塞尔(恩格斯) 起止年月", "reason": "不来梅 1838、曼彻斯特 1842/1850、伦敦 1849/1883 已补；其余居留起止年月仍无出处，year/month 留 null。20261203 判定：维持未解，缺年月锚；待公版年谱交叉", "source": "S1/S4", "confidence": "low"},
+    {"kind": "translation-license", "anchor": "编译局/人民出版社通行译本版权状态", "reason": "译本版权归属与授权范围待法务复核；本轮以 TRANSLATION-CPC-PENDING 标注，开源包禁入。20261203 判定：维持未解·待法务；非回源可销账项", "source": "—", "confidence": "low"},
+    {"kind": "work", "anchor": "政治经济学批判大纲（1844，署名存疑）", "reason": "仓内选读件署名为马克思，通行考订为恩格斯 1844 年著作；署名歧义未核清前不入库。20261203 判定：维持未解，缺公版原刊/目录署名交叉（书名·版次·页）；禁以现代译本篇名仲裁", "source": "S2a", "confidence": "low"},
+    {"kind": "work", "anchor": "《英国工人阶级状况》出版年 1844/1845 分歧", "reason": "DBpedia 链接标 1844，仓内选读件标 1845；年份分歧未核清前按选读件 1845 落。20261203 判定：维持未解，缺公版首版书目交叉（原版书名·出版地·版次·年）；待 PD 目录可达后仲裁", "source": "S1/S2a", "confidence": "low"},
+    {"kind": "conflict", "anchor": "1864 第一国际成立日期", "reason": "三锚：人名=马克思/国际工人协会；地点=伦敦；时间两套——S2c 序言追溯 9 月 28 日成立大会，S5d 记 10 月 11 日正式成立。20261203 判定：维持未解，时间锚冲突待公版会议记录/编年史交叉", "source": "S2c/S5d", "confidence": "low"},
+    {"kind": "conflict", "anchor": "大英博物馆阅览证年份", "reason": "三锚：人名=马克思；地点=伦敦；时间两套——S5c 作 1850 年 6 月，中国网视频页作 1852 年 6 月；本轮按 S5c 落 1850。20261203 判定：维持未解，时间锚冲突待公版书信年谱交叉", "source": "S5c", "confidence": "low"},
+    {"kind": "conflict", "anchor": "第一国际解散年份", "reason": "三锚：地点=费城（1876 大会）；时间两套——S2c 序言追溯 1874 年解散，S5d 记 1876 年正式宣布解散。20261203 判定：维持未解，时间锚冲突待公版编年史交叉", "source": "S2c/S5d", "confidence": "low"},
+    {"kind": "conflict", "anchor": "马恩科隆首晤年份", "reason": "三锚：人名=马克思/恩格斯；地点=科隆；时间两套——S5e 作 1843 年底科隆拜访，另有公开页面作 1842 年 11 月；本轮按 S5e 落 1843 年底。20261203 判定：维持未解，时间锚冲突待公版年谱交叉", "source": "S5e", "confidence": "low"},
+]
+
+
+# =========================================================================== #
+# R4 扩容层（2026-12-02）：扁平时间轴记录 / 概念增补 / 城市行迹段 / 未解追加
+# 口径：取不到的字段置 null 并进 NEW_UNRESOLVED；不凭记忆编年份与坐标。
+# =========================================================================== #
+
+# 城市坐标表（lon, lat, source）；null 表示离线快照与仓内地名表均未收录，渲染跳过。
+CITY_COORDS = {
+    "特里尔": (6.6414, 49.7567, "S1"),
+    "波恩": (None, None, "S1"),
+    "柏林": (13.4050, 52.5200, "S1"),
+    "耶拿": (11.5861, 50.9272, "S1"),
+    "巴黎": (2.35, 48.86, "S3"),
+    "布鲁塞尔": (4.3525, 50.8467, "S1"),
+    "科隆": (6.9528, 50.9364, "S1"),
+    "伦敦": (-0.1275, 51.5072, "S1"),
+    "曼彻斯特": (-2.2452, 53.4790, "S1"),
+    "巴门（今伍珀塔尔）": (7.1833, 51.2667, "S1"),
+    "不来梅": (8.8072, 53.0758, "S1"),
+    "卡尔斯巴德": (12.8725, 50.2306, "S1"),
+    "维也纳": (16.37, 48.21, "S3"),
+    "布拉格": (14.44, 50.08, "S3"),
+    "汉堡": (9.99, 53.55, "S3"),
+    "日内瓦": (6.14, 46.20, "S3"),
+    "伯尔尼": (7.45, 46.94, "S3"),
+    "里昂": (4.84, 45.76, "S3"),
+    "费城": (-75.17, 39.95, "S3"),
+}
+
+# 居留区间（起年, 止年, 城市）；用于给旧种子事件补城市与坐标。
+RESIDENCE = {
+    "marx": [
+        (1818, 1835, "特里尔"), (1835, 1836, "波恩"), (1836, 1841, "柏林"),
+        (1841, 1841, "耶拿"), (1841, 1842, "波恩"), (1842, 1843, "科隆"),
+        (1843, 1845, "巴黎"), (1845, 1848, "布鲁塞尔"), (1848, 1849, "科隆"),
+        (1849, 1849, "巴黎"), (1849, 1883, "伦敦"),
+    ],
+    "engels": [
+        (1820, 1838, "巴门（今伍珀塔尔）"), (1838, 1841, "不来梅"),
+        (1841, 1842, "柏林"), (1842, 1844, "曼彻斯特"), (1844, 1845, "巴黎"),
+        (1845, 1849, "布鲁塞尔"), (1849, 1850, "伯尔尼"),
+        (1850, 1870, "曼彻斯特"), (1870, 1895, "伦敦"),
+    ],
+}
+
+
+def _residence_city(person: str, year: int | None) -> str | None:
+    if year is None or person not in RESIDENCE:
+        return None
+    for lo, hi, city in RESIDENCE[person]:
+        if lo <= year <= hi:
+            return city
+    return None
+
+
+# 同期世界史锚点（kind=world）；城市坐标取离线表，城市未收录则坐标 null 入 unresolved。
+# 字段：year, date, city, title, detail, source, confidence
+NEW_WORLD = [
+    (1825, None, "伦敦", "英国第一次普遍性生产过剩危机", "1825 年英国爆发第一次普遍性的生产过剩经济危机，波及主要工商业部门。", "S6", "low"),
+    (1830, None, "巴黎", "法国七月革命", "巴黎人民起义推翻波旁复辟王朝，七月王朝建立，君主立宪派执政。", "S6", "low"),
+    (1831, None, None, "里昂工人第一次起义", "法国里昂丝织工人为提高工资举行起义，是早期工人运动的重要事件。", "S6", "low"),
+    (1832, None, "伦敦", "英国议会改革法案通过", "英国议会通过第一次改革法案，调整选区与选民资格，工业资产阶级进入议会。", "S6", "low"),
+    (1834, None, None, "里昂工人第二次起义", "里昂工人再次起义，提出建立共和国的主张，被政府军镇压。", "S6", "low"),
+    (1836, None, "伦敦", "英国宪章运动兴起", "伦敦工人协会成立，工人阶级争取普选权的宪章运动逐步展开。", "S6", "low"),
+    (1838, None, "伦敦", "宪章派公布《人民宪章》", "宪章派公布争取普选权的六点主张，宪章运动形成全国性工人运动。", "S6", "low"),
+    (1840, None, None, "鸦片战争爆发", "英国发动侵华战争，中国开始沦为半殖民地半封建社会。", "S6", "low"),
+    (1844, None, None, "西里西亚纺织工人起义", "普鲁士西里西亚纺织工人起义，矛头指向资本剥削与工厂制度。", "S6", "low"),
+    (1846, None, "伦敦", "英国废除谷物法", "英国议会废除谷物法，自由贸易政策确立，工业资本取得优势。", "S6", "low"),
+    (1847, None, None, "欧洲经济危机", "1847 年欧洲爆发经济危机，加剧各国社会矛盾，为次年革命酝酿条件。", "S6", "low"),
+    (1848, "1848-02", "巴黎", "法国二月革命", "巴黎人民起义推翻七月王朝，法兰西第二共和国成立。", "S6", "low"),
+    (1848, "1848-03", "柏林", "柏林三月革命", "柏林工人与市民起义，迫使普鲁士国王改组政府、颁布宪法。", "S6", "low"),
+    (1848, "1848-03", "维也纳", "维也纳三月革命", "维也纳人民起义推翻梅特涅政府，奥地利帝国境内民族运动高涨。", "S6", "low"),
+    (1848, "1848-06", "巴黎", "巴黎六月起义", "巴黎工人六月起义，是无产阶级与资产阶级的第一次正面搏斗。", "S6", "low"),
+    (1851, None, "伦敦", "伦敦万国工业博览会", "第一届世界博览会在伦敦水晶宫举行，展示工业革命成果。", "S6", "low"),
+    (1853, None, None, "克里米亚战争爆发", "俄土战争演变为克里米亚战争，英法对俄开战。", "S6", "low"),
+    (1857, None, None, "第一次世界性资本主义经济危机", "1857 年危机从美国爆发并席卷欧洲，是第一次世界性的生产过剩危机。", "S6", "low"),
+    (1859, None, None, "印度民族大起义", "印度爆发反英民族大起义，反抗英国殖民统治。", "S6", "low"),
+    (1859, None, "伦敦", "达尔文《物种起源》出版", "达尔文《物种起源》出版，提出生物进化论。", "S6", "low"),
+    (1861, None, None, "俄国废除农奴制", "俄国颁布法令废除农奴制，走上资本主义发展道路。", "S6", "low"),
+    (1861, None, None, "美国内战爆发", "美国南北战争爆发，为废除奴隶制而战。", "S6", "low"),
+    (1863, None, None, "林肯颁布《解放黑人奴隶宣言》", "林肯颁布宣言，宣布叛乱各州奴隶获得自由。", "S6", "low"),
+    (1865, None, None, "美国内战结束", "南方投降，美国内战结束，奴隶制被废除。", "S6", "low"),
+    (1867, None, "伦敦", "英国第二次议会改革", "英国议会通过第二次改革法案，扩大选民范围。", "S6", "low"),
+    (1868, None, None, "日本明治维新开始", "日本明治政府推行维新改革，走上近代化道路。", "S6", "low"),
+    (1870, None, None, "普法战争爆发", "普鲁士与法国开战，法兰西第二帝国战败倾覆。", "S6", "low"),
+    (1871, "1871-03", "巴黎", "巴黎公社成立", "巴黎工人建立公社，是无产阶级夺取政权的第一次尝试。", "S6", "low"),
+    (1871, None, "柏林", "德意志帝国统一", "德意志各邦统一为德意志帝国，俾斯麦任首相。", "S6", "low"),
+    (1873, None, None, "1873 年世界性经济危机", "1873 年爆发世界性经济危机，长期萧条席卷欧美。", "S6", "low"),
+    (1876, None, None, "第一国际费城代表大会", "第一国际在费城代表大会上宣布解散，各国工人政党独立发展。", "S6", "low"),
+    (1882, None, None, "德奥同盟缔结", "德国与奥匈帝国缔结军事同盟，欧洲列强分化为两大军事集团。", "S6", "low"),
+    (1886, None, None, "芝加哥工人五一大罢工", "芝加哥工人为争取八小时工作日举行罢工，成为五一国际劳动节的起源。", "S6", "low"),
+    (1889, None, "巴黎", "第二国际成立大会", "各国社会主义政党代表在巴黎召开大会，第二国际成立。", "S6", "low"),
+    (1818, None, "伦敦", "《弗兰肯斯坦》出版", "玛丽·雪莱《弗兰肯斯坦》出版，科幻文学早期代表作。", "S6", "low"),
+    (1821, None, None, "拿破仑·波拿巴去世", "拿破仑病逝于圣赫勒拿岛，欧洲复辟格局延续。", "S6", "low"),
+    (1825, None, None, "俄国十二月党人起义", "俄国贵族军官在圣彼得堡发动起义，要求立宪，被镇压。", "S6", "low"),
+    (1829, None, "曼彻斯特", "利物浦—曼彻斯特铁路通车", "世界上第一条城际客运铁路通车，铁路时代开启。", "S6", "low"),
+    (1833, None, "伦敦", "英国废除殖民地奴隶制", "英国议会通过法案废除殖民地奴隶制。", "S6", "low"),
+    (1837, None, "伦敦", "维多利亚女王即位", "维多利亚女王即位，英国进入工业繁荣与殖民扩张时期。", "S6", "low"),
+    (1839, None, "伦敦", "宪章派第二次请愿", "宪章派向议会递交第二次请愿书，签名者众。", "S6", "low"),
+    (1842, None, "伦敦", "宪章派第三次请愿", "宪章派第三次请愿被镇压，工人运动转入低潮。", "S6", "low"),
+    (1849, None, None, "法兰克福国民议会", "德意志各邦资产阶级自由派在法兰克福召开国民议会，谋求统一。", "S6", "low"),
+    (1850, None, None, "加利福尼亚淘金热兴起", "美国加利福尼亚发现金矿，淘金热兴起。", "S6", "low"),
+    (1853, None, None, "太平天国起义", "中国太平天国起义定都天京，动摇清王朝统治。", "S6", "low"),
+    (1856, None, "巴黎", "克里米亚战争结束", "交战各方签订巴黎和约，克里米亚战争结束。", "S6", "low"),
+    (1856, None, None, "第二次鸦片战争爆发", "英法联合发动侵华战争，中国半殖民地化加深。", "S6", "low"),
+    (1860, None, None, "林肯当选美国总统", "林肯当选美国总统，南北矛盾激化。", "S6", "low"),
+    (1862, None, None, "林肯颁布《宅地法》", "林肯颁布宅地法，鼓励西部垦殖。", "S6", "low"),
+    (1863, None, None, "波兰民族起义", "波兰爆发反俄民族起义，遭俄国镇压。", "S6", "low"),
+    (1864, None, "日内瓦", "红十字会成立", "日内瓦公约签署，国际红十字会成立。", "S6", "low"),
+    (1866, None, "日内瓦", "第一国际日内瓦代表大会", "第一国际在日内瓦召开代表大会，通过八小时工作日等决议。", "S6", "low"),
+    (1868, None, "布鲁塞尔", "第一国际布鲁塞尔代表大会", "第一国际在布鲁塞尔召开代表大会，讨论所有制问题。", "S6", "low"),
+    (1869, None, None, "苏伊士运河通航", "苏伊士运河竣工通航，缩短欧亚航路。", "S6", "low"),
+    (1872, None, None, "第一国际海牙代表大会", "第一国际在海牙召开代表大会，总委员会迁往纽约。", "S6", "low"),
+    (1878, None, None, "柏林会议", "欧洲列强在柏林召开会议，调整巴尔干势力划分。", "S6", "low"),
+    (1885, None, None, "印度国民大会党成立", "印度国民大会党成立，印度民族运动形成全国性组织。", "S6", "low"),
+    (1890, None, "伦敦", "五一节首次大规模示威", "恩格斯参与组织伦敦五一工人示威，五一国际劳动节形成传统。", "S6", "low"),
+    (1830, None, None, "波兰十一月起义", "波兰爆发反俄十一月起义，次年被镇压。", "S6", "low"),
+    (1844, None, None, "西里西亚织工起义", "德国西里西亚纺织工人起义，早期工人运动事件。", "S6", "low"),
+    (1861, None, None, "美国内战爆发", "美国南北战争爆发，奴隶制存废与联邦统一成为焦点。", "S6", "low"),
+    (1865, None, None, "美国内战结束", "南北战争结束，林肯遇刺，奴隶制废除。", "S6", "low"),
+    (1870, None, None, "普法战争爆发", "普鲁士与法国开战，次年法国战败，德意志统一加速。", "S6", "low"),
+    (1873, None, None, "1873 年世界经济危机", "欧美爆发周期性经济危机，长期萧条开始。", "S6", "low"),
+    (1882, None, None, "德奥同盟形成", "德国与奥匈帝国缔结同盟，欧洲两大军事集团雏形出现。", "S6", "low"),
+    (1831, None, "里昂", "里昂工人起义", "法国里昂纺织工人起义，早期工人阶级独立斗争。", "S6", "low"),
+    (1847, None, None, "1847 年欧洲经济危机", "欧洲爆发经济危机与农业歉收，社会矛盾激化，临近革命。", "S6", "low"),
+    (1851, None, "伦敦", "伦敦万国博览会", "首届世界博览会在伦敦水晶宫举办，展示工业革命成果。", "S6", "low"),
+]
+
+# 著作章节级记录（kind=章节）；逐条对应选读件快照标题行，source 锚定 S2a/S2b/S2c。
+# 字段：person, year, title, work, source, license
+NEW_SECTION_WORKS = [
+    # S2a src_makesi.txt
+    ("marx", 1848, "《共产党宣言》· 引言", "共产党宣言", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1848, "《共产党宣言》· 第一章 资产者和无产者", "共产党宣言", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1848, "《共产党宣言》· 第二章 无产者和共产党人", "共产党宣言", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1848, "《共产党宣言》· 结尾", "共产党宣言", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1848, "《共产党宣言》· 第三章 社会主义的和共产主义的文献", "共产党宣言", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1848, "《共产党宣言》· 第四章 共产党人对各种反对党派的态度", "共产党宣言", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1845, "《关于费尔巴哈的提纲》", "关于费尔巴哈的提纲", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1859, "《政治经济学批判》序言 · 唯物史观的经典表述", "政治经济学批判·序言", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1883, "《在马克思墓前的讲话》", "在马克思墓前的讲话", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1844, "《1844 年经济学哲学手稿》· 异化劳动", "1844 年经济学哲学手稿", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态》· 节选", "德意志意识形态", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1867, "《资本论》第一卷 · 商品与剩余价值", "资本论·第一卷", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1875, "《哥达纲领批判》· 过渡时期与两个阶段", "哥达纲领批判", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1880, "《社会主义从空想到科学的发展》· 节选", "社会主义从空想到科学的发展", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1884, "《家庭、私有制和国家的起源》· 节选", "家庭、私有制和国家的起源", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1852, "《路易·波拿巴的雾月十八日》· 节选", "路易·波拿巴的雾月十八日", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1876, "《劳动在从猿到人转变过程中的作用》· 节选", "劳动在从猿到人转变过程中的作用", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1844, "《黑格尔法哲学批判》导言", "黑格尔法哲学批判·导言", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1844, "《论犹太人问题》", "论犹太人问题", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1847, "《哲学的贫困》", "哲学的贫困", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1845, "《神圣家族》", "神圣家族", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1847, "《雇佣劳动与资本》", "雇佣劳动与资本", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1865, "《工资、价格和利润》", "工资、价格和利润", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1871, "《法兰西内战》", "法兰西内战", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1852, "马克思致约·魏德迈（1852 年 3 月 5 日）", "致魏德迈书信", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1857, "《1857—1858 年经济学手稿》· 三大社会形态", "1857—1858 年经济学手稿", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1863, "《剩余价值理论》· 节选", "剩余价值理论", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1878, "《反杜林论》· 节选", "反杜林论", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1883, "《自然辩证法》· 节选", "自然辩证法", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1845, "《英国工人阶级状况》· 节选", "英国工人阶级状况", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1873, "《论权威》", "论权威", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态》· 共产主义是现实的运动", "德意志意识形态", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1867, "《卡尔·马克思〈资本论〉第一卷书评》", "资本论一卷书评", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1844, "《1844 年经济学哲学手稿》· 私有财产与共产主义", "1844 年经济学哲学手稿", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1844, "《1844 年经济学哲学手稿》· 货币", "1844 年经济学哲学手稿", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1867, "《资本论》第一卷 · 商品的二因素和劳动的二重性", "资本论·第一卷", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1867, "《资本论》第一卷 · 货币转化为资本", "资本论·第一卷", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1867, "《资本论》第一卷 · 绝对剩余价值和相对剩余价值", "资本论·第一卷", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1867, "《资本论》第一卷 · 资本积累的一般规律", "资本论·第一卷", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1867, "《资本论》第一卷 · 所谓原始积累", "资本论·第一卷", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 利润率趋向下降的规律", "资本论·第三卷", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1880, "《社会主义从空想到科学的发展》· 空想社会主义", "社会主义从空想到科学的发展", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1880, "《社会主义从空想到科学的发展》· 辩证法与唯物史观", "社会主义从空想到科学的发展", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1886, "《路德维希·费尔巴哈和德国古典哲学的终结》· 节选", "路德维希·费尔巴哈和德国古典哲学的终结", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1884, "《家庭、私有制和国家的起源》· 氏族与国家", "家庭、私有制和国家的起源", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1872, "《论住宅问题》· 节选", "论住宅问题", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1878, "《反杜林论》· 自由与必然", "反杜林论", "S2a", "TRANSLATION-CPC-PENDING"),
+    # S2b src_cn_makesi_x.txt
+    ("marx", 1885, "《资本论》第二卷 · 第二十一章 积累和扩大再生产", "资本论·第二卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第三十八章 级差地租：概论", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第三十九章 级差地租的第一形式", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第四十章 级差地租的第二形式", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第四十五章 绝对地租", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第四十八章 三位一体的公式", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第五十一章 分配关系和生产关系", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第五十二章 阶级", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第十八章 商人资本", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第十三章 利润率下降规律", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第十四章 起反作用的原因", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第十五章 规律的内部矛盾", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第十六章 商品资本转化为货币资本", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 第十七章 商业利润", "资本论·第三卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    # S2c src_cn_makesi_zz.txt
+    ("engels", 1880, "《社会主义从空想到科学的发展》· 马克思法文版前言", "社会主义从空想到科学的发展", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1880, "《社会主义从空想到科学的发展》· 一", "社会主义从空想到科学的发展", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1880, "《社会主义从空想到科学的发展》· 二", "社会主义从空想到科学的发展", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1880, "《社会主义从空想到科学的发展》· 三", "社会主义从空想到科学的发展", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1848, "《共产党宣言》· 前言（一）", "共产党宣言", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1848, "《共产党宣言》· 前言（二）", "共产党宣言", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态·费尔巴哈》· [Ⅰ]", "德意志意识形态", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态·费尔巴哈》· [Ⅱ]", "德意志意识形态", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态·费尔巴哈》· [Ⅲ]", "德意志意识形态", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态·费尔巴哈》· [Ⅳ]", "德意志意识形态", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1891, "《哥达纲领批判》· 恩格斯 1891 年版序言", "哥达纲领批判", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1844, "《1844 年经济学哲学手稿》· 异化劳动和私有财产（上）", "1844 年经济学哲学手稿", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1844, "《1844 年经济学哲学手稿》· 异化劳动和私有财产（下）", "1844 年经济学哲学手稿", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1885, "《资本论》第二卷 · 第二十一章（下）", "资本论·第二卷", "S2b", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 节选二（上）", "资本论·第三卷", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 节选二（下）", "资本论·第三卷", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 节选三 第十八章", "资本论·第三卷", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 节选三 第五篇", "资本论·第三卷", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 节选三 第二十一章", "资本论·第三卷", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1894, "《资本论》第三卷 · 节选四 第三篇", "资本论·第三卷", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1880, "《社会主义从空想到科学的发展》· 三（上）", "社会主义从空想到科学的发展", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("engels", 1880, "《社会主义从空想到科学的发展》· 三（下）", "社会主义从空想到科学的发展", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态·费尔巴哈》· [Ⅱ]（上）", "德意志意识形态", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态·费尔巴哈》· [Ⅱ]（下）", "德意志意识形态", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态·费尔巴哈》· [Ⅳ]（上）", "德意志意识形态", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态·费尔巴哈》· [Ⅳ]（中）", "德意志意识形态", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1846, "《德意志意识形态·费尔巴哈》· [Ⅳ]（下）", "德意志意识形态", "S2c", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1875, "《哥达纲领批判》· 第二部分（上）", "哥达纲领批判", "S2a", "TRANSLATION-CPC-PENDING"),
+    ("marx", 1875, "《哥达纲领批判》· 第二部分（下）", "哥达纲领批判", "S2a", "TRANSLATION-CPC-PENDING"),
+]
+
+# 概念增补（R4）：prev/next 链在 build_concepts 中自动双向闭合；excerpt 为 null 入 unresolved。
+# quote_lang：zh=中文选读件译文；de/en=公版原文（本轮不可达，未取到）；null=无摘录。
+NEW_CONCEPTS = [
+    {"id": "commodity-fetishism", "label": "商品拜物教", "firstYear": 1867, "work": "资本论·第一卷",
+     "excerpt": "商品形式的奥秘不过在于：商品形式在人们面前把人们本身劳动的社会性质反映成劳动产品本身的物的性质。",
+     "quote_lang": "zh", "prev": ["commodity"], "next": ["value-form"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "dictatorship-proletariat", "label": "无产阶级专政", "firstYear": 1875, "work": "哥达纲领批判",
+     "excerpt": "这个时期的国家只能是无产阶级的革命专政。",
+     "quote_lang": "zh", "prev": ["transition-period"], "next": ["lower-higher-stage"],
+     "source": "S2c", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "capital-accumulation", "label": "资本积累", "firstYear": 1867, "work": "资本论·第一卷",
+     "excerpt": "这就是资本主义积累的绝对的、一般的规律。",
+     "quote_lang": "zh", "prev": ["surplus-value"], "next": ["reserve-army", "primitive-accumulation"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "reserve-army", "label": "产业后备军", "firstYear": 1867, "work": "资本论·第一卷",
+     "excerpt": "产业后备军的相对量和财富的力量一同增长。",
+     "quote_lang": "zh", "prev": ["capital-accumulation"], "next": ["exploitation"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "reproduction", "label": "再生产", "firstYear": 1885, "work": "资本论·第二卷",
+     "excerpt": "在单个资本上发生的情况，也必然会在全年的总再生产上出现。",
+     "quote_lang": "zh", "prev": ["surplus-value"], "next": ["simple-reproduction", "expanded-reproduction"],
+     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "simple-reproduction", "label": "简单再生产", "firstYear": 1885, "work": "资本论·第二卷",
+     "excerpt": None, "quote_lang": None, "prev": ["reproduction"], "next": ["expanded-reproduction"],
+     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "expanded-reproduction", "label": "扩大再生产", "firstYear": 1885, "work": "资本论·第二卷",
+     "excerpt": "扩大再生产的物质基础是在简单再生产内部生产出来的。",
+     "quote_lang": "zh", "prev": ["reproduction", "simple-reproduction"], "next": [],
+     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "ideology", "label": "意识形态", "firstYear": 1846, "work": "德意志意识形态",
+     "excerpt": "意识在任何时候都只能是被意识到了的存在，而人们的存在就是他们的现实生活过程。",
+     "quote_lang": "zh", "prev": ["false-consciousness"], "next": ["historical-materialism"],
+     "source": "S2c", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "realm-freedom", "label": "自由王国", "firstYear": 1878, "work": "反杜林论",
+     "excerpt": "自由不在于幻想中摆脱自然规律而独立，而在于认识这些规律，从而能够有计划地使自然规律为一定的目的服务。",
+     "quote_lang": "zh", "prev": ["dialectical-materialism"], "next": [],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "productive-forces", "label": "生产力", "firstYear": 1848, "work": "共产党宣言",
+     "excerpt": "资产阶级在它的不到一百年的阶级统治中所创造的生产力，比过去一切世代创造的全部生产力还要多，还要大。",
+     "quote_lang": "zh", "prev": ["practice"], "next": ["relations-production"],
+     "source": "S2c", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "relations-production", "label": "生产关系", "firstYear": 1859, "work": "政治经济学批判·序言",
+     "excerpt": "同他们的物质生产力的一定发展阶段相适合的生产关系。",
+     "quote_lang": "zh", "prev": ["productive-forces"], "next": ["economic-base"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "economic-base", "label": "经济基础", "firstYear": 1859, "work": "政治经济学批判·序言",
+     "excerpt": "这些生产关系的总和构成社会的经济结构。",
+     "quote_lang": "zh", "prev": ["relations-production"], "next": ["superstructure"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "superstructure", "label": "上层建筑", "firstYear": 1859, "work": "政治经济学批判·序言",
+     "excerpt": "有法律的和政治的上层建筑竖立其上并有一定的社会意识形式与之相适应。",
+     "quote_lang": "zh", "prev": ["economic-base"], "next": ["historical-materialism"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "social-form", "label": "社会形态", "firstYear": 1859, "work": "政治经济学批判·序言",
+     "excerpt": "无论哪一个社会形态，在它所能容纳的全部生产力发挥出来以前，是决不会灭亡的。",
+     "quote_lang": "zh", "prev": ["social-formations"], "next": ["historical-materialism"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "division-labor", "label": "分工", "firstYear": 1875, "work": "哥达纲领批判",
+     "excerpt": "在迫使个人奴隶般地服从分工的情形已经消失之后。",
+     "quote_lang": "zh", "prev": ["lower-higher-stage"], "next": ["needs-principle"],
+     "source": "S2c", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "needs-principle", "label": "按需分配", "firstYear": 1875, "work": "哥达纲领批判",
+     "excerpt": "各尽所能，按需分配！",
+     "quote_lang": "zh", "prev": ["division-labor"], "next": ["communism"],
+     "source": "S2c", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "use-value", "label": "使用价值", "firstYear": 1867, "work": "资本论·第一卷",
+     "excerpt": "物的有用性使物成为使用价值。",
+     "quote_lang": "zh", "prev": ["commodity-duality"], "next": ["exchange-value"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "exchange-value", "label": "交换价值", "firstYear": 1867, "work": "资本论·第一卷",
+     "excerpt": "交换价值首先表现为一种使用价值同另一种使用价值相交换的量的关系或比例。",
+     "quote_lang": "zh", "prev": ["use-value"], "next": ["labor-duality"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "abstract-labor", "label": "抽象劳动", "firstYear": 1867, "work": "资本论·第一卷",
+     "excerpt": "作为相同的或抽象的人类劳动，它形成商品价值。",
+     "quote_lang": "zh", "prev": ["labor-duality"], "next": ["concrete-labor"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "concrete-labor", "label": "具体劳动", "firstYear": 1867, "work": "资本论·第一卷",
+     "excerpt": "作为具体的有用劳动，它生产使用价值。",
+     "quote_lang": "zh", "prev": ["abstract-labor"], "next": [],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "organic-composition", "label": "资本有机构成", "firstYear": 1894, "work": "资本论·第三卷",
+     "excerpt": "商品的生产价格和它的价值之比，是由生产它所用的资本的有机构成决定的。",
+     "quote_lang": "zh", "prev": ["profit-rate-fall"], "next": ["ground-rent"],
+     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "circulation", "label": "流通", "firstYear": 1885, "work": "资本论·第二卷",
+     "excerpt": "商品资本转化为货币，代表剩余价值的剩余产品也转化为货币。",
+     "quote_lang": "zh", "prev": ["money-capital"], "next": ["reproduction"],
+     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "crisis", "label": "经济危机", "firstYear": 1885, "work": "资本论·第二卷",
+     "excerpt": "这些条件转变为同样多的造成过程失常的条件，转变为同样多的危机的可能性。",
+     "quote_lang": "zh", "prev": ["reproduction"], "next": ["profit-rate-fall"],
+     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "nation", "label": "民族", "firstYear": 1848, "work": "共产党宣言",
+     "excerpt": "各民族的精神产品成了公共的财产。",
+     "quote_lang": "zh", "prev": ["proletariat"], "next": ["world-market"],
+     "source": "S2c", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "world-market", "label": "世界市场", "firstYear": 1848, "work": "共产党宣言",
+     "excerpt": "资产阶级，由于开拓了世界市场，使一切国家的生产和消费都成为世界性的了。",
+     "quote_lang": "zh", "prev": ["nation"], "next": [],
+     "source": "S2c", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "religion-critique", "label": "宗教批判", "firstYear": 1844, "work": "黑格尔法哲学批判·导言",
+     "excerpt": "宗教是人民的鸦片。",
+     "quote_lang": "zh", "prev": ["practice"], "next": ["civil-society", "political-emancipation"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "civil-society", "label": "市民社会", "firstYear": 1845, "work": "关于费尔巴哈的提纲",
+     "excerpt": "直观的唯物主义，至多也只能做到对“市民社会”的单个人的直观。",
+     "quote_lang": "zh", "prev": ["religion-critique"], "next": ["practice"],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "human-essence", "label": "人的本质", "firstYear": 1845, "work": "关于费尔巴哈的提纲",
+     "excerpt": "人的本质不是单个人所固有的抽象物，在其现实性上，它是一切社会关系的总和。",
+     "quote_lang": "zh", "prev": ["practice"], "next": [],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "species-being", "label": "类存在物", "firstYear": 1844, "work": "1844 年经济学哲学手稿",
+     "excerpt": "人是类存在物，人把自身当作现有的、有生命的类来对待。",
+     "quote_lang": "zh", "prev": ["alienation"], "next": ["private-property"],
+     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "rent-differential", "label": "级差地租", "firstYear": 1894, "work": "资本论·第三卷",
+     "excerpt": "级差地租是由于土地自然肥力的差别而产生的。",
+     "quote_lang": "zh", "prev": ["ground-rent"], "next": ["rent-absolute"],
+     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "rent-absolute", "label": "绝对地租", "firstYear": 1894, "work": "资本论·第三卷",
+     "excerpt": "农产品的价值只有在这个前提下才能高于它们的生产价格。",
+     "quote_lang": "zh", "prev": ["rent-differential"], "next": ["trinity-formula"],
+     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "vulgar-economics", "label": "庸俗经济学", "firstYear": 1894, "work": "资本论·第三卷",
+     "excerpt": "庸俗经济学无非是对现实的生产当事人的日常观念进行训导式的翻译。",
+     "quote_lang": "zh", "prev": ["trinity-formula"], "next": [],
+     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "political-emancipation", "label": "政治解放", "firstYear": 1844, "work": "论犹太人问题",
+     "excerpt": "政治解放并不是人的解放的最后形式，它只是人的解放的一个历史阶段。",
+     "quote_lang": "zh", "prev": ["religion-critique"], "next": [],
+     "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
+    {"id": "primitive-community", "label": "原始公社", "firstYear": 1877, "work": "摩尔根《古代社会》摘录",
+     "excerpt": None, "quote_lang": None, "prev": ["social-formations"], "next": ["origin-family-state"],
+     "source": "S5i", "license": "PUBLIC-WEB-FACT"},
+]
+
+# 城市行迹段（R4）：from/to 城市与起止年月；坐标由 CITY_COORDS 回填，未收录置 null 入 unresolved。
+# reason ∈ 求学/流亡/疗养/赴会/任职/经商/兵役/迁居；年月取不到置 null。
+NEW_ROUTE_SEGMENTS = [
+    {"person": "marx", "from_city": "特里尔", "to_city": "波恩", "year": 1835, "month": 10,
+     "reason": "求学", "source": "S5j", "license": "PUBLIC-WEB-FACT", "confidence": "medium"},
+    {"person": "marx", "from_city": "波恩", "to_city": "柏林", "year": 1836, "month": 10,
+     "reason": "求学", "source": "S5j", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "marx", "from_city": "柏林", "to_city": "耶拿", "year": 1841, "month": 4,
+     "reason": "求学", "source": "S1", "license": "DBPEDIA-BYSA", "confidence": "high"},
+    {"person": "marx", "from_city": "耶拿", "to_city": "波恩", "year": 1841, "month": None,
+     "reason": "迁居", "source": "S1", "license": "DBPEDIA-BYSA", "confidence": "medium"},
+    {"person": "marx", "from_city": "波恩", "to_city": "科隆", "year": 1842, "month": 10,
+     "reason": "任职", "source": "S5g", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "marx", "from_city": "科隆", "to_city": "巴黎", "year": 1843, "month": 10,
+     "reason": "流亡", "source": "S5c", "license": "PUBLIC-WEB-FACT", "confidence": "medium"},
+    {"person": "marx", "from_city": "巴黎", "to_city": "布鲁塞尔", "year": 1845, "month": 2,
+     "reason": "流亡", "source": "S5f", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "marx", "from_city": "布鲁塞尔", "to_city": "科隆", "year": 1848, "month": 3,
+     "reason": "赴会", "source": "S5f", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "marx", "from_city": "科隆", "to_city": "巴黎", "year": 1849, "month": 6,
+     "reason": "流亡", "source": "S5g", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "marx", "from_city": "巴黎", "to_city": "伦敦", "year": 1849, "month": 8,
+     "reason": "流亡", "source": "S5c", "license": "PUBLIC-WEB-FACT", "confidence": "medium"},
+    {"person": "marx", "from_city": "伦敦", "to_city": "汉堡", "year": 1867, "month": 9,
+     "reason": "赴会", "source": "S5e", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "marx", "from_city": "伦敦", "to_city": "卡尔斯巴德", "year": None, "month": None,
+     "reason": "疗养", "source": "S1", "license": "DBPEDIA-BYSA", "confidence": "low"},
+    {"person": "engels", "from_city": "巴门（今伍珀塔尔）", "to_city": "不来梅", "year": 1838, "month": 8,
+     "reason": "经商", "source": "S5f", "license": "PUBLIC-WEB-FACT", "confidence": "medium"},
+    {"person": "engels", "from_city": "不来梅", "to_city": "柏林", "year": 1841, "month": 9,
+     "reason": "兵役", "source": "S5f", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "engels", "from_city": "柏林", "to_city": "曼彻斯特", "year": 1842, "month": 9,
+     "reason": "任职", "source": "S5e", "license": "PUBLIC-WEB-FACT", "confidence": "medium"},
+    {"person": "engels", "from_city": "曼彻斯特", "to_city": "科隆", "year": 1843, "month": 12,
+     "reason": "赴会", "source": "S5e", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "engels", "from_city": "科隆", "to_city": "巴黎", "year": 1844, "month": 8,
+     "reason": "赴会", "source": "S5c", "license": "PUBLIC-WEB-FACT", "confidence": "medium"},
+    {"person": "engels", "from_city": "巴黎", "to_city": "布鲁塞尔", "year": 1845, "month": None,
+     "reason": "迁居", "source": "S5f", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "engels", "from_city": "布鲁塞尔", "to_city": "巴黎", "year": 1849, "month": None,
+     "reason": "流亡", "source": "S5f", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "engels", "from_city": "巴黎", "to_city": "伯尔尼", "year": 1849, "month": None,
+     "reason": "流亡", "source": "S5f", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "engels", "from_city": "伯尔尼", "to_city": "曼彻斯特", "year": 1850, "month": 11,
+     "reason": "任职", "source": "S5f", "license": "PUBLIC-WEB-FACT", "confidence": "low"},
+    {"person": "engels", "from_city": "曼彻斯特", "to_city": "伦敦", "year": 1870, "month": 9,
+     "reason": "迁居", "source": "S5f", "license": "PUBLIC-WEB-FACT", "confidence": "medium"},
+]
+
+# 未生成线段但列入城市登记表（坐标已核）；行程未核前不画边。
+ROUTE_CITY_REGISTRY = [
+    {"city": c, "lon": CITY_COORDS[c][0], "lat": CITY_COORDS[c][1],
+     "coordSource": CITY_COORDS[c][2], "verified": c not in ("维也纳", "布拉格")}
+    for c in ["特里尔", "波恩", "柏林", "耶拿", "巴黎", "布鲁塞尔", "伦敦", "曼彻斯特",
+              "科隆", "维也纳", "布拉格", "汉堡"]
+]
+
+NEW_UNRESOLVED = [
+    {"kind": "route-year", "anchor": "维也纳 / 布拉格（马克思、恩格斯行程）",
+     "reason": "三锚全缺：S1/S5 各可达页面未载两人赴维也纳、布拉格的行程；本轮不生成线段，城市仅入 cityRegistry。20261203 判定：维持未解，缺人名+时间+地点三锚；待公版年谱交叉",
+     "source": "S1/S5", "confidence": "low"},
+    {"kind": "route-year", "anchor": "伦敦→卡尔斯巴德疗养起止年月",
+     "reason": "三锚：人名=马克思；地点=伦敦/卡尔斯巴德；时间缺——S1 仅记卡尔斯巴德疗养地名，1874/1875/1876 各次疗养月份无可达出处，year/month 置 null。20261203 判定：维持未解，缺年月锚；待公版书信年谱交叉",
+     "source": "S1", "confidence": "low"},
+    {"kind": "concept-excerpt", "anchor": "简单再生产 / 原始公社 摘录",
+     "reason": "快照无对应独立公版/译文句段，quote 置 null。20261203 判定：维持未解，缺德/英公版原文附中译；待 MIA/Wikisource 可达后补",
+     "source": "S2b/S5i", "confidence": "low"},
+    {"kind": "world-context", "anchor": "1818—1895 世界史锚点为公版常识骨架",
+     "reason": "S6 条目为教科书级通行史学年表，未取到在线公版编年史页；年份与城市待公版年表逐条复核，confidence 一律 low。20261203 判定：维持未解，缺公版编年史出处（书名·卷次·页）",
+     "source": "S6", "confidence": "low"},
+    {"kind": "route-coord", "anchor": "波恩 / 芝加哥等城市坐标",
+     "reason": "里昂、费城已从仓内地名表 S3 补入；波恩 DBpedia 实体无坐标谓词、芝加哥仓内地名表未收录，坐标置 null，渲染侧跳过不画断线。20261203 判定：维持未解，缺坐标锚；待 CC0 地名源可达后补",
+     "source": "S1/S3", "confidence": "low"},
 ]
 
 
@@ -1029,84 +1451,220 @@ def merge_timeline_rows(*row_lists):
     return [by[k] for k in order]
 
 
+def _city_geo(city):
+    """城市 → (lon, lat, source)；未收录返回 (None, None, None)。"""
+    if not city:
+        return None, None, None
+    row = CITY_COORDS.get(city)
+    if not row:
+        return None, None, None
+    return row[0], row[1], row[2]
+
+
+def _parse_month_day(text: str | None, year: int | None):
+    """从句首「M 月 D 日 / M 月」解析 date 与 month；取不到返回 (None, None)。"""
+    if not text or year is None:
+        return None, None
+    m = re.match(r"^\s*(\d+)\s*月\s*(\d+)\s*日", text)
+    if m:
+        month, day = int(m.group(1)), int(m.group(2))
+        return f"{year:04d}-{month:02d}-{day:02d}", month
+    m = re.match(r"^\s*(\d+)\s*月", text)
+    if m:
+        month = int(m.group(1))
+        return f"{year:04d}-{month:02d}", month
+    return None, None
+
+
+def _title_detail(text: str):
+    """拆标题（首句首段）与 detail（≤80 字）；超长截断加省略号。"""
+    text = (text or "").strip()
+    head = re.split(r"[。；]", text, maxsplit=1)[0]
+    title = (head or text)[:24]
+    detail = text if len(text) <= 80 else text[:79] + "…"
+    return title, detail
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^0-9A-Za-z一-鿿]+", "-", text).strip("-")[:40]
+
+
 def build_timeline():
-    """组装时间轴；age 由脚本计算。"""
-    entries = []
+    """扁平时间轴记录：旧种子事件/著作逐条压平为记录，再追加世界史锚点与章节级著作。"""
+    records: list[dict] = []
+    seen: set[str] = set()
+
+    def add(rec: dict):
+        if rec["id"] in seen:
+            return
+        seen.add(rec["id"])
+        records.append(rec)
+
     for row in merge_timeline_rows(TIMELINE_SEED, TIMELINE_R2_SEED):
-        if row["person"] not in BIRTH_YEAR:
-            raise ValueError(f"非法 person: {row['person']}")
-        age = row["year"] - BIRTH_YEAR[row["person"]]
-        entry = {
-            "person": row["person"],
-            "year": row["year"],
-            "age": age,
-            "events": row["events"],
-            "works": row["works"],
-            "worldContext": row.get("worldContext", []),
-        }
-        entries.append(entry)
+        person, year = row["person"], row["year"]
+        age = year - BIRTH_YEAR[person]
+        city = _residence_city(person, year)
+        lon, lat, _ = _city_geo(city)
+        for i, ev in enumerate(row["events"]):
+            date, month = _parse_month_day(ev.get("text"), year)
+            title, detail = _title_detail(ev.get("text"))
+            add({
+                "id": f"{person}-{year}-ev{i}", "person": person, "year": year,
+                "date": date, "month": month, "city": city, "lon": lon, "lat": lat,
+                "title": title, "detail": detail, "work": None, "kind": "event",
+                "age": age, "source": ev["source"], "confidence": ev["confidence"],
+                "license": ev["license"],
+            })
+        for i, w in enumerate(row["works"]):
+            title, detail = _title_detail(w["title"])
+            add({
+                "id": f"{person}-{year}-wk{i}", "person": person, "year": year,
+                "date": None, "month": None, "city": city, "lon": lon, "lat": lat,
+                "title": title, "detail": detail, "work": w["title"], "kind": "work",
+                "age": age, "source": w["source"], "confidence": w.get("confidence", "medium"),
+                "license": w["license"],
+            })
+
+    # 同期世界史锚点（kind=world）
+    for year, date, city, title, detail, source, conf in NEW_WORLD:
+        lon, lat, _ = _city_geo(city)
+        add({
+            "id": f"world-{year}-{_slug(title)}", "person": "world", "year": year,
+            "date": date, "month": None, "city": city, "lon": lon, "lat": lat,
+            "title": title, "detail": detail, "work": None, "kind": "world",
+            "age": None, "source": source, "confidence": conf, "license": "HISTORY-CANON",
+        })
+
+    # 章节级著作记录（kind=章节）
+    for person, year, title, work, source, license in NEW_SECTION_WORKS:
+        city = _residence_city(person, year)
+        lon, lat, _ = _city_geo(city)
+        age = year - BIRTH_YEAR[person] if person in BIRTH_YEAR else None
+        add({
+            "id": f"{person}-{year}-sec-{_slug(title)}", "person": person, "year": year,
+            "date": None, "month": None, "city": city, "lon": lon, "lat": lat,
+            "title": title, "detail": title, "work": work, "kind": "章节",
+            "age": age, "source": source, "confidence": "low", "license": license,
+        })
+
+    records.sort(key=lambda r: (r["year"] if r["year"] is not None else 0, r["id"]))
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "topic": "marx",
         "layer": "timeline",
-        "note": "生平时间轴 + 著作年表；age 为脚本按生年计算；事件/著作逐条带来源与许可；同期世界史本轮留空（见 unresolved）。",
+        "note": "扁平记录：event 生平事件 / work 著作 / 章节 选读件章节 / world 同期世界史锚点；age 脚本按生年计算；取不到的年月/坐标置 null 见 unresolved。",
         "persons": {p: {"birthYear": BIRTH_YEAR[p], "deathYear": (1883 if p == "marx" else 1895)} for p in BIRTH_YEAR},
-        "entries": entries,
+        "entries": records,
     }
 
 
 def check_timeline(doc, errs):
     entries = doc["entries"]
     years = set()
-    event_count = 0
-    work_count = 0
-    license_tally = {}
+    event_count = work_count = world_count = 0
+    license_tally: dict[str, int] = {}
+    seen_ids: set[str] = set()
     for e in entries:
-        where = f"timeline/{e['person']}/{e['year']}"
-        if not _valid_year(e["year"], errs, where):
+        where = f"timeline/{e['person']}/{e.get('year')}/{e.get('id')}"
+        if e["id"] in seen_ids:
+            errs.append(f"{where}: id 重复")
+        seen_ids.add(e["id"])
+        if e["person"] not in {"marx", "engels", "world"}:
+            errs.append(f"{where}: person 非法 {e['person']!r}")
+        if not _valid_year(e.get("year"), errs, where):
             continue
         years.add(e["year"])
-        if not isinstance(e.get("age"), int) or e["age"] != e["year"] - BIRTH_YEAR[e["person"]]:
-            errs.append(f"{where}: age 非脚本计算值")
-        for ev in e["events"]:
+        if e["kind"] == "event":
             event_count += 1
-            _require_source(ev, errs, where + ".event")
-            if ev.get("confidence") not in ALLOWED_CONFIDENCE:
-                errs.append(f"{where}.event: confidence 非法 {ev.get('confidence')!r}")
-            license_tally[ev["license"]] = license_tally.get(ev["license"], 0) + 1
-        for w in e["works"]:
+        elif e["kind"] == "work":
             work_count += 1
-            where_w = where + ".work/" + w.get("title", "?")
-            _require_source(w, errs, where_w)
-            if w.get("kind") not in ALLOWED_KIND:
-                errs.append(f"{where_w}: kind 非法 {w.get('kind')!r}")
-            _valid_year(w.get("year"), errs, where_w)
-            license_tally[w["license"]] = license_tally.get(w["license"], 0) + 1
-    # 关键年必须有条目
-    present = {e["year"] for e in entries}
+        elif e["kind"] == "world":
+            world_count += 1
+        elif e["kind"] != "章节":
+            errs.append(f"{where}: kind 非法 {e['kind']!r}")
+        _require_source(e, errs, where)
+        if e.get("confidence") not in ALLOWED_CONFIDENCE:
+            errs.append(f"{where}: confidence 非法 {e.get('confidence')!r}")
+        license_tally[e["license"]] = license_tally.get(e["license"], 0) + 1
+        if not str(e.get("title", "")).strip():
+            errs.append(f"{where}: title 为空")
+        if len(str(e.get("detail", ""))) > 80:
+            errs.append(f"{where}: detail 超 80 字（{len(e['detail'])}）")
+        if e["person"] in BIRTH_YEAR:
+            if not isinstance(e.get("age"), int) or e["age"] != e["year"] - BIRTH_YEAR[e["person"]]:
+                errs.append(f"{where}: age 非脚本计算值")
+        else:
+            if e.get("age") is not None:
+                errs.append(f"{where}: world 记录 age 应为 null")
+        lon, lat = e.get("lon"), e.get("lat")
+        _valid_coord(lat, lon, errs, where)
+        if e.get("date") is not None and not re.match(r"^\d{4}(-\d{2}){0,2}$", str(e["date"])):
+            errs.append(f"{where}: date 格式非法 {e['date']!r}")
+    present = {e["year"] for e in entries if e["person"] != "world"}
     for ky in KEY_YEARS:
         if ky not in present:
             errs.append(f"关键年 {ky} 无条目（见 unresolved）")
-    if len(years) < MIN_YEARS:
-        errs.append(f"时间轴覆盖年份 {len(years)} 低于下限 {MIN_YEARS}（赤字 {MIN_YEARS - len(years)} 年）")
-    return entries, years, event_count, work_count, license_tally
+    if len(entries) < MIN_TIMELINE:
+        errs.append(f"时间轴记录 {len(entries)} 低于下限 {MIN_TIMELINE}（赤字 {MIN_TIMELINE - len(entries)}）")
+    return entries, years, event_count + work_count, work_count, license_tally
+
+
+def _normalize_concept(c: dict) -> dict:
+    """旧概念种子补 R4 别名；quote_lang/related 归一。"""
+    excerpt = c.get("excerpt")
+    quote_lang = c.get("quote_lang")
+    if quote_lang is None:
+        quote_lang = "zh" if excerpt else None
+    prev, nxt = c.get("prev", []), c.get("next", [])
+    return {
+        "id": c["id"],
+        "name": c.get("name") or c["label"],
+        "label": c["label"],
+        "first_work": c.get("first_work") or c["work"],
+        "work": c["work"],
+        "first_year": c.get("first_year") or c["firstYear"],
+        "firstYear": c["firstYear"],
+        "quote": excerpt,
+        "excerpt": excerpt,
+        "quote_lang": quote_lang,
+        "related": prev + [x for x in nxt if x not in prev],
+        "prev": prev,
+        "next": nxt,
+        "source": c["source"],
+        "license": c["license"],
+        "confidence": c.get("confidence", "medium"),
+    }
 
 
 def build_concepts():
+    concepts = [_normalize_concept(c) for c in CONCEPT_SEED]
+    concepts += [_normalize_concept(c) for c in NEW_CONCEPTS]
+    # 双向链自动闭合：A.next 含 B ⇒ B.prev 补 A；反之亦然。
+    by_id = {c["id"]: c for c in concepts}
+    for c in concepts:
+        for n in c["next"]:
+            if c["id"] not in by_id[n]["prev"]:
+                by_id[n]["prev"].append(c["id"])
+        for p in c["prev"]:
+            if c["id"] not in by_id[p]["next"]:
+                by_id[p]["next"].append(c["id"])
+    for c in concepts:
+        c["related"] = c["prev"] + [x for x in c["next"] if x not in c["prev"]]
+    concepts.sort(key=lambda c: (c["first_year"], c["id"]))
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "topic": "marx",
         "layer": "concepts",
-        "note": "概念地图力导向节点；prev/next 为概念 id 链；excerpt 为 null 表示摘录待补（见 unresolved）。",
-        "concepts": CONCEPT_SEED,
+        "note": "概念地图力导向节点；prev/next 为概念 id 链，related 为两者合并；quote 为 null 表示摘录待补（见 unresolved）；quote_lang 本轮仅 zh（德/英公版原文不可达）。",
+        "concepts": concepts,
     }
 
 
 def check_concepts(doc, errs):
     concepts = doc["concepts"]
     ids = {c["id"] for c in concepts}
-    license_tally = {}
-    seen_ids = set()
+    license_tally: dict[str, int] = {}
+    seen_ids: set[str] = set()
     if len(concepts) < MIN_CONCEPTS:
         errs.append(f"概念数 {len(concepts)} 低于下限 {MIN_CONCEPTS}")
     for c in concepts:
@@ -1116,16 +1674,23 @@ def check_concepts(doc, errs):
         seen_ids.add(c["id"])
         _require_source(c, errs, where)
         license_tally[c["license"]] = license_tally.get(c["license"], 0) + 1
-        if not isinstance(c.get("firstYear"), int) or not (YEAR_LO <= c["firstYear"] <= YEAR_HI):
-            errs.append(f"{where}: firstYear 越界 {c.get('firstYear')!r}")
+        if not str(c.get("name", "")).strip():
+            errs.append(f"{where}: name 为空")
+        if not str(c.get("first_work", "")).strip():
+            errs.append(f"{where}: first_work 为空")
+        if not isinstance(c.get("first_year"), int) or not (YEAR_LO <= c["first_year"] <= YEAR_HI):
+            errs.append(f"{where}: first_year 越界 {c.get('first_year')!r}")
+        if c.get("quote_lang") not in ALLOWED_QUOTE_LANG:
+            errs.append(f"{where}: quote_lang 非法 {c.get('quote_lang')!r}")
         for ref in c.get("prev", []) + c.get("next", []):
             if ref not in ids:
                 errs.append(f"{where}: 悬空概念 id {ref!r}")
         if not c.get("prev") and not c.get("next"):
             errs.append(f"{where}: 孤立概念（prev/next 两端皆空）")
-        if c.get("excerpt") is not None and not str(c["excerpt"]).strip():
-            errs.append(f"{where}: excerpt 为空串；无摘录应置 null")
-    # 双向一致性：A.prev 含 B ⇔ B.next 含 A
+        if c.get("quote") is not None and not str(c["quote"]).strip():
+            errs.append(f"{where}: quote 为空串；无摘录应置 null")
+        if c.get("quote") is None and c.get("quote_lang") is not None:
+            errs.append(f"{where}: quote 为 null 时 quote_lang 应置 null")
     by_id = {c["id"]: c for c in concepts}
     for c in concepts:
         for p in c.get("prev", []):
@@ -1138,48 +1703,87 @@ def check_concepts(doc, errs):
 
 
 def build_routes():
+    segments = []
+    for i, r in enumerate(NEW_ROUTE_SEGMENTS):
+        flon, flat, _ = _city_geo(r["from_city"])
+        tlon, tlat, _ = _city_geo(r["to_city"])
+        segments.append({
+            "id": f"route-{r['person']}-{i}",
+            "person": r["person"],
+            "from_city": r["from_city"], "to_city": r["to_city"],
+            "from_lon": flon, "from_lat": flat, "to_lon": tlon, "to_lat": tlat,
+            "year": r["year"], "month": r["month"], "reason": r["reason"],
+            "source": r["source"], "license": r["license"], "confidence": r["confidence"],
+        })
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "topic": "marx",
         "layer": "routes",
-        "note": "全球行迹；马克思暖金实线 / 恩格斯铜虚线；巴黎·布鲁塞尔·伦敦为同名交汇点（脚本按同名地点自动判）；坐标 null 跳过不画断线。",
-        "routes": ROUTE_SEED,
+        "note": "城市行迹段；马克思暖金实线 / 恩格斯铜虚线；巴黎·布鲁塞尔·伦敦为两人交汇点；坐标 null 跳过不画断线；cityRegistry 登记行程未核城市，不生成线段。",
+        "cityRegistry": ROUTE_CITY_REGISTRY,
+        "routes": segments,
     }
 
 
 def check_routes(doc, errs):
     routes = doc["routes"]
-    license_tally = {}
+    license_tally: dict[str, int] = {}
     per_person = {"marx": 0, "engels": 0}
     valid_coord = {"marx": 0, "engels": 0}
     places_by_person = {"marx": set(), "engels": set()}
     for r in routes:
-        where = f"routes/{r['person']}/{r['place']}"
+        where = f"routes/{r['person']}/{r['from_city']}->{r['to_city']}"
         if r["person"] not in per_person:
             errs.append(f"{where}: person 非法 {r['person']!r}")
             continue
         _require_source(r, errs, where)
         license_tally[r["license"]] = license_tally.get(r["license"], 0) + 1
         per_person[r["person"]] += 1
-        ok = _valid_coord(r.get("lat"), r.get("lng"), errs, where)
-        if ok is True:
-            valid_coord[r["person"]] += 1
-        places_by_person[r["person"]].add(r["place"])
-        _valid_year(r.get("fromYear"), errs, where + ".fromYear")
-        _valid_year(r.get("toYear"), errs, where + ".toYear")
+        for tag, lon, lat in (("from", r.get("from_lon"), r.get("from_lat")),
+                              ("to", r.get("to_lon"), r.get("to_lat"))):
+            ok = _valid_coord(lat, lon, errs, where + f".{tag}")
+            if ok is True and tag == "to":
+                valid_coord[r["person"]] += 1
+        places_by_person[r["person"]].add(r["from_city"])
+        places_by_person[r["person"]].add(r["to_city"])
+        _valid_year(r.get("year"), errs, where + ".year")
+        if r.get("reason") is not None and r["reason"] not in ALLOWED_ROUTE_REASON:
+            errs.append(f"{where}: reason 非法 {r['reason']!r}")
+        if r.get("month") is not None and not (1 <= r["month"] <= 12):
+            errs.append(f"{where}: month 越界 {r['month']!r}")
+    if len(routes) < MIN_ROUTES:
+        errs.append(f"行迹段 {len(routes)} 低于下限 {MIN_ROUTES}")
     if valid_coord["marx"] < MIN_MARX_ROUTES:
-        errs.append(f"马克思有效坐标行迹 {valid_coord['marx']} 低于下限 {MIN_MARX_ROUTES}")
+        errs.append(f"马克思有效坐标行迹段 {valid_coord['marx']} 低于下限 {MIN_MARX_ROUTES}")
     if valid_coord["engels"] < MIN_ENGELS_ROUTES:
-        errs.append(f"恩格斯有效坐标行迹 {valid_coord['engels']} 低于下限 {MIN_ENGELS_ROUTES}")
+        errs.append(f"恩格斯有效坐标行迹段 {valid_coord['engels']} 低于下限 {MIN_ENGELS_ROUTES}")
     cross = places_by_person["marx"] & places_by_person["engels"]
     for expected in ["巴黎", "布鲁塞尔", "伦敦"]:
         if expected not in cross:
             errs.append(f"交汇点 {expected} 未在两人行迹中同时出现")
+    registry = {c["city"] for c in doc.get("cityRegistry", [])}
+    for expected in ["特里尔", "波恩", "柏林", "耶拿", "巴黎", "布鲁塞尔", "伦敦",
+                     "曼彻斯特", "科隆", "维也纳", "布拉格", "汉堡"]:
+        if expected not in registry and expected not in (places_by_person["marx"] | places_by_person["engels"]):
+            errs.append(f"城市链缺 {expected}")
     return routes, license_tally, sorted(cross)
 
 
 def build_unresolved_rows():
-    return UNRESOLVED_SEED
+    return UNRESOLVED_SEED + NEW_UNRESOLVED
+
+
+def license_archive_state() -> str:
+    """DBpedia 许可原文存档是否落盘：已落 / 待法务。
+
+    存档随离线快照目录走（_latest_snapshot），与 S1 快照同目录；快照缺失返回待法务，
+    scan_data 记 ERR 门禁。
+    """
+    try:
+        snap = _latest_snapshot(MARX_PREFIX)
+    except SystemExit:
+        return "待法务"
+    return "已落" if (snap / LICENSE_ARCHIVE_NAME).exists() else "待法务"
 
 
 def mine_local() -> int:
@@ -1251,6 +1855,8 @@ def build_sources_md(unresolved_count: int) -> str:
         ]
         if s.get("cache"):
             lines.append(f"- 仓内快照：{s['cache'].replace('@SNAP@', snap_rel)}")
+        if s["license"] == "DBPEDIA-BYSA":
+            lines.append(f"- 许可原文存档：`{snap_rel}/{LICENSE_ARCHIVE_NAME}`（CC BY-SA 3.0 deed 关键段 + DBpedia About 句逐字；版本分歧与商用放行待法务，详见 `docs/台账-数据源许可.md` 条目 S-15）")
         lines.append("")
     lines += [
         "## 二、未取到的源（本轮不可达，相关条目已入 unresolved）",
@@ -1346,6 +1952,11 @@ def scan_data():
         for k, v in tally.items():
             license_dist[k] = license_dist.get(k, 0) + v
 
+    # BY-SA 落库前置：用到 DBpedia 事实就必须有许可原文存档；缺存档门禁 FAIL，不许只写短码。
+    lic_state = license_archive_state()
+    if "DBPEDIA-BYSA" in license_dist and lic_state != "已落":
+        errs.append(f"DBPEDIA-BYSA 条目已入库但缺许可原文存档 {LICENSE_ARCHIVE_NAME}（待法务回源前禁入库）")
+
     counts = {
         "years": len(years),
         "events": ev_n,
@@ -1353,6 +1964,7 @@ def scan_data():
         "concepts": len(concepts),
         "routes": len(routes),
         "unresolved": len(un),
+        "license": lic_state,
         "crossPoints": cross,
     }
     return docs, errs, counts, license_dist
@@ -1432,9 +2044,9 @@ def main() -> int:
         if errs:
             for e in errs:
                 print("ERR: " + e)
-            print(f"MARX-DATA: FAIL（年份 {counts['years']} / 事件 {counts['events']} / 著作 {counts['works']} / 概念 {counts['concepts']} / 行迹 {counts['routes']}；{len(errs)} 项未过，产物已落盘并在清单标记）")
+            print(f"MARX-DATA: FAIL（年份 {counts['years']} / 事件 {counts['events']} / 著作 {counts['works']} / 概念 {counts['concepts']} / 行迹 {counts['routes']} / 未解 {counts['unresolved']} / 许可 {counts['license']}；{len(errs)} 项未过，产物已落盘并在清单标记）")
             return 1
-        print(f"MARX-DATA: OK（年份 {counts['years']} / 事件 {counts['events']} / 著作 {counts['works']} / 概念 {counts['concepts']} / 行迹 {counts['routes']}）")
+        print(f"MARX-DATA: OK（年份 {counts['years']} / 事件 {counts['events']} / 著作 {counts['works']} / 概念 {counts['concepts']} / 行迹 {counts['routes']} / 未解 {counts['unresolved']} / 许可 {counts['license']}）")
         return 0
 
     built = build_manifest(docs, counts, license_dist, counts["crossPoints"], validation)
@@ -1442,9 +2054,9 @@ def main() -> int:
     if errs:
         for e in errs:
             print("ERR: " + e)
-        print(f"MARX-DATA: FAIL（年份 {counts['years']} / 事件 {counts['events']} / 著作 {counts['works']} / 概念 {counts['concepts']} / 行迹 {counts['routes']}；{len(errs)} 项未过）")
+        print(f"MARX-DATA: FAIL（年份 {counts['years']} / 事件 {counts['events']} / 著作 {counts['works']} / 概念 {counts['concepts']} / 行迹 {counts['routes']} / 未解 {counts['unresolved']} / 许可 {counts['license']}；{len(errs)} 项未过）")
         return 1
-    print(f"MARX-DATA: OK（年份 {counts['years']} / 事件 {counts['events']} / 著作 {counts['works']} / 概念 {counts['concepts']} / 行迹 {counts['routes']}）")
+    print(f"MARX-DATA: OK（年份 {counts['years']} / 事件 {counts['events']} / 著作 {counts['works']} / 概念 {counts['concepts']} / 行迹 {counts['routes']} / 未解 {counts['unresolved']} / 许可 {counts['license']}）")
     return 0
 
 

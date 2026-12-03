@@ -13,6 +13,7 @@
 - 出处/URL：https://dbpedia.org/data/Karl_Marx.json ; https://dbpedia.org/data/Friedrich_Engels.json ; https://dbpedia.org/sparql
 - 取用范围：生卒日期与地点、教育经历、学位/导师、政党归属、配偶、概念名词、城市经纬度；只取结构化事实，不复制 Wikipedia 正文
 - 仓内快照：data_scripts/_cache/marx-20261202/dbp_persons_facts.json ; dbp_coords.json
+- 许可原文存档：`data_scripts/_cache/marx-20261202/LICENSE-dbpedia.txt`（CC BY-SA 3.0 deed 关键段 + DBpedia About 句逐字；版本分歧与商用放行待法务，详见 `docs/台账-数据源许可.md` 条目 S-15）
 
 ### 源 S2a：仓外既存选读件 makesi.txt（人民出版社通行译本选段）
 - 许可：`TRANSLATION-CPC-PENDING` —— 中文译文（中央编译局/人民出版社通行译本选段）；译本版权状态待复核，原著为公版
@@ -133,6 +134,13 @@
 - 出处/URL：http://m.toutiao.com/group/7677300022504997385/
 - 取用范围：1849 初切尔西安德森街、1850 年 4 月欠租被逐、1850—1856 迪恩街、1855 幼子埃德加夭折、1856 迁居肯蒂什镇
 
+### 源 S6：教科书级世界史常识骨架（1818—1895 重大史事锚点；未取到在线公版年表）
+- 许可：`HISTORY-CANON` —— 教科书级世界史常识骨架（公共领域史实记忆；本轮未取到在线公版编年史页，confidence 一律 low，待公版年表接入后逐条复核）
+- 开源包收录：禁入（译本 / BY-SA / 网页事实层 / 规格锚点 / 坐标表均不进 luowen-data）
+- 取用日期：2026-12-02
+- 出处/URL：仓内常识骨架；待公版编年史（MIA/Wikisource/PG 可达后）逐条复核
+- 取用范围：同期世界史锚点（革命、危机、公社、战争、工人运动）；年份为通行史学年表，城市坐标取 S1/S3 离线表；细节不展开、不引原文
+
 ## 二、未取到的源（本轮不可达，相关条目已入 unresolved）
 
 | 源 | 状态 | 拟取用范围 |
@@ -150,4 +158,4 @@
 
 ## 四、未解清单
 
-共 22 条，逐条见 `marx_unresolved.tsv`；取不到的条目不入库、不凭记忆补。
+共 27 条，逐条见 `marx_unresolved.tsv`；取不到的条目不入库、不凭记忆补。
