@@ -52,7 +52,9 @@ class QuotationNormalizerTest {
 
         val ok = unchanged(result)
         assertEquals("《论语·学而》有云", ok.text)
-        assertTrue(ok.reason.isNotBlank())
+        // 零改动由 sealed 分支类型守卫（产出改动会落 Normalized/PartiallyNormalized，unchanged 强转即抛 ClassCastException）；
+        // reason 为源码唯一构造点写死口径句，按等值回读，不留恒真的 isNotBlank()。
+        assertEquals("引号、省略号、破折号、空白与夹注边界均已合规范式，无需改动", ok.reason)
     }
 
     @Test
@@ -122,7 +124,9 @@ class QuotationNormalizerTest {
 
         val ok = unchanged(result)
         assertEquals("子曰（仲尼曰「仁」）", ok.text)
-        assertTrue(ok.reason.isNotBlank())
+        // 零改动由 sealed 分支类型守卫（产出改动会落 Normalized/PartiallyNormalized，unchanged 强转即抛 ClassCastException）；
+        // reason 为源码唯一构造点写死口径句，按等值回读，不留恒真的 isNotBlank()。
+        assertEquals("引号、省略号、破折号、空白与夹注边界均已合规范式，无需改动", ok.reason)
     }
 
     @Test
@@ -196,7 +200,9 @@ class QuotationNormalizerTest {
 
         val ok = unchanged(result)
         assertEquals(canonical, ok.text)
-        assertTrue(ok.reason.isNotBlank())
+        // 零改动由 sealed 分支类型守卫（产出改动会落 Normalized/PartiallyNormalized，unchanged 强转即抛 ClassCastException）；
+        // reason 为源码唯一构造点写死口径句，按等值回读，不留恒真的 isNotBlank()。
+        assertEquals("引号、省略号、破折号、空白与夹注边界均已合规范式，无需改动", ok.reason)
     }
 
     @Test
