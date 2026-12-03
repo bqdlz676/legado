@@ -113,7 +113,7 @@ class ArtifactAliasMergeTest {
 
     @Test
     fun `频次并列取笔画少者为正名`() {
-        val result = ArtifactAliasMerge.merge(entry("诸葛亮", aliases = listOf("孔明")))
+        val result = ArtifactAliasMerge.merge(listOf(entry("诸葛亮", aliases = listOf("孔明"))))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         val group = merged(result).groups.single()
@@ -125,7 +125,7 @@ class ArtifactAliasMergeTest {
     fun `笔画并列取字典序靠前为正名`() {
         // 「山水」「子凤」笔画合计均为 7（山3+水4 / 子3+凤4），频次与笔画双并列，落字典序。
         val expected = minOf("山水", "子凤")
-        val result = ArtifactAliasMerge.merge(entry("山水", aliases = listOf("子凤")))
+        val result = ArtifactAliasMerge.merge(listOf(entry("山水", aliases = listOf("子凤"))))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         val group = merged(result).groups.single()
@@ -218,7 +218,7 @@ class ArtifactAliasMergeTest {
 
     @Test
     fun `组内重复登记标签入剔除清单`() {
-        val result = ArtifactAliasMerge.merge(entry("书院", aliases = listOf("书院")))
+        val result = ArtifactAliasMerge.merge(listOf(entry("书院", aliases = listOf("书院"))))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         val merged = merged(result)
