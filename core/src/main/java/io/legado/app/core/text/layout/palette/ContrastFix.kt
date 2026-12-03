@@ -56,7 +56,7 @@ object ContrastFix {
         var exhausted = true
 
         val iterations = (1.0 / safeStep).toInt().coerceAtLeast(1)
-        for (_ in 0 until iterations) {
+        for (attempt in 0 until iterations) {
             lightness = if (darken) {
                 (lightness - safeStep).coerceAtLeast(0.0)
             } else {
