@@ -1,4 +1,4 @@
-# astro 域未解台账（collect-unresolved.py 汇总生成；统一 schema 见 README.md）
+# astro 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 astro-mem-asterismId-memberIndex	astro	anchor	reason	public-classic|-|source	tycho-local|-|pending;schlyter-catalog|https://www.ian.org/|pending	weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源	0		NEW	
 astro-mem-fang-钩钤一	astro	Sco（无锚点）	传统成员在 6.5 等内置表中无可用锚点（暗星/未收录），待逐星校订	public-classic|-|《史记·天官书》卷二十七；《步天歌》房宿	tycho-local|-|pending;schlyter-catalog|https://www.ian.org/|pending	weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源	0		NEW	
