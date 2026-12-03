@@ -18,7 +18,7 @@ class ReflowStats {
     /** 切换总次数。 */
     val switches: Int get() = _switches
 
-    /** 精确行失效回落到段首的次数。 */
+    /** 回落到段首的次数（行失效或段挪页两类成因合并记账）。 */
     val fellBack: Int get() = _fellBack
 
     /** 段落缺失退章首的次数。 */
