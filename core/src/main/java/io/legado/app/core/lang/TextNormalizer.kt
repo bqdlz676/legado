@@ -256,11 +256,11 @@ object TextNormalizer {
         return out.toString() to changed
     }
 
-    /** 全角字符到半角的映射：数字 ０-９、大写 Ａ-Ｚ、小写 ａ-ｚ 各减固定偏移。 */
+    /** 全角字符到半角的映射：数字 ０-９、大写 Ａ-Ｚ、小写 ａ-ｚ 各减固定偏移（全角 ASCII 区段统一偏移 0xFEE0）。 */
     private fun halfWidthChar(ch: Char): Char? {
         val code = ch.toInt()
         val target = when (code) {
-            in 0xFF10..0xFF19, in 0xFF21..0xFF3A, in 0xFF41..0xFF5A -> code - 0xF10
+            in 0xFF10..0xFF19, in 0xFF21..0xFF3A, in 0xFF41..0xFF5A -> code - 0xFEE0
             else -> return null
         }
         return Char(target)
@@ -329,18 +329,23 @@ object TextNormalizer {
         return working
     }
 
-    /** 连续重复标点收敛：同字符叠字留一段痕；不同标点相邻不合并。 */
+    /** 连续重复标点收敛：同字符叠字留一段痕（跨整段叠字），幸存者单字回写；不同标点相邻不合并。 */
     private fun collapseRepeatedPunctuation(line: String): Pair<String, List<CharTrace>> {
         val out = StringBuilder(line.length)
         val changed = mutableListOf<CharTrace>()
         var index = 0
         while (index < line.length) {
             val ch = line[index]
-            val previous = out.lastOrNull()
-            if (ch in COLLAPSIBLE_PUNCTUATION && previous == ch) {
-                var end = index
-                while (end < line.length && line[end] == ch) end++
+            if (ch !in COLLAPSIBLE_PUNCTUATION) {
+                out.append(ch)
+                index++
+                continue
+            }
+            var end = index
+            while (end < line.length && line[end] == ch) end++
+            if (end - index >= 2) {
                 changed.add(CharTrace(NormalizeRule.PUNCTUATION_COLLAPSE.name, index, line.substring(index, end), ch.toString()))
+                out.append(ch)
                 index = end
             } else {
                 out.append(ch)
