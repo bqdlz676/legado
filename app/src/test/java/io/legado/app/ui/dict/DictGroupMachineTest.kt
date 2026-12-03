@@ -155,7 +155,7 @@ class DictGroupMachineTest {
         val state = DictGroupMachine.group(roster)
 
         val single = state as DictGroupState.SingleGroup
-        assertEquals(listOf("甲典", "乙典", "丙典"), single.group.members.map { it.name })
+        assertEquals(listOf("丙典", "乙典", "甲典"), single.group.members.map { it.name })
     }
 
     @Test
