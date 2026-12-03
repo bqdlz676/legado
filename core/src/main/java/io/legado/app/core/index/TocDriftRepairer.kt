@@ -234,8 +234,9 @@ object TocDriftRepairer {
             return DriftType.WholeShift
         }
 
-        val medianTitle = medianTitleScore(matches)
-        if (medianTitle < TITLE_MATCH_MIN) {
+        val titledCount = matches.indices.count { titles[it].isNotEmpty() }
+        val medianTitle = medianTitleScore(matches, titles)
+        if (titledCount > 0 && medianTitle < TITLE_MATCH_MIN) {
             notes += "位次对齐但章名 / 首行相似度中位数 ${"%.2f".format(medianTitle)} 低于下限 $TITLE_MATCH_MIN，判章名不符"
             return DriftType.TitleMismatch
         }
@@ -259,12 +260,15 @@ object TocDriftRepairer {
         return if (offset != 0 && count * 2 >= counted.size) offset else 0
     }
 
-    /** 已命中条目章名相似度中位数；无命中条目返回 0。 */
-    private fun medianTitleScore(matches: List<Match>): Double {
-        val scores = matches.filter { it.segmentNo >= 0 }.map { it.titleScore }.sorted()
+    /** 已命中条目章名相似度中位数；归一后章名为空的条目按位次兜底，不计入章名证据中位数；无有效章名条目返回 0。 */
+    private fun medianTitleScore(matches: List<Match>, titles: List<String>): Double {
+        val scores = matches.mapIndexedNotNull { i, m ->
+            if (titles[i].isNotEmpty()) m.titleScore else null
+        }
         if (scores.isEmpty()) return 0.0
-        val mid = scores.size / 2
-        return if (scores.size % 2 == 1) scores[mid] else (scores[mid - 1] + scores[mid]) / 2
+        val sorted = scores.sorted()
+        val mid = sorted.size / 2
+        return if (sorted.size % 2 == 1) sorted[mid] else (sorted[mid - 1] + sorted[mid]) / 2
     }
 
     /** 修后映射表：旧章号 → 新章号列表；同名重复的未命中条目并入已命中同名条目目标段（多对一）；其余未命中映射为空列表。 */
@@ -276,8 +280,8 @@ object TocDriftRepairer {
             val oldNo = toc[i].chapterNo ?: i
             val shared = targetByTitle[normTitles[i]]
             mapping[oldNo] = when {
-                matches[i].segmentNo >= 0 -> listOf(matches[i].segmentNo)
                 normTitles[i].isNotEmpty() && shared != null -> listOf(shared)
+                matches[i].segmentNo >= 0 -> listOf(matches[i].segmentNo)
                 else -> emptyList()
             }
         }

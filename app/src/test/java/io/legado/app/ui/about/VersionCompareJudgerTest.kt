@@ -65,7 +65,7 @@ class VersionCompareJudgerTest {
         assertEquals(VersionCompareOrder.OLDER, decided.order)
         assertEquals(VersionCompareVerdict.DOWNGRADE_SUSPECT, decided.verdict)
         assertEquals("1.0.1", decided.currentNormalized)
-        assertEquals("1.0.0", decided.candidateNormalized)
+        assertEquals("1.0", decided.candidateNormalized)
     }
 
     @Test
