@@ -4,11 +4,8 @@ import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.AnomalySubLay
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.BodyVisibility
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.ChoreographySnapshot
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.ConcurrentAnomaly
-import io.legado.app.core.anomaly.AnomalyPlanetWireArbiter.DayPhase
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.JudgeFate
-import io.legado.app.core.anomaly.AnomalyPlanetWireArbiter.LayerRole
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.PlanetSnapshot
-import io.legado.app.core.anomaly.AnomalyPlanetWireArbiter.RejectReason
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.RecoveryAction
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiter.ShowTier
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.StageSegment
@@ -26,6 +23,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.DayPhase
+import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.LayerRole
+import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.RejectReason
 
 /**
  * 异象接线星球裁决内核单测（纯 JVM，不依赖平台界面框架运行时）。

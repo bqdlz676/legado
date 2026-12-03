@@ -6,6 +6,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import io.legado.app.core.compute.AlignBaseline
+import io.legado.app.core.compute.CaptionSlot
+import io.legado.app.core.compute.FitMode
+import io.legado.app.core.compute.PlatePlacement
 
 /**
  * [LinePageAssembler] 段 → 行 / 页 / 可视页 装配裁决单测（纯 JVM，只用 org.junit）。

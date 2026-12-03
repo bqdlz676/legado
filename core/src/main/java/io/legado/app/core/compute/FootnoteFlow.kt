@@ -493,6 +493,7 @@ sealed class FootnoteFlowResult {
      */
     data class Degraded(
         val pages: List<FootnotePageLayout>,
+        val carried: List<CarriedEntry> = emptyList(),
         val reason: String,
     ) : FootnoteFlowResult()
 

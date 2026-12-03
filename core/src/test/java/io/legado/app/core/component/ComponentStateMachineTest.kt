@@ -6,6 +6,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import io.legado.app.core.component.ComponentEvent.GoOffline
+import io.legado.app.core.component.ComponentEvent.MarkEmpty
 
 /**
  * 组件七态状态机单测（纯 JVM，只用 org.junit + java.*，不引 Android / Compose 类型）。

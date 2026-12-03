@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import io.legado.app.core.stats.HeatmapOutcome.Binned
 
 /**
  * 热力图分箱单测：网格坐标、相对最大值分档、五色名、跨年 / 闰日 / 补零、脏痕、档数 1/0、
