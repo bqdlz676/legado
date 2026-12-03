@@ -179,11 +179,10 @@ object WordBoundaryPicker {
         val right = words.firstOrNull { it.start >= position }
         val leftDistance = if (left == null) Int.MAX_VALUE else position - left.endExclusive
         val rightDistance = if (right == null) Int.MAX_VALUE else right.start - position
-        // 上游已闸 words 非空，故左右至少其一非空；else 分支仅在右侧兜底，断言非空。
-        val chosen: Word = when {
+        val chosen = when {
             right != null && (left == null || rightDistance <= leftDistance) -> right
             left != null -> left
-            else -> right!!
+            else -> right
         }
         // 入参 words 非空（调用前已闸），左 / 右至少有一非空，chosen 必可解析。
         val resolved: Word = chosen!!

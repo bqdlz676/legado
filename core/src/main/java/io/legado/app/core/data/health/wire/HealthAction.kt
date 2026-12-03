@@ -26,6 +26,7 @@ sealed interface HealthAction {
 
     /** 探针自身异常：尚未定性降级档，只上报留痕，不自动修复，待下一轮体检复核。 */
     data class ReportOnly(val path: String, val reason: String) : HealthAction
+}
 
 /**
  * 报告翻建议内核（纯函数，不改入参）。
@@ -65,6 +66,5 @@ object HealthActionPlanner {
             if (action != null) actions += action
         }
         return actions
-    }
     }
 }

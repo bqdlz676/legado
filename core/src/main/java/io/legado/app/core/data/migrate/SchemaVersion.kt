@@ -38,6 +38,14 @@ class SchemaVersion private constructor(
         return 0
     }
 
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is SchemaVersion) return false
+        return compareTo(other) == 0 && valid == other.valid
+    }
+
+    override fun hashCode(): Int = segments.takeLastWhile { it != 0 }.hashCode()
+
     override fun toString(): String = canonical
 
     companion object {

@@ -69,7 +69,7 @@ class CiStore private constructor(
             val degraded = ArrayList<String>()
             var skipped = 0
 
-            val zhRecords = loadLdic(zhCiPath, load, log, degraded) ?: emptyList()
+            val zhRecords = loadLdic(zhCiPath, load, log, degraded)
 
             val pinyinByWord = HashMap<String, String>()
             loadLdic(pinyinPath, load, log, degraded)?.forEach { record ->
