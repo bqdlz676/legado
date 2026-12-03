@@ -24,8 +24,8 @@ class DictVersionComparatorTest {
 
         assertTrue(state is DictUpdateState.DowngradeSuspect)
         val suspect = state as DictUpdateState.DowngradeSuspect
-        assertEquals(listOf(1, 10), suspect.current.segments)
-        assertEquals(listOf(1, 9), suspect.newer.segments)
+        assertEquals(listOf<Long>(1, 10), suspect.current.segments)
+        assertEquals(listOf<Long>(1, 9), suspect.newer.segments)
     }
 
     @Test
