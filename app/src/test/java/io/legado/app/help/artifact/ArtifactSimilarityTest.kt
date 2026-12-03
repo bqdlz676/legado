@@ -1,8 +1,10 @@
 package io.legado.app.help.artifact
 
+import io.legado.app.help.artifact.ArtifactSimilarity.RecommendedItem
+import io.legado.app.help.artifact.ArtifactSimilarity.SimilarityEntry
+import io.legado.app.help.artifact.ArtifactSimilarity.SimilarityResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,7 +35,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates)
 
-        assertInstanceOf(SimilarityResult.Recommended::class.java, result)
+        assertTrue(result is SimilarityResult.Recommended)
         val recommended = result as SimilarityResult.Recommended
         assertEquals("角", recommended.items.first().name)
         assertEquals(1.0, recommended.items.first().scores.taxonomy, 1e-9)
@@ -50,7 +52,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates)
 
-        assertInstanceOf(SimilarityResult.WeakRecommended::class.java, result)
+        assertTrue(result is SimilarityResult.WeakRecommended)
         val weak = result as SimilarityResult.WeakRecommended
         assertEquals("翠缕", weak.items.first().name)
         assertEquals(1.0, weak.items.first().scores.coOccurrence, 1e-9)
@@ -67,7 +69,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates)
 
-        assertInstanceOf(SimilarityResult.WeakRecommended::class.java, result)
+        assertTrue(result is SimilarityResult.WeakRecommended)
         val weak = result as SimilarityResult.WeakRecommended
         assertEquals("青锋剑", weak.items.first().name)
         assertTrue(weak.items.first().scores.naming > 0.0)
@@ -85,7 +87,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates)
 
-        assertInstanceOf(SimilarityResult.WeakRecommended::class.java, result)
+        assertTrue(result is SimilarityResult.WeakRecommended)
         val weak = result as SimilarityResult.WeakRecommended
         assertEquals("角", weak.items.first().name)
         assertTrue(weak.items.first().scores.alias > 0.0)
@@ -105,7 +107,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates)
 
-        assertInstanceOf(SimilarityResult.Recommended::class.java, result)
+        assertTrue(result is SimilarityResult.Recommended)
         val recommended = result as SimilarityResult.Recommended
         assertEquals("角", recommended.items.first().name)
         val first = recommended.items.first().scores
@@ -134,7 +136,7 @@ class ArtifactSimilarityTest {
         val target = entry("t", "宝玉")
         val candidates = listOf(
             target,
-            entry("c1", "宝玉", id = "dup"),
+            entry("dup", "宝玉"),
             entry("c2", "黛玉", chapters = setOf(1, 2, 3, 4, 5)),
         )
 
@@ -169,7 +171,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates)
 
-        assertInstanceOf(SimilarityResult.WeakRecommended::class.java, result)
+        assertTrue(result is SimilarityResult.WeakRecommended)
         val weak = result as SimilarityResult.WeakRecommended
         assertEquals(1, weak.items.size)
         assertTrue(weak.reason.isNotEmpty())
@@ -189,7 +191,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates)
 
-        assertInstanceOf(SimilarityResult.Recommended::class.java, result)
+        assertTrue(result is SimilarityResult.Recommended)
         val item = (result as SimilarityResult.Recommended).items.first()
         assertTrue(item.scores.taxonomy >= 0.0 && item.scores.taxonomy <= 1.0)
         assertTrue(item.scores.coOccurrence >= 0.0 && item.scores.coOccurrence <= 1.0)
@@ -206,7 +208,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates)
 
-        assertInstanceOf(SimilarityResult.InsufficientData::class.java, result)
+        assertTrue(result is SimilarityResult.InsufficientData)
         assertTrue((result as SimilarityResult.InsufficientData).reason.contains("名物为空"))
     }
 
@@ -217,7 +219,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates, limit = 0)
 
-        assertInstanceOf(SimilarityResult.InsufficientData::class.java, result)
+        assertTrue(result is SimilarityResult.InsufficientData)
         assertTrue((result as SimilarityResult.InsufficientData).reason.contains("推荐上限越界"))
     }
 
@@ -227,7 +229,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, emptyList())
 
-        assertInstanceOf(SimilarityResult.InsufficientData::class.java, result)
+        assertTrue(result is SimilarityResult.InsufficientData)
         assertTrue((result as SimilarityResult.InsufficientData).reason.contains("候选池为空"))
     }
 
@@ -241,7 +243,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates, weights = badWeights)
 
-        assertInstanceOf(SimilarityResult.InsufficientData::class.java, result)
+        assertTrue(result is SimilarityResult.InsufficientData)
         assertTrue((result as SimilarityResult.InsufficientData).reason.contains("权重为负"))
     }
 
@@ -252,7 +254,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates, blacklist = setOf("  "))
 
-        assertInstanceOf(SimilarityResult.InsufficientData::class.java, result)
+        assertTrue(result is SimilarityResult.InsufficientData)
         assertTrue((result as SimilarityResult.InsufficientData).reason.contains("黑名单越界"))
     }
 
@@ -263,7 +265,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates)
 
-        assertInstanceOf(SimilarityResult.InsufficientData::class.java, result)
+        assertTrue(result is SimilarityResult.InsufficientData)
         assertTrue((result as SimilarityResult.InsufficientData).reason.contains("条目残缺"))
     }
 
@@ -274,7 +276,7 @@ class ArtifactSimilarityTest {
 
         val result = ArtifactSimilarity.recommend(target, candidates)
 
-        assertInstanceOf(SimilarityResult.NoCandidate::class.java, result)
+        assertTrue(result is SimilarityResult.NoCandidate)
         val none = result as SimilarityResult.NoCandidate
         assertEquals("琥珀", none.name)
         assertTrue(none.reason.isNotEmpty())
