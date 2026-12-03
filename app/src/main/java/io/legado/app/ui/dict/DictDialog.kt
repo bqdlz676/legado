@@ -76,10 +76,15 @@ class DictDialog() : DialogFragment() {
         return ComposeView(requireContext()).apply {
             setContent {
                 val state = viewModel.uiState.collectAsState().value
+                val session = viewModel.session.collectAsState().value
                 DictLookupContent(
                     state = state,
+                    session = session,
                     onSelectRule = viewModel::selectRule,
                     onRetry = viewModel::retry,
+                    onRetryLoadMore = viewModel::retryLoadMore,
+                    onLoadMore = viewModel::loadMore,
+                    onPickHot = viewModel::submitQuery,
                     onImageClick = viewModel::onButtonClick,
                     onDismiss = { dismissAllowingStateLoss() },
                 )
@@ -90,8 +95,12 @@ class DictDialog() : DialogFragment() {
     @Composable
     private fun DictLookupContent(
         state: DictDialogState,
+        session: DictLookupSession,
         onSelectRule: (Int) -> Unit,
         onRetry: () -> Unit,
+        onRetryLoadMore: () -> Unit,
+        onLoadMore: () -> Unit,
+        onPickHot: (String) -> Unit,
         onImageClick: (name: String, click: String) -> Unit,
         onDismiss: () -> Unit,
     ) {
@@ -154,7 +163,54 @@ class DictDialog() : DialogFragment() {
                 }
             }
 
+            DictHotSection(hot = session.hot, source = session.hotSource, onPick = onPickHot)
+
+            val lookup = session.lookup
             when {
+                lookup is DictLookupState.Fetching -> Box(
+                    Modifier.fillMaxWidth().height(120.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    androidx.compose.foundation.text.BasicText(
+                        "释义检索中…",
+                        style = TextStyle(
+                            color = ComponentTokens.textTertiary,
+                            fontSize = 14.sp,
+                        ),
+                    )
+                }
+
+                lookup is DictLookupState.Empty -> InkEmptyState(
+                    message = "没有找到「${lookup.query}」，${DictLookupDefaults.EMPTY_MESSAGE}",
+                    state = ComponentVisualState.EMPTY,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                lookup is DictLookupState.Failed -> InkEmptyState(
+                    message = lookup.reason.ifBlank { DictLookupDefaults.ERROR_MESSAGE },
+                    offline = true,
+                    state = ComponentVisualState.OFFLINE,
+                    actionLabel = DictLookupDefaults.RETRY_LABEL,
+                    onAction = onRetry,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                lookup is DictLookupState.Offline -> InkEmptyState(
+                    message = lookup.reason.ifBlank { DictLookupDefaults.OFFLINE_MESSAGE },
+                    offline = true,
+                    state = ComponentVisualState.OFFLINE,
+                    actionLabel = DictLookupDefaults.RETRY_LABEL,
+                    onAction = onRetry,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                lookup is DictLookupState.Ambiguous -> DictCandidateList(
+                    candidates = lookup.candidates,
+                    paging = session.paging,
+                    onLoadMore = onLoadMore,
+                    onRetryLoadMore = onRetryLoadMore,
+                )
+
                 state.loading -> Box(
                     Modifier.fillMaxWidth().height(120.dp),
                     contentAlignment = Alignment.Center,
@@ -169,10 +225,10 @@ class DictDialog() : DialogFragment() {
                 }
 
                 state.error != null -> InkEmptyState(
-                    message = state.error ?: "释义获取失败",
+                    message = state.error ?: DictLookupDefaults.ERROR_MESSAGE,
                     offline = true,
                     state = ComponentVisualState.OFFLINE,
-                    actionLabel = "重试",
+                    actionLabel = DictLookupDefaults.RETRY_LABEL,
                     onAction = onRetry,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -217,5 +273,153 @@ class DictDialog() : DialogFragment() {
             title = "图片",
             content = { viewerSrc?.let { DictImageViewer(it) } },
         )
+    }
+
+    /**
+     * 热门词条分区：按来源档位取标题；三档皆空（EMPTY）不渲染本行，历史 / 精选皆空时
+     * 回落既有引导句，不留白。点热门词直接走提交取词入口。
+     */
+    @Composable
+    private fun DictHotSection(
+        hot: List<String>,
+        source: DictHotSource,
+        onPick: (String) -> Unit,
+    ) {
+        if (hot.isEmpty()) return
+        val title = when (source) {
+            DictHotSource.USAGE -> "热门"
+            DictHotSource.HISTORY -> "最近搜过"
+            DictHotSource.SEED -> "猜你想搜"
+            DictHotSource.EMPTY -> return
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.text.BasicText(
+                title,
+                style = TextStyle(
+                    color = ComponentTokens.textSecondary,
+                    fontSize = 12.sp,
+                ),
+            )
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                hot.forEach { key ->
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+                            .background(ComponentTokens.bgSurface)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                            ) { onPick(key) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        androidx.compose.foundation.text.BasicText(
+                            key,
+                            style = TextStyle(
+                                color = ComponentTokens.textPrimary,
+                                fontSize = 13.sp,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /** 多义待选列表：候选条目 + 翻页脚注；到底回调经 ViewModel 闸门拦截后再发续页。 */
+    @Composable
+    private fun DictCandidateList(
+        candidates: List<LookupCandidate>,
+        paging: DictLookupPagingState,
+        onLoadMore: () -> Unit,
+        onRetryLoadMore: () -> Unit,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            candidates.forEach { candidate ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.foundation.text.BasicText(
+                        candidate.headword,
+                        style = TextStyle(
+                            color = ComponentTokens.textPrimary,
+                            fontSize = 15.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                    androidx.compose.foundation.text.BasicText(
+                        "${candidate.senseCount} 义项",
+                        style = TextStyle(
+                            color = ComponentTokens.textTertiary,
+                            fontSize = 12.sp,
+                        ),
+                    )
+                }
+            }
+            DictPagingFooter(paging, onLoadMore, onRetryLoadMore)
+        }
+    }
+
+    /**
+     * 翻页脚注四分支：在途提示 / 失败可重试 / 已收口 / 空闲不渲染；空闲无出口漏刷。
+     * [onLoadMore] 为列表到底监听预留的续页出口；是否真发续页由 ViewModel 状态守卫
+     * + 去抖闸门二次拦截，脚注自身不在组合期隐式触发。
+     */
+    @Composable
+    private fun DictPagingFooter(
+        paging: DictLookupPagingState,
+        onLoadMore: () -> Unit,
+        onRetryLoadMore: () -> Unit,
+    ) {
+        when (paging) {
+            DictLookupPagingState.Idle -> Unit
+
+            DictLookupPagingState.LoadingMore -> androidx.compose.foundation.text.BasicText(
+                DictLookupDefaults.LOAD_MORE_HINT,
+                style = TextStyle(
+                    color = ComponentTokens.textTertiary,
+                    fontSize = 12.sp,
+                ),
+            )
+
+            is DictLookupPagingState.LoadMoreError -> Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.foundation.text.BasicText(
+                    (paging as DictLookupPagingState.LoadMoreError).message,
+                    style = TextStyle(
+                        color = ComponentTokens.textAccent,
+                        fontSize = 12.sp,
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+                InkButton(
+                    DictLookupDefaults.RETRY_LABEL,
+                    onRetryLoadMore,
+                    variant = InkButtonVariant.GHOST,
+                )
+            }
+
+            DictLookupPagingState.Ended -> androidx.compose.foundation.text.BasicText(
+                DictLookupDefaults.LOAD_MORE_END,
+                style = TextStyle(
+                    color = ComponentTokens.textTertiary,
+                    fontSize = 12.sp,
+                ),
+            )
+        }
     }
 }

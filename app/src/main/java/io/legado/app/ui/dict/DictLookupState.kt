@@ -78,6 +78,12 @@ object DictLookupLimits {
 
     /** 待选候选最多展示条数；超出保留原始总数并置 [DictLookupState.Ambiguous.capped]，不静默丢候选。 */
     const val MAX_CANDIDATES: Int = 10
+
+    /** 翻页触发去抖窗口（ms）：列表到底连发只取首次，窗口内重复触发被抑制（口径同搜索域 D1）。 */
+    const val LOAD_MORE_DEBOUNCE_MS: Long = 200L
+
+    /** 热门词条展示上限。 */
+    const val HOT_LIMIT: Int = 10
 }
 
 /**
@@ -215,7 +221,8 @@ sealed interface DictLookupState {
 }
 
 /**
- * 查词链路事件（sealed 六类：键入、提交、候选回包、失败回包、离线探测、复位）。
+ * 查词链路事件（首屏六类：键入、提交、候选回包、失败回包、离线探测、复位；
+ * 翻页四类：发起、回填、失败、收口）。
  */
 sealed interface DictLookupEvent {
 
@@ -255,4 +262,148 @@ sealed interface DictLookupEvent {
 
     /** 复位：回到空闲态，清空词面与在途标记。 */
     data object Reset : DictLookupEvent
+
+    /** 翻页：到底触发下一页；归约器二次闸门不满足时原样返回，不翻转状态。 */
+    data object LoadMoreStart : DictLookupEvent
+
+    /**
+     * 翻页回填：下一页候选到达；仅内容态接收，按词面去重后追加。
+     *
+     * @property candidates 本页候选快照
+     * @property hasMore 远端是否还有下一页；false 即终态收口，不再请求
+     */
+    data class LoadMoreAppend(
+        val candidates: List<LookupCandidate>,
+        val hasMore: Boolean,
+    ) : DictLookupEvent
+
+    /** 翻页失败：保留现有列表，进入可重试的分页错态。 */
+    data class LoadMoreFailure(val message: String) : DictLookupEvent
+
+    /** 翻页收口：按远端标记回空闲可翻页，或终态 [DictLookupPagingState.Ended]。 */
+    data class LoadMoreFinish(val hasMore: Boolean) : DictLookupEvent
+}
+
+/**
+ * 查词链路展示文案集中落点：空态 / 错误态 / 翻页脚注文案只在此处出现一次，
+ * 归约器、ViewModel 与 Compose 层回源取文，不留空白页、不散落硬编码。
+ */
+object DictLookupDefaults {
+
+    /** 无结果空态文案（带查询词占位由调用方拼接）。 */
+    const val EMPTY_MESSAGE: String = "没有找到相关词条，换个说法试试"
+
+    /** 取词失败兜底文案。 */
+    const val ERROR_MESSAGE: String = "释义获取失败，请稍后重试"
+
+    /** 离线兜底文案。 */
+    const val OFFLINE_MESSAGE: String = "当前离线，词典源暂不可用"
+
+    /** 翻页失败脚注兜底文案。 */
+    const val LOAD_MORE_ERROR_MESSAGE: String = "加载更多失败"
+
+    /** 翻页在途脚注文案（底部加载更多）。 */
+    const val LOAD_MORE_HINT: String = "正在加载更多…"
+
+    /** 无更多结果收口脚注文案。 */
+    const val LOAD_MORE_END: String = "没有更多了"
+
+    /** 重试按钮文案。 */
+    const val RETRY_LABEL: String = "重试"
+}
+
+/**
+ * 翻页（加载更多）分页态：与整页查词态正交——整页态管首屏查词，分页态只管列表底部
+ * 的下一页请求。四态口径同搜索域 D1：空闲 / 在途 / 失败可重试 / 已收口。
+ */
+sealed interface DictLookupPagingState {
+
+    /** 空闲：可接受下一次到底触发。 */
+    data object Idle : DictLookupPagingState
+
+    /** 下一页在途：并发保护，重复滚动到底不重复请求。 */
+    data object LoadingMore : DictLookupPagingState
+
+    /** 上一页失败：保留现有列表，底部脚注给可重试入口。 */
+    data class LoadMoreError(val message: String) : DictLookupPagingState
+
+    /** 已收口：远端告知无更多结果，到底不再请求（不许无限转圈）。 */
+    data object Ended : DictLookupPagingState
+}
+
+/**
+ * 热门词条来源档位：三档回落 + 防御空态；UI 据此区分分区标题与点色，回落词不冒充远程热搜。
+ */
+enum class DictHotSource {
+    /** 本机高频搜索词（按 usage 降序）：真实本地搜索日志，离线可用。 */
+    USAGE,
+
+    /** 无高频词时回落：最近搜索历史回流到热门行。 */
+    HISTORY,
+
+    /** 历史也为空时回落：随包精选典籍词（离线内置，不对外声称实时热搜）。 */
+    SEED,
+
+    /** 三档皆空（防御态，正常不可达）：面板回落引导文案，不留白。 */
+    EMPTY,
+}
+
+/**
+ * 一条已解析的热门词条集合。
+ *
+ * @property keys 已清洗去重截断的词条
+ * @property source 来源档位，供 UI 区分标题与点色
+ */
+data class DictHot(
+    val keys: List<String>,
+    val source: DictHotSource,
+)
+
+/**
+ * 翻页触发策略纯函数（纯 JVM，可单测）：去抖窗口判定，不碰协程 / 网络。
+ */
+object DictPagingPolicy {
+
+    /**
+     * 距上一次触发不足 [debounceMs] 视为连发，抑制本次触发。
+     * [lastAtMillis] 为 0（从未触发）时不做去抖。
+     */
+    fun withinDebounce(lastAtMillis: Long, nowMillis: Long, debounceMs: Long): Boolean =
+        lastAtMillis > 0 && nowMillis - lastAtMillis < debounceMs
+}
+
+/**
+ * 查词会话复合快照：整页查词态 + 翻页态 + 热门词条。纯数据，归约产出，Compose 只读。
+ *
+ * 〔分工〕本件只做会话装配与派生守卫；迁移规则见 [DictLookupReducer]。
+ *
+ * @property lookup 整页查词九态
+ * @property hasMore 远端是否还有下一页；false 后到底不再请求
+ * @property paging 加载更多分页态
+ * @property hot 热门词条展示段
+ * @property hotSource 热门词条来源档位
+ */
+data class DictLookupSession(
+    val lookup: DictLookupState = DictLookupState.Idle,
+    val hasMore: Boolean = true,
+    val paging: DictLookupPagingState = DictLookupPagingState.Idle,
+    val hot: List<String> = emptyList(),
+    val hotSource: DictHotSource = DictHotSource.EMPTY,
+) {
+
+    /**
+     * 是否允许「滚动到底」自动触发下一页：
+     * 必须有内容展示（单义 / 多义态）、远端还有更多、且当前没有在途翻页请求。
+     * 分页失败态不在此放行——重试只走脚注显式入口（[canRetryLoadMore]），
+     * 避免去抖窗口一过被滚动到底隐式重发一页（D1-R3）。
+     */
+    val canLoadMore: Boolean
+        get() = (lookup is DictLookupState.SingleHit || lookup is DictLookupState.Ambiguous) &&
+            hasMore &&
+            paging !is DictLookupPagingState.LoadingMore &&
+            paging !is DictLookupPagingState.LoadMoreError
+
+    /** 是否允许脚注显式重试上一页：仅分页错态可入，与自动到底入口分开（D1-R3）。 */
+    val canRetryLoadMore: Boolean
+        get() = paging is DictLookupPagingState.LoadMoreError
 }
