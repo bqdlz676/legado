@@ -34,14 +34,14 @@ class PhenologyLineGeometryTest {
         return when (verdict) {
             is PhenologyGeometryVerdict.Resolved -> verdict.geometry
             is PhenologyGeometryVerdict.Degraded -> verdict.geometry
-            is PhenologyGeometryVerdict.Rejected -> fail("应为可出几何，实得 Rejected：${verdict.reason}")
+            is PhenologyGeometryVerdict.Rejected -> error("应为可出几何，实得 Rejected：${verdict.reason}")
         }
     }
 
     /** 取拒绝结论；非 Rejected 直接判失败，避免下游空指针掩盖拒绝原因。 */
     private fun rejectedOf(verdict: PhenologyGeometryVerdict): String = when (verdict) {
         is PhenologyGeometryVerdict.Rejected -> verdict.reason
-        else -> fail("应为 Rejected，实得：$verdict")
+        else -> error("应为 Rejected，实得：$verdict")
     }
 
     @Test

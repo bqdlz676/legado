@@ -41,22 +41,22 @@ class PlanetLayerStackArbiterTest {
 
     private fun asInsufficient(v: StackVerdict): String = when (v) {
         is StackVerdict.InsufficientData -> v.reason
-        else -> fail("应 InsufficientData，实得 $v")
+        else -> error("应 InsufficientData，实得 $v")
     }
 
     private fun asUnacceptable(v: StackVerdict): String = when (v) {
         is StackVerdict.Unacceptable -> v.reason
-        else -> fail("应 Unacceptable，实得 $v")
+        else -> error("应 Unacceptable，实得 $v")
     }
 
     private fun asInfeasible(v: StackVerdict): String = when (v) {
         is StackVerdict.Infeasible -> v.reason
-        else -> fail("应 Infeasible，实得 $v")
+        else -> error("应 Infeasible，实得 $v")
     }
 
     private fun asDegraded(v: StackVerdict): List<DegradationStep> = when (v) {
         is StackVerdict.Degraded -> v.steps
-        else -> fail("应 Degraded，实得 $v")
+        else -> error("应 Degraded，实得 $v")
     }
 
     /** 全关：结论正常、合计 0、十二层全部剔除。 */

@@ -35,7 +35,7 @@ class SurfaceCoverTierTest {
     private fun tierOf(verdict: CoverVerdict): CoverTier = when (verdict) {
         is CoverVerdict.Resolved -> verdict.tier
         is CoverVerdict.Degraded -> verdict.tier
-        is CoverVerdict.Rejected -> fail("应为可出档位，实得 Rejected：${verdict.reason}")
+        is CoverVerdict.Rejected -> error("应为可出档位，实得 Rejected：${verdict.reason}")
     }
 
     @Test

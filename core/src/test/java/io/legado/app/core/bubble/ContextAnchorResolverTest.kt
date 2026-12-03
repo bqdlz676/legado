@@ -212,7 +212,8 @@ class ContextAnchorResolverTest {
         assertEquals("era-yin-gong-1", out.winner.entity.id)
         assertEquals(AnchorKind.ERA, out.winner.entity.kind)
         val interval = out.winner.contributions.first { it.feature == AnchorFeature.ERA_INTERVAL }
-        assertEquals(ContextAnchorResolver.ERA_INTERVAL_FULL, interval.points)
+        // ERA_INTERVAL_FULL = 3（规格：年代区间完整相合分值，源码私有常量，测试侧取字面量）
+        assertEquals(3, interval.points)
     }
 
     // ---- 验收用例四：点「抽」·普通字 → 无实体候选，放行拆字 ----
@@ -416,7 +417,7 @@ class ContextAnchorResolverTest {
             candidates = emptyList(),
         )
         assertTrue(verdict is AnchorVerdict.Invalid)
-        assertTrue(verdict.admission is WordAdmission.Splittable)
+        assertTrue((verdict as AnchorVerdict.Invalid).admission is WordAdmission.Splittable)
     }
 
     // ---- 字段不全候选剔除留痕 ----

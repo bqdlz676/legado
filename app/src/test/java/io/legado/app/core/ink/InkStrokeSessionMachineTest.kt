@@ -116,7 +116,7 @@ class InkStrokeSessionMachineTest {
 
         val afterMove = InkStrokeSessionMachine.transition(
             state = committed,
-            event = StrokeSessionEvent.Move(20f, 20f, 40L),
+            event = StrokeSessionEvent.Move(20f, 20f, 40L, 0.5f),
         )
 
         assertTrue(afterMove is StrokeSessionState.Committed)

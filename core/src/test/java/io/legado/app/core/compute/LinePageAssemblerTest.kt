@@ -59,13 +59,13 @@ class LinePageAssemblerTest {
     /** 孤行用例版心：3 字 / 行，2 行 / 页。 */
     private val viewportNarrow = LinePageAssembler.ViewportBox(30f, 40f)
 
-    private fun placement(plateNo: Int) = PlateTextFlowArbiter.PlatePlacement(
+    private fun placement(plateNo: Int) = PlatePlacement(
         plateNo = plateNo,
         rect = RectCells(0f, 0f, 4f, 2f),
         clearanceCells = PlateTextFlowArbiter.PLATE_BODY_CLEARANCE_CELLS,
-        fit = PlateTextFlowArbiter.FitMode.PRESERVED_RATIO,
+        fit = FitMode.PRESERVED_RATIO,
         scaleRatio = 1f,
-        align = PlateTextFlowArbiter.AlignBaseline.MIDDLE,
+        align = AlignBaseline.MIDDLE,
     )
 
     private fun plateSlot(segmentIndex: Int, occupiedStrips: Int, plateNo: Int) =
@@ -234,7 +234,7 @@ class LinePageAssemblerTest {
         val segments = listOf(
             segment(offset = 0, text = "【图：梦境图】", kind = ParagraphSegmenter.SegmentKind.PLATE_PLACEHOLDER, breakable = false),
         )
-        val caption = PlateTextFlowArbiter.CaptionSlot(
+        val caption = CaptionSlot(
             plateNo = 1,
             text = "梦境图注",
             rect = RectCells(0f, 2f, 4f, 1f),
