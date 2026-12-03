@@ -75,7 +75,7 @@ object FontGlyphCoverageJudger {
         }
 
         // 空白 / 分母零闸：空白码位不计入字符集也不进分母；排除后为空则覆盖率分母为零。
-        val charset = codepoints.filterNot { Character.isWhitespace(it) }.toLinkedHashSet()
+        val charset = codepoints.filterNot { Character.isWhitespace(it) }.toSet()
         if (charset.isEmpty()) {
             return FontGlyphCoverageState.Rejected.EmptyCharset(
                 "排除空白后字符集为空：覆盖率分母为零；须上层回传含可见字符的文本",

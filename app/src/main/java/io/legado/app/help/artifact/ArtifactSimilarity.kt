@@ -363,7 +363,7 @@ object ArtifactSimilarity {
         val cChars = candidateName.toSet()
         val union = tChars.union(cChars).size
         if (union == 0) return 0.0 to emptyList()
-        val shared = targetName.filter { it in cChars }.toSet()
+        val shared = targetName.filter { it in cChars }.map { it.toString() }.distinct()
         val jaccard = tChars.intersect(cChars).size.toDouble() / union
         return jaccard to shared
     }

@@ -78,6 +78,10 @@ data class BufferSnapshot(
  */
 sealed class BufferingState {
 
+    /** 上次被采纳快照的注入时刻（秒）；幂等与时刻倒退判定只认该锚点。 */
+    abstract val lastTickAtSeconds: Double
+
+
     /**
      * 播放中：剩余缓冲高于起缓阈值，不显示缓冲转圈。
      *
@@ -88,7 +92,7 @@ sealed class BufferingState {
     data class Playing(
         val remainingBufferSeconds: Double,
         val positionSeconds: Double,
-        val lastTickAtSeconds: Double,
+        override val lastTickAtSeconds: Double,
     ) : BufferingState()
 
     /**
@@ -101,7 +105,7 @@ sealed class BufferingState {
     data class Buffering(
         val bufferedSeconds: Double,
         val positionSeconds: Double,
-        val lastTickAtSeconds: Double,
+        override val lastTickAtSeconds: Double,
     ) : BufferingState()
 
     /**
@@ -117,7 +121,7 @@ sealed class BufferingState {
         val stalledPositionSeconds: Double,
         val stallDurationSeconds: Double,
         val stuckSinceSeconds: Double,
-        val lastTickAtSeconds: Double,
+        override val lastTickAtSeconds: Double,
     ) : BufferingState()
 
     /**
@@ -125,7 +129,7 @@ sealed class BufferingState {
      */
     data class Rejected(
         val reason: BufferingRejectReason,
-        val lastTickAtSeconds: Double,
+        override val lastTickAtSeconds: Double,
     ) : BufferingState()
 }
 
