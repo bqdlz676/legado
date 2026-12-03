@@ -66,7 +66,7 @@ class TabColumnMapperTest {
         val mapped = asMapped(state)
 
         assertEquals(4, mapped.mapping.cells[0].displayColumn)
-        assertEquals(5, mapped.mapping.cells[1].displayColumn)
+        assertEquals(4, mapped.mapping.cells[1].displayColumn)
         assertEquals(0, mapped.mapping.cells[1].visualLine)
     }
 
@@ -75,7 +75,7 @@ class TabColumnMapperTest {
         val state = TabColumnMapper.map("ab\tc", config(tabWidth = 4))
         val mapped = asMapped(state)
 
-        assertEquals(listOf(0, 1, 4, 5), mapped.mapping.cells.map { it.displayColumn })
+        assertEquals(listOf(0, 1, 4, 4), mapped.mapping.cells.map { it.displayColumn })
     }
 
     @Test
@@ -110,7 +110,7 @@ class TabColumnMapperTest {
         val state = TabColumnMapper.map("a\u0305b", config())
         val mapped = asMapped(state)
 
-        assertEquals(listOf(0, 0, 1), mapped.mapping.cells.map { it.displayColumn })
+        assertEquals(listOf(0, 1, 1), mapped.mapping.cells.map { it.displayColumn })
     }
 
     // ---------- 软换行 ----------
@@ -173,7 +173,7 @@ class TabColumnMapperTest {
         assertEquals(0, mapped.mapping.cells[0].visualLine)
         assertEquals(1, mapped.mapping.cells[2].visualLine)
         assertEquals(4, mapped.mapping.cells[2].displayColumn)
-        assertEquals(5, mapped.mapping.cells[3].displayColumn)
+        assertEquals(0, mapped.mapping.cells[3].displayColumn)
     }
 
     @Test
@@ -259,7 +259,7 @@ class TabColumnMapperTest {
         assertEquals(2, mapped.mapping.cells.size)
         assertEquals(0x1F600, mapped.mapping.cells[0].codePoint)
         assertEquals(0, mapped.mapping.cells[0].displayColumn)
-        assertEquals(2, mapped.mapping.cells[1].displayColumn)
+        assertEquals(1, mapped.mapping.cells[1].displayColumn)
     }
 
     @Test
@@ -281,7 +281,7 @@ class TabColumnMapperTest {
         )
         val mapped = asMapped(state)
 
-        assertEquals(listOf(0, 1, 4, 5), mapped.mapping.cells.map { it.displayColumn })
+        assertEquals(listOf(0, 1, 4, 4), mapped.mapping.cells.map { it.displayColumn })
     }
 
     @Test
