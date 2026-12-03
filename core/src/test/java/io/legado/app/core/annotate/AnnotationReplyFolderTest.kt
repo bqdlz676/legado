@@ -1,16 +1,16 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.AnnotationReplyState.CycleRejected
-import io.legado.app.core.annotate.AnnotationReplyState.DuplicateFloorRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.CycleRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.DuplicateFloorRejected
 import io.legado.app.core.annotate.AnnotationReplyState.MAX_DEPTH
-import io.legado.app.core.annotate.AnnotationReplyState.MissingParentRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.MissingParentRejected
 import io.legado.app.core.annotate.AnnotationReplyState.MissingParentRef
-import io.legado.app.core.annotate.AnnotationReplyState.NegativeCountRejected
-import io.legado.app.core.annotate.AnnotationReplyState.OverDepthRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.NegativeCountRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.OverDepthRejected
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyInput
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyNode
-import io.legado.app.core.annotate.AnnotationReplyState.RootOnly
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.RootOnly
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -1,8 +1,8 @@
 package io.legado.app.core.annotate
 
 import io.legado.app.core.annotate.AnchorShiftState.AnchorRange
-import io.legado.app.core.annotate.AnchorShiftState.Delete
-import io.legado.app.core.annotate.AnchorShiftState.Insert
+import io.legado.app.core.annotate.AnchorShiftState.ShiftEvent.Delete
+import io.legado.app.core.annotate.AnchorShiftState.ShiftEvent.Insert
 import io.legado.app.core.annotate.AnchorShiftState.InvalidationReason.RangeCollapsed
 import io.legado.app.core.annotate.AnchorShiftState.InvalidationReason.RangeDeletedWhole
 import io.legado.app.core.annotate.AnchorShiftState.RejectReason.EventIllegal

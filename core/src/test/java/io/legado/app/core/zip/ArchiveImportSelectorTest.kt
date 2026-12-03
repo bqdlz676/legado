@@ -1,12 +1,12 @@
 package io.legado.app.core.zip
 
 import io.legado.app.core.zip.ArchiveImportSelector.ArchiveEntry
-import io.legado.app.core.zip.ArchiveImportSelector.ContainsUnsafe
-import io.legado.app.core.zip.ArchiveImportSelector.EmptyPackage
-import io.legado.app.core.zip.ArchiveImportSelector.Importable
-import io.legado.app.core.zip.ArchiveImportSelector.MissingName
-import io.legado.app.core.zip.ArchiveImportSelector.NoImportable
-import io.legado.app.core.zip.ArchiveImportSelector.OverflowRejected
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.ContainsUnsafe
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.EmptyPackage
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.Importable
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.MissingName
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.NoImportable
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.OverflowRejected
 import io.legado.app.core.zip.ArchiveImportSelector.SelectResult
 import io.legado.app.core.zip.ArchiveImportSelector.UnsafeReason
 import org.junit.Assert.assertEquals

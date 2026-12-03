@@ -1,13 +1,13 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.AnnotationThreadState.Assembled
-import io.legado.app.core.annotate.AnnotationThreadState.CycleRejected
-import io.legado.app.core.annotate.AnnotationThreadState.Failed
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.Assembled
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.CycleRejected
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.Failed
 import io.legado.app.core.annotate.AnnotationThreadState.MAX_DEPTH
-import io.legado.app.core.annotate.AnnotationThreadState.OverDepthRejected
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.OverDepthRejected
 import io.legado.app.core.annotate.AnnotationThreadState.ThreadInput
 import io.legado.app.core.annotate.AnnotationThreadState.ThreadNode
-import io.legado.app.core.annotate.AnnotationThreadState.WithOrphans
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.WithOrphans
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

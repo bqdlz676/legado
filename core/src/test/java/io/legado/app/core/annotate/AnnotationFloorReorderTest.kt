@@ -1,16 +1,16 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.AnnotationReorderState.AuthorKeyEmptyRejected
-import io.legado.app.core.annotate.AnnotationReorderState.DuplicateAnchorRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.AuthorKeyEmptyRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.DuplicateAnchorRejected
 import io.legado.app.core.annotate.AnnotationReorderState.MAX_COORDINATE
 import io.legado.app.core.annotate.AnnotationReorderState.MAX_FLOOR_COUNT
-import io.legado.app.core.annotate.AnnotationReorderState.OffsetOutOfRangeRejected
-import io.legado.app.core.annotate.AnnotationReorderState.OverLimitRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.OffsetOutOfRangeRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.OverLimitRejected
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderEvent
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderFloor
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderedFloor
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderState
-import io.legado.app.core.annotate.AnnotationReorderState.ReversedOffsetRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.ReversedOffsetRejected
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

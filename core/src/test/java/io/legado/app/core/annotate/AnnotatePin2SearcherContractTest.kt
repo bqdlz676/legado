@@ -1,13 +1,13 @@
 package io.legado.app.core.annotate
 
 import io.legado.app.core.annotate.AnnotationSearchState.AnnotationEntry
-import io.legado.app.core.annotate.AnnotationSearchState.Hit
+import io.legado.app.core.annotate.AnnotationSearchState.SearchState.Hit
 import io.legado.app.core.annotate.AnnotationSearchState.MAX_ANNOTATION_TEXT_LENGTH
 import io.legado.app.core.annotate.AnnotationSearchState.MAX_RESULTS
 import io.legado.app.core.annotate.AnnotationSearchState.MIN_KEYWORD_LENGTH
 import io.legado.app.core.annotate.AnnotationSearchState.MatchField
-import io.legado.app.core.annotate.AnnotationSearchState.NoHit
-import io.legado.app.core.annotate.AnnotationSearchState.Rejected
+import io.legado.app.core.annotate.AnnotationSearchState.SearchState.NoHit
+import io.legado.app.core.annotate.AnnotationSearchState.SearchState.Rejected
 import io.legado.app.core.annotate.AnnotationSearchState.RejectReason
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

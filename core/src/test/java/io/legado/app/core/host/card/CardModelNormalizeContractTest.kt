@@ -1,8 +1,8 @@
 package io.legado.app.core.host.card
 
-import io.legado.app.core.host.card.CardModelNormalizeContract.Degraded
-import io.legado.app.core.host.card.CardModelNormalizeContract.InsufficientData
-import io.legado.app.core.host.card.CardModelNormalizeContract.Normalized
+import io.legado.app.core.host.card.CardModelNormalizeContract.NormalizeResult.Degraded
+import io.legado.app.core.host.card.CardModelNormalizeContract.NormalizeResult.InsufficientData
+import io.legado.app.core.host.card.CardModelNormalizeContract.NormalizeResult.Normalized
 import io.legado.app.core.host.card.CardModelNormalizeContract.NormalizeResult
 import io.legado.app.core.host.card.CardModelNormalizeContract.RawCard
 import io.legado.app.core.host.card.CardModelNormalizeContract.RawField

@@ -1,13 +1,13 @@
 package io.legado.app.core.quote
 
-import io.legado.app.core.quote.QuoteExcerptLineState.Fitted
-import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineCut
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.Fitted
+import io.legado.app.core.quote.QuoteExcerptLineCut
 import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome
-import io.legado.app.core.quote.QuoteExcerptLineState.RejectedCharCapNonPositive
-import io.legado.app.core.quote.QuoteExcerptLineState.RejectedEllipsisConflict
-import io.legado.app.core.quote.QuoteExcerptLineState.RejectedEmptyLines
-import io.legado.app.core.quote.QuoteExcerptLineState.RejectedLineCapOutOfRange
-import io.legado.app.core.quote.QuoteExcerptLineState.RejectedVisibleLinesNonPositive
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedCharCapNonPositive
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedEllipsisConflict
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedEmptyLines
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedLineCapOutOfRange
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedVisibleLinesNonPositive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

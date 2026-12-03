@@ -1,6 +1,6 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.AnchorDriftState.Aligned
+import io.legado.app.core.annotate.AnchorDriftState.DriftState.Aligned
 import io.legado.app.core.annotate.AnchorDriftState.DriftAnchor
 import io.legado.app.core.annotate.AnchorDriftState.RejectReason
 import io.legado.app.core.annotate.AnchorDriftState.RejectReason.DriftOverThreshold
@@ -9,7 +9,7 @@ import io.legado.app.core.annotate.AnchorDriftState.RejectReason.OffsetNegative
 import io.legado.app.core.annotate.AnchorDriftState.RejectReason.OffsetOutOfBounds
 import io.legado.app.core.annotate.AnchorDriftState.RejectReason.RangeInverted
 import io.legado.app.core.annotate.AnchorDriftState.RejectReason.TextEmpty
-import io.legado.app.core.annotate.AnchorDriftState.Rejected
+import io.legado.app.core.annotate.AnchorDriftState.DriftState.Rejected
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
