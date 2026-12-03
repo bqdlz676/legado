@@ -1,4 +1,4 @@
-# water 域未解台账（converge-unresolved.py 收敛重排；统一 schema 见 README.md）
+# water 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 water-coast-coast-027	water	coast-027（CHN，921 顶点未归省）	岸线省份归属	cn_adm|app/src/main/assets/map/modern/cn_adm.tsv|省会点 4° 内无邻接省份	官方省界矢量|-|待补 ADM1 岸线归属	weekly: 权威分级 / 命名源可达时重跑本脚本	0		NEW	快照无省界属性，province 为省会最近邻代理
 water-gap-coast-islands	water	中沙 / 南沙岛礁岸线	南海岛礁沿岸折线	ne_10m_coastline|data_scripts/_cache/ne_10m_coastline.geojson|快照 18°N 以南仅西沙 6 小段	自然资源部海岛岸线公报矢量|-|待补官方岛礁岸线	weekly: 权威湖泊 / 岸线源可达时重跑本脚本	0		NEW	与既有台账 water-r2-ne10m 同源缺口；本轮不造岛礁岸线

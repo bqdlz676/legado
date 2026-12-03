@@ -8,8 +8,8 @@
     "allusion": {
       "form": "flat",
       "rows": 15562,
-      "bytes": 8434875,
-      "sha256": "8ef265b695554797afb767bf623279db1fb678055b162645d0d5ba7b8c05bc6a",
+      "bytes": 8070413,
+      "sha256": "e3ed60c1804cd6f190a0f8b1541ef058236c7a3e5bb135723b5980024979e309",
       "shards": null
     },
     "astro": {
@@ -84,9 +84,9 @@
     },
     "place": {
       "form": "flat",
-      "rows": 54400,
-      "bytes": 25828430,
-      "sha256": "1cdb6472cc737e84d03ece81df49a05cdb6c49db07aadd5b108341ef97479cce",
+      "rows": 14980,
+      "bytes": 7597622,
+      "sha256": "de0352c1574237b39195d432978f5bc361f378e16f5d4d17ea7da48bf5a8834e",
       "shards": null
     },
     "reading": {
@@ -154,33 +154,33 @@
     },
     "poetry": {
       "form": "flat",
-      "rows": 7633,
-      "bytes": 3078837,
-      "sha256": "d0d4f670a7ea2b152504f31bff0555c7b660b979c6f4010cb311374c00b3d309",
+      "rows": 7077,
+      "bytes": 2784988,
+      "sha256": "ac7a0d063ecfff8775fd633473cfdf00db90c284a98d1bb99aaa172692b530cc",
       "shards": null
     }
   },
   "totals": {
     "domains": 17,
-    "rows": 392467
+    "rows": 352491
   },
   "retired": {
     "form": "sharded",
     "dir": "_retired",
     "shardCount": 2,
-    "totalRows": 404531,
+    "totalRows": 405087,
     "shards": [
       {
         "part": "part-000.tsv",
-        "rows": 136907,
-        "bytes": 41942946,
-        "sha256": "d7cb96d974d5ef9964da198187d46c3731c483be97b65f43397adf2f2dc6cfa6"
+        "rows": 137189,
+        "bytes": 42151997,
+        "sha256": "fc4228a131735ddb70c18f67358aea41eb5eecb0743501637bc1c734e7c38d8f"
       },
       {
         "part": "part-001.tsv",
-        "rows": 267624,
-        "bytes": 41006858,
-        "sha256": "12092a3de25f5db88af8c67d4f1fe05f7a0c77021a9ab01605bcb5e5e1d7ada2"
+        "rows": 267898,
+        "bytes": 59924117,
+        "sha256": "a133f3405282662f79d97946d6965c00b12d95d9c3df70f20b453d83469455d6"
       }
     ],
     "enriched": 110912

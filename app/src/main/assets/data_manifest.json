@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-04T05:46:53+08:00",
+  "generated_at": "2026-12-04T07:19:53+08:00",
   "assetsDir": "app/src/main/assets",
   "entryCount": 2428,
   "domains": {
@@ -64,16 +64,11 @@
     "GEO": {
       "label": "地理",
       "files": 342,
-      "rows": 2927909,
-      "bytes": 313313533,
+      "rows": 2763333,
+      "bytes": 287716742,
       "confidence": {
         "high": 102209,
         "medium": 1045098,
-        "标准名未收录：山川表未收录该名": 10507,
-        "标准名未收录：句内与标题栈均无主体": 5321,
-        "别名 token 抽取失败：标记后无 2–8 字有效地名": 2357,
-        "异称与标准名同形，不构成别称关系": 2504,
-        "标准名未收录：主体为叙述残片，非山川地名": 7586,
         "low": 8080,
         "unmatched": 3
       }
@@ -14930,20 +14925,14 @@
     {
       "path": "map/ancient/ancient_alias_unresolved.tsv",
       "domain": "GEO",
-      "rows": 33207,
-      "bytes": 7423591,
-      "sha256": "01cc337772335b2889ca394fd667b0c2815d536771d42d9901c732a35dcf10cc",
+      "rows": 1,
+      "bytes": 61,
+      "sha256": "eafa972e54782056e4e4a6f121816e3f184aacaff1a07b8cab6675f582718525",
       "generator": "build-ancient-alias.py",
       "snapshot": null,
       "legacy_flat": false,
       "has_source": false,
-      "confidence": {
-        "标准名未收录：山川表未收录该名": 10507,
-        "标准名未收录：句内与标题栈均无主体": 5321,
-        "别名 token 抽取失败：标记后无 2–8 字有效地名": 2357,
-        "异称与标准名同形，不构成别称关系": 2504,
-        "标准名未收录：主体为叙述残片，非山川地名": 7586
-      }
+      "confidence": {}
     },
     {
       "path": "map/ancient/ancient_coords.tsv",
@@ -14967,9 +14956,9 @@
     {
       "path": "map/ancient/ancient_coords_unresolved.tsv",
       "domain": "GEO",
-      "rows": 11387,
-      "bytes": 1264536,
-      "sha256": "aab7724683c6a8960c57eacf2c623c7694f47692e6286538699da322540e427e",
+      "rows": 356,
+      "bytes": 43547,
+      "sha256": "a42eed7843882a909232412fe1484fecbf7fbad90209d253c84e208e1d8f583f",
       "generator": "build-ancient-coords.py",
       "snapshot": [
         "coords-geonames-cn-20261202",
@@ -14998,9 +14987,9 @@
     {
       "path": "map/ancient/ancient_unresolved.tsv",
       "domain": "GEO",
-      "rows": 3694,
-      "bytes": 646360,
-      "sha256": "d60fbbbc2a26d4508f1515d954cb3da46742adf644515265b81cfad23d14b461",
+      "rows": 3080,
+      "bytes": 567484,
+      "sha256": "18083cc3a911fc004d388bf07b1bc6b56435b49798cc233ea95e01f25b19bf1a",
       "generator": "build-ancient-places.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -15025,9 +15014,9 @@
     {
       "path": "map/ancient/terrain_unresolved.tsv",
       "domain": "GEO",
-      "rows": 22053,
-      "bytes": 5037705,
-      "sha256": "a57ffc030d435ca5424232d489a4d26b35d005aa9d2ad0487382a70ec52d4b99",
+      "rows": 21601,
+      "bytes": 4948440,
+      "sha256": "7e5022a6c7847612d467a93802befc187f8d6ea040a63ce6fa59a78d449dc476",
       "generator": "build-ancient-terrain.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -15052,9 +15041,9 @@
     {
       "path": "map/ancient/village_unresolved.tsv",
       "domain": "GEO",
-      "rows": 5397,
-      "bytes": 1343303,
-      "sha256": "a4b47206c06abf684f884090d7d0a5c37fe57f0e485e9093ff1d8e2bb726e29c",
+      "rows": 3466,
+      "bytes": 880022,
+      "sha256": "b6f78522f8a09fbe7a321d1293f62386298955b476dfc1b7c727b315b1b8115f",
       "generator": "build-village-places-20261203.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -15161,9 +15150,9 @@
     {
       "path": "map/modern/coord_unresolved.tsv",
       "domain": "GEO",
-      "rows": 8722,
-      "bytes": 5322380,
-      "sha256": "52d5c24f0ccde13873d92ad5480203b25baa21d73c31d0fdc6b27a47adaffa0f",
+      "rows": 8,
+      "bytes": 3583,
+      "sha256": "26b0e46afff2624166d2223b6071864a9863c121ea28cac210b4d772fc1cc9ba",
       "generator": "build-place-modern.py",
       "snapshot": null,
       "legacy_flat": false,
