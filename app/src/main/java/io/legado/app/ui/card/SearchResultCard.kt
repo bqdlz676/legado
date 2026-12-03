@@ -14,12 +14,12 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -114,6 +114,9 @@ fun SearchResultCard(
                 ) {
                     BasicText(
                         text = highlightMatch(data.title, query),
+                        // 长书名单行收束：超出宽度省略号截断，不挤压行尾在线标签。
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
                             color = CardTokens.ink,
                             // 14sp：规格书名主标题字号；适用：行内最高一级标题。
@@ -205,7 +208,7 @@ private fun highlightMatch(text: String, query: String): AnnotatedString {
     val end = start + key.length
     return buildAnnotatedString {
         append(text.substring(0, start))
-        withStyle(SpanStyle(color = Color(0xFFC23B2E))) {
+        withStyle(SpanStyle(color = CardTokens.cinnabar)) {
             append(text.substring(start, end))
         }
         append(text.substring(end))
