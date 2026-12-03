@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -59,9 +60,11 @@ fun PersonPopCard(
                 .padding(8.dp),
         ) {
             Column {
-                // 本名 14sp 墨色 Bold：规格主标题；适用：卡片首行人物姓名。
+                // 本名 14sp 墨色 Bold：规格主标题；适用：卡片首行人物姓名。长名名单行省略号截断，不撑破 0.45 宽卡。
                 BasicText(
                     text = name,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     style = TextStyle(
                         fontSize = 14.sp,
                         color = CardTokens.ink,
@@ -69,42 +72,50 @@ fun PersonPopCard(
                     ),
                 )
 
-                // 行间距 4dp：主标题与次级标注之间留小气口；规格未给行距，兜底与 10sp 文字尺度匹配。
-                Spacer(modifier = Modifier.height(4.dp))
+                // 国别·封号为空时整行不渲染，不留空行占位；适用：人物无封号 / 国别缺源。
+                if (countryTitle.isNotBlank()) {
+                    // 行间距 4dp：主标题与次级标注之间留小气口；规格未给行距，兜底与 10sp 文字尺度匹配。
+                    Spacer(modifier = Modifier.height(4.dp))
+                    // 国别·封号 10sp 石青：规格次级标注；适用：朝代 / 爵位 / 称号一行。
+                    BasicText(
+                        text = countryTitle,
+                        style = TextStyle(
+                            fontSize = 10.sp,
+                            color = CardTokens.stoneBlue,
+                        ),
+                    )
+                }
 
-                // 国别·封号 10sp 石青：规格次级标注；适用：朝代 / 爵位 / 称号一行。
-                BasicText(
-                    text = countryTitle,
-                    style = TextStyle(
-                        fontSize = 10.sp,
-                        color = CardTokens.stoneBlue,
-                    ),
-                )
+                // 关系为空时整行不渲染；适用：关系缺源的节点弹出卡。
+                if (relation.isNotBlank()) {
+                    // 行间距 4dp：国别行与关系行同档小间距；适用：两条 10sp 标注之间。
+                    Spacer(modifier = Modifier.height(4.dp))
+                    // 关系 10sp 云灰：规格弱标注；适用：与当前人物的亲疏 / 立场关系，明度低于石青行。
+                    BasicText(
+                        text = relation,
+                        style = TextStyle(
+                            fontSize = 10.sp,
+                            color = CardTokens.cloudGray,
+                        ),
+                    )
+                }
 
-                // 行间距 4dp：国别行与关系行同档小间距；适用：两条 10sp 标注之间。
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // 关系 10sp 云灰：规格弱标注；适用：与当前人物的亲疏 / 立场关系，明度低于石青行。
-                BasicText(
-                    text = relation,
-                    style = TextStyle(
-                        fontSize = 10.sp,
-                        color = CardTokens.cloudGray,
-                    ),
-                )
-
-                // 行间距 6dp：关系行与引文之间略拉开，引文属注释层；规格未给间距，兜底区分信息层级。
-                Spacer(modifier = Modifier.height(6.dp))
-
-                // 相关引文一句 9sp 石青斜体：规格最低一级注释；斜体区分引文与陈述文字。
-                BasicText(
-                    text = quote,
-                    style = TextStyle(
-                        fontSize = 9.sp,
-                        color = CardTokens.stoneBlue,
-                        fontStyle = FontStyle.Italic,
-                    ),
-                )
+                // 引文为空时整行不渲染；适用：暂无可考引文的人物节点。
+                if (quote.isNotBlank()) {
+                    // 行间距 6dp：关系行与引文之间略拉开，引文属注释层；规格未给间距，兜底区分信息层级。
+                    Spacer(modifier = Modifier.height(6.dp))
+                    // 相关引文一句 9sp 石青斜体：规格最低一级注释；斜体区分引文与陈述文字；单行省略号收束。
+                    BasicText(
+                        text = quote,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(
+                            fontSize = 9.sp,
+                            color = CardTokens.stoneBlue,
+                            fontStyle = FontStyle.Italic,
+                        ),
+                    )
+                }
 
                 // 行间距 6dp：引文与入口链接之间留气口；适用：正文层与可点入口的分隔。
                 Spacer(modifier = Modifier.height(6.dp))

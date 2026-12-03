@@ -38,12 +38,6 @@ import io.legado.app.R
  */
 enum class HeroKind { Marx, Cpc }
 
-// 规格例外（验收判据 2：原文指定的边框变体色允许在卡片内落字面量）：马克思卡边框暖金 #D4A54A，同口径 CardTokens.warmGold。
-private val MarxBorder = Color(0xFFD4A54A)
-
-// 党史卡边框朱砂 #C23B2E，同口径 CardTokens.cinnabar；两 kind 唯一差异即边框色与随边框走的时间线色，其余布局逐字一致。
-private val CpcBorder = Color(0xFFC23B2E)
-
 /** 标题 / 正文宋体兜底：字体子集由字体模块落地，此处统一 Serif，与包内其他卡片口径一致。 */
 private val HeroFont = FontFamily.Serif
 
@@ -139,9 +133,10 @@ fun TopicHeroCard(
     state: CardState = CardState.Default,
 ) {
     // 边框色按 kind 解析：Marx 暖金、Cpc 朱砂；时间线横线同取此色，保证两类卡片视觉语义一致。
+    // 边框色按 kind 解析：Marx 暖金、Cpc 朱砂；两色均直取基座语义 token，不另造色值。
     val borderColor = when (kind) {
-        HeroKind.Marx -> MarxBorder
-        HeroKind.Cpc -> CpcBorder
+        HeroKind.Marx -> CardTokens.warmGold
+        HeroKind.Cpc -> CardTokens.cinnabar
     }
 
     // 槽位解析在组合前完成：纯 JVM 数据，无数据槽位落 PENDING，由渲染层统一取待核字符串资源。

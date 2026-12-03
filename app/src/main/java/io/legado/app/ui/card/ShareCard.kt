@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -156,6 +157,9 @@ fun ShareCard(
                 } else {
                     BasicText(
                         text = text,
+                        // 横排文段按 SHARE 绑定表三行收束，超出省略号截断；竖排路径走 [ShareVerticalText] 逐字下排。
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
                             color = contentColor,
                             fontSize = 18.sp,
