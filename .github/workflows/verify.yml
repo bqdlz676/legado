@@ -960,25 +960,38 @@ jobs:
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
-      # 第一批：release 变体的 unit test / androidTest 编译任务（源树与 debug 共享，变体类路径独立）。
-      - name: Compile release variant unit test and androidTest sources
+      # 第一批：app release 变体 unit test 编译任务（源树与 debug 共享，变体类路径独立）。
+      # 注：本工程 AGP 8.13.2 未生成 release androidTest 编译任务（实测 compileAppReleaseAndroidTestKotlin
+      # task not found）；androidTest 源树 debug/release 共享，已由既有 debug androidtest-compile 闸覆盖。
+      - name: Compile app release unit test sources
         run: |
           set -uo pipefail
           ./gradlew :app:compileAppReleaseUnitTestKotlin :app:compileAppReleaseUnitTestJavaWithJavac \
-            :app:compileAppReleaseAndroidTestKotlin :core:compileReleaseUnitTestKotlin \
-            --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-variants.log
+            --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-app-release-test.log
           exit "${PIPESTATUS[0]}"
 
-      # 第二批：cronetRuntime 源树经 cronet-runtime-test.init.gradle 挂到 release sourceSet 后只编不跑。
+      # 第二批：core release 变体 unit test 编译任务。各组独立调用、if: always() 串联，
+      # 单组任务名缺失或编译失败不遮蔽其余组的证据。
+      - name: Compile core release unit test sources
+        if: always()
+        run: |
+          set -uo pipefail
+          ./gradlew :core:compileReleaseUnitTestKotlin \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-core-release-test.log
+          exit "${PIPESTATUS[0]}"
+
+      # 第三批：cronetRuntime 源树经 cronet-runtime-test.init.gradle 挂到 release sourceSet 后只编不跑。
       - name: Compile cronetRuntime sources (init script attached)
+        if: always()
         run: |
           set -uo pipefail
           ./gradlew -I .github/scripts/cronet-runtime-test.init.gradle :app:compileAppReleaseKotlin \
             --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-cronet.log
           exit "${PIPESTATUS[0]}"
 
-      # 第三批：pdfRuntime 源树经 pdf-runtime-test.init.gradle 挂到 release sourceSet 后只编不跑。
+      # 第四批：pdfRuntime 源树经 pdf-runtime-test.init.gradle 挂到 release sourceSet 后只编不跑。
       - name: Compile pdfRuntime sources (init script attached)
+        if: always()
         run: |
           set -uo pipefail
           ./gradlew -I .github/scripts/pdf-runtime-test.init.gradle :app:compileAppReleaseKotlin \
@@ -991,16 +1004,16 @@ jobs:
         run: |
           {
             echo "### compile-coverage 编译闸（report-only，compile-only）"
-            echo "- release unit test .kt（共享 src/test）：$(find app/src/test -name '*.kt' 2>/dev/null | wc -l)"
-            echo "- release androidTest .kt（共享 src/androidTest）：$(find app/src/androidTest -name '*.kt' 2>/dev/null | wc -l)"
+            echo "- app release unit test .kt（共享 src/test）：$(find app/src/test -name '*.kt' 2>/dev/null | wc -l)"
+            echo "- androidTest .kt（共享 src/androidTest，debug 闸覆盖）：$(find app/src/androidTest -name '*.kt' 2>/dev/null | wc -l)"
             echo "- core release unit test .kt（共享 core/src/test）：$(find core/src/test -name '*.kt' 2>/dev/null | wc -l)"
             echo "- cronetRuntime .kt：$(find app/src/cronetRuntime -name '*.kt' 2>/dev/null | wc -l)"
             echo "- pdfRuntime .kt：$(find app/src/pdfRuntime -name '*.kt' 2>/dev/null | wc -l)"
-            for L in gradle-compilecov-variants.log gradle-compilecov-cronet.log gradle-compilecov-pdf.log; do
+            for L in gradle-compilecov-app-release-test.log gradle-compilecov-core-release-test.log gradle-compilecov-cronet.log gradle-compilecov-pdf.log; do
               echo "- $L 编译错误数：$(grep -cE '^e: ' "$L" 2>/dev/null || echo 0)"
             done
             echo '```text'
-            for L in gradle-compilecov-variants.log gradle-compilecov-cronet.log gradle-compilecov-pdf.log; do
+            for L in gradle-compilecov-app-release-test.log gradle-compilecov-core-release-test.log gradle-compilecov-cronet.log gradle-compilecov-pdf.log; do
               echo "--- $L ---"
               grep -E '^e: |FAILED|BUILD' "$L" 2>/dev/null | head -30 || true
             done
