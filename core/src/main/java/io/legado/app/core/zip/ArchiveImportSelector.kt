@@ -352,10 +352,11 @@ object ArchiveImportSelector {
         val kept = mutableListOf<IndexedCandidate>()
         val losers = mutableListOf<Pair<IndexedCandidate, IndexedCandidate>>()
         byName.values.forEach { group ->
-            val winner = group.maxWithOrNull(
+            // 解压体积降序、并列按原始下标升序；排序后取首条，避免降序比较器被 maxWith 反向解读。
+            val winner = group.sortedWith(
                 compareByDescending<IndexedCandidate> { it.entry.uncompressedSize }
                     .thenBy { it.index },
-            )!!
+            ).first()
             kept.add(winner)
             group.filterNot { it === winner }.forEach { loser ->
                 losers.add(loser to winner)
@@ -398,7 +399,9 @@ object ArchiveImportSelector {
         if (segments.any { it == ".." }) {
             reasons.add(UnsafeReason.DotDotSegment)
         }
-        if (segments.size > MAX_SAFE_DEPTH) {
+        // 目录深度不含末尾文件叶段：叶段之外的目录层数 > MAX_SAFE_DEPTH 才判超深。
+        val directoryDepth = (segments.size - 1).coerceAtLeast(0)
+        if (directoryDepth > MAX_SAFE_DEPTH) {
             reasons.add(UnsafeReason.TooDeep)
         }
         if (isBomb(entry)) {
