@@ -1,0 +1,2 @@
+#id	country	name	lon	lat	bbox_min_lon	bbox_min_lat	bbox_max_lon	bbox_max_lat	reason	source
+257080	GR	Megísti	29.59361	36.14889	19.62647	34.81501	28.23976	41.75048	坐标落框外>1°	geonames:zip:GR

@@ -1,0 +1,63 @@
+{
+  "layer": "world",
+  "schemaVersion": 1,
+  "note": "世界现代地名层；国家/一级区/城镇三级，id 取 GeoNames geonameid。中文名为盘上既有对照，未命中留空。",
+  "sourceSnapshot": {
+    "stage": "geonames-20261202",
+    "sourceCountryInfo": "countryInfo.txt",
+    "sourceAdmin1": "admin1CodesASCII.txt",
+    "sourceZips": [
+      "AD",
+      "AE",
+      "AF",
+      "AG",
+      "AI",
+      "AL",
+      "AM",
+      "EG",
+      "GR",
+      "IT",
+      "JP",
+      "TR"
+    ],
+    "sourceSha256": {
+      "countryInfo.txt": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
+      "admin1CodesASCII.txt": "2e4867f5397acb056ea26377601b57af37cb4c81399770225018e9e439e91ad3"
+    }
+  },
+  "files": {
+    "world_country.tsv": {
+      "rows": 252,
+      "bytes": 21975,
+      "sha256": "785657e643715435c6224ea68960011356ad1b0bff3cbbe21e0921cffb36c216"
+    },
+    "world_admin1.tsv": {
+      "rows": 3865,
+      "bytes": 225638,
+      "sha256": "2dd37a6b4c4e648a576c8a2d32a1dc59b3413ea2ca1d28d815e824fcd1634e98"
+    },
+    "world_city.tsv": {
+      "rows": 18009,
+      "bytes": 1405684,
+      "sha256": "f12311cd0c3de188cf84072a015d38be2573e48c4bb47f7f452511a3a5fb6446"
+    },
+    "world_conflict.tsv": {
+      "rows": 1,
+      "bytes": 200,
+      "sha256": "87e2e20a86ee94f1e864f9484c2928ae6c55fe96b1c07a2bedee596672070827"
+    },
+    "world_unresolved.tsv": {
+      "rows": 22100,
+      "bytes": 2057872,
+      "sha256": "8bf105c99578e49f855f76e29cb9c580f72d1a6d79a39d013324123a899bf865"
+    }
+  },
+  "totals": {
+    "countries": 252,
+    "admin1": 3865,
+    "cities": 18009,
+    "conflicts": 1,
+    "unresolved": 22100,
+    "cityCountryCoverage": 12
+  }
+}
