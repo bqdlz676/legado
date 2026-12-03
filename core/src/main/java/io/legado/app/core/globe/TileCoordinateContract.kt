@@ -355,9 +355,15 @@ object GlobeTileContract {
         tilePx: Int = DEFAULT_TILE_PX,
     ): TileContractResult<GlobeTileCoord> {
         val geo = pixelToGeo(px, py, z, tilePx)
-        if (geo !is TileContractResult.Resolved) return geo
-        val (lat, lng) = geo.value
-        return tileAt(lat, lng, z)
+        return when (geo) {
+            is TileContractResult.Resolved -> {
+                val (lat, lng) = geo.value
+                tileAt(lat, lng, z)
+            }
+            is TileContractResult.OutOfRange -> geo
+            is TileContractResult.MissingTile -> geo
+            is TileContractResult.InsufficientData -> geo
+        }
     }
 
     // ─────────────────────────── 数据源查找 / 邻接 ───────────────────────────
@@ -371,11 +377,15 @@ object GlobeTileContract {
         present: Set<GlobeTileCoord>,
     ): TileContractResult<GlobeTileCoord> {
         val bounds = tileBounds(coord)
-        if (bounds !is TileContractResult.Resolved) return bounds
-        return if (coord in present) {
-            TileContractResult.Resolved(coord)
-        } else {
-            TileContractResult.MissingTile(coord)
+        return when (bounds) {
+            is TileContractResult.Resolved -> if (coord in present) {
+                TileContractResult.Resolved(coord)
+            } else {
+                TileContractResult.MissingTile(coord)
+            }
+            is TileContractResult.OutOfRange -> bounds
+            is TileContractResult.MissingTile -> bounds
+            is TileContractResult.InsufficientData -> bounds
         }
     }
 
@@ -385,7 +395,12 @@ object GlobeTileContract {
      */
     fun neighbors(coord: GlobeTileCoord): TileContractResult<List<GlobeNeighborEntry>> {
         val bounds = tileBounds(coord)
-        if (bounds !is TileContractResult.Resolved) return bounds
+        when (bounds) {
+            is TileContractResult.Resolved -> Unit
+            is TileContractResult.OutOfRange -> return bounds
+            is TileContractResult.MissingTile -> return bounds
+            is TileContractResult.InsufficientData -> return bounds
+        }
         val cols = 1 shl coord.z
 
         val entries = GlobeNeighborDir.entries.map { dir ->

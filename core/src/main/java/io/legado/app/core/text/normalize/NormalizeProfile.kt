@@ -1,5 +1,17 @@
 package io.legado.app.core.text.normalize
 
+/** 繁简分组：繁体 → 简体正体（如 後 → 后）。 */
+internal const val GROUP_TRAD: String = "trad"
+
+/** 异体分组：俗体 / 异体 → 正体（如 菴 → 庵）。 */
+internal const val GROUP_VARIANT: String = "variant"
+
+/** 避讳分组：避讳缺笔 / 代字 → 本字（如 玄 → 元 的反向回补，按台账方向定）。 */
+internal const val GROUP_TABOO: String = "taboo"
+
+/** 标点分组：异体标点并轨（全半角、弯直引号等）。 */
+internal const val GROUP_PUNCT: String = "punct"
+
 /**
  * 归一档位三档：严格 / 通行 / 宽松；默认通行，档位常量集中在 companion 区。
  *
@@ -36,18 +48,6 @@ enum class NormalizeProfile(
     fun accepts(group: String): Boolean = group in groups
 
     companion object {
-        /** 繁简分组：繁体 → 简体正体（如 後 → 后）。 */
-        const val GROUP_TRAD: String = "trad"
-
-        /** 异体分组：俗体 / 异体 → 正体（如 菴 → 庵）。 */
-        const val GROUP_VARIANT: String = "variant"
-
-        /** 避讳分组：避讳缺笔 / 代字 → 本字（如 玄 → 元 的反向回补，按台账方向定）。 */
-        const val GROUP_TABOO: String = "taboo"
-
-        /** 标点分组：异体标点并轨（全半角、弯直引号等）。 */
-        const val GROUP_PUNCT: String = "punct"
-
         /** 出厂缺省档位：通行；与 [Default] 同值，供接线层显式传「内核默认」。 */
         val DEFAULT: NormalizeProfile = COMMON
 

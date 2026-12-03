@@ -179,10 +179,11 @@ object WordBoundaryPicker {
         val right = words.firstOrNull { it.start >= position }
         val leftDistance = if (left == null) Int.MAX_VALUE else position - left.endExclusive
         val rightDistance = if (right == null) Int.MAX_VALUE else right.start - position
-        val chosen = when {
+        // 上游已闸 words 非空，故左右至少其一非空；else 分支仅在右侧兜底，断言非空。
+        val chosen: Word = when {
             right != null && (left == null || rightDistance <= leftDistance) -> right
             left != null -> left
-            else -> right
+            else -> right!!
         }
         val surface = classify(text[position])
         val reason = "落点位于${if (surface == CharKind.SPACE) "空白" else "标点"}（下标 $position），" +

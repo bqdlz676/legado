@@ -278,7 +278,8 @@ object BookmarkCluster {
         return groups.values
             .map { indices -> indices.map { items[it] } }
             .sortedBy { members ->
-                members.minWith(compareBy({ it.timestamp }, { it.chapterIndex }, { it.id }))
+                members.minWith(compareBy<BookmarkEntry>({ it.timestamp }, { it.chapterIndex }, { it.id }))
+                    ?: members.first()
             }
     }
 

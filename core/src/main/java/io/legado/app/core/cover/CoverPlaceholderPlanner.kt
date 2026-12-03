@@ -301,10 +301,14 @@ object CoverPlaceholderPlanner {
 
     /** 可忽略字符：空白、标点、格式符、控制符、emoji 与变体选择符。 */
     private fun isIgnorable(cp: Int): Boolean {
-        val type = Character.getType(cp)
+        val type = Character.getType(cp).toByte()
         if (type == Character.SPACE_SEPARATOR || type == Character.LINE_SEPARATOR ||
-            type == Character.PARAGRAPH_SEPARATOR || type == Character.PUNCTUATION_MARK ||
-            type == Character.FORMAT || type == Character.CONTROL
+            type == Character.PARAGRAPH_SEPARATOR || type == Character.FORMAT ||
+            type == Character.CONTROL ||
+            type == Character.CONNECTOR_PUNCTUATION || type == Character.DASH_PUNCTUATION ||
+            type == Character.START_PUNCTUATION || type == Character.END_PUNCTUATION ||
+            type == Character.OTHER_PUNCTUATION ||
+            type == Character.INITIAL_QUOTE_PUNCTUATION || type == Character.FINAL_QUOTE_PUNCTUATION
         ) return true
         return isEmoji(cp)
     }
