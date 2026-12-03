@@ -153,7 +153,7 @@ class AnchorRelocatorTest {
     }
 
     @Test
-    fun `旧锚脏数据（负章序 / 负偏移）拒入`() {
+    fun `旧锚脏数据（负章序、负偏移）拒入`() {
         // 红点：脏锚进入匹配分支给出落点，或落 Lost 丢失拒入口径，类型断言会红。
         val outcome = relocate(anchor(chapterIndex = -1), chapters(bodyA))
         assertTrue(outcome is InsufficientData)
