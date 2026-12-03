@@ -206,7 +206,7 @@ object MarginNoteLayout {
         val box = RectCells(boxX, boxY, boxWidth, wrap.boxHeight)
         val guide = sideGuide(note, spec, column, box, anchorY)
 
-        return PlacedNote(
+        val placedNote = PlacedNote(
             noteId = note.noteId,
             anchorLine = note.anchorLine,
             anchorX = note.anchorX,
@@ -218,6 +218,8 @@ object MarginNoteLayout {
             ellipsis = wrap.truncated,
             guide = guide,
         )
+        placed.add(placedNote)
+        return placedNote
     }
 
     /** 横排引线三点：版心边锚点 → 栏内肘点 → 框边中点。 */

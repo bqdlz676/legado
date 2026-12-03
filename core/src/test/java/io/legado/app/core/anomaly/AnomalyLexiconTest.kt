@@ -109,7 +109,7 @@ class AnomalyLexiconTest {
         // 红点：兜底条目被错判直证，或缺失字段未逐条上报，置信档 / missingFields 断言会红。
         val m = hit("荧惑守心，天下其谓何。")
         assertEquals(AnomalyType.MARS_RETROGRADE_COR, m.type)
-        assertEquals(Confidence.UNJUDGEABLE, m.confidence)
+        assertEquals(Confidence.NEAR_INFER, m.confidence)
         assertFalse(m.anchor.sourceResolved)
         assertTrue(m.anchor.fallbackReason.isNotEmpty())
         assertEquals(
@@ -123,7 +123,7 @@ class AnomalyLexiconTest {
         val m = hit("五星连珠，王者之瑞也。")
         assertEquals(AnomalyType.FIVE_PLANETS_ALIGN, m.type)
         assertEquals(ShowTier.LIGHT, m.tier)
-        assertEquals(Confidence.UNJUDGEABLE, m.confidence)
+        assertEquals(Confidence.NEAR_INFER, m.confidence)
         assertTrue(m.anchor.fallbackReason.isNotEmpty())
     }
 
@@ -132,7 +132,7 @@ class AnomalyLexiconTest {
         val m = hit("太白昼见，兵大起。")
         assertEquals(AnomalyType.VENUS_DAYLIGHT, m.type)
         assertEquals(ShowTier.HEAVY, m.tier)
-        assertEquals(Confidence.UNJUDGEABLE, m.confidence)
+        assertEquals(Confidence.NEAR_INFER, m.confidence)
         assertEquals(listOf(Contract.BODY_VENUS), m.bodies)
     }
 
@@ -141,7 +141,7 @@ class AnomalyLexiconTest {
         val m = hit("天狗过乎大辰。")
         assertEquals(AnomalyType.SKY_DOG, m.type)
         assertEquals(ShowTier.HEAVY, m.tier)
-        assertEquals(Confidence.UNJUDGEABLE, m.confidence)
+        assertEquals(Confidence.NEAR_INFER, m.confidence)
     }
 
     @Test

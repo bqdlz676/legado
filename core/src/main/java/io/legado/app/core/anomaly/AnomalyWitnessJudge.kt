@@ -183,7 +183,8 @@ interface AnomalyWitnessJudgeContract {
             val hard = evidences.filter { it.criterionKey !in SOFT_CRITERIA }
             val missed = hard.filter { it.state == CriterionState.MISSED }
             if (missed.isNotEmpty()) {
-                val nearest = missed.minByOrNull { it.gapDeg ?: Double.NEGATIVE_INFINITY }!!
+                // nearestMiss：差值最接近满足门限（gap 最大、最不负）的未满足判据，非差值最差者。
+                val nearest = missed.maxByOrNull { it.gapDeg ?: Double.NEGATIVE_INFINITY }!!
                 return WitnessResult.Refuted(kind, nearest, evidences)
             }
             val strength = when {
@@ -357,7 +358,7 @@ interface AnomalyWitnessJudgeContract {
             return present + countEvidence
         }
 
-        /** 存在性判据：快照在且至少一组天球坐标有限。 */
+        /** 存在性判据：快照在且至少一组天球坐标有限；记录型异象无可比角距显档，成立即常见。 */
         private fun presence(
             key: String, snapshots: Map<String, BodySnapshot>, criterionKey: String,
         ): List<CriterionEvidence> {
@@ -367,11 +368,14 @@ interface AnomalyWitnessJudgeContract {
             } ?: false
             val observed = if (finiteCoord) PRESENCE_THRESHOLD else null
             val state = if (body == null || !finiteCoord) CriterionState.MISSING else CriterionState.MET
+            val error = (body?.errorDeg ?: 0.0).coerceAtLeast(0.0)
+            val detail = if ((body?.errorDeg ?: 0.0) <= 0.0) DETAIL_ERROR_NONPOSITIVE else ""
             return listOf(
                 CriterionEvidence(
                     criterionKey, "anomaly.criterion.$criterionKey", observed, PRESENCE_THRESHOLD,
-                    (body?.errorDeg ?: 0.0).coerceAtLeast(0.0),
-                    if (observed == null) null else PRESENCE_THRESHOLD - observed, state, "",
+                    error,
+                    if (observed == null) null else PRESENCE_THRESHOLD - observed, state, detail,
+                    withinMarked = false,
                 ),
             )
         }

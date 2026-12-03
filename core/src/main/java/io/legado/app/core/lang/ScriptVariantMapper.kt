@@ -158,8 +158,8 @@ object ScriptVariantMapper {
     )
 
     private val TRAD_TO_SIMPLE_AMBIGUOUS: Map<Char, Char> = buildMap {
-        for (entry in SIMPLIFIED_AMBIGUOUS.values) {
-            for (candidate in entry.candidates) put(candidate, entry.default)
+        for ((simp, entry) in SIMPLIFIED_AMBIGUOUS) {
+            for (candidate in entry.candidates) put(candidate, simp)
         }
     }
 
@@ -229,6 +229,8 @@ object ScriptVariantMapper {
         if (length == 0) return emptySet()
         val covered = HashSet<Int>()
         for (span in spans) {
+            // 整段落在原文区间之外（全负或首端即越右界）直接丢弃，不把两端钳回区间内误伤现存字。
+            if (span.last < 0 || span.first >= length) continue
             val start = span.first.coerceIn(0, length - 1)
             val end = span.last.coerceIn(0, length - 1)
             if (start > end) continue
@@ -336,6 +338,14 @@ object ScriptVariantMapper {
                 appendOneToOne(i, one.toString())
                 return i + 1
             }
+            // 已属目标侧字形（二次幂等传入 / 本就是繁体或本就是简体）：按一对一原样保留，
+            // 避免二次转换被当未收录落 AllUnmapped；不改变字形。
+            alreadyTargetSide(ch)?.let { keep ->
+                outcome.hitAny = true
+                record(i, ch, keep, Basis.CHAR_ONE_TO_ONE, Confidence.HIGH, "已是目标侧字形，原样保留")
+                appendOneToOne(i, keep.toString())
+                return i + 1
+            }
             if (direction == Direction.SIMPLIFIED_TO_TRADITIONAL) {
                 directedAmbiguous(ch)?.let { entry ->
                     outcome.hitAny = true
@@ -358,6 +368,12 @@ object ScriptVariantMapper {
         private fun directedOneToOne(ch: Char): Char? = when (direction) {
             Direction.SIMPLIFIED_TO_TRADITIONAL -> SIMPLIFIED_TO_TRAD[ch]
             Direction.TRADITIONAL_TO_SIMPLIFIED -> TRADITIONAL_TO_SIMP[ch]
+        }
+
+        /** 已属目标侧：简→繁时该字本身是繁体，繁→简时该字本身是简体；命中则原样返回。 */
+        private fun alreadyTargetSide(ch: Char): Char? = when (direction) {
+            Direction.SIMPLIFIED_TO_TRADITIONAL -> if (TRADITIONAL_TO_SIMP[ch] != null) ch else null
+            Direction.TRADITIONAL_TO_SIMPLIFIED -> if (SIMPLIFIED_TO_TRAD[ch] != null) ch else null
         }
 
         private fun directedAmbiguous(ch: Char): AmbiguousEntry? =

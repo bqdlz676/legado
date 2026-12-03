@@ -390,8 +390,8 @@ interface AnomalyLexiconContract {
             val unknownBodies = entry.bodies.filter { it == BODY_UNKNOWN }
 
             val confidence = when {
-                missingFields.isNotEmpty() -> Confidence.UNJUDGEABLE
                 !entry.anchor.sourceResolved -> Confidence.NEAR_INFER
+                missingFields.isNotEmpty() -> Confidence.UNJUDGEABLE
                 else -> Confidence.DIRECT_TEXT
             }
 
