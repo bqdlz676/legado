@@ -2,12 +2,12 @@ package io.legado.app.core.timeline
 
 import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult
 import io.legado.app.core.timeline.EraAxisTicks.DynastySegment
-import io.legado.app.core.timeline.EraAxisTicks.InvalidInterval
-import io.legado.app.core.timeline.EraAxisTicks.InvalidParameter
-import io.legado.app.core.timeline.EraAxisTicks.MissingYears
+import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult.InvalidInterval
+import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult.InvalidParameter
+import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult.MissingYears
 import io.legado.app.core.timeline.EraAxisTicks.SegmentConflict
 import io.legado.app.core.timeline.EraAxisTicks.SegmentBinding
-import io.legado.app.core.timeline.EraAxisTicks.Success
+import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult.Success
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

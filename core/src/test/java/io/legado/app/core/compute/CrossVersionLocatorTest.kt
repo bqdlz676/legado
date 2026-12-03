@@ -1,12 +1,12 @@
 package io.legado.app.core.compute
 
-import io.legado.app.core.compute.CrossVersionLocator.Approximate
+import io.legado.app.core.compute.CrossVersionLocator.VersionOutcome.Approximate
 import io.legado.app.core.compute.CrossVersionLocator.ChapterSnapshot
-import io.legado.app.core.compute.CrossVersionLocator.Exact
-import io.legado.app.core.compute.CrossVersionLocator.Fallback
-import io.legado.app.core.compute.CrossVersionLocator.InsufficientData
+import io.legado.app.core.compute.CrossVersionLocator.VersionOutcome.Exact
+import io.legado.app.core.compute.CrossVersionLocator.VersionOutcome.Fallback
+import io.legado.app.core.compute.CrossVersionLocator.VersionOutcome.InsufficientData
 import io.legado.app.core.compute.CrossVersionLocator.OldPosition
-import io.legado.app.core.compute.CrossVersionLocator.Restart
+import io.legado.app.core.compute.CrossVersionLocator.VersionOutcome.Restart
 import io.legado.app.core.compute.CrossVersionLocator.VersionOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
