@@ -48,11 +48,13 @@ class PolyphoneResolverTest {
 
     // ---- ① 词内定音（HIGH） ----
 
-    @Test fun `银行的行读 háng`() =
+    @Test fun `银行的行读 háng`() {
         expect("银行", 1, "háng", PolyphoneResolver.Evidence.WORD_MATCH, PolyphoneResolver.Confidence.HIGH, true)
+    }
 
-    @Test fun `行走的行读 xíng`() =
+    @Test fun `行走的行读 xíng`() {
         expect("行走", 0, "xíng", PolyphoneResolver.Evidence.WORD_MATCH, PolyphoneResolver.Confidence.HIGH, true)
+    }
 
     @Test fun `生长读 zhǎng 长城读 cháng`() {
         expect("生长", 1, "zhǎng", PolyphoneResolver.Evidence.WORD_MATCH, PolyphoneResolver.Confidence.HIGH, true)
@@ -90,8 +92,9 @@ class PolyphoneResolverTest {
         expect("跑得快", 2, "de", PolyphoneResolver.Evidence.WORD_MATCH, PolyphoneResolver.Confidence.HIGH, true)
     }
 
-    @Test fun `了解的了读 liǎo`() =
+    @Test fun `了解的了读 liǎo`() {
         expect("了解", 0, "liǎo", PolyphoneResolver.Evidence.WORD_MATCH, PolyphoneResolver.Confidence.HIGH, true)
+    }
 
     @Test fun `头发读 fà 出发读 fā`() {
         expect("头发", 1, "fà", PolyphoneResolver.Evidence.WORD_MATCH, PolyphoneResolver.Confidence.HIGH, true)
@@ -195,8 +198,9 @@ class PolyphoneResolverTest {
 
     // ---- ② 邻近字定音（MEDIUM） ----
 
-    @Test fun `还书的还凭邻近书字读 huán`() =
+    @Test fun `还书的还凭邻近书字读 huán`() {
         expect("他还书", 1, "huán", PolyphoneResolver.Evidence.NEIGHBOR, PolyphoneResolver.Confidence.MEDIUM, true)
+    }
 
     // ---- ③ 文言 / 成语 / 特例（MEDIUM） ----
 
@@ -205,25 +209,31 @@ class PolyphoneResolverTest {
         expect("参差", 1, "cī", PolyphoneResolver.Evidence.CLASSICAL, PolyphoneResolver.Confidence.MEDIUM, true)
     }
 
-    @Test fun `薄荷的薄读 bò`() =
+    @Test fun `薄荷的薄读 bò`() {
         expect("薄荷", 0, "bò", PolyphoneResolver.Evidence.CLASSICAL, PolyphoneResolver.Confidence.MEDIUM, true)
+    }
 
-    @Test fun `恶心的恶读 ě`() =
+    @Test fun `恶心的恶读 ě`() {
         expect("恶心", 0, "ě", PolyphoneResolver.Evidence.CLASSICAL, PolyphoneResolver.Confidence.MEDIUM, true)
+    }
 
-    @Test fun `星宿的宿读 xiù`() =
+    @Test fun `星宿的宿读 xiù`() {
         expect("星宿", 1, "xiù", PolyphoneResolver.Evidence.CLASSICAL, PolyphoneResolver.Confidence.MEDIUM, true)
+    }
 
-    @Test fun `不胜的胜旧读 shēng`() =
+    @Test fun `不胜的胜旧读 shēng`() {
         expect("不胜枚举", 1, "shēng", PolyphoneResolver.Evidence.CLASSICAL, PolyphoneResolver.Confidence.MEDIUM, true)
+    }
 
-    @Test fun `食其的食读 yì 人名特例`() =
+    @Test fun `食其的食读 yì 人名特例`() {
         expect("食其", 0, "yì", PolyphoneResolver.Evidence.CLASSICAL, PolyphoneResolver.Confidence.MEDIUM, true)
+    }
 
     // ---- ④ 默认音 / 低置信 ----
 
-    @Test fun `孤立长字落默认 cháng 低置信不可朗读`() =
+    @Test fun `孤立长字落默认 cháng 低置信不可朗读`() {
         expect("长", 0, "cháng", PolyphoneResolver.Evidence.DEFAULT, PolyphoneResolver.Confidence.LOW, false)
+    }
 
     @Test fun `未收录汉字不猜音拼音留空低置信`() {
         val reading = expect("的", 0, "", PolyphoneResolver.Evidence.DEFAULT, PolyphoneResolver.Confidence.LOW, false)
@@ -298,9 +308,10 @@ class PolyphoneResolverTest {
         assertEquals("zhǎng", byOffset.getValue(4).pinyin)
     }
 
-    @Test fun `夹英文数字不影响中文裁决`() =
+    @Test fun `夹英文数字不影响中文裁决`() {
         expect("HTML5 银行", 7, "háng", PolyphoneResolver.Evidence.WORD_MATCH,
             PolyphoneResolver.Confidence.HIGH, true)
+    }
 
     @Test fun `万字长文裁决不炸结论数与汉字数对齐`() {
         val raw = "银行".repeat(2_500)
