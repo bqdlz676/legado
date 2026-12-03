@@ -3,7 +3,6 @@ package io.legado.app.core.data.parse
 import io.legado.app.core.data.AssetReader
 import io.legado.app.core.data.DataAssetRegistry
 import io.legado.app.core.data.DataDomain
-import io.legado.app.core.data.source.AssetResolver
 
 /**
  * 度量衡与历代货币查询内核（纯 JVM、确定性、零平台依赖；不读盘、不联网、不取时钟随机）。
@@ -115,17 +114,6 @@ class MeasureCurrencyTables(
             val measure = DataAssetRegistry.open(DataDomain.MEASURE, "entity/measure.tsv") ?: return null
             val currency = DataAssetRegistry.open(DataDomain.CURRENCY, "entity/currency.tsv") ?: return null
             return fromReaders(measure, currency)
-        }
-
-        /**
-         * 资产源工厂：经 [AssetResolver] 按域定位 + 清单核对；任一资产 Missing（无句柄）
-         * 返回 null，Unlisted / Drifted 降级可读，文本仍走既有 [fromText] 解析口径。
-         */
-        fun fromResolver(resolver: AssetResolver): MeasureCurrencyTables? {
-            val measure = resolver.resolve(DataDomain.MEASURE, "entity/measure.tsv") ?: return null
-            val currency = resolver.resolve(DataDomain.CURRENCY, "entity/currency.tsv") ?: return null
-            if (measure.handle == null || currency.handle == null) return null
-            return fromText(measure.handle?.text, currency.handle?.text)
         }
 
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */

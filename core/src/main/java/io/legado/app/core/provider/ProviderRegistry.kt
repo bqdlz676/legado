@@ -1,9 +1,5 @@
 package io.legado.app.core.provider
 
-import io.legado.app.core.provider.entity.EntityIndex
-import io.legado.app.core.provider.measure.CurrencyProvider
-import io.legado.app.core.provider.measure.MeasureProvider
-import io.legado.app.core.provider.relation.PersonRelationProvider
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.KClass
 
@@ -182,26 +178,3 @@ inline fun <reified T : Any> ProviderRegistry.registerDefault(impl: T): Provider
 
 /** reified 便捷取用。 */
 inline fun <reified T : Any> ProviderRegistry.resolve(): T? = resolve(T::class.java)
-
-/**
- * 名物域四件套批量登记（P-20 边界复用）：实体索引 / 人物关系 / 度量衡 / 货币。
- *
- * 为什么走批量扩展而不是改主签名：主 [register] / [resolve] 契约冻结不动（A5）；
- * 装配层在启动期一次把四条缝落显式层。任一实现为 null 即跳过该缝——留空态由消费方
- * `resolve` 返 null 兜底，不在登记路径崩（C3）。
- *
- * @return 每条实际登记的结果分型；被跳过的 null 缝不出现在清单里。
- */
-fun ProviderRegistry.registerEntityDomain(
-    index: EntityIndex?,
-    relations: PersonRelationProvider?,
-    measures: MeasureProvider?,
-    coins: CurrencyProvider?,
-): List<ProviderRegistry.RegistryResult> {
-    val results = ArrayList<ProviderRegistry.RegistryResult>()
-    index?.let { results.add(register(EntityIndex::class.java, it)) }
-    relations?.let { results.add(register(PersonRelationProvider::class.java, it)) }
-    measures?.let { results.add(register(MeasureProvider::class.java, it)) }
-    coins?.let { results.add(register(CurrencyProvider::class.java, it)) }
-    return results
-}

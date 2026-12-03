@@ -18,7 +18,7 @@
   "derivedIndex": {
     "file": "derived_index.tsv",
     "note": "DERIVED 推导点近似索引；权威坐标回填后对应行自动移出本表",
-    "columns": "code,level,lng,lat,cell,derivedLevel,anchorCode,srcChain",
+    "columns": "code,level,lng,lat,cell,derivedLevel,anchorCode",
     "rows": 638875
   },
   "levels": {

@@ -3,7 +3,6 @@ package io.legado.app.core.data.parse
 import io.legado.app.core.data.AssetReader
 import io.legado.app.core.data.DataAssetRegistry
 import io.legado.app.core.data.DataDomain
-import io.legado.app.core.data.source.AssetResolver
 
 /**
  * 星官目录与成员归属内核（纯 JVM、确定性、零平台依赖；不读盘、不联网、不取时钟随机）。
@@ -88,17 +87,6 @@ class AsterismCatalog(
             val catalog = DataAssetRegistry.open(DataDomain.ASTERISM, "astro/asterisms.csv") ?: return null
             val members = DataAssetRegistry.open(DataDomain.ASTERISM, "astro/asterism_members.csv") ?: return null
             return fromReaders(catalog, members)
-        }
-
-        /**
-         * 资产源工厂：经 [AssetResolver] 按域定位 + 清单核对；任一资产 Missing（无句柄）
-         * 返回 null，Unlisted / Drifted 降级可读，文本仍走既有 [fromText] 解析口径。
-         */
-        fun fromResolver(resolver: AssetResolver): AsterismCatalog? {
-            val catalog = resolver.resolve(DataDomain.ASTERISM, "astro/asterisms.csv") ?: return null
-            val members = resolver.resolve(DataDomain.ASTERISM, "astro/asterism_members.csv") ?: return null
-            if (catalog.handle == null || members.handle == null) return null
-            return fromText(catalog.handle?.text, members.handle?.text)
         }
 
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */

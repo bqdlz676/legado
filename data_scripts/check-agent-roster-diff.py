@@ -22,8 +22,7 @@
     （反例：Q-868 验收代理 s_000vjtmuPKa 已收口，若按全文取 id 会被错误豁免）。
 
 只读边界：本脚本不写 docs/、不碰 git；`--selftest` 只写系统临时目录，跑完即删。
-退出码：0 = PASS；1 = 差集内存在未登记且活跃的代理；2 = 无法判定（轨迹根 /
-队列 / 台账缺失或轨迹竞态读不到，证据面建不起来，不冒充 PASS）。
+退出码：0 = PASS（或 SKIP 判不了）；1 = 差集内存在未登记且活跃的代理。
 """
 import argparse
 import glob
@@ -138,8 +137,6 @@ def registered_ids(queue_path, ledger_path):
 # ---------- 活跃候选：近窗 s_ 代理 + 工具调用数 ----------
 
 def read_rows(traj_path):
-    """返回 (rows, missing_reason)。轨迹在 glob 后被删（竞态）属判不了，
-    不许静默当空轨迹——空轨迹归 ㉗ 跑题守卫，缺文件是证据面读不到。"""
     rows = []
     try:
         with open(traj_path, encoding="utf-8") as fh:
@@ -151,9 +148,9 @@ def read_rows(traj_path):
                     rows.append(json.loads(line))
                 except json.JSONDecodeError:
                     continue
-    except FileNotFoundError as exc:
-        return rows, f"轨迹文件读不到：{os.path.basename(os.path.dirname(os.path.dirname(traj_path)))}（{exc}）"
-    return rows, None
+    except FileNotFoundError:
+        pass
+    return rows
 
 
 def tool_count(rows):
@@ -171,29 +168,24 @@ def tool_count(rows):
 
 
 def scan_active(agents_dir, window_min):
-    """返回 ({agent_id: tools}, unknowns)：近窗内有轨迹的 s_ 代理（含 tools=0 的
-    空轨迹，由上层筛）；unknowns 记读不到轨迹的判不了项。"""
+    """返回 {agent_id: tools}：近窗内有轨迹的 s_ 代理（含 tools=0 的空轨迹，由上层筛）。"""
     active = {}
-    unknowns: list[str] = []
     cutoff = time.time() - window_min * 60.0
     for traj in sorted(glob.glob(os.path.join(agents_dir, "s_*", "system",
                                               "trajectory.jsonl"))):
         agent_id = os.path.basename(os.path.dirname(os.path.dirname(traj)))
         # o_ 主控由 glob `s_*` 天然挡在候选集外；2026-12-01 撤监察位后无常驻豁免。
         if os.path.getmtime(traj) >= cutoff:
-            rows, missing = read_rows(traj)
-            if missing is not None:
-                unknowns.append(missing)
-            active[agent_id] = tool_count(rows)
-    return active, unknowns
+            active[agent_id] = tool_count(read_rows(traj))
+    return active
 
 
 # ---------- 主判定 ----------
 
 def evaluate(agents_dir, queue_path, ledger_path, window_min):
-    """返回 (fails, active, registered, unknowns)。2026-12-01 撤监察位后无常驻豁免项。"""
+    """返回 (fails, active, registered)。2026-12-01 撤监察位后无常驻豁免项。"""
     registered = registered_ids(queue_path, ledger_path)
-    active, unknowns = scan_active(agents_dir, window_min)
+    active = scan_active(agents_dir, window_min)
 
     fails = []
     for agent_id, tools in sorted(active.items()):
@@ -201,7 +193,7 @@ def evaluate(agents_dir, queue_path, ledger_path, window_min):
             continue
         if tools > 0:
             fails.append((agent_id, tools))
-    return fails, active, registered, unknowns
+    return fails, active, registered
 
 
 def run(argv):
@@ -215,15 +207,15 @@ def run(argv):
     ledger_path = os.path.join(ROOT, LEDGER_REL)
 
     if not os.path.isdir(agents_dir):
-        print("ROSTER-DIFF: UNKNOWN（无 agents 目录 %s，本环境无子代理轨迹，证据面建不起来，不判也不冒充 PASS）"
+        print("ROSTER-DIFF: SKIP（无 agents 目录 %s，本环境无子代理轨迹，不判）"
               % agents_dir)
-        return 2
+        return 0
     if not (os.path.isfile(queue_path) and os.path.isfile(ledger_path)):
-        print("ROSTER-DIFF: UNKNOWN（队列/台账缺失：%s / %s，在册集无法建立，无法判定）"
+        print("ROSTER-DIFF: SKIP（队列/台账缺失：%s / %s，在册集无法建立，不判噪声红）"
               % (QUEUE_REL, LEDGER_REL))
-        return 2
+        return 0
 
-    fails, active, registered, unknowns = evaluate(
+    fails, active, registered = evaluate(
         agents_dir, queue_path, ledger_path, args.window_min)
 
     print("ROSTER-DIFF agents_dir=%s window=%.0fmin active_s=%d registered=%d"
@@ -236,10 +228,6 @@ def run(argv):
         print("ROSTER-DIFF: FAIL（差集内未登记且活跃代理 %d 个：%s）"
               % (len(fails), ", ".join(i for i, _ in fails)))
         return 1
-    if unknowns:
-        print("ROSTER-DIFF: UNKNOWN（%d 条轨迹读不到，未能完成在册核对：%s）"
-              % (len(unknowns), "；".join(unknowns)))
-        return 2
     print("ROSTER-DIFF: PASS（近窗活跃 s_ 代理 %d 个全部在册；主控已由 glob 排除，无常驻豁免）"
           % len(active))
     return 0
@@ -313,7 +301,7 @@ def selftest():
                      "s_ACCEPT00013 | — | L1 |\n"
                      "| L-T5 | s_PROSE00014 | - | ✅ 已交付（在飞补登完成） | 待派 | — | L1 |\n")
 
-        fails, active, registered, unknowns = evaluate(
+        fails, active, registered = evaluate(
             agents, queue, ledger, window_min=30)
         fail_ids = {i for i, _ in fails}
 

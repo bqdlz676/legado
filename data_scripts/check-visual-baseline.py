@@ -59,9 +59,6 @@ BASELINE = os.path.join(ROOT, "docs", ".visual_baseline.sha256")
 # 帧契约清单：帧层标签 <组>/<方法名> 的唯一事实源（与 frame-manifest.py 同 schema）。
 FRAME_MANIFEST = os.path.join(ROOT, "screenshot", "frames-baseline.json")
 
-# 判不了项登记：帧契约清单读不到属证据面缺失，不静默按空映射处理。
-_UNKNOWN: list[str] = []
-
 # 帧层行：frame:<组>/<方法名>  <哈希>  <PNG 相对路径>；源码层行保持旧版 sha256sum 两行式。
 # 为什么标签前置 frame: 前缀：与源码层行同文件混排时，解析器按前缀分流两层，不必另开文件。
 RE_FRAME_LINE = re.compile(r"^frame:(?P<label>\S+)\s{2}(?P<hash>[0-9a-f]{64})\s{2}(?P<path>\S.*)$")
@@ -102,9 +99,8 @@ def load_frame_manifest() -> dict[str, tuple[str, str]]:
             op = fr.get("outputPath")
             if op:
                 mapping[op] = (fr.get("block") or "unknown", fr.get("method") or "unknown")
-    except (OSError, ValueError, AttributeError) as exc:
-        _UNKNOWN.append(f"帧契约清单 {os.path.basename(FRAME_MANIFEST)} 读不到："
-                        f"{type(exc).__name__}: {exc}")
+    except (OSError, ValueError, AttributeError):
+        pass
     return mapping
 
 

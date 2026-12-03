@@ -13,57 +13,57 @@
   },
   "source": {
     "file": "allusion.txt",
-    "rows": 31725,
-    "bytes": 4004961,
-    "sha256": "ad8b29bba3d5598a7aad9773990b55ef233e82a5a4d8cad1508977732cd65dcb"
+    "rows": 30140,
+    "bytes": 3527576,
+    "sha256": "1ce5e255e7a007839f1e5b72eaf5c837111ed86631b0145db37db7ce5eae748c"
   },
   "files": {
     "by_source.tsv": {
-      "rows": 6444,
-      "bytes": 404230,
-      "sha256": "5d059abaf8f1c5aba7cc22b4eae29c54484e6df8ae3c7c4715c1cb80e5f37fe4"
+      "rows": 6058,
+      "bytes": 383078,
+      "sha256": "fbb33c96fdfcaa1d2fc5a8e952699876dc4b799d74ca80b68321611034c8ee08"
     },
     "by_confidence.tsv": {
       "rows": 3,
       "bytes": 120,
-      "sha256": "3de5dfd067269bf43f078f64f56026051f178f6758080dc453c4a0f9632dd09f"
+      "sha256": "a3a1fc4afe777ffcc6a8e24005fbafc6ab2f4c28ace31e7ee3985f1aed3d2c3f"
     },
     "by_term.tsv": {
-      "rows": 31725,
-      "bytes": 836309,
-      "sha256": "e818268235a56817e395bce432113883f95faa9e65c7d81980da73c3a97a030a"
+      "rows": 30140,
+      "bytes": 793514,
+      "sha256": "b8baebfd1658b08858bde1c0061b31cafb637eb68d1c4cd9d8998fb30d509581"
     },
     "by_head2.tsv": {
-      "rows": 20392,
-      "bytes": 1892990,
-      "sha256": "95d67ae7793c57b4f1f82055f719415f5cab2459dd0006c47f34bda121cf5095"
+      "rows": 19463,
+      "bytes": 1793217,
+      "sha256": "f0c45ef0a5c837c5f92311dee78f2d14162d1b8c6809268335465510a1e8e09b"
     },
     "by_head2_stats.tsv": {
-      "rows": 20392,
-      "bytes": 183631,
-      "sha256": "b329eb2982ce1576c537e5a8d5d16331d4666f22e151ef58accc22520502dfb2"
+      "rows": 19463,
+      "bytes": 175261,
+      "sha256": "814a1a5f2255f1c767a85462fdb077adc171f09762ae239c4313a07de87e10ec"
     },
     "allusion_stats.tsv": {
-      "rows": 6444,
-      "bytes": 189432,
-      "sha256": "27cad96ba6df2acfc140ab72589ac2e97a68638a9bc25451505eb57db8b1a956"
+      "rows": 6058,
+      "bytes": 177985,
+      "sha256": "e3f035a9b6928d96c43f37b988d0af7245f242c2b5e6b137fafb7f6db523366d"
     }
   },
   "totals": {
-    "entries": 31725,
-    "books": 6444,
-    "firstChars": 3174,
-    "head2Buckets": 20392,
+    "entries": 30140,
+    "books": 6058,
+    "firstChars": 3103,
+    "head2Buckets": 19463,
     "head2Single": 0,
     "head2Other": 0,
-    "resolved": 24768,
-    "unresolved": 6957,
-    "parseRate": 0.7807,
+    "resolved": 23272,
+    "unresolved": 6868,
+    "parseRate": 0.7721,
     "confidence": {
-      "high": 12829,
-      "medium": 11911,
-      "low": 6985
+      "high": 11741,
+      "medium": 11531,
+      "low": 6868
     }
   },
-  "generatedAt": "2026-12-03T03:34:30+08:00"
+  "generatedAt": "2026-12-02T22:45:06+08:00"
 }

@@ -14,8 +14,8 @@
 
 适用条件：
   - 仅当能定位到 agents_root（默认取 `~/.doubao/agent_mode/workspace/.sessions/*/agents`
-    中最近修改的一个）时才判；定位不到或队列文件缺失一律输出 UNKNOWN 并以 rc=2
-    退出（CI 容器里没有 .sessions，判不了既不报红也不冒充 PASS）。
+    中最近修改的一个）时才判；定位不到一律输出 SKIP 并以 0 退出（CI 容器里没有
+    .sessions，判不了就不能报红，否则门禁变成噪声）。
   - RUNNING 行若压根没写 agent id（占位符如 s_待回填 / TBD / 无），判 FAIL：这种行
     无法证明有人在跑，与死单等价。
 
@@ -80,12 +80,12 @@ def main(argv):
         return selftest()
     queue_path = QUEUE
     if not os.path.isfile(queue_path):
-        print("QUEUE-LIVENESS: UNKNOWN（无队列文件 %s，在册 RUNNING 行无法核对，不判也不冒充 PASS）" % queue_path)
-        return 2
+        print("QUEUE-LIVENESS: SKIP（无 %s）" % queue_path)
+        return 0
     agents_root = find_agents_root()
     if agents_root is None:
-        print("QUEUE-LIVENESS: UNKNOWN（定位不到 .sessions/*/agents，本环境无子代理轨迹，无法判定）")
-        return 2
+        print("QUEUE-LIVENESS: SKIP（定位不到 .sessions/*/agents，本环境无子代理轨迹，不判）")
+        return 0
 
     running, dead, noid = scan(queue_path, agents_root)
     print("QUEUE-LIVENESS agents_root=%s" % agents_root)

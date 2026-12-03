@@ -22,9 +22,7 @@
 口径说明：
 - 行数只计非空行；``#`` 起头的表头/注释行不计入行数，但用于解析 confidence/source 列。
 - 二进制（.bin）行数记 ``null``，字节数与 sha256 照算。
-- ``generator`` 由内置映射表反查；映射表未覆盖者标 ``legacy:no-generator``，绝不猜测。
-- ``snapshot``：生成脚本读取的外部来源快照目录（相对 ``data_scripts/_cache/``，
-  ``<源>-<YYYYMMDD>/`` 规范）；纯本地派生/内置常量自算的产物记 None。
+- ``generator`` 由内置映射表反查；映射表未覆盖者标 ``unmapped``，绝不猜测。
 - ``legacy_flat``：文件尚未落到契约目标分层目录（dict/ people/ map/ 等）即标 true；
   W311 迁移落位后由刷新链按新路径自动跟随，本字段无需手改。
 """
@@ -67,11 +65,10 @@ SKIP_EXTS = {".md", ".bak", ".sqlite", ".sqlite3", ".sha256"}
 DOMAIN_LABEL = {
     "GEO": "地理", "PERSON": "人物", "DICT": "词典", "ALLUSION": "典故",
     "ASTRO": "天文", "ERA": "纪年", "BOOK": "书籍", "ENTITY": "名物",
-    "CALENDAR": "历法", "READING": "阅读资产", "LEXICON": "典故词条",
 }
 
 # ---- generator 映射表：basename -> 生成脚本（相对 data_scripts/）--------------
-# 按 basename 归属，分层迁移后路径变化不丢归属；未在表内者标 legacy:no-generator，不反查、不猜。
+# 按 basename 归属，分层迁移后路径变化不丢归属；未在表内者标 unmapped，不反查、不猜。
 GENERATOR_MAP = {}
 for _f in GEO_FILES:
     GENERATOR_MAP[_f] = "build_geo.py"
@@ -89,13 +86,6 @@ for _f in ("stars.csv", "constellation_lines.csv", "asterisms.csv", "field_alloc
 GENERATOR_MAP["star_names.csv"] = "astro_build_names.py"
 for _f in ("trees.tsv", "trees_unresolved.tsv"):
     GENERATOR_MAP[_f] = "build-artifacts-trees.py"
-# D-08 扩类五表（器用/建筑/天文/饮食/药名）及其未解表，同由扩类构建器落盘。
-for _f in ("implement.tsv", "implement_unresolved.tsv",
-           "architecture.tsv", "architecture_unresolved.tsv",
-           "astro_object.tsv", "astro_object_unresolved.tsv",
-           "food.tsv", "food_unresolved.tsv",
-           "medicine.tsv", "medicine_unresolved.tsv"):
-    GENERATOR_MAP[_f] = "build-entity-expansion.py"
 for _f in ("asterism_members.csv", "asterism_members_unresolved.tsv",
            "asterism_members_conflicts.tsv", "asterism_members_name_drift.tsv"):
     GENERATOR_MAP[_f] = "build_asterism_members.py"
@@ -110,143 +100,19 @@ PATH_GENERATOR = {
     "people/person_l1_index.tsv": "build_person_index.py",
     "people/person_id_merge.tsv": "build_person_index.py",
     "people/person_alias_conflicts.tsv": "build_person_index.py",
-    "map/water/huanghe/huanghe_vertices.tsv": "build-water-huanghe.py",
-    "map/water/paleo_lakes/yunmeng_vertices.tsv": "build-water-paleo.py",
-    "dict/char_means.tsv": "build-char-means.py",
     "map/modern/_index.json": "build-place-modern.py",
     "map/modern/modern_unresolved.tsv": "build-place-modern.py",
     "map/water/_index.json": "build-water-layers.py",
-    # ---- 2026-12-03 波次新表：按产物落盘路径精确归属（脚本随数据入库，可回源重跑）----
-    # 词典：英文字库解码落地 / 字头扩容追加档 / 旧库迁入派生表 / 典故抽取待办。
-    "dict/en_dict.tsv": "build-en-dict.py",
-    "dict/char_dict_cn.tsv": "build-char-cn-expand-20261202.py",
-    "dict/char_dict_gap.tsv": "build-char-cn-expand-20261202.py",
-    "dict/allusion_full.tsv": "import-legacy-luowen.py",
-    "dict/allusion_delta.tsv": "import-legacy-luowen.py",
-    "dict/char_dict_cn_short.tsv": "import-legacy-luowen.py",
-    # 典故词条层：交叉派生正向/反向表与索引统计表。
-    "lexicon/allusion/allusion_lemma.tsv": "build-allusion-lemma.py",
-    "lexicon/allusion/lemma_allusion.tsv": "build-allusion-lemma.py",
-    "lexicon/allusion/allusion_stats.tsv": "build-allusion-index.py",
-    "lexicon/allusion/by_confidence.tsv": "build-allusion-index.py",
-    "lexicon/allusion/by_head2.tsv": "build-allusion-index.py",
-    "lexicon/allusion/by_head2_stats.tsv": "build-allusion-index.py",
-    "lexicon/allusion/by_source.tsv": "build-allusion-index.py",
-    "lexicon/allusion/by_term.tsv": "build-allusion-index.py",
-    "lexicon/bingshu/entries.tsv": "build-bingshu-index.py",
-    "lexicon/ci/by_first_char.tsv": "probe-zh-ci.py",
-    "lexicon/ci/by_pinyin.tsv": "probe-zh-ci.py",
-    "lexicon/dianzhang/entries.tsv": "build-dianzhang-index.py",
-    "lexicon/dianzhang/_unresolved.tsv": "build-dianzhang-index.py",
-    "lexicon/leishu/entries.tsv": "build-leishu-index.py",
-    "lexicon/leishu/_unresolved.tsv": "build-leishu-index.py",
-    # 古地名层：别名 / 山川 / 村落 / 都会 / 经纬度落位。
-    "map/ancient/ancient_alias.tsv": "build-ancient-alias.py",
-    "map/ancient/ancient_alias_unresolved.tsv": "build-ancient-alias.py",
-    "map/ancient/terrain_places.tsv": "build-ancient-terrain.py",
-    "map/ancient/terrain_unresolved.tsv": "build-ancient-terrain.py",
-    "map/ancient/village_places.tsv": "build-village-places-20261203.py",
-    "map/ancient/village_unresolved.tsv": "build-village-places-20261203.py",
-    "map/ancient/world_capitals.tsv": "build-world-capitals.py",
-    "map/ancient/ancient_coords.tsv": "build-ancient-coords.py",
-    "map/ancient/ancient_coords_unresolved.tsv": "build-ancient-coords.py",
-    # 现代地名层：政区同名归并 / 世界地名二层分片。
-    "map/modern/cn_adm.tsv": "build-cn-adm-modern.py",
-    "map/modern/cn_adm_unresolved.tsv": "build-cn-adm-modern.py",
-    "map/modern/cn_same_name.tsv": "build-cn-adm-modern.py",
-    "map/modern/cn_same_name_unresolved.tsv": "build-cn-adm-modern.py",
-    "map/modern/world_places_merged.tsv": "build-world-layer2.py",
-    "map/modern/world_shards/_index.tsv": "build-world-layer2.py",
-    "map/modern/world_shards/_pending.tsv": "build-world-layer2.py",
-    # 水系派生：岸线 / 湖盆 / 未解。
-    "map/water/coastline_cn.tsv": "build-water-polygon.py",
-    "map/water/lake_polygon.tsv": "build-water-polygon.py",
-    "map/water/water_unresolved.tsv": "build-water-polygon.py",
-    # 人物层：事件扩量 / 职官 / 交游关系。
-    "people/person_events.json": "build-person-events-expand.py",
-    "people/person_events_unresolved.tsv": "build-person-events-expand.py",
-    "people/person_office.tsv": "build-person-office.py",
-    "people/office_holders.tsv": "build-person-office.py",
-    "people/person_office_unresolved.tsv": "build-person-office.py",
-    "people/person_relation.tsv": "build-person-relation.py",
-    "people/person_relation_dup.tsv": "build-person-relation.py",
-    "people/person_relation_unresolved.tsv": "build-person-relation.py",
-    # 名物层：度量衡 / 货币 / 方剂 / 制度六域 / 器用七域。
-    "entity/measure.tsv": "build-measure-table.py",
-    "entity/currency.tsv": "build-currency-table.py",
-    "entity/prescription.tsv": "build-prescription.py",
-    "entity/prescription_unresolved.tsv": "build-prescription.py",
-    "entity/costume.tsv": "build-institution-entities.py",
-    "entity/costume_unresolved.tsv": "build-institution-entities.py",
-    "entity/military_system.tsv": "build-institution-entities.py",
-    "entity/military_system_unresolved.tsv": "build-institution-entities.py",
-    "entity/rites.tsv": "build-institution-entities.py",
-    "entity/rites_unresolved.tsv": "build-institution-entities.py",
-    "entity/selection.tsv": "build-institution-entities.py",
-    "entity/selection_unresolved.tsv": "build-institution-entities.py",
-    "entity/statute.tsv": "build-institution-entities.py",
-    "entity/statute_unresolved.tsv": "build-institution-entities.py",
-    "entity/office.tsv": "build-institution-entities.py",
-    "entity/office_unresolved.tsv": "build-institution-entities.py",
-    "entity/sword.tsv": "build-artifact-seven.py",
-    "entity/sword_unresolved.tsv": "build-artifact-seven.py",
-    "entity/horse.tsv": "build-artifact-seven.py",
-    "entity/horse_unresolved.tsv": "build-artifact-seven.py",
-    "entity/temple.tsv": "build-artifact-seven.py",
-    "entity/temple_unresolved.tsv": "build-artifact-seven.py",
-    "entity/taoist_temple.tsv": "build-artifact-seven.py",
-    "entity/taoist_temple_unresolved.tsv": "build-artifact-seven.py",
-    "entity/tower.tsv": "build-artifact-seven.py",
-    "entity/tower_unresolved.tsv": "build-artifact-seven.py",
-    "entity/zither.tsv": "build-artifact-seven.py",
-    "entity/zither_unresolved.tsv": "build-artifact-seven.py",
-    "entity/cauldron.tsv": "build-artifact-seven.py",
-    "entity/cauldron_unresolved.tsv": "build-artifact-seven.py",
-    "entity/landscape.tsv": "build-landscape-gorge-20261203.py",
-    "entity/landscape_unresolved.tsv": "build-landscape-gorge-20261203.py",
-    "entity/shijing_notes.tsv": "import-legacy-luowen.py",
-    "people/person_alias_src.tsv": "build-person-alias-expand.py",
-    "people/person_alias_unresolved.tsv": "build-person-alias-expand.py",
 }
 
 # 目录前缀 → 生成脚本（分片文件名随代码变化，按目录归属反查）。
 DIR_GENERATOR = {
-    # 世界地名分片与全量行政层级由 fetch-world-geonames.py 抓、verify 脚本校验；
-    # 为什么归抓取脚本：分片是原始 dump 的切片产物，没有二次生成逻辑。
-    "map/modern/world_shards/": "fetch-world-geonames.py",
-    "map/water/huanghe/": "build-water-huanghe.py",
-    "map/water/paleo_lakes/": "build-water-paleo.py",
     "map/modern/": "build-place-modern.py",
     "map/water/": "build-water-layers.py",
-    "map/ancient/": "build-ancient-places.py",
     "books/": "build-books.py",
-    # 2026-12-03 波次新域：目录前缀归属（分片/派生表随目录反查）。
-    "calendar/": "build-calendar-tables.py",
-    "reading/": "build-reading-assets.py",
-    "map/world/": "build-world-places.py",
-    "lexicon/allusion/": "build-allusion-lemma.py",
 }
 
-# 旧项目快照迁入的语料：源头是 `Luowen/app/src/main/assets/books/` 与
-# `backup/落文-旧项目-归档-20261124.zip`，唯一能重跑的生成脚本是导入器本身，
-# 故不走 books/ 目录默认的 build-books.py。为什么单列：build-books.py 只认
-# 公版来源登记表，重跑会把这些书当无源条目剔除；适用条件：仅这六部由导入器落盘，
-# 新增旧项目语料必须在同一处登记。
-
-# 无生成脚本的历史遗留产物：不反查、不猜，统一标此字面量，清单报告单列。
-UNMAPPED = "legacy:no-generator"
-
-# 生成脚本 → 来源快照目录（相对 data_scripts/_cache/，<源>-<YYYYMMDD>/ 规范）。
-# 纯本地派生/内置常量自算的产物不读外部快照，记 None；键缺省即 None，不编目录名。
-SNAPSHOT_BY_GENERATOR = {
-    "build-ancient-coords.py": ["coords-geonames-cn-20261202", "coords-nga-gns-20261202"],
-    "build-world-places.py": ["geonames-20261202"],
-    "build-char-cn-expand-20261202.py": ["dict-20261202"],
-}
-
-for _legacy_book in ("全唐诗.txt", "全宋词.txt", "国语.txt", "战国策.txt",
-                     "淮南子.txt", "列子.txt"):
-    PATH_GENERATOR["books/" + _legacy_book] = "import-legacy-luowen.py"
+UNMAPPED = "unmapped"
 
 
 def classify(rel_path: str) -> str:
@@ -260,17 +126,11 @@ def classify(rel_path: str) -> str:
         return "ENTITY"
     if head == "books":
         return "BOOK"
-    if head == "calendar":
-        return "CALENDAR"
-    if head == "reading":
-        return "READING"
-    if head == "lexicon":
-        return "LEXICON"
     if base in GEO_FILES:
         return "GEO"
     # 分层现代/历史地名层（D-04 两段式：modern 代码主键 / historical 契约 id 主键）；
     # map/water 为 R1 现代河流/湖中线底图层（自定 schema，见其 _index.json）。
-    if len(parts) >= 2 and "/".join(parts[:2]) in ("map/modern", "map/historical", "map/water", "map/ancient", "map/world"):
+    if len(parts) >= 2 and "/".join(parts[:2]) in ("map/modern", "map/historical", "map/water"):
         return "GEO"
     if base in PERSON_FILES or base.startswith(PERSON_PREFIXES):
         return "PERSON"
@@ -344,28 +204,20 @@ def _parse_confidence(lines):
     return dist, src_col is not None, conf_col, src_col
 
 
-def _generator_for(rel_path: str) -> str:
-    """按 路径精确 → 文件名 → 目录前缀 三级反查生成脚本；都不中返回遗留标记。"""
-    return (PATH_GENERATOR.get(rel_path)
-            or GENERATOR_MAP.get(os.path.basename(rel_path))
-            or next((g for d, g in DIR_GENERATOR.items()
-                     if rel_path.startswith(d)), UNMAPPED))
-
-
 def measure(path: str, rel_path: str) -> dict:
     """读单件资产出指标；只读不写。"""
     ext = os.path.splitext(rel_path)[1].lower()
     binary = ext in BINARY_EXTS
-    generator = _generator_for(rel_path)
     entry = {
         "path": rel_path,
         "domain": classify(rel_path),
         "rows": None,
         "bytes": os.path.getsize(path),
         "sha256": _sha256_file(path),
-        "generator": generator,
-        # 来源快照目录（相对 data_scripts/_cache/）；纯本地派生/自算产物记 None，不编目录名。
-        "snapshot": SNAPSHOT_BY_GENERATOR.get(generator),
+        "generator": (PATH_GENERATOR.get(rel_path)
+                      or GENERATOR_MAP.get(os.path.basename(rel_path))
+                      or next((g for d, g in DIR_GENERATOR.items()
+                               if rel_path.startswith(d)), UNMAPPED)),
         "legacy_flat": not rel_path.startswith(("dict/", "people/", "map/")),
         "has_source": False,
         "confidence": None,
@@ -510,11 +362,14 @@ def cmd_check():
             problems.append("%s：sha256 变（清单 %s… / 磁盘 %s…）" % (
                 rel, (old.get("sha256") or "")[:12], cur["sha256"][:12]))
         # 生成脚本：映射表能反查到脚本，但清单漏记 generator。
-        mapped = _generator_for(rel)
+        mapped = (PATH_GENERATOR.get(rel)
+                  or GENERATOR_MAP.get(os.path.basename(rel))
+                  or next((g for d, g in DIR_GENERATOR.items()
+                           if rel.startswith(d)), None))
         if mapped and old.get("generator") != mapped:
             problems.append("%s：缺生成脚本（清单 %s / 应为 %s）" % (
                 rel, old.get("generator"), mapped))
-        # 未映射产物在清单里也必须标 legacy:no-generator，不留空。
+        # 未映射产物在清单里也必须标 unmapped，不留空。
         if not old.get("generator"):
             problems.append("%s：generator 字段为空" % rel)
 

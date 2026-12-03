@@ -6,10 +6,6 @@
 判据：GitHub API 查最近 6 个 run，列出 status=in_progress/queued/waiting 的在飞项与建议。
 边界：无 token / 无网络 → WARN 提示人工确认，仍退出 0。
 用法：`python3 data_scripts/check-push-window.py`（门禁 ㉟ 以 say 展示，不 bad）。
-
-性质声明（体检闸退出码豁免通道）：本脚本只登记不阻断、非拦截，是提示型
-展示闸——节拍攒批由 pre-push.sh 的 15 分钟时间戳守卫，本脚本刻意不设 FAIL
-出口，只把在飞 run 与建议列给调度层看。
 """
 # 只读判定不得抢 .git/index.lock：满槽并发下主控提交会被判据的 git status 撞锁。
 # 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。

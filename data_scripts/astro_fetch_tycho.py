@@ -55,10 +55,7 @@ STARS_HEADER = [
 NAMES_HEADER = ["starId", "name", "lang", "source", "isPrimary"]
 LINES_HEADER = ["fromStarId", "toStarId", "constellationId", "style"]
 ASTERISM_HEADER = ["code", "name", "parentGroup", "source"]
-# 成员表 schema 与 build_asterism_members.py 对齐（切片-26:230）：asterismId 种子期
-# 存星官内码；source/confidence 为契约必填标签。本脚本为 NC 引导管线，成员归属表以
-# data_scripts/build_asterism_members.py 为准，此处锚点仅作历史兜底。
-MEMBER_HEADER = ["asterismId", "memberIndex", "starId", "linkToNext", "source", "confidence"]
+MEMBER_HEADER = ["asterismCode", "starId", "memberIndex", "linkToNext"]
 FIELD_HEADER = ["asterismCode", "regionName", "stateName", "source", "isVariant"]
 
 # ─────────────────────────── 西方星座参考连线（自绘轮廓）───────────────────────────
@@ -293,7 +290,6 @@ def build() -> dict:
             })
 
     # 解析星官成员锚点。
-    asterism_source = {a[0]: a[3] for a in ASTERISMS}
     members: list[dict] = []
     dropped_members = 0
     for code, con, bayer, index in MEMBER_ANCHORS:
@@ -302,12 +298,10 @@ def build() -> dict:
             dropped_members += 1
             continue
         members.append({
-            "asterismId": code,
-            "memberIndex": index,
+            "asterismCode": code,
             "starId": stars[idx]["id"],
+            "memberIndex": index,
             "linkToNext": "1",
-            "source": asterism_source.get(code, ""),
-            "confidence": "medium",
         })
 
     ASSETS.mkdir(parents=True, exist_ok=True)

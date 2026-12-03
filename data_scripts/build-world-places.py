@@ -107,21 +107,18 @@ def _valid_ll(lat: str, lon: str) -> tuple[float, float] | None:
     return None
 
 
-def iter_zip_rows(zp: Path):
-    """流式逐行产出分国 dump 字段列表；不把整包行表驻留内存（美/俄等大国有两百万行级）。"""
+def read_zip_rows(zp: Path) -> list[list[str]]:
     try:
         with zipfile.ZipFile(zp) as zf:
             members = [n for n in zf.namelist()
                        if n.lower().endswith(".txt")
                        and not n.lower().startswith("readme")]
             if not members:
-                return
+                return []
             text = zf.read(members[0]).decode("utf-8", errors="replace")
     except (zipfile.BadZipFile, OSError, KeyError):
-        return
-    for ln in text.splitlines():
-        if ln.strip():
-            yield ln.split("\t")
+        return []
+    return [ln.split("\t") for ln in text.splitlines() if ln.strip()]
 
 
 def load_ne_base(stage: Path) -> tuple[dict[str, str], dict[str, tuple]]:
@@ -193,45 +190,44 @@ def build() -> dict:
 
     countries: list[dict] = []
     admin1s: list[dict] = []
+    cities: list[dict] = []
     conflicts: list[dict] = []
-    unresolved: list[tuple] = []
+    unresolved: list[dict] = []
 
-    # 先读一级区代码表：只保留被代码表引用的 A 类点位坐标，避免百万级 A 行驻留内存。
-    a1_rows = [ln.split("\t") for ln in admin1_codes.read_text(
-        encoding="utf-8").splitlines() if ln.strip()]
-    wanted_adm1_gids = {f[3] for f in a1_rows if len(f) >= 4}
-
-    # ① 读分国 zip：建首都候选、一级区坐标索引、入选城镇行（紧凑元组、单遍建索引）。
-    capital_by_cc: dict[str, list[tuple]] = {}
-    adm1_geo_by_gid: dict[str, tuple] = {}
-    city_rows: list[tuple] = []
+    # ① 读分国 zip：建首都候选、一级区坐标索引、入选城镇行。
+    #    单次遍历建 dict，避免二次 O(n²) 配对。
+    capital_by_cc: dict[str, list[dict]] = {}
+    adm1_geo_by_gid: dict[str, dict] = {}
     zip_ccs: set[str] = set()
     for zp in sorted(stage.glob("[A-Z][A-Z].zip")):
         cc = zp.name[:2]
         zip_ccs.add(cc)
-        for f in iter_zip_rows(zp):
+        for f in read_zip_rows(zp):
             if len(f) < 19:
                 continue
-            gid, name, _ascii, _alt, lat, lon = f[0], f[1], f[2], f[3], f[4], f[5]
-            cls, code = f[6], f[7]
-            adm1_code = f[10]
+            gid, name, _ascii, alt, lat, lon = f[0], f[1], f[2], f[3], f[4], f[5]
+            cls, code, country = f[6], f[7], f[8]
+            adm1_code, adm2 = f[10], f[11]
             try:
                 pop = int(f[14])
             except ValueError:
                 pop = 0
             coord = _valid_ll(lat, lon)
             if cls == "P":
-                if code in SEAT_CODES:
-                    # 首都必为行政驻地（PPLC/PPLA*）；只留驻地候选，截断数百万低人口散点。
-                    capital_by_cc.setdefault(cc, []).append(
-                        (gid, name, coord, pop, code, adm1_code))
+                capital_by_cc.setdefault(cc, []).append(
+                    {"gid": gid, "name": name, "lon": coord[1] if coord else None,
+                     "lat": coord[0] if coord else None, "pop": pop,
+                     "code": code, "adm1": adm1_code})
                 if code in SEAT_CODES or pop >= CITY_MIN_POP:
-                    city_rows.append(
-                        (gid, cc, adm1_code, name, coord, pop, code,
-                         f"geonames:zip:{cc}"))
-            elif cls == "A" and coord and gid in wanted_adm1_gids:
+                    cities.append({
+                        "id": gid, "country": cc, "admin1": adm1_code,
+                        "name": name, "lon": coord[1] if coord else None,
+                        "lat": coord[0] if coord else None, "pop": pop,
+                        "code": code, "source": f"geonames:zip:{cc}"})
+            elif cls == "A" and coord:
                 # 只按 geonameid 直配；不靠代码猜测下级驻地坐标，避免错挂邻区点位。
-                adm1_geo_by_gid[gid] = (coord[1], coord[0], pop)
+                adm1_geo_by_gid[gid] = {
+                    "lon": coord[1], "lat": coord[0], "pop": pop}
 
     # ② 国家表：countryInfo.txt 全量，拉满不设上限。
     ci_rows = [ln.split("\t") for ln in country_info.read_text(
@@ -246,19 +242,19 @@ def build() -> dict:
 
         # 首都坐标：在本国 zip 候选内按名归一命中；PPLC 优先。
         cap_lon = cap_lat = None
-        cap_hit: tuple | None = None
+        cap_hit: dict | None = None
         cands = capital_by_cc.get(iso, [])
         for c in cands:
-            if norm_key(c[1]) == norm_key(capital):
+            if norm_key(c["name"]) == norm_key(capital):
                 cap_hit = c
                 break
         if cap_hit is None:
             for c in cands:
-                if c[4] == "PPLC":
+                if c["code"] == "PPLC":
                     cap_hit = c
                     break
-        if cap_hit is not None and cap_hit[2] is not None:
-            cap_lon, cap_lat = cap_hit[2][1], cap_hit[2][0]
+        if cap_hit is not None:
+            cap_lon, cap_lat = cap_hit["lon"], cap_hit["lat"]
 
         rec = {
             "id": gid, "iso": iso, "iso3": iso3, "name": name.strip(),
@@ -272,18 +268,19 @@ def build() -> dict:
 
         # 校验与未解 / 冲突登记。
         if not name_zh:
-            unresolved.append((gid, "无中文名", name.strip(), iso,
-                               f"ne-10m:NAME_ZH,{SOURCE_GLOSS}",
-                               "离线补充本地双语对照底表", "manual"))
+            unresolved.append({"id": gid, "reason": "无中文名", "subject": name.strip(),
+                               "country": iso, "triedSources": f"ne-10m:NAME_ZH,{SOURCE_GLOSS}",
+                               "nextSources": "离线补充本地双语对照底表", "retryPolicy": "manual"})
         if cap_lon is None or cap_lat is None:
-            unresolved.append((gid, "无首都坐标", capital.strip(), iso,
-                               f"geonames:zip:{iso}",
-                               "补拉该国离线分国 dump 后回填首都点位", "manual"))
+            unresolved.append({"id": gid, "reason": "无首都坐标", "subject": capital.strip(),
+                               "country": iso, "triedSources": f"geonames:zip:{iso}",
+                               "nextSources": "补拉该国离线分国 dump 后回填首都点位",
+                               "retryPolicy": "manual"})
         bbox = ne_bbox.get(iso)
         if bbox is None:
-            unresolved.append((gid, "无国界框可判", name.strip(), iso,
-                               "ne_10m_admin_0_countries.geojson",
-                               "补 Natural Earth 对齐属地框界", "manual"))
+            unresolved.append({"id": gid, "reason": "无国界框可判", "subject": name.strip(),
+                               "country": iso, "triedSources": "ne_10m_admin_0_countries.geojson",
+                               "nextSources": "补 Natural Earth 对齐属地框界", "retryPolicy": "manual"})
         elif cap_lon is not None and cap_lat is not None:
             if not (-90 <= cap_lat <= 90 and -180 <= cap_lon <= 180):
                 conflicts.append({"id": gid, "country": iso, "name": capital.strip(),
@@ -296,15 +293,17 @@ def build() -> dict:
                                   "source": SOURCE_COUNTRY})
 
     # ③ 一级区表：admin1CodesASCII.txt 全量。
+    a1_rows = [ln.split("\t") for ln in admin1_codes.read_text(
+        encoding="utf-8").splitlines() if ln.strip()]
     for f in a1_rows:
         if len(f) < 4:
             continue
         code, name, _ascii, gid = f[0], f[1], f[2], f[3]
         cc, adm1_code = code.split(".", 1) if "." in code else (code, "")
-        geo = adm1_geo_by_gid.get(gid)  # (lon, lat, pop) 或 None
-        lon = geo[0] if geo else None
-        lat = geo[1] if geo else None
-        pop = str(geo[2]) if geo and geo[2] else ""
+        geo = adm1_geo_by_gid.get(gid)
+        lon = geo["lon"] if geo else None
+        lat = geo["lat"] if geo else None
+        pop = str(geo["pop"]) if geo and geo["pop"] else ""
         name_zh = gloss.get(norm_key(name)) or ""
         admin1s.append({
             "id": gid, "country": cc, "admin1_code": adm1_code, "name": name.strip(),
@@ -312,8 +311,9 @@ def build() -> dict:
             "lat": "" if lat is None else f"{lat:.5f}", "population": pop,
             "source": SOURCE_ADMIN1})
         if not name_zh:
-            unresolved.append((gid, "无中文名", name.strip(), cc, SOURCE_GLOSS,
-                               "离线补充一级区双语对照", "manual"))
+            unresolved.append({"id": gid, "reason": "无中文名", "subject": name.strip(),
+                               "country": cc, "triedSources": SOURCE_GLOSS,
+                               "nextSources": "离线补充一级区双语对照", "retryPolicy": "manual"})
         bbox = ne_bbox.get(cc)
         if geo is not None and bbox is not None and not in_bbox(bbox, lon, lat):
             conflicts.append({"id": gid, "country": cc, "name": name.strip(),
@@ -324,45 +324,46 @@ def build() -> dict:
     country_capitals = {c["iso"]: norm_key(c["capital"]) for c in countries}
     out_cities: list[dict] = []
     seen_city_id: set[str] = set()
-    for (gid, cc, adm1_code, name, coord, pop, code, source) in city_rows:
+    for c in cities:
+        gid = c["id"]
         if gid in seen_city_id:
             continue
         seen_city_id.add(gid)
-        lon = coord[1] if coord else None
-        lat = coord[0] if coord else None
-        is_cap = norm_key(name) == country_capitals.get(cc, "")
-        if is_cap or code == "PPLC":
+        is_cap = norm_key(c["name"]) == country_capitals.get(c["country"], "")
+        if is_cap or c["code"] == "PPLC":
             tier = "1"
-        elif code in {"PPLA", "PPLA2"} or pop >= TIER2_POP:
+        elif c["code"] in {"PPLA", "PPLA2"} or c["pop"] >= TIER2_POP:
             tier = "2"
         else:
             tier = "3"
-        name_zh = gloss.get(norm_key(name)) or ""
-        confidence = "high" if code in SEAT_CODES else "medium"
+        name_zh = gloss.get(norm_key(c["name"])) or ""
+        confidence = "high" if c["code"] in SEAT_CODES else "medium"
         out_cities.append({
-            "id": gid, "country": cc, "admin1": adm1_code,
-            "name": name.strip(), "name_zh": name_zh,
-            "lon": "" if lon is None else f"{lon:.5f}",
-            "lat": "" if lat is None else f"{lat:.5f}",
-            "population": str(pop) if pop else "",
-            "feature_code": code, "tier": tier,
-            "source": source, "confidence": confidence})
+            "id": gid, "country": c["country"], "admin1": c["admin1"],
+            "name": c["name"].strip(), "name_zh": name_zh,
+            "lon": "" if c["lon"] is None else f"{c['lon']:.5f}",
+            "lat": "" if c["lat"] is None else f"{c['lat']:.5f}",
+            "population": str(c["pop"]) if c["pop"] else "",
+            "feature_code": c["code"], "tier": tier,
+            "source": c["source"], "confidence": confidence,
+            "_lon": c["lon"], "_lat": c["lat"]})
         if not name_zh:
-            unresolved.append((gid, "无中文名", name.strip(), cc, SOURCE_GLOSS,
-                               "离线补充城镇双语对照", "manual"))
-        bbox = ne_bbox.get(cc)
-        if lon is not None and lat is not None and bbox is not None:
-            if not in_bbox(bbox, lon, lat):
-                conflicts.append({"id": gid, "country": cc, "name": name.strip(),
-                                  "lon": f"{lon:.5f}", "lat": f"{lat:.5f}",
-                                  "bbox": bbox, "reason": "坐标落框外>1°", "source": source})
+            unresolved.append({"id": gid, "reason": "无中文名", "subject": c["name"].strip(),
+                               "country": c["country"], "triedSources": SOURCE_GLOSS,
+                               "nextSources": "离线补充城镇双语对照", "retryPolicy": "manual"})
+        bbox = ne_bbox.get(c["country"])
+        if c["lon"] is not None and c["lat"] is not None and bbox is not None:
+            if not in_bbox(bbox, c["lon"], c["lat"]):
+                conflicts.append({"id": gid, "country": c["country"], "name": c["name"].strip(),
+                                  "lon": f"{c['lon']:.5f}", "lat": f"{c['lat']:.5f}",
+                                  "bbox": bbox, "reason": "坐标落框外>1°", "source": c["source"]})
 
     # ⑤ 确定性排序。
     countries.sort(key=lambda r: r["iso"])
     admin1s.sort(key=lambda r: (r["country"], r["admin1_code"], r["id"]))
     out_cities.sort(key=lambda r: (r["country"], -int(r["population"] or 0), r["name"], r["id"]))
     conflicts.sort(key=lambda r: (r["country"], r["id"]))
-    unresolved.sort(key=lambda r: (r[3], r[0], r[1]))
+    unresolved.sort(key=lambda r: (r["country"], r["id"], r["reason"]))
 
     return {
         "countries": countries, "admin1s": admin1s, "cities": out_cities,
@@ -406,8 +407,7 @@ def write_artifacts(data: dict) -> dict:
          [{**r, "bbox_min_lon": f"{r['bbox'][0]:.5f}", "bbox_min_lat": f"{r['bbox'][1]:.5f}",
            "bbox_max_lon": f"{r['bbox'][2]:.5f}", "bbox_max_lat": f"{r['bbox'][3]:.5f}"}
           for r in data["conflicts"]], CONFLICT_HEADER)
-    dump("world_unresolved.tsv", UNRES_HEADER,
-         [dict(zip(UNRES_HEADER, r)) for r in data["unresolved"]], UNRES_HEADER)
+    dump("world_unresolved.tsv", UNRES_HEADER, data["unresolved"], UNRES_HEADER)
 
     index = {
         "layer": "world",

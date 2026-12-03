@@ -39,21 +39,6 @@ enum class DataDomain(val wire: String, val consumer: String) {
     /** 年代锚换算。 */
     ERA("纪年", "core/chronicle 纪年换算；ContextAnchorResolver 年代锚"),
 
-    /** 干支日 / 年柱 / 节气 / 朔望 / 术数五表查询。 */
-    CALENDAR("历法", "core/data/parse CalendarTables；干支日 / 年柱 / 节气 / 朔望 / 术数查询"),
-
-    /** 古今度量衡条目与基准单位换算。 */
-    MEASURE("度量衡", "core/data/parse MeasureCurrencyTables；古今度量衡换算"),
-
-    /** 历代钱币条目与文 / 贯 / 铢进位。 */
-    CURRENCY("货币", "core/data/parse MeasureCurrencyTables；历代钱币条目与文 / 贯 / 铢进位"),
-
-    /** 星官目录与星官-成员归属。 */
-    ASTERISM("星官", "core/data/parse AsterismCatalog；星官目录与成员归属"),
-
-    /** 古地名经纬度与就近检索。 */
-    ANCIENT_COORD("古地名坐标", "core/data/parse AncientCoords；古地名经纬度与就近检索"),
-
     /** 排版引擎正文。 */
     BOOK("书籍", "排版引擎正文；章节文本注入"),
 
@@ -278,111 +263,6 @@ object DataAssetRegistry {
             fallback = "年号条目缺失时纪年换算回退为书本标注朝代，锚年置空不硬推。",
             minVersion = CONTRACT_VERSION,
         ),
-        // ---- 历法：干支日 / 年柱 / 节气 / 朔望 / 术数 ----
-        AssetContract(
-            domain = DataDomain.CALENDAR,
-            assetName = "calendar/ganzhi_days.tsv",
-            format = AssetFormat.TSV,
-            requiredFields = listOf("date", "ganzhi_day", "weekday", "julian_day"),
-            optionalFields = emptyList(),
-            fallback = "干支日表缺失时日干支查询返回 null，不按干支周期硬推；星期与儒略日不回填。",
-            minVersion = CONTRACT_VERSION,
-            minRows = 73414,
-        ),
-        AssetContract(
-            domain = DataDomain.CALENDAR,
-            assetName = "calendar/ganzhi_years.tsv",
-            format = AssetFormat.TSV,
-            requiredFields = listOf("year", "ganzhi_year", "zodiac"),
-            optionalFields = listOf("era_ref"),
-            fallback = "年柱表缺失时年干支 / 生肖查询返回 null，不按元年推算。",
-            minVersion = CONTRACT_VERSION,
-            minRows = 2941,
-        ),
-        AssetContract(
-            domain = DataDomain.CALENDAR,
-            assetName = "calendar/solar_terms.tsv",
-            format = AssetFormat.TSV,
-            requiredFields = listOf("year", "term", "datetime_local", "lon_sun"),
-            optionalFields = emptyList(),
-            fallback = "节气表缺失时节气定位返回空表，不按黄经均分硬排时刻。",
-            minVersion = CONTRACT_VERSION,
-            minRows = 4824,
-        ),
-        AssetContract(
-            domain = DataDomain.CALENDAR,
-            assetName = "calendar/new_moons.tsv",
-            format = AssetFormat.TSV,
-            requiredFields = listOf("datetime_local", "lunation_index", "synodic_month_len"),
-            optionalFields = emptyList(),
-            fallback = "朔望表缺失时近朔查询返回 null，不按朔望月周期外推。",
-            minVersion = CONTRACT_VERSION,
-            minRows = 2487,
-        ),
-        AssetContract(
-            domain = DataDomain.CALENDAR,
-            assetName = "calendar/shushu_tables.tsv",
-            format = AssetFormat.TSV,
-            requiredFields = listOf("kind", "key", "value", "note"),
-            optionalFields = emptyList(),
-            fallback = "术数表缺失时干支纳音 / 五行 / 建除等查表返回 null，不现编释义。",
-            minVersion = CONTRACT_VERSION,
-            minRows = 130,
-        ),
-        // ---- 度量衡：古今单位基准值换算 ----
-        AssetContract(
-            domain = DataDomain.MEASURE,
-            assetName = "entity/measure.tsv",
-            format = AssetFormat.TSV,
-            requiredFields = listOf("name", "kind", "dynasty", "value_in_base", "base_unit"),
-            optionalFields = listOf("note", "confidence"),
-            fallback = "度量衡表缺失时单位换算返回 null；跨基准量纲（如长度对面积）不硬折算。",
-            minVersion = CONTRACT_VERSION,
-            minRows = 270,
-        ),
-        // ---- 货币：历代钱币条目与进位 ----
-        AssetContract(
-            domain = DataDomain.CURRENCY,
-            assetName = "entity/currency.tsv",
-            format = AssetFormat.TSV,
-            requiredFields = listOf("name", "dynasty", "start_year", "end_year", "material", "unit"),
-            optionalFields = listOf("ratio_note", "confidence"),
-            fallback = "钱币条目缺失时朝代钱名查询返回空表；贯 / 文、两 / 铢进位常量不受表缺失影响。",
-            minVersion = CONTRACT_VERSION,
-            minRows = 170,
-        ),
-        // ---- 星官：目录与成员归属 ----
-        AssetContract(
-            domain = DataDomain.ASTERISM,
-            assetName = "astro/asterisms.csv",
-            format = AssetFormat.CSV,
-            requiredFields = listOf("code", "name", "parentGroup", "source"),
-            optionalFields = emptyList(),
-            fallback = "星官目录缺失时成员层不分组，星点按坐标直出。",
-            minVersion = CONTRACT_VERSION,
-            minRows = 232,
-        ),
-        AssetContract(
-            domain = DataDomain.ASTERISM,
-            assetName = "astro/asterism_members.csv",
-            format = AssetFormat.CSV,
-            requiredFields = listOf("asterismId", "starId"),
-            optionalFields = listOf("memberIndex", "linkToNext", "source", "confidence"),
-            fallback = "成员关联缺失时星官不标成员星，仅保留星官名层。",
-            minVersion = CONTRACT_VERSION,
-            minRows = 768,
-        ),
-        // ---- 古地名坐标：经纬度与就近检索 ----
-        AssetContract(
-            domain = DataDomain.ANCIENT_COORD,
-            assetName = "map/ancient/ancient_coords.tsv",
-            format = AssetFormat.TSV,
-            requiredFields = listOf("name", "kind", "lon", "lat"),
-            optionalFields = listOf("method", "anchor", "confidence"),
-            fallback = "古地名坐标缺失时地名不打点，仅出文字条目；越界 / 非数值坐标行进坏行清单，不参与就近检索。",
-            minVersion = CONTRACT_VERSION,
-            minRows = 10515,
-        ),
         // ---- 书籍：排版引擎正文 ----
         AssetContract(
             domain = DataDomain.BOOK,
@@ -432,26 +312,6 @@ object DataAssetRegistry {
     /** 按域 + 资产名取契约；未登记资产返回 null，由准入闸落 UnknownAsset。 */
     fun contractOf(domain: DataDomain, assetName: String): AssetContract? =
         contracts.firstOrNull { it.domain == domain && it.assetName == assetName }
-
-    /** 资产内容供给接缝：接线层在装配期注入；core 内核不直接读盘 / 不联网。 */
-    private var source: AssetSource? = null
-
-    /** 注入资产内容供给；测试装配 Fake 供给，生产装配平台 Provider。 */
-    fun attachSource(provider: AssetSource) {
-        source = provider
-    }
-
-    /**
-     * 工厂入口：按域 + 资产名取读取句柄；契约未登记返回 null。
-     * 为什么走句柄而不是直接返文本：契约（必填列 / 格式 / 行下限）随句柄一并带出，
-     * 解析器侧不必回查注册表；供给未注入时句柄仍在，[AssetReader.text] 落 null 降级态。
-     * 谁调用：core/data/parse 各表的 `fromRegistry` 工厂；单测据此自证接线。
-     */
-    fun open(domain: DataDomain, assetName: String): AssetReader? {
-        val contract = contractOf(domain, assetName) ?: return null
-        val provider = source ?: EmptyAssetSource
-        return AssetReader(contract, provider)
-    }
 
     /**
      * 单资产准入判定。探测件由接线层读盘后回填；本件不读盘。
@@ -529,33 +389,10 @@ data class AssetProbe(
     val version: String,
 )
 
-/** 资产内容供给方：按域 + 资产名取 UTF-8 解码后文本；无内容返回 null，不抛异常穿透。 */
-fun interface AssetSource {
-    fun load(domain: DataDomain, assetName: String): String?
-}
-
-/** 未注入供给时的空实现：句柄可开出，文本落 null，交解析器走降级态。 */
-private object EmptyAssetSource : AssetSource {
-    override fun load(domain: DataDomain, assetName: String): String? = null
-}
-
-/**
- * 一件已过契约登记的资产读取句柄：契约回源注册表，文本由 [AssetSource] 注入。
- * 解析器只认本句柄，不直接碰文件路径；句柄不缓存文本，每次取数回供给方，
- * 便于接线层在测试 / 生产之间互换实现。
- */
-class AssetReader internal constructor(
-    val contract: AssetContract,
-    private val source: AssetSource,
-) {
-    /** 资产正文（UTF-8 解码后）；未注入 / 缺件返回 null。 */
-    val text: String? get() = source.load(contract.domain, contract.assetName)
-}
-
 /** 资产格式登记：决定接线层用哪种解析口径；本件不做解析。 */
 enum class AssetFormat { TSV, CSV, JSON, TEXT, BIN, JS_BUNDLE, FONT, IMAGE, HTML }
 
-/** 一件资产的契约声明：必填 / 可选字段、缺失降级态、最低契约版本、数据行下限。 */
+/** 一件资产的契约声明：必填 / 可选字段、缺失降级态、最低契约版本。 */
 data class AssetContract(
     val domain: DataDomain,
     val assetName: String,
@@ -564,8 +401,6 @@ data class AssetContract(
     val optionalFields: List<String>,
     val fallback: String,
     val minVersion: String,
-    /** 数据行下限（实测盘点口径，不含表头）；0 表示本表不设行数门禁。 */
-    val minRows: Int = 0,
 )
 
 /** 整域准入报告：域 + 逐件判定；消费方据此决定是否接线。 */

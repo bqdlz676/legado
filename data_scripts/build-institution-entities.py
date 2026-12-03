@@ -1,20 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""职官 / 刑律 / 礼制 / 服饰 / 兵制 / 选举六张制度实体表抽取器（2026-12-03）。
+"""职官 / 刑律两张制度实体表抽取器（2026-12-03）。
 
 产物（列口径沿用名物表 7 列：name alias kind gloss book line confidence）：
-  app/src/main/assets/entity/office.tsv            职官
+  app/src/main/assets/entity/office.tsv            职官 ≥300 条
   app/src/main/assets/entity/office_unresolved.tsv
-  app/src/main/assets/entity/statute.tsv           刑律
+  app/src/main/assets/entity/statute.tsv           刑律 ≥200 条
   app/src/main/assets/entity/statute_unresolved.tsv
-  app/src/main/assets/entity/rites.tsv             礼制（祭祀/朝仪/婚丧/军礼/宾礼）
-  app/src/main/assets/entity/rites_unresolved.tsv
-  app/src/main/assets/entity/costume.tsv           服饰（冠/衣/裳/履/佩/发饰）
-  app/src/main/assets/entity/costume_unresolved.tsv
-  app/src/main/assets/entity/military_system.tsv    兵制（征兵/府兵/卫所/募兵/军阶/军需）
-  app/src/main/assets/entity/military_system_unresolved.tsv
-  app/src/main/assets/entity/selection.tsv        选举（科目/学校/铨选/荐举/武举/荫补）
-  app/src/main/assets/entity/selection_unresolved.tsv
 
 口径：
   - gloss 必须是锚点行原文逐字子串（≤120 字界定句）；name 同样须在该行出现；
@@ -22,11 +14,8 @@
   - 纯标准库、只读 books/、不联网、不跑编译；连跑两次产物字节不变（幂等：无时间戳、
     固定排序、固定源序）。
 
-边界兜底：四部律典（唐律疏议 / 宋刑统 / 大明律集解附例 / 大清律例）已入库为刑律表
-主源；《唐六典》仍不在殆知阁树与 books 库存，职官侧改以通典·职官 / 明会典 /
-晋书·职官志 / 隋书·百官志交叉抽证，报告记 pending，不伪造锚点；切分存疑、名目
-含缺字符的候选进 unresolved 并写原因。新四域（rites/costume/military_system/
-selection）沿用同一套域识别与回退择名机制，词表 / 标志字 / 白名单按域隔离。
+边界兜底：底本缺失（唐六典 / 唐律疏议 / 大明律集解附例 / 大清律例 / 宋刑统）在报告
+记 pending，不伪造锚点；切分存疑、名目含缺字符的候选进 unresolved 并写原因。
 """
 from __future__ import annotations
 
@@ -76,82 +65,7 @@ SOURCES = {
         ("大明律集解附例.txt", 1, None),
         ("大清律例.txt", 1, None),
     ],
-    # 礼制：开元礼为五礼仪节主源；通典·礼典 / 文献通考·郊社宗庙王礼考补沿革；
-    # 廿五史礼志、礼记/仪礼/周礼交叉抽证。范围按政书卷次标题行定位。
-    "rites": [
-        ("大唐开元礼.txt", 1, None),
-        ("通典.txt", 2347, 8239),
-        ("文献通考.txt", 6867, 11255),
-        ("唐会要.txt", 1, None),
-        ("宋会要辑稿.txt", 1, None),
-        ("明会典.txt", 1, None),
-        ("晋书.txt", 1, None),
-        ("隋书.txt", 1, None),
-        ("宋书.txt", 1, None),
-        ("旧唐书.txt", 1, None),
-        ("新唐书.txt", 1, None),
-        ("宋史.txt", 1, None),
-        ("明史.txt", 1, None),
-        ("礼记.txt", 1, None),
-        ("仪礼.txt", 1, None),
-        ("周礼.txt", 1, None),
-    ],
-    # 服饰：舆服志散在廿五史与王礼考；通典礼典含车服沿革；明会典冠服卷补明代冠服。
-    "costume": [
-        ("通典.txt", 2347, 8239),
-        ("文献通考.txt", 9709, 11255),
-        ("唐会要.txt", 1, None),
-        ("宋会要辑稿.txt", 1, None),
-        ("明会典.txt", 1, None),
-        ("后汉书.txt", 1, None),
-        ("晋书.txt", 1, None),
-        ("宋书.txt", 1, None),
-        ("南齐书.txt", 1, None),
-        ("魏书.txt", 1, None),
-        ("隋书.txt", 1, None),
-        ("旧唐书.txt", 1, None),
-        ("新唐书.txt", 1, None),
-        ("宋史.txt", 1, None),
-        ("明史.txt", 1, None),
-    ],
-    # 兵制：通典·兵典 / 文献通考·兵考为编制主源；历代兵制 / 武经总要 / 纪效新书 /
-    # 练兵实纪补军号操练军需；史志兵志交叉抽证。
-    "military_system": [
-        ("通典.txt", 8678, 9719),
-        ("文献通考.txt", 12665, 13546),
-        ("历代兵制.txt", 1, None),
-        ("武经总要.txt", 1, None),
-        ("纪效新书.txt", 1, None),
-        ("练兵实纪.txt", 1, None),
-        ("唐会要.txt", 1, None),
-        ("宋会要辑稿.txt", 1, None),
-        ("旧唐书.txt", 1, None),
-        ("新唐书.txt", 1, None),
-        ("宋史.txt", 1, None),
-        ("明史.txt", 1, None),
-    ],
-    # 选举：通典·选举典 / 文献通考·选举学校考为科目铨选主源；史志选举志交叉抽证。
-    "selection": [
-        ("通典.txt", 484, 740),
-        ("文献通考.txt", 3073, 5346),
-        ("唐会要.txt", 1, None),
-        ("宋会要辑稿.txt", 1, None),
-        ("晋书.txt", 1, None),
-        ("隋书.txt", 1, None),
-        ("旧唐书.txt", 1, None),
-        ("新唐书.txt", 1, None),
-        ("宋史.txt", 1, None),
-        ("明史.txt", 1, None),
-    ],
 }
-
-# 各域界定句标志字：分句须命中域内标志字才收条；纯叙事 / 罗列句不收。
-# 为什么按域分字表：职官考职掌动词、刑律考刑名字；礼制考仪节字、服饰考服制字、
-# 兵制考军伍字、选举考科选字，混用会把域外偶合句误收进表。
-RITES_MARK = set("礼仪祭祀庙朝贺婚丧冠宾客射狩郊社享奠册谥服蕃军卤簿注吊聘")
-COSTUME_MARK = set("冠冕弁帻帽衣裳裙履舄靴佩绶簪笄钗带服饰裘衮袜玉革珮")
-MILITARY_MARK = set("兵军卒卫所募府骑射甲铠粮饷屯练征戍营伍阶仗将校弩舟师堡")
-SELECTION_MARK = set("举选科学考试荐贤良孝廉荫补士生徒策论授铨吏贡武")
 
 # 职官名（核心目録；与政书索引标题取并集）。
 OFFICE_TITLES = """
@@ -223,58 +137,6 @@ STATUTE_TERMS = """
 罪名 疏议 律文 法条 平反 匿罪 拷讯 城旦
 """
 
-# 礼制名（五礼仪节 / 制度名；与政书索引标题取并集）。
-RITES_TERMS = """
-郊祀 郊祭 南郊 北郊 祈谷 雩祭 雩祀 圜丘 方泽 明堂 宗庙 太庙 昭穆 祧庙
-禘祭 祫祭 祫享 时享 祼享 合食 配享 从祀 配祭 社稷 先农 先蚕 籍田 封禅
-巡狩 蜡祭 腊祭 牺牲 玉帛 祝版 祝文 斋戒 斋郎 祝史 坛壝 兆域 山陵 园陵
-卤簿 法驾 大驾 仪仗 鼓吹 警跸 朝会 元会 朝贺 朝参 朝觐 临轩 册立 册命
-册皇后 册太子 加元服 听政 视朝 朝使 贺礼 庆贺 仪注 仪制 五礼 吉礼 嘉礼
-凶礼 宾礼 军礼 礼制 典故 谥册 哀册 谥号 庙号 谥法 婚礼 纳采 问名 纳吉
-纳征 请期 亲迎 拜时 丧礼 丧服 葬礼 葬仪 卒哭 祔庙 小祥 大祥 禫祭 缞服
-绖带 五服 期服 大功 小功 缌麻 成服 讲武 大射 射礼 蒐狩 田猎 校猎 祃祭
-类祭 宜社 授律 饮至 振旅 誓师 宾礼 蕃客 朝贡 会同 聘问 燕享 宴享 客使
-蕃使 九宾 赞礼 典仪 谒者 乡饮酒 养老 释奠 先圣 先师 学礼 巡幸 临幸
-"""
-
-# 服饰名（首服 / 衣裳 / 足服 / 佩饰 / 发饰；与政书索引标题取并集）。
-COSTUME_TERMS = """
-衮冕 大裘冕 鷩冕 毳冕 黻冕 玄冕 通天冠 远游冠 进贤冠 惠文冠 貂蝉冠 獬豸冠
-武弁 大冠 笼冠 爵弁 皮弁 缁布冠 介帻 平巾帻 幞头 白纱帽 冠冕 冕服 朝服
-公服 常服 祭服 礼服 深衣 中单 中衣 袍 襕衫 襦 袄 裘 貂裘 衮衣 玄衣
-纁裳 裙 蔽膝 韠 韨 芾 大带 革带 绶 组绶 玉佩 璜 珩 珂珮 鱼袋 金鱼袋
-银鱼袋 印绶 龟袋 履 舄 靴 屐 屦 袜 鞋 朱袜 赤舄 簪 笄 钗 步摇 栉
-钿 发髻 鬟 瑱 纮 紞 首饰 发饰 冠饰 博山 附蝉 貂尾 鹖尾 缨 緌 容臭
-# 2026-12-03 正史舆服志高频服制名补词（ Mining 自后汉书至明史十史，剔人名 / 动词句）。
-黑介帻 平巾帻 纳言帻 空顶帻 高山冠 委貌冠 进德冠 却非冠 方山冠 两梁冠
-樊哙冠 通天金博山冠 乌皮履 乌皮靴 赤皮靴 绛纱袍 白裙襦 绛袴袜 青衣纁裳
-玄衣纁裳 绯绣袍 紫绣袍 绯绣衫 绯宝相花衫 赤綦袄 戎服大袍 金章紫绶 绿綟绶
-纁朱绶 玄朱绶 青朱绶 小双绶 假墨绶 白玉双佩 玉革带 金束带 起梁带 黑角带
-乌角带 铜革带 涂金束带 犀玉带 黑银带 白假带 绛纱蔽膝 玄衣黄裳
-纁硃绶 玄硃绶 青硃绶
-"""
-
-# 兵制名（征兵方式 / 编制层级 / 军官职级 / 军需装备；与政书索引标题取并集）。
-MILITARY_TERMS = """
-征兵 募兵 府兵 卫所 军户 民兵 乡兵 土兵 健儿 义军 募卒 戍卒 更卒 番上
-卫士 折冲府 果毅府 骠骑府 车骑府 兵府 军府 藩镇 方镇 节度使 团练使
-防御使 千户所 百户所 都司 镇抚司 镇守 总兵官 副总兵 参将 游击将军 守备
-指挥使 指挥同知 指挥佥事 校尉 都尉 都督 大将军 军阶 武阶 勋阶 甲仗 军器
-兵器 铠甲 甲胄 辎重 粮草 衣粮 军饷 刍稿 马政 牧马 屯田 营伍 军伍 部伍
-营阵 操练 教阅 出征 戍守 边备 烽燧 斥候 马军 步军 水军 弩手 弓手 战船
-战舰 武库 军资 功赏 军赏 教场 卫卒 镇兵 厢军 禁军 蕃兵 弓兵 哨探
-"""
-
-# 选举名（科目 / 学校 / 铨选 / 荐举 / 武举 / 荫补；与政书索引标题取并集）。
-SELECTION_TERMS = """
-进士 明经 秀才 举人 乡贡 制科 贤良方正 孝廉 明法 明书 明算 诸科 童子科
-武举 武科 科目 考试 省试 殿试 解试 府试 策论 帖经 墨义 诗赋 经义 学校
-太学 国子学 四门学 府学 县学 书院 学馆 生徒 诸生 学官 国子监 祭酒 博士
-助教 铨选 铨注 考课 磨勘 铨授 选授 出身 流内 流外 考绩 注拟 班簿 荐举
-察举 征辟 举荐 辟召 特荐 保举 乡举 任子 荫补 荫子 恩荫 补荫 袭荫 门荫
-荫叙 世荫 资荫 武选 武学 弓马 铨衡 选集 迁转 荐状 举状 三礼举 开元礼科
-"""
-
 # 职官界定句职掌标记；刑律界定句法刑标记。
 OFFICE_MARK = set("掌主典司统领知侍纠监奉判守镇督署赞谏录校检直宿卫屯治理行导")
 STATUTE_MARK = set("罪刑罚律令例赎笞杖徒流死法敕格式科比赦狱赃劾决谳宪典")
@@ -296,10 +158,6 @@ OFFICE_SUFFIX_RE = re.compile(
 LAW_BOOKS = {"唐律疏议.txt", "宋建隆详定刑统 宋刑统.txt",
              "大明律集解附例.txt", "大清律例.txt"}
 MING_BOOKS = {"明会典.txt"}
-# 正史史志（舆服志 / 选举志等）回退择名仅在这些源启用；政书 / 会要源维持词表
-# 命中口径，避免会要罗列句被后缀回退放大成噪声条目。
-HISTORY_BOOKS = {"后汉书.txt", "晋书.txt", "宋书.txt", "南齐书.txt", "魏书.txt",
-                 "隋书.txt", "旧唐书.txt", "新唐书.txt", "宋史.txt", "明史.txt"}
 
 
 def _titles(text: str) -> list[str]:
@@ -308,22 +166,6 @@ def _titles(text: str) -> list[str]:
 
 OFFICE_LEXICON = set(_titles(OFFICE_TITLES))
 STATUTE_LEXICON = set(_titles(STATUTE_TERMS))
-RITES_LEXICON = set(_titles(RITES_TERMS))
-COSTUME_LEXICON = set(_titles(COSTUME_TERMS))
-MILITARY_LEXICON = set(_titles(MILITARY_TERMS))
-SELECTION_LEXICON = set(_titles(SELECTION_TERMS))
-
-# 域 → 词表 / 标志字表；新增四域与 office/statute 同一抽取管线。
-DOMAIN_LEXICON = {
-    "office": OFFICE_LEXICON, "statute": STATUTE_LEXICON,
-    "rites": RITES_LEXICON, "costume": COSTUME_LEXICON,
-    "military_system": MILITARY_LEXICON, "selection": SELECTION_LEXICON,
-}
-DOMAIN_MARK = {
-    "office": OFFICE_MARK, "statute": STATUTE_MARK,
-    "rites": RITES_MARK, "costume": COSTUME_MARK,
-    "military_system": MILITARY_MARK, "selection": SELECTION_MARK,
-}
 
 
 def load_index_augment() -> None:
@@ -347,32 +189,13 @@ def load_index_augment() -> None:
                 continue
             if label_re.match(title):
                 continue
-            # division → 域词表映射；按目录门类归域，同一标题可入多域（如「吏部」
-            # 既见职官又见选举）。新四域门类正则与政书卷次标题实测对齐。
             if re.search(r"职官|官制|官数|官品|沿革|总序|要略", division):
                 OFFICE_LEXICON.add(title)
             if re.search(r"刑法|刑考|刑部", division):
                 STATUTE_LEXICON.add(title)
-            if re.search(r"礼典|礼部|吉礼|凶礼|嘉礼|宾礼|军礼|郊社|宗庙|王礼|"
-                         r"社稷|谥法|嫁娶|籍田|行幸|册让|受朝贺|又礼|五礼|缘陵|"
-                         r"缘庙|服纪|^礼$", division):
-                RITES_LEXICON.add(title)
-            if re.search(r"舆服", division):
-                COSTUME_LEXICON.add(title)
-            # 兵制不纳边防典：该门类多为蕃部族名 / 驿堡地名（龟兹、疏勒、某某府），
-            # 不是军制条目；只取兵典 / 兵考 / 兵部 / 京城诸军等军制门类标题。
-            if re.search(r"兵典|兵考|兵部|京城诸军|^兵$", division):
-                MILITARY_LEXICON.add(title)
-            if re.search(r"选举|贡举|学校|举贤|选部|吏部", division):
-                SELECTION_LEXICON.add(title)
 
 
 ORDINAL_RE = re.compile(r"^第[一二三四五六七八九十百千0-9]+$")
-
-# 2026-12-03 新增四域：条目名必须 ≥2 字且带制度语义；单字泛称（礼/服/兵/选/
-# 科/举）与含数字序号的卷次标签（如「举士三」「三品以上丧之一」）一律不收。
-NEW_DOMAINS = {"rites", "costume", "military_system", "selection"}
-NEW_NAME_NUMERAL = set("壹贰叁肆伍陆柒捌玖拾百千万〇零一二三四五六七八九十")
 
 
 def valid_name(name: str, domain: str) -> bool:
@@ -385,13 +208,6 @@ def valid_name(name: str, domain: str) -> bool:
     # 单字词多为句中动词或篇名残字，不作独立实体名；名额让给律典罪名 / 条标。
     if domain == "statute" and len(name) == 1:
         return False
-    if domain in NEW_DOMAINS:
-        if len(name) == 1:
-            return False
-        if any(ch in name for ch in NEW_NAME_NUMERAL):
-            return False
-        if name[0] == "第":
-            return False
     return 2 <= len(name) <= 8 and bool(re.fullmatch(f"[{CJK}·]+", name))
 
 
@@ -448,81 +264,11 @@ def statute_fallback_name(line: str) -> str | None:
     return None
 
 
-# 新四域回退择名后缀：词表未命中时，按本域制度名后缀回退；确定性取最长候选。
-# 为什么按域分列后缀：服饰名多以冠/冕/袍/履/佩结尾，选举名多以科/学/举/荫结尾，
-# 后缀串域复用会把「兵马司」「某某所」类官署残片误收进服饰 / 选举表。
-# 冠/冕/弁/帻/帽/带/佩 不作回退后缀：这几组字既是服制名尾，又是动词（弱冠/加冕/
-# 脱帽）与人名（裴冕/柳冕/宋弁/苏弁/杨弁）尾，自由切句必出噪声；首服类专名一律
-# 走种子词表 + 索引标题命中，回退只收衣裳履佩等低歧义身服名词。
-COSTUME_SUFFIX_RE = re.compile(
-    r"[一-鿿]{2,8}?(?:鱼袋|蔽膝|步摇|袍|衫|襦|裘|袄|裳|裙|履|舄|靴|屐|"
-    r"屦|袜|簪|笄|钗|绶)")
-SELECTION_SUFFIX_RE = re.compile(
-    r"[一-鿿]{2,8}?(?:童子科|进士科|明经科|制科|武举|太学|国子学|四门学|"
-    r"府学|县学|书院|学馆|国子监|学校|铨选|考课|磨勘|荐举|察举|征辟|"
-    r"荫补|任子|恩荫|门荫|武学)")
-
-FALLBACK_RE = {"costume": COSTUME_SUFFIX_RE, "selection": SELECTION_SUFFIX_RE}
-
-
-def suffix_fallback_name(clause: str, suffix_re: re.Pattern) -> str | None:
-    """通用后缀回退择名：复用官署回退的泛称 / 虚字 / 序号剔除口径，取最长候选。
-    剔除起首泛称、含数字序号者，避免「本某某冠」「二十三年袍」类残片。"""
-    cands = []
-    for c in suffix_re.findall(clause):
-        if any(ch in OFFICE_BAD_CHARS for ch in c):
-            continue
-        if c[0] in OFFICE_NAME_BAD_HEAD:
-            continue
-        if any(ch in OFFICE_NAME_NUMERAL for ch in c):
-            continue
-        cands.append(c)
-    if not cands:
-        return None
-    cands.sort(key=lambda t: (-len(t), t))
-    return cands[0]
-
-
-# 各域 unresolved 原因：office/statute 沿用旧口径；新四域写具体兜底原因，
-# 禁止「待人工」字样（任务书 C 款：reason 必须可判读为何不收）。
-UNRES_REASON = {
-    "office": "规则未命中域内语义，待人工归类",
-    "statute": "规则未命中域内语义，待人工归类",
-    "rites": "规则未命中礼制语义，泛称或行文偶合，不作制度条目",
-    "costume": "规则未命中服饰语义，泛称或行文偶合，不作服饰条目",
-    "military_system": "规则未命中兵制语义，泛称或行文偶合，不作兵制条目",
-    "selection": "规则未命中选举语义，泛称或行文偶合，不作选举条目",
-}
-
-# 顿号罗列句豁免界定动词；office/statute 保持原口径，新四域补本域界定字。
-ENUM_VERBS = {
-    "office": ("掌", "主", "典", "司", "为", "曰", "谓", "之法", "之刑", "之罪"),
-    "statute": ("掌", "主", "典", "司", "为", "曰", "谓", "之法", "之刑", "之罪"),
-    "rites": ("掌", "主", "典", "司", "为", "曰", "谓", "之礼", "之仪", "之制", "祭", "祀"),
-    "costume": ("掌", "主", "典", "司", "为", "曰", "谓", "之服", "之制", "服"),
-    "military_system": ("掌", "主", "典", "司", "为", "曰", "谓", "之制", "军", "屯"),
-    "selection": ("掌", "主", "典", "司", "为", "曰", "谓", "之法", "举", "选"),
-}
-
-# 高置信界定字：分句含本域强制度字标记 high，其余 medium；与 office/statute 同口径。
-STRONG_CHARS = {
-    "office": ("掌", "主", "典", "司", "律", "刑", "罪", "罚"),
-    "statute": ("掌", "主", "典", "司", "律", "刑", "罪", "罚"),
-    "rites": ("祭", "祀", "庙", "朝", "婚", "丧", "宾", "军", "礼", "册", "谥", "享"),
-    "costume": ("冠", "冕", "衣", "裳", "履", "佩", "服", "绶", "簪"),
-    "military_system": ("兵", "军", "卫", "府", "募", "屯", "甲", "粮", "饷", "练"),
-    "selection": ("举", "选", "科", "学", "铨", "荐", "荫", "考", "试"),
-}
-
-
 def extract(domain: str) -> tuple[list[dict], list[dict]]:
     rows: list[dict] = []
     unres: list[dict] = []
-    lex = DOMAIN_LEXICON[domain]
-    mark = DOMAIN_MARK[domain]
-    enum_verbs = ENUM_VERBS[domain]
-    strong_chars = STRONG_CHARS[domain]
-    reason = UNRES_REASON[domain]
+    lex = OFFICE_LEXICON if domain == "office" else STATUTE_LEXICON
+    mark = OFFICE_MARK if domain == "office" else STATUTE_MARK
     seen: set[tuple[str, str, int]] = set()
     per_name: Counter[str] = Counter()
 
@@ -537,10 +283,6 @@ def extract(domain: str) -> tuple[list[dict], list[dict]]:
             text = lines[i]
             if not text.strip() or HEADING_RE.match(text):
                 continue
-            # 目录提要括注行（如「<史部,政书类,仪制之属,大唐开元礼>」）不是正文条款，
-            # 整行跳过，避免书名被当制度名收条。
-            if text.lstrip().startswith("<"):
-                continue
             # 目录/卷次行：整句无句号分号、且含两个以上全宽空格分隔项，跳过。
             # 明会典 / 律典正文以全宽空格作分句间隔，不套目录守卫。
             if book not in MING_BOOKS and book not in LAW_BOOKS:
@@ -554,17 +296,13 @@ def extract(domain: str) -> tuple[list[dict], list[dict]]:
                     continue
                 hits = [t for t in lex if t in clause]
                 fallback_scope = (domain == "office" and book in MING_BOOKS) or (
-                    domain == "statute" and book in LAW_BOOKS) or (
-                    domain in FALLBACK_RE and book in HISTORY_BOOKS)
+                    domain == "statute" and book in LAW_BOOKS)
                 if hits:
                     # 确定性择名：长度降序、同长按字典序，避免集合迭代顺序影响结果。
                     name = sorted(hits, key=lambda t: (-len(t), t))[0]
-                elif fallback_scope and domain == "office":
-                    name = office_fallback_name(clause)
-                elif fallback_scope and domain == "statute":
-                    name = statute_fallback_name(text)
                 elif fallback_scope:
-                    name = suffix_fallback_name(clause, FALLBACK_RE[domain])
+                    name = office_fallback_name(clause) if domain == "office" else \
+                        statute_fallback_name(text)
                 else:
                     continue
                 if not name or not valid_name(name, domain):
@@ -575,14 +313,14 @@ def extract(domain: str) -> tuple[list[dict], list[dict]]:
                 is_law_heading = domain == "statute" and book in LAW_BOOKS and line_heading
                 if not any(m in clause for m in mark) and not is_law_heading:
                     continue
-                # 枚举罗列句（顿号分隔三项以上）且无界定动词，不收作制度条目。
+                # 枚举罗列句（顿号分隔三项以上）且无界定动词，不收作职官/刑律条目。
                 if len([t for t in clause.split("、") if t.strip()]) >= 3 and not any(
-                        v in clause for v in enum_verbs):
+                        v in clause for v in ("掌", "主", "典", "司", "为", "曰", "谓", "之法", "之刑", "之罪")):
                     continue
                 kind, _kw = classify(domain, clause)
                 if kind == "other":
                     unres.append({"name": name, "kind": "other",
-                                  "reason": reason,
+                                  "reason": "规则未命中域内语义，待人工归类",
                                   "book": book, "line": i + 1})
                     continue
                 key = (name, book, i + 1)
@@ -592,7 +330,8 @@ def extract(domain: str) -> tuple[list[dict], list[dict]]:
                     continue
                 seen.add(key)
                 per_name[name] += 1
-                strong = any(m in clause for m in strong_chars)
+                strong = any(m in clause for m in
+                             ("掌", "主", "典", "司", "律", "刑", "罪", "罚"))
                 rows.append({"name": name, "alias": "", "kind": kind,
                              "gloss": clause, "book": book, "line": i + 1,
                              "conf": "high" if strong else "medium"})
@@ -620,16 +359,13 @@ def write_table(domain: str, rows: list[dict], unres: list[dict]) -> None:
 def main() -> int:
     load_index_augment()
     report: dict[str, dict] = {}
-    # office/statute 为已收口冻结基线（4296 / 1247 行，verify 回源 0 失败）；
-    # 本流水线只重写新四域，不回写既有两表，避免政书索引漂移改动已验收行。
-    domains = ("rites", "costume", "military_system", "selection")
-    for domain in domains:
+    for domain in ("office", "statute"):
         rows, unres = extract(domain)
         write_table(domain, rows, unres)
         report[domain] = {"main": len(rows), "unresolved": len(unres),
                           "kind": dict(Counter(r["kind"] for r in rows))}
-    print("== 新四域制度实体构建结果（礼制/服饰/兵制/选举） ==")
-    for domain in domains:
+    print("== 职官/刑律制度实体构建结果 ==")
+    for domain in ("office", "statute"):
         r = report[domain]
         print(f"{domain}: main={r['main']} unresolved={r['unresolved']} "
               f"kind={r['kind']}")

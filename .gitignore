@@ -32,6 +32,3 @@ data_scripts/_cache/*
 
 # 代理产物与证据资产（帧/JSON/交付包）：不进库以免 git status 噪声与 add -A 误扫，且禁删（可回源证据）
 artifacts/
-
-# 未解总视图（由 collect-unresolved.py --apply 生成，可再生产；337660 条 81.6 MB，入库会让每次对账产生巨型 diff 并撑爆 APK assets）
-app/src/main/assets/_unresolved/_summary.tsv

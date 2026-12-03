@@ -2,37 +2,37 @@
  "schemaVersion": 1,
  "topic": "cpc",
  "license": "公开出版物引用 + 公版信息 + CC0 事实层；逐条出处见 sources.md",
- "lastUpdated": "2026-12-03",
+ "lastUpdated": "2026-12-02",
  "files": [
   {
    "path": "app/src/main/assets/topics/cpc/base_areas.json",
-   "rows": 74,
-   "bytes": 115376,
-   "sha256": "9d8c00b794e179e6243800ba24c9ca6d277ff07735fb1c7b5580aa7e082cce8a"
+   "rows": 44,
+   "bytes": 49703,
+   "sha256": "7bfdc2383b14ea2ba758d4cbfcc3d6bb471155cb1611b77f511e257ad3b69eb3"
   },
   {
    "path": "app/src/main/assets/topics/cpc/long_march.json",
-   "rows": 82,
-   "bytes": 44497,
-   "sha256": "191174bd424bbb75408812dd10e24d4fabd7c6402401f89d50284805677d6afe"
+   "rows": 17,
+   "bytes": 9755,
+   "sha256": "41d661d175e746da9b27eeb8ba0c63628a6873ab224875e649af31a45341c1cd"
   },
   {
    "path": "app/src/main/assets/topics/cpc/events.json",
-   "rows": 455,
-   "bytes": 272290,
-   "sha256": "c21d90d9d00d4478fa95aa3b13d15242d4302195edc240f519ff7824fae4b0f8"
+   "rows": 210,
+   "bytes": 86599,
+   "sha256": "2235e981b70bf040729c5d5317b4aa3370532f1e2463f9e8fbe92b02c9479a38"
   },
   {
    "path": "app/src/main/assets/topics/cpc/chishui_phases.json",
    "rows": 4,
-   "bytes": 10690,
-   "sha256": "7ca828ded9226f65a5a659663ef8be19de0139a9e2f15412cde9dfc13df492ea"
+   "bytes": 6917,
+   "sha256": "5af1121a9fb02a989c270efae0acdd6f133cbcceb99360c7bfc1a61b500d5e82"
   },
   {
    "path": "app/src/main/assets/topics/cpc/long_march_unresolved.tsv",
-   "rows": 37,
-   "bytes": 9761,
-   "sha256": "677fa620d08efc607142d875a1ff3528e91e60dc6d4c53a188f3b89372a35ccd"
+   "rows": 34,
+   "bytes": 7774,
+   "sha256": "4a75a78db433b1c3c71d4d2163343381e9e0ad222cf77d12c6fa7e2ab31235c8"
   },
   {
    "path": "app/src/main/assets/topics/cpc/events_unresolved.tsv",
@@ -48,12 +48,11 @@
   }
  ],
  "counts": {
-  "baseAreas": 74,
+  "baseAreas": 44,
   "baseAreaYears": 23,
-  "nodes": 82,
   "segments": 17,
-  "events": 455,
+  "events": 210,
   "phases": 4,
-  "unresolved": 37
+  "unresolved": 34
  }
 }

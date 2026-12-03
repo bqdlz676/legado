@@ -213,7 +213,7 @@ def load_xingguan() -> dict[str, tuple[str, str]]:
     asterisms = {row["code"]: row for row in _read_csv(ASTERISMS_CSV)}
     out: dict[str, tuple[str, str]] = {}
     for m in _read_csv(MEMBERS_CSV):
-        code = m["asterismId"]
+        code = m["asterismCode"]
         index = m["memberIndex"].strip()
         if not index:
             continue

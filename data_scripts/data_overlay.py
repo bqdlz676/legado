@@ -116,7 +116,7 @@ def cell(row, idx):
     return row[idx] if idx < len(row) else ""
 
 
-def cmd_snapshot(domains):
+def cmd_snapshot(domains, upgrade=False):
     total_new = total_keep = 0
     for d in domains:
         rows = read_product(d)
@@ -139,7 +139,14 @@ def cmd_snapshot(domains):
                     continue
                 fields = (key, "c%d" % idx)
                 if fields in table:
-                    total_keep += 1          # 台账已有：一律保留，不被当次快照降级
+                    old = table[fields][0]
+                    # upgrade=True 只在「产物值非空且确实变了」时升格台账，用于确认别人的改动是正当升级（如出处补到回目、置信升档）；
+                    # 默认 False 一律保留台账值，避免一次误跑把台账降级成残缺值。
+                    if upgrade and v and v != old:
+                        table[fields] = (v, "upgrade", day)
+                        total_new += 1
+                    else:
+                        total_keep += 1
                 else:
                     table[fields] = (v, "snapshot", day)
                     total_new += 1
@@ -243,6 +250,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--domain", action="append", help="只处理指定域，可重复；默认全部")
     ap.add_argument("--snapshot", action="store_true")
+    ap.add_argument("--upgrade", action="store_true", help="与 --snapshot 连用：产物现值非空且变化时升格台账")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--repair", action="store_true")
     ap.add_argument("--promote", nargs=4, metavar=("DOMAIN", "KEY", "FIELD", "VALUE"))
@@ -254,7 +262,7 @@ def main():
         print("FAIL: 未知域 %s" % ",".join(unknown))
         return 2
     if a.snapshot:
-        cmd_snapshot(domains)
+        cmd_snapshot(domains, upgrade=a.upgrade)
     if a.check:
         return cmd_check(domains)
     if a.repair:

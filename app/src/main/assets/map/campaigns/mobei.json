@@ -5,10 +5,7 @@
  "context": "卫青、霍去病各将五万骑出塞，纵深北击匈奴；单于遁走，封狼居胥，漠南无王庭。",
  "terrainFocus": {
   "radius": 60,
-  "center": [
-   105.0,
-   47.5
-  ],
+  "center": null,
   "centerName": "漠北（今蒙古高原杭爱山—肯特山一带，概位）"
  },
  "duration": 24,
