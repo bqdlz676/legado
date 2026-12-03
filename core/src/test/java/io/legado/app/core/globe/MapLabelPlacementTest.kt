@@ -128,8 +128,8 @@ class MapLabelPlacementTest {
 
         val label = result.labels.single()
         assertTrue(label.alongLine)
-        assertEquals(50.0, label.anchorX, 1e-9)
-        assertEquals(0.0, label.anchorY, 1e-9)
+        assertEquals(50.0, label.anchorX.toDouble(), 1e-9)
+        assertEquals(0.0, label.anchorY.toDouble(), 1e-9)
     }
 
     @Test

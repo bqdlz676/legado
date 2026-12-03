@@ -66,8 +66,8 @@ class ConstellationLinePlannerTest {
         assertEquals("b", seg.toStarId)
         assertEquals(LineStyleTier.PRIMARY, seg.widthTier)
         assertEquals(LineStyleTier.PRIMARY, seg.alphaTier)
-        assertEquals(1.0, seg.baseWidthPx, 1e-9)
-        assertEquals(0.55, seg.baseAlpha, 1e-9)
+        assertEquals(1.0, seg.baseWidthPx.toDouble(), 1e-9)
+        assertEquals(0.55, seg.baseAlpha.toDouble(), 1e-9)
     }
 
     /** 星座体系基准线宽 0.8px、alpha 0.45（切片-26:55）。 */
@@ -79,8 +79,8 @@ class ConstellationLinePlannerTest {
         ))
         val seg = planned.segments.first()
         assertEquals(SkyScheme.CONSTELLATION, seg.scheme)
-        assertEquals(0.8, seg.baseWidthPx, 1e-9)
-        assertEquals(0.45, seg.baseAlpha, 1e-9)
+        assertEquals(0.8, seg.baseWidthPx.toDouble(), 1e-9)
+        assertEquals(0.45, seg.baseAlpha.toDouble(), 1e-9)
     }
 
     /** 一端在屏内一端出屏：线段 CLIPPED，截断锚点落在窗口边界，不进 dropped。 */
@@ -97,8 +97,8 @@ class ConstellationLinePlannerTest {
         assertEquals("a", seg.from.refId)
         assertEquals("a", seg.fromStarId)
         // 半视场 15°，截断点赤经差应落在 15° 边界上。
-        assertEquals(15.0, seg.to.offsetRaDeg, 1e-6)
-        assertEquals(0.0, seg.to.offsetDecDeg, 1e-6)
+        assertEquals(15.0, seg.to.offsetRaDeg.toDouble(), 1e-6)
+        assertEquals(0.0, seg.to.offsetDecDeg.toDouble(), 1e-6)
     }
 
     /** 标签锚点取成员赤经 / 赤纬均值；近景下星官标签可见。 */
@@ -117,8 +117,8 @@ class ConstellationLinePlannerTest {
         assertTrue(label.visible)
         assertNull(label.hideReason)
         assertEquals(2, label.memberCount)
-        assertEquals(101.0, label.anchorRaDeg, 1e-9)
-        assertEquals(21.0, label.anchorDecDeg, 1e-9)
+        assertEquals(101.0, label.anchorRaDeg.toDouble(), 1e-9)
+        assertEquals(21.0, label.anchorDecDeg.toDouble(), 1e-9)
     }
 
     /** 稳定序：线段与标签顺序跟随入参顺序，不随 id 排序或哈希遍历。 */
@@ -154,10 +154,10 @@ class ConstellationLinePlannerTest {
             screen = mapOf("a" to ScreenPoint(120.0, 240.0), "b" to ScreenPoint(130.0, 245.0)),
         ))
         val seg = planned.segments.first()
-        assertEquals(120.0, seg.from.screenX, 1e-9)
-        assertEquals(240.0, seg.from.screenY, 1e-9)
-        assertEquals(130.0, seg.to.screenX, 1e-9)
-        assertEquals(245.0, seg.to.screenY, 1e-9)
+        assertEquals(120.0, seg.from.screenX.toDouble(), 1e-9)
+        assertEquals(240.0, seg.from.screenY.toDouble(), 1e-9)
+        assertEquals(130.0, seg.to.screenX.toDouble(), 1e-9)
+        assertEquals(245.0, seg.to.screenY.toDouble(), 1e-9)
     }
 
     // ─────────────────────────── 边界与异常 ───────────────────────────
@@ -201,8 +201,8 @@ class ConstellationLinePlannerTest {
             vp = viewport(ra = 0.0, dec = 0.0, fov = 30.0),
         ))
         assertEquals(1, planned.segments.size)
-        assertEquals(-1.0, planned.segments.first().from.offsetRaDeg, 1e-9)
-        assertEquals(1.0, planned.segments.first().to.offsetRaDeg, 1e-9)
+        assertEquals(-1.0, planned.segments.first().from.offsetRaDeg.toDouble(), 1e-9)
+        assertEquals(1.0, planned.segments.first().to.offsetRaDeg.toDouble(), 1e-9)
     }
 
     /** 负值赤经折回 [0,360)，不被当非法坐标剔除，角差折回 -10°。 */
@@ -214,7 +214,7 @@ class ConstellationLinePlannerTest {
             vp = viewport(ra = 0.0, dec = 0.0, fov = 30.0),
         ))
         assertEquals(1, planned.segments.size)
-        assertEquals(-10.0, planned.segments.first().from.offsetRaDeg, 1e-9)
+        assertEquals(-10.0, planned.segments.first().from.offsetRaDeg.toDouble(), 1e-9)
         assertFalse(planned.notes.any { it.contains("非有限值") })
     }
 

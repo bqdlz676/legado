@@ -30,7 +30,7 @@ class SolarTermWeatherTest {
         val outcome = Contract.resolve(year = 2026, month = 2, day = 4, localMinute = 720.0)
         val resolved = outcome as WeatherOutcome.Resolved
         assertEquals("立春", resolved.term.label)
-        assertEquals(0.0, resolved.term.progress01, 1e-9)
+        assertEquals(0.0, resolved.term.progress01.toDouble(), 1e-9)
         assertEquals(0, resolved.term.daysElapsed)
     }
 
@@ -54,7 +54,7 @@ class SolarTermWeatherTest {
         // 红点：冷暖指数排布反转、或冬至未压到 -1.0，数值与大小断言会红。
         val winter = Contract.resolve(2026, 12, 22, 720.0)
         val winterClimate = resolvedClimate(winter)
-        assertEquals(-1.0, winterClimate.warmthIndex, 1e-9)
+        assertEquals(-1.0, winterClimate.warmthIndex.toDouble(), 1e-9)
         val summer = Contract.resolve(2026, 6, 21, 720.0)
         val summerClimate = resolvedClimate(summer)
         assertTrue(winterClimate.warmthIndex < summerClimate.warmthIndex)
@@ -65,7 +65,7 @@ class SolarTermWeatherTest {
         // 红点：夏至未取晴态 / 未压到 +1.0，气象态与冷暖断言会红。
         val outcome = Contract.resolve(2026, 6, 21, 720.0)
         val climate = resolvedClimate(outcome)
-        assertEquals(1.0, climate.warmthIndex, 1e-9)
+        assertEquals(1.0, climate.warmthIndex.toDouble(), 1e-9)
         assertEquals(WeatherKind.CLEAR, climate.kind)
         assertTrue(climate.cloudCover <= 0.30)
     }
@@ -112,7 +112,7 @@ class SolarTermWeatherTest {
         assertTrue(overridden.source.contains("雪"))
         assertTrue(overridden.reason.contains("正文"))
         // 覆盖只改气象档：节气冷暖指数仍沿用夏至基线。
-        assertEquals(1.0, overridden.climate.warmthIndex, 1e-9)
+        assertEquals(1.0, overridden.climate.warmthIndex.toDouble(), 1e-9)
     }
 
     @Test

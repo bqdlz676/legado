@@ -178,8 +178,8 @@ class CardinalAnchorGeometryTest {
         // 红点：剔除条目丢落点经纬，或原因细节不可读。
         val r = asResolved(resolve(camLat = -34.0, camLng = -68.0, fovDegrees = 120.0))
         val west = excludedOf(r, Cardinal.WEST)
-        assertEquals(34.0, west.lat, 1e-9)
-        assertEquals(107.0, west.lng, 1e-9)
+        assertEquals(34.0, west.lat.toDouble(), 1e-9)
+        assertEquals(107.0, west.lng.toDouble(), 1e-9)
         assertTrue(west.detail.isNotBlank())
     }
 

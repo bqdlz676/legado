@@ -195,8 +195,8 @@ class CoverThumbPlannerTest {
         val result = plan(sourceWidth = 1200, sourceHeight = 100)
         assertTrue(result is PoorAspect)
         val poor = result as PoorAspect
-        assertEquals(12.0, poor.sourceRatio, 1e-9)
-        assertEquals(0.75, poor.targetRatio, 1e-9)
+        assertEquals(12.0, poor.sourceRatio.toDouble(), 1e-9)
+        assertEquals(0.75, poor.targetRatio.toDouble(), 1e-9)
         assertTrue(poor.decision.crop.right > poor.decision.crop.left)
         assertTrue(poor.decision.crop.bottom > poor.decision.crop.top)
         assertTrue(poor.reason.contains("相差 >"))

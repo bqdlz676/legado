@@ -77,8 +77,8 @@ class MapLabelLayoutTest {
         assertEquals(LabelAnchorSlot.TOP, out.slot)
         assertEquals(LabelPresentation.ORIGINAL, out.presentation)
         assertTrue(out.rect.inside(400.0, 300.0))
-        assertEquals(200.0, out.anchorX, 1e-9)
-        assertEquals(150.0, out.anchorY, 1e-9)
+        assertEquals(200.0, out.anchorX.toDouble(), 1e-9)
+        assertEquals(150.0, out.anchorY.toDouble(), 1e-9)
     }
 
     /** 两注记同锚点碰撞：先占者 TOP，后来者 TOP 被撞后换位 BOTTOM，两矩形不相交。 */

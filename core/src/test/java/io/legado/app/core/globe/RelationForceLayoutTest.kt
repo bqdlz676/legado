@@ -127,8 +127,8 @@ class RelationForceLayoutTest {
         val rejected = result as RelationLayoutResult.Rejected
         assertEquals(RejectionReason.SINGLE_NODE, rejected.reason)
         val point = rejected.frames.single().points.single()
-        assertEquals(12.5, point.x, 1e-9)
-        assertEquals(-7.25, point.y, 1e-9)
+        assertEquals(12.5, point.x.toDouble(), 1e-9)
+        assertEquals(-7.25, point.y.toDouble(), 1e-9)
     }
 
     @Test

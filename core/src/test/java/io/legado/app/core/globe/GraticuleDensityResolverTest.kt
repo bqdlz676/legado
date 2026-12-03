@@ -107,7 +107,7 @@ class GraticuleDensityResolverTest {
     fun `sky mode grid token tertiary opacity 0_12`() {
         val p = planned(request(sky = true))
         assertEquals(GraticuleDensityResolver.GRID_TOKEN, p.gridToken)
-        assertEquals(0.12, p.gridOpacity, 1e-9)
+        assertEquals(0.12, p.gridOpacity.toDouble(), 1e-9)
         assertTrue(p.skyMode)
     }
 
@@ -115,7 +115,7 @@ class GraticuleDensityResolverTest {
     fun `map mode grid opacity fallback 0_18`() {
         val p = planned(request(sky = false))
         assertEquals(GraticuleDensityResolver.GRID_TOKEN, p.gridToken)
-        assertEquals(0.18, p.gridOpacity, 1e-9)
+        assertEquals(0.18, p.gridOpacity.toDouble(), 1e-9)
         assertFalse(p.skyMode)
     }
 
@@ -123,7 +123,7 @@ class GraticuleDensityResolverTest {
     fun `equator baseline token stoneBlue opacity 0_30`() {
         val p = planned(request())
         assertEquals(GraticuleDensityResolver.EQUATOR_TOKEN, p.equatorToken)
-        assertEquals(0.30, p.equatorOpacity, 1e-9)
+        assertEquals(0.30, p.equatorOpacity.toDouble(), 1e-9)
     }
 
     @Test

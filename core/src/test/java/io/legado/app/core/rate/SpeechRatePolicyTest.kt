@@ -30,8 +30,8 @@ class SpeechRatePolicyTest {
             perCharMs = 300L,
         ))
         assertEquals(2, r.levelIndex)
-        assertEquals(1.0, r.resolvedRate, 1e-9)
-        assertEquals(1.0, r.effectiveRate, 1e-9)
+        assertEquals(1.0, r.resolvedRate.toDouble(), 1e-9)
+        assertEquals(1.0, r.effectiveRate.toDouble(), 1e-9)
         assertEquals(10, r.spokenChars)
         assertEquals(2, r.punctuationCount)
         assertEquals(380L, r.pauseTotalMs)
@@ -49,7 +49,7 @@ class SpeechRatePolicyTest {
             perCharMs = 300L,
         ))
         assertEquals(3, r.levelIndex)
-        assertEquals(1.25, r.resolvedRate, 1e-9)
+        assertEquals(1.25, r.resolvedRate.toDouble(), 1e-9)
         assertTrue(r.snapped)
     }
 
@@ -62,7 +62,7 @@ class SpeechRatePolicyTest {
             perCharMs = 300L,
         ))
         assertEquals(2, r.levelIndex)
-        assertEquals(1.0, r.resolvedRate, 1e-9)
+        assertEquals(1.0, r.resolvedRate.toDouble(), 1e-9)
     }
 
     @Test
@@ -75,7 +75,7 @@ class SpeechRatePolicyTest {
             snapToPreset = false,
         ))
         assertEquals(-1, r.levelIndex)
-        assertEquals(1.37, r.resolvedRate, 1e-9)
+        assertEquals(1.37, r.resolvedRate.toDouble(), 1e-9)
         assertTrue(!r.snapped)
         assertTrue(!r.clamped)
     }
@@ -89,7 +89,7 @@ class SpeechRatePolicyTest {
             perCharMs = 300L,
         ))
         assertEquals(6, r.levelIndex)
-        assertEquals(3.0, r.resolvedRate, 1e-9)
+        assertEquals(3.0, r.resolvedRate.toDouble(), 1e-9)
         assertTrue(r.clamped)
     }
 
@@ -102,7 +102,7 @@ class SpeechRatePolicyTest {
             perCharMs = 300L,
         ))
         assertEquals(0, r.levelIndex)
-        assertEquals(0.5, r.resolvedRate, 1e-9)
+        assertEquals(0.5, r.resolvedRate.toDouble(), 1e-9)
         assertTrue(r.clamped)
     }
 
@@ -212,7 +212,7 @@ class SpeechRatePolicyTest {
             requestedRate = 1.0,
             perCharMs = 300L,
         ))
-        assertEquals(0.85, r.effectiveRate, 1e-9)
+        assertEquals(0.85, r.effectiveRate.toDouble(), 1e-9)
         assertEquals(5, r.spokenChars)
         assertEquals(1765L, r.estimatedMs)
     }
@@ -226,7 +226,7 @@ class SpeechRatePolicyTest {
             requestedRate = 1.0,
             perCharMs = 300L,
         ))
-        assertEquals(0.95, r.effectiveRate, 1e-9)
+        assertEquals(0.95, r.effectiveRate.toDouble(), 1e-9)
         assertEquals(1579L, r.estimatedMs)
     }
 
@@ -273,7 +273,7 @@ class SpeechRatePolicyTest {
             levels = listOf(1.5, 0.5, 1.0),
         ))
         assertEquals(1, r.levelIndex)
-        assertEquals(1.0, r.resolvedRate, 1e-9)
+        assertEquals(1.0, r.resolvedRate.toDouble(), 1e-9)
     }
 
     @Test
@@ -286,7 +286,7 @@ class SpeechRatePolicyTest {
             snapToPreset = false,
         ))
         assertEquals(-1, r.levelIndex)
-        assertEquals(3.0, r.resolvedRate, 1e-9)
+        assertEquals(3.0, r.resolvedRate.toDouble(), 1e-9)
         assertTrue(!r.snapped)
         assertTrue(r.clamped)
     }

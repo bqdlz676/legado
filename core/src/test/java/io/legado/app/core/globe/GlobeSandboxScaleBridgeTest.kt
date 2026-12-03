@@ -38,20 +38,20 @@ class GlobeSandboxScaleBridgeTest {
     @Test
     fun `plane center maps to equator prime meridian`() {
         val g = GlobeSandboxScaleBridge.planeToSphere(150.0, 150.0)
-        assertEquals(0.0, g.lat, 1e-9)
-        assertEquals(0.0, g.lng, 1e-9)
+        assertEquals(0.0, g.lat.toDouble(), 1e-9)
+        assertEquals(0.0, g.lng.toDouble(), 1e-9)
     }
 
     @Test
     fun `plane top edge maps to north pole`() {
         val g = GlobeSandboxScaleBridge.planeToSphere(150.0, 0.0)
-        assertEquals(90.0, g.lat, 1e-9)
+        assertEquals(90.0, g.lat.toDouble(), 1e-9)
     }
 
     @Test
     fun `plane right edge maps to 180 longitude`() {
         val g = GlobeSandboxScaleBridge.planeToSphere(300.0, 150.0)
-        assertEquals(180.0, g.lng, 1e-9)
+        assertEquals(180.0, g.lng.toDouble(), 1e-9)
     }
 
     @Test
@@ -178,7 +178,7 @@ class GlobeSandboxScaleBridgeTest {
         val sphere = SpherePoint(-30.0, -36.0)
         val r = resolved(resolve(plane = plane, sphere = sphere))
         assertTrue(r.paired)
-        assertEquals(0.0, r.residualDeg, 1e-9)
+        assertEquals(0.0, r.residualDeg.toDouble(), 1e-9)
         assertTrue(r.converged)
     }
 
@@ -188,7 +188,7 @@ class GlobeSandboxScaleBridgeTest {
         val sphere = SpherePoint(30.0, 0.0)
         val r = resolved(resolve(plane = plane, sphere = sphere))
         assertTrue(r.paired)
-        assertEquals(30.0, r.residualDeg, 1e-9)
+        assertEquals(30.0, r.residualDeg.toDouble(), 1e-9)
         assertFalse(r.converged)
     }
 
@@ -283,7 +283,7 @@ class GlobeSandboxScaleBridgeTest {
         assertTrue(r is ScaleBridgeResult.OutOfRange)
         val oob = r as ScaleBridgeResult.OutOfRange
         assertEquals(OutOfRangeReason.LAT_OUT_OF_RANGE, oob.reason)
-        assertEquals(90.0, oob.clampedLat, 1e-9)
+        assertEquals(90.0, oob.clampedLat.toDouble(), 1e-9)
     }
 
     @Test
@@ -292,7 +292,7 @@ class GlobeSandboxScaleBridgeTest {
         assertTrue(r is ScaleBridgeResult.OutOfRange)
         val oob = r as ScaleBridgeResult.OutOfRange
         assertEquals(OutOfRangeReason.LNG_OUT_OF_RANGE, oob.reason)
-        assertEquals(40.0, oob.wrappedLng, 1e-9)
+        assertEquals(40.0, oob.wrappedLng.toDouble(), 1e-9)
     }
 
     @Test
@@ -311,7 +311,7 @@ class GlobeSandboxScaleBridgeTest {
     fun `north pole point marks polar and ignores longitude`() {
         val r = resolved(resolve(sphere = SpherePoint(90.0, 45.0)))
         assertTrue(r.polar)
-        assertEquals(90.0, r.center.lat, 1e-9)
+        assertEquals(90.0, r.center.lat.toDouble(), 1e-9)
     }
 
     @Test
@@ -324,7 +324,7 @@ class GlobeSandboxScaleBridgeTest {
     @Test
     fun `camera suggestion carries unit direction and ratio`() {
         val r = resolved(resolve(sphere = SpherePoint(30.0, -36.0), zoom = 2.0))
-        assertEquals(1.0, r.camera.direction.length, 1e-9)
+        assertEquals(1.0, r.camera.direction.length.toDouble(), 1e-9)
         assertEquals(GlobeSandboxScaleBridge.zoomToRatio(2.0), r.camera.distanceRatio, 1e-9)
     }
 

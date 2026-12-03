@@ -44,15 +44,15 @@ class TerritoryLayerContractTest {
     fun `single faction area equals shoelace value`() {
         val layer = asLayered(TerritoryLayerContract.resolve(
             listOf(square("a", 0.0, 0.0, 10.0, 10.0)), 5, identityProjector)).layers.single()
-        assertEquals(100.0, layer.area, 1e-9)
+        assertEquals(100.0, layer.area.toDouble(), 1e-9)
     }
 
     @Test
     fun `centroid falls at polygon center`() {
         val layer = asLayered(TerritoryLayerContract.resolve(
             listOf(square("a", 0.0, 0.0, 10.0, 10.0)), 5, identityProjector)).layers.single()
-        assertEquals(5.0, layer.centroid.x, 1e-9)
-        assertEquals(5.0, layer.centroid.y, 1e-9)
+        assertEquals(5.0, layer.centroid.x.toDouble(), 1e-9)
+        assertEquals(5.0, layer.centroid.y.toDouble(), 1e-9)
     }
 
     @Test

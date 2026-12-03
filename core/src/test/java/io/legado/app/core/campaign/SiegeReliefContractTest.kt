@@ -97,9 +97,9 @@ class SiegeReliefContractTest {
         )
         assertTrue("缺口兵力达标应给出建议", outcome is SiegeReliefContract.SiegeOutcome.Advised)
         val advised = outcome as SiegeReliefContract.SiegeOutcome.Advised
-        assertEquals(50.0, advised.allocation.recommendedGarrison, 1e-9)
-        assertEquals(30.0, advised.allocation.minimumGarrison, 1e-9)
-        assertEquals(140.0, advised.allocation.assaultStrength, 1e-9)
+        assertEquals(50.0, advised.allocation.recommendedGarrison.toDouble(), 1e-9)
+        assertEquals(30.0, advised.allocation.minimumGarrison.toDouble(), 1e-9)
+        assertEquals(140.0, advised.allocation.assaultStrength.toDouble(), 1e-9)
     }
 
     @Test

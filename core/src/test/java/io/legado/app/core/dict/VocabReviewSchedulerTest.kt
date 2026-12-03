@@ -57,7 +57,7 @@ class VocabReviewSchedulerTest {
             ),
         )
         assertEquals(1, plan.newIntervalDays)
-        assertEquals(2.5, plan.newEaseFactor, 1e-9)
+        assertEquals(2.5, plan.newEaseFactor.toDouble(), 1e-9)
         assertEquals(NOW + DAY, plan.dueAt)
         assertEquals(1, plan.newReviewCount)
         assertFalse(plan.graduated)
@@ -82,7 +82,7 @@ class VocabReviewSchedulerTest {
         val plan = scheduled(
             VocabReviewScheduler.planReview(entry(intervalDays = 6, reviewCount = 2), quality = 5, now = NOW),
         )
-        assertEquals(2.6, plan.newEaseFactor, 1e-9)
+        assertEquals(2.6, plan.newEaseFactor.toDouble(), 1e-9)
         assertEquals(16, plan.newIntervalDays)
         assertFalse(plan.relapsed)
     }
@@ -94,7 +94,7 @@ class VocabReviewSchedulerTest {
             VocabReviewScheduler.planReview(entry(intervalDays = 6, reviewCount = 2), quality = 3, now = NOW),
         )
         assertEquals(6, plan.newIntervalDays)
-        assertEquals(2.36, plan.newEaseFactor, 1e-9)
+        assertEquals(2.36, plan.newEaseFactor.toDouble(), 1e-9)
         assertEquals(3, plan.newReviewCount)
         assertEquals(ReviewStatus.REVIEWING, plan.status)
     }
@@ -123,7 +123,7 @@ class VocabReviewSchedulerTest {
         assertEquals(1, plan.newIntervalDays)
         assertEquals(0, plan.newReviewCount)
         assertTrue(plan.relapsed)
-        assertEquals(1.7, plan.newEaseFactor, 1e-9)
+        assertEquals(1.7, plan.newEaseFactor.toDouble(), 1e-9)
     }
 
     // ---- 单条结算：边界态 ----
@@ -253,7 +253,7 @@ class VocabReviewSchedulerTest {
         val b = entry(id = "fresh", lastReviewedAt = NOW - 5 * DAY, reviewCount = 0)
         val queue = ready(VocabReviewScheduler.dueQueue(listOf(b, a), now = NOW))
         assertEquals(listOf("older", "fresh"), queue.items.map { it.entry.id })
-        assertEquals(40.0, queue.items.first().weight, 1e-9)
+        assertEquals(40.0, queue.items.first().weight.toDouble(), 1e-9)
     }
 
     /** 权重与锚点时刻并列时按 id 字典序稳排；改坏 tiebreak 会红。 */

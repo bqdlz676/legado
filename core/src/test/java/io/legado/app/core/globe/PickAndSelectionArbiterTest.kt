@@ -353,8 +353,8 @@ class PickAndSelectionArbiterTest {
     @Test
     fun `拾取半径常量与切片口径一致`() {
         assertEquals(0.05, PICK_RADIUS_NORM, 1e-12)
-        assertEquals(4.0, PickAndSelectionArbiter.NEEDLE_LENGTH_UNITS, 1e-12)
-        assertEquals(12.0, PickAndSelectionArbiter.PILLAR_CAPITAL_UNITS, 1e-12)
-        assertEquals(6.0, PickAndSelectionArbiter.PILLAR_COMMANDERY_UNITS, 1e-12)
+        assertEquals(4.0, PickAndSelectionArbiter.NEEDLE_LENGTH_UNITS.toDouble(), 1e-12)
+        assertEquals(12.0, PickAndSelectionArbiter.PILLAR_CAPITAL_UNITS.toDouble(), 1e-12)
+        assertEquals(6.0, PickAndSelectionArbiter.PILLAR_COMMANDERY_UNITS.toDouble(), 1e-12)
     }
 }

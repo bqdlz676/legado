@@ -1,5 +1,6 @@
 package io.legado.app.core.voice
 
+import io.legado.app.core.voice.SpeechResumeResolver.resolve
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

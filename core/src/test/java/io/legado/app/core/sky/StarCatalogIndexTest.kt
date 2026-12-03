@@ -81,9 +81,9 @@ class StarCatalogIndexTest {
         )
         val result = asHit(index.query(100.0, 20.0, 30.0, 11.5))
         assertEquals(listOf("a", "b", "c"), result.entries.map { it.id })
-        assertEquals(1.0, result.entries[0].magnitude, 1e-9)
-        assertEquals(1.0, result.entries[1].magnitude, 1e-9)
-        assertEquals(3.0, result.entries[2].magnitude, 1e-9)
+        assertEquals(1.0, result.entries[0].magnitude.toDouble(), 1e-9)
+        assertEquals(1.0, result.entries[1].magnitude.toDouble(), 1e-9)
+        assertEquals(3.0, result.entries[2].magnitude.toDouble(), 1e-9)
     }
     /** 星等上限裁剪：暗于 magLimit 的星不进结果。 */
     @Test
@@ -149,7 +149,7 @@ class StarCatalogIndexTest {
         assertFalse(check.sampled)
         assertEquals(0, check.missingRows)
         assertEquals(2, check.loadedBuiltinRows)
-        assertEquals(6.5, check.expectedCeiling, 1e-9)
+        assertEquals(6.5, check.expectedCeiling.toDouble(), 1e-9)
     }
     /** 全量自校验：装载少于全量口径 → 判抽样、带回缺失条数，不许当全量正常。 */
     @Test
@@ -185,7 +185,7 @@ class StarCatalogIndexTest {
         assertEquals(1, built.index.totalCount)
         assertEquals(listOf("dup"), built.duplicateIds)
         val result = asHit(built.index.query(100.0, 20.0, 30.0, 11.5))
-        assertEquals(1.0, result.entries.first().magnitude, 1e-9)
+        assertEquals(1.0, result.entries.first().magnitude.toDouble(), 1e-9)
     }
     /** 赤经负值折回：-10° 折到 350°，近 355° 窗口仍能命中。 */
     @Test

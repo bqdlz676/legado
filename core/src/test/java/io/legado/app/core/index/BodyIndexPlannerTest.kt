@@ -244,7 +244,7 @@ class BodyIndexPlannerTest {
         assertEquals(2, plan.newShards.size)
         assertEquals(setOf("ch0-s0", "ch1-s0"), plan.invalidatedShardIds)
         assertTrue(plan.survivingShardIds.isEmpty())
-        assertEquals(1.0, plan.modifiedRatio, 1e-9)
+        assertEquals(1.0, plan.modifiedRatio.toDouble(), 1e-9)
     }
 
     @Test
@@ -255,7 +255,7 @@ class BodyIndexPlannerTest {
             BodyIndexPlanner.plan(chapters, 4096, snap, changes(modified = setOf(0, 1, 2))),
         )
         assertFalse(plan.rebuildRecommended)
-        assertEquals(0.30, plan.modifiedRatio, 1e-9)
+        assertEquals(0.30, plan.modifiedRatio.toDouble(), 1e-9)
     }
 
     @Test

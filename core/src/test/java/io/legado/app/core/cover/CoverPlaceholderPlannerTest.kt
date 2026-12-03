@@ -66,7 +66,7 @@ class CoverPlaceholderPlannerTest {
         val result = decided(plan("《史》"))
         assertEquals("史", result.glyph)
         assertEquals(SizeTier.SINGLE_LARGE, result.sizeTier)
-        assertEquals(0.18, result.marginFraction, 1e-9)
+        assertEquals(0.18, result.marginFraction.toDouble(), 1e-9)
     }
 
     /** 直角引号包裹同样剥除；归一不残留引号字符。 */

@@ -56,7 +56,7 @@ class PinchZoomResolverTest {
     fun `zoom in grows factor above one and snaps to large tier`() {
         // 放大系数：当前距离 300 / 初始 200 = 1.5，系数 1.5，落在大读档吸附。
         val r = resolved(resolve(currentSpan = 300.0))
-        assertEquals(1.5, r.factor, 1e-9)
+        assertEquals(1.5, r.factor.toDouble(), 1e-9)
         assertEquals(PinchZoomResolver.ZoomLevel.LARGE, r.level)
         assertEquals(PinchZoomResolver.TierDecision.SNAP_NEAREST, r.decision)
     }
@@ -65,7 +65,7 @@ class PinchZoomResolverTest {
     fun `zoom out below one clamps factor to lower bound`() {
         // 缩小系数：150 / 200 = 0.75，低于下限 1.0，钳到 1.0 并留下限钳位痕。
         val r = resolved(resolve(currentSpan = 150.0))
-        assertEquals(1.0, r.factor, 1e-9)
+        assertEquals(1.0, r.factor.toDouble(), 1e-9)
         assertTrue(r.notes.any { it.contains("下限钳位") })
     }
 
@@ -73,7 +73,7 @@ class PinchZoomResolverTest {
     fun `factor above upper bound clamps to max three`() {
         // 上限钳位：800 / 200 = 4.0，高于上限 3.0，钳到 3.0 并留上限钳位痕。
         val r = resolved(resolve(currentSpan = 800.0))
-        assertEquals(3.0, r.factor, 1e-9)
+        assertEquals(3.0, r.factor.toDouble(), 1e-9)
         assertTrue(r.notes.any { it.contains("上限钳位") })
     }
 
@@ -81,7 +81,7 @@ class PinchZoomResolverTest {
     fun `factor far below one clamps to standard one`() {
         // 下限钳位：50 / 200 = 0.25，钳到标准档系数 1.0。
         val r = resolved(resolve(currentSpan = 50.0))
-        assertEquals(1.0, r.factor, 1e-9)
+        assertEquals(1.0, r.factor.toDouble(), 1e-9)
         assertEquals(PinchZoomResolver.ZoomLevel.STANDARD, r.level)
     }
 
@@ -89,7 +89,7 @@ class PinchZoomResolverTest {
     fun `factor close to tier snaps within tolerance`() {
         // 吸附跳档：255 / 200 = 1.275，距近读档 1.25 差 0.025 < 0.12，吸附近读档。
         val r = resolved(resolve(currentSpan = 255.0))
-        assertEquals(1.275, r.factor, 1e-9)
+        assertEquals(1.275, r.factor.toDouble(), 1e-9)
         assertEquals(PinchZoomResolver.ZoomLevel.CLOSE, r.level)
         assertEquals(PinchZoomResolver.TierDecision.SNAP_NEAREST, r.decision)
         assertTrue(r.notes.any { it.contains("档位吸附") })
@@ -101,7 +101,7 @@ class PinchZoomResolverTest {
         val r = resolved(
             resolve(currentSpan = 340.0, currentTier = 1.5)
         )
-        assertEquals(1.7, r.factor, 1e-9)
+        assertEquals(1.7, r.factor.toDouble(), 1e-9)
         assertEquals(PinchZoomResolver.ZoomLevel.LARGE, r.level)
         assertEquals(PinchZoomResolver.TierDecision.REBOUND_CURRENT, r.decision)
         assertTrue(r.notes.any { it.contains("回弹保持") })
@@ -114,8 +114,8 @@ class PinchZoomResolverTest {
         val r = resolved(
             resolve(currentSpan = 300.0, focusX = 100.0, oldOffsetX = 0.0)
         )
-        assertEquals(-50.0, r.offsetX, 1e-9)
-        assertEquals(-50.0, r.offsetY, 1e-9)
+        assertEquals(-50.0, r.offsetX.toDouble(), 1e-9)
+        assertEquals(-50.0, r.offsetY.toDouble(), 1e-9)
     }
 
     @Test
@@ -130,7 +130,7 @@ class PinchZoomResolverTest {
                 oldFactor = 1.0,
             )
         )
-        assertEquals(-2600.0, r.offsetX, 1e-9)
+        assertEquals(-2600.0, r.offsetX.toDouble(), 1e-9)
         assertTrue(r.notes.any { it.contains("边界钳位") })
     }
 
@@ -178,9 +178,9 @@ class PinchZoomResolverTest {
         val r = resolve(contentWidth = 300.0, contentHeight = 300.0)
         assertTrue(r is PinchZoomResult.NoZoomNeeded)
         val noZoom = r as PinchZoomResult.NoZoomNeeded
-        assertEquals(1.0, noZoom.factor, 1e-9)
-        assertEquals(0.0, noZoom.offsetX, 1e-9)
-        assertEquals(0.0, noZoom.offsetY, 1e-9)
+        assertEquals(1.0, noZoom.factor.toDouble(), 1e-9)
+        assertEquals(0.0, noZoom.offsetX.toDouble(), 1e-9)
+        assertEquals(0.0, noZoom.offsetY.toDouble(), 1e-9)
     }
 
     @Test

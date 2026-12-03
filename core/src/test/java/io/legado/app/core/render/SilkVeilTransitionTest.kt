@@ -64,16 +64,16 @@ class SilkVeilTransitionTest {
         assertEquals(hold, curve.segments[1])
         assertEquals(exit, curve.segments[2])
 
-        assertEquals(0.0, enter.startProgress, 1e-12)
+        assertEquals(0.0, enter.startProgress.toDouble(), 1e-12)
         assertEquals(1.0 / 3.0, hold.startProgress, 1e-12)
         assertEquals(2.0 / 3.0, exit.startProgress, 1e-12)
-        assertEquals(1.0, exit.endProgress, 1e-12)
-        assertEquals(0.08, enter.cp1.x, 1e-12); assertEquals(0.28, enter.cp1.y, 1e-12)
-        assertEquals(0.20, enter.cp2.x, 1e-12); assertEquals(0.72, enter.cp2.y, 1e-12)
-        assertEquals(0.40, hold.cp1.x, 1e-12); assertEquals(0.86, hold.cp1.y, 1e-12)
-        assertEquals(0.60, hold.cp2.x, 1e-12); assertEquals(0.94, hold.cp2.y, 1e-12)
-        assertEquals(0.78, exit.cp1.x, 1e-12); assertEquals(0.58, exit.cp1.y, 1e-12)
-        assertEquals(0.92, exit.cp2.x, 1e-12); assertEquals(0.12, exit.cp2.y, 1e-12)
+        assertEquals(1.0, exit.endProgress.toDouble(), 1e-12)
+        assertEquals(0.08, enter.cp1.x.toDouble(), 1e-12); assertEquals(0.28, enter.cp1.y.toDouble(), 1e-12)
+        assertEquals(0.20, enter.cp2.x.toDouble(), 1e-12); assertEquals(0.72, enter.cp2.y.toDouble(), 1e-12)
+        assertEquals(0.40, hold.cp1.x.toDouble(), 1e-12); assertEquals(0.86, hold.cp1.y.toDouble(), 1e-12)
+        assertEquals(0.60, hold.cp2.x.toDouble(), 1e-12); assertEquals(0.94, hold.cp2.y.toDouble(), 1e-12)
+        assertEquals(0.78, exit.cp1.x.toDouble(), 1e-12); assertEquals(0.58, exit.cp1.y.toDouble(), 1e-12)
+        assertEquals(0.92, exit.cp2.x.toDouble(), 1e-12); assertEquals(0.12, exit.cp2.y.toDouble(), 1e-12)
     }
 
     @Test
@@ -118,7 +118,7 @@ class SilkVeilTransitionTest {
     fun brightContent_notThickenedBeyondBase() {
         // 全亮底层暗度为 0：不透明度与峰值浓度取基准，不叠加暗内容增益。
         val bright = requirePlanned(plan(contentBrightness = 1.0, baseOpacity = 0.5))
-        assertEquals(0.5, bright.veil.veilOpacity, 1e-12)
+        assertEquals(0.5, bright.veil.veilOpacity.toDouble(), 1e-12)
         assertEquals(SilkVeilTransitionContract.Contract.BASE_PEAK_CONCENTRATION,
             bright.veil.peakConcentration, 1e-12)
     }
@@ -144,7 +144,7 @@ class SilkVeilTransitionTest {
         // 窗口起点 0、终点对齐时长；起 / 中 / 止拦截，窗口外放行。
         val planned = requirePlanned(plan(contentLength = 3000, durationHintMs = 300.0))
         val window = planned.veil.blockWindow
-        assertEquals(0.0, window.blockStartMs, 1e-12)
+        assertEquals(0.0, window.blockStartMs.toDouble(), 1e-12)
         assertEquals(planned.durationMs, window.blockEndMs, 1e-12)
         assertTrue("开场时刻应拦截", SilkVeilTransitionContract.Contract.isBlockedAt(planned.veil, 0.0))
         assertTrue("中段时刻应拦截",
@@ -159,7 +159,7 @@ class SilkVeilTransitionTest {
     fun zeroDuration_shortCircuited() {
         // 时长诉求为 0：无法构成轨迹，落 ShortCircuited，不进 Planned。
         val short = requireShortCircuited(plan(durationHintMs = 0.0))
-        assertEquals(0.0, short.veil.blockWindow.blockEndMs, 1e-12)
+        assertEquals(0.0, short.veil.blockWindow.blockEndMs.toDouble(), 1e-12)
     }
 
     @Test
@@ -196,7 +196,7 @@ class SilkVeilTransitionTest {
     fun opacityOutOfRange_rejectedAsDegradedAndClamped() {
         // 不透明度越界：超出 [0,1] 夹回上界并落 Degraded，不静默截断通过。
         val degraded = requireDegraded(plan(baseOpacity = 1.5))
-        assertEquals(1.0, degraded.veil.veilOpacity, 1e-12)
+        assertEquals(1.0, degraded.veil.veilOpacity.toDouble(), 1e-12)
         assertTrue("理由应写明不透明度越界", degraded.reason.contains("不透明度越界"))
     }
 

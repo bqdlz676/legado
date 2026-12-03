@@ -136,7 +136,7 @@ class PlanetLayerStackArbiterTest {
     fun factionOwnOpacity_is012() {
         val layer = adjudicate(input(faction = TerritoryFaction.OWN)).layers
             .first { it.id == PlanetLayerId.TERRITORY }
-        assertEquals(0.12, layer.opacity, 1e-9)
+        assertEquals(0.12, layer.opacity.toDouble(), 1e-9)
     }
 
     /** 敌方势力面不透明度 0.10（切片-20:64）。 */
@@ -144,7 +144,7 @@ class PlanetLayerStackArbiterTest {
     fun factionEnemyOpacity_is010() {
         val layer = adjudicate(input(faction = TerritoryFaction.ENEMY)).layers
             .first { it.id == PlanetLayerId.TERRITORY }
-        assertEquals(0.10, layer.opacity, 1e-9)
+        assertEquals(0.10, layer.opacity.toDouble(), 1e-9)
     }
 
     /** 盟友势力面不透明度 0.08（切片-20:64）。 */
@@ -152,7 +152,7 @@ class PlanetLayerStackArbiterTest {
     fun factionAllyOpacity_is008() {
         val layer = adjudicate(input(faction = TerritoryFaction.ALLY)).layers
             .first { it.id == PlanetLayerId.TERRITORY }
-        assertEquals(0.08, layer.opacity, 1e-9)
+        assertEquals(0.08, layer.opacity.toDouble(), 1e-9)
     }
 
     /** 势力面开启且有交界边段：渐变存在。 */

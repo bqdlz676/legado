@@ -55,7 +55,7 @@ class JieqiSolverTest {
         val s = resolved(1770408120000)
         assertEquals(0, s.termIndex)
         assertEquals("立春", s.termName)
-        assertEquals(315.0, s.anchorLongitudeDeg, 1e-9)
+        assertEquals(315.0, s.anchorLongitudeDeg.toDouble(), 1e-9)
         assertEquals("东风解冻", s.houFirst)
         assertTrue(s.houKey.endsWith("00"))
     }
@@ -66,7 +66,7 @@ class JieqiSolverTest {
         val s = resolved(1774277160000)
         assertEquals(3, s.termIndex)
         assertEquals("春分", s.termName)
-        assertEquals(0.0, s.anchorLongitudeDeg, 1e-9)
+        assertEquals(0.0, s.anchorLongitudeDeg.toDouble(), 1e-9)
         assertEquals("玄鸟至", s.houFirst)
     }
 
@@ -75,7 +75,7 @@ class JieqiSolverTest {
         val s = resolved(1782289500000)
         assertEquals(9, s.termIndex)
         assertEquals("夏至", s.termName)
-        assertEquals(90.0, s.anchorLongitudeDeg, 1e-9)
+        assertEquals(90.0, s.anchorLongitudeDeg.toDouble(), 1e-9)
         assertEquals("鹿角解", s.houFirst)
     }
 
@@ -84,7 +84,7 @@ class JieqiSolverTest {
         val s = resolved(1790381100000)
         assertEquals(15, s.termIndex)
         assertEquals("秋分", s.termName)
-        assertEquals(180.0, s.anchorLongitudeDeg, 1e-9)
+        assertEquals(180.0, s.anchorLongitudeDeg.toDouble(), 1e-9)
         assertEquals("雷始收声", s.houFirst)
     }
 
@@ -93,7 +93,7 @@ class JieqiSolverTest {
         val s = resolved(1798145400000)
         assertEquals(21, s.termIndex)
         assertEquals("冬至", s.termName)
-        assertEquals(270.0, s.anchorLongitudeDeg, 1e-9)
+        assertEquals(270.0, s.anchorLongitudeDeg.toDouble(), 1e-9)
         assertEquals("蚯蚓结", s.houFirst)
     }
 
@@ -105,11 +105,11 @@ class JieqiSolverTest {
             val expected = ((315.0 + 15.0 * entry.index) % 360.0)
             assertEquals(expected, entry.anchorLongitudeDeg, 1e-9)
         }
-        assertEquals(315.0, Contract.TERMS[0].anchorLongitudeDeg, 1e-9)
-        assertEquals(0.0, Contract.TERMS[3].anchorLongitudeDeg, 1e-9)
-        assertEquals(90.0, Contract.TERMS[9].anchorLongitudeDeg, 1e-9)
-        assertEquals(180.0, Contract.TERMS[15].anchorLongitudeDeg, 1e-9)
-        assertEquals(270.0, Contract.TERMS[21].anchorLongitudeDeg, 1e-9)
+        assertEquals(315.0, Contract.TERMS[0].anchorLongitudeDeg.toDouble(), 1e-9)
+        assertEquals(0.0, Contract.TERMS[3].anchorLongitudeDeg.toDouble(), 1e-9)
+        assertEquals(90.0, Contract.TERMS[9].anchorLongitudeDeg.toDouble(), 1e-9)
+        assertEquals(180.0, Contract.TERMS[15].anchorLongitudeDeg.toDouble(), 1e-9)
+        assertEquals(270.0, Contract.TERMS[21].anchorLongitudeDeg.toDouble(), 1e-9)
     }
 
     @Test

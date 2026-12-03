@@ -52,8 +52,8 @@ class MapScaleCompassTest {
         val result = asPlaced(MapScaleCompass.mark(request()))
 
         assertEquals(MapFacing.NORTH_UP, result.compass.facing)
-        assertEquals(0.0, result.compass.needleAngleDeg, 1e-9)
-        assertEquals(0.0, result.compass.includedAngleDeg, 1e-9)
+        assertEquals(0.0, result.compass.needleAngleDeg.toDouble(), 1e-9)
+        assertEquals(0.0, result.compass.includedAngleDeg.toDouble(), 1e-9)
         assertEquals(Corner.TOP_RIGHT, result.compass.corner)
     }
 
@@ -62,8 +62,8 @@ class MapScaleCompassTest {
         val result = asPlaced(MapScaleCompass.mark(request(bearing = 180.0)))
 
         assertEquals(MapFacing.SOUTH_UP, result.compass.facing)
-        assertEquals(180.0, result.compass.needleAngleDeg, 1e-9)
-        assertEquals(180.0, result.compass.includedAngleDeg, 1e-9)
+        assertEquals(180.0, result.compass.needleAngleDeg.toDouble(), 1e-9)
+        assertEquals(180.0, result.compass.includedAngleDeg.toDouble(), 1e-9)
     }
 
     @Test
@@ -71,8 +71,8 @@ class MapScaleCompassTest {
         val result = asPlaced(MapScaleCompass.mark(request(bearing = 45.0)))
 
         assertEquals(MapFacing.SKEWED, result.compass.facing)
-        assertEquals(45.0, result.compass.includedAngleDeg, 1e-9)
-        assertEquals(315.0, result.compass.needleAngleDeg, 1e-9)
+        assertEquals(45.0, result.compass.includedAngleDeg.toDouble(), 1e-9)
+        assertEquals(315.0, result.compass.needleAngleDeg.toDouble(), 1e-9)
     }
 
     @Test
@@ -80,8 +80,8 @@ class MapScaleCompassTest {
         val result = asPlaced(MapScaleCompass.mark(request(bearing = 90.0)))
 
         assertEquals(MapFacing.EAST_UP, result.compass.facing)
-        assertEquals(270.0, result.compass.needleAngleDeg, 1e-9)
-        assertEquals(90.0, result.compass.includedAngleDeg, 1e-9)
+        assertEquals(270.0, result.compass.needleAngleDeg.toDouble(), 1e-9)
+        assertEquals(90.0, result.compass.includedAngleDeg.toDouble(), 1e-9)
     }
 
     @Test
@@ -109,9 +109,9 @@ class MapScaleCompassTest {
         // spanKm=10, widthPx=1000 → 10 m/px；目标 90px → 900 m，向上取整到 1000 m。
         val result = asPlaced(MapScaleCompass.mark(request()))
 
-        assertEquals(10.0, result.scale.metersPerPx, 1e-9)
-        assertEquals(1000.0, result.scale.groundMeters, 1e-9)
-        assertEquals(100.0, result.scale.barPx, 1e-9)
+        assertEquals(10.0, result.scale.metersPerPx.toDouble(), 1e-9)
+        assertEquals(1000.0, result.scale.groundMeters.toDouble(), 1e-9)
+        assertEquals(100.0, result.scale.barPx.toDouble(), 1e-9)
         assertEquals(1, result.scale.step.mantissa)
         assertEquals(3, result.scale.step.exponent)
         assertTrue(result.scale.barPx in ScaleConfig.Default.minBarPx..ScaleConfig.Default.maxBarPx)
@@ -124,7 +124,7 @@ class MapScaleCompassTest {
 
         assertEquals(5, result.scale.step.mantissa)
         assertEquals(2, result.scale.step.exponent)
-        assertEquals(500.0, result.scale.groundMeters, 1e-9)
+        assertEquals(500.0, result.scale.groundMeters.toDouble(), 1e-9)
         assertTrue(result.scale.step.mantissa in setOf(1, 2, 5))
     }
 
@@ -160,7 +160,7 @@ class MapScaleCompassTest {
 
         val result = asPlaced(MapScaleCompass.mark(request(previousStep = prev)))
 
-        assertEquals(1000.0, result.scale.groundMeters, 1e-9)
+        assertEquals(1000.0, result.scale.groundMeters.toDouble(), 1e-9)
         assertEquals(prev, result.scale.step)
     }
 

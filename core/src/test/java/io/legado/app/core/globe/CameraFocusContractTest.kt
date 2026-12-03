@@ -105,8 +105,8 @@ class CameraFocusContractTest {
         )
         val anchor = focused(result).path.anchor
 
-        assertEquals(25.0, anchor.latDelta, 1e-9)
-        assertEquals(30.0, anchor.lngDelta, 1e-9)
+        assertEquals(25.0, anchor.latDelta.toDouble(), 1e-9)
+        assertEquals(30.0, anchor.lngDelta.toDouble(), 1e-9)
     }
 
     @Test
@@ -153,7 +153,7 @@ class CameraFocusContractTest {
         val clamped = result as? FocusPlanResult.Clamped
         assertNotNull("应 Clamped，实得 $result", clamped)
         assertEquals(2.0, clamped!!.minSpanDeg, 1e-9)
-        assertEquals(2.0, clamped.path.endSpanDeg, 1e-9)
+        assertEquals(2.0, clamped.path.endSpanDeg.toDouble(), 1e-9)
         assertEquals(ClampReason.TARGET_BELOW_MIN_SPAN, clamped.reason)
     }
 
@@ -184,7 +184,7 @@ class CameraFocusContractTest {
             request(),
         )
         val anchor = focused(result).path.anchor
-        assertEquals(20.0, anchor.lngDelta, 1e-9)
+        assertEquals(20.0, anchor.lngDelta.toDouble(), 1e-9)
     }
 
     @Test

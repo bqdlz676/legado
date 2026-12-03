@@ -161,7 +161,7 @@ class MeteorShowerPlannerTest {
         assertTrue(m.totalLifeMs >= MeteorShowerPlanner.LIFE_MIN_MS)
         assertTrue(m.totalLifeMs <= MeteorShowerPlanner.LIFE_MAX_MS)
         assertEquals(m.totalLifeMs, m.remainingLifeMs)
-        assertEquals(0.0, m.progress, 1e-9)
+        assertEquals(0.0, m.progress.toDouble(), 1e-9)
     }
 
     /** 残留推进：剩余寿命扣减帧间隔，进度落到 (0,1)，列表顺序保持残留在前。 */

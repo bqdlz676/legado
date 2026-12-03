@@ -41,8 +41,8 @@ class RoutePolylineTest {
 
         assertEquals(2, result.polyline.points.size)
         assertTrue(result.polyline.corners.isEmpty())
-        assertEquals(0.0, result.polyline.points.first().x, 1e-9)
-        assertEquals(100.0, result.polyline.points.last().x, 1e-9)
+        assertEquals(0.0, result.polyline.points.first().x.toDouble(), 1e-9)
+        assertEquals(100.0, result.polyline.points.last().x.toDouble(), 1e-9)
     }
 
     @Test
@@ -104,7 +104,7 @@ class RoutePolylineTest {
         assertTrue(left.free)
         assertEquals(1, left.tier)
         // 水平路线切向 (1,0)，左法向 (0,1)：左侧候选位 x 居中、y 为正。
-        assertEquals(50.0, left.anchor.x, 1e-9)
+        assertEquals(50.0, left.anchor.x.toDouble(), 1e-9)
         assertTrue(left.anchor.y > 0.0)
     }
 
@@ -136,7 +136,7 @@ class RoutePolylineTest {
         val left = result.labels.single { it.side == LabelSide.LEFT }
         assertTrue(left.free)
         assertEquals(2, left.tier)
-        assertEquals(28.0, left.anchor.y, 1e-9)
+        assertEquals(28.0, left.anchor.y.toDouble(), 1e-9)
         val right = result.labels.single { it.side == LabelSide.RIGHT }
         assertTrue(right.free)
         assertEquals(1, right.tier)
@@ -156,10 +156,10 @@ class RoutePolylineTest {
 
         assertEquals(1, offset.shift.band)
         // 水平路线法向为 (0,1)，第 1 带落在左侧：平移向量 y 为正、x 为 0。
-        assertEquals(0.0, offset.shift.offsetX, 1e-9)
+        assertEquals(0.0, offset.shift.offsetX.toDouble(), 1e-9)
         assertTrue(offset.shift.offsetY > 0.0)
-        assertEquals(10.0, offset.shift.offsetY, 1e-9)
-        assertEquals(10.0, offset.polyline.points.first().y, 1e-9)
+        assertEquals(10.0, offset.shift.offsetY.toDouble(), 1e-9)
+        assertEquals(10.0, offset.polyline.points.first().y.toDouble(), 1e-9)
     }
 
     @Test

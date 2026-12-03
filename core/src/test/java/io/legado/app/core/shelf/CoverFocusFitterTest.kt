@@ -44,9 +44,9 @@ class CoverFocusFitterTest {
     @Test
     fun `阈值常量-极端比与偏移边界落定值`() {
         // 红点：常量表被改值（极端比放宽 / 偏移边界漂移），本用例红。
-        assertEquals(16.0, CoverFocusLimits.EXTREME_RATIO, 1e-9)
-        assertEquals(0.0, CoverFocusLimits.OFFSET_MIN, 1e-9)
-        assertEquals(1.0, CoverFocusLimits.OFFSET_MAX, 1e-9)
+        assertEquals(16.0, CoverFocusLimits.EXTREME_RATIO.toDouble(), 1e-9)
+        assertEquals(0.0, CoverFocusLimits.OFFSET_MIN.toDouble(), 1e-9)
+        assertEquals(1.0, CoverFocusLimits.OFFSET_MAX.toDouble(), 1e-9)
     }
 
     @Test
@@ -57,7 +57,7 @@ class CoverFocusFitterTest {
         assertEquals(150, state.cropLength)
         assertEquals(300, state.fullLength)
         assertEquals(75, state.cropStart)
-        assertEquals(0.5, state.offsetFraction, 1e-9)
+        assertEquals(0.5, state.offsetFraction.toDouble(), 1e-9)
         assertEquals(CoverFocusClampDirection.NONE, state.clampDirection)
     }
 
@@ -69,7 +69,7 @@ class CoverFocusFitterTest {
         assertEquals(267, state.cropLength)
         assertEquals(300, state.fullLength)
         assertEquals(17, state.cropStart)
-        assertEquals(0.5, state.offsetFraction, 1e-9)
+        assertEquals(0.5, state.offsetFraction.toDouble(), 1e-9)
         assertEquals(CoverFocusClampDirection.NONE, state.clampDirection)
     }
 
@@ -90,7 +90,7 @@ class CoverFocusFitterTest {
         val state = focused(fit(300, 200, 0.75, CoverFocusMode.TOP))
         assertEquals(CoverFocusAxis.HORIZONTAL_CROP, state.axis)
         assertEquals(0, state.cropStart)
-        assertEquals(0.0, state.offsetFraction, 1e-9)
+        assertEquals(0.0, state.offsetFraction.toDouble(), 1e-9)
     }
 
     @Test
@@ -99,7 +99,7 @@ class CoverFocusFitterTest {
         val state = focused(fit(200, 300, 0.75, CoverFocusMode.TOP))
         assertEquals(CoverFocusAxis.VERTICAL_CROP, state.axis)
         assertEquals(0, state.cropStart)
-        assertEquals(0.0, state.offsetFraction, 1e-9)
+        assertEquals(0.0, state.offsetFraction.toDouble(), 1e-9)
     }
 
     @Test
@@ -108,7 +108,7 @@ class CoverFocusFitterTest {
         val state = focused(fit(300, 200, 0.75, CoverFocusMode.BOTTOM))
         assertEquals(CoverFocusAxis.HORIZONTAL_CROP, state.axis)
         assertEquals(150, state.cropStart)
-        assertEquals(1.0, state.offsetFraction, 1e-9)
+        assertEquals(1.0, state.offsetFraction.toDouble(), 1e-9)
     }
 
     @Test
@@ -117,7 +117,7 @@ class CoverFocusFitterTest {
         val state = focused(fit(200, 300, 0.75, CoverFocusMode.BOTTOM))
         assertEquals(CoverFocusAxis.VERTICAL_CROP, state.axis)
         assertEquals(33, state.cropStart)
-        assertEquals(1.0, state.offsetFraction, 1e-9)
+        assertEquals(1.0, state.offsetFraction.toDouble(), 1e-9)
     }
 
     @Test
@@ -126,7 +126,7 @@ class CoverFocusFitterTest {
         val state = focused(fit(300, 200, 0.75, CoverFocusMode.CUSTOM, 0.25))
         assertEquals(CoverFocusAxis.HORIZONTAL_CROP, state.axis)
         assertEquals(38, state.cropStart)
-        assertEquals(0.25, state.offsetFraction, 1e-9)
+        assertEquals(0.25, state.offsetFraction.toDouble(), 1e-9)
     }
 
     @Test
@@ -135,7 +135,7 @@ class CoverFocusFitterTest {
         val state = focused(fit(200, 300, 0.75, CoverFocusMode.CUSTOM, 0.75))
         assertEquals(CoverFocusAxis.VERTICAL_CROP, state.axis)
         assertEquals(25, state.cropStart)
-        assertEquals(0.75, state.offsetFraction, 1e-9)
+        assertEquals(0.75, state.offsetFraction.toDouble(), 1e-9)
     }
 
     @Test
@@ -159,7 +159,7 @@ class CoverFocusFitterTest {
         // 红点：居中模式消费了入参份额 / 份额透传到结果，本用例红。
         val state = focused(fit(300, 200, 0.75, CoverFocusMode.CENTER, 0.25))
         assertEquals(75, state.cropStart)
-        assertEquals(0.5, state.offsetFraction, 1e-9)
+        assertEquals(0.5, state.offsetFraction.toDouble(), 1e-9)
     }
 
     @Test

@@ -46,7 +46,7 @@ class TagCloudLayoutTest {
         val item = built.items.first()
         assertEquals(1, item.rank)
         assertEquals(1, item.bucket)
-        assertEquals(14.0, item.fontTier.sp, 1e-9)
+        assertEquals(14.0, item.fontTier.sp.toDouble(), 1e-9)
         assertEquals(TagCloudLayout.ColorSlot.INK, item.colorSlot)
     }
 
@@ -67,11 +67,11 @@ class TagCloudLayoutTest {
         val cold = byName.getValue("散文")
         assertEquals(2, hot.bucket)
         assertEquals(TagCloudLayout.ColorSlot.GOLD, hot.colorSlot)
-        assertEquals(16.0, hot.fontTier.sp, 1e-9)
+        assertEquals(16.0, hot.fontTier.sp.toDouble(), 1e-9)
         assertEquals(1, mid.bucket)
         assertEquals(0, cold.bucket)
         assertEquals(TagCloudLayout.ColorSlot.SLATE_BLUE, cold.colorSlot)
-        assertEquals(12.0, cold.fontTier.sp, 1e-9)
+        assertEquals(12.0, cold.fontTier.sp.toDouble(), 1e-9)
     }
 
     @Test

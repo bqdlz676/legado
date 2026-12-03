@@ -222,7 +222,7 @@ class LodMorphContinuityResolverTest {
         assertEquals(GlobeLodLevel.LOD1, v.settleLevel)
         assertFalse(v.directSettle)
         assertEquals(CancelReason.HIGH_PROGRESS_REVERT_AFTER_SETTLE, v.reason)
-        assertEquals(0.2, v.revertProgress, 1e-12)
+        assertEquals(0.2, v.revertProgress.toDouble(), 1e-12)
     }
 
     // ─────────────────────────── 缺瓦降级两条路径 ───────────────────────────

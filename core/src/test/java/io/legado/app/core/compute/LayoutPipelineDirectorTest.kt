@@ -146,7 +146,7 @@ class LayoutPipelineDirectorTest {
         val outcome = LayoutPipelineDirector.direct(input(listOf(garbled)))
         val garble = outcome.conditions.single { it is BodyCondition.GarbledText } as BodyCondition.GarbledText
         assertEquals(5, garble.offset)
-        assertEquals(0.5, garble.garbleRatio, 1e-9)
+        assertEquals(0.5, garble.garbleRatio.toDouble(), 1e-9)
     }
 
     @Test

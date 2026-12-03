@@ -66,9 +66,9 @@ class NextReadSuggesterTest {
         val success = outcome as SuggestOutcome.Success
         assertTrue(success.coldStart)
         val top = success.recommendations.first()
-        assertEquals(0.0, top.breakdown.authorScore, 1e-9)
-        assertEquals(0.0, top.breakdown.tagScore, 1e-9)
-        assertEquals(0.0, top.breakdown.seriesScore, 1e-9)
+        assertEquals(0.0, top.breakdown.authorScore.toDouble(), 1e-9)
+        assertEquals(0.0, top.breakdown.tagScore.toDouble(), 1e-9)
+        assertEquals(0.0, top.breakdown.seriesScore.toDouble(), 1e-9)
         assertEquals(ReasonCode.COLD_START, top.reasonCode)
     }
 
@@ -143,8 +143,8 @@ class NextReadSuggesterTest {
         assertEquals(setOf("p1", "p2"), success.clampedProgressIds.toSet())
         val p1 = success.recommendations.first { it.book.id == "p1" }
         val p2 = success.recommendations.first { it.book.id == "p2" }
-        assertEquals(1.0, p1.book.progress, 1e-9)
-        assertEquals(0.0, p2.book.progress, 1e-9)
+        assertEquals(1.0, p1.book.progress.toDouble(), 1e-9)
+        assertEquals(0.0, p2.book.progress.toDouble(), 1e-9)
     }
 
     @Test

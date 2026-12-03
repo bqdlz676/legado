@@ -179,9 +179,9 @@ class ComponentFeedbackChainTest {
         val pressed = frames.first { it.phase == ChainPhase.PRESSED }
         assertEquals(120L, pressed.tier.durationMillis)
         assertEquals("spring-snap", pressed.tier.easingName)
-        assertEquals(0.04, pressed.tier.scaleAmplitude, 1e-9)
+        assertEquals(0.04, pressed.tier.scaleAmplitude.toDouble(), 1e-9)
         val dragging = frames.first { it.phase == ChainPhase.DRAGGING }
-        assertEquals(1.0, dragging.tier.displacementAmplitude, 1e-9)
+        assertEquals(1.0, dragging.tier.displacementAmplitude.toDouble(), 1e-9)
     }
 
     @Test

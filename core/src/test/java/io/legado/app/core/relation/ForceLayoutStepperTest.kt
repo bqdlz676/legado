@@ -108,9 +108,9 @@ class ForceLayoutStepperTest {
         val out = stepped(result)
         assertTrue(out.converged)
         assertTrue(out.maxDisplacement < ForceLayoutConfig.Default.convergenceEps)
-        assertEquals(-30.0, out.points[0].x, 1e-9)
-        assertEquals(0.0, out.points[0].y, 1e-9)
-        assertEquals(30.0, out.points[1].x, 1e-9)
+        assertEquals(-30.0, out.points[0].x.toDouble(), 1e-9)
+        assertEquals(0.0, out.points[0].y.toDouble(), 1e-9)
+        assertEquals(30.0, out.points[1].x.toDouble(), 1e-9)
     }
 
     @Test
@@ -124,7 +124,7 @@ class ForceLayoutStepperTest {
         val points = stepped(result).points
         val a = points.first { it.id == "A" }
         val b = points.first { it.id == "B" }
-        assertEquals(100.0, a.x, 1e-9)
+        assertEquals(100.0, a.x.toDouble(), 1e-9)
         assertTrue(a.clamped)
         assertTrue(b.x in 0.0..100.0)
         assertTrue(points.all { it.x in 0.0..100.0 && it.y in 0.0..100.0 })

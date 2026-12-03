@@ -39,18 +39,18 @@ class TileCoordinateContractTest {
     fun `tile to bounds matches geographic extent`() {
         // z=2：每格 90° 经向、45° 纬向；(x=2,y=2) 覆盖 [0,90] 经、[-45,0] 纬。
         val bounds = resolved(GlobeTileContract.tileBounds(GlobeTileCoord(2, 2, 2)))
-        assertEquals(0.0, bounds.west, 1e-9)
-        assertEquals(90.0, bounds.east, 1e-9)
-        assertEquals(0.0, bounds.north, 1e-9)
-        assertEquals(-45.0, bounds.south, 1e-9)
+        assertEquals(0.0, bounds.west.toDouble(), 1e-9)
+        assertEquals(90.0, bounds.east.toDouble(), 1e-9)
+        assertEquals(0.0, bounds.north.toDouble(), 1e-9)
+        assertEquals(-45.0, bounds.south.toDouble(), 1e-9)
     }
 
     @Test
     fun `geo to pixel maps to global canvas pixel`() {
         // z=1 画布 2×256=512px；赤道 0° 经线落在画布正中心 (256, 256)。
         val pixel = resolved(GlobeTileContract.geoToPixel(lat = 0.0, lng = 0.0, z = 1, tilePx = 256))
-        assertEquals(256.0, pixel.px, 1e-9)
-        assertEquals(256.0, pixel.py, 1e-9)
+        assertEquals(256.0, pixel.px.toDouble(), 1e-9)
+        assertEquals(256.0, pixel.py.toDouble(), 1e-9)
         assertEquals(1, pixel.z)
         assertEquals(256, pixel.tilePx)
     }
@@ -58,8 +58,8 @@ class TileCoordinateContractTest {
     @Test
     fun `pixel to geo round trips back to coordinate`() {
         val geo = resolved(GlobeTileContract.pixelToGeo(px = 256.0, py = 256.0, z = 1, tilePx = 256))
-        assertEquals(0.0, geo.first, 1e-9)
-        assertEquals(0.0, geo.second, 1e-9)
+        assertEquals(0.0, geo.first.toDouble(), 1e-9)
+        assertEquals(0.0, geo.second.toDouble(), 1e-9)
     }
 
     @Test
@@ -170,7 +170,7 @@ class TileCoordinateContractTest {
     fun `seam check within tolerance matches`() {
         val check = resolved(GlobeTileContract.seamCheck(measuredGapPx = 0.3))
         assertTrue(check.matched)
-        assertEquals(0.3, check.gapPx, 1e-9)
+        assertEquals(0.3, check.gapPx.toDouble(), 1e-9)
         assertEquals(GlobeTileContract.SEAM_TOLERANCE_PX, check.tolerancePx, 1e-9)
     }
 
@@ -178,6 +178,6 @@ class TileCoordinateContractTest {
     fun `seam check outside tolerance fails`() {
         val check = resolved(GlobeTileContract.seamCheck(measuredGapPx = 1.2))
         assertFalse(check.matched)
-        assertEquals(1.2, check.gapPx, 1e-9)
+        assertEquals(1.2, check.gapPx.toDouble(), 1e-9)
     }
 }

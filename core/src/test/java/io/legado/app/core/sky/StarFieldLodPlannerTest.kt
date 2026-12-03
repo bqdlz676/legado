@@ -56,8 +56,8 @@ class StarFieldLodPlannerTest {
         assertEquals(0, planned.droppedCount)
         val out = planned.selected.first()
         assertEquals(StarTier.SUPER_BRIGHT, out.tier)
-        assertEquals(9.0, out.sizePx, 1e-9)
-        assertEquals(1.0, out.alpha, 1e-9)
+        assertEquals(9.0, out.sizePx.toDouble(), 1e-9)
+        assertEquals(1.0, out.alpha.toDouble(), 1e-9)
     }
 
     /** 全同星等：5 颗 mag 3.0 同落 T4（MID_DIM），尺寸 1.5px，档内数量一致。 */
@@ -281,7 +281,7 @@ class StarFieldLodPlannerTest {
         val planned = asPlanned(plan(listOf(star("polaris", mag = -3.0))))
         val out = planned.selected.first()
         assertEquals(StarTier.SUPER_BRIGHT, out.tier)
-        assertEquals(9.0, out.sizePx, 1e-9)
+        assertEquals(9.0, out.sizePx.toDouble(), 1e-9)
         assertTrue(out.glow)
     }
 }

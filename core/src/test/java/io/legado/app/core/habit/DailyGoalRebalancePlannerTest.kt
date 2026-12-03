@@ -59,7 +59,7 @@ class DailyGoalRebalancePlannerTest {
     fun `当日达标出 Planned 且达成率为一`() {
         // 红点：达标被算成缺口，或达成率分母口径漂移。
         val p = planned(plan(today = 30))
-        assertEquals(1.0, p.achievementRate, 1e-9)
+        assertEquals(1.0, p.achievementRate.toDouble(), 1e-9)
         assertEquals(0, p.remainingQuota)
         assertEquals(0, p.gapToday)
         assertFalse(p.makeupTriggered)
@@ -80,7 +80,7 @@ class DailyGoalRebalancePlannerTest {
     fun `超额达成率大于一且结转在上限内`() {
         // 红点：超额达成率被压回 1，或结转未按上限裁剪。
         val p = planned(plan(today = 45, carryCap = 10))
-        assertEquals(1.5, p.achievementRate, 1e-9)
+        assertEquals(1.5, p.achievementRate.toDouble(), 1e-9)
         assertEquals(10, p.carriedSurplus)
         assertEquals(5, p.clippedSurplus)
     }

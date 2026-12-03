@@ -46,10 +46,10 @@ class FindLocatorTest {
         val state = FindLocator.locateWithEvents(layout, hits, cursor = 0).state
         val anchor = located(state).anchor
         assertEquals(0, anchor.lineIndex)
-        assertEquals(0.0, anchor.lineTop, 1e-6)
-        assertEquals(0.2, anchor.ratioInLine, 1e-6)
-        assertEquals(4.0, anchor.lineOffset, 1e-6)
-        assertEquals(4.0, anchor.verticalOffset, 1e-6)
+        assertEquals(0.0, anchor.lineTop.toDouble(), 1e-6)
+        assertEquals(0.2, anchor.ratioInLine.toDouble(), 1e-6)
+        assertEquals(4.0, anchor.lineOffset.toDouble(), 1e-6)
+        assertEquals(4.0, anchor.verticalOffset.toDouble(), 1e-6)
     }
 
     @Test
@@ -57,10 +57,10 @@ class FindLocatorTest {
         val state = FindLocator.locateWithEvents(layout, hits, cursor = 1).state
         val anchor = located(state).anchor
         assertEquals(1, anchor.lineIndex)
-        assertEquals(24.0, anchor.lineTop, 1e-6)
-        assertEquals(0.2, anchor.ratioInLine, 1e-6)
-        assertEquals(4.0, anchor.lineOffset, 1e-6)
-        assertEquals(28.0, anchor.verticalOffset, 1e-6)
+        assertEquals(24.0, anchor.lineTop.toDouble(), 1e-6)
+        assertEquals(0.2, anchor.ratioInLine.toDouble(), 1e-6)
+        assertEquals(4.0, anchor.lineOffset.toDouble(), 1e-6)
+        assertEquals(28.0, anchor.verticalOffset.toDouble(), 1e-6)
     }
 
     @Test
@@ -68,10 +68,10 @@ class FindLocatorTest {
         val state = FindLocator.locateWithEvents(layout, hits, cursor = 2).state
         val anchor = located(state).anchor
         assertEquals(2, anchor.lineIndex)
-        assertEquals(48.0, anchor.lineTop, 1e-6)
-        assertEquals(0.5, anchor.ratioInLine, 1e-6)
-        assertEquals(10.0, anchor.lineOffset, 1e-6)
-        assertEquals(58.0, anchor.verticalOffset, 1e-6)
+        assertEquals(48.0, anchor.lineTop.toDouble(), 1e-6)
+        assertEquals(0.5, anchor.ratioInLine.toDouble(), 1e-6)
+        assertEquals(10.0, anchor.lineOffset.toDouble(), 1e-6)
+        assertEquals(58.0, anchor.verticalOffset.toDouble(), 1e-6)
     }
 
     @Test
@@ -81,8 +81,8 @@ class FindLocatorTest {
         val state = FindLocator.locate(layout, boundary)
         val anchor = located(state).anchor
         assertEquals(1, anchor.lineIndex)
-        assertEquals(24.0, anchor.lineTop, 1e-6)
-        assertEquals(0.0, anchor.ratioInLine, 1e-6)
+        assertEquals(24.0, anchor.lineTop.toDouble(), 1e-6)
+        assertEquals(0.0, anchor.ratioInLine.toDouble(), 1e-6)
     }
 
     @Test
@@ -91,9 +91,9 @@ class FindLocatorTest {
         val state = FindLocator.locate(layout, middle)
         val anchor = located(state).anchor
         assertEquals(1, anchor.lineIndex)
-        assertEquals(0.5, anchor.ratioInLine, 1e-6)
-        assertEquals(10.0, anchor.lineOffset, 1e-6)
-        assertEquals(34.0, anchor.verticalOffset, 1e-6)
+        assertEquals(0.5, anchor.ratioInLine.toDouble(), 1e-6)
+        assertEquals(10.0, anchor.lineOffset.toDouble(), 1e-6)
+        assertEquals(34.0, anchor.verticalOffset.toDouble(), 1e-6)
     }
 
     @Test
@@ -103,8 +103,8 @@ class FindLocatorTest {
         val last = located(FindLocator.locateWithEvents(layout, edges, cursor = 1).state).anchor
         assertTrue(first.lineOffset >= 0f && first.lineOffset <= 20f)
         assertTrue(last.lineOffset >= 0f && last.lineOffset <= 20f)
-        assertEquals(0.0, first.lineOffset, 1e-6)
-        assertEquals(18.0, last.lineOffset, 1e-6)
+        assertEquals(0.0, first.lineOffset.toDouble(), 1e-6)
+        assertEquals(18.0, last.lineOffset.toDouble(), 1e-6)
     }
 
     @Test

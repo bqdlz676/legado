@@ -163,7 +163,7 @@ class FontSubsetBudgetTest {
         assertEquals("好", trace.char)
         assertEquals(0, trace.firstIndex)
         assertEquals(listOf(2), trace.duplicateIndices)
-        assertEquals(1.0, selected.coverage, 1e-9)
+        assertEquals(1.0, selected.coverage.toDouble(), 1e-9)
     }
 
     @Test
@@ -176,8 +176,8 @@ class FontSubsetBudgetTest {
             budget = 4,
         )
         val selected = result as FontBudgetResult.Selected
-        assertEquals(0.333333, selected.coverage, 1e-9)
-        assertEquals(0.666667, selected.coverageGap, 1e-9)
+        assertEquals(0.333333, selected.coverage.toDouble(), 1e-9)
+        assertEquals(0.666667, selected.coverageGap.toDouble(), 1e-9)
         assertEquals(2, selected.rejected.size)
     }
 

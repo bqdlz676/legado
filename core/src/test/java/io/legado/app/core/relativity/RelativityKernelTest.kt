@@ -56,13 +56,13 @@ class RelativityKernelTest {
         assertEquals(4, frames[3].stageIndex)
 
         // 地面段基准零；狭义段 = 输入 SR；广义段 = 输入 GR；净差段 = 输入 net。
-        assertEquals(0.0, frames[0].valueUsPerDay, 1e-9)
+        assertEquals(0.0, frames[0].valueUsPerDay.toDouble(), 1e-9)
         assertEquals(gpsClock.refSrUsPerDay, frames[1].valueUsPerDay, 1e-9)
         assertEquals(gpsClock.refGrUsPerDay, frames[2].valueUsPerDay, 1e-9)
         assertEquals(gpsClock.refNetUsPerDay, frames[3].valueUsPerDay, 1e-9)
 
         // 相邻差：地面 0；狭义 = SR；广义 = GR − SR；净差 = net − GR。
-        assertEquals(0.0, frames[0].deltaFromPrevUsPerDay, 1e-9)
+        assertEquals(0.0, frames[0].deltaFromPrevUsPerDay.toDouble(), 1e-9)
         assertEquals(gpsClock.refSrUsPerDay, frames[1].deltaFromPrevUsPerDay, 1e-9)
         assertEquals(gpsClock.refGrUsPerDay - gpsClock.refSrUsPerDay, frames[2].deltaFromPrevUsPerDay, 1e-9)
         assertEquals(gpsClock.refNetUsPerDay - gpsClock.refGrUsPerDay, frames[3].deltaFromPrevUsPerDay, 1e-9)
@@ -114,8 +114,8 @@ class RelativityKernelTest {
         val state = RelativityStageDirector.initial("unknown_sat", null)
         val frame = RelativityStageDirector.frame(state)
         assertTrue(frame.missing)
-        assertEquals(0.0, frame.valueUsPerDay, 1e-9)
-        assertEquals(0.0, frame.deltaFromPrevUsPerDay, 1e-9)
+        assertEquals(0.0, frame.valueUsPerDay.toDouble(), 1e-9)
+        assertEquals(0.0, frame.deltaFromPrevUsPerDay.toDouble(), 1e-9)
         assertEquals("unknown_sat", frame.anchoredSatelliteId)
 
         val all = RelativityStageDirector.frames(state)
@@ -162,7 +162,7 @@ class RelativityKernelTest {
         assertEquals(1_728_000.0, withPpm.phoneCrystalDriftUs, 1.0)
         assertEquals(withPpm.phoneCrystalDriftUs, withPpm.samples.last().groundClockDriftUs, 1e-9)
         // 无 ppm 时晶振一路为零。
-        assertEquals(0.0, withoutPpm.phoneCrystalDriftUs, 1e-9)
+        assertEquals(0.0, withoutPpm.phoneCrystalDriftUs.toDouble(), 1e-9)
     }
 
     @Test
@@ -176,7 +176,7 @@ class RelativityKernelTest {
     fun `非法区间或步长 返回空序列零值兜底不崩溃`() {
         val reversed = ClockPairDrift.drift(ClockPairDriftRequest(100L, 0L, 10L, gpsClock.refNetUsPerDay))
         assertTrue(reversed.samples.isEmpty())
-        assertEquals(0.0, reversed.visibleRelativityDriftUs, 1e-9)
+        assertEquals(0.0, reversed.visibleRelativityDriftUs.toDouble(), 1e-9)
 
         val badTick = ClockPairDrift.drift(ClockPairDriftRequest(0L, 1000L, 0L, gpsClock.refNetUsPerDay))
         assertTrue(badTick.samples.isEmpty())

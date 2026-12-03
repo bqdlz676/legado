@@ -135,7 +135,7 @@ class WiringPortContractsTest {
         val dispatch = tts.enqueue(SpeechSegment(0, "满庭芳", 0), 1.0)
         assertTrue(dispatch is TtsDispatch.Accepted)
         assertEquals(0, (dispatch as TtsDispatch.Accepted).queueIndex)
-        assertEquals(1.0, tts.lastRate, 1e-9)
+        assertEquals(1.0, tts.lastRate.toDouble(), 1e-9)
         assertEquals(1, events.size)
         assertEquals(SpeechState.QUEUED, events.first().state)
     }

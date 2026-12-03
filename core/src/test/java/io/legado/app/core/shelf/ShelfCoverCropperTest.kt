@@ -37,8 +37,8 @@ class ShelfCoverCropperTest {
     @Test
     fun `阈值常量-收窄比例与极小卡短边落定值`() {
         // 红点：常量表被改值（比例漂移 / 极小卡阈值放宽），本用例红。
-        assertEquals(0.25, ShelfCoverLimits.RADIUS_NARROW_FRACTION, 1e-9)
-        assertEquals(0.20, ShelfCoverLimits.TINY_CARD_RADIUS_FRACTION, 1e-9)
+        assertEquals(0.25, ShelfCoverLimits.RADIUS_NARROW_FRACTION.toDouble(), 1e-9)
+        assertEquals(0.20, ShelfCoverLimits.TINY_CARD_RADIUS_FRACTION.toDouble(), 1e-9)
         assertEquals(24, ShelfCoverLimits.MIN_SLOT_SHORT_EDGE)
     }
 

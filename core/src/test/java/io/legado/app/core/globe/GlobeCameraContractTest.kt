@@ -37,7 +37,7 @@ class GlobeCameraContractTest {
     @Test
     fun `focus on lat lng sets yaw minus lng and clamps pitch`() {
         val posed = GlobeCameraContract.focusOn(GlobeCameraPose.DEFAULT, 95.0, 120.0)
-        assertEquals(-120.0, posed.yawDeg, 1e-9)
+        assertEquals(-120.0, posed.yawDeg.toDouble(), 1e-9)
         // 纬度 95° 越界，钳到 +85°。
         assertEquals(GlobeCameraContract.PITCH_LIMIT_DEG, posed.pitchDeg, 1e-9)
         // 聚焦不改距离比。

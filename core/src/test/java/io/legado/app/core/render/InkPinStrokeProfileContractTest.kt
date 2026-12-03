@@ -36,15 +36,15 @@ class InkPinStrokeProfileContractTest {
         // :426 DEFAULT_CORNER_BOOST=1.35；:427 DEFAULT_JITTER_RATIO=0.06；:428 DEFAULT_TIP_RATIO=0.04；
         // :429 DEFAULT_SPEED_SCALE=0.3；:430 DEFAULT_ZERO_EPS=1e-9。沿用既有实现，不新增口径。
         val cfg = InkStrokeProfileConfig.Default
-        assertEquals(8.0, cfg.baseWidth, 1e-12)
+        assertEquals(8.0, cfg.baseWidth.toDouble(), 1e-12)
         assertEquals(256, cfg.maxSampleCount)
-        assertEquals(0.12, cfg.onsetRatio, 1e-12)
-        assertEquals(0.15, cfg.releaseRatio, 1e-12)
-        assertEquals(0.6108652381980153, cfg.cornerAngleRadians, 1e-15)
-        assertEquals(1.35, cfg.cornerBoost, 1e-12)
-        assertEquals(0.06, cfg.jitterAmplitudeRatio, 1e-12)
-        assertEquals(0.04, cfg.tipWidthRatio, 1e-12)
-        assertEquals(0.3, cfg.speedScale, 1e-12)
+        assertEquals(0.12, cfg.onsetRatio.toDouble(), 1e-12)
+        assertEquals(0.15, cfg.releaseRatio.toDouble(), 1e-12)
+        assertEquals(0.6108652381980153, cfg.cornerAngleRadians.toDouble(), 1e-15)
+        assertEquals(1.35, cfg.cornerBoost.toDouble(), 1e-12)
+        assertEquals(0.06, cfg.jitterAmplitudeRatio.toDouble(), 1e-12)
+        assertEquals(0.04, cfg.tipWidthRatio.toDouble(), 1e-12)
+        assertEquals(0.3, cfg.speedScale.toDouble(), 1e-12)
         assertEquals(1e-9, cfg.zeroLengthEps, 1e-18)
     }
 

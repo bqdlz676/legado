@@ -125,9 +125,9 @@ class ShelfRefreshMachineTest {
         val state = ShelfRefreshMachine.pull(ShelfRefreshState.Idle, 300.0, 0L, config)
         assertTrue(state is ShelfRefreshState.Pulling)
         val pulling = state as ShelfRefreshState.Pulling
-        assertEquals(300.0, pulling.requestedPx, 1e-9)
-        assertEquals(240.0, pulling.clampedPx, 1e-9)
-        assertEquals(1.0, pulling.progress, 1e-9)
+        assertEquals(300.0, pulling.requestedPx.toDouble(), 1e-9)
+        assertEquals(240.0, pulling.clampedPx.toDouble(), 1e-9)
+        assertEquals(1.0, pulling.progress.toDouble(), 1e-9)
     }
 
     @Test

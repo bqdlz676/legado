@@ -31,9 +31,9 @@ class LineHeightResolverTest {
     fun `默认请求换算单行高为字号乘1点8`() {
         val state = LineHeightResolver.resolve(LineHeightRequest.Default)
         val converted = converted(state)
-        assertEquals(18.0, converted.fontSize, 1e-6)
-        assertEquals(1.8, converted.lineRatio, 1e-6)
-        assertEquals(32.4, converted.lineHeight, 1e-6)
+        assertEquals(18.0, converted.fontSize.toDouble(), 1e-6)
+        assertEquals(1.8, converted.lineRatio.toDouble(), 1e-6)
+        assertEquals(32.4, converted.lineHeight.toDouble(), 1e-6)
         assertEquals(RelayoutSignal.NONE, converted.relayout)
     }
 
@@ -41,27 +41,27 @@ class LineHeightResolverTest {
     fun `字号20按1点8倍换算落点36`() {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 20f, lineRatio = 1.8f))
         val converted = converted(state)
-        assertEquals(20.0, converted.fontSize, 1e-6)
-        assertEquals(36.0, converted.lineHeight, 1e-6)
+        assertEquals(20.0, converted.fontSize.toDouble(), 1e-6)
+        assertEquals(36.0, converted.lineHeight.toDouble(), 1e-6)
     }
 
     @Test
     fun `字号低于下限夹取到10`() {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 5f, lineRatio = 1.8f))
         val clamped = clamped(state)
-        assertEquals(10.0, clamped.effectiveFontSize, 1e-6)
+        assertEquals(10.0, clamped.effectiveFontSize.toDouble(), 1e-6)
         assertTrue(ClampFlag.FONT_SIZE_LOWER in clamped.flags)
         assertEquals(RelayoutSignal.FONT_ADJUSTED, clamped.relayout)
-        assertEquals(18.0, clamped.lineHeight, 1e-6)
+        assertEquals(18.0, clamped.lineHeight.toDouble(), 1e-6)
     }
 
     @Test
     fun `字号高于上限夹取到24`() {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 30f, lineRatio = 1.8f))
         val clamped = clamped(state)
-        assertEquals(24.0, clamped.effectiveFontSize, 1e-6)
+        assertEquals(24.0, clamped.effectiveFontSize.toDouble(), 1e-6)
         assertTrue(ClampFlag.FONT_SIZE_UPPER in clamped.flags)
-        assertEquals(43.2, clamped.lineHeight, 1e-6)
+        assertEquals(43.2, clamped.lineHeight.toDouble(), 1e-6)
     }
 
     @Test
@@ -69,19 +69,19 @@ class LineHeightResolverTest {
         // 取字号下限 10：夹取后 10 × 3.0 = 30，不触行高上限，隔离倍数上限分支。
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 10f, lineRatio = 5f))
         val clamped = clamped(state)
-        assertEquals(3.0, clamped.effectiveRatio, 1e-6)
+        assertEquals(3.0, clamped.effectiveRatio.toDouble(), 1e-6)
         assertTrue(ClampFlag.RATIO_UPPER in clamped.flags)
         assertFalse(ClampFlag.LINE_HEIGHT_CAP in clamped.flags)
-        assertEquals(30.0, clamped.lineHeight, 1e-6)
+        assertEquals(30.0, clamped.lineHeight.toDouble(), 1e-6)
     }
 
     @Test
     fun `倍数低于下限夹取到1点0`() {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 18f, lineRatio = 0.5f))
         val clamped = clamped(state)
-        assertEquals(1.0, clamped.effectiveRatio, 1e-6)
+        assertEquals(1.0, clamped.effectiveRatio.toDouble(), 1e-6)
         assertTrue(ClampFlag.RATIO_LOWER in clamped.flags)
-        assertEquals(18.0, clamped.lineHeight, 1e-6)
+        assertEquals(18.0, clamped.lineHeight.toDouble(), 1e-6)
     }
 
     @Test
@@ -90,8 +90,8 @@ class LineHeightResolverTest {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 24f, lineRatio = 3.0f))
         val clamped = clamped(state)
         assertTrue(ClampFlag.LINE_HEIGHT_CAP in clamped.flags)
-        assertEquals(2.0, clamped.effectiveRatio, 1e-6)
-        assertEquals(48.0, clamped.lineHeight, 1e-6)
+        assertEquals(2.0, clamped.effectiveRatio.toDouble(), 1e-6)
+        assertEquals(48.0, clamped.lineHeight.toDouble(), 1e-6)
     }
 
     @Test
@@ -135,15 +135,15 @@ class LineHeightResolverTest {
     fun `倍数恰好1点8直排换算`() {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 18f, lineRatio = 1.8f))
         val converted = converted(state)
-        assertEquals(1.8, converted.lineRatio, 1e-6)
-        assertEquals(32.4, converted.lineHeight, 1e-6)
+        assertEquals(1.8, converted.lineRatio.toDouble(), 1e-6)
+        assertEquals(32.4, converted.lineHeight.toDouble(), 1e-6)
     }
 
     @Test
     fun `极小字号夹取下限`() {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 0.5f, lineRatio = 1.8f))
         val clamped = clamped(state)
-        assertEquals(10.0, clamped.effectiveFontSize, 1e-6)
+        assertEquals(10.0, clamped.effectiveFontSize.toDouble(), 1e-6)
         assertTrue(ClampFlag.FONT_SIZE_LOWER in clamped.flags)
     }
 
@@ -151,7 +151,7 @@ class LineHeightResolverTest {
     fun `极大字号夹取上界`() {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 100f, lineRatio = 1.8f))
         val clamped = clamped(state)
-        assertEquals(24.0, clamped.effectiveFontSize, 1e-6)
+        assertEquals(24.0, clamped.effectiveFontSize.toDouble(), 1e-6)
         assertTrue(ClampFlag.FONT_SIZE_UPPER in clamped.flags)
     }
 
@@ -195,9 +195,9 @@ class LineHeightResolverTest {
     fun `夹取结果带回原始字号与倍数`() {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 30f, lineRatio = 5f))
         val clamped = clamped(state)
-        assertEquals(30.0, clamped.originalFontSize, 1e-6)
-        assertEquals(5.0, clamped.originalRatio, 1e-6)
-        assertEquals(24.0, clamped.effectiveFontSize, 1e-6)
+        assertEquals(30.0, clamped.originalFontSize.toDouble(), 1e-6)
+        assertEquals(5.0, clamped.originalRatio.toDouble(), 1e-6)
+        assertEquals(24.0, clamped.effectiveFontSize.toDouble(), 1e-6)
     }
 
     @Test
@@ -205,8 +205,8 @@ class LineHeightResolverTest {
         // 16 × 2.4 = 38.4 ≤ 48，直排；倍数不被行高闸改动。
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 16f, lineRatio = 2.4f))
         val converted = converted(state)
-        assertEquals(2.4, converted.lineRatio, 1e-6)
-        assertEquals(38.4, converted.lineHeight, 1e-6)
+        assertEquals(2.4, converted.lineRatio.toDouble(), 1e-6)
+        assertEquals(38.4, converted.lineHeight.toDouble(), 1e-6)
     }
 
     @Test
@@ -218,7 +218,7 @@ class LineHeightResolverTest {
 
     @Test
     fun `默认请求常量锚定18与1点8`() {
-        assertEquals(18.0, LineHeightRequest.Default.fontSize, 1e-6)
-        assertEquals(1.8, LineHeightRequest.Default.lineRatio, 1e-6)
+        assertEquals(18.0, LineHeightRequest.Default.fontSize.toDouble(), 1e-6)
+        assertEquals(1.8, LineHeightRequest.Default.lineRatio.toDouble(), 1e-6)
     }
 }

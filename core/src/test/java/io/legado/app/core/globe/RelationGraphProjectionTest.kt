@@ -37,8 +37,8 @@ class RelationGraphProjectionTest {
 
         val result = projected(RelationGraphProjection.project(nodes, emptyList(), 400.0, 300.0))
 
-        assertEquals(200.0, result.nodes.single().x, 1e-9)
-        assertEquals(150.0, result.nodes.single().y, 1e-9)
+        assertEquals(200.0, result.nodes.single().x.toDouble(), 1e-9)
+        assertEquals(150.0, result.nodes.single().y.toDouble(), 1e-9)
     }
 
     @Test
@@ -79,7 +79,7 @@ class RelationGraphProjectionTest {
 
         val result = projected(RelationGraphProjection.project(nodes, emptyList(), 400.0, 300.0, cfg))
 
-        assertEquals(1.25, result.effectiveZoom, 1e-9)
+        assertEquals(1.25, result.effectiveZoom.toDouble(), 1e-9)
     }
 
     @Test
@@ -177,8 +177,8 @@ class RelationGraphProjectionTest {
         val highResult = projected(RelationGraphProjection.project(nodes, emptyList(), 400.0, 300.0, high))
         val lowResult = projected(RelationGraphProjection.project(nodes, emptyList(), 400.0, 300.0, low))
 
-        assertEquals(4.0, highResult.effectiveZoom, 1e-9)
-        assertEquals(0.25, lowResult.effectiveZoom, 1e-9)
+        assertEquals(4.0, highResult.effectiveZoom.toDouble(), 1e-9)
+        assertEquals(0.25, lowResult.effectiveZoom.toDouble(), 1e-9)
     }
 
     @Test
@@ -207,9 +207,9 @@ class RelationGraphProjectionTest {
 
         val result = projected(RelationGraphProjection.project(nodes, edges, 400.0, 300.0))
 
-        assertEquals(3.0, result.edges[0].width, 1e-9)
-        assertEquals(2.0, result.edges[1].width, 1e-9)
-        assertEquals(1.0, result.edges[2].width, 1e-9)
+        assertEquals(3.0, result.edges[0].width.toDouble(), 1e-9)
+        assertEquals(2.0, result.edges[1].width.toDouble(), 1e-9)
+        assertEquals(1.0, result.edges[2].width.toDouble(), 1e-9)
     }
 
     @Test
