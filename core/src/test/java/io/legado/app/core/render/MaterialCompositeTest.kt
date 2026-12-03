@@ -1,9 +1,9 @@
 package io.legado.app.core.render
 
-import io.legado.app.core.render.MaterialCompositeContract.CompositeOutcome.Composited
-import io.legado.app.core.render.MaterialCompositeContract.CompositeOutcome.InsufficientData
-import io.legado.app.core.render.MaterialCompositeContract.CompositeOutcome.Simplified
-import io.legado.app.core.render.MaterialCompositeContract.CompositeOutcome.Unsupported
+import io.legado.app.core.render.MaterialCompositeContract.CompositeComposited
+import io.legado.app.core.render.MaterialCompositeContract.CompositeInsufficientData
+import io.legado.app.core.render.MaterialCompositeContract.CompositeSimplified
+import io.legado.app.core.render.MaterialCompositeContract.CompositeUnsupported
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -46,14 +46,14 @@ class MaterialCompositeTest {
         tier: RenderBudgetContract.DeviceTier? = RenderBudgetContract.DeviceTier.HIGH,
     ) = C.compose(inputs, tier)
 
-    private fun requireComposited(outcome: Outcome): Outcome.Composited {
-        assertTrue("应全量合成，实得 $outcome", outcome is Outcome.Composited)
-        return outcome as Outcome.Composited
+    private fun requireComposited(outcome: Outcome): Composited {
+        assertTrue("应全量合成，实得 $outcome", outcome is Composited)
+        return outcome as Composited
     }
 
-    private fun requireSimplified(outcome: Outcome): Outcome.Simplified {
-        assertTrue("应降级简化合成，实得 $outcome", outcome is Outcome.Simplified)
-        return outcome as Outcome.Simplified
+    private fun requireSimplified(outcome: Outcome): Simplified {
+        assertTrue("应降级简化合成，实得 $outcome", outcome is Simplified)
+        return outcome as Simplified
     }
 
     @Test
@@ -152,9 +152,9 @@ class MaterialCompositeTest {
     fun `empty layer list is rejected`() {
         // 层空：没有任何质感层可排序，落 Unsupported，不猜默认五层兜底。
         val outcome = compose(emptyList(), RenderBudgetContract.DeviceTier.HIGH)
-        assertTrue("空层列表应落 Unsupported", outcome is Outcome.Unsupported)
+        assertTrue("空层列表应落 Unsupported", outcome is Unsupported)
         assertTrue("理由须点明层列表为空",
-            (outcome as Outcome.Unsupported).reason.contains("空"))
+            (outcome as Unsupported).reason.contains("空"))
     }
 
     @Test
@@ -165,18 +165,18 @@ class MaterialCompositeTest {
             input(Role.SILK_BASE, Blend.NORMAL),
         )
         val outcome = compose(duplicate, RenderBudgetContract.DeviceTier.HIGH)
-        assertTrue("重复角色应落 Unsupported", outcome is Outcome.Unsupported)
+        assertTrue("重复角色应落 Unsupported", outcome is Unsupported)
         assertTrue("理由须点明角色重复",
-            (outcome as Outcome.Unsupported).reason.contains("重复"))
+            (outcome as Unsupported).reason.contains("重复"))
     }
 
     @Test
     fun `unknown tier is unsupported not nearest tier`() {
         // 档位未知：null 表示 W54 尚未给出档位，落 Unsupported，不猜最近档位。
         val outcome = compose(fullInputs(), tier = null)
-        assertTrue("档位未知应落 Unsupported", outcome is Outcome.Unsupported)
+        assertTrue("档位未知应落 Unsupported", outcome is Unsupported)
         assertTrue("理由须说明档位未知",
-            (outcome as Outcome.Unsupported).reason.contains("档位"))
+            (outcome as Unsupported).reason.contains("档位"))
     }
 
     @Test
@@ -184,8 +184,8 @@ class MaterialCompositeTest {
         // 不透明度越界：高于 1 或低于 0 均落 Unsupported，不就近夹取到端点。
         val tooHigh = listOf(input(Role.SILK_BASE, Blend.NORMAL, opacity = 1.2))
         val tooLow = listOf(input(Role.SILK_BASE, Blend.NORMAL, opacity = -0.1))
-        assertTrue("不透明度 1.2 越界", compose(tooHigh) is Outcome.Unsupported)
-        assertTrue("不透明度 -0.1 越界", compose(tooLow) is Outcome.Unsupported)
+        assertTrue("不透明度 1.2 越界", compose(tooHigh) is Unsupported)
+        assertTrue("不透明度 -0.1 越界", compose(tooLow) is Unsupported)
     }
 
     @Test
@@ -206,8 +206,8 @@ class MaterialCompositeTest {
         val infOverlap = listOf(
             input(Role.PAPER_GRAIN, Blend.MULTIPLY, overlap = Double.POSITIVE_INFINITY),
         )
-        assertTrue("不透明度 NaN 应未定", compose(nanOpacity) is Outcome.InsufficientData)
-        assertTrue("重叠比例 Inf 应未定", compose(infOverlap) is Outcome.InsufficientData)
+        assertTrue("不透明度 NaN 应未定", compose(nanOpacity) is InsufficientData)
+        assertTrue("重叠比例 Inf 应未定", compose(infOverlap) is InsufficientData)
     }
 
     @Test
@@ -225,8 +225,8 @@ class MaterialCompositeTest {
         // 重叠比例越界：有限值但超出 [0, 1] 闭区间，落 Unsupported，不截断。
         val tooHigh = listOf(input(Role.SILK_BASE, Blend.NORMAL, overlap = 1.5))
         val tooLow = listOf(input(Role.PAPER_GRAIN, Blend.MULTIPLY, overlap = -0.2))
-        assertTrue("重叠比例 1.5 越界", compose(tooHigh) is Outcome.Unsupported)
-        assertTrue("重叠比例 -0.2 越界", compose(tooLow) is Outcome.Unsupported)
+        assertTrue("重叠比例 1.5 越界", compose(tooHigh) is Unsupported)
+        assertTrue("重叠比例 -0.2 越界", compose(tooLow) is Unsupported)
     }
 
     @Test
