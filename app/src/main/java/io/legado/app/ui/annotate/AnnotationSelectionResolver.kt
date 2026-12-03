@@ -221,7 +221,7 @@ object AnnotationSelectionResolver {
             }
             return active.copy(selected = active.items.toSet())
         }
-        return active.copy(selected = setOf(active.items.first()))
+        return active.copy(selected = setOf(active.items.sorted().first()))
     }
 
     /** 反选：空全集拒绝；多选取全集差集；单选在差集非空时保留字典序首条，否则清空。 */
