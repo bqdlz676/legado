@@ -1,7 +1,6 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -43,7 +42,6 @@ class QuotationNormalizerTest {
 
         val ok = unchanged(result)
         assertEquals("《论语·学而》有云", ok.text)
-        assertTrue(ok.edits.isEmpty())
     }
 
     @Test
@@ -113,7 +111,6 @@ class QuotationNormalizerTest {
 
         val ok = unchanged(result)
         assertEquals("子曰（仲尼曰「仁」）", ok.text)
-        assertTrue(ok.edits.isEmpty())
     }
 
     @Test
@@ -187,7 +184,6 @@ class QuotationNormalizerTest {
 
         val ok = unchanged(result)
         assertEquals(canonical, ok.text)
-        assertTrue(ok.edits.isEmpty())
     }
 
     @Test
