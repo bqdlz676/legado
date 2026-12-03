@@ -59,7 +59,8 @@ class ArtifactEntryAssemblerTest {
             annotations = listOf("桃花喻薄命"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        // 五块全部在位时，默认上限 3 会先折叠进 Collapsed；五块齐全口径须把展示上限提到 5。
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
         assertInstanceOf(ArtifactEntryAssembly.Assembled::class.java, result)
         val out = assembled(result)
@@ -72,9 +73,10 @@ class ArtifactEntryAssemblerTest {
     fun `概览块装配正名别名类目`() {
         val snap = snapshot(aliases = listOf("桃华", "玄都花"), taxonomy = ArtifactTaxonomy.PLANT)
 
+        // 关系 / 批注块缺失，按主源分支落 PartialAssembled（非 Assembled）。
         val result = ArtifactEntryAssembler.assemble(snap)
 
-        val overview = blockOf(assembled(result).blocks, ArtifactBlockKind.OVERVIEW)
+        val overview = blockOf(partial(result).blocks, ArtifactBlockKind.OVERVIEW)
         assertEquals(3, overview.itemCount)
         val joined = overview.lines.joinToString("\n")
         assertTrue(joined.contains("正名：桃花"))
@@ -88,7 +90,7 @@ class ArtifactEntryAssemblerTest {
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
-        val provenance = blockOf(assembled(result).blocks, ArtifactBlockKind.PROVENANCE)
+        val provenance = blockOf(partial(result).blocks, ArtifactBlockKind.PROVENANCE)
         assertFalse(provenance.isEmpty)
         assertEquals(1, provenance.itemCount)
         assertEquals("首见：第三十七回 · 秋爽斋偶结海棠社", provenance.lines.single())
@@ -100,7 +102,7 @@ class ArtifactEntryAssemblerTest {
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
-        val occurrence = blockOf(assembled(result).blocks, ArtifactBlockKind.OCCURRENCE)
+        val occurrence = blockOf(partial(result).blocks, ArtifactBlockKind.OCCURRENCE)
         assertFalse(occurrence.isEmpty)
         assertEquals(12, occurrence.itemCount)
         assertEquals("正文出现 12 次", occurrence.lines.single())
@@ -115,9 +117,10 @@ class ArtifactEntryAssemblerTest {
             ),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        // 关系块在位、批注块缺失：非空块 4 个，提到上限 4 后落 PartialAssembled，关系块独立保留。
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 4)
 
-        val relations = blockOf(assembled(result).blocks, ArtifactBlockKind.RELATIONS)
+        val relations = blockOf(partial(result).blocks, ArtifactBlockKind.RELATIONS)
         assertEquals(2, relations.itemCount)
         assertEquals("· 林黛玉（e2，吟咏者）", relations.lines.first())
         assertEquals("· 潇湘馆（e9，所在处）", relations.lines.last())
@@ -131,7 +134,7 @@ class ArtifactEntryAssemblerTest {
             annotations = listOf("注一条"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 4)
 
         assertInstanceOf(ArtifactEntryAssembly.PartialAssembled::class.java, result)
         val out = partial(result)
@@ -187,7 +190,8 @@ class ArtifactEntryAssemblerTest {
         val out = collapsed(result)
         val merged = out.blocks.firstOrNull { it.kind == ArtifactBlockKind.MERGED }
         assertNotNull(merged)
-        assertEquals(2 + 2, merged!!.itemCount)
+        // 折叠保留概览 + 出处两块，并入「其他」的为关系(2) + 出现(3) + 批注(2) 共 7 条。
+        assertEquals(2 + 3 + 2, merged!!.itemCount)
         assertTrue(out.reason.contains("合并"))
     }
 
