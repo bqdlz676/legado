@@ -416,7 +416,7 @@ object EffectiveReadingAttributor {
 
     /** 找严格晚于 [startMs] 的第一个零点边界；锚点之前的边界用向下取整回推。 */
     private fun firstBoundaryAfter(startMs: Long, anchorMs: Long, dayMs: Long): Long {
-        val k = floorDiv(startMs - anchorMs, dayMs) + 1
+        val k = (startMs - anchorMs).floorDiv(dayMs) + 1
         return anchorMs + k * dayMs
     }
 

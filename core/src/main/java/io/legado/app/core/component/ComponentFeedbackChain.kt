@@ -324,13 +324,13 @@ data class FeedbackFrame(
  */
 enum class GestureVerdict(val label: String, val priorityRank: Int) {
     /** 点击：短停留、小位移抬起。 */
-    TAP("点击", rank = 3),
+    TAP("点击", priorityRank = 3),
 
     /** 长按：停留越时长阈值，位移未越阈。 */
-    LONG_PRESS("长按", rank = 2),
+    LONG_PRESS("长按", priorityRank = 2),
 
     /** 拖拽：位移越阈值，拖动意图最高。 */
-    DRAG("拖拽", rank = 1),
+    DRAG("拖拽", priorityRank = 1),
 }
 
 /**

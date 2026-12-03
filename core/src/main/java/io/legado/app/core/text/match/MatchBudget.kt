@@ -22,6 +22,9 @@ data class MatchBudget(
         const val DEFAULT_SOFT_LIMIT_MILLIS: Long = 50
 
         val Default: MatchBudget = MatchBudget()
+
+        /** 纳秒 / 毫秒换算常数：软时限 elapsed 口径统一在此。 */
+        const val NANOS_PER_MILLIS: Long = 1_000_000
     }
 
     /** 一趟扫描的计数器；每次 [TermIndex.scan] 新建，不跨趟复用，避免计数串味。 */
@@ -57,8 +60,4 @@ data class MatchBudget(
 
     /** 为一趟扫描开新计数器。 */
     fun newTracker(): Tracker = Tracker(this)
-
-    private companion object {
-        const val NANOS_PER_MILLIS: Long = 1_000_000
-    }
 }

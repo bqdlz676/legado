@@ -2,7 +2,6 @@ package io.legado.app.core.stats
 
 import kotlin.math.abs
 import kotlin.math.ceil
-import kotlin.math.floorDiv
 import kotlin.math.roundToLong
 
 /** 阅读进度单位：字符 / 页；同一推算内总量、位置、速度样本必须同单位，内核不做单位换算。 */
@@ -392,7 +391,7 @@ object ReadingEtaEstimator {
 
     // 本地日历日序号：epoch 毫秒平移偏移后整日向下取整；负纪元由 floorDiv 兜住。
     private fun localDayIndex(epochMs: Long, zoneOffsetMinutes: Int): Long =
-        floorDiv(epochMs + zoneOffsetMinutes * 60_000L, DAY_MS)
+        (epochMs + zoneOffsetMinutes * 60_000L).floorDiv(DAY_MS)
 
     // 由 epoch 毫秒与偏移取本地日期键 `yyyy-MM-dd`。
     private fun dateKeyFor(epochMs: Long, zoneOffsetMinutes: Int): String {
@@ -422,7 +421,7 @@ object ReadingEtaEstimator {
         for (i in monthDays.indices) {
             if (d < acc + monthDays[i]) {
                 month = i + 1
-                day = d - acc + 1
+                day = (d - acc + 1).toInt()
                 break
             }
             acc += monthDays[i]

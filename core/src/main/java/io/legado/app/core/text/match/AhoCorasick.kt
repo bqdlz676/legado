@@ -69,11 +69,9 @@ class AhoCorasick private constructor(
         return children[s][ch] ?: ROOT
     }
 
-    private companion object {
-        const val ROOT = 0
-    }
-
     companion object {
+
+        const val ROOT = 0
 
         /**
          * 由词条集构建自动机；[terms] 顺序即 termId 顺序。重复词形会在同一节点叠加
@@ -88,8 +86,8 @@ class AhoCorasick private constructor(
         /** 构建期内部表：BFS 凝固失败链与 output 链后拷成只读数组，构造完成即丢弃。 */
         private class Builder {
             val children = mutableListOf<MutableMap<Char, Int>>(mutableMapOf())
-            val ownIds = mutableListOf<MutableList<Int>>(mutableListOf(mutableListOf()))
-            val ownLengths = mutableListOf<MutableList<Int>>(mutableListOf(mutableListOf()))
+            val ownIds = mutableListOf<MutableList<Int>>(mutableListOf<MutableList<Int>>(mutableListOf<Int>()))
+            val ownLengths = mutableListOf<MutableList<Int>>(mutableListOf<MutableList<Int>>(mutableListOf<Int>()))
 
             fun insert(term: Term) {
                 if (term.text.isEmpty()) return
