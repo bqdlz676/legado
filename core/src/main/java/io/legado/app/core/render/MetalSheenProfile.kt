@@ -131,6 +131,7 @@ interface MetalSheenProfileContract {
         val basePeak: Double,
         val anisotropy: Double,
         val fresnelBase: Double,
+        val tint: MetalTint,
     )
 
     /**
@@ -359,6 +360,7 @@ interface MetalSheenProfileContract {
                 basePeak = profile.basePeak,
                 anisotropy = profile.anisotropy,
                 fresnelBase = profile.fresnelBase,
+                tint = profile.tint,
             )
 
             // ③ 镜面抹平：有效粗糙度高于阈值，聚光被漫反射抹平；基础采样仍回传，不静默删除金属层。
