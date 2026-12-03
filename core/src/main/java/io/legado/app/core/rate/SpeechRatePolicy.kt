@@ -231,7 +231,7 @@ object SpeechRatePolicy {
         val product = spokenChars.toLong() * perCharMs
         val spoken = product / effectiveRate
         if (spoken > ESTIMATE_CAP_MS) return null
-        return round(spoken)
+        return round(spoken).toLong()
     }
 }
 

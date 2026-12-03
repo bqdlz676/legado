@@ -35,7 +35,7 @@ interface RandomPort {
 class FakeRandomPort(seed: Long) : RandomPort {
 
     /** 当前 LCG 状态；私有可变，外部无法篡改序列走向。 */
-    private var state: Long = seed and 0x7FFFFFFFFFFFFFFFL
+    private var state: Long = seed and 9223372036854775807L
 
     override fun nextInt(bound: Int): Int {
         if (bound <= 0) return 0
@@ -60,6 +60,6 @@ class FakeRandomPort(seed: Long) : RandomPort {
 
     /** 推进一格 LCG 状态（Numerical Recipes 常数，只要求确定性，不要求密码学强度）。 */
     private fun advance() {
-        state = (state * 6364136223846793005L + 1442695040888963407L) and 0x7FFFFFFFFFFFFFFFL
+        state = (state * 6364136223846793005L + 1442695040888963407L) and 9223372036854775807L
     }
 }

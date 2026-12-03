@@ -315,7 +315,7 @@ object EffectiveReadingAttributor {
                 TrimReason.IDLE -> result.idleMs += gapMs
                 TrimReason.BACKGROUND -> result.backgroundMs += gapMs
                 TrimReason.SCREEN_OFF -> result.screenOffMs += gapMs
-                TrimReason.JUMP -> result.jumpMs += gapMs
+                TrimReason.JUMP, TrimReason.OVERSIZE_CAP -> result.jumpMs += gapMs
                 null -> result.activeGaps += TimeGap(cur.atMs, next.atMs)
             }
         }
@@ -416,12 +416,12 @@ object EffectiveReadingAttributor {
 
     /** 找严格晚于 [startMs] 的第一个零点边界；锚点之前的边界用向下取整回推。 */
     private fun firstBoundaryAfter(startMs: Long, anchorMs: Long, dayMs: Long): Long {
-        val k = floorDiv(startMs - anchorMs, dayMs) + 1
+        val k = Math.floorDiv(startMs - anchorMs, dayMs) + 1
         return anchorMs + k * dayMs
     }
 
     /** 整数向下取整除法：Kotlin `/` 对负数向零取整，日界回推必须向下取整。 */
-    private fun floorDiv(a: Long, b: Long): Long {
+    private fun Math.floorDiv(a: Long, b: Long): Long {
         val q = a / b
         val r = a % b
         return if (r != 0L && (a < 0L) != (b < 0L)) q - 1L else q

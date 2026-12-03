@@ -35,7 +35,7 @@ import io.legado.app.core.quote.QuoteQrRejectReason.POSITION_NEGATIVE
 object QuoteQrPayloadBuilder {
 
     /** 软控制字符集：字段内直接剔除，不计入成品长度；制表 / 换行 / 回车属排版空白先例口径。 */
-    private val SOFT_CONTROLS: Set<Char> = setOf('\t', '\n', '\r', '\f', '\b')
+    private val SOFT_CONTROLS: Set<Char> = setOf('\t', '\n', '\r', '\u000C', '\u0008')
 
     /**
      * 构造入口（事件口径）：把 [Build] 事件拆给主入口，复用同一校验与拼装口径。

@@ -138,6 +138,7 @@ object VerticalPunctuationHang {
 
             // 列满起新列：当前列无可用格位时，开下一列再落位。
             var slot = current.nextFreeSlot(request.columnHeightCells)
+                ?: return VerticalHangResult.Rejected("当前列无可用落格槽位，整列已满，须上层换列后再排")
             if (slot == null) {
                 current = MutableColumnLayout(
                     columnIndex = columns.size,

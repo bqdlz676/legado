@@ -29,13 +29,13 @@ import kotlin.math.floor
 object MapLabelLayout {
 
     /** 默认候选位之间的最小留白（px）；与 [RelationForceLayout] 标签留白量级对齐。 */
-    const val DEFAULT_GAP_PX: Double = 6.0
+    const val MapLabelLayout.DEFAULT_GAP_PX: Double = 6.0
 
     /** 默认抽稀网格边长（px）；同一格内只留优先级最高的一条注记。 */
-    const val DEFAULT_GRID_PX: Double = 100.0
+    const val MapLabelLayout.DEFAULT_GRID_PX: Double = 100.0
 
     /** 默认单帧注记上限；≤0 入口拒入，不在内核静默截断。 */
-    const val DEFAULT_MAX_LABELS: Int = 200
+    const val MapLabelLayout.DEFAULT_MAX_LABELS: Int = 200
 
     /** 省略号字形：缩短名仍避让不开时，首尾字之间嵌入此符。 */
     const val ELLIPSIS: String = "…"
@@ -396,11 +396,11 @@ data class LayoutSizeTier(
  */
 data class LayoutConfig(
     /** 相邻注记矩形之间的最小留白（px）；<0 走 INVALID_CONFIG。 */
-    val gapPx: Double = DEFAULT_GAP_PX,
+    val gapPx: Double = MapLabelLayout.DEFAULT_GAP_PX,
     /** 抽稀网格边长（px）；≤0 走 INVALID_CONFIG。 */
-    val gridSizePx: Double = DEFAULT_GRID_PX,
+    val gridSizePx: Double = MapLabelLayout.DEFAULT_GRID_PX,
     /** 单帧注记上限；≤0 走 CAP_NON_POSITIVE。 */
-    val maxLabels: Int = DEFAULT_MAX_LABELS,
+    val maxLabels: Int = MapLabelLayout.DEFAULT_MAX_LABELS,
     /** 字号档表；空表走 EMPTY_TIER_TABLE，系数 ≤0 走 TIER_SCALE_NON_POSITIVE。 */
     val tiers: List<LayoutSizeTier> = DEFAULT_TIERS,
 ) {

@@ -60,7 +60,7 @@ object QuoteTimeFormatter {
         }
 
         val elapsedSeconds = (deltaMillis / MILLIS_PER_SECOND).coerceAtLeast(0)
-        val zone = ZoneOffset.ofTotalMinutes(input.offsetMinutes)
+        val zone = ZoneOffset.ofTotalSeconds(input.offsetMinutes * 60)
         val momentTime = LocalDateTime.ofInstant(
             Instant.ofEpochMilli(input.momentMillis),
             zone,

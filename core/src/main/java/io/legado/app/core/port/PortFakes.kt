@@ -175,7 +175,7 @@ class ScriptedRandom(
     companion object {
         /** 回落种子兜底取值：规格未指定随机种子，取固定常数保证跨 JVM 可复现。 */
         const val FALLBACK_SEED: Long = 42L
-        private const val LCG_MASK: Long = 0x7FFFFFFFFFFFFFFFL
+        private const val LCG_MASK: Long = 9223372036854775807L
         private const val LCG_MULT: Long = 6364136223846793005L
         private const val LCG_ADD: Long = 1442695040888963407L
     }
@@ -344,7 +344,7 @@ class InMemoryFilePort(
         val verdict = validate(path)
         lastVerdict = verdict
         if (verdict !is PathVerdict.Accepted) {
-            lastRead = ReadOutcome.RejectedPath(path, verdict.reason)
+            lastRead = ReadOutcome.RejectedPath(path, (verdict as? PathVerdict.Rejected)?.reason ?: "路径被拒绝")
             return null
         }
         synchronized(readFailures) {

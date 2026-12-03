@@ -184,10 +184,11 @@ object WordBoundaryPicker {
             left != null -> left
             else -> right
         }
+        val hit = checkNotNull(chosen) { "落点判空后仍无词，位置参数与词表不一致" }
         val surface = classify(text[position])
         val reason = "落点位于${if (surface == CharKind.SPACE) "空白" else "标点"}（下标 $position），" +
-            "已取最近词「${text.substring(chosen.start, chosen.endExclusive)}」"
-        return Located(chosen, onBoundary = true, trace = listOf(reason))
+            "已取最近词「${text.substring(hit.start, hit.endExclusive)}」"
+        return Located(hit, onBoundary = true, trace = listOf(reason))
     }
 
     /**

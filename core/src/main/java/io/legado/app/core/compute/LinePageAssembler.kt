@@ -107,8 +107,8 @@ object LinePageAssembler {
         val segmentIndex: Int,
         val occupiedStrips: Int,
         val plateNo: Int,
-        val placement: PlateTextFlowArbiter.PlatePlacement?,
-        val caption: PlateTextFlowArbiter.CaptionSlot?,
+        val placement: PlatePlacement?,
+        val caption: CaptionSlot?,
     )
 
     // ─────────────────────────── 三、产物密封类型（不可变纯数据） ───────────────────────────
@@ -149,8 +149,8 @@ object LinePageAssembler {
         val segmentIndex: Int,
         val plateNo: Int,
         val occupiedStrips: Int,
-        val placement: PlateTextFlowArbiter.PlatePlacement?,
-        val caption: PlateTextFlowArbiter.CaptionSlot?,
+        val placement: PlatePlacement?,
+        val caption: CaptionSlot?,
     )
 
     /**

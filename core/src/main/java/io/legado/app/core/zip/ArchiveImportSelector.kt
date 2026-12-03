@@ -286,7 +286,7 @@ object ArchiveImportSelector {
             missingName = missingNames.size,
         )
 
-        when {
+        return when {
             missingNames.isNotEmpty() -> SelectResult.MissingName(
                 missingNames = missingNames,
                 books = books,

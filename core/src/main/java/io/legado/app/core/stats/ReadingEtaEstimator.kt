@@ -391,7 +391,7 @@ object ReadingEtaEstimator {
 
     // 本地日历日序号：epoch 毫秒平移偏移后整日向下取整；负纪元由 floorDiv 兜住。
     private fun localDayIndex(epochMs: Long, zoneOffsetMinutes: Int): Long =
-        floorDiv(epochMs + zoneOffsetMinutes * 60_000L, DAY_MS)
+        Math.floorDiv(epochMs + zoneOffsetMinutes * 60_000L, DAY_MS)
 
     // 由 epoch 毫秒与偏移取本地日期键 `yyyy-MM-dd`。
     private fun dateKeyFor(epochMs: Long, zoneOffsetMinutes: Int): String {
@@ -426,7 +426,7 @@ object ReadingEtaEstimator {
             }
             acc += monthDays[i]
         }
-        return Triple(y, month, day)
+        return Triple(y.toLong(), month, day)
     }
 
     // 闰年判定：四年一闰、百年不闰、四百年再闰。

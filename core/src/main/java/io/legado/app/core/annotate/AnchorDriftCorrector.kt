@@ -12,7 +12,6 @@ import io.legado.app.core.annotate.AnchorDriftState.RejectReason.RangeInverted
 import io.legado.app.core.annotate.AnchorDriftState.RejectReason.TextEmpty
 import io.legado.app.core.annotate.AnchorDriftState.DriftState.Rejected
 import kotlin.math.abs
-import io.legado.app.core.annotate.AnchorDriftState.DriftState.Aligned
 
 /**
  * 批注锚点漂移判定器：给定旧锚点偏移 / 区间与修订后新正文，出漂移量、阈值闸与修正区间的

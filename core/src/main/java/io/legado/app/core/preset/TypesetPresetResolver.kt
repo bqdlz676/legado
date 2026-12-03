@@ -256,21 +256,21 @@ object TypesetPresetResolver {
                 note = "背景缺失，兜底 $FALLBACK_BACKGROUND",
             )
         } else {
-            resolvedBackground = background
+            resolvedBackground = background.asResolved()
         }
 
         val resolved = ResolvedTypeset(
-            fontSize = fontSize,
-            lineHeight = clampedLineHeight,
-            letterSpacing = letterSpacing,
-            paragraphSpacing = clampedParagraph,
-            indent = indent,
-            marginLeft = clampedMargins.first,
-            marginRight = clampedMargins.second,
-            marginTop = clampedTop,
-            marginBottom = clampedBottom,
+            fontSize = fontSize.asResolved(),
+            lineHeight = clampedLineHeight.asResolved(),
+            letterSpacing = letterSpacing.asResolved(),
+            paragraphSpacing = clampedParagraph.asResolved(),
+            indent = indent.asResolved(),
+            marginLeft = clampedMargins.first.asResolved(),
+            marginRight = clampedMargins.second.asResolved(),
+            marginTop = clampedTop.asResolved(),
+            marginBottom = clampedBottom.asResolved(),
             background = resolvedBackground,
-            fontFamily = fontFamily,
+            fontFamily = fontFamily.asResolved(),
             traces = traces.toList(),
         )
 
@@ -290,7 +290,11 @@ object TypesetPresetResolver {
         val value: T?,
         val source: PresetLayer?,
         val overriddenCount: Int,
-    )
+    ) {
+        /** 转公开参数态；是否钳位 / 兜底由调用方按分支标注。 */
+        fun asResolved(clamped: Boolean = false, note: String? = null): ResolvedParam<T> =
+            ResolvedParam(value = value, source = source, overriddenCount = overriddenCount, clamped = clamped, note = note)
+    }
 
     /** 按层序取某参数最高层非空值；每出现一次更高层非空覆盖已有非空，计数 +1 并留痕；`null` 不计覆盖。 */
     private fun <T> choose(

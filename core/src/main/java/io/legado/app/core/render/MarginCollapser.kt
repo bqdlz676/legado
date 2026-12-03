@@ -59,7 +59,7 @@ object MarginCollapser {
 
         // 键重复闸：同一键出现两次，相邻对无法按键稳定对齐。
         val duplicate = blocks.groupingBy { it.key }.eachCount()
-            .firstOrNull { it.value > 1 }?.key
+            .entries.firstOrNull { it.value > 1 }?.key
         if (duplicate != null) {
             return reject(
                 events,

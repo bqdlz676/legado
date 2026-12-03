@@ -251,8 +251,7 @@ object ScrollZoomContract {
     private fun nearestTier(currentScale: Float, context: ZoomContext): Float {
         val targetLog = ln(currentScale.toDouble())
         return context.tiers.minByOrNull { tier ->
-            val distance = abs(ln(tier / context.baseFontSizePx) - targetLog)
-            distance to tier
+            abs(ln(tier / context.baseFontSizePx) - targetLog)
         } ?: context.tiers.first()
     }
 

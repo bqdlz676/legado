@@ -27,7 +27,7 @@ package io.legado.app.core.relativity
 class RelativityLabCurve(points: List<LabPoint>) {
 
     /** 二分迭代次数：50 次后括号宽度远小于 1 km，精度足够。 */
-    private const val BISECT_ITERATIONS: Int = 50
+    private val bisectIterations: Int = 50
 
     /** 按高度升序的不可变副本；构造侧排序，后续不再改动。 */
     private val points: List<LabPoint> = points.sortedBy { it.altitudeKm }
@@ -70,7 +70,7 @@ class RelativityLabCurve(points: List<LabPoint>) {
         }
         var left = lo
         var right = hi
-        repeat(BISECT_ITERATIONS) {
+        repeat(bisectIterations) {
             val mid = (left + right) / 2.0
             if (quadraticAt(triad, mid) * quadraticAt(triad, left) <= 0.0) {
                 right = mid

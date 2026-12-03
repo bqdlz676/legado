@@ -13,10 +13,6 @@ import io.legado.app.core.annotate.AnnotationReplyState.ReplyInput
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyNode
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.RootOnly
 import io.legado.app.core.annotate.AnnotationReplyState.VISIBLE_LEVELS
-import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.DuplicateFloorRejected
-import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.Expanded
-import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.MissingParentRejected
-import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.NegativeCountRejected
 
 /**
  * 批注回复楼层折叠器：按楼层构树、末 N 层全显、更早层折叠并回报折叠条数的纯函数内核。

@@ -34,13 +34,13 @@ object TerritoryLayerContract {
     const val HARD_MAX_ZOOM: Int = 18
 
     /** 默认套色槽位数：四色启发式上界；相邻同色判据在 [greedyColor] 内执行。 */
-    const val DEFAULT_PALETTE_SIZE: Int = 4
+    const val TerritoryLayerContract.DEFAULT_PALETTE_SIZE: Int = 4
 
     /** 默认 DP 简化阈值（屏幕平面单位）：点到参考线段垂直距离平方低于此值即抽掉。 */
-    const val DEFAULT_SIMPLIFY_EPS: Double = 1e-6
+    const val TerritoryLayerContract.DEFAULT_SIMPLIFY_EPS: Double = 1e-6
 
     /** 默认基础描边宽度（屏幕 px）；随层级放大的系数见 [strokeWidth]。 */
-    const val DEFAULT_BASE_STROKE_PX: Double = 1.5
+    const val TerritoryLayerContract.DEFAULT_BASE_STROKE_PX: Double = 1.5
 
     /** 退化多边形判据：有向面积绝对值低于此值，质心退化为顶点平均，不按形心公式除零。 */
     private const val DEGENERATE_AREA_EPS: Double = 1e-12
@@ -486,12 +486,12 @@ sealed interface TerritoryLayerResult {
 
 /** 套色槽位 / DP 阈值 / 基础描边集中配置；阈值系数钉在这一处，调参只动本类。 */
 data class TerritoryConfig(
-    /** 套色槽位上限；<1 走 INVALID_CONFIG；四色启发式默认 [DEFAULT_PALETTE_SIZE]。 */
-    val paletteSize: Int = DEFAULT_PALETTE_SIZE,
+    /** 套色槽位上限；<1 走 INVALID_CONFIG；四色启发式默认 [TerritoryLayerContract.DEFAULT_PALETTE_SIZE]。 */
+    val paletteSize: Int = TerritoryLayerContract.DEFAULT_PALETTE_SIZE,
     /** DP 简化阈值（屏幕平面单位）；<0 或非有限走 INVALID_CONFIG。 */
-    val simplifyEpsilon: Double = DEFAULT_SIMPLIFY_EPS,
+    val simplifyEpsilon: Double = TerritoryLayerContract.DEFAULT_SIMPLIFY_EPS,
     /** 基础描边宽度（屏幕 px）；≤0 走 INVALID_CONFIG，层级系数在契约内算定。 */
-    val baseStrokePx: Double = DEFAULT_BASE_STROKE_PX,
+    val baseStrokePx: Double = TerritoryLayerContract.DEFAULT_BASE_STROKE_PX,
 ) {
     companion object {
         /** 默认配置实例；单测可调参拷贝（copy）后传入。 */

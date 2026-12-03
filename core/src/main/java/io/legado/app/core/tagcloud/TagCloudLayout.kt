@@ -1,7 +1,6 @@
 package io.legado.app.core.tagcloud
 
 import io.legado.app.core.tag.TagTaxonomyBuilder
-import kotlin.math.log1p
 import kotlin.math.max
 
 /**

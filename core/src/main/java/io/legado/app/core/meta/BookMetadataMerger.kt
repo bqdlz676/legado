@@ -204,13 +204,18 @@ object BookMetadataMerger {
             )
         }
 
-        val title = pickScalar(sources, extract = { it.title })?.let { it.toFieldValue { c -> c.normalized } }
+        val title = pickScalar(sources, extract = { it.title })
+            ?.toFieldValue { c -> c.normalized }
+            ?: FieldValue.Unresolved("标题无有效候选")
         val translator = pickScalar(sources, extract = { it.translator })
-            ?.let { it.toFieldValue { c -> c.normalized } }
+            ?.toFieldValue { c -> c.normalized }
+            ?: FieldValue.Unresolved("译者无有效候选")
         val publisher = pickScalar(sources, extract = { it.publisher })
-            ?.let { it.toFieldValue { c -> c.normalized } }
+            ?.toFieldValue { c -> c.normalized }
+            ?: FieldValue.Unresolved("出版社无有效候选")
         val coverUrl = pickScalar(sources, extract = { it.coverUrl })
-            ?.let { it.toFieldValue { c -> c.normalized } }
+            ?.toFieldValue { c -> c.normalized }
+            ?: FieldValue.Unresolved("封面地址无有效候选")
 
         val yearPick = pickScalar(
             sources,
@@ -220,7 +225,8 @@ object BookMetadataMerger {
                 if (parseYear(c.raw, referenceYear).isFuture) DropReason.FutureYear else DropReason.LowerScore
             },
         )
-        val year = yearPick?.let { it.toFieldValue { c -> parseYear(c.raw, referenceYear) } }
+        val year = yearPick?.toFieldValue { c -> parseYear(c.raw, referenceYear) }
+            ?: FieldValue.Unresolved("出版年无有效候选")
 
         val isbnPick = pickScalar(
             sources,
@@ -230,20 +236,22 @@ object BookMetadataMerger {
                 if (!analyzeIsbn(c.raw).valid) DropReason.InvalidChecksum else DropReason.LowerScore
             },
         )
-        val isbn = isbnPick?.let { it.toFieldValue { c -> analyzeIsbn(c.raw) } }
+        val isbn = isbnPick?.toFieldValue { c -> analyzeIsbn(c.raw) }
+            ?: FieldValue.Unresolved("ISBN 无有效候选")
 
         val pages = pickScalar(sources, extract = { it.pages })
-            ?.let { it.toFieldValue { c -> parsePages(c.raw) } }
+            ?.toFieldValue { c -> parsePages(c.raw) }
+            ?: FieldValue.Unresolved("页数无有效候选")
 
         val description = pickScalar(
             sources,
             extract = { it.description },
             factor = { _, raw -> minOf(raw.trim().length.toDouble() / DESC_IDEAL_LENGTH, 1.0) },
-        ).map { pick ->
+        )?.let { pick ->
             val overLimit = pick.winner.raw.trim().length > DESC_HARD_MAX_LENGTH
             val note = if (overLimit) "简介超过硬上限 $DESC_HARD_MAX_LENGTH 字，已保留原文并标记超限" else null
             pick.toFieldValue(note) { c -> c.normalized }
-        }
+        } ?: FieldValue.Unresolved("简介无有效候选")
 
         val author = mergeList(sources) { it.author?.let { a -> splitMulti(a) } ?: emptyList() }
         val tags = mergeList(sources) { it.tags.map { t -> t.trim() }.filter { t -> t.isNotEmpty() } }
@@ -327,7 +335,7 @@ object BookMetadataMerger {
     }
 
     /** 择优结果转字符串字段态；备注透传（如简介超限）。 */
-    private fun ScalarPick.toFieldValue(note: String? = null, mapValue: (Candidate) -> String): FieldValue<String> {
+    private fun <T> ScalarPick.toFieldValue(note: String? = null, mapValue: (Candidate) -> T): FieldValue<T> {
         return FieldValue.Resolved(
             FieldWinner(
                 value = mapValue(winner),

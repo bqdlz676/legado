@@ -180,7 +180,7 @@ object EraAxisTicks {
          * @param reason 冲突原因短句（中文，可回源展示）
          */
         data class SegmentConflict(
-            val conflicts: List<SegmentConflict>,
+            val conflicts: List<EraAxisTicks.SegmentConflict>,
             val reason: String,
         ) : AxisTicksResult
     }

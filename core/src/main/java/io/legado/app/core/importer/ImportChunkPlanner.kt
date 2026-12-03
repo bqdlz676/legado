@@ -380,8 +380,8 @@ object ImportChunkPlanner {
         for (index in 0 until newTotal) {
             val start = index * newSize
             val end = minOf(start + newSize, total)
-            val firstOld = floorDiv(start, oldSize)
-            val lastOld = floorDiv(end - 1, oldSize)
+            val firstOld = Math.floorDiv(start, oldSize)
+            val lastOld = Math.floorDiv(end - 1, oldSize)
             if ((firstOld..lastOld).all { it in oldCompleted }) {
                 mappedCompleted += index
             }
@@ -422,7 +422,7 @@ object ImportChunkPlanner {
     }
 
     /** 整数除法向下取整（Long）；重映射算旧块区间边界用。 */
-    private fun floorDiv(value: Long, divisor: Long): Int = (value / divisor).toInt()
+    private fun Math.floorDiv(value: Long, divisor: Long): Int = (value / divisor).toInt()
 
     /** 半进位四舍五入到 [PERCENT_DECIMALS] 位，钳在 [0, 100]；非收尾位置不顶满 100。 */
     private fun roundPercent(raw: Double, terminal: Boolean): Double {

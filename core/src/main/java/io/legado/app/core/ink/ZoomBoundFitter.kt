@@ -233,22 +233,28 @@ object ZoomBoundMachine {
     ): ZoomMachineState = when (event) {
         is ZoomBoundEvent.PinchStart -> when (state) {
             is ZoomMachineState.Blocked -> state
-            else -> ZoomMachineState.Active(state.snapshot, ZoomBoundHold.NONE, 0)
+            is ZoomMachineState.Idle -> ZoomMachineState.Active(state.snapshot, ZoomBoundHold.NONE, 0)
+            is ZoomMachineState.Active -> ZoomMachineState.Active(state.snapshot, ZoomBoundHold.NONE, 0)
         }
 
         is ZoomBoundEvent.PinchStep -> when (state) {
             is ZoomMachineState.Blocked -> state
-            else -> applyPinch(state.snapshot, event, config, state.hold(), state.pressure())
+            is ZoomMachineState.Idle ->
+                applyPinch(state.snapshot, event, config, ZoomBoundHold.NONE, 0)
+            is ZoomMachineState.Active ->
+                applyPinch(state.snapshot, event, config, state.hold, state.pressureCount)
         }
 
         is ZoomBoundEvent.PanStep -> when (state) {
             is ZoomMachineState.Blocked -> state
-            else -> applyPan(state.snapshot, event, config)
+            is ZoomMachineState.Idle -> applyPan(state.snapshot, event, config)
+            is ZoomMachineState.Active -> applyPan(state.snapshot, event, config)
         }
 
         ZoomBoundEvent.Release -> when (state) {
             is ZoomMachineState.Blocked -> state
-            else -> ZoomMachineState.Idle(state.snapshot)
+            is ZoomMachineState.Idle -> ZoomMachineState.Idle(state.snapshot)
+            is ZoomMachineState.Active -> ZoomMachineState.Idle(state.snapshot)
         }
     }
 
@@ -292,8 +298,8 @@ object ZoomBoundMachine {
             clamp.clampedLower -> ZoomBoundHold.LOWER
             else -> ZoomBoundHold.NONE
         }
-        val pressure = when (hold) {
-            ZoomBoundHold.NONE -> 0
+        val pressure = when {
+            hold == ZoomBoundHold.NONE -> 0
             previousHold == hold -> previousCount + 1
             else -> 1
         }

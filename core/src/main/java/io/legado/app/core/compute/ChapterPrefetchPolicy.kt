@@ -169,7 +169,7 @@ object ChapterPrefetchPolicy {
                 val flipped = VerdictGate(stable = candidate, pending = null, streak = 1)
                 candidate to flipped
             } else {
-                gate.copy(pending = candidate, streak = nextStreak) to gate.stable
+                gate.stable to gate.copy(pending = candidate, streak = nextStreak)
             }
         }
 

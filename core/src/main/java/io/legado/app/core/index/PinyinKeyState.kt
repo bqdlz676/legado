@@ -123,7 +123,7 @@ object PinyinKeyState {
         data class EntryTooLong(val rawEntry: String, val length: Int, val cap: Int) : PinyinKeyEvent
 
         /** 转写表为空，无单字读音可查。 */
-        data class TableEmpty : PinyinKeyEvent
+        data object TableEmpty : PinyinKeyEvent
 
         /** 转写表存在非单字符键 [badKey]，表结构非法，整条拒绝。 */
         data class NonSingleCharKey(val badKey: String) : PinyinKeyEvent

@@ -29,7 +29,7 @@ import io.legado.app.core.share.ShareCodec.DecodeOutcome.VersionTooNew
  *   末尾追加 2 位校验位：对载荷做自实现 FNV-1a 32 位哈希，取低 8 位转小写十六进制。
  * - 长度上限集中在此件：书 id ≤ [MAX_BOOK_ID_LENGTH] 字符；整串 ≤ [MAX_TOKEN_LENGTH] 字符。
  * - 版本口径：当前版本 [CURRENT_VERSION]；低版本串可读并标 [DecodeOutcome.Success.Legacy]，
- *   高版本串拒收为 [DecodeOutcome.Failure.VersionTooNew]。
+ *   高版本串拒收为 [DecodeOutcome.VersionTooNew]。
  * - 任何残缺 / 非法输入一律落封闭 [DecodeOutcome.Failure] 分支，禁 `null`、禁静默降级、
  *   禁空白态；失败原因可读，供接线层直接展示或回源核对。
  */
@@ -210,20 +210,20 @@ object ShareCodec {
      */
     fun decode(token: String): DecodeOutcome {
         if (token.isEmpty()) {
-            return DecodeOutcome.Failure.EmptyInput("分享串为空，无可解析字段")
+            return DecodeOutcome.EmptyInput("分享串为空，无可解析字段")
         }
         if (token.length > MAX_TOKEN_LENGTH) {
-            return DecodeOutcome.Failure.TokenTooLong(
+            return DecodeOutcome.TokenTooLong(
                 "分享串长 ${token.length} 超过上限 $MAX_TOKEN_LENGTH，拒绝解析",
             )
         }
         if (token.any { !isBase64UrlChar(it) }) {
-            return DecodeOutcome.Failure.InvalidChar(
+            return DecodeOutcome.InvalidChar(
                 "串内含 URL-safe Base64 字母表之外的字符（允许 A-Z a-z 0-9 - _，不含 + / =）",
             )
         }
         if (token.length < CHECKSUM_HEX_WIDTH) {
-            return DecodeOutcome.Failure.MissingField(
+            return DecodeOutcome.MissingField(
                 "分享串短于校验位宽度 $CHECKSUM_HEX_WIDTH，载荷与校验位缺失",
             )
         }
@@ -231,50 +231,50 @@ object ShareCodec {
         val body = token.substring(0, token.length - CHECKSUM_HEX_WIDTH)
         val wantChecksum = token.substring(token.length - CHECKSUM_HEX_WIDTH)
         val payload = base64UrlDecode(body)
-            ?: return DecodeOutcome.Failure.InvalidChar(
+            ?: return DecodeOutcome.InvalidChar(
                 "Base64URL 载荷无法还原（分组长度非法或位值越界）",
             )
 
         val gotChecksum = checksumHex(payload)
         if (!gotChecksum.equals(wantChecksum, ignoreCase = true)) {
-            return DecodeOutcome.Failure.ChecksumMismatch(
+            return DecodeOutcome.ChecksumMismatch(
                 "校验失败：载荷重算 $gotChecksum，串内 $wantChecksum",
             )
         }
 
         val records = parseRecords(payload)
-            ?: return DecodeOutcome.Failure.MissingField(
+            ?: return DecodeOutcome.MissingField(
                 "载荷按长度前缀读不满 ${FIELD_ORDER.size} 条记录，字段缺失",
             )
         if (records.extra) {
-            return DecodeOutcome.Failure.ExtraField(
+            return DecodeOutcome.ExtraField(
                 "四条记录读完后载荷仍有 ${records.remainingBytes} 字节残留，字段多余",
             )
         }
 
         val bookId = records.values[0].toString(UTF_8)
         val chapterIndex = parseNonNegativeInt(records.values[1])
-            ?: return DecodeOutcome.Failure.InvalidField(
+            ?: return DecodeOutcome.InvalidField(
                 "章序号记录非法：\"${records.values[1].toString(UTF_8)}\" 非十进制非负整数",
             )
         val charOffset = parseNonNegativeInt(records.values[2])
-            ?: return DecodeOutcome.Failure.InvalidField(
+            ?: return DecodeOutcome.InvalidField(
                 "字符偏移记录非法：\"${records.values[2].toString(UTF_8)}\" 非十进制非负整数",
             )
         val version = parseNonNegativeInt(records.values[3])
-            ?: return DecodeOutcome.Failure.InvalidField(
+            ?: return DecodeOutcome.InvalidField(
                 "版本号记录非法：\"${records.values[3].toString(UTF_8)}\" 非十进制非负整数",
             )
 
         if (bookId.length > MAX_BOOK_ID_LENGTH) {
-            return DecodeOutcome.Failure.BookIdTooLong(
+            return DecodeOutcome.BookIdTooLong(
                 "书 id 长度 ${bookId.length} 超过上限 $MAX_BOOK_ID_LENGTH",
             )
         }
 
         val ref = ShareRef(bookId, chapterIndex, charOffset, version)
         return when {
-            version > CURRENT_VERSION -> DecodeOutcome.Failure.VersionTooNew(
+            version > CURRENT_VERSION -> DecodeOutcome.VersionTooNew(
                 "版本过新：串内版本 $version 高于当前版本 $CURRENT_VERSION，本版内核拒收",
             )
             version < CURRENT_VERSION -> DecodeOutcome.Success.Legacy(ref)

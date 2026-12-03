@@ -398,7 +398,7 @@ object CorePipelines {
      */
     fun extractChapterBody(text: String, chapter: Chapter): String {
         val lines = LINE_SPLIT_REGEX.split(text)
-        return (chapter.startLine + 1)..chapter.endLine
+        return ((chapter.startLine + 1)..chapter.endLine)
             .filter { it in lines.indices }
             .joinToString("\n") { lines[it] }
             .trim()

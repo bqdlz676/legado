@@ -370,7 +370,7 @@ object ProsodySentenceSplitter {
 
     /** 句末字查内置粗韵组；未收入字集返回 null（归组未知，不猜韵）。 */
     private fun rhymeGroupOf(ch: Char): String? =
-        RHYME_GROUPS.firstOrNull { (_, set) -> ch in set }?.first
+        RHYME_GROUPS.entries.firstOrNull { (_, set) -> ch in set }?.first
 
     /** 同位断点去重：同一下标只留层级最高者（句 ＞ 读 ＞ 顿），既有标点优先于推断。 */
     private fun deduplicate(marks: List<ProsoMark>): List<ProsoMark> {

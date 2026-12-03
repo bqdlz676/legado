@@ -132,7 +132,7 @@ object RelationGraphProjection {
                 y = screenYs[i],
                 clusterId = cid,
                 clusterSize = size,
-                label = null,
+                labelPlacement = null,
             )
         }
 
@@ -256,12 +256,12 @@ object RelationGraphProjection {
                 overDense && !isClusterRepresentative -> null
                 else -> resolveSlot(node, placedRects, config)
             }
-            val label = slot?.let {
+            val placement = slot?.let {
                 val (ax, ay) = labelAnchor(node.x, node.y, it, config)
                 placedRects.add(LabelRect(ax, ay, config))
                 ScreenLabel(anchorX = ax, anchorY = ay, slot = it, hidden = false)
             } ?: ScreenLabel.hidden()
-            node.copy(label = label)
+            node.copy(labelPlacement = placement)
         }
         return LabelPlacementResult(labeled, overDense)
     }

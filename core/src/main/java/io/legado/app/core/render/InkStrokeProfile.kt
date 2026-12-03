@@ -122,12 +122,12 @@ object InkStrokeProfile {
             val jitterN = (rng.nextUnit() * 2.0 - 1.0) * amp
             profilePoints.add(
                 StrokeProfilePoint(
-                    x = p.x + tangent.tx * jitterT + normal.nx * jitterN,
-                    y = p.y + tangent.ty * jitterT + normal.ny * jitterN,
+                    x = p.x + tangent.tx * jitterT + (-normal.ty) * jitterN,
+                    y = p.y + tangent.ty * jitterT + normal.tx * jitterN,
                     tangentX = tangent.tx,
                     tangentY = tangent.ty,
-                    normalX = normal.nx,
-                    normalY = normal.ny,
+                    normalX = (-normal.ty),
+                    normalY = normal.tx,
                     width = width,
                     pressureRatio = pressureRatio(p, speeds[i], config),
                     arcRatio = arcRatio,

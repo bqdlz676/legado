@@ -13,10 +13,6 @@ import io.legado.app.core.annotate.AnnotationReorderState.ReorderFloor
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderedFloor
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderState
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.ReversedOffsetRejected
-import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.AuthorKeyEmptyRejected
-import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.DuplicateAnchorRejected
-import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.OffsetOutOfRangeRejected
-import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.OverLimitRejected
 
 /**
  * 批注回复楼层按正文位置重排器：稳定排序 + 封闭校验的纯函数内核。

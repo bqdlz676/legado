@@ -2,7 +2,6 @@ package io.legado.app.core.stats
 
 import java.time.LocalDate
 import java.time.temporal.WeekFields
-import kotlin.math.floorMod
 
 /**
  * 一条阅读计时记录的纯 JVM 数据载体。
@@ -333,8 +332,8 @@ object WeeklyReadingAccumulator {
      */
     private fun mondayDayIndex(recordedAtEpochMs: Long, zoneOffsetMinutes: Int): Long {
         val localEpochMs = recordedAtEpochMs + zoneOffsetMinutes * 60_000L
-        val localDayIndex = floorDiv(localEpochMs, DAY_MS)
-        val weekday = floorMod(localDayIndex + 3, 7) // 1970-01-01 为周四，Monday=0 时周四序号为 3
+        val localDayIndex = Math.floorDiv(localEpochMs, DAY_MS)
+        val weekday = Math.floorMod(localDayIndex + 3, 7) // 1970-01-01 为周四，Monday=0 时周四序号为 3
         return localDayIndex - weekday
     }
 
@@ -345,8 +344,8 @@ object WeeklyReadingAccumulator {
      * 归一保证区间错位传入（如落在周中某一天）也能对齐到整周。
      */
     private fun normalizeToMonday(epochMs: Long): Long {
-        val dayIndex = floorDiv(epochMs, DAY_MS)
-        val weekday = floorMod(dayIndex + 3, 7)
+        val dayIndex = Math.floorDiv(epochMs, DAY_MS)
+        val weekday = Math.floorMod(dayIndex + 3, 7)
         return (dayIndex - weekday) * DAY_MS
     }
 }

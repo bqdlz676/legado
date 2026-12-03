@@ -39,7 +39,7 @@ object QuoteExcerptor {
     const val HARD_MAX_SELECTION_CHARS: Int = 2000
 
     /** 段内需要压成单个半角空格的空白字符集（含全角空格、制表、换页）。 */
-    private val WHITESPACE_CHARS = setOf(' ', '\t', '\u3000', '\r', '\n', '\f')
+    private val WHITESPACE_CHARS = setOf(' ', '\t', '\u3000', '\r', '\n', '\u000C')
 
     /** 段首 / 段尾可剥离的包裹标点与句读标点；句内同字符原样保留。 */
     private val WRAP_PUNCTUATION = setOf(

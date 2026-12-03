@@ -157,7 +157,7 @@ object TableColumnWidthAllocator {
             events += TableColumnWidthEvent.EqualSplitFallback(
                 "比例份额跌破最小列宽 $config.minColumnCells 格下限，回退等分总宽",
             )
-            val equalShare = availableCells / columns.size
+            val equalShare = availableCells.toDouble() / columns.size
             rawShares = List(columns.size) { equalShare }
         } else {
             mode = TableColumnWidthMode.PROPORTIONAL

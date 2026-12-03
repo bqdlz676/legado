@@ -143,17 +143,19 @@ object IndexPageWindow {
             else -> state
         }
 
-        is WindowState.SinglePage,
-        is WindowState.MultiPage,
-        is WindowState.Clamped,
-        is WindowState.PrefetchExtended,
-        -> when (event) {
-            is WindowEvent.GotoPage -> goto(state.model, event.page)
-            WindowEvent.NextPage -> next(state.model)
-            WindowEvent.PrevPage -> prev(state.model)
-            is WindowEvent.EntriesChanged -> rebase(state.model, event.totalEntries)
-            WindowEvent.ExpandPrefetch -> extendPrefetch(state)
-        }
+        is WindowState.SinglePage -> pageEvent(state.model, event)
+        is WindowState.MultiPage -> pageEvent(state.model, event)
+        is WindowState.Clamped -> pageEvent(state.model, event)
+        is WindowState.PrefetchExtended -> pageEvent(state.model, event)
+    }
+
+    /** 有页态的公共事件派发：模型取自各态自身快照，口径与 [apply] 一致。 */
+    private fun pageEvent(model: WindowModel, event: WindowEvent): WindowState = when (event) {
+        is WindowEvent.GotoPage -> goto(model, event.page)
+        WindowEvent.NextPage -> next(model)
+        WindowEvent.PrevPage -> prev(model)
+        is WindowEvent.EntriesChanged -> rebase(model, event.totalEntries)
+        WindowEvent.ExpandPrefetch -> extendPrefetch(goto(model, model.currentPage))
     }
 
     /**

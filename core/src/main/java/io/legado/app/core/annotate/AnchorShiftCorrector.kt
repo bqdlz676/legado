@@ -16,7 +16,6 @@ import io.legado.app.core.annotate.AnchorShiftState.ShiftState.Rejected
 import io.legado.app.core.annotate.AnchorShiftState.ShiftState.ShiftedRight
 import io.legado.app.core.annotate.AnchorShiftState.ShiftState.Shrunk
 import io.legado.app.core.annotate.AnchorShiftState.ShiftState.Untouched
-import io.legado.app.core.annotate.AnchorShiftState.ShiftEvent.Delete
 
 /**
  * 批注锚点偏移校正器：给定批注区间与一次正文编辑事件，按坐标算术出五态封闭结果的纯函数内核。

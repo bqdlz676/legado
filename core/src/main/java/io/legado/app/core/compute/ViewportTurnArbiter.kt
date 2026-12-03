@@ -501,7 +501,7 @@ object ViewportTurnArbiter {
         if (neighborCachePages < 0) {
             return TurnVerdict.Unacceptable("邻居缓存页数为负：$neighborCachePages")
         }
-        val duplicate = chapters.groupingBy { it.chapterId }.eachCount().firstOrNull { it.value > 1 }
+        val duplicate = chapters.groupingBy { it.chapterId }.eachCount().entries.firstOrNull { it.value > 1 }
         if (duplicate != null) {
             return TurnVerdict.Unacceptable("章标识重复：「${duplicate.key}」出现 ${duplicate.value} 次，目录拓扑不唯一")
         }
@@ -555,7 +555,7 @@ object ViewportTurnArbiter {
             }
         }
 
-        var cursor = start
+        var cursor = checkNotNull(start) { "空章兜底已返回，此处应非空" }
         val crossed = mutableListOf<String>()
         while (true) {
             val chapter = chapters[cursor]

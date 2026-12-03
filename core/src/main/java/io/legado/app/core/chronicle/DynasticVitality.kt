@@ -243,7 +243,7 @@ interface DynasticVitalityContract {
             }
             // 同年两条锚点强度不一 = 同一时点两个国势，归属不可判，拒绝入表。
             val duplicate = profile.milestones.groupBy { it.year }
-                .firstOrNull { (_, list) -> list.size > 1 }
+                .entries.firstOrNull { (_, list) -> list.size > 1 }
             if (duplicate != null) {
                 return "公元 ${duplicate.key} 年登记 ${duplicate.value.size} 条里程碑，同年强度歧义"
             }

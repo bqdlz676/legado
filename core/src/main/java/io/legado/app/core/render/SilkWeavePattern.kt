@@ -175,7 +175,7 @@ interface SilkWeavePatternContract {
         /** 经线哈希种子盐：与纬向 / 花位哈希错开模位，避免粗细系数与浮沉同模重合。 */
         private const val THREAD_SALT: Long = 0x5EA177ADEL
         /** 哈希混合乘数（经线序号）：整数雪崩常量，只要求序列确定，不要求密码学强度。 */
-        private const val MUL_X: Long = 0x9E3779B97F4A7C15L
+        private const val MUL_X: Long = -7046029254386353131L
         /** 哈希二次混合乘数：整数雪崩收尾常量。 */
         private const val MIX_ROUND: Long = 0xFF51AFD7ED55CCDL
         /** 格点哈希掩码：取正 31 位折算到 [0,1)。 */

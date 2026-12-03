@@ -10,9 +10,6 @@ import io.legado.app.core.annotate.AnnotationVisibilityState.VisibleAnnotation
 import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityAction
 import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityRule
 import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityState
-import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityState.AllHidden
-import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityState.AllVisible
-import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityState.Invalid
 
 /**
  * 批注可见性过滤器：给定批注列表与条件集，出过滤快照（保留项 / 屏蔽项分开，屏蔽项带命中条件）。

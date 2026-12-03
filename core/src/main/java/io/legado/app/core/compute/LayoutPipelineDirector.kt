@@ -327,14 +327,14 @@ object LayoutPipelineDirector {
         val paragraphVerdict = runParagraphStage(input)
 
         val reports = listOf(
-            StageReport(PipelineStage.CHAPTER, chapterVerdict.outcome, ASSIGNED_CHAPTER),
-            StageReport(PipelineStage.PARAGRAPH, paragraphVerdict.outcome, ASSIGNED_PARAGRAPH),
+            StageReport(PipelineStage.CHAPTER, chapterVerdict, ASSIGNED_CHAPTER),
+            StageReport(PipelineStage.PARAGRAPH, paragraphVerdict, ASSIGNED_PARAGRAPH),
             StageReport(PipelineStage.LINE, StageOutcome.Completed(0), ASSIGNED_LINE),
             StageReport(PipelineStage.PAGE, StageOutcome.Completed(0), ASSIGNED_PAGE),
             StageReport(PipelineStage.VISIBLE_WINDOW, StageOutcome.Completed(0), ASSIGNED_WINDOW),
         )
 
-        val display = resolveDisplay(chapterVerdict.outcome, paragraphVerdict.outcome, input.chapters.size)
+        val display = resolveDisplay(chapterVerdict, paragraphVerdict, input.chapters.size)
         return PipelineOutcome(reports, paragraphVerdict.conditions, display)
     }
 
@@ -351,15 +351,15 @@ object LayoutPipelineDirector {
         }
         val decisions = ChapterSplitContract.decide(entries)
 
-        val unresolvable = decisions.filterIsInstance<ChapterSplitContract.Unresolvable>()
+        val unresolvable = decisions.filterIsInstance<ChapterSplitContract.ChapterDecision.Unresolvable>()
         if (unresolvable.isNotEmpty()) {
             val reason = unresolvable.joinToString("；") { it.reason }
             return StageOutcome.Blocked("章阶段存在无法处置条目：$reason")
         }
         val kept = decisions.count {
-            it is ChapterSplitContract.Keep ||
-                it is ChapterSplitContract.MergeInto ||
-                it is ChapterSplitContract.SplitAt
+            it is ChapterSplitContract.ChapterDecision.Keep ||
+                it is ChapterSplitContract.ChapterDecision.MergeInto ||
+                it is ChapterSplitContract.ChapterDecision.SplitAt
         }
         return StageOutcome.Completed(kept)
     }

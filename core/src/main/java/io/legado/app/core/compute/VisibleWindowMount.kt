@@ -378,6 +378,9 @@ data class RowInterval(
         return (start until endExclusive).filter { it !in other }
     }
 
+    /** 行是否落在本区间内；供差集 `!in` 判定使用。 */
+    operator fun contains(row: Int): Boolean = row in start until endExclusive
+
     /** 展开为升序行号表；空区间为空表。 */
     fun toList(): List<Int> = (start until endExclusive).toList()
 }
