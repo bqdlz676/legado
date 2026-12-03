@@ -96,7 +96,7 @@ object ReplaceBatchPlanner {
         val points = pointsUpTo(chunks, chunkIndex)
         val completed = chunkIndex + 1
 
-        if (restoredBase != null && chunkIndex <= restoredBase.pointIndex) {
+        if (restoredBase != null && chunkIndex <= restoredBase.chunkIndex) {
             return state
         }
         return if (completed == chunks.size) {

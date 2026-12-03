@@ -302,7 +302,7 @@ object DownloadQueuePlanner {
         val runtime = ledger.inFlight.firstOrNull { it.taskId == taskId } ?: return state
         val remainingInFlight = ledger.inFlight.filterNot { it.taskId == taskId }
         val nextAttempts = runtime.attemptsUsed + 1
-        val admitted = admitNext(remainingInFlight, ledger.waiting, ledger.parked, maxSlots)
+        val admitted = ledgerOf(admitNext(remainingInFlight, ledger.waiting, ledger.parked, maxSlots))
 
         if (nextAttempts >= config.maxAttempts) {
             return DownloadQueueState.Exhausted(

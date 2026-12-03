@@ -186,7 +186,7 @@ object TabColumnMapper {
      */
     private fun codePointWidth(codePoint: Int): Int {
         val type = Character.getType(codePoint)
-        if (type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK) return 0
+        if (type == Character.NON_SPACING_MARK.toInt() || type == Character.ENCLOSING_MARK.toInt()) return 0
         return if (isWideCodePoint(codePoint)) 2 else 1
     }
 

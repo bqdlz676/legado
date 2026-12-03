@@ -33,14 +33,14 @@ object ImmersiveBarMachine {
         is ImmersiveBarEvent.SelectMode -> select(
             state = state,
             target = event.mode,
-            autoHideDelayMillis = event.autoHideDelayMillis,
-            scrollTriggerOffsetPx = event.scrollTriggerOffsetPx,
+            delay = event.autoHideDelayMillis,
+            offset = event.scrollTriggerOffsetPx,
         )
         is ImmersiveBarEvent.SelectByKey -> select(
             state = state,
             target = ImmersiveBarMode.byKey(event.modeKey),
-            autoHideDelayMillis = event.autoHideDelayMillis,
-            scrollTriggerOffsetPx = event.scrollTriggerOffsetPx,
+            delay = event.autoHideDelayMillis,
+            offset = event.scrollTriggerOffsetPx,
         )
         is ImmersiveBarEvent.RequestExclusivePair -> exclusivePair(state, event)
         ImmersiveBarEvent.RestorePrevious -> restore(state)

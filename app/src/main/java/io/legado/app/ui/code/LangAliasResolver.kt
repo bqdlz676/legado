@@ -82,7 +82,7 @@ object LangAliasResolver {
 
     /** 挑出标识里落在允许集之外的字符，去重后按首次出现序列出。 */
     private fun illegalChars(raw: String): List<Char> =
-        raw.filter { it !in ALLOWED_CHARS }.distinct()
+        raw.filter { it !in ALLOWED_CHARS }.toSet()
 
     /** 允许字符集合，与 [IDENTIFIER_PATTERN] 同一口径，供非法字符逐字对账。 */
     private val ALLOWED_CHARS: Set<Char> = buildSet {

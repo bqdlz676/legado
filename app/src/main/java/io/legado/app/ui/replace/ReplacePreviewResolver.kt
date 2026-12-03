@@ -139,7 +139,7 @@ object ReplacePreviewResolver {
                         offendingSeq = rule.seq,
                     ),
                 )
-            val groupCount = regex.matcher("").groupCount()
+            val groupCount = regex.toPattern().matcher("").groupCount()
             val badRef = maxBackref(rule.replacement)
             if (badRef != null && badRef > groupCount) {
                 return CompileOutcome(

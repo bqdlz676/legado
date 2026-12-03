@@ -1,8 +1,6 @@
 package io.legado.app.ui.rss
 
 import kotlin.math.abs
-import kotlin.math.maxOf
-import kotlin.math.minOf
 import kotlin.math.roundToInt
 
 /**

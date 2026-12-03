@@ -281,7 +281,7 @@ object PersonDisambiguator {
             clusters.drop(ci + 1).forEach { right ->
                 left.forEach { i ->
                     right.forEach { j ->
-                        val evidence = exclusionByPair[min(i, j) to max(i, j)]
+                        val evidence = exclusionByPair[minOf(i, j) to maxOf(i, j)]
                         if (evidence == null || !evidence.excluded) {
                             unexplained += appellations[i] to appellations[j]
                         } else {

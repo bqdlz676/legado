@@ -112,9 +112,9 @@ object AssociationOverlapResolver {
         // 稳定序排队：键字典序升序；后续判定、推开、输出全程不依赖输入顺序与 hash 序。
         val ids = nodes.map { it.id }.sorted()
         val byId = nodes.associateBy { it.id }
-        val radius = ids.map { byId.getValue(it.id).radius }.toDoubleArray()
-        val originalX = ids.map { byId.getValue(it.id).centerX }.toDoubleArray()
-        val originalY = ids.map { byId.getValue(it.id).centerY }.toDoubleArray()
+        val radius = ids.map { byId.getValue(it).radius }.toDoubleArray()
+        val originalX = ids.map { byId.getValue(it).centerX }.toDoubleArray()
+        val originalY = ids.map { byId.getValue(it).centerY }.toDoubleArray()
         val xs = originalX.copyOf()
         val ys = originalY.copyOf()
         val sortedEdges = edges.sortedBy { it.id }

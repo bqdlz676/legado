@@ -1,5 +1,7 @@
 package io.legado.app.ui.font
 
+import io.legado.app.core.index.IndexPageWindowState
+
 /**
  * 字体选择列表虚拟分页窗口纯函数规划器（纯 JVM，零平台依赖，可纯 JVM 单测）。
  *
@@ -24,6 +26,15 @@ package io.legado.app.ui.font
  * [FontListWindowState.Rejected] 分支。
  */
 object FontListWindowPlanner {
+
+    /** 向前预取页数缺省：与名物索引窗口同口径，前后各一页。 */
+    private const val PREFETCH_PAGES_BEFORE: Int = 1
+
+    /** 向后预取页数缺省：与名物索引窗口同口径，前后各一页。 */
+    private const val PREFETCH_PAGES_AFTER: Int = 1
+
+    /** 页大小上限：复用名物索引窗口的同一门槛，避免两处漂移。 */
+    private val PAGE_SIZE_MAX: Int = IndexPageWindowState.PAGE_SIZE_MAX
 
     /**
      * 开首页窗口：由页大小与列表长度推出第 0 页窗口；列表为空返回空窗口。

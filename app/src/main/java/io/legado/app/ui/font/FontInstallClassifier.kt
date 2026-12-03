@@ -139,9 +139,9 @@ object FontInstallClassifier {
                 state.copy(retryCount = nextCount)
             }
         }
-        is FontInstallState.Unrecoverable,
-        is FontInstallState.Classified,
-        is FontInstallState.Rejected -> state,
+        is FontInstallState.Unrecoverable -> state
+        is FontInstallState.Classified -> state
+        is FontInstallState.Rejected -> state
     }
 
     /** 聚合分组键：合法原因按原因分，非法输入按拒绝原因分；两类不混并。 */
@@ -162,7 +162,7 @@ object FontInstallClassifier {
     /** 排序槽位：合法原因按优先级下标，拒绝分组排在全部合法原因之后。 */
     private fun slotOf(key: GroupKey): Int = when (key) {
         is ByReason -> REASON_PRIORITY.indexOf(key.reason)
-        is ByReject -> REASON_PRIORITY.size + key.rejectReason.ordinal
+        is ByReject -> REASON_PRIORITY.size + key.reject.ordinal
     }
 
     /** 把同组输入折成一个分组；可重试组按条数折算累计次数，达上限转不可恢复。 */
