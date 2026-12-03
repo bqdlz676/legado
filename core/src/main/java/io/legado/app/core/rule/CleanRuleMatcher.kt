@@ -205,6 +205,9 @@ object CleanRuleMatcher {
     /** 替换串反向引用扫描：`${n}` 与 `$n` 两种写法；组号交给 [maxBackref] 提取。 */
     private val REF_PATTERN: Pattern = Pattern.compile("""\$\{(\d+)\}|\$(\d+)""")
 
+    /** 花括号组号写法：Java `appendReplacement` 把 `${...}` 当命名组，数字开头会抛非法名，落替换前归一为 `$n`。 */
+    private val BRACE_REF_PATTERN: Regex = Regex("""\$\{(\d+)\}""")
+
     /**
      * 对四段文本跑整组净化规则，出封闭判定结论。
      *
@@ -226,7 +229,7 @@ object CleanRuleMatcher {
         rules: List<CleanRule>,
     ): CleanDecision {
         if (rules.isEmpty()) {
-            return CleanDecision.NoRules("规则集为空，无可执行的净化动作")
+            return CleanDecision.NoRules("规则集为空")
         }
         if (title.isEmpty() && body.isEmpty() && nextLink.isEmpty() && replaceText.isEmpty()) {
             return CleanDecision.EmptyInput("书名 / 正文 / 下一章链接 / 替换字串四段入参全为空，无可匹配文本")
@@ -234,10 +237,10 @@ object CleanRuleMatcher {
 
         // 校验遍：先把所有规则编译 / 引用 / 残缺校验做完，任一失败即整版拒绝，不在半应用状态上返回。
         val compiled = ArrayList<CompiledRule>(rules.size)
-        for ((index, rule) in rules.withIndex()) {
+        for (rule in rules) {
             when (val type = rule.type) {
                 is RuleType.RegexDelete -> {
-                    val outcome = tryCompile(index, type.pattern)
+                    val outcome = tryCompile(rule.order, type.pattern)
                     val pattern = when (outcome) {
                         is CompileOutcome.Fail -> return outcome.decision
                         is CompileOutcome.Ok -> outcome.pattern
@@ -245,7 +248,7 @@ object CleanRuleMatcher {
                     compiled.add(CompiledRule(rule, CompiledRegex(pattern, replacement = null)))
                 }
                 is RuleType.RegexReplace -> {
-                    val outcome = tryCompile(index, type.pattern)
+                    val outcome = tryCompile(rule.order, type.pattern)
                     val pattern = when (outcome) {
                         is CompileOutcome.Fail -> return outcome.decision
                         is CompileOutcome.Ok -> outcome.pattern
@@ -254,7 +257,7 @@ object CleanRuleMatcher {
                     val badRef = maxBackref(type.replacement)
                     if (badRef != null && badRef > groupCount) {
                         return CleanDecision.ReferenceOutOfRange(
-                            ruleIndex = index,
+                            ruleIndex = rule.order,
                             replacement = type.replacement,
                             groupCount = groupCount,
                             reason = "替换串引用组号 ${badRef} 超过正则捕获组数 $groupCount",
@@ -265,7 +268,7 @@ object CleanRuleMatcher {
                 is RuleType.LiteralReplace -> {
                     if (type.literal.isEmpty()) {
                         return CleanDecision.MalformedRule(
-                            ruleIndex = index,
+                            ruleIndex = rule.order,
                             reason = "字串替换的待匹配字面为空，空字面会造成空匹配死循环",
                         )
                     }
@@ -397,7 +400,8 @@ object CleanRuleMatcher {
             if (prepared.replacement == null) {
                 matcher.appendReplacement(buffer, "")
             } else {
-                matcher.appendReplacement(buffer, prepared.replacement)
+                val replacement = BRACE_REF_PATTERN.replace(prepared.replacement) { mr -> "$${mr.groupValues[1]}" }
+                matcher.appendReplacement(buffer, replacement)
             }
         }
         matcher.appendTail(buffer)
