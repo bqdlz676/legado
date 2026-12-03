@@ -40,10 +40,10 @@ def armOnly = project.findProperty("armOnly")?.toBoolean() ?: false
 android {
     compileSdk = compile_sdk_version
     namespace = 'io.legado.app'
-    // 未解总视图是 collect-unresolved.py --apply 的可再生产物（81.6 MB），
-    // 打进 APK 只会平白撑大安装包且运行时无人读取；源表域 tsv 仍在包内。
+    // 未解台账整目录是开发期产物（164 MiB：域 tsv + 81.6 MB 总视图），
+    // 运行时无人读取，打进 APK 只会平白撑爆包体；数据域正式表仍在包内。
     androidResources {
-        ignoreAssetsPattern = "_unresolved/_summary.tsv"
+        ignoreAssetsPattern = "_unresolved"
     }
     kotlin {
         jvmToolchain {
