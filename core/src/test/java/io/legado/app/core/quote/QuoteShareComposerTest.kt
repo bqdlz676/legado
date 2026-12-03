@@ -191,8 +191,8 @@ class QuoteShareComposerTest {
         val second = compose(body = body, source = "《荀子》", attribution = "荀况")
         assertEquals(first::class, second::class)
         assertEquals((first as Assembled).text, (second as Assembled).text)
-        assertEquals(first.truncated, second.truncated)
-        assertEquals(first.actualLength, second.actualLength)
+        assertEquals((first as Assembled).truncated, (second as Assembled).truncated)
+        assertEquals((first as Assembled).actualLength, (second as Assembled).actualLength)
     }
 
     @Test
@@ -253,8 +253,8 @@ class QuoteShareComposerTest {
         val direct = QuoteShareComposer.compose(quote, budget)
         assertEquals(direct::class, viaEvent::class)
         assertEquals((direct as Assembled).text, (viaEvent as Assembled).text)
-        assertEquals(direct.truncated, viaEvent.truncated)
-        assertEquals(direct.actualLength, viaEvent.actualLength)
+        assertEquals((direct as Assembled).truncated, (viaEvent as Assembled).truncated)
+        assertEquals((direct as Assembled).actualLength, (viaEvent as Assembled).actualLength)
     }
 
     @Test

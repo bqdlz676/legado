@@ -35,8 +35,8 @@ class IndexDeduperTest {
         val next = when (verdict) {
             is DedupVerdict.Accepted -> registry + (verdict.entry.key to verdict.entry)
             is DedupVerdict.MergedInto -> registry + (verdict.existingKey to verdict.merged)
-            is DedupVerdict.Conflict -> registry,
-            is DedupVerdict.Rejected -> registry,
+            is DedupVerdict.Conflict -> registry
+            is DedupVerdict.Rejected -> registry
         }
         return verdict to next
     }

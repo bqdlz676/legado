@@ -25,7 +25,7 @@ class DictDebounceMachineTest {
 
     @Test
     fun `tick at window boundary fires last text`() {
-        var state: DictDebounceState = DictDebounceMachine.Waiting("读书", mergedCount = 2, elapsedMs = 0L)
+        var state: DictDebounceState = DictDebounceState.Waiting("读书", mergedCount = 2, elapsedMs = 0L)
 
         state = DictDebounceMachine.reduce(
             state,
@@ -39,7 +39,7 @@ class DictDebounceMachineTest {
 
     @Test
     fun `tick before window keeps waiting with baseline written back`() {
-        var state: DictDebounceState = DictDebounceMachine.Waiting("读", mergedCount = 1, elapsedMs = 0L)
+        var state: DictDebounceState = DictDebounceState.Waiting("读", mergedCount = 1, elapsedMs = 0L)
 
         state = DictDebounceMachine.reduce(state, DictDebounceEvent.Tick, elapsedMs = 120L)
 
@@ -49,7 +49,7 @@ class DictDebounceMachineTest {
 
     @Test
     fun `submit while waiting fires immediately and cancels window`() {
-        var state: DictDebounceState = DictDebounceMachine.Waiting("读书", mergedCount = 1, elapsedMs = 40L)
+        var state: DictDebounceState = DictDebounceState.Waiting("读书", mergedCount = 1, elapsedMs = 40L)
 
         state = DictDebounceMachine.reduce(state, DictDebounceEvent.Submit)
 
