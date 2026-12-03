@@ -272,7 +272,10 @@ object ScriptVariantMapper {
                     continue
                 }
                 val wordLen = matchWord(i)
-                if (wordLen > 0) continue
+                if (wordLen > 0) {
+                    i += wordLen
+                    continue
+                }
                 i = matchChar(i)
             }
             return outcome
