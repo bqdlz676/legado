@@ -9,6 +9,13 @@
 所以这张卡天然不会漂移；台账每追加一行，重跑本脚本即多一张卡。
 
 适用条件：台账行必须带 7–8 位十六进制 commit；无 commit 的行（如「本批提交」）跳过并在末行计数。
+
+历史压平通道（2026-12-02 在落文工作仓实测新增）：本仓历史被压平成一个导入提交后，台账里旧
+commit 一律不可达（实测 290 行可达 0、卡 0 张、缺卡 289），若仍把「commit 可达」当生成前提，
+B 段在本仓等于无卡可用。故 commit 不可达但第 7 列有文件清单、且清单内 .kt 在盘时，改走文件
+清单通道：路径/行数/符号/@Test/import 全部磁盘实测（这些本来就不依赖 commit），配对提交标注
+「不可达 · 压平基线 <hash>」，判据 5 改为在压平基线上核 CI。此通道不猜域、不虚构提交，只把
+可验的事实从磁盘取；无清单的整改前历史行按台账自述「只做留档、不纳合规计数」单列。
 输出：`docs/验收卡/A段验收卡.md`（整文件重写，不追加，避免重复卡）。
 用法：python3 data_scripts/gen-acceptance-cards.py [--check]
       --check 只比对不写盘，用于门禁（末行 ACCEPTANCE-CARDS: ...）。
@@ -162,12 +169,28 @@ def build():
     rows = parse_ledger()
     states = load_states()
     cards, skipped, bad, lacks, tooling = [], 0, [], [], []
+    legacy, flat = [], []   # 整改前留档行（无清单）/ 走「历史压平·文件清单」通道的卡
     for name, c, flist in rows:
-        if not commit_ok(c):
-            skipped += 1
-            lacks.append("%s（commit `%s` 不在历史里）" % (name, c))
-            continue
-        kt = files_of(c)
+        reachable = commit_ok(c)
+        flat_mode = False
+        if not reachable:
+            # 为什么允许不可达仍出卡：见文件头「历史压平通道」。卡的九成字段本就磁盘实测得到，
+            # 只有配对提交与判据 5 依赖 commit；压平后要求 commit 可达，等于整批卡永远产不出来。
+            if not flist:
+                legacy.append(name)   # 台账自述：整改前历史行只留档、不纳合规计数
+                continue
+            kt_disk = [p for p in flist if p.endswith(".kt") and os.path.exists(os.path.join(ROOT, p))]
+            if not kt_disk:
+                tool = [p for p in flist if p.endswith((".py", ".md"))]
+                if tool:
+                    tooling.append("%s（%d 件）" % (name, len(tool)))
+                else:
+                    skipped += 1
+                    lacks.append("%s（清单内 .kt 磁盘全缺）" % name)
+                continue
+            flat_mode = True
+            flat.append(name)
+        kt = files_of(c) if reachable else list(flist)
         toks = domain_tokens(name)
         if flist:
             # 台账自带文件清单：这是唯一可信来源，不再猜域、不再受同批提交污染
@@ -198,7 +221,13 @@ def build():
         lines.append("## %s ｜ 配对写码：%s" % (cid, name))
         lines.append("")
         lines.append("- 卡号：`%s`（B 段按此号取卡，按卡上文件域找码）" % cid)
-        lines.append("- 配对提交：`%s`" % c)
+        if flat_mode:
+            # 压平基线：该文件在现历史里真正落库的那个提交，供判据 5 核 CI 用
+            base = sh("git", "log", "-1", "--format=%h", "--", (mains or kt)[0]).strip() or "UNKNOWN"
+            lines.append("- 配对提交：`%s`（原提交在本仓不可达·历史已压平；压平基线 `%s`，"
+                         "本卡字段全部磁盘实测）" % (c, base))
+        else:
+            lines.append("- 配对提交：`%s`" % c)
         dom = ""
         if mains:
             dom = "/".join(mains[0].split("/src/main/java/io/legado/app/")[-1].split("/")[:2])
@@ -252,7 +281,11 @@ def build():
         lines.append("  2. 测试文件 @Test 合计 ≥ %d" % tmax if tmax else "  2. 本单无测试文件 → 直接判不过")
         lines.append("  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`")
         lines.append("  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛")
-        lines.append("  5. 云端 CI 在 `%s` 上绿；红则本卡判不过并起 `-R1` 修复单" % c[:8])
+        if flat_mode:
+            lines.append("  5. 云端 CI 在压平基线 `%s` 上绿（原提交 `%s` 在本仓不可达，CI 证据以基线为准）；"
+                         "红则本卡判不过并起 `-R1` 修复单" % (base, c[:8]))
+        else:
+            lines.append("  5. 云端 CI 在 `%s` 上绿；红则本卡判不过并起 `-R1` 修复单" % c[:8])
         st_row = states.get(cid, ["待验", "—", "—"])
         while len(st_row) < 3:
             st_row.append("—")
@@ -270,8 +303,9 @@ def build():
         "> B 段验收代理的用法：先按本单卡号定位本卡 → 只读卡上的文件域 → 逐条核判据 → 在证据槽写 `文件:行号` 或 CI run id。",
         "> 卡片失效判定：路径不存在、@Test 少于卡上数、出现 android/ui 反向依赖，任一即本卡判不过。",
         "",
-        "统计：%d 张卡（台账 %d 行，%d 行无有效 commit 跳过，%d 单为非代码工具单不计卡）"
-        % (len(cards), len(rows), skipped, len(tooling)),
+        "统计：%d 张卡（台账 %d 行；其中 %d 张走「历史压平·文件清单」通道，%d 行为整改前留档不计卡，"
+        "%d 单为非代码工具单不计卡，%d 行真缺卡）"
+        % (len(cards), len(rows), len(flat), len(legacy), len(tooling), skipped),
     ]
     if bad:
         head.append("")
@@ -279,7 +313,8 @@ def build():
     if lacks:
         head.append("")
         head.append("⚠️ 缺卡（台账行无有效 commit，B 段无卡可依，须补 commit）：%s" % "；".join(lacks))
-    return "\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n", len(cards), skipped, bad, lacks, len(tooling)
+    return ("\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n",
+            len(cards), skipped, bad, lacks, len(tooling), len(flat))
 
 
 VOL = re.compile(r"A段验收卡-\d+\.md$")
@@ -353,16 +388,17 @@ def check_volumes(text):
 
 
 def main():
-    text, n, skipped, bad, lacks, ntool = build()
+    text, n, skipped, bad, lacks, ntool, nflat = build()
     check = "--check" in sys.argv
     volbad = []
     if not check:
         write_volumes(text)
     else:
         volbad = check_volumes(text)
-    ok = (n > 0 and not bad and not volbad)
-    print("ACCEPTANCE-CARDS: %s（%d 卡 / 缺卡 %d / 纯净违例 %d / 工具单 %d）%s"
-          % ("PASS" if ok else "FAIL", n, skipped, len(bad), ntool,
+    # 缺卡与纯净违例同权：缺卡>0 说明台账行有文件但盘上没有，B 段会取到空卡，不能报绿
+    ok = (n > 0 and not bad and not volbad and not lacks)
+    print("ACCEPTANCE-CARDS: %s（%d 卡 / 缺卡 %d / 纯净违例 %d / 工具单 %d / 平压 %d）%s"
+          % ("PASS" if ok else "FAIL", n, skipped, len(bad), ntool, nflat,
              ("｜卷不一致：%s" % "、".join(volbad)) if volbad
              else ("" if not check else "｜--check 只比对未写盘")))
     return 0 if ok else 1
