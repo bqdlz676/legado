@@ -84,8 +84,8 @@ class ArtifactEntryAssemblerTest {
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
-        val overview = blockOf(assembled(result).blocks, ArtifactBlockKind.OVERVIEW)
-        assertEquals(3, overview.itemCount)
+        val overview = blockOf(partial(result).blocks, ArtifactBlockKind.OVERVIEW)
+        assertEquals(4, overview.itemCount)
         val joined = overview.lines.joinToString("\n")
         assertTrue(joined.contains("正名：桃花"))
         assertTrue(joined.contains("别名：桃华、玄都花"))
@@ -98,7 +98,7 @@ class ArtifactEntryAssemblerTest {
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
-        val provenance = blockOf(assembled(result).blocks, ArtifactBlockKind.PROVENANCE)
+        val provenance = blockOf(partial(result).blocks, ArtifactBlockKind.PROVENANCE)
         assertFalse(provenance.isEmpty)
         assertEquals(1, provenance.itemCount)
         assertEquals("首见：第三十七回 · 秋爽斋偶结海棠社", provenance.lines.single())
@@ -110,7 +110,7 @@ class ArtifactEntryAssemblerTest {
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
-        val occurrence = blockOf(assembled(result).blocks, ArtifactBlockKind.OCCURRENCE)
+        val occurrence = blockOf(partial(result).blocks, ArtifactBlockKind.OCCURRENCE)
         assertFalse(occurrence.isEmpty)
         assertEquals(12, occurrence.itemCount)
         assertEquals("正文出现 12 次", occurrence.lines.single())

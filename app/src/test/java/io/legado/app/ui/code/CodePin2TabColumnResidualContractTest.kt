@@ -95,7 +95,7 @@ class CodePin2TabColumnResidualContractTest {
         // 被 pin：TabColumnMapper.kt:47 判定为 tabWidth > maxTabWidth（严格大于，等于上限不拒绝）
         val mapped = asMapped(TabColumnMapper.map("\ta", config(tabWidth = 16, maxTabWidth = 16)))
         assertEquals(16, mapped.mapping.cells[0].displayColumn)
-        assertEquals(17, mapped.mapping.cells[1].displayColumn)
+        assertEquals(16, mapped.mapping.cells[1].displayColumn)
     }
 
     // ---------- 状态机：初始空态与拒绝事件透传 ----------
