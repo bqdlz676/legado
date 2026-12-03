@@ -1,4 +1,4 @@
-# astro 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
+# astro 域未解台账（converge-unresolved.py 收敛重排；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 astro-mem-asterismId-memberIndex	astro	anchor	reason	public-classic|-|source	tycho-local|-|pending;schlyter-catalog|https://www.ian.org/|pending	weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源	0		NEW	
 astro-mem-kui-奎宿十六	astro	74 Psc（ψ¹ Psc；id=5121/5122 双组件）	佛氏 74 Psc（ψ¹ Psc）为密近双星，内置表拆为两组件 5121/5122；无位距证据不硬认领组件。下核：BSC5 组件位距表；SIMBAD 仅作核对	public-classic|-|《史记·天官书》卷二十七；《步天歌》奎宿	tycho-local|-|pending;schlyter-catalog|https://www.ian.org/|pending	weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源	0		NEW	

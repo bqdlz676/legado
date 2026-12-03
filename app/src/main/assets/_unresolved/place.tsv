@@ -1,4 +1,4 @@
-# place 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
+# place 域未解台账（converge-unresolved.py 收敛重排；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 place-coord-110106009200	place	周庄子村	同省同名多候选，按纪律不填坐标｜推细卡点：city 锚点：同省同名城市 0 命中；county 锚点：同省同名区县 0 命中；village 锚点：同省同名 2 候选，按纪律不择优	geonames-cn:multi|-|recorded;nga-gns-derived:multi|-|recorded	nga-gns-direct-mirror|-|recorded;domestic-pca-latlng-table|-|recorded;amap-tianditu-api(verify-only,not-packaged)|-|recorded;gazetteer-gazette|-|recorded	weekly: 快照刷新后重跑 prep+build；GNS 直连镜像恢复后补接；无权威命中前保持 null，禁止上级质心/邻近点冒充	0		NEW	coord-promotion-20261203
 place-coord-110106017214	place	小屯村	同省同名多候选，按纪律不填坐标｜推细卡点：city 锚点：同省同名城市 0 命中；county 锚点：同省同名区县 0 命中；village 锚点：同省同名 3 候选，按纪律不择优	geonames-cn:multi|-|recorded;nga-gns-derived:multi|-|recorded	nga-gns-direct-mirror|-|recorded;domestic-pca-latlng-table|-|recorded;amap-tianditu-api(verify-only,not-packaged)|-|recorded;gazetteer-gazette|-|recorded	weekly: 快照刷新后重跑 prep+build；GNS 直连镜像恢复后补接；无权威命中前保持 null，禁止上级质心/邻近点冒充	0		NEW	coord-promotion-20261203

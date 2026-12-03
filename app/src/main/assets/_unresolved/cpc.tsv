@@ -1,6 +1,4 @@
-# cpc 域未解台账（党史专题规格 1921—2021 时间轴缺口年；统一 schema 见 README.md 11 列）
-# 口径：主表 events.json 现行载第一卷史 1921—1949；1950—2021 为规格缺口年，逐条登记待补。
-# 补录纪律：来源限官方公开文献与公版史料；条目须齐 年/事件名/关键人物/地点/出处，取不到不进主表。
+# cpc 域未解台账（converge-unresolved.py 收敛重排；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 cpc-yeargap-1950	cpc	党史事件 1950 年（规格 1921—2021 百年时间轴缺口）	整年无事件条目；事件名/关键人物/地点/出处锚全缺	local-pack|-|events.json 现仅载 1921—1949 第一卷史，该年无条目；本轮未取到可入库的官方公开文献条目	dangshi-people|http://dangshi.people.com.cn/|pending;cpc-12371|https://www.12371.cn/|pending;cpc-history-volume|-|pending（《中国共产党历史》第二卷及后续正本，公开出版物，无直链）	weekly: 周更 CI 按官方大事记逐年补录事件名/关键人物/地点/出处；连续三轮仍缺转人工核源	0		NEW	候选锚待官方大事记核到年锚后再定事件名/人物/地点；不凭印象拟条目。
 cpc-yeargap-1951	cpc	党史事件 1951 年（规格 1921—2021 百年时间轴缺口）	整年无事件条目；事件名/关键人物/地点/出处锚全缺	local-pack|-|events.json 现仅载 1921—1949 第一卷史，该年无条目；本轮未取到可入库的官方公开文献条目	dangshi-people|http://dangshi.people.com.cn/|pending;cpc-12371|https://www.12371.cn/|pending;cpc-history-volume|-|pending（《中国共产党历史》第二卷及后续正本，公开出版物，无直链）	weekly: 周更 CI 按官方大事记逐年补录事件名/关键人物/地点/出处；连续三轮仍缺转人工核源	0		NEW	候选锚待官方大事记核到年锚后再定事件名/人物/地点；不凭印象拟条目。

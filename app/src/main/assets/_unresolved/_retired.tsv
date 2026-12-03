@@ -1,8 +1,24 @@
 # _retired.tsv — --sync-ledger 销账留痕；源表已无的 id 从域台账移出，不在此删除。
 id	domain	subject	retiredFromSource	retiredAtUtc	note
+allusion-legacy-万丈高楼平地起	allusion	万丈高楼平地起	allusion.txt:30192	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-legacy-东方不亮西方亮	allusion	东方不亮西方亮	allusion.txt:30246	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-legacy-众人拾柴火焰高	allusion	众人拾柴火焰高	allusion.txt:30300	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-legacy-偷鸡不着蚀把米	allusion	偷鸡不着蚀把米	allusion.txt:30307	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-legacy-好了疮疤忘了痛	allusion	好了疮疤忘了痛	allusion.txt:30451	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-legacy-尔汝之交	allusion	尔汝之交	allusion.txt:5915	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 仓内原文唯一命中·篇头对齐
+allusion-legacy-引狗入寨	allusion	引狗入寨	allusion.txt:26848	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-legacy-强中自有强中手	allusion	强中自有强中手	allusion.txt:30504	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-legacy-彼弃我取	allusion	彼弃我取	allusion.txt:1133	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 仓内原文唯一命中·篇头对齐
+allusion-legacy-打破砂锅问到底	allusion	打破砂锅问到底	allusion.txt:30536	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-legacy-数黄道黑	allusion	数黄道黑	allusion.txt:20348	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-legacy-耳目闭塞	allusion	耳目闭塞	allusion.txt:5928	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 仓内原文唯一命中·篇头对齐
+allusion-legacy-蠹啄剖梁柱	allusion	蠹啄剖梁柱	allusion.txt:5589	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 仓内原文唯一命中·篇头对齐
+allusion-legacy-负债累累	allusion	负债累累	allusion.txt:7180	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-legacy-闭门埽轨	allusion	闭门埽轨	allusion.txt:1210	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 仓内原文唯一命中·篇头对齐
 allusion-lemma-al:00012	allusion	阿其所好	allusion.txt:12	2026-12-03T00:00:00Z	锚定 孟子:46；卷次 无骨架；证据「阿其所好」
 allusion-lemma-al:00035	allusion	哀莫大于心死	allusion.txt:35	2026-12-03T00:00:00Z	锚定 庄子集释:6733；卷次 7 卷七下外篇田子方第二十一　外篇知北游第二十二；证据「哀莫大于心死」
 allusion-lemma-al:00042	allusion	挨冻受饿	allusion.txt:42	2026-12-03T00:00:00Z	锚定 红楼梦:2480；卷次 100 第一百回 破好事香菱结深恨 悲远嫁宝玉感离情；证据「挨冻受饿」
+allusion-lemma-al:00044	allusion	挨家挨户	allusion.txt:44	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:00090	allusion	爱生恶死	allusion.txt:90	2026-12-03T00:00:00Z	锚定 镜花缘:596；卷次 无骨架；证据「爱生恶死」
 allusion-lemma-al:00137	allusion	安贫乐贱	allusion.txt:137	2026-12-03T00:00:00Z	锚定 后汉书:6394；卷次 60 后汉书卷六十下 蔡邕列传 第五十下；证据「安贫乐贱」
 allusion-lemma-al:00147	allusion	安若泰山	allusion.txt:147	2026-12-03T00:00:00Z	锚定 南史:1277；卷次 无骨架；证据「安若泰山」
@@ -13,6 +29,7 @@ allusion-lemma-al:00160	allusion	安土重旧	allusion.txt:160	2026-12-03T00:00:
 allusion-lemma-al:00161	allusion	安土重居	allusion.txt:161	2026-12-03T00:00:00Z	锚定 后汉书:5395；卷次 48 后汉书卷四十八 杨李翟应霍爰徐列传 第三十八；证据「安土重居」
 allusion-lemma-al:00167	allusion	安心定志	allusion.txt:167	2026-12-03T00:00:00Z	锚定 西游记:310；卷次 4 第四回　　官封弼马心何足　名注齐天意未宁；证据「安心定志」
 allusion-lemma-al:00168	allusion	安心乐业	allusion.txt:168	2026-12-03T00:00:00Z	锚定 红楼梦:1785；卷次 68 第六十八回 苦尤娘赚入大观园 酸凤姐大闹宁国府；证据「安心乐业」
+allusion-lemma-al:00169	allusion	安心乐意	allusion.txt:169	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 仓内原文唯一命中·篇头对齐
 allusion-lemma-al:00173	allusion	安于盘石	allusion.txt:173	2026-12-03T00:00:00Z	锚定 荀子:371；卷次 10 富国篇第十；证据「安于盘石」
 allusion-lemma-al:00178	allusion	安之若命	allusion.txt:178	2026-12-03T00:00:00Z	锚定 庄子集释:1411；卷次 2 卷二中内篇人间世第四；证据「安之若命」
 allusion-lemma-al:00182	allusion	鞍马劳倦	allusion.txt:182	2026-12-03T00:00:00Z	锚定 水浒传:39；卷次 1 第一回　王教头私走延安府　九纹龙大闹史家村；证据「鞍马劳倦」
@@ -60,6 +77,7 @@ allusion-lemma-al:00734	allusion	阪上走丸	allusion.txt:734	2026-12-03T00:00:
 allusion-lemma-al:00842	allusion	饱飨老拳	allusion.txt:842	2026-12-03T00:00:00Z	锚定 歧路灯:2579；卷次 无骨架；证据「饱飨老拳」
 allusion-lemma-al:00848	allusion	保境息民	allusion.txt:848	2026-12-03T00:00:00Z	锚定 周书:2558；卷次 无骨架；证据「保境息民」
 allusion-lemma-al:00849	allusion	保泰持盈	allusion.txt:849	2026-12-03T00:00:00Z	锚定 明史:683；卷次 无骨架；证据「保泰持盈」
+allusion-lemma-al:00853	allusion	报仇雪耻	allusion.txt:853	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 仓内原文唯一命中·篇头对齐
 allusion-lemma-al:00875	allusion	抱恨终天	allusion.txt:875	2026-12-03T00:00:00Z	锚定 初刻拍案惊奇:694；卷次 无骨架；证据「抱恨终天」
 allusion-lemma-al:00879	allusion	抱令守律	allusion.txt:879	2026-12-03T00:00:00Z	锚定 颜氏家训:30；卷次 无骨架；证据「抱令守律」
 allusion-lemma-al:00884	allusion	抱屈衔冤	allusion.txt:884	2026-12-03T00:00:00Z	锚定 新编五代史平话:20；卷次 无骨架；证据「抱屈衔冤」
@@ -78,6 +96,7 @@ allusion-lemma-al:00975	allusion	北道主人	allusion.txt:975	2026-12-03T00:00:
 allusion-lemma-al:01015	allusion	背若芒刺	allusion.txt:1015	2026-12-03T00:00:00Z	锚定 三国演义:579；卷次 20 第二十回　　曹阿瞒许田打围　董国舅内阁受诏；证据「背若芒刺」
 allusion-lemma-al:01017	allusion	背生芒刺	allusion.txt:1017	2026-12-03T00:00:00Z	锚定 三侠五义:2202；卷次 无骨架；证据「背生芒刺」
 allusion-lemma-al:01083	allusion	鼻青眼肿	allusion.txt:1083	2026-12-03T00:00:00Z	锚定 醒世姻缘传:1572；卷次 无骨架；证据「鼻青眼肿」
+allusion-lemma-al:01133	allusion	彼弃我取	allusion.txt:1133	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 仓内原文唯一命中·篇头对齐
 allusion-lemma-al:01147	allusion	笔翰如流	allusion.txt:1147	2026-12-03T00:00:00Z	锚定 晋书:5450；卷次 无骨架；证据「笔翰如流」
 allusion-lemma-al:01166	allusion	必不挠北	allusion.txt:1166	2026-12-03T00:00:00Z	锚定 吕氏春秋:415；卷次 无骨架；证据「必不挠北」
 allusion-lemma-al:01226	allusion	敝鼓丧豚	allusion.txt:1226	2026-12-03T00:00:00Z	锚定 荀子:777；卷次 21 解蔽篇第二十一；证据「敝鼓丧豚」
@@ -367,6 +386,7 @@ allusion-lemma-al:05574	allusion	度己以绳	allusion.txt:5574	2026-12-03T00:00
 allusion-lemma-al:05577	allusion	度外之人	allusion.txt:5577	2026-12-03T00:00:00Z	锚定 三国志:1446；卷次 25 魏志卷二十五；证据「度外之人」
 allusion-lemma-al:05582	allusion	蠹国殃民	allusion.txt:5582	2026-12-03T00:00:00Z	锚定 明史:17493；卷次 无骨架；证据「蠹国殃民」
 allusion-lemma-al:05586	allusion	蠹政病民	allusion.txt:5586	2026-12-03T00:00:00Z	锚定 三国演义:3351；卷次 120 第一百二十回　　荐杜预老将献新谋　降孙皓三分归一统；证据「蠹政病民」
+allusion-lemma-al:05589	allusion	蠹啄剖梁柱	allusion.txt:5589	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 仓内原文唯一命中·篇头对齐
 allusion-lemma-al:05591	allusion	端本正源	allusion.txt:5591	2026-12-03T00:00:00Z	锚定 晋书:6515；卷次 无骨架；证据「端本正源」
 allusion-lemma-al:05610	allusion	断壁颓垣	allusion.txt:5610	2026-12-03T00:00:00Z	锚定 二十年目睹之怪现状:3290；卷次 无骨架；证据「断壁颓垣」
 allusion-lemma-al:05614	allusion	断脰决腹	allusion.txt:5614	2026-12-03T00:00:00Z	锚定 战国策:543；卷次 无骨架；证据「断脰决腹」
@@ -401,6 +421,7 @@ allusion-lemma-al:05755	allusion	多见广识	allusion.txt:5755	2026-12-03T00:00
 allusion-lemma-al:05873	allusion	饿虎擒羊	allusion.txt:5873	2026-12-03T00:00:00Z	锚定 说岳全传:294；卷次 无骨架；证据「饿虎擒羊」
 allusion-lemma-al:05875	allusion	饿虎之蹊	allusion.txt:5875	2026-12-03T00:00:00Z	锚定 史记:4221；卷次 85 卷八十五 吕不韦列传第二十五；证据「饿虎之蹊」
 allusion-lemma-al:05893	allusion	恩若再生	allusion.txt:5893	2026-12-03T00:00:00Z	锚定 东周列国志:10927；卷次 无骨架；证据「恩若再生」
+allusion-lemma-al:05915	allusion	尔汝之交	allusion.txt:5915	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 仓内原文唯一命中·篇头对齐
 allusion-lemma-al:05935	allusion	耳软心活	allusion.txt:5935	2026-12-03T00:00:00Z	锚定 红楼梦:2007；卷次 77 第七十七回 俏丫鬟抱屈夭风流 美优伶斩情归水月；证据「耳软心活」
 allusion-lemma-al:05957	allusion	二缶锺惑	allusion.txt:5957	2026-12-03T00:00:00Z	锚定 庄子集释:4120；卷次 5 卷五上外篇天地第十二；证据「二缶锺惑」
 allusion-lemma-al:05959	allusion	二惠竞爽	allusion.txt:5959	2026-12-03T00:00:00Z	锚定 春秋左传:2911；卷次 无骨架；证据「二惠竞爽」
@@ -492,6 +513,7 @@ allusion-lemma-al:07163	allusion	负气仗义	allusion.txt:7163	2026-12-03T00:00
 allusion-lemma-al:07172	allusion	负险不宾	allusion.txt:7172	2026-12-03T00:00:00Z	锚定 晋书:4969；卷次 无骨架；证据「负险不宾」
 allusion-lemma-al:07173	allusion	负险不臣	allusion.txt:7173	2026-12-03T00:00:00Z	锚定 明史:17056；卷次 无骨架；证据「负险不臣」
 allusion-lemma-al:07174	allusion	负心违愿	allusion.txt:7174	2026-12-03T00:00:00Z	锚定 警世通言:2454；卷次 无骨架；证据「负心违愿」
+allusion-lemma-al:07180	allusion	负债累累	allusion.txt:7180	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:07202	allusion	附翼攀鳞	allusion.txt:7202	2026-12-03T00:00:00Z	锚定 北史:8828；卷次 无骨架；证据「附翼攀鳞」
 allusion-lemma-al:07205	allusion	附赘县疣	allusion.txt:7205	2026-12-03T00:00:00Z	锚定 庄子集释:2338；卷次 3 卷三上内篇大宗师第六；证据「附赘县疣」
 allusion-lemma-al:07211	allusion	赴险如夷	allusion.txt:7211	2026-12-03T00:00:00Z	锚定 魏书:5584；卷次 无骨架；证据「赴险如夷」
@@ -1052,47 +1074,91 @@ allusion-lemma-al:30131	allusion	做鬼做神	allusion.txt:30131	2026-12-03T00:0
 allusion-lemma-al:30133	allusion	做好做恶	allusion.txt:30133	2026-12-03T00:00:00Z	锚定 水浒传:3095；卷次 61 第六十一回　放冷箭燕青救主　劫法场石秀跳楼；证据「做好做恶」
 allusion-lemma-al:30140	allusion	做张做智	allusion.txt:30140	2026-12-03T00:00:00Z	锚定 醒世恒言:180；卷次 无骨架；证据「做张做智」
 allusion-lemma-al:30143	allusion	一个巴掌拍不响	allusion.txt:30143	2026-12-03T00:00:00Z	锚定 红楼梦:1546；卷次 58 第五十八回 杏子阴假凤泣虚凰 茜纱窗真情揆痴理；证据「一个巴掌拍不响」
+allusion-lemma-al:30144	allusion	一个萝卜一个坑	allusion.txt:30144	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30148	allusion	一人善射，百夫决拾	allusion.txt:30148	2026-12-03T00:00:00Z	锚定 国语:706；卷次 无骨架；证据「一人善射，百夫决拾」
 allusion-lemma-al:30150	allusion	一人飞升，仙及鸡犬	allusion.txt:30150	2026-12-03T00:00:00Z	锚定 聊斋志异:1091；卷次 无骨架；证据「一人飞升，仙及鸡犬」
 allusion-lemma-al:30155	allusion	一佛出世，二佛生天	allusion.txt:30155	2026-12-03T00:00:00Z	锚定 二刻拍案惊奇:249；卷次 无骨架；证据「一佛出世，二佛生天」
+allusion-lemma-al:30164	allusion	一失足成千古恨	allusion.txt:30164	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30165	allusion	一子出家，七祖升天	allusion.txt:30165	2026-12-03T00:00:00Z	锚定 红楼梦:2754；卷次 117 第一百十七回 阻超凡佳人双护玉 欣聚党恶子独承家；证据「一子出家，七祖升天」
+allusion-lemma-al:30169	allusion	一寸光阴一寸金	allusion.txt:30169	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30172	allusion	一年之计在于春	allusion.txt:30172	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30176	allusion	一是一，二是二	allusion.txt:30176	2026-12-03T00:00:00Z	锚定 荡寇志:1644；卷次 无骨架；证据「一是一，二是二」
+allusion-lemma-al:30177	allusion	一朝天子一朝臣	allusion.txt:30177	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30184	allusion	一而二，二而一	allusion.txt:30184	2026-12-03T00:00:00Z	锚定 三宝太监西洋记:716；卷次 无骨架；证据「一而二，二而一」
 allusion-lemma-al:30185	allusion	一而二，二而三	allusion.txt:30185	2026-12-03T00:00:00Z	锚定 红楼梦:816；卷次 28 第二十八回 蒋玉菡情赠茜香罗 薛宝钗羞笼红麝串；证据「一而二，二而三」
+allusion-lemma-al:30192	allusion	万丈高楼平地起	allusion.txt:30192	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30193	allusion	万事俱备，只欠东风	allusion.txt:30193	2026-12-03T00:00:00Z	锚定 三国演义:1365；卷次 49 第四十九回　　七星坛诸葛祭风　三江口周瑜纵火；证据「万事俱备，只欠东风」
 allusion-lemma-al:30197	allusion	三分像人，七分似鬼	allusion.txt:30197	2026-12-03T00:00:00Z	锚定 水浒传:1157；卷次 23 第二十三回　王婆贪贿说风情　郓哥不忿闹茶肆；证据「三分像人，七分似鬼」
 allusion-lemma-al:30201	allusion	三十年河东，三十年河西	allusion.txt:30201	2026-12-03T00:00:00Z	锚定 儒林外史:1098；卷次 无骨架；证据「三十年河东，三十年河西」
+allusion-lemma-al:30202	allusion	三句话不离本行	allusion.txt:30202	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30206	allusion	三日打鱼，两日晒网	allusion.txt:30206	2026-12-03T00:00:00Z	锚定 红楼梦:268；卷次 9 第九回 恋风流情友入家塾 起嫌疑顽童闹学堂；证据「三日打鱼，两日晒网」
+allusion-lemma-al:30213	allusion	上梁不正下梁歪	allusion.txt:30213	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30219	allusion	不入虎穴，不得虎子	allusion.txt:30219	2026-12-03T00:00:00Z	锚定 后汉书:5323；卷次 47 后汉书卷四十七 班梁列传 第三十七；证据「不入虎穴，不得虎子」
+allusion-lemma-al:30221	allusion	不到黄河心不死	allusion.txt:30221	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30228	allusion	不敢越雷池一步	allusion.txt:30228	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30229	allusion	不是冤家不聚头	allusion.txt:30229	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30231	allusion	不看僧面看佛面	allusion.txt:30231	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30234	allusion	不管三七二十一	allusion.txt:30234	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30241	allusion	不识庐山真面目	allusion.txt:30241	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30242	allusion	与人方便，自己方便	allusion.txt:30242	2026-12-03T00:00:00Z	锚定 西游记:1547；卷次 18 第十八回　观音院唐僧脱难　高老庄行者降魔；证据「与人方便，自己方便」
+allusion-lemma-al:30246	allusion	东方不亮西方亮	allusion.txt:30246	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30261	allusion	事有必至，理有固然	allusion.txt:30261	2026-12-03T00:00:00Z	锚定 飞龙全传:1236；卷次 无骨架；证据「事有必至，理有固然」
+allusion-lemma-al:30271	allusion	人心不足蛇吞象	allusion.txt:30271	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30273	allusion	人怕出名猪怕壮	allusion.txt:30273	2026-12-03T00:00:00Z	锚定 红楼梦:2130；卷次 83 第八十三回 省宫闱贾元妃染恙 闹闺阃薛宝钗吞声；证据「人怕出名猪怕壮」
+allusion-lemma-al:30276	allusion	人生何处不相逢	allusion.txt:30276	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30288	allusion	今朝有酒今朝醉	allusion.txt:30288	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30289	allusion	从善如登，从恶如崩	allusion.txt:30289	2026-12-03T00:00:00Z	锚定 国语:138；卷次 无骨架；证据「从善如登，从恶如崩」
 allusion-lemma-al:30290	allusion	他山之石，可以攻玉	allusion.txt:30290	2026-12-03T00:00:00Z	锚定 诗经:1222；卷次 无骨架；证据「他山之石，可以攻玉」
 allusion-lemma-al:30292	allusion	以其昏昏，使人昭昭	allusion.txt:30292	2026-12-03T00:00:00Z	锚定 孟子:306；卷次 无骨架；证据「以其昏昏，使人昭昭」
+allusion-lemma-al:30300	allusion	众人拾柴火焰高	allusion.txt:30300	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30302	allusion	佛是金装，人是衣装	allusion.txt:30302	2026-12-03T00:00:00Z	锚定 醒世恒言:7；卷次 无骨架；证据「佛是金装，人是衣装」
 allusion-lemma-al:30304	allusion	做一天和尚撞一天钟	allusion.txt:30304	2026-12-03T00:00:00Z	锚定 文明小史:110；卷次 无骨架；证据「做一天和尚撞一天钟」
+allusion-lemma-al:30307	allusion	偷鸡不着蚀把米	allusion.txt:30307	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30315	allusion	关东出相，关西出将	allusion.txt:30315	2026-12-03T00:00:00Z	锚定 晋书:8453；卷次 无骨架；证据「关东出相，关西出将」
 allusion-lemma-al:30316	allusion	关门养虎，虎大伤人	allusion.txt:30316	2026-12-03T00:00:00Z	锚定 说岳全传:1389；卷次 无骨架；证据「关门养虎，虎大伤人」
 allusion-lemma-al:30328	allusion	养兵千日，用在一朝	allusion.txt:30328	2026-12-03T00:00:00Z	锚定 水浒传:3021；卷次 60 第六十回　吴用智赚玉麒麟　张顺夜闹金沙渡；证据「养兵千日，用在一朝」
+allusion-lemma-al:30334	allusion	冒天下之大不韪	allusion.txt:30334	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30335	allusion	冤各有头，债各有主	allusion.txt:30335	2026-12-03T00:00:00Z	锚定 水浒传:1327；卷次 25 第二十五回　偷骨殖何九送丧　供人头武二设祭；证据「冤各有头，债各有主」
 allusion-lemma-al:30345	allusion	分久必合，合久必分	allusion.txt:30345	2026-12-03T00:00:00Z	锚定 三国演义:11；卷次 1 第一回　　宴桃园豪杰三结义　斩黄巾英雄首立功；证据「分久必合，合久必分」
 allusion-lemma-al:30346	allusion	初生之犊不惧虎	allusion.txt:30346	2026-12-03T00:00:00Z	锚定 三国演义:2039；卷次 74 第七十四回　　庞令明抬榇决死战　关云长放水淹七军；证据「初生之犊不惧虎」
+allusion-lemma-al:30347	allusion	初生之犊不畏虎	allusion.txt:30347	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30348	allusion	初生牛犊不怕虎	allusion.txt:30348	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30354	allusion	前人栽树，后人乘凉	allusion.txt:30354	2026-12-03T00:00:00Z	锚定 黄绣球:94；卷次 无骨架；证据「前人栽树，后人乘凉」
 allusion-lemma-al:30358	allusion	前无古人，后无来者	allusion.txt:30358	2026-12-03T00:00:00Z	锚定 镜花缘:2882；卷次 无骨架；证据「前无古人，后无来者」
 allusion-lemma-al:30381	allusion	千金之裘，非一狐之腋	allusion.txt:30381	2026-12-03T00:00:00Z	锚定 史记:4655；卷次 99 卷九十九 刘敬叔孙通列传第三十九；证据「千金之裘，非一狐之腋」
 allusion-lemma-al:30404	allusion	各人自扫门前雪，莫管他家瓦上霜	allusion.txt:30404	2026-12-03T00:00:00Z	锚定 警世通言:1787；卷次 无骨架；证据「各人自扫门前雪，莫管他家瓦上霜」
+allusion-lemma-al:30410	allusion	君子之交淡如水	allusion.txt:30410	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30411	allusion	含着骨头露着肉	allusion.txt:30411	2026-12-03T00:00:00Z	锚定 红楼梦:2243；卷次 88 第八十八回 博庭欢宝玉赞孤儿 正家法贾珍鞭悍仆；证据「含着骨头露着肉」
+allusion-lemma-al:30412	allusion	听其言而观其行	allusion.txt:30412	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30416	allusion	嘤其鸣矣，求其友声	allusion.txt:30416	2026-12-03T00:00:00Z	锚定 诗经:1100；卷次 无骨架；证据「嘤其鸣矣，求其友声」
 allusion-lemma-al:30417	allusion	四体不勤，五谷不分	allusion.txt:30417	2026-12-03T00:00:00Z	锚定 论语集注:554；卷次 无骨架；证据「四体不勤，五谷不分」
+allusion-lemma-al:30418	allusion	四海之内皆兄弟	allusion.txt:30418	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30426	allusion	夏虫不可以语冰	allusion.txt:30426	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30427	allusion	多一事不如少一事	allusion.txt:30427	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30428	allusion	多一事不如省一事	allusion.txt:30428	2026-12-03T00:00:00Z	锚定 红楼梦:1166；卷次 45 第四十五回 金兰契互剖金兰语 风雨夕闷制风雨词；证据「多一事不如省一事」
+allusion-lemma-al:30429	allusion	多行不义必自毙	allusion.txt:30429	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30430	allusion	大树底下好乘凉	allusion.txt:30430	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30431	allusion	大水冲了龙王庙	allusion.txt:30431	2026-12-03T00:00:00Z	锚定 儿女英雄传:380；卷次 无骨架；证据「大水冲了龙王庙」
+allusion-lemma-al:30432	allusion	天下乌鸦一般黑	allusion.txt:30432	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30442	allusion	失之千里，差若毫厘	allusion.txt:30442	2026-12-03T00:00:00Z	锚定 隋书:1939；卷次 无骨架；证据「失之千里，差若毫厘」
+allusion-lemma-al:30451	allusion	好了疮疤忘了痛	allusion.txt:30451	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30455	allusion	好汉不吃眼前亏	allusion.txt:30455	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30459	allusion	姜太公钓鱼，愿者上钩	allusion.txt:30459	2026-12-03T00:00:00Z	锚定 风月梦:212；卷次 无骨架；证据「姜太公钓鱼，愿者上钩」
 allusion-lemma-al:30464	allusion	学然后知不足，教然后知困	allusion.txt:30464	2026-12-03T00:00:00Z	锚定 礼记:2129；卷次 无骨架；证据「学然后知不足，教然后知困」
+allusion-lemma-al:30479	allusion	小不忍则乱大谋	allusion.txt:30479	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30491	allusion	巧妇难为无米之炊	allusion.txt:30491	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30503	allusion	强中更有强中手	allusion.txt:30503	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30504	allusion	强中自有强中手	allusion.txt:30504	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30505	allusion	强将手下无弱兵	allusion.txt:30505	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30506	allusion	强龙不压地头蛇	allusion.txt:30506	2026-12-03T00:00:00Z	锚定 西游记:3480；卷次 45 第四十五回　三清观大圣留名　车迟国猴王显灋；证据「强龙不压地头蛇」
+allusion-lemma-al:30514	allusion	得饶人处且饶人	allusion.txt:30514	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30515	allusion	心有余而力不足	allusion.txt:30515	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30516	allusion	心有灵犀一点通	allusion.txt:30516	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30520	allusion	情人眼里出西施	allusion.txt:30520	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30523	allusion	愚者千虑，必有一得	allusion.txt:30523	2026-12-03T00:00:00Z	锚定 史记:4414；卷次 92 卷九十二 淮阴侯列传第三十二；证据「愚者千虑，必有一得」
 allusion-lemma-al:30528	allusion	成人不自在，自在不成人	allusion.txt:30528	2026-12-03T00:00:00Z	锚定 红楼梦:2108；卷次 82 第八十二回 老学究讲义警顽心 病潇湘痴魂惊恶梦；证据「成人不自在，自在不成人」
+allusion-lemma-al:30534	allusion	打开天窗说亮话	allusion.txt:30534	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
+allusion-lemma-al:30536	allusion	打破砂锅问到底	allusion.txt:30536	2026-12-03T00:00:00Z	r20261203 回源轮落表；依据 ci_pinyin.bin|-|exact-match
 allusion-lemma-al:30560	allusion	无天于上，无地于下	allusion.txt:30560	2026-12-03T00:00:00Z	锚定 尉缭子:162；卷次 无骨架；证据「无天于上，无地于下」
 allusion-lemma-al:30579	allusion	春生夏长，秋收冬藏	allusion.txt:30579	2026-12-03T00:00:00Z	锚定 史记:5856；卷次 129 卷一百二十九 货殖列传第六十九；证据「春生夏长，秋收冬藏」
 allusion-lemma-al:30583	allusion	智者千虑，必有一失	allusion.txt:30583	2026-12-03T00:00:00Z	锚定 史记:4414；卷次 92 卷九十二 淮阴侯列传第三十二；证据「智者千虑，必有一失」

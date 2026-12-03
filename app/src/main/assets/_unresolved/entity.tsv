@@ -1,4 +1,4 @@
-# entity 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
+# entity 域未解台账（converge-unresolved.py 收敛重排；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 entity-<庣斗>	entity	<庣斗>	名目含缺字符或字数越界	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	尔雅.txt:771；自动补：源表未给，周更 CI 重试
 entity-<鬲曾>	entity	<鬲曾>	名目含缺字符或字数越界	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	尔雅.txt:800；自动补：源表未给，周更 CI 重试
