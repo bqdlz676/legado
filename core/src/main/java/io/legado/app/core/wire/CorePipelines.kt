@@ -380,7 +380,7 @@ object CorePipelines {
     /** 导入描述收口：按导出上游 sealed 分支穷尽映射；空章节与书名缺失各有独立态。 */
     private fun resolveImportDisplay(export: StepOutcome<ExportPlanResult>): ImportDisplay {
         (export as? StepOutcome.Fault)?.let { return ImportDisplay.Blocked("导出规划步骤异常：${it.message}", it) }
-        when (val plan = (export as StepOutcome.Ok).value) {
+        return when (val plan = (export as StepOutcome.Ok).value) {
             is ExportPlanResult.Planned -> ImportDisplay.Planned(plan.segments)
             is ExportPlanResult.EmptyChapters -> ImportDisplay.Empty(plan.reason)
             is ExportPlanResult.MissingBookTitle -> ImportDisplay.Blocked(plan.reason, null)

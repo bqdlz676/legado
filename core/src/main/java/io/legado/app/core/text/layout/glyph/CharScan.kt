@@ -60,7 +60,7 @@ object CharScan {
         val firstOffset = HashMap<Int, Int>()
         val coverageByCodePoint = HashMap<Int, Coverage>()
         var displayable = 0
-        var builtin = 0
+        var builtinCount = 0
         var unrenderable = 0
         var offset = 0
         var index = 0
@@ -72,7 +72,7 @@ object CharScan {
             }
             when (coverage) {
                 Coverage.DISPLAYABLE -> displayable++
-                Coverage.BUILTIN -> builtin++
+                Coverage.BUILTIN -> builtinCount++
                 Coverage.UNRENDERABLE -> unrenderable++
             }
             counts.merge(codePoint, 1, Int::plus)
@@ -99,7 +99,7 @@ object CharScan {
             totalCodePoints = offset,
             distinctCodePoints = counts.size,
             displayableCount = displayable,
-            builtinCount = builtin,
+            builtinCount = builtinCount,
             unrenderableCount = unrenderable,
             unrenderables = unrenderables,
         )

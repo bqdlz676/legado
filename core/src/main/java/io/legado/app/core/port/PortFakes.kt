@@ -344,7 +344,7 @@ class InMemoryFilePort(
         val verdict = validate(path)
         lastVerdict = verdict
         if (verdict !is PathVerdict.Accepted) {
-            lastRead = ReadOutcome.RejectedPath(path, verdict.reason)
+            lastRead = ReadOutcome.RejectedPath(path, (verdict as PathVerdict.Rejected).reason)
             return null
         }
         synchronized(readFailures) {
