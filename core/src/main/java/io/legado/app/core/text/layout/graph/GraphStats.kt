@@ -25,45 +25,43 @@ data class GraphStats(
     val piledCount: Int,
     val frameDisplacement: Double,
     val retainedEdgeCount: Int,
-)
+) {
 
-/**
- * 统计汇总：与各阶段结果同源，不在统计层另立圈层或强度口径。
- */
-object GraphStats {
+    companion object {
 
-    /**
-     * @param nodes 布局后节点。
-     * @param edges 剪枝前全量边。
-     * @param retainedEdges 剪枝后保留边。
-     * @param frameDisplacement 最近一帧位移总量；未跑力导向传 0。
-     * @param extraClamped 权重以外的钳制留痕（半径 / 间距）次数。
-     * @param invalidCount 各阶段非法配置留痕次数，由调用方按阶段结果汇入。
-     * @param piled 避让是否轮尽仍重叠。
-     */
-    fun summarize(
-        nodes: List<GraphNode>,
-        edges: List<ForceEdge>,
-        retainedEdges: List<ForceEdge>,
-        frameDisplacement: Double = 0.0,
-        extraClamped: Int = 0,
-        invalidCount: Int = 0,
-        piled: Boolean = false,
-    ): GraphStats {
-        val core = nodes.count { it.ring == GraphRing.CORE }
-        val near = nodes.count { it.ring == GraphRing.NEAR }
-        val outer = nodes.count { it.ring == GraphRing.OUTER }
-        return GraphStats(
-            nodeCount = nodes.size,
-            edgeCount = edges.size,
-            coreCount = core,
-            nearCount = near,
-            outerCount = outer,
-            clampedCount = nodes.count { it.clamped } + extraClamped,
-            invalidCount = invalidCount,
-            piledCount = if (piled) 1 else 0,
-            frameDisplacement = frameDisplacement,
-            retainedEdgeCount = retainedEdges.size,
-        )
+        /**
+         * @param nodes 布局后节点。
+         * @param edges 剪枝前全量边。
+         * @param retainedEdges 剪枝后保留边。
+         * @param frameDisplacement 最近一帧位移总量；未跑力导向传 0。
+         * @param extraClamped 权重以外的钳制留痕（半径 / 间距）次数。
+         * @param invalidCount 各阶段非法配置留痕次数，由调用方按阶段结果汇入。
+         * @param piled 避让是否轮尽仍重叠。
+         */
+        fun summarize(
+            nodes: List<GraphNode>,
+            edges: List<ForceEdge>,
+            retainedEdges: List<ForceEdge>,
+            frameDisplacement: Double = 0.0,
+            extraClamped: Int = 0,
+            invalidCount: Int = 0,
+            piled: Boolean = false,
+        ): GraphStats {
+            val core = nodes.count { it.ring == GraphRing.CORE }
+            val near = nodes.count { it.ring == GraphRing.NEAR }
+            val outer = nodes.count { it.ring == GraphRing.OUTER }
+            return GraphStats(
+                nodeCount = nodes.size,
+                edgeCount = edges.size,
+                coreCount = core,
+                nearCount = near,
+                outerCount = outer,
+                clampedCount = nodes.count { it.clamped } + extraClamped,
+                invalidCount = invalidCount,
+                piledCount = if (piled) 1 else 0,
+                frameDisplacement = frameDisplacement,
+                retainedEdgeCount = retainedEdges.size,
+            )
+        }
     }
 }
