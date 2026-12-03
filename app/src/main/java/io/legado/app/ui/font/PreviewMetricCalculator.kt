@@ -52,6 +52,17 @@ object PreviewMetricCalculator {
     const val MIN_LINE_SPACING_RATIO: Float = 1.0f
 
     /**
+     * 竖排列间距倍数基准：锚 `docs/落文-规格切片/切片-09-阅读页竖排.md:7`「列间距 = 字号 × 2.5」。
+     */
+    const val DEFAULT_COLUMN_GAP_RATIO: Float = 2.5f
+
+    /** 竖排单列字面宽比例：CJK 字面为方形，字面宽 = 字号 × 1。 */
+    const val COLUMN_ADVANCE_RATIO: Float = 1.0f
+
+    /** 列间距倍数合法下限：1.0 = 列框与字面宽等高；低于此值列框压进相邻列，串列风险高。 */
+    const val MIN_COLUMN_GAP_RATIO: Float = 1.0f
+
+    /**
      * 默认上伸比例（兜底：em 字身上伸占比）。CJK 字面通常占字身约八成八，余为上下留白；
      * 真实字形上伸归平台度量回填，本默认值仅供预览样例落位参考。
      */
@@ -78,6 +89,13 @@ object PreviewMetricCalculator {
             ascentRatio = event.ascentRatio,
             descentRatio = event.descentRatio,
             lineSpacingRatio = event.lineSpacingRatio,
+        )
+        is PreviewMetricEvent.ColumnMeasureRequested -> measureVertical(
+            fontSizeSp = event.fontSizeSp,
+            ascentRatio = event.ascentRatio,
+            descentRatio = event.descentRatio,
+            lineSpacingRatio = event.lineSpacingRatio,
+            columnGapRatio = event.columnGapRatio,
         )
     }
 
@@ -193,6 +211,152 @@ object PreviewMetricCalculator {
                 topLeading = topLeading,
                 bottomLeading = bottomLeading,
             ),
+        )
+    }
+
+    /**
+     * 竖排列框度量主入口：沿列向的行框 / 基线口径与 [measure] 一致，块轴另算字面宽与列间距。
+     *
+     * 规格锚点：`docs/落文-规格切片/切片-09-阅读页竖排.md:7`「列间距 = 字号 × 2.5」。
+     *
+     * @param fontSizeSp 预览字号（sp）；≤ 0 落 [MetricRejectReason.NON_POSITIVE_FONT_SIZE]。
+     * @param ascentRatio 上伸比例；< 0 落 [MetricRejectReason.NEGATIVE_EXTENT_RATIO]。
+     * @param descentRatio 下延比例；< 0 落 [MetricRejectReason.NEGATIVE_EXTENT_RATIO]。
+     * @param lineSpacingRatio 沿列向行距倍数；< 1 落 [MetricRejectReason.LINE_SPACING_BELOW_ONE]。
+     * @param columnGapRatio 列间距倍数；< 1 落 [MetricRejectReason.COLUMN_GAP_RATIO_BELOW_MIN]。
+     */
+    fun measureVertical(
+        fontSizeSp: Float,
+        ascentRatio: Float,
+        descentRatio: Float,
+        lineSpacingRatio: Float,
+        columnGapRatio: Float,
+    ): PreviewMetricState {
+        val snapshot = PreviewMetricInput(
+            fontSizeSp = fontSizeSp,
+            ascentRatio = ascentRatio,
+            descentRatio = descentRatio,
+            lineSpacingRatio = lineSpacingRatio,
+            columnGapRatio = columnGapRatio,
+        )
+
+        // 字号闸：≤ 0 时字身占格无定义，显式拒绝，不按 0 静默兜底。
+        if (fontSizeSp <= 0f) {
+            return reject(
+                reason = MetricRejectReason.NON_POSITIVE_FONT_SIZE,
+                detail = "字号为 $fontSizeSp（≤ 0），字身占格无定义；须上层回传有效正字号",
+                snapshot = snapshot,
+            )
+        }
+
+        // 上伸 / 下延闸：负比例会把字形顶 / 底翻到基线另一侧，显式拒绝。
+        if (ascentRatio < 0f) {
+            return reject(
+                reason = MetricRejectReason.NEGATIVE_EXTENT_RATIO,
+                detail = "上伸比例为 $ascentRatio（< 0），负上伸会把字形顶翻到基线之下；" +
+                    "须上层回传非负上伸比例",
+                snapshot = snapshot,
+            )
+        }
+        if (descentRatio < 0f) {
+            return reject(
+                reason = MetricRejectReason.NEGATIVE_EXTENT_RATIO,
+                detail = "下延比例为 $descentRatio（< 0），负下延会把字形底翻到基线之上；" +
+                    "须上层回传非负下延比例",
+                snapshot = snapshot,
+            )
+        }
+
+        // 行距倍数闸：小于 1 行框压进字身，上下行串行，显式拒绝。
+        if (lineSpacingRatio < MIN_LINE_SPACING_RATIO) {
+            return reject(
+                reason = MetricRejectReason.LINE_SPACING_BELOW_ONE,
+                detail = "行距倍数为 $lineSpacingRatio（< $MIN_LINE_SPACING_RATIO），" +
+                    "行框压进字身会串行；须上层回传不小于 1 的行距倍数",
+                snapshot = snapshot,
+            )
+        }
+
+        // 列间距倍数闸：小于 1 列框压进相邻列，串列风险高，显式拒绝。
+        if (columnGapRatio < MIN_COLUMN_GAP_RATIO) {
+            return reject(
+                reason = MetricRejectReason.COLUMN_GAP_RATIO_BELOW_MIN,
+                detail = "列间距倍数为 $columnGapRatio（< $MIN_COLUMN_GAP_RATIO），" +
+                    "列框压进相邻列；须上层回传不小于 1 的列间距倍数",
+                snapshot = snapshot,
+            )
+        }
+
+        // 字号上限闸：超出预览字号档上限，预览格放不下样例字与标签，显式拒绝。
+        if (fontSizeSp > MAX_PREVIEW_SIZE_SP) {
+            return reject(
+                reason = MetricRejectReason.FONT_SIZE_ABOVE_UPPER_BOUND,
+                detail = "字号 $fontSizeSp 超预览上限 $MAX_PREVIEW_SIZE_SP sp；" +
+                    "须上层收敛字号档到区间内",
+                snapshot = snapshot,
+            )
+        }
+
+        val ascent = fontSizeSp * ascentRatio
+        val descent = fontSizeSp * descentRatio
+        val glyphLineHeight = ascent + descent
+        val lineBoxHeight = fontSizeSp * lineSpacingRatio
+
+        // 字形行高闸：上伸下延合起来托不住一个字身，字形会被截，显式拒绝。
+        if (glyphLineHeight < fontSizeSp) {
+            return reject(
+                reason = MetricRejectReason.LINE_HEIGHT_BELOW_FONT_SIZE,
+                detail = "字形行高 $glyphLineHeight 小于字号 $fontSizeSp：上伸下延比例合计 " +
+                    "${ascentRatio + descentRatio} 不足一个字身；须上层核对上伸 / 下延比例",
+                snapshot = snapshot,
+            )
+        }
+
+        val lineGap = lineBoxHeight - glyphLineHeight
+        val topLeading = lineGap / 2f
+        val bottomLeading = lineGap / 2f
+        val baselineOffsetFromTop = topLeading + ascent
+
+        // 基线落位闸：基线（含下延）必须留在行框顶 / 底之内，越界显式拒绝。
+        val baselineBelowBox = baselineOffsetFromTop + descent > lineBoxHeight
+        val baselineAboveTop = baselineOffsetFromTop < 0f
+        if (baselineAboveTop || baselineBelowBox) {
+            return reject(
+                reason = MetricRejectReason.BASELINE_OUTSIDE_LINE_BOX,
+                detail = "基线距行框顶 $baselineOffsetFromTop，含下延后到 " +
+                    "${baselineOffsetFromTop + descent}，行框高 $lineBoxHeight；" +
+                    "基线落到行框外，须上层核对比例与行距倍数",
+                snapshot = snapshot,
+            )
+        }
+
+        val columnAdvance = fontSizeSp * COLUMN_ADVANCE_RATIO
+        val columnGap = fontSizeSp * columnGapRatio
+        val column = PreviewColumnMetric(
+            fontSizeSp = fontSizeSp,
+            columnAdvanceSp = columnAdvance,
+            columnGapSp = columnGap,
+            columnGapRatio = columnGapRatio,
+            columnBoxWidth = columnAdvance + columnGap,
+        )
+
+        return PreviewMetricState.Measured(
+            metrics = PreviewMetric(
+                fontSizeSp = fontSizeSp,
+                ascentRatio = ascentRatio,
+                descentRatio = descentRatio,
+                lineSpacingRatio = lineSpacingRatio,
+                ascent = ascent,
+                descent = descent,
+                glyphLineHeight = glyphLineHeight,
+                lineBoxHeight = lineBoxHeight,
+                baselineOffsetFromTop = baselineOffsetFromTop,
+                lineGap = lineGap,
+                topLeading = topLeading,
+                bottomLeading = bottomLeading,
+                orientation = TextOrientation.VERTICAL,
+            ),
+            column = column,
         )
     }
 
