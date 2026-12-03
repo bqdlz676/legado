@@ -48,10 +48,10 @@ object SatelliteOrbitMath {
     const val KEPLER_MAX_ITER: Int = 50
 
     /** 偏心率安全上限：近圆到近抛物之间留余量，防止分母 1−e·cosE 退化。 */
-    private const val E_MAX: Double = 0.999
+    internal const val E_MAX: Double = 0.999
 
     /** 2π。 */
-    private const val TWO_PI: Double = 2.0 * Math.PI
+    internal const val TWO_PI: Double = 2.0 * Math.PI
 }
 
 /**

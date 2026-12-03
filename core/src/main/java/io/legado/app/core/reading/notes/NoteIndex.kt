@@ -4,7 +4,7 @@ import io.legado.app.core.data.source.DegradationLog
 import java.util.TreeMap
 
 /**
- * 注疏锚索引：吃 `reading/notes/*.tsv` 文本（装载函数注入，core 不碰文件系统），
+ * 注疏锚索引：吃 `reading/notes/\*.tsv` 文本（装载函数注入，core 不碰文件系统），
  * 建 `book → line（升序）→ notes` 的只读分组表。
  *
  * 为什么注入 `(relPath) -> Sequence<String>?`：core 零平台依赖，assets / 磁盘读取归装配层；

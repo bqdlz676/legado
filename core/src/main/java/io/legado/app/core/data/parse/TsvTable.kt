@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets
  * 职责边界：本件只把 UTF-8 解码后的文本拆成「表头 + 行映射 + 坏行清单」，
  * 不做类型转换、不做业务校验；类型解析归各业务表件，业务降级归契约 fallback。
  *
- * 口径回源：仓内 `calendar/*.tsv`、`entity/measure.tsv`、`entity/currency.tsv`、
+ * 口径回源：仓内 `calendar/\*.tsv`、`entity/measure.tsv`、`entity/currency.tsv`、
  * `map/ancient/ancient_coords.tsv` 实测表头与列序；`#` 首行既作注释前缀，
  * 也被三张实体表用在表头行首（实测仅表头一行带 `#`，无表内注释行）。
  *

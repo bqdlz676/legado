@@ -7,7 +7,7 @@ package io.legado.app.core.provider.entity
  * 字典归 D1、人物归 D2、地名归 D3，山川坐标归 D16 LandscapeStore、城邑归 PlaceStore，
  * 这些边界在 [EntityTableReader] 取数口径上不越界——本层不读坐标、不读人物生卒。
  *
- * 口径回源：仓内 `app/src/main/assets/entity/*.tsv` 实测表头与行数；本轮新增七类
+ * 口径回源：仓内 `app/src/main/assets/entity/\*.tsv` 实测表头与行数；本轮新增七类
  * 剑 / 马 / 寺 / 道观 / 楼 / 琴 / 鼎（[SWORD] / [HORSE] / [TEMPLE] /
  * [TAOIST_TEMPLE] / [TOWER] / [ZITHER] / [CAULDRON]）。
  *
