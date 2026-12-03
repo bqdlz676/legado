@@ -162,27 +162,108 @@
   },
   "totals": {
     "domains": 17,
-    "rows": 352491
+    "rows": 352491,
+    "auxRows": 821970
   },
   "retired": {
     "form": "sharded",
     "dir": "_retired",
-    "shardCount": 2,
+    "shardCount": 3,
     "totalRows": 405087,
     "shards": [
       {
         "part": "part-000.tsv",
-        "rows": 137189,
-        "bytes": 42151997,
-        "sha256": "fc4228a131735ddb70c18f67358aea41eb5eecb0743501637bc1c734e7c38d8f"
+        "rows": 113096,
+        "bytes": 34025621,
+        "sha256": "1be95a9b57be4ce065491081547f190ff7d2fae04fb1ec03717a2f63a83e7c0d"
       },
       {
         "part": "part-001.tsv",
-        "rows": 267898,
-        "bytes": 59924117,
-        "sha256": "a133f3405282662f79d97946d6965c00b12d95d9c3df70f20b453d83469455d6"
+        "rows": 72972,
+        "bytes": 34025210,
+        "sha256": "1dbe88132c0349a3574e850e4bb27acb573083bc98c79212467ef2d81165c04e"
+      },
+      {
+        "part": "part-002.tsv",
+        "rows": 219019,
+        "bytes": 34025412,
+        "sha256": "1c3641220360cee28942aa649f79fa7c2726491993af2ea0dd667dcbc4f407a2"
       }
     ],
     "enriched": 110912
-  }
+  },
+  "aux": [
+    {
+      "path": "_person_office_unresolved.tsv",
+      "rows": 199563,
+      "bytes": 29283155,
+      "sha256": "204b15596048d0ed644ad8d9835675982a405c7d98e3accdfb06ff2bbbdae862",
+      "role": "person-office-unresolved",
+      "note": "人物职官未解台账（收敛流水线留痕）；不参与源耗尽判定与域对账，故不列 domains。"
+    },
+    {
+      "path": "_person_office_subreason.tsv",
+      "rows": 227945,
+      "bytes": 33217436,
+      "sha256": "e9aa6bea9aa107abecf8d689d95818e6882d60e8cc0bb8bfbe53e1044b22751d",
+      "role": "person-office-subreason",
+      "note": "五类×子原因归并留痕表；支撑 unresolved 表回源，非待办域台账。"
+    },
+    {
+      "path": "_people_alias.tsv",
+      "rows": 45573,
+      "bytes": 6914072,
+      "sha256": "358b248388e1cc7a2d40987449a33bd1a51bce794d911b434e639708e937287f",
+      "role": "people-alias",
+      "note": "人物别名/字归属待考留痕；别名归并流水线产物，不进域对账。"
+    },
+    {
+      "path": "_summary.tsv",
+      "rows": 337660,
+      "bytes": 85524192,
+      "sha256": "7a350375f6a78d78dda42a537a1dae6a5b8275a1ac89759e0d9d68efd3ed05f4",
+      "role": "summary",
+      "note": "collect-unresolved --apply 生成的统一视图；域台账行投影，物理行单独登记避免漏统。"
+    },
+    {
+      "path": "_converge_report.tsv",
+      "rows": 256,
+      "bytes": 42033,
+      "sha256": "b5f6a1ad0e567e42cddcbedfbbea3f53d05ac8a881144e3dc952854c7a3bc5fe",
+      "role": "converge-report",
+      "note": "收敛轮域/reason/条数/处置/依据只读报告；非待办条目。"
+    },
+    {
+      "path": "_settled_candidates.tsv",
+      "rows": 1352,
+      "bytes": 191958,
+      "sha256": "11cf17717f9774402c8302ee40cfcccf6f30a5a00e6b4fffa7bcb6c4f1fb66e7",
+      "role": "settled-candidates",
+      "note": "命中本地已有产物的销账候选；待下轮 sync-ledger 移出，非域台账。"
+    },
+    {
+      "path": "_person_office_converge_state.json",
+      "rows": 0,
+      "bytes": 2585,
+      "sha256": "ed9dcf1bf79e1f60dc79e587931132f01550b8fe4975ac947a47cc2ad00728d9",
+      "role": "person-office-converge-state",
+      "note": "收敛流水线状态计数 JSON；无 TSV 行（rows=0）。"
+    },
+    {
+      "path": ".converge_state.json",
+      "rows": 0,
+      "bytes": 261,
+      "sha256": "4698ea2a6c794dfbff40ee4d841be72431bdf72b471edb66792d84ed1b2d67fd",
+      "role": "converge-state",
+      "note": "收敛轮完成域标记状态 JSON；无 TSV 行（rows=0）。"
+    },
+    {
+      "path": "_evidence/",
+      "rows": 9621,
+      "bytes": 688699,
+      "sha256": null,
+      "role": "evidence-dir",
+      "note": "重试探测片段证据目录聚合；逐件证据不进包，目录合计登记，sha256 记 null。"
+    }
+  ]
 }

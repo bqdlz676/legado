@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import importlib.util
+import json
 import os
 import sys
 
@@ -136,6 +137,47 @@ def find_orphan_domains(registry: dict[str, dict[str, dict]],
     return orphans, notes
 
 
+def verify_aux(registry: dict[str, dict[str, dict]]) -> list[str]:
+    """aux 辅助块隔离与账实核对。
+
+    为什么单列判据：aux 是下划线（或点）命名的留痕 / 派生视图 / 状态 / 证据文件，
+    不属于待办域；若被当成域登记，孤儿域闸会误判成台账侧孤儿，totals.rows 也会虚高。
+    核对三条：① aux 路径与 domains 无交集；② aux 登记的 rows/bytes/sha256 与实盘
+    一致；③ totals.auxRows 等于 aux 条目行数合计（域行数 + aux 行数可在 index 自证）。
+    """
+    problems: list[str] = []
+    try:
+        with open(collect.INDEX_FILE, encoding="utf-8") as f:
+            idx = json.load(f)
+    except (ValueError, OSError):
+        return problems  # index 缺失：纯旧骨架，本判据不参与
+    aux = idx.get("aux") or []
+    registry_doms = set(registry)
+    aux_rows = 0
+    for entry in aux:
+        rel = entry.get("path", "")
+        base = os.path.splitext(os.path.basename(rel.rstrip("/")))[0]
+        if base in registry_doms:
+            problems.append(f"aux/{rel}：同时出现在域台账登记，aux/domain 隔离被破坏")
+        full = os.path.join(collect.UNRESOLVED_DIR, rel)
+        if not os.path.exists(full):
+            problems.append(f"aux/{rel}：已登记但实盘缺失")
+            continue
+        rows, total_bytes, sha = collect._aux_metrics(rel)
+        aux_rows += rows
+        if rows != entry.get("rows"):
+            problems.append(f"aux/{rel}：行数不符（登记 {entry.get('rows')} / 实盘 {rows}）")
+        if total_bytes != entry.get("bytes"):
+            problems.append(f"aux/{rel}：字节数不符（登记 {entry.get('bytes')} / 实盘 {total_bytes}）")
+        if sha != entry.get("sha256"):
+            problems.append(f"aux/{rel}：sha256 不符（登记 "
+                            f"{str(entry.get('sha256'))[:12]}… / 实盘 {str(sha)[:12]}…）")
+    totals = idx.get("totals") or {}
+    if totals.get("auxRows") is not None and totals["auxRows"] != aux_rows:
+        problems.append(f"totals.auxRows 不符（登记 {totals['auxRows']} / aux 合计 {aux_rows}）")
+    return problems
+
+
 def check_cross_table(registry: dict[str, dict[str, dict]],
                       derived: dict[str, dict[str, dict]]) -> list[str]:
     """判据③：域级台账 tsv 与源表 *_unresolved.tsv 互相矛盾。"""
@@ -231,6 +273,7 @@ def main(argv: list[str]) -> int:
 
     element_problems, missing_rows, policy_bad = check_elements(registry)
     orphans, orphan_notes = find_orphan_domains(registry, derived)
+    aux_problems = verify_aux(registry)
     cross_problems = check_cross_table(registry, derived)
     bare, legacy_count = scan_bare_daikao(build_match(registry))
     warns = check_stale(registry)
@@ -247,6 +290,8 @@ def main(argv: list[str]) -> int:
         print("  ✗ " + p)
     for o in orphan_notes[:20]:
         print("  ✗ " + o)
+    for p in aux_problems[:20]:
+        print("  ✗ aux " + p)
     for c in cross_problems[:20]:
         print("  ✗ " + c)
     for b in bare[:20]:
@@ -254,7 +299,8 @@ def main(argv: list[str]) -> int:
     for s in shard_problems[:20]:
         print("  ✗ 分片校验 " + s)
 
-    failed = bool(element_problems or orphans or cross_problems or bare or shard_problems)
+    failed = bool(element_problems or orphans or aux_problems
+                   or cross_problems or bare or shard_problems)
     if legacy_count:
         print(f"  · legacy 在飞流水线待考字头：{legacy_count}（不判红，随 R4 回填销账）")
 

@@ -143,6 +143,32 @@ PREFIX_DOMAIN = [
 # 无独立 *_unresolved.tsv 源表，sync 不得按源表空集销账。
 NO_RETIRE_DOMAINS = {"dict", "allusion", "books", "cpc"}
 
+# aux 辅助台账登记：下划线（或点前缀）命名、不属于任何域、但仍属台账体的
+# 留痕 / 派生视图 / 状态 / 证据文件。为什么单列一块而不进 domains：
+# 它们不参与源耗尽判定与域对账，混进 domains 会让孤儿域闸误判、让 totals.rows
+# 虚高；rows/bytes/sha256 由 _refresh_index_flat_entries 按实盘重算，role/note
+# 为声明式归属说明。适用条件：仅登记本目录下实盘存在的辅助文件；缺失文件不补登。
+AUX_REGISTRY = [
+    {"path": "_person_office_unresolved.tsv", "role": "person-office-unresolved",
+     "note": "人物职官未解台账（收敛流水线留痕）；不参与源耗尽判定与域对账，故不列 domains。"},
+    {"path": "_person_office_subreason.tsv", "role": "person-office-subreason",
+     "note": "五类×子原因归并留痕表；支撑 unresolved 表回源，非待办域台账。"},
+    {"path": "_people_alias.tsv", "role": "people-alias",
+     "note": "人物别名/字归属待考留痕；别名归并流水线产物，不进域对账。"},
+    {"path": "_summary.tsv", "role": "summary",
+     "note": "collect-unresolved --apply 生成的统一视图；域台账行投影，物理行单独登记避免漏统。"},
+    {"path": "_converge_report.tsv", "role": "converge-report",
+     "note": "收敛轮域/reason/条数/处置/依据只读报告；非待办条目。"},
+    {"path": "_settled_candidates.tsv", "role": "settled-candidates",
+     "note": "命中本地已有产物的销账候选；待下轮 sync-ledger 移出，非域台账。"},
+    {"path": "_person_office_converge_state.json", "role": "person-office-converge-state",
+     "note": "收敛流水线状态计数 JSON；无 TSV 行（rows=0）。"},
+    {"path": ".converge_state.json", "role": "converge-state",
+     "note": "收敛轮完成域标记状态 JSON；无 TSV 行（rows=0）。"},
+    {"path": "_evidence/", "role": "evidence-dir",
+     "note": "重试探测片段证据目录聚合；逐件证据不进包，目录合计登记，sha256 记 null。"},
+]
+
 
 def clean(cell: str) -> str:
     """去掉单元格内的制表符/换行，避免撑破 TSV 列。"""
@@ -642,6 +668,47 @@ _RETIRED_FIXED_KEYS = ("form", "dir", "path", "shardCount", "totalRows",
                       "shards", "bytes", "sha256")
 
 
+def _aux_metrics(rel: str) -> tuple[int, int, str | None]:
+    """按实盘算 aux 条目的 (rows, bytes, sha256)；目录走聚合，sha256 记 None。
+
+    口径：TSV 行数与域台账一致（空行/注释/表头不计）；JSON 状态文件无 TSV 行记 0；
+    目录聚合非空行与字节合计。为什么目录不出单文件哈希：目录由多件证据组成，
+    单哈希无法对应任一实盘文件，强算一个等于造锚点。
+    """
+    full = os.path.join(UNRESOLVED_DIR, rel)
+    if os.path.isdir(full):
+        rows, total_bytes = 0, 0
+        for root, _dirs, names in os.walk(full):
+            for name in sorted(names):
+                p = os.path.join(root, name)
+                total_bytes += os.path.getsize(p)
+                with open(p, encoding="utf-8", errors="ignore") as f:
+                    rows += sum(1 for ln in f if ln.strip())
+        return rows, total_bytes, None
+    if not os.path.exists(full):
+        return 0, 0, None
+    rows = _count_tsv_rows(full) if rel.endswith(".tsv") else 0
+    return rows, os.path.getsize(full), _sha256_file(full)
+
+
+def _refresh_aux_block(payload: dict) -> None:
+    """按 AUX_REGISTRY 重算 aux 块指标并回填 totals.auxRows；声明式 role/note 不覆写。
+
+    为什么 aux 块由脚本常量 owning：域清单有 DOMAINS 单一来源，aux 同样需要单一
+    来源，避免 index 里残留已删除辅助文件的死登记；实盘不存在的条目本轮不写出。
+    """
+    entries: list[dict] = []
+    for reg in AUX_REGISTRY:
+        full = os.path.join(UNRESOLVED_DIR, reg["path"])
+        if not os.path.exists(full):
+            continue  # 辅助文件已撤：不补登死锚点
+        rows, total_bytes, sha = _aux_metrics(reg["path"])
+        entries.append({"path": reg["path"], "rows": rows, "bytes": total_bytes,
+                        "sha256": sha, "role": reg["role"], "note": reg["note"]})
+    payload["aux"] = entries
+    payload.setdefault("totals", {})["auxRows"] = sum(e["rows"] for e in entries)
+
+
 def _retired_extras(prev: dict) -> dict:
     """取他单写进 retired 块的附加键（如 enriched）；实盘字段以外的东西语义未知，
     重写时吞掉等于静默丢信息，故原样带回去。"""
@@ -704,6 +771,9 @@ def _refresh_index_flat_entries() -> None:
             "sha256": _sha256_file(RETIRED_FILE),
         }
         payload["retired"].update(_retired_extras(prev_retired))
+    # aux 辅助台账块随实盘刷新；必须在 totals 重建之后跑，auxRows 才不会被丢掉
+    # （旧版 totals 只写 domains/rows，会把上一轮登记的 auxRows 抹掉）。
+    _refresh_aux_block(payload)
     tmp = INDEX_FILE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
