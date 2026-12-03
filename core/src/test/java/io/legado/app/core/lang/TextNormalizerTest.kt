@@ -1,5 +1,11 @@
 package io.legado.app.core.lang
 
+import io.legado.app.core.lang.TextNormalizer.NormalizeResult.BlankInput
+import io.legado.app.core.lang.TextNormalizer.NormalizeResult.EmptyInput
+import io.legado.app.core.lang.TextNormalizer.NormalizeResult.NoRuleEnabled
+import io.legado.app.core.lang.TextNormalizer.NormalizeResult.Normalized
+import io.legado.app.core.lang.TextNormalizer.NormalizeResult.OversizedInput
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -1,5 +1,12 @@
 package io.legado.app.core.lang
 
+import io.legado.app.core.lang.PolyphoneResolver.ResolveResult.BlankInput
+import io.legado.app.core.lang.PolyphoneResolver.ResolveResult.EmptyInput
+import io.legado.app.core.lang.PolyphoneResolver.ResolveResult.NoChineseChar
+import io.legado.app.core.lang.PolyphoneResolver.ResolveResult.OffsetOutOfRange
+import io.legado.app.core.lang.PolyphoneResolver.ResolveResult.OversizedInput
+import io.legado.app.core.lang.PolyphoneResolver.ResolveResult.Resolved
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
