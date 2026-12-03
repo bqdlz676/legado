@@ -136,7 +136,10 @@ class PrefetchWindowPlannerTest {
     fun `字节余量用尽放弃超预算`() {
         // 红点：字节余量拦不住候选，超余量章节仍进预取清单。
         val plan = planOf(
-            request(occupied = 800L, limit = 1000L, bytes = mapOf(6 to 150L, 4 to 150L, 7 to 150L)),
+            request(
+                occupied = 800L, limit = 1000L,
+                bytes = mapOf(6 to 150L, 4 to 150L, 7 to 150L, 3 to 150L, 8 to 150L, 2 to 150L, 9 to 150L, 1 to 150L),
+            ),
         )
         assertEquals(1, plan.ordered.size)
         assertTrue(plan.abandoned.any { it.reason == AbandonReason.OVER_BUDGET })

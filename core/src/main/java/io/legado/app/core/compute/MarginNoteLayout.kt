@@ -222,7 +222,8 @@ object MarginNoteLayout {
         return placedNote
     }
 
-    /** 横排引线三点：版心边锚点 → 栏内肘点 → 框边中点。 */
+    /** 横排引线三点：版心边锚点 → 栏内肘点 → 框边中点。肘点取版心边与框边之间中点，
+     *  保证落在栏内气口内；气口窄于缩进量时缩进公式会把肘点压回版心边，故不取固定缩进。 */
     private fun sideGuide(
         note: MarginNoteInput,
         spec: MarginNoteSpec,
@@ -232,16 +233,18 @@ object MarginNoteLayout {
     ): GuidePolyline {
         val midY = box.yCells + box.heightCells / 2f
         return if (column == MarginColumn.RIGHT) {
+            val startX = spec.bodyWidthCells
             GuidePolyline(
-                start = GuidePoint(spec.bodyWidthCells, anchorY),
-                elbow = GuidePoint(box.xCells - GUIDE_INSET_CELLS, anchorY),
+                start = GuidePoint(startX, anchorY),
+                elbow = GuidePoint((startX + box.xCells) / 2f, anchorY),
                 end = GuidePoint(box.xCells, midY),
             )
         } else {
+            val endX = box.xCells + box.widthCells
             GuidePolyline(
                 start = GuidePoint(0f, anchorY),
-                elbow = GuidePoint(box.xCells + box.widthCells + GUIDE_INSET_CELLS, anchorY),
-                end = GuidePoint(box.xCells + box.widthCells, midY),
+                elbow = GuidePoint(endX / 2f, anchorY),
+                end = GuidePoint(endX, midY),
             )
         }
     }

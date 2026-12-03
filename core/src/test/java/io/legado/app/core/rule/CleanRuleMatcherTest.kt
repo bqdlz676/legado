@@ -156,7 +156,7 @@ class CleanRuleMatcherTest {
     @Test
     fun referenceOutOfRangeIsRejected() {
         val rules = listOf(
-            rule(3, RuleScope.BODY, RuleType.RegexReplace("(\\d+)", "[$2]")),
+            rule(0, RuleScope.BODY, RuleType.RegexReplace("(\\d+)", "[$2]")),
         )
         val decision = CleanRuleMatcher.match(
             title = "",
@@ -248,7 +248,7 @@ class CleanRuleMatcherTest {
     @Test
     fun invalidRegexIsRejected() {
         val rules = listOf(
-            rule(1, RuleScope.BODY, RuleType.RegexDelete("([a-z]+")),
+            rule(0, RuleScope.BODY, RuleType.RegexDelete("([a-z]+")),
         )
         val decision = CleanRuleMatcher.match(
             title = "",
@@ -411,7 +411,7 @@ class CleanRuleMatcherTest {
     @Test
     fun emptyLiteralIsMalformedRule() {
         val rules = listOf(
-            rule(2, RuleScope.BODY, RuleType.LiteralReplace("", "新")),
+            rule(0, RuleScope.BODY, RuleType.LiteralReplace("", "新")),
         )
         val decision = CleanRuleMatcher.match(
             title = "",
