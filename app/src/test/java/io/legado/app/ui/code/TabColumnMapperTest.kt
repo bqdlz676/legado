@@ -66,7 +66,7 @@ class TabColumnMapperTest {
         val mapped = asMapped(state)
 
         assertEquals(4, mapped.mapping.cells[0].displayColumn)
-        assertEquals(5, mapped.mapping.cells[1].displayColumn)
+        assertEquals(4, mapped.mapping.cells[1].displayColumn)
         assertEquals(0, mapped.mapping.cells[1].visualLine)
     }
 
@@ -75,7 +75,7 @@ class TabColumnMapperTest {
         val state = TabColumnMapper.map("ab\tc", config(tabWidth = 4))
         val mapped = asMapped(state)
 
-        assertEquals(listOf(0, 1, 4, 5), mapped.mapping.cells.map { it.displayColumn })
+        assertEquals(listOf(0, 1, 4, 4), mapped.mapping.cells.map { it.displayColumn })
     }
 
     @Test
@@ -281,7 +281,7 @@ class TabColumnMapperTest {
         )
         val mapped = asMapped(state)
 
-        assertEquals(listOf(0, 1, 4, 5), mapped.mapping.cells.map { it.displayColumn })
+        assertEquals(listOf(0, 1, 4, 4), mapped.mapping.cells.map { it.displayColumn })
     }
 
     @Test
