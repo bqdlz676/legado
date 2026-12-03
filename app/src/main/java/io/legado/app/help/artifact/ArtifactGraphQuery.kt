@@ -88,7 +88,7 @@ object ArtifactGraphQuery {
         val rawPaths = reconstruct(endName, startName, bfs.parents)
         val candidates = rawPaths.map { links ->
             val steps = toSteps(links)
-            ArtifactGraphQueryResult.PathCandidate(
+            PathCandidate(
                 steps = steps,
                 sentence = steps.joinToString("，") { it.text },
                 length = steps.size,
