@@ -234,6 +234,8 @@ def main(argv: list[str]) -> int:
     cross_problems = check_cross_table(registry, derived)
     bare, legacy_count = scan_bare_daikao(build_match(registry))
     warns = check_stale(registry)
+    # 分片域自检：分片行数合计 == index 总行数；每片 sha256/bytes 与登记一致。
+    shard_problems = collect.verify_shards()
 
     total_entries = sum(len(v) for v in registry.values())
 
@@ -249,8 +251,10 @@ def main(argv: list[str]) -> int:
         print("  ✗ " + c)
     for b in bare[:20]:
         print("  ✗ 裸待考 " + b)
+    for s in shard_problems[:20]:
+        print("  ✗ 分片校验 " + s)
 
-    failed = bool(element_problems or orphans or cross_problems or bare)
+    failed = bool(element_problems or orphans or cross_problems or bare or shard_problems)
     if legacy_count:
         print(f"  · legacy 在飞流水线待考字头：{legacy_count}（不判红，随 R4 回填销账）")
 

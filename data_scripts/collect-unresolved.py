@@ -33,6 +33,8 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
+import json
 import os
 import sys
 
@@ -41,6 +43,8 @@ ASSETS_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets")
 UNRESOLVED_DIR = os.path.join(ASSETS_DIR, "_unresolved")
 SUMMARY_FILE = os.path.join(UNRESOLVED_DIR, "_summary.tsv")
 RETIRED_FILE = os.path.join(UNRESOLVED_DIR, "_retired.tsv")
+# 台账顶层登记索引：区分 flat（根目录 <域>.tsv）与 sharded（<域>/part-*.tsv 分片）。
+INDEX_FILE = os.path.join(UNRESOLVED_DIR, "_index.json")
 
 # 域清单：前十个为铁律前既有；world（域外地名层）、reading（读书札记层）为本轮新增；
 # dianzhang（典籍条目立目层）、leishu（类书条目切分层）、civ（文明年表层）为收敛轮接入。
@@ -590,32 +594,151 @@ def discover_registry_files() -> list[tuple[str, str]]:
     return out
 
 
+def _sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_registry_index() -> dict:
+    """读台账顶层 ``_index.json``；缺失/损坏时退回空骨架（纯扁平发现，不崩）。
+
+    返回 ``{"domains": {域: 登记条目}, "sharded": {分片域名集合}}``。
+    两形态：``form=flat`` 读根目录 ``<域>.tsv``；``form=sharded`` 读
+    ``<域>/part-*.tsv`` 全部分片。
+    """
+    empty: dict = {"domains": {}, "sharded": set()}
+    if not os.path.exists(INDEX_FILE):
+        return empty
+    try:
+        with open(INDEX_FILE, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (ValueError, OSError):
+        return empty
+    domains = doc.get("domains", {}) or {}
+    sharded = {d for d, e in domains.items() if e.get("form") == "sharded"}
+    return {"domains": domains, "sharded": sharded}
+
+
+def _read_registry_tsv(path: str, dom: str) -> dict[str, dict]:
+    """读单个台账 tsv 为 ``{id: row}``；dict 五列自有格式宽松读，仅占位。"""
+    rows: dict[str, dict] = {}
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        for raw in f:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            cols = line.split("\t")
+            if cols[0] in ("id", "字头"):
+                continue
+            if len(cols) >= len(COLUMNS):
+                row = dict(zip(COLUMNS, cols))
+            elif dom == "dict":
+                # R4 dict.tsv 五列自有格式：宽松读，仅占位不回写。
+                row = {"id": cols[0], "domain": "dict", "subject": cols[0],
+                       "triedSources": cols[1] if len(cols) > 1 else "",
+                       "nextSources": cols[2] if len(cols) > 2 else "",
+                       "retryPolicy": cols[3] if len(cols) > 3 else "",
+                       "status": "NEW", "note": cols[4] if len(cols) > 4 else ""}
+            else:
+                row = {COLUMNS[i]: (cols[i] if i < len(cols) else "")
+                       for i in range(len(COLUMNS))}
+            rows[row["id"]] = row
+    return rows
+
+
+def _read_sharded_registry(dom: str, entry: dict) -> dict[str, dict]:
+    """读分片域全部分片为 ``{id: row}``；缺片由 verify_shards 点名，此处不崩。"""
+    rows: dict[str, dict] = {}
+    dom_dir = os.path.join(UNRESOLVED_DIR, dom)
+    for shard in entry.get("shards") or []:
+        part = shard.get("part", "")
+        spath = os.path.join(dom_dir, part)
+        if not os.path.exists(spath):
+            continue
+        rows.update(_read_registry_tsv(spath, dom))
+    return rows
+
+
+def _count_tsv_rows(path: str) -> int:
+    """数据行计数口径与 converge-unresolved._count_rows 对齐：空行/注释/表头不计。"""
+    n = 0
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        for raw in f:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if line.split("\t")[0] in ("id", "字头"):
+                continue
+            n += 1
+    return n
+
+
+def verify_shards(index: dict | None = None) -> list[str]:
+    """分片域自检：分片行数合计 == index 总行数；每片 sha256/bytes 与登记一致。
+
+    返回问题清单（空即通过）；不一致逐条点名「域/片」，不静默跳过。
+    为什么独立成函数：完整性闸与 --sync-ledger 共用同一套校验口径，避免两套漂移。
+    """
+    problems: list[str] = []
+    if index is None:
+        index = load_registry_index()
+    for dom, entry in index["domains"].items():
+        if entry.get("form") != "sharded":
+            continue
+        dom_dir = os.path.join(UNRESOLVED_DIR, dom)
+        shards = entry.get("shards") or []
+        actual_total = 0
+        for shard in shards:
+            part = shard.get("part", "")
+            spath = os.path.join(dom_dir, part)
+            label = f"{dom}/{part}"
+            if not os.path.exists(spath):
+                problems.append(f"{label}：分片缺失（登记 {shard.get('rows')} 行 / "
+                                f"{shard.get('bytes')} 字节）")
+                continue
+            actual_rows = _count_tsv_rows(spath)
+            actual_total += actual_rows
+            if actual_rows != shard.get("rows"):
+                problems.append(f"{label}：分片行数不符（登记 {shard.get('rows')} / "
+                                f"实盘 {actual_rows}）")
+            actual_bytes = os.path.getsize(spath)
+            if actual_bytes != shard.get("bytes"):
+                problems.append(f"{label}：字节数不符（登记 {shard.get('bytes')} / "
+                                f"实盘 {actual_bytes}）")
+            actual_sha = _sha256_file(spath)
+            if actual_sha != shard.get("sha256"):
+                problems.append(f"{label}：sha256 不符（登记 "
+                                f"{str(shard.get('sha256'))[:12]}… / 实盘 "
+                                f"{actual_sha[:12]}…）")
+        if actual_total != entry.get("rows"):
+            problems.append(f"{dom}：分片行数合计 {actual_total} ≠ 台账登记总行数 "
+                            f"{entry.get('rows')}")
+    return problems
+
+
 def load_existing_registry() -> dict[str, dict[str, dict]]:
-    """读磁盘既有台账（统一 schema；dict 五列自有格式宽松读，仅占位）。"""
+    """读磁盘既有台账：按 ``_index.json`` 两形态分别装载；index 外新扁平域动态补入。"""
     registry: dict[str, dict[str, dict]] = {d: {} for d in DOMAINS}
-    for dom, path in discover_registry_files():
+    index = load_registry_index()
+    indexed: set[str] = set()
+    for dom, entry in index["domains"].items():
         registry.setdefault(dom, {})
-        with open(path, encoding="utf-8", errors="ignore") as f:
-            for raw in f:
-                line = raw.rstrip("\n")
-                if not line.strip() or line.lstrip().startswith("#"):
-                    continue
-                cols = line.split("\t")
-                if cols[0] in ("id", "字头"):
-                    continue
-                if len(cols) >= len(COLUMNS):
-                    row = dict(zip(COLUMNS, cols))
-                elif dom == "dict":
-                    # R4 dict.tsv 五列自有格式：宽松读，仅占位不回写。
-                    row = {"id": cols[0], "domain": "dict", "subject": cols[0],
-                           "triedSources": cols[1] if len(cols) > 1 else "",
-                           "nextSources": cols[2] if len(cols) > 2 else "",
-                           "retryPolicy": cols[3] if len(cols) > 3 else "",
-                           "status": "NEW", "note": cols[4] if len(cols) > 4 else ""}
-                else:
-                    row = {COLUMNS[i]: (cols[i] if i < len(cols) else "")
-                           for i in range(len(COLUMNS))}
-                registry[dom][row["id"]] = row
+        indexed.add(dom)
+        if entry.get("form") == "sharded":
+            registry[dom] = _read_sharded_registry(dom, entry)
+        else:
+            flat = os.path.join(UNRESOLVED_DIR, dom + ".tsv")
+            if os.path.exists(flat):
+                registry[dom] = _read_registry_tsv(flat, dom)
+    # 动态发现：index 之外并行写码单新落盘的扁平域 tsv，照样纳入对账。
+    for dom, path in discover_registry_files():
+        if dom in indexed:
+            continue
+        registry.setdefault(dom, {})
+        registry[dom].update(_read_registry_tsv(path, dom))
     return registry
 
 
@@ -731,20 +854,31 @@ def write_domain_ledger(dom: str, rows: dict[str, dict]) -> None:
 
 
 def sync_ledger(derived: dict[str, dict[str, dict]],
-                existing: dict[str, dict[str, dict]]) -> dict[str, int]:
+                existing: dict[str, dict[str, dict]],
+                force_flat: bool = False) -> dict[str, int]:
     """按源表重建域级台账，返回对账计数（新增/销账/更新/保留）。
 
     保留口径（不许把已重试记录清零）：既有行的 ``attempts`` / ``lastAttemptUtc``
     / ``status`` 原样保留；身份字段（subject/missing/三要素/note）以源表为准覆盖，
     源表为空则沿用旧值。
+
+    分片域口径：``form=sharded`` 的域只校验分片、不重建；禁止把分片展平写回单体
+    （避免 94 MB 单文件复活）。``force_flat=True`` 是显式逃生口，默认关，仅在确需
+    历史回退时人工开启；默认路径对分片域既不写单体 tsv，也不进销账流程。
     """
-    stats = {"added": 0, "retired": 0, "updated": 0, "preserved": 0}
+    stats = {"added": 0, "retired": 0, "updated": 0, "preserved": 0,
+             "shardSkipped": 0}
     retired = load_retired()
     os.makedirs(UNRESOLVED_DIR, exist_ok=True)
+    index = load_registry_index()
 
     for dom in sorted(set(derived) | set(existing)):
         if dom in READONLY_DOMAINS:
             continue  # dict：R4 流水线独占，脚本不碰
+        if dom in index["sharded"] and not force_flat:
+            # 分片域：只校验不重建；展平写回单体会复活 94 MB 单体文件，默认拒绝。
+            stats["shardSkipped"] += 1
+            continue
         old_rows = existing.get(dom, {})
         new_rows = derived.get(dom, {})
         out: dict[str, dict] = {}
@@ -795,6 +929,8 @@ def main(argv: list[str]) -> int:
                         help="显式落盘；只写 _unresolved/_summary.tsv")
     parser.add_argument("--sync-ledger", action="store_true",
                         help="按源表对账重建域台账：追加新 id、销账失效 id、更新对象名")
+    parser.add_argument("--force-flat", action="store_true",
+                        help="逃生口：允许把分片域展平重建为单体 tsv（默认关；禁止 94 MB 单体复活）")
     parser.add_argument("--domain", default=None, help="只处理指定域")
     args = parser.parse_args(argv)
 
@@ -804,10 +940,13 @@ def main(argv: list[str]) -> int:
     merged = merge_view(derived, existing)
 
     if args.sync_ledger:
-        stats = sync_ledger(derived, existing)
+        shard_problems = verify_shards()
+        for p in shard_problems[:20]:
+            print("  ✗ " + p)
+        stats = sync_ledger(derived, existing, force_flat=args.force_flat)
         print(f"COLLECT-UNRESOLVED: SYNC-LEDGER（新增 {stats['added']} / "
               f"销账 {stats['retired']} / 更新 {stats['updated']} / "
-              f"保留 {stats['preserved']}）")
+              f"保留 {stats['preserved']} / 分片域跳过 {stats['shardSkipped']}）")
         if unmapped:
             print("  ! 未归域源表：" + ", ".join(unmapped))
         return 0

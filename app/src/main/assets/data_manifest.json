@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-03T18:47:35+08:00",
+  "generated_at": "2026-12-03T21:55:30+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 2417,
+  "entryCount": 2421,
   "domains": {
     "ALLUSION": {
       "label": "典故",
       "files": 1,
       "rows": 31725,
-      "bytes": 4008635,
+      "bytes": 4011733,
       "confidence": {}
     },
     "ASTRO": {
       "label": "天文",
-      "files": 12,
-      "rows": 10838,
-      "bytes": 848805,
+      "files": 13,
+      "rows": 11103,
+      "bytes": 882142,
       "confidence": {}
     },
     "BOOK": {
@@ -36,7 +36,7 @@
       "label": "词典",
       "files": 17,
       "rows": 788803,
-      "bytes": 132849471,
+      "bytes": 132962620,
       "confidence": {
         "medium": 218332,
         "high": 293066,
@@ -46,12 +46,12 @@
     "ENTITY": {
       "label": "名物",
       "files": 47,
-      "rows": 81986,
-      "bytes": 9443405,
+      "rows": 82023,
+      "bytes": 9451558,
       "confidence": {
-        "high": 8630,
+        "high": 8656,
         "medium": 12219,
-        "low": 455
+        "low": 457
       }
     },
     "ERA": {
@@ -91,13 +91,13 @@
     },
     "PERSON": {
       "label": "人物",
-      "files": 803,
-      "rows": 814756,
-      "bytes": 233708908,
+      "files": 806,
+      "rows": 835873,
+      "bytes": 237792829,
       "confidence": {
-        "high": 5610,
-        "medium": 61636,
-        "low": 100548,
+        "medium": 61852,
+        "high": 5772,
+        "low": 100770,
         "L2": 15451
       }
     },
@@ -118,8 +118,8 @@
       "path": "allusion.txt",
       "domain": "ALLUSION",
       "rows": 31725,
-      "bytes": 4008635,
-      "sha256": "1560283bde132d38fbf17c945cd0c580226c61f79042c3ea0541b31a173d27e6",
+      "bytes": 4011733,
+      "sha256": "98c8890969c5af9f8dbcd87040cc986724540ad39993891ccea7ab98c927c574",
       "generator": "legacy:no-generator",
       "snapshot": null,
       "legacy_flat": true,
@@ -130,8 +130,8 @@
       "path": "astro/asterism_members.csv",
       "domain": "ASTRO",
       "rows": 769,
-      "bytes": 113710,
-      "sha256": "da6b8a65a572c273d48ff38d8ad496cbc779e81c379989d018269a3c4045233d",
+      "bytes": 113980,
+      "sha256": "f9546158a1051628dcf07ae9a469f78c17b7562fef66e68ec65b7a4a2ef2b2e2",
       "generator": "build_asterism_members.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -165,9 +165,9 @@
     {
       "path": "astro/asterism_members_unresolved.tsv",
       "domain": "ASTRO",
-      "rows": 24,
-      "bytes": 4423,
-      "sha256": "6ee3ec9572fcb087e1f1863311db9cd46f1025a7e49196cb8d7f8b71139b9b90",
+      "rows": 22,
+      "bytes": 6528,
+      "sha256": "e0cf019486e33ae31a5dabdad58e76e68ac7d9c6ccb2c6fbf8d18b194bf62b38",
       "generator": "build_asterism_members.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -181,6 +181,18 @@
       "bytes": 20741,
       "sha256": "7bd8d3bed1df652b540f535f435b04316559416bff46cc90f803bd2260794d2f",
       "generator": "astro_fetch_tycho.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/asterisms_index.tsv",
+      "domain": "ASTRO",
+      "rows": 267,
+      "bytes": 30962,
+      "sha256": "52e424d9bb7a28f8cca93b141bed0f72591b30a0a2726c8337be544ade953218",
+      "generator": "legacy:no-generator",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": false,
@@ -13846,8 +13858,8 @@
       "path": "char_dict.txt",
       "domain": "DICT",
       "rows": 47862,
-      "bytes": 4596014,
-      "sha256": "ce8e4ec5ef76a31a2c6bac1592e2309143a8faef330c98f1bfe8862bdcbe5bc0",
+      "bytes": 4709163,
+      "sha256": "f6a46f030354d9a7229c74e7bb28e5009a41eb54ca6de62a78aa85aad9285500",
       "generator": "build_dict.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14501,23 +14513,24 @@
     {
       "path": "entity/sword.tsv",
       "domain": "ENTITY",
-      "rows": 50,
-      "bytes": 13034,
-      "sha256": "459c1dc43386b4d014b78a3945963193050703ec06de0180294fdb41ea821563",
+      "rows": 78,
+      "bytes": 19140,
+      "sha256": "ec57de95f4bee9ea91e04b0123f0444c8262744d270d61d5eaa5a2b490bb0038",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "high": 49
+        "high": 75,
+        "low": 2
       }
     },
     {
       "path": "entity/sword_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 2,
-      "bytes": 527,
-      "sha256": "6354cf6d065e42b30d22ec503624abebf566f15ccb0ba33f98cc0ad8ff5edc44",
+      "rows": 11,
+      "bytes": 2583,
+      "sha256": "f70179589aad9b73eba1454fff65ad05b8fdec5540f85621c37db3edf345b035",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14637,8 +14650,8 @@
       "path": "entity/zither.tsv",
       "domain": "ENTITY",
       "rows": 53,
-      "bytes": 12897,
-      "sha256": "3b117203ef12c39bc27e03ffd4624c592ee8e5bd0e1cb8c16aec1d444bc19850",
+      "bytes": 12888,
+      "sha256": "bfabd656f5f86fa5c26b79e9e2b50e1e6f11f11bbb42a256d0194ee243436986",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -28930,6 +28943,34 @@
       "confidence": null
     },
     {
+      "path": "people/person_conflict_taxonomy.tsv",
+      "domain": "PERSON",
+      "rows": 20317,
+      "bytes": 3859418,
+      "sha256": "c0968f2553ec1f53c6a55fb747d7b24069191b061fc43b12933fb4ede50fb766",
+      "generator": "legacy:no-generator",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "people/person_disambiguated.tsv",
+      "domain": "PERSON",
+      "rows": 602,
+      "bytes": 125493,
+      "sha256": "dd20a4fb4dbdc41ca93d2f2cdce3676af8bcde79dcc6d1c5127caf15fb9e374b",
+      "generator": "legacy:no-generator",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": {
+        "medium": 202,
+        "high": 162,
+        "low": 236
+      }
+    },
+    {
       "path": "people/person_events_conflicts.tsv",
       "domain": "PERSON",
       "rows": 1,
@@ -29013,24 +29054,24 @@
       "path": "people/person_l1_map.tsv",
       "domain": "PERSON",
       "rows": 362,
-      "bytes": 9696,
-      "sha256": "61fa1740acb16531aee8aefe571e072034d332c92f1d9622d27e13eb4657b46e",
+      "bytes": 9922,
+      "sha256": "de7b0d8ea7fdbe9e9fbc1f717951d5b26d4b7bfa6cad44959132d4cae7776b37",
       "generator": "build-person-l1.py",
       "snapshot": null,
       "legacy_flat": false,
       "has_source": false,
       "confidence": {
-        "low": 271,
+        "low": 257,
         "high": 47,
-        "medium": 43
+        "medium": 57
       }
     },
     {
       "path": "people/person_l1_unresolved.tsv",
       "domain": "PERSON",
-      "rows": 272,
-      "bytes": 23590,
-      "sha256": "3f9d3df212bf98da1985565605875a5504a5ba57c4605db4591567bbb8d46dc3",
+      "rows": 258,
+      "bytes": 22377,
+      "sha256": "406d2713039c649d4eb8424c6c966d5741c724cbf281680fbf2d6c4941005c9a",
       "generator": "build-person-l1.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -29116,6 +29157,18 @@
       "bytes": 17407089,
       "sha256": "a7ddf85d0d7500bafb3aac71ff1d3fc17cc9fa8f985ca496af2c0b6a3e8a1f75",
       "generator": "build-person-relation.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "people/person_review_unresolved.tsv",
+      "domain": "PERSON",
+      "rows": 212,
+      "bytes": 99997,
+      "sha256": "a570f5c79611c35d9b408671b47cbca2b6a7bc70bf062b4ac313e9c1ae9e5f47",
+      "generator": "legacy:no-generator",
       "snapshot": null,
       "legacy_flat": false,
       "has_source": false,
