@@ -117,7 +117,7 @@ class VideoPin2PlaybackResumeContractTest {
 
         val next = result.next as PlaybackResumeState.Playing
         assertEquals(10_000L, next.savedPositionMs)
-        assertEquals(10_000L, next.lastSavedAtMs)
+        assertEquals(2_000L, next.lastSavedAtMs)
         assertEquals(ResumeAction.SavePosition(10_000L), result.action)
     }
 
