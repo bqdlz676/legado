@@ -23,20 +23,20 @@ class AssetLineReader(
 ) {
 
     /** 装配层行序列口；[relPath] 相对 assets 根。 */
-    operator fun invoke(relPath: String): Sequence<String> {
+    fun invoke(relPath: String): Sequence<String> {
         val stream = source.open(relPath) ?: run {
             degradationLog.record(relPath, "missing")
             return emptySequence()
         }
         return sequence {
-            try {
+            runCatching {
                 BufferedReader(InputStreamReader(stream, StandardCharsets.UTF_8)).use { reader ->
                     while (true) {
                         val line = reader.readLine() ?: break
                         yield(line)
                     }
                 }
-            } catch (e: Exception) {
+            }.getOrElse {
                 // 读流中途失败：关句柄收尾，不向装配层抛穿透异常。
                 runCatching { stream.close() }
             }
