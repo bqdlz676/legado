@@ -56,7 +56,106 @@ object DictLookupReducer {
             reason = event.reason,
         )
         is DictLookupEvent.Reset -> DictLookupState.Idle
+        // 翻页事件作用于会话分页态，不改动整页查词态；分页迁移见 [reducePaging]。
+        is DictLookupEvent.LoadMoreStart,
+        is DictLookupEvent.LoadMoreAppend,
+        is DictLookupEvent.LoadMoreFailure,
+        is DictLookupEvent.LoadMoreFinish -> state
     }
+
+    /**
+     * 翻页归约入口：纯函数，返回迁移后的新会话快照；不修改入参会话。
+     *
+     * 收口判据（D1-R1/R6）：远端 `hasMore=false`、空页（`LoadMoreFinish(false)`）、
+     * 翻页失败三任一命中即收口——`Ended` 终态不再请求，失败态保留列表走显式重试，
+     * 不存在「在途转圈无结束」的分支。
+     *
+     * @param session 当前会话快照
+     * @param event 待处理翻页 / 复位事件
+     * @return 迁移后的会话快照；守卫不满足时原样返回
+     */
+    fun reducePaging(session: DictLookupSession, event: DictLookupEvent): DictLookupSession = when (event) {
+        is DictLookupEvent.LoadMoreStart -> onLoadMoreStart(session)
+        is DictLookupEvent.LoadMoreAppend -> onLoadMoreAppend(session, event)
+        is DictLookupEvent.LoadMoreFailure -> onLoadMoreFailure(session, event)
+        is DictLookupEvent.LoadMoreFinish -> onLoadMoreFinish(session, event)
+        // 首屏路径统一清掉上一轮分页态，避免陈旧在途 / 收口标记串到新检索。
+        is DictLookupEvent.SubmitQuery,
+        is DictLookupEvent.InputChanged,
+        is DictLookupEvent.CandidatesReady,
+        is DictLookupEvent.FetchFailed,
+        is DictLookupEvent.Offline,
+        is DictLookupEvent.Reset -> resetPaging(session)
+    }
+
+    /** 翻页发起：会话守卫不满足（无内容 / 已收口 / 在途 / 失败态自动触发）原样返回。 */
+    private fun onLoadMoreStart(session: DictLookupSession): DictLookupSession {
+        if (!session.canLoadMore) return session
+        return session.copy(paging = DictLookupPagingState.LoadingMore)
+    }
+
+    /**
+     * 翻页回填：仅内容态接收；按词面首现去重后追加。`hasMore=true` 回空闲可翻页，
+     * `false` 落 [DictLookupPagingState.Ended] 终态收口。
+     */
+    private fun onLoadMoreAppend(
+        session: DictLookupSession,
+        event: DictLookupEvent.LoadMoreAppend,
+    ): DictLookupSession {
+        val current = session.lookup
+        val existing = when (current) {
+            is DictLookupState.Ambiguous -> current.candidates
+            is DictLookupState.SingleHit -> listOf(current.candidate)
+            else -> return session
+        }
+        val merged = (existing + event.candidates).distinctBy { it.headword }
+        val nextLookup = when (current) {
+            is DictLookupState.Ambiguous -> current.copy(
+                candidates = merged.take(DictLookupLimits.MAX_CANDIDATES),
+                totalCount = merged.size,
+                capped = merged.size > DictLookupLimits.MAX_CANDIDATES,
+            )
+            else -> current
+        }
+        val paging = if (event.hasMore) {
+            DictLookupPagingState.Idle
+        } else {
+            DictLookupPagingState.Ended
+        }
+        return session.copy(lookup = nextLookup, hasMore = event.hasMore, paging = paging)
+    }
+
+    /** 翻页失败：仅在途态接收；列表原样保留，进入可重试分页错态，空消息回落默认文案。 */
+    private fun onLoadMoreFailure(
+        session: DictLookupSession,
+        event: DictLookupEvent.LoadMoreFailure,
+    ): DictLookupSession {
+        if (session.paging !is DictLookupPagingState.LoadingMore) return session
+        val message = event.message.ifBlank { DictLookupDefaults.LOAD_MORE_ERROR_MESSAGE }
+        return session.copy(paging = DictLookupPagingState.LoadMoreError(message))
+    }
+
+    /** 翻页收口：仅在途态接收；按远端标记回空闲或终态收口。 */
+    private fun onLoadMoreFinish(
+        session: DictLookupSession,
+        event: DictLookupEvent.LoadMoreFinish,
+    ): DictLookupSession {
+        if (session.paging !is DictLookupPagingState.LoadingMore) return session
+        val paging = if (event.hasMore) {
+            DictLookupPagingState.Idle
+        } else {
+            DictLookupPagingState.Ended
+        }
+        return session.copy(hasMore = event.hasMore, paging = paging)
+    }
+
+    /** 首屏新检索 / 输入 / 回填 / 失败 / 离线 / 复位：清分页态与远端更多标记。 */
+    private fun resetPaging(session: DictLookupSession): DictLookupSession =
+        if (session.paging is DictLookupPagingState.Idle && session.hasMore) {
+            session
+        } else {
+            session.copy(paging = DictLookupPagingState.Idle, hasMore = true)
+        }
 
     /** 键入归一：空词面回空闲；超长显式拒绝；其余进入输入中态。 */
     private fun onInputChanged(raw: String): DictLookupState {
