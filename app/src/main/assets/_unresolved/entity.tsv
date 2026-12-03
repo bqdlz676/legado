@@ -1893,6 +1893,7 @@ entity-宥	entity	宥	unmatched-gloss-other	auto-derived|-|自动补：源表未
 entity-宦	entity	宦	unmatched-gloss-other	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	说文解字.txt:4575；自动补：源表未给，周更 CI 重试
 entity-宧	entity	宧	unmatched-gloss-other	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	释名.txt:1030；自动补：源表未给，周更 CI 重试
 entity-宫	entity	宫	句首字非训释回环，切分存疑	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	释名.txt:1025；自动补：源表未给，周更 CI 重试
+entity-宫仪	entity	宫仪	御览底本行文截断，剑名不全	二轮全量 1126 部：类书引文/器物金石流	陶弘景刀剑录辑本；道藏洞真部剑经	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 entity-宫伯	entity	宫伯	规则未命中域内语义，待人工归类	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	宋会要辑稿.txt:97095；自动补：源表未给，周更 CI 重试
 entity-宫正	entity	宫正	规则未命中域内语义，待人工归类	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	唐会要.txt:364；自动补：源表未给，周更 CI 重试
 entity-宫观使	entity	宫观使	规则未命中域内语义，待人工归类	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	宋会要辑稿.txt:105642；自动补：源表未给，周更 CI 重试
@@ -2032,6 +2033,7 @@ entity-屚	entity	屚	说文义非该类名物（动/形/身体词），待甄�
 entity-屝	entity	屝	说文义非该类名物（动/形/身体词），待甄别	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	说文解字.txt:5394；自动补：源表未给，周更 CI 重试
 entity-属也苗高	entity	属也苗高	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:17277；自动补：源表未给，周更 CI 重试
 entity-属驿分所	entity	属驿分所	规则未命中域内语义，待人工归类	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	明会典.txt:2084；自动补：源表未给，周更 CI 重试
+entity-属鹿	entity	属鹿	疑属镂传刻异文，待校字定类	二轮全量 1126 部：广雅/类书/子部器物流	广雅疏证；史记·伍子胥列传；越绝书	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 entity-屟	entity	屟	说文义非该类名物（动/形/身体词），待甄别	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	说文解字.txt:5397；自动补：源表未给，周更 CI 重试
 entity-屠	entity	屠	说文义非该类名物（动/形/身体词），待甄别	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	说文解字.txt:5396；自动补：源表未给，周更 CI 重试
 entity-屢	entity	屢	说文义非该类名物（动/形/身体词），待甄别	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	说文解字.txt:5401；自动补：源表未给，周更 CI 重试
@@ -2120,6 +2122,7 @@ entity-干漆	entity	干漆	条目无性味/主治明载，待他本回源	auto-
 entity-干皮	entity	干皮	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	证类本草.txt:20075；自动补：源表未给，周更 CI 重试
 entity-干研末	entity	干研末	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:14452；自动补：源表未给，周更 CI 重试
 entity-干者五	entity	干者五	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:17226；自动补：源表未给，周更 CI 重试
+entity-干队	entity	干队	广雅传刻讹字，名训待校	二轮全量 1126 部：广雅/类书/子部器物流	广雅疏证；越绝书·外传记宝剑	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 entity-干陀木皮	entity	干陀木皮	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:9099；自动补：源表未给，周更 CI 重试
 entity-平主虚	entity	平主虚	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:3207；自动补：源表未给，周更 CI 重试
 entity-平乐府	entity	平乐府	规则未命中兵制语义，泛称或行文偶合，不作兵制条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	新唐书.txt:13233；自动补：源表未给，周更 CI 重试
@@ -3018,6 +3021,7 @@ entity-毒杵汁服	entity	毒杵汁服	药名非专名：单字/动宾/泛称�
 entity-毒者取蛇	entity	毒者取蛇	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:14372；自动补：源表未给，周更 CI 重试
 entity-毕以	entity	毕以	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:194；自动补：源表未给，周更 CI 重试
 entity-毗梨勒主	entity	毗梨勒主	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:9997；自动补：源表未给，周更 CI 重试
+entity-毛	entity	毛	单字铭名，本地仅御览刀剑录一行，单字专名消歧不足	二轮全量 1126 部：方志/类书/政书/器物金石逐条；核心经史子集+演义话本	越绝书·外传记宝剑；拾遗记；陶弘景刀剑录辑本；金石录	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 entity-毛长四	entity	毛长四	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:22609；自动补：源表未给，周更 CI 重试
 entity-毛鼎	entity	毛鼎	缺 books/ 公版原文直证行号；地点年代待补	二轮全量 1126 部分流采收；本地经史子集+仪礼/礼记/类书流式 grep；lexicon 类书典章两条目流	补金石录/拾遗记/水经注/越绝书公版辑本后逐字核对；同名多指先按人物传主条目排除	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 entity-毳冕	entity	毳冕	规则未命中礼制语义，泛称或行文偶合，不作制度条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	唐会要.txt:1784；自动补：源表未给，周更 CI 重试
@@ -3951,6 +3955,7 @@ entity-皇太子纳妃	entity	皇太子纳妃	规则未命中礼制语义，泛�
 entity-皇太子车辂	entity	皇太子车辂	规则未命中服饰语义，泛称或行文偶合，不作服饰条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	宋会要辑稿.txt:82419；自动补：源表未给，周更 CI 重试
 entity-皇太子辂	entity	皇太子辂	规则未命中服饰语义，泛称或行文偶合，不作服饰条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	宋会要辑稿.txt:82424；自动补：源表未给，周更 CI 重试
 entity-皇帝加元服	entity	皇帝加元服	规则未命中礼制语义，泛称或行文偶合，不作制度条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	新唐书.txt:826；自动补：源表未给，周更 CI 重试
+entity-皇帝吴主	entity	皇帝吴主	铭语残句，非剑专名；名训难定	二轮全量 1126 部：类书引文/器物金石流	陶弘景刀剑录辑本；三国吴金石录	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 entity-皇帝射于射宫	entity	皇帝射于射宫	规则未命中礼制语义，泛称或行文偶合，不作制度条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	通典.txt:4452；自动补：源表未给，周更 CI 重试
 entity-皇帝皇太子视学仪	entity	皇帝皇太子视学仪	规则未命中选举语义，泛称或行文偶合，不作选举条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	文献通考.txt:5246；自动补：源表未给，周更 CI 重试
 entity-皇帝行事	entity	皇帝行事	规则未命中礼制语义，泛称或行文偶合，不作制度条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	唐会要.txt:314；自动补：源表未给，周更 CI 重试
@@ -4127,6 +4132,7 @@ entity-神曲	entity	神曲	条目无性味/主治明载，待他本回源	auto-
 entity-神武左卫	entity	神武左卫	规则未命中选举语义，泛称或行文偶合，不作选举条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	明史.txt:5972；自动补：源表未给，周更 CI 重试
 entity-神水	entity	神水	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:19586；自动补：源表未给，周更 CI 重试
 entity-神策卫	entity	神策卫	规则未命中选举语义，泛称或行文偶合，不作选举条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	唐会要.txt:5111；自动补：源表未给，周更 CI 重试
+entity-神胜万国伏	entity	神胜万国伏	铭文短句，非剑专名；缺独立剑名直证	二轮全量 1126 部：类书引文/器物金石流	陶弘景刀剑录辑本；王莽传相关金石题铭	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 entity-祠部	entity	祠部	规则未命中域内语义，待人工归类	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	唐会要.txt:3041；自动补：源表未给，周更 CI 重试
 entity-祭地曰瘗薶	entity	祭地曰瘗薶	unmatched-gloss-other	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	尔雅.txt:893；自动补：源表未给，周更 CI 重试
 entity-祭天曰燔柴	entity	祭天曰燔柴	unmatched-gloss-other	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	尔雅.txt:893；自动补：源表未给，周更 CI 重试
@@ -4978,6 +4984,7 @@ entity-荷汤调下	entity	荷汤调下	药名非专名：单字/动宾/泛称�
 entity-荷相类但	entity	荷相类但	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:17239；自动补：源表未给，周更 CI 重试
 entity-荸荠	entity	荸荠	条目无性味/主治明载，待他本回源	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草备要.txt:3123；自动补：源表未给，周更 CI 重试
 entity-荽煎酒服	entity	荽煎酒服	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:20004；自动补：源表未给，周更 CI 重试
+entity-莫门	entity	莫门	广雅传刻讹字，名训待校	二轮全量 1126 部：广雅/类书/子部器物流	广雅疏证；墨子·备城门；越绝书	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 entity-莱州府	entity	莱州府	规则未命中兵制语义，泛称或行文偶合，不作兵制条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	明史.txt:2771；自动补：源表未给，周更 CI 重试
 entity-莱菔	entity	莱菔	条目无性味/主治明载，待他本回源	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草备要.txt:3391；自动补：源表未给，周更 CI 重试
 entity-莺肉	entity	莺肉	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:21952；自动补：源表未给，周更 CI 重试
@@ -5034,6 +5041,7 @@ entity-蔓椒主风	entity	蔓椒主风	药名非专名：单字/动宾/泛称�
 entity-蔓荆子	entity	蔓荆子	条目无性味/主治明载，待他本回源	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	得配本草.txt:5401；自动补：源表未给，周更 CI 重试
 entity-蔓菁子	entity	蔓菁子	条目无性味/主治明载，待他本回源	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草备要.txt:3409；自动补：源表未给，周更 CI 重试
 entity-蔓高六	entity	蔓高六	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:20208；自动补：源表未给，周更 CI 重试
+entity-蔡伦	entity	蔡伦	广雅传刻讹字（御览引作蔡偷），名训待校	二轮全量 1126 部：广雅/类书/子部器物流	广雅疏证；逸周书·器服；越绝书	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 entity-蔬不熟为馑	entity	蔬不熟为馑	unmatched-gloss-other	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	尔雅.txt:857；自动补：源表未给，周更 CI 重试
 entity-蔷薇	entity	蔷薇	条目无性味/主治明载，待他本回源	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	吴普本草.txt:513；自动补：源表未给，周更 CI 重试
 entity-蔷薇根	entity	蔷薇根	条目无性味/主治明载，待他本回源	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	得配本草.txt:2821；自动补：源表未给，周更 CI 重试
@@ -5287,6 +5295,7 @@ entity-败鼓皮广	entity	败鼓皮广	药名非专名：单字/动宾/泛称�
 entity-质汗	entity	质汗	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:8517；自动补：源表未给，周更 CI 重试
 entity-贯众	entity	贯众	条目无性味/主治明载，待他本回源	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	吴普本草.txt:1051；自动补：源表未给，周更 CI 重试
 entity-贲龟肉	entity	贲龟肉	药名非专名：单字/动宾/泛称混入药味句，剂量与药名边界断	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	本草品汇精要.txt:22631；自动补：源表未给，周更 CI 重试
+entity-贵	entity	贵	单字铭名，本地仅御览刀剑录一行，单字专名消歧不足	二轮全量 1126 部：方志/类书/政书/器物金石逐条；核心经史子集+演义话本	越绝书·外传记宝剑；拾遗记；陶弘景刀剑录辑本；金石录	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 entity-赀选进纳	entity	赀选进纳	规则未命中选举语义，泛称或行文偶合，不作选举条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	文献通考.txt:4296；自动补：源表未给，周更 CI 重试
 entity-赐酺	entity	赐酺	规则未命中礼制语义，泛称或行文偶合，不作制度条目	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	宋史.txt:38052；自动补：源表未给，周更 CI 重试
 entity-赘	entity	赘	句首字非训释回环，切分存疑	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	erya-derived|-|pending;kangxi-recheck|https://www.kangxizidian.com/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	释名.txt:1481；自动补：源表未给，周更 CI 重试
