@@ -1,7 +1,5 @@
 package io.legado.app.core.text.layout.dropcap
 
-import kotlin.math.coerceAtLeast
-
 /**
  * 首字下沉规格：正文字号、下沉行数、占列数；下沉字号由「行数 × 行高」估算。
  *

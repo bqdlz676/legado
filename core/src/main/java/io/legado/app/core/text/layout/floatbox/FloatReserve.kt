@@ -22,9 +22,9 @@ data class FloatReserve(
     val topReserve: List<ReserveRow>,
     val bottomReserve: List<ReserveRow>,
     val keepWithNext: Boolean,
-)
+) {
 
-object FloatReserve {
+    companion object {
 
     /**
      * 为已落版图声明分页预留。
@@ -61,5 +61,6 @@ object FloatReserve {
         }
 
         return FloatReserve(top, bottom, keepWithNext = true)
+    }
     }
 }

@@ -26,7 +26,7 @@ enum class GestureZone {
  * @param sideRatio 左右栏各占页宽的比例；取值 (0, 1/2]，超过半幅时中栏收空。
  * @param edgeRatio 上下热区各占页高的比例；取值 [0, 1/2]。
  */
-class GestureZone(
+class GestureZoneDivider(
     private val sideRatio: Float = DEFAULT_SIDE_RATIO,
     private val edgeRatio: Float = DEFAULT_EDGE_RATIO,
 ) {

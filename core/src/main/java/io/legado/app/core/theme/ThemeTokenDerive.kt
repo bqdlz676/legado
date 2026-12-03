@@ -282,7 +282,7 @@ interface ThemeTokenDeriveContract {
 
             // ⑩ 全表达标落 Derived；有角色用尽未达标落 Partial（降级项逐条登记，不伪装达标）。
             return when {
-                unfixed.isEmpty() -> TokenDeriveOutcome.Derived(table = table, fixes = fixes)
+                unfixed.isEmpty() -> TokenDeriveOutcome.Derived(tokens = table, fixes = fixes)
                 else -> TokenDeriveOutcome.Partial(
                     tokens = table, unfixed = unfixed,
                     reason = "步进用尽未达标：${unfixed.joinToString { it.role.name }}；" +
@@ -456,7 +456,7 @@ object ThemeTokenDeriver : ThemeTokenDeriveContract {
     fun derive(
         seedRgb: Triple<Int, Int, Int>,
         backgroundRgb: Triple<Int, Int, Int>?,
-        mode: TokenMode?,
+        mode: ThemeTokenDeriveContract.TokenMode?,
         ladder: List<Double>,
         minContrast: Double = ThemeTokenDeriveContract.Contract.DEFAULT_MIN_CONTRAST,
         maxSteps: Int = ThemeTokenDeriveContract.Contract.DEFAULT_MAX_STEPS,

@@ -14,16 +14,16 @@ import kotlin.math.floor
 object ValueNoise {
 
     /** x 混入乘数：黄金分割长整数，打散低位相邻格点。 */
-    private const val MUL_X: Long = 0x9E3779B97F4A7C15L
+    private const val MUL_X: Long = -0x61C8864680B583EBL
 
     /** y 混入乘数：与 MUL_X 错开，避免 x/y 互换后哈希重合。 */
-    private const val MUL_Y: Long = 0xC2B2AE3D27D4EB4FL
+    private const val MUL_Y: Long = -0x3D4D51C2D82B14B1L
 
     /** splitmix64 终混常数一。 */
-    private const val MIX_C1: Long = 0xBF58476D1CE4E5B9L
+    private const val MIX_C1: Long = -0x40A7B892E31B1A47L
 
     /** splitmix64 终混常数二。 */
-    private const val MIX_C2: Long = 0x94D049BB133111EBL
+    private const val MIX_C2: Long = -0x6B2FB644ECCEEE15L
 
     /**
      * 取 (x, y, seed) 处噪声：有限坐标返回格点双线性插值结果，落 [-1,1]；

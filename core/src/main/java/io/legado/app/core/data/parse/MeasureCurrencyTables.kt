@@ -50,7 +50,7 @@ data class CurrencyEntry(
  */
 class MeasureCurrencyTables(
     measures: List<MeasureEntry>,
-    coins: List<CurrencyEntry>,
+    private val coins: List<CurrencyEntry>,
 ) {
     /** 单位名 → 度量衡条目；重名后写覆盖（源表同名异制属脏数据，索引取末条）。 */
     private val measureByName: Map<String, MeasureEntry> = measures.associateBy { it.name }

@@ -29,7 +29,7 @@ data class Viewport(
     val centerY: Double,
     val widthPx: Double,
     val heightPx: Double,
-    rawZoom: Double,
+    private val rawZoom: Double,
 ) {
     val zoom: Double = rawZoom.coerceAtLeast(MIN_ZOOM)
 

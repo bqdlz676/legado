@@ -61,7 +61,7 @@ class TopicTimelineLoader private constructor(
         private fun Map<String, Any?>.toMarxEntry(): TimelineEntry? {
             val id = JsonMini.str(this["id"])
             val title = JsonMini.str(this["title"])
-            if (id == null || title.isEmpty()) return null
+            if (id == null || title == null || title.isEmpty()) return null
             return TimelineEntry(
                 id = id,
                 topic = "marx",
@@ -83,7 +83,7 @@ class TopicTimelineLoader private constructor(
         private fun Map<String, Any?>.toCpcEntry(): TimelineEntry? {
             val id = JsonMini.str(this["id"])
             val title = JsonMini.str(this["title"])
-            if (id == null || title.isEmpty()) return null
+            if (id == null || title == null || title.isEmpty()) return null
             // 党史记录同时带 lng / lon 两键；优先 lon，缺考回落 lng，再缺考为 null。
             val lon = JsonMini.num(this["lon"]) ?: JsonMini.num(this["lng"])
             return TimelineEntry(

@@ -1,7 +1,5 @@
 package io.legado.app.core.text.layout.ruby
 
-import kotlin.math.maxOf
-
 /**
  * 一行内逐块注音落位：正文块左沿对齐、重叠后者右移、超行宽截断留痕。
  *

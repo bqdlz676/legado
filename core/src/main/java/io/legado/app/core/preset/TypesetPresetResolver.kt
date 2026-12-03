@@ -256,21 +256,21 @@ object TypesetPresetResolver {
                 note = "背景缺失，兜底 $FALLBACK_BACKGROUND",
             )
         } else {
-            resolvedBackground = background
+            resolvedBackground = background.toResolvedParam()
         }
 
         val resolved = ResolvedTypeset(
-            fontSize = fontSize,
+            fontSize = fontSize.toResolvedParam(),
             lineHeight = clampedLineHeight,
-            letterSpacing = letterSpacing,
+            letterSpacing = letterSpacing.toResolvedParam(),
             paragraphSpacing = clampedParagraph,
-            indent = indent,
+            indent = indent.toResolvedParam(),
             marginLeft = clampedMargins.first,
             marginRight = clampedMargins.second,
             marginTop = clampedTop,
             marginBottom = clampedBottom,
             background = resolvedBackground,
-            fontFamily = fontFamily,
+            fontFamily = fontFamily.toResolvedParam(),
             traces = traces.toList(),
         )
 
@@ -291,6 +291,10 @@ object TypesetPresetResolver {
         val source: PresetLayer?,
         val overriddenCount: Int,
     )
+
+    /** 未走收束档位的叠合结果原样落 [ResolvedParam]：clamped=false，无额外留痕。 */
+    private fun <T> Chosen<T>.toResolvedParam(): ResolvedParam<T> =
+        ResolvedParam(value, source, overriddenCount, clamped = false, note = null)
 
     /** 按层序取某参数最高层非空值；每出现一次更高层非空覆盖已有非空，计数 +1 并留痕；`null` 不计覆盖。 */
     private fun <T> choose(

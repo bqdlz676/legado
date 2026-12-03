@@ -14,25 +14,25 @@ class NormalizeKernelTest {
     /** 夹具：繁简表 後 → 后。 */
     private fun tradTable(): NormalizeTable = NormalizeTable(
         entries = mapOf("後" to "后"),
-        group = NormalizeProfile.GROUP_TRAD,
+        group = GROUP_TRAD,
     )
 
     /** 夹具：异体表 菴 → 庵。 */
     private fun variantTable(): NormalizeTable = NormalizeTable(
         entries = mapOf("菴" to "庵"),
-        group = NormalizeProfile.GROUP_VARIANT,
+        group = GROUP_VARIANT,
     )
 
     /** 夹具：避讳表 玄 → 元（夹具方向仅演示分组口径，真实方向由台账定）。 */
     private fun tabooTable(): NormalizeTable = NormalizeTable(
         entries = mapOf("玄" to "元"),
-        group = NormalizeProfile.GROUP_TABOO,
+        group = GROUP_TABOO,
     )
 
     /** 夹具：标点表 全角逗号 → 半角逗号。 */
     private fun punctTable(): NormalizeTable = NormalizeTable(
         entries = mapOf("，" to ","),
-        group = NormalizeProfile.GROUP_PUNCT,
+        group = GROUP_PUNCT,
     )
 
     /** ① 单字映射：繁体「後」折叠为正字「后」，命中留痕记规则 id 与位置。 */
@@ -44,7 +44,7 @@ class NormalizeKernelTest {
         assertTrue(result.changed)
         assertEquals(1, result.hits.size)
         val hit = result.hits.first()
-        assertEquals(NormalizeProfile.GROUP_TRAD, hit.ruleId)
+        assertEquals(GROUP_TRAD, hit.ruleId)
         assertEquals("後", hit.source)
         assertEquals("后", hit.target)
         assertEquals(0, hit.start)
@@ -60,7 +60,7 @@ class NormalizeKernelTest {
                 "於" to "于",
                 "戲" to "戏",
             ),
-            group = NormalizeProfile.GROUP_TRAD,
+            group = GROUP_TRAD,
         )
         val result = TextNormalizer.of(table).normalize("於戲")
         assertEquals("呜呼", result.text)

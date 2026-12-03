@@ -28,16 +28,16 @@ data class PageNumber(
     val rect: FurnitureRect,
     val shrunk: Boolean,
     val fontSize: Float,
-)
+) {
 
-/**
- * 页码格式化与落位：数字两式、可加「第 … 页」包裹；外侧 / 居中 / 内侧落位；
- * 超宽先缩字号，仍超则宽度钳到页脚可用宽，不让页码掉出地脚。
- *
- * 〔口径〕字宽由上层注入 [measure]，本件不绑字体与画布；字号下限由调用方给，
- * 跌破下限不再继续缩，只钳宽度兜底。
- */
-object PageNumber {
+    /**
+     * 格式化与落位规则收口：数字两式、可加「第 … 页」包裹；外侧 / 居中 / 内侧落位；
+     * 超宽先缩字号，仍超则宽度钳到页脚可用宽，不让页码掉出地脚。
+     *
+     * 〔口径〕字宽由上层注入 [measure]，本件不绑字体与画布；字号下限由调用方给，
+     * 跌破下限不再继续缩，只钳宽度兜底。
+     */
+    companion object {
 
     private const val CN_DIGITS = "零一二三四五六七八九"
     private val CN_SMALL_UNITS = arrayOf("千", "百", "十", "")
@@ -150,5 +150,6 @@ object PageNumber {
         var out = sb.toString()
         if (sec in 10..19) out = out.removePrefix("一")
         return out
+    }
     }
 }

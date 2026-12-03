@@ -88,9 +88,9 @@ class CiStore private constructor(
                 skipped += parsePrefixText(prefixBlob, prefixBuckets)
             }
 
-            val entries = ArrayList<CiEntry>(zhRecords.size)
+            val entries = ArrayList<CiEntry>(zhRecords?.size ?: 0)
             val byWord = LinkedHashMap<String, CiEntry>()
-            for (record in zhRecords) {
+            for (record in zhRecords.orEmpty()) {
                 if (record.key.isEmpty()) {
                     skipped++
                     continue

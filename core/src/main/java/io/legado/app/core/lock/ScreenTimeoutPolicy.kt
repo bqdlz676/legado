@@ -1,7 +1,6 @@
 package io.legado.app.core.lock
 
 import kotlin.math.floor
-import kotlin.math.isFinite
 
 /**
  * 阅读锁屏超时调度（纯 JVM 内核，功能侧冻结项）。
@@ -265,8 +264,8 @@ object ScreenTimeoutPolicy : ScreenTimeoutPolicyContract {
         readingAloud: Boolean,
         pageAnimationRunning: Boolean,
         keepAwakeWhileReading: Boolean,
-        config: TimeoutConfig = TimeoutConfig(),
-    ): ScreenTimeoutOutcome =
+        config: ScreenTimeoutPolicyContract.Contract.TimeoutConfig = ScreenTimeoutPolicyContract.Contract.TimeoutConfig(),
+    ): ScreenTimeoutPolicyContract.ScreenTimeoutOutcome =
         ScreenTimeoutPolicyContract.Contract.evaluate(
             idleSinceTouchMillis,
             readingAloud,
@@ -277,10 +276,10 @@ object ScreenTimeoutPolicy : ScreenTimeoutPolicyContract {
 
     /** 快照重载门面转发：委托 [Contract.evaluate] 的 [TimeoutInput] 入口。 */
     fun evaluate(
-        input: TimeoutInput,
-        config: TimeoutConfig = TimeoutConfig(),
-    ): ScreenTimeoutOutcome = ScreenTimeoutPolicyContract.Contract.evaluate(input, config)
+        input: ScreenTimeoutPolicyContract.TimeoutInput,
+        config: ScreenTimeoutPolicyContract.Contract.TimeoutConfig = ScreenTimeoutPolicyContract.Contract.TimeoutConfig(),
+    ): ScreenTimeoutPolicyContract.ScreenTimeoutOutcome = ScreenTimeoutPolicyContract.Contract.evaluate(input, config)
 
     /** 阈值配置门面转发：缺省四项集中常量，供接线层只覆写需要调整的项。 */
-    fun defaultConfig(): TimeoutConfig = TimeoutConfig()
+    fun defaultConfig(): ScreenTimeoutPolicyContract.Contract.TimeoutConfig = ScreenTimeoutPolicyContract.Contract.TimeoutConfig()
 }

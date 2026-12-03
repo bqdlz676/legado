@@ -2,7 +2,6 @@ package io.legado.app.core.compute
 
 import kotlin.math.abs
 import kotlin.math.exp
-import kotlin.math.isFinite
 import kotlin.math.ln
 
 /**
@@ -251,10 +250,12 @@ object ScrollZoomContract {
     /** 就近档位：按对数距离 |ln(tier / baseFont) − ln(currentScale)| 取最小；并列按档位升序取小档保证确定性。 */
     private fun nearestTier(currentScale: Float, context: ZoomContext): Float {
         val targetLog = ln(currentScale.toDouble())
-        return context.tiers.minByOrNull { tier ->
-            val distance = abs(ln(tier / context.baseFontSizePx) - targetLog)
-            distance to tier
-        } ?: context.tiers.first()
+        return context.tiers.minWithOrNull(
+            compareBy<Float>(
+                { abs(ln(it / context.baseFontSizePx) - targetLog) },
+                { it },
+            ),
+        ) ?: context.tiers.first()
     }
 
     /** 吸附原因串：与当前倍率已在档上（对数距离 ≤ 容差）时标注「已是档位」，否则标注就近吸附。 */

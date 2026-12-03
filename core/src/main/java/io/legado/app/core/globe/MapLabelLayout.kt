@@ -396,23 +396,25 @@ data class LayoutSizeTier(
  */
 data class LayoutConfig(
     /** 相邻注记矩形之间的最小留白（px）；<0 走 INVALID_CONFIG。 */
-    val gapPx: Double = DEFAULT_GAP_PX,
+    val gapPx: Double = MapLabelLayout.DEFAULT_GAP_PX,
     /** 抽稀网格边长（px）；≤0 走 INVALID_CONFIG。 */
-    val gridSizePx: Double = DEFAULT_GRID_PX,
+    val gridSizePx: Double = MapLabelLayout.DEFAULT_GRID_PX,
     /** 单帧注记上限；≤0 走 CAP_NON_POSITIVE。 */
-    val maxLabels: Int = DEFAULT_MAX_LABELS,
+    val maxLabels: Int = MapLabelLayout.DEFAULT_MAX_LABELS,
     /** 字号档表；空表走 EMPTY_TIER_TABLE，系数 ≤0 走 TIER_SCALE_NON_POSITIVE。 */
     val tiers: List<LayoutSizeTier> = DEFAULT_TIERS,
 ) {
     companion object {
-        /** 默认配置实例；单测可调参拷贝（copy）后传入。 */
-        val Default: LayoutConfig = LayoutConfig()
-
         /** 默认字号档：原档 1.0 → 小字 0.78；缩字档不足时由降档链自动跳过。 */
         val DEFAULT_TIERS: List<LayoutSizeTier> = listOf(
             LayoutSizeTier(scale = 1.0, label = "原档"),
             LayoutSizeTier(scale = 0.78, label = "小字"),
         )
+
+        /** 默认配置实例；单测可调参拷贝（copy）后传入。
+         *  注意：必须在 [DEFAULT_TIERS] 之后声明——构造器默认值 `tiers = DEFAULT_TIERS`
+         *  会在实例化时回读本属性；顺序颠倒会读到未初始化的 null 字段抛 NPE。 */
+        val Default: LayoutConfig = LayoutConfig()
     }
 }
 

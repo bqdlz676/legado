@@ -534,7 +534,7 @@ object InkPaletteResolver : InkPaletteContract {
     /** 派生门面：委托 [InkPaletteContract.Contract.derive]，纯函数无附加状态。 */
     fun derive(
         seedRgb: Triple<Int, Int, Int>,
-        mode: ThemeMode?,
+        mode: InkPaletteContract.ThemeMode?,
         minContrast: Double = InkPaletteContract.Contract.DEFAULT_MIN_CONTRAST,
         grayTierCount: Int = 5,
     ): InkPaletteContract.InkPaletteOutcome =

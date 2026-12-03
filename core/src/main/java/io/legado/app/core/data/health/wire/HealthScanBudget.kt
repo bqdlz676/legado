@@ -9,7 +9,7 @@ package io.legado.app.core.data.health.wire
  */
 class HealthScanBudget(
     /** 本轮扫描耗时上限（毫秒）；≤ 0 表示不设耗时护栏（交由取消令牌与件数上限兜底）。 */
-    val maxMillis: Long,
+    val maxMillis: Long = DEFAULT_MAX_MILLIS,
 ) {
 
     /**

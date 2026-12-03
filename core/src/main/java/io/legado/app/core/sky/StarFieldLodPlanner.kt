@@ -395,9 +395,9 @@ object StarFieldLodPlanner {
     private fun thinByGrid(stars: List<StarInput>, cap: Int): Pair<List<StarInput>, Int> {
         if (stars.size <= cap) return stars to 0
 
-        val cells = stars.groupBy { cellKey(it) }.toSortedMap()
+        val cells = stars.groupBy { cellKey(it) }.toSortedMap(compareBy({ it.first }, { it.second }))
         val queues = cells.mapValues { (_, members) ->
-            members.sortedWith(compareBy({ stableHash(it.id) }, { it.id })).toMutableList()
+            members.sortedWith(compareBy<StarInput>({ stableHash(it.id) }, { it.id })).toMutableList()
         }
         val picked = mutableListOf<StarInput>()
         while (picked.size < cap && queues.values.any { it.isNotEmpty() }) {

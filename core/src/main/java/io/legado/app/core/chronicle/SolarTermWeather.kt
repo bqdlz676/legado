@@ -362,8 +362,8 @@ interface SolarTermWeatherContract {
             // 交节后半窗（交节次日起 ≤ 窗宽）由上一缓动到当前；窗外落常态求解。
             val prevIndex = (snapshot.index - 1 + sorted.size) % sorted.size
             val prevEntry = sorted[prevIndex]
-            val inPostWindow = snapshot.daysElapsed >= 1 &&
-                snapshot.daysElapsed.toDouble() <= transitionWindowDays
+            val inPostWindow = snapshot.snapshot.daysElapsed >= 1 &&
+                snapshot.snapshot.daysElapsed.toDouble() <= transitionWindowDays
             val inPreWindow = snapshot.daysToNext <= transitionWindowDays
             if (inPostWindow || inPreWindow) {
                 val fromEntry = if (inPostWindow) prevEntry else sorted[snapshot.index]
@@ -379,7 +379,7 @@ interface SolarTermWeatherContract {
                     TermSnapshot(nextEntry.label, 0.0, 0)
                 }
                 val t = if (inPostWindow) {
-                    snapshot.daysElapsed.toDouble() / transitionWindowDays
+                    snapshot.snapshot.daysElapsed.toDouble() / transitionWindowDays
                 } else {
                     1.0 - snapshot.daysToNext.toDouble() / transitionWindowDays
                 }

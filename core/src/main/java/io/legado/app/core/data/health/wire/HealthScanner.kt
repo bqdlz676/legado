@@ -91,7 +91,7 @@ class HealthScanner(
     /** 解析接缝：生产接 resolver，测试可注入桩结论。 */
     private val resolverCall: (DataDomain, String) -> ResolvedAsset?,
     /** 耗时预算护栏；到点收口已扫部分。 */
-    private val budget: HealthScanBudget = HealthScanBudget(),
+    private val budget: HealthScanBudget = HealthScanBudget(HealthScanBudget.DEFAULT_MAX_MILLIS),
     /** 取消令牌；未注入表示本轮不可外部取消。 */
     private val cancel: ScanCancel? = null,
     /** 单调时钟（毫秒）；耗时差值判定用，注入可测。 */
@@ -101,7 +101,7 @@ class HealthScanner(
     /** 生产装配口径：包一层 resolver 作为解析接缝。 */
     constructor(
         resolver: AssetResolver,
-        budget: HealthScanBudget = HealthScanBudget(),
+        budget: HealthScanBudget = HealthScanBudget(HealthScanBudget.DEFAULT_MAX_MILLIS),
         cancel: ScanCancel? = null,
         clock: () -> Long = { System.nanoTime() / 1_000_000L },
     ) : this(

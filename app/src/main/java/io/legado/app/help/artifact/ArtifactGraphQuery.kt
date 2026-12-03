@@ -59,12 +59,13 @@ object ArtifactGraphQuery {
         }
 
         val adjacency = buildAdjacency(edges)
+        val incidentEndpoints = edges.flatMap { listOf(it.from.trim(), it.to.trim()) }.toSet()
 
-        // ③ 孤立节点单列：端点度为 0 不进 BFS，区别于「有边但走不通」。
-        if (adjacency[startName].isNullOrEmpty()) {
+        // ③ 孤立节点单列：端点度为 0（无任何关联边，无向度口径）不进 BFS，区别于「有边但走不通」。
+        if (startName !in incidentEndpoints) {
             return ArtifactGraphQueryResult.Isolated(startName, "起点「$startName」不关联任何已登记关系边")
         }
-        if (adjacency[endName].isNullOrEmpty()) {
+        if (endName !in incidentEndpoints) {
             return ArtifactGraphQueryResult.Isolated(endName, "终点「$endName」不关联任何已登记关系边")
         }
         if (startName == endName) {
@@ -87,7 +88,7 @@ object ArtifactGraphQuery {
         val rawPaths = reconstruct(endName, startName, bfs.parents)
         val candidates = rawPaths.map { links ->
             val steps = toSteps(links)
-            ArtifactGraphQueryResult.PathCandidate(
+            PathCandidate(
                 steps = steps,
                 sentence = steps.joinToString("，") { it.text },
                 length = steps.size,
