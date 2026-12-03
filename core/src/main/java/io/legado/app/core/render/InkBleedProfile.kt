@@ -26,7 +26,7 @@ import kotlin.math.min
  * [InkBleedResult.InsufficientData]；墨量低于干透阈值 → [InkBleedResult.Dried]（湿边带
  * 归零，剖面仍如实回显）；正常推演 → [InkBleedResult.Bled]。不静默夹取到默认值、不裸抛。
  */
-object InkBleedSnapshot {
+object InkBleedProfile {
 
     /**
      * 推演一段笔画的晕染参数。
@@ -213,18 +213,16 @@ object InkBleedSnapshot {
         }
     }
 
-    private object {
-        /** 两轮圆周角；抖动方位角满圈铺，不绑真实笔刷方向。 */
-        const val TWO_PI: Double = 2.0 * PI
-        /** 落笔扩散档：墨汁刚落纸，纤维尚未吃透，渗开略多。 */
-        const val PHASE_ONSET_SPREAD: Double = 1.18
-        /** 行笔中段扩散档：随行随渗，取基准档。 */
-        const val PHASE_MIDDLE_SPREAD: Double = 1.0
-        /** 收笔扩散档：墨汁将尽，晕开最少；须小于落笔档（单测钉死次序）。 */
-        const val PHASE_RETRACT_SPREAD: Double = 0.72
-        const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
-        const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
-    }
+    /** 两轮圆周角；抖动方位角满圈铺，不绑真实笔刷方向。 */
+    const val TWO_PI: Double = 2.0 * PI
+    /** 落笔扩散档：墨汁刚落纸，纤维尚未吃透，渗开略多。 */
+    const val PHASE_ONSET_SPREAD: Double = 1.18
+    /** 行笔中段扩散档：随行随渗，取基准档。 */
+    const val PHASE_MIDDLE_SPREAD: Double = 1.0
+    /** 收笔扩散档：墨汁将尽，晕开最少；须小于落笔档（单测钉死次序）。 */
+    const val PHASE_RETRACT_SPREAD: Double = 0.72
+    const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
+    const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
 }
 
 /** 笔画在一段晕染推演中的相位：落笔顺 / 行笔中段 / 收笔。 */

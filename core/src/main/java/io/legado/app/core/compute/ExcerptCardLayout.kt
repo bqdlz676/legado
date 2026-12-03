@@ -20,7 +20,7 @@ import kotlin.math.min
  * 从宽推算。衔接点：行内断点 / 避头尾归 [LineBreakPolicy]；卡面绘制、底纹、墨色、
  * 暖金辉光与 PNG 导出归接线层另单。
  */
-object ExcerptCardSnapshot {
+object ExcerptCardLayout {
 
     // ---- 档位与几何常量（格 / 比例；阈值集中一处，禁散落魔法数） ----
 

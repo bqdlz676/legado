@@ -12,7 +12,7 @@ package io.legado.app.core.compute
  * 决策数据不可变；无法合法落位走 sealed 显式分支，禁 `null` 兜底、禁静默降级、禁空白态。
  * 阈值 / 系数集中在本对象常量区，函数体内不散落魔法数。
  */
-object ColophonLayoutSnapshot {
+object ColophonLayout {
 
     // ---- 常量区：阈值与系数集中一处，调参只动本区 ----
 

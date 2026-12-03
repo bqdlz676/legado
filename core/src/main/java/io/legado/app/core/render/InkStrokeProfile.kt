@@ -22,7 +22,7 @@ import kotlin.math.min
  * 正常推演 → [InkStrokeProfileResult.Sampled]。确定性：抖动由种子驱动 xorshift 序列派生，
  * 同种子逐点复现。
  */
-object InkStrokeSnapshot {
+object InkStrokeProfile {
 
     /** 推演一笔剖面；输入不可变，输出逐点位置 / 法向 / 宽度 + 分段折线只读快照。
      * @param points 路径采样点序列；压感与时间戳可逐点缺省（null 走对应兜底模型）。
@@ -331,18 +331,16 @@ object InkStrokeSnapshot {
         }
     }
 
-    private object {
-        /** 参考时间步（秒）：时间戳缺省 / 倒挂时按 60fps 等步长反推速度，测试不绑真实帧率。 */
-        const val REFERENCE_DT: Double = 1.0 / 60.0
-        /** 起笔爬升段宽度下限占满宽比例；起步不贴零，避免起笔成针尖断点。 */
-        const val ONSET_FLOOR: Double = 0.35
-        /** 邻位顿笔加粗占满倍率比例；半强过渡避免转折两侧宽度跳变。 */
-        const val NEIGHBOR_BOOST_RATIO: Double = 0.5
-        /** 零向量判定阈值：分量平方和小于此值按零向量处理，避开浮点噪声误判。 */
-        const val ZERO_VECTOR_EPS: Double = 1e-12
-        const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
-        const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
-    }
+    /** 参考时间步（秒）：时间戳缺省 / 倒挂时按 60fps 等步长反推速度，测试不绑真实帧率。 */
+    const val REFERENCE_DT: Double = 1.0 / 60.0
+    /** 起笔爬升段宽度下限占满宽比例；起步不贴零，避免起笔成针尖断点。 */
+    const val ONSET_FLOOR: Double = 0.35
+    /** 邻位顿笔加粗占满倍率比例；半强过渡避免转折两侧宽度跳变。 */
+    const val NEIGHBOR_BOOST_RATIO: Double = 0.5
+    /** 零向量判定阈值：分量平方和小于此值按零向量处理，避开浮点噪声误判。 */
+    const val ZERO_VECTOR_EPS: Double = 1e-12
+    const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
+    const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
 }
 
 /**

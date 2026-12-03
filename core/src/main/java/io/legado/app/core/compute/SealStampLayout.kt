@@ -19,7 +19,7 @@ import kotlin.math.sqrt
  * 骑缝章使用跨页坐标系，书沟为左右页对称轴。决策数据不可变；无法合法落位的输入走 sealed
  * 显式分支，禁 `null` 兜底、禁静默降级、禁空白态。阈值 / 系数集中在本对象常量区。
  */
-object SealStampSnapshot {
+object SealStampLayout {
 
     // ---- 常量区：阈值与系数集中一处，调参只动本区 ----
 
