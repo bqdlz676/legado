@@ -474,7 +474,7 @@ sealed class FootnoteFlowResult {
      */
     data class Laid(
         override val pages: List<FootnotePageLayout>,
-        val carried: List<CarriedEntry>,
+        override val carried: List<CarriedEntry>,
     ) : FootnoteFlowResult()
 
     /**
