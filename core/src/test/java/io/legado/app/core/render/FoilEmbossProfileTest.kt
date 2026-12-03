@@ -67,9 +67,9 @@ class FoilEmbossProfileTest {
     @Test
     fun `rougher foil spreads highlight wider`() {
         // 粗糙度增则扩散：0.2 与 0.6 均在压平阈值以下，后者高光扩散半径必须更大。
-        const val EPS = 1e-9
-        const val ROUGH_LOW = 0.2
-        const val ROUGH_HIGH = 0.6
+        val EPS = 1e-9
+        val ROUGH_LOW = 0.2
+        val ROUGH_HIGH = 0.6
         val low = requireProfiled(profile(roughness = ROUGH_LOW)).foil.surface
         val high = requireProfiled(profile(roughness = ROUGH_HIGH)).foil.surface
         assertTrue("粗糙度 $ROUGH_HIGH 扩散半径应大于 $ROUGH_LOW：${high.spread} > ${low.spread}",
