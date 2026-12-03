@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.sp
 fun InkBottomBar(
     visible: Boolean,
     progress: Float,
+    layoutMode: ReaderLayoutMode = ReaderLayoutMode.Vertical,
+    onToggleLayoutMode: (() -> Unit)? = null,
     onCatalog: () -> Unit,
     onTts: () -> Unit,
     onMenu: () -> Unit,
@@ -63,6 +65,12 @@ fun InkBottomBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            if (onToggleLayoutMode != null) {
+                BarAction(
+                    label = if (layoutMode == ReaderLayoutMode.Vertical) "竖排" else "横排",
+                    onClick = onToggleLayoutMode,
+                )
+            }
             BarAction("目录", onClick = onCatalog)
 
             ProgressTrack(

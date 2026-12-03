@@ -34,15 +34,19 @@ import io.legado.app.ui.book.read.page.provider.ChapterProvider
  *
  * @param host 壳 ↔ 宿主桥接实现，出页 / 状态缝唯一入口。
  * @param pageTick 翻页计数：变化即重取出页缝刷新上屏页（与控制器 pageTick 同源）。
+ * @param visible 是否挂引擎文字面；竖排模式让位给自绘 View，本面不占层（R17 方向分派）。
  */
 @Composable
 fun InkTextPageSurface(
     host: ReaderShellHost,
     pageTick: Int,
     modifier: Modifier = Modifier,
+    visible: Boolean = true,
 ) {
     // 翻页 / 进章后按最新页序重取状态；页对象本身仍在 update 内出页缝现取，不在此缓存文本。
     val state = remember(host, pageTick) { host.textPageState() }
+
+    if (!visible) return
 
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
