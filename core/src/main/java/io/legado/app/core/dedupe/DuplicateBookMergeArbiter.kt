@@ -276,8 +276,9 @@ object DuplicateBookMergeArbiter {
     }
 
     /**
-     * 择优保留书：按偏好主键取最优；并列按最近阅读时间降序、字数降序、id 字典序升序兜底，
-     * 保证同一份输入两次择优结果一致。
+     * 择优保留书：按偏好主键取最优（进度 / 时间戳 / 字数大者胜）；并列按最近阅读时间、字数大者
+     * 兜底，id 字典序小者先出现兜底。比较器走自然升序交 [maxWith] 取最大者；descending 比较器
+     * 配 maxWith 会把自然最小者选成胜者。同一份输入两次择优结果一致。
      */
     private fun pickRetained(
         books: List<DuplicateBookCandidate>,
@@ -285,15 +286,15 @@ object DuplicateBookMergeArbiter {
     ): DuplicateBookCandidate {
         val comparator = when (preference) {
             RetainPreference.EARLIEST_PROGRESS ->
-                compareByDescending<DuplicateBookCandidate> { it.progress }
+                compareBy<DuplicateBookCandidate> { it.progress }
             RetainPreference.LATEST_READ ->
-                compareByDescending<DuplicateBookCandidate> { it.lastReadTime }
+                compareBy<DuplicateBookCandidate> { it.lastReadTime }
             RetainPreference.LARGEST_FILE ->
-                compareByDescending<DuplicateBookCandidate> { it.wordCount }
+                compareBy<DuplicateBookCandidate> { it.wordCount }
         }.let { base ->
-            base.thenByDescending { it.lastReadTime }
-                .thenByDescending { it.wordCount }
-                .thenBy { it.id }
+            base.thenBy { it.lastReadTime }
+                .thenBy { it.wordCount }
+                .thenByDescending { it.id }
         }
         return books.maxWith(comparator)
     }
