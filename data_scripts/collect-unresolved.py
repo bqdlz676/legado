@@ -50,7 +50,7 @@ INDEX_FILE = os.path.join(UNRESOLVED_DIR, "_index.json")
 # dianzhang（典籍条目立目层）、leishu（类书条目切分层）、civ（文明年表层）为收敛轮接入。
 DOMAINS = ["dict", "people", "place", "water", "campaign", "entity",
            "allusion", "astro", "books", "marx", "world", "reading",
-           "dianzhang", "leishu", "civ"]
+           "dianzhang", "leishu", "civ", "poetry"]
 
 POLICY_ENUMS = {"weekly", "on-source-change", "manual"}
 
@@ -96,6 +96,8 @@ DEFAULT_NEXT = {
                "public-classic-recheck|-|pending"],
     "civ": ["chronology-public-source|-|pending",
             "scholar-dispute-crosscheck|-|pending"],
+    "poetry": ["books-public-domain|-|pending",
+               "poetry-anchor-recheck|-|pending"],
 }
 DEFAULT_POLICY = "weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源"
 
@@ -119,6 +121,7 @@ SOURCE_RULES = [
     ("lexicon/dianzhang/_unresolved.tsv", "dianzhang", "dianzhang"),
     ("lexicon/leishu/_unresolved.tsv", "leishu", "leishu"),
     ("topics/civilizations/civ_unresolved.tsv", "civ", "civ"),
+    ("poetry/_unresolved.tsv", "poetry", "poetry"),
 ]
 
 # 路径前缀兜底映射：将来新增未解源表按目录归域；猜不到的不强行归域。
@@ -131,6 +134,7 @@ PREFIX_DOMAIN = [
     ("reading/", "reading"),
     ("lexicon/dianzhang/", "dianzhang"), ("lexicon/leishu/", "leishu"),
     ("topics/civilizations/", "civ"),
+    ("poetry/", "poetry"),
 ]
 
 # 对账销账豁免域：dict 由 R4 流水线独占（只读不碰）；allusion/books 含人工回填
@@ -453,6 +457,37 @@ def ad_generic(rel: str, cols: list[str], lineno: int,
     return _autofill(row, domain)
 
 
+def ad_poetry(rel: str, cols: list[str], lineno: int,
+              domain: str = "", header: list[str] | None = None) -> dict | None:
+    # 诗词曲未解：每行一条独立台账，id 带 book+起止行+类别，避免按书名去重塌缩；
+    # subject 保留题名提示与双锚，便于回源复核。
+    if len(cols) < 4:
+        return None
+    hmap: dict[str, int] = {h.strip().lower(): i for i, h in enumerate(header or [])}
+
+    def pick(names: list[str], default: str = "") -> str:
+        for n in names:
+            idx = hmap.get(n.lower())
+            if idx is not None and idx < len(cols):
+                return cols[idx].strip()
+        return default
+
+    book, start, end = pick(["book"]), pick(["start_line"]), pick(["end_line"])
+    reason, title = pick(["reason"]), pick(["title_hint"])
+    first_line, note = pick(["first_line"]), pick(["note"])
+    if not book and not title:
+        return None
+    anchor = f"{book}:{start}-{end}"
+    id_ = f"poetry-{anchor}:{reason or 'unknown'}"
+    subject = f"{title or '（无题）'}（{anchor}）"
+    note_full = (f"{note}；首行：{first_line}".strip("；")
+                 if first_line else note)
+    row = _row(domain, id_, subject, reason,
+               "local-derived|-|诗词曲生成器登记",
+               ";".join(DEFAULT_NEXT.get(domain, [])), DEFAULT_POLICY, note_full)
+    return _autofill(row, domain)
+
+
 ADAPTERS = {
     "person_l1": ad_person_l1,
     "person_events": ad_person_events,
@@ -472,6 +507,7 @@ ADAPTERS = {
     "dianzhang": ad_dianzhang,
     "leishu": ad_leishu,
     "civ": ad_civ,
+    "poetry": ad_poetry,
 }
 
 
@@ -600,6 +636,79 @@ def _sha256_file(path: str) -> str:
         for chunk in iter(lambda: f.read(1 << 16), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+_RETIRED_FIXED_KEYS = ("form", "dir", "path", "shardCount", "totalRows",
+                      "shards", "bytes", "sha256")
+
+
+def _retired_extras(prev: dict) -> dict:
+    """取他单写进 retired 块的附加键（如 enriched）；实盘字段以外的东西语义未知，
+    重写时吞掉等于静默丢信息，故原样带回去。"""
+    return {k: v for k, v in (prev or {}).items() if k not in _RETIRED_FIXED_KEYS}
+
+
+def _refresh_index_flat_entries() -> None:
+    """把新落盘的扁平台账补登进顶层 _index.json；既有条目原样保留。
+
+    只补缺失的 flat 登记（form/rows/bytes/sha256/shards），不重算、不覆写
+    既有域条目，避免动到其他写码单的台账；分片域不在此处理。
+    """
+    try:
+        with open(INDEX_FILE, encoding="utf-8") as f:
+            payload = json.load(f)
+    except (OSError, ValueError):
+        payload = {"schemaVersion": 1, "domains": {}, "totals": {}}
+    domains = payload.setdefault("domains", {})
+    for dom in DOMAINS:
+        flat = os.path.join(UNRESOLVED_DIR, dom + ".tsv")
+        if not os.path.exists(flat):
+            continue
+        # 扁平域元数据按实盘重算（rows/bytes/sha256）；不改动分片域条目。
+        domains[dom] = {
+            "form": "flat",
+            "rows": _count_tsv_rows(flat),
+            "bytes": os.path.getsize(flat),
+            "sha256": _sha256_file(flat),
+            "shards": None,
+        }
+    payload["totals"] = {
+        "domains": len(domains),
+        "rows": sum(v.get("rows", 0) for v in domains.values()),
+    }
+    # 销账留痕实盘登记：分片与单体二选一，谁在算谁；不并进 totals.domains，
+    # 因为它不是待办台账，混进去会让「未解总数」虚高。
+    shards = _retired_shards()
+    prev_retired = payload.get("retired") or {}
+    if shards:
+        payload["retired"] = {
+            # 附加键（如 enriched 计数）在下面 update 回填，保持原有键序
+            "form": "sharded",
+            "dir": "_retired",
+            "shardCount": len(shards),
+            "totalRows": sum(_count_tsv_rows(os.path.join(RETIRED_DIR, n))
+                             for n in shards),
+            "shards": [{"part": n,
+                        "rows": _count_tsv_rows(os.path.join(RETIRED_DIR, n)),
+                        "bytes": os.path.getsize(os.path.join(RETIRED_DIR, n)),
+                        "sha256": _sha256_file(os.path.join(RETIRED_DIR, n))}
+                       for n in shards],
+        }
+        payload["retired"].update(_retired_extras(prev_retired))
+    elif os.path.exists(RETIRED_FILE):
+        payload["retired"] = {
+            "form": "flat",
+            "path": "_retired.tsv",
+            "totalRows": _count_tsv_rows(RETIRED_FILE),
+            "bytes": os.path.getsize(RETIRED_FILE),
+            "sha256": _sha256_file(RETIRED_FILE),
+        }
+        payload["retired"].update(_retired_extras(prev_retired))
+    tmp = INDEX_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, INDEX_FILE)
 
 
 def load_registry_index() -> dict:
@@ -806,12 +915,19 @@ def _now_utc() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def load_retired() -> dict[str, dict]:
-    """读既往销账留痕（_retired.tsv）；二次对账时保留，避免时间戳反复重写。"""
-    out: dict[str, dict] = {}
-    if not os.path.exists(RETIRED_FILE):
-        return out
-    with open(RETIRED_FILE, encoding="utf-8", errors="ignore") as f:
+RETIRED_DIR = os.path.join(UNRESOLVED_DIR, "_retired")
+
+
+def _retired_shards() -> list[str]:
+    """列既有 ``_retired/part-*.tsv``；为什么按名字排序：重写要按同一顺序，否则分片内容不可复现。"""
+    if not os.path.isdir(RETIRED_DIR):
+        return []
+    return sorted(n for n in os.listdir(RETIRED_DIR)
+                  if n.startswith("part-") and n.endswith(".tsv"))
+
+
+def _read_retired_tsv(path: str, out: dict[str, dict]) -> None:
+    with open(path, encoding="utf-8", errors="ignore") as f:
         for raw in f:
             line = raw.rstrip("\n")
             if not line.strip() or line.lstrip().startswith("#"):
@@ -822,20 +938,76 @@ def load_retired() -> dict[str, dict]:
             rec = {RETIRED_COLUMNS[i]: (cols[i] if i < len(cols) else "")
                    for i in range(len(RETIRED_COLUMNS))}
             out[rec["id"]] = rec
+
+
+def load_retired() -> dict[str, dict]:
+    """读既往销账留痕；二次对账时保留，避免时间戳反复重写。
+
+    两种形态都要读：早年是单体 ``_retired.tsv``，D10 起改为 ``_retired/part-*.tsv``
+    分片（单体超 50 MB 会被远端告警）。只读单体的话，下次 ``--sync-ledger`` 会把
+    分片里的销账当成没见过，从而把已退役条目重新写回域台账。
+    """
+    out: dict[str, dict] = {}
+    for name in _retired_shards():
+        _read_retired_tsv(os.path.join(RETIRED_DIR, name), out)
+    if os.path.exists(RETIRED_FILE):
+        _read_retired_tsv(RETIRED_FILE, out)
     return out
 
 
 def write_retired(retired: dict[str, dict]) -> None:
+    """落销账留痕：已分片则按同一分片数重写分片，未分片则维持单体。
+
+    分片归属用 id 的 sha1 取模决定，而不是按顺序切块——这样新增销账不会让
+    已有条目在分片间挪位，diff 才不会整片翻红。
+    """
     os.makedirs(UNRESOLVED_DIR, exist_ok=True)
-    tmp = RETIRED_FILE + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write("# _retired.tsv — --sync-ledger 销账留痕；源表已无的 id 从域台账移出，"
-                "不在此删除。\n")
-        f.write("\t".join(RETIRED_COLUMNS) + "\n")
-        for id_ in sorted(retired):
-            f.write("\t".join(clean(retired[id_].get(c, ""))
-                              for c in RETIRED_COLUMNS) + "\n")
-    os.replace(tmp, RETIRED_FILE)
+    shards = _retired_shards()
+    header_shard = ("# _retired 分片（分类收敛留痕；schema 见 README.md 退役列）\n"
+                    + "\t".join(RETIRED_COLUMNS) + "\n")
+    header_flat = ("# _retired.tsv — --sync-ledger 销账留痕；源表已无的 id 从域台账移出，"
+                   "不在此删除。\n" + "\t".join(RETIRED_COLUMNS) + "\n")
+    if not shards:
+        tmp = RETIRED_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(header_flat)
+            for id_ in sorted(retired):
+                f.write("\t".join(clean(retired[id_].get(c, ""))
+                                  for c in RETIRED_COLUMNS) + "\n")
+        os.replace(tmp, RETIRED_FILE)
+        return
+    buckets: list[list[str]] = [[] for _ in shards]
+    # 已在某分片的 id 留在原分片（读现盘），只有新 id 才按 sha1 分配——
+    # 否则每次 sync 都整体重排，40 万行 diff 全翻红，没法审。
+    home: dict[str, int] = {}
+    for idx, name in enumerate(shards):
+        with open(os.path.join(RETIRED_DIR, name), encoding="utf-8", errors="ignore") as f:
+            for raw in f:
+                line = raw.rstrip("\n")
+                if not line.strip() or line.lstrip().startswith("#"):
+                    continue
+                cols = line.split("\t")
+                if cols[0] == "id":
+                    continue
+                home[cols[0]] = idx
+    for id_ in sorted(retired):
+        idx = home.get(id_)
+        if idx is None:
+            h = int(hashlib.sha1(id_.encode("utf-8")).hexdigest()[:8], 16)
+            idx = h % len(shards)
+        buckets[idx].append(id_)
+    for name, ids in zip(shards, buckets):
+        path = os.path.join(RETIRED_DIR, name)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(header_shard)
+            for id_ in ids:
+                f.write("\t".join(clean(retired[id_].get(c, ""))
+                                  for c in RETIRED_COLUMNS) + "\n")
+        os.replace(tmp, path)
+    # 单体若还在，说明是迁移残留：分片已含全量，删掉它，否则两份真相会漂。
+    if os.path.exists(RETIRED_FILE):
+        os.remove(RETIRED_FILE)
 
 
 def write_domain_ledger(dom: str, rows: dict[str, dict]) -> None:
@@ -918,6 +1090,7 @@ def sync_ledger(derived: dict[str, dict[str, dict]],
         write_domain_ledger(dom, out)
 
     write_retired(retired)
+    _refresh_index_flat_entries()
     return stats
 
 
