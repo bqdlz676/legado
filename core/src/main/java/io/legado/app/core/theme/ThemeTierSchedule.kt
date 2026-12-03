@@ -1,5 +1,7 @@
 package io.legado.app.core.theme
 
+import io.legado.app.core.theme.ThemeTierScheduleContract.BookKind
+import io.legado.app.core.theme.ThemeTierScheduleContract.FollowMode
 /**
  * 主题档位调度契约（功能侧冻结项，纯 JVM 策略层，只「定档位 + 定烛光 / 暗角开关」，不做绘制）。
  *

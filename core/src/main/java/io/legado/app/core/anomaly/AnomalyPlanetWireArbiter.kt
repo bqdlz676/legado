@@ -3,6 +3,8 @@ package io.legado.app.core.anomaly
 import io.legado.app.core.layers.ArbiterLod
 import io.legado.app.core.layers.PlanetLayerId
 import io.legado.app.core.perf.SkyDegradeLadder
+import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.WireRequest
+import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.WireVerdict
 
 /**
  * 地球引擎柱收口件 · 天象异象「接线星球」裁决内核（纯 JVM 纯函数，零平台依赖）。

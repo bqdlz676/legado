@@ -2,6 +2,7 @@ package io.legado.app.core.font
 
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import io.legado.app.core.font.FontPairingResult.PairingSuccess
 
 /**
  * 阅读页三档字体配对与字重取用纯 JVM 内核（A 段纯新增，零平台依赖，不加载真实字体文件）。

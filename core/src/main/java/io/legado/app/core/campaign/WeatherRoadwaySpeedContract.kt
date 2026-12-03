@@ -1,5 +1,7 @@
 package io.legado.app.core.campaign
 
+import io.legado.app.core.campaign.WeatherRoadwaySpeedContract.RoadwayKind
+import io.legado.app.core.campaign.WeatherRoadwaySpeedContract.WeatherKind
 /**
  * 战役沙盘 · 天候 / 路况 → 行军速度系数契约（功能侧冻结项，规则收口在 core）。
  *

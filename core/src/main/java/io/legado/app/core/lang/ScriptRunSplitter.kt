@@ -159,7 +159,7 @@ object ScriptRunSplitter {
     internal fun classify(code: Int): ScriptRun = when {
         isHan(code) -> ScriptRun.HAN
         isLatin(code) -> ScriptRun.LATIN
-        Character.getType(code) == Character.DECIMAL_DIGIT_NUMBER -> ScriptRun.DIGIT
+        Character.getType(code) == Character.DECIMAL_DIGIT_NUMBER.toInt() -> ScriptRun.DIGIT
         isPunctuation(code) -> ScriptRun.PUNCT
         else -> ScriptRun.OTHER
     }
@@ -186,13 +186,13 @@ object ScriptRunSplitter {
 
     /** 标点类：连接 / 破折 / 开闭 / 首尾引号 / 其他标点；符号类（货币、数学、emoji 等）不在此列。 */
     private fun isPunctuation(code: Int): Boolean = when (Character.getType(code)) {
-        Character.DASH_PUNCTUATION,
-        Character.OPENING_PUNCTUATION,
-        Character.CLOSING_PUNCTUATION,
-        Character.CONNECTOR_PUNCTUATION,
-        Character.INITIAL_QUOTE_PUNCTUATION,
-        Character.FINAL_QUOTE_PUNCTUATION,
-        Character.OTHER_PUNCTUATION -> true
+        Character.DASH_PUNCTUATION.toInt(),
+        Character.START_PUNCTUATION.toInt(),
+        Character.END_PUNCTUATION.toInt(),
+        Character.CONNECTOR_PUNCTUATION.toInt(),
+        Character.INITIAL_QUOTE_PUNCTUATION.toInt(),
+        Character.FINAL_QUOTE_PUNCTUATION.toInt(),
+        Character.OTHER_PUNCTUATION.toInt() -> true
         else -> false
     }
 }

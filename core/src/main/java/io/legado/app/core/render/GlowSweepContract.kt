@@ -4,6 +4,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
+import io.legado.app.core.render.GlowSweepContract.SweepDirection
+import io.legado.app.core.render.GlowSweepContract.TriggerType
 
 /**
  * 暖金扫光与呼吸辉光时序内核契约（功能侧冻结项，规则收口在 core，纯 JVM 无绘制）。

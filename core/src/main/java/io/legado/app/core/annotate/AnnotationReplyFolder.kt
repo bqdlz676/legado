@@ -1,18 +1,22 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.AnnotationReplyState.CycleRejected
-import io.legado.app.core.annotate.AnnotationReplyState.DuplicateFloorRejected
-import io.legado.app.core.annotate.AnnotationReplyState.Expanded
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.CycleRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.DuplicateFloorRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.Expanded
 import io.legado.app.core.annotate.AnnotationReplyState.MAX_DEPTH
-import io.legado.app.core.annotate.AnnotationReplyState.MissingParentRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.MissingParentRejected
 import io.legado.app.core.annotate.AnnotationReplyState.MissingParentRef
-import io.legado.app.core.annotate.AnnotationReplyState.NegativeCountRejected
-import io.legado.app.core.annotate.AnnotationReplyState.OverDepthRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.NegativeCountRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.OverDepthRejected
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyInput
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyNode
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.RootOnly
 import io.legado.app.core.annotate.AnnotationReplyState.VISIBLE_LEVELS
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.DuplicateFloorRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.Expanded
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.MissingParentRejected
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.NegativeCountRejected
 
 /**
  * 批注回复楼层折叠器：按楼层构树、末 N 层全显、更早层折叠并回报折叠条数的纯函数内核。

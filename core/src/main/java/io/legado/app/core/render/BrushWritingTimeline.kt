@@ -8,7 +8,7 @@ package io.legado.app.core.render
  * （那些归视觉层另单）。core 侧不 import `android.*` 与 `io.legado.app.ui.*`，可被纯 JVM
  * 单测逐点钉死，同输入两次求解逐位相等。
  *
- * 〔编排口径〕输入按书写顺序给定每笔的路径点数、笔锋宽剖面引用（见 [InkStrokeProfile]）
+ * 〔编排口径〕输入按书写顺序给定每笔的路径点数、笔锋宽剖面引用（见 [InkStrokeSnapshot]）
  * 与显式起 / 止时刻（秒）；时间轴据此推算笔间停顿（下一笔起笔 − 上一笔止笔）与整体时长。
  * 〔进度口径〕对外只暴露归一化进度 t ∈ [0,1]：t=0 未落笔，t=1 全部写完；越界进度夹取到
  * 端点，不抛异常。〔方向口径〕FORWARD 顺写、BACKWARD 倒放；倒放把进度镜像到时间轴另一端，
@@ -40,14 +40,14 @@ object BrushWritingTimeline {
      * 一笔的编排输入（不可变；坐标系与时间单位由接线层约定，内核不解释像素 / 真实帧率）。
      *
      * @param pointCount 路径采样点数；<2 无法成笔，编排前即判数据不足。
-     * @param profile 笔锋宽剖面引用；null 表示剖面尚未由 [InkStrokeProfile] 推演，
+     * @param profile 笔锋宽剖面引用；null 表示剖面尚未由 [InkStrokeSnapshot] 推演，
      * 时间轴只读引用不读几何，故允许暂缺，不阻断编排。
      * @param startSeconds 本笔起笔时刻（秒，相对时间轴零点）；必须有限且早于止笔时刻。
      * @param endSeconds 本笔止笔时刻（秒）；必须有限且晚于起笔时刻。
      */
     data class BrushStrokeInput(
         val pointCount: Int,
-        val profile: InkStrokeProfile?,
+        val profile: InkStrokeSnapshot?,
         val startSeconds: Double,
         val endSeconds: Double,
     )
@@ -56,7 +56,7 @@ object BrushWritingTimeline {
     data class ScheduledStroke(
         val index: Int,
         val pointCount: Int,
-        val profile: InkStrokeProfile?,
+        val profile: InkStrokeSnapshot?,
         val startSeconds: Double,
         val endSeconds: Double,
         val pauseAfterSeconds: Double,

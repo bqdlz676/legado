@@ -217,7 +217,7 @@ object PunctWidthNormalizer {
     internal fun classify(code: Int): NeighborScript = when {
         isHan(code) -> NeighborScript.HAN
         isLatin(code) -> NeighborScript.LATIN
-        Character.getType(code) == Character.DECIMAL_DIGIT_NUMBER -> NeighborScript.DIGIT
+        Character.getType(code) == Character.DECIMAL_DIGIT_NUMBER.toInt() -> NeighborScript.DIGIT
         else -> NeighborScript.OTHER
     }
 
@@ -283,13 +283,13 @@ object PunctWidthNormalizer {
         if (ch in FULLWIDTH_KEEP || ch in QUOTE_CHARS || ch == '…') return false
         if (code !in 0x3000..0x303F && code !in 0xFF00..0xFFEF) return false
         return when (Character.getType(code)) {
-            Character.DASH_PUNCTUATION,
-            Character.OPENING_PUNCTUATION,
-            Character.CLOSING_PUNCTUATION,
-            Character.CONNECTOR_PUNCTUATION,
-            Character.INITIAL_QUOTE_PUNCTUATION,
-            Character.FINAL_QUOTE_PUNCTUATION,
-            Character.OTHER_PUNCTUATION -> true
+            Character.DASH_PUNCTUATION.toInt(),
+            Character.START_PUNCTUATION.toInt(),
+            Character.END_PUNCTUATION.toInt(),
+            Character.CONNECTOR_PUNCTUATION.toInt(),
+            Character.INITIAL_QUOTE_PUNCTUATION.toInt(),
+            Character.FINAL_QUOTE_PUNCTUATION.toInt(),
+            Character.OTHER_PUNCTUATION.toInt() -> true
             else -> false
         }
     }

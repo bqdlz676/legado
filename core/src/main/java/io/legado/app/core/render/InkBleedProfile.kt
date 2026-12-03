@@ -11,7 +11,7 @@ import kotlin.math.min
  * 只读快照，不做 Canvas 着色、离屏缓冲、粒子铺排（实际着色器与离屏渲染另单）。
  *
  * 〔与 W39 / W45 的分工〕
- * - [InkStrokeProfile]（W39 墨线笔锋）管**笔画形态**：笔宽剖面、转折顿笔、起收笔出锋、
+ * - [InkStrokeSnapshot]（W39 墨线笔锋）管**笔画形态**：笔宽剖面、转折顿笔、起收笔出锋、
  *   法向与折线几何；它回答「这笔写成什么形状」。本件管**墨在纸上的渗化结果**：墨量多少、
  *   边缘往纤维里扩多远、毛边抖动与湿边加深；不回写笔宽，不改 W39 的几何剖面。
  * - [SilkTextureContract]（W45 绢帛底纹）管**纸 / 绢底纹平铺**：织物噪点层、墨渍散布、
@@ -26,7 +26,7 @@ import kotlin.math.min
  * [InkBleedResult.InsufficientData]；墨量低于干透阈值 → [InkBleedResult.Dried]（湿边带
  * 归零，剖面仍如实回显）；正常推演 → [InkBleedResult.Bled]。不静默夹取到默认值、不裸抛。
  */
-object InkBleedProfile {
+object InkBleedSnapshot {
 
     /**
      * 推演一段笔画的晕染参数。
@@ -123,7 +123,7 @@ object InkBleedProfile {
         // ⑫ 干透判定：墨量低于阈值说明墨已被纤维吃透，湿边加深带不再成立，走 Dried 态；
         //    剖面与抖动列仍如实回显，便于上层按干墨口径描边，不静默抹掉整段。
         if (inkAmount < config.dryInkThreshold) {
-            val profile = InkBleedProfile(
+            val profile = InkBleedSnapshot(
                 inkAmount = inkAmount,
                 diffusionRadius = diffusionRadius,
                 jitterPoints = jitterPoints,
@@ -140,7 +140,7 @@ object InkBleedProfile {
             width = (diffusionRadius * config.wetWidthRatio).coerceAtLeast(0.0),
             concentration = (inkAmount * config.wetConcentrationBase).coerceIn(0.0, 1.0),
         )
-        val profile = InkBleedProfile(
+        val profile = InkBleedSnapshot(
             inkAmount = inkAmount,
             diffusionRadius = diffusionRadius,
             jitterPoints = jitterPoints,
@@ -295,7 +295,7 @@ data class BleedSample(
  * 一段笔画推演完成后的只读晕染剖面：墨量 / 扩散半径 / 抖动点列 / 湿边带 + 输入档位回显；
  * 上层拿不到内核可变状态。
  */
-data class InkBleedProfile(
+data class InkBleedSnapshot(
     val inkAmount: Double,
     val diffusionRadius: Double,
     val jitterPoints: List<BleedJitterPoint>,
@@ -362,7 +362,7 @@ sealed class InkBleedResult {
 
     /** 正常晕开：墨量在干透阈值以上，附只读剖面与逐点回读样本。 */
     data class Bled(
-        val profile: InkBleedProfile,
+        val profile: InkBleedSnapshot,
         val samples: List<BleedSample>,
     ) : InkBleedResult()
 
@@ -371,7 +371,7 @@ sealed class InkBleedResult {
      * [reason] 说明干透原因，上层按干墨口径描边。
      */
     data class Dried(
-        val profile: InkBleedProfile,
+        val profile: InkBleedSnapshot,
         val reason: DriedReason,
     ) : InkBleedResult()
 

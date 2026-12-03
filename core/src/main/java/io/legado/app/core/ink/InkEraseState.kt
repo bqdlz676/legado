@@ -9,7 +9,7 @@ package io.legado.app.core.ink
  * 着色与路径重绘由上层接线另单。
  *
  * 〔分工划界〕轨迹采样抽稀归 [InkStrokeSampler]，几何平滑归 [StrokeSmoother]，单笔画形态剖面归
- * render 侧 `InkStrokeProfile`；本件只管「橡皮半径命中笔迹点、整笔擦除 vs 局部切段、擦除后
+ * render 侧 `InkStrokeSnapshot`；本件只管「橡皮半径命中笔迹点、整笔擦除 vs 局部切段、擦除后
  * 笔迹分裂成多段并保序」，不重复上游采样口径。
  *
  * 〔纯 JVM 口径〕不可变数据 + sealed 封闭分支；半径非法、空笔迹、坐标非有限各落显式拒绝分支并带

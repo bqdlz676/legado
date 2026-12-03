@@ -3,6 +3,7 @@ package io.legado.app.core.theme
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import io.legado.app.core.theme.InkPaletteContract.ThemeMode
 
 /**
  * 墨色主题系统与配色派生契约（功能侧冻结项，规则收口在 core，纯 JVM 只出颜色数值与层级，不做绘制）。

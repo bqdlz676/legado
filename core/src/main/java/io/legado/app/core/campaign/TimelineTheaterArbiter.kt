@@ -2,6 +2,8 @@ package io.legado.app.core.campaign
 
 import io.legado.app.core.layers.ArbiterLod
 import io.legado.app.core.layers.DegradationStep
+import io.legado.app.core.campaign.TimelineTheaterArbiterContract.TheaterInput
+import io.legado.app.core.campaign.TimelineTheaterArbiterContract.TheaterVerdict
 
 /**
  * 战役回放 · 剧场模式时间轴裁决内核（纯 JVM，功能侧冻结项）。

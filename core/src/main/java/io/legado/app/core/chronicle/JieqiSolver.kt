@@ -4,6 +4,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.sin
+import io.legado.app.core.chronicle.JieqiSolverContract.SnapRequest
 
 /**
  * 二十四节气定气求解内核（纯 JVM，只引 kotlin.math；不联网、不读外部历书、不读系统时钟）。

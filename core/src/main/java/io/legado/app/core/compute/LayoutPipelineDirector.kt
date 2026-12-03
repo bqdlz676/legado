@@ -1,5 +1,8 @@
 package io.legado.app.core.compute
 
+import io.legado.app.core.compute.ChapterSplitContract.ChapterDecision.Keep
+import io.legado.app.core.compute.ChapterSplitContract.ChapterDecision.MergeInto
+import io.legado.app.core.compute.ChapterSplitContract.ChapterDecision.SplitAt
 /**
  * 正文排版总调度（LayoutPipelineDirector，纯 JVM 内核，零平台依赖）。
  *

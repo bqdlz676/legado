@@ -299,12 +299,23 @@ object CoverPlaceholderPlanner {
     /** 码点是否十进制数字。 */
     private fun isDigit(cp: Int): Boolean = cp in 0x30..0x39
 
+    /** 标点类别集合（Java Character.getType 的标点七类，常量本身是 Byte，统一折 Int）。 */
+    private val PUNCTUATION_TYPES: Set<Int> = setOf(
+        Character.CONNECTOR_PUNCTUATION.toInt(),
+        Character.DASH_PUNCTUATION.toInt(),
+        Character.START_PUNCTUATION.toInt(),
+        Character.END_PUNCTUATION.toInt(),
+        Character.INITIAL_QUOTE_PUNCTUATION.toInt(),
+        Character.FINAL_QUOTE_PUNCTUATION.toInt(),
+        Character.OTHER_PUNCTUATION.toInt(),
+    )
+
     /** 可忽略字符：空白、标点、格式符、控制符、emoji 与变体选择符。 */
     private fun isIgnorable(cp: Int): Boolean {
         val type = Character.getType(cp)
-        if (type == Character.SPACE_SEPARATOR || type == Character.LINE_SEPARATOR ||
-            type == Character.PARAGRAPH_SEPARATOR || type == Character.PUNCTUATION_MARK ||
-            type == Character.FORMAT || type == Character.CONTROL
+        if (type == Character.SPACE_SEPARATOR.toInt() || type == Character.LINE_SEPARATOR.toInt() ||
+            type == Character.PARAGRAPH_SEPARATOR.toInt() || type in PUNCTUATION_TYPES ||
+            type == Character.FORMAT.toInt() || type == Character.CONTROL.toInt()
         ) return true
         return isEmoji(cp)
     }

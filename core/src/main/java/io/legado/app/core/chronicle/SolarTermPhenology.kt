@@ -1,5 +1,6 @@
 package io.legado.app.core.chronicle
 
+import io.legado.app.core.chronicle.SolarTermPhenologyContract.Region
 /**
  * 二十四节气七十二候物候与农事对应内核（纯 JVM，功能侧冻结项；不联网、不读外部历书、不读系统时钟）。
  *

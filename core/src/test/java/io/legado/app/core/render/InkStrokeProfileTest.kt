@@ -46,7 +46,7 @@ class InkStrokeProfileTest {
         StrokePointInput(40.0, 0.0),
         StrokePointInput(40.0, 40.0),
     )
-    private fun sampledProfile(result: InkStrokeProfileResult): InkStrokeProfile =
+    private fun sampledProfile(result: InkStrokeProfileResult): InkStrokeSnapshot =
         (result as InkStrokeProfileResult.Sampled).profile
 
     @Test

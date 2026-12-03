@@ -2,6 +2,7 @@ package io.legado.app.core.render
 
 import kotlin.math.exp
 import kotlin.math.min
+import io.legado.app.core.render.GlowHaloProfileContract.GlowDistanceTier
 
 /**
  * 暖金辉光扩散剖面契约（功能侧冻结项，规则收口在 core，纯 JVM 无绘制）。

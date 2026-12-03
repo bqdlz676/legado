@@ -1,5 +1,6 @@
 package io.legado.app.core.port
 
+import io.legado.app.core.port.LogPort.Level
 /**
  * 日志端口（副作用端口，实现可换）。
  *

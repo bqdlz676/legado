@@ -1,5 +1,10 @@
 package io.legado.app.core.sky
 
+import io.legado.app.core.sky.FieldAllocationContract.AllocationEntry
+import io.legado.app.core.sky.FieldAllocationContract.AllocationResult
+import io.legado.app.core.sky.FieldAllocationContract.AuditReport
+import io.legado.app.core.sky.FieldAllocationContract.RegionEntry
+import io.legado.app.core.sky.FieldAllocationContract.ViewScheme
 /**
  * 星空天象层 · 二十八宿 ↔ 州域分野双向映射与高亮闭环裁决内核（纯 JVM 纯函数：
  * 不读时钟、不联网、不读文件、不取随机、不内置中文展示句，只出 id 与文案键）。

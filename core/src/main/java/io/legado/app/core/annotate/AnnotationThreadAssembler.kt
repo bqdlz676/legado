@@ -1,14 +1,15 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.AnnotationThreadState.Assembled
-import io.legado.app.core.annotate.AnnotationThreadState.CycleRejected
-import io.legado.app.core.annotate.AnnotationThreadState.Failed
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.Assembled
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.CycleRejected
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.Failed
 import io.legado.app.core.annotate.AnnotationThreadState.MAX_DEPTH
-import io.legado.app.core.annotate.AnnotationThreadState.OverDepthRejected
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.OverDepthRejected
 import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState
 import io.legado.app.core.annotate.AnnotationThreadState.ThreadInput
 import io.legado.app.core.annotate.AnnotationThreadState.ThreadNode
 import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.WithOrphans
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.Assembled
 
 /**
  * 批注回复线程装配器：给定一批回复输入，按父引用挂树并出六态封闭结果的纯函数内核。

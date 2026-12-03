@@ -1,18 +1,22 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.AnnotationReorderState.AuthorKeyEmptyRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.AuthorKeyEmptyRejected
 import io.legado.app.core.annotate.AnnotationReorderState.DuplicateAnchor
-import io.legado.app.core.annotate.AnnotationReorderState.DuplicateAnchorRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.DuplicateAnchorRejected
 import io.legado.app.core.annotate.AnnotationReorderState.MAX_COORDINATE
 import io.legado.app.core.annotate.AnnotationReorderState.MAX_FLOOR_COUNT
-import io.legado.app.core.annotate.AnnotationReorderState.OffsetOutOfRangeRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.OffsetOutOfRangeRejected
 import io.legado.app.core.annotate.AnnotationReorderState.OffsetViolation
-import io.legado.app.core.annotate.AnnotationReorderState.OverLimitRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.OverLimitRejected
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderEvent
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderFloor
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderedFloor
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderState
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.ReversedOffsetRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.AuthorKeyEmptyRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.DuplicateAnchorRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.OffsetOutOfRangeRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.OverLimitRejected
 
 /**
  * 批注回复楼层按正文位置重排器：稳定排序 + 封闭校验的纯函数内核。

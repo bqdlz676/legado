@@ -1,7 +1,7 @@
 package io.legado.app.core.annotate
 
 import io.legado.app.core.annotate.AnchorShiftState.AnchorRange
-import io.legado.app.core.annotate.AnchorShiftState.Delete
+import io.legado.app.core.annotate.AnchorShiftState.ShiftEvent.Delete
 import io.legado.app.core.annotate.AnchorShiftState.ShiftEvent.Insert
 import io.legado.app.core.annotate.AnchorShiftState.InvalidationReason.RangeCollapsed
 import io.legado.app.core.annotate.AnchorShiftState.InvalidationReason.RangeDeletedWhole
@@ -16,6 +16,7 @@ import io.legado.app.core.annotate.AnchorShiftState.ShiftState.Rejected
 import io.legado.app.core.annotate.AnchorShiftState.ShiftState.ShiftedRight
 import io.legado.app.core.annotate.AnchorShiftState.ShiftState.Shrunk
 import io.legado.app.core.annotate.AnchorShiftState.ShiftState.Untouched
+import io.legado.app.core.annotate.AnchorShiftState.ShiftEvent.Delete
 
 /**
  * 批注锚点偏移校正器：给定批注区间与一次正文编辑事件，按坐标算术出五态封闭结果的纯函数内核。

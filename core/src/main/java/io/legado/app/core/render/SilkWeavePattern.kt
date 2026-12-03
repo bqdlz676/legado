@@ -1,6 +1,10 @@
 package io.legado.app.core.render
 
 import kotlin.math.roundToInt
+import io.legado.app.core.render.SilkWeavePatternContract.FloatingTable
+import io.legado.app.core.render.SilkWeavePatternContract.WeaveCell
+import io.legado.app.core.render.SilkWeavePatternContract.WeaveKind
+import io.legado.app.core.render.SilkWeavePatternContract.WeaveMatrix
 
 /**
  * 绢帛经纬交叠周期织纹确定性生成契约（功能侧冻结项，规则收口在 core，纯 JVM 只出数值场）。

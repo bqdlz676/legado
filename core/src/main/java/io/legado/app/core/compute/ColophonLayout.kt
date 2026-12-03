@@ -2,7 +2,7 @@ package io.legado.app.core.compute
 
 /**
  * 卷末落款与钤印序列编排内核（纯 JVM，零平台依赖，只出落位 / 字号档位 / 印章位序与避让间隙，
- * 不做绘制）。分工口径：[SealStampLayout]（W71）管单方印章自身章面内字格 / 字径 / 墨量 / 做旧，
+ * 不做绘制）。分工口径：[SealStampSnapshot]（W71）管单方印章自身章面内字格 / 字径 / 墨量 / 做旧，
  * 本件不管章面内排字，只管落款块与多方印章的**序列编排**：名章在下、闲章在上 / 侧，最多三枚，
  * 互不重叠且不压落款字；[BookPlateLayout]（W68）是**封面**题签版式，本件管**卷末内页**正文结束
  * 后的「跋」区（时间落款 + 署名落款两行）及其钤印序列，不碰书名题签。墨色 / 朱色 / 字形 / 位图与
@@ -12,7 +12,7 @@ package io.legado.app.core.compute
  * 决策数据不可变；无法合法落位走 sealed 显式分支，禁 `null` 兜底、禁静默降级、禁空白态。
  * 阈值 / 系数集中在本对象常量区，函数体内不散落魔法数。
  */
-object ColophonLayout {
+object ColophonLayoutSnapshot {
 
     // ---- 常量区：阈值与系数集中一处，调参只动本区 ----
 
@@ -205,7 +205,7 @@ object ColophonLayout {
             ColophonLine(name, RectCells(x, cursorY, rect.widthCells, rect.heightCells), lineHeight, 1)
         }
 
-        val colophon = ColophonLayout(
+        val colophon = ColophonLayoutSnapshot(
             placement = resolvedPlacement,
             dateLine = dateLine,
             nameLine = nameLine,
@@ -344,7 +344,7 @@ data class ColophonPageFrame(
     val marginCells: Float,
 )
 
-/** 钤印输入（不可变纯数据）：角色决定候选位序；章面内排字归 W71 [SealStampLayout]。 */
+/** 钤印输入（不可变纯数据）：角色决定候选位序；章面内排字归 W71 [SealStampSnapshot]。 */
 data class ColophonSealInput(
     val role: SealRole,
     val edgeCells: Float,
@@ -382,7 +382,7 @@ data class PlacedColophonSeal(
 )
 
 /** 落款整块版式快照（不可变；上层渲染层逐块消费，拿不到内核可变状态）。 */
-data class ColophonLayout(
+data class ColophonLayoutSnapshot(
     val placement: ColophonPlacement,
     val dateLine: ColophonLine?,
     val nameLine: ColophonLine?,
@@ -399,20 +399,20 @@ sealed class ColophonLayoutResult {
 
     /** 正常编排：落款块落位 + 钤印序列避让完成，[seals] 为落位印章（可空列表）。 */
     data class Composed(
-        val colophon: ColophonLayout,
+        val colophon: ColophonLayoutSnapshot,
         val seals: List<PlacedColophonSeal>,
     ) : ColophonLayoutResult()
 
     /** 正文占满整页，落款另起新页；[reason] 写明换页口径，印章序列在新页复用规则落位。 */
     data class Paged(
-        val colophon: ColophonLayout,
+        val colophon: ColophonLayoutSnapshot,
         val reason: PageReason,
         val detail: String = "",
     ) : ColophonLayoutResult()
 
     /** 规则内压到边界：字号越下限、印章与字区冲突无法消解；[colophon] 可为空。 */
     data class Clamped(
-        val colophon: ColophonLayout?,
+        val colophon: ColophonLayoutSnapshot?,
         val reason: ColophonClampReason,
         val detail: String = "",
     ) : ColophonLayoutResult()

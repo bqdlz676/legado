@@ -2,6 +2,8 @@ package io.legado.app.core.compute
 
 import kotlin.math.ceil
 import kotlin.math.floor
+import io.legado.app.core.compute.CaptionSlot
+import io.legado.app.core.compute.PlatePlacement
 
 /**
  * 段 → 行 / 页 / 可视页 装配裁决（LinePageAssembler，纯 JVM 内核，零平台依赖）。

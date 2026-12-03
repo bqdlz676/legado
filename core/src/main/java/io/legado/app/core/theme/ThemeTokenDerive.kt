@@ -3,6 +3,7 @@ package io.legado.app.core.theme
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import io.legado.app.core.theme.ThemeTokenDeriveContract.TokenMode
 
 /**
  * 主题令牌单源派生与对比度自修正契约（功能侧冻结项，纯 JVM 只出 ARGB 数值与对比度，不做绘制）。

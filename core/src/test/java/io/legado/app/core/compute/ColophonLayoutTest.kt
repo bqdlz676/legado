@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [ColophonLayout] 卷末落款与钤印序列编排单测（纯 JVM，只用 org.junit，不引 Android / ui 类型）。
+ * [ColophonLayoutSnapshot] 卷末落款与钤印序列编排单测（纯 JVM，只用 org.junit，不引 Android / ui 类型）。
  *
  * 断言回源生产件 KDoc 口径：正文短居中偏下、正文满另起新页、落款行不长于正文、时间署名两行
  * 行距、名章在下、闲章在上、三枚不重叠、印章不压字、落款空拒绝、满页不许新页拒绝、印章超三枚
@@ -46,7 +46,7 @@ class ColophonLayoutTest {
     )
 
     /** 取 Composed 快照；非 Composed 直接失败（红点：主路径被误判到边界态）。 */
-    private fun composed(result: ColophonLayoutResult): Pair<ColophonLayout, List<PlacedColophonSeal>> {
+    private fun composed(result: ColophonLayoutResult): Pair<ColophonLayoutSnapshot, List<PlacedColophonSeal>> {
         assertTrue("主路径应落 Composed，实得 $result", result is ColophonLayoutResult.Composed)
         val composed = result as ColophonLayoutResult.Composed
         return composed.colophon to composed.seals

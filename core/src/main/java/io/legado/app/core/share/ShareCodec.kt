@@ -1,6 +1,15 @@
 package io.legado.app.core.share
 
 import kotlin.text.Charsets.UTF_8
+import io.legado.app.core.share.ShareCodec.DecodeOutcome.BookIdTooLong
+import io.legado.app.core.share.ShareCodec.DecodeOutcome.ChecksumMismatch
+import io.legado.app.core.share.ShareCodec.DecodeOutcome.EmptyInput
+import io.legado.app.core.share.ShareCodec.DecodeOutcome.ExtraField
+import io.legado.app.core.share.ShareCodec.DecodeOutcome.InvalidChar
+import io.legado.app.core.share.ShareCodec.DecodeOutcome.InvalidField
+import io.legado.app.core.share.ShareCodec.DecodeOutcome.MissingField
+import io.legado.app.core.share.ShareCodec.DecodeOutcome.TokenTooLong
+import io.legado.app.core.share.ShareCodec.DecodeOutcome.VersionTooNew
 
 /**
  * 分享参数编解码（纯 JVM 内核，零平台依赖）。

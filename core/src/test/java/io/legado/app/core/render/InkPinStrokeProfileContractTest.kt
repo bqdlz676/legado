@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [InkStrokeProfile] 决策表回归 pin 测试（纯 JVM，只用 org.junit，不引 Android / androidx / ui 类型）。
+ * [InkStrokeSnapshot] 决策表回归 pin 测试（纯 JVM，只用 org.junit，不引 Android / androidx / ui 类型）。
  *
  * 〔定位〕既有 [InkStrokeProfileTest] 已覆盖起收笔 / 顿笔 / 弯道对称 / 压力速度模型与多数边界；
  * 本件只对既有测试未显式钉住的配置常量字面值、既有未覆盖分支（采样上限非法、压感 / 时间戳

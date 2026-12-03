@@ -2,6 +2,11 @@ package io.legado.app.core.bubble
 
 import kotlin.math.max
 import kotlin.math.min
+import io.legado.app.core.bubble.BubbleAnchorOutcome.BottomSheetDrawer
+import io.legado.app.core.bubble.BubbleAnchorOutcome.PlacedAbove
+import io.legado.app.core.bubble.BubbleAnchorOutcome.PlacedBelow
+import io.legado.app.core.bubble.BubbleAnchorOutcome.PlacedLeft
+import io.legado.app.core.bubble.BubbleAnchorOutcome.PlacedRight
 
 /**
  * 气泡锚点排布与避让裁决纯 JVM 内核（A 段纯新增；core 侧只做几何排布裁决，

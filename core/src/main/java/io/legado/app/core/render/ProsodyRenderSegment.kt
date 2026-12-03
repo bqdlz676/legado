@@ -9,7 +9,7 @@ import io.legado.app.core.compute.RhymeFinal
  * 句读停顿渲染分段内核（纯 JVM、确定性规则；零平台依赖、零绘制）。
  *
  * 〔分工〕W62 断句内核（`ProsodySentenceSplitter`）只出断句点 / 层级 / 对仗对 / 韵脚字
- * 决策数据；W39 笔锋内核（`InkStrokeProfile`）只出笔画形态；本件把断句点折成可渲染分段：
+ * 决策数据；W39 笔锋内核（`InkStrokeSnapshot`）只出笔画形态；本件把断句点折成可渲染分段：
  * 起止字下标、停顿宽度（顿＜读＜句三档）、段首缩进、段末墨色浓度、朗读节拍毫秒区间、
  * 对仗上下句归属、韵脚高亮标记位。Canvas 绘制 / 墨色上色 / 动画 / 朗读发声归后置层另单。
  *

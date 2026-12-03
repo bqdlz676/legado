@@ -3,6 +3,8 @@ package io.legado.app.core.theme
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import io.legado.app.core.theme.ContrastAuditContract.AuditEntry
+import io.legado.app.core.theme.ContrastAuditContract.AuditMode
 
 /**
  * 配色对比度与可读性审计契约（功能侧冻结项，纯 JVM 只出比值 / 等级 / 建议，不做绘制）。

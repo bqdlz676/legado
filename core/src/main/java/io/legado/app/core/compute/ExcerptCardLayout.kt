@@ -20,7 +20,7 @@ import kotlin.math.min
  * 从宽推算。衔接点：行内断点 / 避头尾归 [LineBreakPolicy]；卡面绘制、底纹、墨色、
  * 暖金辉光与 PNG 导出归接线层另单。
  */
-object ExcerptCardLayout {
+object ExcerptCardSnapshot {
 
     // ---- 档位与几何常量（格 / 比例；阈值集中一处，禁散落魔法数） ----
 
@@ -296,7 +296,7 @@ object ExcerptCardLayout {
         scale: Float,
         body: Fit,
         truncated: Boolean,
-    ): ExcerptCardLayout {
+    ): ExcerptCardSnapshot {
         val bodyTop = spec.marginCells
         val bodyRegion = BodyRegion(
             topCells = bodyTop,
@@ -311,7 +311,7 @@ object ExcerptCardLayout {
         val attributionRegion = CardRegion(attributionTop, attributionHeight, attributionLines)
         val signoffTop = attributionTop + attributionHeight + SECTION_GAP_CELLS
         val signoffRegion = CardRegion(signoffTop, SIGNOFF_BAND_HEIGHT_CELLS, signoffLineCount(spec))
-        return ExcerptCardLayout(
+        return ExcerptCardSnapshot(
             ratio = ratio,
             mode = spec.mode,
             cardWidthCells = spec.cardWidthCells,
@@ -424,7 +424,7 @@ data class BodyRegion(
  * @param signoff 落款区几何（固定带高）。
  * @param truncated 是否发生整行截断；`true` 时 [BodyRegion.charsShown] 小于摘录全长。
  */
-data class ExcerptCardLayout(
+data class ExcerptCardSnapshot(
     val ratio: CardRatio,
     val mode: WritingMode,
     val cardWidthCells: Float,
@@ -449,7 +449,7 @@ sealed class ExcerptCardLayoutResult {
      * @param scale 实际字号缩放比（恒为 1.0）。
      */
     data class Laid(
-        val layout: ExcerptCardLayout,
+        val layout: ExcerptCardSnapshot,
         val scale: Float,
     ) : ExcerptCardLayoutResult()
 
@@ -461,7 +461,7 @@ sealed class ExcerptCardLayoutResult {
      * @param reason 缩档成因与涉及档位（中文短句，可直接展示核对）。
      */
     data class Scaled(
-        val layout: ExcerptCardLayout,
+        val layout: ExcerptCardSnapshot,
         val from: Float,
         val to: Float,
         val reason: String,
@@ -474,7 +474,7 @@ sealed class ExcerptCardLayoutResult {
      * @param reason 截断成因与已展示字数（中文短句，含数值与处置方向）。
      */
     data class Clamped(
-        val layout: ExcerptCardLayout,
+        val layout: ExcerptCardSnapshot,
         val reason: String,
     ) : ExcerptCardLayoutResult()
 

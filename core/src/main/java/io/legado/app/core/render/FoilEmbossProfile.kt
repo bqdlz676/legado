@@ -4,6 +4,9 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
+import io.legado.app.core.render.FoilEmbossProfileContract.BaseMaterial
+import io.legado.app.core.render.FoilEmbossProfileContract.LightDirection
+import io.legado.app.core.render.FoilEmbossProfileContract.ReliefForm
 
 /**
  * 封面烫金压印光效内核契约（功能侧冻结项，规则收口在 core，纯 JVM 无绘制）。

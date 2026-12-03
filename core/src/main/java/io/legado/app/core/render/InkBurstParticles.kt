@@ -20,7 +20,7 @@ import kotlin.math.sin
  * 超 [InkBurstParticlesConfig.maxParticles] 时只留上限内粒子，被截粒数如实上报到
  * [InkBurstOutcome.Capped.dropped]，不静默丢弃、不按比例偷缩簇。
  *
- * 〔与 W92 / W120 的分工〕[InkBleedProfile]（W92 墨迹晕染）管笔画落纸后墨在纤维里的静态
+ * 〔与 W92 / W120 的分工〕[InkBleedSnapshot]（W92 墨迹晕染）管笔画落纸后墨在纤维里的静态
  * 渗化剖面（墨量 / 扩散半径 / 毛边 / 湿边带）；本件只管炸开墨点群运动轨迹，不回写晕染剖面、
  * 不派生湿边带。[PaperNoiseTextureContract]（W120 纸面噪声）管底子纤维 / 颗粒平铺噪声场；
  * 本件不出底纹通道、不叠光照材质。

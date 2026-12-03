@@ -1,13 +1,13 @@
 package io.legado.app.core.quote
 
 import io.legado.app.core.quote.QuoteExcerptLineState.DEFAULT_MAX_CHARS_PER_LINE
-import io.legado.app.core.quote.QuoteExcerptLineState.Fitted
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.Fitted
 import io.legado.app.core.quote.QuoteExcerptLineState.MAX_VISIBLE_LINES
 import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome
-import io.legado.app.core.quote.QuoteExcerptLineState.RejectedCharCapNonPositive
-import io.legado.app.core.quote.QuoteExcerptLineState.RejectedEllipsisConflict
-import io.legado.app.core.quote.QuoteExcerptLineState.RejectedEmptyLines
-import io.legado.app.core.quote.QuoteExcerptLineState.RejectedLineCapOutOfRange
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedCharCapNonPositive
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedEllipsisConflict
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedEmptyLines
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedLineCapOutOfRange
 import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedVisibleLinesNonPositive
 
 /**

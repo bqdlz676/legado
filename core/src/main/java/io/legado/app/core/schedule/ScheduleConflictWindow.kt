@@ -1,5 +1,8 @@
 package io.legado.app.core.schedule
 
+import io.legado.app.core.schedule.ScheduleConflictWindowContract.ConflictWindowOutcome
+import io.legado.app.core.schedule.ScheduleConflictWindowContract.ReminderTier
+import io.legado.app.core.schedule.ScheduleConflictWindowContract.ScheduleItem
 /**
  * 日程冲突检测与提醒时机判定（纯 JVM 内核，功能侧冻结项）。
  *

@@ -1,5 +1,7 @@
 package io.legado.app.core.lock
 
+import io.legado.app.core.lock.LockTimeoutArbiterContract.ArbiterInput
+import io.legado.app.core.lock.LockTimeoutArbiterContract.ArbiterResult
 /**
  * 隐私锁「超时重锁与手势豁免裁决」纯 JVM 内核件（功能侧冻结项）。
  *

@@ -8,7 +8,7 @@ package io.legado.app.core.ink
  * 不读系统时钟、不接平台随机源，选中后的高亮、移动、删除由上层接线另单。
  *
  * 〔分工划界〕图层归属 / 显隐归 [InkLayerMachine]（图层模型域），单笔画起收笔锋剖面归 render 侧
- * `InkStrokeProfile`，撤销 / 重做栈归 [UndoStackMachine]；本件只管「选框与笔迹包围盒是否命中、
+ * `InkStrokeSnapshot`，撤销 / 重做栈归 [UndoStackMachine]；本件只管「选框与笔迹包围盒是否命中、
  * 命中哪些键、按哪套策略计数」，不持有图层、不持有撤销栈、不改写任何一笔的轨迹。
  *
  * 〔纯 JVM 口径〕不可变数据 + sealed 封闭分支；框选退化、笔画集为空、坐标越界、点数为零、

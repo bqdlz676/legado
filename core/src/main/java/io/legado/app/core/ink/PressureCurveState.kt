@@ -9,7 +9,7 @@ package io.legado.app.core.ink
  *
  * 〔分工划界〕轨迹采样与速度反比笔宽归 [InkStrokeSampler]（管采样准入与速度项）；
  * 几何抽稀与骨架归 [StrokeSmoother]；一笔剖面（起收笔锋、顿笔加粗、抖动）归 render 侧
- * `InkStrokeProfile`。本件只承担「压感项 → 曲线档 → 笔宽」的纯函数映射与钳制留痕，
+ * `InkStrokeSnapshot`。本件只承担「压感项 → 曲线档 → 笔宽」的纯函数映射与钳制留痕，
  * 速度口径与几何口径互不污染。
  *
  * 〔纯 JVM 口径〕不可变数据 + sealed 封闭分支；压感越界、非有限值、宽档倒挂、零宽、曲线参数非法

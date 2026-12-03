@@ -22,7 +22,7 @@ import kotlin.math.min
  * 正常推演 → [InkStrokeProfileResult.Sampled]。确定性：抖动由种子驱动 xorshift 序列派生，
  * 同种子逐点复现。
  */
-object InkStrokeProfile {
+object InkStrokeSnapshot {
 
     /** 推演一笔剖面；输入不可变，输出逐点位置 / 法向 / 宽度 + 分段折线只读快照。
      * @param points 路径采样点序列；压感与时间戳可逐点缺省（null 走对应兜底模型）。
@@ -92,7 +92,7 @@ object InkStrokeProfile {
         totalLength: Double,
         seed: Long,
         config: InkStrokeProfileConfig,
-    ): InkStrokeProfile {
+    ): InkStrokeSnapshot {
         val n = points.size
         val lengths = segmentLengths(points, config.zeroLengthEps)
         val cumArc = cumulativeArc(lengths, totalLength)
@@ -139,7 +139,7 @@ object InkStrokeProfile {
         for (i in 0 until n - 1) {
             segments.add(StrokeProfileSegment(startIndex = i, endIndex = i + 1, length = lengths[i]))
         }
-        return InkStrokeProfile(points = profilePoints, segments = segments, totalLength = totalLength)
+        return InkStrokeSnapshot(points = profilePoints, segments = segments, totalLength = totalLength)
     }
 
     /** 逐段长度；零长度段记 0，总长度判定在上游统一做，段内不静默合并重合点。 */
@@ -382,7 +382,7 @@ data class StrokeProfileSegment(
 )
 
 /** 一笔推演完成后的只读剖面：逐点快照 + 分段折线 + 总弧长；上层拿不到内核可变状态。 */
-data class InkStrokeProfile(
+data class InkStrokeSnapshot(
     val points: List<StrokeProfilePoint>,
     val segments: List<StrokeProfileSegment>,
     val totalLength: Double,
@@ -435,11 +435,11 @@ data class InkStrokeProfileConfig(
 sealed class InkStrokeProfileResult {
 
     /** 正常推演：采样数未超上限，附只读剖面。 */
-    data class Sampled(val profile: InkStrokeProfile) : InkStrokeProfileResult()
+    data class Sampled(val profile: InkStrokeSnapshot) : InkStrokeProfileResult()
 
     /** 采样过密已抽稀：附抽稀后剖面，reason 说明策略，原始 / 保留点数如实上报。 */
     data class Smoothed(
-        val profile: InkStrokeProfile,
+        val profile: InkStrokeSnapshot,
         val reason: SmoothReason,
         val originalCount: Int,
         val keptCount: Int,

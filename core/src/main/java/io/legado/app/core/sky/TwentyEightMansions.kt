@@ -1,5 +1,6 @@
 package io.legado.app.core.sky
 
+import io.legado.app.core.sky.TwentyEightMansionsContract.MansionResult
 /**
  * 二十八宿环带定位内核（纯 JVM 纯函数：不读时钟、不联网、不引日期库、不做历法换算）。
  *

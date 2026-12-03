@@ -1,6 +1,8 @@
 package io.legado.app.core.anomaly
 
 import kotlin.math.abs
+import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.WitnessRequest
+import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.WitnessResult
 
 /**
  * 天文学异象「成立判定与强度裁决」纯 JVM 内核（W255，天象异象演化链第三层）。

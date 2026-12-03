@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [SealStampLayout] 印章与封泥版式决策内核单测（纯 JVM，只用 org.junit，不引 Android / ui 类型）。
+ * [SealStampSnapshot] 印章与封泥版式决策内核单测（纯 JVM，只用 org.junit，不引 Android / ui 类型）。
  *
  * 断言回源生产件 KDoc 口径：二字横排右先、三字回文序、四字田字序、圆形内切方近似、朱文 /
  * 白文墨量高低、做旧侵蚀与崩边、骑缝左右镜像对称、题签避让清退、印文空、字数越界、章面 0、
@@ -38,7 +38,7 @@ class SealStampLayoutTest {
     )
 
     /** 取 Laid 快照；非 Laid 直接失败（红点：主路径被误判到边界态）。 */
-    private fun laidStamp(result: SealStampLayoutResult): SealStampLayout {
+    private fun laidStamp(result: SealStampLayoutResult): SealStampSnapshot {
         assertTrue("主路径应落 Laid，实得 $result", result is SealStampLayoutResult.Laid)
         return (result as SealStampLayoutResult.Laid).stamp
     }

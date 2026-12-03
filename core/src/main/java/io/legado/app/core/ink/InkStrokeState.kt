@@ -8,7 +8,7 @@ package io.legado.app.core.ink
  * 不碰 `Canvas`、不建 `Path`、不读时钟、不接平台随机源，着色与路径绘制接线另单。
  *
  * 〔分工划界〕几何 RDP 抽稀与贝塞尔骨架归 [StrokeSmoother]（只取坐标压感、不读时间戳）；
- * 单笔画形态剖面（起收笔锋、转折顿笔、抖动）归 render 侧 `InkStrokeProfile`；本件只承担
+ * 单笔画形态剖面（起收笔锋、转折顿笔、抖动）归 render 侧 `InkStrokeSnapshot`；本件只承担
  * 逐触点的准入判定、双阈值抽稀、速度派生笔宽与状态收敛，两套时间 / 几何口径互不污染。
  *
  * 〔纯 JVM 口径〕不可变数据 + sealed 封闭分支；时间倒退、非有限值、压感越界、超点数、抬笔后追加

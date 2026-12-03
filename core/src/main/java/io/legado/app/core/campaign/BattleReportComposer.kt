@@ -1,5 +1,8 @@
 package io.legado.app.core.campaign
 
+import io.legado.app.core.campaign.BattleReportComposerContract.ComposerResult
+import io.legado.app.core.campaign.BattleReportComposerContract.ReportRequest
+import io.legado.app.core.campaign.BattleReportComposerContract.ReportSlot
 /**
  * 战役沙盘 · 战报文案模板装配内核（纯 JVM，功能侧冻结项）。
  *

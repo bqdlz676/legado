@@ -1,6 +1,9 @@
 package io.legado.app.core.lock
 
 import kotlin.math.floor
+import io.legado.app.core.lock.ScreenTimeoutPolicyContract.Contract.TimeoutConfig
+import io.legado.app.core.lock.ScreenTimeoutPolicyContract.ScreenTimeoutOutcome
+import io.legado.app.core.lock.ScreenTimeoutPolicyContract.TimeoutInput
 
 /**
  * 阅读锁屏超时调度（纯 JVM 内核，功能侧冻结项）。

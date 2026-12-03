@@ -26,7 +26,7 @@ class InkBleedProfileTest {
     )
 
     /** 取正常晕开剖面；非 Bled 态直接让类型转换抛错，测试即失败，不做假兜底。 */
-    private fun bledProfile(result: InkBleedResult): InkBleedProfile =
+    private fun bledProfile(result: InkBleedResult): InkBleedSnapshot =
         (result as InkBleedResult.Bled).profile
 
     @Test
@@ -108,7 +108,7 @@ class InkBleedProfileTest {
             speed = 1.0,
             config = InkBleedProfileConfig(roughness = 0.9),
         ))
-        fun maxBurr(p: InkBleedProfile): Double =
+        fun maxBurr(p: InkBleedSnapshot): Double =
             p.jitterPoints.maxOf { abs(it.radialRatio) }
         assertTrue(maxBurr(coarse) > maxBurr(smooth))
     }

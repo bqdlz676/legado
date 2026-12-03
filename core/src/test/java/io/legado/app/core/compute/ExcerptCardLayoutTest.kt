@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [ExcerptCardLayout] 摘录分享卡三段排版与档位缩放疗单测（纯 JVM，只用 org.junit，
+ * [ExcerptCardSnapshot] 摘录分享卡三段排版与档位缩放疗单测（纯 JVM，只用 org.junit，
  * 不引 Android / ui 类型）。
  *
  * 断言回源生产件 KDoc 口径：三档比例正排、双栏 / 单栏、缩字号档、下限整行截断、
