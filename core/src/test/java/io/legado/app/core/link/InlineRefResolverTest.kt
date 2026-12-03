@@ -6,7 +6,7 @@ import io.legado.app.core.link.InlineRefResolver.InlineReference
 import io.legado.app.core.link.InlineRefResolver.KnownChapter
 import io.legado.app.core.link.InlineRefResolver.RefVerdict.Ok
 import io.legado.app.core.link.InlineRefResolver.RefVerdict.Overloaded
-import io.legado.app.core.link.InlineRefResolver.PARENTHESIS_POINTER
+import io.legado.app.core.link.InlineRefResolver.RefForm.PARENTHESIS_POINTER
 import io.legado.app.core.link.InlineRefResolver.RefVerdict
 import io.legado.app.core.link.InlineRefResolver.RefForm.NOTE_MARK
 import io.legado.app.core.link.InlineRefResolver.RefForm.VOLUME_POINTER

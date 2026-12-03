@@ -45,7 +45,7 @@ class ReadingProgressArbiterTest {
     @Test
     fun `空书落不可受理`() {
         val outcome = ReadingProgressArbiter.arbitrate(
-            emptyList(), pos(0, 0), ProgressCaliber.WITH_PUNCT,
+            emptyList<ChapterCount?>(), pos(0, 0), ProgressCaliber.WITH_PUNCT,
         )
         assertTrue(outcome is ArbiterOutcome.Unacceptable)
     }
@@ -182,15 +182,15 @@ class ReadingProgressArbiterTest {
     @Test
     fun `口径切换换算含标点侧给剔除后与按页等价比`() {
         val r = ready(arbiter(standardCounts(), 1, 100, ProgressCaliber.WITH_PUNCT))
-        assertEquals(50.0, r.otherCaliberPercents[ProgressCaliber.STRIPPED], DELTA)
-        assertEquals(58.33, r.otherCaliberPercents[ProgressCaliber.BY_PAGE], DELTA)
+        assertEquals(50.0, r.otherCaliberPercents[ProgressCaliber.STRIPPED]!!, DELTA)
+        assertEquals(58.33, r.otherCaliberPercents[ProgressCaliber.BY_PAGE]!!, DELTA)
     }
 
     @Test
     fun `口径切到不含标点侧换算回含标点与按页`() {
         val r = ready(arbiter(standardCounts(), 1, 80, ProgressCaliber.STRIPPED))
-        assertEquals(50.0, r.otherCaliberPercents[ProgressCaliber.WITH_PUNCT], DELTA)
-        assertEquals(58.33, r.otherCaliberPercents[ProgressCaliber.BY_PAGE], DELTA)
+        assertEquals(50.0, r.otherCaliberPercents[ProgressCaliber.WITH_PUNCT]!!, DELTA)
+        assertEquals(58.33, r.otherCaliberPercents[ProgressCaliber.BY_PAGE]!!, DELTA)
     }
 
     @Test

@@ -154,10 +154,10 @@ class ConstellationLinePlannerTest {
             screen = mapOf("a" to ScreenPoint(120.0, 240.0), "b" to ScreenPoint(130.0, 245.0)),
         ))
         val seg = planned.segments.first()
-        assertEquals(120.0, seg.from.screenX.toDouble(), 1e-9)
-        assertEquals(240.0, seg.from.screenY.toDouble(), 1e-9)
-        assertEquals(130.0, seg.to.screenX.toDouble(), 1e-9)
-        assertEquals(245.0, seg.to.screenY.toDouble(), 1e-9)
+        assertEquals(120.0, seg.from.screenX!!.toDouble(), 1e-9)
+        assertEquals(240.0, seg.from.screenY!!.toDouble(), 1e-9)
+        assertEquals(130.0, seg.to.screenX!!.toDouble(), 1e-9)
+        assertEquals(245.0, seg.to.screenY!!.toDouble(), 1e-9)
     }
 
     // ─────────────────────────── 边界与异常 ───────────────────────────

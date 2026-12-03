@@ -179,7 +179,7 @@ class LanguageFallbackResolverTest {
         val second = resolver.resolve("zh-Hant-TW", supported = setOf("zh"))
         assertEquals(stateName(first), stateName(second))
         assertEquals(asParent(first).parentCanonical, asParent(second).parentCanonical)
-        assertEquals(first.events, second.events)
+        assertEquals(asParent(first).events, asParent(second).events)
     }
 
     @Test
@@ -229,7 +229,7 @@ class LanguageFallbackResolverTest {
     fun `重复解析事件轨迹逐条可回查`() {
         // 红点：事件轨迹为空或漏 TagAccepted / DroppedSubtag，事件名清单断言红。
         val result = resolver.resolve("zh-Hant-TW", supported = setOf("zh"))
-        val eventNames = result.events.map { it::class.simpleName }
+        val eventNames = asParent(result).events.map { it::class.simpleName }
         assertTrue(eventNames.contains("TagAccepted"))
         assertTrue(eventNames.contains("DroppedSubtag"))
         assertTrue(eventNames.contains("MatchedParent"))
@@ -278,7 +278,7 @@ class LanguageFallbackResolverTest {
     fun `拒绝事件末位留痕 不静默吞异常`() {
         // 红点：非法分支未补 Rejected 事件，事件名清单断言红。
         val result = resolver.resolve("zh Hant")
-        assertTrue(result.events.map { it::class.simpleName }.contains("Rejected"))
-        assertTrue(result.events.last() is FallbackEvent.Rejected)
+        assertTrue(asUnparseable(result).events.map { it::class.simpleName }.contains("Rejected"))
+        assertTrue(asUnparseable(result).events.last() is FallbackEvent.Rejected)
     }
 }

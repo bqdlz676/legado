@@ -6,7 +6,7 @@ import io.legado.app.core.host.card.CardModelNormalizeContract.NormalizeResult.N
 import io.legado.app.core.host.card.CardModelNormalizeContract.NormalizeResult
 import io.legado.app.core.host.card.CardModelNormalizeContract.RawCard
 import io.legado.app.core.host.card.CardModelNormalizeContract.RawField
-import io.legado.app.core.host.card.CardModelNormalizeContract.Rejected
+import io.legado.app.core.host.card.CardModelNormalizeContract.NormalizeResult.Rejected
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -223,8 +223,18 @@ class QuoteShareComposerTest {
             val second = compose(body = body, source = source, attribution = attribution)
             assertEquals(first::class, second::class)
             if (first !is Rejected) {
-                assertTrue("样本 $it 越界: ${first.actualLength}", first.actualLength <= SHARE_DEFAULT_TOTAL_CHARS)
-                assertEquals(first.actualLength, first.text.length)
+                val actualLength = when (first) {
+                    is Assembled -> first.actualLength
+                    is Degraded -> first.actualLength
+                    is Rejected -> 0
+                }
+                val text = when (first) {
+                    is Assembled -> first.text
+                    is Degraded -> first.text
+                    is Rejected -> ""
+                }
+                assertTrue("样本 $it 越界: $actualLength", actualLength <= SHARE_DEFAULT_TOTAL_CHARS)
+                assertEquals(actualLength, text.length)
                 when (first) {
                     is Assembled -> assertEquals((second as Assembled).text, first.text)
                     is Degraded -> assertEquals((second as Degraded).omittedSegments, first.omittedSegments)

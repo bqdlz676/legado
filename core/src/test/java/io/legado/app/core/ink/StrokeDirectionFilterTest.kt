@@ -320,7 +320,7 @@ class StrokeDirectionFilterTest {
         val retainedX = filtered.points.map { it.x }
         var cursor = 0
         retainedX.forEach { x ->
-            cursor = inputX.indexOf(x, cursor)
+            cursor = inputX.subList(cursor, inputX.size).indexOf(x).let { if (it < 0) -1 else it + cursor }
             assertTrue("保留点须按输入顺序出现", cursor >= 0)
             cursor += 1
         }

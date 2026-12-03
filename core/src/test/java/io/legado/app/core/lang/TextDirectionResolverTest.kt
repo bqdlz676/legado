@@ -155,7 +155,7 @@ class TextDirectionResolverTest {
         val second = resolver.resolve("مرحبا hello", previous = TextDirection.LTR)
         assertEquals(stateName(first), stateName(second))
         assertEquals(asDetermined(first).direction, asDetermined(second).direction)
-        assertEquals(first.events, second.events)
+        assertEquals(asDetermined(first).events, asDetermined(second).events)
     }
 
     @Test
@@ -225,16 +225,16 @@ class TextDirectionResolverTest {
     fun `拒绝事件末位留痕 不静默吞异常`() {
         // 红点：拒绝分支未补 Rejected 事件，或事件不在末位，事件名 / 末位断言红。
         val result = resolver.resolve("   ")
-        val eventNames = result.events.map { it::class.simpleName }
+        val eventNames = asRejected(result).events.map { it::class.simpleName }
         assertTrue(eventNames.contains("Rejected"))
-        assertTrue(result.events.last() is DirectionEvent.Rejected)
+        assertTrue(asRejected(result).events.last() is DirectionEvent.Rejected)
     }
 
     @Test
     fun `中性继承事件携带上文与有效方向`() {
         // 红点：继承事件漏带上文或缺省标记，事件字段断言红。
         val result = resolver.resolve("...", previous = TextDirection.RTL)
-        val event = result.events.last() as DirectionEvent.Inherited
+        val event = asNeutral(result).events.last() as DirectionEvent.Inherited
         assertEquals(TextDirection.RTL, event.previous)
         assertEquals(TextDirection.RTL, event.effective)
         assertTrue(event.inherited)
@@ -244,7 +244,7 @@ class TextDirectionResolverTest {
     fun `无上文中性继承事件标 inherited 为 false`() {
         // 红点：缺省兜底事件把 inherited 标成 true，事件字段断言红。
         val result = resolver.resolve("...")
-        val event = result.events.last() as DirectionEvent.Inherited
+        val event = asNeutral(result).events.last() as DirectionEvent.Inherited
         assertNull(event.previous)
         assertEquals(TextDirection.LTR, event.effective)
         assertFalse(event.inherited)

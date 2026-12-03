@@ -254,10 +254,12 @@ class ImportChunkPlannerTest {
         // 红点：重映射把部分覆盖旧块误计完成，或未留痕；映射集 / notes 断言会红。
         val plan = planOf(
             ImportChunkPlanner.plan(
-                total = 100,
-                chunkSize = 25,
-                completed = setOf(0),
-                previousChunkSize = 50,
+                request(
+                    total = 100,
+                    chunkSize = 25,
+                    completed = setOf(0),
+                    previousChunkSize = 50,
+                ),
             ),
         )
         assertTrue(plan.layoutChanged)

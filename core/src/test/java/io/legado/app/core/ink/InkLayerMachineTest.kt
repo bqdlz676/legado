@@ -219,8 +219,8 @@ class InkLayerMachineTest {
      */
     @Test
     fun sameInputIsIdempotent() {
-        val first = InkLayerMachine.apply(stack("A", "B"), InkLayerEvent.MoveUp("B"))
-        val second = InkLayerMachine.apply(stack("A", "B"), InkLayerEvent.MoveUp("B"))
+        val first = requireReordered(InkLayerMachine.apply(stack("A", "B"), InkLayerEvent.MoveUp("B")))
+        val second = requireReordered(InkLayerMachine.apply(stack("A", "B"), InkLayerEvent.MoveUp("B")))
         assertEquals("同输入两次裁决应一致", first.entries, second.entries)
     }
 
@@ -270,8 +270,8 @@ class InkLayerMachineTest {
     @Test
     fun outputOrderIsDeterministic() {
         val event = InkLayerEvent.MoveToRank("B", 0)
-        val left = InkLayerMachine.apply(stack("A", "B"), event)
-        val right = InkLayerMachine.apply(stack("A", "B"), event)
+        val left = requireReordered(InkLayerMachine.apply(stack("A", "B"), event))
+        val right = requireReordered(InkLayerMachine.apply(stack("A", "B"), event))
         assertEquals(ids(left.entries), ids(right.entries))
         left.entries.forEachIndexed { i, entry ->
             assertEquals("次序下标应与列表位一致", i, entry.order)

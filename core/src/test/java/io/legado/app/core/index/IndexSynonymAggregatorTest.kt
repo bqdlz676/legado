@@ -191,7 +191,7 @@ class IndexSynonymAggregatorTest {
     @Test
     fun `纯空白别名_剔除后落单写法并逐条留痕`() {
         val result = singleOf(aggregate("诸葛亮", "诸葛亮", listOf("", "  ", "\t")))
-        assertEquals(0, result.aliases.size)
+        assertEquals("诸葛亮", result.preferred)
         val blankEvents = result.events.filterIsInstance<IndexSynonymState.SynonymEvent.AliasBlank>()
         assertEquals(3, blankEvents.size)
     }
