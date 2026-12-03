@@ -48,9 +48,11 @@ STALE_DAYS = 14
 # 每条注明预留理由，便于后续裁撤时逐条核对。
 RESERVED_REGISTRY_ONLY = {
     "dict": "R4 字典回填流水线自有五列格式，源表在流水线内",
-    "allusion": "铁律前遗留典故由 allusion.txt 待考行登记，不走源表",
+    "allusion": "铁律前遗留典故由 allusion.txt 待考行登记，不走源表；另含人工交叉回填积压",
     "books": "公版原文预留空表头，当前无未解条目",
-    "water": "水系预留空表头，待 map/water 流水线追加",
+    # 党史规格 1921—2021 百年时间轴缺口年台账：条目由规格年差分析逐 年 登记，
+    # 被补对象是 events.json 主表本身，没有独立的 *_unresolved.tsv 源表，故预留对账豁免。
+    "cpc": "党史规格 1921—2021 时间轴缺口年台账；缺口由规格年差分析登记，无独立 *_unresolved.tsv 源表",
 }
 
 # 回填在飞流水线独占的数据文件：其待考行由对应流水线台账跟踪，不计裸待考 FAIL。
@@ -71,11 +73,15 @@ def domain_for(rel: str) -> str:
     if head == "map":
         if len(parts) > 1 and parts[1] == "water":
             return "water"
+        if len(parts) > 1 and parts[1] == "world":
+            return "world"
         return "place"
     if head == "entity":
         return "entity"
     if head == "astro":
         return "astro"
+    if head == "reading":
+        return "reading"
     if head == "topics":
         if len(parts) > 1 and parts[1] == "cpc":
             return "campaign"
@@ -119,7 +125,7 @@ def find_orphan_domains(registry: dict[str, dict[str, dict]],
     notes: list[str] = []
     orphans: list[str] = []
     source_domains = {d for d, rows in derived.items() if rows}
-    # 台账侧只认有行的域；空表头预留域不在此列（books/water 由预留清单豁免）。
+    # 台账侧只认有行的域；空表头预留域不在此列（books 由预留清单豁免）。
     registry_domains = {d for d, rows in registry.items() if rows}
     for dom in sorted(source_domains - registry_domains):
         orphans.append(dom)
@@ -146,7 +152,7 @@ def check_cross_table(registry: dict[str, dict[str, dict]],
             if old_subj and new_subj and old_subj != new_subj:
                 problems.append(f"{dom}/{id_}：对象名不一致（台账「{old_subj}」/ 源表「{new_subj}」）")
         if dom in RESERVED_REGISTRY_ONLY:
-            continue  # 预留域（dict/allusion/books/water）不做销账对账
+            continue  # 预留域（dict/allusion/books）不做销账对账
         for id_ in old:
             if id_ not in new:
                 problems.append(f"{dom}/{id_}：台账有行，源表已无（待销账）")

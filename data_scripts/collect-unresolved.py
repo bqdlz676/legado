@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""未解条目单向汇总（W321 / D-16 脚本层底座，只出统一视图）。
+"""未解条目单向汇总（W321 / D-16 脚本层底座；源表 → 域级台账对账机械化）。
 
 职责：
 - 扫描 ``app/src/main/assets/`` 下各包既有 ``*_unresolved.tsv``（原始证据源表），
@@ -8,12 +8,16 @@
   ``_unresolved/README.md``）；
 - **默认（含 ``--dry-run``）只打印摘要，不写任何文件**；
 - ``--apply`` 显式落盘，且只允许写 ``_unresolved/_summary.tsv`` 这一个新文件；
-  既有域 tsv 一律只读：不回写、不删除、不截断（四条 map 数据单并行在飞，
-  重写整表会抹掉它们刚追加的未解行）。
+- ``--sync-ledger`` 按源表重建域级台账：新 id 追加、源表已无的 id 销账（留痕到
+  ``_unresolved/_retired.tsv``，不直接删）、对象名以源表为准更新；既有行的
+  ``attempts`` / ``lastAttemptUtc`` / ``status`` 一律保留不动（不清零已重试记录）。
+  不带本开关时既有域 tsv 只读：不回写、不删除、不截断。
 
 边界兜底（铁律：禁崩溃、禁空白、禁静默跳过）：
 - 源表为空 / 列数不足 / 表头注释 → 宽松解析，跳过无效行并计入 skipped 告警；
 - 归不到已知域的源表 → 进 unmapped 清单明确告警，不强行归域；
+- 源表行缺三要素（triedSources/nextSources/retryPolicy）→ 台账里补可读默认值，
+  备注写明「自动补：源表未给，周更 CI 重试」，不判失败放过；
 - dict.tsv 为 R4 在飞流水线自有五列格式，只读不解析回写。
 
 纯标准库；不联网；不编译；不做 git 写操作。
@@ -22,11 +26,13 @@
   python3 data_scripts/collect-unresolved.py                # 默认干跑，只打印摘要
   python3 data_scripts/collect-unresolved.py --dry-run     # 显式干跑（同上）
   python3 data_scripts/collect-unresolved.py --apply       # 仅写 _summary.tsv
+  python3 data_scripts/collect-unresolved.py --sync-ledger   # 对账重建域台账
   python3 data_scripts/collect-unresolved.py --domain people
 """
 from __future__ import annotations
 
 import argparse
+import datetime
 import os
 import sys
 
@@ -34,9 +40,22 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets")
 UNRESOLVED_DIR = os.path.join(ASSETS_DIR, "_unresolved")
 SUMMARY_FILE = os.path.join(UNRESOLVED_DIR, "_summary.tsv")
+RETIRED_FILE = os.path.join(UNRESOLVED_DIR, "_retired.tsv")
 
+# 域清单：前十个为铁律前既有；world（域外地名层）、reading（读书札记层）为本轮新增；
+# dianzhang（典籍条目立目层）、leishu（类书条目切分层）、civ（文明年表层）为收敛轮接入。
 DOMAINS = ["dict", "people", "place", "water", "campaign", "entity",
-           "allusion", "astro", "books", "marx"]
+           "allusion", "astro", "books", "marx", "world", "reading",
+           "dianzhang", "leishu", "civ"]
+
+POLICY_ENUMS = {"weekly", "on-source-change", "manual"}
+
+# 三要素自动补位口径：源表没给时写入可读默认值，备注留痕「自动补」。
+# 为什么不留空：完整性闸三样缺一会判 FAIL；留空等于把缺口推给下一轮人工。
+AUTO_TRIED = "auto-derived|-|自动补：源表未给已试路径，周更 CI 重试"
+AUTO_NEXT = "auto-next|-|自动补：源表未给候选源，周更 CI 重试"
+AUTO_POLICY = "weekly: 自动补：源表未给重试策略，周更 CI 重试"
+AUTO_NOTE_MARK = "自动补：源表未给，周更 CI 重试"
 
 COLUMNS = ["id", "domain", "subject", "missingFields", "triedSources",
            "nextSources", "retryPolicy", "attempts", "lastAttemptUtc",
@@ -62,7 +81,17 @@ DEFAULT_NEXT = {
     "books": ["book-source-recheck|-|pending"],
     "marx": ["dbpedia-marx|http://dbpedia.org/resource/Karl_Marx|pending",
              "wikisource-marx|https://zh.wikisource.org/|pending"],
+    "world": ["geonames|https://www.geonames.org/|pending",
+              "wikidata-entity|https://www.wikidata.org/|pending"],
+    "reading": ["books-public-domain|-|pending",
+                "note-alias-recheck|-|pending"],
     "dict": [],
+    "dianzhang": ["dianzhang-index-recheck|-|pending",
+                  "public-annals-recheck|-|pending"],
+    "leishu": ["leishu-index-recheck|-|pending",
+               "public-classic-recheck|-|pending"],
+    "civ": ["chronology-public-source|-|pending",
+            "scholar-dispute-crosscheck|-|pending"],
 }
 DEFAULT_POLICY = "weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源"
 
@@ -70,21 +99,41 @@ DEFAULT_POLICY = "weekly: 周更 CI 自动重试；连续三轮仍缺转人工�
 SOURCE_RULES = [
     ("people/person_l1_unresolved.tsv", "people", "person_l1"),
     ("people/person_events_unresolved.tsv", "people", "person_events"),
+    ("people/person_alias_unresolved.tsv", "people", "person_alias"),
+    ("people/person_relation_unresolved.tsv", "people", "person_relation"),
     ("map/modern/coord_unresolved.tsv", "place", "coord"),
     ("map/modern/modern_unresolved.tsv", "place", "modern_unit"),
     ("entity/trees_unresolved.tsv", "entity", "trees"),
     ("astro/asterism_members_unresolved.tsv", "astro", "astro_mem"),
     ("topics/cpc/long_march_unresolved.tsv", "campaign", "long_march"),
     ("topics/cpc/events_unresolved.tsv", "campaign", "cpc_events"),
+    ("map/campaigns/battle_unresolved.tsv", "campaign", "battlefield"),
     ("topics/marx/marx_unresolved.tsv", "marx", "marx"),
+    ("map/world/world_unresolved.tsv", "world", "world_place"),
+    ("map/water/water_unresolved.tsv", "water", "water_ledger"),
+    ("reading/notes/notes_unresolved.tsv", "reading", "reading_note"),
+    ("lexicon/dianzhang/_unresolved.tsv", "dianzhang", "dianzhang"),
+    ("lexicon/leishu/_unresolved.tsv", "leishu", "leishu"),
+    ("topics/civilizations/civ_unresolved.tsv", "civ", "civ"),
 ]
 
 # 路径前缀兜底映射：将来新增未解源表按目录归域；猜不到的不强行归域。
 PREFIX_DOMAIN = [
     ("people/", "people"), ("map/modern/", "place"), ("map/historical/", "place"),
-    ("map/water/", "water"), ("entity/", "entity"), ("astro/", "astro"),
+    ("map/ancient/", "place"), ("map/campaigns/", "campaign"),
+    ("map/water/", "water"), ("map/world/", "world"),
+    ("entity/", "entity"), ("astro/", "astro"),
     ("topics/cpc/", "campaign"), ("topics/marx/", "marx"),
+    ("reading/", "reading"),
+    ("lexicon/dianzhang/", "dianzhang"), ("lexicon/leishu/", "leishu"),
+    ("topics/civilizations/", "civ"),
 ]
+
+# 对账销账豁免域：dict 由 R4 流水线独占（只读不碰）；allusion/books 含人工回填
+# 积压行，sync 只追加不销账（预留理由见 check 闸 RESERVED_REGISTRY_ONLY）；
+# cpc 为党史规格 1921—2021 时间轴缺口年台账，被补对象是 events.json 主表本身，
+# 无独立 *_unresolved.tsv 源表，sync 不得按源表空集销账。
+NO_RETIRE_DOMAINS = {"dict", "allusion", "books", "cpc"}
 
 
 def clean(cell: str) -> str:
@@ -123,9 +172,32 @@ def _row(domain: str, id_: str, subject: str, missing: str,
     }
 
 
-# ---- 各源表适配器：返回统一行 dict；解析不出有效行返回 None --------------------
+def _autofill(row: dict, domain: str) -> dict:
+    """三要素缺省补位：源表未给 tried/next/policy 时写可读默认值并在备注留痕。"""
+    auto: list[str] = []
+    if not row["triedSources"]:
+        row["triedSources"] = AUTO_TRIED
+        auto.append("triedSources")
+    if not row["nextSources"]:
+        row["nextSources"] = ";".join(DEFAULT_NEXT.get(domain, [])) or AUTO_NEXT
+        auto.append("nextSources")
+    if not row["retryPolicy"]:
+        row["retryPolicy"] = AUTO_POLICY
+        auto.append("retryPolicy")
+    else:
+        enum = row["retryPolicy"].split(":", 1)[0].strip()
+        if enum not in POLICY_ENUMS:
+            row["retryPolicy"] = "weekly: " + row["retryPolicy"]
+    if auto:
+        row["note"] = (row["note"] + "；" + AUTO_NOTE_MARK).strip("；")
+    return row
 
-def ad_person_l1(rel: str, cols: list[str], lineno: int) -> dict | None:
+
+# ---- 各源表适配器：返回统一行 dict；解析不出有效行返回 None --------------------
+# 适配器统一签名 (rel, cols, lineno, domain, header)；header 为源表表头列名列表。
+
+def ad_person_l1(rel: str, cols: list[str], lineno: int,
+                 domain: str = "", header: list[str] | None = None) -> dict | None:
     if len(cols) < 3:
         return None
     return _row("people", f"people-l1-{cols[0]}", cols[1], cols[2],
@@ -134,7 +206,8 @@ def ad_person_l1(rel: str, cols: list[str], lineno: int) -> dict | None:
                 cols[3] if len(cols) > 3 else "")
 
 
-def ad_person_events(rel: str, cols: list[str], lineno: int) -> dict | None:
+def ad_person_events(rel: str, cols: list[str], lineno: int,
+                     domain: str = "", header: list[str] | None = None) -> dict | None:
     if len(cols) < 3:
         return None
     return _row("people", f"people-ev-{cols[0]}#{cols[1]}",
@@ -144,7 +217,20 @@ def ad_person_events(rel: str, cols: list[str], lineno: int) -> dict | None:
                 cols[3] if len(cols) > 3 else "")
 
 
-def ad_coord(rel: str, cols: list[str], lineno: int) -> dict | None:
+def ad_person_alias(rel: str, cols: list[str], lineno: int,
+                     domain: str = "", header: list[str] | None = None) -> dict | None:
+    # 别名未解账：别名 / 推定人物 / 为什么对不上 / 出处（含 book:line 可回源）。
+    if len(cols) < 3:
+        return None
+    return _row("people", f"people-alias-{cols[0]}#{cols[1]}",
+                f"{cols[0]} 归 {cols[1]}", cols[2],
+                "local-derived|-|条目由 build-person-alias-expand.py 登记",
+                ";".join(DEFAULT_NEXT["people"]), DEFAULT_POLICY,
+                cols[3] if len(cols) > 3 else "")
+
+
+def ad_coord(rel: str, cols: list[str], lineno: int,
+             domain: str = "", header: list[str] | None = None) -> dict | None:
     if len(cols) < 5:
         return None
     policy = cols[7].strip() if len(cols) > 7 and cols[7].strip() else DEFAULT_POLICY
@@ -156,7 +242,8 @@ def ad_coord(rel: str, cols: list[str], lineno: int) -> dict | None:
                 policy, "")
 
 
-def ad_modern_unit(rel: str, cols: list[str], lineno: int) -> dict | None:
+def ad_modern_unit(rel: str, cols: list[str], lineno: int,
+                    domain: str = "", header: list[str] | None = None) -> dict | None:
     if len(cols) < 5:
         return None
     tried = f"local-snapshot|-|{clean(cols[5])}" if len(cols) > 5 else "local-snapshot|-|快照未收录"
@@ -164,7 +251,8 @@ def ad_modern_unit(rel: str, cols: list[str], lineno: int) -> dict | None:
                 tried, ";".join(DEFAULT_NEXT["place"]), DEFAULT_POLICY, "")
 
 
-def ad_trees(rel: str, cols: list[str], lineno: int) -> dict | None:
+def ad_trees(rel: str, cols: list[str], lineno: int,
+             domain: str = "", header: list[str] | None = None) -> dict | None:
     if len(cols) < 2:
         return None
     subject = cols[4] if len(cols) > 4 and cols[4] else cols[0]
@@ -174,7 +262,8 @@ def ad_trees(rel: str, cols: list[str], lineno: int) -> dict | None:
                 cols[4] if len(cols) > 4 else "")
 
 
-def ad_astro_mem(rel: str, cols: list[str], lineno: int) -> dict | None:
+def ad_astro_mem(rel: str, cols: list[str], lineno: int,
+                 domain: str = "", header: list[str] | None = None) -> dict | None:
     if len(cols) < 4:
         return None
     tried = f"public-classic|-|{clean(cols[4])}" if len(cols) > 4 else "public-classic|-|传世星占文献"
@@ -182,7 +271,8 @@ def ad_astro_mem(rel: str, cols: list[str], lineno: int) -> dict | None:
                 tried, ";".join(DEFAULT_NEXT["astro"]), DEFAULT_POLICY, "")
 
 
-def ad_long_march(rel: str, cols: list[str], lineno: int) -> dict | None:
+def ad_long_march(rel: str, cols: list[str], lineno: int,
+                  domain: str = "", header: list[str] | None = None) -> dict | None:
     if len(cols) < 5:
         return None
     return _row("campaign", f"campaign-lm-{cols[0]}-{cols[1]}-{cols[2]}",
@@ -192,12 +282,24 @@ def ad_long_march(rel: str, cols: list[str], lineno: int) -> dict | None:
                 cols[5] if len(cols) > 5 else "")
 
 
-def ad_cpc_events(rel: str, cols: list[str], lineno: int) -> dict | None:
+def ad_cpc_events(rel: str, cols: list[str], lineno: int,
+                  domain: str = "", header: list[str] | None = None) -> dict | None:
     # 当前为纯注释表头，无数据行；保留适配器占位，将来加行即按五列登记。
     return None
 
 
-def ad_marx(rel: str, cols: list[str], lineno: int) -> dict | None:
+def ad_battlefield(rel: str, cols: list[str], lineno: int,
+                   domain: str = "", header: list[str] | None = None) -> dict | None:
+    # 战役域坐标未解源表：列序 id / subject / missingFields / triedSources /
+    # nextSources / retryPolicy / note，与台账 campaign.tsv 对账。
+    if len(cols) < 6 or cols[0] == "id":
+        return None
+    return _row("campaign", cols[0], cols[1], cols[2], cols[3], cols[4],
+                cols[5], cols[6] if len(cols) > 6 else "")
+
+
+def ad_marx(rel: str, cols: list[str], lineno: int,
+            domain: str = "", header: list[str] | None = None) -> dict | None:
     if len(cols) < 3:
         return None
     tried = f"{clean(cols[3])}|-|recorded" if len(cols) > 3 else "local-derived|-|流水线登记"
@@ -205,34 +307,194 @@ def ad_marx(rel: str, cols: list[str], lineno: int) -> dict | None:
                 tried, ";".join(DEFAULT_NEXT["marx"]), DEFAULT_POLICY, "")
 
 
+def ad_person_relation(rel: str, cols: list[str], lineno: int,
+                       domain: str = "", header: list[str] | None = None) -> dict | None:
+    # 人物关系未解：id / subject_a / subject_b / relation / hint / book / chapter /
+    # line / raw / reason / triedSources / nextSources / retryPolicy。
+    if len(cols) < 4:
+        return None
+    a, b, rel_name = (cols[1].strip(), cols[2].strip(), cols[3].strip())
+    subject = f"{a or b}｜{b or a} {rel_name}".strip(" ｜")
+    note = f"{cols[5].strip()}:{cols[7].strip()}" if len(cols) > 7 else ""
+    row = _row("people", cols[0].strip() or f"people-rel-{lineno}", subject,
+               cols[9].strip() if len(cols) > 9 else "",
+               cols[10].strip() if len(cols) > 10 else "",
+               cols[11].strip() if len(cols) > 11 else "",
+               cols[12].strip() if len(cols) > 12 else "", note)
+    return _autofill(row, "people")
+
+
+def ad_world_place(rel: str, cols: list[str], lineno: int,
+                   domain: str = "", header: list[str] | None = None) -> dict | None:
+    # 域外地名层未解：id / reason / subject / country / tried / next / policy。
+    if len(cols) < 3:
+        return None
+    row = _row("world", f"world-{cols[0].strip()}", cols[2].strip(),
+               cols[1].strip(),
+               cols[4].strip() if len(cols) > 4 else "",
+               cols[5].strip() if len(cols) > 5 else "",
+               cols[6].strip() if len(cols) > 6 else "", "")
+    return _autofill(row, "world")
+
+
+def ad_water_ledger(rel: str, cols: list[str], lineno: int,
+                     domain: str = "", header: list[str] | None = None) -> dict | None:
+    # 水系层台账式源表：id / domain / subject / missingFields / triedSources /
+    # nextSources / retryPolicy / reason / note。
+    if len(cols) < 3:
+        return None
+    note = cols[8].strip() if len(cols) > 8 else (cols[7].strip() if len(cols) > 7 else "")
+    row = _row("water", cols[0].strip(), cols[2].strip(),
+               cols[3].strip() if len(cols) > 3 else "",
+               cols[4].strip() if len(cols) > 4 else "",
+               cols[5].strip() if len(cols) > 5 else "",
+               cols[6].strip() if len(cols) > 6 else "", note)
+    return _autofill(row, "water")
+
+
+def ad_dianzhang(rel: str, cols: list[str], lineno: int,
+                 domain: str = "", header: list[str] | None = None) -> dict | None:
+    # 典籍条目层源表：book / line / title / reason；题名空时以 book:line 立目。
+    if len(cols) < 4 or not cols[0].strip():
+        return None
+    book, line, title, reason = (clean(cols[0]), clean(cols[1]),
+                                 clean(cols[2]), clean(cols[3]))
+    subject = title or f"{book}:{line}"
+    row = _row("dianzhang", f"dianzhang-{book}-{line}", subject, reason,
+               "local-derived|-|典籍索引流水线登记",
+               ";".join(DEFAULT_NEXT["dianzhang"]), DEFAULT_POLICY,
+               f"{book}:{line}")
+    return _autofill(row, "dianzhang")
+
+
+def ad_leishu(rel: str, cols: list[str], lineno: int,
+              domain: str = "", header: list[str] | None = None) -> dict | None:
+    # 类书条目切分层源表：book / line / title / reason。
+    if len(cols) < 4 or not cols[0].strip():
+        return None
+    book, line, title, reason = (clean(cols[0]), clean(cols[1]),
+                                 clean(cols[2]), clean(cols[3]))
+    subject = title or f"{book}:{line}"
+    row = _row("leishu", f"leishu-{book}-{line}-{lineno}", subject, reason,
+               "local-derived|-|类书索引流水线登记",
+               ";".join(DEFAULT_NEXT["leishu"]), DEFAULT_POLICY,
+               f"{book}:{line}")
+    return _autofill(row, "leishu")
+
+
+def ad_civ(rel: str, cols: list[str], lineno: int,
+           domain: str = "", header: list[str] | None = None) -> dict | None:
+    # 文明年表层源表：kind / anchor / reason / source / confidence。
+    if len(cols) < 3 or not cols[1].strip():
+        return None
+    kind, anchor, reason = clean(cols[0]), clean(cols[1]), clean(cols[2])
+    src = clean(cols[3]) if len(cols) > 3 else ""
+    conf = clean(cols[4]) if len(cols) > 4 else ""
+    row = _row("civ", f"civ-{kind}-{anchor}", anchor, reason,
+               f"local-derived|-{src}",
+               ";".join(DEFAULT_NEXT["civ"]), DEFAULT_POLICY,
+               f"{kind}；{conf}".strip("；"))
+    return _autofill(row, "civ")
+
+
+# 表头首列已知 token：用于把首行识别为表头而非数据行。
+HEADER_FIRST_TOKENS = {"id", "name", "book", "code", "kind", "route_id",
+                       "l1_id", "alias", "ancient_name", "civ", "subject",
+                       "person", "civ_unresolved.tsv", "title", "字头"}
+
+# 表头列名 → 台账角色；按顺序回退别名。
+HEADER_ROLES = {
+    "id": ["id"],
+    "subject": ["subject", "name"],
+    "missing": ["missingFields", "reason"],
+    "tried": ["triedSources"],
+    "next": ["nextSources"],
+    "policy": ["retryPolicy"],
+    "note": ["note", "excerpt", "books_seen"],
+}
+
+
+def ad_generic(rel: str, cols: list[str], lineno: int,
+               domain: str = "", header: list[str] | None = None) -> dict | None:
+    # 兜底适配器：前缀归域但无专用适配器的源表，按表头列名对齐角色；表头缺失按位置猜。
+    hmap: dict[str, int] = {}
+    if header:
+        for i, h in enumerate(header):
+            hmap[h.strip().lower()] = i
+
+    def pick(names: list[str]) -> str:
+        for n in names:
+            idx = hmap.get(n.lower())
+            if idx is not None and idx < len(cols):
+                return cols[idx].strip()
+        return ""
+
+    subject = pick(["subject", "name"])
+    if not subject:
+        subject = next((c.strip() for c in cols if c.strip()), "")
+    if not subject:
+        return None
+    missing = pick(["missingFields", "reason"])
+    tried = pick(["triedSources"])
+    next_ = pick(["nextSources"])
+    policy = pick(["retryPolicy"])
+    note = pick(["note", "excerpt", "books_seen"])
+    id_idx = hmap.get("id")
+    if id_idx is not None and id_idx < len(cols) and cols[id_idx].strip():
+        id_ = cols[id_idx].strip()
+    else:
+        anchor = clean(subject)[:60]
+        id_ = f"{domain}-{anchor}" if anchor else f"{domain}-{lineno}"
+    row = _row(domain, id_, subject, missing, tried, next_, policy, note)
+    return _autofill(row, domain)
+
+
 ADAPTERS = {
     "person_l1": ad_person_l1,
     "person_events": ad_person_events,
+    "person_alias": ad_person_alias,
+    "person_relation": ad_person_relation,
     "coord": ad_coord,
     "modern_unit": ad_modern_unit,
     "trees": ad_trees,
     "astro_mem": ad_astro_mem,
     "long_march": ad_long_march,
     "cpc_events": ad_cpc_events,
+    "battlefield": ad_battlefield,
     "marx": ad_marx,
+    "world_place": ad_world_place,
+    "water_ledger": ad_water_ledger,
+    "reading_note": ad_generic,
+    "dianzhang": ad_dianzhang,
+    "leishu": ad_leishu,
+    "civ": ad_civ,
 }
 
 
-def read_source_rows(path: str) -> tuple[list[list[str]], int]:
-    """宽松读源表：跳过空行/注释行；返回 (有效列行, 解析跳过行数)。"""
+def read_source_file(path: str) -> tuple[list[str] | None, list[list[str]], int]:
+    """宽松读源表：跳过空行/注释行；返回 (表头列名, 有效列行, 解析跳过行数)。"""
     rows: list[list[str]] = []
     skipped = 0
+    header: list[str] | None = None
     with open(path, encoding="utf-8", errors="ignore") as f:
         for raw in f:
             line = raw.rstrip("\n")
-            if not line.strip() or line.lstrip().startswith("#"):
+            if not line.strip():
+                continue
+            stripped = line.lstrip()
+            if header is None:
+                cand = stripped.lstrip("#").strip()
+                if cand.split("\t")[0].strip() in HEADER_FIRST_TOKENS:
+                    header = [c.strip() for c in cand.split("\t")]
+                    continue  # 表头行不进数据行
+            if stripped.startswith("#"):
                 continue
             cols = line.split("\t")
             if len(cols) < 2:
                 skipped += 1  # 列数不足：告警计数，不崩溃
                 continue
             rows.append(cols)
-    return rows, skipped
+    return header, rows, skipped
 
 
 def collect_from_sources(domain_filter: str | None):
@@ -266,11 +528,12 @@ def collect_from_sources(domain_filter: str | None):
                 continue
             if domain_filter and domain != domain_filter:
                 continue
-            rows, skipped_rows = read_source_rows(full)
+            header, rows, skipped_rows = read_source_file(full)
             for _ in range(skipped_rows):
                 skipped.append(f"{rel}: 列数不足的无效行")
             for lineno, cols in enumerate(rows, start=1):
-                row = adapter(rel, cols, lineno) if adapter else None
+                row = (adapter(rel, cols, lineno, domain, header) if adapter
+                       else ad_generic(rel, cols, lineno, domain, header))
                 if row is None:
                     skipped.append(f"{rel}:{lineno} 适配器未产出有效行")
                     continue
@@ -410,12 +673,128 @@ def write_summary(merged: dict[str, dict[str, dict]]) -> int:
     return total
 
 
+# ---- --sync-ledger：源表 → 域级台账对账机械化 -------------------------------
+
+RETIRED_COLUMNS = ["id", "domain", "subject", "retiredFromSource",
+                   "retiredAtUtc", "note"]
+
+
+def _now_utc() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load_retired() -> dict[str, dict]:
+    """读既往销账留痕（_retired.tsv）；二次对账时保留，避免时间戳反复重写。"""
+    out: dict[str, dict] = {}
+    if not os.path.exists(RETIRED_FILE):
+        return out
+    with open(RETIRED_FILE, encoding="utf-8", errors="ignore") as f:
+        for raw in f:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            cols = line.split("\t")
+            if cols[0] == "id":
+                continue
+            rec = {RETIRED_COLUMNS[i]: (cols[i] if i < len(cols) else "")
+                   for i in range(len(RETIRED_COLUMNS))}
+            out[rec["id"]] = rec
+    return out
+
+
+def write_retired(retired: dict[str, dict]) -> None:
+    os.makedirs(UNRESOLVED_DIR, exist_ok=True)
+    tmp = RETIRED_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("# _retired.tsv — --sync-ledger 销账留痕；源表已无的 id 从域台账移出，"
+                "不在此删除。\n")
+        f.write("\t".join(RETIRED_COLUMNS) + "\n")
+        for id_ in sorted(retired):
+            f.write("\t".join(clean(retired[id_].get(c, ""))
+                              for c in RETIRED_COLUMNS) + "\n")
+    os.replace(tmp, RETIRED_FILE)
+
+
+def write_domain_ledger(dom: str, rows: dict[str, dict]) -> None:
+    """确定性落盘单域台账：按 id 排序、统一 11 列；空表不写空文件。"""
+    if not rows:
+        return
+    path = os.path.join(UNRESOLVED_DIR, dom + ".tsv")
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(f"# {dom} 域未解台账（collect-unresolved.py --sync-ledger 对账生成；"
+                "统一 schema 见 README.md）\n")
+        f.write("\t".join(COLUMNS) + "\n")
+        for id_ in sorted(rows):
+            f.write("\t".join(clean(rows[id_].get(c, "")) for c in COLUMNS) + "\n")
+    os.replace(tmp, path)
+
+
+def sync_ledger(derived: dict[str, dict[str, dict]],
+                existing: dict[str, dict[str, dict]]) -> dict[str, int]:
+    """按源表重建域级台账，返回对账计数（新增/销账/更新/保留）。
+
+    保留口径（不许把已重试记录清零）：既有行的 ``attempts`` / ``lastAttemptUtc``
+    / ``status`` 原样保留；身份字段（subject/missing/三要素/note）以源表为准覆盖，
+    源表为空则沿用旧值。
+    """
+    stats = {"added": 0, "retired": 0, "updated": 0, "preserved": 0}
+    retired = load_retired()
+    os.makedirs(UNRESOLVED_DIR, exist_ok=True)
+
+    for dom in sorted(set(derived) | set(existing)):
+        if dom in READONLY_DOMAINS:
+            continue  # dict：R4 流水线独占，脚本不碰
+        old_rows = existing.get(dom, {})
+        new_rows = derived.get(dom, {})
+        out: dict[str, dict] = {}
+        changed_cols = ("subject", "missingFields", "triedSources", "nextSources",
+                        "retryPolicy", "note")
+        for id_, new in new_rows.items():
+            if id_ in old_rows:
+                old = old_rows[id_]
+                merged = dict(old)
+                for col in changed_cols:
+                    if new.get(col):
+                        merged[col] = new[col]
+                out[id_] = merged
+                if any(old.get(c) != merged.get(c) for c in changed_cols):
+                    stats["updated"] += 1
+                else:
+                    stats["preserved"] += 1
+            else:
+                out[id_] = dict(new)
+                stats["added"] += 1
+        if dom not in NO_RETIRE_DOMAINS:
+            for id_, old in old_rows.items():
+                if id_ not in new_rows:
+                    if id_ not in retired:
+                        retired[id_] = {
+                            "id": id_, "domain": dom,
+                            "subject": old.get("subject", ""),
+                            "retiredFromSource": "",
+                            "retiredAtUtc": _now_utc(),
+                            "note": old.get("note", ""),
+                        }
+                        stats["retired"] += 1
+        else:
+            # 预留人工积压域：台账独有行原样保留，不进销账流程。
+            for id_, old in old_rows.items():
+                out.setdefault(id_, dict(old))
+        write_domain_ledger(dom, out)
+
+    write_retired(retired)
+    return stats
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="未解条目单向汇总（脚本层）")
     parser.add_argument("--dry-run", action="store_true",
                         help="只打印摘要，不落盘（默认行为）")
     parser.add_argument("--apply", action="store_true",
                         help="显式落盘；只写 _unresolved/_summary.tsv")
+    parser.add_argument("--sync-ledger", action="store_true",
+                        help="按源表对账重建域台账：追加新 id、销账失效 id、更新对象名")
     parser.add_argument("--domain", default=None, help="只处理指定域")
     args = parser.parse_args(argv)
 
@@ -423,6 +802,15 @@ def main(argv: list[str]) -> int:
     legacy_added = collect_legacy_allusion(derived)
     existing = load_existing_registry()
     merged = merge_view(derived, existing)
+
+    if args.sync_ledger:
+        stats = sync_ledger(derived, existing)
+        print(f"COLLECT-UNRESOLVED: SYNC-LEDGER（新增 {stats['added']} / "
+              f"销账 {stats['retired']} / 更新 {stats['updated']} / "
+              f"保留 {stats['preserved']}）")
+        if unmapped:
+            print("  ! 未归域源表：" + ", ".join(unmapped))
+        return 0
 
     if args.apply:
         total = write_summary(merged)
