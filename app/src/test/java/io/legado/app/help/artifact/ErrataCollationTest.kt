@@ -96,18 +96,18 @@ class ErrataCollationTest {
     }
 
     @Test
-    fun `单章差异超阈整章跳过不逐字展开走Aligned`() {
+    fun `单章差异超阈整章跳过不逐字展开走Divergent`() {
         val base = revision("底本", "千字文" to "天地玄黄宇宙洪荒日月盈昃辰宿列张")
         val other = revision("他本", "千字文" to "天地玄红宇宙洪仓日月盈昃辰宿列张")
 
         val result = ErrataCollation.collate(base, other, diffThreshold = 2)
 
-        assertInstanceOf(ErrataResult.Aligned::class.java, result)
-        val aligned = result as ErrataResult.Aligned
-        assertTrue(aligned.diffs.isEmpty())
-        assertEquals(1, aligned.skipped.size)
-        assertEquals("天地玄黄宇宙洪荒日月盈昃辰宿列张".length, aligned.skipped.first().baseLength)
-        assertTrue(aligned.skipped.first().diffCharCount > 2)
+        // 唯一一章即整章超阈跳过，按主源口径全部章跳过落 Divergent，只回读章级统计清单。
+        assertInstanceOf(ErrataResult.Divergent::class.java, result)
+        val divergent = result as ErrataResult.Divergent
+        assertEquals(1, divergent.chapters.size)
+        assertEquals("天地玄黄宇宙洪荒日月盈昃辰宿列张".length, divergent.chapters.first().baseLength)
+        assertTrue(divergent.chapters.first().diffCharCount > 2)
     }
 
     @Test
