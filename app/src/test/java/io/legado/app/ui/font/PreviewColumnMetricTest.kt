@@ -118,7 +118,7 @@ class PreviewColumnMetricTest {
         val state = measureVertical(gapRatio = 0.5f)
         val rejected = state as PreviewMetricState.Rejected
 
-        assertEquals(0.5f, rejected.snapshot.columnGapRatio, DELTA)
+        assertEquals(0.5f, rejected.snapshot.columnGapRatio!!, DELTA)
         assertEquals(SIZE, rejected.snapshot.fontSizeSp, DELTA)
     }
 

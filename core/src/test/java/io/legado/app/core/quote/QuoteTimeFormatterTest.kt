@@ -16,14 +16,14 @@ import java.time.ZoneOffset
  */
 class QuoteTimeFormatterTest {
 
+    /** 夹具时区偏移：UTC+8。 */
+    private val OFFSET_MINUTES: Int = 480
+
     /** 夹具固定参考时刻：2026-12-03 12:00:00，UTC+8；不读系统时钟。 */
     private val referenceMillis: Long = LocalDateTime
         .of(2026, 12, 3, 12, 0, 0)
         .toInstant(ZoneOffset.ofTotalSeconds(OFFSET_MINUTES * 60))
         .toEpochMilli()
-
-    /** 夹具时区偏移：UTC+8。 */
-    private val OFFSET_MINUTES: Int = 480
 
     /** 夹具：把本地日历时刻折算成同偏移下的毫秒时间戳。 */
     private fun ldt(year: Int, month: Int, day: Int, hour: Int, minute: Int = 0): Long =
