@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,11 +45,30 @@ WORLD_DIR = os.path.join(CAMPAIGN_DIR, "world")
 ROUTES_FILE = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "map", "routes", "routes.json")
 BATTLE_UNRESOLVED = os.path.join(CAMPAIGN_DIR, "battle_unresolved.tsv")
 SRC_DIR = os.path.join(REPO_ROOT, "data_scripts", "_cache", "campaigns-src")
-SRC_FILES = [os.path.join(SRC_DIR, "r1.json"), os.path.join(SRC_DIR, "r2.json")]
+SRC_FILES = [os.path.join(SRC_DIR, "r1.json"), os.path.join(SRC_DIR, "r2.json"),
+             os.path.join(SRC_DIR, "r3.json")]
+R3_UNRES = os.path.join(SRC_DIR, "r3_unresolved.json")
+BOOKS_DIR = os.path.join(REPO_ROOT, "app", "src", "main", "assets", "books")
+# 史料书名 → 语料文件（与 r3_build.BOOK_FILE 同口径；左传底本为春秋左传.txt）。
+BOOK_FILE = {
+    "史记": "史记.txt", "汉书": "汉书.txt", "后汉书": "后汉书.txt",
+    "三国志": "三国志.txt", "晋书": "晋书.txt", "宋书": "宋书.txt",
+    "南齐书": "南齐书.txt", "梁书": "梁书.txt", "陈书": "陈书.txt",
+    "北齐书": "北齐书.txt", "周书": "周书.txt", "魏书": "魏书.txt",
+    "南史": "南史.txt", "北史": "北史.txt", "隋书": "隋书.txt",
+    "旧唐书": "旧唐书.txt", "新唐书": "新唐书.txt",
+    "旧五代史": "旧五代史.txt", "新五代史": "新五代史.txt",
+    "宋史": "宋史.txt", "辽史": "辽史.txt", "金史": "金史.txt",
+    "元史": "元史.txt", "明史": "明史.txt", "清史稿": "清史稿.txt",
+    "资治通鉴": "资治通鉴.txt", "左传": "春秋左传.txt",
+    "战国策": "战国策.txt", "国语": "国语.txt",
+}
 
 ARMY_TYPES = {"elite", "regular", "militia", "cavalry"}
 PHASE_ACTIONS = {"advance", "hold", "flank", "ambush", "siege",
-                 "rout", "retreat", "annihilate"}
+                 "rout", "retreat", "annihilate",
+                 # capture 沿用既有手写档决胜标签（克城/俘帅），与 victory.type capture 对应。
+                 "capture"}
 MORALE = {"high", "steady", "wavering", "broken"}
 ROUTE_TYPES = {"行军", "迁都", "商路", "征伐"}
 # 中国境内粗略包围盒（与 check-data-contract 口径一致）。
@@ -81,6 +101,23 @@ def _load_src() -> list[dict]:
 def _source_string(sources: list[dict]) -> str:
     # 体例照 changping.json：每条《书·篇》，分号分隔。
     return "；".join(f"《{s['book']}·{s['chapter']}》" for s in sources)
+
+
+_ANCHOR_CACHE: dict[str, list[str]] = {}
+
+
+def _book_lines(book: str | None) -> list[str] | None:
+    """按书名取语料行（1 起行号对应 splitlines 下标+1）；文件缺失返回 None。"""
+    fn = BOOK_FILE.get(book or "")
+    if not fn:
+        return None
+    path = os.path.join(BOOKS_DIR, fn)
+    if not os.path.exists(path):
+        return None
+    if fn not in _ANCHOR_CACHE:
+        with open(path, encoding="utf-8") as fh:
+            _ANCHOR_CACHE[fn] = fh.read().splitlines()
+    return _ANCHOR_CACHE[fn]
 
 
 def _procedural_terrain() -> dict:
@@ -137,12 +174,46 @@ def _out_path(c: dict) -> str:
     return os.path.join(CAMPAIGN_DIR, f"{c['id']}.json")
 
 
+def _r3_unresolved_rows() -> list[dict]:
+    """R3 探针未命中、未进主表的战役，登记回源未解台账（与坐标未解同表）。"""
+    if not os.path.exists(R3_UNRES):
+        return []
+    with open(R3_UNRES, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    rows: list[dict] = []
+    for u in doc.get("campaigns", []):
+        rows.append({
+            "id": u["id"], "subject": u["subject"], "missing": u["missing"],
+            "tried": f"{u['book']}|-|探针 {u['probes']} 未命中原文行",
+            "next": "other-book|-|换别本/校字复核;crosscheck|-|pending",
+            "policy": "weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源",
+            "note": f"{u['subject']} 回源待补别本或校字",
+        })
+    return rows
+
+
+def _r3_ids() -> set[str]:
+    """R3 新增战役 id 集合；既有 committed 成稿不在此列，--update 不回写覆盖。"""
+    if not os.path.exists(os.path.join(SRC_DIR, "r3.json")):
+        return set()
+    with open(os.path.join(SRC_DIR, "r3.json"), encoding="utf-8") as fh:
+        return {c["id"] for c in json.load(fh)["campaigns"]}
+
+
 def write_updates(only: str | None) -> list[str]:
     src = _load_src()
+    r3_ids = _r3_ids()
     written: list[str] = []
     unresolved: list[dict] = []
     for c in src:
         if only and c["id"] != only:
+            continue
+        # 为什么跳过：r1/r2 缓存与 committed 手写成稿存在阶段差，重写会回退既有 authored
+        # phases/event srcNote；只对 R3 新增档落盘，既有档保持 committed 字节不变。
+        if c["id"] not in r3_ids and os.path.exists(_out_path(c)):
+            row = _unresolved_row(c)
+            if row:
+                unresolved.append(row)
             continue
         doc = build_doc(c)
         with open(_out_path(c), "w", encoding="utf-8") as fh:
@@ -151,6 +222,12 @@ def write_updates(only: str | None) -> list[str]:
         written.append(doc["id"])
         row = _unresolved_row(c)
         if row:
+            unresolved.append(row)
+    unresolved.extend(_r3_unresolved_rows())
+    # 保留旁路脚本落盘的未解/已回填记录：快照派生行优先，未重算的既有行不丢。
+    regenerated = {r["id"] for r in unresolved}
+    for _rid, row in _existing_battle_rows().items():
+        if _rid not in regenerated:
             unresolved.append(row)
     _write_battle_unresolved(unresolved)
     return written
@@ -178,6 +255,29 @@ def _unresolved_row(c: dict) -> dict | None:
     }
 
 
+def _existing_battle_rows() -> dict[str, dict]:
+    """读既有战役域源表行。
+
+    为什么：坐标回填/势力归并等旁路脚本会直接落盘 RESOLVED-CENTER 记录；
+    本脚本 --update 只重算快照派生行，若整表覆盖会把旁路记录冲掉，
+    导致台账 campaign.tsv 对账判「台账有行，源表已无（待销账）」。
+    """
+    out: dict[str, dict] = {}
+    if not os.path.exists(BATTLE_UNRESOLVED):
+        return out
+    with open(BATTLE_UNRESOLVED, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) >= 6:
+                out[cols[0]] = {"id": cols[0], "subject": cols[1], "missing": cols[2],
+                                "tried": cols[3], "next": cols[4], "policy": cols[5],
+                                "note": cols[6] if len(cols) > 6 else ""}
+    return out
+
+
 def _write_battle_unresolved(rows: list[dict]) -> None:
     """写战役域未解源表（collect-unresolved.py 适配器读取，与台账 campaign.tsv 对账）。"""
     os.makedirs(os.path.dirname(BATTLE_UNRESOLVED), exist_ok=True)
@@ -189,6 +289,22 @@ def _write_battle_unresolved(rows: list[dict]) -> None:
                                 r["next"], r["policy"], r["note"]]))
     with open(BATTLE_UNRESOLVED, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
+
+
+def _anchor_status(doc: dict) -> tuple[bool, bool, bool]:
+    """三锚判定（20261203 补量任务书）：
+    时间锚 = era 含年份数字；地望锚 = center 合法且 centerName（今地名）非空；
+    出处锚 = sources 非空且每条 book/chapter 非空。任一不满足即计入缺件。
+    为什么单列：契约结构校验不覆盖「今地名」与「出处条目」语义，需独立计数进末行。
+    """
+    era = str(doc.get("era", ""))
+    focus = doc.get("terrainFocus") or {}
+    center = focus.get("center")
+    time_ok = bool(re.search(r"\d", era))
+    place_ok = isinstance(center, list) and len(center) == 2 and bool(focus.get("centerName"))
+    srcs = doc.get("sources") or []
+    source_ok = bool(srcs) and all(s.get("book") and s.get("chapter") for s in srcs)
+    return time_ok, place_ok, source_ok
 
 
 def _valid_coord(center, world: bool) -> bool:
@@ -289,6 +405,17 @@ def _check_doc(doc: dict, errs: list[str], world: bool) -> dict:
     for s in sources:
         if not s.get("book") or not s.get("chapter"):
             errs.append(f"{cid}: source 缺 book/chapter")
+        # R3 回源锚：带 line/quote 的条目必须落到真实语料行，引文为该行逐字子串。
+        if "line" in s or "quote" in s:
+            lines = _book_lines(s.get("book"))
+            if lines is None:
+                errs.append(f"{cid}: 回源语料文件缺失或未登记：{s.get('book')}")
+            else:
+                ln, q = s.get("line"), s.get("quote")
+                if not isinstance(ln, int) or isinstance(ln, bool) or not (1 <= ln <= len(lines)):
+                    errs.append(f"{cid}: 回源行号越界 {ln}（《{s.get('book')}》共 {len(lines)} 行）")
+                elif not q or q not in lines[ln - 1]:
+                    errs.append(f"{cid}: 引文非《{s.get('book')}》第 {ln} 行逐字子串：{q!r}")
 
     if doc.get("confidence") not in CONFIDENCE:
         errs.append(f"{cid}: confidence 非法 {doc.get('confidence')}")
@@ -310,11 +437,25 @@ def _scan_dir(directory: str, errs: list[str],
         with open(os.path.join(directory, name), encoding="utf-8") as fh:
             doc = json.load(fh)
         seen.add(cid)
-        stat = _check_doc(doc, errs, doc.get("dir") == "world")
+        world = doc.get("dir") == "world"
+        focus = doc.get("terrainFocus") or {}
+        center = focus.get("center")
+        # 旧手写世界档缺 dir 字段：坐标落在中国 bbox 之外时按世界档校验，避免合法境外坐标误判越界。
+        if not world and isinstance(center, list) and len(center) == 2 \
+                and not (LNG_MIN <= center[0] <= LNG_MAX and LAT_MIN <= center[1] <= LAT_MAX):
+            world = True
+        stat = _check_doc(doc, errs, world)
         totals["campaigns"] += 1
         totals["phases"] += stat["phases"]
         totals["armies"] += stat["armies"]
         totals["null_strength"] += stat["null_strength"]
+        t_ok, p_ok, s_ok = _anchor_status(doc)
+        if t_ok and p_ok and s_ok:
+            totals["three"] += 1
+        else:
+            totals["missing"] += 1
+        if not _valid_coord(center, world):
+            totals["oob"] += 1
 
 
 def check_routes(errs: list[str]) -> dict:
@@ -347,7 +488,8 @@ def check_routes(errs: list[str]) -> dict:
 
 def run_check(only: str | None, with_routes: bool) -> int:
     errs: list[str] = []
-    totals = {"campaigns": 0, "phases": 0, "armies": 0, "null_strength": 0}
+    totals = {"campaigns": 0, "phases": 0, "armies": 0, "null_strength": 0,
+              "three": 0, "missing": 0, "oob": 0}
     seen: set[str] = set()
 
     _scan_dir(CAMPAIGN_DIR, errs=errs, totals=totals, seen=seen)
@@ -366,6 +508,8 @@ def run_check(only: str | None, with_routes: bool) -> int:
             print("FAIL " + e)
         print(f"CAMPAIGNS: FAIL（战役 {totals['campaigns']} / phase {totals['phases']} "
               f"/ armies {totals['armies']} / 未载兵力 {totals['null_strength']}）")
+        print(f"CAMPAIGNS: FAIL（场数 {totals['campaigns']} / 三件齐 {totals['three']} / "
+              f"缺件 {totals['missing']} / 坐标越界 {totals['oob']}）")
         if route_stat:
             print(f"ROUTES: FAIL（路线 {route_stat['routes']} / 跨海 {route_stat['sea']} "
                   f"/ 折点不足 {route_stat['short']} / 类型非法 {route_stat['bad_type']} "
@@ -374,6 +518,8 @@ def run_check(only: str | None, with_routes: bool) -> int:
 
     print(f"CAMPAIGNS: OK（战役 {totals['campaigns']} / phase {totals['phases']} "
           f"/ armies {totals['armies']} / 未载兵力 {totals['null_strength']}）")
+    print(f"CAMPAIGNS: OK（场数 {totals['campaigns']} / 三件齐 {totals['three']} / "
+          f"缺件 {totals['missing']} / 坐标越界 {totals['oob']}）")
     if route_stat:
         print(f"ROUTES: OK（路线 {route_stat['routes']} / 跨海 {route_stat['sea']} "
               f"/ 折点不足 0 / 类型非法 0 / 港口缺失 0）")

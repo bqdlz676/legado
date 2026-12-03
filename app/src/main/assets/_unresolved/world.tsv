@@ -1,4 +1,4 @@
-# world 域未解台账（build-world-name-zh.py 销账；统一 schema 见 README.md）
+# world 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 world-1000006	world	Greytown	语区本就无中译	world_place_en.txt	离线补充城镇双语对照	manual	0		NEW	
 world-1000023	world	Nthrowane	语区本就无中译	world_place_en.txt	离线补充城镇双语对照	manual	0		NEW	

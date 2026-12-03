@@ -1,0 +1,2 @@
+# 本轮命中本地已有产物的销账候选；未回主表，待下轮 sync-ledger 对账移出
+id	domain	subject	reason	basis

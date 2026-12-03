@@ -1,0 +1,9 @@
+# reason 归并留痕：原始 reason → 规范 reason / 枚举 / 依据
+raw_reason	canonical	enum
+office	office	需人工判
+office|name	office|name	需人工判
+reason	reason	需人工判
+传统成员在 6.5 等内置表中无可用锚点（暗星/未收录），待逐星校订	暗星缺录待星表补	需补源
+整书	整书	需人工判
+锚点在 6.5 等内置表中未收录（mag>6.5 或缺录）	暗星缺录待星表补	需补源
+锚点歧义：2 颗同锚（id=5121,5122），不硬认领	地名同名多候选待核	需人工判

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "tool": "converge-unresolved.py",
+  "toolVersion": "20261203-1",
+  "generatedAt": "2026-12-03T00:00:00Z",
+  "stampDeterministic": true,
+  "domains": {
+    "allusion": {
+      "form": "flat",
+      "rows": 15315,
+      "bytes": 7987096,
+      "sha256": "f58aec416b3b3dadb3ef9a8f5ddbd880b2dd4738b484e7aaf470d89cb9213a62",
+      "shards": null
+    },
+    "astro": {
+      "form": "flat",
+      "rows": 48,
+      "bytes": 14246,
+      "sha256": "6c5ccb01774c81b3e7a3d053dcdeacd880ac98e7d289406ba92e6c708d231089",
+      "shards": null
+    },
+    "books": {
+      "form": "flat",
+      "rows": 8,
+      "bytes": 5006,
+      "sha256": "4f2dec1c612967db6c9c02ac137864eadc44b98bdbef7173940ca206e0a28373",
+      "shards": null
+    },
+    "campaign": {
+      "form": "flat",
+      "rows": 256,
+      "bytes": 111715,
+      "sha256": "7c1790ce96318bf670b38dca6fca95bac847df2dd3710dc1e0dca9ec500c1ad2",
+      "shards": null
+    },
+    "civ": {
+      "form": "flat",
+      "rows": 1,
+      "bytes": 508,
+      "sha256": "06b006f001c8575407beebd7e2683c283a70aadb241192140897e998fe679980",
+      "shards": null
+    },
+    "dianzhang": {
+      "form": "flat",
+      "rows": 7,
+      "bytes": 2495,
+      "sha256": "ed1c87b610e69b407502596f0de5adf380bd706a8892d6d2eb7f7e42c92e159d",
+      "shards": null
+    },
+    "dict": {
+      "form": "flat",
+      "rows": 7876,
+      "bytes": 1705612,
+      "sha256": "bf72638db74192efff202cc1e4ccd0475cfac1a392f1b51577157ba858319c80",
+      "shards": null
+    },
+    "entity": {
+      "form": "flat",
+      "rows": 4956,
+      "bytes": 1877993,
+      "sha256": "091181086cba64c94ceaa5abc194c5728b7b5ade5aff78734e646d92fb5a6281",
+      "shards": null
+    },
+    "leishu": {
+      "form": "flat",
+      "rows": 1208,
+      "bytes": 427408,
+      "sha256": "5e70355b44b47c5012ea6489eae7398800fe229ca92c9d8270805d3ddabba037",
+      "shards": null
+    },
+    "marx": {
+      "form": "flat",
+      "rows": 27,
+      "bytes": 11067,
+      "sha256": "69b443c9be3a0e4e7148bb550fce476f1f2970c2d58840831c42ba3875a359ce",
+      "shards": null
+    },
+    "people": {
+      "form": "flat",
+      "rows": 213758,
+      "bytes": 79090112,
+      "sha256": "ab9aec60ed56bf04c5a86ffe8f617bcb66a4e683e87d8a7b98834ccc24bfd2f5",
+      "shards": null
+    },
+    "place": {
+      "form": "flat",
+      "rows": 54400,
+      "bytes": 25828417,
+      "sha256": "2848f62e56fe4785cb71bc2d9aca011f1eeaa69596337cb252c39fb011711b3f",
+      "shards": null
+    },
+    "reading": {
+      "form": "flat",
+      "rows": 59,
+      "bytes": 21712,
+      "sha256": "6052689a33eb5d0f0166c079d7bfb810207b995b0a6a7cc62f142b516a108605",
+      "shards": null
+    },
+    "water": {
+      "form": "flat",
+      "rows": 107,
+      "bytes": 40276,
+      "sha256": "40a938b865db15fead29d8e52a777b50cf8c730a10058ce17f1bbce0443b0e39",
+      "shards": null
+    },
+    "world": {
+      "form": "flat",
+      "rows": 151402,
+      "bytes": 17661406,
+      "sha256": "5d1abd904f300770a88e605b2bc3ba0dc049da619388b3387a13bd18869950a2",
+      "shards": null
+    }
+  },
+  "totals": {
+    "domains": 15,
+    "rows": 449428
+  }
+}

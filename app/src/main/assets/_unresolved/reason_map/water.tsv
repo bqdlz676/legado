@@ -1,0 +1,5 @@
+# reason 归并留痕：原始 reason → 规范 reason / 枚举 / 依据
+raw_reason	canonical	enum
+strahler 拓扑推级	水系分级对齐待人工复核	需人工判
+岸线省份归属	水系岸线归属待省界补	需人工判
+湖面多边形名称对齐	水系分级对齐待人工复核	需人工判

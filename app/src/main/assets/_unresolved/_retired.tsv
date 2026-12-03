@@ -1,4 +1,4 @@
-# _retired.tsv — 源表已无的 id 从域台账移出，不在此删除。
+# _retired.tsv — --sync-ledger 销账留痕；源表已无的 id 从域台账移出，不在此删除。
 id	domain	subject	retiredFromSource	retiredAtUtc	note
 allusion-lemma-al:00012	allusion	阿其所好	allusion.txt:12	2026-12-03T00:00:00Z	锚定 孟子:46；卷次 无骨架；证据「阿其所好」
 allusion-lemma-al:00035	allusion	哀莫大于心死	allusion.txt:35	2026-12-03T00:00:00Z	锚定 庄子集释:6733；卷次 7 卷七下外篇田子方第二十一　外篇知北游第二十二；证据「哀莫大于心死」
