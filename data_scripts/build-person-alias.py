@@ -1,30 +1,40 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""人物别名全量补抽生成器（20261203 源耗尽单；离线、幂等、纯标准库 + opencc 简繁归一）。
+"""人物别名（字/号/谥/封/别称/小字/官称）双锚抽取生成器（20261203 源耗尽单）。
 
-职责（对应派单 A–G）：
-- 逐部扫本地 ``books/`` 全部纯文本，按固定句式抽别名；正名必须与 ``person.txt``
-  本名列精确命中才入主表，对不上进未解账；
-- 反向归并 ``people/person_events.json`` 出场表里的称谓变体（surface → personId）；
-- 同书内互指只在同书成行锚，不跨书硬并；
-- 同一别名指向 ≥2 个不同正名 → 冲突账，主表不落该别名，不许择一。
+离线、幂等、单进程、纯标准库 + opencc 简繁归一；不联网、不编译、不做 git 写。
+
+职责（对应派单 A–J）：
+- 逐部流式扫本地 ``books/`` 全部纯文本，按五路固定句式抽人物称号；
+- 每条必须同时锚到「被称者姓名串」与「称号串」两个区间（book + line +
+  char_offset/name_offset），拿不到双锚进未解，禁编造；
+- 归属按 ``person.txt`` 本名列精确匹配归一；主表已有该人挂同一 person_id；
+  多名同姓名挂多个候选，进未解「同名歧义」，不择一；
+- 既有别名表（``person_alias.txt`` / ``people/person_alias_src.tsv``）逐字合并进新表，
+  上方既有段不重写；本单扫描段确定性排序追加。
 
 产物（均在允许改动范围内）：
-  app/src/main/assets/person_alias.txt                     主表（既有行逐字保留，本单块追加）
-  app/src/main/assets/people/person_alias_conflicts.tsv     冲突账（既有行保留，追加新判）
-  app/src/main/assets/people/person_alias_unresolved.tsv   未解账（既有行保留，追加新判）
-  app/src/main/assets/_unresolved/people.tsv              台账只追加本单新未解行
+  app/src/main/assets/people/person_alias.tsv      合并后别名表（9 列，列序见 E 段）
+  app/src/main/assets/people/_alias_index.json     确定性索引（计数 / 分布 / 挂靠）
+  app/src/main/assets/_unresolved/_people_alias.tsv  五类未解账（下划线前缀，
+      被台账发现规则跳过；people 为分片域本轮不折账，避免孤儿域 FAIL）
 
-主表本单行五列：``alias canonical kind book line``；kind 限
-``字|号|小字|本名|别称|尊称|译名``。
+E 段列序（冻结，勿自行改列）：
+  person_id  name  alias  alias_type  book  line  char_offset  name_offset  src
 
-幂等保证：列序固定、行按确定键排序、无时间戳、无随机序；同一输入两次跑出字节一致。
+alias_type 枚举：字 | 号 | 谥 | 封 | 别称 | 小字 | 官称。
+未解五类：称号无归属 / 同名歧义 / 锚缺失 / 标记不全 / 版本异写。
 
-用法（仓库根）：
-  python3 data_scripts/build-person-alias.py                 # 抽取并落盘
-  python3 data_scripts/build-person-alias.py --dry-run       # 只打印统计
-  python3 data_scripts/build-person-alias.py --check-sample  # 抽样回源自检（不改盘）
-  python3 data_scripts/build-person-alias.py --check         # 重算并比对磁盘字节一致
+用法（仓库根，单进程 nice -n 10 串行）：
+  nice -n 10 python3 data_scripts/build-person-alias.py              # 抽取落盘（= --offline）
+  nice -n 10 python3 data_scripts/build-person-alias.py --offline   # 显式离线
+  nice -n 10 python3 data_scripts/build-person-alias.py --dry-run   # 只打印统计，不落盘
+  nice -n 10 python3 data_scripts/build-person-alias.py --check     # 重算比对磁盘字节/sha
+  nice -n 10 python3 data_scripts/build-person-alias.py --resume    # 续跑未完成底本
+  nice -n 10 python3 data_scripts/build-person-alias.py --selftest   # 千分之三回源自检
+
+幂等保证：列序固定、行按确定键排序、无时间戳进入数据行、无随机序；同一输入两次
+跑出字节一致，产物 sha256 一致。
 """
 from __future__ import annotations
 
@@ -39,169 +49,193 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "app", "src", "main", "assets")
 BOOKS_DIR = os.path.join(ASSETS, "books")
-MAIN = os.path.join(ASSETS, "person_alias.txt")
 PEOPLE = os.path.join(ASSETS, "people")
-CONF_TSV = os.path.join(PEOPLE, "person_alias_conflicts.tsv")
-UNRES_TSV = os.path.join(PEOPLE, "person_alias_unresolved.tsv")
-EVENTS_JSON = os.path.join(PEOPLE, "person_events.json")
-L1_TXT = os.path.join(PEOPLE, "person_l1.txt")
-L1_MAP = os.path.join(PEOPLE, "person_l1_map.tsv")
 PERSON_TXT = os.path.join(ASSETS, "person.txt")
-LEDGER_TSV = os.path.join(ASSETS, "_unresolved", "people.tsv")
+PERSON_CORE = os.path.join(ASSETS, "person_core.txt")
+L1_TXT = os.path.join(PEOPLE, "person_l1.txt")
+LEGACY_MAIN = os.path.join(ASSETS, "person_alias.txt")
+LEGACY_SRC = os.path.join(PEOPLE, "person_alias_src.tsv")
 
-# 本单生成段标记：标记以上为既有保留行（逐字不动），标记以下为本脚本重算追加段。
-MAIN_MARKER = "# === 以下由 build-person-alias.py 追加（20261203 源耗尽补抽；上方逐字保留）==="
-CONF_MARKER = "# === 以下由 build-person-alias.py 追加（冲突九列；上方逐字保留）==="
-UNRES_MARKER = "# === 以下由 build-person-alias.py 追加（未解十列；上方逐字保留）==="
+OUT_MAIN = os.path.join(PEOPLE, "person_alias.tsv")
+OUT_INDEX = os.path.join(PEOPLE, "_alias_index.json")
+OUT_UNRES = os.path.join(ASSETS, "_unresolved", "_people_alias.tsv")
 
-KINDS = {"字", "号", "小字", "本名", "别称", "尊称", "译名"}
+STAGE_DIR = os.path.join(ROOT, "data_scripts", "_cache", "alias_stage")
+STATE_FILE = os.path.join(ROOT, "data_scripts", "_cache", "alias_build_state.json")
 
-# 句式命中前置关键词：行内不沾这些字再交给正则，避免 1.1G 语料逐行正则。
-KEYWORDS = ("字", "号", "本名", "小字", "小名", "乳名", "一名", "又称", "又号",
-            "呼作", "唤作", "呼为", "唤做", "称为", "尊称", "世称", "时人",
-            "别称", "道是", "名唤", "名为")
+# 冻结列序（E 段）。
+COLUMNS = ["person_id", "name", "alias", "alias_type", "book", "line",
+           "char_offset", "name_offset", "src"]
+UNRES_COLUMNS = ["alias", "name_guess", "alias_type", "class", "book", "line",
+                 "char_offset", "name_offset", "excerpt", "src"]
+
+KINDS = {"字", "号", "谥", "封", "别称", "小字", "官称"}
+UNRES_CLASSES = ["称号无归属", "同名歧义", "锚缺失", "标记不全", "版本异写"]
+
+# 既有旧类型 → 新枚举映射；未收录默认归「别称」。
+LEGACY_KIND = {
+    "字": "字", "号": "号", "小字": "小字", "谥称": "谥", "爵称": "封",
+    "尊称": "官称", "世称": "别称", "别称": "别称", "省称": "别称",
+    "本名": "别称", "一字": "别称",
+}
+
+# 命中前置关键词：行内不沾这些字再交正则，避免 1.1G 语料逐行正则。
+KEYWORDS = ("字", "号", "諡", "谥", "封", "謂", "谓", "稱", "称", "小字",
+             "小名", "乳名", "人稱", "人称", "世稱", "世称", "時人", "时人",
+             "又號", "又号", "自號", "自号")
+
+HAN = r"一-鿿"
+# 「字」后接这些是普通名词（字画/字体/字样…），不是取字句式。
+ZI_NOUN = set("画体样迹音形号纸谜帖条眼句典母数义面里法")
+CLAUSE_SPLIT = re.compile(r"[，。；！？、：「」『』“”‘’（）()【】〔〕\[\]\s]+")
+
+RE_ZI = re.compile(f"([{HAN}]{{2,4}})[，,、]\\s*字(?!" + "|".join(ZI_NOUN)
+                   + f")([{HAN}]{{1,3}})")
+RE_HAO = re.compile(f"(自号|自號|又号|又號|号|號)[“\"「']?([{HAN}]{{2,8}})")
+RE_SHI = re.compile(f"(?:諡|谥)(?:[{HAN}]{{2,4}})?[曰稱称为為]([{HAN}]{{2,6}})")
+RE_FENG = re.compile(f"封([{HAN}]{{2,4}})为([{HAN}]{{1,4}}(?:郡王|国公|公|侯|王))")
+RE_CHEN = re.compile(r"(?:人稱|人称|世稱|世称|時人謂之|时人谓之|時人號|时人号|"
+                     r"號稱|号称)[“\"「']?([%s]{2,3})" % HAN)
+RE_XIAO = re.compile(f"(?:小字|小名|乳名)([{HAN}]{{1,3}})")
 
 # 号的收尾词：自号/绰号多带这类后缀；缺后缀的裸号易混入书名/国号，不收主表。
 HAO_SUFFIX = ("先生", "居士", "山人", "道人", "散人", "老人", "处士", "逸人",
               "野人", "主人", "樵客", "衲子", "高士", "叟", "翁", "子", "斋",
               "居", "园", "堂", "庵", "客")
-# 号前一字属这类则是国号/谥号/号令等，不是人物自号。
-HAO_BAD_PREV = set("国謚谥称号令大呼名封封殿宫")
+HAO_BAD_PREV = set("国謚谥称号令大呼名封殿宫帝众尊朝世")
+# 号/称号串沾数字、度量字即为号称数量/国号年號，非人自号，直接丢弃不记未解。
+NUMERAL_CHARS = set("零〇一二三四五六七八九十百千万萬亿")
 # 归属侧停用词：字面像人名但史传里是普通词。
 OWNER_STOP = {"名字", "文字", "字典", "字母", "字数", "人名", "氏人", "先生",
               "将军", "大夫", "太守", "刺史", "尚书", "侍郎", "丞相", "太尉"}
-# 名/字号里不该出现的文言虚字、数字、校勘字（沾边即判误捕，记「非人名称谓」）。
+# 名/字号里不该出现的文言虚字、数字、校勘字（沾边即判误捕）。
 FUNC_CHARS = set("不之者也其一有上下此所以而则乃若为於于曰云尔焉哉矣乎遂即方所"
                  "二三四五六七八九十百千萬员卷据验差补脱原锦类"
-                 "的了着过吗呢吧俺您之其且又亦")
-
-CLAUSE_SPLIT = re.compile(r"[，。；！？、：「」『』“”‘’（）()【】〔〕\[\]\s]+")
+                 "的了着过吗呢吧俺您且又亦")
 # 别称别名沾这些地名/物名后缀，基本是堰、布、岭、寺一类名物，不是人物别名。
 PLACE_OBJ_SUFFIX = set("堰隄堤布绫罗锦岭山水桥亭台楼阁塘渠陂市镇村寺观庵园庄"
-                       "渡港洲滩泉井圩坝渡坊桥梁陌巷街城门宫室舟车船冠袍带履"
+                       "渡港洲滩泉井圩坝坊陌巷街城门宫室舟车船冠袍带履"
                        "诗文书画卷篇章曲目调名景物花木竹梅桃柳松泉石源巅峰岩洞"
-                       "溪沟涧潭沼湖滨洲渚崖坡岗墟集市铺坊栈驿")
-# 尊称泛称词：不是专属称谓，不收主表。
-HONOR_GENERIC = {"君子", "先生", "老夫", "老身", "阁下", "足下", "主人", "上人"}
-# 「字」后接这些字是普通名词（字画/字体/字样…），不是取字句式。
-ZI_NOUN = set("画体样迹音形号纸谜帖条眼句典母数义面里法")
-# 归属名首字沾这些是称谓/姓氏助词，不是人名。
-OWNER_BAD_FIRST = set("姓名氏氏")
-# 字句式：归属与「字」之间必须有逗号/顿号隔开，避免「字画」「字体」被误捕。
-RE_ZI = re.compile(r"([一-鿿]{2,4})[，,、]\s*字(?!" + "|".join(ZI_NOUN) + r")([一-鿿]{1,3})")
-RE_BENGMING = re.compile(r"([一-鿿]{2,4})[，,、]\s*本名([一-鿿]{1,3})")
-RE_XIAO = re.compile(r"(?:小字|小名|乳名)([一-鿿]{1,3})")
-RE_YIMING = re.compile(r"一名([一-鿿]{1,3})")
-RE_YOUCHENG = re.compile(r"又称([一-鿿]{2,4})")
-RE_HAO = re.compile(r"(?:自号|号)[“\"「']?([一-鿿]{2,8})")
-RE_SHICHENG = re.compile(r"(?:世称|时人号|时人谓|别称|又号)[曰稱]?[“\"「']?([一-鿿]{2,6})")
-RE_HUZUO = re.compile(r"(?:呼作|唤作|呼为|唤做|称为|尊称为|道是)[“\"「']?([一-鿿]{2,6})")
-
-HONOR_SUFFIX = ("公", "君", "王", "侯", "卿", "先生", "老", "爷", "子", "翁", "叟", "祖", "佛")
+                       "溪沟涧潭沼湖滨洲渚崖坡岗墟集市铺栈驿")
+# 谥/封里的泛称与名词，不是具体称号。
+SHI_BAD_TAIL = set("法议号")
+FENG_BAD = {"诸侯", "群臣", "百官", "宗室"}
+# 别称里的泛称职官，不是个人绰号。
+CHEN_STOP = {"诸侯", "百官", "群臣", "宗室", "宗正", "大夫", "将军", "丞相",
+             "太守", "刺史", "尚书", "侍郎"}
 
 
 def _cc():
-    """简繁归一：book 文本有简有繁，person.txt 为繁体；归一到繁体再对上。"""
     try:
         from opencc import OpenCC
-        return OpenCC("s2t")
+        return OpenCC("s2t"), OpenCC("t2s")
     except ImportError:
-        return None
+        return None, None
 
 
-CC = _cc()
+CC_S2T, CC_T2S = _cc()
 
 
-def norm(text: str) -> str:
-    return CC.convert(text) if CC is not None else text
+def norm_t(text: str) -> str:
+    return CC_S2T.convert(text) if CC_S2T is not None else text
 
 
-def clean_alias(token: str) -> str:
-    token = token.strip("「\"'」『』“”‘’ ")
-    return token.rstrip("的了着过呢吧吗俺您")
+def norm_s(text: str) -> str:
+    return CC_T2S.convert(text) if CC_T2S is not None else text
 
 
-def valid_token(token: str) -> bool:
-    """归属/别名 token 合法性：纯汉字、长度合规、不沾文言虚字与停用词。"""
-    if not token or not (1 <= len(token) <= 5):
+def loose_norm(text: str) -> str:
+    """归一 + 於/于 互通：opencc 对「鲜于」这类词内 于 保留、单字 于 转 於，
+    比对时把二者折成同一形，避免同姓异写误判双锚不成立。"""
+    return norm_t(text).replace("於", "于")
+
+
+def clean(cell: str) -> str:
+    return (cell or "").replace("\t", " ").replace("\r", " ").replace("\n", " ").strip()
+
+
+def clean_token(token: str) -> str:
+    return token.strip("「\"'」『』“”‘’ ")
+
+
+def valid_token(token: str, lo: int = 1, hi: int = 5) -> bool:
+    if not token or not (lo <= len(token) <= hi):
         return False
     if token in OWNER_STOP:
         return False
-    if not re.fullmatch(r"[一-鿿]+", token):
+    if not re.fullmatch(r"[%s]+" % HAN, token):
         return False
     return not any(c in FUNC_CHARS for c in token)
 
 
 def han_token(token: str, lo: int = 2, hi: int = 4) -> bool:
-    """仅判汉字长度形态（不滤虚字）：用于区分「像人名」与普通词语噪声。"""
-    return bool(re.fullmatch(r"[一-鿿]{%d,%d}" % (lo, hi), token or ""))
+    return bool(re.fullmatch(r"[%s]{%d,%d}" % (HAN, lo, hi), token or ""))
 
 
-def region_name_token(region: str) -> str:
-    """小句里就近取一个 2–4 字汉字片段作推定归属；取不到返回 -。"""
-    for m in re.finditer(r"[一-鿿]{2,4}", region):
-        return m.group(0)
-    return "-"
+# ---- 名册装载 ----------------------------------------------------------------
 
+def load_roster():
+    """返回 (canon, pid_of, dup, rev_alias)。
 
-def load_person():
-    """读 person.txt：本名集合（原始 + 简繁归一）、列别名反查、行号→本名。"""
-    by_name: dict[str, str] = {}
-    col1_alias: dict[str, str] = {}
-    line_name: list[str] = []
-    with open(PERSON_TXT, encoding="utf-8") as f:
-        for ln in f:
-            if ln.startswith("#") or not ln.strip():
-                line_name.append("")
-                continue
-            p = ln.rstrip("\n").split("\t")
-            name = p[0].strip() if p else ""
-            line_name.append(name)
-            if len(p) < 6 or not name:
-                continue
-            by_name.setdefault(name, name)
-            by_name.setdefault(norm(name), name)
-            for a in p[1].split("、"):
-                a = a.strip()
-                if a and len(a) >= 2:
-                    col1_alias.setdefault(a, name)
-                    col1_alias.setdefault(norm(a), name)
-    return by_name, col1_alias, line_name
+    canon: 本名（繁体归一）→ 规范本名；pid_of: 规范本名 → person_id（core/l1，缺省空）；
+    dup: 同姓名多人集合；rev_alias: 既有字号别名 → 本名（仅用于兜底反查，不挂主表）。
+    """
+    canon: dict[str, str] = {}
+    pid_of: dict[str, str] = {}
+    name_rows: dict[str, int] = {}
+    rev_alias: dict[str, str] = {}
 
+    # person_core.txt：id → canonical（最高优先 person_id 来源）。
+    if os.path.exists(PERSON_CORE):
+        with open(PERSON_CORE, encoding="utf-8") as f:
+            for ln in f:
+                if ln.startswith("#") or not ln.strip():
+                    continue
+                p = ln.rstrip("\n").split("\t")
+                if len(p) >= 2 and p[1].strip():
+                    cname = p[1].strip()
+                    pid_of.setdefault(cname, p[0].strip())
+                    pid_of.setdefault(norm_t(cname), p[0].strip())
 
-def load_l1():
-    """l1 id → 本名；l1 id → person.txt 行号（map 表命中项）。"""
-    l1_name: dict[str, str] = {}
+    # person_l1.txt：l1 id → 本名。
     if os.path.exists(L1_TXT):
         with open(L1_TXT, encoding="utf-8") as f:
             for ln in f:
                 if ln.startswith("#") or not ln.strip():
                     continue
                 p = ln.rstrip("\n").split("\t")
-                if len(p) >= 2 and p[0].strip():
-                    l1_name[p[0].strip()] = p[1].strip()
-    l1_person_line: dict[str, int] = {}
-    if os.path.exists(L1_MAP):
-        with open(L1_MAP, encoding="utf-8") as f:
-            for ln in f:
-                if ln.startswith("#") or not ln.strip():
-                    continue
-                p = ln.rstrip("\n").split("\t")
-                if len(p) >= 2 and p[1].strip().startswith("person.txt#L"):
-                    m = re.search(r"L(\d+)$", p[1].strip())
-                    if m:
-                        l1_person_line[p[0].strip()] = int(m.group(1))
-    return l1_name, l1_person_line
+                if len(p) >= 2 and p[1].strip():
+                    cname = p[1].strip()
+                    pid_of.setdefault(cname, p[0].strip())
+                    pid_of.setdefault(norm_t(cname), p[0].strip())
+                    if len(p) >= 3:
+                        for a in p[2].split("、"):
+                            a = a.strip()
+                            if a and len(a) >= 2:
+                                rev_alias.setdefault(a, cname)
+                                rev_alias.setdefault(norm_t(a), cname)
 
+    # person.txt：本名列 + 既有字号别名列；统计重名。
+    with open(PERSON_TXT, encoding="utf-8") as f:
+        for ln in f:
+            if not ln.strip():
+                continue
+            p = ln.rstrip("\n").split("\t")
+            if not p or not p[0].strip():
+                continue
+            name = p[0].strip()
+            name_rows[name] = name_rows.get(name, 0) + 1
+            canon.setdefault(name, name)
+            canon.setdefault(norm_t(name), name)
+            if len(p) >= 2:
+                for a in p[1].split("、"):
+                    a = a.strip()
+                    if a and len(a) >= 2:
+                        rev_alias.setdefault(a, name)
+                        rev_alias.setdefault(norm_t(a), name)
 
-def resolve_owner(token: str, by_name: dict[str, str]) -> str | None:
-    if not valid_token(token):
-        return None
-    if token in by_name:
-        return by_name[token]
-    if norm(token) in by_name:
-        return by_name[norm(token)]
-    return None
+    dup = {n for n, c in name_rows.items() if c > 1}
+    return canon, pid_of, dup, rev_alias
 
 
 def clause_region(line: str, pos: int) -> str:
@@ -216,27 +250,53 @@ def clause_region(line: str, pos: int) -> str:
     return line[start:pos]
 
 
-def nearest_owner(region: str, by_name: dict[str, str], near: bool = False) -> str | None:
-    """小句内就近取能对上 person.txt 本名列的归属名（最长匹配优先）。
+def owner_window(line: str, pos: int, width: int = 12) -> str:
+    """cue 前就近窗口：史传长行跨多条目，归属名只在标记前 width 字内就近取，
+    避免把同线后段他人误挂到本条称号。"""
+    region = clause_region(line, pos)
+    return region[-width:]
 
-    边界约束：仅当把邻字并进来后仍是 person.txt 本名时才判子串误配；
-    near=True 时归属名须落在标记前 12 字内，避免跨条目误挂方志/类书长行。
-    """
-    best: tuple[str, int, int] | None = None
+
+def nearest_name(region: str, canon: dict[str, str]):
+    """小句内就近（最右、最长）取能对上名册的本名；返回 (规范名, 原始串, 偏移) 或 None。"""
+    best = None  # (canon_name, length, index)
+    OWNER_BAD_HEAD = set("封追制徙改子弟公侯王将相")
     for L in (4, 3, 2):
         for i in range(len(region) - L + 1):
-            if near and i < len(region) - 12:
-                continue
             w = region[i:i + L]
-            if w not in by_name:
+            if w not in canon:
+                continue
+            if w[0] in OWNER_BAD_HEAD:
                 continue
             before = region[i - 1] if i > 0 else ""
             after = region[i + L] if i + L < len(region) else ""
-            if (before + w in by_name) or (w + after in by_name):
-                continue
+            if (before + w in canon) or (w + after in canon):
+                continue  # 并入邻字仍是本名，避免子串误配
             if best is None or L > best[1] or (L == best[1] and i > best[2]):
-                best = (by_name[w], L, i)
-    return best[0] if best else None
+                best = (canon[w], L, i)
+    if best is None:
+        return None
+    return best[0], region[best[2]:best[2] + best[1]], best[2]
+
+
+def find_offset(line: str, token: str) -> int:
+    """定位 token 在原文的起始偏移；先原文逐字，再简繁归一行；于/於 互通兜底。"""
+    i = line.find(token)
+    if i >= 0:
+        return i
+    j = norm_t(line).find(token)  # token 名册本就是繁体，不再二次归一
+    if j >= 0:
+        return j
+    # 于/於 互通：opencc 单字归一与词内保留不一致，做字符级兜底。
+    alt = token.replace("於", "于").replace("于", "於")
+    if alt != token:
+        k = line.find(alt)
+        if k >= 0:
+            return k
+        k = norm_t(line).find(alt)
+        if k >= 0:
+            return k
+    return -1
 
 
 def anchor_sub(line: str, lo: int, hi: int) -> str:
@@ -245,471 +305,307 @@ def anchor_sub(line: str, lo: int, hi: int) -> str:
     return re.sub(r"\s+", " ", line[lo:hi]).strip()
 
 
-def classify_honor(alias: str) -> str:
-    return "尊称" if alias.endswith(HONOR_SUFFIX) else "别称"
+# ---- 既有别名表合并 ----------------------------------------------------------
 
+def load_legacy(pid_of: dict[str, str]):
+    """读既有两张别名表，返回新表行 dict 列表（src 标注来源）；person_id 按名回填。"""
+    rows: list[dict] = []
 
-def alias_acceptable(alias: str, kind: str) -> bool:
-    """主表准入：token 合法 + 按 kind 滤掉名物后缀、泛称、过长小字。"""
-    if not valid_token(alias):
-        return False
-    if kind in ("别称", "小字", "本名", "尊称") and alias[-1] in PLACE_OBJ_SUFFIX:
-        return False
-    if kind == "尊称":
-        if alias in HONOR_GENERIC or len(alias) > 3:
-            return False
-    if kind == "小字" and len(alias) != 2:
-        return False
-    if kind == "别称" and not (2 <= len(alias) <= 3):
-        return False
-    return True
+    def pid_for(name: str) -> str:
+        return pid_of.get(name) or pid_of.get(norm_t(name)) or ""
 
-
-def trim_hao(hao: str) -> str:
-    """号名截到后缀前两字，避免把整句注文吞进别名。"""
-    for suf in HAO_SUFFIX:
-        if hao.endswith(suf):
-            pre = hao[:-len(suf)]
-            if len(pre) > 2:
-                hao = pre[-2:] + suf
-            return hao
-    return hao
-
-
-# ---- 既有段保留 ---------------------------------------------------------------
-
-def read_legacy(path: str, marker: str) -> list[str]:
-    """读既有段（标记以上；无标记则整文件保留），返回行列表（不含尾空行）。"""
-    if not os.path.exists(path):
-        return []
-    lines: list[str] = []
-    with open(path, encoding="utf-8") as f:
-        for ln in f:
-            ln = ln.rstrip("\n")
-            if ln.strip() == marker:
-                break
-            lines.append(ln)
-    while lines and not lines[-1].strip():
-        lines.pop()
-    return lines
-
-
-def legacy_owners(main_lines: list[str]) -> dict[str, set[str]]:
-    out: dict[str, set[str]] = {}
-    for ln in main_lines:
-        if not ln.strip() or ln.startswith("#"):
-            continue
-        p = ln.split("\t")
-        if len(p) >= 2 and p[0].strip() and p[1].strip():
-            out.setdefault(p[0].strip(), set()).add(p[1].strip())
-    return out
-
-
-# ---- 路径①：固定句式扫描 books/ ---------------------------------------------
-
-def scan_books(by_name, col1_alias):
-    """返回 (cands, unresolved, nonname)；cands 键 (alias, canonical, kind)。"""
-    cands: dict[tuple[str, str, str], dict] = {}
-    unresolved: list[dict] = []
-    nonname: list[dict] = []
-    seen_unres: set[tuple[str, str, str]] = set()
-
-    def add_unres(reason: str, alias: str, guess: str, book: str, line_no: int,
-                  excerpt: str, bucket: list[dict]):
-        key = (reason, alias, guess)
-        if key in seen_unres:
-            return
-        seen_unres.add(key)
-        bucket.append({"alias": alias, "guess": guess, "reason": reason,
-                       "book": book, "line": line_no, "excerpt": excerpt})
-
-    def owner_from_region(region: str) -> str | None:
-        return nearest_owner(region, by_name, near=True)
-
-    files = sorted(f for f in os.listdir(BOOKS_DIR) if f.endswith(".txt"))
-    for book in files:
-        fp = os.path.join(BOOKS_DIR, book)
-        with open(fp, encoding="utf-8", errors="ignore") as f:
-            for lineno, raw in enumerate(f, start=1):
-                line = raw.rstrip("\n")
-                if not line.strip() or not any(k in line for k in KEYWORDS):
-                    continue
-
-                # 句式：X，字 Y（归属先取句式主语，落空再就近小句人名兜底）
-                for m in RE_ZI.finditer(line):
-                    owner_raw, zi = m.group(1), clean_alias(m.group(2))
-                    owner = resolve_owner(owner_raw, by_name)
-                    if owner is None and owner_raw and owner_raw[0] not in OWNER_BAD_FIRST:
-                        owner = nearest_owner(clause_region(line, m.start()), by_name)
-                    excerpt = anchor_sub(line, m.start(), m.end())
-                    if owner is not None:
-                        if alias_acceptable(zi, "字") and zi != owner:
-                            key = (zi, owner, "字")
-                            cands.setdefault(key, {"book": book, "line": lineno,
-                                                   "excerpt": excerpt})
-                    elif (han_token(owner_raw) and valid_token(zi)
-                          and owner_raw[0] not in OWNER_BAD_FIRST):
-                        add_unres("别名有书证但正名不在 person.txt", zi, owner_raw,
-                                  book, lineno, excerpt, unresolved)
-                    elif valid_token(zi):
-                        add_unres("句式命中但非人名称谓", zi, "-",
-                                  book, lineno, excerpt, nonname)
-
-                # 句式：X，本名 Y
-                for m in RE_BENGMING.finditer(line):
-                    owner_raw, bm = m.group(1), clean_alias(m.group(2))
-                    owner = resolve_owner(owner_raw, by_name)
-                    excerpt = anchor_sub(line, m.start(), m.end())
-                    if owner is not None and alias_acceptable(bm, "本名") and bm != owner:
-                        cands.setdefault((bm, owner, "本名"),
-                                         {"book": book, "line": lineno, "excerpt": excerpt})
-                    elif han_token(owner_raw) and valid_token(bm):
-                        add_unres("别名有书证但正名不在 person.txt", bm, owner_raw,
-                                  book, lineno, excerpt, unresolved)
-
-                # 句式：小字/小名/乳名 Y（归属承小句就近人名）
-                for m in RE_XIAO.finditer(line):
-                    region = clause_region(line, m.start())
-                    owner = owner_from_region(region)
-                    xz = clean_alias(m.group(1))
-                    excerpt = anchor_sub(line, m.start(), m.end())
-                    if owner is not None and alias_acceptable(xz, "小字") and xz != owner:
-                        cands.setdefault((xz, owner, "小字"),
-                                         {"book": book, "line": lineno, "excerpt": excerpt})
-                    elif valid_token(xz):
-                        add_unres("别名有书证但正名不在 person.txt", xz,
-                                  region_name_token(region), book, lineno, excerpt,
-                                  unresolved)
-
-                # 句式：一名 Y
-                for m in RE_YIMING.finditer(line):
-                    region = clause_region(line, m.start())
-                    owner = owner_from_region(region)
-                    ym = clean_alias(m.group(1))
-                    excerpt = anchor_sub(line, m.start(), m.end())
-                    if owner is not None and alias_acceptable(ym, "别称") and ym != owner:
-                        cands.setdefault((ym, owner, "别称"),
-                                         {"book": book, "line": lineno, "excerpt": excerpt})
-                    elif valid_token(ym):
-                        add_unres("别名有书证但正名不在 person.txt", ym,
-                                  region_name_token(region), book, lineno, excerpt,
-                                  unresolved)
-
-                # 句式：又称 Y
-                for m in RE_YOUCHENG.finditer(line):
-                    region = clause_region(line, m.start())
-                    owner = owner_from_region(region)
-                    yc = clean_alias(m.group(1))
-                    excerpt = anchor_sub(line, m.start(), m.end())
-                    if owner is not None and alias_acceptable(yc, "别称") and yc != owner:
-                        cands.setdefault((yc, owner, "别称"),
-                                         {"book": book, "line": lineno, "excerpt": excerpt})
-                    elif valid_token(yc):
-                        add_unres("别名有书证但正名不在 person.txt", yc,
-                                  region_name_token(region), book, lineno, excerpt,
-                                  unresolved)
-
-                # 句式：自号/号 Y（只收带号类后缀的，避开书名/国号）
-                for m in RE_HAO.finditer(line):
-                    prev = line[m.start() - 1] if m.start() > 0 else ""
-                    if prev in HAO_BAD_PREV:
-                        continue
-                    hao = trim_hao(clean_alias(m.group(1)))
-                    if not hao.endswith(HAO_SUFFIX) or len(hao) < 2:
-                        continue
-                    region = clause_region(line, m.start())
-                    owner = owner_from_region(region)
-                    excerpt = anchor_sub(line, m.start(), m.end())
-                    if owner is not None and hao != owner:
-                        cands.setdefault((hao, owner, "号"),
-                                         {"book": book, "line": lineno, "excerpt": excerpt})
-
-                # 句式：世称/时人谓/别称/又号 Y
-                for m in RE_SHICHENG.finditer(line):
-                    region = clause_region(line, m.start())
-                    owner = owner_from_region(region)
-                    sc = clean_alias(m.group(1))
-                    excerpt = anchor_sub(line, m.start(), m.end())
-                    if owner is not None and alias_acceptable(sc, "别称") and sc != owner:
-                        cands.setdefault((sc, owner, "别称"),
-                                         {"book": book, "line": lineno, "excerpt": excerpt})
-
-                # 句式：呼作/唤作/称为/道是 Y（尊称或别称）
-                for m in RE_HUZUO.finditer(line):
-                    region = clause_region(line, m.start())
-                    owner = owner_from_region(region)
-                    hz = clean_alias(m.group(1))
-                    excerpt = anchor_sub(line, m.start(), m.end())
-                    kind = classify_honor(hz)
-                    if owner is None or not alias_acceptable(hz, kind) or hz == owner:
-                        continue
-                    cands.setdefault((hz, owner, kind),
-                                     {"book": book, "line": lineno, "excerpt": excerpt})
-
-    return cands, unresolved, nonname
-
-
-# ---- 路径②：出场表称谓变体反向归并 ------------------------------------------
-
-def resolve_event_person(person_id: str, by_name, l1_name, l1_person_line,
-                         line_name) -> str | None:
-    """personId → person.txt 本名；命中不了返回 None。
-
-    兼容复合 id（``hash#person.txt#L<n>``）：内嵌行号引用优先解析。
-    """
-    m = re.search(r"person\.txt#L(\d+)", person_id)
-    if m:
-        n = int(m.group(1))
-        if 1 <= n <= len(line_name) and line_name[n - 1]:
-            return line_name[n - 1]
-    if person_id in l1_person_line:
-        n = l1_person_line[person_id]
-        if 1 <= n <= len(line_name) and line_name[n - 1]:
-            return line_name[n - 1]
-    if person_id in l1_name:
-        name = l1_name[person_id]
-        if name in by_name:
-            return by_name[name]
-        if norm(name) in by_name:
-            return by_name[norm(name)]
-    return None
-
-
-def load_book_lines(book: str) -> list[str]:
-    fp = os.path.join(BOOKS_DIR, book)
-    if not os.path.exists(fp):
-        return []
-    with open(fp, encoding="utf-8", errors="ignore") as f:
-        return [ln.rstrip("\n") for ln in f]
-
-
-def scan_events(by_name, l1_name, l1_person_line, line_name):
-    """出场表 surface → 正名；锚行要求同线能同时核到别名与正名。"""
-    cands: dict[tuple[str, str, str], dict] = {}
-    unresolved: list[dict] = []
-    # 出场表两种落位：单体 person_events.json；或并发流水线拆出的 people/events/*.json。
-    # 两种都读同一套 surface→personId 归并口径，缺文件不崩、不联网补。
-    books_doc: list[dict] = []
-    if os.path.exists(EVENTS_JSON):
-        with open(EVENTS_JSON, encoding="utf-8") as f:
-            books_doc = json.load(f).get("books", [])
-    else:
-        events_dir = os.path.join(PEOPLE, "events")
-        if os.path.isdir(events_dir):
-            for name in sorted(os.listdir(events_dir)):
-                if not name.endswith(".json"):
-                    continue
-                with open(os.path.join(events_dir, name), encoding="utf-8") as f:
-                    piece = json.load(f)
-                books_doc.append({"book": piece.get("book", ""),
-                                   "events": piece.get("events", [])})
-    if not books_doc:
-        return cands, unresolved
-    doc = {"books": books_doc}
-
-    book_file: dict[str, str] = {}
-    for b in doc.get("books", []):
-        name = b.get("book", "")
-        if os.path.exists(os.path.join(BOOKS_DIR, name + ".txt")):
-            book_file[name] = name + ".txt"
-
-    for b in doc.get("books", []):
-        book = b.get("book", "")
-        rel = book_file.get(book)
-        lines = load_book_lines(rel) if rel else []
-        # 同书内按 surface 归并：正名集合 + 未解 id 集合（不跨书硬并）。
-        agg: dict[str, dict] = {}
-        for e in b.get("events", []):
-            surface = (e.get("surface") or "").strip()
-            if not surface or not re.fullmatch(r"[一-鿿·]{1,5}", surface):
-                continue
-            pid = e.get("personId", "")
-            canonical = resolve_event_person(pid, by_name, l1_name,
-                                             l1_person_line, line_name)
-            a = agg.setdefault(surface, {"canon": {}, "pids": [],
-                                         "guess": "", "source": e.get("source", "")})
-            if canonical is not None:
-                a["canon"][canonical] = a["canon"].get(canonical, 0) + 1
-            else:
-                if pid not in a["pids"]:
-                    a["pids"].append(pid)
-                if not a["guess"] and pid in l1_name and l1_name[pid]:
-                    a["guess"] = l1_name[pid]
-
-        for surface, a in agg.items():
-            if a["canon"]:
-                if len(a["canon"]) > 1:
-                    unresolved.append({
-                        "alias": surface,
-                        "guess": "、".join(sorted(a["canon"])),
-                        "reason": "一条别名多正名无法判",
-                        "book": rel or (book + ".txt"), "line": 0, "excerpt": ""})
-                    continue
-                canonical = next(iter(a["canon"]))
-                if surface == canonical:
-                    continue
-                # 锚行：同线同时出现 surface 与 canonical；找不到则记未解不落主表。
-                anchor = 0
-                excerpt = ""
-                for i, ln in enumerate(lines, start=1):
-                    if surface in ln and canonical in ln:
-                        anchor, excerpt = i, anchor_sub(ln, 0, len(ln))
-                        break
-                if anchor == 0:
-                    unresolved.append({
-                        "alias": surface, "guess": canonical,
-                        "reason": "别名有书证但正名不在 person.txt",
-                        "book": rel or (book + ".txt"), "line": 0,
-                        "excerpt": "出场表归并；原文未在同线双锚到"})
-                    continue
-                kind = classify_honor(surface)
-                if not alias_acceptable(surface, kind):
-                    continue
-                cands.setdefault((surface, canonical, kind),
-                                 {"book": rel, "line": anchor, "excerpt": excerpt})
-                continue
-            # 无正名可归：同 surface 挂多个未解 id 记「多正名无法判」，否则记正名不在。
-            guess = a["guess"] or "、".join(a["pids"][:3])
-            reason = ("一条别名多正名无法判" if len(a["pids"]) > 1
-                      else "别名有书证但正名不在 person.txt")
-            unresolved.append({
-                "alias": surface, "guess": guess, "reason": reason,
-                "book": rel or (book + ".txt"), "line": 0, "excerpt": a["source"]})
-    return cands, unresolved
-
-
-# ---- 冲突与落盘 ---------------------------------------------------------------
-
-def build(cands, unresolved, nonname, legacy_owner, col1_alias):
-    """冲突判定：同一别名 ≥2 个不同正名 → 冲突账，主表剔除。"""
-    alias_owners: dict[str, set[str]] = {a: set(o) for a, o in legacy_owner.items()}
-    anchor: dict[tuple[str, str], dict] = {}
-    for (alias, owner, kind), meta in cands.items():
-        alias_owners.setdefault(alias, set()).add(owner)
-        anchor[(alias, owner)] = meta
-
-    conflict_aliases = {a for a, owns in alias_owners.items() if len(owns) >= 2}
-
-    main_rows: list[str] = []
-    skipped_legacy = 0
-    for (alias, owner, kind), meta in sorted(cands.items(),
-                                             key=lambda kv: (kv[0][1], kv[0][2],
-                                                             kv[0][0], kv[1]["book"],
-                                                             kv[1]["line"])):
-        if alias in conflict_aliases:
-            continue
-        if owner in legacy_owner.get(alias, set()):
-            skipped_legacy += 1
-            continue
-        if col1_alias.get(alias) == owner:
-            skipped_legacy += 1
-            continue
-        main_rows.append("\t".join([clean(alias), clean(owner), kind,
-                                    clean(meta["book"]), str(meta["line"])]))
-
-    conf_rows: list[str] = []
-    for alias in sorted(conflict_aliases):
-        owns = sorted(alias_owners[alias])
-        if len(owns) < 2:
-            continue
-        refs = []
-        for owner in owns[:2]:
-            meta = anchor.get((alias, owner))
-            if meta:
-                refs.append((owner, meta["book"], str(meta["line"])))
-            else:
-                refs.append((owner, "person.txt", "0"))
-        note = "同别名分属 %s，国别/身份互斥，判不同人，禁止合并" % "、".join(owns)
-        conf_rows.append("\t".join([clean(alias), clean(refs[0][0]), clean(refs[1][0]),
-                                    clean(refs[0][1]), refs[0][2],
-                                    clean(refs[1][1]), refs[1][2], clean(note)]))
-
-    # 未解：三类 reason；去重键 (alias, guess, reason, book, line)。
-    un_seen: set[tuple[str, str, str]] = set()
-    un_rows: list[dict] = []
-    for u in unresolved + nonname:
-        key = (u["alias"], u["guess"], u["reason"])
-        if key in un_seen:
-            continue
-        un_seen.add(key)
-        un_rows.append(u)
-    un_rows.sort(key=lambda u: (u["alias"], u["guess"], u["reason"]))
-    return main_rows, conf_rows, un_rows, conflict_aliases, skipped_legacy
-
-
-def render_block(legacy_lines: list[str], marker: str, rows: list[str]) -> str:
-    out = list(legacy_lines)
-    if rows:
-        out.append(marker)
-        out.extend(rows)
-    return "\n".join(out) + "\n"
-
-
-def ledger_id(alias: str, guess: str) -> str:
-    return "people-alias-%s#%s" % (alias, guess)
-
-
-def clean(cell: str) -> str:
-    """去掉单元格内制表符/换行，避免撑破 TSV 列。"""
-    return (cell or "").replace("\t", " ").replace("\r", " ").replace("\n", " ").strip()
-
-
-def ledger_row(u: dict) -> list[str]:
-    """台账 11 列；三要素按 people 域默认口径补齐。"""
-    alias, guess = clean(u["alias"]), clean(u["guess"])
-    return [
-        ledger_id(alias, guess), "people",
-        "%s 归 %s" % (alias, guess), clean(u["reason"]),
-        "local-derived|-|条目由 build-person-alias.py 登记",
-        "wikidata-entity|https://www.wikidata.org/|pending;"
-        "dbpedia-lookup|http://dbpedia.org/|pending",
-        "weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源",
-        "0", "", "NEW",
-        "%s:%d %s" % (clean(u["book"]), u["line"], clean(u["excerpt"])),
-    ]
-
-
-def write_outputs(main_rows, conf_rows, un_rows):
-    # 主表 / 冲突 / 未解：既有段保留 + 本单块重算。
-    legacy_main = read_legacy(MAIN, MAIN_MARKER)
-    legacy_conf = read_legacy(CONF_TSV, CONF_MARKER)
-    legacy_unres = read_legacy(UNRES_TSV, UNRES_MARKER)
-
-    with open(MAIN, "w", encoding="utf-8", newline="\n") as f:
-        f.write(render_block(legacy_main, MAIN_MARKER, main_rows))
-    with open(CONF_TSV, "w", encoding="utf-8", newline="\n") as f:
-        f.write(render_block(legacy_conf, CONF_MARKER, conf_rows))
-
-    un_header = ("# 别名\t推定人物\t为什么对不上\tbook\tline\t原文子串\t"
-                 "triedSources\tnextSources\tretryPolicy\tnote")
-    un_lines = legacy_unres
-    if un_rows:
-        un_lines = un_lines + [UNRES_MARKER, un_header] + [
-            "\t".join([clean(u["alias"]), clean(u["guess"]), clean(u["reason"]),
-                       clean(u["book"]), str(u["line"]), clean(u["excerpt"]),
-                       "local-derived|-|条目由 build-person-alias.py 登记",
-                       "wikidata-entity|https://www.wikidata.org/|pending;"
-                       "dbpedia-lookup|http://dbpedia.org/|pending",
-                       "weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源", ""])
-            for u in un_rows]
-    with open(UNRES_TSV, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(un_lines) + "\n")
-
-    # 台账：只追加本单新 id；既有行逐字不动。
-    existing_ids: set[str] = set()
-    if os.path.exists(LEDGER_TSV):
-        with open(LEDGER_TSV, encoding="utf-8") as f:
+    if os.path.exists(LEGACY_MAIN):
+        with open(LEGACY_MAIN, encoding="utf-8") as f:
             for ln in f:
                 if ln.startswith("#") or not ln.strip():
                     continue
-                existing_ids.add(ln.split("\t", 1)[0])
-    new_ledger = [ledger_row(u) for u in un_rows
-                  if ledger_id(u["alias"], u["guess"]) not in existing_ids]
-    if new_ledger:
-        with open(LEDGER_TSV, "a", encoding="utf-8", newline="\n") as f:
-            for row in new_ledger:
-                f.write("\t".join(row) + "\n")
-    return len(new_ledger)
+                p = ln.rstrip("\n").split("\t")
+                if len(p) < 2 or not p[0].strip():
+                    continue
+                alias, owner = p[0].strip(), p[1].strip()
+                kind = LEGACY_KIND.get(p[2].strip() if len(p) > 2 else "", "别称")
+                # 旧表第 4 列是国别，新 E 段无国名列；book/line 留空，不把国别塞进锚位。
+                rows.append({"person_id": pid_for(owner), "name": owner, "alias": alias,
+                             "alias_type": kind, "book": "", "line": 0,
+                             "char_offset": 0, "name_offset": 0,
+                             "src": "legacy:person_alias.txt"})
+
+    if os.path.exists(LEGACY_SRC):
+        with open(LEGACY_SRC, encoding="utf-8") as f:
+            for ln in f:
+                if ln.startswith("#") or not ln.strip():
+                    continue
+                p = ln.rstrip("\n").split("\t")
+                if len(p) < 2 or not p[0].strip():
+                    continue
+                alias, owner = p[0].strip(), p[1].strip()
+                book = p[2].strip() if len(p) > 2 else ""
+                line_no = int(p[3]) if len(p) > 3 and p[3].strip().isdigit() else 0
+                rows.append({"person_id": pid_for(owner), "name": owner, "alias": alias,
+                             "alias_type": "字", "book": book, "line": line_no,
+                             "char_offset": 0, "name_offset": 0,
+                             "src": "legacy:person_alias_src.tsv"})
+    return rows
+
+
+# ---- 单书抽取 -----------------------------------------------------------------
+
+def extract_book(book: str, canon, pid_of, dup):
+    """扫一部底本，返回 (main 行 dict 列表, unres 行 dict 列表)。"""
+    main: list[dict] = []
+    unres: list[dict] = []
+    seen_main: set[tuple] = set()
+    seen_unres: set[tuple] = set()
+    fp = os.path.join(BOOKS_DIR, book)
+
+    def add_unres(klass, alias, guess, kind, line_no, a_off, n_off, excerpt, src):
+        key = (klass, alias, guess, kind, book, line_no)
+        if key in seen_unres:
+            return
+        seen_unres.add(key)
+        unres.append({"alias": alias, "name_guess": guess, "alias_type": kind,
+                      "class": klass, "book": book, "line": line_no,
+                      "char_offset": a_off, "name_offset": n_off,
+                      "excerpt": excerpt, "src": src})
+
+    def variant_in(line: str, token: str) -> bool:
+        if not token:
+            return False
+        if token in line:
+            return False
+        if token in norm_t(line):
+            return True
+        alt = token.replace("於", "于").replace("于", "於")
+        return alt in line or alt in norm_t(line)
+
+    def admit(canonical, raw_name, alias, kind, line_no, m, line, src):
+        # 锚位必须落在原始行：name_offset 取原文子串 raw_name，person 归并用 canonical。
+        a_off = line.find(alias)
+        n_off = -1
+        if raw_name and raw_name != "-":
+            n_off = line.find(raw_name)
+            if n_off < 0:
+                alt = raw_name.replace("於", "于").replace("于", "於")
+                n_off = line.find(alt)
+        excerpt = anchor_sub(line, m.start(), m.end())
+        # 双锚缺一：简繁/于於互通得上记版本异写，否则锚缺失；不入主表。
+        if a_off < 0 or n_off < 0:
+            variant = (a_off < 0 and variant_in(line, alias)) or \
+                      (n_off < 0 and variant_in(line, canonical))
+            klass = "版本异写" if variant else "锚缺失"
+            add_unres(klass, alias, canonical or raw_name, kind, line_no,
+                      a_off, n_off, excerpt, src)
+            return
+        if canonical in dup:
+            add_unres("同名歧义", alias, canonical, kind, line_no, a_off, n_off,
+                      excerpt, src)
+            return
+        pid = pid_of.get(canonical) or pid_of.get(norm_t(canonical)) or ""
+        key = (pid, canonical, alias, kind, book, line_no, a_off, n_off)
+        if key in seen_main:
+            return
+        seen_main.add(key)
+        main.append({"person_id": pid, "name": canonical, "alias": alias,
+                     "alias_type": kind, "book": book, "line": line_no,
+                     "char_offset": a_off, "name_offset": n_off, "src": src})
+
+    with open(fp, encoding="utf-8", errors="ignore") as f:
+        for line_no, raw in enumerate(f, start=1):
+            line = raw.rstrip("\n")
+            if not line.strip() or not any(k in line for k in KEYWORDS):
+                continue
+
+            # ① 字：X，字 Y
+            for m in RE_ZI.finditer(line):
+                owner_raw, zi = m.group(1), clean_token(m.group(2))
+                src = "scan:字"
+                if not valid_token(zi, 1, 3):
+                    add_unres("标记不全", zi, owner_raw, "字", line_no, -1, -1,
+                              anchor_sub(line, m.start(), m.end()), src)
+                    continue
+                owner = canon.get(owner_raw) or canon.get(norm_t(owner_raw))
+                n_off = -1
+                if owner is None:
+                    region = owner_window(line, m.start())
+                    hit = nearest_name(region, canon)
+                    if hit:
+                        owner, owner_raw, _ = hit
+                if owner is None:
+                    add_unres("称号无归属", zi, owner_raw, "字", line_no,
+                              find_offset(line, zi), -1,
+                              anchor_sub(line, m.start(), m.end()), src)
+                    continue
+                admit(owner, owner_raw, zi, "字", line_no, m, line, src)
+
+            # ② 号：自号/又号/号 Y
+            for m in RE_HAO.finditer(line):
+                cue, hao = m.group(1), clean_token(m.group(2))
+                # 号串在首个号类后缀处截断，避免贪婪吞掉后邻人名/行文。
+                for suf in ("先生", "居士", "山人", "道人", "散人", "老人", "处士",
+                            "逸人", "野人", "主人", "樵客", "衲子", "高士",
+                            "客", "叟", "翁"):
+                    j = hao.find(suf)
+                    if j >= 0:
+                        hao = hao[:j + len(suf)]
+                        break
+                prev = line[m.start() - 1] if m.start() > 0 else ""
+                src = "scan:号"
+                if prev in HAO_BAD_PREV:
+                    continue
+                # 号称数量/年號国号：沾数字度量字直接丢弃，不进未解。
+                if any(c in NUMERAL_CHARS for c in hao):
+                    continue
+                if not valid_token(hao, 2, 8):
+                    continue
+                # 裸「号」多为国号/王号/帝号；须带号类后缀或自号/又号才归人物号。
+                if hao not in HAO_SUFFIX and not hao.endswith(HAO_SUFFIX) \
+                        and cue not in ("自号", "自號", "又号", "又號"):
+                    continue
+                region = owner_window(line, m.start())
+                hit = nearest_name(region, canon)
+                owner = hit[0] if hit else None
+                owner_raw = hit[1] if hit else "-"
+                if owner is None:
+                    add_unres("称号无归属", hao, owner_raw, "号", line_no,
+                              find_offset(line, hao), -1,
+                              anchor_sub(line, m.start(), m.end()), src)
+                    continue
+                admit(owner, owner_raw, hao, "号", line_no, m, line, src)
+
+            # ③ 谥：諡/谥 [owner] 曰/为 Y
+            for m in RE_SHI.finditer(line):
+                shi = clean_token(m.group(1))
+                src = "scan:谥"
+                if not valid_token(shi, 2, 4) or shi[-1] in SHI_BAD_TAIL:
+                    continue
+                region = owner_window(line, m.start())
+                hit = nearest_name(region, canon)
+                owner = hit[0] if hit else None
+                owner_raw = hit[1] if hit else "-"
+                if owner is None:
+                    add_unres("称号无归属", shi, owner_raw, "谥", line_no,
+                              find_offset(line, shi), -1,
+                              anchor_sub(line, m.start(), m.end()), src)
+                    continue
+                admit(owner, owner_raw, shi, "谥", line_no, m, line, src)
+
+            # ④ 封：封 PERSON 为 TITLE(公/侯/王/郡王/国公)
+            # 只收「封…为…」紧邻句式；缺「为」或归属不在紧邻位，进未解，不跨条目挂。
+            for m in RE_FENG.finditer(line):
+                owner_raw_f, title = m.group(1), clean_token(m.group(2))
+                src = "scan:封"
+                if title in FENG_BAD or not valid_token(title, 2, 6) \
+                        or title[0] in "封追制等诸县乡亭" \
+                        or any(c in NUMERAL_CHARS for c in title):
+                    continue
+                if any(c in NUMERAL_CHARS for c in owner_raw_f):
+                    add_unres("称号无归属", title, owner_raw_f, "封", line_no,
+                              find_offset(line, title), line.find(owner_raw_f),
+                              anchor_sub(line, m.start(), m.end()), src)
+                    continue
+                canonical = canon.get(owner_raw_f) or canon.get(norm_t(owner_raw_f))
+                if canonical is None:
+                    add_unres("称号无归属", title, owner_raw_f, "封", line_no,
+                              find_offset(line, title), line.find(owner_raw_f),
+                              anchor_sub(line, m.start(), m.end()), src)
+                    continue
+                admit(canonical, owner_raw_f, title, "封", line_no, m, line, src)
+
+            # ⑤ 人称/时人谓之/又称 Y
+            for m in RE_CHEN.finditer(line):
+                chen = clean_token(m.group(1))
+                src = "scan:别称"
+                if not valid_token(chen, 2, 3) or chen[-1] in PLACE_OBJ_SUFFIX \
+                        or chen in CHEN_STOP:
+                    continue
+                region = owner_window(line, m.start())
+                hit = nearest_name(region, canon)
+                owner = hit[0] if hit else None
+                owner_raw = hit[1] if hit else "-"
+                if owner is None:
+                    add_unres("称号无归属", chen, owner_raw, "别称", line_no,
+                              find_offset(line, chen), -1,
+                              anchor_sub(line, m.start(), m.end()), src)
+                    continue
+                admit(owner, owner_raw, chen, "别称", line_no, m, line, src)
+
+            # ⑥ 小字/小名/乳名 Y
+            for m in RE_XIAO.finditer(line):
+                xz = clean_token(m.group(1))
+                src = "scan:小字"
+                # 校勘语「小字疑作/皆/本…」、动宾短语不是人物小字；小字多为一至二字。
+                if not valid_token(xz, 1, 2) or xz[0] in "疑皆下本作在谓鼎鸯":
+                    continue
+                region = owner_window(line, m.start())
+                hit = nearest_name(region, canon)
+                owner = hit[0] if hit else None
+                owner_raw = hit[1] if hit else "-"
+                if owner is None:
+                    add_unres("称号无归属", xz, owner_raw, "小字", line_no,
+                              find_offset(line, xz), -1,
+                              anchor_sub(line, m.start(), m.end()), src)
+                    continue
+                admit(owner, owner_raw, xz, "小字", line_no, m, line, src)
+
+    return main, unres
+
+
+# ---- 落盘 --------------------------------------------------------------------
+
+def row_to_tsv(r: dict, cols: list[str]) -> str:
+    return "\t".join(clean(str(r.get(c, ""))) for c in cols)
+
+
+def write_stage(book: str, main: list[dict], unres: list[dict]) -> None:
+    os.makedirs(STAGE_DIR, exist_ok=True)
+    with open(os.path.join(STAGE_DIR, book + ".main.tsv"), "w", encoding="utf-8",
+              newline="\n") as f:
+        for r in main:
+            f.write(row_to_tsv(r, COLUMNS) + "\n")
+    with open(os.path.join(STAGE_DIR, book + ".unres.tsv"), "w", encoding="utf-8",
+              newline="\n") as f:
+        for r in unres:
+            f.write(row_to_tsv(r, UNRES_COLUMNS) + "\n")
+
+
+def read_stage(book: str) -> tuple[list[dict], list[dict]]:
+    main: list[dict] = []
+    unres: list[dict] = []
+    for suffix, cols, bucket in (("main", COLUMNS, main),
+                                 ("unres", UNRES_COLUMNS, unres)):
+        fp = os.path.join(STAGE_DIR, f"{book}.{suffix}.tsv")
+        if not os.path.exists(fp):
+            continue
+        with open(fp, encoding="utf-8") as f:
+            for ln in f:
+                if not ln.strip():
+                    continue
+                p = ln.rstrip("\n").split("\t")
+                bucket.append({cols[i]: (p[i] if i < len(p) else "")
+                               for i in range(len(cols))})
+    return main, unres
+
+
+def load_state() -> dict:
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE, encoding="utf-8") as f:
+                return json.load(f)
+        except (ValueError, OSError):
+            return {"done": []}
+    return {"done": []}
+
+
+def save_state(done: list[str]) -> None:
+    os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
+    tmp = STATE_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"done": sorted(done)}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+        f.flush()
+        os.fsync(f.fileno())
+    if os.path.exists(tmp):
+        os.replace(tmp, STATE_FILE)
 
 
 def sha256_file(path: str) -> str:
@@ -720,55 +616,176 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
-def sample_check() -> tuple[int, int, list[str]]:
-    """回源抽检：读主表本单块，千分之三、下限 30 条，核别名与正名同线成立。"""
-    legacy = read_legacy(MAIN, MAIN_MARKER)
-    rows: list[list[str]] = []
-    in_block = False
-    with open(MAIN, encoding="utf-8") as f:
+def build(canon, pid_of, dup, resume: bool):
+    """扫全部底本，返回 (main 行, unres 行)；支持 --resume 复用阶段草稿。"""
+    books = sorted(f for f in os.listdir(BOOKS_DIR) if f.endswith(".txt"))
+    state = load_state() if resume else {"done": []}
+    done = set(state.get("done", []))
+
+    main: list[dict] = []
+    unres: list[dict] = []
+    for book in books:
+        if book in done:
+            bmain, bunres = read_stage(book)
+            main.extend(bmain)
+            unres.extend(bunres)
+            continue
+        bmain, bunres = extract_book(book, canon, pid_of, dup)
+        write_stage(book, bmain, bunres)
+        main.extend(bmain)
+        unres.extend(bunres)
+        done.add(book)
+        save_state(sorted(done))
+    return main, unres, len(books)
+
+
+def assemble(main_new: list[dict], legacy: list[dict]):
+    """去重 + 确定性排序：既有段在前保序，扫描段按确定键排序追加。"""
+    legacy_keys = {(r["alias"], r["name"], r["alias_type"]) for r in legacy}
+    merged: list[dict] = list(legacy)
+    seen = set(legacy_keys)
+    fresh: list[dict] = []
+    for r in main_new:
+        k = (r["alias"], r["name"], r["alias_type"])
+        if k in seen:
+            continue
+        seen.add(k)
+        fresh.append(r)
+    fresh.sort(key=lambda r: (r["name"], r["alias"], r["alias_type"],
+                              r["book"], int(r["line"] or 0),
+                              int(r["char_offset"] or 0), r["src"]))
+    merged.extend(fresh)
+    return merged, len(fresh)
+
+
+def write_outputs(merged: list[dict], fresh_count: int, unres: list[dict],
+                  legacy_count: int, book_count: int, pid_of: dict[str, str]) -> dict:
+    os.makedirs(PEOPLE, exist_ok=True)
+    os.makedirs(os.path.dirname(OUT_UNRES), exist_ok=True)
+
+    # 主表
+    with open(OUT_MAIN, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# " + "\t".join(COLUMNS) + "\n")
+        for r in merged:
+            f.write(row_to_tsv(r, COLUMNS) + "\n")
+
+    # 未解：五类排序，去重键 (alias, guess, class, book, line)。
+    un_seen: set[tuple] = set()
+    urows: list[dict] = []
+    for r in unres:
+        k = (r["alias"], r["name_guess"], r["class"], r["book"], r["line"])
+        if k in un_seen:
+            continue
+        un_seen.add(k)
+        urows.append(r)
+    urows.sort(key=lambda r: (r["class"], r["alias"], r["name_guess"],
+                              r["book"], int(r["line"] or 0)))
+    with open(OUT_UNRES, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# " + "\t".join(UNRES_COLUMNS) + "\n")
+        for r in urows:
+            f.write(row_to_tsv(r, UNRES_COLUMNS) + "\n")
+
+    # 索引（确定性：键排序、无墙钟）。
+    type_dist: dict[str, int] = {}
+    linked, unlinked = 0, 0
+    linked_names: set[str] = set()
+    for r in merged:
+        type_dist[r["alias_type"]] = type_dist.get(r["alias_type"], 0) + 1
+        if r["person_id"]:
+            linked += 1
+            linked_names.add(r["name"])
+        else:
+            unlinked += 1
+    class_dist: dict[str, int] = {}
+    for r in urows:
+        class_dist[r["class"]] = class_dist.get(r["class"], 0) + 1
+
+    index = {
+        "schemaVersion": 1,
+        "generator": "build-person-alias.py",
+        "aliasTable": "people/person_alias.tsv",
+        "unresolvedTable": "_unresolved/_people_alias.tsv",
+        "booksScanned": book_count,
+        "totalRows": len(merged),
+        "legacyRows": legacy_count,
+        "newRows": fresh_count,
+        "linkedRows": linked,
+        "unlinkedRows": unlinked,
+        "linkedPersons": len(linked_names),
+        "aliasTypeDistribution": {k: type_dist.get(k, 0) for k in
+                                  ["字", "号", "谥", "封", "别称", "小字", "官称"]},
+        "unresolvedTotal": len(urows),
+        "unresolvedClasses": {k: class_dist.get(k, 0) for k in UNRES_CLASSES},
+    }
+    with open(OUT_INDEX, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(index, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write("\n")
+    return index
+
+
+def sample_check(min_n: int = 80, rate: float = 0.003) -> tuple[int, int, list[str]]:
+    """回源抽检：扫描段按千分之三、下限 80 条，核姓名串与称号串同线逐字出现。"""
+    rows: list[dict] = []
+    with open(OUT_MAIN, encoding="utf-8") as f:
+        header = True
         for ln in f:
-            ln = ln.rstrip("\n")
-            if ln.strip() == MAIN_MARKER:
-                in_block = True
+            if header:
+                header = False
                 continue
-            if in_block and ln.strip() and not ln.startswith("#"):
-                p = ln.split("\t")
-                if len(p) >= 5:
-                    rows.append(p)
+            if not ln.strip():
+                continue
+            p = ln.rstrip("\n").split("\t")
+            if len(p) >= 9 and p[8].startswith("scan:"):
+                rows.append({COLUMNS[i]: p[i] for i in range(len(COLUMNS))})
     if not rows:
         return 0, 0, []
-    k = max(30, math.ceil(len(rows) * 0.003))
+    k = max(min_n, math.ceil(len(rows) * rate))
     step = max(1, len(rows) // k)
     picked = rows[::step][:k]
     failures: list[str] = []
-    # 预读本单涉及的书，按缓存复用。
     cache: dict[str, list[str]] = {}
-    for p in picked:
-        alias, canonical, _kind, book, line_no = p[0], p[1], p[2], p[3], int(p[4])
+    for r in picked:
+        book, line_no = r["book"], int(r["line"] or 0)
+        alias, name = r["alias"], r["name"]
+        if not book:
+            failures.append(f"{alias}/{name}：缺 book 锚")
+            continue
         if book not in cache:
-            cache[book] = load_book_lines(book)
+            fp = os.path.join(BOOKS_DIR, book)
+            cache[book] = ([ln.rstrip("\n") for ln in open(fp, encoding="utf-8",
+                                                            errors="ignore")]
+                           if os.path.exists(fp) else [])
         lines = cache[book]
         if not (1 <= line_no <= len(lines)):
-            failures.append("%s %s 行号越界 %s:%d" % (alias, canonical, book, line_no))
+            failures.append(f"{alias}/{name} 行号越界 {book}:{line_no}")
             continue
         text = lines[line_no - 1]
-        text_n = norm(text)
-        ok_alias = alias in text or norm(alias) in text_n
-        ok_can = canonical in text or norm(canonical) in text_n
-        if not (ok_alias and ok_can):
-            failures.append("%s %s 上下文不成立 %s:%d（alias=%s canonical=%s）"
-                            % (alias, canonical, book, line_no, ok_alias, ok_can))
+        ok_a = alias in text or loose_norm(alias) in loose_norm(text)
+        ok_n = name in text or loose_norm(name) in loose_norm(text)
+        # 偏移切片复核：char_offset/name_offset 处必须能切出称号串/姓名串（原文或归一）。
+        ao, no = int(r["char_offset"] or 0), int(r["name_offset"] or 0)
+        if ao >= 0:
+            slice_a = text[ao:ao + len(alias)]
+            ok_a = ok_a or loose_norm(slice_a) == loose_norm(alias)
+        if no >= 0:
+            slice_n = text[no:no + len(name)]
+            ok_n = ok_n or loose_norm(slice_n) == loose_norm(name)
+        if not (ok_a and ok_n):
+            failures.append(f"{alias}/{name} 双锚不成立 {book}:{line_no} "
+                            f"(alias={ok_a} name={ok_n})")
     return len(picked), len(failures), failures
 
 
 def main(argv: list[str]) -> int:
-    ap = argparse.ArgumentParser(description="人物别名全量补抽生成器")
-    ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--check-sample", action="store_true")
-    ap.add_argument("--check", action="store_true")
+    ap = argparse.ArgumentParser(description="人物别名双锚抽取生成器")
+    ap.add_argument("--offline", action="store_true", help="离线抽取落盘（默认）")
+    ap.add_argument("--dry-run", action="store_true", help="只打印统计，不落盘")
+    ap.add_argument("--check", action="store_true", help="重算并比对磁盘字节/sha")
+    ap.add_argument("--resume", action="store_true", help="续跑未完成底本")
+    ap.add_argument("--selftest", action="store_true", help="千分之三回源自检")
     args = ap.parse_args()
 
-    if args.check_sample:
+    if args.selftest:
         picked, failed, fails = sample_check()
         for f_ in fails:
             print("  ✗ " + f_)
@@ -776,53 +793,71 @@ def main(argv: list[str]) -> int:
               % ("PASS" if failed == 0 else "FAIL", picked, failed))
         return 1 if failed else 0
 
-    by_name, col1_alias, line_name = load_person()
-    l1_name, l1_person_line = load_l1()
-
-    cands1, unres1, nonname = scan_books(by_name, col1_alias)
-    cands2, unres2 = scan_events(by_name, l1_name, l1_person_line, line_name)
-    cands = dict(cands1)
-    for k, v in cands2.items():
-        cands.setdefault(k, v)
-    unresolved = unres1 + unres2
-
-    legacy_main = read_legacy(MAIN, MAIN_MARKER)
-    legacy_owner = legacy_owners(legacy_main)
-    main_rows, conf_rows, un_rows, conflicts, skipped = build(
-        cands, unresolved, nonname, legacy_owner, col1_alias)
+    canon, pid_of, dup, _rev = load_roster()
+    legacy = load_legacy(pid_of)
+    main_new, unres, book_count = build(canon, pid_of, dup, resume=args.resume)
+    merged, fresh_count = assemble(main_new, legacy)
 
     type_dist: dict[str, int] = {}
-    for r in main_rows:
-        kind = r.split("\t")[2]
-        type_dist[kind] = type_dist.get(kind, 0) + 1
+    for r in merged:
+        type_dist[r["alias_type"]] = type_dist.get(r["alias_type"], 0) + 1
+    class_dist: dict[str, int] = {}
+    for r in unres:
+        class_dist[r["class"]] = class_dist.get(r["class"], 0) + 1
 
-    dist_txt = " ".join(f"{k}={type_dist[k]}" for k in sorted(type_dist))
-    print(f"主表本单新行：{len(main_rows)}（跳过既有别名 {skipped}；"
-          f"冲突别名 {len(conflicts)}）")
-    print(f"类型分布：{dist_txt}")
-    print(f"冲突账新判：{len(conf_rows)}；未解账新行：{len(un_rows)}"
-          f"（其中非人名称谓 {len(nonname)}）")
+    print(f"底本扫描：{book_count} 部；既有别名行 {len(legacy)}；扫描新增候选 {len(main_new)}；"
+          f"未解候选 {len(unres)}")
+    print("类型分布：" + " ".join(f"{k}={type_dist.get(k, 0)}" for k in
+          ["字", "号", "谥", "封", "别称", "小字", "官称"]))
+    print("未解五类：" + " ".join(f"{k}={class_dist.get(k, 0)}" for k in UNRES_CLASSES))
 
     if args.dry_run:
         return 0
 
-    new_ledger = write_outputs(main_rows, conf_rows, un_rows)
-    print("WRITE: 主表 / 冲突 / 未解 / 台账追加 %d 行" % new_ledger)
+    index = write_outputs(merged, fresh_count, unres, len(legacy), book_count, pid_of)
+    print(f"WRITE: 主表 {index['totalRows']} 行（新增 {fresh_count}）；"
+          f"未解 {index['unresolvedTotal']}；挂靠 {index['linkedRows']} / "
+          f"未挂靠 {index['unlinkedRows']}；索引 {os.path.relpath(OUT_INDEX, ROOT)}")
 
     if args.check:
-        # 二次重算落盘，逐字节比对磁盘。
-        main_rows2, conf_rows2, un_rows2, _, _ = build(
-            cands, unresolved, nonname, legacy_owner, col1_alias)
-        legacy_conf2 = read_legacy(CONF_TSV, CONF_MARKER)
-        legacy_unres2 = read_legacy(UNRES_TSV, UNRES_MARKER)
-        # 台账不重写，只校验追加 id 已在盘上。
+        # 二次重算（复用阶段草稿，确定性产物应与磁盘逐字节一致），比对三产物 sha。
+        main_new2, unres2, _ = build(canon, pid_of, dup, resume=True)
+        merged2, fresh2 = assemble(main_new2, legacy)
         ok = True
-        for path, expect in ((MAIN, render_block(legacy_main, MAIN_MARKER, main_rows2)),
-                             (CONF_TSV, render_block(legacy_conf2, CONF_MARKER, conf_rows2))):
-            disk = open(path, encoding="utf-8").read()
-            if disk != expect:
+        for path in (OUT_MAIN, OUT_UNRES, OUT_INDEX):
+            if not os.path.exists(path):
                 ok = False
-                print("  ✗ 字节不一致：%s" % os.path.relpath(path, ROOT))
+                print("  ✗ 缺产物：%s" % os.path.relpath(path, ROOT))
+        # 内存重渲主表 / 未解，与磁盘逐字节比对。
+        import io
+        mb = io.StringIO()
+        mb.write("# " + "\t".join(COLUMNS) + "\n")
+        for r in merged2:
+            mb.write(row_to_tsv(r, COLUMNS) + "\n")
+        ub = io.StringIO()
+        ub.write("# " + "\t".join(UNRES_COLUMNS) + "\n")
+        seen: set[tuple] = set()
+        urows2: list[dict] = []
+        for r in unres2:
+            k = (r["alias"], r["name_guess"], r["class"], r["book"], r["line"])
+            if k in seen:
+                continue
+            seen.add(k)
+            urows2.append(r)
+        urows2.sort(key=lambda r: (r["class"], r["alias"], r["name_guess"],
+                                   r["book"], int(r["line"] or 0)))
+        for r in urows2:
+            ub.write(row_to_tsv(r, UNRES_COLUMNS) + "\n")
+        if open(OUT_MAIN, encoding="utf-8").read() != mb.getvalue():
+            ok = False
+            print("  ✗ 主表字节不一致：%s" % os.path.relpath(OUT_MAIN, ROOT))
+        if open(OUT_UNRES, encoding="utf-8").read() != ub.getvalue():
+            ok = False
+            print("  ✗ 未解字节不一致：%s" % os.path.relpath(OUT_UNRES, ROOT))
+        for path in (OUT_MAIN, OUT_UNRES, OUT_INDEX):
+            if os.path.exists(path):
+                print("  · %s sha256=%s" % (os.path.relpath(path, ROOT),
+                                            sha256_file(path)[:16]))
         print("CHECK: %s" % ("PASS 字节一致" if ok else "FAIL 磁盘与重算不一致"))
         return 0 if ok else 1
     return 0

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-03T21:55:30+08:00",
+  "generated_at": "2026-12-04T00:31:28+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 2421,
+  "entryCount": 2426,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -91,9 +91,9 @@
     },
     "PERSON": {
       "label": "人物",
-      "files": 806,
-      "rows": 835873,
-      "bytes": 237792829,
+      "files": 807,
+      "rows": 845218,
+      "bytes": 238345188,
       "confidence": {
         "medium": 61852,
         "high": 5772,
@@ -103,13 +103,13 @@
     },
     "READING": {
       "label": "阅读资产",
-      "files": 45,
-      "rows": 241216,
-      "bytes": 24854482,
+      "files": 49,
+      "rows": 244867,
+      "bytes": 25340084,
       "confidence": {
         "high": 19669,
-        "medium": 124828,
-        "low": 95415
+        "medium": 128382,
+        "low": 95477
       }
     }
   },
@@ -28907,6 +28907,18 @@
       "confidence": null
     },
     {
+      "path": "people/person_alias.tsv",
+      "domain": "PERSON",
+      "rows": 9345,
+      "bytes": 552359,
+      "sha256": "75a45b121ea92a7d96280e239fbde1f7e5c2bd8ccd039d71d926236da72cbf3a",
+      "generator": "legacy:no-generator",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
       "path": "people/person_alias_conflicts.tsv",
       "domain": "PERSON",
       "rows": 1120,
@@ -29377,25 +29389,25 @@
     {
       "path": "reading/notes/notes_index.tsv",
       "domain": "READING",
-      "rows": 36,
-      "bytes": 4969,
-      "sha256": "ac5660785691ea954ea63a7ac93218bdce908d3a1e8ba02a91470bf29cf67a5e",
+      "rows": 40,
+      "bytes": 5681,
+      "sha256": "d704d3bb36c5224304d131a938c1dabe86a77980d081c814e157a15b34b1672f",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
         "high": 2,
-        "medium": 32,
-        "low": 1
+        "medium": 35,
+        "low": 2
       }
     },
     {
       "path": "reading/notes/notes_unresolved.tsv",
       "domain": "READING",
-      "rows": 60,
-      "bytes": 6062,
-      "sha256": "d8c5a553766e9c867f58b57ef7e0177bde8c307e92e2d826cecd247e033601ea",
+      "rows": 91,
+      "bytes": 9472,
+      "sha256": "97dd0747f1816558d13cbb33fd56b8d91d612d663f63a7c01c05cb063c996ee8",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -29893,6 +29905,62 @@
       "has_source": false,
       "confidence": {
         "medium": 3387
+      }
+    },
+    {
+      "path": "reading/notes/nt046.tsv",
+      "domain": "READING",
+      "rows": 879,
+      "bytes": 198556,
+      "sha256": "ceac1d137132177489dcf163fe0c1e4cce03684d021988f360f2b04572e1fdbc",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 878
+      }
+    },
+    {
+      "path": "reading/notes/nt047.tsv",
+      "domain": "READING",
+      "rows": 1069,
+      "bytes": 70525,
+      "sha256": "d2db3f88f7dd1c2de9d3634b13b7d3b9b8bfbdbfa6ac53662358929c9c07de29",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 1068
+      }
+    },
+    {
+      "path": "reading/notes/nt048.tsv",
+      "domain": "READING",
+      "rows": 1606,
+      "bytes": 209183,
+      "sha256": "3ad25e2787a94757e8a30ddcaf8b98816380a1ea40e4cf2fb3c346dd2e653e1c",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 1605
+      }
+    },
+    {
+      "path": "reading/notes/nt049.tsv",
+      "domain": "READING",
+      "rows": 62,
+      "bytes": 3216,
+      "sha256": "1ce7d0745102572194be50dcaf1a2e5b0370aafa75f7ac051ca8ff298b576c78",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "low": 61
       }
     },
     {
