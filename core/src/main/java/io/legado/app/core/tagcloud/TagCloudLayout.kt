@@ -2,6 +2,7 @@ package io.legado.app.core.tagcloud
 
 import io.legado.app.core.tag.TagTaxonomyBuilder
 import kotlin.math.max
+import kotlin.math.ln
 
 /**
  * 书库「标签云」权重分桶与排布顺序纯规则内核（零平台依赖，纯 JVM 可单测）。
@@ -31,6 +32,9 @@ import kotlin.math.max
  * 抛异常、禁静默吞掉脏数据。
  */
 object TagCloudLayout {
+
+    /** 1+x 的自然对数；x ≥ 0 时避免直接取 log 造成的下溢，口径与 log1p 一致。 */
+    private fun log1p(x: Double): Double = ln(1.0 + x)
 
     /**
      * 默认最大显示条数（兜底，规格切片未给标签云一屏条数）。

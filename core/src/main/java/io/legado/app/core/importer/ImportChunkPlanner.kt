@@ -380,8 +380,8 @@ object ImportChunkPlanner {
         for (index in 0 until newTotal) {
             val start = index * newSize
             val end = minOf(start + newSize, total)
-            val firstOld = Math.floorDiv(start, oldSize)
-            val lastOld = Math.floorDiv(end - 1, oldSize)
+            val firstOld = Math.floorDiv(start, oldSize).toInt()
+            val lastOld = Math.floorDiv(end - 1, oldSize).toInt()
             if ((firstOld..lastOld).all { oldCompleted.contains(it) }) {
                 mappedCompleted += index
             }

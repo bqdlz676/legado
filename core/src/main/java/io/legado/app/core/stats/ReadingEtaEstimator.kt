@@ -426,7 +426,7 @@ object ReadingEtaEstimator {
             }
             acc += monthDays[i]
         }
-        return Triple(y.toLong(), month, day)
+        return Triple(y.toLong(), month.toInt(), day.toInt())
     }
 
     // 闰年判定：四年一闰、百年不闰、四百年再闰。

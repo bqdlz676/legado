@@ -343,7 +343,7 @@ interface GlowSweepContract {
             rawProgress: Double,
             t: Double,
         ): Double {
-            if (tier == CapabilityTier.LOW || trigger == TriggerType.BREATHE) {
+            if (tier == FrostedGlassContract.CapabilityTier.LOW || trigger == TriggerType.BREATHE) {
                 val phase = (2.0 * PI * t / BREATHE_PERIOD_MS) % (2.0 * PI)
                 return BREATHE_GLOW_BASE + BREATHE_GLOW_AMPLITUDE * (1.0 - cos(phase)) / 2.0
             }
@@ -351,10 +351,10 @@ interface GlowSweepContract {
         }
 
         /** 档位 → 辉光半径；低档 / 中档 / 高档收窄口径集中一处。 */
-        private fun radiusForTier(tier: CapabilityTier): Double = when (tier) {
-            CapabilityTier.LOW -> LOW_GLOW_RADIUS_DP
-            CapabilityTier.MEDIUM -> MEDIUM_GLOW_RADIUS_DP
-            CapabilityTier.HIGH -> HIGH_GLOW_RADIUS_DP
+        private fun radiusForTier(tier: FrostedGlassContract.CapabilityTier): Double = when (tier) {
+            FrostedGlassContract.CapabilityTier.LOW -> LOW_GLOW_RADIUS_DP
+            FrostedGlassContract.CapabilityTier.MEDIUM -> MEDIUM_GLOW_RADIUS_DP
+            FrostedGlassContract.CapabilityTier.HIGH -> HIGH_GLOW_RADIUS_DP
         }
     }
 }
