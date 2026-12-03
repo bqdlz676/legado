@@ -3,6 +3,7 @@ package io.legado.app.core.data.parse
 import io.legado.app.core.data.AssetReader
 import io.legado.app.core.data.DataAssetRegistry
 import io.legado.app.core.data.DataDomain
+import io.legado.app.core.data.source.AssetResolver
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -201,6 +202,23 @@ class CalendarTables(
             val moons = DataAssetRegistry.open(DataDomain.CALENDAR, "calendar/new_moons.tsv") ?: return null
             val shushu = DataAssetRegistry.open(DataDomain.CALENDAR, "calendar/shushu_tables.tsv") ?: return null
             return fromReaders(days, years, terms, moons, shushu)
+        }
+
+        /**
+         * 资产源工厂：经 [AssetResolver] 按域定位 + 清单核对；任一资产 Missing（无句柄）
+         * 返回 null，Unlisted / Drifted 降级可读，文本仍走既有 [fromText] 解析口径。
+         */
+        fun fromResolver(resolver: AssetResolver): CalendarTables? {
+            val days = resolver.resolve(DataDomain.CALENDAR, "calendar/ganzhi_days.tsv") ?: return null
+            val years = resolver.resolve(DataDomain.CALENDAR, "calendar/ganzhi_years.tsv") ?: return null
+            val terms = resolver.resolve(DataDomain.CALENDAR, "calendar/solar_terms.tsv") ?: return null
+            val moons = resolver.resolve(DataDomain.CALENDAR, "calendar/new_moons.tsv") ?: return null
+            val shushu = resolver.resolve(DataDomain.CALENDAR, "calendar/shushu_tables.tsv") ?: return null
+            if (days.handle == null || years.handle == null || terms.handle == null ||
+                moons.handle == null || shushu.handle == null
+            ) return null
+            return fromText(days.handle?.text, years.handle?.text, terms.handle?.text,
+                moons.handle?.text, shushu.handle?.text)
         }
 
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */

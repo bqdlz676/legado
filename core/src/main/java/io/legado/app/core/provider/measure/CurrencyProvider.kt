@@ -1,7 +1,9 @@
 package io.legado.app.core.provider.measure
 
+import io.legado.app.core.data.DataDomain
 import io.legado.app.core.data.parse.CurrencyEntry
 import io.legado.app.core.data.parse.MeasureCurrencyTables
+import io.legado.app.core.data.source.AssetResolver
 
 /**
  * 历代钱币查询接缝（纯 JVM、确定性、零平台依赖）。
@@ -66,5 +68,15 @@ class DefaultCurrencyProvider(
         /** 空实现：检索恒返 null / 空集合，进位常量仍按传统口径可用。 */
         fun empty(): CurrencyProvider =
             DefaultCurrencyProvider(MeasureCurrencyTables.fromText(null, null))
+
+        /**
+         * 资产源装配：经 [AssetResolver] 取钱币表；Missing 回落空实现占位，
+         * Unlisted / Drifted 降级可读，解析口径与既有 [fromText] 同一套。
+         */
+        fun fromResolver(resolver: AssetResolver): CurrencyProvider {
+            val asset = resolver.resolve(DataDomain.CURRENCY, "entity/currency.tsv")
+            val text = asset?.handle?.text
+            return DefaultCurrencyProvider(MeasureCurrencyTables.fromText(null, text))
+        }
     }
 }

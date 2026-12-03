@@ -1,7 +1,9 @@
 package io.legado.app.core.provider.measure
 
+import io.legado.app.core.data.DataDomain
 import io.legado.app.core.data.parse.MeasureCurrencyTables
 import io.legado.app.core.data.parse.MeasureEntry
+import io.legado.app.core.data.source.AssetResolver
 
 /**
  * 度量衡查询接缝（纯 JVM、确定性、零平台依赖）。
@@ -46,5 +48,15 @@ class DefaultMeasureProvider(
         /** 空实现：查询恒返 null，供装配缺失占位。 */
         fun empty(): MeasureProvider =
             DefaultMeasureProvider(MeasureCurrencyTables.fromText(null, null))
+
+        /**
+         * 资产源装配：经 [AssetResolver] 取度量衡表；Missing 回落空实现占位，
+         * Unlisted / Drifted 降级可读，解析口径与既有 [fromText] 同一套。
+         */
+        fun fromResolver(resolver: AssetResolver): MeasureProvider {
+            val asset = resolver.resolve(DataDomain.MEASURE, "entity/measure.tsv")
+            val text = asset?.handle?.text
+            return DefaultMeasureProvider(MeasureCurrencyTables.fromText(text, null))
+        }
     }
 }
