@@ -150,10 +150,11 @@ object PageNumberComposer {
             return reject(events, reason, PageNumberRejectReason.ROMAN_OUT_OF_RANGE)
         }
 
-        // 生成当期页码文本；比式为「当前页/总页数」，罗马按标准减法式，纯数字直出。
+        // 生成当期页码文本：当前页占位符只代当前页（纯数字直出 / 罗马标准减法式）；
+        // 比式「当前页/总页数」由模板里的总页数占位符拼出，不在此把总页数烤进当前页文本，避免再被模板替换追加一次。
         val pageText = when (style) {
             PageNumberStyle.PLAIN -> page.toString()
-            PageNumberStyle.RATIO -> "$page/$totalPages"
+            PageNumberStyle.RATIO -> page.toString()
             PageNumberStyle.ROMAN -> toRoman(page)
         }
         val totalText = totalPages?.toString()
