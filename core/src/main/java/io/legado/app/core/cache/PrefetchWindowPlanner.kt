@@ -367,7 +367,8 @@ object PrefetchWindowPlanner {
             }
 
             val est = estimateBytes(chapter)
-            if (knownBytes[chapter] == null) usedEstimate = true
+            val knownSize = knownBytes[chapter]
+            if (knownSize == null) usedEstimate = true
 
             // 章数预算用尽：触及上限口径记水位过高，其余记超预算。
             if (admitted >= target) {
@@ -379,8 +380,9 @@ object PrefetchWindowPlanner {
                 abandoned += AbandonedEntry(chapter, reason)
                 continue
             }
-            // 字节余量用尽：占用未超限时按余量拦；占用已超限时靠提前淘汰腾位，本件不拦。
-            if (headroom > 0L && admittedBytes + est > headroom) {
+            // 字节余量用尽：只对已知实字节章按余量拦；均值 / 兜底估算章体量未定，
+            // 不在硬字节闸内剔除（估算口径已在 estimateNote 留痕），避免缺数章被估算值误拦空清单。
+            if (knownSize != null && headroom > 0L && admittedBytes + est > headroom) {
                 abandoned += AbandonedEntry(chapter, AbandonReason.OVER_BUDGET)
                 continue
             }
