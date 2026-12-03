@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-04T03:52:38+08:00",
+  "generated_at": "2026-12-04T05:46:53+08:00",
   "assetsDir": "app/src/main/assets",
   "entryCount": 2428,
   "domains": {
@@ -81,8 +81,8 @@
     "LEXICON": {
       "label": "典故词条",
       "files": 18,
-      "rows": 335661,
-      "bytes": 36218979,
+      "rows": 335663,
+      "bytes": 36222139,
       "confidence": {
         "high": 32549,
         "low": 29835,
@@ -92,11 +92,11 @@
     "PERSON": {
       "label": "人物",
       "files": 809,
-      "rows": 2423576,
-      "bytes": 267972667,
+      "rows": 2705909,
+      "bytes": 274129953,
       "confidence": {
-        "medium": 87248,
-        "high": 38218,
+        "medium": 89963,
+        "high": 50361,
         "low": 76874,
         "L2": 15451
       }
@@ -14739,9 +14739,9 @@
     {
       "path": "lexicon/allusion/allusion_stats.tsv",
       "domain": "LEXICON",
-      "rows": 6445,
-      "bytes": 189434,
-      "sha256": "7e8393f2617d7e6b35d5315414d344821ffd22e273b9af2044bf756bd6a6d639",
+      "rows": 6446,
+      "bytes": 189460,
+      "sha256": "6088a1bdac2983492d6eadac75f79cb439eb45cdaa9043f8107aad415f5eb84b",
       "generator": "build-allusion-index.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14768,8 +14768,8 @@
       "path": "lexicon/allusion/by_head2.tsv",
       "domain": "LEXICON",
       "rows": 20393,
-      "bytes": 1896824,
-      "sha256": "f005338187edb759db884a9c9e20c60c5013a86d2e73d6592dc5b864ebe3c1f8",
+      "bytes": 1899922,
+      "sha256": "95a3f2fe50e02542dafc52074ffa6091a31f6fe953fd14f7c7b0041ee8d7e279",
       "generator": "build-allusion-index.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14791,9 +14791,9 @@
     {
       "path": "lexicon/allusion/by_source.tsv",
       "domain": "LEXICON",
-      "rows": 6445,
-      "bytes": 404230,
-      "sha256": "5d059abaf8f1c5aba7cc22b4eae29c54484e6df8ae3c7c4715c1cb80e5f37fe4",
+      "rows": 6446,
+      "bytes": 404245,
+      "sha256": "a2814b87b03162a1f5cba86d957e7dfb4c9dba92826aa99d083875c2307964f1",
       "generator": "build-allusion-index.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14804,8 +14804,8 @@
       "path": "lexicon/allusion/by_term.tsv",
       "domain": "LEXICON",
       "rows": 31726,
-      "bytes": 836320,
-      "sha256": "aefdf543bfb758bff3d13105dfb784f35b16db36f7b460b4383e271b3a8a22c6",
+      "bytes": 836341,
+      "sha256": "2117caeba6ecf273e1de7093103abbdbde59ddecabb3dfe731605bce9a245575",
       "generator": "build-allusion-index.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -28897,9 +28897,9 @@
     {
       "path": "people/office_holders.tsv",
       "domain": "PERSON",
-      "rows": 953,
-      "bytes": 150140,
-      "sha256": "b68b822bbf3efeebd72376b4b2119bf5eeef0ebf0098bc252b430ba4f2fa9ce5",
+      "rows": 984,
+      "bytes": 157290,
+      "sha256": "9deb9efb9fb9ddbad98f81d6079a7c87e32d5ba31734922520e54deb0804260f",
       "generator": "build-person-office.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -28909,9 +28909,9 @@
     {
       "path": "people/office_index.json",
       "domain": "PERSON",
-      "rows": 1536474,
-      "bytes": 23792387,
-      "sha256": "e6ab294f0e80ead39ed384c19bed0e95d767de5c59592b1698c83e5a848c5b70",
+      "rows": 1803918,
+      "bytes": 27874725,
+      "sha256": "c45b5c60b88b7d039d1f9f5ee55b80098cd4eeee482c139bf1aabb0be9ec38cd",
       "generator": "legacy:no-generator",
       "snapshot": null,
       "legacy_flat": false,
@@ -29117,16 +29117,16 @@
     {
       "path": "people/person_office.tsv",
       "domain": "PERSON",
-      "rows": 82349,
-      "bytes": 11044853,
-      "sha256": "68b09bba16ee72bb9ff5d7e3d80750879b786b5507fb9dc33d24501f3333e0fd",
+      "rows": 97207,
+      "bytes": 13112651,
+      "sha256": "332470335fd35f87e04566bde184dc9bde77766308cdb6875c92d1550e4225a5",
       "generator": "build-person-office.py",
       "snapshot": null,
       "legacy_flat": false,
       "has_source": false,
       "confidence": {
-        "medium": 45596,
-        "high": 36752
+        "medium": 48311,
+        "high": 48895
       }
     },
     {
