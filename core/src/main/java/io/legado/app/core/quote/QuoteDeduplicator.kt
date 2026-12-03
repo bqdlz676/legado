@@ -141,7 +141,9 @@ object QuoteDeduplicator {
                         candidate.length >= MIN_COMPARABLE_LENGTH &&
                         candidate.contains(shortKey)
                 }
-                .maxWithOrNull(compareByDescending<String> { it.length }.thenBy { it })
+                .sortedWith(
+                    compareByDescending<String> { it.length }.thenBy { it },
+                ).firstOrNull()
                 ?: return@forEach
 
             val short = registry.getValue(shortKey)
