@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-03T18:20:39+08:00",
+  "generated_at": "2026-12-03T18:47:35+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 2420,
+  "entryCount": 2417,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -63,18 +63,18 @@
     },
     "GEO": {
       "label": "地理",
-      "files": 345,
-      "rows": 2954496,
-      "bytes": 317169668,
+      "files": 342,
+      "rows": 2927909,
+      "bytes": 313313533,
       "confidence": {
-        "high": 102954,
+        "high": 102209,
         "medium": 1045098,
         "标准名未收录：山川表未收录该名": 10507,
         "标准名未收录：句内与标题栈均无主体": 5321,
         "别名 token 抽取失败：标记后无 2–8 字有效地名": 2357,
         "异称与标准名同形，不构成别称关系": 2504,
         "标准名未收录：主体为叙述残片，非山川地名": 7586,
-        "low": 8690,
+        "low": 8080,
         "unmatched": 3
       }
     },
@@ -19312,33 +19312,9 @@
     {
       "path": "map/water/coastline_cn.json",
       "domain": "GEO",
-      "rows": 39424,
-      "bytes": 498255,
-      "sha256": "4756360bf8521b97ef24ade6b4e1ada9227f6d85f191f26415cdd2175961e2e6",
-      "generator": "build-water-layers.py",
-      "snapshot": null,
-      "legacy_flat": false,
-      "has_source": false,
-      "confidence": null
-    },
-    {
-      "path": "map/water/coastline_cn.tsv",
-      "domain": "GEO",
-      "rows": 4125,
-      "bytes": 537305,
-      "sha256": "cd3c828033ab0fe19e8144ceed04fb448374ef8fad9ebe3bbfcda8d0e5b5e4b8",
-      "generator": "build-water-polygon.py",
-      "snapshot": null,
-      "legacy_flat": false,
-      "has_source": false,
-      "confidence": null
-    },
-    {
-      "path": "map/water/consistency.json",
-      "domain": "GEO",
-      "rows": 4819,
-      "bytes": 68200,
-      "sha256": "0bfe7739cf31e87432f9c6117015ce33f512d6617189b037ffdc922ec723b425",
+      "rows": 21778,
+      "bytes": 279540,
+      "sha256": "49ec629c6fdf78b9109c6a86901d376331ed9b23a96053f1af9cef5fb99d9079",
       "generator": "build-water-layers.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -19394,21 +19370,6 @@
       "confidence": null
     },
     {
-      "path": "map/water/lake_polygon.tsv",
-      "domain": "GEO",
-      "rows": 1356,
-      "bytes": 3058847,
-      "sha256": "6dde74fb28e4f61781d96a9465e1dbc3e23dca4199e6bb261c000f05cf449f31",
-      "generator": "build-water-polygon.py",
-      "snapshot": null,
-      "legacy_flat": false,
-      "has_source": true,
-      "confidence": {
-        "low": 610,
-        "high": 745
-      }
-    },
-    {
       "path": "map/water/lakes.json",
       "domain": "GEO",
       "rows": 7614,
@@ -19421,11 +19382,11 @@
       "confidence": null
     },
     {
-      "path": "map/water/lakes_polygon.json",
+      "path": "map/water/lakes_poly.json",
       "domain": "GEO",
-      "rows": 689879,
-      "bytes": 9253213,
-      "sha256": "a94d44d955878c720545f1e9328658aa6409288bc2605b0e6878a3632fd4def7",
+      "rows": 691234,
+      "bytes": 9278515,
+      "sha256": "a4632605a35198991ec035e94d6872a707940f47c72025baa5a830f5e034cc81",
       "generator": "build-water-layers.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -19524,9 +19485,9 @@
     {
       "path": "map/water/water_unresolved.tsv",
       "domain": "GEO",
-      "rows": 109,
-      "bytes": 45469,
-      "sha256": "3b798598c998f5bc2196f78b09809aa7045661144128b17873184eeb9856f6bd",
+      "rows": 113,
+      "bytes": 47099,
+      "sha256": "63b0c1c0437f3f91f4c74cf5c44d6c0b9eca7d6b4bfad578ea76e6715b808700",
       "generator": "build-water-polygon.py",
       "snapshot": null,
       "legacy_flat": false,

@@ -92,6 +92,19 @@ COORD_CONF_MEDIUM = "medium"
 COORD_CONF_LOW = "low"
 COORD_SOURCE_DERIVED = "DERIVED"
 
+# 下游推细契约：``build-modern-coords.py`` 在基础层 7 列推导投影上逐级推细，
+# 追加第 8 列 ``srcChain``（锚点溯源链），并把锚点升级到更细档位。
+# 为什么校验分层：derived_index / coord_unresolved / _index.json 的推导段归下游
+# 推细产物；基础层 ``--check`` 只担保其条数与契约口径，逐行字节相等由推细脚本
+# 自检（``_self_check``）负责。基础层自有产物（分片 / grid_index /
+# modern_unresolved）仍走严格字节比对。
+DERIVED_HEADER = "# code\tlevel\tlng\tlat\tcell\tderivedLevel\tanchorCode\tsrcChain"
+DERIVED_COLUMNS = "code,level,lng,lat,cell,derivedLevel,anchorCode,srcChain"
+DERIVED_LEVEL_TAGS = {
+    "province-anchor", "city-anchor", "county-anchor",
+    "street-anchor", "village-anchor", "none-anchor",
+}
+
 # 未回填条目留痕元数据（新规矩：不许只写「无权威源」，必须逐源记试取与备选）。
 # triedSources 格式 `源:结果`；nextSources 按穷举顺序列出尚未尝试的备选；
 # retryPolicy 写明下次自动重试的触发条件与保持 null 的纪律。
@@ -945,6 +958,103 @@ def _rebuild(want: set[str]):
     return snap_dir, records, unresolved, conflicts, prov_shards, city_shards, index
 
 
+def _check_index_meta(index_path: Path, index: dict) -> list[str]:
+    """``_index.json`` 契约校验：计数块必须与重算一致；derivedIndex 列名对齐推细 8 列。
+
+    为什么不做整 JSON 字节相等：``derivedIndex.columns`` 由下游推细脚本补登；
+    基础层只担保条数（总数 / 权威 / 推导 / 空 / 格网 / 冲突 / 分片）不虚。
+    """
+    problems: list[str] = []
+    if not index_path.exists():
+        return ["_index.json：缺失"]
+    actual = json.loads(index_path.read_text(encoding="utf-8"))
+    pairs = [
+        ("coord.total", index["coord"]["total"], actual.get("coord", {}).get("total")),
+        ("coord.authoritative", index["coord"]["authoritative"],
+         actual.get("coord", {}).get("authoritative")),
+        ("coord.derived", index["coord"]["derived"], actual.get("coord", {}).get("derived")),
+        ("coord.null", index["coord"]["null"], actual.get("coord", {}).get("null")),
+        ("gridIndex.rows", index["gridIndex"]["rows"],
+         actual.get("gridIndex", {}).get("rows")),
+        ("derivedIndex.rows", index["derivedIndex"]["rows"],
+         actual.get("derivedIndex", {}).get("rows")),
+        ("coordConflicts.rows", index["coordConflicts"]["rows"],
+         actual.get("coordConflicts", {}).get("rows")),
+        ("totals.shards", index["totals"]["shards"],
+         actual.get("totals", {}).get("shards")),
+    ]
+    for label, expected, disk in pairs:
+        if expected != disk:
+            problems.append("_index.json：%s 重算 %s ≠ 磁盘 %s" % (label, expected, disk))
+    if actual.get("derivedIndex", {}).get("columns") != DERIVED_COLUMNS:
+        problems.append("_index.json：derivedIndex.columns 与推细契约 8 列不符")
+    return problems
+
+
+def _check_coord_unresolved(conflict_path: Path, conflicts: list[dict]) -> list[str]:
+    """缺口台账校验：重算出的现行冲突条目必须全部落台账（缺口不许丢）。
+
+    为什么不做字节相等：reason 段允许下游推细追加「｜推细卡点：…」诊断，
+    也保留既有审计脚本登记的弱单源残留行；台账只担保现行冲突 code 不缺失。
+    """
+    problems: list[str] = []
+    if not conflict_path.exists():
+        return ["coord_unresolved.tsv：缺失"]
+    disk_codes: set[str] = set()
+    with conflict_path.open(encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            disk_codes.add((row.get("# code") or "").strip())
+    recompute = {c["code"] for c in conflicts}
+    missing = sorted(recompute - disk_codes)
+    if missing:
+        problems.append("coord_unresolved.tsv：现行冲突缺口 %d 条未落台账（示例 %s）"
+                        % (len(missing), missing[:3]))
+    return problems
+
+
+def _check_derived_index(derived_path: Path, records: list[dict]) -> list[str]:
+    """推导索引契约校验：表头 8 列、条数等于推导总数、层级 / 档位 / 坐标合法。
+
+    为什么不做逐行字节相等：推导投影经下游推细脚本逐级升级锚点并补 srcChain，
+    逐行复算归推细自检；基础层在此只拦表头回退、条数漂移、非法档位与越界坐标。
+    """
+    problems: list[str] = []
+    if not derived_path.exists():
+        return ["derived_index.tsv：缺失"]
+    lines = derived_path.read_text(encoding="utf-8").splitlines()
+    if not lines:
+        return ["derived_index.tsv：空文件"]
+    if lines[0] != DERIVED_HEADER:
+        problems.append("derived_index.tsv：表头与推细契约 8 列不符")
+    expected = sum(1 for r in records if r["coord_source"] == COORD_SOURCE_DERIVED)
+    rows = lines[1:]
+    if len(rows) != expected:
+        problems.append("derived_index.tsv：条数 %d ≠ 推导条目 %d" % (len(rows), expected))
+    bad_level = bad_tag = bad_coord = 0
+    for ln in rows:
+        p = ln.split("\t")
+        if len(p) < 7:
+            bad_level += 1
+            continue
+        if p[1] not in LEVEL_META:
+            bad_level += 1
+        if p[5] not in DERIVED_LEVEL_TAGS:
+            bad_tag += 1
+        try:
+            lng, lat = float(p[2]), float(p[3])
+            if not (-180 <= lng <= 180 and -90 <= lat <= 90):
+                bad_coord += 1
+        except ValueError:
+            bad_coord += 1
+    if bad_level:
+        problems.append("derived_index.tsv：层级非法 %d 条" % bad_level)
+    if bad_tag:
+        problems.append("derived_index.tsv：推导档位非法 %d 条" % bad_tag)
+    if bad_coord:
+        problems.append("derived_index.tsv：坐标非法 %d 条" % bad_coord)
+    return problems
+
+
 def cmd_check(want: set[str]) -> int:
     snap_dir, records, unresolved, conflicts, prov_shards, city_shards, index = _rebuild(want)
     problems: list[str] = []
@@ -964,11 +1074,11 @@ def cmd_check(want: set[str]) -> int:
             problems.append("%s：内容漂移" % rel)
 
     # 2) 索引 / 未决表 / 格网索引比对。
+    # 归属分层：基础层自有产物（分片、grid_index、modern_unresolved）逐件字节比对；
+    # 下游推细产物（derived_index、coord_unresolved、_index.json 推导段）走契约校验，
+    # 理由见 DERIVED_HEADER 注释——推细脚本在投影上二次加工，字节口径不归基础层。
     index_path = MODERN_DIR / "_index.json"
-    if not index_path.exists():
-        problems.append("_index.json：缺失")
-    elif json.loads(index_path.read_text(encoding="utf-8")) != index:
-        problems.append("_index.json：与重算结果不一致")
+    problems.extend(_check_index_meta(index_path, index))
 
     unres_path = MODERN_DIR / "modern_unresolved.tsv"
     if not unres_path.exists():
@@ -977,10 +1087,7 @@ def cmd_check(want: set[str]) -> int:
         problems.append("modern_unresolved.tsv：内容漂移")
 
     conflict_path = MODERN_DIR / "coord_unresolved.tsv"
-    if not conflict_path.exists():
-        problems.append("coord_unresolved.tsv：缺失")
-    elif conflict_path.read_text(encoding="utf-8") != render_coord_conflicts(conflicts):
-        problems.append("coord_unresolved.tsv：内容漂移")
+    problems.extend(_check_coord_unresolved(conflict_path, conflicts))
 
     grid_path = MODERN_DIR / "grid_index.tsv"
     if not grid_path.exists():
@@ -989,10 +1096,7 @@ def cmd_check(want: set[str]) -> int:
         problems.append("grid_index.tsv：内容漂移")
 
     derived_path = MODERN_DIR / "derived_index.tsv"
-    if not derived_path.exists():
-        problems.append("derived_index.tsv：缺失")
-    elif derived_path.read_text(encoding="utf-8") != render_derived_index(records):
-        problems.append("derived_index.tsv：内容漂移")
+    problems.extend(_check_derived_index(derived_path, records))
 
     # 3) 层级完整性：村父级在 L4、乡镇父级在 L3；主键唯一（装配时已拦，这里复核计数）。
     county = {r["code"] for r in records if r["level"] == "county"}
