@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-03T09:16:35+08:00",
+  "generated_at": "2026-12-03T11:15:38+08:00",
   "assetsDir": "app/src/main/assets",
   "entryCount": 1611,
   "domains": {
@@ -46,11 +46,11 @@
     "ENTITY": {
       "label": "名物",
       "files": 47,
-      "rows": 78515,
-      "bytes": 8788583,
+      "rows": 83921,
+      "bytes": 9860646,
       "confidence": {
-        "high": 8580,
-        "medium": 8755,
+        "high": 8629,
+        "medium": 14155,
         "low": 455
       }
     },
@@ -64,11 +64,11 @@
     "GEO": {
       "label": "地理",
       "files": 343,
-      "rows": 2633263,
-      "bytes": 278573652,
+      "rows": 2953952,
+      "bytes": 305976659,
       "confidence": {
-        "high": 44564,
-        "medium": 942904,
+        "high": 102954,
+        "medium": 1045098,
         "标准名未收录：山川表未收录该名": 10507,
         "标准名未收录：句内与标题栈均无主体": 5321,
         "别名 token 抽取失败：标记后无 2–8 字有效地名": 2357,
@@ -14070,23 +14070,23 @@
     {
       "path": "entity/cauldron.tsv",
       "domain": "ENTITY",
-      "rows": 34,
-      "bytes": 8531,
-      "sha256": "bd2f243cb16f1eea706057f129bd4580282fd258cd7cbd7ae05fb63ed3ec6e01",
+      "rows": 32,
+      "bytes": 7927,
+      "sha256": "2bb13ba296d9e5e9fb3210a7f01b7f0a73dc7cca28dd626087cbad93622ef15d",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "high": 33
+        "high": 31
       }
     },
     {
       "path": "entity/cauldron_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 25,
-      "bytes": 9148,
-      "sha256": "0217fe50346b634fe3e7afe7a2c19298e500f75e69af8f2925c95ed261f7df7d",
+      "rows": 39,
+      "bytes": 15462,
+      "sha256": "43117db4ebad969c69ac85d15355ed2b494c7c6d4069f744428072191bb58a42",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14166,23 +14166,23 @@
     {
       "path": "entity/horse.tsv",
       "domain": "ENTITY",
-      "rows": 64,
-      "bytes": 16293,
-      "sha256": "355e209d39a2141e7e626dce9d702218723c543fc0b786c20bc1e0b6b1816bfe",
+      "rows": 71,
+      "bytes": 18161,
+      "sha256": "04dbbdb4c55a538bbd86d9f3cbbd06e12c211050fd7100d2b69879eed338177e",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "high": 63
+        "high": 70
       }
     },
     {
       "path": "entity/horse_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 8,
-      "bytes": 2711,
-      "sha256": "16b4db6d3c0298f25b6b0240c06f6424aa38c29392c61eeb2d7466d202102e7d",
+      "rows": 1,
+      "bytes": 64,
+      "sha256": "eca8f8db899d08dfc6ea8c0394505d2c939c017c2e5d5885dddaa0ec3f8d1fe3",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14465,23 +14465,23 @@
     {
       "path": "entity/sword.tsv",
       "domain": "ENTITY",
-      "rows": 43,
-      "bytes": 11258,
-      "sha256": "5fada24618c69da99c1d32ea68c5e9142ba9930ef7427ac68806c9d540851d15",
+      "rows": 50,
+      "bytes": 13046,
+      "sha256": "3ec560eb883640a613b1b8a5232d45fad6b5bfa87d85140b4b7558cd107377d3",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "high": 42
+        "high": 49
       }
     },
     {
       "path": "entity/sword_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 10,
-      "bytes": 3454,
-      "sha256": "e2801b0becc8bb40a51fa0f7c9bc49531401f51581446f78b56d03e90bb3df96",
+      "rows": 2,
+      "bytes": 527,
+      "sha256": "6354cf6d065e42b30d22ec503624abebf566f15ccb0ba33f98cc0ad8ff5edc44",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14491,24 +14491,24 @@
     {
       "path": "entity/taoist_temple.tsv",
       "domain": "ENTITY",
-      "rows": 854,
-      "bytes": 186274,
-      "sha256": "34ced28aff7594189075e57b47d0591df36f6a00fa0f404aa5ab67410bb7aa1f",
+      "rows": 2137,
+      "bytes": 456040,
+      "sha256": "649ac8885278b3359c4b640214b44e3618f17df637805874debd84f56e22c9b1",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "medium": 843,
-        "high": 10
+        "medium": 2116,
+        "high": 20
       }
     },
     {
       "path": "entity/taoist_temple_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 15,
-      "bytes": 5370,
-      "sha256": "869a1e59305c6bda69dab6c36c2424b3c05812949a61888a3f66e5b351f05eb4",
+      "rows": 2,
+      "bytes": 540,
+      "sha256": "44c05b69a1377fc1b58e50ac3f89248fa6a9bd03c5133138a958d4217a4dfa04",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14518,24 +14518,24 @@
     {
       "path": "entity/temple.tsv",
       "domain": "ENTITY",
-      "rows": 746,
-      "bytes": 147941,
-      "sha256": "fdad90409defeb8801c8d85abedc54c687db255d8aea7677b0f5d8b8134f1bb8",
+      "rows": 2798,
+      "bytes": 549166,
+      "sha256": "2cb2dfb4e95302fda102dc64e48d07d815536f5379fe50273b9ac26d98308047",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "medium": 724,
-        "high": 21
+        "medium": 2769,
+        "high": 28
       }
     },
     {
       "path": "entity/temple_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 9,
-      "bytes": 3111,
-      "sha256": "f5da27e64a8e02236bd701926f6f67a6b06234c65832ae9017709470cc63853a",
+      "rows": 1,
+      "bytes": 64,
+      "sha256": "eca8f8db899d08dfc6ea8c0394505d2c939c017c2e5d5885dddaa0ec3f8d1fe3",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14545,24 +14545,24 @@
     {
       "path": "entity/tower.tsv",
       "domain": "ENTITY",
-      "rows": 698,
-      "bytes": 144495,
-      "sha256": "53f00c8af70458b6b92d72dc3dc16d5602f8a521e18d7e8ce3e747f8197e1062",
+      "rows": 2789,
+      "bytes": 554128,
+      "sha256": "f7f9c1b158389aa93e1f65e10ef23500cd8a9055efbed3d9d1e8adbc416dc6e9",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "high": 21,
-        "medium": 676
+        "medium": 2758,
+        "high": 30
       }
     },
     {
       "path": "entity/tower_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 11,
-      "bytes": 3842,
-      "sha256": "cceaf5e66140f6e005d088027ac97089b1771410156a7daf13b02ef83368c580",
+      "rows": 1,
+      "bytes": 64,
+      "sha256": "eca8f8db899d08dfc6ea8c0394505d2c939c017c2e5d5885dddaa0ec3f8d1fe3",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -14600,23 +14600,23 @@
     {
       "path": "entity/zither.tsv",
       "domain": "ENTITY",
-      "rows": 42,
-      "bytes": 10334,
-      "sha256": "ff96289957ef5c62a36a71842790f7660ca43e6b3135ddb235a53a44fc67160d",
+      "rows": 53,
+      "bytes": 12948,
+      "sha256": "d9b65a63cc12590525679f339c582f7aedf481441d4038f8371855153d53a9b0",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "high": 41
+        "high": 52
       }
     },
     {
       "path": "entity/zither_unresolved.tsv",
       "domain": "ENTITY",
-      "rows": 22,
-      "bytes": 7984,
-      "sha256": "633d158d053bce523f8f12b38c7df087db438129d70783ea4594ebcfa883ca35",
+      "rows": 11,
+      "bytes": 4672,
+      "sha256": "2b3534b4305001746d0157e9ea617574bb62f2ae62321b342e96a54ef60ebb57",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -19429,8 +19429,8 @@
       "path": "map/world/world_admin1.tsv",
       "domain": "GEO",
       "rows": 3866,
-      "bytes": 225638,
-      "sha256": "2dd37a6b4c4e648a576c8a2d32a1dc59b3413ea2ca1d28d815e824fcd1634e98",
+      "bytes": 303848,
+      "sha256": "d350f51e4205bcf00958da524c65247ab30d7fb3480e3237f34b7650afd2254c",
       "generator": "build-world-places.py",
       "snapshot": [
         "geonames-20261202"
@@ -19442,9 +19442,9 @@
     {
       "path": "map/world/world_city.tsv",
       "domain": "GEO",
-      "rows": 18010,
-      "bytes": 1405684,
-      "sha256": "f12311cd0c3de188cf84072a015d38be2573e48c4bb47f7f452511a3a5fb6446",
+      "rows": 178594,
+      "bytes": 13985394,
+      "sha256": "4e08eeb096785bab926c05fe8f319b4ed7d50ffce9607c87aecdc4f3b38d832a",
       "generator": "build-world-places.py",
       "snapshot": [
         "geonames-20261202"
@@ -19452,16 +19452,16 @@
       "legacy_flat": false,
       "has_source": true,
       "confidence": {
-        "high": 11987,
-        "medium": 6022
+        "high": 70377,
+        "medium": 108216
       }
     },
     {
       "path": "map/world/world_conflict.tsv",
       "domain": "GEO",
-      "rows": 2,
-      "bytes": 200,
-      "sha256": "87e2e20a86ee94f1e864f9484c2928ae6c55fe96b1c07a2bedee596672070827",
+      "rows": 9,
+      "bytes": 1028,
+      "sha256": "60be2b31128dbbe647b71f1d16f4b8b6dc40b53d577d40129f31c2e083a15eb9",
       "generator": "build-world-places.py",
       "snapshot": [
         "geonames-20261202"
@@ -19474,8 +19474,8 @@
       "path": "map/world/world_country.tsv",
       "domain": "GEO",
       "rows": 253,
-      "bytes": 21975,
-      "sha256": "785657e643715435c6224ea68960011356ad1b0bff3cbbe21e0921cffb36c216",
+      "bytes": 25746,
+      "sha256": "bab909e45ab2d3c3aedb09b051e2170a341eeaca773c9c207202f15edb1e6e98",
       "generator": "build-world-places.py",
       "snapshot": [
         "geonames-20261202"
@@ -19487,9 +19487,9 @@
     {
       "path": "map/world/world_unresolved.tsv",
       "domain": "GEO",
-      "rows": 22101,
-      "bytes": 2057872,
-      "sha256": "8bf105c99578e49f855f76e29cb9c580f72d1a6d79a39d013324123a899bf865",
+      "rows": 182199,
+      "bytes": 16798360,
+      "sha256": "73d14ec9e364006e34aaa9da3a60466c42702fdfe8c9e5d6f5a0a2676b32ca81",
       "generator": "build-world-places.py",
       "snapshot": [
         "geonames-20261202"
