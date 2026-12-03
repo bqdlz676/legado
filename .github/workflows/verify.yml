@@ -523,6 +523,15 @@ jobs:
           path: app/build/test-results/**/*.xml
           if-no-files-found: warn
 
+      # 日志通道取证兜底：分片 Gradle 控制台日志随失败留档，作为 XML 之外的第二证据副本。
+      - name: Upload failed-shard test log (failure-only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-shard-${{ matrix.shard }}-log-failed
+          path: gradle-shard-${{ matrix.shard }}.log
+          if-no-files-found: warn
+
   # ---------- Rhino 阻塞求值分类独立 job（Q-246）：只跑 @Category(RhinoEvalTest)，8 分钟超时。
   # 背景：Rhino eval/compile 同步阻塞且忽略 interrupt，JUnit @Test(timeout) 只能判失败不能杀线程；
   # 这类测试混进分片会把 test worker 拖死（shard 2 挂死 30 分钟以上）。隔离后挂死只红本 job，不拖累 4 分片。
@@ -1005,6 +1014,16 @@ jobs:
         with:
           name: test-results-core-failed
           path: core/build/test-results/**/*.xml
+          if-no-files-found: warn
+
+      # 日志通道取证兜底：Gradle 控制台日志（含 exceptionFormat=full 的异常消息与堆栈帧）
+      # 随失败一并留档；XML 之外的第二证据副本，供 XML 缺失或消息被折叠时回源。
+      - name: Upload failed-core test log (failure-only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-core-log-failed
+          path: gradle-core-test.log
           if-no-files-found: warn
 
   test-aggregate:

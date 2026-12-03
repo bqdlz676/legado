@@ -27,6 +27,19 @@ android {
     lint {
         checkDependencies = true
     }
+    // 取证兜底：失败用例的异常消息与完整堆栈进 Gradle 控制台日志。
+    // 默认 exceptionFormat=SHORT / showStacktrace=false，控制台只回显「异常类 at File:line」，
+    // 消息体与堆栈帧全丢；XML 虽另有副本，但日志通道在取证轮次需要可独立回源。
+    // 仅放宽日志输出，不改断言、不改测试行为；stdout/stderr 仍关死，避免爆量。
+    testOptions {
+        unitTests.all { testTask ->
+            testTask.testLogging {
+                exceptionFormat = "full"
+                showStacktrace = true
+                showStandardStreams = false
+            }
+        }
+    }
 }
 
 dependencies {
