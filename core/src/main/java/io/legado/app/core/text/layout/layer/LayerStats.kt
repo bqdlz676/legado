@@ -14,7 +14,7 @@ data class LayerStats(
     val maxLayersPerChar: Int,
 ) {
 
-companion object {
+    companion object {
 
     /** 汇总一组单字解析结果；空列表给全零统计，不抛空指针。 */
     fun summarize(results: List<CharResolution>): LayerStats {
@@ -33,5 +33,5 @@ companion object {
         }
         return LayerStats(layers, shifted, dropped, mutex, maxPerChar)
     }
-}
+    }
 }

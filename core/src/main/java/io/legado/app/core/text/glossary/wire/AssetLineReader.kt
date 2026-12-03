@@ -29,14 +29,14 @@ class AssetLineReader(
             return emptySequence()
         }
         return sequence {
-            runCatching {
+            try {
                 BufferedReader(InputStreamReader(stream, StandardCharsets.UTF_8)).use { reader ->
                     while (true) {
                         val line = reader.readLine() ?: break
                         yield(line)
                     }
                 }
-            }.getOrElse {
+            } catch (e: Exception) {
                 // 读流中途失败：关句柄收尾，不向装配层抛穿透异常。
                 runCatching { stream.close() }
             }

@@ -213,16 +213,16 @@ object InkBleedProfile {
         }
     }
 
-    /** 两轮圆周角；抖动方位角满圈铺，不绑真实笔刷方向。 */
-    const val TWO_PI: Double = 2.0 * PI
-        /** 落笔扩散档：墨汁刚落纸，纤维尚未吃透，渗开略多。 */
-        const val PHASE_ONSET_SPREAD: Double = 1.18
-        /** 行笔中段扩散档：随行随渗，取基准档。 */
-        const val PHASE_MIDDLE_SPREAD: Double = 1.0
-        /** 收笔扩散档：墨汁将尽，晕开最少；须小于落笔档（单测钉死次序）。 */
-        const val PHASE_RETRACT_SPREAD: Double = 0.72
-        const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
-    const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
+/** 两轮圆周角；抖动方位角满圈铺，不绑真实笔刷方向。 */
+private const val TWO_PI: Double = 2.0 * PI
+/** 落笔扩散档：墨汁刚落纸，纤维尚未吃透，渗开略多。 */
+private const val PHASE_ONSET_SPREAD: Double = 1.18
+/** 行笔中段扩散档：随行随渗，取基准档。 */
+private const val PHASE_MIDDLE_SPREAD: Double = 1.0
+/** 收笔扩散档：墨汁将尽，晕开最少；须小于落笔档（单测钉死次序）。 */
+private const val PHASE_RETRACT_SPREAD: Double = 0.72
+private const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
+private const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
 }
 
 /** 笔画在一段晕染推演中的相位：落笔顺 / 行笔中段 / 收笔。 */

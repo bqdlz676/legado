@@ -301,14 +301,14 @@ object CoverPlaceholderPlanner {
 
     /** 可忽略字符：空白、标点、格式符、控制符、emoji 与变体选择符。 */
     private fun isIgnorable(cp: Int): Boolean {
-        val type = Character.getType(cp).toByte()
-        if (type == Character.SPACE_SEPARATOR || type == Character.LINE_SEPARATOR ||
-            type == Character.PARAGRAPH_SEPARATOR || type == Character.FORMAT ||
-            type == Character.CONTROL ||
-            type == Character.CONNECTOR_PUNCTUATION || type == Character.DASH_PUNCTUATION ||
-            type == Character.START_PUNCTUATION || type == Character.END_PUNCTUATION ||
-            type == Character.OTHER_PUNCTUATION ||
-            type == Character.INITIAL_QUOTE_PUNCTUATION || type == Character.FINAL_QUOTE_PUNCTUATION
+        val category = Char(cp).category
+        if (category == CharCategory.SPACE_SEPARATOR || category == CharCategory.LINE_SEPARATOR ||
+            category == CharCategory.PARAGRAPH_SEPARATOR ||
+            category == CharCategory.CONNECTOR_PUNCTUATION || category == CharCategory.DASH_PUNCTUATION ||
+            category == CharCategory.START_PUNCTUATION || category == CharCategory.END_PUNCTUATION ||
+            category == CharCategory.INITIAL_QUOTE_PUNCTUATION || category == CharCategory.FINAL_QUOTE_PUNCTUATION ||
+            category == CharCategory.OTHER_PUNCTUATION ||
+            category == CharCategory.FORMAT || category == CharCategory.CONTROL
         ) return true
         return isEmoji(cp)
     }

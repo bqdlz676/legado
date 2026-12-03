@@ -13,7 +13,7 @@ data class FloatStats(
     val occupiedRows: Int,
 ) {
 
-companion object {
+    companion object {
 
     /**
      * 汇总一批落版结果。
@@ -42,5 +42,5 @@ companion object {
             occupiedRows = rows,
         )
     }
-}
+    }
 }

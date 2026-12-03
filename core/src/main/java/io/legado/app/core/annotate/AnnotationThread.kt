@@ -202,7 +202,7 @@ object AnnotationThread {
         replies.firstOrNull { it.timestamp < 0 }?.let {
             return InsufficientData("回复「${it.id}」时间戳为负（${it.timestamp}），时间口径非法")
         }
-        val duplicate = replies.map { it.id }.groupingBy { it }.eachCount()
+        val duplicate = replies.groupingBy { it.id }.eachCount()
             .entries.firstOrNull { it.value > 1 }?.key
         if (duplicate != null) {
             return InsufficientData("回复标识「${duplicate}」重复，同时间戳下无法确定先后次序")

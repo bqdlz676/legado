@@ -21,7 +21,7 @@ data class TreeStats(
     val foldedCellCount: Int,
 ) {
 
-companion object {
+    companion object {
 
     /** 汇总扁平表、压缩方案与展开映射；空树全零，不抛空指针。 */
     fun summarize(entries: List<FlatEntry>, plan: CompressResult, expand: ExpandMap): TreeStats {
@@ -39,5 +39,5 @@ companion object {
             foldedCellCount = expand.foldedCellCount,
         )
     }
-}
+    }
 }
