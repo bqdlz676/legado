@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-03T11:15:38+08:00",
+  "generated_at": "2026-12-03T12:18:58+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 1611,
+  "entryCount": 1624,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -13,9 +13,9 @@
     },
     "ASTRO": {
       "label": "天文",
-      "files": 9,
-      "rows": 10628,
-      "bytes": 823096,
+      "files": 12,
+      "rows": 10838,
+      "bytes": 848805,
       "confidence": {}
     },
     "BOOK": {
@@ -46,11 +46,11 @@
     "ENTITY": {
       "label": "名物",
       "files": 47,
-      "rows": 83921,
-      "bytes": 9860646,
+      "rows": 82532,
+      "bytes": 9564955,
       "confidence": {
         "high": 8629,
-        "medium": 14155,
+        "medium": 12766,
         "low": 455
       }
     },
@@ -103,13 +103,13 @@
     },
     "READING": {
       "label": "阅读资产",
-      "files": 23,
-      "rows": 25781,
-      "bytes": 2702863,
+      "files": 33,
+      "rows": 173378,
+      "bytes": 16415239,
       "confidence": {
-        "high": 9837,
-        "medium": 14720,
-        "low": 1
+        "high": 19669,
+        "medium": 57028,
+        "low": 95415
       }
     }
   },
@@ -193,6 +193,42 @@
       "bytes": 2619,
       "sha256": "e264ab7fbd3c1cd8a2d773922b10db5447498c1b824ed46ac1dbc7389ced2ed5",
       "generator": "astro_fetch_tycho.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/deity.tsv",
+      "domain": "ASTRO",
+      "rows": 167,
+      "bytes": 18734,
+      "sha256": "5812492d5bff5825729116ce02fadabdcff1d5f93aa655a287cf9ff9d2658bbd",
+      "generator": "legacy:no-generator",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/deity_relation.tsv",
+      "domain": "ASTRO",
+      "rows": 18,
+      "bytes": 1043,
+      "sha256": "ef1f97a3048525ac6473d09006baee7d61a03b589bfd79e2c0cc6d41e3e3e254",
+      "generator": "legacy:no-generator",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "astro/deity_unresolved.tsv",
+      "domain": "ASTRO",
+      "rows": 25,
+      "bytes": 5932,
+      "sha256": "f9a3169e3f2b611a8bab68563cf9e98ca96812e03221d7bf514ca0412e5663fe",
+      "generator": "legacy:no-generator",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": false,
@@ -14491,15 +14527,15 @@
     {
       "path": "entity/taoist_temple.tsv",
       "domain": "ENTITY",
-      "rows": 2137,
-      "bytes": 456040,
-      "sha256": "649ac8885278b3359c4b640214b44e3618f17df637805874debd84f56e22c9b1",
+      "rows": 1713,
+      "bytes": 362080,
+      "sha256": "87f620a66baa27574285128291ad1c852677df3d79661a5ce4c7862c10c40546",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "medium": 2116,
+        "medium": 1692,
         "high": 20
       }
     },
@@ -14518,15 +14554,15 @@
     {
       "path": "entity/temple.tsv",
       "domain": "ENTITY",
-      "rows": 2798,
-      "bytes": 549166,
-      "sha256": "2cb2dfb4e95302fda102dc64e48d07d815536f5379fe50273b9ac26d98308047",
+      "rows": 2467,
+      "bytes": 474796,
+      "sha256": "7c9a79ad7e17ce6c53c40c5735be52ecfb91d48f84f57b8db9410c1442e56d60",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "medium": 2769,
+        "medium": 2438,
         "high": 28
       }
     },
@@ -14545,15 +14581,15 @@
     {
       "path": "entity/tower.tsv",
       "domain": "ENTITY",
-      "rows": 2789,
-      "bytes": 554128,
-      "sha256": "f7f9c1b158389aa93e1f65e10ef23500cd8a9055efbed3d9d1e8adbc416dc6e9",
+      "rows": 2155,
+      "bytes": 426767,
+      "sha256": "9e35d385109ee5c4c37eeaf44e94c36531f96fe6e5551234650f1679b0d3c005",
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "medium": 2758,
+        "medium": 2124,
         "high": 30
       }
     },
@@ -19917,17 +19953,30 @@
     {
       "path": "reading/notes/notes_index.tsv",
       "domain": "READING",
-      "rows": 15,
-      "bytes": 1814,
-      "sha256": "29d934455ed1c629c8ebb354fbf775a31c12fcd9f01be9805d16b860f618598e",
+      "rows": 24,
+      "bytes": 3245,
+      "sha256": "5babb672b0740ea6e7f88ba21e1208452dc4ae193c06e095dc1df37f5915eff4",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
       "has_source": true,
       "confidence": {
-        "high": 1,
-        "medium": 13
+        "high": 2,
+        "medium": 20,
+        "low": 1
       }
+    },
+    {
+      "path": "reading/notes/notes_unresolved.tsv",
+      "domain": "READING",
+      "rows": 34,
+      "bytes": 3438,
+      "sha256": "b7fcd4dc1b8a149b680086ac5caa2a7fe53ce968ff72769aec3ae914e0a608c0",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": null
     },
     {
       "path": "reading/notes/nt001.tsv",
@@ -19986,11 +20035,140 @@
       }
     },
     {
-      "path": "reading/notes/nt005.tsv",
+      "path": "reading/notes/nt015.tsv",
+      "domain": "READING",
+      "rows": 29478,
+      "bytes": 2920864,
+      "sha256": "bc204806b683ff168445fa173fb3f44e1d2f01464ca9aa975d42a26a52b8c0fc",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "high": 9831,
+        "medium": 9814,
+        "low": 9832
+      }
+    },
+    {
+      "path": "reading/notes/nt016.tsv",
+      "domain": "READING",
+      "rows": 30657,
+      "bytes": 2298138,
+      "sha256": "7697eece489b04b187b35e675019e7811a05627977f83614d65a7b9bd78c5f64",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 29567,
+        "low": 1089
+      }
+    },
+    {
+      "path": "reading/notes/nt017.tsv",
+      "domain": "READING",
+      "rows": 84493,
+      "bytes": 8212810,
+      "sha256": "2319ce21d57f8be48d4b5593730a1ec01daa60ac081dca7eba2dc48ed5df6ed4",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "low": 84492
+      }
+    },
+    {
+      "path": "reading/notes/nt018.tsv",
+      "domain": "READING",
+      "rows": 153,
+      "bytes": 17608,
+      "sha256": "0ba58182266409702f96292b7cc7d64b0312a7978c111c23235b736a3b0e5c8a",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 152
+      }
+    },
+    {
+      "path": "reading/notes/nt019.tsv",
+      "domain": "READING",
+      "rows": 26,
+      "bytes": 1999,
+      "sha256": "a68cd7267103e439de4b83ab4de865d0e5e99eec496737773f958401c99f714a",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 25
+      }
+    },
+    {
+      "path": "reading/notes/nt020.tsv",
+      "domain": "READING",
+      "rows": 1096,
+      "bytes": 123320,
+      "sha256": "2fa7951bbb91ec1904dffc86e0598a95d9202e081cc284115415b46464d40ac1",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 1095
+      }
+    },
+    {
+      "path": "reading/notes/nt021.tsv",
+      "domain": "READING",
+      "rows": 945,
+      "bytes": 78004,
+      "sha256": "a9595c905f91e04dc6f78c68af342b29a277b6132f81729d1f6ef3e65636b2ba",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 944
+      }
+    },
+    {
+      "path": "reading/notes/nt022.tsv",
+      "domain": "READING",
+      "rows": 636,
+      "bytes": 46359,
+      "sha256": "1e54f49aa4b766ac128f98bd06e4bdb9a47321d22c94c40284e998a446a6bcfd",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 635
+      }
+    },
+    {
+      "path": "reading/notes/nt023.tsv",
+      "domain": "READING",
+      "rows": 70,
+      "bytes": 8405,
+      "sha256": "38e6fde68334df5391bb9424b5cdac4d4482c67228b13102b92e9cf51bfbf04d",
+      "generator": "build-reading-assets.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": false,
+      "confidence": {
+        "medium": 69
+      }
+    },
+    {
+      "path": "reading/notes/nt024.tsv",
       "domain": "READING",
       "rows": 301,
       "bytes": 26689,
-      "sha256": "ea9dac0d1ccd7e85f0336ce6c517d3d9fad98d0eccf087c06ac5860c9180516f",
+      "sha256": "3d322dc7bdd46dd76a8398e437969a097342284df5a5acd4407a8111aa0d57ce",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -20000,11 +20178,11 @@
       }
     },
     {
-      "path": "reading/notes/nt006.tsv",
+      "path": "reading/notes/nt025.tsv",
       "domain": "READING",
       "rows": 301,
       "bytes": 44631,
-      "sha256": "993a17a4743653f1e8a29a9ca99f62636c769cd88496f9163be608c7730cffba",
+      "sha256": "5c7c63cfb34dc73feaf273d4d842b9adf004fa033fdde49dbbb7c0cfc2ebd59e",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -20014,11 +20192,11 @@
       }
     },
     {
-      "path": "reading/notes/nt007.tsv",
+      "path": "reading/notes/nt026.tsv",
       "domain": "READING",
       "rows": 301,
       "bytes": 42642,
-      "sha256": "24503a8e42337929630905140d2abe4278011906f15c5679675f681df9a0fb4d",
+      "sha256": "0e3dfcbfbd3a19be0145a0e4567b4c86e9d6d27cc79cf56208c3644692fb12dd",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -20028,11 +20206,11 @@
       }
     },
     {
-      "path": "reading/notes/nt008.tsv",
+      "path": "reading/notes/nt027.tsv",
       "domain": "READING",
       "rows": 301,
       "bytes": 39749,
-      "sha256": "cea0aa3d9d57085c00d778986cdb371d81ca13365906b049b6a3e40c10cb90da",
+      "sha256": "6328419f95e234fd23bb79b4120bc23a99b63e32a555b2fc33fd50ffaba1eb96",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -20042,11 +20220,11 @@
       }
     },
     {
-      "path": "reading/notes/nt009.tsv",
+      "path": "reading/notes/nt028.tsv",
       "domain": "READING",
       "rows": 301,
       "bytes": 38312,
-      "sha256": "f7851fadfd7b9f15ea4330e3813ace096c31e46fd94c11260b1a0c32556109d2",
+      "sha256": "f2b708b8a005114973a610b6fd81090de047e5f9c15e01959d7f6a5d19d02ded",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -20056,11 +20234,11 @@
       }
     },
     {
-      "path": "reading/notes/nt010.tsv",
+      "path": "reading/notes/nt029.tsv",
       "domain": "READING",
       "rows": 301,
       "bytes": 51990,
-      "sha256": "26b972626741e79410d2c85e9a1f96f86d208bfafbca011f97ab974320a33f56",
+      "sha256": "4e1db244557f2c371e15c10d13992e8700eeb0fbca077fcae2481e58ee407cec",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -20070,11 +20248,11 @@
       }
     },
     {
-      "path": "reading/notes/nt011.tsv",
+      "path": "reading/notes/nt030.tsv",
       "domain": "READING",
       "rows": 301,
       "bytes": 41729,
-      "sha256": "39eea6741b246c49722470686d57e5de2febf6f23b60835a71411e9db5a21c9b",
+      "sha256": "354233439073f3370663f20d5867e7d6b55ec90425fef4e95c0c721d59a2d7c8",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -20084,11 +20262,11 @@
       }
     },
     {
-      "path": "reading/notes/nt012.tsv",
+      "path": "reading/notes/nt031.tsv",
       "domain": "READING",
       "rows": 301,
       "bytes": 26689,
-      "sha256": "3caab8de918de1384113b6bc0620187b4f905e3cc542f3b6465b96953ecdda42",
+      "sha256": "921f7cc9cdbfd0da7bc8fc0afdbf4ddc4413470f8cc4e974a212a29eb8e2d67c",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -20098,11 +20276,11 @@
       }
     },
     {
-      "path": "reading/notes/nt013.tsv",
+      "path": "reading/notes/nt032.tsv",
       "domain": "READING",
       "rows": 301,
       "bytes": 40818,
-      "sha256": "c0b2b5546c1c146416f29b494f4871d001e39dedb680f0c662c6c72593a597f2",
+      "sha256": "dc6182aff3330b5b90737dcc06f26191d2cb33862fbde452ed2954bf52067f20",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -20112,11 +20290,11 @@
       }
     },
     {
-      "path": "reading/notes/nt014.tsv",
+      "path": "reading/notes/nt033.tsv",
       "domain": "READING",
       "rows": 301,
       "bytes": 35677,
-      "sha256": "64e4d4383a0c20f23d4fad88b5b66ae704f800eb00960e54203058a558016f49",
+      "sha256": "3f8c569dafb91baedd1b8686a4286872dcbb525522f3661c04ca5e4cecd9f559",
       "generator": "build-reading-assets.py",
       "snapshot": null,
       "legacy_flat": true,
