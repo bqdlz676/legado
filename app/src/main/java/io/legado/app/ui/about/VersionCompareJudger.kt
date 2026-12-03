@@ -45,9 +45,11 @@ object VersionCompareJudger {
             ?: return rejected(candidate, currentRaw, candidateRaw)
 
         val comparison = compareVersions(currentVersion, candidateVersion)
+        // comparison 为 compare(current, candidate) 符号：current 高于候选 → 候选更旧（OLDER）；
+        // current 低于候选 → 候选更新（NEWER）。序口径见 [VersionCompareOrder]。
         val order = when {
-            comparison > 0 -> VersionCompareOrder.NEWER
-            comparison < 0 -> VersionCompareOrder.OLDER
+            comparison > 0 -> VersionCompareOrder.OLDER
+            comparison < 0 -> VersionCompareOrder.NEWER
             else -> VersionCompareOrder.SAME
         }
         val verdict = when (order) {

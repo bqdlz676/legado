@@ -138,7 +138,7 @@ class QuoteExcerptorTest {
     @Test
     fun `选区终点超出正文长度落 OutOfRange`() {
         // 红点：越界被静默裁到章长以内，结果类型 / 越界上下文断言会红。
-        val text = "十个字的正文".substring(0, 10)
+        val text = "一二三四五六七八九十"
         val result = excerpt(text, start = 0, end = 11)
         val out = result as OutOfRange
         assertEquals(0, out.start)

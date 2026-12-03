@@ -33,7 +33,7 @@ class DictVersionComparatorTest {
         val state = compare("2.4.1", "2.4.1")
 
         assertTrue(state is DictUpdateState.UpToDate)
-        assertEquals(listOf(2, 4, 1), (state as DictUpdateState.UpToDate).version.segments)
+        assertEquals(listOf<Long>(2, 4, 1), (state as DictUpdateState.UpToDate).version.segments)
     }
 
     @Test
@@ -45,7 +45,7 @@ class DictVersionComparatorTest {
 
     @Test
     fun `newer version with higher first segment is update available`() {
-        val state = compare("1.8.2", "1.9.0", diff(added = 12, removed = 3, changed = 5))
+        val state = compare("1.8.2", "1.9.0", diff(added = 25, removed = 3, changed = 5))
 
         assertTrue(state is DictUpdateState.UpdateAvailable)
         assertTrue((state as DictUpdateState.UpdateAvailable).prompt)

@@ -98,7 +98,7 @@ class AnnotationListGrouperPinContractTest {
         // AnnotationListGrouper.kt:67-77 entries.size > MAX_ENTRY_COUNT 才截断，等值不触发
         // AnnotationListState.kt:40 MAX_ENTRY_COUNT = 500（兜底取值：规格未载明列表条目条数）
         val entries = (0 until MAX_ENTRY_COUNT).map { index ->
-            entry(id = "id-$index", chapterIndex = 0, createdAt = index.toLong())
+            entry(id = "id-$index", chapterIndex = 0, createdAt = (index + 1).toLong())
         }
         val state = AnnotationListGrouper.group(entries, GroupKey.ByChapter)
         val grouped = state as ListState.Grouped

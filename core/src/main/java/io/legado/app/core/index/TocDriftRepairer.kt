@@ -208,8 +208,11 @@ object TocDriftRepairer {
             val visited = mutableSetOf<Int>()
             var cursor: Int? = start
             while (cursor != null && cursor in firstTarget) {
+                val next = firstTarget[cursor]
+                // 自环（旧章号落回自身）即恒等对齐落点，不构成两章互指成环，跳过不判环。
+                if (next == cursor) break
                 if (!visited.add(cursor)) return true
-                cursor = firstTarget[cursor]
+                cursor = next
             }
         }
         return false

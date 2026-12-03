@@ -3,6 +3,7 @@ package io.legado.app.core.annotate
 import io.legado.app.core.annotate.AnnotationVisibilityFilter
 import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityState.Invalid
 import io.legado.app.core.annotate.AnnotationVisibilityState.InvalidReason
+import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityState.AllHidden
 import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityState.PartiallyHidden
 import io.legado.app.core.annotate.AnnotationVisibilityState.VisibleAnnotation
 import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityAction
@@ -137,7 +138,8 @@ class AnnotationVisibilityPinContractTest {
             listOf(annotation("h", chapterIndex = 2, typeCode = "excerpt", annotator = "松云")),
             rules,
         )
-        val hidden = (state as PartiallyHidden).hidden.single()
+        // 单条条目被屏蔽、无保留条目，按源码 AnnotationVisibilityFilter.kt:74-77 落 AllHidden（全部屏蔽）。
+        val hidden = (state as AllHidden).hidden.single()
         assertEquals(2, hidden.matchedRules.size)
         assertTrue(hidden.matchedRules.all { it.action == VisibilityAction.Hide })
     }

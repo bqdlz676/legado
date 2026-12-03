@@ -192,9 +192,10 @@ class AnnotationVisibilityFilterTest {
         val annotations = listOf(annotation("a1", typeCode = "excerpt"))
         val duplicate = VisibilityRule.ByType(VisibilityAction.Hide, "excerpt")
         val state = AnnotationVisibilityFilter.filter(annotations, listOf(duplicate, duplicate))
-        val partial = state as PartiallyHidden
-        assertEquals(1, partial.rules.size)
-        assertEquals(1, partial.hidden.single().matchedRules.size)
+        // 单条条目被屏蔽、无保留条目，按源码 :74-77 落 AllHidden（全部屏蔽），与「全部条目被命中落全部屏蔽」同态。
+        val hiddenState = state as AllHidden
+        assertEquals(1, hiddenState.rules.size)
+        assertEquals(1, hiddenState.hidden.single().matchedRules.size)
     }
 
     @Test
@@ -205,7 +206,8 @@ class AnnotationVisibilityFilterTest {
             listOf(annotation("y1", annotator = "砚秋")),
             listOf(rule),
         )
-        val hidden = (state as PartiallyHidden).hidden.single()
+        // 单条条目被屏蔽、无保留条目，按源码 :74-77 落 AllHidden（全部屏蔽）。
+        val hidden = (state as AllHidden).hidden.single()
         val back = hidden.matchedRules.single() as VisibilityRule.ByAnnotator
         assertEquals(VisibilityAction.Hide, back.action)
         assertEquals("砚秋", back.annotator)

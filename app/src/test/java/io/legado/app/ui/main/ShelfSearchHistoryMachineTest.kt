@@ -308,11 +308,12 @@ class ShelfSearchHistoryMachineTest {
             state = record(state, "词$i", i.toLong())
         }
 
-        val recorded = recorded(state)
-        assertEquals(ShelfSearchHistoryLimits.MAX_ENTRIES, recorded.entries.size)
-        val keys = recorded.entries.map { it.keyword }
+        // 超上限逐轮淘汰时状态落 [ShelfSearchHistoryState.Truncated]，条目快照取其 entries。
+        val capped = truncated(state)
+        assertEquals(ShelfSearchHistoryLimits.MAX_ENTRIES, capped.entries.size)
+        val keys = capped.entries.map { it.keyword }
         assertEquals(keys.toSet().size, keys.size)
-        val timestamps = recorded.entries.map { it.timestamp }
+        val timestamps = capped.entries.map { it.timestamp }
         assertEquals(timestamps.sortedDescending(), timestamps)
     }
 

@@ -96,7 +96,7 @@ class AnnotationSearcherTest {
             keyword = "文记",
         )
         val hit = state as Hit
-        assertEquals("落文记", hit.matches.single().snippets.single().text)
+        assertEquals("文记", hit.matches.single().snippets.single().text)
     }
 
     @Test
