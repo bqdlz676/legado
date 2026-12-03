@@ -48,7 +48,7 @@ object ColophonLayout {
      * 校验顺序：页面框非法 → 落款皆空 → 印章超三枚 → 章边非法 → 正文块非法 → 满页不许新页；
      * 合法输入再算档位、判满 / 短页落位、排两行落款并编排印章避让。
      */
-    fun plan(input: ColophonInput): ColophonLayoutResult {
+    fun plan(input: ColophonLayoutInput): ColophonLayoutResult {
         val frame = input.frame
 
         // ① 页面框宽高 ≤ 0、边距为负或非有限：无合法尺度可落格，显式数据不足分支，不按 0 宽兜底。
@@ -57,7 +57,7 @@ object ColophonLayout {
             frame.heightCells <= 0f || frame.marginCells < 0f
         ) {
             return ColophonLayoutResult.InsufficientData(
-                InsufficientReason.PAGE_FRAME_NON_POSITIVE,
+                ColophonInsufficientReason.PAGE_FRAME_NON_POSITIVE,
                 "页面框非法：宽 ${frame.widthCells} 格、高 ${frame.heightCells} 格、" +
                     "边距 ${frame.marginCells} 格（宽高须 > 0 且有限，边距须 ≥ 0）",
             )
@@ -68,7 +68,7 @@ object ColophonLayout {
         // 边距扣减后内版心为零：落款无落格空间，显式分支。
         if (innerW <= 0f || innerH <= 0f) {
             return ColophonLayoutResult.InsufficientData(
-                InsufficientReason.PAGE_FRAME_NON_POSITIVE,
+                ColophonInsufficientReason.PAGE_FRAME_NON_POSITIVE,
                 "边距扣减后内版心为零：内宽 $innerW 格、内高 $innerH 格",
             )
         }
@@ -79,7 +79,7 @@ object ColophonLayout {
         // ② 时间行与署名行皆空：跋区无文字可排，不产出空落款块兜底。
         if (date.isEmpty() && name.isEmpty()) {
             return ColophonLayoutResult.InsufficientData(
-                InsufficientReason.COLOPHON_TEXT_EMPTY,
+                ColophonInsufficientReason.COLOPHON_TEXT_EMPTY,
                 "落款两行皆为空：卷末跋区无文字，须上层回传时间落款或署名落款",
             )
         }
@@ -87,7 +87,7 @@ object ColophonLayout {
         // ③ 印章数超上限：序列只支持至多三枚，先于几何推演拒入，不猜第四枚排法。
         if (input.seals.size > MAX_SEALS) {
             return ColophonLayoutResult.InsufficientData(
-                InsufficientReason.TOO_MANY_SEALS,
+                ColophonInsufficientReason.TOO_MANY_SEALS,
                 "钤印 ${input.seals.size} 枚超上限 $MAX_SEALS 枚，本内核只编排名章一枚 + 闲章至多两枚",
             )
         }
@@ -96,7 +96,7 @@ object ColophonLayout {
         input.seals.forEachIndexed { index, seal ->
             if (!seal.edgeCells.isFinite() || seal.edgeCells <= 0f) {
                 return ColophonLayoutResult.InsufficientData(
-                    InsufficientReason.SEAL_NON_POSITIVE,
+                    ColophonInsufficientReason.SEAL_NON_POSITIVE,
                     "第 ${index + 1} 枚印章边长非法：${seal.edgeCells} 格（须 > 0 且有限）",
                 )
             }
@@ -108,7 +108,7 @@ object ColophonLayout {
             !body.widthCells.isFinite() || !body.heightCells.isFinite())
         ) {
             return ColophonLayoutResult.InsufficientData(
-                InsufficientReason.BODY_BLOCK_INVALID,
+                ColophonInsufficientReason.BODY_BLOCK_INVALID,
                 "正文块坐标含非有限值（NaN / ±Infinity），无法推演落款避让区",
             )
         }
@@ -116,7 +116,7 @@ object ColophonLayout {
         // 正文字数上限 ≤ 0：落款字号「不长于正文」的基准缺失，不按 0 字兜底。
         if (input.bodyMaxChars <= 0) {
             return ColophonLayoutResult.InsufficientData(
-                InsufficientReason.BODY_BLOCK_INVALID,
+                ColophonInsufficientReason.BODY_BLOCK_INVALID,
                 "正文单行字数上限非法：${input.bodyMaxChars}（须 ≥ 1，作为落款字号不超正文档的基准）",
             )
         }
@@ -127,7 +127,7 @@ object ColophonLayout {
 
         if (bodyFull && !input.allowNewPage) {
             return ColophonLayoutResult.InsufficientData(
-                InsufficientReason.PAGE_FULL_NO_NEW_PAGE,
+                ColophonInsufficientReason.PAGE_FULL_NO_NEW_PAGE,
                 "正文已占满整页（占版心 ${"%.2f".format(bodyFillRatio)}）且不允许另起新页，" +
                     "本件不挪正文、不压字，落款须上层开放新页或回排正文",
             )
@@ -143,7 +143,7 @@ object ColophonLayout {
         if (ratio < MIN_SHRINK_RATIO) {
             return ColophonLayoutResult.Clamped(
                 colophon = null,
-                reason = ClampReason.FONT_FLOOR_VIOLATION,
+                reason = ColophonClampReason.FONT_FLOOR_VIOLATION,
                 detail = "落款 ${maxLineLen} 字在版心宽 / 正文档位约束下微缩比例 " +
                     "${"%.2f".format(ratio)} 低于下限 $MIN_SHRINK_RATIO，" +
                     "须上层放宽版心、增加正文档位或减字",
@@ -175,7 +175,7 @@ object ColophonLayout {
         if (body != null && body.intersects(anchoredRect)) {
             if (!input.allowNewPage) {
                 return ColophonLayoutResult.InsufficientData(
-                    InsufficientReason.PAGE_FULL_NO_NEW_PAGE,
+                    ColophonInsufficientReason.PAGE_FULL_NO_NEW_PAGE,
                     "落款块与正文块相交且不允许另起新页，本件不压字、不挪正文，" +
                         "须上层开放新页或回排正文",
                 )
@@ -205,7 +205,7 @@ object ColophonLayout {
             ColophonLine(name, RectCells(x, cursorY, rect.widthCells, rect.heightCells), lineHeight, 1)
         }
 
-        val colophon = ColophonLayout(
+        val colophon = ColophonLayoutSnapshot(
             placement = resolvedPlacement,
             dateLine = dateLine,
             nameLine = nameLine,
@@ -238,7 +238,7 @@ object ColophonLayout {
                 // 候选位全部与字区 / 已落印章相交或清退不足：本件不挪落款字、不删章，冲突上交 Clamped。
                 return ColophonLayoutResult.Clamped(
                     colophon = colophon,
-                    reason = ClampReason.SEAL_TEXT_CONFLICT,
+                    reason = ColophonClampReason.SEAL_TEXT_CONFLICT,
                     detail = "${seal.roleLabel()}章 ${seal.edgeCells} 格候选位均与落款字区或已落印章冲突，" +
                         "清退不足 $SEAL_TEXT_CLEARANCE_CELLS 格，须上层减章、放宽版心或回排落款",
                 )
@@ -355,7 +355,7 @@ data class ColophonSealInput(
  * [bodyRect] 为正文在本页已占块，`null` 记无正文；[bodyMaxChars] 是落款字号不长于正文的基准；
  * 两行落款空串记无该行；[seals] 至多 [ColophonLayout.MAX_SEALS] 枚。
  */
-data class ColophonInput(
+data class ColophonLayoutInput(
     val frame: ColophonPageFrame,
     val bodyRect: RectCells?,
     val bodyMaxChars: Int,
@@ -382,7 +382,7 @@ data class PlacedColophonSeal(
 )
 
 /** 落款整块版式快照（不可变；上层渲染层逐块消费，拿不到内核可变状态）。 */
-data class ColophonLayout(
+data class ColophonLayoutSnapshot(
     val placement: ColophonPlacement,
     val dateLine: ColophonLine?,
     val nameLine: ColophonLine?,
@@ -399,26 +399,26 @@ sealed class ColophonLayoutResult {
 
     /** 正常编排：落款块落位 + 钤印序列避让完成，[seals] 为落位印章（可空列表）。 */
     data class Composed(
-        val colophon: ColophonLayout,
+        val colophon: ColophonLayoutSnapshot,
         val seals: List<PlacedColophonSeal>,
     ) : ColophonLayoutResult()
 
     /** 正文占满整页，落款另起新页；[reason] 写明换页口径，印章序列在新页复用规则落位。 */
     data class Paged(
-        val colophon: ColophonLayout,
+        val colophon: ColophonLayoutSnapshot,
         val reason: PageReason,
         val detail: String = "",
     ) : ColophonLayoutResult()
 
     /** 规则内压到边界：字号越下限、印章与字区冲突无法消解；[colophon] 可为空。 */
     data class Clamped(
-        val colophon: ColophonLayout?,
-        val reason: ClampReason,
+        val colophon: ColophonLayoutSnapshot?,
+        val reason: ColophonClampReason,
         val detail: String = "",
     ) : ColophonLayoutResult()
 
     /** 数据不足 / 输入非法：落款空、页面框非法、印章超三枚、章边非法、满页不许新页等；[detail] 非空说明回补要求。 */
-    data class InsufficientData(val reason: InsufficientReason, val detail: String) : ColophonLayoutResult()
+    data class InsufficientData(val reason: ColophonInsufficientReason, val detail: String) : ColophonLayoutResult()
 }
 
 /** 换页原因枚举；每条对应一条独立推演分支。 */
@@ -427,7 +427,7 @@ enum class PageReason {
 }
 
 /** 压边界原因枚举；每条对应一条独立推演分支。 */
-enum class ClampReason {
+enum class ColophonClampReason {
     /** 落款微缩比例低于 [ColophonLayout.MIN_SHRINK_RATIO] 下限，缩号已到边界仍排不下。 */
     FONT_FLOOR_VIOLATION,
 
@@ -436,7 +436,7 @@ enum class ClampReason {
 }
 
 /** 数据不足 / 拒入原因枚举；与压边界区分：输入合法但信息量 / 尺度撑不起版式。 */
-enum class InsufficientReason {
+enum class ColophonInsufficientReason {
     /** 页面框宽高 ≤ 0、边距为负、非有限或扣减边距后内版心为零。 */ PAGE_FRAME_NON_POSITIVE,
 
     /** 时间行与署名行皆为空串 / 纯空白。 */ COLOPHON_TEXT_EMPTY,

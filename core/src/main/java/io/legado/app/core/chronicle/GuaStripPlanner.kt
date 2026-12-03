@@ -338,13 +338,13 @@ interface GuaStripPlannerContract {
  */
 object GuaStripPlanner : GuaStripPlannerContract {
 
-    /** 规划门面：委托 [Contract.plan]，纯函数无附加状态。 */
+    /** 规划门面：委托 [GuaStripPlannerContract.Contract.plan]，纯函数无附加状态。 */
     fun plan(
         latitudeDeg: Double,
         guoxueMode: Boolean,
         stripLength: Double,
         padding: Double,
-        transitionBand: Double = Contract.DEFAULT_BAND,
+        transitionBand: Double = GuaStripPlannerContract.Contract.DEFAULT_BAND,
         weightsEnabled: Boolean = true,
     ): GuaStripPlannerContract.GuaStripResult =
         GuaStripPlannerContract.Contract.plan(

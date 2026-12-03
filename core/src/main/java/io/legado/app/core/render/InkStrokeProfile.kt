@@ -35,15 +35,15 @@ object InkStrokeProfile {
     ): InkStrokeProfileResult {
         // ① 空路径：无点可推演，sealed 返回，不产出空快照兜底。
         if (points.isEmpty()) {
-            return InkStrokeProfileResult.Rejected(RejectionReason.EMPTY_PATH)
+            return InkStrokeProfileResult.Rejected(InkStrokeRejectionReason.EMPTY_PATH)
         }
         // ② 基准宽度 ≤0 或非有限：笔宽剖面无合法尺度，先于坐标判定拒入。
         if (!config.baseWidth.isFinite() || config.baseWidth <= 0.0) {
-            return InkStrokeProfileResult.Rejected(RejectionReason.BASE_WIDTH_NON_POSITIVE)
+            return InkStrokeProfileResult.Rejected(InkStrokeRejectionReason.BASE_WIDTH_NON_POSITIVE)
         }
         // ③ 采样上限 <2：抽稀后无法成段，属于配置错误，显式拒入。
         if (config.maxSampleCount < 2) {
-            return InkStrokeProfileResult.Rejected(RejectionReason.SAMPLE_LIMIT_INVALID)
+            return InkStrokeProfileResult.Rejected(InkStrokeRejectionReason.SAMPLE_LIMIT_INVALID)
         }
         // ④ 非有限坐标 / 压感 / 时间戳：NaN / ±Infinity 会沿长度、速度、宽度链污染整笔，入口即拒。
         if (points.any {
@@ -52,17 +52,17 @@ object InkStrokeProfile {
                     (it.elapsedSeconds != null && !it.elapsedSeconds.isFinite())
             }
         ) {
-            return InkStrokeProfileResult.Rejected(RejectionReason.NON_FINITE_INPUT)
+            return InkStrokeProfileResult.Rejected(InkStrokeRejectionReason.NON_FINITE_INPUT)
         }
         // ⑤ 单点：无对偶方向可算法向、切线与起收笔剖面，显式数据不足态，不兜底成线段。
         if (points.size == 1) {
-            return InkStrokeProfileResult.InsufficientData(InsufficientReason.SINGLE_POINT)
+            return InkStrokeProfileResult.InsufficientData(InkStrokeInsufficientReason.SINGLE_POINT)
         }
         // ⑥ 总长度为零：相邻点全部重合，路径退化成点；零长度段无法定义速度与法向。
         val rawLengths = segmentLengths(points, config.zeroLengthEps)
         val totalLength = rawLengths.sum()
         if (totalLength <= config.zeroLengthEps) {
-            return InkStrokeProfileResult.Rejected(RejectionReason.ZERO_LENGTH_PATH)
+            return InkStrokeProfileResult.Rejected(InkStrokeRejectionReason.ZERO_LENGTH_PATH)
         }
         // ⑦ 采样过密：均匀抽稀到上限并强制保留首尾端点（起收笔剖面依赖端点不丢）；
         //    抽稀是显式策略不是尾部静默丢弃，原始 / 保留点数随 Smoothed 上报。
@@ -92,7 +92,7 @@ object InkStrokeProfile {
         totalLength: Double,
         seed: Long,
         config: InkStrokeProfileConfig,
-    ): InkStrokeProfile {
+    ): InkStrokeProfileSnapshot {
         val n = points.size
         val lengths = segmentLengths(points, config.zeroLengthEps)
         val cumArc = cumulativeArc(lengths, totalLength)
@@ -139,7 +139,7 @@ object InkStrokeProfile {
         for (i in 0 until n - 1) {
             segments.add(StrokeProfileSegment(startIndex = i, endIndex = i + 1, length = lengths[i]))
         }
-        return InkStrokeProfile(points = profilePoints, segments = segments, totalLength = totalLength)
+        return InkStrokeProfileSnapshot(points = profilePoints, segments = segments, totalLength = totalLength)
     }
 
     /** 逐段长度；零长度段记 0，总长度判定在上游统一做，段内不静默合并重合点。 */
@@ -382,7 +382,7 @@ data class StrokeProfileSegment(
 )
 
 /** 一笔推演完成后的只读剖面：逐点快照 + 分段折线 + 总弧长；上层拿不到内核可变状态。 */
-data class InkStrokeProfile(
+data class InkStrokeProfileSnapshot(
     val points: List<StrokeProfilePoint>,
     val segments: List<StrokeProfileSegment>,
     val totalLength: Double,
@@ -435,21 +435,21 @@ data class InkStrokeProfileConfig(
 sealed class InkStrokeProfileResult {
 
     /** 正常推演：采样数未超上限，附只读剖面。 */
-    data class Sampled(val profile: InkStrokeProfile) : InkStrokeProfileResult()
+    data class Sampled(val profile: InkStrokeProfileSnapshot) : InkStrokeProfileResult()
 
     /** 采样过密已抽稀：附抽稀后剖面，reason 说明策略，原始 / 保留点数如实上报。 */
     data class Smoothed(
-        val profile: InkStrokeProfile,
+        val profile: InkStrokeProfileSnapshot,
         val reason: SmoothReason,
         val originalCount: Int,
         val keptCount: Int,
     ) : InkStrokeProfileResult()
 
     /** 入口拒入：输入非法，未产出剖面；reason 说明拒入原因。 */
-    data class Rejected(val reason: RejectionReason) : InkStrokeProfileResult()
+    data class Rejected(val reason: InkStrokeRejectionReason) : InkStrokeProfileResult()
 
     /** 数据不足：路径形态撑不起一笔几何（单点等），上层走待补数据分支。 */
-    data class InsufficientData(val reason: InsufficientReason) : InkStrokeProfileResult()
+    data class InsufficientData(val reason: InkStrokeInsufficientReason) : InkStrokeProfileResult()
 }
 
 /** 抽稀 / 平滑原因枚举；每条对应一条独立推演分支。 */
@@ -459,7 +459,7 @@ enum class SmoothReason {
 }
 
 /** 拒入原因枚举（纯 JVM，无平台类型）；每条对应一条独立校验分支。 */
-enum class RejectionReason {
+enum class InkStrokeRejectionReason {
     /** 路径采样点为空。 */
     EMPTY_PATH,
 
@@ -477,7 +477,7 @@ enum class RejectionReason {
 }
 
 /** 数据不足原因枚举；与拒入区分：输入合法但信息量不足以成笔。 */
-enum class InsufficientReason {
+enum class InkStrokeInsufficientReason {
     /** 单点路径：无对偶方向可算法向 / 切线 / 起收笔剖面。 */
     SINGLE_POINT,
 }

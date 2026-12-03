@@ -48,7 +48,7 @@ object InkBleedProfile {
             !config.maxDiffusionRadius.isFinite()
         ) {
             return InkBleedResult.InsufficientData(
-                reason = InsufficientReason.NON_FINITE_INPUT,
+                reason = InkBleedInsufficientReason.NON_FINITE_INPUT,
                 detail = "输入含 NaN / ±Infinity，无法推演晕染参数",
             )
         }
@@ -57,7 +57,7 @@ object InkBleedProfile {
         //    一段笔画，显式拒入而不是按零速度静默算出一团浓墨。
         if (input.speed <= 0.0) {
             return InkBleedResult.Unsupported(
-                reason = RejectionReason.SPEED_NON_POSITIVE,
+                reason = InkBleedRejectionReason.SPEED_NON_POSITIVE,
                 detail = "行笔速度非正：${input.speed}，速度必须 > 0",
             )
         }
@@ -65,7 +65,7 @@ object InkBleedProfile {
         // ③ 压感越界：压感语义闭区间 [0,1]，越界属于输入错误；不就近夹取，交上层补值重算。
         if (input.pressure != null && (input.pressure < 0.0 || input.pressure > 1.0)) {
             return InkBleedResult.Unsupported(
-                reason = RejectionReason.PRESSURE_OUT_OF_RANGE,
+                reason = InkBleedRejectionReason.PRESSURE_OUT_OF_RANGE,
                 detail = "压感越界：${input.pressure}，合法区间 [0,1]",
             )
         }
@@ -73,7 +73,7 @@ object InkBleedProfile {
         // ④ 吸墨系数 ≤0：纤维不吸墨则扩散半径无正尺度，纸纹口径错误，拒入。
         if (config.absorbency <= 0.0) {
             return InkBleedResult.Unsupported(
-                reason = RejectionReason.ABSORBENCY_NON_POSITIVE,
+                reason = InkBleedRejectionReason.ABSORBENCY_NON_POSITIVE,
                 detail = "吸墨系数非正：${config.absorbency}，必须 > 0",
             )
         }
@@ -81,7 +81,7 @@ object InkBleedProfile {
         // ⑤ 粗糙度越界：粗糙度是归一化档位 ∈ [0,1]，越界说明上层档位映射出错，不夹取。
         if (config.roughness < 0.0 || config.roughness > 1.0) {
             return InkBleedResult.Unsupported(
-                reason = RejectionReason.ROUGHNESS_OUT_OF_RANGE,
+                reason = InkBleedRejectionReason.ROUGHNESS_OUT_OF_RANGE,
                 detail = "粗糙度越界：${config.roughness}，合法区间 [0,1]",
             )
         }
@@ -89,7 +89,7 @@ object InkBleedProfile {
         // ⑥ 扩散半径上限为负：上限是半径的天花板，负天花板语义不成立，拒入；0 表示禁止外扩，合法。
         if (config.maxDiffusionRadius < 0.0) {
             return InkBleedResult.Unsupported(
-                reason = RejectionReason.MAX_RADIUS_NEGATIVE,
+                reason = InkBleedRejectionReason.MAX_RADIUS_NEGATIVE,
                 detail = "扩散半径上限为负：${config.maxDiffusionRadius}，上限必须 ≥ 0",
             )
         }
@@ -97,7 +97,7 @@ object InkBleedProfile {
         // ⑦ 抖动序列长度 0：边缘毛刺列是空列，上层无从摆放，属于配置错误，显式拒入。
         if (config.jitterSampleCount <= 0) {
             return InkBleedResult.Unsupported(
-                reason = RejectionReason.JITTER_COUNT_NON_POSITIVE,
+                reason = InkBleedRejectionReason.JITTER_COUNT_NON_POSITIVE,
                 detail = "抖动采样数非正：${config.jitterSampleCount}，必须 ≥ 1",
             )
         }
@@ -123,7 +123,7 @@ object InkBleedProfile {
         // ⑫ 干透判定：墨量低于阈值说明墨已被纤维吃透，湿边加深带不再成立，走 Dried 态；
         //    剖面与抖动列仍如实回显，便于上层按干墨口径描边，不静默抹掉整段。
         if (inkAmount < config.dryInkThreshold) {
-            val profile = InkBleedProfile(
+            val profile = InkBleedProfileSnapshot(
                 inkAmount = inkAmount,
                 diffusionRadius = diffusionRadius,
                 jitterPoints = jitterPoints,
@@ -140,7 +140,7 @@ object InkBleedProfile {
             width = (diffusionRadius * config.wetWidthRatio).coerceAtLeast(0.0),
             concentration = (inkAmount * config.wetConcentrationBase).coerceIn(0.0, 1.0),
         )
-        val profile = InkBleedProfile(
+        val profile = InkBleedProfileSnapshot(
             inkAmount = inkAmount,
             diffusionRadius = diffusionRadius,
             jitterPoints = jitterPoints,
@@ -295,7 +295,7 @@ data class BleedSample(
  * 一段笔画推演完成后的只读晕染剖面：墨量 / 扩散半径 / 抖动点列 / 湿边带 + 输入档位回显；
  * 上层拿不到内核可变状态。
  */
-data class InkBleedProfile(
+data class InkBleedProfileSnapshot(
     val inkAmount: Double,
     val diffusionRadius: Double,
     val jitterPoints: List<BleedJitterPoint>,
@@ -362,7 +362,7 @@ sealed class InkBleedResult {
 
     /** 正常晕开：墨量在干透阈值以上，附只读剖面与逐点回读样本。 */
     data class Bled(
-        val profile: InkBleedProfile,
+        val profile: InkBleedProfileSnapshot,
         val samples: List<BleedSample>,
     ) : InkBleedResult()
 
@@ -371,19 +371,19 @@ sealed class InkBleedResult {
      * [reason] 说明干透原因，上层按干墨口径描边。
      */
     data class Dried(
-        val profile: InkBleedProfile,
+        val profile: InkBleedProfileSnapshot,
         val reason: DriedReason,
     ) : InkBleedResult()
 
     /** 不可受理：输入非法（速度 / 压感 / 吸墨 / 上限 / 采样数 / 档位越界），未产出剖面。 */
     data class Unsupported(
-        val reason: RejectionReason,
+        val reason: InkBleedRejectionReason,
         val detail: String,
     ) : InkBleedResult()
 
     /** 数据不足：输入含 NaN / ±Infinity 等非有限值，无法参与计算；上层补值后重算。 */
     data class InsufficientData(
-        val reason: InsufficientReason,
+        val reason: InkBleedInsufficientReason,
         val detail: String,
     ) : InkBleedResult()
 }
@@ -395,7 +395,7 @@ enum class DriedReason {
 }
 
 /** 拒入原因枚举（纯 JVM，无平台类型）；每条对应一条独立校验分支。 */
-enum class RejectionReason {
+enum class InkBleedRejectionReason {
     /** 行笔速度 ≤ 0，不构成一段可推演的笔画。 */
     SPEED_NON_POSITIVE,
 
@@ -416,7 +416,7 @@ enum class RejectionReason {
 }
 
 /** 数据不足原因枚举；与拒入区分：输入类型合法但值不可参与数值计算。 */
-enum class InsufficientReason {
+enum class InkBleedInsufficientReason {
     /** 速度 / 压感 / 配置项含 NaN 或 ±Infinity。 */
     NON_FINITE_INPUT,
 }

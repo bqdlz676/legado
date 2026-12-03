@@ -183,7 +183,7 @@ class InkStrokeSmoothingTest {
     fun `single point is insufficient data`() {
         val result = smooth(listOf(pt(3.0, 4.0)))
         assertTrue(result is StrokeSmoothResult.InsufficientData)
-        assertEquals(InsufficientReason.SINGLE_POINT, (result as StrokeSmoothResult.InsufficientData).reason)
+        assertEquals(InkSmoothingInsufficientReason.SINGLE_POINT, (result as StrokeSmoothResult.InsufficientData).reason)
     }
 
     @Test
@@ -195,7 +195,7 @@ class InkStrokeSmoothingTest {
         )
         val result = smooth(pts)
         assertTrue(result is StrokeSmoothResult.Rejected)
-        assertEquals(RejectionReason.TIMESTAMP_NON_MONOTONIC, (result as StrokeSmoothResult.Rejected).reason)
+        assertEquals(InkSmoothingRejectionReason.TIMESTAMP_NON_MONOTONIC, (result as StrokeSmoothResult.Rejected).reason)
     }
 
     @Test
@@ -205,14 +205,14 @@ class InkStrokeSmoothingTest {
             pt(1.0, 0.0, pressure = 1.5, t = 0.05),
         ))
         assertTrue(high is StrokeSmoothResult.Rejected)
-        assertEquals(RejectionReason.PRESSURE_OUT_OF_RANGE, (high as StrokeSmoothResult.Rejected).reason)
+        assertEquals(InkSmoothingRejectionReason.PRESSURE_OUT_OF_RANGE, (high as StrokeSmoothResult.Rejected).reason)
 
         val low = smooth(listOf(
             pt(0.0, 0.0, pressure = -0.2, t = 0.0),
             pt(1.0, 0.0, pressure = -0.2, t = 0.05),
         ))
         assertTrue(low is StrokeSmoothResult.Rejected)
-        assertEquals(RejectionReason.PRESSURE_OUT_OF_RANGE, (low as StrokeSmoothResult.Rejected).reason)
+        assertEquals(InkSmoothingRejectionReason.PRESSURE_OUT_OF_RANGE, (low as StrokeSmoothResult.Rejected).reason)
     }
 
     @Test
@@ -220,7 +220,7 @@ class InkStrokeSmoothingTest {
         val pts = listOf(pt(0.0, 0.0, t = 0.0), pt(10.0, 0.0, t = 0.1))
         val result = smooth(pts, InkSmoothingConfig(maxDeviation = 0.0))
         assertTrue(result is StrokeSmoothResult.Rejected)
-        assertEquals(RejectionReason.TOLERANCE_NON_POSITIVE, (result as StrokeSmoothResult.Rejected).reason)
+        assertEquals(InkSmoothingRejectionReason.TOLERANCE_NON_POSITIVE, (result as StrokeSmoothResult.Rejected).reason)
     }
 
     @Test
@@ -242,7 +242,7 @@ class InkStrokeSmoothingTest {
     fun `empty point list is insufficient data`() {
         val result = smooth(emptyList())
         assertTrue(result is StrokeSmoothResult.InsufficientData)
-        assertEquals(InsufficientReason.EMPTY_STROKE, (result as StrokeSmoothResult.InsufficientData).reason)
+        assertEquals(InkSmoothingInsufficientReason.EMPTY_STROKE, (result as StrokeSmoothResult.InsufficientData).reason)
     }
 
     @Test
@@ -260,7 +260,7 @@ class InkStrokeSmoothingTest {
             InkSmoothingConfig(maxDeviation = 1e-6, maxSubdivisionDepth = 0),
         )
         assertTrue(result is StrokeSmoothResult.Rejected)
-        assertEquals(RejectionReason.DEVIATION_EXCEEDED, (result as StrokeSmoothResult.Rejected).reason)
+        assertEquals(InkSmoothingRejectionReason.DEVIATION_EXCEEDED, (result as StrokeSmoothResult.Rejected).reason)
     }
 
     private companion object {

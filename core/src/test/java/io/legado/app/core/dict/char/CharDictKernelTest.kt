@@ -170,7 +170,7 @@ class CharDictKernelTest {
                 "行\t人之步趨也。\t戶庚切\t行部\tlegacy\thigh",
             ))),
         )
-        val stats = CharDictStats.from(dict, shuowen)
+        val stats = CharDictStatsResolver.from(dict, shuowen)
         assertEquals(3, stats.totalChars)
         assertEquals(1, stats.polyphonicChars)
         assertEquals(1, stats.variantChars)

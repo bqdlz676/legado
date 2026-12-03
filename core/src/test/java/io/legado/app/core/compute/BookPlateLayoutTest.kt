@@ -142,7 +142,7 @@ class BookPlateLayoutTest {
         )
         assertTrue(result is BookPlateLayoutResult.InsufficientData)
         val short = result as BookPlateLayoutResult.InsufficientData
-        assertEquals(InsufficientReason.SPINE_TOO_NARROW, short.reason)
+        assertEquals(BookPlateInsufficientReason.SPINE_TOO_NARROW, short.reason)
     }
 
     @Test
@@ -151,7 +151,7 @@ class BookPlateLayoutTest {
         val result = BookPlateLayout.plan(standardVertical(title = "   "))
         assertTrue(result is BookPlateLayoutResult.InsufficientData)
         assertEquals(
-            InsufficientReason.BOOK_TITLE_EMPTY,
+            BookPlateInsufficientReason.BOOK_TITLE_EMPTY,
             (result as BookPlateLayoutResult.InsufficientData).reason,
         )
     }
@@ -168,7 +168,7 @@ class BookPlateLayoutTest {
         )
         assertTrue(result is BookPlateLayoutResult.InsufficientData)
         assertEquals(
-            InsufficientReason.PLATE_FRAME_NON_POSITIVE,
+            BookPlateInsufficientReason.PLATE_FRAME_NON_POSITIVE,
             (result as BookPlateLayoutResult.InsufficientData).reason,
         )
     }
@@ -181,7 +181,7 @@ class BookPlateLayoutTest {
             BookPlateInput(standardFrame(), PlateStyle.VERTICAL, longTitle),
         )
         assertTrue(result is BookPlateLayoutResult.Clamped)
-        assertEquals(ClampReason.BOOK_TITLE_TOO_LONG, (result as BookPlateLayoutResult.Clamped).reason)
+        assertEquals(BookPlateClampReason.BOOK_TITLE_TOO_LONG, (result as BookPlateLayoutResult.Clamped).reason)
     }
 
     @Test
@@ -196,7 +196,7 @@ class BookPlateLayoutTest {
         )
         assertTrue(result is BookPlateLayoutResult.Clamped)
         val clamped = result as BookPlateLayoutResult.Clamped
-        assertEquals(ClampReason.FONT_FLOOR_VIOLATION, clamped.reason)
+        assertEquals(BookPlateClampReason.FONT_FLOOR_VIOLATION, clamped.reason)
     }
 
     @Test

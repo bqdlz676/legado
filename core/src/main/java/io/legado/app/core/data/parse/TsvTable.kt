@@ -64,7 +64,7 @@ data class TsvTable(
  * 为什么拆两套：干支日表实测 73,414 行，全量塞内存会抬高内核驻留；
  * 重表走 [stream] 逐行回调，轻表走 [parse] 取映射清单。
  */
-object TsvTable {
+object TsvTableParser {
 
     /** 注释 / 表头前缀：首非空行的 `#` 剥离后作表头，其后 `#` 行作注释跳过。 */
     private const val COMMENT_PREFIX = "#"

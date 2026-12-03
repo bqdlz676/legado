@@ -82,7 +82,7 @@ class TopicCatalog private constructor(
                     )
                 is JsonOutcome.Ok -> {
                     val root = TopicJson.obj(outcome.value)
-                    val manifest = TopicManifest.from(root)
+                    val manifest = TopicManifestResolver.from(root)
                         ?: return TopicCatalogEntry(
                             dir, null, degraded = true,
                             reason = "清单缺 topic 标识：$rel",

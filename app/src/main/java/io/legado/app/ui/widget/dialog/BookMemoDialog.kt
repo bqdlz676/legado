@@ -19,6 +19,7 @@ import io.legado.app.databinding.DialogBookMemoBinding
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.ThemeStore
 import io.legado.app.ui.book.read.ReadBookActivity
+import io.legado.app.ui.widget.DialogHosts
 import io.legado.app.utils.hideSoftInput
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.showSoftInput
@@ -44,7 +45,6 @@ class BookMemoDialog : BaseDialogFragment(R.layout.dialog_book_memo) {
     private var saving = false
     private var renderJob: Job? = null
     private var restoredScroll = 0
-    private var readerActivity: ReadBookActivity? = null
     private lateinit var markwon: Markwon
 
     override fun onStart() {
@@ -57,8 +57,7 @@ class BookMemoDialog : BaseDialogFragment(R.layout.dialog_book_memo) {
     }
 
     override fun onDismiss(dialog: DialogInterface) {
-        readerActivity?.let { it.bottomDialog-- }
-        readerActivity = null
+        DialogHosts.reader.onPanelDetached(activity)
         super.onDismiss(dialog)
     }
 
@@ -83,8 +82,7 @@ class BookMemoDialog : BaseDialogFragment(R.layout.dialog_book_memo) {
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        readerActivity = activity as? ReadBookActivity
-        readerActivity?.let { it.bottomDialog++ }
+        DialogHosts.reader.onPanelAttached(activity)
         val textColor = ThemeStore.textColorPrimary(requireContext())
         binding.memoTitle.setTextColor(textColor)
         binding.memoContent.setTextColor(textColor)

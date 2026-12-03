@@ -44,7 +44,7 @@ object InkStrokeSmoothing {
         // ① 空点列：无点可平滑，属信息量不足，不产出空快照兜底。
         if (points.isEmpty()) {
             return StrokeSmoothResult.InsufficientData(
-                reason = InsufficientReason.EMPTY_STROKE,
+                reason = InkSmoothingInsufficientReason.EMPTY_STROKE,
                 detail = "点列为空，无笔迹可平滑",
             )
         }
@@ -52,7 +52,7 @@ object InkStrokeSmoothing {
         if (!config.maxDeviation.isFinite() || config.maxDeviation <= 0.0) {
             return StrokeSmoothResult.Rejected(
                 stroke = rawEcho(points),
-                reason = RejectionReason.TOLERANCE_NON_POSITIVE,
+                reason = InkSmoothingRejectionReason.TOLERANCE_NON_POSITIVE,
                 detail = "最大偏差容限非法：${config.maxDeviation}，必须 > 0",
             )
         }
@@ -60,7 +60,7 @@ object InkStrokeSmoothing {
         if (config.maxSubdivisionDepth < 0) {
             return StrokeSmoothResult.Rejected(
                 stroke = rawEcho(points),
-                reason = RejectionReason.CONFIG_INVALID,
+                reason = InkSmoothingRejectionReason.CONFIG_INVALID,
                 detail = "最大细分深度为负：${config.maxSubdivisionDepth}，必须 ≥ 0",
             )
         }
@@ -73,7 +73,7 @@ object InkStrokeSmoothing {
         ) {
             return StrokeSmoothResult.Rejected(
                 stroke = rawEcho(points),
-                reason = RejectionReason.NON_FINITE_INPUT,
+                reason = InkSmoothingRejectionReason.NON_FINITE_INPUT,
                 detail = "坐标 / 压感 / 时间戳任一含 NaN 或 ±Infinity",
             )
         }
@@ -81,7 +81,7 @@ object InkStrokeSmoothing {
         if (points.any { it.pressure != null && (it.pressure < 0.0 || it.pressure > 1.0) }) {
             return StrokeSmoothResult.Rejected(
                 stroke = rawEcho(points),
-                reason = RejectionReason.PRESSURE_OUT_OF_RANGE,
+                reason = InkSmoothingRejectionReason.PRESSURE_OUT_OF_RANGE,
                 detail = "存在压感落在 [0,1] 闭区间之外的采样点",
             )
         }
@@ -92,7 +92,7 @@ object InkStrokeSmoothing {
             if (prevT != null && curT != null && curT < prevT) {
                 return StrokeSmoothResult.Rejected(
                     stroke = rawEcho(points),
-                    reason = RejectionReason.TIMESTAMP_NON_MONOTONIC,
+                    reason = InkSmoothingRejectionReason.TIMESTAMP_NON_MONOTONIC,
                     detail = "时间戳在第 ${i - 1}→$i 帧倒挂：$prevT → $curT",
                 )
             }
@@ -100,7 +100,7 @@ object InkStrokeSmoothing {
         // ⑦ 单点：无对偶方向可算速度、切线、起收笔剖面，显式数据不足态，不兜底成线段。
         if (points.size < 2) {
             return StrokeSmoothResult.InsufficientData(
-                reason = InsufficientReason.SINGLE_POINT,
+                reason = InkSmoothingInsufficientReason.SINGLE_POINT,
                 detail = "点列仅 ${points.size} 个点，撑不起一笔笔迹",
             )
         }
@@ -126,7 +126,7 @@ object InkStrokeSmoothing {
         // 去抖后退化到单点：原始列虽有多点，但有效信息量不足，交 InsufficientData 分支。
         if (kept.size < 2) {
             return StrokeSmoothResult.InsufficientData(
-                reason = InsufficientReason.SINGLE_POINT,
+                reason = InkSmoothingInsufficientReason.SINGLE_POINT,
                 detail = "去抖 / 去重后仅剩 ${kept.size} 个有效点",
             )
         }
@@ -154,7 +154,7 @@ object InkStrokeSmoothing {
         //    细分深度用尽仍超限，落 DEVIATION_EXCEEDED 拒入，不硬凑圆滑曲线。
         val segments = fitSegments(kept, corners, config) ?: return StrokeSmoothResult.Rejected(
             stroke = SmoothStroke(smoothed, totalLength, points.size, kept.size),
-            reason = RejectionReason.DEVIATION_EXCEEDED,
+            reason = InkSmoothingRejectionReason.DEVIATION_EXCEEDED,
             detail = "细分深度 ${config.maxSubdivisionDepth} 用尽后，仍有采样点偏离贝塞尔曲线超过容限 ${config.maxDeviation}",
         )
 
@@ -533,13 +533,13 @@ sealed class StrokeSmoothResult {
     /** 入口拒入：输入非法，未产出拟合剖面；原值随 [stroke] 回显，[reason] + [detail] 说明原因。 */
     data class Rejected(
         val stroke: SmoothStroke,
-        val reason: RejectionReason,
+        val reason: InkSmoothingRejectionReason,
         val detail: String,
     ) : StrokeSmoothResult()
 
     /** 数据不足：点列形态撑不起一笔笔迹（空列 / 单点 / 去抖后退化），上层走待补数据分支。 */
     data class InsufficientData(
-        val reason: InsufficientReason,
+        val reason: InkSmoothingInsufficientReason,
         val detail: String,
     ) : StrokeSmoothResult()
 }
@@ -554,7 +554,7 @@ enum class ThinReason {
 }
 
 /** 拒入原因枚举（纯 JVM，无平台类型）；每条对应一条独立校验分支。 */
-enum class RejectionReason {
+enum class InkSmoothingRejectionReason {
     /** 最大偏差容限 ≤ 0 或非有限，拟合尺度不成立。 */
     TOLERANCE_NON_POSITIVE,
 
@@ -575,7 +575,7 @@ enum class RejectionReason {
 }
 
 /** 数据不足原因枚举；与拒入区分：输入类型合法但信息量不足以成笔。 */
-enum class InsufficientReason {
+enum class InkSmoothingInsufficientReason {
     /** 点列为空。 */
     EMPTY_STROKE,
 

@@ -17,7 +17,7 @@ class SentenceStatsTest {
     @Test
     fun `single pass stats match per-sentence lengths`() {
         val sentences = SentenceSplitter().split(source)
-        val stats = SentenceStats().analyze(source)
+        val stats = SentenceStatsAnalyzer().analyze(source)
 
         assertEquals(sentences.size, stats.sentenceCount)
 
@@ -33,7 +33,7 @@ class SentenceStatsTest {
 
     @Test
     fun `empty source yields empty stats without division by zero`() {
-        val stats = SentenceStats().analyze("")
+        val stats = SentenceStatsAnalyzer().analyze("")
 
         assertEquals(0, stats.sentenceCount)
         assertEquals(0, stats.totalContentChars)

@@ -28,7 +28,7 @@ class TsvTableTest {
     /** 空文件：表头 / 行 / 坏行三者皆空，不抛异常。 */
     @Test
     fun `空文件 表头行坏行皆空`() {
-        val table = TsvTable.parse("")
+        val table = TsvTableParser.parse("")
         assertTrue("空文件表头应为空", table.header.isEmpty())
         assertTrue("空文件行清单应为空", table.rows.isEmpty())
         assertTrue("空文件坏行清单应为空", table.malformed.isEmpty())
@@ -37,7 +37,7 @@ class TsvTableTest {
     /** 只有表头：表头保留，行清单为空。 */
     @Test
     fun `只有表头 行清单为空`() {
-        val table = TsvTable.parse("x\ty\tz\n")
+        val table = TsvTableParser.parse("x\ty\tz\n")
         assertEquals(listOf("x", "y", "z"), table.header)
         assertTrue("只有表头不应有数据行", table.rows.isEmpty())
         assertTrue("只有表头不应有坏行", table.malformed.isEmpty())
@@ -46,7 +46,7 @@ class TsvTableTest {
     /** 列数不符：坏行进 malformed 并回填行号，合法行不受影响。 */
     @Test
     fun `列数不符 行进坏行清单 合法行保留`() {
-        val table = TsvTable.parse(mixedSample)
+        val table = TsvTableParser.parse(mixedSample)
         assertEquals(listOf("a", "b", "c"), table.header)
         assertEquals("合法行应保留两条", 2, table.rows.size)
         assertEquals("列数不符行应记一条坏行", 1, table.malformed.size)
@@ -60,7 +60,7 @@ class TsvTableTest {
     /** 空单元格 → null；非空单元格去首尾空白。 */
     @Test
     fun `空单元格映射为null 非空去空白`() {
-        val table = TsvTable.parse("a\tb\tc\n1\t\t3\n")
+        val table = TsvTableParser.parse("a\tb\tc\n1\t\t3\n")
         val row = table.rows.single()
         assertEquals("1", row["a"])
         assertNull("空单元格应为 null", row["b"])
@@ -71,7 +71,7 @@ class TsvTableTest {
     @Test
     fun `注释行跳过 表头前缀井号剥离`() {
         val withHashHeader = "# name\tvalue\n甲\t1\n"
-        val table = TsvTable.parse(withHashHeader)
+        val table = TsvTableParser.parse(withHashHeader)
         assertEquals(listOf("name", "value"), table.header)
         assertEquals("甲", table.rows.single()["name"])
     }
@@ -80,7 +80,7 @@ class TsvTableTest {
     @Test
     fun `流式回调 行号回填 逐条到达`() {
         val seen = ArrayList<TsvRow>()
-        val header = TsvTable.stream(
+        val header = TsvTableParser.stream(
             mixedSample,
             onRow = { seen.add(it) },
             onMalformed = { },
@@ -95,9 +95,9 @@ class TsvTableTest {
     /** `\r\n` 与裸 `\r` 换行均归一为行分隔。 */
     @Test
     fun `换行符归一 回车换行与裸回车均可拆`() {
-        val crlf = TsvTable.parse("a\tb\r\n1\t2\r\n")
+        val crlf = TsvTableParser.parse("a\tb\r\n1\t2\r\n")
         assertEquals(1, crlf.rows.size)
-        val cr = TsvTable.parse("a\tb\r1\t2\r")
+        val cr = TsvTableParser.parse("a\tb\r1\t2\r")
         assertEquals(1, cr.rows.size)
     }
 
@@ -105,14 +105,14 @@ class TsvTableTest {
     @Test
     fun `字节口径 UTF8解码中文`() {
         val bytes = "名\t值\n紫微\t垣\n".toByteArray(StandardCharsets.UTF_8)
-        val table = TsvTable.parse(bytes)
+        val table = TsvTableParser.parse(bytes)
         assertEquals("紫微", table.rows.single()["名"])
     }
 
     /** 行映射：重复表头名后写覆盖先写（源表重复名属脏数据，索引取末条）。 */
     @Test
     fun `重复表头名 后写覆盖先写`() {
-        val table = TsvTable.parse("k\tk\n1\t2\n")
+        val table = TsvTableParser.parse("k\tk\n1\t2\n")
         assertEquals("重复名映射取末列", "2", table.rows.single()["k"])
     }
 
@@ -121,7 +121,7 @@ class TsvTableTest {
     fun `集成测 真实干支日表表头与行数对账`() {
         val text = ParseTestAssets.readText("calendar/ganzhi_days.tsv")
         assumeTrue("干支日表未随包注入，跳过集成测", text != null)
-        val table = TsvTable.parse(text!!)
+        val table = TsvTableParser.parse(text!!)
         assertEquals(
             listOf("date", "ganzhi_day", "weekday", "julian_day"),
             table.header,

@@ -579,9 +579,9 @@ object PaperNoiseTextureResolver : PaperNoiseTextureContract {
         points: List<PaperNoiseTextureContract.Point2D>,
         material: PaperNoiseTextureContract.MaterialPreset?,
         seed: Number?,
-        octaves: Int = Contract.DEFAULT_OCTAVES,
-        decay: Double = Contract.DEFAULT_DECAY,
-        tileSize: Int = Contract.DEFAULT_TILE_SIZE,
+        octaves: Int = PaperNoiseTextureContract.Contract.DEFAULT_OCTAVES,
+        decay: Double = PaperNoiseTextureContract.Contract.DEFAULT_DECAY,
+        tileSize: Int = PaperNoiseTextureContract.Contract.DEFAULT_TILE_SIZE,
     ): PaperNoiseTextureContract.PaperNoiseOutcome =
         PaperNoiseTextureContract.Contract.samplePoints(
             points, material, seed, octaves, decay, tileSize,
@@ -592,8 +592,8 @@ object PaperNoiseTextureResolver : PaperNoiseTextureContract {
         gridSize: Int,
         material: PaperNoiseTextureContract.MaterialPreset?,
         seed: Number?,
-        octaves: Int = Contract.DEFAULT_OCTAVES,
-        decay: Double = Contract.DEFAULT_DECAY,
+        octaves: Int = PaperNoiseTextureContract.Contract.DEFAULT_OCTAVES,
+        decay: Double = PaperNoiseTextureContract.Contract.DEFAULT_DECAY,
     ): PaperNoiseTextureContract.PaperNoiseOutcome =
         PaperNoiseTextureContract.Contract.buildTile(gridSize, material, seed, octaves, decay)
 }

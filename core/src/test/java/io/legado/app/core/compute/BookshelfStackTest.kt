@@ -162,7 +162,7 @@ class BookshelfStackTest {
         // 红点：空架被排成空 Stacked 或抛异常，状态与原因断言会红。
         val result = BookshelfStack.arrange(emptyList(), rowWidthCells = 20f, fontSize = 16f)
         assertTrue(result is BookshelfStackResult.InsufficientData)
-        assertEquals(InsufficientReason.BOOKSHELF_EMPTY, (result as BookshelfStackResult.InsufficientData).reason)
+        assertEquals(BookshelfInsufficientReason.BOOKSHELF_EMPTY, (result as BookshelfStackResult.InsufficientData).reason)
     }
 
     @Test
@@ -174,7 +174,7 @@ class BookshelfStackTest {
             fontSize = 16f,
         )
         assertTrue(result is BookshelfStackResult.InsufficientData)
-        assertEquals(InsufficientReason.SPINE_NON_POSITIVE, (result as BookshelfStackResult.InsufficientData).reason)
+        assertEquals(BookshelfInsufficientReason.SPINE_NON_POSITIVE, (result as BookshelfStackResult.InsufficientData).reason)
     }
 
     @Test
@@ -186,7 +186,7 @@ class BookshelfStackTest {
             fontSize = 16f,
         )
         assertTrue(result is BookshelfStackResult.InsufficientData)
-        assertEquals(InsufficientReason.ROW_WIDTH_NON_POSITIVE, (result as BookshelfStackResult.InsufficientData).reason)
+        assertEquals(BookshelfInsufficientReason.ROW_WIDTH_NON_POSITIVE, (result as BookshelfStackResult.InsufficientData).reason)
     }
 
     @Test
@@ -198,7 +198,7 @@ class BookshelfStackTest {
             fontSize = 16f,
         )
         assertTrue(result is BookshelfStackResult.InsufficientData)
-        assertEquals(InsufficientReason.VOLUME_COUNT_NON_POSITIVE,
+        assertEquals(BookshelfInsufficientReason.VOLUME_COUNT_NON_POSITIVE,
             (result as BookshelfStackResult.InsufficientData).reason)
     }
 
@@ -208,10 +208,10 @@ class BookshelfStackTest {
         val anchor = book("A", 100, vol("a1", 1.0f))
         val before = BookshelfStack.insertBook(listOf(anchor), book("B", 90, vol("b1", 1.0f)), position = -1)
         assertTrue(before is ShelfInsertion.Rejected)
-        assertEquals(InsufficientReason.INSERT_POSITION_OUT_OF_RANGE, (before as ShelfInsertion.Rejected).reason)
+        assertEquals(BookshelfInsufficientReason.INSERT_POSITION_OUT_OF_RANGE, (before as ShelfInsertion.Rejected).reason)
         val after = BookshelfStack.insertBook(listOf(anchor), book("B", 90, vol("b1", 1.0f)), position = 2)
         assertTrue(after is ShelfInsertion.Rejected)
-        assertEquals(InsufficientReason.INSERT_POSITION_OUT_OF_RANGE, (after as ShelfInsertion.Rejected).reason)
+        assertEquals(BookshelfInsufficientReason.INSERT_POSITION_OUT_OF_RANGE, (after as ShelfInsertion.Rejected).reason)
     }
 
     @Test
@@ -223,7 +223,7 @@ class BookshelfStackTest {
             fontSize = 0f,
         )
         assertTrue(result is BookshelfStackResult.InsufficientData)
-        assertEquals(InsufficientReason.FONT_SIZE_NON_POSITIVE,
+        assertEquals(BookshelfInsufficientReason.FONT_SIZE_NON_POSITIVE,
             (result as BookshelfStackResult.InsufficientData).reason)
     }
 

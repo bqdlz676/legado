@@ -102,20 +102,31 @@ object StarStoreProvider {
         }
     }
 
-    /** 解析星官锚点成员表：星官内码 → 成员星主键列表；读不出回落空表。 */
+    /**
+     * 解析星官锚点成员表：星官内码 → 成员星主键列表；读不出回落空表。
+     * 表头按契约列名定位（切片-26:230）：asterismId / memberIndex / starId /
+     * linkToNext / source / confidence；种子期 asterismId 存星官内码。
+     */
     private fun loadMemberMap(assets: AssetManager?): Map<String, List<Long>> {
         if (assets == null) return emptyMap()
         return try {
             val map = HashMap<String, MutableList<Long>>()
             assets.open("astro/asterism_members.csv").bufferedReader().useLines { lines ->
-                var header = true
+                var header: List<String>? = null
+                var codeCol = 0
+                var starCol = 1
                 for (line in lines) {
-                    if (header) { header = false; continue }
                     if (line.isBlank()) continue
                     val f = line.split(',')
-                    if (f.size < 2) continue
-                    val starId = f[1].toLongOrNull() ?: continue
-                    map.getOrPut(f[0]) { ArrayList() }.add(starId)
+                    if (header == null) {
+                        header = f
+                        codeCol = f.indexOf("asterismId").let { if (it >= 0) it else 0 }
+                        starCol = f.indexOf("starId").let { if (it >= 0) it else 1 }
+                        continue
+                    }
+                    if (f.size <= maxOf(codeCol, starCol)) continue
+                    val starId = f[starCol].toLongOrNull() ?: continue
+                    map.getOrPut(f[codeCol]) { ArrayList() }.add(starId)
                 }
             }
             map

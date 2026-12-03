@@ -393,8 +393,8 @@ object NightShadeResolver : NightShadeContract {
         sunsetMinute: Double,
         mode: NightShadeContract.ShadeMode?,
         manual: NightShadeContract.ManualOverride? = null,
-        floorTemperatureK: Double = Contract.MIN_COLOR_TEMP_K,
-        ceilingTemperatureK: Double = Contract.MAX_COLOR_TEMP_K,
+        floorTemperatureK: Double = NightShadeContract.Contract.MIN_COLOR_TEMP_K,
+        ceilingTemperatureK: Double = NightShadeContract.Contract.MAX_COLOR_TEMP_K,
     ): NightShadeContract.NightShadeOutcome =
         NightShadeContract.Contract.resolve(
             localMinute, sunriseMinute, sunsetMinute, mode, manual,

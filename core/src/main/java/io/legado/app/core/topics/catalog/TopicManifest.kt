@@ -32,7 +32,7 @@ data class ManifestFile(
     val sha256: String?,
 )
 
-object TopicManifest {
+object TopicManifestResolver {
 
     /** counts 段里「节点规模」候选键，按业务包实际出现口径依次回退。 */
     private val NODE_COUNT_KEYS = listOf("nodes", "events", "entries", "years")

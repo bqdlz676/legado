@@ -1,5 +1,6 @@
 {
  "schemaVersion": 1,
+ "topic": "relativity",
  "note": "说明性数据：app 侧按此实现计算链，数据侧只提供常数与阈值；不接实时 TLE 更新。",
  "computationChain": [
   "观察者经纬 + UTC",
@@ -44,6 +45,28 @@
   },
   "phoneDriftNote": "手机晶振典型 ±20 ppm ≈ ±1.728 秒/日，属本地硬件漂移，必须与相对论效应分开标注，不得计入相对论数值。",
   "measurable": "相对论量级为 μs/日，肉眼与普通秒表不可辨；需靠 GPS 授时比对（接收机 1PPS 与本地钟比对）才能测出。"
+ },
+ "clock_separation": {
+  "items": [
+   {
+    "item": "手机晶振日漂",
+    "unit": "ppm；秒/日",
+    "nature": "本地硬件器件误差，随温度、老化与供电漂移，与轨道速度和引力势无关",
+    "typical_ppm": 20.0,
+    "typical_drift_seconds_per_day": 1.728
+   },
+   {
+    "item": "相对论效应",
+    "unit": "μs/日",
+    "nature": "卫星钟相对地面参考钟的狭义变慢 + 广义变快 + 偏心项合成，由轨道速度与引力势决定",
+    "components": [
+     "sr_us_per_day",
+     "gr_us_per_day",
+     "ecc_term_us_per_day"
+    ]
+   }
+  ],
+  "rule": "两项独立记账、分列展示：晶振漂移不进相对论数值，相对论数值也不抵补晶振漂移；核对时晶振项对器件标称精度比对，相对论项对公式复算值比对，禁止合并成一个残差。"
  },
  "defaultObserver": {
   "latLng": null,

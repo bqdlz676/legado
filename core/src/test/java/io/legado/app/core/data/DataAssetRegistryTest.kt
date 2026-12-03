@@ -1,7 +1,10 @@
 package io.legado.app.core.data
 
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -117,5 +120,76 @@ class DataAssetRegistryTest {
         val probe = geoEntityProbe(present = false, fields = emptyList(), version = "1.0")
         val verdict = DataAssetRegistry.admit(probe)
         assertTrue("未在场资产应落 AssetMissing", verdict is AdmissionVerdict.AssetMissing)
+    }
+
+    /** 测试后复位供给：避免单测间 fake 文本串扰（注册表为进程内单例）。 */
+    @After
+    fun resetSource() {
+        DataAssetRegistry.attachSource(object : AssetSource {
+            override fun load(domain: DataDomain, assetName: String): String? = null
+        })
+    }
+
+    /** 工厂入口：契约登记资产开出句柄，文本随供给带出，契约 minRows 一并回源。 */
+    @Test
+    fun `open 契约登记资产 句柄带出文本与契约`() {
+        DataAssetRegistry.attachSource(object : AssetSource {
+            override fun load(domain: DataDomain, assetName: String): String? =
+                if (assetName == "calendar/ganzhi_days.tsv") "date\tganzhi_day\n1900-01-01\t甲戌\n" else null
+        })
+        val reader = DataAssetRegistry.open(DataDomain.CALENDAR, "calendar/ganzhi_days.tsv")
+        assertNotNull("登记资产应开出句柄", reader)
+        assertEquals("甲戌", reader?.text?.split("\t")?.last()?.trim())
+        assertEquals("干支日契约行下限应回源 73414", 73414, reader!!.contract.minRows)
+        assertEquals(AssetFormat.TSV, reader.contract.format)
+    }
+
+    /** 工厂入口：未登记资产返回 null，不抛异常穿透。 */
+    @Test
+    fun `open 未登记资产 返回null`() {
+        val reader = DataAssetRegistry.open(DataDomain.CALENDAR, "calendar/does_not_exist.tsv")
+        assertNull("未登记资产不应开句柄", reader)
+    }
+
+    /** 工厂入口：供给未注入时句柄仍可开出，文本落 null 交解析器走降级态。 */
+    @Test
+    fun `open 供给未注入 句柄在文本null`() {
+        val reader = DataAssetRegistry.open(DataDomain.MEASURE, "entity/measure.tsv")
+        assertNotNull("契约登记即开句柄", reader)
+        assertNull("无供给文本应为 null", reader?.text)
+    }
+
+    /** 新五域契约齐备：历法 / 度量衡 / 货币 / 星官 / 古地名坐标均有登记条目。 */
+    @Test
+    fun `新五域 契约齐备且必填列对齐真实表头`() {
+        val newDomains = listOf(
+            DataDomain.CALENDAR,
+            DataDomain.MEASURE,
+            DataDomain.CURRENCY,
+            DataDomain.ASTERISM,
+            DataDomain.ANCIENT_COORD,
+        )
+        for (domain in newDomains) {
+            assertTrue("域 ${domain.wire} 应有契约条目", DataAssetRegistry.contracts.any { it.domain == domain })
+        }
+        val measure = DataAssetRegistry.contractOf(DataDomain.MEASURE, "entity/measure.tsv")
+        assertTrue("度量衡必填列应含基准值与基准单位",
+            listOf("value_in_base", "base_unit").all { it in measure!!.requiredFields })
+        val ancient = DataAssetRegistry.contractOf(DataDomain.ANCIENT_COORD, "map/ancient/ancient_coords.tsv")
+        assertTrue("古地名坐标必填列应含经度纬度",
+            listOf("lon", "lat").all { it in ancient!!.requiredFields })
+    }
+
+    /** 准入闸对新域生效：历法探测字段齐 → Admitted。 */
+    @Test
+    fun `准入闸 历法域字段齐 准入通过`() {
+        val probe = AssetProbe(
+            domainRaw = "CALENDAR",
+            assetName = "calendar/shushu_tables.tsv",
+            present = true,
+            fieldNames = listOf("kind", "key", "value", "note"),
+            version = "1.0",
+        )
+        assertTrue("术数表字段齐应准入", DataAssetRegistry.admit(probe) is AdmissionVerdict.Admitted)
     }
 }

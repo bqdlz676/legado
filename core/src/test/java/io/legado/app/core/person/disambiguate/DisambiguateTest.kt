@@ -116,7 +116,7 @@ class DisambiguateTest {
         val b = cand(id = "p2", name = "张衡")
         val ranked = Disambiguator.rank(ctx(surface = "张衡"), listOf(a, b))
 
-        val decision = AmbiguityPolicy.decide(ranked, ctx(surface = "张衡"))
+        val decision = AmbiguityPolicyResolver.decide(ranked, ctx(surface = "张衡"))
         assertEquals(AmbiguityPolicy.GIVE_UP, decision.policy)
         assertTrue(decision.missingHints.any { it.contains("朝代") })
         assertTrue(decision.missingHints.isNotEmpty())
@@ -145,7 +145,7 @@ class DisambiguateTest {
         val b = cand(id = "p2", dynasty = "宋")
         val ranked = Disambiguator.rank(ctx(dynastyHint = "宋"), listOf(a, b))
 
-        val decision = AmbiguityPolicy.decide(ranked, ctx(dynastyHint = "宋"))
+        val decision = AmbiguityPolicyResolver.decide(ranked, ctx(dynastyHint = "宋"))
         assertEquals(AmbiguityPolicy.ASK_USER, decision.policy)
     }
 
@@ -157,7 +157,7 @@ class DisambiguateTest {
         val context = ctx(surface = "张衡", dynastyHint = "东汉")
         val ranked = Disambiguator.rank(context, listOf(east, tang))
 
-        val decision = AmbiguityPolicy.decide(ranked, context)
+        val decision = AmbiguityPolicyResolver.decide(ranked, context)
         assertEquals(AmbiguityPolicy.PICK_TOP_WITH_HINT, decision.policy)
     }
 
@@ -167,7 +167,7 @@ class DisambiguateTest {
         val result = Disambiguator.resolve(ctx(surface = "张衡"), emptyList())
         assertTrue(result is Disambiguator.Result.NoCandidate)
 
-        val decision = AmbiguityPolicy.decide(emptyList(), ctx(surface = "张衡"))
+        val decision = AmbiguityPolicyResolver.decide(emptyList(), ctx(surface = "张衡"))
         assertEquals(AmbiguityPolicy.GIVE_UP, decision.policy)
         assertTrue(decision.missingHints.any { it.contains("人物条目") })
     }

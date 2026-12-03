@@ -69,7 +69,7 @@ class EntityTableReader(
     /** 解析单件表：文本缺失落空快照；其余交 [TsvTable] 按表头名取值。 */
     private fun parse(category: EntityCategory): Cached {
         val text = source.load(category) ?: return Cached(present = false, entries = emptyList())
-        val table = TsvTable.parse(text)
+        val table = TsvTableParser.parse(text)
         val out = table.rows.mapNotNull { row ->
             val name = row["name"]?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val alias = row["alias"]?.takeIf { it.isNotBlank() }

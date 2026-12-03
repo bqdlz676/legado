@@ -111,7 +111,7 @@ class InMemoryPersonRelationProvider(
         /** 文本装配口径：null 文本按空表处理；关系类未登记 / 必填空值的行进坏行清单。 */
         fun fromText(text: String?): InMemoryPersonRelationProvider {
             if (text == null) return InMemoryPersonRelationProvider(emptyList())
-            val table = TsvTable.parse(text)
+            val table = TsvTableParser.parse(text)
             val out = table.rows.mapNotNull { row ->
                 val source = row["source_person"]?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 val target = row["target_person"]?.takeIf { it.isNotBlank() } ?: return@mapNotNull null

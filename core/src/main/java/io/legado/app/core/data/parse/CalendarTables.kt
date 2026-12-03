@@ -3,6 +3,7 @@ package io.legado.app.core.data.parse
 import io.legado.app.core.data.AssetReader
 import io.legado.app.core.data.DataAssetRegistry
 import io.legado.app.core.data.DataDomain
+import io.legado.app.core.data.source.AssetResolver
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -203,6 +204,23 @@ class CalendarTables(
             return fromReaders(days, years, terms, moons, shushu)
         }
 
+        /**
+         * 资产源工厂：经 [AssetResolver] 按域定位 + 清单核对；任一资产 Missing（无句柄）
+         * 返回 null，Unlisted / Drifted 降级可读，文本仍走既有 [fromText] 解析口径。
+         */
+        fun fromResolver(resolver: AssetResolver): CalendarTables? {
+            val days = resolver.resolve(DataDomain.CALENDAR, "calendar/ganzhi_days.tsv") ?: return null
+            val years = resolver.resolve(DataDomain.CALENDAR, "calendar/ganzhi_years.tsv") ?: return null
+            val terms = resolver.resolve(DataDomain.CALENDAR, "calendar/solar_terms.tsv") ?: return null
+            val moons = resolver.resolve(DataDomain.CALENDAR, "calendar/new_moons.tsv") ?: return null
+            val shushu = resolver.resolve(DataDomain.CALENDAR, "calendar/shushu_tables.tsv") ?: return null
+            if (days.handle == null || years.handle == null || terms.handle == null ||
+                moons.handle == null || shushu.handle == null
+            ) return null
+            return fromText(days.handle?.text, years.handle?.text, terms.handle?.text,
+                moons.handle?.text, shushu.handle?.text)
+        }
+
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */
         fun fromReaders(
             days: AssetReader,
@@ -232,7 +250,7 @@ class CalendarTables(
         /** 干支日表：date / ganzhi_day 必填，缺则坏行；weekday / 儒略日可空。 */
         private fun parseDays(text: String?): List<GanzhiDay> {
             if (text == null) return emptyList()
-            val table = TsvTable.parse(text)
+            val table = TsvTableParser.parse(text)
             var skipped = 0
             val out = table.rows.mapNotNull { row ->
                 val date = row["date"].toLocalDate()
@@ -252,7 +270,7 @@ class CalendarTables(
         /** 年柱表：year / ganzhi_year / zodiac 必填；era_ref 可空。 */
         private fun parseYears(text: String?): List<GanzhiYear> {
             if (text == null) return emptyList()
-            val table = TsvTable.parse(text)
+            val table = TsvTableParser.parse(text)
             var skipped = 0
             val out = table.rows.mapNotNull { row ->
                 val year = row["year"].toIntOrNullSafe()
@@ -268,7 +286,7 @@ class CalendarTables(
         /** 节气表：year / term 必填；时刻 / 黄经可空，时刻缺失仍保留条目（名 + 年在）。 */
         private fun parseTerms(text: String?): List<SolarTerm> {
             if (text == null) return emptyList()
-            val table = TsvTable.parse(text)
+            val table = TsvTableParser.parse(text)
             var skipped = 0
             val out = table.rows.mapNotNull { row ->
                 val year = row["year"].toIntOrNullSafe()
@@ -288,7 +306,7 @@ class CalendarTables(
         /** 朔日表：时刻必填（缺时刻无法参与就近检索）；序号 / 月长可空。 */
         private fun parseMoons(text: String?): List<NewMoon> {
             if (text == null) return emptyList()
-            val table = TsvTable.parse(text)
+            val table = TsvTableParser.parse(text)
             var skipped = 0
             val out = table.rows.mapNotNull { row ->
                 val dateTime = row["datetime_local"].toLocalDateTimeSafe()
@@ -306,7 +324,7 @@ class CalendarTables(
         /** 术数表：kind / key / value 必填；note 可空。 */
         private fun parseShushu(text: String?): List<ShushuEntry> {
             if (text == null) return emptyList()
-            val table = TsvTable.parse(text)
+            val table = TsvTableParser.parse(text)
             var skipped = 0
             val out = table.rows.mapNotNull { row ->
                 val kind = row["kind"]

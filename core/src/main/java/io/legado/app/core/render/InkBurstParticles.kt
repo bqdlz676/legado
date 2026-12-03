@@ -56,7 +56,7 @@ object InkBurstParticles {
             !config.settleSpeedThreshold.isFinite()
         ) {
             return InkBurstOutcome.InsufficientData(
-                reason = InsufficientReason.NON_FINITE_INPUT,
+                reason = InkBurstParticlesInsufficientReason.NON_FINITE_INPUT,
                 detail = "输入含 NaN / ±Infinity，无法推演墨爆轨迹",
             )
         }
@@ -141,7 +141,7 @@ object InkBurstParticles {
         // ① 非有限先于 ≤0 判定：NaN 不满足 ≤0，单独进数据不足分支。
         if (!dt.isFinite()) {
             return InkBurstOutcome.InsufficientData(
-                reason = InsufficientReason.NON_FINITE_INPUT,
+                reason = InkBurstParticlesInsufficientReason.NON_FINITE_INPUT,
                 detail = "时间步含 NaN / ±Infinity，无法继续积分",
             )
         }
@@ -464,7 +464,7 @@ sealed class InkBurstOutcome {
 
     /** 数据不足：输入含 NaN / ±Infinity，无法参与数值计算；补有限值后重算。 */
     data class InsufficientData(
-        val reason: InsufficientReason,
+        val reason: InkBurstParticlesInsufficientReason,
         val detail: String,
     ) : InkBurstOutcome()
 }
@@ -489,7 +489,7 @@ enum class FizzleReason {
 }
 
 /** 数据不足原因枚举；与拒入区分：输入类型合法但值不可参与数值计算。 */
-enum class InsufficientReason {
+enum class InkBurstParticlesInsufficientReason {
     /** 坐标 / 方向 / 时间步 / 配置项含 NaN 或 ±Infinity。 */
     NON_FINITE_INPUT,
 }

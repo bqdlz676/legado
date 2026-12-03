@@ -89,7 +89,7 @@ object SealStampLayout {
         // ① 印文空：无字面可排，不产出空章兜底。
         if (text.isEmpty()) {
             return SealStampLayoutResult.InsufficientData(
-                InsufficientReason.SEAL_TEXT_EMPTY,
+                SealStampInsufficientReason.SEAL_TEXT_EMPTY,
                 "印章印文为空：章面无字面，须上层回传有效印文或去掉印章层",
             )
         }
@@ -98,7 +98,7 @@ object SealStampLayout {
         val charCount = text.length
         if (charCount !in 2..4) {
             return SealStampLayoutResult.InsufficientData(
-                InsufficientReason.CHAR_COUNT_OUT_OF_RANGE,
+                SealStampInsufficientReason.CHAR_COUNT_OUT_OF_RANGE,
                 "印文 ${charCount} 字不在 2–4 字区间，本内核只支持二字 / 三字 / 四字章式，须上层换式或减字",
             )
         }
@@ -107,7 +107,7 @@ object SealStampLayout {
         val edge = input.edgeCells
         if (!edge.isFinite() || edge <= 0f) {
             return SealStampLayoutResult.InsufficientData(
-                InsufficientReason.FACE_NON_POSITIVE,
+                SealStampInsufficientReason.FACE_NON_POSITIVE,
                 "章面边长非法：$edge 格（方形为边长、圆形为直径，必须 > 0 且有限）",
             )
         }
@@ -119,7 +119,7 @@ object SealStampLayout {
             abs(offset.dxCells) > offsetBudget || abs(offset.dyCells) > offsetBudget
         ) {
             return SealStampLayoutResult.InsufficientData(
-                InsufficientReason.IMPRESSION_OFFSET_OUT_OF_FACE,
+                SealStampInsufficientReason.IMPRESSION_OFFSET_OUT_OF_FACE,
                 "压印偏移超出章面：dx ${offset.dxCells} 格、dy ${offset.dyCells} 格，" +
                     "预算 ±${"%.2f".format(offsetBudget)} 格（边长 $edge 格 × $OFFSET_BUDGET_RATIO）",
             )
@@ -131,7 +131,7 @@ object SealStampLayout {
             (!inkOverride.isFinite() || inkOverride < MIN_INK_RATIO || inkOverride > MAX_INK_RATIO)
         ) {
             return SealStampLayoutResult.InsufficientData(
-                InsufficientReason.INK_RATIO_INVALID,
+                SealStampInsufficientReason.INK_RATIO_INVALID,
                 "显式墨量占比非法：$inkOverride（须在 [$MIN_INK_RATIO, $MAX_INK_RATIO] 闭区间内）",
             )
         }
@@ -145,7 +145,7 @@ object SealStampLayout {
                 gutter < 0f || gutter > spread || !folioInput.yCells.isFinite() || folioInput.yCells < 0f
             ) {
                 return SealStampLayoutResult.InsufficientData(
-                    InsufficientReason.FOLIO_SPREAD_INVALID,
+                    SealStampInsufficientReason.FOLIO_SPREAD_INVALID,
                     "骑缝跨页尺度非法：跨页宽 $spread 格、书沟 $gutter 格、纵位 ${folioInput.yCells} 格" +
                         "（跨页宽须 > 0，书沟须落在 [0, 跨页宽]，纵位须 ≥ 0）",
                 )
@@ -153,15 +153,15 @@ object SealStampLayout {
         }
 
         // ⑦ 残缺度：非有限按数据不足；越 [0,1] 夹取到端点并显式标 Clamped。
-        val clampedReasons = mutableListOf<ClampReason>()
+        val clampedReasons = mutableListOf<SealStampClampReason>()
         val wear = when {
             !input.wearLevel.isFinite() ->
                 return SealStampLayoutResult.InsufficientData(
-                    InsufficientReason.WEAR_NON_FINITE,
+                    SealStampInsufficientReason.WEAR_NON_FINITE,
                     "残缺度含非有限值（NaN / ±Infinity），无法推演做旧参数",
                 )
             input.wearLevel < MIN_WEAR || input.wearLevel > MAX_WEAR -> {
-                clampedReasons += ClampReason.WEAR_LEVEL_CLAMPED
+                clampedReasons += SealStampClampReason.WEAR_LEVEL_CLAMPED
                 input.wearLevel.coerceIn(MIN_WEAR, MAX_WEAR)
             }
             else -> input.wearLevel
@@ -177,7 +177,7 @@ object SealStampLayout {
             placeClearOfTitle(edge, titleBlock)
                 ?: return SealStampLayoutResult.Clamped(
                     stamp = null,
-                    reason = ClampReason.TITLE_BLOCK_CONFLICT,
+                    reason = SealStampClampReason.TITLE_BLOCK_CONFLICT,
                     detail = "印章四角候选位均与书名主体相交或清退不足 $TITLE_SEAL_CLEARANCE_CELLS 格，" +
                         "本件不挪书名、不删字，冲突上交上层回排",
                 )
@@ -191,7 +191,7 @@ object SealStampLayout {
         if (glyphRatio < MIN_GLYPH_RATIO) {
             return SealStampLayoutResult.Clamped(
                 stamp = null,
-                reason = ClampReason.GLYPH_FLOOR_VIOLATION,
+                reason = SealStampClampReason.GLYPH_FLOOR_VIOLATION,
                 detail = "字径档位 ${"%.2f".format(glyphRatio)} 低于下限 $MIN_GLYPH_RATIO，" +
                     "缩号已到边界仍排不下，须上层放宽章面或减字",
             )
@@ -200,7 +200,7 @@ object SealStampLayout {
         // ⑩ 墨量占比：朱文算字面、白文算底地；做旧侵蚀留存墨量；越 [0,1] 夹取并标记。
         var inkRatio = computeInkRatio(input.script, charCount, body, edge, input.face, wear)
         if (inkRatio < MIN_INK_RATIO || inkRatio > MAX_INK_RATIO) {
-            clampedReasons += ClampReason.INK_RATIO_CLAMPED
+            clampedReasons += SealStampClampReason.INK_RATIO_CLAMPED
             inkRatio = inkRatio.coerceIn(MIN_INK_RATIO, MAX_INK_RATIO)
         }
         val finalInkRatio = inkOverride ?: inkRatio
@@ -209,7 +209,7 @@ object SealStampLayout {
         val folio = folioInput?.let { buildFolio(it, edge) }
         val faceRect = folio?.rect ?: anchor.rect
 
-        val stamp = SealStampLayout(
+        val stamp = SealStampLayoutSnapshot(
             text = text,
             pattern = pattern,
             face = input.face,
@@ -378,12 +378,12 @@ object SealStampLayout {
     }
 
     /** 夹取原因明细串接：多个夹取项只取首因入枚举，明细全量写入 detail。 */
-    private fun List<ClampReason>.joinDetail(): String = joinToString("；") { reason ->
+    private fun List<SealStampClampReason>.joinDetail(): String = joinToString("；") { reason ->
         when (reason) {
-            ClampReason.WEAR_LEVEL_CLAMPED -> "残缺度越界已夹取到 [$MIN_WEAR, $MAX_WEAR]"
-            ClampReason.INK_RATIO_CLAMPED -> "墨量占比越界已夹取到 [$MIN_INK_RATIO, $MAX_INK_RATIO]"
-            ClampReason.TITLE_BLOCK_CONFLICT -> "与书名主体冲突，章位上交上层回排"
-            ClampReason.GLYPH_FLOOR_VIOLATION -> "字径档位低于下限 $MIN_GLYPH_RATIO"
+            SealStampClampReason.WEAR_LEVEL_CLAMPED -> "残缺度越界已夹取到 [$MIN_WEAR, $MAX_WEAR]"
+            SealStampClampReason.INK_RATIO_CLAMPED -> "墨量占比越界已夹取到 [$MIN_INK_RATIO, $MAX_INK_RATIO]"
+            SealStampClampReason.TITLE_BLOCK_CONFLICT -> "与书名主体冲突，章位上交上层回排"
+            SealStampClampReason.GLYPH_FLOOR_VIOLATION -> "字径档位低于下限 $MIN_GLYPH_RATIO"
         }
     }
 }
@@ -444,7 +444,7 @@ data class FolioSealInput(
 
 /**
  * 印章版式输入（不可变纯数据）。
- * @param text 印文；空串 / 纯空白走 [InsufficientReason.SEAL_TEXT_EMPTY]，字数须 2–4。
+ * @param text 印文；空串 / 纯空白走 [SealStampInsufficientReason.SEAL_TEXT_EMPTY]，字数须 2–4。
  * @param face 章面外形（方 / 圆）。
  * @param script 朱白文两式，决定墨量按字面还是底地推演。
  * @param edgeCells 章面边长（格）：方形为边长、圆形为直径，必须 > 0。
@@ -510,7 +510,7 @@ data class FolioSealPlacement(
  * @param titleClearanceCells 与书名主体的最小清退间隙（格）；无避让对象记 0。
  * @param edgeChips 做旧崩边参数个数（枚），由残缺度确定性折算，不含位图素材。
  */
-data class SealStampLayout(
+data class SealStampLayoutSnapshot(
     val text: String,
     val pattern: SealPattern,
     val face: SealFaceShape,
@@ -533,24 +533,24 @@ data class SealStampLayout(
 sealed class SealStampLayoutResult {
 
     /** 正常安放：字格容入章面，[scale] 为字径档位（1f = 未缩）。 */
-    data class Laid(val stamp: SealStampLayout, val scale: Float) : SealStampLayoutResult()
+    data class Laid(val stamp: SealStampLayoutSnapshot, val scale: Float) : SealStampLayoutResult()
 
     /** 规则内几何近似：圆形章面按内切正方形排字等；[reason] 写明近似口径，渲染层不得把近似当作精确满圆。 */
     data class Approximated(
-        val stamp: SealStampLayout,
+        val stamp: SealStampLayoutSnapshot,
         val reason: ApproxReason,
         val detail: String = "",
     ) : SealStampLayoutResult()
 
     /** 规则内压到边界：残缺度 / 墨量越端点被夹取、字径越下限、书名主体冲突；[stamp] 可为空。 */
     data class Clamped(
-        val stamp: SealStampLayout?,
-        val reason: ClampReason,
+        val stamp: SealStampLayoutSnapshot?,
+        val reason: SealStampClampReason,
         val detail: String = "",
     ) : SealStampLayoutResult()
 
     /** 数据不足 / 输入非法：印文空、字数越界、章面非法、偏移出章面、墨比非法等；[detail] 非空说明回补要求。 */
-    data class InsufficientData(val reason: InsufficientReason, val detail: String) : SealStampLayoutResult()
+    data class InsufficientData(val reason: SealStampInsufficientReason, val detail: String) : SealStampLayoutResult()
 }
 
 /** 近似原因枚举；每条对应一条独立推演分支。 */
@@ -559,7 +559,7 @@ enum class ApproxReason {
 }
 
 /** 压边界原因枚举；每条对应一条独立推演分支。 */
-enum class ClampReason {
+enum class SealStampClampReason {
     /** 残缺度越 [0,1] 被夹取到端点。 */ WEAR_LEVEL_CLAMPED,
 
     /** 推演墨量占比越 [0,1] 被夹取到端点。 */ INK_RATIO_CLAMPED,
@@ -570,7 +570,7 @@ enum class ClampReason {
 }
 
 /** 数据不足 / 拒入原因枚举；与压边界区分：输入合法但信息量 / 尺度撑不起版式。 */
-enum class InsufficientReason {
+enum class SealStampInsufficientReason {
     /** 印文空串 / 纯空白。 */ SEAL_TEXT_EMPTY,
 
     /** 印文字数不在 2–4 区间，本内核无对应章式。 */ CHAR_COUNT_OUT_OF_RANGE,

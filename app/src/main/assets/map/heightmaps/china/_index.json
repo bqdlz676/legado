@@ -22,27 +22,6 @@
   8,
   9
  ],
- "channel": {
-  "workers": 2,
-  "note": "4 路并发聚合 142.0 KB/s < 200 KB/s 红线，降 2 路",
-  "single": {
-   "bytes": 70408,
-   "elapsedS": 1.34,
-   "kbps": 51.4
-  },
-  "concurrent4": {
-   "tiles": 4,
-   "bytes": 240486,
-   "wallS": 1.65,
-   "aggregateKbps": 142.0
-  },
-  "concurrent2": {
-   "tiles": 2,
-   "bytes": 121007,
-   "wallS": 1.49,
-   "aggregateKbps": 79.1
-  }
- },
  "levels": {
   "7": {
    "tier": "builtin",
@@ -50,24 +29,6 @@
    "tileCount": 552,
    "plainBytes": 41429727,
    "gzipBytes": 41383378,
-   "missing": [],
-   "defectPixels": 0
-  },
-  "8": {
-   "tier": "onDemand",
-   "deployedToAssets": false,
-   "tileCount": 2070,
-   "plainBytes": 188483086,
-   "gzipBytes": 188224400,
-   "missing": [],
-   "defectPixels": 0
-  },
-  "9": {
-   "tier": "onDemand",
-   "deployedToAssets": false,
-   "tileCount": 8010,
-   "plainBytes": 645977163,
-   "gzipBytes": 644928865,
    "missing": [],
    "defectPixels": 0
   }

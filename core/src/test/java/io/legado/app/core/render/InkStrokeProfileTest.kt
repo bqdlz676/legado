@@ -46,7 +46,7 @@ class InkStrokeProfileTest {
         StrokePointInput(40.0, 0.0),
         StrokePointInput(40.0, 40.0),
     )
-    private fun sampledProfile(result: InkStrokeProfileResult): InkStrokeProfile =
+    private fun sampledProfile(result: InkStrokeProfileResult): InkStrokeProfileSnapshot =
         (result as InkStrokeProfileResult.Sampled).profile
 
     @Test
@@ -138,7 +138,7 @@ class InkStrokeProfileTest {
     fun `empty path rejected`() {
         val result = InkStrokeProfile.profile(emptyList(), seed = 1L)
         assertTrue(result is InkStrokeProfileResult.Rejected)
-        assertEquals(RejectionReason.EMPTY_PATH, (result as InkStrokeProfileResult.Rejected).reason)
+        assertEquals(InkStrokeRejectionReason.EMPTY_PATH, (result as InkStrokeProfileResult.Rejected).reason)
     }
 
     @Test
@@ -146,7 +146,7 @@ class InkStrokeProfileTest {
         val result = InkStrokeProfile.profile(listOf(StrokePointInput(3.0, 4.0)), seed = 1L)
         assertTrue(result is InkStrokeProfileResult.InsufficientData)
         assertEquals(
-            InsufficientReason.SINGLE_POINT,
+            InkStrokeInsufficientReason.SINGLE_POINT,
             (result as InkStrokeProfileResult.InsufficientData).reason,
         )
     }
@@ -156,7 +156,7 @@ class InkStrokeProfileTest {
         val result = InkStrokeProfile.profile(
             listOf(StrokePointInput(5.0, 5.0), StrokePointInput(5.0, 5.0)), seed = 1L)
         assertTrue(result is InkStrokeProfileResult.Rejected)
-        assertEquals(RejectionReason.ZERO_LENGTH_PATH, (result as InkStrokeProfileResult.Rejected).reason)
+        assertEquals(InkStrokeRejectionReason.ZERO_LENGTH_PATH, (result as InkStrokeProfileResult.Rejected).reason)
     }
 
     @Test
@@ -165,9 +165,9 @@ class InkStrokeProfileTest {
             line(), seed = 1L, config = InkStrokeProfileConfig(baseWidth = 0.0))
         val negativeWidth = InkStrokeProfile.profile(
             line(), seed = 1L, config = InkStrokeProfileConfig(baseWidth = -2.0))
-        assertEquals(RejectionReason.BASE_WIDTH_NON_POSITIVE,
+        assertEquals(InkStrokeRejectionReason.BASE_WIDTH_NON_POSITIVE,
             (zeroWidth as InkStrokeProfileResult.Rejected).reason)
-        assertEquals(RejectionReason.BASE_WIDTH_NON_POSITIVE,
+        assertEquals(InkStrokeRejectionReason.BASE_WIDTH_NON_POSITIVE,
             (negativeWidth as InkStrokeProfileResult.Rejected).reason)
     }
 
@@ -191,9 +191,9 @@ class InkStrokeProfileTest {
     fun `non finite coordinates rejected`() {
         val nanPoint = listOf(StrokePointInput(0.0, 0.0), StrokePointInput(Double.NaN, 1.0))
         val infPoint = listOf(StrokePointInput(0.0, 0.0), StrokePointInput(1.0, Double.POSITIVE_INFINITY))
-        assertEquals(RejectionReason.NON_FINITE_INPUT,
+        assertEquals(InkStrokeRejectionReason.NON_FINITE_INPUT,
             (InkStrokeProfile.profile(nanPoint, seed = 1L) as InkStrokeProfileResult.Rejected).reason)
-        assertEquals(RejectionReason.NON_FINITE_INPUT,
+        assertEquals(InkStrokeRejectionReason.NON_FINITE_INPUT,
             (InkStrokeProfile.profile(infPoint, seed = 1L) as InkStrokeProfileResult.Rejected).reason)
     }
 

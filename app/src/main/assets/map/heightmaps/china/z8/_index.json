@@ -34,7 +34,9 @@
  "plainBytes": 188483086,
  "gzipBytes": 188224400,
  "missing": [],
+ "missingFile": "_missing.tsv",
  "defectPixels": 0,
+ "defectFile": "../_defects.tsv",
  "tiles": [
   {
    "x": 179,

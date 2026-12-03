@@ -34,7 +34,7 @@ data class SentenceStats(
  * 保护括号、连续标点、末句无标点规则两处共用，不各写一份循环。平均句长口径见
  * [SentenceStats.averageLength]；统计不做空白修剪，句长与句列区间逐字对齐。
  */
-class SentenceStats(private val profile: SentenceProfile = SentenceProfile.Default) {
+class SentenceStatsAnalyzer(private val profile: SentenceProfile = SentenceProfile.Default) {
 
     /**
      * 一趟扫描出句数、总字符数、平均句长与最长句区间；无正文返回 [SentenceStats.Empty]。

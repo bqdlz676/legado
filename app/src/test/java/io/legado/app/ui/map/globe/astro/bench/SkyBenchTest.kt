@@ -411,14 +411,20 @@ class SkyBenchTest {
     private fun loadAsterismGroups(): List<AsterismGroup> {
         val asterismLines = File(astroDir(), "asterisms.csv").readLines().drop(1)
         val membersByCode = HashMap<String, ArrayList<AsterismMember>>()
-        File(astroDir(), "asterism_members.csv").readLines().drop(1).forEach { line ->
+        val memberLines = File(astroDir(), "asterism_members.csv").readLines()
+        val memberHeader = memberLines.firstOrNull()?.split(",") ?: emptyList()
+        val codeCol = memberHeader.indexOf("asterismId").let { if (it >= 0) it else 0 }
+        val indexCol = memberHeader.indexOf("memberIndex").let { if (it >= 0) it else 1 }
+        val starCol = memberHeader.indexOf("starId").let { if (it >= 0) it else 2 }
+        val linkCol = memberHeader.indexOf("linkToNext").let { if (it >= 0) it else 3 }
+        memberLines.drop(1).forEach { line ->
             if (line.isBlank()) return@forEach
             val f = line.split(",")
-            if (f.size < 4) return@forEach
-            membersByCode.getOrPut(f[0]) { ArrayList() } += AsterismMember(
-                starId = f[1].toLongOrNull() ?: return@forEach,
-                memberIndex = f[2],
-                linkToNext = f[3].toBooleanStrictOrNull() ?: false,
+            if (f.size <= maxOf(codeCol, starCol, indexCol, linkCol)) return@forEach
+            membersByCode.getOrPut(f[codeCol]) { ArrayList() } += AsterismMember(
+                starId = f[starCol].toLongOrNull() ?: return@forEach,
+                memberIndex = f[indexCol],
+                linkToNext = f[linkCol] == "1" || f[linkCol].toBooleanStrictOrNull() == true,
             )
         }
         val groups = ArrayList<AsterismGroup>()

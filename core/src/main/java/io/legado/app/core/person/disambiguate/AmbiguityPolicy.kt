@@ -28,7 +28,7 @@ data class PolicyDecision(
 )
 
 /** 由分数分布自动选档；纯函数，不回改打分结果。 */
-object AmbiguityPolicy {
+object AmbiguityPolicyResolver {
 
     /**
      * 按降序打分结果选档。

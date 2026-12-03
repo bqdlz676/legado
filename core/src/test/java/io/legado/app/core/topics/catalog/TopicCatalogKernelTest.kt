@@ -203,7 +203,7 @@ class TopicCatalogKernelTest {
     // ⑧ 统计与输入一致：节点数 / 有时间节点 / 有坐标点 / 未解条数逐项对账。
     @Test
     fun statsMatchInput() {
-        val manifest = TopicManifest.from(
+        val manifest = TopicManifestResolver.from(
             TopicJson.obj(
                 (TopicJson.parse(goodManifest()) as JsonOutcome.Ok).value,
             ),
@@ -218,7 +218,7 @@ class TopicCatalogKernelTest {
             RouteStation(1, "r1", "波恩", null, null, noGeo = true),
             RouteStation(2, "r2", "巴黎", 2.35, 48.86, noGeo = false),
         )
-        val stats = TopicStats.compute(manifest, timeline, routes)
+        val stats = TopicStatsResolver.compute(manifest, timeline, routes)
         assertEquals(3, stats.nodeCount)
         assertEquals(2, stats.timedNodeCount)
         // 时间线带坐标 2 + 路线带坐标 2 = 4

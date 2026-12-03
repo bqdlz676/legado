@@ -30,7 +30,7 @@ class ProsodyRenderSegmentTest {
         (result as ProsodySegmentResult.Unsupported).reason
 
     /** 取数据不足分支原因；类型不符时强转即失败，等价类型断言。 */
-    private fun insufficient(result: ProsodySegmentResult): InsufficientReason =
+    private fun insufficient(result: ProsodySegmentResult): ProsodyInsufficientReason =
         (result as ProsodySegmentResult.InsufficientData).reason
 
     /** 三档夹具：桃、李，松竹。下标 0桃 1、 2李 3， 4松 5竹 6。 */
@@ -144,7 +144,7 @@ class ProsodyRenderSegmentTest {
     @Test
     fun `empty marks rejected as insufficient data`() {
         val result = ProsodyRenderSegment.segment(text = "山水", marks = emptyList())
-        assertEquals(InsufficientReason.EMPTY_MARKS, insufficient(result))
+        assertEquals(ProsodyInsufficientReason.EMPTY_MARKS, insufficient(result))
     }
 
     @Test
@@ -229,6 +229,6 @@ class ProsodyRenderSegmentTest {
     @Test
     fun `blank text rejected as insufficient data`() {
         val result = ProsodyRenderSegment.segment(text = "  　", marks = emptyList())
-        assertEquals(InsufficientReason.BLANK_TEXT, insufficient(result))
+        assertEquals(ProsodyInsufficientReason.BLANK_TEXT, insufficient(result))
     }
 }

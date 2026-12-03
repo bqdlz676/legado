@@ -412,36 +412,36 @@ interface FieldAllocationContract {
  */
 object FieldAllocationAdvisor : FieldAllocationContract {
 
-    /** 选中宿门面：委托 [Contract.lookupMansion]，纯函数无附加状态。 */
+    /** 选中宿门面：委托 [FieldAllocationContract.Contract.lookupMansion]，纯函数无附加状态。 */
     fun lookupMansion(
         mansionId: String,
         scheme: ViewScheme = ViewScheme.XINGGUAN,
         allowCrossRegion: Boolean = false,
-        maxCrossRegion: Int = Contract.DEFAULT_MAX_CROSS_REGION,
-        table: List<AllocationEntry> = Contract.TABLE,
-        regions: List<RegionEntry> = Contract.REGIONS,
-    ): AllocationResult = Contract.lookupMansion(
+        maxCrossRegion: Int = FieldAllocationContract.Contract.DEFAULT_MAX_CROSS_REGION,
+        table: List<AllocationEntry> = FieldAllocationContract.Contract.TABLE,
+        regions: List<RegionEntry> = FieldAllocationContract.Contract.REGIONS,
+    ): AllocationResult = FieldAllocationContract.Contract.lookupMansion(
         mansionId, scheme, allowCrossRegion, maxCrossRegion, table, regions,
     )
 
-    /** 选中州门面：委托 [Contract.lookupRegion]。 */
+    /** 选中州门面：委托 [FieldAllocationContract.Contract.lookupRegion]。 */
     fun lookupRegion(
         regionId: String,
         scheme: ViewScheme = ViewScheme.XINGGUAN,
-        table: List<AllocationEntry> = Contract.TABLE,
-        regions: List<RegionEntry> = Contract.REGIONS,
-    ): AllocationResult = Contract.lookupRegion(regionId, scheme, table, regions)
+        table: List<AllocationEntry> = FieldAllocationContract.Contract.TABLE,
+        regions: List<RegionEntry> = FieldAllocationContract.Contract.REGIONS,
+    ): AllocationResult = FieldAllocationContract.Contract.lookupRegion(regionId, scheme, table, regions)
 
-    /** 闭环自检门面：委托 [Contract.checkClosedLoop]。 */
+    /** 闭环自检门面：委托 [FieldAllocationContract.Contract.checkClosedLoop]。 */
     fun checkClosedLoop(
         mansionId: String,
         regionId: String,
-        table: List<AllocationEntry> = Contract.TABLE,
-    ): AllocationResult.ClosedLoop = Contract.checkClosedLoop(mansionId, regionId, table)
+        table: List<AllocationEntry> = FieldAllocationContract.Contract.TABLE,
+    ): AllocationResult.ClosedLoop = FieldAllocationContract.Contract.checkClosedLoop(mansionId, regionId, table)
 
-    /** 表完整性自检门面：委托 [Contract.audit]。 */
+    /** 表完整性自检门面：委托 [FieldAllocationContract.Contract.audit]。 */
     fun audit(
-        table: List<AllocationEntry> = Contract.TABLE,
-        regions: List<RegionEntry> = Contract.REGIONS,
-    ): AuditReport = Contract.audit(table, regions)
+        table: List<AllocationEntry> = FieldAllocationContract.Contract.TABLE,
+        regions: List<RegionEntry> = FieldAllocationContract.Contract.REGIONS,
+    ): AuditReport = FieldAllocationContract.Contract.audit(table, regions)
 }

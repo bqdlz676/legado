@@ -17,7 +17,7 @@ data class TopicStats(
     val unresolvedCount: Int,
 )
 
-object TopicStats {
+object TopicStatsResolver {
 
     /**
      * 由清单与两类快照汇总；入参空表按 0 计，不抛穿透。

@@ -3,6 +3,7 @@ package io.legado.app.core.data.parse
 import io.legado.app.core.data.AssetReader
 import io.legado.app.core.data.DataAssetRegistry
 import io.legado.app.core.data.DataDomain
+import io.legado.app.core.data.source.AssetResolver
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
@@ -107,6 +108,17 @@ class AncientCoords(
             return fromReaders(reader)
         }
 
+        /**
+         * 资产源工厂：经 [AssetResolver] 按域定位 + 清单核对；Missing（无句柄）返回 null，
+         * Unlisted / Drifted 降级可读，文本仍走既有 [fromText] 解析口径。
+         */
+        fun fromResolver(resolver: AssetResolver): AncientCoords? {
+            val place = resolver.resolve(DataDomain.ANCIENT_COORD, "map/ancient/ancient_coords.tsv")
+                ?: return null
+            if (place.handle == null) return null
+            return fromText(place.handle?.text)
+        }
+
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */
         fun fromReaders(reader: AssetReader): AncientCoords = fromText(reader.text)
 
@@ -119,7 +131,7 @@ class AncientCoords(
         /** 解析地名坐标行：name / kind / lon / lat 必填；坐标越界或非数值落坏行。 */
         private fun parsePlaces(text: String?): List<AncientPlace> {
             if (text == null) return emptyList()
-            val table = TsvTable.parse(text)
+            val table = TsvTableParser.parse(text)
             var skipped = 0
             val out = table.rows.mapNotNull { row ->
                 val name = row["name"]

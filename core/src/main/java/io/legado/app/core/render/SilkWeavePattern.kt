@@ -446,7 +446,7 @@ object SilkWeavePattern : SilkWeavePatternContract {
         warpDensity: Double,
         weftDensity: Double,
         seed: Number?,
-        unevenness: Double = Contract.DEFAULT_UNEVENNESS,
+        unevenness: Double = SilkWeavePatternContract.Contract.DEFAULT_UNEVENNESS,
     ): SilkWeavePatternContract.SilkWeaveOutcome =
         SilkWeavePatternContract.Contract.build(
             kind, table, warpDensity, weftDensity, seed, unevenness,

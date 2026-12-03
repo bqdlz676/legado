@@ -324,23 +324,23 @@ object TwentyEightMansionsAdvisor : TwentyEightMansionsContract {
     /** 黄经定位门面：委托 [TwentyEightMansionsContract.Contract.resolve]，纯函数无附加状态。 */
     fun resolve(
         longitudeDeg: Double,
-        bandCircumference: Double = Contract.DEFAULT_BAND_CIRCUMFERENCE,
-        table: List<Contract.MansionEntry> = Contract.TABLE,
+        bandCircumference: Double = TwentyEightMansionsContract.Contract.DEFAULT_BAND_CIRCUMFERENCE,
+        table: List<TwentyEightMansionsContract.Contract.MansionEntry> = TwentyEightMansionsContract.Contract.TABLE,
         normalizeScale: Boolean = false,
         enforceScale: Boolean = true,
-    ): MansionResult = Contract.resolve(longitudeDeg, bandCircumference, table, normalizeScale, enforceScale)
+    ): MansionResult = TwentyEightMansionsContract.Contract.resolve(longitudeDeg, bandCircumference, table, normalizeScale, enforceScale)
 
     /** 批量定位门面：委托 [TwentyEightMansionsContract.Contract.resolveBatch]。 */
     fun resolveBatch(
         longitudes: List<Double>,
-        bandCircumference: Double = Contract.DEFAULT_BAND_CIRCUMFERENCE,
-        table: List<Contract.MansionEntry> = Contract.TABLE,
+        bandCircumference: Double = TwentyEightMansionsContract.Contract.DEFAULT_BAND_CIRCUMFERENCE,
+        table: List<TwentyEightMansionsContract.Contract.MansionEntry> = TwentyEightMansionsContract.Contract.TABLE,
         normalizeScale: Boolean = false,
         enforceScale: Boolean = true,
     ): List<MansionResult> =
-        Contract.resolveBatch(longitudes, bandCircumference, table, normalizeScale, enforceScale)
+        TwentyEightMansionsContract.Contract.resolveBatch(longitudes, bandCircumference, table, normalizeScale, enforceScale)
 
     /** 弧长折算门面：委托 [TwentyEightMansionsContract.Contract.arcLengthPx]。 */
     fun arcLengthPx(spanDeg: Double, totalDeg: Double, bandCircumference: Double): Double =
-        Contract.arcLengthPx(spanDeg, totalDeg, bandCircumference)
+        TwentyEightMansionsContract.Contract.arcLengthPx(spanDeg, totalDeg, bandCircumference)
 }

@@ -13,7 +13,7 @@ data class CharDictStats(
     val shuowenEntries: Int,
 )
 
-object CharDictStats {
+object CharDictStatsResolver {
     /** 由字典索引与可选说文索引汇总；用法条数不进本统计（用例量归 UsageIndex 自报）。 */
     fun from(dict: CharDictIndex, shuowen: ShuowenIndex? = null): CharDictStats {
         var polyphonic = 0

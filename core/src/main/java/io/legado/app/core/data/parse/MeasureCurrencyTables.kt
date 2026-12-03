@@ -3,6 +3,7 @@ package io.legado.app.core.data.parse
 import io.legado.app.core.data.AssetReader
 import io.legado.app.core.data.DataAssetRegistry
 import io.legado.app.core.data.DataDomain
+import io.legado.app.core.data.source.AssetResolver
 
 /**
  * 度量衡与历代货币查询内核（纯 JVM、确定性、零平台依赖；不读盘、不联网、不取时钟随机）。
@@ -116,6 +117,17 @@ class MeasureCurrencyTables(
             return fromReaders(measure, currency)
         }
 
+        /**
+         * 资产源工厂：经 [AssetResolver] 按域定位 + 清单核对；任一资产 Missing（无句柄）
+         * 返回 null，Unlisted / Drifted 降级可读，文本仍走既有 [fromText] 解析口径。
+         */
+        fun fromResolver(resolver: AssetResolver): MeasureCurrencyTables? {
+            val measure = resolver.resolve(DataDomain.MEASURE, "entity/measure.tsv") ?: return null
+            val currency = resolver.resolve(DataDomain.CURRENCY, "entity/currency.tsv") ?: return null
+            if (measure.handle == null || currency.handle == null) return null
+            return fromText(measure.handle?.text, currency.handle?.text)
+        }
+
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */
         fun fromReaders(measure: AssetReader, currency: AssetReader): MeasureCurrencyTables =
             fromText(measure.text, currency.text)
@@ -131,7 +143,7 @@ class MeasureCurrencyTables(
         /** 度量衡表：name / kind / dynasty / value_in_base / base_unit 必填；基准值须为正。 */
         private fun parseMeasures(text: String?): List<MeasureEntry> {
             if (text == null) return emptyList()
-            val table = TsvTable.parse(text)
+            val table = TsvTableParser.parse(text)
             var skipped = 0
             val out = table.rows.mapNotNull { row ->
                 val name = row["name"]
@@ -152,7 +164,7 @@ class MeasureCurrencyTables(
         /** 钱币表：name / dynasty / material / unit 必填；年份缺考 `-` 落 null。 */
         private fun parseCoins(text: String?): List<CurrencyEntry> {
             if (text == null) return emptyList()
-            val table = TsvTable.parse(text)
+            val table = TsvTableParser.parse(text)
             var skipped = 0
             val out = table.rows.mapNotNull { row ->
                 val name = row["name"]
