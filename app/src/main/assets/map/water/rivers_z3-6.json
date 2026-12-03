@@ -915,7 +915,7 @@
    "source": "Natural Earth 110m",
    "license": "Public Domain",
    "id": "ne110-003",
-   "strahler": 4,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -1902,7 +1902,7 @@
    "source": "Natural Earth 110m",
    "license": "Public Domain",
    "id": "ne110-006",
-   "strahler": 4,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -3910,7 +3910,7 @@
    "source": "Natural Earth 110m",
    "license": "Public Domain",
    "id": "ne110-010",
-   "strahler": 5,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -4331,7 +4331,7 @@
    "source": "Natural Earth 110m",
    "license": "Public Domain",
    "id": "ne110-011",
-   "strahler": 5,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -4809,7 +4809,7 @@
    "source": "Natural Earth 110m",
    "license": "Public Domain",
    "id": "ne110-013",
-   "strahler": 2,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   }
  ]

@@ -39,8 +39,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-002",
-   "strahler": 1,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -294,8 +294,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-003",
-   "strahler": 1,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -381,8 +381,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-004",
-   "strahler": 2,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -412,8 +412,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-007",
-   "strahler": 2,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -439,8 +439,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-008",
-   "strahler": 2,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -534,8 +534,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-009",
-   "strahler": 1,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -749,8 +749,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-010",
-   "strahler": 1,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -792,8 +792,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-011",
-   "strahler": 2,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -871,8 +871,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-012",
-   "strahler": 1,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Abay",
@@ -926,7 +926,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-014",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -1075,7 +1075,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-016",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -1534,7 +1534,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-018",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -1875,7 +1875,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-020",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -1966,7 +1966,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-022",
-   "strahler": 2,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -2861,7 +2861,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-023",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -3056,7 +3056,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-024",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -5019,7 +5019,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-028",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -5386,7 +5386,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-029",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -5741,7 +5741,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-030",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -6190,7 +6190,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-032",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -7391,7 +7391,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-035",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -7971,7 +7971,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-039",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -8757,7 +8757,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-042",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -9004,7 +9004,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-043",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -9142,7 +9142,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-045",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -9417,7 +9417,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-046",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -9528,7 +9528,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-047",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -9643,7 +9643,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-048",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -10193,7 +10193,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-052",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -10420,7 +10420,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-053",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -10685,7 +10685,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-055",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -10728,7 +10728,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-056",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -10879,7 +10879,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-057",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -11230,7 +11230,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-058",
-   "strahler": 3,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -11441,7 +11441,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-059",
-   "strahler": 3,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -11803,7 +11803,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-061",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -11862,7 +11862,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-062",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -11889,7 +11889,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-063",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -12446,7 +12446,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-066",
-   "strahler": 2,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -12585,7 +12585,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-067",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -12732,7 +12732,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-068",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -13362,7 +13362,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-070",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -13583,7 +13583,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-072",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -14307,7 +14307,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-076",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -14382,7 +14382,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-077",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -14507,7 +14507,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-079",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -14758,7 +14758,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-080",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -16703,7 +16703,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-085",
-   "strahler": 4,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -16904,7 +16904,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-086",
-   "strahler": 4,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -17055,7 +17055,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-087",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -17258,7 +17258,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-089",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -18237,7 +18237,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-095",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -18312,7 +18312,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-096",
-   "strahler": 2,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -18447,7 +18447,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-097",
-   "strahler": 3,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -19638,7 +19638,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-100",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -20004,7 +20004,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-102",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -20223,7 +20223,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-103",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -20402,7 +20402,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-104",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -20489,7 +20489,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-105",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -20928,7 +20928,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-107",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -21453,7 +21453,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-109",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -22028,7 +22028,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-111",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -22493,7 +22493,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-114",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -22732,7 +22732,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-115",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -23143,7 +23143,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-116",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -23342,7 +23342,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-117",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -24160,7 +24160,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-120",
-   "strahler": 3,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -24627,7 +24627,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-124",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -24778,7 +24778,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-125",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -25101,7 +25101,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-126",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -25340,7 +25340,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-128",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -26673,7 +26673,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-129",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -26947,8 +26947,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-131",
-   "strahler": 2,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Gharraf Canal",
@@ -27038,7 +27038,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-132",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -27917,7 +27917,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-135",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -28468,7 +28468,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-136",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -28782,7 +28782,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-139",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -28829,8 +28829,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-140",
-   "strahler": 1,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Hailar",
@@ -28944,7 +28944,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-141",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -29664,7 +29664,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-144",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -29978,7 +29978,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-146",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -31201,7 +31201,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-148",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -31344,7 +31344,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-149",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -31447,7 +31447,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-150",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -31566,7 +31566,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-151",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -32331,7 +32331,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-152",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -32470,7 +32470,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-153",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -33443,7 +33443,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-155",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -33756,7 +33756,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-156",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -33919,7 +33919,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-157",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -34910,7 +34910,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-158",
-   "strahler": 4,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -35005,7 +35005,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-159",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -35462,7 +35462,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-162",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -35537,7 +35537,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-164",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -36724,7 +36724,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-169",
-   "strahler": 1,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -37627,7 +37627,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-171",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -37866,7 +37866,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-172",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -38145,7 +38145,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-173",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -38472,7 +38472,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-174",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -38746,7 +38746,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-176",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -38935,7 +38935,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-177",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -39108,7 +39108,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-179",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -39499,7 +39499,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-182",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -39656,7 +39656,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-184",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -39715,8 +39715,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-185",
-   "strahler": 1,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Kolyma",
@@ -40658,7 +40658,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-186",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -41668,7 +41668,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-191",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -42389,7 +42389,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-194",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -42566,7 +42566,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-196",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -42617,7 +42617,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-197",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -44727,7 +44727,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-201",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -45000,7 +45000,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-202",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -45406,7 +45406,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-204",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -46552,7 +46552,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-207",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -46669,7 +46669,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-209",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -47441,7 +47441,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-211",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -47654,7 +47654,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-213",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -47689,7 +47689,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-214",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -48047,7 +48047,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-216",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -49415,7 +49415,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-220",
-   "strahler": 4,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -50036,7 +50036,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-221",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -51910,7 +51910,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-225",
-   "strahler": 4,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -52772,7 +52772,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-229",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -52867,7 +52867,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-230",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -53426,7 +53426,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-231",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -53836,7 +53836,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-234",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -54195,7 +54195,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-235",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -54396,7 +54396,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-237",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -54431,7 +54431,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-238",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -55187,7 +55187,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-241",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -55346,7 +55346,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-242",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -55405,7 +55405,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-244",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -55432,7 +55432,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-245",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -56765,7 +56765,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-247",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -57482,7 +57482,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-249",
-   "strahler": 4,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -58579,7 +58579,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-250",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -58714,7 +58714,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-251",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -59191,7 +59191,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-252",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -59594,7 +59594,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-253",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -60095,7 +60095,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-254",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -61068,7 +61068,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-256",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -61127,7 +61127,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-257",
-   "strahler": 2,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -61410,7 +61410,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-258",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -62135,7 +62135,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-259",
-   "strahler": 3,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -62523,7 +62523,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-261",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -63594,7 +63594,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-262",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -63897,7 +63897,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-263",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -64632,7 +64632,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-264",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -64785,7 +64785,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-267",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -65380,7 +65380,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-268",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -65541,7 +65541,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-270",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -66431,7 +66431,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-276",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -66570,7 +66570,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-278",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -68001,7 +68001,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-279",
-   "strahler": 5,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -68526,7 +68526,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-282",
-   "strahler": 3,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -69349,7 +69349,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-283",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -69440,8 +69440,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-284",
-   "strahler": 2,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Pilcomayo",
@@ -69886,7 +69886,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-287",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -70129,7 +70129,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-288",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -70886,7 +70886,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-291",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -72036,8 +72036,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-293",
-   "strahler": 2,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Quan",
@@ -72111,7 +72111,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-294",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -72282,7 +72282,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-296",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -72421,7 +72421,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-298",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -72656,7 +72656,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-299",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -72739,7 +72739,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-301",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -72850,7 +72850,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-302",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -73404,7 +73404,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-305",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -74041,7 +74041,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-307",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -74156,7 +74156,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-308",
-   "strahler": 2,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -74362,7 +74362,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-311",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -74569,7 +74569,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-312",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -74774,8 +74774,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-314",
-   "strahler": 1,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "S. Branch Potomac",
@@ -75054,7 +75054,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-317",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -75301,7 +75301,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-318",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -75939,7 +75939,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-320",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -76118,7 +76118,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-321",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -76265,7 +76265,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-323",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -76901,7 +76901,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-328",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -77086,7 +77086,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-330",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -77285,7 +77285,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-332",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -77390,7 +77390,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-334",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -77685,7 +77685,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-335",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -77996,8 +77996,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-336",
-   "strahler": 2,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Semliki",
@@ -78113,7 +78113,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-338",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -78224,7 +78224,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-339",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -78475,7 +78475,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-340",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -78582,7 +78582,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-341",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -78693,7 +78693,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-342",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -78806,7 +78806,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-344",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -78899,7 +78899,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-346",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -79090,7 +79090,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-347",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -79353,7 +79353,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-348",
-   "strahler": 3,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -79818,8 +79818,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-350",
-   "strahler": 2,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Soroksari Duna",
@@ -80417,7 +80417,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-354",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -80452,7 +80452,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-355",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -80499,7 +80499,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-356",
-   "strahler": 1,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -80730,7 +80730,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-357",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -80806,7 +80806,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-359",
-   "strahler": 3,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -81019,7 +81019,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-361",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -81519,7 +81519,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-363",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -82013,7 +82013,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-367",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -82604,7 +82604,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-369",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -83069,7 +83069,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-371",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -83432,7 +83432,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-372",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -85293,7 +85293,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-380",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -85653,7 +85653,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-384",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -85804,7 +85804,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-385",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -86083,7 +86083,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-387",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -86882,8 +86882,8 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-390",
-   "strahler": 2,
-   "strahlerSource": "DERIVED"
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Tobol",
@@ -87898,7 +87898,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-393",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -88520,7 +88520,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-395",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -88975,7 +88975,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-401",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -89054,7 +89054,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-402",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -89981,7 +89981,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-403",
-   "strahler": 4,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -90380,7 +90380,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-404",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -91049,7 +91049,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-406",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -91672,7 +91672,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-407",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -92350,7 +92350,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-410",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -92814,7 +92814,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-413",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -92929,7 +92929,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-415",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -94199,7 +94199,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-419",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -95114,7 +95114,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-421",
-   "strahler": 1,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -95173,7 +95173,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-423",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -95337,7 +95337,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-427",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -95713,7 +95713,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-429",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -96161,7 +96161,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-432",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -96232,7 +96232,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-433",
-   "strahler": 2,
+   "strahler": 1,
    "strahlerSource": "DERIVED"
   },
   {
@@ -96319,7 +96319,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-434",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -96474,7 +96474,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-435",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -96697,7 +96697,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-436",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -97032,7 +97032,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-438",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -97336,7 +97336,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-441",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   },
   {
@@ -97624,7 +97624,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-443",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -98211,7 +98211,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-446",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -99428,7 +99428,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-449",
-   "strahler": 4,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -100005,7 +100005,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-450",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -100352,7 +100352,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-451",
-   "strahler": 3,
+   "strahler": 5,
    "strahlerSource": "DERIVED"
   },
   {
@@ -100858,7 +100858,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-453",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -101597,7 +101597,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-454",
-   "strahler": 2,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -102020,7 +102020,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-456",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -103333,7 +103333,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-457",
-   "strahler": 3,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -103464,7 +103464,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-458",
-   "strahler": 3,
+   "strahler": 4,
    "strahlerSource": "DERIVED"
   },
   {
@@ -103975,7 +103975,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-460",
-   "strahler": 2,
+   "strahler": 3,
    "strahlerSource": "DERIVED"
   },
   {
@@ -104382,7 +104382,7 @@
    "source": "Natural Earth 50m",
    "license": "Public Domain",
    "id": "ne50-461",
-   "strahler": 1,
+   "strahler": 2,
    "strahlerSource": "DERIVED"
   }
  ]

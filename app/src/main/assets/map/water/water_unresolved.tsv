@@ -1,4 +1,4 @@
-# water 域未解台账（build-water-polygon.py 派生；三要素齐：缺什么 / 试过源 / 下一源与策略）
+# water 域未解台账（build-water-derivatives.py 派生；三要素齐：缺什么 / 试过源 / 下一源与策略）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	reason	note
 water-river-ne50-002	water	ne50-002 无名河	strahler 拓扑推级	ne_10m_rivers_lake_centerlines|data_scripts/_cache/ne_10m_rivers_lake_centerlines.geojson|按英文名归一未命中	流域机构权威河网分级数据|-|待补 Strahler 权威分级	weekly: 权威分级 / 命名源可达时重跑本脚本	10m 河网快照未按英文名命中，上下游拓扑推级留空	Strahler 为端点吸附汇流度代理级，非权威流域分级
 water-river-ne50-003	water	ne50-003 无名河	strahler 拓扑推级	ne_10m_rivers_lake_centerlines|data_scripts/_cache/ne_10m_rivers_lake_centerlines.geojson|按英文名归一未命中	流域机构权威河网分级数据|-|待补 Strahler 权威分级	weekly: 权威分级 / 命名源可达时重跑本脚本	10m 河网快照未按英文名命中，上下游拓扑推级留空	Strahler 为端点吸附汇流度代理级，非权威流域分级
@@ -107,3 +107,7 @@ water-lake-ne50-437	water	ne50-437 White Volta	湖面多边形名称对齐	ne_10
 water-lake-ne50-455	water	ne50-455 Yuan	湖面多边形名称对齐	ne_10m_lakes|data_scripts/_cache/ne_10m_lakes.geojson|按英文名归一未命中湖面多边形	权威湖泊名录与中外文对照|-|待补命名对齐源	weekly: 权威分级 / 命名源可达时重跑本脚本	10m 湖泊快照未按英文名命中湖面多边形	R1 湖中线保留为标注辅助层，湖面边界以 lake_polygon.tsv 为准
 water-lake-ne50-459	water	ne50-459 Zambezi	湖面多边形名称对齐	ne_10m_lakes|data_scripts/_cache/ne_10m_lakes.geojson|按英文名归一未命中湖面多边形	权威湖泊名录与中外文对照|-|待补命名对齐源	weekly: 权威分级 / 命名源可达时重跑本脚本	10m 湖泊快照未按英文名命中湖面多边形	R1 湖中线保留为标注辅助层，湖面边界以 lake_polygon.tsv 为准
 water-coast-coast-027	water	coast-027（CHN，921 顶点未归省）	岸线省份归属	cn_adm|app/src/main/assets/map/modern/cn_adm.tsv|省会点 4° 内无邻接省份	官方省界矢量|-|待补 ADM1 岸线归属	weekly: 权威分级 / 命名源可达时重跑本脚本	岸线顶点 4° 内无邻接省份，province 留空	快照无省界属性，province 为省会最近邻代理
+water-gap-lake-small-endorheic	water	境内内流区时令小湖（新疆/西藏/内蒙古小型湖沼）边界	湖面多边形边界	ne_10m_lakes|data_scripts/_cache/ne_10m_lakes.geojson|全球 10m 湖泊面快照未覆盖境内小型时令湖	权威湖泊名录与水利部湖泊矢量|-|待补官方小湖边界	weekly: 权威湖泊 / 岸线源可达时重跑本脚本	湖面多边形边界	不编坐标，不用河流中心线冒充湖面；lakes_poly.json 仅收快照有据的面要素
+water-gap-coast-islands	water	中沙 / 南沙岛礁岸线	南海岛礁沿岸折线	ne_10m_coastline|data_scripts/_cache/ne_10m_coastline.geojson|快照 18°N 以南仅西沙 6 小段	自然资源部海岛岸线公报矢量|-|待补官方岛礁岸线	weekly: 权威湖泊 / 岸线源可达时重跑本脚本	南海岛礁沿岸折线	与既有台账 water-r2-ne10m 同源缺口；本轮不造岛礁岸线
+water-gap-lake-area	water	湖面权威面积与中外文规范对照	权威面积 / 规范中文名	ne_10m_lakes|DERIVED 梯形近似面积（R=6371.0088km）	权威湖泊面积数据集与地名对照|-|待回填	weekly: 权威湖泊 / 岸线源可达时重跑本脚本	权威面积 / 规范中文名	areaKm2 为几何推导值，areaSource=DERIVED，非实测
+water-gap-coast-province	water	岸线 ADM1 省份归属	岸线分段归属省 / 特别行政区	ne_10m_coastline|快照无省界属性，仅掩码到国界	官方省界矢量|-|待补 ADM1 岸线归属	weekly: 权威湖泊 / 岸线源可达时重跑本脚本	岸线分段归属省 / 特别行政区	本轮不做省会最近邻归省代理，归属留待权威省界源

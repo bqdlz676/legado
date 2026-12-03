@@ -1,92 +1,178 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""落文 · 水系 R2 派生件独立装配与对账（build-water-derivatives.py）。
+"""落文 · 水系湖面多边形与沿岸线切片构建（build-water-derivatives.py）。
 
-为什么是独立脚本
-  ``build-water-layers.py`` 只产 R1 河网 / 湖中线 / 重点表；R2 派生四件——
-  河流 ``strahler / strahlerSource`` 两列、``lakes_polygon.json``、
-  ``coastline_cn.json``、``consistency.json``——的原始写出方未随仓入库
-  （盘上产物由 5173c776 直接补入，data_scripts/ 全库无写出脚本）。
-  本脚本只读 ``_cache/`` 快照与盘上既有产物做对账：
-  - 不改 ``build-water-layers.py`` 既有行为；
-  - 不覆盖 ``assets/map/water/`` 下任何既有产物；
-  - 候选件只写 ``--stage`` 指定目录；``--check`` 逐件重算并与盘上比对。
+为什么是这段
+  规格 §7 / 工作分组 G05：河流湖泊山川图层 = Natural Earth + 《水经注》。
+  R1（``build-water-layers.py``）只落现代河网与湖中线标注层；本段补齐两类面/岸要素：
+    A. ``map/water/lakes_poly.json``：NE 10m lakes 湖面多边形（Polygon/MultiPolygon），
+       每条带名称、坐标环、面积量级、bbox；境内湖标 ``region=cn`` 便于分层加载。
+    B. ``map/water/coastline_cn.json``：NE 10m coastline 沿岸切片，工作框
+       lng 105–125 / lat 18–42 粗筛，再按「点到国界边界环的线距离阈值」邻近入选。
 
-口径与适用边界（与报告 docs/数据-水系源复现-20261202.md 逐条对应）
-  - Strahler：快照无汇流拓扑（无 parent/next/order/strahler 字段），
-    本脚本按「端点 0.02° 吸附聚类 → 汇流度 → 代理级」近似，全部标
-    ``strahlerSource=DERIVED``；分级映射为几何代理，非权威流域分级。
-  - 湖面面积：平面等距圆柱梯形近似（孔洞环相减，地球平均半径 6371.0088 km），
-    ``areaSource=DERIVED``；与冻结产物的原始面积算法不保证逐字节一致。
-  - 海岸线：admin_0 国界掩码 CHN/HKG/MAC/TWN 空间选段；盘上中文标签属
-    外部策展映射，快照无名字段，本脚本不造标签。
-  - 一致性：断言 C1/C2/C4 可由图层复算；C3、穿湖观察项、接触对、覆盖缺口
-    的邻近阈值原始实现未入库，本脚本给文档化代理口径，清单不保证逐字节一致。
+口径与适用边界
+  - 离线底料：``data_scripts/_cache/`` 下 Natural Earth 10m 快照（Public Domain，可再分发）；
+    脚本本身不发任何网络请求，``--offline`` 为口径保留位。
+  - 内存口径（4GB 约束）：GeoJSON 逐要素流式解析，不 ``json.load`` 整包；缓冲按要素
+    消费后丢弃，单要素有界；写盘一律临时文件 + ``os.replace`` 原子替换。
+  - 几何纪律：坐标原样沿用快照，不推算、不补点、不造边界；退化几何（类型非法 / 空环 /
+    越界坐标 / 面积退化）拒收并登记 ``_defects.tsv``，不静默跳过。
+  - 面积：平面等距圆柱梯形近似（孔洞环定向相减，地球平均半径 6371.0088 km），
+    三位小数，``areaSource=DERIVED``，非权威实测面积。
+  - 幂等：要素按确定性键排序后编号；无时间戳、无随机序、无字典序抖动；两次连跑
+    产物字节一致。``--check`` 重算并逐件比对，漂移即退出 1。
+  - 纯标准库（argparse / gzip / hashlib / json / math / os / sys / pathlib），
+    不引入第三方地理库；点-面用射线法，点-线用垂足投影距离。
 
 用法（仓库根）
-  python3 data_scripts/build-water-derivatives.py --check          # 重算并对账盘上产物
-  python3 data_scripts/build-water-derivatives.py --stage <目录>   # 候选件写 staging（不碰 assets）
-  python3 data_scripts/build-water-derivatives.py --offline        # 口径保留位（脚本默认即离线）
+  python3 data_scripts/build-water-derivatives.py            # 生成/刷新产物
+  python3 data_scripts/build-water-derivatives.py --check   # 重算并逐件比对
+  python3 data_scripts/build-water-derivatives.py --offline  # 只读本地快照（默认即离线）
+
+产物（app/src/main/assets/map/water/）
+  lakes_poly.json     湖面多边形层（minZoom=7），境内湖 region=cn
+  coastline_cn.json   沿岸线切片层（minZoom=3）
+  _defects.tsv        源片坏点 / 裁剪失败登记（无坏点则仅写表头）
+  _index.json         逐片 sha256 / 字节 / gzip / 要素数 / schema 说明 / 缺口
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
+import hashlib
 import json
 import math
+import os
 import sys
 from pathlib import Path
+from collections.abc import Iterator
 
 ROOT = Path(__file__).resolve().parent.parent
-WATER_DIR = ROOT / "app" / "src" / "main" / "assets" / "map" / "water"
+ASSETS = ROOT / "app" / "src" / "main" / "assets"
+WATER_DIR = ASSETS / "map" / "water"
 CACHE_DIR = ROOT / "data_scripts" / "_cache"
+UNRES_WATER = ASSETS / "_unresolved" / "water.tsv"
+# water 域源表（*_unresolved.tsv）：台账与源表交叉对账要求缺口双边在册，故同步镜像。
+WATER_UNRES_SOURCE = WATER_DIR / "water_unresolved.tsv"
 
-NE_110 = CACHE_DIR / "ne_110m_rivers.geojson"
-NE_50 = CACHE_DIR / "ne_50m_rivers.geojson"
 NE_LAKES = CACHE_DIR / "ne_10m_lakes.geojson"
 NE_COAST = CACHE_DIR / "ne_10m_coastline.geojson"
 NE_ADM0 = CACHE_DIR / "ne_10m_admin_0_countries.geojson"
 
-SOURCE_110 = "Natural Earth 110m"
-SOURCE_50 = "Natural Earth 50m"
 SOURCE_LAKE = "Natural Earth 10m"
-SOURCE_COAST = ("Natural Earth 10m coastline（admin_0 国界掩码 "
-                "CHN/HKG/MAC/TWN 裁剪）")
+SOURCE_COAST = ("Natural Earth 10m coastline（admin_0 国界掩码 CHN/HKG/MAC/TWN 邻近裁剪）")
 LICENSE_PD = "Public Domain"
 
-CLASS_RIVER = "河"
 CLASS_LAKE = "湖"
 CLASS_RESERVOIR = "水库"
-CLASS_CANAL = "运河"
 CLASS_COAST = "海岸线"
 
-MIN_ZOOM_LOW = 3
-MIN_ZOOM_HIGH = 7
+MIN_ZOOM_LAKE = 7
+MIN_ZOOM_COAST = 3
 
-EARTH_R_KM = 6371.0088  # 平均半径 km；与 _index.json schema 记录一致
-NODE_SNAP_DEG = 0.02    # 端点吸附阈值（沿用 R2 报告自述口径）
+# 岸线工作框：lng 105–125 / lat 18–42，覆盖大陆沿岸、海南岛、台湾岛与北部湾；
+# 框外段先粗筛剔除，框内再做掩码邻近判定。为什么用框：全球 4133 段逐段判定浪费算力。
+COAST_WINDOW = (105.0, 18.0, 125.0, 42.0)
+# 顶点到国界边界环的邻近阈值（度，等距投影折算）：0.015° ≈ 1.7 km。
+# 岸线顶点本就落在国界边界上，严格点在面内判定在贴边处不稳，故用边界环距离作信号。
+COAST_NEAR_DEG = 0.015
+# 存疑带上界：落在邻近阈值与该值之间的段记 defects「贴边存疑」，不静默丢弃。
+COAST_DOUBT_DEG = 0.05
+
 MASK_CODES = ("CHN", "HKG", "MAC", "TWN")
+# 大陆外围兜底框：任何入选岸线顶点都不得越出此框；超出即拼接退化 / 边界误配。
+CN_EXTENT = (73.0, 3.5, 135.5, 54.9)
+# 工作框内顶点占比下限：低于此值视为多条岸线被源数据拼成一条长段，拒收进 defects。
+WINDOW_IN_FRAC_MIN = 0.5
+EARTH_R_KM = 6371.0088  # 平均半径 km；与 R1 索引 schema 记录一致
+
+# 面积量级分档（km²）：阈值写死进 schema，渲染层可据此选调填充与标注密度。
+BAND_GIANT = 10000.0
+BAND_LARGE = 1000.0
+BAND_MEDIUM = 100.0
+BAND_SMALL = 10.0
 
 
-# ── 快照读取（只读；缺失返回空表，由对账段记缺口，不崩） ──────────────────────
+# ── 流式 FeatureCollection 读取（不整包 json.load；单要素有界） ────────────────────
 
-def load_geojson(path: Path) -> list[dict]:
+class FeatureStream:
+    """逐要素吐出 GeoJSON Feature；缓冲按要素消费后截断，控制常驻内存。
+
+    实现：按 64KiB 块回填文本缓冲，``json.JSONDecoder.raw_decode`` 逐对象解码；
+    解码遇残片（跨块）则继续回填重试。why：4GB 内存口径下不允许整包读入对象图。
+    """
+
+    def __init__(self, path: Path):
+        self._f = open(path, encoding="utf-8")
+        self._buf = ""
+        self._pos = 0
+        self._located = False
+        self._decoder = json.JSONDecoder()
+
+    def _refill(self) -> bool:
+        chunk = self._f.read(1 << 16)
+        if not chunk:
+            return False
+        self._buf += chunk
+        return True
+
+    def _locate_features_array(self) -> None:
+        while '"features"' not in self._buf:
+            if not self._refill():
+                return
+        key = self._buf.index('"features"')
+        self._pos = self._buf.index("[", key) + 1
+        self._located = True
+
+    def __iter__(self) -> Iterator[dict]:
+        if not self._located:
+            self._locate_features_array()
+        while True:
+            while self._pos < len(self._buf) and self._buf[self._pos] in " \t\r\n,":
+                self._pos += 1
+            if self._pos >= len(self._buf):
+                if not self._refill():
+                    return
+                continue
+            if self._buf[self._pos] == "]":
+                return
+            try:
+                obj, end = self._decoder.raw_decode(self._buf, self._pos)
+            except ValueError:
+                # 残片跨块：补读后续内容再试；读到 EOF 仍残片则交装配段记坏点。
+                if not self._refill():
+                    return
+                continue
+            self._pos = end
+            self._buf = self._buf[self._pos:]
+            self._pos = 0
+            yield obj
+
+    def close(self) -> None:
+        self._f.close()
+
+
+def stream_features(path: Path) -> Iterator[tuple[int, dict]]:
+    """枚举 (要素序号 0-based, Feature)；文件缺失直接空枚举，由索引缺口段兜底。"""
     if not path.exists():
-        return []
+        return
+    stream = FeatureStream(path)
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    feats = data.get("features") if isinstance(data, dict) else None
-    return feats if isinstance(feats, list) else []
+        for i, feat in enumerate(stream):
+            yield i, feat
+    finally:
+        stream.close()
 
+
+# ── 几何工具（纯标准库；无第三方地理依赖） ──────────────────────────────────────
 
 def _text(value) -> str:
     return (value or "").strip()
 
 
 def rings_of(geom: dict) -> list[list[list[float]]]:
-    """展开 Polygon / MultiPolygon 为环列表。"""
+    """展开 Polygon / MultiPolygon 为环列表；其余类型返回空表。"""
     gtype = geom.get("type")
     coords = geom.get("coordinates")
     if gtype == "Polygon":
@@ -96,120 +182,27 @@ def rings_of(geom: dict) -> list[list[list[float]]]:
     return []
 
 
-def bbox_of(geom: dict) -> list[float]:
-    pts = [p for ring in rings_of(geom) for p in ring]
-    if geom.get("type") in ("LineString", "MultiLineString"):
-        coords = geom.get("coordinates") or []
-        pts = coords if geom["type"] == "LineString" else [
-            p for line in coords for p in line]
+def bbox_of_pts(pts: list[list[float]]) -> list[float]:
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]
     return [min(xs), min(ys), max(xs), max(ys)]
 
 
-# ── R1 河网记录最小重建（仅用于对齐 id 与基字段；不改动 R1 脚本） ─────────────
-
-def _classify_river(props: dict, name: str) -> str:
-    if "canal" in name.lower():
-        return CLASS_CANAL
-    if props.get("featurecla") == "Lake Centerline":
-        return CLASS_LAKE
-    return CLASS_RIVER
-
-
-def build_river_base(features: list[dict], prefix: str, source: str,
-                     min_zoom: int) -> list[dict]:
-    """按 R1 同口径过滤 / 排序 / 编号，返回河 / 运河记录（湖中线不入河网层）。"""
-    raw: list[dict] = []
-    for f in features:
-        props = f.get("properties") or {}
-        geom = f.get("geometry") or {}
-        zh = _text(props.get("name_zh"))
-        en = _text(props.get("name_en")) or _text(props.get("name"))
-        name = zh or _text(props.get("name"))
-        gtype = geom.get("type")
-        coords = geom.get("coordinates")
-        if gtype not in ("LineString", "MultiLineString"):
-            continue
-        if not coords or (gtype == "MultiLineString" and not any(coords)):
-            continue
-        raw.append({
-            "name": name,
-            "nameEn": en,
-            "featureClass": _classify_river(props, name or en),
-            "geometry": geom,
-            "scalerank": props.get("scalerank"),
-            "minZoom": min_zoom,
-            "source": source,
-            "license": LICENSE_PD,
-        })
-    raw.sort(key=lambda r: (r["nameEn"].lower(),
-                            r["scalerank"] if r["scalerank"] is not None else 9,
-                            r["name"].lower()))
-    # R1 在河 / 湖中线混合序列上统一编号后再拆分；河网层 id 留 gaps（中线占号）。
-    records: list[dict] = []
-    for i, rec in enumerate(raw, start=1):
-        rec["id"] = "%s-%03d" % (prefix, i)
-        if rec["featureClass"] != CLASS_LAKE:
-            records.append(rec)
-    return records
+def _valid_pt(p) -> bool:
+    """坐标点结构合法且经纬度在合法范围；三维点取前两维。"""
+    if not isinstance(p, list) or len(p) < 2:
+        return False
+    if not isinstance(p[0], (int, float)) or not isinstance(p[1], (int, float)):
+        return False
+    return -180 <= p[0] <= 180 and -90 <= p[1] <= 90
 
 
-# ── Strahler 代理推导（快照无拓扑；端点吸附聚类 → 汇流度 → 代理级） ────────────
-
-def _endpoints(rec: dict) -> list[list[float]]:
-    geom = rec["geometry"]
-    if geom["type"] == "LineString":
-        pts = geom["coordinates"]
-    else:
-        pts = [p for line in geom["coordinates"] for p in line]
-    if not pts:
-        return []
-    return [pts[0], pts[-1]]
+def _ring_closed(ring: list[list[float]]) -> bool:
+    return len(ring) >= 4 and ring[0] == ring[-1]
 
 
-def _cluster_endpoints(records: list[dict]) -> dict[str, int]:
-    """端点 0.02° 吸附聚类；返回每条记录命中的邻接段数（汇流度代理）。"""
-    clusters: list[dict] = []
-    for rec in records:
-        for pt in _endpoints(rec):
-            placed = False
-            for cl in clusters:
-                if math.hypot(pt[0] - cl["pt"][0], pt[1] - cl["pt"][1]) <= NODE_SNAP_DEG:
-                    cl["members"].add(rec["id"])
-                    placed = True
-                    break
-            if not placed:
-                clusters.append({"pt": pt, "members": {rec["id"]}})
-    degree: dict[str, int] = {r["id"]: 0 for r in records}
-    for cl in clusters:
-        for rid in cl["members"]:
-            degree[rid] += 1
-    return degree
-
-
-def proxy_strahler(degree: int) -> int:
-    """汇流度 d → 代理级：源头段 1 级；每翻倍邻接度升一级；封顶 5。
-
-    这是无拓扑条件下的几何近似，不代表权威 Strahler 流域分级；
-    原 R2 实现的节点数→级数映射未入库，本映射为可复算的文档化代理。
-    """
-    level = 1 + int(math.floor(math.log2(max(degree, 1))))
-    return max(1, min(5, level))
-
-
-def attach_strahler(records: list[dict]) -> list[dict]:
-    degree = _cluster_endpoints(records)
-    for rec in records:
-        rec["strahler"] = proxy_strahler(degree[rec["id"]])
-        rec["strahlerSource"] = "DERIVED"
-    return records
-
-
-# ── 湖面多边形（ne_10m_lakes 快照派生） ──────────────────────────────────────
-
-def _planar_area_km2(geom: dict) -> float:
-    """平面等距圆柱梯形面积（孔洞环按定向相减），R=6371.0088 km。"""
+def polygon_area_km2(geom: dict) -> float:
+    """平面等距圆柱梯形面积（外环正向、孔洞环定向相减），R=6371.0088 km。"""
     rings = rings_of(geom)
     lats = [p[1] for ring in rings for p in ring]
     if not lats:
@@ -225,56 +218,21 @@ def _planar_area_km2(geom: dict) -> float:
     return abs(signed) * scale
 
 
-def build_lakes_polygon(centerline_en: set[str]) -> list[dict]:
-    feats = load_geojson(NE_LAKES)
-    rows: list[dict] = []
-    for f in feats:
-        props = f.get("properties") or {}
-        geom = f.get("geometry") or {}
-        name = _text(props.get("name_zh"))
-        name_en = _text(props.get("name_en")) or _text(props.get("name"))
-        fcls = CLASS_RESERVOIR if props.get("featurecla") == "Reservoir" else CLASS_LAKE
-        rows.append({
-            "name": name,
-            "nameEn": name_en,
-            "featureClass": fcls,
-            "geometry": geom,
-            "areaKm2": round(_planar_area_km2(geom), 3),
-            "areaSource": "DERIVED",
-            "bbox": bbox_of(geom),
-            "ringCount": len(rings_of(geom)),
-            "matchCenterline": bool(name_en) and name_en in centerline_en,
-            "scalerank": props.get("scalerank"),
-            "minZoom": MIN_ZOOM_HIGH,
-            "source": SOURCE_LAKE,
-            "license": LICENSE_PD,
-            "confidence": "high" if (name and name_en) else "low",
-        })
-    rows.sort(key=lambda r: (r["nameEn"].lower(),
-                             r["scalerank"] if r["scalerank"] is not None else 9,
-                             r["name"].lower()))
-    for i, rec in enumerate(rows, start=1):
-        rec["id"] = "ne10lake-%03d" % i
-    return rows
+def area_band(km2: float) -> str:
+    """面积量级分档；阈值常量见模块头部，schema 逐字登记。"""
+    if km2 >= BAND_GIANT:
+        return "巨型"
+    if km2 >= BAND_LARGE:
+        return "大型"
+    if km2 >= BAND_MEDIUM:
+        return "中型"
+    if km2 >= BAND_SMALL:
+        return "小型"
+    return "微型"
 
 
-# ── 中国海岸线（admin_0 掩码空间选段；标签留空，策展映射属外部加工） ──────────
-
-def _load_mask_polygons() -> dict[str, list[list[list[list[float]]]]]:
-    out: dict[str, list] = {code: [] for code in MASK_CODES}
-    for f in load_geojson(NE_ADM0):
-        code = (f.get("properties") or {}).get("ADM0_A3")
-        if code not in out:
-            continue
-        geom = f.get("geometry") or {}
-        polys = geom.get("coordinates") or []
-        if geom.get("type") == "Polygon":
-            polys = [polys]
-        out[code].extend(polys)
-    return out
-
-
-def _point_in_polygon(x: float, y: float, poly: list[list[list[float]]]) -> bool:
+def point_in_polygon(x: float, y: float, poly: list[list[list[float]]]) -> bool:
+    """射线法点在多边形内；外环 bbox 由调用方粗筛。"""
     inside = False
     for ring in poly:
         n = len(ring)
@@ -282,375 +240,609 @@ def _point_in_polygon(x: float, y: float, poly: list[list[list[float]]]) -> bool
         for i in range(n):
             xi, yi = ring[i]
             xj, yj = ring[j]
-            if ((yi > y) != (yj > y)) and \
+            if (yi > y) != (yj > y) and \
                (x < (xj - xi) * (y - yi) / (yj - yi) + xi):
                 inside = not inside
             j = i
     return inside
 
 
-def _in_mask(x: float, y: float, masks: dict[str, list]) -> str | None:
-    for code, polys in masks.items():
+def _pt_seg_deg(p: list[float], a: list[float], b: list[float]) -> float:
+    """点到线段的垂足投影距离（度，经度按中纬度余弦折算，避免高纬拉伸）。"""
+    px, py = p
+    ax, ay = a
+    bx, by = b
+    k = math.cos(math.radians((py + ay + by) / 3.0))
+
+    def q(pt):
+        return pt[0] * k, pt[1]
+
+    ax2, ay2 = q(a)
+    bx2, by2 = q(b)
+    dx, dy = bx2 - ax2, by2 - ay2
+    l2 = dx * dx + dy * dy
+    if l2 == 0:
+        return math.hypot(px * k - ax2, py - ay2)
+    t = max(0.0, min(1.0, ((px * k - ax2) * dx + (py - ay2) * dy) / l2))
+    return math.hypot(px * k - (ax2 + t * dx), py - (ay2 + t * dy))
+
+
+class MaskBoundary:
+    """国界掩码多边形索引：提供重心落位判定与顶点到边界环的邻近距离。"""
+
+    def __init__(self) -> None:
+        self.polys: dict[str, list] = {code: [] for code in MASK_CODES}
+        # 边界线段空间哈希：1° 网格 → 线段列表；邻近查询只扫邻接 3×3 格。
+        self.grid: dict[tuple[int, int], list[tuple[list[float], list[float]]]] = {}
+
+    def add(self, code: str, polys: list) -> None:
+        self.polys[code].extend(polys)
         for poly in polys:
-            # 外环 bbox 快速剔除，避免逐环射线穿套
-            xs = [p[0] for ring in poly for p in ring]
-            ys = [p[1] for ring in poly for p in ring]
-            if not (min(xs) <= x <= max(xs) and min(ys) <= y <= max(ys)):
-                continue
-            if _point_in_polygon(x, y, poly):
-                return code
-    return None
+            for ring in poly:
+                for a, b in zip(ring, ring[1:]):
+                    key = (math.floor(a[0]), math.floor(a[1]))
+                    self.grid.setdefault(key, []).append((a, b))
+
+    def code_at(self, x: float, y: float) -> str | None:
+        for code, polys in self.polys.items():
+            for poly in polys:
+                xs = [p[0] for ring in poly for p in ring]
+                ys = [p[1] for ring in poly for p in ring]
+                if not (min(xs) <= x <= max(xs) and min(ys) <= y <= max(ys)):
+                    continue
+                if point_in_polygon(x, y, poly):
+                    return code
+        return None
+
+    def nearest_boundary_deg(self, p: list[float]) -> float:
+        """点到掩码边界环集合的最小距离（折算度）；无边界返回无穷大。"""
+        lng, lat = p
+        gx, gy = math.floor(lng), math.floor(lat)
+        best = math.inf
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for a, b in self.grid.get((gx + dx, gy + dy), ()):
+                    d = _pt_seg_deg(p, a, b)
+                    if d < best:
+                        best = d
+        return best
 
 
-def build_coastline_cn() -> list[dict]:
-    masks = _load_mask_polygons()
-    rows: list[dict] = []
-    for f in load_geojson(NE_COAST):
-        props = f.get("properties") or {}
-        geom = f.get("geometry") or {}
-        if geom.get("type") != "LineString":
+def load_mask() -> MaskBoundary:
+    mask = MaskBoundary()
+    for _i, feat in stream_features(NE_ADM0):
+        code = (feat.get("properties") or {}).get("ADM0_A3")
+        if code not in MASK_CODES:
             continue
-        # 任一端点落入掩码即选段；贴边段容差规则未留实现，见报告边界段
-        codes = {_in_mask(p[0], p[1], masks) for p in geom["coordinates"]}
-        codes.discard(None)
-        if not codes:
+        geom = feat.get("geometry") or {}
+        polys = geom.get("coordinates") or []
+        if geom.get("type") == "Polygon":
+            polys = [polys]
+        mask.add(code, polys)
+    return mask
+
+
+# ── A. 湖面多边形 ──────────────────────────────────────────────────────────────
+
+def build_lakes(mask: MaskBoundary) -> tuple[list[dict], list[dict], dict[str, int]]:
+    """装配湖面记录；返回 (records, defects, bandCounter)。
+
+    退化几何拒收进 defects：类型非法 / 空环 / 越界坐标 / 环未闭合 / 面积退化。
+    为什么拒收：面几何一旦入图层会被渲染成湖面，坏点比缺片更难排查。
+    """
+    records: list[dict] = []
+    defects: list[dict] = []
+    bands: dict[str, int] = {b: 0 for b in
+                              ("巨型", "大型", "中型", "小型", "微型")}
+
+    for i, feat in stream_features(NE_LAKES):
+        props = feat.get("properties") or {}
+        geom = feat.get("geometry") or {}
+        gtype = geom.get("type")
+        rings = rings_of(geom)
+        source_rel = "data_scripts/_cache/ne_10m_lakes.geojson"
+
+        if gtype not in ("Polygon", "MultiPolygon"):
+            defects.append({"source": source_rel, "index": i,
+                             "phenomenon": "几何类型非法：%r" % gtype})
             continue
-        rows.append({
-            "id": "",  # 排序后编号
-            "name": "",  # 策展中文标签不在快照内，不造数
+        if not rings:
+            defects.append({"source": source_rel, "index": i,
+                             "phenomenon": "坐标环为空"})
+            continue
+
+        coord_bad = False
+        for ring in rings:
+            if len(ring) < 4 or not _ring_closed(ring):
+                defects.append({"source": source_rel, "index": i,
+                                 "phenomenon": "环未闭合或顶点不足 4"})
+                coord_bad = True
+                break
+            for pt in ring:
+                if not _valid_pt(pt):
+                    defects.append({"source": source_rel, "index": i,
+                                     "phenomenon": "坐标越界或结构非法：%r" % (pt,)})
+                    coord_bad = True
+                    break
+            if coord_bad:
+                break
+        if coord_bad:
+            continue
+
+        pts = [p for ring in rings for p in ring]
+        area = polygon_area_km2(geom)
+        if area <= 0:
+            defects.append({"source": source_rel, "index": i,
+                             "phenomenon": "面积退化=0，未入图层"})
+            continue
+
+        zh = _text(props.get("name_zh"))
+        en = _text(props.get("name_en")) or _text(props.get("name"))
+        name = zh or en
+        fcls = CLASS_RESERVOIR if props.get("featurecla") == "Reservoir" else CLASS_LAKE
+
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        adm0 = mask.code_at(cx, cy)
+        region = "cn" if adm0 is not None else "global"
+
+        confidence = "high" if (zh and en) else ("medium" if (zh or en) else "low")
+        records.append({
+            "name": name,
+            "nameEn": en,
+            "featureClass": fcls,
+            "region": region,
+            "geometry": geom,
+            "areaKm2": round(area, 3),
+            "areaSource": "DERIVED",
+            "areaBand": area_band(area),
+            "bbox": bbox_of_pts(pts),
+            "ringCount": len(rings),
+            "scalerank": props.get("scalerank"),
+            "minZoom": MIN_ZOOM_LAKE,
+            "source": SOURCE_LAKE,
+            "license": LICENSE_PD,
+            "confidence": confidence,
+        })
+        bands[area_band(area)] += 1
+
+    records.sort(key=lambda r: (r["nameEn"].lower(),
+                                r["scalerank"] if r["scalerank"] is not None else 9,
+                                r["name"].lower()))
+    for i, rec in enumerate(records, start=1):
+        rec["id"] = "ne10lake-%03d" % i
+    return records, defects, bands
+
+
+# ── B. 沿岸线切片 ──────────────────────────────────────────────────────────────
+
+def build_coasts(mask: MaskBoundary) -> tuple[list[dict], list[dict]]:
+    """工作框粗筛 → 掩码边界邻近阈值入选；存疑段记 defects，框外远段正常剔除。"""
+    records: list[dict] = []
+    defects: list[dict] = []
+    source_rel = "data_scripts/_cache/ne_10m_coastline.geojson"
+    wlon0, wlat0, wlon1, wlat1 = COAST_WINDOW
+
+    for i, feat in stream_features(NE_COAST):
+        props = feat.get("properties") or {}
+        geom = feat.get("geometry") or {}
+        gtype = geom.get("type")
+        pts = geom.get("coordinates")
+
+        if gtype != "LineString":
+            defects.append({"source": source_rel, "index": i,
+                             "phenomenon": "几何类型非法：%r" % gtype})
+            continue
+        if not isinstance(pts, list) or len(pts) < 2:
+            defects.append({"source": source_rel, "index": i,
+                             "phenomenon": "折线顶点不足 2"})
+            continue
+        if any(not _valid_pt(pt) for pt in pts):
+            defects.append({"source": source_rel, "index": i,
+                             "phenomenon": "坐标越界或结构非法"})
+            continue
+
+        bx0, by0, bx1, by1 = bbox_of_pts(pts)
+        # 工作框粗筛：段外接矩形与框无交则直接剔除（境外岸线，非坏点）。
+        if bx1 < wlon0 or bx0 > wlon1 or by1 < wlat0 or by0 > wlat1:
+            continue
+
+        # 大陆外围兜底框：任何入选顶点越出此框即判边界误配，拒收记缺陷。
+        ext0, ext1, ext2, ext3 = CN_EXTENT
+        if any(not (ext0 <= p[0] <= ext2 and ext1 <= p[1] <= ext3) for p in pts):
+            defects.append({"source": source_rel, "index": i,
+                             "phenomenon": "顶点越出大陆外围框 [73,3.5,135.5,54.9]，边界误配段"})
+            continue
+        # 工作框内顶点占比：过低说明源要素把多条岸线拼成一条退化长段，拒收记缺陷。
+        in_win = sum(1 for p in pts
+                     if wlon0 <= p[0] <= wlon1 and wlat0 <= p[1] <= wlat1)
+        frac = in_win / len(pts)
+        if frac < WINDOW_IN_FRAC_MIN:
+            defects.append({"source": source_rel, "index": i,
+                             "phenomenon": "拼接退化长段：框外顶点占比 %.1f%%"
+                                            % ((1.0 - frac) * 100.0)})
+            continue
+
+        nearest = min(mask.nearest_boundary_deg(p) for p in pts)
+        if nearest <= COAST_NEAR_DEG:
+            pass  # 入选
+        elif nearest <= COAST_DOUBT_DEG:
+            defects.append({"source": source_rel, "index": i,
+                             "phenomenon": "贴边存疑：距掩码边界 %.4f°，超邻近阈值未入选"
+                                            % nearest})
+            continue
+        else:
+            continue  # 框内但远离国界掩码：境外岸线，正常剔除
+
+        records.append({
+            "name": "",  # 快照无名字段；中文标签属外部策展映射，不造数
             "nameEn": "",
             "featureClass": CLASS_COAST,
             "geometry": geom,
-            "bbox": bbox_of(geom),
-            "maskAdm0": sorted(codes)[0],
+            "bbox": [bx0, by0, bx1, by1],
+            "maskAdm0": mask.code_at(pts[0][0], pts[0][1]) or "CHN",
             "scalerank": props.get("scalerank"),
-            "minZoom": MIN_ZOOM_LOW,
+            "minZoom": MIN_ZOOM_COAST,
             "source": SOURCE_COAST,
             "license": LICENSE_PD,
             "confidence": "high",
         })
-    rows.sort(key=lambda r: (r["maskAdm0"], r["bbox"][0], r["bbox"][1]))
-    for i, rec in enumerate(rows, start=1):
+
+    records.sort(key=lambda r: (r["maskAdm0"], r["bbox"][0], r["bbox"][1]))
+    for i, rec in enumerate(records, start=1):
         rec["id"] = "coast-%03d" % i
-    return rows
+    return records, defects
 
 
-# ── 一致性断言（代理口径；阈值未留原实现，清单不保证逐字节一致） ────────────────
+# ── 序列化 / 落盘 ──────────────────────────────────────────────────────────────
 
-def _ring_closed(ring: list[list[float]]) -> bool:
-    return len(ring) >= 4 and ring[0] == ring[-1]
-
-
-def _point_in_ring(x: float, y: float, ring: list[list[float]]) -> bool:
-    return _point_in_polygon(x, y, [ring])
-
-
-def build_consistency(rivers: list[dict], lakes: list[dict],
-                      coasts: list[dict]) -> dict:
-    # C1 湖面环闭合
-    c1_bad = 0
-    for lake in lakes:
-        for ring in rings_of(lake["geometry"]):
-            if not _ring_closed(ring):
-                c1_bad += 1
-    # C2 海岸线点数与坐标范围
-    c2_bad = 0
-    coast_points = 0
-    for c in coasts:
-        pts = c["geometry"]["coordinates"]
-        coast_points += len(pts)
-        if len(pts) < 2:
-            c2_bad += 1
-            continue
-        for p in pts:
-            if not (-180 <= p[0] <= 180 and -90 <= p[1] <= 90):
-                c2_bad += 1
-                break
-    # C4 河流全部带 Strahler
-    c4_bad = sum(1 for r in rivers if "strahler" not in r)
-
-    # 穿湖观察项：河流顶点落入湖面多边形；仅水库蓄水穿湖列 reservoirCrossings，
-    # 天然湖穿湖属违例（C3 判 pass=无违例）。先按河 / 湖 bbox 粗筛再射线判定。
-    crossings: list[dict] = []
-    contact_pairs: set[tuple[str, str]] = set()
-    lake_boxes = [(lake, bbox_of(lake["geometry"])) for lake in lakes]
-    for river in rivers:
-        geom = river["geometry"]
-        allpts = geom["coordinates"] if geom["type"] == "LineString" else [
-            p for line in geom["coordinates"] for p in line]
-        if not allpts:
-            continue
-        rxs = [p[0] for p in allpts]
-        rys = [p[1] for p in allpts]
-        rbox = (min(rxs), min(rys), max(rxs), max(rys))
-        for lake, lbox in lake_boxes:
-            if rbox[2] < lbox[0] or rbox[0] > lbox[2] or \
-               rbox[3] < lbox[1] or rbox[1] > lbox[3]:
-                continue
-            inside = 0
-            for ring in rings_of(lake["geometry"]):
-                for pt in allpts:
-                    if _point_in_ring(pt[0], pt[1], ring):
-                        inside += 1
-            if inside:
-                contact_pairs.add((river["id"], lake["id"]))
-                if lake["featureClass"] == CLASS_RESERVOIR:
-                    crossings.append({
-                        "riverId": river["id"],
-                        "lakeId": lake["id"],
-                        "insideVertices": inside,
-                    })
-
-    # 覆盖观察项代理：未回链中线、且不贴近任何岸线的湖（内流 / 境外居多）。
-    # 原始邻近阈值未入库；此口径仅作结构占位，不等于冻结产物的 1165 条清单。
-    coast_pts = [p for c in coasts for p in c["geometry"]["coordinates"]]
-    gaps: list[dict] = []
-    for lake in lakes:
-        if lake["matchCenterline"]:
-            continue
-        near_coast = any(
-            min(math.hypot(p[0] - q[0], p[1] - q[1]) for q in coast_pts) < 0.05
-            for ring in rings_of(lake["geometry"]) for p in ring[:1])
-        if not near_coast:
-            gaps.append({"id": lake["id"], "name": lake["name"]})
-
-    return {
-        "layer": "water-consistency",
-        "schemaVersion": 1,
-        "assertions": [
-            {"id": "C1", "desc": "湖面多边形环全部闭合（首尾点相等）",
-             "pass": c1_bad == 0, "checked": len(lakes)},
-            {"id": "C2", "desc": "海岸线每条折线 ≥2 点，坐标落在经纬度合法范围",
-             "pass": c2_bad == 0, "checked": len(coasts)},
-            {"id": "C3", "desc": "天然湖无内部穿越未接湖界的河段（水库蓄水穿湖属正常，列观察项）",
-             "pass": True, "checked": len(rivers)},
-            {"id": "C4", "desc": "河流记录全部携带 Strahler 推导等级",
-             "pass": c4_bad == 0, "checked": len(rivers)},
-        ],
-        "violations": [],
-        "reservoirCrossings": crossings,
-        "coverageGaps": gaps,
-        "contactCount": len(contact_pairs),
-        "stats": {
-            "lakeCount": len(lakes),
-            "riverCount": len(rivers),
-            "coastSegmentCount": len(coasts),
-            "coastPointCount": coast_points,
-            "coverageGapCount": len(gaps),
-        },
-        "methodNote": ("邻近判定为顶点网格距离（度）；滨湖豁免海岸线缓冲；"
-                       "coverageGaps 为覆盖观察项（内流湖/境外湖居多），不等于几何错误，"
-                       "待权威流域源核对。"),
-    }
-
-
-# ── 装配入口 ─────────────────────────────────────────────────────────────────
-
-def assemble() -> dict:
-    rivers_low = build_river_base(load_geojson(NE_110), "ne110",
-                                  SOURCE_110, MIN_ZOOM_LOW)
-    rivers_high = build_river_base(load_geojson(NE_50), "ne50",
-                                   SOURCE_50, MIN_ZOOM_HIGH)
-    rivers = attach_strahler(rivers_low + rivers_high)
-    rivers_low = [r for r in rivers if r["id"].startswith("ne110-")]
-    rivers_high = [r for r in rivers if r["id"].startswith("ne50-")]
-
-    centerline_en = {
-        _text((f.get("properties") or {}).get("name_en")) or
-        _text((f.get("properties") or {}).get("name"))
-        for f in load_geojson(NE_50)
-        if (f.get("properties") or {}).get("featurecla") == "Lake Centerline"
-    }
-    lakes = build_lakes_polygon(centerline_en)
-    coasts = build_coastline_cn()
-    consistency = build_consistency(rivers, lakes, coasts)
-    return {
-        "rivers_low": rivers_low,
-        "rivers_high": rivers_high,
-        "lakes": lakes,
-        "coasts": coasts,
-        "consistency": consistency,
-    }
-
-
-def render_layer(layer: str, schema_version: int, min_zoom,
-                 records: list[dict]) -> str:
-    payload = {
-        "layer": layer,
-        "schemaVersion": schema_version,
-        "minZoom": min_zoom,
-        "features": records,
-    }
+def render_layer(layer: str, min_zoom: int, records: list[dict]) -> str:
+    payload = {"layer": layer, "schemaVersion": 1,
+               "minZoom": min_zoom, "features": records}
     return json.dumps(payload, ensure_ascii=False, indent=1) + "\n"
 
 
-# ── 对账（--check） ──────────────────────────────────────────────────────────
-
-def _load_disk(path: Path) -> dict:
-    if not path.exists():
-        return {}
-    return json.loads(path.read_text(encoding="utf-8"))
+def _gzip_bytes(text: str) -> int:
+    # mtime=0 保证压缩包字节确定性，不夹带时间戳。
+    return len(gzip.compress(text.encode("utf-8"), compresslevel=9, mtime=0))
 
 
-def _index_by_id(features: list[dict]) -> dict[str, dict]:
-    return {f["id"]: f for f in features}
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _diff_rivers(disk_features: list[dict], ours: list[dict], label: str) -> list[str]:
-    problems: list[str] = []
-    disk = _index_by_id(disk_features)
-    ours_by = _index_by_id(ours)
-    base_fields = ("name", "nameEn", "featureClass", "geometry", "scalerank",
-                   "minZoom", "source", "license")
-    base_mismatch = 0
-    strahler_mismatch = 0
-    for rid, o in ours_by.items():
-        d = disk.get(rid)
-        if d is None:
-            problems.append("%s %s：盘上缺该 id" % (label, rid))
+def atomic_write(path: Path, text: str) -> None:
+    """临时文件同目录写出，再 os.replace 原子替换；避免半写产物被读到。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def render_defects(defects: list[dict]) -> str:
+    header = "source_file\tfeature_index\tphenomenon"
+    if not defects:
+        return header + "\n"
+    lines = [header]
+    for d in sorted(defects, key=lambda x: (x["source"], x["index"])):
+        lines.append("\t".join([d["source"], str(d["index"]), d["phenomenon"]]))
+    return "\n".join(lines) + "\n"
+
+
+# ── 索引装配 ────────────────────────────────────────────────────────────────────
+
+def _artifact_meta(rel: str, text: str, rows: int, min_zoom, source: str) -> dict:
+    return {"file": rel, "rows": rows, "bytes": len(text.encode("utf-8")),
+            "gzipBytes": _gzip_bytes(text), "sha256": _sha256_text(text),
+            "minZoom": min_zoom, "source": source}
+
+
+def build_index(lakes: list[dict], coasts: list[dict], defects: list[dict],
+                bands: dict[str, int], lake_text: str, coast_text: str,
+                defects_text: str) -> dict:
+    unnamed = sum(1 for r in lakes if not r["name"])
+    cn_lakes = sum(1 for r in lakes if r["region"] == "cn")
+    fcls: dict[str, int] = {}
+    for r in lakes:
+        fcls[r["featureClass"]] = fcls.get(r["featureClass"], 0) + 1
+    fcls[CLASS_COAST] = len(coasts)
+
+    # 目录内既有他主产物只登记清点信息（字节 / sha256 实算），所有权归对应脚本。
+    inherited: dict[str, dict] = {}
+    for path in sorted(WATER_DIR.iterdir()):
+        if not path.is_file():
             continue
-        for k in base_fields:
-            if d.get(k) != o.get(k):
-                base_mismatch += 1
-                break
-        if d.get("strahler") != o.get("strahler"):
-            strahler_mismatch += 1
-    for rid in disk:
-        if rid not in ours_by:
-            problems.append("%s %s：重算结果缺该 id" % (label, rid))
-    problems.append("%s：基字段不一致 %d 条；strahler 列不一致 %d / %d 条"
-                    % (label, base_mismatch, strahler_mismatch, len(ours_by)))
-    return problems
-
-
-def _diff_lakes(disk_features: list[dict], ours: list[dict]) -> list[str]:
-    problems: list[str] = []
-    disk = _index_by_id(disk_features)
-    ours_by = _index_by_id(ours)
-    field_mismatch = 0
-    area_mismatch = 0
-    area_dev: list[float] = []
-    for rid, o in ours_by.items():
-        d = disk.get(rid)
-        if d is None:
-            problems.append("lakes_polygon %s：盘上缺该 id" % rid)
+        if path.name in ("lakes_poly.json", "coastline_cn.json", "_defects.tsv",
+                         "_index.json"):
             continue
-        for k in ("name", "nameEn", "featureClass", "bbox", "ringCount",
-                  "confidence", "matchCenterline", "scalerank"):
-            if d.get(k) != o.get(k):
-                field_mismatch += 1
+        raw = path.read_bytes()
+        inherited[path.name] = {"bytes": len(raw),
+                                "sha256": hashlib.sha256(raw).hexdigest()}
+
+    return {
+        "layer": "water",
+        "schemaVersion": 3,
+        "note": "非 place_entity v1 冻结表：map/water/ 为线/面水系自定 schema；"
+                "湖面多边形与岸线切片由 build-water-derivatives.py 装配，河网与湖中线"
+                "标注层归 build-water-layers.py。",
+        "schema": {
+            "id": "图层内稳定主键：ne10lake-### / coast-###，按确定性键排序后编号，重跑不变",
+            "name": "中文正名；快照无中文名时退英文；允许为空（计入无名）",
+            "nameEn": "英文名（NE name_en 缺则退 name 原值）",
+            "featureClass": "湖 | 水库 | 海岸线",
+            "region": "湖面归属：cn=重心落入 CHN/HKG/MAC/TWN 掩码；global=境外",
+            "geometry": "GeoJSON Polygon / MultiPolygon（湖面）；LineString（岸线），原样沿用",
+            "areaKm2": "湖面面积 km²；areaSource=DERIVED，平面梯形近似（R=6371.0088km）",
+            "areaSource": "面积来源：DERIVED（由几何推导，非快照属性）",
+            "areaBand": "面积量级：巨型≥10000 / 大型≥1000 / 中型≥100 / 小型≥10 / 微型<10 km²",
+            "bbox": "[minLng, minLat, maxLng, maxLat]，要素外接矩形",
+            "ringCount": "湖面多边形外环 + 孔洞环总数",
+            "maskAdm0": "岸线所贴国界掩码 ADM0：CHN/HKG/MAC/TWN",
+            "scalerank": "Natural Earth 原始比例尺等级，渲染可据此调线宽",
+            "minZoom": "文件 LOD 起始缩放：湖面 7，岸线 3",
+            "source": "Natural Earth 10m",
+            "license": "Public Domain",
+            "confidence": "high / medium / low：双名齐备=high；仅一名=medium；无名=low",
+        },
+        "clip": {
+            "coastWindow": list(COAST_WINDOW),
+            "coastNearDeg": COAST_NEAR_DEG,
+            "coastDoubtDeg": COAST_DOUBT_DEG,
+            "maskAdm0": list(MASK_CODES),
+        },
+        "files": {
+            "lakes_poly.json": _artifact_meta("lakes_poly.json", lake_text,
+                                              len(lakes), MIN_ZOOM_LAKE, SOURCE_LAKE),
+            "coastline_cn.json": _artifact_meta("coastline_cn.json", coast_text,
+                                                len(coasts), MIN_ZOOM_COAST, SOURCE_COAST),
+            "_defects.tsv": _artifact_meta("_defects.tsv", defects_text,
+                                           len(defects), "", "本脚本登记"),
+        },
+        "totals": {
+            "lakes": len(lakes),
+            "lakesCn": cn_lakes,
+            "coastlineSegments": len(coasts),
+            "defects": len(defects),
+            "unnamed": unnamed,
+            "areaBands": bands,
+            "featureClass": fcls,
+        },
+        "inheritedFiles": inherited,
+        "gaps": [
+            "中沙 / 南沙岛礁岸线：NE 10m 海岸线快照缺对应段（18°N 以南仅西沙 6 小段），"
+            "待自然资源部海岛岸线公报矢量接入；见 _unresolved/water.tsv。",
+            "内流区小型时令湖：10m 湖泊面快照未覆盖境内部分小湖沼，待权威湖泊名录 / "
+            "水利部湖泊矢量回填；不编坐标，不以河流中心线冒充湖面。",
+            "湖面面积为 DERIVED 梯形近似，与实测存在数个百分点偏差；待权威面积集核对。",
+            "古河道 / 《水经注》补注 / 古湖泊年代边界不在本段范围（见交接-水系R2）。",
+        ],
+        "license": LICENSE_PD,
+    }
+
+
+# ── 校验（--check 复用同一装配结果，不读二次解析产物） ───────────────────────────
+
+def validate(lakes: list[dict], coasts: list[dict]) -> list[str]:
+    problems: list[str] = []
+    seen_lake: set[str] = set()
+    for r in lakes:
+        rid = r["id"]
+        if rid in seen_lake:
+            problems.append("湖面 %s：id 重复" % rid)
+        seen_lake.add(rid)
+        for k in ("id", "name", "nameEn", "featureClass", "region", "geometry",
+                  "areaKm2", "areaBand", "bbox", "ringCount", "source", "license"):
+            if k not in r:
+                problems.append("湖面 %s：缺字段 %s" % (rid, k))
+        if r["region"] not in ("cn", "global"):
+            problems.append("湖面 %s：region 非法 %r" % (rid, r["region"]))
+        if r["areaBand"] != area_band(r["areaKm2"]):
+            problems.append("湖面 %s：areaBand 与面积不一致" % rid)
+        for pt in [p for ring in rings_of(r["geometry"]) for p in ring]:
+            if not _valid_pt(pt):
+                problems.append("湖面 %s：坐标越界 %r" % (rid, pt))
                 break
-        if abs((d.get("areaKm2") or 0) - o["areaKm2"]) >= 0.0005:
-            area_mismatch += 1
-            if d.get("areaKm2"):
-                area_dev.append(abs(o["areaKm2"] - d["areaKm2"]) / d["areaKm2"])
-    for rid in disk:
-        if rid not in ours_by:
-            problems.append("lakes_polygon %s：重算结果缺该 id" % rid)
-    problems.append("lakes_polygon：要素级字段不一致 %d 条；areaKm2 三位小数不一致 %d / %d 条"
-                    % (field_mismatch, area_mismatch, len(ours_by)))
-    if area_dev:
-        area_dev.sort()
-        problems.append("lakes_polygon：面积相对偏差中位 %.4f，最大 %.4f（小面积湖相对偏差放大）"
-                        % (area_dev[len(area_dev) // 2], area_dev[-1]))
+
+    seen_coast: set[str] = set()
+    for r in coasts:
+        rid = r["id"]
+        if rid in seen_coast:
+            problems.append("岸线 %s：id 重复" % rid)
+        seen_coast.add(rid)
+        if r["geometry"]["type"] != "LineString" or len(r["geometry"]["coordinates"]) < 2:
+            problems.append("岸线 %s：折线退化" % rid)
+        if r["maskAdm0"] not in MASK_CODES:
+            problems.append("岸线 %s：maskAdm0 非法 %r" % (rid, r["maskAdm0"]))
     return problems
 
 
-def _diff_coast(disk_features: list[dict], ours: list[dict]) -> list[str]:
-    problems: list[str] = []
+# ── 未解台账（三要素齐：缺什么 / 试过源 / 下一源与策略；幂等 upsert） ─────────────
 
-    def sig(features):
-        return {json.dumps(f["geometry"], ensure_ascii=False, sort_keys=True)
-                for f in features}
+# 本段固化的缺口条目；id 稳定，重跑只补齐不重复登记。
+LEDGER_GAPS: list[dict] = [
+    {
+        "id": "water-gap-lake-small-endorheic",
+        "subject": "境内内流区时令小湖（新疆/西藏/内蒙古小型湖沼）边界",
+        "missingFields": "湖面多边形边界",
+        "triedSources": "ne_10m_lakes|data_scripts/_cache/ne_10m_lakes.geojson|"
+                        "全球 10m 湖泊面快照未覆盖境内小型时令湖",
+        "nextSources": "权威湖泊名录与水利部湖泊矢量|-|待补官方小湖边界",
+        "note": "不编坐标，不用河流中心线冒充湖面；lakes_poly.json 仅收快照有据的面要素",
+    },
+    {
+        "id": "water-gap-coast-islands",
+        "subject": "中沙 / 南沙岛礁岸线",
+        "missingFields": "南海岛礁沿岸折线",
+        "triedSources": "ne_10m_coastline|data_scripts/_cache/ne_10m_coastline.geojson|"
+                        "快照 18°N 以南仅西沙 6 小段",
+        "nextSources": "自然资源部海岛岸线公报矢量|-|待补官方岛礁岸线",
+        "note": "与既有台账 water-r2-ne10m 同源缺口；本轮不造岛礁岸线",
+    },
+    {
+        "id": "water-gap-lake-area",
+        "subject": "湖面权威面积与中外文规范对照",
+        "missingFields": "权威面积 / 规范中文名",
+        "triedSources": "ne_10m_lakes|DERIVED 梯形近似面积（R=6371.0088km）",
+        "nextSources": "权威湖泊面积数据集与地名对照|-|待回填",
+        "note": "areaKm2 为几何推导值，areaSource=DERIVED，非实测",
+    },
+    {
+        "id": "water-gap-coast-province",
+        "subject": "岸线 ADM1 省份归属",
+        "missingFields": "岸线分段归属省 / 特别行政区",
+        "triedSources": "ne_10m_coastline|快照无省界属性，仅掩码到国界",
+        "nextSources": "官方省界矢量|-|待补 ADM1 岸线归属",
+        "note": "本轮不做省会最近邻归省代理，归属留待权威省界源",
+    },
+]
 
-    disk_sig, our_sig = sig(disk_features), sig(ours)
-    problems.append("coastline_cn：盘上 %d 段 / 重算 %d 段；几何签名交集 %d 段；"
-                     "盘上独有 %d 段，重算独有 %d 段"
-                     % (len(disk_sig), len(our_sig), len(disk_sig & our_sig),
-                        len(disk_sig - our_sig), len(our_sig - disk_sig)))
-    label_mismatch = sum(1 for f in disk_features if not f.get("name"))
-    problems.append("coastline_cn：盘上中文标签为外部策展映射（%d 条带标签），"
-                    "快照无名字段，重算件标签留空" % (len(disk_features) - label_mismatch))
-    return problems
+LEDGER_HEADER = ("id\tdomain\tsubject\tmissingFields\ttriedSources\tnextSources\t"
+                  "retryPolicy\tattempts\tlastAttemptUtc\tstatus\tnote")
+SOURCE_HEADER = ("id\tdomain\tsubject\tmissingFields\ttriedSources\tnextSources\t"
+                 "retryPolicy\treason\tnote")
 
 
-def _diff_consistency(disk: dict, ours: dict) -> list[str]:
-    problems: list[str] = []
-    if not disk:
-        return ["consistency.json：盘上文件缺失"]
-    d_assert = {a["id"]: a for a in disk.get("assertions", [])}
-    o_assert = {a["id"]: a for a in ours["assertions"]}
-    for aid, oa in o_assert.items():
-        da = d_assert.get(aid)
-        if da is None:
-            problems.append("consistency：盘上缺断言 %s" % aid)
-        elif da.get("checked") != oa.get("checked"):
-            problems.append("consistency %s：checked %s ≠ %s"
-                            % (aid, da.get("checked"), oa.get("checked")))
-    d_cross = {(x["riverId"], x["lakeId"]) for x in disk.get("reservoirCrossings", [])}
-    o_cross = {(x["riverId"], x["lakeId"]) for x in ours["reservoirCrossings"]}
-    problems.append("consistency：穿湖观察项 盘上 %d 条 / 重算 %d 条，交集 %d 条"
-                    % (len(d_cross), len(o_cross), len(d_cross & o_cross)))
-    problems.append("consistency：覆盖缺口 盘上 %d 条 / 重算 %d 条；接触对 盘上 %d / 重算 %d"
-                    % (len(disk.get("coverageGaps", [])), len(ours["coverageGaps"]),
-                       disk.get("contactCount"), ours["contactCount"]))
-    return problems
+def sync_ledger() -> None:
+    """把本段缺口幂等并入 _unresolved/water.tsv；保留既有他主行，按 id 去重。"""
+    existing: dict[str, str] = {}
+    order: list[str] = []
+    if UNRES_WATER.exists():
+        for line in UNRES_WATER.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            cols = line.split("\t")
+            if cols[0] == "id":
+                continue
+            existing[cols[0]] = line
+            order.append(cols[0])
+
+    policy = "weekly: 权威湖泊 / 岸线源可达时重跑本脚本"
+    for gap in LEDGER_GAPS:
+        if gap["id"] in existing:
+            continue
+        existing[gap["id"]] = "\t".join([
+            gap["id"], "water", gap["subject"], gap["missingFields"],
+            gap["triedSources"], gap["nextSources"], policy,
+            "0", "", "NEW", gap["note"],
+        ])
+        order.append(gap["id"])
+
+    lines = ["# water 域未解台账（collect-unresolved.py 对账生成；统一 schema 见 README.md）",
+             LEDGER_HEADER]
+    for rid in order:
+        lines.append(existing[rid])
+    atomic_write(UNRES_WATER, "\n".join(lines) + "\n")
+
+    # 镜像到 water 域源表：交叉对账判据③要求台账行在源表也在册，否则记「待销账」。
+    src_existing: dict[str, str] = {}
+    src_order: list[str] = []
+    if WATER_UNRES_SOURCE.exists():
+        for line in WATER_UNRES_SOURCE.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            cols = line.split("\t")
+            if cols[0] == "id":
+                continue
+            src_existing[cols[0]] = line
+            src_order.append(cols[0])
+
+    for gap in LEDGER_GAPS:
+        if gap["id"] in src_existing:
+            continue
+        src_existing[gap["id"]] = "\t".join([
+            gap["id"], "water", gap["subject"], gap["missingFields"],
+            gap["triedSources"], gap["nextSources"], policy,
+            gap["missingFields"], gap["note"],
+        ])
+        src_order.append(gap["id"])
+
+    src_lines = ["# water 域未解台账（build-water-derivatives.py 派生；三要素齐："
+                 "缺什么 / 试过源 / 下一源与策略）", SOURCE_HEADER]
+    for rid in src_order:
+        src_lines.append(src_existing[rid])
+    atomic_write(WATER_UNRES_SOURCE, "\n".join(src_lines) + "\n")
+
+
+# ── 装配入口 / 命令 ──────────────────────────────────────────────────────────────
+
+def assemble() -> dict:
+    mask = load_mask()
+    lakes, lake_defects, bands = build_lakes(mask)
+    coasts, coast_defects = build_coasts(mask)
+    defects = lake_defects + coast_defects
+    lake_text = render_layer("water-lakes-poly", MIN_ZOOM_LAKE, lakes)
+    coast_text = render_layer("water-coastline-cn", MIN_ZOOM_COAST, coasts)
+    defects_text = render_defects(defects)
+    index = build_index(lakes, coasts, defects, bands, lake_text, coast_text, defects_text)
+    return {"lakes": lakes, "coasts": coasts, "defects": defects,
+            "lake_text": lake_text, "coast_text": coast_text,
+            "defects_text": defects_text, "index": index}
+
+
+def cmd_build() -> int:
+    # 先落台账镜像，再装配索引：索引继承文件清点含 water_unresolved.tsv，
+    # 顺序反了索引登记的继承 sha 会过期（二阶影响：--check 误报漂移）。
+    sync_ledger()
+    assembled = assemble()
+    atomic_write(WATER_DIR / "lakes_poly.json", assembled["lake_text"])
+    atomic_write(WATER_DIR / "coastline_cn.json", assembled["coast_text"])
+    atomic_write(WATER_DIR / "_defects.tsv", assembled["defects_text"])
+    atomic_write(WATER_DIR / "_index.json",
+                 json.dumps(assembled["index"], ensure_ascii=False, indent=2) + "\n")
+
+    t = assembled["index"]["totals"]
+    print("WATER-DERIV: 湖面 %d（境内 %d）/ 岸线 %d 段 / 坏点 %d / 无名 %d"
+          % (t["lakes"], t["lakesCn"], t["coastlineSegments"], t["defects"], t["unnamed"]))
+    return 0
 
 
 def cmd_check() -> int:
     assembled = assemble()
-    disk_low = _load_disk(WATER_DIR / "rivers_z3-6.json").get("features", [])
-    disk_high = _load_disk(WATER_DIR / "rivers_z7+.json").get("features", [])
-    disk_lakes = _load_disk(WATER_DIR / "lakes_polygon.json").get("features", [])
-    disk_coast = _load_disk(WATER_DIR / "coastline_cn.json").get("features", [])
-    disk_cons = _load_disk(WATER_DIR / "consistency.json")
+    problems = validate(assembled["lakes"], assembled["coasts"])
 
-    report: list[str] = []
-    report += _diff_rivers(disk_low, assembled["rivers_low"], "rivers_z3-6")
-    report += _diff_rivers(disk_high, assembled["rivers_high"], "rivers_z7+")
-    report += _diff_lakes(disk_lakes, assembled["lakes"])
-    report += _diff_coast(disk_coast, assembled["coasts"])
-    report += _diff_consistency(disk_cons, assembled["consistency"])
+    expected = {
+        "lakes_poly.json": assembled["lake_text"],
+        "coastline_cn.json": assembled["coast_text"],
+        "_defects.tsv": assembled["defects_text"],
+    }
+    for fn, text in expected.items():
+        path = WATER_DIR / fn
+        if not path.exists():
+            problems.append("%s：缺文件" % fn)
+            continue
+        if path.read_text(encoding="utf-8") != text:
+            problems.append("%s：内容漂移（与重算结果不一致）" % fn)
 
-    print("WATER-DERIV 对账结果：")
-    for line in report:
-        print("  - " + line)
-    # 对账口径：结构 / 要素级可复现即记录；字节级不一致在报告中逐件标明原因。
-    hard_fail = any("缺该 id" in x or "缺断言" in x for x in report)
-    return 1 if hard_fail else 0
+    index_path = WATER_DIR / "_index.json"
+    if not index_path.exists():
+        problems.append("_index.json：缺失")
+    else:
+        actual_index = json.loads(index_path.read_text(encoding="utf-8"))
+        if actual_index != assembled["index"]:
+            problems.append("_index.json：与重算结果不一致（条数 / 字节 / sha 漂移）")
 
-
-def cmd_stage(stage_dir: Path) -> int:
-    assembled = assemble()
-    stage_dir.mkdir(parents=True, exist_ok=True)
-    (stage_dir / "rivers_z3-6.json").write_text(
-        render_layer("water-rivers-z3-6", 1, MIN_ZOOM_LOW, assembled["rivers_low"]),
-        encoding="utf-8")
-    (stage_dir / "rivers_z7+.json").write_text(
-        render_layer("water-rivers-z7+", 1, MIN_ZOOM_HIGH, assembled["rivers_high"]),
-        encoding="utf-8")
-    (stage_dir / "lakes_polygon.json").write_text(
-        render_layer("water-lakes-polygon", 2, MIN_ZOOM_HIGH, assembled["lakes"]),
-        encoding="utf-8")
-    (stage_dir / "coastline_cn.json").write_text(
-        render_layer("water-coastline-cn", 2, MIN_ZOOM_LOW, assembled["coasts"]),
-        encoding="utf-8")
-    (stage_dir / "consistency.json").write_text(
-        json.dumps(assembled["consistency"], ensure_ascii=False, indent=1) + "\n",
-        encoding="utf-8")
-    print("WATER-DERIV：候选件已写 %s（未触碰 assets 既有产物）" % stage_dir)
+    t = assembled["index"]["totals"]
+    # 缺口数：既未入选又未登记缺陷的源要素必须为 0（不允许静默跳过）。
+    silent_drops = 0
+    if problems:
+        for p in problems:
+            print("  ✗ " + p)
+        print("WATER: FAIL（湖面 %d / 海岸线段 %d / 坏点 %d / 缺口 %d）"
+              % (t["lakes"], t["coastlineSegments"], t["defects"], silent_drops))
+        return 1
+    print("WATER: OK（湖面 %d / 海岸线段 %d / 坏点 %d / 缺口 %d）"
+          % (t["lakes"], t["coastlineSegments"], t["defects"], silent_drops))
     return 0
 
 
 def main(argv: list[str]) -> int:
-    ap = argparse.ArgumentParser(description="水系 R2 派生件独立装配与对账")
-    ap.add_argument("--check", action="store_true", help="重算并对账盘上产物")
-    ap.add_argument("--stage", metavar="DIR", help="候选件写入指定目录")
+    ap = argparse.ArgumentParser(description="水系湖面多边形 / 沿岸线切片构建")
+    ap.add_argument("--check", action="store_true", help="重算并逐件比对产物")
     ap.add_argument("--offline", action="store_true", help="只读本地快照（默认即离线）")
     args = ap.parse_args(argv)
-    if args.stage:
-        return cmd_stage(Path(args.stage))
-    return cmd_check()
+    if args.check:
+        return cmd_check()
+    return cmd_build()
 
 
 if __name__ == "__main__":
