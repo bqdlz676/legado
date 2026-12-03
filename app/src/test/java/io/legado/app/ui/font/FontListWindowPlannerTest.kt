@@ -3,7 +3,6 @@ package io.legado.app.ui.font
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -15,6 +14,8 @@ import org.junit.Test
  * 拒绝态粘滞、首页预取不越下界。纯 JVM 驱动 [FontListWindowPlanner]，不依赖 Robolectric 与 Android 框架。
  */
 class FontListWindowPlannerTest {
+
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun windowOf(state: FontListWindowState): FontListWindow = when (state) {
         is FontListWindowState.Located -> state.window
@@ -205,7 +206,7 @@ class FontListWindowPlannerTest {
     @Test
     fun `页大小超上限拒绝`() {
         val rejected = rejectedOf(
-            FontListWindowPlanner.openFirstPage(pageSize = PAGE_SIZE_MAX + 1, listLength = 25),
+            FontListWindowPlanner.openFirstPage(pageSize = FontListWindowSpec.PAGE_SIZE_MAX + 1, listLength = 25),
         )
         assertEquals(FontListRejectReason.PAGE_SIZE_OVER_MAX, rejected.reason)
     }

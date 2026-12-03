@@ -2,7 +2,6 @@ package io.legado.app.ui.code
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -14,6 +13,7 @@ import org.junit.Test
  * 状态机事件迁移与批量序稳定；断言全部落到具体分支类别 / 数值 / 原因细节，不做非空类假断言。
  */
 class CodeIndentMachineTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun soft(spaces: Int): CodeIndentConfig =
         CodeIndentConfig(IndentStyle.SOFT_SPACES, spaces, 4)

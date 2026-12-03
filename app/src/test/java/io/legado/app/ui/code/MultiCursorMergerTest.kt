@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.Assert.fail
 
 /**
  * 多光标选区合并器单测（纯 JVM，零平台依赖）。
@@ -15,6 +14,7 @@ import org.junit.Assert.fail
  * 合并次数 / 拒绝类别，不做非空类假断言。
  */
 class MultiCursorMergerTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun sel(start: Int, end: Int): TextSelection = TextSelection(start, end)
 

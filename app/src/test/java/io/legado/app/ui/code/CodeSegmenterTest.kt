@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -14,6 +13,7 @@ import org.junit.Test
  * 断言全部落到具体种类、偏移或原因，不做非空类假断言。
  */
 class CodeSegmenterTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun segmentsOf(result: SegmentResult): List<CodeSegment> = when (result) {
         is SegmentResult.Completed -> result.segments

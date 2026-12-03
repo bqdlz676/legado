@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.Assert.fail
 
 /**
  * 折叠区间分组器单测（纯 JVM，零平台依赖）。
@@ -15,6 +14,7 @@ import org.junit.Assert.fail
  * 拒绝类别 / 折叠条数，不做非空类假断言。
  */
 class CodeFolderTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun line(index: Int, depth: Int): CodeFoldLine = CodeFoldLine(index, depth)
 

@@ -2,7 +2,6 @@ package io.legado.app.ui.code
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.junit.Assert.fail
 
 /**
  * 落文 · 多光标选区合并器决策表回归 pin（纯 JVM，零平台依赖）。
@@ -13,6 +12,7 @@ import org.junit.Assert.fail
  * 逐条回源 app/src/main/java/io/legado/app/ui/code/MultiCursorMerger.kt 与 MultiCursorState.kt 行号。
  */
 class CodePinMultiCursorContractTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun sel(start: Int, end: Int): TextSelection = TextSelection(start, end)
 

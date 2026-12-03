@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -16,6 +15,7 @@ import org.junit.Test
  * 状态机事件迁移；断言全部落到具体分支类别 / 位宽 / 行号 / 标记类型，不做非空类假断言。
  */
 class CodeGutterPlannerTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun row(line: Int, continuation: Boolean, wrapIndex: Int): GutterRow =
         GutterRow(logicalLine = line, isContinuation = continuation, wrapIndex = wrapIndex)

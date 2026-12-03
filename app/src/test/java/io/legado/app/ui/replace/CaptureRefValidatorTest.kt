@@ -174,7 +174,7 @@ class CaptureRefValidatorTest {
 
     @Test
     fun `stray dollar signs in plain text are not misjudged as references`() {
-        val state = validate("售价 $ 元，剩余 $$x，结尾 $", groupCount = 1)
+        val state = validate("售价 \$ 元，剩余 \$\$x，结尾 \$", groupCount = 1)
 
         assertTrue(state is CaptureRefState.Rejected)
         val rejected = state as CaptureRefState.Rejected

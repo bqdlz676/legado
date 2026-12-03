@@ -311,8 +311,8 @@ class DownloadQueuePlannerTest {
 
         val after = fail(state, "ghost")
 
-        assertTrue(after is DownloadQueueState.Idle)
-        assertTrue(after.parked.isEmpty())
+        val idle = after as DownloadQueueState.Idle
+        assertTrue(idle.parked.isEmpty())
     }
 
     @Test

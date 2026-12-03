@@ -120,10 +120,10 @@ class FacetSearchReducerTest {
 
     @Test
     fun `remove missing facet is idempotent state unchanged`() {
-        val seeded = FacetSearchReducer.reduce(
+        val seeded = accepted(FacetSearchReducer.reduce(
             FacetSearchState.Initial,
             addEvent(FacetDimension.SOURCE, "史记"),
-        ).state
+        )).state
         val result = FacetSearchReducer.reduce(
             seeded,
             removeEvent(FacetDimension.SOURCE, "汉书"),
@@ -150,10 +150,10 @@ class FacetSearchReducerTest {
 
     @Test
     fun `remove last facet returns to idle empty`() {
-        val seeded = FacetSearchReducer.reduce(
+        val seeded = accepted(FacetSearchReducer.reduce(
             FacetSearchState.Initial,
             addEvent(FacetDimension.CLOSENESS, "至亲"),
-        ).state
+        )).state
         val result = FacetSearchReducer.reduce(
             seeded,
             removeEvent(FacetDimension.CLOSENESS, "至亲"),
@@ -180,15 +180,13 @@ class FacetSearchReducerTest {
 
     @Test
     fun `matched results transition to results with count and facets`() {
-        val searching = accepted(
-            FacetSearchReducer.reduceAll(
-                FacetSearchState.Initial,
-                listOf(
-                    addEvent(FacetDimension.CATEGORY, "人物"),
-                    FacetSearchEvent.SubmitQuery(""),
-                ),
+        val searching = FacetSearchReducer.reduceAll(
+            FacetSearchState.Initial,
+            listOf(
+                addEvent(FacetDimension.CATEGORY, "人物"),
+                FacetSearchEvent.SubmitQuery(""),
             ),
-        ).state
+        )
         val result = FacetSearchReducer.reduce(
             searching,
             resultsEvent(generation = 1L, count = 3, entries = listOf(FacetEntry("a"), FacetEntry("b"))),
@@ -284,10 +282,10 @@ class FacetSearchReducerTest {
 
     @Test
     fun `blank facet value lands facet invalid with reason and keeps prior facets`() {
-        val seeded = FacetSearchReducer.reduce(
+        val seeded = accepted(FacetSearchReducer.reduce(
             FacetSearchState.Initial,
             addEvent(FacetDimension.SOURCE, "史记"),
-        ).state
+        )).state
         val result = FacetSearchReducer.reduce(
             seeded,
             addEvent(FacetDimension.CATEGORY, "   "),
@@ -363,15 +361,13 @@ class FacetSearchReducerTest {
 
     @Test
     fun `non blank failed report lands failed with retained facets`() {
-        val searching = accepted(
-            FacetSearchReducer.reduceAll(
-                FacetSearchState.Initial,
-                listOf(
-                    addEvent(FacetDimension.SOURCE, "汉书"),
-                    FacetSearchEvent.SubmitQuery("失"),
-                ),
+        val searching = FacetSearchReducer.reduceAll(
+            FacetSearchState.Initial,
+            listOf(
+                addEvent(FacetDimension.SOURCE, "汉书"),
+                FacetSearchEvent.SubmitQuery("失"),
             ),
-        ).state
+        )
         val result = FacetSearchReducer.reduce(
             searching,
             FacetSearchEvent.ReportFailed("读取中断"),
@@ -408,15 +404,13 @@ class FacetSearchReducerTest {
 
     @Test
     fun `clear facets from results back to idle`() {
-        val searching = accepted(
-            FacetSearchReducer.reduceAll(
-                FacetSearchState.Initial,
-                listOf(
-                    addEvent(FacetDimension.DYNASTY, "宋"),
-                    FacetSearchEvent.SubmitQuery("题"),
-                ),
+        val searching = FacetSearchReducer.reduceAll(
+            FacetSearchState.Initial,
+            listOf(
+                addEvent(FacetDimension.DYNASTY, "宋"),
+                FacetSearchEvent.SubmitQuery("题"),
             ),
-        ).state
+        )
         val results = accepted(
             FacetSearchReducer.reduce(searching, resultsEvent(1L, 4)),
         ).state
@@ -429,16 +423,14 @@ class FacetSearchReducerTest {
 
     @Test
     fun `reset clears facets keyword and generation`() {
-        val results = accepted(
-            FacetSearchReducer.reduceAll(
-                FacetSearchState.Initial,
-                listOf(
-                    addEvent(FacetDimension.CATEGORY, "人物"),
-                    FacetSearchEvent.SubmitQuery("老将"),
-                    resultsEvent(1L, 2),
-                ),
+        val results = FacetSearchReducer.reduceAll(
+            FacetSearchState.Initial,
+            listOf(
+                addEvent(FacetDimension.CATEGORY, "人物"),
+                FacetSearchEvent.SubmitQuery("老将"),
+                resultsEvent(1L, 2),
             ),
-        ).state
+        )
         val result = FacetSearchReducer.reduce(results, FacetSearchEvent.Reset)
         val state = accepted(result).state
         assertTrue(state is FacetSearchState.Idle)

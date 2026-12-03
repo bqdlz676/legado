@@ -96,7 +96,7 @@ class CardMetaPlannerTest {
         assertEquals(1, tight.displayed.size)
         assertEquals(1, tight.omittedCount)
 
-        const val looseWidth = 5
+        val looseWidth = 5
         val loose = arranged(plan(fields, width = looseWidth))
         assertEquals(2, loose.displayed.size)
         assertEquals(0, loose.omittedCount)

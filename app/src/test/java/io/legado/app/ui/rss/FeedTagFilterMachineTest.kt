@@ -140,8 +140,8 @@ class FeedTagFilterMachineTest {
 
         val result = FeedTagFilterMachine.filter(pool, listOf("tech", "news"))
 
-        assertEquals(2, countOf(result.counts, "tech"))
-        assertEquals(2, countOf(result.counts, "news"))
+        assertEquals(2, countOf(filtered(result).counts, "tech"))
+        assertEquals(2, countOf(filtered(result).counts, "news"))
     }
 
     @Test
@@ -167,7 +167,7 @@ class FeedTagFilterMachineTest {
 
         val result = FeedTagFilterMachine.filter(pool, listOf("tech"))
 
-        assertEquals(1, countOf(result.counts, "tech"))
+        assertEquals(1, countOf(filtered(result).counts, "tech"))
     }
 
     @Test
@@ -176,7 +176,7 @@ class FeedTagFilterMachineTest {
 
         val result = FeedTagFilterMachine.filter(pool, listOf("tech"))
 
-        assertEquals(2, countOf(result.counts, "tech"))
+        assertEquals(2, countOf(filtered(result).counts, "tech"))
     }
 
     @Test
@@ -189,9 +189,9 @@ class FeedTagFilterMachineTest {
         val result = filtered(FeedTagFilterMachine.filter(big, listOf("tech", "news")))
 
         assertEquals(50, result.matchedCount)
-        assertEquals(25, countOf(result.counts, "tech"))
-        assertEquals(25, countOf(result.counts, "news"))
-        assertEquals(25, countOf(result.counts, "sports"))
+        assertEquals(25, countOf(filtered(result).counts, "tech"))
+        assertEquals(25, countOf(filtered(result).counts, "news"))
+        assertEquals(25, countOf(filtered(result).counts, "sports"))
     }
 
     @Test

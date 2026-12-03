@@ -1,7 +1,6 @@
 package io.legado.app.ui.code
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -14,6 +13,7 @@ import org.junit.Test
  * 具体列位 / 层级 / 拒绝类别 / 下标，不做非空类假断言。
  */
 class TabStopConverterTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun config(
         tabWidth: Int = TabStopConfig.DEFAULT_TAB_WIDTH,

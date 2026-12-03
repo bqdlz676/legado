@@ -104,8 +104,8 @@ class SubtitleLineWrapperTest {
     fun `emptyText_rejected`() {
         val state = wrapper.wrap("", maxLineWeight = 8)
         val reason = rejected(state).reason
-        assertTrue(reason is SubtitleLineWrapRejectReason.EmptyText)
-        assertTrue(reason.detail.isNotBlank())
+        val emptyReason = reason as SubtitleLineWrapRejectReason.EmptyText
+        assertTrue(emptyReason.detail.isNotBlank())
     }
 
     @Test

@@ -48,9 +48,10 @@ class CardPinFoldContractTest {
         // 被 pin：CardFoldState.kt:25 DEFAULT_FOLD_LINES = 3（兜底：对齐气泡「2~3 行解释」上限，沿用既有实现，不新增口径）
         assertEquals(3, CardFoldBudget.DEFAULT_FOLD_LINES)
         // 被 pin：CardFoldState.kt:144-148 Initial 装配默认 foldLines 快照
-        assertEquals(CardFoldBudget.DEFAULT_FOLD_LINES, CardFoldState.Initial.foldLines)
-        assertEquals("", CardFoldState.Initial.cardId)
-        assertEquals(0, CardFoldState.Initial.totalLines)
+        val initial = CardFoldState.Initial as CardFoldState.NoFold
+        assertEquals(CardFoldBudget.DEFAULT_FOLD_LINES, initial.foldLines)
+        assertEquals("", initial.cardId)
+        assertEquals(0, initial.totalLines)
     }
 
     // ---------- 拒绝态无前快照回退 ----------

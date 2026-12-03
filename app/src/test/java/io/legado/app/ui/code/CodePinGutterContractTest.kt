@@ -2,7 +2,6 @@ package io.legado.app.ui.code
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.junit.Assert.fail
 
 /**
  * 落文 · 行号栏规划器决策表回归 pin（纯 JVM，零平台依赖）。
@@ -13,6 +12,7 @@ import org.junit.Assert.fail
  * 逐条回源 app/src/main/java/io/legado/app/ui/code/CodeGutterPlanner.kt 与 CodeGutterState.kt 行号。
  */
 class CodePinGutterContractTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun row(line: Int, continuation: Boolean, wrapIndex: Int): GutterRow =
         GutterRow(logicalLine = line, isContinuation = continuation, wrapIndex = wrapIndex)

@@ -63,7 +63,7 @@ class SeekSnapResolverTest {
         assertTrue(state is SeekSnapState.Snapped)
         val snapped = state as SeekSnapState.Snapped
         assertEquals(6_000.0, snapped.candidateTimeMs, 0.0)
-        assertEquals(0, snapped.distanceMs, 0.0)
+        assertEquals(0.0, snapped.distanceMs, 0.0)
     }
 
     @Test
