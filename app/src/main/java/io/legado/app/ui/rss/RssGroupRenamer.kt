@@ -56,7 +56,7 @@ object RssGroupRenamer {
             // 幂等：归一后新旧标签相同，原样保留当前表，不产生副本。
             return RssGroupRenameState.Renamed(
                 originalName = old.name,
-                newName = old.name,
+                newName = normalizedNew,
                 groups = groups,
             )
         }
