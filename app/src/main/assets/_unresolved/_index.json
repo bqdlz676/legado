@@ -8,8 +8,8 @@
     "allusion": {
       "form": "flat",
       "rows": 15562,
-      "bytes": 8068810,
-      "sha256": "bff761bdb690061a6a9ee220262cd7581c77e51b17e81ccd5be6aab705fe11c7",
+      "bytes": 8434875,
+      "sha256": "8ef265b695554797afb767bf623279db1fb678055b162645d0d5ba7b8c05bc6a",
       "shards": null
     },
     "astro": {
@@ -57,8 +57,8 @@
     "dict": {
       "form": "flat",
       "rows": 5750,
-      "bytes": 6065291,
-      "sha256": "dd388a70007206343b481a2ca0747267dad8108d5e016f6c747565ae67337c40",
+      "bytes": 3960791,
+      "sha256": "81dae5ba1fbca31d34741c9ddd2e4ef31056b3c92f9b935e837a89c64f424ab3",
       "shards": null
     },
     "entity": {
@@ -105,9 +105,9 @@
     },
     "world": {
       "form": "flat",
-      "rows": 151402,
-      "bytes": 17661419,
-      "sha256": "ddc1031e9f9bbaa09fcfffcef1ab7d901b37d01fc85a32c2abb16fe616d30e6c",
+      "rows": 42774,
+      "bytes": 4812690,
+      "sha256": "e58936d82674f4d42b0c564cf0cf104f3d66faa6c6849807a3d4fd639b0ab2ba",
       "shards": null
     },
     "people": {
@@ -162,6 +162,27 @@
   },
   "totals": {
     "domains": 17,
-    "rows": 501095
+    "rows": 392467
+  },
+  "retired": {
+    "form": "sharded",
+    "dir": "_retired",
+    "shardCount": 2,
+    "totalRows": 404531,
+    "shards": [
+      {
+        "part": "part-000.tsv",
+        "rows": 136907,
+        "bytes": 41942946,
+        "sha256": "d7cb96d974d5ef9964da198187d46c3731c483be97b65f43397adf2f2dc6cfa6"
+      },
+      {
+        "part": "part-001.tsv",
+        "rows": 267624,
+        "bytes": 41006858,
+        "sha256": "12092a3de25f5db88af8c67d4f1fe05f7a0c77021a9ab01605bcb5e5e1d7ada2"
+      }
+    ],
+    "enriched": 110912
   }
 }

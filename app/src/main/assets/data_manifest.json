@@ -19583,9 +19583,9 @@
     {
       "path": "map/world/world_unresolved.tsv",
       "domain": "GEO",
-      "rows": 151405,
-      "bytes": 15087676,
-      "sha256": "6ebd20df1d4ec9a934425adb8b7ab19ddddf615e052da3d3280d71723dcfd0b0",
+      "rows": 42777,
+      "bytes": 4085623,
+      "sha256": "0ac1959c1874288c0599eca9129be9ea0222f8e1dc6b940f394f229eca9926b2",
       "generator": "build-world-places.py",
       "snapshot": [
         "geonames-20261202"
