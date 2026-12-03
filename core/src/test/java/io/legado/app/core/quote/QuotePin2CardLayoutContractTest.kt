@@ -2,7 +2,7 @@ package io.legado.app.core.quote
 
 import io.legado.app.core.quote.CardLayoutRejectReason.BODY_LINES_NEGATIVE
 import io.legado.app.core.quote.CardLayoutRejectReason.CANVAS_HEIGHT_NON_POSITIVE
-import io.legado.app.core.quote.CardLayoutRejectReason.CANVAS_WIDTH_NON_POSITIVE
+import io.legado.app.core.quote.CardLayoutRejectReason.CANVAS_WIDTH_NON_POSITIVE as PLANNER_CANVAS_WIDTH_NON_POSITIVE
 import io.legado.app.core.quote.CardLayoutRejectReason.LINE_HEIGHT_NON_POSITIVE
 import io.legado.app.core.quote.CardLayoutRejectReason.PADDING_EXCEEDS_HALF
 import io.legado.app.core.quote.CardLayoutRejectReason.SOURCE_LINES_NEGATIVE
@@ -242,7 +242,7 @@ class QuotePin2CardLayoutContractTest {
     fun pin_plannerRejected_sixReasonCodes() {
         // QuoteCardLayoutPlanner.kt:39-44 画布宽 <= 0 → CANVAS_WIDTH_NON_POSITIVE
         val widthBad = QuoteCardLayoutPlanner.plan(plannerRequest(width = 0)) as Rejected
-        assertEquals(CANVAS_WIDTH_NON_POSITIVE, widthBad.reason)
+        assertEquals(PLANNER_CANVAS_WIDTH_NON_POSITIVE, widthBad.reason)
         // QuoteCardLayoutPlanner.kt:45-50 画布高 <= 0 → CANVAS_HEIGHT_NON_POSITIVE
         val heightBad = QuoteCardLayoutPlanner.plan(plannerRequest(height = -1)) as Rejected
         assertEquals(CANVAS_HEIGHT_NON_POSITIVE, heightBad.reason)
