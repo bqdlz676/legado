@@ -103,8 +103,8 @@ class CardModelNormalizeContractTest {
         // 红点：类型不符被拼串兜底放行，或拒绝原因不含槽位与类型对照，断言会红。
         val bad = raw("a").copy(title = RawField.WrongType("text", "number"))
         val result = normalize(listOf(bad))
-        assertTrue(result is Rejected)
-        val rejected = result as Rejected
+        assertTrue(result is NormalizeResult.Rejected)
+        val rejected = result as NormalizeResult.Rejected
         assertEquals(1, rejected.rejected.size)
         assertTrue(rejected.reason.contains("全部被拒"))
         assertTrue(rejected.rejected.first().reason.contains("类型不符"))
@@ -181,8 +181,8 @@ class CardModelNormalizeContractTest {
         // 红点：未登记标签被猜成默认类型放行，类型断言会红。
         val unknown = raw("x", tag = "legacy-widget")
         val result = normalize(listOf(unknown))
-        assertTrue(result is Rejected)
-        val rejected = result as Rejected
+        assertTrue(result is NormalizeResult.Rejected)
+        val rejected = result as NormalizeResult.Rejected
         assertEquals(1, rejected.rejected.size)
         assertTrue(rejected.rejected.first().reason.contains("未知卡片类型"))
         assertTrue(rejected.rejected.first().reason.contains("legacy-widget"))
@@ -192,8 +192,8 @@ class CardModelNormalizeContractTest {
     fun `extras 类型不符整卡拒绝`() {
         val bad = raw("x", extras = mapOf("progress" to RawField.WrongType("text", "boolean")))
         val result = normalize(listOf(bad))
-        assertTrue(result is Rejected)
-        val rejected = result as Rejected
+        assertTrue(result is NormalizeResult.Rejected)
+        val rejected = result as NormalizeResult.Rejected
         assertTrue(rejected.rejected.first().reason.contains("extras:progress"))
     }
 
@@ -217,8 +217,8 @@ class CardModelNormalizeContractTest {
         // 红点：空白键被兜底成随机键入库，类型 / 原因断言会红。
         val noKey = raw("k", stableKey = "   ")
         val result = normalize(listOf(noKey))
-        assertTrue(result is Rejected)
-        val rejected = result as Rejected
+        assertTrue(result is NormalizeResult.Rejected)
+        val rejected = result as NormalizeResult.Rejected
         assertTrue(rejected.rejected.first().reason.contains("稳定标识"))
     }
 
