@@ -187,7 +187,7 @@ class CardElevationStackerTest {
         val req = request(listOf(1, 2, 1))
         val state = CardElevationStacker.stack(req) as CardElevationState.Rejected
         assertEquals(req, state.request)
-        assertEquals(2, state.request.layers.size)
+        assertEquals(3, state.request.layers.size)
     }
 
     @Test

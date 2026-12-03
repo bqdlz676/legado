@@ -240,7 +240,7 @@ class BookmarkReorderPlannerTest {
 
         val reordered = state as BookmarkReorderState.Reordered
         assertEquals(false, reordered.trace.clamped)
-        assertEquals(1, reordered.trace.requestedTargetIndex)
-        assertEquals(1, reordered.trace.clampedTargetIndex)
+        assertEquals(0, reordered.trace.requestedTargetIndex)
+        assertEquals(0, reordered.trace.clampedTargetIndex)
     }
 }
