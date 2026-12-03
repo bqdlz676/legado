@@ -373,8 +373,9 @@ class DictCandidateMergerTest {
         )
         val resultA = merged(DictCandidateMerger.merge(orderA))
         val resultB = merged(DictCandidateMerger.merge(orderB))
-        assertEquals(resultA.candidates.map { it.normalizedKey }, resultB.candidates.map { it.normalizedKey })
-        assertEquals(resultA.candidates.map { it.sourceId }, resultB.candidates.map { it.sourceId })
+        // 顺序按首现键，打乱输入后首现次序随之改变；不变量是胜者与存活「集合」一致，不比较有序表。
+        assertEquals(resultA.candidates.map { it.normalizedKey }.toSet(), resultB.candidates.map { it.normalizedKey }.toSet())
+        assertEquals(resultA.candidates.map { it.sourceId }.toSet(), resultB.candidates.map { it.sourceId }.toSet())
         assertEquals(resultA.suppressedCount, resultB.suppressedCount)
     }
 
