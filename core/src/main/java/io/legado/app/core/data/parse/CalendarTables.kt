@@ -89,6 +89,16 @@ class CalendarTables(
     /** 年份 → 节气分组；查询时按交节时刻排序输出。 */
     private val termsByYear: Map<Int, List<SolarTerm>> = terms.groupBy { it.year }
 
+    /** 节气按交节时刻升序索引：跨年份就近 / 取下一节气共用，时刻缺失不参与排序检索。 */
+    private val termsByTime: List<SolarTerm> = terms
+        .filter { it.dateTime != null }
+        .sortedBy { it.dateTime!! }
+
+    /** 朔望按时刻升序索引：上一朔 / 下一朔检索共用，时刻缺失不参与。 */
+    private val moonsByTime: List<NewMoon> = moons
+        .filter { it.dateTime != null }
+        .sortedBy { it.dateTime!! }
+
     /** 已装载各表行数（表名 → 行数）；供接线层 / 测试对账契约 minRows。 */
     val loaded: Map<String, Int> = mapOf(
         "ganzhi_days" to days.size,
@@ -135,6 +145,40 @@ class CalendarTables(
     fun shushuByKind(kind: String): List<ShushuEntry> = shushu
         .filter { it.kind == kind }
         .sortedBy { it.key }
+
+    /** 日表覆盖区间：首日 / 末日；空表返回 null，供上层判定「超出表覆盖」且不外推。 */
+    fun dayBounds(): Pair<LocalDate, LocalDate>? {
+        if (days.isEmpty()) return null
+        val sorted = days.map { it.date }.sorted()
+        return sorted.first() to sorted.last()
+    }
+
+    /** 年表覆盖区间：首年 / 末年（含公元前负年份）；空表返回 null。 */
+    fun yearBounds(): IntRange? {
+        if (years.isEmpty()) return null
+        val sorted = years.map { it.year }.sorted()
+        return sorted.first()..sorted.last()
+    }
+
+    /** 最近节气：跨全部年份按日距取最近；同距取交节较早者；无有效时刻返回 null。 */
+    fun termNearest(date: LocalDate): SolarTerm? = termsByTime.minWithOrNull(
+        compareBy(
+            { abs(ChronoUnit.DAYS.between(it.dateTime!!.toLocalDate(), date)) },
+            { it.dateTime },
+        ),
+    )
+
+    /** 下一节气：交节时刻晚于给定日 00:00 的第一条，按时刻升序；跨年自动落入次年表。 */
+    fun termAfter(date: LocalDate): SolarTerm? =
+        termsByTime.firstOrNull { it.dateTime!!.isAfter(date.atStartOfDay()) }
+
+    /** 上一朔：时刻早于给定日 00:00 的最后一条；供月龄（距上一朔天数）计算。 */
+    fun moonBefore(date: LocalDate): NewMoon? =
+        moonsByTime.lastOrNull { it.dateTime!!.isBefore(date.atStartOfDay()) }
+
+    /** 下一朔：时刻不早于给定日 00:00 的第一条；供判断距下一朔天数。 */
+    fun moonAfter(date: LocalDate): NewMoon? =
+        moonsByTime.firstOrNull { !it.dateTime!!.isBefore(date.atStartOfDay()) }
 
     companion object {
         /** 日期口径：仓内 `yyyy-MM-dd`，ISO 本地日期。 */
