@@ -17,7 +17,7 @@ const val QUOTE_DEPTH_MAX = 3
 data class QuoteBlock(
     val lead: String?,
     val bodyLines: List<String>,
-    rawDepth: Int = QUOTE_DEPTH_MIN,
+    private val rawDepth: Int = QUOTE_DEPTH_MIN,
     val source: String? = null,
 ) {
     /** 归一后的嵌套层数，恒在 1..3。 */

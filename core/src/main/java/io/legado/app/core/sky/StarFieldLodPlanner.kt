@@ -397,7 +397,7 @@ object StarFieldLodPlanner {
 
         val cells = stars.groupBy { cellKey(it) }.toSortedMap()
         val queues = cells.mapValues { (_, members) ->
-            members.sortedWith(compareBy({ stableHash(it.id) }, { it.id })).toMutableList()
+            members.sortedWith(compareBy<StarInput>({ stableHash(it.id) }, { it.id })).toMutableList()
         }
         val picked = mutableListOf<StarInput>()
         while (picked.size < cap && queues.values.any { it.isNotEmpty() }) {
