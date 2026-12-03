@@ -203,7 +203,10 @@ object TocDriftRepairer {
 
     /** 映射成环检测：旧→新沿路径回到已访问节点即记环；环不可自愈，直接判必须重扫。 */
     private fun detectsCycle(matches: List<Match>): Boolean {
-        val firstTarget = matches.mapIndexedNotNull { i, m -> if (m.segmentNo >= 0) i to m.segmentNo else null }.toMap()
+        // 固定点（旧 i → 新 i，恒等映射）不是环，不纳入成环检测。
+        val firstTarget = matches.mapIndexedNotNull { i, m ->
+            if (m.segmentNo >= 0 && m.segmentNo != i) i to m.segmentNo else null
+        }.toMap()
         for (start in firstTarget.keys) {
             val visited = mutableSetOf<Int>()
             var cursor: Int? = start
