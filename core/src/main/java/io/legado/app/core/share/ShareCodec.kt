@@ -376,11 +376,11 @@ object ShareCodec {
             block[0] = ((s0 shl 2) or (s1 ushr 4)).toByte()
             size++
             if (s2 >= 0) {
-                block[1] = (((s1 and 0x0F) shl 2) or (s2 ushr 6)).toByte()
+                block[1] = (((s1 and 0x0F) shl 4) or (s2 ushr 2)).toByte()
                 size++
             }
             if (s3 >= 0) {
-                block[2] = (((s2 and 0x3F) shl 2) or s3).toByte()
+                block[2] = (((s2 and 0x03) shl 6) or s3).toByte()
                 size++
             }
             out.add(block)
