@@ -1,7 +1,7 @@
 {
   "layer": "world",
   "schemaVersion": 1,
-  "note": "世界现代地名层；国家/一级区/城镇三级，id 取 GeoNames geonameid。中文名为盘上既有对照，未命中留空。",
+  "note": "世界现代地名层；国家/一级区/城镇三级，id 取 GeoNames geonameid。中文名以 world_name_zh.tsv 旁表为准（GeoNames alternateNames zh 语区），主表 name_zh_src 列记源锚 geonames-alt:<alternateNameId>，未命中留空。",
   "sourceSnapshot": {
     "stage": "geonames-20261202",
     "sourceCountryInfo": "countryInfo.txt",
@@ -261,24 +261,26 @@
     ],
     "sourceSha256": {
       "countryInfo.txt": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
-      "admin1CodesASCII.txt": "2e4867f5397acb056ea26377601b57af37cb4c81399770225018e9e439e91ad3"
-    }
+      "admin1CodesASCII.txt": "2e4867f5397acb056ea26377601b57af37cb4c81399770225018e9e439e91ad3",
+      "alternateNamesV2.zip": "f8619fb4159dd46a4ea3900cfb253b7e4d6cfeda101984dbcea40c39f4cc85c0"
+    },
+    "sourceAlternateNames": "alternateNamesV2.zip"
   },
   "files": {
     "world_country.tsv": {
       "rows": 252,
-      "bytes": 25746,
-      "sha256": "bab909e45ab2d3c3aedb09b051e2170a341eeaca773c9c207202f15edb1e6e98"
+      "bytes": 31067,
+      "sha256": "c714df395aab0d892f5032abd45a5825a46b8df2e1c887ed8c625175d86f5687"
     },
     "world_admin1.tsv": {
       "rows": 3865,
-      "bytes": 303848,
-      "sha256": "d350f51e4205bcf00958da524c65247ab30d7fb3480e3237f34b7650afd2254c"
+      "bytes": 356447,
+      "sha256": "f9d620f1a503384a57ddffde0cdc43930cf5aa98125e596931e903e028c4ef7d"
     },
     "world_city.tsv": {
       "rows": 178593,
-      "bytes": 13985394,
-      "sha256": "4e08eeb096785bab926c05fe8f319b4ed7d50ffce9607c87aecdc4f3b38d832a"
+      "bytes": 14750590,
+      "sha256": "d77aa13ebbd89743d26512431b9e1f52a8c7a40625b169db85c00702ec6ff2f5"
     },
     "world_conflict.tsv": {
       "rows": 8,
@@ -286,9 +288,14 @@
       "sha256": "60be2b31128dbbe647b71f1d16f4b8b6dc40b53d577d40129f31c2e083a15eb9"
     },
     "world_unresolved.tsv": {
-      "rows": 182198,
-      "bytes": 16798360,
-      "sha256": "73d14ec9e364006e34aaa9da3a60466c42702fdfe8c9e5d6f5a0a2676b32ca81"
+      "rows": 151404,
+      "bytes": 15087676,
+      "sha256": "6ebd20df1d4ec9a934425adb8b7ab19ddddf615e052da3d3280d71723dcfd0b0"
+    },
+    "world_name_zh.tsv": {
+      "rows": 31129,
+      "bytes": 1570950,
+      "sha256": "b95bbc9eed1e299a4eb67b87482b5f26010f04e537d81b6d6d626a0927b87724"
     }
   },
   "totals": {
@@ -296,7 +303,8 @@
     "admin1": 3865,
     "cities": 178593,
     "conflicts": 8,
-    "unresolved": 182198,
-    "cityCountryCoverage": 245
+    "unresolved": 151404,
+    "cityCountryCoverage": 245,
+    "zhNames": 31129
   }
 }
