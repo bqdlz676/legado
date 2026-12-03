@@ -396,11 +396,11 @@ data class LayoutSizeTier(
  */
 data class LayoutConfig(
     /** 相邻注记矩形之间的最小留白（px）；<0 走 INVALID_CONFIG。 */
-    val gapPx: Double = DEFAULT_GAP_PX,
+    val gapPx: Double = MapLabelLayout.DEFAULT_GAP_PX,
     /** 抽稀网格边长（px）；≤0 走 INVALID_CONFIG。 */
-    val gridSizePx: Double = DEFAULT_GRID_PX,
+    val gridSizePx: Double = MapLabelLayout.DEFAULT_GRID_PX,
     /** 单帧注记上限；≤0 走 CAP_NON_POSITIVE。 */
-    val maxLabels: Int = DEFAULT_MAX_LABELS,
+    val maxLabels: Int = MapLabelLayout.DEFAULT_MAX_LABELS,
     /** 字号档表；空表走 EMPTY_TIER_TABLE，系数 ≤0 走 TIER_SCALE_NON_POSITIVE。 */
     val tiers: List<LayoutSizeTier> = DEFAULT_TIERS,
 ) {

@@ -258,7 +258,8 @@ object PlaceNameHistory {
     )
 
     /** 候选确定性排序：先起年、再朝代标注、再今名；顺序固定，同输入两次调用逐位一致。 */
-    private val CANDIDATE_ORDER = compareBy({ it.startYear }, { it.era }, { it.modernName })
+    private val CANDIDATE_ORDER: Comparator<PlaceEntry> =
+        compareBy({ it.startYear }, { it.era }, { it.modernName })
 
     /** 重复登记判据键：同名同朝代同区间同今名同坐标视为一条记录被重复登记。 */
     private fun entryKey(entry: PlaceEntry): String = listOf(

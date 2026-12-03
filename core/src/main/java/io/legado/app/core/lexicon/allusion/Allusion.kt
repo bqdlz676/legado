@@ -26,7 +26,7 @@ data class Allusion(
 ) {
     /** 出典锚齐全度：sourceBook / sourceLine / sourceQuote 三项非空计数；排序层用。 */
     val anchorCompleteness: Int
-        get() = (sourceBook != null).toInt() +
-            (sourceLine != null).toInt() +
-            (sourceQuote != null).toInt()
+        get() = (if (sourceBook != null) 1 else 0) +
+            (if (sourceLine != null) 1 else 0) +
+            (if (sourceQuote != null) 1 else 0)
 }

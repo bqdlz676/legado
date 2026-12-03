@@ -287,7 +287,7 @@ sealed class CharDecision {
         override val char: Char,
         val gridCells: Float,
         val savedCells: Float,
-        override val reason: String,
+        val reason: String,
     ) : CharDecision()
 
     /** 悬挂落位：句读溢出到行框外侧；[inlineCells] 为行内累计占格（悬挂记 0 格）。 */
@@ -295,13 +295,13 @@ sealed class CharDecision {
         override val index: Int,
         override val char: Char,
         val inlineCells: Float,
-        override val reason: String,
+        val reason: String,
     ) : CharDecision()
 
     /** 无法合法落格：行宽非法 / 避头 / 避尾 / 超长标点串；[reason] 非空，上层必须显式回排。 */
     data class Rejected(
         override val index: Int,
         override val char: Char,
-        override val reason: String,
+        val reason: String,
     ) : CharDecision()
 }
