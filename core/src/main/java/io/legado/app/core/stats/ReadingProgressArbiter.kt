@@ -420,14 +420,14 @@ object ReadingProgressArbiter {
     private fun keepChar(ch: Char): Boolean {
         if (ch.isWhitespace()) return false
         if (ch in PUNCTUATION_CHARS) return false
-        when (Character.getType(ch)) {
-            Character.CONNECTOR_PUNCTUATION,
-            Character.DASH_PUNCTUATION,
-            Character.OPEN_PUNCTUATION,
-            Character.CLOSE_PUNCTUATION,
-            Character.INITIAL_QUOTE_PUNCTUATION,
-            Character.FINAL_QUOTE_PUNCTUATION,
-            Character.OTHER_PUNCTUATION,
+        when (ch.category) {
+            CharCategory.CONNECTOR_PUNCTUATION,
+            CharCategory.DASH_PUNCTUATION,
+            CharCategory.START_PUNCTUATION,
+            CharCategory.END_PUNCTUATION,
+            CharCategory.INITIAL_QUOTE_PUNCTUATION,
+            CharCategory.FINAL_QUOTE_PUNCTUATION,
+            CharCategory.OTHER_PUNCTUATION,
             -> return false
         }
         return true

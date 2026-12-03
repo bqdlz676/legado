@@ -290,6 +290,7 @@ object BubbleDismissPolicy {
     private fun invalid(request: DismissRequest, reason: String): DismissOutcome.Invalid =
         DismissOutcome.Invalid(
             trigger = request.trigger,
+            kind = DismissKind.INVALID,
             restore = null,
             check = RestoreCheck.AnchorLost(reason = reason),
             reuse = ReuseDecision(allow = false, reason = "非法输入：禁止复用"),
@@ -339,6 +340,9 @@ enum class DismissKind {
 
     /** 关闭并作废本次内容：超时 / 加载失败，位置回原位但内容不可复用。 */
     TEARDOWN_CONTENT,
+
+    /** 非法输入被拒入：不产生正常关闭结论，还原计划为空、禁止复用。 */
+    INVALID,
 }
 
 // ---- 输入快照 ----
@@ -511,6 +515,7 @@ sealed class DismissOutcome {
     /** 非法输入：不补默认结论，无还原计划、禁止复用、快照释放，原因留痕。 */
     data class Invalid(
         override val trigger: DismissTrigger,
+        override val kind: DismissKind,
         override val restore: RestorePlan?,
         override val check: RestoreCheck,
         override val reuse: ReuseDecision,

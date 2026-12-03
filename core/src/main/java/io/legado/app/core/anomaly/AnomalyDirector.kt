@@ -421,5 +421,10 @@ object AnomalyDirector {
     }
 
     /** 三段时间边界内部载体；[closingMs] 对外等于总时长。 */
-    private data class Timing(val totalMs: Long, val openingMs: Long, val climaxMs: Long)
+    private data class Timing(
+        val totalMs: Long,
+        val openingMs: Long,
+        val climaxMs: Long,
+        val closingMs: Long = totalMs,
+    )
 }

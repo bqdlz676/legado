@@ -69,7 +69,7 @@ data class Classification(
  */
 class GestureClassifier(
     private val thresholds: GestureThresholds = GestureThresholds(),
-    private val zone: GestureZone = GestureZone(),
+    private val zone: GestureZoneCalculator = GestureZoneCalculator(),
 ) {
 
     /** 上一次成功轻点的落点；配成双击后清空，第三击重新起算。 */

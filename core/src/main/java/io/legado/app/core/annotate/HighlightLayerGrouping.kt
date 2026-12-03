@@ -176,7 +176,7 @@ object HighlightLayerGrouping {
          */
         data class Grouped(
             override val layers: List<HighlightLayer>,
-            val count: Int,
+            override val count: Int,
         ) : LayerOutcome
 
         /**
