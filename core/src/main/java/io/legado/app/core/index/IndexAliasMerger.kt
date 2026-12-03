@@ -49,6 +49,9 @@ object IndexAliasMerger {
      *
      * 纯函数：不读时钟、不抛异常、不改入参；产出条目均为不可变快照，由接线层决定如何落表。
      */
+    /** 单条便捷入口：等价于把单条包成一条清单再归并。 */
+    fun merge(input: AliasEntry): AliasMergeResult = merge(listOf(input))
+
     fun merge(input: List<AliasEntry>): AliasMergeResult {
         val events = mutableListOf<AliasMergeEvent>()
 
