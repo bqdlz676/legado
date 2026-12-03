@@ -220,10 +220,10 @@ object ReadingSessionSnapshot {
         }
 
         val split = splitTokens(raw)
-        if (split is SplitResult.Invalid) {
-            return DecodeOutcome.EscapingInvalid(split.reason)
+        val parts = when (split) {
+            is SplitResult.Invalid -> return DecodeOutcome.EscapingInvalid(split.reason)
+            is SplitResult.Ok -> split.parts
         }
-        val parts = split.parts
         if (parts.isEmpty()) {
             return DecodeOutcome.EmptySnapshot("快照切分后无字段")
         }

@@ -145,7 +145,7 @@ object QuoteMarkerAssigner {
     /** 来源键归一：去首尾空白；大小写 / 全半角折叠归文本规范化层，本件不做。 */
     private fun normalizeKey(raw: String): String = raw.trim()
 
-    companion object {
+    object {
 
         /** 首个分配编号；编号从 1 起，不使用 0。 */
         private const val FIRST_NUMBER: Int = 1

@@ -204,13 +204,13 @@ object BookMetadataMerger {
             )
         }
 
-        val title = pickScalar(sources) { it.title }.map { it.toFieldValue { c -> c.normalized } }
-        val translator = pickScalar(sources) { it.translator }
-            .map { it.toFieldValue { c -> c.normalized } }
-        val publisher = pickScalar(sources) { it.publisher }
-            .map { it.toFieldValue { c -> c.normalized } }
-        val coverUrl = pickScalar(sources) { it.coverUrl }
-            .map { it.toFieldValue { c -> c.normalized } }
+        val title = pickScalar(sources, extract = { it.title })?.let { it.toFieldValue { c -> c.normalized } }
+        val translator = pickScalar(sources, extract = { it.translator })
+            ?.let { it.toFieldValue { c -> c.normalized } }
+        val publisher = pickScalar(sources, extract = { it.publisher })
+            ?.let { it.toFieldValue { c -> c.normalized } }
+        val coverUrl = pickScalar(sources, extract = { it.coverUrl })
+            ?.let { it.toFieldValue { c -> c.normalized } }
 
         val yearPick = pickScalar(
             sources,
@@ -220,7 +220,7 @@ object BookMetadataMerger {
                 if (parseYear(c.raw, referenceYear).isFuture) DropReason.FutureYear else DropReason.LowerScore
             },
         )
-        val year = yearPick.map { it.toFieldValue { c -> parseYear(c.raw, referenceYear) } }
+        val year = yearPick?.let { it.toFieldValue { c -> parseYear(c.raw, referenceYear) } }
 
         val isbnPick = pickScalar(
             sources,
@@ -230,10 +230,10 @@ object BookMetadataMerger {
                 if (!analyzeIsbn(c.raw).valid) DropReason.InvalidChecksum else DropReason.LowerScore
             },
         )
-        val isbn = isbnPick.map { it.toFieldValue { c -> analyzeIsbn(c.raw) } }
+        val isbn = isbnPick?.let { it.toFieldValue { c -> analyzeIsbn(c.raw) } }
 
-        val pages = pickScalar(sources) { it.pages }
-            .map { it.toFieldValue { c -> parsePages(c.raw) } }
+        val pages = pickScalar(sources, extract = { it.pages })
+            ?.let { it.toFieldValue { c -> parsePages(c.raw) } }
 
         val description = pickScalar(
             sources,

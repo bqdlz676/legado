@@ -304,7 +304,7 @@ object InkBurstParticles {
         }
     }
 
-    private companion object {
+    private object {
         /** 两轮圆周角；散簇方位角满圈铺，不绑行笔方向。 */
         const val TWO_PI: Double = 2.0 * PI
         /** 首帧帧号：burst 快照帧号固定 1，advance 在此之上递增。 */

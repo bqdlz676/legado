@@ -213,7 +213,7 @@ object InkBleedSnapshot {
         }
     }
 
-    private companion object {
+    private object {
         /** 两轮圆周角；抖动方位角满圈铺，不绑真实笔刷方向。 */
         const val TWO_PI: Double = 2.0 * PI
         /** 落笔扩散档：墨汁刚落纸，纤维尚未吃透，渗开略多。 */

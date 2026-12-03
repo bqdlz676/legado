@@ -411,7 +411,7 @@ object InkStrokeSmoothing {
         totalLength = 0.0, originalCount = points.size, keptCount = points.size,
     )
 
-    private companion object {
+    private object {
         /** 参考时间步（秒）：时间戳缺省时按 60fps 等步长反推速度，测试不绑真实帧率。 */
         const val REFERENCE_DT: Double = 1.0 / 60.0
         /** 起笔爬升段宽度下限占满宽比例；起步不贴零，避免起笔成针尖断点。 */
