@@ -342,7 +342,7 @@ interface DynasticVitalityContract {
             }
             val slopes = DoubleArray(n)
             slopes[0] = secants[0]
-            slopes[n - 1] = secants[n - 1]
+            slopes[n - 1] = secants[n - 2]
             for (i in 1 until n - 1) {
                 val left = secants[i - 1]
                 val right = secants[i]
