@@ -61,8 +61,8 @@ data class RibbonStats(
                 clampedCount = records.sumOf { it.clampedCount },
                 truncatedCount = records.sumOf { it.truncatedCount },
                 collapsedCount = records.sumOf { it.collapsedCount },
-                bandLengthPx = records.sumOf { it.bandLengthPx },
-                availableTextWidthPx = records.sumOf { it.availableTextWidthPx },
+                bandLengthPx = records.sumOf { it.bandLengthPx.toDouble() }.toFloat(),
+                availableTextWidthPx = records.sumOf { it.availableTextWidthPx.toDouble() }.toFloat(),
                 finalCharSizePx = last.finalCharSizePx,
                 capacityChars = records.sumOf { it.capacityChars },
             )

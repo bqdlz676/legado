@@ -71,7 +71,7 @@ data class OrphanSpec(
                 // 整页放不下两组下限：各降半（向下取整，至少 1），这是页内唯一能同时
                 // 保住两侧下限的拆分比例；再小就把下限砍到 0，等于不防孤行。
                 val half = max(1, pageLines / 2)
-                return OrphanSpec(head = half, tail = half, pageLines = pageLines, status = SpecStatus.IMPOSSIBLE)
+                return OrphanSpec(minHeadLines = half, minTailLines = half, pageLines = pageLines, status = SpecStatus.IMPOSSIBLE)
             }
 
             return OrphanSpec(
