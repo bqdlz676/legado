@@ -206,16 +206,17 @@ class ShelfSearchHistoryMachineTest {
 
     @Test
     fun `output order does not depend on insertion hash order`() {
-        val first = recorded(
-            listOf("z", "m", "a", "q").fold<ShelfSearchHistoryState>(ShelfSearchHistoryState.Empty) { s, k ->
-                record(s, k, k.length.toLong() + k[0].code.toLong())
-            },
-        )
-        val second = recorded(
-            listOf("a", "q", "z", "m").fold<ShelfSearchHistoryState>(ShelfSearchHistoryState.Empty) { s, k ->
-                record(s, k, k.length.toLong() + k[0].code.toLong())
-            },
-        )
+        var firstState: ShelfSearchHistoryState = ShelfSearchHistoryState.Empty
+        for (k in listOf("z", "m", "a", "q")) {
+            firstState = record(firstState, k, k.length.toLong() + k[0].code.toLong())
+        }
+        val first = recorded(firstState)
+
+        var secondState: ShelfSearchHistoryState = ShelfSearchHistoryState.Empty
+        for (k in listOf("a", "q", "z", "m")) {
+            secondState = record(secondState, k, k.length.toLong() + k[0].code.toLong())
+        }
+        val second = recorded(secondState)
         assertEquals(first.entries, second.entries)
     }
 
@@ -286,8 +287,12 @@ class ShelfSearchHistoryMachineTest {
             Triple("史记", 150L, 1),
         )
 
-        fun replay(): ShelfSearchHistoryState = sequence.fold<ShelfSearchHistoryState>(ShelfSearchHistoryState.Empty) { s, (k, t, h) ->
-            record(s, k, t, h)
+        fun replay(): ShelfSearchHistoryState {
+            var acc: ShelfSearchHistoryState = ShelfSearchHistoryState.Empty
+            for ((k, t, h) in sequence) {
+                acc = record(acc, k, t, h)
+            }
+            return acc
         }
 
         val first = replay()
