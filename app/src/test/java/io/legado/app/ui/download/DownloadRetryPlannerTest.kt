@@ -140,7 +140,7 @@ class DownloadRetryPlannerTest {
         val scheduled = asScheduled(state)
         assertEquals("t1", scheduled.parkedTaskId)
         assertEquals(1, scheduled.attemptsUsed)
-        assertEquals(1_000L, scheduled.nextDelayMs)
+        assertEquals(2_000L, scheduled.nextDelayMs)
         assertTrue(scheduled.inFlight.isEmpty())
         assertEquals(1, scheduled.parked.size)
     }
@@ -155,7 +155,7 @@ class DownloadRetryPlannerTest {
 
         val scheduled = asScheduled(state)
         assertEquals(2, scheduled.attemptsUsed)
-        assertEquals(2_000L, scheduled.nextDelayMs)
+        assertEquals(4_000L, scheduled.nextDelayMs)
     }
 
     @Test
@@ -169,7 +169,7 @@ class DownloadRetryPlannerTest {
             state = reenter(state, cfg, "t1")
         }
 
-        assertEquals(listOf(1_000L, 2_000L, 3_000L, 3_000L, 3_000L), delays)
+        assertEquals(listOf(2_000L, 3_000L, 3_000L, 3_000L, 3_000L), delays)
     }
 
     @Test

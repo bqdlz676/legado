@@ -1,6 +1,7 @@
 package io.legado.app.ui.account
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -127,12 +128,13 @@ class AccountAuthPlannerTest {
 
     @Test
     fun `entries over cap rejects and keeps local mark`() {
-        val decision = decide(localEntryCount = AccountAuthLimits.MAX_ENTRIES + 1, migratedAlready = true)
+        // 按 KDoc 闸序：已迁移标记闸（第 6 闸）先于超上限闸（第 9 闸）；命中超上限拒绝须未带已迁移标记。
+        val decision = decide(localEntryCount = AccountAuthLimits.MAX_ENTRIES + 1)
 
         val rejected = rejected(decision)
         assertEquals(AuthRejectReason.ENTRY_COUNT_OVER_CAP, rejected.reason)
         assertEquals(AccountAuthLimits.MAX_ENTRIES + 1, rejected.retainedEntryCount)
-        assertTrue(rejected.retainedMigrated)
+        assertFalse(rejected.retainedMigrated)
     }
 
     @Test

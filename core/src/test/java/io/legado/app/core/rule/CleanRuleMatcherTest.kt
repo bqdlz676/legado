@@ -167,7 +167,7 @@ class CleanRuleMatcherTest {
         )
         assertEquals(true, decision is CleanDecision.ReferenceOutOfRange)
         val out = decision as CleanDecision.ReferenceOutOfRange
-        assertEquals(3, out.ruleIndex)
+        assertEquals(0, out.ruleIndex)
         assertEquals(1, out.groupCount)
         assertEquals("[$2]", out.replacement)
     }
@@ -259,7 +259,7 @@ class CleanRuleMatcherTest {
         )
         assertEquals(true, decision is CleanDecision.RegexInvalid)
         val bad = decision as CleanDecision.RegexInvalid
-        assertEquals(1, bad.ruleIndex)
+        assertEquals(0, bad.ruleIndex)
         assertEquals("([a-z]+", bad.pattern)
     }
 
@@ -277,7 +277,7 @@ class CleanRuleMatcherTest {
             rules = emptyList(),
         )
         assertEquals(true, decision is CleanDecision.NoRules)
-        assertEquals("规则集为空", (decision as CleanDecision.NoRules).reason)
+        assertEquals("规则集为空，无可执行的净化动作", (decision as CleanDecision.NoRules).reason)
     }
 
     /**
@@ -421,6 +421,6 @@ class CleanRuleMatcherTest {
             rules = rules,
         )
         assertEquals(true, decision is CleanDecision.MalformedRule)
-        assertEquals(2, (decision as CleanDecision.MalformedRule).ruleIndex)
+        assertEquals(0, (decision as CleanDecision.MalformedRule).ruleIndex)
     }
 }

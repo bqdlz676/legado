@@ -88,7 +88,7 @@ class BackupSegmenterTest {
     @Test
     fun `完整校验全部到齐有序且校验相符`() {
         // 红点：到齐有序仍判缺失 / 乱序 / 不符，或段数计数错，Complete 断言会红。
-        val planned = cut(listOf(entry("一", 100), entry("二", 100)), limit = 200L) as Segmented
+        val planned = cut(listOf(entry("一", 100), entry("二", 100)), limit = 150L) as Segmented
         val verdict = BackupSegmenter.verify(planned.segments, receive(planned.segments))
         val complete = verdict as Complete
         assertEquals(2, complete.segmentCount)
@@ -122,7 +122,7 @@ class BackupSegmenterTest {
     @Test
     fun `校验不符列出不符段与两侧值`() {
         // 红点：篡改校验值仍判完整，或两侧值取反 / 取错，MismatchItem 字段断言会红。
-        val planned = cut(listOf(entry("一", 100), entry("二", 100)), limit = 200L) as Segmented
+        val planned = cut(listOf(entry("一", 100), entry("二", 100)), limit = 150L) as Segmented
         val tampered = planned.segments[0].checksum
         val received = listOf(
             ReceivedSegment(1, "00000000"),
@@ -140,7 +140,7 @@ class BackupSegmenterTest {
     @Test
     fun `重复段列出被重复的序号`() {
         // 红点：同序号重复出现被当成完整，或重复序号漏列，DuplicateSegment 断言会红。
-        val planned = cut(listOf(entry("一", 100), entry("二", 100)), limit = 200L) as Segmented
+        val planned = cut(listOf(entry("一", 100), entry("二", 100)), limit = 150L) as Segmented
         val received = listOf(
             ReceivedSegment(1, planned.segments[0].checksum),
             ReceivedSegment(1, planned.segments[0].checksum),
@@ -220,7 +220,7 @@ class BackupSegmenterTest {
     @Test
     fun `回包出现未知序号落未知段态`() {
         // 红点：期望外的序号被忽略或误判成不符，状态类型与 unexpected 断言会红。
-        val planned = cut(listOf(entry("一", 100), entry("二", 100)), limit = 200L) as Segmented
+        val planned = cut(listOf(entry("一", 100), entry("二", 100)), limit = 150L) as Segmented
         val received = listOf(
             ReceivedSegment(1, planned.segments[0].checksum),
             ReceivedSegment(2, planned.segments[1].checksum),
