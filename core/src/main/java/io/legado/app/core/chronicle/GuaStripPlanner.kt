@@ -1,7 +1,6 @@
 package io.legado.app.core.chronicle
 
 import kotlin.math.floor
-import kotlin.math.isFinite
 
 /**
  * 国学层「十二消息卦条连续推进与高亮过渡」刻度内核（纯 JVM 纯函数；不联网、不读时钟、

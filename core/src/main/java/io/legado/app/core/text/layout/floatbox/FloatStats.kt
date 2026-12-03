@@ -11,9 +11,9 @@ data class FloatStats(
     val clampedCount: Int,
     val deferredCount: Int,
     val occupiedRows: Int,
-)
+) {
 
-object FloatStats {
+    companion object {
 
     /**
      * 汇总一批落版结果。
@@ -41,5 +41,6 @@ object FloatStats {
             deferredCount = deferred,
             occupiedRows = rows,
         )
+    }
     }
 }

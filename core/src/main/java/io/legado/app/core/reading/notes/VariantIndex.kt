@@ -16,7 +16,7 @@ data class Variant(
  * 也不判讹正，只把源表对校结果按锚点交出去。
  */
 class VariantIndex private constructor(
-    private val byBookLine: Map<String, TreeMap<Int, List<Variant>>>,
+    private val byBookLine: Map<String, TreeMap<Int, MutableList<Variant>>>,
 ) {
     /** 某书某行的异文清单；未入账返空表（不返 null）。 */
     fun variantsOf(book: String, line: Int): List<Variant> =

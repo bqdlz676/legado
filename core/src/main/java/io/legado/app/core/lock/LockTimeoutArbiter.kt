@@ -445,5 +445,5 @@ interface LockTimeoutArbiterContract {
 object LockTimeoutArbiter : LockTimeoutArbiterContract {
 
     /** 裁决门面：委托 [LockTimeoutArbiterContract.Contract.evaluate]，纯函数无附加状态。 */
-    fun evaluate(input: ArbiterInput): ArbiterResult = LockTimeoutArbiterContract.Contract.evaluate(input)
+    fun evaluate(input: LockTimeoutArbiterContract.ArbiterInput): LockTimeoutArbiterContract.ArbiterResult = LockTimeoutArbiterContract.Contract.evaluate(input)
 }

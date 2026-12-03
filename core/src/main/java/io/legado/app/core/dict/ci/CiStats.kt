@@ -11,9 +11,9 @@ data class CiStats(
     val pinyinEntries: Int,
     val glossEntries: Int,
     val prefixEntries: Int,
-)
+) {
 
-object CiStats {
+    companion object {
 
     /** 由存储快照汇总；缺表按 0 计，不抛。 */
     fun from(store: CiStore): CiStats {
@@ -29,5 +29,6 @@ object CiStats {
             glossEntries = gloss,
             prefixEntries = store.prefixBucketCount(),
         )
+    }
     }
 }

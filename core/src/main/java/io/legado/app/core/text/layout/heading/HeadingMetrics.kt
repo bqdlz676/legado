@@ -35,13 +35,13 @@ data class HeadingMetrics(
     val downgraded: Boolean,
     val leadingSpace: Int,
     val trailingSpace: Int,
-)
+) {
 
-/**
- * 标题块度量内核：整块占高 = 题行 + 副题 + 注 + 题前题后空白；
- * 超页高按三档降级逐级放宽。纯几何核算，不绑分页器。
- */
-class HeadingMetrics {
+    /**
+     * 标题块度量内核：整块占高 = 题行 + 副题 + 注 + 题前题后空白；
+     * 超页高按三档降级逐级放宽。纯几何核算，不绑分页器。
+     */
+    companion object {
 
     /**
      * 度量一块标题。
@@ -93,5 +93,6 @@ class HeadingMetrics {
 
         // 三档：仍超页高，允许跨页；占用高按自然高记，分页器据此拆块。
         return HeadingMetrics(natural, DegradeTier.SPLIT_ALLOWED, true, leadingSpace, trailingSpace)
+    }
     }
 }

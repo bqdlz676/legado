@@ -379,7 +379,7 @@ object SolarTermPhenologyAdvisor : SolarTermPhenologyContract {
     fun resolve(
         term: String,
         hou: Int,
-        region: Region = Region.CENTRAL,
+        region: SolarTermPhenologyContract.Region = SolarTermPhenologyContract.Region.CENTRAL,
     ): SolarTermPhenologyContract.PhenologyOutcome =
         SolarTermPhenologyContract.Contract.resolve(term, hou, region)
 

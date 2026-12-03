@@ -221,7 +221,7 @@ object RoutePolyline {
             val sideScale = min(1.0, sideLimit / radius)
             val turnScale = 1.0 - turn / PI
             val r = radius * min(sideScale, turnScale)
-            val t = min(r, lenIn / 2.0, lenOut / 2.0)
+            val t = min(min(r, lenIn / 2.0), lenOut / 2.0)
 
             val cutIn = GeoPoint(p.x - ux * t, p.y - uy * t)
             val cutOut = GeoPoint(p.x + vx * t, p.y + vy * t)

@@ -233,7 +233,7 @@ internal class Composer(private val faultAt: ComposeLayer? = null) {
                     text = text,
                     start = placed.first().point.charIndex,
                     end = placed.last().point.charIndex + 1,
-                    height = placed.size * metrics.rowPitch,
+                    height = (placed.size * metrics.rowPitch).toDouble(),
                     chars = chars,
                     stretched = false,
                     paragraphStart = column == 0,
@@ -357,7 +357,7 @@ internal class Composer(private val faultAt: ComposeLayer? = null) {
     /** 内部故障留痕：记录掉线层、消息与原始异常，供降级结果点名。 */
     private class StageFault(
         val layer: ComposeLayer,
-        message: String,
+        val message: String,
         cause: Throwable? = null,
     ) : Exception(message, cause)
 }

@@ -1,8 +1,7 @@
 package io.legado.app.core.compute
 
-import kotlin.math.maxOf
+import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.minOf
 
 /**
  * 纸张裁切与出血位版面口径（纯 JVM 内核，零 Android / ui 依赖，只出几何与标记，不做绘制）。
@@ -321,10 +320,10 @@ data class RectTrim(
 
     /** 与另一矩形求交；无重叠返回 `null`，不造零面积交矩形兜底。 */
     fun intersection(other: RectTrim): RectTrim? {
-        val ix = maxOf(x, other.x)
-        val iy = maxOf(y, other.y)
-        val iright = minOf(right, other.right)
-        val ibottom = minOf(bottom, other.bottom)
+        val ix = max(x, other.x)
+        val iy = max(y, other.y)
+        val iright = min(right, other.right)
+        val ibottom = min(bottom, other.bottom)
         if (ix >= iright - PageTrimBleed.SQUEEZE_EPSILON || iy >= ibottom - PageTrimBleed.SQUEEZE_EPSILON) {
             return null
         }

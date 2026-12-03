@@ -15,7 +15,7 @@ import java.util.TreeMap
  * 首行表头（首列 `entry`）跳过不计。kind 未登记的条目不丢，落 [NoteKind.GLOSS] 并累计 [unknownKind]。
  */
 class NoteIndex private constructor(
-    private val byBook: Map<String, TreeMap<Int, List<NoteAnchor>>>,
+    private val byBook: Map<String, TreeMap<Int, MutableList<NoteAnchor>>>,
     /** 解析时跳过的畸形行数；上层可据此发现数据退化，本件不静默丢行。 */
     val skipped: Int,
     /** kind 未登记、回落训诂的条目数；供对账上游是否新增了分类。 */
