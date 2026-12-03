@@ -20,9 +20,9 @@ class HighlightHitResolverTest {
     fun `case insensitive match hits upper mixed and lower case text`() {
         val sources = listOf(
             source(
-                chapterIndex = 0,
-                text = "Foo BAR foo",
-                spans = span(0, 3, HighlightMark.KEY_POINT),
+                0,
+                "Foo BAR foo",
+                span(0, 3, HighlightMark.KEY_POINT),
                 span(4, 7, HighlightMark.SECONDARY),
                 span(8, 11, HighlightMark.GOLD_MARK),
             )
@@ -170,7 +170,7 @@ class HighlightHitResolverTest {
     fun `hits over limit are capped with kept and truncated counts`() {
         val text = "甲".repeat(HighlightHitResolver.MAX_HITS + 1)
         val spans = (0..HighlightHitResolver.MAX_HITS).map { span(it, it + 1, HighlightMark.LIGHT_NOTE) }
-        val sources = listOf(source(0, text, spans))
+        val sources = listOf(source(0, text, *spans.toTypedArray()))
 
         val state = HighlightHitResolver.search("甲", sources)
 

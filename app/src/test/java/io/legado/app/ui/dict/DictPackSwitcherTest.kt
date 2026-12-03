@@ -15,11 +15,21 @@ class DictPackSwitcherTest {
     private fun pack(id: String, name: String, enabled: Boolean, priority: Int): DictPackEntry =
         DictPackEntry(id = id, name = name, enabled = enabled, priority = priority)
 
+    private fun asSwitched(state: DictPackState): DictPackState.Switched =
+        state as DictPackState.Switched
+
+    private fun asFallback(state: DictPackState): DictPackState.Fallback =
+        state as DictPackState.Fallback
+
+    private fun asRejected(state: DictPackState): DictPackState.Rejected =
+        state as DictPackState.Rejected
+
     @Test
     fun `single enabled pack switches with its id in order`() {
-        val state = DictPackSwitcher.configure(listOf(pack("a", "甲典", enabled = true, priority = 1)))
+        val raw = DictPackSwitcher.configure(listOf(pack("a", "甲典", enabled = true, priority = 1)))
 
-        assertTrue(state is DictPackState.Switched)
+        assertTrue(raw is DictPackState.Switched)
+        val state = asSwitched(raw)
         assertEquals(listOf("a"), state.order)
         assertTrue(state.conflicts.isEmpty())
     }
@@ -31,9 +41,10 @@ class DictPackSwitcherTest {
             pack("b", "乙典", enabled = true, priority = 1),
         )
 
-        val state = DictPackSwitcher.configure(roster)
+        val raw = DictPackSwitcher.configure(roster)
 
-        assertTrue(state is DictPackState.Switched)
+        assertTrue(raw is DictPackState.Switched)
+        val state = asSwitched(raw)
         assertEquals(listOf("b", "a"), state.order)
     }
 
@@ -45,9 +56,10 @@ class DictPackSwitcherTest {
         )
         val switched = DictPackSwitcher.configure(roster)
 
-        val state = DictPackSwitcher.disable(switched, roster, "b")
+        val raw = DictPackSwitcher.disable(switched, roster, "b")
 
-        assertTrue(state is DictPackState.Switched)
+        assertTrue(raw is DictPackState.Switched)
+        val state = asSwitched(raw)
         assertEquals(listOf("a"), state.order)
     }
 
@@ -74,7 +86,7 @@ class DictPackSwitcherTest {
         )
         val switched = DictPackSwitcher.configure(roster)
         val state = DictPackSwitcher.disable(switched, roster, "b")
-        val last = DictPackSwitcher.disable(state, roster, "c")
+        val last = asFallback(DictPackSwitcher.disable(state, roster, "c"))
 
         assertTrue(last is DictPackState.Fallback)
         assertEquals("a", last.retained.id)
@@ -89,9 +101,10 @@ class DictPackSwitcherTest {
             pack("a", "甲典", enabled = true, priority = 2),
         )
 
-        val state = DictPackSwitcher.configure(roster)
+        val raw = DictPackSwitcher.configure(roster)
 
-        assertTrue(state is DictPackState.Switched)
+        assertTrue(raw is DictPackState.Switched)
+        val state = asSwitched(raw)
         assertEquals(listOf("a", "b"), state.order)
         assertEquals(1, state.conflicts.size)
         assertEquals(2, state.conflicts.first().priority)
@@ -105,9 +118,10 @@ class DictPackSwitcherTest {
             pack("a", "乙典", enabled = true, priority = 2),
         )
 
-        val state = DictPackSwitcher.configure(roster)
+        val raw = DictPackSwitcher.configure(roster)
 
-        assertTrue(state is DictPackState.Rejected)
+        assertTrue(raw is DictPackState.Rejected)
+        val state = asRejected(raw)
         assertEquals(DictPackRejectReason.DUPLICATE_ID, state.reason)
         assertEquals(2, state.rejected.size)
     }
@@ -119,9 +133,10 @@ class DictPackSwitcherTest {
             pack("b", "乙典", enabled = true, priority = 2),
         )
 
-        val state = DictPackSwitcher.configure(roster)
+        val raw = DictPackSwitcher.configure(roster)
 
-        assertTrue(state is DictPackState.Rejected)
+        assertTrue(raw is DictPackState.Rejected)
+        val state = asRejected(raw)
         assertEquals(DictPackRejectReason.EMPTY_NAME, state.reason)
     }
 
@@ -131,9 +146,10 @@ class DictPackSwitcherTest {
             pack("d$index", "典$index", enabled = true, priority = index + 1)
         }
 
-        val state = DictPackSwitcher.configure(roster)
+        val raw = DictPackSwitcher.configure(roster)
 
-        assertTrue(state is DictPackState.Rejected)
+        assertTrue(raw is DictPackState.Rejected)
+        val state = asRejected(raw)
         assertEquals(DictPackRejectReason.OVER_CAP, state.reason)
     }
 
@@ -143,11 +159,12 @@ class DictPackSwitcherTest {
             pack("a", "甲典", enabled = true, priority = 1),
             pack("b", "乙典", enabled = false, priority = 2),
         )
-        val switched = DictPackSwitcher.configure(roster)
+        val switched = asSwitched(DictPackSwitcher.configure(roster))
 
-        val again = DictPackSwitcher.enable(switched, roster, "a")
+        val againRaw = DictPackSwitcher.enable(switched, roster, "a")
 
-        assertTrue(again is DictPackState.Switched)
+        assertTrue(againRaw is DictPackState.Switched)
+        val again = asSwitched(againRaw)
         assertEquals(switched.order, again.order)
     }
 
@@ -156,9 +173,10 @@ class DictPackSwitcherTest {
         val roster = listOf(pack("a", "甲典", enabled = true, priority = 1))
         val switched = DictPackSwitcher.configure(roster)
 
-        val state = DictPackSwitcher.disable(switched, roster, "a")
+        val raw = DictPackSwitcher.disable(switched, roster, "a")
 
-        assertTrue(state is DictPackState.Fallback)
+        assertTrue(raw is DictPackState.Fallback)
+        val state = asFallback(raw)
         assertEquals("a", state.retained.id)
     }
 
@@ -170,9 +188,10 @@ class DictPackSwitcherTest {
             pack("b", "乙典", enabled = true, priority = 2),
         )
 
-        val state = DictPackSwitcher.configure(roster)
+        val raw = DictPackSwitcher.configure(roster)
 
-        assertTrue(state is DictPackState.Switched)
+        assertTrue(raw is DictPackState.Switched)
+        val state = asSwitched(raw)
         assertEquals(listOf("a", "b", "c"), state.order)
     }
 
@@ -184,9 +203,10 @@ class DictPackSwitcherTest {
             pack("b", "乙典", enabled = true, priority = 5),
         )
 
-        val state = DictPackSwitcher.configure(roster)
+        val raw = DictPackSwitcher.configure(roster)
 
-        assertTrue(state is DictPackState.Switched)
+        assertTrue(raw is DictPackState.Switched)
+        val state = asSwitched(raw)
         assertEquals(listOf("a", "b", "c"), state.order)
         assertEquals(1, state.conflicts.size)
         assertEquals(listOf("a", "b", "c"), state.conflicts.first().ids)
@@ -201,9 +221,10 @@ class DictPackSwitcherTest {
         val switched = DictPackSwitcher.configure(roster)
         val disabled = DictPackSwitcher.disable(switched, roster, "b")
 
-        val restored = DictPackSwitcher.enable(disabled, roster, "b")
+        val restoredRaw = DictPackSwitcher.enable(disabled, roster, "b")
 
-        assertTrue(restored is DictPackState.Switched)
+        assertTrue(restoredRaw is DictPackState.Switched)
+        val restored = asSwitched(restoredRaw)
         assertEquals(listOf("a", "b"), restored.order)
     }
 
@@ -215,11 +236,13 @@ class DictPackSwitcherTest {
             pack("c", "丙典", enabled = true, priority = 2),
         )
 
-        val first = DictPackSwitcher.configure(roster)
-        val second = DictPackSwitcher.configure(roster)
+        val firstRaw = DictPackSwitcher.configure(roster)
+        val secondRaw = DictPackSwitcher.configure(roster)
 
-        assertTrue(first is DictPackState.Switched)
-        assertTrue(second is DictPackState.Switched)
+        assertTrue(firstRaw is DictPackState.Switched)
+        assertTrue(secondRaw is DictPackState.Switched)
+        val first = asSwitched(firstRaw)
+        val second = asSwitched(secondRaw)
         assertEquals(first.order, second.order)
     }
 
@@ -230,9 +253,10 @@ class DictPackSwitcherTest {
             pack("b", "乙典", enabled = false, priority = 2),
         )
 
-        val state = DictPackSwitcher.enable(DictPackState.Idle, roster, "a")
+        val raw = DictPackSwitcher.enable(DictPackState.Idle, roster, "a")
 
-        assertTrue(state is DictPackState.Switched)
+        assertTrue(raw is DictPackState.Switched)
+        val state = asSwitched(raw)
         assertEquals(listOf("a"), state.order)
     }
 
@@ -241,17 +265,19 @@ class DictPackSwitcherTest {
         val roster = listOf(pack("a", "甲典", enabled = true, priority = 1))
         val switched = DictPackSwitcher.configure(roster)
 
-        val state = DictPackSwitcher.toggle(switched, roster, "ghost")
+        val raw = DictPackSwitcher.toggle(switched, roster, "ghost")
 
-        assertTrue(state is DictPackState.Switched)
+        assertTrue(raw is DictPackState.Switched)
+        val state = asSwitched(raw)
         assertEquals(listOf("a"), state.order)
     }
 
     @Test
     fun `empty input list is rejected`() {
-        val state = DictPackSwitcher.configure(emptyList())
+        val raw = DictPackSwitcher.configure(emptyList())
 
-        assertTrue(state is DictPackState.Rejected)
+        assertTrue(raw is DictPackState.Rejected)
+        val state = asRejected(raw)
         assertEquals(DictPackRejectReason.EMPTY_INPUT, state.reason)
     }
 
@@ -272,9 +298,10 @@ class DictPackSwitcherTest {
         } + pack("extra", "候补典", enabled = false, priority = 9)
         val switched = DictPackSwitcher.configure(roster)
 
-        val state = DictPackSwitcher.enable(switched, roster, "extra")
+        val raw = DictPackSwitcher.enable(switched, roster, "extra")
 
-        assertTrue(state is DictPackState.Rejected)
+        assertTrue(raw is DictPackState.Rejected)
+        val state = asRejected(raw)
         assertEquals(DictPackRejectReason.OVER_CAP, state.reason)
     }
 
@@ -290,9 +317,10 @@ class DictPackSwitcherTest {
             pack("b", "乙典", enabled = false, priority = 2),
         )
 
-        val state = DictPackSwitcher.enable(fallback, roster, "b")
+        val raw = DictPackSwitcher.enable(fallback, roster, "b")
 
-        assertTrue(state is DictPackState.Switched)
+        assertTrue(raw is DictPackState.Switched)
+        val state = asSwitched(raw)
         assertEquals(listOf("a", "b"), state.order)
     }
 
@@ -308,9 +336,10 @@ class DictPackSwitcherTest {
             "a",
         )
 
-        val state = DictPackSwitcher.disable(fallback, roster, "a")
+        val raw = DictPackSwitcher.disable(fallback, roster, "a")
 
-        assertTrue(state is DictPackState.Fallback)
+        assertTrue(raw is DictPackState.Fallback)
+        val state = asFallback(raw)
         assertEquals("a", state.retained.id)
     }
 }

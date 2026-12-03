@@ -20,7 +20,7 @@ class RelationTimelineMachineTest {
         id: String,
         moment: Long,
         action: RelationChangeAction = RelationChangeAction.Added,
-    ): RelationChange = RelationChange(id = id, action = action, moment = moment)
+    ): RelationChange = RelationChange(edgeId = id, action = action, moment = moment)
 
     /** 按单批上限分块喂入一串变更，返回归约后的末态；空串原样返回初始态。 */
     private fun feed(

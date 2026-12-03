@@ -30,7 +30,7 @@ class TagCloudPlannerTest {
     private fun rejected(state: TagCloudState): TagCloudState.Rejected =
         state as TagCloudState.Rejected
 
-    private fun Planned.entryByName(name: String): PlannedTag =
+    private fun TagCloudState.Planned.entryByName(name: String): PlannedTag =
         entries.first { it.name == name }
 
     // ── 主路径 ──

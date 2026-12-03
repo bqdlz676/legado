@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.Assert.fail
 
 /**
  * 落文 · 代码搜索命中分组与跳转器决策表回归 pin（纯 JVM，零平台依赖）。
@@ -15,6 +14,7 @@ import org.junit.Assert.fail
  * app/src/main/java/io/legado/app/ui/code/CodeSearchGrouper.kt 与 CodeSearchState.kt 行号。
  */
 class CodePinSearchContractTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun hit(file: String, line: Int, column: Int, snippet: String = "snippet"): SearchHit =
         SearchHit(filePath = file, line = line, column = column, snippet = snippet)

@@ -268,8 +268,8 @@ class KeyboardAvoiderTest {
 
     @Test
     fun `wider margin widens required shift by the delta`() {
-        const val narrow = 12
-        const val wide = 24
+        val narrow = 12
+        val wide = 24
         val narrowState = shifted(
             KeyboardAvoider.adjust(input(focusBottomY = 760), marginPx = narrow),
         )

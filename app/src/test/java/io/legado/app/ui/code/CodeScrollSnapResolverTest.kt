@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -16,6 +15,7 @@ import org.junit.Test
  * 拒绝类别与触发取值，不做非空类假断言。
  */
 class CodeScrollSnapResolverTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun request(
         baseColumnWidth: Int = 10,

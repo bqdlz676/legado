@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -15,6 +14,7 @@ import org.junit.Test
  * 规范名 / 分支类别 / 原因细节，不做非空类假断言。
  */
 class LangAliasResolverTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun asAlias(state: LangAliasState): LangAliasState.AliasHit = when (state) {
         is LangAliasState.AliasHit -> state

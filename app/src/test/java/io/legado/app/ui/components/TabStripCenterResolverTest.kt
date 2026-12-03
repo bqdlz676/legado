@@ -16,18 +16,18 @@ class TabStripCenterResolverTest {
 
     /** 夹具 A：三等宽 100，视口 200，无间距无内边距；总宽 300，最大可滚 100。 */
     private val aWidths = listOf(100, 100, 100)
-    private const val A_VIEWPORT = 200
+    private val A_VIEWPORT = 200
 
     /** 夹具 B：两宽 80，视口 200；总宽 160，一屏放得下。 */
     private val bWidths = listOf(80, 80)
-    private const val B_VIEWPORT = 200
+    private val B_VIEWPORT = 200
 
     /** 夹具 C：三宽 60，间距 10，首末内边距 20，视口 180；总宽 240，最大可滚 60。 */
     private val cWidths = listOf(60, 60, 60)
-    private const val C_VIEWPORT = 180
-    private const val C_LEADING = 20
-    private const val C_TRAILING = 20
-    private const val C_GAP = 10
+    private val C_VIEWPORT = 180
+    private val C_LEADING = 20
+    private val C_TRAILING = 20
+    private val C_GAP = 10
 
     private fun resolved(state: TabStripCenterState): TabStripCenterState.Resolved =
         state as TabStripCenterState.Resolved

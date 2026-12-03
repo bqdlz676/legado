@@ -180,8 +180,8 @@ class DictVersionComparatorTest {
 
     @Test
     fun `segment compare order is fixed and does not depend on hash order`() {
-        val a = listOf(1, 10, 0)
-        val b = listOf(1, 9, 9)
+        val a = listOf<Long>(1, 10, 0)
+        val b = listOf<Long>(1, 9, 9)
 
         assertTrue(DictVersionComparator.compareSegments(a, b) > 0)
         assertTrue(DictVersionComparator.compareSegments(b, a) < 0)

@@ -82,7 +82,7 @@ class MainPinScrollAnchorContractTest {
 
         val result = ScrollAnchorKeeper.reduce(
             ScrollAnchorState.Initial,
-            ScrollAnchorEvent.Save(index = 8, offset = 0, itemCount = 8, savedAtMillis = 1L),
+            ScrollAnchorEvent.Save(firstVisibleIndex = 8, offsetPixels = 0, itemCount = 8, savedAtMillis = 1L),
         )
         rejected(result, AnchorRejectReason.INDEX_AFTER_END_ON_SAVE)
     }
@@ -154,7 +154,7 @@ class MainPinScrollAnchorContractTest {
         val prior = save(ScrollAnchorState.Initial, index = 2, offset = 9, count = 8)
         val result = ScrollAnchorKeeper.reduce(
             prior,
-            ScrollAnchorEvent.Save(index = 20, offset = 0, itemCount = 8, savedAtMillis = 4000L),
+            ScrollAnchorEvent.Save(firstVisibleIndex = 20, offsetPixels = 0, itemCount = 8, savedAtMillis = 4000L),
         )
         val state = rejected(result, AnchorRejectReason.INDEX_AFTER_END_ON_SAVE)
         // ScrollAnchorState.kt:126-129 Rejected(reason, stateBefore)；ScrollAnchorKeeper.kt:80 原样回 state

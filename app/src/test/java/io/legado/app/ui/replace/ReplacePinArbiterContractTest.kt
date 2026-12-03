@@ -137,7 +137,7 @@ class ReplacePinArbiterContractTest {
 
         val noConflict = state as ReplaceRuleConflictState.NoConflict
         assertEquals(2, noConflict.hits.size)
-        assertTrue(noConflict.conflicts.isEmpty())
+        assertTrue(noConflict.cycles.isEmpty())
     }
 
     @Test

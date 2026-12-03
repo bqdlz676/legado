@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -15,6 +14,7 @@ import org.junit.Test
  * 机器初始空态与拒绝态透传，逐条回源 CodeFolder.kt / CodeFoldState.kt 行号。
  */
 class CodePin2FoldContractTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun line(index: Int, depth: Int): CodeFoldLine = CodeFoldLine(index, depth)
 

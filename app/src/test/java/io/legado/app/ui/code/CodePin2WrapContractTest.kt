@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -15,6 +14,7 @@ import org.junit.Test
  * 拒绝委托、次行拒绝行号、缩进恰达上限放行、复位空源，逐条回源 CodeWrapper.kt / CodeWrapState.kt 行号。
  */
 class CodePin2WrapContractTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private val cfg = WrapConfig(maxColumns = 10, tabStops = 4, indentColumns = 4, maxGutterDigits = 6)
 

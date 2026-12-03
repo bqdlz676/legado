@@ -2,7 +2,6 @@ package io.legado.app.ui.code
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -15,6 +14,7 @@ import org.junit.Test
  * 断言全部落到具体列号 / 行号 / 拒绝类别，不做非空类假断言。
  */
 class TabColumnMapperTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun config(
         tabWidth: Int = TabColumnConfig.DEFAULT_TAB_WIDTH,

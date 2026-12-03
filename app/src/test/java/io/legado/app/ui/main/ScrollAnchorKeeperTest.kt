@@ -100,7 +100,7 @@ class ScrollAnchorKeeperTest {
     fun `save on empty shelf rejected empty shelf`() {
         val result = ScrollAnchorKeeper.reduce(
             ScrollAnchorState.Initial,
-            ScrollAnchorEvent.Save(index = 0, offset = 0, itemCount = 0, savedAtMillis = 1000L),
+            ScrollAnchorEvent.Save(firstVisibleIndex = 0, offsetPixels = 0, itemCount = 0, savedAtMillis = 1000L),
         )
         val state = rejected(result, AnchorRejectReason.EMPTY_SHELF)
         assertTrue(state is ScrollAnchorState.NoAnchor)
@@ -110,7 +110,7 @@ class ScrollAnchorKeeperTest {
     fun `save with negative offset rejected`() {
         val result = ScrollAnchorKeeper.reduce(
             ScrollAnchorState.Initial,
-            ScrollAnchorEvent.Save(index = 1, offset = -1, itemCount = 8, savedAtMillis = 1000L),
+            ScrollAnchorEvent.Save(firstVisibleIndex = 1, offsetPixels = -1, itemCount = 8, savedAtMillis = 1000L),
         )
         val state = rejected(result, AnchorRejectReason.NEGATIVE_OFFSET)
         assertTrue(state is ScrollAnchorState.NoAnchor)
@@ -120,7 +120,7 @@ class ScrollAnchorKeeperTest {
     fun `save with negative index rejected`() {
         val result = ScrollAnchorKeeper.reduce(
             ScrollAnchorState.Initial,
-            ScrollAnchorEvent.Save(index = -2, offset = 0, itemCount = 8, savedAtMillis = 1000L),
+            ScrollAnchorEvent.Save(firstVisibleIndex = -2, offsetPixels = 0, itemCount = 8, savedAtMillis = 1000L),
         )
         rejected(result, AnchorRejectReason.NEGATIVE_INDEX)
     }
@@ -129,7 +129,7 @@ class ScrollAnchorKeeperTest {
     fun `save with index after end rejected on save`() {
         val result = ScrollAnchorKeeper.reduce(
             ScrollAnchorState.Initial,
-            ScrollAnchorEvent.Save(index = 8, offset = 0, itemCount = 8, savedAtMillis = 1000L),
+            ScrollAnchorEvent.Save(firstVisibleIndex = 8, offsetPixels = 0, itemCount = 8, savedAtMillis = 1000L),
         )
         rejected(result, AnchorRejectReason.INDEX_AFTER_END_ON_SAVE)
     }
@@ -139,7 +139,7 @@ class ScrollAnchorKeeperTest {
         val prior = save(ScrollAnchorState.Initial, index = 2, offset = 9, count = 8)
         val result = ScrollAnchorKeeper.reduce(
             prior,
-            ScrollAnchorEvent.Save(index = 20, offset = 0, itemCount = 8, savedAtMillis = 4000L),
+            ScrollAnchorEvent.Save(firstVisibleIndex = 20, offsetPixels = 0, itemCount = 8, savedAtMillis = 4000L),
         )
         val state = rejected(result, AnchorRejectReason.INDEX_AFTER_END_ON_SAVE)
         assertEquals(prior, state)
@@ -318,8 +318,8 @@ class ScrollAnchorKeeperTest {
     @Test
     fun `rejected event does not poison later save`() {
         val events = listOf(
-            ScrollAnchorEvent.Save(index = -1, offset = 0, itemCount = 8, savedAtMillis = 1L),
-            ScrollAnchorEvent.Save(index = 2, offset = 5, itemCount = 8, savedAtMillis = 2L),
+            ScrollAnchorEvent.Save(firstVisibleIndex = -1, offsetPixels = 0, itemCount = 8, savedAtMillis = 1L),
+            ScrollAnchorEvent.Save(firstVisibleIndex = 2, offsetPixels = 5, itemCount = 8, savedAtMillis = 2L),
         )
         val state = ScrollAnchorKeeper.reduceAll(ScrollAnchorState.Initial, events)
 

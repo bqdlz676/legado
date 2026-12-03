@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -16,6 +15,7 @@ import org.junit.Test
  * 列号、跨组标志 / 拒绝类别，不做非空类假断言。
  */
 class CodeSearchGrouperTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun hit(file: String, line: Int, column: Int, snippet: String = "snippet"): SearchHit =
         SearchHit(filePath = file, line = line, column = column, snippet = snippet)

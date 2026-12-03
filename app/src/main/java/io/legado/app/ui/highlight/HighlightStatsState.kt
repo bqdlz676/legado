@@ -127,5 +127,5 @@ sealed interface HighlightStatsEvent {
     ) : HighlightStatsEvent
 
     /** 清空当前汇总；回到空集态，不保留上一轮分面。 */
-    object Cleared : HighlightStatsState
+    object Cleared : HighlightStatsEvent
 }

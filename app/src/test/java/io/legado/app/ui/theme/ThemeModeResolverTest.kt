@@ -16,7 +16,7 @@ import org.junit.Test
  */
 class ThemeModeResolverTest {
 
-    private val pending = ThemeModeState.PendingFirstFrame
+    private val pending: ThemeModeState = ThemeModeState.PendingFirstFrame()
 
     private fun reduce(state: ThemeModeState, event: ThemeModeEvent): ThemeModeState =
         ThemeModeResolver.reduce(state, event)

@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -16,6 +15,7 @@ import org.junit.Test
  * 逐条回源 TabColumnMapper.kt / TabColumnState.kt 行号。
  */
 class CodePin2TabColumnResidualContractTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     private fun config(
         tabWidth: Int = TabColumnConfig.DEFAULT_TAB_WIDTH,

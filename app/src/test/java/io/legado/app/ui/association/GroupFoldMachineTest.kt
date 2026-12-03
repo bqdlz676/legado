@@ -212,11 +212,11 @@ class GroupFoldMachineTest {
 
     @Test
     fun `折叠再展开成员清单逐字段还原`() {
-        val original = load(
+        val original = expanded(load(
             group("家族", "a1", "a2"),
             group("门派", "b1", "b2", "b3"),
             group("其他", "c1"),
-        )
+        ))
 
         val f = folded(GroupFoldMachine.fold(original, listOf("门派", "其他")))
         val partial = folded(GroupFoldMachine.expand(f, "门派"))

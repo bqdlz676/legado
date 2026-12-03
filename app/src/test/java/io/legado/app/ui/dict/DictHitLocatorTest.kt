@@ -77,8 +77,8 @@ class DictHitLocatorTest {
     fun `no hit at any tier returns empty result state`() {
         val state = DictHitLocator.locate("麒麟", "山水之间")
 
-        assertTrue(state is DictHitState.NoHit)
-        assertTrue(state.reason.isNotEmpty())
+        val noHit = state as DictHitState.NoHit
+        assertTrue(noHit.reason.isNotEmpty())
     }
 
     @Test

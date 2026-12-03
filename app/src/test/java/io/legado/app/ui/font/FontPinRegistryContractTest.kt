@@ -94,7 +94,7 @@ class FontPinRegistryContractTest {
         val mono = FontRegistry.cachedResult(FontRole.MONO)
         assertNotNull(body)
         assertNotNull(mono)
-        assertNotSameEntry(body, mono)
+        assertNotSameEntry(body!!, mono!!)
     }
 
     // ---------- 拒绝 / 失败分支 ----------

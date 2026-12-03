@@ -3,7 +3,6 @@ package io.legado.app.ui.code
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -15,6 +14,7 @@ import org.junit.Test
  * 断言全部落到具体行文本、列数或分支原因，不做非空类假断言。
  */
 class CodeWrapperTest {
+    private fun fail(message: String): Nothing = throw AssertionError(message)
 
     /** 小列宽配置，便于在单测里构造折行 / 续行场景。 */
     private val cfg = WrapConfig(maxColumns = 10, tabStops = 4, indentColumns = 4, maxGutterDigits = 6)
@@ -133,7 +133,7 @@ class CodeWrapperTest {
 
     @Test
     fun `gutter overflow fails with explicit reason`() {
-        const val smallGutter = WrapConfig(maxColumns = 10, tabStops = 4, indentColumns = 4, maxGutterDigits = 1)
+        val smallGutter = WrapConfig(maxColumns = 10, tabStops = 4, indentColumns = 4, maxGutterDigits = 1)
         val result = CodeWrapper.wrap("x\ny", smallGutter)
 
         when (result) {
