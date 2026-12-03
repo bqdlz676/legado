@@ -7,7 +7,7 @@ import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.ConcurrentAno
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.JudgeFate
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.PlanetSnapshot
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.RecoveryAction
-import io.legado.app.core.anomaly.AnomalyPlanetWireArbiter.ShowTier
+import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.ShowTier
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.StageSegment
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.TheaterSnapshot
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.WirePlan

@@ -48,8 +48,8 @@ class InkBleedProfileTest {
 
     @Test
     fun `diffusion radius grows with the paper absorbency coefficient`() {
-        const val lowAbsorbency = 0.3
-        const val highAbsorbency = 0.9
+        val lowAbsorbency = 0.3
+        val highAbsorbency = 0.9
         val thinPaper = bledProfile(bleed(
             speed = 1.0,
             config = InkBleedProfileConfig(absorbency = lowAbsorbency),

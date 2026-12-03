@@ -460,6 +460,12 @@ data class CarriedEntry(
  */
 sealed class FootnoteFlowResult {
 
+    /** 逐页脚注区格位序列（页序升序）；数据不足态为空表。 */
+    abstract val pages: List<FootnotePageLayout>
+
+    /** 跨页 / 顺延链表；数据不足态为空表。 */
+    abstract val carried: List<CarriedEntry>
+
     /**
      * 全部排定：所有注文整条落入锚页脚注区，无拆分续排、无整条顺延。
      *
@@ -467,8 +473,8 @@ sealed class FootnoteFlowResult {
      * @param carried 顺延链表；本态恒为空表。
      */
     data class Laid(
-        val pages: List<FootnotePageLayout>,
-        val carried: List<CarriedEntry>,
+        override val pages: List<FootnotePageLayout>,
+        override val carried: List<CarriedEntry>,
     ) : FootnoteFlowResult()
 
     /**
@@ -479,8 +485,8 @@ sealed class FootnoteFlowResult {
      * @param reason 续排条数与口径（中文短句，可直接展示核对）。
      */
     data class Continued(
-        val pages: List<FootnotePageLayout>,
-        val carried: List<CarriedEntry>,
+        override val pages: List<FootnotePageLayout>,
+        override val carried: List<CarriedEntry>,
         val reason: String,
     ) : FootnoteFlowResult()
 
@@ -492,8 +498,8 @@ sealed class FootnoteFlowResult {
      * @param reason 顺延 / 未决成因与条数（中文短句，含数值，可直接展示核对）。
      */
     data class Degraded(
-        val pages: List<FootnotePageLayout>,
-        val carried: List<CarriedEntry> = emptyList(),
+        override val pages: List<FootnotePageLayout>,
+        override val carried: List<CarriedEntry> = emptyList(),
         val reason: String,
     ) : FootnoteFlowResult()
 
@@ -504,5 +510,8 @@ sealed class FootnoteFlowResult {
      */
     data class InsufficientData(
         val reason: String,
-    ) : FootnoteFlowResult()
+    ) : FootnoteFlowResult() {
+        override val pages: List<FootnotePageLayout> get() = emptyList()
+        override val carried: List<CarriedEntry> get() = emptyList()
+    }
 }

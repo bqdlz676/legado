@@ -2,6 +2,7 @@ package io.legado.app.core.index
 
 import io.legado.app.core.index.PagePrefetchState.PAGE_COUNT_MAX
 import io.legado.app.core.index.PagePrefetchState.PageRange
+import io.legado.app.core.index.PagePrefetchState.RejectReason
 import io.legado.app.core.index.PagePrefetchState.PrefetchEvent
 import io.legado.app.core.index.PagePrefetchState.PrefetchResult
 import io.legado.app.core.index.PagePrefetchState.ScrollDirection
