@@ -8,36 +8,36 @@
     "allusion": {
       "form": "flat",
       "rows": 15562,
-      "bytes": 8068797,
-      "sha256": "fb019954d1ff4906905203dadad9c3834ea92a3b21c5da1e6b590f4815a72f29",
+      "bytes": 8068810,
+      "sha256": "bff761bdb690061a6a9ee220262cd7581c77e51b17e81ccd5be6aab705fe11c7",
       "shards": null
     },
     "astro": {
       "form": "flat",
       "rows": 46,
-      "bytes": 16015,
-      "sha256": "68a22cd0589847740db946706fbf27ac3ff589d98d406e06580dda961d7b0357",
+      "bytes": 16028,
+      "sha256": "de2487345e90046810990d7eb4bfbb0c97fb63a07b60549accb6e1b20c3ddc6a",
       "shards": null
     },
     "books": {
       "form": "flat",
       "rows": 25,
-      "bytes": 16574,
-      "sha256": "d2a44cf29ae7c3814e0a3db2c1eca4e6b0218756786d0cc277820e6753a1c6b1",
+      "bytes": 16587,
+      "sha256": "b10fcd71efe8c75eebae0f51fe69af03afe4dc9f19af3430b50ddd8bc3bcffc4",
       "shards": null
     },
     "campaign": {
       "form": "flat",
       "rows": 256,
-      "bytes": 111715,
-      "sha256": "7c1790ce96318bf670b38dca6fca95bac847df2dd3710dc1e0dca9ec500c1ad2",
+      "bytes": 111728,
+      "sha256": "32a23c1979a9083a31d15b30a5e68fce25a382119c6c2aee423b4e08e5f6b215",
       "shards": null
     },
     "civ": {
       "form": "flat",
       "rows": 1,
-      "bytes": 508,
-      "sha256": "06b006f001c8575407beebd7e2683c283a70aadb241192140897e998fe679980",
+      "bytes": 521,
+      "sha256": "4922f51b12a5b6bbb358ffd36369a93ad7ed454e09f3fc87dad797f817129875",
       "shards": null
     },
     "cpc": {
@@ -50,8 +50,8 @@
     "dianzhang": {
       "form": "flat",
       "rows": 7,
-      "bytes": 2495,
-      "sha256": "ed1c87b610e69b407502596f0de5adf380bd706a8892d6d2eb7f7e42c92e159d",
+      "bytes": 2508,
+      "sha256": "4b43ff5df256872e6439bcfc9979ead302d9cdecb89d1029f1cb51676323b370",
       "shards": null
     },
     "dict": {
@@ -64,34 +64,34 @@
     "entity": {
       "form": "flat",
       "rows": 6255,
-      "bytes": 2366128,
-      "sha256": "2bd1fed67b62428e571dd8304961ea73a59bf03d89e6289ae1c74d0d8b245659",
+      "bytes": 2366141,
+      "sha256": "8a43dcda554ea7a108886ace9ede4da24ff5b6e72400768d7e2588d0bf4a9710",
       "shards": null
     },
     "leishu": {
       "form": "flat",
       "rows": 1208,
-      "bytes": 427408,
-      "sha256": "5e70355b44b47c5012ea6489eae7398800fe229ca92c9d8270805d3ddabba037",
+      "bytes": 427421,
+      "sha256": "b7bd8e5d7e18949f78d6a7d07d98429a3675033932579f985788399427c79c71",
       "shards": null
     },
     "marx": {
       "form": "flat",
       "rows": 27,
-      "bytes": 14693,
-      "sha256": "5e44863537944380cf1e8303e108bc0e3a16f8117b5d7d09f20bf8a74888f5fd",
+      "bytes": 14706,
+      "sha256": "296a31b18f492f29114def02140728e4b17eeeae790c1879f552e952b8f2e24d",
       "shards": null
     },
     "place": {
       "form": "flat",
       "rows": 54400,
-      "bytes": 25828417,
-      "sha256": "2848f62e56fe4785cb71bc2d9aca011f1eeaa69596337cb252c39fb011711b3f",
+      "bytes": 25828430,
+      "sha256": "1cdb6472cc737e84d03ece81df49a05cdb6c49db07aadd5b108341ef97479cce",
       "shards": null
     },
     "reading": {
       "form": "flat",
-      "rows": 85,
+      "rows": 84,
       "bytes": 30950,
       "sha256": "2d80303b5cff3beaff172fe4d9859d686f267785f10edc704a02e1c3b148b3ac",
       "shards": null
@@ -99,15 +99,15 @@
     "water": {
       "form": "flat",
       "rows": 111,
-      "bytes": 41812,
-      "sha256": "ffc71863ed347b959afc2eaa014bc9501f64141cb3bab5c4c1fa447640a12572",
+      "bytes": 41825,
+      "sha256": "f7c7f6d199636400e97848956a21651792c035c0bb3e31eada20adaf0f2bf1b6",
       "shards": null
     },
     "world": {
       "form": "flat",
       "rows": 151402,
-      "bytes": 17661406,
-      "sha256": "5d1abd904f300770a88e605b2bc3ba0dc049da619388b3387a13bd18869950a2",
+      "bytes": 17661419,
+      "sha256": "ddc1031e9f9bbaa09fcfffcef1ab7d901b37d01fc85a32c2abb16fe616d30e6c",
       "shards": null
     },
     "people": {
@@ -151,10 +151,17 @@
           "sha256": "e7722bdb78242086929137340061ffaf5e6a206db606989c13b70bb79731f38d"
         }
       ]
+    },
+    "poetry": {
+      "form": "flat",
+      "rows": 7633,
+      "bytes": 3078837,
+      "sha256": "d0d4f670a7ea2b152504f31bff0555c7b660b979c6f4010cb311374c00b3d309",
+      "shards": null
     }
   },
   "totals": {
-    "domains": 16,
-    "rows": 493437
+    "domains": 17,
+    "rows": 501095
   }
 }

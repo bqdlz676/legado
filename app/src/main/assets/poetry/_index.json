@@ -1,0 +1,98 @@
+{
+  "catalogBooks": 1126,
+  "columns": {
+    "index": [
+      "id",
+      "book",
+      "genre",
+      "title",
+      "author",
+      "tune",
+      "first_line",
+      "src"
+    ],
+    "main": [
+      "id",
+      "book",
+      "start_line",
+      "end_line",
+      "char_offset",
+      "genre",
+      "title",
+      "author",
+      "tune",
+      "first_line",
+      "char_count",
+      "dynasty_guess",
+      "src"
+    ],
+    "unresolved": [
+      "book",
+      "start_line",
+      "end_line",
+      "reason",
+      "title_hint",
+      "first_line",
+      "note"
+    ]
+  },
+  "files": {
+    "_unresolved.tsv": {
+      "bytes": 1183888,
+      "rows": 7633,
+      "sha256": "c6269d2180f86b3e48c2790312ba2425fd75ad71bef7eb06d9aeb6d6eee3b1ec"
+    },
+    "poetry_ci.tsv": {
+      "bytes": 2180954,
+      "rows": 19749,
+      "sha256": "2893e7d1920eeef7787635127f17e2956ed248111bd22a0755ca8e2ac0122406"
+    },
+    "poetry_index.tsv": {
+      "bytes": 7972488,
+      "rows": 76747,
+      "sha256": "ea393ece7354a8e70b9595c6498132a9331f503f830dcc81349b8c84496447c5"
+    },
+    "poetry_other.tsv": {
+      "bytes": 1672,
+      "rows": 12,
+      "sha256": "8f33e14147b4c0e0bf1316dff62320dd8436e990306aeac5b9688617ab51582e"
+    },
+    "poetry_qu.tsv": {
+      "bytes": 332,
+      "rows": 2,
+      "sha256": "237150bef9f0e8474d6c84a7e1aea1cd16ae0b43375074fe81122f1a23108535"
+    },
+    "poetry_shi.tsv": {
+      "bytes": 7282796,
+      "rows": 56984,
+      "sha256": "66ae47f30bbcecaabe7dfddb8d6eb5c9e558afb308fa61f4a1a0cf7d5361f48d"
+    }
+  },
+  "form": "flat",
+  "generated_by": "data_scripts/build-poetry-assets.py",
+  "layer": "poetry",
+  "note": "诗词曲独立数据域；双锚 book+start_line/end_line(+char_offset) 可回源逐字校验；src 三路 P=别集/总集正文 R=评点引诗 C=类书/选集收录。",
+  "schemaVersion": 1,
+  "shardThresholdBytes": 52428800,
+  "totals": {
+    "byGenre": {
+      "曲": 2,
+      "词": 19749,
+      "诗": 56984,
+      "赋": 12
+    },
+    "bySrc": {
+      "C": 131,
+      "P": 76616
+    },
+    "entries": 76747,
+    "unresolved": 7633,
+    "unresolvedByReason": {
+      "作者缺失": 487,
+      "同名同题歧义": 993,
+      "正文边界不明": 556,
+      "词牌缺失": 5425,
+      "题行不可判": 172
+    }
+  }
+}
