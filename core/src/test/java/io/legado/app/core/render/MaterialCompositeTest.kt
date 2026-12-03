@@ -1,5 +1,10 @@
 package io.legado.app.core.render
 
+import io.legado.app.core.render.MaterialCompositeContract.CompositeOutcome.Composited
+import io.legado.app.core.render.MaterialCompositeContract.CompositeOutcome.InsufficientData
+import io.legado.app.core.render.MaterialCompositeContract.CompositeOutcome.Simplified
+import io.legado.app.core.render.MaterialCompositeContract.CompositeOutcome.Unsupported
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

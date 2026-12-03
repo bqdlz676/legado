@@ -1,6 +1,6 @@
 package io.legado.app.core.card
 
-import io.legado.app.core.card.CardSizeNegotiator.CardType
+import io.legado.app.core.card.CardType
 import io.legado.app.core.card.CardSizeResult.InvalidWidth
 import io.legado.app.core.card.CardSizeResult.MissingTitle
 import io.legado.app.core.card.CardSizeResult.OverUpperBound

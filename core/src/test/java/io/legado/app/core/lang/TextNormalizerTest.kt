@@ -1,5 +1,11 @@
 package io.legado.app.core.lang
 
+import io.legado.app.core.lang.TextNormalizer.NormalizeResult.BlankInput
+import io.legado.app.core.lang.TextNormalizer.NormalizeResult.EmptyInput
+import io.legado.app.core.lang.TextNormalizer.NormalizeResult.NoRuleEnabled
+import io.legado.app.core.lang.TextNormalizer.NormalizeResult.Normalized
+import io.legado.app.core.lang.TextNormalizer.NormalizeResult.OversizedInput
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -19,16 +25,16 @@ class TextNormalizerTest {
 
     /** 取结论 sealed 分支名：状态断言走 assertEquals，不写 `assertTrue(...) is ...`。 */
     private fun stateName(result: TextNormalizer.NormalizeResult): String = when (result) {
-        is TextNormalizer.Normalized -> "Normalized"
-        is TextNormalizer.EmptyInput -> "EmptyInput"
-        is TextNormalizer.BlankInput -> "BlankInput"
-        is TextNormalizer.OversizedInput -> "OversizedInput"
-        is TextNormalizer.NoRuleEnabled -> "NoRuleEnabled"
+        is Normalized -> "Normalized"
+        is EmptyInput -> "EmptyInput"
+        is BlankInput -> "BlankInput"
+        is OversizedInput -> "OversizedInput"
+        is NoRuleEnabled -> "NoRuleEnabled"
     }
 
     /** 从成品结论里取 Normalized 分支；红点：边界态走错分支时这里直接抛 ClassCastException。 */
-    private fun asNormalized(result: TextNormalizer.NormalizeResult): TextNormalizer.Normalized =
-        result as TextNormalizer.Normalized
+    private fun asNormalized(result: TextNormalizer.NormalizeResult): Normalized =
+        result as Normalized
 
     @Test
     fun `全角数字与字母转半角`() {
@@ -156,7 +162,7 @@ class TextNormalizerTest {
         val raw = "a".repeat(TextNormalizer.MAX_INPUT_LENGTH + 1)
         val result = normalizer.normalize(raw)
         assertEquals("OversizedInput", stateName(result))
-        val oversized = result as TextNormalizer.OversizedInput
+        val oversized = result as OversizedInput
         assertEquals(TextNormalizer.MAX_INPUT_LENGTH + 1, oversized.length)
     }
 

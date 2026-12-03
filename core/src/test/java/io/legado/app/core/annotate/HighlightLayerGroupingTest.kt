@@ -1,6 +1,6 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.HighlightLayerGrouping.Grouped
+import io.legado.app.core.annotate.HighlightLayerGrouping.LayerOutcome.Grouped
 import io.legado.app.core.annotate.HighlightLayerGrouping.HighlightMarker
 import io.legado.app.core.annotate.HighlightLayerGrouping.LayerOutcome
 import io.legado.app.core.annotate.HighlightLayerGrouping.MergeKind

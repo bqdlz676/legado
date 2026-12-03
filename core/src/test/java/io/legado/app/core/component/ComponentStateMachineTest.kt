@@ -1,5 +1,8 @@
 package io.legado.app.core.component
 
+import io.legado.app.core.component.ComponentEvent.GoOffline
+import io.legado.app.core.component.ComponentEvent.MarkEmpty
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

@@ -4,7 +4,7 @@ import io.legado.app.core.sky.MeteorShowerPlanner.DropReason
 import io.legado.app.core.sky.MeteorShowerPlanner.Meteor
 import io.legado.app.core.sky.MeteorShowerPlanner.MeteorFrameInput
 import io.legado.app.core.sky.MeteorShowerPlanner.SpawnGate
-import io.legado.app.core.sky.MeteorShowerVerdict
+import io.legado.app.core.sky.MeteorShowerPlanner.MeteorShowerVerdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
