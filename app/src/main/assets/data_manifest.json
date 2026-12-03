@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-04T00:31:28+08:00",
+  "generated_at": "2026-12-04T03:52:38+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 2426,
+  "entryCount": 2428,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -91,13 +91,13 @@
     },
     "PERSON": {
       "label": "人物",
-      "files": 807,
-      "rows": 845218,
-      "bytes": 238345188,
+      "files": 809,
+      "rows": 2423576,
+      "bytes": 267972667,
       "confidence": {
-        "medium": 61852,
-        "high": 5772,
-        "low": 100770,
+        "medium": 87248,
+        "high": 38218,
+        "low": 76874,
         "L2": 15451
       }
     },
@@ -28897,10 +28897,34 @@
     {
       "path": "people/office_holders.tsv",
       "domain": "PERSON",
-      "rows": 759,
-      "bytes": 113604,
-      "sha256": "4261dc0540f86aed902cd12e17f181dfb8d50bce5010bf1eeab74f4730355d0f",
+      "rows": 953,
+      "bytes": 150140,
+      "sha256": "b68b822bbf3efeebd72376b4b2119bf5eeef0ebf0098bc252b430ba4f2fa9ce5",
       "generator": "build-person-office.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "people/office_index.json",
+      "domain": "PERSON",
+      "rows": 1536474,
+      "bytes": 23792387,
+      "sha256": "e6ab294f0e80ead39ed384c19bed0e95d767de5c59592b1698c83e5a848c5b70",
+      "generator": "legacy:no-generator",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": false,
+      "confidence": null
+    },
+    {
+      "path": "people/office_name.tsv",
+      "domain": "PERSON",
+      "rows": 7744,
+      "bytes": 324004,
+      "sha256": "2e818cc967116345936b9d8a3ad844d13a7bf9a49e23eaea853f3c319a82cfb9",
+      "generator": "legacy:no-generator",
       "snapshot": null,
       "legacy_flat": false,
       "has_source": false,
@@ -29093,17 +29117,16 @@
     {
       "path": "people/person_office.tsv",
       "domain": "PERSON",
-      "rows": 48403,
-      "bytes": 5570301,
-      "sha256": "d48ab8caef98c8caec4c8e8c309fdd389793fa8d70f02b7a73fa85f0cbb0678f",
+      "rows": 82349,
+      "bytes": 11044853,
+      "sha256": "68b09bba16ee72bb9ff5d7e3d80750879b786b5507fb9dc33d24501f3333e0fd",
       "generator": "build-person-office.py",
       "snapshot": null,
       "legacy_flat": false,
       "has_source": false,
       "confidence": {
-        "low": 23896,
-        "high": 4306,
-        "medium": 20200
+        "medium": 45596,
+        "high": 36752
       }
     },
     {

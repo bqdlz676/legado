@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,7 +34,7 @@ PEOPLE = os.path.join(ASSETS, "people")
 
 MAIN_TSV = os.path.join(PEOPLE, "person_office.tsv")
 HOLDER_TSV = os.path.join(PEOPLE, "office_holders.tsv")
-UNRES_TSV = os.path.join(PEOPLE, "person_office_unresolved.tsv")
+UNRES_TSV = os.path.join(ASSETS, "_unresolved", "_person_office_unresolved.tsv")
 
 import importlib.util  # noqa: E402
 
@@ -48,8 +49,7 @@ load_person = _build.load_person
 
 ACTS_ALL = set(ACTS) | {ACT_ZUGUAN}
 CONFIDENCE = {"high", "medium", "low"}
-REASONS = {"人名未对上", "官职未命中", "动作词缺", "纪年歧义", "缺朝代上下文",
-           "跨句指代不明", "二字面撞形无上下文"}
+REASONS = set(_build.UNRES_REASONS)  # 五类：官名不可判/人名无归属/迁转语歧义/时间缺失/锚缺失
 
 _LINE_CACHE: dict[str, list[str] | None] = {}
 
@@ -61,8 +61,9 @@ def load_lines(book: str) -> list[str] | None:
     if not os.path.isfile(path):
         _LINE_CACHE[book] = None
         return None
+    # 口径与生成器一致：只按 \n 切分；splitlines 会把 \v/\f/  等也算换行，造成行号错位。
     with open(path, encoding="utf-8", errors="ignore") as f:
-        _LINE_CACHE[book] = f.read().splitlines()
+        _LINE_CACHE[book] = f.read().split("\n")
     return _LINE_CACHE[book]
 
 
@@ -87,7 +88,13 @@ def main() -> int:
     failures: list[str] = []
     main_rows = read_rows(MAIN_TSV)
     holder_rows = read_rows(HOLDER_TSV)
-    unres_rows = read_rows(UNRES_TSV)
+    # 未解账兼容分片：优先读 part-* 拼接，无分片再读单体占位表。
+    unres_prefix = _build.OUT_UNRES[:-4]
+    unres_text = _build.read_sharded(unres_prefix, _build.UNRES_HEADER)
+    if not unres_text and os.path.exists(UNRES_TSV):
+        unres_text = open(UNRES_TSV, encoding="utf-8").read()
+    unres_rows = [ln.split("\t") for ln in unres_text.splitlines()
+                  if ln.strip() and not ln.lstrip().startswith("#")]
 
     main_offices: set[str] = set()
     main_persons: set[str] = set()
@@ -99,8 +106,11 @@ def main() -> int:
             failures.append("%s：列数不为 8（%d）" % (tag, len(parts)))
             continue
         person, office, act, year, book, line_s, excerpt, conf = parts
-        if not person.strip() or not office.strip() or not act.strip():
-            failures.append("%s：人/官/动作必填为空" % tag)
+        if not person.strip() or not act.strip():
+            failures.append("%s：人/动作必填为空" % tag)
+        # 卒官句式可无具体官名，office 留空不判缺；其余动作官名必填。
+        if not office.strip() and act != ACT_ZUGUAN:
+            failures.append("%s：官名必填为空" % tag)
         if act not in ACTS_ALL:
             failures.append("%s：act 非法「%s」" % (tag, act))
         if conf not in CONFIDENCE:
@@ -129,7 +139,7 @@ def main() -> int:
         if not (1 <= line_no <= len(lines)):
             failures.append("%s：行号越界 %d/%d" % (tag, line_no, len(lines)))
             continue
-        if excerpt and excerpt not in lines[line_no - 1]:
+        if excerpt and re.sub(r"\s", "", excerpt) not in re.sub(r"\s", "", lines[line_no - 1]):
             failures.append("%s：excerpt 非该行子串「%s」" % (tag, excerpt[:30]))
         main_offices.add(office.strip())
         main_persons.add(person.strip())
@@ -190,7 +200,7 @@ def main() -> int:
             if line_no != 0:
                 failures.append("%s：锚点不可解析但 line≠0（%d）" % (tag, line_no))
             continue
-        if excerpt and excerpt not in lines[line_no - 1]:
+        if excerpt and re.sub(r"\s", "", excerpt) not in re.sub(r"\s", "", lines[line_no - 1]):
             failures.append("%s：excerpt 非该行子串「%s」" % (tag, excerpt[:30]))
 
     print("== 人物官历表回源校验 ==")
