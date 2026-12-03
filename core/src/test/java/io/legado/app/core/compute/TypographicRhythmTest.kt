@@ -19,7 +19,7 @@ class TypographicRhythmTest {
         is RhythmResult.Rhythmic -> result.metrics
         is RhythmResult.Adjusted -> result.metrics
         is RhythmResult.Clamped -> result.metrics
-        is RhythmResult.InsufficientData -> fail("不应落入 InsufficientData：${result.reason}")
+        is RhythmResult.InsufficientData -> error("不应落入 InsufficientData：${result.reason}")
     }
 
     @Test

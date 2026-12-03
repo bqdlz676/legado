@@ -90,9 +90,9 @@ class AnnotationRubyLayoutTest {
         assertTrue(placement.wrappedToNextLine)
         assertFalse(placement.compressed)
         assertEquals(
-            2.5 * AnnotationRubyLayout.RUBY_FONT_RATIO,
-            placement.occupiedCells,
-            1e-6f,
+            (2.5 * AnnotationRubyLayout.RUBY_FONT_RATIO).toDouble(),
+            placement.occupiedCells.toDouble(),
+            1e-6,
         )
     }
 

@@ -109,13 +109,13 @@ class LuliTemperamentTest {
         // 红点：反查表错位，或五行 / 方位字段丢失，断言会红。
         val c = LuliTemperamentContract.Contract
         assertEquals("黄钟", c.toneEntry(Tone.GONG).name)
-        assertEquals("土", c.toneEntry(Tone.GONG).element)
-        assertEquals("中", c.toneEntry(Tone.GONG).direction)
-        assertEquals("金", c.toneEntry(Tone.SHANG).element)
-        assertEquals("西", c.toneEntry(Tone.SHANG).direction)
-        assertEquals("木", c.toneEntry(Tone.JUE).element)
-        assertEquals("火", c.toneEntry(Tone.ZHI).element)
-        assertEquals("水", c.toneEntry(Tone.YU).element)
+        assertEquals("土", Tone.GONG.element)
+        assertEquals("中", Tone.GONG.direction)
+        assertEquals("金", Tone.SHANG.element)
+        assertEquals("西", Tone.SHANG.direction)
+        assertEquals("木", Tone.JUE.element)
+        assertEquals("火", Tone.ZHI.element)
+        assertEquals("水", Tone.YU.element)
     }
 
     @Test

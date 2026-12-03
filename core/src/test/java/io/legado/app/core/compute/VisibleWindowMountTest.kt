@@ -307,7 +307,7 @@ class VisibleWindowMountTest {
         )
         val mounted = asMounted(result)
         assertEquals(emptyList<Int>(), mounted.resident)
-        assertEquals(listOf(0, 1, 2, 3, 4), mounted.recycled)
+        assertEquals(listOf(0, 1, 2, 3, 4), mounted.window.recycled)
     }
 
     @Test
