@@ -86,6 +86,10 @@ object ShelfTokens {
     const val GLOW_RADIUS_DP: Float = 12f
     /** 卡片底部暖金微光溢出 4dp */
     const val GLOW_OVERFLOW_DP: Float = 4f
+    /** 悬浮态暖金微光增强系数（切片-04:186 Card「悬浮：暖金阴影增强」），相对默认层 alpha 放大 */
+    const val HOVER_GLOW_ALPHA_BOOST: Float = 1.35f
+    /** 悬浮态微光外扩增量 dp：悬停时阴影比默认再放开一圈，仍属暖金微光，非黑灰阴影 */
+    const val HOVER_GLOW_EXPAND_DP: Float = 3f
     /** 按下 3D 前倾 5° */
     const val TILT_DEG: Float = 5f
     /** 书架域口径 2dp，出处 docs/切片-25 第 19 行；阅读页 1dp 属正文细线，不同域不复用。
