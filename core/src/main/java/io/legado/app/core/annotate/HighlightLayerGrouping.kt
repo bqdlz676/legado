@@ -295,7 +295,7 @@ object HighlightLayerGrouping {
             )
         }
         val duplicate = markers.groupingBy { it.id }.eachCount()
-            .entries.entries.firstOrNull { it.value > 1 }?.key
+            .entries.firstOrNull { it.value > 1 }?.key
         if (duplicate != null) {
             return LayerOutcome.InsufficientData("标识「$duplicate」重复，同位置叠合无法确定先后次序")
         }

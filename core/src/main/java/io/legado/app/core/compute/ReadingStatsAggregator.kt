@@ -380,10 +380,10 @@ object ReadingStatsAggregator {
         // 桶内会话条数：按会话起始日落入的窗口计一次（跨零点会话在所属窗口只算一条），
         // 周 / 月档不按日段重复计数。
         val counts = sessions.groupBy {
-            dayIndexOf(it.startedAtMs, anchorMs, dayMs).Math.floorDiv(tierDays)
+            Math.floorDiv(dayIndexOf(it.startedAtMs, anchorMs, dayMs), tierDays)
         }.mapValues { (_, list) -> list.size }
 
-        val buckets = portions.groupBy { it.dayIndex.Math.floorDiv(tierDays) }
+        val buckets = portions.groupBy { Math.floorDiv(it.dayIndex, tierDays) }
             .map { (windowIndex, list) ->
                 BucketStats(
                     windowIndex = windowIndex,

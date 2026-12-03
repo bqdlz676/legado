@@ -328,13 +328,13 @@ object LayoutPipelineDirector {
 
         val reports = listOf(
             StageReport(PipelineStage.CHAPTER, chapterVerdict, ASSIGNED_CHAPTER),
-            StageReport(PipelineStage.PARAGRAPH, paragraphVerdict, ASSIGNED_PARAGRAPH),
+            StageReport(PipelineStage.PARAGRAPH, paragraphVerdict.outcome, ASSIGNED_PARAGRAPH),
             StageReport(PipelineStage.LINE, StageOutcome.Completed(0), ASSIGNED_LINE),
             StageReport(PipelineStage.PAGE, StageOutcome.Completed(0), ASSIGNED_PAGE),
             StageReport(PipelineStage.VISIBLE_WINDOW, StageOutcome.Completed(0), ASSIGNED_WINDOW),
         )
 
-        val display = resolveDisplay(chapterVerdict, paragraphVerdict, input.chapters.size)
+        val display = resolveDisplay(chapterVerdict, paragraphVerdict.outcome, input.chapters.size)
         return PipelineOutcome(reports, paragraphVerdict.conditions, display)
     }
 

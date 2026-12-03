@@ -255,7 +255,7 @@ interface SiegeReliefContract {
             if (allocation is GapAllocationIssue) {
                 return SiegeOutcome.Unviable(allocation.reason)
             }
-            val gap: GapAllocation = allocation
+            val gap: GapAllocation = allocation as GapAllocation
 
             // 持久力闸门：众寡悬殊直接弃围，不算日数区间。
             if (request.reliefStrength > request.siegeStrength * RELIEF_OVERWHELM_RATIO) {

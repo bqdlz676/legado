@@ -229,7 +229,7 @@ object ShelfBatchMachine {
             successIds.size != report.successes.size ->
                 return corrupt("成功清单含重复 id：${report.successes.groupBy { it }.filterValues { it.size > 1 }.keys}")
             failureIds.size != report.failures.size ->
-                return corrupt("失败清单含重复 id：${report.failures.map { it.id }.groupBy { it.id }.filterValues { it.size > 1 }.keys}")
+                return corrupt("失败清单含重复 id：${report.failures.groupBy { it }.filterValues { it.size > 1 }.keys}")
             successIds.intersect(failureIds).isNotEmpty() ->
                 return corrupt("同一 id 同时出现在成功与失败清单：${successIds.intersect(failureIds).sorted()}")
             covered != state.selectedIds ->

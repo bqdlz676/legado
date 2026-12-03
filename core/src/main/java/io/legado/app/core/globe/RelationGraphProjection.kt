@@ -354,7 +354,7 @@ data class ProjectedScreenNode(
     val clusterId: Int,
     /** 簇内成员数；独立节点恒为 1。 */
     val clusterSize: Int,
-    val label: ScreenLabel?,
+    val labelPlacement: ScreenLabel?,
 )
 
 /** 投影后的关系边；width 为分段后的屏幕线宽。 */

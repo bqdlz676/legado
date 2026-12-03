@@ -32,16 +32,16 @@ object IndentHierarchy {
     const val DEFAULT_FIRST_LINE_INDENT_CHARS: Int = 2
 
     /** 引文每层默认左缩进字数：嵌套每深一级在左侧加这一档格数。 */
-    const val IndentHierarchy.DEFAULT_QUOTE_INDENT_CHARS: Int = 2
+    const val DEFAULT_QUOTE_INDENT_CHARS: Int = 2
 
     /** 嵌套引文层级默认上限：白话章回外层引语 + 内层回想 + 再内层转述三层已足覆盖常见套写，四层以上罕见。 */
-    const val IndentHierarchy.DEFAULT_MAX_QUOTE_LEVELS: Int = 3
+    const val DEFAULT_MAX_QUOTE_LEVELS: Int = 3
 
     /** 版心最小可排宽（字数）：缩进后剩余行宽低于此值判触底，逐级回退；再窄则交上层换字号 / 加版心宽。 */
-    const val IndentHierarchy.DEFAULT_MIN_USABLE_WIDTH_CHARS: Int = 4
+    const val DEFAULT_MIN_USABLE_WIDTH_CHARS: Int = 4
 
     /** 默认版心宽（字数）：仅作测试与样例基线用；真实版心宽由上层按页面度量注入。 */
-    const val IndentHierarchy.DEFAULT_CONTENT_WIDTH_CHARS: Int = 20
+    const val DEFAULT_CONTENT_WIDTH_CHARS: Int = 20
 
     /**
      * 对一组段落序列算缩进层级决策。校验顺序：序列空闸 → 规格闸（缩进字数 / 层级上限 / 版心宽 /

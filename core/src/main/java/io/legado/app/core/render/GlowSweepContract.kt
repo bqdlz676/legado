@@ -288,7 +288,7 @@ interface GlowSweepContract {
             val axisLength = axisLength(width, height, direction)
             val rawProgress = (t / durationMs).coerceIn(0.0, 1.0)
             val progress = applyEasing(easing, rawProgress)
-            val degraded = tier == CapabilityTier.LOW
+            val degraded = tier == FrostedGlassContract.CapabilityTier.LOW
 
             val bandPosition: Double
             val bandWidthRatio: Double
@@ -339,7 +339,7 @@ interface GlowSweepContract {
          */
         private fun glowStrength(
             trigger: TriggerType,
-            tier: CapabilityTier,
+            tier: FrostedGlassContract.CapabilityTier,
             rawProgress: Double,
             t: Double,
         ): Double {

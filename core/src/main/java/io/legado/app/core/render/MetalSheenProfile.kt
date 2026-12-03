@@ -9,6 +9,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import io.legado.app.core.render.MetalSheenProfileContract.MetalKind
 import io.legado.app.core.render.MetalSheenProfileContract.Vec3D
+import kotlin.math.pow
 
 /**
  * 铜镜鎏金表面反光口径契约（功能侧冻结项，规则收口在 core，纯 JVM 无绘制）。

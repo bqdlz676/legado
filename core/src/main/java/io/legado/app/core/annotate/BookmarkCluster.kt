@@ -237,7 +237,7 @@ object BookmarkCluster {
             return ClusterOutcome.InsufficientData("全部书签名称为空，名字相似维度无凭据")
         }
         val duplicateTimestamp = bookmarks.groupingBy { it.timestamp }.eachCount()
-            .entries.entries.firstOrNull { it.value > 1 }?.key
+            .entries.firstOrNull { it.value > 1 }?.key
         if (duplicateTimestamp != null) {
             return ClusterOutcome.InsufficientData(
                 "时间戳 $duplicateTimestamp 重复，同刻书签无法按时间邻近定序",

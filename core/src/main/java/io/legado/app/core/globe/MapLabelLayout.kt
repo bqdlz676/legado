@@ -29,13 +29,13 @@ import kotlin.math.floor
 object MapLabelLayout {
 
     /** 默认候选位之间的最小留白（px）；与 [RelationForceLayout] 标签留白量级对齐。 */
-    const val MapLabelLayout.DEFAULT_GAP_PX: Double = 6.0
+    const val DEFAULT_GAP_PX: Double = 6.0
 
     /** 默认抽稀网格边长（px）；同一格内只留优先级最高的一条注记。 */
-    const val MapLabelLayout.DEFAULT_GRID_PX: Double = 100.0
+    const val DEFAULT_GRID_PX: Double = 100.0
 
     /** 默认单帧注记上限；≤0 入口拒入，不在内核静默截断。 */
-    const val MapLabelLayout.DEFAULT_MAX_LABELS: Int = 200
+    const val DEFAULT_MAX_LABELS: Int = 200
 
     /** 省略号字形：缩短名仍避让不开时，首尾字之间嵌入此符。 */
     const val ELLIPSIS: String = "…"

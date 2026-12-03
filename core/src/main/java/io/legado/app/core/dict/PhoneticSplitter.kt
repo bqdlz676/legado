@@ -97,7 +97,7 @@ object PhoneticSplitter {
             return reject(
                 kind = PhoneticOffense.Kind.CONSECUTIVE_DELIMITERS,
                 fragment = inner,
-                reason = "相邻分隔符「${consecutive.first()}」「${consecutive.second()}」之间无音节",
+                reason = "相邻分隔符「${consecutive.first}」「${consecutive.second}」之间无音节",
             )
         }
 

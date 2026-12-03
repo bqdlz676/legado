@@ -382,10 +382,10 @@ object ImportChunkPlanner {
             val end = minOf(start + newSize, total)
             val firstOld = Math.floorDiv(start, oldSize)
             val lastOld = Math.floorDiv(end - 1, oldSize)
-            if ((firstOld..lastOld).all { it in oldCompleted }) {
+            if ((firstOld..lastOld).all { oldCompleted.contains(it) }) {
                 mappedCompleted += index
             }
-            val inherited = (firstOld..lastOld).mapNotNull { oldFailed[it] }.maxOrNull()
+            val inherited = (firstOld..lastOld).mapNotNull<Int, Int> { oldFailed[it] }.maxOrNull()
             if (inherited != null) {
                 mappedFailed[index] = inherited
             }
