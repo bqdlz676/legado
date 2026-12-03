@@ -35,7 +35,6 @@ android {
         unitTests.all { testTask ->
             testTask.testLogging {
                 exceptionFormat = "full"
-                showStacktrace = true
                 showStandardStreams = false
             }
         }
