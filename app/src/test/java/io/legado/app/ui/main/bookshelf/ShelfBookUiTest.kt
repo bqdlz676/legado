@@ -89,6 +89,14 @@ class ShelfBookUiTest {
     }
 
     @Test
+    fun `卡片微光档优先级 点击压悬浮 悬浮压默认`() {
+        assertEquals(ShelfCardGlow.PRESSED, shelfCardGlow(pressed = true, hovered = true))
+        assertEquals(ShelfCardGlow.PRESSED, shelfCardGlow(pressed = true, hovered = false))
+        assertEquals(ShelfCardGlow.HOVERED, shelfCardGlow(pressed = false, hovered = true))
+        assertEquals(ShelfCardGlow.DEFAULT, shelfCardGlow(pressed = false, hovered = false))
+    }
+
+    @Test
     fun `状态机七态齐备，不允许空白态`() {
         val states = ShelfState.entries.map { it.name }.toSet()
         assertTrue(states.containsAll(listOf(

@@ -2,6 +2,7 @@ package io.legado.app.ui.main.bookshelf
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -913,7 +914,12 @@ private fun ShelfInkButton(
         enabled = enabled,
         loading = loading,
     )
-    val pressed = gesture.interaction.pressed
+    // 朱砂泛色透明度走契约单源：悬浮 8% / 按压 16%，不可交互态回落 0（切片-04:6、InkInteraction.accentOverlayAlpha）
+    val overlayAlpha by animateFloatAsState(
+        targetValue = gesture.interaction.accentOverlayAlpha,
+        animationSpec = tween(ShelfTokens.MICRO_MS.toInt()),
+        label = "shelf-btn-overlay",
+    )
     val bg = when {
         !eventsAllowed -> ShelfTokens.bgSurface
         accent -> ShelfTokens.textAccent
@@ -941,12 +947,12 @@ private fun ShelfInkButton(
                 fontFamily = ShelfTokens.serifBody,
             ),
         )
-        if (pressed) {
+        if (overlayAlpha > 0f) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(ShelfTokens.textPrimary.copy(alpha = ShelfTokens.PRESS_ALPHA)),
+                    .background(ShelfTokens.textAccent.copy(alpha = overlayAlpha)),
             )
         }
     }

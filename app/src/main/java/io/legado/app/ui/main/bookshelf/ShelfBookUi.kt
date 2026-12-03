@@ -47,6 +47,19 @@ enum class ShelfState {
     OFFLINE,
 }
 
+/**
+ * 卡片微光档位（切片-03:90 与切片-04:186 Card 状态覆盖）：
+ * 默认暖金微光 / 悬浮暖金增强 / 点击朱砂阴影；删除碎墨由卡片 shattering 态单独接管，不进本档。
+ */
+enum class ShelfCardGlow { DEFAULT, HOVERED, PRESSED }
+
+/** 手势快照 → 微光档；优先级 点击 > 悬浮 > 默认，纯 JVM 可断言。 */
+fun shelfCardGlow(pressed: Boolean, hovered: Boolean): ShelfCardGlow = when {
+    pressed -> ShelfCardGlow.PRESSED
+    hovered -> ShelfCardGlow.HOVERED
+    else -> ShelfCardGlow.DEFAULT
+}
+
 /** 进度 / 文案 / 新书标记的纯 JVM 换算，便于单测与 bench 复用。 */
 object ShelfBookMath {
 

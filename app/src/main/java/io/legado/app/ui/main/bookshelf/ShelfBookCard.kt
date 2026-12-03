@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -80,6 +81,8 @@ fun ShelfBookCard(
 
     // —— 按下墨触：朱砂 0→8%，120ms 回落（不用 Material ripple）——
     var pressed by remember { mutableStateOf(false) }
+    // —— 悬停（桌面 / 触控悬停）：暖金阴影增强；离开复位，不进第二套手势闸 ——
+    var hovered by remember { mutableStateOf(false) }
     val pressAlpha by animateFloatAsState(
         targetValue = if (pressed) ShelfTokens.PRESS_ALPHA else 0f,
         animationSpec = tween(ShelfTokens.MICRO_MS.toInt()),
@@ -140,8 +143,11 @@ fun ShelfBookCard(
     val density = LocalDensity.current
     val revealDy = with(density) { 26.dp.toPx() }
     val glowPad = with(density) { ShelfParams.SHADOW_BLUR_DP.toFloat().dp.toPx() }
-    // 按下微光由暖金转为朱砂（切片-10：阴影从暖金变为朱砂）
-    val glowColor = if (pressed) ShelfTokens.textAccent else ShelfTokens.colorGlow
+    // 微光档：点击朱砂 / 悬浮暖金增强 / 默认暖金（切片-03:90、切片-04:186 Card 状态覆盖）
+    val glow = shelfCardGlow(pressed, hovered)
+    val glowColor = if (glow == ShelfCardGlow.PRESSED) ShelfTokens.textAccent else ShelfTokens.colorGlow
+    val hoverExpandPx = with(density) { ShelfTokens.HOVER_GLOW_EXPAND_DP.dp.toPx() }
+    val glowAlphaBoost = if (glow == ShelfCardGlow.HOVERED) ShelfTokens.HOVER_GLOW_ALPHA_BOOST else 1f
     val cardShape = RoundedCornerShape(ShelfTokens.CARD_RADIUS_DP.dp)
 
     Box(
@@ -172,7 +178,9 @@ fun ShelfBookCard(
                         ),
                     )
                     repeat(3) { layer ->
-                        val expand = glowPad * (1f + layer * 0.5f)
+                        val expand = glowPad * (1f + layer * 0.5f) +
+                            if (glow == ShelfCardGlow.HOVERED) hoverExpandPx else 0f
+                        val layerAlpha = (0.34f - layer * 0.1f) * glowAlphaBoost
                         drawRoundRect(
                             color = glowColor,
                             topLeft = Offset(-expand, -expand + ShelfTokens.GLOW_OVERFLOW_DP.dp.toPx()),
@@ -183,7 +191,7 @@ fun ShelfBookCard(
                             cornerRadius = androidx.compose.ui.geometry.CornerRadius(
                                 ShelfTokens.CARD_RADIUS_DP.dp.toPx() + inset,
                             ),
-                            alpha = 0.34f - layer * 0.1f,
+                            alpha = layerAlpha.coerceIn(0f, 1f),
                         )
                     }
                 },
@@ -227,6 +235,19 @@ fun ShelfBookCard(
                             },
                             onDragCancel = { dragX = 0f },
                         )
+                    }
+                    .pointerInput(book.id) {
+                        // 悬停进出只改 hovered 位；点击 / 拖拽仍由上面两个手势块裁决，不另立事件闸。
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                when (event.type) {
+                                    PointerEventType.Enter -> hovered = true
+                                    PointerEventType.Exit -> hovered = false
+                                    else -> Unit
+                                }
+                            }
+                        }
                     },
             ) {
                 ShelfCardContent(book = book, modifier = Modifier.fillMaxSize())
