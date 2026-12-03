@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import sys
@@ -42,6 +43,10 @@ PARALLEL_DIR = os.path.join(READING_DIR, "parallel")
 NOTES_DIR = os.path.join(READING_DIR, "notes")
 MUSIC_DIR = os.path.join(READING_DIR, "music")
 CATALOG_PATH = os.path.join(BOOKS_DIR, "_catalog.tsv")
+# 字典快照缓存（D-01c 登记；只读，不回写、不联网）。
+CACHE_DIR = os.path.join(REPO_ROOT, "data_scripts", "_cache", "dict-20261202")
+DUANZHU_DIR = os.path.join(CACHE_DIR, "shuowen-duanzhu", "Codes", "data")
+HDIC_DIR = os.path.join(CACHE_DIR, "pr-hdic")
 
 # 每对异本最多落多少段（源耗尽为止；超出则按行号等距抽样，保证确定性）。
 MAX_SEG_PER_PAIR = 200
@@ -219,6 +224,20 @@ def build_pair(pair: dict) -> tuple[list[dict], list[str]]:
 NOTES_TYPE_XUNGU = "训诂"
 NOTES_TYPE_MINGWU = "名物"
 NOTES_TYPE_DILI = "地理"
+NOTES_TYPE_YINZHU = "音注"
+NOTES_TYPE_YIWEN = "异文"
+NOTES_TYPE_TILI = "体例"
+# 注释层 type 合法值：五类训诂/名物/地理/音注/异文，外加体例（序跋凡例提炼条目）。
+NOTES_TYPES = {NOTES_TYPE_XUNGU, NOTES_TYPE_MINGWU, NOTES_TYPE_DILI,
+                NOTES_TYPE_YINZHU, NOTES_TYPE_YIWEN, NOTES_TYPE_TILI}
+
+# ---- 未解六类规范原因前缀（任务 E；新登记未解只取这六类，冒号后补定位细节）----
+UR_NO_MARK = "无注文标记"        # 底本白文/目录/题记，找不到注文标记
+UR_ANCHOR_FAIL = "被注句定位失败"  # 注文可见，但被注句区间无法唯一切出
+UR_CROSS_PARA = "注文跨段"      # 注文夹句下/与经文连排，跨段无干净边界
+UR_MISSING_PAGE = "版本缺页"     # 底本缺页/□□ 残泐，锚点行不完整
+UR_ANCHOR_MISSING = "锚缺失"     # 有注文片段但回源锚点（行号/字头）缺失
+UR_AMBIG = "同名书歧义"         # 同书多名/多版本，归属消歧失败
 
 ERYA_SECTION_TYPE = {
     "释诂": NOTES_TYPE_XUNGU, "释言": NOTES_TYPE_XUNGU, "释训": NOTES_TYPE_XUNGU,
@@ -433,6 +452,712 @@ def notes_leishu() -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
+# 二轮注疏层：字典快照缓存抽取（说文段注 / HDIC 古字书）
+# ---------------------------------------------------------------------------
+
+def _read_cache_tsv(relpath: str) -> list[tuple[int, list[str]]]:
+    """读缓存 TSV，返回 (1-based 物理行号, 列 cells)；跳过注释行与表头。"""
+    path = os.path.join(HDIC_DIR, relpath)
+    out: list[tuple[int, list[str]]] = []
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8", errors="ignore") as fh:
+        for lineno, raw in enumerate(fh, start=1):
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            cells = line.split("\t")
+            if cells[0] in ("TBID", "KRID_no"):
+                continue
+            out.append((lineno, cells))
+    return out
+
+
+def notes_duanzhu() -> tuple[list[dict], list[dict]]:
+    """《說文解字注》一字一 JSON：训诂取释义，音注取反切，异文取篆文异体。
+
+    锚点 book 写 ``cache:<相对 json 路径>``，line 取 JSON 字目 id；自检回源时
+    直接读该 JSON 原文，gloss 必须是 JSON 原文逐字子串。
+    """
+    out: list[dict] = []
+    unresolved: list[dict] = []
+    if not os.path.isdir(DUANZHU_DIR):
+        return out, unresolved
+    for fname in sorted(os.listdir(DUANZHU_DIR)):
+        if not fname.endswith(".json"):
+            continue
+        path = os.path.join(DUANZHU_DIR, fname)
+        try:
+            with open(path, encoding="utf-8", errors="ignore") as fh:
+                d = json.load(fh)
+        except (ValueError, OSError):
+            continue
+        wid = str(d.get("id", "")).strip()
+        head = str(d.get("wordhead", "")).strip()
+        # 释义内混入制表符/换行时只取首段，保证 gloss 仍是 JSON 原文连续子串。
+        expl = re.split(r"[\t\n]", str(d.get("explanation", "")))[0].strip()
+        pron = str(d.get("pronunciation", "")).strip()
+        radical = str(d.get("radical", "")).strip()
+        seal = str(d.get("seal_character", "")).strip()
+        anchor_book = "cache:shuowen-duanzhu/Codes/data/" + fname
+        if not head:
+            continue
+        if expl:
+            out.append({
+                "chapter": radical, "lemma": head, "gloss": expl[:GLOSS_MAX],
+                "type": NOTES_TYPE_XUNGU, "book": anchor_book,
+                "line": int(wid) if wid.isdigit() else 0, "confidence": "high",
+            })
+        # 音注：反切/切韵目；缺上下字的登记未解，不硬凑。
+        if pron and re.search(r"[切反]$", pron):
+            out.append({
+                "chapter": radical, "lemma": head, "gloss": pron[:GLOSS_MAX],
+                "type": NOTES_TYPE_YINZHU, "book": anchor_book,
+                "line": int(wid) if wid.isdigit() else 0, "confidence": "medium",
+            })
+        elif not pron:
+            unresolved.append({
+                "book": anchor_book, "anchor": wid, "lemma": head,
+                "reason": "反切缺上下字：字目无反切/直音字段", "stage": "音注抽取",
+            })
+        # 异文：篆文/古文异体与字头不同者收录。
+        if seal and seal != head:
+            out.append({
+                "chapter": radical, "lemma": head, "gloss": seal[:GLOSS_MAX],
+                "type": NOTES_TYPE_YIWEN, "book": anchor_book,
+                "line": int(wid) if wid.isdigit() else 0, "confidence": "low",
+            })
+    return out, unresolved
+
+
+def notes_hdic_ktb() -> list[dict]:
+    """篆隸萬象名義（KTB）：反切入音注，训释入训诂，古文/异文入异文。"""
+    out: list[dict] = []
+    fanqie_re = re.compile(r"^[一-龥]{1,2}(?:反|切)")
+    guwen_re = re.compile(r"〔([^〕]{1,8})〕")
+    for lineno, cells in _read_cache_tsv("KTB.tsv"):
+        if len(cells) < 7:
+            continue
+        entry, etype, ediff, defn, remarks = cells[3], cells[4], cells[5], cells[6], (cells[9] if len(cells) > 9 else "")
+        radical = cells[2]
+        if not entry or not defn:
+            continue
+        # 音注：句首反切。
+        mf = fanqie_re.match(defn)
+        if mf:
+            out.append({
+                "chapter": radical, "lemma": entry, "gloss": mf.group(0),
+                "type": NOTES_TYPE_YINZHU, "book": "cache:pr-hdic/KTB.tsv",
+                "line": lineno, "confidence": "medium",
+            })
+        # 训诂：去掉句首反切与古文括注后的训释片段；纯古文条目不混进训诂。
+        gloss = fanqie_re.sub("", defn, count=1).strip("。，、 ")
+        gloss = guwen_re.sub("", gloss).strip("。，、 ")
+        # 拼接片段必须仍是原行逐字连续子串；括号打断处不得把前后文并成一条 gloss。
+        if (len(gloss) >= 2 and not re.search(r"古文", gloss)
+                and gloss in defn):
+            out.append({
+                "chapter": radical, "lemma": entry, "gloss": gloss[:GLOSS_MAX],
+                "type": NOTES_TYPE_XUNGU, "book": "cache:pr-hdic/KTB.tsv",
+                "line": lineno, "confidence": "medium",
+            })
+        # 异文：定义内古文括注、Entry_diff、校勘记「原作某」。
+        for mg in guwen_re.finditer(defn):
+            out.append({
+                "chapter": radical, "lemma": entry, "gloss": mg.group(1)[:GLOSS_MAX],
+                "type": NOTES_TYPE_YIWEN, "book": "cache:pr-hdic/KTB.tsv",
+                "line": lineno, "confidence": "low",
+            })
+        if ediff.strip():
+            out.append({
+                "chapter": radical, "lemma": entry, "gloss": ediff.strip()[:GLOSS_MAX],
+                "type": NOTES_TYPE_YIWEN, "book": "cache:pr-hdic/KTB.tsv",
+                "line": lineno, "confidence": "low",
+            })
+        mo = re.search(r"(原作|本作|讹作)([一-龥])", remarks)
+        if mo:
+            out.append({
+                "chapter": radical, "lemma": entry, "gloss": mo.group(0)[:GLOSS_MAX],
+                "type": NOTES_TYPE_YIWEN, "book": "cache:pr-hdic/KTB.tsv",
+                "line": lineno, "confidence": "low",
+            })
+    return out
+
+
+def notes_hdic_krm() -> list[dict]:
+    """類聚名義抄（KRM 定义表）：音注类入音注，和训/義注/字体注入训诂。"""
+    out: list[dict] = []
+    XUNGU_NAMES = {"和訓", "和訓声点有", "義注", "字体注"}
+    for lineno, cells in _read_cache_tsv("KRM_definitions.tsv"):
+        if len(cells) < 6:
+            continue
+        entry, defn, def_name = cells[2], cells[3], cells[5]
+        if not entry or not defn:
+            continue
+        if def_name.startswith("音注"):
+            ntype = NOTES_TYPE_YINZHU
+        elif def_name in XUNGU_NAMES:
+            ntype = NOTES_TYPE_XUNGU
+        else:
+            continue
+        out.append({
+            "chapter": "類聚名義抄", "lemma": entry, "gloss": defn[:GLOSS_MAX],
+            "type": ntype, "book": "cache:pr-hdic/KRM_definitions.tsv",
+            "line": lineno, "confidence": "low",
+        })
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 二轮注疏层：books/ 注疏本抽取
+# ---------------------------------------------------------------------------
+
+# 章节追踪：卷次/章次/论语篇名三种题署行（卷前可带 ●· 等圈点符）。
+_BOOK_CHAPTER_RES = [
+    re.compile(r"^\s*[●·]?卷[一二三四五六七八九十百0-9]+[^\s　]{0,14}"),
+    re.compile(r"^\s*[一二三四五六七八九十]+章"),
+    re.compile(r"^[学为政里公冶长雍也述而泰伯子罕乡党先进颜渊子路宪问卫灵季氏阳货微子子张]+第[一二三四五六七八九十]+$"),
+    re.compile(r"^\s*〈[^〉]+〉第[一二三四五六七八九十]+"),
+    re.compile(r"^\s*◎[^\s　]{2,16}"),
+]
+# 反切（直戀反 / 疾亮切）、直音（音洛）、叶韵（叶音某）、声调注（去声）。
+_YINZHU_RES = [
+    (re.compile(r"[一-龥]{1,2}反"), NOTES_TYPE_YINZHU),
+    (re.compile(r"音[一-龥]"), NOTES_TYPE_YINZHU),
+    (re.compile(r"叶音?[一-龥]"), NOTES_TYPE_YINZHU),
+    (re.compile(r"去声|上声|平声|入声"), NOTES_TYPE_YINZHU),
+]
+# 异文：一本作某 / 或作 / 亦作 / 原作 / 讹作 / 本作。
+_YIWEN_RE = re.compile(r"(一本作|或作|亦作|原作|讹作|本作)[一-龥]")
+# 括号注文：〔…〕或【…】。
+_BRACKET_RE = {"〔": "〕", "【": "】"}
+
+# 三轮新增注本专用正则：独立于既有 _YINZHU_RES / _YIWEN_RE，避免改动 nt018–033
+# 的抽取结果（既有编号已被索引引用，产物字节必须保持不变）。
+# 直音（直追）补入音注；异文补石本/薛本/郑本/通作等校勘语。
+_YINZHU_RES_V2 = _YINZHU_RES + [
+    # 直音（直追）：排除「直学士/大夫」等职官名误命中。
+    (re.compile(r"直(?!学士|大夫|舍人|阁学)[一-龥]{1,2}"), NOTES_TYPE_YINZHU),
+]
+# 卷前提要 / 四库校官题记行：整行不挖注，避免把馆臣按语当集注。
+_FRONT_MATTER_RE = re.compile(
+    r"谨案|总纂|总校|纪昀|陆锡熊|孙士毅|费墀|四库全书|御制读|提要")
+# 括注内出现训释标记才按注文处理；纯篇名/人名目录括注不收训诂。
+_NOTE_PARTICLE_RE = re.compile(r"也|曰|反|音|注|云|谓|言|者|如|犹|貌|焉|矣|哉|此")
+_YIWEN_RE_V2 = re.compile(
+    r"(一本作|或作|亦作|原作|讹作|本作|石本|薛本|郑本|通作)[一-龥□]")
+# 提要 / 校官 / 目录类括注不是注文，整段跳过，不硬造词目。
+_BRACKET_SKIP_RE = re.compile(
+    r"谨案|总纂|总校|纪昀|陆锡熊|孙士毅|费墀|四库|目録|目录|御制|提要")
+
+
+def _preceding_lemma(text: str, pos: int) -> str:
+    """取匹配位置之前最近的 1–2 个汉字作词目（词目必须回得出现在本行）。"""
+    head = re.findall(r"[一-龥]", text[:pos])
+    return head[-1] if head else ""
+
+
+def _clause_items(annotation: str, raw: str, chapter: str, book: str,
+                  line: int, confidence: str) -> list[dict]:
+    """注文块内按句切分，抽 `X，Y` 式训诂条目；lemma/gloss 均须回得出现在本行。"""
+    items: list[dict] = []
+    # 词目限 1–2 个汉字，避免把疏文句首的代词/数词前缀误当词目。
+    clause_re = re.compile(r"^\s*([一-龥]{1,2})[，,](.+)")
+    for clause in re.split(r"[。；;]", annotation):
+        cm = clause_re.match(clause)
+        if not cm:
+            continue
+        lemma, gloss = cm.group(1).strip(), cm.group(2).strip()[:GLOSS_MAX]
+        # 句末虚词前缀（者/也/之/乎/又/其…）不是被释词，剔除噪声条目。
+        if lemma and lemma[-1] in "者也之乎矣焉而又其此彼乃则":
+            continue
+        if not lemma or len(gloss) < 3 or lemma not in raw or gloss not in raw:
+            continue
+        items.append({
+            "chapter": chapter, "lemma": lemma, "gloss": gloss,
+            "type": NOTES_TYPE_XUNGU, "book": book, "line": line,
+            "confidence": confidence,
+        })
+    return items
+
+
+def _mine_inline(raw: str, chapter: str, book: str, line: int,
+                 yin_res=_YINZHU_RES, yiwen_re=_YIWEN_RE) -> list[dict]:
+    """经注捆段行内挖音注与异文（章节级锚定 + 词条级命中）。
+
+    正则列表可替换：既有注本沿用旧正则（产物字节不变），三轮新注本走 V2。
+    """
+    items: list[dict] = []
+    seen: set[tuple[str, str, str]] = set()
+
+    def push(ntype: str, lemma: str, gloss: str) -> None:
+        if not lemma or not gloss or lemma not in raw or gloss not in raw:
+            return
+        key = (ntype, lemma, gloss)
+        if key in seen:
+            return
+        seen.add(key)
+        items.append({
+            "chapter": chapter, "lemma": lemma, "gloss": gloss,
+            "type": ntype, "book": book, "line": line, "confidence": "medium",
+        })
+
+    for regex, ntype in yin_res:
+        for m in regex.finditer(raw):
+            push(ntype, _preceding_lemma(raw, m.start()), m.group(0))
+    for m in yiwen_re.finditer(raw):
+        push(NOTES_TYPE_YIWEN, _preceding_lemma(raw, m.start()), m.group(0))
+    return items
+
+
+def _bracket_note_items(annotation: str, raw: str, bracket_start: int,
+                        chapter: str, book: str, line: int) -> list[dict]:
+    """三轮括注本：【…】/〔…〕内为注文。
+
+    - 音注 / 异文按 V2 正则命中；训诂先抽 `X，Y` 逗号子句，再取整段括注；
+    - lemma 锚定括注前最近汉字，gloss 必须是本行逐字连续子串，不补字不改字；
+    - 提要、校官、目录类括注整段丢弃。
+    """
+    items: list[dict] = []
+    seen: set[tuple[str, str, str]] = set()
+    ann = annotation.strip()
+    if len(ann) < 2 or _BRACKET_SKIP_RE.search(ann):
+        return items
+
+    def push(ntype: str, lemma: str, gloss: str, pos: int) -> None:
+        if not gloss or gloss not in raw:
+            return
+        if not lemma:
+            lemma = _preceding_lemma(raw, pos)
+        if not lemma or lemma not in raw:
+            return
+        key = (ntype, lemma, gloss)
+        if key in seen:
+            return
+        seen.add(key)
+        items.append({
+            "chapter": chapter, "lemma": lemma, "gloss": gloss[:GLOSS_MAX],
+            "type": ntype, "book": book, "line": line, "confidence": "medium",
+        })
+
+    for regex, ntype in _YINZHU_RES_V2:
+        for m in regex.finditer(ann):
+            pos = bracket_start + m.start()
+            push(ntype, _preceding_lemma(raw, pos), m.group(0), pos)
+    for m in _YIWEN_RE_V2.finditer(ann):
+        pos = bracket_start + m.start()
+        push(NOTES_TYPE_YIWEN, _preceding_lemma(raw, pos), m.group(0), pos)
+    # 逗号子句训诂（沿用既有 `X，Y` 口径）。
+    items.extend(_clause_items(ann, raw, chapter, book, line, "medium"))
+    # 无逗号整段括注：注文本身即训释片段，lemma 锚定括注前字。
+    # 纯篇名/人名目录括注（无训释标记且短）不收，避免目录噪声。
+    if len(ann) >= 3 and (_NOTE_PARTICLE_RE.search(ann) or len(ann) >= 12):
+        push(NOTES_TYPE_XUNGU, _preceding_lemma(raw, bracket_start),
+             ann, bracket_start)
+    return items
+
+
+# 注疏本配置：marker=标记后疏文；bracket=括号内注文；inline=捆段行内挖音注/异文。
+BOOK_NOTE_CONFIGS = [
+    {"book": "唐律疏议.txt", "mode": "marker", "markers": ("【疏】",),
+     "system": "唐律疏议疏义"},
+    {"book": "鬼谷子注.txt", "mode": "bracket", "brackets": ("〔", "〕"),
+     "system": "鬼谷子陶弘景注"},
+    {"book": "毛诗正义.txt", "mode": "marker", "markers": ("[疏]",),
+     "system": "毛诗正义疏"},
+    {"book": "孟子集注.txt", "mode": "inline", "system": "孟子集注章句"},
+    {"book": "论语集注.txt", "mode": "inline", "system": "论语集注章句"},
+    {"book": "老子道德经王弼注.txt", "mode": "inline", "system": "老子王弼注"},
+]
+
+# 三轮新增注本：编号从 nt034 起顺延，不重排既有 nt001–033。
+# bracket2：【…】括注内为注文（颜注/裴注/高注/旧注/集传/林解/章樵注）；
+# inline2：注文与经文捆段，仅按 V2 正则挖音注与异文，章节级锚定 + 词条级命中。
+NEW_BOOK_NOTE_CONFIGS = [
+    {"book": "汉书.txt", "mode": "bracket2", "brackets": ("【", "】"),
+     "system": "汉书颜注臣瓒等注"},
+    {"book": "三国志.txt", "mode": "bracket2", "brackets": ("【", "】"),
+     "system": "三国志裴松之注"},
+    {"book": "吕氏春秋.txt", "mode": "bracket2", "brackets": ("【", "】"),
+     "system": "吕氏春秋高诱注"},
+    {"book": "管子.txt", "mode": "bracket2", "brackets": ("【", "】"),
+     "system": "管子旧注"},
+    {"book": "韩非子（法家）.txt", "mode": "bracket2", "brackets": ("【", "】"),
+     "system": "韩非子旧注"},
+    {"book": "书经集传.txt", "mode": "bracket2", "brackets": ("【", "】"),
+     "system": "书经蔡沈集传"},
+    {"book": "淮南鸿烈解.txt", "mode": "bracket2", "brackets": ("【", "】"),
+     "system": "淮南子高诱注"},
+    {"book": "考工记解.txt", "mode": "bracket2", "brackets": ("【", "】"),
+     "system": "考工记林希逸解"},
+    {"book": "古文苑.txt", "mode": "bracket2", "brackets": ("【", "】"),
+     "system": "古文苑章樵注"},
+    {"book": "后汉书.txt", "mode": "inline2", "system": "后汉书李贤注"},
+    {"book": "文选昭明文选.txt", "mode": "inline2", "system": "文选李善注"},
+    {"book": "文选.txt", "mode": "inline2", "system": "文选音注"},
+]
+
+# 四轮扩注新注本：编号顺延 nt046+，既有 nt001–045 不重排。
+# marker2：疏议/答问标记后疏文；bracket3：方言郭璞注括注（案语/引文剔除）。
+NEW2_BOOK_NOTE_CONFIGS = [
+    {"book": "宋建隆详定刑统 宋刑统.txt", "mode": "marker2",
+     "markers": ("【疏议曰】", "【议曰】", "【答曰】", "【疏】"),
+     "system": "宋刑统疏议答问"},
+    {"book": "方言.txt", "mode": "bracket3", "brackets": ("【", "】"),
+     "system": "方言郭璞注"},
+]
+
+# 经文注文捆段、暂不入注释层的注疏本：逐条登记未解台账，注明断在哪一步。
+DEFERRED_COMMENTARY_BOOKS: list[tuple[str, str]] = [
+    ("论语集释.txt", "注文不可分离：集释按段附于经文之下，段落切分不可比"),
+    ("四书章句集注.txt", "注文不可分离：章句序说与集注捆段，无干净配对边界"),
+    ("大学章句集注.txt", "注文不可分离：序说与章句捆段"),
+    ("中庸章句集注.txt", "注文不可分离：序说与章句捆段"),
+    ("诗集传.txt", "注文不可分离：苏氏传文与经文连排"),
+    ("左传杜林合注.txt", "注文不可分离：杜注林疏夹注于经文之下"),
+    ("楚辞补注.txt", "注文不可分离：王逸章句与洪兴祖补注连排"),
+    ("文心雕龙辑注.txt", "注文不可分离：黄叔琳注夹句之下"),
+    ("文选注.txt", "注文不可分离：李善注夹句之下"),
+    ("六臣注文选.txt", "注文不可分离：六臣注夹句之下"),
+    ("文选详注.txt", "注文不可分离：详注夹句之下"),
+    ("公孙龙子注.txt", "注文不可分离：陈氏注与辩文捆段"),
+    ("大明律集解附例.txt", "注文不可分离：集解附例夹于律文"),
+    ("孙子集注.txt", "注文不可分离：诸家注附于篇次之后"),
+    ("庄子集释.txt", "注文不可分离：郭注、成疏、释文连排"),
+    ("墨子城守各篇简注.txt", "注文不可分离：简注与经文连排"),
+    ("管子补注.txt", "注文不可分离：补注夹句下，括号注无独立训诂句读边界"),
+    ("石柱记笺释.txt", "注文不可分离：笺释夹于记文"),
+    ("西游记百回详注.txt", "注文不可分离：详注夹于回目之下"),
+    # 三轮扩注判不过的候选：白文无注 / 本地未收注本 / 圈评不可分离。
+    ("周易（王弼注）", "注本无注文：本地未收周易及王弼注底本"),
+    ("尚书.txt", "注本无注文：白文底本，未收孔安国传"),
+    ("周礼.txt", "注本无注文：白文底本，未收郑玄注"),
+    ("仪礼.txt", "注本无注文：白文底本，未收郑玄注"),
+    ("礼记.txt", "注本无注文：白文底本，未收郑玄注"),
+    ("春秋左传.txt", "注本无注文：经传白文，未收杜预注"),
+    ("公羊传（何休注）", "注本无注文：本地未收公羊传及何休注底本"),
+    ("谷梁传（范宁注）", "注本无注文：本地未收谷梁传及范宁注底本"),
+    ("孝经（注本）", "注本无注文：本地未收孝经及注本底本"),
+    ("孟子.txt", "注本无注文：白文底本，未收赵岐注"),
+    ("诗经.txt", "注本无注文：白文底本，毛传郑笺已由 nt002/nt020 覆盖"),
+    ("史记.txt", "注本无注文：白文底本，未收集解/索隐/正义三家注"),
+    ("水经注（郦道元注）", "注本无注文：本地未收水经注及郦注底本"),
+    ("资治通鉴.txt", "注本无注文：白文底本，未收胡三省注（臣光曰为论赞非注）"),
+    ("续资治通鉴.txt", "注本无注文：白文底本，无注"),
+    ("续资治通鉴长编.txt", "注本无注文：白文底本，无注"),
+    ("老子河上公章句", "注本无注文：本地未收河上公章句底本（王弼注已 nt023）"),
+    ("庄子郭象注", "注本无注文：本地未收庄子郭象注单注本（庄子集释已登记不可分离）"),
+    ("荀子.txt", "注本无注文：白文底本，未收杨倞注"),
+    ("淮南子.txt", "注本无注文：白文底本，未收高诱注（高注本见淮南鸿烈解）"),
+    ("墨子.txt", "注本无注文：白文底本，无注"),
+    ("墨子闲诂.txt", "注本无注文：白文底本，未收孙诒让闲诂注文"),
+    ("韩非子（诸子）.txt", "注本无注文：白文底本，未收旧注（注本见韩非子（法家）.txt）"),
+    ("楚辞王逸注", "注本无注文：本地未收王逸章句单注本（楚辞补注已登记连排不可分离）"),
+    ("陶渊明集注", "注本无注文：本地未收陶渊明集及注本底本"),
+    ("文选补遗.txt", "注文不可分离：圈评夹句之下，评语非训诂条目"),
+]
+
+# 四轮扩注新判未解：reason 取六类规范前缀，detail 写清切不准在哪一步。
+# 仅登记本轮实读底本核过的书；未核过的白文/捆段不凭空入台账。
+DEFERRED_ROUND4: list[tuple[str, str, str]] = [
+    # 注文跨段：注/校/评与正文连排，无干净配对边界。
+    ("文心雕龙义证.txt", UR_CROSS_PARA, "〔一〕编号注与释文分行夹排，被注句与注文跨段配对不出"),
+    ("文心雕龙集校.txt", UR_CROSS_PARA, "集校按段附于正文之下，校语与经文连排不可切分"),
+    ("论衡校释.txt", UR_CROSS_PARA, "刘盼遂集解与正文连排，案语夹句下无独立边界"),
+    ("华阳国志.txt", UR_CROSS_PARA, "正文引《洛书》等典籍，引文与注文混排，被注句区间无法唯一定位"),
+    ("长短经.txt", UR_CROSS_PARA, "御题提要、章评与正文捆段，评语非可分离训诂条目"),
+    ("鹖冠子.txt", UR_CROSS_PARA, "御制题跋、韩愈读后评与正文捆段，注文夹句下"),
+    ("太平寰宇记.txt", UR_CROSS_PARA, "地理志注夹于地名条目之下，条目与注文跨段"),
+    ("农政全书.txt", UR_CROSS_PARA, "农书夹注与正文连排，注文跨段无干净边界"),
+    ("证类本草.txt", UR_CROSS_PARA, "本草注文夹于药名条目下，注与条文连排"),
+    ("本草品汇精要.txt", UR_CROSS_PARA, "精要注夹于药目条目下，条目与注文跨段"),
+    ("脂砚斋全评石头记.txt", UR_CROSS_PARA, "脂评夹句之下，评语与回目正文捆段不可分离"),
+    # 被注句定位失败：圈评/考异/批点，被注句切不出唯一区间。
+    ("文心雕龙张立斋考异.txt", UR_ANCHOR_FAIL, "考异按字校勘，异文所系被注句无法唯一切出"),
+    ("金圣叹批评本水浒传.txt", UR_ANCHOR_FAIL, "金圣叹圈评为文学批评，非训诂条目，被注句定位失败"),
+    # 无注文标记：白文底本，本地未收配套注本。
+    ("史记.txt", UR_NO_MARK, "白文底本，未收集解/索隐/正义三家注"),
+    ("荀子.txt", UR_NO_MARK, "白文底本，未收杨倞注"),
+    ("墨子.txt", UR_NO_MARK, "白文底本，无注文标记"),
+    ("墨子闲诂.txt", UR_NO_MARK, "白文底本，未收孙诒让闲诂注文"),
+    ("春秋繁露.txt", UR_NO_MARK, "白文底本，无注文标记"),
+    ("颜氏家训.txt", UR_NO_MARK, "四库提要后为白文正文，无注文标记"),
+    ("人物志.txt", UR_NO_MARK, "白文底本，无注文标记"),
+    ("唐开元占经.txt", UR_NO_MARK, "占文白文，无注文标记"),
+    ("营造法式.txt", UR_NO_MARK, "制式条文白文，无注文标记"),
+    ("农桑辑要.txt", UR_NO_MARK, "农书白文，无注文标记"),
+    ("本草图经.txt", UR_NO_MARK, "图经白文，无注文标记"),
+    ("宋史.txt", UR_NO_MARK, "正史白文，未收旧注"),
+    ("明史.txt", UR_NO_MARK, "正史白文，未收旧注"),
+    ("晋书.txt", UR_NO_MARK, "正史白文，未收旧注"),
+    ("旧唐书.txt", UR_NO_MARK, "正史白文，未收旧注"),
+    # 版本缺页：底本残泐 □□ 占位，锚点行不完整。
+    ("宋建隆详定刑统 宋刑统.txt", UR_MISSING_PAGE, "部分杖制条文 □□□□ 残泐，残段锚点行不完整，不挖注"),
+    # 同名书歧义：同书多名/多版本，归属消歧留待交叉核对。
+    ("韩非子（诸子）.txt", UR_AMBIG, "与韩非子（法家）.txt 同名异本，注本归属消歧未定"),
+    ("淮南子.txt", UR_AMBIG, "与淮南鸿烈解.txt 同名异本，白文本与高注本归属消歧未定"),
+]
+
+
+def notes_book_commentary(cfg: dict) -> list[dict]:
+    """按配置抽取一部注疏本；不可分离者只做章节锚定 + 词条命中，不逐段配对。"""
+    book = cfg["book"]
+    path = os.path.join(BOOKS_DIR, book)
+    if not os.path.exists(path):
+        return []
+    out: list[dict] = []
+    chapter = ""
+    with open(path, encoding="utf-8", errors="ignore") as fh:
+        for lineno, raw in enumerate(fh, start=1):
+            s = strip_ws(raw)
+            if not s:
+                continue
+            s_head = s.lstrip("〔《》〕〈〉 ")
+            if any(rx.match(s_head) for rx in _BOOK_CHAPTER_RES):
+                if cfg["mode"] in ("bracket2", "inline2"):
+                    chapter = re.sub(r"【[^】]*】", "", s)[:20].strip()
+                else:
+                    chapter = s[:20]
+                continue
+            # 卷前提要 / 馆臣题记行：整行不挖注（仅三轮新注本适用，不影响既有抽取）。
+            if cfg["mode"] in ("bracket2", "inline2") and _FRONT_MATTER_RE.search(s):
+                continue
+            if cfg["mode"] == "inline":
+                # 过短的题名/序跋行不挖音注异文，避免把题记里的「音义」等词误收。
+                if len(s) >= 8:
+                    out.extend(_mine_inline(raw, chapter, book, lineno))
+                continue
+            if cfg["mode"] == "marker":
+                for marker in cfg["markers"]:
+                    pos = raw.find(marker)
+                    if pos >= 0:
+                        annotation = raw[pos + len(marker):]
+                        out.extend(_clause_items(annotation, raw, chapter, book,
+                                                 lineno, "medium"))
+                continue
+            if cfg["mode"] == "bracket":
+                op, cl = cfg["brackets"]
+                for m in re.finditer(re.escape(op) + r"([^" + re.escape(cl) + r"]+)" + re.escape(cl), raw):
+                    out.extend(_clause_items(m.group(1), raw, chapter, book,
+                                             lineno, "medium"))
+                continue
+            if cfg["mode"] == "inline2":
+                # 三轮注本：V2 正则挖音注 / 异文（含直音、石本异文）。
+                if len(s) >= 8:
+                    out.extend(_mine_inline(raw, chapter, book, lineno,
+                                            _YINZHU_RES_V2, _YIWEN_RE_V2))
+                continue
+            if cfg["mode"] == "bracket2":
+                op, cl = cfg["brackets"]
+                for m in re.finditer(re.escape(op) + r"([^" + re.escape(cl) + r"]+)" + re.escape(cl), raw):
+                    out.extend(_bracket_note_items(m.group(1), raw, m.start(),
+                                                   chapter, book, lineno))
+            if cfg["mode"] == "marker2":
+                # 新注本二：疏议/答问标记后疏文；先抽 `X，Y` 逗号子句，
+                # 无逗号整段回退为一条训诂（lemma 锚定标记前最近汉字，均须回得到本行）。
+                for marker in cfg["markers"]:
+                    for mm in re.finditer(re.escape(marker), raw):
+                        annotation = raw[mm.end():]
+                        items = _clause_items(annotation, raw, chapter, book,
+                                              lineno, "medium")
+                        if not items:
+                            lemma = _preceding_lemma(raw, mm.start())
+                            gloss = strip_ws(annotation)[:GLOSS_MAX]
+                            if (lemma and gloss and lemma in raw
+                                    and gloss in raw and len(gloss) >= 4):
+                                items.append({
+                                    "chapter": chapter, "lemma": lemma,
+                                    "gloss": gloss, "type": NOTES_TYPE_XUNGU,
+                                    "book": book, "line": lineno,
+                                    "confidence": "medium",
+                                })
+                        out.extend(items)
+            if cfg["mode"] == "bracket3":
+                if _FRONT_MATTER_RE.search(s):
+                    continue
+                op, cl = cfg["brackets"]
+                for m in re.finditer(re.escape(op) + r"([^" + re.escape(cl) + r"]+)" + re.escape(cl), raw):
+                    out.extend(_bracket3_items(m.group(1), raw, m.start(),
+                                              chapter, book, lineno))
+    return out
+
+
+# 三轮二批新注本：方言郭璞注括注。案语/引文出处括注不收；只收音注与训诂括注。
+_B3_CITATION_RE = re.compile(
+    r"^(案|各本|讹|订正|案语|臣|传曰|广雅|尔雅|说文|毛传|郑注|李善注|张湛注|"
+    r"郭注|何休注|宋玉|李陵|潘岳|曹植|陆机|列子|庄子|淮南|楚辞|毛诗|周礼|"
+    r"礼记|春秋|左传|国语|史记|汉书|广韵|集韵|韵会|字林|诗|礼|易|书)")
+_B3_YIN_RE = re.compile(r"反|切|^音|叶音|二音|一音")
+_B3_XUNGU_RE = re.compile(r"也|矣|焉|貌|谓|犹|如|然|训|言|释")
+
+
+def _bracket3_items(annotation: str, raw: str, bracket_start: int,
+                    chapter: str, book: str, line: int) -> list[dict]:
+    """方言类括注：区分音注/训诂；引文与案语整段跳过，不硬造词目。"""
+    items: list[dict] = []
+    seen: set[tuple[str, str, str]] = set()
+    ann = annotation.strip()
+    if len(ann) < 2 or _B3_CITATION_RE.search(ann):
+        return items
+
+    def push(ntype: str, lemma: str, gloss: str, pos: int) -> None:
+        if not gloss or gloss not in raw:
+            return
+        if not lemma:
+            lemma = _preceding_lemma(raw, pos)
+        if not lemma or lemma not in raw:
+            return
+        key = (ntype, lemma, gloss)
+        if key in seen:
+            return
+        seen.add(key)
+        items.append({
+            "chapter": chapter, "lemma": lemma, "gloss": gloss[:GLOSS_MAX],
+            "type": ntype, "book": book, "line": line,
+            "confidence": "medium",
+        })
+
+    if _B3_YIN_RE.search(ann):
+        push(NOTES_TYPE_YINZHU, _preceding_lemma(raw, bracket_start), ann,
+             bracket_start)
+    elif _B3_XUNGU_RE.search(ann) and len(ann) >= 3:
+        push(NOTES_TYPE_XUNGU, _preceding_lemma(raw, bracket_start), ann,
+             bracket_start)
+    return items
+
+
+# ---------------------------------------------------------------------------
+# 四路之二：序跋/凡例体例条目（kind=体例）
+# ---------------------------------------------------------------------------
+
+TILI_HEADING_RE = re.compile(
+    r"^\s*(自序|序|后序|跋|后跋|凡例|例言|例略|发凡|发例|解题|注例|"
+    r"释例|体例|述|叙|题记|例)\s*$")
+TILI_HEADING_HINT = re.compile(r"凡例|例言|例略|发凡|体例|注例|释例")
+TILI_CLAUSE_RE = re.compile(
+    r"凡例|例言|例略|发凡|体例|注例|释例|校例|章句|集解|笺注|疏义|"
+    r"训诂|校勘|音义|注疏|传注|释义|注释凡例")
+# 集藏小说/话本/演义/文评：序跋只立标题目，不收正文章句作体例条目。
+TILI_NOVEL_RE = re.compile(r"集藏/(小说|话本|演义|文评)")
+TILI_MAX_PER_BOOK = 12
+
+
+def notes_tili() -> list[dict]:
+    """从各书序跋/凡例/例略提炼体例条目。
+
+    回源口径：lemma/gloss 均须为所在底本行的逐字子串；标题行立目，
+    标题后含体例信号词的句子补条目。每书封顶 TILI_MAX_PER_BOOK，确定性抽取。
+    """
+    out: list[dict] = []
+    seen: set[tuple[str, int, str]] = set()
+    for fname in sorted(CATALOG):
+        if not fname.endswith(".txt"):
+            continue
+        path = os.path.join(BOOKS_DIR, fname)
+        if not os.path.exists(path):
+            continue
+        novel = bool(TILI_NOVEL_RE.search(CATALOG[fname].get("来源", "")))
+        heading = ""
+        kept = 0
+        with open(path, encoding="utf-8", errors="ignore") as fh:
+            for lineno, raw in enumerate(fh, start=1):
+                s = strip_ws(raw)
+                if not s:
+                    continue
+                if TILI_HEADING_RE.match(s) or (len(s) < 16
+                                               and TILI_HEADING_HINT.search(s)):
+                    heading = s[:20]
+                    gloss = s[:GLOSS_MAX]
+                    if gloss in raw:
+                        key = (fname, lineno, gloss)
+                        if key not in seen and kept < TILI_MAX_PER_BOOK:
+                            seen.add(key)
+                            kept += 1
+                            out.append({
+                                "chapter": heading, "lemma": heading or s[:2],
+                                "gloss": gloss, "type": NOTES_TYPE_TILI,
+                                "book": fname, "line": lineno,
+                                "confidence": "medium",
+                            })
+                    continue
+                if heading and not novel and TILI_CLAUSE_RE.search(s) and len(s) >= 6:
+                    for clause in re.split(r"[。；;]", s):
+                        c = strip_ws(clause)
+                        if len(c) < 4 or not TILI_CLAUSE_RE.search(c):
+                            continue
+                        gloss = c[:GLOSS_MAX]
+                        lemma = c[:2]
+                        if gloss not in raw or lemma not in raw:
+                            continue
+                        key = (fname, lineno, gloss)
+                        if key in seen or kept >= TILI_MAX_PER_BOOK:
+                            continue
+                        seen.add(key)
+                        kept += 1
+                        out.append({
+                            "chapter": heading, "lemma": lemma, "gloss": gloss,
+                            "type": NOTES_TYPE_TILI, "book": fname,
+                            "line": lineno, "confidence": "medium",
+                        })
+                    if kept >= TILI_MAX_PER_BOOK:
+                        break
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 四路之三：同书异本逐行对校异文（平行匹配段内短差异）
+# ---------------------------------------------------------------------------
+
+_YW_PUNCT_RE = re.compile(
+    r"[\s，。、：；“”‘’？！《》（）()…—·「」『』□【】〔〕〈〉《》]")
+
+
+def _variant_diff(zh: str, other: str) -> tuple[str, str] | None:
+    """对齐两异本段，返回 (底本异文, 异本异文)；差异过长/为空不录。"""
+    a = _YW_PUNCT_RE.sub("", zh)
+    b = _YW_PUNCT_RE.sub("", other)
+    if not a or not b:
+        return None
+    lcp = 0
+    while lcp < min(len(a), len(b)) and a[lcp] == b[lcp]:
+        lcp += 1
+    lcs = 0
+    while (lcs < min(len(a), len(b)) - lcp
+           and a[-1 - lcs] == b[-1 - lcs]):
+        lcs += 1
+    ma = a[lcp:len(a) - lcs]
+    mb = b[lcp:len(b) - lcs]
+    # 只收单字替字（异体/通假/讹字）：平行段按五字法匹配，整词对齐不可靠，
+    # 多字短语差异一律判为错位，进未解而不硬造。
+    if len(ma) != 1 or len(mb) != 1 or ma == mb:
+        return None
+    return ma, mb
+
+
+def notes_yowen(segments: list[dict]) -> list[dict]:
+    """从已匹配的同书异本段内抽短异文；双锚点随平行段保留供自检回源。"""
+    out: list[dict] = []
+    seen: set[tuple[str, str, str]] = set()
+    for seg in segments:
+        diff = _variant_diff(seg["zh"], seg["other"])
+        if not diff:
+            continue
+        ma, mb = diff
+        zh_book, zh_ln = seg["anchor_zh"].split("::")
+        ot_book, ot_ln = seg["anchor_other"].split("::")
+        key = (seg["anchor_zh"], ma, mb)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({
+            "chapter": "", "lemma": ma, "gloss": mb,
+            "type": NOTES_TYPE_YIWEN, "book": zh_book, "line": int(zh_ln),
+            "confidence": "low", "_anchor_other": seg["anchor_other"],
+        })
+    return out
+
+
+# ---------------------------------------------------------------------------
 # 曲包元数据（十二首公版古曲；无音频文件，仅元数据）
 # ---------------------------------------------------------------------------
 
@@ -496,13 +1221,59 @@ def build_parallel() -> tuple[list[dict], list[dict], list[str]]:
     return index_rows, pair_files, logs
 
 
-def build_notes() -> tuple[list[dict], list[dict], list[str]]:
+CACHE_SOURCE = "字典快照 20261202·公版字书汇编"
+CACHE_LICENSE = "公版（底本公版；汇编包装条款二次分发前待复核）"
+
+
+RESUME_DIR = os.path.join(CACHE_DIR, "reading-resume")
+
+
+def _snapshot_path(key: str) -> str:
+    safe = re.sub(r"[^0-9A-Za-z一-龥]+", "_", key)
+    return os.path.join(RESUME_DIR, safe + ".json")
+
+
+def _snapshot_load(key: str, resume: bool) -> list[dict] | None:
+    if not resume:
+        return None
+    path = _snapshot_path(key)
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (ValueError, OSError):
+        return None
+
+
+def _snapshot_save(key: str, items: list[dict]) -> None:
+    os.makedirs(RESUME_DIR, exist_ok=True)
+    with open(_snapshot_path(key), "w", encoding="utf-8") as fh:
+        json.dump(items, fh, ensure_ascii=False)
+
+
+def build_notes(parallel_segments: list[dict] | None = None,
+                resume: bool = False
+                ) -> tuple[list[dict], list[dict], list[str], list[dict]]:
     reservoirs = [
-        ("nt001", "说文解字.txt", "说文部首训诂", notes_shuowen()),
-        ("nt002", "毛诗故训传.txt", "毛传郑笺训诂", notes_maoshi()),
-        ("nt003", "尔雅.txt", "尔雅释诂名物", notes_erya()),
-        ("nt004", "释名.txt", "释名推名辨物", notes_shiming()),
+        ("nt001", "说文解字.txt", "说文部首训诂", notes_shuowen(), False),
+        ("nt002", "毛诗故训传.txt", "毛传郑笺训诂", notes_maoshi(), False),
+        ("nt003", "尔雅.txt", "尔雅释诂名物", notes_erya(), False),
+        ("nt004", "释名.txt", "释名推名辨物", notes_shiming(), False),
     ]
+    # 二轮新增：字典快照缓存（说文段注 / HDIC 古字书）。
+    duanzhu_items, duanzhu_unresolved = notes_duanzhu()
+    reservoirs.append(("nt015", "cache:shuowen-duanzhu/Codes/data", "说文段注训诂音义",
+                       duanzhu_items, True))
+    reservoirs.append(("nt016", "cache:pr-hdic/KTB.tsv", "篆隶万象名义",
+                       notes_hdic_ktb(), True))
+    reservoirs.append(("nt017", "cache:pr-hdic/KRM_definitions.tsv", "类聚名义抄",
+                       notes_hdic_krm(), True))
+    # 二轮新增：books/ 注疏本（可分离走标记/括号配对；不可分离走章节锚定 + 词条命中）。
+    for cfg in BOOK_NOTE_CONFIGS:
+        reservoirs.append((None, cfg["book"], cfg["system"],
+                           notes_book_commentary(cfg), False))
+
     leishu_notes = notes_leishu()
     # 类书/政书按底本归并成条目组。
     groups: dict[str, list[dict]] = {}
@@ -513,18 +1284,24 @@ def build_notes() -> tuple[list[dict], list[dict], list[str]]:
     note_files: list[dict] = []
     logs: list[str] = []
 
-    seq = 5
-    for nid, book, system, items in reservoirs:
+    # 固定 nt001–004；缓存底本占 nt015–017；动态底本与类书从 nt018 顺延，避免撞号。
+    seq = 18
+    for nid, book, system, items, is_cache in reservoirs:
         if not items:
-            logs.append(f"{nid}：{book} 未抽出有效条目，不入注释索引")
+            logs.append(f"{nid or book}：未抽出有效条目，不入注释索引")
             continue
+        if nid is None:
+            nid = f"nt{seq:03d}"
+            seq += 1
         items.sort(key=lambda x: (x["line"], x["lemma"]))
         for i, item in enumerate(items, start=1):
             item["entry"] = f"{nid}-{i:04d}"
+        source = CACHE_SOURCE if is_cache else source_of(book)
+        license_ = CACHE_LICENSE if is_cache else license_of(book)
         index_rows.append({
             "id": nid, "book": book, "note_system": system,
-            "entries": str(len(items)), "source": source_of(book),
-            "license": license_of(book), "confidence": items[0]["confidence"],
+            "entries": str(len(items)), "source": source,
+            "license": license_, "confidence": items[0]["confidence"],
         })
         note_files.append({"id": nid, "items": items})
 
@@ -541,7 +1318,96 @@ def build_notes() -> tuple[list[dict], list[dict], list[str]]:
         })
         note_files.append({"id": nid, "items": items})
 
-    return index_rows, note_files, logs
+    # 三轮新增注本：排在类书组之后，编号从 nt034 起顺延，既有 nt001–033 不重排。
+    for cfg in NEW_BOOK_NOTE_CONFIGS:
+        items = notes_book_commentary(cfg)
+        if not items:
+            logs.append(f"{cfg['book']}：未抽出有效条目，不入注释索引")
+            continue
+        nid = f"nt{seq:03d}"
+        seq += 1
+        items.sort(key=lambda x: (x["line"], x["lemma"]))
+        for i, item in enumerate(items, start=1):
+            item["entry"] = f"{nid}-{i:04d}"
+        index_rows.append({
+            "id": nid, "book": cfg["book"], "note_system": cfg["system"],
+            "entries": str(len(items)), "source": source_of(cfg["book"]),
+            "license": license_of(cfg["book"]), "confidence": items[0]["confidence"],
+        })
+        note_files.append({"id": nid, "items": items})
+
+    # 四轮扩注新注本：宋刑统疏议答问、方言郭璞注；编号顺延，既有注本不重排。
+    for cfg in NEW2_BOOK_NOTE_CONFIGS:
+        items = _snapshot_load(cfg["book"], resume)
+        if items is None:
+            items = notes_book_commentary(cfg)
+            _snapshot_save(cfg["book"], items)
+        if not items:
+            logs.append(f"{cfg['book']}：未抽出有效条目，不入注释索引")
+            continue
+        nid = f"nt{seq:03d}"
+        seq += 1
+        items.sort(key=lambda x: (x["line"], x["lemma"]))
+        for i, item in enumerate(items, start=1):
+            item["entry"] = f"{nid}-{i:04d}"
+        index_rows.append({
+            "id": nid, "book": cfg["book"], "note_system": cfg["system"],
+            "entries": str(len(items)), "source": source_of(cfg["book"]),
+            "license": license_of(cfg["book"]),
+            "confidence": items[0]["confidence"],
+        })
+        note_files.append({"id": nid, "items": items})
+
+    # 体例条目：序跋/凡例/例略提炼（kind=体例），跨书归并为一个体例注本。
+    tili_items = _snapshot_load("tili", resume)
+    if tili_items is None:
+        tili_items = notes_tili()
+        _snapshot_save("tili", tili_items)
+    if tili_items:
+        nid = f"nt{seq:03d}"
+        seq += 1
+        tili_items.sort(key=lambda x: (x["book"], x["line"], x["lemma"]))
+        for i, item in enumerate(tili_items, start=1):
+            item["entry"] = f"{nid}-{i:04d}"
+        index_rows.append({
+            "id": nid, "book": "（各书序跋凡例）", "note_system": "序跋凡例体例",
+            "entries": str(len(tili_items)),
+            "source": "本地底本序跋/凡例/例略逐字子串",
+            "license": "公版（汉文古籍，作者与注家卒年超期）",
+            "confidence": "medium",
+        })
+        note_files.append({"id": nid, "items": tili_items})
+
+    # 异文对校：同书异本匹配段内短差异；双锚点随条目留供自检回源。
+    yowen_items = notes_yowen(parallel_segments or [])
+    if yowen_items:
+        nid = f"nt{seq:03d}"
+        seq += 1
+        yowen_items.sort(key=lambda x: (x["book"], x["line"], x["lemma"]))
+        for i, item in enumerate(yowen_items, start=1):
+            item["entry"] = f"{nid}-{i:04d}"
+        index_rows.append({
+            "id": nid, "book": "（同书异本对校）", "note_system": "异本异文对校",
+            "entries": str(len(yowen_items)),
+            "source": "本地同书异本逐行对校",
+            "license": "公版（汉文古籍，作者与注家卒年超期）",
+            "confidence": "low",
+        })
+        note_files.append({"id": nid, "items": yowen_items})
+
+    # 未解台账：反切缺上下字（字目级）+ 注文不可分离（底本级）+ 六类新判。
+    unresolved: list[dict] = list(duanzhu_unresolved)
+    for book, reason in DEFERRED_COMMENTARY_BOOKS:
+        unresolved.append({
+            "book": book, "anchor": "-", "lemma": "-",
+            "reason": reason, "stage": "注疏底本清扫",
+        })
+    for book, reason, detail in DEFERRED_ROUND4:
+        unresolved.append({
+            "book": book, "anchor": "-", "lemma": "-",
+            "reason": f"{reason}：{detail}", "stage": "四轮扩注清扫",
+        })
+    return index_rows, note_files, logs, unresolved
 
 
 def render_parallel(index_rows: list[dict], pair_files: list[dict]) -> dict[str, str]:
@@ -575,9 +1441,12 @@ def render_notes(index_rows: list[dict], note_files: list[dict]) -> dict[str, st
     for nf in note_files:
         body = ["# entry\tchapter\tlemma\tgloss\ttype\tbook\tline\tconfidence"]
         for item in nf["items"]:
-            body.append("\t".join(str(item[k]) for k in
-                         ("entry", "chapter", "lemma", "gloss", "type", "book",
-                          "line", "confidence")))
+            cells = [str(item[k]) for k in
+                     ("entry", "chapter", "lemma", "gloss", "type", "book",
+                      "line", "confidence")]
+            # 单元格内制表符/换行一律压成空格，避免脏字符撑破 TSV 列。
+            body.append("\t".join(c.replace("\t", " ").replace("\r", " ")
+                                  .replace("\n", " ") for c in cells))
         artifacts[f"notes/{nf['id']}.tsv"] = "\n".join(body) + "\n"
     return artifacts
 
@@ -592,18 +1461,29 @@ def render_music() -> dict[str, str]:
     return {"music/playlist.tsv": "\n".join(body) + "\n"}
 
 
-def assemble() -> tuple[dict[str, str], dict, list[str]]:
+def render_unresolved(unresolved: list[dict]) -> dict[str, str]:
+    body = ["# book\tanchor\tlemma\treason\tstage"]
+    for row in sorted(unresolved, key=lambda r: (r["book"], r["lemma"], r["reason"])):
+        body.append("\t".join(str(row[k]) for k in
+                     ("book", "anchor", "lemma", "reason", "stage")))
+    return {"notes/notes_unresolved.tsv": "\n".join(body) + "\n"}
+
+
+def assemble(resume: bool = False) -> tuple[dict[str, str], dict, list[str]]:
     p_index, p_files, p_logs = build_parallel()
-    n_index, n_files, n_logs = build_notes()
+    all_segments = [seg for pf in p_files for seg in pf["segments"]]
+    n_index, n_files, n_logs, unresolved = build_notes(all_segments, resume=resume)
     artifacts = {}
     artifacts.update(render_parallel(p_index, p_files))
     artifacts.update(render_notes(n_index, n_files))
+    artifacts.update(render_unresolved(unresolved))
     artifacts.update(render_music())
     summary = {
         "parallel_pairs": len(p_index),
         "parallel_segments": sum(int(r["segments"]) for r in p_index),
         "note_books": len(n_index),
         "note_entries": sum(int(r["entries"]) for r in n_index),
+        "note_unresolved": len(unresolved),
         "music": len(MUSIC_TRACKS),
     }
     return artifacts, summary, p_logs + n_logs
@@ -614,6 +1494,20 @@ def assemble() -> tuple[dict[str, str], dict, list[str]]:
 # ---------------------------------------------------------------------------
 
 def _book_line(book: str, line: int) -> str:
+    """回源取原文行；``cache:`` 前缀指向字典快照缓存（JSON 取整篇原文，TSV 取物理行）。"""
+    if book.startswith("cache:"):
+        rel = book[len("cache:"):]
+        path = os.path.join(CACHE_DIR, rel)
+        if not os.path.exists(path):
+            return ""
+        if rel.endswith(".json"):
+            with open(path, encoding="utf-8", errors="ignore") as fh:
+                return fh.read()
+        with open(path, encoding="utf-8", errors="ignore") as fh:
+            for lineno, raw in enumerate(fh, start=1):
+                if lineno == line:
+                    return raw.rstrip("\r\n")
+        return ""
     path = os.path.join(BOOKS_DIR, book)
     if not os.path.exists(path):
         return ""
@@ -622,6 +1516,23 @@ def _book_line(book: str, line: int) -> str:
             if lineno == line:
                 return raw.rstrip("\r\n")
     return ""
+
+
+_BOOK_TEXT_CACHE: dict[str, str] = {}
+
+
+def _chapter_in_book(book: str, chapter: str) -> bool:
+    """chapter 题署须能在该书原文中找到（缓存全书文本，避免逐条重读）。"""
+    if book.startswith("cache:"):
+        return True
+    if book not in _BOOK_TEXT_CACHE:
+        path = os.path.join(BOOKS_DIR, book)
+        if not os.path.exists(path):
+            _BOOK_TEXT_CACHE[book] = ""
+        else:
+            with open(path, encoding="utf-8", errors="ignore") as fh:
+                _BOOK_TEXT_CACHE[book] = fh.read()
+    return chapter in _BOOK_TEXT_CACHE[book]
 
 
 def sample_indices(total: int, ratio: float, floor: int) -> list[int]:
@@ -657,6 +1568,8 @@ def selfcheck(artifacts: dict[str, str], summary: dict) -> list[str]:
     for rel, text in artifacts.items():
         if not rel.startswith("notes/") or rel.endswith("notes_index.tsv"):
             continue
+        if rel.endswith("notes_unresolved.tsv"):
+            continue
         rows = [r.split("\t") for r in text.splitlines()[1:] if r.strip()]
         note_rows.append((rel, rows))
     total_notes = sum(len(r) for _, r in note_rows)
@@ -668,9 +1581,33 @@ def selfcheck(artifacts: dict[str, str], summary: dict) -> list[str]:
         # 补足下限 8 条（按确定性顺序取）。
         all_rows = [(rel, r) for rel, rows in note_rows for r in rows]
         picked = [(rel, r) for rel, r in all_rows[:8]]
+
+    # 平行段双锚点表：anchor_zh → anchor_other，供异文对校条目双侧回源。
+    anchor_map: dict[str, str] = {}
+    for rel, text in artifacts.items():
+        if not rel.startswith("parallel/") or rel.endswith("parallel_index.tsv"):
+            continue
+        for r in text.splitlines()[1:]:
+            if not r.strip():
+                continue
+            cells = r.split("\t")
+            if len(cells) >= 5:
+                anchor_map[cells[3]] = cells[4]
+
     for rel, cells in picked:
         entry, chapter, lemma, gloss, ntype, book, line, conf = cells
-        raw_line = _book_line(book, int(line))
+        # 契约自检：type 落合法值内；chapter 若有值须在该书章目内；line 为整数；confidence 合法。
+        if ntype not in NOTES_TYPES:
+            problems.append(f"注释 {rel} {entry}：type 非法 {ntype}")
+        if chapter.strip() and not _chapter_in_book(book, chapter):
+            problems.append(f"注释 {rel} {entry}：chapter「{chapter}」不在 {book} 章目内")
+        if not line.isdigit():
+            problems.append(f"注释 {rel} {entry}：line 非整数 {line}")
+        if conf not in ("high", "medium", "low"):
+            problems.append(f"注释 {rel} {entry}：confidence 非法 {conf}")
+        raw_line = _book_line(book, int(line) if line.isdigit() else 0)
+        anchor = f"{book}::{line}"
+        other_anchor = anchor_map.get(anchor)
         in_book = gloss in raw_line
         in_lex = False
         if not in_book:
@@ -685,6 +1622,15 @@ def selfcheck(artifacts: dict[str, str], summary: dict) -> list[str]:
                             break
                 if in_lex:
                     break
+        # 异文对校条目：gloss 须在异本行，lemma 须在底本行；双侧均可回源。
+        if other_anchor and ntype == NOTES_TYPE_YIWEN:
+            ot_book, ot_ln = other_anchor.split("::")
+            ot_line = _book_line(ot_book, int(ot_ln))
+            if lemma not in raw_line:
+                problems.append(f"注释 {rel} {entry}：异文 lemma 未回到底本行 {anchor}")
+            if gloss not in ot_line:
+                problems.append(f"注释 {rel} {entry}：异文 gloss 未回到异本行 {other_anchor}")
+            continue
         if not (in_book or in_lex):
             problems.append(f"注释 {rel} {entry}：gloss 既非 books/ 也非类书索引逐字子串")
         if lemma not in raw_line and not in_book:
@@ -729,14 +1675,21 @@ def sha256_of(content: str) -> str:
 
 
 def main(argv: list[str]) -> int:
-    mode = "--check" if "--check" in argv else "--update"
-    artifacts, summary, logs = assemble()
+    do_check = "--check" in argv
+    do_resume = "--resume" in argv
+    do_offline = "--offline" in argv
+    # --offline：纯本地模式，不读任何远程源；本生成器只读 books/ 与本地缓存，
+    # 显式挂此旗即锁定离线口径（留作将来接入抓取时的断网闸口）。
+    if do_offline:
+        os.environ["READING_ASSETS_OFFLINE"] = "1"
+    artifacts, summary, logs = assemble(resume=do_resume)
 
-    if mode == "--update":
+    if not do_check:
         write_artifacts(artifacts)
-        print("READING-ASSETS: UPDATE（平行 %d 部 %d 段 / 注释 %d 部 %d 条 / 曲目 %d）"
+        print("READING-ASSETS: UPDATE（平行 %d 部 %d 段 / 注释 %d 部 %d 条 / 未解 %d / 曲目 %d）"
               % (summary["parallel_pairs"], summary["parallel_segments"],
-                 summary["note_books"], summary["note_entries"], summary["music"]))
+                 summary["note_books"], summary["note_entries"],
+                 summary["note_unresolved"], summary["music"]))
         for log in logs:
             print("  · " + log)
         return 0
