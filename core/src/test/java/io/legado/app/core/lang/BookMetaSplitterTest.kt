@@ -331,7 +331,7 @@ class BookMetaSplitterTest {
         val split = asSplit(result)
         val kinds = split.events.map { it::class.simpleName }
         assertEquals(listOf("SeparatorMatched", "SegmentsTrimmed"), kinds)
-        val matched = split.events.first as BookMetaEvent.SeparatorMatched
+        val matched = split.events.first() as BookMetaEvent.SeparatorMatched
         assertEquals(BookMetaSeparator.INTERPUNCT, matched.separator)
         assertEquals(3, matched.index)
     }

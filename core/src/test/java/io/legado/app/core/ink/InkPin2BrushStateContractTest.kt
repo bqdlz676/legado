@@ -126,7 +126,7 @@ class InkPin2BrushStateContractTest {
         val select = InkBrushEvent.Select(2, 5.5)
         val switch = InkBrushEvent.SwitchTier(0)
         assertEquals(2, select.tierIndex)
-        assertEquals(5.5, select.requestedWidth, delta)
+        assertEquals(5.5, select.requestedWidth!!, delta)
         assertEquals(0, switch.tierIndex)
         assertTrue("缺省覆盖宽应为 null", switch.requestedWidth == null)
     }

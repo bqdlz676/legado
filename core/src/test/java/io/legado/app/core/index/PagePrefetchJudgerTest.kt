@@ -29,7 +29,7 @@ class PagePrefetchJudgerTest {
         val result = PagePrefetchJudger.judge(totalPages = 0, currentPage = 0, previousPage = -1)
 
         val rejected = rejectedOf(result)
-        assertEquals(PrefetchResult.RejectReason.TOTAL_PAGES_ZERO, rejected.reason)
+        assertEquals(RejectReason.TOTAL_PAGES_ZERO, rejected.reason)
         assertFalse(rejected.detail.isEmpty())
     }
 
@@ -38,7 +38,7 @@ class PagePrefetchJudgerTest {
         val result = PagePrefetchJudger.judge(totalPages = -3, currentPage = 0, previousPage = -1)
 
         val rejected = rejectedOf(result)
-        assertEquals(PrefetchResult.RejectReason.TOTAL_PAGES_NEGATIVE, rejected.reason)
+        assertEquals(RejectReason.TOTAL_PAGES_NEGATIVE, rejected.reason)
         assertEquals(-3, (rejected as PrefetchResult.TotalPagesNegativeRejected).totalPages)
     }
 
@@ -47,7 +47,7 @@ class PagePrefetchJudgerTest {
         val result = PagePrefetchJudger.judge(totalPages = 5, currentPage = 9, previousPage = 1)
 
         val rejected = rejectedOf(result)
-        assertEquals(PrefetchResult.RejectReason.PAGE_OUT_OF_BOUNDS, rejected.reason)
+        assertEquals(RejectReason.PAGE_OUT_OF_BOUNDS, rejected.reason)
         val out = rejected as PrefetchResult.PageOutOfBoundsRejected
         assertEquals(9, out.requestedPage)
         assertEquals(4, out.maxPage)
@@ -58,7 +58,7 @@ class PagePrefetchJudgerTest {
         val result = PagePrefetchJudger.judge(totalPages = 5, currentPage = -1, previousPage = 0)
 
         assertEquals(
-            PrefetchResult.RejectReason.PAGE_OUT_OF_BOUNDS,
+            RejectReason.PAGE_OUT_OF_BOUNDS,
             rejectedOf(result).reason,
         )
     }
@@ -68,7 +68,7 @@ class PagePrefetchJudgerTest {
         val result = PagePrefetchJudger.judge(totalPages = 5, currentPage = 2, previousPage = 5)
 
         val rejected = rejectedOf(result)
-        assertEquals(PrefetchResult.RejectReason.PREVIOUS_PAGE_OUT_OF_BOUNDS, rejected.reason)
+        assertEquals(RejectReason.PREVIOUS_PAGE_OUT_OF_BOUNDS, rejected.reason)
         assertEquals(5, (rejected as PrefetchResult.PreviousPageOutOfBoundsRejected).previousPage)
     }
 
@@ -81,7 +81,7 @@ class PagePrefetchJudgerTest {
         )
 
         val rejected = rejectedOf(result)
-        assertEquals(PrefetchResult.RejectReason.PAGE_COUNT_EXCEEDS_LIMIT, rejected.reason)
+        assertEquals(RejectReason.PAGE_COUNT_EXCEEDS_LIMIT, rejected.reason)
         val over = rejected as PrefetchResult.PageCountExceedsLimitRejected
         assertEquals(PAGE_COUNT_MAX + 1, over.pageCount)
         assertEquals(PAGE_COUNT_MAX, over.limit)
@@ -97,7 +97,7 @@ class PagePrefetchJudgerTest {
         )
 
         val rejected = rejectedOf(result)
-        assertEquals(PrefetchResult.RejectReason.RADIUS_NEGATIVE, rejected.reason)
+        assertEquals(RejectReason.RADIUS_NEGATIVE, rejected.reason)
         assertEquals(-1, (rejected as PrefetchResult.RadiusNegativeRejected).radius)
     }
 

@@ -279,7 +279,6 @@ class ForceLayoutStepperTest {
         assertTrue(result is ForceLayoutResult.Rejected)
         val rejected = result as ForceLayoutResult.Rejected
         assertEquals(RejectionReason.DANGLING_EDGE, rejected.reason)
-        // 拒入出口不附带坐标快照；上层不得从 Rejected 里取坐标回填。
-        assertTrue(rejected !is ForceLayoutResult.Stepped)
+        // 拒入出口不附带坐标快照；上层不得从 Rejected 里取坐标回填（sealed 封闭集，Rejected 与 Stepped 互斥）。
     }
 }

@@ -129,7 +129,7 @@ class QuoteExcerptPinContractTest {
     @Test
     fun pin_formFeedFoldedToSingleSpace() {
         // QuoteExcerptor.kt:42 WHITESPACE_CHARS 含 '\f'；:188-203 normalizeInnerWhitespace 连续空白压成单个半角空格
-        val result = excerpt("a\fb") as Excerpted
+        val result = excerpt("a\u000Cb") as Excerpted
         assertEquals("a b", result.excerpt.plainText)
     }
 

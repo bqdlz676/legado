@@ -183,7 +183,7 @@ class PressureCurveMapperTest {
     fun reject_pressureBelowZero() {
         val rejected = requireRejected(PressureCurveMapper.map(-0.1, defaultConfig))
         assertEquals(PressureCurveFailureReason.PRESSURE_OUT_OF_RANGE, rejected.reason)
-        assertEquals(-0.1, rejected.pressure, delta)
+        assertEquals(-0.1, rejected.pressure!!, delta)
         assertTrue("详情应非空带定位说明", rejected.detail.isNotEmpty())
     }
 
@@ -192,7 +192,7 @@ class PressureCurveMapperTest {
     fun reject_pressureAboveOne() {
         val rejected = requireRejected(PressureCurveMapper.map(1.1, defaultConfig))
         assertEquals(PressureCurveFailureReason.PRESSURE_OUT_OF_RANGE, rejected.reason)
-        assertEquals(1.1, rejected.pressure, delta)
+        assertEquals(1.1, rejected.pressure!!, delta)
     }
 
     /** 宽档倒挂（min > max）：拒绝并标 WIDTH_RANGE_INVERTED，区间为空无可落值。 */
@@ -295,6 +295,6 @@ class PressureCurveMapperTest {
         val rejected = requireRejected(PressureCurveMapper.map(0.5, config(CurveTier.LINEAR, minWidth = 3.0, maxWidth = 2.0)))
         assertTrue("原因码不得为空", rejected.reason.name.isNotEmpty())
         assertTrue("详情应带非法区间定位", rejected.detail.contains("minWidth"))
-        assertEquals(0.5, rejected.pressure, delta)
+        assertEquals(0.5, rejected.pressure!!, delta)
     }
 }

@@ -80,8 +80,8 @@ class InkStrokeSamplerTest {
         )
         val completed = requireCompleted(state)
         assertEquals("三个合格点应全保留", 3, completed.points.size)
-        assertEquals(0f, completed.points[0].x, delta)
-        assertEquals(6f, completed.points[2].x, delta)
+        assertEquals(0f, completed.points[0].x, delta.toFloat())
+        assertEquals(6f, completed.points[2].x, delta.toFloat())
         completed.points.forEach { sample ->
             assertTrue("笔宽应有限为正：${sample.width}", sample.width.isFinite() && sample.width > 0.0)
         }
@@ -104,8 +104,8 @@ class InkStrokeSamplerTest {
         )
         val completed = requireCompleted(state)
         assertEquals("近距重复点应被抽掉，留首末两点", 2, completed.points.size)
-        assertEquals(0f, completed.points[0].x, delta)
-        assertEquals(3f, completed.points[1].x, delta)
+        assertEquals(0f, completed.points[0].x, delta.toFloat())
+        assertEquals(3f, completed.points[1].x, delta.toFloat())
     }
 
     /**
@@ -125,7 +125,7 @@ class InkStrokeSamplerTest {
         )
         val completed = requireCompleted(state)
         assertEquals("过早触点应被时间闸抽掉，留首末两点", 2, completed.points.size)
-        assertEquals(20f, completed.points[1].x, delta)
+        assertEquals(20f, completed.points[1].x, delta.toFloat())
     }
 
     /**
@@ -243,7 +243,7 @@ class InkStrokeSamplerTest {
         val second = InkStrokeSampler.transition(completed, StrokeEvent.Lift)
         assertTrue("重复抬笔应仍为 Completed", second is StrokeState.Completed)
         assertEquals(completed.points.size, (second as StrokeState.Completed).points.size)
-        assertEquals(completed.points[0].x, second.points[0].x, delta)
+        assertEquals(completed.points[0].x, second.points[0].x, delta.toFloat())
     }
 
     /** 单点抬笔：只有一个触点也允许收口，完成态点列为单点，不要求两点成段。 */
@@ -254,7 +254,7 @@ class InkStrokeSamplerTest {
         )
         val completed = requireCompleted(state)
         assertEquals(1, completed.points.size)
-        assertEquals(0.4f, completed.points[0].pressure, delta)
+        assertEquals(0.4f, completed.points[0].pressure, delta.toFloat())
     }
 
     /**
@@ -400,10 +400,10 @@ class InkStrokeSamplerTest {
         val second = requireCompleted(run(script))
         assertEquals(first.points.size, second.points.size)
         first.points.forEachIndexed { index, sample ->
-            assertEquals(sample.x, second.points[index].x, delta)
-            assertEquals(sample.y, second.points[index].y, delta)
+            assertEquals(sample.x, second.points[index].x, delta.toFloat())
+            assertEquals(sample.y, second.points[index].y, delta.toFloat())
             assertEquals(sample.timestampMs, second.points[index].timestampMs)
-            assertEquals(sample.pressure, second.points[index].pressure, delta)
+            assertEquals(sample.pressure, second.points[index].pressure, delta.toFloat())
             assertEquals(sample.width, second.points[index].width, delta)
         }
     }

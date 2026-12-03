@@ -311,7 +311,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `跳章到已读章仍落当前章句首`() {
         val out = normal(resolve(
-            request(chunks(3, 3), block = 1, sentence = 2, reason = InterruptReason.UserJumpChapter, chapter = 1),
+            request(chunks(3, 3, chapter = 1), block = 1, sentence = 2, reason = InterruptReason.UserJumpChapter),
         ))
         assertTrue(out.checkpointVoided)
         assertEquals(1, out.position.blockIndex)

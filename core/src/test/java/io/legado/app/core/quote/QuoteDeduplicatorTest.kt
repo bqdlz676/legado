@@ -226,7 +226,7 @@ class QuoteDeduplicatorTest {
         assertEquals(30, state.retainedCount)
         assertEquals(30, state.removedCount)
         val keys = state.retained.map { it.record.chapterIndex to it.record.text }
-        assertEquals(keys, keys.sortedBy { it.first to it.second })
+        assertEquals(keys, keys.sortedWith(compareBy({ it.first }, { it.second })))
     }
 
     @Test
