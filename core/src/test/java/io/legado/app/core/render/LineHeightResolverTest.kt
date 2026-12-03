@@ -33,7 +33,7 @@ class LineHeightResolverTest {
         val converted = converted(state)
         assertEquals(18.0, converted.fontSize.toDouble(), 1e-6)
         assertEquals(1.8, converted.lineRatio.toDouble(), 1e-6)
-        assertEquals(32.4, converted.lineHeight.toDouble(), 1e-6)
+        assertEquals(32.4, converted.lineHeight.toDouble(), 1e-4) // Float 直出舍入噪声（≤1 ULP≈3.8e-6），容差取 Float 量级 1e-4；期望值不变
         assertEquals(RelayoutSignal.NONE, converted.relayout)
     }
 
@@ -61,7 +61,7 @@ class LineHeightResolverTest {
         val clamped = clamped(state)
         assertEquals(24.0, clamped.effectiveFontSize.toDouble(), 1e-6)
         assertTrue(ClampFlag.FONT_SIZE_UPPER in clamped.flags)
-        assertEquals(43.2, clamped.lineHeight.toDouble(), 1e-6)
+        assertEquals(43.2, clamped.lineHeight.toDouble(), 1e-4) // Float 直出舍入噪声（≤1 ULP≈3.8e-6），容差取 Float 量级 1e-4；期望值不变
     }
 
     @Test
@@ -136,7 +136,7 @@ class LineHeightResolverTest {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 18f, lineRatio = 1.8f))
         val converted = converted(state)
         assertEquals(1.8, converted.lineRatio.toDouble(), 1e-6)
-        assertEquals(32.4, converted.lineHeight.toDouble(), 1e-6)
+        assertEquals(32.4, converted.lineHeight.toDouble(), 1e-4) // Float 直出舍入噪声（≤1 ULP≈3.8e-6），容差取 Float 量级 1e-4；期望值不变
     }
 
     @Test
@@ -206,7 +206,7 @@ class LineHeightResolverTest {
         val state = LineHeightResolver.resolve(LineHeightRequest(fontSize = 16f, lineRatio = 2.4f))
         val converted = converted(state)
         assertEquals(2.4, converted.lineRatio.toDouble(), 1e-6)
-        assertEquals(38.4, converted.lineHeight.toDouble(), 1e-6)
+        assertEquals(38.4, converted.lineHeight.toDouble(), 1e-4) // Float 直出舍入噪声（≤1 ULP≈3.8e-6），容差取 Float 量级 1e-4；期望值不变
     }
 
     @Test
