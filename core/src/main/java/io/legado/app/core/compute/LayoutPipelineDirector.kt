@@ -331,7 +331,7 @@ object LayoutPipelineDirector {
             StageReport(PipelineStage.VISIBLE_WINDOW, StageOutcome.Completed(0), ASSIGNED_WINDOW),
         )
 
-        val display = resolveDisplay(chapterVerdict.outcome, paragraphVerdict.outcome, input.chapters.size)
+        val display = resolveDisplay(chapterVerdict, paragraphVerdict.outcome, input.chapters.size)
         return PipelineOutcome(reports, paragraphVerdict.conditions, display)
     }
 

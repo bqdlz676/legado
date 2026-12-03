@@ -210,8 +210,8 @@ interface PaperAgingMarkContract {
         private const val MOLD_SALT: Long = 0x6D6F6C6DL // 霉斑层种子盐：与折痕 / 泛黄哈希错开模位，避免落位同模重合
         private const val RING_SALT: Long = 0x72696E67L // 水渍环层种子盐：环心哈希与霉斑错开模位
         private const val FOLD_SALT: Long = 0x666F6C64L // 折角层种子盐：折角内收微量偏移由独立盐派生
-        private const val MUL_X: Long = -0x61C8864680B583EBL // 哈希混合乘数（序号）：整数雪崩常量，只要求序列确定，不要求密码学强度
-        private const val MIX_ROUND: Long = -0xF00AE502812AA333L // 哈希二次混合乘数：整数雪崩收尾常量
+        private const val MUL_X: Long = 0x9E3779B97F4A7C15L // 哈希混合乘数（序号）：整数雪崩常量，只要求序列确定，不要求密码学强度
+        private const val MIX_ROUND: Long = 0xFF51AFD7ED55CCDL // 哈希二次混合乘数：整数雪崩收尾常量
         private const val HASH_MASK: Long = 0x7FFFFFFFL // 格点哈希掩码：取正 31 位折算到 [0,1)
 
         /**

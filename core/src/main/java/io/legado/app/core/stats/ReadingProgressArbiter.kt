@@ -429,8 +429,8 @@ object ReadingProgressArbiter {
             CharCategory.FINAL_QUOTE_PUNCTUATION,
             CharCategory.OTHER_PUNCTUATION,
             -> return false
+            else -> return true
         }
-        return true
     }
 
     /** 成对包裹段整体剔除；嵌套按深度匹配，未闭合开符后的内容保留不猜闭符。 */

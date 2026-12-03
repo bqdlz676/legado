@@ -357,7 +357,7 @@ internal class Composer(private val faultAt: ComposeLayer? = null) {
     /** 内部故障留痕：记录掉线层、消息与原始异常，供降级结果点名。 */
     private class StageFault(
         val layer: ComposeLayer,
-        val message: String,
+        override val message: String,
         cause: Throwable? = null,
     ) : Exception(message, cause)
 }

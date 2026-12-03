@@ -1,7 +1,5 @@
 package io.legado.app.core.sync
 
-import kotlin.comparisons.maxOfWith
-
 /**
  * 阅读进度云同步合并策略（纯 JVM 内核，零状态、零平台依赖）。
  *
@@ -243,7 +241,7 @@ object ProgressMergePolicy {
 
     /** 双记录裁决：返回比较器下的胜者；比较结果确定，不依赖输入顺序。 */
     private fun chooseWinner(a: ProgressRecord, b: ProgressRecord): ProgressRecord =
-        maxOfWith(winnerComparator, a, b)
+        maxWith(winnerComparator, a, b)
 
     /** 时钟回拨判定：一侧时间戳较早却章节更靠后，时序与章节次序相互矛盾。 */
     private fun isClockRollback(a: ProgressRecord, b: ProgressRecord): Boolean {
