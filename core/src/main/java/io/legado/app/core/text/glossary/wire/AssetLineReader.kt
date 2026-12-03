@@ -23,7 +23,7 @@ class AssetLineReader(
 ) {
 
     /** 装配层行序列口；[relPath] 相对 assets 根。 */
-    fun invoke(relPath: String): Sequence<String> {
+    operator fun invoke(relPath: String): Sequence<String> {
         val stream = source.open(relPath) ?: run {
             degradationLog.record(relPath, "missing")
             return emptySequence()

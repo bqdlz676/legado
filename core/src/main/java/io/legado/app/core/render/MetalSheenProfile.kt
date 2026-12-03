@@ -5,6 +5,7 @@ import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -464,7 +465,7 @@ interface MetalSheenProfileContract {
 
         /** 对齐度幂次：底数 ≤0 直接回 0，避免负对齐被幂次抬成假高光。 */
         private fun powAlign(base: Double, power: Double): Double =
-            if (base <= 0.0) 0.0 else kotlin.math.pow(base, power)
+            if (base <= 0.0) 0.0 else base.pow(power)
 
         /** 方向角归约到 [0, 2π)：丝纹角不做越界拒绝，只去周向重复，不改变方向语义。 */
         private fun wrapAngle(angleRad: Double): Double {
@@ -486,11 +487,11 @@ object MetalSheenProfile : MetalSheenProfileContract {
 
     /** 求解门面：委托 [MetalSheenProfileContract.Contract.resolve]，纯函数无附加状态。 */
     fun resolve(
-        light: Vec3D,
+        light: MetalSheenProfileContract.Vec3D,
         viewTiltRad: Double,
         roughness: Double,
         rustRatio: Double,
-        metal: MetalKind?,
+        metal: MetalSheenProfileContract.MetalKind?,
         grainAngleRad: Double,
     ): MetalSheenProfileContract.MetalSheenOutcome =
         MetalSheenProfileContract.Contract.resolve(

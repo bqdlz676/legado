@@ -304,9 +304,8 @@ object InkBurstParticles {
         }
     }
 
-    private companion object {
-        /** 两轮圆周角；散簇方位角满圈铺，不绑行笔方向。 */
-        const val TWO_PI: Double = 2.0 * PI
+    /** 两轮圆周角；散簇方位角满圈铺，不绑行笔方向。 */
+    const val TWO_PI: Double = 2.0 * PI
         /** 首帧帧号：burst 快照帧号固定 1，advance 在此之上递增。 */
         const val FIRST_FRAME: Int = 1
         /** 零向量判定阈值：避开浮点噪声误判。 */
@@ -314,8 +313,7 @@ object InkBurstParticles {
         /** 寿命比例下限：复原 maxLife 时防除零。 */
         const val MIN_LIFE_RATIO: Double = 1e-9
         const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
-        const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
-    }
+    const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
 }
 
 /**

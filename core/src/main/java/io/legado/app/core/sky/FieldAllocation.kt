@@ -260,7 +260,7 @@ interface FieldAllocationContract {
          */
         fun lookupMansion(
             mansionId: String,
-            scheme: ViewScheme = ViewScheme.XINGGUAN,
+            scheme: FieldAllocationContract.ViewScheme = FieldAllocationContract.ViewScheme.XINGGUAN,
             allowCrossRegion: Boolean = false,
             maxCrossRegion: Int = DEFAULT_MAX_CROSS_REGION,
             table: List<AllocationEntry> = TABLE,
@@ -312,7 +312,7 @@ interface FieldAllocationContract {
         /** 选中州 → 分野宿列表与高亮集合裁决入口（点雍州→井鬼高亮，切片-26:155）。 */
         fun lookupRegion(
             regionId: String,
-            scheme: ViewScheme = ViewScheme.XINGGUAN,
+            scheme: FieldAllocationContract.ViewScheme = FieldAllocationContract.ViewScheme.XINGGUAN,
             table: List<AllocationEntry> = TABLE,
             regions: List<RegionEntry> = REGIONS,
         ): AllocationResult {
@@ -415,33 +415,33 @@ object FieldAllocationAdvisor : FieldAllocationContract {
     /** 选中宿门面：委托 [FieldAllocationContract.Contract.lookupMansion]，纯函数无附加状态。 */
     fun lookupMansion(
         mansionId: String,
-        scheme: ViewScheme = ViewScheme.XINGGUAN,
+        scheme: FieldAllocationContract.ViewScheme = FieldAllocationContract.ViewScheme.XINGGUAN,
         allowCrossRegion: Boolean = false,
         maxCrossRegion: Int = FieldAllocationContract.Contract.DEFAULT_MAX_CROSS_REGION,
-        table: List<AllocationEntry> = FieldAllocationContract.Contract.TABLE,
-        regions: List<RegionEntry> = FieldAllocationContract.Contract.REGIONS,
-    ): AllocationResult = FieldAllocationContract.Contract.lookupMansion(
+        table: List<FieldAllocationContract.AllocationEntry> = FieldAllocationContract.Contract.TABLE,
+        regions: List<FieldAllocationContract.RegionEntry> = FieldAllocationContract.Contract.REGIONS,
+    ): FieldAllocationContract.AllocationResult = FieldAllocationContract.Contract.lookupMansion(
         mansionId, scheme, allowCrossRegion, maxCrossRegion, table, regions,
     )
 
     /** 选中州门面：委托 [FieldAllocationContract.Contract.lookupRegion]。 */
     fun lookupRegion(
         regionId: String,
-        scheme: ViewScheme = ViewScheme.XINGGUAN,
-        table: List<AllocationEntry> = FieldAllocationContract.Contract.TABLE,
-        regions: List<RegionEntry> = FieldAllocationContract.Contract.REGIONS,
-    ): AllocationResult = FieldAllocationContract.Contract.lookupRegion(regionId, scheme, table, regions)
+        scheme: FieldAllocationContract.ViewScheme = FieldAllocationContract.ViewScheme.XINGGUAN,
+        table: List<FieldAllocationContract.AllocationEntry> = FieldAllocationContract.Contract.TABLE,
+        regions: List<FieldAllocationContract.RegionEntry> = FieldAllocationContract.Contract.REGIONS,
+    ): FieldAllocationContract.AllocationResult = FieldAllocationContract.Contract.lookupRegion(regionId, scheme, table, regions)
 
     /** 闭环自检门面：委托 [FieldAllocationContract.Contract.checkClosedLoop]。 */
     fun checkClosedLoop(
         mansionId: String,
         regionId: String,
-        table: List<AllocationEntry> = FieldAllocationContract.Contract.TABLE,
-    ): AllocationResult.ClosedLoop = FieldAllocationContract.Contract.checkClosedLoop(mansionId, regionId, table)
+        table: List<FieldAllocationContract.AllocationEntry> = FieldAllocationContract.Contract.TABLE,
+    ): FieldAllocationContract.AllocationResult.ClosedLoop = FieldAllocationContract.Contract.checkClosedLoop(mansionId, regionId, table)
 
     /** 表完整性自检门面：委托 [FieldAllocationContract.Contract.audit]。 */
     fun audit(
-        table: List<AllocationEntry> = FieldAllocationContract.Contract.TABLE,
-        regions: List<RegionEntry> = FieldAllocationContract.Contract.REGIONS,
-    ): AuditReport = FieldAllocationContract.Contract.audit(table, regions)
+        table: List<FieldAllocationContract.AllocationEntry> = FieldAllocationContract.Contract.TABLE,
+        regions: List<FieldAllocationContract.RegionEntry> = FieldAllocationContract.Contract.REGIONS,
+    ): FieldAllocationContract.AuditReport = FieldAllocationContract.Contract.audit(table, regions)
 }

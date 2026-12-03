@@ -363,7 +363,7 @@ data class RowInterval(
         get() = endExclusive - start
 
     /** 行是否落在区间内。 */
-    fun contains(row: Int): Boolean = row in start until endExclusive
+    operator fun contains(row: Int): Boolean = row in start until endExclusive
 
     /** 与另一区间求交集；无重叠返回空区间。 */
     fun intersect(other: RowInterval): RowInterval {

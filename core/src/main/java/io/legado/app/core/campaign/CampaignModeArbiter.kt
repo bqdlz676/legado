@@ -426,7 +426,7 @@ interface CampaignModeArbiter {
             }
             if (a is GeoCoord.LatLng && b is GeoCoord.LatLng) {
                 val dLat = a.latDeg - b.latDeg
-                val dLng = (a.lngDeg - b.lngDeg) * kotlin.math.cos(kotlin.math.toRadians((a.latDeg + b.latDeg) / 2.0))
+                val dLng = (a.lngDeg - b.lngDeg) * kotlin.math.cos(Math.toRadians((a.latDeg + b.latDeg) / 2.0))
                 return KM_PER_LAT_DEG * kotlin.math.hypot(dLat, dLng)
             }
             return 0.0

@@ -278,7 +278,7 @@ object ChapterSplitRules {
             )
         }
         val preamble = preambleRange(lines, matches.first().line)
-        return SplitResult(chapters = chapters, preamble = preamble, notes = notes.toList())
+        return SplitResult.Split(chapters = chapters, preamble = preamble, notes = notes.toList())
     }
 
     /** 卷首内容：首个标题之前的行整体保留；全空白则不给区间，不丢任何一行。 */

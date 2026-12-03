@@ -60,7 +60,7 @@ data class CurlGeometry(
 
             // 翻起角：拖拽向量相对页边（向下）的侧向偏角，钳到 0..π/2。
             // 三角库回 Double，落回本件 Float 口径，避免 Float/Double 混算。
-            val angle = atan2(abs(dx), abs(dy)).coerceIn(0.0, PI / 2).toFloat()
+            val angle = atan2(abs(dx.toDouble()), abs(dy.toDouble())).coerceIn(0.0, PI / 2).toFloat()
             val shadow = (maxShadow * cos(angle.toDouble())).toFloat()
             return CurlGeometry(
                 isFlat = false,

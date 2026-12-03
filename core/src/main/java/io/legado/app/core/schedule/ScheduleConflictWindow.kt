@@ -358,13 +358,13 @@ object ScheduleConflictWindow : ScheduleConflictWindowContract {
 
     /** 冲突与提醒判定门面：委托 [ScheduleConflictWindowContract.Contract.analyze]，纯函数无附加状态。 */
     fun analyze(
-        items: List<ScheduleItem>,
-        tiers: List<ReminderTier>,
+        items: List<ScheduleConflictWindowContract.ScheduleItem>,
+        tiers: List<ScheduleConflictWindowContract.ReminderTier>,
         nowMillis: Long,
         bufferMillis: Long,
         cooldownMillis: Long,
         history: Map<String, Long>,
-    ): ConflictWindowOutcome =
+    ): ScheduleConflictWindowContract.ConflictWindowOutcome =
         ScheduleConflictWindowContract.Contract.analyze(
             items, tiers, nowMillis, bufferMillis, cooldownMillis, history,
         )

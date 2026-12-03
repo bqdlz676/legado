@@ -201,16 +201,16 @@ object WeatherRoadwaySpeedResolver : WeatherRoadwaySpeedContract {
 
     /** 查表门面：委托 [WeatherRoadwaySpeedContract.Contract.resolve]，纯函数无附加状态。 */
     fun resolve(
-        weather: WeatherKind?,
-        roadway: RoadwayKind?,
+        weather: WeatherRoadwaySpeedContract.WeatherKind?,
+        roadway: WeatherRoadwaySpeedContract.RoadwayKind?,
     ): WeatherRoadwaySpeedContract.SpeedOutcome =
         WeatherRoadwaySpeedContract.Contract.resolve(weather, roadway)
 
     /** 标签解析门面：委托 [WeatherRoadwaySpeedContract.Contract.parseWeather]。 */
-    fun parseWeather(label: String?): WeatherKind? =
+    fun parseWeather(label: String?): WeatherRoadwaySpeedContract.WeatherKind? =
         WeatherRoadwaySpeedContract.Contract.parseWeather(label)
 
     /** 标签解析门面：委托 [WeatherRoadwaySpeedContract.Contract.parseRoadway]。 */
-    fun parseRoadway(label: String?): RoadwayKind? =
+    fun parseRoadway(label: String?): WeatherRoadwaySpeedContract.RoadwayKind? =
         WeatherRoadwaySpeedContract.Contract.parseRoadway(label)
 }

@@ -438,6 +438,7 @@ object QuotationNormalizer {
             }
             appendOutput(ch.toString(), i)
             trailingEllipsis = false
+            index += 1
         }
 
         // ---- 折叠与登记辅助 ----

@@ -35,7 +35,7 @@ class FakeLogPort : LogPort {
 
     private val records: MutableList<LogEntry> = mutableListOf()
 
-    override fun log(level: Level, tag: String, message: String) {
+    override fun log(level: LogPort.Level, tag: String, message: String) {
         records.add(LogEntry(level, tag, message))
     }
 

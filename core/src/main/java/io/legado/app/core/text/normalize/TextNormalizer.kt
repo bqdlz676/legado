@@ -89,7 +89,7 @@ class TextNormalizer(
 
     /** 分组 → 规则 id：标点组挂 [NormalizeRule.UnifyPunct] 的规则 id，其余组用分组名留痕。 */
     private fun ruleIdFor(group: String): String = when (group) {
-        NormalizeProfile.GROUP_PUNCT -> NormalizeRule.RULE_UNIFY_PUNCT
+        GROUP_PUNCT -> NormalizeRule.RULE_UNIFY_PUNCT
         else -> group
     }
 

@@ -274,6 +274,9 @@ sealed class CharDecision {
     /** 被决策的原字符（回源核对用，不做字符改写）。 */
     abstract val char: Char
 
+    /** 决策原因短句；普通落位无原因，留 null。 */
+    open val reason: String? = null
+
     /** 普通落位：占整格，不压缩、不悬挂。 */
     data class Placed(
         override val index: Int,

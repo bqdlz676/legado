@@ -243,7 +243,7 @@ interface DynasticVitalityContract {
             }
             // 同年两条锚点强度不一 = 同一时点两个国势，归属不可判，拒绝入表。
             val duplicate = profile.milestones.groupBy { it.year }
-                .firstOrNull { (_, list) -> list.size > 1 }
+                .entries.firstOrNull { (_, list) -> list.size > 1 }
             if (duplicate != null) {
                 return "公元 ${duplicate.key} 年登记 ${duplicate.value.size} 条里程碑，同年强度歧义"
             }
@@ -342,7 +342,7 @@ interface DynasticVitalityContract {
             }
             val slopes = DoubleArray(n)
             slopes[0] = secants[0]
-            slopes[n - 1] = secants[n - 1]
+            slopes[n - 1] = secants[n - 2]
             for (i in 1 until n - 1) {
                 val left = secants[i - 1]
                 val right = secants[i]

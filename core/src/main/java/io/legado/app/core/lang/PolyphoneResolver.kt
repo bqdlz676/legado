@@ -114,7 +114,7 @@ object PolyphoneResolver {
         if (targetOffset != null && (targetOffset < 0 || targetOffset >= text.length)) {
             val clamped = targetOffset.coerceIn(0, text.length - 1)
             return ResolveResult.OffsetOutOfRange(
-                reason = "下标 $targetOffset 越界（正文长度 ${text.length}），已钳位到 $clampedOffset 留痕",
+                reason = "下标 $targetOffset 越界（正文长度 ${text.length}），已钳位到 $clamped 留痕",
                 requestedOffset = targetOffset, clampedOffset = clamped,
             )
         }

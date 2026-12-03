@@ -13,7 +13,7 @@ package io.legado.app.core.timeline.topic
  * 〔排序口径〕所有出参按 year 升序、同年按 id 升序；确定性兜底，避免资产排列顺序
  * 影响展示稳定性。
  */
-class TimelineWindow(entries: List<TimelineEntry>) {
+class TimelineWindow(private val entries: List<TimelineEntry>) {
 
     /** 年键 → 该年条目列表（已按 id 升序）；null 年份不入桶。 */
     private val byYear: Map<Int, List<TimelineEntry>> = entries

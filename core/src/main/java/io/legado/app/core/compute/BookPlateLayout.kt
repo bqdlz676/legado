@@ -125,7 +125,7 @@ object BookPlateLayout {
                 if (wrapped is Fit.Fitted) {
                     val lines = splitTitle(title, wrapped.charsPerLine)
                     val plate = buildPlate(input, innerW, innerH, wrapped, lines, spine)
-                    return BookPlateLayoutResult.Wrapped(plate, lines, WrapReason.forStyle(input.style))
+                    return BookPlateLayoutResult.Wrapped(plate, plate.titleLines, WrapReason.forStyle(input.style))
                 }
                 return BookPlateLayoutResult.Clamped(
                     plate = null,

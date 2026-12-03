@@ -225,7 +225,7 @@ object FontFallbackResolver {
 
     // 组合附加符号判定：松音 / 围合 / 间距组合标记三类跟随基字。
     private fun isCombiningMark(codepoint: Int): Boolean {
-        val type = Character.getType(codepoint)
+        val type = Character.getType(codepoint).toByte()
         return type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK ||
             type == Character.COMBINING_SPACING_MARK
     }

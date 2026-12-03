@@ -128,7 +128,7 @@ class StarCatalog(private val source: AstroTextSource) {
         var unmatched = parsedNames.unmatched
         for ((starId, names) in parsedNames.byStarId) {
             if (starIdSet.contains(starId)) {
-                attached[starId] = names
+                attached[starId] = names.toMutableList()
             } else {
                 unmatched += names.size
             }
