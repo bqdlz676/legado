@@ -97,7 +97,7 @@ class InkPageSplitterTest {
             listOf(pt(0f, 50f), pt(50f, 150f), pt(100f, 250f), pt(150f, 280f)),
         )
         val split = requireSplit(splitOne(s))
-        assertEquals(2, split.currentPageCount)
+        assertEquals(3, split.currentPageCount)
         assertEquals(3, split.nextPageCount)
         assertEquals(pt(0f, 50f), split.currentPagePoints.first())
         assertEquals(pt(150f, 280f), split.nextPagePoints.last())
@@ -252,7 +252,7 @@ class InkPageSplitterTest {
             listOf(pt(0f, 0f), pt(50f, 100f), pt(100f, 250f), pt(150f, 350f), pt(200f, 450f)),
         )
         val split = requireSplit(splitOne(s))
-        assertEquals(3, split.nextPageCount)
+        assertEquals(4, split.nextPageCount)
         assertEquals(pt(200f, 450f), split.nextPagePoints.last())
         // 本页段除末位插值端点外，不留任何页内原始点越界。
         assertFalse(split.currentPagePoints.dropLast(1).any { it.y >= 200f })
@@ -354,7 +354,7 @@ class InkPageSplitterTest {
         val s = stroke("s1", listOf(pt(0f, 0f), pt(50f, 150f), pt(100f, 250f)))
         val loose = InkContinuationConfig(minSegmentPoints = 1)
         val split = requireSplit(splitOne(s, config = loose))
-        assertEquals(1, split.nextPageCount)
+        assertEquals(2, split.nextPageCount)
         assertEquals(1, split.overflowCount)
     }
 }

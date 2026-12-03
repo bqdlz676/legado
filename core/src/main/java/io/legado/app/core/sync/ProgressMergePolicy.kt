@@ -232,12 +232,16 @@ object ProgressMergePolicy {
 
     // ---- 内部实现 ----
 
-    /** 裁决比较器：updatedAt 降序 → deviceId 字典序降序 → chapterId 降序 → charOffset 降序。 */
+    /**
+     * 裁决比较器：updatedAt → deviceId → chapterId → charOffset 自然升序，交 [maxOf] / [maxWith]
+     * 取最大者为胜者——晚时间戳胜、同刻字典序大者胜（与本文件 :182-183 既有 minWith/maxWith
+     * 配升序选择器的口径一致；descending 比较器配 maxWith 会把自然最小者选成胜者）。
+     */
     private val winnerComparator: Comparator<ProgressRecord> =
-        compareByDescending<ProgressRecord> { it.updatedAt }
-            .thenByDescending { it.deviceId }
-            .thenByDescending { it.chapterId }
-            .thenByDescending { it.charOffset }
+        compareBy<ProgressRecord> { it.updatedAt }
+            .thenBy { it.deviceId }
+            .thenBy { it.chapterId }
+            .thenBy { it.charOffset }
 
     /** 双记录裁决：返回比较器下的胜者；比较结果确定，不依赖输入顺序。 */
     private fun chooseWinner(a: ProgressRecord, b: ProgressRecord): ProgressRecord =
