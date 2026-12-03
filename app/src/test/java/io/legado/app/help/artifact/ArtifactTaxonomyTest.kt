@@ -3,7 +3,6 @@ package io.legado.app.help.artifact
 import io.legado.app.help.artifact.ArtifactTaxonomy.Companion.resolveByAliasIndex
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -15,6 +14,16 @@ import org.junit.Test
  * 合并类目拆分、剔出与扩项分支。既有 [ArtifactCategory] 只读引用，本测试不改既有契约。
  */
 class ArtifactTaxonomyTest {
+
+    /**
+     * JUnit 4.13.2 的 [org.junit.Assert] 未提供 assertInstanceOf；本私有封装保持「类型断言 + 回传实例」
+     * 语义，等价 JUnit5 `Assertions.assertInstanceOf`；调用点签名与原写法一致。
+     */
+    private fun <T> assertInstanceOf(expected: Class<T>, actual: Any?): T {
+        org.junit.Assert.assertTrue(expected.isInstance(actual))
+        @Suppress("UNCHECKED_CAST")
+        return actual as T
+    }
 
     @Test
     fun `十七类枚举清点为十七项且wire逐字对齐F07名单`() {

@@ -1,13 +1,22 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** 称谓推算纯 JVM 验收（只用 org.junit + 标准库）：父子 / 母子 / 兄弟 / 姐妹 / 祖孙 / 堂亲 /
  * 表亲 / 姻亲 / 拟制单标，及同一人、空路径、超三服、类型未登记、性别缺失、排行缺失、确定性等边界。 */
 class KinshipAddressingTest {
+
+    /**
+     * JUnit 4.13.2 的 [org.junit.Assert] 未提供 assertInstanceOf；本私有封装保持「类型断言 + 回传实例」
+     * 语义，等价 JUnit5 `Assertions.assertInstanceOf`；调用点签名与原写法一致。
+     */
+    private fun <T> assertInstanceOf(expected: Class<T>, actual: Any?): T {
+        org.junit.Assert.assertTrue(expected.isInstance(actual))
+        @Suppress("UNCHECKED_CAST")
+        return actual as T
+    }
 
     private fun person(name: String, gender: KinGender = KinGender.UNKNOWN) = KinPerson(name, gender)
     private fun step(r: KinRelation, o: AgeOrder = AgeOrder.UNKNOWN) = KinStep(r.name, o)

@@ -1,7 +1,6 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -12,6 +11,16 @@ import org.junit.Test
  * （空表 / 正名空白 / 别名空白 / 超上限）。既有 W118 / W132 / W135 契约只读参考，本测试不改既有文件。
  */
 class ArtifactAliasMergeTest {
+
+    /**
+     * JUnit 4.13.2 的 [org.junit.Assert] 未提供 assertInstanceOf；本私有封装保持「类型断言 + 回传实例」
+     * 语义，等价 JUnit5 `Assertions.assertInstanceOf`；调用点签名与原写法一致。
+     */
+    private fun <T> assertInstanceOf(expected: Class<T>, actual: Any?): T {
+        org.junit.Assert.assertTrue(expected.isInstance(actual))
+        @Suppress("UNCHECKED_CAST")
+        return actual as T
+    }
 
     /** 条目构造器：只填被测试字段，出现次数缺省 1。 */
     private fun entry(
@@ -114,7 +123,7 @@ class ArtifactAliasMergeTest {
 
     @Test
     fun `频次并列取笔画少者为正名`() {
-        val result = ArtifactAliasMerge.merge(entry("诸葛亮", aliases = listOf("孔明")))
+        val result = ArtifactAliasMerge.merge(listOf(entry("诸葛亮", aliases = listOf("孔明"))))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         val group = merged(result).groups.single()
@@ -126,7 +135,7 @@ class ArtifactAliasMergeTest {
     fun `笔画并列取字典序靠前为正名`() {
         // 「山水」「子凤」笔画合计均为 7（山3+水4 / 子3+凤4），频次与笔画双并列，落字典序。
         val expected = minOf("山水", "子凤")
-        val result = ArtifactAliasMerge.merge(entry("山水", aliases = listOf("子凤")))
+        val result = ArtifactAliasMerge.merge(listOf(entry("山水", aliases = listOf("子凤"))))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         val group = merged(result).groups.single()
@@ -219,7 +228,7 @@ class ArtifactAliasMergeTest {
 
     @Test
     fun `组内重复登记标签入剔除清单`() {
-        val result = ArtifactAliasMerge.merge(entry("书院", aliases = listOf("书院")))
+        val result = ArtifactAliasMerge.merge(listOf(entry("书院", aliases = listOf("书院"))))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         val merged = merged(result)

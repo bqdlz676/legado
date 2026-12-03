@@ -1,7 +1,6 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -12,6 +11,16 @@ import org.junit.Test
  * 既有 W08 / W19 / W25 契约只读引用，本测试不改既有文件。
  */
 class ArtifactRelationInferenceTest {
+
+    /**
+     * JUnit 4.13.2 的 [org.junit.Assert] 未提供 assertInstanceOf；本私有封装保持「类型断言 + 回传实例」
+     * 语义，等价 JUnit5 `Assertions.assertInstanceOf`；调用点签名与原写法一致。
+     */
+    private fun <T> assertInstanceOf(expected: Class<T>, actual: Any?): T {
+        org.junit.Assert.assertTrue(expected.isInstance(actual))
+        @Suppress("UNCHECKED_CAST")
+        return actual as T
+    }
 
     private fun source(book: String, chapter: String) = ArtifactSourceRef(book, chapter)
 
@@ -161,7 +170,7 @@ class ArtifactRelationInferenceTest {
     }
 
     @Test
-    fun `消歧确定性: 唯一胜者落Inferred且带回出处与段落证据`() {
+    fun `消歧确定性：唯一胜者落Inferred且带回出处与段落证据`() {
         val anchor = entry("东皇", sources = listOf(source("《楚辞》", "九歌")), paragraphs = listOf("p-01"))
         val winner = entry(
             "东皇太一",
