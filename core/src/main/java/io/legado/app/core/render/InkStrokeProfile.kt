@@ -122,12 +122,12 @@ object InkStrokeProfile {
             val jitterN = (rng.nextUnit() * 2.0 - 1.0) * amp
             profilePoints.add(
                 StrokeProfilePoint(
-                    x = p.x + tangent.tx * jitterT + normal.nx * jitterN,
-                    y = p.y + tangent.ty * jitterT + normal.ny * jitterN,
+                    x = p.x + tangent.tx * jitterT + normal.tx * jitterN,
+                    y = p.y + tangent.ty * jitterT + normal.ty * jitterN,
                     tangentX = tangent.tx,
                     tangentY = tangent.ty,
-                    normalX = normal.nx,
-                    normalY = normal.ny,
+                    normalX = normal.tx,
+                    normalY = normal.ty,
                     width = width,
                     pressureRatio = pressureRatio(p, speeds[i], config),
                     arcRatio = arcRatio,
@@ -331,8 +331,7 @@ object InkStrokeProfile {
         }
     }
 
-    private companion object {
-        /** 参考时间步（秒）：时间戳缺省 / 倒挂时按 60fps 等步长反推速度，测试不绑真实帧率。 */
+    /** 参考时间步（秒）：时间戳缺省 / 倒挂时按 60fps 等步长反推速度，测试不绑真实帧率。 */
         const val REFERENCE_DT: Double = 1.0 / 60.0
         /** 起笔爬升段宽度下限占满宽比例；起步不贴零，避免起笔成针尖断点。 */
         const val ONSET_FLOOR: Double = 0.35
@@ -342,7 +341,6 @@ object InkStrokeProfile {
         const val ZERO_VECTOR_EPS: Double = 1e-12
         const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
         const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
-    }
 }
 
 /**

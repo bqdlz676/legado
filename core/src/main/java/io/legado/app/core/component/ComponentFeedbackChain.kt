@@ -83,11 +83,11 @@ object ComponentFeedbackChain {
 
         for ((index, event) in events.withIndex()) {
             when (event.kind) {
-                GestureKind.PRESS_DOWN -> {
+                GestureKind.PressDown -> {
                     pressTime = event.timestampMillis
                     frames.add(FeedbackFrame(ChainPhase.PRESSED, tiers.getValue(ChainPhase.PRESSED), event.timestampMillis))
                 }
-                GestureKind.MOVE -> {
+                GestureKind.Move -> {
                     maxDisplacement = maxOf(maxDisplacement, event.displacementPx)
                     if (event.displacementPx >= thresholds.dragDisplacementPx) {
                         frames.add(FeedbackFrame(ChainPhase.DRAGGING, tiers.getValue(ChainPhase.DRAGGING), event.timestampMillis))
@@ -96,17 +96,17 @@ object ComponentFeedbackChain {
                         frames.add(FeedbackFrame(ChainPhase.PRESSED, tiers.getValue(ChainPhase.PRESSED), event.timestampMillis))
                     }
                 }
-                GestureKind.LONG_PRESS_TRIGGER -> {
+                GestureKind.LongPressTrigger -> {
                     longPressFired = true
                     frames.add(FeedbackFrame(ChainPhase.LONG_PRESSED, tiers.getValue(ChainPhase.LONG_PRESSED), event.timestampMillis))
                 }
-                GestureKind.CANCEL -> {
+                GestureKind.Cancel -> {
                     return FeedbackChainResult.Cancelled(
                         frames = frames.toList(),
                         reason = "手势被取消（事件 #$index @${event.timestampMillis}ms）：反馈回静息，不发回弹帧",
                     )
                 }
-                GestureKind.RELEASE -> {
+                GestureKind.Release -> {
                     val duration = pressTime?.let { event.timestampMillis - it } ?: 0L
                     val verdict = resolveVerdict(
                         maxDisplacement = maxDisplacement,

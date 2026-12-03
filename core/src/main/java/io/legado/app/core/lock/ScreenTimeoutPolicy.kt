@@ -264,7 +264,7 @@ object ScreenTimeoutPolicy : ScreenTimeoutPolicyContract {
         readingAloud: Boolean,
         pageAnimationRunning: Boolean,
         keepAwakeWhileReading: Boolean,
-        config: ScreenTimeoutPolicyContract.TimeoutConfig = ScreenTimeoutPolicyContract.TimeoutConfig(),
+        config: ScreenTimeoutPolicyContract.Contract.TimeoutConfig = ScreenTimeoutPolicyContract.Contract.TimeoutConfig(),
     ): ScreenTimeoutPolicyContract.ScreenTimeoutOutcome =
         ScreenTimeoutPolicyContract.Contract.evaluate(
             idleSinceTouchMillis,
@@ -277,9 +277,9 @@ object ScreenTimeoutPolicy : ScreenTimeoutPolicyContract {
     /** 快照重载门面转发：委托 [Contract.evaluate] 的 [TimeoutInput] 入口。 */
     fun evaluate(
         input: ScreenTimeoutPolicyContract.TimeoutInput,
-        config: ScreenTimeoutPolicyContract.TimeoutConfig = ScreenTimeoutPolicyContract.TimeoutConfig(),
+        config: ScreenTimeoutPolicyContract.Contract.TimeoutConfig = ScreenTimeoutPolicyContract.Contract.TimeoutConfig(),
     ): ScreenTimeoutPolicyContract.ScreenTimeoutOutcome = ScreenTimeoutPolicyContract.Contract.evaluate(input, config)
 
     /** 阈值配置门面转发：缺省四项集中常量，供接线层只覆写需要调整的项。 */
-    fun defaultConfig(): ScreenTimeoutPolicyContract.TimeoutConfig = ScreenTimeoutPolicyContract.TimeoutConfig()
+    fun defaultConfig(): ScreenTimeoutPolicyContract.Contract.TimeoutConfig = ScreenTimeoutPolicyContract.Contract.TimeoutConfig()
 }
