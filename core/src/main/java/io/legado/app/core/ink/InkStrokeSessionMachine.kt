@@ -224,11 +224,11 @@ object InkStrokeSessionMachine {
 
     // ---- 内部工具 ----
 
-    /** 会话草稿态转采样器状态：空草稿对采样器空闲态，否则对采样中态。 */
+    /**
+     * 会话草稿态转采样器状态：会话已起笔，对应采样中态（空草稿即采样中空列）。
+     * 采样器契约要求 Begin 先于 Move，空闲态上首点会落 NOT_STARTED；会话 Begin 已等价
+     * 采样器 Begin，故空草稿不得回落采样器空闲态。
+     */
     private fun draftToSampler(state: StrokeSessionState.Drafting): StrokeState =
-        if (state.points.isEmpty()) {
-            StrokeState.Idle
-        } else {
-            StrokeState.Sampling(state.points)
-        }
+        StrokeState.Sampling(state.points)
 }
