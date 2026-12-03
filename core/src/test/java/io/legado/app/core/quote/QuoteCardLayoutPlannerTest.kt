@@ -173,7 +173,7 @@ class QuoteCardLayoutPlannerTest {
     @Test
     fun `行高变大保留行数减少`() {
         // 红点：保留行数不随行高变化（按字数或固定容量折算），两次保留行数相等断言会红。
-        const val bodyLines = 100
+        val bodyLines = 100
         val tallLine = QuoteCardLayoutPlanner.plan(makeRequest(bodyLines = bodyLines, lineHeight = 40)) as Cropped
         val baseLine = QuoteCardLayoutPlanner.plan(makeRequest(bodyLines = bodyLines, lineHeight = 29)) as Cropped
         assertEquals(45, tallLine.retainedBodyLines)
