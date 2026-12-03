@@ -34,7 +34,7 @@ sealed class NormalizeRule {
      * 剔除零宽字符：不可见拼接符（零宽空格 / 连接符 / BOM 等）不进正字比对，
      * 留在文中会把同一个词切成两段，故任何档位下都先剥掉。
      */
-    data object DropZeroWidth : NormalizeRule {
+    data object DropZeroWidth : NormalizeRule() {
         override val id: String = RULE_DROP_ZERO_WIDTH
         override val why: String = "剔除零宽字符：不可见拼接符不进正字比对，避免同词被切成两段"
     }
@@ -43,7 +43,7 @@ sealed class NormalizeRule {
      * 统一异体标点：全半角、弯直引号等在检索与命中口径上并轨；仅宽松档启用，
      * 严格 / 通行档保留原标点，避免把本有语义差别的标点提前合并。
      */
-    data object UnifyPunct : NormalizeRule {
+    data object UnifyPunct : NormalizeRule() {
         override val id: String = RULE_UNIFY_PUNCT
         override val why: String = "统一异体标点：全半角与弯直引号在检索命中口径上并轨"
     }

@@ -86,8 +86,8 @@ class AhoCorasick private constructor(
         /** 构建期内部表：BFS 凝固失败链与 output 链后拷成只读数组，构造完成即丢弃。 */
         private class Builder {
             val children = mutableListOf<MutableMap<Char, Int>>(mutableMapOf())
-            val ownIds = mutableListOf<MutableList<Int>>(mutableListOf<MutableList<Int>>(mutableListOf<Int>()))
-            val ownLengths = mutableListOf<MutableList<Int>>(mutableListOf<MutableList<Int>>(mutableListOf<Int>()))
+            val ownIds = mutableListOf<MutableList<Int>>(mutableListOf<Int>())
+            val ownLengths = mutableListOf<MutableList<Int>>(mutableListOf<Int>())
 
             fun insert(term: Term) {
                 if (term.text.isEmpty()) return
