@@ -92,7 +92,7 @@ jobs:
 
           # 码变白名单（命中任一即必须跑完整构建链）：应用/模块/截图/三方源码、Gradle 构建面、
           # CI 配置与 composite action、版本号、以及两个被 workflow 直接调用的数据脚本。
-          CODE_PREFIXES = ('app/', 'modules/', 'screenshot/', 'third_party/',
+          CODE_PREFIXES = ('app/', 'core/', 'data/', 'modules/', 'screenshot/', 'third_party/',
                            'gradle/', 'buildSrc/', '.github/')
           CODE_EXACT = {'build.gradle', 'settings.gradle', 'settings.gradle.kts',
                         'gradle.properties', 'gradlew', 'gradlew.bat',
