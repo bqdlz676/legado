@@ -930,6 +930,26 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # 绿跑 XML：供取证下载（artifact: test-results-core），默认 success() 条件；
+      # 失败时 XML 由下面失败专用步骤兜底。路径放宽为递归 **：Gradle 报告可能落在变体子目录。
+      - name: Upload core JUnit XML results
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-core
+          path: core/build/test-results/**/*.xml
+          if-no-files-found: warn
+
+      # 失败专用取证：测试步骤一旦失败，默认 success() 条件的上传步骤会被跳过，
+      # 导致失败 core 的 JUnit XML（含 <failure> 的 expected/actual 与堆栈）不出现在产物列表。
+      # 本步骤显式 if: failure() 兜底，artifact 名带 -failed 后缀；aggregate 不下载 core 产物，不撞车。
+      - name: Upload failed-core JUnit XML (failure-only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-core-failed
+          path: core/build/test-results/**/*.xml
+          if-no-files-found: warn
+
   test-aggregate:
     name: Aggregate & assert test totals
     # 车道闸：仅码变车道执行基线总数硬断言；非码变车道本 job 跳过，结论由 lane-summary 给出。

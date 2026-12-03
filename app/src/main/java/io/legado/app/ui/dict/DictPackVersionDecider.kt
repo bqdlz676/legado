@@ -42,13 +42,13 @@ object DictPackVersionDecider {
             ?: return rejected(candidate, installedRaw, candidateRaw)
 
         return when (compareCore(installedVersion, candidateVersion)) {
-            DictPackVersionOrder.NEWER -> adjudicated(
+            DictPackVersionOrder.OLDER -> adjudicated(
                 installed = installedVersion,
                 candidate = candidateVersion,
                 verdict = DictPackVersionVerdict.INSTALLABLE,
                 order = DictPackVersionOrder.NEWER,
             )
-            DictPackVersionOrder.OLDER -> adjudicated(
+            DictPackVersionOrder.NEWER -> adjudicated(
                 installed = installedVersion,
                 candidate = candidateVersion,
                 verdict = DictPackVersionVerdict.DOWNGRADE_REJECTED,
