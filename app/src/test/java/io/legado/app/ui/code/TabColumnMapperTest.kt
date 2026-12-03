@@ -110,7 +110,7 @@ class TabColumnMapperTest {
         val state = TabColumnMapper.map("a\u0305b", config())
         val mapped = asMapped(state)
 
-        assertEquals(listOf(0, 1, 1), mapped.mapping.cells.map { it.displayColumn })
+        assertEquals(listOf(0, 0, 1), mapped.mapping.cells.map { it.displayColumn })
     }
 
     // ---------- 软换行 ----------
