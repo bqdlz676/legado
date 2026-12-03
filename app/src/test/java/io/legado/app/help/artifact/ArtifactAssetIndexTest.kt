@@ -2,7 +2,6 @@ package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
