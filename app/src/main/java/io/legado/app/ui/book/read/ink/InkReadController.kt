@@ -26,6 +26,7 @@ import io.legado.app.ui.book.read.vertical.verticalBodyText
 import io.legado.app.ui.book.read.vertical.verticalTitle
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefString
+import io.legado.app.utils.putPrefString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -124,6 +125,23 @@ class InkReadController(
     var scrollTick by mutableStateOf(0)
         private set
 
+    /**
+     * 当前排版方向（竖排 / 横排；R4：同一分页引擎的两种模式，不是两个引擎）。
+     * 真值由偏好回源，切换写回偏好；翻页形态 / 手势轴经 [ReaderLayoutPolicy] 派生，
+     * 本类不自存第二份排版参数镜像。
+     */
+    var layoutMode by mutableStateOf(resolveLayoutMode())
+        private set
+
+    /**
+     * 章节结构边界出口（空章 / 超长行 / 图片占位计数）；由 ReadBook 当前章派生，
+     * 壳层据此落空态文案与图片占位标记，不另存章正文镜像（R5）。
+     */
+    var boundaryState by mutableStateOf(
+        ReaderBoundaryResolver.resolve(chapterPresent = false, bodyText = null, imageCount = 0),
+    )
+        private set
+
     /** 朗读切换回调：由宿主 Activity 灌入（起 / 停朗读服务），控制器不直接碰 Service 生命周期。 */
     var onReadAloudToggle: (() -> Unit)? = null
 
@@ -151,6 +169,35 @@ class InkReadController(
             durChapterPos = durChapterPos,
             success = success,
         )
+    }
+
+    /**
+     * 横竖切换：翻转排版方向并写回偏好；清气泡与引擎排版缓存后按新方向回源重排。
+     * 竖排 / 横排共用同一状态源 [ReadBook]，切换不另存章文本 / 进度镜像（R5）。
+     */
+    fun toggleLayoutMode() {
+        val next = if (layoutMode == ReaderLayoutMode.Vertical) {
+            ReaderLayoutMode.Horizontal
+        } else {
+            ReaderLayoutMode.Vertical
+        }
+        layoutMode = next
+        runCatching {
+            prefsContext.putPrefString(PREF_LAYOUT_MODE, next.name)
+        }
+        bubbleContent = null
+        engine?.invalidateCache()
+        syncChapterFromReadBook()
+    }
+
+    /** 偏好回源排版方向；键缺失 / 非法值回落竖排（新壳默认方向）。 */
+    private fun resolveLayoutMode(): ReaderLayoutMode {
+        val raw = runCatching { prefsContext.getPrefString(PREF_LAYOUT_MODE) }.getOrNull()
+        return when (raw) {
+            ReaderLayoutMode.Horizontal.name -> ReaderLayoutMode.Horizontal
+            ReaderLayoutMode.Vertical.name -> ReaderLayoutMode.Vertical
+            else -> ReaderLayoutMode.Vertical
+        }
     }
 
     /**
@@ -206,6 +253,17 @@ class InkReadController(
         bubbleCache.clear()
         bubbleContent = null
         engine?.invalidateCache()
+
+        // 章节结构边界归类（空章 / 超长行 / 图片占位计数）：正文与图片清单均从 ReadBook 当前章现取，
+        // 归类纯逻辑在 [ReaderBoundaryResolver]，本类不另存章正文 / 图片清单镜像。
+        val body = chapter?.verticalBodyText().orEmpty()
+        val imageCount = chapter?.paragraphItems?.count { it.isImage } ?: 0
+        boundaryState = ReaderBoundaryResolver.resolve(
+            chapterPresent = chapter != null,
+            bodyText = body,
+            imageCount = imageCount,
+        )
+
         layoutIfNeeded(pageView.width, pageView.height)
         // 章节内容就绪后触发一次被动出场扫描（Q-783）；正文尚未就绪时方法内部静默返回，等下次回源再触发。
         schedulePassiveAppearanceScan()
@@ -270,8 +328,9 @@ class InkReadController(
     override fun turnPage(direction: EdgeDirection) {
         val e = engine ?: return
         if (pageView.isTurnAnimating()) return
-        // 掀角动画自右下掀起；动画期间由 isPageAnimating 屏蔽新的翻页与气泡。
-        pageView.startPageTurn(direction)
+        // 翻页形态随排版方向分派（R17）：竖排掀角，横排滑动；动画期间由 isPageAnimating 屏蔽新的翻页与气泡。
+        val style = ReaderLayoutPolicy.turnStyle(layoutMode)
+        pageView.startPageTurn(direction, style)
         // 页内翻页先走 ReadBook 页通道；章边界页通道落空后续接翻章通道。翻页状态真值在 ReadBook。
         when (direction) {
             EdgeDirection.Next -> {
@@ -553,6 +612,12 @@ class InkReadController(
          * 保持同一键，不另造 AppConfig 字段（新壳设置页未接，键位口径先对齐旧壳）。
          */
         const val PREF_DISABLE_RETURN_KEY = "disableReturnKey"
+
+        /**
+         * 排版方向偏好键（vertical / horizontal）；新壳首设回落竖排。
+         * 与既有 PREF_DISABLE_RETURN_KEY 同口径走原始偏好键，不另造 AppConfig 字段。
+         */
+        const val PREF_LAYOUT_MODE = "readLayoutMode"
     }
 }
 
