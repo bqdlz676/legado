@@ -348,14 +348,14 @@ object RegimeCalendarAdvisor : RegimeCalendarContract {
     fun resolve(
         year: Int,
         regime: String,
-        registry: List<RegimeCalendarContract.RegimeEraEntry> = Contract.REGISTRY,
+        registry: List<RegimeCalendarContract.RegimeEraEntry> = RegimeCalendarContract.Contract.REGISTRY,
     ): RegimeCalendarContract.RegimeResult =
         RegimeCalendarContract.Contract.resolve(year, regime, registry)
 
     /** 并立对照门面：委托 [RegimeCalendarContract.Contract.resolveAll]。 */
     fun resolveAll(
         year: Int,
-        registry: List<RegimeCalendarContract.RegimeEraEntry> = Contract.REGISTRY,
+        registry: List<RegimeCalendarContract.RegimeEraEntry> = RegimeCalendarContract.Contract.REGISTRY,
     ): RegimeCalendarContract.RegimeResult =
         RegimeCalendarContract.Contract.resolveAll(year, registry)
 }

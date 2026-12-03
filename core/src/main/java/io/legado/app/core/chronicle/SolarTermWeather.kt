@@ -580,8 +580,8 @@ object SolarTermWeatherAdvisor : SolarTermWeatherContract {
         localMinute: Double,
         bodyText: String? = null,
         overrideWord: String? = null,
-        transitionWindowDays: Double = Contract.DEFAULT_TRANSITION_DAYS,
-        registry: List<SolarTermWeatherContract.TermEntry> = Contract.SOLAR_TERMS,
+        transitionWindowDays: Double = SolarTermWeatherContract.Contract.DEFAULT_TRANSITION_DAYS,
+        registry: List<SolarTermWeatherContract.TermEntry> = SolarTermWeatherContract.Contract.SOLAR_TERMS,
     ): SolarTermWeatherContract.WeatherOutcome =
         SolarTermWeatherContract.Contract.resolve(
             year, month, day, localMinute, bodyText, overrideWord,

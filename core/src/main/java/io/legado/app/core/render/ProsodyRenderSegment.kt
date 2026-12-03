@@ -264,9 +264,9 @@ object ProsodyRenderSegment {
 
     /** 句读层级序数：数值越大层级越高，粗化取高档同口径。 */
     private fun pauseRank(level: ProsoLevel): Int = when (level) {
-        ProsoLevel.SENTENCE = 3
-        ProsoLevel.READ = 2
-        ProsoLevel.PAUSE = 1
+        ProsoLevel.SENTENCE -> 3
+        ProsoLevel.READ -> 2
+        ProsoLevel.PAUSE -> 1
     }
 
     /** 向上取整除法：分组数上限摊薄用，避免除零（调用方已保证 cap ≥ 1）。 */

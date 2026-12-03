@@ -444,7 +444,7 @@ interface AnomalyWitnessJudgeContract {
 
 /** 判定门面（归功能侧）：规则收口在 [Contract]，本对象只做转发，纯函数无附加状态。 */
 object AnomalyWitnessJudge : AnomalyWitnessJudgeContract {
-    fun judge(request: WitnessRequest): WitnessResult = Contract.judge(request)
-    fun judgeByCode(code: String?, request: WitnessRequest): WitnessResult = Contract.judgeByCode(code, request)
-    fun judgeBatch(requests: List<WitnessRequest>): List<WitnessResult> = Contract.judgeBatch(requests)
+    fun judge(request: WitnessRequest): WitnessResult = AnomalyWitnessJudgeContract.Contract.judge(request)
+    fun judgeByCode(code: String?, request: WitnessRequest): WitnessResult = AnomalyWitnessJudgeContract.Contract.judgeByCode(code, request)
+    fun judgeBatch(requests: List<WitnessRequest>): List<WitnessResult> = AnomalyWitnessJudgeContract.Contract.judgeBatch(requests)
 }

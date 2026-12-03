@@ -535,7 +535,7 @@ object InkPaletteResolver : InkPaletteContract {
     fun derive(
         seedRgb: Triple<Int, Int, Int>,
         mode: ThemeMode?,
-        minContrast: Double = Contract.DEFAULT_MIN_CONTRAST,
+        minContrast: Double = InkPaletteContract.Contract.DEFAULT_MIN_CONTRAST,
         grayTierCount: Int = 5,
     ): InkPaletteContract.InkPaletteOutcome =
         InkPaletteContract.Contract.derive(seedRgb, mode, minContrast, grayTierCount)

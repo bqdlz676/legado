@@ -11,7 +11,7 @@ import io.legado.app.core.annotate.AnnotationReplyState.OverDepthRejected
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyInput
 import io.legado.app.core.annotate.AnnotationReplyState.ReplyNode
-import io.legado.app.core.annotate.AnnotationReplyState.RootOnly
+import io.legado.app.core.annotate.AnnotationReplyState.ReplyFoldState.RootOnly
 import io.legado.app.core.annotate.AnnotationReplyState.VISIBLE_LEVELS
 
 /**

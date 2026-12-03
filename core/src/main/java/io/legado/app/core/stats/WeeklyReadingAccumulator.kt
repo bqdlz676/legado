@@ -2,7 +2,6 @@ package io.legado.app.core.stats
 
 import java.time.LocalDate
 import java.time.temporal.WeekFields
-import kotlin.math.floorDiv
 import kotlin.math.floorMod
 
 /**

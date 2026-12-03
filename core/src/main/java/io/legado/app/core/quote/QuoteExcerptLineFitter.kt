@@ -8,7 +8,7 @@ import io.legado.app.core.quote.QuoteExcerptLineState.RejectedCharCapNonPositive
 import io.legado.app.core.quote.QuoteExcerptLineState.RejectedEllipsisConflict
 import io.legado.app.core.quote.QuoteExcerptLineState.RejectedEmptyLines
 import io.legado.app.core.quote.QuoteExcerptLineState.RejectedLineCapOutOfRange
-import io.legado.app.core.quote.QuoteExcerptLineState.RejectedVisibleLinesNonPositive
+import io.legado.app.core.quote.QuoteExcerptLineState.QuoteExcerptLineOutcome.RejectedVisibleLinesNonPositive
 
 /**
  * 摘录卡行数取舍纯函数：给定已折好的逐行文本、可见行数上限、可选单行字符上限与省略记号，

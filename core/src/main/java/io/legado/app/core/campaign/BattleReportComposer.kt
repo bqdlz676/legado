@@ -374,15 +374,15 @@ interface BattleReportComposerContract {
 object BattleReportComposerAdvisor : BattleReportComposerContract {
 
     /** 装配门面：委托 [BattleReportComposerContract.Contract.compose]，纯函数无附加状态。 */
-    fun compose(request: ReportRequest): ComposerResult = Contract.compose(request)
+    fun compose(request: ReportRequest): ComposerResult = BattleReportComposerContract.Contract.compose(request)
 
     /** raw 装配门面：委托 [BattleReportComposerContract.Contract.composeRaw]。 */
     fun composeRaw(templateId: String, slots: Map<ReportSlot, Any?>): ComposerResult =
-        Contract.composeRaw(templateId, slots)
+        BattleReportComposerContract.Contract.composeRaw(templateId, slots)
 
     /** W38 战果映射门面：委托 [BattleReportComposerContract.Contract.composeOutcome]。 */
     fun composeOutcome(
         result: BattleOutcomeSummaryContract.BattleOutcomeResult,
-        templateId: String = Contract.DEFAULT_TEMPLATE_ID,
-    ): ComposerResult = Contract.composeOutcome(result, templateId)
+        templateId: String = BattleReportComposerContract.Contract.DEFAULT_TEMPLATE_ID,
+    ): ComposerResult = BattleReportComposerContract.Contract.composeOutcome(result, templateId)
 }

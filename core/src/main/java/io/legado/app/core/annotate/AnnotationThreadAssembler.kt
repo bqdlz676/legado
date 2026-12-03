@@ -8,7 +8,7 @@ import io.legado.app.core.annotate.AnnotationThreadState.OverDepthRejected
 import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState
 import io.legado.app.core.annotate.AnnotationThreadState.ThreadInput
 import io.legado.app.core.annotate.AnnotationThreadState.ThreadNode
-import io.legado.app.core.annotate.AnnotationThreadState.WithOrphans
+import io.legado.app.core.annotate.AnnotationThreadState.ThreadAssemblyState.WithOrphans
 
 /**
  * 批注回复线程装配器：给定一批回复输入，按父引用挂树并出六态封闭结果的纯函数内核。

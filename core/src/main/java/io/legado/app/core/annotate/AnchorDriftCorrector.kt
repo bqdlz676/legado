@@ -10,7 +10,7 @@ import io.legado.app.core.annotate.AnchorDriftState.RejectReason.OffsetNegative
 import io.legado.app.core.annotate.AnchorDriftState.RejectReason.OffsetOutOfBounds
 import io.legado.app.core.annotate.AnchorDriftState.RejectReason.RangeInverted
 import io.legado.app.core.annotate.AnchorDriftState.RejectReason.TextEmpty
-import io.legado.app.core.annotate.AnchorDriftState.Rejected
+import io.legado.app.core.annotate.AnchorDriftState.DriftState.Rejected
 import kotlin.math.abs
 
 /**

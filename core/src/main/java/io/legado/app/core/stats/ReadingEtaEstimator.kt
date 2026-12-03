@@ -2,7 +2,6 @@ package io.legado.app.core.stats
 
 import kotlin.math.abs
 import kotlin.math.ceil
-import kotlin.math.floorDiv
 import kotlin.math.roundToLong
 
 /** 阅读进度单位：字符 / 页；同一推算内总量、位置、速度样本必须同单位，内核不做单位换算。 */

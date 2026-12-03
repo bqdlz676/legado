@@ -534,5 +534,5 @@ interface AnomalyPlanetWireArbiterContract {
 object AnomalyPlanetWireArbiter : AnomalyPlanetWireArbiterContract {
 
     /** 裁决门面：委托 [AnomalyPlanetWireArbiterContract.Contract.adjudicate]。 */
-    fun adjudicate(request: WireRequest): WireVerdict = Contract.adjudicate(request)
+    fun adjudicate(request: WireRequest): WireVerdict = AnomalyPlanetWireArbiterContract.Contract.adjudicate(request)
 }

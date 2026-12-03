@@ -138,22 +138,22 @@ object ScriptVariantMapper {
     private data class AmbiguousEntry(val candidates: List<Char>, val default: Char, val reason: String)
 
     private val SIMPLIFIED_AMBIGUOUS: Map<Char, AmbiguousEntry> = mapOf(
-        '发' to AmbiguousEntry(listOf('髮', '發'), '發', '出发/发生等常用义作「發」；「髮」仅用于头发/毛发类义项，无语境取常用「發」'),
-        '干' to AmbiguousEntry(listOf('乾', '幹', '干'), '幹', '干净作「乾」、干活/干部作「幹」、干戈/干支作「干」；无语境取常用「幹」'),
-        '后' to AmbiguousEntry(listOf('後', '后'), '後', '先后/之后作「後」；皇后/后羿等专名仍作「后」；无语境取「後」'),
-        '里' to AmbiguousEntry(listOf('裡', '里'), '裡', '里面/屋里作「裡」；里程/乡里/里弄作「里」；无语境取「裡」'),
-        '云' to AmbiguousEntry(listOf('雲', '云'), '雲', '云彩/白云作「雲」；文言「子曰诗云」与说义作「云」；无语境取「雲」'),
-        '台' to AmbiguousEntry(listOf('臺', '台'), '臺', '楼台/台榭作「臺」；台甫/兄台等敬辞作「台」；无语境取「臺」'),
-        '面' to AmbiguousEntry(listOf('麵', '面'), '面', '脸面/表面作「面」；面粉/面条作「麵」；无语境取「面」'),
-        '复' to AmbiguousEntry(listOf('復', '複'), '復', '重复/恢复作「復」；复杂/复写作「複」；无语境取「復」'),
-        '钟' to AmbiguousEntry(listOf('鐘', '鍾'), '鐘', '钟表/时钟作「鐘」；钟意/钟灵毓秀作「鍾」；无语境取「鐘」'),
-        '板' to AmbiguousEntry(listOf('闆', '板'), '板', '木板/黑板作「板」；老板作「闆」；无语境取「板」'),
-        '郁' to AmbiguousEntry(listOf('鬱', '郁'), '鬱', '浓郁/郁塞古作「鬱」；馥郁/郁勃作「郁」；无语境取「鬱」'),
-        '余' to AmbiguousEntry(listOf('餘', '余'), '餘', '剩余/余下作「餘」；代词「我」与余姓作「余」；无语境取「餘」'),
-        '征' to AmbiguousEntry(listOf('徵', '征'), '征', '征伐/长征作「征」；征聘/征候作「徵」；无语境取「征」'),
-        '准' to AmbiguousEntry(listOf('準', '准'), '準', '准许/标准作「準」；准头/准折作「准」；无语境取「準」'),
-        '只' to AmbiguousEntry(listOf('祇', '隻'), '隻', '一只/只身作「隻」；只有/只化作「祇」；无语境取「隻」'),
-        '系' to AmbiguousEntry(listOf('係', '繫'), '係', '关系/系统作「係」；系结/维系作「繫」；无语境取「係」'),
+        '发' to AmbiguousEntry(listOf('髮', '發'), '發', "出发/发生等常用义作「發」；「髮」仅用于头发/毛发类义项，无语境取常用「發」",
+        '干' to AmbiguousEntry(listOf('乾', '幹', '干'), '幹', "干净作「乾」、干活/干部作「幹」、干戈/干支作「干」；无语境取常用「幹」",
+        '后' to AmbiguousEntry(listOf('後', '后'), '後', "先后/之后作「後」；皇后/后羿等专名仍作「后」；无语境取「後」",
+        '里' to AmbiguousEntry(listOf('裡', '里'), '裡', "里面/屋里作「裡」；里程/乡里/里弄作「里」；无语境取「裡」",
+        '云' to AmbiguousEntry(listOf('雲', '云'), '雲', "云彩/白云作「雲」；文言「子曰诗云」与说义作「云」；无语境取「雲」",
+        '台' to AmbiguousEntry(listOf('臺', '台'), '臺', "楼台/台榭作「臺」；台甫/兄台等敬辞作「台」；无语境取「臺」",
+        '面' to AmbiguousEntry(listOf('麵', '面'), '面', "脸面/表面作「面」；面粉/面条作「麵」；无语境取「面」",
+        '复' to AmbiguousEntry(listOf('復', '複'), '復', "重复/恢复作「復」；复杂/复写作「複」；无语境取「復」",
+        '钟' to AmbiguousEntry(listOf('鐘', '鍾'), '鐘', "钟表/时钟作「鐘」；钟意/钟灵毓秀作「鍾」；无语境取「鐘」",
+        '板' to AmbiguousEntry(listOf('闆', '板'), '板', "木板/黑板作「板」；老板作「闆」；无语境取「板」",
+        '郁' to AmbiguousEntry(listOf('鬱', '郁'), '鬱', "浓郁/郁塞古作「鬱」；馥郁/郁勃作「郁」；无语境取「鬱」",
+        '余' to AmbiguousEntry(listOf('餘', '余'), '餘', "剩余/余下作「餘」；代词「我」与余姓作「余」；无语境取「餘」",
+        '征' to AmbiguousEntry(listOf('徵', '征'), '征', "征伐/长征作「征」；征聘/征候作「徵」；无语境取「征」",
+        '准' to AmbiguousEntry(listOf('準', '准'), '準', "准许/标准作「準」；准头/准折作「准」；无语境取「準」",
+        '只' to AmbiguousEntry(listOf('祇', '隻'), '隻', "一只/只身作「隻」；只有/只化作「祇」；无语境取「隻」",
+        '系' to AmbiguousEntry(listOf('係', '繫'), '係', "关系/系统作「係」；系结/维系作「繫」；无语境取「係」",
     )
 
     private val TRAD_TO_SIMPLE_AMBIGUOUS: Map<Char, Char> = buildMap {

@@ -5,7 +5,7 @@ import io.legado.app.core.annotate.AnnotationVisibilityState.AllVisible
 import io.legado.app.core.annotate.AnnotationVisibilityState.HiddenEntry
 import io.legado.app.core.annotate.AnnotationVisibilityState.Invalid
 import io.legado.app.core.annotate.AnnotationVisibilityState.InvalidReason
-import io.legado.app.core.annotate.AnnotationVisibilityState.PartiallyHidden
+import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityState.PartiallyHidden
 import io.legado.app.core.annotate.AnnotationVisibilityState.VisibleAnnotation
 import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityAction
 import io.legado.app.core.annotate.AnnotationVisibilityState.VisibilityRule

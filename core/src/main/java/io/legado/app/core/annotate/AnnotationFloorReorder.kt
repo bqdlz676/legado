@@ -12,7 +12,7 @@ import io.legado.app.core.annotate.AnnotationReorderState.ReorderEvent
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderFloor
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderedFloor
 import io.legado.app.core.annotate.AnnotationReorderState.ReorderState
-import io.legado.app.core.annotate.AnnotationReorderState.ReversedOffsetRejected
+import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.ReversedOffsetRejected
 
 /**
  * 批注回复楼层按正文位置重排器：稳定排序 + 封闭校验的纯函数内核。

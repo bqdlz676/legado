@@ -1,8 +1,6 @@
 package io.legado.app.core.compute
 
-import kotlin.math.maxOf
 import kotlin.math.min
-import kotlin.math.minOf
 
 /**
  * 纸张裁切与出血位版面口径（纯 JVM 内核，零 Android / ui 依赖，只出几何与标记，不做绘制）。

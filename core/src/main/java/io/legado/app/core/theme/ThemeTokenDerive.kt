@@ -458,8 +458,8 @@ object ThemeTokenDeriver : ThemeTokenDeriveContract {
         backgroundRgb: Triple<Int, Int, Int>?,
         mode: TokenMode?,
         ladder: List<Double>,
-        minContrast: Double = Contract.DEFAULT_MIN_CONTRAST,
-        maxSteps: Int = Contract.DEFAULT_MAX_STEPS,
+        minContrast: Double = ThemeTokenDeriveContract.Contract.DEFAULT_MIN_CONTRAST,
+        maxSteps: Int = ThemeTokenDeriveContract.Contract.DEFAULT_MAX_STEPS,
     ): ThemeTokenDeriveContract.TokenDeriveOutcome =
         ThemeTokenDeriveContract.Contract.derive(seedRgb, backgroundRgb, mode, ladder, minContrast, maxSteps)
 }
