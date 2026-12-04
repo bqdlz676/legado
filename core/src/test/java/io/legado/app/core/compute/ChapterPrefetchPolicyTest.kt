@@ -1,11 +1,11 @@
 package io.legado.app.core.compute
 
 import io.legado.app.core.compute.ChapterPrefetchPolicy.NetworkSnapshot
-import io.legado.app.core.compute.ChapterPrefetchPolicy.PrefetchAfter
 import io.legado.app.core.compute.ChapterPrefetchPolicy.PrefetchDecision
+import io.legado.app.core.compute.ChapterPrefetchPolicy.PrefetchDecision.PrefetchAfter
+import io.legado.app.core.compute.ChapterPrefetchPolicy.PrefetchDecision.PrefetchNext
+import io.legado.app.core.compute.ChapterPrefetchPolicy.PrefetchDecision.Skip
 import io.legado.app.core.compute.ChapterPrefetchPolicy.PrefetchInput
-import io.legado.app.core.compute.ChapterPrefetchPolicy.PrefetchNext
-import io.legado.app.core.compute.ChapterPrefetchPolicy.Skip
 import io.legado.app.core.compute.ChapterPrefetchPolicy.VerdictGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

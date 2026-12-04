@@ -2,7 +2,6 @@ package io.legado.app.core.campaign
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -51,14 +50,14 @@ class ScoutIntelContractTest {
             is ScoutIntelContract.ScoutIntelOutcome.Conflicted -> outcome.intel
             is ScoutIntelContract.ScoutIntelOutcome.Unreliable -> outcome.intel
             is ScoutIntelContract.ScoutIntelOutcome.InsufficientData ->
-                fail("应带合成快照，实得 InsufficientData：${outcome.reason}")
+                throw AssertionError("应带合成快照，实得 InsufficientData：${outcome.reason}")
         }
 
     /** 取整体置信：仅 Judged 态携带显式置信；其余态直接判失败。 */
     private fun judgedConfidence(outcome: ScoutIntelContract.ScoutIntelOutcome): Double =
         when (outcome) {
             is ScoutIntelContract.ScoutIntelOutcome.Judged -> outcome.confidence
-            else -> fail("应落 Judged，实得：${outcome::class.simpleName}")
+            else -> throw AssertionError("应落 Judged，实得：${outcome::class.simpleName}")
         }
 
     @Test

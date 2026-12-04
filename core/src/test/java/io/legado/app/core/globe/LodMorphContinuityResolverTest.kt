@@ -4,7 +4,6 @@ import io.legado.app.core.layers.PlanetLayerId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -55,32 +54,32 @@ class LodMorphContinuityResolverTest {
 
     private fun asSafe(v: MorphVerdict): MorphVerdict.TransitionSafe = when (v) {
         is MorphVerdict.TransitionSafe -> v
-        else -> fail("应 TransitionSafe，实得 $v")
+        else -> throw AssertionError("应 TransitionSafe，实得 $v")
     }
 
     private fun asDeferred(v: MorphVerdict): MorphVerdict.Deferred = when (v) {
         is MorphVerdict.Deferred -> v
-        else -> fail("应 Deferred，实得 $v")
+        else -> throw AssertionError("应 Deferred，实得 $v")
     }
 
     private fun asDegraded(v: MorphVerdict): MorphVerdict.DegradedParent = when (v) {
         is MorphVerdict.DegradedParent -> v
-        else -> fail("应 DegradedParent，实得 $v")
+        else -> throw AssertionError("应 DegradedParent，实得 $v")
     }
 
     private fun asCancelled(v: MorphVerdict): MorphVerdict.CancelledFallback = when (v) {
         is MorphVerdict.CancelledFallback -> v
-        else -> fail("应 CancelledFallback，实得 $v")
+        else -> throw AssertionError("应 CancelledFallback，实得 $v")
     }
 
     private fun asInsufficient(v: MorphVerdict): MorphInsufficientReason = when (v) {
         is MorphVerdict.InsufficientData -> v.reason
-        else -> fail("应 InsufficientData，实得 $v")
+        else -> throw AssertionError("应 InsufficientData，实得 $v")
     }
 
     private fun asUnacceptable(v: MorphVerdict): String = when (v) {
         is MorphVerdict.Unacceptable -> v.reason
-        else -> fail("应 Unacceptable，实得 $v")
+        else -> throw AssertionError("应 Unacceptable，实得 $v")
     }
 
     // ─────────────────────────── 正常过渡 ───────────────────────────

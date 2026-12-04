@@ -49,7 +49,7 @@ class InkPathStatsTest {
         val expectedLengths = (0 until anchors.size - 1).map { i ->
             hypot(anchors[i + 1].x - anchors[i].x, anchors[i + 1].y - anchors[i].y)
         }
-        assertEquals(expectedLengths.minOrNull(), snapshot.minSegmentLen, 1e-6f)
-        assertEquals(expectedLengths.maxOrNull(), snapshot.maxSegmentLen, 1e-6f)
+        assertEquals(expectedLengths.minOrNull()!!, snapshot.minSegmentLen!!, 1e-6f)
+        assertEquals(expectedLengths.maxOrNull()!!, snapshot.maxSegmentLen!!, 1e-6f)
     }
 }

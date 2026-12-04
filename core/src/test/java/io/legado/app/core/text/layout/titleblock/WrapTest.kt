@@ -44,7 +44,7 @@ class WrapTest {
     fun `换行只落整字边界拼回逐字等于原题`() {
         // 45px 宽：两字 38 ≤45，三字 58 >45，每行两字；拼回不得缺字多字。
         val title = "一二三四五六七八九十"
-        val result = Wrap.wrap(title, spec(width = 45f))
+        val result = Wrap.wrap(title, spec(width = 45f), availPx = 100_000f)
         assertFalse(result.invalid)
         assertEquals(title, result.lines.joinToString(""))
         assertEquals(title.length, result.lines.joinToString("").length)
@@ -53,7 +53,7 @@ class WrapTest {
     @Test
     fun `ASCII 单词内不许断`() {
         // 40px 宽放不下 Hello（98px）：整词独占一行溢出，不得拆成 Hel / lo。
-        val result = Wrap.wrap("Hello 天下", spec(width = 40f))
+        val result = Wrap.wrap("Hello 天下", spec(width = 40f), availPx = 100_000f)
         val joined = result.lines.joinToString("")
         assertTrue(joined.contains("Hello"))
         result.lines.forEach { line ->
@@ -66,7 +66,7 @@ class WrapTest {
     fun `超行数上限标 tooManyLines 且文字全部保留`() {
         // 45px 宽每行两字，十字排 5 行，超默认上限 4 行；不许截尾。
         val title = "一二三四五六七八九十"
-        val result = Wrap.wrap(title, spec(width = 45f))
+        val result = Wrap.wrap(title, spec(width = 45f), availPx = 100_000f)
         assertTrue(result.tooManyLines)
         assertEquals(5, result.lineCount)
         assertEquals(title, result.lines.joinToString(""))
@@ -74,14 +74,14 @@ class WrapTest {
 
     @Test
     fun `整词宽过可排宽标 overflow 但不拆不截`() {
-        val result = Wrap.wrap("Hello", spec(width = 30f))
+        val result = Wrap.wrap("Hello", spec(width = 30f), availPx = 100_000f)
         assertTrue(result.overflow)
         assertEquals("Hello", result.lines.joinToString(""))
     }
 
     @Test
     fun `空题文返空行结果`() {
-        val result = Wrap.wrap("", spec())
+        val result = Wrap.wrap("", spec(), availPx = 100_000f)
         assertFalse(result.invalid)
         assertEquals(0, result.lineCount)
     }
