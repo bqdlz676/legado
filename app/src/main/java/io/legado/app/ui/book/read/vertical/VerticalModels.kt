@@ -46,6 +46,24 @@ data class VerticalPage(
     val progress: Float,
 )
 
+/**
+ * 段落锚点只读快照：段首 / 段尾章内字符流 offset，段首字在版面的起始列与基线坐标。
+ * 对外只读，不携带内部字位表与排版缓存；段首字不在当前可见页时坐标字段为 `null`，
+ * 由调用方按兜底坐标收口。
+ */
+data class ParagraphAnchor(
+    /** 段首字章内字符流下标（含）。 */
+    val startOffset: Int,
+    /** 段尾字章内字符流下标（含）。 */
+    val endOffset: Int,
+    /** 段首字字形左缘 x（px）；不可见时为 `null`。 */
+    val firstCharX: Float?,
+    /** 段首字字形上缘 y（px）；不可见时为 `null`。 */
+    val firstCharY: Float?,
+    /** 段首字所在列左缘 x（px）；不可见时为 `null`。 */
+    val firstColumnLeft: Float?,
+)
+
 /** 逐字命中结果。 */
 data class CharHit(
     /** 命中字符。 */

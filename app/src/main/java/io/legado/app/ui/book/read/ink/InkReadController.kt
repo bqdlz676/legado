@@ -29,6 +29,7 @@ import io.legado.app.model.ReadBook
 import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.book.read.page.entities.TextChapter
 import io.legado.app.ui.book.read.page.entities.TextPage
+import io.legado.app.ui.book.read.vertical.ParagraphAnchor
 import io.legado.app.ui.book.read.vertical.VerticalLayoutEngine
 import io.legado.app.ui.book.read.vertical.VerticalLayoutEngineFactory
 import io.legado.app.ui.book.read.vertical.VerticalPage
@@ -331,8 +332,12 @@ class InkReadController(
      * 章节标题 + 正文段转焦点元素，并累计每段在章内非空白字符的偏移区间。
      * 偏移口径对齐引擎 `parseParagraphs`：标题居首，正文按换行分段、trim 后空段剔除；
      * 区间为半开区间 [startOffset, endOffset)，供点字命中按 offset 反查所属元素。
+     * 段首字版面坐标取引擎只读段落锚点；锚点坐标缺失（段首字不在当前可见页）时退回段序号兜底。
      */
     private fun buildFocusSpans(chapter: TextChapter): List<FocusSpan> {
+        val anchors = engine?.paragraphAnchors().orEmpty()
+        var anchorCursor = 0
+        fun nextAnchor(): ParagraphAnchor? = anchors.getOrNull(anchorCursor++)
         val spans = mutableListOf<FocusSpan>()
         var offset = 0
         chapter.verticalTitle()?.takeIf { it.isNotBlank() }?.let { title ->
@@ -342,7 +347,7 @@ class InkReadController(
                 element = FocusElement(
                     id = "focus-title",
                     type = FocusElementType.CHAPTER_HEADING,
-                    point = VisualPoint(0, 0),
+                    point = focusPoint(nextAnchor(), fallbackY = 0),
                     semanticText = title,
                     headingLevel = 1,
                 ),
@@ -359,7 +364,7 @@ class InkReadController(
                 element = FocusElement(
                     id = "focus-p$index",
                     type = FocusElementType.BODY_PARAGRAPH,
-                    point = VisualPoint(0, index * ReadingFocusOrder.ROW_ALIGN_TOLERANCE),
+                    point = focusPoint(nextAnchor(), fallbackY = index * ReadingFocusOrder.ROW_ALIGN_TOLERANCE),
                     semanticText = paragraph,
                 ),
                 startOffset = start,
@@ -368,6 +373,17 @@ class InkReadController(
             offset += count
         }
         return spans
+    }
+
+    /** 段首字真实几何可用时取引擎锚点坐标；缺失退回原点 / 段序号兜底，不抛异常。 */
+    private fun focusPoint(anchor: ParagraphAnchor?, fallbackY: Int): VisualPoint {
+        val ax = anchor?.firstCharX
+        val ay = anchor?.firstCharY
+        return if (ax != null && ay != null) {
+            VisualPoint(ax.roundToInt(), ay.roundToInt())
+        } else {
+            VisualPoint(0, fallbackY)
+        }
     }
 
     /** 进度由 ReadBook 当前章 / 页派生：无章归零，单页归一，多页按页序号夹取 0f..1f。 */

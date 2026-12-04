@@ -47,6 +47,30 @@ class VerticalLayoutEngine(
         get() = pages.getOrNull(currentIndex)?.toVerticalPage(totalCells)
 
     /**
+     * 只读段落锚点表：按排版顺序返回每段的章内偏移区间与段首字版面坐标。
+     *
+     * 供上层无障碍焦点 / 布局按段取锚点；不暴露内部 [ParagraphRange] 与字位缓存。段首字不在
+     * 当前可见页时坐标字段为 `null`，调用方按兜底坐标收口；返回表与排版顺序一一对应。
+     */
+    fun paragraphAnchors(): List<ParagraphAnchor> {
+        val cells = currentPage?.columns?.flatMap { it.cells }.orEmpty()
+        return paragraphs.mapIndexed { index, range ->
+            val nextStart = paragraphs.getOrNull(index + 1)?.startOffset
+            val endOffset = (nextStart ?: totalCells) - 1
+            val firstCell = cells.firstOrNull { it.offset == range.startOffset }
+            val firstColumn = currentPage?.columns
+                ?.firstOrNull { column -> column.cells.any { it.offset == range.startOffset } }
+            ParagraphAnchor(
+                startOffset = range.startOffset,
+                endOffset = endOffset,
+                firstCharX = firstCell?.x,
+                firstCharY = firstCell?.y,
+                firstColumnLeft = firstColumn?.left,
+            )
+        }
+    }
+
+    /**
      * 排版入口（冻结签名）。把整段文本分页，返回当前页；列从右向左、列内自上而下。
      */
     fun layout(text: String, viewWidthPx: Int, viewHeightPx: Int): VerticalPage =
