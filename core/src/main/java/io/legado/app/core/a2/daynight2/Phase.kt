@@ -12,47 +12,50 @@ enum class Phase(val label: String, val kelvin: Int) {
     DUSK("黄昏", 2800),
     NIGHT("夜", 4200);
 
-    /** 合法色温区间下限（开尔文）。 */
-    const val KELVIN_MIN: Int = 2000
+    companion object {
 
-    /** 合法色温区间上限（开尔文）。 */
-    const val KELVIN_MAX: Int = 10000
+        /** 合法色温区间下限（开尔文）。 */
+        const val KELVIN_MIN: Int = 2000
 
-    /**
-     * 按一天中的钟点（0..24）落时段。
-     *
-     * 为什么交界时刻取后段而不是前段：翻页/着色在边界上需要确定性落点，两段任选其一都
-     * 可以，但边界标 boundary 后取后段，能让相邻两次查询在整点附近平滑过渡而不回弹到
-     * 前段。时段分界是经验口径，随日出日落标定回调常量表即可，判定链路不动。
-     *
-     * @param hour 钟点小时；非有限值判 invalid；负或 ≥24 先按日取模归一
-     */
-    fun phaseAt(hour: Double): PhaseResult {
-        if (!hour.isFinite()) {
-            return PhaseResult(Phase.NIGHT, Phase.NIGHT.kelvin, boundary = false, invalid = true)
-        }
-        val invalid = hour < 0.0 || hour >= 24.0
-        val normalized = ((hour % 24.0) + 24.0) % 24.0
-        val boundary = normalized == 5.0 || normalized == 7.0 ||
-            normalized == 17.0 || normalized == 19.0
-        val phase = when {
-            normalized < 7.0 && normalized >= 5.0 -> Phase.DAWN
-            normalized < 17.0 -> Phase.DAY
-            normalized < 19.0 -> Phase.DUSK
-            else -> Phase.NIGHT
-        }
-        return PhaseResult(phase = phase, kelvin = phase.kelvin, boundary = boundary, invalid = invalid)
-    }
+        /** 合法色温区间上限（开尔文）。 */
+        const val KELVIN_MAX: Int = 10000
 
-    /** 色温钳制：越出 [KELVIN_MIN]..[KELVIN_MAX] 判 invalid 并钳回端点。 */
-    fun normalizeKelvin(raw: Int): KelvinResult {
-        if (raw < KELVIN_MIN) {
-            return KelvinResult(KELVIN_MIN, clamped = true, invalid = true)
+        /**
+         * 按一天中的钟点（0..24）落时段。
+         *
+         * 为什么交界时刻取后段而不是前段：翻页/着色在边界上需要确定性落点，两段任选其一都
+         * 可以，但边界标 boundary 后取后段，能让相邻两次查询在整点附近平滑过渡而不回弹到
+         * 前段。时段分界是经验口径，随日出日落标定回调常量表即可，判定链路不动。
+         *
+         * @param hour 钟点小时；非有限值判 invalid；负或 ≥24 先按日取模归一
+         */
+        fun phaseAt(hour: Double): PhaseResult {
+            if (!hour.isFinite()) {
+                return PhaseResult(Phase.NIGHT, Phase.NIGHT.kelvin, boundary = false, invalid = true)
+            }
+            val invalid = hour < 0.0 || hour >= 24.0
+            val normalized = ((hour % 24.0) + 24.0) % 24.0
+            val boundary = normalized == 5.0 || normalized == 7.0 ||
+                normalized == 17.0 || normalized == 19.0
+            val phase = when {
+                normalized < 7.0 && normalized >= 5.0 -> Phase.DAWN
+                normalized < 17.0 -> Phase.DAY
+                normalized < 19.0 -> Phase.DUSK
+                else -> Phase.NIGHT
+            }
+            return PhaseResult(phase = phase, kelvin = phase.kelvin, boundary = boundary, invalid = invalid)
         }
-        if (raw > KELVIN_MAX) {
-            return KelvinResult(KELVIN_MAX, clamped = true, invalid = true)
+
+        /** 色温钳制：越出 [KELVIN_MIN]..[KELVIN_MAX] 判 invalid 并钳回端点。 */
+        fun normalizeKelvin(raw: Int): KelvinResult {
+            if (raw < KELVIN_MIN) {
+                return KelvinResult(KELVIN_MIN, clamped = true, invalid = true)
+            }
+            if (raw > KELVIN_MAX) {
+                return KelvinResult(KELVIN_MAX, clamped = true, invalid = true)
+            }
+            return KelvinResult(raw, clamped = false, invalid = false)
         }
-        return KelvinResult(raw, clamped = false, invalid = false)
     }
 }
 
