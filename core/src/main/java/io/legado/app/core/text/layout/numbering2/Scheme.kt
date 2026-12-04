@@ -17,20 +17,20 @@ enum class Scheme {
     /** 字形套式：汉字数字为主，超位阶回落阿拉伯；标签记 styled。 */
     ROMAN_STYLE;
 
-    companion object {
+    /**
+     * 体制解析回执。
+     *
+     * @property scheme 实际采用的体制；未知名回落 [PER_CHAPTER]。
+     * @property invalid 入参非法触发了回落。
+     * @property assumed 体制名未识别，按 [PER_CHAPTER] 假设采用。
+     */
+    data class Resolution(
+        val scheme: Scheme,
+        val invalid: Boolean,
+        val assumed: Boolean,
+    )
 
-        /**
-         * 体制解析回执。
-         *
-         * @property scheme 实际采用的体制；未知名回落 [PER_CHAPTER]。
-         * @property invalid 入参非法触发了回落。
-         * @property assumed 体制名未识别，按 [PER_CHAPTER] 假设采用。
-         */
-        data class Resolution(
-            val scheme: Scheme,
-            val invalid: Boolean,
-            val assumed: Boolean,
-        )
+    companion object {
 
         /**
          * 体制标签：perChapter / global / styled，供统计与留痕对账。
