@@ -9,6 +9,7 @@ import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
+import io.legado.app.help.AppFeedback
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.storage.Backup
@@ -19,7 +20,6 @@ import io.legado.app.utils.FileUtils
 import io.legado.app.utils.QRCodeUtils
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.restart
-import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -46,7 +46,7 @@ class ConfigViewModel(application: Application) : BaseViewModel(application) {
             BookHelp.clearCache()
             FileUtils.delete(context.cacheDir.absolutePath)
         }.onSuccess {
-            context.toastOnUi(R.string.clear_cache_success)
+            AppFeedback.success(context, context.getString(R.string.clear_cache_success))
         }
     }
 
@@ -55,7 +55,7 @@ class ConfigViewModel(application: Application) : BaseViewModel(application) {
         execute {
             FileUtils.delete(context.getDir("webview", android.content.Context.MODE_PRIVATE))
             FileUtils.delete(context.getDir("hws_webview", android.content.Context.MODE_PRIVATE), true)
-            context.toastOnUi(R.string.clear_webview_data_success)
+            AppFeedback.success(context, context.getString(R.string.clear_webview_data_success))
             delay(3000)
             appCtx.restart()
         }
@@ -66,7 +66,7 @@ class ConfigViewModel(application: Application) : BaseViewModel(application) {
         execute {
             appDb.openHelper.writableDatabase.execSQL("VACUUM")
         }.onSuccess {
-            context.toastOnUi(R.string.success)
+            AppFeedback.success(context, context.getString(R.string.success))
         }
     }
 

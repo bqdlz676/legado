@@ -11,6 +11,7 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookGroup
 import io.legado.app.exception.NoStackTraceException
+import io.legado.app.help.AppFeedback
 import io.legado.app.model.localBook.LocalBook
 import io.legado.app.utils.AlphanumComparator
 import io.legado.app.utils.FileDoc
@@ -151,7 +152,7 @@ class ImportBookViewModel(application: Application) : BaseViewModel(application)
                     )
                 )
             } else if (importedUris.size == fileUris.size) {
-                context.toastOnUi("添加书架成功")
+                AppFeedback.success(context, "添加书架成功")
             } else {
                 context.toastOnUi(
                     "成功添加 $importedBookCount 本书，${fileUris.size - importedUris.size} 个文件未完整导入"

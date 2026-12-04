@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import io.legado.app.R
 import io.legado.app.data.appDb
+import io.legado.app.help.AppFeedback
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.storage.Backup
@@ -69,7 +70,7 @@ fun rememberB3SettingActions(): B3SettingActions {
                         BookHelp.clearCache()
                         FileUtils.delete(context.cacheDir.absolutePath)
                     }
-                    context.toastOnUi(R.string.clear_cache_success)
+                    AppFeedback.success(context, context.getString(R.string.clear_cache_success))
                 }
             },
             clearWebViewData = {
@@ -81,7 +82,7 @@ fun rememberB3SettingActions(): B3SettingActions {
                             true,
                         )
                     }
-                    context.toastOnUi(R.string.clear_webview_data_success)
+                    AppFeedback.success(context, context.getString(R.string.clear_webview_data_success))
                     delay(3000)
                     appCtx.restart()
                 }

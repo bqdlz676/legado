@@ -14,6 +14,7 @@ import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.data.entities.rule.ExploreKind
+import io.legado.app.help.AppFeedback
 import io.legado.app.help.book.ReadRecordIndex
 import io.legado.app.help.book.SearchBookShelfHelp
 import io.legado.app.help.book.isNotShelf
@@ -326,9 +327,10 @@ class ExploreShowViewModel(application: Application) : BaseViewModel(application
             AppLog.put("发现列表批量加入书架失败\n${it.localizedMessage}", it)
             val message = it.localizedMessage
             if (message.isNullOrBlank()) {
-                context.toastOnUi(R.string.add_loaded_books_to_bookshelf_failed)
+                AppFeedback.failure(context, context.getString(R.string.add_loaded_books_to_bookshelf_failed))
             } else {
-                context.toastOnUi(
+                AppFeedback.failure(
+                    context,
                     "${context.getString(R.string.add_loaded_books_to_bookshelf_failed)}\n$message"
                 )
             }

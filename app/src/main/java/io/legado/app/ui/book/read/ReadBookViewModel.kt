@@ -16,6 +16,7 @@ import io.legado.app.data.entities.replaceBookAfterSourceChange
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.exception.NoStackTraceException
+import io.legado.app.help.AppFeedback
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.book.ContentProcessor
@@ -380,7 +381,7 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
                 ReadBook.upMsg(null)
             }.catch {
                 AppLog.put("自动换源失败\n${it.localizedMessage}", it)
-                context.toastOnUi("自动换源失败\n${it.localizedMessage}")
+                AppFeedback.failure(context, "自动换源失败\n${it.localizedMessage}")
             }.collect()
         }
     }
@@ -424,7 +425,7 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
             if (ReadBook.book?.bookUrl != bookUrl || ReadBook.book?.origin != sourceUrl) {
                 return@onSuccess
             }
-            if (json == null) context.toastOnUi(R.string.error_no_source)
+            if (json == null) AppFeedback.failure(context, context.getString(R.string.error_no_source))
             else pendingSourceReimport.value = ReaderSourceReimport(bookUrl, sourceUrl, json)
         }.onError {
             context.toastOnUi(it.localizedMessage)

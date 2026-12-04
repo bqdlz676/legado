@@ -20,6 +20,7 @@ import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookSource
 import io.legado.app.exception.NoBooksDirException
 import io.legado.app.exception.NoStackTraceException
+import io.legado.app.help.AppFeedback
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.book.getExportFileName
@@ -241,7 +242,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
         } else {
             val bookSource = bookSource ?: let {
                 chapterListData.postValue(chapterListData.value.orEmpty())
-                context.toastOnUi(R.string.error_no_source)
+                AppFeedback.failure(context, context.getString(R.string.error_no_source))
                 return
             }
             val oldBook = book.copy()
@@ -277,7 +278,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
                     bookData.postValue(oldBook)
                     chapterListData.postValue(chapterListData.value.orEmpty())
                     AppLog.put("获取书籍信息失败\n${it.localizedMessage}", it)
-                    context.toastOnUi(R.string.error_get_book_info)
+                    AppFeedback.failure(context, context.getString(R.string.error_get_book_info))
                 }
                 .trackNetworkLoading()
         }
