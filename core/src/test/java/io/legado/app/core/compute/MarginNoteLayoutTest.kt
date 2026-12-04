@@ -12,7 +12,7 @@ import org.junit.Test
 class MarginNoteLayoutTest {
 
     private fun note(id: String, line: Int, x: Float = 2f, text: String = "批注内容") =
-        MarginNoteInput(id = id, anchorLine = line, anchorX = x, text = text)
+        MarginNoteInput(noteId = id, anchorLine = line, anchorX = x, text = text)
 
     private fun spec(
         bodyLines: Int = 10,
