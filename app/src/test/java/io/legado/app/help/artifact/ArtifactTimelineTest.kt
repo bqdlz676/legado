@@ -1,6 +1,7 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -138,8 +139,8 @@ class ArtifactTimelineTest {
 
     @Test
     fun `桶数影响粒度桶序列长度与进度边界随参数变化`() {
-        val coarse = tracedOf(analyze(occurrences = listOf(occ(1, 2)), bucketCount = 5))
-        val fine = tracedOf(analyze(occurrences = listOf(occ(1, 2)), bucketCount = 20))
+        val coarse = tracedOf(analyze(occurrences = listOf(occ(1, 1)), bucketCount = 5))
+        val fine = tracedOf(analyze(occurrences = listOf(occ(1, 1)), bucketCount = 20))
 
         assertEquals(5, coarse.buckets.size)
         assertEquals(20, fine.buckets.size)

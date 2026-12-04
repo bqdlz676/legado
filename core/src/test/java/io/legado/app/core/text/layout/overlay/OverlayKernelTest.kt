@@ -85,8 +85,8 @@ class OverlayKernelTest {
             result.ordered.map { it.box.layer },
         )
         // 稳定：同层两条保持入参先后。
-        assertEquals(markFirst, result.ordered[1].box)
-        assertEquals(markSecond, result.ordered[2].box)
+        assertEquals(markFirst.box, result.ordered[1].box)
+        assertEquals(markSecond.box, result.ordered[2].box)
     }
 
     @Test

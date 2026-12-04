@@ -355,13 +355,24 @@ data class IndentConfig(
     val contentWidthChars: Int,
 ) {
     companion object {
+        /** 基线规格：首行两字。为闭合编译补的最小定义，取值回源本类 KDoc 基线口径。 */
+        private const val DEFAULT_FIRST_LINE_INDENT_CHARS: Int = 2
+        /** 基线规格：引文 / 列表每层两字。 */
+        private const val DEFAULT_QUOTE_INDENT_CHARS: Int = 2
+        /** 基线规格：三层引文上限。 */
+        private const val DEFAULT_MAX_QUOTE_LEVELS: Int = 3
+        /** 基线规格：最小可排四字。 */
+        private const val DEFAULT_MIN_USABLE_WIDTH_CHARS: Int = 4
+        /** 基线规格：版心二十字。 */
+        private const val DEFAULT_CONTENT_WIDTH_CHARS: Int = 20
+
         /** 基线规格：首行两字、每层两字、三层上限、最小可排四字、版心二十字。 */
         val Default: IndentConfig = IndentConfig(
-            firstLineIndentChars = IndentHierarchy.DEFAULT_FIRST_LINE_INDENT_CHARS,
-            quoteIndentChars = IndentHierarchy.DEFAULT_QUOTE_INDENT_CHARS,
-            maxQuoteLevels = IndentHierarchy.DEFAULT_MAX_QUOTE_LEVELS,
-            minUsableWidthChars = IndentHierarchy.DEFAULT_MIN_USABLE_WIDTH_CHARS,
-            contentWidthChars = IndentHierarchy.DEFAULT_CONTENT_WIDTH_CHARS,
+            firstLineIndentChars = DEFAULT_FIRST_LINE_INDENT_CHARS,
+            quoteIndentChars = DEFAULT_QUOTE_INDENT_CHARS,
+            maxQuoteLevels = DEFAULT_MAX_QUOTE_LEVELS,
+            minUsableWidthChars = DEFAULT_MIN_USABLE_WIDTH_CHARS,
+            contentWidthChars = DEFAULT_CONTENT_WIDTH_CHARS,
         )
     }
 }

@@ -374,8 +374,7 @@ interface BattleReportComposerContract {
 object BattleReportComposerAdvisor : BattleReportComposerContract {
 
     /** 装配门面：委托 [BattleReportComposerContract.Contract.compose]，纯函数无附加状态。 */
-    fun compose(request: BattleReportComposerContract.ReportRequest): BattleReportComposerContract.ComposerResult =
-        BattleReportComposerContract.Contract.compose(request)
+    fun compose(request: BattleReportComposerContract.ReportRequest): BattleReportComposerContract.ComposerResult = BattleReportComposerContract.Contract.compose(request)
 
     /** raw 装配门面：委托 [BattleReportComposerContract.Contract.composeRaw]。 */
     fun composeRaw(templateId: String, slots: Map<BattleReportComposerContract.ReportSlot, Any?>): BattleReportComposerContract.ComposerResult =

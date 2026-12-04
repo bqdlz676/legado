@@ -186,7 +186,7 @@ internal object CsvTable {
             val trimmed = raw.trim()
             if (trimmed.isEmpty()) return@forEachIndexed
             if (!headerSeen) {
-                header = split(trimmed).map { it ?: "" }
+                header = split(trimmed).filterNotNull()
                 headerSeen = true
                 return@forEachIndexed
             }

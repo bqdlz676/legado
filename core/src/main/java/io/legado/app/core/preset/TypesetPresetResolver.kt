@@ -256,21 +256,27 @@ object TypesetPresetResolver {
                 note = "背景缺失，兜底 $FALLBACK_BACKGROUND",
             )
         } else {
-            resolvedBackground = background.toResolvedParam()
+            resolvedBackground = ResolvedParam(
+                value = background.value,
+                source = background.source,
+                overriddenCount = background.overriddenCount,
+                clamped = false,
+                note = null,
+            )
         }
 
         val resolved = ResolvedTypeset(
-            fontSize = fontSize.toResolvedParam(),
+            fontSize = ResolvedParam(fontSize.value, fontSize.source, fontSize.overriddenCount, clamped = false, note = null),
             lineHeight = clampedLineHeight,
-            letterSpacing = letterSpacing.toResolvedParam(),
+            letterSpacing = ResolvedParam(letterSpacing.value, letterSpacing.source, letterSpacing.overriddenCount, clamped = false, note = null),
             paragraphSpacing = clampedParagraph,
-            indent = indent.toResolvedParam(),
+            indent = ResolvedParam(indent.value, indent.source, indent.overriddenCount, clamped = false, note = null),
             marginLeft = clampedMargins.first,
             marginRight = clampedMargins.second,
             marginTop = clampedTop,
             marginBottom = clampedBottom,
             background = resolvedBackground,
-            fontFamily = fontFamily.toResolvedParam(),
+            fontFamily = ResolvedParam(fontFamily.value, fontFamily.source, fontFamily.overriddenCount, clamped = false, note = null),
             traces = traces.toList(),
         )
 
@@ -291,10 +297,6 @@ object TypesetPresetResolver {
         val source: PresetLayer?,
         val overriddenCount: Int,
     )
-
-    /** 未走收束档位的叠合结果原样落 [ResolvedParam]：clamped=false，无额外留痕。 */
-    private fun <T> Chosen<T>.toResolvedParam(): ResolvedParam<T> =
-        ResolvedParam(value, source, overriddenCount, clamped = false, note = null)
 
     /** 按层序取某参数最高层非空值；每出现一次更高层非空覆盖已有非空，计数 +1 并留痕；`null` 不计覆盖。 */
     private fun <T> choose(

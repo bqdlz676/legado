@@ -419,7 +419,8 @@ object MeteorShowerPlanner {
      */
     private class DeterministicRng(seed: Long, clockMs: Long) {
 
-        private var state: Long = normalize(seed xor clockMs xor -0x61C8864680B583EBL)
+        // 0x9E3779B97F4A7C15 按有符号 Long 补码书写；位模式不变。
+        private var state: Long = normalize(seed xor clockMs xor -7046029254386353131L)
 
         /** 状态归一化：0 值回填 [FALLBACK_SEED]（切片-26:120）；负数 / 超大值按位异或折入。 */
         private fun normalize(v: Long): Long {

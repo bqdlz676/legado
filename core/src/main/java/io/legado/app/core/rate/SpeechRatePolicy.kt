@@ -1,7 +1,7 @@
 package io.legado.app.core.rate
 
 import kotlin.math.abs
-import kotlin.math.roundToLong
+import kotlin.math.round
 
 /**
  * 朗读语速档位与片段时长估算纯 JVM 内核（core 侧只出倍率决策与时长数据，不起线程、不读时钟、不引平台 API）。
@@ -231,7 +231,7 @@ object SpeechRatePolicy {
         val product = spokenChars.toLong() * perCharMs
         val spoken = product / effectiveRate
         if (spoken > ESTIMATE_CAP_MS) return null
-        return spoken.roundToLong()
+        return round(spoken).toLong()
     }
 }
 

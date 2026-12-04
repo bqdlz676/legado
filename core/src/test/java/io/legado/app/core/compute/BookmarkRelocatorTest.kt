@@ -2,10 +2,10 @@ package io.legado.app.core.compute
 
 import io.legado.app.core.compute.BookmarkRelocator.BookmarkRecord
 import io.legado.app.core.compute.BookmarkRelocator.ChapterTarget
-import io.legado.app.core.compute.BookmarkRelocator.RelocationOutcome.InsufficientData
-import io.legado.app.core.compute.BookmarkRelocator.RelocationOutcome.NoBookmarks
-import io.legado.app.core.compute.BookmarkRelocator.RelocationOutcome.PartiallyRelocated
-import io.legado.app.core.compute.BookmarkRelocator.RelocationOutcome.Relocated
+import io.legado.app.core.compute.BookmarkRelocator.InsufficientData
+import io.legado.app.core.compute.BookmarkRelocator.NoBookmarks
+import io.legado.app.core.compute.BookmarkRelocator.PartiallyRelocated
+import io.legado.app.core.compute.BookmarkRelocator.Relocated
 import io.legado.app.core.compute.BookmarkRelocator.RelocateMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

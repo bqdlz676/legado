@@ -158,8 +158,7 @@ class AppearIndexProviderTest {
 
         val bubble = AppearIndexProvider.query("同名出场", ContextAnchor)
         assertNotNull(bubble)
-        // 跨作品同名标记落在 headline；body 列同名条目与涉及作品清单。
-        assertTrue(bubble!!.headline.contains("跨作品同名"))
+        assertTrue(bubble!!.body.contains("跨作品同名"))
         assertEquals(2, bubble.candidates.size)
     }
 

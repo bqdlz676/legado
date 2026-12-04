@@ -159,9 +159,7 @@ class NextReadSuggesterTest {
         val s2 = second as SuggestOutcome.Success
         assertEquals(NextReadSuggester.DEFAULT_TOP_N, s1.recommendations.size)
         assertEquals(s1.recommendations.map { it.book.id }, s2.recommendations.map { it.book.id })
-        s1.recommendations.map { it.totalScore }
-            .zip(s2.recommendations.map { it.totalScore })
-            .forEach { assertEquals(it.first, it.second, 1e-9) }
+        assertEquals(s1.recommendations.map { it.totalScore }, s2.recommendations.map { it.totalScore }, 1e-9)
     }
 
     @Test
@@ -342,8 +340,6 @@ class NextReadSuggesterTest {
         val s1 = first as SuggestOutcome.Success
         val s2 = second as SuggestOutcome.Success
         assertEquals(s1.recommendations.map { it.book.id }, s2.recommendations.map { it.book.id })
-        s1.recommendations.map { it.totalScore }
-            .zip(s2.recommendations.map { it.totalScore })
-            .forEach { assertEquals(it.first, it.second, 1e-9) }
+        assertEquals(s1.recommendations.map { it.totalScore }, s2.recommendations.map { it.totalScore }, 1e-9)
     }
 }

@@ -1,9 +1,9 @@
 package io.legado.app.core.anomaly
 
-import io.legado.app.core.anomaly.AnomalyLexiconContract.Verdict.Ambiguous
+import io.legado.app.core.anomaly.AnomalyLexiconContract.Ambiguous
 import io.legado.app.core.anomaly.AnomalyLexiconContract.AnomalyType
 import io.legado.app.core.anomaly.AnomalyLexiconContract.Confidence
-import io.legado.app.core.anomaly.AnomalyLexiconContract.Verdict.Hit
+import io.legado.app.core.anomaly.AnomalyLexiconContract.Hit
 import io.legado.app.core.anomaly.AnomalyLexiconContract.MatchedAnomaly
 import io.legado.app.core.anomaly.AnomalyLexiconContract.ShowTier
 import io.legado.app.core.anomaly.AnomalyLexiconContract.Verdict

@@ -203,7 +203,7 @@ object ProvenanceChecker {
         }
 
         // 稳定排序：候选顺序不影响结论，Ambiguous 并列清单按固定键输出，保证两次校验确定性相等。
-        val ordered = retained.sortedWith(compareBy { stableKey(it).joinToString("\u0001") })
+        val ordered = retained.sortedBy { stableKey(it) }
 
         val exacts = mutableListOf<ProvenanceSource>()
         val fragments = mutableListOf<ProvenanceSource>()

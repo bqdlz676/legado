@@ -331,16 +331,18 @@ object InkStrokeProfile {
         }
     }
 
-    /** 参考时间步（秒）：时间戳缺省 / 倒挂时按 60fps 等步长反推速度，测试不绑真实帧率。 */
-    private const val REFERENCE_DT: Double = 1.0 / 60.0
-    /** 起笔爬升段宽度下限占满宽比例；起步不贴零，避免起笔成针尖断点。 */
-    private const val ONSET_FLOOR: Double = 0.35
-    /** 邻位顿笔加粗占满倍率比例；半强过渡避免转折两侧宽度跳变。 */
-    private const val NEIGHBOR_BOOST_RATIO: Double = 0.5
-    /** 零向量判定阈值：分量平方和小于此值按零向量处理，避开浮点噪声误判。 */
-    private const val ZERO_VECTOR_EPS: Double = 1e-12
-    private const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
-    private const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
+    private companion object {
+        /** 参考时间步（秒）：时间戳缺省 / 倒挂时按 60fps 等步长反推速度，测试不绑真实帧率。 */
+        const val REFERENCE_DT: Double = 1.0 / 60.0
+        /** 起笔爬升段宽度下限占满宽比例；起步不贴零，避免起笔成针尖断点。 */
+        const val ONSET_FLOOR: Double = 0.35
+        /** 邻位顿笔加粗占满倍率比例；半强过渡避免转折两侧宽度跳变。 */
+        const val NEIGHBOR_BOOST_RATIO: Double = 0.5
+        /** 零向量判定阈值：分量平方和小于此值按零向量处理，避开浮点噪声误判。 */
+        const val ZERO_VECTOR_EPS: Double = 1e-12
+        const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
+        const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
+    }
 }
 
 /**

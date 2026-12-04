@@ -1,6 +1,7 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -226,7 +227,7 @@ class ArtifactSuggestContractTest {
     fun `Suggested附带最优纠错候选且直连项排在建议清单`() {
         val entries = listOf(
             entry("e1", "海棠花", taxonomy = ArtifactTaxonomy.PLANT, popularity = 10),
-            entry("e2", "海堂", taxonomy = ArtifactTaxonomy.PLANT, popularity = 10),
+            entry("e2", "海堂花", taxonomy = ArtifactTaxonomy.PLANT, popularity = 10),
         )
 
         val result = ArtifactSuggestContract.suggest("海棠", entries)

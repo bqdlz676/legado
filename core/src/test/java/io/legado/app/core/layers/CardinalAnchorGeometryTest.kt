@@ -33,12 +33,12 @@ class CardinalAnchorGeometryTest {
     private fun asResolved(r: CardinalAnchorGeometry): CardinalAnchorGeometry.Resolved = when (r) {
         is CardinalAnchorGeometry.Resolved -> r
         is CardinalAnchorGeometry.Rejected -> fail("应 Resolved，实得 Rejected：${r.reason}")
-    } as CardinalAnchorGeometry.Resolved
+    }
 
     private fun asRejected(r: CardinalAnchorGeometry): String = when (r) {
         is CardinalAnchorGeometry.Rejected -> r.reason
         is CardinalAnchorGeometry.Resolved -> fail("应 Rejected，实得 Resolved")
-    } as String
+    }
 
     private fun slotOf(r: CardinalAnchorGeometry.Resolved, c: Cardinal): AnchorSlot =
         r.slots.first { it.cardinal == c }

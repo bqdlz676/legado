@@ -1,9 +1,9 @@
 package io.legado.app.core.index
 
-import io.legado.app.core.index.TocPositionTracker.TocPositionResult.Located
-import io.legado.app.core.index.TocPositionTracker.TocPositionResult.MalformedStructure
-import io.legado.app.core.index.TocPositionTracker.TocPositionResult.OutOfRange
-import io.legado.app.core.index.TocPositionTracker.TocPositionResult.EmptyCatalog
+import io.legado.app.core.index.TocPositionTracker.Located
+import io.legado.app.core.index.TocPositionTracker.MalformedStructure
+import io.legado.app.core.index.TocPositionTracker.OutOfRange
+import io.legado.app.core.index.TocPositionTracker.EmptyCatalog
 import io.legado.app.core.index.TocPositionTracker.NodeState
 import io.legado.app.core.index.TocPositionTracker.PositionConflict
 import io.legado.app.core.index.TocPositionTracker.ReadState

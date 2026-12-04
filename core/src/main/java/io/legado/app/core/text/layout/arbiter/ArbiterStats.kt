@@ -16,31 +16,32 @@ data class ArbiterStats(
 
     companion object {
 
-    /** 汇总一组仲裁结果；空列表给全零统计，不抛空指针。 */
-    fun summarize(results: List<ArbitrationResult>): ArbiterStats {
-        if (results.isEmpty()) {
-            return ArbiterStats(0, 0, 0, 0, 0f)
-        }
-        var concessions = 0
-        var oscillating = 0
-        var forced = 0
-        var totalSteps = 0
-        for (result in results) {
-            concessions += result.conceded.size
-            totalSteps += result.steps
-            when (result.status) {
-                ArbitrationStatus.OSCILLATING -> oscillating += 1
-                ArbitrationStatus.FORCED -> forced += 1
-                ArbitrationStatus.CONVERGED -> Unit
+        /** 汇总一组仲裁结果；空列表给全零统计，不抛空指针。 */
+        fun summarize(results: List<ArbitrationResult>): ArbiterStats {
+            if (results.isEmpty()) {
+                return ArbiterStats(0, 0, 0, 0, 0f)
             }
+            var concessions = 0
+            var oscillating = 0
+            var forced = 0
+            var totalSteps = 0
+            for (result in results) {
+                concessions += result.conceded.size
+                totalSteps += result.steps
+                when (result.status) {
+                    ArbitrationStatus.OSCILLATING -> oscillating += 1
+                    ArbitrationStatus.FORCED -> forced += 1
+                    ArbitrationStatus.CONVERGED -> Unit
+                }
+            }
+            return ArbiterStats(
+                arbitrationCount = results.size,
+                concessionCount = concessions,
+                oscillatingCount = oscillating,
+                forcedCount = forced,
+                averageSteps = totalSteps.toFloat() / results.size,
+            )
         }
-        return ArbiterStats(
-            arbitrationCount = results.size,
-            concessionCount = concessions,
-            oscillatingCount = oscillating,
-            forcedCount = forced,
-            averageSteps = totalSteps.toFloat() / results.size,
-        )
-    }
     }
 }
+

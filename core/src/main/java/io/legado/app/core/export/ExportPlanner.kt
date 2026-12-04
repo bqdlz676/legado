@@ -238,7 +238,7 @@ object ExportPlanner {
         step: Int,
         charThreshold: Int,
     ): List<IntRange> = when (mode) {
-        ExportMode.SingleFile -> listOf(chapters.indices.first()..chapters.indices.last())
+        ExportMode.SingleFile -> listOf(chapters.indices.first..chapters.indices.last)
 
         ExportMode.PerChapter -> chapters.indices.map { it..it }
 

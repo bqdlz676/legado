@@ -67,12 +67,12 @@ class InsetTest {
     // ⑤ 扣除后可排为负判 exhausted；轴头按比例缩到刚好留一行，标 shrunk。
     @Test
     fun `exhausted space shrinks axles to keep one line`() {
-        val line = 20f
-        val pageH = 120f
-        val head = 80f
-        val tail = 80f
-        val gap = 5f
-        val pageW = 300f
+        const val line = 20f
+        const val pageH = 120f
+        const val head = 80f
+        const val tail = 80f
+        const val gap = 5f
+        const val pageW = 300f
         val spec = AxleSpec.of(
             headPx = head, tailPx = tail, rollPx = 0f,
             headGapPx = gap, rollGapPx = 0f, side = AxleSide.NONE, pageHeightPx = pageH,

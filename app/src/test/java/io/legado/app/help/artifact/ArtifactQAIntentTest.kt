@@ -4,6 +4,7 @@ import io.legado.app.help.artifact.ArtifactQAIntent.QAResult
 import io.legado.app.help.artifact.ArtifactQAIntent.QAIntent
 import io.legado.app.help.artifact.ArtifactQAIntent.QAIntentType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

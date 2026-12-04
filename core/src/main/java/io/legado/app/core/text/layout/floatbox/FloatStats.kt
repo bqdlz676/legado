@@ -15,32 +15,33 @@ data class FloatStats(
 
     companion object {
 
-    /**
-     * 汇总一批落版结果。
-     *
-     * @param results 落版结果列表。
-     *
-     * clamped 取结果矩形上的钳制痕；deferred 含「晚于首行落版」与「整页无位」两类；
-     * occupiedRows 累计各图整行数，未落版不占行；占位数即入参条数，不做去重。
-     */
-    fun summarize(results: List<FloatResult>): FloatStats {
-        var placed = 0
-        var clamped = 0
-        var deferred = 0
-        var rows = 0
-        for (result in results) {
-            if (result.placed) placed += 1
-            if (result.rect?.clamped == true) clamped += 1
-            if (result.deferred) deferred += 1
-            rows += result.consumedRows
+        /**
+         * 汇总一批落版结果。
+         *
+         * @param results 落版结果列表。
+         *
+         * clamped 取结果矩形上的钳制痕；deferred 含「晚于首行落版」与「整页无位」两类；
+         * occupiedRows 累计各图整行数，未落版不占行；占位数即入参条数，不做去重。
+         */
+        fun summarize(results: List<FloatResult>): FloatStats {
+            var placed = 0
+            var clamped = 0
+            var deferred = 0
+            var rows = 0
+            for (result in results) {
+                if (result.placed) placed += 1
+                if (result.rect?.clamped == true) clamped += 1
+                if (result.deferred) deferred += 1
+                rows += result.consumedRows
+            }
+            return FloatStats(
+                boxCount = results.size,
+                placedCount = placed,
+                clampedCount = clamped,
+                deferredCount = deferred,
+                occupiedRows = rows,
+            )
         }
-        return FloatStats(
-            boxCount = results.size,
-            placedCount = placed,
-            clampedCount = clamped,
-            deferredCount = deferred,
-            occupiedRows = rows,
-        )
-    }
     }
 }
+

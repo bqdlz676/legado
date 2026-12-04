@@ -9,17 +9,19 @@ package io.legado.app.core.text.layout.frost
  */
 object Grain {
 
+    // 下列 64 位雪崩常数按有符号 Long 补码书写；整型位模式不变，只要求序列确定。
+
     /** x 坐标混入乘数：Fibonacci 风格黄金分割长整数，打散低位相邻坐标。 */
-    private const val MUL_X: Long = -0x61C8864680B583EBL
+    private const val MUL_X: Long = -7046029254386353131L
 
     /** y 坐标混入乘数：与 MUL_X 错开，避免 x/y 互换后哈希重合。 */
-    private const val MUL_Y: Long = -0x3D4D51C2D82B14B1L
+    private const val MUL_Y: Long = -4417276706812531889L
 
     /** splitmix64 终混常数一。 */
-    private const val MIX_C1: Long = -0x40A7B892E31B1A47L
+    private const val MIX_C1: Long = -4658895280553007687L
 
     /** splitmix64 终混常数二。 */
-    private const val MIX_C2: Long = -0x6B2FB644ECCEEE15L
+    private const val MIX_C2: Long = -7723592293110705685L
 
     /**
      * 取 (x, y, seed) 处噪点：原始标量 ∈ [-1,1]，乘强度后落 [-strength, strength]。

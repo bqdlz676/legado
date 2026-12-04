@@ -194,7 +194,7 @@ class DeityIndex private constructor(
 
         /** 表头拆字段：剥行首 `#` 后按制表符分。 */
         private fun splitHeader(line: String): List<String> =
-            splitFields(line.removePrefix(COMMENT_PREFIX).trimStart()).map { it ?: "" }
+            splitFields(line.removePrefix(COMMENT_PREFIX).trimStart()).filterNotNull()
 
         /** 拆字段：保留尾部空字段，非空去首尾空白，空单元格落 null。 */
         private fun splitFields(line: String): List<String?> =

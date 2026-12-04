@@ -52,9 +52,7 @@ class GlowTowerTest {
         val spec = GlowSpec.of(thresholdLum = 0.5, baseRadiusPx = 4, levels = 3, densityScale = 1.0)
         val tower = GlowTower.tower(spec, maxDimPx = 100_000)
 
-        listOf(1.0, 0.5, 0.25)
-            .zip(tower.levels.map { it.resolutionScale })
-            .forEach { assertEquals(it.first, it.second, 1e-12) }
+        assertEquals(listOf(1.0, 0.5, 0.25), tower.levels.map { it.resolutionScale }, 1e-12)
         assertTrue(tower.levels.all { it.downsample >= 1 })
         assertEquals(listOf(1, 2, 4), tower.levels.map { it.downsample })
     }

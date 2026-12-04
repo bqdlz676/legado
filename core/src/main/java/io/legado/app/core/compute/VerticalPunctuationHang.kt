@@ -147,7 +147,6 @@ object VerticalPunctuationHang {
                 columns += current
                 slot = current.nextFreeSlot(request.columnHeightCells)
             }
-            val resolvedSlot: Int = slot!!
 
             // 行首避头：闭侧 / 句读落在新列首格属禁则；先试悬挂，挂不出去再回拉上一列列尾，
             // 两路径都不通则拒绝，交上层回排。
@@ -178,11 +177,11 @@ object VerticalPunctuationHang {
             // 普通落位 / 合并：叠用标点从第二个起半格合并；预留槽被跳过的条目标记避让。
             val merged = consecutivePunct > 1
             val cells = if (merged) MERGED_PUNCT_CELLS else NORMAL_GRID_CELLS
-            val avoidedRuby = current.wasSlotSkippedByRuby(resolvedSlot, request.columnHeightCells)
+            val avoidedRuby = current.wasSlotSkippedByRuby(slot ?: 0, request.columnHeightCells)
             current.entries += CellEntry(
                 index = index,
                 char = ch,
-                slot = resolvedSlot,
+                slot = slot ?: 0,
                 gridCells = cells,
                 hangingOffsetCells = 0f,
                 occupiesCell = true,

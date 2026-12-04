@@ -260,7 +260,7 @@ interface FieldAllocationContract {
          */
         fun lookupMansion(
             mansionId: String,
-            scheme: FieldAllocationContract.ViewScheme = FieldAllocationContract.ViewScheme.XINGGUAN,
+            scheme: ViewScheme = ViewScheme.XINGGUAN,
             allowCrossRegion: Boolean = false,
             maxCrossRegion: Int = DEFAULT_MAX_CROSS_REGION,
             table: List<AllocationEntry> = TABLE,
@@ -312,7 +312,7 @@ interface FieldAllocationContract {
         /** 选中州 → 分野宿列表与高亮集合裁决入口（点雍州→井鬼高亮，切片-26:155）。 */
         fun lookupRegion(
             regionId: String,
-            scheme: FieldAllocationContract.ViewScheme = FieldAllocationContract.ViewScheme.XINGGUAN,
+            scheme: ViewScheme = ViewScheme.XINGGUAN,
             table: List<AllocationEntry> = TABLE,
             regions: List<RegionEntry> = REGIONS,
         ): AllocationResult {
@@ -437,7 +437,8 @@ object FieldAllocationAdvisor : FieldAllocationContract {
         mansionId: String,
         regionId: String,
         table: List<FieldAllocationContract.AllocationEntry> = FieldAllocationContract.Contract.TABLE,
-    ): FieldAllocationContract.AllocationResult.ClosedLoop = FieldAllocationContract.Contract.checkClosedLoop(mansionId, regionId, table)
+    ): FieldAllocationContract.AllocationResult.ClosedLoop =
+        FieldAllocationContract.Contract.checkClosedLoop(mansionId, regionId, table)
 
     /** 表完整性自检门面：委托 [FieldAllocationContract.Contract.audit]。 */
     fun audit(

@@ -1,6 +1,7 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -162,8 +163,7 @@ class GlyphVariantsNormalizerTest {
         val result = GlyphVariantsNormalizer.normalize("峯", injected)
 
         val amb = ambiguous(result)
-        // 歧义候选按主源口径字典序稳定排序，断言走 sorted() 而非写死先后。
-        assertEquals(listOf("庵", "峰").sorted(), amb.candidates)
+        assertEquals(listOf("庵", "峰"), amb.candidates)
         assertTrue(amb.mapping.any { it.table == GlyphVariantsNormalizer.GlyphTableKind.WORD })
     }
 

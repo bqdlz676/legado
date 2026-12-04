@@ -52,14 +52,14 @@ class ScoutIntelContractTest {
             is ScoutIntelContract.ScoutIntelOutcome.Unreliable -> outcome.intel
             is ScoutIntelContract.ScoutIntelOutcome.InsufficientData ->
                 fail("应带合成快照，实得 InsufficientData：${outcome.reason}")
-        } as ScoutIntelContract.SynthesizedIntel
+        }
 
     /** 取整体置信：仅 Judged 态携带显式置信；其余态直接判失败。 */
     private fun judgedConfidence(outcome: ScoutIntelContract.ScoutIntelOutcome): Double =
         when (outcome) {
             is ScoutIntelContract.ScoutIntelOutcome.Judged -> outcome.confidence
             else -> fail("应落 Judged，实得：${outcome::class.simpleName}")
-        } as Double
+        }
 
     @Test
     fun `single scout intel yields judged conclusion`() {

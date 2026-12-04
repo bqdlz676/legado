@@ -92,7 +92,7 @@ class GestureKernelTest {
 
     @Test
     fun `⑥三栏与热区边界归属正确`() {
-        val zone = GestureZoneDivider()
+        val zone = GestureZoneGrid()
 
         assertEquals(GestureZone.LEFT, zone.zoneOf(99.9f, 300f, WIDTH, HEIGHT))
         assertEquals(GestureZone.MIDDLE, zone.zoneOf(100.0f, 300f, WIDTH, HEIGHT))

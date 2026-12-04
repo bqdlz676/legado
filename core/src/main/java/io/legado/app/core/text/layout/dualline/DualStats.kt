@@ -80,7 +80,7 @@ data class DualStats(
             return DualStats(
                 noteCount = flows.size,
                 invalidCount = cells.count { it.invalid } + splits.count { it.invalid },
-                tooBigCount = cells.count { it.tooBig },
+                tooBigCount = cells.count { it.toBig },
                 raisedCount = cells.count { it.raised },
                 emptyCount = splits.count { it.empty },
                 unevenCount = splits.count { it.uneven },

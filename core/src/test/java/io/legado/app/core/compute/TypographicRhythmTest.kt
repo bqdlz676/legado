@@ -20,7 +20,7 @@ class TypographicRhythmTest {
         is RhythmResult.Adjusted -> result.metrics
         is RhythmResult.Clamped -> result.metrics
         is RhythmResult.InsufficientData -> fail("不应落入 InsufficientData：${result.reason}")
-    } as RhythmMetrics
+    }
 
     @Test
     fun `标准字号行距取基准倍数段间距按比例派生`() {

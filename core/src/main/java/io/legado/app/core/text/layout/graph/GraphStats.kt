@@ -28,6 +28,9 @@ data class GraphStats(
 ) {
 
     companion object {
+        /**
+         * 统计汇总：与各阶段结果同源，不在统计层另立圈层或强度口径。
+         */
 
         /**
          * @param nodes 布局后节点。
@@ -65,3 +68,4 @@ data class GraphStats(
         }
     }
 }
+

@@ -18,25 +18,26 @@ data class CatalogStats(
     val topDegraded: KernelMeta?,
 ) {
 
-    /**
-     * 统计汇总：与登记表、自检结果同源读数，不在统计层另立口径。
-     */
     companion object {
+        /**
+         * 统计汇总：与登记表、自检结果同源读数，不在统计层另立口径。
+         */
 
-    fun summarize(catalog: KernelCatalog, result: CheckResult): CatalogStats {
-        val metas = catalog.all()
-        val top = metas
-            .filter { it.degrades.isNotEmpty() }
-            .sortedWith(compareByDescending<KernelMeta> { it.degrades.size }.thenBy { it.pkg })
-            .firstOrNull()
+        fun summarize(catalog: KernelCatalog, result: CheckResult): CatalogStats {
+            val metas = catalog.all()
+            val top = metas
+                .filter { it.degrades.isNotEmpty() }
+                .sortedWith(compareByDescending<KernelMeta> { it.degrades.size }.thenBy { it.pkg })
+                .firstOrNull()
 
-        return CatalogStats(
-            kernelCount = metas.size,
-            duplicatedCount = catalog.duplicatedCount,
-            invalidCount = metas.count { it.invalid },
-            issueCount = result.issues.size,
-            topDegraded = top,
-        )
-    }
+            return CatalogStats(
+                kernelCount = metas.size,
+                duplicatedCount = catalog.duplicatedCount,
+                invalidCount = metas.count { it.invalid },
+                issueCount = result.issues.size,
+                topDegraded = top,
+            )
+        }
     }
 }
+

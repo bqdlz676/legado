@@ -14,7 +14,7 @@ class BatchPlanTest {
     /** ① 切批起止章序正确：10 章、批大小 3，四段半开区间无重叠无空档。 */
     @Test
     fun `plan splits half-open chapter ranges in order`() {
-        val plan = BatchPlan.of(totalChapters = 10, rawBatchSize = 3)
+        val plan = BatchPlan.of(totalChapters = 10, batchSize = 3)
 
         assertEquals(10, plan.totalChapters)
         assertEquals(3, plan.batchSize)
@@ -33,12 +33,12 @@ class BatchPlanTest {
     /** ② 批大小 0 与负数收口为 1：每批一章，批数等于总章数。 */
     @Test
     fun `batch size non-positive coerces to one`() {
-        val zero = BatchPlan.of(totalChapters = 5, rawBatchSize = 0)
+        val zero = BatchPlan.of(totalChapters = 5, batchSize = 0)
         assertEquals(1, zero.batchSize)
         assertEquals(5, zero.batches.size)
         zero.batches.forEach { assertEquals(1, it.chapterCount) }
 
-        val negative = BatchPlan.of(totalChapters = 5, rawBatchSize = -4)
+        val negative = BatchPlan.of(totalChapters = 5, batchSize = -4)
         assertEquals(1, negative.batchSize)
         assertEquals(5, negative.batches.size)
     }
@@ -46,11 +46,11 @@ class BatchPlanTest {
     /** ③ 总章数 0（及负数）给空批列表：不抛、不除零。 */
     @Test
     fun `zero or negative chapters gives empty batches`() {
-        val empty = BatchPlan.of(totalChapters = 0, rawBatchSize = 3)
+        val empty = BatchPlan.of(totalChapters = 0, batchSize = 3)
         assertEquals(0, empty.totalChapters)
         assertTrue(empty.batches.isEmpty())
 
-        val negative = BatchPlan.of(totalChapters = -7, rawBatchSize = 3)
+        val negative = BatchPlan.of(totalChapters = -7, batchSize = 3)
         assertEquals(0, negative.totalChapters)
         assertTrue(negative.batches.isEmpty())
     }

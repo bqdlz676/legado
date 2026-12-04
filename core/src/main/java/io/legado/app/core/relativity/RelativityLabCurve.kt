@@ -26,11 +26,13 @@ package io.legado.app.core.relativity
  */
 class RelativityLabCurve(points: List<LabPoint>) {
 
-    /** 二分迭代次数：50 次后括号宽度远小于 1 km，精度足够。 */
-    private val BISECT_ITERATIONS: Int = 50
-
     /** 按高度升序的不可变副本；构造侧排序，后续不再改动。 */
     private val points: List<LabPoint> = points.sortedBy { it.altitudeKm }
+
+    companion object {
+        /** 二分迭代次数：50 次后括号宽度远小于 1 km，精度足够。 */
+        private const val BISECT_ITERATIONS: Int = 50
+    }
 
     /** 扫描点；与 lab.json 的 points[] 逐字段对应，由接线层解析注入。 */
     data class LabPoint(

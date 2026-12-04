@@ -1,11 +1,11 @@
 package io.legado.app.core.compute
 
 import io.legado.app.core.compute.ProgressNormalizeContract.ClampBoundary
-import io.legado.app.core.compute.ProgressNormalizeContract.ProgressResolveResult.InsufficientData
+import io.legado.app.core.compute.ProgressNormalizeContract.InsufficientData
 import io.legado.app.core.compute.ProgressNormalizeContract.ProgressResolveResult
 import io.legado.app.core.compute.ProgressNormalizeContract.ReadingProfile
-import io.legado.app.core.compute.ProgressNormalizeContract.ProgressResolveResult.Resolved
-import io.legado.app.core.compute.ProgressNormalizeContract.ProgressResolveResult.Unresolvable
+import io.legado.app.core.compute.ProgressNormalizeContract.Resolved
+import io.legado.app.core.compute.ProgressNormalizeContract.Unresolvable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

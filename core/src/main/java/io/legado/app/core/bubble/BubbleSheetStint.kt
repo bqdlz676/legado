@@ -120,13 +120,13 @@ object BubbleSheetStint {
         SheetTrigger.SECONDARY_TAP_EXPAND ->
             expandToSheet(request)
         SheetTrigger.TAP_SHORT_CONTENT ->
-            if (request.anchor?.sameAs(request.incomingAnchor) ?: false) {
+            if (request.anchor?.sameAs(request.incomingAnchor) == true) {
                 keptPlain(request, "重复点同一词：贴字气泡原位保持，不叠加第二个气泡 / 半屏")
             } else {
                 reanchor(request, SheetState.INLINE_BUBBLE, "点到另一短词：旧锚点还原后按新锚点出贴字气泡")
             }
         SheetTrigger.TAP_LONG_CONTENT ->
-            if (request.anchor?.sameAs(request.incomingAnchor) ?: false) {
+            if (request.anchor?.sameAs(request.incomingAnchor) == true) {
                 expandToSheet(request)
             } else {
                 reanchor(request, SheetState.DETAIL_SHEET, "点到另一长内容：旧锚点还原后按新锚点进半屏抽屉")
@@ -144,13 +144,13 @@ object BubbleSheetStint {
         SheetTrigger.SECONDARY_TAP_EXPAND ->
             keptPlain(request, "已在半屏抽屉：上滑幂等，不叠加第二个抽屉")
         SheetTrigger.TAP_SHORT_CONTENT ->
-            if (request.anchor?.sameAs(request.incomingAnchor) ?: false) {
+            if (request.anchor?.sameAs(request.incomingAnchor) == true) {
                 keptPlain(request, "重复点同一词：抽屉原位保持，不叠加第二个半屏")
             } else {
                 reanchor(request, SheetState.INLINE_BUBBLE, "抽屉内点到另一短词：旧锚点还原后按新锚点回落贴字气泡")
             }
         SheetTrigger.TAP_LONG_CONTENT ->
-            if (request.anchor?.sameAs(request.incomingAnchor) ?: false) {
+            if (request.anchor?.sameAs(request.incomingAnchor) == true) {
                 keptPlain(request, "重复点同一长内容：抽屉原位保持，不叠加第二个半屏")
             } else {
                 reanchor(request, SheetState.DETAIL_SHEET, "抽屉内点到另一长内容：旧锚点还原后按新锚点进抽屉")

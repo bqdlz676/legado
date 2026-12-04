@@ -268,7 +268,7 @@ class AnomalyDirectorTest {
 
     @Test
     fun `text keys are ascii keys without display sentence`() {
-        val timeline = requireReady(AnomalyDirector.build(request(type = AnomalyType.RISHI)))
+        val timeline = requireReady(AnomalyDirector.build(request(AnomalyType.RISHI)))
         assertTrue(timeline.keyframes[0].textKey.endsWith(".opening"))
         assertTrue(timeline.keyframes[2].textKey.endsWith(".climax"))
         assertTrue(timeline.keyframes.last().textKey.endsWith(".closing"))

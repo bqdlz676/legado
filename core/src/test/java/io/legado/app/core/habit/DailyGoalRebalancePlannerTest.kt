@@ -179,11 +179,11 @@ class DailyGoalRebalancePlannerTest {
     @Test
     fun `休息日不清零历史缺口`() {
         // 红点：休息日把历史缺口一并豁免清零。
-        val p = planned(plan(
+        val p = planned(
             today = 0,
             history = listOf(hist("2026-12-01", 10)),
             rest = true,
-        ))
+        )
         assertEquals(20, p.historicalGap)
         assertEquals(20, p.totalGap)
         assertTrue(p.makeupTriggered)

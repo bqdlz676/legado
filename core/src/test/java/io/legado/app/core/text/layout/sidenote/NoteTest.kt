@@ -25,7 +25,7 @@ class NoteTest {
         assertEquals(NoteSide.OUTER, unknown.side)
 
         assertEquals(NoteSide.LEFT, Note.of("n2", 2, 0, 40f, "left", lineHeight).side)
-        assertEquals(NoteSide.RIGHT, Note.of("n3", 2, 0, 40f, "RIGHT", lineHeightPx = lineHeight).side)
+        assertEquals(NoteSide.RIGHT, Note.of("n3", 2, 0, 40f, "RIGHT", lineHeight).side)
         assertEquals(NoteSide.INNER, Note.of("n4", 2, 0, 40f, "inner", lineHeight).side)
         assertEquals(NoteSide.OUTER, Note.of("n5", 2, 0, 40f, "Outer", lineHeight).side)
     }
@@ -57,11 +57,11 @@ class NoteTest {
         assertTrue(zero.assumed)
         assertEquals(2 * lineHeight, zero.textLenPx, 1e-6f)
 
-        val negative = Note.of("n5", 1, 0, -8f, "RIGHT", lineHeightPx = lineHeight)
+        val negative = Note.of("n5", 1, 0, -8f, "RIGHT", lineHeight)
         assertTrue(negative.invalid)
         assertEquals(2 * lineHeight, negative.textLenPx, 1e-6f)
 
-        val badLine = Note.of("n6", 1, 0, 0f, "LEFT", lineHeightPx = 0f)
+        val badLine = Note.of("n6", 1, 0, 0f, "LEFT", lineHeight = 0f)
         assertEquals(2 * Note.DEFAULT_LINE_HEIGHT_PX, badLine.textLenPx, 1e-6f)
     }
 

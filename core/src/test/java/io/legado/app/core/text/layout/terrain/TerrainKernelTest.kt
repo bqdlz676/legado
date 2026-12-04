@@ -198,6 +198,6 @@ class TerrainKernelTest {
         assertEquals(0, snap.bandCounts[SlopeBand.HILL])
         assertEquals(0, snap.bandCounts[SlopeBand.MOUNTAIN])
         assertEquals(1, snap.bandCounts[SlopeBand.SNOW])
-        assertEquals(1.0, snap.avgBrightness!!, 1e-9)
+        assertEquals(1.0, snap.avgBrightness, 1e-9)
     }
 }

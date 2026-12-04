@@ -122,8 +122,7 @@ class PackSchedulerTest {
         val installer = PackInstaller(disk, PackVerifier(disk), store)
         val planner = PackPlanner(StorageGuard(disk), Long.MAX_VALUE)
 
-        lateinit var scheduler: PackScheduler
-        scheduler = PackScheduler(
+        val scheduler = PackScheduler(
             manifest = manifestFull,
             planner = planner,
             downloader = downloader,

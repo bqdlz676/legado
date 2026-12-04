@@ -46,7 +46,7 @@ class HeadDecorTest {
     // ⑩ 轴头低于最小装饰高：标 noDecor 返空矩形，宁可不做装饰也不压字。
     @Test
     fun `too short head yields no decor with empty rectangle`() {
-        val minDecor = HeadDecor.MIN_DECOR_PX
+        const val minDecor = HeadDecor.MIN_DECOR_PX
         val stubHead = AxleSpec.of(
             headPx = minDecor - 3f, tailPx = 30f, rollPx = 20f,
             headGapPx = 10f, rollGapPx = 8f, side = AxleSide.RIGHT, pageHeightPx = 300f,

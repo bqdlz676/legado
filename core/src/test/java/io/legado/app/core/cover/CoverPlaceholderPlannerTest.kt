@@ -1,10 +1,10 @@
 package io.legado.app.core.cover
 
 import io.legado.app.core.cover.CoverPlaceholderPlanner.CoverPlaceholderPlan
-import io.legado.app.core.cover.CoverPlaceholderPlanner.CoverPlaceholderPlan.Decided
-import io.legado.app.core.cover.CoverPlaceholderPlanner.CoverPlaceholderPlan.InvalidCell
+import io.legado.app.core.cover.CoverPlaceholderPlanner.Decided
+import io.legado.app.core.cover.CoverPlaceholderPlanner.InvalidCell
 import io.legado.app.core.cover.CoverPlaceholderPlanner.SizeTier
-import io.legado.app.core.cover.CoverPlaceholderPlanner.CoverPlaceholderPlan.UnusableTitle
+import io.legado.app.core.cover.CoverPlaceholderPlanner.UnusableTitle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

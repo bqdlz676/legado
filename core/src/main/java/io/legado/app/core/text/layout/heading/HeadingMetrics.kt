@@ -41,7 +41,7 @@ data class HeadingMetrics(
  * 标题块度量内核：整块占高 = 题行 + 副题 + 注 + 题前题后空白；
  * 超页高按三档降级逐级放宽。纯几何核算，不绑分页器。
  */
-class HeadingMetricsKernel {
+class HeadingMetrics {
 
     /**
      * 度量一块标题。

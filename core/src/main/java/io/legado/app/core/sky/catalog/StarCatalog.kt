@@ -124,11 +124,11 @@ class StarCatalog(private val source: AstroTextSource) {
         // 专名回挂：star_names.starId 对齐 stars.id；挂不上的专名计入 unmatched。
         // 用 id 集合命中而非逐行扫描：8921 星 × 556 名，避免构造期 O(n·m) 全表比对。
         val starIdSet = parsedStars.rows.map { it.id }.toHashSet()
-        val attached = LinkedHashMap<String, List<StarName>>()
+        val attached = LinkedHashMap<String, MutableList<StarName>>()
         var unmatched = parsedNames.unmatched
         for ((starId, names) in parsedNames.byStarId) {
             if (starIdSet.contains(starId)) {
-                attached[starId] = names
+                attached[starId] = names.toMutableList()
             } else {
                 unmatched += names.size
             }

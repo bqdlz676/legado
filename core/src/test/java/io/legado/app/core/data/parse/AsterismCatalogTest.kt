@@ -16,7 +16,7 @@ import org.junit.Test
 class AsterismCatalogTest {
 
     /** 星官样本：两条，编号乱序，输出须按编号升序。 */
-    private val asterismsSample = """
+    private const val asterismsSample = """
         code,name,parentGroup,source
         ziwei,紫微垣,三垣,《晋书·天文志》
         jiao,角宿,二十八宿,《步天歌》
@@ -70,7 +70,7 @@ class AsterismCatalogTest {
     @Test
     fun `CSV引号内逗号 不切列`() {
         val catalog = load()
-        val ziweiSource = "《步天歌》,紫微垣"
+        const val ziweiSource = "《步天歌》,紫微垣"
         val member = catalog.membersOf("ziwei").single()
         assertEquals(ziweiSource, member.source)
         assertEquals("medium", member.confidence)

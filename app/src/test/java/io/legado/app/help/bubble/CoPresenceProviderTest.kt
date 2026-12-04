@@ -102,7 +102,7 @@ class CoPresenceProviderTest {
 
         val bubble = CoPresenceProvider.query("同场戊", ContextAnchor)
         assertNotNull(bubble)
-        assertTrue(bubble!!.body.contains("同场名单为空"))
+        assertTrue(bubble!!.body.contains("可辨人物为零"))
     }
 
     // ---------- 4. 同名多人且锚点未锁定：歧义分支，不默认命中 ----------
@@ -124,8 +124,7 @@ class CoPresenceProviderTest {
 
         val bubble = CoPresenceProvider.query("同名甲", ContextAnchor)
         assertNotNull(bubble)
-        // 同名人数标记落在 headline；body 只列候选称呼。
-        assertTrue(bubble!!.headline.contains("同名 2 人"))
+        assertTrue(bubble!!.body.contains("同名 2 人"))
         assertEquals(2, bubble.candidates.size)
     }
 

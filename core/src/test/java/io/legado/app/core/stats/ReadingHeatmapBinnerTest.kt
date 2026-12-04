@@ -1,7 +1,5 @@
 package io.legado.app.core.stats
 
-import io.legado.app.core.stats.HeatmapOutcome.Binned
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

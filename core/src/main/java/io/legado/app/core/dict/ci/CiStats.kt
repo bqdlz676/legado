@@ -15,20 +15,21 @@ data class CiStats(
 
     companion object {
 
-    /** 由存储快照汇总；缺表按 0 计，不抛。 */
-    fun from(store: CiStore): CiStats {
-        var pinyin = 0
-        var gloss = 0
-        store.all().forEach { entry ->
-            if (!entry.pinyin.isNullOrBlank()) pinyin++
-            if (!entry.gloss.isNullOrBlank()) gloss++
+        /** 由存储快照汇总；缺表按 0 计，不抛。 */
+        fun from(store: CiStore): CiStats {
+            var pinyin = 0
+            var gloss = 0
+            store.all().forEach { entry ->
+                if (!entry.pinyin.isNullOrBlank()) pinyin++
+                if (!entry.gloss.isNullOrBlank()) gloss++
+            }
+            return CiStats(
+                totalEntries = store.size(),
+                pinyinEntries = pinyin,
+                glossEntries = gloss,
+                prefixEntries = store.prefixBucketCount(),
+            )
         }
-        return CiStats(
-            totalEntries = store.size(),
-            pinyinEntries = pinyin,
-            glossEntries = gloss,
-            prefixEntries = store.prefixBucketCount(),
-        )
-    }
     }
 }
+

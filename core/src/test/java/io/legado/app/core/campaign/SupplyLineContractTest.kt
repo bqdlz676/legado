@@ -54,7 +54,7 @@ class SupplyLineContractTest {
         )
         assertTrue("存量充足应判充足", outcome is SupplyLineContract.SupplyOutcome.Sufficient)
         val sufficient = outcome as SupplyLineContract.SupplyOutcome.Sufficient
-        assertEquals("可支撑天数 = 存量 / 日亏空", 9.0, sufficient.remainingDays!!, 1e-9)
+        assertEquals("可支撑天数 = 存量 / 日亏空", 9.0, sufficient.remainingDays, 1e-9)
         assertTrue("可支撑天数应高于临界门槛",
             sufficient.remainingDays!! > SupplyLineContract.Contract.TIGHT_DAYS_THRESHOLD)
     }

@@ -3,10 +3,10 @@ package io.legado.app.core.compute
 import io.legado.app.core.compute.ChapterSplitContract.ChapterEntry
 import io.legado.app.core.compute.ChapterSplitContract.FallbackMode
 import io.legado.app.core.compute.ChapterSplitContract.MergeSide
-import io.legado.app.core.compute.ChapterSplitContract.ChapterDecision.MergeInto
-import io.legado.app.core.compute.ChapterSplitContract.ChapterDecision.Keep
-import io.legado.app.core.compute.ChapterSplitContract.ChapterDecision.SplitAt
-import io.legado.app.core.compute.ChapterSplitContract.ChapterDecision.Unresolvable
+import io.legado.app.core.compute.ChapterSplitContract.MergeInto
+import io.legado.app.core.compute.ChapterSplitContract.Keep
+import io.legado.app.core.compute.ChapterSplitContract.SplitAt
+import io.legado.app.core.compute.ChapterSplitContract.Unresolvable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

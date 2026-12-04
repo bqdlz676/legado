@@ -295,5 +295,5 @@ object BubbleResolver {
     fun clearCache() = DefaultBubbleResolver.clearCache()
 
     /** 默认装配的注册链（槽位 + 优先级序），供编排验收与上层查表；纯元数据，不触发任何 Provider 查询。 */
-    internal fun registeredChain(): List<BubbleRegistration> = DefaultBubbleResolver.registeredChain
+    fun registeredChain(): List<BubbleRegistration> = DefaultBubbleResolver.registeredChain
 }

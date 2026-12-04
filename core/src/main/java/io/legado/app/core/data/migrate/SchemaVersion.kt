@@ -9,6 +9,8 @@ package io.legado.app.core.data.migrate
  * 非法口径：空串、非数字段、负号、段溢出 Int 都不抛异常，回落 [INVALID] 并置 [valid]=false，
  * 由装配闸据此判 Reject，不让畸形版本号穿透到迁移链查找。
  */
+// 注：本类型需要自定义 equals/hashCode（短版本缺段按 0 补后等值），内联值类保留
+// equals/hashCode 成员名且禁止身份比较，故落普通包装类；公开构造仍为私有，外部只走 parse。
 class SchemaVersion private constructor(
     private val packed: String,
 ) : Comparable<SchemaVersion> {

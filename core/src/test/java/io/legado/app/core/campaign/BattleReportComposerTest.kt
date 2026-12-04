@@ -1,9 +1,9 @@
 package io.legado.app.core.campaign
 
-import io.legado.app.core.campaign.BattleOutcomeSummaryContract.DeviationLevel
-import io.legado.app.core.campaign.BattleReportComposerContract.ComposerResult
-import io.legado.app.core.campaign.BattleReportComposerContract.ReportRequest
-import io.legado.app.core.campaign.BattleReportComposerContract.ReportSlot
+import BattleOutcomeSummaryContract.DeviationLevel
+import BattleReportComposerContract.ComposerResult
+import BattleReportComposerContract.ReportRequest
+import BattleReportComposerContract.ReportSlot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -150,7 +150,7 @@ class BattleReportComposerTest {
             is ComposerResult.Composed -> result.text
             is ComposerResult.PartialComposed -> result.text
             else -> fail("应装配成文，实得 $result")
-        } as String
+        }
         assertTrue(
             "成稿不得超过字数上限",
             text.length <= BattleReportComposerContract.Contract.MAX_REPORT_CHARS,

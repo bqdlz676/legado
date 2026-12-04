@@ -221,7 +221,7 @@ class GlyphRunKernelTest {
         assertEquals(built.runs.countByKind(), stats.countsByKind)
 
         val bodyCount = built.runs.countOf(GlyphKind.BODY)
-        assertEquals(bodyCount.toFloat() / built.runs.size, stats.ratioByKind[GlyphKind.BODY]!!, 1e-6f)
+        assertEquals(bodyCount.toFloat() / built.runs.size, stats.ratioByKind[GlyphKind.BODY], 1e-6f)
         assertEquals(
             built.roundingDeviation / built.runs.size,
             stats.averageRoundingDeviation,

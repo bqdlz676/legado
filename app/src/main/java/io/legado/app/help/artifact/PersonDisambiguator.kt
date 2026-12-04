@@ -101,7 +101,7 @@ data class DisambiguatedEntity(
 )
 
 /** 并列候选：一簇称谓原文 + 该簇保留的理由清单；证据不足时全部候选并列，不挑近似命中。 */
-data class PersonDisambiguationCandidate(
+data class DisambiguationCandidate(
     val labels: List<String>,
     val reasons: List<String>,
 )
@@ -131,7 +131,7 @@ sealed interface PersonDisambiguationResult {
      * 不强并、不强行择一，交上层补证据后再判。
      */
     data class InsufficientEvidence(
-        val candidates: List<PersonDisambiguationCandidate>,
+        val candidates: List<DisambiguationCandidate>,
         val missing: List<String>,
     ) : PersonDisambiguationResult
 
@@ -239,7 +239,7 @@ object PersonDisambiguator {
         if (appellations.size > MAX_OUTPUT_CANDIDATES) {
             val truncated = appellations.take(MAX_OUTPUT_CANDIDATES)
             return PersonDisambiguationResult.InsufficientEvidence(
-                candidates = truncated.map { PersonDisambiguationCandidate(listOf(normalize(it.label)), emptyList()) },
+                candidates = truncated.map { DisambiguationCandidate(listOf(normalize(it.label)), emptyList()) },
                 missing = listOf(
                     "候选称谓 ${appellations.size} 个，超出并列上限 $MAX_OUTPUT_CANDIDATES；" +
                         "清单截断，需分批补充时代 / 阵营 / 亲属链证据后再消歧",
@@ -281,7 +281,7 @@ object PersonDisambiguator {
             clusters.drop(ci + 1).forEach { right ->
                 left.forEach { i ->
                     right.forEach { j ->
-                        val evidence = exclusionByPair[minOf(i, j) to maxOf(i, j)]
+                        val evidence = exclusionByPair[min(i, j) to max(i, j)]
                         if (evidence == null || !evidence.excluded) {
                             unexplained += appellations[i] to appellations[j]
                         } else {
@@ -302,7 +302,7 @@ object PersonDisambiguator {
 
         // ⑩ 余对缺证据：并列候选 + 缺哪条关键证据；不强并、不强拆。
         val candidates = clusters.map { members ->
-            PersonDisambiguationCandidate(
+            DisambiguationCandidate(
                 labels = members.map { normalize(appellations[it].label) },
                 reasons = members.flatMap { m ->
                     pairs.filter { (k, v) -> (k.first == m || k.second == m) && v.excluded }

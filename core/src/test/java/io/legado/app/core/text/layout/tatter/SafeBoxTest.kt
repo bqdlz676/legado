@@ -23,7 +23,7 @@ class SafeBoxTest {
     fun `safe box avoids holes and teardrops`() {
         val hole = hole(20.0, 20.0, 15.0)
         val aroundHole = SafeBox.safe(300.0, 480.0, listOf(hole), emptyList())
-        assertFalse(aroundHole.degenerate)
+        assertFalse(aroundHole.box.degenerate)
         val intersects = hole.cx - hole.radiusPx < aroundHole.box.right &&
             hole.cx + hole.radiusPx > aroundHole.box.left &&
             hole.cy - hole.radiusPx < aroundHole.box.bottom &&

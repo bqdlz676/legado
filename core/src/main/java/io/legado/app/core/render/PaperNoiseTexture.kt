@@ -174,10 +174,12 @@ interface PaperNoiseTextureContract {
         private const val WOVEN_SECOND_SALT: Long = 0x7A57A157L
         /** 颗粒层种子盐：颗粒哈希与结构噪声错开模位。 */
         private const val GRAIN_SALT: Long = 0x676146EEL
+        // 0x9E3779B97F4A7C15 按有符号 Long 补码书写；整数位模式不变。
         /** 哈希混合乘数（x 向格点）：整数雪崩常量，只要求序列确定，不要求密码学强度。 */
-        private const val MUL_X: Long = -0x61C8864680B583EBL
+        private const val MUL_X: Long = -7046029254386353131L
+        // 0xC2B2AE3D27D4EB4F 按有符号 Long 补码书写；整数位模式不变。
         /** 哈希混合乘数（y 向格点）：与 x 向错开，避免横纵格点同值。 */
-        private const val MUL_Y: Long = -0x3D4D51C2D82B14B1L
+        private const val MUL_Y: Long = -4417276706812531889L
         /** 哈希混合乘数（倍频序号）：各倍频层格点哈希错开模位。 */
         private const val MUL_OCTAVE: Long = 0x27D4EB2F165667C5L
         /** 哈希二次混合乘数：整数雪崩收尾常量。 */

@@ -125,10 +125,6 @@ sealed interface TileContractResult<out T> {
 
 object GlobeTileContract {
 
-    /** 失败态转发：仅在已排除 [TileContractResult.Resolved] 后调用；失败分支不承载载荷，协变外推安全。 */
-    @Suppress("UNCHECKED_CAST")
-    private fun <T> TileContractResult<*>.asFailure(): TileContractResult<T> = this as TileContractResult<T>
-
     /** 层级下限：0 级整球一张瓦片（XYZ 惯例根节点）。 */
     const val MIN_ZOOM: Int = 0
 
@@ -358,10 +354,12 @@ object GlobeTileContract {
         z: Int,
         tilePx: Int = DEFAULT_TILE_PX,
     ): TileContractResult<GlobeTileCoord> {
-        val geo = pixelToGeo(px, py, z, tilePx)
-        if (geo !is TileContractResult.Resolved) return geo.asFailure()
-        val (lat, lng) = geo.value
-        return tileAt(lat, lng, z)
+        return when (val geo = pixelToGeo(px, py, z, tilePx)) {
+            is TileContractResult.Resolved -> tileAt(geo.value.first, geo.value.second)
+            is TileContractResult.OutOfRange -> geo
+            is TileContractResult.MissingTile -> geo
+            is TileContractResult.InsufficientData -> geo
+        }
     }
 
     // ─────────────────────────── 数据源查找 / 邻接 ───────────────────────────
@@ -374,12 +372,13 @@ object GlobeTileContract {
         coord: GlobeTileCoord,
         present: Set<GlobeTileCoord>,
     ): TileContractResult<GlobeTileCoord> {
-        val bounds = tileBounds(coord)
-        if (bounds !is TileContractResult.Resolved) return bounds.asFailure()
-        return if (coord in present) {
-            TileContractResult.Resolved(coord)
-        } else {
-            TileContractResult.MissingTile(coord)
+        return when (val bounds = tileBounds(coord)) {
+            is TileContractResult.Resolved ->
+                if (coord in present) TileContractResult.Resolved(coord)
+                else TileContractResult.MissingTile(coord)
+            is TileContractResult.OutOfRange -> bounds
+            is TileContractResult.MissingTile -> bounds
+            is TileContractResult.InsufficientData -> bounds
         }
     }
 
@@ -389,7 +388,13 @@ object GlobeTileContract {
      */
     fun neighbors(coord: GlobeTileCoord): TileContractResult<List<GlobeNeighborEntry>> {
         val bounds = tileBounds(coord)
-        if (bounds !is TileContractResult.Resolved) return bounds.asFailure()
+        val failure = when (bounds) {
+            is TileContractResult.Resolved -> null
+            is TileContractResult.OutOfRange -> bounds
+            is TileContractResult.MissingTile -> bounds
+            is TileContractResult.InsufficientData -> bounds
+        }
+        if (failure != null) return failure
         val cols = 1 shl coord.z
 
         val entries = GlobeNeighborDir.entries.map { dir ->

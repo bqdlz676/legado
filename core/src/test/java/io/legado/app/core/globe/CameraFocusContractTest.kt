@@ -65,14 +65,14 @@ class CameraFocusContractTest {
     }
 
     @Test
-    fun `push starts slow：early eased progress below linear`() {
+    fun `push starts slow: early eased progress below linear`() {
         // 起速缓：前 1/4 段缓动进度明显低于线性进度，避免镜头一上来就猛冲。
         val early = CameraFocusContract.ease(0.25)
         assertTrue("起速应缓，ease(0.25)=$early 应 < 0.25", early < 0.25)
     }
 
     @Test
-    fun `push settles slow：late eased progress above linear`() {
+    fun `push settles slow: late eased progress above linear`() {
         // 落定缓：后 1/4 段缓动进度高于线性，收尾减速而不是撞到目标急停。
         val late = CameraFocusContract.ease(0.75)
         assertTrue("落定应缓，ease(0.75)=$late 应 > 0.75", late > 0.75)

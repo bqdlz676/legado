@@ -1,6 +1,7 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -73,9 +74,7 @@ class ArtifactAliasMergeTest {
 
     @Test
     fun `前缀长差不归并`() {
-        // 前缀差三超出 PREFIX_MAX_LENGTH_DIFF=2，不命中前缀简称；两标签各自成组。
-        // 取笔画表已收录字，避免落入 Degraded 未决分支，组清单仍在 Merged 内回读。
-        val result = ArtifactAliasMerge.merge(listOf(entry("史记评林"), entry("史")))
+        val result = ArtifactAliasMerge.merge(listOf(entry("三国演义"), entry("三国")))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         assertEquals(2, merged(result).groups.size)
@@ -115,7 +114,7 @@ class ArtifactAliasMergeTest {
 
     @Test
     fun `频次并列取笔画少者为正名`() {
-        val result = ArtifactAliasMerge.merge(listOf(entry("诸葛亮", aliases = listOf("孔明"))))
+        val result = ArtifactAliasMerge.merge(entry("诸葛亮", aliases = listOf("孔明")))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         val group = merged(result).groups.single()
@@ -127,7 +126,7 @@ class ArtifactAliasMergeTest {
     fun `笔画并列取字典序靠前为正名`() {
         // 「山水」「子凤」笔画合计均为 7（山3+水4 / 子3+凤4），频次与笔画双并列，落字典序。
         val expected = minOf("山水", "子凤")
-        val result = ArtifactAliasMerge.merge(listOf(entry("山水", aliases = listOf("子凤"))))
+        val result = ArtifactAliasMerge.merge(entry("山水", aliases = listOf("子凤")))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         val group = merged(result).groups.single()
@@ -220,7 +219,7 @@ class ArtifactAliasMergeTest {
 
     @Test
     fun `组内重复登记标签入剔除清单`() {
-        val result = ArtifactAliasMerge.merge(listOf(entry("书院", aliases = listOf("书院"))))
+        val result = ArtifactAliasMerge.merge(entry("书院", aliases = listOf("书院")))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         val merged = merged(result)

@@ -132,9 +132,9 @@ class ScrollLayoutTest {
     /** ⑧ 速度为 0：steps=0，落点即甩出位置。 */
     @Test
     fun `zero velocity yields no steps`() {
-        val fling = ScrollThrow.fling(startOffset = 40, velocity = 0, deceleration = 10, maxOffset = 200)
-        assertEquals(0, fling.steps)
-        assertEquals(40, fling.targetOffset)
+        val throw = ScrollThrow.fling(startOffset = 40, velocity = 0, deceleration = 10, maxOffset = 200)
+        assertEquals(0, throw.steps)
+        assertEquals(40, throw.targetOffset)
     }
 
     /** ⑨ 空纸带不抛：总高 0、统计全零、映射返 null / 0.0、视口空表、甩动零速收口。 */
@@ -189,15 +189,15 @@ class ScrollLayoutTest {
     /** 补强：负速度向纸带首端甩动，落点不越下界。 */
     @Test
     fun `negative velocity flings toward tape start`() {
-        val fling = ScrollThrow.fling(
+        val throw = ScrollThrow.fling(
             startOffset = 150,
             velocity = -40,
             deceleration = 10,
             maxOffset = 200,
         )
-        assertTrue(fling.steps > 0)
-        assertTrue(fling.targetOffset >= 0)
-        assertEquals(50, fling.targetOffset)
+        assertTrue(throw.steps > 0)
+        assertTrue(throw.targetOffset >= 0)
+        assertEquals(50, throw.targetOffset)
     }
 
     /** 补强：未标章行不计入章节数。 */

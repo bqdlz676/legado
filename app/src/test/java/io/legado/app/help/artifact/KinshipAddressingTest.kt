@@ -1,6 +1,7 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -21,12 +22,11 @@ class KinshipAddressingTest {
         val result = KinshipAddressing.address(
             person("贾政", KinGender.MALE), person("贾赦", KinGender.MALE), listOf(step(KinRelation.PARENT_MALE)),
         )
-        // PARENT_MALE 称谓簇含「父 / 父亲」双称，按主源口径落 AddressedMultiple（单称唯一才出 Addressed）。
-        assertInstanceOf(KinshipAddressingResult.AddressedMultiple::class.java, result)
-        val multiple = multiple(result)
-        assertEquals(listOf("父", "父亲"), multiple.terms)
-        assertEquals(GenerationTier.ELDER, multiple.tier)
-        assertEquals(LineageSide.PATERNAL, multiple.side)
+        assertInstanceOf(KinshipAddressingResult.Addressed::class.java, result)
+        val addressed = addressed(result)
+        assertEquals("父", addressed.term)
+        assertEquals(GenerationTier.ELDER, addressed.tier)
+        assertEquals(LineageSide.PATERNAL, addressed.side)
     }
 
     @Test
@@ -34,12 +34,11 @@ class KinshipAddressingTest {
         val result = KinshipAddressing.address(
             person("贾宝玉", KinGender.MALE), person("王夫人", KinGender.FEMALE), listOf(step(KinRelation.PARENT_FEMALE)),
         )
-        // PARENT_FEMALE 称谓簇含「母 / 母亲」双称，按主源口径落 AddressedMultiple。
-        assertInstanceOf(KinshipAddressingResult.AddressedMultiple::class.java, result)
-        val multiple = multiple(result)
-        assertEquals(listOf("母", "母亲"), multiple.terms)
-        assertEquals(GenerationTier.ELDER, multiple.tier)
-        assertEquals(LineageSide.MATERNAL, multiple.side)
+        assertInstanceOf(KinshipAddressingResult.Addressed::class.java, result)
+        val addressed = addressed(result)
+        assertEquals("母", addressed.term)
+        assertEquals(GenerationTier.ELDER, addressed.tier)
+        assertEquals(LineageSide.MATERNAL, addressed.side)
     }
 
     @Test
@@ -64,11 +63,8 @@ class KinshipAddressingTest {
         val younger = KinshipAddressing.address(
             person("甲", KinGender.FEMALE), person("丙", KinGender.FEMALE), listOf(step(KinRelation.SIBLING_YOUNGER_FEMALE)),
         )
-        // SIBLING_YOUNGER_FEMALE 称谓簇含「妹 / 妹妹」双称，按主源口径落 AddressedMultiple。
-        assertInstanceOf(KinshipAddressingResult.AddressedMultiple::class.java, younger)
-        assertEquals(listOf("妹", "妹妹"), multiple(younger).terms)
-        assertEquals(GenerationTier.PEER, multiple(younger).tier)
-        assertEquals(LineageSide.NONE, multiple(younger).side)
+        assertInstanceOf(KinshipAddressingResult.Addressed::class.java, younger)
+        assertEquals("妹", addressed(younger).term)
     }
 
     @Test

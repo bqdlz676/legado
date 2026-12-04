@@ -116,9 +116,8 @@ object SearchHistoryPlanner {
         val survivors = mutableListOf<MergedEntry>()
         val cutoffMillis = nowMillis - retentionDays * DAY_MILLIS
         for (entry in merged) {
-            val outdated = retentionDays == 0 || entry.lastUsedAtMillis < cutoffMillis
             when {
-                outdated -> eliminated += entry.eliminated(
+                entry.lastUsedAtMillis < cutoffMillis -> eliminated += entry.eliminated(
                     reason = EliminationReason.OUTDATED,
                     detail = "最后使用时刻 ${entry.lastUsedAtMillis} 早于保留截止 $cutoffMillis" +
                         "（保留 ${retentionDays} 天）",
@@ -309,7 +308,7 @@ object SearchHistoryPlanner {
                     )
                 }
                 else -> {
-                    // 窗口外计为新一次独立使用：并入同一条归一键，频次累加；旧种子不再单列，避免同词刷屏。
+                    merged += seed
                     current = MergedEntry(
                         query = click.query,
                         normalizedKey = key,

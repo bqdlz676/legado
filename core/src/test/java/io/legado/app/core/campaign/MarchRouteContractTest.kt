@@ -281,10 +281,8 @@ class MarchRouteContractTest {
             request(segments = listOf(segment("seg-a", "段", 25.0))),
         )
         val rainy = MarchRouteContract.Contract.decide(
-            request(
-                segments = listOf(segment("seg-a", "段", 25.0, rainHighway())),
-                camps = listOf(camp("field-1", "野地", MarchRouteContract.CampKind.OPEN_FIELD, null)),
-            ),
+            request(segments = listOf(segment("seg-a", "段", 25.0, rainHighway()))),
+            camps = listOf(camp("field-1", "野地", MarchRouteContract.CampKind.OPEN_FIELD, null)),
         )
         assertTrue("晴天当日可走完", sunny is MarchRouteContract.MarchOutcome.Marched)
         assertTrue("雨天降速当日走不完", rainy is MarchRouteContract.MarchOutcome.Encamped)

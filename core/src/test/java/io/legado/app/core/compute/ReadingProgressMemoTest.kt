@@ -1,13 +1,13 @@
 package io.legado.app.core.compute
 
 import io.legado.app.core.compute.ReadingProgressMemo.LayoutFingerprint
-import io.legado.app.core.compute.ReadingProgressMemo.MergeOutcome.Merged
+import io.legado.app.core.compute.ReadingProgressMemo.Merged
 import io.legado.app.core.compute.ReadingProgressMemo.PageOrientation
 import io.legado.app.core.compute.ReadingProgressMemo.ProgressRecord
-import io.legado.app.core.compute.ReadingProgressMemo.RecallOutcome.Rebased
-import io.legado.app.core.compute.ReadingProgressMemo.RecallOutcome.Recalled
+import io.legado.app.core.compute.ReadingProgressMemo.Rebased
+import io.legado.app.core.compute.ReadingProgressMemo.Recalled
 import io.legado.app.core.compute.ReadingProgressMemo.RecallOutcome
-import io.legado.app.core.compute.ReadingProgressMemo.RecentOutcome.Recent
+import io.legado.app.core.compute.ReadingProgressMemo.Recent
 import io.legado.app.core.compute.ReadingProgressMemo.RecallOutcome.InsufficientData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

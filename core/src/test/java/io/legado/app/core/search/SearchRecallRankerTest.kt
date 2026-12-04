@@ -45,7 +45,7 @@ class SearchRecallRankerTest {
         val entry = entriesOf(result).single()
         assertEquals("a", entry.candidate.id)
         assertEquals(1.0f, entry.totalScore, 1e-6f)
-        assertEquals(1.0f, entry.dimensionScores[MatchField.TITLE]!!, 1e-6f)
+        assertEquals(1.0f, entry.dimensionScores[MatchField.TITLE], 1e-6f)
         assertEquals(setOf(MatchReason.EXACT_CONTAIN), entry.reasons)
         assertFalse(entry.corrected)
     }

@@ -22,7 +22,7 @@ import org.junit.Test
 class BackupRestoreArbiterTest {
 
     private val bounds = VersionBounds(minSupported = 2, maxSupported = 4)
-    private val NOW = 2_000L
+    private const val NOW = 2_000L
 
     /** 夹具快捷分片：默认到齐、100 字节、带校验值。 */
     private fun seg(
