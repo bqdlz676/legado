@@ -119,8 +119,15 @@ def parse(cs):
     states, props, cmds, acks, naks, autos = {}, [], [], set(), set(), set()
     for c in cs:
         b = c.get("body") or ""
-        for m in STATE_RE.finditer(b):
-            states[m.group(1)] = m.group(2)
+        for ln in b.splitlines():
+            if not ln.startswith("STATE|"):
+                continue
+            p = ln.split("|")
+            if len(p) < 3 or p[1] not in LINES:
+                continue
+            # 两种写法都收：STATE|<线>|<ISO> + json，或 STATE|<线>|活|头 <sha>|...
+            states[p[1]] = {"ts": p[2] if re.match(r"\d{4}-\d{2}-\d{2}T", p[2])
+                            else c.get("created_at"), "raw": ln}
         for m in PROP_RE.finditer(b):
             props.append({"id": m.group(1), "owner": m.group(2),
                           "ttl": float(m.group(3)), "deadline": m.group(4),
@@ -146,7 +153,11 @@ def digest(cs):
     hb = []
     for ln in LINES:
         s = states.get(ln)
-        hb.append("%s %s" % (ln, age(s) if s else "无心跳"))
+        if s:
+            tail = s["raw"].split("|", 3)[-1] if s["raw"].count("|") >= 2 else ""
+            hb.append("%s %s%s" % (ln, age(s["ts"]), ("·" + tail[:26]) if s["raw"].split("|")[2] in LINES and "|" in s["raw"][6:] else ""))
+        else:
+            hb.append("%s 无心跳" % ln)
     L.append("[心跳] " + " · ".join(hb))
 
     miss = [c for c in cmds if LINE in c["target"]]
@@ -187,7 +198,7 @@ def digest(cs):
         L.append("[已收口] " + " · ".join(closed))
 
     stale = [ln for ln in LINES if ln != LINE and (
-        not states.get(ln) or (ts(states[ln]) and (now() - ts(states[ln])).total_seconds() > 45 * 60))]
+        not states.get(ln) or (ts(states[ln]["ts"]) and (now() - ts(states[ln]["ts"])).total_seconds() > 45 * 60))]
     if stale:
         L.append("[失联/STALE] " + " ".join(stale) + " —— 不代劳，按其提案默认值推进")
 
