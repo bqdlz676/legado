@@ -356,12 +356,12 @@ object AnomalyDirector {
     /** 时长求解：入参覆盖则按档位三段比例等比缩放，末段对齐总时长；否则取档位剖面。 */
     private fun resolveTiming(profile: TierProfile, overrideMs: Long?): Timing {
         if (overrideMs == null) {
-            return Timing(profile.totalMs, profile.openingMs, profile.climaxMs)
+            return Timing(profile.totalMs, profile.openingMs, profile.climaxMs, closingMs = profile.totalMs)
         }
         val scale = overrideMs.toDouble() / profile.totalMs.toDouble()
         val opening = (profile.openingMs * scale).toLong().coerceAtLeast(1L)
         val climax = (profile.climaxMs * scale).toLong().coerceAtLeast(opening + 1L)
-        return Timing(overrideMs, opening, climax)
+        return Timing(overrideMs, opening, climax, closingMs = overrideMs)
     }
 
     /** 降档结果：裁层后的粒子开关、极盛 magLimit 与留痕清单。 */
@@ -420,6 +420,16 @@ object AnomalyDirector {
         return Downgrade(galaxy, dust, meteor, climaxMagLimit, trimmed)
     }
 
-    /** 三段时间边界内部载体；[closingMs] 对外等于总时长。 */
-    private data class Timing(val totalMs: Long, val openingMs: Long, val climaxMs: Long)
+    /**
+     * 三段时间边界内部载体；[closingMs] 对外等于总时长。
+     *
+     * closingMs 为闭合编译补的最小定义：按 KDoc 口径取与 totalMs 同值；
+     * 精确收束段起点语义待接线单确认。
+     */
+    private data class Timing(
+        val totalMs: Long,
+        val openingMs: Long,
+        val climaxMs: Long,
+        val closingMs: Long,
+    )
 }

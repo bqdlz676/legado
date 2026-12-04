@@ -342,10 +342,10 @@ interface BattleReportComposerContract {
             val sides = summary.sideNames.values.sorted().ifEmpty { PLACEHOLDER_SIDES }
             val casualties = summary.sideLosses.entries.sortedBy { it.key }.map { (id, loss) ->
                 "「${summary.sideNames[id] ?: id}」损耗 ${formatLoss(loss)}"
-            }.ifEmpty { PLACEHOLDER_CASUALTIES }
+            }.ifEmpty { listOf(PLACEHOLDER_CASUALTIES) }
             val cities = summary.finalHoldings.entries.sortedBy { it.key }.map { (cityId, owner) ->
                 "城池「$cityId」归属「${owner ?: "无主"}」"
-            }.ifEmpty { PLACEHOLDER_CITIES }
+            }.ifEmpty { listOf(PLACEHOLDER_CITIES) }
             val duration = if (summary.durationTurns > 0) "历时 ${summary.durationTurns} 回合" else PLACEHOLDER_DURATION
             return "${winner} 胜 $loser。对阵：$sides。$duration。" +
                 "伤亡：${casualties.joinToString("、")}。城池：${cities.joinToString("、")}。"
@@ -374,15 +374,15 @@ interface BattleReportComposerContract {
 object BattleReportComposerAdvisor : BattleReportComposerContract {
 
     /** 装配门面：委托 [BattleReportComposerContract.Contract.compose]，纯函数无附加状态。 */
-    fun compose(request: ReportRequest): ComposerResult = BattleReportComposerContract.Contract.compose(request)
+    fun compose(request: BattleReportComposerContract.ReportRequest): BattleReportComposerContract.ComposerResult = BattleReportComposerContract.Contract.compose(request)
 
     /** raw 装配门面：委托 [BattleReportComposerContract.Contract.composeRaw]。 */
-    fun composeRaw(templateId: String, slots: Map<ReportSlot, Any?>): ComposerResult =
+    fun composeRaw(templateId: String, slots: Map<BattleReportComposerContract.ReportSlot, Any?>): BattleReportComposerContract.ComposerResult =
         BattleReportComposerContract.Contract.composeRaw(templateId, slots)
 
     /** W38 战果映射门面：委托 [BattleReportComposerContract.Contract.composeOutcome]。 */
     fun composeOutcome(
         result: BattleOutcomeSummaryContract.BattleOutcomeResult,
         templateId: String = BattleReportComposerContract.Contract.DEFAULT_TEMPLATE_ID,
-    ): ComposerResult = BattleReportComposerContract.Contract.composeOutcome(result, templateId)
+    ): BattleReportComposerContract.ComposerResult = BattleReportComposerContract.Contract.composeOutcome(result, templateId)
 }

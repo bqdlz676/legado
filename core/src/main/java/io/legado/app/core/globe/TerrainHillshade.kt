@@ -438,17 +438,17 @@ sealed interface HillshadeResult {
  */
 data class HillshadeConfig(
     /** 光源方位角（度，顺时针自正北）；须 ∈ [0,360)，默认 [TerrainHillshade.DEFAULT_LIGHT_AZIMUTH_DEG]。 */
-    val lightAzimuthDeg: Double = DEFAULT_LIGHT_AZIMUTH_DEG,
+    val lightAzimuthDeg: Double = TerrainHillshade.DEFAULT_LIGHT_AZIMUTH_DEG,
     /** 光源高度角（度，自地平线向上）；须 ∈ (0,90]，默认 [TerrainHillshade.DEFAULT_LIGHT_ALTITUDE_DEG]。 */
-    val lightAltitudeDeg: Double = DEFAULT_LIGHT_ALTITUDE_DEG,
+    val lightAltitudeDeg: Double = TerrainHillshade.DEFAULT_LIGHT_ALTITUDE_DEG,
     /** 等高距（高程同单位）；须 > 0，默认 [TerrainHillshade.DEFAULT_CONTOUR_INTERVAL]。 */
-    val contourInterval: Double = DEFAULT_CONTOUR_INTERVAL,
+    val contourInterval: Double = TerrainHillshade.DEFAULT_CONTOUR_INTERVAL,
     /** 坡度上限（弧度）；须 ∈ (0, π/2]，默认 [TerrainHillshade.DEFAULT_SLOPE_CAP_RAD]。 */
-    val slopeCapRad: Double = DEFAULT_SLOPE_CAP_RAD,
+    val slopeCapRad: Double = TerrainHillshade.DEFAULT_SLOPE_CAP_RAD,
     /** 晕渲强度倍率；须 ∈ [0,1]，默认 [TerrainHillshade.DEFAULT_INTENSITY]。 */
-    val intensity: Double = DEFAULT_INTENSITY,
+    val intensity: Double = TerrainHillshade.DEFAULT_INTENSITY,
     /** 等高线采样位密度上限；超过即抽稀，默认 [TerrainHillshade.DEFAULT_MAX_CONTOUR_SAMPLES]。 */
-    val maxContourSamples: Int = DEFAULT_MAX_CONTOUR_SAMPLES,
+    val maxContourSamples: Int = TerrainHillshade.DEFAULT_MAX_CONTOUR_SAMPLES,
 ) {
     companion object {
         /** 默认配置实例；单测可调参拷贝（copy）后传入。 */

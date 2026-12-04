@@ -49,8 +49,8 @@ data class CurrencyEntry(
  * 测试经 [fromText] 注入内联样本，两条路径共用同一套解析与查询口径。
  */
 class MeasureCurrencyTables(
-    measures: List<MeasureEntry>,
-    coins: List<CurrencyEntry>,
+    private val measures: List<MeasureEntry>,
+    private val coins: List<CurrencyEntry>,
 ) {
     /** 单位名 → 度量衡条目；重名后写覆盖（源表同名异制属脏数据，索引取末条）。 */
     private val measureByName: Map<String, MeasureEntry> = measures.associateBy { it.name }

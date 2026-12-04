@@ -237,7 +237,7 @@ object InlineRefResolver {
         val leftovers = mutableListOf<UnrecognizedSpan>()
         spans.forEach { span ->
             buildReference(span, currentChapterNumber, knownChapters, noteRepeatCounts)
-                ?.let { references += it }
+                ?.let { references.add(it) }
                 ?: leftovers += UnrecognizedSpan(span.start, span.end, span.raw)
         }
         return RefVerdict.Ok(
