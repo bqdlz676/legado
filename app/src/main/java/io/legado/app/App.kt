@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
+import android.media.AudioManager
 import android.os.Build
 import com.github.liuyueyi.quick.transfer.constants.TransType
 import com.jeremyliao.liveeventbus.LiveEventBus
@@ -16,6 +17,9 @@ import com.script.rhino.ReadOnlyJavaObject
 import com.script.rhino.RhinoScriptEngine
 import com.script.rhino.RhinoWrapFactory
 import io.legado.app.api.ShortCuts
+import io.legado.app.audio.AndroidAudioFocusPort
+import io.legado.app.audio.AndroidSfxSoundPool
+import io.legado.app.audio.InkSoundPool
 import io.legado.app.base.AppContextWrapper
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.AppConst.channelIdDownload
@@ -125,6 +129,13 @@ class App : Application() {
             // 气泡引擎预热：注入 Context 并触达纪年 / 典故 / 人物 / 地名 / 字 各字典惰性加载，
             // 对齐冷启首触气泡 ≤300ms、热路径 ≤80ms 红线；任一表失败不阻启动、不崩。
             launch { runCatching { io.legado.app.help.bubble.BubbleResolver.preload(appCtx) } }
+            // D27 短音效池：绑定真实 SoundPool 工厂与焦点端口并预载 soundId；任一失败不阻启动。
+            launch { runCatching {
+                val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                InkSoundPool.bindFocusPort(AndroidAudioFocusPort(audioManager))
+                InkSoundPool.bindFactory(AndroidSfxSoundPool())
+                InkSoundPool.preload()
+            } }
             // D2 人物预载：仅 L1 核心（core + l1 互校 + 别名归并）灌入 PersonDirectory；
             // dup 同名分组 / bulk 全量候选池体积大，留待首查或后台按需加载，不堆进启动路径
             // （对齐数据分层口径：APK 只内置核心小数据，大词典 / 全量库按需下载预缓存）。

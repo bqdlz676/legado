@@ -1,5 +1,11 @@
 package io.legado.app.audio
 
+import io.legado.app.core.audio.SfxFocusDispatcher
+import io.legado.app.core.audio.SfxPriorityPolicy.LowerPriorityStrategy
+import io.legado.app.core.audio.SfxPriorityPolicy.SfxRequest
+import io.legado.app.core.audio.SfxPriorityPolicy.SfxVerdict
+import io.legado.app.core.port.AudioFocusPort
+
 /**
  * D27 全 App 响应音效全局单例（InkSoundPool）。
  *
@@ -60,6 +66,10 @@ object InkSoundPool {
     @Volatile
     private var warningSink: SfxWarningSink = SfxWarningSink.Noop
 
+    /** 焦点裁决接线器；由组合根绑定端口后装配，play 入口先裁决再发声。 */
+    @Volatile
+    private var dispatcher: SfxFocusDispatcher? = null
+
     /** 绑定池工厂（可替换观测桩）；绑定即按 [MAX_STREAMS] 配额创建底层池。 */
     fun bindFactory(factory: SfxPoolFactory) {
         this.factory = factory
@@ -71,6 +81,11 @@ object InkSoundPool {
         this.warningSink = sink
     }
 
+    /** 绑定音频焦点端口；注入后 play 入口经裁决器决定能否发声。测试可替换桩口。 */
+    fun bindFocusPort(port: AudioFocusPort) {
+        dispatcher = SfxFocusDispatcher(port)
+    }
+
     private fun ensurePool(): SfxSoundPool? {
         if (pool == null) {
             val f = factory ?: return null
@@ -80,28 +95,19 @@ object InkSoundPool {
     }
 
     /**
-     * 预加载：占位期逐条登记占位 / 缺失告警，不触达真实解码；批 1 接 `R.raw` 资产后
-     * 在此逐条 `load` 并回填 [soundIds]（docs/落文-规格切片/切片-23-全App音效.md:44）。
+     * 预加载：逐条登记可播键的稳定 soundId；合成缓冲在首触播放时按需渲染并缓存。
+     * 真实 `R.raw` 资产入库后，此处追加 `load` 解码回填口径（docs/落文-规格切片/切片-23-全App音效.md:44）。
      */
     fun preload() {
         runCatching {
+            val p = ensurePool()
             for (entry in SfxAssetRegistry.ALL) {
                 if (entry.silent) continue
-                if (entry.isPlaceholder) {
-                    warn("音效资产占位缺失，静默跳过: ${entry.assetKey}", null)
-                    continue
-                }
-                val p = ensurePool()
                 if (p == null) {
                     warn("音效池未绑定，静默跳过: ${entry.assetKey}", null)
                     continue
                 }
-                val id = p.load(entry.assetKey)
-                if (id <= 0) {
-                    warn("音效解码失败，静默跳过: ${entry.assetKey}", null)
-                } else {
-                    soundIds[entry.assetKey] = id
-                }
+                soundIds[entry.assetKey] = p.load(entry.assetKey)
             }
         }.onFailure { throwable ->
             warn("音效预加载降级被捕获", throwable)
@@ -110,7 +116,11 @@ object InkSoundPool {
 
     /**
      * 统一播放入口（docs/落文-规格切片/切片-23-全App音效.md:70）。
-     * 未知键 / 明确静音项 / 缺资产 / 池未绑定 / 内部异常一律静默 no-op，不抛到调用方。
+     *
+     * 流程：注册表查条目 → 静音 / 未知键收口 → 取类别 / 时长参数 → 焦点裁决 →
+     * 仅 [SfxVerdict.Play] / [SfxVerdict.Interrupt] 两路真正发声；Queued / Drop* /
+     * Suppressed / 未知类别 / 入参非法 / 超并发一律静默返回裁决。
+     * 未知键 / 缺参数 / 池未绑定 / 内部异常一律静默 no-op，不抛到调用方。
      */
     fun play(name: String) {
         runCatching {
@@ -120,16 +130,39 @@ object InkSoundPool {
                 return
             }
             if (entry.silent) return
-            val id = soundIds[name]
-            if (id == null) {
-                warn("音效未预加载或资产缺失，静默 no-op: $name", null)
+            val profile = SfxSynthProfile.profileFor(name)
+            if (profile == null) {
+                warn("音效无合成参数，静默 no-op: $name", null)
                 return
             }
-            val p = pool
-            if (p == null) {
+            // TODO(W-353): 真实焦点占用待 AudioPlayService:142 / BaseReadAloudService:246
+            // 补持有者查询缝后回填；当前按空清单裁决，不编造假占用。
+            val request = SfxRequest(
+                id = name,
+                category = profile.kernelCategory,
+                durationMs = profile.durationMs,
+            )
+            val verdict = dispatcher?.admit(
+                request = request,
+                occupants = emptyList(),
+                muted = false,
+                lowerStrategy = LowerPriorityStrategy.QUEUE,
+            )
+            if (verdict == null) {
+                warn("焦点裁决器未绑定，本次音效不播放: $name", null)
+                return
+            }
+            // 仅放行播放 / 打断两路；其余裁决不触达底层池。
+            when (verdict) {
+                is SfxVerdict.Play, is SfxVerdict.Interrupt -> Unit
+                else -> return
+            }
+            val p = pool ?: ensurePool() ?: run {
                 warn("音效池未绑定，静默 no-op: $name", null)
                 return
             }
+            val id = soundIds[name] ?: p.load(name).also { soundIds[name] = it }
+            warn("资产缺失·已用合成音: $name", null)
             p.playSound(id, 1f, 1)
         }.onFailure { throwable ->
             warn("音效播放降级被捕获: $name", throwable)

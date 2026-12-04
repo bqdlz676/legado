@@ -35,6 +35,8 @@ import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
 import io.legado.app.BuildConfig
 import io.legado.app.R
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.BookType
@@ -2023,6 +2025,8 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
         if (!isScroll) aloudControls.onMovement(100f)
         binding.readView.onPageChange()
+        // 翻页宣纸轻擦声（切片-23:17）；play 内部裁决后后台合成播放，不阻塞翻页主线程。
+        InkSoundPool.play(SfxAssetKeys.SFX_PAGE_TURN)
         highlightPopup?.dismiss()
         handler.post {
             upBookmarkIndicator()
