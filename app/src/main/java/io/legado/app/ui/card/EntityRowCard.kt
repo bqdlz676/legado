@@ -66,8 +66,8 @@ fun EntityRowCard(
         source = source,
         availableWidthDp = metrics.availableWidthDp,
     )
-    // 区间口径：规格高自适应 60-80dp，协商器下限 60 / 上限 80 与规格一致；落定高仅作行预算留痕，
-    // 修饰层仍守 heightIn 区间边界，不把区间卡锁成固定高。
+    // 区间口径：规格高自适应 60-80dp，协商器下限 60 / 上限 80 与规格一致。
+    // 落定高夹在规格区间内作为行内容预算：容纳 / 抬限 / 超限态取协商值，封闭异常态协商值 0f 夹回下限 60dp。
     val cardHeightDp = when (negotiation) {
         is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
         is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
@@ -76,6 +76,7 @@ fun EntityRowCard(
         is CardSizeResult.UnknownType,
         is CardSizeResult.MissingTitle -> 0f
     }
+    val rowBudgetDp = cardHeightDp.coerceIn(60f, 80f)
 
     CardBase(
         state = state,
@@ -83,9 +84,9 @@ fun EntityRowCard(
             .fillMaxWidth()
             // 左右各 12dp 边距：沿用卡片栅格同值气口；适用：列表行与屏幕边缘不贴死。
             .padding(horizontal = 12.dp)
-            // 高自适应 60-80dp：规格「高自适应 60-80dp」；适用：按描述 / 出处行数在区间内伸缩，
-            // 不足 60dp 托底、超过 80dp 封顶，避免单行过扁或长描述撑破列表节奏。
-            .heightIn(min = 60.dp, max = 80.dp)
+            // 高自适应 60-80dp：规格「高自适应 60-80dp」；下界取协商行预算（夹在 60-80 内），
+            // 上限守规格 80dp，按描述 / 出处行数在区间内伸缩，不足托底、超限封顶，不锁成固定高。
+            .heightIn(min = rowBudgetDp.dp, max = 80.dp)
             // 整卡可点：点击交宿主拉起半屏 Sheet；按压态阴影由基座五态映射，不在此另写 ripple。
             .clickable(onClick = onClick),
     ) {

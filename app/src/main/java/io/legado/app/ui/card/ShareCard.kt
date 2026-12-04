@@ -32,10 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.core.card.CardSizeNegotiator
-import io.legado.app.core.card.CardSizeResult
-import io.legado.app.core.card.CardType
-import io.legado.app.help.ComposeViewportMetricsPort
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -117,28 +113,6 @@ fun ShareCard(
 
     // 出处色：亮底取石青；暗底石青过暗，兜底云灰，保持次级标注的明度层次。
     val sourceColor = if (bg == ShareBg.Dark) CardTokens.cloudGray else CardTokens.stoneBlue
-
-    // 视口度量走端口：与战役横卡同一快照来源；协商器不直读 Configuration，保证 core 可换测。
-    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
-
-    // 渲染前尺寸协商：类型键取规格第 10 类「分享文段卡」；文段 / 出处映射标题 / 出处槽位，本卡无描述行。
-    val negotiation = CardSizeNegotiator.negotiate(
-        rawTypeKey = CardType.SHARE_EXCERPT.specKey,
-        title = text,
-        desc = "",
-        source = source,
-        availableWidthDp = metrics.availableWidthDp,
-    )
-    // 调用方传尺寸口径：规格未给卡面宽高，协商器上下限均不设界；落定高作行预算留痕，
-    // 导出图比例由宿主 modifier 决定，本卡不锁死高度。
-    val cardHeightDp = when (negotiation) {
-        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
-        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
-        is CardSizeResult.OverUpperBound -> negotiation.layout.finalHeightDp
-        is CardSizeResult.InvalidWidth,
-        is CardSizeResult.UnknownType,
-        is CardSizeResult.MissingTitle -> 0f
-    }
 
     CardBase(
         state = state,
