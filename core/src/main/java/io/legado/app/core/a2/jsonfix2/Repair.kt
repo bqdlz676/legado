@@ -11,7 +11,7 @@ package io.legado.app.core.a2.jsonfix2
  * @param singleQuoteCount 单引号转双引号个数
  * @param totalRepairs 三类修补点合计
  */
-data class JsonRepair(
+data class JsonRepairResult(
     val repaired: Boolean,
     val unparseable: Boolean,
     val repairedText: String?,
@@ -38,7 +38,7 @@ object JsonRepair {
      *
      * @param input 原始文本；null 或空白判 unparseable
      */
-    fun repair(input: String?): JsonRepair {
+    fun repair(input: String?): JsonRepairResult {
         if (input == null || input.isBlank()) return unparseable()
 
         // 第一道：单引号转双引号。文本级启发式，字符串内部撇号也会被转，
@@ -85,7 +85,7 @@ object JsonRepair {
         val bracketCloseCount = closes.length
         val total = singleQuoteCount + trailingCommaCount + bracketCloseCount
 
-        return JsonRepair(
+        return JsonRepairResult(
             repaired = total > 0,
             unparseable = false,
             repairedText = text + closes,
@@ -100,8 +100,8 @@ object JsonRepair {
     private fun matchingClose(open: Char): Char = if (open == '{') '}' else ']'
 
     /** 无法修补的基线：全部计数归零，文本为 null。 */
-    private fun unparseable(): JsonRepair =
-        JsonRepair(repaired = false, unparseable = true, repairedText = null,
+    private fun unparseable(): JsonRepairResult =
+        JsonRepairResult(repaired = false, unparseable = true, repairedText = null,
             trailingCommaCount = 0, bracketCloseCount = 0, singleQuoteCount = 0,
             totalRepairs = 0)
 }
