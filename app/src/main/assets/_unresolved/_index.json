@@ -155,15 +155,15 @@
     "poetry": {
       "form": "flat",
       "rows": 7077,
-      "bytes": 2784988,
-      "sha256": "ac7a0d063ecfff8775fd633473cfdf00db90c284a98d1bb99aaa172692b530cc",
+      "bytes": 3114312,
+      "sha256": "1e2605f1efd8eb90b1f1927a905223418de406c3fd571b54b9863afb482ad7c4",
       "shards": null
     }
   },
   "totals": {
     "domains": 17,
     "rows": 352482,
-    "auxRows": 826447
+    "auxRows": 826458
   },
   "retired": {
     "form": "sharded",
@@ -279,7 +279,15 @@
       "bytes": 344556,
       "sha256": "83bad57d743f8c033c6ebf58a36bb8c6a7c96e3edd162bd692cdfdd3706dbb8a",
       "role": "allusion-lost-anchor",
-      "note": "2026-12-04 典故丢锚回扫轮三轮回扫仍无逐字回源锚点的 id 清单；非待办域台账，不参与源耗尽判定。"
+      "note": "2026-12-04 典故丢锚回扫轮三轮回扫仍无逐字回源锚点的 id 清单；非待办域台账，不参与源耗尽判定。D17 落地时误覆盖本条，已由 A 线主控补回。"
+    },
+    {
+      "path": "_poetry_cipai_exhausted_ids.tsv",
+      "rows": 11,
+      "bytes": 1147,
+      "sha256": "962573fbc77bbf96aaf1dbd166af1e68175773922c039ad87c283b0ae222a04b",
+      "role": "poetry-cipai-exhausted",
+      "note": "2026-12-04 词牌缺失回源轮三轮回扫无命中的 id 清单；三轮回扫无命中，非待办台账，不参与源耗尽判定。"
     }
   ],
   "conflicts": {
