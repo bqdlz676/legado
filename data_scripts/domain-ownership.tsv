@@ -67,3 +67,4 @@ SHARED	.github/	共享层（CI）
 V	docs/验收-复核-	验收报告（V 独占）
 V	docs/验收卡/A段验收状态.md	验收状态台账（V 独占）
 V	docs/反思-验收-	验收反思（V 独占）
+SHARED	.	根级与未分类文件（仅 C 可改；他线要先申请归域）
