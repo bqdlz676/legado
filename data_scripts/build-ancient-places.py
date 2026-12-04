@@ -321,7 +321,42 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
-def main() -> int:
+def cmd_check() -> int:
+    """只读校验磁盘主表/未解账：回源子串逐字命中；不重写任何产物。"""
+    source_text: dict[str, list[str]] = {}
+    for code, fname in BOOKS:
+        with open(os.path.join(ASSETS_DIR, "books", fname), encoding="utf-8") as f:
+            source_text[code] = f.read().splitlines()
+    problems = 0
+    n = 0
+    with open(PLACES_TSV, encoding="utf-8") as f:
+        next(f)
+        for line in f:
+            if not line.strip():
+                continue
+            cols = line.rstrip("\n").split("\t")
+            if len(cols) < 13:
+                problems += 1
+                continue
+            n += 1
+            book, line_no, excerpt = cols[2], cols[3], cols[12]
+            if line_no.isdigit() and int(line_no) - 1 < len(source_text.get(book, [])):
+                if excerpt and excerpt not in source_text[book][int(line_no) - 1]:
+                    problems += 1
+    u = 0
+    with open(UNRESOLVED_TSV, encoding="utf-8") as f:
+        next(f)
+        for line in f:
+            if line.strip():
+                u += 1
+    print("ANCIENT-PLACES: CHECK %s（主表 %d / 未解 %d / 违规 %d）"
+          % ("PASS" if problems == 0 else "FAIL", n, u, problems))
+    return 0 if problems == 0 else 1
+
+
+def main(argv: list[str]) -> int:
+    if "--check" in argv:
+        return cmd_check()
     os.makedirs(ANCIENT_DIR, exist_ok=True)
     all_records, all_unresolved = [], []
     by_book: dict[str, int] = {}
@@ -436,4 +471,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,35 @@
+domain	id	retired_note
+astro	astro-mem-asterismId-memberIndex	
+astro	astro-mem-kui-奎宿十六	
+astro	astro-mem-xing-星宿七	
+campaign	campaign-MR-007	自动补：源表未给，周更 CI 重试
+campaign	campaign-MR-017	自动补：源表未给，周更 CI 重试
+campaign	campaign-MR-021	自动补：源表未给，周更 CI 重试
+civ	civ-dynasty-east_asia-xia	dynasty；medium
+dianzhang	dianzhang-宋会要辑稿-49112	宋会要辑稿:49112
+dianzhang	dianzhang-文献通考-14	文献通考:14
+dianzhang	dianzhang-文献通考-18	文献通考:18
+entity	entity-<庣斗>	尔雅.txt:771；自动补：源表未给，周更 CI 重试
+entity	entity-<鬲曾>	尔雅.txt:800；自动补：源表未给，周更 CI 重试
+entity	entity-?	尔雅.txt:1511；自动补：源表未给，周更 CI 重试
+leishu	leishu-北堂书钞-1048-158	北堂书钞:1048
+leishu	leishu-北堂书钞-1048-159	北堂书钞:1048
+leishu	leishu-北堂书钞-1076-160	北堂书钞:1076
+marx	marx-concept-excerpt-全部概念的原著德/英公版原文摘录	
+marx	marx-concept-excerpt-简单再生产 / 原始公社 摘录	
+marx	marx-conflict-1864 第一国际成立日期	
+place	place-coord-1506	coord-promotion-20261203
+place	place-coord-1507	coord-promotion-20261203
+place	place-coord-1508	coord-promotion-20261203
+reading	reading-cache:shuowen-duanzhu/Codes/data/2118.json	自动补：源表未给，周更 CI 重试
+reading	reading-cache:shuowen-duanzhu/Codes/data/3271.json	自动补：源表未给，周更 CI 重试
+reading	reading-cache:shuowen-duanzhu/Codes/data/3829.json	自动补：源表未给，周更 CI 重试
+water	water-coast-coast-027	快照无省界属性，province 为省会最近邻代理
+water	water-gap-coast-islands	与既有台账 water-r2-ne10m 同源缺口；本轮不造岛礁岸线
+water	water-gap-coast-province	本轮不做省会最近邻归省代理，归属留待权威省界源
+world	world-100077	
+world	world-1001642	
+world	world-10026295	
+allusion	allusion-legacy-一丝不紊	reason=source_exhausted:no_origin_in_books; 原行: missingFields=典故出处待补（铁律前遗留批量回填项）; triedSou
+allusion	allusion-legacy-一分耕耘，一分收获	reason=source_exhausted:no_origin_in_books; 原行: missingFields=典故出处待补（铁律前遗留批量回填项）; triedSou
+allusion	allusion-legacy-一厢情原	reason=source_exhausted:no_origin_in_books; 原行: missingFields=典故出处待补（铁律前遗留批量回填项）; triedSou

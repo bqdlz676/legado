@@ -56,6 +56,11 @@ def git_head(root: str):
         return None
 
 
+# 判不了项登记：git 调用失败等证据面读不到的情况，交主流程按 UNKNOWN rc=2 收口，
+# 不许静默跳过（d 只增不改拿不到上一版本，不等于本项通过）。
+_UNKNOWN: list[str] = []
+
+
 def git_prev_file(root: str, rel: str):
     """取上一提交版本全文；非 git 仓库或文件未跟踪返回 None。"""
     try:
@@ -63,8 +68,8 @@ def git_prev_file(root: str, rel: str):
                              capture_output=True, text=True, timeout=10)
         if out.returncode == 0:
             return out.stdout
-    except Exception:
-        pass
+    except Exception as exc:
+        _UNKNOWN.append(f"git show HEAD~1:{rel} 失败：{type(exc).__name__}: {exc}")
     return None
 
 
@@ -282,11 +287,16 @@ def selftest() -> int:
 def main() -> int:
     if "--selftest" in sys.argv:
         return selftest()
+    _UNKNOWN.clear()
     ok, counts, problems = run_checks(ROOT)
     for k, v in counts.items():
         print(f"{'ok  ' if v else 'FAIL'} ㉖ {k}：{'过' if v else '未过'}")
     for p in problems:
         print(f"FAIL  ㉖ {p}")
+    if ok and _UNKNOWN:
+        print("HANDOVER: UNKNOWN（判不了项：%s；证据面缺失，不冒充 PASS）"
+              % "；".join(_UNKNOWN))
+        return 2
     if ok:
         print("HANDOVER: PASS")
         return 0

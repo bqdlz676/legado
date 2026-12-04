@@ -109,36 +109,75 @@ run_step() {
   fi
 }
 
+# run_gate <闸门名> <只读校验脚本> [附加参数...]
+# 只读闸：不产数据，只机械核对；失败计数并写 lastFailure，不阻断后续步骤。
+run_gate() {
+  local name="$1"; shift
+  steps=$((steps + 1))
+  echo "── [闸门 $steps] $name"
+  local rc=0
+  "$PYTHON" "$@" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    failures=$((failures + 1))
+    local reason="只读闸退出码=$rc"
+    echo "  ✗ $name 未过：$reason"
+    mark_failure "$name" "$reason"
+  else
+    echo "  ✓ $name 通过"
+  fi
+}
+
 if [ "$CHECK_ONLY" = "1" ]; then
-  echo "── check-only：仅核对清单，不执行生成脚本"
+  echo "── check-only：仅核对清单与只读闸门，不执行生成脚本"
   check_manifest
   rc=$?
   if [ "$rc" -ne 0 ]; then failures=1; fi
-  echo "REFRESH: DONE（步骤 0 / 失败 $failures）"
-  exit $rc
+  # 本轮新域一并纳入只读核对：清单对账之外，补未解条目完整性闸（W321/D-16）。
+  run_gate "未解条目完整性（check-unresolved-completeness）" \
+    "$SCRIPTS/check-unresolved-completeness.py"
+  echo "REFRESH: DONE（步骤 $steps / 失败 $failures）"
+  exit $([ "$failures" -eq 0 ] && echo 0 || echo 1)
 fi
 
-# 步骤编排：地理 → 人物 → 词典 → 天文抓取 → 金字塔 → 星名锚点 → 星官成员 → 人物硬化派生。
 # build_dict.py 默认即纯离线（缺快照报错退出），无离线开关可传；仅 build-person-l1.py
 # 在离线分支附加 --offline；"0" 不得被展开，故先显式组数组。
 l1_offline=()
 [ "$OFFLINE" = "1" ] && l1_offline=(--offline)
 
-run_step "地理疆域（build_geo）"        "build_geo.py"           "no"
-run_step "人物基础（build_people）"    "build_people.py"        "no"
-run_step "人员分层（build-person-l1）" "build-person-l1.py"     "no" "${l1_offline[@]}"
-run_step "词典字表（build_dict）"      "build_dict.py"          "no"
-run_step "天文抓取（astro_fetch_tycho）" "astro_fetch_tycho.py"  "no"
-run_step "天文金字塔（astro_build_pyramid）" "astro_build_pyramid.py" "no"
-run_step "星名锚点（astro_build_names）" "astro_build_names.py"   "no"
+# 步骤编排按依赖顺序：地理 → 人物 → 人员分层 → 词典 → 名物/历法/字库/典故 →
+# 天文基底 → 星官补齐 → 古地名落位 → 世界地名 → 阅读资产 → 人物事件 → 硬化派生。
+# 2026-12-03 波次新表接入：度量衡/货币/历法/字头扩容/英文字库/典故词条/星官体系/
+# 古地经纬度/世界地名/阅读资产/人物事件扩量；各脚本均纯离线（只读本地资产与 _cache 快照）。
+run_step "地理疆域（build_geo）"            "build_geo.py"                  "no"
+run_step "人物基础（build_people）"        "build_people.py"               "no"
+run_step "人员分层（build-person-l1）"     "build-person-l1.py"            "no" "${l1_offline[@]}"
+run_step "词典字表（build_dict）"          "build_dict.py"                 "no"
+run_step "度量衡表（build-measure-table）" "build-measure-table.py"        "no"
+run_step "历代货币（build-currency-table）" "build-currency-table.py"      "no"
+run_step "历法表（build-calendar-tables）"  "build-calendar-tables.py"      "no"
+run_step "字头扩容（build-char-cn-expand-20261202）" "build-char-cn-expand-20261202.py" "no"
+run_step "英文字库解码（build-en-dict）"    "build-en-dict.py"              "no"
+run_step "典故词条交叉（build-allusion-lemma）" "build-allusion-lemma.py"   "no"
+run_step "天文抓取（astro_fetch_tycho）"   "astro_fetch_tycho.py"          "no"
+run_step "天文金字塔（astro_build_pyramid）" "astro_build_pyramid.py"      "no"
+run_step "星名锚点（astro_build_names）"   "astro_build_names.py"          "no"
 run_step "星官成员（build_asterism_members）" "build_asterism_members.py" "no"
-run_step "人物硬化派生（harden-people）" "harden-people.py"       "no"
+run_step "星官体系补齐（build-asterism-catalog）" "build-asterism-catalog.py" "no"
+run_step "古地名经纬度（build-ancient-coords）" "build-ancient-coords.py"   "no"
+run_step "世界地名（build-world-places）"   "build-world-places.py"         "no"
+run_step "阅读资产（build-reading-assets）" "build-reading-assets.py"       "no"
+run_step "人物事件扩量（build-person-events-expand）" "build-person-events-expand.py" "no"
+run_step "人物硬化派生（harden-people）"   "harden-people.py"              "no"
 
 # 末尾重跑清单登记与核对。
 echo "── 末尾：重跑 manifest --update 与 --check"
 "$PYTHON" "$SCRIPTS/data-manifest.py" --update
 check_manifest
 post_rc=$?
+
+# 末尾只读闸门：未解条目完整性（源表 ↔ 台账对账），失败不阻断，留痕 lastFailure。
+run_gate "未解条目完整性（check-unresolved-completeness）" \
+  "$SCRIPTS/check-unresolved-completeness.py"
 
 if [ "$failures" -eq 0 ] && [ "$post_rc" -eq 0 ]; then
   clear_failure

@@ -1,0 +1,13 @@
+{
+ "intersection": 68005,
+ "c2_purged": 65614,
+ "c1_removable": 9,
+ "conflicts": 2382,
+ "ambiguous": 24,
+ "gate_blocked": 2358,
+ "lost_tail": 2266,
+ "blocked": {
+  "bare-daikao-gate": 2257,
+  "cross-table-gate": 101
+ }
+}

@@ -1,0 +1,4 @@
+a8ec42232f459aaf807b75f4bb584ea25be6752a59f536ce64b3db54e4b1fba6  scratch/idem/catalog-mine-A.tsv
+aae830d95edad461a9ed8036a38e428510122858f5af6246fb06011dab3c89e0  scratch/idem/manifest-A.json
+7cfd945b7379a92045b29cc5771a3867fa1fecaebbc3a4baf42cfb2deb9bd304  scratch/idem/profile-A.json
+822b91b1f2046c8044f4fec54d9fab094ec7faa7ea0cface7d250d34b2862fb7  scratch/idem/sources-mine-A.md

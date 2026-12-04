@@ -1,0 +1,425 @@
+core/src/test/java/io/legado/app/core/a2/hillshade2/Hillshade2Test.kt	125	Unresolved reference 'Empty'.
+core/src/test/java/io/legado/app/core/a2/tagx2/TagX2Test.kt	96	No value passed for parameter 'weight'.
+core/src/test/java/io/legado/app/core/a2/tagx2/TagX2Test.kt	97	No value passed for parameter 'weight'.
+core/src/test/java/io/legado/app/core/a2/tagx2/TagX2Test.kt	98	No value passed for parameter 'weight'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyDirectorTest.kt	271	Argument type mismatch: actual type is 'AnomalyDirector.AnomalyType', but 'AnomalyDirector.PerformanceTier' was expected.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	3	Unresolved reference 'BattleOutcomeSummaryContract'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	4	Unresolved reference 'BattleReportComposerContract'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	5	Unresolved reference 'BattleReportComposerContract'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	6	Unresolved reference 'BattleReportComposerContract'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	32	Unresolved reference 'DeviationLevel'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	32	Unresolved reference 'DeviationLevel'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	34	Unresolved reference 'ReportRequest'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	48	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	48	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	50	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	50	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	52	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	52	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	57	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	58	Unresolved reference 'text'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	66	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	67	Unresolved reference 'slots'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	74	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	76	Unresolved reference 'missing'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	76	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	77	Unresolved reference 'text'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	84	Unresolved reference 'DeviationLevel'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	88	Unresolved reference 'text'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	96	Unresolved reference 'DeviationLevel'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	96	Unresolved reference 'text'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	103	Unresolved reference 'DeviationLevel'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	103	Unresolved reference 'text'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	111	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	112	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	118	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	119	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	125	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	126	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	131	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	131	Cannot infer type for type parameter 'K'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	131	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	131	Inapplicable candidate(s): fun <K, V> mapOf(vararg pairs: Pair<K, V>): Map<K, V>
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	132	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	132	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	132	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	133	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	133	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	133	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	134	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	134	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	134	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	135	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	135	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	135	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	136	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	136	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	136	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	137	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	137	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	137	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	138	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	138	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	138	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	141	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	142	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	150	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	150	Unresolved reference 'text' on receiver of type 'BattleReportComposerContract.ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	151	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	151	Unresolved reference 'text' on receiver of type 'BattleReportComposerContract.ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	156	Unresolved reference 'length' on receiver of type 'Unit'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	158	Unresolved reference 'endsWith' on receiver of type 'Unit'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	163	Unresolved reference 'ReportRequest'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	169	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	170	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	171	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	173	Unresolved reference 'DeviationLevel'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	174	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	177	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	179	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	179	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	186	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	187	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	200	Unresolved reference 'ReportSlot'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	201	Unresolved reference 'slots'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	215	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	216	Unresolved reference 'text'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	229	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	233	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	243	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	244	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	253	Unresolved reference 'ComposerResult'.
+core/src/test/java/io/legado/app/core/campaign/CoalitionMarchTest.kt	167	Unresolved reference 'reason' on receiver of type 'CoalitionMarchContract.CoalitionOutcome'.
+core/src/test/java/io/legado/app/core/campaign/CoalitionMarchTest.kt	194	Unresolved reference 'reason' on receiver of type 'CoalitionMarchContract.CoalitionOutcome'.
+core/src/test/java/io/legado/app/core/campaign/CoalitionMarchTest.kt	221	Unresolved reference 'reason' on receiver of type 'CoalitionMarchContract.CoalitionOutcome'.
+core/src/test/java/io/legado/app/core/campaign/CoalitionMarchTest.kt	265	Unresolved reference 'reason' on receiver of type 'CoalitionMarchContract.CoalitionOutcome'.
+core/src/test/java/io/legado/app/core/campaign/CoalitionMarchTest.kt	277	Unresolved reference 'reason' on receiver of type 'CoalitionMarchContract.CoalitionOutcome'.
+core/src/test/java/io/legado/app/core/compute/AnnotationRubyLayoutTest.kt	92	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	4	Unresolved reference 'Merged'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	7	Unresolved reference 'Rebased'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	8	Unresolved reference 'Recalled'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	10	Unresolved reference 'Recent'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	66	Unresolved reference 'Recalled'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	67	Unresolved reference 'Recalled'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	68	Unresolved reference 'progress'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	69	Unresolved reference 'layout'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	70	Unresolved reference 'progress'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	80	Unresolved reference 'Rebased'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	81	Unresolved reference 'Rebased'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	82	Unresolved reference 'oldLayout'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	83	Unresolved reference 'newLayout'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	84	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	85	Unresolved reference 'progress'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	95	Unresolved reference 'Rebased'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	96	Unresolved reference 'Rebased'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	97	Unresolved reference 'oldLayout'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	98	Unresolved reference 'newLayout'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	99	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	109	Unresolved reference 'Rebased'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	110	Unresolved reference 'Rebased'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	111	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	112	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	121	Unresolved reference 'Merged'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	122	Unresolved reference 'Merged'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	123	Unresolved reference 'active'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	123	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	124	Unresolved reference 'timestamp'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	125	Unresolved reference 'chapterAnchor'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	126	Unresolved reference 'origin'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	135	Unresolved reference 'Merged'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	136	Unresolved reference 'Merged'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	137	Unresolved reference 'retained'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	138	Unresolved reference 'retained'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	139	Unresolved reference 'origin'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	140	Unresolved reference 'timestamp'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	141	Unresolved reference 'chapterAnchor'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	161	Unresolved reference 'Recalled'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	162	Unresolved reference 'Recalled'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	162	Unresolved reference 'progress'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	170	Unresolved reference 'Recalled'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	171	Unresolved reference 'Recalled'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	171	Unresolved reference 'progress'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	205	Unresolved reference 'Recent'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	206	Unresolved reference 'Recent'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	207	Unresolved reference 'records'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	208	Unresolved reference 'duplicates'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	209	Unresolved reference 'records'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	209	Unresolved reference 'timestamp'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	239	Unresolved reference 'Rebased'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	240	Unresolved reference 'Rebased'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	241	Unresolved reference 'progress'.
+core/src/test/java/io/legado/app/core/compute/ReadingProgressMemoTest.kt	242	Unresolved reference 'progress'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	4	Unresolved reference 'Decided'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	5	Unresolved reference 'InvalidCell'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	7	Unresolved reference 'UnusableTitle'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	46	Unresolved reference 'Decided'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	46	'when' expression must be exhaustive. Add the 'is Decided', 'is InvalidCell', 'is UnusableTitle' branches or an 'else' branch.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	47	Unresolved reference 'Decided'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	48	Unresolved reference 'InvalidCell'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	48	Unresolved reference 'reason' on receiver of type 'CoverPlaceholderPlanner.CoverPlaceholderPlan'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	49	Unresolved reference 'UnusableTitle'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	49	Unresolved reference 'reason' on receiver of type 'CoverPlaceholderPlanner.CoverPlaceholderPlan'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	56	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	57	Unresolved reference 'sizeTier'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	58	Unresolved reference 'foreground'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	59	Unresolved reference 'background'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	60	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	67	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	68	Unresolved reference 'sizeTier'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	69	Unresolved reference 'marginFraction'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	76	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	83	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	90	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	97	Unresolved reference 'UnusableTitle'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	98	Unresolved reference 'UnusableTitle'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	99	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	106	Unresolved reference 'UnusableTitle'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	107	Unresolved reference 'UnusableTitle'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	108	Unresolved reference 'residue'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	109	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	116	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	117	Unresolved reference 'vertical'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	124	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	133	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	133	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	134	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	142	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	150	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	151	Unresolved reference 'sizeTier'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	158	Unresolved reference 'InvalidCell'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	159	Unresolved reference 'InvalidCell'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	159	Unresolved reference 'cellWidth'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	166	Unresolved reference 'InvalidCell'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	167	Unresolved reference 'InvalidCell'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	167	Unresolved reference 'cellHeight'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	174	Unresolved reference 'vertical'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	175	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	199	Unresolved reference 'foreground'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	199	Unresolved reference 'foreground'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	200	Unresolved reference 'background'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	200	Unresolved reference 'background'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	209	Unresolved reference 'foreground'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	210	Unresolved reference 'background'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	218	Unresolved reference 'vertical'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	226	Unresolved reference 'marginFraction'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	227	Unresolved reference 'marginFraction'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	234	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	241	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	241	Unresolved reference 'glyph'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	242	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	242	Unresolved reference 'foreground'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	265	Unresolved reference 'foreground'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	266	Unresolved reference 'foreground'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	267	Unresolved reference 'background'.
+core/src/test/java/io/legado/app/core/cover/CoverPlaceholderPlannerTest.kt	268	Unresolved reference 'background'.
+core/src/test/java/io/legado/app/core/data/parse/AsterismCatalogTest.kt	19	Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+core/src/test/java/io/legado/app/core/data/parse/AsterismCatalogTest.kt	73	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/globe/GlobeSandboxScaleBridgeTest.kt	295	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/habit/DailyGoalRebalancePlannerTest.kt	182	No value passed for parameter 'outcome'.
+core/src/test/java/io/legado/app/core/habit/DailyGoalRebalancePlannerTest.kt	183	No parameter with name 'today' found.
+core/src/test/java/io/legado/app/core/habit/DailyGoalRebalancePlannerTest.kt	184	No parameter with name 'history' found.
+core/src/test/java/io/legado/app/core/habit/DailyGoalRebalancePlannerTest.kt	185	No parameter with name 'rest' found.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	19	Unresolved reference 'Resolved'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	20	Unresolved reference 'Resolved'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	23	'when' expression must be exhaustive. Add the 'is BlankInput', 'is EmptyInput', 'is NoChineseChar', 'is OffsetOutOfRange', 'is OversizedInput', 'is Resolved' branches or an 'else' branch.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	24	Unresolved reference 'Resolved'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	25	Unresolved reference 'EmptyInput'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	26	Unresolved reference 'BlankInput'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	27	Unresolved reference 'NoChineseChar'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	28	Unresolved reference 'OffsetOutOfRange'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	29	Unresolved reference 'OversizedInput'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	41	Unresolved reference 'readings'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	42	Unresolved reference 'pinyin'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	43	Unresolved reference 'evidence'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	44	Unresolved reference 'confidence'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	45	Unresolved reference 'speakable'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	250	Unresolved reference 'OffsetOutOfRange'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	251	Unresolved reference 'requestedOffset'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	252	Unresolved reference 'clampedOffset'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	258	Unresolved reference 'OffsetOutOfRange'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	259	Unresolved reference 'requestedOffset'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	260	Unresolved reference 'clampedOffset'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	267	Unresolved reference 'OversizedInput'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	268	Unresolved reference 'length'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	273	Unresolved reference 'readings'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	274	Unresolved reference 'readings'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	275	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	276	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	277	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	278	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	289	Unresolved reference 'readings'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	290	Unresolved reference 'pinyin'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	291	Unresolved reference 'confidence'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	296	Unresolved reference 'readings'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	296	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	297	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	297	Unresolved reference 'pinyin'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	298	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	298	Unresolved reference 'pinyin'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	308	Unresolved reference 'text'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	309	Unresolved reference 'readings'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	310	Unresolved reference 'readings'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	311	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	312	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	319	Unresolved reference 'readings'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	319	Unresolved reference 'readings'.
+core/src/test/java/io/legado/app/core/lang/PolyphoneResolverTest.kt	324	Unresolved reference 'text'.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	31	Return type mismatch: expected 'Sequence<String>?', actual 'Sequence<Char>?'.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	37	No value passed for parameter 'load'.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	37	Argument type mismatch: actual type is '() -> Sequence<Char>', but 'DegradationLog?' was expected.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	54	No value passed for parameter 'load'.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	54	Argument type mismatch: actual type is '() -> Sequence<Char>', but 'DegradationLog?' was expected.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	71	No value passed for parameter 'load'.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	71	Argument type mismatch: actual type is '() -> Sequence<Char>', but 'DegradationLog?' was expected.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	83	Return type mismatch: expected 'Sequence<String>?', actual 'Sequence<Char>?'.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	90	No value passed for parameter 'load'.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	90	Argument type mismatch: actual type is '() -> Nothing?', but 'DegradationLog?' was expected.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	104	No value passed for parameter 'load'.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	104	Argument type mismatch: actual type is '() -> Sequence<Char>', but 'DegradationLog?' was expected.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	117	No value passed for parameter 'load'.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	117	Argument type mismatch: actual type is '() -> Sequence<Char>', but 'DegradationLog?' was expected.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	127	No value passed for parameter 'load'.
+core/src/test/java/io/legado/app/core/reading/notes/NoteIndexLookupTest.kt	127	Argument type mismatch: actual type is '() -> Sequence<Char>', but 'DegradationLog?' was expected.
+core/src/test/java/io/legado/app/core/recommend/NextReadSuggesterTest.kt	162	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/recommend/NextReadSuggesterTest.kt	343	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	86	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	87	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	88	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	110	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	134	Unresolved reference 'tint' on receiver of type 'MetalSheenProfileContract.MetalGloss'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	134	Unresolved reference 'tint' on receiver of type 'MetalSheenProfileContract.MetalGloss'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	134	Unresolved reference 'tint' on receiver of type 'MetalSheenProfileContract.MetalGloss'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	134	Unresolved reference 'tint' on receiver of type 'MetalSheenProfileContract.MetalGloss'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	134	Unresolved reference 'tint' on receiver of type 'MetalSheenProfileContract.MetalGloss'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	134	Unresolved reference 'tint' on receiver of type 'MetalSheenProfileContract.MetalGloss'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	152	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	153	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	154	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/render/MetalSheenProfileTest.kt	253	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/search/SearchRecallRankerTest.kt	48	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	200	Unresolved reference 'conflicts' on receiver of type 'SettingsMigrationArbiter.MigrationVerdict'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	233	Unresolved reference 'conflicts' on receiver of type 'SettingsMigrationArbiter.MigrationVerdict'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	234	Unresolved reference 'conflicts' on receiver of type 'SettingsMigrationArbiter.MigrationVerdict'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	234	Unresolved reference 'kind'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	242	Unresolved reference 'conflicts' on receiver of type 'SettingsMigrationArbiter.MigrationVerdict'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	242	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	250	Unresolved reference 'conflicts' on receiver of type 'SettingsMigrationArbiter.MigrationVerdict'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	250	Unresolved reference 'kind'.
+core/src/test/java/io/legado/app/core/stats/ReadingHeatmapBinnerTest.kt	33	Unresolved reference 'Binned'.
+core/src/test/java/io/legado/app/core/stats/ReadingHeatmapBinnerTest.kt	34	Unresolved reference 'cells'.
+core/src/test/java/io/legado/app/core/stats/ReadingHeatmapBinnerTest.kt	34	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/text/layout/dropcap/DropStatsTest.kt	40	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/text/layout/palette/PaletteStatsTest.kt	45	Unresolved reference 'assertTrue'.
+core/src/test/java/io/legado/app/core/text/layout/palette/PaletteStatsTest.kt	46	Unresolved reference 'assertTrue'.
+core/src/test/java/io/legado/app/core/text/layout/sidenote/SlotTest.kt	70	Name contains illegal characters: ;.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	5	Unresolved reference 'InvalidInterval'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	6	Unresolved reference 'InvalidParameter'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	7	Unresolved reference 'MissingYears'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	10	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	46	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	47	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	48	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	48	Unresolved reference 'year'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	49	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	49	Unresolved reference 'role'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	50	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	50	Unresolved reference 'year'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	51	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	51	Unresolved reference 'role'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	52	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	59	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	60	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	60	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	60	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	70	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	70	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	70	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	80	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	81	Unresolved reference 'stepYears'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	88	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	89	Unresolved reference 'stepYears'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	90	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	97	Unresolved reference 'MissingYears'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	98	Unresolved reference 'MissingYears'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	99	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	100	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	100	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	100	Unresolved reference 'startYear'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	101	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	101	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	101	Unresolved reference 'endYear'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	102	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	102	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	102	Unresolved reference 'yearCount'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	103	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	103	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	103	Unresolved reference 'startYear'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	104	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	104	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	104	Unresolved reference 'endYear'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	105	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	105	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	105	Unresolved reference 'yearCount'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	115	Check for instance is always 'false'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	117	Unresolved reference 'conflicts' on receiver of type 'EraAxisTicks.SegmentConflict'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	118	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	118	Unresolved reference 'conflicts' on receiver of type 'EraAxisTicks.SegmentConflict'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	118	Unresolved reference 'names'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	119	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	119	Unresolved reference 'conflicts' on receiver of type 'EraAxisTicks.SegmentConflict'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	119	Unresolved reference 'names'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	120	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	120	Unresolved reference 'conflicts' on receiver of type 'EraAxisTicks.SegmentConflict'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	120	Unresolved reference 'overlapStartYear'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	121	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	121	Unresolved reference 'conflicts' on receiver of type 'EraAxisTicks.SegmentConflict'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	121	Unresolved reference 'overlapEndYear'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	128	Unresolved reference 'InvalidInterval'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	129	Unresolved reference 'InvalidInterval'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	129	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	136	Unresolved reference 'InvalidInterval'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	143	Unresolved reference 'InvalidParameter'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	150	Unresolved reference 'InvalidParameter'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	152	Unresolved reference 'InvalidParameter'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	159	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	159	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	159	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	160	Unresolved reference 'size'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	160	Unresolved reference 'size'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	185	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	186	Unresolved reference 'segments'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	187	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	187	Unresolved reference 'segments'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	188	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	188	Unresolved reference 'segments'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	199	Unresolved reference 'MissingYears'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	200	Unresolved reference 'MissingYears'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	201	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	202	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	202	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	202	Unresolved reference 'startYear'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	203	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	203	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	203	Unresolved reference 'endYear'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	204	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	204	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	204	Unresolved reference 'yearCount'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	211	Check for instance is always 'false'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	213	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	213	Unresolved reference 'conflicts' on receiver of type 'EraAxisTicks.SegmentConflict'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	213	Unresolved reference 'names'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	214	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	214	Unresolved reference 'conflicts' on receiver of type 'EraAxisTicks.SegmentConflict'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	214	Unresolved reference 'names'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	221	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	222	Unresolved reference 'gaps'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	229	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	230	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	230	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	231	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	231	Unresolved reference 'year'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	232	Unresolved reference 'ticks'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	232	Unresolved reference 'year'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	250	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	251	Unresolved reference 'Success'.
+core/src/test/java/io/legado/app/core/timeline/EraAxisTicksTest.kt	251	Unresolved reference 'gaps'.

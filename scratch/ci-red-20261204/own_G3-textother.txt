@@ -1,0 +1,1 @@
+core/src/main/java/io/legado/app/core/text/glossary/GlossaryCache.kt

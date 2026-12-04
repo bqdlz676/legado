@@ -1,0 +1,425 @@
+core/src/test/java/io/legado/app/core/a2/starmag2/Starmag2Test.kt	22	Unresolved reference 'assertFalse'.
+core/src/test/java/io/legado/app/core/a2/starmag2/Starmag2Test.kt	23	Unresolved reference 'assertFalse'.
+core/src/test/java/io/legado/app/core/a2/starmag2/Starmag2Test.kt	41	Unresolved reference 'assertFalse'.
+core/src/test/java/io/legado/app/core/a2/starmag2/Starmag2Test.kt	42	Unresolved reference 'assertFalse'.
+core/src/test/java/io/legado/app/core/a2/starmag2/Starmag2Test.kt	75	Unresolved reference 'assertFalse'.
+core/src/test/java/io/legado/app/core/a2/starmag2/Starmag2Test.kt	82	Unresolved reference 'assertFalse'.
+core/src/test/java/io/legado/app/core/a2/starmag2/Starmag2Test.kt	83	Unresolved reference 'assertFalse'.
+core/src/test/java/io/legado/app/core/a2/starmag2/Starmag2Test.kt	93	Unresolved reference 'assertFalse'.
+core/src/test/java/io/legado/app/core/a2/starmag2/Starmag2Test.kt	137	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	3	Unresolved reference 'Anchored'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	4	Unresolved reference 'Ambiguous'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	8	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	9	Unresolved reference 'Orphaned'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	10	Unresolved reference 'Reanchored'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	50	Unresolved reference 'Anchored'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	51	Function invocation 'range()' expected.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	51	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	52	Unresolved reference 'strategy'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	60	Unresolved reference 'Reanchored'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	61	Function invocation 'range()' expected.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	61	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	62	Unresolved reference 'oldRange'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	63	Unresolved reference 'strategy'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	71	Unresolved reference 'Orphaned'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	72	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	73	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	84	Unresolved reference 'Reanchored'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	85	Function invocation 'range()' expected.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	85	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	86	Unresolved reference 'strategy'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	97	Unresolved reference 'Reanchored'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	98	Function invocation 'range()' expected.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	98	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	99	Unresolved reference 'strategy'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	109	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	110	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	117	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	127	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	128	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	138	Unresolved reference 'Ambiguous'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	139	Unresolved reference 'candidates'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	147	Unresolved reference 'Reanchored'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	148	Function invocation 'range()' expected.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	148	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	149	Unresolved reference 'oldRange'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	160	Unresolved reference 'Anchored'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	161	Function invocation 'range()' expected.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	161	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	177	Unresolved reference 'Reanchored'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	178	Function invocation 'range()' expected.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	178	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	178	Unresolved reference 'oldRange'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	194	Unresolved reference 'Ambiguous'.
+core/src/test/java/io/legado/app/core/annotate/AnnotationAnchorTest.kt	195	Unresolved reference 'candidates'.
+core/src/test/java/io/legado/app/core/campaign/MarchRouteContractTest.kt	285	No parameter with name 'camps' found.
+core/src/test/java/io/legado/app/core/campaign/ScoutIntelContractTest.kt	49	Return type mismatch: expected 'ScoutIntelContract.SynthesizedIntel', actual 'Any'.
+core/src/test/java/io/legado/app/core/campaign/ScoutIntelContractTest.kt	59	Return type mismatch: expected 'Double', actual 'Any'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	4	Unresolved reference 'PrefetchAfter'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	7	Unresolved reference 'PrefetchNext'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	8	Unresolved reference 'Skip'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	46	Unresolved reference 'PrefetchNext'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	53	Unresolved reference 'PrefetchAfter'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	54	Unresolved reference 'PrefetchAfter'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	55	Unresolved reference 'delayPages'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	56	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	64	Unresolved reference 'Skip'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	65	Unresolved reference 'Skip'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	65	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	73	Unresolved reference 'Skip'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	81	Unresolved reference 'PrefetchAfter'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	82	Unresolved reference 'PrefetchAfter'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	83	Unresolved reference 'delayPages'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	90	Unresolved reference 'Skip'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	97	Unresolved reference 'Skip'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	140	Unresolved reference 'PrefetchNext'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	141	Unresolved reference 'PrefetchNext'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	149	Unresolved reference 'PrefetchNext'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	152	Unresolved reference 'PrefetchNext'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	153	Unresolved reference 'Skip'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	160	Unresolved reference 'PrefetchNext'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	163	Unresolved reference 'PrefetchNext'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	166	Unresolved reference 'Skip'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	169	Unresolved reference 'Skip'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	175	Unresolved reference 'PrefetchNext'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	175	Unresolved reference 'Skip'.
+core/src/test/java/io/legado/app/core/compute/ChapterPrefetchPolicyTest.kt	177	Unresolved reference 'PrefetchNext'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	3	Unresolved reference 'Approximate'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	5	Unresolved reference 'Exact'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	6	Unresolved reference 'Fallback'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	7	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	9	Unresolved reference 'Restart'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	52	Unresolved reference 'Exact'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	53	Unresolved reference 'Exact'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	54	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	55	Unresolved reference 'offset'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	56	Unresolved reference 'confidence'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	67	Unresolved reference 'Approximate'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	68	Unresolved reference 'Approximate'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	69	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	70	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	79	Unresolved reference 'Approximate'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	80	Unresolved reference 'Approximate'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	81	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	83	Unresolved reference 'offset'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	84	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	97	Unresolved reference 'Exact'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	98	Unresolved reference 'Exact'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	100	Unresolved reference 'offset'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	116	Unresolved reference 'Fallback'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	117	Unresolved reference 'Fallback'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	119	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	120	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	129	Unresolved reference 'Restart'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	139	Unresolved reference 'Exact'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	140	Unresolved reference 'Exact'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	141	Unresolved reference 'confidence'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	141	Unresolved reference 'confidence'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	142	Unresolved reference 'confidence'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	153	Unresolved reference 'Approximate'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	154	Unresolved reference 'Approximate'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	156	Unresolved reference 'offset'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	157	Unresolved reference 'drift'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	158	Unresolved reference 'drift'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	166	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	167	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	167	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	176	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	177	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	177	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	186	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	187	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	187	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	196	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	197	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	197	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	206	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	208	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	217	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	218	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/CrossVersionLocatorTest.kt	218	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/TypographicRhythmTest.kt	18	Return type mismatch: expected 'RhythmMetrics', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	56	Return type mismatch: expected 'MorphVerdict.TransitionSafe', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	61	Return type mismatch: expected 'MorphVerdict.Deferred', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	66	Return type mismatch: expected 'MorphVerdict.DegradedParent', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	71	Return type mismatch: expected 'MorphVerdict.CancelledFallback', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	76	Return type mismatch: expected 'MorphInsufficientReason', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	81	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	46	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	46	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	46	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	46	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	54	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	54	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	54	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	54	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	70	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	70	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	70	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	70	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	82	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	82	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	84	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	84	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	97	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	97	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	99	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	99	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	113	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	113	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	113	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	113	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	129	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	129	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	129	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	129	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	141	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	141	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	143	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	143	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	155	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	155	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	157	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	157	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	170	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	170	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	172	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	172	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	186	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	186	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	188	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	188	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	201	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	201	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	203	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	203	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	216	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	216	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	218	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	218	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	230	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	230	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	231	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	231	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	233	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	233	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	234	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	234	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	243	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	243	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	245	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	245	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	253	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	253	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	254	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	254	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	262	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	262	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	263	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	263	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	271	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	272	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	283	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	283	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	283	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	283	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	296	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	296	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	296	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	296	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	297	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	297	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	297	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	297	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	309	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	309	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	311	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	311	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	322	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	322	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	324	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	324	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	337	No value passed for parameter 'makeUpQuota'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	337	No value passed for parameter 'dailyThresholdSeconds'.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	338	No parameter with name 'quota' found.
+core/src/test/java/io/legado/app/core/habit/ReadingStreakTrackerTest.kt	338	Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+core/src/test/java/io/legado/app/core/i18n/LocaleMessageResolverTest.kt	89	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/layers/PhenologyLineGeometryTest.kt	34	Return type mismatch: expected 'PhenologyGeometry', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PhenologyLineGeometryTest.kt	42	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/render/FoilEmbossProfileTest.kt	70	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/render/FoilEmbossProfileTest.kt	71	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/render/FoilEmbossProfileTest.kt	72	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	44	Unresolved reference 'Composited'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	45	Unresolved reference 'Composited'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	46	Unresolved reference 'Composited'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	49	Unresolved reference 'Simplified'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	50	Unresolved reference 'Simplified'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	51	Unresolved reference 'Simplified'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	58	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	67	Unresolved reference 'order'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	68	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	68	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	75	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	75	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	76	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	76	Unresolved reference 'blend'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	77	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	77	Unresolved reference 'blend'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	78	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	78	Unresolved reference 'blend'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	79	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	79	Unresolved reference 'blend'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	80	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	80	Unresolved reference 'blend'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	87	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	88	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	88	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	97	Unresolved reference 'skipped'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	98	Unresolved reference 'skipped'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	99	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	100	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	100	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	109	Unresolved reference 'skipped'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	110	Unresolved reference 'skipped'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	111	Unresolved reference 'skipped'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	112	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	115	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	115	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	124	Unresolved reference 'compensation'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	125	Unresolved reference 'compensation'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	125	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	128	Method 'iterator()' is ambiguous for this expression. Applicable candidates:
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	128	Unresolved reference 'compensation'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	150	Unresolved reference 'Unsupported'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	152	Unresolved reference 'Unsupported'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	152	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	163	Unresolved reference 'Unsupported'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	165	Unresolved reference 'Unsupported'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	165	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	172	Unresolved reference 'Unsupported'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	174	Unresolved reference 'Unsupported'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	174	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	182	Unresolved reference 'Unsupported'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	183	Unresolved reference 'Unsupported'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	191	Unresolved reference 'order'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	191	Unresolved reference 'order'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	192	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	192	Unresolved reference 'layers'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	204	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	205	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	223	Unresolved reference 'Unsupported'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	224	Unresolved reference 'Unsupported'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	233	Unresolved reference 'compensation'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	233	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	234	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	235	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	238	Unresolved reference 'compensatedOpacity'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	238	Unresolved reference 'baseOpacity'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	240	Unresolved reference 'compensatedOpacity'.
+core/src/test/java/io/legado/app/core/render/MaterialCompositeTest.kt	240	Unresolved reference 'baseOpacity'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	7	Unresolved reference 'MeteorShowerVerdict'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	52	Unresolved reference 'MeteorShowerVerdict'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	66	Unresolved reference 'MeteorShowerVerdict'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	66	Unresolved reference 'MeteorShowerVerdict'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	67	Unresolved reference 'MeteorShowerVerdict'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	68	Unresolved reference 'MeteorShowerVerdict'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	95	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	96	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	97	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	107	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	108	Unresolved reference 'totalCount'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	109	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	109	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	110	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	110	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	117	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	118	Unresolved reference 'startX'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	119	Unresolved reference 'startY'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	120	Unresolved reference 'endX'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	121	Unresolved reference 'endY'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	122	Unresolved reference 'startY'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	123	Unresolved reference 'endY'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	123	Unresolved reference 'startY'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	142	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	142	Unresolved reference 'headColorName'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	151	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	152	Unresolved reference 'trailLength01'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	153	Unresolved reference 'trailLength01'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	160	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	161	Unresolved reference 'totalLifeMs'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	162	Unresolved reference 'totalLifeMs'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	163	Unresolved reference 'totalLifeMs'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	163	Unresolved reference 'remainingLifeMs'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	164	Unresolved reference 'progress'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	171	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	172	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	173	Unresolved reference 'remainingLifeMs'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	174	Unresolved reference 'progress'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	174	Unresolved reference 'progress'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	196	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	197	Unresolved reference 'totalCount'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	197	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	198	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	208	Unresolved reference 'gate'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	209	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	210	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	211	Unresolved reference 'dropped'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	212	Unresolved reference 'dropped'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	212	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	213	Unresolved reference 'droppedByReason'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	222	Unresolved reference 'gate'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	223	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	224	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	225	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	225	Unresolved reference 'remainingLifeMs'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	226	Unresolved reference 'dropped'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	226	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	235	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	236	Unresolved reference 'dropped'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	237	Unresolved reference 'dropped'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	237	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	246	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	247	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	247	Unresolved reference 'remainingLifeMs'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	256	Unresolved reference 'deltaClamped'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	257	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	258	Unresolved reference 'dropped'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	258	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	265	Unresolved reference 'MeteorShowerVerdict'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	272	Unresolved reference 'MeteorShowerVerdict'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	279	Unresolved reference 'zoomCoerced'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	286	Unresolved reference 'totalCount'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	293	Unresolved reference 'gate'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	294	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	318	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	319	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	320	Unresolved reference 'gate'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	321	Unresolved reference 'visible'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	329	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	330	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	331	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	332	Unresolved reference 'spawned'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	333	Unresolved reference 'startX'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	333	Unresolved reference 'startX'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	333	Unresolved reference 'endY'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	333	Unresolved reference 'endY'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	333	Unresolved reference 'brightness'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	333	Unresolved reference 'brightness'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	344	Unresolved reference 'droppedByReason'.
+core/src/test/java/io/legado/app/core/sky/MeteorShowerPlannerTest.kt	345	Unresolved reference 'dropped'.
+core/src/test/java/io/legado/app/core/text/glossary/GlossaryScannerTest.kt	33	Name contains illegal characters: ;.
+core/src/test/java/io/legado/app/core/text/layout/glow/GlowTowerTest.kt	55	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/text/layout/hyphen/HyphenStatsTest.kt	15	Unresolved reference 'Builder'.
+core/src/test/java/io/legado/app/core/text/layout/hyphen/HyphenStatsTest.kt	49	Unresolved reference 'Builder'.
+core/src/test/java/io/legado/app/core/text/layout/inkpath/InkPathStatsTest.kt	52	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/text/layout/inkpath/InkPathStatsTest.kt	52	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/text/layout/inkpath/InkPathStatsTest.kt	53	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/text/layout/inkpath/InkPathStatsTest.kt	53	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/text/layout/tatter/TatterStatsTest.kt	64	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/text/layout/titleblock/WrapTest.kt	47	No value passed for parameter 'availPx'.
+core/src/test/java/io/legado/app/core/text/layout/titleblock/WrapTest.kt	56	No value passed for parameter 'availPx'.
+core/src/test/java/io/legado/app/core/text/layout/titleblock/WrapTest.kt	69	No value passed for parameter 'availPx'.
+core/src/test/java/io/legado/app/core/text/layout/titleblock/WrapTest.kt	77	No value passed for parameter 'availPx'.
+core/src/test/java/io/legado/app/core/text/layout/titleblock/WrapTest.kt	84	No value passed for parameter 'availPx'.
+core/src/test/java/io/legado/app/core/timeline/topic/TopicTimelineLoaderTest.kt	116	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/timeline/topic/TopicTimelineLoaderTest.kt	117	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.

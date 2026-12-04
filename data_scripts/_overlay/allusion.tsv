@@ -8616,11 +8616,11 @@
 傲睨一切	c4	high	snapshot	20261202
 傲睨万物	c3	豫章文集·卷二十六·跋俞秀老清老诗颂	snapshot	20261202
 傲睨万物	c4	high	snapshot	20261202
-傲睨得志	c3	三国演义	snapshot	20261202
+傲睨得志	c3	三国演义·第六十回　　张永年反难杨修　庞士元议取西蜀	upgrade	20261203
 傲睨得志	c4	medium	snapshot	20261202
 傲睨自若	c3	唐语林·豪爽	snapshot	20261202
 傲睨自若	c4	high	snapshot	20261202
-傲贤慢士	c3	三国演义	snapshot	20261202
+傲贤慢士	c3	三国演义·第六十回　　张永年反难杨修　庞士元议取西蜀	upgrade	20261203
 傲贤慢士	c4	medium	snapshot	20261202
 傲雪凌霜	c3	柳梢青	snapshot	20261202
 傲雪凌霜	c4	medium	snapshot	20261202
@@ -12466,7 +12466,7 @@
 半半拉拉	c4	medium	snapshot	20261202
 半半路路	c3	待考	snapshot	20261202
 半半路路	c4	low	snapshot	20261202
-半吐半露	c3	红楼梦	snapshot	20261202
+半吐半露	c3	红楼梦·第五十回 芦雪庵争联即景诗 暖香坞雅制春灯谜	upgrade	20261203
 半吐半露	c4	medium	snapshot	20261202
 半吞半吐	c3	待考	snapshot	20261202
 半吞半吐	c4	low	snapshot	20261202
@@ -19154,11 +19154,11 @@
 安常守故	c4	medium	snapshot	20261202
 安常履顺	c3	方任二贞妇传	snapshot	20261202
 安常履顺	c4	medium	snapshot	20261202
-安心乐业	c3	红楼梦	snapshot	20261202
+安心乐业	c3	红楼梦·第六十八回 苦尤娘赚入大观园 酸凤姐大闹宁国府	upgrade	20261203
 安心乐业	c4	medium	snapshot	20261202
-安心乐意	c3	红楼梦	snapshot	20261202
+安心乐意	c3	红楼梦·第一百十四回 王熙凤历幻返金陵 甄应嘉蒙恩还玉阙	upgrade	20261203
 安心乐意	c4	medium	snapshot	20261202
-安心定志	c3	西游记	snapshot	20261202
+安心定志	c3	西游记·第四回　　官封弼马心何足　名注齐天意未宁	upgrade	20261203
 安心定志	c4	medium	snapshot	20261202
 安心落意	c3	待考	snapshot	20261202
 安心落意	c4	low	snapshot	20261202
@@ -19188,7 +19188,7 @@
 安生服业	c4	medium	snapshot	20261202
 安眉带眼	c3	水浒全传	snapshot	20261202
 安眉带眼	c4	medium	snapshot	20261202
-安神定魄	c3	西游记	snapshot	20261202
+安神定魄	c3	西游记·第十一回　还受生唐王遵善果　度孤魂萧禹正空门	upgrade	20261203
 安神定魄	c4	medium	snapshot	20261202
 安老怀少	c3	论语·公冶长	snapshot	20261202
 安老怀少	c4	high	snapshot	20261202
@@ -19212,7 +19212,7 @@
 安身之地	c4	medium	snapshot	20261202
 安身之处	c3	三国演义	snapshot	20261202
 安身之处	c4	medium	snapshot	20261202
-安身乐业	c3	红楼梦	snapshot	20261202
+安身乐业	c3	红楼梦·第一回 甄士隐梦幻识通灵 贾雨村风尘怀闺秀	upgrade	20261203
 安身乐业	c4	medium	snapshot	20261202
 安身立命	c3	景德传灯录	snapshot	20261202
 安身立命	c4	medium	snapshot	20261202
@@ -20264,7 +20264,7 @@
 少见多怪	c4	high	snapshot	20261202
 少言寡语	c3	待考	snapshot	20261202
 少言寡语	c4	low	snapshot	20261202
-尔汝之交	c3	待考	snapshot	20261202
+尔汝之交	c3	太平御览·卷四百九　人事部五十	upgrade	20261203
 尔汝之交	c4	low	snapshot	20261202
 尔虞我诈	c3	左传·宣公十五年	snapshot	20261202
 尔虞我诈	c4	high	snapshot	20261202
@@ -21142,7 +21142,7 @@
 巴头探脑	c4	low	snapshot	20261202
 巴山夜雨	c3	夜雨寄北	snapshot	20261202
 巴山夜雨	c4	medium	snapshot	20261202
-巴山度岭	c3	水浒传	snapshot	20261202
+巴山度岭	c3	水浒传·第一百一十六回　卢俊义分兵歙州道　宋公明大战乌龙岭	upgrade	20261203
 巴山度岭	c4	medium	snapshot	20261202
 巴山蜀水	c3	晚祷	snapshot	20261202
 巴山蜀水	c4	medium	snapshot	20261202
@@ -21154,7 +21154,7 @@
 巴巴急急	c4	high	snapshot	20261202
 巴巴结结	c3	京本通俗小说·错斩崔宁	snapshot	20261202
 巴巴结结	c4	high	snapshot	20261202
-巴高望上	c3	红楼梦	snapshot	20261202
+巴高望上	c3	红楼梦·第四十六回 尴尬人难免尴尬事 鸳鸯女誓绝鸳鸯偶	upgrade	20261203
 巴高望上	c4	medium	snapshot	20261202
 巴高枝儿	c3	儿女英雄传	snapshot	20261202
 巴高枝儿	c4	medium	snapshot	20261202
@@ -22698,7 +22698,7 @@
 彼倡此和	c4	medium	snapshot	20261202
 彼唱此和	c3	明史·刘世龙传	snapshot	20261202
 彼唱此和	c4	high	snapshot	20261202
-彼弃我取	c3	待考	snapshot	20261202
+彼弃我取	c3	太平御览·卷五百九　逸民部九	upgrade	20261203
 彼弃我取	c4	low	snapshot	20261202
 彼此彼此	c3	济公全传	snapshot	20261202
 彼此彼此	c4	medium	snapshot	20261202
@@ -26098,7 +26098,7 @@
 把臂入林	c4	high	snapshot	20261202
 把臂徐去	c3	待考	snapshot	20261202
 把臂徐去	c4	low	snapshot	20261202
-把薪助火	c3	三国演义	snapshot	20261202
+把薪助火	c3	三国演义·第六十二回　　取涪关杨高授首　攻雒城黄魏争功	upgrade	20261203
 把薪助火	c4	medium	snapshot	20261202
 把酒持螯	c3	晋书·毕卓传	snapshot	20261202
 把酒持螯	c4	high	snapshot	20261202
@@ -26302,7 +26302,7 @@
 护过饰非	c4	high	snapshot	20261202
 报仇雪恨	c3	淮南子·氾论训	snapshot	20261202
 报仇雪恨	c4	high	snapshot	20261202
-报仇雪耻	c3	水浒传	snapshot	20261202
+报仇雪耻	c3	水浒传·第九十八回　张清缘配琼英　吴用计鸩邬梨	upgrade	20261203
 报仇雪耻	c4	medium	snapshot	20261202
 报冰公事	c3	待考	snapshot	20261202
 报冰公事	c4	low	snapshot	20261202
@@ -27320,7 +27320,7 @@
 挦绵扯絮	c4	low	snapshot	20261202
 挨三顶五	c3	平妖传	snapshot	20261202
 挨三顶五	c4	medium	snapshot	20261202
-挨冻受饿	c3	红楼梦	snapshot	20261202
+挨冻受饿	c3	红楼梦·第一百回 破好事香菱结深恨 悲远嫁宝玉感离情	upgrade	20261203
 挨冻受饿	c4	medium	snapshot	20261202
 挨家挨户	c3	四世同堂	snapshot	20261202
 挨家挨户	c4	medium	snapshot	20261202
@@ -28058,7 +28058,7 @@
 搤臂啮指	c4	high	snapshot	20261202
 搦朽磨钝	c3	待考	snapshot	20261202
 搦朽磨钝	c4	low	snapshot	20261202
-搬口弄舌	c3	水浒传	snapshot	20261202
+搬口弄舌	c3	水浒传·第四十三回　锦豹子小径逢戴宗　病关索长街遇石秀	upgrade	20261203
 搬口弄舌	c4	medium	snapshot	20261202
 搬唇弄舌	c3	杀狗记·看书苦谏	snapshot	20261202
 搬唇弄舌	c4	high	snapshot	20261202
@@ -33214,7 +33214,7 @@
 杯茗之敬	c4	medium	snapshot	20261202
 杯蛇幻影	c3	花月痕	snapshot	20261202
 杯蛇幻影	c4	medium	snapshot	20261202
-杯蛇鬼车	c3	水浒传	snapshot	20261202
+杯蛇鬼车	c3	水浒传·第九十五回　宋公明忠感后土　乔道清术败宋兵	upgrade	20261203
 杯蛇鬼车	c4	medium	snapshot	20261202
 杯觥交错	c3	醉翁亭记	snapshot	20261202
 杯觥交错	c4	medium	snapshot	20261202
@@ -39158,7 +39158,7 @@
 熬更守夜	c4	medium	snapshot	20261202
 熬枯受淡	c3	望江亭	snapshot	20261202
 熬枯受淡	c4	medium	snapshot	20261202
-熬油费火	c3	红楼梦	snapshot	20261202
+熬油费火	c3	红楼梦·第二十五回 魇魔法姊弟逢五鬼 红楼梦通灵遇双真	upgrade	20261203
 熬油费火	c4	medium	snapshot	20261202
 熬清受淡	c3	待考	snapshot	20261202
 熬清受淡	c4	low	snapshot	20261202
@@ -41832,7 +41832,7 @@
 百伶百俐	c4	medium	snapshot	20261202
 百依百从	c3	伞	snapshot	20261202
 百依百从	c4	medium	snapshot	20261202
-百依百随	c3	水浒传	snapshot	20261202
+百依百随	c3	水浒传·第二十三回　王婆贪贿说风情　郓哥不忿闹茶肆	upgrade	20261203
 百依百随	c4	medium	snapshot	20261202
 百依百顺	c3	初刻拍案惊奇·赵六老舐犊丧残生　张知县诛枭成铁案	upgrade	20261203
 百依百顺	c4	high	upgrade	20261203
@@ -46674,7 +46674,7 @@
 耳目昭彰	c4	medium	snapshot	20261202
 耳目股肱	c3	贞观政要·政体	snapshot	20261202
 耳目股肱	c4	high	snapshot	20261202
-耳目闭塞	c3	待考	snapshot	20261202
+耳目闭塞	c3	庄子集释·卷八上杂篇庚桑楚第二十三	upgrade	20261203
 耳目闭塞	c4	low	snapshot	20261202
 耳红面赤	c3	说岳全传	snapshot	20261202
 耳红面赤	c4	medium	snapshot	20261202
@@ -47092,7 +47092,7 @@
 背碑覆局	c4	high	snapshot	20261202
 背腹受敌	c3	新五代史·南唐世家·李昪	snapshot	20261202
 背腹受敌	c4	high	snapshot	20261202
-背若芒刺	c3	三国演义	snapshot	20261202
+背若芒刺	c3	三国演义·第二十回　　曹阿瞒许田打围　董国舅内阁受诏	upgrade	20261203
 背若芒刺	c4	medium	snapshot	20261202
 背道而驰	c3	〈杨评事文集〉后序	snapshot	20261202
 背道而驰	c4	medium	snapshot	20261202
@@ -49392,7 +49392,7 @@
 蠢蠢欲动	c4	high	snapshot	20261202
 蠹众木折	c3	商君子·修权	snapshot	20261202
 蠹众木折	c4	high	snapshot	20261202
-蠹啄剖梁柱	c3	待考	snapshot	20261202
+蠹啄剖梁柱	c3	淮南子·原道训	upgrade	20261203
 蠹啄剖梁柱	c4	low	snapshot	20261202
 蠹国害民	c3	警世通言	snapshot	20261202
 蠹国害民	c4	medium	snapshot	20261202
@@ -57546,7 +57546,7 @@
 闭门却轨	c4	low	snapshot	20261202
 闭门合辙	c3	侯鲭录	snapshot	20261202
 闭门合辙	c4	medium	snapshot	20261202
-闭门埽轨	c3	待考	snapshot	20261202
+闭门埽轨	c3	后汉书·党锢列传 第五十七	upgrade	20261203
 闭门埽轨	c4	low	snapshot	20261202
 闭门塞户	c3	待考	snapshot	20261202
 闭门塞户	c4	low	snapshot	20261202
@@ -59258,7 +59258,7 @@
 鞍前马后	c4	medium	snapshot	20261202
 鞍马之劳	c3	封神演义	snapshot	20261202
 鞍马之劳	c4	medium	snapshot	20261202
-鞍马劳倦	c3	水浒传	snapshot	20261202
+鞍马劳倦	c3	水浒传·第一回　王教头私走延安府　九纹龙大闹史家村	upgrade	20261203
 鞍马劳倦	c4	medium	snapshot	20261202
 鞍马劳困	c3	窦娥冤	snapshot	20261202
 鞍马劳困	c4	medium	snapshot	20261202
