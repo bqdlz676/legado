@@ -275,7 +275,7 @@ object SettingsMigrationArbiter {
             } else {
                 DefaultSource.LEGACY_CONSERVATIVE_DEFAULT
             }
-            table[candidate]?.let { value -> backfilled += BackfillEntry(candidate, value, source) }
+            table[candidate]?.let { value -> backfilled.add(BackfillEntry(candidate, value, source)) }
                 ?: unresolvedBackfill += candidate
         }
 

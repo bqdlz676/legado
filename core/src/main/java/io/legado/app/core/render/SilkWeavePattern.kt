@@ -441,8 +441,8 @@ object SilkWeavePattern : SilkWeavePatternContract {
 
     /** 织纹生成门面：委托 [SilkWeavePatternContract.Contract.build]，纯函数无附加状态。 */
     fun build(
-        kind: WeaveKind?,
-        table: FloatingTable?,
+        kind: SilkWeavePatternContract.WeaveKind?,
+        table: SilkWeavePatternContract.FloatingTable?,
         warpDensity: Double,
         weftDensity: Double,
         seed: Number?,
@@ -453,6 +453,10 @@ object SilkWeavePattern : SilkWeavePatternContract {
         )
 
     /** 周期取模取格门面：委托 [SilkWeavePatternContract.Contract.cellAt]。 */
-    fun cellAt(matrix: WeaveMatrix, warp: Int, weft: Int): WeaveCell =
+    fun cellAt(
+        matrix: SilkWeavePatternContract.WeaveMatrix,
+        warp: Int,
+        weft: Int,
+    ): SilkWeavePatternContract.WeaveCell =
         SilkWeavePatternContract.Contract.cellAt(matrix, warp, weft)
 }

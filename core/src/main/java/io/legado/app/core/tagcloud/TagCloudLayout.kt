@@ -1,7 +1,7 @@
 package io.legado.app.core.tagcloud
 
 import io.legado.app.core.tag.TagTaxonomyBuilder
-import kotlin.math.log1p
+import kotlin.math.ln1p
 import kotlin.math.max
 
 /**
@@ -388,8 +388,8 @@ object TagCloudLayout {
 
     /** 复合分：ln(1 + 书数) + 系数 · ln(1 + 热度)；负数入参已在入口钳零。 */
     private fun scoreOf(count: Long, weight: Double?): Double {
-        val base = log1p(count.toDouble().coerceAtLeast(0.0))
-        val hot = if (weight == null) 0.0 else log1p(weight.coerceAtLeast(0.0))
+        val base = count.toDouble().coerceAtLeast(0.0).ln1p()
+        val hot = if (weight == null) 0.0 else weight.coerceAtLeast(0.0).ln1p()
         return base + WEIGHT_FACTOR * hot
     }
 

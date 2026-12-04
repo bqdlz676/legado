@@ -300,11 +300,11 @@ object ThemeTierScheduler : ThemeTierScheduleContract {
     /** 调度门面：委托 [ThemeTierScheduleContract.Contract.schedule]，纯函数无附加状态。 */
     fun schedule(
         requestedTierName: String,
-        followMode: FollowMode,
+        followMode: ThemeTierScheduleContract.FollowMode,
         systemDarkOn: Boolean,
         powerSaveOn: Boolean,
         hour: Int?,
-        bookKind: BookKind,
+        bookKind: ThemeTierScheduleContract.BookKind,
     ): ThemeTierScheduleContract.ThemeTierOutcome =
         ThemeTierScheduleContract.Contract.schedule(
             requestedTierName, followMode, systemDarkOn, powerSaveOn, hour, bookKind,

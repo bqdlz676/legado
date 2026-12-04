@@ -456,7 +456,7 @@ object ThemeTokenDeriver : ThemeTokenDeriveContract {
     fun derive(
         seedRgb: Triple<Int, Int, Int>,
         backgroundRgb: Triple<Int, Int, Int>?,
-        mode: TokenMode?,
+        mode: ThemeTokenDeriveContract.TokenMode?,
         ladder: List<Double>,
         minContrast: Double = ThemeTokenDeriveContract.Contract.DEFAULT_MIN_CONTRAST,
         maxSteps: Int = ThemeTokenDeriveContract.Contract.DEFAULT_MAX_STEPS,
