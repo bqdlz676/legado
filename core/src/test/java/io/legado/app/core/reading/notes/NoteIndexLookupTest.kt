@@ -28,13 +28,13 @@ class NoteIndexLookupTest {
     private fun buildIndex(vararg pairs: Pair<String, String>): NoteIndex =
         NoteIndex.build(
             relPaths = pairs.map { it.first },
-            load = { p -> pairs.firstOrNull { it.first == p }?.second?.asSequence() },
+            load = { p -> pairs.firstOrNull { it.first == p }?.second?.lineSequence() },
         )
 
     /** ① 五类 kind 正确归档：计数与锚点枚举与源表 type 一一对应。 */
     @Test
     fun `five kinds archive under correct enum`() {
-        val lookup = NoteLookup(listOf("nt-a.tsv").let { NoteIndex.build(it) { baseText.asSequence() } })
+        val lookup = NoteLookup(NoteIndex.build(relPaths = listOf("nt-a.tsv"), load = { baseText.lineSequence() }))
         val jia = lookup.counts("甲书")
         assertEquals(2, jia.getValue(NoteKind.GLOSS))
         assertEquals(1, jia.getValue(NoteKind.PHONETIC))
@@ -51,7 +51,7 @@ class NoteIndexLookupTest {
             entry	chapter	lemma	gloss	type	book	line	confidence
             x-1	一	天	苍苍	杂考	甲书	9	low
         """.trimIndent()
-        val index = NoteIndex.build(listOf("nt-x.tsv")) { text.asSequence() }
+        val index = NoteIndex.build(relPaths = listOf("nt-x.tsv"), load = { text.lineSequence() })
         assertEquals(1, index.unknownKind)
         assertEquals(0, index.skipped)
         val anchor = index.anchorsAt("甲书", 9).single()
@@ -68,7 +68,7 @@ class NoteIndexLookupTest {
             bad-3	a	b	c	训诂		1	low
             ok-1	a	b	c	训诂	甲书	10	high
         """.trimIndent()
-        val index = NoteIndex.build(listOf("nt-bad.tsv")) { text.asSequence() }
+        val index = NoteIndex.build(relPaths = listOf("nt-bad.tsv"), load = { text.lineSequence() })
         assertEquals(3, index.skipped)
         assertEquals(1, index.total())
         assertEquals("ok-1", index.anchorsAt("甲书", 10).single().noteId)
@@ -80,14 +80,14 @@ class NoteIndexLookupTest {
         val log = DegradationLog()
         val index = NoteIndex.build(
             relPaths = listOf("nt-missing.tsv", "nt-a.tsv"),
-            load = { p -> if (p == "nt-missing.tsv") null else baseText.asSequence() },
+            load = { p -> if (p == "nt-missing.tsv") null else baseText.lineSequence() },
             log = log,
         )
         assertTrue(index.degraded.contains("nt-missing.tsv"))
         assertEquals(1, log.size())
         assertTrue(index.anchorsAt("甲书", 5).isNotEmpty())
 
-        val empty = NoteIndex.build(listOf("nt-none.tsv")) { null }
+        val empty = NoteIndex.build(relPaths = listOf("nt-none.tsv"), load = { null })
         assertEquals(0, empty.total())
         assertTrue(empty.anchorsAt("甲书", 1).isEmpty())
     }
@@ -101,7 +101,7 @@ class NoteIndexLookupTest {
             sort-3	一	元	丙	训诂	甲书	6	low
             sort-2	一	元	乙	训诂	甲书	6	low
         """.trimIndent()
-        val index = NoteIndex.build(listOf("nt-sort.tsv")) { text.asSequence() }
+        val index = NoteIndex.build(relPaths = listOf("nt-sort.tsv"), load = { text.lineSequence() })
         val ids = index.anchorsAt("甲书", 6).map { it.noteId }
         assertEquals(listOf("sort-1", "sort-2", "sort-3"), ids)
     }
@@ -114,7 +114,7 @@ class NoteIndexLookupTest {
             r-1	a	b	c	训诂	甲书	10	high
             r-2	a	b	c	训诂	甲书	20	high
         """.trimIndent()
-        val lookup = NoteLookup(NoteIndex.build(listOf("nt-r.tsv")) { text.asSequence() })
+        val lookup = NoteLookup(NoteIndex.build(relPaths = listOf("nt-r.tsv"), load = { text.lineSequence() }))
         assertEquals(2, lookup.range("甲书", 10, 20).size)
         assertEquals(0, lookup.range("甲书", 11, 19).size)
         assertTrue(lookup.at("甲书", 10).isNotEmpty())
@@ -124,7 +124,7 @@ class NoteIndexLookupTest {
     /** 附：未入账书五类计数全零，不返 null。 */
     @Test
     fun `counts for unknown book are all zero`() {
-        val lookup = NoteLookup(NoteIndex.build(listOf("nt-a.tsv")) { baseText.asSequence() })
+        val lookup = NoteLookup(NoteIndex.build(relPaths = listOf("nt-a.tsv"), load = { baseText.lineSequence() }))
         lookup.counts("不存在的书").values.forEach { assertEquals(0, it) }
     }
 }
