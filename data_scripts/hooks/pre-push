@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# 单主干机制 · pre-push 钩子：任何非 trunk 之外的越界提交在本地就被拒。
+# 启用一次：git config core.hooksPath data_scripts/hooks
+# 角色由环境变量 LINE_ROLE 指定（A|C|V），未设则跳过并提示。
+set -uo pipefail
+if [ -z "${LINE_ROLE:-}" ]; then
+  echo "pre-push: 未设 LINE_ROLE(A|C|V)，跳过域闸（请在 shell 里 export LINE_ROLE）" >&2
+  exit 0
+fi
+remote="$1"; url="$2"
+rc=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in 0000000000000000000000000000000000000000) continue;; esac
+  if [ "$remote_sha" = "0000000000000000000000000000000000000000" ]; then
+    range="$(git rev-list --max-count=20 "$local_sha")"
+  else
+    range="$(git rev-list "$remote_sha..$local_sha")"
+  fi
+  for sha in $range; do
+    python3 data_scripts/check-role-domain.py --role "$LINE_ROLE" "$sha" || rc=1
+  done
+done
+[ $rc -eq 0 ] && echo "pre-push: 域闸 PASS" >&2
+exit $rc

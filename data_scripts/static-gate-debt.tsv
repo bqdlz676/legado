@@ -1,0 +1,6 @@
+debt_id	path	reason	status	owner	hits
+DEBT-DOC-01	docs/CI核验-InkBubbleRouteResolverTest修红.md	缺「新发现问题」小节	待裁	历史线	1
+DEBT-DOC-02	docs/修复-CI红-803错-20261203.md	缺「新发现问题」小节	待裁	历史线	1
+DEBT-DOC-03	docs/修复-CI红-第二轮-20261203.md	缺「新发现问题」小节	待裁	历史线	1
+DEBT-DOC-04	docs/修复-CI车道分流收口.md	6/6 条缺合法处置状态词	待裁	历史线	6
+DEBT-DOC-05	docs/修复-B19-离线出口接线.md	3/6 条缺合法处置状态词	待裁	历史线	3
