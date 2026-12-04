@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.ribbon
 
 import kotlin.math.floor
-import kotlin.math.maxOf
 
 /**
  * 绶带文字落位结果：缩号 / 截断收口、最终字号与可容纳字数。

@@ -1,7 +1,6 @@
 package io.legado.app.core.lock
 
 import kotlin.math.floor
-import kotlin.math.isFinite
 
 /**
  * 阅读锁屏超时调度（纯 JVM 内核，功能侧冻结项）。

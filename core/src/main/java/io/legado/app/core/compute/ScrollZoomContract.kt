@@ -2,7 +2,6 @@ package io.legado.app.core.compute
 
 import kotlin.math.abs
 import kotlin.math.exp
-import kotlin.math.isFinite
 import kotlin.math.ln
 
 /**

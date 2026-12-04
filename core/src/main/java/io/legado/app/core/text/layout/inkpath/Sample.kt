@@ -1,6 +1,5 @@
 package io.legado.app.core.text.layout.inkpath
 
-import kotlin.math.isFinite
 
 /**
  * 笔迹链路原始触点：屏幕采样回传的一次压点（纯数据，不可变）。

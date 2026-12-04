@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.hitarea
 
 import kotlin.math.abs
-import kotlin.math.minOf
 
 /**
  * 热区扩张：把字形边界向四周扩到最小可点边长，同时钳住最大扩张比。
