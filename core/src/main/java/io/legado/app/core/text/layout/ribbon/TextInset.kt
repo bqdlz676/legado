@@ -23,29 +23,29 @@ data class TextInset(
 
     /** 单侧内缩量：两端对称，取任一端即可。 */
     val insetPx: Float get() = lead
-}
-
-/**
- * 文字内框核算：内缩取斜切角与燕尾进深中较大者——切角与燕尾任一边吃掉的端部空间，
- * 文字都不得越出，故内宽须按两者最大值让位，而不是两者之和叠加。
- */
-object TextInset {
 
     /**
-     * 算内缩。
-     *
-     * @param spec 已钳制规格。
-     * @param vertical true 时内缩改上下方向。
+     * 文字内框核算：内缩取斜切角与燕尾进深中较大者——切角与燕尾任一边吃掉的端部空间，
+     * 文字都不得越出，故内宽须按两者最大值让位，而不是两者之和叠加。
      */
-    fun inset(spec: RibbonSpec, vertical: Boolean = false): TextInset {
-        val m = maxOf(spec.cutPx, spec.tailPx)
-        val available = spec.heightPx - 2f * m
-        return TextInset(
-            lead = m,
-            trail = m,
-            vertical = vertical,
-            availableSpanPx = available,
-            collapsed = available <= 0f,
-        )
+    companion object {
+
+        /**
+         * 算内缩。
+         *
+         * @param spec 已钳制规格。
+         * @param vertical true 时内缩改上下方向。
+         */
+        fun inset(spec: RibbonSpec, vertical: Boolean = false): TextInset {
+            val m = maxOf(spec.cutPx, spec.tailPx)
+            val available = spec.heightPx - 2f * m
+            return TextInset(
+                lead = m,
+                trail = m,
+                vertical = vertical,
+                availableSpanPx = available,
+                collapsed = available <= 0f,
+            )
+        }
     }
 }

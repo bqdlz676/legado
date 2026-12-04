@@ -16,9 +16,9 @@ data class BarStats(
     val thumbRatio: Double,
     val snapHits: Int,
     val maxOvershootPx: Double,
-)
+) {
 
-object BarStats {
+    companion object {
 
     /**
      * 汇总一层滚动条会话内的几何、位置、磁吸、回弹样本。
@@ -64,4 +64,6 @@ object BarStats {
             maxOvershootPx = maxOvershoot,
         )
     }
+    }
 }
+
