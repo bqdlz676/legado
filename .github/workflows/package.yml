@@ -226,8 +226,95 @@ jobs:
             echo "::error::.versioncode 非法或低于硬地板 38000: '$VC'"; exit 1
           fi
 
-      - name: Build & verify APKs (shared composite)
-        uses: ./.github/actions/build-apks
+      # ---- 出包双变体（shard 路径内联，不经过 build-apks composite）----
+      # WB335 第二轮接线①：debug/release 上传各自挂 if: always()，release 崩在 lint 也先把
+      # debug APK 留下；upload 步 if-no-files-found: warn，缺包只告警，不连带阻断另一变体。
+      # WB335 第二轮接线②（lint OOM 阶梯·第 1 档，不关闭 lint）：AGP 8.13.2 lint vital 经
+      # worker API NONE 隔离跑在 Gradle daemon JVM 内，无独立 lint 进程/堆 DSL；故把 daemon 堆
+      # 由 gradle.properties 的 2g 抬到 4g，并把 Kotlin daemon 堆由 5g 压到 2g，释放 7GB runner
+      # 的驻留争用。lint 规则未关、checkReleaseBuilds 未置 false。
+      - name: Build debug APK
+        run: |
+          ./gradlew assembleDebug --no-daemon --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            -Dkotlin.daemon.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m"
+
+      - name: Upload debug APK (unbound from release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legado-debug-apk
+          path: app/build/outputs/apk/**/debug/*.apk
+          if-no-files-found: warn
+
+      - name: Build release APK
+        run: |
+          ./gradlew assembleRelease --no-daemon --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            -Dkotlin.daemon.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m"
+
+      - name: Upload release APK (unbound from debug)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legado-release-apk
+          path: app/build/outputs/apk/**/release/*.apk
+          if-no-files-found: warn
+
+      # 实证断言：直接从产出的 APK 二进制里读 versionCode，与 .versioncode 比对（沿用原 composite 口径）。
+      - name: Assert APK versionCode matches .versioncode
+        if: always()
+        run: |
+          VC="$(tr -d '[:space:]' < .versioncode)"
+          AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          for apk in $(find app/build/outputs/apk -name "*.apk" -type f); do
+            GOT="$("$AAPT" dump badging "$apk" 2>/dev/null | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)"
+            echo "$apk -> versionCode=$GOT (期望 $VC)"
+            [ "$GOT" = "$VC" ] || { echo "::error::$apk versionCode=$GOT 与 .versioncode=$VC 不一致"; exit 1; }
+          done
+
+      # WB335 第二轮接线③：产物后校验（always 留档）。badging（package/versionCode/versionName/
+      # minSdk）+ apksigner verify + 体积/so 完整性；每个包落成一行 APK-CHECK，明细落 artifact
+      # apk-check-report。本步只校验已产出 APK、不触发编译；缺包记 EMPTY/FAIL，不伪 PASS。
+      - name: "APK audit: badging / signature / size+so"
+        if: always()
+        continue-on-error: true
+        run: |
+          set +e
+          REPORT=apk-check-report.txt
+          : > "$REPORT"
+          APKS="$(find app/build/outputs/apk -name "*.apk" -type f | sort)"
+          AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          SIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          if [ -z "$APKS" ]; then
+            echo "APK-CHECK: FAIL（badging=EMPTY: 无 APK 产物; sign=EMPTY; size/so=EMPTY）" | tee -a "$REPORT"
+          else
+            OVERALL=PASS
+            for apk in $APKS; do
+              BADGING="$("$AAPT" dump badging "$apk" 2>/dev/null)"
+              PKG="$(printf '%s' "$BADGING" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)"
+              VCODE="$(printf '%s' "$BADGING" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)"
+              VNAME="$(printf '%s' "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)"
+              MINSDK="$(printf '%s' "$BADGING" | sed -n "s/^sdkVersion:'\([^']*\)'.*/\1/p" | head -1)"
+              if [ -n "$PKG" ]; then BADGE="OK: pkg=$PKG vc=$VCODE vn=$VNAME minSdk=$MINSDK"; else BADGE="FAIL: badging 解析为空"; OVERALL=FAIL; fi
+              if "$SIGNER" verify --print-certs "$apk" >/dev/null 2>&1; then SIGN="OK: apksigner verify 通过"; else SIGN="FAIL: apksigner verify 未通过"; OVERALL=FAIL; fi
+              SZ="$(stat -c%s "$apk")"
+              if unzip -t "$apk" >/dev/null 2>&1; then ZIPOK=OK; else ZIPOK=FAIL; OVERALL=FAIL; fi
+              SO_COUNT="$(unzip -l "$apk" | grep -c 'lib/.*\.so$' || true)"
+              SIZESO="$ZIPOK: size=${SZ}B so=${SO_COUNT}个"
+              echo "APK-CHECK: ${apk##*/} ${BADGE}; ${SIGN}; ${SIZESO}" | tee -a "$REPORT"
+            done
+            echo "APK-CHECK: ${OVERALL}（badging=见上; sign=见上; size/so=见上）" | tee -a "$REPORT"
+          fi
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK audit report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-check-report
+          path: apk-check-report.txt
+          if-no-files-found: warn
 
       # D24 / F-05 包体预算实测：列产物 APK 字节数对照 25MiB 预算。当前内置资源未转按需下载，
       # release/debug 均超预算；本步只把实测字节数写入 step summary（continue-on-error 不阻断
@@ -241,8 +328,8 @@ jobs:
             python3 data_scripts/check-apk-budget.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
           done
 
-      # g85 出包后体积闸（真出数）：build-apks 复合 action 已上传 legado-debug-apk /
-      # legado-release-apk 之后，把本轮全部产物 APK 一次性交 check-apk-budget.py 判字节数；
+      # g85 出包后体积闸（真出数）：shard 双变体上传步（legado-debug-apk / legado-release-apk）
+      # 之后，把本轮全部产物 APK 一次性交 check-apk-budget.py 判字节数；
       # 完整输出写入 step summary 并落 artifact apk-budget-report。本步 continue-on-error
       # 不阻断出包链（当前 release/debug 均超 25 MiB，构成见 docs/实现-APK体积接线与构成-2026-11-30.md §四）；
       # 切阻断条件与改法见 docs/实现-APK闸真出数-2026-11-30.md。
