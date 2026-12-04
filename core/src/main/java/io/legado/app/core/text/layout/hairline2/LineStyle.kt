@@ -24,43 +24,45 @@ data class LineStyle(
     val dashPx: Float,
     val gapPx: Float,
     val spacingPx: Float,
-)
+) {
 
-object LineStyle {
+    companion object {
 
-    /**
-     * 按原始型名解析线型；可识别名大小写不敏感，其余一律 unknown → 实线 assumed。
-     *
-     * @param widthPx 单线宽（px）：双线间距下限按它推，间距不够两条线会挤成一条粗线。
-     */
-    fun resolve(
-        raw: String,
-        dashPx: Float,
-        gapPx: Float,
-        widthPx: Float,
-        spacingPx: Float,
-    ): LineStyle = when (raw.trim().lowercase()) {
-        "solid" -> solid()
-        "dashed" -> dashed(dashPx, gapPx)
-        "double" -> double(widthPx, spacingPx)
-        else -> LineStyle(LineStyleKind.SOLID, assumed = true, 0F, 0F, 0F)
-    }
+        /**
+         * 按原始型名解析线型；可识别名大小写不敏感，其余一律 unknown → 实线 assumed。
+         *
+         * @param widthPx 单线宽（px）：双线间距下限按它推，间距不够两条线会挤成一条粗线。
+         */
+        fun resolve(
+            raw: String,
+            dashPx: Float,
+            gapPx: Float,
+            widthPx: Float,
+            spacingPx: Float,
+        ): LineStyle = when (raw.trim().lowercase()) {
+            "solid" -> solid()
+            "dashed" -> dashed(dashPx, gapPx)
+            "double" -> double(widthPx, spacingPx)
+            else -> LineStyle(LineStyleKind.SOLID, assumed = true, 0F, 0F, 0F)
+        }
 
-    private fun solid() = LineStyle(LineStyleKind.SOLID, assumed = false, 0F, 0F, 0F)
+        private fun solid() = LineStyle(LineStyleKind.SOLID, assumed = false, 0F, 0F, 0F)
 
-    private fun dashed(dashPx: Float, gapPx: Float): LineStyle {
-        // 画段短于最小可见长会被抹成点，故抬到下限；缝宽同口径兜底：缝太窄会被抗锯齿填没，
-        // 虚线看着像实线。
-        val dash = max(StrokeScale.MIN_VISIBLE_PX, dashPx)
-        val gap = max(StrokeScale.MIN_VISIBLE_PX, gapPx)
-        return LineStyle(LineStyleKind.DASHED, assumed = false, dash, gap, 0F)
-    }
+        private fun dashed(dashPx: Float, gapPx: Float): LineStyle {
+            // 画段短于最小可见长会被抹成点，故抬到下限；缝宽同口径兜底：缝太窄会被抗锯齿填没，
+            // 虚线看着像实线。
+            val dash = max(StrokeScale.MIN_VISIBLE_PX, dashPx)
+            val gap = max(StrokeScale.MIN_VISIBLE_PX, gapPx)
+            return LineStyle(LineStyleKind.DASHED, assumed = false, dash, gap, 0F)
+        }
 
-    private fun double(widthPx: Float, spacingPx: Float): LineStyle {
-        // 双线中心间距至少为两倍线宽：两条线各占一份宽，中间再留一份白，才读得出是两条；
-        // 下限同时不低于最小可见长，避免窄屏上间距被压没。
-        val floorSpacing = max(StrokeScale.MIN_VISIBLE_PX, widthPx * 2F)
-        val spacing = max(floorSpacing, spacingPx)
-        return LineStyle(LineStyleKind.DOUBLE, assumed = false, 0F, 0F, spacing)
+        private fun double(widthPx: Float, spacingPx: Float): LineStyle {
+            // 双线中心间距至少为两倍线宽：两条线各占一份宽，中间再留一份白，才读得出是两条；
+            // 下限同时不低于最小可见长，避免窄屏上间距被压没。
+            val floorSpacing = max(StrokeScale.MIN_VISIBLE_PX, widthPx * 2F)
+            val spacing = max(floorSpacing, spacingPx)
+            return LineStyle(LineStyleKind.DOUBLE, assumed = false, 0F, 0F, spacing)
+        }
     }
 }
+

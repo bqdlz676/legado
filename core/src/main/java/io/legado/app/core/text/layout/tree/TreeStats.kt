@@ -19,24 +19,26 @@ data class TreeStats(
     val foldedCount: Int,
     val partialCount: Int,
     val foldedCellCount: Int,
-)
+) {
 
-object TreeStats {
+    companion object {
 
-    /** 汇总扁平表、压缩方案与展开映射；空树全零，不抛空指针。 */
-    fun summarize(entries: List<FlatEntry>, plan: CompressResult, expand: ExpandMap): TreeStats {
-        if (entries.isEmpty()) {
-            return TreeStats(0, emptyMap(), 0, 0, 0, 0, 0)
+        /** 汇总扁平表、压缩方案与展开映射；空树全零，不抛空指针。 */
+        fun summarize(entries: List<FlatEntry>, plan: CompressResult, expand: ExpandMap): TreeStats {
+            if (entries.isEmpty()) {
+                return TreeStats(0, emptyMap(), 0, 0, 0, 0, 0)
+            }
+            val byLevel = entries.groupingBy { it.path.last() }.eachCount()
+            return TreeStats(
+                nodeCount = entries.size,
+                byLevel = byLevel,
+                clampedCount = entries.count { it.clamped },
+                denseCount = if (plan.dense) 1 else 0,
+                foldedCount = plan.foldedCount,
+                partialCount = expand.partialCount,
+                foldedCellCount = expand.foldedCellCount,
+            )
         }
-        val byLevel = entries.groupingBy { it.path.last() }.eachCount()
-        return TreeStats(
-            nodeCount = entries.size,
-            byLevel = byLevel,
-            clampedCount = entries.count { it.clamped },
-            denseCount = if (plan.dense) 1 else 0,
-            foldedCount = plan.foldedCount,
-            partialCount = expand.partialCount,
-            foldedCellCount = expand.foldedCellCount,
-        )
     }
 }
+

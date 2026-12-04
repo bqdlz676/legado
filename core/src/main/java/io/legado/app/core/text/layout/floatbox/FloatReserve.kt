@@ -22,44 +22,46 @@ data class FloatReserve(
     val topReserve: List<ReserveRow>,
     val bottomReserve: List<ReserveRow>,
     val keepWithNext: Boolean,
-)
+) {
 
-object FloatReserve {
+    companion object {
 
-    /**
-     * 为已落版图声明分页预留。
-     *
-     * @param placed 落版结果；未落版返空预留，[FloatReserve.keepWithNext] 置 false。
-     * @param lines 候选行，按序号回查相邻行 y；越界序号（页首 / 页尾外）跳过不补造。
-     * @param keepTop 图前须同页绑定的行数。
-     * @param keepBottom 图后须同页绑定的行数。
-     */
-    fun declare(
-        placed: FloatResult,
-        lines: List<CandidateLine>,
-        keepTop: Int = 1,
-        keepBottom: Int = 1,
-    ): FloatReserve {
-        val rect = placed.rect
-        val anchor = placed.rowOrdinal
-        if (rect == null || anchor == null) {
-            return FloatReserve(emptyList(), emptyList(), keepWithNext = false)
+        /**
+         * 为已落版图声明分页预留。
+         *
+         * @param placed 落版结果；未落版返空预留，[FloatReserve.keepWithNext] 置 false。
+         * @param lines 候选行，按序号回查相邻行 y；越界序号（页首 / 页尾外）跳过不补造。
+         * @param keepTop 图前须同页绑定的行数。
+         * @param keepBottom 图后须同页绑定的行数。
+         */
+        fun declare(
+            placed: FloatResult,
+            lines: List<CandidateLine>,
+            keepTop: Int = 1,
+            keepBottom: Int = 1,
+        ): FloatReserve {
+            val rect = placed.rect
+            val anchor = placed.rowOrdinal
+            if (rect == null || anchor == null) {
+                return FloatReserve(emptyList(), emptyList(), keepWithNext = false)
+            }
+            val byOrdinal = lines.associateBy { it.ordinal }
+
+            val top = mutableListOf<ReserveRow>()
+            for (back in 1..keepTop.coerceAtLeast(0)) {
+                val line = byOrdinal[anchor - back] ?: continue
+                top.add(ReserveRow(line.ordinal, line.y, rect.x, rect.right))
+            }
+
+            val bottom = mutableListOf<ReserveRow>()
+            val lastRow = anchor + placed.consumedRows - 1
+            for (fwd in 1..keepBottom.coerceAtLeast(0)) {
+                val line = byOrdinal[lastRow + fwd] ?: continue
+                bottom.add(ReserveRow(line.ordinal, line.y, rect.x, rect.right))
+            }
+
+            return FloatReserve(top, bottom, keepWithNext = true)
         }
-        val byOrdinal = lines.associateBy { it.ordinal }
-
-        val top = mutableListOf<ReserveRow>()
-        for (back in 1..keepTop.coerceAtLeast(0)) {
-            val line = byOrdinal[anchor - back] ?: continue
-            top.add(ReserveRow(line.ordinal, line.y, rect.x, rect.right))
-        }
-
-        val bottom = mutableListOf<ReserveRow>()
-        val lastRow = anchor + placed.consumedRows - 1
-        for (fwd in 1..keepBottom.coerceAtLeast(0)) {
-            val line = byOrdinal[lastRow + fwd] ?: continue
-            bottom.add(ReserveRow(line.ordinal, line.y, rect.x, rect.right))
-        }
-
-        return FloatReserve(top, bottom, keepWithNext = true)
     }
 }
+

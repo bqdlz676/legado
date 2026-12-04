@@ -16,29 +16,30 @@ data class JustifyStats(
     /** 拉伸占比：拉伸行 / 总行数；纯看板派生量，不参与对齐裁决。 */
     val stretchRatio: Float
         get() = if (lineCount == 0) 0f else stretchedLineCount.toFloat() / lineCount
-}
 
-object JustifyStats {
+    companion object {
 
-    /** 汇总一组行结果；空列表给全零统计，不抛空指针。 */
-    fun summarize(results: List<JustifyResult>): JustifyStats {
-        val total = results.size
-        var stretched = 0
-        var overflow = 0
-        var totalStretch = 0f
-        for (result in results) {
-            if (result.stretched) {
-                stretched += 1
-                totalStretch += result.stretchAmount
+        /** 汇总一组行结果；空列表给全零统计，不抛空指针。 */
+        fun summarize(results: List<JustifyResult>): JustifyStats {
+            val total = results.size
+            var stretched = 0
+            var overflow = 0
+            var totalStretch = 0f
+            for (result in results) {
+                if (result.stretched) {
+                    stretched += 1
+                    totalStretch += result.stretchAmount
+                }
+                if (result.overflow) overflow += 1
             }
-            if (result.overflow) overflow += 1
+            val average = if (stretched == 0) 0f else totalStretch / stretched
+            return JustifyStats(
+                lineCount = total,
+                stretchedLineCount = stretched,
+                overflowLineCount = overflow,
+                averageStretch = average,
+            )
         }
-        val average = if (stretched == 0) 0f else totalStretch / stretched
-        return JustifyStats(
-            lineCount = total,
-            stretchedLineCount = stretched,
-            overflowLineCount = overflow,
-            averageStretch = average,
-        )
     }
 }
+

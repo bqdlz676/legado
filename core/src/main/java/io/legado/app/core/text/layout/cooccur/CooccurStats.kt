@@ -30,60 +30,62 @@ data class CooccurStats(
     val pairCount: Int,
     val crossChapterPairCount: Int,
     val topPairs: List<BookPairSummary>,
-)
+) {
 
-/**
- * 统计汇总：与索引、强度读数同源，不在统计层另立配对口径。
- */
-object CooccurStats {
+    companion object {
+        /**
+         * 统计汇总：与索引、强度读数同源，不在统计层另立配对口径。
+         */
 
-    /**
-     * 从提及清单直接汇总；空输入返回全零快照、空前三，不抛异常。
-     */
-    fun summarize(
-        mentions: List<MentionSpan>,
-        strength: Strength = Strength(),
-    ): CooccurStats {
-        if (mentions.isEmpty()) {
-            return CooccurStats(0, 0, 0, 0, emptyList())
-        }
-        val index = CooccurIndex(mentions)
-        val bookPairCount = index.allPairs().map { it.entityA to it.entityB }.distinct().size
-
-        val chapterStrength = strength.summarize(mentions)
-        val merged = mutableMapOf<Pair<String, String>, BookPairSummary>()
-        for (cs in chapterStrength) {
-            val key = cs.entityA to cs.entityB
-            val prev = merged[key]
-            merged[key] = if (prev == null) {
-                BookPairSummary(
-                    entityA = cs.entityA,
-                    entityB = cs.entityB,
-                    chapterCount = 1,
-                    count = cs.count,
-                    strength = cs.strength,
-                )
-            } else {
-                prev.copy(
-                    chapterCount = prev.chapterCount + 1,
-                    count = prev.count + cs.count,
-                    strength = prev.strength + cs.strength,
-                )
+        /**
+         * 从提及清单直接汇总；空输入返回全零快照、空前三，不抛异常。
+         */
+        fun summarize(
+            mentions: List<MentionSpan>,
+            strength: Strength = Strength(),
+        ): CooccurStats {
+            if (mentions.isEmpty()) {
+                return CooccurStats(0, 0, 0, 0, emptyList())
             }
-        }
-        val crossChapter = merged.values.count { it.chapterCount >= 2 }
-        val top = merged.values.sortedWith(
-            compareByDescending<BookPairSummary> { it.strength }
-                .thenBy { it.entityA }
-                .thenBy { it.entityB },
-        ).take(3)
+            val index = CooccurIndex(mentions)
+            val bookPairCount = index.allPairs().map { it.entityA to it.entityB }.distinct().size
 
-        return CooccurStats(
-            mentionCount = mentions.size,
-            entityCount = index.entityIds().size,
-            pairCount = bookPairCount,
-            crossChapterPairCount = crossChapter,
-            topPairs = top,
-        )
+            val chapterStrength = strength.summarize(mentions)
+            val merged = mutableMapOf<Pair<String, String>, BookPairSummary>()
+            for (cs in chapterStrength) {
+                val key = cs.entityA to cs.entityB
+                val prev = merged[key]
+                merged[key] = if (prev == null) {
+                    BookPairSummary(
+                        entityA = cs.entityA,
+                        entityB = cs.entityB,
+                        chapterCount = 1,
+                        count = cs.count,
+                        strength = cs.strength,
+                    )
+                } else {
+                    prev.copy(
+                        chapterCount = prev.chapterCount + 1,
+                        count = prev.count + cs.count,
+                        strength = prev.strength + cs.strength,
+                    )
+                }
+            }
+            val crossChapter = merged.values.count { it.chapterCount >= 2 }
+            val top = merged.values.sortedWith(
+                compareByDescending<BookPairSummary> { it.strength }
+                    .thenBy { it.entityA }
+                    .thenBy { it.entityB },
+            ).take(3)
+
+            return CooccurStats(
+                mentionCount = mentions.size,
+                entityCount = index.entityIds().size,
+                pairCount = bookPairCount,
+                crossChapterPairCount = crossChapter,
+                topPairs = top,
+            )
+        }
     }
 }
+
