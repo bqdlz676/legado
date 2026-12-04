@@ -35,3 +35,7 @@ artifacts/
 
 # 未解总视图（由 collect-unresolved.py --apply 生成，可再生产；337660 条 81.6 MB，入库会让每次对账产生巨型 diff 并撑爆 APK assets）
 app/src/main/assets/_unresolved/_summary.tsv
+
+# scratch/ 是代理的临时备份与中间件，不进仓：64MB 级 .before.tsv 已两次撞 GitHub 50MB 上限，历史里也已囤 1.4G。
+# 为什么只忽略不入库：文件留在盘上供在飞子单继续读，仓只记产物。
+scratch/
