@@ -22,7 +22,8 @@ class PhoneticVariantIndexTest {
         nt-a-006	田赋考	粟	黄金一斤易粟一斛	异文	乙书	134	medium
     """.trimIndent()
 
-    private fun index(): NoteIndex = NoteIndex.build(listOf("nt-a.tsv")) { _ -> baseText.asSequence() }
+    private fun index(): NoteIndex =
+        NoteIndex.build(listOf("nt-a.tsv"), load = { _ -> baseText.asSequence() })
 
     /** ⑦ 音注反查同字多音分组：两读音归两个注家，反切体例识别正确。 */
     @Test
