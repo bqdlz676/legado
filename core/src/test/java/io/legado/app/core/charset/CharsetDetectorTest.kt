@@ -136,7 +136,7 @@ class CharsetDetectorTest {
         val gbkCandidate = verdict.candidates.firstOrNull { it.charset == "GBK" }
         assertTrue(gb18030 != null && gb18030!!.evidence == EvidenceCode.GB18030_RANGE_HIT)
         assertTrue(gbkCandidate != null && gbkCandidate!!.evidence == EvidenceCode.GBK_RANGE_HIT)
-        assertTrue(gb18030.confidence in 0.50f..0.90f)
+        assertTrue(gb18030!!.confidence in 0.50f..0.90f)
         assertEquals(DecodeAction.TRY_CANDIDATE, verdict.action)
         assertFalse(verdict.garbled)
         // 优先序：GB18030 在 GBK 之前，二者都在非法 UTF-8 之前。
