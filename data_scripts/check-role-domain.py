@@ -87,6 +87,16 @@ def check(sha: str, role: str, rules: list[tuple[str, str]]) -> tuple[list[str],
             foreign.setdefault(owner, p)
     for owner, sample in foreign.items():
         problems.append(f"{sha[:9]}: 越界（应归 {owner}）→ {sample}")
+
+    # D4 批量删除闸：一次删 >20 个文件且没有 `批量删除:` 尾注 → 判红。
+    # 立这条的原因见 docs/协作/事故九-索引损坏删库.md：索引损坏会把「整棵树都不见了」写进提交，
+    # 而且删掉的路径可能全在自己域内，域归属判不出来——但「这个形状」本身异常。
+    dels = [p for p in git("show", "--diff-filter=D", "--pretty=format:", "--name-only", sha).splitlines() if p.strip()]
+    if len(dels) > 20 and "批量删除:" not in msg:
+        problems.append(
+            f"{sha[:9]}: 批量删除 {len(dels)} 个文件（样例 {dels[0]}），未见 `批量删除:` 尾注"
+            + "——若是索引损坏，请重建索引后重做提交"
+        )
     return problems, infos
 
 

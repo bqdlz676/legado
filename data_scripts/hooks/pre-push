@@ -3,6 +3,8 @@
 # 启用一次：git config core.hooksPath data_scripts/hooks
 # 角色由环境变量 LINE_ROLE 指定（A|C|V），未设则跳过并提示。
 set -uo pipefail
+# 自动打拍：真干活就自动续心跳，不动就自然断（三条线的失联由这个信号判）
+python3 data_scripts/pulse.py beat --line "${LINE_ROLE:-C}" --note "hook:${0##*/}" >/dev/null 2>&1 || true
 if [ -z "${LINE_ROLE:-}" ]; then
   echo "pre-push: 未设 LINE_ROLE(A|C|V)，跳过域闸（请在 shell 里 export LINE_ROLE）" >&2
   exit 0

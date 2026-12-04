@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# 事故九之后新增：提交前拦「整树删除」。索引损坏时 git add -A 会把整棵树暂存为删除，
+# 而这个形状（一次删 >20 个文件）正常单不会有。域归属判不出来，形状能判。
+# 启用一次：git config core.hooksPath data_scripts/hooks
+# 真要批量删（如清废单），提交信息带 `批量删除: <理由>` 且跑 BYPASS_MASS_DELETE=1 git commit ...
+set -uo pipefail
+# 自动打拍：真干活就自动续心跳，不动就自然断（三条线的失联由这个信号判）
+python3 data_scripts/pulse.py beat --line "${LINE_ROLE:-C}" --note "hook:${0##*/}" >/dev/null 2>&1 || true
+dele=$(git diff --cached --diff-filter=D --name-only | wc -l | tr -d ' ')
+staged=$(git diff --cached --name-only | wc -l | tr -d ' ')
+if [ "$dele" -gt 20 ]; then
+  if [ "${BYPASS_MASS_DELETE:-0}" = "1" ]; then
+    echo "pre-commit: 批量删除 $dele / 暂存 $staged —— 已按 BYPASS_MASS_DELETE=1 放行（备注须写进提交信息）" >&2
+    exit 0
+  fi
+  echo "pre-commit: FAIL 暂存 $staged 个文件中删除 $dele 个，疑似索引损坏。" >&2
+  echo "           先 git status 核对；确属清理请写「批量删除: 理由」并 BYPASS_MASS_DELETE=1 重提。" >&2
+  exit 1
+fi
+exit 0
