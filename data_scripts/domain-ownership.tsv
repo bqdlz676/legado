@@ -84,3 +84,8 @@ V	core/src/main/java/io/legado/app/core/cover/	散件修红（V 独占，P-VALID
 V	core/src/main/java/io/legado/app/core/globe/	散件修红（V 独占，P-VALID）
 V	core/src/main/java/io/legado/app/core/link/	散件修红（V 独占，P-VALID）
 V	core/src/main/java/io/legado/app/core/settings/	散件修红（V 独占，P-VALID）
+V	core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	域闸等长平手修（逐文件，最长前缀胜）
+V	core/src/main/java/io/legado/app/core/compute/SearchRankFusion.kt	域闸等长平手修（逐文件，最长前缀胜）
+V	core/src/main/java/io/legado/app/core/stats/ReadingProgressArbiter.kt	域闸等长平手修（逐文件，最长前缀胜）
+V	core/src/main/java/io/legado/app/core/theme/ThemeTokenDerive.kt	域闸等长平手修（逐文件，最长前缀胜）
+V	core/src/main/java/io/legado/app/core/globe/TileCoordinateContract.kt	域闸等长平手修（逐文件，最长前缀胜）
