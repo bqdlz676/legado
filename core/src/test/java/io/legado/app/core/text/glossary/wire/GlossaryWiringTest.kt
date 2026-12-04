@@ -27,6 +27,8 @@ class GlossaryWiringTest {
         override fun exists(path: String): Boolean = files.containsKey(path)
 
         override fun bytes(path: String): Long = files[path]?.length?.toLong() ?: -1L
+
+        override fun list(prefix: String): List<String> = emptyList()
     }
 
     /** ⑥ 同入参两次 build：扫描命中清单一致（装配幂等，缓存未介入也不重建出分叉结果）。 */
@@ -70,6 +72,8 @@ class GlossaryWiringTest {
             }
 
             override fun bytes(path: String): Long = files[path]?.length?.toLong() ?: -1L
+
+            override fun list(prefix: String): List<String> = emptyList()
         }
 
         assertEquals(

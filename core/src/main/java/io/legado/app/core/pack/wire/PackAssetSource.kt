@@ -37,6 +37,8 @@ class PackAssetSource(
         return builtin.bytes(path)
     }
 
+    override fun list(prefix: String): List<String> = builtin.list(prefix)
+
     /** 取已装归属对应的正式目录成员路径；归属在盘上无文件时返 null，交内置回落。 */
     private fun ownedMember(path: String): String? {
         val ref = index.presentOwner(path) ?: return null

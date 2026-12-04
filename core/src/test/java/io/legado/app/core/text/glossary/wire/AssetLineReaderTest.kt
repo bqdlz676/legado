@@ -22,6 +22,8 @@ class AssetLineReaderTest {
         override fun exists(path: String): Boolean = files.containsKey(path)
 
         override fun bytes(path: String): Long = files[path]?.length?.toLong() ?: -1L
+
+        override fun list(prefix: String): List<String> = emptyList()
     }
 
     /** ① CRLF / LF / 单独 CR 混排：三种行尾都切成独立行，不留残留 terminator。 */

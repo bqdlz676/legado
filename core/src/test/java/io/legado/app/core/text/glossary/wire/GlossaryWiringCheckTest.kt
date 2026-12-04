@@ -27,6 +27,8 @@ class GlossaryWiringCheckTest {
         override fun exists(path: String): Boolean = files.containsKey(path)
 
         override fun bytes(path: String): Long = files[path]?.length?.toLong() ?: -1L
+
+        override fun list(prefix: String): List<String> = emptyList()
     }
 
     /** ③ 表头列数不足：该源被剔出 bundle，其余合格源照常装配出扫描结果。 */

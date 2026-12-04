@@ -64,4 +64,5 @@ private object AbsentAssetSource : AssetSource {
     override fun open(path: String) = null
     override fun exists(path: String) = false
     override fun bytes(path: String) = -1L
+    override fun list(prefix: String): List<String> = emptyList()
 }
