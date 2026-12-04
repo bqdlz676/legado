@@ -17,6 +17,10 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.card.CardSizeNegotiator
+import io.legado.app.core.card.CardSizeResult
+import io.legado.app.core.card.CardType
+import io.legado.app.help.ComposeViewportMetricsPort
 
 /**
  * 人物关系卡（切片-25「九、人物关系卡（力导向图节点弹出）」逐字落地）。
@@ -44,6 +48,27 @@ fun PersonPopCard(
     onDetailClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 视口度量走端口：与战役横卡同一快照来源；协商器不直读 Configuration，保证 core 可换测。
+    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
+
+    // 渲染前尺寸协商：类型键取规格第 9 类「人物关系卡」；本名 / 关系 / 引文映射三行槽位，国别封号为名称旁标注不入槽。
+    val negotiation = CardSizeNegotiator.negotiate(
+        rawTypeKey = CardType.RELATION_NODE.specKey,
+        title = name,
+        desc = relation,
+        source = quote,
+        availableWidthDp = metrics.availableWidthDp,
+    )
+    // 随内容口径：规格未给固定高，协商器上下限均不设界；落定高作行预算留痕，浮层高由内容列自然撑开。
+    val cardHeightDp = when (negotiation) {
+        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
+        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
+        is CardSizeResult.OverUpperBound -> negotiation.layout.finalHeightDp
+        is CardSizeResult.InvalidWidth,
+        is CardSizeResult.UnknownType,
+        is CardSizeResult.MissingTitle -> 0f
+    }
+
     // 200ms 淡入：规格「节点双击弹出 200ms 淡入」；只给 enter，退出沿用同一可见性反转路径，不另写 fadeOut。
     AnimatedVisibility(
         visible = visible,

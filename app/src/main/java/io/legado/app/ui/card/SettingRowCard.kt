@@ -33,6 +33,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import io.legado.app.core.card.CardSizeNegotiator
+import io.legado.app.core.card.CardSizeResult
+import io.legado.app.core.card.CardType
+import io.legado.app.help.ComposeViewportMetricsPort
 
 /**
  * 落文 · 设置行卡片（切片-25「十二、设置行卡片」逐字落地）。
@@ -46,6 +50,9 @@ import androidx.compose.ui.unit.dp
 
 /** 分组间隔 16dp：规格「分组间隔 16dp」；适用：组内末行与下一组之间的纵向留白，组内行靠细线分隔。 */
 private val groupGap: Dp = 16.dp
+
+/** 规格设置行卡固定高 48dp：协商器封闭异常态（超限 / 宽非法 / 未知类型 / 缺标题）的回退高；适用：设置列表单行。 */
+private const val SPEC_FIXED_HEIGHT_DP: Float = 48f
 
 /**
  * 单条设置行：左侧竖排标题，右侧当前值 + 开关 / 箭头二选一，底部可挂云灰细线。
@@ -68,6 +75,27 @@ fun SettingRowCard(
     onClick: (() -> Unit)? = null,
     showDivider: Boolean = true,
 ) {
+    // 视口度量走端口：与战役横卡同一快照来源；协商器不直读 Configuration，保证 core 可换测。
+    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
+
+    // 渲染前尺寸协商：类型键取规格第 12 类「设置行卡」；标题 / 当前值映射标题 / 描述槽位，本卡无出处行。
+    val negotiation = CardSizeNegotiator.negotiate(
+        rawTypeKey = CardType.SETTING_ROW.specKey,
+        title = title,
+        desc = value.orEmpty(),
+        source = "",
+        availableWidthDp = metrics.availableWidthDp,
+    )
+    // 落定高：容纳 / 抬限态取协商器给的 finalHeightDp；超限与三类封闭异常态回退规格固定高 48dp。
+    val cardHeightDp = when (negotiation) {
+        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
+        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
+        is CardSizeResult.OverUpperBound -> SPEC_FIXED_HEIGHT_DP
+        is CardSizeResult.InvalidWidth,
+        is CardSizeResult.UnknownType,
+        is CardSizeResult.MissingTitle -> SPEC_FIXED_HEIGHT_DP
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -79,8 +107,8 @@ fun SettingRowCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                // 48dp 行高：规格「每行 48dp」；适用：设置列表单行节奏，竖排标题 / 当前值 / 控件垂直居中。
-                .height(48.dp)
+                // 行高取协商落定高；协商异常态回退规格固定高 48dp（见上方 cardHeightDp 分支）。
+                .height(cardHeightDp.dp)
                 // 整行可点：仅导航行（onClick 非空）挂点击；开关行点击交给右侧 Toggle，避免双重触发。
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
             verticalAlignment = Alignment.CenterVertically,

@@ -23,6 +23,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.card.CardSizeNegotiator
+import io.legado.app.core.card.CardSizeResult
+import io.legado.app.core.card.CardType
+import io.legado.app.help.ComposeViewportMetricsPort
 
 /**
  * 落文 · 名物索引卡片（类别入口，切片-25「七、名物索引卡片」逐字落地）。
@@ -69,11 +73,32 @@ fun CategoryCard(
         visiblePreviews.joinToString(" · ")
     }
 
+    // 视口度量走端口：与战役横卡同一快照来源；协商器不直读 Configuration，保证 core 可换测。
+    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
+
+    // 渲染前尺寸协商：类型键取规格第 7 类「名物索引卡」；类别名 / 预览行 / 条目数映射三行槽位。
+    val negotiation = CardSizeNegotiator.negotiate(
+        rawTypeKey = CardType.OBJECT_INDEX_ENTRY.specKey,
+        title = name,
+        desc = previewLine,
+        source = "$safeCount 条目",
+        availableWidthDp = metrics.availableWidthDp,
+    )
+    // 落定高：容纳 / 抬限态取协商器给的 finalHeightDp；超限与三类封闭异常态回退规格固定高 72dp。
+    val cardHeightDp = when (negotiation) {
+        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
+        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
+        is CardSizeResult.OverUpperBound -> SPEC_FIXED_HEIGHT_DP
+        is CardSizeResult.InvalidWidth,
+        is CardSizeResult.UnknownType,
+        is CardSizeResult.MissingTitle -> SPEC_FIXED_HEIGHT_DP
+    }
+
     CardBase(
         state = state,
         modifier = modifier
-            // 高 72dp：规格名物索引卡固定高度；适用：类别入口列表统一行高。
-            .height(72.dp)
+            // 高取协商落定高；协商异常态回退规格固定高 72dp（见上方 cardHeightDp 分支）。
+            .height(cardHeightDp.dp)
             // 整卡可点：点击进类别列表；按压态阴影由基座五态映射，不在此另写 ripple。
             .clickable(onClick = onClick),
     ) {
@@ -151,6 +176,9 @@ fun CategoryCard(
         }
     }
 }
+
+/** 规格名物索引卡固定高 72dp：协商器封闭异常态（超限 / 宽非法 / 未知类型 / 缺标题）的回退高；适用：类别入口列表。 */
+private const val SPEC_FIXED_HEIGHT_DP: Float = 72f
 
 /**
  * 竖排文字：逐字自上而下堆叠成一列。

@@ -18,6 +18,10 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.card.CardSizeNegotiator
+import io.legado.app.core.card.CardSizeResult
+import io.legado.app.core.card.CardType
+import io.legado.app.help.ComposeViewportMetricsPort
 
 /**
  * 落文 · 名物条目卡片（详情列表行）（切片-25「八、名物条目卡片」逐字落地）。
@@ -51,6 +55,28 @@ fun EntityRowCard(
     state: CardState = CardState.Default,
     modifier: Modifier = Modifier,
 ) {
+    // 视口度量走端口：与战役横卡同一快照来源；协商器不直读 Configuration，保证 core 可换测。
+    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
+
+    // 渲染前尺寸协商：类型键取规格第 8 类「名物条目卡」；名称 / 描述 / 出处映射三行槽位，meta 为名称旁标注不入槽。
+    val negotiation = CardSizeNegotiator.negotiate(
+        rawTypeKey = CardType.OBJECT_ENTRY.specKey,
+        title = name,
+        desc = desc,
+        source = source,
+        availableWidthDp = metrics.availableWidthDp,
+    )
+    // 区间口径：规格高自适应 60-80dp，协商器下限 60 / 上限 80 与规格一致；落定高仅作行预算留痕，
+    // 修饰层仍守 heightIn 区间边界，不把区间卡锁成固定高。
+    val cardHeightDp = when (negotiation) {
+        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
+        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
+        is CardSizeResult.OverUpperBound -> negotiation.layout.finalHeightDp
+        is CardSizeResult.InvalidWidth,
+        is CardSizeResult.UnknownType,
+        is CardSizeResult.MissingTitle -> 0f
+    }
+
     CardBase(
         state = state,
         modifier = modifier

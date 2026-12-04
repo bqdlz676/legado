@@ -29,6 +29,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
+import io.legado.app.core.card.CardSizeNegotiator
+import io.legado.app.core.card.CardSizeResult
+import io.legado.app.core.card.CardType
+import io.legado.app.help.ComposeViewportMetricsPort
 
 /**
  * 发现页主题卡两类（切片-25 五「马克思/党史卡片」）。
@@ -150,6 +154,27 @@ fun TopicHeroCard(
     val conceptSlot = HeroSlot.from(concepts)
     val trackSlot = HeroSlot.from(tracks)
     val licenseSlot = HeroLicenseSlot.from(license)
+
+    // 视口度量走端口：与战役横卡同一快照来源；协商器不直读 Configuration，保证 core 可换测。
+    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
+
+    // 渲染前尺寸协商：类型键取规格第 5 类「马克思/党史卡」；标题 / 副标题映射标题 / 描述槽位，本卡无出处行。
+    val negotiation = CardSizeNegotiator.negotiate(
+        rawTypeKey = CardType.MARX_PARTY_HISTORY.specKey,
+        title = title,
+        desc = subtitle,
+        source = "",
+        availableWidthDp = metrics.availableWidthDp,
+    )
+    // 调用方传尺寸口径：规格未给宽高，协商器上下限均不设界；落定高作行预算留痕，卡面尺寸由宿主 modifier 约束。
+    val cardHeightDp = when (negotiation) {
+        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
+        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
+        is CardSizeResult.OverUpperBound -> negotiation.layout.finalHeightDp
+        is CardSizeResult.InvalidWidth,
+        is CardSizeResult.UnknownType,
+        is CardSizeResult.MissingTitle -> 0f
+    }
 
     CardBase(
         state = state,

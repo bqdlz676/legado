@@ -23,6 +23,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.card.CardSizeNegotiator
+import io.legado.app.core.card.CardSizeResult
+import io.legado.app.core.card.CardType
+import io.legado.app.help.ComposeViewportMetricsPort
 
 /**
  * 搜索结果卡（切片-25「六、搜索结果卡」逐字落地）。
@@ -85,12 +89,33 @@ fun SearchResultCard(
         data.progress.ifBlank { null },
     ).joinToString(" · ")
 
+    // 视口度量走端口：与战役横卡同一快照来源；协商器不直读 Configuration，保证 core 可换测。
+    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
+
+    // 渲染前尺寸协商：类型键取规格第 6 类「搜索结果卡」；书名 / 作者·年份 / 字数·进度映射三行槽位。
+    val negotiation = CardSizeNegotiator.negotiate(
+        rawTypeKey = CardType.SEARCH_RESULT.specKey,
+        title = data.title,
+        desc = authorYear,
+        source = wordProgress,
+        availableWidthDp = metrics.availableWidthDp,
+    )
+    // 落定高：容纳 / 抬限态取协商器给的 finalHeightDp；超限与三类封闭异常态回退规格固定高 56dp。
+    val cardHeightDp = when (negotiation) {
+        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
+        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
+        is CardSizeResult.OverUpperBound -> SPEC_FIXED_HEIGHT_DP
+        is CardSizeResult.InvalidWidth,
+        is CardSizeResult.UnknownType,
+        is CardSizeResult.MissingTitle -> SPEC_FIXED_HEIGHT_DP
+    }
+
     CardBase(
         state = state,
         modifier = modifier
-            // 高 56dp：规格固定行高；适用：搜索结果列表等高通栏行，不随文案撑高。
+            // 高取协商落定高；协商异常态回退规格固定高 56dp（见上方 cardHeightDp 分支）。
             .fillMaxWidth()
-            .height(56.dp)
+            .height(cardHeightDp.dp)
             .clickable(onClick = onClick),
     ) {
         Row(
@@ -161,6 +186,9 @@ fun SearchResultCard(
         }
     }
 }
+
+/** 规格搜索结果卡固定高 56dp：协商器封闭异常态（超限 / 宽非法 / 未知类型 / 缺标题）的回退高；适用：搜索结果通栏行。 */
+private const val SPEC_FIXED_HEIGHT_DP: Float = 56f
 
 /**
  * 在线源小标签：暖金 1dp 描边、圆角 4dp，文字暖金 8sp。
