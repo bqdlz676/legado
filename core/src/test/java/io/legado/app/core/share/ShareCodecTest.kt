@@ -102,8 +102,8 @@ class ShareCodecTest {
         val flipped = good.substring(0, good.length - 1) + if (last == 'a') 'b' else 'a'
 
         val decoded = ShareCodec.decode(flipped)
-        assertTrue(decoded is DecodeOutcome.ChecksumMismatch)
-        decoded as DecodeOutcome.ChecksumMismatch
+        assertTrue(decoded is DecodeOutcome.Failure.ChecksumMismatch)
+        decoded as DecodeOutcome.Failure.ChecksumMismatch
         assertTrue(decoded.reason.contains("校验失败"))
     }
 
@@ -111,8 +111,8 @@ class ShareCodecTest {
     @Test
     fun decode_emptyInput() {
         val decoded = ShareCodec.decode("")
-        assertTrue(decoded is DecodeOutcome.EmptyInput)
-        decoded as DecodeOutcome.EmptyInput
+        assertTrue(decoded is DecodeOutcome.Failure.EmptyInput)
+        decoded as DecodeOutcome.Failure.EmptyInput
         assertTrue(decoded.reason.contains("空"))
     }
 
@@ -122,10 +122,10 @@ class ShareCodecTest {
         val good = token(bookId, chapterIndex, charOffset, ShareCodec.CURRENT_VERSION)
 
         val plus = ShareCodec.decode(good + "+")
-        assertTrue(plus is DecodeOutcome.InvalidChar)
+        assertTrue(plus is DecodeOutcome.Failure.InvalidChar)
 
         val equals = ShareCodec.decode(good + "=")
-        assertTrue(equals is DecodeOutcome.InvalidChar)
+        assertTrue(equals is DecodeOutcome.Failure.InvalidChar)
     }
 
     /** 字段缺失：只拼前三条记录，第四条读不满。截断载荷会让它红。 */
@@ -133,8 +133,8 @@ class ShareCodecTest {
     fun decode_missingField() {
         val records = normalRecords().take(3)
         val decoded = ShareCodec.decode(rawToken(records))
-        assertTrue(decoded is DecodeOutcome.MissingField)
-        decoded as DecodeOutcome.MissingField
+        assertTrue(decoded is DecodeOutcome.Failure.MissingField)
+        decoded as DecodeOutcome.Failure.MissingField
         assertTrue(decoded.reason.contains("缺失"))
     }
 
@@ -143,8 +143,8 @@ class ShareCodecTest {
     fun decode_extraField() {
         val records = normalRecords() + listOf(digits("X"))
         val decoded = ShareCodec.decode(rawToken(records))
-        assertTrue(decoded is DecodeOutcome.ExtraField)
-        decoded as DecodeOutcome.ExtraField
+        assertTrue(decoded is DecodeOutcome.Failure.ExtraField)
+        decoded as DecodeOutcome.Failure.ExtraField
         assertTrue(decoded.reason.contains("多余"))
     }
 
@@ -169,8 +169,8 @@ class ShareCodecTest {
             digits(ShareCodec.CURRENT_VERSION.toString()),
         )
         val decoded = ShareCodec.decode(rawToken(records))
-        assertTrue(decoded is DecodeOutcome.BookIdTooLong)
-        decoded as DecodeOutcome.BookIdTooLong
+        assertTrue(decoded is DecodeOutcome.Failure.BookIdTooLong)
+        decoded as DecodeOutcome.Failure.BookIdTooLong
         assertTrue(decoded.reason.contains("超过上限"))
     }
 
@@ -182,8 +182,8 @@ class ShareCodecTest {
         assertTrue(padded.length > ShareCodec.MAX_TOKEN_LENGTH)
 
         val decoded = ShareCodec.decode(padded)
-        assertTrue(decoded is DecodeOutcome.TokenTooLong)
-        decoded as DecodeOutcome.TokenTooLong
+        assertTrue(decoded is DecodeOutcome.Failure.TokenTooLong)
+        decoded as DecodeOutcome.Failure.TokenTooLong
         assertTrue(decoded.reason.contains("超过上限"))
     }
 
@@ -212,8 +212,8 @@ class ShareCodecTest {
     @Test
     fun decode_versionTooNew() {
         val decoded = ShareCodec.decode(token(bookId, 2, 9, version = 99))
-        assertTrue(decoded is DecodeOutcome.VersionTooNew)
-        decoded as DecodeOutcome.VersionTooNew
+        assertTrue(decoded is DecodeOutcome.Failure.VersionTooNew)
+        decoded as DecodeOutcome.Failure.VersionTooNew
         assertTrue(decoded.reason.contains("版本过新"))
     }
 
@@ -247,8 +247,8 @@ class ShareCodecTest {
             digits(ShareCodec.CURRENT_VERSION.toString()),
         )
         val decoded = ShareCodec.decode(rawToken(records))
-        assertTrue(decoded is DecodeOutcome.InvalidField)
-        decoded as DecodeOutcome.InvalidField
+        assertTrue(decoded is DecodeOutcome.Failure.InvalidField)
+        decoded as DecodeOutcome.Failure.InvalidField
         assertTrue(decoded.reason.contains("章序号"))
     }
 
@@ -262,8 +262,8 @@ class ShareCodecTest {
             digits(ShareCodec.CURRENT_VERSION.toString()),
         )
         val decoded = ShareCodec.decode(rawToken(records))
-        assertTrue(decoded is DecodeOutcome.InvalidField)
-        decoded as DecodeOutcome.InvalidField
+        assertTrue(decoded is DecodeOutcome.Failure.InvalidField)
+        decoded as DecodeOutcome.Failure.InvalidField
         assertTrue(decoded.reason.contains("字符偏移"))
     }
 

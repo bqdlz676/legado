@@ -27,7 +27,6 @@ import io.legado.app.core.zip.ArchiveImportSelector
 import io.legado.app.core.zip.ArchiveImportSelector.ArchiveEntry
 import io.legado.app.core.zip.ArchiveImportSelector.SelectedBook
 import io.legado.app.core.zip.ArchiveImportSelector.SelectResult
-import io.legado.app.core.export.ExportPlanner.ExportPlanResult
 
 /**
  * 〔wire 内核流水线〕把已入库的纯 JVM 内核串成两条可端到端跑夹具的纯函数流水线：

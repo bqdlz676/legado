@@ -356,22 +356,12 @@ object AnomalyDirector {
     /** 时长求解：入参覆盖则按档位三段比例等比缩放，末段对齐总时长；否则取档位剖面。 */
     private fun resolveTiming(profile: TierProfile, overrideMs: Long?): Timing {
         if (overrideMs == null) {
-            return Timing(
-                totalMs = profile.totalMs,
-                openingMs = profile.openingMs,
-                climaxMs = profile.climaxMs,
-                closingMs = profile.climaxMs + (profile.totalMs - profile.climaxMs) / 2,
-            )
+            return Timing(profile.totalMs, profile.openingMs, profile.climaxMs)
         }
         val scale = overrideMs.toDouble() / profile.totalMs.toDouble()
         val opening = (profile.openingMs * scale).toLong().coerceAtLeast(1L)
         val climax = (profile.climaxMs * scale).toLong().coerceAtLeast(opening + 1L)
-        return Timing(
-            totalMs = overrideMs,
-            openingMs = opening,
-            climaxMs = climax,
-            closingMs = climax + (overrideMs - climax) / 2,
-        )
+        return Timing(overrideMs, opening, climax)
     }
 
     /** 降档结果：裁层后的粒子开关、极盛 magLimit 与留痕清单。 */

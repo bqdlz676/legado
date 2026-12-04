@@ -21,7 +21,7 @@ class GlowSweepContractTest {
         trigger: GlowSweepContract.TriggerType? = GlowSweepContract.TriggerType.CLICK,
         easing: GlowSweepContract.Easing? = GlowSweepContract.Easing.LINEAR,
         direction: GlowSweepContract.SweepDirection? = GlowSweepContract.SweepDirection.LEFT_TO_RIGHT,
-        tier: FrostedGlassContract.CapabilityTier? = FrostedGlassContract.CapabilityTier.HIGH,
+        tier: GlowSweepContract.CapabilityTier? = GlowSweepContract.CapabilityTier.HIGH,
         durationMs: Double = 600.0,
         t: Double = 0.0,
         lastTriggerAtMs: Double? = null,
@@ -173,7 +173,7 @@ class GlowSweepContractTest {
     fun `low tier degrades sweep off but keeps breathing glow`() {
         // 低端降级：扫光带位置 / 宽度归零，只留呼吸式辉光；显式标 degraded，不删辉光。
         val sampled = requireSampled(
-            sample(tier = FrostedGlassContract.CapabilityTier.LOW, t = 400.0),
+            sample(tier = GlowSweepContract.CapabilityTier.LOW, t = 400.0),
         )
         assertTrue("低档必须标 degraded", sampled.degraded)
         assertEquals("低档扫光带位置归零", 0.0, sampled.frame.bandPosition, 1e-9)

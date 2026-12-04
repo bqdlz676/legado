@@ -70,7 +70,7 @@ class RelativityLabCurve(points: List<LabPoint>) {
         }
         var left = lo
         var right = hi
-        repeat(bisectIterations) {
+        repeat(BISECT_ITERATIONS) {
             val mid = (left + right) / 2.0
             if (quadraticAt(triad, mid) * quadraticAt(triad, left) <= 0.0) {
                 right = mid

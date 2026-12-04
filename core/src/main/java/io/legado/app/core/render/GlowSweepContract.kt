@@ -4,8 +4,6 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
-import io.legado.app.core.render.GlowSweepContract.SweepDirection
-import io.legado.app.core.render.GlowSweepContract.TriggerType
 
 /**
  * 暖金扫光与呼吸辉光时序内核契约（功能侧冻结项，规则收口在 core，纯 JVM 无绘制）。
@@ -223,9 +221,9 @@ interface GlowSweepContract {
             width: Double,
             height: Double,
             trigger: TriggerType?,
-            easing: GlowSweepContract.Easing?,
+            easing: Easing?,
             direction: SweepDirection?,
-            tier: FrostedGlassContract.CapabilityTier?,
+            tier: CapabilityTier?,
             durationMs: Double,
             t: Double,
             lastTriggerAtMs: Double?,
@@ -288,7 +286,7 @@ interface GlowSweepContract {
             val axisLength = axisLength(width, height, direction)
             val rawProgress = (t / durationMs).coerceIn(0.0, 1.0)
             val progress = applyEasing(easing, rawProgress)
-            val degraded = tier == FrostedGlassContract.CapabilityTier.LOW
+            val degraded = tier == CapabilityTier.LOW
 
             val bandPosition: Double
             val bandWidthRatio: Double
@@ -339,11 +337,11 @@ interface GlowSweepContract {
          */
         private fun glowStrength(
             trigger: TriggerType,
-            tier: FrostedGlassContract.CapabilityTier,
+            tier: CapabilityTier,
             rawProgress: Double,
             t: Double,
         ): Double {
-            if (tier == FrostedGlassContract.CapabilityTier.LOW || trigger == TriggerType.BREATHE) {
+            if (tier == CapabilityTier.LOW || trigger == TriggerType.BREATHE) {
                 val phase = (2.0 * PI * t / BREATHE_PERIOD_MS) % (2.0 * PI)
                 return BREATHE_GLOW_BASE + BREATHE_GLOW_AMPLITUDE * (1.0 - cos(phase)) / 2.0
             }
@@ -351,10 +349,10 @@ interface GlowSweepContract {
         }
 
         /** 档位 → 辉光半径；低档 / 中档 / 高档收窄口径集中一处。 */
-        private fun radiusForTier(tier: FrostedGlassContract.CapabilityTier): Double = when (tier) {
-            FrostedGlassContract.CapabilityTier.LOW -> LOW_GLOW_RADIUS_DP
-            FrostedGlassContract.CapabilityTier.MEDIUM -> MEDIUM_GLOW_RADIUS_DP
-            FrostedGlassContract.CapabilityTier.HIGH -> HIGH_GLOW_RADIUS_DP
+        private fun radiusForTier(tier: CapabilityTier): Double = when (tier) {
+            CapabilityTier.LOW -> LOW_GLOW_RADIUS_DP
+            CapabilityTier.MEDIUM -> MEDIUM_GLOW_RADIUS_DP
+            CapabilityTier.HIGH -> HIGH_GLOW_RADIUS_DP
         }
     }
 }

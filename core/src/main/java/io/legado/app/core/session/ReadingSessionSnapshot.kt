@@ -220,9 +220,8 @@ object ReadingSessionSnapshot {
         }
 
         val split = splitTokens(raw)
-        val parts = when (split) {
-            is SplitResult.Invalid -> return DecodeOutcome.EscapingInvalid(split.reason)
-            is SplitResult.Ok -> split.parts
+        if (split is SplitResult.Invalid) {
+            return DecodeOutcome.EscapingInvalid(split.reason)
         }
         val parts = (split as SplitResult.Ok).parts
         if (parts.isEmpty()) {
