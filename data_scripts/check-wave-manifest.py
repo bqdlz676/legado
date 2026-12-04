@@ -9,17 +9,20 @@
     python3 data_scripts/check-wave-manifest.py --all            # 校验全部 wave/* 与 gate/*
 退出码：0 全过；1 有缺项；2 参数/对象错误。
 
-四项字段（写在 tag message 里，一行一项，大小写与冒号固定）：
+六项字段（写在 tag message 里，一行一项，大小写与冒号固定）。前四项验闸线要，
+后两项验收线要；缺任一项下游都不许消费：
     head:        40 位 commit sha
-    compile_e:   整数（该 tag 上主源编译错条数）
+    branch:      打 tag 的分支名（不许写 SHA、不许写 HEAD）
+    compile_e:   整数（该 tag 上主源编译错条数）；可写成 `62 / 21 文件`
     tests_exec:  整数（该 tag 上实际执行用例数；未跑写 0）
     state:       完 | 半      （这批是否写完；半 = 还有在研未补符号）
+    debt_rows:   本批新增质量债行区间与行数，如 `W309-W352 / 44`；无新增写 `无`
 """
 import re
 import subprocess
 import sys
 
-REQUIRED = ("head", "compile_e", "tests_exec", "state")
+REQUIRED = ("head", "branch", "compile_e", "tests_exec", "state", "debt_rows")
 HEAD_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -44,7 +47,10 @@ def check_one(tag: str) -> list[str]:
 
     fields: dict[str, str] = {}
     for line in raw.splitlines():
-        m = re.match(r"^(head|compile_e|tests_exec|state)\s*:\s*(.*)$", line.strip())
+        m = re.match(
+            r"^(head|branch|compile_e|tests_exec|state|debt_rows)\s*:\s*(.*)$",
+            line.strip(),
+        )
         if m:
             fields.setdefault(m.group(1), m.group(2).strip())
 
@@ -57,11 +63,18 @@ def check_one(tag: str) -> list[str]:
 
     if not HEAD_RE.match(fields["head"]):
         problems.append(f"{tag}: head 不是 40 位 sha（{fields['head']}）")
-    for key in ("compile_e", "tests_exec"):
-        if not fields[key].isdigit():
-            problems.append(f"{tag}: {key} 不是非负整数（{fields[key]}）")
+    if fields["branch"] in ("HEAD", "head") or HEAD_RE.match(fields["branch"]):
+        problems.append(f"{tag}: branch 必须写分支名，不许写 HEAD 或 sha（{fields['branch']}）")
+    # compile_e 允许 `62` 或 `62 / 21 文件`
+    first_tok = fields["compile_e"].split("/")[0].strip()
+    if not first_tok.isdigit():
+        problems.append(f"{tag}: compile_e 首段不是非负整数（{fields['compile_e']}）")
+    if not fields["tests_exec"].isdigit():
+        problems.append(f"{tag}: tests_exec 不是非负整数（{fields['tests_exec']}）")
     if fields["state"] not in ("完", "半"):
         problems.append(f"{tag}: state 只能是「完」或「半」（{fields['state']}）")
+    if fields["debt_rows"] != "无" and not re.search(r"\d", fields["debt_rows"]):
+        problems.append(f"{tag}: debt_rows 要写区间与行数（如 W309-W352 / 44），无新增写「无」（{fields['debt_rows']}）")
     return problems
 
 
@@ -85,7 +98,7 @@ def main(argv: list[str]) -> int:
         for p in all_problems:
             print(f"WAVE-MANIFEST: FAIL {p}")
         return 1
-    print(f"WAVE-MANIFEST: PASS（{len(tags)} 个标签四项齐备）")
+    print(f"WAVE-MANIFEST: PASS（{len(tags)} 个标签六项齐备）")
     return 0
 
 
