@@ -150,3 +150,33 @@
 - 压缩包 → 已有 `zipx2`（ZipEntry / MagicSignature）
 - 统计聚合 → 已有 `stat2` / `statx2`
 - 倒排索引 → 已有 `searchidx2`
+
+---
+
+## 附二 符号级占用（2026-12-04 二次清扫）
+
+目录名相近不算撞车，符号撞车才算。扫 126 个包的 `class/object/enum class/interface/sealed class` 声明名，按候选词根匹配：
+
+| 词根 | 已占用情况 | 结论 |
+|---|---|---|
+| rule / srcrule | `srcrule2/`：`ExprKind(CSS/XPATH/REGEX/INVALID)`、`PickMode(FIRST_NON_EMPTY/ALL)`、`RuleStats` | 任何「规则引擎/条件求值/表达式解析」包必撞，禁派 |
+| link | `Link` / `LinkResult` / `NodeLinker` 已存在 | 禁派 |
+| index | `lexindex/`：`LexIndex`、`InvertedIndex` | 禁派 |
+| relation | `Relation` / `RelationKind` / `RelationResult` / `SpanRelation(s)` | 禁派 |
+| book | `bookmark2/`：`BookEntry` / `BookField` / `BookGrouping` / `BookMeta` | 书域已厚，禁派 |
+| rate | `ratelimit2/`：`RateDecision` / `RateOutcome`；`migrate2/` | 禁派 |
+| voice | `voiceuse2/`：`VoiceParams` / `VoiceUseStats` | 禁派 |
+| stat | `stat2` + `statx2` 同根并列（主树唯一同根组） | 禁再加第三份 |
+| share / preset / health / badge / notify / observer / importer / data / sky / relativity / chronicle / bootstrap / campaign / caption / compute / globe / reading / recommend / render / sandbox / sheet / thumb / topic | 目录与符号命中均为 0 | 可派 |
+
+### 同根并列检测（目录名归一后）
+主树 126 包仅 `stat` 一组同根（`stat2`/`statx2`）。注意：**未提交包只存在于 wt-* 工作树，主树扫描看不见它们**——查重必须同时扫五个工作树（本次实证：`card2`/`note2` 只在 wt-w344，`backup2`/`pack2`/`sync2` 只在 wt-w347，主树 `ls` 均查不到）。
+
+### 本轮已判死并令删（7 个）
+- `card2`（撞 `cardx2`）、`note2`（撞 `notex2`）— wt-w344
+- `backup2`（撞 `bak2`）、`pack2`（撞 `packx2`）、`sync2`（撞 `syncx2`）— wt-w347
+- `terrain2`（撞 `terrainup2` + `sandtable2`）、`zoom2`（撞 `fontsize2` + `gesture2`）— wt-w346
+- 追加：`rule2`（撞 `srcrule2`）— wt-w347，改派 `chronicle2`
+
+### 保留判定（非重复）
+`dict2`（撞 `dictx2` 但 dictx2 只做去重，dict2 是解析+四路查询）、`lexicon2`（`lexindex` 是检索支路，lexicon2 是构建+双序）、`i18n2`（`lang2` 是语种判定，i18n2 是文案包+回退链）、`astro2`（`solarcolor2` 节气配色、`starchart2` 星官连星，astro2 是儒略日/定气/月相）。
