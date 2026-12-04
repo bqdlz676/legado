@@ -27,12 +27,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.card.CardSizeNegotiator
+import io.legado.app.core.card.CardSizeResult
+import io.legado.app.core.card.CardType
+import io.legado.app.help.ComposeViewportMetricsPort
 
 /**
  * 落文 · 发现页「战役精选横卡」（切片-25「二、发现页 · 战役精选横卡」逐字落地）。
@@ -112,8 +115,27 @@ fun BattleCard(
     state: CardState = CardState.Default,
     onClick: () -> Unit = {},
 ) {
-    // 屏宽取当前配置宽度；0.85f 为规格占比，横卡一屏露出约一张半，留出吸附与相邻卡提示。
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    // 视口度量走端口：屏宽高 / 安全区 / 密度由 ComposeViewportMetricsPort 统一供给，
+    // 协商器不直读 Configuration，保证 core 在纯 JVM 环境可换测。
+    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
+
+    // 渲染前尺寸协商：类型键取规格第 2 类「战役精选横卡」；标题 / 描述 / 出处三行映射数据模型。
+    val negotiation = CardSizeNegotiator.negotiate(
+        rawTypeKey = CardType.CAMPAIGN_FEATURED_ROW.specKey,
+        title = data.title,
+        desc = data.description,
+        source = data.subtitle,
+        availableWidthDp = metrics.availableWidthDp,
+    )
+    // 落定高：容纳 / 抬限态取协商器给的 finalHeightDp；超限与三类封闭异常态回规格固定高 96dp。
+    val cardHeightDp = when (negotiation) {
+        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
+        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
+        is CardSizeResult.OverUpperBound -> SPEC_FIXED_HEIGHT_DP
+        is CardSizeResult.InvalidWidth,
+        is CardSizeResult.UnknownType,
+        is CardSizeResult.MissingTitle -> SPEC_FIXED_HEIGHT_DP
+    }
     // 卡片外形圆角复用基座 16dp；shape 同时供底色 / 边框 / 裁剪复用，避免各造一个 Shape。
     val shape: Shape = RoundedCornerShape(CardTokens.cardRadius)
 
@@ -121,9 +143,9 @@ fun BattleCard(
         state = state,
         modifier = modifier
             // 宽=屏宽×0.85：规格横卡宽度；适用：发现页战役精选横滑项。
-            .width((screenWidthDp * 0.85f).dp)
-            // 高 96dp：规格横卡固定高度；适用：横排四行信息（标题 / 副标题 / 描述 / 进度）。
-            .height(96.dp)
+            .width((metrics.availableWidthDp * 0.85f).dp)
+            // 高取协商落定高；协商异常态回规格固定高 96dp（见上方 cardHeightDp 分支）。
+            .height(cardHeightDp.dp)
             .clickable(onClick = onClick),
     ) {
         Box(Modifier.fillMaxSize()) {
@@ -240,6 +262,9 @@ fun BattleCard(
         }
     }
 }
+
+/** 规格横卡固定高 96dp：协商器封闭异常态（超限 / 宽非法 / 未知类型 / 缺标题）的回退高；适用：发现页战役精选横卡。 */
+private const val SPEC_FIXED_HEIGHT_DP: Float = 96f
 
 /**
  * 战役横卡毛玻璃底层：纸白 80% + backdrop-blur 8dp。
