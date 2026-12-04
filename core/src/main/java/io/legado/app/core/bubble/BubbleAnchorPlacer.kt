@@ -253,7 +253,7 @@ object BubbleAnchorPlacer {
         val lift = if (anchor.bottom > clearanceTop) anchor.bottom - clearanceTop else 0f
         val compensation = ScrollCompensation(dx = 0f, dy = lift)
 
-        return BottomSheetDrawer(
+        return BubbleAnchorOutcome.BottomSheetDrawer(
             request = request,
             rect = rect,
             drawerHeight = drawerHeight,
