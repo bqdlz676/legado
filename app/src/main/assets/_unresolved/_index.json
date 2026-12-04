@@ -85,8 +85,8 @@
     "place": {
       "form": "flat",
       "rows": 14980,
-      "bytes": 7597598,
-      "sha256": "e68e93d4e5a3d49154044ad20a0bec8a85f3a3c6e710e1d393c08731a2664b89",
+      "bytes": 7704166,
+      "sha256": "3df5566ed56b6d349d9e7a78aee70c2be490cf0df58d05c0ab890c5ff451583b",
       "shards": null
     },
     "reading": {
