@@ -9,6 +9,7 @@
   person_alias.txt  别名表：别名 归属 类型 国 起年 止年 source confidence
   person_core.txt   L1 核心档案：id canonical dynasty birth death identity feat
                     state source confidence proofread zi hao fief chapter event_year
+                    reign_s reign_e
   person_dup.txt    同名消歧分组：名 生 卒 朝代 身份 置信(L2/L3) 别名 source
   person_terms.txt  抽取兜底词表（2..5 字人名/别名，一行一条）
   princes.txt       王公世系：国 称号 即位公元年 在位年数 末年公元年 source confidence
@@ -645,7 +646,11 @@ def load_legacy_core():
             zi=p[11], hao=p[12], fief=p[13],
             chapter=p[14] if len(p) > 14 else "",
             event_year=p[15] if len(p) > 15 else "",
-            reign_s=None, reign_e=None, aliases=[],
+            # 列 16/17 为在位起/止（reign_s/reign_e）：读侧必须保留原值，
+            # 否则 core 被整体重生成时 W-349 固化的 57 条君臣纪年会静默丢失。
+            reign_s=p[16].strip() if len(p) > 16 else "",
+            reign_e=p[17].strip() if len(p) > 17 else "",
+            aliases=[],
         )
     return out
 
@@ -1031,11 +1036,14 @@ def write_core(core):
             c["source"], c["confidence"], c["proofread"],
             c["zi"], c["hao"], c["fief"],
             c.get("chapter", ""), c.get("event_year", ""),
+            # 列 16/17 落在位起/止：None 与空串同写空，保证重生成不丢已固化纪年。
+            "" if c.get("reign_s") in (None, "") else c["reign_s"],
+            "" if c.get("reign_e") in (None, "") else c["reign_e"],
         ])
     write_tsv(ASSETS / "person_core.txt",
               ["id", "canonical", "dynasty", "birth", "death", "identity", "feat",
                "state", "source", "confidence", "proofread", "zi", "hao", "fief",
-               "chapter", "event_year"], body)
+               "chapter", "event_year", "reign_s", "reign_e"], body)
 
 
 def write_alias(rows):
