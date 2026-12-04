@@ -4,9 +4,11 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 
 /**
  * 卡片磨砂玻璃材质（W-372 统一收口）。
@@ -46,8 +48,17 @@ private fun detectLowSpec(): Boolean {
  *
  * @param shape 卡片圆角外形，与基座同一 RoundedCornerShape；底色 / 描边 / 裁剪共用。
  * @param border 是否叠暖金 1dp 描边；默认关——基座常态靠阴影分层，带框变体由调用方显式开启。
+ * @param blurRadiusDp 模糊半径 dp；默认取基座常规 8dp，主视觉类大卡可传更大半径（如 18dp）。
+ *        三档降级随此参数走：modern 档按传入半径挂 BlurEffect；legacy / lowSpec 档一律不挂模糊。
+ * @param surfaceTint 可选暗调磨砂色层（如主视觉卡深墨 15% 透底），叠在分级纸白底之上；
+ *        null 表示不加色层。它是常驻暗调面，不是模糊不可用的专属兜底。
  */
-fun Modifier.cardGlass(shape: Shape, border: Boolean = false): Modifier {
+fun Modifier.cardGlass(
+    shape: Shape,
+    border: Boolean = false,
+    blurRadiusDp: Dp = CardTokens.glassBlurRadiusDp,
+    surfaceTint: Color? = null,
+): Modifier {
     val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val surfaceAlpha = when {
         lowSpec -> CardTokens.glassSurfaceAlphaLowSpec
@@ -59,7 +70,7 @@ fun Modifier.cardGlass(shape: Shape, border: Boolean = false): Modifier {
         .then(
             if (modern && !lowSpec) {
                 Modifier.graphicsLayer {
-                    val radius = CardTokens.glassBlurRadiusDp.toPx()
+                    val radius = blurRadiusDp.toPx()
                     renderEffect = BlurEffect(
                         radiusX = radius,
                         radiusY = radius,
@@ -72,6 +83,14 @@ fun Modifier.cardGlass(shape: Shape, border: Boolean = false): Modifier {
         )
         // 分级半透明纸白：最暗处仍保住正文墨色对比，不铺实白块压过纸感。
         .background(CardTokens.cardPaper.copy(alpha = surfaceAlpha), shape)
+        // 可选暗调色层：随三档一起叠加，主视觉卡的深墨透底在此收口，不在卡片内另挂一层。
+        .then(
+            if (surfaceTint != null) {
+                Modifier.background(surfaceTint, shape)
+            } else {
+                Modifier
+            },
+        )
         .then(
             if (border) {
                 Modifier.border(CardTokens.glassBorderWidth, CardTokens.warmGold, shape)

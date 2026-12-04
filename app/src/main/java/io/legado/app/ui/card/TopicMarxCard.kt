@@ -1,8 +1,6 @@
 package io.legado.app.ui.card
 
-import android.os.Build
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,10 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -160,9 +155,12 @@ fun TopicHeroCard(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                // 深墨 15% 透底：规格五「底色毛玻璃 + 深墨 15% 透底」；压在基座纸白颗粒之上，形成暗调磨砂面。
-                .background(CardTokens.ink.copy(alpha = 0.15f))
-                .heroFrostBlur(),
+                // 统一玻璃材质：18dp 主视觉模糊 + 深墨 15% 暗调透底；三档降级由 cardGlass 按半径参数统一处理。
+                .cardGlass(
+                    shape = RoundedCornerShape(CardTokens.cardRadius),
+                    blurRadiusDp = 18.dp,
+                    surfaceTint = CardTokens.ink.copy(alpha = 0.15f),
+                ),
         ) {
             Column(
                 modifier = Modifier
@@ -362,22 +360,3 @@ private fun verticalTitle(title: String): String {
     return if (chars.size <= 6) chars.joinToString("\n")
     else chars.take(5).joinToString("\n") + "\n…"
 }
-
-/**
- * API 31+ 层模糊磨砂（Compose [BlurEffect]）；旧版 / 低端机不挂模糊层，由深墨 15% 半透明底兜底，
- * 不拿纯透明冒充毛玻璃。模糊半径 18dp，口径同发现页其他磨砂卡。
- */
-private fun Modifier.heroFrostBlur(): Modifier = this.then(
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        Modifier.graphicsLayer {
-            val radius = 18.dp.toPx()
-            renderEffect = BlurEffect(
-                radiusX = radius,
-                radiusY = radius,
-                edgeTreatment = TileMode.Clamp,
-            )
-        }
-    } else {
-        Modifier
-    },
-)
