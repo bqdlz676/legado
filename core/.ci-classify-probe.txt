@@ -1,0 +1,2 @@
+# classify 正向夹具（wb345）
+# 本文件仅用于验证 verify.yml classify 把 core/ 改动判为 code 车道；非源码，不参与编译。
