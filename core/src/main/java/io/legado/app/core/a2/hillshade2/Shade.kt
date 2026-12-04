@@ -3,7 +3,6 @@ package io.legado.app.core.a2.hillshade2
 import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.toRadians
 
 /**
  * 一格坡面光照的只读结果。
@@ -57,9 +56,9 @@ object Shade {
         val lightAzimuth = wrap360(azimuthDeg)
 
         val slopeAngle = atan(gradient)
-        val lightAlt = altitudeDeg.toRadians()
-        val aspect = aspectDeg.toRadians()
-        val azimuth = lightAzimuth.toRadians()
+        val lightAlt = Math.toRadians(altitudeDeg)
+        val aspect = Math.toRadians(aspectDeg)
+        val azimuth = Math.toRadians(lightAzimuth)
 
         val diffuse = sin(lightAlt) * cos(slopeAngle) +
             cos(lightAlt) * sin(slopeAngle) * cos(azimuth - aspect)

@@ -142,7 +142,7 @@ object SessionAggregate {
         val d = doy - (153 * mp + 2) / 5 + 1
         val m = if (mp < 10) mp + 3 else mp - 9
         val resolvedYear = if (m <= 2) year + 1 else year
-        return Triple(resolvedYear, m, d)
+        return Triple(resolvedYear.toInt(), m.toInt(), d.toInt())
     }
 
     private fun labelDay(day: Long): String {

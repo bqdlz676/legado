@@ -22,8 +22,8 @@ data class GuardResult(
  * 容量 ≤0 或桶数上限 ≤0 判 invalid：整机不发放额度，调用照常计数留痕。
  */
 class Guard(
-    capacity: Double,
-    refillPerSec: Double,
+    private val capacity: Double,
+    private val refillPerSec: Double,
     private val maxBuckets: Int,
 ) {
 

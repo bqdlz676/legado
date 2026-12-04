@@ -2,7 +2,6 @@ package io.legado.app.core.a2.gilt2
 
 import kotlin.math.abs
 import kotlin.math.cos
-import kotlin.math.toRadians
 
 /**
  * 金面高光扫过回执。
@@ -38,7 +37,7 @@ object Sheen {
         val wrapped = observerWrapped || lightWrapped
 
         val halfAngle = abs(observer - light) / 2.0
-        val cosHalf = cos(toRadians(halfAngle))
+        val cosHalf = cos(Math.toRadians(halfAngle))
         if (cosHalf < 0.0) {
             return SheenResult(intensity = 0.0, halfAngleDeg = halfAngle, noSheen = true, wrapped = wrapped)
         }

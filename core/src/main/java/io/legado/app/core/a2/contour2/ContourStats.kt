@@ -48,7 +48,7 @@ class ContourStatsRecorder {
         if (points.isEmpty()) return 0.0
         val steps = points.size - 1
         // 闭合环首尾相接，补回最后一段；开放折线断点不补。
-        return if (segment.closed) steps + 1 else steps.toDouble()
+        return if (segment.closed) (steps + 1).toDouble() else steps.toDouble()
     }
 
     /** 取当前计数只读快照；平均长度按条数摊，无折线返 0 不除零。 */

@@ -72,7 +72,7 @@ object Quantize {
             val upper = box.filter { channel(it, bestAxis) >= medianValue }
             // 整箱同色时切不出两半，继续切只会空转；在此收手，保留当前箱。
             if (lower.isEmpty() || upper.isEmpty()) break
-            boxes = boxes.subList(0, bestIdx) + boxes.subList(bestIdx + 1) + listOf(lower, upper)
+            boxes = boxes.subList(0, bestIdx) + boxes.subList(bestIdx + 1, boxes.size) + listOf(lower, upper)
         }
 
         val colors = boxes.map { centroid(it) }
@@ -131,9 +131,9 @@ object Quantize {
         }
         val n = box.size
         val aa = (a / n).toInt().coerceIn(0, 255)
-        val rr = (r / n).roundToInt().coerceIn(0, 255)
-        val gg = (g / n).roundToInt().coerceIn(0, 255)
-        val bb = (b / n).roundToInt().coerceIn(0, 255)
+        val rr = (r.toDouble() / n).roundToInt().coerceIn(0, 255)
+        val gg = (g.toDouble() / n).roundToInt().coerceIn(0, 255)
+        val bb = (b.toDouble() / n).roundToInt().coerceIn(0, 255)
         val alpha = if (aa == 0) 0xFF else aa
         return (alpha shl 24) or (rr shl 16) or (gg shl 8) or bb
     }
