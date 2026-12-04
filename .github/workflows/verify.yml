@@ -905,10 +905,11 @@ jobs:
   # 4 个 instrumentation / regression 文件在所有 CI 车道里从未被编译过。
   # 口径：只跑 compile* 任务，不执行任何测试（跑测拉长关键路径，测试真值归 C2 另算）；
   # 本 job 不产 JUnit XML、不挂进 test-aggregate 的 needs，不改动既有 job 名与 artifact 名。
-  # report-only 先例同 androidtest-compile：首跑必然暴露存量债，先收集清单，存量修完再评估切阻断。
+  # 强制口径（闸 L15 / V21）：编译出错必须真 FAIL，不再是 report-only。四组编译各自把退出码落盘，
+  # 统一由末尾 Enforce 步按「编译任务非零 或 日志出现 e:/error: 或 BUILD FAILED」判红；缓存未命中、
+  # FROM-CACHE、日志上传失败都不算编译失败。取证 summary 与日志上传均 if: always()，红了也留痕。
   compile-coverage:
     name: Compile coverage (release & runtime variants, compile-only)
-    continue-on-error: true
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
@@ -973,11 +974,12 @@ jobs:
       # 注：本工程 AGP 8.13.2 未生成 release androidTest 编译任务（实测 compileAppReleaseAndroidTestKotlin
       # task not found）；androidTest 源树 debug/release 共享，已由既有 debug androidtest-compile 闸覆盖。
       - name: Compile app release unit test sources
+        if: always()
         run: |
           set -uo pipefail
           ./gradlew :app:compileAppReleaseUnitTestKotlin :app:compileAppReleaseUnitTestJavaWithJavac \
             --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-app-release-test.log
-          exit "${PIPESTATUS[0]}"
+          echo "${PIPESTATUS[0]}" > gradle-compilecov-app-release-test.rc
 
       # 第二批：core release 变体 unit test 编译任务。各组独立调用、if: always() 串联，
       # 单组任务名缺失或编译失败不遮蔽其余组的证据。
@@ -987,7 +989,7 @@ jobs:
           set -uo pipefail
           ./gradlew :core:compileReleaseUnitTestKotlin \
             --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-core-release-test.log
-          exit "${PIPESTATUS[0]}"
+          echo "${PIPESTATUS[0]}" > gradle-compilecov-core-release-test.rc
 
       # 第三批：cronetRuntime 源树经 cronet-runtime-test.init.gradle 挂到 release sourceSet 后只编不跑。
       - name: Compile cronetRuntime sources (init script attached)
@@ -996,7 +998,7 @@ jobs:
           set -uo pipefail
           ./gradlew -I .github/scripts/cronet-runtime-test.init.gradle :app:compileAppReleaseKotlin \
             --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-cronet.log
-          exit "${PIPESTATUS[0]}"
+          echo "${PIPESTATUS[0]}" > gradle-compilecov-cronet.rc
 
       # 第四批：pdfRuntime 源树经 pdf-runtime-test.init.gradle 挂到 release sourceSet 后只编不跑。
       - name: Compile pdfRuntime sources (init script attached)
@@ -1005,29 +1007,69 @@ jobs:
           set -uo pipefail
           ./gradlew -I .github/scripts/pdf-runtime-test.init.gradle :app:compileAppReleaseKotlin \
             --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-pdf.log
-          exit "${PIPESTATUS[0]}"
+          echo "${PIPESTATUS[0]}" > gradle-compilecov-pdf.rc
 
-      # 无论成败都把规模与错误点数写进 summary，口径同 androidtest-compile 汇总步。
+      # 强制判定步：只认编译退出码、日志错误行与 BUILD FAILED 标记；缓存未命中 / FROM-CACHE /
+      # 后续取证步失败都不参与判红。任一组非零即整 job FAIL（exit 1），四组证据在上面已全部落盘。
+      - name: Enforce compile gate (fail on compile errors)
+        if: always()
+        run: |
+          set -uo pipefail
+          fail=0
+          for pair in \
+            "app-release-test:gradle-compilecov-app-release-test.log" \
+            "core-release-test:gradle-compilecov-core-release-test.log" \
+            "cronet:gradle-compilecov-cronet.log" \
+            "pdf:gradle-compilecov-pdf.log"; do
+            name="${pair%%:*}"; log="${pair#*:}"; rc_file="${log%.log}.rc"
+            rc=$(cat "$rc_file" 2>/dev/null || echo 1)
+            errs=$(grep -cE '^e: |^error: ' "$log" 2>/dev/null || true)
+            build_failed=$(grep -cE 'BUILD FAILED' "$log" 2>/dev/null || true)
+            echo "[$name] rc=$rc compile_errors=$errs build_failed=$build_failed ($log)"
+            if [ "$rc" -ne 0 ] || [ "$errs" -gt 0 ] || [ "$build_failed" -gt 0 ]; then
+              fail=1
+              echo "::error::$name 编译未过：rc=$rc, e:/error:=$errs, BUILD FAILED=$build_failed"
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "compile-coverage 闸：存在编译错误，判 FAIL"
+            exit 1
+          fi
+          echo "compile-coverage 闸：四组编译全部通过，0 编译错"
+
+      # 无论成败都把规模与错误点数写进 summary（取证步，if: always()，不参与判红）。
       - name: Summarize compile coverage
         if: always()
         run: |
           {
-            echo "### compile-coverage 编译闸（report-only，compile-only）"
+            echo "### compile-coverage 编译闸（强制，compile-only）"
             echo "- app release unit test .kt（共享 src/test）：$(find app/src/test -name '*.kt' 2>/dev/null | wc -l)"
             echo "- androidTest .kt（共享 src/androidTest，debug 闸覆盖）：$(find app/src/androidTest -name '*.kt' 2>/dev/null | wc -l)"
             echo "- core release unit test .kt（共享 core/src/test）：$(find core/src/test -name '*.kt' 2>/dev/null | wc -l)"
             echo "- cronetRuntime .kt：$(find app/src/cronetRuntime -name '*.kt' 2>/dev/null | wc -l)"
             echo "- pdfRuntime .kt：$(find app/src/pdfRuntime -name '*.kt' 2>/dev/null | wc -l)"
             for L in gradle-compilecov-app-release-test.log gradle-compilecov-core-release-test.log gradle-compilecov-cronet.log gradle-compilecov-pdf.log; do
-              echo "- $L 编译错误数：$(grep -cE '^e: ' "$L" 2>/dev/null || echo 0)"
+              echo "- $L 编译错误数：$(grep -cE '^e: |^error: ' "$L" 2>/dev/null || echo 0)"
             done
             echo '```text'
             for L in gradle-compilecov-app-release-test.log gradle-compilecov-core-release-test.log gradle-compilecov-cronet.log gradle-compilecov-pdf.log; do
               echo "--- $L ---"
-              grep -E '^e: |FAILED|BUILD' "$L" 2>/dev/null | head -30 || true
+              grep -E '^e: |^error: |FAILED|BUILD' "$L" 2>/dev/null | head -30 || true
             done
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # 取证：四组 Gradle 控制台日志与退出码随失败留档；上传失败不阻断编译闸（step 级 continue-on-error）。
+      - name: Upload compile-coverage logs (failure-safe)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: compile-coverage-logs
+          path: |
+            gradle-compilecov-*.log
+            gradle-compilecov-*.rc
+          if-no-files-found: warn
 
   # ---------- core 模块纯 JVM 单测（2026-11-30 新增）----------
   # 为什么必须有这个 job：core 模块自 2026-11-30 落地以来，CI 只跑 :app:testAppDebugUnitTest，
