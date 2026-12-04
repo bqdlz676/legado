@@ -4,7 +4,6 @@ import io.legado.app.core.layers.PlanetLayerId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -53,34 +52,34 @@ class LodMorphContinuityResolverTest {
     private fun resolve(r: MorphRequest): MorphVerdict =
         LodMorphContinuityResolver.resolve(r)
 
-    private fun asSafe(v: MorphVerdict): MorphVerdict.TransitionSafe = when (v) {
-        is MorphVerdict.TransitionSafe -> v
-        else -> fail("应 TransitionSafe，实得 $v")
+    private fun asSafe(v: MorphVerdict): MorphVerdict.TransitionSafe {
+        assertTrue(v is MorphVerdict.TransitionSafe)
+        return v as MorphVerdict.TransitionSafe
     }
 
-    private fun asDeferred(v: MorphVerdict): MorphVerdict.Deferred = when (v) {
-        is MorphVerdict.Deferred -> v
-        else -> fail("应 Deferred，实得 $v")
+    private fun asDeferred(v: MorphVerdict): MorphVerdict.Deferred {
+        assertTrue(v is MorphVerdict.Deferred)
+        return v as MorphVerdict.Deferred
     }
 
-    private fun asDegraded(v: MorphVerdict): MorphVerdict.DegradedParent = when (v) {
-        is MorphVerdict.DegradedParent -> v
-        else -> fail("应 DegradedParent，实得 $v")
+    private fun asDegraded(v: MorphVerdict): MorphVerdict.DegradedParent {
+        assertTrue(v is MorphVerdict.DegradedParent)
+        return v as MorphVerdict.DegradedParent
     }
 
-    private fun asCancelled(v: MorphVerdict): MorphVerdict.CancelledFallback = when (v) {
-        is MorphVerdict.CancelledFallback -> v
-        else -> fail("应 CancelledFallback，实得 $v")
+    private fun asCancelled(v: MorphVerdict): MorphVerdict.CancelledFallback {
+        assertTrue(v is MorphVerdict.CancelledFallback)
+        return v as MorphVerdict.CancelledFallback
     }
 
-    private fun asInsufficient(v: MorphVerdict): MorphInsufficientReason = when (v) {
-        is MorphVerdict.InsufficientData -> v.reason
-        else -> fail("应 InsufficientData，实得 $v")
+    private fun asInsufficient(v: MorphVerdict): MorphInsufficientReason {
+        assertTrue(v is MorphVerdict.InsufficientData)
+        return (v as MorphVerdict.InsufficientData).reason
     }
 
-    private fun asUnacceptable(v: MorphVerdict): String = when (v) {
-        is MorphVerdict.Unacceptable -> v.reason
-        else -> fail("应 Unacceptable，实得 $v")
+    private fun asUnacceptable(v: MorphVerdict): String {
+        assertTrue(v is MorphVerdict.Unacceptable)
+        return (v as MorphVerdict.Unacceptable).reason
     }
 
     // ─────────────────────────── 正常过渡 ───────────────────────────
