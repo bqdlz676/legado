@@ -1,0 +1,48 @@
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	9	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	51	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	83	Unresolved reference 'KELVIN_MIN'.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	84	Unresolved reference 'KELVIN_MIN'.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	86	Unresolved reference 'KELVIN_MAX'.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	87	Unresolved reference 'KELVIN_MAX'.
+core/src/main/java/io/legado/app/core/a2/gilt2/Leaf.kt	3	Unresolved reference 'coerceIn'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	14	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	31	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	42	Unresolved reference 'unparseable'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	52	Unresolved reference 'TRAILING_COMMA'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	53	Function invocation 'range()' expected.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	53	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	53	Function invocation 'range()' expected.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	53	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	74	Unresolved reference 'matchingClose'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	81	Unresolved reference 'unparseable'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	84	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	84	Unresolved reference 'matchingClose'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	84	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	65	Unresolved reference 'GroupResult'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	66	Unresolved reference 'unknownCount'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	67	Unresolved reference 'dupCount'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	68	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	68	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	68	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	69	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	69	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	69	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	70	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	70	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	70	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	71	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	71	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	71	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/palette2/Quantize.kt	75	No value passed for parameter 'toIndex'.
+core/src/main/java/io/legado/app/core/a2/ratelimit2/Guard.kt	58	Unresolved reference 'capacity'.
+core/src/main/java/io/legado/app/core/a2/ratelimit2/Guard.kt	58	Unresolved reference 'refillPerSec'.
+core/src/main/java/io/legado/app/core/a2/tagtree2/TagTreeStats.kt	16	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/tagtree2/TagTreeStats.kt	37	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	9	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	64	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	87	Unresolved reference 'entries'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	87	Unresolved reference 'it'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	106	Unresolved reference 'GENERATES'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	106	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	107	Unresolved reference 'OVERCOMES'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	107	Cannot infer type for type parameter 'V'. Specify it explicitly.

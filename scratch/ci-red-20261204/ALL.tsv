@@ -1,0 +1,584 @@
+core/src/main/java/io/legado/app/core/a2/brush2/Tip.kt	3	20	Unresolved reference 'coerceIn'.
+core/src/main/java/io/legado/app/core/a2/bubble2/Tail.kt	25	12	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/bubble2/Tail.kt	32	8	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/bubble2/Tail.kt	45	39	Unresolved reference 'DEFAULT_LENGTH'.
+core/src/main/java/io/legado/app/core/a2/contour2/ContourStats.kt	51	16	Return type mismatch: expected 'Double', actual 'Number & Comparable<*>'.
+core/src/main/java/io/legado/app/core/a2/contour2/Trace.kt	54	36	No 'set' operator method providing array access.
+core/src/main/java/io/legado/app/core/a2/contour2/Trace.kt	62	56	No 'set' operator method providing array access.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	9	12	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	51	8	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	83	19	Unresolved reference 'KELVIN_MIN'.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	84	33	Unresolved reference 'KELVIN_MIN'.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	86	19	Unresolved reference 'KELVIN_MAX'.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	87	33	Unresolved reference 'KELVIN_MAX'.
+core/src/main/java/io/legado/app/core/a2/gilt2/Leaf.kt	3	20	Unresolved reference 'coerceIn'.
+core/src/main/java/io/legado/app/core/a2/gilt2/Leaf.kt	13	12	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/gilt2/Leaf.kt	26	8	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/gilt2/Sheen.kt	5	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/a2/gilt2/Sheen.kt	41	27	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/a2/hillshade2/Shade.kt	6	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/a2/hillshade2/Shade.kt	60	36	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/a2/hillshade2/Shade.kt	61	32	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/a2/hillshade2/Shade.kt	62	36	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/a2/hillshade2/Slope.kt	6	20	Unresolved reference 'toDegrees'.
+core/src/main/java/io/legado/app/core/a2/hillshade2/Slope.kt	58	22	Unresolved reference 'toDegrees'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	14	12	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	31	8	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	42	54	Unresolved reference 'unparseable'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	52	25	Unresolved reference 'TRAILING_COMMA'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	53	43	Function invocation 'range()' expected.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	53	43	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	53	62	Function invocation 'range()' expected.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	53	62	Cannot access 'fun MatchResult.range(): IntRange': it is private in file.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	74	41	Unresolved reference 'matchingClose'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	81	31	Unresolved reference 'unparseable'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	84	39	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	84	45	Unresolved reference 'matchingClose'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	84	65	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	65	35	Unresolved reference 'GroupResult'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	66	32	Unresolved reference 'unknownCount'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	67	28	Unresolved reference 'dupCount'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	68	24	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	68	31	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	68	62	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	69	25	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	69	32	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	69	64	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	70	23	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	70	30	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	70	60	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	71	22	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	71	29	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	71	62	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/notex2/Kind.kt	21	15	Syntax error: Expecting ';' after the last enum entry or '}' to close enum class body.
+core/src/main/java/io/legado/app/core/a2/palette2/Quantize.kt	75	55	No value passed for parameter 'toIndex'.
+core/src/main/java/io/legado/app/core/a2/palette2/Quantize.kt	134	26	Candidate 'fun Double.roundToInt(): Int' is inapplicable because of a receiver type mismatch.
+core/src/main/java/io/legado/app/core/a2/palette2/Quantize.kt	135	26	Candidate 'fun Double.roundToInt(): Int' is inapplicable because of a receiver type mismatch.
+core/src/main/java/io/legado/app/core/a2/palette2/Quantize.kt	136	26	Candidate 'fun Double.roundToInt(): Int' is inapplicable because of a receiver type mismatch.
+core/src/main/java/io/legado/app/core/a2/pattern2/Tile.kt	3	20	Unresolved reference 'coerceIn'.
+core/src/main/java/io/legado/app/core/a2/ratelimit2/Guard.kt	58	34	Unresolved reference 'capacity'.
+core/src/main/java/io/legado/app/core/a2/ratelimit2/Guard.kt	58	44	Unresolved reference 'refillPerSec'.
+core/src/main/java/io/legado/app/core/a2/starchart2/Projection.kt	5	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/a2/starchart2/Projection.kt	61	41	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/a2/starchart2/Projection.kt	62	26	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/a2/stat2/Aggregate.kt	145	16	Return type mismatch: expected 'Triple<Int, Int, Int>', actual 'Triple<Long, Long, Long>'.
+core/src/main/java/io/legado/app/core/a2/statx2/Quantile.kt	3	20	Unresolved reference 'coerceIn'.
+core/src/main/java/io/legado/app/core/a2/tagtree2/TagTreeStats.kt	16	12	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/tagtree2/TagTreeStats.kt	37	8	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/urix2/Parse.kt	102	92	No value passed for parameter 'invalid'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	9	12	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	64	8	Redeclaration:
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	87	16	Unresolved reference 'entries'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	87	38	Unresolved reference 'it'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	106	13	Unresolved reference 'GENERATES'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	106	13	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	107	13	Unresolved reference 'OVERCOMES'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	107	13	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/annotate/AnnotationThread.kt	205	47	Cannot infer type for type parameter 'K'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/annotate/AnnotationThread.kt	205	63	Unresolved reference 'id' on receiver of type 'String'.
+core/src/main/java/io/legado/app/core/annotate/AnnotationThread.kt	205	68	Cannot infer type for type parameter 'K'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/annotate/AnnotationThread.kt	206	22	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/annotate/AnnotationThread.kt	206	34	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/annotate/AnnotationThread.kt	206	39	Unresolved reference 'value'.
+core/src/main/java/io/legado/app/core/annotate/AnnotationThread.kt	206	52	Unresolved reference 'key'.
+core/src/main/java/io/legado/app/core/annotate/BookmarkCluster.kt	280	14	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/annotate/BookmarkCluster.kt	280	23	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/annotate/BookmarkCluster.kt	281	17	Return type mismatch: expected 'Comparable<uninferred R (of fun <T, R : Comparable<R>> Iterable<T>.sortedBy)>?', actual 'BookmarkCluster.BookmarkEntry'.
+core/src/main/java/io/legado/app/core/annotate/HighlightLayerGrouping.kt	179	17	'count' hides member of supertype 'LayerOutcome' and needs an 'override' modifier.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyDirector.kt	306	29	Unresolved reference 'closingMs' on receiver of type 'AnomalyDirector.Timing'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiter.kt	537	29	Unresolved reference 'WireRequest'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiter.kt	537	43	Unresolved reference 'WireVerdict'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	447	24	Unresolved reference 'WitnessRequest'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	447	41	Unresolved reference 'WitnessResult'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	448	45	Unresolved reference 'WitnessRequest'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	448	62	Unresolved reference 'WitnessResult'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	449	35	Unresolved reference 'WitnessRequest'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	449	58	Unresolved reference 'WitnessResult'.
+core/src/main/java/io/legado/app/core/astro/deity/DeityIndex.kt	197	13	Return type mismatch: expected 'List<String>', actual 'List<String?>'.
+core/src/main/java/io/legado/app/core/bubble/BubbleAnchorPlacer.kt	151	20	Unresolved reference 'PlacedAbove'.
+core/src/main/java/io/legado/app/core/bubble/BubbleAnchorPlacer.kt	159	20	Unresolved reference 'PlacedBelow'.
+core/src/main/java/io/legado/app/core/bubble/BubbleAnchorPlacer.kt	176	36	Unresolved reference 'PlacedLeft'.
+core/src/main/java/io/legado/app/core/bubble/BubbleAnchorPlacer.kt	177	37	Unresolved reference 'PlacedRight'.
+core/src/main/java/io/legado/app/core/bubble/BubbleAnchorPlacer.kt	256	16	Unresolved reference 'BottomSheetDrawer'.
+core/src/main/java/io/legado/app/core/bubble/BubbleDismissPolicy.kt	512	10	Class 'DismissOutcome.Invalid' is not abstract and does not implement abstract base class member:
+core/src/main/java/io/legado/app/core/bubble/BubbleSheetStint.kt	123	31	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'AnchorKey?'.
+core/src/main/java/io/legado/app/core/bubble/BubbleSheetStint.kt	129	31	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'AnchorKey?'.
+core/src/main/java/io/legado/app/core/bubble/BubbleSheetStint.kt	147	31	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'AnchorKey?'.
+core/src/main/java/io/legado/app/core/bubble/BubbleSheetStint.kt	153	31	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'AnchorKey?'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	351	34	Unresolved reference 'joinToString' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	351	65	Unresolved reference 'joinToString' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	377	26	Unresolved reference 'ReportRequest'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	377	42	Unresolved reference 'ComposerResult'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	380	51	Unresolved reference 'ReportSlot'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	380	71	Unresolved reference 'ComposerResult'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	387	8	Unresolved reference 'ComposerResult'.
+core/src/main/java/io/legado/app/core/campaign/CampaignModeArbiter.kt	429	80	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/campaign/MarchSchedule.kt	315	39	Argument type mismatch: actual type is 'Int?', but 'Int' was expected.
+core/src/main/java/io/legado/app/core/campaign/SiegeReliefContract.kt	258	34	Unresolved reference 'value' on receiver of type 'SiegeReliefContract.Contract.GapAllocationResult'.
+core/src/main/java/io/legado/app/core/campaign/TimelineTheaterArbiter.kt	654	27	Unresolved reference 'TheaterInput'.
+core/src/main/java/io/legado/app/core/campaign/TimelineTheaterArbiter.kt	654	42	Unresolved reference 'TheaterVerdict'.
+core/src/main/java/io/legado/app/core/campaign/WeatherRoadwaySpeedContract.kt	204	18	Unresolved reference 'WeatherKind'.
+core/src/main/java/io/legado/app/core/campaign/WeatherRoadwaySpeedContract.kt	205	18	Unresolved reference 'RoadwayKind'.
+core/src/main/java/io/legado/app/core/campaign/WeatherRoadwaySpeedContract.kt	210	39	Unresolved reference 'WeatherKind'.
+core/src/main/java/io/legado/app/core/campaign/WeatherRoadwaySpeedContract.kt	214	39	Unresolved reference 'RoadwayKind'.
+core/src/main/java/io/legado/app/core/campaign/siege2/Ladder.kt	4	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/campaign/siege2/Ladder.kt	38	39	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	246	18	Unresolved reference 'firstOrNull' on receiver of type 'Map<Int, List<DynasticVitalityContract.Milestone>>'.
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	246	32	Cannot infer type for implicit value parameter 'it'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	246	32	Operator call 'component1()' is ambiguous for destructuring of type '??? (Unknown type for value parameter <destruct>)'. Applicable candidates:
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	246	32	Operator call 'component2()' is ambiguous for destructuring of type '??? (Unknown type for value parameter <destruct>)'. Applicable candidates:
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	246	50	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	248	40	Unresolved reference 'key' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	248	61	Unresolved reference 'value' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/chronicle/GuaStripPlanner.kt	4	20	Unresolved reference 'isFinite'.
+core/src/main/java/io/legado/app/core/chronicle/JieqiSolver.kt	408	15	Unresolved reference 'SnapRequest'.
+core/src/main/java/io/legado/app/core/chronicle/SolarTermPhenology.kt	382	17	Unresolved reference 'Region'.
+core/src/main/java/io/legado/app/core/chronicle/SolarTermPhenology.kt	382	26	Unresolved reference 'Region'.
+core/src/main/java/io/legado/app/core/chronicle/SolarTermWeather.kt	365	41	Unresolved reference 'daysElapsed' on receiver of type 'SolarTermWeatherContract.Contract.Located'.
+core/src/main/java/io/legado/app/core/chronicle/SolarTermWeather.kt	366	26	Unresolved reference 'daysElapsed' on receiver of type 'SolarTermWeatherContract.Contract.Located'.
+core/src/main/java/io/legado/app/core/chronicle/SolarTermWeather.kt	382	30	Unresolved reference 'daysElapsed' on receiver of type 'SolarTermWeatherContract.Contract.Located'.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	85	13	'when' expression must be exhaustive. Add the 'Cancel', 'LongPressTrigger', 'Move', 'PressDown', 'Release' branches or an 'else' branch.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	86	29	Unresolved reference 'PRESS_DOWN'.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	90	29	Unresolved reference 'MOVE'.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	99	29	Unresolved reference 'LONG_PRESS_TRIGGER'.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	103	29	Unresolved reference 'CANCEL'.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	109	29	Unresolved reference 'RELEASE'.
+core/src/main/java/io/legado/app/core/compute/BookPlateLayout.kt	128	65	Argument type mismatch: actual type is 'List<String>', but 'List<TitleLine>' was expected.
+core/src/main/java/io/legado/app/core/compute/BookshelfStack.kt	4	20	Unresolved reference 'maxOf'.
+core/src/main/java/io/legado/app/core/compute/ChapterPrefetchPolicy.kt	168	20	Return type mismatch: expected 'Pair<ChapterPrefetchPolicy.PrefetchDecision, ChapterPrefetchPolicy.VerdictGate>', actual 'Pair<Any, Any>'.
+core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt	360	36	Unresolved reference 'DEFAULT_FIRST_LINE_INDENT_CHARS'.
+core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt	361	32	Unresolved reference 'DEFAULT_QUOTE_INDENT_CHARS'.
+core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt	362	30	Unresolved reference 'DEFAULT_MAX_QUOTE_LEVELS'.
+core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt	363	35	Unresolved reference 'DEFAULT_MIN_USABLE_WIDTH_CHARS'.
+core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt	364	33	Unresolved reference 'DEFAULT_CONTENT_WIDTH_CHARS'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	327	63	Unresolved reference 'outcome' on receiver of type 'LayoutPipelineDirector.StageOutcome'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	334	53	Unresolved reference 'outcome' on receiver of type 'LayoutPipelineDirector.StageOutcome'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	351	38	None of the following candidates is applicable:
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	351	76	Unresolved reference 'Unresolvable'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	353	59	Unresolved reference 'it'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	357	40	Unresolved reference 'Keep'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	358	44	Unresolved reference 'MergeInto'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	359	44	Unresolved reference 'SplitAt'.
+core/src/main/java/io/legado/app/core/compute/LinePageAssembler.kt	108	45	Unresolved reference 'PlatePlacement'.
+core/src/main/java/io/legado/app/core/compute/LinePageAssembler.kt	109	43	Unresolved reference 'CaptionSlot'.
+core/src/main/java/io/legado/app/core/compute/LinePageAssembler.kt	150	45	Unresolved reference 'PlatePlacement'.
+core/src/main/java/io/legado/app/core/compute/LinePageAssembler.kt	151	43	Unresolved reference 'CaptionSlot'.
+core/src/main/java/io/legado/app/core/compute/PageTrimBleed.kt	3	20	Unresolved reference 'maxOf'.
+core/src/main/java/io/legado/app/core/compute/PageTrimBleed.kt	5	20	Unresolved reference 'minOf'.
+core/src/main/java/io/legado/app/core/compute/ScrollZoomContract.kt	5	20	Unresolved reference 'isFinite'.
+core/src/main/java/io/legado/app/core/compute/ScrollZoomContract.kt	254	30	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/compute/ScrollZoomContract.kt	254	42	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/compute/ScrollZoomContract.kt	256	13	Return type mismatch: expected 'Comparable<uninferred R (of fun <T, R : Comparable<R>> Iterable<T>.minByOrNull)>', actual 'Pair<Double, Float>'.
+core/src/main/java/io/legado/app/core/compute/SearchRankFusion.kt	254	14	Unresolved reference 'firstOrNull' on receiver of type 'Map<String, Int>'.
+core/src/main/java/io/legado/app/core/compute/SearchRankFusion.kt	254	28	Cannot infer type for implicit value parameter 'it'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/compute/SearchRankFusion.kt	254	28	Operator call 'component1()' is ambiguous for destructuring of type '??? (Unknown type for value parameter <destruct>)'. Applicable candidates:
+core/src/main/java/io/legado/app/core/compute/SearchRankFusion.kt	254	28	Operator call 'component2()' is ambiguous for destructuring of type '??? (Unknown type for value parameter <destruct>)'. Applicable candidates:
+core/src/main/java/io/legado/app/core/compute/SearchRankFusion.kt	254	48	'operator' modifier is required on 'fun <T> Comparable<T>.compareTo(other: T): Int'.
+core/src/main/java/io/legado/app/core/compute/VerticalPunctuationHang.kt	180	60	Argument type mismatch: actual type is 'Int?', but 'Int' was expected.
+core/src/main/java/io/legado/app/core/compute/VerticalPunctuationHang.kt	184	24	Argument type mismatch: actual type is 'Int?', but 'Int' was expected.
+core/src/main/java/io/legado/app/core/compute/VerticalPunctuationPolicy.kt	290	9	'reason' overrides nothing.
+core/src/main/java/io/legado/app/core/compute/VerticalPunctuationPolicy.kt	298	9	'reason' overrides nothing.
+core/src/main/java/io/legado/app/core/compute/VerticalPunctuationPolicy.kt	305	9	'reason' overrides nothing.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	504	74	Unresolved reference 'firstOrNull' on receiver of type 'Map<String, Int>'.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	504	88	Unresolved reference 'it'.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	506	65	Unresolved reference 'key' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	506	85	Unresolved reference 'value' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	561	36	Argument type mismatch: actual type is 'Int?', but 'Int' was expected.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	569	57	Argument type mismatch: actual type is 'Int?', but 'Int' was expected.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	571	53	Argument type mismatch: actual type is 'Int?', but 'Int' was expected.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	585	61	Argument type mismatch: actual type is 'Int?', but 'Int' was expected.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	587	53	Argument type mismatch: actual type is 'Int?', but 'Int' was expected.
+core/src/main/java/io/legado/app/core/compute/VisibleWindowMount.kt	378	55	'operator' modifier is required on 'fun contains(row: Int): Boolean' defined in 'io.legado.app.core.compute.RowInterval'.
+core/src/main/java/io/legado/app/core/cover/CoverPlaceholderPlanner.kt	305	13	Operator '==' cannot be applied to 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/cover/CoverPlaceholderPlanner.kt	305	50	Operator '==' cannot be applied to 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/cover/CoverPlaceholderPlanner.kt	306	13	Operator '==' cannot be applied to 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/cover/CoverPlaceholderPlanner.kt	306	72	Unresolved reference 'PUNCTUATION_MARK'.
+core/src/main/java/io/legado/app/core/cover/CoverPlaceholderPlanner.kt	307	13	Operator '==' cannot be applied to 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/cover/CoverPlaceholderPlanner.kt	307	41	Operator '==' cannot be applied to 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/data/health/wire/HealthAction.kt	12	18	Redeclaration:
+core/src/main/java/io/legado/app/core/data/health/wire/HealthAction.kt	34	8	Redeclaration:
+core/src/main/java/io/legado/app/core/data/health/wire/HealthScanner.kt	94	44	No value passed for parameter 'maxMillis'.
+core/src/main/java/io/legado/app/core/data/health/wire/HealthScanner.kt	104	36	No value passed for parameter 'maxMillis'.
+core/src/main/java/io/legado/app/core/data/migrate/SchemaVersion.kt	42	18	Member name 'equals' is reserved for future releases.
+core/src/main/java/io/legado/app/core/data/migrate/SchemaVersion.kt	43	13	Identity equality for arguments of types 'SchemaVersion' and 'Any?' is prohibited.
+core/src/main/java/io/legado/app/core/data/migrate/SchemaVersion.kt	48	18	Member name 'hashCode' is reserved for future releases.
+core/src/main/java/io/legado/app/core/data/parse/AncientCoords.kt	139	38	Candidate 'fun Double?.toDoubleOrNullSafe(): Double?' is inapplicable because of a receiver type mismatch.
+core/src/main/java/io/legado/app/core/data/parse/AncientCoords.kt	140	38	Candidate 'fun Double?.toDoubleOrNullSafe(): Double?' is inapplicable because of a receiver type mismatch.
+core/src/main/java/io/legado/app/core/data/parse/AncientCoords.kt	176	67	Unresolved reference 'trim' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/data/parse/AsterismCatalog.kt	189	24	Assignment type mismatch: actual type is 'List<String?>', but 'List<String>' was expected.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	74	64	Unresolved reference 'coins'.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	75	19	Unresolved reference 'it'.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	76	21	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	76	31	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	76	36	Unresolved reference 'name'.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	76	44	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	76	49	Unresolved reference 'unit'.
+core/src/main/java/io/legado/app/core/data/parse/TsvTable.kt	119	24	Assignment type mismatch: actual type is 'List<String?>', but 'List<String>' was expected.
+core/src/main/java/io/legado/app/core/dict/ci/CiStats.kt	9	12	Redeclaration:
+core/src/main/java/io/legado/app/core/dict/ci/CiStats.kt	16	8	Redeclaration:
+core/src/main/java/io/legado/app/core/dict/ci/CiStore.kt	91	55	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'List<CiStore.Companion.LdicRecord>?'.
+core/src/main/java/io/legado/app/core/dict/ci/CiStore.kt	93	28	Non-nullable value required to call an 'iterator()' method in a for-loop.
+core/src/main/java/io/legado/app/core/export/ExportPlanner.kt	245	75	Function invocation 'first()' expected.
+core/src/main/java/io/legado/app/core/export/ExportPlanner.kt	245	85	Function invocation 'last()' expected.
+core/src/main/java/io/legado/app/core/font/FontFallbackResolver.kt	229	16	Operator '==' cannot be applied to 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/font/FontFallbackResolver.kt	229	54	Operator '==' cannot be applied to 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/font/FontFallbackResolver.kt	230	13	Operator '==' cannot be applied to 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/font/TypefacePairing.kt	151	16	Unresolved reference 'PairingSuccess'.
+core/src/main/java/io/legado/app/core/gesture/PageTurnGestureClassifier.kt	5	20	Unresolved reference 'isFinite'.
+core/src/main/java/io/legado/app/core/globe/MapLabelLayout.kt	399	25	Unresolved reference 'DEFAULT_GAP_PX'.
+core/src/main/java/io/legado/app/core/globe/MapLabelLayout.kt	401	30	Unresolved reference 'DEFAULT_GRID_PX'.
+core/src/main/java/io/legado/app/core/globe/MapLabelLayout.kt	403	26	Unresolved reference 'DEFAULT_MAX_LABELS'.
+core/src/main/java/io/legado/app/core/globe/PlaceNameHistory.kt	261	35	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/globe/PlaceNameHistory.kt	261	45	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/globe/PlaceNameHistory.kt	261	50	Unresolved reference 'startYear'.
+core/src/main/java/io/legado/app/core/globe/PlaceNameHistory.kt	261	63	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/globe/PlaceNameHistory.kt	261	68	Unresolved reference 'era'.
+core/src/main/java/io/legado/app/core/globe/PlaceNameHistory.kt	261	75	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/globe/PlaceNameHistory.kt	261	80	Unresolved reference 'modernName'.
+core/src/main/java/io/legado/app/core/globe/RelationGraphProjection.kt	126	13	No value passed for parameter 'label'.
+core/src/main/java/io/legado/app/core/globe/RelationGraphProjection.kt	128	25	Argument type mismatch: actual type is 'String', but 'ScreenLabel?' was expected.
+core/src/main/java/io/legado/app/core/globe/RelationGraphProjection.kt	135	17	Argument already passed for this parameter.
+core/src/main/java/io/legado/app/core/globe/RelationGraphProjection.kt	346	9	Conflicting declarations:
+core/src/main/java/io/legado/app/core/globe/RelationGraphProjection.kt	346	9	Conflicting declarations:
+core/src/main/java/io/legado/app/core/globe/RelationGraphProjection.kt	357	9	Conflicting declarations:
+core/src/main/java/io/legado/app/core/globe/RelationGraphProjection.kt	357	9	Conflicting declarations:
+core/src/main/java/io/legado/app/core/globe/RoutePolyline.kt	224	21	None of the following candidates is applicable:
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	441	35	Unresolved reference 'DEFAULT_LIGHT_AZIMUTH_DEG'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	443	36	Unresolved reference 'DEFAULT_LIGHT_ALTITUDE_DEG'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	445	35	Unresolved reference 'DEFAULT_CONTOUR_INTERVAL'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	447	31	Unresolved reference 'DEFAULT_SLOPE_CAP_RAD'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	449	29	Unresolved reference 'DEFAULT_INTENSITY'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	451	34	Unresolved reference 'DEFAULT_MAX_CONTOUR_SAMPLES'.
+core/src/main/java/io/legado/app/core/globe/TerritoryLayerContract.kt	490	28	Unresolved reference 'DEFAULT_PALETTE_SIZE'.
+core/src/main/java/io/legado/app/core/globe/TerritoryLayerContract.kt	492	35	Unresolved reference 'DEFAULT_SIMPLIFY_EPS'.
+core/src/main/java/io/legado/app/core/globe/TerritoryLayerContract.kt	494	32	Unresolved reference 'DEFAULT_BASE_STROKE_PX'.
+core/src/main/java/io/legado/app/core/globe/TileCoordinateContract.kt	358	57	Return type mismatch: expected 'TileContractResult<GlobeTileCoord>', actual 'TileContractResult<Pair<Double, Double>>'.
+core/src/main/java/io/legado/app/core/globe/TileCoordinateContract.kt	374	60	Return type mismatch: expected 'TileContractResult<GlobeTileCoord>', actual 'TileContractResult<GlobeTileBounds>'.
+core/src/main/java/io/legado/app/core/globe/TileCoordinateContract.kt	388	60	Return type mismatch: expected 'TileContractResult<List<GlobeNeighborEntry>>', actual 'TileContractResult<GlobeTileBounds>'.
+core/src/main/java/io/legado/app/core/globe/coord2/Dist.kt	7	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/globe/coord2/Dist.kt	45	25	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/coord2/Dist.kt	46	25	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/coord2/Dist.kt	47	34	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/coord2/Dist.kt	48	37	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Alt.kt	6	20	Unresolved reference 'toDegrees'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Alt.kt	7	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Alt.kt	32	23	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Alt.kt	33	26	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Alt.kt	34	30	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Alt.kt	41	30	Unresolved reference 'toDegrees' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Azim.kt	6	20	Unresolved reference 'toDegrees'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Azim.kt	7	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Azim.kt	37	23	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Azim.kt	38	26	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Azim.kt	39	30	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/horizon2/Azim.kt	42	38	Unresolved reference 'toDegrees' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/sun2/Decl.kt	5	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/globe/sun2/Decl.kt	38	38	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/sun2/Hour.kt	5	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/globe/sun2/Hour.kt	59	29	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/globe/sun2/Hour.kt	59	53	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/importer/ChapterSplitRules.kt	281	16	Interface 'interface SplitResult : Any' does not have constructors.
+core/src/main/java/io/legado/app/core/lang/PolyphoneResolver.kt	117	74	Unresolved reference 'clampedOffset'.
+core/src/main/java/io/legado/app/core/lexicon/allusion/Allusion.kt	29	38	Unresolved reference 'toInt' on receiver of type 'Boolean'.
+core/src/main/java/io/legado/app/core/lexicon/allusion/Allusion.kt	30	34	Unresolved reference 'toInt' on receiver of type 'Boolean'.
+core/src/main/java/io/legado/app/core/lexicon/allusion/Allusion.kt	31	35	Unresolved reference 'toInt' on receiver of type 'Boolean'.
+core/src/main/java/io/legado/app/core/link/InlineRefResolver.kt	240	36	Unresolved reference 'plusAssign' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/lock/LockTimeoutArbiter.kt	448	25	Unresolved reference 'ArbiterInput'.
+core/src/main/java/io/legado/app/core/lock/LockTimeoutArbiter.kt	448	40	Unresolved reference 'ArbiterResult'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	4	20	Unresolved reference 'isFinite'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	268	17	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	268	33	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	269	8	Unresolved reference 'ScreenTimeoutOutcome'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	280	16	Unresolved reference 'TimeoutInput'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	281	17	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	281	33	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	282	8	Unresolved reference 'ScreenTimeoutOutcome'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	285	26	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	285	42	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/port/LogPort.kt	34	1	Class 'FakeLogPort' is not abstract and does not implement abstract member:
+core/src/main/java/io/legado/app/core/port/LogPort.kt	38	5	'log' overrides nothing. Potential signatures for overriding:
+core/src/main/java/io/legado/app/core/port/LogPort.kt	38	29	Unresolved reference 'Level'.
+core/src/main/java/io/legado/app/core/port/PortFakes.kt	347	63	Unresolved reference 'reason' on receiver of type 'InMemoryFilePort.PathVerdict'.
+core/src/main/java/io/legado/app/core/preset/TypesetPresetResolver.kt	259	32	Assignment type mismatch: actual type is 'TypesetPresetResolver.Chosen<TypesetPresetResolver.Background>', but 'TypesetPresetResolver.ResolvedParam<TypesetPresetResolver.Background>' was expected.
+core/src/main/java/io/legado/app/core/preset/TypesetPresetResolver.kt	263	24	Argument type mismatch: actual type is 'TypesetPresetResolver.Chosen<Double>', but 'TypesetPresetResolver.ResolvedParam<Double>' was expected.
+core/src/main/java/io/legado/app/core/preset/TypesetPresetResolver.kt	265	29	Argument type mismatch: actual type is 'TypesetPresetResolver.Chosen<Double>', but 'TypesetPresetResolver.ResolvedParam<Double>' was expected.
+core/src/main/java/io/legado/app/core/preset/TypesetPresetResolver.kt	267	22	Argument type mismatch: actual type is 'TypesetPresetResolver.Chosen<Double>', but 'TypesetPresetResolver.ResolvedParam<Double>' was expected.
+core/src/main/java/io/legado/app/core/preset/TypesetPresetResolver.kt	273	26	Argument type mismatch: actual type is 'TypesetPresetResolver.Chosen<String>', but 'TypesetPresetResolver.ResolvedParam<String>' was expected.
+core/src/main/java/io/legado/app/core/rate/SpeechRatePolicy.kt	234	16	Return type mismatch: expected 'Long?', actual 'Double'.
+core/src/main/java/io/legado/app/core/reading/notes/NoteIndex.kt	122	30	Argument type mismatch: actual type is 'LinkedHashMap<String, TreeMap<Int, MutableList<NoteAnchor>>>', but 'Map<String, TreeMap<Int, List<NoteAnchor>>>' was expected.
+core/src/main/java/io/legado/app/core/reading/notes/VariantIndex.kt	44	33	Argument type mismatch: actual type is 'LinkedHashMap<String, TreeMap<Int, MutableList<Variant>>>', but 'Map<String, TreeMap<Int, List<Variant>>>' was expected.
+core/src/main/java/io/legado/app/core/relativity/RelativityLabCurve.kt	30	13	Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+core/src/main/java/io/legado/app/core/render/FoilEmbossProfile.kt	475	16	Unresolved reference 'LightDirection'.
+core/src/main/java/io/legado/app/core/render/FoilEmbossProfile.kt	479	15	Unresolved reference 'BaseMaterial'.
+core/src/main/java/io/legado/app/core/render/FoilEmbossProfile.kt	480	17	Unresolved reference 'ReliefForm'.
+core/src/main/java/io/legado/app/core/render/GlowHaloProfile.kt	525	15	Unresolved reference 'GlowDistanceTier'.
+core/src/main/java/io/legado/app/core/render/GlowSweepContract.kt	373	18	Unresolved reference 'TriggerType'.
+core/src/main/java/io/legado/app/core/render/GlowSweepContract.kt	374	17	Unresolved reference 'Easing'.
+core/src/main/java/io/legado/app/core/render/GlowSweepContract.kt	375	20	Unresolved reference 'SweepDirection'.
+core/src/main/java/io/legado/app/core/render/GlowSweepContract.kt	376	15	Unresolved reference 'CapabilityTier'.
+core/src/main/java/io/legado/app/core/render/InkBleedProfile.kt	216	13	Modifier 'companion' is not applicable inside 'standalone object'.
+core/src/main/java/io/legado/app/core/render/InkBurstParticles.kt	307	13	Modifier 'companion' is not applicable inside 'standalone object'.
+core/src/main/java/io/legado/app/core/render/InkStrokeProfile.kt	125	61	Unresolved reference 'nx' on receiver of type 'InkStrokeProfile.UnitDir'.
+core/src/main/java/io/legado/app/core/render/InkStrokeProfile.kt	126	61	Unresolved reference 'ny' on receiver of type 'InkStrokeProfile.UnitDir'.
+core/src/main/java/io/legado/app/core/render/InkStrokeProfile.kt	129	38	Unresolved reference 'nx' on receiver of type 'InkStrokeProfile.UnitDir'.
+core/src/main/java/io/legado/app/core/render/InkStrokeProfile.kt	130	38	Unresolved reference 'ny' on receiver of type 'InkStrokeProfile.UnitDir'.
+core/src/main/java/io/legado/app/core/render/InkStrokeProfile.kt	334	13	Modifier 'companion' is not applicable inside 'standalone object'.
+core/src/main/java/io/legado/app/core/render/InkStrokeSmoothing.kt	414	13	Modifier 'companion' is not applicable inside 'standalone object'.
+core/src/main/java/io/legado/app/core/render/MetalSheenProfile.kt	467	51	Unresolved reference 'pow'.
+core/src/main/java/io/legado/app/core/render/MetalSheenProfile.kt	489	16	Unresolved reference 'Vec3D'.
+core/src/main/java/io/legado/app/core/render/MetalSheenProfile.kt	493	16	Unresolved reference 'MetalKind'.
+core/src/main/java/io/legado/app/core/render/PaperAgingMark.kt	213	41	Value out of range.
+core/src/main/java/io/legado/app/core/render/PaperNoiseTexture.kt	178	41	Value out of range.
+core/src/main/java/io/legado/app/core/render/PaperNoiseTexture.kt	180	41	Value out of range.
+core/src/main/java/io/legado/app/core/render/RenderBudgetContract.kt	342	13	No value passed for parameter 'nextLevel'.
+core/src/main/java/io/legado/app/core/render/RenderBudgetContract.kt	342	13	No value passed for parameter 'nextSlowStreak'.
+core/src/main/java/io/legado/app/core/render/RenderBudgetContract.kt	342	13	No value passed for parameter 'nextHealthyStreak'.
+core/src/main/java/io/legado/app/core/render/RenderBudgetContract.kt	344	17	No parameter with name 'level' found.
+core/src/main/java/io/legado/app/core/render/RenderBudgetContract.kt	345	17	No parameter with name 'slowStreak' found.
+core/src/main/java/io/legado/app/core/render/RenderBudgetContract.kt	346	17	No parameter with name 'healthyStreak' found.
+core/src/main/java/io/legado/app/core/render/SilkWeavePattern.kt	174	41	Value out of range.
+core/src/main/java/io/legado/app/core/render/SilkWeavePattern.kt	444	15	Unresolved reference 'WeaveKind'.
+core/src/main/java/io/legado/app/core/render/SilkWeavePattern.kt	445	16	Unresolved reference 'FloatingTable'.
+core/src/main/java/io/legado/app/core/render/SilkWeavePattern.kt	456	24	Unresolved reference 'WeaveMatrix'.
+core/src/main/java/io/legado/app/core/render/SilkWeavePattern.kt	456	60	Unresolved reference 'WeaveCell'.
+core/src/main/java/io/legado/app/core/schedule/ScheduleConflictWindow.kt	361	21	Unresolved reference 'ScheduleItem'.
+core/src/main/java/io/legado/app/core/schedule/ScheduleConflictWindow.kt	362	21	Unresolved reference 'ReminderTier'.
+core/src/main/java/io/legado/app/core/schedule/ScheduleConflictWindow.kt	367	8	Unresolved reference 'ConflictWindowOutcome'.
+core/src/main/java/io/legado/app/core/select/WordBoundaryPicker.kt	189	43	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'WordBoundaryPicker.Word?'.
+core/src/main/java/io/legado/app/core/select/WordBoundaryPicker.kt	189	57	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'WordBoundaryPicker.Word?'.
+core/src/main/java/io/legado/app/core/select/WordBoundaryPicker.kt	190	24	Argument type mismatch: actual type is 'WordBoundaryPicker.Word?', but 'WordBoundaryPicker.Word' was expected.
+core/src/main/java/io/legado/app/core/settings/SettingsMigrationArbiter.kt	278	57	Unresolved reference 'plusAssign' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/sheet/SheetHeightSnapper.kt	116	67	Argument type mismatch: actual type is 'Pair<Double, Boolean>', but '(SheetTier) -> Pair<Double, Boolean>' was expected.
+core/src/main/java/io/legado/app/core/sheet/SheetHeightSnapper.kt	116	67	Function invocation 'adjustedTarget(...)' expected.
+core/src/main/java/io/legado/app/core/sheet/SheetHeightSnapper.kt	116	67	No value passed for parameter 'tier'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	418	17	Unresolved reference 'ViewScheme'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	418	30	Unresolved reference 'ViewScheme'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	421	21	Unresolved reference 'AllocationEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	422	23	Unresolved reference 'RegionEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	423	8	Unresolved reference 'AllocationResult'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	430	17	Unresolved reference 'ViewScheme'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	430	30	Unresolved reference 'ViewScheme'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	431	21	Unresolved reference 'AllocationEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	432	23	Unresolved reference 'RegionEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	433	8	Unresolved reference 'AllocationResult'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	439	21	Unresolved reference 'AllocationEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	440	8	Unresolved reference 'AllocationResult'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	444	21	Unresolved reference 'AllocationEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	445	23	Unresolved reference 'RegionEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	446	8	Unresolved reference 'AuditReport'.
+core/src/main/java/io/legado/app/core/sky/MeteorShowerPlanner.kt	422	66	Value out of range.
+core/src/main/java/io/legado/app/core/sky/StarFieldLodPlanner.kt	398	51	No value passed for parameter 'comparator'.
+core/src/main/java/io/legado/app/core/sky/TwentyEightMansions.kt	331	8	Unresolved reference 'MansionResult'.
+core/src/main/java/io/legado/app/core/sky/TwentyEightMansions.kt	340	13	Unresolved reference 'MansionResult'.
+core/src/main/java/io/legado/app/core/sky/catalog/StarCatalog.kt	131	36	Argument type mismatch: actual type is 'List<StarName>', but 'MutableList<StarName>' was expected.
+core/src/main/java/io/legado/app/core/stats/EffectiveReadingAttributor.kt	314	13	'when' expression must be exhaustive. Add the 'OVERSIZE_CAP' branch or an 'else' branch.
+core/src/main/java/io/legado/app/core/stats/ReadingEtaEstimator.kt	424	21	Assignment type mismatch: actual type is 'Int', but 'Long' was expected.
+core/src/main/java/io/legado/app/core/stats/ReadingEtaEstimator.kt	429	16	Return type mismatch: expected 'Triple<Long, Int, Int>', actual 'Triple<Long, Int, Long>'.
+core/src/main/java/io/legado/app/core/stats/ReadingProgressArbiter.kt	424	13	Incompatible types 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/stats/ReadingProgressArbiter.kt	425	13	Incompatible types 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/stats/ReadingProgressArbiter.kt	426	23	Unresolved reference 'OPEN_PUNCTUATION'.
+core/src/main/java/io/legado/app/core/stats/ReadingProgressArbiter.kt	427	23	Unresolved reference 'CLOSE_PUNCTUATION'.
+core/src/main/java/io/legado/app/core/stats/ReadingProgressArbiter.kt	428	13	Incompatible types 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/stats/ReadingProgressArbiter.kt	429	13	Incompatible types 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/stats/ReadingProgressArbiter.kt	430	13	Incompatible types 'Int' and 'Byte'.
+core/src/main/java/io/legado/app/core/sync/ProgressMergePolicy.kt	244	26	Unresolved reference 'max' on receiver of type 'Comparator<ProgressRecord>'.
+core/src/main/java/io/legado/app/core/tagcloud/TagCloudLayout.kt	4	20	Unresolved reference 'log1p'.
+core/src/main/java/io/legado/app/core/tagcloud/TagCloudLayout.kt	391	20	Unresolved reference 'log1p'.
+core/src/main/java/io/legado/app/core/tagcloud/TagCloudLayout.kt	392	48	Unresolved reference 'log1p'.
+core/src/main/java/io/legado/app/core/text/glossary/GlossaryCache.kt	43	21	Assignment type mismatch: actual type is 'List<Any>', but 'List<Set<GlossaryKind>>' was expected.
+core/src/main/java/io/legado/app/core/text/glossary/GlossaryCache.kt	52	21	Assignment type mismatch: actual type is 'Map<Any, GlossaryCatalog.GlossaryBundle>', but 'Map<Set<GlossaryKind>, GlossaryCatalog.GlossaryBundle>' was expected.
+core/src/main/java/io/legado/app/core/text/glossary/GlossaryCache.kt	56	21	Assignment type mismatch: actual type is 'List<Any>', but 'List<Set<GlossaryKind>>' was expected.
+core/src/main/java/io/legado/app/core/text/glossary/wire/AssetLineReader.kt	36	25	Restricted suspending functions can invoke member or extension suspending functions only on their restricted coroutine scope.
+core/src/main/java/io/legado/app/core/text/glossary/wire/GlossaryWiring.kt	94	71	'operator' modifier is required on 'fun invoke(relPath: String): Sequence<String>' defined in 'io.legado.app.core.text.glossary.wire.AssetLineReader'.
+core/src/main/java/io/legado/app/core/text/layout/arbiter/ArbiterStats.kt	9	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/arbiter/ArbiterStats.kt	17	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/atlas/Viewport.kt	32	5	Primary constructor of data class must only have property ('val' / 'var') parameters.
+core/src/main/java/io/legado/app/core/text/layout/autofit/Budget.kt	43	27	Unresolved reference 'VALID'.
+core/src/main/java/io/legado/app/core/text/layout/chronicle/Solar.kt	4	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/text/layout/chronicle/Solar.kt	67	31	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/text/layout/chronicle/Solar.kt	68	23	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/text/layout/chronicle/Solar.kt	69	24	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/text/layout/compose/LayoutComposer.kt	101	59	Argument type mismatch: actual type is 'String?', but 'String' was expected.
+core/src/main/java/io/legado/app/core/text/layout/compose/LayoutComposer.kt	236	30	Argument type mismatch: actual type is 'Float', but 'Double' was expected.
+core/src/main/java/io/legado/app/core/text/layout/cooccur/CooccurStats.kt	27	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/cooccur/CooccurStats.kt	38	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/dropcap/DropSpec.kt	3	20	Unresolved reference 'coerceAtLeast'.
+core/src/main/java/io/legado/app/core/text/layout/dropcap/RunAround.kt	4	20	Unresolved reference 'coerceAtLeast'.
+core/src/main/java/io/legado/app/core/text/layout/dualline/DualStats.kt	83	48	Unresolved reference 'toBig' on receiver of type 'NoteCell'.
+core/src/main/java/io/legado/app/core/text/layout/dualline/NoteCell.kt	4	20	Unresolved reference 'maxOf'.
+core/src/main/java/io/legado/app/core/text/layout/floatbox/FloatReserve.kt	21	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/floatbox/FloatReserve.kt	27	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/floatbox/FloatStats.kt	8	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/floatbox/FloatStats.kt	16	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/frost/Grain.kt	13	37	Value out of range.
+core/src/main/java/io/legado/app/core/text/layout/frost/Grain.kt	16	37	Value out of range.
+core/src/main/java/io/legado/app/core/text/layout/frost/Grain.kt	19	38	Value out of range.
+core/src/main/java/io/legado/app/core/text/layout/frost/Grain.kt	22	38	Value out of range.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	25	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	40	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	56	36	Unresolved reference 'toChinese'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	82	20	Unresolved reference 'format'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	92	24	Unresolved reference 'resolveAlign'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	93	17	'when' expression must be exhaustive. Add an 'else' branch.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	129	23	Unresolved reference 'section'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	129	44	Unresolved reference 'CN_BIG_UNITS'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	147	23	Unresolved reference 'CN_DIGITS'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	147	23	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	147	44	Unresolved reference 'CN_SMALL_UNITS'.
+core/src/main/java/io/legado/app/core/text/layout/globe/GreatCircle.kt	7	20	Unresolved reference 'toDegrees'.
+core/src/main/java/io/legado/app/core/text/layout/globe/GreatCircle.kt	8	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/text/layout/globe/GreatCircle.kt	53	29	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/globe/GreatCircle.kt	54	29	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/globe/GreatCircle.kt	55	42	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/globe/GreatCircle.kt	56	45	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/globe/GreatCircle.kt	78	27	Unresolved reference 'toDegrees' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/globe/Path.kt	7	20	Unresolved reference 'toDegrees'.
+core/src/main/java/io/legado/app/core/text/layout/globe/Path.kt	92	52	Unresolved reference 'toDegrees' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/globe/Path.kt	93	49	Unresolved reference 'toDegrees' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/globe/Sphere.kt	8	20	Unresolved reference 'toDegrees'.
+core/src/main/java/io/legado/app/core/text/layout/globe/Sphere.kt	9	20	Unresolved reference 'toRadians'.
+core/src/main/java/io/legado/app/core/text/layout/globe/Sphere.kt	128	30	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/globe/Sphere.kt	129	30	Unresolved reference 'toRadians' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/globe/Sphere.kt	143	56	Unresolved reference 'toDegrees' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/globe/Sphere.kt	144	45	Unresolved reference 'toDegrees' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/text/layout/glyph/CharScan.kt	71	58	Argument type mismatch: actual type is 'Int', but 'GlyphJudge' was expected.
+core/src/main/java/io/legado/app/core/text/layout/goldbar/BarStats.kt	9	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/goldbar/BarStats.kt	21	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/graph/GraphStats.kt	17	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/graph/GraphStats.kt	33	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	21	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	29	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	43	20	Unresolved reference 'solid'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	44	21	Unresolved reference 'dashed'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	45	21	Unresolved reference 'double'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	54	36	Unresolved reference 'MIN_VISIBLE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	55	35	Unresolved reference 'MIN_VISIBLE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	62	44	Unresolved reference 'MIN_VISIBLE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/StrokeScale.kt	32	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/hairline2/StrokeScale.kt	40	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/hairline2/StrokeScale.kt	59	41	Unresolved reference 'FALLBACK_DENSITY'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/StrokeScale.kt	61	29	Unresolved reference 'MIN_VISIBLE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/StrokeScale.kt	64	25	Unresolved reference 'MIN_VISIBLE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/heading/HeadingMetrics.kt	32	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/heading/HeadingMetrics.kt	44	7	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/hitarea/Clamp.kt	3	20	Unresolved reference 'maxOf'.
+core/src/main/java/io/legado/app/core/text/layout/hitarea/Clamp.kt	4	20	Unresolved reference 'minOf'.
+core/src/main/java/io/legado/app/core/text/layout/hitarea/Expand.kt	4	20	Unresolved reference 'minOf'.
+core/src/main/java/io/legado/app/core/text/layout/importer/Chunk.kt	3	20	Unresolved reference 'minOf'.
+core/src/main/java/io/legado/app/core/text/layout/index/CatalogStats.kt	13	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/index/CatalogStats.kt	24	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/inkpath/Sample.kt	3	20	Unresolved reference 'isFinite'.
+core/src/main/java/io/legado/app/core/text/layout/inkpath/Spline.kt	3	20	Unresolved reference 'isFinite'.
+core/src/main/java/io/legado/app/core/text/layout/inkpath/Thin.kt	5	20	Unresolved reference 'isFinite'.
+core/src/main/java/io/legado/app/core/text/layout/inkpath/Width.kt	4	20	Unresolved reference 'isFinite'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	27	36	Unresolved reference 'Deviation'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	32	37	Unresolved reference 'pageOrdinal'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	33	36	Unresolved reference 'metric'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	35	39	Unresolved reference 'actual'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	36	24	Unresolved reference 'actual'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	36	51	Unresolved reference 'pageOrdinal'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	38	29	Unresolved reference 'metric'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	38	50	Unresolved reference 'pageOrdinal'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	38	65	Unresolved reference 'actual'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlineMetrics.kt	29	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlineMetrics.kt	46	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	149	14	Unresolved reference 'mapIndexed' on receiver of type 'SortedMap<Int, List<LaidRecord>>'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	149	27	Cannot infer type for value parameter 'index'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	149	34	Cannot infer type for implicit value parameter 'it'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	149	34	Operator call 'component1()' is ambiguous for destructuring of type '??? (Unknown type for value parameter <destruct>)'. Applicable candidates:
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	149	34	Operator call 'component2()' is ambiguous for destructuring of type '??? (Unknown type for value parameter <destruct>)'. Applicable candidates:
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	150	41	Cannot infer type for value parameter 'rec'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	152	43	Unresolved reference 'spanOrdinal'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	153	36	Unresolved reference 'pair'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	154	41	Unresolved reference 'page'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	154	71	Unresolved reference 'spanOrdinal'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	154	91	Unresolved reference 'page'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	155	46	Unresolved reference 'degradedSingle'.
+core/src/main/java/io/legado/app/core/text/layout/justify/JustifyStats.kt	9	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/justify/JustifyStats.kt	21	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/ladder/KeepTogether.kt	3	20	Unresolved reference 'coerceAtLeast'.
+core/src/main/java/io/legado/app/core/text/layout/layer/LayerStats.kt	9	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/layer/LayerStats.kt	17	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/measure/RankFix.kt	91	25	Argument type mismatch: actual type is 'Int', but 'Double' was expected.
+core/src/main/java/io/legado/app/core/text/layout/measure/RankFix.kt	106	25	Argument type mismatch: actual type is 'Int', but 'Double' was expected.
+core/src/main/java/io/legado/app/core/text/layout/noteref/NoteNumbering.kt	94	28	Return type mismatch: expected 'String', actual 'Char'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	70	56	Unresolved reference 'Resolution'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	77	30	Unresolved reference 'scheme'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	103	61	Unresolved reference 'scheme'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	104	49	Unresolved reference 'scheme'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	105	53	Unresolved reference 'invalid'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	106	53	Unresolved reference 'assumed'.
+core/src/main/java/io/legado/app/core/text/layout/orphan/OrphanSpec.kt	74	24	No value passed for parameter 'minHeadLines'.
+core/src/main/java/io/legado/app/core/text/layout/orphan/OrphanSpec.kt	74	24	No value passed for parameter 'minTailLines'.
+core/src/main/java/io/legado/app/core/text/layout/orphan/OrphanSpec.kt	74	35	No parameter with name 'head' found.
+core/src/main/java/io/legado/app/core/text/layout/orphan/OrphanSpec.kt	74	48	No parameter with name 'tail' found.
+core/src/main/java/io/legado/app/core/text/layout/palette/ContrastFix.kt	59	14	The feature "unnamed local variables" is experimental and should be enabled explicitly. This can be done by supplying the compiler argument '-XXLanguage:+UnnamedLocalVariables', but note that no stability guarantees are provided.
+core/src/main/java/io/legado/app/core/text/layout/palette/DominantHue.kt	72	23	Argument type mismatch: actual type is 'Double', but 'Int' was expected.
+core/src/main/java/io/legado/app/core/text/layout/quote/QuoteBlock.kt	20	5	Primary constructor of data class must only have property ('val' / 'var') parameters.
+core/src/main/java/io/legado/app/core/text/layout/readpos/Ledger.kt	100	48	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/text/layout/readpos/Ledger.kt	100	60	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/text/layout/readpos/Ledger.kt	101	21	Return type mismatch: expected 'Comparable<uninferred R (of fun <T, R : Comparable<R>> Iterable<T>.minByOrNull)>', actual 'Pair<Long, String>'.
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	4	20	Unresolved reference 'maxOf'.
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	16	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	33	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	52	29	Unresolved reference 'DEFAULT_CHAR_SIZE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	53	28	Unresolved reference 'DEFAULT_MIN_SIZE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	58	82	Unresolved reference 'DEFAULT_CHAR_SIZE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	59	82	Unresolved reference 'DEFAULT_MIN_SIZE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonOutline.kt	22	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonOutline.kt	41	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonStats.kt	64	40	Overload resolution ambiguity between candidates:
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonStats.kt	65	48	Overload resolution ambiguity between candidates:
+core/src/main/java/io/legado/app/core/text/layout/ribbon/TextInset.kt	16	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/ribbon/TextInset.kt	32	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/ruby/RubyPlace.kt	3	20	Unresolved reference 'maxOf'.
+core/src/main/java/io/legado/app/core/text/layout/spread/CurlGeometry.kt	63	58	Argument type mismatch: actual type is 'Double', but 'Float' was expected.
+core/src/main/java/io/legado/app/core/text/layout/spread/CurlGeometry.kt	63	63	Argument type mismatch: actual type is 'Double', but 'Float' was expected.
+core/src/main/java/io/legado/app/core/text/layout/texture/ValueNoise.kt	17	37	Value out of range.
+core/src/main/java/io/legado/app/core/text/layout/texture/ValueNoise.kt	20	37	Value out of range.
+core/src/main/java/io/legado/app/core/text/layout/texture/ValueNoise.kt	23	38	Value out of range.
+core/src/main/java/io/legado/app/core/text/layout/texture/ValueNoise.kt	26	38	Value out of range.
+core/src/main/java/io/legado/app/core/text/layout/timeline/PageBreak.kt	3	20	Unresolved reference 'coerceAtLeast'.
+core/src/main/java/io/legado/app/core/text/layout/timeline/TimelineRow.kt	3	20	Unresolved reference 'coerceAtLeast'.
+core/src/main/java/io/legado/app/core/text/layout/tree/TreeStats.kt	14	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/tree/TreeStats.kt	24	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/warmap/FlagLayout.kt	4	20	Unresolved reference 'maxOf'.
+core/src/main/java/io/legado/app/core/text/layout/zone/Region.kt	17	12	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/zone/Region.kt	49	8	Redeclaration:
+core/src/main/java/io/legado/app/core/text/layout/zone/Region.kt	68	25	Unresolved reference 'DEFAULT_GUTTER_PX'.
+core/src/main/java/io/legado/app/core/text/layout/zone/Region.kt	69	28	Unresolved reference 'DEFAULT_MIN_REGION_PX'.
+core/src/main/java/io/legado/app/core/text/layout/zone/Region.kt	99	20	Unresolved reference 'wholeFrame'.
+core/src/main/java/io/legado/app/core/text/layout/zone/Region.kt	112	20	Unresolved reference 'wholeFrame'.
+core/src/main/java/io/legado/app/core/text/match/AhoCorasick.kt	89	58	Argument type mismatch: actual type is 'MutableList<MutableList<Int>>', but 'MutableList<Int>' was expected.
+core/src/main/java/io/legado/app/core/text/match/AhoCorasick.kt	90	62	Argument type mismatch: actual type is 'MutableList<MutableList<Int>>', but 'MutableList<Int>' was expected.
+core/src/main/java/io/legado/app/core/text/normalize/NormalizeProfile.kt	23	24	Companion object of enum class 'NormalizeProfile' is uninitialized here.
+core/src/main/java/io/legado/app/core/text/normalize/NormalizeProfile.kt	26	24	Companion object of enum class 'NormalizeProfile' is uninitialized here.
+core/src/main/java/io/legado/app/core/text/normalize/NormalizeProfile.kt	26	36	Companion object of enum class 'NormalizeProfile' is uninitialized here.
+core/src/main/java/io/legado/app/core/text/normalize/NormalizeProfile.kt	31	15	Companion object of enum class 'NormalizeProfile' is uninitialized here.
+core/src/main/java/io/legado/app/core/text/normalize/NormalizeProfile.kt	31	27	Companion object of enum class 'NormalizeProfile' is uninitialized here.
+core/src/main/java/io/legado/app/core/text/normalize/NormalizeProfile.kt	31	42	Companion object of enum class 'NormalizeProfile' is uninitialized here.
+core/src/main/java/io/legado/app/core/text/normalize/NormalizeProfile.kt	31	55	Companion object of enum class 'NormalizeProfile' is uninitialized here.
+core/src/main/java/io/legado/app/core/text/normalize/NormalizeRule.kt	37	33	This type has a constructor, so it must be initialized here.
+core/src/main/java/io/legado/app/core/text/normalize/NormalizeRule.kt	46	30	This type has a constructor, so it must be initialized here.
+core/src/main/java/io/legado/app/core/theme/ContrastAudit.kt	458	15	Unresolved reference 'AuditMode'.
+core/src/main/java/io/legado/app/core/theme/ContrastAudit.kt	459	23	Unresolved reference 'AuditEntry'.
+core/src/main/java/io/legado/app/core/theme/InkPaletteContract.kt	537	15	Unresolved reference 'ThemeMode'.
+core/src/main/java/io/legado/app/core/theme/ThemeTierSchedule.kt	303	21	Unresolved reference 'FollowMode'.
+core/src/main/java/io/legado/app/core/theme/ThemeTierSchedule.kt	307	19	Unresolved reference 'BookKind'.
+core/src/main/java/io/legado/app/core/theme/ThemeTokenDerive.kt	285	57	No value passed for parameter 'tokens'.
+core/src/main/java/io/legado/app/core/theme/ThemeTokenDerive.kt	285	65	No parameter with name 'table' found.
+core/src/main/java/io/legado/app/core/theme/ThemeTokenDerive.kt	459	15	Unresolved reference 'TokenMode'.
+core/src/main/java/io/legado/app/core/timeline/EraAxisTicks.kt	232	29	Argument type mismatch: actual type is 'List<EraAxisTicks.SegmentConflict>', but 'List<EraAxisTicks.AxisTicksResult.SegmentConflict>' was expected.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	28	38	Unresolved reference 'entries'.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	28	57	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	28	67	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	28	72	Unresolved reference 'year'.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	28	80	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	28	85	Unresolved reference 'id'.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	31	29	Unresolved reference 'entries'.
+core/src/main/java/io/legado/app/core/timeline/topic/TopicTimelineLoader.kt	64	36	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
+core/src/main/java/io/legado/app/core/timeline/topic/TopicTimelineLoader.kt	71	25	Argument type mismatch: actual type is 'String?', but 'String' was expected.
+core/src/main/java/io/legado/app/core/timeline/topic/TopicTimelineLoader.kt	86	36	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
+core/src/main/java/io/legado/app/core/timeline/topic/TopicTimelineLoader.kt	95	25	Argument type mismatch: actual type is 'String?', but 'String' was expected.
+core/src/main/java/io/legado/app/core/wire/CorePipelines.kt	392	5	Missing return statement.
+core/src/main/java/io/legado/app/core/zip/ArchiveImportSelector.kt	322	5	Missing return statement.

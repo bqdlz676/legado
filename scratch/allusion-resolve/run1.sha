@@ -1,0 +1,5 @@
+644608b5a56c8221703c0d828ad9db7a4bce5156a5c83ac69afad35d89924528  app/src/main/assets/lexicon/allusion/allusion_resolved.tsv
+21f10f0cc55284d1e49da62a9a2e82c2aed9ae51075c751cf145b356aaa2877b  app/src/main/assets/lexicon/allusion/allusion_polysemy.tsv
+53458b9fb2520661619ba60395cc25924eae228a0ac57fc787bfdd2d7215a89c  app/src/main/assets/lexicon/allusion/allusion_prefix_audit.tsv
+f09b06f2c5fc00278664f40b7e77bdf365e2f812e23e85884dcc031ff0824c48  app/src/main/assets/_unresolved/allusion.tsv
+1b410d7de798f8cf41e9cc5d43f4230fd5ec589bc78f6d0c2d497a7a0246eafe  app/src/main/assets/_unresolved/_retired.tsv

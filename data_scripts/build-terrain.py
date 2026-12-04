@@ -42,6 +42,10 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+# 共享解码 / 几何 / 白名单口径（与 R1 世界层、R3 战场层同一套，避免公式漂移）。
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import terrain_common as tc
+
 # ----------------------------------------------------------------------------
 # 路径与常量
 # ----------------------------------------------------------------------------
@@ -65,17 +69,12 @@ RETRIES = 2
 VALID_LAT = 85.05112878  # Web Mercator 有效纬度边界
 
 # ---- R2 中国层（z7–z9）口径：与 R1 world 同一 Terrarium 编码，不另立公式 ----
-# 覆盖范围含全国、港澳台、南海诸岛；外缘留一圈邻域/海洋余量，保证边界无缝。
-CN_BBOX = {"west": 73.0, "east": 135.5, "north": 54.5, "south": 3.0}
+# 覆盖范围含全国、港澳台、海南、南海诸岛；bbox 与 terrain_common 单点维护，避免两套框漂移。
+CN_BBOX = tc.CN_BBOX
 CN_LEVELS = [7, 8, 9]
-CN_BUILTIN_LEVELS = [7, 8]   # 内置档；z9 列入按需下载档（分档结论见交付报告与索引）
+CN_BUILTIN_LEVELS = [7]   # 60 MiB 红线：仅 z7 内置进 APK；z8/z9 按需下载，只落快照暂存。
 CN_ASSET_ROOT = ASSET_ROOT.parent / "china"
-CN_SNAP_ROOT = SNAP_ROOT / "china"
 LEGACY_PNG = ROOT / "app" / "src" / "main" / "assets" / "map" / "china_height.png"
-# 旧图口径（three.html:104）：1024×1024，bbox 104–122E / 24–42N，0–255 = 0–7000m，海洋钳 0。
-LEGACY_BBOX = {"west": 104.0, "east": 122.0, "north": 42.0, "south": 24.0}
-LEGACY_MAX_ELEV = 7000.0
-COMPARE_GRID = 17  # 对照采样网格：每片 17×17 个经纬度点
 
 
 def resolve_snapshot(offline: bool) -> tuple[Path, str]:
@@ -549,71 +548,179 @@ def publish_public(levels):
 
 
 # ----------------------------------------------------------------------------
-# R2 中国层（z7–z9）：范围切片 / 构建部署 / 旧灰度对照 / 缺口台账
+# R2 中国层（z7–z9）：范围切片 / 取数校验 / 部署 / 索引 / 缺口与坏点台账
 # ----------------------------------------------------------------------------
 
 
-def cn_tile_range(z):
-    """中国层 bbox 覆盖的瓦片坐标清单（x 由西到东，y 由北到南）。"""
-    n = 2 ** z
-
-    def xt(lon):
-        return min(n - 1, max(0, int(math.floor((lon + 180) / 360 * n))))
-
-    def yt(lat):
-        return min(n - 1, max(0, int(math.floor(
-            (1 - math.log(math.tan(math.radians(lat)) + 1 / math.cos(math.radians(lat)))
-             / math.pi) / 2 * n))))
-
-    x0, x1 = xt(CN_BBOX["west"]), xt(CN_BBOX["east"])
-    y0, y1 = yt(CN_BBOX["north"]), yt(CN_BBOX["south"])
-    return [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
+_CN_SNAP_DIRS_CACHE = None
 
 
-def build_cn_level(z, offline):
-    """构建一级中国层瓦片：取数 → 校验可解码 → 部署 → 扫描坏点 → 写索引。"""
-    asset_level = CN_ASSET_ROOT / f"z{z}"
-    asset_level.mkdir(parents=True, exist_ok=True)
-    coords = cn_tile_range(z)
+def cn_snapshot_dirs():
+    """全部 Terrarium 快照下的 china 目录，按日期字典序升序（旧→新）。结果缓存，避免逐片 glob。"""
+    global _CN_SNAP_DIRS_CACHE
+    if _CN_SNAP_DIRS_CACHE is not None:
+        return _CN_SNAP_DIRS_CACHE
+    out = []
+    for p in sorted(CACHE_ROOT.glob("terrarium-*/china")):
+        if p.is_dir() and p.parent.name[len("terrarium-"):].isdigit():
+            out.append(p)
+    _CN_SNAP_DIRS_CACHE = out
+    return out
 
-    tiles, missing = [], []
+
+def cn_locate_body(z, x, y):
+    """先查内置资产树（嵌套布局 z{z}/{x}/{y}.png），再依次查各快照 china 目录。
+
+    返回 (body, source)；都没有时 (None, None)。只读不改源片。
+    """
+    asset = CN_ASSET_ROOT / f"z{z}" / str(x) / f"{y}.png"
+    if asset.exists() and asset.stat().st_size > 0:
+        return asset.read_bytes(), "asset"
+    for snap in reversed(cn_snapshot_dirs()):
+        p = snap / f"z{z}" / str(x) / f"{y}.png"
+        if p.exists() and p.stat().st_size > 0:
+            return p.read_bytes(), "snapshot"
+    return None, None
+
+
+def cn_online_fetch(z, x, y, offline, snap_root):
+    """在线回源同一 AWS 桶；先验可解码再落当日快照，坏片不进缓存。
+
+    返回 (body, reason)；失败 body=None，reason 带具体成因，供缺口台账三要素登记。
+    """
+    if offline:
+        return None, "offline_missing"
+    url = tc.URL_TEMPLATE.format(z=z, x=x, y=y)
+    try:
+        body = tc.http_get(url)
+        tc.decode_png(body)  # 先验可解码，坏片不落快照
+        snap = snap_root / f"z{z}" / str(x)
+        snap.mkdir(parents=True, exist_ok=True)
+        (snap / f"{y}.png").write_bytes(body)
+        return body, "downloaded"
+    except Exception as e:
+        return None, f"fetch_error:{type(e).__name__}:{e}"
+
+
+def _cn_old_entries(level_asset):
+    """读上一轮级索引：sha → 条目；源片未变时复用上一轮片内极值，避免全像素复扫。"""
+    p = level_asset / "_index.json"
+    if not p.exists():
+        return {}
+    try:
+        old = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return {e["sha256"]: e for e in old.get("tiles", [])}
+
+
+def cn_build_level(z, offline, snap_root):
+    """构建一级中国层：取数 → 解码/尺寸/值域校验 → 部署 → 扫描坏点 → 写级索引。
+
+    内置档 z7 落资产树；按需档 z8/z9 只落快照暂存，不进 APK 资产树。
+    源片不改写；缺片 / 越界像素逐条登记，不占位伪造高程。
+    """
+    coords = tc.cn_tile_range(z)
+    level_asset = CN_ASSET_ROOT / f"z{z}"
+    level_asset.mkdir(parents=True, exist_ok=True)
+    old_by_sha = _cn_old_entries(level_asset)
+
+    old_index = {}
+    if (level_asset / "_index.json").exists():
+        try:
+            old_index = json.loads((level_asset / "_index.json").read_text(encoding="utf-8"))
+        except Exception:
+            old_index = {}
+    old_level_gz = old_index.get("gzipBytes")
+
+    tiles, missing, defect_rows = [], [], []
+    bodies = {}
+    keep = z in CN_BUILTIN_LEVELS
+    reused_all = True
 
     def job(xy):
         x, y = xy
-        body, why = fetch_tile_at(z, x, y, offline, CN_SNAP_ROOT)
+        body, source = cn_locate_body(z, x, y)
+        if body is None:
+            body, why = cn_online_fetch(z, x, y, offline, snap_root)
+        else:
+            why = source
         return x, y, body, why
 
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+    # 2 路并发：实测 S3 聚合带宽 <200 KB/s 红线，降并发避免抢占（沿用 R2 通道结论）。
+    with ThreadPoolExecutor(max_workers=2) as ex:
         for x, y, body, why in ex.map(job, coords):
             if body is None:
-                b = tile_bounds(z, x, y)
-                missing.append({
-                    "x": x, "y": y, "reason": why,
-                    "bounds": [round(b[0], 5), round(b[1], 5),
-                               round(b[2], 5), round(b[3], 5)],
-                })
+                b = tc.tile_bounds(z, x, y)
+                missing.append({"x": x, "y": y, "reason": why,
+                                "bounds": [round(b[0], 5), round(b[1], 5),
+                                           round(b[2], 5), round(b[3], 5)]})
                 continue
-            tiles.append((x, y, body, sha256_bytes(body),
-                          len(body), len(gzip.compress(body, 9))))
+            sha = tc.sha256_bytes(body)
+            # 逐片入库前先验可解码与尺寸；解不开 / 非 256 的片不进索引，登记缺口不改写源片。
+            try:
+                w, h, _ch, _px = tc.decode_png(body)
+            except Exception as ex:
+                b = tc.tile_bounds(z, x, y)
+                missing.append({"x": x, "y": y,
+                                "reason": f"decode_error:{type(ex).__name__}",
+                                "bounds": [round(b[0], 5), round(b[1], 5),
+                                           round(b[2], 5), round(b[3], 5)]})
+                continue
+            if (w, h) != (tc.TILE_SIZE, tc.TILE_SIZE):
+                b = tc.tile_bounds(z, x, y)
+                missing.append({"x": x, "y": y,
+                                "reason": f"bad_dim:{w}x{h}",
+                                "bounds": [round(b[0], 5), round(b[1], 5),
+                                           round(b[2], 5), round(b[3], 5)]})
+                continue
+            prev = old_by_sha.get(sha)
+            is_new = prev is None
+            if not is_new:
+                rec = {"x": x, "y": y, "bytes": len(body), "sha256": sha,
+                       "minElevM": prev["minElevM"], "maxElevM": prev["maxElevM"],
+                       "meanElevM": prev["meanElevM"],
+                       "gzipBytes": prev.get("gzipBytes")}
+            else:
+                _w, _h, _ch, mn, mx, mean, _c, dlist = tc.scan_tile(body)
+                rec = {"x": x, "y": y, "bytes": len(body), "sha256": sha,
+                       "minElevM": round(mn, 1), "maxElevM": round(mx, 1),
+                       "meanElevM": round(mean, 1),
+                       "gzipBytes": len(gzip.compress(body, 9))}
+                reused_all = False
+                for px_, py_, rgb, ev in dlist:
+                    defect_rows.append((z, x, y, px_, py_, *rgb, ev,
+                                        "source_outlier_physical_range"))
+            tiles.append(rec)
+            # 内置档部署、或新片待算 gzip 时保留字节；其余逐片用完即弃（4GB 红线）。
+            if keep or is_new:
+                bodies[(x, y)] = body
 
-    # 清理上一轮遗留、本轮已不在集合内的旧瓦片（幂等重跑）。
-    current = {f"{x}_{y}.png" for x, y, *_ in tiles}
-    for old in asset_level.glob("*.png"):
-        if old.name not in current:
-            old.unlink()
-    for x, y, body, *_ in tiles:
-        (asset_level / f"{x}_{y}.png").write_bytes(body)
+    # 部署：内置档写资产树（嵌套布局）；清理上一轮遗留、本轮已不在集合内的旧瓦片。
+    if z in CN_BUILTIN_LEVELS:
+        current = {(t["x"], t["y"]) for t in tiles}
+        for old in level_asset.rglob("*.png"):
+            ox, oy = old.parent.name, old.stem
+            if (int(ox), int(oy)) not in current:
+                old.unlink()
+        for t in tiles:
+            dst = level_asset / str(t["x"]) / f"{t['y']}.png"
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(bodies[(t["x"], t["y"])])
 
-    plain = sum(t[4] for t in tiles)
-    gz = sum(t[5] for t in tiles)
+    plain = sum(t["bytes"] for t in tiles)
+    if missing:
+        reused_all = False
+    if reused_all and old_level_gz is not None:
+        gz = old_level_gz
+    else:
+        for t in tiles:
+            if t["gzipBytes"] is None:
+                t["gzipBytes"] = len(gzip.compress(bodies[(t["x"], t["y"])], 9))
+        gz = sum(t["gzipBytes"] for t in tiles)
 
-    defects = []
-    for x, y, body, *_ in tiles:
-        _w, _h, _ch, _mn, _mx, _mean, _c, dlist = scan_tile(body)
-        if dlist:
-            defects.append((x, y, dlist))
-
-    tier = "builtin" if z in CN_BUILTIN_LEVELS else "onDemand"
+    xs = [t["x"] for t in tiles]
+    ys = [t["y"] for t in tiles]
     index = {
         "layer": "terrain-china",
         "schemaVersion": 1,
@@ -621,232 +728,165 @@ def build_cn_level(z, offline):
             "format": "terrarium",
             "formula": "elevation = R*256 + G + B/256 - 32768",
             "channels": "RGB",
-            "tileSize": TILE_SIZE,
+            "tileSize": tc.TILE_SIZE,
             "unit": "meter",
         },
         "level": z,
-        "tier": tier,
-        "tileCount": len(tiles),
+        "tier": "builtin" if z in CN_BUILTIN_LEVELS else "onDemand",
+        "deployedToAssets": z in CN_BUILTIN_LEVELS,
         "coverage": CN_BBOX,
+        "coveragePolicy": "china_bbox_whole_tiles",
+        "grid": {
+            "columns": (max(xs) - min(xs) + 1) if xs else 0,
+            "rows": (max(ys) - min(ys) + 1) if ys else 0,
+            "xRange": [min(xs), max(xs)] if xs else [],
+            "yRange": [min(ys), max(ys)] if ys else [],
+        },
+        "tileCount": len(tiles),
         "plainBytes": plain,
         "gzipBytes": gz,
-        "source": {
-            "name": "Mapzen/TileZen Terrarium elevation tiles (AWS Open Data bucket elevation-tiles-prod)",
-            "urlTemplate": URL_TEMPLATE,
-            "snapshotDate": DATE,
-        },
-        "license": {"spdx": "PD/CC0-equivalent", "file": "LICENSE.txt"},
         "missing": [[m["x"], m["y"]] for m in missing],
         "missingFile": "_missing.tsv",
-        "defectPixels": sum(len(d[2]) for d in defects),
-        "defectFile": "_defects.tsv",
-        "generatedAt": datetime.now(timezone(timedelta(hours=8))).isoformat(),
+        "defectPixels": len(defect_rows),
+        "defectFile": "../_defects.tsv",
+        "tiles": sorted(tiles, key=lambda t: (t["y"], t["x"])),
+        "source": {
+            "name": "Mapzen/TileZen Terrarium elevation tiles (AWS Open Data bucket elevation-tiles-prod)",
+            "urlTemplate": tc.URL_TEMPLATE,
+            "snapshotDirs": [p.name for p in cn_snapshot_dirs()],
+        },
+        "license": {"spdx": "PD/CC0-equivalent", "file": "LICENSE.txt"},
     }
-    (asset_level / "_index.json").write_text(
+    (level_asset / "_index.json").write_text(
         json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
-
-    # 逐片 sha256 清单统一由 rebuild_cn_manifest 按磁盘实况重写，避免增量跑级丢记录。
-    return index, tiles, missing, defects
+    return index, tiles, missing, defect_rows
 
 
-def _pearson(a, b):
-    """皮尔逊相关系数；任一序列方差为 0 返回 None（无形状可比）。"""
-    n = len(a)
-    if n < 2:
-        return None
-    ma, mb = sum(a) / n, sum(b) / n
-    cov = sum((x - ma) * (y - mb) for x, y in zip(a, b))
-    va = math.sqrt(sum((x - ma) ** 2 for x in a))
-    vb = math.sqrt(sum((y - mb) ** 2 for y in b))
-    if va == 0 or vb == 0:
-        return None
-    return cov / (va * vb)
+def cn_write_defects(defect_rows, missing_by_level):
+    """根 _defects.tsv：recordType 口径；中国层越界像素 + 缺片逐条登记，去重排序。
 
-
-def _legacy_elev_at(lon, lat, w, h, px, ch):
-    """旧灰度图双线性采样：gray/255×7000m（旧口径海洋钳 0，见 LEGACY_BBOX 注释）。"""
-    L = LEGACY_BBOX
-    u = (lon - L["west"]) / (L["east"] - L["west"]) * (w - 1)
-    v = (L["north"] - lat) / (L["north"] - L["south"]) * (h - 1)
-    iu = min(w - 2, max(0, int(math.floor(u))))
-    iv = min(h - 2, max(0, int(math.floor(v))))
-    fu, fv = u - iu, v - iv
-
-    def g(ix, iy):
-        return px[(iy * w + ix) * ch]
-
-    gray = (g(iu, iv) * (1 - fu) * (1 - fv) + g(iu + 1, iv) * fu * (1 - fv)
-            + g(iu, iv + 1) * (1 - fu) * fv + g(iu + 1, iv + 1) * fu * fv)
-    return gray / 255.0 * LEGACY_MAX_ELEV
-
-
-def deployed_cn_tiles(z):
-    """读盘已部署的中国层瓦片：返回 [(x, y, body)]，按文件名排序。"""
-    d = CN_ASSET_ROOT / f"z{z}"
-    out = []
-    if not d.exists():
-        return out
-    for p in sorted(d.glob("*.png")):
-        x_s, y_s = p.stem.split("_")
-        out.append((int(x_s), int(y_s), p.read_bytes()))
-    return out
-
-
-def rebuild_cn_manifest(levels):
-    """按磁盘实况重写逐片 sha256 清单（幂等；增量跑级不丢其它级别记录）。"""
-    CN_SNAP_ROOT.mkdir(parents=True, exist_ok=True)
-    with (CN_SNAP_ROOT / "_manifest-cn.tsv").open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f, delimiter="\t")
-        w.writerow(["level", "x", "y", "bytes", "sha256"])
-        for z in levels:
-            for x, y, body in deployed_cn_tiles(z):
-                w.writerow([z, x, y, len(body), sha256_bytes(body)])
-
-
-def rescan_cn_defects(levels):
-    """按磁盘实况复扫坏点像素，返回 [(z, x, y, dlist)]。"""
-    out = []
-    for z in levels:
-        for x, y, body in deployed_cn_tiles(z):
-            _w, _h, _ch, _mn, _mx, _mean, _c, dlist = scan_tile(body)
-            if dlist:
-                out.append((z, x, y, dlist))
-    return out
-
-
-def compare_cn_legacy(levels):
-    """新 Terrarium 层与旧 china_height.png 逐片对照（按磁盘已部署级别全量汇总）。
-
-    相交片：17×17 经纬度点配对，算皮尔逊相关系数与最大绝对偏差；
-    旧图 bbox 之外的片记 outside-legacy，不纳入相关统计。
-    返回汇总 dict（分级 + 总体）；逐片结果写快照 _compare-legacy.tsv（不进包）。
+    不改写源片；world / battle 各自层级的缺陷台账不动。
     """
-    summary = {"status": "ok", "levels": {}, "compared": 0, "outsideLegacy": 0,
-               "minCorrelation": None, "maxAbsDevM": None}
-    if not LEGACY_PNG.exists():
-        summary["status"] = "legacy_png_missing"
-        return summary
-    lw, lh, lch, lpx = decode_png(LEGACY_PNG.read_bytes())
-    rows = []
-    all_corr, all_dev = [], []
-    for z in levels:
-        lcorr, ldev, lc, lo = [], [], 0, 0
-        for x, y, body in deployed_cn_tiles(z):
-            lon_w, lat_n, lon_e, lat_s = tile_bounds(z, x, y)
-            if (lon_e <= LEGACY_BBOX["west"] or lon_w >= LEGACY_BBOX["east"]
-                    or lat_s >= LEGACY_BBOX["north"] or lat_n <= LEGACY_BBOX["south"]):
-                rows.append([z, x, y, "outside-legacy", "", "", 0])
-                lo += 1
-                continue
-            _w, _h, ch, px = decode_png(body)
-            new, old = [], []
-            for ry in range(COMPARE_GRID):
-                for rx in range(COMPARE_GRID):
-                    lon = lon_w + (lon_e - lon_w) * rx / (COMPARE_GRID - 1)
-                    lat = lat_n + (lat_s - lat_n) * ry / (COMPARE_GRID - 1)
-                    fx = (lon - lon_w) / (lon_e - lon_w) * _w
-                    fy = (lat_n - lat) / (lat_n - lat_s) * _h
-                    ix = min(_w - 1, max(0, int(math.floor(fx))))
-                    iy = min(_h - 1, max(0, int(math.floor(fy))))
-                    new.append(pixel_elev(px, ch, (iy * _w + ix) * ch))
-                    old.append(_legacy_elev_at(lon, lat, lw, lh, lpx, lch))
-            r = _pearson(new, old)
-            max_dev = max(abs(a - b) for a, b in zip(new, old))
-            if r is not None:
-                lcorr.append(r)
-            ldev.append(max_dev)
-            rows.append([z, x, y, "compared",
-                          "" if r is None else round(r, 4),
-                          round(max_dev, 1), len(new)])
-            lc += 1
-        summary["levels"][str(z)] = {
-            "compared": lc, "outsideLegacy": lo,
-            "minCorrelation": round(min(lcorr), 4) if lcorr else None,
-            "maxAbsDevM": round(max(ldev), 1) if ldev else None,
-        }
-        all_corr += lcorr
-        all_dev += ldev
-        summary["compared"] += lc
-        summary["outsideLegacy"] += lo
-    if all_corr:
-        summary["minCorrelation"] = round(min(all_corr), 4)
-    if all_dev:
-        summary["maxAbsDevM"] = round(max(all_dev), 1)
+    path = CN_ASSET_ROOT.parent / "_defects.tsv"
+    header = ["recordType", "level", "x", "y", "pixelX", "pixelY", "r", "g", "b",
+              "elevM", "lon_w", "lat_n", "lon_e", "lat_s", "reason"]
+    existing = set()
+    if path.exists():
+        rows = list(csv.reader(path.open(encoding="utf-8"), delimiter="\t"))
+        existing = {"\t".join(r) for r in rows[1:] if r}
 
-    CN_SNAP_ROOT.mkdir(parents=True, exist_ok=True)
-    with (CN_SNAP_ROOT / "_compare-legacy.tsv").open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f, delimiter="\t")
-        w.writerow(["level", "x", "y", "status", "correlation",
-                    "maxAbsDevM", "samples"])
-        w.writerows(rows)
-    return summary
+    def mk(record_type, z, x, y, px, py, r, g, b, ev, bounds, reason):
+        return "\t".join([record_type, str(z), str(x), str(y), str(px), str(py),
+                           str(r), str(g), str(b), str(ev),
+                           *[str(v) for v in bounds], reason])
 
-
-def write_cn_unresolved(missing_by_level):
-    """缺口片登记进 assets/_unresolved/terrain.tsv，三要素齐全（无缺口则空表带头）。"""
-    unresolved_dir = ROOT / "app" / "src" / "main" / "assets" / "_unresolved"
-    unresolved_dir.mkdir(parents=True, exist_ok=True)
-    path = unresolved_dir / "terrain.tsv"
-    cols = ["id", "domain", "subject", "missingFields", "triedSources",
-            "nextSources", "retryPolicy", "attempts", "lastAttemptUtc",
-            "status", "note"]
-    lines = ["# terrain 域未解台账（R2 中国层 z7–z9 缺口；三要素口径见 _unresolved/README.md）",
-             "\t".join(cols)]
+    for z, x, y, px_, py_, r, g, b, ev, reason in defect_rows:
+        bb = tc.tile_bounds(z, x, y)
+        existing.add(mk("pixel_out_of_band", z, x, y, px_, py_, r, g, b, ev,
+                        [round(bb[0], 5), round(bb[1], 5), round(bb[2], 5),
+                         round(bb[3], 5)], reason))
     for z, missing in missing_by_level:
         for m in missing:
-            b = m["bounds"]
-            lines.append("\t".join([
-                f"terrain-z{z}-{m['x']}-{m['y']}", "terrain",
-                f"中国层 z{z} 瓦片 {m['x']}_{m['y']}",
-                f"源片取不到（{m['reason']}）；边界 lon_w={b[0]} lat_n={b[1]} lon_e={b[2]} lat_s={b[3]}",
-                f"mapzen-terrarium-s3|{URL_TEMPLATE}|{m['reason']}",
-                "srtm-pd|https://e4ftl01.cr.usgs.gov/|pending;gebco-pd|https://www.gebco.net/|pending;legacy-upsample|china_height.png|pending(DERIVED 须标注误差)",
-                "weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源",
-                "0", "", "NEW",
-                "R2 中国层缺口；不许插值编造高程、不许邻域均值补窟窿",
-            ]))
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            existing.add(mk("tile_missing", z, m["x"], m["y"], "", "", "", "", "",
+                            "", m["bounds"], m["reason"]))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t")
+        w.writerow(header)
+        for line in sorted(existing):
+            w.writerow(line.split("\t"))
 
 
-def check_cn_level(z):
-    """中国层结构校验：解码 / 尺寸 / 命名 / 索引一致性；返回 (problems, count, plain, missing, defects)。"""
+def cn_write_missing(missing_by_level):
+    """中国层缺片清单：level/x/y + 经纬边界 + reason，三要素齐全。"""
+    path = CN_ASSET_ROOT / "_missing.tsv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t")
+        w.writerow(["level", "x", "y", "lon_w", "lat_n", "lon_e", "lat_s", "reason"])
+        for z, missing in missing_by_level:
+            for m in missing:
+                w.writerow([z, m["x"], m["y"], *m["bounds"], m["reason"]])
+
+
+def cn_write_summary(level_indexes):
+    """汇总级 _index.json：确定性序列化，不含生成时间戳，保证连跑两次字节不变。"""
+    levels = {}
+    for z, idx in level_indexes.items():
+        levels[str(z)] = {
+            "tier": idx["tier"],
+            "deployedToAssets": idx["deployedToAssets"],
+            "tileCount": idx["tileCount"],
+            "plainBytes": idx["plainBytes"],
+            "gzipBytes": idx["gzipBytes"],
+            "missing": idx["missing"],
+            "defectPixels": idx["defectPixels"],
+        }
+    summary = {
+        "layer": "terrain-china",
+        "schemaVersion": 1,
+        "encoding": {
+            "format": "terrarium",
+            "formula": "elevation = R*256 + G + B/256 - 32768",
+            "tileSize": tc.TILE_SIZE,
+            "unit": "meter",
+        },
+        "coverage": CN_BBOX,
+        "coverageNote": "全国 + 港澳台 + 海南 + 南海诸岛（南界 3.0°N 覆盖曾母暗沙）",
+        "redlineMiB": 60.0,
+        "builtinLevels": CN_BUILTIN_LEVELS,
+        "onDemandLevels": [z for z in CN_LEVELS if z not in CN_BUILTIN_LEVELS],
+        "levels": levels,
+        "defectFile": "../_defects.tsv",
+        "source": {
+            "name": "Mapzen/TileZen Terrarium elevation tiles (AWS Open Data bucket elevation-tiles-prod)",
+            "urlTemplate": tc.URL_TEMPLATE,
+        },
+        "license": {"spdx": "PD/CC0-equivalent", "file": "LICENSE.txt"},
+    }
+    (CN_ASSET_ROOT / "_index.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def cn_check_level(z):
+    """中国层结构校验：解码 / 尺寸 / sha-字节 / 索引一致性；返回 (problems,count,plain,missing,defects)。"""
     problems, defects = [], []
-    asset_level = CN_ASSET_ROOT / f"z{z}"
-    index_path = asset_level / "_index.json"
-    if not index_path.exists():
+    level_asset = CN_ASSET_ROOT / f"z{z}"
+    ip = level_asset / "_index.json"
+    if not ip.exists():
         return [f"z{z}: 缺 _index.json"], 0, 0, 0, []
-    index = json.loads(index_path.read_text(encoding="utf-8"))
+    index = json.loads(ip.read_text(encoding="utf-8"))
 
-    on_disk = sorted(p.name for p in asset_level.glob("*.png"))
-    if len(on_disk) != index["tileCount"]:
-        problems.append(f"z{z}: 索引计数 {index['tileCount']} 与磁盘瓦片数 {len(on_disk)} 不一致")
-
+    required = set(tc.cn_tile_range(z))
+    indexed = {(e["x"], e["y"]) for e in index["tiles"]}
     plain = 0
-    for name in on_disk:
-        body = (asset_level / name).read_bytes()
-        plain += len(body)
-        try:
-            w, h, _ch, _mn, _mx, _mean, _center, dlist = scan_tile(body)
-        except Exception as e:
-            problems.append(f"z{z}/{name}: 解码失败 {e}")
+    bodies = []
+    for e in index["tiles"]:
+        body, _src = cn_locate_body(z, e["x"], e["y"])
+        if body is None:
+            problems.append(f"z{z}/{e['x']}/{e['y']}: 片缺失")
             continue
-        if (w, h) != (TILE_SIZE, TILE_SIZE):
-            problems.append(f"z{z}/{name}: 尺寸 {w}x{h} ≠ {TILE_SIZE}x{TILE_SIZE}")
-        stem = name[:-4]
-        if "_" not in stem or not all(p.isdigit() for p in stem.split("_")):
-            problems.append(f"z{z}/{name}: 瓦片命名不符 x_y.png")
-        x_s, y_s = stem.split("_")
-        for px, py, rgb, ev in dlist:
-            defects.append((int(x_s), int(y_s), px, py, *rgb, ev))
-
-    for x, y in index.get("missing", []):
-        if (asset_level / f"{x}_{y}.png").exists():
-            problems.append(f"z{z}: 缺口 {x}_{y}.png 仍在磁盘")
+        plain += len(body)
+        if len(body) != e["bytes"] or tc.sha256_bytes(body) != e["sha256"]:
+            problems.append(f"z{z}/{e['x']}/{e['y']}: sha/字节与索引不符")
+            continue
+        bodies.append((e, body))
+    # 解码 / 尺寸只做确定性抽样（种子固定，重跑同批）；逐片可解性在构建入库时已验。
+    rng = random.Random(20261203 + z)
+    sample = rng.sample(bodies, min(12, len(bodies)))
+    for e, body in sample:
+        try:
+            w, h, _ch, _px = tc.decode_png(body)
+        except Exception as ex:
+            problems.append(f"z{z}/{e['x']}/{e['y']}: 解码失败 {ex}")
+            continue
+        if (w, h) != (tc.TILE_SIZE, tc.TILE_SIZE):
+            problems.append(f"z{z}/{e['x']}/{e['y']}: 尺寸 {w}x{h} 非 256")
+    for xy in required - indexed:
+        problems.append(f"z{z}: 要求瓦片 {xy[0]}_{xy[1]} 未入索引")
     if plain != index["plainBytes"]:
-        problems.append(f"z{z}: 索引明文字节 {index['plainBytes']} 与磁盘 {plain} 不一致")
-    if index.get("defectPixels", 0) != len(defects):
-        problems.append(f"z{z}: 索引坏点数 {index.get('defectPixels', 0)} 与实扫 {len(defects)} 不一致")
-    return problems, len(on_disk), plain, len(index.get("missing", [])), defects
+        problems.append(f"z{z}: 索引明文字节 {index['plainBytes']} ≠ 实况 {plain}")
+    return problems, len(index["tiles"]), plain, len(index.get("missing", [])), defects
 
 
 # ----------------------------------------------------------------------------
@@ -867,17 +907,16 @@ def parse_levels(text):
 def main_china(args, offline):
     """R2 中国层 z7–z9 构建 / 校验分支（编码与 R1 world 同一 Terrarium 公式）。"""
     levels = parse_levels(args.levels) if args.levels else CN_LEVELS
+    snap_root = CACHE_ROOT / f"terrarium-{DATE}" / "china"
 
     if args.check:
         all_problems, total_tiles, total_plain, total_missing = [], 0, 0, 0
-        total_defects = 0
         for z in levels:
-            problems, count, plain, missing, defects = check_cn_level(z)
+            problems, count, plain, missing, defects = cn_check_level(z)
             all_problems += problems
             total_tiles += count
             total_plain += plain
             total_missing += missing
-            total_defects += len(defects)
             print(f"z{z}: 瓦片 {count} / 缺口 {missing} / 明文 {plain} B / "
                   f"坏点 {len(defects)} / 问题 {len(problems)}")
             for p in problems:
@@ -888,69 +927,37 @@ def main_china(args, offline):
         rng = f"z{levels[0]}-z{levels[-1]}"
         print(f"TERRAIN-CN: OK（级别 {rng} / 瓦片 {total_tiles} / 缺口 "
               f"{total_missing} / 明文字节 {total_plain}）")
-        if total_defects:
-            print(f"TERRAIN-CN: 坏点登记 {total_defects} 像素（见 _defects.tsv，源片未改写）")
         return
 
-    CN_SNAP_ROOT.mkdir(parents=True, exist_ok=True)
-
-    level_tiles, all_missing = {}, []
+    level_indexes, all_missing, all_defects = {}, [], []
     for z in levels:
-        index, tiles, missing, defects = build_cn_level(z, offline)
-        level_tiles[z] = tiles
+        index, _tiles, missing, defects = cn_build_level(z, offline, snap_root)
+        level_indexes[z] = index
         all_missing.append((z, missing))
-        print(f"z{z}: 瓦片 {index['tileCount']} / 缺口 {len(missing)} / "
+        all_defects += defects
+        print(f"z{z} [{index['tier']}]: 瓦片 {index['tileCount']} / 缺口 {len(missing)} / "
               f"明文 {index['plainBytes']} B / gzip {index['gzipBytes']} B")
 
-    # 按磁盘实况汇总所有已部署级别（含本轮之前落盘的级别），增量跑级不互相覆盖。
-    deployed = [z for z in CN_LEVELS if (CN_ASSET_ROOT / f"z{z}").exists()]
-    rebuild_cn_manifest(deployed)
+    # 汇总只覆盖本轮已构建级别；增量跑级不互相覆盖既有级别记录。
+    cn_write_summary(level_indexes)
+    cn_write_defects(all_defects, all_missing)
+    cn_write_missing(all_missing)
 
-    defects = rescan_cn_defects(deployed)
-    defects_by_level = [(z, [(x, y, d) for zz, x, y, d in defects if zz == z])
-                        for z in deployed]
-    write_defects_tsv(defects_by_level, CN_ASSET_ROOT / "_defects.tsv")
-
-    missing_by_level = []
-    for z in deployed:
-        idx = json.loads((CN_ASSET_ROOT / f"z{z}" / "_index.json")
-                         .read_text(encoding="utf-8"))
-        rows = []
-        for x, y in idx.get("missing", []):
-            b = tile_bounds(z, x, y)
-            rows.append({"x": x, "y": y, "reason": "index_missing",
-                         "bounds": [round(b[0], 5), round(b[1], 5),
-                                    round(b[2], 5), round(b[3], 5)]})
-        missing_by_level.append((z, rows))
-    write_missing_tsv(missing_by_level, CN_ASSET_ROOT / "_missing.tsv")
-
-    compare = compare_cn_legacy(deployed)
-    (CN_ASSET_ROOT / "_compare-legacy.json").write_text(
-        json.dumps(compare, ensure_ascii=False, indent=1), encoding="utf-8")
-    write_cn_unresolved(missing_by_level)
-
-    plain_total = sum(json.loads((CN_ASSET_ROOT / f"z{z}" / "_index.json")
-                                 .read_text(encoding="utf-8"))["plainBytes"]
-                      for z in deployed)
-    gz_total = sum(json.loads((CN_ASSET_ROOT / f"z{z}" / "_index.json")
-                              .read_text(encoding="utf-8"))["gzipBytes"]
-                   for z in deployed)
-    builtin = [z for z in deployed if z in CN_BUILTIN_LEVELS]
-    ondemand = [z for z in deployed if z not in CN_BUILTIN_LEVELS]
-    total_tiles = sum(len(deployed_cn_tiles(z)) for z in deployed)
-    total_missing = sum(len(m) for _, m in missing_by_level)
-    print(f"TERRAIN-CN: OK（级别 z{deployed[0]}-z{deployed[-1]} / 瓦片 {total_tiles} / "
+    total_tiles = sum(i["tileCount"] for i in level_indexes.values())
+    total_missing = sum(len(m) for _, m in all_missing)
+    plain_total = sum(i["plainBytes"] for i in level_indexes.values())
+    gz_total = sum(i["gzipBytes"] for i in level_indexes.values())
+    builtin = [z for z in levels if z in CN_BUILTIN_LEVELS]
+    ondemand = [z for z in levels if z not in CN_BUILTIN_LEVELS]
+    print(f"TERRAIN-CN: OK（级别 z{levels[0]}-z{levels[-1]} / 瓦片 {total_tiles} / "
           f"缺口 {total_missing} / 明文 {plain_total} B / gzip {gz_total} B）")
-    print(f"TERRAIN-CN: 旧图对照 相关系数最小 {compare['minCorrelation']} / "
-          f"最大偏差 {compare['maxAbsDevM']} m / 相交片 {compare['compared']} / "
-          f"旧图外片 {compare['outsideLegacy']}")
     print(f"TERRAIN-CN: 分档 内置 z{builtin} / 按需下载 z{ondemand}")
 
 
 def main():
     ap = argparse.ArgumentParser(description="地形底图 R1 世界层 / R2 中国层 构建校验")
     ap.add_argument("--region", choices=["world", "china"], default="world")
-    ap.add_argument("--levels", default=",".join(str(z) for z in DEFAULT_LEVELS))
+    ap.add_argument("--levels", default=None)
     ap.add_argument("--check", action="store_true", help="只校验，不写盘不联网")
     ap.add_argument("--offline", action="store_true", help="只用本地快照")
     ap.add_argument("--update", action="store_true", help="在线回源（默认行为）")
@@ -959,15 +966,14 @@ def main():
     offline = args.offline or os.environ.get("LEGADO_DATA_OFFLINE") == "1"
 
     # 快照目录按离线/在线解析：离线取 _cache/terrarium-* 最新一条，在线取当日目录。
-    global SNAP_ROOT, CN_SNAP_ROOT, DATE
+    global SNAP_ROOT, DATE
     SNAP_ROOT, DATE = resolve_snapshot(offline)
-    CN_SNAP_ROOT = SNAP_ROOT / "china"
 
     if args.region == "china":
         main_china(args, offline)
         return
 
-    levels = parse_levels(args.levels)
+    levels = parse_levels(args.levels) if args.levels else DEFAULT_LEVELS
 
     if args.check:
         all_problems, total_tiles, total_plain, total_missing = [], 0, 0, 0

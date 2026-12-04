@@ -1,0 +1,5 @@
+53747adcc80be39c4957818d6c8ccec28418ab6b80018d25fb4aa0abce33065f  app/src/main/assets/books/_catalog.tsv
+31b39b3b5c941cbc8d2c2024199e225364b4119ae5e99b1ad511fc27b0581326  app/src/main/assets/books/SOURCES.md
+812af1a2e1933a692ff31b14c46112937a87fe6a5677f575bf21283c199f717a  data_scripts/build-books.py
+85762625663eff42f9aff4f93432de42b18a573c5cf1aacc659e13fc8707e356  data_scripts/_cache/zibu-import-20261202.json
+d7eae66087fce50e075078354b990e670bc0840ae1153424605954218d4d651a  data_scripts/_cache/zibu-entity-profile-20261202.json

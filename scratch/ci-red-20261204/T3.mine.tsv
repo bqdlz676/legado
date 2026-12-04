@@ -1,0 +1,425 @@
+core/src/test/java/io/legado/app/core/a2/cover2/Cover2KernelTest.kt	54	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/a2/themeuse2/ThemeUse2Test.kt	87	Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	3	Unresolved reference 'Ambiguous'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	5	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	6	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	7	Unresolved reference 'Merged'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	45	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	46	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	47	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	47	Unresolved reference 'memberCount'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	57	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	58	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	59	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	59	Unresolved reference 'members'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	59	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	69	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	70	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	80	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	81	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	82	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	82	Unresolved reference 'memberCount'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	92	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	93	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	94	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	94	Unresolved reference 'representative'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	105	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	106	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	107	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	107	Unresolved reference 'memberCount'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	118	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	119	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	119	Unresolved reference 'representative'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	129	Unresolved reference 'Ambiguous'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	130	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	131	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	131	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	132	Unresolved reference 'conflicts'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	133	Unresolved reference 'conflicts'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	133	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	134	Unresolved reference 'conflicts'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	134	Unresolved reference 'chapters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	147	Unresolved reference 'Merged'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	148	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	149	Unresolved reference 'merged'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	150	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	150	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	150	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	152	Unresolved reference 'size'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	159	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	160	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	160	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	170	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	171	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	171	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	179	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	180	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	180	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	191	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	192	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	194	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	194	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	194	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	194	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	194	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	194	Cannot infer type for value parameter 'm'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	194	Unresolved reference 'id'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	195	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	195	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	195	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	195	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	195	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	195	Cannot infer type for value parameter 'm'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	195	Unresolved reference 'id'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	207	Unresolved reference 'Clustered'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	208	Unresolved reference 'clusters'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	208	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	209	Unresolved reference 'size'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	210	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	221	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	222	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	222	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	233	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	234	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	234	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	244	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	245	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/annotate/BookmarkClusterTest.kt	245	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	3	Unresolved reference 'Ambiguous'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	6	Unresolved reference 'Hit'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	28	Unresolved reference 'Hit'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	29	Unresolved reference 'Hit'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	29	Unresolved reference 'primary'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	33	Unresolved reference 'Ambiguous'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	35	Unresolved reference 'Ambiguous'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	36	Unresolved reference 'Ambiguous'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	209	Unresolved reference 'candidates'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	209	Unresolved reference 'recommendedOrder'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	210	Unresolved reference 'type' on receiver of type 'MatchGroup?'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	211	Unresolved reference 'reasonKeys'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	218	Cannot infer type for type parameter 'K'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	218	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	218	Unresolved reference 'candidates'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	218	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	218	Unresolved reference 'recommendedOrder'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	218	Unresolved reference 'type'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	219	Cannot infer type for type parameter 'K'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	219	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	219	Unresolved reference 'candidates'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	219	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	219	Unresolved reference 'recommendedOrder'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	219	Unresolved reference 'type'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	220	Unresolved reference 'reasonKeys'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	227	Unresolved reference 'Hit'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	228	Unresolved reference 'Hit'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	228	Function invocation 'matches(...)' expected.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	228	No value passed for parameter 'regex'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyLexiconTest.kt	228	Unresolved reference 'size' on receiver of type 'Boolean'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	3	Unresolved reference 'AnomalySubLayer'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	4	Unresolved reference 'BodyVisibility'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	5	Unresolved reference 'ChoreographySnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	6	Unresolved reference 'ConcurrentAnomaly'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	7	Unresolved reference 'DayPhase'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	8	Unresolved reference 'JudgeFate'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	9	Unresolved reference 'LayerRole'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	10	Unresolved reference 'PlanetSnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	11	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	12	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	13	Unresolved reference 'ShowTier'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	14	Unresolved reference 'StageSegment'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	15	Unresolved reference 'TheaterSnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	16	Unresolved reference 'WirePlan'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	17	Unresolved reference 'WireRequest'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	18	Unresolved reference 'WireResetSnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	19	Unresolved reference 'WireVerdict'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	41	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	41	Unresolved reference 'BodyVisibility'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	44	Unresolved reference 'WireResetSnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	54	Unresolved reference 'ShowTier'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	54	Unresolved reference 'ShowTier'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	54	Unresolved reference 'ChoreographySnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	67	Unresolved reference 'DayPhase'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	67	Unresolved reference 'DayPhase'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	68	Unresolved reference 'LayerRole'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	68	Unresolved reference 'LayerRole'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	72	Unresolved reference 'PlanetSnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	85	Unresolved reference 'JudgeFate'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	85	Unresolved reference 'JudgeFate'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	86	Unresolved reference 'ShowTier'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	86	Unresolved reference 'ShowTier'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	87	Unresolved reference 'BodyVisibility'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	88	Unresolved reference 'PlanetSnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	89	Unresolved reference 'ChoreographySnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	90	Unresolved reference 'TheaterSnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	90	Unresolved reference 'TheaterSnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	91	Unresolved reference 'ConcurrentAnomaly'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	91	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	94	Unresolved reference 'WireRequest'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	108	Unresolved reference 'WireVerdict'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	108	Unresolved reference 'WirePlan'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	109	Unresolved reference 'WireVerdict'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	110	Unresolved reference 'WireVerdict'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	110	Unresolved reference 'plan'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	113	Unresolved reference 'WireVerdict'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	113	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	114	Unresolved reference 'WireVerdict'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	115	Unresolved reference 'WireVerdict'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	115	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	118	Unresolved reference 'WireVerdict'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	119	Unresolved reference 'WireVerdict'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	120	Unresolved reference 'WireVerdict'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	120	Unresolved reference 'queue'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	128	Unresolved reference 'hostLayer'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	130	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	130	Unresolved reference 'AnomalySubLayer'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	130	Unresolved reference 'AnomalySubLayer'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	131	Unresolved reference 'AnomalySubLayer'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	131	Unresolved reference 'AnomalySubLayer'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	132	Unresolved reference 'subLayerOrder'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	139	Unresolved reference 'stage'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	146	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	146	Unresolved reference 'StageSegment'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	146	Unresolved reference 'StageSegment'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	146	Unresolved reference 'StageSegment'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	154	Unresolved reference 'priority'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	155	Unresolved reference 'concurrency'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	156	Unresolved reference 'recovery'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	164	Unresolved reference 'DayPhase'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	166	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	172	Unresolved reference 'DayPhase'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	174	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	182	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	190	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	195	Unresolved reference 'LayerRole'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	195	Unresolved reference 'LayerRole'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	199	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	207	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	215	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	223	Unresolved reference 'JudgeFate'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	225	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	233	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	239	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	251	Unresolved reference 'stage'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	256	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	256	Unresolved reference 'StageSegment'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	256	Unresolved reference 'StageSegment'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	267	Unresolved reference 'stage'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	268	Unresolved reference 'stage'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	275	Unresolved reference 'ConcurrentAnomaly'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	277	Unresolved reference 'ShowTier'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	283	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	283	Argument type mismatch: actual type is 'List<uninferred T (of fun <T> listOf)>', but 'List<??? (Unresolved qualified name: ConcurrentAnomaly)>' was expected.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	292	Unresolved reference 'ConcurrentAnomaly'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	294	Unresolved reference 'ShowTier'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	300	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	300	Argument type mismatch: actual type is 'List<uninferred T (of fun <T> listOf)>', but 'List<??? (Unresolved qualified name: ConcurrentAnomaly)>' was expected.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	302	Unresolved reference 'concurrency'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	309	Unresolved reference 'TheaterSnapshot'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	322	Unresolved reference 'recovery'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	323	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	324	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	325	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	326	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	327	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	333	Unresolved reference 'recovery'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	334	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	335	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	336	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	344	Unresolved reference 'recovery'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	345	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	346	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	347	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	348	Unresolved reference 'RecoveryAction'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	349	Unresolved reference 'recovery'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	350	Unresolved reference 'recovery'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	351	Unresolved reference 'recovery'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	352	Unresolved reference 'recovery'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	353	Unresolved reference 'recovery'.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiterTest.kt	354	Unresolved reference 'recovery'.
+core/src/test/java/io/legado/app/core/campaign/BattleReplayTimelineTest.kt	280	Unresolved reference 'state' on receiver of type 'BattleReplayTimelineContract.ReplayLookup'.
+core/src/test/java/io/legado/app/core/campaign/BattleReplayTimelineTest.kt	288	Unresolved reference 'state' on receiver of type 'BattleReplayTimelineContract.ReplayLookup'.
+core/src/test/java/io/legado/app/core/charset/CharsetDetectorTest.kt	139	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'CharsetCandidate?'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	169	Unresolved reference 'carried' on receiver of type 'FootnoteFlowResult.Degraded'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	169	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	170	Unresolved reference 'size'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	171	Unresolved reference 'seqNo'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	172	Unresolved reference 'destinationPage'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	291	Unresolved reference 'pages' on receiver of type 'FootnoteFlowResult'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	291	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	291	Cannot infer type for value parameter 'slot'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	291	Unresolved reference 'seqNo'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	291	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	291	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	291	Function invocation 'lines()' expected.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	292	Unresolved reference 'pages' on receiver of type 'FootnoteFlowResult'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	292	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	292	Cannot infer type for value parameter 'slot'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	292	Unresolved reference 'seqNo'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	292	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	292	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	292	Function invocation 'lines()' expected.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	295	Unresolved reference 'carried' on receiver of type 'FootnoteFlowResult'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	295	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	295	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	295	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	295	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	296	Unresolved reference 'carried' on receiver of type 'FootnoteFlowResult'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	296	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	296	Cannot infer type for type parameter 'A'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	296	Cannot infer type for type parameter 'B'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	296	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	312	Unresolved reference 'carried' on receiver of type 'FootnoteFlowResult.Degraded'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	312	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	313	Unresolved reference 'size'.
+core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt	314	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/compute/VerticalPunctuationCompressTest.kt	19	Return type mismatch: expected 'CompressedLine', actual 'Any'.
+core/src/test/java/io/legado/app/core/compute/VerticalPunctuationCompressTest.kt	28	Return type mismatch: expected 'CompressSlot', actual 'Any'.
+core/src/test/java/io/legado/app/core/data/health/HealthDigestTest.kt	65	Unresolved reference 'assertTrue'.
+core/src/test/java/io/legado/app/core/data/health/HealthDigestTest.kt	66	Unresolved reference 'assertTrue'.
+core/src/test/java/io/legado/app/core/data/health/HealthDigestTest.kt	67	Unresolved reference 'assertTrue'.
+core/src/test/java/io/legado/app/core/data/source/AssetResolverTest.kt	136	Expression 'size' of type 'Int' cannot be invoked as a function. Function 'invoke()' is not found.
+core/src/test/java/io/legado/app/core/lock/ScreenTimeoutPolicyTest.kt	4	Unresolved reference 'TimeoutConfig'.
+core/src/test/java/io/legado/app/core/lock/ScreenTimeoutPolicyTest.kt	33	Unresolved reference 'TimeoutConfig'.
+core/src/test/java/io/legado/app/core/lock/ScreenTimeoutPolicyTest.kt	33	Unresolved reference 'TimeoutConfig'.
+core/src/test/java/io/legado/app/core/lock/ScreenTimeoutPolicyTest.kt	102	Unresolved reference 'TimeoutConfig'.
+core/src/test/java/io/legado/app/core/lock/ScreenTimeoutPolicyTest.kt	119	Unresolved reference 'TimeoutConfig'.
+core/src/test/java/io/legado/app/core/lock/ScreenTimeoutPolicyTest.kt	128	Unresolved reference 'TimeoutConfig'.
+core/src/test/java/io/legado/app/core/lock/ScreenTimeoutPolicyTest.kt	210	Unresolved reference 'TimeoutConfig'.
+core/src/test/java/io/legado/app/core/reading/notes/PhoneticVariantIndexTest.kt	25	No value passed for parameter 'load'.
+core/src/test/java/io/legado/app/core/reading/notes/PhoneticVariantIndexTest.kt	25	Argument type mismatch: actual type is '() -> Sequence<Char>', but 'DegradationLog?' was expected.
+core/src/test/java/io/legado/app/core/relation/ForceLayoutStepperTest.kt	283	Check for instance is always 'true'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	3	Unresolved reference 'ChapterNotFound'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	4	Unresolved reference 'DecodeError'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	6	Unresolved reference 'Decoded'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	7	Unresolved reference 'EmptySnapshot'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	8	Unresolved reference 'EscapingInvalid'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	9	Unresolved reference 'FieldCountMismatch'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	11	Unresolved reference 'MigratedFromV1'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	12	Unresolved reference 'MissingBookId'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	15	Unresolved reference 'Restored'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	18	Unresolved reference 'VersionTooNew'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	52	Unresolved reference 'Decoded'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	52	Unresolved reference 'Decoded'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	54	Unresolved reference 'Restored'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	54	Unresolved reference 'Restored'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	68	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	69	Unresolved reference 'origin'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	77	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	78	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	79	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	80	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	81	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	82	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	83	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	84	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	85	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	86	Unresolved reference 'origin'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	86	Unresolved reference 'MigratedFromV1'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	87	Unresolved reference 'note'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	97	Unresolved reference 'VersionTooNew'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	98	Unresolved reference 'version'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	107	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	108	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	117	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	118	Unresolved reference 'notes'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	119	Unresolved reference 'notes'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	126	Unresolved reference 'ChapterNotFound'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	127	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	128	Unresolved reference 'nearestValidChapter'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	135	Unresolved reference 'ChapterNotFound'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	136	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	137	Unresolved reference 'nearestValidChapter'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	144	Unresolved reference 'EmptySnapshot'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	146	Unresolved reference 'EmptySnapshot'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	156	Unresolved reference 'FieldCountMismatch'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	157	Unresolved reference 'expected'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	158	Unresolved reference 'actual'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	166	Unresolved reference 'EscapingInvalid'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	174	Unresolved reference 'EscapingInvalid'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	184	Unresolved reference 'MissingBookId'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	193	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	202	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	223	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	224	Unresolved reference 'notes'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	225	Unresolved reference 'notes'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	235	Unresolved reference 'DecodeError'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	242	Unresolved reference 'ChapterNotFound'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	243	Unresolved reference 'nearestValidChapter'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	250	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	252	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	253	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	254	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/session/ReadingSessionSnapshotTest.kt	263	Unresolved reference 'state'.
+core/src/test/java/io/legado/app/core/stats/ReadingProgressArbiterTest.kt	48	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/stats/ReadingProgressArbiterTest.kt	185	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/stats/ReadingProgressArbiterTest.kt	186	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/stats/ReadingProgressArbiterTest.kt	192	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/stats/ReadingProgressArbiterTest.kt	193	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchPlanTest.kt	17	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchPlanTest.kt	17	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchPlanTest.kt	36	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchPlanTest.kt	36	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchPlanTest.kt	41	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchPlanTest.kt	41	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchPlanTest.kt	49	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchPlanTest.kt	49	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchPlanTest.kt	53	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchPlanTest.kt	53	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/dither/DitherKernelTest.kt	109	Argument type mismatch: actual type is 'Int', but 'Long' was expected.
+core/src/test/java/io/legado/app/core/text/layout/folded/FoldSpreadTest.kt	88	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/text/layout/folded/FoldSpreadTest.kt	88	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/text/layout/folded/FoldSpreadTest.kt	89	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/text/layout/folded/FoldSpreadTest.kt	89	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/text/layout/overlay/OverlayKernelTest.kt	88	Unresolved reference 'box' on receiver of type 'Box'.
+core/src/test/java/io/legado/app/core/text/layout/overlay/OverlayKernelTest.kt	89	Unresolved reference 'box' on receiver of type 'Box'.
+core/src/test/java/io/legado/app/core/text/layout/sidenote/NoteTest.kt	64	No parameter with name 'lineHeight' found.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	4	Unresolved reference 'Decided'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	7	Unresolved reference 'PoorAspect'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	28	Unresolved reference 'Decided'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	29	Unresolved reference 'Decided'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	30	Unresolved reference 'PoorAspect'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	30	Unresolved reference 'decision' on receiver of type 'CoverThumbPlanner.ThumbPlan'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	61	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	62	Unresolved reference 'targetWidth'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	63	Unresolved reference 'targetHeight'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	64	Unresolved reference 'estimatedBytes'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	75	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	76	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	77	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	78	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	79	Unresolved reference 'targetWidth'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	80	Unresolved reference 'targetHeight'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	91	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	92	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	93	Unresolved reference 'targetWidth'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	94	Unresolved reference 'targetHeight'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	102	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	103	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	104	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	105	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	106	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	107	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	108	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	108	Unresolved reference 'crop'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	119	Unresolved reference 'targetWidth'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	120	Unresolved reference 'targetHeight'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	126	Unresolved reference 'estimatedBytes'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	127	Unresolved reference 'estimatedBytes'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	128	Unresolved reference 'estimatedBytes'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	139	Unresolved reference 'reuseOriginal'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	140	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	147	Unresolved reference 'reuseOriginal'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	148	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	196	Unresolved reference 'PoorAspect'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	197	Unresolved reference 'PoorAspect'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	198	Unresolved reference 'sourceRatio'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	199	Unresolved reference 'targetRatio'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	200	Unresolved reference 'decision'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	200	Unresolved reference 'decision'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	201	Unresolved reference 'decision'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	201	Unresolved reference 'decision'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	202	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	216	Unresolved reference 'estimatedBytes'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	217	Unresolved reference 'estimatedBytes'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	232	Unresolved reference 'targetWidth'.
+core/src/test/java/io/legado/app/core/thumb/CoverThumbPlannerTest.kt	233	Unresolved reference 'targetHeight'.

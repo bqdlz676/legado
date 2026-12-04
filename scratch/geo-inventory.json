@@ -1,0 +1,1926 @@
+{
+ "rows": [
+  {
+   "path": "史藏/地理/广志.txt",
+   "file": "广志.txt",
+   "bytes": 3517,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 23,
+   "chars": 1101
+  },
+  {
+   "path": "史藏/地理/天台风俗志.txt",
+   "file": "天台风俗志.txt",
+   "bytes": 3648,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 27,
+   "chars": 1143
+  },
+  {
+   "path": "史藏/地理/莎车府乡土志.txt",
+   "file": "莎车府乡土志.txt",
+   "bytes": 5443,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 44,
+   "chars": 1787
+  },
+  {
+   "path": "史藏/地理/蒲犁厅乡土志.txt",
+   "file": "蒲犁厅乡土志.txt",
+   "bytes": 5665,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 41,
+   "chars": 1856
+  },
+  {
+   "path": "史藏/地理/昌吉县乡土志.txt",
+   "file": "昌吉县乡土志.txt",
+   "bytes": 6442,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 24,
+   "chars": 2124
+  },
+  {
+   "path": "史藏/地理/宁远县乡土志.txt",
+   "file": "宁远县乡土志.txt",
+   "bytes": 8084,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 47,
+   "chars": 2629
+  },
+  {
+   "path": "史藏/地理/温宿县分防柯坪乡土志.txt",
+   "file": "温宿县分防柯坪乡土志.txt",
+   "bytes": 8720,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 65,
+   "chars": 2839
+  },
+  {
+   "path": "史藏/地理/孚远县乡土志.txt",
+   "file": "孚远县乡土志.txt",
+   "bytes": 8894,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 43,
+   "chars": 2925
+  },
+  {
+   "path": "史藏/地理/河源志.txt",
+   "file": "河源志.txt",
+   "bytes": 9501,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 6,
+   "chars": 3140
+  },
+  {
+   "path": "史藏/地理/英吉沙尔厅乡土志.txt",
+   "file": "英吉沙尔厅乡土志.txt",
+   "bytes": 10743,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 49,
+   "chars": 3528
+  },
+  {
+   "path": "史藏/地理/昌吉县呼图壁乡土志.txt",
+   "file": "昌吉县呼图壁乡土志.txt",
+   "bytes": 12616,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 42,
+   "chars": 4166
+  },
+  {
+   "path": "史藏/地理/石城山志.txt",
+   "file": "石城山志.txt",
+   "bytes": 12898,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 101,
+   "chars": 4172
+  },
+  {
+   "path": "史藏/地理/彰武县乡土志.txt",
+   "file": "彰武县乡土志.txt",
+   "bytes": 13005,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 88,
+   "chars": 4306
+  },
+  {
+   "path": "史藏/地理/康平县乡土志.txt",
+   "file": "康平县乡土志.txt",
+   "bytes": 14408,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 82,
+   "chars": 4775
+  },
+  {
+   "path": "史藏/地理/安广县乡土志.txt",
+   "file": "安广县乡土志.txt",
+   "bytes": 14418,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 58,
+   "chars": 4781
+  },
+  {
+   "path": "史藏/地理/鸭江行部志.txt",
+   "file": "鸭江行部志.txt",
+   "bytes": 15259,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 12,
+   "chars": 4951
+  },
+  {
+   "path": "史藏/地理/辽志.txt",
+   "file": "辽志.txt",
+   "bytes": 17369,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 74,
+   "chars": 5557
+  },
+  {
+   "path": "史藏/地理/拉池县丞志.txt",
+   "file": "拉池县丞志.txt",
+   "bytes": 20122,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 150,
+   "chars": 6931
+  },
+  {
+   "path": "史藏/地理/金陵物产风土志.txt",
+   "file": "金陵物产风土志.txt",
+   "bytes": 20394,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 32,
+   "chars": 6746
+  },
+  {
+   "path": "史藏/地理/蓬山志.txt",
+   "file": "蓬山志.txt",
+   "bytes": 20772,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 83,
+   "chars": 6874
+  },
+  {
+   "path": "史藏/地理/杨柳青小志.txt",
+   "file": "杨柳青小志.txt",
+   "bytes": 20790,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 56,
+   "chars": 6844
+  },
+  {
+   "path": "史藏/地理/赤松山志.txt",
+   "file": "赤松山志.txt",
+   "bytes": 21710,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 191,
+   "chars": 6729
+  },
+  {
+   "path": "史藏/地理/朝邑县志.txt",
+   "file": "朝邑县志.txt",
+   "bytes": 22068,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 76,
+   "chars": 7165
+  },
+  {
+   "path": "史藏/地理/柳河县乡土志.txt",
+   "file": "柳河县乡土志.txt",
+   "bytes": 25308,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 98,
+   "chars": 8403
+  },
+  {
+   "path": "史藏/地理/续补永平志.txt",
+   "file": "续补永平志.txt",
+   "bytes": 25735,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 420,
+   "chars": 8010
+  },
+  {
+   "path": "史藏/地理/咸淳玉峰续志.txt",
+   "file": "咸淳玉峰续志.txt",
+   "bytes": 26161,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 149,
+   "chars": 8316
+  },
+  {
+   "path": "史藏/地理/迪化县乡土志.txt",
+   "file": "迪化县乡土志.txt",
+   "bytes": 26923,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 56,
+   "chars": 8935
+  },
+  {
+   "path": "史藏/地理/宁古塔地方乡土志.txt",
+   "file": "宁古塔地方乡土志.txt",
+   "bytes": 29444,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 178,
+   "chars": 9758
+  },
+  {
+   "path": "史藏/地理/宁古塔地方乡土志-清-岳西本.txt",
+   "file": "宁古塔地方乡土志-清-岳西本.txt",
+   "bytes": 29528,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 254,
+   "chars": 9758
+  },
+  {
+   "path": "史藏/地理/伊犁略志.txt",
+   "file": "伊犁略志.txt",
+   "bytes": 29662,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 189,
+   "chars": 9826
+  },
+  {
+   "path": "史藏/地理/梨树县乡土志.txt",
+   "file": "梨树县乡土志.txt",
+   "bytes": 30853,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 70,
+   "chars": 10183
+  },
+  {
+   "path": "史藏/地理/献花岩志.txt",
+   "file": "献花岩志.txt",
+   "bytes": 31102,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 294,
+   "chars": 10270
+  },
+  {
+   "path": "史藏/地理/云南志略.txt",
+   "file": "云南志略.txt",
+   "bytes": 32867,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 161,
+   "chars": 10596
+  },
+  {
+   "path": "史藏/地理/开原县志.txt",
+   "file": "开原县志.txt",
+   "bytes": 37055,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 543,
+   "chars": 10025
+  },
+  {
+   "path": "史藏/地理/海盐澉水志.txt",
+   "file": "海盐澉水志.txt",
+   "bytes": 40096,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 278,
+   "chars": 12234
+  },
+  {
+   "path": "史藏/地理/桂海虞衡志.txt",
+   "file": "桂海虞衡志.txt",
+   "bytes": 40222,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 263,
+   "chars": 12983
+  },
+  {
+   "path": "史藏/地理/澉水志.txt",
+   "file": "澉水志.txt",
+   "bytes": 40327,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 282,
+   "chars": 12657
+  },
+  {
+   "path": "史藏/地理/直隶河渠志.txt",
+   "file": "直隶河渠志.txt",
+   "bytes": 41198,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 81,
+   "chars": 13703
+  },
+  {
+   "path": "史藏/地理/广宁县志.txt",
+   "file": "广宁县志.txt",
+   "bytes": 54518,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 728,
+   "chars": 15458
+  },
+  {
+   "path": "史藏/地理/盖平县志.txt",
+   "file": "盖平县志.txt",
+   "bytes": 56525,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 779,
+   "chars": 15116
+  },
+  {
+   "path": "史藏/地理/朝鲜志.txt",
+   "file": "朝鲜志.txt",
+   "bytes": 58627,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 348,
+   "chars": 18706
+  },
+  {
+   "path": "史藏/地理/长安志图.txt",
+   "file": "长安志图.txt",
+   "bytes": 70967,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 159,
+   "chars": 23259
+  },
+  {
+   "path": "史藏/地理/宁远州志.txt",
+   "file": "宁远州志.txt",
+   "bytes": 72341,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 936,
+   "chars": 19372
+  },
+  {
+   "path": "史藏/地理/莲峰志.txt",
+   "file": "莲峰志.txt",
+   "bytes": 73954,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 479,
+   "chars": 23846
+  },
+  {
+   "path": "史藏/地理/锦县志.txt",
+   "file": "锦县志.txt",
+   "bytes": 80594,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 984,
+   "chars": 22829
+  },
+  {
+   "path": "史藏/地理/乾道临安志.txt",
+   "file": "乾道临安志.txt",
+   "bytes": 81623,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1311,
+   "chars": 24537
+  },
+  {
+   "path": "史藏/地理/云南志蛮书.txt",
+   "file": "云南志蛮书.txt",
+   "bytes": 84857,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 171,
+   "chars": 27895
+  },
+  {
+   "path": "史藏/地理/大德昌国州图志.txt",
+   "file": "大德昌国州图志.txt",
+   "bytes": 90996,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1097,
+   "chars": 28493
+  },
+  {
+   "path": "史藏/地理/辽阳州志.txt",
+   "file": "辽阳州志.txt",
+   "bytes": 92053,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1115,
+   "chars": 27019
+  },
+  {
+   "path": "史藏/地理/昌国州图志.txt",
+   "file": "昌国州图志.txt",
+   "bytes": 93009,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 727,
+   "chars": 28367
+  },
+  {
+   "path": "史藏/地理/武功县志.txt",
+   "file": "武功县志.txt",
+   "bytes": 94810,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 222,
+   "chars": 31056
+  },
+  {
+   "path": "史藏/地理/洞霄图志.txt",
+   "file": "洞霄图志.txt",
+   "bytes": 104234,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 447,
+   "chars": 33647
+  },
+  {
+   "path": "史藏/地理/铁岭县志.txt",
+   "file": "铁岭县志.txt",
+   "bytes": 108000,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 988,
+   "chars": 31449
+  },
+  {
+   "path": "史藏/地理/布特哈志略.txt",
+   "file": "布特哈志略.txt",
+   "bytes": 108114,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 333,
+   "chars": 35498
+  },
+  {
+   "path": "史藏/地理/景定严州续志.txt",
+   "file": "景定严州续志.txt",
+   "bytes": 109530,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 935,
+   "chars": 33567
+  },
+  {
+   "path": "史藏/地理/清一统志台湾府.txt",
+   "file": "清一统志台湾府.txt",
+   "bytes": 115587,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 415,
+   "chars": 37424
+  },
+  {
+   "path": "史藏/地理/河南志.txt",
+   "file": "河南志.txt",
+   "bytes": 117282,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1870,
+   "chars": 38138
+  },
+  {
+   "path": "史藏/地理/景定严州新定续志.txt",
+   "file": "景定严州新定续志.txt",
+   "bytes": 118939,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 932,
+   "chars": 38694
+  },
+  {
+   "path": "史藏/地理/苑里志.txt",
+   "file": "苑里志.txt",
+   "bytes": 126609,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 670,
+   "chars": 40468
+  },
+  {
+   "path": "史藏/地理/武安县志.txt",
+   "file": "武安县志.txt",
+   "bytes": 135638,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 742,
+   "chars": 43778
+  },
+  {
+   "path": "史藏/地理/嘉靖武安县志.txt",
+   "file": "嘉靖武安县志.txt",
+   "bytes": 135646,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 743,
+   "chars": 43780
+  },
+  {
+   "path": "史藏/地理/树杞林志.txt",
+   "file": "树杞林志.txt",
+   "bytes": 136686,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 849,
+   "chars": 43555
+  },
+  {
+   "path": "史藏/地理/台湾志略.txt",
+   "file": "台湾志略.txt",
+   "bytes": 140971,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 272,
+   "chars": 46368
+  },
+  {
+   "path": "史藏/地理/诸蕃志.txt",
+   "file": "诸蕃志.txt",
+   "bytes": 141141,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 463,
+   "chars": 45809
+  },
+  {
+   "path": "史藏/地理/钵池山志.txt",
+   "file": "钵池山志.txt",
+   "bytes": 141776,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 869,
+   "chars": 44644
+  },
+  {
+   "path": "史藏/地理/王家营志.txt",
+   "file": "王家营志.txt",
+   "bytes": 143054,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 337,
+   "chars": 46679
+  },
+  {
+   "path": "史藏/地理/趵突泉志.txt",
+   "file": "趵突泉志.txt",
+   "bytes": 146247,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1272,
+   "chars": 47988
+  },
+  {
+   "path": "史藏/地理/小琉球漫志.txt",
+   "file": "小琉球漫志.txt",
+   "bytes": 148956,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 714,
+   "chars": 47961
+  },
+  {
+   "path": "史藏/地理/漳州府志选录.txt",
+   "file": "漳州府志选录.txt",
+   "bytes": 155216,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 737,
+   "chars": 49782
+  },
+  {
+   "path": "史藏/地理/台湾割据志.txt",
+   "file": "台湾割据志.txt",
+   "bytes": 155879,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 122,
+   "chars": 51614
+  },
+  {
+   "path": "史藏/地理/少林寺志.txt",
+   "file": "少林寺志.txt",
+   "bytes": 158296,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1864,
+   "chars": 47502
+  },
+  {
+   "path": "史藏/地理/岫岩志略.txt",
+   "file": "岫岩志略.txt",
+   "bytes": 169281,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1450,
+   "chars": 51940
+  },
+  {
+   "path": "史藏/地理/重修台湾府志.txt",
+   "file": "重修台湾府志.txt",
+   "bytes": 180352,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 997,
+   "chars": 57591
+  },
+  {
+   "path": "史藏/地理/淳佑临安志.txt",
+   "file": "淳佑临安志.txt",
+   "bytes": 181991,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1892,
+   "chars": 55762
+  },
+  {
+   "path": "史藏/地理/招远县续志.txt",
+   "file": "招远县续志.txt",
+   "bytes": 184438,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1615,
+   "chars": 56042
+  },
+  {
+   "path": "史藏/地理/南海志.txt",
+   "file": "南海志.txt",
+   "bytes": 188429,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1598,
+   "chars": 58591
+  },
+  {
+   "path": "史藏/地理/仙溪志.txt",
+   "file": "仙溪志.txt",
+   "bytes": 189924,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1875,
+   "chars": 57204
+  },
+  {
+   "path": "史藏/地理/宝庆会稽续志.txt",
+   "file": "宝庆会稽续志.txt",
+   "bytes": 205224,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1740,
+   "chars": 64603
+  },
+  {
+   "path": "史藏/地理/金门志.txt",
+   "file": "金门志.txt",
+   "bytes": 206376,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1129,
+   "chars": 65895
+  },
+  {
+   "path": "史藏/地理/永安县志.txt",
+   "file": "永安县志.txt",
+   "bytes": 208025,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1890,
+   "chars": 63667
+  },
+  {
+   "path": "史藏/地理/凤山县志.txt",
+   "file": "凤山县志.txt",
+   "bytes": 225944,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1371,
+   "chars": 71689
+  },
+  {
+   "path": "史藏/地理/广志绎.txt",
+   "file": "广志绎.txt",
+   "bytes": 228560,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 375,
+   "chars": 75311
+  },
+  {
+   "path": "史藏/地理/泉州府志选录.txt",
+   "file": "泉州府志选录.txt",
+   "bytes": 233500,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1420,
+   "chars": 74519
+  },
+  {
+   "path": "史藏/地理/漕船志.txt",
+   "file": "漕船志.txt",
+   "bytes": 243857,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1217,
+   "chars": 77685
+  },
+  {
+   "path": "史藏/地理/锦州府志.txt",
+   "file": "锦州府志.txt",
+   "bytes": 248565,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2223,
+   "chars": 73281
+  },
+  {
+   "path": "史藏/地理/无锡县志.txt",
+   "file": "无锡县志.txt",
+   "bytes": 256340,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2178,
+   "chars": 78032
+  },
+  {
+   "path": "史藏/地理/宋元四明六志校勘记.txt",
+   "file": "宋元四明六志校勘记.txt",
+   "bytes": 259059,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1357,
+   "chars": 83172
+  },
+  {
+   "path": "史藏/地理/永定县志康熙本.txt",
+   "file": "永定县志康熙本.txt",
+   "bytes": 262785,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2397,
+   "chars": 80444
+  },
+  {
+   "path": "史藏/地理/龙江船厂志.txt",
+   "file": "龙江船厂志.txt",
+   "bytes": 266739,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 996,
+   "chars": 85982
+  },
+  {
+   "path": "史藏/地理/开庆四明续志.txt",
+   "file": "开庆四明续志.txt",
+   "bytes": 271378,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2180,
+   "chars": 87369
+  },
+  {
+   "path": "史藏/地理/重修台湾县志.txt",
+   "file": "重修台湾县志.txt",
+   "bytes": 277203,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 949,
+   "chars": 90105
+  },
+  {
+   "path": "史藏/地理/苗栗县志.txt",
+   "file": "苗栗县志.txt",
+   "bytes": 284138,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2119,
+   "chars": 89736
+  },
+  {
+   "path": "史藏/地理/永安县志 顺治本.txt",
+   "file": "永安县志 顺治本.txt",
+   "bytes": 291776,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2365,
+   "chars": 88504
+  },
+  {
+   "path": "史藏/地理/噶玛阑志略.txt",
+   "file": "噶玛阑志略.txt",
+   "bytes": 300932,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1142,
+   "chars": 97317
+  },
+  {
+   "path": "史藏/地理/黄檗山寺志.txt",
+   "file": "黄檗山寺志.txt",
+   "bytes": 315566,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1650,
+   "chars": 100094
+  },
+  {
+   "path": "史藏/地理/安溪县志.txt",
+   "file": "安溪县志.txt",
+   "bytes": 320647,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3021,
+   "chars": 102301
+  },
+  {
+   "path": "史藏/地理/台湾府志.txt",
+   "file": "台湾府志.txt",
+   "bytes": 337810,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1597,
+   "chars": 108372
+  },
+  {
+   "path": "史藏/地理/新竹县志初稿.txt",
+   "file": "新竹县志初稿.txt",
+   "bytes": 342145,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2130,
+   "chars": 108419
+  },
+  {
+   "path": "史藏/地理/香山县乡土志.txt",
+   "file": "香山县乡土志.txt",
+   "bytes": 344587,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1020,
+   "chars": 112742
+  },
+  {
+   "path": "史藏/地理/至正四明续志.txt",
+   "file": "至正四明续志.txt",
+   "bytes": 346590,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3471,
+   "chars": 110393
+  },
+  {
+   "path": "史藏/地理/新安志.txt",
+   "file": "新安志.txt",
+   "bytes": 349845,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1926,
+   "chars": 112628
+  },
+  {
+   "path": "史藏/地理/西湖志纂.txt",
+   "file": "西湖志纂.txt",
+   "bytes": 352945,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2510,
+   "chars": 109662
+  },
+  {
+   "path": "史藏/地理/临汀志.txt",
+   "file": "临汀志.txt",
+   "bytes": 360405,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1595,
+   "chars": 114389
+  },
+  {
+   "path": "史藏/地理/彰化县志.txt",
+   "file": "彰化县志.txt",
+   "bytes": 360926,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1699,
+   "chars": 116237
+  },
+  {
+   "path": "史藏/地理/长乐六里志.txt",
+   "file": "长乐六里志.txt",
+   "bytes": 363566,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2217,
+   "chars": 115130
+  },
+  {
+   "path": "史藏/地理/侯官县乡土志.txt",
+   "file": "侯官县乡土志.txt",
+   "bytes": 368198,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2066,
+   "chars": 116374
+  },
+  {
+   "path": "史藏/地理/安溪县志-清-谢宸荃.txt",
+   "file": "安溪县志-清-谢宸荃.txt",
+   "bytes": 377931,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2927,
+   "chars": 120503
+  },
+  {
+   "path": "史藏/地理/台湾县志.txt",
+   "file": "台湾县志.txt",
+   "bytes": 378698,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2136,
+   "chars": 121205
+  },
+  {
+   "path": "史藏/地理/澎湖厅志.txt",
+   "file": "澎湖厅志.txt",
+   "bytes": 385408,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1512,
+   "chars": 124876
+  },
+  {
+   "path": "史藏/地理/类边长安志.txt",
+   "file": "类边长安志.txt",
+   "bytes": 409552,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 5759,
+   "chars": 116620
+  },
+  {
+   "path": "史藏/地理/台湾通志.txt",
+   "file": "台湾通志.txt",
+   "bytes": 420831,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1608,
+   "chars": 136529
+  },
+  {
+   "path": "史藏/地理/恒春县志.txt",
+   "file": "恒春县志.txt",
+   "bytes": 425744,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1345,
+   "chars": 138013
+  },
+  {
+   "path": "史藏/地理/诸罗县志.txt",
+   "file": "诸罗县志.txt",
+   "bytes": 436982,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1807,
+   "chars": 140242
+  },
+  {
+   "path": "史藏/地理/闽县乡土志.txt",
+   "file": "闽县乡土志.txt",
+   "bytes": 450880,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3262,
+   "chars": 138815
+  },
+  {
+   "path": "史藏/地理/连城县志康熙本.txt",
+   "file": "连城县志康熙本.txt",
+   "bytes": 453176,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3808,
+   "chars": 146085
+  },
+  {
+   "path": "史藏/地理/咸淳毗陵志.txt",
+   "file": "咸淳毗陵志.txt",
+   "bytes": 454413,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 5365,
+   "chars": 139906
+  },
+  {
+   "path": "史藏/地理/钦定盘山志.txt",
+   "file": "钦定盘山志.txt",
+   "bytes": 467006,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3444,
+   "chars": 145711
+  },
+  {
+   "path": "史藏/地理/至元嘉禾志.txt",
+   "file": "至元嘉禾志.txt",
+   "bytes": 491949,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 5297,
+   "chars": 152686
+  },
+  {
+   "path": "史藏/地理/招远县志.txt",
+   "file": "招远县志.txt",
+   "bytes": 495274,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3379,
+   "chars": 154198
+  },
+  {
+   "path": "史藏/地理/长安志.txt",
+   "file": "长安志.txt",
+   "bytes": 503418,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2273,
+   "chars": 163015
+  },
+  {
+   "path": "史藏/地理/嘉泰吴兴志.txt",
+   "file": "嘉泰吴兴志.txt",
+   "bytes": 514225,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3423,
+   "chars": 163752
+  },
+  {
+   "path": "史藏/地理/武林梵志.txt",
+   "file": "武林梵志.txt",
+   "bytes": 526720,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 871,
+   "chars": 173088
+  },
+  {
+   "path": "史藏/地理/汴京遗迹志.txt",
+   "file": "汴京遗迹志.txt",
+   "bytes": 534577,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1859,
+   "chars": 170863
+  },
+  {
+   "path": "史藏/地理/来安县志.txt",
+   "file": "来安县志.txt",
+   "bytes": 546711,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3674,
+   "chars": 179498
+  },
+  {
+   "path": "史藏/地理/赤城志.txt",
+   "file": "赤城志.txt",
+   "bytes": 554062,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 5073,
+   "chars": 172203
+  },
+  {
+   "path": "史藏/地理/吴兴备志.txt",
+   "file": "吴兴备志.txt",
+   "bytes": 594261,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3186,
+   "chars": 190269
+  },
+  {
+   "path": "史藏/地理/漕运通志.txt",
+   "file": "漕运通志.txt",
+   "bytes": 597938,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2312,
+   "chars": 193726
+  },
+  {
+   "path": "史藏/地理/延祐四明志.txt",
+   "file": "延祐四明志.txt",
+   "bytes": 606663,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 4524,
+   "chars": 187982
+  },
+  {
+   "path": "史藏/地理/续纂淮关统志.txt",
+   "file": "续纂淮关统志.txt",
+   "bytes": 606728,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 5261,
+   "chars": 187046
+  },
+  {
+   "path": "史藏/地理/杭州志.txt",
+   "file": "杭州志.txt",
+   "bytes": 628388,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 9055,
+   "chars": 191996
+  },
+  {
+   "path": "史藏/地理/西湖游览志余.txt",
+   "file": "西湖游览志余.txt",
+   "bytes": 630441,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1049,
+   "chars": 207123
+  },
+  {
+   "path": "史藏/地理/海国图志.txt",
+   "file": "海国图志.txt",
+   "bytes": 645962,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 9031,
+   "chars": 202072
+  },
+  {
+   "path": "史藏/地理/延佑四明志.txt",
+   "file": "延佑四明志.txt",
+   "bytes": 646721,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 7147,
+   "chars": 201212
+  },
+  {
+   "path": "史藏/地理/辽东志.txt",
+   "file": "辽东志.txt",
+   "bytes": 648704,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 5865,
+   "chars": 193608
+  },
+  {
+   "path": "史藏/地理/淡水厅志.txt",
+   "file": "淡水厅志.txt",
+   "bytes": 666318,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2804,
+   "chars": 213740
+  },
+  {
+   "path": "史藏/地理/乌石山志.txt",
+   "file": "乌石山志.txt",
+   "bytes": 673535,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 1188,
+   "chars": 220556
+  },
+  {
+   "path": "史藏/地理/噶玛兰厅志.txt",
+   "file": "噶玛兰厅志.txt",
+   "bytes": 676832,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2534,
+   "chars": 218867
+  },
+  {
+   "path": "史藏/地理/嘉定赤城志.txt",
+   "file": "嘉定赤城志.txt",
+   "bytes": 686316,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 8157,
+   "chars": 199155
+  },
+  {
+   "path": "史藏/地理/析津志辑佚.txt",
+   "file": "析津志辑佚.txt",
+   "bytes": 717900,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2771,
+   "chars": 227922
+  },
+  {
+   "path": "史藏/地理/重修凤山县志.txt",
+   "file": "重修凤山县志.txt",
+   "bytes": 743188,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2963,
+   "chars": 239877
+  },
+  {
+   "path": "史藏/地理/保德州志.txt",
+   "file": "保德州志.txt",
+   "bytes": 751169,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 4261,
+   "chars": 229282
+  },
+  {
+   "path": "史藏/地理/嘉泰会稽志.txt",
+   "file": "嘉泰会稽志.txt",
+   "bytes": 760286,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 7189,
+   "chars": 240638
+  },
+  {
+   "path": "史藏/地理/关中胜迹图志.txt",
+   "file": "关中胜迹图志.txt",
+   "bytes": 764652,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2624,
+   "chars": 248368
+  },
+  {
+   "path": "史藏/地理/普陀洛迦新志.txt",
+   "file": "普陀洛迦新志.txt",
+   "bytes": 801706,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3366,
+   "chars": 260135
+  },
+  {
+   "path": "史藏/地理/元和郡县志.txt",
+   "file": "元和郡县志.txt",
+   "bytes": 847382,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 8088,
+   "chars": 260722
+  },
+  {
+   "path": "史藏/地理/吴郡志.txt",
+   "file": "吴郡志.txt",
+   "bytes": 854934,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 4869,
+   "chars": 273174
+  },
+  {
+   "path": "史藏/地理/重修福建台湾府志.txt",
+   "file": "重修福建台湾府志.txt",
+   "bytes": 865102,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3986,
+   "chars": 277849
+  },
+  {
+   "path": "史藏/地理/厦门志.txt",
+   "file": "厦门志.txt",
+   "bytes": 867450,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2855,
+   "chars": 281473
+  },
+  {
+   "path": "史藏/地理/宝庆四明志.txt",
+   "file": "宝庆四明志.txt",
+   "bytes": 868852,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 6386,
+   "chars": 272097
+  },
+  {
+   "path": "史藏/地理/全辽志.txt",
+   "file": "全辽志.txt",
+   "bytes": 878153,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 7792,
+   "chars": 263127
+  },
+  {
+   "path": "史藏/地理/续修台湾县志.txt",
+   "file": "续修台湾县志.txt",
+   "bytes": 940389,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3818,
+   "chars": 303324
+  },
+  {
+   "path": "史藏/地理/会稽志.txt",
+   "file": "会稽志.txt",
+   "bytes": 948307,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 5496,
+   "chars": 300598
+  },
+  {
+   "path": "史藏/地理/西湖游览志.txt",
+   "file": "西湖游览志.txt",
+   "bytes": 989794,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 2063,
+   "chars": 324087
+  },
+  {
+   "path": "史藏/地理/至顺镇江志.txt",
+   "file": "至顺镇江志.txt",
+   "bytes": 1128193,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 9006,
+   "chars": 347727
+  },
+  {
+   "path": "史藏/地理/重修台湾府志-清-范咸.txt",
+   "file": "重修台湾府志-清-范咸.txt",
+   "bytes": 1153219,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 5412,
+   "chars": 370072
+  },
+  {
+   "path": "史藏/地理/钦定皇舆西域图志.txt",
+   "file": "钦定皇舆西域图志.txt",
+   "bytes": 1273103,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 9552,
+   "chars": 400781
+  },
+  {
+   "path": "史藏/地理/淳熙三山志.txt",
+   "file": "淳熙三山志.txt",
+   "bytes": 1294632,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 11468,
+   "chars": 385458
+  },
+  {
+   "path": "史藏/地理/续修台湾府志.txt",
+   "file": "续修台湾府志.txt",
+   "bytes": 1384332,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 6644,
+   "chars": 443830
+  },
+  {
+   "path": "史藏/地理/至大金陵新志.txt",
+   "file": "至大金陵新志.txt",
+   "bytes": 1400675,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 7225,
+   "chars": 451463
+  },
+  {
+   "path": "史藏/地理/嘉定镇江志.txt",
+   "file": "嘉定镇江志.txt",
+   "bytes": 1428188,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 12298,
+   "chars": 436681
+  },
+  {
+   "path": "史藏/地理/福建通志台湾府.txt",
+   "file": "福建通志台湾府.txt",
+   "bytes": 1457292,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 6895,
+   "chars": 467495
+  },
+  {
+   "path": "史藏/地理/南平县志.txt",
+   "file": "南平县志.txt",
+   "bytes": 1506030,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 12439,
+   "chars": 473795
+  },
+  {
+   "path": "史藏/地理/稀见地方志提要.txt",
+   "file": "稀见地方志提要.txt",
+   "bytes": 1555063,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 3652,
+   "chars": 510012
+  },
+  {
+   "path": "史藏/地理/景定建康志.txt",
+   "file": "景定建康志.txt",
+   "bytes": 1658222,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 5391,
+   "chars": 541260
+  },
+  {
+   "path": "史藏/地理/汀州府志.txt",
+   "file": "汀州府志.txt",
+   "bytes": 1768970,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 14690,
+   "chars": 549780
+  },
+  {
+   "path": "史藏/地理/福州府志万历本.txt",
+   "file": "福州府志万历本.txt",
+   "bytes": 1970432,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 27209,
+   "chars": 580605
+  },
+  {
+   "path": "史藏/地理/宁国府志.txt",
+   "file": "宁国府志.txt",
+   "bytes": 2006834,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 26200,
+   "chars": 653040
+  },
+  {
+   "path": "史藏/地理/姑苏志.txt",
+   "file": "姑苏志.txt",
+   "bytes": 2112361,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 6308,
+   "chars": 684367
+  },
+  {
+   "path": "史藏/地理/咸淳临安志.txt",
+   "file": "咸淳临安志.txt",
+   "bytes": 2236922,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 17667,
+   "chars": 689064
+  },
+  {
+   "path": "史藏/地理/甘肃通志.txt",
+   "file": "甘肃通志.txt",
+   "bytes": 2290124,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 15215,
+   "chars": 712253
+  },
+  {
+   "path": "史藏/地理/贵州通志.txt",
+   "file": "贵州通志.txt",
+   "bytes": 2335436,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 13352,
+   "chars": 724934
+  },
+  {
+   "path": "史藏/地理/钦定热河志.txt",
+   "file": "钦定热河志.txt",
+   "bytes": 2468080,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 23318,
+   "chars": 759938
+  },
+  {
+   "path": "史藏/地理/云南通志.txt",
+   "file": "云南通志.txt",
+   "bytes": 3054553,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 14809,
+   "chars": 957162
+  },
+  {
+   "path": "史藏/地理/晋江县志道光本.txt",
+   "file": "晋江县志道光本.txt",
+   "bytes": 3169908,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 18864,
+   "chars": 977502
+  },
+  {
+   "path": "史藏/地理/钦定盛京通志.txt",
+   "file": "钦定盛京通志.txt",
+   "bytes": 3448333,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 30410,
+   "chars": 1071273
+  },
+  {
+   "path": "史藏/地理/福州府志乾隆本.txt",
+   "file": "福州府志乾隆本.txt",
+   "bytes": 3902131,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 38018,
+   "chars": 1199138
+  },
+  {
+   "path": "史藏/地理/广西通志.txt",
+   "file": "广西通志.txt",
+   "bytes": 4395409,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 28197,
+   "chars": 1358577
+  },
+  {
+   "path": "史藏/地理/四川通志.txt",
+   "file": "四川通志.txt",
+   "bytes": 5033796,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 21112,
+   "chars": 1579152
+  },
+  {
+   "path": "史藏/地理/八闽通志.txt",
+   "file": "八闽通志.txt",
+   "bytes": 5088277,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 16040,
+   "chars": 1617702
+  },
+  {
+   "path": "史藏/地理/广东通志.txt",
+   "file": "广东通志.txt",
+   "bytes": 5183920,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 33480,
+   "chars": 1586242
+  },
+  {
+   "path": "史藏/地理/畿辅通志.txt",
+   "file": "畿辅通志.txt",
+   "bytes": 5201291,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 81599,
+   "chars": 1484839
+  },
+  {
+   "path": "史藏/地理/湖广通志.txt",
+   "file": "湖广通志.txt",
+   "bytes": 5538202,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 36099,
+   "chars": 1691995
+  },
+  {
+   "path": "史藏/地理/山东通志.txt",
+   "file": "山东通志.txt",
+   "bytes": 5873316,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 18479,
+   "chars": 1885535
+  },
+  {
+   "path": "史藏/地理/河南通志.txt",
+   "file": "河南通志.txt",
+   "bytes": 5959878,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 26662,
+   "chars": 1891929
+  },
+  {
+   "path": "史藏/地理/明一统志.txt",
+   "file": "明一统志.txt",
+   "bytes": 6894092,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 5739,
+   "chars": 2281025
+  },
+  {
+   "path": "史藏/地理/福建通志.txt",
+   "file": "福建通志.txt",
+   "bytes": 7244506,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 22946,
+   "chars": 2321312
+  },
+  {
+   "path": "史藏/地理/江南通志.txt",
+   "file": "江南通志.txt",
+   "bytes": 8594193,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 70603,
+   "chars": 2618097
+  },
+  {
+   "path": "史藏/地理/江西通志.txt",
+   "file": "江西通志.txt",
+   "bytes": 9268618,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 38047,
+   "chars": 2949826
+  },
+  {
+   "path": "史藏/地理/陕西通志.txt",
+   "file": "陕西通志.txt",
+   "bytes": 9315596,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 47742,
+   "chars": 2914259
+  },
+  {
+   "path": "史藏/地理/山西通志.txt",
+   "file": "山西通志.txt",
+   "bytes": 12219924,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 68095,
+   "chars": 3848216
+  },
+  {
+   "path": "史藏/地理/浙江通志.txt",
+   "file": "浙江通志.txt",
+   "bytes": 13283058,
+   "sha1_ok": true,
+   "utf8": true,
+   "lines": 76143,
+   "chars": 4113661
+  }
+ ],
+ "picked": [
+  "史藏/地理/广志.txt",
+  "史藏/地理/天台风俗志.txt",
+  "史藏/地理/莎车府乡土志.txt",
+  "史藏/地理/蒲犁厅乡土志.txt",
+  "史藏/地理/昌吉县乡土志.txt",
+  "史藏/地理/宁远县乡土志.txt",
+  "史藏/地理/温宿县分防柯坪乡土志.txt",
+  "史藏/地理/孚远县乡土志.txt",
+  "史藏/地理/河源志.txt",
+  "史藏/地理/英吉沙尔厅乡土志.txt",
+  "史藏/地理/昌吉县呼图壁乡土志.txt",
+  "史藏/地理/石城山志.txt",
+  "史藏/地理/彰武县乡土志.txt",
+  "史藏/地理/康平县乡土志.txt",
+  "史藏/地理/安广县乡土志.txt",
+  "史藏/地理/鸭江行部志.txt",
+  "史藏/地理/辽志.txt",
+  "史藏/地理/拉池县丞志.txt",
+  "史藏/地理/金陵物产风土志.txt",
+  "史藏/地理/蓬山志.txt",
+  "史藏/地理/杨柳青小志.txt",
+  "史藏/地理/赤松山志.txt",
+  "史藏/地理/朝邑县志.txt",
+  "史藏/地理/柳河县乡土志.txt",
+  "史藏/地理/续补永平志.txt",
+  "史藏/地理/咸淳玉峰续志.txt",
+  "史藏/地理/迪化县乡土志.txt",
+  "史藏/地理/宁古塔地方乡土志.txt",
+  "史藏/地理/宁古塔地方乡土志-清-岳西本.txt",
+  "史藏/地理/伊犁略志.txt",
+  "史藏/地理/梨树县乡土志.txt",
+  "史藏/地理/献花岩志.txt",
+  "史藏/地理/云南志略.txt",
+  "史藏/地理/开原县志.txt",
+  "史藏/地理/海盐澉水志.txt",
+  "史藏/地理/桂海虞衡志.txt",
+  "史藏/地理/澉水志.txt",
+  "史藏/地理/直隶河渠志.txt",
+  "史藏/地理/广宁县志.txt",
+  "史藏/地理/盖平县志.txt",
+  "史藏/地理/朝鲜志.txt",
+  "史藏/地理/长安志图.txt",
+  "史藏/地理/宁远州志.txt",
+  "史藏/地理/莲峰志.txt",
+  "史藏/地理/锦县志.txt",
+  "史藏/地理/乾道临安志.txt",
+  "史藏/地理/云南志蛮书.txt",
+  "史藏/地理/大德昌国州图志.txt",
+  "史藏/地理/辽阳州志.txt",
+  "史藏/地理/昌国州图志.txt",
+  "史藏/地理/武功县志.txt",
+  "史藏/地理/洞霄图志.txt",
+  "史藏/地理/铁岭县志.txt",
+  "史藏/地理/布特哈志略.txt",
+  "史藏/地理/景定严州续志.txt",
+  "史藏/地理/清一统志台湾府.txt",
+  "史藏/地理/河南志.txt",
+  "史藏/地理/景定严州新定续志.txt",
+  "史藏/地理/苑里志.txt",
+  "史藏/地理/武安县志.txt",
+  "史藏/地理/嘉靖武安县志.txt",
+  "史藏/地理/树杞林志.txt",
+  "史藏/地理/台湾志略.txt",
+  "史藏/地理/诸蕃志.txt",
+  "史藏/地理/钵池山志.txt",
+  "史藏/地理/王家营志.txt",
+  "史藏/地理/趵突泉志.txt",
+  "史藏/地理/小琉球漫志.txt",
+  "史藏/地理/漳州府志选录.txt",
+  "史藏/地理/台湾割据志.txt",
+  "史藏/地理/少林寺志.txt",
+  "史藏/地理/岫岩志略.txt",
+  "史藏/地理/重修台湾府志.txt",
+  "史藏/地理/淳佑临安志.txt",
+  "史藏/地理/招远县续志.txt",
+  "史藏/地理/南海志.txt",
+  "史藏/地理/仙溪志.txt",
+  "史藏/地理/宝庆会稽续志.txt",
+  "史藏/地理/金门志.txt",
+  "史藏/地理/永安县志.txt",
+  "史藏/地理/凤山县志.txt",
+  "史藏/地理/广志绎.txt",
+  "史藏/地理/泉州府志选录.txt",
+  "史藏/地理/漕船志.txt",
+  "史藏/地理/锦州府志.txt",
+  "史藏/地理/无锡县志.txt",
+  "史藏/地理/宋元四明六志校勘记.txt",
+  "史藏/地理/永定县志康熙本.txt",
+  "史藏/地理/龙江船厂志.txt",
+  "史藏/地理/开庆四明续志.txt",
+  "史藏/地理/重修台湾县志.txt",
+  "史藏/地理/苗栗县志.txt",
+  "史藏/地理/永安县志 顺治本.txt",
+  "史藏/地理/噶玛阑志略.txt",
+  "史藏/地理/黄檗山寺志.txt",
+  "史藏/地理/安溪县志.txt",
+  "史藏/地理/台湾府志.txt",
+  "史藏/地理/新竹县志初稿.txt",
+  "史藏/地理/香山县乡土志.txt",
+  "史藏/地理/至正四明续志.txt",
+  "史藏/地理/新安志.txt",
+  "史藏/地理/西湖志纂.txt",
+  "史藏/地理/临汀志.txt",
+  "史藏/地理/彰化县志.txt",
+  "史藏/地理/长乐六里志.txt",
+  "史藏/地理/侯官县乡土志.txt",
+  "史藏/地理/安溪县志-清-谢宸荃.txt",
+  "史藏/地理/台湾县志.txt",
+  "史藏/地理/澎湖厅志.txt",
+  "史藏/地理/类边长安志.txt",
+  "史藏/地理/台湾通志.txt",
+  "史藏/地理/恒春县志.txt",
+  "史藏/地理/诸罗县志.txt",
+  "史藏/地理/闽县乡土志.txt",
+  "史藏/地理/连城县志康熙本.txt",
+  "史藏/地理/咸淳毗陵志.txt",
+  "史藏/地理/钦定盘山志.txt",
+  "史藏/地理/至元嘉禾志.txt",
+  "史藏/地理/招远县志.txt",
+  "史藏/地理/长安志.txt",
+  "史藏/地理/嘉泰吴兴志.txt",
+  "史藏/地理/武林梵志.txt",
+  "史藏/地理/汴京遗迹志.txt",
+  "史藏/地理/来安县志.txt",
+  "史藏/地理/赤城志.txt",
+  "史藏/地理/吴兴备志.txt",
+  "史藏/地理/漕运通志.txt",
+  "史藏/地理/延祐四明志.txt",
+  "史藏/地理/续纂淮关统志.txt",
+  "史藏/地理/杭州志.txt",
+  "史藏/地理/西湖游览志余.txt",
+  "史藏/地理/海国图志.txt",
+  "史藏/地理/延佑四明志.txt",
+  "史藏/地理/辽东志.txt",
+  "史藏/地理/淡水厅志.txt",
+  "史藏/地理/乌石山志.txt",
+  "史藏/地理/噶玛兰厅志.txt",
+  "史藏/地理/嘉定赤城志.txt",
+  "史藏/地理/析津志辑佚.txt",
+  "史藏/地理/重修凤山县志.txt",
+  "史藏/地理/保德州志.txt",
+  "史藏/地理/嘉泰会稽志.txt",
+  "史藏/地理/关中胜迹图志.txt",
+  "史藏/地理/普陀洛迦新志.txt",
+  "史藏/地理/元和郡县志.txt",
+  "史藏/地理/吴郡志.txt",
+  "史藏/地理/重修福建台湾府志.txt",
+  "史藏/地理/厦门志.txt",
+  "史藏/地理/宝庆四明志.txt",
+  "史藏/地理/全辽志.txt",
+  "史藏/地理/续修台湾县志.txt",
+  "史藏/地理/会稽志.txt",
+  "史藏/地理/西湖游览志.txt",
+  "史藏/地理/至顺镇江志.txt",
+  "史藏/地理/重修台湾府志-清-范咸.txt",
+  "史藏/地理/钦定皇舆西域图志.txt",
+  "史藏/地理/淳熙三山志.txt",
+  "史藏/地理/续修台湾府志.txt",
+  "史藏/地理/至大金陵新志.txt",
+  "史藏/地理/嘉定镇江志.txt",
+  "史藏/地理/福建通志台湾府.txt",
+  "史藏/地理/南平县志.txt",
+  "史藏/地理/稀见地方志提要.txt",
+  "史藏/地理/景定建康志.txt",
+  "史藏/地理/汀州府志.txt",
+  "史藏/地理/福州府志万历本.txt",
+  "史藏/地理/宁国府志.txt",
+  "史藏/地理/姑苏志.txt",
+  "史藏/地理/咸淳临安志.txt",
+  "史藏/地理/甘肃通志.txt",
+  "史藏/地理/贵州通志.txt",
+  "史藏/地理/钦定热河志.txt",
+  "史藏/地理/云南通志.txt",
+  "史藏/地理/晋江县志道光本.txt",
+  "史藏/地理/钦定盛京通志.txt",
+  "史藏/地理/福州府志乾隆本.txt",
+  "史藏/地理/广西通志.txt",
+  "史藏/地理/四川通志.txt",
+  "史藏/地理/八闽通志.txt",
+  "史藏/地理/广东通志.txt",
+  "史藏/地理/畿辅通志.txt",
+  "史藏/地理/湖广通志.txt",
+  "史藏/地理/山东通志.txt",
+  "史藏/地理/河南通志.txt",
+  "史藏/地理/明一统志.txt",
+  "史藏/地理/福建通志.txt",
+  "史藏/地理/江南通志.txt",
+  "史藏/地理/江西通志.txt",
+  "史藏/地理/陕西通志.txt",
+  "史藏/地理/山西通志.txt",
+  "史藏/地理/浙江通志.txt"
+ ],
+ "skipped": [
+  "史藏/地理/元丰九域志.txt",
+  "史藏/地理/元和郡县图志.txt",
+  "史藏/地理/华阳国志.txt",
+  "史藏/地理/大元一统志.txt",
+  "史藏/地理/大清一统志.txt",
+  "史藏/地理/岛夷志略.txt",
+  "史藏/地理/异域志.txt"
+ ],
+ "bad": []
+}

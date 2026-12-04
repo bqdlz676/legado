@@ -1,0 +1,426 @@
+core/src/test/java/io/legado/app/core/a2/terrainup2/TerrainUp2Test.kt	100	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/astro/deity/DeityIndexTest.kt	25	Return type mismatch: expected 'Sequence<String>', actual 'Sequence<String>?'.
+core/src/test/java/io/legado/app/core/astro/deity/DeityIndexTest.kt	125	Conflicting declarations:
+core/src/test/java/io/legado/app/core/astro/deity/DeityIndexTest.kt	126	Conflicting declarations:
+core/src/test/java/io/legado/app/core/campaign/SupplyLineContractTest.kt	57	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	112	Unresolved reference 'element' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	113	Unresolved reference 'direction' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	114	Unresolved reference 'element' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	115	Unresolved reference 'direction' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	116	Unresolved reference 'element' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	117	Unresolved reference 'element' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	118	Unresolved reference 'element' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LunarMonthCalendarTest.kt	46	Argument type mismatch: actual type is 'Array<Int>', but 'IntArray' was expected.
+core/src/test/java/io/legado/app/core/chronicle/LunarMonthCalendarTest.kt	60	Argument type mismatch: actual type is 'Array<Int>', but 'IntArray' was expected.
+core/src/test/java/io/legado/app/core/chronicle/LunarMonthCalendarTest.kt	92	Argument type mismatch: actual type is 'Array<Int>', but 'IntArray' was expected.
+core/src/test/java/io/legado/app/core/chronicle/LunarMonthCalendarTest.kt	170	Argument type mismatch: actual type is 'Array<Int>', but 'IntArray' was expected.
+core/src/test/java/io/legado/app/core/chronicle/LunarMonthCalendarTest.kt	183	Argument type mismatch: actual type is 'Array<Int>', but 'IntArray' was expected.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	5	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	6	Unresolved reference 'NoBookmarks'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	7	Unresolved reference 'PartiallyRelocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	8	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	55	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	56	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	57	Unresolved reference 'mode'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	58	Unresolved reference 'approximate'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	59	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	60	Unresolved reference 'offset'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	70	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	70	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	71	Unresolved reference 'mode'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	72	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	82	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	82	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	83	Unresolved reference 'mode'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	84	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	85	Unresolved reference 'offset'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	99	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	99	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	100	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	100	Unresolved reference 'approximate'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	101	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	101	Unresolved reference 'approximate'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	102	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	102	Unresolved reference 'approximate'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	110	Unresolved reference 'PartiallyRelocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	111	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	112	Unresolved reference 'mode'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	113	Unresolved reference 'raw'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	114	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	115	Unresolved reference 'offset'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	116	Unresolved reference 'note'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	123	Unresolved reference 'NoBookmarks'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	133	Unresolved reference 'PartiallyRelocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	133	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	134	Unresolved reference 'mode'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	135	Unresolved reference 'note'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	142	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	143	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	151	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	161	Unresolved reference 'PartiallyRelocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	161	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	162	Unresolved reference 'mode'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	163	Unresolved reference 'note'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	171	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	172	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	173	Unresolved reference 'duplicates'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	174	Unresolved reference 'truncated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	185	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	186	Unresolved reference 'truncated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	187	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	188	Unresolved reference 'counts'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	201	Unresolved reference 'PartiallyRelocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	202	Unresolved reference 'counts'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	203	Unresolved reference 'counts'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	204	Unresolved reference 'counts'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	205	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	216	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	217	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	218	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	218	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	219	Unresolved reference 'counts'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	219	Unresolved reference 'counts'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	229	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	229	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	230	Unresolved reference 'mode'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	231	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	232	Unresolved reference 'note'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	242	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	242	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	242	Unresolved reference 'mode'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	248	Unresolved reference 'Relocated'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	248	Unresolved reference 'results'.
+core/src/test/java/io/legado/app/core/compute/BookmarkRelocatorTest.kt	248	Unresolved reference 'mode'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	6	Unresolved reference 'MergeInto'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	7	Unresolved reference 'Keep'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	8	Unresolved reference 'SplitAt'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	9	Unresolved reference 'Unresolvable'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	40	Unresolved reference 'Keep'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	49	Unresolved reference 'MergeInto'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	50	Unresolved reference 'side'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	51	Unresolved reference 'targetIndex'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	52	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	66	Unresolved reference 'Keep'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	68	Unresolved reference 'MergeInto'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	69	Unresolved reference 'side'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	70	Unresolved reference 'targetIndex'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	80	Unresolved reference 'SplitAt'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	81	Unresolved reference 'offsets'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	82	Unresolved reference 'probes'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	83	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	83	Unresolved reference 'probes'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	83	Unresolved reference 'fallback'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	84	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	84	Unresolved reference 'probes'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	84	Unresolved reference 'fallback'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	85	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	85	Unresolved reference 'probes'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	85	Unresolved reference 'fallbackReason'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	86	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	99	Unresolved reference 'Keep'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	100	Unresolved reference 'MergeInto'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	101	Unresolved reference 'side'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	102	Unresolved reference 'targetIndex'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	111	Unresolved reference 'MergeInto'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	112	Unresolved reference 'side'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	113	Unresolved reference 'targetIndex'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	114	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	121	Unresolved reference 'Unresolvable'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	128	Unresolved reference 'Keep'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	138	Unresolved reference 'Keep'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	139	Unresolved reference 'Keep'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	139	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	148	Unresolved reference 'Unresolvable'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	149	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	156	Unresolved reference 'Unresolvable'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	165	Unresolved reference 'SplitAt'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	166	Unresolved reference 'offsets'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	167	Unresolved reference 'probes'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	167	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	176	Unresolved reference 'Keep'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	177	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/compute/ChapterSplitContractTest.kt	184	Unresolved reference 'Unresolvable'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	4	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	7	Unresolved reference 'Resolved'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	8	Unresolved reference 'Unresolvable'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	25	Unresolved reference 'Resolved'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	26	Unresolved reference 'Resolved'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	38	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	39	Unresolved reference 'pageIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	40	Unresolved reference 'percent'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	48	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	49	Unresolved reference 'pageIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	50	Unresolved reference 'percent'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	60	Unresolved reference 'percent'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	62	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	63	Unresolved reference 'pageIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	64	Unresolved reference 'percent'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	64	Unresolved reference 'percent'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	97	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	98	Unresolved reference 'pageIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	99	Unresolved reference 'note'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	113	Unresolved reference 'approximate'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	114	Unresolved reference 'note'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	116	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	117	Unresolved reference 'pageIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	125	Unresolved reference 'InsufficientData'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	144	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	145	Unresolved reference 'pageIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	146	Unresolved reference 'percent'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	154	Unresolved reference 'chapterIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	155	Unresolved reference 'pageIndex'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	156	Unresolved reference 'percent'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	163	Unresolved reference 'Unresolvable'.
+core/src/test/java/io/legado/app/core/compute/ProgressNormalizeContractTest.kt	176	Unresolved reference 'Unresolvable'.
+core/src/test/java/io/legado/app/core/compute/VisibleWindowMountTest.kt	310	Unresolved reference 'recycled' on receiver of type 'WindowMountResult.Mounted'.
+core/src/test/java/io/legado/app/core/layers/CardinalAnchorGeometryTest.kt	33	Return type mismatch: expected 'CardinalAnchorGeometry.Resolved', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/CardinalAnchorGeometryTest.kt	38	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PlanetLayerStackArbiterTest.kt	42	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PlanetLayerStackArbiterTest.kt	47	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PlanetLayerStackArbiterTest.kt	52	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PlanetLayerStackArbiterTest.kt	57	Return type mismatch: expected 'List<DegradationStep>', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/SurfaceCoverTierTest.kt	35	Return type mismatch: expected 'CoverTier', actual 'Any'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	3	Unresolved reference 'CrossChapter'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	4	Unresolved reference 'EmptyBody'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	7	Unresolved reference 'Ok'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	8	Unresolved reference 'Overloaded'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	9	Unresolved reference 'PARENTHESIS_POINTER'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	13	Unresolved reference 'UnclosedBracket'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	15	Unresolved reference 'Unresolved'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	18	Unresolved reference 'WithinChapter'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	48	Unresolved reference 'Ok'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	49	Unresolved reference 'references'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	50	Unresolved reference 'references'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	62	Unresolved reference 'WithinChapter'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	81	Unresolved reference 'PARENTHESIS_POINTER'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	92	Unresolved reference 'CrossChapter'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	93	Unresolved reference 'targetChapterIndex'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	94	Unresolved reference 'targetChapterNumber'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	119	Unresolved reference 'WithinChapter'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	127	Unresolved reference 'CrossChapter'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	128	Unresolved reference 'targetChapterIndex'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	129	Unresolved reference 'targetChapterNumber'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	138	Unresolved reference 'Unresolved'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	139	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	140	Unresolved reference 'detail'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	149	Unresolved reference 'Unresolved'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	150	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	157	Unresolved reference 'UnclosedBracket'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	158	Unresolved reference 'start'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	159	Unresolved reference 'partial'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	160	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	167	Unresolved reference 'Ok'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	168	Unresolved reference 'references'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	169	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	169	Unresolved reference 'references'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	169	Unresolved reference 'repeatCount'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	170	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	170	Unresolved reference 'references'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	170	Unresolved reference 'repeatCount'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	171	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	171	Unresolved reference 'references'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	171	Unresolved reference 'noteNumber'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	172	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	172	Unresolved reference 'references'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	172	Unresolved reference 'noteNumber'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	180	Unresolved reference 'Overloaded'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	181	Unresolved reference 'referenceCount'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	182	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	189	Unresolved reference 'Ok'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	190	Unresolved reference 'references'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	191	Unresolved reference 'leftovers'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	192	Unresolved reference 'leftovers'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	193	Unresolved reference 'leftovers'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	209	Unresolved reference 'EmptyBody'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	210	Unresolved reference 'reason'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	217	Unresolved reference 'EmptyBody'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	225	Unresolved reference 'PARENTHESIS_POINTER'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	243	Unresolved reference 'Ok'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	244	Unresolved reference 'references'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	245	Unresolved reference 'leftovers'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	246	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	246	Unresolved reference 'leftovers'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	246	Unresolved reference 'rawText'.
+core/src/test/java/io/legado/app/core/text/glossary/GlossaryPrewarmTest.kt	35	No value passed for parameter 'reader'.
+core/src/test/java/io/legado/app/core/text/glossary/GlossaryPrewarmTest.kt	35	Argument type mismatch: actual type is '() -> ??? (Unknown lambda return type)', but 'GlossaryCache?' was expected.
+core/src/test/java/io/legado/app/core/text/glossary/GlossaryPrewarmTest.kt	35	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/text/layout/axle/HeadDecorTest.kt	49	Modifier 'const' is not applicable to 'local variable'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	17	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	17	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	40	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	40	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	68	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	68	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	93	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	93	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	118	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	118	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	143	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	143	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	169	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	169	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	192	No value passed for parameter 'rawBatchSize'.
+core/src/test/java/io/legado/app/core/text/layout/batch/BatchRunnerTest.kt	192	No parameter with name 'batchSize' found.
+core/src/test/java/io/legado/app/core/text/layout/bookear/EarStatsTest.kt	61	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/text/layout/bookear/EarStatsTest.kt	63	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/text/layout/glyphrun/GlyphRunKernelTest.kt	224	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	124	Argument type mismatch: actual type is '(Pair<PageBox, PageBox>!, ??? (Unknown type for value parameter b)) -> Unit', but '((Pair<PageBox, PageBox>!) -> Unit)!' was expected.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	124	Cannot infer type for value parameter 'b'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	125	Unresolved reference 'firstLineOrdinal' on receiver of type 'Pair<PageBox, PageBox>'.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	125	Unresolved reference 'firstLineOrdinal'.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	126	Unresolved reference 'lastLineOrdinal' on receiver of type 'Pair<PageBox, PageBox>'.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	126	Unresolved reference 'lastLineOrdinal'.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	127	Unresolved reference 'yEnd' on receiver of type 'Pair<PageBox, PageBox>'.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	127	Unresolved reference 'yEnd'.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	128	Unresolved reference 'oversize' on receiver of type 'Pair<PageBox, PageBox>'.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	128	Unresolved reference 'oversize'.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	129	Function invocation 'lines()' expected.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	129	Candidate 'fun CharSequence.lines(): List<String>' is inapplicable because of a receiver type mismatch.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	129	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	129	Unresolved reference 'height' on receiver of type 'String'.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	129	Function invocation 'lines()' expected.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	129	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/text/layout/paginate/PaginatorTest.kt	129	Unresolved reference 'height' on receiver of type 'String'.
+core/src/test/java/io/legado/app/core/text/layout/terrain/TerrainKernelTest.kt	201	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/text/layout/titleblock/TitleStatsTest.kt	51	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/text/layout/titleblock/TitleStatsTest.kt	54	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	4	Unresolved reference 'ContainsUnsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	5	Unresolved reference 'EmptyPackage'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	6	Unresolved reference 'Importable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	7	Unresolved reference 'MissingName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	8	Unresolved reference 'NoImportable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	9	Unresolved reference 'OverflowRejected'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	53	Unresolved reference 'Importable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	54	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	55	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	55	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	55	Unresolved reference 'displayName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	56	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	56	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	56	Unresolved reference 'displayName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	57	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	57	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	57	Unresolved reference 'displayName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	58	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	58	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	58	Unresolved reference 'displayName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	59	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	59	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	59	Unresolved reference 'displayName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	60	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	60	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	60	Unresolved reference 'displayName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	61	Unresolved reference 'summary'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	62	Unresolved reference 'summary'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	70	Unresolved reference 'NoImportable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	71	Unresolved reference 'summary'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	72	Unresolved reference 'unsupportedNames'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	73	Unresolved reference 'unsupportedNames'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	74	Unresolved reference 'unsupportedNames'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	86	Unresolved reference 'Importable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	87	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	88	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	88	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	88	Unresolved reference 'displayName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	89	Unresolved reference 'summary'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	96	Unresolved reference 'ContainsUnsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	96	Unresolved reference 'unsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	98	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	98	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	99	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	99	Unresolved reference 'reasons'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	106	Unresolved reference 'ContainsUnsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	106	Unresolved reference 'unsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	108	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	108	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	109	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	109	Unresolved reference 'reasons'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	113	Name contains illegal characters: ..
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	116	Unresolved reference 'ContainsUnsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	116	Unresolved reference 'unsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	118	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	118	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	119	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	119	Unresolved reference 'reasons'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	128	Unresolved reference 'ContainsUnsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	128	Unresolved reference 'unsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	130	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	130	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	131	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	131	Unresolved reference 'reasons'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	132	Unresolved reference 'books' on receiver of type 'ArchiveImportSelector.SelectResult'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	133	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	133	Unresolved reference 'books' on receiver of type 'ArchiveImportSelector.SelectResult'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	133	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	145	Unresolved reference 'ContainsUnsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	145	Unresolved reference 'unsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	147	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	147	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	148	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	148	Unresolved reference 'reasons'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	160	Unresolved reference 'Importable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	161	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	162	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	162	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	162	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	163	Unresolved reference 'summary'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	175	Unresolved reference 'Importable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	176	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	177	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	177	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	177	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	178	Unresolved reference 'summary'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	190	Unresolved reference 'Importable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	191	Unresolved reference 'superseded'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	192	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	192	Unresolved reference 'superseded'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	193	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	194	Unresolved reference 'keptName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	195	Unresolved reference 'uncompressedSize'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	202	Unresolved reference 'EmptyPackage'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	210	Unresolved reference 'OverflowRejected'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	211	Unresolved reference 'entryCount'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	224	Unresolved reference 'ContainsUnsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	225	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	226	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	226	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	226	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	227	Unresolved reference 'unsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	228	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	228	Unresolved reference 'unsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	228	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	229	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	229	Unresolved reference 'unsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	229	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	238	Unresolved reference 'NoImportable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	239	Unresolved reference 'summary'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	240	Unresolved reference 'unsupportedNames'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	241	Unresolved reference 'unsupportedNames'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	242	Unresolved reference 'unsupportedNames'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	251	Unresolved reference 'MissingName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	252	Unresolved reference 'missingNames'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	253	Unresolved reference 'missingNames'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	254	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	255	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	255	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	255	Unresolved reference 'name'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	256	Unresolved reference 'summary'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	265	Unresolved reference 'Importable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	266	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	266	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	281	Unresolved reference 'ContainsUnsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	282	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	282	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	283	Unresolved reference 'superseded'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	283	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	292	Unresolved reference 'Importable'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	293	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	293	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	293	Unresolved reference 'checksum'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	302	Unresolved reference 'MissingName'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	303	Unresolved reference 'missingNames'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	304	Unresolved reference 'unsafe'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	305	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	306	Cannot infer type for type parameter 'V'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	306	Unresolved reference 'books'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	306	Unresolved reference 'name'.

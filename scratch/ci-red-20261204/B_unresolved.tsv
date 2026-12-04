@@ -1,0 +1,243 @@
+core/src/main/java/io/legado/app/core/a2/bubble2/Tail.kt	45	Unresolved reference 'DEFAULT_LENGTH'.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	83	Unresolved reference 'KELVIN_MIN'.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	84	Unresolved reference 'KELVIN_MIN'.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	86	Unresolved reference 'KELVIN_MAX'.
+core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt	87	Unresolved reference 'KELVIN_MAX'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	42	Unresolved reference 'unparseable'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	52	Unresolved reference 'TRAILING_COMMA'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	74	Unresolved reference 'matchingClose'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	81	Unresolved reference 'unparseable'.
+core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt	84	Unresolved reference 'matchingClose'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	65	Unresolved reference 'GroupResult'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	66	Unresolved reference 'unknownCount'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	67	Unresolved reference 'dupCount'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	68	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	68	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	69	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	69	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	70	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	70	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	71	Unresolved reference 'bySymbol'.
+core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt	71	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/a2/ratelimit2/Guard.kt	58	Unresolved reference 'capacity'.
+core/src/main/java/io/legado/app/core/a2/ratelimit2/Guard.kt	58	Unresolved reference 'refillPerSec'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	87	Unresolved reference 'entries'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	87	Unresolved reference 'it'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	106	Unresolved reference 'GENERATES'.
+core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt	107	Unresolved reference 'OVERCOMES'.
+core/src/main/java/io/legado/app/core/annotate/AnnotationThread.kt	205	Unresolved reference 'id' on receiver of type 'String'.
+core/src/main/java/io/legado/app/core/annotate/AnnotationThread.kt	206	Unresolved reference 'value'.
+core/src/main/java/io/legado/app/core/annotate/AnnotationThread.kt	206	Unresolved reference 'key'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyDirector.kt	306	Unresolved reference 'closingMs' on receiver of type 'AnomalyDirector.Timing'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiter.kt	537	Unresolved reference 'WireRequest'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyPlanetWireArbiter.kt	537	Unresolved reference 'WireVerdict'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	447	Unresolved reference 'WitnessRequest'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	447	Unresolved reference 'WitnessResult'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	448	Unresolved reference 'WitnessRequest'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	448	Unresolved reference 'WitnessResult'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	449	Unresolved reference 'WitnessRequest'.
+core/src/main/java/io/legado/app/core/anomaly/AnomalyWitnessJudge.kt	449	Unresolved reference 'WitnessResult'.
+core/src/main/java/io/legado/app/core/bubble/BubbleAnchorPlacer.kt	151	Unresolved reference 'PlacedAbove'.
+core/src/main/java/io/legado/app/core/bubble/BubbleAnchorPlacer.kt	159	Unresolved reference 'PlacedBelow'.
+core/src/main/java/io/legado/app/core/bubble/BubbleAnchorPlacer.kt	176	Unresolved reference 'PlacedLeft'.
+core/src/main/java/io/legado/app/core/bubble/BubbleAnchorPlacer.kt	177	Unresolved reference 'PlacedRight'.
+core/src/main/java/io/legado/app/core/bubble/BubbleAnchorPlacer.kt	256	Unresolved reference 'BottomSheetDrawer'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	351	Unresolved reference 'joinToString' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	351	Unresolved reference 'joinToString' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	377	Unresolved reference 'ReportRequest'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	377	Unresolved reference 'ComposerResult'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	380	Unresolved reference 'ReportSlot'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	380	Unresolved reference 'ComposerResult'.
+core/src/main/java/io/legado/app/core/campaign/BattleReportComposer.kt	387	Unresolved reference 'ComposerResult'.
+core/src/main/java/io/legado/app/core/campaign/SiegeReliefContract.kt	258	Unresolved reference 'value' on receiver of type 'SiegeReliefContract.Contract.GapAllocationResult'.
+core/src/main/java/io/legado/app/core/campaign/TimelineTheaterArbiter.kt	654	Unresolved reference 'TheaterInput'.
+core/src/main/java/io/legado/app/core/campaign/TimelineTheaterArbiter.kt	654	Unresolved reference 'TheaterVerdict'.
+core/src/main/java/io/legado/app/core/campaign/WeatherRoadwaySpeedContract.kt	204	Unresolved reference 'WeatherKind'.
+core/src/main/java/io/legado/app/core/campaign/WeatherRoadwaySpeedContract.kt	205	Unresolved reference 'RoadwayKind'.
+core/src/main/java/io/legado/app/core/campaign/WeatherRoadwaySpeedContract.kt	210	Unresolved reference 'WeatherKind'.
+core/src/main/java/io/legado/app/core/campaign/WeatherRoadwaySpeedContract.kt	214	Unresolved reference 'RoadwayKind'.
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	246	Unresolved reference 'firstOrNull' on receiver of type 'Map<Int, List<DynasticVitalityContract.Milestone>>'.
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	246	Unresolved reference 'size'.
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	248	Unresolved reference 'key' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/chronicle/DynasticVitality.kt	248	Unresolved reference 'value' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/chronicle/JieqiSolver.kt	408	Unresolved reference 'SnapRequest'.
+core/src/main/java/io/legado/app/core/chronicle/SolarTermPhenology.kt	382	Unresolved reference 'Region'.
+core/src/main/java/io/legado/app/core/chronicle/SolarTermPhenology.kt	382	Unresolved reference 'Region'.
+core/src/main/java/io/legado/app/core/chronicle/SolarTermWeather.kt	365	Unresolved reference 'daysElapsed' on receiver of type 'SolarTermWeatherContract.Contract.Located'.
+core/src/main/java/io/legado/app/core/chronicle/SolarTermWeather.kt	366	Unresolved reference 'daysElapsed' on receiver of type 'SolarTermWeatherContract.Contract.Located'.
+core/src/main/java/io/legado/app/core/chronicle/SolarTermWeather.kt	382	Unresolved reference 'daysElapsed' on receiver of type 'SolarTermWeatherContract.Contract.Located'.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	86	Unresolved reference 'PRESS_DOWN'.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	90	Unresolved reference 'MOVE'.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	99	Unresolved reference 'LONG_PRESS_TRIGGER'.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	103	Unresolved reference 'CANCEL'.
+core/src/main/java/io/legado/app/core/component/ComponentFeedbackChain.kt	109	Unresolved reference 'RELEASE'.
+core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt	360	Unresolved reference 'DEFAULT_FIRST_LINE_INDENT_CHARS'.
+core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt	361	Unresolved reference 'DEFAULT_QUOTE_INDENT_CHARS'.
+core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt	362	Unresolved reference 'DEFAULT_MAX_QUOTE_LEVELS'.
+core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt	363	Unresolved reference 'DEFAULT_MIN_USABLE_WIDTH_CHARS'.
+core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt	364	Unresolved reference 'DEFAULT_CONTENT_WIDTH_CHARS'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	327	Unresolved reference 'outcome' on receiver of type 'LayoutPipelineDirector.StageOutcome'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	334	Unresolved reference 'outcome' on receiver of type 'LayoutPipelineDirector.StageOutcome'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	351	Unresolved reference 'Unresolvable'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	353	Unresolved reference 'it'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	357	Unresolved reference 'Keep'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	358	Unresolved reference 'MergeInto'.
+core/src/main/java/io/legado/app/core/compute/LayoutPipelineDirector.kt	359	Unresolved reference 'SplitAt'.
+core/src/main/java/io/legado/app/core/compute/LinePageAssembler.kt	108	Unresolved reference 'PlatePlacement'.
+core/src/main/java/io/legado/app/core/compute/LinePageAssembler.kt	109	Unresolved reference 'CaptionSlot'.
+core/src/main/java/io/legado/app/core/compute/LinePageAssembler.kt	150	Unresolved reference 'PlatePlacement'.
+core/src/main/java/io/legado/app/core/compute/LinePageAssembler.kt	151	Unresolved reference 'CaptionSlot'.
+core/src/main/java/io/legado/app/core/compute/SearchRankFusion.kt	254	Unresolved reference 'firstOrNull' on receiver of type 'Map<String, Int>'.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	504	Unresolved reference 'firstOrNull' on receiver of type 'Map<String, Int>'.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	504	Unresolved reference 'it'.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	506	Unresolved reference 'key' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/compute/ViewportTurnArbiter.kt	506	Unresolved reference 'value' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/cover/CoverPlaceholderPlanner.kt	306	Unresolved reference 'PUNCTUATION_MARK'.
+core/src/main/java/io/legado/app/core/data/parse/AncientCoords.kt	176	Unresolved reference 'trim' on receiver of type 'Double'.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	74	Unresolved reference 'coins'.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	75	Unresolved reference 'it'.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	76	Unresolved reference 'name'.
+core/src/main/java/io/legado/app/core/data/parse/MeasureCurrencyTables.kt	76	Unresolved reference 'unit'.
+core/src/main/java/io/legado/app/core/font/TypefacePairing.kt	151	Unresolved reference 'PairingSuccess'.
+core/src/main/java/io/legado/app/core/globe/MapLabelLayout.kt	399	Unresolved reference 'DEFAULT_GAP_PX'.
+core/src/main/java/io/legado/app/core/globe/MapLabelLayout.kt	401	Unresolved reference 'DEFAULT_GRID_PX'.
+core/src/main/java/io/legado/app/core/globe/MapLabelLayout.kt	403	Unresolved reference 'DEFAULT_MAX_LABELS'.
+core/src/main/java/io/legado/app/core/globe/PlaceNameHistory.kt	261	Unresolved reference 'startYear'.
+core/src/main/java/io/legado/app/core/globe/PlaceNameHistory.kt	261	Unresolved reference 'era'.
+core/src/main/java/io/legado/app/core/globe/PlaceNameHistory.kt	261	Unresolved reference 'modernName'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	441	Unresolved reference 'DEFAULT_LIGHT_AZIMUTH_DEG'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	443	Unresolved reference 'DEFAULT_LIGHT_ALTITUDE_DEG'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	445	Unresolved reference 'DEFAULT_CONTOUR_INTERVAL'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	447	Unresolved reference 'DEFAULT_SLOPE_CAP_RAD'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	449	Unresolved reference 'DEFAULT_INTENSITY'.
+core/src/main/java/io/legado/app/core/globe/TerrainHillshade.kt	451	Unresolved reference 'DEFAULT_MAX_CONTOUR_SAMPLES'.
+core/src/main/java/io/legado/app/core/globe/TerritoryLayerContract.kt	490	Unresolved reference 'DEFAULT_PALETTE_SIZE'.
+core/src/main/java/io/legado/app/core/globe/TerritoryLayerContract.kt	492	Unresolved reference 'DEFAULT_SIMPLIFY_EPS'.
+core/src/main/java/io/legado/app/core/globe/TerritoryLayerContract.kt	494	Unresolved reference 'DEFAULT_BASE_STROKE_PX'.
+core/src/main/java/io/legado/app/core/lang/PolyphoneResolver.kt	117	Unresolved reference 'clampedOffset'.
+core/src/main/java/io/legado/app/core/lexicon/allusion/Allusion.kt	29	Unresolved reference 'toInt' on receiver of type 'Boolean'.
+core/src/main/java/io/legado/app/core/lexicon/allusion/Allusion.kt	30	Unresolved reference 'toInt' on receiver of type 'Boolean'.
+core/src/main/java/io/legado/app/core/lexicon/allusion/Allusion.kt	31	Unresolved reference 'toInt' on receiver of type 'Boolean'.
+core/src/main/java/io/legado/app/core/link/InlineRefResolver.kt	240	Unresolved reference 'plusAssign' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/lock/LockTimeoutArbiter.kt	448	Unresolved reference 'ArbiterInput'.
+core/src/main/java/io/legado/app/core/lock/LockTimeoutArbiter.kt	448	Unresolved reference 'ArbiterResult'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	268	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	268	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	269	Unresolved reference 'ScreenTimeoutOutcome'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	280	Unresolved reference 'TimeoutInput'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	281	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	281	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	282	Unresolved reference 'ScreenTimeoutOutcome'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	285	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/lock/ScreenTimeoutPolicy.kt	285	Unresolved reference 'TimeoutConfig'.
+core/src/main/java/io/legado/app/core/port/LogPort.kt	38	Unresolved reference 'Level'.
+core/src/main/java/io/legado/app/core/port/PortFakes.kt	347	Unresolved reference 'reason' on receiver of type 'InMemoryFilePort.PathVerdict'.
+core/src/main/java/io/legado/app/core/render/FoilEmbossProfile.kt	475	Unresolved reference 'LightDirection'.
+core/src/main/java/io/legado/app/core/render/FoilEmbossProfile.kt	479	Unresolved reference 'BaseMaterial'.
+core/src/main/java/io/legado/app/core/render/FoilEmbossProfile.kt	480	Unresolved reference 'ReliefForm'.
+core/src/main/java/io/legado/app/core/render/GlowHaloProfile.kt	525	Unresolved reference 'GlowDistanceTier'.
+core/src/main/java/io/legado/app/core/render/GlowSweepContract.kt	373	Unresolved reference 'TriggerType'.
+core/src/main/java/io/legado/app/core/render/GlowSweepContract.kt	374	Unresolved reference 'Easing'.
+core/src/main/java/io/legado/app/core/render/GlowSweepContract.kt	375	Unresolved reference 'SweepDirection'.
+core/src/main/java/io/legado/app/core/render/GlowSweepContract.kt	376	Unresolved reference 'CapabilityTier'.
+core/src/main/java/io/legado/app/core/render/InkStrokeProfile.kt	125	Unresolved reference 'nx' on receiver of type 'InkStrokeProfile.UnitDir'.
+core/src/main/java/io/legado/app/core/render/InkStrokeProfile.kt	126	Unresolved reference 'ny' on receiver of type 'InkStrokeProfile.UnitDir'.
+core/src/main/java/io/legado/app/core/render/InkStrokeProfile.kt	129	Unresolved reference 'nx' on receiver of type 'InkStrokeProfile.UnitDir'.
+core/src/main/java/io/legado/app/core/render/InkStrokeProfile.kt	130	Unresolved reference 'ny' on receiver of type 'InkStrokeProfile.UnitDir'.
+core/src/main/java/io/legado/app/core/render/MetalSheenProfile.kt	467	Unresolved reference 'pow'.
+core/src/main/java/io/legado/app/core/render/MetalSheenProfile.kt	489	Unresolved reference 'Vec3D'.
+core/src/main/java/io/legado/app/core/render/MetalSheenProfile.kt	493	Unresolved reference 'MetalKind'.
+core/src/main/java/io/legado/app/core/render/SilkWeavePattern.kt	444	Unresolved reference 'WeaveKind'.
+core/src/main/java/io/legado/app/core/render/SilkWeavePattern.kt	445	Unresolved reference 'FloatingTable'.
+core/src/main/java/io/legado/app/core/render/SilkWeavePattern.kt	456	Unresolved reference 'WeaveMatrix'.
+core/src/main/java/io/legado/app/core/render/SilkWeavePattern.kt	456	Unresolved reference 'WeaveCell'.
+core/src/main/java/io/legado/app/core/schedule/ScheduleConflictWindow.kt	361	Unresolved reference 'ScheduleItem'.
+core/src/main/java/io/legado/app/core/schedule/ScheduleConflictWindow.kt	362	Unresolved reference 'ReminderTier'.
+core/src/main/java/io/legado/app/core/schedule/ScheduleConflictWindow.kt	367	Unresolved reference 'ConflictWindowOutcome'.
+core/src/main/java/io/legado/app/core/settings/SettingsMigrationArbiter.kt	278	Unresolved reference 'plusAssign' on receiver of type 'Any'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	418	Unresolved reference 'ViewScheme'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	418	Unresolved reference 'ViewScheme'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	421	Unresolved reference 'AllocationEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	422	Unresolved reference 'RegionEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	423	Unresolved reference 'AllocationResult'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	430	Unresolved reference 'ViewScheme'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	430	Unresolved reference 'ViewScheme'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	431	Unresolved reference 'AllocationEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	432	Unresolved reference 'RegionEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	433	Unresolved reference 'AllocationResult'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	439	Unresolved reference 'AllocationEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	440	Unresolved reference 'AllocationResult'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	444	Unresolved reference 'AllocationEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	445	Unresolved reference 'RegionEntry'.
+core/src/main/java/io/legado/app/core/sky/FieldAllocation.kt	446	Unresolved reference 'AuditReport'.
+core/src/main/java/io/legado/app/core/sky/TwentyEightMansions.kt	331	Unresolved reference 'MansionResult'.
+core/src/main/java/io/legado/app/core/sky/TwentyEightMansions.kt	340	Unresolved reference 'MansionResult'.
+core/src/main/java/io/legado/app/core/stats/ReadingProgressArbiter.kt	426	Unresolved reference 'OPEN_PUNCTUATION'.
+core/src/main/java/io/legado/app/core/stats/ReadingProgressArbiter.kt	427	Unresolved reference 'CLOSE_PUNCTUATION'.
+core/src/main/java/io/legado/app/core/sync/ProgressMergePolicy.kt	244	Unresolved reference 'max' on receiver of type 'Comparator<ProgressRecord>'.
+core/src/main/java/io/legado/app/core/tagcloud/TagCloudLayout.kt	4	Unresolved reference 'log1p'.
+core/src/main/java/io/legado/app/core/tagcloud/TagCloudLayout.kt	391	Unresolved reference 'log1p'.
+core/src/main/java/io/legado/app/core/tagcloud/TagCloudLayout.kt	392	Unresolved reference 'log1p'.
+core/src/main/java/io/legado/app/core/text/layout/autofit/Budget.kt	43	Unresolved reference 'VALID'.
+core/src/main/java/io/legado/app/core/text/layout/dropcap/DropSpec.kt	3	Unresolved reference 'coerceAtLeast'.
+core/src/main/java/io/legado/app/core/text/layout/dropcap/RunAround.kt	4	Unresolved reference 'coerceAtLeast'.
+core/src/main/java/io/legado/app/core/text/layout/dualline/DualStats.kt	83	Unresolved reference 'toBig' on receiver of type 'NoteCell'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	56	Unresolved reference 'toChinese'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	82	Unresolved reference 'format'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	92	Unresolved reference 'resolveAlign'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	129	Unresolved reference 'section'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	129	Unresolved reference 'CN_BIG_UNITS'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	147	Unresolved reference 'CN_DIGITS'.
+core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt	147	Unresolved reference 'CN_SMALL_UNITS'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	43	Unresolved reference 'solid'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	44	Unresolved reference 'dashed'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	45	Unresolved reference 'double'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	54	Unresolved reference 'MIN_VISIBLE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	55	Unresolved reference 'MIN_VISIBLE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt	62	Unresolved reference 'MIN_VISIBLE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/StrokeScale.kt	59	Unresolved reference 'FALLBACK_DENSITY'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/StrokeScale.kt	61	Unresolved reference 'MIN_VISIBLE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/hairline2/StrokeScale.kt	64	Unresolved reference 'MIN_VISIBLE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	27	Unresolved reference 'Deviation'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	32	Unresolved reference 'pageOrdinal'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	33	Unresolved reference 'metric'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	35	Unresolved reference 'actual'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	36	Unresolved reference 'actual'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	36	Unresolved reference 'pageOrdinal'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	38	Unresolved reference 'metric'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	38	Unresolved reference 'pageOrdinal'.
+core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt	38	Unresolved reference 'actual'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	149	Unresolved reference 'mapIndexed' on receiver of type 'SortedMap<Int, List<LaidRecord>>'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	152	Unresolved reference 'spanOrdinal'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	153	Unresolved reference 'pair'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	154	Unresolved reference 'page'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	154	Unresolved reference 'spanOrdinal'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	154	Unresolved reference 'page'.
+core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt	155	Unresolved reference 'degradedSingle'.
+core/src/main/java/io/legado/app/core/text/layout/ladder/KeepTogether.kt	3	Unresolved reference 'coerceAtLeast'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	70	Unresolved reference 'Resolution'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	77	Unresolved reference 'scheme'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	103	Unresolved reference 'scheme'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	104	Unresolved reference 'scheme'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	105	Unresolved reference 'invalid'.
+core/src/main/java/io/legado/app/core/text/layout/numbering2/Assign.kt	106	Unresolved reference 'assumed'.
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	52	Unresolved reference 'DEFAULT_CHAR_SIZE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	53	Unresolved reference 'DEFAULT_MIN_SIZE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	58	Unresolved reference 'DEFAULT_CHAR_SIZE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt	59	Unresolved reference 'DEFAULT_MIN_SIZE_PX'.
+core/src/main/java/io/legado/app/core/text/layout/timeline/PageBreak.kt	3	Unresolved reference 'coerceAtLeast'.
+core/src/main/java/io/legado/app/core/text/layout/timeline/TimelineRow.kt	3	Unresolved reference 'coerceAtLeast'.
+core/src/main/java/io/legado/app/core/text/layout/zone/Region.kt	68	Unresolved reference 'DEFAULT_GUTTER_PX'.
+core/src/main/java/io/legado/app/core/text/layout/zone/Region.kt	69	Unresolved reference 'DEFAULT_MIN_REGION_PX'.
+core/src/main/java/io/legado/app/core/text/layout/zone/Region.kt	99	Unresolved reference 'wholeFrame'.
+core/src/main/java/io/legado/app/core/text/layout/zone/Region.kt	112	Unresolved reference 'wholeFrame'.
+core/src/main/java/io/legado/app/core/theme/ContrastAudit.kt	458	Unresolved reference 'AuditMode'.
+core/src/main/java/io/legado/app/core/theme/ContrastAudit.kt	459	Unresolved reference 'AuditEntry'.
+core/src/main/java/io/legado/app/core/theme/InkPaletteContract.kt	537	Unresolved reference 'ThemeMode'.
+core/src/main/java/io/legado/app/core/theme/ThemeTierSchedule.kt	303	Unresolved reference 'FollowMode'.
+core/src/main/java/io/legado/app/core/theme/ThemeTierSchedule.kt	307	Unresolved reference 'BookKind'.
+core/src/main/java/io/legado/app/core/theme/ThemeTokenDerive.kt	459	Unresolved reference 'TokenMode'.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	28	Unresolved reference 'entries'.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	28	Unresolved reference 'year'.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	28	Unresolved reference 'id'.
+core/src/main/java/io/legado/app/core/timeline/topic/TimelineWindow.kt	31	Unresolved reference 'entries'.

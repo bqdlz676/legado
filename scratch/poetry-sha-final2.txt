@@ -1,0 +1,7 @@
+f3cd1c499e4e19c77efadabb6e9f6b9eed1fa7dc7e57eee7321ea22ed2ac6bd7  app/src/main/assets/poetry/_index.json
+2893e7d1920eeef7787635127f17e2956ed248111bd22a0755ca8e2ac0122406  app/src/main/assets/poetry/poetry_ci.tsv
+ea393ece7354a8e70b9595c6498132a9331f503f830dcc81349b8c84496447c5  app/src/main/assets/poetry/poetry_index.tsv
+8f33e14147b4c0e0bf1316dff62320dd8436e990306aeac5b9688617ab51582e  app/src/main/assets/poetry/poetry_other.tsv
+237150bef9f0e8474d6c84a7e1aea1cd16ae0b43375074fe81122f1a23108535  app/src/main/assets/poetry/poetry_qu.tsv
+66ae47f30bbcecaabe7dfddb8d6eb5c9e558afb308fa61f4a1a0cf7d5361f48d  app/src/main/assets/poetry/poetry_shi.tsv
+c6269d2180f86b3e48c2790312ba2425fd75ad71bef7eb06d9aeb6d6eee3b1ec  app/src/main/assets/poetry/_unresolved.tsv
