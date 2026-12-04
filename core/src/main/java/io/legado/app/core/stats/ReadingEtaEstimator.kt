@@ -391,7 +391,7 @@ object ReadingEtaEstimator {
 
     // 本地日历日序号：epoch 毫秒平移偏移后整日向下取整；负纪元由 floorDiv 兜住。
     private fun localDayIndex(epochMs: Long, zoneOffsetMinutes: Int): Long =
-        Math.floorDiv(epochMs + zoneOffsetMinutes * 60_000L, DAY_MS)
+        (epochMs + zoneOffsetMinutes * 60_000L).floorDiv(DAY_MS)
 
     // 由 epoch 毫秒与偏移取本地日期键 `yyyy-MM-dd`。
     private fun dateKeyFor(epochMs: Long, zoneOffsetMinutes: Int): String {
@@ -417,11 +417,11 @@ object ReadingEtaEstimator {
         val monthDays = intArrayOf(31, if (isLeapYear(y)) 29 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
         var acc = 0L
         var month = 1
-        var day = 1L
+        var day = 1
         for (i in monthDays.indices) {
             if (d < acc + monthDays[i]) {
                 month = i + 1
-                day = d - acc + 1
+                day = (d - acc + 1).toInt()
                 break
             }
             acc += monthDays[i]

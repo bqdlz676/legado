@@ -457,8 +457,8 @@ object ContrastAuditor : ContrastAuditContract {
     /** 审计门面：委托 [ContrastAuditContract.Contract.audit]，纯函数无附加状态。 */
     fun audit(
         backgroundHex: String,
-        mode: AuditMode?,
-        entries: List<AuditEntry>,
+        mode: ContrastAuditContract.AuditMode?,
+        entries: List<ContrastAuditContract.AuditEntry>,
         bodyMin: Double? = null,
         largeMin: Double? = null,
     ): ContrastAuditContract.ContrastAuditOutcome =

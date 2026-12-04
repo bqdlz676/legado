@@ -1,12 +1,20 @@
 {
  "schemaVersion": 1,
+ "topic": "relativity",
  "note": "四段演化以 GPS 标称轨道为示范星；逐颗数值见 satellites.json。",
  "stages": [
   {
    "index": 1,
    "title": "地面参考钟（地面观测者手机系统钟）",
-   "formula": "Δt=0（基准）",
-   "symbols": [],
+   "symbol": "t0",
+   "formula": "Δt = 0（基准钟，不参与相对论频差复算）",
+   "inputs": [],
+   "output": {
+    "name": "参考钟频差",
+    "unit": "μs/日",
+    "value": 0.0
+   },
+   "tolerance": "基准恒零，不参与容差比对",
    "valueUsPerDay": 0.0,
    "explain": "站在地面的观测钟作为基准，狭义与广义效应都取零，后续各段相对它计量。",
    "source": "S1 Ashby 2003 §2；口径由本脚本固定"
@@ -14,13 +22,40 @@
   {
    "index": 2,
    "title": "轨道速度 → 狭义相对论变慢",
-   "formula": "Δt_SR/Δt ≈ −v²/(2c²)，v=√(GM/r)",
-   "symbols": [
-    "v 卫星圆轨道速度 m/s",
-    "c 真空光速 m/s",
-    "r 轨道地心距 m",
-    "GM 地球引力常数 m³/s²"
+   "symbol": "t_SR",
+   "formula": "Δt_SR/Δt ≈ −v²/(2c²)，v=sqrt(GM/r)，乘 86400·1e6 折 μs/日",
+   "inputs": [
+    {
+     "name": "v",
+     "symbol": "v",
+     "unit": "m/s",
+     "note": "卫星圆轨道速度 sqrt(GM/r)"
+    },
+    {
+     "name": "c",
+     "symbol": "c",
+     "unit": "m/s",
+     "note": "真空光速 299792458"
+    },
+    {
+     "name": "r",
+     "symbol": "r",
+     "unit": "m",
+     "note": "轨道地心距"
+    },
+    {
+     "name": "GM",
+     "symbol": "μ",
+     "unit": "m³/s²",
+     "note": "地球引力常数 3.986004418e14"
+    }
    ],
+   "output": {
+    "name": "狭义动钟变慢分量",
+    "unit": "μs/日",
+    "value": -7.2087
+   },
+   "tolerance": "相对误差 < 1e-3；近零项并走 0.01 μs/日 绝对残差线",
    "valueUsPerDay": -7.2087,
    "explain": "卫星相对地心参考系运动，动钟变慢；速度越高负效应越大。",
    "source": "S1 Ashby 2003 §3.1"
@@ -28,11 +63,34 @@
   {
    "index": 3,
    "title": "引力势升高 → 广义相对论变快",
-   "formula": "Δt_GR/Δt ≈ ΔU/c²，ΔU=GM(1/R⊕−1/r)",
-   "symbols": [
-    "ΔU 单位质量引力势差 J/kg",
-    "R⊕ 地球赤道半径 m"
+   "symbol": "t_GR",
+   "formula": "Δt_GR/Δt ≈ ΔU/c²，ΔU=GM(1/R⊕−1/r)，乘 86400·1e6 折 μs/日",
+   "inputs": [
+    {
+     "name": "ΔU",
+     "symbol": "ΔU",
+     "unit": "J/kg",
+     "note": "单位质量引力势差 GM(1/R⊕−1/r)"
+    },
+    {
+     "name": "R⊕",
+     "symbol": "R⊕",
+     "unit": "m",
+     "note": "地球赤道半径 6378137"
+    },
+    {
+     "name": "r",
+     "symbol": "r",
+     "unit": "m",
+     "note": "轨道地心距"
+    }
    ],
+   "output": {
+    "name": "广义引力频移分量",
+    "unit": "μs/日",
+    "value": 45.6608
+   },
+   "tolerance": "相对误差 < 1e-3；近零项并走 0.01 μs/日 绝对残差线",
    "valueUsPerDay": 45.6608,
    "explain": "卫星处于更弱引力势，钟变快；高度越高正效应越大。",
    "source": "S1 Ashby 2003 §3.2"
@@ -40,11 +98,28 @@
   {
    "index": 4,
    "title": "净钟差与偏心率周期项",
-   "formula": "net=Δt_SR+Δt_GR+Δt_e；Δt_e=2ev/c²（椭圆起伏幅度）",
-   "symbols": [
-    "e 轨道偏心率",
-    "Δt_e 偏心率周期起伏幅度，圆轨道为 0"
+   "symbol": "t_net",
+   "formula": "net = Δt_SR + Δt_GR + Δt_e；Δt_e = 2ev/c²（椭圆起伏幅度，圆轨道为 0）",
+   "inputs": [
+    {
+     "name": "e",
+     "symbol": "e",
+     "unit": "无量纲",
+     "note": "轨道偏心率"
+    },
+    {
+     "name": "Δt_e",
+     "symbol": "Δt_e",
+     "unit": "μs/日",
+     "note": "偏心率周期起伏幅度，圆轨道为 0"
+    }
    ],
+   "output": {
+    "name": "净日差",
+    "unit": "μs/日",
+    "value": 38.4521
+   },
+   "tolerance": "相对误差 < 1e-3；近零项并走 0.01 μs/日 绝对残差线",
    "valueUsPerDay": 38.4521,
    "explain": "两项相抵得净日差；椭圆轨道另有周期起伏，圆轨道近似为零。",
    "source": "S1 Ashby 2003 §3.3；S2 NIST 1229",

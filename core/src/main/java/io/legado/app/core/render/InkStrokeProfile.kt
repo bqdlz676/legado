@@ -92,7 +92,7 @@ object InkStrokeProfile {
         totalLength: Double,
         seed: Long,
         config: InkStrokeProfileConfig,
-    ): InkStrokeSnapshot {
+    ): InkStrokeProfileSnapshot {
         val n = points.size
         val lengths = segmentLengths(points, config.zeroLengthEps)
         val cumArc = cumulativeArc(lengths, totalLength)
@@ -122,12 +122,12 @@ object InkStrokeProfile {
             val jitterN = (rng.nextUnit() * 2.0 - 1.0) * amp
             profilePoints.add(
                 StrokeProfilePoint(
-                    x = p.x + tangent.tx * jitterT + (-normal.ty) * jitterN,
-                    y = p.y + tangent.ty * jitterT + normal.tx * jitterN,
+                    x = p.x + tangent.tx * jitterT + normal.tx * jitterN,
+                    y = p.y + tangent.ty * jitterT + normal.ty * jitterN,
                     tangentX = tangent.tx,
                     tangentY = tangent.ty,
-                    normalX = (-normal.ty),
-                    normalY = normal.tx,
+                    normalX = normal.tx,
+                    normalY = normal.ty,
                     width = width,
                     pressureRatio = pressureRatio(p, speeds[i], config),
                     arcRatio = arcRatio,
@@ -139,7 +139,7 @@ object InkStrokeProfile {
         for (i in 0 until n - 1) {
             segments.add(StrokeProfileSegment(startIndex = i, endIndex = i + 1, length = lengths[i]))
         }
-        return InkStrokeSnapshot(points = profilePoints, segments = segments, totalLength = totalLength)
+        return InkStrokeProfileSnapshot(points = profilePoints, segments = segments, totalLength = totalLength)
     }
 
     /** 逐段长度；零长度段记 0，总长度判定在上游统一做，段内不静默合并重合点。 */
@@ -332,15 +332,15 @@ object InkStrokeProfile {
     }
 
     /** 参考时间步（秒）：时间戳缺省 / 倒挂时按 60fps 等步长反推速度，测试不绑真实帧率。 */
-    const val REFERENCE_DT: Double = 1.0 / 60.0
+    private const val REFERENCE_DT: Double = 1.0 / 60.0
     /** 起笔爬升段宽度下限占满宽比例；起步不贴零，避免起笔成针尖断点。 */
-    const val ONSET_FLOOR: Double = 0.35
+    private const val ONSET_FLOOR: Double = 0.35
     /** 邻位顿笔加粗占满倍率比例；半强过渡避免转折两侧宽度跳变。 */
-    const val NEIGHBOR_BOOST_RATIO: Double = 0.5
+    private const val NEIGHBOR_BOOST_RATIO: Double = 0.5
     /** 零向量判定阈值：分量平方和小于此值按零向量处理，避开浮点噪声误判。 */
-    const val ZERO_VECTOR_EPS: Double = 1e-12
-    const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
-    const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
+    private const val ZERO_VECTOR_EPS: Double = 1e-12
+    private const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
+    private const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
 }
 
 /**
@@ -380,7 +380,7 @@ data class StrokeProfileSegment(
 )
 
 /** 一笔推演完成后的只读剖面：逐点快照 + 分段折线 + 总弧长；上层拿不到内核可变状态。 */
-data class InkStrokeSnapshot(
+data class InkStrokeProfileSnapshot(
     val points: List<StrokeProfilePoint>,
     val segments: List<StrokeProfileSegment>,
     val totalLength: Double,
@@ -433,11 +433,11 @@ data class InkStrokeProfileConfig(
 sealed class InkStrokeProfileResult {
 
     /** 正常推演：采样数未超上限，附只读剖面。 */
-    data class Sampled(val profile: InkStrokeSnapshot) : InkStrokeProfileResult()
+    data class Sampled(val profile: InkStrokeProfileSnapshot) : InkStrokeProfileResult()
 
     /** 采样过密已抽稀：附抽稀后剖面，reason 说明策略，原始 / 保留点数如实上报。 */
     data class Smoothed(
-        val profile: InkStrokeSnapshot,
+        val profile: InkStrokeProfileSnapshot,
         val reason: SmoothReason,
         val originalCount: Int,
         val keptCount: Int,

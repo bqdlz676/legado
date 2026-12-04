@@ -4,9 +4,14 @@
  "era": "前575",
  "context": "晋厉公伐郑，楚共王救郑；晋军渡颍水而南，晨压楚营而阵。吕锜射中共王目，楚军师退；是夜楚共王收军遁归，晋军入鄢陵。",
  "terrainFocus": {
-  "center": null,
+  "center": [
+   114.19415,
+   34.00114
+  ],
   "centerName": "鄢陵（今河南鄢陵西北）",
-  "radius": 50
+  "radius": 50,
+  "coordTier": 3,
+  "coordSource": "谭其骧《中国历史地图集》释文：鄢陵在今河南鄢陵西北；点位为文献推定。"
  },
  "duration": 20,
  "victory": {
@@ -45,7 +50,7 @@
    "morale": "steady",
    "intent": "advance",
    "target": null,
-   "srcNote": "晋军兵力《左传·成公十六年》未载整数，文献未载。"
+   "srcNote": "晋军兵力《左传·成公十六年》未载整数，文献未载；原文未载实数整数。"
   },
   {
    "id": "luanshu",
@@ -57,7 +62,8 @@
    "fatigue": 1,
    "morale": "steady",
    "intent": "hold",
-   "target": null
+   "target": null,
+   "srcNote": "《左传·成公十六年》原文未载栾书所部兵力整数。"
   },
   {
    "id": "chugong",
@@ -70,7 +76,7 @@
    "morale": "steady",
    "intent": "hold",
    "target": null,
-   "srcNote": "楚军兵力《左传·成公十六年》未载整数，文献未载。"
+   "srcNote": "楚军兵力《左传·成公十六年》未载整数，文献未载；原文未载实数整数。"
   },
   {
    "id": "zhengjun",
@@ -82,7 +88,8 @@
    "fatigue": 0,
    "morale": "steady",
    "intent": "advance",
-   "target": null
+   "target": null,
+   "srcNote": "《左传·成公十六年》原文未载郑成公所部兵力整数。"
   }
  ],
  "events": [
@@ -93,7 +100,8 @@
    "action": "setIntent",
    "target": "jingong",
    "value": "advance",
-   "reason": "晋军渡河而南，晨压楚营而阵，楚惮其逼"
+   "reason": "晋军渡河而南，晨压楚营而阵，楚惮其逼",
+   "srcNote": "《左传·成公十六年》：晋军渡河而南，晨压楚营而阵，楚惮其逼。"
   },
   {
    "trigger": {
@@ -112,29 +120,70 @@
    "action": "moraleChange",
    "target": "chugong",
    "value": "broken",
-   "reason": "楚军不利，宵遁；晋军入鄢陵，楚军还自郑"
+   "reason": "楚军不利，宵遁；晋军入鄢陵，楚军还自郑",
+   "srcNote": "《左传·成公十六年》：楚军不利宵遁；晋军入鄢陵，楚师还自郑。"
   }
  ],
  "phases": [
   {
-   "phase": "晋军南渡",
-   "note": "晋厉公伐郑，楚共王救郑；晋军渡颍水而南",
-   "source": "《左传·成公十六年》"
-  },
-  {
-   "phase": "晨压楚营",
-   "note": "晋军晨压楚营而阵，楚不能出，元帅栾书主张固垒以待",
-   "source": "《左传·成公十六年》"
+   "phase": "南渡压阵",
+   "note": "晋厉公伐郑、楚共王救郑；晋军渡颍水而南，晨压楚营而阵、楚不能出，栾书主张固垒以待",
+   "source": "《左传·成公十六年》",
+   "start": 0,
+   "end": 10,
+   "states": [
+    {
+     "side": "jin",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "chu",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "射中王目",
    "note": "吕锜射中共王中目，王召养由基射杀吕锜",
-   "source": "《左传·成公十六年》"
+   "source": "《左传·成公十六年》",
+   "start": 10,
+   "end": 15,
+   "states": [
+    {
+     "side": "jin",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "chu",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "楚军夜遁",
    "note": "楚军不利，宵遁；晋军入鄢陵，楚师还自郑",
-   "source": "《史记·晋世家》"
+   "source": "《史记·晋世家》",
+   "start": 15,
+   "end": 20,
+   "states": [
+    {
+     "side": "jin",
+     "morale": "high",
+     "fatigue": 2
+    },
+    {
+     "side": "chu",
+     "morale": "broken",
+     "fatigue": 2
+    }
+   ],
+   "action": "rout"
   }
  ],
  "terrain": {
@@ -184,7 +233,8 @@
  ],
  "_notes": [
   "晋、楚双方兵力《左传·成公十六年》均未载整数，strength 全部置 null，文献未载。",
-  "战场中心地名未命中 place_entity 与 modern 表，center 置 null；各军 initialPos 一并置 null，待 D3 地名层补坐标。",
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「鄢陵县」（county/ADM3，许昌市·河南省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。",
   "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
- ]
+ ],
+ "dir": "cn"
 }

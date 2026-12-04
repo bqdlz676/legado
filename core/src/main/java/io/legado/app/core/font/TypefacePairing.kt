@@ -149,7 +149,7 @@ object FontPairing {
             primaryFamily = body.familyName,
         )
 
-        return PairingSuccess(
+        return FontPairingResult.PairingSuccess(
             tiers = listOf(title, body, adjustedNote),
             latinSecondary = latinSecondary,
             degradation = degradation.toList(),

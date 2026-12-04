@@ -35,7 +35,7 @@ class ColophonLayoutTest {
             ColophonSealInput(SealRole.NAME, 2f),
             ColophonSealInput(SealRole.LEISURE, 2f),
         ),
-    ) = ColophonInput(
+    ) = ColophonLayoutInput(
         frame = standardFrame(),
         bodyRect = bodyRect,
         bodyMaxChars = bodyMaxChars,

@@ -38,7 +38,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-002"
+   "id": "ne50-002",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -291,7 +293,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-003"
+   "id": "ne50-003",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -376,7 +380,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-004"
+   "id": "ne50-004",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -405,7 +411,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-007"
+   "id": "ne50-007",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -430,7 +438,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-008"
+   "id": "ne50-008",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -523,7 +533,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-009"
+   "id": "ne50-009",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -736,7 +748,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-010"
+   "id": "ne50-010",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -777,7 +791,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-011"
+   "id": "ne50-011",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "",
@@ -854,7 +870,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-012"
+   "id": "ne50-012",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Abay",
@@ -907,7 +925,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-014"
+   "id": "ne50-014",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Al Furat",
@@ -1054,7 +1074,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-016"
+   "id": "ne50-016",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Alabama",
@@ -1511,7 +1533,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-018"
+   "id": "ne50-018",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Albany",
@@ -1850,7 +1874,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-020"
+   "id": "ne50-020",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Albert Nile",
@@ -1939,7 +1965,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-022"
+   "id": "ne50-022",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Aldan",
@@ -2832,7 +2860,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-023"
+   "id": "ne50-023",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Allegheny",
@@ -3025,7 +3055,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-024"
+   "id": "ne50-024",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Amazonas",
@@ -3906,7 +3938,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-025"
+   "id": "ne50-025",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Amu  Darya",
@@ -4373,7 +4407,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-026"
+   "id": "ne50-026",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Amur",
@@ -4982,7 +5018,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-028"
+   "id": "ne50-028",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Heilong Jiang",
@@ -5347,7 +5385,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-029"
+   "id": "ne50-029",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Anadyr’",
@@ -5700,7 +5740,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-030"
+   "id": "ne50-030",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Angara",
@@ -6147,7 +6189,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-032"
+   "id": "ne50-032",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Araguaia",
@@ -6648,7 +6692,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-033"
+   "id": "ne50-033",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ariège",
@@ -6701,7 +6747,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-034"
+   "id": "ne50-034",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Arkansas",
@@ -7342,7 +7390,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-035"
+   "id": "ne50-035",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Atbara",
@@ -7445,7 +7495,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-037"
+   "id": "ne50-037",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Athabasca",
@@ -7918,7 +7970,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-039"
+   "id": "ne50-039",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ayeyarwady",
@@ -8407,7 +8461,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-040"
+   "id": "ne50-040",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Back",
@@ -8700,7 +8756,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-042"
+   "id": "ne50-042",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bafing",
@@ -8945,7 +9003,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-043"
+   "id": "ne50-043",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bahr el  Zeraf",
@@ -9010,7 +9070,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-044"
+   "id": "ne50-044",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bamingui",
@@ -9079,7 +9141,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-045"
+   "id": "ne50-045",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Barito",
@@ -9352,7 +9416,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-046"
+   "id": "ne50-046",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Barwon",
@@ -9461,7 +9527,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-047"
+   "id": "ne50-047",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Benue",
@@ -9574,7 +9642,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-048"
+   "id": "ne50-048",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Biya",
@@ -9695,7 +9765,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-050"
+   "id": "ne50-050",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mouhoun",
@@ -10120,7 +10192,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-052"
+   "id": "ne50-052",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Abay",
@@ -10345,7 +10419,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-053"
+   "id": "ne50-053",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "El Bahr el Azraq",
@@ -10608,7 +10684,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-055"
+   "id": "ne50-055",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Borcea",
@@ -10649,7 +10727,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-056"
+   "id": "ne50-056",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Braco Menor",
@@ -10798,7 +10878,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-057"
+   "id": "ne50-057",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Brahmaputra",
@@ -11147,7 +11229,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-058"
+   "id": "ne50-058",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Yarlung",
@@ -11356,7 +11440,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-059"
+   "id": "ne50-059",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Branco",
@@ -11633,7 +11719,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-060"
+   "id": "ne50-060",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bratul Chillia",
@@ -11714,7 +11802,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-061"
+   "id": "ne50-061",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bratul Sfintu Gheorghe",
@@ -11771,7 +11861,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-062"
+   "id": "ne50-062",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bratul Sulina",
@@ -11796,7 +11888,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-063"
+   "id": "ne50-063",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Brazos",
@@ -12197,7 +12291,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-064"
+   "id": "ne50-064",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Busira",
@@ -12302,7 +12398,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-065"
+   "id": "ne50-065",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bykovskaya Protoka",
@@ -12347,7 +12445,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-066"
+   "id": "ne50-066",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bénoué",
@@ -12484,7 +12584,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-067"
+   "id": "ne50-067",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bío-Bío",
@@ -12629,7 +12731,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-068"
+   "id": "ne50-068",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Caquetá",
@@ -13006,7 +13110,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-069"
+   "id": "ne50-069",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Chari",
@@ -13255,7 +13361,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-070"
+   "id": "ne50-070",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Chattahoochee",
@@ -13474,7 +13582,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-072"
+   "id": "ne50-072",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Chattooga",
@@ -13511,7 +13621,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-073"
+   "id": "ne50-073",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Chenab",
@@ -13810,7 +13922,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-074"
+   "id": "ne50-074",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Chixoy",
@@ -13947,7 +14061,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-075"
+   "id": "ne50-075",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Chubut",
@@ -14190,7 +14306,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-076"
+   "id": "ne50-076",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Chulyshman",
@@ -14263,7 +14381,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-077"
+   "id": "ne50-077",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Churchill",
@@ -14386,7 +14506,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-079"
+   "id": "ne50-079",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Coco",
@@ -14635,7 +14757,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-080"
+   "id": "ne50-080",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Colorado",
@@ -15530,7 +15654,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-082"
+   "id": "ne50-082",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Columbia",
@@ -16107,7 +16233,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-084"
+   "id": "ne50-084",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Congo",
@@ -16574,7 +16702,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-085"
+   "id": "ne50-085",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Lualaba",
@@ -16773,7 +16903,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-086"
+   "id": "ne50-086",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Copper",
@@ -16922,7 +17054,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-087"
+   "id": "ne50-087",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Coppermine",
@@ -17123,7 +17257,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-089"
+   "id": "ne50-089",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Cubango",
@@ -17340,7 +17476,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-090"
+   "id": "ne50-090",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Culuene",
@@ -17489,7 +17627,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-091"
+   "id": "ne50-091",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Dadu",
@@ -17794,7 +17934,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-092"
+   "id": "ne50-092",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Daly",
@@ -17923,7 +18065,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-093"
+   "id": "ne50-093",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Dalälven",
@@ -18092,7 +18236,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-095"
+   "id": "ne50-095",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Damietta Branch",
@@ -18165,7 +18311,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-096"
+   "id": "ne50-096",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Maquan",
@@ -18298,7 +18446,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-097"
+   "id": "ne50-097",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Danube",
@@ -18891,7 +19041,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-098"
+   "id": "ne50-098",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Donau",
@@ -19182,7 +19334,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-099"
+   "id": "ne50-099",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Darling",
@@ -19483,7 +19637,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-100"
+   "id": "ne50-100",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Desaguadero",
@@ -19724,7 +19880,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-101"
+   "id": "ne50-101",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Dicle",
@@ -19845,7 +20003,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-102"
+   "id": "ne50-102",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Digul",
@@ -20062,7 +20222,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-103"
+   "id": "ne50-103",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Dihang",
@@ -20239,7 +20401,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-104"
+   "id": "ne50-104",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Dnepre",
@@ -20324,7 +20488,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-105"
+   "id": "ne50-105",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Dnipro",
@@ -20761,7 +20927,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-107"
+   "id": "ne50-107",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Dniester",
@@ -21284,7 +21452,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-109"
+   "id": "ne50-109",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Don",
@@ -21857,7 +22027,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-111"
+   "id": "ne50-111",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Double Mountain Fork Brazos",
@@ -21914,7 +22086,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-112"
+   "id": "ne50-112",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Drava",
@@ -22115,7 +22289,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-113"
+   "id": "ne50-113",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Duero",
@@ -22316,7 +22492,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-114"
+   "id": "ne50-114",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ebro",
@@ -22553,7 +22731,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-115"
+   "id": "ne50-115",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Elbe",
@@ -22962,7 +23142,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-116"
+   "id": "ne50-116",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Argun’",
@@ -23159,7 +23341,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-117"
+   "id": "ne50-117",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ertis",
@@ -23570,7 +23754,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-119"
+   "id": "ne50-119",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Euphrates",
@@ -23973,7 +24159,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-120"
+   "id": "ne50-120",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ferenc Csatorna",
@@ -24010,7 +24198,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-121"
+   "id": "ne50-121",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Finlay",
@@ -24103,7 +24293,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-122"
+   "id": "ne50-122",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Firat",
@@ -24434,7 +24626,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-124"
+   "id": "ne50-124",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Fitzroy",
@@ -24583,7 +24777,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-125"
+   "id": "ne50-125",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Fraser",
@@ -24904,7 +25100,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-126"
+   "id": "ne50-126",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Gan",
@@ -25141,7 +25339,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-128"
+   "id": "ne50-128",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ganges",
@@ -26472,7 +26672,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-129"
+   "id": "ne50-129",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Garonne",
@@ -26581,7 +26783,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-130"
+   "id": "ne50-130",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Genala",
@@ -26742,7 +26946,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-131"
+   "id": "ne50-131",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Gharraf Canal",
@@ -26831,7 +27037,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-132"
+   "id": "ne50-132",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Gila",
@@ -27078,7 +27286,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-133"
+   "id": "ne50-133",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Glomma",
@@ -27223,7 +27433,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-134"
+   "id": "ne50-134",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Godävari",
@@ -27704,7 +27916,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-135"
+   "id": "ne50-135",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Grande",
@@ -28253,7 +28467,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-136"
+   "id": "ne50-136",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Great Pee Dee",
@@ -28446,7 +28662,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-138"
+   "id": "ne50-138",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Guaporé",
@@ -28563,7 +28781,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-139"
+   "id": "ne50-139",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Göta älv",
@@ -28608,7 +28828,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-140"
+   "id": "ne50-140",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Hailar",
@@ -28721,7 +28943,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-141"
+   "id": "ne50-141",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Han",
@@ -29188,7 +29412,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-143"
+   "id": "ne50-143",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Helmand",
@@ -29437,7 +29663,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-144"
+   "id": "ne50-144",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Holston",
@@ -29514,7 +29742,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-145"
+   "id": "ne50-145",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Hongshui",
@@ -29747,7 +29977,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-146"
+   "id": "ne50-146",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Huang",
@@ -30968,7 +31200,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-148"
+   "id": "ne50-148",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Hudson",
@@ -31109,7 +31343,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-149"
+   "id": "ne50-149",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ideriyn",
@@ -31210,7 +31446,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-150"
+   "id": "ne50-150",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Indaiá",
@@ -31327,7 +31565,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-151"
+   "id": "ne50-151",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Indigirka",
@@ -32090,7 +32330,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-152"
+   "id": "ne50-152",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Indragi",
@@ -32227,7 +32469,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-153"
+   "id": "ne50-153",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Indus",
@@ -33198,7 +33442,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-155"
+   "id": "ne50-155",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Irrawaddy Delta",
@@ -33509,7 +33755,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-156"
+   "id": "ne50-156",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ertix",
@@ -33670,7 +33918,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-157"
+   "id": "ne50-157",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Irtysh",
@@ -34659,7 +34909,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-158"
+   "id": "ne50-158",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ishikari",
@@ -34752,7 +35004,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-159"
+   "id": "ne50-159",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ismailiya Canal",
@@ -34801,7 +35055,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-160"
+   "id": "ne50-160",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Japurá",
@@ -34962,7 +35218,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-161"
+   "id": "ne50-161",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Jequitinhonha",
@@ -35203,7 +35461,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-162"
+   "id": "ne50-162",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Jordan",
@@ -35276,7 +35536,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-164"
+   "id": "ne50-164",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Jubba",
@@ -35537,7 +35799,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-165"
+   "id": "ne50-165",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Juruena",
@@ -35646,7 +35910,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-166"
+   "id": "ne50-166",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kadéï",
@@ -35879,7 +36145,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-167"
+   "id": "ne50-167",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kafue",
@@ -36220,7 +36488,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-168"
+   "id": "ne50-168",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kagera",
@@ -36453,7 +36723,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-169"
+   "id": "ne50-169",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kama",
@@ -37354,7 +37626,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-171"
+   "id": "ne50-171",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kamchatka",
@@ -37591,7 +37865,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-172"
+   "id": "ne50-172",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kapuas",
@@ -37868,7 +38144,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-173"
+   "id": "ne50-173",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kasai",
@@ -38193,7 +38471,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-174"
+   "id": "ne50-174",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Katherine",
@@ -38294,7 +38574,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-175"
+   "id": "ne50-175",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kayan",
@@ -38463,7 +38745,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-176"
+   "id": "ne50-176",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kem",
@@ -38650,7 +38934,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-177"
+   "id": "ne50-177",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kemijoki",
@@ -38821,7 +39107,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-179"
+   "id": "ne50-179",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Khatanga",
@@ -38894,7 +39182,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-180"
+   "id": "ne50-180",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kheta",
@@ -39113,7 +39403,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-181"
+   "id": "ne50-181",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kibali",
@@ -39206,7 +39498,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-182"
+   "id": "ne50-182",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Klamath",
@@ -39361,7 +39655,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-184"
+   "id": "ne50-184",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kokemäenjoki",
@@ -39418,7 +39714,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-185"
+   "id": "ne50-185",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Kolyma",
@@ -40359,7 +40657,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-186"
+   "id": "ne50-186",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Konqi",
@@ -40452,7 +40752,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-187"
+   "id": "ne50-187",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Koukourou",
@@ -40529,7 +40831,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-188"
+   "id": "ne50-188",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Koyukuk",
@@ -40986,7 +41290,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-189"
+   "id": "ne50-189",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Krishna",
@@ -41361,7 +41667,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-191"
+   "id": "ne50-191",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kuskokwim",
@@ -41694,7 +42002,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-192"
+   "id": "ne50-192",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kwango",
@@ -42019,7 +42329,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-193"
+   "id": "ne50-193",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Kyzyl-Khem",
@@ -42076,7 +42388,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-194"
+   "id": "ne50-194",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "La Grande Rivière",
@@ -42251,7 +42565,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-196"
+   "id": "ne50-196",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Lek",
@@ -42300,7 +42616,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-197"
+   "id": "ne50-197",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Lena",
@@ -43559,7 +43877,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-198"
+   "id": "ne50-198",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Liao",
@@ -43708,7 +44028,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-199"
+   "id": "ne50-199",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Liard",
@@ -44081,7 +44403,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-200"
+   "id": "ne50-200",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Limpopo",
@@ -44402,7 +44726,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-201"
+   "id": "ne50-201",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Loire",
@@ -44673,7 +44999,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-202"
+   "id": "ne50-202",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Lom",
@@ -44826,7 +45154,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-203"
+   "id": "ne50-203",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Lualaba",
@@ -45075,7 +45405,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-204"
+   "id": "ne50-204",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mackenzie",
@@ -45724,7 +46056,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-206"
+   "id": "ne50-206",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Madeira",
@@ -46217,7 +46551,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-207"
+   "id": "ne50-207",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Madison",
@@ -46332,7 +46668,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-209"
+   "id": "ne50-209",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Madre de Dios",
@@ -46773,7 +47111,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-210"
+   "id": "ne50-210",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Magdalena",
@@ -47100,7 +47440,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-211"
+   "id": "ne50-211",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mahäna Nadï",
@@ -47311,7 +47653,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-213"
+   "id": "ne50-213",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Malyy Yenisey",
@@ -47344,7 +47688,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-214"
+   "id": "ne50-214",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mamberamo",
@@ -47461,7 +47807,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-215"
+   "id": "ne50-215",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mamoré",
@@ -47698,7 +48046,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-216"
+   "id": "ne50-216",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mananantanana",
@@ -47795,7 +48145,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-217"
+   "id": "ne50-217",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mangoky",
@@ -47884,7 +48236,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-218"
+   "id": "ne50-218",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Marañón",
@@ -48321,7 +48675,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-219"
+   "id": "ne50-219",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Lancang",
@@ -49058,7 +49414,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-220"
+   "id": "ne50-220",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mekong",
@@ -49677,7 +50035,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-221"
+   "id": "ne50-221",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mendoza",
@@ -49758,7 +50118,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-222"
+   "id": "ne50-222",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Meta",
@@ -50003,7 +50365,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-223"
+   "id": "ne50-223",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Min",
@@ -50068,7 +50432,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-224"
+   "id": "ne50-224",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mississippi",
@@ -51543,7 +51909,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-225"
+   "id": "ne50-225",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Missouri",
@@ -52340,7 +52708,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-228"
+   "id": "ne50-228",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Mitchell",
@@ -52401,7 +52771,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-229"
+   "id": "ne50-229",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bahr el Jebel",
@@ -52494,7 +52866,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-230"
+   "id": "ne50-230",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Murray",
@@ -53051,7 +53425,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-231"
+   "id": "ne50-231",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "N. Fork Kuskokwim",
@@ -53144,7 +53520,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-233"
+   "id": "ne50-233",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Nanpan",
@@ -53457,7 +53835,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-234"
+   "id": "ne50-234",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Narmada",
@@ -53814,7 +54194,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-235"
+   "id": "ne50-235",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Naryn",
@@ -54013,7 +54395,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-237"
+   "id": "ne50-237",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Nederrijn",
@@ -54046,7 +54430,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-238"
+   "id": "ne50-238",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Negro",
@@ -54641,7 +55027,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-239"
+   "id": "ne50-239",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Nelson",
@@ -54798,7 +55186,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-241"
+   "id": "ne50-241",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Neuquén",
@@ -54955,7 +55345,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-242"
+   "id": "ne50-242",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Neva",
@@ -55012,7 +55404,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-244"
+   "id": "ne50-244",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Niagara",
@@ -55037,7 +55431,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-245"
+   "id": "ne50-245",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Niger",
@@ -56368,7 +56764,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-247"
+   "id": "ne50-247",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Nile",
@@ -57083,7 +57481,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-249"
+   "id": "ne50-249",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Lower Tunguska",
@@ -58178,7 +58578,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-250"
+   "id": "ne50-250",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Nmai",
@@ -58311,7 +58713,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-251"
+   "id": "ne50-251",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "North Saskatchewan",
@@ -58786,7 +59190,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-252"
+   "id": "ne50-252",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Nu",
@@ -59187,7 +59593,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-253"
+   "id": "ne50-253",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ob",
@@ -59686,7 +60094,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-254"
+   "id": "ne50-254",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ob",
@@ -60657,7 +61067,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-256"
+   "id": "ne50-256",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ob",
@@ -60714,7 +61126,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-257"
+   "id": "ne50-257",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Oder",
@@ -60995,7 +61409,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-258"
+   "id": "ne50-258",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ohio",
@@ -61718,7 +62134,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-259"
+   "id": "ne50-259",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Okavango",
@@ -62021,7 +62439,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-260"
+   "id": "ne50-260",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Olenekskaya Protoka",
@@ -62102,7 +62522,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-261"
+   "id": "ne50-261",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Olenëk",
@@ -63171,7 +63593,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-262"
+   "id": "ne50-262",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Omo",
@@ -63472,7 +63896,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-263"
+   "id": "ne50-263",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Orange",
@@ -64205,7 +64631,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-264"
+   "id": "ne50-264",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ord",
@@ -64356,7 +64784,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-267"
+   "id": "ne50-267",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Orinoco",
@@ -64949,7 +65379,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-268"
+   "id": "ne50-268",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ottawa",
@@ -65108,7 +65540,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-270"
+   "id": "ne50-270",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ouham",
@@ -65377,7 +65811,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-271"
+   "id": "ne50-271",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Pamir",
@@ -65422,7 +65858,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-272"
+   "id": "ne50-272",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Panama Canal",
@@ -65455,7 +65893,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-273"
+   "id": "ne50-273",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Panama Canal",
@@ -65498,7 +65938,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-274"
+   "id": "ne50-274",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Panj",
@@ -65783,7 +66225,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-275"
+   "id": "ne50-275",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Paraiba",
@@ -65986,7 +66430,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-276"
+   "id": "ne50-276",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Paranaíba",
@@ -66123,7 +66569,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-278"
+   "id": "ne50-278",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Paraná",
@@ -67552,7 +68000,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-279"
+   "id": "ne50-279",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Peace",
@@ -68075,7 +68525,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-282"
+   "id": "ne50-282",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Pechora",
@@ -68896,7 +69348,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-283"
+   "id": "ne50-283",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Pend Oreille",
@@ -68985,7 +69439,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-284"
+   "id": "ne50-284",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Pilcomayo",
@@ -69310,7 +69766,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-285"
+   "id": "ne50-285",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Pit",
@@ -69427,7 +69885,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-287"
+   "id": "ne50-287",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Po",
@@ -69668,7 +70128,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-288"
+   "id": "ne50-288",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Porcupine",
@@ -70113,7 +70575,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-289"
+   "id": "ne50-289",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Potomac",
@@ -70238,7 +70702,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-290"
+   "id": "ne50-290",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Purari",
@@ -70419,7 +70885,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-291"
+   "id": "ne50-291",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Purús",
@@ -71476,7 +71944,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-292"
+   "id": "ne50-292",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Pánuco",
@@ -71565,7 +72035,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-293"
+   "id": "ne50-293",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Quan",
@@ -71638,7 +72110,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-294"
+   "id": "ne50-294",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "R. des Outaouais",
@@ -71807,7 +72281,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-296"
+   "id": "ne50-296",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Rainy",
@@ -71944,7 +72420,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-298"
+   "id": "ne50-298",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Hong",
@@ -72177,7 +72655,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-299"
+   "id": "ne50-299",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Rhein",
@@ -72258,7 +72738,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-301"
+   "id": "ne50-301",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Rhin",
@@ -72367,7 +72849,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-302"
+   "id": "ne50-302",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Rhine",
@@ -72640,7 +73124,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-303"
+   "id": "ne50-303",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Rhône",
@@ -72917,7 +73403,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-305"
+   "id": "ne50-305",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Rio Grande",
@@ -73552,7 +74040,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-307"
+   "id": "ne50-307",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Rosetta Branch",
@@ -73665,7 +74155,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-308"
+   "id": "ne50-308",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ruki",
@@ -73714,7 +74206,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-309"
+   "id": "ne50-309",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Rupert",
@@ -73867,7 +74361,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-311"
+   "id": "ne50-311",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ruvuma",
@@ -74072,7 +74568,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-312"
+   "id": "ne50-312",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Río Grande de Santiago",
@@ -74275,7 +74773,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-314"
+   "id": "ne50-314",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "S. Branch Potomac",
@@ -74348,7 +74848,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-315"
+   "id": "ne50-315",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Sacramento",
@@ -74551,7 +75053,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-317"
+   "id": "ne50-317",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Saint John",
@@ -74796,7 +75300,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-318"
+   "id": "ne50-318",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Salado",
@@ -75193,7 +75699,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-319"
+   "id": "ne50-319",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Nu",
@@ -75430,7 +75938,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-320"
+   "id": "ne50-320",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Salween",
@@ -75607,7 +76117,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-321"
+   "id": "ne50-321",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "San Joaquin",
@@ -75752,7 +76264,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-323"
+   "id": "ne50-323",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "San Juan",
@@ -75945,7 +76459,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-325"
+   "id": "ne50-325",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Sanaga",
@@ -76086,7 +76602,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-326"
+   "id": "ne50-326",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Sangha",
@@ -76283,7 +76801,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-327"
+   "id": "ne50-327",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Santa Cruz",
@@ -76380,7 +76900,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-328"
+   "id": "ne50-328",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Saskatchewan",
@@ -76563,7 +77085,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-330"
+   "id": "ne50-330",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Sassandra",
@@ -76760,7 +77284,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-332"
+   "id": "ne50-332",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Savannah",
@@ -76863,7 +77389,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-334"
+   "id": "ne50-334",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Seine",
@@ -77156,7 +77684,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-335"
+   "id": "ne50-335",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Selenge (Selenga)",
@@ -77465,7 +77995,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-336"
+   "id": "ne50-336",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Semliki",
@@ -77580,7 +78112,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-338"
+   "id": "ne50-338",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Setit",
@@ -77689,7 +78223,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-339"
+   "id": "ne50-339",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Severnaya Dvina",
@@ -77938,7 +78474,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-340"
+   "id": "ne50-340",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Shatt al Arab",
@@ -78043,7 +78581,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-341"
+   "id": "ne50-341",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Shiquan",
@@ -78152,7 +78692,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-342"
+   "id": "ne50-342",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Shire",
@@ -78263,7 +78805,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-344"
+   "id": "ne50-344",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Shishhid Gol",
@@ -78354,7 +78898,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-346"
+   "id": "ne50-346",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Skeena",
@@ -78543,7 +79089,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-347"
+   "id": "ne50-347",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Slave",
@@ -78804,7 +79352,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-348"
+   "id": "ne50-348",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Snake",
@@ -79267,7 +79817,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-350"
+   "id": "ne50-350",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Soroksari Duna",
@@ -79324,7 +79876,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-351"
+   "id": "ne50-351",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "South Saskatchewan",
@@ -79811,7 +80365,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-353"
+   "id": "ne50-353",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Sprague",
@@ -79860,7 +80416,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-354"
+   "id": "ne50-354",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "St. Clair",
@@ -79893,7 +80451,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-355"
+   "id": "ne50-355",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "St. Lawrence",
@@ -79938,7 +80498,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-356"
+   "id": "ne50-356",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Stikine",
@@ -80167,7 +80729,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-357"
+   "id": "ne50-357",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Suez Canal",
@@ -80192,7 +80756,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-358"
+   "id": "ne50-358",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Suez Canal",
@@ -80239,7 +80805,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-359"
+   "id": "ne50-359",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Sukhona",
@@ -80450,7 +81018,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-361"
+   "id": "ne50-361",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Songhua",
@@ -80773,7 +81343,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-362"
+   "id": "ne50-362",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Susitna",
@@ -80946,7 +81518,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-363"
+   "id": "ne50-363",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Sutlej",
@@ -81363,7 +81937,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-365"
+   "id": "ne50-365",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Svir’",
@@ -81436,7 +82012,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-367"
+   "id": "ne50-367",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Syr Darya",
@@ -82025,7 +82603,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-369"
+   "id": "ne50-369",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "São  Francisco",
@@ -82488,7 +83068,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-371"
+   "id": "ne50-371",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Sénégal",
@@ -82849,7 +83431,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-372"
+   "id": "ne50-372",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tejo",
@@ -82910,7 +83494,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-373"
+   "id": "ne50-373",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tajo",
@@ -83051,7 +83637,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-375"
+   "id": "ne50-375",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tanana",
@@ -83472,7 +84060,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-376"
+   "id": "ne50-376",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tapajós",
@@ -83773,7 +84363,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-377"
+   "id": "ne50-377",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tarim",
@@ -84034,7 +84626,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-378"
+   "id": "ne50-378",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Taritatu",
@@ -84115,7 +84709,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-379"
+   "id": "ne50-379",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Taz",
@@ -84696,7 +85292,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-380"
+   "id": "ne50-380",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tennessee",
@@ -84973,7 +85571,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-382"
+   "id": "ne50-382",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Teslin",
@@ -85052,7 +85652,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-384"
+   "id": "ne50-384",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Thames",
@@ -85201,7 +85803,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-385"
+   "id": "ne50-385",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Thelon",
@@ -85478,7 +86082,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-387"
+   "id": "ne50-387",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tigris",
@@ -85895,7 +86501,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-388"
+   "id": "ne50-388",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tisa",
@@ -86016,7 +86624,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-389"
+   "id": "ne50-389",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tisza",
@@ -86271,7 +86881,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-390"
+   "id": "ne50-390",
+   "strahler": "",
+   "strahlerSource": "UNRESOLVED"
   },
   {
    "name": "Tobol",
@@ -86760,7 +87372,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-391"
+   "id": "ne50-391",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tocantins",
@@ -87283,7 +87897,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-393"
+   "id": "ne50-393",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tom’",
@@ -87624,7 +88240,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-394"
+   "id": "ne50-394",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tongtian",
@@ -87901,7 +88519,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-395"
+   "id": "ne50-395",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Trofimovskaya Protoka",
@@ -87966,7 +88586,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-396"
+   "id": "ne50-396",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tshuapa",
@@ -88167,7 +88789,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-397"
+   "id": "ne50-397",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tugaloo",
@@ -88192,7 +88816,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-399"
+   "id": "ne50-399",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tumatskaya Protoka",
@@ -88277,7 +88903,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-400"
+   "id": "ne50-400",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Tuotuo",
@@ -88346,7 +88974,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-401"
+   "id": "ne50-401",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ubangi",
@@ -88423,7 +89053,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-402"
+   "id": "ne50-402",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ucayali",
@@ -89348,7 +89980,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-403"
+   "id": "ne50-403",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Uele",
@@ -89745,7 +90379,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-404"
+   "id": "ne50-404",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Ural",
@@ -90412,7 +91048,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-406"
+   "id": "ne50-406",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Uruguay",
@@ -91033,7 +91671,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-407"
+   "id": "ne50-407",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Usumacinta",
@@ -91342,7 +91982,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-408"
+   "id": "ne50-408",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Vaal",
@@ -91707,7 +92349,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-410"
+   "id": "ne50-410",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Verde",
@@ -91812,7 +92456,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-411"
+   "id": "ne50-411",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Verkhniy Yenisey",
@@ -92167,7 +92813,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-413"
+   "id": "ne50-413",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Victoria Nile",
@@ -92280,7 +92928,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-415"
+   "id": "ne50-415",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Vilyuy",
@@ -93239,7 +93889,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-417"
+   "id": "ne50-417",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Vistula",
@@ -93546,7 +94198,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-419"
+   "id": "ne50-419",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Volga",
@@ -94459,7 +95113,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-421"
+   "id": "ne50-421",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Volta",
@@ -94516,7 +95172,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-423"
+   "id": "ne50-423",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Vorma",
@@ -94621,7 +95279,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-425"
+   "id": "ne50-425",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Vuoksi",
@@ -94676,7 +95336,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-427"
+   "id": "ne50-427",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Vychegda",
@@ -95007,7 +95669,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-428"
+   "id": "ne50-428",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Waal",
@@ -95048,7 +95712,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-429"
+   "id": "ne50-429",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Wabash",
@@ -95333,7 +95999,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-430"
+   "id": "ne50-430",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Waikato",
@@ -95492,7 +96160,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-432"
+   "id": "ne50-432",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Waitaki",
@@ -95561,7 +96231,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-433"
+   "id": "ne50-433",
+   "strahler": 1,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Weir",
@@ -95646,7 +96318,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-434"
+   "id": "ne50-434",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Bahr el Jebel",
@@ -95799,7 +96473,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-435"
+   "id": "ne50-435",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "El Bahr el Abyad",
@@ -96020,7 +96696,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-436"
+   "id": "ne50-436",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Nakanbé",
@@ -96353,7 +97031,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-438"
+   "id": "ne50-438",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Willamette",
@@ -96526,7 +97206,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-439"
+   "id": "ne50-439",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Winnipeg",
@@ -96653,7 +97335,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-441"
+   "id": "ne50-441",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Xar Moron",
@@ -96750,7 +97434,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-442"
+   "id": "ne50-442",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Xi",
@@ -96937,7 +97623,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-443"
+   "id": "ne50-443",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Xiliao",
@@ -97026,7 +97714,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-444"
+   "id": "ne50-444",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Xingu",
@@ -97465,7 +98155,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-445"
+   "id": "ne50-445",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Xun",
@@ -97518,7 +98210,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-446"
+   "id": "ne50-446",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Yadkin",
@@ -97567,7 +98261,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-447"
+   "id": "ne50-447",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Yamuna",
@@ -98148,7 +98844,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-448"
+   "id": "ne50-448",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Chang Jiang",
@@ -98729,7 +99427,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-449"
+   "id": "ne50-449",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Jinsha",
@@ -99304,7 +100004,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-450"
+   "id": "ne50-450",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Yangtze",
@@ -99649,7 +100351,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-451"
+   "id": "ne50-451",
+   "strahler": 5,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Yarkant",
@@ -99946,7 +100650,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-452"
+   "id": "ne50-452",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Huang",
@@ -100151,7 +100857,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-453"
+   "id": "ne50-453",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Yenisey",
@@ -100888,7 +101596,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-454"
+   "id": "ne50-454",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Yuan",
@@ -101309,7 +102019,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-456"
+   "id": "ne50-456",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Yukon",
@@ -102620,7 +103332,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-457"
+   "id": "ne50-457",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Za",
@@ -102749,7 +103463,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-458"
+   "id": "ne50-458",
+   "strahler": 4,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Zambezi",
@@ -103258,7 +103974,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-460"
+   "id": "ne50-460",
+   "strahler": 3,
+   "strahlerSource": "DERIVED"
   },
   {
    "name": "Daugava",
@@ -103663,7 +104381,9 @@
    "minZoom": 7,
    "source": "Natural Earth 50m",
    "license": "Public Domain",
-   "id": "ne50-461"
+   "id": "ne50-461",
+   "strahler": 2,
+   "strahlerSource": "DERIVED"
   }
  ]
 }

@@ -1,33 +1,36 @@
 {
  "schemaVersion": 1,
  "topic": "marx",
- "lastUpdated": "2026-12-02",
+ "lastUpdated": "2026-12-03",
  "counts": {
-  "years": 60,
-  "events": 80,
+  "years": 69,
+  "events": 112,
   "works": 32,
-  "concepts": 32,
-  "routes": 16,
-  "unresolved": 22,
+  "concepts": 66,
+  "routes": 22,
+  "unresolved": 27,
+  "license": "已落",
   "crossPoints": [
    "伦敦",
    "巴黎",
    "布鲁塞尔",
-   "柏林"
+   "柏林",
+   "科隆"
   ]
  },
  "licenseDistribution": {
-  "DBPEDIA-BYSA": 25,
-  "PUBLIC-WEB-FACT": 53,
-  "SPEC-ANCHOR": 5,
-  "TRANSLATION-CPC-PENDING": 76,
-  "GEO-FACT": 1
+  "DBPEDIA-BYSA": 16,
+  "HISTORY-CANON": 65,
+  "PUBLIC-WEB-FACT": 73,
+  "SPEC-ANCHOR": 2,
+  "TRANSLATION-CPC-PENDING": 194
  },
  "crossPoints": [
   "伦敦",
   "巴黎",
   "布鲁塞尔",
-  "柏林"
+  "柏林",
+  "科隆"
  ],
  "validation": {
   "ok": true,
@@ -36,33 +39,33 @@
  "files": [
   {
    "path": "app/src/main/assets/topics/marx/timeline.json",
-   "rows": 71,
-   "bytes": 29744,
-   "sha256": "ce5201dc1495327aebcbaad615034ebb638d7e10ca2369d26ee4b6f1a35de546"
+   "rows": 262,
+   "bytes": 122861,
+   "sha256": "438e5f4a9ea21339c4510a508b941f2bd8d7b0e6e2422b71a7d5bd5a08332793"
   },
   {
    "path": "app/src/main/assets/topics/marx/concepts.json",
-   "rows": 32,
-   "bytes": 14409,
-   "sha256": "714c175bd472be74bf633fdf2bdf564607d28dea5c930112ed3c678ac1fa1be7"
+   "rows": 66,
+   "bytes": 51005,
+   "sha256": "80e3e0a3179b838dbca609f41771440e58a3457f862fb50e18ac4853fc53d8dd"
   },
   {
    "path": "app/src/main/assets/topics/marx/routes.json",
-   "rows": 16,
-   "bytes": 3149,
-   "sha256": "f3e4ff0b6d35b6493821c82a79dcaffaa3d5b70825a73a389cf95e15f23c8f9e"
+   "rows": 22,
+   "bytes": 8938,
+   "sha256": "02125124c761a6168401af05e40073134e521c9cf38b1aa1709e1f9786917c25"
   },
   {
    "path": "app/src/main/assets/topics/marx/sources.md",
-   "rows": 104,
-   "bytes": 14632,
-   "sha256": "483690d692fbce3ffcc5e98792cd6dd96d8a23440a5991232fb185ffadadf127"
+   "rows": 110,
+   "bytes": 15611,
+   "sha256": "7ceb4109e0fb2b5adde8114ec92c047ea42ea4b60e41e4c07269a8f8f2720bbd"
   },
   {
    "path": "app/src/main/assets/topics/marx/marx_unresolved.tsv",
-   "rows": 23,
-   "bytes": 3353,
-   "sha256": "3c1f0e1d6c21dbaff511ecc167f1c618259f2cc02d22d4aeeabee83f23a5c439"
+   "rows": 28,
+   "bytes": 8016,
+   "sha256": "bdb7ee14789062abf68c588280ae6a84eb401e628f0f246b3c7721a174b59d1e"
   }
  ]
 }

@@ -1,7 +1,9 @@
 package io.legado.app.core.compute
 
-import io.legado.app.core.compute.LayoutPipelineDirector.PipelineStage
-import io.legado.app.core.compute.LayoutPipelineDirector.TypographySnapshot
+// 阶段枚举与排版快照为 [LayoutPipelineDirector] 的嵌套类型；本件同包复用，类型别名收回裸名。
+private typealias PipelineStage = LayoutPipelineDirector.PipelineStage
+private typealias TypographySnapshot = LayoutPipelineDirector.TypographySnapshot
+
 /**
  * 增量重排裁决（LayoutReflowAdjudicator，纯 JVM 内核，零平台依赖）。
  *

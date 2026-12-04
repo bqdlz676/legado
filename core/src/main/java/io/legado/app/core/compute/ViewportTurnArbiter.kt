@@ -555,7 +555,7 @@ object ViewportTurnArbiter {
             }
         }
 
-        var cursor = checkNotNull(start) { "空章兜底已返回，此处应非空" }
+        var cursor: Int = start
         val crossed = mutableListOf<String>()
         while (true) {
             val chapter = chapters[cursor]

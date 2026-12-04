@@ -140,34 +140,34 @@ object ShareCodec {
 
             /** 失败原因：指明命中哪道闸、实际值与上限 / 期望值，供展示与回源核对。 */
             abstract val reason: String
+
+            /** 空串：入参长度为 0，无任何载荷可解析。 */
+            data class EmptyInput(override val reason: String) : Failure()
+
+            /** 字符非法：串内出现 URL-safe Base64 字母表之外的字符（含 `+` `/` `=` 空白）。 */
+            data class InvalidChar(override val reason: String) : Failure()
+
+            /** 校验失败：载荷重算 FNV-1a 低 8 位与串尾 2 位 hex 不符，串被改写或拼接污染。 */
+            data class ChecksumMismatch(override val reason: String) : Failure()
+
+            /** 字段缺失：载荷按长度前缀读不满四条记录之一，串被截断。 */
+            data class MissingField(override val reason: String) : Failure()
+
+            /** 字段多余：四条记录读完后载荷仍有残留字节，串被追加污染。 */
+            data class ExtraField(override val reason: String) : Failure()
+
+            /** 书 id 超长：还原出的书 id 字符数 > [MAX_BOOK_ID_LENGTH]。 */
+            data class BookIdTooLong(override val reason: String) : Failure()
+
+            /** 串超长：整串字符数 > [MAX_TOKEN_LENGTH]。 */
+            data class TokenTooLong(override val reason: String) : Failure()
+
+            /** 字段非法：数值记录非十进制非负整数（含负号、空值、非数字、溢出）。 */
+            data class InvalidField(override val reason: String) : Failure()
+
+            /** 版本过新：串内版本号高于 [CURRENT_VERSION]，本版内核无法解析，拒收。 */
+            data class VersionTooNew(override val reason: String) : Failure()
         }
-
-        /** 空串：入参长度为 0，无任何载荷可解析。 */
-        data class EmptyInput(override val reason: String) : Failure()
-
-        /** 字符非法：串内出现 URL-safe Base64 字母表之外的字符（含 `+` `/` `=` 空白）。 */
-        data class InvalidChar(override val reason: String) : Failure()
-
-        /** 校验失败：载荷重算 FNV-1a 低 8 位与串尾 2 位 hex 不符，串被改写或拼接污染。 */
-        data class ChecksumMismatch(override val reason: String) : Failure()
-
-        /** 字段缺失：载荷按长度前缀读不满四条记录之一，串被截断。 */
-        data class MissingField(override val reason: String) : Failure()
-
-        /** 字段多余：四条记录读完后载荷仍有残留字节，串被追加污染。 */
-        data class ExtraField(override val reason: String) : Failure()
-
-        /** 书 id 超长：还原出的书 id 字符数 > [MAX_BOOK_ID_LENGTH]。 */
-        data class BookIdTooLong(override val reason: String) : Failure()
-
-        /** 串超长：整串字符数 > [MAX_TOKEN_LENGTH]。 */
-        data class TokenTooLong(override val reason: String) : Failure()
-
-        /** 字段非法：数值记录非十进制非负整数（含负号、空值、非数字、溢出）。 */
-        data class InvalidField(override val reason: String) : Failure()
-
-        /** 版本过新：串内版本号高于 [CURRENT_VERSION]，本版内核无法解析，拒收。 */
-        data class VersionTooNew(override val reason: String) : Failure()
     }
 
     /**

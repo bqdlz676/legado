@@ -312,7 +312,7 @@ interface MarchScheduleContract {
                 return MarchScheduleOutcome.Starved(
                     days = day,
                     starveDay = starveDay,
-                    collapseRiskDay = collapseRiskDay ?: starveDay,
+                    collapseRiskDay = request.startDay + starveDay + STARVE_COLLAPSE_GRACE_DAYS,
                     reason = "第 $starveDay 日粮草见底（余粮 ${"%.1f".format(rations)}），" +
                         "未抵目标里程；断粮后每日战力折损 " +
                         "${"%.0f".format(STARVE_STRENGTH_DECAY_PER_DAY * 100)}%，" +

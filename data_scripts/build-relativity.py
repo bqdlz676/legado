@@ -43,8 +43,23 @@ GEO_RADIUS_KM = 42164.0              # GEO 标称轨道半径 km
 ISS_ALT_KM = 400.0                   # ISS 标称高度 km
 LITERATURE_GPS_NET_US_PER_DAY = 38.5  # Ashby/NIST 公开口径 GPS 净日差 μs/日，仅对照
 
-DERIVATION_DATE = "2026-12-02"
-EPOCH_ISO = "2026-12-02T00:00:00Z"
+# 派生日期单点常量：--date 参数 > 环境变量 LEGADO_DATA_DATE > 今天；
+# 不在代码里写死日历日。轨道历元 EPOCH_ISO 由派生日期派生，不再独立烘焙。
+DERIVATION_DATE = date.today().isoformat()
+EPOCH_ISO = f"{DERIVATION_DATE}T00:00:00Z"
+
+
+def _resolve_derivation_date(cli_date: str | None) -> str:
+    """解析派生日期并校验 ISO YYYY-MM-DD；非法输入硬报错退出码 2，不用默认值静默顶替。"""
+    raw = (cli_date or os.environ.get("LEGADO_DATA_DATE") or "").strip()
+    if not raw:
+        raw = date.today().isoformat()
+    try:
+        date.fromisoformat(raw)
+    except ValueError:
+        print(f"RELATIVITY: FAIL 派生日期非法 {raw!r}，需 YYYY-MM-DD", file=sys.stderr)
+        sys.exit(2)
+    return raw
 
 # 自测站点（仅算法对照，不做默认观察者；真实站点由 app 运行期取用户位置传入）
 SELF_TEST_STATIONS = [
@@ -383,7 +398,41 @@ def build_observer(sats: list[dict]) -> dict:
                                              "必须与相对论效应分开标注，不得计入相对论数值。",
                            "measurable": "相对论量级为 μs/日，肉眼与普通秒表不可辨；需靠 GPS 授时比对"
                                          "（接收机 1PPS 与本地钟比对）才能测出。"},
-            "stalenessPolicy": {"okDays": 7, "warnDays": 30}}
+                        # R4 降级与观测者口径（W363 补齐；改动须同步 verify-relativity 第 6 条）
+            "defaultObserver": {'latLng': None,
+             'altM': None,
+             'source': '运行期由系统定位提供；数据包不烘焙任何真实用户位置',
+             'fallbackLatLng': {'latDeg': 0.0, 'lngDeg': 0.0},
+             'fallbackAltM': 0.0,
+             'fallbackLabel': '赤道原点（专题演示默认点）',
+             'note': '仓内无默认观测者位置数据（ground_track.defaultObserver 同为 null；selfTestStations '
+                     '北京/赤道/悉尼三站仅算法对照，不做默认观察者），故位置与海拔写 null，不以估算凑数。由系统定位提供，缺失时取该专题演示默认点 0.0, 0.0（与 '
+                     'ground_track.selfTestStations 的 equator 同坐标，海拔兜底 0 m '
+                     '海平面）；该兜底点仅用于无定位时不空白态，不代表任何真实观测者位置。'},
+            "initialAttitude": {'azDeg': 0.0,
+             'elDeg': 0.0,
+             'note': '进入第一人称天球时镜头初始对准地平正北（az=0°，正北顺时针 0–360）、地平高度 '
+                     '0°（el=0°）。有罗盘/陀螺仪时由传感器航向与俯仰覆盖这两个初值；缺传感器降级为手动拖动时，这两个初值即拖动起点。'},
+            "dragToAzEl": {'mapping': '水平拖动位移占屏宽比例 → az 增量；垂直拖动位移占屏高比例 → el 增量',
+             'azPerScreenWidthDeg': 60.0,
+             'elPerScreenHeightDeg': 60.0,
+             'referenceViewportPx': {'width': 1080, 'height': 1920},
+             'azPerPixel': 0.0556,
+             'elPerPixel': 0.0313,
+             'azWrapDeg': 360.0,
+             'elClampDeg': [-90.0, 90.0],
+             'direction': '右拖 az 增大（正北 0° 顺时针）；上拖 el 增大，下拖 el 减小',
+             'note': '口径：skyProjection.fovDeg.default=60°，整屏横向拖动一个屏宽对应 az 走一个 FOV（60°），整屏纵向拖动一个屏高对应 el '
+                     '走 60°；度/像素按参考屏 1080×1920 折算（60/1080≈0.0556，60/1920=0.0313），R4 接线须按运行期真实 View '
+                     '尺寸重算每像素度数，不得把参考值写死。el 夹在 −90~90，az 按 360° 循环；拖拽增量只改镜头指向，不回写星历与过境窗口。'},
+            "terrainOcclusion": {'available': False,
+             'fallback': '球面地平线',
+             'reason': 'D-13 高程栅格 map/heightmaps/world 未接线',
+             'dataPath': 'app/src/main/assets/map/heightmaps/world/',
+             'note': '栅格 z2–z5 瓦片与 _defects.tsv / _missing.tsv / _sample.json 已落盘，但 main 代码无消费 '
+                     'heightmaps/world 的接线；当前可见性按 WGS84 球面几何地平线判定，不读高程场、不做山体遮蔽，UI '
+                     '不得标注地形遮蔽结论，高程场接线到位后再翻 available。'},
+"stalenessPolicy": {"okDays": 7, "warnDays": 30}}
 
 
 DATA_FILES = ["satellites.json", "derivation.json", "globe_anchor.json", "ground_track.json",
@@ -574,9 +623,13 @@ def cmd_check() -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description="相对论卫星数据层 R1 构建/校验")
     ap.add_argument("--check", action="store_true", help="只校验，不写文件")
+    ap.add_argument("--date", help="派生日期 YYYY-MM-DD（默认今天；环境变量 LEGADO_DATA_DATE 亦可注入）")
     args = ap.parse_args()
     if args.check:
         return cmd_check()
+    global DERIVATION_DATE, EPOCH_ISO
+    DERIVATION_DATE = _resolve_derivation_date(args.date)
+    EPOCH_ISO = f"{DERIVATION_DATE}T00:00:00Z"
     return cmd_update()
 
 

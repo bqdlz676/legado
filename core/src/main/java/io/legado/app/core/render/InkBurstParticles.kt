@@ -56,7 +56,7 @@ object InkBurstParticles {
             !config.settleSpeedThreshold.isFinite()
         ) {
             return InkBurstOutcome.InsufficientData(
-                reason = InkBurstInsufficientReason.NON_FINITE_INPUT,
+                reason = InkBurstParticlesInsufficientReason.NON_FINITE_INPUT,
                 detail = "输入含 NaN / ±Infinity，无法推演墨爆轨迹",
             )
         }
@@ -141,7 +141,7 @@ object InkBurstParticles {
         // ① 非有限先于 ≤0 判定：NaN 不满足 ≤0，单独进数据不足分支。
         if (!dt.isFinite()) {
             return InkBurstOutcome.InsufficientData(
-                reason = InkBurstInsufficientReason.NON_FINITE_INPUT,
+                reason = InkBurstParticlesInsufficientReason.NON_FINITE_INPUT,
                 detail = "时间步含 NaN / ±Infinity，无法继续积分",
             )
         }
@@ -304,16 +304,16 @@ object InkBurstParticles {
         }
     }
 
-    /** 两轮圆周角；散簇方位角满圈铺，不绑行笔方向。 */
-    const val TWO_PI: Double = 2.0 * PI
-    /** 首帧帧号：burst 快照帧号固定 1，advance 在此之上递增。 */
-    const val FIRST_FRAME: Int = 1
-    /** 零向量判定阈值：避开浮点噪声误判。 */
-    const val ZERO_VECTOR_EPS: Double = 1e-9
-    /** 寿命比例下限：复原 maxLife 时防除零。 */
-    const val MIN_LIFE_RATIO: Double = 1e-9
-    const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
-    const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
+/** 两轮圆周角；散簇方位角满圈铺，不绑行笔方向。 */
+private const val TWO_PI: Double = 2.0 * PI
+/** 首帧帧号：burst 快照帧号固定 1，advance 在此之上递增。 */
+private const val FIRST_FRAME: Int = 1
+/** 零向量判定阈值：避开浮点噪声误判。 */
+private const val ZERO_VECTOR_EPS: Double = 1e-9
+/** 寿命比例下限：复原 maxLife 时防除零。 */
+private const val MIN_LIFE_RATIO: Double = 1e-9
+private const val RNG_STATE_MASK: Long = 0xFFFFFFFFL
+private const val RNG_RESET_NONZERO: Long = 0x9E3779B9L
 }
 
 /**
@@ -462,7 +462,7 @@ sealed class InkBurstOutcome {
 
     /** 数据不足：输入含 NaN / ±Infinity，无法参与数值计算；补有限值后重算。 */
     data class InsufficientData(
-        val reason: InkBurstInsufficientReason,
+        val reason: InkBurstParticlesInsufficientReason,
         val detail: String,
     ) : InkBurstOutcome()
 }
@@ -487,7 +487,7 @@ enum class FizzleReason {
 }
 
 /** 数据不足原因枚举；与拒入区分：输入类型合法但值不可参与数值计算。 */
-enum class InkBurstInsufficientReason {
+enum class InkBurstParticlesInsufficientReason {
     /** 坐标 / 方向 / 时间步 / 配置项含 NaN 或 ±Infinity。 */
     NON_FINITE_INPUT,
 }

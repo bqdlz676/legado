@@ -69,7 +69,7 @@ object BookPlateLayout {
         // ① 签框宽高 ≤0 或负边距：无合法尺度可落格，显式数据不足分支，不按 0 宽兜底。
         if (frame.widthCells <= 0f || frame.heightCells <= 0f || frame.marginCells < 0f) {
             return BookPlateLayoutResult.InsufficientData(
-                InsufficientReason.PLATE_FRAME_NON_POSITIVE,
+                BookPlateInsufficientReason.PLATE_FRAME_NON_POSITIVE,
                 "签框宽高 / 边距非法：宽 ${frame.widthCells} 格、高 ${frame.heightCells} 格、" +
                     "边距 ${frame.marginCells} 格（宽高须 > 0，边距须 ≥ 0）",
             )
@@ -79,7 +79,7 @@ object BookPlateLayout {
         // ② 书名空：无主标题可排，不产出空签框兜底。
         if (title.isEmpty()) {
             return BookPlateLayoutResult.InsufficientData(
-                InsufficientReason.BOOK_TITLE_EMPTY,
+                BookPlateInsufficientReason.BOOK_TITLE_EMPTY,
                 "书名为空：题签无主标题，须上层回传有效书名",
             )
         }
@@ -88,7 +88,7 @@ object BookPlateLayout {
         if (title.length > MAX_TITLE_CHARS) {
             return BookPlateLayoutResult.Clamped(
                 plate = null,
-                reason = ClampReason.BOOK_TITLE_TOO_LONG,
+                reason = BookPlateClampReason.BOOK_TITLE_TOO_LONG,
                 detail = "书名 ${title.length} 字超上限 $MAX_TITLE_CHARS 字，须上层截短或换式",
             )
         }
@@ -108,7 +108,7 @@ object BookPlateLayout {
         // 边距扣减后内版心为零：文字无落格空间，显式分支。
         if (innerW <= 0f || innerH <= 0f) {
             return BookPlateLayoutResult.InsufficientData(
-                InsufficientReason.PLATE_FRAME_NON_POSITIVE,
+                BookPlateInsufficientReason.PLATE_FRAME_NON_POSITIVE,
                 "边距扣减后内版心为零：内宽 $innerW 格、内高 $innerH 格",
             )
         }
@@ -129,7 +129,7 @@ object BookPlateLayout {
                 }
                 return BookPlateLayoutResult.Clamped(
                     plate = null,
-                    reason = ClampReason.FONT_FLOOR_VIOLATION,
+                    reason = BookPlateClampReason.FONT_FLOOR_VIOLATION,
                     detail = "书名「$title」单行与两行均低于字号下限 $MIN_SHRINK_RATIO，" +
                         "单行微缩比例 ${"%.2f".format(single.ratio)}，须上层放宽签框或换式",
                 )
@@ -331,7 +331,7 @@ object BookPlateLayout {
     /** 脊签落位结果：已排或被拒（窄度 / 空文 / 超高溢出）。 */
     private sealed class SpineResult {
         data class Placed(val layout: SpineLayout) : SpineResult()
-        data class Rejected(val reason: InsufficientReason, val detail: String) : SpineResult()
+        data class Rejected(val reason: BookPlateInsufficientReason, val detail: String) : SpineResult()
     }
 
     /**
@@ -341,13 +341,13 @@ object BookPlateLayout {
     private fun planSpine(spine: SpineInput, spineHeight: Float): SpineResult {
         if (spine.widthCells <= 0f) {
             return SpineResult.Rejected(
-                InsufficientReason.SPINE_FRAME_NON_POSITIVE,
+                BookPlateInsufficientReason.SPINE_FRAME_NON_POSITIVE,
                 "脊签宽非法：${spine.widthCells} 格（须 > 0）",
             )
         }
         if (spine.widthCells < MIN_SPINE_CHAR_CELLS) {
             return SpineResult.Rejected(
-                InsufficientReason.SPINE_TOO_NARROW,
+                BookPlateInsufficientReason.SPINE_TOO_NARROW,
                 "脊宽 ${spine.widthCells} 格低于一字身下限 $MIN_SPINE_CHAR_CELLS 格，" +
                     "缩号也容不下一字，拒绝排脊签（不截字）",
             )
@@ -355,7 +355,7 @@ object BookPlateLayout {
         val text = spine.text.trim()
         if (text.isEmpty()) {
             return SpineResult.Rejected(
-                InsufficientReason.SPINE_TEXT_EMPTY,
+                BookPlateInsufficientReason.SPINE_TEXT_EMPTY,
                 "脊签文为空：脊签无竖排文字，须上层回传脊文或去掉脊签层",
             )
         }
@@ -366,7 +366,7 @@ object BookPlateLayout {
         val capacity = if (body + gap > 0f) (spineHeight / (body + gap)).toInt() else 0
         if (text.length > capacity) {
             return SpineResult.Rejected(
-                InsufficientReason.SPINE_OVERFLOW,
+                BookPlateInsufficientReason.SPINE_OVERFLOW,
                 "脊文 ${text.length} 字超脊高容量 $capacity 字（脊高 $spineHeight 格），" +
                     "缩号已到脊宽档位仍排不下，不截字，须上层减字或放宽脊高",
             )
@@ -402,7 +402,7 @@ enum class PlateStyle {
 /**
  * 脊签输入（不可变纯数据）。
  * @param widthCells 书脊宽（格），必须 ≥ [BookPlateLayout.MIN_SPINE_CHAR_CELLS]。
- * @param text 脊签竖排文字；空串走 [InsufficientReason.SPINE_TEXT_EMPTY] 分支。
+ * @param text 脊签竖排文字；空串走 [BookPlateInsufficientReason.SPINE_TEXT_EMPTY] 分支。
  */
 data class SpineInput(
     val widthCells: Float,
@@ -412,7 +412,7 @@ data class SpineInput(
 /**
  * 书封题签输入（不可变纯数据）。
  * @param frame 封面框尺寸与边距。@param style 竖签 / 横签两式选择。
- * @param title 书名；空串走 [InsufficientReason.BOOK_TITLE_EMPTY]。
+ * @param title 书名；空串走 [BookPlateInsufficientReason.BOOK_TITLE_EMPTY]。
  * @param author 作者小字；空串表示本层无内容，不产作者块。
  * @param volume 卷次小字；空串表示本层无内容，不产卷次块。
  * @param spine 脊签；`null` 表示本书不排脊签。
@@ -481,11 +481,11 @@ sealed class BookPlateLayoutResult {
         BookPlateLayoutResult()
 
     /** 规则内压到边界：字数超上限 / 字号越下限；[plate] 可为空。 */
-    data class Clamped(val plate: PlateLayout?, val reason: ClampReason, val detail: String = "") :
+    data class Clamped(val plate: PlateLayout?, val reason: BookPlateClampReason, val detail: String = "") :
         BookPlateLayoutResult()
 
     /** 数据不足 / 输入非法：签框非法、书名空、脊签过窄等；[detail] 非空说明回补要求。 */
-    data class InsufficientData(val reason: InsufficientReason, val detail: String) :
+    data class InsufficientData(val reason: BookPlateInsufficientReason, val detail: String) :
         BookPlateLayoutResult()
 }
 
@@ -503,7 +503,7 @@ enum class WrapReason {
 }
 
 /** 压边界原因枚举；每条对应一条独立推演分支。 */
-enum class ClampReason {
+enum class BookPlateClampReason {
     /** 书名字数超 [BookPlateLayout.MAX_TITLE_CHARS]，未进入几何推演。 */ BOOK_TITLE_TOO_LONG,
 
     /** 单行 / 两行微缩比例均低于 [BookPlateLayout.MIN_SHRINK_RATIO]，字号越下限。 */
@@ -511,7 +511,7 @@ enum class ClampReason {
 }
 
 /** 数据不足 / 拒入原因枚举；与压边界区分：输入合法但信息量 / 尺度撑不起版式。 */
-enum class InsufficientReason {
+enum class BookPlateInsufficientReason {
     /** 签框宽高 ≤0、负边距或扣减边距后内版心为零。 */ PLATE_FRAME_NON_POSITIVE,
 
     /** 书名空串 / 纯空白。 */ BOOK_TITLE_EMPTY,

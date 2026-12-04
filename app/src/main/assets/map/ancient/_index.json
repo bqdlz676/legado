@@ -1,0 +1,62 @@
+{
+  "layer": "ancient",
+  "schemaVersion": 1,
+  "note": "非 place_entity v1 冻结表：本段新建 map/ancient/ 自定 schema，承载地理总志中的州县方位里程记录；同名多地按 book+line 保留，不按地名合并，canonical_key 供消费侧聚合。",
+  "schema": {
+    "id": "图层内稳定主键 ancient-#####，按 书/行/句式/原文 排序后顺序编号",
+    "canonical_key": "place|上级|book，消费侧聚合用；不等于唯一地名",
+    "book": "底本 code：taiping-huanyuji / yuanhe-junxian-tuzhi / yuanfeng-jiuyuzhi",
+    "line": "原著物理行号（1 起，含空行），回源锚",
+    "place": "本条里程所定位的政区主体（州/府/军/监/郡/县/镇）",
+    "上级": "标题栈推断的上一级政区；推断不到留空，confidence 降档",
+    "类型": "州 | 府 | 军 | 监 | 郡 | 县 | 镇 | 未知",
+    "方位": "东 | 西 | 南 | 北 | 东南 | 西南 | 东北 | 西北 | —（距去类无方位）",
+    "句式": "A1 四至八到 | A2 县条目方位 | B 距/去里程",
+    "里程原文": "原文中文数字 + 里（保留 余/多/半 修饰）",
+    "里程里": "中文数字折算整数里；余/多 取整数部分",
+    "邻接": "A1/B 句中方位或去距后的目标单位；可空",
+    "原文": "命中切片（≤60 字），必须逐字回源到 line",
+    "source": "原著文件名",
+    "confidence": "high | medium | low（判据见抽取器 base()）"
+  },
+  "books": {
+    "taiping-huanyuji": {
+      "file": "太平寰宇记.txt",
+      "rows": 5237
+    },
+    "yuanhe-junxian-tuzhi": {
+      "file": "元和郡县图志.txt",
+      "rows": 2942
+    },
+    "yuanfeng-jiuyuzhi": {
+      "file": "元丰九域志.txt",
+      "rows": 2666
+    }
+  },
+  "files": {
+    "ancient_places.tsv": {
+      "file": "ancient_places.tsv",
+      "rows": 10845,
+      "bytes": 2011828,
+      "sha256": "1872c714a12a8f2113e7b3257baa12df1d4a020fe06a97fdd1a8666986ac0e2f",
+      "source": "太平寰宇记 / 元和郡县图志 / 元丰九域志"
+    },
+    "ancient_unresolved.tsv": {
+      "file": "ancient_unresolved.tsv",
+      "rows": 3693,
+      "bytes": 646360,
+      "sha256": "d60fbbbc2a26d4508f1515d954cb3da46742adf644515265b81cfad23d14b461",
+      "source": "抽取未收录候选（原因见 reason 列）"
+    }
+  },
+  "totals": {
+    "rows": 10845,
+    "unresolved": 3693,
+    "sourceAnchorFailures": 0,
+    "byBook": {
+      "taiping-huanyuji": 5237,
+      "yuanhe-junxian-tuzhi": 2942,
+      "yuanfeng-jiuyuzhi": 2666
+    }
+  }
+}

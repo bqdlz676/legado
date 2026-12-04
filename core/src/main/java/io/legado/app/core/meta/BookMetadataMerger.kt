@@ -205,17 +205,13 @@ object BookMetadataMerger {
         }
 
         val title = pickScalar(sources, extract = { it.title })
-            ?.toFieldValue { c -> c.normalized }
-            ?: FieldValue.Unresolved("标题无有效候选")
+            .toFieldValue { c -> c.normalized }
         val translator = pickScalar(sources, extract = { it.translator })
-            ?.toFieldValue { c -> c.normalized }
-            ?: FieldValue.Unresolved("译者无有效候选")
+            .toFieldValue { c -> c.normalized }
         val publisher = pickScalar(sources, extract = { it.publisher })
-            ?.toFieldValue { c -> c.normalized }
-            ?: FieldValue.Unresolved("出版社无有效候选")
+            .toFieldValue { c -> c.normalized }
         val coverUrl = pickScalar(sources, extract = { it.coverUrl })
-            ?.toFieldValue { c -> c.normalized }
-            ?: FieldValue.Unresolved("封面地址无有效候选")
+            .toFieldValue { c -> c.normalized }
 
         val yearPick = pickScalar(
             sources,
@@ -225,8 +221,7 @@ object BookMetadataMerger {
                 if (parseYear(c.raw, referenceYear).isFuture) DropReason.FutureYear else DropReason.LowerScore
             },
         )
-        val year = yearPick?.toFieldValue { c -> parseYear(c.raw, referenceYear) }
-            ?: FieldValue.Unresolved("出版年无有效候选")
+        val year = yearPick.toFieldValue { c -> parseYear(c.raw, referenceYear) }
 
         val isbnPick = pickScalar(
             sources,
@@ -236,22 +231,21 @@ object BookMetadataMerger {
                 if (!analyzeIsbn(c.raw).valid) DropReason.InvalidChecksum else DropReason.LowerScore
             },
         )
-        val isbn = isbnPick?.toFieldValue { c -> analyzeIsbn(c.raw) }
-            ?: FieldValue.Unresolved("ISBN 无有效候选")
+        val isbn = isbnPick.toFieldValue { c -> analyzeIsbn(c.raw) }
 
         val pages = pickScalar(sources, extract = { it.pages })
-            ?.toFieldValue { c -> parsePages(c.raw) }
-            ?: FieldValue.Unresolved("页数无有效候选")
+            .toFieldValue { c -> parsePages(c.raw) }
 
-        val description = pickScalar(
+        val descriptionPick = pickScalar(
             sources,
             extract = { it.description },
             factor = { _, raw -> minOf(raw.trim().length.toDouble() / DESC_IDEAL_LENGTH, 1.0) },
-        )?.let { pick ->
-            val overLimit = pick.winner.raw.trim().length > DESC_HARD_MAX_LENGTH
-            val note = if (overLimit) "简介超过硬上限 $DESC_HARD_MAX_LENGTH 字，已保留原文并标记超限" else null
-            pick.toFieldValue(note) { c -> c.normalized }
-        } ?: FieldValue.Unresolved("简介无有效候选")
+        )
+        val description = descriptionPick.toFieldValue(
+            note = descriptionPick?.winner?.raw?.trim()?.let {
+                if (it.length > DESC_HARD_MAX_LENGTH) "简介超过硬上限 $DESC_HARD_MAX_LENGTH 字，已保留原文并标记超限" else null
+            },
+        ) { c -> c.normalized }
 
         val author = mergeList(sources) { it.author?.let { a -> splitMulti(a) } ?: emptyList() }
         val tags = mergeList(sources) { it.tags.map { t -> t.trim() }.filter { t -> t.isNotEmpty() } }
@@ -317,18 +311,22 @@ object BookMetadataMerger {
         return Confidence.Medium
     }
 
-    /** 择优结果转字段态：有胜者映射已裁决，无候选落未决；[transform] 把胜者原值转类型化结果。 */
-    private inline fun <T> ScalarPick?.map(transform: (Candidate) -> T): FieldValue<T> {
+    /**
+     * 择优结果转字段态：无候选落未决；有胜者按 [mapValue] 把胜者原值转类型化结果，
+     * 备注 [note] 透传（如简介超限）。
+     */
+    private fun <T> ScalarPick?.toFieldValue(note: String? = null, mapValue: (Candidate) -> T): FieldValue<T> {
         return if (this == null) {
             FieldValue.Unresolved("本字段所有来源均未填写")
         } else {
             FieldValue.Resolved(
                 FieldWinner(
-                    value = transform(winner),
+                    value = mapValue(winner),
                     sourceId = winner.sourceId,
                     sourceIndex = winner.sourceIndex,
                     confidence = confidence,
                     dropped = dropped,
+                    note = note,
                 ),
             )
         }

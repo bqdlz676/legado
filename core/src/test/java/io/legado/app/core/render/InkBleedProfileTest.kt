@@ -26,7 +26,7 @@ class InkBleedProfileTest {
     )
 
     /** 取正常晕开剖面；非 Bled 态直接让类型转换抛错，测试即失败，不做假兜底。 */
-    private fun bledProfile(result: InkBleedResult): InkBleedSnapshot =
+    private fun bledProfile(result: InkBleedResult): InkBleedProfileSnapshot =
         (result as InkBleedResult.Bled).profile
 
     @Test
@@ -108,7 +108,7 @@ class InkBleedProfileTest {
             speed = 1.0,
             config = InkBleedProfileConfig(roughness = 0.9),
         ))
-        fun maxBurr(p: InkBleedSnapshot): Double =
+        fun maxBurr(p: InkBleedProfileSnapshot): Double =
             p.jitterPoints.maxOf { abs(it.radialRatio) }
         assertTrue(maxBurr(coarse) > maxBurr(smooth))
     }
@@ -118,7 +118,7 @@ class InkBleedProfileTest {
         val result = bleed(speed = 0.0)
         assertTrue(result is InkBleedResult.Unsupported)
         assertEquals(
-            RejectionReason.SPEED_NON_POSITIVE,
+            InkBleedRejectionReason.SPEED_NON_POSITIVE,
             (result as InkBleedResult.Unsupported).reason,
         )
     }
@@ -130,11 +130,11 @@ class InkBleedProfileTest {
         assertTrue(tooHard is InkBleedResult.Unsupported)
         assertTrue(tooLight is InkBleedResult.Unsupported)
         assertEquals(
-            RejectionReason.PRESSURE_OUT_OF_RANGE,
+            InkBleedRejectionReason.PRESSURE_OUT_OF_RANGE,
             (tooHard as InkBleedResult.Unsupported).reason,
         )
         assertEquals(
-            RejectionReason.PRESSURE_OUT_OF_RANGE,
+            InkBleedRejectionReason.PRESSURE_OUT_OF_RANGE,
             (tooLight as InkBleedResult.Unsupported).reason,
         )
     }
@@ -152,11 +152,11 @@ class InkBleedProfileTest {
         assertTrue(zeroAbsorb is InkBleedResult.Unsupported)
         assertTrue(negativeAbsorb is InkBleedResult.Unsupported)
         assertEquals(
-            RejectionReason.ABSORBENCY_NON_POSITIVE,
+            InkBleedRejectionReason.ABSORBENCY_NON_POSITIVE,
             (zeroAbsorb as InkBleedResult.Unsupported).reason,
         )
         assertEquals(
-            RejectionReason.ABSORBENCY_NON_POSITIVE,
+            InkBleedRejectionReason.ABSORBENCY_NON_POSITIVE,
             (negativeAbsorb as InkBleedResult.Unsupported).reason,
         )
     }
@@ -169,7 +169,7 @@ class InkBleedProfileTest {
         )
         assertTrue(result is InkBleedResult.Unsupported)
         assertEquals(
-            RejectionReason.JITTER_COUNT_NON_POSITIVE,
+            InkBleedRejectionReason.JITTER_COUNT_NON_POSITIVE,
             (result as InkBleedResult.Unsupported).reason,
         )
     }
@@ -182,7 +182,7 @@ class InkBleedProfileTest {
         )
         assertTrue(result is InkBleedResult.Unsupported)
         assertEquals(
-            RejectionReason.MAX_RADIUS_NEGATIVE,
+            InkBleedRejectionReason.MAX_RADIUS_NEGATIVE,
             (result as InkBleedResult.Unsupported).reason,
         )
     }
@@ -195,7 +195,7 @@ class InkBleedProfileTest {
         )
         assertTrue(result is InkBleedResult.Unsupported)
         assertEquals(
-            RejectionReason.ROUGHNESS_OUT_OF_RANGE,
+            InkBleedRejectionReason.ROUGHNESS_OUT_OF_RANGE,
             (result as InkBleedResult.Unsupported).reason,
         )
     }
@@ -214,11 +214,11 @@ class InkBleedProfileTest {
         assertTrue(nanSpeed is InkBleedResult.InsufficientData)
         assertTrue(infPressure is InkBleedResult.InsufficientData)
         assertEquals(
-            InsufficientReason.NON_FINITE_INPUT,
+            InkBleedInsufficientReason.NON_FINITE_INPUT,
             (nanSpeed as InkBleedResult.InsufficientData).reason,
         )
         assertEquals(
-            InsufficientReason.NON_FINITE_INPUT,
+            InkBleedInsufficientReason.NON_FINITE_INPUT,
             (infPressure as InkBleedResult.InsufficientData).reason,
         )
     }

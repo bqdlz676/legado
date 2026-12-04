@@ -230,8 +230,9 @@ class SettingsMigrationArbiterTest {
     fun `one old key targeting two new keys reports conflict`() {
         val verdict = arbitrate(mapOf("a" to "1"), rules = listOf(rule("a", "x"), rule("a", "y")))
         assertTrue(verdict is MigrationVerdict.NotAcceptable)
-        assertEquals(1, (verdict as MigrationVerdict.NotAcceptable).conflicts.size)
-        assertEquals(ConflictKind.OLD_KEY_MULTI_TARGET, (verdict as MigrationVerdict.NotAcceptable).conflicts.first().kind)
+        val conflicted = verdict as MigrationVerdict.NotAcceptable
+        assertEquals(1, conflicted.conflicts.size)
+        assertEquals(ConflictKind.OLD_KEY_MULTI_TARGET, conflicted.conflicts.first().kind)
     }
 
     @Test

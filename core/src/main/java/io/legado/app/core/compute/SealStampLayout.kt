@@ -209,7 +209,7 @@ object SealStampLayout {
         val folio = folioInput?.let { buildFolio(it, edge) }
         val faceRect = folio?.rect ?: anchor.rect
 
-        val stamp = SealStampSnapshot(
+        val stamp = SealStampLayoutSnapshot(
             text = text,
             pattern = pattern,
             face = input.face,
@@ -510,7 +510,7 @@ data class FolioSealPlacement(
  * @param titleClearanceCells 与书名主体的最小清退间隙（格）；无避让对象记 0。
  * @param edgeChips 做旧崩边参数个数（枚），由残缺度确定性折算，不含位图素材。
  */
-data class SealStampSnapshot(
+data class SealStampLayoutSnapshot(
     val text: String,
     val pattern: SealPattern,
     val face: SealFaceShape,
@@ -533,18 +533,18 @@ data class SealStampSnapshot(
 sealed class SealStampLayoutResult {
 
     /** 正常安放：字格容入章面，[scale] 为字径档位（1f = 未缩）。 */
-    data class Laid(val stamp: SealStampSnapshot, val scale: Float) : SealStampLayoutResult()
+    data class Laid(val stamp: SealStampLayoutSnapshot, val scale: Float) : SealStampLayoutResult()
 
     /** 规则内几何近似：圆形章面按内切正方形排字等；[reason] 写明近似口径，渲染层不得把近似当作精确满圆。 */
     data class Approximated(
-        val stamp: SealStampSnapshot,
+        val stamp: SealStampLayoutSnapshot,
         val reason: ApproxReason,
         val detail: String = "",
     ) : SealStampLayoutResult()
 
     /** 规则内压到边界：残缺度 / 墨量越端点被夹取、字径越下限、书名主体冲突；[stamp] 可为空。 */
     data class Clamped(
-        val stamp: SealStampSnapshot?,
+        val stamp: SealStampLayoutSnapshot?,
         val reason: SealStampClampReason,
         val detail: String = "",
     ) : SealStampLayoutResult()

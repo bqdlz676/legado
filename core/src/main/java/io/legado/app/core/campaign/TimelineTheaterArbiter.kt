@@ -653,5 +653,8 @@ interface TimelineTheaterArbiterContract {
 object TimelineTheaterArbiter : TimelineTheaterArbiterContract {
 
     /** 裁决门面：委托 [TimelineTheaterArbiterContract.Contract.adjudicate]，纯函数无附加状态。 */
-    fun adjudicate(input: TheaterInput): TheaterVerdict = TimelineTheaterArbiterContract.Contract.adjudicate(input)
+    fun adjudicate(
+        input: TimelineTheaterArbiterContract.TheaterInput,
+    ): TimelineTheaterArbiterContract.TheaterVerdict =
+        TimelineTheaterArbiterContract.Contract.adjudicate(input)
 }

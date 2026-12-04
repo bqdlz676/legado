@@ -275,9 +275,9 @@ object SettingsMigrationArbiter {
             } else {
                 DefaultSource.LEGACY_CONSERVATIVE_DEFAULT
             }
-            val defaultValue = table[candidate]
-            if (defaultValue != null) {
-                backfilled += BackfillEntry(candidate, defaultValue, source)
+            val existing = table[candidate]
+            if (existing != null) {
+                backfilled += BackfillEntry(candidate, existing, source)
             } else {
                 unresolvedBackfill += candidate
             }

@@ -7,12 +7,12 @@
   ``load_coord_index()`` 的接入点）；原始转储到索引表的字段抽取放在本脚本，便于
   复跑与许可审计。本脚本只读快照目录，不联网、不推算坐标、不引入 OSM/ODbL。
 
-输入（``data_scripts/_cache/geonames-cn-20261202/_stage/``）
+输入（``data_scripts/_cache/geonames-cn-<日期>/``）
   - CN.zip / CN.txt：GeoNames 中国全量 gazetteer（CC BY 4.0，署名 © GeoNames）。
   - cities5000.txt：人口 ≥5000 或 PPLA 点位，作为 CN.txt 缺失时的兜底子集。
   - admin1CodesASCII.txt / admin2Codes.txt：上级区划英文名（备用核对）。
 
-输出（``data_scripts/_cache/coords-geonames-cn-20261202/places.csv``）
+输出（``data_scripts/_cache/coords-geonames-cn-<日期>/places.csv``）
   列：adminCode,name,lat,lng,level,source,parentName,provinceName,geonameId,featureCode
   - adminCode：GeoNames 无 GB/T 2260 代码，留空；代码精确匹配本轮不命中（实数登记）。
   - name：取 alternateNames 中的中文（CJK）；无中文则该行不参与匹配（不拿拼音冒充）。
@@ -27,21 +27,52 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
+import os
 import re
+import sys
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STAGE = ROOT / "data_scripts" / "_cache" / "geonames-cn-20261202"
-OUT_DIR = ROOT / "data_scripts" / "_cache" / "coords-geonames-cn-20261202"
-OUT_CSV = OUT_DIR / "places.csv"
-GNS_DIR = ROOT / "data_scripts" / "_cache" / "gns-derived-20261202"
-GNS_OUT_DIR = ROOT / "data_scripts" / "_cache" / "coords-nga-gns-20261202"
+CACHE_ROOT = ROOT / "data_scripts" / "_cache"
+GEONAMES_PREFIX = "geonames-cn"
+GNS_PREFIX = "gns-derived"
 
 SOURCE_TAG = "geonames-cn"
 GNS_TAG = "nga-gns"
+
+
+def _latest_snapshot(prefix: str, source_desc: str) -> Path:
+    """glob ``_cache/<prefix>-*`` 取字典序最新快照目录（后缀即落库日期）。
+
+    一条目录都没有时硬报错退出码 2，不返回空目录、不给空表兜底；
+    反例：glob 命中的非目录条目一律剔除。
+    """
+    cands = sorted(
+        p for p in CACHE_ROOT.glob(f"{prefix}-*") if p.is_dir()
+    )
+    if not cands:
+        print(f"PREP-COORDS: FAIL 未找到 {prefix}-* 离线快照目录；"
+              f"请先回源落 {source_desc}，禁止空快照兜底", file=sys.stderr)
+        sys.exit(2)
+    return cands[-1]
+
+
+def _resolve_out_date(cli_date: str | None, ref_suffix: str) -> str:
+    """输出目录日期单点：--date > LEGADO_DATA_DATE > 输入快照后缀 > 今天。
+
+    非法输入硬报错退出码 2，不用默认值静默顶替。
+    """
+    raw = (cli_date or os.environ.get("LEGADO_DATA_DATE") or ref_suffix
+           or datetime.now().strftime("%Y%m%d"))
+    if not (raw.isdigit() and len(raw) == 8):
+        print(f"PREP-COORDS: FAIL 输出日期非法 {raw!r}，需 YYYYMMDD", file=sys.stderr)
+        sys.exit(2)
+    return raw
 
 # GNS 名录层级 -> modern 层级。
 GNS_LEVEL = {"province": "province", "prefecture": "city", "county": "county"}
@@ -58,11 +89,10 @@ LEVEL_BY_FEATURE = {
 }
 
 
-def _read_dump() -> list[dict]:
+def _read_dump(stage: Path) -> list[dict]:
     """优先解包 CN.zip；缺包/损坏时回退 cities5000.txt（子集，覆盖率更低）。"""
     rows: list[dict] = []
-    cn_zip = STAGE / "CN.zip"
-    cn_txt = STAGE / "CN.txt"
+    cn_zip = stage / "CN.zip"
     raw_lines: list[str] = []
     if cn_zip.exists():
         try:
@@ -70,17 +100,18 @@ def _read_dump() -> list[dict]:
                 raw_lines = zf.read("CN.txt").decode("utf-8").splitlines()
         except (zipfile.BadZipFile, OSError, KeyError):
             raw_lines = []
+    cn_txt = stage / "CN.txt"
     if not raw_lines and cn_txt.exists():
         raw_lines = cn_txt.read_text(encoding="utf-8").splitlines()
     if not raw_lines:
-        c5k_zip = STAGE / "cities5000.zip"
+        c5k_zip = stage / "cities5000.zip"
         if c5k_zip.exists():
             try:
                 with zipfile.ZipFile(c5k_zip) as zf:
                     raw_lines = zf.read("cities5000.txt").decode("utf-8").splitlines()
             except (zipfile.BadZipFile, OSError, KeyError):
                 raw_lines = []
-        c5k = STAGE / "cities5000.txt"
+        c5k = stage / "cities5000.txt"
         if not raw_lines and c5k.exists():
             raw_lines = c5k.read_text(encoding="utf-8").splitlines()
     for ln in raw_lines:
@@ -107,7 +138,18 @@ def _zh_name(alt: str) -> str:
 
 
 def main() -> int:
-    rows = _read_dump()
+    ap = argparse.ArgumentParser(description="GeoNames / NGA-GNS 坐标快照预处理")
+    ap.add_argument("--date", help="输出目录日期 YYYYMMDD（默认沿用输入快照后缀；LEGADO_DATA_DATE 亦可注入）")
+    args = ap.parse_args()
+
+    stage = _latest_snapshot(GEONAMES_PREFIX, "GeoNames CN 转储快照")
+    gns_dir = _latest_snapshot(GNS_PREFIX, "NGA GNS 派生包快照")
+    out_date = _resolve_out_date(
+        args.date, stage.name[len(f"{GEONAMES_PREFIX}-"):])
+    out_dir = CACHE_ROOT / f"coords-geonames-cn-{out_date}"
+    gns_out_dir = CACHE_ROOT / f"coords-nga-gns-{out_date}"
+
+    rows = _read_dump(stage)
 
     # 第一遍：ADM1/ADM2 行自建中文名桥（admin1 -> 省名；admin1+admin2 -> 地市名）。
     admin1_zh: dict[str, str] = {}
@@ -150,13 +192,14 @@ def main() -> int:
         })
 
     out.sort(key=lambda x: int(x["geonameId"]))
-    _write_places(out, OUT_CSV)
+    out_csv = out_dir / "places.csv"
+    _write_places(out, out_csv)
     print("PREP-COORDS: GeoNames 输出 %d 行（无中文跳过 %d）-> %s" % (
-        len(out), skipped_no_cjk, OUT_CSV.relative_to(ROOT)))
+        len(out), skipped_no_cjk, out_csv.relative_to(ROOT)))
 
-    gns_out = _prep_gns()
+    gns_out = _prep_gns(gns_dir, gns_out_dir)
     print("PREP-COORDS: NGA/GNS 派生输出 %d 行 -> %s" % (
-        len(gns_out), (GNS_OUT_DIR / "places.csv").relative_to(ROOT)))
+        len(gns_out), (gns_out_dir / "places.csv").relative_to(ROOT)))
     return 0
 
 
@@ -170,14 +213,14 @@ def _write_places(out: list[dict], path: Path) -> None:
         w.writerows(out)
 
 
-def _prep_gns() -> list[dict]:
+def _prep_gns(gns_dir: Path, gns_out_dir: Path) -> list[dict]:
     """NGA GNS 派生快照（公有领域坐标 + MIT 镜像名录）-> 第二份 places.csv。
 
     adm 表带 GB 6 位代码，走代码精确匹配；locations 表无代码，走名称+同省唯一匹配。
     坐标原生 WGS-84，不做 GCJ-02/BD-09 偏移。
     """
     out: list[dict] = []
-    adm_p = GNS_DIR / "administrative-divisions.json"
+    adm_p = gns_dir / "administrative-divisions.json"
     if adm_p.exists():
         for a in json.loads(adm_p.read_text(encoding="utf-8")):
             loc = a.get("location") or {}
@@ -196,7 +239,7 @@ def _prep_gns() -> list[dict]:
                 "provinceName": (loc.get("province") or "").strip(),
                 "geonameId": "", "featureCode": "GNS-ADM",
             })
-    loc_p = GNS_DIR / "locations.json"
+    loc_p = gns_dir / "locations.json"
     if loc_p.exists():
         for l in json.loads(loc_p.read_text(encoding="utf-8")):
             try:
@@ -213,7 +256,7 @@ def _prep_gns() -> list[dict]:
                 "geonameId": "", "featureCode": "GNS-LOC",
             })
     out.sort(key=lambda x: (x["adminCode"], x["name"]))
-    _write_places(out, GNS_OUT_DIR / "places.csv")
+    _write_places(out, gns_out_dir / "places.csv")
     return out
 
 

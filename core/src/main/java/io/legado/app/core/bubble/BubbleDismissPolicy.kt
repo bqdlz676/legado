@@ -329,7 +329,7 @@ enum class DismissTrigger {
     CONTENT_LOAD_FAILED,
 }
 
-/** 关闭类型三档：位置还原 / 快照释放 / 内容作废。 */
+/** 关闭类型四档：位置还原 / 快照释放 / 内容作废 / 非法输入。 */
 enum class DismissKind {
 
     /** 正常关闭并回滚让位补偿：原文位置未失效，按快照复算校验。 */
@@ -340,6 +340,9 @@ enum class DismissKind {
 
     /** 关闭并作废本次内容：超时 / 加载失败，位置回原位但内容不可复用。 */
     TEARDOWN_CONTENT,
+
+    /** 非法输入：装配矛盾 / 锚点非有限值等封闭 Invalid 分支，不贴任何合法收尾语义标签。 */
+    INVALID,
 }
 
 // ---- 输入快照 ----
@@ -480,7 +483,7 @@ sealed class DismissOutcome {
     /** 产生本结论的关闭触发。 */
     abstract val trigger: DismissTrigger
 
-    /** 关闭类型三档。 */
+    /** 关闭类型四档。 */
     abstract val kind: DismissKind
 
     /** 还原计划；null 表示不回滚到旧位置（快照释放分支）。 */
@@ -518,5 +521,9 @@ sealed class DismissOutcome {
         override val reuse: ReuseDecision,
         override val teardown: TeardownPlan,
         override val reason: String,
-    ) : DismissOutcome()
+    ) : DismissOutcome() {
+
+        /** 非法输入恒落 [DismissKind.INVALID]，不借用合法收尾档位语义。 */
+        override val kind: DismissKind = DismissKind.INVALID
+    }
 }

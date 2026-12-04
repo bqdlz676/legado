@@ -177,7 +177,7 @@ class InkBurstParticlesTest {
 
         val nanDt = burst(count = 12, dt = Double.NaN)
         assertTrue("dt 非有限须落 InsufficientData 态", nanDt is InkBurstOutcome.InsufficientData)
-        assertEquals(InkBurstInsufficientReason.NON_FINITE_INPUT,
+        assertEquals(InkBurstParticlesInsufficientReason.NON_FINITE_INPUT,
             (nanDt as InkBurstOutcome.InsufficientData).reason)
     }
 

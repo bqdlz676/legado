@@ -8,6 +8,7 @@
    117.2,
    33.5
   ],
+  "centerName": "垓下（今安徽蚌埠固镇东南，概位待校）",
   "radius": 80
  },
  "heightMap": "gaixia.png",
@@ -9298,7 +9299,8 @@
    "target": [
     118.0,
     32.85
-   ]
+   ],
+   "srcNote": "《史记·项羽本纪》：项羽军壁垓下，兵少食尽；兵力为引擎推演相对值，非史书实数。"
   },
   {
    "id": "hanxin",
@@ -9316,7 +9318,8 @@
    "target": [
     117.19,
     33.52
-   ]
+   ],
+   "srcNote": "《史记·高祖本纪》：韩信将兵与诸侯会师围项羽垓下；兵力为引擎推演相对值，非史书实数。"
   },
   {
    "id": "pengyue",
@@ -9334,7 +9337,8 @@
    "target": [
     117.19,
     33.52
-   ]
+   ],
+   "srcNote": "《史记·高祖本纪》：彭越从梁地与会垓下；兵力为引擎推演相对值，非史书实数。"
   },
   {
    "id": "yingbu",
@@ -9352,7 +9356,8 @@
    "target": [
     117.19,
     33.52
-   ]
+   ],
+   "srcNote": "《史记·高祖本纪》：英布从九江与会垓下；兵力为引擎推演相对值，非史书实数。"
   },
   {
    "id": "liujia",
@@ -9370,7 +9375,8 @@
    "target": [
     117.19,
     33.52
-   ]
+   ],
+   "srcNote": "《史记·高祖本纪》：刘贾举兵与会垓下；兵力为引擎推演相对值，非史书实数。"
   },
   {
    "id": "zhouyin",
@@ -9388,7 +9394,8 @@
    "target": [
     117.19,
     33.52
-   ]
+   ],
+   "srcNote": "《史记·高祖本纪》：周殷举舒、六之众叛楚会垓下；兵力为引擎推演相对值，非史书实数。"
   }
  ],
  "events": [
@@ -9399,7 +9406,8 @@
    "action": "moraleChange",
    "target": "xiangyu",
    "value": "wavering",
-   "reason": "四面楚歌"
+   "reason": "四面楚歌",
+   "srcNote": "《史记·项羽本纪》：夜闻汉军四面皆楚歌，楚军士气崩溃。"
   },
   {
    "trigger": {
@@ -9409,24 +9417,70 @@
    },
    "action": "surrender",
    "target": "xiangyu",
-   "reason": "楚军溃散，项羽自刎乌江"
+   "reason": "楚军溃散，项羽自刎乌江",
+   "srcNote": "《史记·项羽本纪》：项羽溃围南出，至乌江自刎。"
   }
  ],
  "phases": [
   {
    "phase": "会师合围",
    "note": "刘邦约韩信、彭越、英布会师，围项羽于垓下",
-   "source": "《史记·高祖本纪》"
+   "source": "《史记·高祖本纪》",
+   "start": 0,
+   "end": 10,
+   "states": [
+    {
+     "side": "chu",
+     "morale": "steady",
+     "fatigue": 0
+    },
+    {
+     "side": "han",
+     "morale": "high",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
    "phase": "四面楚歌",
    "note": "夜闻汉军四面楚歌，楚军士气崩溃",
-   "source": "《史记·项羽本纪》"
+   "source": "《史记·项羽本纪》",
+   "start": 10,
+   "end": 20,
+   "states": [
+    {
+     "side": "chu",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "han",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "突围乌江",
    "note": "项羽溃围南出，至乌江自刎",
-   "source": "《史记·项羽本纪》"
+   "source": "《史记·项羽本纪》",
+   "start": 20,
+   "end": 30,
+   "states": [
+    {
+     "side": "chu",
+     "morale": "broken",
+     "fatigue": 2
+    },
+    {
+     "side": "han",
+     "morale": "high",
+     "fatigue": 2
+    }
+   ],
+   "action": "annihilate"
   }
  ],
  "source": "《史记·项羽本纪》；《史记·高祖本纪》",
@@ -9443,5 +9497,6 @@
  "confidence": "high",
  "_notes": [
   "兵力 strength 为引擎推演相对值，非史书实数；phases 为叙事脉络分段，非精确纪年。"
- ]
+ ],
+ "dir": "cn"
 }

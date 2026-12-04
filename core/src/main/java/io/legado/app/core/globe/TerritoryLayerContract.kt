@@ -486,7 +486,7 @@ sealed interface TerritoryLayerResult {
 
 /** 套色槽位 / DP 阈值 / 基础描边集中配置；阈值系数钉在这一处，调参只动本类。 */
 data class TerritoryConfig(
-    /** 套色槽位上限；<1 走 INVALID_CONFIG；四色启发式默认 [TerritoryLayerContract.DEFAULT_PALETTE_SIZE]。 */
+    /** 套色槽位上限；<1 走 INVALID_CONFIG；四色启发式默认 [DEFAULT_PALETTE_SIZE]。 */
     val paletteSize: Int = TerritoryLayerContract.DEFAULT_PALETTE_SIZE,
     /** DP 简化阈值（屏幕平面单位）；<0 或非有限走 INVALID_CONFIG。 */
     val simplifyEpsilon: Double = TerritoryLayerContract.DEFAULT_SIMPLIFY_EPS,

@@ -5,6 +5,7 @@ import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 import io.legado.app.core.render.MetalSheenProfileContract.MetalKind
@@ -491,11 +492,11 @@ object MetalSheenProfile : MetalSheenProfileContract {
 
     /** 求解门面：委托 [MetalSheenProfileContract.Contract.resolve]，纯函数无附加状态。 */
     fun resolve(
-        light: Vec3D,
+        light: MetalSheenProfileContract.Vec3D,
         viewTiltRad: Double,
         roughness: Double,
         rustRatio: Double,
-        metal: MetalKind?,
+        metal: MetalSheenProfileContract.MetalKind?,
         grainAngleRad: Double,
     ): MetalSheenProfileContract.MetalSheenOutcome =
         MetalSheenProfileContract.Contract.resolve(

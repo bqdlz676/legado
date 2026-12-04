@@ -38,7 +38,7 @@ class SealStampLayoutTest {
     )
 
     /** 取 Laid 快照；非 Laid 直接失败（红点：主路径被误判到边界态）。 */
-    private fun laidStamp(result: SealStampLayoutResult): SealStampSnapshot {
+    private fun laidStamp(result: SealStampLayoutResult): SealStampLayoutSnapshot {
         assertTrue("主路径应落 Laid，实得 $result", result is SealStampLayoutResult.Laid)
         return (result as SealStampLayoutResult.Laid).stamp
     }

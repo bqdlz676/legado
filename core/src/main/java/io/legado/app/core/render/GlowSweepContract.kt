@@ -372,10 +372,10 @@ object GlowSweepResolver : GlowSweepContract {
     fun sample(
         width: Double,
         height: Double,
-        trigger: TriggerType?,
+        trigger: GlowSweepContract.TriggerType?,
         easing: GlowSweepContract.Easing?,
-        direction: SweepDirection?,
-        tier: FrostedGlassContract.CapabilityTier?,
+        direction: GlowSweepContract.SweepDirection?,
+        tier: GlowSweepContract.CapabilityTier?,
         durationMs: Double,
         t: Double,
         lastTriggerAtMs: Double?,

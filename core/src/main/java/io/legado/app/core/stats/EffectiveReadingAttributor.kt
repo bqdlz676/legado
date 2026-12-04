@@ -315,7 +315,9 @@ object EffectiveReadingAttributor {
                 TrimReason.IDLE -> result.idleMs += gapMs
                 TrimReason.BACKGROUND -> result.backgroundMs += gapMs
                 TrimReason.SCREEN_OFF -> result.screenOffMs += gapMs
-                TrimReason.JUMP, TrimReason.OVERSIZE_CAP -> result.jumpMs += gapMs
+                TrimReason.JUMP -> result.jumpMs += gapMs
+                // 单片超长裁剪在区间合并后置处理，间隙扫描阶段不产 OVERSIZE_CAP；分支补齐穷尽性，不另设裁账桶。
+                TrimReason.OVERSIZE_CAP -> Unit
                 null -> result.activeGaps += TimeGap(cur.atMs, next.atMs)
             }
         }
@@ -416,7 +418,7 @@ object EffectiveReadingAttributor {
 
     /** 找严格晚于 [startMs] 的第一个零点边界；锚点之前的边界用向下取整回推。 */
     private fun firstBoundaryAfter(startMs: Long, anchorMs: Long, dayMs: Long): Long {
-        val k = Math.floorDiv(startMs - anchorMs, dayMs) + 1
+        val k = (startMs - anchorMs).floorDiv(dayMs) + 1
         return anchorMs + k * dayMs
     }
 

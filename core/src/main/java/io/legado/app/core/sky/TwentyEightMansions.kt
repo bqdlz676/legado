@@ -329,7 +329,8 @@ object TwentyEightMansionsAdvisor : TwentyEightMansionsContract {
         table: List<TwentyEightMansionsContract.Contract.MansionEntry> = TwentyEightMansionsContract.Contract.TABLE,
         normalizeScale: Boolean = false,
         enforceScale: Boolean = true,
-    ): MansionResult = TwentyEightMansionsContract.Contract.resolve(longitudeDeg, bandCircumference, table, normalizeScale, enforceScale)
+    ): TwentyEightMansionsContract.MansionResult =
+        TwentyEightMansionsContract.Contract.resolve(longitudeDeg, bandCircumference, table, normalizeScale, enforceScale)
 
     /** 批量定位门面：委托 [TwentyEightMansionsContract.Contract.resolveBatch]。 */
     fun resolveBatch(
@@ -338,7 +339,7 @@ object TwentyEightMansionsAdvisor : TwentyEightMansionsContract {
         table: List<TwentyEightMansionsContract.Contract.MansionEntry> = TwentyEightMansionsContract.Contract.TABLE,
         normalizeScale: Boolean = false,
         enforceScale: Boolean = true,
-    ): List<MansionResult> =
+    ): List<TwentyEightMansionsContract.MansionResult> =
         TwentyEightMansionsContract.Contract.resolveBatch(longitudes, bandCircumference, table, normalizeScale, enforceScale)
 
     /** 弧长折算门面：委托 [TwentyEightMansionsContract.Contract.arcLengthPx]。 */

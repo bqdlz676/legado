@@ -147,7 +147,7 @@ object BookshelfStack {
 
         // ⑥ 自然排布：行内按厚度累加，行宽不足换行；末行不居中，首槽贴左沿。
         val naturalRows = pack(ordered, rowWidthCells, scale = 1f)
-        val maxUsed = naturalRows.maxOf { it.usedWidthCells }
+        val maxUsed = naturalRows.maxByOrNull { it.usedWidthCells }?.usedWidthCells ?: 0f
 
         // ⑦ 无行越界：正常安放，附带横向滚动区间。区间按整架连续内容总宽算：
         // 多行换行只决定行内落位，整架书脊总宽超出可视行宽时仍须给出横滑预算。
@@ -156,7 +156,7 @@ object BookshelfStack {
         if (maxUsed <= rowWidthCells) {
             val overflow = ShelfOverflow(
                 viewportWidthCells = rowWidthCells,
-                contentWidthCells = maxOf(totalContent, maxUsed),
+                contentWidthCells = max(totalContent, maxUsed),
                 scrollWidthCells = max(0f, totalContent - rowWidthCells),
             )
             return BookshelfStackResult.Stacked(rows = naturalRows, overflow = overflow)

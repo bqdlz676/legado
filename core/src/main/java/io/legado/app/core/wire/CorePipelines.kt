@@ -7,6 +7,7 @@ import io.legado.app.core.badge.BookStateSnapshot
 import io.legado.app.core.dedupe.ContentFingerprint
 import io.legado.app.core.dedupe.ContentFingerprint.DedupeDecision
 import io.legado.app.core.dedupe.ContentFingerprint.LibraryEntry
+import io.legado.app.core.export.ExportPlanner.ExportPlanResult
 import io.legado.app.core.export.ExportPlanner
 import io.legado.app.core.export.ExportPlanner.ChapterSource
 import io.legado.app.core.health.LibraryHealthScan

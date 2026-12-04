@@ -48,7 +48,7 @@ object ColophonLayout {
      * 校验顺序：页面框非法 → 落款皆空 → 印章超三枚 → 章边非法 → 正文块非法 → 满页不许新页；
      * 合法输入再算档位、判满 / 短页落位、排两行落款并编排印章避让。
      */
-    fun plan(input: ColophonInput): ColophonLayoutResult {
+    fun plan(input: ColophonLayoutInput): ColophonLayoutResult {
         val frame = input.frame
 
         // ① 页面框宽高 ≤ 0、边距为负或非有限：无合法尺度可落格，显式数据不足分支，不按 0 宽兜底。
@@ -355,7 +355,7 @@ data class ColophonSealInput(
  * [bodyRect] 为正文在本页已占块，`null` 记无正文；[bodyMaxChars] 是落款字号不长于正文的基准；
  * 两行落款空串记无该行；[seals] 至多 [ColophonLayout.MAX_SEALS] 枚。
  */
-data class ColophonInput(
+data class ColophonLayoutInput(
     val frame: ColophonPageFrame,
     val bodyRect: RectCells?,
     val bodyMaxChars: Int,

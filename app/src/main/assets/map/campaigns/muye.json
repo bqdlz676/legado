@@ -72,7 +72,8 @@
    "target": [
     113.95,
     35.29
-   ]
+   ],
+   "srcNote": "《史记·周本纪》原文未载姜尚所部单独兵力整数；同隶周师甲士四万五千。"
   },
   {
    "id": "zhouwang",
@@ -91,7 +92,7 @@
     113.86,
     35.34
    ],
-   "srcNote": "《史记·周本纪》发兵七十万人距武王，一说十七万；异说存疑，不录整数，strength 置 null。"
+   "srcNote": "《史记·周本纪》发兵七十万人距武王，一说十七万；异说存疑，不录整数，strength 置 null；原文未载实数整数。"
   }
  ],
  "events": [
@@ -112,7 +113,8 @@
    "action": "moraleChange",
    "target": "zhouwang",
    "value": "broken",
-   "reason": "纣师虽皆陈，皆无战之心，前徒倒戈，以攻其后"
+   "reason": "纣师虽皆陈，皆无战之心，前徒倒戈，以攻其后",
+   "srcNote": "《史记·周本纪》：纣师虽皆陈，皆无战之心，前徒倒戈以攻其后。"
   },
   {
    "trigger": {
@@ -120,29 +122,70 @@
    },
    "action": "surrender",
    "target": "zhouwang",
-   "reason": "纣走，反登鹿台，衣其宝玉衣，赴火而死"
+   "reason": "纣走，反登鹿台，衣其宝玉衣，赴火而死",
+   "srcNote": "《史记·周本纪》：纣走登鹿台，衣其宝玉衣，赴火而死。"
   }
  ],
  "phases": [
   {
-   "phase": "孟津会师",
-   "note": "武王东伐，师渡孟津，庸蜀羌髳微卢彭濮诸族来会",
-   "source": "《史记·周本纪》"
-  },
-  {
-   "phase": "陈师牧野",
-   "note": "甲子昧爽陈于商郊牧野，武王作《牧誓》誓师",
-   "source": "《尚书·牧誓》"
+   "phase": "会师誓师",
+   "note": "武王东伐师渡孟津、庸蜀羌髳微卢彭濮诸族来会；甲子昧爽陈于商郊牧野，武王作《牧誓》誓师",
+   "source": "《史记·周本纪》；《尚书·牧誓》",
+   "start": 0,
+   "end": 8,
+   "states": [
+    {
+     "side": "zhou",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "shang",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
    "phase": "前徒倒戈",
    "note": "纣师前徒倒戈攻其后，周师驰之，商师大崩",
-   "source": "《史记·周本纪》"
+   "source": "《史记·周本纪》",
+   "start": 8,
+   "end": 12,
+   "states": [
+    {
+     "side": "zhou",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "shang",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "商亡",
    "note": "纣登鹿台自焚，武王斩纣头悬大白旗，商亡周立",
-   "source": "《史记·周本纪》"
+   "source": "《史记·周本纪》",
+   "start": 12,
+   "end": 16,
+   "states": [
+    {
+     "side": "zhou",
+     "morale": "high",
+     "fatigue": 2
+    },
+    {
+     "side": "shang",
+     "morale": "broken",
+     "fatigue": 2
+    }
+   ],
+   "action": "annihilate"
   }
  ],
  "terrain": {
@@ -190,5 +233,6 @@
   "周师甲士四万五千、虎贲三千、戎车三百乘为《史记·周本纪》明载；商军七十万（一说十七万）异说存疑，不录整数，strength 置 null，文献未载实数。",
   "牧野地望学界有新乡、淇县南诸说，center 取 place_entity 牧野条目概位；phases 为叙事脉络分段，非精确纪年。",
   "缺 heightMap 高程图层，留待地形图层单补。"
- ]
+ ],
+ "dir": "cn"
 }

@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import importlib.util
+import json
 import os
 import sys
 
@@ -48,9 +49,11 @@ STALE_DAYS = 14
 # 每条注明预留理由，便于后续裁撤时逐条核对。
 RESERVED_REGISTRY_ONLY = {
     "dict": "R4 字典回填流水线自有五列格式，源表在流水线内",
-    "allusion": "铁律前遗留典故由 allusion.txt 待考行登记，不走源表",
+    "allusion": "铁律前遗留典故由 allusion.txt 待考行登记，不走源表；另含人工交叉回填积压",
     "books": "公版原文预留空表头，当前无未解条目",
-    "water": "水系预留空表头，待 map/water 流水线追加",
+    # 党史规格 1921—2021 百年时间轴缺口年台账：条目由规格年差分析逐 年 登记，
+    # 被补对象是 events.json 主表本身，没有独立的 *_unresolved.tsv 源表，故预留对账豁免。
+    "cpc": "党史规格 1921—2021 时间轴缺口年台账；缺口由规格年差分析登记，无独立 *_unresolved.tsv 源表",
 }
 
 # 回填在飞流水线独占的数据文件：其待考行由对应流水线台账跟踪，不计裸待考 FAIL。
@@ -71,11 +74,15 @@ def domain_for(rel: str) -> str:
     if head == "map":
         if len(parts) > 1 and parts[1] == "water":
             return "water"
+        if len(parts) > 1 and parts[1] == "world":
+            return "world"
         return "place"
     if head == "entity":
         return "entity"
     if head == "astro":
         return "astro"
+    if head == "reading":
+        return "reading"
     if head == "topics":
         if len(parts) > 1 and parts[1] == "cpc":
             return "campaign"
@@ -119,7 +126,7 @@ def find_orphan_domains(registry: dict[str, dict[str, dict]],
     notes: list[str] = []
     orphans: list[str] = []
     source_domains = {d for d, rows in derived.items() if rows}
-    # 台账侧只认有行的域；空表头预留域不在此列（books/water 由预留清单豁免）。
+    # 台账侧只认有行的域；空表头预留域不在此列（books 由预留清单豁免）。
     registry_domains = {d for d, rows in registry.items() if rows}
     for dom in sorted(source_domains - registry_domains):
         orphans.append(dom)
@@ -128,6 +135,47 @@ def find_orphan_domains(registry: dict[str, dict[str, dict]],
         orphans.append(dom)
         notes.append(f"孤儿域 {dom}：台账有域，源表推不出且不在预留清单")
     return orphans, notes
+
+
+def verify_aux(registry: dict[str, dict[str, dict]]) -> list[str]:
+    """aux 辅助块隔离与账实核对。
+
+    为什么单列判据：aux 是下划线（或点）命名的留痕 / 派生视图 / 状态 / 证据文件，
+    不属于待办域；若被当成域登记，孤儿域闸会误判成台账侧孤儿，totals.rows 也会虚高。
+    核对三条：① aux 路径与 domains 无交集；② aux 登记的 rows/bytes/sha256 与实盘
+    一致；③ totals.auxRows 等于 aux 条目行数合计（域行数 + aux 行数可在 index 自证）。
+    """
+    problems: list[str] = []
+    try:
+        with open(collect.INDEX_FILE, encoding="utf-8") as f:
+            idx = json.load(f)
+    except (ValueError, OSError):
+        return problems  # index 缺失：纯旧骨架，本判据不参与
+    aux = idx.get("aux") or []
+    registry_doms = set(registry)
+    aux_rows = 0
+    for entry in aux:
+        rel = entry.get("path", "")
+        base = os.path.splitext(os.path.basename(rel.rstrip("/")))[0]
+        if base in registry_doms:
+            problems.append(f"aux/{rel}：同时出现在域台账登记，aux/domain 隔离被破坏")
+        full = os.path.join(collect.UNRESOLVED_DIR, rel)
+        if not os.path.exists(full):
+            problems.append(f"aux/{rel}：已登记但实盘缺失")
+            continue
+        rows, total_bytes, sha = collect._aux_metrics(rel)
+        aux_rows += rows
+        if rows != entry.get("rows"):
+            problems.append(f"aux/{rel}：行数不符（登记 {entry.get('rows')} / 实盘 {rows}）")
+        if total_bytes != entry.get("bytes"):
+            problems.append(f"aux/{rel}：字节数不符（登记 {entry.get('bytes')} / 实盘 {total_bytes}）")
+        if sha != entry.get("sha256"):
+            problems.append(f"aux/{rel}：sha256 不符（登记 "
+                            f"{str(entry.get('sha256'))[:12]}… / 实盘 {str(sha)[:12]}…）")
+    totals = idx.get("totals") or {}
+    if totals.get("auxRows") is not None and totals["auxRows"] != aux_rows:
+        problems.append(f"totals.auxRows 不符（登记 {totals['auxRows']} / aux 合计 {aux_rows}）")
+    return problems
 
 
 def check_cross_table(registry: dict[str, dict[str, dict]],
@@ -146,7 +194,7 @@ def check_cross_table(registry: dict[str, dict[str, dict]],
             if old_subj and new_subj and old_subj != new_subj:
                 problems.append(f"{dom}/{id_}：对象名不一致（台账「{old_subj}」/ 源表「{new_subj}」）")
         if dom in RESERVED_REGISTRY_ONLY:
-            continue  # 预留域（dict/allusion/books/water）不做销账对账
+            continue  # 预留域（dict/allusion/books）不做销账对账
         for id_ in old:
             if id_ not in new:
                 problems.append(f"{dom}/{id_}：台账有行，源表已无（待销账）")
@@ -225,9 +273,12 @@ def main(argv: list[str]) -> int:
 
     element_problems, missing_rows, policy_bad = check_elements(registry)
     orphans, orphan_notes = find_orphan_domains(registry, derived)
+    aux_problems = verify_aux(registry)
     cross_problems = check_cross_table(registry, derived)
     bare, legacy_count = scan_bare_daikao(build_match(registry))
     warns = check_stale(registry)
+    # 分片域自检：分片行数合计 == index 总行数；每片 sha256/bytes 与登记一致。
+    shard_problems = collect.verify_shards()
 
     total_entries = sum(len(v) for v in registry.values())
 
@@ -239,12 +290,17 @@ def main(argv: list[str]) -> int:
         print("  ✗ " + p)
     for o in orphan_notes[:20]:
         print("  ✗ " + o)
+    for p in aux_problems[:20]:
+        print("  ✗ aux " + p)
     for c in cross_problems[:20]:
         print("  ✗ " + c)
     for b in bare[:20]:
         print("  ✗ 裸待考 " + b)
+    for s in shard_problems[:20]:
+        print("  ✗ 分片校验 " + s)
 
-    failed = bool(element_problems or orphans or cross_problems or bare)
+    failed = bool(element_problems or orphans or aux_problems
+                   or cross_problems or bare or shard_problems)
     if legacy_count:
         print(f"  · legacy 在飞流水线待考字头：{legacy_count}（不判红，随 R4 回填销账）")
 

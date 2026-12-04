@@ -113,7 +113,7 @@ object SheetHeightSnapper {
             // 抛掷语义：速度过阈值时按速度方向取相邻档，而不是就近档；到顶 / 到底钳位不越界。
             flingUp -> SheetTier.entries.getOrNull(nearest.ordinal + 1) ?: SheetTier.FULL
             flingDown -> SheetTier.entries.getOrNull(nearest.ordinal - 1) ?: SheetTier.LOW
-            else -> nearestByDirection(draggingUp, currentHeight) { tier -> adjustedTarget(tier) }
+            else -> nearestByDirection(draggingUp, currentHeight, ::adjustedTarget)
         }
 
         val (snappedHeight, contentFitted) = adjustedTarget(chosen)

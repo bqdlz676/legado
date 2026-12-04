@@ -245,7 +245,7 @@ object ProgressMergePolicy {
 
     /** 双记录裁决：返回比较器下的胜者；比较结果确定，不依赖输入顺序。 */
     private fun chooseWinner(a: ProgressRecord, b: ProgressRecord): ProgressRecord =
-        maxOf(a, b, winnerComparator)
+        if (winnerComparator.compare(a, b) >= 0) a else b
 
     /** 时钟回拨判定：一侧时间戳较早却章节更靠后，时序与章节次序相互矛盾。 */
     private fun isClockRollback(a: ProgressRecord, b: ProgressRecord): Boolean {

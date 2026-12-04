@@ -1,5 +1,6 @@
 {
  "schemaVersion": 1,
+ "topic": "relativity",
  "meta": {
   "altitudeRangeKm": [
    200.0,
@@ -802,6 +803,152 @@
    "srUsPerDay": -3.9603,
    "grUsPerDay": 52.1575,
    "netUsPerDay": 48.1971
+  }
+ ],
+ "formulas": [
+  {
+   "symbol": "v",
+   "formula": "v = sqrt(GM/r)，r=(R⊕+h)·1000",
+   "inputs": [
+    {
+     "name": "GM",
+     "symbol": "μ",
+     "unit": "m³/s²",
+     "note": "地球引力常数"
+    },
+    {
+     "name": "r",
+     "symbol": "r",
+     "unit": "m",
+     "note": "地心距"
+    },
+    {
+     "name": "h",
+     "symbol": "h",
+     "unit": "km",
+     "note": "轨道高度"
+    }
+   ],
+   "output": {
+    "name": "轨道速度",
+    "unit": "km/s"
+   },
+   "tolerance": "相对误差 < 1e-3；近零项并走 0.01 μs/日 绝对残差线"
+  },
+  {
+   "symbol": "T",
+   "formula": "T = 2π·sqrt(r³/GM)",
+   "inputs": [
+    {
+     "name": "r",
+     "symbol": "r",
+     "unit": "m",
+     "note": "地心距"
+    },
+    {
+     "name": "GM",
+     "symbol": "μ",
+     "unit": "m³/s²",
+     "note": "地球引力常数"
+    }
+   ],
+   "output": {
+    "name": "轨道周期",
+    "unit": "min"
+   },
+   "tolerance": "相对误差 < 1e-3；近零项并走 0.01 μs/日 绝对残差线"
+  },
+  {
+   "symbol": "sr",
+   "formula": "sr = −v²/(2c²)·86400·1e6",
+   "inputs": [
+    {
+     "name": "v",
+     "symbol": "v",
+     "unit": "m/s",
+     "note": "轨道速度"
+    },
+    {
+     "name": "c",
+     "symbol": "c",
+     "unit": "m/s",
+     "note": "真空光速"
+    }
+   ],
+   "output": {
+    "name": "狭义分量",
+    "unit": "μs/日"
+   },
+   "tolerance": "相对误差 < 1e-3；近零项并走 0.01 μs/日 绝对残差线"
+  },
+  {
+   "symbol": "gr",
+   "formula": "gr = GM(1/R⊕−1/r)/c²·86400·1e6",
+   "inputs": [
+    {
+     "name": "R⊕",
+     "symbol": "R⊕",
+     "unit": "m",
+     "note": "地球赤道半径"
+    },
+    {
+     "name": "r",
+     "symbol": "r",
+     "unit": "m",
+     "note": "地心距"
+    }
+   ],
+   "output": {
+    "name": "广义分量",
+    "unit": "μs/日"
+   },
+   "tolerance": "相对误差 < 1e-3；近零项并走 0.01 μs/日 绝对残差线"
+  },
+  {
+   "symbol": "net",
+   "formula": "net = sr + gr + ecc_term（圆轨道 ecc_term=0）",
+   "inputs": [
+    {
+     "name": "sr",
+     "symbol": "sr",
+     "unit": "μs/日",
+     "note": "狭义分量"
+    },
+    {
+     "name": "gr",
+     "symbol": "gr",
+     "unit": "μs/日",
+     "note": "广义分量"
+    },
+    {
+     "name": "ecc_term",
+     "symbol": "Δt_e",
+     "unit": "μs/日",
+     "note": "偏心项"
+    }
+   ],
+   "output": {
+    "name": "净日差",
+    "unit": "μs/日"
+   },
+   "tolerance": "相对误差 < 1e-3；近零项并走 0.01 μs/日 绝对残差线"
+  },
+  {
+   "symbol": "cross",
+   "formula": "net=0 → r=3R⊕/2 → h=R⊕/2",
+   "inputs": [
+    {
+     "name": "R⊕",
+     "symbol": "R⊕",
+     "unit": "km",
+     "note": "地球赤道半径"
+    }
+   ],
+   "output": {
+    "name": "交叉高度",
+    "unit": "km"
+   },
+   "tolerance": "与解析解误差 < 1 km"
   }
  ]
 }

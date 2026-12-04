@@ -20,12 +20,12 @@ class VerticalPunctuationCompressTest {
         is CompressResult.Compressed -> result.line
         is CompressResult.PartiallyCompressed -> result.line
         is CompressResult.Unchanged -> result.line
-        is CompressResult.InsufficientData -> error("不应落入 InsufficientData：${result.reason}")
-    }
+        is CompressResult.InsufficientData -> fail("不应落入 InsufficientData：${result.reason}")
+    } as CompressedLine
 
     /** 取指定下标槽位；越界即失败，避免下标错配被 `!= null` 类断言掩盖。 */
     private fun slotOf(line: CompressedLine, index: Int): CompressSlot =
-        line.slots.getOrNull(index) ?: error("槽位下标 $index 越界：行内共 ${line.slots.size} 槽")
+        (line.slots.getOrNull(index) ?: fail("槽位下标 $index 越界：行内共 ${line.slots.size} 槽")) as CompressSlot
 
     @Test
     fun `成对引号两侧各取全宽角色记为开侧闭侧`() {

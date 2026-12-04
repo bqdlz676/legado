@@ -59,6 +59,7 @@ import io.legado.app.help.webView.WebViewPool
 import io.legado.app.help.webView.shouldInjectPreloadJs
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.ui.association.OnLineImportActivity
+import io.legado.app.ui.widget.DialogHosts
 import io.legado.app.utils.invisible
 import io.legado.app.utils.keepScreenOn
 import io.legado.app.utils.longSnackbar
@@ -1255,9 +1256,7 @@ class BottomWebViewDialog() : BottomSheetDialogFragment(R.layout.dialog_web_view
             return when (url.scheme) {
                 "http", "https" -> false
                 "legado", "yuedu" -> {
-                    startActivity<OnLineImportActivity> {
-                        data = url
-                    }
+                    DialogHosts.importer.onInternalSchemeLink(activity, url)
                     true
                 }
 

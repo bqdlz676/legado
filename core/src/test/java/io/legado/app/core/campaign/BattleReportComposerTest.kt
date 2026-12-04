@@ -149,8 +149,8 @@ class BattleReportComposerTest {
         val text = when (result) {
             is ComposerResult.Composed -> result.text
             is ComposerResult.PartialComposed -> result.text
-            else -> error("应装配成文，实得 $result")
-        }
+            else -> fail("应装配成文，实得 $result")
+        } as String
         assertTrue(
             "成稿不得超过字数上限",
             text.length <= BattleReportComposerContract.Contract.MAX_REPORT_CHARS,

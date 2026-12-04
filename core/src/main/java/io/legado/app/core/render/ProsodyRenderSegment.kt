@@ -47,21 +47,21 @@ object ProsodyRenderSegment {
         // 空正文闸：连字符都没有，分段缺少对齐基准，不补默认分段。
         if (text.isEmpty()) {
             return ProsodySegmentResult.InsufficientData(
-                ProsodySegmentInsufficientReason.EMPTY_TEXT,
+                ProsodyInsufficientReason.EMPTY_TEXT,
                 "正文为空：分段缺少可对齐字符，须上层回传段落正文",
             )
         }
         // 纯空白闸：仅有空白符与空正文同属数据缺失，行（列）切分无可排字符。
         if (text.all { it.isWhitespace() }) {
             return ProsodySegmentResult.InsufficientData(
-                ProsodySegmentInsufficientReason.BLANK_TEXT,
+                ProsodyInsufficientReason.BLANK_TEXT,
                 "正文为纯空白：无可排分段，须上层回传含正文的段落",
             )
         }
         // 断句点空闸：没有断点就没有停顿档位可折，本件不凭空造句读。
         if (marks.isEmpty()) {
             return ProsodySegmentResult.InsufficientData(
-                ProsodySegmentInsufficientReason.EMPTY_MARKS,
+                ProsodyInsufficientReason.EMPTY_MARKS,
                 "断句点为空：停顿档位与分段边界无原料，须上层回传 W62 断句结果",
             )
         }
@@ -436,7 +436,7 @@ sealed class ProsodySegmentResult {
 
     /** 数据不足：合法但原料缺失（空正文 / 纯空白 / 无断句点）；上层须回传补料，不得猜默认分段。 */
     data class InsufficientData(
-        val reason: ProsodySegmentInsufficientReason,
+        val reason: ProsodyInsufficientReason,
         val detail: String,
     ) : ProsodySegmentResult()
 }
@@ -463,7 +463,7 @@ enum class UnsupportedReason {
 }
 
 /** 数据不足原因枚举；与拒入区分：输入合法但信息量不足以折叠分段。 */
-enum class ProsodySegmentInsufficientReason {
+enum class ProsodyInsufficientReason {
     /** 正文为空串。 */
     EMPTY_TEXT,
 

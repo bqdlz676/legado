@@ -153,7 +153,7 @@ object BubbleAnchorPlacer {
         val panel = request.panel
 
         above(anchor, panel, safe)?.let { rect ->
-            return PlacedAbove(
+            return BubbleAnchorOutcome.PlacedAbove(
                 request = request,
                 rect = rect,
                 edge = AnchorEdge.TOP,
@@ -161,7 +161,7 @@ object BubbleAnchorPlacer {
             )
         }
         below(anchor, panel, safe)?.let { rect ->
-            return PlacedBelow(
+            return BubbleAnchorOutcome.PlacedBelow(
                 request = request,
                 rect = rect,
                 edge = AnchorEdge.BOTTOM,
@@ -178,8 +178,8 @@ object BubbleAnchorPlacer {
         for (edge in sideOrder) {
             val rect = side(anchor, panel, safe, edge) ?: continue
             return when (edge) {
-                AnchorEdge.LEFT -> PlacedLeft(request, rect, edge, zeroCompensation())
-                AnchorEdge.RIGHT -> PlacedRight(request, rect, edge, zeroCompensation())
+                AnchorEdge.LEFT -> BubbleAnchorOutcome.PlacedLeft(request, rect, edge, zeroCompensation())
+                AnchorEdge.RIGHT -> BubbleAnchorOutcome.PlacedRight(request, rect, edge, zeroCompensation())
                 else -> null
             }
         }
@@ -258,7 +258,7 @@ object BubbleAnchorPlacer {
         val lift = if (anchor.bottom > clearanceTop) anchor.bottom - clearanceTop else 0f
         val compensation = ScrollCompensation(dx = 0f, dy = lift)
 
-        return BottomSheetDrawer(
+        return BubbleAnchorOutcome.BottomSheetDrawer(
             request = request,
             rect = rect,
             drawerHeight = drawerHeight,

@@ -4,9 +4,14 @@
  "era": "23",
  "context": "王莽发各州郡精兵四十二万余人围昆阳；城中唯八九千人。刘秀十三骑夜出求援，率敢死士三千从城西水上冲其中坚，王寻阵死，城中鼓噪而出，莽军大溃，赴水死者以万数。",
  "terrainFocus": {
-  "center": null,
+  "center": [
+   113.36472,
+   33.54724
+  ],
   "centerName": "昆阳（今河南叶县）",
-  "radius": 50
+  "radius": 50,
+  "coordTier": 3,
+  "coordSource": "谭其骧《中国历史地图集》释文：昆阳在今河南叶县；点位为文献推定。"
  },
  "duration": 18,
  "victory": {
@@ -58,7 +63,7 @@
    "morale": "steady",
    "intent": "hold",
    "target": null,
-   "srcNote": "城中唯有八九千人，为约数；strength 置 null，文献未载整数。"
+   "srcNote": "城中唯有八九千人，为约数；strength 置 null，文献未载整数；原文未载实数整数。"
   },
   {
    "id": "wangyi",
@@ -83,7 +88,8 @@
    "fatigue": 0,
    "morale": "steady",
    "intent": "advance",
-   "target": null
+   "target": null,
+   "srcNote": "《后汉书·光武帝纪上》原文未载王寻所部单独兵力整数；与王邑同领四十二万余众。"
   }
  ],
  "events": [
@@ -104,7 +110,8 @@
    "action": "setIntent",
    "target": "liuxiu",
    "value": "advance",
-   "reason": "刘秀与李轶等十三骑夜出城南门，赴郾、定陵收兵"
+   "reason": "刘秀与李轶等十三骑夜出城南门，赴郾、定陵收兵",
+   "srcNote": "《后汉书·光武帝纪上》：秀与李轶等十三骑夜出城南门，赴郾、定陵收兵。"
   },
   {
    "trigger": {
@@ -113,7 +120,8 @@
    "action": "setIntent",
    "target": "liuxiu",
    "value": "rush",
-   "reason": "敢死三千从城西水上冲其中坚，寻、邑兵乱，乘锐崩之"
+   "reason": "敢死三千从城西水上冲其中坚，寻、邑兵乱，乘锐崩之",
+   "srcNote": "《后汉书·光武帝纪上》：敢死三千从城西水上冲其中坚，寻、邑兵乱。"
   },
   {
    "trigger": {
@@ -122,29 +130,70 @@
    "action": "moraleChange",
    "target": "wangyi",
    "value": "broken",
-   "reason": "王寻阵死城中亦鼓噪而出，莽军大溃，走者相腾践，赴水死者以万数"
+   "reason": "王寻阵死城中亦鼓噪而出，莽军大溃，走者相腾践，赴水死者以万数",
+   "srcNote": "《后汉书·光武帝纪上》：王寻阵死，城中鼓噪而出，莽军大溃，走者相腾践。"
   }
  ],
  "phases": [
   {
    "phase": "昆阳被围",
    "note": "王邑、王寻发精兵四十二万余围昆阳，云车地道攻城",
-   "source": "《后汉书·光武帝纪上》"
+   "source": "《后汉书·光武帝纪上》",
+   "start": 0,
+   "end": 4,
+   "states": [
+    {
+     "side": "gengshi",
+     "morale": "high",
+     "fatigue": 0
+    },
+    {
+     "side": "xinmang",
+     "morale": "steady",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
    "phase": "十三骑求援",
    "note": "刘秀等十三骑夜出南门，赴郾、定陵悉发营兵",
-   "source": "《后汉书·光武帝纪上》"
+   "source": "《后汉书·光武帝纪上》",
+   "start": 4,
+   "end": 9,
+   "states": [
+    {
+     "side": "gengshi",
+     "morale": "steady",
+     "fatigue": 1
+    },
+    {
+     "side": "xinmang",
+     "morale": "steady",
+     "fatigue": 1
+    }
+   ],
+   "action": "hold"
   },
   {
-   "phase": "敢死冲中坚",
-   "note": "敢死三千从城西水上冲其中坚，王寻阵死",
-   "source": "《后汉书·光武帝纪上》"
-  },
-  {
-   "phase": "里外夹击大溃",
-   "note": "城中鼓噪而出，莽军大溃，走者相腾践，赴水死者以万数",
-   "source": "《后汉书·光武帝纪上》"
+   "phase": "反击夹击大溃",
+   "note": "敢死三千从城西水上冲其中坚、王寻阵死；城中鼓噪而出，莽军大溃、走者相腾践赴水死者以万数",
+   "source": "《后汉书·光武帝纪上》",
+   "start": 9,
+   "end": 18,
+   "states": [
+    {
+     "side": "gengshi",
+     "morale": "high",
+     "fatigue": 2
+    },
+    {
+     "side": "xinmang",
+     "morale": "broken",
+     "fatigue": 2
+    }
+   ],
+   "action": "rout"
   }
  ],
  "terrain": {
@@ -186,7 +235,8 @@
  ],
  "_notes": [
   "莽军四十二万余为《后汉书·光武帝纪上》明载；城中八九千为约数、王寻所部兵力未载，strength 置 null，文献未载。",
-  "战场中心地名未命中 place_entity 与 modern 表，center 置 null；各军 initialPos 一并置 null，待 D3 地名层补坐标。",
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「叶县」（county/ADM3，平顶山市·河南省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。",
   "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
- ]
+ ],
+ "dir": "cn"
 }

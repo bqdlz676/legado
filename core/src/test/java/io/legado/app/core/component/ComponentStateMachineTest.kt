@@ -32,7 +32,7 @@ class ComponentStateMachineTest {
     @Test
     fun `legal transitions move to expected state`() {
         // 合法迁移表逐条回读：(起点, 事件, 期望终点)。
-        val cases = listOf(
+        val cases: List<Triple<ComponentState, ComponentEvent, ComponentState>> = listOf(
             Triple(ComponentState.DEFAULT, ComponentEvent.EnterHover, ComponentState.HOVERED),
             Triple(ComponentState.HOVERED, ComponentEvent.ExitHover, ComponentState.DEFAULT),
             Triple(ComponentState.DEFAULT, ComponentEvent.PressDown, ComponentState.PRESSED),

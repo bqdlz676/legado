@@ -58,12 +58,12 @@ class InkBurstParticleSystem(
     fun step(dt: Double, burst: InkBurstSpec? = null): InkBurstStepResult {
         // ① 时间步：0 / 负 / 非有限都无法推进物理，入口即拒；现存粒子一律不动。
         if (!dt.isFinite() || dt <= 0.0) {
-            return InkBurstStepResult.Rejected(InkBurstRejectionReason.TIME_STEP_INVALID)
+            return InkBurstStepResult.Rejected(InkBurstSystemRejectionReason.TIME_STEP_INVALID)
         }
 
         // ② 容量为 0：池子物理上不可存放任何粒子，先于发射参数判定拒入。
         if (config.capacity <= 0) {
-            return InkBurstStepResult.Rejected(InkBurstRejectionReason.CAPACITY_ZERO)
+            return InkBurstStepResult.Rejected(InkBurstSystemRejectionReason.CAPACITY_ZERO)
         }
 
         // ③ 发射参数校验：任一非法整批拒入，避免半批发射留下不可解释的中间态。
@@ -98,7 +98,7 @@ class InkBurstParticleSystem(
     // ─────────────────────────── 发射参数校验 ───────────────────────────
 
     /** 校验一批发射参数；返回 null 表示合法，否则返回对应拒入原因。分支逐条独立，不合并兜底。 */
-    private fun validateSpec(spec: InkBurstSpec): InkBurstRejectionReason? {
+    private fun validateSpec(spec: InkBurstSpec): InkBurstSystemRejectionReason? {
         with(spec) {
             // 非有限值会沿速度 / 位置链污染整池，入口即拒。
             if (!originX.isFinite() || !originY.isFinite() ||
@@ -108,35 +108,35 @@ class InkBurstParticleSystem(
                 !lifeMinSeconds.isFinite() || !lifeMaxSeconds.isFinite() ||
                 !sizeMin.isFinite() || !sizeMax.isFinite()
             ) {
-                return InkBurstRejectionReason.NON_FINITE_INPUT
+                return InkBurstSystemRejectionReason.NON_FINITE_INPUT
             }
             // 负寿命会让粒子出生即到期，语义上不成立。
             if (lifeMinSeconds < 0.0 || lifeMaxSeconds < 0.0) {
-                return InkBurstRejectionReason.NEGATIVE_LIFETIME
+                return InkBurstSystemRejectionReason.NEGATIVE_LIFETIME
             }
             // 尺寸区间下界不得为负，且不得倒挂。
             if (sizeMin < 0.0 || sizeMax < 0.0 || sizeMin > sizeMax) {
-                return InkBurstRejectionReason.INVALID_SIZE_RANGE
+                return InkBurstSystemRejectionReason.INVALID_SIZE_RANGE
             }
             // 速度区间不得为负，且不得倒挂。
             if (speedMin < 0.0 || speedMax < 0.0 || speedMin > speedMax) {
-                return InkBurstRejectionReason.INVALID_SPEED_RANGE
+                return InkBurstSystemRejectionReason.INVALID_SPEED_RANGE
             }
             // 张角 ∈ [0, π]：超过半周扇形在二维爆墨里没有可解释的方向。
             if (spreadRadians < 0.0 || spreadRadians > PI) {
-                return InkBurstRejectionReason.INVALID_SPREAD
+                return InkBurstSystemRejectionReason.INVALID_SPREAD
             }
             // 批次为负是调用方计数错误；0 批次走 Idle 口径，不在此拒。
             if (count < 0) {
-                return InkBurstRejectionReason.INVALID_BATCH_COUNT
+                return InkBurstSystemRejectionReason.INVALID_BATCH_COUNT
             }
             // 超单批上限：一次性灌爆池子既压垮帧预算又让淘汰策略失真，整批拒入。
             if (count > config.maxBatch) {
-                return InkBurstRejectionReason.BATCH_OVERSIZED
+                return InkBurstSystemRejectionReason.BATCH_OVERSIZED
             }
             // 零向量方向无法定出基准角，按显式分支拒入，不静默改成随机朝向。
             if (hypot(directionX, directionY) < ZERO_VECTOR_EPS) {
-                return InkBurstRejectionReason.ZERO_DIRECTION
+                return InkBurstSystemRejectionReason.ZERO_DIRECTION
             }
         }
         return null
@@ -390,14 +390,14 @@ sealed class InkBurstStepResult {
     ) : InkBurstStepResult()
 
     /** 入口拒入：输入非法，池内现状未被改动；reason 说明拒入原因。 */
-    data class Rejected(val reason: InkBurstRejectionReason) : InkBurstStepResult()
+    data class Rejected(val reason: InkBurstSystemRejectionReason) : InkBurstStepResult()
 
     /** 空池且本帧无有效发射：显式空态，不产出空快照兜底。 */
     object Idle : InkBurstStepResult()
 }
 
 /** 拒入原因枚举（纯 JVM，无平台类型）；每条对应一条独立校验分支。 */
-enum class InkBurstRejectionReason {
+enum class InkBurstSystemRejectionReason {
     /** 时间步为 0、负值或 NaN / ±Infinity。 */
     TIME_STEP_INVALID,
 

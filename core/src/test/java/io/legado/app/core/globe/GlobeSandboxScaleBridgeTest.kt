@@ -292,7 +292,7 @@ class GlobeSandboxScaleBridgeTest {
         assertTrue(r is ScaleBridgeResult.OutOfRange)
         val oob = r as ScaleBridgeResult.OutOfRange
         assertEquals(OutOfRangeReason.LNG_OUT_OF_RANGE, oob.reason)
-        assertEquals(40.0, oob.wrappedLng!!.toDouble(), 1e-9)
+        assertEquals(40.0, oob.wrappedLng!!, 1e-9)
     }
 
     @Test

@@ -47,7 +47,7 @@ object BrushWritingTimeline {
      */
     data class BrushStrokeInput(
         val pointCount: Int,
-        val profile: InkStrokeSnapshot?,
+        val profile: InkStrokeProfileSnapshot?,
         val startSeconds: Double,
         val endSeconds: Double,
     )
@@ -56,7 +56,7 @@ object BrushWritingTimeline {
     data class ScheduledStroke(
         val index: Int,
         val pointCount: Int,
-        val profile: InkStrokeSnapshot?,
+        val profile: InkStrokeProfileSnapshot?,
         val startSeconds: Double,
         val endSeconds: Double,
         val pauseAfterSeconds: Double,

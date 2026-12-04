@@ -420,17 +420,17 @@ object ReadingProgressArbiter {
     private fun keepChar(ch: Char): Boolean {
         if (ch.isWhitespace()) return false
         if (ch in PUNCTUATION_CHARS) return false
-        when (Character.getType(ch)) {
-            Character.CONNECTOR_PUNCTUATION.toInt(),
-            Character.DASH_PUNCTUATION.toInt(),
-            Character.START_PUNCTUATION.toInt(),
-            Character.END_PUNCTUATION.toInt(),
-            Character.INITIAL_QUOTE_PUNCTUATION.toInt(),
-            Character.FINAL_QUOTE_PUNCTUATION.toInt(),
-            Character.OTHER_PUNCTUATION.toInt(),
+        when (ch.category) {
+            CharCategory.CONNECTOR_PUNCTUATION,
+            CharCategory.DASH_PUNCTUATION,
+            CharCategory.START_PUNCTUATION,
+            CharCategory.END_PUNCTUATION,
+            CharCategory.INITIAL_QUOTE_PUNCTUATION,
+            CharCategory.FINAL_QUOTE_PUNCTUATION,
+            CharCategory.OTHER_PUNCTUATION,
             -> return false
+            else -> return true
         }
-        return true
     }
 
     /** 成对包裹段整体剔除；嵌套按深度匹配，未闭合开符后的内容保留不猜闭符。 */

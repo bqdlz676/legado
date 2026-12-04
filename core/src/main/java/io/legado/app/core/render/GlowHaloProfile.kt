@@ -523,7 +523,7 @@ object GlowHaloProfile : GlowHaloProfileContract {
         sourceRadius: Double,
         baseColor: Long,
         intensity: Double,
-        tier: GlowDistanceTier?,
+        tier: GlowHaloProfileContract.GlowDistanceTier?,
         maxLayers: Int,
         brightnessThreshold: Double,
     ): GlowHaloProfileContract.GlowHaloOutcome =

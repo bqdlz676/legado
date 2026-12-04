@@ -7,18 +7,18 @@
   {
    "path": "app/src/main/assets/topics/relativity/satellites.json",
    "rows": 6,
-   "bytes": 3812,
-   "sha256": "0336f516620a211f98d25e2b8d1007a05f2f19d99e17f744b1171d2865155cbb"
+   "bytes": 4857,
+   "sha256": "1184abfcf056e097a8d1a644cf462b714d03a72f3f4d7b326ad72789936ac186"
   },
   {
    "path": "app/src/main/assets/topics/relativity/derivation.json",
    "rows": 4,
-   "bytes": 1877,
-   "sha256": "1e87dd76b448b82011b647ea4fa6682900c970ab3a7c2a860b959b07c0935691"
+   "bytes": 3581,
+   "sha256": "ef57da5920439cb9797f02faa41eb39c3d55778a67dbe9d2d83c05d5615c492c"
   },
   {
    "path": "app/src/main/assets/topics/relativity/globe_anchor.json",
-   "rows": 0,
+   "rows": 6,
    "bytes": 1981,
    "sha256": "90471303f8b618d2d8de00a75e560ea2dec1528a43191308f05a47a83615afac"
   },
@@ -30,21 +30,33 @@
   },
   {
    "path": "app/src/main/assets/topics/relativity/observer_runtime.json",
-   "rows": 0,
-   "bytes": 1470,
-   "sha256": "4dc43c971f7fd2c0b91799a91a6197a231c0c8d06b4df8fbf2a54c31c8794067"
+   "rows": 14,
+   "bytes": 4917,
+   "sha256": "bb5f16920580f62df968c3fe74a038d35d7d25f042bfdd39a3af6c1bb3ea3491"
   },
   {
    "path": "app/src/main/assets/topics/relativity/lab.json",
    "rows": 96,
-   "bytes": 16097,
-   "sha256": "e6e408b3ec2e623e55c23433af75dd7b654a7fc4ec759d6c00afbd3672285704"
+   "bytes": 18960,
+   "sha256": "63d46f4b91446c519da0887e76c24918d7d3d60013acb4c81fa2e48de212cdde"
+  },
+  {
+   "path": "app/src/main/assets/topics/relativity/slider_curve.json",
+   "rows": 96,
+   "bytes": 17394,
+   "sha256": "49fcd4c1865a114f03d6827081cdbeb66c4c17d3f99c66a07d85077c39c66681"
+  },
+  {
+   "path": "app/src/main/assets/topics/relativity/pass_geometry.json",
+   "rows": 3,
+   "bytes": 2112,
+   "sha256": "4d037112926da038e7933857dd32bb6ed0966b01fec0741bfe85583f53e957c1"
   },
   {
    "path": "app/src/main/assets/topics/relativity/sources.md",
    "rows": 0,
-   "bytes": 1892,
-   "sha256": "989e481566f73f247b125905657115d863afd1dd4884c4cf060d90b309bbdbee"
+   "bytes": 4634,
+   "sha256": "81f0ab465c154d8fe9410ef0ca68b08192848c78426ca087dea9680bf9878964"
   }
  ],
  "counts": {
@@ -52,6 +64,8 @@
   "stages": 4,
   "groundTracks": 6,
   "labPoints": 96,
+  "sliderPoints": 96,
+  "passSamples": 3,
   "selfTestStations": 3
  }
 }

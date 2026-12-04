@@ -4,9 +4,14 @@
  "era": "1619",
  "context": "明经略杨镐督师，分杜松、马林、刘綎、李如柏四路出边，合击赫图阿拉。努尔哈赤「任他几路来，我只一路去」，先破西路杜松于萨尔浒，回军摧北、东二路，南路李如柏溃还。",
  "terrainFocus": {
-  "center": null,
+  "center": [
+   123.90639,
+   41.8825
+  ],
   "centerName": "萨尔浒（今辽宁抚顺东浑河南岸）",
-  "radius": 60
+  "radius": 60,
+  "coordTier": 3,
+  "coordSource": "谭其骧《中国历史地图集》释文：萨尔浒在今辽宁抚顺东浑河南岸；四路出师方位据《明史·杨镐传》战地方位推定，coordTier=3。"
  },
  "duration": 16,
  "victory": {
@@ -45,7 +50,7 @@
    "morale": "high",
    "intent": "advance",
    "target": null,
-   "srcNote": "后金兵力诸说不一：八旗约六万，《三朝辽事实录》称近十万；实数无明载整数，strength 置 null。"
+   "srcNote": "后金兵力诸说不一：八旗约六万，《三朝辽事实录》称近十万；实数无明载整数，strength 置 null；原文未载实数整数。"
   },
   {
    "id": "dusu",
@@ -58,7 +63,7 @@
    "morale": "steady",
    "intent": "advance",
    "target": null,
-   "srcNote": "西路杜松部三万余人见诸清修实录与战后记述；明方实数诸说不一，strength 置 null，文献未载整数。"
+   "srcNote": "西路杜松部三万余人见诸清修实录与战后记述；明方实数诸说不一，strength 置 null，文献未载整数；原文未载实数整数。"
   },
   {
    "id": "malin",
@@ -70,7 +75,8 @@
    "fatigue": 1,
    "morale": "steady",
    "intent": "advance",
-   "target": null
+   "target": null,
+   "srcNote": "《明史·杨镐传》《清太祖武皇帝实录》原文未载马林北路军兵力整数。"
   },
   {
    "id": "liuting",
@@ -82,7 +88,8 @@
    "fatigue": 1,
    "morale": "steady",
    "intent": "advance",
-   "target": null
+   "target": null,
+   "srcNote": "《明史·杨镐传》原文未载刘綎东路军兵力整数。"
   },
   {
    "id": "lirubai",
@@ -94,7 +101,8 @@
    "fatigue": 0,
    "morale": "wavering",
    "intent": "hold",
-   "target": null
+   "target": null,
+   "srcNote": "《明史·杨镐传》原文未载李如柏南路军兵力整数。"
   }
  ],
  "events": [
@@ -114,7 +122,8 @@
    },
    "action": "surrender",
    "target": "dusu",
-   "reason": "萨尔浒击破西路，杜松战死，西路军歼"
+   "reason": "萨尔浒击破西路，杜松战死，西路军歼",
+   "srcNote": "《清太祖武皇帝实录》卷三：破西路杜松于萨尔浒，杜松战死。"
   },
   {
    "trigger": {
@@ -123,7 +132,8 @@
    "action": "moraleChange",
    "target": "malin",
    "value": "broken",
-   "reason": "回军破北路马林于尚间崖，马林遁走"
+   "reason": "回军破北路马林于尚间崖，马林遁走",
+   "srcNote": "《明史·神宗本纪》：回军破马林于尚间崖，马林遁走。"
   },
   {
    "trigger": {
@@ -132,29 +142,70 @@
    "action": "moraleChange",
    "target": "liuting",
    "value": "broken",
-   "reason": "再破东路刘綎于阿布达里冈，刘綎战死；南路李如柏闻溃撤还"
+   "reason": "再破东路刘綎于阿布达里冈，刘綎战死；南路李如柏闻溃撤还",
+   "srcNote": "《明史·杨镐传》：再破刘綎于阿布达里冈，刘綎战死；李如柏闻溃撤还。"
   }
  ],
  "phases": [
   {
    "phase": "明师四路出师",
    "note": "杨镐督师，杜松西路、马林北路、刘綎东路、李如柏南路，期会攻赫图阿拉",
-   "source": "《明史·杨镐传》"
+   "source": "《明史·杨镐传》",
+   "start": 0,
+   "end": 4,
+   "states": [
+    {
+     "side": "jin",
+     "morale": "high",
+     "fatigue": 0
+    },
+    {
+     "side": "ming",
+     "morale": "steady",
+     "fatigue": 0
+    }
+   ],
+   "action": "advance"
   },
   {
-   "phase": "先破西路",
-   "note": "努尔哈赤集中八旗破杜松于萨尔浒，杜松战死",
-   "source": "《清太祖武皇帝实录》卷三"
-  },
-  {
-   "phase": "再摧北东",
-   "note": "回军破马林于尚间崖，再设伏破刘綎于阿布达里冈",
-   "source": "《明史·神宗本纪》"
+   "phase": "逐路击破",
+   "note": "努尔哈赤集中八旗破杜松于萨尔浒、杜松战死；回军破马林于尚间崖，再设伏破刘綎于阿布达里冈",
+   "source": "《清太祖武皇帝实录》卷三；《明史·神宗本纪》",
+   "start": 4,
+   "end": 12,
+   "states": [
+    {
+     "side": "jin",
+     "morale": "steady",
+     "fatigue": 2
+    },
+    {
+     "side": "ming",
+     "morale": "steady",
+     "fatigue": 2
+    }
+   ],
+   "action": "flank"
   },
   {
    "phase": "南路溃还",
    "note": "李如柏南路闻北东二路溃，引军撤还；是役后金五天破三路",
-   "source": "《明史·杨镐传》"
+   "source": "《明史·杨镐传》",
+   "start": 12,
+   "end": 16,
+   "states": [
+    {
+     "side": "jin",
+     "morale": "high",
+     "fatigue": 2
+    },
+    {
+     "side": "ming",
+     "morale": "broken",
+     "fatigue": 2
+    }
+   ],
+   "action": "annihilate"
   }
  ],
  "terrain": {
@@ -208,7 +259,8 @@
  ],
  "_notes": [
   "明军实数《明神宗实录》杨镐奏仅七万余、《三朝辽事实录》八万八千余，清修实录作二十万号四十七万；后金八旗约六万、一说近十万；双方实数均无明载整数，strength 全部置 null，文献未载。",
-  "战场中心地名未命中 place_entity 与 modern 表，center 置 null；各军 initialPos 一并置 null，待 D3 地名层补坐标。",
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「抚顺县」（county/ADM3，抚顺市·辽宁省）今地点位概位；place_entity.txt 正名/别名与 place.txt 今地列未命中该古地名，nga-gns 快照未命中；本点属推定值、非古遗址实测，confidence 不升档，不参与古地名默认命中。 快照另有章党镇（124.0744,41.9075）、上马乡（124.1501,41.7814）浑河沿岸候选，无萨尔浒遗址定点行。",
   "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
- ]
+ ],
+ "dir": "cn"
 }

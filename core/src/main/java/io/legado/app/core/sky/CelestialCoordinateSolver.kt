@@ -27,7 +27,7 @@ import kotlin.math.tan
  *   `docs/写码-sky-天球地平换算-20261202.md`。
  * - 既有接缝：`TwentyEightMansions.kt:16` 明写「不接赤经赤纬、不接恒星时、不做天球地平换算」；
  *   `ConstellationLinePlanner.kt:143` 起只做连线规划、投影矩阵不在本件；本件补齐天球链路真空，
- *   与 `core/globe/` 目录下的地球球面罗盘 / 晕渲光源方位角不同域，互不读写。
+ *   与 `core/globe/\*` 的地球球面罗盘 / 晕渲光源方位角不同域，互不读写。
  *
  * ## 职责边界与近似口径
  *

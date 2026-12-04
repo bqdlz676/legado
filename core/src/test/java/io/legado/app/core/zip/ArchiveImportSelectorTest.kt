@@ -110,7 +110,7 @@ class ArchiveImportSelectorTest {
     }
 
     @Test
-    fun `含双点穿越段被拦截`() {
+    fun `含父级穿越段被拦截`() {
         // 红点：`..` 段未被识别，unsafe 为空或原因断言会红。
         val result = ArchiveImportSelector.select(listOf(entry("foo/../bar/book.txt")))
         val unsafe = (result as ContainsUnsafe).unsafe

@@ -119,19 +119,19 @@ class MetalSheenProfileTest {
         // 三种材质预设：铜绿 / 铁锈 / 鎏金基调分表，镜面峰值鎏金 > 铜绿 > 铁锈，基色增益不得相同。
         val gold = requireSheened(
             resolve(metal = MetalSheenProfileContract.MetalKind.GILDED_GOLD),
-        ).gloss
+        )
         val verdigris = requireSheened(
             resolve(metal = MetalSheenProfileContract.MetalKind.VERDIGRIS),
-        ).gloss
+        )
         val rust = requireSheened(
             resolve(metal = MetalSheenProfileContract.MetalKind.IRON_RUST),
-        ).gloss
-        assertTrue("鎏金镜面峰值应高于铜绿：${gold.basePeak} > ${verdigris.basePeak}",
-            gold.basePeak > verdigris.basePeak)
-        assertTrue("铜绿镜面峰值应高于铁锈：${verdigris.basePeak} > ${rust.basePeak}",
-            verdigris.basePeak > rust.basePeak)
+        )
+        assertTrue("鎏金镜面峰值应高于铜绿：${gold.gloss.basePeak} > ${verdigris.gloss.basePeak}",
+            gold.gloss.basePeak > verdigris.gloss.basePeak)
+        assertTrue("铜绿镜面峰值应高于铁锈：${verdigris.gloss.basePeak} > ${rust.gloss.basePeak}",
+            verdigris.gloss.basePeak > rust.gloss.basePeak)
         assertTrue("三档基色增益不得共用一套",
-            gold.tint != verdigris.tint && verdigris.tint != rust.tint && gold.tint != rust.tint)
+            gold.sample.tint != verdigris.sample.tint && verdigris.sample.tint != rust.sample.tint && gold.sample.tint != rust.sample.tint)
     }
 
     @Test

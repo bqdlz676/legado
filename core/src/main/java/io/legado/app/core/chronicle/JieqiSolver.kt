@@ -406,7 +406,7 @@ object JieqiSolver : JieqiSolverContract {
         utcMillis: Long,
         zoneOffsetMinutes: Int,
         followLocalDay: Boolean,
-        snap: SnapRequest,
+        snap: JieqiSolverContract.SnapRequest,
     ): JieqiSolverContract.JieqiOutcome =
         JieqiSolverContract.Contract.solve(utcMillis, zoneOffsetMinutes, followLocalDay, snap)
 }

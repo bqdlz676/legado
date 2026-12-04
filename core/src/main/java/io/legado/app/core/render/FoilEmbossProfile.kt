@@ -475,12 +475,12 @@ object FoilEmbossProfile : FoilEmbossProfileContract {
 
     /** 求解门面：委托 [FoilEmbossProfileContract.Contract.profile]，纯函数无附加状态。 */
     fun profile(
-        light: LightDirection,
+        light: FoilEmbossProfileContract.LightDirection,
         viewTiltRad: Double,
         roughness: Double,
         tintCoefficient: Double,
-        base: BaseMaterial?,
-        relief: ReliefForm?,
+        base: FoilEmbossProfileContract.BaseMaterial?,
+        relief: FoilEmbossProfileContract.ReliefForm?,
         sampleCount: Int,
     ): FoilEmbossProfileContract.FoilEmbossOutcome =
         FoilEmbossProfileContract.Contract.profile(

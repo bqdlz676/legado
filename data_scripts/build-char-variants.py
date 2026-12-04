@@ -9,7 +9,7 @@
           unihan:kSemanticVariant / opencc:STCharacters / opencc:TSCharacters
 
 数据源（均为公版/宽松许可，可随仓库分发）：
-  - Unihan_Variants.txt（Unicode License，快照于 _cache/unihan-20261202/，
+  - Unihan_Variants.txt（Unicode License，快照于 _cache/unihan-<日期>/，
     原件在 sources/Unihan.zip）：kSimplifiedVariant / kTraditionalVariant /
     kSemanticVariant，权威繁简与异体映射。
   - assets/st.txt、ts.txt（OpenCC，Apache-2.0）：仅取字表做交叉核对，
@@ -27,15 +27,27 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 import zipfile
+from pathlib import Path
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE_DIR = os.path.join(REPO_ROOT, "data_scripts", "_cache")
-SNAP_DIR = os.path.join(CACHE_DIR, "unihan-20261202")
-SNAP_FILE = os.path.join(SNAP_DIR, "Unihan_Variants.txt")
+UNIHAN_PREFIX = "unihan"
 ZIP_FILE = os.path.join(REPO_ROOT, "data_scripts", "sources", "Unihan.zip")
 OUT_TSV = os.path.join(CACHE_DIR, "char-variants.tsv")
 ASSETS = os.path.join(REPO_ROOT, "app", "src", "main", "assets")
+
+
+def _find_snapshot(prefix: str) -> Path | None:
+    """glob ``_cache/<prefix>-*`` 取字典序最新快照目录（后缀即落库日期）。
+
+    无目录返回 None，兜底口径由调用方裁定；反例：glob 命中的非目录条目一律剔除。
+    """
+    cands = sorted(
+        p for p in Path(CACHE_DIR).glob(f"{prefix}-*") if p.is_dir()
+    )
+    return cands[-1] if cands else None
 
 # Unihan 属性 → 关系标签 / 来源串。
 UNIHAN_REL = {
@@ -57,16 +69,24 @@ def _codepoint(token: str) -> str | None:
 
 
 def parse_unihan() -> list[tuple[str, str, str, str]]:
-    """解析 Unihan_Variants.txt；优先快照，缺失时回退 zip 原件。"""
+    """解析 Unihan_Variants.txt；优先最新快照，缺件回退 zip 原件。
+
+    快照目录在函数内懒解析（导入期不 glob）；快照与 zip 双缺时退出码 2，
+    不返回空表兜底。
+    """
     rows: list[tuple[str, str, str, str]] = []
+    snap = _find_snapshot(UNIHAN_PREFIX)
+    snap_file = str(snap / "Unihan_Variants.txt") if snap else ""
     text = ""
-    if os.path.exists(SNAP_FILE):
-        text = open(SNAP_FILE, encoding="utf-8").read()
+    if snap_file and os.path.exists(snap_file):
+        text = open(snap_file, encoding="utf-8").read()
     elif os.path.exists(ZIP_FILE):
         with zipfile.ZipFile(ZIP_FILE) as zf:
             text = zf.read("Unihan_Variants.txt").decode("utf-8")
     else:
-        return rows
+        print("CHAR-VARIANTS: FAIL unihan-* 快照与 sources/Unihan.zip 双缺；"
+              "请先回源落快照或放回 zip 原件，禁止空快照兜底", file=sys.stderr)
+        sys.exit(2)
 
     for line in text.splitlines():
         if not line or line.startswith("#"):
