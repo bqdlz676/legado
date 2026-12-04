@@ -6,6 +6,7 @@ import io.legado.app.core.badge.BadgeResult
 import io.legado.app.core.badge.BadgeType
 import io.legado.app.core.badge.BookStateBadge
 import io.legado.app.core.badge.BookStateSnapshot
+import io.legado.app.core.health.LibraryHealthScan
 import io.legado.app.core.health.LibraryHealthScan.BookChapter
 import io.legado.app.core.health.LibraryHealthScan.HealthReport
 import io.legado.app.core.health.LibraryHealthScan.Issue

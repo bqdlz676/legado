@@ -1,6 +1,6 @@
 package io.legado.app.core.compute
 
-import kotlin.math.minOf
+import kotlin.math.min
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -244,7 +244,7 @@ class PageTrimBleedTest {
         assertTrue(result is TrimBleedResult.Clamped)
         val clamped = result as TrimBleedResult.Clamped
         assertTrue(clamped.reason.contains("出血边"))
-        val cap = minOf(100f, 140f) * PageTrimBleed.MAX_BLEED_RATIO
+        val cap = min(100f, 140f) * PageTrimBleed.MAX_BLEED_RATIO
         assertEquals(cap, clamped.boxes.trimBox.x, PageTrimBleed.SQUEEZE_EPSILON)
     }
 
