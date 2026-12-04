@@ -303,7 +303,11 @@ object CoverPlaceholderPlanner {
     private fun isIgnorable(cp: Int): Boolean {
         val type = Character.getType(cp)
         if (type == Character.SPACE_SEPARATOR.toInt() || type == Character.LINE_SEPARATOR.toInt() ||
-            type == Character.PARAGRAPH_SEPARATOR.toInt() || type == Character.PUNCTUATION_MARK.toInt() ||
+            type == Character.PARAGRAPH_SEPARATOR.toInt() ||
+            type == Character.DASH_PUNCTUATION.toInt() || type == Character.START_PUNCTUATION.toInt() ||
+            type == Character.END_PUNCTUATION.toInt() || type == Character.CONNECTOR_PUNCTUATION.toInt() ||
+            type == Character.OTHER_PUNCTUATION.toInt() ||
+            type == Character.INITIAL_QUOTE_PUNCTUATION.toInt() || type == Character.FINAL_QUOTE_PUNCTUATION.toInt() ||
             type == Character.FORMAT.toInt() || type == Character.CONTROL.toInt()
         ) return true
         return isEmoji(cp)

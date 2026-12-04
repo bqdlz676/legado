@@ -251,7 +251,7 @@ object SearchRankFusion {
         val repeated = hits.map { it.id }
             .groupingBy { it }
             .eachCount()
-            .firstOrNull { entry -> entry.value > 1 }
+            .entries.firstOrNull { entry -> entry.value > 1 }
             ?.key
         if (repeated != null) {
             return FusionResult.InsufficientData(
