@@ -167,6 +167,11 @@ AUX_REGISTRY = [
      "note": "收敛轮完成域标记状态 JSON；无 TSV 行（rows=0）。"},
     {"path": "_evidence/", "role": "evidence-dir",
      "note": "重试探测片段证据目录聚合；逐件证据不进包，目录合计登记，sha256 记 null。"},
+    # 为什么单列：该清单只登记早期已丢回扫锚点的 allusion id（只判定不恢复），
+    # 不是待办条目；进 domains 会让未解总数虚高、被孤儿域闸误判。适用条件：
+    # 仅当清单实盘存在时由 _refresh_aux_block 按实盘补算 rows/bytes/sha256。
+    {"path": "_allusion_lost_tail_ids.tsv", "role": "allusion-lost-note-tail",
+     "note": "allusion 重合行中早期轮次已丢「回扫候选：」锚点尾巴的 id 清单；只判定不恢复，非待办域台账。"},
 ]
 
 
@@ -763,6 +768,19 @@ def _refresh_index_flat_entries() -> None:
         if not os.path.exists(flat):
             continue
         # 扁平域元数据按实盘重算（rows/bytes/sha256）；不改动分片域条目。
+        domains[dom] = {
+            "form": "flat",
+            "rows": _count_tsv_rows(flat),
+            "bytes": os.path.getsize(flat),
+            "sha256": _sha256_file(flat),
+            "shards": None,
+        }
+    # 动态补扫：cpc 等预留/后接域不在 DOMAINS 常量里，只按常量刷新会漏算其实盘
+    # 指标（2026-12-04 实测 cpc bytes/sha256 登记陈旧即此因）。分片域条目不降级、
+    # 不覆写；实盘缺盘的既有条目保持原样，不在此造空登记。
+    for dom, flat in discover_registry_files():
+        if domains.get(dom, {}).get("form") == "sharded":
+            continue
         domains[dom] = {
             "form": "flat",
             "rows": _count_tsv_rows(flat),
