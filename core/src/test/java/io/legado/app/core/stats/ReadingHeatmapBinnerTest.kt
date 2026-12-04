@@ -85,7 +85,8 @@ class ReadingHeatmapBinnerTest {
         val binned = asBinned(bin(listOf(entry("2026-03-04", 1200)), "2026-03-04", "2026-03-04"))
         assertEquals(1, binned.cells.size)
         val cell = binned.cells.first()
-        assertEquals(0, cell.row)
+        // 2026-03-04 为周三；MONDAY 锚点行序周一=0…周日=6，周三落第 2 行（枚举 KDoc 明文）。
+        assertEquals(2, cell.row)
         assertEquals(0, cell.col)
         assertEquals(1200L, cell.seconds)
         assertEquals(1200L, binned.totalSeconds)
@@ -182,7 +183,8 @@ class ReadingHeatmapBinnerTest {
             "2026-03-08", "2026-03-09", anchor = WeekAnchor.SUNDAY,
         ))
         assertEquals(0, binned.cellOn("2026-03-08").row)
-        assertEquals(6, binned.cellOn("2026-03-09").row)
+        // SUNDAY 锚点行序周日=0…周六=6，周一落第 1 行（枚举 KDoc 明文）。
+        assertEquals(1, binned.cellOn("2026-03-09").row)
         assertEquals(0, binned.cellOn("2026-03-09").col)
     }
 
