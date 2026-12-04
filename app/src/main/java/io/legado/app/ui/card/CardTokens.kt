@@ -101,6 +101,23 @@ object CardTokens {
     /** 颗粒随机种子：固定种子保证跨组合、跨帧稳定，不随滚动重新掷点闪烁；适用：noise 叠层。 */
     const val noiseSeed: Long = 4102517L
 
+    // ─────────────────────────── 磨砂玻璃材质（W-372 统一收口） ───────────────────────────
+
+    /** 毛玻璃模糊半径 8dp：九张已接卡统一口径；API31+ RenderEffect 高斯半径，低版本不挂模糊。 */
+    val glassBlurRadiusDp: Dp = 8.dp
+
+    /** 现代档（API31+ 非低端）半透明纸白 0.80：底层隐约透出，不压死纸感。 */
+    const val glassSurfaceAlphaModern: Float = 0.80f
+
+    /** 旧版档（API26-30）半透明纸白 0.88：无模糊能力，抬高清透度保正文对比。 */
+    const val glassSurfaceAlphaLegacy: Float = 0.88f
+
+    /** 低端档近纯色纸白 0.94：不挂模糊 / 噪点叠层，保帧预算，文字仍可读。 */
+    const val glassSurfaceAlphaLowSpec: Float = 0.94f
+
+    /** 玻璃描边 1dp：带边框变体在调用方显式开启；色值复用暖金，不在此另造色值。 */
+    val glassBorderWidth: Dp = 1.dp
+
     // ─────────────────────────── 骨架屏（Loading 态） ───────────────────────────
 
     /** 骨架灰块底色：云灰 15% 透在纸白上；适用：Loading 态同尺寸占位块，不铺实灰破坏纸感。 */

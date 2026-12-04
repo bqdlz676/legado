@@ -1,6 +1,5 @@
 package io.legado.app.ui.card
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -122,12 +120,7 @@ fun TopicCard(
             .cardPressGesture(pressed, onClick),
     ) {
         Box(Modifier.fillMaxSize()) {
-            // 毛玻璃底层：纸白 70% 半透明 + 模糊降级判断（见下方 helper）。
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .topicGlassBackdrop(shape),
-            )
+            // 毛玻璃材质已收口到 CardBase.cardGlass；本卡不再自写半透明底 / blur。
 
             Row(
                 modifier = Modifier
@@ -230,30 +223,6 @@ private fun GoldDotRow(allusionCount: Int) {
             )
         }
     }
-}
-
-/**
- * 专题横条卡毛玻璃底层：纸白 70% 半透明 + blur 降级判断。
- *
- * 模糊实现：API 31（S）及以上走 [Modifier.blur] RenderEffect 高斯模糊；API 31 以下无
- * RenderEffect，降级为纯半透明纸白底，不伪造模糊采样（与战役横卡 / InkHalfSheet 同一口径）。
- * 注意：Compose 的 blur 模糊的是图层自身内容，窗口级 backdrop 采样由窗口层统一 mediate，
- * 此处半透明纸白 0.7f 先承担「透出底层」的视觉职责。
- */
-private fun Modifier.topicGlassBackdrop(shape: Shape): Modifier {
-    val supportsRenderEffect = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    return this
-        // 纸白 70%：规格「纸白 70%」；0.7f 透明度让底层内容隐约透出，避免实心白块压过纸感。
-        .background(CardTokens.cardPaper.copy(alpha = 0.7f), shape)
-        .then(
-            if (supportsRenderEffect) {
-                // 8dp 模糊半径：规格未给本卡半径，沿用战役横卡 backdrop-blur 8px 口径兜底；适用：API31+ 柔化底层。
-                Modifier.blur(8.dp)
-            } else {
-                // 低版本降级：仅保留半透明纸白；适用：API < 31 机型，不崩、不伪造模糊。
-                Modifier
-            },
-        )
 }
 
 /**

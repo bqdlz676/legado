@@ -1,6 +1,5 @@
 package io.legado.app.ui.card
 
-import android.os.Build
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +23,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
@@ -163,13 +161,7 @@ fun BattleCard(
             .cardPressGesture(pressed, onClick),
     ) {
         Box(Modifier.fillMaxSize()) {
-            // 毛玻璃底层：纸白 80% 半透明 + 8dp 模糊；低版本降级为纯半透明纸白（见下方注释）。
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .battleGlassBackdrop(shape)
-            )
-            // 边框独立叠在模糊层之上：避免模糊把暖金 1px 边线柔化虚掉。
+            // 边框独立叠在玻璃层之上：避免模糊把暖金 1px 边线柔化虚掉；毛玻璃材质已收口到 CardBase.cardGlass。
             Box(
                 Modifier
                     .fillMaxSize()
@@ -279,27 +271,3 @@ fun BattleCard(
 
 /** 规格横卡固定高 96dp：协商器封闭异常态（超限 / 宽非法 / 未知类型 / 缺标题）的回退高；适用：发现页战役精选横卡。 */
 private const val SPEC_FIXED_HEIGHT_DP: Float = 96f
-
-/**
- * 战役横卡毛玻璃底层：纸白 80% + backdrop-blur 8dp。
- *
- * 模糊实现：API 31（S）及以上走 [Modifier.blur] RenderEffect 高斯模糊，半径 8.dp 对应规格 8px；
- * API 31 以下无 RenderEffect，降级为半透明纸白底，不伪造模糊采样（与 InkHalfSheet 同一口径）。
- * 注意：Compose 的 blur 模糊的是图层自身内容，真正的窗口级 backdrop 采样由窗口层统一 mediate，
- * 此处半透明纸白 0.8f 先承担「透出底层」的视觉职责。
- */
-private fun Modifier.battleGlassBackdrop(shape: Shape): Modifier {
-    val supportsRenderEffect = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    return this
-        // 纸白 80%：规格「纸白 80%」；0.8f 透明度让底层内容隐约透出，避免实心白块压过纸感。
-        .background(CardTokens.cardPaper.copy(alpha = 0.8f), shape)
-        .then(
-            if (supportsRenderEffect) {
-                // 8.dp 模糊半径：规格 backdrop-blur 8px；适用：API31+ 毛玻璃柔化底层。
-                Modifier.blur(8.dp)
-            } else {
-                // 低版本降级：仅保留半透明纸白；适用：API < 31 机型，不崩、不伪造模糊。
-                Modifier
-            },
-        )
-}

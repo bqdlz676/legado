@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -115,6 +116,8 @@ fun SettingRowCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                // 统一磨砂玻璃材质：与基座九卡同一 cardGlass 入口（分级半透明 + 可选描边）。
+                .cardGlass(shape = RoundedCornerShape(CardTokens.cardRadius))
                 // 行高取协商落定高；协商异常态回退规格固定高 48dp（见上方 cardHeightDp 分支）。
                 .height(cardHeightDp.dp)
                 // 按压缩放 / 压淡 × 入场浮入：变换只落 graphicsLayer，不重组行内文案。

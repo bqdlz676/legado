@@ -166,8 +166,14 @@ fun CardBase(
             )
             // 悬浮抬升：Y 轴负方向上移 2dp；非 Hover 态 lift 回弹到 0。
             .offset(y = -lift.dp)
-            // 底面：四态纸白，Loading 态换骨架灰；shape 保证底色不越圆角。
-            .background(target.background, shape)
+            // 底面：非骨架态走统一磨砂玻璃（分级半透明 + 可选描边，见 CardGlass）；Loading 态仍铺骨架灰块。
+            .then(
+                if (state == CardState.Loading) {
+                    Modifier.background(target.background, shape)
+                } else {
+                    Modifier.cardGlass(shape = shape)
+                },
+            )
             // 材质层：非骨架态叠 2px 宣纸噪点；骨架态换斜光带，二者互斥不叠加。
             .then(
                 if (state == CardState.Loading) {
