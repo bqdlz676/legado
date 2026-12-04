@@ -143,9 +143,10 @@ fun BookCard(
         else -> CardState.Default
     }
 
-    // 按压 / 入场 spring：复用本卡既有 pressed 态，不另挂第二套手势；节奏沿用基座 token 弹簧。
-    val pressScale = cardPressScale(pressed)
-    val pressAlpha = cardPressAlpha(pressed)
+    // 按压 / 入场 spring：缩放 / 压淡与阴影同取 cardState（Pressed 为唯一派生结果），不另读 pressed 布尔；
+    // 节奏沿用基座 token 弹簧。
+    val pressScale = cardPressScale(cardState)
+    val pressAlpha = cardPressAlpha(cardState)
     val entrance = rememberCardEntrance()
 
     // 右滑删除阈值 40dp：超过该位移才判为删除手势，避免普通横向滚动误触；适用：触屏书架列表。

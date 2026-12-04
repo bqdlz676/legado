@@ -19,8 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -99,11 +97,12 @@ fun SettingRowCard(
         is CardSizeResult.MissingTitle -> SPEC_FIXED_HEIGHT_DP
     }
 
-    // 按压 / 入场 spring 动效：状态与进度集中在 CardMotion；开关行无导航点击时按压态不挂手势。
-    val pressed = remember { mutableStateOf(false) }
+    // 按压事实源唯一：共享持有者派生 effectiveState，图层缩放 / 压淡从它取；开关行无导航点击时不挂手势。
+    val pressed = rememberCardPressState()
     val entrance = rememberCardEntrance()
-    val pressScale = cardPressScale(pressed.value)
-    val pressAlpha = cardPressAlpha(pressed.value)
+    val effectiveState = if (pressed.value) CardState.Pressed else CardState.Default
+    val pressScale = cardPressScale(effectiveState)
+    val pressAlpha = cardPressAlpha(effectiveState)
 
     Column(
         modifier = Modifier
@@ -125,7 +124,7 @@ fun SettingRowCard(
                     alpha = entrance.alpha * pressAlpha,
                 )
                 // 整行可点：仅导航行（onClick 非空）挂按压手势；开关行点击交给右侧 Toggle，避免双重触发。
-                .then(if (onClick != null) Modifier.cardPressDetect(pressed, onClick) else Modifier),
+                .then(if (onClick != null) Modifier.cardPressGesture(pressed, onClick) else Modifier),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // 标题竖排：规格「标题竖排 14sp 墨色」；适用：行内主标题，逐字正立从上到下阅读。

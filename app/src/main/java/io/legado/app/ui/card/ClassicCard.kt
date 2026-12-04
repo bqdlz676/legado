@@ -102,9 +102,9 @@ fun ClassicCard(
         label = "classic-card-tilt",
     )
 
-    // 按压 / 入场 spring：按压态由宿主五态透传（Pressed），不另挂手势；节奏沿用基座 token 弹簧。
-    val pressScale = cardPressScale(state == CardState.Pressed)
-    val pressAlpha = cardPressAlpha(state == CardState.Pressed)
+    // 按压 / 入场 spring：按压态由宿主五态透传（Pressed），不另挂手势；缩放 / 压淡从 CardState 派生。
+    val pressScale = cardPressScale(state)
+    val pressAlpha = cardPressAlpha(state)
     val entrance = rememberCardEntrance()
 
     Box(

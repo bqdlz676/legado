@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -44,12 +45,19 @@ object CardMotion {
 }
 
 /**
- * 按压缩放弹簧值：pressed 真取 [CardMotion.PressedScale]，假取 [CardMotion.RestScale]；
+ * 按压态事实源持有者：每张可按卡只建一个；阴影（经 [CardState.Pressed] 交给 CardBase）
+ * 与图层缩放 / 压淡都从这一个布尔派生，手势层不自持第二套按压状态。
+ */
+@Composable
+fun rememberCardPressState(): MutableState<Boolean> = remember { mutableStateOf(false) }
+
+/**
+ * 按压缩放弹簧值：仅 [CardState.Pressed] 取 [CardMotion.PressedScale]，其余态取 [CardMotion.RestScale]；
  * 曲线走基座 token spring，松开回弹带一丝阻尼回弹，不用 tween 冒充。
  */
 @Composable
-fun cardPressScale(pressed: Boolean): Float = animateFloatAsState(
-    targetValue = if (pressed) CardMotion.PressedScale else CardMotion.RestScale,
+fun cardPressScale(state: CardState): Float = animateFloatAsState(
+    targetValue = if (state == CardState.Pressed) CardMotion.PressedScale else CardMotion.RestScale,
     animationSpec = spring(
         dampingRatio = CardTokens.cardSpringDamping,
         stiffness = CardTokens.cardSpringStiffness,
@@ -58,12 +66,12 @@ fun cardPressScale(pressed: Boolean): Float = animateFloatAsState(
 ).value
 
 /**
- * 按压压淡弹簧值：pressed 真取 [CardMotion.PressedAlpha]，假取 [CardMotion.RestAlpha]；
+ * 按压压淡弹簧值：仅 [CardState.Pressed] 取 [CardMotion.PressedAlpha]，其余态取 [CardMotion.RestAlpha]；
  * 与缩放同曲线，视觉上是同一次下压动作。
  */
 @Composable
-fun cardPressAlpha(pressed: Boolean): Float = animateFloatAsState(
-    targetValue = if (pressed) CardMotion.PressedAlpha else CardMotion.RestAlpha,
+fun cardPressAlpha(state: CardState): Float = animateFloatAsState(
+    targetValue = if (state == CardState.Pressed) CardMotion.PressedAlpha else CardMotion.RestAlpha,
     animationSpec = spring(
         dampingRatio = CardTokens.cardSpringDamping,
         stiffness = CardTokens.cardSpringStiffness,
@@ -101,13 +109,14 @@ fun rememberCardEntrance(): CardEntrance {
 }
 
 /**
- * 按压手势装配：onPress 区间维持 pressed 态，松开复位；onTap 触发 onClick。
- * 不挂 Material ripple：泛色 / 缩放由卡片层 spring 表达，与发现页墨触无涟漪口径一致。
+ * 按压手势装配：onPress 区间写入共享按压持有者，松开复位；onTap 触发 onClick。
+ * 手势只产生「按下 / 松开」事件，不自行判定卡片五态；Pressed 语义由组合方把持有者
+ * 派生为 [CardState.Pressed] 后交给 CardBase。不挂 Material ripple，与墨触无涟漪口径一致。
  *
- * @param pressed 按压状态持有者；由组合方 remember 建槽位状态，本修饰符只读写。
+ * @param pressed 按压状态持有者；由 [rememberCardPressState] 建槽位状态，本修饰符只读写。
  * @param onClick 点按回调；null 表示该卡仅接收按压态、不导航。
  */
-fun Modifier.cardPressDetect(
+fun Modifier.cardPressGesture(
     pressed: MutableState<Boolean>,
     onClick: (() -> Unit)?,
 ): Modifier = this.pointerInput(Unit) {

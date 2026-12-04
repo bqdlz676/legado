@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -80,14 +78,16 @@ fun EntityRowCard(
     }
     val rowBudgetDp = cardHeightDp.coerceIn(60f, 80f)
 
-    // 按压 / 入场 spring 动效：状态与进度集中在 CardMotion，节奏沿用基座 token 弹簧。
-    val pressed = remember { mutableStateOf(false) }
+    // 按压事实源唯一：共享持有者派生 effectiveState，CardBase 阴影与图层缩放 / 压淡都从它取；
+    // 节奏参数集中在 CardMotion，弹簧曲线沿用基座 token。
+    val pressed = rememberCardPressState()
     val entrance = rememberCardEntrance()
-    val pressScale = cardPressScale(pressed.value)
-    val pressAlpha = cardPressAlpha(pressed.value)
+    val effectiveState = if (pressed.value) CardState.Pressed else state
+    val pressScale = cardPressScale(effectiveState)
+    val pressAlpha = cardPressAlpha(effectiveState)
 
     CardBase(
-        state = state,
+        state = effectiveState,
         modifier = modifier
             .fillMaxWidth()
             // 左右各 12dp 边距：沿用卡片栅格同值气口；适用：列表行与屏幕边缘不贴死。
@@ -101,7 +101,7 @@ fun EntityRowCard(
                 scaleY = entrance.scale * pressScale,
                 alpha = entrance.alpha * pressAlpha,
             )
-            .cardPressDetect(pressed, onClick),
+            .cardPressGesture(pressed, onClick),
     ) {
         Column(
             modifier = Modifier

@@ -22,8 +22,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -141,14 +139,16 @@ fun BattleCard(
     // 卡片外形圆角复用基座 16dp；shape 同时供底色 / 边框 / 裁剪复用，避免各造一个 Shape。
     val shape: Shape = RoundedCornerShape(CardTokens.cardRadius)
 
-    // 按压 / 入场 spring 动效：状态与进度集中在 CardMotion，节奏沿用基座 token 弹簧。
-    val pressed = remember { mutableStateOf(false) }
+    // 按压事实源唯一：共享持有者派生 effectiveState，CardBase 阴影与图层缩放 / 压淡都从它取；
+    // 节奏参数集中在 CardMotion，弹簧曲线沿用基座 token。
+    val pressed = rememberCardPressState()
     val entrance = rememberCardEntrance()
-    val pressScale = cardPressScale(pressed.value)
-    val pressAlpha = cardPressAlpha(pressed.value)
+    val effectiveState = if (pressed.value) CardState.Pressed else state
+    val pressScale = cardPressScale(effectiveState)
+    val pressAlpha = cardPressAlpha(effectiveState)
 
     CardBase(
-        state = state,
+        state = effectiveState,
         modifier = modifier
             // 宽=屏宽×0.85：规格横卡宽度；适用：发现页战役精选横滑项。
             .width((metrics.availableWidthDp * 0.85f).dp)
@@ -160,7 +160,7 @@ fun BattleCard(
                 scaleY = entrance.scale * pressScale,
                 alpha = entrance.alpha * pressAlpha,
             )
-            .cardPressDetect(pressed, onClick),
+            .cardPressGesture(pressed, onClick),
     ) {
         Box(Modifier.fillMaxSize()) {
             // 毛玻璃底层：纸白 80% 半透明 + 8dp 模糊；低版本降级为纯半透明纸白（见下方注释）。
