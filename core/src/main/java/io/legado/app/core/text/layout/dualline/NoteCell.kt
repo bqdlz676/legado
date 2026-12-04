@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.dualline
 
 import kotlin.math.floor
-import kotlin.math.maxOf
 import kotlin.math.min
 
 /**

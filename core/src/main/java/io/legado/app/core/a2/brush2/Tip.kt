@@ -1,6 +1,5 @@
 package io.legado.app.core.a2.brush2
 
-import kotlin.math.coerceIn
 
 /**
  * 单点笔锋回执。

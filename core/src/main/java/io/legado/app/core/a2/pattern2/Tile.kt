@@ -1,6 +1,5 @@
 package io.legado.app.core.a2.pattern2
 
-import kotlin.math.coerceIn
 import kotlin.math.floor
 
 /**

@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.inkpath
 
 import kotlin.math.hypot
-import kotlin.math.isFinite
 
 /**
  * 速度笔宽映射结果（纯数据，不可变）。

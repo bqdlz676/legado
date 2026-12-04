@@ -1,7 +1,6 @@
 package io.legado.app.core.compute
 
 import kotlin.math.max
-import kotlin.math.maxOf
 
 /**
  * 书架书脊排布与虚拟卷数纯规则内核（纯 JVM，零平台依赖，只出几何，不做绘制）。

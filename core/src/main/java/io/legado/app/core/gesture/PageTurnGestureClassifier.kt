@@ -2,7 +2,6 @@ package io.legado.app.core.gesture
 
 import kotlin.math.abs
 import kotlin.math.hypot
-import kotlin.math.isFinite
 
 /**
  * 翻页手势判定器（core 纯 JVM · 一次触摸序列 → 封闭手势结论）。
