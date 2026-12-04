@@ -35,41 +35,43 @@ data class StrokeScale(
     val assumed: Boolean,
     val hairline: Boolean,
     val compensation: Float,
-)
+) {
 
-object StrokeScale {
+    companion object {
 
-    /**
-     * 单像素可稳定分出非零覆盖的几何下限：0.5px。
-     * 为什么是 0.5：LCD 按逐像素覆盖度取样，窄于半格的线在一个扫描行内平均覆盖不足
-     * 半格，抗锯齿加权后亮度趋近背景，肉眼等于没画；0.5px 是覆盖度还能留下可见痕迹的下限。
-     */
-    const val MIN_VISIBLE_PX: Float = 0.5F
+        /**
+         * 单像素可稳定分出非零覆盖的几何下限：0.5px。
+         * 为什么是 0.5：LCD 按逐像素覆盖度取样，窄于半格的线在一个扫描行内平均覆盖不足
+         * 半格，抗锯齿加权后亮度趋近背景，肉眼等于没画；0.5px 是覆盖度还能留下可见痕迹的下限。
+         */
+        const val MIN_VISIBLE_PX: Float = 0.5F
 
-    /** 非法密度兜底所用的换算比：拿不到真密度时按 1:1 算，不做臆测放大。 */
-    private const val FALLBACK_DENSITY: Float = 1.0F
+        /** 非法密度兜底所用的换算比：拿不到真密度时按 1:1 算，不做臆测放大。 */
+        private const val FALLBACK_DENSITY: Float = 1.0F
 
-    /**
-     * 把指定档位按密度换算成 px 并打可见性标记。
-     * density ≤0 或非有限值判 invalid：回落 1.0 档、按兜底密度换算，assumed 置位。
-     */
-    fun scale(tier: HairlineWidthTier, density: Float): StrokeScale {
-        val invalidDensity = density <= 0F || !density.isFinite()
-        val actualTier = if (invalidDensity) HairlineWidthTier.ONE else tier
-        val ratio = if (invalidDensity) FALLBACK_DENSITY else density
-        val px = actualTier.dp * ratio
-        val hairline = px < MIN_VISIBLE_PX
-        val compensation = when {
-            px <= 0F -> 1F
-            hairline -> MIN_VISIBLE_PX / px
-            else -> 1F
+        /**
+         * 把指定档位按密度换算成 px 并打可见性标记。
+         * density ≤0 或非有限值判 invalid：回落 1.0 档、按兜底密度换算，assumed 置位。
+         */
+        fun scale(tier: HairlineWidthTier, density: Float): StrokeScale {
+            val invalidDensity = density <= 0F || !density.isFinite()
+            val actualTier = if (invalidDensity) HairlineWidthTier.ONE else tier
+            val ratio = if (invalidDensity) FALLBACK_DENSITY else density
+            val px = actualTier.dp * ratio
+            val hairline = px < MIN_VISIBLE_PX
+            val compensation = when {
+                px <= 0F -> 1F
+                hairline -> MIN_VISIBLE_PX / px
+                else -> 1F
+            }
+            return StrokeScale(
+                tier = actualTier,
+                px = px,
+                assumed = invalidDensity,
+                hairline = hairline,
+                compensation = compensation,
+            )
         }
-        return StrokeScale(
-            tier = actualTier,
-            px = px,
-            assumed = invalidDensity,
-            hairline = hairline,
-            compensation = compensation,
-        )
     }
 }
+

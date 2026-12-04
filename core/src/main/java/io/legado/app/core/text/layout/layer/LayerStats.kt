@@ -12,25 +12,27 @@ data class LayerStats(
     val droppedCount: Int,
     val mutexCount: Int,
     val maxLayersPerChar: Int,
-)
+) {
 
-object LayerStats {
+    companion object {
 
-    /** 汇总一组单字解析结果；空列表给全零统计，不抛空指针。 */
-    fun summarize(results: List<CharResolution>): LayerStats {
-        if (results.isEmpty()) return LayerStats(0, 0, 0, 0, 0)
-        var layers = 0
-        var shifted = 0
-        var dropped = 0
-        var mutex = 0
-        var maxPerChar = 0
-        for (result in results) {
-            layers += result.inputCount
-            shifted += result.resolved.count { it.shifted }
-            dropped += result.resolved.count { it.dropped }
-            mutex += result.mutexResolved
-            maxPerChar = maxOf(maxPerChar, result.inputCount)
+        /** 汇总一组单字解析结果；空列表给全零统计，不抛空指针。 */
+        fun summarize(results: List<CharResolution>): LayerStats {
+            if (results.isEmpty()) return LayerStats(0, 0, 0, 0, 0)
+            var layers = 0
+            var shifted = 0
+            var dropped = 0
+            var mutex = 0
+            var maxPerChar = 0
+            for (result in results) {
+                layers += result.inputCount
+                shifted += result.resolved.count { it.shifted }
+                dropped += result.resolved.count { it.dropped }
+                mutex += result.mutexResolved
+                maxPerChar = maxOf(maxPerChar, result.inputCount)
+            }
+            return LayerStats(layers, shifted, dropped, mutex, maxPerChar)
         }
-        return LayerStats(layers, shifted, dropped, mutex, maxPerChar)
     }
 }
+

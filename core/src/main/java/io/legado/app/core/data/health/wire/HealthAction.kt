@@ -26,45 +26,46 @@ sealed interface HealthAction {
 
     /** 探针自身异常：尚未定性降级档，只上报留痕，不自动修复，待下一轮体检复核。 */
     data class ReportOnly(val path: String, val reason: String) : HealthAction
-}
 
-/**
- * 报告翻建议内核（纯函数，不改入参）。
- */
-object HealthAction {
+    companion object {
+        /**
+         * 报告翻建议内核（纯函数，不改入参）。
+         */
 
-    /**
-     * 按逐件结果出动作清单；全部健康时返空表。条目顺序与探针结果序一致，两轮一致。
-     *
-     * 映射口径：Missing → [HealthAction.Redownload]；Drifted → [HealthAction.Reextract]；
-     * Unlisted → [HealthAction.Ignore]；探针 Error → [HealthAction.ReportOnly]；
-     * Healthy 不产生建议。
-     */
-    fun plan(report: HealthReport): List<HealthAction> {
-        val actions = mutableListOf<HealthAction>()
-        for (result in report.results) {
-            val action = when (result.status) {
-                ProbeStatus.Missing -> HealthAction.Redownload(
-                    packId = null,
-                    path = result.path,
-                    reason = "清单登记但文件不在场，无读取句柄；回源包库定位所属包后重新下载",
-                )
-                ProbeStatus.Drifted -> HealthAction.Reextract(
-                    path = result.path,
-                    reason = "清单在登但字节数不符（清单 ${result.expectedBytes} 字节，实测 ${result.actualBytes} 字节）；从已装包内重新抽取对齐清单",
-                )
-                ProbeStatus.Unlisted -> HealthAction.Ignore(
-                    path = result.path,
-                    reason = "文件在场但清单未登记；降级可读，不自动动作，留痕观察",
-                )
-                is ProbeStatus.Error -> HealthAction.ReportOnly(
-                    path = result.path,
-                    reason = result.detail ?: "探针执行异常，尚未定性；待下一轮体检复核",
-                )
-                ProbeStatus.Healthy -> null
+        /**
+         * 按逐件结果出动作清单；全部健康时返空表。条目顺序与探针结果序一致，两轮一致。
+         *
+         * 映射口径：Missing → [HealthAction.Redownload]；Drifted → [HealthAction.Reextract]；
+         * Unlisted → [HealthAction.Ignore]；探针 Error → [HealthAction.ReportOnly]；
+         * Healthy 不产生建议。
+         */
+        fun plan(report: HealthReport): List<HealthAction> {
+            val actions = mutableListOf<HealthAction>()
+            for (result in report.results) {
+                val action = when (result.status) {
+                    ProbeStatus.Missing -> HealthAction.Redownload(
+                        packId = null,
+                        path = result.path,
+                        reason = "清单登记但文件不在场，无读取句柄；回源包库定位所属包后重新下载",
+                    )
+                    ProbeStatus.Drifted -> HealthAction.Reextract(
+                        path = result.path,
+                        reason = "清单在登但字节数不符（清单 ${result.expectedBytes} 字节，实测 ${result.actualBytes} 字节）；从已装包内重新抽取对齐清单",
+                    )
+                    ProbeStatus.Unlisted -> HealthAction.Ignore(
+                        path = result.path,
+                        reason = "文件在场但清单未登记；降级可读，不自动动作，留痕观察",
+                    )
+                    is ProbeStatus.Error -> HealthAction.ReportOnly(
+                        path = result.path,
+                        reason = result.detail ?: "探针执行异常，尚未定性；待下一轮体检复核",
+                    )
+                    ProbeStatus.Healthy -> null
+                }
+                if (action != null) actions += action
             }
-            if (action != null) actions += action
+            return actions
         }
-        return actions
     }
 }
+
