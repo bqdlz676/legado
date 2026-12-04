@@ -7,6 +7,7 @@ import io.legado.app.core.audio.SfxPriorityPolicy.SfxRequest
 import io.legado.app.core.audio.SfxPriorityPolicy.SfxVerdict
 import io.legado.app.core.port.FocusCall
 import io.legado.app.core.port.FocusEvent
+import io.legado.app.core.port.FocusResult
 import io.legado.app.core.port.RecordingAudioFocus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -189,5 +190,31 @@ class SfxFocusDispatcherTest {
         assertTrue(over is SfxVerdict.OverConcurrent)
 
         assertTrue(focus.calls.isEmpty())
+    }
+
+    @Test
+    fun `播完释放后焦点持有者清空`() {
+        // 红点：播完未归还焦点，持有者仍挂在胜方名下，释放后持有者非空断言会红。
+        val (dispatcher, focus) = newDispatcher()
+        dispatcher.admit(
+            request = req("r11", "翻页"),
+            occupants = emptyList(),
+            muted = false,
+            lowerStrategy = LowerPriorityStrategy.QUEUE,
+        )
+        assertEquals("r11", focus.currentHolder())
+
+        val released = dispatcher.release("r11")
+        assertTrue(released is FocusResult.Released)
+        assertEquals(null, focus.currentHolder())
+    }
+
+    @Test
+    fun `未成功申请焦点不归还不误占他人焦点`() {
+        // 红点：从未 request 就调 release，端口被误写归还；释放结果非 Rejected / 持有者被改动即红。
+        val (dispatcher, focus) = newDispatcher()
+        val released = dispatcher.release("ghost")
+        assertTrue(released is FocusResult.Rejected)
+        assertEquals(null, focus.currentHolder())
     }
 }

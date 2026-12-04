@@ -5,6 +5,7 @@ import io.legado.app.core.audio.SfxPriorityPolicy.LowerPriorityStrategy
 import io.legado.app.core.audio.SfxPriorityPolicy.SfxRequest
 import io.legado.app.core.audio.SfxPriorityPolicy.SfxVerdict
 import io.legado.app.core.port.AudioFocusPort
+import io.legado.app.help.config.AppConfig
 
 /**
  * D27 全 App 响应音效全局单例（InkSoundPool）。
@@ -37,6 +38,9 @@ object InkSoundPool {
 
         /** 播放已加载 soundId；[volume] 取值 0~1，[priority] 为流优先级。 */
         fun playSound(soundId: Int, volume: Float, priority: Int)
+
+        /** 一帧播放结束回调（可选）；底层池播完后触发，供上层归还焦点。 */
+        fun setPlaybackFinishedListener(listener: (() -> Unit)?)
     }
 
     /** 池工厂口；假工厂在测试里捕获 maxStreams 实参，断言并发上限被真实设置。 */
@@ -135,6 +139,16 @@ object InkSoundPool {
                 warn("音效无合成参数，静默 no-op: $name", null)
                 return
             }
+            // 三态开关收口：全静直接返回；仅关键档只放行提示 / 反馈类高优先键，其余静默。
+            val soundMode = SfxSoundMode.fromCode(AppConfig.sfxSoundMode)
+            when (soundMode) {
+                SfxSoundMode.SILENT -> return
+                SfxSoundMode.KEY_ONLY -> if (profile.kernelCategory != "提示") {
+                    warn("仅关键档：非提示类音效静默: $name", null)
+                    return
+                }
+                SfxSoundMode.ALL_ON -> Unit
+            }
             // TODO(W-353): 真实焦点占用待 AudioPlayService:142 / BaseReadAloudService:246
             // 补持有者查询缝后回填；当前按空清单裁决，不编造假占用。
             val request = SfxRequest(
@@ -145,7 +159,7 @@ object InkSoundPool {
             val verdict = dispatcher?.admit(
                 request = request,
                 occupants = emptyList(),
-                muted = false,
+                muted = soundMode == SfxSoundMode.SILENT,
                 lowerStrategy = LowerPriorityStrategy.QUEUE,
             )
             if (verdict == null) {
@@ -163,6 +177,8 @@ object InkSoundPool {
             }
             val id = soundIds[name] ?: p.load(name).also { soundIds[name] = it }
             warn("资产缺失·已用合成音: $name", null)
+            // 一帧播完归还焦点；未成功申请的请求由接线器侧挡下，不误 release。
+            p.setPlaybackFinishedListener { dispatcher?.release(name) }
             p.playSound(id, 1f, 1)
         }.onFailure { throwable ->
             warn("音效播放降级被捕获: $name", throwable)

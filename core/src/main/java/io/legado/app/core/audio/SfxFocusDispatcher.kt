@@ -5,6 +5,7 @@ import io.legado.app.core.audio.SfxPriorityPolicy.Occupant
 import io.legado.app.core.audio.SfxPriorityPolicy.SfxRequest
 import io.legado.app.core.audio.SfxPriorityPolicy.SfxVerdict
 import io.legado.app.core.port.AudioFocusPort
+import io.legado.app.core.port.FocusResult
 import io.legado.app.core.port.FocusStrategy
 
 /**
@@ -34,6 +35,9 @@ class SfxFocusDispatcher(
     private val winnerStrategy: FocusStrategy = FocusStrategy.PAUSE,
 ) {
 
+    /** 本轮成功申请到焦点的持有者；仅记录 Granted / AlreadyHeld，供播完收口判断能否归还。 */
+    private var activeHolder: String? = null
+
     /**
      * 裁决一路新音效请求，并把结论派发至焦点端口；原样回传裁决结果供上层留痕 / 播放入口核对。
      *
@@ -59,14 +63,22 @@ class SfxFocusDispatcher(
      */
     fun dispatch(verdict: SfxVerdict) {
         when (verdict) {
-            // 空闲可播：胜方直接申请焦点。
-            is SfxVerdict.Play -> focus.request(verdict.request.id, winnerStrategy)
+            // 空闲可播：胜方直接申请焦点；成功登记持有者供播完归还。
+            is SfxVerdict.Play -> {
+                val result = focus.request(verdict.request.id, winnerStrategy)
+                if (result is FocusResult.Granted || result is FocusResult.AlreadyHeld) {
+                    activeHolder = verdict.request.id
+                }
+            }
 
             // 打断态：先逐个让出被打断的既有占用，再由胜方申请焦点；让出顺序与裁决带出的
             // interrupted 清单一致，不重排。
             is SfxVerdict.Interrupt -> {
                 verdict.interrupted.forEach { focus.release(it.occupantId) }
-                focus.request(verdict.request.id, winnerStrategy)
+                val result = focus.request(verdict.request.id, winnerStrategy)
+                if (result is FocusResult.Granted || result is FocusResult.AlreadyHeld) {
+                    activeHolder = verdict.request.id
+                }
             }
 
             // 排队 / 各拒绝 / 抑制 / 边界态：焦点端口不触达。
@@ -78,5 +90,18 @@ class SfxFocusDispatcher(
             is SfxVerdict.InvalidArgument,
             is SfxVerdict.OverConcurrent -> Unit
         }
+    }
+
+    /**
+     * 一帧播放结束归还焦点。仅当本件曾成功申请到 [holder] 才向下释放；未成功申请
+     * （系统拒批 / 从未 request）不落 release，避免误占他人焦点。端口侧未持有同样
+     * 落 [FocusResult.Rejected] 双保险。
+     */
+    fun release(holder: String): FocusResult {
+        if (activeHolder != holder) {
+            return FocusResult.Rejected(holder, "未成功申请焦点，不归还")
+        }
+        activeHolder = null
+        return focus.release(holder)
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
 import android.os.Build
 import io.legado.app.BuildConfig
+import io.legado.app.audio.SfxSoundMode
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
@@ -833,6 +834,11 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     val updateToVariant get() = appCtx.getPrefString(PreferKey.updateToVariant, "default_version")
 
     val streamReadAloudAudio get() = appCtx.getPrefBoolean(PreferKey.streamReadAloudAudio, false)
+
+    /** 音效三态开关档位码；0 全开 / 1 仅关键 / 2 全静，缺省全开。 */
+    var sfxSoundMode: Int
+        get() = appCtx.getPrefInt(PreferKey.sfxSoundMode, SfxSoundMode.ALL_ON.code)
+        set(value) = appCtx.putPrefInt(PreferKey.sfxSoundMode, value)
 
     var audioSkipOpenCredits: Int
         get() = appCtx.getPrefInt(PreferKey.audioSkipOpenCredits, 0)

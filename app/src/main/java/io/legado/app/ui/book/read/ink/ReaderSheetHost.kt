@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.platform.ComposeView
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.page.ReaderDetailKind
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
@@ -50,6 +52,8 @@ class ReaderSheetHost(
     fun open(request: ReaderDetailRequest) {
         if (state.isOpen || state.isExiting) return
         state.open(request, captureReaderSnapshot())
+        // 半屏弹起竹简展开声（切片-23:19，100ms）；play 内部裁决后后台合成播放。
+        InkSoundPool.play(SfxAssetKeys.SFX_SHEET_OPEN)
     }
 
     /**
@@ -63,7 +67,11 @@ class ReaderSheetHost(
             setContent {
                 ReaderSheetOverlay(
                     state = state,
-                    onDismiss = { state.dismiss(captureReaderSnapshot()) },
+                    onDismiss = {
+                        // 半屏关闭竹简卷回声（切片-23:20，80ms）；play 内部裁决后后台合成播放。
+                        InkSoundPool.play(SfxAssetKeys.SFX_SHEET_CLOSE)
+                        state.dismiss(captureReaderSnapshot())
+                    },
                     onLinkSelected = ::handleLink,
                 )
             }
