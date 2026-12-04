@@ -29,7 +29,7 @@ data class Tail(
 )
 
 /** 尾角装配器：归一朝向与长度，非法长度回退默认而不抛空。 */
-object Tail {
+object TailOps {
 
     /** 非法长度回退的默认尾角长度：常用小三角尾高，保证仍能成角。 */
     const val DEFAULT_LENGTH: Double = 12.0

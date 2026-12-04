@@ -140,7 +140,7 @@ class Bubble2Test {
     /** 正常：正长度尾角合法，长度与朝向原样保留。 */
     @Test
     fun positiveTailIsValid() {
-        val tail = Tail.make(TailDirection.UP, 10.0)
+        val tail = TailOps.make(TailDirection.UP, 10.0)
         assertFalse(tail.invalid)
         assertEquals(10.0, tail.length, 1e-9)
         assertEquals(TailDirection.UP, tail.direction)
@@ -149,17 +149,17 @@ class Bubble2Test {
     /** 非法输入：尾长为 0 判 invalid，回退默认长度。 */
     @Test
     fun zeroTailLengthIsInvalidAndDefaults() {
-        val tail = Tail.make(TailDirection.DOWN, 0.0)
+        val tail = TailOps.make(TailDirection.DOWN, 0.0)
         assertTrue(tail.invalid)
-        assertEquals(Tail.DEFAULT_LENGTH, tail.length, 1e-9)
+        assertEquals(TailOps.DEFAULT_LENGTH, tail.length, 1e-9)
     }
 
     /** 非法输入：尾长为负判 invalid，同样回退默认长度，朝向仍保留。 */
     @Test
     fun negativeTailLengthIsInvalidAndKeepsDirection() {
-        val tail = Tail.make(TailDirection.LEFT, -4.0)
+        val tail = TailOps.make(TailDirection.LEFT, -4.0)
         assertTrue(tail.invalid)
-        assertEquals(Tail.DEFAULT_LENGTH, tail.length, 1e-9)
+        assertEquals(TailOps.DEFAULT_LENGTH, tail.length, 1e-9)
         assertEquals(TailDirection.LEFT, tail.direction)
     }
 
@@ -173,9 +173,9 @@ class Bubble2Test {
         recorder.record(
             Balloon.place(100.0, 100.0, 90.0, 90.0, 40.0, 40.0, AnchorSide.BELOW),
         )
-        recorder.record(Tail.make(TailDirection.UP, 10.0))
-        recorder.record(Tail.make(TailDirection.UP, 20.0))
-        recorder.record(Tail.make(TailDirection.UP, 0.0))
+        recorder.record(TailOps.make(TailDirection.UP, 10.0))
+        recorder.record(TailOps.make(TailDirection.UP, 20.0))
+        recorder.record(TailOps.make(TailDirection.UP, 0.0))
         val stats = recorder.snapshot()
         assertEquals(2, stats.placements)
         assertEquals(1, stats.clamped)

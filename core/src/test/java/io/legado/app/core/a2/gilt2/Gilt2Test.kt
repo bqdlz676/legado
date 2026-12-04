@@ -62,7 +62,7 @@ class Gilt2Test {
     /** 正常：正尺寸、合法金属度，不作废、不截断。 */
     @Test
     fun validFoilAccepted() {
-        val leaf = Leaf.foil(size = 2.0, metal = 0.6)
+        val leaf = LeafOps.foil(size = 2.0, metal = 0.6)
         assertFalse(leaf.invalid)
         assertFalse(leaf.clamped)
         assertEquals(2.0, leaf.size, 1e-9)
@@ -72,7 +72,7 @@ class Gilt2Test {
     /** 非法输入：尺寸 0 判 invalid，箔片尺寸落 0。 */
     @Test
     fun zeroSizeLeafInvalid() {
-        val leaf = Leaf.foil(size = 0.0, metal = 0.5)
+        val leaf = LeafOps.foil(size = 0.0, metal = 0.5)
         assertTrue(leaf.invalid)
         assertEquals(0.0, leaf.size, 1e-9)
     }
@@ -80,7 +80,7 @@ class Gilt2Test {
     /** 非法输入：负尺寸同样判 invalid。 */
     @Test
     fun negativeSizeLeafInvalid() {
-        val leaf = Leaf.foil(size = -1.5, metal = 0.5)
+        val leaf = LeafOps.foil(size = -1.5, metal = 0.5)
         assertTrue(leaf.invalid)
         assertEquals(0.0, leaf.size, 1e-9)
     }
@@ -88,7 +88,7 @@ class Gilt2Test {
     /** 边界·非法：金属度 >1 被钳到 1.0 并标 clamped。 */
     @Test
     fun metalAboveOneClamped() {
-        val leaf = Leaf.foil(size = 1.0, metal = 1.4)
+        val leaf = LeafOps.foil(size = 1.0, metal = 1.4)
         assertTrue(leaf.clamped)
         assertEquals(1.0, leaf.metal, 1e-9)
     }
@@ -96,7 +96,7 @@ class Gilt2Test {
     /** 边界·非法：负金属度被钳到 0.0 并标 clamped。 */
     @Test
     fun negativeMetalClamped() {
-        val leaf = Leaf.foil(size = 1.0, metal = -0.2)
+        val leaf = LeafOps.foil(size = 1.0, metal = -0.2)
         assertTrue(leaf.clamped)
         assertEquals(0.0, leaf.metal, 1e-9)
     }
@@ -105,8 +105,8 @@ class Gilt2Test {
     @Test
     fun recorderBranchesMatchOperations() {
         val recorder = GiltStatsRecorder()
-        recorder.recordLeaf(Leaf.foil(0.0, 0.5)) // invalid
-        recorder.recordLeaf(Leaf.foil(1.0, 1.4)) // clamped
+        recorder.recordLeaf(LeafOps.foil(0.0, 0.5)) // invalid
+        recorder.recordLeaf(LeafOps.foil(1.0, 1.4)) // clamped
         recorder.recordSheen(Sheen.sweep(0.0, 270.0)) // noSheen
         recorder.recordSheen(Sheen.sweep(-10.0, 30.0)) // wrapped
         val stats = recorder.snapshot()
@@ -121,8 +121,8 @@ class Gilt2Test {
     @Test
     fun recorderAveragesMatchInputs() {
         val recorder = GiltStatsRecorder()
-        val first = Leaf.foil(1.0, 0.4)
-        val second = Leaf.foil(1.0, 0.8)
+        val first = LeafOps.foil(1.0, 0.4)
+        val second = LeafOps.foil(1.0, 0.8)
         recorder.recordLeaf(first)
         recorder.recordLeaf(second)
         val sheenA = Sheen.sweep(0.0, 0.0)
