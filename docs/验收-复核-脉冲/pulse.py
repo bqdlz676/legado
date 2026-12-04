@@ -18,6 +18,7 @@
 import argparse
 import json
 import os
+import time
 import re
 import subprocess
 import sys
@@ -248,9 +249,101 @@ def upsert_state(doing, eta, blocked):
     return "新建 STATE #%s" % cid
 
 
+def _git(*args):
+    return subprocess.run(["git", "-c", "core.quotepath=false", *args],
+                          capture_output=True, text=True).stdout
+
+
+def _med(xs):
+    xs = sorted(xs)
+    return xs[len(xs) // 2] if xs else None
+
+
+def metrics():
+    """效率体检：只报可核的数，不做评价。判据见协议 §11。"""
+    L = ["效率体检 %s UTC" % now().strftime("%m-%dT%H:%M")]
+
+    # 1 吞吐：近 1h / 6h / 24h 的单数（按提交前缀）
+    rows = _git("log", "--all", "--since=24 hours ago", "--format=%ct\t%s").splitlines()
+    import collections
+    for win, hours in (("1h", 1), ("6h", 6), ("24h", 24)):
+        c = collections.Counter()
+        for r in rows:
+            cts, _, subj = r.partition("\t")
+            m = re.match(r"^([WG RH])-?\d+|^([WG RH])-\d+", subj)
+            if not m:
+                continue
+            if now().timestamp() - int(cts) <= hours * 3600:
+                c[subj[0]] += 1
+        L.append("[吞吐 %s] W=%d G=%d R=%d（单/h：%.1f）" % (
+            win, c.get("W", 0), c.get("G", 0), c.get("R", 0), c.get("W", 0) / hours))
+
+    # 2 队列：队首等待与超时
+    qf = os.path.join(subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                                     capture_output=True, text=True).stdout.strip(), ".queue/queue.json")
+    if os.path.exists(qf):
+        try:
+            q = json.load(open(qf))
+            items = q.get("items", [])
+            queued = [i for i in items if i.get("status") == "queued"]
+            run = [i for i in items if i.get("status") == "in_progress"]
+            wait = (time.time() - queued[0]["enqueued"]) / 60 if queued else 0
+            over = len([i for i in run if (time.time() - i.get("started", i["enqueued"])) > 7200])
+            L.append("[队列] queued=%d in_progress=%d 队首等 %.0fmin OVERDUE=%d" % (
+                len(queued), len(run), wait, over))
+        except Exception as e:
+            L.append("[队列] 读不动：%s" % e)
+    else:
+        L.append("[队列] 无 .queue/queue.json（本机还没排过队）")
+
+    # 3 协商延迟：PROP/CMD 提出到首个 ACK 的中位分钟数
+    cs = comments()
+    def first(pred):
+        ts_ = [ts(c["created_at"]) for c in cs if pred(c.get("body") or "")]
+        return min([t for t in ts_ if t]) if any(t for t in ts_) else None
+    props = sorted({m.group(1) for c in cs for m in PROP_RE.finditer(c.get("body") or "")})
+    lat = []
+    for pid in props:
+        t0 = first(lambda b, pid=pid: ("PROP|%s|" % pid) in b)
+        t1 = first(lambda b, pid=pid: ("ACK|%s|" % pid) in b)
+        if t0 and t1:
+            lat.append((t1 - t0).total_seconds() / 60)
+    cmds = sorted({"CMD-" + m.group(1) for c in cs for m in CMD_RE.finditer(c.get("body") or "")})
+    clat = []
+    for cid in cmds:
+        t0 = first(lambda b, cid=cid: cid in b)
+        t1 = first(lambda b, cid=cid: ("ACK|%s|" % cid) in b)
+        if t0 and t1:
+            clat.append((t1 - t0).total_seconds() / 60)
+    fmt = lambda xs: "n=%d 中位 %.0fmin" % (len(xs), _med(xs)) if xs else "n=0"
+    L.append("[协商延迟] PROP→ACK %s · CMD→回执 %s" % (fmt(lat), fmt(clat)))
+
+    # 4 心跳在线
+    states, _, _, _, _, _ = parse(cs)
+    L.append("[心跳] " + " · ".join(
+        "%s %s" % (ln, age(states[ln]["ts"]) if states.get(ln) else "无") for ln in LINES))
+
+    # 5 返工与停滞
+    rev = len([r for r in _git("log", "--all", "--since=24 hours ago", "--format=%s").splitlines()
+               if r.lower().startswith("revert")])
+    L.append("[返工] 近 24h revert=%d" % rev)
+
+    # 6 判定
+    warns = []
+    if not lat and not clat:
+        warns.append("协商延迟无可算样本（都还没走完一个 PROP 往返）")
+    if lat and _med(lat) > 360:
+        warns.append("PROP 中位延迟 >6h")
+    if clat and _med(clat) > 240:
+        warns.append("CMD 回执中位 >4h")
+    L.append("[判定] " + ("; ".join(warns) if warns else "样本不足，先记账不下结论"))
+    return "\n".join(L)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--digest", action="store_true")
+    ap.add_argument("--metrics", action="store_true")
     ap.add_argument("--state", action="store_true")
     ap.add_argument("--doing", default="-")
     ap.add_argument("--eta", default="-")
@@ -266,7 +359,9 @@ def main():
         if args.ack:
             body = ("ACK|%s|%s\n%s" % (args.ack, LINE, body)).strip()
         print(post(body))
-    if not (args.state or args.say or args.ack):
+    if args.metrics:
+        print(metrics())
+    if not (args.state or args.say or args.ack or args.metrics):
         print(digest(comments()))
 
 
