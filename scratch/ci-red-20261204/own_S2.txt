@@ -1,5 +1,0 @@
-core/src/main/java/io/legado/app/core/text/layout/furniture/PageNumber.kt
-core/src/main/java/io/legado/app/core/text/layout/hairline2/LineStyle.kt
-core/src/main/java/io/legado/app/core/text/layout/inspect/ChapterSummary.kt
-core/src/main/java/io/legado/app/core/text/layout/interline/InterlinePager.kt
-core/src/main/java/io/legado/app/core/text/layout/ribbon/RibbonFit.kt

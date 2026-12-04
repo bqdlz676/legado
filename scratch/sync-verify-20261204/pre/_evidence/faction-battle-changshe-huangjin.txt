@@ -1,7 +1,0 @@
-# 重试回执：faction-battle-changshe-huangjin
-# 域：campaign　对象：黄巾
-# lastTryUtc：2026-12-03T12:52:07+00:00
-# 判定结果：NO-URL
-# 策略：weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源
-
-(无可取回正文片段；请按源名/URL 人工复核)

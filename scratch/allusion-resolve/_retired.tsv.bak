@@ -1,4 +1,0 @@
-# _retired.tsv — --sync-ledger 销账留痕；源表已无的 id 从域台账移出，不在此删除。
-id	domain	subject	retiredFromSource	retiredAtUtc	note
-marx-kind-anchor	marx	anchor		2026-12-03T03:40:19Z	
-water-r2-ne10m	water	南海诸岛岛礁岸线缺失；河流 Strahler 为几何推导代理值		2026-12-03T03:38:41Z	NE PD 快照无中沙/南沙岛礁段；Strahler 由汇流节点数推导标 DERIVED，非权威分级；areaKm2 为球面梯形近似推导

@@ -1,3 +1,0 @@
-61c92fc57debbc98fc8f9a78008ba992e36e62069a0b0b58443aefe988117987  app/src/main/assets/books/_catalog.tsv
-7f26465ea78fca32a6466bf76c99d911a74ae14f931a4837b2d632f0dbb14eee  app/src/main/assets/books/SOURCES.md
-a9f8fd8f6082e9331d6cb73ba0214f2ef02a3c304a82186792dccdad93820f27  data_scripts/_cache/xiaoshuo-import-20261202.json

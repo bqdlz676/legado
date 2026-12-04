@@ -1,8 +1,0 @@
-core/src/main/java/io/legado/app/core/a2/daynight2/Phase.kt
-core/src/main/java/io/legado/app/core/a2/gilt2/Leaf.kt
-core/src/main/java/io/legado/app/core/a2/jsonfix2/Repair.kt
-core/src/main/java/io/legado/app/core/a2/mansion2/MansionStats.kt
-core/src/main/java/io/legado/app/core/a2/palette2/Quantize.kt
-core/src/main/java/io/legado/app/core/a2/ratelimit2/Guard.kt
-core/src/main/java/io/legado/app/core/a2/tagtree2/TagTreeStats.kt
-core/src/main/java/io/legado/app/core/a2/wuxing2/Element.kt

@@ -1,7 +1,0 @@
-# 重试回执：deity-unres-0007
-# 域：astro　对象：地煞星七十二位
-# lastTryUtc：2026-12-03T12:57:12+00:00
-# 判定结果：NO-URL
-# 策略：weekly: 逐字 token 归并后再抽|manual
-
-(无可取回正文片段；请按源名/URL 人工复核)

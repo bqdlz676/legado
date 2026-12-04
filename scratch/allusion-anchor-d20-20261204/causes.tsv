@@ -1,7 +1,0 @@
-# 失锚成因分类（D20 离线收敛；首条命中优先，桶间互斥，合计闭合到入口条数）
-cause	count	sample_ids
-format_anomaly	0		# 格式异常
-source_absent	0		# 源文无该条目
-ambiguous_multi	32	allusion-legacy-一子出家，七祖昻天;allusion-legacy-下笔千言，离题万里;allusion-legacy-东西南北客;allusion-legacy-养儿代老，积谷防饥;allusion-legacy-前人种树，后人乘凉	# 条目名歧义多重命中
-body_truncated	2	allusion-legacy-忠不避危;allusion-legacy-缘悭命蹇	# 正文截断
-present_no_anchor	2177	allusion-legacy-一丝不紊;allusion-legacy-一分耕耘，一分收获;allusion-legacy-一厢情原;allusion-legacy-一反其道;allusion-legacy-一反既往	# 源文有该条目但无锚句
