@@ -107,9 +107,11 @@ class MetalSheenProfileTest {
     @Test
     fun `rust attenuates highlight`() {
         // 锈斑高光衰减：同粗糙度 / 材质 / 光照，锈斑面反光强度低于净金属面。
+        // 夹具取对齐反射方向的光源（同域通过用例 frontal view 同款），否则默认光源对齐度为 0、反光恒 0 无法比较。
         val EPS = 1e-9
-        val clean = requireSheened(resolve(roughness = 0.2, rustRatio = 0.0)).sample
-        val rusty = requirePatina(resolve(roughness = 0.2, rustRatio = 0.4)).sample
+        val alignedLight = MetalSheenProfileContract.Vec3D(0.866, 0.0, -0.5)
+        val clean = requireSheened(resolve(light = alignedLight, roughness = 0.2, rustRatio = 0.0)).sample
+        val rusty = requirePatina(resolve(light = alignedLight, roughness = 0.2, rustRatio = 0.4)).sample
         assertTrue("锈斑面反光应低于净金属面：${rusty.reflectance} < ${clean.reflectance}",
             rusty.reflectance < clean.reflectance - EPS)
     }
@@ -152,8 +154,10 @@ class MetalSheenProfileTest {
         val EPS = 1e-9
         val ROUGH_LOW = 0.1
         val ROUGH_HIGH = 0.6
-        val low = requireSheened(resolve(roughness = ROUGH_LOW)).sample
-        val high = requireSheened(resolve(roughness = ROUGH_HIGH)).sample
+        // 同上：对齐反射方向的光源，保证镜面峰值非零，粗糙度衰减可比。
+        val alignedLight = MetalSheenProfileContract.Vec3D(0.866, 0.0, -0.5)
+        val low = requireSheened(resolve(light = alignedLight, roughness = ROUGH_LOW)).sample
+        val high = requireSheened(resolve(light = alignedLight, roughness = ROUGH_HIGH)).sample
         assertTrue("粗糙度 $ROUGH_HIGH 反光应低于 $ROUGH_LOW：${high.reflectance} < ${low.reflectance}",
             high.reflectance < low.reflectance - EPS)
     }
