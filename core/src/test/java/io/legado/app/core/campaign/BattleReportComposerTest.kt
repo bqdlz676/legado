@@ -150,7 +150,7 @@ class BattleReportComposerTest {
             is ComposerResult.Composed -> result.text
             is ComposerResult.PartialComposed -> result.text
             else -> fail("应装配成文，实得 $result")
-        }
+        } as String
         assertTrue(
             "成稿不得超过字数上限",
             text.length <= BattleReportComposerContract.Contract.MAX_REPORT_CHARS,
