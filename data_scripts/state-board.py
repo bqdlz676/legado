@@ -82,7 +82,8 @@ def show(md: bool) -> None:
     for line in LINES:
         d = load(line) or derive(line)
         age = load_pulse(line)
-        rows.append((line, d.get("head", "-"), (d.get("head_subject") or "")[:26],
+        declared = not d.get("derived")
+        rows.append((line, d.get("head", "-"), ("（未申报·派生）" if not declared else (d.get("head_subject") or "")[:26]),
                      beat_tag(age), "; ".join(d.get("in_flight") or []) or "-",
                      "; ".join(d.get("blockers") or []) or "-",
                      "; ".join((d.get("next") or [])[:2]) or "-"))
@@ -111,7 +112,7 @@ def report(ns) -> int:
         "next": [x for x in (ns.next or []) if x],
     }
     (STATE_DIR / f"{ns.line}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"STATE: {ns.line} 已更新 head={rec['head']} 在飞={len(rec['in_flight'])} 卡点={len(rec['blockers'])}")
+    print(f"STATE: {ns.line} 自报已更新 head={rec['head']} 在飞={len(rec['in_flight'])} 卡点={len(rec['blockers'])}")
     return 0
 
 
