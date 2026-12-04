@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeNotNull
 import org.junit.Test
 import kotlin.math.abs
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -122,8 +123,8 @@ class SatelliteOrbitTest {
         val json = SatelliteTestAssets.readText("satellites.json")
         assumeNotNull(json)
 
-        val aKm = SatelliteTestAssets.firstNumber(json, "a_km")
-        val catalogPeriodMin = SatelliteTestAssets.firstNumber(json, "period_min")
+        val aKm = SatelliteTestAssets.firstNumber(json!!, "a_km")
+        val catalogPeriodMin = SatelliteTestAssets.firstNumber(json!!, "period_min")
         assumeNotNull(aKm)
         assumeNotNull(catalogPeriodMin)
 
