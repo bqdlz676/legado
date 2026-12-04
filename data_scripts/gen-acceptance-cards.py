@@ -138,10 +138,9 @@ def run_gate(script):
 
 
 def _handbook_stamp():
-    today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
-    head = subprocess.run(["git", "rev-parse", "--short=7", "HEAD"],
-                          cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    return "%s（HEAD %s）" % (today, head or "—")
+    # 只记日期：不嵌 HEAD，避免「手册先于提交生成、提交后 HEAD 变动导致重跑必然改写」的
+    # 鸡生蛋循环；手册确定性以同日同输入为准。
+    return datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
 
 
 def gen_handbook(debts, cards_line):
