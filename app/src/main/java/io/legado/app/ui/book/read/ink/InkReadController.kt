@@ -113,6 +113,13 @@ class InkReadController(
     private var lastFocusOrderItems: List<FocusItem> = emptyList()
 
     /**
+     * 与 [lastFocusOrderItems] 同源同序的字符偏移区间表：拼接焦点元素时一并累计章内非空白
+     * 字符偏移（口径对齐引擎 parseParagraphs）；点字命中按 offset 落区间反查元素，不另建
+     * 脱离元素列表的第二份索引。非 Ready 态为空表。
+     */
+    private var lastFocusSpans: List<FocusSpan> = emptyList()
+
+    /**
      * 被动出场扫描协程作用域（Q-783）：人名匹配是 CPU 密集活，挂 Default 调度离开主线程；
      * 独立于生命周期 scope，release 时整体 cancel，避免控制器闭包持有已销毁宿主。
      */
@@ -264,13 +271,37 @@ class InkReadController(
      *
      * 事件源口径：翻页、翻章、进度跳转最终都汇聚到 [publishPage]，时序在排版落定之后；本方法
      * 不接触摸点字（那是气泡锚点交互，非阅读位置推进）。反查直接复用 [lastFocusOrderItems]
-     * （submit 时由 [buildFocusElements] 产出、plan 定型的同一份序列），不另建段→项索引。
+     * （submit 时由 [buildFocusSpans] 产出、plan 定型的同一份序列），不另建段→项索引。
      * 空序 / 序未提交时不投递非法项，直接返回；越界下标由端口与适配器双向拦截，不抛异常。
      */
     private fun notifyCurrentFocusOnSettled() {
         val items = lastFocusOrderItems
         if (items.isEmpty()) return
         readingFocusPort.setCurrentFocus(0, items.first())
+    }
+
+    /**
+     * 点字命中后按章内 offset 落字符区间，反查所属焦点元素并投递当前项。
+     *
+     * 反查链路：命中 offset（章内字符流下标，口径见引擎 `hitTest`）→ 在 [lastFocusSpans]
+     * 半开区间 [startOffset, endOffset) 内定位 span → 取其在元素表的下标 → 在
+     * [lastFocusOrderItems] 找 `originIndex` 相同的朗读序项 → [ReadingFocusPort
+     * .setCurrentFocus]。区间边界：末字偏移满足 `< endOffset` 归属本段；落在段外（页眉 /
+     * 页码 / 装饰）不调端口、保持当前项不动。整体 runCatching 兜底，不抛异常。
+     */
+    private fun focusOnHit(hit: CharHit) {
+        runCatching {
+            val spans = lastFocusSpans
+            val items = lastFocusOrderItems
+            if (spans.isEmpty() || items.isEmpty()) return
+            val spanIndex = spans.indexOfFirst {
+                hit.offset >= it.startOffset && hit.offset < it.endOffset
+            }
+            if (spanIndex < 0) return
+            val itemIndex = items.indexOfFirst { it.originIndex == spanIndex }
+            if (itemIndex < 0) return
+            readingFocusPort.setCurrentFocus(itemIndex, items[itemIndex])
+        }
     }
 
     /**
@@ -283,7 +314,8 @@ class InkReadController(
     private fun submitReadingFocusOrder() {
         runCatching {
             val chapter = ReadBook.curTextChapter ?: return@runCatching
-            val elements = buildFocusElements(chapter)
+            val spans = buildFocusSpans(chapter)
+            val elements = spans.map { it.element }
             val order = ReadingFocusOrder.plan(elements, ReadingDirection.VERTICAL)
             readingFocusPort.submitFocusOrder(order)
             // 定型后的朗读序列落内存，供落定后反查当前项；非 Ready 态清空。
@@ -291,31 +323,51 @@ class InkReadController(
                 is FocusOrder.Ready -> order.mainFlow + order.floating
                 is FocusOrder.EmptyInput, is FocusOrder.AllDecorative -> emptyList()
             }
+            lastFocusSpans = spans
         }
     }
 
-    /** 章节标题 + 正文段转内核焦点元素；空白段剔除，标题居首。坐标退化口径见 [submitReadingFocusOrder]。 */
-    private fun buildFocusElements(chapter: TextChapter): List<FocusElement> {
-        val elements = mutableListOf<FocusElement>()
+    /**
+     * 章节标题 + 正文段转焦点元素，并累计每段在章内非空白字符的偏移区间。
+     * 偏移口径对齐引擎 `parseParagraphs`：标题居首，正文按换行分段、trim 后空段剔除；
+     * 区间为半开区间 [startOffset, endOffset)，供点字命中按 offset 反查所属元素。
+     */
+    private fun buildFocusSpans(chapter: TextChapter): List<FocusSpan> {
+        val spans = mutableListOf<FocusSpan>()
+        var offset = 0
         chapter.verticalTitle()?.takeIf { it.isNotBlank() }?.let { title ->
-            elements += FocusElement(
-                id = "focus-title",
-                type = FocusElementType.CHAPTER_HEADING,
-                point = VisualPoint(0, 0),
-                semanticText = title,
-                headingLevel = 1,
+            val start = offset
+            val count = title.count { !it.isWhitespace() }
+            spans += FocusSpan(
+                element = FocusElement(
+                    id = "focus-title",
+                    type = FocusElementType.CHAPTER_HEADING,
+                    point = VisualPoint(0, 0),
+                    semanticText = title,
+                    headingLevel = 1,
+                ),
+                startOffset = start,
+                endOffset = start + count,
             )
+            offset += count
         }
         chapter.verticalBodyText().split('\n').forEachIndexed { index, paragraph ->
             if (paragraph.isBlank()) return@forEachIndexed
-            elements += FocusElement(
-                id = "focus-p$index",
-                type = FocusElementType.BODY_PARAGRAPH,
-                point = VisualPoint(0, index * ReadingFocusOrder.ROW_ALIGN_TOLERANCE),
-                semanticText = paragraph,
+            val start = offset
+            val count = paragraph.count { !it.isWhitespace() }
+            spans += FocusSpan(
+                element = FocusElement(
+                    id = "focus-p$index",
+                    type = FocusElementType.BODY_PARAGRAPH,
+                    point = VisualPoint(0, index * ReadingFocusOrder.ROW_ALIGN_TOLERANCE),
+                    semanticText = paragraph,
+                ),
+                startOffset = start,
+                endOffset = start + count,
             )
+            offset += count
         }
-        return elements
+        return spans
     }
 
     /** 进度由 ReadBook 当前章 / 页派生：无章归零，单页归一，多页按页序号夹取 0f..1f。 */
@@ -351,6 +403,8 @@ class InkReadController(
             right = cell.x + cell.width,
             bottom = cell.y + cell.height,
         )
+        // 点字命中即把读屏当前项收敛到该字所在条目；段外 / 失败保持不动，不阻断气泡链路。
+        focusOnHit(hit)
         return CharHit(anchor = rect, engineHit = hit)
     }
 
@@ -626,6 +680,13 @@ class InkReadController(
         pageView.onSizeChanged = null
         pageView.onTurnAnimEnd = null
     }
+
+    /** 焦点元素与章内字符偏移区间的同源对照项；区间半开 [startOffset, endOffset)。 */
+    private data class FocusSpan(
+        val element: FocusElement,
+        val startOffset: Int,
+        val endOffset: Int,
+    )
 
     private companion object {
         /** 章切换时取正文前段多少字参与年代线索猜测。 */
