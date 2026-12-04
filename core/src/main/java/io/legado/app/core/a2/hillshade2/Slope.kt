@@ -3,7 +3,6 @@ package io.legado.app.core.a2.hillshade2
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
-import kotlin.math.toDegrees
 
 /**
  * 一格坡度与坡向的只读结果。
@@ -55,7 +54,7 @@ object Slope {
         if (gradient <= EPS) {
             return SlopeResult(gradient = 0.0, aspect = 0.0, flat = true, invalid = false)
         }
-        var aspect = toDegrees(atan2(gy, gx))
+        var aspect = Math.toDegrees(atan2(gy, gx))
         if (aspect < 0.0) aspect += 360.0
         if (aspect >= 360.0) aspect -= 360.0
         return SlopeResult(

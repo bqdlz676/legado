@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.chronicle
 
 import kotlin.math.sin
-import kotlin.math.toRadians
 
 /**
  * 太阳视黄经（简化平黄经 + 中心差级数）。
@@ -64,9 +63,9 @@ internal fun longitudeAt(year: Int, dayOfYear: Double): Double {
     val meanAnomaly = 357.52911 + 35999.05029 * t
 
     // 中心差：地球轨道偏心率带来的真近点角修正，单位度。
-    val center = 1.9146 * sin(toRadians(meanAnomaly)) +
-        0.01999 * sin(toRadians(2.0 * meanAnomaly)) +
-        0.000289 * sin(toRadians(3.0 * meanAnomaly))
+    val center = 1.9146 * sin(Math.toRadians(meanAnomaly)) +
+        0.01999 * sin(Math.toRadians(2.0 * meanAnomaly)) +
+        0.000289 * sin(Math.toRadians(3.0 * meanAnomaly))
 
     // 光行差常数项近似扣除；章动在本精度档忽略。
     val trueLongitude = meanLongitude + center - 0.00569

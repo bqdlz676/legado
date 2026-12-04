@@ -4,8 +4,6 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlin.math.toDegrees
-import kotlin.math.toRadians
 
 /**
  * 两点大圆几何结论。
@@ -50,10 +48,10 @@ object GreatCircle {
         val antipodal = dot < -1.0 + DOT_EPS
         if (antipodal) flags += GlobeFlag.ANTIPODAL
 
-        val phi1 = a.latDeg.toRadians()
-        val phi2 = b.latDeg.toRadians()
-        val dPhi = (b.latDeg - a.latDeg).toRadians()
-        val dLambda = (b.lonDeg - a.lonDeg).toRadians()
+        val phi1 = Math.toRadians(a.latDeg)
+        val phi2 = Math.toRadians(b.latDeg)
+        val dPhi = Math.toRadians(b.latDeg - a.latDeg)
+        val dLambda = Math.toRadians(b.lonDeg - a.lonDeg)
 
         val halfPhi = sin(dPhi / 2.0)
         val halfLambda = sin(dLambda / 2.0)
@@ -75,7 +73,7 @@ object GreatCircle {
         } else {
             val y = sin(dLambda) * cos(phi2)
             val x = cos(phi1) * sin(phi2) - sin(phi1) * cos(phi2) * cos(dLambda)
-            ((atan2(y, x).toDegrees() % 360.0) + 360.0) % 360.0
+            ((Math.toDegrees(atan2(y, x)) % 360.0) + 360.0) % 360.0
         }
 
         return GreatCircleResult(distance, midpoint, bearing, flags)

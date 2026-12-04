@@ -4,7 +4,6 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlin.math.toRadians
 
 /**
  * 球面大圆弧距离（haversine）。
@@ -42,10 +41,10 @@ object Dist {
             return 0.0
         }
         val r = if (radius > 0.0) radius else DEFAULT_RADIUS_KM
-        val phi1 = lat1.toRadians()
-        val phi2 = lat2.toRadians()
-        val dPhi = (lat2 - lat1).toRadians()
-        val dLambda = (lng2 - lng1).toRadians()
+        val phi1 = Math.toRadians(lat1)
+        val phi2 = Math.toRadians(lat2)
+        val dPhi = Math.toRadians(lat2 - lat1)
+        val dLambda = Math.toRadians(lng2 - lng1)
         val sinHalfPhi = sin(dPhi / 2.0)
         val sinHalfLambda = sin(dLambda / 2.0)
         val h = sinHalfPhi * sinHalfPhi +

@@ -2,7 +2,6 @@ package io.legado.app.core.a2.starchart2
 
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.toRadians
 
 /**
  * 天球坐标到单位圆星图的正交投影（纯 JVM 内核，零平台依赖）。
@@ -58,8 +57,8 @@ object Projection {
             return Point(0.0, 0.0, clamped = clamped, pole = true, invalid = false)
         }
 
-        val ra = floorMod(raDeg, 360.0).toRadians()
-        val dec = effDec.toRadians()
+        val ra = Math.toRadians(floorMod(raDeg, 360.0))
+        val dec = Math.toRadians(effDec)
         val radial = cos(dec)
         return Point(
             x = radial * cos(ra),

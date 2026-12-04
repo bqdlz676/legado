@@ -4,7 +4,6 @@ import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.sin
-import kotlin.math.toDegrees
 
 /**
  * 大圆折线插值结果。
@@ -89,8 +88,8 @@ object Path {
     private fun pointFromVec(vec: Vec3): SpherePoint {
         val unit = vec.normalized()
         if (unit.isZero) return SpherePoint.INVALID
-        val lat = asin(unit.z.coerceIn(-1.0, 1.0)).toDegrees()
-        val lon = wrapLon(atan2(unit.y, unit.x).toDegrees())
+        val lat = Math.toDegrees(asin(unit.z.coerceIn(-1.0, 1.0)))
+        val lon = wrapLon(Math.toDegrees(atan2(unit.y, unit.x)))
         return SpherePoint(lat, lon, unit, emptySet())
     }
 

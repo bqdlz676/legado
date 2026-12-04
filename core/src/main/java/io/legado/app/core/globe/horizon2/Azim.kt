@@ -3,8 +3,6 @@ package io.legado.app.core.globe.horizon2
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.toDegrees
-import kotlin.math.toRadians
 
 /**
  * 地平坐标方位角（度，从正北顺时针归一到 [0,360)）。
@@ -34,12 +32,12 @@ object Azim {
         ) {
             return 0.0
         }
-        val phi = lat.toRadians()
-        val delta = decl.toRadians()
-        val hRad = hourAngle.toRadians()
+        val phi = Math.toRadians(lat)
+        val delta = Math.toRadians(decl)
+        val hRad = Math.toRadians(hourAngle)
         val east = -sin(hRad) * cos(delta)
         val north = cos(phi) * sin(delta) - sin(phi) * cos(delta) * cos(hRad)
-        val deg = atan2(east, north).toDegrees()
+        val deg = Math.toDegrees(atan2(east, north))
         return ((deg % CYCLE) + CYCLE) % CYCLE
     }
 }

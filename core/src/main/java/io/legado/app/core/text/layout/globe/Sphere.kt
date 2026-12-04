@@ -5,8 +5,6 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlin.math.toDegrees
-import kotlin.math.toRadians
 
 /**
  * 球面构造与运算过程留下的口径标记。
@@ -125,8 +123,8 @@ data class SpherePoint(
             val lon = wrapLon(lonDeg)
             if (lon != lonDeg) flags += GlobeFlag.NORMALIZED
 
-            val latRad = lat.toRadians()
-            val lonRad = lon.toRadians()
+            val latRad = Math.toRadians(lat)
+            val lonRad = Math.toRadians(lon)
             val equatorial = cos(latRad)
             val vec = Vec3(
                 x = equatorial * cos(lonRad),
@@ -140,8 +138,8 @@ data class SpherePoint(
         fun fromVec(vec: Vec3): SpherePoint {
             val unit = vec.normalized()
             if (unit.isZero) return INVALID
-            val lat = asin(unit.z.coerceIn(-1.0, 1.0)).toDegrees()
-            val lon = atan2(unit.y, unit.x).toDegrees()
+            val lat = Math.toDegrees(asin(unit.z.coerceIn(-1.0, 1.0)))
+            val lon = Math.toDegrees(atan2(unit.y, unit.x))
             val wrapped = wrapLon(lon)
             val flags = mutableSetOf<GlobeFlag>()
             if (wrapped != lon) flags += GlobeFlag.NORMALIZED

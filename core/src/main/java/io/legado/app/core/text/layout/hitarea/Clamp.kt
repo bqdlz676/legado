@@ -1,8 +1,5 @@
 package io.legado.app.core.text.layout.hitarea
 
-import kotlin.math.maxOf
-import kotlin.math.minOf
-
 /**
  * 边界收束：把扩张后的热区裁回可注入边界内（默认口径为版心内部，不含留白）。
  *

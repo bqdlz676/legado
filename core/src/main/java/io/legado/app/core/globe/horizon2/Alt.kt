@@ -3,8 +3,6 @@ package io.legado.app.core.globe.horizon2
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.toDegrees
-import kotlin.math.toRadians
 
 /**
  * 地平坐标高度角（仰角，度）：sin h = sin φ·sin δ + cos φ·cos δ·cos H。
@@ -29,15 +27,15 @@ object Alt {
         ) {
             return 0.0
         }
-        val phi = lat.toRadians()
-        val delta = decl.toRadians()
-        val hRad = hourAngle.toRadians()
+        val phi = Math.toRadians(lat)
+        val delta = Math.toRadians(decl)
+        val hRad = Math.toRadians(hourAngle)
         val sinH = sin(phi) * sin(delta) + cos(phi) * cos(delta) * cos(hRad)
         val clamped = when {
             sinH > 1.0 -> 1.0
             sinH < -1.0 -> -1.0
             else -> sinH
         }
-        return asin(clamped).toDegrees()
+        return Math.toDegrees(asin(clamped))
     }
 }

@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.inkpath
 
 import kotlin.math.abs
 import kotlin.math.hypot
-import kotlin.math.isFinite
 import kotlin.math.sin
 
 /**

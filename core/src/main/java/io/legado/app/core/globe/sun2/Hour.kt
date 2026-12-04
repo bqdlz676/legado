@@ -2,7 +2,6 @@ package io.legado.app.core.globe.sun2
 
 import kotlin.math.round
 import kotlin.math.tan
-import kotlin.math.toRadians
 
 /**
  * 日出/日落可行性判定结果。
@@ -56,7 +55,7 @@ object Hour {
         if (lat.isNaN() || decl.isNaN() || lat.isInfinite() || decl.isInfinite()) {
             return RiseSet(0.0, rising = false, setting = false, noRise = false, noSet = false)
         }
-        val cosH = -tan(lat.toRadians()) * tan(decl.toRadians())
+        val cosH = -tan(Math.toRadians(lat)) * tan(Math.toRadians(decl))
         val noRise = cosH > 1.0
         val noSet = cosH < -1.0
         val feasible = !noRise && !noSet

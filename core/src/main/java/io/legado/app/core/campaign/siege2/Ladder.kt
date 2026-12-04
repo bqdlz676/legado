@@ -1,7 +1,6 @@
 package io.legado.app.core.campaign.siege2
 
 import kotlin.math.sin
-import kotlin.math.toRadians
 
 /**
  * 云梯梯长结果快照。
@@ -35,7 +34,7 @@ object SiegeLadder {
     fun length(wallHeight: Double, angleDeg: Double): LadderOutcome {
         val h = if (wallHeight > 0.0) wallHeight else 0.0
         if (angleDeg <= 0.0 || angleDeg >= 90.0) return LadderOutcome(h, invalid = true)
-        val length = h / sin(angleDeg.toRadians())
+        val length = h / sin(Math.toRadians(angleDeg))
         return LadderOutcome(length, invalid = false)
     }
 }

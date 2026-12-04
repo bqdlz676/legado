@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.warmap
 
 import kotlin.math.abs
-import kotlin.math.maxOf
 
 /**
  * 待避让旗标矩形。

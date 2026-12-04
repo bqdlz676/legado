@@ -2,7 +2,6 @@ package io.legado.app.core.globe.sun2
 
 import kotlin.math.round
 import kotlin.math.sin
-import kotlin.math.toRadians
 
 /**
  * 太阳赤纬近似（度）：Cooper 公式 δ ≈ 23.45°·sin[360°/365·(N−81)]。
@@ -35,6 +34,6 @@ object Decl {
         if (n < 1.0) n += YEAR_DAYS
         if (n > YEAR_DAYS) n -= YEAR_DAYS
         val phase = 360.0 / YEAR_DAYS * (n - PHASE_OFFSET)
-        return OBLIQUITY * sin(phase.toRadians())
+        return OBLIQUITY * sin(Math.toRadians(phase))
     }
 }
