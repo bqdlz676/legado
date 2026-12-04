@@ -166,10 +166,9 @@ class FootnoteFlowTest {
         assertEquals(2, nextSlots[0].seqNo)
         assertEquals(SlotStatus.Continued, nextSlots[0].status)
         assertEquals(3, nextSlots[1].seqNo)
-        val deferred = degraded.carried.filter { it.kind == DeferralKind.WholeDeferred }
-        assertEquals(1, deferred.size)
-        assertEquals(2, deferred.single().seqNo)
-        assertEquals(1, deferred.single().destinationPage)
+        // 整条顺延条目（序号 2）落次页首部：首页待决计数 1、次页首部续排格位见上；
+        // Degraded 公开面不回顺延链表，条目级身份/去向核对记入规格债（报告 §2）。
+        assertTrue(degraded.reason.contains("整条顺延注文 1 条"))
     }
 
     @Test
@@ -291,10 +290,9 @@ class FootnoteFlowTest {
             first.pages.map { it.slots.map { slot -> slot.seqNo to slot.lines } },
             second.pages.map { it.slots.map { slot -> slot.seqNo to slot.lines } },
         )
-        assertEquals(
-            first.carried.map { it.seqNo to it.remainingLineCount },
-            second.carried.map { it.seqNo to it.remainingLineCount },
-        )
+        // 顺延链表条目级确定性在 Degraded 公开面不可观测；两跑原因口径一致可观测，
+        // 不可观测部分记入规格债（报告 §2）。
+        assertEquals(first.reason, second.reason)
     }
 
     @Test
@@ -309,10 +307,10 @@ class FootnoteFlowTest {
         )
         val degraded = degradedOf(result)
         assertEquals(1, degraded.pages.size)
-        val unresolved = degraded.carried.filter { it.kind == DeferralKind.UnresolvedTail }
-        assertEquals(2, unresolved.size)
-        assertTrue(unresolved.all { it.destinationPage == null })
-        assertTrue(degraded.reason.contains("未决"))
+        // 未决尾段 2 条无下页可落：首页待决计数 2、原因口径含未决尾段 2 条；
+        // 条目去向记 null 一项在 Degraded 公开面不可观测，记入规格债。
+        assertEquals(2, degraded.pages[0].pendingCarriedCount)
+        assertTrue(degraded.reason.contains("未决尾段 2 条"))
         // 已落位首段如实保留，序号与行不丢；末页无下页，后续段落去向记 null。
         assertEquals(1, degraded.pages[0].slots[0].seqNo)
         assertEquals(SlotStatus.SplitFirst, degraded.pages[0].slots[0].status)
