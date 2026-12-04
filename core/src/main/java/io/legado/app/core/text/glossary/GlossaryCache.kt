@@ -61,7 +61,7 @@ class GlossaryCache(private val capacity: Int = DEFAULT_CAPACITY) {
         while (nextMap.size > capacity) {
             val victim = nextOrder.first()
             nextMap.remove(victim)
-            nextOrder = nextOrder.drop(1).toMutableList()
+            nextOrder.removeAt(0)
         }
         bundles = nextMap
         accessOrder = nextOrder
