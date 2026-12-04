@@ -35,6 +35,7 @@ import io.legado.app.data.entities.rule.SearchRule
 import io.legado.app.core.bootstrap.BootResult
 import io.legado.app.core.bootstrap.CoreBootstrap
 import io.legado.app.core.data.source.MapAssetSource
+import io.legado.app.help.AndroidDeviceBudget
 import io.legado.app.help.AndroidPackDiskPort
 import io.legado.app.help.AndroidPersistencePort
 import io.legado.app.help.AppFreezeMonitor
@@ -140,9 +141,9 @@ class App : Application() {
             // dup 同名分组 / bulk 全量候选池体积大，留待首查或后台按需加载，不堆进启动路径
             // （对齐数据分层口径：APK 只内置核心小数据，大词典 / 全量库按需下载预缓存）。
             launch { runCatching { io.legado.app.help.person.PersonAssets.loadCore(appCtx) } }
-            // core 组合根：单次拉起 CoreBootstrap，注入资产源 / 打包磁盘口 / 会话持久化口；
-            // boot 内部逐域 try/catch 收口，整轮异常再由本 runCatching 兜住，不阻启动、不崩。
-            // 预算快照尚无 app 实现，传 null 走默认口径，不造假实现。
+            // core 组合根：单次拉起 CoreBootstrap，注入资产源 / 打包磁盘口 / 会话持久化口 /
+            // 设备预算快照；boot 内部逐域 try/catch 收口，整轮异常再由本 runCatching 兜住，
+            // 不阻启动、不崩。
             launch {
                 runCatching {
                     if (coreBootResult != null) return@runCatching
@@ -152,10 +153,12 @@ class App : Application() {
                     }
                     val diskPort = AndroidPackDiskPort(appContext)
                     val persistence = AndroidPersistencePort(appContext)
+                    val budget = AndroidDeviceBudget(appContext).snapshot()
                     coreBootResult = CoreBootstrap.boot(
                         assets = assets,
                         disk = diskPort,
                         persistence = persistence,
+                        budget = budget,
                     )
                 }.onFailure { AppLog.put("CoreBootstrap 装配失败", it) }
             }
