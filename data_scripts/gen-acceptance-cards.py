@@ -46,11 +46,23 @@ def load_states():
 
 DEBT_PATH_RE = re.compile(r"(?:app|core)/[^\s；;，,、）)]+\.kt")
 
+# 白名单豁免：断言对象非 Kotlin 主源（布局 / 矢量资源等），无验收卡文件域可挂；
+# 只列在此处的债号允许不挂卡，附录留痕；其余债未挂卡即被 --check 守卫判 FAIL。
+DEBT_EXEMPT = {
+    "S-07": "断言对象为 res/layout 与 vector 布局资源，无 Kotlin 主源进入既有验收卡文件域；待资源规格切片落库出卡后回流挂卡。",
+}
+# 同族并档：键债与对侧债同属一类口径争议（sealed 终态族归属），文件域可能不相交，
+# 仍在各自条目上括注并档关系，条目本身不合并；规格钉一次两边同消。
+DEBT_FAMILY = {"S-04": "D-05", "D-05": "S-04"}
+# 最大单条口径缺口：卡面加显眼标记，便于 B 段先排。
+DEBT_LARGEST = {"S-06": "最大单条口径缺口（97 条 / 74 簇）"}
+
 
 def load_debts():
     """读卡输入台账：债条目作为生成器输入进卡，卡重写不丢 B 段排修口径。
     列：债号 / 现象 / 主源 file:line / 触发条件 / 影响用例条数 / B段处置建议 / 文件域。
-    现象正文里可能出现代码级 `||` 这类竖线，按「含 .kt 的格」锚定主源列，不按固定列序硬切。
+    现象正文里可能出现代码级 `||` 这类竖线，按「含 .kt 的格」锚定主源列，不按固定列序硬切；
+    纯资源债（主源格无 .kt，如 S-07）锚点落到末格文件域，列位按七列固定形回取。
     """
     debts = []
     if not os.path.exists(DEBT):
@@ -59,18 +71,24 @@ def load_debts():
         if not line.startswith("|"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 3 or not cells[0].startswith("D-") or cells[0] == "债号":
+        if len(cells) < 3 or cells[0] in ("债号",) or not re.match(r"^[DS]-\d+", cells[0]):
             continue
         i_src = next((i for i, c in enumerate(cells) if ".kt" in c), None)
         if i_src is None:
             continue
-        source = cells[i_src].strip("`").strip()
-        defect = " || ".join(x for x in cells[1:i_src] if x)
-        rest = cells[i_src + 1:]
-        trigger = rest[0] if rest else ""
-        count = next((c for c in rest if re.fullmatch(r"\d+", c)), "?")
-        ci = rest.index(count) if count in rest else 0
-        bfix = rest[ci + 1] if ci + 1 < len(rest) else ""
+        if i_src == len(cells) - 1:
+            # 主源格无 .kt（资源类债）：七列固定形回取，文件域只在末格
+            defect, source = cells[1], cells[2] if len(cells) > 2 else ""
+            trigger = cells[3] if len(cells) > 3 else ""
+            count = cells[4] if len(cells) > 4 else "?"
+            bfix = cells[5] if len(cells) > 5 else ""
+        else:
+            source = cells[i_src].strip("`").strip()
+            defect = " || ".join(x for x in cells[1:i_src] if x)
+            rest = cells[i_src + 1:]
+            trigger = rest[0] if rest else ""
+            count = rest[1] if len(rest) > 1 else "?"
+            bfix = rest[2] if len(rest) > 2 else ""
         files = []
         for m in DEBT_PATH_RE.finditer(source + "；" + cells[-1]):
             p = re.sub(r":\d+(?:[-:]\d+)*$", "", m.group(0))
@@ -79,6 +97,20 @@ def load_debts():
         debts.append(dict(id=cells[0], defect=defect, source=source,
                           trigger=trigger, count=count, bfix=bfix, files=files))
     return debts
+
+
+def debt_src_disp(s):
+    """主源格是纯路径才套反引号；「代表：…共 N 件」这类说明文字去嵌套反引号、按正文渲染。"""
+    if ".kt" not in s:
+        return s
+    if s.startswith("代表"):
+        return s.replace("`", "")
+    return "`%s`" % s
+
+
+def debt_cnt_disp(c):
+    """条数格已是「N 条 / M 簇」不再补「条」；纯数字才补。"""
+    return c if ("/" in c or "条" in c) else c + " 条"
 
 
 def debt_matches(files, domain):
@@ -210,6 +242,7 @@ def build():
     states = load_states()
     debts = load_debts()
     attached = set()
+    card_debts = []
     cards, skipped, bad, lacks, tooling = [], 0, [], [], []
     for name, c, flist in rows:
         if not commit_ok(c):
@@ -309,9 +342,14 @@ def build():
         if mine:
             lines.append("- 待偿债（本卡文件域命中 %d 条，B 段按条目改，禁凭卡自定口径）：" % len(mine))
             for d in mine:
-                lines.append("  - %s ｜现象：%s ｜主源：`%s` ｜触发：%s ｜影响：%s 条 ｜B段：%s"
-                             % (d["id"], d["defect"], d["source"], d["trigger"],
-                                d["count"], d["bfix"]))
+                note = ""
+                if d["id"] in DEBT_FAMILY:
+                    note = "（同族 %s：同属 sealed 终态族归属争议，并档裁决，答一次两边都消）" % DEBT_FAMILY[d["id"]]
+                elif d["id"] in DEBT_LARGEST:
+                    note = "（⚠️ %s）" % DEBT_LARGEST[d["id"]]
+                lines.append("  - %s ｜现象：%s ｜主源：%s ｜触发：%s ｜影响：%s ｜B段：%s%s"
+                             % (d["id"], d["defect"], debt_src_disp(d["source"]), d["trigger"],
+                                debt_cnt_disp(d["count"]), d["bfix"], note))
         st_row = states.get(cid, ["待验", "—", "—"])
         while len(st_row) < 3:
             st_row.append("—")
@@ -320,6 +358,7 @@ def build():
         lines.append("- 失败归因槽：%s" % st_row[2])
         lines.append("- 车道：验证")
         cards.append("\n".join(lines))
+        card_debts.append((cid, [d["id"] for d in mine]))
 
     head = [
         "# A 段验收卡（V 卡 · git 事实自动生成，禁手改）",
@@ -339,25 +378,42 @@ def build():
         head.append("")
         head.append("⚠️ 缺卡（台账行无有效 commit，B 段无卡可依，须补 commit）：%s" % "；".join(lacks))
     orphans = [d for d in debts if d["id"] not in attached]
-    head.append("本版共挂 %d 条债（另有 %d 条未映射到卡，见文末附录：未挂卡债）"
-                 % (len(attached), len(orphans)))
+    exempt = [d for d in orphans if d["id"] in DEBT_EXEMPT]
+    hard = [d for d in orphans if d["id"] not in DEBT_EXEMPT]
+    if hard:
+        head.append("本版共挂 %d 条债（%d 条未映射到卡，见文末附录：未挂卡债；%d 条白名单豁免见附录）"
+                     % (len(attached), len(hard), len(exempt)))
+    elif exempt:
+        head.append("本版共挂 %d 条债（%d 条白名单豁免，见文末附录：豁免债）"
+                     % (len(attached), len(exempt)))
+    else:
+        head.append("本版共挂 %d 条债，全部已映射到验收卡" % len(attached))
     out = "\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n"
-    if orphans:
-        out += "\n## 附录：未挂卡债（%d 条，文件域未命中任何验收卡；B 段须先补台账/commit 再回流挂卡）\n" % len(orphans)
-        for d in orphans:
-            out += "- %s ｜现象：%s ｜主源：`%s` ｜触发：%s ｜影响：%s 条 ｜B段：%s\n" % (
-                d["id"], d["defect"], d["source"], d["trigger"], d["count"], d["bfix"])
-    return out, len(cards), skipped, bad, lacks, len(tooling)
+    if hard:
+        out += "\n## 附录：未挂卡债（%d 条，文件域未命中任何验收卡；B 段须先补台账/commit 再回流挂卡）\n" % len(hard)
+        for d in hard:
+            out += "- %s ｜现象：%s ｜主源：%s ｜触发：%s ｜影响：%s ｜B段：%s\n" % (
+                d["id"], d["defect"], debt_src_disp(d["source"]), d["trigger"],
+                debt_cnt_disp(d["count"]), d["bfix"])
+    if exempt:
+        out += "\n## 附录：豁免债（白名单 %d 条，非 Kotlin 主源入域，守卫不判 FAIL）\n" % len(exempt)
+        for d in exempt:
+            out += "- %s ｜现象：%s ｜主源：%s ｜触发：%s ｜影响：%s ｜B段：%s\n  - 豁免理由：%s\n" % (
+                d["id"], d["defect"], debt_src_disp(d["source"]), d["trigger"],
+                debt_cnt_disp(d["count"]), d["bfix"], DEBT_EXEMPT[d["id"]])
+    orphan_ids = [d["id"] for d in hard]
+    return out, len(cards), skipped, bad, lacks, len(tooling), card_debts, orphan_ids
 
 
 VOL = re.compile(r"A段验收卡-\d+\.md$")
 IDX = "A段验收卡-索引.md"
 
 
-def plan_volumes(text):
+def plan_volumes(text, card_debts=None):
     """把整份卡文本拆成「卷文件内容清单」，<=50 张返回 None 表示走单文件形态。
     为什么单独成函数：写盘与 --check 必须共用同一份切分结果，否则校验和真实产物
     各算各的，分卷后 --check 会永远报绿而卷文件其实陈旧（这是分卷最容易漏的二阶坑）。"""
+    card_debts = card_debts or []
     blocks = re.split(r"(?m)^(?=## V-)", text)
     head, cards = blocks[0], blocks[1:]
     if len(cards) <= 50:
@@ -370,18 +426,25 @@ def plan_volumes(text):
         out.append((name, head + "".join(chunk).rstrip() + "\n"))
         ids = [re.match(r"## (V-\S+)", c).group(1) for c in chunk if re.match(r"## (V-\S+)", c)]
         idx.append("- `docs/验收卡/%s`：%s ~ %s（%d 张）" % (name, ids[0], ids[-1], len(chunk)))
-    idx.append("")
+    debt_cards = [(c, ids) for c, ids in card_debts if ids]
+    if debt_cards:
+        idx += ["", "## 挂债卡一览（%d 张卡 / %d 条债）"
+                % (len(debt_cards), sum(len(i) for _, i in debt_cards)), "",
+                "| 卡号 | 债条数 | 债号 |", "| --- | --- | --- |"]
+        for c, ids in debt_cards:
+            idx.append("| %s | %d | %s |" % (c, len(ids), "、".join(ids)))
+        idx.append("")
     idx.append("读法：先在本索引按 W 号找卷，再进该卷 `grep -n \"## V-W##\"`；主文件 `A段验收卡.md` 在分卷形态下只留表头与索引指针，不再含卡。")
     return out, "\n".join(idx) + "\n"
 
 
-def write_volumes(text):
+def write_volumes(text, card_debts=None):
     """按 plan 落盘。单文件形态：主文件即全量；分卷形态：主文件只留表头+索引指针。
     为什么主文件要瘦下来：分卷的意义是让「取一张卡」从 grep 上万行变成翻一卷，
     若主文件仍写全量，卡就有两份副本，既算双份行数又会与卷文件不同步漂移。"""
     d = os.path.dirname(OUT)
     os.makedirs(d, exist_ok=True)
-    plan = plan_volumes(text)
+    plan = plan_volumes(text, card_debts)
     if plan is None:
         cur = set()
     else:
@@ -402,10 +465,10 @@ def write_volumes(text):
             head.rstrip() + "\n\n> 已分卷，卡本体见 `docs/验收卡/" + IDX + "`。\n")
 
 
-def check_volumes(text):
+def check_volumes(text, card_debts=None):
     """--check 的卷校验：卷文件必须与本轮切分逐字节一致，索引必须列出全部卷。"""
     d = os.path.dirname(OUT)
-    plan = plan_volumes(text)
+    plan = plan_volumes(text, card_debts)
     if plan is None:
         return [o for o in os.listdir(d) if VOL.match(o) or o == IDX] if os.path.isdir(d) else []
     vols, index = plan
@@ -421,18 +484,24 @@ def check_volumes(text):
 
 
 def main():
-    text, n, skipped, bad, lacks, ntool = build()
+    text, n, skipped, bad, lacks, ntool, card_debts, orphan_ids = build()
     check = "--check" in sys.argv
     volbad = []
     if not check:
-        write_volumes(text)
+        write_volumes(text, card_debts)
     else:
-        volbad = check_volumes(text)
-    ok = (n > 0 and not bad and not volbad)
+        volbad = check_volumes(text, card_debts)
+    ok = (n > 0 and not bad and not volbad and not orphan_ids)
+    if volbad:
+        detail = "｜卷不一致：%s" % "、".join(volbad)
+    elif orphan_ids:
+        detail = "｜挂卡守卫：%s 未挂到任何验收卡" % "、".join(orphan_ids)
+    elif check:
+        detail = "｜--check 只比对未写盘"
+    else:
+        detail = ""
     print("ACCEPTANCE-CARDS: %s（%d 卡 / 缺卡 %d / 纯净违例 %d / 工具单 %d）%s"
-          % ("PASS" if ok else "FAIL", n, skipped, len(bad), ntool,
-             ("｜卷不一致：%s" % "、".join(volbad)) if volbad
-             else ("" if not check else "｜--check 只比对未写盘")))
+          % ("PASS" if ok else "FAIL", n, skipped, len(bad), ntool, detail))
     return 0 if ok else 1
 
 
