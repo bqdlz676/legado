@@ -19,16 +19,19 @@ enum class NormalizeProfile(
     val unifyPunct: Boolean,
 ) {
 
+    // 枚举条目先于 companion 初始化，构造参数不能引用 companion 常量；分组名以字面量落位，
+    // 与下方 companion 公开常量同值（外部仍按 NormalizeProfile.GROUP_* 取用）。
+
     /** 严格：只繁简折叠，异体 / 避讳 / 标点全不动，专名精配口径。 */
-    STRICT("严格", setOf(GROUP_TRAD), unifyPunct = false),
+    STRICT("严格", setOf("trad"), unifyPunct = false),
 
     /** 通行：繁简 + 异体字并轨；出厂默认档，兼顾召回与字面精度。 */
-    COMMON("通行", setOf(GROUP_TRAD, GROUP_VARIANT), unifyPunct = false),
+    COMMON("通行", setOf("trad", "variant"), unifyPunct = false),
 
     /** 宽松：通行口径另加避讳缺笔补正与标点统一；古籍宽检口径，误合并风险最高。 */
     LOOSE(
         "宽松",
-        setOf(GROUP_TRAD, GROUP_VARIANT, GROUP_TABOO, GROUP_PUNCT),
+        setOf("trad", "variant", "taboo", "punct"),
         unifyPunct = true,
     );
 

@@ -179,11 +179,11 @@ object WordBoundaryPicker {
         val right = words.firstOrNull { it.start >= position }
         val leftDistance = if (left == null) Int.MAX_VALUE else position - left.endExclusive
         val rightDistance = if (right == null) Int.MAX_VALUE else right.start - position
-        val chosen = when {
-            right != null && (left == null || rightDistance <= leftDistance) -> right
-            left != null -> left
-            else -> right
-        }
+        // 词表非空不变量下左右至少其一非空；末位 Elvis 回落首词，防不变量被打破时穿透 null。
+        val chosen: Word = right?.takeIf { left == null || rightDistance <= leftDistance }
+            ?: left
+            ?: right
+            ?: words.first()
         val surface = classify(text[position])
         val reason = "落点位于${if (surface == CharKind.SPACE) "空白" else "标点"}（下标 $position），" +
             "已取最近词「${text.substring(chosen.start, chosen.endExclusive)}」"

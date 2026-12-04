@@ -125,7 +125,7 @@ object RelationGraphProjection {
             val size = if (cid >= 0) clusters[cid].size else 1
             ProjectedScreenNode(
                 id = node.id,
-                label = node.label,
+                text = node.label,
                 worldX = node.x,
                 worldY = node.y,
                 x = screenXs[i],
@@ -343,7 +343,8 @@ data class RelationGraphEdge(
 /** 投影后的单节点（屏幕坐标 + 所属簇 + 标签位）。 */
 data class ProjectedScreenNode(
     val id: String,
-    val label: String,
+    /** 节点展示名原文（与落位标签 [label] 区分：一为文本，一为屏幕标签位）。 */
+    val text: String,
     val worldX: Double,
     val worldY: Double,
     /** 屏幕 x（px，视窗左上角为原点）。 */

@@ -316,6 +316,8 @@ object EffectiveReadingAttributor {
                 TrimReason.BACKGROUND -> result.backgroundMs += gapMs
                 TrimReason.SCREEN_OFF -> result.screenOffMs += gapMs
                 TrimReason.JUMP -> result.jumpMs += gapMs
+                // 超长单片裁剪在 mergeAndTrim 阶段单独记账；扫间隔阶段不产生 OVERSIZE_CAP 原因。
+                TrimReason.OVERSIZE_CAP -> Unit
                 null -> result.activeGaps += TimeGap(cur.atMs, next.atMs)
             }
         }

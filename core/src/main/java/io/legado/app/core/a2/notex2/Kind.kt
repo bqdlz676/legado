@@ -18,7 +18,7 @@ enum class NoteKind {
     ANNOTATION,
 
     /** 资料：外部引用的背景材料。 */
-    REFERENCE,
+    REFERENCE;
 
     companion object {
 

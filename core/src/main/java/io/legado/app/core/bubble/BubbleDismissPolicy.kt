@@ -516,5 +516,8 @@ sealed class DismissOutcome {
         override val reuse: ReuseDecision,
         override val teardown: TeardownPlan,
         override val reason: String,
-    ) : DismissOutcome()
+    ) : DismissOutcome() {
+        // 非法输入按快照释放口径收口：不还原位置，与 RELEASE_SNAPSHOT 语义一致。
+        override val kind: DismissKind get() = DismissKind.RELEASE_SNAPSHOT
+    }
 }

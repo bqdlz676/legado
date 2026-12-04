@@ -69,7 +69,8 @@ class CiStore private constructor(
             val degraded = ArrayList<String>()
             var skipped = 0
 
-            val zhRecords = loadLdic(zhCiPath, load, log, degraded)
+            // 主表缺失 / 畸形按空表兜底（与拼音表空表口径一致），不穿透 null 到装配层。
+            val zhRecords = loadLdic(zhCiPath, load, log, degraded) ?: emptyList()
 
             val pinyinByWord = HashMap<String, String>()
             loadLdic(pinyinPath, load, log, degraded)?.forEach { record ->

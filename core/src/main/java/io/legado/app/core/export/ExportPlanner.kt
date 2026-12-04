@@ -242,7 +242,7 @@ object ExportPlanner {
 
         ExportMode.PerChapter -> chapters.indices.map { it..it }
 
-        ExportMode.PerChapters -> chapters.indices.chunked(step).map { it.first..it.last }
+        ExportMode.PerChapters -> chapters.indices.chunked(step).map { it.first()..it.last() }
 
         ExportMode.ByCharCount -> chunkByThreshold(chapters, charThreshold)
     }

@@ -131,9 +131,9 @@ object Quantize {
         }
         val n = box.size
         val aa = (a / n).toInt().coerceIn(0, 255)
-        val rr = (r / n).roundToInt().coerceIn(0, 255)
-        val gg = (g / n).roundToInt().coerceIn(0, 255)
-        val bb = (b / n).roundToInt().coerceIn(0, 255)
+        val rr = (r / n.toDouble()).roundToInt().coerceIn(0, 255)
+        val gg = (g / n.toDouble()).roundToInt().coerceIn(0, 255)
+        val bb = (b / n.toDouble()).roundToInt().coerceIn(0, 255)
         val alpha = if (aa == 0) 0xFF else aa
         return (alpha shl 24) or (rr shl 16) or (gg shl 8) or bb
     }

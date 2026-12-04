@@ -51,7 +51,7 @@ object Trace {
         val queue = ArrayDeque<Cell>()
         val component = mutableListOf<Cell>()
         queue.add(Cell(startRow, startCol))
-        visited[startRow][startCol][startCol] = true
+        visited[startRow][startCol] = true
         while (queue.isNotEmpty()) {
             val cell = queue.removeFirst()
             component += cell
@@ -59,7 +59,7 @@ object Trace {
                 if (grid[neighbor.row][neighbor.col] == target &&
                     !visited[neighbor.row][neighbor.col]
                 ) {
-                    visited[neighbor.row][neighbor.col][neighbor.col] = true
+                    visited[neighbor.row][neighbor.col] = true
                     queue.add(neighbor)
                 }
             }

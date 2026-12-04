@@ -173,6 +173,6 @@ class AncientCoords(
 
         private fun Double.sq(): Double = this * this
 
-        private fun Double?.toDoubleOrNullSafe(): Double? = this?.trim()?.toDoubleOrNull()
+        private fun String?.toDoubleOrNullSafe(): Double? = this?.trim()?.toDoubleOrNull()
     }
 }

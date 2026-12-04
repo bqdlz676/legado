@@ -23,22 +23,29 @@ class AssetLineReader(
 ) {
 
     /** 装配层行序列口；[relPath] 相对 assets 根。 */
-    fun invoke(relPath: String): Sequence<String> {
+    operator fun invoke(relPath: String): Sequence<String> {
         val stream = source.open(relPath) ?: run {
             degradationLog.record(relPath, "missing")
             return emptySequence()
         }
         return sequence {
-            runCatching {
-                BufferedReader(InputStreamReader(stream, StandardCharsets.UTF_8)).use { reader ->
-                    while (true) {
-                        val line = reader.readLine() ?: break
-                        yield(line)
-                    }
-                }
-            }.getOrElse {
-                // 读流中途失败：关句柄收尾，不向装配层抛穿透异常。
+            // 受限协程作用域内 yield 只能直接挂在 sequence 构建器上，不能嵌进非 inline  lambda；
+            // 故打开失败用 try/catch 收尾，读行循环留在构建器作用域内。
+            val reader: BufferedReader = try {
+                BufferedReader(InputStreamReader(stream, StandardCharsets.UTF_8))
+            } catch (t: Throwable) {
                 runCatching { stream.close() }
+                return@sequence
+            }
+            try {
+                while (true) {
+                    val line = reader.readLine() ?: break
+                    yield(line)
+                }
+            } catch (t: Throwable) {
+                // 读流中途失败：已读出的行照常带出，句柄在 finally 收尾，不向装配层抛穿透异常。
+            } finally {
+                runCatching { reader.close() }
             }
         }
     }
