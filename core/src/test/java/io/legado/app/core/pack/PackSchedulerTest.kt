@@ -122,7 +122,10 @@ class PackSchedulerTest {
         val installer = PackInstaller(disk, PackVerifier(disk), store)
         val planner = PackPlanner(StorageGuard(disk), Long.MAX_VALUE)
 
-        val scheduler = PackScheduler(
+        // 构造期进度回调里要回写同一编排器；局部 val 在自身初始化器内不可见，先用可空占位持有，
+        // 构造完成后再取出非空实例供后续批次调用（回调在 runBatch 执行期才触发，引用届时已就位）。
+        var schedulerRef: PackScheduler? = null
+        schedulerRef = PackScheduler(
             manifest = manifestFull,
             planner = planner,
             downloader = downloader,
@@ -132,11 +135,12 @@ class PackSchedulerTest {
             onProgress = { p ->
                 // b 下出第一块后撤选：触发取消探针在下一块边界停流。
                 if (p.packId == "b" && p.state == PackState.Downloading && p.downloaded > 0) {
-                    scheduler.updateSelection(PackSelection(chosen = setOf("a")))
+                    schedulerRef!!.updateSelection(PackSelection(chosen = setOf("a")))
                 }
             },
             selection = PackSelection(chosen = setOf("a", "b")),
         )
+        val scheduler = schedulerRef!!
 
         val first = scheduler.runBatch(NetworkState(true, true), PowerState(true, 100))
         assertEquals(listOf("a"), first.completed)

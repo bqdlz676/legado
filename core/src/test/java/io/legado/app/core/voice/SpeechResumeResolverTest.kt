@@ -33,6 +33,10 @@ class SpeechResumeResolverTest {
         return outcome as SpeechResumeOutcome.Normal
     }
 
+    /** 快捷入口：对齐生产件 [SpeechResumeResolver.resolve]。 */
+    private fun resolve(request: SpeechResumeRequest): SpeechResumeOutcome =
+        SpeechResumeResolver.resolve(request)
+
     private fun request(
         chunks: List<SpeechChunkInfo>,
         block: Int,
@@ -310,7 +314,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `跳章到已读章仍落当前章句首`() {
         val out = normal(resolve(
-            request(chunks(3, 3), block = 1, sentence = 2, reason = InterruptReason.UserJumpChapter, chapter = 1),
+            request(chunks(3, 3, chapter = 1), block = 1, sentence = 2, reason = InterruptReason.UserJumpChapter),
         ))
         assertTrue(out.checkpointVoided)
         assertEquals(1, out.position.blockIndex)

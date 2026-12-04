@@ -81,7 +81,7 @@ class MarginNoteTest {
 
         val result = Anchor.anchor(note("a", "批注"), body, gap = -5f)
 
-        assertEquals(0, result.gap, 0.001f)
+        assertEquals(0f, result.gap, 0.001f)
         assertEquals(AnchorStatus.CLAMPED, result.status)
         assertEquals(30f, result.baselineY, 0.001f)
     }
@@ -200,7 +200,7 @@ class MarginNoteTest {
         assertEquals(1, stats.droppedCount)
         // 降级 = tooSmall + moved + dropped。
         assertEquals(3, stats.degradedCount)
-        assertEquals((1f + 0.8f + 1f + 1f + 0.6f) / 5, stats.avgRatio, 0.001)
+        assertEquals((1.0 + 0.8 + 1.0 + 1.0 + 0.6) / 5, stats.avgRatio, 0.001)
         assertEquals((3 + 3 + 3 + 0 + 0) / 5.0, stats.avgCharsPerLine, 0.001)
     }
 

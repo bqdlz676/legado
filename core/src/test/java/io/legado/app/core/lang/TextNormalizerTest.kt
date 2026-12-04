@@ -19,16 +19,16 @@ class TextNormalizerTest {
 
     /** 取结论 sealed 分支名：状态断言走 assertEquals，不写 `assertTrue(...) is ...`。 */
     private fun stateName(result: TextNormalizer.NormalizeResult): String = when (result) {
-        is TextNormalizer.Normalized -> "Normalized"
-        is TextNormalizer.EmptyInput -> "EmptyInput"
-        is TextNormalizer.BlankInput -> "BlankInput"
-        is TextNormalizer.OversizedInput -> "OversizedInput"
-        is TextNormalizer.NoRuleEnabled -> "NoRuleEnabled"
+        is TextNormalizer.NormalizeResult.Normalized -> "Normalized"
+        is TextNormalizer.NormalizeResult.EmptyInput -> "EmptyInput"
+        is TextNormalizer.NormalizeResult.BlankInput -> "BlankInput"
+        is TextNormalizer.NormalizeResult.OversizedInput -> "OversizedInput"
+        is TextNormalizer.NormalizeResult.NoRuleEnabled -> "NoRuleEnabled"
     }
 
     /** 从成品结论里取 Normalized 分支；红点：边界态走错分支时这里直接抛 ClassCastException。 */
-    private fun asNormalized(result: TextNormalizer.NormalizeResult): TextNormalizer.Normalized =
-        result as TextNormalizer.Normalized
+    private fun asNormalized(result: TextNormalizer.NormalizeResult): TextNormalizer.NormalizeResult.Normalized =
+        result as TextNormalizer.NormalizeResult.Normalized
 
     @Test
     fun `全角数字与字母转半角`() {
@@ -156,7 +156,7 @@ class TextNormalizerTest {
         val raw = "a".repeat(TextNormalizer.MAX_INPUT_LENGTH + 1)
         val result = normalizer.normalize(raw)
         assertEquals("OversizedInput", stateName(result))
-        val oversized = result as TextNormalizer.OversizedInput
+        val oversized = result as TextNormalizer.NormalizeResult.OversizedInput
         assertEquals(TextNormalizer.MAX_INPUT_LENGTH + 1, oversized.length)
     }
 

@@ -16,7 +16,7 @@ class Budget2Test {
 
     /** 正常：字节与条目名额都够时条目准入成功，回执余量同步回落。 */
     @Test
-    void admitWithinLimits() {
+    fun admitWithinLimits() {
         val cap = Cap(maxBytes = 1000L, maxEntries = 4)
         val result = cap.admit("a", 60L, weight = 1)
         assertTrue(result.admitted)
@@ -27,7 +27,7 @@ class Budget2Test {
 
     /** 边界：条目数触顶时淘汰权重最高的条目，回执 trimmed 带回被踢键。 */
     @Test
-    void entryLimitEvictsHeaviestWeight() {
+    fun entryLimitEvictsHeaviestWeight() {
         val cap = Cap(maxBytes = 10000L, maxEntries = 2)
         cap.admit("a", 10L, weight = 1)
         cap.admit("b", 10L, weight = 5)
@@ -39,7 +39,7 @@ class Budget2Test {
 
     /** 边界：字节触顶时淘汰存量条目腾出字节，同权重按插入序先入先出。 */
     @Test
-    void byteLimitEvictsByWeightThenOrder() {
+    fun byteLimitEvictsByWeightThenOrder() {
         val cap = Cap(maxBytes = 100L, maxEntries = 10)
         cap.admit("a", 60L, weight = 1)
         cap.admit("b", 50L, weight = 1)
@@ -79,7 +79,7 @@ class Budget2Test {
 
     /** 正常：基本类型按栈槽宽度累加，已知字节合计正确。 */
     @Test
-    void knownTypesAccumulateBytes() {
+    fun knownTypesAccumulateBytes() {
         val estimator = Estimator()
         val result = estimator.estimate(
             listOf(
@@ -96,7 +96,7 @@ class Budget2Test {
 
     /** 边界：UNKNOWN 按 8 字节上限计入，unknown 计数 +1，回执带保守口径说明。 */
     @Test
-    void unknownTypeCountedAtCeiling() {
+    fun unknownTypeCountedAtCeiling() {
         val estimator = Estimator()
         val result = estimator.estimate(listOf(Field("text", FieldType.UNKNOWN)))
         assertEquals(0L, result.knownBytes)
@@ -107,7 +107,7 @@ class Budget2Test {
 
     /** 正常：混合字段总字节 = 已知合计 + 未知字段数 × 上限值。 */
     @Test
-    void mixedEstimateCombinesKnownAndUnknown() {
+    fun mixedEstimateCombinesKnownAndUnknown() {
         val estimator = Estimator()
         val result = estimator.estimate(
             listOf(Field("age", FieldType.INT), Field("name", FieldType.UNKNOWN)),
@@ -149,7 +149,7 @@ class Budget2Test {
 
     /** 边界：条目本身超过整条字节上限，淘汰光存量仍不准入，回执不带淘汰清单。 */
     @Test
-    void oversizedEntryRejectedAfterEviction() {
+    fun oversizedEntryRejectedAfterEviction() {
         val cap = Cap(maxBytes = 100L, maxEntries = 10)
         val result = cap.admit("huge", 200L, weight = 1)
         assertFalse(result.admitted)
@@ -159,7 +159,7 @@ class Budget2Test {
 
     /** 边界：负体积按 0 计入，不把负字节带进余额计算。 */
     @Test
-    void negativeSizeClampedToZero() {
+    fun negativeSizeClampedToZero() {
         val cap = Cap(maxBytes = 100L, maxEntries = 4)
         val result = cap.admit("neg", -50L, weight = 1)
         assertTrue(result.admitted)
