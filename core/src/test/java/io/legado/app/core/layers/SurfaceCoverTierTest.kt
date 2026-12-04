@@ -36,7 +36,7 @@ class SurfaceCoverTierTest {
         is CoverVerdict.Resolved -> verdict.tier
         is CoverVerdict.Degraded -> verdict.tier
         is CoverVerdict.Rejected -> fail("应为可出档位，实得 Rejected：${verdict.reason}")
-    }
+    } as CoverTier
 
     @Test
     fun `forest mid elevation gentle slope resolves deep green forest`() {
