@@ -84,9 +84,9 @@
     },
     "place": {
       "form": "flat",
-      "rows": 14980,
-      "bytes": 7704166,
-      "sha256": "3df5566ed56b6d349d9e7a78aee70c2be490cf0df58d05c0ab890c5ff451583b",
+      "rows": 54300,
+      "bytes": 25749690,
+      "sha256": "a53a7d9efdd06e1ab485d13f36903038809d6b77c9883ebc7fd31630bcccc3c5",
       "shards": null
     },
     "reading": {
@@ -162,32 +162,32 @@
   },
   "totals": {
     "domains": 17,
-    "rows": 352482,
+    "rows": 391802,
     "auxRows": 827046
   },
   "retired": {
     "form": "sharded",
     "dir": "_retired",
     "shardCount": 3,
-    "totalRows": 339473,
+    "totalRows": 397218,
     "shards": [
       {
         "part": "part-000.tsv",
-        "rows": 105407,
-        "bytes": 33070079,
-        "sha256": "8d37587754b545b315c1f751fe124402e758d64a79eb5bbd13e88858ac0461fd"
+        "rows": 124661,
+        "bytes": 34829198,
+        "sha256": "9c1b4d19077ac1d36345465058d66c803d7310c83e748956f0438b00bed04994"
       },
       {
         "part": "part-001.tsv",
-        "rows": 60891,
-        "bytes": 31793145,
-        "sha256": "93ab6375dfd1952e82a8f232b092cf6765b2eae6ca58a6946b0832fdbeceb0ee"
+        "rows": 80108,
+        "bytes": 33602745,
+        "sha256": "1af26a27fd8840c2c2ae03ee4f70defd7b7c2b1d04d1aebfa862ab145ba6c109"
       },
       {
         "part": "part-002.tsv",
-        "rows": 173175,
-        "bytes": 31182321,
-        "sha256": "1639d64e04534e9e3f31e3f866dc980a45ac7e973c0025dd32b309ed6d69ab4d"
+        "rows": 192449,
+        "bytes": 32977658,
+        "sha256": "7524a3a7d2314f60b9592e3a145b3bd463d65e7f2105510f9be97b55289156e9"
       }
     ],
     "enriched": 110912
