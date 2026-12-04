@@ -332,20 +332,6 @@ object BookMetadataMerger {
         }
     }
 
-    /** 择优结果转字符串字段态；备注透传（如简介超限）。 */
-    private fun <T> ScalarPick.toFieldValue(note: String? = null, mapValue: (Candidate) -> T): FieldValue<T> {
-        return FieldValue.Resolved(
-            FieldWinner(
-                value = mapValue(winner),
-                sourceId = winner.sourceId,
-                sourceIndex = winner.sourceIndex,
-                confidence = confidence,
-                dropped = dropped,
-                note = note,
-            ),
-        )
-    }
-
     /** 多值合并：按入参顺序遍历，新值首现入列；重复值源级留痕；贡献者按首现登记。 */
     private fun mergeList(
         sources: List<SourceRecord>,
