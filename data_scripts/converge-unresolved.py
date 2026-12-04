@@ -709,6 +709,19 @@ def _count_shard_rows(dom: str) -> int:
 
 
 def write_index(index_domains: dict[str, dict], summary: dict[str, dict]) -> None:
+    # aux 辅助台账块不属于本轮收敛产物：重读旧 index 原样带回，避免 converge 重写
+    # 顶层 index 时把 aux 登记与 totals.auxRows 静默丢掉（metrics 由 collect 刷新链
+    # 按实盘重算，此处只保声明，不重算）。
+    prev_aux: list = []
+    prev_aux_rows: int | None = None
+    if os.path.exists(INDEX_FILE):
+        try:
+            with open(INDEX_FILE, encoding="utf-8") as f:
+                prev_idx = json.load(f)
+            prev_aux = prev_idx.get("aux") or []
+            prev_aux_rows = (prev_idx.get("totals") or {}).get("auxRows")
+        except (ValueError, OSError):
+            prev_aux, prev_aux_rows = [], None
     payload = {
         "schemaVersion": SCHEMA_VERSION,
         "tool": TOOL_NAME,
@@ -720,7 +733,10 @@ def write_index(index_domains: dict[str, dict], summary: dict[str, dict]) -> Non
             "domains": len(index_domains),
             "rows": sum(v.get("rows", 0) for v in index_domains.values()),
         },
+        "aux": prev_aux,
     }
+    if prev_aux_rows is not None:
+        payload["totals"]["auxRows"] = prev_aux_rows
 
     def _w(f):
         json.dump(payload, f, ensure_ascii=False, indent=2)

@@ -1,4 +1,4 @@
-# marx 域未解台账（converge-unresolved.py 收敛重排；统一 schema 见 README.md）
+# marx 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 marx-concept-excerpt-全部概念的原著德/英公版原文摘录	marx	全部概念的原著德/英公版原文摘录	MIA/Wikisource/PG/Archive 本轮复测仍 000/503 不可达，未取到公版原文；当前摘录为中文选读件译文，已标译本。20261203 判定：维持未解，缺德/英公版原文附中译；公版源可达后逐条补	S2a/S2b/S2c|-|recorded	dbpedia-marx|http://dbpedia.org/resource/Karl_Marx|pending;wikisource-marx|https://zh.wikisource.org/|pending	weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源	0		NEW	
 marx-concept-excerpt-简单再生产 / 原始公社 摘录	marx	简单再生产 / 原始公社 摘录	快照无对应独立公版/译文句段，quote 置 null。20261203 判定：维持未解，缺德/英公版原文附中译；待 MIA/Wikisource 可达后补	S2b/S5i|-|recorded	dbpedia-marx|http://dbpedia.org/resource/Karl_Marx|pending;wikisource-marx|https://zh.wikisource.org/|pending	weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源	0		NEW	

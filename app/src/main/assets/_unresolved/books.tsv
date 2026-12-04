@@ -1,4 +1,4 @@
-# books 域未解台账（converge-unresolved.py 收敛重排；统一 schema 见 README.md）
+# books 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 1	books	史记（130 卷）	正文全文	zh.wikisource.org 主页与 Special:Export 均 25s 超时（curl exit 28）；ctext.org 返回 200 但正文页仅 2781 字节为拦截页；已找到可用路径：dumps.wikimedia.org 可达，zhwikisource 整包 10947203445 字节，data_scripts/fetch-wikisource-dump.py 流式抽取中（--stream）	ctext.org 直连正文接口重试；zh.wikisource 换 API 端点；本地旧项目归档查是否含史部	weekly: 任一 PD 源恢复即抓，抓后按卷落 books/ 并补 _catalog	1	2026-12-02T16:16:00Z	SOLVED-CANDIDATE	史部与诸子是第一底本；缺则人物别名/典故出处/地名沿革/名物训释全无回源底本；2026-12-03 已得全文落盘 books/史记.txt（非空行 6003，sha256 5329b81243df），待复核销账
 2	books	汉书（100 篇）	正文全文	同上（wikisource 超时、ctext 拦截页）；已找到可用路径：dumps.wikimedia.org 可达，zhwikisource 整包 10947203445 字节，data_scripts/fetch-wikisource-dump.py 流式抽取中（--stream）	同上	weekly: 源恢复即抓，缺卷点名	1	2026-12-02T16:16:00Z	SOLVED-CANDIDATE	史部与诸子是第一底本；缺则人物别名/典故出处/地名沿革/名物训释全无回源底本；2026-12-03 已得全文落盘 books/汉书.txt（非空行 5005，sha256 3fccbee46cbe），待复核销账

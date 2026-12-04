@@ -1,4 +1,4 @@
-# leishu 域未解台账（converge-unresolved.py 收敛重排；统一 schema 见 README.md）
+# leishu 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 leishu-北堂书钞-1048-158	leishu	书檄云集初不立草	标目与括号错位或越界，无法切出干净题名	local-derived|-|类书索引流水线登记	leishu-index-recheck|-|pending;public-classic-recheck|-|pending	weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源	0		NEW	北堂书钞:1048
 leishu-北堂书钞-1048-159	leishu	藻蔚华幄芳逸云雾	标目与括号错位或越界，无法切出干净题名	local-derived|-|类书索引流水线登记	leishu-index-recheck|-|pending;public-classic-recheck|-|pending	weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源	0		NEW	北堂书钞:1048

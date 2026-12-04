@@ -1,4 +1,4 @@
-# campaign 域未解台账（converge-unresolved.py 收敛重排；统一 schema 见 README.md）
+# campaign 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
 id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
 campaign-MR-007	campaign	MR-007	adj-mileage-unstable	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	wikisource-zh|https://zh.wikisource.org/|pending;public-yearbook|https://people.com.cn/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
 campaign-MR-017	campaign	MR-017	no-name-match	auto-derived|-|自动补：源表未给已试路径，周更 CI 重试	wikisource-zh|https://zh.wikisource.org/|pending;public-yearbook|https://people.com.cn/|pending	weekly: 自动补：源表未给重试策略，周更 CI 重试	0		NEW	自动补：源表未给，周更 CI 重试
