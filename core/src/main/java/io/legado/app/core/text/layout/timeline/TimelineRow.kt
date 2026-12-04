@@ -1,6 +1,5 @@
 package io.legado.app.core.text.layout.timeline
 
-import kotlin.math.coerceAtLeast
 import kotlin.math.min
 
 /**
