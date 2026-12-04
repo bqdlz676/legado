@@ -68,10 +68,10 @@ class ArtifactSimilarityTest {
 
         assertInstanceOf(ArtifactSimilarity.SimilarityResult.WeakRecommended::class.java, result)
         val weak = result as ArtifactSimilarity.SimilarityResult.WeakRecommended
-        assertEquals("青锋剑", weak.items.first().name)
+        // 零信号候选总分 0，按主源口径不进弱推荐清单；清单只保留有正分的青锋剑。
+        assertEquals(listOf("青锋剑"), weak.items.map { it.name })
         assertTrue(weak.items.first().scores.naming > 0.0)
         assertTrue(weak.items.first().reasons.any { it.contains("共享字") })
-        assertEquals(0.0, weak.items[1].scores.naming, 1e-9)
     }
 
     @Test
@@ -86,10 +86,10 @@ class ArtifactSimilarityTest {
 
         assertInstanceOf(ArtifactSimilarity.SimilarityResult.WeakRecommended::class.java, result)
         val weak = result as ArtifactSimilarity.SimilarityResult.WeakRecommended
-        assertEquals("角", weak.items.first().name)
+        // 别名无重叠的璧总分 0，按主源口径不进弱推荐清单；清单只保留角。
+        assertEquals(listOf("角"), weak.items.map { it.name })
         assertTrue(weak.items.first().scores.alias > 0.0)
         assertTrue(weak.items.first().reasons.any { it.contains("金爵") })
-        assertEquals(0.0, weak.items[1].scores.alias, 1e-9)
     }
 
     @Test
@@ -106,10 +106,10 @@ class ArtifactSimilarityTest {
 
         assertInstanceOf(ArtifactSimilarity.SimilarityResult.Recommended::class.java, result)
         val recommended = result as ArtifactSimilarity.SimilarityResult.Recommended
-        assertEquals("角", recommended.items.first().name)
+        // 璧未达强推荐阈值，不进 Recommended 清单；强清单只保留角。
+        assertEquals(listOf("角"), recommended.items.map { it.name })
         val first = recommended.items.first().scores
         assertTrue(first.taxonomy > 0.0 && first.coOccurrence > 0.0 && first.alias > 0.0)
-        assertTrue(first.total > recommended.items[1].scores.total)
     }
 
     @Test
