@@ -133,7 +133,7 @@ class TagTree2Test {
         )
         val link = NodeLinker.link(records)
         val rollup = Rollup.rollup(link.roots)
-        val stats = TagTreeStats.build(link, rollup)
+        val stats = TagTreeStatsOps.build(link, rollup)
         assertEquals(4, stats.nodeCount)
         assertEquals(3, stats.levelCount)
         assertEquals(0.75, stats.avgChildren, 1e-9)
@@ -144,7 +144,7 @@ class TagTree2Test {
     fun emptyTreeStatsBaseline() {
         val link = NodeLinker.link(emptyList())
         val rollup = Rollup.rollup(link.roots)
-        val stats = TagTreeStats.build(link, rollup)
+        val stats = TagTreeStatsOps.build(link, rollup)
         assertEquals(TagTreeStats.Empty, stats)
         assertEquals(0, stats.levelCount)
         assertEquals(0.0, stats.avgChildren, 1e-9)

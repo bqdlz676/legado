@@ -31,7 +31,7 @@ sealed interface HealthAction {
 /**
  * 报告翻建议内核（纯函数，不改入参）。
  */
-object HealthAction {
+object HealthActionOps {
 
     /**
      * 按逐件结果出动作清单；全部健康时返空表。条目顺序与探针结果序一致，两轮一致。

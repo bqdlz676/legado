@@ -24,7 +24,7 @@ data class ChapterSummary(
          *
          * @param deviations [Inspector] 产出的偏差清单。
          */
-        fun build(deviations: List<Deviation>): ChapterSummary {
+        fun build(deviations: List<Inspector.Deviation>): ChapterSummary {
             val worst = HashMap<Metric, WorstHit>()
             val deviatingPages = HashSet<Int>()
 

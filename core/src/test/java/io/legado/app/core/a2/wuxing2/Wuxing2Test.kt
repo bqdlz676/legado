@@ -16,21 +16,21 @@ class Wuxing2Test {
     /** 正常：传统名查表命中对应五行。 */
     @Test
     fun byLabelKnownElement() {
-        assertEquals(Element.MU, Element.byLabel("木"))
-        assertEquals(Element.SHUI, Element.byLabel("水"))
+        assertEquals(Element.MU, ElementOps.byLabel("木"))
+        assertEquals(Element.SHUI, ElementOps.byLabel("水"))
     }
 
     /** 非法线：未收录名返 UNKNOWN，不抛异常。 */
     @Test
     fun byLabelUnknownFallback() {
-        assertEquals(Element.UNKNOWN, Element.byLabel("风"))
-        assertEquals(Element.UNKNOWN, Element.byLabel(""))
+        assertEquals(Element.UNKNOWN, ElementOps.byLabel("风"))
+        assertEquals(Element.UNKNOWN, ElementOps.byLabel(""))
     }
 
     /** 正常：已知五行取基准色，unknown=false。 */
     @Test
     fun colorOfKnownElement() {
-        val result = Element.colorOf(Element.JIN)
+        val result = ElementOps.colorOf(Element.JIN)
         assertFalse(result.unknown)
         assertEquals(0xFFE8E8E4.toInt(), result.argb)
     }
@@ -38,7 +38,7 @@ class Wuxing2Test {
     /** 非法线：UNKNOWN 走中性灰支路。 */
     @Test
     fun colorOfUnknownIsNeutral() {
-        val result = Element.colorOf(Element.UNKNOWN)
+        val result = ElementOps.colorOf(Element.UNKNOWN)
         assertTrue(result.unknown)
         assertEquals(0xFF808080.toInt(), result.argb)
     }
@@ -46,7 +46,7 @@ class Wuxing2Test {
     /** 正常：同类判 SAME，不判生克。 */
     @Test
     fun relationSameElement() {
-        val result = Element.relation(Element.HUO, Element.HUO)
+        val result = ElementOps.relation(Element.HUO, Element.HUO)
         assertFalse(result.invalid)
         assertEquals(RelationKind.SAME, result.kind)
     }
@@ -54,7 +54,7 @@ class Wuxing2Test {
     /** 正常：木生火，判 GENERATES。 */
     @Test
     fun relationGenerates() {
-        val result = Element.relation(Element.MU, Element.HUO)
+        val result = ElementOps.relation(Element.MU, Element.HUO)
         assertFalse(result.invalid)
         assertEquals(RelationKind.GENERATES, result.kind)
     }
@@ -62,7 +62,7 @@ class Wuxing2Test {
     /** 正常：木克土，判 OVERCOMES。 */
     @Test
     fun relationOvercomes() {
-        val result = Element.relation(Element.MU, Element.TU)
+        val result = ElementOps.relation(Element.MU, Element.TU)
         assertFalse(result.invalid)
         assertEquals(RelationKind.OVERCOMES, result.kind)
     }
@@ -70,7 +70,7 @@ class Wuxing2Test {
     /** 边界：既非同体也不相邻生克，判 NONE。 */
     @Test
     fun relationNoneForDistantPair() {
-        val result = Element.relation(Element.MU, Element.JIN)
+        val result = ElementOps.relation(Element.MU, Element.JIN)
         assertFalse(result.invalid)
         assertEquals(RelationKind.NONE, result.kind)
     }
@@ -78,7 +78,7 @@ class Wuxing2Test {
     /** 非法线：任一方 UNKNOWN，方向判 invalid，kind 回落 NONE。 */
     @Test
     fun relationUnknownSideIsInvalid() {
-        val result = Element.relation(Element.UNKNOWN, Element.MU)
+        val result = ElementOps.relation(Element.UNKNOWN, Element.MU)
         assertTrue(result.invalid)
         assertEquals(RelationKind.NONE, result.kind)
     }

@@ -238,7 +238,7 @@ object InlineRefResolver {
         spans.forEach { span ->
             buildReference(span, currentChapterNumber, knownChapters, noteRepeatCounts)
                 ?.let { references.add(it) }
-                ?: leftovers += UnrecognizedSpan(span.start, span.end, span.raw)
+                ?: run { leftovers += UnrecognizedSpan(span.start, span.end, span.raw) }
         }
         return RefVerdict.Ok(
             references = references.sortedBy { it.start },

@@ -18,7 +18,7 @@ class Jsonfix2Test {
     /** 正常：合法 JSON 不做修补，原文返回。 */
     @Test
     fun cleanJsonLeftUntouched() {
-        val r = JsonRepair.repair("""{"a":1}""")
+        val r = JsonRepairOps.repair("""{"a":1}""")
         assertFalse(r.repaired)
         assertFalse(r.unparseable)
         assertEquals("""{"a":1}""", r.repairedText)
@@ -28,7 +28,7 @@ class Jsonfix2Test {
     /** 正常：对象尾逗号摘除并计数。 */
     @Test
     fun trailingCommaRemoved() {
-        val r = JsonRepair.repair("""{"a":1,}""")
+        val r = JsonRepairOps.repair("""{"a":1,}""")
         assertTrue(r.repaired)
         assertEquals(1, r.trailingCommaCount)
         assertEquals("""{"a":1}""", r.repairedText)
@@ -37,7 +37,7 @@ class Jsonfix2Test {
     /** 边界：未闭合对象括号在行尾补齐。 */
     @Test
     fun missingBracketClosedAtEnd() {
-        val r = JsonRepair.repair("""{"a":1""")
+        val r = JsonRepairOps.repair("""{"a":1""")
         assertEquals(1, r.bracketCloseCount)
         assertEquals("""{"a":1}""", r.repairedText)
     }
@@ -45,7 +45,7 @@ class Jsonfix2Test {
     /** 正常：单引号成对转双引号并计数。 */
     @Test
     fun singleQuotesConverted() {
-        val r = JsonRepair.repair("{'a':1}")
+        val r = JsonRepairOps.repair("{'a':1}")
         assertEquals(2, r.singleQuoteCount)
         assertEquals("""{"a":1}""", r.repairedText)
     }
@@ -53,7 +53,7 @@ class Jsonfix2Test {
     /** 边界：三类修补点在同一条脏数据上分别入账。 */
     @Test
     fun mixedRepairsCountedByClass() {
-        val r = JsonRepair.repair("[{'a':1},]")
+        val r = JsonRepairOps.repair("[{'a':1},]")
         assertFalse(r.unparseable)
         assertEquals(2, r.singleQuoteCount)
         assertEquals(1, r.trailingCommaCount)
@@ -64,7 +64,7 @@ class Jsonfix2Test {
     /** 非法：空白输入判 unparseable，返空文本。 */
     @Test
     fun blankInputIsUnparseable() {
-        val r = JsonRepair.repair("   ")
+        val r = JsonRepairOps.repair("   ")
         assertTrue(r.unparseable)
         assertNull(r.repairedText)
         assertEquals(0, r.totalRepairs)
@@ -73,7 +73,7 @@ class Jsonfix2Test {
     /** 非法：多余收口括号栈空，文本级无法挽回，判 unparseable。 */
     @Test
     fun extraClosingBracketIsUnparseable() {
-        val r = JsonRepair.repair("""{"a":1}}""")
+        val r = JsonRepairOps.repair("""{"a":1}}""")
         assertTrue(r.unparseable)
         assertNull(r.repairedText)
     }
@@ -141,8 +141,8 @@ class Jsonfix2Test {
     @Test
     fun statsCountRepairsByClass() {
         val recorder = JsonStatsRecorder()
-        recorder.record(JsonRepair.repair("[{'a':1},]"))
-        recorder.record(JsonRepair.repair(""))
+        recorder.record(JsonRepairOps.repair("[{'a':1},]"))
+        recorder.record(JsonRepairOps.repair(""))
         val s = recorder.snapshot()
         assertEquals(1L, s.repairCount)
         assertEquals(1L, s.unparseableCount)

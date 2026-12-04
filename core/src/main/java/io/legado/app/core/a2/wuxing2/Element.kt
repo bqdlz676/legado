@@ -61,7 +61,7 @@ data class RelationResult(
  * 一个序表里靠偏移推算，换一种排法就得重推偏移；邻接表把「谁生谁、谁克谁」写成
  * 显式事实，校验与回调都只动表，判定函数不动。
  */
-object Element {
+object ElementOps {
 
     /** 相生邻接：木生火、火生土、土生金、金生水、水生木。 */
     private val GENERATES: Map<Element, Element> = mapOf(
@@ -84,7 +84,7 @@ object Element {
     /** 按传统名查表；空白或未收录返 [Element.UNKNOWN]。 */
     fun byLabel(label: String): Element {
         val key = label.trim()
-        return entries.firstOrNull { it.label == key } ?: Element.UNKNOWN
+        return Element.entries.firstOrNull { it.label == key } ?: Element.UNKNOWN
     }
 
     /** 取五行基准色；UNKNOWN 走中性灰支路。 */

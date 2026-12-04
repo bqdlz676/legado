@@ -34,7 +34,7 @@ data class TagTreeStats(
  * 计数来源刻意分开：cyclic/invalid 来自挂接层，negSum 来自汇总层；本层不重判
  * 规则，只做归拢，避免同一标记在两层各算一遍出现口径漂移。
  */
-object TagTreeStats {
+object TagTreeStatsOps {
 
     /**
      * 由挂接结果 [link] 与汇总结果 [rollup] 生成画像。

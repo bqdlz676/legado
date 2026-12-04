@@ -28,7 +28,7 @@ data class JsonRepair(
  * 文本层能确定性修好的只有尾逗号、缺闭合括号、单引号三类，其余语法垃圾不臆造，
  * 直接标 unparseable 返空，交上层丢弃或换源，避免在坏串上反复重试死循环。
  */
-object JsonRepair {
+object JsonRepairOps {
 
     /** 尾逗号：逗号后只跟空白，再到对象/数组收口。 */
     private val TRAILING_COMMA = Regex(",[ \\t\\r\\n]*(?=[}\\]])")

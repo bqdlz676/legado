@@ -16,7 +16,7 @@ class DayNight2Test {
     /** 正常：清晨落黎明段，色温 3500K。 */
     @Test
     fun dawnPhase() {
-        val result = Phase.phaseAt(6.0)
+        val result = PhaseOps.phaseAt(6.0)
         assertEquals(Phase.DAWN, result.phase)
         assertEquals(3500, result.kelvin)
         assertFalse(result.boundary)
@@ -26,7 +26,7 @@ class DayNight2Test {
     /** 正常：正午落白昼段，色温 6500K。 */
     @Test
     fun dayPhase() {
-        val result = Phase.phaseAt(12.0)
+        val result = PhaseOps.phaseAt(12.0)
         assertEquals(Phase.DAY, result.phase)
         assertEquals(6500, result.kelvin)
     }
@@ -34,7 +34,7 @@ class DayNight2Test {
     /** 正常：傍晚落黄昏段，色温 2800K。 */
     @Test
     fun duskPhase() {
-        val result = Phase.phaseAt(18.0)
+        val result = PhaseOps.phaseAt(18.0)
         assertEquals(Phase.DUSK, result.phase)
         assertEquals(2800, result.kelvin)
     }
@@ -42,7 +42,7 @@ class DayNight2Test {
     /** 正常：深夜落夜段，色温 4200K。 */
     @Test
     fun nightPhase() {
-        val result = Phase.phaseAt(2.0)
+        val result = PhaseOps.phaseAt(2.0)
         assertEquals(Phase.NIGHT, result.phase)
         assertEquals(4200, result.kelvin)
     }
@@ -50,7 +50,7 @@ class DayNight2Test {
     /** 边界：07:00 交界取后段白昼，标 boundary。 */
     @Test
     fun morningBoundaryTakesLaterPhase() {
-        val result = Phase.phaseAt(7.0)
+        val result = PhaseOps.phaseAt(7.0)
         assertTrue(result.boundary)
         assertEquals(Phase.DAY, result.phase)
     }
@@ -58,16 +58,16 @@ class DayNight2Test {
     /** 边界：17:00 交界取后段黄昏；19:00 交界取后段夜。 */
     @Test
     fun eveningBoundariesTakeLaterPhase() {
-        assertTrue(Phase.phaseAt(17.0).boundary)
-        assertEquals(Phase.DUSK, Phase.phaseAt(17.0).phase)
-        assertTrue(Phase.phaseAt(19.0).boundary)
-        assertEquals(Phase.NIGHT, Phase.phaseAt(19.0).phase)
+        assertTrue(PhaseOps.phaseAt(17.0).boundary)
+        assertEquals(Phase.DUSK, PhaseOps.phaseAt(17.0).phase)
+        assertTrue(PhaseOps.phaseAt(19.0).boundary)
+        assertEquals(Phase.NIGHT, PhaseOps.phaseAt(19.0).phase)
     }
 
     /** 非法线：负钟点按日取模归一，标 invalid，不空指针。 */
     @Test
     fun negativeHourNormalizedInvalid() {
-        val result = Phase.phaseAt(-3.0)
+        val result = PhaseOps.phaseAt(-3.0)
         assertTrue(result.invalid)
         assertEquals(Phase.NIGHT, result.phase)
     }
@@ -75,7 +75,7 @@ class DayNight2Test {
     /** 非法线：钟点非有限值判 invalid，兜底夜段。 */
     @Test
     fun nonFiniteHourIsInvalid() {
-        val result = Phase.phaseAt(Double.NaN)
+        val result = PhaseOps.phaseAt(Double.NaN)
         assertTrue(result.invalid)
         assertEquals(Phase.NIGHT, result.phase)
     }
@@ -83,7 +83,7 @@ class DayNight2Test {
     /** 正常：区间内色温原样返回，不钳制。 */
     @Test
     fun kelvinInRangeClean() {
-        val result = Phase.normalizeKelvin(5000)
+        val result = PhaseOps.normalizeKelvin(5000)
         assertFalse(result.clamped)
         assertFalse(result.invalid)
         assertEquals(5000, result.kelvin)
@@ -92,7 +92,7 @@ class DayNight2Test {
     /** 非法线：低于 2000K 钳到下限，同时标 clamped 与 invalid。 */
     @Test
     fun kelvinTooLowClampedInvalid() {
-        val result = Phase.normalizeKelvin(800)
+        val result = PhaseOps.normalizeKelvin(800)
         assertTrue(result.clamped)
         assertTrue(result.invalid)
         assertEquals(2000, result.kelvin)
@@ -101,7 +101,7 @@ class DayNight2Test {
     /** 非法线：高于 10000K 钳到上限，同时标 clamped 与 invalid。 */
     @Test
     fun kelvinTooHighClampedInvalid() {
-        val result = Phase.normalizeKelvin(12000)
+        val result = PhaseOps.normalizeKelvin(12000)
         assertTrue(result.clamped)
         assertTrue(result.invalid)
         assertEquals(10000, result.kelvin)
@@ -156,10 +156,10 @@ class DayNight2Test {
     @Test
     fun recorderBranchesMatchOperations() {
         val recorder = DayNightStatsRecorder()
-        recorder.recordPhase(Phase.phaseAt(7.0), 1.0) // boundary
-        recorder.recordPhase(Phase.phaseAt(12.0), 2.0) // day
-        recorder.recordPhase(Phase.phaseAt(2.0), 3.0) // night
-        recorder.recordKelvin(Phase.normalizeKelvin(500)) // clamped + invalid
+        recorder.recordPhase(PhaseOps.phaseAt(7.0), 1.0) // boundary
+        recorder.recordPhase(PhaseOps.phaseAt(12.0), 2.0) // day
+        recorder.recordPhase(PhaseOps.phaseAt(2.0), 3.0) // night
+        recorder.recordKelvin(PhaseOps.normalizeKelvin(500)) // clamped + invalid
         recorder.recordBlend(Blend.blend(30.0)) // clamped
         val stats = recorder.snapshot()
         assertEquals(3L, stats.sampleCalls)

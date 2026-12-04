@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.ribbon
 
 import kotlin.math.floor
-import kotlin.math.maxOf
 
 /**
  * 绶带文字落位结果：缩号 / 截断收口、最终字号与可容纳字数。
@@ -30,7 +29,7 @@ data class RibbonFit(
  * 〔收口顺序〕字号非法钳默认 18；超可用宽按「可用宽 / 需求宽」比例缩号标 shrunk；
  * 缩到下限仍放不下，按下限字号算容量、截尾标 truncated，可容纳字数记 [RibbonFit.capacityChars]。
  */
-object RibbonFit {
+object RibbonFitOps {
 
     /** 起始字号缺省档（px）：入参非法时回落到此档。 */
     const val DEFAULT_CHAR_SIZE_PX: Float = 18f

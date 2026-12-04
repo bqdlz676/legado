@@ -355,7 +355,7 @@ object GlobeTileContract {
         tilePx: Int = DEFAULT_TILE_PX,
     ): TileContractResult<GlobeTileCoord> {
         return when (val geo = pixelToGeo(px, py, z, tilePx)) {
-            is TileContractResult.Resolved -> tileAt(geo.value.first, geo.value.second)
+            is TileContractResult.Resolved -> tileAt(geo.value.first, geo.value.second, z)
             is TileContractResult.OutOfRange -> geo
             is TileContractResult.MissingTile -> geo
             is TileContractResult.InsufficientData -> geo

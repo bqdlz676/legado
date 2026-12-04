@@ -124,7 +124,7 @@ class CiKernelTest {
         val lookup = CiLookup.from(store)
         assertNull(lookup.exact("天下"))
         assertTrue(lookup.prefix("天").words.isEmpty())
-        assertEquals(CiStats(0, 0, 0, 0), CiStats.from(store))
+        assertEquals(CiStats(0, 0, 0, 0), CiStatsOps.from(store))
         assertEquals(3, log.size())
     }
 
@@ -180,7 +180,7 @@ class CiKernelTest {
     @Test
     fun statsMatchInput() {
         val store = buildStore()
-        val stats = CiStats.from(store)
+        val stats = CiStatsOps.from(store)
         assertEquals(5, stats.totalEntries)
         assertEquals(2, stats.pinyinEntries)
         assertEquals(5, stats.glossEntries)

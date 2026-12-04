@@ -48,7 +48,7 @@ data class KelvinResult(
  * 可以，但边界标 boundary 后取后段，能让相邻两次查询在整点附近平滑过渡而不回弹到
  * 前段。时段分界是经验口径，随日出日落标定回调常量表即可，判定链路不动。
  */
-object Phase {
+object PhaseOps {
 
     /** 合法色温区间下限（开尔文）。 */
     const val KELVIN_MIN: Int = 2000

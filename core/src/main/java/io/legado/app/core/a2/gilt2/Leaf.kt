@@ -1,7 +1,5 @@
 package io.legado.app.core.a2.gilt2
 
-import kotlin.math.coerceIn
-
 /**
  * 描金箔片回执。
  *
