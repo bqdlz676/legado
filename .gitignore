@@ -30,3 +30,4 @@ data_scripts/_cache/
 
 # 代理产物与证据资产（帧/JSON/交付包）：不进库以免 git status 噪声与 add -A 误扫，且禁删（可回源证据）
 artifacts/
+.queue/
