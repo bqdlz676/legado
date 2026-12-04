@@ -23,7 +23,7 @@ class PhoneticVariantIndexTest {
     """.trimIndent()
 
     private fun index(): NoteIndex =
-        NoteIndex.build(listOf("nt-a.tsv"), load = { _ -> baseText.asSequence() })
+        NoteIndex.build(listOf("nt-a.tsv"), load = { _ -> baseText.lineSequence() })
 
     /** ⑦ 音注反查同字多音分组：两读音归两个注家，反切体例识别正确。 */
     @Test
