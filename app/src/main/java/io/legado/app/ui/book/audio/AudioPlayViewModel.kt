@@ -14,6 +14,7 @@ import io.legado.app.data.entities.replaceBookAfterSourceChange
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.saveReadRecordSnapshot
+import io.legado.app.help.AppFeedback
 import io.legado.app.help.book.addType
 import io.legado.app.help.book.getBookSource
 import io.legado.app.help.book.isNotShelf
@@ -82,7 +83,7 @@ class AudioPlayViewModel(application: Application) : BaseViewModel(application) 
                 }
 
                 false -> {
-                    context.toastOnUi(R.string.error_load_toc)
+                    AppFeedback.failure(context, context.getString(R.string.error_load_toc))
                     error()
                 }
 

@@ -9,6 +9,7 @@ import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
+import io.legado.app.help.AppFeedback
 import io.legado.app.help.book.update
 import io.legado.app.help.book.isPdf
 import io.legado.app.help.book.isEpub
@@ -23,7 +24,6 @@ import io.legado.app.utils.FileDoc
 import io.legado.app.utils.GSON
 import io.legado.app.utils.createFileIfNotExist
 import io.legado.app.utils.openOutputStream
-import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.writeText
 
 class TocViewModel(application: Application) : BaseViewModel(application) {
@@ -137,7 +137,7 @@ class TocViewModel(application: Application) : BaseViewModel(application) {
         }.onError {
             AppLog.put("导出失败\n${it.localizedMessage}", it, true)
         }.onSuccess {
-            context.toastOnUi("导出成功")
+            AppFeedback.success(context, "导出成功")
         }
     }
 
@@ -161,7 +161,7 @@ class TocViewModel(application: Application) : BaseViewModel(application) {
         }.onError {
             AppLog.put("导出失败\n${it.localizedMessage}", it, true)
         }.onSuccess {
-            context.toastOnUi("导出成功")
+            AppFeedback.success(context, "导出成功")
         }
     }
 
