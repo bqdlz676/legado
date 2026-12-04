@@ -93,9 +93,9 @@ class TagX2Test {
     @Test
     fun `blank pattern is invalid in every branch`() {
         // 断言⑦：空白模式在三类支路都判 Invalid，不产生有区分度的命中。
-        assertTrue(TagRules.validate(rule("r10", "空", RuleType.CONTAINS, "  ")) is RuleStatus.Invalid)
-        assertTrue(TagRules.validate(rule("r11", "空", RuleType.PREFIX, "")) is RuleStatus.Invalid)
-        assertTrue(TagRules.validate(rule("r12", "空", RuleType.REGEX, " ")) is RuleStatus.Invalid)
+        assertTrue(TagRules.validate(rule("r10", "空", RuleType.CONTAINS, "  ", 1.0)) is RuleStatus.Invalid)
+        assertTrue(TagRules.validate(rule("r11", "空", RuleType.PREFIX, "", 1.0)) is RuleStatus.Invalid)
+        assertTrue(TagRules.validate(rule("r12", "空", RuleType.REGEX, " ", 1.0)) is RuleStatus.Invalid)
     }
 
     @Test

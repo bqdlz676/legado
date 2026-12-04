@@ -30,7 +30,7 @@ class ReadingHeatmapBinnerTest {
         else -> error("期望 InvalidConfig，实际：${outcome::class.simpleName}")
     }
 
-    private fun Binned.cellOn(date: String): HeatCell =
+    private fun HeatmapOutcome.Binned.cellOn(date: String): HeatCell =
         cells.firstOrNull { it.date == date } ?: error("区间内缺格：$date")
 
     private fun bin(

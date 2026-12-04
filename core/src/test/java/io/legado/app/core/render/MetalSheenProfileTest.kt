@@ -83,9 +83,9 @@ class MetalSheenProfileTest {
     @Test
     fun `base color ambient mix stays in range`() {
         // 基色 / 环境混合比例：闭区间 [0,1]；粗糙度升高混入环境的比例随之升高。
-        const val EPS = 1e-9
-        const val ROUGH_LOW = 0.1
-        const val ROUGH_HIGH = 0.6
+        val EPS = 1e-9
+        val ROUGH_LOW = 0.1
+        val ROUGH_HIGH = 0.6
         val low = requireSheened(resolve(roughness = ROUGH_LOW)).sample
         val high = requireSheened(resolve(roughness = ROUGH_HIGH)).sample
         assertTrue("环境混合比例须在 [0,1]：${low.ambientMix}",
@@ -107,7 +107,7 @@ class MetalSheenProfileTest {
     @Test
     fun `rust attenuates highlight`() {
         // 锈斑高光衰减：同粗糙度 / 材质 / 光照，锈斑面反光强度低于净金属面。
-        const val EPS = 1e-9
+        val EPS = 1e-9
         val clean = requireSheened(resolve(roughness = 0.2, rustRatio = 0.0)).sample
         val rusty = requirePatina(resolve(roughness = 0.2, rustRatio = 0.4)).sample
         assertTrue("锈斑面反光应低于净金属面：${rusty.reflectance} < ${clean.reflectance}",
@@ -119,19 +119,19 @@ class MetalSheenProfileTest {
         // 三种材质预设：铜绿 / 铁锈 / 鎏金基调分表，镜面峰值鎏金 > 铜绿 > 铁锈，基色增益不得相同。
         val gold = requireSheened(
             resolve(metal = MetalSheenProfileContract.MetalKind.GILDED_GOLD),
-        ).gloss
+        )
         val verdigris = requireSheened(
             resolve(metal = MetalSheenProfileContract.MetalKind.VERDIGRIS),
-        ).gloss
+        )
         val rust = requireSheened(
             resolve(metal = MetalSheenProfileContract.MetalKind.IRON_RUST),
-        ).gloss
-        assertTrue("鎏金镜面峰值应高于铜绿：${gold.basePeak} > ${verdigris.basePeak}",
-            gold.basePeak > verdigris.basePeak)
-        assertTrue("铜绿镜面峰值应高于铁锈：${verdigris.basePeak} > ${rust.basePeak}",
-            verdigris.basePeak > rust.basePeak)
+        )
+        assertTrue("鎏金镜面峰值应高于铜绿：${gold.gloss.basePeak} > ${verdigris.gloss.basePeak}",
+            gold.gloss.basePeak > verdigris.gloss.basePeak)
+        assertTrue("铜绿镜面峰值应高于铁锈：${verdigris.gloss.basePeak} > ${rust.gloss.basePeak}",
+            verdigris.gloss.basePeak > rust.gloss.basePeak)
         assertTrue("三档基色增益不得共用一套",
-            gold.tint != verdigris.tint && verdigris.tint != rust.tint && gold.tint != rust.tint)
+            gold.sample.tint != verdigris.sample.tint && verdigris.sample.tint != rust.sample.tint && gold.sample.tint != rust.sample.tint)
     }
 
     @Test
@@ -149,9 +149,9 @@ class MetalSheenProfileTest {
     @Test
     fun `reflectance decreases monotonically with roughness`() {
         // 粗糙度单调：0.1 与 0.6 均在抹平阈值以下，后者反光强度必须更低，环境混入更高。
-        const val EPS = 1e-9
-        const val ROUGH_LOW = 0.1
-        const val ROUGH_HIGH = 0.6
+        val EPS = 1e-9
+        val ROUGH_LOW = 0.1
+        val ROUGH_HIGH = 0.6
         val low = requireSheened(resolve(roughness = ROUGH_LOW)).sample
         val high = requireSheened(resolve(roughness = ROUGH_HIGH)).sample
         assertTrue("粗糙度 $ROUGH_HIGH 反光应低于 $ROUGH_LOW：${high.reflectance} < ${low.reflectance}",
@@ -250,7 +250,7 @@ class MetalSheenProfileTest {
     @Test
     fun `grain angle wraps around full circle`() {
         // 丝纹方向角不做越界拒绝：超过 2π 按周向归约到 [0, 2π)，方向语义不变。
-        const val TWO_PI = 2.0 * PI
+        val TWO_PI = 2.0 * PI
         val sample = requireSheened(resolve(grainAngleRad = TWO_PI + PI / 3.0)).sample
         assertTrue("归约后方向角落在 [0, 2π)：${sample.grainAngleRad}",
             sample.grainAngleRad in 0.0..TWO_PI)

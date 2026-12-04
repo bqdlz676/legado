@@ -67,7 +67,7 @@ class SlotTest {
 
     // ⑨ 被顺延挤离锚行的批注标 spill 且保留在槽位里，不直接丢；锚行非法者跳过并留痕。
     @Test
-    fun `spill slots are flagged and retained; invalid anchor notes are skipped`() {
+    fun `spill slots are flagged and retained, invalid anchor notes are skipped`() {
         val notes = listOf(
             note("a", 0, NoteSide.LEFT, 40f),
             note("b", 0, NoteSide.LEFT, 40f),

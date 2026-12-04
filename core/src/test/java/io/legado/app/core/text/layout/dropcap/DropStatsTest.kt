@@ -37,7 +37,7 @@ class DropStatsTest {
         assertEquals(1, snapshot.skippedCount)
         assertEquals(1, snapshot.voidCount)
         assertEquals(3, snapshot.narrowedLineCount)
-        assertEquals(70f, snapshot.narrowestWidth, 0.001f)
+        assertEquals(70f, snapshot.narrowestWidth!!, 0.001f)
     }
 
     @Test
