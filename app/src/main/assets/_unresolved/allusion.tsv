@@ -15553,3 +15553,8 @@ allusion-r20261203-al:30459	allusion	姜太公钓鱼，愿者上钩	回源待补
 allusion-r20261203-al:30464	allusion	学然后知不足，教然后知困	回源待补：拼音缺失/脱调；本地词库与种子无核定读音	ci_pinyin.bin|-|exact-miss; AllusionSeed.kt|-|phonetic-miss	外部PD韵书/辞典|-|pending; 异体字逐字复核|-|pending	weekly: 周更重跑拼音核定；词库扩容后复核	1	2026-12-03T00:00:00Z	NEW	al:30464；拼音「空」本地基线未核定
 allusion-r20261203-al:30523	allusion	愚者千虑，必有一得	回源待补：拼音缺失/脱调；本地词库与种子无核定读音	ci_pinyin.bin|-|exact-miss; AllusionSeed.kt|-|phonetic-miss	外部PD韵书/辞典|-|pending; 异体字逐字复核|-|pending	weekly: 周更重跑拼音核定；词库扩容后复核	1	2026-12-03T00:00:00Z	NEW	al:30523；拼音「空」本地基线未核定
 allusion-r20261203-al:30528	allusion	成人不自在，自在不成人	回源待补：拼音缺失/脱调；本地词库与种子无核定读音	ci_pinyin.bin|-|exact-miss; AllusionSeed.kt|-|phonetic-miss	外部PD韵书/辞典|-|pending; 异体字逐字复核|-|pending	weekly: 周更重跑拼音核定；词库扩容后复核	1	2026-12-03T00:00:00Z	NEW	al:30528；拼音「空」本地基线未核定
+allusion-legacy-彼弃我取	allusion	彼弃我取	典故出处待补（铁律前遗留批量回填项）	legacy-conflict|-|铁律前登记为低置信待考	allusion-index|-|pending	weekly: 随典故回填流水线消化；周更核对进度	0		LEGACY-BACKLOG	由 allusion.txt 待考行登记；回填后由对应包脚本销账
+allusion-legacy-闭门埽轨	allusion	闭门埽轨	典故出处待补（铁律前遗留批量回填项）	legacy-conflict|-|铁律前登记为低置信待考	allusion-index|-|pending	weekly: 随典故回填流水线消化；周更核对进度	0		LEGACY-BACKLOG	由 allusion.txt 待考行登记；回填后由对应包脚本销账
+allusion-legacy-蠹啄剖梁柱	allusion	蠹啄剖梁柱	典故出处待补（铁律前遗留批量回填项）	legacy-conflict|-|铁律前登记为低置信待考	allusion-index|-|pending	weekly: 随典故回填流水线消化；周更核对进度	0		LEGACY-BACKLOG	由 allusion.txt 待考行登记；回填后由对应包脚本销账
+allusion-legacy-尔汝之交	allusion	尔汝之交	典故出处待补（铁律前遗留批量回填项）	legacy-conflict|-|铁律前登记为低置信待考	allusion-index|-|pending	weekly: 随典故回填流水线消化；周更核对进度	0		LEGACY-BACKLOG	由 allusion.txt 待考行登记；回填后由对应包脚本销账
+allusion-legacy-耳目闭塞	allusion	耳目闭塞	典故出处待补（铁律前遗留批量回填项）	legacy-conflict|-|铁律前登记为低置信待考	allusion-index|-|pending	weekly: 随典故回填流水线消化；周更核对进度	0		LEGACY-BACKLOG	由 allusion.txt 待考行登记；回填后由对应包脚本销账

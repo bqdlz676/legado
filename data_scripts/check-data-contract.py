@@ -216,12 +216,17 @@ FILE_REGISTRY = [
     {
         "path": "person_core.txt", "table": "person", "kind": "tsv",
         "expect_dir": "people/",
-        "cols": {"id": 0, "本名": 1, "生": 3, "卒": 4, "身份": 5,
-                 "国别": 7, "source": 8, "confidence": 9},
+        # 列序对齐 person_core.txt 表头：id canonical dynasty birth death identity
+        # feat state source confidence proofread zi hao fief chapter event_year
+        # reign_s reign_e（0–17）。14/15 为生成器预留空槽；16/17 为 W349 固化的在位起止。
+        "cols": {"id": 0, "本名": 1, "dynasty": 2, "生": 3, "卒": 4, "身份": 5,
+                 "feat": 6, "国别": 7, "source": 8, "confidence": 9, "proofread": 10,
+                 "zi": 11, "hao": 12, "fief": 13, "chapter": 14, "event_year": 15,
+                 "reign_s": 16, "reign_e": 17},
         # aliases 不在本表：别名字面由 people/person_l1.txt 与 person_alias.txt 承载，
         # 本表的 zi/hao/fief 是字号封号，语义不等于别名，不许硬映射成 aliases。
         "field_delegated": {"aliases": "people/person_l1.txt"},
-        "physical_cols": 14,
+        "physical_cols": 18,
     },
     {
         "path": "person.txt", "table": "person", "kind": "tsv",
