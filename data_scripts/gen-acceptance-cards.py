@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEDGER = os.path.join(ROOT, "docs/台账-写码期质量债.md")
 OUT = os.path.join(ROOT, "docs/验收卡/A段验收卡.md")
 STATE = os.path.join(ROOT, "docs/验收卡/A段验收状态.md")
+DEBT = os.path.join(ROOT, "docs/验收卡/A段验收债.md")
 
 
 def card_id(name, commit):
@@ -42,6 +43,52 @@ def load_states():
         if len(cells) >= 4 and cells[0].startswith("V-") and cells[0] != "V-卡号":
             st[cells[0]] = cells[2:]
     return st
+
+DEBT_PATH_RE = re.compile(r"(?:app|core)/[^\s；;，,、）)]+\.kt")
+
+
+def load_debts():
+    """读卡输入台账：债条目作为生成器输入进卡，卡重写不丢 B 段排修口径。
+    列：债号 / 现象 / 主源 file:line / 触发条件 / 影响用例条数 / B段处置建议 / 文件域。
+    现象正文里可能出现代码级 `||` 这类竖线，按「含 .kt 的格」锚定主源列，不按固定列序硬切。
+    """
+    debts = []
+    if not os.path.exists(DEBT):
+        return debts
+    for line in open(DEBT, encoding="utf-8"):
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or not cells[0].startswith("D-") or cells[0] == "债号":
+            continue
+        i_src = next((i for i, c in enumerate(cells) if ".kt" in c), None)
+        if i_src is None:
+            continue
+        source = cells[i_src].strip("`").strip()
+        defect = " || ".join(x for x in cells[1:i_src] if x)
+        rest = cells[i_src + 1:]
+        trigger = rest[0] if rest else ""
+        count = next((c for c in rest if re.fullmatch(r"\d+", c)), "?")
+        ci = rest.index(count) if count in rest else 0
+        bfix = rest[ci + 1] if ci + 1 < len(rest) else ""
+        files = []
+        for m in DEBT_PATH_RE.finditer(source + "；" + cells[-1]):
+            p = re.sub(r":\d+(?:[-:]\d+)*$", "", m.group(0))
+            if p not in files:
+                files.append(p)
+        debts.append(dict(id=cells[0], defect=defect, source=source,
+                          trigger=trigger, count=count, bfix=bfix, files=files))
+    return debts
+
+
+def debt_matches(files, domain):
+    """债主源文件是否命中卡文件域：全路径相等或文件名后缀相等即挂同一张卡。"""
+    for f in files:
+        fn = os.path.basename(f)
+        for d in domain:
+            if d == f or d.endswith("/" + fn):
+                return True
+    return False
 HEX_RE = re.compile(r"\b([0-9a-f]{7,8})\b")
 
 
@@ -161,6 +208,8 @@ def belongs(path, toks):
 def build():
     rows = parse_ledger()
     states = load_states()
+    debts = load_debts()
+    attached = set()
     cards, skipped, bad, lacks, tooling = [], 0, [], [], []
     for name, c, flist in rows:
         if not commit_ok(c):
@@ -182,6 +231,10 @@ def build():
         kt = own or kt
         mains = [p for p in kt if "/src/main/" in p]
         tests = [p for p in kt if "/src/test/" in p]
+        domain = set(mains + tests)
+        mine = [d for d in debts if debt_matches(d["files"], domain)]
+        for d in mine:
+            attached.add(d["id"])
         if not mains and not tests:
             # 工具单/文档单（只交 .py/.md）本就没有可验的 .kt，不该计入缺卡。
             # 为什么单列：工具单混进「缺卡」会让缺卡数永远回不到 0，真缺卡被噪声掩盖（2026-12-02 W221 实证）。
@@ -253,6 +306,12 @@ def build():
         lines.append("  3. 全文件无 `import android.` 与 `import io.legado.app.ui.`")
         lines.append("  4. 结果态在调用方穷尽（编译期），无 `null` 兜底、无裸抛")
         lines.append("  5. 云端 CI 在 `%s` 上绿；红则本卡判不过并起 `-R1` 修复单" % c[:8])
+        if mine:
+            lines.append("- 待偿债（本卡文件域命中 %d 条，B 段按条目改，禁凭卡自定口径）：" % len(mine))
+            for d in mine:
+                lines.append("  - %s ｜现象：%s ｜主源：`%s` ｜触发：%s ｜影响：%s 条 ｜B段：%s"
+                             % (d["id"], d["defect"], d["source"], d["trigger"],
+                                d["count"], d["bfix"]))
         st_row = states.get(cid, ["待验", "—", "—"])
         while len(st_row) < 3:
             st_row.append("—")
@@ -279,7 +338,16 @@ def build():
     if lacks:
         head.append("")
         head.append("⚠️ 缺卡（台账行无有效 commit，B 段无卡可依，须补 commit）：%s" % "；".join(lacks))
-    return "\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n", len(cards), skipped, bad, lacks, len(tooling)
+    orphans = [d for d in debts if d["id"] not in attached]
+    head.append("本版共挂 %d 条债（另有 %d 条未映射到卡，见文末附录：未挂卡债）"
+                 % (len(attached), len(orphans)))
+    out = "\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n"
+    if orphans:
+        out += "\n## 附录：未挂卡债（%d 条，文件域未命中任何验收卡；B 段须先补台账/commit 再回流挂卡）\n" % len(orphans)
+        for d in orphans:
+            out += "- %s ｜现象：%s ｜主源：`%s` ｜触发：%s ｜影响：%s 条 ｜B段：%s\n" % (
+                d["id"], d["defect"], d["source"], d["trigger"], d["count"], d["bfix"])
+    return out, len(cards), skipped, bad, lacks, len(tooling)
 
 
 VOL = re.compile(r"A段验收卡-\d+\.md$")
