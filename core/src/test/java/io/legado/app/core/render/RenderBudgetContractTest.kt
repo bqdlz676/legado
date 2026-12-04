@@ -33,7 +33,7 @@ class RenderBudgetContractTest {
         healthyStreak: Int = 0,
     ) = RenderBudgetContract.Contract.evaluate(
         samples, tier, targetFps, windowSize, load, level, slowStreak, healthyStreak,
-    )
+    ).outcome
 
     private fun budgeted(outcome: RenderBudgetContract.BudgetOutcome):
         RenderBudgetContract.BudgetOutcome.Budgeted {

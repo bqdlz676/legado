@@ -167,21 +167,21 @@ class FontFallbackResolverTest {
     @Test
     fun `覆盖表全空落数据不足`() {
         // 红点：全空覆盖表被当成可承接，本断言红。
-        val result = resolve("汉", listOf(font("empty", emptyList())))
+        val result = resolve("汉", listOf(font("empty", *emptyList<CoverageInterval>())))
         assertTrue(result is FallbackResolution.InsufficientData)
     }
 
     @Test
     fun `链条目标识空白落数据不足`() {
         // 红点：空白标识字体被放行参与裁决，本断言红。
-        val result = resolve("汉", listOf(font(" ", listOf(iv(0, 0x10FFFF)))))
+        val result = resolve("汉", listOf(font(" ", *listOf(iv(0, 0x10FFFF)))))
         assertTrue(result is FallbackResolution.InsufficientData)
     }
 
     @Test
     fun `倒置区间无效不参与覆盖判定`() {
         // 红点：start>end 区间被翻转后参与覆盖，本断言红。
-        val chain = listOf(font("bad", listOf(iv(0x9FFF, 0x4E00))))
+        val chain = listOf(font("bad", *listOf(iv(0x9FFF, 0x4E00))))
         val result = resolve("汉", chain, system = false)
         val outcome = outcome(result, 0)
         assertTrue(outcome.nonOverridable)
@@ -191,7 +191,7 @@ class FontFallbackResolverTest {
     @Test
     fun `重叠区间并集覆盖中段码位`() {
         // 红点：重叠区间去重 / 并集口径丢失，跨段码位判缺，本断言红。
-        val chain = listOf(font("merge", listOf(iv(0x4E00, 0x6000), iv(0x5FFF, 0x9FFF))))
+        val chain = listOf(font("merge", *listOf(iv(0x4E00, 0x6000), iv(0x5FFF, 0x9FFF))))
         val result = resolve("字", chain)
         assertEquals("merge", outcome(result, 0).fontId)
     }
@@ -199,7 +199,7 @@ class FontFallbackResolverTest {
     @Test
     fun `单字体空区间表不影响其余字体承接`() {
         // 红点：某字体空区间表连累整链判缺，本断言红。
-        val result = resolve("汉", listOf(serif, font("empty", emptyList())))
+        val result = resolve("汉", listOf(serif, font("empty", *emptyList<CoverageInterval>())))
         assertEquals("serif", outcome(result, 0).fontId)
     }
 
@@ -336,7 +336,7 @@ class FontFallbackResolverTest {
     @Test
     fun `链长超上限落数据不足不截断静默取用`() {
         // 红点：超长链被截断后继续裁决，本断言红。
-        val chain = (0..FontFallbackResolver.MAX_CHAIN_LENGTH).map { font("f$it", listOf(iv(0, 0x10FFFF))) }
+        val chain = (0..FontFallbackResolver.MAX_CHAIN_LENGTH).map { font("f$it", *listOf(iv(0, 0x10FFFF))) }
         val result = resolve("汉", chain)
         assertTrue(result is FallbackResolution.InsufficientData)
     }

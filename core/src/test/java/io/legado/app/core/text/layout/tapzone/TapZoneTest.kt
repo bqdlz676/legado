@@ -69,7 +69,7 @@ class TapZoneTest {
 
         var cursor = 0f
         for (zone in sorted) {
-            assertTrue(zone.left >= cursor - 1e-6f) { "区之间重叠：${zone.intent}" }
+            assertTrue("区之间重叠：${zone.intent}", zone.left >= cursor - 1e-6f)
             assertEquals(cursor, zone.left, 1e-6f)
             cursor = zone.right
         }

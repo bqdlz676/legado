@@ -65,7 +65,7 @@ class Perf2Test {
         sampler.sample(3L)
         sampler.sample(4L)
         assertEquals(3, sampler.sampleCount())
-        assertEquals(3.0, sampler.average(), 1e-9) // (2+3+4)/3
+        assertEquals(3.0, sampler.average()!!, 1e-9) // (2+3+4)/3
     }
 
     /** 正常：满 10 样本后三档分位按最近秩出值，不返 null。 */

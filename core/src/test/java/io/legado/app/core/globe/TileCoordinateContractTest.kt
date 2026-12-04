@@ -21,7 +21,12 @@ class TileCoordinateContractTest {
     private fun entryOf(
         entries: List<GlobeNeighborEntry>,
         dir: GlobeNeighborDir,
-    ): GlobeNeighborEntry = entries.first { it.dir == dir }
+    ): GlobeNeighborEntry = entries.first { entry ->
+        when (entry) {
+            is GlobeNeighborEntry.Present -> entry.dir == dir
+            is GlobeNeighborEntry.Absent -> entry.dir == dir
+        }
+    }
 
     // ─────────────────────────── 四向互转 ───────────────────────────
 

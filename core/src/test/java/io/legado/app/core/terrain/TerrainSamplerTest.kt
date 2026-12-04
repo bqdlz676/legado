@@ -120,7 +120,7 @@ class TerrainSamplerTest {
 
     @Test
     fun `real asset sampler returns finite elevation when present`() {
-        val loader: (Int, Int, Int) -> TerrariumTile? = { z, x, y ->
+        val loader: (Int, Int, Int) -> TerrariumTile? = loader@{ z, x, y ->
             val rel = "map/heightmaps/world/z$z/${x}_${y}.png"
             val bytes = TerrainTestAssets.readBytes(rel) ?: return@loader null
             TerrariumTiles.decode(bytes, z, x, y)
