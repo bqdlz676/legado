@@ -1,7 +1,5 @@
 package io.legado.app.core.text.layout.ladder
 
-import kotlin.math.coerceAtLeast
-
 /**
  * 标题整块不可拆判定回执：装饰块 + 标题 + 最少正文行必须同页，不放任标题孤悬页末。
  *

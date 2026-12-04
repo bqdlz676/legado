@@ -35,7 +35,7 @@ data class CooccurStats(
 /**
  * 统计汇总：与索引、强度读数同源，不在统计层另立配对口径。
  */
-object CooccurStats {
+object CooccurStatsOps {
 
     /**
      * 从提及清单直接汇总；空输入返回全零快照、空前三，不抛异常。

@@ -62,7 +62,7 @@ class InterlineKernelTest {
     @Test
     fun `④ 小字尺寸按比例折算`() {
         val spec = InterlineMetricsSpec(bodyTextSize = 20f, bodyLineHeight = 20f, ratio = 0.5f)
-        val metrics = InterlineMetrics.measure(spec, span("注"))
+        val metrics = InterlineMetricsOps.measure(spec, span("注"))
 
         assertEquals(10f, metrics.smallTextSize, 1e-6f)
         assertEquals(0.5f, metrics.effectiveRatio, 1e-6f)
@@ -73,7 +73,7 @@ class InterlineKernelTest {
     @Test
     fun `⑤ 双行总高不超正文行高`() {
         val spec = InterlineMetricsSpec(bodyTextSize = 20f, bodyLineHeight = 20f, ratio = 0.5f)
-        val metrics = InterlineMetrics.measure(spec, span("注"))
+        val metrics = InterlineMetricsOps.measure(spec, span("注"))
 
         assertTrue(metrics.pairHeight <= 20f)
         assertEquals(20f, metrics.pairHeight, 1e-6f)
@@ -83,7 +83,7 @@ class InterlineKernelTest {
     @Test
     fun `⑥ 超高按比例回收并标 tightened`() {
         val spec = InterlineMetricsSpec(bodyTextSize = 20f, bodyLineHeight = 20f, ratio = 0.8f)
-        val metrics = InterlineMetrics.measure(spec, span("注"))
+        val metrics = InterlineMetricsOps.measure(spec, span("注"))
 
         assertTrue(metrics.tightened)
         assertTrue(metrics.effectiveRatio < 0.8f)
@@ -132,8 +132,8 @@ class InterlineKernelTest {
         )
         val plainSpan = span("注")
         val nestedSpan = span("注", nested = true)
-        val plain = InterlineMetrics.measure(spec, plainSpan)
-        val nested = InterlineMetrics.measure(spec, nestedSpan)
+        val plain = InterlineMetricsOps.measure(spec, plainSpan)
+        val nested = InterlineMetricsOps.measure(spec, nestedSpan)
 
         assertTrue(nestedSpan.nested)
         assertEquals(10f, plain.smallTextSize, 1e-6f)

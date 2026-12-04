@@ -156,7 +156,7 @@ class JustifierTest {
         val stretchedB = JustifyResult(emptyList(), trailingSlack = 0f, stretched = true, overflow = false, stretchAmount = 20f)
         val overflowLine = JustifyResult(emptyList(), trailingSlack = 0f, stretched = false, overflow = true, stretchAmount = 0f)
 
-        val stats = JustifyStats.summarize(listOf(stretchedA, stretchedB, overflowLine))
+        val stats = JustifyStatsOps.summarize(listOf(stretchedA, stretchedB, overflowLine))
 
         assertEquals(3, stats.lineCount)
         assertEquals(2, stats.stretchedLineCount)

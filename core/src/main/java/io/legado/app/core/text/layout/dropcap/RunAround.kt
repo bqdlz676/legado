@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.dropcap
 
 import kotlin.math.ceil
-import kotlin.math.coerceAtLeast
 
 /**
  * 一条待避让正文行：行序号、行顶 y、自然满行宽。

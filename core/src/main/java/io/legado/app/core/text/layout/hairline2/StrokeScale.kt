@@ -26,7 +26,7 @@ enum class HairlineWidthTier(val dp: Float) {
  * @property tier 实际采用的档位；密度非法回落时为 [HairlineWidthTier.ONE]。
  * @property px 按屏幕密度换算后的物理像素宽。
  * @property assumed 密度 ≤0 属非法输入：无法真换算，按兜底密度折算并标 assumed，供上层追因。
- * @property hairline 换算后宽低于 [MIN_VISIBLE_PX]，单像素覆盖不足，只能按发丝处理。
+ * @property hairline 换算后宽低于 [StrokeScaleOps.MIN_VISIBLE_PX]，单像素覆盖不足，只能按发丝处理。
  * @property compensation 抗锯齿补偿系数：发丝线按 MIN_VISIBLE_PX/px 抬视觉权重，非发丝为 1。
  */
 data class StrokeScale(
@@ -37,7 +37,7 @@ data class StrokeScale(
     val compensation: Float,
 )
 
-object StrokeScale {
+object StrokeScaleOps {
 
     /**
      * 单像素可稳定分出非零覆盖的几何下限：0.5px。

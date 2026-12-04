@@ -124,7 +124,7 @@ class ZoneLayoutTest {
     @Test
     fun `multi columns split equally with gutters and mark squeezed`() {
         val two = Section.of("序", "PREFACE", columns = 2, marginScale = 1.0)
-        val set = Region.regions(frame(), two, gutterPx = 12)
+        val set = RegionOps.regions(frame(), two, gutterPx = 12)
         assertFalse(set.invalid)
         assertEquals(2, set.regions.size)
         // 工作宽 260，扣一条列缝 12，两栏各 floor(248/2)=124；末栏吸收零头。
@@ -138,7 +138,7 @@ class ZoneLayoutTest {
 
         val slim = Frame.frame(120, 400, Margins(left = 10, top = 20, right = 10, bottom = 20))
         val three = Section.of("附录", "APPENDIX", columns = 3, marginScale = 1.0)
-        val slimSet = Region.regions(slim, three, gutterPx = 8)
+        val slimSet = RegionOps.regions(slim, three, gutterPx = 8)
         assertTrue(slimSet.squeezed)
         assertEquals(3, slimSet.regions.size)
         // 工作宽 100，扣两条列缝 16，每栏 floor(84/3)=28 < 40，三栏全 squeezed。
@@ -152,13 +152,13 @@ class ZoneLayoutTest {
         // 工作宽 50，三栏两条大列缝 30：栏宽被吃光，退回整块版心。
         val constricted = Frame.frame(90, 400, Margins(left = 20, top = 20, right = 20, bottom = 20))
         val section = Section.of("正文", "BODY", columns = 3, marginScale = 1.0)
-        val set = Region.regions(constricted, section, gutterPx = 30)
+        val set = RegionOps.regions(constricted, section, gutterPx = 30)
         assertTrue(set.invalid)
         assertEquals(1, set.regions.size)
         assertEquals(50, set.regions.first().widthPx)
 
         val emptyFrame = Frame.frame(100, 100, Margins(left = 60, top = 20, right = 60, bottom = 20))
-        val emptySet = Region.regions(emptyFrame, section)
+        val emptySet = RegionOps.regions(emptyFrame, section)
         assertTrue(emptySet.invalid)
         assertEquals(1, emptySet.regions.size)
     }
@@ -170,7 +170,7 @@ class ZoneLayoutTest {
     fun `span marks fresh clamped and carried by remainder`() {
         val short = Frame.frame(300, 120, Margins(left = 20, top = 10, right = 20, bottom = 10))
         val section = Section.of("正文", "BODY", columns = 1, marginScale = 1.0)
-        val regions = Region.regions(short, section).regions
+        val regions = RegionOps.regions(short, section).regions
         assertEquals(100, regions.first().heightPx)
 
         val fresh = Span.span(regions, prevRemainderPx = 0)

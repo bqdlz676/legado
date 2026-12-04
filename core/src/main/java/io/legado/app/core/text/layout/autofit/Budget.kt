@@ -40,7 +40,7 @@ data class AutoFitBudget(
 
         /** 全缺省预算，状态合法。 */
         val Default: AutoFitBudget =
-            AutoFitBudget(VALID, DEFAULT_MAX_STEP_DOWN, DEFAULT_MAX_SCALE_DROP, DEFAULT_MIN_SCALE)
+            AutoFitBudget(BudgetStatus.VALID, DEFAULT_MAX_STEP_DOWN, DEFAULT_MAX_SCALE_DROP, DEFAULT_MIN_SCALE)
 
         /**
          * 装配预算：先查非法域，再查越幅钳制。

@@ -40,18 +40,28 @@ class GlossaryCache(private val capacity: Int = DEFAULT_CAPACITY) {
 
     /** 命中后把签名挪到最近使用端；顺序表整体替换。 */
     private fun touch(key: Set<GlossaryKind>) {
-        val nextOrder: List<Set<GlossaryKind>> = accessOrder.filterNot { it == key } + key
+        val nextOrder = mutableListOf<Set<GlossaryKind>>()
+        for (signature in accessOrder) {
+            if (signature != key) nextOrder += signature
+        }
+        nextOrder += key
         accessOrder = nextOrder
     }
 
     /** 写入并按容量淘汰最久未用签名；Map 与顺序表在同一次替换里收敛。 */
     private fun put(key: Set<GlossaryKind>, bundle: GlossaryCatalog.GlossaryBundle) {
-        var nextMap: Map<Set<GlossaryKind>, GlossaryCatalog.GlossaryBundle> = bundles + (key to bundle)
-        var nextOrder: List<Set<GlossaryKind>> = accessOrder.filterNot { it == key } + key
+        val nextMap = mutableMapOf<Set<GlossaryKind>, GlossaryCatalog.GlossaryBundle>()
+        nextMap.putAll(bundles)
+        nextMap[key] = bundle
+        val nextOrder = mutableListOf<Set<GlossaryKind>>()
+        for (signature in accessOrder) {
+            if (signature != key) nextOrder += signature
+        }
+        nextOrder += key
         while (nextMap.size > capacity) {
             val victim = nextOrder.first()
-            nextMap = nextMap - victim
-            nextOrder = nextOrder.drop(1)
+            nextMap.remove(victim)
+            nextOrder = nextOrder.drop(1).toMutableList()
         }
         bundles = nextMap
         accessOrder = nextOrder

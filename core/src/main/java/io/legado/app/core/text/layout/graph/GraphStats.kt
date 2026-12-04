@@ -30,7 +30,7 @@ data class GraphStats(
 /**
  * 统计汇总：与各阶段结果同源，不在统计层另立圈层或强度口径。
  */
-object GraphStats {
+object GraphStatsOps {
 
     /**
      * @param nodes 布局后节点。

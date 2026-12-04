@@ -21,7 +21,7 @@ data class CatalogStats(
 /**
  * 统计汇总：与登记表、自检结果同源读数，不在统计层另立口径。
  */
-object CatalogStats {
+object CatalogStatsOps {
 
     fun summarize(catalog: KernelCatalog, result: CheckResult): CatalogStats {
         val metas = catalog.all()
