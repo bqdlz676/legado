@@ -239,6 +239,9 @@ android {
             // showStandardStreams 仍显式关死：stdout/stderr 全量灌入会爆量，与事件日志分开。
             testTask.testLogging {
                 events "STARTED", "PASSED", "FAILED", "SKIPPED"
+                // 取证兜底：失败用例把异常消息与完整堆栈打进控制台日志（默认 SHORT/无堆栈，
+                // 只回显「异常类 at File:line」）。XML 仍为权威来源，日志是可独立回源的第二通道。
+                exceptionFormat = "full"
                 showStandardStreams = false
             }
         }
