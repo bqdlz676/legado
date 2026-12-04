@@ -35,7 +35,7 @@ LINES = ("A", "C", "V")
 PROP_RE = re.compile(r"^PROP\|(P-[\w.-]+)\|([AVC])\|ttl=([\d.]+)\|deadline=(\S+)", re.M)
 CMD_RE = re.compile(r"^CMD(?:-|\|CMD-)(\d{3})\s*\|\s*(P[0-2])\s*\|\s*(?:目标[:：])?\s*([^|\n]*)\|\s*(?:截止[:：])?\s*([^\n]*)", re.M)
 ACK_RE = re.compile(r"ACK\|(CMD-\d{3}|P-[\w.-]+)\|([AVC])")
-NAK_RE = re.compile(r"NAK\|(P-[\w.-]+)\|([AVC])?")
+NAK_RE = re.compile(r"^NAK\|(P-[\w.-]+)\|([AVC])\b", re.M)
 AUTO_RE = re.compile(r"AUTO\|(P-[\w.-]+)\|by:([AVC])")
 STATE_RE = re.compile(r"^STATE\|([AVC])\|(\S+)", re.M)
 
@@ -169,7 +169,7 @@ def digest(cs):
         L.append("[欠回执] 无（CMD 共 %d 条，已回 %d）" % (
             len(cmds), len([a for a in acks if a[0].startswith("CMD-")])))
 
-    wait, ready, closed = [], [], []
+    wait, ready, closed, mine_open = [], [], [], []
     for p in props:
         if p["id"] in autos:
             closed.append(p["id"])
@@ -181,7 +181,7 @@ def digest(cs):
             elif p["deadline"] and ts(p["deadline"]) and ts(p["deadline"]) < now():
                 ready.append((p, "属主=你：到点，执行默认并回 AUTO"))
             else:
-                wait.append((p, "属主=你：等人回或到点自动执行"))
+                mine_open.append(p)
             continue
         if p["id"] in naks or mine:
             closed.append(p["id"] + ("(已否)" if p["id"] in naks else "(已回)"))
@@ -191,6 +191,8 @@ def digest(cs):
         else:
             wait.append((p, "owner=%s 截止 %s" % (p["owner"], p["deadline"])))
 
+    if mine_open:
+        L.append("[我的提案] " + " · ".join("%s(截止 %s)" % (p["id"], p["deadline"]) for p in mine_open))
     if wait:
         L.append("[等我表态] " + " · ".join("%s(%s)" % (p["id"], w.split("：")[-1]) for p, w in wait))
     if ready:
