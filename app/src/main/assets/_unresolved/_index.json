@@ -8,8 +8,8 @@
     "allusion": {
       "form": "flat",
       "rows": 15562,
-      "bytes": 8070413,
-      "sha256": "e3ed60c1804cd6f190a0f8b1541ef058236c7a3e5bb135723b5980024979e309",
+      "bytes": 8434875,
+      "sha256": "8ef265b695554797afb767bf623279db1fb678055b162645d0d5ba7b8c05bc6a",
       "shards": null
     },
     "astro": {
@@ -85,8 +85,8 @@
     "place": {
       "form": "flat",
       "rows": 14980,
-      "bytes": 7597622,
-      "sha256": "de0352c1574237b39195d432978f5bc361f378e16f5d4d17ea7da48bf5a8834e",
+      "bytes": 7597598,
+      "sha256": "e68e93d4e5a3d49154044ad20a0bec8a85f3a3c6e710e1d393c08731a2664b89",
       "shards": null
     },
     "reading": {

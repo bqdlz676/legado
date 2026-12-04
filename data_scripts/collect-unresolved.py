@@ -227,6 +227,37 @@ def _autofill(row: dict, domain: str) -> dict:
     return row
 
 
+# 后补锚点尾巴片段前缀：回扫候选是唯一可回源线索（底本:行号）；同类由回填
+# 流水线追加、不属于源表产物的诊断片段也在尾巴块内。将来新前缀在此登记。
+NOTE_TAIL_MARKERS = ("回扫候选：",)
+
+
+def _preserve_note_tail(old_note: str, new_note: str) -> str:
+    """既有行重写时，把旧 note 里后补的锚点尾巴片段原样接回新 note 末尾。
+
+    根因：``--sync-ledger`` 按源表重算 note 基座，旧盘上回填流水线追加的
+    「回扫候选：底本:行号;…」片段源表并不知情，覆盖即凭空丢锚点
+    （2026-12-04 allusion 实测 4713→18）。口径：从旧 note 首个回扫候选
+    片段起取到末尾，逐字接回新 note；已在新 note 中的片段不重复拼接；
+    二次 sync 时尾巴仍不在源表产物中，结果逐字相同（幂等判据）。
+    适用条件：仅盘上既有行走本函数；新增行旧盘不存在，不造尾巴。
+    """
+    old_segs = [s.strip() for s in (old_note or "").split("；") if s.strip()]
+    new_segs = [s.strip() for s in (new_note or "").split("；") if s.strip()]
+    # 新产物已自带锚点片段：旧尾巴整段让位，不并列两套互相竞争的回源线索。
+    if any(s.startswith(NOTE_TAIL_MARKERS) for s in new_segs):
+        return "；".join(new_segs)
+    cut = next((i for i, s in enumerate(old_segs)
+                if s.startswith(NOTE_TAIL_MARKERS)), len(old_segs))
+    kept: list[str] = []
+    seen = set(new_segs)
+    for seg in old_segs[cut:]:
+        if seg not in seen:  # 片段级去重：防连续 sync 把尾巴重复拼接撑大行字节
+            kept.append(seg)
+            seen.add(seg)
+    return "；".join(new_segs + kept)
+
+
 # ---- 各源表适配器：返回统一行 dict；解析不出有效行返回 None --------------------
 # 适配器统一签名 (rel, cols, lineno, domain, header)；header 为源表表头列名列表。
 
@@ -1133,6 +1164,10 @@ def sync_ledger(derived: dict[str, dict[str, dict]],
                 for col in changed_cols:
                     if new.get(col):
                         merged[col] = new[col]
+                # note 基座以源表为准覆盖后，接回旧盘回填流水线追加的锚点尾巴；
+                # 不接回等于把可回源线索随 sync 丢掉（见 _preserve_note_tail 注释）。
+                merged["note"] = _preserve_note_tail(old.get("note", ""),
+                                                     merged.get("note", ""))
                 out[id_] = merged
                 if any(old.get(c) != merged.get(c) for c in changed_cols):
                     stats["updated"] += 1
