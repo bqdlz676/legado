@@ -200,6 +200,41 @@ jobs:
           python3 data_scripts/check-gpu-contention.py
           python3 data_scripts/check-gpu-contention.py --selftest
 
+
+  # ---------- 轻跑车道：只跑静态闸，不编译。为什么加：写码线一有编译错只能等验闸线的队列，
+  # 而四道静态闸本地已能跑；给出一个不占编译预算的推前自检入口。编译结论仍只在 green-next 上给。
+  lint-only:
+    name: Lint-only (static gates, no compile)
+    if: ${{ github.event_name == 'push' && contains(github.ref, 'wip/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gate scripts syntax
+        run: python3 -m py_compile data_scripts/*.py
+
+      - name: Report fields gate (EMPTY rc=2 neutral)
+        run: |
+          set +e
+          python3 data_scripts/check-report-fields.py; rc=$?
+          if [ "$rc" -eq 2 ]; then echo "::notice::report-fields EMPTY 中性放行"; else exit "$rc"; fi
+
+      - name: Anchor card gate --strict (EMPTY rc=2 neutral)
+        run: |
+          set +e
+          python3 data_scripts/check-anchor-card.py --strict; rc=$?
+          if [ "$rc" -eq 2 ]; then echo "::notice::anchor-card EMPTY 中性放行"; else exit "$rc"; fi
+
+      - name: Onboarding receipt gate (EMPTY rc=2 neutral)
+        run: |
+          set +e
+          python3 data_scripts/check-onboarding.py; rc=$?
+          if [ "$rc" -eq 2 ]; then echo "::notice::onboarding EMPTY 中性放行"; else exit "$rc"; fi
+
   # ---------- 分片 0：编译测试源码，枚举测试类并切成 4 份确定性清单 ----------
   discover:
     name: Discover test classes (shard lists)
