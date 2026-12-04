@@ -83,7 +83,7 @@ class ThemeUse2Test {
     /** 边界：反演不动 alpha，半透明色反演后仍是同一透明度。 */
     @Test
     fun invertKeepsAlpha() {
-        val src = 0x80101010
+        val src = 0x80101010.toInt()
         val out = Dark.invert(src)
         assertEquals(0x80, (out ushr 24) and 0xFF)
     }

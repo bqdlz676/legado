@@ -1,10 +1,10 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.BookmarkCluster.Ambiguous
 import io.legado.app.core.annotate.BookmarkCluster.BookmarkEntry
-import io.legado.app.core.annotate.BookmarkCluster.Clustered
-import io.legado.app.core.annotate.BookmarkCluster.InsufficientData
-import io.legado.app.core.annotate.BookmarkCluster.Merged
+import io.legado.app.core.annotate.BookmarkCluster.ClusterOutcome.Ambiguous
+import io.legado.app.core.annotate.BookmarkCluster.ClusterOutcome.Clustered
+import io.legado.app.core.annotate.BookmarkCluster.ClusterOutcome.InsufficientData
+import io.legado.app.core.annotate.BookmarkCluster.ClusterOutcome.Merged
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

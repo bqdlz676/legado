@@ -277,7 +277,7 @@ class BattleReplayTimelineTest {
 
         val before = BattleReplayTimelineContract.Contract.locate(result, -1L)
         assertTrue("早于起点应落 BeforeStart", before is BattleReplayTimelineContract.ReplayLookup.BeforeStart)
-        assertTrue("起点之前无已发生回合", before.state.occurredTurns.isEmpty())
+        assertTrue("起点之前无已发生回合", (before as BattleReplayTimelineContract.ReplayLookup.BeforeStart).state.occurredTurns.isEmpty())
 
         val exactEnd = BattleReplayTimelineContract.Contract.locate(result, 1_000L)
         assertTrue("恰等于末帧时间戳应命中末帧", exactEnd is BattleReplayTimelineContract.ReplayLookup.Found)
@@ -285,7 +285,7 @@ class BattleReplayTimelineTest {
 
         val after = BattleReplayTimelineContract.Contract.locate(result, 5_000L)
         assertTrue("晚于终点应落 AfterEnd", after is BattleReplayTimelineContract.ReplayLookup.AfterEnd)
-        assertEquals("终点之后应含全部已发生回合", listOf(1, 2), after.state.occurredTurns)
+        assertEquals("终点之后应含全部已发生回合", listOf(1, 2), (after as BattleReplayTimelineContract.ReplayLookup.AfterEnd).state.occurredTurns)
     }
 
     @Test

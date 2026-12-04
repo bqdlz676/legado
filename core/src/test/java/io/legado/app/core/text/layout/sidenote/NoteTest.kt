@@ -61,7 +61,7 @@ class NoteTest {
         assertTrue(negative.invalid)
         assertEquals(2 * lineHeight, negative.textLenPx, 1e-6f)
 
-        val badLine = Note.of("n6", 1, 0, 0f, "LEFT", lineHeight = 0f)
+        val badLine = Note.of("n6", 1, 0, 0f, "LEFT", lineHeightPx = 0f)
         assertEquals(2 * Note.DEFAULT_LINE_HEIGHT_PX, badLine.textLenPx, 1e-6f)
     }
 

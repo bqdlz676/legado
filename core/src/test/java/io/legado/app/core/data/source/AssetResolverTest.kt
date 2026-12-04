@@ -133,7 +133,7 @@ class AssetResolverTest {
             "char_dict.txt" to DataDomain.DICT,
             "char_pinyin.txt" to DataDomain.DICT,
         )
-        assertEquals("抽样应正好 20 条", 20, sample.size())
+        assertEquals("抽样应正好 20 条", 20, sample.size)
 
         for ((path, domain) in sample) {
             assertNotNull("清单应登记 $path", catalog.entryOf(path))

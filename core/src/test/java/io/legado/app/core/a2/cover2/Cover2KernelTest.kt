@@ -51,7 +51,7 @@ class Cover2KernelTest {
         val r = Fit.fit(srcW = 100, srcH = 100, dstW = 200, dstH = 100, mode = Fit.Mode.STRETCH)
         assertEquals(2.0f, r.scaleX, 1e-6f)
         assertEquals(1.0f, r.scaleY, 1e-6f)
-        assertEquals(sqrt(2.0), r.scale, 1e-6f)
+        assertEquals(sqrt(2.0).toFloat(), r.scale, 1e-6f)
     }
 
     @Test
