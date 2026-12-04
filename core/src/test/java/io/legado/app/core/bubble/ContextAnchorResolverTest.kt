@@ -416,7 +416,7 @@ class ContextAnchorResolverTest {
             candidates = emptyList(),
         )
         assertTrue(verdict is AnchorVerdict.Invalid)
-        assertTrue(verdict.admission is WordAdmission.Splittable)
+        assertTrue((verdict as AnchorVerdict.Invalid).admission is WordAdmission.Splittable)
     }
 
     // ---- 字段不全候选剔除留痕 ----
