@@ -12,6 +12,7 @@ import io.legado.app.core.person.events.EventsIndex
 import io.legado.app.core.pack.wire.PackAssetResolver
 import io.legado.app.core.reading.notes.NoteLookup
 import io.legado.app.core.reading.position.PositionRestore
+import io.legado.app.core.session.SessionSnapshotStore
 import io.legado.app.core.search.suggest.SuggestionMerger
 import io.legado.app.core.text.glossary.GlossaryScanner
 import io.legado.app.core.text.normalize.TextNormalizer
@@ -46,6 +47,7 @@ class CoreServices internal constructor(
 
     // ── 阅读与人物层 ──
     val position: PositionRestore?,
+    val sessionSnapshot: SessionSnapshotStore?,
     val events: EventsIndex?,
     val disambiguate: Disambiguator?,
 
@@ -77,6 +79,7 @@ class CoreServices internal constructor(
         CoreWiringTable.REF -> ref
         CoreWiringTable.NOTES -> notes
         CoreWiringTable.POSITION -> position
+        CoreWiringTable.SESSION_SNAPSHOT -> sessionSnapshot
         CoreWiringTable.EVENTS -> events
         CoreWiringTable.DISAMBIGUATE -> disambiguate
         CoreWiringTable.BOOK_CATALOG -> bookCatalog

@@ -22,6 +22,7 @@ object CoreWiringTable {
     const val REF = "ref"
     const val NOTES = "notes"
     const val POSITION = "position"
+    const val SESSION_SNAPSHOT = "sessionSnapshot"
     const val EVENTS = "events"
     const val DISAMBIGUATE = "disambiguate"
     const val BOOK_CATALOG = "bookCatalog"
@@ -46,7 +47,9 @@ object CoreWiringTable {
      * 9. [REF] 典章 / 类书引用索引，独立读资产，紧随典故层。
      * 10. [NOTES] 注疏锚索引；依赖书目书名列口径，故排在书目骨架之后。
      * 11. [POSITION] 阅读位置恢复为纯算术对象，不读资产，放在阅读层入口前。
-     * 12. [EVENTS] 人物出场分片索引；查询期再按需加载单片，装配期只读索引文本。
+     * 12. [SESSION_SNAPSHOT] 会话快照持久化消费者；持久化端口由接线层注入，缺端口则槽位
+     *     置 null 走降级，不放假实现。紧随位置恢复，同属阅读层落记忆链路。
+     * 13. [EVENTS] 人物出场分片索引；查询期再按需加载单片，装配期只读索引文本。
      * 13. [DISAMBIGUATE] 同名消歧打分器为纯函数对象，排在人物事件层之后，供其调裁决。
      * 14. [BOOK_CATALOG] 书目元数据目录，供书架 / 阅读层取书元信息。
      * 15. [TOPICS] 专题目录；需目录列举接缝，当前未接，占位保留顺序位。
@@ -67,6 +70,7 @@ object CoreWiringTable {
         REF,
         NOTES,
         POSITION,
+        SESSION_SNAPSHOT,
         EVENTS,
         DISAMBIGUATE,
         BOOK_CATALOG,

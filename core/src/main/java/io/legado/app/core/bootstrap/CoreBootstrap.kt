@@ -17,7 +17,9 @@ import io.legado.app.core.person.events.EventsIndex
 import io.legado.app.core.person.events.EventsPath
 import io.legado.app.core.pack.PackDiskPort
 import io.legado.app.core.pack.wire.PackWiring
+import io.legado.app.core.port.PersistencePort
 import io.legado.app.core.reading.position.PositionRestore
+import io.legado.app.core.session.SessionSnapshotStore
 import io.legado.app.core.search.suggest.SuggestionMerger
 import io.legado.app.core.pack.wire.PackAssetResolver
 import io.legado.app.core.text.glossary.GlossaryScanner
@@ -53,6 +55,7 @@ object CoreBootstrap {
      * @param assets 资产源接缝；缺件 / 读失败由各内核回落空表，不向本启动器穿透
      * @param degradationLog 降级缓冲；缺件 / 漂移 / 预算快照非法统一留痕
      * @param disk 数据包磁盘口；null 表示无外置磁盘，包层按内置源回落
+     * @param persistence 会话快照持久化口；null 表示未接持久化，会话快照槽位置 null 走降级
      * @param budget 设备内存预算快照；null 表示调用方未给预算口径
      * @param elapsedMs 各域实测耗时毫秒（调用方计时注入）；未实测按 0 不判超预算
      */
@@ -60,6 +63,7 @@ object CoreBootstrap {
         assets: AssetSource,
         degradationLog: DegradationLog = DegradationLog(),
         disk: PackDiskPort? = null,
+        persistence: PersistencePort? = null,
         budget: DeviceBudget? = null,
         elapsedMs: Map<String, Long> = emptyMap(),
     ): BootResult {
@@ -153,7 +157,17 @@ object CoreBootstrap {
         // 11 位置恢复：纯算术对象，不读资产。
         wire(CoreWiringTable.POSITION) { PositionRestore }
 
-        // 12 人物出场分片：装配期只读 _index.json，单片查询期再按需加载。
+        // 12 会话快照：持久化端口由接线层注入；缺端口跳过置 null，不放假存储兜底。
+        if (persistence == null) {
+            skip(
+                CoreWiringTable.SESSION_SNAPSHOT,
+                "持久化端口未注入：会话快照槽位置 null，待接线层接生产适配器",
+            )
+        } else {
+            wire(CoreWiringTable.SESSION_SNAPSHOT) { SessionSnapshotStore(persistence) }
+        }
+
+        // 13 人物出场分片：装配期只读 _index.json，单片查询期再按需加载。
         wire(CoreWiringTable.EVENTS) { EventsIndex.parse(text(assets, EventsPath.INDEX_PATH)) }
 
         // 13 同名消歧：纯函数打分对象，不持大表。
@@ -200,6 +214,7 @@ object CoreBootstrap {
             ref = slots[CoreWiringTable.REF] as? RefQuery,
             notes = null,
             position = slots[CoreWiringTable.POSITION] as? PositionRestore,
+            sessionSnapshot = slots[CoreWiringTable.SESSION_SNAPSHOT] as? SessionSnapshotStore,
             events = slots[CoreWiringTable.EVENTS] as? EventsIndex,
             disambiguate = slots[CoreWiringTable.DISAMBIGUATE] as? Disambiguator,
             bookCatalog = slots[CoreWiringTable.BOOK_CATALOG] as? BookCatalog,
