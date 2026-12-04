@@ -29,6 +29,19 @@ docs/契约-设计token.emit.json
 data_scripts/_cache/*
 !data_scripts/_cache/README.md
 !data_scripts/_cache/SOURCES.md
+# 源快照分层：清单/文本源入库（可逐字复核、可 grep），二进制与瓦片不入库（GitHub 单文件 50MB 建议 / 100MB 硬限，
+# 全量 5.4GB 入仓不可行）。每个不入库文件的 sha256 与来源都在 _cache/SOURCES.tsv，重下校验一致即等价原源。
+!data_scripts/_cache/**/
+!data_scripts/_cache/**/*.tsv
+!data_scripts/_cache/**/*.txt
+!data_scripts/_cache/**/*.md
+!data_scripts/_cache/**/*.json
+!data_scripts/_cache/**/*.csv
+!data_scripts/_cache/**/*.jsonl
+!data_scripts/_cache/**/*.xml
+!data_scripts/_cache/**/*.log
+!data_scripts/_cache/**/*.sha256
+!data_scripts/_cache/**/*.sql
 
 # 代理产物与证据资产（帧/JSON/交付包）：不进库以免 git status 噪声与 add -A 误扫，且禁删（可回源证据）
 artifacts/
