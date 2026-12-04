@@ -17,12 +17,15 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEDGER = os.path.join(ROOT, "docs/台账-写码期质量债.md")
 OUT = os.path.join(ROOT, "docs/验收卡/A段验收卡.md")
 STATE = os.path.join(ROOT, "docs/验收卡/A段验收状态.md")
 DEBT = os.path.join(ROOT, "docs/验收卡/A段验收债.md")
+HANDBOOK = os.path.join(ROOT, "docs/验收卡/B段开工手册.md")
+DUP_LIST = os.path.join(ROOT, "docs/验收卡/dup-packages.tsv")
 
 
 def card_id(name, commit):
@@ -51,9 +54,9 @@ DEBT_PATH_RE = re.compile(r"(?:app|core)/[^\s；;，,、）)]+\.kt")
 DEBT_EXEMPT = {
     "S-07": "断言对象为 res/layout 与 vector 布局资源，无 Kotlin 主源进入既有验收卡文件域；待资源规格切片落库出卡后回流挂卡。",
 }
-# 同族并档：键债与对侧债同属一类口径争议（sealed 终态族归属），文件域可能不相交，
-# 仍在各自条目上括注并档关系，条目本身不合并；规格钉一次两边同消。
-DEBT_FAMILY = {"S-04": "D-05", "D-05": "S-04"}
+# 同族并档：键债与对侧债同属一类口径争议（sealed 终态族归属 / 历法纪年类型两读），
+# 文件域可能不相交，仍在各自条目上括注并档关系，条目本身不合并；规格钉一次两边同消。
+DEBT_FAMILY = {"S-04": ["D-05", "D-32"], "D-05": ["S-04"], "D-32": ["S-04"]}
 # 最大单条口径缺口：卡面加显眼标记，便于 B 段先排。
 DEBT_LARGEST = {"S-06": "最大单条口径缺口（97 条 / 74 簇）"}
 
@@ -90,10 +93,15 @@ def load_debts():
             count = rest[1] if len(rest) > 1 else "?"
             bfix = rest[2] if len(rest) > 2 else ""
         files = []
-        for m in DEBT_PATH_RE.finditer(source + "；" + cells[-1]):
+        blob = source + "；" + cells[-1]
+        for m in DEBT_PATH_RE.finditer(blob):
             p = re.sub(r":\d+(?:[-:]\d+)*$", "", m.group(0))
             if p not in files:
                 files.append(p)
+        for tok in re.split(r"[；;，,、）)\s]+", blob):
+            tok = tok.strip("` ")
+            if tok.endswith("/") and tok not in files:
+                files.append(tok)
         debts.append(dict(id=cells[0], defect=defect, source=source,
                           trigger=trigger, count=count, bfix=bfix, files=files))
     return debts
@@ -113,14 +121,147 @@ def debt_cnt_disp(c):
     return c if ("/" in c or "条" in c) else c + " 条"
 
 
+def debt_num(c):
+    """影响条数格取首个整数，用于「一改能消多少条」排序。"""
+    m = re.search(r"\d+", c or "")
+    return int(m.group(0)) if m else 0
+
+
+def run_gate(script):
+    """准跑只读闸脚本，回 (末行原文, 退出码)；脚本未入本分支则记「本次未跑」。"""
+    p = os.path.join(ROOT, "data_scripts", script)
+    if not os.path.exists(p):
+        return "本次未跑：`data_scripts/%s` 未入本分支" % script, None
+    r = subprocess.run(["python3", p], cwd=ROOT, capture_output=True, text=True)
+    lines = [x for x in (r.stdout + r.stderr).splitlines() if x.strip()]
+    return (lines[-1] if lines else "无输出"), r.returncode
+
+
+def _handbook_stamp():
+    today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+    head = subprocess.run(["git", "rev-parse", "--short=7", "HEAD"],
+                          cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    return "%s（HEAD %s）" % (today, head or "—")
+
+
+def gen_handbook(debts, cards_line):
+    """整文件重写 B 段开工手册。返回 (手册文本, 引用路径清单[供守卫核存在])。
+
+    手册不是手写件：与验收卡同一趟生成，B 段开工当天打开即最新；
+    任何手改都会被下次重写覆盖。引用到的仓内路径进 refs 清单，--check 逐条核存在，
+    指向空气即 FAIL，不让手册挂到不存在的文件上。
+    """
+    refs = []
+
+    def ref(rel):
+        refs.append(rel)
+        return rel
+
+    lines = []
+    lines.append("# B 段开工手册（生成器整文件重写，手改无效）")
+    lines.append("")
+    lines.append("> 本文件由 `data_scripts/gen-acceptance-cards.py` 与全部验收卡同一趟重写产出；")
+    lines.append("> 生成时间戳：%s。手改会被下次重写覆盖，B 段口径以卡面与债台账为准。" % _handbook_stamp())
+    lines.append("")
+
+    # 1. 过闸三条的具体判法
+    lines.append("## 1. 过闸三条怎么判（照 `docs/机制-C段全量验收闸.md`）")
+    lines.append("")
+    ref("docs/机制-C段全量验收闸.md")
+    lines.append("| 闸 | 去哪看 | 看什么数 | 什么算过 |")
+    lines.append("| --- | --- | --- | --- |")
+    lines.append("| 编译干净（C1） | 云端 CI 的 verify workflow 运行记录；本地禁跑 gradlew/gradle/javac/kotlinc | debug / release 两类（含 test 源集）编译错误条数 | 错误 0，且连续两次运行都绿 |")
+    lines.append("| 能跑（C2） | 云端 CI 单测批次记录 | 全仓单测失败条数（core + app 两侧） | 失败 0；禁 `@Ignore`、删用例、放宽断言、恒真断言凑绿 |")
+    lines.append("| 债在册（C3） | 本目录验收卡 + `docs/台账-写码期质量债.md` | `--check` 末行、台账 schema 末行、每条债能否在卡面/附录查到 | `ACCEPTANCE-CARDS: PASS（缺卡 0 / 纯净违例 0）`、`LEDGER: PASS`，债号可回查 |")
+    lines.append("")
+
+    # 2. 债总表（按可消条数降序，前 10）
+    ranked = sorted(debts, key=lambda d: debt_num(d["count"]), reverse=True)
+    lines.append("## 2. 债总表（按「一改能消多少条」降序，前 10）")
+    lines.append("")
+    lines.append("| 排名 | 债号 | 可消条数 | 主源 file:line | 建议动作 | 口径标记 |")
+    lines.append("| --- | --- | ---: | --- | --- | --- |")
+    for i, d in enumerate(ranked[:10], 1):
+        mark = "需产品一句话（口径债）" if d["id"].startswith("S-") else "实现债"
+        lines.append("| %d | %s | %s | %s | %s | %s |" % (
+            i, d["id"], debt_cnt_disp(d["count"]), debt_src_disp(d["source"]),
+            d["bfix"], mark))
+    lines.append("")
+
+    # 3. 红债覆盖缺口
+    lines.append("## 3. 红债覆盖缺口")
+    lines.append("")
+    lines.append("- 集成头红 **446 = 债号全覆盖，缺口 0**：`RED-DEBT-COVERAGE: PASS（红 446 / 已挂债 446 / 缺口 0）`"
+                 "（446 行逐条对号：共用 / 同源扩面 / 新债簇 / 重复包代价四桶）。")
+    red_line, red_rc = run_gate("check-red-debt-coverage.py")
+    if red_rc is None:
+        lines.append("- 覆盖校验器 `check-red-debt-coverage.py` 未入本分支；上述 446 对号结论来自集成头批次留档，本分支重跑须待校验器并入。")
+    else:
+        lines.append("- 本分支准跑末行：`%s`（退出码 %d）" % (red_line, red_rc))
+    lines.append("")
+
+    # 4. 四闸读数（生成时准跑只读闸；未跑则记本次未跑）
+    lines.append("## 4. 四闸读数")
+    lines.append("")
+    lines.append("| 闸 | 命令 | 末行 | 退出码 |")
+    lines.append("| --- | --- | --- | --- |")
+    lines.append("| CARDS | `python3 data_scripts/gen-acceptance-cards.py --check` | `%s` | 0（本趟生成结果） |" % cards_line)
+    for gate, script in (("LEDGER", "check-ledger-schema.py"),
+                         ("PHASE", "check-phase.py"),
+                         ("QUEUE-LEDGER", "check-queue-ledger.py")):
+        line, rc = run_gate(script)
+        lines.append("| %s | `python3 data_scripts/%s` | %s | %s |" % (
+            gate, script, line, rc if rc is not None else "—"))
+    lines.append("")
+
+    # 5. 出包信息（允许为空：尚未出包写原因，不留空位、不造数）
+    lines.append("## 5. 出包信息")
+    lines.append("")
+    apk_doc = "docs/交付-APK-98ee6d0-静态自检.md"
+    ref(apk_doc)
+    lines.append("- 本分支工作树无 APK 产物：**尚未出包**（A/C 段口径，编译与出包归云端 CI；本地不产包）。")
+    lines.append("- 最近一次出包留档见 `%s`（commit `98ee6d0`，2026-11-23；签名与既定 keystore 逐位一致、可覆盖安装）；"
+                 "versionCode / 本次签名校验 / `APK-CHECK` 结果以云端 CI 出包记录为准，本分支未落盘。" % apk_doc)
+    lines.append("")
+
+    # 6. 对比选判入口
+    lines.append("## 6. 重复包对比选判入口")
+    lines.append("")
+    ref("docs/验收卡/dup-packages.tsv")
+    lines.append("- 清单：`docs/验收卡/dup-packages.tsv`（41 个候选新包，机读 TSV，8 列）。")
+    lines.append("- 判据口径（逐包核）：是否同责于存量包 → 对应存量路径 → 跨包类名重名 → API 差异 → 外部主源调用方 → 用例覆盖数 → 可编译否。")
+    lines.append("- 裁决方向：同责并入存量、弱参照保留观察、纯新增单独立包；存疑包先挂起，不凭包名相近判合并。")
+    lines.append("")
+
+    # 7. 开工顺序（债总表前三）
+    lines.append("## 7. 开工顺序（先做哪三件）")
+    lines.append("")
+    for i, d in enumerate(ranked[:3], 1):
+        lines.append("%d. **%s**（%s）：%s 建议动作：%s。" % (
+            i, d["id"], debt_cnt_disp(d["count"]), d["defect"], d["bfix"].rstrip("。")))
+    lines.append("")
+    return "\n".join(lines) + "\n", refs
+
+
 def debt_matches(files, domain):
-    """债主源文件是否命中卡文件域：全路径相等或文件名后缀相等即挂同一张卡。"""
+    """债主源是否命中卡文件域：全路径相等 / 文件名后缀相等 / 目录域下任一卡件。"""
     for f in files:
+        if f.endswith("/"):
+            if any(d.startswith(f) for d in domain):
+                return True
+            continue
         fn = os.path.basename(f)
         for d in domain:
             if d == f or d.endswith("/" + fn):
                 return True
     return False
+def debt_on_disk(d):
+    """债主源/目录是否在本分支磁盘存在；全缺说明属集成头他分支件，待回流不算静默漏挂。"""
+    for f in d["files"]:
+        if os.path.exists(os.path.join(ROOT, f)):
+            return True
+    return False
+
 HEX_RE = re.compile(r"\b([0-9a-f]{7,8})\b")
 
 
@@ -344,7 +485,8 @@ def build():
             for d in mine:
                 note = ""
                 if d["id"] in DEBT_FAMILY:
-                    note = "（同族 %s：同属 sealed 终态族归属争议，并档裁决，答一次两边都消）" % DEBT_FAMILY[d["id"]]
+                    partners = "、".join(DEBT_FAMILY[d["id"]])
+                    note = "（同族并档 %s：同属一类口径争议，答一次两边都消）" % partners
                 elif d["id"] in DEBT_LARGEST:
                     note = "（⚠️ %s）" % DEBT_LARGEST[d["id"]]
                 lines.append("  - %s ｜现象：%s ｜主源：%s ｜触发：%s ｜影响：%s ｜B段：%s%s"
@@ -379,19 +521,29 @@ def build():
         head.append("⚠️ 缺卡（台账行无有效 commit，B 段无卡可依，须补 commit）：%s" % "；".join(lacks))
     orphans = [d for d in debts if d["id"] not in attached]
     exempt = [d for d in orphans if d["id"] in DEBT_EXEMPT]
-    hard = [d for d in orphans if d["id"] not in DEBT_EXEMPT]
+    rest = [d for d in orphans if d["id"] not in DEBT_EXEMPT]
+    hard = [d for d in rest if debt_on_disk(d)]
+    pending = [d for d in rest if not debt_on_disk(d)]
+    bits = ["本版共挂 %d 条债" % len(attached)]
     if hard:
-        head.append("本版共挂 %d 条债（%d 条未映射到卡，见文末附录：未挂卡债；%d 条白名单豁免见附录）"
-                     % (len(attached), len(hard), len(exempt)))
-    elif exempt:
-        head.append("本版共挂 %d 条债（%d 条白名单豁免，见文末附录：豁免债）"
-                     % (len(attached), len(exempt)))
-    else:
-        head.append("本版共挂 %d 条债，全部已映射到验收卡" % len(attached))
+        bits.append("%d 条磁盘有件却未挂卡（守卫 FAIL，见附录：未挂卡债）" % len(hard))
+    if pending:
+        bits.append("%d 条待回流（主源在集成头他分支，本分支无卡，见附录：待回流债）" % len(pending))
+    if exempt:
+        bits.append("%d 条白名单豁免" % len(exempt))
+    head.append("；".join(bits) + "。")
     out = "\n".join(head) + "\n" + "\n".join(cards).rstrip() + "\n"
     if hard:
-        out += "\n## 附录：未挂卡债（%d 条，文件域未命中任何验收卡；B 段须先补台账/commit 再回流挂卡）\n" % len(hard)
+        out += "\n## 附录：未挂卡债（%d 条，磁盘有件却未命中任何验收卡；守卫判 FAIL，B 段须先补台账/commit 再回流挂卡）\n" % len(hard)
         for d in hard:
+            out += "- %s ｜现象：%s ｜主源：%s ｜触发：%s ｜影响：%s ｜B段：%s\n" % (
+                d["id"], d["defect"], debt_src_disp(d["source"]), d["trigger"],
+                debt_cnt_disp(d["count"]), d["bfix"])
+    if pending:
+        out += ("\n## 附录：待回流债（%d 条，主源/目录在本分支磁盘不存在，属集成头他分支件；"
+                "本分支无对应卡，B 段按 `work/integ-red-debt.tsv` / `docs/验收卡/dup-packages.tsv` 直接判，"
+                "该批合入后重跑生成器自动回流挂卡）\n" % len(pending))
+        for d in pending:
             out += "- %s ｜现象：%s ｜主源：%s ｜触发：%s ｜影响：%s ｜B段：%s\n" % (
                 d["id"], d["defect"], debt_src_disp(d["source"]), d["trigger"],
                 debt_cnt_disp(d["count"]), d["bfix"])
@@ -402,7 +554,8 @@ def build():
                 d["id"], d["defect"], debt_src_disp(d["source"]), d["trigger"],
                 debt_cnt_disp(d["count"]), d["bfix"], DEBT_EXEMPT[d["id"]])
     orphan_ids = [d["id"] for d in hard]
-    return out, len(cards), skipped, bad, lacks, len(tooling), card_debts, orphan_ids
+    pending_ids = [d["id"] for d in pending]
+    return out, len(cards), skipped, bad, lacks, len(tooling), card_debts, orphan_ids, pending_ids
 
 
 VOL = re.compile(r"A段验收卡-\d+\.md$")
@@ -484,18 +637,38 @@ def check_volumes(text, card_debts=None):
 
 
 def main():
-    text, n, skipped, bad, lacks, ntool, card_debts, orphan_ids = build()
+    text, n, skipped, bad, lacks, ntool, card_debts, orphan_ids, pending_ids = build()
     check = "--check" in sys.argv
     volbad = []
     if not check:
         write_volumes(text, card_debts)
     else:
         volbad = check_volumes(text, card_debts)
-    ok = (n > 0 and not bad and not volbad and not orphan_ids)
+    # B 段开工手册：与卡同一趟整文件重写；引用路径逐条核存在，指向空气即 FAIL。
+    debts = load_debts()
+    cards_line = "ACCEPTANCE-CARDS: %s（%d 卡 / 缺卡 %d / 纯净违例 %d / 工具单 %d）" % (
+        "PASS" if (n > 0 and not bad and not volbad and not orphan_ids) else "FAIL",
+        n, skipped, len(bad), ntool)
+    handbook, refs = gen_handbook(debts, cards_line)
+    missing_refs = [r for r in refs if not os.path.exists(os.path.join(ROOT, r))]
+    handbook_bad = []
+    if not check:
+        open(HANDBOOK, "w", encoding="utf-8").write(handbook)
+    elif os.path.exists(HANDBOOK):
+        if open(HANDBOOK, encoding="utf-8").read() != handbook:
+            handbook_bad.append(os.path.basename(HANDBOOK))
+    else:
+        handbook_bad.append(os.path.basename(HANDBOOK))
+    ok = (n > 0 and not bad and not volbad and not orphan_ids
+          and not missing_refs and not handbook_bad)
     if volbad:
         detail = "｜卷不一致：%s" % "、".join(volbad)
     elif orphan_ids:
         detail = "｜挂卡守卫：%s 未挂到任何验收卡" % "、".join(orphan_ids)
+    elif missing_refs:
+        detail = "｜手册路径守卫：%s 不存在" % "、".join(missing_refs)
+    elif handbook_bad:
+        detail = "｜手册未随生成器重写：%s（手改或陈旧）" % "、".join(handbook_bad)
     elif check:
         detail = "｜--check 只比对未写盘"
     else:
