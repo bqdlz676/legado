@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Rect
 import io.legado.app.constant.PreferKey
 import io.legado.app.core.a11y.FocusElement
+import io.legado.app.core.a11y.FocusItem
+import io.legado.app.core.a11y.FocusOrder
 import io.legado.app.core.a11y.FocusElementType
 import io.legado.app.core.a11y.ReadingDirection
 import io.legado.app.core.a11y.ReadingFocusOrder
@@ -103,6 +105,12 @@ class InkReadController(
      */
     private val readingFocusPort: ReadingFocusPort =
         AndroidReadingFocusAdapter { text -> pageView.announceForAccessibility(text) }
+
+    /**
+     * 最近一次提交的朗读序列（正文流 + 后置浮层）；由 plan 定型结果直接合并，供翻页落定后
+     * 反查当前聚焦项。不另建段→项索引，反查只在这份已存列表上线性取项；非 Ready 态为空表。
+     */
+    private var lastFocusOrderItems: List<FocusItem> = emptyList()
 
     /**
      * 被动出场扫描协程作用域（Q-783）：人名匹配是 CPU 密集活，挂 Default 调度离开主线程；
@@ -247,6 +255,22 @@ class InkReadController(
         progress = page?.progress ?: readBookProgress()
         // 排版落定上屏后，把本章标题 / 正文段投喂焦点规划内核并投递无障碍端口。
         submitReadingFocusOrder()
+        // 翻页 / 章节落定后，把读屏当前项收敛到本页朗读序首项。
+        notifyCurrentFocusOnSettled()
+    }
+
+    /**
+     * 翻页 / 章节落定后收敛读屏当前项：取朗读序首项作为本页起始可读焦点。
+     *
+     * 事件源口径：翻页、翻章、进度跳转最终都汇聚到 [publishPage]，时序在排版落定之后；本方法
+     * 不接触摸点字（那是气泡锚点交互，非阅读位置推进）。反查直接复用 [lastFocusOrderItems]
+     * （submit 时由 [buildFocusElements] 产出、plan 定型的同一份序列），不另建段→项索引。
+     * 空序 / 序未提交时不投递非法项，直接返回；越界下标由端口与适配器双向拦截，不抛异常。
+     */
+    private fun notifyCurrentFocusOnSettled() {
+        val items = lastFocusOrderItems
+        if (items.isEmpty()) return
+        readingFocusPort.setCurrentFocus(0, items.first())
     }
 
     /**
@@ -262,6 +286,11 @@ class InkReadController(
             val elements = buildFocusElements(chapter)
             val order = ReadingFocusOrder.plan(elements, ReadingDirection.VERTICAL)
             readingFocusPort.submitFocusOrder(order)
+            // 定型后的朗读序列落内存，供落定后反查当前项；非 Ready 态清空。
+            lastFocusOrderItems = when (order) {
+                is FocusOrder.Ready -> order.mainFlow + order.floating
+                is FocusOrder.EmptyInput, is FocusOrder.AllDecorative -> emptyList()
+            }
         }
     }
 
