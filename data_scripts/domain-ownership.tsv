@@ -76,3 +76,11 @@ SHARED	.	根级与未分类文件（仅 C 可改；他线要先申请归域）
 C	core/src/test/java/io/legado/app/core/render/	排版域测试(C独占)
 A	core/src/test/java/io/legado/app/core/	其余 core 测试(A独占)
 A	app/src/main/java/	界面域源码(A独占)
+V	core/src/main/java/io/legado/app/core/compute/	散件修红（V 独占，P-VALID）
+V	core/src/main/java/io/legado/app/core/stats/	散件修红（V 独占，P-VALID）
+V	core/src/main/java/io/legado/app/core/tagcloud/	散件修红（V 独占，P-VALID）
+V	core/src/main/java/io/legado/app/core/theme/	散件修红（V 独占，P-VALID）
+V	core/src/main/java/io/legado/app/core/cover/	散件修红（V 独占，P-VALID）
+V	core/src/main/java/io/legado/app/core/globe/	散件修红（V 独占，P-VALID）
+V	core/src/main/java/io/legado/app/core/link/	散件修红（V 独占，P-VALID）
+V	core/src/main/java/io/legado/app/core/settings/	散件修红（V 独占，P-VALID）
