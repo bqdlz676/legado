@@ -1,7 +1,7 @@
 role	prefix	note
-A	core/src/main/java/io/legado/app/core/text/	排版域
-A	core/src/test/java/io/legado/app/core/text/	排版域测试
-A	core/src/main/java/io/legado/app/core/render/	排版域
+C	core/src/main/java/io/legado/app/core/text/	排版域
+C	core/src/test/java/io/legado/app/core/text/	排版域测试
+C	core/src/main/java/io/legado/app/core/render/	排版域
 A	core/src/main/java/io/legado/app/core/sky/	排版域
 A	core/src/main/java/io/legado/app/core/globe/	排版域
 A	core/src/main/java/io/legado/app/core/a2/	内容域
@@ -37,22 +37,22 @@ A	core/src/main/java/io/legado/app/core/look/	内容域
 A	core/src/test/java/io/legado/app/core/	内容域测试
 A	app/src/main/assets/	数据资产
 A	data_scripts/build-	数据构建脚本
-C	core/src/main/java/io/legado/app/core/	核心其余（验闸线兜底修复）
-C	app/src/main/java/io/legado/app/ui/	界面域
-C	app/src/main/java/io/legado/app/help/	界面域
-C	app/src/main/java/io/legado/app/utils/	界面域
-C	app/src/main/java/io/legado/app/lib/	界面域
-C	app/src/main/java/io/legado/app/data/	界面域
-C	app/src/main/java/io/legado/app/model/	界面域
-C	app/src/main/java/io/legado/app/service/	界面域
-C	app/src/main/java/io/legado/app/base/	界面域
-C	app/src/main/java/io/legado/app/constant/	界面域
-C	app/src/main/java/io/legado/app/web/	界面域
-C	app/src/main/java/io/legado/app/api/	界面域
-C	app/src/main/java/io/legado/app/exception/	界面域
-C	app/src/main/java/io/legado/app/receiver/	界面域
-C	app/src/main/java/io/legado/app/audio/	界面域
-C	app/src/test/	界面与集成测试
+A	core/src/main/java/io/legado/app/core/	核心其余（验闸线兜底修复）
+A	app/src/main/java/io/legado/app/ui/	界面域
+A	app/src/main/java/io/legado/app/help/	界面域
+A	app/src/main/java/io/legado/app/utils/	界面域
+A	app/src/main/java/io/legado/app/lib/	界面域
+A	app/src/main/java/io/legado/app/data/	界面域
+A	app/src/main/java/io/legado/app/model/	界面域
+A	app/src/main/java/io/legado/app/service/	界面域
+A	app/src/main/java/io/legado/app/base/	界面域
+A	app/src/main/java/io/legado/app/constant/	界面域
+A	app/src/main/java/io/legado/app/web/	界面域
+A	app/src/main/java/io/legado/app/api/	界面域
+A	app/src/main/java/io/legado/app/exception/	界面域
+A	app/src/main/java/io/legado/app/receiver/	界面域
+A	app/src/main/java/io/legado/app/audio/	界面域
+A	app/src/test/	界面与集成测试
 SHARED	build.gradle.kts	共享层（仅 C 可改）
 SHARED	settings.gradle.kts	共享层
 SHARED	gradle/libs.versions.toml	共享层
@@ -73,3 +73,6 @@ V	docs/验收-复核-	验收报告（V 独占）
 V	docs/验收卡/A段验收状态.md	验收状态台账（V 独占）
 V	docs/反思-验收-	验收反思（V 独占）
 SHARED	.	根级与未分类文件（仅 C 可改；他线要先申请归域）
+C	core/src/test/java/io/legado/app/core/render/	排版域测试(C独占)
+A	core/src/test/java/io/legado/app/core/	其余 core 测试(A独占)
+A	app/src/main/java/	界面域源码(A独占)
