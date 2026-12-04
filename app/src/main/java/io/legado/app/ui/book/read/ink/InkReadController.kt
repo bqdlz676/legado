@@ -9,6 +9,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Rect
 import io.legado.app.constant.PreferKey
+import io.legado.app.core.a11y.FocusElement
+import io.legado.app.core.a11y.FocusElementType
+import io.legado.app.core.a11y.ReadingDirection
+import io.legado.app.core.a11y.ReadingFocusOrder
+import io.legado.app.core.a11y.VisualPoint
+import io.legado.app.core.port.ReadingFocusPort
+import io.legado.app.help.AndroidReadingFocusAdapter
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
@@ -18,6 +25,7 @@ import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.config.AppConfig
 import io.legado.app.model.ReadBook
 import io.legado.app.service.BaseReadAloudService
+import io.legado.app.ui.book.read.page.entities.TextChapter
 import io.legado.app.ui.book.read.page.entities.TextPage
 import io.legado.app.ui.book.read.vertical.VerticalLayoutEngine
 import io.legado.app.ui.book.read.vertical.VerticalLayoutEngineFactory
@@ -87,6 +95,14 @@ class InkReadController(
     val pageView: VerticalPageView = VerticalPageView(context)
 
     private var engine: VerticalLayoutEngine? = null
+
+    /**
+     * 无障碍焦点投递端口：内核 [ReadingFocusOrder] 只出决策数据，焦点序 / 当前项 / 清树经本
+     * 端口接 Compose 语义树与无障碍事件通道。适配器实例由本控制器私有持有（对齐 [pageView]
+     * 的持有惯例，不进全局单例）；播报回调直挂底层 [pageView] 的无障碍播报通道。
+     */
+    private val readingFocusPort: ReadingFocusPort =
+        AndroidReadingFocusAdapter { text -> pageView.announceForAccessibility(text) }
 
     /**
      * 被动出场扫描协程作用域（Q-783）：人名匹配是 CPU 密集活，挂 Default 调度离开主线程；
@@ -229,6 +245,48 @@ class InkReadController(
     private fun publishPage(page: VerticalPage?) {
         pageView.render(page)
         progress = page?.progress ?: readBookProgress()
+        // 排版落定上屏后，把本章标题 / 正文段投喂焦点规划内核并投递无障碍端口。
+        submitReadingFocusOrder()
+    }
+
+    /**
+     * 排版落定后把本章标题 / 正文段转内核焦点元素，规划朗读焦点序并投递无障碍端口。
+     *
+     * 三跳收口：排版结果（[layoutIfNeeded] 出页）→ [ReadingFocusOrder.plan] 规划顺序与角色
+     * → [ReadingFocusPort.submitFocusOrder] 投递。坐标暂取段序号兜底（视觉几何精度交后续
+     * 接线）；空正文 / 缺章由 plan 三态收口，整体 runCatching 兜底不崩、不阻断翻页主线程。
+     */
+    private fun submitReadingFocusOrder() {
+        runCatching {
+            val chapter = ReadBook.curTextChapter ?: return@runCatching
+            val elements = buildFocusElements(chapter)
+            val order = ReadingFocusOrder.plan(elements, ReadingDirection.VERTICAL)
+            readingFocusPort.submitFocusOrder(order)
+        }
+    }
+
+    /** 章节标题 + 正文段转内核焦点元素；空白段剔除，标题居首。坐标退化口径见 [submitReadingFocusOrder]。 */
+    private fun buildFocusElements(chapter: TextChapter): List<FocusElement> {
+        val elements = mutableListOf<FocusElement>()
+        chapter.verticalTitle()?.takeIf { it.isNotBlank() }?.let { title ->
+            elements += FocusElement(
+                id = "focus-title",
+                type = FocusElementType.CHAPTER_HEADING,
+                point = VisualPoint(0, 0),
+                semanticText = title,
+                headingLevel = 1,
+            )
+        }
+        chapter.verticalBodyText().split('\n').forEachIndexed { index, paragraph ->
+            if (paragraph.isBlank()) return@forEachIndexed
+            elements += FocusElement(
+                id = "focus-p$index",
+                type = FocusElementType.BODY_PARAGRAPH,
+                point = VisualPoint(0, index * ReadingFocusOrder.ROW_ALIGN_TOLERANCE),
+                semanticText = paragraph,
+            )
+        }
+        return elements
     }
 
     /** 进度由 ReadBook 当前章 / 页派生：无章归零，单页归一，多页按页序号夹取 0f..1f。 */
@@ -532,6 +590,8 @@ class InkReadController(
         bubbleCache.clear()
         bubbleContent = null
         onReadAloudToggle = null
+        // 摘挂前清掉投递到无障碍通道的焦点树与当前项，避免旧焦点残留到下一阅读会话。
+        readingFocusPort.clearFocusOrder()
         engine?.invalidateCache()
         engine = null
         pageView.onSizeChanged = null
