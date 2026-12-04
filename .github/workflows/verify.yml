@@ -974,6 +974,21 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # 测量漏洞补齐：compile-coverage 四组编译日志此前不上传 artifact，四组 `e:` 总数
+      # 只能看 summary 截断的前 30 行、取不到全量；本步骤无论成败把四份日志留档，
+      # 口径与 core-unit-tests 的 test-results-core-log-failed 对齐（if-no-files-found: warn）。
+      - name: Upload compile-coverage logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-compile-coverage-log
+          path: |
+            gradle-compilecov-app-release-test.log
+            gradle-compilecov-core-release-test.log
+            gradle-compilecov-cronet.log
+            gradle-compilecov-pdf.log
+          if-no-files-found: warn
+
   # ---------- core 模块纯 JVM 单测（2026-11-30 新增）----------
   # 为什么必须有这个 job：core 模块自 2026-11-30 落地以来，CI 只跑 :app:testAppDebugUnitTest，
   # 从未跑过 :core:testDebugUnitTest —— core/src/test 下 157 条 @Test 全部只被 kotlin 语法 lint 扫过，
