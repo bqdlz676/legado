@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -33,6 +32,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.card.CardSizeNegotiator
+import io.legado.app.core.card.CardSizeResult
+import io.legado.app.core.card.CardType
+import io.legado.app.help.ComposeViewportMetricsPort
 
 /**
  * 典籍竖卡数据模型。
@@ -66,9 +69,28 @@ fun ClassicCard(
     state: CardState,
     modifier: Modifier = Modifier,
 ) {
-    // 屏幕宽度取当前配置；适用：卡宽 = 屏宽 × 0.28 的分母来源，旋转 / 分屏后随配置重组。
-    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val density = LocalDensity.current
+
+    // 视口度量走端口：与战役横卡同一快照来源；协商器不直读 Configuration，保证 core 可换测。
+    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
+
+    // 渲染前尺寸协商：类型键取规格第 3 类「典籍竖卡」；书名 / 朝代 / 字数映射三行槽位。
+    val negotiation = CardSizeNegotiator.negotiate(
+        rawTypeKey = CardType.CLASSIC_VERTICAL.specKey,
+        title = book.title,
+        desc = book.dynasty,
+        source = book.wordCount,
+        availableWidthDp = metrics.availableWidthDp,
+    )
+    // 落定高：容纳 / 抬限态取协商器给的 finalHeightDp；超限与三类封闭异常态回退规格固定高 160dp。
+    val cardHeightDp = when (negotiation) {
+        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
+        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
+        is CardSizeResult.OverUpperBound -> SPEC_FIXED_HEIGHT_DP
+        is CardSizeResult.InvalidWidth,
+        is CardSizeResult.UnknownType,
+        is CardSizeResult.MissingTitle -> SPEC_FIXED_HEIGHT_DP
+    }
 
     // 悬浮前倾 3°：仅 Hover 态起倾角，其余四态回正；弹簧阻尼 / 刚度沿用基座 token，与阴影抬升同曲线。
     val tilt by animateFloatAsState(
@@ -83,9 +105,9 @@ fun ClassicCard(
     Box(
         modifier = modifier
             // 宽 = 屏宽 × 0.28（规格「宽=屏宽×0.28」）；适用：三列栅格下单卡宽度随屏宽等比收缩。
-            .width(screenWidth * 0.28f)
-            // 高 160dp（规格「高 160dp」）；适用：典籍竖卡固定高，不随书名 / 字数长短撑高。
-            .height(160.dp)
+            .width(metrics.availableWidthDp * 0.28f)
+            // 高取协商落定高；协商异常态回退规格固定高 160dp（见上方 cardHeightDp 分支）。
+            .height(cardHeightDp.dp)
             .graphicsLayer {
                 // 前倾绕 X 轴 3°；适用：悬浮时卡片朝读者方向轻倾，强化纸卡浮起感。
                 rotationX = tilt
@@ -146,6 +168,9 @@ fun ClassicCard(
         }
     }
 }
+
+/** 规格典籍竖卡固定高 160dp：协商器封闭异常态（超限 / 宽非法 / 未知类型 / 缺标题）的回退高；适用：发现页典籍竖卡。 */
+private const val SPEC_FIXED_HEIGHT_DP: Float = 160f
 
 /**
  * 发现页典籍竖卡栅格：3 列，列间距 8dp（规格「栅格 3 列间距 8dp」）。

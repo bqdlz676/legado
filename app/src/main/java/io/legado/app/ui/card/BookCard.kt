@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -41,6 +40,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.card.CardSizeNegotiator
+import io.legado.app.core.card.CardSizeResult
+import io.legado.app.core.card.CardType
+import io.legado.app.help.ComposeViewportMetricsPort
 
 /**
  * 书架页 · 书籍卡片（切片-25「一、书架页 · 书籍卡片」逐字落地）。
@@ -74,13 +77,33 @@ fun BookCard(
     onLongPressMenu: () -> Unit = {},
     onSwipeDelete: () -> Unit = {},
 ) {
-    val configuration = LocalConfiguration.current
     val density = LocalDensity.current
 
+    // 视口度量走端口：与战役横卡同一快照来源；协商器不直读 Configuration，保证 core 可换测。
+    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
+
     // 宽=屏宽×0.28：书架竖排书脊卡的列宽占比；适用：窄列内只排竖排书名 + 作者 / 字数两行标注。
-    val cardWidthDp = configuration.screenWidthDp * 0.28f
-    // 高=屏高×0.42：卡高占屏幕比例；适用：容纳书名 / 作者 / 字数三段竖排与右侧整高进度线。
-    val cardHeightDp = configuration.screenHeightDp * 0.42f
+    val cardWidthDp = metrics.availableWidthDp * 0.28f
+    // 高=屏高×0.42：规格比例兜底高；适用：协商异常态回退到该比例值。
+    val specFallbackHeightDp = metrics.availableHeightDp * 0.42f
+
+    // 渲染前尺寸协商：类型键取规格第 1 类「书架书籍卡」；标题 / 作者 / 字数映射三行槽位。
+    val negotiation = CardSizeNegotiator.negotiate(
+        rawTypeKey = CardType.BOOK_SHELF_BOOK.specKey,
+        title = title,
+        desc = author,
+        source = wordCount,
+        availableWidthDp = metrics.availableWidthDp,
+    )
+    // 落定高：容纳 / 抬限态取协商器给的 finalHeightDp；超限与三类封闭异常态回退规格比例高。
+    val cardHeightDp = when (negotiation) {
+        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
+        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
+        is CardSizeResult.OverUpperBound -> specFallbackHeightDp
+        is CardSizeResult.InvalidWidth,
+        is CardSizeResult.UnknownType,
+        is CardSizeResult.MissingTitle -> specFallbackHeightDp
+    }
 
     // 已读比例兜底夹紧：越界输入不允许画出进度线外；适用：缓存旧数据或异常进度值。
     val readProgress = progress.coerceIn(0f, 1f)
