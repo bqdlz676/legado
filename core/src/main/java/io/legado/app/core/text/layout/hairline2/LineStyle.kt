@@ -24,9 +24,9 @@ data class LineStyle(
     val dashPx: Float,
     val gapPx: Float,
     val spacingPx: Float,
-)
+) {
 
-object LineStyle {
+    companion object {
 
     /**
      * 按原始型名解析线型；可识别名大小写不敏感，其余一律 unknown → 实线 assumed。
@@ -62,5 +62,6 @@ object LineStyle {
         val floorSpacing = max(StrokeScale.MIN_VISIBLE_PX, widthPx * 2F)
         val spacing = max(floorSpacing, spacingPx)
         return LineStyle(LineStyleKind.DOUBLE, assumed = false, 0F, 0F, spacing)
+    }
     }
 }

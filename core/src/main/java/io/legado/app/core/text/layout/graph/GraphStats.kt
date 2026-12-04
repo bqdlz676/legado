@@ -25,12 +25,9 @@ data class GraphStats(
     val piledCount: Int,
     val frameDisplacement: Double,
     val retainedEdgeCount: Int,
-)
+) {
 
-/**
- * 统计汇总：与各阶段结果同源，不在统计层另立圈层或强度口径。
- */
-object GraphStats {
+    companion object {
 
     /**
      * @param nodes 布局后节点。
@@ -65,5 +62,6 @@ object GraphStats {
             frameDisplacement = frameDisplacement,
             retainedEdgeCount = retainedEdges.size,
         )
+    }
     }
 }

@@ -35,9 +35,9 @@ data class StrokeScale(
     val assumed: Boolean,
     val hairline: Boolean,
     val compensation: Float,
-)
+) {
 
-object StrokeScale {
+    companion object {
 
     /**
      * 单像素可稳定分出非零覆盖的几何下限：0.5px。
@@ -71,5 +71,6 @@ object StrokeScale {
             hairline = hairline,
             compensation = compensation,
         )
+    }
     }
 }

@@ -35,63 +35,60 @@ data class HeadingMetrics(
     val downgraded: Boolean,
     val leadingSpace: Int,
     val trailingSpace: Int,
-)
+) {
 
-/**
- * 标题块度量内核：整块占高 = 题行 + 副题 + 注 + 题前题后空白；
- * 超页高按三档降级逐级放宽。纯几何核算，不绑分页器。
- */
-class HeadingMetrics {
+    companion object {
 
-    /**
-     * 度量一块标题。
-     *
-     * @param layout 排布结果；空标题占高为 0、档位 NONE。
-     * @param pageHeight 页高（px）。
-     * @param leadingSpace 题前空白（px）。
-     * @param trailingSpace 题后空白（px）。
-     * @param minGap 一档可压到的最小题前 / 题后空白（px）。
-     * @param minLineHeight 二档可压到的最小单行高（px）。
-     */
-    fun measure(
-        layout: HeadingLayoutResult,
-        pageHeight: Int,
-        leadingSpace: Int,
-        trailingSpace: Int,
-        minGap: Int = 8,
-        minLineHeight: Int = 12,
-    ): HeadingMetrics {
-        if (layout.lineCount == 0) {
-            return HeadingMetrics(
-                totalHeight = 0,
-                tier = DegradeTier.NONE,
-                downgraded = false,
-                leadingSpace = leadingSpace,
-                trailingSpace = trailingSpace,
-            )
+        /**
+         * 度量一块标题。
+         *
+         * @param layout 排布结果；空标题占高为 0、档位 NONE。
+         * @param pageHeight 页高（px）。
+         * @param leadingSpace 题前空白（px）。
+         * @param trailingSpace 题后空白（px）。
+         * @param minGap 一档可压到的最小题前 / 题后空白（px）。
+         * @param minLineHeight 二档可压到的最小单行高（px）。
+         */
+        fun measure(
+            layout: HeadingLayoutResult,
+            pageHeight: Int,
+            leadingSpace: Int,
+            trailingSpace: Int,
+            minGap: Int = 8,
+            minLineHeight: Int = 12,
+        ): HeadingMetrics {
+            if (layout.lineCount == 0) {
+                return HeadingMetrics(
+                    totalHeight = 0,
+                    tier = DegradeTier.NONE,
+                    downgraded = false,
+                    leadingSpace = leadingSpace,
+                    trailingSpace = trailingSpace,
+                )
+            }
+
+            val naturalLineHeight = layout.lines.size * layout.spec.lineHeight
+            val natural = leadingSpace + naturalLineHeight + trailingSpace
+
+            if (natural <= pageHeight) {
+                return HeadingMetrics(natural, DegradeTier.NONE, false, leadingSpace, trailingSpace)
+            }
+
+            // 一档：题前题后空白压到最小气口。
+            val gapReduced = minGap + naturalLineHeight + minGap
+            if (gapReduced <= pageHeight) {
+                return HeadingMetrics(gapReduced, DegradeTier.GAP_REDUCED, true, minGap, minGap)
+            }
+
+            // 二档：各行行高压到最小行高。
+            val shrunkLineHeight = layout.lines.size * minLineHeight
+            val shrunk = minGap + shrunkLineHeight + minGap
+            if (shrunk <= pageHeight) {
+                return HeadingMetrics(shrunk, DegradeTier.SHRUNK_FONT, true, minGap, minGap)
+            }
+
+            // 三档：仍超页高，允许跨页；占用高按自然高记，分页器据此拆块。
+            return HeadingMetrics(natural, DegradeTier.SPLIT_ALLOWED, true, leadingSpace, trailingSpace)
         }
-
-        val naturalLineHeight = layout.lines.size * layout.spec.lineHeight
-        val natural = leadingSpace + naturalLineHeight + trailingSpace
-
-        if (natural <= pageHeight) {
-            return HeadingMetrics(natural, DegradeTier.NONE, false, leadingSpace, trailingSpace)
-        }
-
-        // 一档：题前题后空白压到最小气口。
-        val gapReduced = minGap + naturalLineHeight + minGap
-        if (gapReduced <= pageHeight) {
-            return HeadingMetrics(gapReduced, DegradeTier.GAP_REDUCED, true, minGap, minGap)
-        }
-
-        // 二档：各行行高压到最小行高。
-        val shrunkLineHeight = layout.lines.size * minLineHeight
-        val shrunk = minGap + shrunkLineHeight + minGap
-        if (shrunk <= pageHeight) {
-            return HeadingMetrics(shrunk, DegradeTier.SHRUNK_FONT, true, minGap, minGap)
-        }
-
-        // 三档：仍超页高，允许跨页；占用高按自然高记，分页器据此拆块。
-        return HeadingMetrics(natural, DegradeTier.SPLIT_ALLOWED, true, leadingSpace, trailingSpace)
     }
 }
