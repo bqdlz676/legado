@@ -91,7 +91,7 @@ object NoteNumbering {
 
     /** 1–9999 转中文数字；越界降级阿拉伯数字并由调用方标 fallback。 */
     private fun cjkNumeral(n: Int): String {
-        if (n < 10) return DIGITS[n]
+        if (n < 10) return DIGITS[n].toString()
         if (n < 100) {
             val tens = n / 10
             val ones = n % 10
