@@ -4,7 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.legado.app.R
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.audio.SfxSoundMode
 import io.legado.app.constant.PreferKey
+import io.legado.app.help.config.AppConfig
 import io.legado.app.utils.putPrefInt
 import io.legado.app.utils.putPrefString
 
@@ -22,6 +26,10 @@ private val themeValues = listOf("0", "1", "2", "3")
 
 /** 阅读字体三选项（R11）；注音小字维持无衬线，不随正文字体切换。 */
 private val fontEntries = listOf("默认宋体", "外部目录字体", "应用目录字体")
+
+/** 音效三态档位（与 [SfxSoundMode] 码值同序）；文案沿用枚举 displayName，不自造生硬词。 */
+private val sfxModeEntries = listOf(SfxSoundMode.ALL_ON.displayName, SfxSoundMode.KEY_ONLY.displayName, SfxSoundMode.SILENT.displayName)
+private val sfxModeValues = listOf(SfxSoundMode.ALL_ON.code.toString(), SfxSoundMode.KEY_ONLY.code.toString(), SfxSoundMode.SILENT.code.toString())
 
 /** 坚果云 WebDAV 注册页（R10）。 */
 private const val JIANGUOYUN_URL = "https://www.jianguoyun.com/"
@@ -57,6 +65,15 @@ internal fun b3SettingGroups(
     // R11：字体档位落盘既有正文字体域字符串键（取值依据见返工报告 §R11）；初始值 / 外部改键均由桥重读。
     val fontStored = rememberB3String(PreferKey.fontFolder, fontEntries.first())
     val fontChoice = b3FontEntryFor(fontStored, fontEntries, fontEntries.first())
+
+    // 音效三态：读同一 default SP 整型键，SP 监听回读刷新摘要；落盘仍走 AppConfig.sfxSoundMode，无第二份内存缓存。
+    val sfxModeRaw = rememberB3Int(PreferKey.sfxSoundMode, SfxSoundMode.ALL_ON.code)
+    val sfxMode = SfxSoundMode.fromCode(sfxModeRaw)
+    val sfxModeSummary = when (sfxMode) {
+        SfxSoundMode.ALL_ON -> "所有操作反馈音都响"
+        SfxSoundMode.KEY_ONLY -> "只保留提示类短音"
+        SfxSoundMode.SILENT -> "完全无声"
+    }
 
     // ── 备份与云同步分组 ──
     val webDavUrl = rememberB3String(PreferKey.webDavUrl, null)
@@ -142,10 +159,29 @@ internal fun b3SettingGroups(
                     summary = "当前：$fontChoice —— 隐公元年，郑伯克段于鄢。注音小字维持无衬线不变。",
                     keywords = listOf("preview", "预览"),
                 ),
-                B3InfoRow(
+                B3ValueRow(
                     title = "音效反馈",
-                    summary = "与阅读底栏三态双向同步，默认全响；同源状态位随 D27 后端落地接入。",
+                    summary = "${sfxMode.displayName} · $sfxModeSummary",
                     keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
+                    onClick = {
+                        openTarget(
+                            B3SheetTarget.ListPick(
+                                title = "音效反馈",
+                                entries = sfxModeEntries,
+                                values = sfxModeValues,
+                                current = sfxMode.code.toString(),
+                                onPick = { value ->
+                                    val code = value.toIntOrNull() ?: SfxSoundMode.ALL_ON.code
+                                    AppConfig.sfxSoundMode = code
+                                    val next = SfxSoundMode.fromCode(code)
+                                    // 切到非全静档给一声提示类反馈音；全静档不响，避免自相矛盾。
+                                    if (next != SfxSoundMode.SILENT) {
+                                        InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
+                                    }
+                                },
+                            ),
+                        )
+                    },
                 ),
                 B3SwitchRow(
                     key = PreferKey.enableMangaEInk,

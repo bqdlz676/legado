@@ -124,22 +124,6 @@ fun fallbackB3String(raw: Any?, def: String?): String? =
 const val B3_PRESS_MOTION: String = "PRESS"
 
 // ────────────────────────────────────────────────────────────────────────────
-// R6/R7/R8 音效镜像行：D27 后端落地前只留只读说明位，页面不持有第二份开关布尔。
-// ────────────────────────────────────────────────────────────────────────────
-
-/**
- * 音效反馈行口径描述。[readOnly] = 本行只能装配为只读说明行；后续接入 D27 同源读取位时，
- * 不得在本页预埋第二份本地布尔（R7：设置→阅读→底栏三态双向同步，状态源唯一）。
- */
-data class B3SoundMirrorRow(val readOnly: Boolean, val keywords: List<String>)
-
-/** 音效镜像行静态描述；keywords 与装配行别名一致，供搜索兜底命中与单测谓词复用。 */
-val b3SoundMirrorRow: B3SoundMirrorRow = B3SoundMirrorRow(
-    readOnly = true,
-    keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
-)
-
-// ────────────────────────────────────────────────────────────────────────────
 // R9 WebDAV 测试连接结果文案（纯映射，动作侧只回 Boolean，文案收口在本函数）。
 // ────────────────────────────────────────────────────────────────────────────
 
