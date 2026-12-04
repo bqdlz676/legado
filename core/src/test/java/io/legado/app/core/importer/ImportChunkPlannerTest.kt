@@ -139,10 +139,10 @@ class ImportChunkPlannerTest {
     fun `人工介入块不进本次调度序列`() {
         // 红点：人工块仍被排程，序列断言会红。
         val plan = planOf(
-            ImportChunkPlanner.plan(request(failed = mapOf(2 to 4, 5 to 4))),
+            ImportChunkPlanner.plan(request(failed = mapOf(2 to 4, 3 to 4))),
         )
         assertFalse(2 in plan.scheduled)
-        assertFalse(5 in plan.scheduled)
+        assertFalse(3 in plan.scheduled)
     }
 
     // ---- 结论五态 ----
