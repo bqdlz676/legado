@@ -19,9 +19,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -96,6 +99,12 @@ fun SettingRowCard(
         is CardSizeResult.MissingTitle -> SPEC_FIXED_HEIGHT_DP
     }
 
+    // 按压 / 入场 spring 动效：状态与进度集中在 CardMotion；开关行无导航点击时按压态不挂手势。
+    val pressed = remember { mutableStateOf(false) }
+    val entrance = rememberCardEntrance()
+    val pressScale = cardPressScale(pressed.value)
+    val pressAlpha = cardPressAlpha(pressed.value)
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -109,8 +118,14 @@ fun SettingRowCard(
                 .fillMaxWidth()
                 // 行高取协商落定高；协商异常态回退规格固定高 48dp（见上方 cardHeightDp 分支）。
                 .height(cardHeightDp.dp)
-                // 整行可点：仅导航行（onClick 非空）挂点击；开关行点击交给右侧 Toggle，避免双重触发。
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+                // 按压缩放 / 压淡 × 入场浮入：变换只落 graphicsLayer，不重组行内文案。
+                .graphicsLayer(
+                    scaleX = entrance.scale * pressScale,
+                    scaleY = entrance.scale * pressScale,
+                    alpha = entrance.alpha * pressAlpha,
+                )
+                // 整行可点：仅导航行（onClick 非空）挂按压手势；开关行点击交给右侧 Toggle，避免双重触发。
+                .then(if (onClick != null) Modifier.cardPressDetect(pressed, onClick) else Modifier),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // 标题竖排：规格「标题竖排 14sp 墨色」；适用：行内主标题，逐字正立从上到下阅读。

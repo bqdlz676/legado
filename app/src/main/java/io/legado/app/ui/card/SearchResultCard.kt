@@ -1,7 +1,6 @@
 package io.legado.app.ui.card
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,9 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -110,13 +112,25 @@ fun SearchResultCard(
         is CardSizeResult.MissingTitle -> SPEC_FIXED_HEIGHT_DP
     }
 
+    // 按压 / 入场 spring 动效：状态与进度集中在 CardMotion，节奏沿用基座 token 弹簧。
+    val pressed = remember { mutableStateOf(false) }
+    val entrance = rememberCardEntrance()
+    val pressScale = cardPressScale(pressed.value)
+    val pressAlpha = cardPressAlpha(pressed.value)
+
     CardBase(
         state = state,
         modifier = modifier
             // 高取协商落定高；协商异常态回退规格固定高 56dp（见上方 cardHeightDp 分支）。
             .fillMaxWidth()
             .height(cardHeightDp.dp)
-            .clickable(onClick = onClick),
+            // 按压缩放 / 压淡 × 入场浮入：变换只落 graphicsLayer，不重组卡面内容。
+            .graphicsLayer(
+                scaleX = entrance.scale * pressScale,
+                scaleY = entrance.scale * pressScale,
+                alpha = entrance.alpha * pressAlpha,
+            )
+            .cardPressDetect(pressed, onClick),
     ) {
         Row(
             modifier = Modifier

@@ -4,7 +4,6 @@ import android.os.Build
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,10 +22,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -139,6 +141,12 @@ fun BattleCard(
     // 卡片外形圆角复用基座 16dp；shape 同时供底色 / 边框 / 裁剪复用，避免各造一个 Shape。
     val shape: Shape = RoundedCornerShape(CardTokens.cardRadius)
 
+    // 按压 / 入场 spring 动效：状态与进度集中在 CardMotion，节奏沿用基座 token 弹簧。
+    val pressed = remember { mutableStateOf(false) }
+    val entrance = rememberCardEntrance()
+    val pressScale = cardPressScale(pressed.value)
+    val pressAlpha = cardPressAlpha(pressed.value)
+
     CardBase(
         state = state,
         modifier = modifier
@@ -146,7 +154,13 @@ fun BattleCard(
             .width((metrics.availableWidthDp * 0.85f).dp)
             // 高取协商落定高；协商异常态回规格固定高 96dp（见上方 cardHeightDp 分支）。
             .height(cardHeightDp.dp)
-            .clickable(onClick = onClick),
+            // 按压缩放 / 压淡 × 入场浮入：变换只落 graphicsLayer，不重组卡面内容。
+            .graphicsLayer(
+                scaleX = entrance.scale * pressScale,
+                scaleY = entrance.scale * pressScale,
+                alpha = entrance.alpha * pressAlpha,
+            )
+            .cardPressDetect(pressed, onClick),
     ) {
         Box(Modifier.fillMaxSize()) {
             // 毛玻璃底层：纸白 80% 半透明 + 8dp 模糊；低版本降级为纯半透明纸白（见下方注释）。

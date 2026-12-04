@@ -1,6 +1,5 @@
 package io.legado.app.ui.card
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,8 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -78,6 +80,12 @@ fun EntityRowCard(
     }
     val rowBudgetDp = cardHeightDp.coerceIn(60f, 80f)
 
+    // 按压 / 入场 spring 动效：状态与进度集中在 CardMotion，节奏沿用基座 token 弹簧。
+    val pressed = remember { mutableStateOf(false) }
+    val entrance = rememberCardEntrance()
+    val pressScale = cardPressScale(pressed.value)
+    val pressAlpha = cardPressAlpha(pressed.value)
+
     CardBase(
         state = state,
         modifier = modifier
@@ -87,8 +95,13 @@ fun EntityRowCard(
             // 高自适应 60-80dp：规格「高自适应 60-80dp」；下界取协商行预算（夹在 60-80 内），
             // 上限守规格 80dp，按描述 / 出处行数在区间内伸缩，不足托底、超限封顶，不锁成固定高。
             .heightIn(min = rowBudgetDp.dp, max = 80.dp)
-            // 整卡可点：点击交宿主拉起半屏 Sheet；按压态阴影由基座五态映射，不在此另写 ripple。
-            .clickable(onClick = onClick),
+            // 按压缩放 / 压淡 × 入场浮入：变换只落 graphicsLayer，不重组卡面内容。
+            .graphicsLayer(
+                scaleX = entrance.scale * pressScale,
+                scaleY = entrance.scale * pressScale,
+                alpha = entrance.alpha * pressAlpha,
+            )
+            .cardPressDetect(pressed, onClick),
     ) {
         Column(
             modifier = Modifier

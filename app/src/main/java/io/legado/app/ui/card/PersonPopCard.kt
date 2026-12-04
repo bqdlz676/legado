@@ -1,8 +1,9 @@
 package io.legado.app.ui.card
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -75,10 +76,16 @@ fun PersonPopCard(
     }
     val maxHeightDp = cardHeightDp.takeIf { it > 0f }
 
-    // 200ms 淡入：规格「节点双击弹出 200ms 淡入」；只给 enter，退出沿用同一可见性反转路径，不另写 fadeOut。
+    // 入场：复用既有 AnimatedVisibility，把原 200ms tween 淡入换成基座 token spring，补小比例 scaleIn；
+    // 不另挂第二套入场层；退出沿用同一可见性反转路径，不另写 fadeOut。
+    val entranceSpring = spring<Float>(
+        dampingRatio = CardTokens.cardSpringDamping,
+        stiffness = CardTokens.cardSpringStiffness,
+    )
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(animationSpec = tween(durationMillis = 200)),
+        enter = fadeIn(animationSpec = entranceSpring) +
+            scaleIn(initialScale = CardMotion.EntranceFromScale, animationSpec = entranceSpring),
         modifier = modifier,
     ) {
         CardBase(
