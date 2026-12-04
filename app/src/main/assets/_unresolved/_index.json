@@ -155,15 +155,15 @@
     "poetry": {
       "form": "flat",
       "rows": 7077,
-      "bytes": 3219228,
-      "sha256": "b95b3d1fb0b5924e54c98fe1d260fe4e6b0f47cfc87ccabd1085f00236fcadc5",
+      "bytes": 3263428,
+      "sha256": "e9a6c1efacc19097a764f6467af10fdf1ef4c825edf7edca98f7f8d00e656664",
       "shards": null
     }
   },
   "totals": {
     "domains": 17,
     "rows": 352482,
-    "auxRows": 826460
+    "auxRows": 827012
   },
   "retired": {
     "form": "sharded",
@@ -296,6 +296,22 @@
       "sha256": "45b14b6c2294d3aa8a8570a48a0c8f500f359d44b64fdf620b892799744d8cbb",
       "role": "poetry-sametitle-exhausted",
       "note": "2026-12-04 同名同题歧义回源轮三轮回扫无命中的 id 清单；三轮回扫无命中，非待办台账，不参与源耗尽判定。"
+    },
+    {
+      "path": "_poetry_author_exhausted_ids.tsv",
+      "rows": 384,
+      "bytes": 175042,
+      "sha256": "7ace92bfe39c7a901f378cec300f81491cb8a69a4de42c637ec0d7defaee0d82",
+      "role": "poetry-author-exhausted",
+      "note": "2026-12-04 作者缺失回源轮三轮回扫无命中的 id 清单（底本块头未署作者或署名残缺）；非待办台账。"
+    },
+    {
+      "path": "_poetry_title_exhausted_ids.tsv",
+      "rows": 168,
+      "bytes": 10137,
+      "sha256": "b47f835673fed217f77faba7617167416d41310f3176ed0cc62d5cb0816a0fd4",
+      "role": "poetry-title-exhausted",
+      "note": "2026-12-04 题行不可判回源轮三轮回扫无命中的 id 清单（全唐诗残块）；非待办台账。"
     }
   ],
   "conflicts": {

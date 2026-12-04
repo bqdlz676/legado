@@ -180,6 +180,12 @@ AUX_REGISTRY = [
      "note": "2026-12-04 词牌缺失回源轮三轮回扫无命中的 id 清单；三轮回扫无命中，非待办台账，不参与源耗尽判定。"},
     {"path": "_poetry_sametitle_exhausted_ids.tsv", "role": "poetry-sametitle-exhausted",
      "note": "2026-12-04 同名同题歧义回源轮三轮回扫无命中的 id 清单；三轮回扫无命中，非待办台账，不参与源耗尽判定。"},
+    # 为什么补这两条：D19 只落数据不改脚本，sync 会按单一来源重建 aux 块并剔除未登记项。
+    # 适用条件：仅当清单实盘存在时由 _refresh_aux_block 补算 rows/bytes/sha256。
+    {"path": "_poetry_author_exhausted_ids.tsv", "role": "poetry-author-exhausted",
+     "note": "2026-12-04 作者缺失回源轮三轮回扫无命中的 id 清单（底本块头未署作者或署名残缺）；非待办台账。"},
+    {"path": "_poetry_title_exhausted_ids.tsv", "role": "poetry-title-exhausted",
+     "note": "2026-12-04 题行不可判回源轮三轮回扫无命中的 id 清单（全唐诗残块）；非待办台账。"},
 ]
 
 
