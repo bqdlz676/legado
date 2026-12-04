@@ -43,7 +43,7 @@ class LunarMonthCalendarTest {
      */
     private fun normalFixture(qiOffset: Long = 5L, blankMonth: Int = -1): Pair<List<Long>, List<QiEvent>> {
         val gaps = IntArray(Contract.MIN_MONTHS) { Contract.LONG_MONTH_DAYS }
-        val newMoons = moons(*gaps.toTypedArray())
+        val newMoons = moons(*gaps)
         val qi = (0 until Contract.MIN_MONTHS).map { i ->
             val name = if (i == blankMonth) "" else qiNames[i]
             QiEvent(ordinal = newMoons[i] + qiOffset, name = name)
@@ -57,7 +57,7 @@ class LunarMonthCalendarTest {
      */
     private fun leapFixture(vararg emptyIndices: Int): Pair<List<Long>, List<QiEvent>> {
         val gaps = IntArray(Contract.MAX_MONTHS) { Contract.LONG_MONTH_DAYS }
-        val newMoons = moons(*gaps.toTypedArray())
+        val newMoons = moons(*gaps)
         val empty = emptyIndices.toSet()
         val qi = mutableListOf<QiEvent>()
         var qiCursor = 0
@@ -89,7 +89,7 @@ class LunarMonthCalendarTest {
     fun `小月朔间隔29天标记为小月`() {
         // 红点：29 天间隔误判大月，或小月天数常量取错，断言会红。
         val gaps = IntArray(Contract.MIN_MONTHS) { Contract.SHORT_MONTH_DAYS }
-        val newMoons = moons(*gaps.toTypedArray())
+        val newMoons = moons(*gaps)
         val qi = (0 until Contract.MIN_MONTHS).map { i ->
             QiEvent(ordinal = newMoons[i] + 5, name = qiNames[i])
         }
@@ -167,7 +167,7 @@ class LunarMonthCalendarTest {
         // 红点：越界闸门被静默放行（就近夹取到 29），结果未落 InsufficientData 即断言红。
         val gaps = IntArray(Contract.MIN_MONTHS) { Contract.LONG_MONTH_DAYS }
         gaps[3] = 28
-        val newMoons = moons(*gaps.toTypedArray())
+        val newMoons = moons(*gaps)
         val qi = (0 until Contract.MIN_MONTHS).map { i ->
             QiEvent(ordinal = newMoons[i] + 5, name = qiNames[i])
         }
@@ -180,7 +180,7 @@ class LunarMonthCalendarTest {
         // 红点：31 天间隔被就近夹取成大月，未拒绝即断言红。
         val gaps = IntArray(Contract.MIN_MONTHS) { Contract.LONG_MONTH_DAYS }
         gaps[7] = 31
-        val newMoons = moons(*gaps.toTypedArray())
+        val newMoons = moons(*gaps)
         val qi = (0 until Contract.MIN_MONTHS).map { i ->
             QiEvent(ordinal = newMoons[i] + 5, name = qiNames[i])
         }
