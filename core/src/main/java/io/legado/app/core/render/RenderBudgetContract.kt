@@ -341,9 +341,9 @@ interface RenderBudgetContract {
         ): Transition =
             Transition(
                 BudgetOutcome.InsufficientData(reason),
-                level = level,
-                slowStreak = slowStreak,
-                healthyStreak = healthyStreak,
+                nextLevel = level,
+                nextSlowStreak = slowStreak,
+                nextHealthyStreak = healthyStreak,
             )
 
         /** 决策后的下一帧状态快照；纯数据，跟踪器据此持有滚动窗口与计数。 */

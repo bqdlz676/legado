@@ -555,7 +555,7 @@ object ViewportTurnArbiter {
             }
         }
 
-        var cursor = start
+        var cursor: Int = start
         val crossed = mutableListOf<String>()
         while (true) {
             val chapter = chapters[cursor]

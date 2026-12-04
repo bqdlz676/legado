@@ -98,7 +98,7 @@ internal class Composer(private val faultAt: ComposeLayer? = null) {
             val plan = RenderPlan(withNotes.map { it.plan })
             ComposeResult(plan, ComposeStats.of(plan.pages, null), null, null)
         } catch (fault: StageFault) {
-            ComposeFallback.compose(request, fault.layer, fault.message)
+            ComposeFallback.compose(request, fault.layer, fault.message ?: "")
         } catch (t: Throwable) {
             ComposeFallback.compose(
                 request,
@@ -233,7 +233,7 @@ internal class Composer(private val faultAt: ComposeLayer? = null) {
                     text = text,
                     start = placed.first().point.charIndex,
                     end = placed.last().point.charIndex + 1,
-                    height = placed.size * metrics.rowPitch,
+                    height = (placed.size * metrics.rowPitch).toDouble(),
                     chars = chars,
                     stretched = false,
                     paragraphStart = column == 0,

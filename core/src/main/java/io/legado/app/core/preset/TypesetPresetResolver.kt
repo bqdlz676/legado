@@ -256,21 +256,27 @@ object TypesetPresetResolver {
                 note = "背景缺失，兜底 $FALLBACK_BACKGROUND",
             )
         } else {
-            resolvedBackground = background
+            resolvedBackground = ResolvedParam(
+                value = background.value,
+                source = background.source,
+                overriddenCount = background.overriddenCount,
+                clamped = false,
+                note = null,
+            )
         }
 
         val resolved = ResolvedTypeset(
-            fontSize = fontSize,
+            fontSize = ResolvedParam(fontSize.value, fontSize.source, fontSize.overriddenCount, clamped = false, note = null),
             lineHeight = clampedLineHeight,
-            letterSpacing = letterSpacing,
+            letterSpacing = ResolvedParam(letterSpacing.value, letterSpacing.source, letterSpacing.overriddenCount, clamped = false, note = null),
             paragraphSpacing = clampedParagraph,
-            indent = indent,
+            indent = ResolvedParam(indent.value, indent.source, indent.overriddenCount, clamped = false, note = null),
             marginLeft = clampedMargins.first,
             marginRight = clampedMargins.second,
             marginTop = clampedTop,
             marginBottom = clampedBottom,
             background = resolvedBackground,
-            fontFamily = fontFamily,
+            fontFamily = ResolvedParam(fontFamily.value, fontFamily.source, fontFamily.overriddenCount, clamped = false, note = null),
             traces = traces.toList(),
         )
 

@@ -97,9 +97,9 @@ class Ledger private constructor(entries: List<Slot>) {
             val evicted = mutableListOf<Slot>()
             while (next.size > effectiveCap) {
                 // stampMs 最小者先淘汰；同时间戳按 bookKey 字典序兜底，保证结果确定可复现。
-                val victimIndex = next.indices.minByOrNull { i ->
-                    next[i].stampMs to next[i].bookKey
-                } ?: break
+                val victimIndex = next.indices.minWithOrNull(
+                    compareBy({ next[it].stampMs }, { next[it].bookKey })
+                ) ?: break
                 evicted += next.removeAt(victimIndex)
             }
 

@@ -119,7 +119,9 @@ class NoteIndex private constructor(
                     row.sortWith(compareBy({ it.lemma }, { it.noteId }))
                 }
             }
-            return NoteIndex(grouped, skipped, unknownKind, degraded.toList())
+            val resolved: Map<String, TreeMap<Int, List<NoteAnchor>>> =
+                grouped.mapValues { (_, lines) -> TreeMap<Int, List<NoteAnchor>>(lines) }
+            return NoteIndex(resolved, skipped, unknownKind, degraded.toList())
         }
     }
 }

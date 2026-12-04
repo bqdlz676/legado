@@ -69,7 +69,7 @@ object DominantHue {
         return DominantOutcome(
             color = average,
             bucket = bestIndex,
-            members = n,
+            members = n.toInt(),
             empty = false,
             clamped = clamped,
         )

@@ -116,7 +116,7 @@ object TsvTableParser {
                 } else {
                     trimmed
                 }
-                header = splitFields(headerLine)
+                header = splitFields(headerLine).filterNotNull()
                 headerSeen = true
                 onHeader?.invoke(header)
                 return@forEachIndexed

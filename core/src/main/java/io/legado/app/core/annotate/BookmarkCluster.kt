@@ -277,9 +277,16 @@ object BookmarkCluster {
         val groups = items.indices.groupBy { find(it) }
         return groups.values
             .map { indices -> indices.map { items[it] } }
-            .sortedBy { members ->
-                members.minWith(compareBy({ it.timestamp }, { it.chapterIndex }, { it.id }))
+            .map { members ->
+                members.sortedWith(compareBy({ it.timestamp }, { it.chapterIndex }, { it.id }))
             }
+            .sortedWith(
+                compareBy(
+                    { it.firstOrNull()?.timestamp ?: 0L },
+                    { it.firstOrNull()?.chapterIndex ?: 0 },
+                    { it.firstOrNull()?.id ?: "" },
+                ),
+            )
     }
 
     /**

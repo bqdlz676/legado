@@ -177,11 +177,11 @@ object VerticalPunctuationHang {
             // 普通落位 / 合并：叠用标点从第二个起半格合并；预留槽被跳过的条目标记避让。
             val merged = consecutivePunct > 1
             val cells = if (merged) MERGED_PUNCT_CELLS else NORMAL_GRID_CELLS
-            val avoidedRuby = current.wasSlotSkippedByRuby(slot, request.columnHeightCells)
+            val avoidedRuby = current.wasSlotSkippedByRuby(slot ?: 0, request.columnHeightCells)
             current.entries += CellEntry(
                 index = index,
                 char = ch,
-                slot = slot,
+                slot = slot ?: 0,
                 gridCells = cells,
                 hangingOffsetCells = 0f,
                 occupiesCell = true,

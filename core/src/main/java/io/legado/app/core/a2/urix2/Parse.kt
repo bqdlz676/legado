@@ -99,7 +99,7 @@ object UriParser {
         val host = if (colonAt >= 0) hostPort.substring(0, colonAt) else hostPort
         if (host.isBlank()) return UriParts.Empty
 
-        val portResult = if (colonAt >= 0) parsePort(hostPort.substring(colonAt + 1)) else PortResult(-1, false)
+        val portResult = if (colonAt >= 0) parsePort(hostPort.substring(colonAt + 1)) else PortResult(-1, false, false)
         if (portResult.invalid) return UriParts.Empty
 
         val segments = path.split('/').filter { it.isNotEmpty() }

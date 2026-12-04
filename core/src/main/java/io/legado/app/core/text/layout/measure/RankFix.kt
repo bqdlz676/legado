@@ -88,7 +88,7 @@ class RankFix(
             items += FixItem(
                 target = FixTarget.FONT_SIZE,
                 direction = fontDirection,
-                score = score,
+                score = score.toDouble(),
                 affectedLines = affected.size,
                 ratioOff = false,
                 reason = "char-per-line",
@@ -103,7 +103,7 @@ class RankFix(
             items += FixItem(
                 target = FixTarget.BLOCK_WIDTH,
                 direction = widthDirection,
-                score = score,
+                score = score.toDouble(),
                 affectedLines = affected.size,
                 ratioOff = false,
                 reason = "char-per-line",

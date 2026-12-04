@@ -41,7 +41,9 @@ class VariantIndex private constructor(
             grouped.values.forEach { lines ->
                 lines.values.forEach { row -> row.sortBy { it.noteId } }
             }
-            return VariantIndex(grouped)
+            val resolved: Map<String, TreeMap<Int, List<Variant>>> =
+                grouped.mapValues { (_, lines) -> TreeMap<Int, List<Variant>>(lines) }
+            return VariantIndex(resolved)
         }
     }
 }
