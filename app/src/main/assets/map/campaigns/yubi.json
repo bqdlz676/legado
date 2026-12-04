@@ -189,7 +189,9 @@
  "sources": [
   {
    "book": "北史",
-   "chapter": "韦孝宽传"
+   "chapter": "韦孝宽传",
+   "line": 658,
+   "quote": "攻玉壁"
   },
   {
    "book": "资治通鉴",

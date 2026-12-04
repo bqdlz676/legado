@@ -9487,11 +9487,15 @@
  "sources": [
   {
    "book": "史记",
-   "chapter": "项羽本纪"
+   "chapter": "项羽本纪",
+   "line": 700,
+   "quote": "项王军壁垓下"
   },
   {
    "book": "史记",
-   "chapter": "高祖本纪"
+   "chapter": "高祖本纪",
+   "line": 786,
+   "quote": "决胜垓下"
   }
  ],
  "confidence": "high",

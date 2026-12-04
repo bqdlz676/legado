@@ -191,11 +191,15 @@
  "sources": [
   {
    "book": "史记",
-   "chapter": "孙子吴起列传"
+   "chapter": "孙子吴起列传",
+   "line": 3342,
+   "quote": "战於桂陵"
   },
   {
    "book": "战国策",
-   "chapter": "齐策"
+   "chapter": "齐策",
+   "line": 300,
+   "quote": "大破之桂陵"
   }
  ],
  "_notes": [

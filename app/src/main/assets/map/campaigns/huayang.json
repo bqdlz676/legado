@@ -158,5 +158,6 @@
  "_notes": [
   "双方兵力原文未载整数，strength 全部置 null；phases 为叙事脉络分段，非精确纪年。",
   "地名表无对应点，center 置 null 待 D3 地名层校位。"
- ]
+ ],
+ "dir": "cn"
 }

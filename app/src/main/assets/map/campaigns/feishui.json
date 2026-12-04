@@ -269,7 +269,9 @@
   },
   {
    "book": "晋书",
-   "chapter": "谢玄传"
+   "chapter": "谢玄传",
+   "line": 380,
+   "quote": "战于肥水"
   }
  ],
  "confidence": "high",

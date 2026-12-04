@@ -124661,3 +124661,51 @@ world-98854	world	Nasiriyah		2026-12-04T14:58:47Z
 world-9972472	world	Croydon South		2026-12-04T14:58:47Z	
 world-997751	world	Harrismith		2026-12-04T14:58:47Z	
 world-9977596	world	Inda Chhoi		2026-12-04T14:58:47Z	
+allusion-legacy-凤歌鸾舞	allusion	凤歌鸾舞	allusion.txt:6856	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 渠道索引 leishu；原台账 note: 由 allusion.txt 待考行登记；回填后由对应包脚本销账；回扫候选：全宋词.txt:108711;初学记.txt:3665
+allusion-legacy-怀山襄陵	allusion	怀山襄陵	allusion.txt:9499	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 渠道索引 leishu；原台账 note: 由 allusion.txt 待考行登记；回填后由对应包脚本销账；回扫候选：上古秘史.txt:2867;全唐文.txt:10439;六臣注文选.txt:1723
+allusion-legacy-甘贫守分	allusion	甘贫守分	allusion.txt:7369	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 仓内原文唯一命中·篇头对齐；原台账 note: 由 allusion.txt 待考行登记；回填后由对应包脚本销账；回扫候选：初刻拍案惊奇.txt:1412
+allusion-lemma-al:01354	allusion	变生不测	allusion.txt:1354	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 仓内原文唯一命中·篇头对齐；原台账 note: al:01354；断在哪一步：原句未命中｜书名「红楼梦」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:01720	allusion	不差上下	allusion.txt:1720	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 仓内原文唯一命中·篇头对齐；原台账 note: al:01720；断在哪一步：原句未命中｜书名「红楼梦」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:06856	allusion	凤歌鸾舞	allusion.txt:6856	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 渠道索引 leishu；原台账 note: al:06856；断在哪一步：出处待考｜源表未署书名（待考），仓内无源可锚；待外部典故语料回填出处
+allusion-lemma-al:30544	allusion	挟天子以令诸侯	allusion.txt:30544	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30544；断在哪一步：原句未命中｜书名「后汉书」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30550	allusion	放之四海而皆准	allusion.txt:30550	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30550；断在哪一步：原句未命中｜书名「礼记」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30558	allusion	无事不登三宝殿	allusion.txt:30558	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30558；断在哪一步：原句未命中｜书名「警世通言」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30589	allusion	有其父必有其子	allusion.txt:30589	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30589；断在哪一步：书名对不上｜出处书名「孔丛子」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30594	allusion	有过之而无不及	allusion.txt:30594	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30594；断在哪一步：书名对不上｜出处书名「青春之歌」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30596	allusion	有钱能使鬼推磨	allusion.txt:30596	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30596；断在哪一步：书名对不上｜出处书名「钱神论」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30604	allusion	来而不往非礼也	allusion.txt:30604	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30604；断在哪一步：原句未命中｜书名「礼记」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30610	allusion	树欲静而风不止	allusion.txt:30610	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30610；断在哪一步：书名对不上｜出处书名「韩诗外传」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30618	allusion	横挑鼻子竖挑眼	allusion.txt:30618	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30618；断在哪一步：书名对不上｜出处书名「龙须沟」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30653	allusion	清官难断家务事	allusion.txt:30653	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30653；断在哪一步：原句未命中｜书名「喻世明言」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30658	allusion	燕雀安知鸿鹄之志	allusion.txt:30658	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30658；断在哪一步：原句未命中｜书名「史记」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30663	allusion	牛不喝水强按头	allusion.txt:30663	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30663；断在哪一步：原句未命中｜书名「红楼梦」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30665	allusion	牵一发而动全身	allusion.txt:30665	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30665；断在哪一步：书名对不上｜出处书名「自春徂秋偶有所感触」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30668	allusion	狗嘴里吐不出象牙	allusion.txt:30668	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30668；断在哪一步：书名对不上｜出处书名「秋」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30679	allusion	画虎不成反类犬	allusion.txt:30679	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30679；断在哪一步：原句未命中｜书名「文史通义」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30685	allusion	癞蛤蟆想吃天鹅肉	allusion.txt:30685	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30685；断在哪一步：原句未命中｜书名「红楼梦」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30697	allusion	皇天不负苦心人	allusion.txt:30697	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30697；断在哪一步：书名对不上｜出处书名「子夜」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30710	allusion	知人知面不知心	allusion.txt:30710	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30710；断在哪一步：原句未命中｜书名「红楼梦」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30713	allusion	知其不可而为之	allusion.txt:30713	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30713；断在哪一步：原句未命中｜书名「论语集注」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30728	allusion	秤砣虽小压千斤	allusion.txt:30728	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30728；断在哪一步：原句未命中｜书名「西游记」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30736	allusion	置之死地而后生	allusion.txt:30736	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30736；断在哪一步：书名对不上｜出处书名「孙子」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30737	allusion	羊毛出在羊身上	allusion.txt:30737	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30737；断在哪一步：原句未命中｜书名「后官场现形记」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30743	allusion	聪明反被聪明误	allusion.txt:30743	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30743；断在哪一步：书名对不上｜出处书名「东坡续集」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30747	allusion	船到桥门自会直	allusion.txt:30747	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30747；断在哪一步：书名对不上｜出处书名「赛会」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30752	allusion	英雄无用武之地	allusion.txt:30752	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30752；断在哪一步：原句未命中｜书名「资治通鉴」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30767	allusion	行百里者半九十	allusion.txt:30767	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30767；断在哪一步：原句未命中｜书名「战国策」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30777	allusion	解铃还需系铃人	allusion.txt:30777	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30777；断在哪一步：书名对不上｜出处书名「指月录」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30778	allusion	解铃还须系铃人	allusion.txt:30778	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30778；断在哪一步：书名对不上｜出处书名「林间集」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30792	allusion	识时务者为俊杰	allusion.txt:30792	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30792；断在哪一步：原句未命中｜书名「三国志」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30803	allusion	赔了夫人又折兵	allusion.txt:30803	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30803；断在哪一步：原句未命中｜书名「三国演义」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30812	allusion	跳进黄河洗不清	allusion.txt:30812	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30812；断在哪一步：书名对不上｜出处书名「李自成」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30815	allusion	身在曹营心在汉	allusion.txt:30815	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30815；断在哪一步：原句未命中｜书名「三国演义」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30823	allusion	近水楼台先得月	allusion.txt:30823	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30823；断在哪一步：书名对不上｜出处书名「清夜录」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30824	allusion	这山望着那山高	allusion.txt:30824	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30824；断在哪一步：书名对不上｜出处书名「乡万解颐」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30831	allusion	道不同不相为谋	allusion.txt:30831	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30831；断在哪一步：原句未命中｜书名「论语集注」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30837	allusion	酒逢知己千杯少	allusion.txt:30837	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30837；断在哪一步：原句未命中｜书名「飞龙全传」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30838	allusion	醉翁之意不在酒	allusion.txt:30838	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30838；断在哪一步：书名对不上｜出处书名「醉瓮亭记」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30847	allusion	长江后浪推前浪	allusion.txt:30847	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30847；断在哪一步：书名对不上｜出处书名「误入桃源」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30848	allusion	闭塞眼睛捉麻雀	allusion.txt:30848	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30848；断在哪一步：书名对不上｜出处书名「改造我们的学习」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30852	allusion	青出于蓝而胜于蓝	allusion.txt:30852	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30852；断在哪一步：书名对不上｜出处书名「青春之歌」对不上仓内书目（异名 / 未收典籍），未猜映射
+allusion-lemma-al:30879	allusion	饱人不知饿人饥	allusion.txt:30879	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30879；断在哪一步：原句未命中｜书名「后官场现形记」可对，但原句未在底本命中（异文或未收段落）
+allusion-lemma-al:30880	allusion	饱汉不知饿汉饥	allusion.txt:30880	2026-12-04T00:00:00Z	r20261204 回源轮落表；依据 ci_pinyin.bin|-|exact-match；原台账 note: al:30880；断在哪一步：原句未命中｜书名「后官场现形记」可对，但原句未在底本命中（异文或未收段落）
