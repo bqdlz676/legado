@@ -77,7 +77,8 @@ class ArtifactEntryAssemblerTest {
         val result = ArtifactEntryAssembler.assemble(snap)
 
         val overview = blockOf(partial(result).blocks, ArtifactBlockKind.OVERVIEW)
-        assertEquals(3, overview.itemCount)
+        // itemCount 按条目计数：正名 1 + 别名 2（两条别名各自计 1，正文折叠为一行）+ 类目 1 = 4。
+        assertEquals(4, overview.itemCount)
         val joined = overview.lines.joinToString("\n")
         assertTrue(joined.contains("正名：桃花"))
         assertTrue(joined.contains("别名：桃华、玄都花"))
