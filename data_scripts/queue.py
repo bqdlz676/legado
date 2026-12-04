@@ -60,7 +60,7 @@ def state_of(sha: str) -> tuple[str, str]:
     for l in msg.splitlines()[1:]:
         if l.startswith("state:"):
             v = l[6:].strip()
-            if v in ("完", "半"):
+            if v in ("完", "半", "待验"):
                 st = v
     return first, st
 
@@ -72,7 +72,7 @@ def cmd_enqueue(ns) -> int:
         print(f"QUEUE: FAIL {sha} 已在队列")
         return 1
     first, st = state_of(ns.sha)
-    if st == "半":
+    if st == "半":  # 只有 `半` 是押金；`待验`/`完` 都可入队（R3）
         print(f"QUEUE: FAIL {sha} 为 `半`（押金：半成品不入队），留在自己分支")
         return 1
     m = LINE_RE.match(first)

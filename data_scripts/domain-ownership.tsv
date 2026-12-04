@@ -62,6 +62,11 @@ SHARED	app/src/main/AndroidManifest.xml	共享层
 SHARED	app/src/main/res/	共享层
 SHARED	core/build.gradle.kts	共享层
 SHARED	data_scripts/	共享层（闸与生成器）
+A	docs/写码-	写码线批单报告
+A	data_scripts/collect-	数据线采集脚本
+A	app/src/main/java/io/legado/app/a/	写码线新前缀
+A	core/src/test/java/io/legado/app/core/a2/	写码线 a2 测试
+A	docs/续跑/A-	写码线续跑卡
 SHARED	docs/	共享层（机制与卡册）
 SHARED	.github/	共享层（CI）
 V	docs/验收-复核-	验收报告（V 独占）
