@@ -976,7 +976,7 @@ jobs:
       - name: Compile app release unit test sources
         if: always()
         run: |
-          set -uo pipefail
+          set +euo pipefail
           ./gradlew :app:compileAppReleaseUnitTestKotlin :app:compileAppReleaseUnitTestJavaWithJavac \
             --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-app-release-test.log
           echo "${PIPESTATUS[0]}" > gradle-compilecov-app-release-test.rc
@@ -986,7 +986,7 @@ jobs:
       - name: Compile core release unit test sources
         if: always()
         run: |
-          set -uo pipefail
+          set +euo pipefail
           ./gradlew :core:compileReleaseUnitTestKotlin \
             --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-core-release-test.log
           echo "${PIPESTATUS[0]}" > gradle-compilecov-core-release-test.rc
@@ -995,7 +995,7 @@ jobs:
       - name: Compile cronetRuntime sources (init script attached)
         if: always()
         run: |
-          set -uo pipefail
+          set +euo pipefail
           ./gradlew -I .github/scripts/cronet-runtime-test.init.gradle :app:compileAppReleaseKotlin \
             --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-cronet.log
           echo "${PIPESTATUS[0]}" > gradle-compilecov-cronet.rc
@@ -1004,7 +1004,7 @@ jobs:
       - name: Compile pdfRuntime sources (init script attached)
         if: always()
         run: |
-          set -uo pipefail
+          set +euo pipefail
           ./gradlew -I .github/scripts/pdf-runtime-test.init.gradle :app:compileAppReleaseKotlin \
             --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-compilecov-pdf.log
           echo "${PIPESTATUS[0]}" > gradle-compilecov-pdf.rc
