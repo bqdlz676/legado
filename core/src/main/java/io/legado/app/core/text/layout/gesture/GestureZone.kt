@@ -23,10 +23,13 @@ enum class GestureZone {
  *   恰在上分界线上的点不归上热区；恰在下分界线上的点归下热区。
  * 边缘判定先于三栏：落在热区高度内的点直接返边缘，不再归栏。
  *
+ * 〔命名·20261204〕本类与同包 enum GestureZone 同名会导致 Kotlin 重声明（C 线分诊点名 2 条真撞名之一），
+ * 故类名改为 GestureZoneGrid；enum 保留原名，因为它是对外语义（LEFT/MIDDLE/RIGHT/上下边缘）。
+ *
  * @param sideRatio 左右栏各占页宽的比例；取值 (0, 1/2]，超过半幅时中栏收空。
  * @param edgeRatio 上下热区各占页高的比例；取值 [0, 1/2]。
  */
-class GestureZone(
+class GestureZoneGrid(
     private val sideRatio: Float = DEFAULT_SIDE_RATIO,
     private val edgeRatio: Float = DEFAULT_EDGE_RATIO,
 ) {
