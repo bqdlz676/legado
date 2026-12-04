@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -35,7 +34,7 @@ class SurfaceCoverTierTest {
     private fun tierOf(verdict: CoverVerdict): CoverTier = when (verdict) {
         is CoverVerdict.Resolved -> verdict.tier
         is CoverVerdict.Degraded -> verdict.tier
-        is CoverVerdict.Rejected -> fail("应为可出档位，实得 Rejected：${verdict.reason}")
+        is CoverVerdict.Rejected -> throw AssertionError("应为可出档位，实得 Rejected：${verdict.reason}")
     }
 
     @Test

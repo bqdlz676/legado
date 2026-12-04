@@ -1,12 +1,12 @@
 package io.legado.app.core.zip
 
 import io.legado.app.core.zip.ArchiveImportSelector.ArchiveEntry
-import io.legado.app.core.zip.ArchiveImportSelector.ContainsUnsafe
-import io.legado.app.core.zip.ArchiveImportSelector.EmptyPackage
-import io.legado.app.core.zip.ArchiveImportSelector.Importable
-import io.legado.app.core.zip.ArchiveImportSelector.MissingName
-import io.legado.app.core.zip.ArchiveImportSelector.NoImportable
-import io.legado.app.core.zip.ArchiveImportSelector.OverflowRejected
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.ContainsUnsafe
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.EmptyPackage
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.Importable
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.MissingName
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.NoImportable
+import io.legado.app.core.zip.ArchiveImportSelector.SelectResult.OverflowRejected
 import io.legado.app.core.zip.ArchiveImportSelector.SelectResult
 import io.legado.app.core.zip.ArchiveImportSelector.UnsafeReason
 import org.junit.Assert.assertEquals
@@ -110,7 +110,7 @@ class ArchiveImportSelectorTest {
     }
 
     @Test
-    fun `含 .. 穿越段被拦截`() {
+    fun `含点段穿越被拦截`() {
         // 红点：`..` 段未被识别，unsafe 为空或原因断言会红。
         val result = ArchiveImportSelector.select(listOf(entry("foo/../bar/book.txt")))
         val unsafe = (result as ContainsUnsafe).unsafe
@@ -129,8 +129,8 @@ class ArchiveImportSelectorTest {
         assertEquals(1, unsafe.size)
         assertEquals(deep, unsafe[0].name)
         assertEquals(listOf(UnsafeReason.TooDeep), unsafe[0].reasons)
-        assertEquals(1, result.books.size)
-        assertEquals(shallow, result.books[0].name)
+        assertEquals(1, (result as ContainsUnsafe).books.size)
+        assertEquals(shallow, (result as ContainsUnsafe).books[0].name)
     }
 
     @Test

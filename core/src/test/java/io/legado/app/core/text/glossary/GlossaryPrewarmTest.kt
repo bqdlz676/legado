@@ -32,7 +32,7 @@ class GlossaryPrewarmTest {
 
     @Test
     fun `prewarm happy path prepares all whitelist kinds`() {
-        val result = GlossaryPrewarm.prewarm { emptySequence() }
+        val result = GlossaryPrewarm.prewarm({ _ -> emptySequence<String>() })
 
         assertEquals(2, result.prepared.size)
         assertTrue(result.failures.isEmpty())

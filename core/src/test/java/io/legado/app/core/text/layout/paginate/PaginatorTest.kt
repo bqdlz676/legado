@@ -121,7 +121,7 @@ class PaginatorTest {
         val second = Paginator().paginate(makeInput(heights))
 
         assertEquals(first.pageCount, second.pageCount)
-        first.pages.zip(second.pages).forEach { a, b ->
+        first.pages.zip(second.pages).forEach { (a, b) ->
             assertEquals(a.firstLineOrdinal, b.firstLineOrdinal)
             assertEquals(a.lastLineOrdinal, b.lastLineOrdinal)
             assertEquals(a.yEnd, b.yEnd)

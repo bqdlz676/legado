@@ -3,7 +3,6 @@ package io.legado.app.core.layers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -32,12 +31,12 @@ class CardinalAnchorGeometryTest {
 
     private fun asResolved(r: CardinalAnchorGeometry): CardinalAnchorGeometry.Resolved = when (r) {
         is CardinalAnchorGeometry.Resolved -> r
-        is CardinalAnchorGeometry.Rejected -> fail("应 Resolved，实得 Rejected：${r.reason}")
+        is CardinalAnchorGeometry.Rejected -> throw AssertionError("应 Resolved，实得 Rejected：${r.reason}")
     }
 
     private fun asRejected(r: CardinalAnchorGeometry): String = when (r) {
         is CardinalAnchorGeometry.Rejected -> r.reason
-        is CardinalAnchorGeometry.Resolved -> fail("应 Rejected，实得 Resolved")
+        is CardinalAnchorGeometry.Resolved -> throw AssertionError("应 Rejected，实得 Resolved")
     }
 
     private fun slotOf(r: CardinalAnchorGeometry.Resolved, c: Cardinal): AnchorSlot =

@@ -21,7 +21,7 @@ class DeityIndexTest {
     private val relationPath = DeityIndex.RELATION_PATH
 
     /** 内存假源：按 relPath 给行序列；未登记路径返 null，模拟缺表。 */
-    private fun loader(rows: Map<String, List<String>>): (String) -> Sequence<String> =
+    private fun loader(rows: Map<String, List<String>>): (String) -> Sequence<String>? =
         { path -> rows[path]?.asSequence() }
 
     private fun baseDeityRows(vararg extra: String): List<String> = listOf(
@@ -122,7 +122,6 @@ class DeityIndexTest {
     @Test
     fun asterismLookupBothDirections() {
         // 条目带 asterism_id：byAsterism 反查到该条目，asterismOf 回指星官键；双向通。
-        val header = "# id\tname\talias\tpantheon\trank\tdomain\toffice\tsource_book\tsource_line\tasterism_id\tnote"
         val header = "# id\tname\talias\tpantheon\trank\tdomain\toffice\tsource_book\tsource_line\tasterism_id\tnote"
         val seeded = DeityIndex.build(
             loader(
