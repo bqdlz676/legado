@@ -106,7 +106,7 @@ class DitherKernelTest {
         val levels = 8
         val channel = 150
         val step = 255.0 / (levels - 1)
-        val undithered = Math.round(channel / 255.0 * (levels - 1)).coerceIn(0, levels - 1)
+        val undithered = Math.round(channel / 255.0 * (levels - 1)).toInt().coerceIn(0, levels - 1)
         val expected = Math.round(undithered * step).coerceIn(0, 255)
 
         val a = Quantize.quantize(channel, levels, matrixValue = 0, strength = 0.0)

@@ -45,7 +45,7 @@ class BlendStatsTest {
         assertEquals(125, stats.darkestChannel)
         assertEquals(150, stats.brightestChannel)
         assertNotNull(stats.averageLuminance)
-        assertEquals(400.0 / 3.0 / 255.0, stats.averageLuminance, EPS)
+        assertEquals(400.0 / 3.0 / 255.0, stats.averageLuminance!!, EPS)
     }
 
     /** 空链统计全零：亮度 0、极值 0，不抛除零。 */
