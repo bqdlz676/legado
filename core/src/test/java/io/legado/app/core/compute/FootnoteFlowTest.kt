@@ -285,8 +285,8 @@ class FootnoteFlowTest {
             mark(2, page = 0, line = 3, text = "乙注"),
             mark(3, page = 1, line = 5, text = "丙一\n丙二\n丙三"),
         )
-        val first = FootnoteFlow.layout(marks, config = config(capacity = 2))
-        val second = FootnoteFlow.layout(marks, config = config(capacity = 2))
+        val first = degradedOf(FootnoteFlow.layout(marks, config = config(capacity = 2)))
+        val second = degradedOf(FootnoteFlow.layout(marks, config = config(capacity = 2)))
         assertEquals(
             first.pages.map { it.slots.map { slot -> slot.seqNo to slot.lines } },
             second.pages.map { it.slots.map { slot -> slot.seqNo to slot.lines } },
