@@ -8,8 +8,8 @@
     "allusion": {
       "form": "flat",
       "rows": 15553,
-      "bytes": 8431899,
-      "sha256": "d2c667e331565bea4adafb74da0d4e8d85a0d9bbfb193cdbda66a665f4290731",
+      "bytes": 8434263,
+      "sha256": "05c5f9da13b346731ed3b590e9bab52fb04aaf8f62ab8665b2f10531ae035666",
       "shards": null
     },
     "astro": {
@@ -163,7 +163,7 @@
   "totals": {
     "domains": 17,
     "rows": 352482,
-    "auxRows": 824236
+    "auxRows": 826447
   },
   "retired": {
     "form": "sharded",
@@ -272,6 +272,14 @@
       "sha256": "edb18a4512f214ad165c07b4617bea263c39124c6fad43eda5c0c7d690253bcc",
       "role": "allusion-lost-note-tail",
       "note": "allusion 重合行中早期轮次已丢「回扫候选：」锚点尾巴的 id 清单；只判定不恢复，非待办域台账。"
+    },
+    {
+      "path": "_allusion_lost_anchor_ids.tsv",
+      "rows": 2211,
+      "bytes": 344556,
+      "sha256": "83bad57d743f8c033c6ebf58a36bb8c6a7c96e3edd162bd692cdfdd3706dbb8a",
+      "role": "allusion-lost-anchor",
+      "note": "2026-12-04 典故丢锚回扫轮三轮回扫仍无逐字回源锚点的 id 清单；非待办域台账，不参与源耗尽判定。"
     }
   ],
   "conflicts": {
