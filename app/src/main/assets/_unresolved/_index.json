@@ -7,9 +7,9 @@
   "domains": {
     "allusion": {
       "form": "flat",
-      "rows": 15553,
-      "bytes": 8434263,
-      "sha256": "05c5f9da13b346731ed3b590e9bab52fb04aaf8f62ab8665b2f10531ae035666",
+      "rows": 15558,
+      "bytes": 8435919,
+      "sha256": "735b7d36dd7fefe8997a8c4cae6e8ce2cc1a269bcc5ce626ea8829bf16b972a9",
       "shards": null
     },
     "astro": {
@@ -84,9 +84,9 @@
     },
     "place": {
       "form": "flat",
-      "rows": 14980,
-      "bytes": 7704166,
-      "sha256": "3df5566ed56b6d349d9e7a78aee70c2be490cf0df58d05c0ab890c5ff451583b",
+      "rows": 54400,
+      "bytes": 25797518,
+      "sha256": "3dec6bcb9d2830b1c8bf9088c6c78f637ac1e093ec526ad9b9fe46dd4bf63d53",
       "shards": null
     },
     "reading": {
@@ -154,16 +154,16 @@
     },
     "poetry": {
       "form": "flat",
-      "rows": 7077,
-      "bytes": 3263428,
-      "sha256": "e9a6c1efacc19097a764f6467af10fdf1ef4c825edf7edca98f7f8d00e656664",
+      "rows": 7633,
+      "bytes": 3557277,
+      "sha256": "9b7f963cd67d172589cb5957fb3af9c26a2152805ce462f81142392bd17e83b1",
       "shards": null
     }
   },
   "totals": {
     "domains": 17,
-    "rows": 352482,
-    "auxRows": 827046
+    "rows": 392463,
+    "auxRows": 881777
   },
   "retired": {
     "form": "sharded",
@@ -219,9 +219,9 @@
     },
     {
       "path": "_summary.tsv",
-      "rows": 337660,
-      "bytes": 85524192,
-      "sha256": "7a350375f6a78d78dda42a537a1dae6a5b8275a1ac89759e0d9d68efd3ed05f4",
+      "rows": 392391,
+      "bytes": 144375501,
+      "sha256": "23a60a9c265572c580f362c711e9c31e74518cf43e87c6d849de831ab85b4143",
       "role": "summary",
       "note": "collect-unresolved --apply 生成的统一视图；域台账行投影，物理行单独登记避免漏统。"
     },
