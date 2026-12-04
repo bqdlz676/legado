@@ -167,7 +167,8 @@ class MeteorShowerPlannerTest {
     /** 残留推进：剩余寿命扣减帧间隔，进度落到 (0,1)，列表顺序保持残留在前。 */
     @Test
     fun residualAgingDeductsLifeAndAdvancesProgress() {
-        val planned = asPlanned(plan(previous = listOf(meteor("r1", remaining = 600)), delta = 200))
+        // 夹具用 budgetOver 封住本帧新增，隔离残留推进口径（同域通过用例 budgetOverBlocksSpawnButKeepsResidual 同法）。
+        val planned = asPlanned(plan(previous = listOf(meteor("r1", remaining = 600)), delta = 200, budgetOver = true))
         assertEquals(1, planned.visible.size)
         val kept = planned.visible.first()
         assertEquals(400L, kept.remainingLifeMs)
@@ -230,7 +231,7 @@ class MeteorShowerPlannerTest {
     @Test
     fun lifetimeEndedMeteorIsDroppedWithReason() {
         val planned = asPlanned(
-            plan(previous = listOf(meteor("r1", remaining = 10L)), delta = 1_000L),
+            plan(previous = listOf(meteor("r1", remaining = 10L)), delta = 1_000L, budgetOver = true),
         )
         assertTrue(planned.visible.isEmpty())
         assertEquals(1, planned.dropped.size)
@@ -251,7 +252,7 @@ class MeteorShowerPlannerTest {
     @Test
     fun oversizedFrameDeltaIsClamped() {
         val planned = asPlanned(
-            plan(previous = listOf(meteor("r1", remaining = 100L)), delta = 5_000L),
+            plan(previous = listOf(meteor("r1", remaining = 100L)), delta = 5_000L, budgetOver = true),
         )
         assertTrue(planned.deltaClamped)
         assertTrue(planned.visible.isEmpty())
