@@ -172,6 +172,14 @@ AUX_REGISTRY = [
     # 仅当清单实盘存在时由 _refresh_aux_block 按实盘补算 rows/bytes/sha256。
     {"path": "_allusion_lost_tail_ids.tsv", "role": "allusion-lost-note-tail",
      "note": "allusion 重合行中早期轮次已丢「回扫候选：」锚点尾巴的 id 清单；只判定不恢复，非待办域台账。"},
+    # 以下三条同为派生留痕清单：此前直接手写进 index，未登记进单一来源常量，
+    # 首次 --sync-ledger 即被 _refresh_aux_block 静默剔除；本轮补登回归一注册表。
+    {"path": "_allusion_lost_anchor_ids.tsv", "role": "allusion-lost-anchor",
+     "note": "2026-12-04 典故丢锚回扫轮三轮回扫仍无逐字回源锚点的 id 清单；非待办域台账，不参与源耗尽判定。"},
+    {"path": "_poetry_cipai_exhausted_ids.tsv", "role": "poetry-cipai-exhausted",
+     "note": "2026-12-04 词牌缺失回源轮三轮回扫无命中的 id 清单；三轮回扫无命中，非待办台账，不参与源耗尽判定。"},
+    {"path": "_poetry_sametitle_exhausted_ids.tsv", "role": "poetry-sametitle-exhausted",
+     "note": "2026-12-04 同名同题歧义回源轮三轮回扫无命中的 id 清单；三轮回扫无命中，非待办台账，不参与源耗尽判定。"},
 ]
 
 
