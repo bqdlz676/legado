@@ -139,6 +139,7 @@ class BatchPlanner(
         dropped = dropped,
         invalid = invalidRuns,
         cycles = 0L,
+        unresolved = 0L,
     )
 
     /** 按键去重：重复键保留首次出现的条目，后到的同名变更不重复占位。 */
