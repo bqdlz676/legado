@@ -90,8 +90,9 @@ class AnnotationAnchorTest {
     fun `指纹多命中取同章最邻近候选`() {
         // 红点：就近选错方向、或就近口径标成唯一命中，strategy / 落点断言会红。
         val body = "同前松风入耳来同后同前松风入耳来同后"
+        // 就近口径按距旧区间起点偏移消歧（KDoc 明文）：旧区间落在首候选一侧，使 [2,7) 成为唯一最近候选。
         val outcome = AnnotationAnchor.relocate(
-            record(before = "同前", after = "同后"),
+            record(range = TextRange(5, 10), before = "同前", after = "同后"),
             chapters(body),
         )
         val reanchored = outcome as Reanchored
