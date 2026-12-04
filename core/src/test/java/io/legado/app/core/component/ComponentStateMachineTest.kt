@@ -1,8 +1,5 @@
 package io.legado.app.core.component
 
-import io.legado.app.core.component.ComponentEvent.GoOffline
-import io.legado.app.core.component.ComponentEvent.MarkEmpty
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -35,7 +32,7 @@ class ComponentStateMachineTest {
     @Test
     fun `legal transitions move to expected state`() {
         // 合法迁移表逐条回读：(起点, 事件, 期望终点)。
-        val cases = listOf(
+        val cases: List<Triple<ComponentState, ComponentEvent, ComponentState>> = listOf(
             Triple(ComponentState.DEFAULT, ComponentEvent.EnterHover, ComponentState.HOVERED),
             Triple(ComponentState.HOVERED, ComponentEvent.ExitHover, ComponentState.DEFAULT),
             Triple(ComponentState.DEFAULT, ComponentEvent.PressDown, ComponentState.PRESSED),
@@ -50,9 +47,9 @@ class ComponentStateMachineTest {
             Triple(ComponentState.LOADING, ComponentEvent.LoadSucceeded, ComponentState.DEFAULT),
             Triple(ComponentState.LOADING, ComponentEvent.MarkEmpty, ComponentState.EMPTY),
             Triple(ComponentState.EMPTY, ComponentEvent.StartLoading, ComponentState.LOADING),
-            Triple(ComponentState.DEFAULT, ComponentState.MarkEmpty, ComponentState.EMPTY),
-            Triple(ComponentState.DEFAULT, ComponentState.GoOffline, ComponentState.OFFLINE),
-            Triple(ComponentState.LOADING, ComponentState.GoOffline, ComponentState.OFFLINE),
+            Triple(ComponentState.DEFAULT, ComponentEvent.MarkEmpty, ComponentState.EMPTY),
+            Triple(ComponentState.DEFAULT, ComponentEvent.GoOffline, ComponentState.OFFLINE),
+            Triple(ComponentState.LOADING, ComponentEvent.GoOffline, ComponentState.OFFLINE),
             Triple(ComponentState.EMPTY, ComponentEvent.GoOffline, ComponentState.OFFLINE),
             Triple(ComponentState.OFFLINE, ComponentEvent.GoOnline, ComponentState.DEFAULT),
             Triple(ComponentState.LOADING, ComponentEvent.Disable, ComponentState.DISABLED),
