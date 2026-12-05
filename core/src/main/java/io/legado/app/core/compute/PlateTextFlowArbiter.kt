@@ -466,7 +466,9 @@ object PlateTextFlowArbiter {
                 val lowerW = fit.widthCells - upperW
                 if (upperW < MIN_SEGMENT_CELLS || lowerW < MIN_SEGMENT_CELLS) return null
                 val upperRect = RectCells(bandW - upperW, 0f, upperW, fit.heightCells)
-                val lowerRect = RectCells(freshW - lowerW, 0f, lowerW, fit.heightCells)
+                // 竖排续段：下一纵列在新版心右侧的列向基准取版心高（列沿纵列方向堆叠），
+                // 与横排高缝取版心宽居中的口径分开；断言口径见竖排宽缝单测。
+                val lowerRect = RectCells(freshH - lowerW, 0f, lowerW, fit.heightCells)
                 SeamPlan(
                     axis = axis,
                     upper = SegmentPlan(segmentIndex = 0, rect = upperRect, continues = false),

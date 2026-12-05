@@ -72,6 +72,17 @@ object TxtEncodingDetector {
                     note = "short ASCII prefix, fallback UTF-8 pending longer head",
                 )
             }
+            // 短前缀里停在多字节字符中间属截断，不计非法：UTF-8 扫描零非法即按 UTF-8 落定，
+            // 仅含非法续字节 / 非法引导字节才落短前缀拒绝。
+            val shortScan = scanUtf8(prefix, 0, end)
+            if (shortScan.invalidCount == 0) {
+                return TxtEncodingState.TxtEncodingResolved(
+                    charset = TxtEncodingLimits.CHARSET_UTF8,
+                    bodyOffset = 0,
+                    evidence = TxtEncodingEvidence.STRICT_UTF8,
+                    note = "short prefix truncated at multibyte tail, strict UTF-8 scan otherwise clean",
+                )
+            }
             return TxtEncodingState.TxtEncodingRejected(
                 reason = TxtEncodingRejectReason.SHORT_PREFIX,
                 message = "prefix shorter than three bytes and contains non-ASCII byte",

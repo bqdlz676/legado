@@ -119,10 +119,11 @@ object ArtifactEntryAssembler {
         val filled = blocks.filter { !it.isEmpty }
         val missing = blocks.filter { it.isEmpty }.map { it.kind }
 
-        // ⑥ 块数超上限：非空块超过上限时，概览优先保留，其余按固定次序并入「其他」合并块。
+        // ⑥ 块数超上限：非空块超过上限时，按保留优先级取前 maxBlocks 块，其余并入「其他」合并块。
         if (filled.size > maxBlocks) {
-            val kept = filled.take(maxBlocks)
-            val merged = filled.drop(maxBlocks)
+            val byRetention = filled.sortedBy { RETENTION_ORDER.indexOf(it.kind) }
+            val kept = byRetention.take(maxBlocks)
+            val merged = byRetention.drop(maxBlocks)
             val mergedBlock = DetailBlock(
                 kind = ArtifactBlockKind.MERGED,
                 title = "其他",
@@ -162,6 +163,15 @@ object ArtifactEntryAssembler {
     /** 块排序比较器：非空块在前；同位次内按固定五块序（概览 → 出处 → 关系 → 出现 → 批注）。 */
     private val BLOCK_ORDER_COMPARATOR = compareByDescending<DetailBlock> { !it.isEmpty }
         .thenBy { it.kind.ordinal }
+
+    /** 超上限折叠时的保留优先级：概览 → 出处 → 出现记录 → 相关条目 → 批注；靠后的块先并入合并块。 */
+    private val RETENTION_ORDER = listOf(
+        ArtifactBlockKind.OVERVIEW,
+        ArtifactBlockKind.PROVENANCE,
+        ArtifactBlockKind.OCCURRENCE,
+        ArtifactBlockKind.RELATIONS,
+        ArtifactBlockKind.ANNOTATIONS,
+    )
 
     /** 固定五块序排序；空块排后，非空块之间次序不变。 */
     private fun orderBlocks(blocks: List<DetailBlock>): List<DetailBlock> =

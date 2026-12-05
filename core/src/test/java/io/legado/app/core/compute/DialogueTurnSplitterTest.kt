@@ -69,9 +69,11 @@ class DialogueTurnSplitterTest {
     @Test
     fun `同一角色连说多段合并为一轮`() {
         // 红点：相邻两段道白被拆成两轮，或合并后段数丢失，本用例红。
+        // 口径对齐 wave-7 已冻结的前缀吸收模型：「宝玉道：」只作显式指名上下文，不独立成叙述轮；
+        // 两句道白并入同一道白轮，故轮次为 1（旧基线模型前缀独立成轮时曾写 2，夹具下标随旧口径订正）。
         val result = DialogueTurnSplitter.split("宝玉道：「一。」「二。」", listOf("宝玉", "黛玉"))
         val turns = turnsOf(result)
-        assertEquals(2, turns.size)
+        assertEquals(1, turns.size)
         val speechTurn = turns.last()
         assertEquals("宝玉", speechTurn.speaker)
         assertEquals(2, speechTurn.segments.size)

@@ -70,9 +70,20 @@ class FeedFailoverMachineTest {
         val tiers = listOf(1_000L, 3_000L)
 
         var state = FeedFailoverMachine.create(sources, retryLimit = 5, backoffTiers = tiers)
-        repeat(2) { state = failure(state, sources) }
-        val third = failure(state, sources)
-        val fourth = failure(third, sources)
+        repeat(2) {
+            state = FeedFailoverMachine.reduce(
+                state, FeedFailoverEvent.Failure(), sources,
+                retryLimit = 5, backoffTiers = tiers,
+            )
+        }
+        val third = FeedFailoverMachine.reduce(
+            state, FeedFailoverEvent.Failure(), sources,
+            retryLimit = 5, backoffTiers = tiers,
+        )
+        val fourth = FeedFailoverMachine.reduce(
+            third, FeedFailoverEvent.Failure(), sources,
+            retryLimit = 5, backoffTiers = tiers,
+        )
 
         assertEquals(3_000L, waiting(third).nextIntervalMs)
         assertEquals(3_000L, waiting(fourth).nextIntervalMs)
@@ -296,7 +307,12 @@ class FeedFailoverMachineTest {
         val sources = addresses("primary", "backup", "third")
 
         var state = FeedFailoverMachine.create(sources, maxFailureAttempts = 4)
-        repeat(4) { state = failure(state, sources) }
+        repeat(4) {
+            state = FeedFailoverMachine.reduce(
+                state, FeedFailoverEvent.Failure(), sources,
+                maxFailureAttempts = 4,
+            )
+        }
 
         val terminal = allFailed(state)
         assertEquals("ATTEMPT_CAP_REACHED", terminal.reason)

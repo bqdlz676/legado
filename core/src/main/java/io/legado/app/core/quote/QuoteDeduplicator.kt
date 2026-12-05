@@ -139,7 +139,7 @@ object QuoteDeduplicator {
                     candidate != shortKey &&
                         candidate !in absorbed &&
                         candidate.length >= MIN_COMPARABLE_LENGTH &&
-                        candidate.contains(shortKey)
+                        phraseContains(candidate, shortKey)
                 }
                 .sortedWith(
                     compareByDescending<String> { it.length }.thenBy { it },
@@ -159,6 +159,25 @@ object QuoteDeduplicator {
         return registry.values
             .filterNot { normalizeText(it.record.text) in absorbed }
             .toList()
+    }
+
+    /**
+     * 子串包含的数字边界守卫：短串在长串内命中时，匹配段两侧若仍续接数字，则视为编号前缀
+     * 撞车（如「重复摘录1」是「重复摘录10」的数字前缀），不判包含；两侧为中文 / 标点 /
+     * 串首尾时按朴素子串判定。防编号后缀把不同摘录误并进长串，中文短语包含口径不变。
+     */
+    private fun phraseContains(longText: String, shortText: String): Boolean {
+        var from = 0
+        while (true) {
+            val at = longText.indexOf(shortText, from)
+            if (at < 0) return false
+            val before = at - 1
+            val after = at + shortText.length
+            val leftOk = before < 0 || !longText[before].isDigit()
+            val rightOk = after >= longText.length || !longText[after].isDigit()
+            if (leftOk && rightOk) return true
+            from = at + 1
+        }
     }
 
     /**

@@ -50,8 +50,8 @@ object FontRegistry {
             .getOrDefault(emptyList())
             .toSet()
 
-        val assetName = role.candidateAssets.firstOrNull { candidate ->
-            available.any { it.equals(candidate, ignoreCase = true) }
+        val assetName = role.candidateAssets.firstNotNullOfOrNull { candidate ->
+            available.firstOrNull { it.equals(candidate, ignoreCase = true) }
         } ?: return FontLoadResult.MissingAsset(role)
 
         val assetPath = "${FontRole.ASSET_DIR}/$assetName"

@@ -41,7 +41,7 @@ object SettingRuleResolver {
         val declarations = collectDeclarations(rules)
         val triggerTarget = declarations.edges ?: return SettingRuleOutcome.Rejected(declarations.reject!!)
 
-        val missing = findMissingTarget(rules, triggerTarget)
+        val missing = findMissingTarget(rules, triggerTarget, current)
         missing?.let { return SettingRuleOutcome.Rejected(it) }
 
         findCycle(triggerTarget)?.let { path ->
@@ -113,15 +113,15 @@ object SettingRuleResolver {
         return DeclarationResult(triggerTarget, null)
     }
 
-    /** 目标存在性：被依赖键必须在规则集中作为互斥成员或依赖触发器出现。 */
+    /** 目标存在性：被依赖键须在规则集（触发器 / 互斥成员）或当前开关态中出现；仅作悬空引用的键落缺失。 */
     private fun findMissingTarget(
         rules: List<SettingRule>,
         triggerTarget: Map<String, String>,
+        current: Map<String, Boolean>,
     ): SettingRuleReject.MissingTarget? {
-        // 已声明键 = 依赖触发器 + 互斥成员；被依赖键本身不计入已声明，否则每条依赖都自我满足，
-        // 缺失目标闸永远不会命中。
         val declaredKeys = mutableSetOf<String>()
         declaredKeys.addAll(triggerTarget.keys)
+        declaredKeys.addAll(current.keys)
         rules.forEach { rule ->
             if (rule is SettingMutualRule) declaredKeys.addAll(rule.keys)
         }

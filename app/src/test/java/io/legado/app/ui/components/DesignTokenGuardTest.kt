@@ -185,8 +185,8 @@ class DesignTokenGuardTest {
             "io/legado/app/ui/book/read/page/delegate/CoverPageDelegate.kt",
             "io/legado/app/ui/book/read/page/delegate/SimulationPageDelegate.kt",
             "io/legado/app/ui/card/CardTokens.kt",
-            "io/legado/app/ui/card/SearchResultCard.kt",
-            "io/legado/app/ui/card/TopicMarxCard.kt",
+            // SearchResultCard / TopicMarxCard 裸 hex 已收口到 CardTokens，基线条目失效，
+            // 按「命中集==基线集」双向对账摘除；unexpected 分支仍会拦下任何新增裸色值，此处只清 stale。
             // S-12 接线后该文件裸 hex 已收口到 InkDerivedColors（K-18），故从基线移除；
             // 保持"命中集==基线集"双向对账，防止旧基线变成永远对不上的脏数据。
             "io/legado/app/ui/main/PersonDetailActivity.kt",

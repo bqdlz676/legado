@@ -61,7 +61,13 @@ object DictPackSwitcher {
                 roster = roster,
             )
         }
-        val next = roster.map { if (it.id == id) it.copy(enabled = true) else it }
+        val currentEnabledIds = priorEnabled.map { it.id }.toSet()
+        val next = roster.map { entry ->
+            when (entry.id) {
+                id -> entry.copy(enabled = true)
+                else -> entry.copy(enabled = entry.id in currentEnabledIds)
+            }
+        }
         return resolve(roster = next, priorEnabled = priorEnabled)
     }
 
@@ -77,7 +83,13 @@ object DictPackSwitcher {
         validate(roster)?.let { return it }
         val target = roster.firstOrNull { it.id == id } ?: return state
         if (enabledOf(state).none { it.id == id }) return state
-        val next = roster.map { if (it.id == id) it.copy(enabled = false) else it }
+        val currentEnabledIds = enabledOf(state).map { it.id }.toSet()
+        val next = roster.map { entry ->
+            when (entry.id) {
+                id -> entry.copy(enabled = false)
+                else -> entry.copy(enabled = entry.id in currentEnabledIds)
+            }
+        }
         return resolve(roster = next, priorEnabled = enabledOf(state))
     }
 
