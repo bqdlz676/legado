@@ -45,7 +45,7 @@ enum class DataRowKind {
     /** 行军路线：`map/routes/routes.json`。 */
     GEO_ROUTE,
 
-    /** 战役点位：`map/campaigns/*.json`。 */
+    /** 战役点位：`map/campaigns/` 下逐战役 json 文件。 */
     GEO_CAMPAIGN,
 
     /** 势力多边形 / 断代疆域面：`map/powers_poly.js` / `map/geojson/<era>.geojson`。 */
