@@ -19,21 +19,6 @@ data class ImportQueueStats(
     val preemptedCount: Int = 0,
 ) {
 
-    /** 累计计数回拷；只读快照之外的唯一变更入口。 */
-    fun copy(
-        eventTotal: Int = this.eventTotal,
-        rejectedCount: Int = this.rejectedCount,
-        invalidCount: Int = this.invalidCount,
-        duplicateCount: Int = this.duplicateCount,
-        preemptedCount: Int = this.preemptedCount,
-    ): ImportQueueStats = ImportQueueStats(
-        eventTotal = eventTotal,
-        rejectedCount = rejectedCount,
-        invalidCount = invalidCount,
-        duplicateCount = duplicateCount,
-        preemptedCount = preemptedCount,
-    )
-
     /** 只读快照：键名稳定，供后续接线观测打点。 */
     fun snapshot(): Map<String, Int> = mapOf(
         "eventTotal" to eventTotal,

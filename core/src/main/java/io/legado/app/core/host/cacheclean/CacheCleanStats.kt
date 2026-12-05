@@ -21,23 +21,6 @@ data class CacheCleanStats(
     val emptyCleanCount: Int = 0,
 ) {
 
-    /** 累计计数回拷；只读快照之外的唯一变更入口。 */
-    fun copy(
-        eventTotal: Int = this.eventTotal,
-        rejectedCount: Int = this.rejectedCount,
-        invalidCount: Int = this.invalidCount,
-        skippedProtectedCount: Int = this.skippedProtectedCount,
-        clampedCount: Int = this.clampedCount,
-        emptyCleanCount: Int = this.emptyCleanCount,
-    ): CacheCleanStats = CacheCleanStats(
-        eventTotal = eventTotal,
-        rejectedCount = rejectedCount,
-        invalidCount = invalidCount,
-        skippedProtectedCount = skippedProtectedCount,
-        clampedCount = clampedCount,
-        emptyCleanCount = emptyCleanCount,
-    )
-
     /** 只读快照：键名稳定，供后续接线观测打点。 */
     fun snapshot(): Map<String, Int> = mapOf(
         "eventTotal" to eventTotal,

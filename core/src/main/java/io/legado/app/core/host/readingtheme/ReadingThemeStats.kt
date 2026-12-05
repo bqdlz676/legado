@@ -25,27 +25,6 @@ data class ReadingThemeStats(
     val hysteresisCount: Int = 0,
 ) {
 
-    /** 累计计数回拷；只读快照之外的唯一变更入口。 */
-    fun copy(
-        eventTotal: Int = this.eventTotal,
-        rejectedCount: Int = this.rejectedCount,
-        invalidCount: Int = this.invalidCount,
-        switchCount: Int = this.switchCount,
-        idempotentCount: Int = this.idempotentCount,
-        lowContrastCount: Int = this.lowContrastCount,
-        ignoredCount: Int = this.ignoredCount,
-        hysteresisCount: Int = this.hysteresisCount,
-    ): ReadingThemeStats = ReadingThemeStats(
-        eventTotal = eventTotal,
-        rejectedCount = rejectedCount,
-        invalidCount = invalidCount,
-        switchCount = switchCount,
-        idempotentCount = idempotentCount,
-        lowContrastCount = lowContrastCount,
-        ignoredCount = ignoredCount,
-        hysteresisCount = hysteresisCount,
-    )
-
     /** 只读快照：键名稳定，供后续接线观测打点。 */
     fun snapshot(): Map<String, Int> = mapOf(
         "eventTotal" to eventTotal,

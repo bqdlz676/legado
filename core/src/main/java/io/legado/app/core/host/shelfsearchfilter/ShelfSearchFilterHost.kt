@@ -94,7 +94,8 @@ class ShelfSearchFilterHost {
         rawKeyword = ""
         normalizedKeyword = ""
         normalizedSeen = false
-        authorOnlySeen = false
+        // 作者命中是即时计数（authorOnlyCount），不设持久 seen 标记；
+        // 原先这行引用了未声明字段，已实测打死编译，删之。
         sourceEmpty = true
         return rebuild()
     }

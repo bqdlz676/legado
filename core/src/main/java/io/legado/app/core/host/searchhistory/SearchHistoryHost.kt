@@ -202,9 +202,11 @@ class SearchHistoryHost {
     /** 超容量逐出：挑 usedAtMs 最旧者（同时刻 keyword 字典序最前）逐条移除。 */
     private fun evictOverflow() {
         while (entries.size > capacity) {
-            val victimIndex = entries.indices.minByOrNull { i ->
-                Pair(entries[i].usedAtMs, entries[i].keyword)
-            } ?: break
+            // 用 minWithOrNull + compareBy 而非 minByOrNull：后者要求返回 Comparable，
+            // 返回 Pair 会让泛型 R 无法推断（实测 CI 报 Cannot infer type for 'R'）。
+            val victimIndex = entries.indices.minWithOrNull(
+                compareBy({ entries[it].usedAtMs }, { entries[it].keyword }),
+            ) ?: break
             entries.removeAt(victimIndex)
             recorder.recordEvicted()
         }
