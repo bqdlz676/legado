@@ -13,7 +13,7 @@ class HeadingKernelTest {
 
     private val breakRule = HeadingBreak()
     private val box = HeadingBox()
-    private val metrics = HeadingMetrics()
+    private val metrics = HeadingMetricsKernel()
 
     private val spec = HeadingSpec(availableWidth = 100, availableHeight = 100, charWidth = 10, lineHeight = 20)
 

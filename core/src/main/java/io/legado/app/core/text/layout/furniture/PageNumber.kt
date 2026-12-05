@@ -37,7 +37,7 @@ data class PageNumber(
  * 〔口径〕字宽由上层注入 [measure]，本件不绑字体与画布；字号下限由调用方给，
  * 跌破下限不再继续缩，只钳宽度兜底。
  */
-object PageNumber {
+object PageNumberFactory {
 
     private const val CN_DIGITS = "零一二三四五六七八九"
     private val CN_SMALL_UNITS = arrayOf("千", "百", "十", "")

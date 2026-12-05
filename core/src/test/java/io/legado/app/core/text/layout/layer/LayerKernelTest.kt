@@ -197,7 +197,7 @@ class LayerKernelTest {
             inputCount = 1,
         )
 
-        val stats = LayerStats.summarize(listOf(r1, r2))
+        val stats = LayerStatsFactory.summarize(listOf(r1, r2))
 
         assertEquals(4, stats.layerCount)
         assertEquals(1, stats.shiftedCount)
@@ -205,7 +205,7 @@ class LayerKernelTest {
         assertEquals(1, stats.mutexCount)
         assertEquals(3, stats.maxLayersPerChar)
 
-        val empty = LayerStats.summarize(emptyList())
+        val empty = LayerStatsFactory.summarize(emptyList())
         assertEquals(0, empty.layerCount)
         assertEquals(0, empty.shiftedCount)
         assertEquals(0, empty.droppedCount)

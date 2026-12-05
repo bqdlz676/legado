@@ -37,7 +37,7 @@ data class StrokeScale(
     val compensation: Float,
 )
 
-object StrokeScale {
+object StrokeScaleFactory {
 
     /**
      * 单像素可稳定分出非零覆盖的几何下限：0.5px。

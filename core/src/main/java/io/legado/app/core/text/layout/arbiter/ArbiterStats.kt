@@ -14,7 +14,7 @@ data class ArbiterStats(
     val averageSteps: Float,
 )
 
-object ArbiterStats {
+object ArbiterStatsFactory {
 
     /** 汇总一组仲裁结果；空列表给全零统计，不抛空指针。 */
     fun summarize(results: List<ArbitrationResult>): ArbiterStats {

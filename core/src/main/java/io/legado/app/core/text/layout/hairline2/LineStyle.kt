@@ -2,7 +2,7 @@ package io.legado.app.core.text.layout.hairline2
 
 import kotlin.math.max
 
-/** 线型：实线 / 虚线 / 双线；未知名经 [LineStyle.resolve] 回落实线并标 assumed。 */
+/** 线型：实线 / 虚线 / 双线；未知名经 [LineStyleFactory.resolve] 回落实线并标 assumed。 */
 enum class LineStyleKind {
     SOLID,
     DASHED,
@@ -26,7 +26,7 @@ data class LineStyle(
     val spacingPx: Float,
 )
 
-object LineStyle {
+object LineStyleFactory {
 
     /**
      * 按原始型名解析线型；可识别名大小写不敏感，其余一律 unknown → 实线 assumed。
@@ -51,15 +51,15 @@ object LineStyle {
     private fun dashed(dashPx: Float, gapPx: Float): LineStyle {
         // 画段短于最小可见长会被抹成点，故抬到下限；缝宽同口径兜底：缝太窄会被抗锯齿填没，
         // 虚线看着像实线。
-        val dash = max(StrokeScale.MIN_VISIBLE_PX, dashPx)
-        val gap = max(StrokeScale.MIN_VISIBLE_PX, gapPx)
+        val dash = max(StrokeScaleFactory.MIN_VISIBLE_PX, dashPx)
+        val gap = max(StrokeScaleFactory.MIN_VISIBLE_PX, gapPx)
         return LineStyle(LineStyleKind.DASHED, assumed = false, dash, gap, 0F)
     }
 
     private fun double(widthPx: Float, spacingPx: Float): LineStyle {
         // 双线中心间距至少为两倍线宽：两条线各占一份宽，中间再留一份白，才读得出是两条；
         // 下限同时不低于最小可见长，避免窄屏上间距被压没。
-        val floorSpacing = max(StrokeScale.MIN_VISIBLE_PX, widthPx * 2F)
+        val floorSpacing = max(StrokeScaleFactory.MIN_VISIBLE_PX, widthPx * 2F)
         val spacing = max(floorSpacing, spacingPx)
         return LineStyle(LineStyleKind.DOUBLE, assumed = false, 0F, 0F, spacing)
     }

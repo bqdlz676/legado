@@ -43,7 +43,7 @@ data class InterlineMetrics(
  *    回收只压比例，不删行、不改注文。
  * 3. 规格非正（字号 / 行高 ≤0）按 1 兜底，比例夹在 0.05~1，不除零、不抛空指针。
  */
-object InterlineMetrics {
+object InterlineMetricsFactory {
 
     /** 折算一条夹注；同一输入重复调用结果一致（无随机、无状态残留）。 */
     fun measure(spec: InterlineMetricsSpec, span: InterlineSpan): InterlineMetrics {

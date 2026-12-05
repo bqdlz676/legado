@@ -69,7 +69,7 @@ class FurnitureKernelTest {
 
     @Test
     fun `③页码外侧落位在版心外缘`() {
-        val pn = PageNumber.place(
+        val pn = PageNumberFactory.place(
             page = 5,
             style = NumberStyle.ARABIC,
             wrap = null,
@@ -87,7 +87,7 @@ class FurnitureKernelTest {
     @Test
     fun `④页码超宽缩字号并标 shrunk`() {
         val narrow = FurnitureRect(CORE_X, 880f, 60f, 60f)
-        val pn = PageNumber.place(
+        val pn = PageNumberFactory.place(
             page = 12345,
             style = NumberStyle.ARABIC,
             wrap = NumberWrap.chapterPage,
@@ -106,23 +106,23 @@ class FurnitureKernelTest {
 
     @Test
     fun `⑤中文数字格式正确`() {
-        assertEquals("一", PageNumber.format(1, NumberStyle.CHINESE))
-        assertEquals("十一", PageNumber.format(11, NumberStyle.CHINESE))
-        assertEquals("一百零一", PageNumber.format(101, NumberStyle.CHINESE))
+        assertEquals("一", PageNumberFactory.format(1, NumberStyle.CHINESE))
+        assertEquals("十一", PageNumberFactory.format(11, NumberStyle.CHINESE))
+        assertEquals("一百零一", PageNumberFactory.format(101, NumberStyle.CHINESE))
     }
 
     @Test
     fun `⑥阿拉伯数字格式正确`() {
-        assertEquals("11", PageNumber.format(11, NumberStyle.ARABIC))
+        assertEquals("11", PageNumberFactory.format(11, NumberStyle.ARABIC))
         assertEquals(
             "第 11 页",
-            PageNumber.format(11, NumberStyle.ARABIC, NumberWrap.chapterPage),
+            PageNumberFactory.format(11, NumberStyle.ARABIC, NumberWrap.chapterPage),
         )
     }
 
     @Test
     fun `⑦奇数页外侧在右偶数页外侧在左`() {
-        val odd = PageNumber.place(
+        val odd = PageNumberFactory.place(
             page = 5,
             style = NumberStyle.ARABIC,
             wrap = null,
@@ -133,7 +133,7 @@ class FurnitureKernelTest {
             minFontSize = 10f,
             measure = measure,
         )
-        val even = PageNumber.place(
+        val even = PageNumberFactory.place(
             page = 5,
             style = NumberStyle.ARABIC,
             wrap = null,
@@ -245,7 +245,7 @@ class FurnitureKernelTest {
         stats = FurnitureStats.recordSet(set, stats)
 
         val narrow = FurnitureRect(CORE_X, 880f, 60f, 60f)
-        val pn = PageNumber.place(
+        val pn = PageNumberFactory.place(
             page = 12345,
             style = NumberStyle.ARABIC,
             wrap = NumberWrap.chapterPage,
@@ -269,7 +269,7 @@ class FurnitureKernelTest {
 
     @Test
     fun `附居中落位水平居中`() {
-        val pn = PageNumber.place(
+        val pn = PageNumberFactory.place(
             page = 8,
             style = NumberStyle.ARABIC,
             wrap = null,
@@ -286,7 +286,7 @@ class FurnitureKernelTest {
 
     @Test
     fun `附奇数页内侧在左`() {
-        val pn = PageNumber.place(
+        val pn = PageNumberFactory.place(
             page = 8,
             style = NumberStyle.ARABIC,
             wrap = null,
@@ -303,9 +303,9 @@ class FurnitureKernelTest {
 
     @Test
     fun `附中文十二十一一千零一`() {
-        assertEquals("十", PageNumber.format(10, NumberStyle.CHINESE))
-        assertEquals("二十一", PageNumber.format(21, NumberStyle.CHINESE))
-        assertEquals("一千零一", PageNumber.format(1001, NumberStyle.CHINESE))
+        assertEquals("十", PageNumberFactory.format(10, NumberStyle.CHINESE))
+        assertEquals("二十一", PageNumberFactory.format(21, NumberStyle.CHINESE))
+        assertEquals("一千零一", PageNumberFactory.format(1001, NumberStyle.CHINESE))
     }
 
     private fun footerBox(): FurnitureBox = FurnitureBox.footer(

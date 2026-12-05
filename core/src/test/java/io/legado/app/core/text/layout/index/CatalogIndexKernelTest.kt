@@ -141,7 +141,7 @@ class CatalogIndexKernelTest {
         assertTrue(result.ok)
         assertTrue(CatalogRender.render(catalog).isEmpty())
 
-        val stats = CatalogStats.summarize(catalog, result)
+        val stats = CatalogStatsFactory.summarize(catalog, result)
         assertEquals(0, stats.kernelCount)
         assertEquals(0, stats.duplicatedCount)
         assertEquals(0, stats.invalidCount)
@@ -158,7 +158,7 @@ class CatalogIndexKernelTest {
         catalog.register(meta("a", degrades = listOf("Z"))) // 重复投递
 
         val result = CatalogCheck.check(catalog, dirNames = listOf("a", "b"))
-        val stats = CatalogStats.summarize(catalog, result)
+        val stats = CatalogStatsFactory.summarize(catalog, result)
 
         assertEquals(2, stats.kernelCount)
         assertEquals(1, stats.duplicatedCount)
@@ -174,7 +174,7 @@ class CatalogIndexKernelTest {
         catalog.register(meta("zeta", degrades = listOf("A")))
         catalog.register(meta("alpha", degrades = listOf("B")))
 
-        val stats = CatalogStats.summarize(catalog, CatalogCheck.check(catalog, listOf("alpha", "zeta")))
+        val stats = CatalogStatsFactory.summarize(catalog, CatalogCheck.check(catalog, listOf("alpha", "zeta")))
 
         assertEquals("alpha", stats.topDegraded?.pkg)
     }

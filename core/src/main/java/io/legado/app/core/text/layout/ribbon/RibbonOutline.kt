@@ -38,7 +38,7 @@ data class RibbonOutline(
  *
  * 〔竖排口径〕[vertical] 为 true 时带子横过来，点列 x / y 转置；净长仍是内容方向长度。
  */
-object RibbonOutline {
+object RibbonOutlineFactory {
 
     /**
      * 出轮廓点列。

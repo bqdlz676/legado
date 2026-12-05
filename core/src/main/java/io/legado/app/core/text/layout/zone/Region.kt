@@ -46,7 +46,7 @@ data class RegionSet(
 /**
  * 版心分区切分：按部分栏数等分扣列缝，按边距倍率再收版心；只算矩形，不排文字。
  */
-object Region {
+object RegionFactory {
 
     /** 多栏列缝默认宽（px）：相邻栏之间的留白，不占栏内文字宽。 */
     const val DEFAULT_GUTTER_PX: Int = 12
