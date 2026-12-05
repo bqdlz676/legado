@@ -135,7 +135,7 @@ class Chronicle2Test {
     @Test
     fun statsEmptyBaseline() {
         val snap = ChronicleStats.Recorder().snapshot()
-        assertEquals(ChronicleStats.Empty, snap)
+        assertEquals(ChronicleStats.Snapshot.Empty, snap)
         assertTrue(snap.dynastyCount.isEmpty())
     }
 

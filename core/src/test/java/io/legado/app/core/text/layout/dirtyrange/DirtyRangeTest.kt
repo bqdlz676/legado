@@ -165,7 +165,11 @@ class DirtyRangeTest {
             listOf(AffectedRange(0, 1), AffectedRange(3, 3)),
             stats,
         )
-        Invalidate.invalidate(merged.ranges, mapOf(0 to setOf("k0")), stats)
+        Invalidate.invalidate(
+            merged.ranges.map { AffectedRange(it.startPage, it.endPage) },
+            mapOf(0 to setOf("k0")),
+            stats,
+        )
 
         val snap = stats.snapshot()
         assertEquals(2, snap.edits)
