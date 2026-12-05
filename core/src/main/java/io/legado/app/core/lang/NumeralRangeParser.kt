@@ -70,6 +70,8 @@ object NumeralRangeParser {
         }
 
         val connectorIndexes = raw.mapIndexedNotNull { index, ch ->
+            // 起头或紧邻另一连接符的「-」是端点负号，不计入连接符扫描，交端点负值判定。
+            if (ch == '-' && (index == 0 || raw[index - 1] in CONNECTORS)) return@mapIndexedNotNull null
             CONNECTORS[ch]?.let { index to it }
         }
 

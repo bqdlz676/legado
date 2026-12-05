@@ -186,7 +186,7 @@ object InlineRefResolver {
     private val volumeNumberRegex = Regex("卷\\s*([零〇一二三四五六七八九十百千万0-9]+)")
 
     /** 章 / 回号抽取：可选「第」+ 数字 + 章 / 回（兼容「第七章」与「第12回」两写法）。 */
-    private val chapterNumberRegex = Regex("(?:第)?\\s*([零〇一二三四五六七八九十百千万0-9]+)\\s*[章回]")
+    private val chapterNumberRegex = Regex("(?:第)?\\s*([零〇一二三四五六七八九十百千万廿卅卌皕0-9]+)\\s*[章回]")
 
     /** 圆括号内引导词：详见 / 参见 / 见；不以此开头的圆括号不按指涉解析。 */
     private val parenthesisLeadRegex = Regex("^(?:详见|参见|见)")

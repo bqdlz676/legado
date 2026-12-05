@@ -212,11 +212,11 @@ object LineBreakPolicy {
 
                 // 普通折行：当前单元落到下行。显式候选若落在原子词内部则作废，
                 // 词内断点不记入 breaks；词边界与 CJK 边界天然可断。
+                // 当前单元留在当前下标，下一轮空行首格承接，不得越过下标把单元丢掉。
                 if (admitsCandidate(current, candidateSet)) {
                     breaks += current.start
                 }
                 flushLine()
-                index += 1
                 continue
             }
 

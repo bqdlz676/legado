@@ -64,7 +64,7 @@ class AnnotationThreadTest {
         val threaded = AnnotationThread.build(annotation(), replies, merge = false) as Threaded
         assertEquals(listOf("r1"), threaded.roots)
         assertEquals(3, threaded.nodes.size)
-        assertEquals("r2", threaded.nodes[1].parentId)
+        assertEquals("r1", threaded.nodes[1].parentId)
         assertEquals("r3", threaded.nodes[2].parentId)
     }
 

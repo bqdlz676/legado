@@ -364,16 +364,17 @@ object BodyIndexPlanner {
         return out
     }
 
-    /** 单字规整：返回 `null` 表示剔除；全角归半角后再做小写折叠。 */
+    /** 单字规整：返回 `null` 表示剔除；全角归半角后再做标点 / 空白复检与小写折叠。 */
     private fun normalize(raw: Char): Char? {
         val code = raw.code
         if (code == FULLWIDTH_SPACE) return null
+        var ch = raw
         if (code in FULLWIDTH_FIRST..FULLWIDTH_LAST) {
-            return (code - FULLWIDTH_OFFSET).toChar().lowercaseChar()
+            ch = (code - FULLWIDTH_OFFSET).toChar()
         }
-        if (raw.isWhitespace()) return null
-        if (isPunctuation(raw)) return null
-        return raw.lowercaseChar()
+        if (ch.isWhitespace()) return null
+        if (isPunctuation(ch)) return null
+        return ch.lowercaseChar()
     }
 
     /** 六类标点字符判据；符号、表情、生僻字不在剔除面内。 */

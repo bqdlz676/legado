@@ -183,12 +183,13 @@ interface AnomalyWitnessJudgeContract {
             val hard = evidences.filter { it.criterionKey !in SOFT_CRITERIA }
             val missed = hard.filter { it.state == CriterionState.MISSED }
             if (missed.isNotEmpty()) {
-                val nearest = missed.minByOrNull { it.gapDeg ?: Double.NEGATIVE_INFINITY }!!
+                val nearest = missed.minByOrNull { it.gapDeg ?: Double.POSITIVE_INFINITY }!!
                 return WitnessResult.Refuted(kind, nearest, evidences)
             }
             val strength = when {
                 hard.any { it.state == CriterionState.MARGINAL } -> Strength.MARGINAL
-                hard.all { it.state == CriterionState.MET && it.withinMarked != false } -> Strength.MARKED
+                hard.all { it.state == CriterionState.MET } &&
+                    hard.any { it.withinMarked == true } -> Strength.MARKED
                 else -> Strength.COMMON
             }
             return WitnessResult.Established(kind, strength, evidences)
@@ -367,11 +368,12 @@ interface AnomalyWitnessJudgeContract {
             } ?: false
             val observed = if (finiteCoord) PRESENCE_THRESHOLD else null
             val state = if (body == null || !finiteCoord) CriterionState.MISSING else CriterionState.MET
+            val detailKey = if (body != null && body.errorDeg <= 0.0) DETAIL_ERROR_NONPOSITIVE else ""
             return listOf(
                 CriterionEvidence(
                     criterionKey, "anomaly.criterion.$criterionKey", observed, PRESENCE_THRESHOLD,
                     (body?.errorDeg ?: 0.0).coerceAtLeast(0.0),
-                    if (observed == null) null else PRESENCE_THRESHOLD - observed, state, "",
+                    if (observed == null) null else PRESENCE_THRESHOLD - observed, state, detailKey,
                 ),
             )
         }
@@ -433,8 +435,10 @@ interface AnomalyWitnessJudgeContract {
                 margin >= -tolerance -> CriterionState.MARGINAL
                 else -> CriterionState.MISSED
             }
+            // 区间归属类判据落区间外时，不产出与角距 / 留逆可比的标量差值，避免裁剪最近未满足判据。
+            val gapDeg: Double? = if (rangeLow != null && !inBand) null else margin
             val detail = if (tolerance <= 0.0) DETAIL_ERROR_NONPOSITIVE else ""
-            return CriterionEvidence(key, labelKey, observed, threshold, tolerance, margin, state, detail, withinMarked)
+            return CriterionEvidence(key, labelKey, observed, threshold, tolerance, gapDeg, state, detail, withinMarked)
         }
 
         /** 收集硬判据缺字段清单；软判据缺不计入数据不足。 */

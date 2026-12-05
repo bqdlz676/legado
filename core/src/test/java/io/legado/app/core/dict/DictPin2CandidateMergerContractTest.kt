@@ -83,6 +83,7 @@ class DictPin2CandidateMergerContractTest {
                 listOf(
                     cand("春秋", "src-low", 5),
                     cand("春秋", "src-high", 1),
+                    cand("晋", "src-car", 1),
                 ),
             ),
         )
@@ -106,10 +107,11 @@ class DictPin2CandidateMergerContractTest {
                 listOf(
                     cand("１２３", "src-a", 1),
                     cand("123", "src-b", 2),
+                    cand("晋", "src-car", 1),
                 ),
             ),
         )
-        assertEquals(1, result.candidateCount)
+        assertEquals(2, result.candidateCount)
         assertEquals("123", result.candidates.first().normalizedKey)
     }
 
@@ -122,10 +124,11 @@ class DictPin2CandidateMergerContractTest {
                 listOf(
                     cand("春  秋", "src-a", 1),
                     cand("春 秋", "src-b", 2),
+                    cand("晋", "src-car", 1),
                 ),
             ),
         )
-        assertEquals(1, result.candidateCount)
+        assertEquals(2, result.candidateCount)
         assertEquals("春 秋", result.candidates.first().normalizedKey)
     }
 

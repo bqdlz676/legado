@@ -187,9 +187,10 @@ class ScriptVariantMapperTest {
 
     @Test
     fun mixedSimplifiedTraditional_handled() {
+        // 龙本就是目标侧简体，按二次幂等口径原样计入 Converted；未收录字仅指字表外字符。
         val result = mapper.map("書龙", ScriptVariantMapper.Direction.TRADITIONAL_TO_SIMPLIFIED)
-        assertEquals("PartialUnmapped", stateName(result))
-        assertEquals("书龙", asPartial(result).text)
+        assertEquals("Converted", stateName(result))
+        assertEquals("书龙", asConverted(result).text)
     }
 
     @Test

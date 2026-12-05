@@ -46,7 +46,7 @@ class PunctWidthNormalizerTest {
         // 红点：半角对照表漏逗号或叹号，对应全角字符原样残留，本用例红。
         val result = asNormalized(normalizer.normalize("Hello，world！"))
         assertEquals("Normalized", stateName(result))
-        assertEquals("Hello, world!", result.text)
+        assertEquals("Hello,world!", result.text)
         assertEquals(2, result.replacementCount)
         assertEquals(2, result.rules.size)
     }

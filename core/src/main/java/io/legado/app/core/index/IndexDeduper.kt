@@ -90,7 +90,7 @@ object IndexDeduper {
             return if (existing.sources.contains(normSource)) {
                 IndexDedupState.DedupVerdict.MergedInto(
                     existingKey = existing.key,
-                    merged = mergeEntry(existing, term.head.trim(), normAliases, normSource, term.weight),
+                    merged = mergeEntry(existing, normHead, term.head.trim(), normAliases, normSource, term.weight),
                 )
             } else {
                 IndexDedupState.DedupVerdict.Conflict(
@@ -108,7 +108,7 @@ object IndexDeduper {
         if (family != null) {
             return IndexDedupState.DedupVerdict.MergedInto(
                 existingKey = family.key,
-                merged = mergeEntry(family, term.head.trim(), normAliases, normSource, term.weight),
+                merged = mergeEntry(family, normHead, term.head.trim(), normAliases, normSource, term.weight),
             )
         }
 
@@ -190,14 +190,19 @@ object IndexDeduper {
      */
     private fun mergeEntry(
         existing: IndexDedupState.RegistryEntry,
+        incomingHeadKey: String,
         incomingHead: String,
         incomingAliases: Set<String>,
         incomingSource: String,
         incomingWeight: Int,
-    ): IndexDedupState.RegistryEntry = existing.copy(
-        aliases = existing.aliases + incomingAliases,
-        sources = existing.sources + incomingSource,
-        weight = existing.weight + incomingWeight,
-        head = existing.head.ifEmpty { incomingHead },
-    )
+    ): IndexDedupState.RegistryEntry {
+        // 候选正条名同时并入同族别名表；与既有主名相同的情形属同主名合并，不挂自别名。
+        val headAsAlias = if (incomingHeadKey != existing.key) setOf(incomingHeadKey) else emptySet()
+        return existing.copy(
+            aliases = existing.aliases + incomingAliases + headAsAlias,
+            sources = existing.sources + incomingSource,
+            weight = existing.weight + incomingWeight,
+            head = existing.head.ifEmpty { incomingHead },
+        )
+    }
 }

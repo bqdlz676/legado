@@ -245,12 +245,13 @@ object ReadingProgressArbiter {
         val terminal = current == lastIndex &&
             (position.atChapterEnd || position.offset >= currentUnit)
 
-        val chapterFraction = fractionOf(currentUnit, position.offset)
+        val chapterFraction = if (terminal) 1.0 else fractionOf(currentUnit, position.offset)
         val readUnits = readUnits(chapters, current, chapterFraction, caliber)
         val totalUnits = chapters.sumOf { unitOf(it, caliber) }
         val remainingUnits = (totalUnits - readUnits).coerceAtLeast(0)
 
         val bookRaw = ratioOf(readUnits, totalUnits, terminal)
+        // 章内满格不受全书收尾闸限制：章末即章内 100%；99.99 上界只压全书进度。
         val chapterRaw = if (currentUnit <= 0) 1.0 else chapterFraction
         val volumeRaw = volumeRatio(chapters, structure, position, current, chapterFraction, caliber)
 
@@ -260,7 +261,7 @@ object ReadingProgressArbiter {
         return ArbiterOutcome.Ready(
             caliber = caliber,
             bookPercent = roundPercent(bookRaw, terminal),
-            chapterPercent = roundPercent(chapterRaw, terminal || currentUnit <= 0),
+            chapterPercent = roundPercent(chapterRaw, true),
             volumePercent = roundPercent(volumeRaw, terminal),
             readUnits = readUnits,
             totalUnits = totalUnits,

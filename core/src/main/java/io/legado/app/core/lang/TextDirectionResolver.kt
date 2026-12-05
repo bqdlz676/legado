@@ -142,10 +142,13 @@ object TextDirectionResolver {
         }
     }
 
-    /** RTL 块：希伯来字母、阿拉伯字母及补充、阿拉伯展示字形 A / B。 */
+    /** RTL 块：希伯来字母、阿拉伯字母（主块按字母子区间，排除标点 / 数字 / 附加符号）及补充、阿拉伯展示字形 A / B。 */
     private fun isRtlCode(code: Int): Boolean = when {
         code in 0x0590..0x05FF -> true   // Hebrew
-        code in 0x0600..0x06FF -> true   // Arabic
+        code in 0x0620..0x063F -> true   // Arabic letters
+        code in 0x0641..0x064A -> true   // Arabic letters
+        code in 0x0671..0x06D3 -> true   // Arabic extended letters
+        code in 0x06FA..0x06FF -> true   // Arabic extended letters
         code in 0x0750..0x077F -> true   // Arabic Supplement
         code in 0xFB50..0xFDFF -> true   // Arabic Presentation Forms-A
         code in 0xFE70..0xFEFF -> true   // Arabic Presentation Forms-B

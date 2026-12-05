@@ -197,8 +197,10 @@ def check_catalog(base: Path, check_row_range: bool = True) -> tuple[list[str], 
     con_codes = {a["code"] for a in asterisms}
     dangling_line = [l["fromStarId"] for l in lines
                      if l["fromStarId"] not in star_ids or l["toStarId"] not in star_ids]
+    # asterism_members.csv 真实表头列为 asterismId（成员所属星官代号），
+    # 对应 asterisms.csv 的 code；starId 对应 stars.csv 的 id。
     dangling_member = [m["starId"] for m in members
-                       if m["starId"] not in star_ids or m["asterismCode"] not in con_codes]
+                       if m["starId"] not in star_ids or m["asterismId"] not in con_codes]
     dangling_field = [f["asterismCode"] for f in fields if f["asterismCode"] not in con_codes]
     dangling_name = [n["starId"] for n in names if n["starId"] not in star_ids]
     if dangling_line:

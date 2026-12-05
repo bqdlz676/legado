@@ -94,8 +94,8 @@ object FontFallbackResolver {
         chain.forEachIndexed { index, face ->
             if (face.fontId.isBlank()) return "链第 ${index + 1} 条字体标识为空白；须上层回传有效字体标识"
         }
-        val anyValidInterval = chain.any { face -> face.intervals.any { it.start <= it.end } }
-        if (!anyValidInterval) return "覆盖表缺失：链上 ${chain.size} 个字体覆盖区间全空或全倒置；须上层注入真实覆盖表"
+        val anyValidInterval = chain.any { face -> face.intervals.isNotEmpty() }
+        if (!anyValidInterval) return "覆盖表缺失：链上 ${chain.size} 个字体覆盖区间全空；须上层注入真实覆盖表"
         return null
     }
 

@@ -295,7 +295,7 @@ object DuplicateBookMergeArbiter {
                 .thenByDescending { it.wordCount }
                 .thenBy { it.id }
         }
-        return books.maxWith(comparator)
+        return books.sortedWith(comparator).first()
     }
 
     /** 组装合并计划：归并字段、字段冲突、放弃建议与回滚快照；不触碰存储。 */

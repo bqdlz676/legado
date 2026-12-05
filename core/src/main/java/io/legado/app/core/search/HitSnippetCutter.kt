@@ -210,8 +210,8 @@ object HitSnippetCutter {
         winStart = winStart.coerceIn(paraStart, paraEnd)
         winEnd = winEnd.coerceIn(winStart, paraEnd)
 
-        // 窗宽硬切：保留命中块，两侧按余量收窄；收窄即留截断痕。
-        var truncated = false
+        // 窗宽硬切：段长超过窗宽即记截断；保留命中块，两侧按余量收窄；收窄即留截断痕。
+        var truncated = paraEnd - paraStart > windowChars
         if (winEnd - winStart > windowChars) {
             truncated = true
             val avail = (windowChars - hitLen).coerceAtLeast(0)

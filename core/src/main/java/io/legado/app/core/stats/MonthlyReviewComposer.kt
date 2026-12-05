@@ -270,7 +270,11 @@ object MonthlyReviewComposer {
             else -> ReviewVerdict.PartialMissing(missing)
         }
 
-        if (eligible.isEmpty()) {
+        // 整卡降级为引导段：仅「全部缺失」或「全量上报但全部低于门槛（Normal 且无达门槛段）」；
+        // 部分缺失态仍保留八个隐藏兜底段，供渲染层按档隐藏数值，不得整卡收成单段。
+        val collapseToOnboarding = verdict is ReviewVerdict.AllMissing ||
+            (verdict is ReviewVerdict.Normal && eligible.isEmpty())
+        if (collapseToOnboarding) {
             val onboardingSection = ReviewSection(
                 dimension = ReviewDimension.MINUTES,
                 sectionKey = "review.section.onboarding",

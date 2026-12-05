@@ -142,7 +142,7 @@ class MapLabelLayoutTest {
     /** 省略名变换：首字 + 省略号 + 末字；长度 ≤1 保持原样，不硬插省略号。 */
     @Test
     fun ellipsisNameKeepsFirstAndLast() {
-        assertEquals("长…安", MapLabelLayout.ellipsizeName("长安城"))
+        assertEquals("长…城", MapLabelLayout.ellipsizeName("长安城"))
         assertEquals("洛…阳", MapLabelLayout.ellipsizeName("洛阳"))
         assertEquals("峨", MapLabelLayout.ellipsizeName("峨"))
         assertEquals(LabelPresentation.ELLIPSIS_NAME, LabelPresentation.ELLIPSIS_NAME)

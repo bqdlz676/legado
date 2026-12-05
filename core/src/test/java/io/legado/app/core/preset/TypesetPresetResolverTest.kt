@@ -37,7 +37,7 @@ class TypesetPresetResolverTest {
     @Test
     fun defaultLayerOnly_sourceIsDefault() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0, fontFamily = "Noto Serif SC"),
+            defaultLayer = TypesetLayer(fontSize = 18.0, fontFamily = "Noto Serif SC", background = Background.PAPER),
             deviceTierId = null,
             deviceLayer = null,
             userLayer = emptyLayer(),
@@ -57,7 +57,7 @@ class TypesetPresetResolverTest {
     @Test
     fun deviceLayerOverridesDefault() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0),
+            defaultLayer = TypesetLayer(fontSize = 18.0, background = Background.PAPER),
             deviceTierId = "MID",
             deviceLayer = TypesetLayer(fontSize = 16.0),
             userLayer = emptyLayer(),
@@ -76,7 +76,7 @@ class TypesetPresetResolverTest {
     @Test
     fun userLayerOverridesDevice() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0),
+            defaultLayer = TypesetLayer(fontSize = 18.0, background = Background.PAPER),
             deviceTierId = "HIGH",
             deviceLayer = TypesetLayer(fontSize = 16.0),
             userLayer = TypesetLayer(fontSize = 20.0),
@@ -95,7 +95,7 @@ class TypesetPresetResolverTest {
     @Test
     fun bookLayerOverridesUser() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0),
+            defaultLayer = TypesetLayer(fontSize = 18.0, background = Background.PAPER),
             deviceTierId = "LOW",
             deviceLayer = TypesetLayer(fontSize = 16.0),
             userLayer = TypesetLayer(fontSize = 20.0),
@@ -134,7 +134,7 @@ class TypesetPresetResolverTest {
     @Test
     fun overriddenCountCountsLowerNonNull() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0),
+            defaultLayer = TypesetLayer(fontSize = 18.0, background = Background.PAPER),
             deviceTierId = "MID",
             deviceLayer = TypesetLayer(fontSize = 17.0),
             userLayer = TypesetLayer(fontSize = 19.0),
@@ -153,7 +153,7 @@ class TypesetPresetResolverTest {
     @Test
     fun lineHeightBelowFontSize_clampedToFloor() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0, lineHeight = 10.0),
+            defaultLayer = TypesetLayer(fontSize = 18.0, lineHeight = 10.0, background = Background.PAPER),
             deviceTierId = null,
             deviceLayer = null,
             userLayer = emptyLayer(),
@@ -173,7 +173,7 @@ class TypesetPresetResolverTest {
     @Test
     fun paragraphSpacingNegative_clampedToZero() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0, paragraphSpacing = -4.0),
+            defaultLayer = TypesetLayer(fontSize = 18.0, paragraphSpacing = -4.0, background = Background.PAPER),
             deviceTierId = null,
             deviceLayer = null,
             userLayer = emptyLayer(),
@@ -192,7 +192,7 @@ class TypesetPresetResolverTest {
     @Test
     fun sideMarginsExceedRatio_clampedProportionally() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0, marginLeft = 150.0, marginRight = 150.0),
+            defaultLayer = TypesetLayer(fontSize = 18.0, marginLeft = 150.0, marginRight = 150.0, background = Background.PAPER),
             deviceTierId = null,
             deviceLayer = null,
             userLayer = emptyLayer(),
@@ -215,7 +215,7 @@ class TypesetPresetResolverTest {
     @Test
     fun negativeMargin_clampedToZero() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0, marginLeft = -12.0, marginRight = 20.0),
+            defaultLayer = TypesetLayer(fontSize = 18.0, marginLeft = -12.0, marginRight = 20.0, background = Background.PAPER),
             deviceTierId = null,
             deviceLayer = null,
             userLayer = emptyLayer(),
@@ -324,7 +324,7 @@ class TypesetPresetResolverTest {
     @Test
     fun bookOverrideWinsOverAllLayers() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 14.0),
+            defaultLayer = TypesetLayer(fontSize = 14.0, background = Background.PAPER),
             deviceTierId = "HIGH",
             deviceLayer = TypesetLayer(fontSize = 16.0),
             userLayer = TypesetLayer(fontSize = 19.0),
@@ -366,7 +366,7 @@ class TypesetPresetResolverTest {
     @Test
     fun fontFamilyPassedThrough() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0, fontFamily = "Noto Serif SC"),
+            defaultLayer = TypesetLayer(fontSize = 18.0, fontFamily = "Noto Serif SC", background = Background.PAPER),
             deviceTierId = null,
             deviceLayer = null,
             userLayer = TypesetLayer(fontFamily = "Source Han Serif"),
@@ -385,7 +385,7 @@ class TypesetPresetResolverTest {
     @Test
     fun deviceTierIdIsCaseInsensitive() {
         val decision = TypesetPresetResolver.resolve(
-            defaultLayer = TypesetLayer(fontSize = 18.0),
+            defaultLayer = TypesetLayer(fontSize = 18.0, background = Background.PAPER),
             deviceTierId = " mid ",
             deviceLayer = TypesetLayer(fontSize = 17.0),
             userLayer = emptyLayer(),

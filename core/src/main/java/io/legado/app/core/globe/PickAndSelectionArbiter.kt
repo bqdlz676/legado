@@ -417,7 +417,7 @@ object PickAndSelectionArbiter {
             .sortedWith(
                 compareBy(
                     { it.value.second },
-                    { -it.value.first.depth },
+                    { it.value.first.depth },
                     { -it.value.first.layer.zOrder },
                     { kindRank(it.value.first.kind) },
                     { it.index },
@@ -552,10 +552,13 @@ object PickAndSelectionArbiter {
                 subordinates = subordinates,
             )
         }
-        // 无命中：旧选中不在本帧候选清单内（LOD 切换重建）→ 跨档保留；否则按空白面清空。
+        // 无命中：旧选中不在本帧候选清单内；本帧仍有同层候选时同层槽位在场，空白面清空旧选中；
+        // 本帧候选都不在旧选中层（跨层重建 / 旧层被剔出）→ 跨档保留。
         val old = input.currentSelection ?: return null
         val stillListed = input.candidates.any { it.id == old.primaryId }
-        return if (stillListed) null else old
+        if (stillListed) return null
+        val sameLayerPresent = input.candidates.any { it.layer == old.primaryLayer }
+        return if (sameLayerPresent) null else old
     }
 
     private fun resolveTransition(

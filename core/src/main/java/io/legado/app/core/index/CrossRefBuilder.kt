@@ -134,7 +134,8 @@ object CrossRefBuilder {
         }
 
         // 环引用检测：解析边有向图三色 DFS；环上边保留，不剔除。
-        val cycles = findCycles(resolvedGraph(sortedResolved))
+        val displayByKey = buildDisplayMap(known, sortedResolved)
+        val cycles = findCycles(resolvedGraph(sortedResolved), displayByKey)
         cycles.forEach { events += CrossRefEvent.CycleFound(it) }
 
         val orphanCount = countOrphans(known.keys.toList(), sortedResolved, sortedDangling)
@@ -197,12 +198,30 @@ object CrossRefBuilder {
         return graph.mapValues { (_, targets) -> targets.distinct() }
     }
 
+    /** 归一键 → 展示名回查表：已知条目原文 + 解析边源 / 目标原文同键首登形，查不到回落归一键。 */
+    private fun buildDisplayMap(
+        known: Map<String, String>,
+        edges: List<CrossRef>,
+    ): Map<String, String> {
+        val display = LinkedHashMap<String, String>()
+        known.forEach { (key, value) -> display.putIfAbsent(key, value) }
+        edges.forEach { edge ->
+            display.putIfAbsent(normalize(edge.source), edge.source.trim().ifEmpty { normalize(edge.source) })
+            display.putIfAbsent(normalize(edge.target), edge.target.trim().ifEmpty { normalize(edge.target) })
+        }
+        return display
+    }
+
     /**
      * 环引用检测：三色标记 DFS（0 未访 / 1 在栈 / 2 已访），回边落到当前栈即成环；
-     * 自引（A→A）落 [A, A]。环路径按节点旋转归一去重，保证同环不因起点不同重复登记。
+     * 自引（A→A）落 [A, A]。环路径按节点旋转归一去重，保证同环不因起点不同重复登记；
+     * 对外路径回填展示名，与边 / 回链条目口径一致。
      * 无环返回空表。
      */
-    private fun findCycles(graph: Map<String, List<String>>): List<List<String>> {
+    private fun findCycles(
+        graph: Map<String, List<String>>,
+        displayByKey: Map<String, String>,
+    ): List<List<String>> {
         val color = mutableMapOf<String, Int>()
         val stack = mutableListOf<String>()
         val cycles = mutableListOf<List<String>>()
@@ -223,7 +242,9 @@ object CrossRefBuilder {
                     1 -> {
                         val idx = stack.indexOf(next)
                         val path = stack.subList(idx, stack.size) + next
-                        if (seen.add(canonicalKey(path))) cycles += path
+                        if (seen.add(canonicalKey(path))) {
+                            cycles += path.map { displayByKey[it] ?: it }
+                        }
                     }
                 }
             }

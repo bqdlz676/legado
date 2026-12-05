@@ -156,7 +156,7 @@ object TocDriftRepairer {
         return PUNCT_REPLACE.replace(firstLine.trim().take(FIRST_LINE_PREFIX_LEN), "")
     }
 
-    private val CHAPTER_PREFIX = Regex("""^\s*第?\s*[0-9０-９零一二三四五六七八九十百千两]+\s*[章节卷回集册部]?\s*""")
+    private val CHAPTER_PREFIX = Regex("""^\s*第?\s*[0-9０-９零一二三四五六七八九十百千两]+\s*[章节卷回集册部]\s*""")
     private val PUNCT_REPLACE = Regex("""[\s，。！？、：；“”‘’《》〈〉「」『』·…—\-_（）()\[\]【】]+""")
 
     /** 双向打分对齐：章名相似度权重 0.7、位次邻近度 0.3；按条目顺序贪心锁定可用正文段。恒等同位次命中走快路。 */
@@ -181,7 +181,9 @@ object TocDriftRepairer {
                 val score = titleScore * 0.7 + positionScore * 0.3
                 if (score > bestScore) { bestScore = score; bestJ = j; bestTitle = titleScore }
             }
-            if (bestJ >= 0) { best[i] = Match(bestJ, bestScore, bestTitle); taken += bestJ }
+            if (bestJ >= 0 && bestTitle >= TITLE_MATCH_MIN) {
+                best[i] = Match(bestJ, bestScore, bestTitle); taken += bestJ
+            }
         }
         return best.toList()
     }

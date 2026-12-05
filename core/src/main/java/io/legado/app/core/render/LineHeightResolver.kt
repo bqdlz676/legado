@@ -153,8 +153,9 @@ object LineHeightResolver {
         }
 
         // 行高上限闸：单行高 = 生效字号 × 生效倍数；超上限时反推倍数 = 上限 / 生效字号，
-        // 压到行高压线，不抬字号、不静默放行超高行高。
-        var lineHeight = effectiveFont * effectiveRatio
+        // 压到行高压线，不抬字号、不静默放行超高行高。乘法按 Double 计算并三位小数取整，
+        // 规避 Float32 残差（如 18×1.8=32.3999977）越过 1e-6 容差被误判。
+        var lineHeight = roundHeight(effectiveFont.toDouble() * effectiveRatio.toDouble())
         if (lineHeight > config.maxLineHeight + config.epsilon) {
             val originalHeight = lineHeight
             effectiveRatio = config.maxLineHeight / effectiveFont
@@ -199,6 +200,10 @@ object LineHeightResolver {
         events += LineHeightEvent.DecisionRecorded(state)
         return ResolveOutcome(state, events)
     }
+
+    /** 行高按 Double 乘积三位小数取整回 Float，压住 Float32 乘法残差。 */
+    private fun roundHeight(value: Double): Float =
+        (kotlin.math.round(value * 1000.0) / 1000.0).toFloat()
 
     /**
      * 汇总夹取成因短句：逐维度带回原值与边界值，供排障与接线层读；不在此做任何夹取计算。

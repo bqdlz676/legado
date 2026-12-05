@@ -100,7 +100,8 @@ object ColumnFlowBalance {
                 reason = "平衡容差为 $toleranceCells 格（负），规格非法；容差只允许非负",
             )
         }
-        if (toleranceCells > totalHeight) {
+        // 总块高为 0（全零高块）时残差恒为 0，容差越界闸空转，不把合法零高内容驳回。
+        if (totalHeight > 0 && toleranceCells > totalHeight) {
             return ColumnFlowResult.Unbalanced(
                 columns = emptyList(),
                 residual = 0,

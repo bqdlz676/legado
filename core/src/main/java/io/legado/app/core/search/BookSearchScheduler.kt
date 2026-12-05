@@ -178,9 +178,15 @@ object BookSearchScheduler {
         val sequence = buildSequence(cursor, origin, total)
         val turnSlots = effective * request.batchesPerTurn
         val consumed = minOf(sequence.size, turnSlots)
-        val batches = splitBatches(sequence, effective, origin).take(request.batchesPerTurn)
+        // 先取本轮前缀再切块：跨书尾边界拆出的正向 / 回绕批次属同一片前缀，
+        // 不能在切块后再按批次数截断，否则同片回绕批被砍掉。
+        val batches = splitBatches(sequence.take(consumed), effective, origin)
         val nextWrapped = wrapped || batches.any { it.priority == BatchPriority.WRAP }
-        val nextCursor = if (consumed >= sequence.size) origin else sequence[consumed]
+        val nextCursor = when {
+            oldCursorInvalidated -> origin
+            consumed >= sequence.size -> origin
+            else -> sequence[consumed]
+        }
         val remainingAfter = maxOf(0, sequence.size - consumed)
         val remainingBatches = ceilBatches(remainingAfter, effective)
         val thresholdMet = hits >= request.firstScreenThreshold

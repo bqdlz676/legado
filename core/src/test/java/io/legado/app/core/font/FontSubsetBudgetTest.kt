@@ -85,9 +85,9 @@ class FontSubsetBudgetTest {
         // 红点：溢出口径改成严格小于（等于也拒），或溢出后仍继续装入后续小字符，
         // 本用例的淘汰集与占用字节都会对不上。
         val result = planOf(
-            entry("甲", 1, bytes = 4),
-            entry("乙", 2, bytes = 5),
-            entry("丙", 3, bytes = 4),
+            entry("甲", 4, bytes = 4),
+            entry("乙", 3, bytes = 5),
+            entry("丙", 2, bytes = 4),
             budget = 8,
         )
         val selected = result as FontBudgetResult.Selected
@@ -224,10 +224,10 @@ class FontSubsetBudgetTest {
     fun `淘汰集按输入原序排列`() {
         // 红点：淘汰集沿用装入优先级序或哈希序，原序断言对不上；本用例同时锁住不漏字。
         val result = planOf(
-            entry("甲", 1, bytes = 4),
-            entry("乙", 2, bytes = 5),
-            entry("丙", 3, bytes = 4),
-            entry("丁", 4, bytes = 4),
+            entry("甲", 4, bytes = 4),
+            entry("乙", 3, bytes = 5),
+            entry("丙", 2, bytes = 4),
+            entry("丁", 1, bytes = 4),
             budget = 8,
         )
         val selected = result as FontBudgetResult.Selected

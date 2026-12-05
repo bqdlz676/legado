@@ -102,7 +102,8 @@ object CharsetDetector {
         if (1f - asciiRatio >= LOW_ASCII_RATIO) signals += EvidenceCode.LOW_ASCII
 
         // 二进制：控制字符占比压倒一切区间命中，直接拒收；仍留一条带依据的候选供回源核对。
-        if (controlRatio >= HIGH_CONTROL_RATIO && gbkPairs == 0 && gb18030Four == 0) {
+        // UTF-16 零位模式样本里的 0x00 是码元签名，不计入二进制污染，命中零位模式时不走本闸。
+        if (controlRatio >= HIGH_CONTROL_RATIO && gbkPairs == 0 && gb18030Four == 0 && zeroPattern == null) {
             return CharsetVerdict.BinaryContent(
                 VerdictFields(
                     candidates = listOf(

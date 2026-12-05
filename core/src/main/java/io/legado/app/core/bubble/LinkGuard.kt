@@ -87,7 +87,7 @@ object LinkGuard {
         } else {
             null
         }
-        if (host == null) {
+        if ((normalizedScheme == "http" || normalizedScheme == "https") && host == null) {
             return LinkGuardState.Rejected(
                 reason = LinkRejectReason.HOST_MISSING,
                 message = "$normalizedScheme 链接缺主机段（如 https:///path 或 https://），不予放行",

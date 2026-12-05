@@ -203,12 +203,12 @@ object ProgressMergePolicy {
             )
         }
 
-        val winner = records.maxWith(winnerComparator)
+        val winner = records.sortedWith(winnerComparator).first()
         val sameMomentCount = records.count { it.updatedAt == winner.updatedAt }
         val sameMoment = sameMomentCount > 1
         val conflict = if (sameMoment) ConflictKind.SameMomentTiebreak else ConflictKind.LaterWins
 
-        val strongestLoser = records.filter { it !== winner }.maxWith(winnerComparator)
+        val strongestLoser = records.filter { it !== winner }.sortedWith(winnerComparator).first()
         val (normalizedWinner, offsetNotes) = normalize(winner, chapterLengths)
         val notes = buildList {
             if (sameMoment) add(MergeNote.SameMomentConflict)
@@ -241,7 +241,7 @@ object ProgressMergePolicy {
 
     /** 双记录裁决：返回比较器下的胜者；比较结果确定，不依赖输入顺序。 */
     private fun chooseWinner(a: ProgressRecord, b: ProgressRecord): ProgressRecord =
-        maxOf(a, b, winnerComparator)
+        listOf(a, b).sortedWith(winnerComparator).first()
 
     /** 时钟回拨判定：一侧时间戳较早却章节更靠后，时序与章节次序相互矛盾。 */
     private fun isClockRollback(a: ProgressRecord, b: ProgressRecord): Boolean {

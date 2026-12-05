@@ -330,17 +330,19 @@ object CelestialCoordinateSolver {
     }
 
     /**
-     * 儒略日 → 公历年（Fliegel–Van Flandern 整数历法式，仅用于年份冲突比对；
-     * 不做月日精度断言，故不取整返回完整日期）。
+     * 儒略日 → 公历年（标准 JD 历法式，仅用于年份冲突比对；
+     * 不做月日精度断言，故只取年份返回）。
      */
     internal fun civilYear(jd: Double): Int {
-        var l = jd + 68569.0
-        val n = floor(4.0 * l / 146097.0)
-        l -= floor((146097.0 * n + 3.0) / 4.0)
-        val i = floor(4000.0 * (l - 1.0) / 1461001.0)
-        l -= floor(1461.0 * i / 4.0) + 31.0
-        val k = floor(80.0 * l / 2447.0)
-        val y = 100.0 * (n - 49.0) + i + floor(k / 11.0)
-        return floor(y).toInt()
+        val z = floor(jd + 0.5)
+        val a = floor((z - 1867216.25) / 36524.25)
+        val b = z + 1.0 + a - floor(a / 4.0)
+        val c = b + 1524.0
+        val d = floor((c - 122.1) / 365.25)
+        val e = floor(365.25 * d)
+        val g = floor((c - e) / 30.6001)
+        val month = if (g > 13.0) g - 13.0 else g + 1.0
+        val year = if (month > 2.0) d - 4716.0 else d - 4715.0
+        return floor(year).toInt()
     }
 }

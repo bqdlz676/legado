@@ -252,6 +252,12 @@ object CoverThumbPlanner {
             )
         }
 
+        if (displayShortEdge < 0) {
+            return ThumbPlan.InvalidTarget(
+                displayShortEdge = displayShortEdge,
+                reason = "目标展示短边 ≤ 0：${displayShortEdge}",
+            )
+        }
         val targetShortEdge = if (displayShortEdge > 0) displayShortEdge else slot.baseShortEdge
         if (targetShortEdge <= 0) {
             return ThumbPlan.InvalidTarget(

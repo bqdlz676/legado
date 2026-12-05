@@ -398,7 +398,8 @@ object ArchiveImportSelector {
         if (segments.any { it == ".." }) {
             reasons.add(UnsafeReason.DotDotSegment)
         }
-        if (segments.size > MAX_SAFE_DEPTH) {
+        // 目录深度按目录段计（末段为文件名，不计入层级）。
+        if (segments.size - 1 > MAX_SAFE_DEPTH) {
             reasons.add(UnsafeReason.TooDeep)
         }
         if (isBomb(entry)) {

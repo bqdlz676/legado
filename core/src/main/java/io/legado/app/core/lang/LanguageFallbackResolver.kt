@@ -106,14 +106,16 @@ object LanguageFallbackResolver {
             )
         }
 
-        for (ancestor in chain.drop(1)) {
+        for (k in 1 until chain.size) {
+            val ancestor = chain[k]
             val ancestorTag = knownByCanonical[ancestor] ?: continue
             events.add(FallbackEvent.MatchedParent(ancestor))
             return LanguageFallbackState.FallbackToParent(
                 requested = tag,
                 parentTag = ancestorTag,
                 parentCanonical = ancestor,
-                fallbackChain = chain,
+                // 回退链截到命中祖先为止：本帧命中的祖先及其之上的更细层级纳入链，未下探的更粗层级不列出。
+                fallbackChain = chain.subList(0, k + 1),
                 events = events.toList(),
             )
         }

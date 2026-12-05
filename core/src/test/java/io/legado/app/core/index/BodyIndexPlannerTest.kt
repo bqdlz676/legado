@@ -171,18 +171,22 @@ class BodyIndexPlannerTest {
 
     @Test
     fun `增量修改章旧片失效 新片重建 其余旧片存活`() {
-        val snap = snapshot("ch0-s0" to 0, "ch1-s0" to 1, covered = setOf(0, 1))
+        val snap = snapshot(
+            "ch0-s0" to 0, "ch1-s0" to 1, "ch2-s0" to 2, "ch3-s0" to 3,
+            covered = setOf(0, 1, 2, 3),
+        )
         val plan = planOfNormal(
             BodyIndexPlanner.plan(
-                listOf(chapter(0, "春秋公羊"), chapter(1, "史记")), 4096, snap,
+                listOf(chapter(0, "春秋公羊"), chapter(1, "史记"), chapter(2, "春秋"), chapter(3, "春秋")),
+                4096, snap,
                 changes(modified = setOf(0)),
             ),
         )
         assertEquals(1, plan.newShards.size)
         assertEquals(0, plan.newShards[0].chapter)
         assertEquals(setOf("ch0-s0"), plan.invalidatedShardIds)
-        assertEquals(setOf("ch1-s0"), plan.survivingShardIds)
-        assertEquals(2, plan.totalShardCount)
+        assertEquals(setOf("ch1-s0", "ch2-s0", "ch3-s0"), plan.survivingShardIds)
+        assertEquals(4, plan.totalShardCount)
     }
 
     @Test

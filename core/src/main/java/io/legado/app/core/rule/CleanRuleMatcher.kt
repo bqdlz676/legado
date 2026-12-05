@@ -226,7 +226,7 @@ object CleanRuleMatcher {
         rules: List<CleanRule>,
     ): CleanDecision {
         if (rules.isEmpty()) {
-            return CleanDecision.NoRules("规则集为空，无可执行的净化动作")
+            return CleanDecision.NoRules("规则集为空")
         }
         if (title.isEmpty() && body.isEmpty() && nextLink.isEmpty() && replaceText.isEmpty()) {
             return CleanDecision.EmptyInput("书名 / 正文 / 下一章链接 / 替换字串四段入参全为空，无可匹配文本")
@@ -234,10 +234,10 @@ object CleanRuleMatcher {
 
         // 校验遍：先把所有规则编译 / 引用 / 残缺校验做完，任一失败即整版拒绝，不在半应用状态上返回。
         val compiled = ArrayList<CompiledRule>(rules.size)
-        for ((index, rule) in rules.withIndex()) {
+        for (rule in rules) {
             when (val type = rule.type) {
                 is RuleType.RegexDelete -> {
-                    val outcome = tryCompile(index, type.pattern)
+                    val outcome = tryCompile(rule.order, type.pattern)
                     val pattern = when (outcome) {
                         is CompileOutcome.Fail -> return outcome.decision
                         is CompileOutcome.Ok -> outcome.pattern
@@ -245,7 +245,7 @@ object CleanRuleMatcher {
                     compiled.add(CompiledRule(rule, CompiledRegex(pattern, replacement = null)))
                 }
                 is RuleType.RegexReplace -> {
-                    val outcome = tryCompile(index, type.pattern)
+                    val outcome = tryCompile(rule.order, type.pattern)
                     val pattern = when (outcome) {
                         is CompileOutcome.Fail -> return outcome.decision
                         is CompileOutcome.Ok -> outcome.pattern
@@ -254,7 +254,7 @@ object CleanRuleMatcher {
                     val badRef = maxBackref(type.replacement)
                     if (badRef != null && badRef > groupCount) {
                         return CleanDecision.ReferenceOutOfRange(
-                            ruleIndex = index,
+                            ruleIndex = rule.order,
                             replacement = type.replacement,
                             groupCount = groupCount,
                             reason = "替换串引用组号 ${badRef} 超过正则捕获组数 $groupCount",
@@ -265,7 +265,7 @@ object CleanRuleMatcher {
                 is RuleType.LiteralReplace -> {
                     if (type.literal.isEmpty()) {
                         return CleanDecision.MalformedRule(
-                            ruleIndex = index,
+                            ruleIndex = rule.order,
                             reason = "字串替换的待匹配字面为空，空字面会造成空匹配死循环",
                         )
                     }
@@ -372,6 +372,25 @@ object CleanRuleMatcher {
         return max
     }
 
+    /**
+     * 解析替换串里的 `$n` / `${n}` 反向引用：取当前匹配对应捕获组文本，未参与匹配的组回落空串；
+     * 非引用字面量原样保留。组号合法性已在校验遍经 [maxBackref] 闸过。
+     */
+    private fun resolveRefs(replacement: String, matcher: Matcher): String {
+        val refMatcher = REF_PATTERN.matcher(replacement)
+        val sb = StringBuilder()
+        var cursor = 0
+        while (refMatcher.find()) {
+            sb.append(replacement, cursor, refMatcher.start())
+            val number = (refMatcher.group(1) ?: refMatcher.group(2))?.toIntOrNull()
+            val refValue = if (number != null) matcher.group(number).orEmpty() else refMatcher.group()
+            sb.append(refValue)
+            cursor = refMatcher.end()
+        }
+        sb.append(replacement, cursor, replacement.length)
+        return sb.toString()
+    }
+
     /** 正则型应用：删除命中片段，或按替换串改写；逐处留痕前 [TRACE_LIMIT] 处，超 [MAX_HITS] 截断。 */
     private fun applyRegex(
         ruleIndex: Int,
@@ -397,7 +416,10 @@ object CleanRuleMatcher {
             if (prepared.replacement == null) {
                 matcher.appendReplacement(buffer, "")
             } else {
-                matcher.appendReplacement(buffer, prepared.replacement)
+                // 反向引用在本件内手动解析（`$n` 与 `${n}` 同口径）；JDK appendReplacement
+                // 把花括号段当命名组，数字花括号引用会抛 IllegalArgumentException，故解析后
+                // 走 quoteReplacement 上交原文字面量，不再交回 JDK 二次解析引用。
+                matcher.appendReplacement(buffer, Matcher.quoteReplacement(resolveRefs(prepared.replacement, matcher)))
             }
         }
         matcher.appendTail(buffer)

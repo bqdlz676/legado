@@ -415,7 +415,7 @@ interface YuelingCardPlannerContract {
                 FontSizeTier.MEDIUM -> COLLAPSED_CAP_MEDIUM
                 FontSizeTier.LARGE -> COLLAPSED_CAP_LARGE
             }
-            val overflow = (rowCount - capacity).coerceAtLeast(0)
+            val overflow = if (expanded) 0 else (rowCount - capacity).coerceAtLeast(0)
             val visible = if (expanded) rowCount else capacity.coerceAtMost(rowCount)
             return FoldDecision(
                 expanded = expanded,

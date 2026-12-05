@@ -81,7 +81,7 @@ interface AnomalyLexiconContract {
         /** 近义推断：词目据传统天象术语推定，仓内无直证锚点。 */
         NEAR_INFER,
 
-        /** 不可判：锚点缺字段或天体 id 未知，证据不足。 */
+        /** 不可判：天体 id 未知，无法落星表比对；锚点缺字段不据此降级，改由 missingFields 逐条上报。 */
         UNJUDGEABLE,
     }
 
@@ -111,7 +111,7 @@ interface AnomalyLexiconContract {
      * @param bodies 涉及天体 id 列表；稳定键前缀 `body:`，未知天体占位见 [Contract.BODY_UNKNOWN]。
      * @param tier 演出档。
      * @param anchor 出处锚点四字段。
-     * @param confidence 置信档；锚点缺字段或天体未知时降为 [Confidence.UNJUDGEABLE]。
+     * @param confidence 置信档；天体未知降为 [Confidence.UNJUDGEABLE]，无直证锚点为 [Confidence.NEAR_INFER]；缺字段见 [missingFields]。
      * @param matchedHeadword 实际命中的词表词（最长匹配口径）。
      * @param matchLength 命中串码点长度（最长匹配判据）。
      * @param unknownBodies 未能解析到已知天体的占位 id 清单；无则空表。
@@ -228,7 +228,7 @@ interface AnomalyLexiconContract {
             ),
             LexiconEntry(
                 type = AnomalyType.COMET_BEIDOU,
-                headwords = listOf("彗孛入北斗", "彗星入北斗", "孛入北斗", "彗孛", "彗星", "孛星"),
+                headwords = listOf("彗孛入北斗", "彗星入北斗", "孛入北斗", "彗孛", "彗星", "孛星", "星孛"),
                 bodies = listOf(BODY_COMET, BODY_BEIDOU),
                 tier = ShowTier.HEAVY,
                 anchor = SourceAnchor(
@@ -390,7 +390,7 @@ interface AnomalyLexiconContract {
             val unknownBodies = entry.bodies.filter { it == BODY_UNKNOWN }
 
             val confidence = when {
-                missingFields.isNotEmpty() -> Confidence.UNJUDGEABLE
+                unknownBodies.isNotEmpty() -> Confidence.UNJUDGEABLE
                 !entry.anchor.sourceResolved -> Confidence.NEAR_INFER
                 else -> Confidence.DIRECT_TEXT
             }

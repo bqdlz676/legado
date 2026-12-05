@@ -185,7 +185,12 @@ object NumberUnitNormalizer {
     /** 中文数量词片段：连续个位 / 进位字吃到首个非数字字符，进位求和后挂尾随单位。 */
     private fun recognizeChinese(raw: String, start: Int): ScanOutcome {
         var end = start
-        while (end < raw.length && (raw[end] in CN_DIGIT || raw[end] in CN_MULTIPLIER)) end++
+        while (end < raw.length) {
+            val c = raw[end]
+            // 倍率字若构成单位别名首字（如「千米」之千），不吞进数字片段，交挂单位环节命中别名。
+            if (c in CN_MULTIPLIER && UNIT_ALIASES.any { raw.startsWith(it.suffix, end) }) break
+            if (c in CN_DIGIT || c in CN_MULTIPLIER) end++ else break
+        }
         val parsed = parseChinese(raw, start, end)
         return when (parsed) {
             is ChineseParse.Illegal -> ScanReject(
@@ -213,20 +218,22 @@ object NumberUnitNormalizer {
         var total = 0L
         var section = 0L
         var digit = 0L
-        var prevMultiplier = false
+        var prevMultiplierPlace: ChinesePlace? = null
 
         for (i in start until end) {
             val ch = raw[i]
             val digitValue = CN_DIGIT[ch]
             if (digitValue != null) {
                 digit = digitValue.toLong()
-                prevMultiplier = false
                 continue
             }
             val mult = CN_MULTIPLIER[ch]
                 ?: return ChineseParse.Illegal("非数字字符误入片段")
-            if (prevMultiplier) {
-                return ChineseParse.Illegal("倍率字相邻「${raw.substring(start, end)}」")
+            // 相邻倍率字仅允许档位向上进位（如「万→亿」）；同级或降级相邻判结构非法。
+            prevMultiplierPlace?.let { prev ->
+                if (mult.first.ordinal <= prev.ordinal) {
+                    return ChineseParse.Illegal("倍率字相邻「${raw.substring(start, end)}」")
+                }
             }
             val cur = if (digit > 0) digit else 1L
             when (mult.first) {
@@ -243,7 +250,7 @@ object NumberUnitNormalizer {
                 ChinesePlace.UNIT -> Unit
             }
             digit = 0
-            prevMultiplier = true
+            prevMultiplierPlace = mult.first
         }
 
         val value = total + section + digit
@@ -383,10 +390,15 @@ object NumberUnitNormalizer {
         return ScanHit(fragment)
     }
 
-    /** 尾随单位候选：数字后连续的汉字或 ASCII 字母串；符号类后缀由别名表直接匹配，不进候选。 */
+    /** 尾随单位候选：数字后连续的汉字或 ASCII 字母串；符号类后缀由别名表直接匹配，不进候选。
+     *  候选在可起数字片段的字符（中文 / 阿拉伯 / 罗马数字）前收束，避免吞掉下一处数字。 */
     private fun trailingUnitCandidate(raw: String, at: Int): String {
         var end = at
-        while (end < raw.length && (isHan(raw[end]) || isAsciiLetter(raw[end]))) end++
+        while (end < raw.length && (isHan(raw[end]) || isAsciiLetter(raw[end]))) {
+            val c = raw[end]
+            if (c in CN_DIGIT || c in CN_MULTIPLIER || isArabicDigit(c) || c in ROMAN_DIGITS) break
+            end++
+        }
         return raw.substring(at, end)
     }
 

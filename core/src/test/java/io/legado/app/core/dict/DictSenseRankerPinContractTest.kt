@@ -76,7 +76,7 @@ class DictSenseRankerPinContractTest {
             DictSenseRanker.rank(
                 listOf(
                     RawSense(3, long, 0),
-                    RawSense(7, long, 1),
+                    RawSense(7, long + "乙", 1),
                 ),
             ),
         )
