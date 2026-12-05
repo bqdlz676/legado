@@ -35,7 +35,7 @@ class DictX2Test {
 
     @Test
     fun `equal weight falls back to source ascending`() {
-        // 断言②：同权重按来源标识升序；入参乱序后来源乙、丙、甲排为甲、乙、丙。
+        // 断言②：同权重按来源标识码点升序；码点 丙 U+4E19 < 乙 U+4E59 < 甲 U+7532，排为丙、乙、甲。
         val outcome = DictMerger.merge(
             "史记",
             listOf(
@@ -44,7 +44,7 @@ class DictX2Test {
                 DictSense("乙", 0.7, "太史公书"),
             ),
         )
-        assertEquals(listOf("甲", "乙", "丙"), mergedOf(outcome).senses.map { it.source })
+        assertEquals(listOf("丙", "乙", "甲"), mergedOf(outcome).senses.map { it.source })
     }
 
     @Test

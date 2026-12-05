@@ -267,7 +267,8 @@ object ColophonLayout {
     /**
      * 按角色生成候选章位矩形（候选序固定，保证同输入同落位）：
      * 名章在下——先署名行右侧、再左侧、再署名行下方右对齐；闲章在上 / 侧——先时间行上方右对齐、
-     * 再右侧、再左侧。候选位均须落在版心内，越界矩形不进入避让比对。
+     * 再右侧、再左侧；两侧档位之后补落款整块的左 / 右侧旁位（与两行字区横向清退）。
+     * 候选位均须落在版心内，越界矩形不进入避让比对。
      */
     private fun sealCandidates(
         role: SealRole,
@@ -284,16 +285,25 @@ object ColophonLayout {
         }
         if (main == null) return emptyList()
 
+        // 落款整块包络：补侧旁位时以整块为避让对象，避免章位伸入另一行字带。
+        val rects = listOfNotNull(dateRect, nameRect)
+        val blockLeft = rects.minOf { it.xCells }
+        val blockRight = rects.maxOf { it.xCells + it.widthCells }
+
         val byRole: List<RectCells> = when (role) {
             SealRole.NAME -> listOf(
                 RectCells(main.xCells + main.widthCells + clearance, main.yCells, edge, edge),
                 RectCells(main.xCells - clearance - edge, main.yCells, edge, edge),
                 RectCells(main.xCells + main.widthCells - edge, main.yCells + main.heightCells + clearance, edge, edge),
+                RectCells(blockRight + clearance, main.yCells, edge, edge),
+                RectCells(blockLeft - clearance - edge, main.yCells, edge, edge),
             )
             SealRole.LEISURE -> listOf(
                 RectCells(main.xCells + main.widthCells - edge, main.yCells - clearance - edge, edge, edge),
                 RectCells(main.xCells + main.widthCells + clearance, main.yCells, edge, edge),
                 RectCells(main.xCells - clearance - edge, main.yCells, edge, edge),
+                RectCells(blockRight + clearance, main.yCells, edge, edge),
+                RectCells(blockLeft - clearance - edge, main.yCells, edge, edge),
             )
         }
         return byRole.filter { it.xCells >= 0f && it.yCells >= 0f &&

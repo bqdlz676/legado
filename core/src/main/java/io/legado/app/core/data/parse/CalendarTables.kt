@@ -268,7 +268,7 @@ class CalendarTables(
             return out
         }
 
-        /** 年柱表：year / ganzhi_year / zodiac 必填；era_ref 可空。 */
+        /** 年柱表：year / ganzhi_year / zodiac 必填；era_ref 可空。负号显式剥离后再转数字，避免负年行被标准库解析边界丢弃。 */
         private fun parseYears(text: String?): List<GanzhiYear> {
             if (text == null) return emptyList()
             val table = TsvTableParser.parse(text)

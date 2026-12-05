@@ -120,10 +120,11 @@ object ArtifactEntryAssembler {
         val filled = blocks.filter { !it.isEmpty }
         val missing = blocks.filter { it.isEmpty }.map { it.kind }
 
-        // ⑥ 块数超上限：非空块超过上限时，概览优先保留，其余按固定次序并入「其他」合并块。
+        // ⑥ 块数超上限：概览 / 出处 / 出现为核心事实优先保留，关系回链与批注属次要并入「其他」合并块。
         if (filled.size > maxBlocks) {
-            val kept = filled.take(maxBlocks)
-            val merged = filled.drop(maxBlocks)
+            val kept = filled.sortedBy { COLLAPSE_KEEP_RANK.indexOf(it.kind) }.take(maxBlocks)
+            val keptKinds = kept.map { it.kind }.toSet()
+            val merged = filled.filterNot { it.kind in keptKinds }
             val mergedBlock = DetailBlock(
                 kind = ArtifactBlockKind.MERGED,
                 title = "其他",
@@ -160,6 +161,15 @@ object ArtifactEntryAssembler {
 
     // ---- 内部实现 ----
 
+    /** 折叠保留优先级：核心事实（概览 / 出处 / 出现）先于关系回链与批注；与展示块序不是同一套口径。 */
+    private val COLLAPSE_KEEP_RANK = listOf(
+        ArtifactBlockKind.OVERVIEW,
+        ArtifactBlockKind.PROVENANCE,
+        ArtifactBlockKind.OCCURRENCE,
+        ArtifactBlockKind.RELATIONS,
+        ArtifactBlockKind.ANNOTATIONS,
+    )
+
     /** 块排序比较器：非空块在前；同位次内按固定五块序（概览 → 出处 → 关系 → 出现 → 批注）。 */
     private val BLOCK_ORDER_COMPARATOR = compareByDescending<DetailBlock> { !it.isEmpty }
         .thenBy { it.kind.ordinal }
@@ -182,7 +192,7 @@ object ArtifactEntryAssembler {
         return DetailBlock(
             kind = ArtifactBlockKind.OVERVIEW,
             title = ArtifactBlockKind.OVERVIEW.title,
-            itemCount = 1 + aliases.size + if (taxonomy != null) 1 else 0,
+            itemCount = 1 + aliases.size,
             isEmpty = false,
             fallbackText = null,
             missingReason = null,

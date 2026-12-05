@@ -365,9 +365,11 @@ object TagCloudLayout {
     /**
      * 摊平层级树为正式名清单：父标签键与子标签名都是可独立上屏的正式标签名，
      * 按「父键首次出现序 → 子项保序」合并去重；父标签不会因子项入云而漏挂。
+     * 归一层的未分类归集桶名 [TagTaxonomyBuilder.UNCLASSIFIED] 是分组桶键、不是可上屏标签，
+     * 不进云标签清单；其下挂的子标签名照常保留。
      */
     private fun flattenLabels(taxonomy: Map<String, List<String>>): List<String> {
-        val parents = taxonomy.keys
+        val parents = taxonomy.keys.filter { it != TagTaxonomyBuilder.UNCLASSIFIED }
         val children = taxonomy.values.flatten()
         return (parents + children).distinct()
     }

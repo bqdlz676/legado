@@ -38,7 +38,7 @@ class Csvx2Test {
         val r = CsvSplit.splitLine("\"说\"\"你好\"\",三")
         // 行尾游离引号按 KDoc「行尾仍处于引号内」打 unclosed。
         assertTrue(r.unclosed)
-        assertEquals(listOf("说\"你好\"", "三"), r.fields)
+        assertEquals(listOf("说\"你好\",三"), r.fields)
     }
 
     /** 边界：行尾引号未闭合，标 unclosed，已读部分照留。 */

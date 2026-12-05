@@ -322,17 +322,27 @@ object BookPlateLayout {
         return sealRect(seal.anchor, sealW, sealH, signFrame)
     }
 
-    /** 按锚点算印章矩形：贴签框对应边角，留内边距。 */
+    /** 按锚点算印章矩形：贴签框对应边角，留内边距；印章超框宽高时贴边收口，不越签框。 */
     private fun sealRect(anchor: SealAnchor, sealW: Float, sealH: Float, frame: RectCells): RectCells {
-        val x = when (anchor) {
+        val rawX = when (anchor) {
             SealAnchor.TOP_RIGHT, SealAnchor.BOTTOM_RIGHT ->
                 frame.xCells + frame.widthCells - SIGN_PADDING_CELLS - sealW
             SealAnchor.BOTTOM_LEFT -> frame.xCells + SIGN_PADDING_CELLS
         }
-        val y = when (anchor) {
+        val rawY = when (anchor) {
             SealAnchor.TOP_RIGHT -> frame.yCells + SIGN_PADDING_CELLS
             SealAnchor.BOTTOM_RIGHT, SealAnchor.BOTTOM_LEFT ->
                 frame.yCells + frame.heightCells - SIGN_PADDING_CELLS - sealH
+        }
+        val x = if (sealW >= frame.widthCells) {
+            frame.xCells
+        } else {
+            rawX.coerceIn(frame.xCells, frame.xCells + frame.widthCells - sealW)
+        }
+        val y = if (sealH >= frame.heightCells) {
+            frame.yCells
+        } else {
+            rawY.coerceIn(frame.yCells, frame.yCells + frame.heightCells - sealH)
         }
         return RectCells(x, y, sealW, sealH)
     }

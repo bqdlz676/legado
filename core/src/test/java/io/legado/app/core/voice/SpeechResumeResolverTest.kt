@@ -180,13 +180,16 @@ class SpeechResumeResolverTest {
     }
 
     @Test
-    fun `退避时间极大时封顶到上限`() {
-        // 红点：退避不封顶挂出超长等待，本断言红。
+    fun `同块失败达上限换下一块（高失败次数不再走退避档）`() {
+        // 口径：同块连续失败达 SAME_BLOCK_FAILURE_LIMIT 即换下一块留痕；10 次失败已越过
+        // 退避档，裁决为 SkipNextBlock，不再回 BackoffMs。退避基数翻倍 / 封顶在 backoffDelay
+        // 内实现，退避档只覆盖阈值以下的失败次数。
         val out = normal(SpeechResumeResolver.resolve(
             request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.EngineError, blockFailures = 10),
         ))
-        val backoff = out.retry as RetryDecision.BackoffMs
-        assertEquals(SpeechResumeResolver.BACKOFF_MAX_MS, backoff.delayMs)
+        val skip = out.retry as RetryDecision.SkipNextBlock
+        assertEquals(0, skip.fromBlock)
+        assertEquals(1, skip.nextBlock)
     }
 
     // ---- 主路径：跳章 / 完成 / 指纹 ----

@@ -98,7 +98,8 @@ object Dark {
         val p = 2.0 * l - q
         val out = IntArray(3)
         for (i in 0..2) {
-            val t = h + (1.0 / 3.0) * (i - 1)
+            // R 用 h+1/3、G 用 h、B 用 h-1/3；i=0/1/2 对应 R/G/B。
+            val t = h - (1.0 / 3.0) * (i - 1)
             val tc = when { t < 0.0 -> t + 1.0; t > 1.0 -> t - 1.0; else -> t }
             val v = when {
                 tc < 1.0 / 6.0 -> p + (q - p) * 6.0 * tc

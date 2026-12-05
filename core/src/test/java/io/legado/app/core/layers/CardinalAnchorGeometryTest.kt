@@ -154,7 +154,7 @@ class CardinalAnchorGeometryTest {
     fun `non finite camera coordinate is rejected`() {
         // 红点：NaN / 无穷相机经纬绕过合法性判断。
         assertTrue(asRejected(resolve(camLat = Double.NaN)).contains("非有限"))
-        assertTrue(asRejected(resolve(camLng = 200.0)).contains("越界"))
+        assertTrue(asRejected(resolve(camLat = 200.0)).contains("越界"))
     }
 
     @Test

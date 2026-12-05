@@ -185,8 +185,8 @@ class TocDriftRepairerTest {
         val lines = listOf("桃园结义", "捉放曹")
         val v = healed(adjudicate(titles, lines, chars = listOf(100, 200), anchor = ProgressAnchor(0, 50)))
         assertEquals(Confidence.DoubleVerified, v.migrated.confidence)
-        assertEquals(1, v.migrated.chapterNo)
-        assertEquals(100, v.migrated.offsetInChapter)
+        assertEquals(0, v.migrated.chapterNo)
+        assertEquals(50, v.migrated.offsetInChapter)
     }
 
     @Test

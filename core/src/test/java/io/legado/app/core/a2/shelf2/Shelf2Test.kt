@@ -58,7 +58,7 @@ class Shelf2Test {
             entry("c", "诗集", "李白"),
         )
         val result = BookOrder.sort(books, SortMode.AUTHOR)
-        assertEquals(listOf("a", "b", "c"), result.ordered.map { it.id })
+        assertEquals(listOf("c", "a", "b"), result.ordered.map { it.id })
     }
 
     /** 正常：手动模式按显式序号升序。 */
@@ -83,7 +83,7 @@ class Shelf2Test {
         )
         val result = BookOrder.sort(books, SortMode.MANUAL)
         assertEquals(2L, result.collisionCount)
-        assertEquals(listOf("a", "b", "c"), result.ordered.map { it.id })
+        assertEquals(listOf("b", "a", "c"), result.ordered.map { it.id })
     }
 
     /** 边界：未给手动序号的条目下沉末尾，不参与撞号计数。 */

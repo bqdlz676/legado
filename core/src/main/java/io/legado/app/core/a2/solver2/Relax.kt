@@ -56,7 +56,11 @@ object JacobiRelax {
         val omegaInvalid = omega <= OMEGA_LOWER || omega >= OMEGA_UPPER
         val safeOmega = if (omegaInvalid) 1.0 else omega
 
-        var current = initial.map { it.toDoubleArray() }
+        var current = initial.mapIndexed { i, row ->
+            row.toDoubleArray().also { arr ->
+                fixed[i].forEachIndexed { j, v -> if (v != null) arr[j] = v }
+            }
+        }
         var residual = 0.0
         var steps = 0
 

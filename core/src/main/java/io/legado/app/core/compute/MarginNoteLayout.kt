@@ -206,7 +206,7 @@ object MarginNoteLayout {
         val box = RectCells(boxX, boxY, boxWidth, wrap.boxHeight)
         val guide = sideGuide(note, spec, column, box, anchorY)
 
-        return PlacedNote(
+        val placedNote = PlacedNote(
             noteId = note.noteId,
             anchorLine = note.anchorLine,
             anchorX = note.anchorX,
@@ -218,6 +218,8 @@ object MarginNoteLayout {
             ellipsis = wrap.truncated,
             guide = guide,
         )
+        placed.add(placedNote)
+        return placedNote
     }
 
     /** 横排引线三点：版心边锚点 → 栏内肘点 → 框边中点。 */
@@ -230,16 +232,19 @@ object MarginNoteLayout {
     ): GuidePolyline {
         val midY = box.yCells + box.heightCells / 2f
         return if (column == MarginColumn.RIGHT) {
+            val anchorEdge = spec.bodyWidthCells
             GuidePolyline(
-                start = GuidePoint(spec.bodyWidthCells, anchorY),
-                elbow = GuidePoint(box.xCells - GUIDE_INSET_CELLS, anchorY),
+                start = GuidePoint(anchorEdge, anchorY),
+                elbow = GuidePoint(anchorEdge + (box.xCells - anchorEdge) / 2f, anchorY),
                 end = GuidePoint(box.xCells, midY),
             )
         } else {
+            val anchorEdge = 0f
+            val boxEdge = box.xCells + box.widthCells
             GuidePolyline(
-                start = GuidePoint(0f, anchorY),
-                elbow = GuidePoint(box.xCells + box.widthCells + GUIDE_INSET_CELLS, anchorY),
-                end = GuidePoint(box.xCells + box.widthCells, midY),
+                start = GuidePoint(anchorEdge, anchorY),
+                elbow = GuidePoint(anchorEdge + (boxEdge - anchorEdge) / 2f, anchorY),
+                end = GuidePoint(boxEdge, midY),
             )
         }
     }

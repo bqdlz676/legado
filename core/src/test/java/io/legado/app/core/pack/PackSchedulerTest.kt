@@ -110,7 +110,9 @@ class PackSchedulerTest {
         val specs = listOf("a", "b").map { id ->
             val member = "dict/$id.bin"
             // 正文超过单块（8KiB）：取消探针在下一块边界停流，part 断点才会落在部分字节上。
-            val body = "正文-$id-内容".repeat(1500).toByteArray(Charsets.UTF_8)
+            // 高熵随机字节保证 deflate 后压缩包仍大于单块，重复正文会被压到单块内导致断点落满片。
+            val rnd = java.util.Random(42L)
+            val body = ByteArray(12_000).also { rnd.nextBytes(it) }
             val archive = buildZip(member, body)
             archives["url/$id"] = archive
             PackSpec(id, PackTier.P1, archive.size.toLong(), shaOf(archive),

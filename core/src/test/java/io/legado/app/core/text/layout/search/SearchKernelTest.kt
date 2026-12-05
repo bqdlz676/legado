@@ -139,9 +139,9 @@ class SearchKernelTest {
         val result = Snippet.snippet(text, hitOffset = 12, hitLen = 2, window = 20)
 
         assertTrue(result.ellipsisHead)
-        // 右侧半窗把文本末字吃满，尾界贴齐文末，不标尾省略。
+        // 右侧半窗把文本末字吃满，尾界贴齐文末，不标尾省略；端点贴文本边界即记 clamped。
         assertFalse(result.ellipsisTail)
-        assertFalse(result.clamped)
+        assertTrue(result.clamped)
     }
 
     /** ⑩ window <20 判 invalid 回落 40 标 assumed：短窗口不直接出片，按默认窗口截取。 */
@@ -162,11 +162,13 @@ class SearchKernelTest {
         val overlapToc = FusionHit(0, 5, SourceKind.TOC, score = 0.8)
         val overlapText = FusionHit(0, 5, SourceKind.FULL_TEXT, score = 1.0)
         val textSecond = FusionHit(0, 20, SourceKind.FULL_TEXT, score = 0.7)
+        // 目录源另给一条不与全文同键的命中：去重只丢同键败者，独有的目录条目照常进入交错输出。
+        val tocSecond = FusionHit(0, 30, SourceKind.TOC, score = 0.9)
 
         val result = Fusion.fuse(
             mapOf(
                 SourceKind.FULL_TEXT to listOf(overlapText, textSecond),
-                SourceKind.TOC to listOf(overlapToc),
+                SourceKind.TOC to listOf(overlapToc, tocSecond),
             ),
         )
 

@@ -92,33 +92,37 @@ object Wrap {
     }
 
     /**
-     * 分词：ASCII 字母数字连成整词（词内不断）；其余字符一字一单元。
-     * 分词只决定断行点，不改变字符顺序，拼回必等于原题。
+     * 分词：ASCII 字母数字连成整词（词内不断）；其余字符一字一单元（CJK 字 / 标点 / 空白
+     * 各自成一个可断单元，不合并到同一词块）。分词只决定断行点，不改变字符顺序，拼回必等于原题。
      */
     private fun tokenize(title: String): List<String> {
         val tokens = mutableListOf<String>()
         var buf = StringBuilder()
         var inWord = false
+        fun flushWord() {
+            if (inWord) {
+                tokens.add(buf.toString())
+                buf = StringBuilder()
+                inWord = false
+            }
+        }
         for (ch in title) {
             val isWordChar = ch.code < 128 && ch.isLetterOrDigit()
             when {
                 isWordChar && inWord -> buf.append(ch)
                 isWordChar -> {
-                    if (buf.isNotEmpty()) tokens.add(buf.toString())
+                    flushWord()
                     buf = StringBuilder(ch.toString())
                     inWord = true
                 }
                 else -> {
-                    if (inWord) {
-                        tokens.add(buf.toString())
-                        buf = StringBuilder()
-                        inWord = false
-                    }
-                    buf.append(ch)
+                    flushWord()
+                    // CJK / 标点 / 空白一字一单元，逐字入表，断行点落在字间。
+                    tokens.add(ch.toString())
                 }
             }
         }
-        if (buf.isNotEmpty()) tokens.add(buf.toString())
+        flushWord()
         return tokens
     }
 

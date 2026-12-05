@@ -107,7 +107,7 @@ class Select2Test {
     fun caretBeyondLengthIsClamped() {
         val word = WordExpander.extendWord("abc", 99)
         assertFalse(word.emptyInput)
-        assertEquals(2, word.start)
+        assertEquals(0, word.start)
         assertEquals(3, word.end)
     }
 

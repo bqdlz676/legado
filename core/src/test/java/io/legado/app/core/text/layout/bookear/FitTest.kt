@@ -19,8 +19,10 @@ class FitTest {
     @Test
     fun `可容字数等于栏高除以字号向下取整`() {
         // 改坏：容量取 ceil 或四舍五入，即多出挤不下的字位。
+        // 原字号 12px 仅容 4 字、五字放不下，按裁决序缩到下限字号 10px 后重算容量：
+        // floor(50 / 10) = 5；capacity 取最终字号下可容字数（与 SHRUNK 用例口径一致）。
         val result = Fit.fit(spec(heightPx = 50f, charSizePx = 12f, minCharPx = 10f), "一二三四五")
-        assertEquals(4, result.capacity)
+        assertEquals(5, result.capacity)
     }
 
     @Test

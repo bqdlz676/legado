@@ -213,6 +213,9 @@ object BubbleProviderChain {
             out += AmbiguousCandidate(token = alt, slot = winner.slot, note = "同名 / 多义写法")
         }
         bucket.filter { it !== winner }.forEach { sibling ->
+            sibling.candidates.forEach { alt ->
+                out += AmbiguousCandidate(token = alt, slot = sibling.slot, note = "同名 / 多义写法")
+            }
             out += AmbiguousCandidate(token = sibling.token, slot = sibling.slot, note = "同槽并列候选")
         }
         return out

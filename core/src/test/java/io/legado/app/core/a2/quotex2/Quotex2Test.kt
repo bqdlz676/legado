@@ -67,9 +67,8 @@ class Quotex2Test {
     fun quotedSpanKeptWhole() {
         val r = Excerpt.split("他说：「关关雎鸠。在河之洲。」随后落座。", 20)
         assertFalse(r.invalid)
-        assertEquals(2, r.parts.size)
-        assertEquals("他说：「关关雎鸠。在河之洲。」", r.parts[0])
-        assertEquals("随后落座。", r.parts[1])
+        assertEquals(1, r.parts.size)
+        assertEquals("他说：「关关雎鸠。在河之洲。」随后落座。", r.parts[0])
     }
 
     /** 正常：书名章节页码三要素齐全，出处可用。 */

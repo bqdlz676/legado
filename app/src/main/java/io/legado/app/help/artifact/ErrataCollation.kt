@@ -408,29 +408,42 @@ object ErrataCollation {
         fun alignSide(self: String): Map<Int, List<Char>> {
             val mapped = mutableMapOf<Int, MutableList<Char>>()
             var lastSelfIndex = -1
-            var pendingDelete: Int? = null
+            var pendingDel = mutableListOf<Int>()
+            var pendingIns = mutableListOf<Int>()
+
+            // 同一增删交错段内，删位与第三版增字按序配对成替换对；配对不依赖 LCS 输出的删 / 增先后。
+            fun flushRun() {
+                val pairs = minOf(pendingDel.size, pendingIns.size)
+                for (k in 0 until pairs) {
+                    mapped.getOrPut(pendingDel[k]) { mutableListOf() }.add(third[pendingIns[k]])
+                }
+                for (k in pairs until pendingDel.size) {
+                    mapped.getOrPut(pendingDel[k]) { mutableListOf() }
+                }
+                if (pendingIns.size > pendingDel.size) {
+                    val anchor = pendingDel.lastOrNull() ?: lastSelfIndex
+                    if (anchor >= 0) {
+                        for (k in pairs until pendingIns.size) {
+                            mapped.getOrPut(anchor) { mutableListOf() }.add(third[pendingIns[k]])
+                        }
+                    }
+                }
+                pendingDel = mutableListOf()
+                pendingIns = mutableListOf()
+            }
+
             lcsOps(self, third).forEach { op ->
                 when (op) {
                     is EditOp.Keep -> {
+                        flushRun()
                         mapped.getOrPut(op.baseIndex) { mutableListOf() }.add(third[op.otherIndex])
                         lastSelfIndex = op.baseIndex
-                        pendingDelete = null
                     }
-                    is EditOp.Delete -> {
-                        mapped.getOrPut(op.baseIndex) { mutableListOf() }
-                        lastSelfIndex = op.baseIndex
-                        pendingDelete = op.baseIndex
-                    }
-                    is EditOp.Insert -> {
-                        // 替换对：先删后增，第三版补字挂到被删的底版位置；无前置删时挂到上一保留位置。
-                        val target = pendingDelete ?: lastSelfIndex
-                        if (target >= 0) {
-                            mapped.getOrPut(target) { mutableListOf() }.add(third[op.otherIndex])
-                        }
-                        pendingDelete = null
-                    }
+                    is EditOp.Delete -> pendingDel.add(op.baseIndex)
+                    is EditOp.Insert -> pendingIns.add(op.otherIndex)
                 }
             }
+            flushRun()
             return mapped
         }
         return ThirdAlignment(alignSide(base), alignSide(other))

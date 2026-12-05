@@ -242,10 +242,10 @@ object ProgressMergePolicy {
      * 仍并列再按 chapterId、charOffset 大者兜底。返回 a 相对 b 的序：>0 a 胜、<0 b 胜、0 并列。
      */
     private fun compareRecords(a: ProgressRecord, b: ProgressRecord): Int {
-        b.updatedAt.compareTo(a.updatedAt).let { if (it != 0) return it }
-        b.deviceId.compareTo(a.deviceId).let { if (it != 0) return it }
-        b.chapterId.compareTo(a.chapterId).let { if (it != 0) return it }
-        return b.charOffset.compareTo(a.charOffset)
+        a.updatedAt.compareTo(b.updatedAt).let { if (it != 0) return it }
+        a.deviceId.compareTo(b.deviceId).let { if (it != 0) return it }
+        a.chapterId.compareTo(b.chapterId).let { if (it != 0) return it }
+        return a.charOffset.compareTo(b.charOffset)
     }
 
     /** 时钟回拨判定：一侧时间戳较早却章节更靠后，时序与章节次序相互矛盾。 */
