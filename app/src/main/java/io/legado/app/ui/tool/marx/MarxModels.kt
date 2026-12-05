@@ -11,7 +11,7 @@ package io.legado.app.ui.tool.marx
  * Wikipedia 侧本轮只取结构化事实，不直灌正文段落（F-20 与清单⑤张力待裁，登记在报告）。
  */
 
-/** 时间轴双人物位：马克思 / 恩格斯。wire 值对齐 assets `topics/marx/*.json`。 */
+/** 时间轴双人物位：马克思 / 恩格斯。wire 值对齐 assets `topics/marx` 目录的 json。 */
 enum class MarxPerson(val wire: String) {
     MARX("marx"),
     ENGELS("engels");
