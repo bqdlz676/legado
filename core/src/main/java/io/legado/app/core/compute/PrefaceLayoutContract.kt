@@ -49,7 +49,7 @@ object PrefaceLayoutContract {
      * 几何间隙比较的浮点容差（格）：格坐标按 Float 运算，间隙由两边坐标相减回算时
      * 会有末位舍入；构造式已留出的标准间隙比较时吸收该量级误差，不放宽避让口径。
      */
-    private const val GEOMETRY_EPSILON_CELLS: Float = 1e-5f
+    internal const val GEOMETRY_EPSILON_CELLS: Float = 1e-5f
 
     /**
      * 题跋（竖排短句 / 图注）与插图最小避让间隙。题跋为图外附注不得压图，不足即判
