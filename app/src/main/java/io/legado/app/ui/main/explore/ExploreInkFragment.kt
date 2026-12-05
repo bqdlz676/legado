@@ -20,7 +20,8 @@ import io.legado.app.base.BaseFragment
 import io.legado.app.databinding.FragmentExploreInkBinding
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
 import io.legado.app.ui.main.MainFragmentInterface
-import io.legado.app.ui.main.PlaceMapActivity
+import io.legado.app.ui.map.PlaceMapActivity
+import io.legado.app.ui.map.shell.MapEntrySource
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 
 /**
@@ -72,10 +73,12 @@ class ExploreInkFragment() : BaseFragment(R.layout.fragment_explore_ink), MainFr
     }
 
     private fun openCampaign(c: Campaign) {
+        // D17 战役卡入口 → 统一地图壳（BATTLE_CARD 路由：中国模式 + 3D 沙盘视图位）。
         val i = android.content.Intent(ctx, PlaceMapActivity::class.java)
-            .putExtra("name", c.name)
+            .putExtra(PlaceMapActivity.EXTRA_SOURCE, MapEntrySource.BATTLE_CARD.name)
+            .putExtra(PlaceMapActivity.EXTRA_PLACE_NAME, c.name)
+            .putExtra(PlaceMapActivity.EXTRA_CAMPAIGN_ID, c.campaign)
             .putExtra("year", c.year)
-            .putExtra("campaign", c.campaign)
         startActivity(i)
     }
 

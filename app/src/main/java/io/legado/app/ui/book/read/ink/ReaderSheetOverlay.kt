@@ -1,23 +1,31 @@
 package io.legado.app.ui.book.read.ink
 
+import android.content.Context
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.person.graph.RelationActivity
 import io.legado.app.ui.book.read.page.ReaderDetailKind
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.HalfSheetAnchors
 import io.legado.app.ui.components.HalfSheetFallback
 import io.legado.app.ui.components.InkHalfSheet
+import io.legado.app.ui.components.rememberInkGesture
 import kotlinx.coroutines.delay
 
 /**
@@ -160,8 +168,61 @@ private fun PersonSheetBody(
             } else {
                 PersonSheetSectionList(sections, onLinkSelected)
             }
+            // D14 入口：人物 Sheet 底部「关系网络」→ 全屏 Canvas 力导向图；当前人物作为起始中心透传。
+            RelationNetworkEntryRow(
+                centerName = request.token,
+                onOpen = { ctx ->
+                    onDismiss()
+                    ctx.startActivity(
+                        Intent(ctx, RelationActivity::class.java)
+                            .putExtra("name", request.token),
+                    )
+                },
+            )
         },
     )
+}
+
+/**
+ * 人物 Sheet 底部「关系网络」入口行（D14 规格：入口 = 人物 Sheet 底部「关系网络」→ 全屏
+ * Canvas 力导向图）。行点击先收半屏再跳全屏宿主；`centerName` 透传为关系图起始中心，
+ * 宿主未命中时一层切片回退提及次数最高者。
+ *
+ * TODO(D15 其余入口)：书详情页「人物」入口、阅读页点人名气泡的关系图跳转，归对应入口单接线；
+ * 本入口行只承接人物 Sheet 底部这一条链路。
+ */
+@Composable
+private fun RelationNetworkEntryRow(
+    centerName: String,
+    onOpen: (Context) -> Unit,
+) {
+    val context = LocalContext.current
+    val gesture = rememberInkGesture(enabled = true) { onOpen(context) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp)
+            .then(gesture.gestureModifier),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(
+            text = "关系网络",
+            style = TextStyle(
+                color = ComponentTokens.colorLink,
+                fontSize = 16.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+        BasicText(
+            text = "›",
+            style = TextStyle(
+                color = ComponentTokens.textTertiary,
+                fontSize = 16.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+    }
 }
 
 /** 纪年 / 干支 Sheet 调用点：公元对照、干支、距今与多政权对照正文落自定义槽。 */

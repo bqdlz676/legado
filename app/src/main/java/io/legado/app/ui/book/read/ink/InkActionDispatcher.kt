@@ -6,9 +6,10 @@ import io.legado.app.help.artifact.closure.DeityClosure
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.ui.main.PersonDetailActivity
-import io.legado.app.ui.main.PlaceMapActivity
 import io.legado.app.ui.main.RelationActivity
+import io.legado.app.ui.map.PlaceMapActivity
 import io.legado.app.ui.map.globe.host.GlobeActivity
+import io.legado.app.ui.map.shell.MapEntrySource
 
 /**
  * 气泡动作分发层（切片-02 §1 Action 冻结五子类；模块契约 §2 气泡契约）。
@@ -30,8 +31,8 @@ import io.legado.app.ui.map.globe.host.GlobeActivity
  *  - 本对象为无状态路由表，不持有 Context / Activity 缓存，Context 由每次调用入参传入。
  *
  * 路由口径（五子类穷尽分支，不许增删 Action）：
- *  - [Action.OpenMap]      → 古今地图 [PlaceMapActivity]；地名优先取 placeName，缺省回退 placeId；
- *                            年代取共享锚点 [ContextAnchor] 当前年，供地图选朝代图层。
+ *  - [Action.OpenMap]      → D17 统一地图壳 [PlaceMapActivity]（中国模式兜底）；地名优先取 placeName，
+ *                            缺省回退 placeId；年代取共享锚点 [ContextAnchor] 当前年，供地图选朝代图层。
  *  - [Action.OpenPerson]   → 人物档案 [PersonDetailActivity]；personId 随 extra 透传（页面暂按名检索）；
  *                            文本所处年代（锚点公元年 + 朝代 / 干支标签）一并透传，页面显示「所处年代」。
  *  - [Action.OpenRelation] → 人物关系图 [RelationActivity]；图由页面按当前书正文抽取；姓名随
@@ -122,7 +123,8 @@ object InkActionDispatcher {
     /** 路由 → Intent 装配（单独拆出便于静态走查与单测核对 extra 键）。 */
     internal fun buildIntent(context: Context, route: InkRoute): Intent = when (route) {
         is InkRoute.Map -> Intent(context, PlaceMapActivity::class.java).apply {
-            putExtra("name", route.placeName)
+            putExtra(PlaceMapActivity.EXTRA_SOURCE, MapEntrySource.PLACE_BUBBLE.name)
+            putExtra(PlaceMapActivity.EXTRA_PLACE_NAME, route.placeName)
             route.year?.let { putExtra("year", it) }
         }
 

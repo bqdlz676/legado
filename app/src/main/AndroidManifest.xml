@@ -147,17 +147,31 @@
             android:launchMode="singleTop"
             android:theme="@style/AppTheme.Light" />
 
-        <!-- 人物关系图 -->
+        <!-- 人物关系图（旧 WebView 壳 Compose 化宿主，ui.main 包） -->
         <activity
             android:name=".ui.main.RelationActivity"
             android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
             android:exported="false"
             android:label="人物关系图"
             android:theme="@style/AppTheme.Light" />
+        <!-- D14/D15 人物关系网络全屏 Canvas 宿主（core ForceLayoutStepper + 共享抽取源） -->
+        <activity
+            android:name=".help.person.graph.RelationActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="关系网络"
+            android:theme="@style/AppTheme.Light" />
         <!-- 字典详情 -->
         <activity
             android:name=".ui.main.PlaceMapActivity"
             android:exported="false" />
+        <!-- D17 统一地图壳（中国/世界双模式 Compose 宿主，接 MapShell 纯壳态） -->
+        <activity
+            android:name="io.legado.app.ui.map.PlaceMapActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="舆图"
+            android:theme="@style/AppTheme.Light" />
         <!-- 3D 地球仪（Compose 自绘宿主，接 GlobeController 门面） -->
         <activity
             android:name="io.legado.app.ui.map.globe.host.GlobeActivity"

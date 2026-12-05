@@ -5,7 +5,7 @@ import io.legado.app.help.place.PlaceLayers
 /**
  * D17 地图壳 · 域枚举与目录常量（纯 JVM，不引用 Android / Compose 类型）。
  *
- * 规格依据：`docs/问题清单.md` D17 段（行 150）——一个 [io.legado.app.ui.main.PlaceMapActivity]
+ * 规格依据：`docs/问题清单.md` D17 段（行 150）——一个 [io.legado.app.ui.map.PlaceMapActivity]
  * 统一壳：中国模式（2D 地图 + 3D 沙盘）共用 18 朝代图层；世界模式（2D 世界地图 + 3D 地球仪）
  * 挂 5 时段滑条；本单不含星空天象层与国学宇宙观层两个扩项（后续单独派单）。
  *
