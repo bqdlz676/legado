@@ -161,6 +161,13 @@
             android:exported="false"
             android:label="关系网络"
             android:theme="@style/AppTheme.Light" />
+        <!-- D19 党史研究工具四 Tab Compose 宿主（时间轴/根据地/长征/人物；数据层 ui.tool.party） -->
+        <activity
+            android:name="io.legado.app.ui.tool.party.PartyActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="党史研究"
+            android:theme="@style/AppTheme.Light" />
         <!-- 字典详情 -->
         <activity
             android:name=".ui.main.PlaceMapActivity"
@@ -178,6 +185,13 @@
             android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
             android:exported="false"
             android:label="舆图地球仪"
+            android:theme="@style/AppTheme.Light" />
+        <!-- D18 马克思研究工具三 Tab Compose 宿主（生平 / 概念 / 行迹，接 marx 数据层） -->
+        <activity
+            android:name="io.legado.app.ui.tool.marx.MarxActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="马克思研究"
             android:theme="@style/AppTheme.Light" />
         <activity
             android:name=".ui.main.BattleActivity"

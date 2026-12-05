@@ -369,6 +369,110 @@ private fun CountChip(count: Int) {
 }
 
 // ————————————————————————————————————————————————
+// 变体四：马克思研究专题通栏卡（D18 入口，点击进 MarxActivity 三 Tab）
+// ————————————————————————————————————————————————
+
+@Composable
+fun MarxFeaturedCard(
+    index: Int,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onClick: (() -> Unit)? = null
+) {
+    val interaction = rememberInkCardInteraction(disabled = !enabled)
+    val reveal = rememberRevealState(index)
+    InkExploreCard(
+        interaction = interaction,
+        modifier = modifier.revealLayer(reveal),
+        onClick = onClick
+    ) {
+        Column(Modifier.padding(InkExploreTokens.BannerPadding)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                InkText(
+                    text = "马克思研究",
+                    fontSize = 14.sp,
+                    color = InkExploreTokens.TextPrimary,
+                    fontFamily = TitleFont,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(InkExploreTokens.BrandGold.copy(alpha = 0.16f))
+                        .padding(8.dp, 4.dp)
+                ) {
+                    InkText(
+                        text = "专题",
+                        fontSize = 10.sp,
+                        color = InkExploreTokens.BrandCopper
+                    )
+                }
+            }
+            Spacer(Modifier.height(5.dp))
+            InkText(
+                text = "生平年表 / 概念地图 / 全球行迹",
+                fontSize = 10.5.sp,
+                letterSpacing = 0.04.sp,
+                color = InkExploreTokens.TextTertiary
+            )
+        }
+    }
+}
+
+// ————————————————————————————————————————————————
+// 变体五：党史研究专题入口卡（D19；朱砂强调，点击进 PartyActivity 四 Tab）
+// ————————————————————————————————————————————————
+
+@Composable
+fun PartyFeaturedCard(
+    index: Int,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onClick: (() -> Unit)? = null
+) {
+    val interaction = rememberInkCardInteraction(disabled = !enabled)
+    val reveal = rememberRevealState(index)
+    InkExploreCard(
+        interaction = interaction,
+        modifier = modifier.revealLayer(reveal),
+        onClick = onClick
+    ) {
+        Column(Modifier.padding(InkExploreTokens.BannerPadding)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                InkText(
+                    text = "党史研究",
+                    fontSize = 14.sp,
+                    color = InkExploreTokens.TextPrimary,
+                    fontFamily = TitleFont,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(InkExploreTokens.TextAccent.copy(alpha = 0.16f))
+                        .padding(8.dp, 4.dp)
+                ) {
+                    InkText(
+                        text = "专题",
+                        fontSize = 10.sp,
+                        color = InkExploreTokens.TextAccent
+                    )
+                }
+            }
+            Spacer(Modifier.height(5.dp))
+            InkText(
+                text = "百年双线 / 根据地 / 长征 / 人物关系",
+                fontSize = 10.5.sp,
+                letterSpacing = 0.04.sp,
+                color = InkExploreTokens.TextTertiary
+            )
+        }
+    }
+}
+
+// ————————————————————————————————————————————————
 // 加载骨架 / 空数据态
 // ————————————————————————————————————————————————
 

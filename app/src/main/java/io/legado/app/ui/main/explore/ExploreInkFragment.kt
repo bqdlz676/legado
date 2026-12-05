@@ -12,6 +12,7 @@ import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.compose.ui.platform.ComposeView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -22,6 +23,8 @@ import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.map.PlaceMapActivity
 import io.legado.app.ui.map.shell.MapEntrySource
+import io.legado.app.ui.tool.marx.MarxActivity
+import io.legado.app.ui.tool.party.PartyActivity
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 
 /**
@@ -170,6 +173,34 @@ class ExploreInkFragment() : BaseFragment(R.layout.fragment_explore_ink), MainFr
             })
             box.addView(card)
         }
+        // D18 入口：马克思研究专题卡（Compose 自绘卡片，点击进 MarxActivity 三 Tab）
+        box.addView(
+            ComposeView(ctx).apply {
+                setContent {
+                    MarxFeaturedCard(index = 2, onClick = {
+                        startActivity(android.content.Intent(ctx, MarxActivity::class.java))
+                    })
+                }
+            },
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(8) }
+        )
+        // D19 入口：党史研究专题卡（Compose 自绘卡片，点击进 PartyActivity 四 Tab）
+        box.addView(
+            ComposeView(ctx).apply {
+                setContent {
+                    PartyFeaturedCard(index = 3, onClick = {
+                        startActivity(android.content.Intent(ctx, PartyActivity::class.java))
+                    })
+                }
+            },
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(8) }
+        )
     }
 
     private fun openTopic(title: String) {
