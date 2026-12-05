@@ -50,15 +50,15 @@ data class TraceState(
 /** 宿主动作密封面。 */
 sealed interface TraceAction {
     /** 装载原始点位列表。 */
-    data class Load(val raw: List<TracePoint>) : TraceAction()
+    data class Load(val raw: List<TracePoint>) : TraceAction
 
-    data object Play : TraceAction()
-    data object Pause : TraceAction()
+    data object Play : TraceAction
+    data object Pause : TraceAction
 
     /** 进度拖动；取值在 Store 内钳制到 [0,1]。 */
-    data class Seek(val progress: Float) : TraceAction()
+    data class Seek(val progress: Float) : TraceAction
 
-    data object Retry : TraceAction()
+    data object Retry : TraceAction
 }
 
 /** FU-233 地球视图行迹投影适配桥。 */
@@ -73,8 +73,8 @@ internal object UnavailableGlobeTraceBridge : GlobeTraceBridge {
 
 /** 宿主对外登记的副作用。 */
 sealed interface TraceSideEffect {
-    data object PlayRequested : TraceSideEffect()
-    data object PauseRequested : TraceSideEffect()
+    data object PlayRequested : TraceSideEffect
+    data object PauseRequested : TraceSideEffect
 }
 
 /**

@@ -141,7 +141,7 @@ class EraSliderStore(
             )
             EraSliderAction.Release -> {
                 sideEffects.add("release-era-slider")
-                state = EraState.empty()
+                EraState.empty()
             }
         }
         observers.forEach { it(state) }

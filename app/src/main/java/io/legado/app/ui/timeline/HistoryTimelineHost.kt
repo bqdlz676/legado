@@ -45,9 +45,9 @@ data class HistoryState(
 
 /** 宿主动作密封面。 */
 sealed interface HistoryAction {
-    data object Load : HistoryAction()
-    data class Select(val index: Int?) : HistoryAction()
-    data object Retry : HistoryAction()
+    data object Load : HistoryAction
+    data class Select(val index: Int?) : HistoryAction
+    data object Retry : HistoryAction
 }
 
 /** FU-246 根据地多边形适配桥（D19 几何前置件）。 */
@@ -62,8 +62,8 @@ internal object UnavailableHistoryGeoBridge : HistoryGeoBridge {
 
 /** 宿主对外登记的副作用。 */
 sealed interface HistorySideEffect {
-    data class EntrySelected(val index: Int) : HistorySideEffect()
-    data object RetryRequested : HistorySideEffect()
+    data class EntrySelected(val index: Int) : HistorySideEffect
+    data object RetryRequested : HistorySideEffect
 }
 
 /**

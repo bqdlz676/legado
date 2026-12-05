@@ -122,7 +122,7 @@ class HighlightHost2Store(
             return
         }
         if (state.ranges.any { it == range }) return
-        val merged = (state.ranges + range).sortedBy { it.first }
+        val merged: List<LongRange> = (state.ranges + listOf(range)).sortedBy { it.first }
         state = state.copy(ranges = merged, error = null)
     }
 

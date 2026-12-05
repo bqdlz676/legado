@@ -12,7 +12,7 @@ package io.legado.app.ui.discover
  *  - 失败（[ScrollPhase.ERROR]）：骨架 + 明确原因 + 重试入口（副作用登记口回传装配层）。
  *
  * 〔边界〕本件不 import `android.*` / `androidx.*`；持久化与平台回调归装配层。
- * 与旧 `ui/main/discover/**` 既有件并存，互不 import、不改写。
+ * 与旧 `ui/main/discover` 目录下既有件并存，互不 import、不改写。
  */
 
 /** 手卷装载阶段封闭集：无数据 / 加载 / 就绪 / 失败。 */

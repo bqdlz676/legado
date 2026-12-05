@@ -73,19 +73,19 @@ data class MarxState(
 /** 宿主动作密封面。 */
 sealed interface MarxAction {
     /** 发起装载（进入加载骨架态）。 */
-    data object Load : MarxAction()
+    data object Load : MarxAction
 
     /** 失败 / 空态下重试。 */
-    data object Retry : MarxAction()
+    data object Retry : MarxAction
 
     /** 选中第 index 条；传 null 表示取消选中。 */
-    data class Select(val index: Int?) : MarxAction()
+    data class Select(val index: Int?) : MarxAction
 }
 
 /** 宿主对外登记的副作用（不直接路由 View / Activity）。 */
 sealed interface MarxSideEffect {
-    data class EntrySelected(val index: Int) : MarxSideEffect()
-    data object RetryRequested : MarxSideEffect()
+    data class EntrySelected(val index: Int) : MarxSideEffect
+    data object RetryRequested : MarxSideEffect
 }
 
 /**

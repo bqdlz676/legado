@@ -50,9 +50,9 @@ data class CounterfactualState(
 
 /** 宿主动作密封面。 */
 sealed interface CounterfactualAction {
-    data object Load : CounterfactualAction()
-    data class Select(val branchId: String) : CounterfactualAction()
-    data object Retry : CounterfactualAction()
+    data object Load : CounterfactualAction
+    data class Select(val branchId: String) : CounterfactualAction
+    data object Retry : CounterfactualAction
 }
 
 /** FU-226 回合推进适配桥（U12 推演前置件）。 */
@@ -67,8 +67,8 @@ internal object UnavailableTurnEngineBridge : TurnEngineBridge {
 
 /** 宿主对外登记的副作用。 */
 sealed interface CounterfactualSideEffect {
-    data class BranchSelected(val branchId: String) : CounterfactualSideEffect()
-    data object RetryRequested : CounterfactualSideEffect()
+    data class BranchSelected(val branchId: String) : CounterfactualSideEffect
+    data object RetryRequested : CounterfactualSideEffect
 }
 
 /**

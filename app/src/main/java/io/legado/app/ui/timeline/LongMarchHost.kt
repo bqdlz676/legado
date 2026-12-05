@@ -61,9 +61,9 @@ data class MarchState(
 
 /** 宿主动作密封面。 */
 sealed interface MarchAction {
-    data object Load : MarchAction()
-    data class Activate(val index: Int) : MarchAction()
-    data object Retry : MarchAction()
+    data object Load : MarchAction
+    data class Activate(val index: Int) : MarchAction
+    data object Retry : MarchAction
 }
 
 /** FU-246 根据地多边形适配桥（D19 几何前置件）。 */
@@ -78,8 +78,8 @@ internal object UnavailableMarchGeoBridge : MarchGeoBridge {
 
 /** 宿主对外登记的副作用。 */
 sealed interface MarchSideEffect {
-    data class SegmentActivated(val index: Int) : MarchSideEffect()
-    data object RetryRequested : MarchSideEffect()
+    data class SegmentActivated(val index: Int) : MarchSideEffect
+    data object RetryRequested : MarchSideEffect
 }
 
 /**
