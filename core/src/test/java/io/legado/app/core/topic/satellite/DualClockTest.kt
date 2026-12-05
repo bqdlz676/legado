@@ -74,9 +74,10 @@ class DualClockTest {
         val json = SatelliteTestAssets.readText("satellites.json")
         assumeNotNull(json)
         // 首条是 ISS；GPS 净差需先切到 gps 条目块再取，避免读到首条 -24.7209。
-        val gpsBlock = Regex("\"id\"\\s*:\\s*\"gps\"[\\s\\S]*?\"net_us_per_day\"")
-            .find(json!!)?.value
-        val catalogNet = gpsBlock?.let { SatelliteTestAssets.firstNumber(it, "net_us_per_day") }
+        // 旧口径块正则只截到 "net_us_per_day" 键名（不含冒号与数值），firstNumber 无从取值，
+        // 遂 assumeNotNull 恒跳过；改为同一正则带捕获组直接取键后数值。
+        val catalogNet = Regex("\"id\"\\s*:\\s*\"gps\"[\\s\\S]*?\"net_us_per_day\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)")
+            .find(json!!)?.groupValues?.get(1)?.toDoubleOrNull()
         assumeNotNull(catalogNet)
         assertEquals(catalogNet!!, gpsClock().netUsPerDay(), 1e-6)
     }
