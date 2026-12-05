@@ -2,7 +2,9 @@ name: Verify (unit tests)
 
 on:
   push:
-    branches: [ main ]
+    # 2026-12-05 机制终版：由只挂 main 改为 main + wip/**，
+    # 修「15 天工作全在 wip 分支、却拿不到云端单测反馈」的根因。
+    branches: [ main, 'wip/**' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
