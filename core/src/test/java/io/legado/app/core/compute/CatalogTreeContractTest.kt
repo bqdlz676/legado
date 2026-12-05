@@ -212,8 +212,8 @@ class CatalogTreeContractTest {
             row("丙", 2, 4),
         )
         fun snapshot(result: CatalogTreeContract.CatalogTreeResult): Triple<List<String>, List<String>, List<String>> {
-            val (tree, built) = asBuiltOrRepaired(result)
-            return Triple(allTitles(tree.roots), built.visible.map { it.nodeId }, built.visible.map { it.title })
+            val (tree, visible) = asBuiltOrRepaired(result)
+            return Triple(allTitles(tree.roots), visible.map { it.nodeId }, visible.map { it.title })
         }
         val first = snapshot(CatalogTreeContract.build(rows))
         val second = snapshot(CatalogTreeContract.build(rows))
@@ -225,10 +225,10 @@ class CatalogTreeContractTest {
     /** 取 Built / Repaired 任一建成态；两者均带 tree 与 visible 供一致性比对。 */
     private fun asBuiltOrRepaired(
         result: CatalogTreeContract.CatalogTreeResult,
-    ): Pair<CatalogTreeContract.CatalogTree, CatalogTreeContract.CatalogTreeResult> {
+    ): Pair<CatalogTreeContract.CatalogTree, List<CatalogTreeContract.TreeRowView>> {
         return when (result) {
-            is CatalogTreeContract.CatalogTreeResult.Built -> result.tree to result
-            is CatalogTreeContract.CatalogTreeResult.Repaired -> result.tree to result
+            is CatalogTreeContract.CatalogTreeResult.Built -> result.tree to result.visible
+            is CatalogTreeContract.CatalogTreeResult.Repaired -> result.tree to result.visible
             else -> error("应建成树，实得 $result")
         }
     }
