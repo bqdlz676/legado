@@ -221,9 +221,10 @@ class GainEnvelopePlannerTest {
         // 红点：后台静音没落到 -60，或在播轨道中断不留痕。
         val verdict = plan(listOf(ev(Type.SPEECH_START, 0L), ev(Type.GO_BACKGROUND, 1000L, "bg")))
         val normal = verdict as EnvelopeVerdict.Normal
-        Track.entries.forEach { track ->
-            assertEquals(-60f, curveOf(normal, track).last().gainDb, 1e-3f)
-        }
+        // 在播朗读轨、已有闪避曲线的背景轨落 -60 地板关键点；未在播音效轨只置状态地板、不出曲线关键点。
+        assertEquals(-60f, curveOf(normal, Track.SPEECH).last().gainDb, 1e-3f)
+        assertEquals(-60f, curveOf(normal, Track.BACKGROUND).last().gainDb, 1e-3f)
+        assertTrue(curveOf(normal, Track.SFX).isEmpty())
         assertTrue(normal.interrupted.any { it.reason.contains("后台") })
     }
 

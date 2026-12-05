@@ -309,16 +309,16 @@ object SearchHistoryPlanner {
                     )
                 }
                 else -> {
-                    merged += seed
-                    current = MergedEntry(
-                        query = click.query,
-                        normalizedKey = key,
+                    // 窗口外再次点击：同一归一键新开一次独立使用，频次 +1，仍并入同一条展示条目，
+                    // 不把同键拆成两条；命中数取大、点开取或，首见时刻保留最早一次。
+                    current = seed.copy(
                         frequency = seed.frequency + 1,
                         firstSeenMillis = seed.firstSeenMillis,
                         lastUsedAtMillis = click.timestampMillis,
-                        hitCount = click.hitCount,
-                        openedResult = click.openedResult,
+                        hitCount = maxOf(seed.hitCount, click.hitCount),
+                        openedResult = seed.openedResult || click.openedResult,
                         sourcePage = click.sourcePage,
+                        query = click.query,
                     )
                 }
             }

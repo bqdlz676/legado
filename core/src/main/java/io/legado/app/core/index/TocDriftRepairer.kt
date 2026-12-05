@@ -150,10 +150,11 @@ object TocDriftRepairer {
         return PUNCT_REPLACE.replace(CHAPTER_PREFIX.replace(title.trim(), ""), "")
     }
 
-    /** 归一正文首行：截前 20 字后走与章名同一套去噪口径。 */
+    /** 归一正文首行：截前 20 字后走与章名同一套前缀剥离 + 去噪口径。 */
     private fun normalizeLine(firstLine: String): String {
         if (firstLine.isBlank()) return ""
-        return PUNCT_REPLACE.replace(firstLine.trim().take(FIRST_LINE_PREFIX_LEN), "")
+        val stripped = CHAPTER_PREFIX.replace(firstLine.trim().take(FIRST_LINE_PREFIX_LEN), "")
+        return PUNCT_REPLACE.replace(stripped, "")
     }
 
     private val CHAPTER_PREFIX = Regex("""^\s*第?\s*[0-9０-９零一二三四五六七八九十百千两]+\s*[章节卷回集册部]\s*""")
@@ -188,8 +189,9 @@ object TocDriftRepairer {
         return best.toList()
     }
 
-    /** 章名 / 首行相似度：全等 1.0；包含 0.8；否则字符集合交并比；空串对空串记 0。 */
+    /** 章名 / 首行相似度：全等 1.0；两侧剥前缀后皆空视为同名对等 1.0；包含 0.8；否则字符集合交并比；单边空串记 0。 */
     private fun similarity(a: String, b: String): Double {
+        if (a.isEmpty() && b.isEmpty()) return 1.0
         if (a.isEmpty() || b.isEmpty()) return 0.0
         if (a == b) return 1.0
         if (a.length >= 2 && (a in b || b in a)) return 0.8

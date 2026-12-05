@@ -86,8 +86,8 @@ object BookmarkReorderPlanner {
         }
 
         val clampedTarget = targetIndex.coerceIn(0, size - 1)
-        // 摘出源条目后按目标槽位插回：目标下标即插回位，其余条目保持原相对序。
-        val insertAt = clampedTarget
+        // 摘出源条目后插回：源小于夹取槽位时插入位减一，其余条目保持原相对序。
+        val insertAt = if (sourceIndex < clampedTarget) clampedTarget - 1 else clampedTarget
         val moved = identifiers[sourceIndex]
         val rest = identifiers.filterIndexed { index, _ -> index != sourceIndex }
         val order = ArrayList<String>(size)

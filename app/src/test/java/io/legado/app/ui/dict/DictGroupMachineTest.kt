@@ -155,7 +155,8 @@ class DictGroupMachineTest {
         val state = DictGroupMachine.group(roster)
 
         val single = state as DictGroupState.SingleGroup
-        assertEquals(listOf("甲典", "乙典", "丙典"), single.group.members.map { it.name })
+        // Unicode 码位序：丙典 U+4E19 < 乙典 U+4E59 < 甲典 U+7532。
+        assertEquals(listOf("丙典", "乙典", "甲典"), single.group.members.map { it.name })
     }
 
     @Test

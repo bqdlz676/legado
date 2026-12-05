@@ -58,9 +58,12 @@ object UnreadCounter {
         val group = normalizeGroup(event.groupKey)
         val current = ledger.sourceUnread[event.sourceId] ?: 0
         val groups = ledger.sourceGroups[event.sourceId]?.let { it + group } ?: setOf(group)
+        val groupUnread = ledger.sourceGroupUnread[event.sourceId] ?: emptyMap()
+        val nextGroupUnread = groupUnread + (group to (groupUnread[group] ?: 0) + 1)
         val next = ledger.copy(
             sourceUnread = ledger.sourceUnread + (event.sourceId to current + 1),
             sourceGroups = ledger.sourceGroups + (event.sourceId to groups),
+            sourceGroupUnread = ledger.sourceGroupUnread + (event.sourceId to nextGroupUnread),
         )
         return succeed(next)
     }
@@ -73,23 +76,32 @@ object UnreadCounter {
         if (!ledger.sourceUnread.containsKey(event.sourceId) && !ledger.sourceGroups.containsKey(event.sourceId)) {
             return reject(ledger, UnreadInvalidCode.UNKNOWN_SOURCE, "源 ${event.sourceId} 未登记，标记已读被拒绝")
         }
+        val group = normalizeGroup(event.groupKey)
         val current = ledger.sourceUnread[event.sourceId] ?: 0
         if (current <= 0) {
             // 幂等重复已读：台账原样保留，不下扣到负数。
             return succeed(ledger)
         }
         val nextCount = current - 1
+        val groupUnread = ledger.sourceGroupUnread[event.sourceId] ?: emptyMap()
+        val nextGroupUnread = groupUnread +
+            (group to maxOf(0, (groupUnread[group] ?: 0) - 1))
         val nextUnread = if (nextCount == 0) {
             ledger.sourceUnread - event.sourceId
         } else {
             ledger.sourceUnread + (event.sourceId to nextCount)
         }
-        return succeed(ledger.copy(sourceUnread = nextUnread))
+        val nextGroupUnreadMap = if (nextCount == 0) {
+            ledger.sourceGroupUnread - event.sourceId
+        } else {
+            ledger.sourceGroupUnread + (event.sourceId to nextGroupUnread)
+        }
+        return succeed(ledger.copy(sourceUnread = nextUnread, sourceGroupUnread = nextGroupUnreadMap))
     }
 
     /** 全部已读：未读计数清零，源归属表保留；空台账直接落无未读态。 */
     private fun onMarkAllRead(ledger: UnreadLedger): UnreadCounterResult {
-        val next = ledger.copy(sourceUnread = emptyMap())
+        val next = ledger.copy(sourceUnread = emptyMap(), sourceGroupUnread = emptyMap())
         return succeed(next)
     }
 
@@ -112,7 +124,13 @@ object UnreadCounter {
         val nextGroups = ledger.sourceGroups.mapValues { (_, groups) ->
             if (oldGroup in groups) (groups - oldGroup) + newGroup else groups
         }
-        return succeed(ledger.copy(sourceGroups = nextGroups))
+        val nextGroupUnread = ledger.sourceGroupUnread.mapValues { (_, groupMap) ->
+            val count = groupMap[oldGroup] ?: 0
+            if (count == 0) groupMap else {
+                (groupMap - oldGroup) + (newGroup to count)
+            }
+        }
+        return succeed(ledger.copy(sourceGroups = nextGroups, sourceGroupUnread = nextGroupUnread))
     }
 
     /** 分组删除：连同该组计数与归属移除；源在其他组的归属与计数保留。 */
@@ -126,20 +144,32 @@ object UnreadCounter {
         }
         val nextUnread = mutableMapOf<String, Int>()
         val nextGroups = mutableMapOf<String, Set<String>>()
+        val nextGroupUnread = mutableMapOf<String, Map<String, Int>>()
         ledger.sourceGroups.forEach { (sourceId, groups) ->
             if (group !in groups) {
                 nextGroups[sourceId] = groups
                 ledger.sourceUnread[sourceId]?.let { nextUnread[sourceId] = it }
+                ledger.sourceGroupUnread[sourceId]?.let { nextGroupUnread[sourceId] = it }
             } else {
                 val kept = groups - group
-                if (kept.isNotEmpty()) {
+                val groupMap = ledger.sourceGroupUnread[sourceId] ?: emptyMap()
+                val removedInGroup = groupMap[group] ?: 0
+                val current = ledger.sourceUnread[sourceId] ?: 0
+                val nextSourceCount = current - removedInGroup
+                val nextGroupMap = groupMap - group
+                if (kept.isNotEmpty() && nextSourceCount > 0) {
                     nextGroups[sourceId] = kept
-                    ledger.sourceUnread[sourceId]?.let { nextUnread[sourceId] = it }
+                    nextUnread[sourceId] = nextSourceCount
+                    if (nextGroupMap.isNotEmpty()) nextGroupUnread[sourceId] = nextGroupMap
                 }
                 // 仅挂该组的源：归属与计数随组一并移除，不留空壳条目。
             }
         }
-        return succeed(ledger.copy(sourceUnread = nextUnread, sourceGroups = nextGroups))
+        return succeed(ledger.copy(
+            sourceUnread = nextUnread,
+            sourceGroups = nextGroups,
+            sourceGroupUnread = nextGroupUnread,
+        ))
     }
 
     /** 跨组移动：源从旧组原子转移到新组，未读计数随源走；旧组不留副本。 */
@@ -164,7 +194,11 @@ object UnreadCounter {
         }
         val nextGroups = ledger.sourceGroups +
             (event.sourceId to (currentGroups - from) + to)
-        return succeed(ledger.copy(sourceGroups = nextGroups))
+        val groupMap = ledger.sourceGroupUnread[event.sourceId] ?: emptyMap()
+        val movedCount = groupMap[from] ?: 0
+        val nextGroupMap = (groupMap - from) + (to to movedCount)
+        val nextGroupUnread = ledger.sourceGroupUnread + (event.sourceId to nextGroupMap)
+        return succeed(ledger.copy(sourceGroups = nextGroups, sourceGroupUnread = nextGroupUnread))
     }
 
     /** 归一分组键：空白标签归入默认桶；首尾空白裁掉，避免同组两名。 */
@@ -252,7 +286,9 @@ object UnreadCounter {
             }
         }
         return groupToSources.mapValues { (group, sources) ->
-            val unread = sources.sumOf { ledger.sourceUnread[it] ?: 0 }
+            val unread = sources.sumOf {
+                ledger.sourceGroupUnread[it]?.get(group) ?: 0
+            }
             UnreadGroupBucket(
                 key = group,
                 sourceCount = sources.size,

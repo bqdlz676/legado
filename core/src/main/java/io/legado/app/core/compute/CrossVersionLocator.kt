@@ -227,7 +227,8 @@ object CrossVersionLocator {
         val titlePasses = bestTitleIndex >= 0 && bestTitleScore >= confidenceThreshold
 
         when {
-            fpPasses && (!titlePasses || bestFpScore >= bestTitleScore) -> {
+            // 文本指纹身份线索优先于标题模糊：指纹过阈即走指纹通道，标题仅作指纹不成时的兜底近似。
+            fpPasses -> {
                 val chapter = newChapters[bestFpIndex]
                 val newOffset = proportionalOffset(oldPosition.offset, oldLen, chapter.text.length)
                 return VersionOutcome.Approximate(

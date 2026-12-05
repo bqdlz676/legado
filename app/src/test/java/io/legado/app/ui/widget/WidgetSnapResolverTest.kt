@@ -79,13 +79,13 @@ class WidgetSnapResolverTest {
     fun `cross row backward move computes land index and back shift`() {
         val state = landed(
             WidgetSnapResolver.resolve(
-                request(sourceIndex = 8, centerX = 0.5 / 3.0, centerY = 0.5 / 3.0),
+                request(sourceIndex = 8, centerX = 2.5 / 3.0, centerY = 0.5 / 3.0),
             ),
         )
 
         assertEquals(2, state.targetSlot)
         assertEquals(0, state.targetRow)
-        assertEquals(0, state.targetColumn)
+        assertEquals(2, state.targetColumn)
         assertEquals(2, state.landIndex)
         assertEquals(WidgetSnapShiftDirection.NEIGHBORS_SHIFT_TOWARD_BACK, state.shiftDirection)
         assertEquals(2..7, state.shiftedRange)

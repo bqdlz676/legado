@@ -104,10 +104,12 @@ enum class UnreadFailureCode {
  *
  * @property sourceUnread 源标识 -> 未读条数（去重口径，每源一条）
  * @property sourceGroups 源标识 -> 所属分组键集合
+ * @property sourceGroupUnread 源标识 ->（分组键 -> 该组内未读条数）；按组台账，删组 / 跨组移动按份扣减
  */
 data class UnreadLedger(
     val sourceUnread: Map<String, Int> = emptyMap(),
     val sourceGroups: Map<String, Set<String>> = emptyMap(),
+    val sourceGroupUnread: Map<String, Map<String, Int>> = emptyMap(),
 )
 
 /**

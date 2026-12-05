@@ -27,15 +27,16 @@ class SyncConflictJudgerTest {
 
     @Test
     fun `local newer than baseline pushes local to remote`() {
+        // 相对基线时刻差须 > 容忍带 2000ms 才判分叉；等值 / 带内属同时刻（见边界用例）。
         val state = SyncConflictJudger.judge(
-            local = entry(true, 3_000L),
+            local = entry(true, 4_000L),
             remote = entry(true, 1_000L),
             baseline = baseline(),
         )
         assertTrue(state is SyncConflictState.LocalModified)
         val out = state as SyncConflictState.LocalModified
         assertEquals(SyncMergeDirection.LOCAL_TO_REMOTE, out.direction)
-        assertEquals(3_000L, out.localAt)
+        assertEquals(4_000L, out.localAt)
         assertEquals(1_000L, out.remoteAt)
     }
 
@@ -43,14 +44,14 @@ class SyncConflictJudgerTest {
     fun `remote newer than baseline pulls remote to local`() {
         val state = SyncConflictJudger.judge(
             local = entry(true, 1_000L),
-            remote = entry(true, 3_000L),
+            remote = entry(true, 4_000L),
             baseline = baseline(),
         )
         assertTrue(state is SyncConflictState.RemoteModified)
         val out = state as SyncConflictState.RemoteModified
         assertEquals(SyncMergeDirection.REMOTE_TO_LOCAL, out.direction)
         assertEquals(1_000L, out.localAt)
-        assertEquals(3_000L, out.remoteAt)
+        assertEquals(4_000L, out.remoteAt)
     }
 
     @Test

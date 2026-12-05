@@ -119,12 +119,11 @@ class RenderBudgetContractTest {
 
     @Test
     fun `recovery needs consecutive healthy frames`() {
-        // 降级后前两帧健康只累计计数，第三帧达标才回升到 Stable。
+        // 降级后连续 HEALTHY_STREAK 帧健康，第三连达标当帧回升到 Stable（升降对称口径）。
         val tracker = RenderBudgetTracker(tier = tier, targetFps = fps, windowSize = window)
         repeat(3) { tracker.record(25.0, load()) }
         degraded(tracker.record(12.0, load()))
 
-        tracker.record(12.0, load())
         val second = tracker.record(12.0, load())
         assertTrue(second is RenderBudgetContract.BudgetOutcome.Degraded)
 

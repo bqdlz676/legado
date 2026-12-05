@@ -168,7 +168,7 @@ object SpeechResumeResolver {
         )
     }
 
-    /** 错误中断（引擎 / 网络）：回退一句重读；按同块失败次数与会话重试上限走重试档。 */
+    /** 错误中断（引擎 / 网络）：回退一句重读；会话重试上限闸放弃，同块失败上限闸换块，退避档由会话重试计数驱动。 */
     private fun resolveError(
         request: SpeechResumeRequest,
         current: SpeechChunkInfo,
@@ -214,9 +214,11 @@ object SpeechResumeResolver {
         val backtrack = if (request.manualBacktracked) 0 else 1
         val position = backtrackOneSentence(usable, current, request.currentSentenceInBlock, backtrack)
 
+        // 退避档位由会话重试计数驱动，同块失败次数只驱动上方换块闸；两计数分立，互不混用。
+        val retryAttempt = request.sessionRetryCount
         val retry = when {
-            request.blockFailures <= 1 -> RetryDecision.Immediate
-            else -> RetryDecision.BackoffMs(backoffDelay(request.blockFailures))
+            retryAttempt <= 1 -> RetryDecision.Immediate
+            else -> RetryDecision.BackoffMs(backoffDelay(retryAttempt))
         }
 
         return SpeechResumeOutcome.Normal(

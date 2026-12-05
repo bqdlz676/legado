@@ -13,7 +13,7 @@ package io.legado.app.ui.highlight
  *  2. 字符数为负 → [HighlightStatsRejectReason.NEGATIVE_CHAR_COUNT]；
  *  3. 色档键不在 [HighlightStatsTierKeys.ALLOWED] → [HighlightStatsRejectReason.INVALID_TIER_KEY]。
  *
- * 守恒口径：总条数与总字符数等于各色档之和；标签分面因一条多标签重复计入，不参与条数守恒。
+ * 守恒口径：总条数与总字符数等于各色档之和；标签分面一条多标签只计条数、字符数去重计一次，不参与条数守恒。
  */
 object HighlightStatsAggregator {
 
@@ -50,9 +50,14 @@ object HighlightStatsAggregator {
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
                 .distinct()
+            val firstTag = normalizedTags.firstOrNull()
             for (tag in normalizedTags) {
                 tagCounts[tag] = (tagCounts[tag] ?: 0) + 1
-                tagChars[tag] = (tagChars[tag] ?: 0) + entry.charCount
+            }
+            // 字符数按正文去重计一次：一条多标签的字符数只在标签分面归字典序首标签一次，
+            // 不按标签数重复累计；其余标签只挂标签名与条数。
+            if (firstTag != null) {
+                tagChars[firstTag] = (tagChars[firstTag] ?: 0) + entry.charCount
             }
 
             totalCount += 1

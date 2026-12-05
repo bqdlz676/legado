@@ -270,11 +270,14 @@ class SubtitleSynchronizerTest {
     }
 
     @Test
-    fun `applyOffsetFromNoSubtitleState_carriesOffset`() {
+    fun `offsetFromOutOfBoundsState_isRejectedFrozen`() {
+        // 查询晚于末段落入 OutOfBounds 冻结态；冻结态挡住后续偏移校正，状态原样保留。
         val state = load(cue(1_000L, 3_000L, "a"))
-        val gap = sync.reduce(state, SubtitleSyncEvent.Query(4_500L)).next
-        val adjusted = sync.reduce(gap, SubtitleSyncEvent.ApplyOffset(80L)).next
-        assertEquals(80L, (adjusted as SubtitleSyncState.Adjusting).offsetMs)
+        val beyond = sync.reduce(state, SubtitleSyncEvent.Query(4_500L)).next
+        val rejected = sync.reduce(beyond, SubtitleSyncEvent.ApplyOffset(80L)).next
+        val outOfBounds = rejected as SubtitleSyncState.OutOfBounds
+        assertTrue(outOfBounds.reason is SyncRejectReason.PositionOutOfBounds)
+        assertEquals(0L, outOfBounds.offsetMs)
     }
 
     @Test

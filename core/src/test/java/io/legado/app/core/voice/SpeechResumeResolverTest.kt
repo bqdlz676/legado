@@ -141,7 +141,7 @@ class SpeechResumeResolverTest {
     fun `失败两次走退避档延迟为基数翻倍`() {
         // 红点：第二次失败仍立即重试，或退避时长算错，本断言红。
         val out = normal(resolve(
-            request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.EngineError, blockFailures = 2),
+            request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.EngineError, sessionRetries = 2),
         ))
         val backoff = out.retry as RetryDecision.BackoffMs
         assertEquals(1_000L, backoff.delayMs)
@@ -184,7 +184,7 @@ class SpeechResumeResolverTest {
     fun `退避时间极大时封顶到上限`() {
         // 红点：退避不封顶挂出超长等待，本断言红。
         val out = normal(resolve(
-            request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.EngineError, blockFailures = 10),
+            request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.EngineError, sessionRetries = 10),
         ))
         val backoff = out.retry as RetryDecision.BackoffMs
         assertEquals(SpeechResumeResolver.BACKOFF_MAX_MS, backoff.delayMs)

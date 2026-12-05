@@ -412,11 +412,14 @@ object ChapterAnchorIndex {
         return ChapterAnchorResult.Ambiguous(candidates = candidates)
     }
 
-    /** 位置兜底匹配：锚未命中时，按卷次 + 序号在既有条目中找同位置章。 */
+    /**
+     * 位置兜底匹配：锚未命中时，按序号同位在既有条目中找同槽位章；卷次 / 序号是否一致
+     * 交由合并冲突分支判定——同位但卷次不符即判合并冲突并列留痕，不当新章追加。
+     */
     private fun matchByPosition(
         base: List<AnchorEntry>,
         record: ChapterRecord,
-    ): AnchorEntry? = base.firstOrNull { it.volume == record.volume && it.sequence == record.sequence }
+    ): AnchorEntry? = base.firstOrNull { it.sequence == record.sequence }
 
     /** 稳定锚生成：`a<卷次键>-<序号>`；卷次键对未标卷用占位卷，保证锚非空且位置确定。 */
     private fun makeAnchor(record: ChapterRecord): String {

@@ -14,7 +14,7 @@ import kotlin.math.max
  *   纯算术，不调系统日历、不引日期库。日序号只作连续比较的稳定序数，不格式化成日期标签。
  * - 达标：同一本地日内多条记录的阅读秒数**合并求和**，合计 **≥** [dailyThresholdSeconds] 算达标
  *   （等于阈值算达标，与统计件「严格大于挂机阈」口径不同：打卡阈值是达标线，踩到即过）。
- * - 补签窗口：只补最近 [makeupWindowDays] 天内（不含今日）的缺口；一次补签的缺口日计入连续串；
+ * - 补签窗口：只补最近一个达标日回推 [makeupWindowDays] 天内（不含今日）的缺口；一次补签的缺口日计入连续串；
  *   推演时从**最近的缺口**向前补，先补最贴近今日的缺口，以最大化当前连续天数。
  * - 跨时区对齐：记录自带 [CheckInRecord.offsetMinutes] 时按**当时观测到的偏移**归本地日；为空则用
  *   当前偏移。历史记录不按当前偏移重排——若把旧日记录挪到现偏移下重切，深夜打卡会被跨零点搬动、
@@ -206,8 +206,10 @@ object ReadingStreakTracker {
         val longestStreak = longestStreak(qualifiedDays)
         val breakDays = collectBreakDays(qualified, todayIndex)
 
-        // 补签推演：窗口 = [今日 − 窗口天数, 昨日]；缺口未达标且落在窗口内。
-        val windowStart = todayIndex - makeupWindowDays
+        // 补签推演：窗口锚点取最近一个达标日（今日达标即今日），自该锚点回推 makeupWindowDays；
+        // 早于锚点 −N 的旧缺口不进入可补签集合（最近合格日回推口径）。
+        val anchorDay = qualifiedDays.lastOrNull { it <= todayIndex } ?: todayIndex
+        val windowStart = anchorDay - makeupWindowDays
         val eligibleGaps = breakDays.filter { day -> day >= windowStart && day < todayIndex }
             .sorted()
         val applied = minOf(makeUpQuota, eligibleGaps.size)

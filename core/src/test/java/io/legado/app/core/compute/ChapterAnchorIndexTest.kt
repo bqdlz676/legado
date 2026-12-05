@@ -141,7 +141,8 @@ class ChapterAnchorIndexTest {
             ),
         )
         assertTrue(result is ChapterAnchorResult.InsufficientData)
-        assertTrue((result as ChapterAnchorResult.InsufficientData).reason.contains("锚"))
+        // 闸序（规格冻结）：序号非单调闸先于锚重复闸命中，理由按序号口径留痕。
+        assertTrue((result as ChapterAnchorResult.InsufficientData).reason.contains("序号"))
     }
 
     @Test

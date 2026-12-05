@@ -286,7 +286,12 @@ class SubtitleTrackSelectorTest {
     fun `rejected_preservesPreviousSnapshot`() {
         val r = roster(track("zh", "zh-CN"), track("en", "en-US"))
         val good = selected(selector.select(r, primaryId = "zh", secondaryId = "en"))
-        val bad = selector.select(r, primaryId = "zh", secondaryId = "zh")
+        val bad = selector.select(
+            r,
+            primaryId = "zh",
+            secondaryId = "zh",
+            previous = SubtitleTrackSelection(good.primary, good.secondary),
+        )
         val reject = rejected(bad)
         assertEquals("zh", reject.previous?.primary?.id)
         assertEquals("en", reject.previous?.secondary?.id)

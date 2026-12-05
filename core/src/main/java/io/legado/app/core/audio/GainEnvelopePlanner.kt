@@ -365,18 +365,25 @@ object GainEnvelopePlanner {
         ramp(Track.BACKGROUND, t, bg.nominalDb, recoveryMs, Segment.RECOVERY, state, curves, fades)
     }
 
-    /** 瞬时静音：单关键点落到地板，不出斜坡段。 */
+    /**
+     * 瞬时静音：单关键点落到地板，不出斜坡段。未在播且原本无曲线关键点的轨道只把运行态置地板，
+     * 不补写静音关键点（状态地板 ≠ 曲线关键点）；在播或已有曲线的轨道落一条地板关键点留痕。
+     */
     private fun muteInstant(
         track: Track,
         t: Long,
         st: TrackState,
         curves: MutableMap<Track, MutableList<Keyframe>>,
     ) {
+        val hadKeyframe = curves.getValue(track).isNotEmpty()
+        val wasActive = st.active
         st.active = false
         st.ramping = false
         st.duckMarked = false
         st.gainDb = GAIN_FLOOR_DB
-        append(curves.getValue(track), t, GAIN_FLOOR_DB, Segment.PLATEAU)
+        if (wasActive || hadKeyframe) {
+            append(curves.getValue(track), t, GAIN_FLOOR_DB, Segment.PLATEAU)
+        }
     }
 
     /**

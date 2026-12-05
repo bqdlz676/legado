@@ -218,7 +218,8 @@ class ThemeContrastResolverTest {
 
     @Test
     fun `invert complements every channel against 255`() {
-        assertEquals(ThemeContrastRgb(236, 241, 245), ThemeContrastResolver.invert(ink))
+        // 255−c：ink=(26,20,16) → (229,235,239)。
+        assertEquals(ThemeContrastRgb(229, 235, 239), ThemeContrastResolver.invert(ink))
     }
 
     @Test

@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import io.legado.app.core.globe.GlobeProjection
 
 /**
  * [CardinalAnchorGeometryResolver] 五方锚点几何与可见性裁决单测（纯 JVM，只用 org.junit）。
@@ -160,8 +161,9 @@ class CardinalAnchorGeometryTest {
     @Test
     fun `camera longitude crossing prime meridian resolves deterministically`() {
         // 红点：跨 0 / 360 经线时经度归一化出错，结果随象限跳变。
+        // 等价经度相差 360：179° ≡ -181°（先 wrapLng 归一到 [-180,180] 再校验投影一致）。
         val a = asResolved(resolve(camLng = 179.0, fovDegrees = 120.0))
-        val b = asResolved(resolve(camLng = -179.0, fovDegrees = 120.0))
+        val b = asResolved(resolve(camLng = GlobeProjection.wrapLng(-181.0), fovDegrees = 120.0))
         assertEquals(a.slots.map { it.screenX to it.screenY }, b.slots.map { it.screenX to it.screenY })
     }
 

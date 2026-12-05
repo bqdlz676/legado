@@ -161,7 +161,10 @@ object SettingRuleResolver {
         val declaredKeys = mutableSetOf<String>()
         declaredKeys.addAll(triggerTarget.keys)
         rules.forEach { rule ->
-            if (rule is SettingMutualRule) declaredKeys.addAll(rule.keys)
+            when (rule) {
+                is SettingMutualRule -> declaredKeys.addAll(rule.keys)
+                is SettingDependencyRule -> declaredKeys.add(rule.dependsOn)
+            }
         }
         val enabled = declaredKeys.filter { current[it] == true }.toSet()
         val requiredOn = closure(enabled, triggerTarget)

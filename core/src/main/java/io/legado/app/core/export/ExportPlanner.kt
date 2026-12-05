@@ -11,6 +11,7 @@ package io.legado.app.core.export
  *
  * 〔口径冻结〕
  * - 章节下标 0 起始，与目录顺序一致；段序号 1 起始（进文件名，不与章下标混用）。
+ * - 文件名保留段序号；同名章名在段内（章名主干）追加 `(2)(3)` 序号后缀，不撤段序号。
  * - 段字符数按各章 [ChapterSource.charCount] 求和预估；负字数按 0 计并在 notes 留痕。
  * - 文件名只给「主干名」，不含扩展名；扩展名由落盘层按导出格式决定。
  * - 任何残缺 / 非法输入一律落封闭 [ExportPlanResult] 失败分支；禁 `null`、禁静默降级、
@@ -278,10 +279,12 @@ object ExportPlanner {
         notes: MutableList<String>,
     ): List<PlanSegment> {
         val usedNames = mutableSetOf<String>()
+        val usedLabels = mutableMapOf<String, Int>()
         return groups.mapIndexed { order, range ->
             val segmentNo = order + 1
             val titles = range.map { chapters[it].title }
-            val label = segmentLabel(titles, range.first, notes)
+            val rawLabel = segmentLabel(titles, range.first, notes)
+            val label = resolveLabelDuplicate(rawLabel, usedLabels, notes)
             val negativeIndexes = range.filter { chapters[it].charCount < 0 }
             if (negativeIndexes.isNotEmpty()) {
                 notes += "负字数兜底：目录下标 ${negativeIndexes.joinToString(",")} 字数为负，按 0 计"
@@ -384,6 +387,26 @@ object ExportPlanner {
         val truncated = listOf(head, orderPart, tail).joinToString(NAME_SEPARATOR)
         notes += "超长截断：名称超过 $MAX_NAME_LENGTH 字符，按书名头部 + 段序 + 章名尾部截断"
         return truncated
+    }
+
+    /**
+     * 段内章名去重：同名章名第 2、3…份在章名主干追加 `(2)(3)` 后缀；段序号不在此步撤换。
+     * 判重键为段名章名部分（不含书名 / 段序号），避免不同段序被误判重名。
+     */
+    private fun resolveLabelDuplicate(
+        label: String,
+        usedLabels: MutableMap<String, Int>,
+        notes: MutableList<String>,
+    ): String {
+        val seen = usedLabels[label] ?: 0
+        if (seen == 0) {
+            usedLabels[label] = 1
+            return label
+        }
+        val suffixNo = seen + 1
+        usedLabels[label] = suffixNo
+        notes += "重名加序：章名「$label」重复出现，第 $suffixNo 份在段内追加后缀「${DUPLICATE_SUFFIX_FORMAT.format(suffixNo)}」"
+        return "$label${DUPLICATE_SUFFIX_FORMAT.format(suffixNo)}"
     }
 
     /** 重名加序：首个占用原名；同名第 2、3…个追加 `(2)(3)`；加序后超长再截基名。 */

@@ -160,7 +160,7 @@ class AnchorDriftCorrectorTest {
     @Test
     fun `左移超阈值拒绝 DriftOverThreshold`() {
         // 红点：负漂移取绝对值比较时漏取负号，超阈左移被误放行，类型断言会红。
-        val state = AnchorDriftCorrector.evaluate(anchor(oldStart = 10, oldEnd = 16), "甲乙批注原文片段丙丁")
+        val state = AnchorDriftCorrector.evaluate(anchor(oldStart = 9, oldEnd = 15), "甲乙批注原文片段丙丁")
         val rejected = state as Rejected
         assertEquals(DriftOverThreshold, rejected.reason)
     }

@@ -228,8 +228,8 @@ object ContextAnchorResolver {
             )
         }
 
-        // 特征五：地理层级与年代阶段相合——先秦阶段合封建诸侯国，后世阶段合州县今市；阶段不明不计分。
-        if (year != null && entity.geoLevel != null) {
+        // 特征五：地理层级与年代阶段相合——先秦阶段合封建诸侯国，后世阶段合州县今市；阶段不明或层级不明（UNSPECIFIED）不计分也不扣分。
+        if (year != null && entity.geoLevel != null && entity.geoLevel != GeoLevel.UNSPECIFIED) {
             val preImperial = year < PRE_IMPERIAL_BOUNDARY_YEAR
             val compatible = if (preImperial) {
                 entity.geoLevel == GeoLevel.FEUDAL_STATE

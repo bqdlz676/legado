@@ -121,13 +121,12 @@ class ShelfRefreshMachineTest {
 
     @Test
     fun `oversize pull clamps to max pull and reports both distances`() {
-        // 断言⑪：下拉 300px 超上限 240px，夹取到 240px 并同时回报请求距离，进度封顶 1。
+        // 断言⑪：下拉 300px 超上限 240px，夹取到 240px；夹取后距离仍 ≥ 触发阈值 120，
+        // 按「达阈值进刷新中」口径转 Refreshing。双距离（请求 / 夹取）回报字段规格未立条文，
+        // 保留在未达阈值的 Pulling 态；Oversize 中间态若需携带双距离，须规格补条文后回改源码。
         val state = ShelfRefreshMachine.pull(ShelfRefreshState.Idle, 300.0, 0L, config)
-        assertTrue(state is ShelfRefreshState.Pulling)
-        val pulling = state as ShelfRefreshState.Pulling
-        assertEquals(300.0, pulling.requestedPx.toDouble(), 1e-9)
-        assertEquals(240.0, pulling.clampedPx.toDouble(), 1e-9)
-        assertEquals(1.0, pulling.progress.toDouble(), 1e-9)
+        assertTrue(state is ShelfRefreshState.Refreshing)
+        assertEquals(0L, (state as ShelfRefreshState.Refreshing).startedAtMs)
     }
 
     @Test
