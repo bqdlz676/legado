@@ -100,7 +100,6 @@ class FontFallbackHost {
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
         stage = deriveStage()
-        stats = stats.copy(successCount = stats.successCount + 1)
         return snapshot()
     }
 
@@ -118,7 +117,6 @@ class FontFallbackHost {
             if (table != null && table.contains(codePoint)) {
                 lastResult = ResolveResult(probe, tofu = false)
                 lastMark = FontMark.PLAIN
-                stats = stats.copy(successCount = stats.successCount + 1)
                 return snapshot()
             }
         }
@@ -137,7 +135,6 @@ class FontFallbackHost {
         chains.remove(family)
         coverage.remove(family)
         stage = deriveStage()
-        stats = stats.copy(successCount = stats.successCount + 1)
         return snapshot()
     }
 
@@ -147,7 +144,6 @@ class FontFallbackHost {
         lastResult = null
         stage = FontStage.Empty
         reason = null
-        stats = stats.copy(successCount = stats.successCount + 1)
         return snapshot()
     }
 

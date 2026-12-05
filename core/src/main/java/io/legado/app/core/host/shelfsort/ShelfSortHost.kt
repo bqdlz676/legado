@@ -188,7 +188,7 @@ class ShelfSortHost {
         val absent = indexed.filter { !hasValue(it.book) }
         val base = comparatorFor(sortState.key)
         val comparator = if (sortState.order == SortOrder.DESC) base.reversed() else base
-        val ordered = present.sortedWith(compareBy(comparator).thenBy { it.index })
+        val ordered = present.sortedWith(comparator.thenBy { it.index })
         return ordered.map { it.book } + absent.map { it.book }
     }
 

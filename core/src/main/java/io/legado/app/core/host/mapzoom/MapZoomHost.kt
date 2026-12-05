@@ -150,8 +150,9 @@ class MapZoomHost {
         }
         val baseIndex = nearestTierIndex(state.level)
         var step = 0
+        // 方向必须先于分支计算：targetIndex 在分支外消费 dir，写在分支内会 Unresolved。
+        val dir = if (velocity > 0f) 1 else -1
         if (abs(velocity) > INERTIA_THRESHOLD) {
-            val dir = if (velocity > 0f) 1 else -1
             step = if (abs(velocity) >= 1f) MAX_TIER_STEP else 1
         }
         val targetIndex = (baseIndex + dir * step).coerceIn(0, TIERS.lastIndex)

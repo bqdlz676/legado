@@ -111,7 +111,7 @@ class PageTurnEffectHost {
         val complete = velocity >= VELOCITY_THRESHOLD && state.dragRatio >= COMPLETE_RATIO
         // 剩余距离：完成态离翻满还差 1-ratio；回弹态离归位还差 ratio。
         val remaining = if (complete) 1f - state.dragRatio else state.dragRatio
-        val rawMs = MIN_SETTLE_MS + (MAX_SETTLE_MS - MIN_SETTLE_MS) * remaining
+        val rawMs = MIN_SETTLE_MS + ((MAX_SETTLE_MS - MIN_SETTLE_MS) * remaining).toLong()
         val settle = rawMs.coerceIn(MIN_SETTLE_MS, MAX_SETTLE_MS)
         if (settle != rawMs) {
             stats = stats.copy(clampedCount = stats.clampedCount + 1)

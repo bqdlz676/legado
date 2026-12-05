@@ -243,7 +243,7 @@ class ShelfGroupHost {
         }
         val orderedIds: List<String> = when (kind) {
             GroupKind.CUSTOM -> customGroups.map { it.id }
-                .filter { buckets.containsKey(it.id) }
+                .filter { buckets.containsKey(it) }
                 .let { order ->
                     val fb = fallback().id
                     if (buckets.containsKey(fb)) order + fb else order
