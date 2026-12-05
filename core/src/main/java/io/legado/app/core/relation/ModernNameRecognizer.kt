@@ -74,7 +74,7 @@ object ModernNameRecognizer {
         var i = 0
         while (i < text.length) {
             val ch = text[i]
-            if (ch !in SURNAMES || !isCjk(ch)) {
+            if (ch.toString() !in SURNAMES || !isCjk(ch)) {
                 i++
                 continue
             }
