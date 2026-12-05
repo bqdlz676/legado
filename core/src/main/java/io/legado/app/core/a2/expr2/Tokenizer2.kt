@@ -42,12 +42,12 @@ object Tokenizer2 {
                     }
                     tokens.add(Token2(TokenKind2.NUMBER, source.substring(start, i), start))
                 }
-                c == '+' -> tokens.add(Token2(TokenKind2.PLUS, "+", i)); i++
-                c == '-' -> tokens.add(Token2(TokenKind2.MINUS, "-", i)); i++
-                c == '*' -> tokens.add(Token2(TokenKind2.STAR, "*", i)); i++
-                c == '/' -> tokens.add(Token2(TokenKind2.SLASH, "/", i)); i++
-                c == '(' -> tokens.add(Token2(TokenKind2.LPAREN, "(", i)); i++
-                c == ')' -> tokens.add(Token2(TokenKind2.RPAREN, ")", i)); i++
+                c == '+' -> { tokens.add(Token2(TokenKind2.PLUS, "+", i)); i++ }
+                c == '-' -> { tokens.add(Token2(TokenKind2.MINUS, "-", i)); i++ }
+                c == '*' -> { tokens.add(Token2(TokenKind2.STAR, "*", i)); i++ }
+                c == '/' -> { tokens.add(Token2(TokenKind2.SLASH, "/", i)); i++ }
+                c == '(' -> { tokens.add(Token2(TokenKind2.LPAREN, "(", i)); i++ }
+                c == ')' -> { tokens.add(Token2(TokenKind2.RPAREN, ")", i)); i++ }
                 else -> {
                     tokens.add(Token2(TokenKind2.BAD, c.toString(), i))
                     i++

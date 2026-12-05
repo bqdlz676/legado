@@ -1,7 +1,5 @@
 package io.legado.app.core.a2.expr2
 
-import kotlin.math.isFinite
-
 /**
  * 表达式求值内核（核心件）。
  *
@@ -133,7 +131,7 @@ object ExprEvaluator2 {
 
         /** 结果超出有限范围时钳到 ±MAX_VALUE，并记溢出。 */
         private fun clampIfNeeded(value: Double): Double {
-            if (isFinite(value)) return value
+            if (!value.isNaN() && !value.isInfinite()) return value
             overflow = true
             return if (value < 0) -Double.MAX_VALUE else Double.MAX_VALUE
         }

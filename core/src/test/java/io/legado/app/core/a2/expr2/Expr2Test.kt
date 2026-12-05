@@ -125,7 +125,7 @@ class Expr2Test {
         val result = ExprEvaluator2.evaluate("1e308*10")
         assertEquals(Double.MAX_VALUE, result.value, 1e-9)
         assertEquals(ExprMark2.CLAMPED, result.mark)
-        assertTrue(result.value.isFinite())
+        assertTrue(!result.value.isNaN() && !result.value.isInfinite())
     }
 
     /** 正常：累加器对账求值 / 三态分桶与除零 / 溢出 / 括号错配计数；Empty 基线全零。 */
