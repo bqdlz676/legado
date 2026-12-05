@@ -121,7 +121,7 @@ class BubbleAnchorPlacerTest {
     fun leftOverflow_rightFits_placedRight() {
         val outcome = BubbleAnchorPlacer.place(
             request(
-                anchorX = 60f, anchorY = 100f,
+                anchorX = 60f, anchorY = 100f, anchorW = 40f,
                 panelW = 160f, panelH = 200f,
                 viewportW = 300f, viewportH = 300f,
             ),
@@ -194,7 +194,7 @@ class BubbleAnchorPlacerTest {
     fun verticalFlow_rightSideFirst_placedRight() {
         val outcome = BubbleAnchorPlacer.place(
             request(
-                anchorX = 60f, anchorY = 100f,
+                anchorX = 60f, anchorY = 100f, anchorW = 40f,
                 panelW = 160f, panelH = 200f,
                 viewportW = 300f, viewportH = 300f,
                 flow = ReadingFlow.VERTICAL,

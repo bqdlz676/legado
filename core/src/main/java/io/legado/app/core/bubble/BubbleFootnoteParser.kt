@@ -12,8 +12,9 @@ package io.legado.app.core.bubble
  *  - 方括号：`[1]` / `［12］`，括号内阿拉伯数字（半角 / 全角）；
  *  - 圈号：①–⑳、㉑–㉟ 带圈数字；
  *  - 上标数字：⁰¹²³⁴⁵⁶⁷⁸⁹ 组成的上标数字串。
- * 定义区口径：一行首部（允许前导空白）出现上述标记、其后留有正文，即登记为该注号的文末定义；
- * 定义行标记之后的文本不再二次扫描为引用点。首部标记后正文为空的行不算定义，回落正文扫描。
+ * 定义区口径：一行首部（允许前导空白）出现上述标记、其后留有正文且正文不再以另一标记开头，
+ * 才登记为该注号的文末定义；首部标记后正文仍紧跟另一标记的行属密集引用正文行，回落整行正文
+ * 扫描；定义行标记之后的文本不再二次扫描为引用点。首部标记后正文为空的行不算定义，回落正文扫描。
  *
  * 〔配对与孤立口径〕引用点按归一注号与定义配对；同一注号多处引用共用同一条定义；定义缺失的
  * 引用进孤立清单并计数，不静默丢弃；定义重复（同号两条及以上）整文拒绝并列出重复注号。
@@ -156,8 +157,13 @@ object BubbleFootnoteParser {
         val leading = tryMarker(line, lead.length)
 
         if (leading != null) {
-            val body = line.substring(leading.end).trim()
-            if (body.isNotEmpty()) {
+            val remainder = line.substring(leading.end)
+            val body = remainder.trim()
+            // 首部标记之后仍紧跟另一处标记：该行是密集引用正文行，不是文末定义行，
+            // 回落整行正文扫描，避免把引用行误登记成定义而触发重复定义拒绝。
+            val relStart = remainder.indexOfFirst { it != ' ' && it != '\t' }
+            val bodyStartsMarker = relStart >= 0 && tryMarker(line, leading.end + relStart) != null
+            if (body.isNotEmpty() && !bodyStartsMarker) {
                 definitions.add(
                     FootnoteDefinition(
                         noteNumber = leading.noteNumber,

@@ -88,11 +88,14 @@ object SheetHeightSnapper {
         }
 
         val lowTarget = screenHeight * SheetTier.LOW.fraction
-        // 各档调整后目标高：仅中档在内容不足时贴合内容高；高档 / 全屏按档位比例落位，
-        // 低档托底不低于低档高；返回 (目标高, 是否贴合内容)。
+        // 各档调整后目标高：中档 / 高档在内容不足时贴合内容高；全屏按档位比例落位，
+        // 低档托底不低于低档高；未给内容行（contentMinHeight = 0）一律不贴合。
         fun adjustedTarget(tier: SheetTier): Pair<Double, Boolean> {
             val rawTarget = screenHeight * tier.fraction
-            if (tier == SheetTier.LOW || tier == SheetTier.FULL || tier == SheetTier.HIGH) {
+            if (tier == SheetTier.LOW || tier == SheetTier.FULL) {
+                return rawTarget to false
+            }
+            if (contentMinHeight <= 0.0) {
                 return rawTarget to false
             }
             if (contentMinHeight >= rawTarget - COMPARE_EPSILON * screenHeight) {

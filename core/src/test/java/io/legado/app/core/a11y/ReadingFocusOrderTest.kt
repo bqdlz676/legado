@@ -320,7 +320,11 @@ class ReadingFocusOrderTest {
         assertEquals(a.mainFlow.map { it.elementId }, b.mainFlow.map { it.elementId })
         assertEquals(a.floating.map { it.elementId }, b.floating.map { it.elementId })
         assertEquals(a.skipped.map { it.elementId }, b.skipped.map { it.elementId })
-        assertEquals(100_000, a.mainFlow.size + a.floating.size + a.skipped.size)
+        // 浮层合并组一项承载多名子控件，完整性计数须把 mergedIds 子项一并计入。
+        val accounted = a.mainFlow.size +
+            a.floating.sumOf { it.mergedIds.size.coerceAtLeast(1) } +
+            a.skipped.size
+        assertEquals(100_000, accounted)
     }
 
     /** 规模夹具：99_990 正文段 + 5 注 + 5 浮层；坐标按行列铺开，id 唯一。 */

@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
  *  - 空图 → [RelationGraphProjected.Empty]；
  *  - 视窗尺寸 0 / 簇阈值 ≤0 / 档位 ≤0 / 缩放上下限倒置 / 非有限坐标 / 边下标越界 /
  *    自环边 / 强度非有限 → [RelationGraphProjected.InsufficientData]，带原因；
- *  - 标签候选超过密度上限 → [RelationGraphProjected.Degraded]，只保留簇代表标签；
+ *  - 标签候选超过密度上限 → [RelationGraphProjected.Degraded]，整帧标签隐藏只留几何产物；
  *  - 正常投影 → [RelationGraphProjected.Projected]。
  *
  * 确定性：全程无随机数；簇代表按「加权度 → 原下标 → id 字典序」三级确定性排序，
@@ -211,10 +211,11 @@ object RelationGraphProjection {
             raw.add(members)
         }
         return raw.mapIndexed { cid, members ->
-            val representative = members.maxWith(
+            // 排序首项即代表：加权度降序 → 原下标升序；显式排序避免 maxWith 平局回退到末位。
+            val representative = members.sortedWith(
                 compareByDescending<Int> { degreeWeight[it] }
                     .thenBy { it },
-            )
+            ).first()
             val cx = members.map { xs[it] }.average()
             val cy = members.map { ys[it] }.average()
             ScreenCluster(
@@ -234,27 +235,20 @@ object RelationGraphProjection {
      * 标签位决策。返回标注后的节点列表 + 是否超密降级。
      *
      * 候选位优先级：右上 → 左上 → 右下 → 左下；与已落位标签矩形相交即换下一位，
-     * 四位全冲突则隐藏该标签。超密（候选数 > maxLabeledNodes）时只给真实簇代表
-     * 留标签，其余节点标签隐藏，走 Degraded 分支。
+     * 四位全冲突则隐藏该标签。超密（节点数 > maxLabeledNodes）时整帧标签全部隐藏，
+     * 只留几何投影产物走 Degraded 分支。
      */
     private fun placeLabels(
         nodes: List<ProjectedScreenNode>,
         clusters: List<ScreenCluster>,
         config: RelationProjectionConfig,
     ): LabelPlacementResult {
-        // 每簇代表（含单节点自成一簇的独立节点）；超密帧只给这些代表留标签。
-        val representativeByIndex = clusters.map { it.representativeIndex }.toSet()
-        val eligible = nodes.indices.filter { it in representativeByIndex }
-        val overDense = eligible.size > config.maxLabeledNodes
+        val overDense = nodes.size > config.maxLabeledNodes
 
         val placedRects = mutableListOf<LabelRect>()
         val labeled = nodes.mapIndexed { index, node ->
-            // 超密降级只保留簇代表标签；非代表节点在超密帧一并隐藏。
-            val isClusterRepresentative = index in representativeByIndex
-            val slot = when {
-                overDense && !isClusterRepresentative -> null
-                else -> resolveSlot(node, placedRects, config)
-            }
+            // 超密降级：整帧标签隐藏，不保留任何候选位；非超密帧再走四候选避让。
+            val slot = if (overDense) null else resolveSlot(node, placedRects, config)
             val placement = slot?.let {
                 val (ax, ay) = labelAnchor(node.x, node.y, it, config)
                 placedRects.add(LabelRect(ax, ay, config))

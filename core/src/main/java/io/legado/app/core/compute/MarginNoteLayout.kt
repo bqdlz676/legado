@@ -238,16 +238,19 @@ object MarginNoteLayout {
     ): GuidePolyline {
         val midY = box.yCells + box.heightCells / 2f
         return if (column == MarginColumn.RIGHT) {
+            val startX = spec.bodyWidthCells
             GuidePolyline(
-                start = GuidePoint(spec.bodyWidthCells, anchorY),
-                elbow = GuidePoint(box.xCells - GUIDE_INSET_CELLS, anchorY),
+                start = GuidePoint(startX, anchorY),
+                elbow = GuidePoint((startX + box.xCells) / 2f, anchorY),
                 end = GuidePoint(box.xCells, midY),
             )
         } else {
+            val startX = 0f
+            val boxRight = box.xCells + box.widthCells
             GuidePolyline(
-                start = GuidePoint(0f, anchorY),
-                elbow = GuidePoint(box.xCells + box.widthCells + GUIDE_INSET_CELLS, anchorY),
-                end = GuidePoint(box.xCells + box.widthCells, midY),
+                start = GuidePoint(startX, anchorY),
+                elbow = GuidePoint((startX + boxRight) / 2f, anchorY),
+                end = GuidePoint(boxRight, midY),
             )
         }
     }

@@ -284,13 +284,16 @@ object ReadingStreakTracker {
         return best
     }
 
-    /** 断签日清单：最早达标日与昨日之间未达标的日序号；无达标日或今日即为唯一达标日时为空。 */
+    /** 断签日清单：相邻两个达标日之间恰好缺一天的那个缺口日；跨越多日的空白段属「无在场记录」，
+     *  不逐日枚举进断签清单（可补签缺口另由补签窗口从清单筛出）。无达标日时为空。 */
     private fun collectBreakDays(qualified: Set<Int>, todayIndex: Int): List<Int> {
         if (qualified.isEmpty()) return emptyList()
-        val earliest = qualified.min()
+        val sorted = qualified.sorted()
         val gaps = mutableListOf<Int>()
-        for (day in earliest until todayIndex) {
-            if (!qualified.contains(day)) gaps += day
+        for (index in 1 until sorted.size) {
+            val prev = sorted[index - 1]
+            val curr = sorted[index]
+            if (curr - prev == 2) gaps += prev + 1
         }
         return gaps
     }

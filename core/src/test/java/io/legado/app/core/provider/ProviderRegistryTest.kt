@@ -125,7 +125,9 @@ class ProviderRegistryTest {
     fun `null implementation is rejected as invalid`() {
         // 依据：ProviderRegistry.kt Invalid —— 实现为空返回明确错误文本，不静默放行
         val registry = ProviderRegistry()
-        val result = registry.register(PortAlpha::class.java, null as PortAlpha)
+        // 以可空引用传入 null；非空断言转换（null as PortAlpha）会在调用前先抛 NPE，走不到拒绝分支。
+        val nullImpl: PortAlpha? = null
+        val result = registry.register(PortAlpha::class.java, nullImpl)
 
         assertTrue(result is ProviderRegistry.RegistryResult.Invalid)
         val invalid = result as ProviderRegistry.RegistryResult.Invalid

@@ -121,7 +121,10 @@ object SettingRuleResolver {
         val declaredKeys = mutableSetOf<String>()
         declaredKeys.addAll(triggerTarget.keys)
         rules.forEach { rule ->
-            if (rule is SettingMutualRule) declaredKeys.addAll(rule.keys)
+            when (rule) {
+                is SettingMutualRule -> declaredKeys.addAll(rule.keys)
+                is SettingDependencyRule -> declaredKeys.add(rule.dependsOn)
+            }
         }
         rules.forEach { rule ->
             if (rule is SettingDependencyRule && rule.dependsOn !in declaredKeys) {

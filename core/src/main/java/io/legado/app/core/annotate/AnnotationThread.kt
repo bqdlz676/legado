@@ -281,6 +281,7 @@ object AnnotationThread {
                 buffer += reply
             } else {
                 if (buffer.isNotEmpty()) segments += flushSegment(buffer)
+                buffer.clear()
                 buffer += reply
             }
         }

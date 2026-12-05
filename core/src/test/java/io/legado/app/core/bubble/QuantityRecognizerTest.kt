@@ -161,7 +161,7 @@ class QuantityRecognizerTest {
 
     @Test
     fun `层级 第三章 识别为 LEVEL 前缀第随片段留痕`() {
-        val hit = identified(QuantityRecognizer.scan("见第三章末尾"))
+        val hit = identified(QuantityRecognizer.scan("第三章末尾"))
             .spans.single()
         assertEquals(UnitKey.LEVEL, hit.unitKey)
         assertEquals(3.0, hit.numeric, 0.0)

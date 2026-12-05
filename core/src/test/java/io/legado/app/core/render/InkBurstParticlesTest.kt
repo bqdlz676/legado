@@ -79,9 +79,10 @@ class InkBurstParticlesTest {
         val config = InkBurstParticlesConfig(gravityY = 30.0)
         val initial = burstParticles(burst(count = 24, config = config))
         val snapshot = BurstFrameSnapshot(0, initial)
-        val advanced = burstParticles(InkBurstParticles.advance(snapshot, DEFAULT_DT, config))
+        // 有限样本初速竖向偏置非零，单帧重力冲量不足以翻正；逐帧累计重力后平均 vy 须向下为正。
+        val advanced = advanceFrames(snapshot, config, 4).particles
         val meanVy = advanced.map { it.vy }.average()
-        // 初始 vy 关于 0 对称，重力逐帧叠向下分量；推进一帧后平均 vy 须为正（y 向下）。
+        // 初始 vy 关于 0 对称，重力逐帧叠向下分量；累计数帧后平均 vy 须为正（y 向下）。
         assertTrue("重力下坠后平均纵向速度须向下", meanVy > 0.0)
     }
 

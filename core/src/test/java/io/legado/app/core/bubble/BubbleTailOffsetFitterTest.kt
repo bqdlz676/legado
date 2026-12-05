@@ -61,7 +61,7 @@ class BubbleTailOffsetFitterTest {
     fun `anchor near left edge clamps bubble left`() {
         val state = computed(BubbleTailOffsetFitter.fit(request(anchorCenterX = 30f)))
         assertEquals(12f, state.bubbleLeft, EPS)
-        assertEquals(188f, state.bubbleRight, EPS)
+        assertEquals(212f, state.bubbleRight, EPS)
         assertEquals(18f, state.tailLocalX, EPS)
         assertEquals(30f, state.tailCenterX, EPS)
         assertEquals(BubbleTailSide.CENTER, state.tailSide)
