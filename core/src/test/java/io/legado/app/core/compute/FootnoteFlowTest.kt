@@ -52,6 +52,15 @@ class FootnoteFlowTest {
         return result as FootnoteFlowResult.Degraded
     }
 
+    /** 取任意有格位状态（Laid/Continued/Degraded）的 pages+carried；数据不足态回空对。 */
+    private fun pagesCarriedOf(result: FootnoteFlowResult): Pair<List<FootnotePageLayout>, List<CarriedEntry>> =
+        when (result) {
+            is FootnoteFlowResult.Laid -> result.pages to result.carried
+            is FootnoteFlowResult.Continued -> result.pages to result.carried
+            is FootnoteFlowResult.Degraded -> result.pages to result.carried
+            is FootnoteFlowResult.InsufficientData -> emptyList<FootnotePageLayout>() to emptyList()
+        }
+
     @Test
     fun `单条注文整条装入锚页脚注区`() {
         // 红点：注文被误拆成多段，或格位行数 / 序号漂移，status / lines 断言会红。
@@ -287,13 +296,15 @@ class FootnoteFlowTest {
         )
         val first = FootnoteFlow.layout(marks, config = config(capacity = 2))
         val second = FootnoteFlow.layout(marks, config = config(capacity = 2))
+        val (firstPages, firstCarried) = pagesCarriedOf(first)
+        val (secondPages, secondCarried) = pagesCarriedOf(second)
         assertEquals(
-            first.pages.map { it.slots.map { slot -> slot.seqNo to slot.lines } },
-            second.pages.map { it.slots.map { slot -> slot.seqNo to slot.lines } },
+            firstPages.map { it.slots.map { slot -> slot.seqNo to slot.lines } },
+            secondPages.map { it.slots.map { slot -> slot.seqNo to slot.lines } },
         )
         assertEquals(
-            first.carried.map { it.seqNo to it.remainingLineCount },
-            second.carried.map { it.seqNo to it.remainingLineCount },
+            firstCarried.map { it.seqNo to it.remainingLineCount },
+            secondCarried.map { it.seqNo to it.remainingLineCount },
         )
     }
 
