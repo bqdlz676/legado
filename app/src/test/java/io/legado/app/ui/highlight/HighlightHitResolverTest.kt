@@ -229,7 +229,7 @@ class HighlightHitResolverTest {
     @Test
     fun `cross chapter sort orders chapter asc then offset asc`() {
         val sources = listOf(
-            source(1, "乙章节乙章节", span(1, 3, HighlightMark.KEY_POINT)),
+            source(1, "章节乙章节", span(0, 2, HighlightMark.KEY_POINT)),
             source(
                 0,
                 "甲章节甲乙章节",

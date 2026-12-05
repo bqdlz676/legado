@@ -103,12 +103,14 @@ object HighlightBlendCalculator {
      * 输入已通过 [validate]，档键均可在表内查到 rank。
      */
     private fun resolveTier(layers: List<BlendLayer>): String {
+        // Comparator 契约：compare(a, b) 返回负值表示 a 小于 b；maxWithOrNull 取最大者。
+        // rank / 不透明度数值大者在前，并列按输入下标升序取首现。
         val winner = layers.indices.maxWithOrNull(
             Comparator { a, b ->
-                val rankCmp = (tierRank(layers[b].tierKey) ?: 0)
-                    .compareTo(tierRank(layers[a].tierKey) ?: 0)
+                val rankCmp = (tierRank(layers[a].tierKey) ?: 0)
+                    .compareTo(tierRank(layers[b].tierKey) ?: 0)
                 if (rankCmp != 0) return@Comparator rankCmp
-                val opacityCmp = layers[b].opacity.compareTo(layers[a].opacity)
+                val opacityCmp = layers[a].opacity.compareTo(layers[b].opacity)
                 if (opacityCmp != 0) return@Comparator opacityCmp
                 a.compareTo(b)
             },

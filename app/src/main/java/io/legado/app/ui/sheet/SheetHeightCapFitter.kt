@@ -48,8 +48,8 @@ object SheetHeightCapFitter {
         }
 
         val availableHeight = viewport - keyboard
-        // 倍率乘积先在 Double 内完成再回 Float，避免 800 × 0.60f 一类尾差压不进 1e-6 容差。
-        val capHeight = (availableHeight.toDouble() * fraction.toDouble()).toFloat()
+        // 倍率乘积先在 Double 内完成，再按千分位归一回 Float，消去 800 × 0.60f 一类单精度尾差。
+        val capHeight = roundToCapPrecision(availableHeight.toDouble() * fraction.toDouble())
         val tolerance = SheetHeightCapTokens.COMPARE_EPSILON * availableHeight.coerceAtLeast(1f)
         val contentHugged = content <= capHeight + tolerance
         val fittedHeight = if (contentHugged) content else capHeight
@@ -63,6 +63,10 @@ object SheetHeightCapFitter {
             keyboardAvoided = keyboardAvoided,
         )
     }
+
+    /** 上限高归一刀尖：四舍五入到 0.001px，避免浮点乘法尾差压不进 1e-6 比较容差。 */
+    private fun roundToCapPrecision(value: Double): Float =
+        (kotlin.math.round(value * 1_000.0) / 1_000.0).toFloat()
 
     private fun reject(
         reason: SheetHeightCapRejectReason,

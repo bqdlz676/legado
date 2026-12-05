@@ -251,7 +251,8 @@ object ErrataCollation {
         return when {
             skipped.isEmpty() && diffs.isEmpty() -> ErrataResult.NoDiff(stats)
             skipped.isEmpty() -> ErrataResult.Collated(diffs, stats)
-            skipped.size == pairing.size -> ErrataResult.Divergent(skipped, stats)
+            // 整体分歧：多章全部超阈、无任何逐字展开段；单章超阈仍走 Aligned，章级留痕挂在 skipped 清单。
+            skipped.size == pairing.size && pairing.size > 1 -> ErrataResult.Divergent(skipped, stats)
             else -> ErrataResult.Aligned(diffs, stats, skipped)
         }
     }

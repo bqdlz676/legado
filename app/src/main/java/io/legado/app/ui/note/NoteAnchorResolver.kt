@@ -160,10 +160,12 @@ object NoteAnchorResolver {
             val end = cursor + anchorText.length
             val paraIndex = paragraphIndexAt(paragraphStarts, cursor)
             val paraStart = paragraphStarts[paraIndex]
-            val paraEnd = paragraphStarts.getOrElse(paraIndex + 1) { body.length } - 1
+            // 本段字符半开区间 [paraStart, paraCharEnd)：中段止于下段起点前一字（换行位除外），末段止于正文末尾。
+            val nextStart = paragraphStarts.getOrElse(paraIndex + 1) { body.length }
+            val paraCharEnd = if (paraIndex + 1 < paragraphStarts.size) nextStart - 1 else body.length
             // 指纹窗口只在本段内截取：跨段重复段落的前后文不互相串味，保证同文重复段指纹一致。
             val before = body.substring(maxOf(paraStart, cursor - contextWindow), cursor)
-            val after = body.substring(end, minOf(paraEnd, end + contextWindow))
+            val after = body.substring(end, minOf(paraCharEnd, end + contextWindow))
             out += Occurrence(
                 paragraphIndex = paraIndex,
                 start = cursor,
