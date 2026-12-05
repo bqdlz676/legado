@@ -16,7 +16,7 @@ enum class HealthLevel {
  * @param suggestion 对应分级的处置建议文案
  * @param tag 三态标记，供上层统计消费
  */
-data class HealthVerdict(
+data class HealthVerdictResult(
     val level: HealthLevel,
     val reasons: List<String>,
     val suggestion: String,
@@ -53,7 +53,7 @@ object HealthVerdict {
         stuck: Boolean,
         slowFrames: Int,
         memoryValid: Boolean,
-    ): HealthVerdict {
+    ): HealthVerdictResult {
         val reasons = mutableListOf<String>()
         val ratio = HealthCheck.clampRatio(memoryRatio)
         val tag = when {
@@ -76,7 +76,7 @@ object HealthVerdict {
             slowFrames > 0 || ratio >= NOTICE_MEMORY -> HealthLevel.NOTICE
             else -> HealthLevel.HEALTHY
         }
-        return HealthVerdict(level, reasons, suggestionFor(level), tag)
+        return HealthVerdictResult(level, reasons, suggestionFor(level), tag)
     }
 
     /** 分级对应处置建议；严重档提示减负与回收，降级档提示关重特效。 */
