@@ -46,9 +46,9 @@ class ModernGraphExtractorTest {
     fun `段内两两共现累计边权重并记章节`() {
         val chapters = listOf(
             chapter("第一章", "王明和李娜在庭院里说话。", "王明又和李娜说起旧事。"),
-            chapter("第二章", "王明独自走在长街上。"),
-            chapter("第三章", "王明在书房里翻阅书卷。"),
-            chapter("第四章", "王明来到城外的渡口。"),
+            chapter("第二章", "王明独自走在长街上。", "李娜在巷口驻足。"),
+            chapter("第三章", "王明在书房里翻阅书卷。", "李娜翻看手上的信笺。"),
+            chapter("第四章", "王明来到城外的渡口。", "李娜沿着河渠缓行。"),
             chapter("第五章", "王明回望城里的灯火。"),
             chapter("第六章", "王明遇见赶路的客商。"),
         )
@@ -92,7 +92,7 @@ class ModernGraphExtractorTest {
         val source = PersonGraphSources.modern()
         val chapters = listOf(
             chapter("第一章", "王明和李娜在庭院里说话。", "王明又和李娜说起旧事。"),
-            chapter("第二章", "王明独自走在长街上。"),
+            chapter("第二章", "王明独自走在长街上。", "王明驻足回望长街。"),
         )
         val graph = source.extract(chapters, "经源头书")
         assertTrue(graph.nodes.isNotEmpty())

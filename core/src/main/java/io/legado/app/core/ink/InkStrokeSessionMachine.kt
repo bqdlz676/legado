@@ -89,8 +89,15 @@ object InkStrokeSessionMachine {
         )
 
         is StrokeSessionState.Drafting -> {
+            // 会话 Begin 已完成起笔；委托采样器时空草稿对采样中态（空列），首触点按采样器首点
+            // 无条件准入口径保留，不能把空草稿折成采样器 Idle，否则采样器按「未起笔」拒收。
+            val samplerSeed = if (state.points.isEmpty()) {
+                StrokeState.Sampling(emptyList())
+            } else {
+                StrokeState.Sampling(state.points)
+            }
             val samplerState = InkStrokeSampler.transition(
-                state = draftToSampler(state),
+                state = samplerSeed,
                 event = StrokeEvent.Move(event.x, event.y, event.timestampMs, event.pressure),
                 config = samplerConfig,
             )
