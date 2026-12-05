@@ -68,6 +68,7 @@ object TabColumnMapper {
 
         val cells = mutableListOf<TabColumnCell>()
         var column = 0
+        var anchorColumn = 0
         var visualLine = 0
         var logicalLine = 0
         var maxColumn = 0
@@ -84,6 +85,7 @@ object TabColumnMapper {
                 logicalLine += 1
                 visualLine += 1
                 column = 0
+                anchorColumn = 0
                 index += charCount
                 continue
             }
@@ -95,6 +97,7 @@ object TabColumnMapper {
                 val rejected = outcome.rejected
                 if (rejected != null) return rejected
                 column = outcome.landing
+                anchorColumn = outcome.landing
                 visualLine = outcome.visualLine
                 maxColumn = maxOf(maxColumn, column)
                 index += charCount
@@ -106,11 +109,17 @@ object TabColumnMapper {
                 if (lineBreak is TabColumnState.Rejected) return lineBreak
                 visualLine += 1
                 column = 0
+                anchorColumn = 0
             }
 
-            cells.add(TabColumnCell(codePoint = codePoint, displayColumn = column, visualLine = visualLine))
-            maxColumn = maxOf(maxColumn, column)
-            column += width
+            // 零宽组合 / 包围附加字符贴在前一基字列上，不另占列、不推进列号。
+            val displayColumn = if (width == 0) anchorColumn else column
+            cells.add(TabColumnCell(codePoint = codePoint, displayColumn = displayColumn, visualLine = visualLine))
+            maxColumn = maxOf(maxColumn, displayColumn)
+            if (width > 0) {
+                anchorColumn = column
+                column += width
+            }
             index += charCount
         }
 

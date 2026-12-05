@@ -160,6 +160,8 @@ object QuoteWindowCutter {
         if (start >= hitStart) return 0
         var i = start
         while (i < hitStart) {
+            // 起点已贴正文首字（i == 0）：左侧无字符可作边界，按强切回退 0，不取下标 -1。
+            if (i == 0) return 0
             if (text[i - 1] in ANY_BREAK) return i - start
             i += 1
         }

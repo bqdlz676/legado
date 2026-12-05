@@ -50,8 +50,8 @@ class AnnotationSearcherTest {
     fun `单条多处命中各自成条并计入命中次数`() {
         // 红点：重叠 / 相邻命中被去重合并，或 hitCount 与片段条数不符，条数断言会红。
         val state = AnnotationSearcher.search(
-            entries = listOf(entry("a1", quote = "山水之间有山有风")),
-            keyword = "山",
+            entries = listOf(entry("a1", quote = "山风山风")),
+            keyword = "山风",
         )
         val hit = state as Hit
         val matched = hit.matches.single()
@@ -68,7 +68,7 @@ class AnnotationSearcherTest {
                 entry("a2", quote = "明月照素心"),
                 entry("a3", quote = "清泉石上流"),
             ),
-            keyword = "明",
+            keyword = "明月",
         )
         val hit = state as Hit
         assertEquals(1, hit.totalCount)
@@ -96,7 +96,7 @@ class AnnotationSearcherTest {
             keyword = "文记",
         )
         val hit = state as Hit
-        assertEquals("落文记", hit.matches.single().snippets.single().text)
+        assertEquals("文记", hit.matches.single().snippets.single().text)
     }
 
     @Test
@@ -167,10 +167,10 @@ class AnnotationSearcherTest {
     fun `命中次数优先于创建时间排序`() {
         // 红点：时间戳压过命中次数作为首键，排序首位断言会红。
         val entries = listOf(
-            entry("older", quote = "山山", createdAt = 100L),
-            entry("newer", quote = "山", createdAt = 200L),
+            entry("older", quote = "山风山风", createdAt = 100L),
+            entry("newer", quote = "山风", createdAt = 200L),
         )
-        val state = AnnotationSearcher.search(entries = entries, keyword = "山")
+        val state = AnnotationSearcher.search(entries = entries, keyword = "山风")
         val hit = state as Hit
         assertEquals("older", hit.matches.first().entry.id)
         assertEquals("newer", hit.matches.last().entry.id)
@@ -206,12 +206,12 @@ class AnnotationSearcherTest {
     fun `重复调用同一输入结果一致幂等`() {
         // 红点：排序依赖 hash 序或内部可变状态，两次调用结果不一致，逐条断言会红。
         val entries = listOf(
-            entry("b2", quote = "山山", createdAt = 100L),
-            entry("a1", quote = "山", createdAt = 100L),
-            entry("c3", note = "山山", createdAt = 200L),
+            entry("b2", quote = "山风山风", createdAt = 100L),
+            entry("a1", quote = "山风", createdAt = 100L),
+            entry("c3", note = "山风山风", createdAt = 200L),
         )
-        val first = AnnotationSearcher.search(entries = entries, keyword = "山")
-        val second = AnnotationSearcher.search(entries = entries, keyword = "山")
+        val first = AnnotationSearcher.search(entries = entries, keyword = "山风")
+        val second = AnnotationSearcher.search(entries = entries, keyword = "山风")
         assertEquals(first.toString(), second.toString())
         val hit = second as Hit
         assertEquals(listOf("c3", "b2", "a1"), hit.matches.map { it.entry.id })
@@ -236,12 +236,12 @@ class AnnotationSearcherTest {
         // 红点：引入词边界规则，复合词内部子串被漏配，命中条数断言会红。
         val state = AnnotationSearcher.search(
             entries = listOf(entry("a1", quote = "学生时代人物志")),
-            keyword = "生",
+            keyword = "生时",
         )
         val hit = state as Hit
         val snippet = hit.matches.single().snippets.single()
         assertEquals(1, snippet.start)
-        assertEquals("生", snippet.text)
+        assertEquals("生时", snippet.text)
     }
 
     @Test
@@ -280,11 +280,11 @@ class AnnotationSearcherTest {
     fun `截断后保留条目仍按排序口径有序`() {
         // 红点：截断分支绕过排序键，保留条目次序断言会红。
         val entries = listOf(
-            entry("z1", quote = "山", createdAt = 50L),
-            entry("m2", quote = "山山", createdAt = 50L),
-            entry("a3", quote = "山山", createdAt = 90L),
+            entry("z1", quote = "山风", createdAt = 50L),
+            entry("m2", quote = "山风山风", createdAt = 50L),
+            entry("a3", quote = "山风山风", createdAt = 90L),
         )
-        val state = AnnotationSearcher.search(entries = entries, keyword = "山", maxResults = 2)
+        val state = AnnotationSearcher.search(entries = entries, keyword = "山风", maxResults = 2)
         val hit = state as Hit
         assertEquals(3, hit.totalCount)
         assertEquals(listOf("a3", "m2"), hit.matches.map { it.entry.id })

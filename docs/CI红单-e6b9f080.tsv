@@ -1,0 +1,926 @@
+file	line	col	message
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	108	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	117	47	Argument type mismatch: actual type is 'AliasEntry', but 'List<AliasEntry>' was expected.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	119	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	129	47	Argument type mismatch: actual type is 'AliasEntry', but 'List<AliasEntry>' was expected.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	131	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	145	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	158	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	166	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	174	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	186	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	202	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	203	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	213	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	222	47	Argument type mismatch: actual type is 'AliasEntry', but 'List<AliasEntry>' was expected.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	224	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	35	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	45	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	53	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	63	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	71	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	79	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	87	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAliasMergeTest.kt	95	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	107	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	125	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	140	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	161	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	196	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	197	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	216	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	233	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	253	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	268	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	5	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	54	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	72	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt	90	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	124	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	219	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	234	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	253	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	285	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	289	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	304	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	31	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	327	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	340	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactBackRefIndexTest.kt	64	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	104	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	115	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	131	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	140	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	152	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	162	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	175	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	184	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	193	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	37	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	49	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	61	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	72	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	82	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactCitationCheckTest.kt	92	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactEntryAssemblerTest.kt	137	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactEntryAssemblerTest.kt	187	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactEntryAssemblerTest.kt	201	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactEntryAssemblerTest.kt	211	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactEntryAssemblerTest.kt	221	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactEntryAssemblerTest.kt	233	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactEntryAssemblerTest.kt	250	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactEntryAssemblerTest.kt	5	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactEntryAssemblerTest.kt	65	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	110	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	132	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	144	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	155	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	166	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	173	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	184	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	195	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	206	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	234	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	245	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	33	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	49	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	67	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	78	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactGraphQueryTest.kt	92	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactQAIntentTest.kt	130	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactQAIntentTest.kt	142	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactQAIntentTest.kt	152	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactQAIntentTest.kt	168	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactQAIntentTest.kt	178	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactQAIntentTest.kt	186	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactQAIntentTest.kt	194	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactQAIntentTest.kt	38	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactQAIntentTest.kt	7	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	107	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	120	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	130	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	143	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	157	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	164	9	Name contains illegal characters: :.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	176	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	189	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	202	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	215	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	224	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	232	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	39	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	55	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	67	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	79	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactRelationInferenceTest.kt	96	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	100	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	108	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	108	62	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	108	62	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	108	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	109	37	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	110	39	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	110	53	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	111	33	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	111	47	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	113	34	Cannot infer type for type parameter 'V'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	113	46	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	113	55	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	119	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	127	26	Candidate 'fun <T> Collection<T>.isNotEmpty(): Boolean' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	127	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	128	48	Candidate 'fun <T, R> Iterable<T>.map(transform: (T) -> R): List<R>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	128	48	Cannot infer type for type parameter 'R'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	128	48	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	128	52	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	128	57	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	129	31	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	129	54	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	135	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	137	31	Argument already passed for this parameter.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	144	26	Candidate 'fun <T> Collection<T>.isNotEmpty(): Boolean' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	144	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	145	33	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	146	33	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	147	34	Candidate 'fun <T> List<T>.first(): T' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	147	34	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	147	42	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	153	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	161	42	Candidate 'fun <T, R> Iterable<T>.map(transform: (T) -> R): List<R>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	161	42	Cannot infer type for type parameter 'R'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	161	42	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	161	46	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	161	51	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	162	33	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	168	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	172	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	172	66	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	172	66	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	172	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	173	30	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	174	30	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	175	25	Unresolved reference 'reason'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	176	25	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	176	39	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	185	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	192	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	192	62	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	192	62	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	192	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	193	31	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	193	61	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	194	25	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	194	56	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	195	25	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	195	60	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	196	25	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	196	54	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	197	25	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	197	53	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	198	25	Unresolved reference 'reasons'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	199	25	Unresolved reference 'reasons'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	199	39	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	205	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	209	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	209	67	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	209	67	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	209	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	210	31	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	210	66	Unresolved reference 'reason'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	216	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	220	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	220	67	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	220	67	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	220	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	221	31	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	221	66	Unresolved reference 'reason'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	230	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	230	67	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	230	67	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	230	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	231	31	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	231	66	Unresolved reference 'reason'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	237	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	24	26	Unresolved reference 'SimilarityEntry'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	244	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	244	67	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	244	67	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	244	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	245	31	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	245	66	Unresolved reference 'reason'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	24	8	Unresolved reference 'SimilarityEntry'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	251	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	255	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	255	67	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	255	67	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	255	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	256	31	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	256	66	Unresolved reference 'reason'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	262	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	266	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	266	67	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	266	67	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	266	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	267	31	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	267	66	Unresolved reference 'reason'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	273	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	277	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	277	62	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	277	62	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	277	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	278	30	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	279	33	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	280	25	Unresolved reference 'reason'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	287	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	29	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	298	33	Candidate 'fun <T, R> Iterable<T>.map(transform: (T) -> R): List<R>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	298	33	Cannot infer type for type parameter 'R'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	298	33	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	298	37	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	298	42	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	298	62	Candidate 'fun <T, R> Iterable<T>.map(transform: (T) -> R): List<R>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	298	62	Cannot infer type for type parameter 'R'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	298	62	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	298	66	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	298	71	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	300	24	Candidate 'fun <T, R> Iterable<T>.map(transform: (T) -> R): List<R>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	300	24	Cannot infer type for type parameter 'R'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	300	24	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	300	28	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	300	33	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	301	25	Candidate 'fun <T, R> Iterable<T>.map(transform: (T) -> R): List<R>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	301	25	Cannot infer type for type parameter 'R'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	301	25	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	301	29	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	301	34	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	306	33	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	306	57	Unresolved reference 'RecommendedItem'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	307	9	'when' expression must be exhaustive. Add an 'else' branch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	308	16	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	308	55	Unresolved reference 'items' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	309	16	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	309	59	Unresolved reference 'items' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	310	16	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	310	48	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	311	16	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	311	53	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	36	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	36	62	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	36	62	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	36	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	37	37	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	38	39	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	38	53	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	39	39	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	39	53	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	40	32	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	40	46	Unresolved reference 'reasons'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	40	60	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	46	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	5	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	53	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	53	66	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	53	66	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	53	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	54	30	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	55	33	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	55	47	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	56	32	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	56	46	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	57	27	Cannot infer type for type parameter 'V'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	57	32	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	57	41	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	63	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	70	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	70	66	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	70	66	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	70	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	71	30	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	72	34	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	72	48	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	73	25	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	73	39	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	74	25	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	74	39	Unresolved reference 'reasons'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	74	53	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	75	27	Cannot infer type for type parameter 'V'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	75	32	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	75	41	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	81	26	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	88	26	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	88	66	Candidate 'val <T> KClass<T>.java: Class<T>' is inapplicable because of a receiver type mismatch.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	88	66	Cannot infer type for type parameter 'T'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	88	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	89	30	Unresolved reference 'SimilarityResult'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	90	32	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	90	46	Unresolved reference 'name'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	91	25	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	91	39	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	92	25	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	92	39	Unresolved reference 'reasons'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	92	53	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	93	27	Cannot infer type for type parameter 'V'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	93	32	Unresolved reference 'items'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSimilarityTest.kt	93	41	Unresolved reference 'scores'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	108	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	122	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	135	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	149	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	160	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	161	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	173	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	181	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	191	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	205	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	220	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	221	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	235	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	251	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	261	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	37	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	52	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	64	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	78	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactSuggestContractTest.kt	93	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	107	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	117	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	124	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	131	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	138	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	150	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	154	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	60	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	6	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	67	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt	92	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	173	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	193	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	210	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	222	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	230	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	240	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	250	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	262	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	277	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	278	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	36	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	5	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTreeTest.kt	62	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	158	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	170	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	180	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	187	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	191	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	198	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	202	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	210	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	218	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	226	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	32	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ArtifactTimelineTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ErrataCollationTest.kt	106	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ErrataCollationTest.kt	134	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ErrataCollationTest.kt	147	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ErrataCollationTest.kt	225	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ErrataCollationTest.kt	28	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ErrataCollationTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	100	26	Unresolved reference 'swallowed'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	100	42	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	101	26	Unresolved reference 'swallowed'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	101	42	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	113	23	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	116	42	Cannot infer type for value parameter 'entry'. Specify it explicitly.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	117	30	Unresolved reference 'flags'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	132	23	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	134	60	Unresolved reference 'distance'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	148	24	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	149	69	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	161	24	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	162	72	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	176	24	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	177	72	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	192	24	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	197	50	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	205	21	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	215	20	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	225	20	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	240	29	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	241	30	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	253	20	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	266	24	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	276	20	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	48	24	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	63	24	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	65	61	Unresolved reference 'chapterName'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	77	23	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	79	70	Unresolved reference 'text'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	81	44	Unresolved reference 'flags'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	95	23	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	98	31	Unresolved reference 'swallowedCount'.
+app/src/test/java/io/legado/app/help/artifact/ExcerptDigestTest.kt	99	31	Unresolved reference 'swallowed'.
+app/src/test/java/io/legado/app/help/artifact/GlyphVariantsNormalizerTest.kt	103	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/GlyphVariantsNormalizerTest.kt	113	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/GlyphVariantsNormalizerTest.kt	139	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/GlyphVariantsNormalizerTest.kt	140	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/GlyphVariantsNormalizerTest.kt	200	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/GlyphVariantsNormalizerTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/GlyphVariantsNormalizerTest.kt	47	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	107	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	119	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	126	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	135	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	146	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	153	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	164	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	173	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	182	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	192	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	208	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	218	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	224	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	237	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	25	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	37	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	49	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	61	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	66	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	76	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	83	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/KinshipAddressingTest.kt	94	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	109	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	123	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	137	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	152	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	168	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	182	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	193	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	204	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	207	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	226	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	235	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	246	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	256	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	41	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	56	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	69	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	82	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonDisambiguatorTest.kt	95	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	114	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	131	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	144	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	155	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	165	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	175	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	187	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	199	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	214	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	215	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	234	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	248	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	265	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	59	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	79	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/PersonProfileMergeTest.kt	97	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationNormalizerTest.kt	116	23	Unresolved reference 'edits' on receiver of type 'QuotationNormalizer.QuotationNormalizeResult.Unchanged'.
+app/src/test/java/io/legado/app/help/artifact/QuotationNormalizerTest.kt	160	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationNormalizerTest.kt	169	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationNormalizerTest.kt	190	23	Unresolved reference 'edits' on receiver of type 'QuotationNormalizer.QuotationNormalizeResult.Unchanged'.
+app/src/test/java/io/legado/app/help/artifact/QuotationNormalizerTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationNormalizerTest.kt	46	23	Unresolved reference 'edits' on receiver of type 'QuotationNormalizer.QuotationNormalizeResult.Unchanged'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	110	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	126	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	146	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	158	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	173	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	181	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	196	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	211	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	226	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	264	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	4	25	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	48	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	73	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/help/artifact/QuotationProvenanceTest.kt	90	9	Unresolved reference 'assertInstanceOf'.
+app/src/test/java/io/legado/app/ui/association/FacetSearchReducerTest.kt	126	11	Unresolved reference 'state' on receiver of type 'FacetSearchResult'.
+app/src/test/java/io/legado/app/ui/association/FacetSearchReducerTest.kt	156	11	Unresolved reference 'state' on receiver of type 'FacetSearchResult'.
+app/src/test/java/io/legado/app/ui/association/FacetSearchReducerTest.kt	184	13	Argument type mismatch: actual type is 'FacetSearchState', but 'FacetSearchResult' was expected.
+app/src/test/java/io/legado/app/ui/association/FacetSearchReducerTest.kt	290	11	Unresolved reference 'state' on receiver of type 'FacetSearchResult'.
+app/src/test/java/io/legado/app/ui/association/FacetSearchReducerTest.kt	367	13	Argument type mismatch: actual type is 'FacetSearchState', but 'FacetSearchResult' was expected.
+app/src/test/java/io/legado/app/ui/association/FacetSearchReducerTest.kt	412	13	Argument type mismatch: actual type is 'FacetSearchState', but 'FacetSearchResult' was expected.
+app/src/test/java/io/legado/app/ui/association/FacetSearchReducerTest.kt	433	13	Argument type mismatch: actual type is 'FacetSearchState', but 'FacetSearchResult' was expected.
+app/src/test/java/io/legado/app/ui/association/GroupFoldMachineTest.kt	225	31	Unresolved reference 'groups' on receiver of type 'GroupFoldState'.
+app/src/test/java/io/legado/app/ui/association/GroupFoldMachineTest.kt	226	31	Unresolved reference 'members' on receiver of type 'GroupFoldState'.
+app/src/test/java/io/legado/app/ui/association/GroupFoldMachineTest.kt	227	31	Unresolved reference 'expandedGroupKeys' on receiver of type 'GroupFoldState'.
+app/src/test/java/io/legado/app/ui/association/RelationTimelineMachineTest.kt	23	25	No value passed for parameter 'edgeId'.
+app/src/test/java/io/legado/app/ui/association/RelationTimelineMachineTest.kt	23	40	No parameter with name 'id' found.
+app/src/test/java/io/legado/app/ui/card/CardMetaPlannerTest.kt	99	9	Modifier 'const' is not applicable to 'local variable'.
+app/src/test/java/io/legado/app/ui/card/CardPinFoldContractTest.kt	51	79	Unresolved reference 'foldLines' on receiver of type 'CardFoldState'.
+app/src/test/java/io/legado/app/ui/card/CardPinFoldContractTest.kt	52	48	Unresolved reference 'cardId' on receiver of type 'CardFoldState'.
+app/src/test/java/io/legado/app/ui/card/CardPinFoldContractTest.kt	53	47	Unresolved reference 'totalLines' on receiver of type 'CardFoldState'.
+app/src/test/java/io/legado/app/ui/code/CodeFolderTest.kt	25	9	Return type mismatch: expected 'CodeFoldState.Computed', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeFolderTest.kt	31	9	Return type mismatch: expected 'CodeFoldState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeGutterPlannerTest.kt	30	9	Return type mismatch: expected 'CodeGutterState.LaidOut', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeGutterPlannerTest.kt	36	9	Return type mismatch: expected 'CodeGutterState.NoMarkers', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeGutterPlannerTest.kt	42	9	Return type mismatch: expected 'CodeGutterState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeIndentMachineTest.kt	25	9	Return type mismatch: expected 'CodeIndentState.LineIndent', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeIndentMachineTest.kt	31	9	Return type mismatch: expected 'CodeIndentState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeIndentMachineTest.kt	37	9	Return type mismatch: expected 'CodeIndentState.Applied', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePin2FoldContractTest.kt	25	9	Return type mismatch: expected 'CodeFoldState.Computed', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePin2FoldContractTest.kt	31	9	Return type mismatch: expected 'CodeFoldState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePin2TabColumnResidualContractTest.kt	37	9	Return type mismatch: expected 'TabColumnState.Mapped', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePin2TabColumnResidualContractTest.kt	43	9	Return type mismatch: expected 'TabColumnState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePin2WrapContractTest.kt	21	73	Return type mismatch: expected 'CodeWrapState.Wrapped', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePinGutterContractTest.kt	27	9	Return type mismatch: expected 'CodeGutterState.LaidOut', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePinGutterContractTest.kt	33	9	Return type mismatch: expected 'CodeGutterState.NoMarkers', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePinGutterContractTest.kt	39	9	Return type mismatch: expected 'CodeGutterState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePinMultiCursorContractTest.kt	20	9	Return type mismatch: expected 'MultiCursorState.Merged', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePinMultiCursorContractTest.kt	26	9	Return type mismatch: expected 'MultiCursorState.Unmerged', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePinMultiCursorContractTest.kt	32	9	Return type mismatch: expected 'MultiCursorState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePinSearchContractTest.kt	23	9	Return type mismatch: expected 'CodeSearchState.Grouped', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePinSearchContractTest.kt	29	9	Return type mismatch: expected 'CodeSearchState.Jumped', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodePinSearchContractTest.kt	35	9	Return type mismatch: expected 'CodeSearchState.Boundary', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeScrollSnapResolverTest.kt	35	9	Return type mismatch: expected 'CodeScrollSnapState.Resolved', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeScrollSnapResolverTest.kt	41	9	Return type mismatch: expected 'CodeScrollSnapState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeSearchGrouperTest.kt	24	9	Return type mismatch: expected 'CodeSearchState.Grouped', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeSearchGrouperTest.kt	30	9	Return type mismatch: expected 'CodeSearchState.Jumped', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeSearchGrouperTest.kt	36	9	Return type mismatch: expected 'CodeSearchState.Boundary', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeSearchGrouperTest.kt	42	9	Return type mismatch: expected 'CodeSearchState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeSegmenterTest.kt	18	72	Return type mismatch: expected 'List<CodeSegment>', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CodeWrapperTest.kt	136	9	Modifier 'const' is not applicable to 'local variable'.
+app/src/test/java/io/legado/app/ui/code/CodeWrapperTest.kt	23	73	Return type mismatch: expected 'CodeWrapState.Wrapped', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CommentDensityCounterTest.kt	21	9	Return type mismatch: expected 'CommentDensityState.MeetsThreshold', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CommentDensityCounterTest.kt	27	9	Return type mismatch: expected 'CommentDensityState.LowComment', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CommentDensityCounterTest.kt	294	9	Return type mismatch: expected 'CommentDensityState.ConfigApplied', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/CommentDensityCounterTest.kt	33	9	Return type mismatch: expected 'CommentDensityState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/GutterWidthResolverTest.kt	43	9	Return type mismatch: expected 'GutterWidthState.Resolved', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/GutterWidthResolverTest.kt	49	9	Return type mismatch: expected 'GutterWidthState.Empty', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/GutterWidthResolverTest.kt	55	9	Return type mismatch: expected 'GutterWidthState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/LangAliasResolverTest.kt	19	75	Return type mismatch: expected 'LangAliasState.AliasHit', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/LangAliasResolverTest.kt	24	82	Return type mismatch: expected 'LangAliasState.Normalized', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/LangAliasResolverTest.kt	29	87	Return type mismatch: expected 'LangAliasState.FallbackPlainText', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/LangAliasResolverTest.kt	34	78	Return type mismatch: expected 'LangAliasState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/MultiCursorMergerTest.kt	22	9	Return type mismatch: expected 'MultiCursorState.Merged', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/MultiCursorMergerTest.kt	28	9	Return type mismatch: expected 'MultiCursorState.Unmerged', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/MultiCursorMergerTest.kt	321	27	Unresolved reference 'size' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/code/MultiCursorMergerTest.kt	322	16	Unresolved reference 'zipWithNext' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/code/MultiCursorMergerTest.kt	322	30	Cannot infer type for value parameter 'a'. Specify it explicitly.
+app/src/test/java/io/legado/app/ui/code/MultiCursorMergerTest.kt	322	33	Cannot infer type for value parameter 'b'. Specify it explicitly.
+app/src/test/java/io/legado/app/ui/code/MultiCursorMergerTest.kt	323	43	Unresolved reference 'start'.
+app/src/test/java/io/legado/app/ui/code/MultiCursorMergerTest.kt	323	54	Unresolved reference 'start'.
+app/src/test/java/io/legado/app/ui/code/MultiCursorMergerTest.kt	34	9	Return type mismatch: expected 'MultiCursorState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/TabColumnMapperTest.kt	36	9	Return type mismatch: expected 'TabColumnState.Mapped', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/TabColumnMapperTest.kt	42	9	Return type mismatch: expected 'TabColumnState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/TabStopConverterTest.kt	41	9	Return type mismatch: expected 'TabStopState.Resolved', actual 'Any'.
+app/src/test/java/io/legado/app/ui/code/TabStopConverterTest.kt	47	9	Return type mismatch: expected 'TabStopState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/components/TabStripCenterResolverTest.kt	19	13	Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+app/src/test/java/io/legado/app/ui/components/TabStripCenterResolverTest.kt	23	13	Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+app/src/test/java/io/legado/app/ui/components/TabStripCenterResolverTest.kt	27	13	Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+app/src/test/java/io/legado/app/ui/components/TabStripCenterResolverTest.kt	28	13	Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+app/src/test/java/io/legado/app/ui/components/TabStripCenterResolverTest.kt	29	13	Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+app/src/test/java/io/legado/app/ui/components/TabStripCenterResolverTest.kt	30	13	Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+app/src/test/java/io/legado/app/ui/dict/DictHitLocatorTest.kt	81	26	Unresolved reference 'reason' on receiver of type 'DictHitState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	111	63	Unresolved reference 'reason' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	112	31	Unresolved reference 'rejected' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	125	61	Unresolved reference 'reason' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	137	59	Unresolved reference 'reason' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	151	31	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	151	44	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	162	33	Unresolved reference 'retained' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	176	51	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	190	51	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	191	31	Unresolved reference 'conflicts' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	192	51	Unresolved reference 'conflicts' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	192	69	Unresolved reference 'ids'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	207	49	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	223	28	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	223	42	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	23	41	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	236	41	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	24	26	Unresolved reference 'conflicts' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	247	41	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	255	62	Unresolved reference 'reason' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	278	59	Unresolved reference 'reason' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	296	46	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	314	33	Unresolved reference 'retained' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	37	46	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	51	41	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	80	32	Unresolved reference 'retained' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	81	25	Unresolved reference 'retained' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	82	30	Unresolved reference 'priorHighestPriority' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	95	46	Unresolved reference 'order' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	96	31	Unresolved reference 'conflicts' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	97	31	Unresolved reference 'conflicts' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	97	49	Unresolved reference 'priority'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	98	46	Unresolved reference 'conflicts' on receiver of type 'DictPackState'.
+app/src/test/java/io/legado/app/ui/dict/DictPackSwitcherTest.kt	98	64	Unresolved reference 'ids'.
+app/src/test/java/io/legado/app/ui/dict/DictVersionComparatorTest.kt	186	58	Argument type mismatch: actual type is 'List<Int>', but 'List<Long>' was expected.
+app/src/test/java/io/legado/app/ui/dict/DictVersionComparatorTest.kt	186	61	Argument type mismatch: actual type is 'List<Int>', but 'List<Long>' was expected.
+app/src/test/java/io/legado/app/ui/dict/DictVersionComparatorTest.kt	187	58	Argument type mismatch: actual type is 'List<Int>', but 'List<Long>' was expected.
+app/src/test/java/io/legado/app/ui/dict/DictVersionComparatorTest.kt	187	61	Argument type mismatch: actual type is 'List<Int>', but 'List<Long>' was expected.
+app/src/test/java/io/legado/app/ui/dict/DictVersionComparatorTest.kt	188	63	Argument type mismatch: actual type is 'List<Int>', but 'List<Long>' was expected.
+app/src/test/java/io/legado/app/ui/dict/DictVersionComparatorTest.kt	188	66	Argument type mismatch: actual type is 'List<Int>', but 'List<Long>' was expected.
+app/src/test/java/io/legado/app/ui/download/DownloadQueuePlannerTest.kt	315	26	Unresolved reference 'parked' on receiver of type 'DownloadQueueState'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	107	34	Unresolved reference 'requested' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	108	33	Unresolved reference 'requested' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	109	33	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	110	33	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	111	60	Unresolved reference 'direction' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	124	28	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	124	41	'operator' modifier is required on 'fun String.compareTo(other: String, ignoreCase: Boolean = ...): Int'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	124	51	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	125	33	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	126	28	Unresolved reference 'prefetch' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	142	35	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	143	35	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	144	34	Unresolved reference 'prefetch' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	145	35	Unresolved reference 'prefetch' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	19	72	Return type mismatch: expected 'FontListWindow', actual 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	208	60	Unresolved reference 'PAGE_SIZE_MAX'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	221	29	Unresolved reference 'first' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	222	29	Unresolved reference 'last' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	257	34	Unresolved reference 'prefetch' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	258	35	Unresolved reference 'prefetch' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	265	34	Unresolved reference 'prefetch' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	266	30	Unresolved reference 'prefetch' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	266	45	'operator' modifier is required on 'fun <T> Comparable<T>.compareTo(other: T): Int'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	26	88	Return type mismatch: expected 'FontListWindowState.Rejected', actual 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	44	35	Unresolved reference 'anchorIndex' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	45	35	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	46	35	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	47	34	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	91	35	Unresolved reference 'requested' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	92	35	Unresolved reference 'requested' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	93	34	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	94	34	Unresolved reference 'window' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontListWindowPlannerTest.kt	95	59	Unresolved reference 'direction' on receiver of type 'Any'.
+app/src/test/java/io/legado/app/ui/font/FontPinRegistryContractTest.kt	97	28	Argument type mismatch: actual type is 'FontLoadResult?', but 'FontLoadResult' was expected.
+app/src/test/java/io/legado/app/ui/font/FontPinRegistryContractTest.kt	97	34	Argument type mismatch: actual type is 'FontLoadResult?', but 'FontLoadResult' was expected.
+app/src/test/java/io/legado/app/ui/highlight/HighlightHitResolverTest.kt	173	46	Argument type mismatch: actual type is 'List<HighlightSpanCandidate>', but 'HighlightSpanCandidate' was expected.
+app/src/test/java/io/legado/app/ui/highlight/HighlightHitResolverTest.kt	25	25	Argument type mismatch: actual type is 'HighlightSpanCandidate', but 'Array<out HighlightSpanCandidate>' was expected.
+app/src/test/java/io/legado/app/ui/highlight/HighlightHitResolverTest.kt	25	25	Assigning single elements to varargs in named form is prohibited.
+app/src/test/java/io/legado/app/ui/highlight/HighlightHitResolverTest.kt	26	17	Too many arguments for 'fun source(chapterIndex: Int, text: String, vararg spans: HighlightSpanCandidate): HighlightHitSource'.
+app/src/test/java/io/legado/app/ui/highlight/HighlightHitResolverTest.kt	27	17	Too many arguments for 'fun source(chapterIndex: Int, text: String, vararg spans: HighlightSpanCandidate): HighlightHitSource'.
+app/src/test/java/io/legado/app/ui/highlight/HighlightStatsAggregatorTest.kt	308	60	Argument type mismatch: actual type is 'HighlightStatsEvent.Cleared', but 'HighlightStatsEvent' was expected.
+app/src/test/java/io/legado/app/ui/main/KeyboardAvoiderTest.kt	271	9	Modifier 'const' is not applicable to 'local variable'.
+app/src/test/java/io/legado/app/ui/main/KeyboardAvoiderTest.kt	272	9	Modifier 'const' is not applicable to 'local variable'.
+app/src/test/java/io/legado/app/ui/main/MainPinScrollAnchorContractTest.kt	157	31	No value passed for parameter 'firstVisibleIndex'.
+app/src/test/java/io/legado/app/ui/main/MainPinScrollAnchorContractTest.kt	157	31	No value passed for parameter 'offsetPixels'.
+app/src/test/java/io/legado/app/ui/main/MainPinScrollAnchorContractTest.kt	157	36	No parameter with name 'index' found.
+app/src/test/java/io/legado/app/ui/main/MainPinScrollAnchorContractTest.kt	157	48	No parameter with name 'offset' found.
+app/src/test/java/io/legado/app/ui/main/MainPinScrollAnchorContractTest.kt	85	31	No value passed for parameter 'firstVisibleIndex'.
+app/src/test/java/io/legado/app/ui/main/MainPinScrollAnchorContractTest.kt	85	31	No value passed for parameter 'offsetPixels'.
+app/src/test/java/io/legado/app/ui/main/MainPinScrollAnchorContractTest.kt	85	36	No parameter with name 'index' found.
+app/src/test/java/io/legado/app/ui/main/MainPinScrollAnchorContractTest.kt	85	47	No parameter with name 'offset' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	103	31	No value passed for parameter 'firstVisibleIndex'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	103	31	No value passed for parameter 'offsetPixels'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	103	36	No parameter with name 'index' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	103	47	No parameter with name 'offset' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	113	31	No value passed for parameter 'firstVisibleIndex'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	113	31	No value passed for parameter 'offsetPixels'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	113	36	No parameter with name 'index' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	113	47	No parameter with name 'offset' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	123	31	No value passed for parameter 'firstVisibleIndex'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	123	31	No value passed for parameter 'offsetPixels'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	123	36	No parameter with name 'index' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	123	48	No parameter with name 'offset' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	132	31	No value passed for parameter 'firstVisibleIndex'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	132	31	No value passed for parameter 'offsetPixels'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	132	36	No parameter with name 'index' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	132	47	No parameter with name 'offset' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	142	31	No value passed for parameter 'firstVisibleIndex'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	142	31	No value passed for parameter 'offsetPixels'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	142	36	No parameter with name 'index' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	142	48	No parameter with name 'offset' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	321	31	No value passed for parameter 'firstVisibleIndex'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	321	31	No value passed for parameter 'offsetPixels'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	321	36	No parameter with name 'index' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	321	48	No parameter with name 'offset' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	322	31	No value passed for parameter 'firstVisibleIndex'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	322	31	No value passed for parameter 'offsetPixels'.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	322	36	No parameter with name 'index' found.
+app/src/test/java/io/legado/app/ui/main/ScrollAnchorKeeperTest.kt	322	47	No parameter with name 'offset' found.
+app/src/test/java/io/legado/app/ui/main/ShelfSearchHistoryMachineTest.kt	211	17	Return type mismatch: expected 'ShelfSearchHistoryState.Empty', actual 'ShelfSearchHistoryState'.
+app/src/test/java/io/legado/app/ui/main/ShelfSearchHistoryMachineTest.kt	216	17	Return type mismatch: expected 'ShelfSearchHistoryState.Empty', actual 'ShelfSearchHistoryState'.
+app/src/test/java/io/legado/app/ui/main/ShelfSearchHistoryMachineTest.kt	290	13	Return type mismatch: expected 'ShelfSearchHistoryState.Empty', actual 'ShelfSearchHistoryState'.
+app/src/test/java/io/legado/app/ui/replace/CaptureRefValidatorTest.kt	177	43	Unresolved reference 'x'.
+app/src/test/java/io/legado/app/ui/replace/ReplacePinArbiterContractTest.kt	140	31	Unresolved reference 'conflicts' on receiver of type 'ReplaceRuleConflictState.NoConflict'.
+app/src/test/java/io/legado/app/ui/rss/FeedTagFilterMachineTest.kt	143	40	Unresolved reference 'counts' on receiver of type 'FeedTagFilterState'.
+app/src/test/java/io/legado/app/ui/rss/FeedTagFilterMachineTest.kt	144	40	Unresolved reference 'counts' on receiver of type 'FeedTagFilterState'.
+app/src/test/java/io/legado/app/ui/rss/FeedTagFilterMachineTest.kt	170	40	Unresolved reference 'counts' on receiver of type 'FeedTagFilterState'.
+app/src/test/java/io/legado/app/ui/rss/FeedTagFilterMachineTest.kt	179	40	Unresolved reference 'counts' on receiver of type 'FeedTagFilterState'.
+app/src/test/java/io/legado/app/ui/tag/TagCloudPlannerTest.kt	33	17	Unresolved reference 'Planned'.
+app/src/test/java/io/legado/app/ui/tag/TagCloudPlannerTest.kt	34	25	Unresolved reference 'it'.
+app/src/test/java/io/legado/app/ui/tag/TagCloudPlannerTest.kt	34	9	Unresolved reference 'entries'.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	103	27	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	110	27	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	120	38	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	128	38	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	136	38	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	145	37	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	152	37	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	161	27	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	171	37	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	179	38	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	189	35	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	19	42	Classifier 'data class PendingFirstFrame : ThemeModeState' does not have a companion object, so it cannot be used as an expression.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	197	27	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	207	27	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	37	37	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	44	37	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	51	37	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	58	37	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	64	27	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	72	27	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	83	28	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	89	36	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/theme/ThemeModeResolverTest.kt	95	27	Argument type mismatch: actual type is 'Unit', but 'ThemeModeState' was expected.
+app/src/test/java/io/legado/app/ui/video/SeekSnapResolverTest.kt	66	9	None of the following candidates is applicable:
+app/src/test/java/io/legado/app/ui/video/SubtitleLineWrapperTest.kt	108	27	Unresolved reference 'detail' on receiver of type 'SubtitleLineWrapRejectReason'.
+core/src/test/java/io/legado/app/core/annotate/AnchorRelocatorTest.kt	156	9	Name contains illegal characters: /.
+core/src/test/java/io/legado/app/core/anomaly/AnomalyDirectorTest.kt	271	67	Argument type mismatch: actual type is 'AnomalyDirector.AnomalyType', but 'AnomalyDirector.PerformanceTier' was expected.
+core/src/test/java/io/legado/app/core/backup/BackupRestoreArbiterTest.kt	25	13	Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+core/src/test/java/io/legado/app/core/bubble/ContextAnchorResolverTest.kt	215	44	Cannot access 'val ERA_INTERVAL_FULL: Int': it is private in 'io.legado.app.core.bubble.ContextAnchorResolver'.
+core/src/test/java/io/legado/app/core/bubble/ContextAnchorResolverTest.kt	419	28	Unresolved reference 'admission' on receiver of type 'AnchorVerdict'.
+core/src/test/java/io/legado/app/core/campaign/BattleReplayTimelineTest.kt	280	41	Unresolved reference 'state' on receiver of type 'BattleReplayTimelineContract.ReplayLookup'.
+core/src/test/java/io/legado/app/core/campaign/BattleReplayTimelineTest.kt	288	59	Unresolved reference 'state' on receiver of type 'BattleReplayTimelineContract.ReplayLookup'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	156	18	Unresolved reference 'length' on receiver of type 'Any'.
+core/src/test/java/io/legado/app/core/campaign/BattleReportComposerTest.kt	158	40	Unresolved reference 'endsWith' on receiver of type 'Any'.
+core/src/test/java/io/legado/app/core/campaign/CoalitionMarchTest.kt	167	42	Unresolved reference 'reason' on receiver of type 'CoalitionMarchContract.CoalitionOutcome'.
+core/src/test/java/io/legado/app/core/campaign/CoalitionMarchTest.kt	194	43	Unresolved reference 'reason' on receiver of type 'CoalitionMarchContract.CoalitionOutcome'.
+core/src/test/java/io/legado/app/core/campaign/CoalitionMarchTest.kt	221	41	Unresolved reference 'reason' on receiver of type 'CoalitionMarchContract.CoalitionOutcome'.
+core/src/test/java/io/legado/app/core/campaign/CoalitionMarchTest.kt	265	42	Unresolved reference 'reason' on receiver of type 'CoalitionMarchContract.CoalitionOutcome'.
+core/src/test/java/io/legado/app/core/campaign/CoalitionMarchTest.kt	277	40	Unresolved reference 'reason' on receiver of type 'CoalitionMarchContract.CoalitionOutcome'.
+core/src/test/java/io/legado/app/core/campaign/MarchRouteContractTest.kt	285	13	No parameter with name 'camps' found.
+core/src/test/java/io/legado/app/core/campaign/ScoutIntelContractTest.kt	49	9	Return type mismatch: expected 'ScoutIntelContract.SynthesizedIntel', actual 'Any'.
+core/src/test/java/io/legado/app/core/campaign/ScoutIntelContractTest.kt	59	9	Return type mismatch: expected 'Double', actual 'Any'.
+core/src/test/java/io/legado/app/core/campaign/SupplyLineContractTest.kt	57	47	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/charset/CharsetDetectorTest.kt	139	27	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'CharsetCandidate?'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	112	50	Unresolved reference 'element' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	113	50	Unresolved reference 'direction' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	114	51	Unresolved reference 'element' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	115	51	Unresolved reference 'direction' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	116	49	Unresolved reference 'element' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	117	49	Unresolved reference 'element' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LuliTemperamentTest.kt	118	48	Unresolved reference 'element' on receiver of type 'LuliTemperamentContract.LuliEntry'.
+core/src/test/java/io/legado/app/core/chronicle/LunarMonthCalendarTest.kt	170	31	Argument type mismatch: actual type is 'Array<Int>', but 'IntArray' was expected.
+core/src/test/java/io/legado/app/core/chronicle/LunarMonthCalendarTest.kt	183	31	Argument type mismatch: actual type is 'Array<Int>', but 'IntArray' was expected.
+core/src/test/java/io/legado/app/core/chronicle/LunarMonthCalendarTest.kt	46	31	Argument type mismatch: actual type is 'Array<Int>', but 'IntArray' was expected.
+core/src/test/java/io/legado/app/core/chronicle/LunarMonthCalendarTest.kt	60	31	Argument type mismatch: actual type is 'Array<Int>', but 'IntArray' was expected.
+core/src/test/java/io/legado/app/core/chronicle/LunarMonthCalendarTest.kt	92	31	Argument type mismatch: actual type is 'Array<Int>', but 'IntArray' was expected.
+core/src/test/java/io/legado/app/core/component/ComponentStateMachineTest.kt	52	59	Unresolved reference 'MarkEmpty'.
+core/src/test/java/io/legado/app/core/component/ComponentStateMachineTest.kt	53	59	Unresolved reference 'GoOffline'.
+core/src/test/java/io/legado/app/core/component/ComponentStateMachineTest.kt	54	59	Unresolved reference 'GoOffline'.
+core/src/test/java/io/legado/app/core/compute/AnnotationRubyLayoutTest.kt	92	9	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/compute/LinePageAssemblerTest.kt	237	44	Unresolved reference 'CaptionSlot'.
+core/src/test/java/io/legado/app/core/compute/LinePageAssemblerTest.kt	62	64	Unresolved reference 'PlatePlacement'.
+core/src/test/java/io/legado/app/core/compute/LinePageAssemblerTest.kt	66	36	Unresolved reference 'FitMode'.
+core/src/test/java/io/legado/app/core/compute/LinePageAssemblerTest.kt	68	38	Unresolved reference 'AlignBaseline'.
+core/src/test/java/io/legado/app/core/compute/MarginNoteLayoutTest.kt	15	25	No parameter with name 'id' found.
+core/src/test/java/io/legado/app/core/compute/MarginNoteLayoutTest.kt	15	9	No value passed for parameter 'noteId'.
+core/src/test/java/io/legado/app/core/compute/PageTrimBleedTest.kt	3	20	Unresolved reference 'minOf'.
+core/src/test/java/io/legado/app/core/compute/TypographicRhythmTest.kt	18	66	Return type mismatch: expected 'RhythmMetrics', actual 'Any'.
+core/src/test/java/io/legado/app/core/compute/VerticalPunctuationCompressTest.kt	19	66	Return type mismatch: expected 'CompressedLine', actual 'Any'.
+core/src/test/java/io/legado/app/core/compute/VerticalPunctuationCompressTest.kt	28	9	Return type mismatch: expected 'CompressSlot', actual 'Any'.
+core/src/test/java/io/legado/app/core/compute/VisibleWindowMountTest.kt	310	53	Unresolved reference 'recycled' on receiver of type 'WindowMountResult.Mounted'.
+core/src/test/java/io/legado/app/core/font/FontFallbackResolverTest.kt	170	56	Argument type mismatch: actual type is 'List<uninferred T (of fun <T> emptyList)>', but 'CoverageInterval' was expected.
+core/src/test/java/io/legado/app/core/font/FontFallbackResolverTest.kt	170	56	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/font/FontFallbackResolverTest.kt	177	52	Argument type mismatch: actual type is 'List<CoverageInterval>', but 'CoverageInterval' was expected.
+core/src/test/java/io/legado/app/core/font/FontFallbackResolverTest.kt	184	40	Argument type mismatch: actual type is 'List<CoverageInterval>', but 'CoverageInterval' was expected.
+core/src/test/java/io/legado/app/core/font/FontFallbackResolverTest.kt	194	42	Argument type mismatch: actual type is 'List<CoverageInterval>', but 'CoverageInterval' was expected.
+core/src/test/java/io/legado/app/core/font/FontFallbackResolverTest.kt	202	63	Argument type mismatch: actual type is 'List<uninferred T (of fun <T> emptyList)>', but 'CoverageInterval' was expected.
+core/src/test/java/io/legado/app/core/font/FontFallbackResolverTest.kt	202	63	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/font/FontFallbackResolverTest.kt	339	83	Argument type mismatch: actual type is 'List<CoverageInterval>', but 'CoverageInterval' was expected.
+core/src/test/java/io/legado/app/core/globe/CameraFocusContractTest.kt	68	9	Name contains illegal characters: :.
+core/src/test/java/io/legado/app/core/globe/CameraFocusContractTest.kt	75	9	Name contains illegal characters: :.
+core/src/test/java/io/legado/app/core/globe/GlobeSandboxScaleBridgeTest.kt	295	42	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Double?'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	56	72	Return type mismatch: expected 'MorphVerdict.TransitionSafe', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	61	70	Return type mismatch: expected 'MorphVerdict.Deferred', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	66	76	Return type mismatch: expected 'MorphVerdict.DegradedParent', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	71	80	Return type mismatch: expected 'MorphVerdict.CancelledFallback', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	76	76	Return type mismatch: expected 'MorphInsufficientReason', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/LodMorphContinuityResolverTest.kt	81	59	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/globe/RelationGraphProjectionTest.kt	120	50	Unresolved reference 'slot' on receiver of type 'String'.
+core/src/test/java/io/legado/app/core/globe/RelationGraphProjectionTest.kt	121	28	Unresolved reference 'hidden' on receiver of type 'String'.
+core/src/test/java/io/legado/app/core/globe/RelationGraphProjectionTest.kt	122	27	Unresolved reference 'slot' on receiver of type 'String'.
+core/src/test/java/io/legado/app/core/globe/RelationGraphProjectionTest.kt	136	60	Unresolved reference 'hidden' on receiver of type 'String'.
+core/src/test/java/io/legado/app/core/globe/TileCoordinateContractTest.kt	24	48	Unresolved reference 'dir' on receiver of type 'GlobeNeighborEntry'.
+core/src/test/java/io/legado/app/core/habit/DailyGoalRebalancePlannerTest.kt	182	17	No value passed for parameter 'outcome'.
+core/src/test/java/io/legado/app/core/habit/DailyGoalRebalancePlannerTest.kt	183	13	No parameter with name 'today' found.
+core/src/test/java/io/legado/app/core/habit/DailyGoalRebalancePlannerTest.kt	184	13	No parameter with name 'history' found.
+core/src/test/java/io/legado/app/core/habit/DailyGoalRebalancePlannerTest.kt	185	13	No parameter with name 'rest' found.
+core/src/test/java/io/legado/app/core/host/card/CardModelNormalizeContractTest.kt	9	64	Unresolved reference 'Rejected'.
+core/src/test/java/io/legado/app/core/importer/ImportChunkPlannerTest.kt	256	32	No value passed for parameter 'request'.
+core/src/test/java/io/legado/app/core/importer/ImportChunkPlannerTest.kt	257	17	No parameter with name 'total' found.
+core/src/test/java/io/legado/app/core/importer/ImportChunkPlannerTest.kt	258	17	No parameter with name 'chunkSize' found.
+core/src/test/java/io/legado/app/core/importer/ImportChunkPlannerTest.kt	259	17	No parameter with name 'completed' found.
+core/src/test/java/io/legado/app/core/importer/ImportChunkPlannerTest.kt	260	17	No parameter with name 'previousChunkSize' found.
+core/src/test/java/io/legado/app/core/index/IndexDeduperTest.kt	39	49	Syntax error: Expecting a when-condition.
+core/src/test/java/io/legado/app/core/index/IndexDeduperTest.kt	40	9	Syntax error: Expecting an expression, is-condition or in-condition.
+core/src/test/java/io/legado/app/core/index/IndexDeduperTest.kt	41	16	Return type mismatch: expected 'Pair<IndexDedupState.DedupVerdict, Map<String, IndexDedupState.RegistryEntry>>', actual 'Pair<IndexDedupState.DedupVerdict, Any>'.
+core/src/test/java/io/legado/app/core/index/IndexSynonymAggregatorTest.kt	194	32	Unresolved reference 'aliases' on receiver of type 'IndexSynonymState.SynonymResult.SingleForm'.
+core/src/test/java/io/legado/app/core/index/PagePrefetchJudgerTest.kt	100	37	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/index/PagePrefetchJudgerTest.kt	32	37	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/index/PagePrefetchJudgerTest.kt	41	37	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/index/PagePrefetchJudgerTest.kt	50	37	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/index/PagePrefetchJudgerTest.kt	61	28	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/index/PagePrefetchJudgerTest.kt	71	37	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/index/PagePrefetchJudgerTest.kt	84	37	Unresolved reference 'RejectReason'.
+core/src/test/java/io/legado/app/core/ink/InkLayerMachineTest.kt	224	42	Unresolved reference 'entries' on receiver of type 'InkLayerResult'.
+core/src/test/java/io/legado/app/core/ink/InkLayerMachineTest.kt	224	58	Unresolved reference 'entries' on receiver of type 'InkLayerResult'.
+core/src/test/java/io/legado/app/core/ink/InkLayerMachineTest.kt	275	31	Unresolved reference 'entries' on receiver of type 'InkLayerResult'.
+core/src/test/java/io/legado/app/core/ink/InkLayerMachineTest.kt	275	51	Unresolved reference 'entries' on receiver of type 'InkLayerResult'.
+core/src/test/java/io/legado/app/core/ink/InkLayerMachineTest.kt	276	14	Unresolved reference 'entries' on receiver of type 'InkLayerResult'.
+core/src/test/java/io/legado/app/core/ink/InkLayerMachineTest.kt	276	39	Cannot infer type for value parameter 'i'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/ink/InkLayerMachineTest.kt	276	42	Cannot infer type for value parameter 'entry'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/ink/InkLayerMachineTest.kt	277	50	Unresolved reference 'order'.
+core/src/test/java/io/legado/app/core/ink/InkPin2BrushStateContractTest.kt	129	27	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/ink/InkStrokeSamplerTest.kt	107	9	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/ink/InkStrokeSamplerTest.kt	108	9	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/ink/InkStrokeSamplerTest.kt	128	9	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/ink/InkStrokeSamplerTest.kt	246	9	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/ink/InkStrokeSamplerTest.kt	257	9	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/ink/InkStrokeSamplerTest.kt	403	13	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/ink/InkStrokeSamplerTest.kt	404	13	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/ink/InkStrokeSamplerTest.kt	406	13	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/ink/InkStrokeSamplerTest.kt	83	9	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/ink/InkStrokeSamplerTest.kt	84	9	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/ink/PressureCurveMapperTest.kt	186	28	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/ink/PressureCurveMapperTest.kt	195	27	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/ink/PressureCurveMapperTest.kt	298	27	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/ink/StrokeDirectionFilterTest.kt	323	40	Too many arguments for 'fun indexOf(element: Float): Int'.
+core/src/test/java/io/legado/app/core/lang/BookMetaSplitterTest.kt	334	36	Function invocation 'first()' expected.
+core/src/test/java/io/legado/app/core/lang/LanguageFallbackResolverTest.kt	182	28	Unresolved reference 'events' on receiver of type 'LanguageFallbackState'.
+core/src/test/java/io/legado/app/core/lang/LanguageFallbackResolverTest.kt	182	43	Unresolved reference 'events' on receiver of type 'LanguageFallbackState'.
+core/src/test/java/io/legado/app/core/lang/LanguageFallbackResolverTest.kt	232	33	Unresolved reference 'events' on receiver of type 'LanguageFallbackState'.
+core/src/test/java/io/legado/app/core/lang/LanguageFallbackResolverTest.kt	232	46	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/lang/LanguageFallbackResolverTest.kt	281	27	Unresolved reference 'events' on receiver of type 'LanguageFallbackState'.
+core/src/test/java/io/legado/app/core/lang/LanguageFallbackResolverTest.kt	281	40	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/lang/LanguageFallbackResolverTest.kt	282	27	Unresolved reference 'events' on receiver of type 'LanguageFallbackState'.
+core/src/test/java/io/legado/app/core/lang/TextDirectionResolverTest.kt	158	28	Unresolved reference 'events' on receiver of type 'TextDirectionState'.
+core/src/test/java/io/legado/app/core/lang/TextDirectionResolverTest.kt	158	43	Unresolved reference 'events' on receiver of type 'TextDirectionState'.
+core/src/test/java/io/legado/app/core/lang/TextDirectionResolverTest.kt	228	33	Unresolved reference 'events' on receiver of type 'TextDirectionState'.
+core/src/test/java/io/legado/app/core/lang/TextDirectionResolverTest.kt	228	46	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/lang/TextDirectionResolverTest.kt	230	27	Unresolved reference 'events' on receiver of type 'TextDirectionState'.
+core/src/test/java/io/legado/app/core/lang/TextDirectionResolverTest.kt	237	28	Unresolved reference 'events' on receiver of type 'TextDirectionState'.
+core/src/test/java/io/legado/app/core/lang/TextDirectionResolverTest.kt	247	28	Unresolved reference 'events' on receiver of type 'TextDirectionState'.
+core/src/test/java/io/legado/app/core/layers/CardinalAnchorGeometryTest.kt	33	90	Return type mismatch: expected 'CardinalAnchorGeometry.Resolved', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/CardinalAnchorGeometryTest.kt	38	65	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PhenologyLineGeometryTest.kt	34	16	Return type mismatch: expected 'PhenologyGeometry', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PhenologyLineGeometryTest.kt	42	73	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PlanetLayerStackArbiterTest.kt	42	59	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PlanetLayerStackArbiterTest.kt	47	59	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PlanetLayerStackArbiterTest.kt	52	57	Return type mismatch: expected 'String', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/PlanetLayerStackArbiterTest.kt	57	70	Return type mismatch: expected 'List<DegradationStep>', actual 'Any'.
+core/src/test/java/io/legado/app/core/layers/SurfaceCoverTierTest.kt	35	60	Return type mismatch: expected 'CoverTier', actual 'Any'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	225	22	Unresolved reference 'PARENTHESIS_POINTER'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	81	22	Unresolved reference 'PARENTHESIS_POINTER'.
+core/src/test/java/io/legado/app/core/link/InlineRefResolverTest.kt	9	50	Unresolved reference 'PARENTHESIS_POINTER'.
+core/src/test/java/io/legado/app/core/motion/MotionTierPolicyTest.kt	192	13	No parameter with name 'fps' found.
+core/src/test/java/io/legado/app/core/motion/MotionTierPolicyTest.kt	193	13	No parameter with name 'saver' found.
+core/src/test/java/io/legado/app/core/quote/QuoteDeduplicatorTest.kt	229	33	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/quote/QuoteDeduplicatorTest.kt	229	42	Cannot infer type for type parameter 'R'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/quote/QuoteDeduplicatorTest.kt	229	44	Return type mismatch: expected 'Comparable<uninferred R (of fun <T, R : Comparable<R>> Iterable<T>.sortedBy)>?', actual 'Pair<Int, String>'.
+core/src/test/java/io/legado/app/core/quote/QuoteExcerptPinContractTest.kt	132	32	Unsupported escape sequence.
+core/src/test/java/io/legado/app/core/quote/QuoteShareComposerTest.kt	226	48	Unresolved reference 'actualLength' on receiver of type 'QuoteShareResult'.
+core/src/test/java/io/legado/app/core/quote/QuoteShareComposerTest.kt	226	70	Unresolved reference 'actualLength' on receiver of type 'QuoteShareResult'.
+core/src/test/java/io/legado/app/core/quote/QuoteShareComposerTest.kt	227	36	Unresolved reference 'actualLength' on receiver of type 'QuoteShareResult'.
+core/src/test/java/io/legado/app/core/quote/QuoteShareComposerTest.kt	227	56	Unresolved reference 'text' on receiver of type 'QuoteShareResult'.
+core/src/test/java/io/legado/app/core/quote/QuoteTimeFormatterTest.kt	22	31	Unresolved reference 'ofTotalMinutes'.
+core/src/test/java/io/legado/app/core/quote/QuoteTimeFormatterTest.kt	26	13	Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+core/src/test/java/io/legado/app/core/quote/QuoteTimeFormatterTest.kt	32	35	Unresolved reference 'ofTotalMinutes'.
+core/src/test/java/io/legado/app/core/recommend/NextReadSuggesterTest.kt	162	9	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/recommend/NextReadSuggesterTest.kt	343	9	None of the following candidates is applicable:
+core/src/test/java/io/legado/app/core/relation/ForceLayoutStepperTest.kt	283	20	Check for instance is always 'true'.
+core/src/test/java/io/legado/app/core/render/GlowSweepContractTest.kt	36	9	Argument type mismatch: actual type is 'GlowSweepContract.CapabilityTier?', but 'FrostedGlassContract.CapabilityTier?' was expected.
+core/src/test/java/io/legado/app/core/search/SearchRecallRankerTest.kt	48	28	Argument type mismatch: actual type is 'Float?', but 'Float' was expected.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	200	28	Unresolved reference 'conflicts' on receiver of type 'SettingsMigrationArbiter.MigrationVerdict'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	233	33	Unresolved reference 'conflicts' on receiver of type 'SettingsMigrationArbiter.MigrationVerdict'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	234	65	Unresolved reference 'conflicts' on receiver of type 'SettingsMigrationArbiter.MigrationVerdict'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	234	83	Unresolved reference 'kind'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	242	28	Unresolved reference 'conflicts' on receiver of type 'SettingsMigrationArbiter.MigrationVerdict'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	242	44	Unresolved reference 'it'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	250	65	Unresolved reference 'conflicts' on receiver of type 'SettingsMigrationArbiter.MigrationVerdict'.
+core/src/test/java/io/legado/app/core/settings/SettingsMigrationArbiterTest.kt	250	83	Unresolved reference 'kind'.
+core/src/test/java/io/legado/app/core/sky/ConstellationLinePlannerTest.kt	157	45	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Double?'.
+core/src/test/java/io/legado/app/core/sky/ConstellationLinePlannerTest.kt	158	45	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Double?'.
+core/src/test/java/io/legado/app/core/sky/ConstellationLinePlannerTest.kt	159	43	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Double?'.
+core/src/test/java/io/legado/app/core/sky/ConstellationLinePlannerTest.kt	160	43	Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Double?'.
+core/src/test/java/io/legado/app/core/stats/ReadingProgressArbiterTest.kt	185	28	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/stats/ReadingProgressArbiterTest.kt	186	29	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/stats/ReadingProgressArbiterTest.kt	192	28	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/stats/ReadingProgressArbiterTest.kt	193	29	Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+core/src/test/java/io/legado/app/core/stats/ReadingProgressArbiterTest.kt	48	13	Cannot infer type for type parameter 'T'. Specify it explicitly.
+core/src/test/java/io/legado/app/core/voice/SpeechResumeResolverTest.kt	314	102	No parameter with name 'chapter' found.
+core/src/test/java/io/legado/app/core/wire/HostViewDescriptorTest.kt	58	21	Unresolved reference 'LibraryHealthScan'.
+core/src/test/java/io/legado/app/core/wire/HostViewDescriptorTest.kt	90	22	Unresolved reference 'LibraryHealthScan'.
+core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt	113	9	Name contains illegal characters: ..

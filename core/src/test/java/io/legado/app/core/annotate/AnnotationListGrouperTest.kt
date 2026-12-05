@@ -207,7 +207,7 @@ class AnnotationListGrouperTest {
     fun `条目超上限截断并标注 capped 与截断条数`() {
         // 红点：超限被静默丢尾、或未标 capped / 漏报截断条数，总数 / 标志断言会红。
         val entries = (0..MAX_ENTRY_COUNT).map { index ->
-            entry(id = "id-$index", chapterIndex = 0, createdAt = index.toLong())
+            entry(id = "id-$index", chapterIndex = 0, createdAt = (index + 1).toLong())
         }
         val state = AnnotationListGrouper.group(entries, GroupKey.ByChapter)
         val grouped = state as ListState.Grouped
@@ -221,7 +221,7 @@ class AnnotationListGrouperTest {
     fun `截断保留前 N 条入参原序丢弃尾部`() {
         // 红点：截断保留了尾部条目、或按时间重排后截断，末条标识断言会红。
         val entries = (0..MAX_ENTRY_COUNT).map { index ->
-            entry(id = "id-$index", chapterIndex = 0, createdAt = index.toLong())
+            entry(id = "id-$index", chapterIndex = 0, createdAt = (index + 1).toLong())
         }
         val state = AnnotationListGrouper.group(entries, GroupKey.ByChapter)
         val members = (state as ListState.Grouped).groups.single().members

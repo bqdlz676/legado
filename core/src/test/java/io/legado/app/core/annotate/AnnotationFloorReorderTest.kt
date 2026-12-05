@@ -131,9 +131,10 @@ class AnnotationFloorReorderTest {
 
         val first = result.entries.first { it.originalFloor == 1 }
         val second = result.entries.first { it.originalFloor == 2 }
-        assertEquals(1, first.newFloor)
+        // 按起点定序：orig2(start 10) 落新序号 1，orig1(start 40) 落新序号 2（AnnotationFloorReorder.kt:96-100）
+        assertEquals(2, first.newFloor)
         assertEquals(1, first.shift)
-        assertEquals(2, second.newFloor)
+        assertEquals(1, second.newFloor)
         assertEquals(-1, second.shift)
     }
 
@@ -272,9 +273,9 @@ class AnnotationFloorReorderTest {
         assertEquals((1..n).toList(), result.entries.map { it.newFloor })
         val starts = result.entries.map { it.start }
         assertEquals(starts.sorted(), starts)
-        // 抽样：首条起点 10、末条起点 990。
+        // 抽样：首条起点 10、末条起点 1000（start = i*10，i=100）。
         assertEquals(10, result.entries.first().start)
-        assertEquals(990, result.entries.last().start)
+        assertEquals(1000, result.entries.last().start)
     }
 
     @Test
