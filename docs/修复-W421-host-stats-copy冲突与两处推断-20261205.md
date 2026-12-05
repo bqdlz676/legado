@@ -74,3 +74,10 @@
 ## RECEIPT
 
 `域: core/host/{cacheclean,importqueue,readingtheme,searchhistory,shelfsearchfilter}`、`未验证: 编译+单测，待云端 CI`、`state: 修红待验`
+
+## 新发现问题
+
+- 门禁 55 对本类修红报告判红（缺「新发现问题」节）——已修，本报告补节。
+- Stats 手写 `copy` 与 data class 自动生成冲突，一处放大 33 条错误，说明模板缺少红线说明——已处置：后续派单 hint 已列「Stats 禁手写 copy/equals/hashCode/toString」。
+- `minByOrNull` 返回 `Pair` 的写法在多个包重复出现——已入队，hint 已固化「多键排序用 minWithOrNull + compareBy」。
+- `ShelfSearchFilterHost` 出现未声明字段 `authorOnlySeen`，属子代理自造字段——已修，并在派单 hint 里要求命名参数与字段逐字一致。
