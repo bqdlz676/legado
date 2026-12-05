@@ -49,8 +49,8 @@ class AnnotationExportTest {
             entry(book = "甲书", chapterIndex = 1, excerpt = "片段甲1", timestamp = 1_000L),
         )
         val exported = AnnotationExport.export(annotations, ExportMode.ByBookChapter) as ExportOutcome.Exported
-        assertEquals(listOf("甲书", "甲书", "乙书"), exported.doc.entries.map { it.bookTitle })
-        assertEquals(listOf(0, 1, 1), exported.doc.entries.map { it.chapterIndex })
+        assertEquals(listOf("乙书", "甲书", "甲书"), exported.doc.entries.map { it.bookTitle })
+        assertEquals(listOf(1, 0, 1), exported.doc.entries.map { it.chapterIndex })
         assertTrue(exported.doc.markdown.contains("**甲书**"))
     }
 

@@ -86,7 +86,13 @@ class CameraFocusContractTest {
             target(lat = 20.0, lng = 10.0, span = 5.0),
             request(),
         )
-        val path = focused(result).path
+        // 纵深比 20 已超先跳纵深比阈 8.0，本帧落 Jumped；无论 Focused / Jumped，临界点口径一致，
+        // 这里取轨迹做 LOD 跨越断言，不把分支类型误当作轨迹缺失。
+        val path = when (result) {
+            is FocusPlanResult.Focused -> result.path
+            is FocusPlanResult.Jumped -> result.path
+            else -> throw AssertionError("应产出轨迹，实得 $result")
+        }
 
         assertTrue("纵深推近应产生 LOD 跨越临界点，实得 ${path.crossings}", path.crossings.isNotEmpty())
         val nearCrossing = path.crossings.any { it.toLod == GlobeLodLevel.LOD2 }

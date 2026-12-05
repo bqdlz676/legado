@@ -261,13 +261,13 @@ interface FieldAllocationContract {
          * 选中宿 → 分野州列表裁决入口。纯函数确定性，不读时钟 / 网络 / 文件。
          *
          * @param allowCrossRegion 是否放行跨州多州高亮；false 时只取主映射（非异说首条）。
-         * @param maxCrossRegion 跨州上限；超出部分裁剪并置 `cappedCrossRegion`。
+         * @param maxCrossRegion 跨州上限；仅在显式给定时裁剪，放行后默认不裁（`Int.MAX_VALUE`）。
          */
         fun lookupMansion(
             mansionId: String,
             scheme: ViewScheme = ViewScheme.XINGGUAN,
             allowCrossRegion: Boolean = false,
-            maxCrossRegion: Int = DEFAULT_MAX_CROSS_REGION,
+            maxCrossRegion: Int = Int.MAX_VALUE,
             table: List<AllocationEntry> = TABLE,
             regions: List<RegionEntry> = REGIONS,
         ): AllocationResult {

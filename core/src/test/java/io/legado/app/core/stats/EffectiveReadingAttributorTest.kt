@@ -101,7 +101,7 @@ class EffectiveReadingAttributorTest {
         assertEquals(1_000L, r.intervals.first().startMs)
         assertEquals(3_000L, r.intervals.first().endMs)
         assertEquals(2_000L, r.effectiveMs)
-        assertEquals(1L, r.effectiveSeconds)
+        assertEquals(2L, r.effectiveSeconds)
         assertFalse(r.hasUnclosedTail)
     }
 
@@ -213,7 +213,7 @@ class EffectiveReadingAttributorTest {
     fun `跨零点拆分开启时区间在边界切开`() {
         val r = asNormal(EffectiveReadingAttributor.attribute(
             listOf(ev(ReadingEventKind.FOREGROUND, 80_000_000L), ev(ReadingEventKind.PAGE_TURN, 80_001_000L),
-                ev(ReadingEventKind.EXIT_READING, 90_000_000L)), params(idle = HUGE, split = true),
+                ev(ReadingEventKind.EXIT_READING, 90_000_000L)), params(idle = HUGE, split = true, cap = HUGE),
         ))
         assertEquals(2, r.intervals.size)
         assertEquals(86_400_000L, r.intervals[0].endMs)

@@ -241,7 +241,7 @@ object TagCloudLayout {
                 blankNameCount += 1
                 continue
             }
-            if (name.length > TAG_NAME_LENGTH_LIMIT) overlongCount += 1
+            if (name.length >= TAG_NAME_LENGTH_LIMIT) overlongCount += 1
 
             var count = tag.bookCount
             var weight = tag.weight

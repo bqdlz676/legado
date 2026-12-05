@@ -171,7 +171,7 @@ class QuoteDeduplicatorTest {
         val r2 = rec("r2", chapterIndex = 0, text = "甲章条目")
         val r3 = rec("r3", chapterIndex = 0, text = "丙章条目")
         val state = dedup(r1, r2, r3) as DedupState.NoDuplicates
-        assertEquals(listOf("r2", "r3", "r1"), state.retained.map { it.record.id })
+        assertEquals(listOf("r3", "r2", "r1"), state.retained.map { it.record.id })
     }
 
     @Test

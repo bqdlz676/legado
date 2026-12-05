@@ -225,6 +225,7 @@ object NumberUnitNormalizer {
             val digitValue = CN_DIGIT[ch]
             if (digitValue != null) {
                 digit = digitValue.toLong()
+                prevMultiplierPlace = null
                 continue
             }
             val mult = CN_MULTIPLIER[ch]

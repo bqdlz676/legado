@@ -111,9 +111,9 @@ object ChapterSplitRules {
         RuleEntry(HeadingRule.VolumeNumber, Regex("""^卷[$NUMERAL]+(?:\s+\S.*)?""")),
         RuleEntry(HeadingRule.ExtraNumber, Regex("""^番外(?:\s*[$NUMERAL]+)?(?:\s+\S.*)?""")),
         RuleEntry(HeadingRule.Prologue, Regex("""^(?:序章|序言|序)(?:\s+\S.*)?""")),
-        RuleEntry(HeadingRule.Prelude, Regex("""(?:^|\s)楔子(?:\s+\S.*)?""")),
-        RuleEntry(HeadingRule.Epilogue, Regex("""(?:^|\s)尾声(?:\s+\S.*)?""")),
-        RuleEntry(HeadingRule.Afterword, Regex("""(?:^|\s)后记(?:\s+\S.*)?""")),
+        RuleEntry(HeadingRule.Prelude, Regex("""^.*楔子.*$""")),
+        RuleEntry(HeadingRule.Epilogue, Regex("""^.*尾声.*$""")),
+        RuleEntry(HeadingRule.Afterword, Regex("""^.*后记.*$""")),
         RuleEntry(HeadingRule.PureNumeric, Regex("""^\d{1,6}$""")),
     )
 

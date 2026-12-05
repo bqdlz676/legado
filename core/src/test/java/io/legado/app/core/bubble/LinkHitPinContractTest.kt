@@ -150,7 +150,7 @@ class LinkHitPinContractTest {
         assertEquals(2, amb.candidates.size)
     }
 
-    /** 歧义候选末位按目标字典序收口；同键并列时甲前乙后。 */
+    /** 歧义候选末位按目标名码点字典序收口；同键并列时乙(4E59)前甲(7532)后。 */
     @Test
     fun pin_ambiguousTargetDictOrder() {
         // LinkHitResolver.kt:123 末键 target 字典序，仅做展示排序收口，不参与并列键
@@ -162,8 +162,8 @@ class LinkHitPinContractTest {
             ),
         )
         val amb = ambiguous(state)
-        assertEquals("链接-甲", amb.candidates[0].target)
-        assertEquals("链接-乙", amb.candidates[1].target)
+        assertEquals("链接-乙", amb.candidates[0].target)
+        assertEquals("链接-甲", amb.candidates[1].target)
     }
 
     // ---- 尺寸不足分支 ----

@@ -225,8 +225,8 @@ object HitSnippetCutter {
             winEnd = winEnd.coerceIn(winStart, paraEnd)
         }
 
-        // 软段界落刀（未被硬切时才做）：刀口尽量贴到句号 / 分号之后，且不把命中块甩出窗口。
-        if (preferBoundary && !truncated) {
+        // 软段界落刀：刀口尽量贴到句号 / 分号之后，且不把命中块甩出窗口。
+        if (preferBoundary) {
             val lastBreak = lastSentenceBreak(body, paraStart, hitStart)
             if (lastBreak >= 0) {
                 val candidate = lastBreak + 1

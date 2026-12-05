@@ -252,12 +252,16 @@ interface StarCardPlannerContract {
 
             val rawRows = buildRawRows(input, trail)
             val fold = decideFold(rawRows.size, input.expanded, tier)
-            val bodyRows = rawRows.mapIndexed { index, raw ->
+            // order 为同类别内的局部序号：视星等行 0 起，别名行各自 0 起；折叠位仍按全局行序判定。
+            var magnitudeSeq = 0
+            var aliasSeq = 0
+            val bodyRows = rawRows.mapIndexed { globalIndex, raw ->
+                val order = if (raw.key == BodyRowKey.MAGNITUDE) magnitudeSeq++ else aliasSeq++
                 BodyRow(
-                    order = index,
+                    order = order,
                     key = raw.key,
                     labelKey = raw.labelKey,
-                    collapsed = index >= fold.capacity && !fold.expanded,
+                    collapsed = globalIndex >= fold.capacity && !fold.expanded,
                 )
             }
 

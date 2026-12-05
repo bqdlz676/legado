@@ -223,8 +223,8 @@ object TerrainMeshTiling {
         // ⑧ 收集窗口内格元引用到的全局顶点 id；先收集再压表，未被引用的边界点不落顶点缓冲。
         val referenced = LinkedHashSet<Int>()
         val rawIndexTriples = ArrayList<Int>()
-        for (r in clamped.rowStart until clamped.rowEndExclusive - 1) {
-            for (c in clamped.colStart until clamped.colEndExclusive - 1) {
+        for (r in clamped.rowStart until clamped.rowEndExclusive) {
+            for (c in clamped.colStart until clamped.colEndExclusive) {
                 val nw = r * sampledCols + c
                 val ne = r * sampledCols + c + 1
                 val sw = (r + 1) * sampledCols + c

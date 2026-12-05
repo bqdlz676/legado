@@ -45,7 +45,8 @@ class PunctuationPacingTest {
             listOf("古道西风瘦马，小桥流水人家，断肠人在天涯。天。"),
         )
         val metrics = metricsOf(result)
-        assertEquals(7.0, metrics.commaIntervalMean, 0.0001)
+        // 口径：相邻逗号之间汉字数均值；两段间隔各 6 字，均值 6.0（段首 / 段尾残句不计入间隔）。
+        assertEquals(6.0, metrics.commaIntervalMean, 0.0001)
     }
 
     @Test

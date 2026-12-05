@@ -247,11 +247,11 @@ object GlobeSandboxScaleBridge {
         if (zoom >= boundaryNear + b) return 1.0
         if (zoom < boundaryFar + b) {
             val t = ((zoom - (boundaryFar - b)) / (2.0 * b)).coerceIn(0.0, 1.0)
-            return smoothstep(t)
+            return 0.5 * smoothstep(t)
         }
         if (zoom > boundaryNear - b) {
             val t = ((zoom - (boundaryNear - b)) / (2.0 * b)).coerceIn(0.0, 1.0)
-            return smoothstep(t)
+            return 0.5 + 0.5 * smoothstep(t)
         }
         return 0.5
     }

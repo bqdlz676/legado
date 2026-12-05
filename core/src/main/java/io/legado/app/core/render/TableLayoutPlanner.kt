@@ -148,8 +148,12 @@ object TableLayoutPlanner {
         val naturalTotal = columns.sumOf { it.contentWidthCells.toDouble() }
         val overWidth = naturalTotal > availableCells + config.epsilon
 
-        val allocations = if (!overWidth) {
-            // 直排档：自然总宽容得下，各列按自然宽落位，不压缩。
+        // 任一可压缩列自然宽低于最小列宽时，抬到下限可能挤占其余列；此时不按自然宽直排，
+        // 改走压缩分配：可压缩列先落最小宽基线，余量按需求宽分摊，既保下限又不突破可用宽。
+        val floorCells = config.minColumnCells.toFloat()
+        val needsRaise = columns.any { it.compressible && it.contentWidthCells < floorCells - config.epsilon }
+        val allocations = if (!overWidth && !needsRaise) {
+            // 直排档：自然总宽容得下，且各列自然宽均不低于最小列宽，按自然宽落位。
             columns.mapIndexed { index, column ->
                 ColumnAllocation(
                     columnIndex = index,

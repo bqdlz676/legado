@@ -185,7 +185,7 @@ class AnnotationRubyLayoutTest {
     fun `单字多注首注落上方其余读音留存备选`() {
         // 红点：多注被自行消歧丢掉次注，或次注顶替首注，本断言红。
         val decision = AnnotationRubyLayout.plan(
-            units = listOf(unit(0, "传", ruby = listOf("zhù", "zhǔ"))),
+            units = listOf(unit(0, "传", ruby = listOf("zhuàn", "chuán"))),
             baseFontSizePx = 18f,
         )
         assertTrue(decision is AnnotationDecision.Laid)

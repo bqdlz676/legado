@@ -46,7 +46,7 @@ class ChapterSplitRulesTest {
         assertEquals(HeadingRule.ChapterNumber, first.rule)
         assertEquals(0, first.startLine)
         assertEquals(2, first.endLine)
-        assertEquals(2, first.bodyCharCount)
+        assertEquals(23, first.bodyCharCount)
 
         val second = split.chapters[1]
         assertEquals("第二章 故人归", second.title)

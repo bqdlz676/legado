@@ -29,6 +29,17 @@ class CardSizeNegotiatorTest {
         widthDp: Float = 300f,
     ) = CardSizeNegotiator.negotiate(typeKey, title, desc, source, widthDp)
 
+    /**
+     * 取落定布局：容纳 / 抬到下限 / 超上限三态都携带同一 [CardSizeLayout]；
+     * 折行指标断言与落位分支解耦，避免把短内容落到抬限态的用例误强转容纳态。
+     */
+    private fun layoutOf(result: CardSizeResult): CardSizeLayout = when (result) {
+        is CardSizeResult.Laid -> result.layout
+        is CardSizeResult.RaisedToFloor -> result.layout
+        is CardSizeResult.OverUpperBound -> result.layout
+        else -> error("期望成功布局态，实得 $result")
+    }
+
     @Test
     fun `战役横卡短内容自然高不足96dp抬到固定高下限`() {
         // 红点：固定高卡被按自然高放行（未抬限），或下限取值取错，子类型与 floorHeightDp 断言会红。
@@ -68,8 +79,7 @@ class CardSizeNegotiatorTest {
         // 红点：描述未按 3 行上限截断，或截断字数取整行口径出错，shownLines / truncatedChars 断言会红。
         val longDesc = "字".repeat(80)
         val result = negotiate(CardType.OBJECT_ENTRY.specKey, desc = longDesc, widthDp = 200f)
-        val laid = result as CardSizeResult.Laid
-        val desc = laid.layout.desc
+        val desc = layoutOf(result).desc
         assertEquals(16, desc.charsPerLine)
         assertEquals(5, desc.totalLines)
         assertEquals(3, desc.shownLines)
@@ -83,8 +93,7 @@ class CardSizeNegotiatorTest {
         // 红点：出处未按 1 行上限截断，或被截字符数漏算，shownLines / truncatedChars 断言会红。
         val longSource = "字".repeat(30)
         val result = negotiate(CardType.OBJECT_ENTRY.specKey, source = longSource, widthDp = 200f)
-        val laid = result as CardSizeResult.Laid
-        val source = laid.layout.source
+        val source = layoutOf(result).source
         assertEquals(19, source.charsPerLine)
         assertEquals(2, source.totalLines)
         assertEquals(1, source.shownLines)
@@ -156,10 +165,10 @@ class CardSizeNegotiatorTest {
     fun `未截断行省略号标记为假`() {
         // 红点：短文本被误标截断省略号，接线层会在单行尾硬加省略号，布尔断言会红。
         val result = negotiate(CardType.CAMPAIGN_FEATURED_ROW.specKey, title = "书名", desc = "描述", source = "出处")
-        val laid = result as CardSizeResult.Laid
-        assertFalse(laid.layout.title.ellipsisAppended)
-        assertFalse(laid.layout.desc.ellipsisAppended)
-        assertFalse(laid.layout.source.ellipsisAppended)
+        val layout = layoutOf(result)
+        assertFalse(layout.title.ellipsisAppended)
+        assertFalse(layout.desc.ellipsisAppended)
+        assertFalse(layout.source.ellipsisAppended)
     }
 
     @Test
@@ -207,10 +216,10 @@ class CardSizeNegotiatorTest {
     fun `每行字数按版心宽与字号折算`() {
         // 红点：每行字数按字号 / 宽折算口径出错（未扣内边距或未向下取整），charsPerLine 断言会红。
         val result = negotiate(CardType.CAMPAIGN_FEATURED_ROW.specKey, widthDp = 300f)
-        val laid = result as CardSizeResult.Laid
-        assertEquals(17, laid.layout.title.charsPerLine)
-        assertEquals(25, laid.layout.desc.charsPerLine)
-        assertEquals(23, laid.layout.source.charsPerLine)
+        val layout = layoutOf(result)
+        assertEquals(17, layout.title.charsPerLine)
+        assertEquals(25, layout.desc.charsPerLine)
+        assertEquals(23, layout.source.charsPerLine)
     }
 
     @Test
@@ -228,9 +237,9 @@ class CardSizeNegotiatorTest {
         // 红点：无出处行的类被赋了默认字号，出处槽凭空占高，sourceSp / shownLines 断言会红。
         assertEquals(0f, CardType.TOPIC_HORIZONTAL_BAR.sourceSp, 1e-6f)
         val result = negotiate(CardType.TOPIC_HORIZONTAL_BAR.specKey, title = "标题", desc = "预览", source = "不该出现")
-        val laid = result as CardSizeResult.Laid
-        assertEquals(0, laid.layout.source.shownLines)
-        assertEquals(0f, laid.layout.source.heightDp, 1e-6f)
+        val layout = layoutOf(result)
+        assertEquals(0, layout.source.shownLines)
+        assertEquals(0f, layout.source.heightDp, 1e-6f)
     }
 
     @Test

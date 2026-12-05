@@ -151,7 +151,7 @@ sealed class LineHeightState {
     data class Converted(
         val fontSize: Float,
         val lineRatio: Float,
-        val lineHeight: Float,
+        val lineHeight: Double,
         val relayout: RelayoutSignal,
     ) : LineHeightState()
 
@@ -175,7 +175,7 @@ sealed class LineHeightState {
         val effectiveFontSize: Float,
         val originalRatio: Float,
         val effectiveRatio: Float,
-        val lineHeight: Float,
+        val lineHeight: Double,
         val flags: Set<ClampFlag>,
         val relayout: RelayoutSignal,
         val reason: String,

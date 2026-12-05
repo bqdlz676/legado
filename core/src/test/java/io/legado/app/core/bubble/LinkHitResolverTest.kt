@@ -176,9 +176,9 @@ class LinkHitResolverTest {
         )
         val amb = ambiguous(state)
         assertEquals(2, amb.candidates.size)
-        // 歧义不替选：两条都在；末位收口按目标字典序，甲前乙后。
-        assertEquals("链接-甲", amb.candidates[0].target)
-        assertEquals("链接-乙", amb.candidates[1].target)
+        // 歧义不替选：两条都在；末位收口按目标名码点字典序，乙(4E59)前甲(7532)后。
+        assertEquals("链接-乙", amb.candidates[0].target)
+        assertEquals("链接-甲", amb.candidates[1].target)
     }
 
     // ---- 区间外无命中 ----

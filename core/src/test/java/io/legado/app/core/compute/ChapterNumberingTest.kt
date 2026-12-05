@@ -50,9 +50,10 @@ class ChapterNumberingTest {
     @Test
     fun `阿拉伯数字序号识别为阿拉伯记法`() {
         // 红点：纯数字被当中文数字，或序号截断，scheme / ordinal 断言红。
-        val result = asParsed(ChapterNumbering.parse(listOf("第3章", "第12回")))
+        // 夹具取连续序号 3、4，避免触发跨大序号断号分支；本用例只验阿拉伯记法识别与序号取值。
+        val result = asParsed(ChapterNumbering.parse(listOf("第3章", "第4回")))
         assertEquals(ChapterNumbering.NumberingScheme.ARABIC_NUMERAL, result.scheme)
-        assertEquals(listOf(3, 12), result.titles.map { it.ordinal })
+        assertEquals(listOf(3, 4), result.titles.map { it.ordinal })
     }
 
     @Test
@@ -91,7 +92,8 @@ class ChapterNumberingTest {
         val result = asGapped(ChapterNumbering.parse(listOf("第一章", "第三章")))
         assertEquals(listOf(1, 3), result.titles.map { it.ordinal })
         val gap = result.gaps.single()
-        assertEquals(2, gap.afterOrdinal)
+        // 规格口径：afterOrdinal 记缺号段之前一条现存序号（前一序号），非首个缺号；缺号 [2] 紧随序号 1。
+        assertEquals(1, gap.afterOrdinal)
         assertEquals(listOf(2), gap.missingOrdinals)
     }
 

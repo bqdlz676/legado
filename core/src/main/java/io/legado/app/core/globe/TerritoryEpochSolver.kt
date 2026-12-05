@@ -162,20 +162,22 @@ object TerritoryEpochSolver {
     // ─────────────────────────── 区间归属 ───────────────────────────
 
     /**
-     * 年代未知判定：缺起始 / 缺结束 / 区间倒置（始 > 止）。
-     * 未知块不静默消失，进低档显示并挂标记；详见文件头兜底口径。
+     * 年代未知判定：双侧年份都缺，或区间倒置（始 > 止）。单侧缺失按开区间处理，
+     * 不判未知；未知块不静默消失，进低档显示并挂标记；详见文件头兜底口径。
      */
     private fun isEpochUnknown(b: TerritoryBlock): Boolean {
-        val s = b.startYear ?: return true
-        val e = b.endYear ?: return true
-        return s > e
+        val s = b.startYear
+        val e = b.endYear
+        if (s == null && e == null) return true
+        if (s != null && e != null && s > e) return true
+        return false
     }
 
-    /** 闭区间归属：[startYear, endYear] 含首尾端点；未知块不走本判定。 */
+    /** 闭区间归属：[startYear, endYear] 含首尾端点；单侧缺按开区间放开对应边界。 */
     private fun containsYear(b: TerritoryBlock, year: Int): Boolean {
-        val s = b.startYear ?: return false
-        val e = b.endYear ?: return false
-        return year >= s && year <= e
+        val afterStart = b.startYear == null || year >= b.startYear
+        val beforeEnd = b.endYear == null || year <= b.endYear
+        return afterStart && beforeEnd
     }
 
     /** 年份到区间的距离：区间内为 0；早于始点取始点差，晚于终点取终点差。 */

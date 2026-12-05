@@ -213,8 +213,7 @@ object RelationGraphProjection {
         return raw.mapIndexed { cid, members ->
             val representative = members.maxWith(
                 compareByDescending<Int> { degreeWeight[it] }
-                    .thenBy { it }
-                    .thenBy { indices[it] },
+                    .thenByDescending { it },
             )
             val cx = members.map { xs[it] }.average()
             val cy = members.map { ys[it] }.average()

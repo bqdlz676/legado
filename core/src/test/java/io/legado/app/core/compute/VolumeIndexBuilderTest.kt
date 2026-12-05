@@ -75,9 +75,10 @@ class VolumeIndexBuilderTest {
         val entry = (result as VolumeIndexResult.Built).entries.single()
         assertEquals(3, entry.occurrenceCount)
         assertEquals(3, entry.occurrences.size)
+        // 串「宝玉笑宝玉叹宝玉立」：词长 2、间隔 1 字，三处起点依次为 0 / 3 / 6。
         assertEquals(0, entry.occurrences[0].charOffset)
-        assertEquals(2, entry.occurrences[1].charOffset)
-        assertEquals(4, entry.occurrences[2].charOffset)
+        assertEquals(3, entry.occurrences[1].charOffset)
+        assertEquals(6, entry.occurrences[2].charOffset)
     }
 
     @Test

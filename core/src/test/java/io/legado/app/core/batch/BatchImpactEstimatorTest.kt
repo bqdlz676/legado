@@ -81,7 +81,7 @@ class BatchImpactEstimatorTest {
         val result = BatchImpactEstimator.estimate(books, BatchOperation.DELETE)
         val summary = summaryOf(result)
         assertEquals(BatchImpactEstimator.MAX_BOOK_COUNT, summary.bookCount)
-        assertEquals(BatchImpactEstimator.MAX_BOOK_COUNT, summary.readMinutesTotal)
+        assertEquals(BatchImpactEstimator.MAX_BOOK_COUNT.toLong(), summary.readMinutesTotal)
         assertEquals(PromptLevel.CONFIRM, summary.level)
     }
 

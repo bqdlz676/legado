@@ -116,8 +116,9 @@ class FloatWrapPlannerTest {
 
     @Test
     fun `可用宽小于最小留白阈值显式标记挤压行`() {
+        // 图宽 99.9 留下 0.1 可用宽，小于最小留白阈值 0.5，落挤压标记（图宽仍未超行宽，不拒绝）。
         val state = FloatWrapPlanner.plan(
-            box(startLine = 0, spanLines = 1, width = 99f),
+            box(startLine = 0, spanLines = 1, width = 99.9f),
             lines(0),
             pageLines,
         )

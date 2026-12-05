@@ -48,7 +48,8 @@ class SearchSnippetBuilderTest {
         val body = pad(30)
         val result = SearchSnippetBuilder.build(body, "甲乙", listOf(SnippetHitRange(0, 2)), contextChars = 10)
         val snippet = builtSnippets(result).single()
-        assertEquals(body.substring(0, 12), snippet.text)
+        // 章首左侧贴边不足 10 字，缺额由右侧补足：右窗延至 22（与章末左侧补足对称，见 KDoc 口径）。
+        assertEquals(body.substring(0, 22), snippet.text)
         assertEquals(0, snippet.highlights.single().snippetStart)
         assertTrue(!snippet.leadingEllipsis)
     }

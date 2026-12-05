@@ -159,11 +159,11 @@ object LineHeightResolver {
         if (lineHeight > config.maxLineHeight + config.epsilon) {
             val originalHeight = lineHeight
             effectiveRatio = config.maxLineHeight / effectiveFont
-            lineHeight = config.maxLineHeight
+            lineHeight = config.maxLineHeight.toDouble()
             flags += ClampFlag.LINE_HEIGHT_CAP
             events += LineHeightEvent.LineHeightCapped(
-                originalHeight = originalHeight,
-                cappedHeight = lineHeight,
+                originalHeight = originalHeight.toFloat(),
+                cappedHeight = lineHeight.toFloat(),
             )
         }
 
@@ -201,9 +201,9 @@ object LineHeightResolver {
         return ResolveOutcome(state, events)
     }
 
-    /** 行高按 Double 乘积三位小数取整回 Float，压住 Float32 乘法残差。 */
-    private fun roundHeight(value: Double): Float =
-        (kotlin.math.round(value * 1000.0) / 1000.0).toFloat()
+    /** 行高按 Double 乘积三位小数取整；结果保留 Double，不经 Float32 回写，压住乘法与回写双重残差。 */
+    private fun roundHeight(value: Double): Double =
+        kotlin.math.round(value * 1000.0) / 1000.0
 
     /**
      * 汇总夹取成因短句：逐维度带回原值与边界值，供排障与接线层读；不在此做任何夹取计算。

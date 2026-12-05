@@ -71,7 +71,13 @@ class AnomalyWitnessJudgeTest {
         assertEquals(1.0, sep.observed!!, 1.0e-9)
         assertEquals(Contract.COR_SEPARATION_COMMON_DEG, sep.thresholdDeg!!, 1.0e-9)
         assertEquals(CriterionState.MET, sep.state)
-        assertEquals(3, r.evidences.count { it.state != CriterionState.SOFT_MISSING })
+        // 计数口径与裁决件一致：只数硬判据；observer-location / fall-count 为软判据，
+        // 缺了记 SOFT_MISSING、齐备也只留痕，不计入硬判据条数。
+        val softKeys = setOf("observer-location", "fall-count")
+        assertEquals(
+            3,
+            r.evidences.count { it.criterionKey !in softKeys && it.state != CriterionState.SOFT_MISSING },
+        )
     }
 
     @Test

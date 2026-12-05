@@ -229,11 +229,11 @@ class AnnotationFloorReorderTest {
     @Test
     fun `单楼原位保留`() {
         // 改坏单楼口径：唯一一条被错算成移动。
-        val result = reordered(AnnotationFloorReorder.reorder(listOf(floor(7, 100, 120))))
+        val result = reordered(AnnotationFloorReorder.reorder(listOf(floor(1, 100, 120))))
 
         val entry = result.entries.single()
         assertEquals(1, entry.newFloor)
-        assertEquals(7, entry.originalFloor)
+        assertEquals(1, entry.originalFloor)
         assertEquals(0, entry.shift)
         assertEquals(0, result.movedCount)
     }

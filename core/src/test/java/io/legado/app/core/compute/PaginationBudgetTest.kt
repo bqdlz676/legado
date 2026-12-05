@@ -40,11 +40,12 @@ class PaginationBudgetTest {
     fun `短文本单页切片覆盖全部字符`() {
         // 红点：折行起点 / 终点算错（endIndex 含入或漏尾字），覆盖断言会红。
         val capacity = PaginationBudget.capacity(container, spec, metrics)
-        val text = "春秋周易诗书礼易乐春秋周易诗书礼易乐" // 20 字
+        val text = "春秋周易诗书礼易乐春秋周易诗书礼易乐" // 18 字
         val segments = PaginationBudget.splitPages(text, capacity, spec, metrics)
         assertEquals(1, segments.size)
         assertEquals(0, segments.first().startIndex)
-        assertEquals(20, segments.first().endIndex)
+        // 覆盖口径：endIndex 含到末字之后，即整段文本长度；不漏尾字。
+        assertEquals(text.length, segments.first().endIndex)
     }
 
     @Test

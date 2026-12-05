@@ -174,12 +174,12 @@ class AnnotatePin2SearcherContractTest {
         // AnnotationSearcher.kt:21-22 三级键全部确定，同一输入两次调用结果一致
         // AnnotationSearcher.kt:137-139 ORDER：命中次数降序 → 时间倒序 → id 字典序升序
         val entries = listOf(
-            entry("b2", quote = "山山", createdAt = 100L),
-            entry("a1", quote = "山", createdAt = 100L),
-            entry("c3", note = "山山", createdAt = 200L),
+            entry("b2", quote = "山山山", createdAt = 100L),
+            entry("a1", quote = "山山", createdAt = 100L),
+            entry("c3", note = "山山山", createdAt = 200L),
         )
-        val first = AnnotationSearcher.search(entries = entries, keyword = "山")
-        val second = AnnotationSearcher.search(entries = entries, keyword = "山")
+        val first = AnnotationSearcher.search(entries = entries, keyword = "山山")
+        val second = AnnotationSearcher.search(entries = entries, keyword = "山山")
         assertEquals(first.toString(), second.toString())
         assertEquals(listOf("c3", "b2", "a1"), (second as Hit).matches.map { it.entry.id })
     }

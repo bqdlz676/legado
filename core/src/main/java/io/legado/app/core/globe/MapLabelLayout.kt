@@ -148,9 +148,18 @@ object MapLabelLayout {
         val dropped = mutableListOf<LayoutDroppedLabel>()
         for (group in grouped.values) {
             val ordered = group.sortedWith(SURVIVOR_ORDER)
-            survivors += ordered.first()
+            val keeper = ordered.first()
+            survivors += keeper
             ordered.drop(1).forEach { entry ->
-                dropped += toDropped(entry.value, LayoutDropReason.GRID_THINNING)
+                // 同锚点者属同点位碰撞，交后续槽位避让换位，不按网格冗余抽稀；
+                // 同格但锚点不同才视为格内冗余注记剔除。
+                val sameAnchor = entry.value.anchorX == keeper.value.anchorX &&
+                    entry.value.anchorY == keeper.value.anchorY
+                if (sameAnchor) {
+                    survivors += entry
+                } else {
+                    dropped += toDropped(entry.value, LayoutDropReason.GRID_THINNING)
+                }
             }
         }
 

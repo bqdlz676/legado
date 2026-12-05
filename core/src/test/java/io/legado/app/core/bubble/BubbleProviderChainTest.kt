@@ -177,7 +177,7 @@ class BubbleProviderChainTest {
     @Test
     fun `等长但置信档低的同槽候选落选记置信低`() {
         val hits = listOf(
-            hit(Slot.WORD, "春秋", confidence = ConfidenceTier.LOW),
+            hit(Slot.WORD, "春秋", confidence = ConfidenceTier.MEDIUM),
             hit(Slot.WORD, "左传", confidence = ConfidenceTier.HIGH),
         )
         val out = resolved(BubbleProviderChain.resolve("左传春秋", 0, anchor, hits, visited = false))

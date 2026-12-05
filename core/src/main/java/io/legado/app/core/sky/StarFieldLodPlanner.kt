@@ -188,7 +188,8 @@ object StarFieldLodPlanner {
          * @param droppedByTier 各档被抽稀 / 砍档数量（不含非法与超深）
          * @param droppedBeyondDepth 星等深于 [MAG_DEPTH_LIMIT] 的剔除数
          * @param perTierCounts 各档实际入选数量；未入选档不在表内
-         * @param budgetExceeded true 保底亮星数仍超预算，本件不砍亮星，超支留痕交上层
+         * @param budgetExceeded true 各档按先暗后亮整档砍完后入选仍超预算，超支留痕交上层；
+         *   网格抽稀阶段亮星档不压缩，预算砍档阶段末级才回砍亮星档
          * @param zoomCoerced true 输入缩放标量越界，已钳回 [0,1]
          */
         data class Planned(
@@ -305,13 +306,13 @@ object StarFieldLodPlanner {
             picked += kept.map { it to tier }
         }
 
-        // ⑦ 预算砍档：预算不足时从最暗档整档砍起，亮星档保底；砍档记账并入 droppedByTier。
+        // ⑦ 预算砍档：预算不足时从最暗档整档砍起；暗档砍净后末级才回砍亮星档；砍档记账并入 droppedByTier。
         val afterThinning = picked.toList()
         var remain = afterThinning.toMutableList()
         if (budget < remain.size) {
+            // 砍档从最暗档起；暗档砍净后仍超预算，末级才回砍亮星档（先暗后亮），逐条记账守恒。
             for (tier in StarTier.values().sortedByDescending { it.rank }) {
                 if (budget >= remain.size) break
-                if (!tier.capped) continue
                 val cut = remain.filter { it.second == tier }
                 if (cut.isNotEmpty()) {
                     droppedByTier[tier] = (droppedByTier[tier] ?: 0) + cut.size
@@ -349,7 +350,7 @@ object StarFieldLodPlanner {
 
         val note = when {
             selected.isEmpty() && budget == 0 -> "预算为 0，本轮全部星点留痕不入选"
-            budgetExceeded -> "保底亮星数仍超预算，亮星未砍，超支留痕交上层降级"
+            budgetExceeded -> "各档砍完后入选仍超预算，超支留痕交上层降级"
             droppedByTier.isEmpty() && invalid.isEmpty() && beyondDepth == 0 -> "预算充足，全部合法星点入选"
             else -> "暗档已按层级抽稀，砍档与非法星点见留痕清单"
         }

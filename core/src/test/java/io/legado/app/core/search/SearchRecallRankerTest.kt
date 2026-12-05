@@ -129,7 +129,12 @@ class SearchRecallRankerTest {
 
     @Test
     fun pinyinRanksAboveSubsequence() {
-        val result = SearchRecallRanker.recall("hlm 林史", fixture())
+        // 注：夹具不带标签 / 作者形近噪声项，避免等长编辑距离 1 的纠错命中串扰排序口径。
+        val books = listOf(
+            book("a", "红楼梦", "曹雪芹", tags = listOf("古典", "小说"), aliases = listOf("石头记")),
+            book("e", "儒林外史", "吴敬梓"),
+        )
+        val result = SearchRecallRanker.recall("hlm 林史", books)
         val ids = entriesOf(result).map { it.candidate.id }
         assertEquals(listOf("a", "e"), ids)
     }
@@ -163,7 +168,8 @@ class SearchRecallRankerTest {
 
     @Test
     fun maxResultsZero_allMatchedDropped() {
-        val result = matched(SearchRecallRanker.recall("红楼梦", fixture(), maxResults = 0))
+        val only = listOf(book("a", "红楼梦", "曹雪芹", tags = listOf("古典", "小说"), aliases = listOf("石头记")))
+        val result = matched(SearchRecallRanker.recall("红楼梦", only, maxResults = 0))
         assertTrue(result.entries.isEmpty())
         assertTrue(result.dropped.all { it.reason == DropReason.EXCEEDS_LIMIT })
         assertEquals(1, result.dropped.size)

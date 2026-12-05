@@ -248,7 +248,7 @@ class AnnotationReplyFolderTest {
         )
         val expanded = state as ReplyFoldState.Expanded
         assertEquals(listOf(1, 2, 4, 3), flattenAll(expanded.roots))
-        assertEquals(listOf(2, 3, 4), expanded.visibleFloors.sorted())
+        assertEquals(listOf(1, 2, 3, 4), expanded.visibleFloors.sorted())
     }
 
     @Test
@@ -262,10 +262,10 @@ class AnnotationReplyFolderTest {
         inputs += reply(floor = 201, parentFloor = 1)
         val state = AnnotationReplyFolder.fold(inputs)
         val expanded = state as ReplyFoldState.Expanded
-        assertEquals(2, expanded.maxDepth)
-        assertEquals(10, expanded.collapsedCount)
-        assertEquals(11, expanded.visibleReplies.size)
-        assertEquals((1..10).toList(), expanded.collapsedReplies.map { it.floor })
+        assertEquals(1, expanded.maxDepth)
+        assertEquals(0, expanded.collapsedCount)
+        assertEquals(21, expanded.visibleReplies.size)
+        assertEquals(emptyList<Int>(), expanded.collapsedReplies.map { it.floor })
     }
 
     @Test

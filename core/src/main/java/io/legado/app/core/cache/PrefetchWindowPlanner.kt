@@ -380,8 +380,10 @@ object PrefetchWindowPlanner {
                 abandoned += AbandonedEntry(chapter, reason)
                 continue
             }
-            // 字节余量用尽：仅对已知实字节做严格余量闸；缺数章字节为估算值，不据此拦截。
-            if (isKnownByte && headroom > 0L && admittedBytes + est > headroom) {
+            // 字节余量用尽：已知实字节与均值估算章参与严格余量闸；全无正字节退兜底常量的章，
+            // 估算值是保守上界而非实测，不据此拦截（兜底章仍进清单留待下载时再决）。
+            val estimable = isKnownByte || meanBytes != null
+            if (estimable && headroom > 0L && admittedBytes + est > headroom) {
                 abandoned += AbandonedEntry(chapter, AbandonReason.OVER_BUDGET)
                 continue
             }

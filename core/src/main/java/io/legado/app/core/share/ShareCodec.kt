@@ -377,8 +377,8 @@ object ShareCodec {
             size++
             if (s2 >= 0) {
                 block[1] = if (s3 >= 0) {
-                    // 三段完整组：b1 高半取 s1 低半，低半取 s2 高两位。
-                    (((s1 and 0x0F) shl 2) or (s2 ushr 6)).toByte()
+                    // 三段完整组：b1 高半取 s1 低半 << 4，低半取 s2 >> 2。
+                    (((s1 and 0x0F) shl 4) or (s2 ushr 2)).toByte()
                 } else {
                     // 两段尾组：s2 整段承载 b1 低半，b1 = s1 低半 << 4 | s2 >> 2。
                     (((s1 and 0x0F) shl 4) or (s2 ushr 2)).toByte()
@@ -386,7 +386,7 @@ object ShareCodec {
                 size++
             }
             if (s3 >= 0) {
-                block[2] = (((s2 and 0x3F) shl 2) or s3).toByte()
+                block[2] = (((s2 and 0x03) shl 6) or s3).toByte()
                 size++
             }
             out.add(block)

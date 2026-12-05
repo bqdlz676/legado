@@ -210,7 +210,8 @@ object VerticalRubyBandContract {
         val ratio = rubyBudget / rubyNatural
         if (ratio >= MIN_RUBY_BAND_RATIO - SQUEEZE_EPSILON) {
             val bands = page.requests.map { req ->
-                val rubyCells = if (req.rubyEntries > 0) req.rubyWidthCells * ratio else 0f
+                // 只向下压缩：预算超出注音自然宽时不反向上浮加宽，余量留空。
+                val rubyCells = if (req.rubyEntries > 0) req.rubyWidthCells * minOf(ratio, 1f) else 0f
                 ColumnBandAllocation(
                     columnIndex = req.columnIndex,
                     rubyBandCells = rubyCells,

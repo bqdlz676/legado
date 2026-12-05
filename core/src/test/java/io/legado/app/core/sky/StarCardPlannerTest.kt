@@ -189,7 +189,7 @@ class StarCardPlannerTest {
 
     @Test
     fun `折叠态正文截断三行可展开`() {
-        val result = Contract.plan(input(aliases = listOf("甲", "乙", "丙", "丁", "戊")))
+        val result = Contract.plan(input(magnitude = null, aliases = listOf("甲", "乙", "丙", "丁", "戊")))
         assertEquals(5, result.bodyRows.size)
         assertEquals(Contract.COLLAPSED_CAP_MEDIUM, result.fold.capacity)
         assertEquals(3, result.fold.visibleRowCount)
@@ -203,7 +203,7 @@ class StarCardPlannerTest {
     @Test
     fun `展开态正文全部可见不丢行`() {
         val result = Contract.plan(
-            input(aliases = listOf("甲", "乙", "丙", "丁", "戊"), expanded = true),
+            input(magnitude = null, aliases = listOf("甲", "乙", "丙", "丁", "戊"), expanded = true),
         )
         assertEquals(5, result.bodyRows.size)
         assertEquals(5, result.fold.visibleRowCount)

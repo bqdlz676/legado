@@ -294,12 +294,6 @@ interface JieqiSolverContract {
             return normDeg(meanLong + center - 0.00569)
         }
 
-        /** 平黄经（度，未加中心差）；交节反解粗估步长用。 */
-        private fun meanLongitudeDeg(jd: Double): Double {
-            val t = (jd - J2000_JD) / 36525.0
-            return normDeg(280.46646 + 36000.76983 * t + 0.0003032 * t * t)
-        }
-
         /** 毫秒戳 → 儒略日；1970-01-01 00:00 UTC = JD 2440587.5。 */
         private fun julianDay(utcMillis: Long): Double = utcMillis / DAY_MS + JD_EPOCH
 
@@ -309,8 +303,10 @@ interface JieqiSolverContract {
          */
         private fun crossingMillis(targetDeg: Double, refMillis: Long, past: Boolean): Long {
             val jd0 = julianDay(refMillis)
-            val mean0 = meanLongitudeDeg(jd0)
-            var diff = wrap180(targetDeg - mean0)
+            // 前后方向按视黄经判：交节反解以视黄经残差为准，平黄经在近交节处可滞后中心差，
+            // 用它定方向会把「刚交节一天」的最近过往交节错判成上一年。
+            val apparent0 = apparentLongitudeDeg(jd0)
+            var diff = wrap180(targetDeg - apparent0)
             if (past && diff > 0.0) diff -= 360.0
             if (!past && diff < 0.0) diff += 360.0
             var jd = jd0 + diff / MOTION_DEG_PER_DAY
