@@ -155,7 +155,8 @@ class ReadingSprintHost {
             phase = PHASE_FOCUS
         }
         elapsedMs = 0L
-        recorder.recordAdvanced()
+        // Recorder 只暴露 addAdvanced(count)：recordAdvanced 不存在（实测打死编译）。
+        recorder.addAdvanced(1L)
         return ReadingSprintResult(state(), ReadingSprintMark.ADVANCED, null)
     }
 
