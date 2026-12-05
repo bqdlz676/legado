@@ -1,7 +1,7 @@
 package io.legado.app.core.host.inkdropshadow
 
 import io.legado.app.core.host.inkdropshadow.DropshadowEvent
-import io.legado.app.core.host.inkdropshadow.DropshadowHost
+import io.legado.app.core.host.inkdropshadow.InkdropshadowHost
 import io.legado.app.core.host.inkdropshadow.DropshadowMark
 import io.legado.app.core.host.inkdropshadow.DropshadowStage
 import io.legado.app.core.host.inkdropshadow.InkdropshadowStats
