@@ -99,7 +99,9 @@ class PartyActivity : AppCompatActivity() {
             val events = readList("events.json", "events")
             val areas = readList("base_areas.json", "areas")
             val march = readList("long_march.json", "segments")
-            val scenario = readObject("chishui_phases.json") ?: emptyMap<String, Any?>()
+            val scenario = readObject("chishui_phases.json")
+                ?.let { toPlain(it) as? Map<String, Any?> }
+                ?: emptyMap<String, Any?>()
             // 会议 / 人物名册数据片待内容批次补齐：当前传空列表，空态由各 Tab 自行承接。
             PartyTopicService.load(
                 eventsRaw = events,

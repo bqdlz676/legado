@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
  * 三件套：生平 Tab（[TimelineTab]）/ 概念 Tab（[ConceptTab]，复用 D14 力导向内核，
  * 只换数据）/ 行迹 Tab（[RoutesTab]，3D 地球仪贴线渲染归 D17 地图壳）。
  *
- * 数据链路：assets `topics/marx/*.json` → org.json 递归转 [Map] → [MarxTopicService.load]；
+ * 数据链路：assets `topics/marx/` 目录下三份 json → org.json 递归转 [Map] → [MarxTopicService.load]；
  * 门面只吃已解析 Map，读取与容错归本宿主。合规：每条史料必带来源；excerpt 为空表示
  * 摘录待补，不编造。
  */
