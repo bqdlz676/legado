@@ -140,7 +140,15 @@ class GlobeController(
             val effectiveUtc = injectedUtcMillis ?: utcMillis
             val lst = SiderealTime.localSiderealTimeDeg(effectiveUtc, observer.lonDeg)
             val pose = springPose(dt, effectiveUtc, sky.cameraYawPitch)
-            scene.sky = sky.copy(observerLatLon = observer, siderealTimeDeg = lst, cameraYawPitch = pose)
+            // 地平下压暗倾角：地上观保留帧内现值（默认 0，待观测点高程 / 大气折射口径注入），
+            // 天外视角恒归 0，不把地上观的压暗倾角带进上帝视角。
+            val dip = if (sky.mode == SkyViewMode.SKY_EARTH) sky.horizonDipDeg else 0f
+            scene.sky = sky.copy(
+                observerLatLon = observer,
+                siderealTimeDeg = lst,
+                cameraYawPitch = pose,
+                horizonDipDeg = dip,
+            )
         }
         return FrameSnapshot.from(scene)
     }

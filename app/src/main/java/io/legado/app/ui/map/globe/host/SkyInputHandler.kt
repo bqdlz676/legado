@@ -230,6 +230,9 @@ class SkyInputHandler(
         val region = resolver.resolve(lat, lng) ?: return
         // 选点即观测点：触点经纬度写回观测点（N3 选点入口接线），再聚焦分野州域。
         controller.setObserver(lat, lng)
+        // 反向链路（§十一.2 · H7）：命中州域先转发渲染侧分野层——记选中州域、起脉冲并同步
+        // 选中首项关联星官；控制器随后切视角飞向天球。两步缺一：只切视角则脉冲 / 高亮无消费方。
+        renderer.focusRegion(region, clock())
         controller.focusFieldRegion(region, null)
     }
 

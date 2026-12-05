@@ -1,8 +1,12 @@
 package io.legado.app.ui.map.globe.astro.data
 
 import android.content.res.AssetManager
+import io.legado.app.ui.map.globe.astro.layer.AsterismGroup
+import io.legado.app.ui.map.globe.astro.layer.AsterismMember
 import io.legado.app.ui.map.globe.astro.layer.FieldEntry
 import java.io.File
+import java.util.HashMap
+import java.util.LinkedHashSet
 
 /**
  * 星表懒加载门面（接线层，§十二.5）：`assets/astro/stars.csv` → [StarCatalog.fromAssets]
@@ -57,7 +61,8 @@ object StarStoreProvider {
             catalog.pyramidRemoteBase = pyramidRemoteBase
             val entries = loadFieldEntries(assets)
             val members = loadMemberMap(assets)
-            val store = StarStore(catalog, null, null, null, entries, members)
+            val groups = loadAsterismGroups(assets)
+            val store = StarStore(catalog, null, null, null, entries, members, groups)
             attempted = true
             cached = store
             return store
@@ -113,14 +118,68 @@ object StarStoreProvider {
                     if (header) { header = false; continue }
                     if (line.isBlank()) continue
                     val f = line.split(',')
-                    if (f.size < 2) continue
-                    val starId = f[1].toLongOrNull() ?: continue
+                    if (f.size < 3) continue
+                    // 列序：asterismId,memberIndex,starId,...；starId 在 f[2]，f[1] 是位次名（非数字）。
+                    val starId = f[2].toLongOrNull() ?: continue
                     map.getOrPut(f[0]) { ArrayList() }.add(starId)
                 }
             }
             map
         } catch (_: Exception) {
             emptyMap()
+        }
+    }
+
+    /**
+     * 解析星官组：`asterisms.csv`（code,name,parentGroup,source）+
+     * `asterism_members.csv`（asterismId,memberIndex,starId,linkToNext,...）。
+     * 读不出 / 缺列回落空表，不抛；成员序保持文件序，星官线按 linkToNext 连接。
+     */
+    private fun loadAsterismGroups(assets: AssetManager?): List<AsterismGroup> {
+        if (assets == null) return emptyList()
+        val meta = HashMap<String, Pair<String, String?>>()
+        try {
+            assets.open("astro/asterisms.csv").bufferedReader().useLines { lines ->
+                var header = true
+                for (line in lines) {
+                    if (header) { header = false; continue }
+                    if (line.isBlank()) continue
+                    val f = line.split(',')
+                    if (f.size < 2) continue
+                    meta[f[0]] = f[1] to f.getOrNull(2).orEmpty().ifBlank { null }
+                }
+            }
+        } catch (_: Exception) {
+            return emptyList()
+        }
+        val members = HashMap<String, MutableList<AsterismMember>>()
+        try {
+            assets.open("astro/asterism_members.csv").bufferedReader().useLines { lines ->
+                var header = true
+                for (line in lines) {
+                    if (header) { header = false; continue }
+                    if (line.isBlank()) continue
+                    val f = line.split(',')
+                    if (f.size < 4) continue
+                    val starId = f[2].toLongOrNull() ?: continue
+                    members.getOrPut(f[0]) { ArrayList() }.add(
+                        AsterismMember(
+                            starId = starId,
+                            memberIndex = f[1],
+                            linkToNext = f[3].trim() == "1",
+                        ),
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            return emptyList()
+        }
+        val codes = LinkedHashSet<String>()
+        meta.keys.forEach { codes.add(it) }
+        members.keys.forEach { codes.add(it) }
+        return codes.map { code ->
+            val (name, parent) = meta[code] ?: code to null
+            AsterismGroup(code = code, name = name, parentGroup = parent, members = members[code].orEmpty())
         }
     }
 

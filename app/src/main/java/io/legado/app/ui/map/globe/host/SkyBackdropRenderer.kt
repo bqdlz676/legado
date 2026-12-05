@@ -44,9 +44,13 @@ internal class SkyBackdropRenderer {
         val focal = (min(w, h) / 2.0) / Math.tan(SkyParams.GROUND_VIEW_FOV_DEG / 2.0 * PI / 180.0)
         val pitch = (sky.cameraYawPitch?.pitchDeg ?: 0.0) * PI / 180.0
         val hy = (h / 2.0 + focal * Math.tan(pitch)).toFloat(); val bandH = (focal * Math.tan(SkyParams.OBSERVER_HORIZON_GLOW_DEG * PI / 180.0)).toFloat()
+        // 地平线下压暗倾角（§八.11、SkyFrame.horizonDipDeg）：视地平相对眼平面下沉 dip 度，
+        // 压暗带上沿随之下移 dipPx；dip=0 时与既有压暗边界逐位一致，不引入新默认观感。
+        val dipDeg = sky.horizonDipDeg.coerceIn(0f, 90f).toDouble()
+        val dipPx = (focal * Math.tan(dipDeg * PI / 180.0)).coerceAtLeast(0.0)
         c.drawRect(0f, (hy - bandH).coerceAtLeast(0f), w, hy, glow)
         val dark = Paint(Paint.ANTI_ALIAS_FLAG); dark.color = skyArgb(GlobeTokens.skyNightBase, GROUND_DARKEN_RATIO)
-        c.drawRect(0f, hy, w, h, dark)
+        c.drawRect(0f, (hy - dipPx).coerceAtLeast(0.0).toFloat(), w, h, dark)
     }
     /** 银河：暗带掩膜 + 三层 fbm，opacity 0.25，核心暖白外围暖灰（§八.7）。 */
     private fun drawGalaxy(c: Canvas, w: Float, h: Float) {

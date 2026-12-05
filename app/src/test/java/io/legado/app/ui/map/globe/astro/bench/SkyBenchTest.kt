@@ -416,9 +416,10 @@ class SkyBenchTest {
             val f = line.split(",")
             if (f.size < 4) return@forEach
             membersByCode.getOrPut(f[0]) { ArrayList() } += AsterismMember(
-                starId = f[1].toLongOrNull() ?: return@forEach,
-                memberIndex = f[2],
-                linkToNext = f[3].toBooleanStrictOrNull() ?: false,
+                // 列序：asterismId,memberIndex,starId,linkToNext,...；starId 在 f[2]。
+                starId = f[2].toLongOrNull() ?: return@forEach,
+                memberIndex = f[1],
+                linkToNext = f[3].trim() == "1",
             )
         }
         val groups = ArrayList<AsterismGroup>()

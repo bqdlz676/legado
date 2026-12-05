@@ -51,6 +51,7 @@ object SkyCanvasRenderer {
     private val asterismLayer = AsterismLayer()
     private val fieldLayer = FieldAllocationLayer()
     private var layersLoaded = false // 分野 / 成员表只从内置 CSV 装一次，帧循环不重复解析
+    private var lastSelectedId: Long? = -1L // 正向链：上次选中星 id，仅在 id 变化时反查星官 code
     private val projected = ProjectedStars()
     private var picker: StarPicker? = null
     // 投影帧一致性缓存（Q-507 稳态帧优化）：投影坐标只随 视角/姿态/观测点/恒星时/画幅/星等上限/目录规模 变化；
@@ -107,6 +108,9 @@ object SkyCanvasRenderer {
             if (!layersLoaded && store != null) {
                 fieldLayer.loadEntries(store.fieldEntries)
                 fieldLayer.loadMembers(store.memberIdsByAsterism)
+                asterismLayer.loadGroups(store.asterismGroups)
+                // 目录首装后反查索引才就位：强制下一帧重查一次选中星，避免占位态旧 id 跳过解析。
+                lastSelectedId = -1L
                 layersLoaded = true
             }
             projectStars(sky, store, placeholder, widthPx, heightPx, magLimit, projected)
@@ -114,6 +118,8 @@ object SkyCanvasRenderer {
             p.rebuild(projected.x, projected.y, projected.mag, projected.id, projected.count)
             saveProjectionCache(sky, store, placeholder, widthPx, heightPx, magLimit, density)
         }
+        // 正向分野链（§十一.1）：选中星 id 变化时反查所属星官 code 并选中；与投影缓存无关，每帧都判。
+        syncSelectedAsterism(sky.selectedId)
         lineRenderer.render(canvas, sky, projected, constellationLayer, asterismLayer, fieldLayer, nowMs, pressStartMs, contentMode)
         starRenderer.render(canvas, projected, ensureAtlas(), widthPx, heightPx, nowMs, lowPower, hoverId, pressId, pressStartMs)
         renderOverlays(canvas, sky, widthPx, heightPx, labelPaint, density, placeholder)
@@ -139,6 +145,16 @@ object SkyCanvasRenderer {
         val codes = fieldLayer.focusRegion(region, nowMs)
         codes.firstOrNull()?.let { asterismLayer.select(it) }
         return codes
+    }
+
+    /**
+     * 正向分野链第一跳（§十一.1 · N1）：选中星 id 变化时经反查索引解析所属星官 code 并选中；
+     * 选中清空（null）回落未选。仅在 id 变化时重查，避免覆盖反向聚焦（[focusRegion]）写入的星官态。
+     */
+    private fun syncSelectedAsterism(selectedId: Long?) {
+        if (selectedId == lastSelectedId) return
+        lastSelectedId = selectedId
+        asterismLayer.select(selectedId?.let { asterismLayer.codeOfStar(it) })
     }
     /** 双指 ≥2× 请求局部星图：金字塔按需下载 TODO；先置可见金线进度反馈，不静默（§九.3）。 */
     fun notifyLocalChartRequested() { loadingProgress = LOCAL_CHART_PROGRESS }
