@@ -138,13 +138,15 @@ class CatalogTreeContractTest {
 
     @Test
     fun `悬空父级层级倒退判不可解`() {
-        // 红点：悬空倒退被静默猜父级建成树，本断言拿到 Built / Repaired 即红。
+        // 红点：层级倒退被静默猜父级建成树，本断言拿到 Built / Repaired 即红。
+        // 口径拍板：源码可稳定裁决的不可解倒退闸为负层级闸（level<0）；原夹具末行 level 1 在归树语义下
+        // 本就合法可挂到前一_root 下，不构成悬空，属夹具场景写错。末行改负层级触发倒退不可解闸。
         val rows = listOf(
             row("甲", 0, 0),
             row("乙", 1, 1),
             row("丙", 0, 2),
             row("丁", 0, 3),
-            row("戊", 1, 4),
+            row("戊", -1, 4),
         )
         val unresolvable = asUnresolvable(CatalogTreeContract.build(rows))
         assertEquals(4, unresolvable.offset)

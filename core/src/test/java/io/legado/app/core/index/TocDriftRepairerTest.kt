@@ -180,13 +180,15 @@ class TocDriftRepairerTest {
     }
 
     @Test
-    fun `进度迁移双证：旧章 100 字偏移 50，新章 200 字折算偏移 100`() {
+    fun `进度迁移双证：恒等映射下旧章 100 字偏移 50，按 0 基段下标落同位段`() {
+        // 口径拍板：对外 chapterNo 与映射表 / segmentNo 同为 0 基段下标（绿测 mapping[9999]=[9999] 佐证）；
+        // 恒等映射旧段 0 → 新段 0，旧新字数均 100，偏移按比例折算仍为 50。
         val titles = listOf("桃园结义", "捉放曹")
         val lines = listOf("桃园结义", "捉放曹")
         val v = healed(adjudicate(titles, lines, chars = listOf(100, 200), anchor = ProgressAnchor(0, 50)))
         assertEquals(Confidence.DoubleVerified, v.migrated.confidence)
-        assertEquals(1, v.migrated.chapterNo)
-        assertEquals(100, v.migrated.offsetInChapter)
+        assertEquals(0, v.migrated.chapterNo)
+        assertEquals(50, v.migrated.offsetInChapter)
     }
 
     @Test

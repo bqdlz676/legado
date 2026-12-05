@@ -172,9 +172,9 @@ object VerticalPunctuationPolicy {
 
                 PunctRole.CloseBracket -> {
                     val cells = BRACKET_COMPRESSED_CELLS
-                    // 行首避头：闭括号落在新行行首属避头禁则；无法在本内核内回退上行，
-                    // 收 Rejected 交上层把闭括号随上行拉回。
-                    if (lineUsedCells == 0f) {
+                    // 行首避头：闭括号落在新行行首属避头禁则；放不下当前行若折到下行即成行首，
+                    // 同样不得落位。无法在本内核内回退上行，收 Rejected 交上层把闭括号随上行拉回。
+                    if (lineUsedCells == 0f || lineUsedCells + cells > lineCapacityCells) {
                         decisions += CharDecision.Rejected(
                             index = index,
                             char = ch,

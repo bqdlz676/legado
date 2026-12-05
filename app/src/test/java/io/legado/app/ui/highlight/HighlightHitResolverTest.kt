@@ -55,7 +55,7 @@ class HighlightHitResolverTest {
 
     @Test
     fun `snippet summary wraps hit with surrounding context`() {
-        val text = "一二三四五六七八九十".repeat(3)
+        val text = "甲".repeat(10) + "十一" + "乙".repeat(18)
         val sources = listOf(source(0, text, span(10, 12, HighlightMark.LIGHT_NOTE)))
 
         val state = HighlightHitResolver.search("十一", sources)

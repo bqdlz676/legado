@@ -76,11 +76,13 @@ class VerticalPunctuationPolicyTest {
     @Test
     fun `闭括号折到行首触发避头拒绝并保留决策位`() {
         // 红点：闭括号被兜底放到行首，或拒绝分支丢字符（决策位缺失），断言会红。
-        val plan = VerticalPunctuationPolicy.plan("甲乙丙」丁", lineCapacityCells = 2)
+        // 口径拍板：行宽 1 格使前三字各占一行，闭括号放不下当前行即折下行首，触发避头拒绝；
+        // 决策序列与原文逐字对齐，长度 = 原文 5 字（原断言 6 为逐字对齐笔误）。
+        val plan = VerticalPunctuationPolicy.plan("甲乙丙」丁", lineCapacityCells = 1)
         val closeBracket = plan.decisions[3]
         assertTrue(closeBracket is CharDecision.Rejected)
         assertTrue((closeBracket as CharDecision.Rejected).reason.contains("行首避头"))
-        assertEquals(6, plan.decisions.size)
+        assertEquals(5, plan.decisions.size)
     }
 
     @Test

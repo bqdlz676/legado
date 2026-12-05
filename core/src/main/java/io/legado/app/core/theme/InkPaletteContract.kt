@@ -159,8 +159,8 @@ interface InkPaletteContract {
         /** 暗色正文基准明度：浅墨起步，对比不足时再向 1 提亮。 */
         const val DARK_BODY_LIGHTNESS: Double = 0.88
 
-        /** 底色饱和度：只保留种子色相的一层薄染，避免纸面发花。 */
-        const val BACKGROUND_SATURATION: Double = 0.10
+        /** 底色饱和度：只保留种子色相的一层薄染；取值须保证近灰种子在 8-bit 量化后底色仍回算到种子色相。 */
+        const val BACKGROUND_SATURATION: Double = 0.18
 
         /** 正文饱和度：灰阶基调，彩感很弱；金 / 朱另取高饱和。 */
         const val BODY_SATURATION: Double = 0.12

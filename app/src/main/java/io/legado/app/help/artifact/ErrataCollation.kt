@@ -194,7 +194,12 @@ object ErrataCollation {
 
         pairing.forEach { triple ->
             val ops = lcsOps(triple.baseChapter.body, triple.otherChapter.body)
-            val chapterDiffCount = editedCharCount(ops)
+            // 超阈口径按两侧非公共字符计：底版缺失位 + 他版缺失位；改类两侧都计入，
+            // 不依赖回溯操作的删/增标签，避免单方向回溯把替换只记成一侧。
+            val chapterDiffCount = diffCharCount(
+                triple.baseChapter.body,
+                triple.otherChapter.body,
+            )
 
             if (chapterDiffCount > diffThreshold) {
                 skipped.add(
@@ -384,17 +389,27 @@ object ErrataCollation {
         return ops
     }
 
-    /** 统计一章编辑字符数：删字 + 增字；改类交错段两侧都计入，供超阈判定。 */
-    private fun editedCharCount(ops: List<EditOp>): Int {
-        var count = 0
-        ops.forEach { op ->
-            when (op) {
-                is EditOp.Keep -> Unit
-                is EditOp.Delete -> count += 1
-                is EditOp.Insert -> count += 1
+    /** 统计一章差异字符数：底版非公共位 + 他版非公共位；改类交错段两侧都计入，供超阈判定。 */
+    private fun diffCharCount(base: String, other: String): Int {
+        val lcs = lcsLength(base, other)
+        return (base.length - lcs) + (other.length - lcs)
+    }
+
+    /** LCS 长度（与 [lcsOps] 同一 DP 表），供两侧非公共字符计数。 */
+    private fun lcsLength(a: String, b: String): Int {
+        val n = a.length
+        val m = b.length
+        if (n == 0 || m == 0) return 0
+        var prev = IntArray(m + 1)
+        for (i in 1..n) {
+            val cur = IntArray(m + 1)
+            for (j in 1..m) {
+                cur[j] = if (a[i - 1] == b[j - 1]) prev[j - 1] + 1
+                else maxOf(prev[j], cur[j - 1])
             }
+            prev = cur
         }
-        return count
+        return prev[m]
     }
 
     /** 第三方对齐映射：底版 / 他版下标 → 挂在该位置上的第三版字符序列（脱落为空表）。 */
