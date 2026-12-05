@@ -198,11 +198,11 @@ class SixCardStore(
     fun currentError(): String? = error
 
     private fun CardKind.defaultEmptyTitle(): String = when (this) {
-        TODAY -> "今日暂无内容"
-        PERSON -> "暂无人物推荐"
-        PLACE -> "暂无地点推荐"
-        ALLUSION -> "暂无典故推荐"
-        BOOK -> "暂无书籍推荐"
-        TOPIC -> "暂无专题推荐"
+        CardKind.TODAY -> "今日暂无内容"
+        CardKind.PERSON -> "暂无人物推荐"
+        CardKind.PLACE -> "暂无地点推荐"
+        CardKind.ALLUSION -> "暂无典故推荐"
+        CardKind.BOOK -> "暂无书籍推荐"
+        CardKind.TOPIC -> "暂无专题推荐"
     }
 }
