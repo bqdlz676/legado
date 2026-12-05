@@ -6,7 +6,7 @@ import io.legado.app.core.badge.BadgeResult
 import io.legado.app.core.badge.BadgeType
 import io.legado.app.core.badge.BookStateSnapshot
 import io.legado.app.core.dedupe.ContentFingerprint.LibraryEntry
-import io.legado.app.core.export.ExportPlanResult
+import io.legado.app.core.export.ExportPlanner.ExportPlanResult
 import io.legado.app.core.export.ExportPlanner
 import io.legado.app.core.health.LibraryHealthScan.BookChapter
 import io.legado.app.core.health.LibraryHealthScan.Bookmark

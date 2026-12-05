@@ -1,7 +1,7 @@
 package io.legado.app.core.lock
 
 import io.legado.app.core.lock.ScreenTimeoutPolicyContract.ScreenTimeoutOutcome
-import io.legado.app.core.lock.ScreenTimeoutPolicyContract.TimeoutConfig
+import io.legado.app.core.lock.ScreenTimeoutPolicyContract.Contract.TimeoutConfig
 import io.legado.app.core.lock.ScreenTimeoutPolicyContract.TimeoutInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

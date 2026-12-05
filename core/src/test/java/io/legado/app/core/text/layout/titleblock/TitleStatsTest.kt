@@ -48,10 +48,10 @@ class TitleStatsTest {
         assertEquals(1, snapshot.starvedCount)
 
         // 有效行数 2 + 5 + 1 = 8，3 条有效，均值 8/3；最大 5。
-        assertEquals(8f / 3f, snapshot.averageLines, 0.001f)
+        assertEquals(8f / 3f, snapshot.averageLines!!, 0.001f)
         assertEquals(5, snapshot.maxLines)
         // 留白 60 + 30 + 60 = 150，3 条有效，均值 50。
-        assertEquals(50f, snapshot.averageSpacePx, 0.001f)
+        assertEquals(50f, snapshot.averageSpacePx!!, 0.001f)
     }
 
     @Test

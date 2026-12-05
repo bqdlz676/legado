@@ -128,10 +128,10 @@ class PrecessionTest {
     @Test
     fun `precession applies to a spread of equatorial coordinates`() {
         val samples = listOf(
-            Triple(0.0, -30.0),
-            Triple(120.0, 45.0),
-            Triple(240.0, -60.0),
-            Triple(300.0, 15.0),
+            Pair(0.0, -30.0),
+            Pair(120.0, 45.0),
+            Pair(240.0, -60.0),
+            Pair(300.0, 15.0),
         )
         for ((ra, dec) in samples) {
             val (ra2, dec2) = Precession.precess(ra, dec, 2000.0, 2050.0)

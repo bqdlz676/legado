@@ -113,8 +113,8 @@ class TopicTimelineLoaderTest {
         val cpc = loader.entries.first { it.topic == "cpc" }
         assertEquals(TimelineKind.EVENT, cpc.kind)
         assertEquals("detail 缺考回落 summary", "一大召开。", cpc.detail)
-        assertEquals("经度回落 lng", 121.47, cpc.lon, 0.0001)
-        assertEquals("纬度保留", 31.23, cpc.lat, 0.0001)
+        assertEquals("经度回落 lng", 121.47, cpc.lon!!, 0.0001)
+        assertEquals("纬度保留", 31.23, cpc.lat!!, 0.0001)
         assertEquals("日字段保留", 23, cpc.day)
     }
 

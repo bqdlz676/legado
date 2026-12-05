@@ -61,6 +61,6 @@ class TatterStatsTest {
 
         assertEquals(0, stats.holeCount)
         assertEquals(1, stats.invalidCount)
-        assertEquals(0, stats.damagedAreaPx2, 1e-9)
+        assertEquals(0.0, stats.damagedAreaPx2, 1e-9)
     }
 }

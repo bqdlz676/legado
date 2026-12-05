@@ -14,7 +14,7 @@ class BatchRunnerTest {
     /** ④ 游标推进与 isDone：成功批计完成章数，失败批不计；排完置完成。 */
     @Test
     fun `cursor advances and reports done`() {
-        val plan = BatchPlan.of(totalChapters = 3, batchSize = 1)
+        val plan = BatchPlan.of(totalChapters = 3, rawBatchSize = 1)
         val cursor = BatchCursor(plan)
 
         assertFalse(cursor.isDone())
@@ -37,7 +37,7 @@ class BatchRunnerTest {
     /** ⑤ 游标回退到已完成之前的批标 rewound；完成章数按回退段保守扣回。 */
     @Test
     fun `rewind before completed batches marks rewound`() {
-        val plan = BatchPlan.of(totalChapters = 4, batchSize = 1)
+        val plan = BatchPlan.of(totalChapters = 4, rawBatchSize = 1)
         val cursor = BatchCursor(plan)
         repeat(4) { i ->
             cursor.advance(plan.batches[i], BatchResult.success(i, 3, 1))
@@ -65,7 +65,7 @@ class BatchRunnerTest {
     /** ⑥ 单批失败记入 skipped 且继续：后续成功批照常排完，不停机。 */
     @Test
     fun `failed batch recorded in skipped and runner continues`() {
-        val plan = BatchPlan.of(totalChapters = 3, batchSize = 1)
+        val plan = BatchPlan.of(totalChapters = 3, rawBatchSize = 1)
         val runner = BatchRunner(
             processBatch = { batch ->
                 if (batch.batchIndex == 0) {
@@ -90,7 +90,7 @@ class BatchRunnerTest {
     /** ⑦ 连续失败达到阈值即 halted 停住：阈值 2，第三批不再被调用。 */
     @Test
     fun `consecutive failures reaching threshold halts`() {
-        val plan = BatchPlan.of(totalChapters = 4, batchSize = 1)
+        val plan = BatchPlan.of(totalChapters = 4, rawBatchSize = 1)
         var attempted = 0
         val runner = BatchRunner(
             processBatch = { batch ->
@@ -115,7 +115,7 @@ class BatchRunnerTest {
     /** ⑧ 成功一批清零连续失败计数：失败被成功隔开，最长连续失败为 1，不触发停机。 */
     @Test
     fun `successful batch resets consecutive failure counter`() {
-        val plan = BatchPlan.of(totalChapters = 6, batchSize = 1)
+        val plan = BatchPlan.of(totalChapters = 6, rawBatchSize = 1)
         val runner = BatchRunner(
             processBatch = { batch ->
                 if (batch.batchIndex % 2 == 0) {
@@ -140,7 +140,7 @@ class BatchRunnerTest {
     /** ⑩ 统计与输入一致：两成功一失败，章数 / 跳过 / 最长连续失败逐项对账。 */
     @Test
     fun `stats match mixed run input`() {
-        val plan = BatchPlan.of(totalChapters = 6, batchSize = 2)
+        val plan = BatchPlan.of(totalChapters = 6, rawBatchSize = 2)
         val runner = BatchRunner(
             processBatch = { batch ->
                 when (batch.batchIndex) {
@@ -166,7 +166,7 @@ class BatchRunnerTest {
     /** 空书跑一轮不抛：结果空、盘点全 0、不 halted。 */
     @Test
     fun `empty book runs without throwing`() {
-        val plan = BatchPlan.of(totalChapters = 0, batchSize = 3)
+        val plan = BatchPlan.of(totalChapters = 0, rawBatchSize = 3)
         var attempted = 0
         val runner = BatchRunner(
             processBatch = { attempted++; BatchResult.success(0, 0, 0) },
@@ -189,7 +189,7 @@ class BatchRunnerTest {
     /** 断点续跑：从已存游标处接着排，不重排游标之前的批。 */
     @Test
     fun `runner resumes from restored cursor`() {
-        val plan = BatchPlan.of(totalChapters = 4, batchSize = 1)
+        val plan = BatchPlan.of(totalChapters = 4, rawBatchSize = 1)
         val restored = BatchCursor(plan).apply { rewindTo(2) }
         assertEquals(2, restored.nextBatchIndex)
 

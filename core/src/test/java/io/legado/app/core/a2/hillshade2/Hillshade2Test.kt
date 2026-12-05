@@ -122,7 +122,7 @@ class Hillshade2Test {
     fun invalidSlopeNotCountedAsValid() {
         val recorder = ShadeStatsRecorder()
         val bad = Slope.compute(Double.NaN, 1.0, 1.0, 1.0)
-        recorder.record(bad, Shade.Empty)
+        recorder.record(bad, ShadeResult.Empty)
         val s = recorder.snapshot()
         assertEquals(0L, s.computeCount)
         assertEquals(1L, s.invalidCount)

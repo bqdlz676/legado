@@ -32,7 +32,7 @@ class MigrateSchemaGateTest {
     }
 
     @Test
-    fun `①版本串规范化比较 1.0 与 1.0.0 等值 短段补零`() {
+    fun `①版本串规范化比较 1 0 与 1 0 0 等值 短段补零`() {
         val a = SchemaVersion.parse("1.0")
         val b = SchemaVersion.parse("1.0.0")
         val integer = SchemaVersion.parse(1)

@@ -60,7 +60,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `暂停续播原落点不重读已完成句子`() {
         // 红点：暂停被误判成错误回退一句，或落点前移，本断言红。
-        val out = normal(resolve(request(chunks(3, 4), block = 1, sentence = 2, reason = InterruptReason.Pause)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(3, 4), block = 1, sentence = 2, reason = InterruptReason.Pause)))
         assertEquals(1, out.position.blockIndex)
         assertEquals(2, out.position.sentenceInBlock)
         assertEquals(0, out.position.backtrackSentences)
@@ -71,7 +71,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `切后台回前台原落点续播`() {
         // 红点：后台返回被当成崩溃重读到块首，本断言红。
-        val out = normal(resolve(request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.Background)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.Background)))
         assertEquals(0, out.position.blockIndex)
         assertEquals(1, out.position.sentenceInBlock)
         assertEquals(0, out.position.backtrackSentences)
@@ -81,7 +81,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `当前块读完暂停推进下一块句首`() {
         // 红点：块读完仍停在句号 == 句子数的越界位，或回读当前块，本断言红。
-        val out = normal(resolve(request(chunks(3, 4), block = 0, sentence = 3, reason = InterruptReason.Pause)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(3, 4), block = 0, sentence = 3, reason = InterruptReason.Pause)))
         assertEquals(1, out.position.blockIndex)
         assertEquals(0, out.position.sentenceInBlock)
         assertEquals(0, out.position.backtrackSentences)
@@ -91,7 +91,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `最后一块读完暂停判书末不再给下一块`() {
         // 红点：书末仍算出下一块号，或 endOfBook 漏标，本断言红。
-        val out = normal(resolve(request(chunks(3), block = 0, sentence = 3, reason = InterruptReason.Pause)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(3), block = 0, sentence = 3, reason = InterruptReason.Pause)))
         assertEquals(0, out.position.blockIndex)
         assertEquals(3, out.position.sentenceInBlock)
         assertTrue(out.endOfBook)
@@ -102,7 +102,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `引擎错误回退一句重读`() {
         // 红点：错误不回退半句直接跳下一句，或回退句数记 0，本断言红。
-        val out = normal(resolve(request(chunks(3, 4), block = 1, sentence = 2, reason = InterruptReason.EngineError)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(3, 4), block = 1, sentence = 2, reason = InterruptReason.EngineError)))
         assertEquals(1, out.position.blockIndex)
         assertEquals(1, out.position.sentenceInBlock)
         assertEquals(1, out.position.backtrackSentences)
@@ -111,7 +111,7 @@ class SpeechResumeResolverTest {
 
     @Test
     fun `网络错误同样回退一句重读`() {
-        val out = normal(resolve(request(chunks(3, 4), block = 0, sentence = 2, reason = InterruptReason.NetworkError)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(3, 4), block = 0, sentence = 2, reason = InterruptReason.NetworkError)))
         assertEquals(0, out.position.blockIndex)
         assertEquals(1, out.position.sentenceInBlock)
         assertEquals(1, out.position.backtrackSentences)
@@ -120,7 +120,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `用户已手动回退错误时不再二次回退`() {
         // 红点：手动回退后又自动回退一句，重复读同一句，本断言红。
-        val out = normal(resolve(
+        val out = normal(SpeechResumeResolver.resolve(
             request(chunks(3, 4), block = 1, sentence = 1, reason = InterruptReason.EngineError, manualBacktracked = true),
         ))
         assertEquals(1, out.position.sentenceInBlock)
@@ -130,7 +130,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `错误落在块内首句退回上一块末句`() {
         // 红点：块首句失败不回上一块，留在空句首造成重复空读，本断言红。
-        val out = normal(resolve(request(chunks(3, 4), block = 1, sentence = 0, reason = InterruptReason.EngineError)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(3, 4), block = 1, sentence = 0, reason = InterruptReason.EngineError)))
         assertEquals(0, out.position.blockIndex)
         assertEquals(2, out.position.sentenceInBlock)
         assertEquals(1, out.position.backtrackSentences)
@@ -139,7 +139,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `失败两次走退避档延迟为基数翻倍`() {
         // 红点：第二次失败仍立即重试，或退避时长算错，本断言红。
-        val out = normal(resolve(
+        val out = normal(SpeechResumeResolver.resolve(
             request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.EngineError, blockFailures = 2),
         ))
         val backoff = out.retry as RetryDecision.BackoffMs
@@ -149,7 +149,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `同块连续失败三次换下一块并留痕`() {
         // 红点：达上限仍在原块重试，或 SkipNextBlock 不带留痕，本断言红。
-        val out = normal(resolve(
+        val out = normal(SpeechResumeResolver.resolve(
             request(chunks(3, 4, 5), block = 1, sentence = 1, reason = InterruptReason.EngineError, blockFailures = 3),
         ))
         val skip = out.retry as RetryDecision.SkipNextBlock
@@ -162,7 +162,7 @@ class SpeechResumeResolverTest {
 
     @Test
     fun `同块失败三次且无下一块判书末放弃提示`() {
-        val out = normal(resolve(
+        val out = normal(SpeechResumeResolver.resolve(
             request(chunks(3, 4), block = 1, sentence = 1, reason = InterruptReason.EngineError, blockFailures = 3),
         ))
         assertTrue(out.endOfBook)
@@ -172,7 +172,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `会话重试达上限放弃并提示`() {
         // 红点：超上限仍排下一次重试，本断言红。
-        val out = normal(resolve(
+        val out = normal(SpeechResumeResolver.resolve(
             request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.NetworkError, sessionRetries = 5),
         ))
         assertTrue(out.retry is RetryDecision.AbandonAndPrompt)
@@ -182,7 +182,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `退避时间极大时封顶到上限`() {
         // 红点：退避不封顶挂出超长等待，本断言红。
-        val out = normal(resolve(
+        val out = normal(SpeechResumeResolver.resolve(
             request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.EngineError, blockFailures = 10),
         ))
         val backoff = out.retry as RetryDecision.BackoffMs
@@ -194,7 +194,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `跳章后旧断点作废落点当前块句首不回跳旧章`() {
         // 红点：跳章仍回旧章旧句，或旧断点未标作废，本断言红。
-        val out = normal(resolve(request(chunks(3, 3), block = 1, sentence = 1, reason = InterruptReason.UserJumpChapter)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(3, 3), block = 1, sentence = 1, reason = InterruptReason.UserJumpChapter)))
         assertTrue(out.checkpointVoided)
         assertEquals(1, out.position.blockIndex)
         assertEquals(0, out.position.sentenceInBlock)
@@ -203,7 +203,7 @@ class SpeechResumeResolverTest {
 
     @Test
     fun `播放完成判书末无需动作`() {
-        val out = normal(resolve(request(chunks(3, 4), block = 1, sentence = 4, reason = InterruptReason.PlaybackCompleted)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(3, 4), block = 1, sentence = 4, reason = InterruptReason.PlaybackCompleted)))
         assertTrue(out.endOfBook)
         assertTrue(out.retry is RetryDecision.NoAction)
         assertEquals(1, out.position.blockIndex)
@@ -213,7 +213,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `指纹不一致判位置失效并给最近可用块要求重建`() {
         // 红点：指纹失配仍照旧落点续播，或未标重建块，本断言红。
-        val out = resolve(request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.Pause, fingerprintMismatch = true))
+        val out = SpeechResumeResolver.resolve(request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.Pause, fingerprintMismatch = true))
         assertTrue(out is SpeechResumeOutcome.PositionInvalid)
         val invalid = out as SpeechResumeOutcome.PositionInvalid
         assertTrue(invalid.rebuildChunks)
@@ -225,25 +225,25 @@ class SpeechResumeResolverTest {
 
     @Test
     fun `空块列表判数据不足`() {
-        val out = resolve(request(emptyList(), block = 0, sentence = 0, reason = InterruptReason.Pause))
+        val out = SpeechResumeResolver.resolve(request(emptyList(), block = 0, sentence = 0, reason = InterruptReason.Pause))
         assertTrue(out is SpeechResumeOutcome.DataInsufficient)
     }
 
     @Test
     fun `块号为负判不可受理`() {
-        val out = resolve(request(chunks(3), block = -1, sentence = 0, reason = InterruptReason.Pause))
+        val out = SpeechResumeResolver.resolve(request(chunks(3), block = -1, sentence = 0, reason = InterruptReason.Pause))
         assertTrue(out is SpeechResumeOutcome.NotAdmissible)
     }
 
     @Test
     fun `句号为负判不可受理`() {
-        val out = resolve(request(chunks(3), block = 0, sentence = -2, reason = InterruptReason.Pause))
+        val out = SpeechResumeResolver.resolve(request(chunks(3), block = 0, sentence = -2, reason = InterruptReason.Pause))
         assertTrue(out is SpeechResumeOutcome.NotAdmissible)
     }
 
     @Test
     fun `重试次数为负判不可受理`() {
-        val out = resolve(request(
+        val out = SpeechResumeResolver.resolve(request(
             chunks(3), block = 0, sentence = 0, reason = InterruptReason.EngineError, sessionRetries = -1,
         ))
         assertTrue(out is SpeechResumeOutcome.NotAdmissible)
@@ -251,7 +251,7 @@ class SpeechResumeResolverTest {
 
     @Test
     fun `块号越界钳位到最近可用块判位置失效`() {
-        val out = resolve(request(chunks(3, 4), block = 9, sentence = 0, reason = InterruptReason.Pause))
+        val out = SpeechResumeResolver.resolve(request(chunks(3, 4), block = 9, sentence = 0, reason = InterruptReason.Pause))
         assertTrue(out is SpeechResumeOutcome.PositionInvalid)
         val invalid = out as SpeechResumeOutcome.PositionInvalid
         assertEquals(1, invalid.nearestBlock)
@@ -259,7 +259,7 @@ class SpeechResumeResolverTest {
 
     @Test
     fun `句号越界判位置失效`() {
-        val out = resolve(request(chunks(3, 4), block = 1, sentence = 9, reason = InterruptReason.Pause))
+        val out = SpeechResumeResolver.resolve(request(chunks(3, 4), block = 1, sentence = 9, reason = InterruptReason.Pause))
         assertTrue(out is SpeechResumeOutcome.PositionInvalid)
         val invalid = out as SpeechResumeOutcome.PositionInvalid
         assertEquals(1, invalid.nearestBlock)
@@ -267,7 +267,7 @@ class SpeechResumeResolverTest {
 
     @Test
     fun `当前为空块时前向找最近可用块`() {
-        val out = resolve(request(chunks(3, 0, 4), block = 1, sentence = 0, reason = InterruptReason.Pause))
+        val out = SpeechResumeResolver.resolve(request(chunks(3, 0, 4), block = 1, sentence = 0, reason = InterruptReason.Pause))
         assertTrue(out is SpeechResumeOutcome.PositionInvalid)
         val invalid = out as SpeechResumeOutcome.PositionInvalid
         assertEquals(2, invalid.nearestBlock)
@@ -275,13 +275,13 @@ class SpeechResumeResolverTest {
 
     @Test
     fun `全部为空块判数据不足`() {
-        val out = resolve(request(chunks(0, 0), block = 0, sentence = 0, reason = InterruptReason.Pause))
+        val out = SpeechResumeResolver.resolve(request(chunks(0, 0), block = 0, sentence = 0, reason = InterruptReason.Pause))
         assertTrue(out is SpeechResumeOutcome.DataInsufficient)
     }
 
     @Test
     fun `单块书正常续播`() {
-        val out = normal(resolve(request(chunks(5), block = 0, sentence = 2, reason = InterruptReason.Pause)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(5), block = 0, sentence = 2, reason = InterruptReason.Pause)))
         assertEquals(0, out.position.blockIndex)
         assertEquals(2, out.position.sentenceInBlock)
         assertEquals(0, out.position.backtrackSentences)
@@ -290,7 +290,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `单块书首句失败无上一块钳句首`() {
         // 红点：无上一块时仍记回退 1 句指向负下标，本断言红。
-        val out = normal(resolve(request(chunks(5), block = 0, sentence = 0, reason = InterruptReason.EngineError)))
+        val out = normal(SpeechResumeResolver.resolve(request(chunks(5), block = 0, sentence = 0, reason = InterruptReason.EngineError)))
         assertEquals(0, out.position.blockIndex)
         assertEquals(0, out.position.sentenceInBlock)
         assertEquals(0, out.position.backtrackSentences)
@@ -299,7 +299,7 @@ class SpeechResumeResolverTest {
     @Test
     fun `多原因并存按错误优先裁决`() {
         // 红点：同时带暂停与引擎错误时按暂停不回退，本断言红。
-        val out = normal(resolve(request(
+        val out = normal(SpeechResumeResolver.resolve(request(
             chunks(3, 4), block = 1, sentence = 2, reason = InterruptReason.Pause,
             secondary = setOf(InterruptReason.EngineError),
         )))
@@ -309,8 +309,8 @@ class SpeechResumeResolverTest {
 
     @Test
     fun `跳章到已读章仍落当前章句首`() {
-        val out = normal(resolve(
-            request(chunks(3, 3), block = 1, sentence = 2, reason = InterruptReason.UserJumpChapter, chapter = 1),
+        val out = normal(SpeechResumeResolver.resolve(
+            request(chunks(3, 3, chapter = 1), block = 1, sentence = 2, reason = InterruptReason.UserJumpChapter),
         ))
         assertTrue(out.checkpointVoided)
         assertEquals(1, out.position.blockIndex)
@@ -320,8 +320,8 @@ class SpeechResumeResolverTest {
     @Test
     fun `同输入两次裁决逐字段一致`() {
         val req = request(chunks(3, 4), block = 1, sentence = 2, reason = InterruptReason.EngineError, blockFailures = 2)
-        val first = normal(resolve(req))
-        val second = normal(resolve(req))
+        val first = normal(SpeechResumeResolver.resolve(req))
+        val second = normal(SpeechResumeResolver.resolve(req))
         assertEquals(first.position, second.position)
         assertEquals(first.retry, second.retry)
         assertEquals(first.endOfBook, second.endOfBook)

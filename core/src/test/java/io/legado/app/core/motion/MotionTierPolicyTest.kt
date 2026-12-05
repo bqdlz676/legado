@@ -189,8 +189,8 @@ class MotionTierPolicyTest {
         // 确定性：同输入两次判定结论逐项相等；纯函数不读时钟 / 随机。
         val req = MotionTierPolicy.MotionTierRequest(
             preference = MotionTierPolicy.StoredPreference.REDUCED,
-            fps = listOf(30.0, 31.0, 32.0),
-            saver = true,
+            recentFps = listOf(30.0, 31.0, 32.0),
+            powerSaver = true,
         )
         assertEquals(MotionTierPolicy.decide(req), MotionTierPolicy.decide(req))
     }

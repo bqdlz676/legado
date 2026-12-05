@@ -16,17 +16,17 @@ class PolyphoneResolverTest {
     private val resolver = PolyphoneResolver
 
     /** 取就绪分支；红点：边界态走错分支时这里直接抛 ClassCastException。 */
-    private fun resolved(result: PolyphoneResolver.ResolveResult): PolyphoneResolver.Resolved =
-        result as PolyphoneResolver.Resolved
+    private fun resolved(result: PolyphoneResolver.ResolveResult): PolyphoneResolver.ResolveResult.Resolved =
+        result as PolyphoneResolver.ResolveResult.Resolved
 
     /** 状态名断言用：把 sealed 分支名落成字符串，避免弱断言。 */
     private fun stateName(result: PolyphoneResolver.ResolveResult): String = when (result) {
-        is PolyphoneResolver.Resolved -> "Resolved"
-        is PolyphoneResolver.EmptyInput -> "EmptyInput"
-        is PolyphoneResolver.BlankInput -> "BlankInput"
-        is PolyphoneResolver.NoChineseChar -> "NoChineseChar"
-        is PolyphoneResolver.OffsetOutOfRange -> "OffsetOutOfRange"
-        is PolyphoneResolver.OversizedInput -> "OversizedInput"
+        is PolyphoneResolver.ResolveResult.Resolved -> "Resolved"
+        is PolyphoneResolver.ResolveResult.EmptyInput -> "EmptyInput"
+        is PolyphoneResolver.ResolveResult.BlankInput -> "BlankInput"
+        is PolyphoneResolver.ResolveResult.NoChineseChar -> "NoChineseChar"
+        is PolyphoneResolver.ResolveResult.OffsetOutOfRange -> "OffsetOutOfRange"
+        is PolyphoneResolver.ResolveResult.OversizedInput -> "OversizedInput"
     }
 
     /** 逐字断言：拼音 + 依据 + 置信档 + 可朗读性四项同时对齐；任一不符即红。 */
@@ -247,7 +247,7 @@ class PolyphoneResolverTest {
     @Test fun `负下标落越界态并钳位留痕`() {
         val result = resolver.resolve("银行", -1)
         assertEquals("OffsetOutOfRange", stateName(result))
-        val out = result as PolyphoneResolver.OffsetOutOfRange
+        val out = result as PolyphoneResolver.ResolveResult.OffsetOutOfRange
         assertEquals(-1, out.requestedOffset)
         assertEquals(0, out.clampedOffset)
     }
@@ -255,7 +255,7 @@ class PolyphoneResolverTest {
     @Test fun `超长度下标落越界态`() {
         val result = resolver.resolve("银行", 9)
         assertEquals("OffsetOutOfRange", stateName(result))
-        val out = result as PolyphoneResolver.OffsetOutOfRange
+        val out = result as PolyphoneResolver.ResolveResult.OffsetOutOfRange
         assertEquals(9, out.requestedOffset)
         assertEquals(1, out.clampedOffset)
     }
@@ -264,7 +264,7 @@ class PolyphoneResolverTest {
         val raw = "银".repeat(PolyphoneResolver.MAX_INPUT_LENGTH + 1)
         val result = resolver.resolve(raw)
         assertEquals("OversizedInput", stateName(result))
-        val out = result as PolyphoneResolver.OversizedInput
+        val out = result as PolyphoneResolver.ResolveResult.OversizedInput
         assertEquals(PolyphoneResolver.MAX_INPUT_LENGTH + 1, out.length)
     }
 

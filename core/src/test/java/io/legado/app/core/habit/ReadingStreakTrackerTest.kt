@@ -43,7 +43,7 @@ class ReadingStreakTrackerTest {
     @Test
     fun `空记录出 Empty 态不猜默认连续天数`() {
         // 红点：空表走了零值统计分支，连续天数 / 最长会出 0 而非 Empty。
-        val outcome = ReadingStreakTracker.evaluate(emptyList(), nowMs, offsetMinutes, quota = 3, threshold)
+        val outcome = ReadingStreakTracker.evaluate(emptyList(), nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold)
         assertTrue(outcome is Empty)
     }
 
@@ -51,7 +51,7 @@ class ReadingStreakTrackerTest {
     fun `仅今日达标 当前与最长连续均为 1 无断签`() {
         // 红点：首日达标被算成 0 连续，或断签清单误列昨日。
         val stats = validOf(
-            ReadingStreakTracker.evaluate(listOf(rec(0, 300)), nowMs, offsetMinutes, quota = 3, threshold),
+            ReadingStreakTracker.evaluate(listOf(rec(0, 300)), nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold),
         )
         assertEquals(1, stats.currentStreak)
         assertEquals(1, stats.longestStreak)
@@ -67,7 +67,7 @@ class ReadingStreakTrackerTest {
     fun `昨日达标今日未完成 当前连续从昨日起算今日标未达标`() {
         // 红点：今日未达标被立即打断历史串，当前连续落成 0；或今日被误判已达标。
         val stats = validOf(
-            ReadingStreakTracker.evaluate(listOf(rec(1, 300)), nowMs, offsetMinutes, quota = 3, threshold),
+            ReadingStreakTracker.evaluate(listOf(rec(1, 300)), nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold),
         )
         assertEquals(1, stats.currentStreak)
         assertEquals(1, stats.longestStreak)
@@ -81,7 +81,7 @@ class ReadingStreakTrackerTest {
         val stats = validOf(
             ReadingStreakTracker.evaluate(
                 listOf(rec(2, 300), rec(0, 300)),
-                nowMs, offsetMinutes, quota = 1, threshold,
+                nowMs, offsetMinutes, makeUpQuota = 1, dailyThresholdSeconds = threshold,
             ),
         )
         assertEquals(1, stats.currentStreak)
@@ -96,7 +96,7 @@ class ReadingStreakTrackerTest {
         val stats = validOf(
             ReadingStreakTracker.evaluate(
                 listOf(rec(0, 300), rec(1, 300), rec(2, 300)),
-                nowMs, offsetMinutes, quota = 3, threshold,
+                nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
             ),
         )
         assertEquals(3, stats.currentStreak)
@@ -110,7 +110,7 @@ class ReadingStreakTrackerTest {
         val eve = CheckInRecord(1735617600000.0, 300) // 2024-12-31 12:00 +08
         val first = CheckInRecord(1735704000000.0, 300) // 2025-01-01 12:00 +08
         val stats = validOf(
-            ReadingStreakTracker.evaluate(listOf(eve, first), nowMs, offsetMinutes, quota = 3, threshold),
+            ReadingStreakTracker.evaluate(listOf(eve, first), nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold),
         )
         assertEquals(false, stats.todayQualified)
         assertEquals(2, stats.currentStreak)
@@ -126,7 +126,7 @@ class ReadingStreakTrackerTest {
         val feb28 = CheckInRecord(1709092800000.0, 300)
         val feb29 = CheckInRecord(1709179200000.0, 300)
         val stats = validOf(
-            ReadingStreakTracker.evaluate(listOf(feb28, feb29), leapNow, offsetMinutes, quota = 3, threshold),
+            ReadingStreakTracker.evaluate(listOf(feb28, feb29), leapNow, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold),
         )
         assertEquals(2, stats.currentStreak)
         assertEquals(2, stats.longestStreak)
@@ -140,7 +140,7 @@ class ReadingStreakTrackerTest {
         val stats = validOf(
             ReadingStreakTracker.evaluate(
                 listOf(rec(0, 180), rec(0, 180)),
-                nowMs, offsetMinutes, quota = 3, threshold,
+                nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
             ),
         )
         assertTrue(stats.todayQualified)
@@ -154,7 +154,7 @@ class ReadingStreakTrackerTest {
         val stats = validOf(
             ReadingStreakTracker.evaluate(
                 listOf(rec(0, 100), rec(0, 100)),
-                nowMs, offsetMinutes, quota = 3, threshold,
+                nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
             ),
         )
         assertEquals(false, stats.todayQualified)
@@ -169,7 +169,7 @@ class ReadingStreakTrackerTest {
         val stats = validOf(
             ReadingStreakTracker.evaluate(
                 listOf(rec(2, 300), rec(0, 300)),
-                nowMs, offsetMinutes, quota = 0, threshold,
+                nowMs, offsetMinutes, makeUpQuota = 0, dailyThresholdSeconds = threshold,
             ),
         )
         assertEquals(1, stats.currentStreak)
@@ -185,7 +185,7 @@ class ReadingStreakTrackerTest {
         val stats = validOf(
             ReadingStreakTracker.evaluate(
                 listOf(rec(2, 300), rec(0, 300)),
-                nowMs, offsetMinutes, quota = 1, threshold,
+                nowMs, offsetMinutes, makeUpQuota = 1, dailyThresholdSeconds = threshold,
             ),
         )
         assertEquals(1, stats.currentStreak)
@@ -200,7 +200,7 @@ class ReadingStreakTrackerTest {
         val stats = validOf(
             ReadingStreakTracker.evaluate(
                 listOf(rec(10, 300), rec(8, 300), rec(0, 300)),
-                nowMs, offsetMinutes, quota = 3, threshold,
+                nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
             ),
         )
         assertEquals(1, stats.currentStreak)
@@ -215,7 +215,7 @@ class ReadingStreakTrackerTest {
         // 红点：未来脏数据被计入今日达标，或整条记录静默丢弃不留痕。
         val outcome = ReadingStreakTracker.evaluate(
             listOf(rec(0, 300), CheckInRecord(nowMs + dayMs, 300)),
-            nowMs, offsetMinutes, quota = 3, threshold,
+            nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
         )
         assertTrue(outcome is Valid)
         val valid = outcome as Valid
@@ -228,10 +228,10 @@ class ReadingStreakTrackerTest {
     fun `当前时区偏移越界整批拒绝`() {
         // 红点：偏移越界被静默默认成 0 或 UTC，日界切错。
         val tooFarEast = ReadingStreakTracker.evaluate(
-            listOf(rec(0, 300)), nowMs, offsetMinutes = 15 * 60, quota = 3, threshold,
+            listOf(rec(0, 300)), nowMs, offsetMinutes = 15 * 60, makeUpQuota = 3, dailyThresholdSeconds = threshold,
         )
         val tooFarWest = ReadingStreakTracker.evaluate(
-            listOf(rec(0, 300)), nowMs, offsetMinutes = -13 * 60, quota = 3, threshold,
+            listOf(rec(0, 300)), nowMs, offsetMinutes = -13 * 60, makeUpQuota = 3, dailyThresholdSeconds = threshold,
         )
         assertTrue(tooFarEast is Invalid)
         assertTrue(tooFarWest is Invalid)
@@ -242,7 +242,7 @@ class ReadingStreakTrackerTest {
         // 红点：记录偏移未校验，越界值参与日界除法。
         val outcome = ReadingStreakTracker.evaluate(
             listOf(CheckInRecord(nowMs, 300, offsetMinutes = 900)),
-            nowMs, offsetMinutes, quota = 3, threshold,
+            nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
         )
         assertTrue(outcome is Invalid)
     }
@@ -251,7 +251,7 @@ class ReadingStreakTrackerTest {
     fun `负阅读秒数整批拒绝`() {
         // 红点：负秒数被当 0 计入，掩盖上报错误。
         val outcome = ReadingStreakTracker.evaluate(
-            listOf(rec(0, -1)), nowMs, offsetMinutes, quota = 3, threshold,
+            listOf(rec(0, -1)), nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
         )
         assertTrue(outcome is Invalid)
     }
@@ -260,7 +260,7 @@ class ReadingStreakTrackerTest {
     fun `补签额度为负整批拒绝`() {
         // 红点：负额度被兜底成 0，掩盖配置错误。
         val outcome = ReadingStreakTracker.evaluate(
-            listOf(rec(0, 300)), nowMs, offsetMinutes, quota = -1, threshold,
+            listOf(rec(0, 300)), nowMs, offsetMinutes, makeUpQuota = -1, dailyThresholdSeconds = threshold,
         )
         assertTrue(outcome is Invalid)
     }
@@ -269,7 +269,7 @@ class ReadingStreakTrackerTest {
     fun `达标阈值非正整批拒绝`() {
         // 红点：阈值 ≤ 0 被兜底成默认值，达标口径失真。
         val outcome = ReadingStreakTracker.evaluate(
-            listOf(rec(0, 300)), nowMs, offsetMinutes, quota = 3, dailyThresholdSeconds = 0,
+            listOf(rec(0, 300)), nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = 0,
         )
         assertTrue(outcome is Invalid)
     }
@@ -280,7 +280,7 @@ class ReadingStreakTrackerTest {
         // 2025-01-01 00:30（+08）：按当前 +08 归 20089；记录自带 UTC 偏移归 20088。
         val record = CheckInRecord(1735662600000.0, 300, offsetMinutes = 0)
         val stats = validOf(
-            ReadingStreakTracker.evaluate(listOf(record), nowMs, offsetMinutes, quota = 3, threshold),
+            ReadingStreakTracker.evaluate(listOf(record), nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold),
         )
         assertEquals(listOf(20088), stats.qualifiedDays)
     }
@@ -293,8 +293,8 @@ class ReadingStreakTrackerTest {
                 repeat(100) { add(rec(day, 3)) }
             }
         }
-        val first = ReadingStreakTracker.evaluate(records, nowMs, offsetMinutes, quota = 3, threshold)
-        val second = ReadingStreakTracker.evaluate(records, nowMs, offsetMinutes, quota = 3, threshold)
+        val first = ReadingStreakTracker.evaluate(records, nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold)
+        val second = ReadingStreakTracker.evaluate(records, nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold)
         assertTrue(first is Valid)
         assertTrue(second is Valid)
         assertEquals((first as Valid).stats, (second as Valid).stats)
@@ -308,7 +308,7 @@ class ReadingStreakTrackerTest {
         val stats = validOf(
             ReadingStreakTracker.evaluate(
                 listOf(rec(3, 300), rec(1, 300)),
-                nowMs, offsetMinutes, quota = 3, threshold,
+                nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
             ),
         )
         assertEquals(listOf(stats.todayIndex - 2), stats.breakDays)
@@ -321,7 +321,7 @@ class ReadingStreakTrackerTest {
         // 红点：全未来记录被静默丢成 Empty，或零值统计未带剔除留痕。
         val outcome = ReadingStreakTracker.evaluate(
             listOf(CheckInRecord(nowMs + dayMs, 300), CheckInRecord(nowMs + 2 * dayMs, 300)),
-            nowMs, offsetMinutes, quota = 3, threshold,
+            nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
         )
         assertTrue(outcome is Valid)
         val valid = outcome as Valid
@@ -335,7 +335,7 @@ class ReadingStreakTrackerTest {
     fun `时间戳非有限整批拒绝`() {
         // 红点：NaN / Infinity 参与日界除法产生伪日序号。
         val outcome = ReadingStreakTracker.evaluate(
-            listOf(CheckInRecord(Double.NaN, 300)), nowMs, offsetMinutes, quota = 3, threshold,
+            listOf(CheckInRecord(Double.NaN, 300)), nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
         )
         assertTrue(outcome is Invalid)
     }

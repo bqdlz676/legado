@@ -4,10 +4,10 @@ import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.AnomalyKind
 import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.BodySnapshot
 import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.CriterionState
 import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.Direction
-import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.Established
-import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.Insufficient
-import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.Refuted
-import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.Rejected
+import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.WitnessResult.Established
+import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.WitnessResult.Insufficient
+import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.WitnessResult.Refuted
+import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.WitnessResult.Rejected
 import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.Strength
 import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.WitnessRequest
 import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.WitnessResult

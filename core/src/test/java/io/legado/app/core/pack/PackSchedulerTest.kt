@@ -122,7 +122,8 @@ class PackSchedulerTest {
         val installer = PackInstaller(disk, PackVerifier(disk), store)
         val planner = PackPlanner(StorageGuard(disk), Long.MAX_VALUE)
 
-        val scheduler = PackScheduler(
+        var scheduler: PackScheduler? = null
+        scheduler = PackScheduler(
             manifest = manifestFull,
             planner = planner,
             downloader = downloader,
@@ -132,13 +133,13 @@ class PackSchedulerTest {
             onProgress = { p ->
                 // b 下出第一块后撤选：触发取消探针在下一块边界停流。
                 if (p.packId == "b" && p.state == PackState.Downloading && p.downloaded > 0) {
-                    scheduler.updateSelection(PackSelection(chosen = setOf("a")))
+                    scheduler!!.updateSelection(PackSelection(chosen = setOf("a")))
                 }
             },
             selection = PackSelection(chosen = setOf("a", "b")),
         )
 
-        val first = scheduler.runBatch(NetworkState(true, true), PowerState(true, 100))
+        val first = scheduler!!.runBatch(NetworkState(true, true), PowerState(true, 100))
         assertEquals(listOf("a"), first.completed)
         assertEquals(listOf("b"), first.cancelled)
         assertTrue("取消后 part 断点保留", disk.exists("pack/b.part"))
@@ -147,8 +148,8 @@ class PackSchedulerTest {
         assertFalse(store.isInstalled("b"))
 
         // 重新选中 b：从断点续传，不重下已落字节。
-        scheduler.updateSelection(PackSelection(chosen = setOf("a", "b")))
-        val second = scheduler.runBatch(NetworkState(true, true), PowerState(true, 100))
+        scheduler!!.updateSelection(PackSelection(chosen = setOf("a", "b")))
+        val second = scheduler!!.runBatch(NetworkState(true, true), PowerState(true, 100))
         assertEquals(listOf("b"), second.completed)
         assertTrue(store.isInstalled("b"))
         assertFalse(disk.exists("pack/b.part"))

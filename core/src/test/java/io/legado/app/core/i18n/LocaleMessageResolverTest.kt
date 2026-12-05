@@ -86,7 +86,7 @@ class LocaleMessageResolverTest {
     /** 4. 首条候选兜底：缺省语言也不在候选内，取候选表首条，落 FIRST_CANDIDATE 级。 */
     @Test
     fun firstCandidateFallback() {
-        const val jaOnly = "ja"
+        val jaOnly = "ja"
         val jaTable = mapOf("greeting" to mapOf(jaOnly to "こんにちは、{name}！"))
         val result = asResolved(
             LocaleMessageResolver.resolve(

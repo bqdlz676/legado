@@ -85,8 +85,8 @@ class FoldSpreadTest {
         val clamped = Spread.spread(spec, -3)
         assertTrue(clamped.clamped)
         val atZero = Spread.spread(spec, 0)
-        assertEquals(atZero.left?.x, clamped.left?.x, 1e-9)
-        assertEquals(atZero.right?.x, clamped.right?.x, 1e-9)
+        assertEquals(atZero.left!!.x, clamped.left!!.x, 1e-9)
+        assertEquals(atZero.right!!.x, clamped.right!!.x, 1e-9)
     }
 
     // —— ⑥ 中缝让出后页宽 ≤0 判 vanished 返空该页 ——
