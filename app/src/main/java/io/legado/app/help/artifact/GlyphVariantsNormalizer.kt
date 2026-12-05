@@ -228,7 +228,7 @@ object GlyphVariantsNormalizer {
 
         /**
          * 歧义归一：一词多正体，或词表与字表对同一跨度给出不一致结果；
-         * [candidates] 并列全部候选（去重后按字典序稳定排序），[text] 保留当前展示串。
+         * [candidates] 并列全部候选（去重后按命中途径优先级 / 首次出现次序稳定排列），[text] 保留当前展示串。
          */
         data class AmbiguousNormalized(
             val text: String,
@@ -282,9 +282,9 @@ object GlyphVariantsNormalizer {
 
                 i = matchChar(text, i, outcome)
             }
-            // unknown 去重保序；歧义候选去重排序，保证确定性（两次调用候选次序一致）。
+            // unknown 去重保序；歧义候选去重保首次出现次序，保证确定性（两次调用候选次序一致）。
             outcome.unknown.trimDuplicates()
-            outcome.ambiguity.trimDuplicatesSorted()
+            outcome.ambiguity.trimDuplicatesOrdered()
             return outcome
         }
 
@@ -394,9 +394,9 @@ object GlyphVariantsNormalizer {
             retainAll { seen.add(it) }
         }
 
-        /** 歧义候选去重后按字典序排序，候选次序确定可复现。 */
-        private fun MutableList<String>.trimDuplicatesSorted() {
-            val dedup = distinct().sorted()
+        /** 歧义候选去重后保首次出现次序，候选次序确定可复现。 */
+        private fun MutableList<String>.trimDuplicatesOrdered() {
+            val dedup = distinct()
             clear()
             addAll(dedup)
         }

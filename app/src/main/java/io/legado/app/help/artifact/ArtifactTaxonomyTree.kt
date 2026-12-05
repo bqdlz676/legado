@@ -241,7 +241,9 @@ object ArtifactTaxonomyTree {
                     val next = if (i + 1 < path.size) path[i + 1] else null
                     val byLabel = continuations.getOrPut(parentPath) { LinkedHashMap() }
                     val nexts = byLabel.getOrPut(label) { linkedSetOf() }
-                    if (next != null) nexts.add(next)
+                    // 同名兄弟：同父同标签下分出的后继仍携同一标签名（如「杯」下分「木杯」「金杯」），
+                    // 才属一名两支的歧义；普通异名分支（如「酒器」下分「爵」「角」）是正常兄弟，不拦。
+                    if (next != null && next.contains(label)) nexts.add(next)
                 }
             }
         }

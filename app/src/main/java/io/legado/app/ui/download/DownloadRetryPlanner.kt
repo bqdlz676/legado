@@ -82,9 +82,10 @@ object DownloadRetryPlanner {
     fun backoffDelayMs(attemptsUsed: Int, config: DownloadRetryConfig): Long {
         val ceiling = config.maxDelayMs.coerceAtLeast(config.baseDelayMs)
         val factor = config.multiplier.coerceAtLeast(1)
-        val attempts = attemptsUsed.coerceAtLeast(0)
+        // 第 1 次失败取基数，其后每次失败乘倍率：指数 = 已失败次数 - 1。
+        val exponent = (attemptsUsed.coerceAtLeast(0) - 1).coerceAtLeast(0)
         var raw = config.baseDelayMs
-        repeat(attempts) {
+        repeat(exponent) {
             if (raw >= ceiling) return@repeat
             raw = if (raw > Long.MAX_VALUE / factor) ceiling else raw * factor
             if (raw > ceiling) raw = ceiling

@@ -113,6 +113,27 @@ object WelcomeStepResolver {
                 detail = "事件索引越过末步：stepIndex=$eventIndex（须 < ${state.totalSteps}）",
             )
         }
+        // 幂等吸收优先于隔步闸：同一已完成 / 已跳过步重复提交不重复计数，也不按隔步拒绝。
+        if (event is WelcomeStepEvent.Complete && state.completed.contains(eventIndex)) {
+            return state.copy(
+                trace = WelcomeStepTrace(
+                    action = WelcomeStepAction.DUPLICATE,
+                    fromIndex = eventIndex,
+                    toIndex = eventIndex,
+                    note = "步骤 $eventIndex 已在已完成集合中，重复提交幂等吸收",
+                ),
+            )
+        }
+        if (event is WelcomeStepEvent.Skip && state.skipped.contains(eventIndex)) {
+            return state.copy(
+                trace = WelcomeStepTrace(
+                    action = WelcomeStepAction.DUPLICATE,
+                    fromIndex = eventIndex,
+                    toIndex = eventIndex,
+                    note = "步骤 $eventIndex 已在跳过集合中，重复跳过幂等吸收",
+                ),
+            )
+        }
         if (eventIndex != state.currentIndex) {
             return rejected(
                 currentIndex = state.currentIndex,

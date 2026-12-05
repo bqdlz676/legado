@@ -354,7 +354,7 @@ object DownloadQueuePlanner {
         val keep = ledger.parked.filterNot { it.nextAttemptAtMs <= nowMs }
         val dueOrdered = due.sortedWith(compareBy({ it.nextAttemptAtMs }, { it.taskId }))
         val recycled = dueOrdered
-            .map { DownloadTask(it.taskId) }
+            .map { DownloadTask(it.taskId, it.attemptsUsed) }
             .filterNot { recycled -> ledger.waiting.any { it.taskId == recycled.taskId } }
         val newWaiting = ledger.waiting + recycled
         return DownloadQueueState.Queued(
@@ -396,7 +396,7 @@ object DownloadQueuePlanner {
         if (waiting.isNotEmpty() && inFlight.size < maxSlots) {
             val head = waiting.first()
             val rest = waiting.drop(1)
-            val newInFlight = inFlight + DownloadRuntimeTask(head.taskId, 0)
+            val newInFlight = inFlight + DownloadRuntimeTask(head.taskId, head.attemptsUsed)
             return DownloadQueueState.Dispatched(
                 startedTaskId = head.taskId,
                 queuedCount = rest.size,

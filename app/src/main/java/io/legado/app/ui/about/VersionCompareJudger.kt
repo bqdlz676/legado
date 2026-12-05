@@ -45,9 +45,10 @@ object VersionCompareJudger {
             ?: return rejected(candidate, currentRaw, candidateRaw)
 
         val comparison = compareVersions(currentVersion, candidateVersion)
+        // comparison > 0 = 本机高于候选（降级嫌疑）；< 0 = 候选高于本机（有更新）。
         val order = when {
-            comparison > 0 -> VersionCompareOrder.NEWER
-            comparison < 0 -> VersionCompareOrder.OLDER
+            comparison < 0 -> VersionCompareOrder.NEWER
+            comparison > 0 -> VersionCompareOrder.OLDER
             else -> VersionCompareOrder.SAME
         }
         val verdict = when (order) {

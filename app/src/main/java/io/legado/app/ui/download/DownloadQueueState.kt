@@ -120,6 +120,7 @@ data class DownloadBackoffConfig(
  */
 data class DownloadTask(
     val taskId: String,
+    val attemptsUsed: Int = 0,
 )
 
 /**

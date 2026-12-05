@@ -60,7 +60,7 @@ object CoPresenceProvider : BubbleProvider {
             )
             is CoPresenceResult.EmptyRoster -> insufficientContent(
                 token,
-                "本章未识别到其他可辨人物，同场名单为空。",
+                "本章可辨人物为零，同场名单为空。",
             )
             is CoPresenceResult.UnknownPerson -> null
         }
@@ -159,7 +159,7 @@ object CoPresenceProvider : BubbleProvider {
             token = candidates.firstOrNull()?.name.orEmpty(),
             phonetic = null,
             headline = "同名 ${candidates.size} 人，无法按当前锚点消歧",
-            body = lines.joinToString("\n"),
+            body = "同名 ${candidates.size} 人\n" + lines.joinToString("\n"),
             detail = "同名条目：\n" + lines.joinToString("\n"),
             actions = emptyList(),
             candidates = candidates.map {

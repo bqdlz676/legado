@@ -91,7 +91,7 @@ object ExportNameResolver {
             if (!collides(candidate, occupiedFull, occupiedStems)) {
                 return ExportNameVerdict.Available(
                     fullName = compose(candidate),
-                    parts = candidate,
+                    parts = parts,
                     suffixNo = suffixNo,
                 )
             }

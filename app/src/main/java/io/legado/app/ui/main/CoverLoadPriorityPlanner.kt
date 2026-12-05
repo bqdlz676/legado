@@ -41,7 +41,7 @@ object CoverLoadPriorityPlanner {
         previouslyEvicted: Set<String> = emptySet(),
     ): CoverLoadPriorityState {
         validateCapacity(capacity)?.let { return it }
-        validateWindow(items.size, window)?.let { return it }
+        validateWindow(items, window)?.let { return it }
         validateFailures(items)?.let { return it }
         validateBlankIds(items)?.let { return it }
         validateDuplicates(items)?.let { return it }
@@ -78,20 +78,22 @@ object CoverLoadPriorityPlanner {
         )
     }
 
-    /** 守卫：窗口端点非负、不超条目表末位、起点不大于终点；空表不判越界。 */
+    /** 守卫：窗口端点非负、不超条目表末位、起点不大于终点；空表不判越界。末位按条目表内
+     *  [CoverLoadItem.tableIndex] 的最大值计，而非入参条数（入参可能是全表的一个子集）。 */
     private fun validateWindow(
-        itemCount: Int,
+        items: List<CoverLoadItem>,
         window: CoverLoadVisibleWindow,
     ): CoverLoadPriorityState.Rejected? {
-        if (itemCount == 0) return null
+        if (items.isEmpty()) return null
+        val lastTableIndex = items.maxOf { it.tableIndex }
         val outOfBounds = window.firstVisible < 0 ||
-            window.lastVisible >= itemCount ||
+            window.lastVisible > lastTableIndex ||
             window.firstVisible > window.lastVisible
         if (!outOfBounds) return null
         return CoverLoadPriorityState.Rejected(
             reason = CoverLoadRejectReason.VISIBLE_WINDOW_OUT_OF_BOUNDS,
             reasonMessage = "可见窗口 [${window.firstVisible}, ${window.lastVisible}] 越界" +
-                "（条目表共 $itemCount 项，合法区间 0..${itemCount - 1}），整批未落地",
+                "（条目表末位索引 $lastTableIndex，合法区间 0..$lastTableIndex），整批未落地",
             rejectedItemIds = emptyList(),
         )
     }

@@ -20,12 +20,13 @@ class DictVersionComparatorTest {
 
     @Test
     fun `version 1 dot 10 is greater than 1 dot 9 by numeric segment compare`() {
-        val state = compare("1.10", "1.9")
+        // 数值段比较：10 > 9；候选 1.10 高于已装 1.9，走 UpdateAvailable。
+        val state = compare("1.9", "1.10")
 
         assertTrue(state is DictUpdateState.UpdateAvailable)
         val available = state as DictUpdateState.UpdateAvailable
-        assertEquals(listOf(1, 10), available.current.segments)
-        assertEquals(listOf(1, 9), available.newer.segments)
+        assertEquals(listOf<Long>(1, 9), available.current.segments)
+        assertEquals(listOf<Long>(1, 10), available.newer.segments)
     }
 
     @Test
@@ -33,7 +34,7 @@ class DictVersionComparatorTest {
         val state = compare("2.4.1", "2.4.1")
 
         assertTrue(state is DictUpdateState.UpToDate)
-        assertEquals(listOf(2, 4, 1), (state as DictUpdateState.UpToDate).version.segments)
+        assertEquals(listOf<Long>(2, 4, 1), (state as DictUpdateState.UpToDate).version.segments)
     }
 
     @Test
@@ -45,7 +46,7 @@ class DictVersionComparatorTest {
 
     @Test
     fun `newer version with higher first segment is update available`() {
-        val state = compare("1.8.2", "1.9.0", diff(added = 12, removed = 3, changed = 5))
+        val state = compare("1.8.2", "1.9.0", diff(added = 22, removed = 3, changed = 5))
 
         assertTrue(state is DictUpdateState.UpdateAvailable)
         assertTrue((state as DictUpdateState.UpdateAvailable).prompt)

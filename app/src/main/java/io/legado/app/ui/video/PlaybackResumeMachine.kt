@@ -151,10 +151,11 @@ object PlaybackResumeMachine {
         event: PlaybackResumeEvent.Pause,
     ): ReduceResult = when (state) {
         is PlaybackResumeState.Playing -> {
-            val paused = state.copy(
+            val paused = PlaybackResumeState.Paused(
                 positionMs = state.positionMs,
                 savedPositionMs = state.positionMs,
                 lastSavedAtMs = event.atTimeMs,
+                durationMs = state.durationMs,
             )
             ReduceResult(paused, ResumeAction.SavePosition(paused.positionMs))
         }

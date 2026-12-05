@@ -182,8 +182,9 @@ object DictPackVersionDecider {
         val bParts = intArrayOf(b.major, b.minor, b.patch)
         for (index in 0..2) {
             when {
-                aParts[index] < bParts[index] -> return DictPackVersionOrder.OLDER
-                aParts[index] > bParts[index] -> return DictPackVersionOrder.NEWER
+                // a=已装、b=候选：已装低于候选 → 候选更新（NEWER）；已装高于候选 → 降级拒绝（OLDER）。
+                aParts[index] < bParts[index] -> return DictPackVersionOrder.NEWER
+                aParts[index] > bParts[index] -> return DictPackVersionOrder.OLDER
             }
         }
         return DictPackVersionOrder.SAME
