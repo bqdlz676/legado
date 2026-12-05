@@ -1,2 +1,0 @@
-# water 域未解台账（collect-unresolved.py 汇总生成；统一 schema 见 README.md）
-id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
