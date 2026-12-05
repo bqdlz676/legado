@@ -73,6 +73,11 @@ object HighlightMergePlanner {
             )
         }
 
+        // 归一升序清单（供 Merged.orderedIntervals 回显对账）：章节 → 起 → 止 → 标识。
+        val orderedIntervals = intervals.sortedWith(
+            compareBy({ it.chapterIndex }, { it.start }, { it.end }, { it.id }),
+        )
+
         // 先按「章 + 色档」分组：异色 / 跨章区间在序上可能穿插，直接贪心会打断同色相邻段。
         // 组序按各组首现次序保留；组内再按确定键排序后贪心相邻归并。
         val groupKeys = LinkedHashMap<Pair<Int, String>, MutableList<HighlightSpanInterval>>()
@@ -91,10 +96,10 @@ object HighlightMergePlanner {
         }
 
         groupKeys.values.forEach { group ->
-            val ordered = group.sortedWith(
+            val sortedGroup = group.sortedWith(
                 compareBy({ it.start }, { it.end }, { it.id }),
             )
-            for (interval in ordered) {
+            for (interval in sortedGroup) {
                 val last = buffer.lastOrNull()
                 when {
                     last == null -> buffer += interval
@@ -117,7 +122,7 @@ object HighlightMergePlanner {
             Merged(
                 segments = segments,
                 mergedCount = intervals.size - segments.size,
-                orderedIntervals = ordered,
+                orderedIntervals = orderedIntervals,
             )
         }
     }
