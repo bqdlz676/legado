@@ -45,7 +45,7 @@ object ChishuiGuard {
 
     fun parse(raw: Map<String, Any?>): ChishuiScenario? {
         val sides = PartyMaps.list(raw, "sides").mapNotNull { side ->
-            PartyMaps.str(side as? Map<String, Any?> ?: return@mapNotNull, "name")
+            PartyMaps.str(side as? Map<String, Any?> ?: return@mapNotNull null, "name")
         }
         val phases = PartyMaps.list(raw, "phases").mapNotNull { phaseRaw ->
             val phase = phaseRaw as? Map<String, Any?> ?: return@mapNotNull null

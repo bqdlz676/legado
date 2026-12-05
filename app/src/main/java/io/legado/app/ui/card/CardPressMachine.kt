@@ -46,6 +46,7 @@ object CardPressMachine {
             is CardPressState.SlipCancelled -> state
             else -> CardPressState.Pressing(
                 track = PressTrack(pressedAtMillis = event.now, origin = event.point, current = event.point),
+                lastTapAtMillis = lastTapAtMillis(state),
             )
         }
     }
@@ -138,6 +139,7 @@ object CardPressMachine {
      */
     private fun lastTapAtMillis(state: CardPressState): Long = when (state) {
         is CardPressState.Idle -> state.lastTapAtMillis
+        is CardPressState.Pressing -> state.lastTapAtMillis
         is CardPressState.TapCompleted -> if (state.isDoubleTap) 0L else state.completedAtMillis
         is CardPressState.Rejected -> lastTapAtMillis(state.stateBefore)
         else -> 0L

@@ -50,7 +50,8 @@ class RssPin2TagFilterContractTest {
 
         val result = filtered(FeedTagFilterMachine.filter(pool, listOf("news", "tech")))
 
-        assertEquals(listOf("a2", "b1"), result.matchedSourceIds)
+        // 多标签并集（OR）：c3 携带 news 同样入选，命中序列字典序升序。
+        assertEquals(listOf("a2", "b1", "c3"), result.matchedSourceIds)
         assertEquals(listOf("news", "tech"), result.selectedTags)
     }
 

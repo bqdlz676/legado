@@ -69,7 +69,8 @@ object SeekDragMachine {
 
         val previous = currentRatio(state)
         if (previous != null &&
-            abs(event.totalRatio - previous) < SeekDragState.MIN_DRAG_STEP
+            abs(event.totalRatio - previous) <
+                SeekDragState.MIN_DRAG_STEP - 1e-12
         ) {
             // 防抖：微抖不刷新定位，上一态原样保留。
             return state

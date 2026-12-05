@@ -213,6 +213,7 @@ object TabColumnMapper {
         in 0x2A700..0x2B73F,
         in 0x2B740..0x2B81F,
         in 0x2B820..0x2CEAF,
+        in 0x1F300..0x1FAFF,
         -> true
 
         else -> false

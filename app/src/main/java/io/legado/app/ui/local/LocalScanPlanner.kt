@@ -126,9 +126,17 @@ object LocalScanPlanner {
             events += LocalScanEvent.EntryKept(rawPath, entry.name, entry.isDir)
         }
 
-        // 候选为空 → 合法空态（不按拒绝处理）。
-        if (kept.isEmpty()) {
+        // 输入为空 → 合法空态；输入非空但候选全被剔除（深度超限 / 隐藏 / 重复等）→
+        // 仍出计划态，条目清单为空并回带剔除留痕事件，不落空结果态。
+        if (entries.isEmpty()) {
             return LocalScanResult.Empty(events.toList())
+        }
+        if (kept.isEmpty()) {
+            return LocalScanResult.Planned(
+                entries = emptyList(),
+                prunedDirs = emptyList(),
+                events = events.toList(),
+            )
         }
 
         // 闸八：空目录剪枝；目录下无任何保留书籍文件即剪枝，前缀判定带分隔符防串扰。

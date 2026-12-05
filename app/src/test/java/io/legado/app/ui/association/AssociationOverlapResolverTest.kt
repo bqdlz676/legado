@@ -259,7 +259,8 @@ class AssociationOverlapResolverTest {
 
         val out = resolved(state)
         assertEquals(listOf("A", "B", "C"), out.nodes.map { it.id })
-        assertEquals(listOf("A", "B", "C"), out.pushedIds)
+        // 链式三点中间节点受两侧等量对推净位移为零，不进被推动清单（同「三节点链式推开」用例口径）。
+        assertEquals(listOf("A", "C"), out.pushedIds)
     }
 
     @Test

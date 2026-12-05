@@ -146,26 +146,27 @@ class SearchHistoryPlannerTest {
 
     @Test
     fun `evict oldest tail entry at capacity`() {
-        val state = plan(history = listOf("x", "y"), keyword = "z", limit = 2)
+        // 单字词按 MIN_KEYWORD_LENGTH 不入历史，夹具取 ≥2 字符词，避免误触短词拒绝闸。
+        val state = plan(history = listOf("ab", "cd"), keyword = "ef", limit = 2)
         val truncated = state as SearchHistoryState.Truncated
-        assertEquals(listOf("z", "x"), truncated.entries)
-        assertEquals(listOf("y"), truncated.evictedKeys)
+        assertEquals(listOf("ef", "ab"), truncated.entries)
+        assertEquals(listOf("cd"), truncated.evictedKeys)
     }
 
     @Test
     fun `evicted keys reported in eviction order`() {
-        val state = plan(history = listOf("a", "b", "c"), keyword = "d", limit = 2)
+        val state = plan(history = listOf("ab", "cd", "ef"), keyword = "gh", limit = 2)
         val truncated = state as SearchHistoryState.Truncated
-        assertEquals(listOf("d", "a"), truncated.entries)
-        assertEquals(listOf("b", "c"), truncated.evictedKeys)
+        assertEquals(listOf("gh", "ab"), truncated.entries)
+        assertEquals(listOf("cd", "ef"), truncated.evictedKeys)
     }
 
     @Test
     fun `no eviction within limit`() {
-        val state = plan(history = listOf("a", "b"), keyword = "c", limit = 5)
+        val state = plan(history = listOf("ab", "cd"), keyword = "ef", limit = 5)
         assertTrue(state is SearchHistoryState.Recorded)
         assertFalse(state is SearchHistoryState.Truncated)
-        assertEquals(listOf("c", "a", "b"), state.entries)
+        assertEquals(listOf("ef", "ab", "cd"), state.entries)
     }
 
     // ---- 拒绝态快照回读 ----

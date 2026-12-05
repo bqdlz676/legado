@@ -209,7 +209,8 @@ class RelationTimelineMachineTest {
 
     @Test
     fun `淘汰数本轮显式回报不静默丢条目`() {
-        val baseCount = RelationTimelineLimits.MAX_DEPTH - 1
+        // 先填满深度上限，再追加一条才会超容量淘汰 1 条；种子数取 MAX_DEPTH（非 MAX_DEPTH-1）。
+        val baseCount = RelationTimelineLimits.MAX_DEPTH
         val seeded = feed(
             RelationTimelineMachine.initial(),
             (1..baseCount).map { change("e$it", it.toLong()) },
