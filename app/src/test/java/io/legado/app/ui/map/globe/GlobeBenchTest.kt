@@ -12,8 +12,10 @@ import io.legado.app.ui.map.globe.replay.route.GlobeRoute
 import io.legado.app.ui.map.globe.replay.route.RouteWaypoint
 import io.legado.app.ui.map.globe.scene.GlobeScene
 import io.legado.app.ui.map.globe.terrain.TerrainSource
+import io.legado.app.SlowBenchTest
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.experimental.categories.Category
 
 /**
  * 地球仪纯逻辑层性能 bench（规格切片 19 / 20 性能红线）。
@@ -24,6 +26,7 @@ import org.junit.Test
  * - 预算取宽松上限：单帧内几何 / 采样 / 快照必须留得出绘制余量。
  * - 真机目标：手机 55fps、首开 2K 缓存 ≤800ms、draw call ≤15（切片 19 / 20）。
  */
+@Category(SlowBenchTest::class)
 class GlobeBenchTest {
 
     private companion object {

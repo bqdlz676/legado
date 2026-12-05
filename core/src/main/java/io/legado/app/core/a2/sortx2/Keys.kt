@@ -29,7 +29,11 @@ sealed class SortValue {
     enum class Family { TEXT, NUMERIC, ABSENT }
 
     /** 空键判定：Absent 或纯空白文本都算空，避免 `"   "` 占住有效位置。 */
-    fun isEmptySlot(): Boolean = this is Absent || (this as? Text)?.raw?.isBlank() != false
+    fun isEmptySlot(): Boolean = when (this) {
+        is Absent -> true
+        is Text -> raw.isBlank()
+        is Num -> false
+    }
 
     companion object {
         /** 便捷构造：字符串走文本族，其余数值归数值族，null 归空键。 */

@@ -126,6 +126,8 @@ class PackSchedulerTest {
         val planner = PackPlanner(StorageGuard(disk), Long.MAX_VALUE)
 
         var scheduler: PackScheduler? = null
+        // 撤选探针只在首批次生效一次：续传批次 b 再报进度时不得重复撤选。
+        var deselectArmed = true
         scheduler = PackScheduler(
             manifest = manifestFull,
             planner = planner,
@@ -135,7 +137,8 @@ class PackSchedulerTest {
             urlOf = { "url/${it.packId}" },
             onProgress = { p ->
                 // b 下出第一块后撤选：触发取消探针在下一块边界停流。
-                if (p.packId == "b" && p.state == PackState.Downloading && p.downloaded > 0) {
+                if (deselectArmed && p.packId == "b" && p.state == PackState.Downloading && p.downloaded > 0) {
+                    deselectArmed = false
                     scheduler!!.updateSelection(PackSelection(chosen = setOf("a")))
                 }
             },

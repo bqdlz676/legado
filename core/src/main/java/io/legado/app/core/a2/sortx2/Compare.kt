@@ -84,20 +84,20 @@ object ChineseCompare {
                 val pb = PINYIN_INITIAL[b]
                 if (pa == null || pb == null) {
                     // 任一字缺拼音：不拿首字母硬比，整字回落码点序，并打 noPinyin。
-                    return a.code.compareTo(b.code) to true
+                    return a.code - b.code to true
                 }
                 val initialCmp = pa.compareTo(pb)
                 if (initialCmp != 0) return initialCmp to false
                 // 首字母相同仍按码点收口，避免同音字堆成随机次序。
-                return a.code.compareTo(b.code) to false
+                return a.code - b.code to false
             }
             CompareMode.STROKE -> {
                 val sa = STROKE_COUNT[a]
                 val sb = STROKE_COUNT[b]
-                if (sa == null || sb == null) return a.code.compareTo(b.code) to false
+                if (sa == null || sb == null) return a.code - b.code to false
                 val strokeCmp = sa.compareTo(sb)
                 if (strokeCmp != 0) return strokeCmp to false
-                return a.code.compareTo(b.code) to false
+                return a.code - b.code to false
             }
         }
     }

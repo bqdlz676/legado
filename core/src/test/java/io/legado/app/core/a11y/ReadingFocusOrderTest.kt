@@ -320,9 +320,12 @@ class ReadingFocusOrderTest {
         assertEquals(a.mainFlow.map { it.elementId }, b.mainFlow.map { it.elementId })
         assertEquals(a.floating.map { it.elementId }, b.floating.map { it.elementId })
         assertEquals(a.skipped.map { it.elementId }, b.skipped.map { it.elementId })
-        // 相邻浮层按钮已归并为同一焦点组：按元素 id 记账（组合并保留子 id），而非按焦点条目数。
+        // 相邻浮层按钮已归并为同一焦点组：合并组按 mergedIds 记账（已含首项 id），
+        // 单项按 elementId 记账，不重复计首项；而非按焦点条目数。
         val accounted = a.mainFlow.map { it.elementId } +
-            a.floating.flatMap { listOf(it.elementId) + it.mergedIds } +
+            a.floating.flatMap {
+                if (it.mergedIds.isEmpty()) listOf(it.elementId) else it.mergedIds
+            } +
             a.skipped.map { it.elementId }
         assertEquals(100_000, accounted.size)
     }
