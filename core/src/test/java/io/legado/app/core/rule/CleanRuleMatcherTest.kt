@@ -5,6 +5,7 @@ import io.legado.app.core.rule.CleanRuleMatcher.CleanRule
 import io.legado.app.core.rule.CleanRuleMatcher.RuleScope
 import io.legado.app.core.rule.CleanRuleMatcher.RuleType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
