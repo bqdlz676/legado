@@ -154,7 +154,7 @@ class ReadingThemeHostTest {
         val h = host()
         h.dispatch(ReadingThemeEvent.AutoNight(true))
         light(h, 10)
-        h.dispatch(ReadingThemeEvent.Reset())
+        h.dispatch(ReadingThemeEvent.Reset)
         assertEquals(ThemeKind.DAY, h.state.kind)
         assertFalse(h.state.autoNight)
         assertEquals(ThemeStage.Empty, h.stage)

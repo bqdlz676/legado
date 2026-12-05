@@ -159,7 +159,7 @@ class ImportQueueHostTest {
         h.dispatch(ImportQueueEvent.Enqueue(listOf(task("a", "/p/a"))))
         h.dispatch(ImportQueueEvent.Start("a"))
         h.dispatch(ImportQueueEvent.Finish("a"))
-        h.dispatch(ImportQueueEvent.Reset())
+        h.dispatch(ImportQueueEvent.Reset)
         assertTrue(h.state.tasks.isEmpty())
         assertNull(h.state.runningId)
         assertEquals(0, h.state.doneCount)

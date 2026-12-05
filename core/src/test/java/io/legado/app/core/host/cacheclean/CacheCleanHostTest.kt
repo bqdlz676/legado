@@ -133,7 +133,7 @@ class CacheCleanHostTest {
         h.dispatch(CacheCleanEvent.ScanResult(listOf(item("image", 1000L))))
         h.dispatch(CacheCleanEvent.StartClean(setOf("image")))
         h.dispatch(CacheCleanEvent.ItemCleaned(300L))
-        h.dispatch(CacheCleanEvent.Reset())
+        h.dispatch(CacheCleanEvent.Reset)
         assertEquals(CleanPhase.IDLE, h.state.phase)
         assertTrue(h.state.items.isEmpty())
         assertEquals(0L, h.state.freedBytes)

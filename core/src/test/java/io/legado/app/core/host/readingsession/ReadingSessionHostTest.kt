@@ -112,7 +112,7 @@ class ReadingSessionHostTest {
     @Test
     fun `backwards timestamp is invalid and activeMs never negative`() {
         val h = ReadingSessionHost()
-        h.dispatch(SessionEvent.Begin(1_000L))
+        h.dispatch(SessionEvent.Begin(null, 1_000L))
         h.dispatch(SessionEvent.Pause(500L))
         assertEquals(1, h.stats.invalidCount)
         assertTrue(h.state.activeMs >= 0L)
