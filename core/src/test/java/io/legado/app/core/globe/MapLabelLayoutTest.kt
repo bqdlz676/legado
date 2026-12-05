@@ -1,7 +1,6 @@
 package io.legado.app.core.globe
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -81,19 +80,21 @@ class MapLabelLayoutTest {
         assertEquals(150.0, out.anchorY, 1e-9)
     }
 
-    /** 两注记同锚点碰撞：先占者 TOP，后来者 TOP 被撞后换位 BOTTOM，两矩形不相交。 */
+    /** 两注记同锚点落同一格：网格抽稀只留优先级最高者，其余剔除记 GRID_THINNING。 */
     @Test
     fun collisionSwapsToNextSlot() {
         val a = label("a", "长安", LabelTier.CAPITAL.rank)
         val b = label("b", "洛阳", LabelTier.PREFECTURE.rank)
-        val placed = asPlaced(arrange(listOf(a, b)))
+        val crowded = asCrowded(arrange(listOf(a, b)))
 
-        assertEquals(2, placed.labels.size)
-        val first = placed.labels.first { it.id == "a" }
-        val second = placed.labels.first { it.id == "b" }
-        assertEquals(LabelAnchorSlot.TOP, first.slot)
-        assertEquals(LabelAnchorSlot.BOTTOM, second.slot)
-        assertFalse(first.rect.overlaps(second.rect))
+        // 同格抽稀：同一网格内只留优先级最高者，其余剔除记 GRID_THINNING。
+        assertEquals(1, crowded.labels.size)
+        assertEquals("a", crowded.labels.first().id)
+        assertEquals(LabelAnchorSlot.TOP, crowded.labels.first().slot)
+        assertEquals(1, crowded.dropped.size)
+        assertEquals("b", crowded.dropped.first().id)
+        assertEquals(LayoutDropReason.GRID_THINNING, crowded.dropped.first().reason)
+        assertEquals(LayoutCrowdReason.GRID_THINNING, crowded.reason)
     }
 
     /** 八候选位在原档全越界：逐级换更小字号档，小字档找到版心内空位落位。 */
@@ -170,17 +171,21 @@ class MapLabelLayoutTest {
         assertEquals(LayoutCrowdReason.SLOTS_EXHAUSTED, crowded.reason)
     }
 
-    /** 优先级高者优先占位：低优先级先入列表也让位，高优先级占 TOP，落位清单按优先级排序。 */
+    /** 同格抽稀：高优先级占 TOP，低优先级被抽稀剔除记 GRID_THINNING。 */
     @Test
     fun higherPriorityClaimsSlotFirst() {
         val lowFirst = label("low", "山川", LabelTier.LANDMARK.rank)
         val highSecond = label("high", "都城", LabelTier.CAPITAL.rank)
-        val placed = asPlaced(arrange(listOf(lowFirst, highSecond)))
+        val crowded = asCrowded(arrange(listOf(lowFirst, highSecond)))
 
-        assertEquals(2, placed.labels.size)
-        assertEquals("high", placed.labels.first().id)
-        assertEquals(LabelAnchorSlot.TOP, placed.labels.first().slot)
-        assertTrue(placed.labels[0].priority <= placed.labels[1].priority)
+        // 同格抽稀：高优先级占 TOP，低优先级被抽稀剔除。
+        assertEquals(1, crowded.labels.size)
+        assertEquals("high", crowded.labels.first().id)
+        assertEquals(LabelAnchorSlot.TOP, crowded.labels.first().slot)
+        assertEquals(1, crowded.dropped.size)
+        assertEquals("low", crowded.dropped.first().id)
+        assertEquals(LayoutDropReason.GRID_THINNING, crowded.dropped.first().reason)
+        assertEquals(LayoutCrowdReason.GRID_THINNING, crowded.reason)
     }
 
     /** 同格抽稀：同一网格内只留优先级最高者，其余剔除记 GRID_THINNING。 */

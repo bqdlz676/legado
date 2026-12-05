@@ -73,7 +73,7 @@ class HealthScannerTest {
     fun `取消令牌置位 立刻收口并标 partial`() {
         val cancel = ScanCancel()
         cancel.request()
-        val scanner = HealthScanner(resolverCall = ::healthyStub)
+        val scanner = HealthScanner(resolverCall = ::healthyStub, cancel = cancel)
 
         val report = scanner.scan(testPlan(), MapAssetSource { null }, emptyResolver())
 

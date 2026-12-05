@@ -31,7 +31,8 @@ data class TopoStats(
             val rank = WiringRank.rank(graph, externalCallers)
 
             val maxPkg = graph.packages()
-                .maxWithOrNull(compareByDescending<String> { graph.inDegree(it) }.thenBy { it })
+                // maxWith 取比较器意义最大值：入度升序比较器，入度大者胜出；并列按包名字典序。
+                .maxWithOrNull(compareBy<String> { graph.inDegree(it) }.thenBy { it })
 
             return TopoStats(
                 packageCount = graph.packageCount,

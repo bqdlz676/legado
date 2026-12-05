@@ -67,10 +67,10 @@ object HealthDigest {
     fun worstDomain(counts: List<DomainCount>): DomainCount? {
         if (counts.isEmpty()) return null
         return counts.maxWith(
-            compareByDescending<DomainCount> { it.missing }
-                .thenByDescending { it.drifted }
-                .thenByDescending { it.error }
-                .thenByDescending { it.unlisted }
+            compareBy<DomainCount> { it.missing }
+                .thenBy { it.drifted }
+                .thenBy { it.error }
+                .thenBy { it.unlisted }
                 .thenBy { it.domain.wire },
         )
     }

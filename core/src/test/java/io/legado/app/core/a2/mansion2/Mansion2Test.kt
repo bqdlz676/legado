@@ -42,7 +42,8 @@ class Mansion2Test {
         val result = Zone.divide(listOf("角" to -5.0, "亢" to 30.0))
         assertEquals(1, result.invalidCount)
         assertEquals(0.0, result.zones[0].degrees, 1e-12)
-        assertEquals(30.0, result.zones[1].end, 1e-12)
+        // 总和 30 偏离满圈触发 drift，按 KDoc 比例归一后总度回到 365.25。
+        assertEquals(365.25, result.zones[1].end, 1e-12)
     }
 
     /** 非法：非有限度数取 0，计入 invalidCount。 */
@@ -96,7 +97,8 @@ class Mansion2Test {
         assertEquals(1, result.dupCount)
         assertFalse(result.entries[0].dup)
         assertTrue(result.entries[1].dup)
-        assertEquals(2, result.bySymbol[Symbol.AZURE_DRAGON]?.size)
+        // KDoc：dup 不去重，bySymbol 保留全部条目（含重复项）。
+        assertEquals(3, result.bySymbol[Symbol.AZURE_DRAGON]?.size)
     }
 
     /** 正常：带「宿」后缀的名称先剥后缀再归类。 */

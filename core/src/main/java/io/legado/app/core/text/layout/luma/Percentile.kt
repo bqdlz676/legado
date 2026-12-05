@@ -44,15 +44,17 @@ object Percentile {
             if (cum >= target - 1e-9) { k = i; break }
         }
 
+        // sparse 是整条分布的断裂属性，与分位是否落在空桶无关：两条支路都要判。
+        val sparse = maxEmptyGapRun(counts) > maxEmptyGap
+
         if (counts[k] > 0) {
-            return PercentileResult(bucketLevel(k, counts.size), empty = false, clamped = clamped, sparse = false)
+            return PercentileResult(bucketLevel(k, counts.size), empty = false, clamped = clamped, sparse = sparse)
         }
 
         var left = k - 1
         while (left >= 0 && counts[left] == 0) left--
         var right = k + 1
         while (right <= counts.lastIndex && counts[right] == 0) right++
-        val sparse = maxEmptyGapRun(counts) > maxEmptyGap
 
         val level = when {
             left >= 0 && right <= counts.lastIndex -> {

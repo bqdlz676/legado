@@ -32,6 +32,14 @@ class ArtifactTimelineTest {
         return (result as ArtifactTimeline.TimelineResult.Traced).timeline
     }
 
+    /** 取时序快照：单次出现落 Sparse 仍带桶分布与首末见章，粒度比对两种态都可读。 */
+    private fun timelineOf(result: ArtifactTimeline.TimelineResult): ArtifactTimeline.Timeline =
+        when (result) {
+            is ArtifactTimeline.TimelineResult.Traced -> result.timeline
+            is ArtifactTimeline.TimelineResult.Sparse -> result.timeline
+            else -> tracedOf(result)
+        }
+
     @Test
     fun `密度曲线按等宽桶聚合并给出进度边界`() {
         val timeline = tracedOf(
@@ -138,8 +146,8 @@ class ArtifactTimelineTest {
 
     @Test
     fun `桶数影响粒度桶序列长度与进度边界随参数变化`() {
-        val coarse = tracedOf(analyze(occurrences = listOf(occ(1, 1)), bucketCount = 5))
-        val fine = tracedOf(analyze(occurrences = listOf(occ(1, 1)), bucketCount = 20))
+        val coarse = timelineOf(analyze(occurrences = listOf(occ(1, 1)), bucketCount = 5))
+        val fine = timelineOf(analyze(occurrences = listOf(occ(1, 1)), bucketCount = 20))
 
         assertEquals(5, coarse.buckets.size)
         assertEquals(20, fine.buckets.size)

@@ -213,7 +213,8 @@ class GainEnvelopePlannerTest {
         }
         val verdict = plan(events)
         val normal = verdict as EnvelopeVerdict.Normal
-        assertEquals(10_000L, normal.totalDurationMs)
+        // 总时长取末个关键点时刻；末次结束事件触发背景轨恢复斜坡，尾帧落在事件时刻 + 恢复时长 800ms。
+        assertEquals(10_800L, normal.totalDurationMs)
     }
 
     @Test

@@ -141,8 +141,9 @@ class GlyphTest {
         val boxSubstitution = boxed.substitutions.single()
         // 代理对占两个 UTF-16 单元，方框按单元补齐为两个。
         assertEquals("□□", boxSubstitution.replacement)
-        assertEquals(0, boxSubstitution.utf16Start)
-        assertEquals(2, boxSubstitution.utf16EndExclusive)
+        // 𠀀 前有「甲」占 1 个 UTF-16 单元：组首偏移 1，代理对结束偏移 3。
+        assertEquals(1, boxSubstitution.utf16Start)
+        assertEquals(3, boxSubstitution.utf16EndExclusive)
     }
 
     /** ⑩ 全可显：不可显清单为空，计数为零。 */

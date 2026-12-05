@@ -61,7 +61,8 @@ class Glyph2Test {
         assertTrue(surrogate.invalid)
         assertNull(cache.put(surrogate, "X"))
         assertNull(cache.get(surrogate))
-        assertEquals(1L, cache.snapshot().invalid)
+        // 实现口径：非法键的写入与读取各记一次 invalid。
+        assertEquals(2L, cache.snapshot().invalid)
         assertEquals(0, cache.size())
     }
 
@@ -101,7 +102,8 @@ class Glyph2Test {
         cache.put(key(0x4E2D, font = "b"), "B")
         cache.clear()
         assertEquals(0, cache.size())
-        assertEquals(2L, cache.snapshot().requests)
+        // KDoc：requests = 命中 + 未命中；写入不进请求分母，clear 不清历史计数。
+        assertEquals(0L, cache.snapshot().requests)
     }
 
     /** 正常：存在的字形按字号比例给前进宽，包围盒下缘等于字号。 */

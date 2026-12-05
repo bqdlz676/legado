@@ -246,7 +246,7 @@ object ErrataCollation {
         return when {
             skipped.isEmpty() && diffs.isEmpty() -> ErrataResult.NoDiff(stats)
             skipped.isEmpty() -> ErrataResult.Collated(diffs, stats)
-            skipped.size == pairing.size -> ErrataResult.Divergent(skipped, stats)
+            skipped.size == pairing.size && pairing.size > 1 -> ErrataResult.Divergent(skipped, stats)
             else -> ErrataResult.Aligned(diffs, stats, skipped)
         }
     }
@@ -408,20 +408,26 @@ object ErrataCollation {
         fun alignSide(self: String): Map<Int, List<Char>> {
             val mapped = mutableMapOf<Int, MutableList<Char>>()
             var lastSelfIndex = -1
+            var pendingDelete: Int? = null
             lcsOps(self, third).forEach { op ->
                 when (op) {
                     is EditOp.Keep -> {
                         mapped.getOrPut(op.baseIndex) { mutableListOf() }.add(third[op.otherIndex])
                         lastSelfIndex = op.baseIndex
+                        pendingDelete = null
                     }
                     is EditOp.Delete -> {
                         mapped.getOrPut(op.baseIndex) { mutableListOf() }
                         lastSelfIndex = op.baseIndex
+                        pendingDelete = op.baseIndex
                     }
                     is EditOp.Insert -> {
-                        if (lastSelfIndex >= 0) {
-                            mapped.getOrPut(lastSelfIndex) { mutableListOf() }.add(third[op.otherIndex])
+                        // 替换对：先删后增，第三版补字挂到被删的底版位置；无前置删时挂到上一保留位置。
+                        val target = pendingDelete ?: lastSelfIndex
+                        if (target >= 0) {
+                            mapped.getOrPut(target) { mutableListOf() }.add(third[op.otherIndex])
                         }
+                        pendingDelete = null
                     }
                 }
             }
@@ -501,23 +507,27 @@ object ErrataCollation {
         return segments
     }
 
-    /** 段前上下文：优先底版侧；底版侧零长区间（纯增）退回他版侧对应位置。 */
+    /** 段前上下文：优先底版侧；底版侧零长区间（纯增）退回他版侧对应位置；越界回空串不裸抛。 */
     private fun contextBefore(
         base: String, baseIndex: Int, window: Int, other: String, otherIndex: Int,
     ): String {
         val useBase = baseIndex > 0
         val source = if (useBase) base else other
         val index = if (useBase) baseIndex else otherIndex
-        return source.substring(maxOf(0, index - window), index)
+        if (index <= 0) return ""
+        val end = index.coerceAtMost(source.length)
+        val start = maxOf(0, minOf(end, index - window))
+        return source.substring(start, end)
     }
 
-    /** 段后上下文：优先底版侧；底版侧零长区间（纯删）退回他版侧对应位置。 */
+    /** 段后上下文：优先底版侧；底版侧零长区间（纯删）退回他版侧对应位置；越界回空串不裸抛。 */
     private fun contextAfter(
         base: String, baseIndex: Int, window: Int, other: String, otherIndex: Int,
     ): String {
         val useBase = baseIndex < base.length
         val source = if (useBase) base else other
         val index = if (useBase) baseIndex else otherIndex
+        if (index < 0 || index >= source.length) return ""
         return source.substring(index, minOf(source.length, index + window))
     }
 

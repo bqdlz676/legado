@@ -170,8 +170,9 @@ object ReadingFocusOrder {
         val pb = b.el.point
         when (direction) {
             ReadingDirection.HORIZONTAL -> {
-                val rowDiff = pa.y - pb.y
-                val rowCmp = if (kotlin.math.abs(rowDiff) <= ROW_ALIGN_TOLERANCE) 0 else rowDiff
+                // 严格字典序：先 y 后 x，全等回退插入序号；容差折叠会破坏比较器传递性
+                // （a、b 容差内相等，b、c 容差内相等，a、c 却超出容差），大规模排序触发契约异常。
+                val rowCmp = pa.y.compareTo(pb.y)
                 if (rowCmp != 0) rowCmp else {
                     val colCmp = pa.x - pb.x
                     if (colCmp != 0) colCmp else a.index.compareTo(b.index)
@@ -179,8 +180,7 @@ object ReadingFocusOrder {
             }
             ReadingDirection.VERTICAL -> {
                 // 竖排从右往左列：x 大者先读；同列 y 小者先读。
-                val colDiff = pb.x - pa.x
-                val colCmp = if (kotlin.math.abs(colDiff) <= ROW_ALIGN_TOLERANCE) 0 else colDiff
+                val colCmp = pb.x.compareTo(pa.x)
                 if (colCmp != 0) colCmp else {
                     val rowCmp = pa.y - pb.y
                     if (rowCmp != 0) rowCmp else a.index.compareTo(b.index)

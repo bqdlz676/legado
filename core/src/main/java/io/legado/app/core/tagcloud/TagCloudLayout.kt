@@ -237,7 +237,7 @@ object TagCloudLayout {
                 blankNameCount += 1
                 continue
             }
-            if (name.length > TAG_NAME_LENGTH_LIMIT) overlongCount += 1
+            if (name.length >= TAG_NAME_LENGTH_LIMIT) overlongCount += 1
 
             var count = tag.bookCount
             var weight = tag.weight
@@ -341,13 +341,13 @@ object TagCloudLayout {
     ): TagCloudResult {
         val labels: List<String> = when (taxonomyResult) {
             is TagTaxonomyBuilder.TagTaxonomyResult.Built ->
-                taxonomyResult.taxonomy.values.flatten().distinct()
+                flattenLabels(taxonomyResult.taxonomy)
             is TagTaxonomyBuilder.TagTaxonomyResult.BlankSkipped ->
-                taxonomyResult.taxonomy.values.flatten().distinct()
+                flattenLabels(taxonomyResult.taxonomy)
             is TagTaxonomyBuilder.TagTaxonomyResult.DeepNesting ->
-                taxonomyResult.taxonomy.values.flatten().distinct()
+                flattenLabels(taxonomyResult.taxonomy)
             is TagTaxonomyBuilder.TagTaxonomyResult.SameNameParentChild ->
-                taxonomyResult.taxonomy.values.flatten().distinct()
+                flattenLabels(taxonomyResult.taxonomy)
             is TagTaxonomyBuilder.TagTaxonomyResult.NoTags,
             is TagTaxonomyBuilder.TagTaxonomyResult.Overflow,
             is TagTaxonomyBuilder.TagTaxonomyResult.AliasCycle -> emptyList()
@@ -362,14 +362,22 @@ object TagCloudLayout {
         return layout(inputs, fontTiers, maxDisplay)
     }
 
+    /**
+     * 摊平层级树为正式名清单：父标签键与子标签名都是可独立上屏的正式标签名，
+     * 按「父键首次出现序 → 子项保序」合并去重；父标签不会因子项入云而漏挂。
+     */
+    private fun flattenLabels(taxonomy: Map<String, List<String>>): List<String> {
+        val parents = taxonomy.keys
+        val children = taxonomy.values.flatten()
+        return (parents + children).distinct()
+    }
+
     /** 合并条目私有收口：计数累加，热度取两条里更大的一个；原序号取首次出现位置。 */
     private data class MergedEntry(
         val count: Long,
         val weight: Double?,
         val index: Int,
     )
-
-    /** 计分中间条目私有收口：携带排序与分桶所需的全部原值。 */
     private data class ScoredEntry(
         val name: String,
         val count: Long,

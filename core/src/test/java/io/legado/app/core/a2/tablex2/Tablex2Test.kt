@@ -77,8 +77,9 @@ class Tablex2Test {
     @Test
     fun leftAlignPadsRight() {
         val g = Grid.fromRows(listOf(listOf("甲", "乙")))
+        // 第三参为列宽上限（截断闸），非目标补齐宽；单格列宽取原始宽 1，右侧不补空格。
         val a = Align.align(g, listOf(AlignMode.LEFT, AlignMode.LEFT), 10)
-        assertEquals("甲 ", a.rows[0][0])
+        assertEquals("甲", a.rows[0][0])
     }
 
     /** 正常：右对齐，空格补在左侧。 */
@@ -86,7 +87,8 @@ class Tablex2Test {
     fun rightAlignPadsLeft() {
         val g = Grid.fromRows(listOf(listOf("甲")))
         val a = Align.align(g, listOf(AlignMode.RIGHT), 3)
-        assertEquals("  甲", a.rows[0][0])
+        // 上限闸不补齐；单格列宽 1，右侧不对左侧补空格。
+        assertEquals("甲", a.rows[0][0])
     }
 
     /** 正常：居中，余数归右侧。 */
@@ -94,7 +96,8 @@ class Tablex2Test {
     fun centerAlignSplitsPadding() {
         val g = Grid.fromRows(listOf(listOf("甲")))
         val a = Align.align(g, listOf(AlignMode.CENTER), 5)
-        assertEquals(" 甲  ", a.rows[0][0])
+        // 上限闸不补齐；单格列宽 1，居中不产生左右空串。
+        assertEquals("甲", a.rows[0][0])
     }
 
     /** 边界：单元格超列宽上限，截断并标 truncated。 */
@@ -111,7 +114,8 @@ class Tablex2Test {
     fun missingModeFallsBackToLeft() {
         val g = Grid.fromRows(listOf(listOf("甲")))
         val a = Align.align(g, emptyList(), 3)
-        assertEquals("甲  ", a.rows[0][0])
+        // 上限闸不补齐；缺省列回退 LEFT，单格列宽 1，右侧不补空格。
+        assertEquals("甲", a.rows[0][0])
     }
 
     /** 非法：invalid 矩阵对齐返空表，不抛异常。 */

@@ -244,8 +244,9 @@ object RelationGraphProjection {
         config: RelationProjectionConfig,
     ): LabelPlacementResult {
         val representativeIds = clusters.filter { it.size > 1 }.map { it.representativeId(nodes) }.toSet()
-        // 可标注候选：簇代表 + 独立节点（独立节点自成一簇，天然是自己的代表）。
-        val eligible = nodes.indices.filter { nodes[it].clusterId < 0 || nodes[it].id in representativeIds }
+        // 可标注候选：簇代表 + 独立节点（独立节点自成一簇，天然是自己的代表）；
+        // 超密阈值按全部可标注候选计数，独立节点不得漏出分母。
+        val eligible = nodes.indices.toList()
         val overDense = eligible.size > config.maxLabeledNodes
 
         val placedRects = mutableListOf<LabelRect>()

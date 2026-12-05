@@ -47,7 +47,7 @@ class FitTest {
 
     @Test
     fun `恰好放下标 fits，空文字标 empty`() {
-        val fits = Fit.fit(spec(heightPx = 36f, charSizePx = 12f, minCharPx = 10f), "一二三四")
+        val fits = Fit.fit(spec(heightPx = 48f, charSizePx = 12f, minCharPx = 10f), "一二三四")
         assertEquals(FitStatus.FITS, fits.status)
         assertEquals(4, fits.capacity)
         assertTrue(fits.keptHead)

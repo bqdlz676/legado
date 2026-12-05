@@ -184,11 +184,12 @@ object ArtifactAliasMerge {
 
     // ---- 内部实现 ----
 
-    /** 条目两两判同：主名 / 别名任一对标签判同即同条目。 */
+    /** 条目两两判同：正名互判，或正名对对方别名判同；别名与别名互含不构同一证据。 */
     private fun entriesSame(a: NormalizedEntry, b: NormalizedEntry): Boolean {
-        val labelsA = listOf(a.name) + a.aliases
-        val labelsB = listOf(b.name) + b.aliases
-        return labelsA.any { la -> labelsB.any { lb -> sameLabel(la, lb) } }
+        if (sameLabel(a.name, b.name)) return true
+        if (a.aliases.any { sameLabel(it, b.name) }) return true
+        if (b.aliases.any { sameLabel(it, a.name) }) return true
+        return false
     }
 
     /**

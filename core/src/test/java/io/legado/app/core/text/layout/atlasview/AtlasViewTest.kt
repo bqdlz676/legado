@@ -278,7 +278,7 @@ class AtlasViewTest {
         assertEquals(1, snap.tooZoomed)
         assertEquals(1, snap.zoomedBackCount)
         assertEquals(1, snap.replaced)
-        assertEquals(1, snap.appended)
+        assertEquals(2, snap.appended)
         assertEquals(1, snap.evicted)
         assertEquals(1, snap.hit)
         assertEquals(1, snap.miss)

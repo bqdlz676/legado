@@ -190,14 +190,16 @@ class StarCardPlannerTest {
     @Test
     fun `折叠态正文截断三行可展开`() {
         val result = Contract.plan(input(aliases = listOf("甲", "乙", "丙", "丁", "戊")))
-        assertEquals(5, result.bodyRows.size)
+        // 星等行 1 + 别名 5 = 6 正文行。
+        assertEquals(6, result.bodyRows.size)
         assertEquals(Contract.COLLAPSED_CAP_MEDIUM, result.fold.capacity)
         assertEquals(3, result.fold.visibleRowCount)
-        assertEquals(2, result.fold.overflowRowCount)
+        assertEquals(3, result.fold.overflowRowCount)
         assertTrue(result.fold.expandable)
         assertFalse(result.bodyRows[2].collapsed)
         assertTrue(result.bodyRows[3].collapsed)
         assertTrue(result.bodyRows[4].collapsed)
+        assertTrue(result.bodyRows[5].collapsed)
     }
 
     @Test
@@ -205,8 +207,9 @@ class StarCardPlannerTest {
         val result = Contract.plan(
             input(aliases = listOf("甲", "乙", "丙", "丁", "戊"), expanded = true),
         )
-        assertEquals(5, result.bodyRows.size)
-        assertEquals(5, result.fold.visibleRowCount)
+        // 星等行 1 + 别名 5 = 6 正文行，展开态全可见不丢行。
+        assertEquals(6, result.bodyRows.size)
+        assertEquals(6, result.fold.visibleRowCount)
         assertTrue(result.bodyRows.all { !it.collapsed })
     }
 
@@ -264,7 +267,8 @@ class StarCardPlannerTest {
     fun `别名顺序原样保留稳定序`() {
         val result = Contract.plan(input(aliases = listOf("丁", "甲", "戊", "乙", "丙")))
         val aliasRows = result.bodyRows.filter { it.key == BodyRowKey.ALIAS }
-        assertEquals(listOf(0, 1, 2, 3, 4), aliasRows.map { it.order })
+        // order 为全局正文行序（星等行占 0，别名从 1 起），与兄弟件 YuelingCardPlanner 口径一致。
+        assertEquals(listOf(1, 2, 3, 4, 5), aliasRows.map { it.order })
         assertEquals(
             listOf(0, 1, 2, 3, 4).map { "${BodyRowKey.ALIAS.specKey}.$it" },
             aliasRows.map { it.labelKey },

@@ -423,7 +423,7 @@ interface PaperNoiseTextureContract {
             tileSize: Int,
         ): NoiseSample {
             val base = fbm(x, y, tileSize, seed, octaves, decay)
-            val grain = speckle(x, y, seed)
+            val grain = speckle(x, y, seed, tileSize)
             // 颗粒密度随明暗层叠：暗区（base 低）叠颗粒更厚，亮区少颗粒，避免纸面发花。
             val grainWeight = preset.grainDensity * (1.0 - base)
             val intensity = base * (1.0 - grainWeight) +
@@ -543,10 +543,12 @@ interface PaperNoiseTextureContract {
         /**
          * 高频颗粒：独立哈希格网取值 [0,1)，与 fbm 结构层错开模位；
          * 颗粒密度 / 反差由材质剖面在 [sampleAt] 施用，本函数只出单频强度。
+         * period > 0 时颗粒格网同样按瓦片周期取模，保证跨瓦片边缘颗粒哈希对齐、接缝无缝。
          */
-        private fun speckle(x: Double, y: Double, seed: Long): Double {
-            val gx = floor(x * GRAIN_CELL).toInt()
-            val gy = floor(y * GRAIN_CELL).toInt()
+        private fun speckle(x: Double, y: Double, seed: Long, period: Int): Double {
+            val grainPeriod = if (period > 0) (period * GRAIN_CELL).toInt() else 0
+            val gx = wrapPeriod(floor(x * GRAIN_CELL).toInt(), grainPeriod)
+            val gy = wrapPeriod(floor(y * GRAIN_CELL).toInt(), grainPeriod)
             return latticeHash(gx, gy, seed xor GRAIN_SALT, 0)
         }
 

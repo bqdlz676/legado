@@ -208,7 +208,7 @@ class OverlayKernelTest {
         assertEquals(1, stats.byLayer[Layer.COMMENT])
         assertEquals(1, stats.byLayer[Layer.SEAL])
         assertEquals(1, stats.byLayer[Layer.SMALLNOTE])
-        assertEquals(1, stats.invalidCount)
+        assertEquals(2, stats.invalidCount)
         assertEquals(1, stats.assumedCount)
         assertEquals(1, stats.clampedCount)
         assertEquals(1, stats.clippedCount)

@@ -139,7 +139,8 @@ class SearchKernelTest {
         val result = Snippet.snippet(text, hitOffset = 12, hitLen = 2, window = 20)
 
         assertTrue(result.ellipsisHead)
-        assertTrue(result.ellipsisTail)
+        // 右侧半窗把文本末字吃满，尾界贴齐文末，不标尾省略。
+        assertFalse(result.ellipsisTail)
         assertFalse(result.clamped)
     }
 

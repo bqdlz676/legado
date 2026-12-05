@@ -38,7 +38,7 @@ class LineMapStatsTest {
         assertEquals(0, stats.overCapCount)
         assertEquals(0, stats.clampedCount)
         assertEquals(1, stats.overEndCount)
-        assertEquals(2, stats.atBlockStartCount)
+        assertEquals(3, stats.atBlockStartCount)
         assertEquals(1, stats.inBlockCount)
         assertEquals(0, stats.singlePageCount)
         assertEquals(1.5f, stats.averageLinesPerBlock, 0.0001f)

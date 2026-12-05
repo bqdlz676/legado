@@ -51,6 +51,14 @@ class ArtifactEntryAssemblerTest {
     private fun blockOf(blocks: List<DetailBlock>, kind: ArtifactBlockKind) =
         blocks.first { it.kind == kind }
 
+    /** 取块序列：概览 / 出处 / 出现 / 关系这类单块回读用例，结论态为 Assembled 或 Partial 均可。 */
+    private fun blocksOf(r: ArtifactEntryAssembly): List<DetailBlock> = when (r) {
+        is ArtifactEntryAssembly.Assembled -> r.blocks
+        is ArtifactEntryAssembly.PartialAssembled -> r.blocks
+        is ArtifactEntryAssembly.Collapsed -> r.blocks
+        is ArtifactEntryAssembly.InsufficientData -> emptyList()
+    }
+
     @Test
     fun `五块齐全进Assembled且filled为5`() {
         val snap = snapshot(
@@ -74,7 +82,7 @@ class ArtifactEntryAssemblerTest {
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
-        val overview = blockOf(assembled(result).blocks, ArtifactBlockKind.OVERVIEW)
+        val overview = blockOf(blocksOf(result), ArtifactBlockKind.OVERVIEW)
         assertEquals(3, overview.itemCount)
         val joined = overview.lines.joinToString("\n")
         assertTrue(joined.contains("正名：桃花"))
@@ -88,7 +96,7 @@ class ArtifactEntryAssemblerTest {
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
-        val provenance = blockOf(assembled(result).blocks, ArtifactBlockKind.PROVENANCE)
+        val provenance = blockOf(blocksOf(result), ArtifactBlockKind.PROVENANCE)
         assertFalse(provenance.isEmpty)
         assertEquals(1, provenance.itemCount)
         assertEquals("首见：第三十七回 · 秋爽斋偶结海棠社", provenance.lines.single())
@@ -100,7 +108,7 @@ class ArtifactEntryAssemblerTest {
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
-        val occurrence = blockOf(assembled(result).blocks, ArtifactBlockKind.OCCURRENCE)
+        val occurrence = blockOf(blocksOf(result), ArtifactBlockKind.OCCURRENCE)
         assertFalse(occurrence.isEmpty)
         assertEquals(12, occurrence.itemCount)
         assertEquals("正文出现 12 次", occurrence.lines.single())
@@ -117,7 +125,7 @@ class ArtifactEntryAssemblerTest {
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
-        val relations = blockOf(assembled(result).blocks, ArtifactBlockKind.RELATIONS)
+        val relations = blockOf(blocksOf(result), ArtifactBlockKind.RELATIONS)
         assertEquals(2, relations.itemCount)
         assertEquals("· 林黛玉（e2，吟咏者）", relations.lines.first())
         assertEquals("· 潇湘馆（e9，所在处）", relations.lines.last())

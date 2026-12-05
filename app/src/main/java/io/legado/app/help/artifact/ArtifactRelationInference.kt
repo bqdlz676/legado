@@ -166,13 +166,12 @@ object ArtifactRelationInference {
         val skipped = mutableListOf<Pair<RelationKind, String>>()
         var hypernymDirection: RelationDirection? = null
 
-        // 别名同指：任一侧别名集为空即显式跳过本路证据，不造空别名命中。
+        // 别名同指：正名 / 别名互含即取证；任一侧别名集为空时记 0 分注记，不阻塞正名对别名的命中。
+        nameOrAliasHit(a, b)?.let { hit ->
+            evidence += RelationEvidence(RelationKind.SAME_REF, SCORE_ALIAS_IDENTITY, "正名 / 别名互含：$hit")
+        }
         if (a.aliases.isEmpty() || b.aliases.isEmpty()) {
             skipped += RelationKind.SAME_REF to "别名集为空，未参与同指判定"
-        } else {
-            nameOrAliasHit(a, b)?.let { hit ->
-                evidence += RelationEvidence(RelationKind.SAME_REF, SCORE_ALIAS_IDENTITY, "正名 / 别名互含：$hit")
-            }
         }
 
         // 共享出处：归一后书 + 篇两层重合逐条保留。
@@ -400,7 +399,7 @@ object ArtifactRelationInference {
             evidence += RelationEvidence(
                 RelationKind.SAME_REF,
                 SCORE_SHARED_SOURCE * sources.size,
-                "共享出处 ${sources.size} 处",
+                "共享出处 ${sources.size} 处：" + sources.joinToString("、") { it.bookTitle },
             )
         }
         val paragraphs = sharedParagraphs(anchor.coParagraphs, other.coParagraphs)

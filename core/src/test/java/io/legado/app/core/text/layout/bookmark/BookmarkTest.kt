@@ -129,7 +129,8 @@ class BookmarkTest {
         val ok = Rename.rename(list, "a", "正式名", stats)
         assertTrue(ok.renamed)
         assertEquals("正式名", ok.list.first().title)
-        assertEquals(1, stats.snapshot().renamedCount)
+        // 截断改名与干净改名都属改名成功，各记一次 renamed。
+        assertEquals(2, stats.snapshot().renamedCount)
     }
 
     /** ⑧ order 三键稳定排序；moved 条数与输入下标变化一致；同键保持原相对顺序。 */
@@ -216,7 +217,7 @@ class BookmarkTest {
         var list = Upsert.upsert(emptyList(), mark("a", chapter = 1, offset = 0, title = "甲", seq = 1L), stats = stats).list
         list = Upsert.upsert(list, mark("b", chapter = 1, offset = 4, title = "乙", seq = 2L), stats = stats).list
         list = Upsert.upsert(list, Mark.of("x", 1, 0, "丙", 3L), stats = stats).list
-        Rename.rename(list, "a", "甲改", stats)
+        list = Rename.rename(list, "a", "甲改", stats).list
         Order.order(list, stats)
 
         val undo = BookmarkUndo.EMPTY

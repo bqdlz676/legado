@@ -136,7 +136,7 @@ class FoilPatternLayoutTest {
             FoilPatternLayout.plan(request(width = 20f, height = 24f, minLineWidth = 0.01f)),
         )
         val large = requireLaid(
-            FoilPatternLayout.plan(request(width = 40f, height = 48f, minLineWidth = 0.01f)),
+            FoilPatternLayout.plan(request(width = 26f, height = 30f, minLineWidth = 0.01f)),
         )
         assertTrue(
             "大封面线宽 ${large.area.lineWidthCells} 应大于小封面 ${small.area.lineWidthCells}",

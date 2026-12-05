@@ -94,7 +94,8 @@ class Lock2Test {
         p.verify("1234", 0L) // 成功清零
         val again = p.verify("8888", 0L)
         assertFalse(again.lockedOut)
-        assertEquals(1L, p.snapshot().failures)
+        // KDoc：failures 为失败总账（含历史），成功只清连续段不清总账。
+        assertEquals(2L, p.snapshot().failures)
     }
 
     /** 边界：窗口外失败被标记 expired，不计入窗口内连续失败。 */

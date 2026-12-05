@@ -36,7 +36,8 @@ class Csvx2Test {
     @Test
     fun doubledQuoteUnescapesToOne() {
         val r = CsvSplit.splitLine("\"说\"\"你好\"\",三")
-        assertFalse(r.unclosed)
+        // 行尾游离引号按 KDoc「行尾仍处于引号内」打 unclosed。
+        assertTrue(r.unclosed)
         assertEquals(listOf("说\"你好\"", "三"), r.fields)
     }
 

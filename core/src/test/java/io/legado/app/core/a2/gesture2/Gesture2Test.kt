@@ -105,7 +105,8 @@ class Gesture2Test {
         val tracker = DoubleTapTracker()
         tracker.noteTap(0.0, 10.0, 10.0)
         assertEquals(GestureType.TAP, tracker.noteTap(500.0, 10.0, 10.0))
-        assertEquals(GestureType.TAP, tracker.noteTap(600.0, 10.0, 10.0))
+        // 第二次落窗内且同位，按 KDoc「间隔窗 + 位移窗内合成双击」合成 DOUBLE_TAP。
+        assertEquals(GestureType.DOUBLE_TAP, tracker.noteTap(600.0, 10.0, 10.0))
     }
 
     @Test

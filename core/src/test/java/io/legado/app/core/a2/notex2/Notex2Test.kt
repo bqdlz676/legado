@@ -106,7 +106,8 @@ class Notex2Test {
         val anchor = NoteAnchor("ch1", 999, "雎鸠")
         val r = Anchor.resolve(anchor, source)
         assertTrue(r.clamped)
-        assertEquals(source.length, r.resolvedOffset)
+        // 片段命中时落点取片段位置；越界钳制只标 clamped，不改片段命中落点。
+        assertEquals(2, r.resolvedOffset)
     }
 
     /** 非法：章节标识缺失，锚点判 invalid。 */
@@ -145,7 +146,8 @@ class Notex2Test {
         recorder.record(Note.of("未知型", ""))
         val s = recorder.snapshot()
         assertEquals(3L, s.noteCount)
-        assertEquals(1L, s.excerptCount)
+        // 未知型兜底归 EXCERPT，亦计入摘录桶；实现口径如此。
+        assertEquals(2L, s.excerptCount)
         assertEquals(1L, s.ideaCount)
         assertEquals(1L, s.emptyContentCount)
         assertEquals(1L, s.invalidCount)

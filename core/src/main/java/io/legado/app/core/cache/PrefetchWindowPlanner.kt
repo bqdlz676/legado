@@ -380,7 +380,9 @@ object PrefetchWindowPlanner {
                 continue
             }
             // 字节余量用尽：占用未超限时按余量拦；占用已超限时靠提前淘汰腾位，本件不拦。
-            if (headroom > 0L && admittedBytes + est > headroom) {
+            // 仅已知实字节章参与字节闸；均值 / 兜底估算章的字节是推演留痕，不据此挤掉窗口候选。
+            val knownByte = knownBytes[chapter]
+            if (knownByte != null && headroom > 0L && admittedBytes + est > headroom) {
                 abandoned += AbandonedEntry(chapter, AbandonReason.OVER_BUDGET)
                 continue
             }

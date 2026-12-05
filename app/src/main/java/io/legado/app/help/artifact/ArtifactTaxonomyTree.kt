@@ -247,7 +247,9 @@ object ArtifactTaxonomyTree {
         }
         for ((parentPath, byLabel) in continuations) {
             for ((label, nexts) in byLabel) {
-                if (nexts.size > 1) {
+                // 同名兄弟歧义：同父同类目下挂出多条后继，且后继名复用了该类目名（类目名混入条目名），
+                // 属同名被拆两支；普通一类多条目（后继名不复用类目名）不算歧义，正常构树。
+                if (nexts.size > 1 && nexts.any { it.contains(label) }) {
                     return SiblingCollision(parentPath, label, nexts.toList())
                 }
             }

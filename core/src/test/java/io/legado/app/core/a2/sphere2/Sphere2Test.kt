@@ -148,7 +148,8 @@ class Sphere2Test {
         assertEquals(0, stats.wrappedCount)
         assertEquals(1, stats.invalidCount)
         assertEquals(3, stats.poleCount)
-        assertEquals(1, stats.wrapXCount)
+        // 西、西北、西南三个方位均跨反子午线绕回，wrapX 共 3。
+        assertEquals(3, stats.wrapXCount)
         assertTrue(stats.avgTileArea > 0.0)
         assertTrue(stats.coverageLonSpan > 0.0)
     }

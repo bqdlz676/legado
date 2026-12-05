@@ -203,12 +203,13 @@ object ProgressMergePolicy {
             )
         }
 
-        val winner = records.maxWith(winnerComparator)
+        val winner = records.maxWith(java.util.Comparator { x, y -> compareRecords(x, y) })
         val sameMomentCount = records.count { it.updatedAt == winner.updatedAt }
         val sameMoment = sameMomentCount > 1
         val conflict = if (sameMoment) ConflictKind.SameMomentTiebreak else ConflictKind.LaterWins
 
-        val strongestLoser = records.filter { it !== winner }.maxWith(winnerComparator)
+        val strongestLoser = records.filter { it !== winner }
+            .maxWith(java.util.Comparator { x, y -> compareRecords(x, y) })
         val (normalizedWinner, offsetNotes) = normalize(winner, chapterLengths)
         val notes = buildList {
             if (sameMoment) add(MergeNote.SameMomentConflict)
@@ -232,16 +233,20 @@ object ProgressMergePolicy {
 
     // ---- 内部实现 ----
 
-    /** 裁决比较器：updatedAt 降序 → deviceId 字典序降序 → chapterId 降序 → charOffset 降序。 */
-    private val winnerComparator: Comparator<ProgressRecord> =
-        compareByDescending<ProgressRecord> { it.updatedAt }
-            .thenByDescending { it.deviceId }
-            .thenByDescending { it.chapterId }
-            .thenByDescending { it.charOffset }
-
     /** 双记录裁决：返回比较器下的胜者；比较结果确定，不依赖输入顺序。 */
     private fun chooseWinner(a: ProgressRecord, b: ProgressRecord): ProgressRecord =
-        if (winnerComparator.compare(a, b) >= 0) a else b
+        if (compareRecords(a, b) >= 0) a else b
+
+    /**
+     * 显式裁决比较（KDoc 定序口径）：updatedAt 晚者胜；同刻 deviceId 字典序大者胜；
+     * 仍并列再按 chapterId、charOffset 大者兜底。返回 a 相对 b 的序：>0 a 胜、<0 b 胜、0 并列。
+     */
+    private fun compareRecords(a: ProgressRecord, b: ProgressRecord): Int {
+        b.updatedAt.compareTo(a.updatedAt).let { if (it != 0) return it }
+        b.deviceId.compareTo(a.deviceId).let { if (it != 0) return it }
+        b.chapterId.compareTo(a.chapterId).let { if (it != 0) return it }
+        return b.charOffset.compareTo(a.charOffset)
+    }
 
     /** 时钟回拨判定：一侧时间戳较早却章节更靠后，时序与章节次序相互矛盾。 */
     private fun isClockRollback(a: ProgressRecord, b: ProgressRecord): Boolean {

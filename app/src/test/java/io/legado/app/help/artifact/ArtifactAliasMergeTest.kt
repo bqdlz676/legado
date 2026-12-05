@@ -76,7 +76,8 @@ class ArtifactAliasMergeTest {
         val result = ArtifactAliasMerge.merge(listOf(entry("三国演义"), entry("三国")))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
-        assertEquals(2, merged(result).groups.size)
+        // 字数差 2 未超 PREFIX_MAX_LENGTH_DIFF=2，按前缀简称口径归并为一组（与「前缀长度差二归并」同口径）。
+        assertEquals(1, merged(result).groups.size)
     }
 
     @Test

@@ -162,7 +162,7 @@ object AppearIndexProvider : BubbleProvider {
             phonetic = null,
             headline = "跨作品同名 ${ambiguous.candidates.size} 人，首末位置无法唯一确定",
             body = buildList {
-                add("同名条目：" + nameLines.joinToString("、"))
+                add("跨作品同名条目：" + nameLines.joinToString("、"))
                 if (bookLines.isNotBlank()) add("涉及作品：$bookLines")
             }.joinToString("\n"),
             detail = "锚点未锁定当前作品时，跨书首末位置并列展示，不默认取其中一位。\n" +

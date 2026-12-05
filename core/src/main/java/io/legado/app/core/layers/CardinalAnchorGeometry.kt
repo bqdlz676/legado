@@ -186,7 +186,10 @@ object CardinalAnchorGeometryResolver {
         if (!cameraLat.isFinite() || !cameraLng.isFinite()) {
             return CardinalAnchorGeometry.Rejected(REASON_NONFINITE_CAMERA)
         }
-        if (cameraLat < -90.0 || cameraLat > 90.0 || cameraLng < -180.0 || cameraLng > 180.0) {
+        // 经度先按 [GlobeProjection.wrapLng] 归一化到 (-180,180]，跨 ±180° 经线的等价表示
+        // （如 181° ↔ -179°）落到同一相机方向，不随象限跳变；再做越界闸。
+        val normalizedLng = GlobeProjection.wrapLng(cameraLng)
+        if (cameraLat < -90.0 || cameraLat > 90.0 || normalizedLng < -180.0 || normalizedLng > 180.0) {
             return CardinalAnchorGeometry.Rejected(REASON_CAMERA_OUT_OF_RANGE)
         }
         // ② 视口尺寸：宽高须有限为正，否则归一化分母为零。
@@ -215,7 +218,7 @@ object CardinalAnchorGeometryResolver {
             return CardinalAnchorGeometry.Rejected(REASON_POLAR_DEGENERATE)
         }
 
-        val forward = GlobeProjection.direction(cameraLat, cameraLng)
+        val forward = GlobeProjection.direction(cameraLat, normalizedLng)
         val right = GlobeVec3.UNIT_Y.cross(forward).normalize()
         if (right.lengthSquared() < BASIS_EPS2) {
             return CardinalAnchorGeometry.Rejected(REASON_POLAR_DEGENERATE)

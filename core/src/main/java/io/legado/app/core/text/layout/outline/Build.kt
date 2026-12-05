@@ -78,6 +78,12 @@ object OutlineBuild {
                 node.parentId = null
                 continue
             }
+            // 父节点已在上一轮断环提升为根：本节点同属成环边，一并断边提升，避免回挂。
+            if (OutlineFlag.CYCLE_BROKEN in registry[pid]!!.flags) {
+                node.flags.add(OutlineFlag.CYCLE_BROKEN)
+                node.parentId = null
+                continue
+            }
             if (reachesSelf(registry, entry.nodeId, pid)) {
                 // 沿父链上溯回到自身即成环；断开这条边，成环双方都标 CYCLE_BROKEN 并提升为根。
                 node.flags.add(OutlineFlag.CYCLE_BROKEN)

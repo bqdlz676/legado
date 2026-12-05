@@ -260,7 +260,7 @@ object TextNormalizer {
     private fun halfWidthChar(ch: Char): Char? {
         val code = ch.toInt()
         val target = when (code) {
-            in 0xFF10..0xFF19, in 0xFF21..0xFF3A, in 0xFF41..0xFF5A -> code - 0xF10
+            in 0xFF10..0xFF19, in 0xFF21..0xFF3A, in 0xFF41..0xFF5A -> code - 0xEE0
             else -> return null
         }
         return Char(target)

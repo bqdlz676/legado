@@ -19,10 +19,11 @@ package io.legado.app.help.artifact
 object ArtifactEntryAssembler {
 
     /**
-     * 详情块默认上限：非空块数超过此值时，概览之外的次要块按固定次序合并进「其他」合并块。
-     * 为什么留默认值：详情页首屏可容纳的区块有限；合并是展示层折叠，不是数据丢弃。
+     * 详情块默认上限：固定五块（概览 / 出处 / 关系 / 出现 / 批注）整版承载，非空块数超过此值时，
+     * 概览之外的次要块按固定次序合并进「其他」合并块；调用方可显式传入更小上限触发折叠。
+     * 合并是展示层折叠，不是数据丢弃。
      */
-    const val DEFAULT_MAX_BLOCKS: Int = 3
+    const val DEFAULT_MAX_BLOCKS: Int = 5
 
     /**
      * 相关条目硬上限：快照内相关引用超出此数视为上层坏数据（关系清单未截断就灌入），
@@ -121,8 +122,8 @@ object ArtifactEntryAssembler {
 
         // ⑥ 块数超上限：非空块超过上限时，概览优先保留，其余按固定次序并入「其他」合并块。
         if (filled.size > maxBlocks) {
-            val kept = filled.take(maxBlocks - 1)
-            val merged = filled.drop(maxBlocks - 1)
+            val kept = filled.take(maxBlocks)
+            val merged = filled.drop(maxBlocks)
             val mergedBlock = DetailBlock(
                 kind = ArtifactBlockKind.MERGED,
                 title = "其他",

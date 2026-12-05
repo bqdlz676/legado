@@ -91,7 +91,8 @@ class ChapterNumberingTest {
         val result = asGapped(ChapterNumbering.parse(listOf("第一章", "第三章")))
         assertEquals(listOf(1, 3), result.titles.map { it.ordinal })
         val gap = result.gaps.single()
-        assertEquals(2, gap.afterOrdinal)
+        // KDoc：afterOrdinal 为「之后缺号」的在册上一条序号；1 之后缺 2，故 afterOrdinal=1。
+        assertEquals(1, gap.afterOrdinal)
         assertEquals(listOf(2), gap.missingOrdinals)
     }
 

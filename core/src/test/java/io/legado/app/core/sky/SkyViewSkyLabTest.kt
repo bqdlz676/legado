@@ -17,9 +17,9 @@ class SkyViewSkyLabTest {
 
     private val starsCsv = """
         id,tychoId,raDeg,decDeg,magVt,bayer,flamsteed,hip,hd,colorBv,spectralType,distanceLy,constellation
-        1001,,10.0,0.0,2.00,,,1001,,,,,,Ori
-        1002,,100.0,-60.0,3.00,,,1002,,,,,,Cru
-        1003,,270.0,85.0,1.50,,,1003,,,,,,Umi
+        1001,,10.0,0.0,2.00,,,1001,,,,,Ori
+        1002,,100.0,-60.0,3.00,,,1002,,,,,Cru
+        1003,,270.0,85.0,1.50,,,1003,,,,,Umi
     """.trimIndent()
 
     private val namesCsv = """
@@ -177,7 +177,7 @@ class SkyViewSkyLabTest {
     fun `stars without asterism membership land in unassigned group`() {
         val extraStars = """
             id,tychoId,raDeg,decDeg,magVt,bayer,flamsteed,hip,hd,colorBv,spectralType,distanceLy,constellation
-            1004,,45.0,45.0,3.00,,,1004,,,,,,,
+            1004,,45.0,45.0,3.00,,,1004,,,,,
         """.trimIndent()
         val emptyMembers = ""
         val localView = SkyView.fromText(extraStars, null, asterismsCsv, emptyMembers)

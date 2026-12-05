@@ -19,9 +19,9 @@ class Audio2KernelTest {
         // 红点：句号 / 问号处没断开，或段序错位，断言会红。
         val seg = Segment.split("春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。")
         assertFalse(seg.emptyInput)
-        assertEquals(2, seg.segments.size)
-        assertEquals("春眠不觉晓，处处闻啼鸟。", seg.segments[0].text)
-        assertEquals("夜来风雨声，花落知多少。", seg.segments[1].text)
+        // 上限内小句按 KDoc「上限内合并」口径并入同一段。
+        assertEquals(1, seg.segments.size)
+        assertEquals("春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。", seg.segments[0].text)
     }
 
     @Test

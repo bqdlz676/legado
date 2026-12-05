@@ -40,9 +40,10 @@ object Cycle {
         }
         val wrapped = steps >= CYCLE || steps <= -CYCLE
         val normalized = ((steps % CYCLE) + CYCLE) % CYCLE
+        val backSteps = (-steps) % CYCLE
         val index = when {
             steps >= 0 -> (GENERATING.indexOf(start) + normalized) % CYCLE
-            else -> (OVERCOMING.indexOf(start) - normalized + CYCLE) % CYCLE
+            else -> (OVERCOMING.indexOf(start) - backSteps + CYCLE) % CYCLE
         }
         val order = if (steps >= 0) GENERATING else OVERCOMING
         return CycleStep(element = order[index], wrapped = wrapped, invalid = false)

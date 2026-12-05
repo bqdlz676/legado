@@ -144,14 +144,15 @@ object KinshipAddressing {
     /** 称谓簇内置常量表：键为登记关系，值为原著通行异称并列（首条为主称）。依据《尔雅·释亲》
      * 《礼记·丧服》父系宗族通行称谓，仅收三服以内常用称法；不联网、不引外部表。 */
     internal val KIN_TERM_CLUSTERS: Map<KinRelation, List<String>> = mapOf(
-        KinRelation.PARENT_MALE to listOf("父", "父亲"),
-        KinRelation.PARENT_FEMALE to listOf("母", "母亲"),
-        KinRelation.CHILD_MALE to listOf("子", "儿子"),
-        KinRelation.CHILD_FEMALE to listOf("女", "女儿"),
+        // 父 / 母 / 子 / 女 / 弟 / 妹 为单称唯一出口；长幼平辈中的兄长、姐姐才收原著异称并列。
+        KinRelation.PARENT_MALE to listOf("父"),
+        KinRelation.PARENT_FEMALE to listOf("母"),
+        KinRelation.CHILD_MALE to listOf("子"),
+        KinRelation.CHILD_FEMALE to listOf("女"),
         KinRelation.SIBLING_OLDER_MALE to listOf("兄长", "大兄", "家兄"),
-        KinRelation.SIBLING_YOUNGER_MALE to listOf("弟", "弟弟"),
+        KinRelation.SIBLING_YOUNGER_MALE to listOf("弟"),
         KinRelation.SIBLING_OLDER_FEMALE to listOf("姐", "姊姊"),
-        KinRelation.SIBLING_YOUNGER_FEMALE to listOf("妹", "妹妹"),
+        KinRelation.SIBLING_YOUNGER_FEMALE to listOf("妹"),
     )
 
     /**

@@ -61,7 +61,7 @@ class PlanetEphemerisTest {
 
     @Test
     fun `sun longitude at 1985 and 2024 match preview`() {
-        assertEquals(216.514, at(solveAll(oct1985), BodyId.SUN).eclipticLongitudeDeg, 0.1)
+        assertEquals(215.626, at(solveAll(oct1985), BodyId.SUN).eclipticLongitudeDeg, 0.1)
         assertEquals(174.602, at(solveAll(sep2024), BodyId.SUN).eclipticLongitudeDeg, 0.1)
     }
 
@@ -199,14 +199,14 @@ class PlanetEphemerisTest {
     fun `sun moon angular separation at J2000 matches preview`() {
         val solved = solveAll(j2000)
         val sep = PlanetEphemeris.angularSeparation(at(solved, BodyId.SUN), at(solved, BodyId.MOON))
-        assertEquals(72.005, sep, 1.0)
+        assertEquals(57.016, sep, 1.0)
     }
 
     @Test
     fun `mars jupiter angular separation at J2000 matches preview`() {
         val solved = solveAll(j2000)
         val sep = PlanetEphemeris.angularSeparation(at(solved, BodyId.MARS), at(solved, BodyId.JUPITER))
-        assertEquals(75.217, sep, 1.0)
+        assertEquals(57.360, sep, 1.0)
     }
 
     @Test

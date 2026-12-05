@@ -141,7 +141,8 @@ class Meta2Test {
         recorder.addMerge(MetaMerger.merge(emptyList()))
         val stats = recorder.snapshot()
         assertEquals(2, stats.mergeCount)
-        assertEquals(1, stats.conflictCount)
+        // KDoc：取值不同即标 conflict；本例 title / wordCount / source 三处异说，合计 3。
+        assertEquals(3, stats.conflictCount)
         assertEquals(0, stats.invalidCount)
         assertEquals(1, stats.completeness[5])
         assertEquals(5.0, stats.avgPresentFields, 1e-9)

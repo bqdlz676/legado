@@ -416,8 +416,8 @@ object TypesetPresetResolver {
             )
         }
 
-        val leftParam = ResolvedParam(left.value, left.source, left.overriddenCount, lClamped, if (lClamped) "左边距按非负下限收束" else null)
-        val rightParam = ResolvedParam(right.value, right.source, right.overriddenCount, rClamped, if (rClamped) "右边距按非负下限收束" else null)
+        val leftParam = ResolvedParam(l, left.source, left.overriddenCount, lClamped, if (lClamped) "左边距按非负下限收束" else null)
+        val rightParam = ResolvedParam(r, right.source, right.overriddenCount, rClamped, if (rClamped) "右边距按非负下限收束" else null)
         return Pair(leftParam, rightParam)
     }
 }

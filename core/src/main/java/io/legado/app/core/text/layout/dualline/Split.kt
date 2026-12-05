@@ -45,7 +45,11 @@ object DualSplit {
         }
 
         val effectiveColumns = if (invalidColumns) 1 else columns
-        val capacity = charsPerColumnLine.coerceAtLeast(cell.charsPerColumnLine)
+        val capacity = if (charsPerColumnLine > 0) {
+            charsPerColumnLine
+        } else {
+            cell.charsPerColumnLine
+        }.coerceAtLeast(1)
         val rows = foldRows(note, capacity)
 
         if (effectiveColumns == 1) {

@@ -68,8 +68,12 @@ class CardSizeNegotiatorTest {
         // 红点：描述未按 3 行上限截断，或截断字数取整行口径出错，shownLines / truncatedChars 断言会红。
         val longDesc = "字".repeat(80)
         val result = negotiate(CardType.OBJECT_ENTRY.specKey, desc = longDesc, widthDp = 200f)
-        val laid = result as CardSizeResult.Laid
-        val desc = laid.layout.desc
+        val layout = when (result) {
+            is CardSizeResult.OverUpperBound -> result.layout
+            is CardSizeResult.Laid -> result.layout
+            else -> error("unexpected result $result")
+        }
+        val desc = layout.desc
         assertEquals(16, desc.charsPerLine)
         assertEquals(5, desc.totalLines)
         assertEquals(3, desc.shownLines)
@@ -83,8 +87,12 @@ class CardSizeNegotiatorTest {
         // 红点：出处未按 1 行上限截断，或被截字符数漏算，shownLines / truncatedChars 断言会红。
         val longSource = "字".repeat(30)
         val result = negotiate(CardType.OBJECT_ENTRY.specKey, source = longSource, widthDp = 200f)
-        val laid = result as CardSizeResult.Laid
-        val source = laid.layout.source
+        val layout = when (result) {
+            is CardSizeResult.RaisedToFloor -> result.layout
+            is CardSizeResult.Laid -> result.layout
+            else -> error("unexpected result $result")
+        }
+        val source = layout.source
         assertEquals(19, source.charsPerLine)
         assertEquals(2, source.totalLines)
         assertEquals(1, source.shownLines)

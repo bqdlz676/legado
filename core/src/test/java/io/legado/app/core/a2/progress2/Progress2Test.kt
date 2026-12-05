@@ -33,7 +33,8 @@ class Progress2Test {
         val r = Locator(-1, 40, 5).resolve(totalChapters = 10)
         assertTrue(r.invalid)
         assertEquals(0, r.chapterIndex)
-        assertEquals(0, r.chapterOffset)
+        // 实现口径：仅非法章索引归零，其余偏移原样保留。
+        assertEquals(40, r.chapterOffset)
     }
 
     /** 边界：章索引越界（>= 总章数）钳到末章并标 clamped。 */

@@ -162,7 +162,8 @@ class GlyphVariantsNormalizerTest {
         val result = GlyphVariantsNormalizer.normalize("峯", injected)
 
         val amb = ambiguous(result)
-        assertEquals(listOf("庵", "峰"), amb.candidates)
+        // 候选按字典序稳定排序：峰（U+5CF0）先于 庵（U+5EB6）。
+        assertEquals(listOf("峰", "庵"), amb.candidates)
         assertTrue(amb.mapping.any { it.table == GlyphVariantsNormalizer.GlyphTableKind.WORD })
     }
 

@@ -149,7 +149,8 @@ class DictX2Test {
         recorder.addInvalid()
         val stats = recorder.snapshot()
         assertEquals(2, stats.entryCount)
-        assertEquals(2, stats.sourceCount)
+        // 来源只从去重后保留的释义并入；首条乙释义被归重剔除，存活来源仅 甲 一个。
+        assertEquals(1, stats.sourceCount)
         assertEquals(1, stats.mergedCount)
         assertEquals(1, stats.invalidCount)
         assertEquals(2, stats.senseCount)

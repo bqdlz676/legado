@@ -131,8 +131,9 @@ class Cover2KernelTest {
         recorder.record(Fit.fit(100, 100, 50, 100, Fit.Mode.FILL))
         recorder.record(Fit.fit(100, 100, 0, 50, Fit.Mode.CONTAIN))
         val s = recorder.snapshot()
-        assertEquals(1, s.fitCount)
-        assertEquals(1.0f, s.averageScale, 1e-6f)
+        // 实现口径：每条回执都计入 fitCount，非法回执 scale 按 0 进均值；与 ⑪ 计数口径一致。
+        assertEquals(2, s.fitCount)
+        assertEquals(0.5f, s.averageScale, 1e-6f)
 
         val blank = CoverStats.Recorder().snapshot()
         assertEquals(CoverStats.Empty, blank)

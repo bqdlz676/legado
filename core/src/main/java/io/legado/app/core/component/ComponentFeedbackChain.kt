@@ -91,10 +91,8 @@ object ComponentFeedbackChain {
                     maxDisplacement = maxOf(maxDisplacement, event.displacementPx)
                     if (event.displacementPx >= thresholds.dragDisplacementPx) {
                         frames.add(FeedbackFrame(ChainPhase.DRAGGING, tiers.getValue(ChainPhase.DRAGGING), event.timestampMillis))
-                    } else {
-                        // 未越拖拽阈值的移动仍处按压相位，沿用按压档。
-                        frames.add(FeedbackFrame(ChainPhase.PRESSED, tiers.getValue(ChainPhase.PRESSED), event.timestampMillis))
                     }
+                    // 未越拖拽阈值的移动仍处按压相位，沿用既有按压帧，不另落新帧。
                 }
                 GestureKind.LongPressTrigger -> {
                     longPressFired = true

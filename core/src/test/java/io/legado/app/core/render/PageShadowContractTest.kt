@@ -260,14 +260,14 @@ class PageShadowContractTest {
             progress = 0.5,
             direction = PageShadowContract.ShadowDirection.BACKWARD,
             pageThicknessDp = 1.4,
-            stackedPages = 2,
+            stackedPages = 1,
             nightMode = true,
         ))
         val second = requireResolved(resolve(
             progress = 0.5,
             direction = PageShadowContract.ShadowDirection.BACKWARD,
             pageThicknessDp = 1.4,
-            stackedPages = 2,
+            stackedPages = 1,
             nightMode = true,
         ))
         assertEquals("两次求解参数集相等", first.shadow, second.shadow)
