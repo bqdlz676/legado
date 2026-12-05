@@ -214,7 +214,7 @@ class BookPlateLayoutTest {
         assertEquals(2, wrapped.lines.size)
         // 每行字数复用竖签统一口径：可用维度 / 字身格（横签按内宽 / 字身 1.0），内宽 6 → 每行 6 字，6+6 切分。
         assertEquals("三国演义嘉靖", wrapped.lines[0].text)
-        assertEquals("本会评注全", wrapped.lines[1].text)
+        assertEquals("本会评注全本", wrapped.lines[1].text)
         assertEquals(WrapReason.TITLE_WRAPPED_TWO_ROWS, wrapped.reason)
     }
 

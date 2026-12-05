@@ -159,8 +159,11 @@ interface InkPaletteContract {
         /** 暗色正文基准明度：浅墨起步，对比不足时再向 1 提亮。 */
         const val DARK_BODY_LIGHTNESS: Double = 0.88
 
-        /** 底色饱和度：只保留种子色相的一层薄染；取值须保证近灰种子在 8-bit 量化后底色仍回算到种子色相。 */
-        const val BACKGROUND_SATURATION: Double = 0.18
+        /** 亮色底色饱和度：只保留种子色相的一层薄染；取值须保证近灰种子在 8-bit 量化后底色仍回算到种子色相。 */
+        const val LIGHT_BACKGROUND_SATURATION: Double = 0.18
+
+        /** 暗色底色饱和度：暗底三通道绝对值小，8-bit 量化相对更粗、易抹平色相；须比亮色取更浓一档才保得住种子色相。 */
+        const val DARK_BACKGROUND_SATURATION: Double = 0.40
 
         /** 正文饱和度：灰阶基调，彩感很弱；金 / 朱另取高饱和。 */
         const val BODY_SATURATION: Double = 0.12
@@ -259,7 +262,7 @@ interface InkPaletteContract {
 
             val seedHsl = rgbToHsl(seedR, seedG, seedB)
             val seedArgb = packArgb(seedR, seedG, seedB)
-            val backgroundHsl = Triple(seedHsl.first, BACKGROUND_SATURATION, backgroundLightness(mode))
+            val backgroundHsl = Triple(seedHsl.first, backgroundSaturation(mode), backgroundLightness(mode))
             val backgroundRgb = hslToRgb(backgroundHsl)
             val backgroundArgb = packArgb(backgroundRgb.first, backgroundRgb.second, backgroundRgb.third)
 
@@ -321,6 +324,12 @@ interface InkPaletteContract {
         private fun backgroundLightness(mode: ThemeMode): Double = when (mode) {
             ThemeMode.LIGHT -> LIGHT_BACKGROUND_LIGHTNESS
             ThemeMode.DARK -> DARK_BACKGROUND_LIGHTNESS
+        }
+
+        /** 亮色 / 暗色底色饱和度；暗底量化更粗，取更浓一档保种子色相。 */
+        private fun backgroundSaturation(mode: ThemeMode): Double = when (mode) {
+            ThemeMode.LIGHT -> LIGHT_BACKGROUND_SATURATION
+            ThemeMode.DARK -> DARK_BACKGROUND_SATURATION
         }
 
         /** 亮色 / 暗色正文基准明度；加深只动明度，不动色相与饱和。 */
