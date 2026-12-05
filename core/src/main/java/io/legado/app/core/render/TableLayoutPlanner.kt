@@ -218,7 +218,7 @@ object TableLayoutPlanner {
         val free = availableCells - fixedDemand
         // 零宽占位列不进压缩分摊：基线 / 余量都不计它，落位宽保持 0。
         val compressIndices = columns.indices.filter {
-            columns[it].compressible && columns[it].contentWidthCells > config.epsilon
+            columns[it].compressible && columns[it].contentWidthCells > epsilon
         }
         val baseline = compressIndices.size * minCells
         val extraBudget = free - baseline
@@ -250,7 +250,7 @@ object TableLayoutPlanner {
 
         return columns.mapIndexed { index, column ->
             val allocated = when {
-                column.contentWidthCells <= config.epsilon -> 0.0
+                column.contentWidthCells <= epsilon -> 0.0
                 column.compressible -> rawAlloc[index]!!
                 else -> column.contentWidthCells.toDouble()
             }
