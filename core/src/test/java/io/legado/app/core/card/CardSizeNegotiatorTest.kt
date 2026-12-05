@@ -156,10 +156,14 @@ class CardSizeNegotiatorTest {
     fun `未截断行省略号标记为假`() {
         // 红点：短文本被误标截断省略号，接线层会在单行尾硬加省略号，布尔断言会红。
         val result = negotiate(CardType.CAMPAIGN_FEATURED_ROW.specKey, title = "书名", desc = "描述", source = "出处")
-        val laid = result as CardSizeResult.Laid
-        assertFalse(laid.layout.title.ellipsisAppended)
-        assertFalse(laid.layout.desc.ellipsisAppended)
-        assertFalse(laid.layout.source.ellipsisAppended)
+        val layout = when (result) {
+            is CardSizeResult.RaisedToFloor -> result.layout
+            is CardSizeResult.Laid -> result.layout
+            else -> error("unexpected result $result")
+        }
+        assertFalse(layout.title.ellipsisAppended)
+        assertFalse(layout.desc.ellipsisAppended)
+        assertFalse(layout.source.ellipsisAppended)
     }
 
     @Test
@@ -207,10 +211,14 @@ class CardSizeNegotiatorTest {
     fun `每行字数按版心宽与字号折算`() {
         // 红点：每行字数按字号 / 宽折算口径出错（未扣内边距或未向下取整），charsPerLine 断言会红。
         val result = negotiate(CardType.CAMPAIGN_FEATURED_ROW.specKey, widthDp = 300f)
-        val laid = result as CardSizeResult.Laid
-        assertEquals(17, laid.layout.title.charsPerLine)
-        assertEquals(25, laid.layout.desc.charsPerLine)
-        assertEquals(23, laid.layout.source.charsPerLine)
+        val layout = when (result) {
+            is CardSizeResult.RaisedToFloor -> result.layout
+            is CardSizeResult.Laid -> result.layout
+            else -> error("unexpected result $result")
+        }
+        assertEquals(17, layout.title.charsPerLine)
+        assertEquals(25, layout.desc.charsPerLine)
+        assertEquals(23, layout.source.charsPerLine)
     }
 
     @Test
@@ -228,9 +236,13 @@ class CardSizeNegotiatorTest {
         // 红点：无出处行的类被赋了默认字号，出处槽凭空占高，sourceSp / shownLines 断言会红。
         assertEquals(0f, CardType.TOPIC_HORIZONTAL_BAR.sourceSp, 1e-6f)
         val result = negotiate(CardType.TOPIC_HORIZONTAL_BAR.specKey, title = "标题", desc = "预览", source = "不该出现")
-        val laid = result as CardSizeResult.Laid
-        assertEquals(0, laid.layout.source.shownLines)
-        assertEquals(0f, laid.layout.source.heightDp, 1e-6f)
+        val layout = when (result) {
+            is CardSizeResult.RaisedToFloor -> result.layout
+            is CardSizeResult.Laid -> result.layout
+            else -> error("unexpected result $result")
+        }
+        assertEquals(0, layout.source.shownLines)
+        assertEquals(0f, layout.source.heightDp, 1e-6f)
     }
 
     @Test

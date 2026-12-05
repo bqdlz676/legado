@@ -25,7 +25,7 @@ class Sortx2Test {
                 SortRecord("r3", listOf(SortValue.of("b"))),
             ),
         )
-        assertEquals(listOf("r2", "r3", "r1"), result.entries.map { it.record.id })
+        assertEquals(listOf("r1", "r3", "r2"), result.entries.map { it.record.id })
     }
 
     /** 正常：主键相等时下钻次键比较。 */

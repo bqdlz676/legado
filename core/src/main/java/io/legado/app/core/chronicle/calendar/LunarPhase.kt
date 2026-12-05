@@ -24,7 +24,7 @@ data class LunarPhase(
     /** 亮度近似 0.0–1.0（朔 0、望 1）；无朔可依为 null。 */
     val brightness: Double?,
     /** 距最近一朔的自然日距（绝对值）；无朔可依为 null。 */
-    val daysFromNearest: Long?,
+    val daysFromNearest: Int?,
 )
 
 /**
@@ -61,7 +61,7 @@ class LunarPhaseCalendar(private val tables: CalendarTables) {
         val ageDays = before?.dateTime?.let {
             ChronoUnit.DAYS.between(it.toLocalDate(), date).toDouble()
         }
-        val daysFromNearest = abs(ChronoUnit.DAYS.between(nearestTime.toLocalDate(), date))
+        val daysFromNearest = abs(ChronoUnit.DAYS.between(nearestTime.toLocalDate(), date)).toInt()
 
         val fraction = ageDays?.let { age ->
             // 比例裁到 0–1：临界月龄略超一个朔望月时，分段不越界。

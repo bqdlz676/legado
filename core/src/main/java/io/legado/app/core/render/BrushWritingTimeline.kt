@@ -323,11 +323,14 @@ class BuiltTimeline internal constructor(
         var completedCount = 0
         var activeIndex = -1
         strokes.forEachIndexed { i, s ->
-            when {
-                time >= s.endSeconds - eps -> completedCount += 1
-                time >= s.startSeconds - eps -> activeIndex = i
+            if (time >= s.endSeconds - eps) {
+                completedCount += 1
+            } else if (time > s.startSeconds + eps) {
+                activeIndex = i
             }
         }
+        // 终态：末笔已写完，仍按活动笔保留，使笔画内进度落到 1（不再另计一笔）。
+        if (finished && activeIndex < 0) activeIndex = strokes.lastIndex
         val activeStroke = if (activeIndex >= 0) strokes[activeIndex] else null
         val rawInner = if (activeStroke != null) {
             val span = activeStroke.endSeconds - activeStroke.startSeconds
@@ -335,8 +338,14 @@ class BuiltTimeline internal constructor(
         } else {
             PROGRESS_MIN
         }
-        // 起笔瞬间（raw = 0）笔画尚未显形，不计入已显；活动笔一旦起笔才计入。
-        val strokesShown = completedCount + if (rawInner > eps) 1 else 0
+        val activeDone = activeStroke != null && time >= activeStroke.endSeconds - eps
+        // 已写完的笔计入 completedCount；活动中（未写完）的笔按序号计入；
+        // 笔间停顿 / 未落笔没有活动笔，显形笔数就是已写完笔数。
+        val strokesShown = when {
+            activeStroke == null -> completedCount
+            activeDone -> completedCount
+            else -> activeIndex + 1
+        }
 
         val innerProgress = if (activeStroke != null) {
             if (direction == BrushWritingTimeline.PlaybackDirection.BACKWARD) {

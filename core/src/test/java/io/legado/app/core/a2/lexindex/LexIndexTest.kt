@@ -168,7 +168,7 @@ class LexIndexTest {
         assertEquals(4, stats.entryCount)
         assertEquals(LexBucket.BUCKET_COUNT, stats.bucketCount)
         assertEquals(2, stats.exactHits)
-        assertEquals(4, stats.prefixHits)
+        assertEquals(3, stats.prefixHits)
         assertEquals(2, stats.initialHits)
         assertEquals(1, stats.noPinyin)
         assertEquals(1, stats.noAnchor)

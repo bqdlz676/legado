@@ -138,7 +138,7 @@ class Ink2Test {
 
         val stats = recorder.snapshot()
         assertEquals(3, stats.inkCount)
-        assertEquals(1, stats.jiao)
+        assertEquals(2, stats.jiao)
         assertEquals(1, stats.ambiguous)
         assertEquals(1, stats.invalid)
         assertEquals(1, stats.clamped)

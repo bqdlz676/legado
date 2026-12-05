@@ -162,8 +162,11 @@ object HitSnippetCutter {
         val hitEnd = cluster.maxOf { it.end }
         val (paraStart, paraEnd) = paragraphOf(body, hitStart)
 
+        // 段长是否超窗宽：超出即在段内按窗宽硬切，片段留截断痕。
+        val paragraphOverflowsWindow = paraEnd - paraStart > windowChars
+
         // 整段口径：段长不超窗宽且允许段界优先 → 整段取走，无省略、无截断。
-        if (preferBoundary && paraEnd - paraStart <= windowChars) {
+        if (preferBoundary && !paragraphOverflowsWindow) {
             val text = body.substring(paraStart, paraEnd)
             return CutSnippet(
                 text = text,
@@ -264,7 +267,7 @@ object HitSnippetCutter {
             leadingEllipsis = leadingEllipsis,
             trailingEllipsis = trailingEllipsis,
             wholeParagraph = false,
-            truncatedByWindow = truncated,
+            truncatedByWindow = paragraphOverflowsWindow,
             mergedHitCount = cluster.sumOf { it.count },
         )
     }

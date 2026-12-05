@@ -50,7 +50,7 @@ class AssetSourceTest {
             assertTrue("在场文件应 exists", source.exists("calendar/ganzhi_years.tsv"))
             assertEquals("字节数应等于文件长度", child.length(), source.bytes("calendar/ganzhi_years.tsv"))
             val stream = source.open("calendar/ganzhi_years.tsv")
-            assertEquals("流内容长度应等于文件长度", child.length(), stream?.readBytes()?.size)
+            assertEquals("流内容长度应等于文件长度", child.length(), stream?.readBytes()?.size?.toLong())
             stream?.close()
         } finally {
             dir.deleteRecursively()

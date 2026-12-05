@@ -134,7 +134,7 @@ class Starmag2Test {
         val s = recorder.snapshot()
         assertEquals(3L, s.conversionCount)
         assertEquals(1L, s.invalidCount)
-        assertEquals(2.0, s.avgBrightness, 1e-9)
+        assertEquals((1.0 + Mag.POGSON_RATIO.pow(6.0)) / 2.0, s.avgBrightness, 1e-9)
         assertEquals(0.0, s.brightestMag!!, 1e-12)
     }
 

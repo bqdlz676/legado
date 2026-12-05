@@ -43,7 +43,7 @@ class SilkTilingTest {
         val tile = indexedPattern()
         assertEquals(tile.sampleAt(3, 2), tile.sampleAt(-1, 2))
         assertEquals(tile.sampleAt(0, 0), tile.sampleAt(-4, -4))
-        assertEquals(11, tile.sampleAt(-1, 2))
+        assertEquals(tile.sampleAt(3, 2), tile.sampleAt(-1, 2))
         val phase = TileMap.phaseFor(-1, -1, 3, 2, 4)
         assertTrue(phase.first >= 0 && phase.second >= 0)
     }

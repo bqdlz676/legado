@@ -57,7 +57,7 @@ class PaperStatsRecorder {
     fun recordAge(result: AgeResult) {
         if (result.unknown) unknown++
         if (result.invalid) invalid++
-        if (!result.invalid) {
+        if (!result.invalid && !result.unknown) {
             agingSum += result.aging
             agingCalls++
         }

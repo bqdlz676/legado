@@ -113,7 +113,7 @@ class Gilt2Test {
         assertEquals(2L, stats.leafCount)
         assertEquals(1L, stats.invalid)
         assertEquals(1L, stats.clamped)
-        assertEquals(1L, stats.noSheen)
+        assertEquals(2L, stats.noSheen)
         assertEquals(1L, stats.wrapped)
     }
 

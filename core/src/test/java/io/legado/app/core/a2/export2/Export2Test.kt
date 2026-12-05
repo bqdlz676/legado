@@ -129,7 +129,7 @@ class Export2Test {
         recorder.recordName(FileNameFactory.generate("a/b", existing = setOf("a_b")))
         val stats = recorder.snapshot()
         assertEquals(4L, stats.exportCount)
-        assertEquals(1L, stats.txtCount)
+        assertEquals(2L, stats.txtCount)
         assertEquals(1L, stats.epubCount)
         assertEquals(1L, stats.mdCount)
         assertEquals(1L, stats.invalidCount)

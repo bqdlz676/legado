@@ -61,10 +61,11 @@ object Align {
     /** 显示宽度口径：码元长度；接字体宽度表时只改这一处。 */
     private fun displayWidth(text: String): Int = text.length
 
-    /** 按对齐方式补齐到目标宽；居中余数归右侧，保证左右总宽相等。 */
+    /** 按对齐方式补齐到目标宽；居中余数归右侧，保证左右总宽相等；超宽单元格先截断到目标宽。 */
     private fun pad(cell: String, width: Int, mode: AlignMode): String {
-        val remainder = width - displayWidth(cell)
-        if (remainder <= 0) return cell
+        val truncated = if (displayWidth(cell) > width) cell.substring(0, width) else cell
+        val remainder = width - displayWidth(truncated)
+        if (remainder <= 0) return truncated
         val spaces = " ".repeat(remainder)
         return when (mode) {
             AlignMode.LEFT -> cell + spaces

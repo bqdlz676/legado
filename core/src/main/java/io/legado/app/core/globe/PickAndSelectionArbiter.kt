@@ -417,7 +417,7 @@ object PickAndSelectionArbiter {
             .sortedWith(
                 compareBy(
                     { it.value.second },
-                    { -it.value.first.depth },
+                    { it.value.first.depth },
                     { -it.value.first.layer.zOrder },
                     { kindRank(it.value.first.kind) },
                     { it.index },

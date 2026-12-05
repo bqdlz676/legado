@@ -43,7 +43,8 @@ class BalanceTest {
         val report = Balance.balance(listOf(0, 40))
         assertTrue(report.emptyPiece)
         assertEquals(0, report.minChars)
-        assertFalse(report.uneven)
+        // 极差 40 / 最大 40 = 1.0 > 0.5，按 KDoc 口径同时标 uneven。
+        assertTrue(report.uneven)
     }
 
     @Test

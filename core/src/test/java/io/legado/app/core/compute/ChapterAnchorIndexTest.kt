@@ -141,7 +141,7 @@ class ChapterAnchorIndexTest {
             ),
         )
         assertTrue(result is ChapterAnchorResult.InsufficientData)
-        assertTrue((result as ChapterAnchorResult.InsufficientData).reason.contains("锚"))
+        assertTrue((result as ChapterAnchorResult.InsufficientData).reason.contains("序号"))
     }
 
     @Test

@@ -53,9 +53,10 @@ object Shadow {
         val safeDist = if (invalid) MIN_DISTANCE else dist
         val dirX = dx / safeDist
         val dirY = dy / safeDist
-        val length = PROJECTION_SCALE / safeDist
-        val offsetX = dirX * length
-        val offsetY = dirY * length
+        // 光源贴住遮挡物（距离 0）判 invalid：长度取最小距兜底，偏移记 0，不按 0 除折算。
+        val length = if (invalid) MIN_DISTANCE else PROJECTION_SCALE / safeDist
+        val offsetX = if (invalid) 0.0 else dirX * length
+        val offsetY = if (invalid) 0.0 else dirY * length
         val boundW = canvasW.coerceAtLeast(0.0)
         val boundH = canvasH.coerceAtLeast(0.0)
         val rawTipX = occluderX + offsetX

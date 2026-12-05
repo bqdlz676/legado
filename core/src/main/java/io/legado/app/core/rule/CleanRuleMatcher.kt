@@ -234,10 +234,10 @@ object CleanRuleMatcher {
 
         // 校验遍：先把所有规则编译 / 引用 / 残缺校验做完，任一失败即整版拒绝，不在半应用状态上返回。
         val compiled = ArrayList<CompiledRule>(rules.size)
-        for ((index, rule) in rules.withIndex()) {
+        for (rule in rules) {
             when (val type = rule.type) {
                 is RuleType.RegexDelete -> {
-                    val outcome = tryCompile(index, type.pattern)
+                    val outcome = tryCompile(rule.order, type.pattern)
                     val pattern = when (outcome) {
                         is CompileOutcome.Fail -> return outcome.decision
                         is CompileOutcome.Ok -> outcome.pattern
@@ -245,7 +245,7 @@ object CleanRuleMatcher {
                     compiled.add(CompiledRule(rule, CompiledRegex(pattern, replacement = null)))
                 }
                 is RuleType.RegexReplace -> {
-                    val outcome = tryCompile(index, type.pattern)
+                    val outcome = tryCompile(rule.order, type.pattern)
                     val pattern = when (outcome) {
                         is CompileOutcome.Fail -> return outcome.decision
                         is CompileOutcome.Ok -> outcome.pattern
@@ -254,7 +254,7 @@ object CleanRuleMatcher {
                     val badRef = maxBackref(type.replacement)
                     if (badRef != null && badRef > groupCount) {
                         return CleanDecision.ReferenceOutOfRange(
-                            ruleIndex = index,
+                            ruleIndex = rule.order,
                             replacement = type.replacement,
                             groupCount = groupCount,
                             reason = "替换串引用组号 ${badRef} 超过正则捕获组数 $groupCount",
@@ -265,7 +265,7 @@ object CleanRuleMatcher {
                 is RuleType.LiteralReplace -> {
                     if (type.literal.isEmpty()) {
                         return CleanDecision.MalformedRule(
-                            ruleIndex = index,
+                            ruleIndex = rule.order,
                             reason = "字串替换的待匹配字面为空，空字面会造成空匹配死循环",
                         )
                     }
@@ -372,6 +372,25 @@ object CleanRuleMatcher {
         return max
     }
 
+    /**
+     * 归一替换串里的反向引用写法：`${n}` 转成 Java `appendReplacement` 认得的 `$n`。
+     * Java 把 `${...}` 当具名组解析，组号以数字开头会抛 IllegalArgumentException；
+     * 口径同时支持 `$1` 与 `${1}`，落地前先统一到 `$n` 形式。
+     */
+    private fun normalizeReplacementRefs(replacement: String): String {
+        val matcher = REF_PATTERN.matcher(replacement)
+        val out = StringBuilder()
+        var cursor = 0
+        while (matcher.find()) {
+            out.append(replacement, cursor, matcher.start())
+            val group = matcher.group(1) ?: matcher.group(2)
+            out.append("$").append(group)
+            cursor = matcher.end()
+        }
+        out.append(replacement, cursor, replacement.length)
+        return out.toString()
+    }
+
     /** 正则型应用：删除命中片段，或按替换串改写；逐处留痕前 [TRACE_LIMIT] 处，超 [MAX_HITS] 截断。 */
     private fun applyRegex(
         ruleIndex: Int,
@@ -397,7 +416,7 @@ object CleanRuleMatcher {
             if (prepared.replacement == null) {
                 matcher.appendReplacement(buffer, "")
             } else {
-                matcher.appendReplacement(buffer, prepared.replacement)
+                matcher.appendReplacement(buffer, normalizeReplacementRefs(prepared.replacement))
             }
         }
         matcher.appendTail(buffer)

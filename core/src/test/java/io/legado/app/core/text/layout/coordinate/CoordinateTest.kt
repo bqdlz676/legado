@@ -48,11 +48,11 @@ class CoordinateTest {
         // 改坏：越界不钳制直接返边界外值，或钳了不置 clamped → 本用例红。
         val low = Ordinal.fromGlobal(table, -1)
         assertTrue(low.clamped)
-        assertEquals(Ordinal(0, 0, 0), low)
+        assertEquals(Ordinal(0, 0, 0, clamped = true), low)
 
         val high = Ordinal.fromGlobal(table, table.totalChars)
         assertTrue(high.clamped)
-        assertEquals(Ordinal(1, 0, 3), high)
+        assertEquals(Ordinal(1, 0, 3, clamped = true), high)
 
         val far = Ordinal.fromGlobal(table, 100)
         assertTrue(far.clamped)

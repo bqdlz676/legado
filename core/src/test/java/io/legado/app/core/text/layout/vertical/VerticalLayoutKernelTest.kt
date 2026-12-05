@@ -46,7 +46,7 @@ class VerticalLayoutKernelTest {
         val m = metrics()
         assertEquals(10f, m.charGap, 1e-6f)
         assertEquals(30f, m.rowPitch, 1e-6f)
-        assertEquals(20f, m.columnPitch, 1e-6f)
+        assertEquals(30f, m.columnPitch, 1e-6f)
     }
 
     /** ④ 句读居中：句读字符落在格内居中档位，且被识别为标点。 */

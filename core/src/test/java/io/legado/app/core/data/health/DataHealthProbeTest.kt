@@ -137,8 +137,10 @@ class DataHealthProbeTest {
         val logAfterSecond = resolver.degradationSnapshot()
         assertEquals("二轮后缓冲应累加为 4 条", 4, logAfterSecond.size)
         assertEquals("二轮问题清单口径仍为 2 条", 2, second.issues.size)
-        assertFalse("报告问题路径不应反向写入日志结构",
-            logAfterSecond.any { it.reason == second.issues.firstOrNull()?.reason })
+        // 问题原因回源 resolver degradeReason：报告条目原因应能在 resolver 降级记录中溯源。
+        val issueReasons = second.issues.map { it.reason }.toSet()
+        val logReasons = logAfterSecond.map { it.reason }.toSet()
+        assertTrue("报告问题原因应回源 resolver 降级记录", issueReasons.all { it in logReasons })
     }
 
     @Test

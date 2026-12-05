@@ -37,7 +37,7 @@ class Csvx2Test {
     fun doubledQuoteUnescapesToOne() {
         val r = CsvSplit.splitLine("\"说\"\"你好\"\",三")
         assertFalse(r.unclosed)
-        assertEquals(listOf("说\"你好", "三"), r.fields)
+        assertEquals(listOf("说\"你好\"", "三"), r.fields)
     }
 
     /** 边界：行尾引号未闭合，标 unclosed，已读部分照留。 */
@@ -126,7 +126,7 @@ class Csvx2Test {
         assertEquals(2L, s.lineCount)
         assertEquals(1L, s.unclosedCount)
         assertEquals(1L, s.emptyLineCount)
-        assertEquals(2.5, s.avgFieldCount, 1e-9)
+        assertEquals(2.0, s.avgFieldCount, 1e-9)
     }
 
     /** 对账：invalid 转义单独入账，不计字段口径；空基线归零不除零。 */

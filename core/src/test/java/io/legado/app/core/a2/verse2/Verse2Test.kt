@@ -59,7 +59,7 @@ class Verse2Test {
     @Test
     fun textOrderPreserved() {
         val outcomes = ToneTeller.tellText("山水")
-        assertEquals(listOf(ToneKind.ZE, ToneKind.ZE), outcomes.map { it.kind })
+        assertEquals(listOf(ToneKind.PING, ToneKind.ZE), outcomes.map { it.kind })
     }
 
     /** 正常：五言绝句按谱归位，无违律位。 */

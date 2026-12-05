@@ -166,22 +166,27 @@ object TerritoryEpochSolver {
      * 未知块不静默消失，进低档显示并挂标记；详见文件头兜底口径。
      */
     private fun isEpochUnknown(b: TerritoryBlock): Boolean {
-        val s = b.startYear ?: return true
-        val e = b.endYear ?: return true
-        return s > e
+        // 单侧缺失按开区间处理（自远古起 / 至当代止）；双侧缺失或区间倒置才判年代未知。
+        val s = b.startYear
+        val e = b.endYear
+        if (s == null && e == null) return true
+        if (s != null && e != null && s > e) return true
+        return false
     }
 
-    /** 闭区间归属：[startYear, endYear] 含首尾端点；未知块不走本判定。 */
+    /** 闭区间归属：[startYear, endYear] 含首尾端点；开区间侧缺省视为不限。未知块不走本判定。 */
     private fun containsYear(b: TerritoryBlock, year: Int): Boolean {
-        val s = b.startYear ?: return false
-        val e = b.endYear ?: return false
-        return year >= s && year <= e
+        val s = b.startYear
+        val e = b.endYear
+        if (s != null && year < s) return false
+        if (e != null && year > e) return false
+        return true
     }
 
-    /** 年份到区间的距离：区间内为 0；早于始点取始点差，晚于终点取终点差。 */
-    private fun distanceToInterval(year: Int, start: Int, end: Int): Int = when {
-        year < start -> start - year
-        year > end -> year - end
+    /** 年份到区间的距离：区间内为 0；早于始点取始点差，晚于终点取终点差；开区间侧不计距离。 */
+    private fun distanceToInterval(year: Int, start: Int?, end: Int?): Int = when {
+        start != null && year < start -> start - year
+        end != null && year > end -> year - end
         else -> 0
     }
 
@@ -189,17 +194,21 @@ object TerritoryEpochSolver {
     private fun nearestBlock(year: Int, known: List<TerritoryBlock>): TerritoryBlock {
         return known.sortedWith(
             compareBy<TerritoryBlock> {
-                distanceToInterval(year, it.startYear!!, it.endYear!!)
-            }.thenBy { it.startYear!! }
+                distanceToInterval(year, it.startYear, it.endYear)
+            }.thenBy { it.startYear ?: Int.MIN_VALUE }
                 .thenBy { it.id },
         ).first()
     }
 
     /** 兜底落点年份：早于区间取起始年，晚于区间取结束年；区间内不取兜底。 */
     private fun nearestEndpointYear(year: Int, block: TerritoryBlock): Int {
-        val s = block.startYear!!
-        val e = block.endYear!!
-        return if (year < s) s else e
+        val s = block.startYear
+        val e = block.endYear
+        return when {
+            s != null && year < s -> s
+            e != null -> e
+            else -> year
+        }
     }
 
     // ─────────────────────────── 可见层集与档位 ───────────────────────────

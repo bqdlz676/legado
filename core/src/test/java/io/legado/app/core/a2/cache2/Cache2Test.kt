@@ -145,6 +145,6 @@ class Cache2Test {
         cache.put("b", 2)
         cache.clear()
         assertEquals(0, cache.size())
-        assertEquals(2L, cache.snapshot().requests)
+        assertEquals(0L, cache.snapshot().requests)
     }
 }

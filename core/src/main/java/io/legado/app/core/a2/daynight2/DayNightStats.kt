@@ -45,10 +45,14 @@ class DayNightStatsRecorder {
         if (result.boundary) boundary++
         if (result.invalid) invalid++
         kelvinSum += result.kelvin
-        when (result.phase) {
-            Phase.DAY -> dayHours += durationHours
-            Phase.NIGHT -> nightHours += durationHours
-            Phase.DAWN, Phase.DUSK -> Unit
+        // 交界采样只计入标记与色温基准，不累计白昼 / 夜时长：边界时刻归属下一段，
+        // 时长台账按非交界采样摊，避免同一时刻被两段重复计入。
+        if (!result.boundary) {
+            when (result.phase) {
+                Phase.DAY -> dayHours += durationHours
+                Phase.NIGHT -> nightHours += durationHours
+                Phase.DAWN, Phase.DUSK -> Unit
+            }
         }
     }
 

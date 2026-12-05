@@ -164,11 +164,18 @@ object TocDriftRepairer {
         val n = titles.size
         val m = lines.size
         val taken = mutableSetOf<Int>()
+        // 已命中过同名章名的条目：同名重复的后续条目不再强配到无关正文段，
+        // 留给映射层并入首条同名目标段（多对一）。
+        val matchedTitles = mutableSetOf<String>()
         val best = Array(n) { Match(-1, 0.0, 0.0) }
         for (i in titles.indices) {
             if (i < m && titles[i] == lines[i]) {
                 best[i] = Match(i, 1.0, 1.0)
                 taken += i
+                if (titles[i].isNotEmpty()) matchedTitles += titles[i]
+                continue
+            }
+            if (titles[i].isNotEmpty() && titles[i] in matchedTitles) {
                 continue
             }
             var bestJ = -1
@@ -181,7 +188,11 @@ object TocDriftRepairer {
                 val score = titleScore * 0.7 + positionScore * 0.3
                 if (score > bestScore) { bestScore = score; bestJ = j; bestTitle = titleScore }
             }
-            if (bestJ >= 0) { best[i] = Match(bestJ, bestScore, bestTitle); taken += bestJ }
+            if (bestJ >= 0) {
+                best[i] = Match(bestJ, bestScore, bestTitle)
+                taken += bestJ
+                if (titles[i].isNotEmpty()) matchedTitles += titles[i]
+            }
         }
         return best.toList()
     }

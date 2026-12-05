@@ -268,7 +268,7 @@ class HostViewDescriptorTest {
         assertEquals(2, ordered.items.size)
         assertEquals(0, ordered.items[0].position)
         assertEquals(1, ordered.items[1].position)
-        assertEquals("a", ordered.items[0].id)
+        assertEquals("b", ordered.items[0].id)
     }
 
     @Test

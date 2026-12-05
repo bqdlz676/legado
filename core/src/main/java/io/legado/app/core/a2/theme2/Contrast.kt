@@ -22,7 +22,7 @@ object Contrast {
     fun relativeLuminance(argb: Int): Double {
         val r = linearize((argb ushr 16) and 0xFF)
         val g = linearize((argb ushr 8) and 0xFF)
-        val b = argb and 0xFF
+        val b = linearize(argb and 0xFF)
         return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
 

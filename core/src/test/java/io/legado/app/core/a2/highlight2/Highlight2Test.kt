@@ -100,7 +100,8 @@ class Highlight2Test {
         val hits = Highlighter.scan("三国演义", terms)
         assertEquals(1, hits.size)
         assertEquals("三国演义", hits.first().word)
-        assertEquals(5, hits.first().length)
+        // 词面四字，长度 = end - start = 词面码点数 4。
+        assertEquals(4, hits.first().length)
     }
 
     /** 平局：等长重叠保留先入者，并把保留方标 tie。 */

@@ -80,7 +80,7 @@ class DualColumnSyncTest {
         )
         assertEquals(first.columns[1].endOffset, first.cursor)
         assertEquals(first.cursor, second.columns[0].startOffset)
-        assertEquals(second.columns[0].startOffset, second.columns[1].startOffset)
+        assertEquals(second.columns[0].endOffset, second.columns[1].startOffset)
     }
 
     @Test

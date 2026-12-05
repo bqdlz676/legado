@@ -66,18 +66,18 @@ object StrokeSorter {
         )
     }
 
-    /** 三级比较器；null 部首恒排非 null 之后。 */
+    /** 三级比较器；null 部首恒排非 null 之后；笔画与部首两级键相等时返回 0，交稳定排序保留原序。 */
     private val comparator: Comparator<StrokeEntry> = Comparator { a, b ->
         val byStroke = a.strokes.compareTo(b.strokes)
         if (byStroke != 0) return@Comparator byStroke
         val ra = a.radical
         val rb = b.radical
-        if (ra == null && rb == null) return@Comparator a.char.compareTo(b.char)
+        if (ra == null && rb == null) return@Comparator 0
         if (ra == null) return@Comparator 1
         if (rb == null) return@Comparator -1
         val byRadical = radicalRank(ra).compareTo(radicalRank(rb))
         if (byRadical != 0) return@Comparator byRadical
-        a.char.compareTo(b.char)
+        0
     }
 
     /** 未登记的部首名次压到末位，不挤掉已登记部首。 */

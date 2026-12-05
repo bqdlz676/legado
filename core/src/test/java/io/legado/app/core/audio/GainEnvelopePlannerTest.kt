@@ -232,7 +232,9 @@ class GainEnvelopePlannerTest {
         // 红点：后台后开始事件把轨道拉回原值。
         val verdict = plan(listOf(ev(Type.GO_BACKGROUND, 0L), ev(Type.SPEECH_START, 100L)))
         val normal = verdict as EnvelopeVerdict.Normal
-        assertTrue(curveOf(normal, Track.SPEECH).isEmpty())
+        // 后台静音已给各轨（含未在播的 SPEECH）落一条地板静音帧；静音态下开始事件被忽略，
+        // 未拉起任何淡入斜坡，曲线上不出现高于地板的增益。
+        assertTrue(curveOf(normal, Track.SPEECH).all { it.gainDb == GainEnvelopePlanner.GAIN_FLOOR_DB })
         assertTrue(normal.ignored.any { it.type == Type.SPEECH_START })
     }
 

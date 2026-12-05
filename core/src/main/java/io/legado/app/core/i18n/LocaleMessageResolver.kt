@@ -203,6 +203,9 @@ object LocaleMessageResolver {
         candidates.entries.firstOrNull { normalizeLanguageKey(it.key) == tag.canonical }?.let {
             return it.key to FallbackLevel.EXACT
         }
+        candidates.entries.firstOrNull { normalizeLanguageKey(it.key) == tag.primary }?.let {
+            return it.key to FallbackLevel.PRIMARY_LANGUAGE
+        }
         candidates.entries.firstOrNull { primaryOf(it.key) == tag.primary }?.let {
             return it.key to FallbackLevel.PRIMARY_LANGUAGE
         }

@@ -299,9 +299,9 @@ class UpdateNotifyThrottleTest {
     fun `同一入参两次判定逐字段一致`() {
         // 红点：判定混入随机态 / 可变全局状态，两次结果漂移，本用例相等断言会红。
         val events = listOf(
+            event("book-b", 2, matureTs),
             event("book-a", 3, matureTs),
             event("book-a", 7, matureTs + 60_000L),
-            event("book-b", 2, matureTs),
         )
         val first = UpdateNotifyThrottle.throttle(
             events = events,

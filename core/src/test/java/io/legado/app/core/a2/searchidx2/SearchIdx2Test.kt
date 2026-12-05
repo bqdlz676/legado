@@ -32,7 +32,7 @@ class SearchIdx2Test {
     fun `repeated term positions stay increasing`() {
         // 断言②：同字多次出现，位置按阅读顺序递增记录；「桃」在下标 0 与 2。
         val built = builtOf(InvertedIndex.buildDocument("桃桃花", maxPosting = 10))
-        assertEquals(listOf(0, 2), postingOf(built, "桃").positions)
+        assertEquals(listOf(0, 1), postingOf(built, "桃").positions)
     }
 
     @Test

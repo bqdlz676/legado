@@ -47,7 +47,7 @@ class TimelineWindowTest {
     fun `跨世纪区间 一八零零至一九零零 闭区间命中`() {
         // 红点：区间检索退化成全表扫，或端点 1900 / 1800 被排除，断言红。
         val inRange = window().between(1800, 1900)
-        assertEquals("区间内三条", 3, inRange.size)
+        assertEquals("区间内四条", 4, inRange.size)
         assertEquals(listOf(1818, 1821, 1848, 1852).filter { it in 1800..1900 }, inRange.map { it.year })
         assertTrue("1921 不在区间", inRange.none { it.year == 1921 })
     }

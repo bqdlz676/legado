@@ -86,6 +86,9 @@ object NodeLinker {
             if (reachesSelf(id, byId)) {
                 cyclicIds.add(id)
                 parentOf[id] = null
+            } else if (rec.parentId != null && !byId.containsKey(rec.parentId)) {
+                // 悬空父标识：记录不存在，按根处理，不误判成环。
+                parentOf[id] = null
             } else {
                 parentOf[id] = rec.parentId
             }

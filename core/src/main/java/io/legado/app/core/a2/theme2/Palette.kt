@@ -50,6 +50,11 @@ class Palette(input: Map<PaletteSlot, Int> = emptyMap()) {
         var assumed = 0
         for (slot in PaletteSlot.entries) {
             if (builder.containsKey(slot)) continue
+            val raw = validInputs[slot]
+            if (raw != null) {
+                builder[slot] = SlotColor(raw, assumed = false, invalid = false)
+                continue
+            }
             val donor = donorFor(slot, validInputs.keys)
             val derived = if (donor == null) {
                 defaultColor(slot)

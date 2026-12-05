@@ -245,7 +245,8 @@ object ReadingProgressArbiter {
         val terminal = current == lastIndex &&
             (position.atChapterEnd || position.offset >= currentUnit)
 
-        val chapterFraction = fractionOf(currentUnit, position.offset)
+        // 显式章末标记视同整章读完，章内占比取满。
+        val chapterFraction = if (position.atChapterEnd) 1.0 else fractionOf(currentUnit, position.offset)
         val readUnits = readUnits(chapters, current, chapterFraction, caliber)
         val totalUnits = chapters.sumOf { unitOf(it, caliber) }
         val remainingUnits = (totalUnits - readUnits).coerceAtLeast(0)
@@ -260,7 +261,8 @@ object ReadingProgressArbiter {
         return ArbiterOutcome.Ready(
             caliber = caliber,
             bookPercent = roundPercent(bookRaw, terminal),
-            chapterPercent = roundPercent(chapterRaw, terminal || currentUnit <= 0),
+            // 章内满格不受全书非收尾 99.99 上界约束；该上界只压全书进度。
+            chapterPercent = roundPercent(chapterRaw, true),
             volumePercent = roundPercent(volumeRaw, terminal),
             readUnits = readUnits,
             totalUnits = totalUnits,

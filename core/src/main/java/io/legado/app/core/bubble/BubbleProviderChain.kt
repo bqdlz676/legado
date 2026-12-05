@@ -200,9 +200,9 @@ object BubbleProviderChain {
     /** 同桶落选归因：先看长度，再看置信，再看下划线锁定，最后稳定决胜。 */
     private fun siblingDropReason(winner: ProviderHit, sibling: ProviderHit): RejectReason =
         when {
+            !sibling.underlined && winner.underlined -> RejectReason.UNDERLINED_LOCK
             sibling.length < winner.length -> RejectReason.SHORTER_SIBLING
             sibling.confidence.rank > winner.confidence.rank -> RejectReason.LOWER_CONFIDENCE_SIBLING
-            !sibling.underlined && winner.underlined -> RejectReason.UNDERLINED_LOCK
             else -> RejectReason.STABLE_TIEBREAK
         }
 

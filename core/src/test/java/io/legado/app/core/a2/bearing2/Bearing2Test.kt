@@ -79,7 +79,8 @@ class Bearing2Test {
     fun shortestArcGoesClockwiseAcrossZero() {
         val arc = RhumbConverter.shortestArc(350.0, 10.0)
         assertEquals(20.0, arc.arc, 1e-9)
-        assertFalse(arc.wrapped)
+        // 原始差值 -340 超出 [-180,180)，按最短弧归一，标 wrapped（与 10→350 对称）。
+        assertTrue(arc.wrapped)
     }
 
     /** 正常：四正位箭头分量——北向上、东向右、南向下、西向左。 */

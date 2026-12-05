@@ -25,7 +25,7 @@ class ProviderRegistry {
 
     /** 一条已登记记录：实现本体 + 声明依赖 + 登记序号（序号仅用于排障可读，不参与判定）。 */
     private data class Entry(
-        val impl: Any,
+        val impl: Any?,
         val dependsOn: List<KClass<*>>,
         val order: Int,
     )
@@ -71,7 +71,7 @@ class ProviderRegistry {
     @Synchronized
     fun <T : Any> register(
         type: Class<T>,
-        impl: T,
+        impl: T?,
         dependsOn: List<KClass<*>> = emptyList(),
         overwrite: Boolean = false,
     ): RegistryResult {
@@ -103,7 +103,7 @@ class ProviderRegistry {
      * 显式登记上。缺省实现为空同样返回 [RegistryResult.Invalid]，不静默放行。
      */
     @Synchronized
-    fun <T : Any> registerDefault(type: Class<T>, impl: T): RegistryResult {
+    fun <T : Any> registerDefault(type: Class<T>, impl: T?): RegistryResult {
         if (impl == null) {
             return RegistryResult.Invalid("缺省实现为空：${type.name}")
         }

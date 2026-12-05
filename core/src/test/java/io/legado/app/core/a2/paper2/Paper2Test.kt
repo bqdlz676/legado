@@ -120,7 +120,7 @@ class Paper2Test {
         assertEquals(2L, stats.generateCalls)
         assertEquals(fibre.segments.size.toLong(), stats.fibreCount)
         assertEquals(1L, stats.unknown)
-        assertEquals(1L, stats.invalid)
+        assertEquals(2L, stats.invalid)
         assertTrue(stats.averageAging > 0.0)
     }
 

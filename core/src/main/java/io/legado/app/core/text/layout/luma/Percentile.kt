@@ -52,8 +52,7 @@ object Percentile {
         while (left >= 0 && counts[left] == 0) left--
         var right = k + 1
         while (right <= counts.lastIndex && counts[right] == 0) right++
-        val skipped = (k - left - 1).coerceAtLeast(0) + (right - k - 1).coerceAtLeast(0)
-        val sparse = skipped > maxEmptyGap
+        val sparse = maxEmptyGapRun(counts) > maxEmptyGap
 
         val level = when {
             left >= 0 && right <= counts.lastIndex -> {
@@ -68,6 +67,23 @@ object Percentile {
             else -> null
         }
         return PercentileResult(level = level, empty = false, clamped = clamped, sparse = sparse)
+    }
+
+    /** 分布内相邻非空桶之间的最大连续空桶数；首尾之后的空桶不计入断裂跨度。 */
+    private fun maxEmptyGapRun(counts: IntArray): Int {
+        var maxRun = 0
+        var run = 0
+        var seenNonEmpty = false
+        for (c in counts) {
+            if (c == 0) {
+                if (seenNonEmpty) run++
+            } else {
+                maxRun = maxOf(maxRun, run)
+                run = 0
+                seenNonEmpty = true
+            }
+        }
+        return maxRun
     }
 
     /** 桶中心映射到 0..255 亮度；桶宽按 256 等分，中心留出半桶余量。 */

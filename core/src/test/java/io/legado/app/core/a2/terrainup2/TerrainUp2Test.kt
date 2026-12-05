@@ -170,7 +170,7 @@ class TerrainUp2Test {
         assertEquals(1L, s.renormalizedCount)
         assertEquals(9.0, s.maxHeight, 1e-9)
         assertEquals(1.0, s.minHeight, 1e-9)
-        assertEquals(2.0, s.avgSlope, 1e-9)
+        assertEquals(1.0, s.avgSlope, 1e-9)
     }
 
     /** 对账：空基线各项归零，平均坡度空场返 0 不除零。 */

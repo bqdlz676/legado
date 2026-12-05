@@ -84,8 +84,9 @@ class CalendarTables(
     /** 年份 → 年柱索引；公元前年份按负整数键存。 */
     private val yearsByYear: Map<Int, GanzhiYear> = years.associateBy { it.year }
 
-    /** 干支 → 术数条目索引；同键首条命中。 */
-    private val shushuByKey: Map<String, ShushuEntry> = shushu.associateBy { it.key }
+    /** 干支 → 术数条目索引；同键首条命中（重复键保留先出现者）。 */
+    private val shushuByKey: Map<String, ShushuEntry> =
+        shushu.groupingBy { it.key }.reduce { _, acc, _ -> acc }
 
     /** 年份 → 节气分组；查询时按交节时刻排序输出。 */
     private val termsByYear: Map<Int, List<SolarTerm>> = terms.groupBy { it.year }

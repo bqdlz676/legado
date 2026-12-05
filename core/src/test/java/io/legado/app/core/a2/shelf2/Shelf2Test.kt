@@ -45,7 +45,8 @@ class Shelf2Test {
             entry("c", "诗经", "作者"),
         )
         val result = BookOrder.sort(books, SortMode.TITLE)
-        assertEquals(listOf("a", "c", "b"), result.ordered.map { it.id })
+        // core 无 locale / 拼音序，书名按 Unicode 码点升序：周(5468) < 楚(695A) < 诗(8BD7)。
+        assertEquals(listOf("b", "a", "c"), result.ordered.map { it.id })
     }
 
     /** 正常：作者模式按作者升序，同作者再按书名。 */

@@ -228,7 +228,7 @@ interface AnomalyLexiconContract {
             ),
             LexiconEntry(
                 type = AnomalyType.COMET_BEIDOU,
-                headwords = listOf("彗孛入北斗", "彗星入北斗", "孛入北斗", "彗孛", "彗星", "孛星"),
+                headwords = listOf("彗孛入北斗", "彗星入北斗", "孛入北斗", "星孛", "彗孛", "彗星", "孛星"),
                 bodies = listOf(BODY_COMET, BODY_BEIDOU),
                 tier = ShowTier.HEAVY,
                 anchor = SourceAnchor(
@@ -390,7 +390,7 @@ interface AnomalyLexiconContract {
             val unknownBodies = entry.bodies.filter { it == BODY_UNKNOWN }
 
             val confidence = when {
-                missingFields.isNotEmpty() -> Confidence.UNJUDGEABLE
+                unknownBodies.isNotEmpty() -> Confidence.UNJUDGEABLE
                 !entry.anchor.sourceResolved -> Confidence.NEAR_INFER
                 else -> Confidence.DIRECT_TEXT
             }

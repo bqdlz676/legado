@@ -159,7 +159,8 @@ class Glow2Test {
         assertEquals(1L, stats.invalid)
         assertEquals(1L, stats.overflow)
         assertEquals(1L, stats.merged)
-        assertEquals(14L, stats.lightCount)
+        // 两次叠加分别 4 条与 2 条，累计 6 条光源。
+        assertEquals(6L, stats.lightCount)
         assertEquals(10.0, stats.averageRadius, 1e-9)
         assertTrue(stats.peakBrightness > 0.0)
     }

@@ -88,9 +88,9 @@ class AtlasViewTest {
         assertFalse(result.invalid)
         assertFalse(result.centered)
         assertTrue(result.clamped)
-        // 内容宽 600 − 视口 300 = 300；内容高 500 − 视口 400 = 100。
+        // panY -20 落在夹区间 [0, 100] 下界之外，夹到 0；panX 800 夹到上界 300。
         assertEquals(300.0, result.view.panX, 1e-9)
-        assertEquals(100.0, result.view.panY, 1e-9)
+        assertEquals(0.0, result.view.panY, 1e-9)
     }
 
     // —— ⑥ 尺寸 ≤0 判 invalid 返原 view ——
@@ -271,9 +271,9 @@ class AtlasViewTest {
         assertEquals(0, snap.fitFree)
         assertEquals(1, snap.fitBoth)
         assertEquals(0, snap.fitHeight)
-        // free 视口：pan 非有限 clamped + scale 非法 assumed + invalid。
+        // free 视口非法 + 低置信缩放因子非法，两处 invalid 留痕。
         assertEquals(1, snap.assumed)
-        assertEquals(1, snap.invalid)
+        assertEquals(2, snap.invalid)
         assertEquals(1, snap.centered)
         assertEquals(1, snap.tooZoomed)
         assertEquals(1, snap.zoomedBackCount)

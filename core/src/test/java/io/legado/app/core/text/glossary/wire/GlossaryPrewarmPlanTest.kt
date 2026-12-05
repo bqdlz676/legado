@@ -33,7 +33,8 @@ class GlossaryPrewarmPlanTest {
         assertTrue(plan.kinds.isEmpty())
         assertNotNull(plan.degradeReason)
         assertTrue(plan.degradeReason!!.contains("budget_exceeded"))
-        assertTrue(plan.degradeReason!!.contains("1000"))
+        // 预估总量为三类合计 3000 条，预算 10 条。
+        assertTrue(plan.degradeReason!!.contains("3000"))
         assertTrue(plan.degradeReason!!.contains("10"))
     }
 

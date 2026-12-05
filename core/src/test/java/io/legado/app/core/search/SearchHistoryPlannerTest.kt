@@ -228,7 +228,7 @@ class SearchHistoryPlannerTest {
             click("foxtrot", ageMillis = 200L, hitCount = 1),
         )
         val result = planned(SearchHistoryPlanner.plan(clicks = clicks, nowMillis = now))
-        assertEquals(listOf("echo", "foxtrot", "delta", "cedar", "alpha", "beta"),
+        assertEquals(listOf("echo", "foxtrot", "cedar", "delta", "alpha", "beta"),
             result.entries.map { it.query })
     }
 

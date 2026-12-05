@@ -39,7 +39,10 @@ object RollStatsBuilder {
      * 可见比例按单卷 可见长 /（可见长 + 已卷长）折算；全长为 0 的卷记 0，不做除零。
      */
     fun build(rolls: List<RollResult>, axes: List<AxisResult>): RollStats {
-        val ratios = rolls.map { it.visibleLength / (it.visibleLength + it.rolledLength) }
+        val ratios = rolls.map {
+            val denom = it.visibleLength + it.rolledLength
+            if (denom <= 0) 0.0 else it.visibleLength.toDouble() / denom
+        }
         val averageVisibleRatio = if (ratios.isEmpty()) 0.0 else ratios.average()
         return RollStats(
             rollCount = rolls.size,

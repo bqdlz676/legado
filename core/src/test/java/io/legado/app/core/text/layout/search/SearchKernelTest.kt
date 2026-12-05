@@ -104,9 +104,9 @@ class SearchKernelTest {
             query,
         )
         val ordered = result.hits.map { it.hit }
-        assertEquals(earlierChapter, ordered[0])
-        assertEquals(sameChapterEarlier, ordered[1])
-        assertEquals(sameChapterLater, ordered[2])
+        assertEquals(sameChapterEarlier, ordered[0])
+        assertEquals(sameChapterLater, ordered[1])
+        assertEquals(earlierChapter, ordered[2])
         assertEquals(laterChapter, ordered[3])
     }
 

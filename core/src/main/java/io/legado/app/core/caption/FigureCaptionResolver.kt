@@ -347,7 +347,7 @@ object FigureCaptionResolver {
         val sameChapterImages = imageIndices.filter { sameChapter(blocks[it].chapterId, effectiveChapter) }
 
         if (candidates.isEmpty()) {
-            val reason = if (sameChapterImages.isEmpty()) OrphanReason.CROSS_CHAPTER else OrphanReason.NO_IMAGE_IN_WINDOW
+            val reason = if (sameChapterImages.isEmpty()) OrphanReason.NO_IMAGE_IN_WINDOW else OrphanReason.CROSS_CHAPTER
             orphans += OrphanCaption(
                 blockIndex = index,
                 sequenceNo = block.sequenceNo,

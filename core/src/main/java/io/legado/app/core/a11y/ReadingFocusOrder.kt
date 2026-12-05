@@ -129,8 +129,10 @@ object ReadingFocusOrder {
         val mainFlow = mutableListOf<FocusItem>()
         val groups = mutableListOf<FocusGroup>()
         for (anchor in anchors) {
-            mainFlow += toItem(anchor, groupId = anchor.el.id, mergedIds = emptyList())
             val groupNotes = notesByAnchor[anchor.el.id].orEmpty().sortedWith(comparator)
+            // 锚点无同组注时归组为空，groupId 记 null；有注才挂锚点 id。
+            val anchorGroupId = if (groupNotes.isNotEmpty()) anchor.el.id else null
+            mainFlow += toItem(anchor, groupId = anchorGroupId, mergedIds = emptyList())
             groupNotes.forEach { mainFlow += toItem(it, groupId = anchor.el.id, mergedIds = emptyList()) }
             if (groupNotes.isNotEmpty()) {
                 groups += FocusGroup(

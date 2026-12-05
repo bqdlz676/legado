@@ -277,6 +277,7 @@ object AnomalySourceIndex {
         val entries = REGISTRY.filter {
             it.bookName == book && (section == null || it.sectionName == section)
         }.sortedWith(ENTRY_COMPARATOR)
+        if (entries.isEmpty()) return SourceQuery.UnknownBook(book)
         return SourceQuery.ByBook(book, section, entries, entries.size)
     }
 

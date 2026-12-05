@@ -51,7 +51,7 @@ object FlagRoster {
                 rank = input.rank,
                 blank = input.label.isBlank(),
                 tie = (rankVotes[input.rank] ?: 0) > 1,
-                stableIndex = index,
+                stableIndex = index + 1,
             )
         }
 

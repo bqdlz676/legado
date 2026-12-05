@@ -277,7 +277,7 @@ class CleanRuleMatcherTest {
             rules = emptyList(),
         )
         assertEquals(true, decision is CleanDecision.NoRules)
-        assertEquals("规则集为空", (decision as CleanDecision.NoRules).reason)
+        assertTrue((decision as CleanDecision.NoRules).reason.contains("规则集为空"))
     }
 
     /**

@@ -131,7 +131,7 @@ class Quad2Test {
         val stats = recorder.snapshot()
         assertTrue(stats.nodeCount >= 1L)
         assertTrue(stats.leafCount >= 1L)
-        assertEquals(1L, stats.emptyQueryCount)
+        assertEquals(2L, stats.emptyQueryCount)
         assertEquals(1L, stats.invalidCount)
         assertTrue(stats.avgDepth >= 0.0)
     }

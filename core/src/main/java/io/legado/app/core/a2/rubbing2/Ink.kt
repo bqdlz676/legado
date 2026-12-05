@@ -49,7 +49,8 @@ object Ink {
         val safeImpressions = if (invalid) 0 else impressions
         val step = if (type == InkType.WET) WET_STEP else DRY_STEP
         val raw = 1.0 - step * safeImpressions
-        val overInked = !invalid && raw < MIN_LIGHTNESS
+        // 比较带 1e-12 浮点容差：恰为最小明度的边界值不被浮点误差误判为跌破。
+        val overInked = !invalid && raw < MIN_LIGHTNESS - 1e-12
         val lightness = raw.coerceIn(MIN_LIGHTNESS, 1.0)
         return InkResult(
             type = type,

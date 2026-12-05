@@ -81,7 +81,8 @@ class BookCatalogKernelTest {
         val meta = buildCatalog().byId("甲.txt")!!
         assertEquals(listOf("底本甲", "底本甲·异文本"), meta.editions)
         assertEquals("底本甲", meta.edition)
-        assertEquals("清佚名", meta.author)
+        // KDoc：author 为去掉朝代前缀后的余部，朝代 清 单列在 dynasty 字段。
+        assertEquals("佚名", meta.author)
     }
 
     /** ③ 多语种合并：同 file 两行语种进列表，首现语种落单数字段。 */

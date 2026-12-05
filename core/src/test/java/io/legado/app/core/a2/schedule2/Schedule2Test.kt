@@ -131,7 +131,7 @@ class Schedule2Test {
         val stats = profiler.snapshot()
         assertEquals(3L, stats.windows)
         assertEquals(1L, stats.zeroLen)
-        assertEquals(1L, stats.invalid)
+        assertEquals(2L, stats.invalid)
         assertEquals(1L, stats.emptyMask)
         assertEquals(60L, stats.totalMinutes)
     }

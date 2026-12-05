@@ -227,7 +227,7 @@ object CrossVersionLocator {
         val titlePasses = bestTitleIndex >= 0 && bestTitleScore >= confidenceThreshold
 
         when {
-            fpPasses && (!titlePasses || bestFpScore >= bestTitleScore) -> {
+            fpPasses -> {
                 val chapter = newChapters[bestFpIndex]
                 val newOffset = proportionalOffset(oldPosition.offset, oldLen, chapter.text.length)
                 return VersionOutcome.Approximate(

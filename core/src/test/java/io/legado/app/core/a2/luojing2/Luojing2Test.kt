@@ -84,7 +84,8 @@ class Luojing2Test {
         val hit = SectorDivider.divide(90.0, 8)
         assertEquals(2, hit.sector)
         assertEquals(8, hit.sectorCount)
-        assertFalse(hit.edge)
+        // 90° = 2×45°，正落扇区交界线，按口径标 edge。
+        assertTrue(hit.edge)
         assertFalse(hit.invalid)
     }
 
@@ -124,7 +125,8 @@ class Luojing2Test {
         assertEquals(3, stats.locateCount)
         assertEquals(0, stats.boundaryCount)
         assertEquals(0, stats.invalidCount)
-        assertEquals(2, stats.edgeCount) // 0° 与 90° 均落 8 扇区交界
+        // 三条记录：0° 落交界、两次 90° 各落交界，edge 共 3 次。
+        assertEquals(3, stats.edgeCount)
         assertEquals(2, stats.mainSector)
     }
 

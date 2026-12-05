@@ -154,6 +154,7 @@ object ComponentFeedbackChain {
     ): FeedbackChainResult {
         val suppressed = GestureVerdict.entries
             .filter { it.priorityRank > winner.priorityRank }
+            .sortedBy { it.priorityRank }
             .map {
                 SuppressedGesture(
                     verdict = it,

@@ -127,9 +127,9 @@ class Replace2Test {
         recorder.record(Replacer.apply("整段", listOf(ReplaceRule(".*", "", RuleScope.ALL))))
         recorder.record(Replacer.apply("abc", listOf(ReplaceRule("(", "", RuleScope.ALL))))
         val stats = recorder.snapshot()
-        // 规则数：1 有效 + 1 emptied 链内有效 + 1 非法 = 3；命中 1+1=2；emptied 1；invalid 1。
+        // 规则数：1 有效 + 1 emptied 链内有效 + 1 非法 = 3；命中 1+2（.* 计入末尾空匹配）= 3；emptied 1；invalid 1。
         assertEquals(3L, stats.ruleCount)
-        assertEquals(2L, stats.hitCount)
+        assertEquals(3L, stats.hitCount)
         assertEquals(1L, stats.emptiedCount)
         assertEquals(1L, stats.invalidCount)
     }

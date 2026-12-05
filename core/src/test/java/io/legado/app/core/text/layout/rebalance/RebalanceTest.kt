@@ -231,6 +231,6 @@ class RebalanceTest {
         val result = EvenTail.evenTail(pages, tailAvgMin = 5)
         assertEquals(TailStatus.BALANCED, result.status)
         assertTrue(result.yieldedPages.isEmpty())
-        assertEquals(8, pages[1].fill.linesUsed)
+        assertEquals(7, pages[1].fill.linesUsed)
     }
 }

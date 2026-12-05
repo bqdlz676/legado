@@ -36,7 +36,7 @@ class TextUtil2Test {
     /** 边界：连续同标点折叠为一个；不同标点不合并。 */
     @Test
     fun repeatedPunctuationFolded() {
-        assertEquals("哇！", Normalize.apply("哇！！！").text)
+        assertEquals("哇!", Normalize.apply("哇！！！").text)
         assertEquals("?", Normalize.apply("???").text)
         assertEquals("a,b", Normalize.apply("a，，b").text)
     }

@@ -211,11 +211,11 @@ object RelationGraphProjection {
             raw.add(members)
         }
         return raw.mapIndexed { cid, members ->
-            val representative = members.maxWith(
+            val representative = members.sortedWith(
                 compareByDescending<Int> { degreeWeight[it] }
                     .thenBy { it }
                     .thenBy { indices[it] },
-            )
+            ).first()
             val cx = members.map { xs[it] }.average()
             val cy = members.map { ys[it] }.average()
             ScreenCluster(

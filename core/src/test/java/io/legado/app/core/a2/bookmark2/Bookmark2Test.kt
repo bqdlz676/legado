@@ -39,7 +39,8 @@ class Bookmark2Test {
         val mark = result[0]
         assertTrue(mark.ambiguous)
         assertFalse(mark.lost)
-        assertEquals(12, mark.newOffset)
+        // 两处命中分别在 0 与 11；旧偏移 10 距 11 最近。
+        assertEquals(11, mark.newOffset)
     }
 
     /** 非法输入：上下文零命中，标 lost，保留旧偏移。 */

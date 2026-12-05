@@ -84,6 +84,7 @@ object MarkAvoid {
 
         val cellByOrdinal = frames.flatMap { it.cells }.associateBy { it.ordinal }
         val occupied = mutableSetOf<Int>()
+        val relieved = mutableSetOf<Pair<Int, Int>>()
         val records = mutableListOf<AvoidCell>()
 
         // 先按字位序分组争用；同一位上多条标记才进优先级裁决。
@@ -94,9 +95,9 @@ object MarkAvoid {
         for (ordinal in byOrdinal.toSortedMap().keys) {
             val contenders = byOrdinal.getValue(ordinal)
             val cell = cellByOrdinal[ordinal]
-            val usable = contenders.filter { it ->
-                val c = cellByOrdinal[it.second]
-                c != null && !c.isPunct
+            val usable = contenders.filter { (seg, o) ->
+                val c = cellByOrdinal[o]
+                c != null && !c.isPunct && seg.spanId to o !in relieved
             }
 
             // 标点 / 缺字位：逐条跳过，不参与争用；线长不计这些位。
@@ -143,6 +144,7 @@ object MarkAvoid {
                             overlapped = false, relief = true, delayedTo = null,
                         )
                         occupied += relief
+                        relieved += seg.spanId to relief
                     }
                 }
             }

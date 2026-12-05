@@ -79,9 +79,13 @@ object OutlineBuild {
                 continue
             }
             if (reachesSelf(registry, entry.nodeId, pid)) {
-                // 沿父链上溯回到自身即成环；断开这条边，本节点提升为根。
+                // 沿父链上溯回到自身即成环；断开这条边，成环双方都标 CYCLE_BROKEN 并提升为根。
                 node.flags.add(OutlineFlag.CYCLE_BROKEN)
                 node.parentId = null
+                registry[pid]?.let { parentNode ->
+                    parentNode.flags.add(OutlineFlag.CYCLE_BROKEN)
+                    parentNode.parentId = null
+                }
                 continue
             }
             node.parentId = pid

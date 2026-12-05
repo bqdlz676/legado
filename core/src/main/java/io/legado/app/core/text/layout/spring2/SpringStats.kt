@@ -46,10 +46,13 @@ class SpringStats {
 
     /** 记一条样本：分类型计数 + 标记留痕 + 累计稳定时长。 */
     fun record(spring: Spring, settle: SettleResult, sample: SampleResult) {
-        when (spring.regime) {
-            SpringRegime.UNDERDAMPED -> under += 1
-            SpringRegime.CRITICAL -> critical += 1
-            SpringRegime.OVERDAMPED -> over += 1
+        // 参数非法（已回落默认参数）的样本不计入三态档位，只进 invalid 计数。
+        if (!spring.invalid) {
+            when (spring.regime) {
+                SpringRegime.UNDERDAMPED -> under += 1
+                SpringRegime.CRITICAL -> critical += 1
+                SpringRegime.OVERDAMPED -> over += 1
+            }
         }
         if (settle.overshoot) overshoot += 1
         if (settle.timedOut) timedOut += 1

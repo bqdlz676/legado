@@ -49,7 +49,7 @@ data class TileGrid(
         val outsideCols = colEnd < 0 || colStart > cols - 1
         val outsideRows = rowEnd < 0 || rowStart > rows - 1
         if (outsideCols || outsideRows) {
-            return TileRange(-1, -1, -1, -1, clamped = true)
+            return TileRange(0, -1, 0, -1, clamped = true)
         }
 
         val clamped = colStart < 0 || colEnd > cols - 1 ||

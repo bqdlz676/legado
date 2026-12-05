@@ -33,6 +33,11 @@ object Trace {
         for (r in 0 until rows) {
             for (c in grid[r].indices) {
                 if (visited[r][c]) continue
+                // 0 为背景格，不属于任何等高层，不参与同层拼接。
+                if (grid[r][c] == 0) {
+                    visited[r][c] = true
+                    continue
+                }
                 val component = collect(grid, visited, r, c)
                 if (component.isEmpty()) continue
                 segments += classify(grid, component)

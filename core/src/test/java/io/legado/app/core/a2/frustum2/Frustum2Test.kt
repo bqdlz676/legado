@@ -60,8 +60,8 @@ class Frustum2Test {
         val planes = PlaneFactory.fromFrustum(60.0, 1.0, 1.0, 100.0)
         assertEquals(6, planes.size)
         assertFalse(planes.any { it.invalid })
-        val near = planes.first { it.nz > 0.0 }
-        val far = planes.first { it.nz < 0.0 }
+        val near = planes.first { it.nz == 1.0 }
+        val far = planes.first { it.nz == -1.0 }
         assertEquals(-1.0, near.distance, 1e-9)
         assertEquals(100.0, far.distance, 1e-9)
     }

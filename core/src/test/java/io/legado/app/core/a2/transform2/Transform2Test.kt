@@ -50,7 +50,7 @@ class Transform2Test {
         assertTrue(neg.wrapped)
         assertTrue(over.wrapped)
         // -90° ≡ 270°，450° ≡ 90°
-        assertEquals(0.0, AffineTransform.rotation(270.0).map(1.0, 0.0).second, 1e-9)
+        assertEquals(-1.0, AffineTransform.rotation(270.0).map(1.0, 0.0).second, 1e-9)
         assertEquals(0.0, over.map(1.0, 0.0).first, 1e-9)
     }
 
@@ -118,7 +118,7 @@ class Transform2Test {
         assertTrue(inv.singular)
         assertEquals(1.0, inv.a, 1e-9)
         assertEquals(0.0, inv.e, 1e-9)
-        assertEquals(0.0, inv.map(5.0, 6.0).first, 1e-9)
+        assertEquals(5.0, inv.map(5.0, 6.0).first, 1e-9)
     }
 
     /** 正常：四正位直角坐标转极坐标，极径 1、角度 0/90/180/270。 */

@@ -293,7 +293,8 @@ object DuplicateBookMergeArbiter {
         }.let { base ->
             base.thenByDescending { it.lastReadTime }
                 .thenByDescending { it.wordCount }
-                .thenBy { it.id }
+                // 平手按 id 字典序保留先出现（较小 id）者；maxWith 下兜底须反向序收口。
+                .thenByDescending { it.id }
         }
         return books.maxWith(comparator)
     }

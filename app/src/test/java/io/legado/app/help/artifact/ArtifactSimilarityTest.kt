@@ -1,8 +1,10 @@
 package io.legado.app.help.artifact
 
+import io.legado.app.help.artifact.ArtifactSimilarity.RecommendedItem
+import io.legado.app.help.artifact.ArtifactSimilarity.SimilarityEntry
+import io.legado.app.help.artifact.ArtifactSimilarity.SimilarityResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -134,7 +136,7 @@ class ArtifactSimilarityTest {
         val target = entry("t", "宝玉")
         val candidates = listOf(
             target,
-            entry("c1", "宝玉", id = "dup"),
+            entry("dup", "宝玉"),
             entry("c2", "黛玉", chapters = setOf(1, 2, 3, 4, 5)),
         )
 

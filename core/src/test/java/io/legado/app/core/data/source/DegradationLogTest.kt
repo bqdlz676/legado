@@ -21,11 +21,11 @@ class DegradationLogTest {
         val snapshot = log.snapshot()
         assertEquals("快照长度应等于容量", 256, snapshot.size)
 
-        // 前 45 条（0..44）已被挤掉；队首应是第 45 条，队尾应是第 299 条。
-        assertEquals("队首应为未被挤掉的最旧条目", "asset/45.tsv", snapshot.first().path)
+        // 前 44 条（0..43）已被挤掉；队首应是第 44 条，队尾应是第 299 条。
+        assertEquals("队首应为未被挤掉的最旧条目", "asset/44.tsv", snapshot.first().path)
         assertEquals("队尾应为最新条目", "asset/299.tsv", snapshot.last().path)
         assertTrue("旧条目不应残留", snapshot.none { it.path == "asset/0.tsv" })
-        assertTrue("旧条目不应残留", snapshot.none { it.path == "asset/44.tsv" })
+        assertTrue("旧条目不应残留", snapshot.none { it.path == "asset/43.tsv" })
     }
 
     @Test

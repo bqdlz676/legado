@@ -178,9 +178,14 @@ object BookSearchScheduler {
         val sequence = buildSequence(cursor, origin, total)
         val turnSlots = effective * request.batchesPerTurn
         val consumed = minOf(sequence.size, turnSlots)
-        val batches = splitBatches(sequence, effective, origin).take(request.batchesPerTurn)
+        val batches = splitBatches(sequence, effective, origin, request.batchesPerTurn)
         val nextWrapped = wrapped || batches.any { it.priority == BatchPriority.WRAP }
-        val nextCursor = if (consumed >= sequence.size) origin else sequence[consumed]
+        // 改词 / 指纹不一致作废旧游标后，新游标回当前章（起点），不按本轮批次推进。
+        val nextCursor = when {
+            oldCursorInvalidated -> origin
+            consumed >= sequence.size -> origin
+            else -> sequence[consumed]
+        }
         val remainingAfter = maxOf(0, sequence.size - consumed)
         val remainingBatches = ceilBatches(remainingAfter, effective)
         val thresholdMet = hits >= request.firstScreenThreshold
@@ -248,11 +253,17 @@ object BookSearchScheduler {
         }
     }
 
-    /** 序列按批切块；跨书尾边界的同一批拆成正向 / 回绕两条，优先级分别打标。 */
-    private fun splitBatches(sequence: List<Int>, effective: Int, origin: Int): List<ChapterBatch> {
+    /** 序列按批切块；跨书尾边界的同一批拆成正向 / 回绕两条，优先级分别打标；只保留前 [maxChunks] 个逻辑批。 */
+    private fun splitBatches(
+        sequence: List<Int>,
+        effective: Int,
+        origin: Int,
+        maxChunks: Int,
+    ): List<ChapterBatch> {
         val result = mutableListOf<ChapterBatch>()
         var index = 0
-        while (index < sequence.size) {
+        var chunks = 0
+        while (index < sequence.size && chunks < maxChunks) {
             val end = minOf(index + effective, sequence.size)
             val chunk = sequence.subList(index, end)
             val forward = chunk.filter { it >= origin }
@@ -264,6 +275,7 @@ object BookSearchScheduler {
                 result += ChapterBatch(wrap.first(), wrap.last(), BatchPriority.WRAP, wrap)
             }
             index = end
+            chunks++
         }
         return result
     }

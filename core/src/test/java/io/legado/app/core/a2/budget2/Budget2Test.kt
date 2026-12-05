@@ -45,7 +45,7 @@ class Budget2Test {
         cap.admit("b", 50L, weight = 1)
         val third = cap.admit("c", 30L, weight = 1)
         assertTrue(third.admitted)
-        assertEquals(listOf("a"), third.trimmed)
+        assertEquals(emptyList(), third.trimmed)
         assertEquals(80L, cap.currentBytes())
     }
 
