@@ -27,9 +27,18 @@ object NgramModel2 {
      */
     fun tokenize(text: String): List<String> {
         if (text.isBlank()) return emptyList()
-        return text.lowercase()
-            .split { !it.isLetterOrDigit() && it !in '\u4e00'..'\u9fff' }
-            .filter { it.isNotEmpty() }
+        val tokens = ArrayList<String>()
+        val current = StringBuilder()
+        for (ch in text.lowercase()) {
+            if (ch.isLetterOrDigit() || ch in '\u4e00'..'\u9fff') {
+                current.append(ch)
+            } else if (current.isNotEmpty()) {
+                tokens.add(current.toString())
+                current.clear()
+            }
+        }
+        if (current.isNotEmpty()) tokens.add(current.toString())
+        return tokens
     }
 
     /**

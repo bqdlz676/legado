@@ -224,11 +224,11 @@ object XmlFragParser2 {
                     entMark == XmlFrag2Mark2.ASSUMED -> XmlFrag2Mark2.ASSUMED
                     else -> XmlFrag2Mark2.PLAIN
                 }
-                list.add(XmlFragAttr2(key = key, value = value, quoted = quoted, mark = mark))
+                list.add(XmlFragAttr2(name = key, value = value, quoted = quoted, mark = mark))
             } else {
                 // 布尔属性：无 `=`，值为空串。
                 val mark = if (key.isEmpty()) XmlFrag2Mark2.INVALID else XmlFrag2Mark2.PLAIN
-                list.add(XmlFragAttr2(key = key, value = "", quoted = false, mark = mark))
+                list.add(XmlFragAttr2(name = key, value = "", quoted = false, mark = mark))
             }
         }
         return list

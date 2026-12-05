@@ -62,7 +62,7 @@ object Entity2 {
         named[token]?.let { return it }
         if (token.startsWith("#x") || token.startsWith("#X")) {
             val hex = token.substring(2)
-            if (hex.isNotEmpty() && hex.all { it.isHexDigit() }) {
+            if (hex.isNotEmpty() && hex.all { it.digitToIntOrNull(16) != null }) {
                 val code = hex.toInt(16)
                 if (code in 0..0x10FFFF) return String(Character.toChars(code))
             }
