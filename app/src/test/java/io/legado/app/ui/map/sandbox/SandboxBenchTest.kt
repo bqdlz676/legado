@@ -1,4 +1,6 @@
 package io.legado.app.ui.map.sandbox
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -11,6 +13,7 @@ import org.junit.Test
  * 判点与样条采样是每帧高频调用，单独压阈值。数字打到测试日志，阈值为宽松上限，
  * 真机上线前还会再压一轮。
  */
+@Category(SlowBenchTest::class)
 class SandboxBenchTest {
 
     private lateinit var scene: SandboxScene

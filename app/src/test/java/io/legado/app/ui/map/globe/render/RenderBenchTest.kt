@@ -1,4 +1,6 @@
 package io.legado.app.ui.map.globe.render
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import io.legado.app.ui.map.globe.GlobeConfig
 import io.legado.app.ui.map.globe.mesh.LodLevel
@@ -16,6 +18,7 @@ import org.junit.Test
  * - 单帧模型 / 装配预算对齐既有 bench 的 4ms 口径，给真机绘制留余量；网格离屏构建
  *   属一次性开销，放宽到 16ms。
  */
+@Category(SlowBenchTest::class)
 class RenderBenchTest {
 
     private companion object {

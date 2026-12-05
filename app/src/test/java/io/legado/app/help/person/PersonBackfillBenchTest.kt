@@ -1,4 +1,6 @@
 package io.legado.app.help.person
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,6 +13,7 @@ import java.io.File
  * 预算与 [PersonProfileBenchTest] 对齐：预热后平均 ≤5ms，峰值 ≤50ms；
  * 表大小与分层条数写进断言，资产缩水 / 分层错配会直接失败。
  */
+@Category(SlowBenchTest::class)
 class PersonBackfillBenchTest {
 
     private val warm = 500

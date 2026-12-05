@@ -1,4 +1,6 @@
 package io.legado.app.help.dict
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -16,6 +18,7 @@ import org.junit.Test
  * 本 bench 在宿主 JVM 上跑，只验证解析编排路径不超时；荣耀 WIN 真机上的
  * 冷启动加载耗时仍需真机复测。未在本机 / 真机验证的部分，交付报告中显式标注。
  */
+@Category(SlowBenchTest::class)
 class ChineseDictBenchTest {
 
     private companion object {

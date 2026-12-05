@@ -1,4 +1,6 @@
 package io.legado.app.help.person
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -13,6 +15,7 @@ import org.junit.Test
  *   仍需真机复测，未在本机验证的部分不计入通过结论。
  * - 预算取宽松上限：单次「profileOf + canonical + lifeSpan」三连查热路径均值 ≤ 5ms。
  */
+@Category(SlowBenchTest::class)
 class PersonProfileBenchTest {
 
     private companion object {

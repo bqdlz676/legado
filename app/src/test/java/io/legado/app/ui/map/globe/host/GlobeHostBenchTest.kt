@@ -1,4 +1,6 @@
 package io.legado.app.ui.map.globe.host
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import io.legado.app.ui.map.globe.GlobeConfig
 import io.legado.app.ui.map.globe.mesh.LodLevel
@@ -16,6 +18,7 @@ import org.junit.Test
  * - 真机目标：手机 55fps、首开 2K 缓存 ≤800ms、draw call ≤15（切片 19 / 20）。
  * - 单帧模型 / 装配预算对齐 ComponentPalette.MODEL_BUDGET_MS = 4ms，给绘制留余量。
  */
+@Category(SlowBenchTest::class)
 class GlobeHostBenchTest {
 
     private companion object {

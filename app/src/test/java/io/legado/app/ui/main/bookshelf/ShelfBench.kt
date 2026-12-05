@@ -1,4 +1,6 @@
 package io.legado.app.ui.main.bookshelf
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,6 +16,7 @@ import kotlin.math.sin
  * 说明：本文件为 JVM 基准断言，沙箱内不执行；由云端 CI 跑 `testDebugUnitTest` 取真实耗时。
  * 断言写死指标，不允许在源码里放宽阈值；若 CI 未跑过，交付说明必须标注「bench 未验证」。
  */
+@Category(SlowBenchTest::class)
 class ShelfBench {
 
     private companion object {

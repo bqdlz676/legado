@@ -1,4 +1,6 @@
 package io.legado.app.ui.font
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -14,6 +16,7 @@ import java.io.File
  *  - 本 bench 在宿主 JVM 跑，只验证编排路径与真实资产读取不超时；荣耀 WIN 真机上的
  *    AssetManager 读取 / Typeface 解析耗时仍需真机复测，未在本机验证的部分不计入通过结论。
  */
+@Category(SlowBenchTest::class)
 class FontAssetBenchTest {
 
     private companion object {

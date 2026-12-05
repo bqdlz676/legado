@@ -1,4 +1,6 @@
 package io.legado.app.ui.map.replay
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import io.legado.app.ui.map.sandbox.DemTerrainElevation
 import org.junit.Assert.assertTrue
@@ -15,6 +17,7 @@ import org.junit.Test
  * 单帧采样规模：种子 8 枚棋子基座 + 6 条箭头 ×2 节点 + 交战 / 遭遇落点，合计约 20
  * 次 heightAt；超编兵力时按模型层棋子 / 箭头配额等比例放大，0.5ms 仍有百倍余量。
  */
+@Category(SlowBenchTest::class)
 class ReplayTerrainBenchTest {
 
     private fun buildGrid(n: Int): DemTerrainElevation {

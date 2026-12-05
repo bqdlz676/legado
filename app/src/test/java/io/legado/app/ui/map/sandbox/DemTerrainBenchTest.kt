@@ -1,4 +1,6 @@
 package io.legado.app.ui.map.sandbox
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,6 +12,7 @@ import org.junit.Test
  * 合计不过数百点，单点预算宽松到 3µs 仍有百倍余量。3µs/op 是宽松上限，真机上线前
  * 再压一轮；这里只防插值算法退化到毫秒级。
  */
+@Category(SlowBenchTest::class)
 class DemTerrainBenchTest {
 
     private fun buildGrid(n: Int): DemTerrainElevation {

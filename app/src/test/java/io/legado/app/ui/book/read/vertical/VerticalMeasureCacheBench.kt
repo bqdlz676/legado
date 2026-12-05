@@ -1,4 +1,6 @@
 package io.legado.app.ui.book.read.vertical
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -8,6 +10,7 @@ import org.junit.Test
  *
  * 说明：沙箱内不执行，由云端 CI 跑 `testDebugUnitTest`；阈值写死，未跑过须在交付说明标注。
  */
+@Category(SlowBenchTest::class)
 class VerticalMeasureCacheBench {
 
     private companion object {
