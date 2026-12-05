@@ -4,7 +4,7 @@ package io.legado.app.core.a2.posting2
  * delta 编解码辅助件：递增 id 列表与首元素 + 差分序列互转。
  *
  * 为什么差分只存相邻间隔：倒排表 id 天然递增，相邻间隔通常远小于绝对 id，
- * 差分后再做 varint / 位打包才有压缩空间；本件只负责差分与还原，压缩率归 [PostingSet2]。
+ * 差分后再做 varint / 位打包才有压缩空间；本件只负责差分与还原，压缩率归 [PostingKernel2]。
  */
 object DeltaCodec2 {
 

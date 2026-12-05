@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * posting2 三件（PostingSet2 集合运算 / DeltaCodec2 编解码 / Posting2Stats2 画像）纯 JVM 单测。
+ * posting2 三件（PostingKernel2 集合运算 / DeltaCodec2 编解码 / Posting2Stats2 画像）纯 JVM 单测。
  *
  * 断言回源生产件 KDoc 口径：差分存相邻间隔；求交双指针、求并归并去重；空表 ASSUMED，
  * 未排序 / 重复归一标 CLAMPED，负 id / 负差分标 INVALID。固定期望值由手工差分回算。
@@ -45,7 +45,7 @@ class Posting2Test {
     @Test
     fun intersectCommon() {
         val recorder = Posting2Stats2Recorder()
-        val r = PostingSet2.intersect(listOf(1, 3, 5, 7), listOf(3, 5, 9))
+        val r = PostingKernel2.intersect(listOf(1, 3, 5, 7), listOf(3, 5, 9))
         recorder.recordIntersect(r.mark)
         assertEquals(listOf(3, 5), r.ids)
         assertEquals(false, r.empty)
@@ -58,7 +58,7 @@ class Posting2Test {
     /** 正例：求并 [1,3] 与 [3,5] 归并去重为 [1,3,5]。 */
     @Test
     fun unionMerged() {
-        val r = PostingSet2.union(listOf(1, 3), listOf(3, 5))
+        val r = PostingKernel2.union(listOf(1, 3), listOf(3, 5))
         assertEquals(listOf(1, 3, 5), r.ids)
         assertEquals(PostingMark2.PLAIN, r.mark)
     }
@@ -66,7 +66,7 @@ class Posting2Test {
     /** 正例：归一化 [5,1,3,1] 排序去重为 [1,3,5]，次序被规整标 CLAMPED。 */
     @Test
     fun normalizeSortedDistinct() {
-        val r = PostingSet2.normalize(listOf(5, 1, 3, 1))
+        val r = PostingKernel2.normalize(listOf(5, 1, 3, 1))
         assertEquals(listOf(1, 3, 5), r.ids)
         assertEquals(PostingMark2.CLAMPED, r.mark)
     }
@@ -74,9 +74,9 @@ class Posting2Test {
     /** 正例：压缩率手工回算 4/4=1.0；原始计数非牢记 0.0。 */
     @Test
     fun compressionRatioKnown() {
-        assertEquals(1.0, PostingSet2.compressionRatio(4, 4), 1e-9)
-        assertEquals(0.0, PostingSet2.compressionRatio(0, 4), 1e-9)
-        assertEquals(0.5, PostingSet2.compressionRatio(8, 4), 1e-9)
+        assertEquals(1.0, PostingKernel2.compressionRatio(4, 4), 1e-9)
+        assertEquals(0.0, PostingKernel2.compressionRatio(0, 4), 1e-9)
+        assertEquals(0.5, PostingKernel2.compressionRatio(8, 4), 1e-9)
     }
 
     /** 正例：单元素表编码首元素即该值、差分空；解码还原单元素。 */
@@ -106,7 +106,7 @@ class Posting2Test {
     /** 边界：重复 id 归一去重为单元素，标 CLAMPED。 */
     @Test
     fun duplicatesClamped() {
-        val r = PostingSet2.normalize(listOf(2, 2, 2))
+        val r = PostingKernel2.normalize(listOf(2, 2, 2))
         assertEquals(listOf(2), r.ids)
         assertEquals(PostingMark2.CLAMPED, r.mark)
     }
@@ -114,7 +114,7 @@ class Posting2Test {
     /** 边界：乱序表归一为升序，标 CLAMPED。 */
     @Test
     fun unsortedClamped() {
-        val r = PostingSet2.normalize(listOf(7, 3))
+        val r = PostingKernel2.normalize(listOf(7, 3))
         assertEquals(listOf(3, 7), r.ids)
         assertEquals(PostingMark2.CLAMPED, r.mark)
     }
@@ -122,7 +122,7 @@ class Posting2Test {
     /** 边界：求交时任一表为空，结果空集标 ASSUMED。 */
     @Test
     fun intersectEmptyOther() {
-        val r = PostingSet2.intersect(listOf(1, 2), emptyList())
+        val r = PostingKernel2.intersect(listOf(1, 2), emptyList())
         assertTrue(r.empty)
         assertEquals(PostingMark2.ASSUMED, r.mark)
     }
@@ -130,7 +130,7 @@ class Posting2Test {
     /** 边界：求并两表皆空，结果空集标 ASSUMED。 */
     @Test
     fun unionAllEmptyAssumed() {
-        val r = PostingSet2.union(emptyList(), emptyList())
+        val r = PostingKernel2.union(emptyList(), emptyList())
         assertTrue(r.empty)
         assertEquals(PostingMark2.ASSUMED, r.mark)
     }
@@ -140,10 +140,10 @@ class Posting2Test {
     /** 非法：负 id 归一 / 求交均标 INVALID，结果不入集。 */
     @Test
     fun negativeIdInvalid() {
-        val norm = PostingSet2.normalize(listOf(-1, 2))
+        val norm = PostingKernel2.normalize(listOf(-1, 2))
         assertEquals(PostingMark2.INVALID, norm.mark)
         assertTrue(norm.ids.isEmpty())
-        val inter = PostingSet2.intersect(listOf(-1, 2), listOf(2))
+        val inter = PostingKernel2.intersect(listOf(-1, 2), listOf(2))
         assertEquals(PostingMark2.INVALID, inter.mark)
     }
 

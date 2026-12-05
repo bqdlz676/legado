@@ -31,7 +31,7 @@ data class Posting2Stats2(
     }
 }
 
-/** 可变累加器：运算回执就地上报，取 [snapshot] 冻结一帧；本层只计数，运算归 [DeltaCodec2] / [PostingSet2]。 */
+/** 可变累加器：运算回执就地上报，取 [snapshot] 冻结一帧；本层只计数，运算归 [DeltaCodec2] / [PostingKernel2]。 */
 class Posting2Stats2Recorder {
 
     private var rounds = 0

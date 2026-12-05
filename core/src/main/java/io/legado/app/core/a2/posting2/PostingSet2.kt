@@ -6,7 +6,7 @@ package io.legado.app.core.a2.posting2
  * 求交用双指针归并，求并用归并去重；入参次序不保证，内部先排序去重再运算，
  * 排序副本不回写原表。负 id 一律标 INVALID 不入结果集。
  */
-object PostingSet2 {
+object PostingKernel2 {
 
     /** 归一化：升序去重；空表 ASSUMED，负 id INVALID，次序 / 重复被规整标 CLAMPED。 */
     fun normalize(ids: List<Int>): PostingList2 {
