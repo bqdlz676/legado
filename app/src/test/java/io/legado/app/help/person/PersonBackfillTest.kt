@@ -204,19 +204,21 @@ class PersonBackfillTest {
 
     @Test
     fun `出场记录按书章排序 摘要首次关键末次齐备`() {
+        // personId 用「背填排序甲」独立于 AppearIndexProviderTest 的「出场甲」档案名，
+        // 避免档案注册泄漏后 profileOf 把本测试 personId 解析到别处桶（跨类共享全局目录的隔离问题）。
         val recs = listOf(
-            AppearanceRecord("出场甲", "book:shiji", "ch3", 3, "卷三", "三度出场"),
-            AppearanceRecord("出场甲", "book:shiji", "ch1", 1, "卷一", "初见"),
-            AppearanceRecord("出场甲", "book:shiji", "ch2", 2, "卷二", "再遇"),
+            AppearanceRecord("背填排序甲", "book:shiji", "ch3", 3, "卷三", "三度出场"),
+            AppearanceRecord("背填排序甲", "book:shiji", "ch1", 1, "卷一", "初见"),
+            AppearanceRecord("背填排序甲", "book:shiji", "ch2", 2, "卷二", "再遇"),
         )
         PersonDirectory.recordAppearances(recs)
 
-        val list = PersonProfile.appearancesOf("出场甲")
+        val list = PersonProfile.appearancesOf("背填排序甲")
         assertEquals(3, list.size)
         assertEquals("卷一", list.first().chapterTitle)
         assertEquals("卷三", list.last().chapterTitle)
 
-        val summary = PersonDirectory.appearanceSummary("出场甲")
+        val summary = PersonDirectory.appearanceSummary("背填排序甲")
         assertTrue(summary.startsWith("首次　"))
         assertTrue(summary.contains("关键　"))
         assertTrue(summary.contains("末次　"))
