@@ -46,7 +46,8 @@ import kotlin.math.sin
  *   ② 双击节点 → 弹既有 [PersonPopCard] 人物气泡；③ 超 60 人按共现权重截断，角标说明；
  * - 视觉只取 [InkTokens] 既有 12 色 token，不造新色。
  *
- * 本组件只吃展示模型 [RelationView]；图谱抽取 / 缓存 / 档案富化在宿主 [RelationActivity]。
+ * 本组件只吃展示模型 [RelationView]；图谱抽取 / 缓存 / 档案富化在宿主侧
+ * （io.legado.app.help.person.graph.RelationActivity）。
  *
  * @param onSwitchCenter 单击节点：宿主据此重切一层并把新节点立为中心。
  * @param onOpenPerson 气泡内「进人物详情」：宿主沿用既有 PersonDetailActivity 口径跳转。

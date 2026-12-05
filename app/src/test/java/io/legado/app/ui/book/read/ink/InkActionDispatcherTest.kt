@@ -81,7 +81,7 @@ class InkActionDispatcherTest {
         // Intent 装配需 Android Context，JVM 单测不构造；按仓内既有源码走查缝核对 extra 键：
         // Relation 分支必须把 route.name 写入 "name"，RelationActivity 必须按同一 key 读取。
         val dispatcher = readMain("ui/book/read/ink/InkActionDispatcher.kt")
-        val activity = readMain("ui/main/RelationActivity.kt")
+        val activity = readMain("help/person/graph/RelationActivity.kt")
 
         val relationBranch = branchOf(dispatcher, "is InkRoute.Relation ->", "is InkRoute.Timeline ->")
         assertTrue(

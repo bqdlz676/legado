@@ -6,7 +6,7 @@ import io.legado.app.help.artifact.closure.DeityClosure
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.ui.main.PersonDetailActivity
-import io.legado.app.ui.main.RelationActivity
+import io.legado.app.help.person.graph.RelationActivity
 import io.legado.app.ui.map.PlaceMapActivity
 import io.legado.app.ui.map.globe.host.GlobeActivity
 import io.legado.app.ui.map.shell.MapEntrySource
