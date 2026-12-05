@@ -239,10 +239,11 @@ class ClipCopyPlannerTest {
         val state = ClipCopyPlanner.plan(
             ClipCopySnapshot.initial,
             content = "   原文留痕 ",
-            limit = 10,
+            limit = 0,
         )
 
         val out = rejected(state)
+        assertEquals(ClipCopyRejectReason.LIMIT_ZERO, out.reason)
         assertEquals("   原文留痕 ", out.rawContent)
     }
 

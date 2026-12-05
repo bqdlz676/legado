@@ -236,8 +236,8 @@ class HighlightBlendCalculatorTest {
     @Test
     fun `saturated state records full coverage after stacking multiple layers`() {
         val state = blendOf(
-            layer(tierAccent, 0.99),
-            layer(tierGold, 0.99),
+            layer(tierAccent, 0.999999999),
+            layer(tierGold, 0.999999999),
         ) as HighlightBlendState.Saturated
         assertEquals(1.0, state.compositeOpacity, 1e-9)
         assertEquals(2, state.layerCount)

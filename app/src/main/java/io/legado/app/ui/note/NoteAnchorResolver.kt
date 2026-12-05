@@ -158,10 +158,14 @@ object NoteAnchorResolver {
         var cursor = body.indexOf(anchorText)
         while (cursor >= 0) {
             val end = cursor + anchorText.length
-            val before = body.substring(maxOf(0, cursor - contextWindow), cursor)
-            val after = body.substring(end, minOf(body.length, end + contextWindow))
+            val paraIndex = paragraphIndexAt(paragraphStarts, cursor)
+            val paraStart = paragraphStarts[paraIndex]
+            val paraEnd = paragraphStarts.getOrElse(paraIndex + 1) { body.length } - 1
+            // 指纹窗口只在本段内截取：跨段重复段落的前后文不互相串味，保证同文重复段指纹一致。
+            val before = body.substring(maxOf(paraStart, cursor - contextWindow), cursor)
+            val after = body.substring(end, minOf(paraEnd, end + contextWindow))
             out += Occurrence(
-                paragraphIndex = paragraphIndexAt(paragraphStarts, cursor),
+                paragraphIndex = paraIndex,
                 start = cursor,
                 end = end,
                 fingerprint = before + "|" + after,

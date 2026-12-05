@@ -142,7 +142,7 @@ class NoteAnchorResolverTest {
         val state = resolve(body = "前路山行\n后山云归", anchor = "山", offset = 1)
         val anchored = anchoredOf(state)
         assertEquals(1, anchored.paragraphIndex)
-        assertEquals(1, anchored.charStart)
+        assertEquals(6, anchored.charStart)
         assertEquals(AnchorStrategy.CONTEXT_DISAMBIGUATED, anchored.strategy)
     }
 
@@ -159,7 +159,7 @@ class NoteAnchorResolverTest {
         val state = resolve(body = "山行山行", anchor = "山行", offset = 0)
         val anchored = anchoredOf(state)
         assertEquals(0, anchored.charStart)
-        assertEquals(3, anchored.charEnd)
+        assertEquals(2, anchored.charEnd)
     }
 
     // —— 段落偏移回退与孤立态 ——

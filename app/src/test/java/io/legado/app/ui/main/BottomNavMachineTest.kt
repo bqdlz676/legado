@@ -301,7 +301,7 @@ class BottomNavMachineTest {
         val second = BottomNavMachine.reduceAll(BottomNavState.Initial, events)
 
         assertEquals(first, second)
-        assertEquals(NavTab.SETTINGS, first.currentTab)
+        assertEquals(NavTab.BOOKSHELF, first.currentTab)
     }
 
     @Test

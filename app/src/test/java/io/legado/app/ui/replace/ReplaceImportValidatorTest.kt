@@ -63,7 +63,7 @@ class ReplaceImportValidatorTest {
         assertTrue(state is ReplaceImportState.ImportedComplete)
         val complete = state as ReplaceImportState.ImportedComplete
         assertEquals(1, complete.validCount)
-        assertEquals(1, complete.valid.single().lineNumber)
+        assertEquals(3, complete.valid.single().lineNumber)
     }
 
     @Test

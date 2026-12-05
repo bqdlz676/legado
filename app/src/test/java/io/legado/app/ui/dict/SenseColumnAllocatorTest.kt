@@ -170,7 +170,9 @@ class SenseColumnAllocatorTest {
 
     @Test
     fun `reject single item taller than available height`() {
-        val rejected = asRejected(allocate(senseCount = 3, availableHeight = 30, perItemHeight = 40))
+        val rejected = asRejected(
+            allocate(senseCount = 3, availableHeight = 30, perItemHeight = 40, minColumnHeight = 30),
+        )
         assertEquals(SenseColumnRejectKind.COLUMN_HEIGHT_NEGATIVE, rejected.offenses.single().kind)
     }
 

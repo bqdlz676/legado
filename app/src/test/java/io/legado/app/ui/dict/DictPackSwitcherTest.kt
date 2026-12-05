@@ -85,8 +85,9 @@ class DictPackSwitcherTest {
             pack("c", "丙典", enabled = true, priority = 2),
         )
         val switched = DictPackSwitcher.configure(roster)
-        val state = DictPackSwitcher.disable(switched, roster, "b")
-        val last = asFallback(DictPackSwitcher.disable(state, roster, "c"))
+        val afterB = DictPackSwitcher.disable(switched, roster, "b")
+        val afterC = DictPackSwitcher.disable(afterB, roster, "c")
+        val last = asFallback(DictPackSwitcher.disable(afterC, roster, "a"))
 
         assertTrue(last is DictPackState.Fallback)
         assertEquals("a", last.retained.id)

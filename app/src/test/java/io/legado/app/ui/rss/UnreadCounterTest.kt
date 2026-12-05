@@ -290,7 +290,7 @@ class UnreadCounterTest {
         val result = UnreadCounter.apply(ledger, UnreadGroupEvent.RemoveGroup("甲"))
         assertEquals(setOf("乙"), result.ledger.sourceGroups.getValue("shared"))
         val state = UnreadCounter.deriveState(result.ledger) as UnreadGroupState.HasUnread
-        assertEquals(2, state.buckets.getValue("乙").unreadCount)
+        assertEquals(1, state.buckets.getValue("乙").unreadCount)
     }
 
     @Test

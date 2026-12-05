@@ -232,7 +232,7 @@ class HighlightHitResolverTest {
             source(1, "乙章节乙章节", span(1, 3, HighlightMark.KEY_POINT)),
             source(
                 0,
-                "甲章节甲章节甲章节",
+                "甲章节甲乙章节",
                 span(5, 7, HighlightMark.GOLD_MARK),
                 span(1, 3, HighlightMark.SECONDARY),
             ),

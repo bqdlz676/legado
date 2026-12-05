@@ -69,7 +69,8 @@ class SheetHeightSnapperTest {
     @Test
     fun `snap near high tier rests at high`() {
         // ③ 当前高贴近高档、静止松手 → 落高档，尚未全屏仍可上拖。
-        val outcome = SheetHeightSnapper.snap(request(current = HIGH_TARGET))
+        // 内容行高合计 ≥ 高档目标高，不触发贴合下沉；高档贴合下沉由「content shorter than high tier」用例覆盖。
+        val outcome = SheetHeightSnapper.snap(request(current = HIGH_TARGET, lines = listOf(400.0, 400.0)))
         val result = snapped(outcome)
 
         assertEquals("落点档位为 HIGH", SheetTier.HIGH, result.tier)

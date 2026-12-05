@@ -72,6 +72,8 @@ object TabColumnMapper {
         var visualLine = 0
         var logicalLine = 0
         var maxColumn = 0
+        // 制表符断行落点后，紧随的窄字符落在落点列上，不再次触发软换行闸。
+        var afterTab = false
 
         var index = 0
         while (index < source.length) {
@@ -86,6 +88,7 @@ object TabColumnMapper {
                 visualLine += 1
                 column = 0
                 anchorColumn = 0
+                afterTab = false
                 index += charCount
                 continue
             }
@@ -100,11 +103,12 @@ object TabColumnMapper {
                 anchorColumn = outcome.landing
                 visualLine = outcome.visualLine
                 maxColumn = maxOf(maxColumn, column)
+                afterTab = true
                 index += charCount
                 continue
             }
 
-            if (config.softWrap && width > 0 && column > 0 && column + width > config.maxColumns) {
+            if (config.softWrap && width > 0 && column > 0 && !afterTab && column + width > config.maxColumns) {
                 val lineBreak = ensureLineRoom(config, visualLine)
                 if (lineBreak is TabColumnState.Rejected) return lineBreak
                 visualLine += 1
@@ -116,6 +120,7 @@ object TabColumnMapper {
             val displayColumn = if (width == 0) anchorColumn else column
             cells.add(TabColumnCell(codePoint = codePoint, displayColumn = displayColumn, visualLine = visualLine))
             maxColumn = maxOf(maxColumn, displayColumn)
+            afterTab = false
             if (width > 0) {
                 anchorColumn = column
                 column += width

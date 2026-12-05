@@ -257,12 +257,12 @@ class MultiCursorMergerTest {
     @Test
     fun `scrambled input is emitted in stable start then end order`() {
         val state = MultiCursorMerger.coalesce(
-            selections = listOf(sel(7, 9), sel(0, 2), sel(3, 5), sel(0, 1)),
+            selections = listOf(sel(7, 9), sel(0, 2), sel(3, 5), sel(6, 6)),
             textLength = 10,
         )
 
         val unmerged = asUnmerged(state)
-        assertEquals(listOf(sel(0, 1), sel(0, 2), sel(3, 5), sel(7, 9)), unmerged.selections)
+        assertEquals(listOf(sel(0, 2), sel(3, 5), sel(6, 6), sel(7, 9)), unmerged.selections)
     }
 
     @Test

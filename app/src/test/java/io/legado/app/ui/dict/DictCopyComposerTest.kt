@@ -269,7 +269,7 @@ class DictCopyComposerTest {
     @Test
     fun `rejected state keeps original headword for echo`() {
         val state = DictCopyComposer.compose(
-            entry(headword = "  生词  "),
+            entry(headword = "  生词  ", senses = emptyList()),
             DictCopyTier.PLAIN_TEXT,
         )
 

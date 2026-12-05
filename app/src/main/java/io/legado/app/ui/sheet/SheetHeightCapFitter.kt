@@ -48,7 +48,8 @@ object SheetHeightCapFitter {
         }
 
         val availableHeight = viewport - keyboard
-        val capHeight = availableHeight * fraction
+        // 倍率乘积先在 Double 内完成再回 Float，避免 800 × 0.60f 一类尾差压不进 1e-6 容差。
+        val capHeight = (availableHeight.toDouble() * fraction.toDouble()).toFloat()
         val tolerance = SheetHeightCapTokens.COMPARE_EPSILON * availableHeight.coerceAtLeast(1f)
         val contentHugged = content <= capHeight + tolerance
         val fittedHeight = if (contentHugged) content else capHeight

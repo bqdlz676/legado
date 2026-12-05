@@ -113,19 +113,30 @@ object HighlightMergePlanner {
             flushBuffer()
         }
 
-        return if (segments.size == intervals.size) {
+        // 段序按确定键归排：色档优先级降序 → 章节升序 → 起点升序；不依赖输入首现次序或 hash 序。
+        val orderedSegments = segments.sortedWith(
+            compareByDescending<HighlightMergedSegment> { tierRankOf(it.colorToken) }
+                .thenBy { it.chapterIndex }
+                .thenBy { it.start },
+        )
+
+        return if (orderedSegments.size == intervals.size) {
             Separate(
-                segments = segments,
+                segments = orderedSegments,
                 reason = "相邻划线均超出容差、分属不同章或色档不同，无可并入段",
             )
         } else {
             Merged(
-                segments = segments,
-                mergedCount = intervals.size - segments.size,
+                segments = orderedSegments,
+                mergedCount = intervals.size - orderedSegments.size,
                 orderedIntervals = orderedIntervals,
             )
         }
     }
+
+    /** 色档优先级序位：与 [HighlightBlendLimits.TIER_TABLE] 同口径，数值大者在前；未登记档记 0。 */
+    private fun tierRankOf(colorToken: String): Int =
+        HighlightBlendLimits.TIER_TABLE.firstOrNull { it.key == colorToken }?.rank ?: 0
 
     /** 当前缓冲段的止下标 = 段内最大止下标；重叠并入后段终点随之后延。 */
     private fun segmentEnd(buffer: List<HighlightSpanInterval>): Int = buffer.maxOf { it.end }

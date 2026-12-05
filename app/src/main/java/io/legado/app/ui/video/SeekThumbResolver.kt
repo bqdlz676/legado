@@ -1,6 +1,6 @@
 package io.legado.app.ui.video
 
-import kotlin.math.round
+import kotlin.math.floor
 
 /**
  * 进度条悬停缩略图定位归约器（纯函数，普通 JVM 单测可直接驱动）。
@@ -9,7 +9,7 @@ import kotlin.math.round
  *  - 时刻换算：时刻 = 悬停相对位置 × 媒体时长（毫秒）；
  *  - 末帧区夹取：距终点小于末帧区宽度时，夹取到末帧（时刻 = 总时长），原值与夹取值
  *    同时回报，禁静默夹取；恰等于区宽不进末帧区（严格 `<` 口径）；
- *  - 网格吸附：吸附到最近采样序号，序号 = round(时刻 / 采样间隔)，平局取上半格
+ *  - 网格吸附：吸附到最近采样序号，序号 = 四舍五入(时刻 / 采样间隔)，平局取上半格
  *    （half-up，固定方向，不随设备 / hash 序漂移）；
  *  - 拒绝：时长非正、位置越界、采样间隔非正、序号超上限或吸附点落在时长之外、末帧区负，
  *    一律返回 [SeekThumbState.Rejected] 并携带原因码，状态不做静默降级；
@@ -44,7 +44,8 @@ object SeekThumbResolver {
         }
 
         val rawIndex = rawTime / sampleIntervalMs
-        val sampleIndex = round(rawIndex).toInt()
+        // 平局取上半格（half-up）：浮点残差使 0.5 上下抖动时，贴近半格即按上半格吸附。
+        val sampleIndex = tieAwareSampleIndex(rawIndex)
 
         if (sampleIndex < 0 || sampleIndex > SeekThumbPolicy.MAX_SAMPLE_INDEX) {
             return SeekThumbState.Rejected(
@@ -94,6 +95,16 @@ object SeekThumbResolver {
             current = reduce(current, event)
         }
         return current
+    }
+
+    /** 平局吸附阈值：归一序号与半格之差小于该容差即视为平局，按上半格取号。 */
+    private const val TIE_EPSILON: Double = 1e-9
+
+    /** 半格平局向上取号：`frac ≥ 0.5 − epsilon` 进上一格，其余向下取整。 */
+    private fun tieAwareSampleIndex(rawIndex: Double): Int {
+        val base = floor(rawIndex)
+        val fraction = rawIndex - base
+        return if (fraction >= 0.5 - TIE_EPSILON) base.toInt() + 1 else base.toInt()
     }
 
     /**

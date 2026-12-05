@@ -71,8 +71,9 @@ object ShelfSearchHistoryMachine {
                 "时间戳 $timestamp 为负值，视为坏数据，不入历史",
             )
         }
+        val priorEvicted = (snapshot as? ShelfSearchHistoryState.Truncated)?.evictedKeys.orEmpty()
         val merged = mergeEntry(snapshot.entries, keyword, timestamp, hitCount)
-        return classify(merged, maxEntries)
+        return classify(merged, maxEntries, priorEvicted)
     }
 
     /**
@@ -100,7 +101,11 @@ object ShelfSearchHistoryMachine {
     /**
      * 按容量归类目标态：超上限先按存活优先级淘汰，淘汰键随截断态回报；未淘汰按稳定序出列。
      */
-    private fun classify(merged: List<ShelfSearchHistoryEntry>, maxEntries: Int): ShelfSearchHistoryState {
+    private fun classify(
+        merged: List<ShelfSearchHistoryEntry>,
+        maxEntries: Int,
+        priorEvicted: List<String> = emptyList(),
+    ): ShelfSearchHistoryState {
         if (merged.isEmpty()) return ShelfSearchHistoryState.Empty
         if (merged.size <= maxEntries) {
             return ShelfSearchHistoryState.Recorded(sortedForOutput(merged))
@@ -108,7 +113,10 @@ object ShelfSearchHistoryMachine {
         val ranked = merged.sortedWith(RETENTION_COMPARATOR)
         val survivors = ranked.take(maxEntries)
         val evicted = ranked.drop(maxEntries)
-        val evictedKeys = evicted.sortedWith(EVICTION_COMPARATOR).map { it.keyword }
+        val survivorKeys = survivors.map { it.keyword }.toSet()
+        val evictedKeys = (priorEvicted + evicted.sortedWith(EVICTION_COMPARATOR).map { it.keyword })
+            .distinct()
+            .filterNot { it in survivorKeys }
         return ShelfSearchHistoryState.Truncated(
             entries = sortedForOutput(survivors),
             evictedKeys = evictedKeys,

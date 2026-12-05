@@ -1,5 +1,7 @@
 package io.legado.app.ui.highlight
 
+import java.util.Comparator
+
 /**
  * WB261 · 透明度乘性叠算与色阶归并纯函数归约器（普通 JVM 可测，零平台依赖）。
  *
@@ -102,9 +104,14 @@ object HighlightBlendCalculator {
      */
     private fun resolveTier(layers: List<BlendLayer>): String {
         val winner = layers.indices.maxWithOrNull(
-            compareByDescending<Int> { tierRank(layers[it].tierKey) }
-                .thenByDescending { layers[it].opacity }
-                .thenBy { it },
+            Comparator { a, b ->
+                val rankCmp = (tierRank(layers[b].tierKey) ?: 0)
+                    .compareTo(tierRank(layers[a].tierKey) ?: 0)
+                if (rankCmp != 0) return@Comparator rankCmp
+                val opacityCmp = layers[b].opacity.compareTo(layers[a].opacity)
+                if (opacityCmp != 0) return@Comparator opacityCmp
+                a.compareTo(b)
+            },
         )
         return layers[winner!!].tierKey
     }

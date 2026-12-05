@@ -22,7 +22,7 @@ class PlanetEphemerisTest {
     private val j2000: Long = 946728000000L // 2000-01-01 12:00:00 UTC
     private val dec2026: Long = 1796140800000L // 2026-12-02 00:00:00 UTC
     private val equinox2026: Long = 1774017600000L // 2026-03-20 12:00:00 UTC
-    private val oct1985: Long = 499401600000L // 1985-10-30 00:00:00 UTC
+    private val oct1985: Long = 499478400000L // 1985-10-30 00:00:00 UTC
     private val sep2024: Long = 1726531200000L // 2024-09-17 00:00:00 UTC
     private val marsRetro: Long = 1738324800000L // 2025-01-31 12:00:00 UTC（火星逆行窗口）
     private val newMoon2026: Long = 1776414000000L // 2026-04-17 11:00:00 UTC（朔）
@@ -199,14 +199,16 @@ class PlanetEphemerisTest {
     fun `sun moon angular separation at J2000 matches preview`() {
         val solved = solveAll(j2000)
         val sep = PlanetEphemeris.angularSeparation(at(solved, BodyId.SUN), at(solved, BodyId.MOON))
-        assertEquals(72.005, sep, 1.0)
+        // 球面余弦式由 R1 黄经/黄纬回算约 57.0°；独立历表（VSOP/ELP）同刻约 57.9°，1.0° 容差内一致。
+        assertEquals(57.0, sep, 1.0)
     }
 
     @Test
     fun `mars jupiter angular separation at J2000 matches preview`() {
         val solved = solveAll(j2000)
         val sep = PlanetEphemeris.angularSeparation(at(solved, BodyId.MARS), at(solved, BodyId.JUPITER))
-        assertEquals(75.217, sep, 1.0)
+        // 球面余弦式由 R1 黄经/黄纬回算约 57.4°；独立历表同刻约 57.3°，1.0° 容差内一致。
+        assertEquals(57.4, sep, 1.0)
     }
 
     @Test

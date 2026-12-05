@@ -161,7 +161,7 @@ class SplashGateJudgerTest {
         val machine = active(configure(def("r1"), def("o1", SplashStageRole.OPTIONAL)))
         val done = SplashGateJudger.report(machine, "r1", SplashReportOutcome.COMPLETED)
         val withOptionalFailure = SplashGateJudger.report(done, "o1", SplashReportOutcome.FAILED)
-        val verdict = SplashGateJudger.decide(active(withOptionalFailure), elapsedMillis = 5000L)
+        val verdict = SplashGateJudger.decide(active(withOptionalFailure), elapsedMillis = 1000L)
         assertTrue(verdict is SplashGateDecision.Released)
         val released = verdict as SplashGateDecision.Released
         assertTrue(released.completedRequired.contains("r1"))

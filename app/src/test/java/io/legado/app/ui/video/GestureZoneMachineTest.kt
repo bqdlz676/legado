@@ -184,14 +184,14 @@ class GestureZoneMachineTest {
 
     @Test
     fun `twoConsecutiveSwipes_accumulateBaseline`() {
-        val first = machine.evaluate(swipe(startX = 200.0, startY = 960.0, endX = 200.0, endY = 940.0, baseline = 0.2))
+        val first = machine.evaluate(swipe(startX = 200.0, startY = 960.0, endX = 200.0, endY = 930.0, baseline = 0.2))
         val firstTarget = adjusted(first).targetValue
-        assertEquals(0.4, firstTarget, EPS)
+        assertEquals(0.5, firstTarget, EPS)
 
         val second = machine.evaluate(
-            swipe(startX = 200.0, startY = 940.0, endX = 200.0, endY = 920.0, baseline = firstTarget),
+            swipe(startX = 200.0, startY = 930.0, endX = 200.0, endY = 900.0, baseline = firstTarget),
         )
-        assertEquals(0.6, adjusted(second).targetValue, EPS)
+        assertEquals(0.8, adjusted(second).targetValue, EPS)
     }
 
     @Test

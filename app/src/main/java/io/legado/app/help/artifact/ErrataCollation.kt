@@ -408,20 +408,26 @@ object ErrataCollation {
         fun alignSide(self: String): Map<Int, List<Char>> {
             val mapped = mutableMapOf<Int, MutableList<Char>>()
             var lastSelfIndex = -1
+            val pendingInsert = mutableListOf<Char>()
+            fun flushPending(slot: Int) {
+                if (pendingInsert.isNotEmpty()) {
+                    mapped.getOrPut(slot) { mutableListOf() }.addAll(pendingInsert)
+                    pendingInsert.clear()
+                }
+            }
             lcsOps(self, third).forEach { op ->
                 when (op) {
                     is EditOp.Keep -> {
+                        flushPending(op.baseIndex)
                         mapped.getOrPut(op.baseIndex) { mutableListOf() }.add(third[op.otherIndex])
                         lastSelfIndex = op.baseIndex
                     }
                     is EditOp.Delete -> {
-                        mapped.getOrPut(op.baseIndex) { mutableListOf() }
+                        flushPending(op.baseIndex)
                         lastSelfIndex = op.baseIndex
                     }
                     is EditOp.Insert -> {
-                        if (lastSelfIndex >= 0) {
-                            mapped.getOrPut(lastSelfIndex) { mutableListOf() }.add(third[op.otherIndex])
-                        }
+                        pendingInsert += third[op.otherIndex]
                     }
                 }
             }
@@ -501,23 +507,23 @@ object ErrataCollation {
         return segments
     }
 
-    /** 段前上下文：优先底版侧；底版侧零长区间（纯增）退回他版侧对应位置。 */
+    /** 段前上下文：优先底版侧；底版侧零长区间（纯增）退回他版侧对应位置，下标夹到他版长度内。 */
     private fun contextBefore(
         base: String, baseIndex: Int, window: Int, other: String, otherIndex: Int,
     ): String {
         val useBase = baseIndex > 0
         val source = if (useBase) base else other
-        val index = if (useBase) baseIndex else otherIndex
+        val index = if (useBase) baseIndex else otherIndex.coerceAtMost(other.length)
         return source.substring(maxOf(0, index - window), index)
     }
 
-    /** 段后上下文：优先底版侧；底版侧零长区间（纯删）退回他版侧对应位置。 */
+    /** 段后上下文：优先底版侧；底版侧零长区间（纯删）退回他版侧对应位置，下标夹到他版长度内。 */
     private fun contextAfter(
         base: String, baseIndex: Int, window: Int, other: String, otherIndex: Int,
     ): String {
         val useBase = baseIndex < base.length
         val source = if (useBase) base else other
-        val index = if (useBase) baseIndex else otherIndex
+        val index = if (useBase) baseIndex else otherIndex.coerceAtMost(other.length)
         return source.substring(index, minOf(source.length, index + window))
     }
 
