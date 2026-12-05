@@ -107,7 +107,7 @@ object WindowKernel2 {
     /** 按对齐口径取首窗锚点。 */
     private fun anchor(start: Long, align: WindowAlign2): Long = when (align) {
         WindowAlign2.NONE -> start
-        WindowAlign2.DAY -> WindowAlign2.dayStart(start)
-        WindowAlign2.WEEK -> WindowAlign2.weekStart(start)
+        WindowAlign2.DAY -> WindowAligner2.dayStart(start)
+        WindowAlign2.WEEK -> WindowAligner2.weekStart(start)
     }
 }

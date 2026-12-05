@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * window2 三件（WindowKernel2 / WindowAlign2 / Window2Stats2）纯 JVM 单测。
+ * window2 三件（WindowKernel2 / WindowAligner2 / Window2Stats2）纯 JVM 单测。
  *
  * 断言回源生产件 KDoc 口径：固定窗 / 滑动窗布局，日 / 周对齐，跨零点切分，空窗补位，
  * 越界事件裁切；区间非法、跨度 / 步长非正、负时刻判 INVALID。
@@ -57,7 +57,7 @@ class Window2Test {
     @Test
     fun crossMidnightSplit() {
         val seg = WindowSeg2(1767308400L, 1767319200L, WindowMark2.PLAIN) // 23:00 → 次日 02:00
-        val parts = WindowAlign2.splitMidnight(seg)
+        val parts = WindowAligner2.splitMidnight(seg)
         assertEquals(2, parts.size)
         assertEquals(1767308400L, parts[0].start)
         assertEquals(1767312000L, parts[0].end)
@@ -154,7 +154,7 @@ class Window2Test {
         recorder.recordLayout(badLayout)
         val agg = WindowKernel2.aggregate(listOf(epoch202601010000 + 100), plainLayout)
         recorder.recordAggregate(agg)
-        recorder.recordSplit(WindowAlign2.splitMidnight(WindowSeg2(1767308400L, 1767319200L, WindowMark2.PLAIN)))
+        recorder.recordSplit(WindowAligner2.splitMidnight(WindowSeg2(1767308400L, 1767319200L, WindowMark2.PLAIN)))
         val snap = recorder.snapshot()
         assertEquals(4, snap.rounds)
         assertEquals(2, snap.layoutCount)

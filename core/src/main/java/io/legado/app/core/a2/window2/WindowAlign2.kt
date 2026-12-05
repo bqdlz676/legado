@@ -8,7 +8,7 @@ import java.time.LocalDate
  * 为什么单拆：自然日边界与周一起算在固定窗、滑动窗、跨夜切分三处重复出现；口径
  * 散点容易一处按周日出一周、一处按周一，故收口为纯函数。
  */
-internal object WindowAlign2 {
+internal object WindowAligner2 {
 
     /** 一日秒数：纯算口径，不计闰秒。 */
     const val SECONDS_PER_DAY: Long = 86400L
@@ -20,7 +20,7 @@ internal object WindowAlign2 {
     fun weekStart(epoch: Long): Long {
         val date = LocalDate.ofEpochDay(Math.floorDiv(epoch, SECONDS_PER_DAY))
         val mondayOffset = date.dayOfWeek.value - 1 // Mon=1..Sun=7 → 0..6
-        return dayStart(epoch) - mondayOffset * SECONDS_PER_DAY
+        return dayStart(epoch) - mondayOffset.toLong() * SECONDS_PER_DAY
     }
 
     /**
