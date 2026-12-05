@@ -247,3 +247,9 @@ SearchHitNavHostTest.kt:15
 未验证: 编译+单测，待云端 CI；cross-module-guard 与孤儿补扫本环境超时
 state: 有条件通过（编译面待 CI）
 RECEIPT: W383 | 验收 12 | 测试 46 条复核一致 | 硬缺陷 0 | 非阻断加固 2（O1/O2）
+
+## 8. 新发现问题（本次验收过程中当场查出的）
+
+1. **仓库级静态闸与编译面脱节**：本单 12 件静态全过、编译错 0，但同一提交触发的云端 Verify 里 `core/a2/` 存量代码产生 1998 条编译错（expr2 522、health2 216、window2 198 等），导致「编译面待 CI」这一条长期无法转绿。这是存量债务不是本单缺陷，但它让任何单的编译面验收都失去分辨力。｜处置：已入队
+2. **孤儿闸对本单近乎空判**：`check-orphan-entries.py` 默认只扫 `core/astro|core/host|core/render` 下的 `Sky*.kt`/`Field*.kt`，新建的 `core/host/<子包>/*Host.kt` 完全不在扫描范围，PASS 等于没判。｜处置：待裁
+3. **`debt-ratchet.py` 的 FAIL 已连续多单被归因为「并发 wip 基线漂移」**，说明该闸的基线是仓库级而非单级的，在并行写码期它必然红，失去告警意义。｜处置：待裁
