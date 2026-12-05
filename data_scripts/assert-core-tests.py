@@ -64,6 +64,7 @@ def main() -> int:
         return 1
 
     total = failures = errors = skipped = 0
+    skipped_cases = []
     for x in xmls:
         root = ET.parse(x).getroot()
         suites = [root] if root.tag == 'testsuite' else root.findall('testsuite')
@@ -72,6 +73,9 @@ def main() -> int:
             failures += int(s.get('failures', 0))
             errors += int(s.get('errors', 0))
             skipped += int(s.get('skipped', 0))
+            for tc in s.findall('testcase'):
+                if tc.find('skipped') is not None:
+                    skipped_cases.append(f"{tc.get('classname')}#{tc.get('name')}")
 
     print(f'core 测试总条数={total} 基线={baseline} failures={failures} errors={errors} skipped={skipped} XML={len(xmls)}')
 
@@ -79,7 +83,8 @@ def main() -> int:
         print(f'::error::core 单测失败 failures={failures} errors={errors}')
         return 1
     if skipped > 0:
-        print(f'::error::core 测试 skipped={skipped}（不允许跳过任何测试）')
+        names = '；'.join(sorted(skipped_cases)) if skipped_cases else '（未解析出名称）'
+        print(f'::error::core 测试 skipped={skipped}（不允许跳过任何测试）：{names}')
         return 1
     if total < baseline:
         # 下限闸：差值必须打出来，便于回看是被删了一部分还是整片漏跑。
