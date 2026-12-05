@@ -15,13 +15,16 @@ object Huffman2 {
         if (freq.isEmpty()) return HuffTree2(null, 0, emptyList(), HuffMark2.INVALID)
         if (freq.values.any { it < 0 }) return HuffTree2(null, 0, emptyList(), HuffMark2.INVALID)
 
-        val heap = freq.entries.map { HuffNode2.Leaf(it.key, it.value) }
+        // 显式标注元素类型：推断成 MutableList<Leaf> 后无法传入 MutableList<HuffNode2>（泛型不变）。
+        val heap: MutableList<HuffNode2> = freq.entries.map { HuffNode2.Leaf(it.key, it.value) }
             .toMutableList()
         sortHeap(heap)
 
         if (heap.size == 1) {
-            val leaf = heap.first()
-            val code = HuffCode2(leaf.symbol, leaf.freq, "0", HuffMark2.ASSUMED)
+            // heap 元素类型为基类 HuffNode2，不能再取 Leaf 专属的 symbol；直接用原始频次条目。
+            val only = freq.entries.first()
+            val leaf = HuffNode2.Leaf(only.key, only.value)
+            val code = HuffCode2(only.key, only.value, "0", HuffMark2.ASSUMED)
             return HuffTree2(leaf, 1, listOf(code), HuffMark2.ASSUMED)
         }
 
