@@ -51,7 +51,7 @@ class ProviderRegistry {
         object Ok : RegistryResult
 
         /** 同一类型已有实现且未允许覆盖；[existing] 是在旧实现本体（供排障对照）。 */
-        data class Conflict(val typeName: String, val existing: Any) : RegistryResult
+        data class Conflict(val typeName: String, val existing: Any?) : RegistryResult
 
         /** 登记内容非法（空实现等）；[reason] 给明确错误文本。 */
         data class Invalid(val reason: String) : RegistryResult
