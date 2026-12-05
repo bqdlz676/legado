@@ -52,6 +52,13 @@ object PrefaceLayoutContract {
     const val ILLUSTRATION_GAP_CELLS: Float = 0.8f
 
     /**
+     * 几何间隙比较容差：间隙由 `x + w + gap` 一类浮点加法推导，IEEE-754 单精度在
+     * 0.8 附近有 ~1e-6 尾差，会把「恰好等于间隙」的贴合误判为不足间隙；比较侧统一
+     * 留此容差，位置仍按名义间隙摆放。
+     */
+    const val GEOMETRY_EPSILON: Float = 1e-4f
+
+    /**
      * 标题 / 图注字号微缩下限比例：实占宽不得低于常规宽 × 此比例；再低影响可读判不可
      * 安放。与 [LineBreakPolicy] 微缩下限同口径（80%），低于 80% 属排版事故。
      */
@@ -353,7 +360,7 @@ object PrefaceLayoutContract {
                         "余白，须上层放宽版心或挪图",
                 )
             }
-            if (bandRect.clearanceTo(illuRect) < ILLUSTRATION_GAP_CELLS) {
+            if (bandRect.clearanceTo(illuRect) < ILLUSTRATION_GAP_CELLS - GEOMETRY_EPSILON) {
                 return ColophonResult.Conflict(
                     "题跋避图失败：竖排短句与插图间隙不足 $ILLUSTRATION_GAP_CELLS 格",
                 )
@@ -384,7 +391,7 @@ object PrefaceLayoutContract {
             val captionRect = RectCells((innerWidth - fitted.widthCells) / 2f,
                 illuRect.yCells + illuH + ILLUSTRATION_GAP_CELLS, fitted.widthCells,
                 CAPTION_LINE_HEIGHT_CELLS)
-            if (captionRect.clearanceTo(illuRect) < ILLUSTRATION_GAP_CELLS) {
+            if (captionRect.clearanceTo(illuRect) < ILLUSTRATION_GAP_CELLS - GEOMETRY_EPSILON) {
                 return ColophonResult.Conflict("题跋避图失败：图注与插图间隙不足 " +
                     "$ILLUSTRATION_GAP_CELLS 格")
             }

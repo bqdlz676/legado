@@ -101,10 +101,11 @@ object FontGlyphCoverageJudger {
 
         val reports = candidates.map { report(it, charset) }
 
-        // 择优确定序：覆盖数降序 → 并列时名义键字典序最靠前入选；不依赖 hash 序，同输入同入选。
-        // maxWith 取序内最大者，故并列兜底用名字降序，使字典序最小者在比较中胜出。
+        // 择优确定序：覆盖数最高者入选 → 并列时名义键字典序最靠前入选；不依赖 hash 序，同输入同入选。
+        // maxWith 取序内最大者：主键须用升序 compareBy 使覆盖数最大者胜出；并列兜底用名字降序，
+        // 使字典序最小者在比较中胜出。
         val best = reports.maxWith(
-            compareByDescending<FontGlyphCoverageReport> { it.coveredCount }
+            compareBy<FontGlyphCoverageReport> { it.coveredCount }
                 .thenByDescending { it.candidateName },
         )
         val bestCandidate = candidates[reports.indexOf(best)]

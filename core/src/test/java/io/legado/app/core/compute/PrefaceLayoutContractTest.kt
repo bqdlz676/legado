@@ -105,11 +105,11 @@ class PrefaceLayoutContractTest {
         assertFalse(caption.rect.intersects(illustration.rect))
         assertTrue(
             band.rect.clearanceTo(illustration.rect) >=
-                PrefaceLayoutContract.ILLUSTRATION_GAP_CELLS,
+                PrefaceLayoutContract.ILLUSTRATION_GAP_CELLS - PrefaceLayoutContract.GEOMETRY_EPSILON,
         )
         assertTrue(
             caption.rect.clearanceTo(illustration.rect) >=
-                PrefaceLayoutContract.ILLUSTRATION_GAP_CELLS,
+                PrefaceLayoutContract.ILLUSTRATION_GAP_CELLS - PrefaceLayoutContract.GEOMETRY_EPSILON,
         )
     }
 
