@@ -183,7 +183,7 @@ class PolyphoneResolverTest {
 
     @Test fun `车骑读 jì 骑马读 qí`() {
         expect("车骑", 1, "jì", PolyphoneResolver.Evidence.WORD_MATCH, PolyphoneResolver.Confidence.HIGH, true)
-        expect("骑马", 1, "qí", PolyphoneResolver.Evidence.WORD_MATCH, PolyphoneResolver.Confidence.HIGH, true)
+        expect("骑马", 0, "qí", PolyphoneResolver.Evidence.WORD_MATCH, PolyphoneResolver.Confidence.HIGH, true)
     }
 
     @Test fun `游说读 shuì 说话读 shuō`() {

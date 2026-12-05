@@ -145,7 +145,7 @@ object LayoutReflowAdjudicator {
         }
 
         val scope = resolveScope(request, effectiveLevel)
-        val pageIndex = if (effectiveLevel == ReflowLevel.CURRENT_PAGE) request.currentPageIndex else null
+        val pageIndex = if (effectiveLevel == ReflowLevel.REDRAW_ONLY) null else request.currentPageIndex
         return ReflowPlan(
             trigger = request.trigger,
             level = effectiveLevel,
@@ -194,7 +194,7 @@ object LayoutReflowAdjudicator {
 
             ReflowTrigger.CHAPTER_JUMP ->
                 if (request.jumpedChapterId == null || request.jumpedChapterId == request.currentChapterId)
-                    "跳转目标与当前章相同（${request.currentChapterId}），仅原地挂载，不重排"
+                    "同章跳转：跳转目标与当前章相同（${request.currentChapterId}），仅原地挂载，不重排"
                 else null
 
             ReflowTrigger.CONTENT_VERSION ->

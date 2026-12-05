@@ -239,12 +239,12 @@ object BookshelfStack {
         }
 
         prepared.forEach { entry ->
-            val gap = if (currentSlots.isEmpty()) 0f else BOOK_GAP_CELLS * scale
             val width = entry.stackWidth * scale
             // 行宽不足换行：当前行已有书且再加本叠会越界 → 收口当前行，另起一行。
-            if (currentSlots.isNotEmpty() && cursor + gap + width > rowWidthCells) {
+            if (currentSlots.isNotEmpty() && cursor + BOOK_GAP_CELLS * scale + width > rowWidthCells) {
                 closeRow()
             }
+            val gap = if (currentSlots.isEmpty()) 0f else BOOK_GAP_CELLS * scale
             val slot = buildSlot(entry, xCells = cursor + gap, scale = scale, orderIndex = order)
             currentSlots.add(slot)
             cursor += gap + width
@@ -316,8 +316,9 @@ object BookshelfStack {
             if (rowSlots.isNotEmpty() && cursor + gap + width > rowWidthCells) {
                 closeRow()
             }
-            rowSlots.add(buildSlot(entry, xCells = cursor + gap, scale = 1f, orderIndex = order))
-            cursor += gap + width
+            val rowGap = if (rowSlots.isEmpty()) 0f else BOOK_GAP_CELLS
+            rowSlots.add(buildSlot(entry, xCells = cursor + rowGap, scale = 1f, orderIndex = order))
+            cursor += rowGap + width
             order += 1
         }
         closePage()

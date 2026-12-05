@@ -236,7 +236,7 @@ class SpeechRatePolicyTest {
         val r = SpeechRatePolicy.evaluate(
             text = "一二三四五六七八九十",
             requestedRate = 1.0,
-            perCharMs = 300_000L,
+            perCharMs = 300_000_000L,
         )
         assertTrue(r is SpeechRateResult.EstimateOverflow)
         assertEquals(10, (r as SpeechRateResult.EstimateOverflow).spokenChars)

@@ -117,17 +117,19 @@ object InkStrokeProfile {
             width = width.coerceAtLeast(config.tipWidthRatio * config.baseWidth)
 
             // 抖动沿切线 / 法向两正交方向各叠一份确定性微扰；振幅按基准宽度比例给，
-            // 宽笔抖得略多、细笔抖得略少，避免细锋被抖断。
-            val jitterT = (rng.nextUnit() * 2.0 - 1.0) * amp
-            val jitterN = (rng.nextUnit() * 2.0 - 1.0) * amp
+            // 宽笔抖得略多、细笔抖得略少，避免细锋被抖断。起 / 收笔端点固定，不叠加抖动，
+            // 保证抽稀后首尾端点与原路径一致。
+            val isEndpoint = i == 0 || i == n - 1
+            val jitterT = if (isEndpoint) 0.0 else (rng.nextUnit() * 2.0 - 1.0) * amp
+            val jitterN = if (isEndpoint) 0.0 else (rng.nextUnit() * 2.0 - 1.0) * amp
             profilePoints.add(
                 StrokeProfilePoint(
-                    x = p.x + tangent.tx * jitterT + (-normal.ty) * jitterN,
-                    y = p.y + tangent.ty * jitterT + normal.tx * jitterN,
+                    x = p.x + tangent.tx * jitterT + normal.tx * jitterN,
+                    y = p.y + tangent.ty * jitterT + normal.ty * jitterN,
                     tangentX = tangent.tx,
                     tangentY = tangent.ty,
-                    normalX = (-normal.ty),
-                    normalY = normal.tx,
+                    normalX = normal.tx,
+                    normalY = normal.ty,
                     width = width,
                     pressureRatio = pressureRatio(p, speeds[i], config),
                     arcRatio = arcRatio,

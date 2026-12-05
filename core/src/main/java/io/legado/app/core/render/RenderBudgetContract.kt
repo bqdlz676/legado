@@ -217,10 +217,12 @@ interface RenderBudgetContract {
                     level, slowStreak, healthyStreak)
             }
 
-            val median = median(samples)
             val budgetMs = 1000.0 / targetFps
-            val slow = median > budgetMs * SLOW_HEADROOM
-            val healthy = median <= budgetMs * RECOVER_HEADROOM
+            // 防抖计数按当前帧（窗口最新一帧）判定：慢帧推进慢计数、健康帧清零；
+            // 中位数只作窗口估计，不参与连续慢 / 达标计数，避免快慢交替被中位拖成慢档。
+            val latestFrame = samples.last()
+            val slow = latestFrame > budgetMs * SLOW_HEADROOM
+            val healthy = latestFrame <= budgetMs * RECOVER_HEADROOM
 
             // ⑦ 防抖计数：慢帧推进慢计数并清零达标计数；健康帧反之；中性带两档都保持。
             var nextSlow = slowStreak

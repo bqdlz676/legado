@@ -117,7 +117,7 @@ object SearchHistoryPlanner {
         val cutoffMillis = nowMillis - retentionDays * DAY_MILLIS
         for (entry in merged) {
             when {
-                entry.lastUsedAtMillis < cutoffMillis -> eliminated += entry.eliminated(
+                entry.lastUsedAtMillis <= cutoffMillis -> eliminated += entry.eliminated(
                     reason = EliminationReason.OUTDATED,
                     detail = "最后使用时刻 ${entry.lastUsedAtMillis} 早于保留截止 $cutoffMillis" +
                         "（保留 ${retentionDays} 天）",
@@ -134,6 +134,7 @@ object SearchHistoryPlanner {
         survivors.sortWith(
             compareByDescending<MergedEntry> { it.lastUsedAtMillis }
                 .thenByDescending { it.frequency }
+                .thenByDescending { it.hitCount }
                 .thenBy { it.normalizedKey }
                 .thenBy { it.firstSeenMillis },
         )

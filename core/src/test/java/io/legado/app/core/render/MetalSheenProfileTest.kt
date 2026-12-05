@@ -18,7 +18,7 @@ class MetalSheenProfileTest {
 
     private fun resolve(
         light: MetalSheenProfileContract.Vec3D =
-            MetalSheenProfileContract.Vec3D(-1.0, -1.0, 1.0),
+            MetalSheenProfileContract.Vec3D(-1.0, -1.0, -1.0),
         viewTiltRad: Double = 0.0,
         roughness: Double = 0.2,
         rustRatio: Double = 0.0,

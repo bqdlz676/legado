@@ -283,17 +283,22 @@ object ColophonLayout {
             SealRole.LEISURE -> dateRect ?: nameRect
         }
         if (main == null) return emptyList()
+        // 侧旁候选的横向锚点取两行并集的左 / 右边界：短行侧旁的章不能压进长行横向跨度，
+        // 否则与另一行只剩行距气口（< 清退常量），须让位到长行边界之外。
+        val allLines = listOfNotNull(dateRect, nameRect)
+        val rightBound = allLines.maxOf { it.xCells + it.widthCells }
+        val leftBound = allLines.minOf { it.xCells }
 
         val byRole: List<RectCells> = when (role) {
             SealRole.NAME -> listOf(
-                RectCells(main.xCells + main.widthCells + clearance, main.yCells, edge, edge),
-                RectCells(main.xCells - clearance - edge, main.yCells, edge, edge),
+                RectCells(rightBound + clearance, main.yCells, edge, edge),
+                RectCells(leftBound - clearance - edge, main.yCells, edge, edge),
                 RectCells(main.xCells + main.widthCells - edge, main.yCells + main.heightCells + clearance, edge, edge),
             )
             SealRole.LEISURE -> listOf(
-                RectCells(main.xCells + main.widthCells - edge, main.yCells - clearance - edge, edge, edge),
-                RectCells(main.xCells + main.widthCells + clearance, main.yCells, edge, edge),
-                RectCells(main.xCells - clearance - edge, main.yCells, edge, edge),
+                RectCells(rightBound - edge, main.yCells - clearance - edge, edge, edge),
+                RectCells(rightBound + clearance, main.yCells, edge, edge),
+                RectCells(leftBound - clearance - edge, main.yCells, edge, edge),
             )
         }
         return byRole.filter { it.xCells >= 0f && it.yCells >= 0f &&

@@ -211,9 +211,10 @@ object ParagraphSegmenter {
                 }
 
                 else -> {
+                    val bodyOffset = line.start + leading.length
                     out += buildSegment(
-                        offset = line.start,
-                        endOffset = line.start + trimmed.length,
+                        offset = bodyOffset,
+                        endOffset = bodyOffset + trimmed.length,
                         kind = kind,
                         indent = indent,
                         leading = leading,
@@ -360,7 +361,7 @@ object ParagraphSegmenter {
             val end = (cursor + MAX_HARD_SPLIT_CHARS).coerceAtMost(trimmed.length)
             val chunk = trimmed.substring(cursor, end)
             val segLeading = if (first) leading else ""
-            val segOffset = if (first) contentOffset - leading.length else contentOffset + cursor
+            val segOffset = contentOffset + cursor
             chunks += buildSegment(
                 offset = segOffset,
                 endOffset = contentOffset + end,

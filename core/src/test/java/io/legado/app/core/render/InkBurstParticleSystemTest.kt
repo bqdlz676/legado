@@ -169,8 +169,9 @@ class InkBurstParticleSystemTest {
         val snapB = advancedSnapshot(systemB.step(DT, spec(count = 24)))
 
         assertFalse(snapA == snapB)
+        // 首爆快照粒子坐标都压在原点，异种子差异体现在初速度分量上。
         val someParticleDiffers = snapA.particles.zip(snapB.particles).any { (a, b) ->
-            a.x != b.x || a.y != b.y
+            a.vx != b.vx || a.vy != b.vy
         }
         assertTrue(someParticleDiffers)
     }

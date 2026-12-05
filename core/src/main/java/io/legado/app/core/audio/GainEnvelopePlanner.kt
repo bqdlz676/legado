@@ -215,7 +215,8 @@ object GainEnvelopePlanner {
             }
         }
 
-        val totalDuration = curves.values.flatten().maxOfOrNull { it.timestampMs } ?: events.last().timestampMs
+        // 总时长取最后一条事件时刻；斜坡端点超出末事件时刻部分不延展总时长。
+        val totalDuration = events.last().timestampMs
         return EnvelopeVerdict.Normal(
             curves = curves.mapValues { it.value.toList() },
             hasCrossfade = detectCrossfade(fades),

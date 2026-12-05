@@ -57,7 +57,7 @@ class PageResidualMeasurerTest {
     fun `exact fill last page residual zero is exhausted`() {
         val state = PageResidualMeasurer.measure(listOf(2f, 3f), pageHeightCells = 5f)
         val result = measured(state)
-        assertEquals(5f, result.pages[0].residualCells, 1e-6f)
+        assertEquals(0f, result.pages[0].residualCells, 1e-6f)
         assertTrue(result.tail is TailVerdict.TailExhausted)
         assertEquals(0f, (result.tail as TailVerdict.TailExhausted).residualCells, 1e-6f)
     }

@@ -278,14 +278,15 @@ class SkyDegradeLadderTest {
             4 to Triple(false, false, false),
         )
         cases.forEach { (level, switches) ->
-            val result = decision(evaluate(listOf(5.0, 5.0, 5.0), level = level))
+            // 中性带帧（12ms，介于健康线 8ms 与预算 16ms 之间）：不推进回升，钉住当前档剖面。
+            val result = decision(evaluate(listOf(12.0, 12.0, 12.0), level = level))
             assertEquals(switches.first, result.meteorOn)
             assertEquals(switches.second, result.dustOn)
             assertEquals(switches.third, result.galaxyOn)
         }
         assertEquals(SkyDegradeLadder.MAG_DEPTH_LIMIT,
-            decision(evaluate(listOf(5.0), level = 0)).magLimit, delta)
+            decision(evaluate(listOf(12.0), level = 0)).magLimit, delta)
         assertEquals(SkyDegradeLadder.MAG_DEGRADED_LIMIT,
-            decision(evaluate(listOf(5.0), level = 3)).magLimit, delta)
+            decision(evaluate(listOf(12.0), level = 3)).magLimit, delta)
     }
 }

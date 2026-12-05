@@ -257,7 +257,7 @@ class HostViewDescriptorTest {
 
     @Test
     fun `sorted order descriptor carries position keys and missing fields`() {
-        val books = listOf(entry("a", title = "甲"), entry("b", title = "乙"))
+        val books = listOf(entry("a", title = "A 书"), entry("b", title = "B 书"))
         val result = ShelfSortPlanner.plan(books, request("TITLE", SortDirection.ASC))
         val descriptor = result.toOrderDescriptor(request("TITLE", SortDirection.ASC))
 

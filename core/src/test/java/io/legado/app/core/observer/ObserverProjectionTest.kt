@@ -253,7 +253,8 @@ class ObserverProjectionTest {
 
     @Test
     fun `no sensor fallback degrades to manual and never returns null`() {
-        val broken = Observer.of(20.0, 30.0, 0.0, 0L, Double.NaN, Double.NaN, 0.0, SENSOR)
+        // 直构快照：工厂 `of` 会把非有限姿态回零，缺失信号须在进兜底前保留为 NaN。
+        val broken = Observer(20.0, 30.0, 0.0, 0L, Double.NaN, Double.NaN, 0.0, SENSOR)
         val result = ObserverFallback.noSensorFallback(broken)
         assertNotNull(result.observer)
         assertTrue(result.degraded)

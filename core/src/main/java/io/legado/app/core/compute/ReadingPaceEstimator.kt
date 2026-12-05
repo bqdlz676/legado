@@ -282,22 +282,28 @@ object ReadingPaceEstimator {
         var longPauses = 0
         // 首条推进计入本段开场阅读；其无前导间隔，不参与时长剔除判定。
         var charsRead = events.first().charsAdvanced
+        // 上一条有效保留事件的时刻；瞬时误触事件本身是噪声，剔除后不重新锚定，
+        // 下一条有效事件与上一条有效事件直接配对，避免把误触时刻并进有效间隔。
+        var lastKeptTs = events.first().timestampMs
 
         for (index in 1 until events.size) {
-            val prev = events[index - 1]
             val cur = events[index]
-            val gap = cur.timestampMs - prev.timestampMs
+            val gap = cur.timestampMs - lastKeptTs
             when {
-                // 瞬时误触：间隔短于下限，不计时长；该条推进字数也不计入阅读量。
+                // 瞬时误触：间隔短于下限，不计时长；该条推进字数也不计入阅读量；不更新锚点。
                 gap < MIN_GAP_MS -> instantTouches += 1
-                // 超长停顿：间隔长于上限，切开不计；该条推进字数也不计入阅读量。
-                gap > MAX_PAUSE_MS -> longPauses += 1
+                // 超长停顿：间隔长于上限，切开不计；停顿边界落到本条事件，下一条从本条起算。
+                gap > MAX_PAUSE_MS -> {
+                    longPauses += 1
+                    lastKeptTs = cur.timestampMs
+                }
                 // 有效间隔：计入时长与字数，昼夜按目的事件标注分账。
                 else -> {
                     admissibleGaps += 1
                     effectiveMs += gap
                     if (cur.isNight) nightMs += gap else dayMs += gap
                     charsRead += cur.charsAdvanced
+                    lastKeptTs = cur.timestampMs
                 }
             }
         }

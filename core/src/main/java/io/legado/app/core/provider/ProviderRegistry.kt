@@ -67,7 +67,7 @@ class ProviderRegistry {
     @Synchronized
     fun <T : Any> register(
         type: Class<T>,
-        impl: T,
+        impl: T?,
         dependsOn: List<KClass<*>> = emptyList(),
         overwrite: Boolean = false,
     ): RegistryResult {
@@ -99,7 +99,7 @@ class ProviderRegistry {
      * 显式登记上。缺省实现为空同样返回 [RegistryResult.Invalid]，不静默放行。
      */
     @Synchronized
-    fun <T : Any> registerDefault(type: Class<T>, impl: T): RegistryResult {
+    fun <T : Any> registerDefault(type: Class<T>, impl: T?): RegistryResult {
         if (impl == null) {
             return RegistryResult.Invalid("缺省实现为空：${type.name}")
         }

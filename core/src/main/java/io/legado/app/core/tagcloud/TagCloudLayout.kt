@@ -366,9 +366,9 @@ object TagCloudLayout {
         return layout(inputs, fontTiers, maxDisplay)
     }
 
-    /** 摊平层级树：父标签键与子标签值都属正式名清单，不能只收子级漏掉父级。 */
+    /** 摊平层级树：父标签键与子标签值都属正式名清单；未分类是收纳桶不是标签，其键不计入。 */
     private fun allLabels(taxonomy: Map<String, List<String>>): List<String> =
-        (taxonomy.keys + taxonomy.values.flatten()).distinct()
+        (taxonomy.keys.filter { it != TagTaxonomyBuilder.UNCLASSIFIED } + taxonomy.values.flatten()).distinct()
 
     /** 合并条目私有收口：计数累加，热度取两条里更大的一个；原序号取首次出现位置。 */
     private data class MergedEntry(

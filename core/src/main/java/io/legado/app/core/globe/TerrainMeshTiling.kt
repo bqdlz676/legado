@@ -197,8 +197,8 @@ object TerrainMeshTiling {
             return TerrainMeshResult.InsufficientData(REASON_INDEX_OVERFLOW)
         }
 
-        // ⑥ 窗口夹取：半开区间夹到 [0, sampledRows) / [0, sampledCols)；
-        //    夹取后任一空段落窗口为空。
+        // ⑥ 窗口夹取：半开区间按格元 NW 顶点夹到有效格元域 [0, sampledRows-1) /
+        //    [0, sampledCols-1)；夹取后任一空段落窗口为空。
         val clamped = clampWindow(window, sampledRows, sampledCols)
             ?: return TerrainMeshResult.InsufficientData(REASON_WINDOW_EMPTY)
 
@@ -268,8 +268,8 @@ object TerrainMeshTiling {
         )
 
         // ⑩ 全场覆盖 → MeshBuilt；窗口只切出子集 → Clipped 带原因，不冒充全场。
-        val fullCover = clamped.rowStart == 0 && clamped.rowEndExclusive == sampledRows &&
-            clamped.colStart == 0 && clamped.colEndExclusive == sampledCols
+        val fullCover = clamped.rowStart == 0 && clamped.rowEndExclusive == sampledRows - 1 &&
+            clamped.colStart == 0 && clamped.colEndExclusive == sampledCols - 1
         return if (fullCover) {
             built
         } else {
@@ -309,7 +309,8 @@ object TerrainMeshTiling {
     )
 
     /**
-     * 窗口夹取：`null` 视为全场；越界值四边夹回 [0, rows) / [0, cols)；
+     * 窗口夹取：`null` 视为全场；窗口按格元 NW 顶点索引，有效域为
+     * `[0, rows-1) × [0, cols-1)`（格元比顶点网格少一行一列）；越界值四边夹回域内；
      * 夹取后任一区间 start≥end 返回 `null`（调用方落窗口为空分支）。
      */
     private fun clampWindow(
@@ -317,13 +318,18 @@ object TerrainMeshTiling {
         rows: Int,
         cols: Int,
     ): WindowClamp? {
+        // 格元行 / 列有效起点域为 [0, rows-2) / [0, cols-2)，独占终点域为 (0, rows-1] / (0, cols-1]。
+        val lastCellRow = rows - 2
+        val lastCellCol = cols - 2
+        val lastRow = rows - 1
+        val lastCol = cols - 1
         if (window == null) {
-            return WindowClamp(0, rows, 0, cols, outOfBounds = false)
+            return WindowClamp(0, lastRow, 0, lastCol, outOfBounds = false)
         }
-        val rs = window.rowStart.coerceIn(0, rows)
-        val re = window.rowEndExclusive.coerceIn(0, rows)
-        val cs = window.colStart.coerceIn(0, cols)
-        val ce = window.colEndExclusive.coerceIn(0, cols)
+        val rs = window.rowStart.coerceIn(0, lastCellRow)
+        val re = window.rowEndExclusive.coerceIn(1, lastRow)
+        val cs = window.colStart.coerceIn(0, lastCellCol)
+        val ce = window.colEndExclusive.coerceIn(1, lastCol)
         val oob = window.rowStart != rs || window.rowEndExclusive != re ||
             window.colStart != cs || window.colEndExclusive != ce
         if (rs >= re || cs >= ce) return null

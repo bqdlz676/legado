@@ -100,7 +100,7 @@ class AnnotationRubyLayoutTest {
     fun `换行注音行高追加第二注音行补偿`() {
         // 红点：换行注音未补第二行高，两条用例行高相等，本断言红。
         val wrapped = AnnotationRubyLayout.plan(
-            units = listOf(unit(0, "乙", ruby = listOf("abc"))),
+            units = listOf(unit(0, "乙", ruby = listOf("abcde"))),
             baseFontSizePx = 18f,
         )
         val plain = AnnotationRubyLayout.plan(

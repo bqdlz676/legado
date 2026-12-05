@@ -76,8 +76,9 @@ class SupplyLineContractTest {
     fun `starving when stock hits floor carries derivable decay and loss data`() {
         // 断粮档：存量触底落 Starving；后果必须是可推演数据（剩余天数 / 士气衰减 / 兵力折损 / 倾向），
         // 不许只给布尔值。
+        // 日运力 10 < 日耗 20 → 日亏空 10；存量 0 触底，落断粮。
         val outcome = SupplyLineContract.Contract.evaluate(
-            snapshot(currentStock = 0.0, dailyConsumption = 20.0),
+            snapshot(currentStock = 0.0, dailyCapacity = 10.0, dailyConsumption = 20.0),
         )
         assertTrue("存量触底应判断粮", outcome is SupplyLineContract.SupplyOutcome.Starving)
         val starving = outcome as SupplyLineContract.SupplyOutcome.Starving

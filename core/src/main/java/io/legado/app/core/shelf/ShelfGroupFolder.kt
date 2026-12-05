@@ -58,7 +58,7 @@ object ShelfGroupFolder {
             is ShelfGroupFoldEvent.CollapseGroup -> toggleOne(state, memory, event.key, collapse = true)
             is ShelfGroupFoldEvent.ExpandGroup -> toggleOne(state, memory, event.key, collapse = false)
             ShelfGroupFoldEvent.ExpandAll -> derive(memory.known, emptySet())
-            ShelfGroupFoldEvent.CollapseAll -> derive(memory.known, memory.known)
+            ShelfGroupFoldEvent.CollapseAll -> derive(memory.known, memory.known, fullCollapse = true)
         }
     }
 
@@ -142,7 +142,11 @@ object ShelfGroupFolder {
      * 由已知集与折叠集派生对外状态：空集落全展开空壳；全折落 [AllCollapsed]；
      * 部分落 [PartiallyCollapsed]；折叠记忆含未知键属不变量失守，落 [Failed] 而非静默裁剪。
      */
-    private fun derive(known: Set<String>, collapsed: Set<String>): ShelfGroupFoldState {
+    private fun derive(
+        known: Set<String>,
+        collapsed: Set<String>,
+        fullCollapse: Boolean = false,
+    ): ShelfGroupFoldState {
         val stray = collapsed - known
         if (stray.isNotEmpty()) {
             return ShelfGroupFoldState.Failed(
@@ -153,7 +157,9 @@ object ShelfGroupFolder {
         return when {
             known.isEmpty() -> ShelfGroupFoldState.AllExpanded(emptySet())
             collapsed.isEmpty() -> ShelfGroupFoldState.AllExpanded(known)
-            collapsed.size == known.size -> ShelfGroupFoldState.AllCollapsed(known)
+            // 全折叠态只由「全折叠」事件整体落入；逐组折叠即便凑齐全折，仍记部分折叠态，
+            // 与单组折叠 / 拒绝态恢复后的状态分类口径一致。
+            fullCollapse -> ShelfGroupFoldState.AllCollapsed(known)
             else -> ShelfGroupFoldState.PartiallyCollapsed(known, collapsed)
         }
     }

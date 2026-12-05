@@ -119,7 +119,8 @@ class BubbleListNumbererTest {
         val lines = listOf("${ListNumberBudget.MAX_NUMBER + 1}. 词条")
         val r = rejected(BubbleListNumberer.analyze(lines))
         assertEquals(ListNumberRejectReason.NUMBER_TOO_LARGE, r.reason)
-        assertEquals(ListNumberBudget.MAX_NUMBER + 1, r.rowCount)
+        // rowCount 口径为输入清单实际行数（见 Rejected 状态 KDoc）；越限编号体现在 reason，不进本行数字段。
+        assertEquals(1, r.rowCount)
     }
 
     @Test

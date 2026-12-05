@@ -219,9 +219,14 @@ interface ThemeTokenDeriveContract {
 
             ladder.forEachIndexed { index, tRaw ->
                 val role = ROLE_CYCLE[index % ROLE_CYCLE.size]
-                // 暗色套反转阶梯：亮色 t 从前景端推向底色端；暗色 t' = 1−t，前景端仍在序号 0。
-                val t = if (mode == TokenMode.LIGHT) tRaw else 1.0 - tRaw
-                val lightness = seedHsl.third + (bgHsl.third - seedHsl.third) * t
+                // 亮色前景端取种子深墨明度；暗色前景端取其对偶浅墨明度（1−种子明度），
+                // 底色端始终接底色明度；t ∈ [0,1] 从前景端推向底色端，暗色不另做阶梯反转。
+                val fgLightness = if (mode == TokenMode.LIGHT) {
+                    seedHsl.third
+                } else {
+                    1.0 - seedHsl.third
+                }
+                val lightness = fgLightness + (bgHsl.third - fgLightness) * tRaw
                 val saturation = if (role == TokenRole.ACCENT) {
                     min(1.0, seedHsl.second + ACCENT_SATURATION_BOOST)
                 } else {

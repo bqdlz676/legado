@@ -91,10 +91,8 @@ object ComponentFeedbackChain {
                     maxDisplacement = maxOf(maxDisplacement, event.displacementPx)
                     if (event.displacementPx >= thresholds.dragDisplacementPx) {
                         frames.add(FeedbackFrame(ChainPhase.DRAGGING, tiers.getValue(ChainPhase.DRAGGING), event.timestampMillis))
-                    } else {
-                        // 未越拖拽阈值的移动仍处按压相位，沿用按压档。
-                        frames.add(FeedbackFrame(ChainPhase.PRESSED, tiers.getValue(ChainPhase.PRESSED), event.timestampMillis))
                     }
+                    // 未越拖拽阈值的移动仍停留在按压相位，不另落一帧按压，避免链上重复按压帧。
                 }
                 GestureKind.LongPressTrigger -> {
                     longPressFired = true
@@ -154,6 +152,7 @@ object ComponentFeedbackChain {
     ): FeedbackChainResult {
         val suppressed = GestureVerdict.entries
             .filter { it.priorityRank > winner.priorityRank }
+            .sortedBy { it.priorityRank }
             .map {
                 SuppressedGesture(
                     verdict = it,

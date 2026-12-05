@@ -299,6 +299,7 @@ object FootnoteFlow {
         return when {
             pending.isNotEmpty() || wholeDeferred -> FootnoteFlowResult.Degraded(
                 pages = pages,
+                carried = carried,
                 reason = when {
                     pending.isNotEmpty() ->
                         "末页仍有 ${pending.size} 条注文顺延未决；整条顺延 " +

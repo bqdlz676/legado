@@ -153,7 +153,7 @@ class ShelfGroupSummarizerTest {
         assertEquals(2, ungrouped.bookCount)
         assertEquals(2, ungrouped.absorbedBlankKeyCount)
         assertEquals(2, state.remappedBlankKeyCount)
-        assertEquals(1, summaryOf(state, "Alpha").absorbedBlankKeyCount)
+        assertEquals(0, summaryOf(state, "Alpha").absorbedBlankKeyCount)
     }
 
     @Test

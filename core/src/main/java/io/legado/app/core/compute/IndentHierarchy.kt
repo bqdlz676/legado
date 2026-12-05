@@ -207,8 +207,10 @@ object IndentHierarchy {
                 val rawLevel = paragraph.nestLevel
                 val overLimit = rawLevel > config.maxQuoteLevels
                 val cappedLevel = minOf(rawLevel, config.maxQuoteLevels)
+                // 顶层引文即左缩一档；每深一层再加一档；超限封顶后按封顶层级计左缩，不再加档。
+                val leftIndent = if (overLimit) cappedLevel * step else (rawLevel + 1) * step
                 val base = ClampBase(
-                    left = cappedLevel * step,
+                    left = leftIndent,
                     first = 0,
                     level = cappedLevel,
                     overLimit = overLimit,

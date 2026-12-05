@@ -244,13 +244,14 @@ class BatchImpactEstimatorTest {
             book("m1"),
         )
         val result = BatchImpactEstimator.estimate(books, BatchOperation.CLEAR_GROUP)
-        val summary = summaryOf(result)
-        val reasons = summary.skipped.map { it.reason }
+        // 夹具四条全部被跳过，落 AllSkipped 分支；跳过清单从 AllSkipped.skipped 读取。
+        val allSkipped = result as EstimateResult.AllSkipped
+        val reasons = allSkipped.skipped.map { it.reason }
         assertEquals(
             listOf(SkipReason.BLANK_ID, SkipReason.DUPLICATE_ID, SkipReason.NOT_IN_GROUP, SkipReason.NOT_IN_GROUP),
             reasons,
         )
-        assertEquals(listOf("m1", "m2"), summary.skipped.filter { it.reason == SkipReason.NOT_IN_GROUP }.map { it.bookId })
+        assertEquals(listOf("m1", "m2"), allSkipped.skipped.filter { it.reason == SkipReason.NOT_IN_GROUP }.map { it.bookId })
     }
 
     @Test

@@ -156,9 +156,17 @@ object MarginNoteLayout {
 
         kept.forEach { note ->
             val anchorY = anchorY(note, spec)
-            placeInSide(note, spec, anchorY, MarginColumn.RIGHT, spec.rightMarginWidth, rightPlaced)
-                ?: placeInSide(note, spec, anchorY, MarginColumn.LEFT, spec.leftMarginWidth, leftPlaced)
-                ?: demoted.add(footnote(note, "左右页边均容不下，转页末脚注"))
+            val right = placeInSide(note, spec, anchorY, MarginColumn.RIGHT, spec.rightMarginWidth, rightPlaced)
+            if (right != null) {
+                rightPlaced += right
+            } else {
+                val left = placeInSide(note, spec, anchorY, MarginColumn.LEFT, spec.leftMarginWidth, leftPlaced)
+                if (left != null) {
+                    leftPlaced += left
+                } else {
+                    demoted.add(footnote(note, "左右页边均容不下，转页末脚注"))
+                }
+            }
         }
 
         return Placement(placed = rightPlaced + leftPlaced, demoted = demoted)

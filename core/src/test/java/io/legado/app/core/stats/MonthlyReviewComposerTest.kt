@@ -131,7 +131,7 @@ class MonthlyReviewComposerTest {
         assertTrue(oneDay.needsFallback)
 
         val twoDay = compose(stats(streak = 2)).sections.on(ReviewDimension.STREAK)
-        assertEquals(ReviewTier.SECONDARY, twoDay.tier)
+        assertEquals(ReviewTier.PRIMARY, twoDay.tier)
         assertFalse(twoDay.needsFallback)
         assertEquals("2", twoDay.formattedValue)
     }
@@ -303,8 +303,8 @@ class MonthlyReviewComposerTest {
         assertEquals(ReviewTier.HIDDEN, zero.sections.on(ReviewDimension.READING).tier)
 
         val one = compose(stats(covered = 1, reading = 1))
-        assertEquals(ReviewTier.SECONDARY, one.sections.on(ReviewDimension.COVERED).tier)
-        assertEquals(ReviewTier.SECONDARY, one.sections.on(ReviewDimension.READING).tier)
+        assertEquals(ReviewTier.PRIMARY, one.sections.on(ReviewDimension.COVERED).tier)
+        assertEquals(ReviewTier.PRIMARY, one.sections.on(ReviewDimension.READING).tier)
     }
 
     @Test

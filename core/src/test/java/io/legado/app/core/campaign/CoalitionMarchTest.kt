@@ -36,7 +36,7 @@ class CoalitionMarchTest {
         // 两方同时到：各 2 日，公约 2 落下标 1；全员同日 → Converged。
         val armies = listOf(
             army("a", "左翼军", days = 2, strength = 100.0),
-            army("b", "右翼军", days = 2, strength = 80.0),
+            army("b", "右翼军", days = 2, strength = 80.0, rank = CoalitionMarchContract.OfficerRank.GENERAL),
         )
         val outcome = CoalitionMarchContract.Contract.plan(armies, route(size = 3))
         assertTrue("两方同日到位应会合", outcome is CoalitionMarchContract.CoalitionOutcome.Converged)
@@ -52,7 +52,7 @@ class CoalitionMarchTest {
         val armies = listOf(
             army("a", "前军", days = 3, strength = 120.0),
             army("b", "中军", days = 3, strength = 150.0),
-            army("c", "后军", days = 3, strength = 90.0),
+            army("c", "后军", days = 3, strength = 90.0, rank = CoalitionMarchContract.OfficerRank.GENERAL),
         )
         val outcome = CoalitionMarchContract.Contract.plan(armies, route(size = 3))
         assertTrue("三方同日到位应会合", outcome is CoalitionMarchContract.CoalitionOutcome.Converged)
@@ -96,7 +96,7 @@ class CoalitionMarchTest {
         // 军令优先级同为 1，兵力高者在前。
         val armies = listOf(
             army("a", "弱军", days = 2, strength = 100.0, priority = 1),
-            army("b", "强军", days = 2, strength = 160.0, priority = 1),
+            army("b", "强军", days = 2, strength = 160.0, priority = 1, rank = CoalitionMarchContract.OfficerRank.GENERAL),
         )
         val converged = CoalitionMarchContract.Contract.plan(armies, route(size = 3))
             as CoalitionMarchContract.CoalitionOutcome.Converged
@@ -109,7 +109,7 @@ class CoalitionMarchTest {
         // 优先级 1 虽兵力少，仍排在优先级 2 的重兵之前。
         val armies = listOf(
             army("a", "优先军", days = 2, strength = 100.0, priority = 1),
-            army("b", "重兵军", days = 2, strength = 200.0, priority = 2),
+            army("b", "重兵军", days = 2, strength = 200.0, priority = 2, rank = CoalitionMarchContract.OfficerRank.GENERAL),
         )
         val converged = CoalitionMarchContract.Contract.plan(armies, route(size = 3))
             as CoalitionMarchContract.CoalitionOutcome.Converged
@@ -122,7 +122,7 @@ class CoalitionMarchTest {
         val armies = listOf(
             army("a", "一军", days = 2, strength = 120.5),
             army("b", "二军", days = 2, strength = 80.25),
-            army("c", "三军", days = 2, strength = 49.25),
+            army("c", "三军", days = 2, strength = 49.25, rank = CoalitionMarchContract.OfficerRank.GENERAL),
         )
         val converged = CoalitionMarchContract.Contract.plan(armies, route(size = 3))
             as CoalitionMarchContract.CoalitionOutcome.Converged
@@ -198,7 +198,7 @@ class CoalitionMarchTest {
     fun `plan result deterministic across repeated calls`() {
         // 确定性：同一快照两次编排结论一致，排序兜底到标识。
         val armies = listOf(
-            army("c", "丙军", days = 2, strength = 110.0, priority = 2),
+            army("c", "丙军", days = 2, strength = 110.0, priority = 2, rank = CoalitionMarchContract.OfficerRank.GENERAL),
             army("a", "甲军", days = 2, strength = 110.0, priority = 1),
             army("b", "乙军", days = 2, strength = 140.0, priority = 1),
         )

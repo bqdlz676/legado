@@ -137,11 +137,17 @@ object TableGridLayout {
             for (c in 0 until columnCount) {
                 val blank = cells[r][c].isEmpty()
                 // 上一格非空为合并起点；上一格本身是合并续格则沿链回溯到起点，连续留空整段并入。
+                // 表头行（第 0 行）不做合并起点：首行标题格下方的留空按普通空单元格占位补位，
+                // 不并入表头。
                 if (r > 0 && blank && (cells[r - 1][c].isNotEmpty() || mergeUp[r - 1][c])) {
-                    mergeUp[r][c] = true
                     var top = r - 1
                     while (top > 0 && mergeUp[top][c]) top -= 1
-                    rowSpan[top][c] += 1
+                    if (top != 0) {
+                        mergeUp[r][c] = true
+                        rowSpan[top][c] += 1
+                    } else {
+                        rowSpan[r][c] = 1
+                    }
                 } else {
                     rowSpan[r][c] = 1
                 }

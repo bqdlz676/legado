@@ -161,8 +161,8 @@ interface GlowHaloProfileContract {
         /** 暖金目标绿通道：暖金中间调，略高于基色绿通道。 */
         private const val WARM_TARGET_GREEN: Int = 205
 
-        /** 暖金目标蓝通道：冷色压低，越外层越去蓝偏金。 */
-        private const val WARM_TARGET_BLUE: Int = 110
+        /** 暖金目标蓝通道：冷色压低，越外层越去蓝偏金；目标值须低于常见基色蓝，保证外扩只降不升。 */
+        private const val WARM_TARGET_BLUE: Int = 60
 
         /** 最外层向暖目标混合的最大比例；内层基色保留为主，只向外逐层偏暖。 */
         private const val WARM_SHIFT_MAX: Double = 0.85

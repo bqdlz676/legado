@@ -353,7 +353,7 @@ object ArchiveImportSelector {
         val losers = mutableListOf<Pair<IndexedCandidate, IndexedCandidate>>()
         byName.values.forEach { group ->
             val winner = group.maxWithOrNull(
-                compareByDescending<IndexedCandidate> { it.entry.uncompressedSize }
+                compareBy<IndexedCandidate> { it.entry.uncompressedSize }
                     .thenBy { it.index },
             )!!
             kept.add(winner)

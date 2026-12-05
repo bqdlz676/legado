@@ -338,14 +338,12 @@ class BuiltTimeline internal constructor(
         // 起笔瞬间（raw = 0）笔画尚未显形，不计入已显；活动笔一旦起笔才计入。
         val strokesShown = completedCount + if (rawInner > eps) 1 else 0
 
-        val innerProgress = if (activeStroke != null) {
-            if (direction == BrushWritingTimeline.PlaybackDirection.BACKWARD) {
-                PROGRESS_MAX - rawInner
-            } else {
-                rawInner
-            }
-        } else {
-            PROGRESS_MIN
+        val innerProgress = when {
+            // 全部写完：无活动笔画，内进度归满程。
+            finished -> PROGRESS_MAX
+            activeStroke != null -> rawInner
+            // 笔间停顿：无活动笔画，内进度归 0。
+            else -> PROGRESS_MIN
         }
         return BrushWritingTimeline.BrushTimelineState.Frame(
             strokesShown = strokesShown,

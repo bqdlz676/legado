@@ -106,16 +106,16 @@ class CardListReducerTest {
     @Test
     fun `sort by title orders and breaks tie by key`() {
         val list = listOf(
-            item("c", "史记"),
-            item("a", "汉书"),
-            item("b", "史记"),
+            item("c", "B-title"),
+            item("a", "A-title"),
+            item("b", "B-title"),
         )
         val sorted = CardListReducer.reduce(list, CardListAction.SortByTitle)
         assertEquals(CardListOutcome.SORTED, sorted.outcome)
 
-        // 汉书在前；两个「史记」并列，按键字典序兜底：键 b 先于 c。
+        // A-title 在前；两个 B-title 并列，按键字典序兜底：键 b 先于 c。
         assertEquals(listOf("a", "b", "c"), sorted.items.map { it.key })
-        assertEquals("汉书", sorted.items[0].content.title)
+        assertEquals("A-title", sorted.items[0].content.title)
     }
 
     @Test

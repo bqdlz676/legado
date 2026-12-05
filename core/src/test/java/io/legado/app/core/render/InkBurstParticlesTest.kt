@@ -77,8 +77,11 @@ class InkBurstParticlesTest {
     @Test
     fun `gravity pulls the burst downward on average`() {
         val config = InkBurstParticlesConfig(gravityY = 30.0)
-        val meanVy = burstParticles(burst(count = 24, config = config)).map { it.vy }.average()
-        // 初始 vy 关于 0 对称，重力逐帧叠向下分量；平均 vy 须为正（y 向下）。
+        val initial = burstParticles(burst(count = 24, config = config))
+        val snapshot = BurstFrameSnapshot(0, initial)
+        val advanced = burstParticles(InkBurstParticles.advance(snapshot, DEFAULT_DT, config))
+        val meanVy = advanced.map { it.vy }.average()
+        // 初始 vy 关于 0 对称，重力逐帧叠向下分量；推进一帧后平均 vy 须为正（y 向下）。
         assertTrue("重力下坠后平均纵向速度须向下", meanVy > 0.0)
     }
 

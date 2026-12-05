@@ -138,7 +138,7 @@ object SearchRankFusion {
             if (truncated) {
                 skipped += SkippedSource(
                     channel = src.channel,
-                    reason = "该路命中 ${src.hits.size} 条超单路上限 $maxPerSource，保留前 $maxPerSource 条",
+                    reason = "该路命中 ${src.hits.size} 条超单路上限 $maxPerSource，保留前 $maxPerSource 条，丢弃 ${src.hits.size - kept.size} 条",
                     kept = kept.size,
                     dropped = src.hits.size - kept.size,
                 )

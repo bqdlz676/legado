@@ -108,9 +108,10 @@ class BattleOutcomeSummaryTest {
     @Test
     fun `standard defeat records blue as loser and accumulates losses`() {
         // 标准败局：两回合蓝方兵力持续走低，累计损耗 60 落 30..70 区间，败方记为蓝方。
+        // 兵力按连续链记账：回合 2 的 before 承接回合 1 末态（红 80 / 蓝 60）。
         val events = listOf(
             event(1, twoSides(redAfter = 80.0, blueAfter = 60.0)),
-            event(2, twoSides(redAfter = 75.0, blueAfter = 30.0)),
+            event(2, twoSides(redAfter = 75.0, blueAfter = 30.0, redBefore = 80.0, blueBefore = 60.0)),
         )
         val result = BattleOutcomeSummaryContract.Contract.summarize(events, baseline())
         val summary = summarized(result).summary
@@ -122,7 +123,7 @@ class BattleOutcomeSummaryTest {
     fun `casualty far over interval lands severe over deviation`() {
         // 伤亡超区间：红方损耗 80，区间 10..30，倍率 2.67 > 1.25 → SEVERE / CASUALTY_OVER。
         val events = listOf(
-            event(1, listOf(side("red", before = 100.0, after = 20.0), side("blue", after = 40.0))),
+            event(1, listOf(side("red", before = 100.0, after = 20.0), side("blue", after = 10.0))),
         )
         val result = BattleOutcomeSummaryContract.Contract.summarize(
             events,

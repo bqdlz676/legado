@@ -289,7 +289,8 @@ class LinePageAssemblerTest {
         val paged = assemble(segments, viewportNarrow, ParagraphSegmenter.TextOrientation.HORIZONTAL)
 
         assertEquals(2, paged.pages.size)
-        assertEquals(2, paged.pages[0].lines.size)
+        // 回退把本页末条让到次页：本页留 1 条，次页得 2 条，消除孤行。
+        assertEquals(1, paged.pages[0].lines.size)
         assertEquals("孤行回退后次页至少两条流带", 2, paged.pages[1].lines.size)
         // 次页两条流带偏移仍连续相接。
         val secondPage = paged.pages[1].lines

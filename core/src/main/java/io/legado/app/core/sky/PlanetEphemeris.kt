@@ -425,14 +425,15 @@ object PlanetEphemeris {
 
     /** 儒略日 → 公历年（Fliegel–Van Flandern 整数历法式，仅用于有效年限比对）。 */
     private fun civilYear(jd: Double): Int {
-        var l = jd + 68569.0
-        val n = floor(4.0 * l / 146097.0)
-        l -= floor((146097.0 * n + 3.0) / 4.0)
-        val i = floor(4000.0 * (l - 1.0) / 1461001.0)
-        l -= floor(1461.0 * i / 4.0) + 31.0
-        val k = floor(80.0 * l / 2447.0)
-        val y = 100.0 * (n - 49.0) + i + floor(k / 11.0)
-        return floor(y).toInt()
+        val jdn = floor(jd + 0.5).toInt()
+        val a = jdn + 32044
+        val b = floor((4.0 * a + 3.0) / 146097.0).toInt()
+        val c = a - floor(146097.0 * b / 4.0).toInt()
+        val d = floor((4.0 * c + 3.0) / 1461.0).toInt()
+        val e = c - floor(1461.0 * d / 4.0).toInt()
+        val m = floor((5.0 * e + 2.0) / 153.0).toInt()
+        val year = 100 * b + d - 4800 + floor(m / 10.0).toInt()
+        return year
     }
 
     /** 角度归一到 [0,360)；非有限值原样返回交上层闸门。 */

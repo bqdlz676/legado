@@ -129,7 +129,7 @@ object ReadingFocusOrder {
         val mainFlow = mutableListOf<FocusItem>()
         val groups = mutableListOf<FocusGroup>()
         for (anchor in anchors) {
-            mainFlow += toItem(anchor, groupId = anchor.el.id, mergedIds = emptyList())
+            mainFlow += toItem(anchor, groupId = null, mergedIds = emptyList())
             val groupNotes = notesByAnchor[anchor.el.id].orEmpty().sortedWith(comparator)
             groupNotes.forEach { mainFlow += toItem(it, groupId = anchor.el.id, mergedIds = emptyList()) }
             if (groupNotes.isNotEmpty()) {
@@ -162,25 +162,28 @@ object ReadingFocusOrder {
     private fun isNote(type: FocusElementType): Boolean =
         type == FocusElementType.ANNOTATION || type == FocusElementType.FOOTNOTE
 
-    /** 视觉坐标比较器：分区内先按阅读方向主轴排序，容差内退次轴，全等回退插入序号（稳定序）。 */
+    /**
+     * 视觉坐标比较器：分区内先按阅读方向主轴排序，再退次轴，全等回退插入序号（稳定序）。
+     * 比较器必须是全序（自反 / 反对称 / 传递）：容差近似相等会破坏传递性（a≈b、b≈c 但 a≠c），
+     * 大规模排序触发 TimSort 契约校验抛异常；故主轴一律严格比较，容差只用于就近归组距离，
+     * 不进入排序比较。
+     */
     private fun visualComparator(direction: ReadingDirection): Comparator<Indexed> = Comparator { a, b ->
         val pa = a.el.point
         val pb = b.el.point
         when (direction) {
             ReadingDirection.HORIZONTAL -> {
-                val rowDiff = pa.y - pb.y
-                val rowCmp = if (kotlin.math.abs(rowDiff) <= ROW_ALIGN_TOLERANCE) 0 else rowDiff
+                val rowCmp = pa.y.compareTo(pb.y)
                 if (rowCmp != 0) rowCmp else {
-                    val colCmp = pa.x - pb.x
+                    val colCmp = pa.x.compareTo(pb.x)
                     if (colCmp != 0) colCmp else a.index.compareTo(b.index)
                 }
             }
             ReadingDirection.VERTICAL -> {
                 // 竖排从右往左列：x 大者先读；同列 y 小者先读。
-                val colDiff = pb.x - pa.x
-                val colCmp = if (kotlin.math.abs(colDiff) <= ROW_ALIGN_TOLERANCE) 0 else colDiff
+                val colCmp = pb.x.compareTo(pa.x)
                 if (colCmp != 0) colCmp else {
-                    val rowCmp = pa.y - pb.y
+                    val rowCmp = pa.y.compareTo(pb.y)
                     if (rowCmp != 0) rowCmp else a.index.compareTo(b.index)
                 }
             }

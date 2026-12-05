@@ -213,7 +213,7 @@ object RelationGraphProjection {
         return raw.mapIndexed { cid, members ->
             val representative = members.maxWith(
                 compareByDescending<Int> { degreeWeight[it] }
-                    .thenByDescending { it },
+                    .thenBy { it },
             )
             val cx = members.map { xs[it] }.average()
             val cy = members.map { ys[it] }.average()
@@ -242,15 +242,15 @@ object RelationGraphProjection {
         clusters: List<ScreenCluster>,
         config: RelationProjectionConfig,
     ): LabelPlacementResult {
-        val representativeIds = clusters.filter { it.size > 1 }.map { it.representativeId(nodes) }.toSet()
-        // 可标注候选：簇代表 + 独立节点（独立节点自成一簇，天然是自己的代表）。
-        val eligible = nodes.indices.filter { nodes[it].clusterId < 0 || nodes[it].id in representativeIds }
+        // 每簇代表（含单节点自成一簇的独立节点）；超密帧只给这些代表留标签。
+        val representativeByIndex = clusters.map { it.representativeIndex }.toSet()
+        val eligible = nodes.indices.filter { it in representativeByIndex }
         val overDense = eligible.size > config.maxLabeledNodes
 
         val placedRects = mutableListOf<LabelRect>()
-        val labeled = nodes.map { node ->
-            // 超密降级只保留真实聚簇（size>1）的代表标签；独立节点在超密帧一并隐藏。
-            val isClusterRepresentative = node.id in representativeIds
+        val labeled = nodes.mapIndexed { index, node ->
+            // 超密降级只保留簇代表标签；非代表节点在超密帧一并隐藏。
+            val isClusterRepresentative = index in representativeByIndex
             val slot = when {
                 overDense && !isClusterRepresentative -> null
                 else -> resolveSlot(node, placedRects, config)
