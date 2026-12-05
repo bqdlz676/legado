@@ -37,8 +37,8 @@ object EraConverter {
         if (year == null) return null
         val stemIndex = ((year - 4) % 10 + 10) % 10
         val branchIndex = ((year - 4) % 12 + 12) % 12
-        val stem = STEMS[stemIndex]
-        val branch = BRANCHES[branchIndex]
+        val stem = STEMS[stemIndex.toInt()]
+        val branch = BRANCHES[branchIndex.toInt()]
         return GanZhi(stem, branch, stem + branch)
     }
 

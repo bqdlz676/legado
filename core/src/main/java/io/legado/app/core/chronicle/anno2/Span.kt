@@ -31,7 +31,7 @@ data class AnnoSpan(
             val invalid = a !in -YEAR_LIMIT..YEAR_LIMIT || b !in -YEAR_LIMIT..YEAR_LIMIT
             val lo = if (a <= b) a else b
             val hi = if (a <= b) b else a
-            return AnnoSpan(lo = lo, end = hi, swapped = a > b, invalid = invalid)
+            return AnnoSpan(start = lo, end = hi, swapped = a > b, invalid = invalid)
         }
     }
 }

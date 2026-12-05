@@ -61,7 +61,7 @@ object Line {
                 punctLead = true
             } else {
                 out += current.toString()
-                current = StringBuilder(ch)
+                current = StringBuilder().append(ch)
             }
         }
         if (current.isNotEmpty()) out += current.toString()
