@@ -232,10 +232,10 @@ object BubbleContextEnricher {
         token: String,
         hits: List<Int>,
         excerptChars: Int,
-    ): Appearance {
+    ): WordAppearance {
         val first = hits.first()
         val last = hits.last()
-        return Appearance(
+        return WordAppearance(
             firstOffset = first,
             lastOffset = last,
             firstExcerpt = excerptAt(body, first, excerptChars),
@@ -333,7 +333,7 @@ data class Excerpt(
  * @param lastExcerpt 末次出现所在句摘录。
  * @param occurrenceCount 命中词在本章出现总次数。
  */
-data class Appearance(
+data class WordAppearance(
     val firstOffset: Int,
     val lastOffset: Int,
     val firstExcerpt: Excerpt,
@@ -353,7 +353,7 @@ sealed class BubbleContextResult {
         val token: String,
         val coPresence: List<CoPresencePerson>,
         val prefixes: List<PrefixCombo>,
-        val appearance: Appearance,
+        val appearance: WordAppearance,
     ) : BubbleContextResult()
 
     /** 无正文：正文空 / 纯空白；[reason] 非空带定位。 */
