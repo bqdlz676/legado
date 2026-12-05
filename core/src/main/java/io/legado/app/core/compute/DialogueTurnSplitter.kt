@@ -116,7 +116,11 @@ object DialogueTurnSplitter {
             val prevIsSpeech = index > 0 && items[index - 1].kind == BlockKind.SPEECH
 
             // 叙述段：道白与叙述分离，叙述不挂说话人，单独成轮。
+            // 提示语前缀（「宝玉道：」）紧邻道白前时只作归属上下文，不单独成叙述轮；
+            // 位于道白之后的倒装提示语仍按叙述块保留。
             if (item.kind == BlockKind.NARRATION) {
+                val nextIsSpeech = items.getOrNull(index + 1)?.kind == BlockKind.SPEECH
+                if (item.cuePrefix && nextIsSpeech) return@forEachIndexed
                 val seg = DialogueSegment(item.text, SegmentKind.NARRATION, depth = 0, speaker = null)
                 turns += DialogueTurn(speaker = null, source = SpeakerSource.NARRATION, segments = listOf(seg))
                 return@forEachIndexed
@@ -184,6 +188,8 @@ object DialogueTurnSplitter {
         val text: String,
         val kind: BlockKind,
         val depth: Int,
+        /** 提示语前缀（如「宝玉道：」）：紧邻道白前的指名语境，不单独成叙述轮，只作归属上下文。 */
+        val cuePrefix: Boolean = false,
     )
 
     /** 引号闭合预检：开 / 闭栈配平；直双引号按开关态计数。栈有残留即不闭合。 */
@@ -258,8 +264,23 @@ object DialogueTurnSplitter {
         buf.clear()
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return
-        val kind = if (trimmed.first() == DASH) BlockKind.SPEECH else BlockKind.NARRATION
-        items += RawItem(raw, kind, depth = if (kind == BlockKind.SPEECH) 1 else 0)
+        if (trimmed.first() == DASH) {
+            items += RawItem(raw, BlockKind.SPEECH, depth = 1)
+            return
+        }
+        val cue = isCuePrefix(trimmed)
+        items += RawItem(raw, BlockKind.NARRATION, depth = 0, cuePrefix = cue)
+    }
+
+    /**
+     * 是否提示语前缀：句尾为「动词 + 冒号」，动词命中 [CUE_VERBS]。此类文本是紧邻道白的指名
+     * 语境，不单独成叙述轮；未命中动词 / 冒号的旁白仍按叙述块收。
+     */
+    private fun isCuePrefix(text: String): Boolean {
+        val colon = text.lastIndexOfAny(charArrayOf('：', ':'))
+        if (colon <= 0 || colon != text.trimEnd().length - 1) return false
+        val verb = text[colon - 1]
+        return verb in CUE_VERBS
     }
 
     /** 取当前块之前最近一段叙述文本（向前回溯到上一道白块为止）。 */

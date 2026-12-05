@@ -7,8 +7,8 @@ package io.legado.app.ui.sheet
  *  1. 几何非法：表头高度非正 / 阈值越界；
  *  2. 同帧重复：帧标识与上一合法帧相同；
  *  3. 滚动量为负；
- *  4. 滚动量超过内容总高；
- *  5. 内容为空；
+ *  4. 内容为空；
+ *  5. 滚动量超过内容总高；
  *  6. 合法帧迁移：未吸顶 → 越表头底部吸顶；已吸顶 → 滞回带内或快甩则回弹。
  *
  * 〔偏移换算〕偏移量全部由本件给出；面板升降归 SheetHostContract，列宽归
@@ -49,11 +49,11 @@ class StickyHeaderJudger(
         if (frame.scrollOffsetPx < 0f) {
             return StickyHeaderDecision.Rejected(StickyHeaderRejectReason.SCROLL_OFFSET_NEGATIVE, phase)
         }
-        if (frame.scrollOffsetPx > geometry.contentHeightPx + StickyHeaderTokens.GEOMETRY_EPSILON) {
-            return StickyHeaderDecision.Rejected(StickyHeaderRejectReason.SCROLL_OFFSET_EXCEEDS_CONTENT, phase)
-        }
         if (geometry.contentHeightPx <= 0f) {
             return StickyHeaderDecision.Rejected(StickyHeaderRejectReason.EMPTY_CONTENT_WHEN_STUCK, phase)
+        }
+        if (frame.scrollOffsetPx > geometry.contentHeightPx + StickyHeaderTokens.GEOMETRY_EPSILON) {
+            return StickyHeaderDecision.Rejected(StickyHeaderRejectReason.SCROLL_OFFSET_EXCEEDS_CONTENT, phase)
         }
 
         val nextPhase = nextPhase(phase, frame)

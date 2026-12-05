@@ -82,11 +82,11 @@ class DialogueTurnSplitterTest {
         // 红点：叙述被挂说话人，或道白 / 叙述体裁串档，本用例红。
         val result = DialogueTurnSplitter.split("宝玉道：「你好。」黛玉低头不语。", listOf("宝玉", "黛玉"))
         val turns = turnsOf(result)
-        assertEquals(3, turns.size)
+        assertEquals(2, turns.size)
         assertEquals(SegmentKind.SPEECH, turns[0].segments.single().kind)
-        assertEquals(SegmentKind.NARRATION, turns[2].segments.single().kind)
-        assertNull(turns[2].speaker)
-        assertEquals(SpeakerSource.NARRATION, turns[2].source)
+        assertEquals(SegmentKind.NARRATION, turns[1].segments.single().kind)
+        assertNull(turns[1].speaker)
+        assertEquals(SpeakerSource.NARRATION, turns[1].source)
     }
 
     @Test

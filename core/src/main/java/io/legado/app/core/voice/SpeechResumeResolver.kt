@@ -259,8 +259,8 @@ object SpeechResumeResolver {
         return ResumePosition(prev.blockIndex, prev.sentenceCount - 1, 1)
     }
 
-    /** 退避毫秒：基数 × 因子^(次数-1)，封顶 [BACKOFF_MAX_MS]；次数 ≤1 由调用方走立即档。 */
-    private fun backoffDelay(failures: Int): Long {
+    /** 退避毫秒：基数 × 因子^(次数-1)，封顶 [BACKOFF_MAX_MS]；次数 ≤1 由调用方走立即档。internal 供单测直测封顶算术。 */
+    internal fun backoffDelay(failures: Int): Long {
         val attempt = (failures - 1).coerceAtLeast(0)
         val raw = BACKOFF_BASE_MS * BACKOFF_FACTOR.pow(attempt.toDouble())
         return raw.roundToLong().coerceAtMost(BACKOFF_MAX_MS).coerceAtLeast(0L)

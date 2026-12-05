@@ -52,8 +52,8 @@ object DictPackSwitcher {
     fun enable(state: DictPackState, roster: List<DictPackEntry>, id: String): DictPackState {
         validate(roster)?.let { return it }
         val target = roster.firstOrNull { it.id == id } ?: return state
-        if (target.enabled) return state
         val priorEnabled = enabledOf(state)
+        if (priorEnabled.any { it.id == id }) return state
         if (priorEnabled.size >= DictPackLimits.MAX_ENABLED_PACKS) {
             return rejected(
                 reason = DictPackRejectReason.OVER_CAP,
@@ -76,7 +76,7 @@ object DictPackSwitcher {
     fun disable(state: DictPackState, roster: List<DictPackEntry>, id: String): DictPackState {
         validate(roster)?.let { return it }
         val target = roster.firstOrNull { it.id == id } ?: return state
-        if (!target.enabled) return state
+        if (enabledOf(state).none { it.id == id }) return state
         val next = roster.map { if (it.id == id) it.copy(enabled = false) else it }
         return resolve(roster = next, priorEnabled = enabledOf(state))
     }

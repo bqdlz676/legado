@@ -122,7 +122,8 @@ class HighlightHitResolverTest {
         assertTrue(state is HighlightHitState.HitsFound)
         val found = state as HighlightHitState.HitsFound
         assertEquals(1, found.totalCount)
-        assertEquals(HighlightMark.SECONDARY, found.hits[0].mark)
+        // 优先级：COPPER_TAG(3) > SECONDARY(2) > LIGHT_NOTE(1)，同起止取古铜标签。
+        assertEquals(HighlightMark.COPPER_TAG, found.hits[0].mark)
     }
 
     // ---------- 非法区间拒绝 ----------

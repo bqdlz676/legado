@@ -207,7 +207,7 @@ class CatalogTreeContractTest {
             row("甲", 1, 1),
             row("乙", 1, 2),
             row("卷二", 0, 3),
-            row("丙", 2, 4),
+            row("丙", 1, 4),
         )
         val first = CatalogTreeContract.build(rows)
         val second = CatalogTreeContract.build(rows)

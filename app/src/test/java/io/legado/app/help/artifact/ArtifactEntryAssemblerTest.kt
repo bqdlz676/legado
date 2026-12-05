@@ -80,7 +80,12 @@ class ArtifactEntryAssemblerTest {
 
     @Test
     fun `概览块装配正名别名类目`() {
-        val snap = snapshot(aliases = listOf("桃华", "玄都花"), taxonomy = ArtifactTaxonomy.PLANT)
+        val snap = snapshot(
+            aliases = listOf("桃华", "玄都花"),
+            taxonomy = ArtifactTaxonomy.PLANT,
+            related = listOf(ref("e2", "大观园")),
+            annotations = listOf("注一条"),
+        )
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
@@ -94,7 +99,11 @@ class ArtifactEntryAssemblerTest {
 
     @Test
     fun `出处首见章装配进出处块`() {
-        val snap = snapshot(chapter = "第三十七回 · 秋爽斋偶结海棠社")
+        val snap = snapshot(
+            chapter = "第三十七回 · 秋爽斋偶结海棠社",
+            related = listOf(ref("e2", "大观园")),
+            annotations = listOf("注一条"),
+        )
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
@@ -106,7 +115,11 @@ class ArtifactEntryAssemblerTest {
 
     @Test
     fun `出现次数装配进出现块且计数回读`() {
-        val snap = snapshot(count = 12)
+        val snap = snapshot(
+            count = 12,
+            related = listOf(ref("e2", "大观园")),
+            annotations = listOf("注一条"),
+        )
 
         val result = ArtifactEntryAssembler.assemble(snap)
 
@@ -123,6 +136,7 @@ class ArtifactEntryAssemblerTest {
                 ref("e9", "潇湘馆", "所在处"),
                 ref("e2", "林黛玉", "吟咏者"),
             ),
+            annotations = listOf("注一条"),
         )
 
         val result = ArtifactEntryAssembler.assemble(snap)

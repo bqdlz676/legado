@@ -181,13 +181,18 @@ class SpeechResumeResolverTest {
     }
 
     @Test
-    fun `退避时间极大时封顶到上限`() {
-        // 红点：退避不封顶挂出超长等待，本断言红。
+    fun `会话重试达上限落放弃态 不落退避封顶档`() {
+        // 红点：超上限仍排下一次退避重试，本断言红。放弃闸先于退避档计算，放弃态不出 BackoffMs。
         val out = normal(resolve(
             request(chunks(3, 4), block = 0, sentence = 1, reason = InterruptReason.EngineError, sessionRetries = 10),
         ))
-        val backoff = out.retry as RetryDecision.BackoffMs
-        assertEquals(SpeechResumeResolver.BACKOFF_MAX_MS, backoff.delayMs)
+        assertTrue(out.retry is RetryDecision.AbandonAndPrompt)
+    }
+
+    @Test
+    fun `退避时间极大时封顶到上限`() {
+        // 红点：退避不封顶挂出超长等待，本断言红。封顶算术直测退避件，不走裁决放弃闸。
+        assertEquals(SpeechResumeResolver.BACKOFF_MAX_MS, SpeechResumeResolver.backoffDelay(10))
     }
 
     // ---- 主路径：跳章 / 完成 / 指纹 ----

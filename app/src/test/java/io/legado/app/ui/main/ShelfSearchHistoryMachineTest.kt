@@ -308,11 +308,16 @@ class ShelfSearchHistoryMachineTest {
             state = record(state, "词$i", i.toLong())
         }
 
-        val recorded = recorded(state)
-        assertEquals(ShelfSearchHistoryLimits.MAX_ENTRIES, recorded.entries.size)
-        val keys = recorded.entries.map { it.keyword }
+        // 超上限收口为 Truncated、未超为 Recorded；两者都带同口径 entries，容量裁剪后均应满足唯一序与时序倒序。
+        val entries = when (state) {
+            is ShelfSearchHistoryState.Recorded -> state.entries
+            is ShelfSearchHistoryState.Truncated -> state.entries
+            else -> error("应落已记录 / 截断态：$state")
+        }
+        assertEquals(ShelfSearchHistoryLimits.MAX_ENTRIES, entries.size)
+        val keys = entries.map { it.keyword }
         assertEquals(keys.toSet().size, keys.size)
-        val timestamps = recorded.entries.map { it.timestamp }
+        val timestamps = entries.map { it.timestamp }
         assertEquals(timestamps.sortedDescending(), timestamps)
     }
 

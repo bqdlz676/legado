@@ -118,13 +118,12 @@ object SettingRuleResolver {
         rules: List<SettingRule>,
         triggerTarget: Map<String, String>,
     ): SettingRuleReject.MissingTarget? {
+        // 已声明键 = 依赖触发器 + 互斥成员；被依赖键本身不计入已声明，否则每条依赖都自我满足，
+        // 缺失目标闸永远不会命中。
         val declaredKeys = mutableSetOf<String>()
         declaredKeys.addAll(triggerTarget.keys)
         rules.forEach { rule ->
-            when (rule) {
-                is SettingMutualRule -> declaredKeys.addAll(rule.keys)
-                is SettingDependencyRule -> declaredKeys.add(rule.dependsOn)
-            }
+            if (rule is SettingMutualRule) declaredKeys.addAll(rule.keys)
         }
         rules.forEach { rule ->
             if (rule is SettingDependencyRule && rule.dependsOn !in declaredKeys) {

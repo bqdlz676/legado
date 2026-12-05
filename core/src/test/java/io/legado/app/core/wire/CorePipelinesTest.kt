@@ -92,6 +92,8 @@ class CorePipelinesTest {
 
     @Test
     fun `正常路径体检通过角标入选排序出序列表`() {
+        // 排序口径：书名按 Unicode 码位（UTF-16 代码单元，BMP 等价码点）升序；
+        // 乙 U+4E59 < 甲 U+7532，故乙(b) 在前、甲(a) 在后（不引拼音 / 笔画 collation）。
         val records = listOf(record("b", "乙", "甲"), record("a", "甲", "乙", hasAnnotation = true))
         val outcome = CorePipelines.shelfPipeline(shelfInput(records))
 
@@ -99,7 +101,7 @@ class CorePipelinesTest {
         assertTrue((outcome.sort as StepOutcome.Ok).value is ShelfSortResult.Sorted)
         val displayed = outcome.display as ShelfDisplay.Displayed
         assertEquals(2, displayed.books.size)
-        assertEquals("a", displayed.books[0].entry.id)
+        assertEquals("b", displayed.books[0].entry.id)
         val ready = (outcome.badgeByBook.first { it.recordId == "a" }.badge as StepOutcome.Ok).value as BadgeResult.Ready
         assertTrue(ready.selected.any { it.type == BadgeType.ANNOTATION })
     }
