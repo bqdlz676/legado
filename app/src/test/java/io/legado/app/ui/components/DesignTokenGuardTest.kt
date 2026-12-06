@@ -177,7 +177,6 @@ class DesignTokenGuardTest {
         val legacyBaseline = setOf(
             "io/legado/app/ui/book/read/HighlightStyleDialog.kt",
             "io/legado/app/ui/book/read/ReadBookActivity.kt",
-            "io/legado/app/ui/book/read/ink/InkTokens.kt",
             "io/legado/app/ui/book/read/page/ContentTextView.kt",
             "io/legado/app/ui/book/read/page/HighlightDraw.kt",
             "io/legado/app/ui/book/read/page/InkMoodView.kt",
