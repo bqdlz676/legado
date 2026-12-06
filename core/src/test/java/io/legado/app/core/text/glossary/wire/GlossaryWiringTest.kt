@@ -20,6 +20,9 @@ class GlossaryWiringTest {
         "# allusion_id\tallusion\tlemma\tlemma_id\tmatch_type\tconfidence\tsource\n" +
             "al:00001\t阿鼻地狱\t阿鼻地狱\tci:001\texact\thigh\tzh_ci.bin\n"
 
+    /** 旧人物事件单文件路径（已废弃；仅作断言对照夹具，绝不作为读取目标）。 */
+    private val legacyPersonEventsPath = "people/person_events.json"
+
     private fun sourceOf(files: Map<String, String>): AssetSource = object : AssetSource {
         override fun open(path: String): InputStream? =
             files[path]?.let { ByteArrayInputStream(it.toByteArray(StandardCharsets.UTF_8)) }
@@ -49,7 +52,7 @@ class GlossaryWiringTest {
     fun `person events shard constant points at index not legacy single file`() {
         assertEquals("people/events/_index.json", GlossaryWiring.PERSON_EVENTS_INDEX_PATH)
         assertFalse(
-            GlossaryWiring.LEGACY_PERSON_EVENTS_PATH == GlossaryWiring.PERSON_EVENTS_INDEX_PATH,
+            legacyPersonEventsPath == GlossaryWiring.PERSON_EVENTS_INDEX_PATH,
         )
     }
 
@@ -79,7 +82,7 @@ class GlossaryWiringTest {
         GlossaryWiring.check(recording)
 
         assertTrue(accessed.any { it.contains(GlossaryWiring.PERSON_EVENTS_INDEX_PATH) })
-        assertTrue(accessed.none { it.endsWith(GlossaryWiring.LEGACY_PERSON_EVENTS_PATH) })
+        assertTrue(accessed.none { it.endsWith(legacyPersonEventsPath) })
     }
 
     /** 索引不在场：定位返 null，同样不回退旧单文件。 */
