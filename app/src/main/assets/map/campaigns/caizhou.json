@@ -79,7 +79,7 @@
    "trigger": {
     "turn": 4
    },
-   "action": "siege",
+   "action": "siegeEngine",
    "target": "aizong",
    "reason": "蒙宋军分攻南北城，填壕破栅",
    "srcNote": "《金史·哀宗纪》；《宋史·孟珙传》。"
@@ -120,7 +120,7 @@
      "fatigue": 2
     }
    ],
-   "action": "siege",
+   "action": "siegeEngine",
    "note": "蒙军攻北、宋军攻南，筑长垒困城",
    "source": "《宋史·孟珙传》"
   },

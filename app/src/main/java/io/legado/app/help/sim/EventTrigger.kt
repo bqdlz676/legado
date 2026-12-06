@@ -130,8 +130,9 @@ object EventTrigger {
                 applyLoss(target, fraction(ev.value, LOSS_FIRE_ATTACK))
                 target.morale = MoraleSystem.down(target.morale)
             }
-            "siegeEngine" -> {
+            "siegeEngine", "siege" -> {
                 // 回回炮 / 攻城槌破城：重挫半数以上，士气直接击溃。
+                // "siege" 为旧素材 / 已落库旧战役数据的遗留同义标签，与 siegeEngine 同分支兼容。
                 applyLoss(target, fraction(ev.value, LOSS_SIEGE_ENGINE))
                 target.morale = Morale.BROKEN
             }

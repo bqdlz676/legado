@@ -67,7 +67,7 @@
    "trigger": {
     "turn": 4
    },
-   "action": "siege",
+   "action": "siegeEngine",
    "target": "yuqian",
    "reason": "也先攻德胜门，明军伏火炮击之",
    "srcNote": "《明史·于谦传》。"
@@ -128,7 +128,7 @@
      "fatigue": 2
     }
    ],
-   "action": "siege",
+   "action": "siegeEngine",
    "note": "明军列九门外，背城而战，德胜门伏炮击敌",
    "source": "《明史·于谦传》"
   },

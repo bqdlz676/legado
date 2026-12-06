@@ -79,7 +79,7 @@
    "trigger": {
     "turn": 5
    },
-   "action": "siege",
+   "action": "siegeEngine",
    "target": "pingyuanjun",
    "reason": "秦军筑垒急攻，邯郸食尽",
    "srcNote": "《史记·平原君虞卿列传》。"
@@ -120,7 +120,7 @@
      "fatigue": 3
     }
    ],
-   "action": "siege",
+   "action": "siegeEngine",
    "note": "秦军筑垒急攻，邯郸城内食尽，易子而食",
    "source": "《史记·平原君虞卿列传》"
   },

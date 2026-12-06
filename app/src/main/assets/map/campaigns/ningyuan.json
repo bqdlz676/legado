@@ -67,7 +67,7 @@
    "trigger": {
     "turn": 3
    },
-   "action": "siege",
+   "action": "siegeEngine",
    "target": "yuanchonghuan",
    "reason": "后金军斫城挖壕，冰合土坚，攻势受阻",
    "srcNote": "《明史·袁崇焕传》。"
@@ -108,7 +108,7 @@
      "fatigue": 1
     }
    ],
-   "action": "siege",
+   "action": "siegeEngine",
    "note": "后金军四面攻城，明军凭城发炮",
    "source": "《明史·袁崇焕传》"
   },

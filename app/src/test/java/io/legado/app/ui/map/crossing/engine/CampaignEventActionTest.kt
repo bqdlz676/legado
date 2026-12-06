@@ -59,6 +59,16 @@ class CampaignEventActionTest {
         assertEquals(Morale.BROKEN, target.morale)
     }
 
+    @Test
+    fun `遗留战役数据的 siege 标签按攻城器械接线生效`() {
+        val controller = CampaignController.load(LEGACY_SIEGE_JSON, null)
+        controller.step()
+        val target = controller.corps.first { it.id == "c_legacy_siege" }
+        assertTrue("旧标签 siege 应造成折损：${target.strength}", target.strength < 10.0)
+        assertEquals(Morale.BROKEN, target.morale)
+        assertFalse("未知动作不应落入告警台账", controller.warnings.any { it.contains("action 未知") })
+    }
+
     private companion object {
 
         const val STATE_JSON: String = """
@@ -101,6 +111,21 @@ class CampaignEventActionTest {
           ],
           "events": [
             { "trigger": { "turn": 1 }, "action": "rout", "target": "c_rout", "reason": "阵脚溃散" }
+          ]
+        }
+        """
+
+        const val LEGACY_SIEGE_JSON: String = """
+        {
+          "id": "legacy-siege",
+          "terrainFocus": { "center": [0.0, 0.0], "radius": 50 },
+          "duration": 10,
+          "victory": { "type": "defend", "side": "a" },
+          "armies": [
+            { "id": "c_legacy_siege", "name": "旧例攻城", "side": "a", "initialPos": [0.02, 0.02], "strength": 10, "type": "regular", "morale": "steady" }
+          ],
+          "events": [
+            { "trigger": { "turn": 1 }, "action": "siege", "target": "c_legacy_siege", "reason": "遗留标签攻城" }
           ]
         }
         """

@@ -106,6 +106,17 @@ class EventTriggerTest {
     }
 
     @Test
+    fun `遗留标签 siege 按 siegeEngine 同义重挫并击溃士气`() {
+        val a = army(strength = 100)
+        val before = snap(a)
+        val fired = fireOne("siege", army = a)
+        assertEquals(1, fired.size)
+        assertEquals("siege", fired.first().action)
+        assertTrue("攻城器械应造成重挫：${a.strength}", a.strength in 1..before.strength - 1)
+        assertEquals(Morale.BROKEN, a.morale)
+    }
+
+    @Test
     fun `breakthrough 凿穿阵形并折损兵力`() {
         val a = army(strength = 100)
         val before = snap(a)

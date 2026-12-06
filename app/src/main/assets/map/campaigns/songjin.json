@@ -67,7 +67,7 @@
    "trigger": {
     "turn": 5
    },
-   "action": "siege",
+   "action": "siegeEngine",
    "target": "hongchengchou",
    "reason": "清军掘壕围松山，断塔山粮道",
    "srcNote": "《清太宗实录》崇德六年。"
@@ -128,7 +128,7 @@
      "fatigue": 3
     }
    ],
-   "action": "siege",
+   "action": "siegeEngine",
    "note": "皇太极掘三重壕、断塔山饷道，明军粮尽",
    "source": "《清太宗实录》"
   },
