@@ -1,6 +1,6 @@
 # core / core/text 类清单（机检）
 
-类 1692 个，跨文件 856 个，其中简单类名在他处另有同名 307 个。
+类 1692 个，跨文件 856 个，其中简单类名在他处另有同名 309 个。
 
 - `GlossaryCache` class，`core/text/glossary/GlossaryCache.kt:13`，文件 75 行 —— 按类别签名缓存已装配的 [GlossaryCatalog.GlossaryBundle]，固定容量 LRU。 为什么需要：装配要流式过台账并
 - `GlossaryCatalog` object，`core/text/glossary/GlossaryCatalog.kt:16`，文件 242 行 —— 五源词条目录：内置台账清单，按注入的 [LineReader] 流式装载并装配成引擎索引。 为什么归装配层：match 引擎只认折叠词形与类
@@ -1541,7 +1541,7 @@
 - `TitlePlace` object，`core/text/layout/transition/TitlePlace.kt:52`，文件 149 行 —— 章节名落位核算：标题在过场页居中竖排；只算字格坐标与字号收口，不绘制、不接 Paint。 〔竖排口径〕单字一列自上而下；列水平居中于 pag
 - `TransitionSpec` data class，`core/text/layout/transition/TransitionSpec.kt:19`，文件 92 行 —— 章节转场规格：停驻、淡入、淡出三段时长与缓动族。 〔为什么归 core〕三段时长与缓动选择是纯参数裁决，不触碰 View  Paint  时
 - `TransitionStats` data class，`core/text/layout/transition/TransitionStats.kt:20`，文件 84 行 —— 转场层统计快照：总时长、四类收口标记次数、各阶段时长、最终字号、截断字数。 〔口径〕单条记录由一次规格解析 + 一次落位核算快照而成；汇总只
-- `ChapterNode` data class，`core/text/layout/tree/ChapterNode.kt:14`，文件 24 行 —— 章节层级节点：卷 1  章 2  节 3；标题与全书字符偏移随节点携带。 为什么 children 用不可变 List：层级树由目录解析侧一
+- `ChapterNode` data class，`core/text/layout/tree/ChapterNode.kt:14`，文件 24 行 ⚠同名2处 —— 章节层级节点：卷 1  章 2  节 3；标题与全书字符偏移随节点携带。 为什么 children 用不可变 List：层级树由目录解析侧一
 - `PlanCell` data class，`core/text/layout/tree/CompressPlan.kt:12`，文件 106 行 —— 压缩后的单个格位：对应一条扁平条目；折叠节占 0 格、并入父格渲染。 @property entry 扁平条目。 @property lev
 - `CompressResult` data class，`core/text/layout/tree/CompressPlan.kt:29`，文件 106 行 ⚠同名2处 —— 压缩方案快照：每格像素、是否过密、折过多少节、总占格与已用高度。 @property cellPx 每格像素；不足 1 像素时强制 1。 @
 - `CompressPlan` object，`core/text/layout/tree/CompressPlan.kt:44`，文件 106 行 —— 章节树压缩：给定可用高度与扁平条目，算每格像素、分层占格与节级折叠。 为什么先定格位再定像素：层级疏密靠格数表达（卷双格成刻线、章单格、节随
@@ -1693,4 +1693,4 @@
 - `SortGroup` data class，`core/text/sortkey/SortGroups.kt:9`，文件 92 行 —— 排序后的分组结果：有序组名 + 组内已排好的条目。 @param name 桶名（音序  Unicode 为 A–Z 字母；笔画为「n画」；
 - `SortGroups` class，`core/text/sortkey/SortGroups.kt:22`，文件 92 行 —— 首字分组器：按首字键分桶，返回桶名有序、桶内条目已排的分组列表。 〔桶序口径〕音序  Unicode 按 A–Z 字母升序；笔画  部首按桶
 - `SortKeys` class，`core/text/sortkey/SortKeys.kt:22`，文件 112 行 —— 排序键内核：拼音  笔画  部首全部由调用方注入，本件不读字典资产、不内置字表。 〔注入口径〕三个回调入参都是单字串（一次一个字，兼容代理对
-- `SortMode` enum class，`core/text/sortkey/SortMode.kt:14`，文件 34 行 —— 汉字排序模式：音序  笔画  部首  Unicode 码位。 〔缺键降级序〕某字在当前模式查不到键（缺拼音  缺笔画  缺部首）时，统一退到
+- `SortMode` enum class，`core/text/sortkey/SortMode.kt:14`，文件 34 行 ⚠同名2处 —— 汉字排序模式：音序  笔画  部首  Unicode 码位。 〔缺键降级序〕某字在当前模式查不到键（缺拼音  缺笔画  缺部首）时，统一退到

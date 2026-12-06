@@ -1,6 +1,6 @@
 # core / core/host 类清单（机检）
 
-类 3748 个，跨文件 1576 个，其中简单类名在他处另有同名 247 个。
+类 3772 个，跨文件 1588 个，其中简单类名在他处另有同名 247 个。
 
 - `HostLifecycleState` enum class，`core/host/HostLifecycle.kt:22`，文件 127 行 —— 宿主壳生命周期契约（core 纯 JVM 内核 · 功能侧冻结项，视觉接缝）。 〔为什么需要本文件〕既有 [ReadingHost]  [S
 - `HostLifecycleEvent` sealed interface，`core/host/HostLifecycle.kt:39`，文件 127 行 —— 生命周期事件封闭集合；装配层把系统回调翻译成本对象，迁移器只认本集合。
@@ -273,6 +273,12 @@
 - `DictMark` enum class，`core/host/dictionarypopup/DictionaryPopupModel.kt:60`，文件 79 行 —— 最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[REJECTED] 空词被拒；[DEDUP] 同词加载中重复查询未重发； 
 - `DictStage` enum class，`core/host/dictionarypopup/DictionaryPopupModel.kt:73`，文件 79 行 —— 宿主四态：必须显式落态。 [Ready] 常规；[Degraded] 曾有 stale 结果被丢弃；[Empty] 空闲无词；[Failed
 - `DictionaryPopupStats` data class，`core/host/dictionarypopup/DictionaryPopupStats.kt:10`，文件 32 行 —— 词典弹窗统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 空词查询；去重数 = 同词加载中重
+- `DictLookupHost` class，`core/host/dictlookup/DictLookupHost.kt:13`，文件 91 行 —— 词典查词与历史宿主（纯 JVM，无 IO  协程  日志  随机  系统时钟）。 规则口径： - 匹配：[LookupMode.Exact]
+- `LookupEntry` data class，`core/host/dictlookup/DictLookupModel.kt:16`，文件 44 行 —— 一条查词历史条目。 @property word 查词词面；历史去重按大小写不敏感的词面归一键判定。 @property dictId 命中
+- `LookupHit` data class，`core/host/dictlookup/DictLookupModel.kt:30`，文件 44 行 —— 候选命中条目（来自词典池的一条待匹配结果）。 @property word 词条词面。 @property fromDict 来源词典标识。
+- `LookupMode` enum class，`core/host/dictlookup/DictLookupModel.kt:39`，文件 44 行 —— 查词匹配模式：[Exact] 全等；[Prefix] 前缀；[Fuzzy] 包含（子串）。
+- `DictStatsSnapshot` data class，`core/host/dictlookup/DictLookupStats.kt:10`，文件 59 行 —— 查词统计只读快照（供后续壳层接线观测打点，不参与匹配与历史判定）。 @property lookups 发起的查词次数（空词不计数）。 @p
+- `DictLookupStats` class，`core/host/dictlookup/DictLookupStats.kt:22`，文件 59 行 —— 查词累计计数器（不可变；bump  merge 均返回新实例，不就地改）。 口径：[lookups] = 每一次有效查词；[hits] = 
 - `DictWordCardHost` class，`core/host/dictwordcard/DictWordCardHost.kt:20`，文件 150 行 —— 词条卡片状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 音标为 null 时展示侧回落空串、不占位斜杠，载入计 nul
 - `WordSense` data class，`core/host/dictwordcard/DictWordCardModel.kt:14`，文件 86 行 —— 单个义项。 @property pos 词性标签（如 n.  v.  adj.）。 @property meaning 释义文本；空白释义在
 - `WordCard` data class，`core/host/dictwordcard/DictWordCardModel.kt:27`，文件 86 行 —— 词条卡片。 @property word 词条头。 @property phonetic 音标；null 表示缺音标，展示侧回落空串、不占位
@@ -298,6 +304,13 @@
 - `SliderMark` enum class，`core/host/dynastyslider/DynastySliderModel.kt:63`，文件 72 行 —— 本包内收口标记。[PLAIN] 常规；[CLAMPED] offset 越界被钳；[INVALID] 下标越界不动作； [SKIPPED] 
 - `SliderStage` enum class，`core/host/dynastyslider/DynastySliderModel.kt:66`，文件 72 行 —— 宿主四态：Ready  Degraded（存在缺年份带） Empty（零带） Failed（携带 reason）。 *
 - `DynastySliderStats` data class，`core/host/dynastyslider/DynastySliderStats.kt:11`，文件 37 行 —— 朝代滑条统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；被拒数  隐式关闭数本包语义下恒为 0， 保
+- `ExcerptCardHost` class，`core/host/excerptcard/ExcerptCardHost.kt:13`，文件 84 行 —— 摘录卡片生成宿主（W568 · 纯 JVM，可单测）。 规则口径： - 正文字符上限 [maxChars] 夹取到 [MIN_CHARS].
+- `ExcerptCard` data class，`core/host/excerptcard/ExcerptCardModel.kt:19`，文件 59 行 —— 一张摘录卡片的原始数据。 @property bookTitle 书名；空白视为缺书名（validate 报错）。 @property ch
+- `CardStyle` enum class，`core/host/excerptcard/ExcerptCardModel.kt:28`，文件 59 行 —— 卡片视觉风格枚举：[Silk] 绢帛、[Ink] 墨爆、[Paper] 纸本；样式只影响外部渲染，不改文本。 *
+- `CardRender` data class，`core/host/excerptcard/ExcerptCardModel.kt:41`，文件 59 行 —— 渲染后的卡片三分栏文本。 @property title 卡片标题（取书名）。 @property body 卡片正文（超长截断加省略号；可
+- `CardOptions` data class，`core/host/excerptcard/ExcerptCardModel.kt:54`，文件 59 行 —— 渲染选项。 @property style 目标视觉风格；不改变标题  正文  落款文本。 @property maxChars 正文字符上
+- `CardStatsSnapshot` data class，`core/host/excerptcard/ExcerptCardStats.kt:10`，文件 74 行 —— 摘录卡片统计只读快照（不可变，外部观测用）。 @property built 累计成功渲染的卡片张数。 @property truncate
+- `ExcerptCardStats` class，`core/host/excerptcard/ExcerptCardStats.kt:25`，文件 74 行 —— 摘录卡片累计计数器（W568 · 纯内存，不参与渲染判定）。 口径：built = Host 产出卡片总数；truncated = 其中正文
 - `ExportShelfHost` class，`core/host/exportshelf/ExportShelfHost.kt:22`，文件 243 行 —— 书架导出状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：空选择时 [ExportShelfEvent.SetF
 - `ExportFormat` enum class，`core/host/exportshelf/ExportShelfModel.kt:9`，文件 87 行 —— 导出格式三态：纯文本  逗号分隔表  JSON。 *
 - `ExportRow` data class，`core/host/exportshelf/ExportShelfModel.kt:22`，文件 87 行 —— 待导出书目行。 @property id 书号；选择与去重按此键。 @property title 书名；CSV 下含逗号或引号需转义（判据
@@ -1395,6 +1408,11 @@
 - `ZoomMark` enum class，`core/host/mapzoom/MapZoomModel.kt:50`，文件 71 行 —— 本包内收口标记：常规接受  越界钳制  非法输入  结束吸附到档位。 *
 - `ZoomStage` enum class，`core/host/mapzoom/MapZoomModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（焦点曾被视口边界钳回） Empty（未初始化） Failed（携带 reason）。 *
 - `MapZoomStats` data class，`core/host/mapzoom/MapZoomStats.kt:12`，文件 36 行 —— 地图缩放统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `MarkBatchHost` class，`core/host/markbatch/MarkBatchHost.kt:15`，文件 112 行 —— 书签批量操作迁移器（纯 JVM，可单测；无 IO  协程  日志  随机  平台类型）。 迁移要点（对应派单判据）： - [load] 按 
+- `BatchItem` data class，`core/host/markbatch/MarkBatchModel.kt:21`，文件 59 行 —— 批量候选条目：一段被圈选的书签字。 @property bookId 所属书籍唯一标识。 @property chapterIndex 所在
+- `BatchOp` sealed interface，`core/host/markbatch/MarkBatchModel.kt:32`，文件 59 行 —— 批量动作封闭集合：视觉侧发动作，迁移规则收口在 [MarkBatchHost]。
+- `BatchStatsSnapshot` data class，`core/host/markbatch/MarkBatchStats.kt:12`，文件 69 行 —— 批量操作统计只读快照（不可变，外部只读；为什么：快照与累计计数分离， 换副本不改原值，避免壳层观测读到中途态）。 @property loa
+- `MarkBatchStats` data class，`core/host/markbatch/MarkBatchStats.kt:29`，文件 69 行 —— 书签批量统计计数（计数型 monoid，为什么这样做：累计计数与状态判定分离， Host 迁移不读统计；适用条件：后续壳层接线观测打点只消费
 - `MoonphaseHost` class，`core/host/moonphase/MoonphaseHost.kt:23`，文件 174 行 —— 月相状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，月龄推算与盈亏判定收口在本类，接线侧只能发事件不能就地改状态； 适用
 - `MoonSpec` data class，`core/host/moonphase/MoonphaseModel.kt:14`，文件 65 行 —— 日期索引规格（不可变快照，外部只读）。 @property dayIndex 相对朔望月周期的日索引（≥0）；由事件携带，Host 不取系统
 - `MoonState` data class，`core/host/moonphase/MoonphaseModel.kt:24`，文件 65 行 —— 月相状态快照。 @property spec 当前日期索引规格。 @property ageDays 月龄（天），归一到 [0, 29]。 
@@ -1465,6 +1483,12 @@
 - `PanelMark` enum class，`core/host/personpanel/PersonPanelModel.kt:68`，文件 84 行 —— 本包内收口标记。 [PLAIN] 常规通过；[INVALID] 引用了不存在的人物 id；[DEGRADED] 有缺章或错序被钳制。
 - `PanelStage` enum class，`core/host/personpanel/PersonPanelModel.kt:78`，文件 84 行 —— 宿主四态：[Ready] 常规；[Degraded] 有缺章或钳制；[Empty] 零人物或关系过滤零结果； [Failed] 数据缺失，携
 - `PersonPanelStats` data class，`core/host/personpanel/PersonPanelStats.kt:11`，文件 35 行 —— 人物面板统计只读快照（累计计数，不参与状态判定）。 口径（对齐 §5 统计契约，按本包取子集）：eventTotal = Host 收到的每
+- `ProgressGuardHost` class，`core/host/progressguard/ProgressGuardHost.kt:15`，文件 96 行 —— 阅读进度守卫状态机（纯 JVM，可单测；参考时钟由构造器 [nowMs] 注入，不读系统钟）。 判定口径（对应派单判据，按拦截优先级从上到下
+- `ReadingProgress` data class，`core/host/progressguard/ProgressGuardModel.kt:17`，文件 53 行 —— 一条阅读进度记录。 @property bookId 书籍唯一标识；空白由 [ProgressGuardHost] 判 NoBook。 @p
+- `GuardDecision` data class，`core/host/progressguard/ProgressGuardModel.kt:31`，文件 53 行 —— 守卫回执：是否接受 + 判定原因。 @property accept true 表示进度被采纳并落表；false 表示被拦，表内记录保持原样
+- `GuardReason` enum class，`core/host/progressguard/ProgressGuardModel.kt:37`，文件 53 行 —— 守卫判定原因封闭集合。 *
+- `GuardStatsSnapshot` data class，`core/host/progressguard/ProgressGuardStats.kt:11`，文件 70 行 —— 守卫计数只读快照（四桶冻结一帧，外部改不动内部累计）。 @property accepted 被采纳落表的判定数（含同位置幂等刷新）。 @p
+- `ProgressGuardStats` class，`core/host/progressguard/ProgressGuardStats.kt:24`，文件 70 行 —— 守卫计数累加器（不可变值语义；[bump] 返回新实例，不就地改）。 为什么与判定分离：统计只做累计上报，不参与守卫迁移，避免「为了统计好看
 - `QuoteShelfHost` class，`core/host/quoteshelf/QuoteShelfHost.kt:22`，文件 235 行 —— 书摘架状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §2 判据）： - 去重按 `(bookId, chapterIndex, 
 - `Quote` data class，`core/host/quoteshelf/QuoteShelfModel.kt:18`，文件 90 行 —— 一条书摘。 @property id 书摘唯一标识；同三键重复时以先到者为准。 @property bookId 所属书籍标识。 @prop
 - `QuoteState` data class，`core/host/quoteshelf/QuoteShelfModel.kt:34`，文件 90 行 —— 书摘快照（不可变，外部只读）。 @property quotes 当前筛选后可见的书摘；原始全量列表保存在 Host 内部，清筛选即恢复。 
