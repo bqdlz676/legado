@@ -29,9 +29,9 @@ concurrency:
   cancel-in-progress: false
 
 # 口径与护栏（改动前先读）：
-# - 基线测试数 3185 的权威来源：docs/台账-CI转绿登记.md 与 docs/复盘-CI连红到全绿-根因清单.md
-#   （success run 45404217394 / commit a978f15，3185 tests 0 failed）。
-# - 汇总 job 硬断言：各分片 JUnit XML 的 tests= 求和不得低于 3185；少于即 FAIL 并打印差值（防分片漏测的唯一保险）。
+# - 基线测试数 4477 的权威来源：docs/台账-CI转绿登记.md（历史 3185 出自 run 45404217394 / commit a978f15；
+#   2026-12-05 合流点 wip/a2fix-join 修完编译红后 app 全量跑绿，run 47582764272 实测 4477 tests 0 failed 0 skipped）。
+# - 汇总 job 硬断言：各分片 JUnit XML 的 tests= 求和不得低于 4477；少于即 FAIL 并打印差值（防分片漏测的唯一保险）。
 # - 全程不使用 continue-on-error、不用 if: always() 掩盖失败；测试类不静默删减——
 #   Q-246 起 Rhino 阻塞求值类从 4 分片排除，平移到独立 rhino-eval-tests job 执行，断言总数不变；
 #   任一 shard / rhino job 失败都会阻断汇总。
@@ -1137,9 +1137,10 @@ jobs:
           python3 - <<'PY' 2>&1 | tee aggregate.log
           import glob, os, re, sys, json
           import xml.etree.ElementTree as ET
-          # 基线 3185：来源 docs/台账-CI转绿登记.md / docs/复盘-CI连红到全绿-根因清单.md，
-          # success run 45404217394 (commit a978f15)，3185 tests 0 failed 0 skipped。
-          BASELINE = 3185
+          # 基线 4477：历史 3185 出自 run 45404217394 (commit a978f15)；
+          # 2026-12-05 合流点 wip/a2fix-join 修完编译红后 app 全量跑绿，
+          # run 47582764272 实测 4477 tests 0 failed 0 skipped。
+          BASELINE = 4477
           xmls = sorted(glob.glob('results/**/*.xml', recursive=True))
           if not xmls:
               sys.exit('::error::未找到任何分片 JUnit XML 报告')
@@ -1208,7 +1209,7 @@ jobs:
   # Android 链下游；非码变车道下本 job 给出本车道的显式成功结论。
   # 假绿红线：本 job 不用 continue-on-error、不用 if: always()、不通过跳过测试冒充通过；
   # static-gate 失败时本 job 随 needs 失败传播，不产出 success 结论。它不替代码变车道的
-  # 3185 基线总数断言——那条结论只由 test-aggregate 在码变车道给出。
+  # 4477 基线总数断言——那条结论只由 test-aggregate 在码变车道给出。
   lane-summary:
     name: Lane summary (docs-only / scripts-only gate)
     needs: [classify-paths, static-gate]
