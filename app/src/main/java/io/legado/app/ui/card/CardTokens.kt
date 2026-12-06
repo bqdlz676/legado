@@ -17,50 +17,54 @@ import io.legado.app.ui.components.ComponentPalette
  *
  * 为什么收口到本对象：验收判据 2 要求纸白 / 三档阴影 / 圆角 16 / 间距 12 / 颗粒 0.03
  * 各只定义一处，具体卡片组件内不允许再硬编码色值；因此包内所有卡片只能读本对象，
- * 不得另造色值、圆角或间距。语义色与阅读页 [io.legado.app.ui.components.ComponentPalette]
- * 同口径（墨色 / 石青 / 云灰 / 暖金 / 朱砂），卡片侧在此独立声明是为了让基座包自洽、
- * 不反向依赖组件包。
+ * 不得另造色值、圆角或间距。
  *
  * 适用条件：仅服务 [io.legado.app.ui.card.CardBase] 及其下属 12 类具体卡片；
  * 非卡片场景（按钮 / 气泡 / Sheet）仍取各自包内 token，不要混用。
  *
- * TODO(D23 收口)：语义色真值源为 io.legado.app.ui.components.ComponentPalette；本对象为卡片基座副本，
- * 本轮只留值不改引用，后续改为转发到单源后删除重复色值。
+ * 单源收口（D23）：语义色与辉光的唯一真值源是
+ * io.legado.app.ui.components.ComponentPalette；本对象只做 Compose 类型转换
+ * （Long → [Color]），可对齐的语义色不再持有独立字面量副本。卡片域专属的
+ * 三态阴影加深色、骨架灰块底色等源端未收录的 alpha 档位保留本地副本（见下方条目注释）。
  *
  * B18 已收口子集：禁用压淡系数不再在本对象另写 0.30f，[disabledAlpha] 转发
- * [ComponentPalette.DISABLED_OPACITY]，全仓禁用压淡数值单源；色值副本仍归 D23。
+ * [ComponentPalette.DISABLED_OPACITY]，全仓禁用压淡数值单源。
  */
 object CardTokens {
 
     // ─────────────────────────── 底面与语义色 ───────────────────────────
 
     /** 卡片纸白底 #F7F1E6；适用：Default / Hover / Pressed / Disabled 四态纯色底面，Loading 态改用骨架灰。 */
-    val cardPaper: Color = Color(0xFFF7F1E6)
+    val cardPaper: Color = Color(ComponentPalette.BG_PAGE)
 
     /** 墨色 #1A1410；适用：书名 / 标题 / 条目名称等主文字，与阅读页 TEXT_PRIMARY 同口径。 */
-    val ink: Color = Color(0xFF1A1410)
+    val ink: Color = Color(ComponentPalette.TEXT_PRIMARY)
 
     /** 石青 #3A6B66；适用：作者 / 朝代 / 副标题 / 出处斜体等次级标注文字。 */
-    val stoneBlue: Color = Color(0xFF3A6B66)
+    val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
 
     /** 云灰 #9B9687；适用：字数 / 一句话描述 / 占位辅助文字与未读进度段。 */
-    val cloudGray: Color = Color(0xFF9B9687)
+    val cloudGray: Color = Color(ComponentPalette.TEXT_TERTIARY)
 
     /** 暖金 #D4A54A；适用：金点 / 强调标签 / 骨架屏斜光带，悬浮辉光同色系。 */
-    val warmGold: Color = Color(0xFFD4A54A)
+    val warmGold: Color = Color(ComponentPalette.BRAND_GOLD)
 
     /** 朱砂 #C23B2E；适用：点击暗影 / 已读进度 / 匹配高亮，只在交互与强调处出现，不铺大面积。 */
-    val cinnabar: Color = Color(0xFFC23B2E)
+    val cinnabar: Color = Color(ComponentPalette.TEXT_ACCENT)
 
     // ─────────────────────────── 三档阴影（切片-25 通用卡片 Token） ───────────────────────────
 
     /** 默认阴影色 rgba(212,165,74,0.3) 暖金微光；适用：Default 态常态投影，把卡片从纸面托起。 */
-    val shadowDefault: Color = Color(0x4DD4A54A)
+    val shadowDefault: Color = Color(ComponentPalette.COLOR_GLOW)
 
     /** 默认阴影扩散 12dp（规格 `0 0 12px`）；适用：Default 态 elevation。 */
     val shadowDefaultElevation: Dp = 12.dp
 
-    /** 悬浮阴影色 rgba(212,165,74,0.45) 暖金加深；适用：Hover 态投影，明度加深提示可交互。 */
+    /**
+     * 悬浮阴影色 rgba(212,165,74,0.45) 暖金加深；适用：Hover 态投影，明度加深提示可交互。
+     * 源端 [ComponentPalette] 仅收录 30% 暖金辉光档（COLOR_GLOW），未单列 45% 加深档，
+     * 本档位为卡片域专属副本，保留本地字面量。
+     */
     val shadowHover: Color = Color(0x73D4A54A)
 
     /** 悬浮阴影扩散 20dp（规格 `0 0 20px`）；适用：Hover 态 elevation，扩散范围大于默认档。 */
@@ -69,7 +73,10 @@ object CardTokens {
     /** 悬浮轻抬 2dp；适用：Hover 态卡片沿 Y 轴上移，与阴影加深共同表达「浮起」。 */
     val hoverLift: Dp = 2.dp
 
-    /** 点击阴影色 rgba(194,59,46,0.3) 朱砂暗影；适用：Pressed 态投影，朱砂反馈按下而非悬停。 */
+    /**
+     * 点击阴影色 rgba(194,59,46,0.3) 朱砂暗影；适用：Pressed 态投影，朱砂反馈按下而非悬停。
+     * 源端 [ComponentPalette] 未收录朱砂压淡档，本档位为卡片域专属副本，保留本地字面量。
+     */
     val shadowPressed: Color = Color(0x4DC23B2E)
 
     /** 点击阴影扩散 8dp（规格 `0 0 8px`）；适用：Pressed 态 elevation，范围收窄表达下压贴近纸面。 */
@@ -103,7 +110,10 @@ object CardTokens {
 
     // ─────────────────────────── 骨架屏（Loading 态） ───────────────────────────
 
-    /** 骨架灰块底色：云灰 15% 透在纸白上；适用：Loading 态同尺寸占位块，不铺实灰破坏纸感。 */
+    /**
+     * 骨架灰块底色：云灰 15% 透在纸白上；适用：Loading 态同尺寸占位块，不铺实灰破坏纸感。
+     * 源端 [ComponentPalette] 未收录云灰压淡档，本档位为卡片域专属副本，保留本地字面量。
+     */
     val skeletonShade: Color = Color(0x269B9687)
 
     /** 骨架斜光带暖金峰值透明度 18%；适用：扫过灰块的斜向光带，亮度高于底色但不刺眼。 */

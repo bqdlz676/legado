@@ -193,7 +193,8 @@ class DesignTokenGuardTest {
             // 已随 WebView 一并移除，颜色改由 RelationGraphCanvas 内 InkTokens 承载；基线条目失效，按
             // "命中集==基线集"双向对账摘除。为什么这不是放宽：unexpected 分支仍会拦下任何新增裸色值，
             // 此处只清 stale（已收口文件留在基线会反向触发本测试 :85 红）。
-            "io/legado/app/ui/main/bookshelf/ShelfTokens.kt",
+            // A11a（D23 收口）：ShelfTokens.kt 的 12 色 / 3 缓动 / 3 共享时长已转发 ComponentPalette，
+            // 文件已无 8 位内联裸 hex，基线条目失效，按双向对账摘除。
             "io/legado/app/ui/main/chrono/ChronoTokens.kt",
             "io/legado/app/ui/main/explore/ExploreInkFragment.kt",
             "io/legado/app/ui/main/explore/InkExploreTokens.kt",
