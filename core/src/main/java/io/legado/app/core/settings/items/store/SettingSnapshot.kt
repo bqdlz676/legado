@@ -15,7 +15,7 @@ import io.legado.app.core.settings.items.model.SettingValue
 data class SettingSnapshot(
     val version: Int,
     val timestampMs: Long,
-    values: Map<String, SettingValue>,
+    private val values: Map<String, SettingValue>,
 ) {
     init {
         require(version >= 0) { "快照版本号不得为负: $version" }

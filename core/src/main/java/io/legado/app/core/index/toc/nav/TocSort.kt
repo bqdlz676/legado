@@ -33,13 +33,13 @@ object TocSort {
     ): List<TocCursor.NavChapter> {
         if (items.size <= 1) return items.toList()
 
-        val primary = when (key) {
+        val primary: Comparator<TocCursor.NavChapter> = when (key) {
             TocSortKey.ChapterNo -> compareBy { it.chapterNo }
             TocSortKey.CharCount -> compareBy { it.charCount }
             TocSortKey.UpdateTime -> compareBy { it.updatedAt }
         }
         val directed = if (descending) primary.reversed() else primary
-        val full = directed.then(compareBy { it.chapterNo })
+        val full = directed.then(compareBy<TocCursor.NavChapter> { it.chapterNo })
         return items.sortedWith(full)
     }
 }

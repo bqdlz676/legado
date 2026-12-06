@@ -25,13 +25,13 @@ class ThumbCacheIndex(private val capacity: Int) {
 
     // accessOrder = true：迭代序即最近使用序，队首最久未用，天然 LRU。
     private val map = LinkedHashMap<ThumbKey, Entry>(16, 0.75f, true)
-    private var totalBytes: Long = 0L
+    private var _totalBytes: Long = 0L
 
     /** 当前索引条目数。 */
     val entryCount: Int get() = map.size
 
     /** 当前索引记录的位图体积合计（字节）。 */
-    val totalBytes: Long get() = totalBytes
+    val totalBytes: Long get() = _totalBytes
 
     /**
      * 登记一条缓存；已存在则刷新体积与时刻并视为最近使用。
@@ -40,9 +40,9 @@ class ThumbCacheIndex(private val capacity: Int) {
      */
     fun record(key: ThumbKey, sizeBytes: Long, nowMs: Long): List<ThumbKey> {
         val previous = map.remove(key)
-        if (previous != null) totalBytes -= previous.sizeBytes
+        if (previous != null) _totalBytes -= previous.sizeBytes
         map[key] = Entry(sizeBytes, nowMs)
-        totalBytes += sizeBytes
+        _totalBytes += sizeBytes
         return evictLru()
     }
 
@@ -65,14 +65,14 @@ class ThumbCacheIndex(private val capacity: Int) {
     /** 清空索引；不抛位图清理职责，那是 android 层的事。 */
     fun clear() {
         map.clear()
-        totalBytes = 0L
+        _totalBytes = 0L
     }
 
     private fun evictLru(): List<ThumbKey> {
         val evicted = mutableListOf<ThumbKey>()
         while (map.size > capacity) {
             val eldest = map.entries.iterator().next()
-            totalBytes -= eldest.value.sizeBytes
+            _totalBytes -= eldest.value.sizeBytes
             map.remove(eldest.key)
             evicted.add(eldest.key)
         }

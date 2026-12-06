@@ -17,7 +17,7 @@ class ShelfQueryEngine(private val index: ShelfIndex) {
 
     fun run(q: ShelfQuery): ShelfPage {
         val filtered = filter(q)
-        val sorted = ShelfSorter.sort(filtered, q.sort)
+        val sorted = sort(filtered, q.sort)
 
         val offset = if (q.offset < 0) 0 else q.offset
         val limit = if (q.limit <= 0) DEFAULT_LIMIT else q.limit
