@@ -28,6 +28,7 @@ import io.legado.app.help.http.okHttpClient
 import io.legado.app.utils.GSON
 import io.legado.app.utils.externalCache
 import io.legado.app.utils.fromJsonArray
+import io.legado.app.utils.printOnDebug
 import okhttp3.CacheControl
 import splitties.init.appCtx
 import java.io.File
@@ -79,7 +80,9 @@ object ExoPlayerHelper {
                 try {
                     val headers: Map<String, String> = GSON.fromJson(urls[1], mapType)
                     okhttpDataFactory.setDefaultRequestProperties(headers)
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    // header JSON 解析失败属预期降级：保持无自定义 header 的媒体源构建，res 不变，不向上抛。
+                    e.printOnDebug()
                 }
             }
 

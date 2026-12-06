@@ -187,7 +187,11 @@ class ContentProcessor private constructor(
                         1 -> mContent = ChineseUtils.t2s(mContent)
                         2 -> mContent = ChineseUtils.s2t(mContent)
                     }
-                } catch (_: Exception) {
+                } catch (e: CancellationException) {
+                    // 协程取消属终态隔离：保持取消语义向上传递，不在此吞掉。
+                    throw e
+                } catch (e: Exception) {
+                    AppLog.put("简繁转换出错\n${e.localizedMessage}", e)
                     appCtx.toastOnUi("简繁转换出错")
                 }
             }
