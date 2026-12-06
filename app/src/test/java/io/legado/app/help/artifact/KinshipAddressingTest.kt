@@ -21,12 +21,12 @@ class KinshipAddressingTest {
         val result = KinshipAddressing.address(
             person("贾政", KinGender.MALE), person("贾赦", KinGender.MALE), listOf(step(KinRelation.PARENT_MALE)),
         )
-        // 父 / 母亲称谓簇带异称（父亲 / 母亲），生产按多称并列出 AddressedMultiple，首条为主称。
-        assertInstanceOf(KinshipAddressingResult.AddressedMultiple::class.java, result)
-        val multiple = multiple(result)
-        assertEquals(listOf("父", "父亲"), multiple.terms)
-        assertEquals(GenerationTier.ELDER, multiple.tier)
-        assertEquals(LineageSide.PATERNAL, multiple.side)
+        // 父称谓簇仅收主称「父」（口语双称「父亲」不入内置簇），唯一称谓出 Addressed。
+        assertInstanceOf(KinshipAddressingResult.Addressed::class.java, result)
+        val addressed = addressed(result)
+        assertEquals("父", addressed.term)
+        assertEquals(GenerationTier.ELDER, addressed.tier)
+        assertEquals(LineageSide.PATERNAL, addressed.side)
     }
 
     @Test
@@ -34,11 +34,12 @@ class KinshipAddressingTest {
         val result = KinshipAddressing.address(
             person("贾宝玉", KinGender.MALE), person("王夫人", KinGender.FEMALE), listOf(step(KinRelation.PARENT_FEMALE)),
         )
-        assertInstanceOf(KinshipAddressingResult.AddressedMultiple::class.java, result)
-        val multiple = multiple(result)
-        assertEquals(listOf("母", "母亲"), multiple.terms)
-        assertEquals(GenerationTier.ELDER, multiple.tier)
-        assertEquals(LineageSide.MATERNAL, multiple.side)
+        // 母称谓簇仅收主称「母」（口语双称「母亲」不入内置簇），唯一称谓出 Addressed。
+        assertInstanceOf(KinshipAddressingResult.Addressed::class.java, result)
+        val addressed = addressed(result)
+        assertEquals("母", addressed.term)
+        assertEquals(GenerationTier.ELDER, addressed.tier)
+        assertEquals(LineageSide.MATERNAL, addressed.side)
     }
 
     @Test
@@ -63,9 +64,9 @@ class KinshipAddressingTest {
         val younger = KinshipAddressing.address(
             person("甲", KinGender.FEMALE), person("丙", KinGender.FEMALE), listOf(step(KinRelation.SIBLING_YOUNGER_FEMALE)),
         )
-        // 妹称谓簇带异称（妹妹），同属多称并列；首条「妹」为主称。
-        assertInstanceOf(KinshipAddressingResult.AddressedMultiple::class.java, younger)
-        assertEquals(listOf("妹", "妹妹"), multiple(younger).terms)
+        // 妹称谓簇仅收主称「妹」（口语双称「妹妹」不入内置簇），唯一称谓出 Addressed。
+        assertInstanceOf(KinshipAddressingResult.Addressed::class.java, younger)
+        assertEquals("妹", addressed(younger).term)
     }
 
     @Test

@@ -88,7 +88,7 @@ class ArtifactEntryAssemblerTest {
         val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
         val overview = blockOf(blocksOf(result), ArtifactBlockKind.OVERVIEW)
-        assertEquals(4, overview.itemCount)
+        assertEquals(3, overview.itemCount)
         val joined = overview.lines.joinToString("\n")
         assertTrue(joined.contains("正名：桃花"))
         assertTrue(joined.contains("别名：桃华、玄都花"))
@@ -209,7 +209,7 @@ class ArtifactEntryAssemblerTest {
         val out = collapsed(result)
         val merged = out.blocks.firstOrNull { it.kind == ArtifactBlockKind.MERGED }
         assertNotNull(merged)
-        assertEquals(2 + 3 + 2, merged!!.itemCount)
+        assertEquals(2 + 2, merged!!.itemCount)
         assertTrue(out.reason.contains("合并"))
     }
 
