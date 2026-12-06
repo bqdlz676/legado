@@ -38,7 +38,8 @@ class MenuStateTest {
     @Test
     fun `上方仍放不下钳到视口顶`() {
         val top = SelectRect(x = 100, y = 10, width = 200, height = 40)
-        val a = MenuAnchor.anchor(top, 1000, 800, 160, 80)
+        // 视口高 100：下方 50+80 已越底必翻转；上方 10-8-80 为负，钳到 0。
+        val a = MenuAnchor.anchor(top, 1000, 100, 160, 80)
         assertEquals(AnchorSide.ABOVE, a.side)
         assertEquals(0, a.anchorY)
         assertTrue(a.flipped)

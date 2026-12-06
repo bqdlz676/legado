@@ -99,8 +99,8 @@ class DayTest {
 
     @Test
     fun `非法偏移钳 0 按 UTC 日界回算`() {
-        // 2026-12-06 16:00:00 UTC；合法 +8h 进 12-07，非法偏移钳 0 仍为 12-06
-        val utcMs = 1_796_544_000_000L
+        // 2026-12-06 16:00:00 UTC：合法 +8h 进 12-07，非法偏移钳 0 仍为 12-06
+        val utcMs = 1_796_572_800_000L
         assertEquals(day(2026, 12, 7), DayFromMs.dayOf(utcMs, 8 * 3600))
         assertEquals(day(2026, 12, 6), DayFromMs.dayOf(utcMs, 999_999))
         assertEquals(day(2026, 12, 6), DayFromMs.dayOf(utcMs, -999_999))
