@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.globe.host
 
 import io.legado.app.ui.map.globe.GlobeController
+import io.legado.app.ui.map.globe.astro.contract.AnomalyStageState
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.TextureKind
 import io.legado.app.ui.map.globe.render.FrameSnapshot
@@ -82,6 +83,22 @@ class GlobeHostController(
             cosmoAnchor = cosmoAnchor?.takeIf { it.isNotBlank() },
         )
     }
+
+    // ───────────────────── 异象演出五槽（对照 cosmoFocus 粘合位）─────────────────────
+
+    /** 在播异象状态；null = 普通进入，无异象演出。 */
+    val anomalyStage: AnomalyStageState? get() = controller.anomalyStage
+
+    /** 装配在播异象状态；非活动态归一到 null 收束，不崩、不留空态。 */
+    fun applyAnomalyStage(stage: AnomalyStageState?) {
+        controller.applyAnomalyStage(stage?.takeIf { it.isActive })
+    }
+
+    /** 结束 / 打断 / 换书回收：清空异象槽。 */
+    fun clearAnomalyStage() = controller.clearAnomalyStage()
+
+    /** 同刻是否已有异象在播（Director 互斥入口口径）。 */
+    val anomalyPlaying: Boolean get() = anomalyStage?.alreadyPlaying == true
 
     // ───────────────────── 离线兜底 ─────────────────────
 

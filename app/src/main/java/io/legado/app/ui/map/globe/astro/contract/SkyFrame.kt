@@ -32,6 +32,7 @@ data class ObserverLatLon(val latDeg: Double, val lonDeg: Double)
  * @property pyramidMix 金字塔两级连续混合权重 0→1（§十.6），渲染层按权重插值顶点。
  * @property selectedId 选中星 / 星官 / 星座 / 分野 id；未选中为 null。
  * @property horizonDipDeg 地平线下压暗倾角（度）；地上观专用，天外为 0。
+ * @property anomaly 异象演出五槽在播状态；null = 无在播异象，宿主各槽空态短路。
  */
 data class SkyFrame(
     val mode: SkyViewMode = SkyViewMode.SKY_HEAVEN,
@@ -43,4 +44,5 @@ data class SkyFrame(
     val pyramidMix: Float = 0f,
     val selectedId: Long? = null,
     val horizonDipDeg: Float = 0f,
+    val anomaly: AnomalyStageState? = null,
 )

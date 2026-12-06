@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.globe
 
 import io.legado.app.ui.map.globe.astro.contract.CameraYawPitch
+import io.legado.app.ui.map.globe.astro.contract.AnomalyStageState
 import io.legado.app.ui.map.globe.astro.contract.ObserverLatLon
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
@@ -202,6 +203,22 @@ class GlobeController(
     fun selectStar(id: Long?) {
         scene.sky = scene.sky?.copy(selectedId = id)
     }
+
+    /**
+     * 异象五槽在播状态写回（高亮 / 脉冲 / 特效迹 / 注记 / 时间轴摘要）；未入星空时先建
+     * 默认帧。状态为不可变快照，逐帧 copy 保留，不在帧循环内回写。
+     */
+    fun applyAnomalyStage(stage: AnomalyStageState?) {
+        scene.sky = (scene.sky ?: SkyFrame()).copy(anomaly = stage)
+    }
+
+    /** 结束 / 打断 / 换书回收：清空异象槽；相机 / 选中态复位基线由回收计划逐字段复原。 */
+    fun clearAnomalyStage() {
+        scene.sky = scene.sky?.copy(anomaly = null)
+    }
+
+    /** 当前在播异象状态；无星空帧或无异象演出为 null。 */
+    val anomalyStage: AnomalyStageState? get() = scene.sky?.anomaly
 
     /** 星空相机姿态写回（天外旋转天球 / 地上平移方位）；未入星空时忽略。手势接管即终止过场。 */
     fun setSkyPose(yawDeg: Double, pitchDeg: Double) {
