@@ -201,7 +201,7 @@ class ShelfstuccoHost {
     /** 判据③：附着力 = min(1, 厚度/30×0.4 + (1 − |砂灰比−0.5|/1.0)×0.6)，再钳到 [0, 1]。 */
     private fun recomputeAdhesion() {
         val thickPart = thick / THICK_BASE * THICK_WEIGHT
-        val sandPart = (1 - abs(sand - SAND_MID) / 1.0) * SAND_WEIGHT
+        val sandPart = (1 - abs(sand - SAND_MID) / 1.0f) * SAND_WEIGHT
         val rawAdh = thickPart + sandPart
         adhesion = min(ADH_MAX, rawAdh.coerceIn(ADH_MIN, ADH_MAX))
     }
