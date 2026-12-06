@@ -52,3 +52,6 @@ app/src/main/assets/_unresolved/_summary.tsv
 # scratch/ 是代理的临时备份与中间件，不进仓：64MB 级 .before.tsv 已两次撞 GitHub 50MB 上限，历史里也已囤 1.4G。
 # 为什么只忽略不入库：文件留在盘上供在飞子单继续读，仓只记产物。
 scratch/
+
+# dz-sparse 是外部仓的稀疏克隆（.git 2.3G），数据源本体已进 sources_chunks 分片，克隆本身不入仓。
+data_scripts/_cache/dz-sparse/

@@ -22,7 +22,7 @@ class ForceLayoutTest {
     private fun edge(a: String, b: String, weight: Float = 1f) = FEdge(a, b, weight)
 
     /** 两节点画布距离。 */
-    private fun dist(a: FPoint, b: FPoint): Float = hypot(a.x - b.x, a.y - b.y)
+    private fun dist(a: FPoint, b: FPoint): Float = hypot(a.x - b.x, a.y - b.y).toFloat()
 
     /** 四次元小图：A 连 B、A 连 C、B 连 C，供边界 / 汇总类用例复用。 */
     private fun triangleNodes() = listOf(node("A"), node("B"), node("C"))
