@@ -143,3 +143,9 @@ data class Candidate(
 
 /** 未命中条目的固定 source 取值；三兜底态（空输入 / 未命中 / 年份缺失无回）同值。 */
 const val MISSING_SOURCE: String = "未命中"
+
+/**
+ * 人物主键链接载荷前缀：行级跳转 query 编码为 `person:<personId>`，覆盖层凭此前缀本地分派
+ * 人物详情通道，不外抛为普通重查词。纯 JVM 常量，气泡层与阅读壳两层共用，禁止各写一遍字面量。
+ */
+const val PERSON_LINK_PREFIX: String = "person:"

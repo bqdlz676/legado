@@ -1,6 +1,7 @@
 package io.legado.app.help.bubble
 
 import io.legado.app.help.bubble.contract.Action
+import io.legado.app.help.bubble.contract.PERSON_LINK_PREFIX
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.person.AppearanceRecord
 import io.legado.app.help.person.AppearanceTable
@@ -102,7 +103,8 @@ object PersonProvider : BubbleProvider {
 
         // D8 · 同场人物：复用 D14 共现边同源的章级共现管道（AppearanceTable 同章同现聚合，
         // 与关系图边 / 人物 Sheet 同场段同一数据来源，不另造抽取管道）；空共现不出段。
-        coPresentEntries(selected.personId).takeIf { it.isNotEmpty() }?.let { cast ->
+        val cast = coPresentEntries(selected.personId)
+        if (cast.isNotEmpty()) {
             detailParts += "【同场人物】"
             detailParts += cast.map { "· ${it.name}（共 ${it.hits} 章）" }
         }
@@ -114,7 +116,8 @@ object PersonProvider : BubbleProvider {
             detailParts += lines
         }
 
-        val candidates = others.map { other ->
+        // 同名候选：query 为可查裸名，展示带朝代 / 身份装饰。
+        val doubletCandidates = others.map { other ->
             val decor = listOfNotNull(other.dynasty, other.identity)
                 .filter { it.isNotBlank() }
                 .joinToString("·")
@@ -123,6 +126,17 @@ object PersonProvider : BubbleProvider {
                 display = if (decor.isBlank()) other.name else "${other.name}（$decor）",
             )
         }
+        // 同场人物行：personId 经候选行通道携带，query 编码 `person:<主键>` 交覆盖层分派人物
+        // 详情；空主键该行 query 为空串，沿用「空串表示不可点」既有契约，不编身份。
+        val castCandidates = cast.map { entry ->
+            BubbleCandidate(
+                query = entry.personId.takeIf { it.isNotBlank() }
+                    ?.let { PERSON_LINK_PREFIX + it }
+                    .orEmpty(),
+                display = entry.name,
+            )
+        }
+        val candidates = doubletCandidates + castCandidates
 
         // 注音走人名专用异读门面（档案读音 > 注册整词覆盖 > 内置异读表）；
         // 专用读音未命中保持 null，交上层字库兜底，本层不猜读音。
@@ -250,7 +264,8 @@ object PersonProvider : BubbleProvider {
 
     /**
      * 同场人物快照：共现章数降序取前 [CAST_LIMIT]。主键 → 展示名口径同人物 Sheet
-     * （档案查不到兜底「人物#尾6」）；行模型复用 D14 关系图包 [CoPresent]，不另建气泡侧 DTO。
+     * （档案查不到兜底「人物#尾6」）；行模型复用 D14 关系图包 [CoPresent]，不另建气泡侧 DTO；
+     * [CoPresent.personId] 透传共现对方主键，供候选行跳转通道携带。
      * 数据源为出场表同章同现聚合（D14 共现边的持久化对应管道），不重复抽取段落共现。
      */
     private fun coPresentEntries(personId: String): List<CoPresent> {
@@ -262,7 +277,7 @@ object PersonProvider : BubbleProvider {
                 .getOrNull()
                 ?.takeIf { it.isNotBlank() }
                 ?: "人物#${otherId.takeLast(6)}"
-            CoPresent(name = name, hits = chapters, sample = "", label = "")
+            CoPresent(name = name, hits = chapters, sample = "", label = "", personId = otherId)
         }
     }
 

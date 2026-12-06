@@ -301,12 +301,18 @@ object HalfSheetMapper {
         )
 
         // ② 本段同场人物：取 detail【同场人物】块每行一人；块缺省回落「无载」，不猜人名。
+        // 行链接与候选行按展示名对齐：候选 query 携带 person:<主键>，点行回传该 query 交覆盖层分派。
         val plain = plainDetailLines(c.detail)
         val castLines = blockLines(plain, "同场人物")
+        val castNames = castLines.map { castPlainName(it) }.toSet()
+        val castLinks = castLines.map { line ->
+            c.candidates.firstOrNull { it.display == castPlainName(line) }?.query.orEmpty()
+        }
         sections += HalfSheetSection(
             kind = HalfSheetSectionKind.PERSON_CAST,
             title = "同场人物",
             lines = castLines.ifEmpty { listOf(HalfSheetFallback.MISSING_TEXT) },
+            links = if (castLines.isEmpty()) emptyList() else castLinks,
         )
 
         // ③ 本书时间轴：生卒（首次出场 → 末次）+ 关键事迹 + 首末出场记录。
@@ -333,13 +339,14 @@ object HalfSheetMapper {
             lines = archive.ifEmpty { listOf(HalfSheetFallback.MISSING_TEXT) },
         )
 
-        // ⑤ 同名的其他 N 人：candidates 为空则整节隐藏；行点击回传裸 query 交宿主重查。
-        if (c.candidates.isNotEmpty()) {
+        // ⑤ 同名的其他 N 人：剔除已归入②同场段的候选后为空则整节隐藏；行点击回传裸 query 交宿主重查。
+        val doubletCandidates = c.candidates.filter { it.display !in castNames }
+        if (doubletCandidates.isNotEmpty()) {
             sections += HalfSheetSection(
                 kind = HalfSheetSectionKind.PERSON_DOUBLETS,
-                title = "同名的其他 ${c.candidates.size} 人 ›",
-                lines = c.candidates.map(BubbleCandidate::display),
-                links = c.candidates.map(BubbleCandidate::query),
+                title = "同名的其他 ${doubletCandidates.size} 人 ›",
+                lines = doubletCandidates.map(BubbleCandidate::display),
+                links = doubletCandidates.map(BubbleCandidate::query),
             )
         }
 
@@ -433,6 +440,15 @@ object HalfSheetMapper {
         val start = plain.indexOfFirst { it == "【$tag】" }
         if (start < 0) return emptyList()
         return plain.drop(start + 1).takeWhile { !it.startsWith("【") }
+    }
+
+    /** 同场行共现后缀「（共 N 章）」；剥离后留展示本名，供与候选 display 对齐。 */
+    private val castHitsSuffix = Regex("（共\\s*\\d+\\s*章）$")
+
+    /** 同场行展示名：去掉「· 」前缀与共现章数后缀；空串不编造展示名。 */
+    private fun castPlainName(line: String): String {
+        val body = line.removePrefix("· ").trim()
+        return castHitsSuffix.replace(body, "").trim()
     }
 
     /**
