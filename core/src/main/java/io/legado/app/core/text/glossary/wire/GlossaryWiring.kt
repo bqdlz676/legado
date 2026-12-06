@@ -19,9 +19,6 @@ object GlossaryWiring {
     /** 人物事件分片索引：775 片按书拆分，装配只读本索引，不回读全量片。 */
     const val PERSON_EVENTS_INDEX_PATH: String = "people/events/_index.json"
 
-    /** 旧人物事件单文件路径（已废弃；仅作接线校验对照，绝不作为读取目标）。 */
-    const val LEGACY_PERSON_EVENTS_PATH: String = "people/person_events.json"
-
     /**
      * 「源 → 表头列位」常量表。
      *
