@@ -1,9 +1,9 @@
 package io.legado.app.ui.tool.marx
 
 import android.content.Context
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import io.legado.app.core.timeline.topic.TimelineEntryPoint
-import org.json.JSONArray
-import org.json.JSONObject
 
 /**
  * D18 马克思研究工具 · 主题数据快照（app 适配层）。
@@ -109,54 +109,76 @@ fun ageOf(year: Int?, birthYear: Int?): Int? =
 fun labelOf(conceptId: String, concepts: List<MarxConceptView>): String =
     concepts.firstOrNull { it.id == conceptId }?.label ?: conceptId
 
-/** 解析概念表；文本缺失 / 坏行跳过，不抛异常。 */
+/** 解析概念表；文本缺失 / 坏 JSON / 坏行跳过，不抛异常穿透（纯 JVM Gson，单测可用）。 */
 internal fun parseConcepts(text: String?): List<MarxConceptView> {
     if (text.isNullOrBlank()) return emptyList()
-    val root = runCatching { JSONObject(text) }.getOrNull() ?: return emptyList()
-    val arr = root.optJSONArray("concepts") ?: return emptyList()
-    val out = ArrayList<MarxConceptView>(arr.length())
-    for (i in 0 until arr.length()) {
-        val obj = arr.optJSONObject(i) ?: continue
-        val id = obj.optString("id").ifBlank { continue }
+    val root = runCatching { JsonParser.parseString(text) }.getOrNull() ?: return emptyList()
+    if (!root.isJsonObject) return emptyList()
+    val arr = runCatching { root.asJsonObject.getAsJsonArray("concepts") }.getOrNull()
+        ?: return emptyList()
+    val out = ArrayList<MarxConceptView>(arr.size())
+    for (i in 0 until arr.size()) {
+        val el = arr[i] ?: continue
+        if (!el.isJsonObject) continue
+        val obj = el.asJsonObject
+        val id = obj.strOrNull("id") ?: continue
         out += MarxConceptView(
             id = id,
-            label = obj.optString("label").ifBlank { id },
-            work = obj.optString("work").ifBlank { obj.optString("first_work").ifBlank { null } },
-            firstYear = obj.optInt("firstYear").takeIf { it != 0 }
-                ?: obj.optInt("first_year").takeIf { it != 0 },
-            quote = obj.optString("quote").ifBlank { obj.optString("excerpt").ifBlank { null } },
-            prev = obj.optJSONArray("prev").toStringList(),
-            next = obj.optJSONArray("next").toStringList(),
-            source = obj.optString("source").ifBlank { null },
-            license = obj.optString("license").ifBlank { null },
-            confidence = obj.optString("confidence").ifBlank { null },
+            label = obj.strOrNull("label") ?: id,
+            work = obj.strOrNull("work") ?: obj.strOrNull("first_work"),
+            firstYear = obj.intOrNull("firstYear") ?: obj.intOrNull("first_year"),
+            quote = obj.strOrNull("quote") ?: obj.strOrNull("excerpt"),
+            prev = obj.jsonStringList("prev"),
+            next = obj.jsonStringList("next"),
+            source = obj.strOrNull("source"),
+            license = obj.strOrNull("license"),
+            confidence = obj.strOrNull("confidence"),
         )
     }
     return out
 }
 
-/** 解析生卒区间表；缺考字段落 null。 */
+/** 解析生卒区间表；缺考 / 0 落 null，坏 JSON 返空 map。 */
 internal fun parsePersons(text: String?): Map<String, PersonSpan> {
     if (text.isNullOrBlank()) return emptyMap()
-    val root = runCatching { JSONObject(text) }.getOrNull() ?: return emptyMap()
-    val persons = root.optJSONObject("persons") ?: return emptyMap()
+    val root = runCatching { JsonParser.parseString(text) }.getOrNull() ?: return emptyMap()
+    if (!root.isJsonObject) return emptyMap()
+    val persons = runCatching { root.asJsonObject.getAsJsonObject("persons") }.getOrNull()
+        ?: return emptyMap()
     val out = LinkedHashMap<String, PersonSpan>()
-    persons.keys().forEach { key ->
-        val p = persons.optJSONObject(key)
-        out[key] = PersonSpan(
-            birthYear = p?.optInt("birthYear")?.takeIf { it != 0 },
-            deathYear = p?.optInt("deathYear")?.takeIf { it != 0 },
+    persons.entrySet().forEach { entry ->
+        val p = entry.value.takeIf { it != null && it.isJsonObject }?.asJsonObject
+        out[entry.key] = PersonSpan(
+            birthYear = p?.intOrNull("birthYear"),
+            deathYear = p?.intOrNull("deathYear"),
         )
     }
     return out
 }
 
-/** JSON 数组 → 字符串清单；空白项剔除。 */
-private fun JSONArray?.toStringList(): List<String> {
-    this ?: return emptyList()
-    val out = ArrayList<String>(length())
-    for (i in 0 until length()) {
-        optString(i).takeIf { it.isNotBlank() }?.let(out::add)
+/** 取字符串原始字段；非 primitive / 空白 / 缺失回落 null。 */
+private fun JsonObject.strOrNull(key: String): String? {
+    val el = get(key) ?: return null
+    if (!el.isJsonPrimitive) return null
+    return el.asString.takeIf { it.isNotBlank() }
+}
+
+/** 取整型字段；非数字 / 0 / 缺失回落 null。 */
+private fun JsonObject.intOrNull(key: String): Int? {
+    val el = get(key) ?: return null
+    if (!el.isJsonPrimitive) return null
+    return el.asString.toIntOrNull()?.takeIf { it != 0 }
+}
+
+/** 数组字段 → 字符串清单；非数组 / 空白项剔除。 */
+private fun JsonObject.jsonStringList(key: String): List<String> {
+    val arr = runCatching { getAsJsonArray(key) }.getOrNull() ?: return emptyList()
+    val out = ArrayList<String>(arr.size())
+    for (i in 0 until arr.size()) {
+        val el = arr[i]
+        if (el != null && el.isJsonPrimitive) {
+            el.asString.takeIf { it.isNotBlank() }?.let(out::add)
+        }
     }
     return out
 }
