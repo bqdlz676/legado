@@ -4,6 +4,7 @@ import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.person.ConfidenceTier
 import io.legado.app.help.person.NameVariantKey
+import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
 import kotlin.math.abs
@@ -165,7 +166,8 @@ object PersonProvider : BubbleProvider {
      * 1. 锚点精确年被生卒区间覆盖者优先；
      * 2. 锚点区间与生卒区间相交者优先；
      * 3. 生卒中点距锚点（精确年 / 区间中点）最近者；
-     * 4. 仍无法区分取 [PersonProfile.preferred]，否则首位。
+     * 4. 锚点书非空时，取在当前书有出场记录者（年代口径都分不出时的兜底偏向）；
+     * 5. 仍无法区分取 [PersonProfile.preferred]，否则首位。
      */
     private fun selectByAnchor(
         candidates: List<PersonProfile>,
@@ -190,11 +192,25 @@ object PersonProvider : BubbleProvider {
             nearestMidpoint(pool, (range.first + range.last) / 2)?.let { return it }
         }
 
+        // 锚点书非空：优先在当前书有出场记录的候选（口径同 AppearIndexProvider.selectDefault）。
+        // 同名碰撞且无年代 / 区间可辨时，避免被先注册、本书无记录的旧档案顶掉，错配到空出场人物。
+        val book = anchor.bookId
+        if (book.isNotBlank()) {
+            pool.firstOrNull { candidateHasRecordInBook(it, book) }?.let { return it }
+        }
+
         return pool.firstOrNull { it.preferred } ?: pool.first()
     }
 
     private fun inSpan(p: PersonProfile, year: Int): Boolean =
         p.birthYear != null && p.deathYear != null && year in p.birthYear!!..p.deathYear!!
+
+    /** 该候选在锚点书是否有出场记录；按主键直查出场表，不走称呼归并，避免同名二次错配。 */
+    private fun candidateHasRecordInBook(p: PersonProfile, bookId: String): Boolean =
+        runCatching { PersonDirectory.appearancesOf(p.personId) }
+            .getOrNull()
+            .orEmpty()
+            .any { it.bookId == bookId }
 
     private fun overlaps(p: PersonProfile, range: IntRange): Boolean =
         p.birthYear != null && p.deathYear != null &&
