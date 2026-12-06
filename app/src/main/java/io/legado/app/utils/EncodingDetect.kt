@@ -47,7 +47,9 @@ object EncodingDetect {
                     }
                 }
             }
-        } catch (ignored: Exception) {
+        } catch (e: Exception) {
+            // HTML meta 解析失败属预期降级，回退 CharsetDetector 启发式识别编码。
+            e.printOnDebug()
         }
         return getEncode(bytes)
     }

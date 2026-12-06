@@ -135,7 +135,9 @@ object FileUtils {
         }
         try {
             c.close()
-        } catch (ignored: IOException) {
+        } catch (e: IOException) {
+            // 清理路径关闭失败属预期忽略；不在此抛异常，以免掩盖 finally 之外的主异常。
+            e.printOnDebug()
         }
 
     }
@@ -422,7 +424,9 @@ object FileUtils {
             if (data != null) {
                 return String(data, Charset.forName(charset)).trim { it <= ' ' }
             }
-        } catch (ignored: UnsupportedEncodingException) {
+        } catch (e: UnsupportedEncodingException) {
+            // 字符集名非法按方法契约回退空串；readBytes 读取失败已走 null 回退，此处不向上抛。
+            e.printOnDebug()
         }
 
         return ""

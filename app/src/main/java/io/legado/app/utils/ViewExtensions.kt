@@ -118,7 +118,9 @@ fun ViewPager.setEdgeEffectColor(@ColorInt color: Int) {
             val edge = field.get(this)
             (edge as EdgeEffect).color = color
         }
-    } catch (ignored: Exception) {
+    } catch (e: Exception) {
+        // 反射私有字段在部分 Android 版本字段缺失或类型不符，失败保持系统默认边缘效果，不影响滚动。
+        e.printOnDebug()
     }
 }
 

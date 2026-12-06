@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.view.Display
+import kotlinx.coroutines.CancellationException
 import splitties.init.appCtx
 import splitties.systemservices.displayManager
 import splitties.systemservices.powerManager
@@ -26,7 +27,11 @@ object SystemUtils {
                 val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
                 intent.data = Uri.parse("package:" + activity.packageName)
                 activity.startActivity(intent)
-            } catch (ignored: Throwable) {
+            } catch (e: Throwable) {
+                // 协程取消不得吞掉，原样上抛；本方法非协程上下文，此处为防御性隔离。
+                if (e is CancellationException) throw e
+                // 部分 ROM / 设备不支持该白名单引导 Intent，启动失败属预期，跳过即可，不影响主流程。
+                e.printOnDebug()
             }
 
         }
