@@ -75,13 +75,14 @@ class Strokes2Test {
         assertEquals(1, result.noRadicalCount)
     }
 
-    /** 正常：笔画与部首两级键都相等时，保留原始相对次序（稳定排序）。 */
+    /** 正常：笔画与部首两级键都相等时，按字符码点升序兜底（三级全序，不依赖输入顺序）。 */
     @Test
-    fun equalKeysKeepOriginalOrder() {
+    fun equalKeysFallBackToCodepoint() {
         val first = StrokeEntry('人', 2, "人")
         val second = StrokeEntry('入', 2, "人")
+        // 码点：人 U+4EBA < 入 U+5165，故人先于入；输入倒序也应归一为码点序。
         val result = StrokeSorter.sort(listOf(second, first))
-        assertEquals(listOf(second, first), result.entries.map { it.entry })
+        assertEquals(listOf(first, second), result.entries.map { it.entry })
     }
 
     /** 对账：查询计数分流到 unmapped，有效字进分布。 */

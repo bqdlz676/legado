@@ -29,9 +29,11 @@ concurrency:
   cancel-in-progress: false
 
 # 口径与护栏（改动前先读）：
-# - 基线测试数 4477 的权威来源：docs/台账-CI转绿登记.md（历史 3185 出自 run 45404217394 / commit a978f15；
-#   2026-12-05 合流点 wip/a2fix-join 修完编译红后 app 全量跑绿，run 47582764272 实测 4477 tests 0 failed 0 skipped）。
-# - 汇总 job 硬断言：各分片 JUnit XML 的 tests= 求和不得低于 4477；少于即 FAIL 并打印差值（防分片漏测的唯一保险）。
+# - 基线测试数 4571 的权威来源：docs/台账-CI转绿登记.md（历史 3185 出自 run 45404217394 / commit a978f15）。
+#   2026-12-05 合流点 wip/a2fix-join 修完编译红后 app 全量跑绿：run 47587309810 实测 shard+rhino=4477、
+#   slow-bench=94（该 94 条此前因产物名 `test-results-slow-bench` 与下载通配 `test-results-slow-bench-*` 不匹配被漏求和），
+#   修复命名后全量总条数=4571，均 0 失败 0 跳过。
+# - 汇总 job 硬断言：各分片 JUnit XML 的 tests= 求和不得低于 4571；少于即 FAIL 并打印差值（防分片漏测的唯一保险）。
 # - 全程不使用 continue-on-error、不用 if: always() 掩盖失败；测试类不静默删减——
 #   Q-246 起 Rhino 阻塞求值类从 4 分片排除，平移到独立 rhino-eval-tests job 执行，断言总数不变；
 #   任一 shard / rhino job 失败都会阻断汇总。
@@ -741,11 +743,13 @@ jobs:
             echo "::error::slow-bench-tests 无匹配失败用例行,尾部: $(tail -6 gradle-slow-bench.log 2>/dev/null | tr '\n' ';' | cut -c1-700)"
           fi
 
-      # 绿跑 XML 供 test-aggregate 下载求和（pattern: test-results-slow-bench-*）。
+      # 绿跑 XML 供 test-aggregate 下载求和（download pattern: test-results-slow-bench-*）；
+      # 产物名必须带 -eval 前缀（对齐 rhino 的 test-results-rhino-eval），否则
+      # `test-results-slow-bench-*` 匹配不到裸名 `test-results-slow-bench`，bench 用例被漏求和。
       - name: Upload slow-bench JUnit XML results
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-slow-bench
+          name: test-results-slow-bench-eval
           path: app/build/test-results/**/*.xml
           if-no-files-found: warn
 
@@ -1137,10 +1141,11 @@ jobs:
           python3 - <<'PY' 2>&1 | tee aggregate.log
           import glob, os, re, sys, json
           import xml.etree.ElementTree as ET
-          # 基线 4477：历史 3185 出自 run 45404217394 (commit a978f15)；
-          # 2026-12-05 合流点 wip/a2fix-join 修完编译红后 app 全量跑绿，
-          # run 47582764272 实测 4477 tests 0 failed 0 skipped。
-          BASELINE = 4477
+          # 基线 4571：历史 3185 出自 run 45404217394 (commit a978f15)。
+          # 2026-12-05 合流点 wip/a2fix-join 修完编译红后 app 全量跑绿：
+          # run 47587309810 shard+rhino=4477、slow-bench=94（曾因产物名不匹配被漏求和），
+          # 修复后全量=4571，0 失败 0 跳过。
+          BASELINE = 4571
           xmls = sorted(glob.glob('results/**/*.xml', recursive=True))
           if not xmls:
               sys.exit('::error::未找到任何分片 JUnit XML 报告')
@@ -1209,7 +1214,7 @@ jobs:
   # Android 链下游；非码变车道下本 job 给出本车道的显式成功结论。
   # 假绿红线：本 job 不用 continue-on-error、不用 if: always()、不通过跳过测试冒充通过；
   # static-gate 失败时本 job 随 needs 失败传播，不产出 success 结论。它不替代码变车道的
-  # 4477 基线总数断言——那条结论只由 test-aggregate 在码变车道给出。
+  # 4571 基线总数断言——那条结论只由 test-aggregate 在码变车道给出。
   lane-summary:
     name: Lane summary (docs-only / scripts-only gate)
     needs: [classify-paths, static-gate]

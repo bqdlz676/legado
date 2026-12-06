@@ -58,8 +58,9 @@
 
 - 结论：Verify 车道全绿——core / rhino / slow-bench / shard 1-4 / aggregate 全 success，0 红。
 - app 侧 aggregate：`基线(台账)=3185 执行总条数=4477 failures=0 errors=0 skipped=0`（较旧基线 +1292 条，系修完编译红后新增测试）。
+  - **订正（覆盖漏测审计）**：该 4477 仅含 shard+rhino，slow-bench 31 类/94 条因产物名 `test-results-slow-bench` 与下载通配 `test-results-slow-bench-*` 不匹配被漏求和；修复命名后全量=4571，随本订正把 aggregate 下限闸抬到 4571。
 - core 侧：`总条数=10426 基线=208→10426 failures=0 errors=0 skipped=0 XML=847`。
 - 基线收紧（同事实链，非提前抬高）：
-  - `.github/workflows/verify.yml` `BASELINE = 3185 → 4477`（app aggregate 下限闸）。
+  - `.github/workflows/verify.yml` `BASELINE = 3185 → 4477 → 4571`（app aggregate 下限闸，4571 含 slow-bench 94 条）。
   - `data_scripts/core-test-baseline.json` `test_total_baseline = 208 → 10426`（core 下限闸）。
 - 本轮修复落点：shard-4 `PersonBackfillTest` 跨类全局目录碰撞（personId「出场甲」→「背填排序甲」）；slow-bench 一次性离屏构建计时抖动（GlobeBench 128×128 / RenderBench LOD2 / PersonPreload 预算 16/20→32ms + best-of-min）。

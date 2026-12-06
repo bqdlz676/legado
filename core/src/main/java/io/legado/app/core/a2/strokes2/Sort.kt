@@ -39,8 +39,8 @@ data class StrokeSortResult(
 /**
  * 笔画排序器。
  *
- * 稳定性口径：两级键都相等的条目保留原始相对次序；Kotlin 集合排序为稳定排序，
- * 同输入两次调用结果可复现，不依赖哈希或输入顺序。
+ * 稳定性口径：笔画 → 部首名次 → 字符码点三级全序，任意两键都可比，结果不依赖
+ * 输入顺序与哈希；同输入两次调用结果可复现。
  */
 object StrokeSorter {
 
@@ -66,18 +66,18 @@ object StrokeSorter {
         )
     }
 
-    /** 三级比较器；null 部首恒排非 null 之后；笔画与部首两级键相等时返回 0，交稳定排序保留原序。 */
+    /** 三级比较器；null 部首恒排非 null 之后；笔画与部首两级键相等时按字符码点兜底，保证全序且不依赖输入顺序。 */
     private val comparator: Comparator<StrokeEntry> = Comparator { a, b ->
         val byStroke = a.strokes.compareTo(b.strokes)
         if (byStroke != 0) return@Comparator byStroke
         val ra = a.radical
         val rb = b.radical
-        if (ra == null && rb == null) return@Comparator 0
+        if (ra == null && rb == null) return@Comparator a.char.compareTo(b.char)
         if (ra == null) return@Comparator 1
         if (rb == null) return@Comparator -1
         val byRadical = radicalRank(ra).compareTo(radicalRank(rb))
         if (byRadical != 0) return@Comparator byRadical
-        0
+        a.char.compareTo(b.char)
     }
 
     /** 未登记的部首名次压到末位，不挤掉已登记部首。 */
