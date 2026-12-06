@@ -141,6 +141,35 @@
 - 出处/URL：仓内常识骨架；待公版编年史（MIA/Wikisource/PG 可达后）逐条复核
 - 取用范围：同期世界史锚点（革命、危机、公社、战争、工人运动）；年份为通行史学年表，城市坐标取 S1/S3 离线表；细节不展开、不引原文
 
+### 源 S7：GeoNames 城市清单 cities15000（离线快照，CC BY 3.0）
+- 许可：`GEONAMES-BYSA` —— GeoNames 城市清单 cities15000 结构化坐标事实，CC BY 3.0；app 侧署名 © GeoNames
+- 开源包收录：禁入（译本 / BY-SA / 网页事实层 / 规格锚点 / 坐标表均不进 luowen-data）
+- 取用日期：2026-12-06
+- 出处/URL：https://download.geonames.org/export/dump/cities15000.zip
+- 取用范围：波恩/维也纳/布拉格/芝加哥等城市今址概位坐标；城市级精度，署名 © GeoNames
+
+### 源 S8：Project Gutenberg 公版原著文本目录（11 件离线快照）
+- 许可：`PG-PD-PENDING` —— Project Gutenberg 公版原著文本（作者逝世逾 70 年，原著 PD）；早期英译个别件残留旧版权注记，入开源包前须法务复核；本轮仅登记源锚点与字节/摘要，未取摘录入包
+- 开源包收录：禁入（译本 / BY-SA / 网页事实层 / 规格锚点 / 坐标表均不进 luowen-data）
+- 取用日期：2026-12-06
+- 出处/URL：https://www.gutenberg.org/
+- 取用范围：马克思/恩格斯原著英/德文公版锚点；仅登记 URL/字节/sha256 与在册概念·著作对应关系，不取摘录入包；英译旧版权注记待法务复核
+- 公版锚点清单（11 件；未取摘录入包）：
+
+| PG ID | 语种 | 著作 | 字节 | sha256 | 锚点 | URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| 61 | EN | The Communist Manifesto | 94315 | `ba4623f09e411351ad4f34488289c70eceda8fb9d7977c1db64f0f01ed80cb59` | 共产党宣言；概念 class-conflict / proletariat / communism | https://www.gutenberg.org/cache/epub/61/pg61.txt |
+| 31193 | EN | Manifesto of the Communist Party | 114428 | `a9be3e03680a549508184829491dd7c2f1f1e6734db02c23e08f75400d1df12c` | 共产党宣言（另一英译本） | https://www.gutenberg.org/cache/epub/31193/pg31193.txt |
+| 1346 | EN | The Eighteenth Brumaire of Louis Bonaparte | 276779 | `af5e849d9eb157bf437ca46808357492f837709af3a44a93cba8e64fed310f95` | 著作《路易·波拿巴的雾月十八日》 | https://www.gutenberg.org/cache/epub/1346/pg1346.txt |
+| 27814 | EN | Feuerbach: The Roots of the Socialist Philosophy | 161938 | `15a0e5b89a2cbc56a51bdf17cc6b20ce87d3838c8dbc7bde3746139816e5c84d` | 概念 practice / historical-materialism（费尔巴哈论） | https://www.gutenberg.org/cache/epub/27814/pg27814.txt |
+| 32966 | EN | Revolution and Counter-Revolution; Or, Germany in 1848 | 288361 | `be016be5c6e59a4f536c93d9444d869520776bf73e92095905cbdfa519a46eb1` | 世界史锚点 1848 德国革命 | https://www.gutenberg.org/cache/epub/32966/pg32966.txt |
+| 17306 | EN | The Condition of the Working-Class in England in 1844 | 736497 | `25ff9b6ba4bef75632145e785f86acfaeeb0b437fd7f8f5409bf103eed7ae93b` | 著作《英国工人阶级状况》 | https://www.gutenberg.org/cache/epub/17306/pg17306.txt |
+| 31933 | EN | Landmarks of Scientific Socialism: "Anti-Duehring" | 487465 | `2b3967ff6448165537490cc14ed73d742dabcceec42fe09c31ea17347d91eca0` | 概念 dialectical-materialism / realm-freedom（反杜林论） | https://www.gutenberg.org/cache/epub/31933/pg31933.txt |
+| 33111 | EN | The origin of the family, private property, and the state | 416334 | `bfa2671c6a925b8332e07ac5105cc7f05edc18298ae96e113b400c32a60af225` | 概念 primitive-community / origin-family-state（家庭、私有制和国家的起源） | https://www.gutenberg.org/cache/epub/33111/pg33111.txt |
+| 39257 | EN | Socialism, Utopian and Scientific | 180149 | `b8a6d2c1820113230b6d02666373400e9a3ad01edbeeb101fa431acd20ad87a8` | 概念 utopian-socialism / scientific-socialism（社会主义从空想到科学的发展） | https://www.gutenberg.org/cache/epub/39257/pg39257.txt |
+| 32370 | EN | Secret Diplomatic History of The Eighteenth Century | 220103 | `082ed41a31f183ef148900721947a907a26b7ff95480080360d4edc3f4566fa1` | 著作《十八世纪外交史内幕》 | https://www.gutenberg.org/cache/epub/32370/pg32370.txt |
+| 64327 | DE | Der Briefwechsel zwischen Friedrich Engels und Karl Marx 1844 bis 1883, Erster Band | 1224282 | `be9338c6093bc97a73e378fdb9d0aeca3711db5324337f73b0200f9708a30bfb` | 马恩书信集锚点（第一卷，德文） | https://www.gutenberg.org/cache/epub/64327/pg64327.txt |
+
 ## 二、未取到的源（本轮不可达，相关条目已入 unresolved）
 
 | 源 | 状态 | 拟取用范围 |
@@ -158,4 +187,4 @@
 
 ## 四、未解清单
 
-共 27 条，逐条见 `marx_unresolved.tsv`；取不到的条目不入库、不凭记忆补。
+共 25 条，逐条见 `marx_unresolved.tsv`；取不到的条目不入库、不凭记忆补。

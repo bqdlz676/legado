@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "topic": "cpc",
  "license": "公开出版物引用 + 公版信息 + CC0 事实层；逐条出处见 sources.md",
- "lastUpdated": "2026-12-05",
+ "lastUpdated": "2026-12-07",
  "files": [
   {
    "path": "app/src/main/assets/topics/cpc/base_areas.json",
@@ -18,9 +18,9 @@
   },
   {
    "path": "app/src/main/assets/topics/cpc/events.json",
-   "rows": 641,
-   "bytes": 433740,
-   "sha256": "d711a0a0cd030914a15cb81337b0b664393fa7c7b26287ed5695fcf0bd0020b1"
+   "rows": 1036,
+   "bytes": 863570,
+   "sha256": "8fc59d5abef868344a9a892a8e7cb4f1fc8e7469bfde4b4505bd01c6c46e8a50"
   },
   {
    "path": "app/src/main/assets/topics/cpc/chishui_phases.json",
@@ -36,9 +36,9 @@
   },
   {
    "path": "app/src/main/assets/topics/cpc/events_unresolved.tsv",
-   "rows": 0,
-   "bytes": 498,
-   "sha256": "06b7907b3578c7aa2330312abafe7bee5a67bdb329d3d822dcaa82b8cb25130f"
+   "rows": 86,
+   "bytes": 24376,
+   "sha256": "10f907a44482f05f4bd0b61495b2cb8080563ba77277150ee80cb70e43be2353"
   },
   {
    "path": "app/src/main/assets/topics/cpc/sources.md",
@@ -52,12 +52,12 @@
   "baseAreaYears": 23,
   "nodes": 82,
   "segments": 17,
-  "events": 641,
+  "events": 1036,
   "phases": 4,
   "coveredYears": 101,
   "missingGateYears": 0,
   "missingSpecYears": 0,
-  "anchors": 641,
+  "anchors": 1036,
   "unresolved": 37
  }
 }
