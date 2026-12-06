@@ -578,6 +578,64 @@ def load_disk() -> dict:
     return docs
 
 
+def repair_satellites() -> tuple[dict, list[str]]:
+    """无损补齐 satellites.json 的嵌套 clock/orbit 信封（仅脚本侧修复）。
+
+    背景：盘件历史/外部同步快照被写成扁平六根数 schema，缺校验脚本与核心 DTO
+    预期的嵌套 ``clock`` 块与嵌套 ``orbit`` 镜像键。本函数：
+      - 按 SATELLITE_DEFS 用同一构造公式算出规范嵌套 orbit/clock；
+      - 先把盘上扁平物理值（高度/速度/周期/SR/GR/net）与公式值逐项核对，
+        超差则记入告警、不强行覆盖；
+      - 仅在记录上**合并**嵌套键，保留全部既有扁平字段与其它键，不删条目、
+        不臆造数值；其余相对论文档一律不重建。
+    返回 (修复后文档, 告警列表)。
+    """
+    path = os.path.join(REL_DIR, "satellites.json")
+    with open(path, encoding="utf-8") as f:
+        doc = json.load(f)
+    defn_by_id = {d["id"]: d for d in SATELLITE_DEFS}
+    warnings: list[str] = []
+    for rec in doc["satellites"]:
+        defn = defn_by_id.get(rec["id"])
+        if defn is None:
+            warnings.append(f"{rec['id']} 不在 SATELLITE_DEFS，跳过嵌套补齐")
+            continue
+        canon = build_satellite(defn)
+        # 盘上扁平值与公式值交叉核对（容差：高度 1km、速度 1e-4 km/s、钟差 0.01 μs/日）
+        flat_alt = rec.get("altitude_km", {}).get("mean_km")
+        flat_vel = rec.get("velocity_kms")
+        flat_off = rec.get("clock_offset_us_per_day", {})
+        if flat_alt is not None and abs(flat_alt - defn["altitudeKm"]) > 1.0:
+            warnings.append(f"{rec['id']} 扁平高度 {flat_alt} 与公式 {defn['altitudeKm']} 超差")
+        if flat_vel is not None and abs(flat_vel - canon["orbit"]["speedKms"]) > 1e-4:
+            warnings.append(f"{rec['id']} 扁平速度 {flat_vel} 与公式 {canon['orbit']['speedKms']} 超差")
+        for key, canon_key in (("sr_us_per_day", "refSrUsPerDay"),
+                               ("gr_us_per_day", "refGrUsPerDay"),
+                               ("net_us_per_day", "refNetUsPerDay")):
+            if key in flat_off and abs(flat_off[key] - canon["clock"][canon_key]) > 0.01:
+                warnings.append(f"{rec['id']} 扁平 {key} 与公式 {canon_key} 超差")
+        # 合并：既有扁平 orbit 键保留，叠加规范嵌套镜像键；clock 取规范嵌套块
+        rec["orbit"] = {**rec.get("orbit", {}), **canon["orbit"]}
+        rec["clock"] = canon["clock"]
+    return doc, warnings
+
+
+def refresh_manifest_hashes() -> dict:
+    """仅按磁盘现状重算清单 bytes/sha256，保留登记的 rows，不重生成任何数据内容。"""
+    mpath = os.path.join(REL_DIR, "topic_relativity_manifest.json")
+    with open(mpath, encoding="utf-8") as f:
+        manifest = json.load(f)
+    for entry in manifest["files"]:
+        path = os.path.join(REPO_ROOT, entry["path"])
+        if not os.path.exists(path):
+            continue
+        with open(path, "rb") as f:
+            data = f.read()
+        entry["bytes"] = len(data)
+        entry["sha256"] = hashlib.sha256(data).hexdigest()
+    return manifest
+
+
 def cmd_update() -> int:
     docs = build_docs()
     write_files(docs)
@@ -620,13 +678,35 @@ def cmd_check() -> int:
     return 0
 
 
+def cmd_repair_satellites() -> int:
+    """窄口径修复：只补 satellites.json 嵌套信封 + 刷新清单哈希，随后跑 --check。"""
+    doc, warnings = repair_satellites()
+    path = os.path.join(REL_DIR, "satellites.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    manifest = refresh_manifest_hashes()
+    mpath = os.path.join(REL_DIR, "topic_relativity_manifest.json")
+    with open(mpath, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    for w in warnings:
+        print("REPAIR-WARN:", w)
+    print("REPAIR: satellites.json 嵌套 clock/orbit 已补齐，清单哈希已按现状刷新")
+    return cmd_check()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="相对论卫星数据层 R1 构建/校验")
     ap.add_argument("--check", action="store_true", help="只校验，不写文件")
+    ap.add_argument("--repair-satellites", action="store_true",
+                    help="窄口径补齐 satellites.json 嵌套信封并刷新清单哈希（不重建其余文档）")
     ap.add_argument("--date", help="派生日期 YYYY-MM-DD（默认今天；环境变量 LEGADO_DATA_DATE 亦可注入）")
     args = ap.parse_args()
     if args.check:
         return cmd_check()
+    if args.repair_satellites:
+        return cmd_repair_satellites()
     global DERIVATION_DATE, EPOCH_ISO
     DERIVATION_DATE = _resolve_derivation_date(args.date)
     EPOCH_ISO = f"{DERIVATION_DATE}T00:00:00Z"

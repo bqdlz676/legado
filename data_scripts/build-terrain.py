@@ -58,7 +58,9 @@ URL_TEMPLATE = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/
 UA = "luowen-terrain-r1/1.0 (+local; Mapzen Terrarium snapshot)"
 TILE_SIZE = 256
 ELEV_MIN, ELEV_MAX = -12000.0, 9000.0  # 规格验收区间（米）
-DEFAULT_LEVELS = [2, 3, 4, 5]
+# R1 世界层默认认证档位：z2–z8。z6–z8 已部署且索引自洽（check_level 零问题），
+# 纳入 --check 认证范围（D-P4）；z9+ 不在世界层口径内。
+DEFAULT_LEVELS = [2, 3, 4, 5, 6, 7, 8]
 MAX_WORKERS = 4
 TIMEOUT = 25
 RETRIES = 2

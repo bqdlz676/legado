@@ -75,25 +75,72 @@ CIPAI = {
     "醉花阴", "采桑子", "清平乐", "诉衷情", "忆秦娥", "调笑令", "长相思",
     "生查子", "南乡子", "阮郎归", "鹧鸪天", "小重山", "木兰花", "减字木兰花",
     "好事近", "谒金门", "眼儿媚", "霜天晓角", "忆江南", "望江南", "浪淘沙",
-    "何满子", "六州歌头", "水龙吟", "洞仙歌", "齐天乐", "绮罗香", "双双燕",
-    "祝英台近", "祝英台近", "倦寻芳", "解语花", "眉妩", "石州慢", "瑞鹤仙",
-    "风流子", "沁园春", "高阳台", "扫花游", "琐窗寒", "玉蝴蝶", "满庭芳",
-    "凤凰台上忆吹箫", "暗香", "疏影", "长亭怨慢", "淡黄柳", "扬州慢",
-    "凄凉犯", "翠楼吟", "暗香疏影", "摸鱼儿", "兰陵王", "大酺", "六丑",
-    "瑞龙吟", "琐窗寒", "还京乐", "扫花游", "渡江云", "齐天乐",
+    "何满子", "六州歌头", "水龙吟", "洞仙歌", "绮罗香", "双双燕",
+    "祝英台近", "倦寻芳", "解语花", "眉妩", "石州慢", "瑞鹤仙",
+    "风流子", "高阳台", "扫花游", "琐窗寒", "玉蝴蝶", "满庭芳",
+    "凤凰台上忆吹箫", "长亭怨慢", "淡黄柳", "扬州慢", "凄凉犯", "翠楼吟",
+    "兰陵王", "大酺", "六丑", "瑞龙吟", "还京乐", "渡江云",
+    # 扩容：第二批常见词牌（自未解表高频前缀收口，均为通行词牌正名）。
+    "朝中措", "玉楼春", "南歌子", "柳梢青", "蓦山溪", "木兰花慢", "感皇恩",
+    "醉蓬莱", "喜迁莺", "少年游", "汉宫春", "千秋岁", "永遇乐", "风入松",
+    "行香子", "更漏子", "桃源忆故人", "乌夜啼", "瑞鹧鸪", "烛影摇红",
+    "夜行船", "杏花天", "一落索", "最高楼", "望海潮", "画堂春", "恋绣衾",
+    "花心动", "昭君怨", "品令", "天仙子", "燕归梁", "解连环", "夜游宫",
+    "惜分飞", "忆旧游", "捣练子", "忆王孙", "酒泉子", "宴清都", "探春令",
+    "应天长", "万年欢", "木兰花令", "唐多令", "九张机", "惜奴娇", "玉漏迟",
+    "太常引", "秋蕊香", "天香", "一丛花", "绛都春", "法曲献仙音", "二郎神",
+    "六么令", "破阵子", "宝鼎现", "法驾导引", "迎春乐", "相见欢", "婆罗门引",
+    "一萼红", "多丽", "河传", "贺圣朝", "哨遍", "新荷叶", "西河", "玲珑四犯",
+    "归朝欢", "春光好", "步蟾宫", "相思引", "真珠帘", "莺啼序", "菊花新",
+    "意难忘", "东风第一枝", "滴滴金", "两同心", "雨中花令", "留春令",
+    "雨中花慢", "过秦楼", "庆清朝", "三姝媚", "尾犯", "河满子", "于飞乐",
+    "人月圆", "七娘子", "垂丝钓", "塞翁吟", "花犯", "选冠子", "梅花引",
+    "传言玉女", "东坡引", "秋夜雨", "看花回", "安公子", "八六子",
+    "促拍满路花", "夜合花", "霓裳中序第一", "潇湘神", "渔歌子", "一斛珠",
+    "霜叶飞", "华胥引", "红林檎近",
+    # 扩容：第三批常见词牌（自未解表二次收口）。
+    "摸鱼子", "南浦", "三登乐", "探芳信", "剔银灯", "鹤冲天", "金蕉叶",
+    "一寸金", "夏云峰", "卖花声", "秋霁", "杨柳枝", "侧犯", "氐州第一",
+    "玉烛新", "鱼游春水", "金人捧露盘", "金盏子", "梦玉人引", "粉蝶儿",
+    "极相思", "探春慢", "徵招", "水调歌头", "昼锦堂", "凤衔杯", "尉迟杯",
+    "巫山一段云", "望远行", "解佩令", "江城梅花引", "三部乐", "忆少年",
+    "解蹀躞", "绮寮怨", "芰荷香", "月上海棠", "海棠春", "斗百花", "南徐好",
+}
+
+# 词牌异体 / 别名 → 正名（回填 tune 时归一到正名）。
+CIPAI_ALIAS = {
+    "一翦梅": "一剪梅",
+    "思佳客": "鹧鸪天",
+    "桃源忆故": "桃源忆故人",
+    "摸鱼子": "摸鱼儿",
+    "水调歌": "水调歌头",
+    "金人捧露": "金人捧露盘",
+    "巫山一段": "巫山一段云",
+    "江城梅花": "江城梅花引",
+    "红林擒近": "红林檎近",
 }
 
 # 常见曲牌 / 曲艺体裁（曲判定；弹词、鼓词、变文、杂剧、散曲归曲类韵文）。
 QUPAI = {
     "天净沙", "山坡羊", "落梅风", "沉醉东风", "折桂令", "水仙子", "庆东原",
-    "拨不断", "卖花声", "四块玉", "凭阑人", "沉醉东风", "寿阳曲", "殿前欢",
+    "拨不断", "卖花声", "四块玉", "凭阑人", "寿阳曲", "殿前欢",
     "醉太平", "塞鸿秋", "小梁州", "朝天子", "红绣鞋", "喜春来", "赏宫花",
+    # 元杂剧/散曲常见曲牌（第二批）。
+    "寄生草", "醉中天", "阳春曲", "驻马听", "青杏子", "雁儿落", "得胜令",
+    "沽美酒", "太平令", "清江引", "碧玉箫", "步步娇", "皂罗袍", "新水令",
+    "乔牌儿", "挂玉钩", "乱柳叶", "豆叶黄", "七兄弟", "梅花酒", "收江南",
+    "夜行船", "风入松", "阿那忽", "尾声", "赚煞", "梁州第七", "一枝花",
+    "梁州", "滚绣球", "倘秀才", "叨叨令", "白鹤子", "石榴花", "斗鹌鹑",
+    "上小楼", "满庭芳", "耍孩儿", "三煞", "四煞", "五煞", "煞尾",
+    "十二月", "尧民歌", "采茶歌", "骂玉郎", "感皇恩", "小桃红", "干荷叶",
+    "金蕉叶", "醉扶归", "点绛唇", "混江龙", "油葫芦", "天下乐", "那吒令",
+    "鹊踏枝", "寄生草", "元和令", "上马娇", "胜葫芦", "后庭花", "青歌儿",
 }
-QU_SOURCE_RE = re.compile(r"弹词|鼓词|变文|杂剧|散曲|曲选|曲藻|太和正音|中原音韵")
+QU_SOURCE_RE = re.compile(r"弹词|鼓词|变文|杂剧|散曲|曲选|曲藻|太和正音|中原音韵|元曲|乐府")
 
 # 结构性行（卷次 / 目录 / 提要 / 凡例 / 扉页标识 / 署名尾缀），不做题行。
 STRUCTURAL_PREFIX_RE = re.compile(
-    r"^(目[录録]|提要|凡例|钦定|集部|总集|别集|"
+    r"^(目[录録]|提要|凡例|钦定|集部|总集|别集|附见|附录|附録|附存|附载|"
     r"第[一二三四五六七八九十百千0-9]+[回卷章节]|[一二三四五六七八九十]+、)"
     r".*$|^(撰|注|校|编|辑|订|参|同校|述|著)$")
 STRUCTURAL_CONTAINS_RE = re.compile(
@@ -102,6 +149,16 @@ STRUCTURAL_CONTAINS_RE = re.compile(
 AUTHOR_LINE_RE = re.compile(
     r"^[【〔\[（(]?([^【】〔〕\[\]（）·\s]{2,20})[】〕\]）]?"
     r"(撰|辑|编|注|校|订|参|同校|述|著|修)$")
+# 殆知阁题署标记：☆人名=作者署名行；△题名=曲/篇副标（并入当前块，不单立条目）。
+AUTHOR_MARKER_RE = re.compile(r"^☆\s*([^☆△\s【】（(]{2,12})")
+# ☆ 署名/组诗标题行尾注：（一首）（五首）等数量后缀，剥离后再判题名/署名。
+STAR_COUNT_SUFFIX_RE = re.compile(r"（[一二三四五六七八九十百千0-9]+首?）?$")
+# 组诗标题尾缀（辞/曲/吟/行/篇/操/引/章/歌/赋/颂/赞）；不含「诗」，
+# 避免「唐诗」这类人名被误判为题名。
+STAR_TITLE_SUFFIX_RE = re.compile(r"(辞|曲|吟|行|篇|操|引|章|歌|赋|颂|赞)$")
+SUBTITLE_MARKER_RE = re.compile(r"^△\s*(.+)$")
+# 整行夹注/按语（（…）或〔…〕全包）：评注散文，不进韵文正文，也不立题行。
+NOTE_LINE_RE = re.compile(r"^（[^（）]*）$|^〔[^〔〕]*〕$")
 # 句读标点（正文韵文特征之一）。
 VERSE_PUNCT_RE = re.compile(r"[，。！？；、：「」『』〈〉《》]")
 # 句读停顿号（散文/韵文分界用；不含括号类，避免夹注括号冒充句读）。
@@ -123,7 +180,22 @@ C_ANTHOLOGY_RE = re.compile(
 LIT_WHITELIST_RE = re.compile(
     r"诗集|诗选|诗钞|词钞|乐府|全唐诗|全宋词|文集|文粹|文类|文钞|"
     r"艺圃|播芳|文选|选录|变文选|传奇选|诗话|词话|诗评|文心雕龙|彚选|汇选|集钞|"
-    r"弹词|鼓词|变文|杂剧|散曲|曲选")
+    r"弹词|鼓词|变文|杂剧|散曲|曲选|元曲|乐府")
+
+# 非韵文部类（按 catalog「来源」路径段判定）：史传档案、诸子笔记、类书、
+# 小说演义等散文/记事底本，即便书名命中白名单（如「文集 / 选录」）也不放行
+# 行模式诗题抽取；此类底本偶引韵文属评点引诗范畴，待形态信号充分再收，宁漏不造。
+PROSE_SHELF_RE = re.compile(
+    r"史藏/(传记|别史|史评|地理|志存记录|政书|正史|纪事本末|"
+    r"经世文编|编年|职官|诏令奏议|载记)"
+    r"|子藏/(兵家|法家|笔记|算法|类书)"
+    r"|集藏/(小说|演义|笑话|谜语)")
+
+# 公文档案标题标记：批词 / 堂谕 / 私记 / 花名册 / 告示领起，属档案条目形态，
+# 不立诗题（防御性闸；源部类闸已先滤除档案底本，此处兜底防跨形态漏网）。
+ARCHIVE_TITLE_RE = re.compile(
+    r"^(〔批〕|〔堂谕〕|私记|计开|新收|开除|验充|提验|新充|"
+    r"监醮|监理醮务|新竹县正堂|总理|牌示)")
 
 
 def clean_cell(text: str) -> str:
@@ -280,13 +352,16 @@ def detect_genre(title: str, body_lines: list[str], route: str, book_title: str
                  ) -> tuple[str, str]:
     """判体裁与词牌/曲牌。返回 (genre, tune)。"""
     t = clean_cell(title)
-    head = re.split(r"[\s·【〔\[]", t, 1)[0]
+    t_plain = re.sub(r"【[^】]*】|〔[^〕]*〕|\[[^\]]*\]", "", t).strip()
+    head = re.split(r"[\s·【〔\[]", t_plain, 1)[0]
+    # 异体 / 别名归一到正名后再判定。
+    head = CIPAI_ALIAS.get(head, head)
     # 题内「牌 · 题名」分隔：左段作词牌候选（词总集常用）。
     tune_candidate = ""
     if "·" in t:
         left = clean_cell(t.split("·", 1)[0])
         if 2 <= len(left) <= 12:
-            tune_candidate = left
+            tune_candidate = CIPAI_ALIAS.get(left, left)
     # 词：题首命中词牌，或底本为词总集。
     if head in CIPAI or book_title == "全宋词":
         tune = head if head in CIPAI else tune_candidate
@@ -317,7 +392,10 @@ def parse_book(fname: str, catalog_row: dict[str, str]
     dynasty = guess_dynasty(catalog_row.get("author", ""))
     book_title = catalog_row.get("title", fname[:-4])
     # 非 ## 题集形态：仅文献白名单底本放行行模式；其余底本形态不足，不收不造。
-    allow_linemode = bool(LIT_WHITELIST_RE.search(book_title))
+    # 命中非韵文部类（史传档案/诸子笔记/小说演义等）的底本一律不放行，
+    # 防止散文奏议、档案告示被短题行 + 短句正文误判为诗。
+    prose_shelf = bool(PROSE_SHELF_RE.search(catalog_row.get("来源", "")))
+    allow_linemode = bool(LIT_WHITELIST_RE.search(book_title)) and not prose_shelf
 
     raw_lines: list[tuple[int, str]] = []
     with open(path, encoding="utf-8", errors="ignore") as fh:
@@ -359,9 +437,16 @@ def parse_book(fname: str, catalog_row: dict[str, str]
                                          "符号领起的校勘记短句"))
             return
         if not title:
-            if strong:
+            # 无诗题块：仅正文确为韵文才登未解；散文传记/奏议静默跳过。
+            if strong and ok:
                 unresolved.append(_unres(fname, title_line_no, last_line,
                                          "题行不可判", "", body_text[0], note))
+            return
+        if ARCHIVE_TITLE_RE.search(title):
+            if strong:
+                unresolved.append(_unres(fname, title_line_no, last_line,
+                                         "题行不可判", title, body_text[0],
+                                         "公文档案标题标记，非诗题"))
             return
         if not ok:
             if strong:
@@ -415,6 +500,41 @@ def parse_book(fname: str, catalog_row: dict[str, str]
         m_author = AUTHOR_LINE_RE.match(clean)
         if m_author:
             pending_author = m_author.group(1)
+            continue
+        m_star = AUTHOR_MARKER_RE.match(clean)
+        if m_star:
+            label = STAR_COUNT_SUFFIX_RE.sub("", m_star.group(1)).strip()
+            # 向前取首个非空行：紧随【题】行的 ☆ 是署名行；无独立【题】时，
+            # 再按尾缀区分「组诗标题」与「无题名署名块」。
+            nxt = ""
+            for j in range(lineno, total_lines):
+                if clean_cell(raw_lines[j][1]):
+                    nxt = clean_cell(raw_lines[j][1])
+                    break
+            if nxt.startswith("【"):
+                pending_author = label
+            elif allow_linemode and STAR_TITLE_SUFFIX_RE.search(label):
+                # 附见/补诗小节内无独立【题】的组诗：☆ 行即组诗标题。
+                finalize()
+                cur_title_no, cur_title_raw = lineno, label
+                cur_author, pending_author = "", ""
+            elif allow_linemode:
+                # 署名但本组无诗题：开弱块；仅正文判为韵文才登未解，
+                # 散文传记/奏议静默跳过，不淹台账。
+                finalize()
+                cur_title_no, cur_title_raw = lineno, ""
+                cur_author, pending_author = label, ""
+            else:
+                # 非题集形态底本：保持旧口径，只挂署名、不开块。
+                pending_author = label
+            continue
+        if SUBTITLE_MARKER_RE.match(clean):
+            # 副标行：并入当前块正文（保持物理行对齐），不单立条目、不开新块。
+            if cur_title_no:
+                cur_body.append((lineno, raw))
+            continue
+        if NOTE_LINE_RE.match(clean):
+            # 整行夹注/按语：散文评注，剔出正文，不开块、不立题。
             continue
         if is_structural(clean):
             continue
@@ -666,10 +786,16 @@ def verify_anchors(records: list[dict]) -> list[str]:
             problems.append(f"{rec['id']} {book}:{s}-{e} 锚越界")
             continue
         first_body = ""
-        for bl in lines[s:e + 1]:
-            if clean_cell(bl):
-                first_body = clean_cell(bl)
-                break
+        for bidx, bl in enumerate(lines[s - 1:e]):
+            cb = clean_cell(bl)
+            # 与解析器同口径：首行为题行，再跳过整行夹注、副标、署名行与
+            # 结构行，取首条真正的韵文正文行做逐字命中校验。
+            if bidx == 0 or not cb or NOTE_LINE_RE.match(cb) \
+                    or SUBTITLE_MARKER_RE.match(cb) or AUTHOR_MARKER_RE.match(cb) \
+                    or AUTHOR_LINE_RE.match(cb) or is_structural(cb):
+                continue
+            first_body = cb
+            break
         if rec["first_line"] and clean_cell(rec["first_line"]) not in first_body:
             problems.append(f"{rec['id']} {book}:{s} 首行未逐字命中")
     return problems

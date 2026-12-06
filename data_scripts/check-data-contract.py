@@ -178,6 +178,19 @@ TABLES = {
         "needs_confidence": False,
         "enum_cols": {},
     },
+    "anomaly_source": {
+        "label": "异象史源",
+        "fields": ["anomalyId", "bookName", "sectionName", "lineNo", "quote",
+                   "sourceResolved", "fallbackReason"],
+        "required": ["anomalyId", "bookName", "sectionName", "lineNo", "quote",
+                     "sourceResolved"],
+        "needs_source": False,
+        "needs_confidence": False,
+        "enum_cols": {},
+        # sourceResolved=false 为兜底行：bookName/sectionName/lineNo/quote 留空合法，
+        # 改要求 fallbackReason 非空；有源行四字段必填。
+        "fallback_rows": True,
+    },
 }
 
 # 契约第四节落位（md §四）：目录 → 应在该目录下的登记文件名。
@@ -191,6 +204,7 @@ LOCATION_RULES = {
     "people/": ["person_core.txt", "person.txt", "person_alias.txt",
                 "person_relation", "person_route"],
     "books/": ["cn/", "en/"],
+    "anomaly/": ["sources.tsv"],
 }
 
 # 文件注册表：assets 相对路径 → 表 / 类型 / 物理列映射。
@@ -348,6 +362,13 @@ FILE_REGISTRY = [
         "cols": {"variant": 0, "standard": 1},
         "physical_cols": 2, "aux": True,
     },
+    {
+        "path": "anomaly/sources.tsv", "table": "anomaly_source", "kind": "tsv",
+        "expect_dir": "anomaly/",
+        "cols": {"anomalyId": 0, "bookName": 1, "sectionName": 2, "lineNo": 3,
+                 "quote": 4, "sourceResolved": 5, "fallbackReason": 6},
+        "physical_cols": 7,
+    },
 ]
 
 # map/ 下 JS 数据图层（契约 §四 map/ 登记名）：只做落位核对，不做行内 schema 判定。
@@ -476,9 +497,15 @@ def check_tsv(reg: dict) -> dict:
                 return None
             return row[idx]
 
+        resolved = val("sourceResolved")
+        fb_row = table.get("fallback_rows") and resolved == "false"
         for req in table["required"]:
+            if fb_row and req in ("bookName", "sectionName", "lineNo", "quote"):
+                continue
             if req in cols and _blank(val(req)):
                 bump("REQUIRED-EMPTY:" + req)
+        if fb_row and _blank(val("fallbackReason")):
+            bump("REQUIRED-EMPTY:fallbackReason")
         for field, enum_name in enum_cols.items():
             v = val(field)
             if v is not None and not _blank(v) and v not in ENUMS[enum_name]:

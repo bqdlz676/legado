@@ -321,6 +321,75 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
+# 兄弟生产者产物登记（file → 来源标注）。本脚本自产主表/未解两件在
+# refresh_index 内另行标注；此处覆盖 alias/terrain/village/capitals/coords
+# 五个兄弟脚本的十件 TSV，避免共享 _index.json 只聚合本脚本两件的缺口（D-P4/P5）。
+SIBLING_FILES: dict[str, str] = {
+    "ancient_alias.tsv": "古地名别名映射（古籍别名→标准地名，build-ancient-alias）",
+    "ancient_alias_unresolved.tsv": "别名未收敛候选（build-ancient-alias）",
+    "terrain_places.tsv": "山川地形条目（build-ancient-terrain）",
+    "terrain_unresolved.tsv": "地形未收录候选（build-ancient-terrain）",
+    "village_places.tsv": "地方志 / 地理杂记村镇条目（build-village-places-20261203）",
+    "village_unresolved.tsv": "村镇未收录候选（build-village-places-20261203）",
+    "world_capitals.tsv": "世界古都城邑（geonames / GNS 快照 + 古籍锚点，build-world-capitals）",
+    "ancient_coords.tsv": "古地名坐标（nga-gns / geonames 快照，build-ancient-coords）",
+    "ancient_coords_unresolved.tsv": "坐标未匹配候选（build-ancient-coords）",
+}
+
+# 本脚本自产两件的来源标注。
+SELF_FILES: dict[str, str] = {
+    "ancient_places.tsv": "太平寰宇记 / 元和郡县图志 / 元丰九域志",
+    "ancient_unresolved.tsv": "抽取未收录候选（原因见 reason 列）",
+}
+
+
+def _data_rows(path: str) -> int:
+    """统计数据行：首行以 ``#`` 起记为表头并扣除；空行不计。"""
+    with open(path, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    if lines and lines[0].startswith("#"):
+        lines = lines[1:]
+    return sum(1 for ln in lines if ln.strip())
+
+
+def refresh_index() -> int:
+    """仅重算 map/ancient/ 下全部已登记 TSV 的索引元数据，不重建主表。
+
+    读取现有 _index.json，保留 layer/schema/books/totals 等主表归属元数据，
+    只按磁盘现算 files 段的 rows/bytes/sha256/source，覆盖十一件 TSV。
+    """
+    if not os.path.exists(INDEX_JSON):
+        raise SystemExit("缺少现有 _index.json，拒绝裸建索引")
+    with open(INDEX_JSON, encoding="utf-8") as f:
+        index = json.load(f)
+
+    labels = dict(SELF_FILES)
+    labels.update(SIBLING_FILES)
+
+    files: dict[str, dict] = {}
+    for fname, source in labels.items():
+        p = os.path.join(ANCIENT_DIR, fname)
+        if not os.path.exists(p):
+            raise SystemExit(f"索引登记件缺失：{fname}")
+        files[fname] = {
+            "file": fname,
+            "rows": _data_rows(p),
+            "bytes": os.path.getsize(p),
+            "sha256": sha256_file(p),
+            "source": source,
+        }
+
+    index["files"] = files
+    with open(INDEX_JSON, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(index, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+    print("ANCIENT-INDEX: 聚合 %d 件 TSV（仅刷新索引，未重建主表）" % len(files))
+    for fname, entry_meta in files.items():
+        print("  %s: %d 行 / %d B" % (fname, entry_meta["rows"], entry_meta["bytes"]))
+    return 0
+
+
 def main() -> int:
     os.makedirs(ANCIENT_DIR, exist_ok=True)
     all_records, all_unresolved = [], []
@@ -436,4 +505,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if "--refresh-index" in sys.argv[1:]:
+        sys.exit(refresh_index())
     sys.exit(main())

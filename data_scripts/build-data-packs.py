@@ -167,6 +167,8 @@ def classify(rel: str) -> tuple[str, str, str | None]:
         return "P2", "dict", None
     if rel == "en_dict.bin":
         return "P2", "endict", None
+    if rel.startswith("poetry/"):
+        return "P2", "poetry", None
     if rel.startswith("map/"):
         return "P2", "mapgeo", None
 
@@ -212,7 +214,7 @@ def _pack_slug(tier: str, group: str, index: int, total: int) -> str:
         "core": "core", "entity": "entity", "people": "people",
         "reading": "reading", "lexicon": "lexicon", "dict": "dict",
         "endict": "en-dict", "mapgeo": "map-geo", "rootdata": "root-data",
-        "books": "books",
+        "poetry": "poetry", "books": "books",
     }.get(group, group)
     pack_id = f"{prefix}-{slug}"
     if total > 1:

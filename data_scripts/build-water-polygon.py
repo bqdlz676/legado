@@ -702,6 +702,29 @@ def write_coasts(rows: list[dict]) -> None:
         "\n".join(lines) + "\n", encoding="utf-8")
 
 
+def verify_disk_counts(lakes: list[dict], coasts: list[dict]) -> list[str]:
+    """落盘回读校验：湖 TSV 行数、岸线 TSV 顶点数与内存抽稀结果一致（序列化不丢点）。"""
+    problems: list[str] = []
+    lake_path = WATER_DIR / "lake_polygon.tsv"
+    coast_path = WATER_DIR / "coastline_cn.tsv"
+    if not lake_path.exists():
+        problems.append("lake_polygon.tsv 落盘缺失")
+    else:
+        rows = [ln for ln in lake_path.read_text(encoding="utf-8").splitlines()
+                if ln.strip() and not ln.startswith("#")]
+        if len(rows) != len(lakes):
+            problems.append("湖面 TSV 行数 %d ≠ 内存 %d" % (len(rows), len(lakes)))
+    if not coast_path.exists():
+        problems.append("coastline_cn.tsv 落盘缺失")
+    else:
+        rows = [ln for ln in coast_path.read_text(encoding="utf-8").splitlines()
+                if ln.strip() and not ln.startswith("#")]
+        expect_pts = sum(len(r["pts"]) for r in coasts)
+        if len(rows) != expect_pts:
+            problems.append("岸线 TSV 顶点行 %d ≠ 内存 %d" % (len(rows), expect_pts))
+    return problems
+
+
 def cmd_build() -> int:
     assembled = assemble()
     lakes = assembled["lakes"]

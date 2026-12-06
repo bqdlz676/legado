@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -317,9 +318,49 @@ def _valid_coord(center, world: bool) -> bool:
         return False
     if not isinstance(lat, (int, float)) or isinstance(lat, bool):
         return False
+    if not (math.isfinite(lng) and math.isfinite(lat)):
+        return False
     if world:
         return -180.0 <= lng <= 180.0 and -90.0 <= lat <= 90.0
     return LNG_MIN <= lng <= LNG_MAX and LAT_MIN <= lat <= LAT_MAX
+
+
+def _check_sectors(doc: dict, errs: list[str], side_ids: set[str]) -> None:
+    """sectors 成面闸门（P1）：阵营归属合法、点位有限、各阵营 ≥3 点成面、标注合规。
+
+    口径（N1 §7/§8）：机扫候选未过闸门不得生成多边形；派生面标 geometryMethod，
+    approx-force-envelope 派生面不得标 high；sectors 为可选层，缺省 [] 不判错。
+    """
+    cid = doc.get("id", "?")
+    sectors = doc.get("sectors")
+    if not sectors:
+        return
+    side_points: dict[str, int] = {}
+    for i, sec in enumerate(sectors):
+        side = sec.get("sideId")
+        if side not in side_ids:
+            errs.append(f"{cid}: sector {i} sideId {side!r} 不在 sides")
+        pts = sec.get("pts") or []
+        if not isinstance(pts, list) or len(pts) < 2:
+            errs.append(f"{cid}: sector {i} 点位不足 2 点")
+            continue
+        for pt in pts:
+            if not (isinstance(pt, list) and len(pt) == 2):
+                errs.append(f"{cid}: sector {i} 点位格式非法 {pt}")
+                continue
+            lng, lat = pt
+            if not (isinstance(lng, (int, float)) and isinstance(lat, (int, float))
+                    and math.isfinite(lng) and math.isfinite(lat)):
+                errs.append(f"{cid}: sector {i} 点位坐标非有限 {pt}")
+        side_points[side] = side_points.get(side, 0) + len(pts)
+        if not sec.get("geometryMethod"):
+            errs.append(f"{cid}: sector {i} 缺 geometryMethod 标注")
+        if sec.get("confidence") == "high" and sec.get("geometryMethod") == "approx-force-envelope":
+            errs.append(f"{cid}: sector {i} 包络派生面不得标 high 置信")
+    # 成面硬规则：各阵营 ≥3 个可回源点才成面。
+    for side, n in side_points.items():
+        if n < 3:
+            errs.append(f"{cid}: 阵营 {side} 仅 {n} 点，未达 ≥3 点成面闸门")
 
 
 def _check_doc(doc: dict, errs: list[str], world: bool) -> dict:
@@ -419,6 +460,13 @@ def _check_doc(doc: dict, errs: list[str], world: bool) -> dict:
 
     if doc.get("confidence") not in CONFIDENCE:
         errs.append(f"{cid}: confidence 非法 {doc.get('confidence')}")
+    # P1 质量基线：low 置信须在 _notes 写明待复核事由，不得静默低置信。
+    notes = doc.get("_notes")
+    note_text = "；".join(notes) if isinstance(notes, list) else (notes or "")
+    if doc.get("confidence") == "low" and not note_text.strip():
+        errs.append(f"{cid}: low 置信须在 _notes 写明待复核事由")
+
+    _check_sectors(doc, errs, side_ids)
 
     return {"phases": len(phases), "armies": len(armies), "null_strength": null_strength}
 
