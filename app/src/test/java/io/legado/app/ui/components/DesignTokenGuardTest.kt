@@ -195,11 +195,12 @@ class DesignTokenGuardTest {
             // 此处只清 stale（已收口文件留在基线会反向触发本测试 :85 红）。
             // A11a（D23 收口）：ShelfTokens.kt 的 12 色 / 3 缓动 / 3 共享时长已转发 ComponentPalette，
             // 文件已无 8 位内联裸 hex，基线条目失效，按双向对账摘除。
+            // A11 第三批（D23 收口）：SearchTokens.kt 的 12 色 / 4 缓动 / 3 共享时长已转发
+            // ComponentPalette，文件已无 8 位内联裸 hex，基线条目失效，按双向对账摘除。
             "io/legado/app/ui/main/chrono/ChronoTokens.kt",
             "io/legado/app/ui/main/explore/ExploreInkFragment.kt",
             "io/legado/app/ui/main/explore/InkExploreTokens.kt",
             "io/legado/app/ui/main/my/MyInkFragment.kt",
-            "io/legado/app/ui/main/search/SearchTokens.kt",
             "io/legado/app/ui/map/globe/astro/StarField.kt",
             "io/legado/app/ui/map/globe/terrain/FbmNoise.kt",
             "io/legado/app/ui/map/replay/BattleArrow.kt",

@@ -3,85 +3,110 @@ package io.legado.app.ui.main.search
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import io.legado.app.ui.components.ComponentPalette
 
 /**
  * 落文 · 搜索页 token 表（冻结契约 v1，色值 / 曲线 / 时长不可变）
  *
  * 来源：切片-03「颜色 Token 系统」只允许全站 12 个语义色；切片-13 搜索页；切片-15 动效铁律。
  * 本子域不引 MaterialTheme，不写 Material ripple；颜色只许从这里取，其余类只读不改。
- * 色值与阅读页 [io.legado.app.ui.book.read.ink.InkTokens]、发现页 InkExploreTokens 同口径，
- * 禁止在本目录另立独立色值。
  *
- * TODO(D23 收口)：12 色真值源为 io.legado.app.ui.components.ComponentPalette；本文件是搜索页副本，
- * 本轮只留值不改引用，后续改为转发到单源后删除本副本。
+ * 单源收口（D23）：12 色语义 token、可对齐的缓动曲线与共享时长的唯一真值源是
+ * io.legado.app.ui.components.ComponentPalette；本对象只做 Compose 类型转换
+ * （Long → [Color]、FloatArray → [CubicBezierEasing]、Int → [Long]），
+ * 可对齐项不再持有独立字面量副本。搜索域专属几何 / 文案 / 性能预算参数保留本地副本。
  */
 object SearchTokens {
 
     // ─────────────────────────── 12 色语义 Token（冻结名） ───────────────────────────
 
     /** --bg-page 宣纸底 #F7F1E6 */
-    val BG_PAGE: Color = Color(0xFFF7F1E6)
+    val BG_PAGE: Color = Color(ComponentPalette.BG_PAGE)
 
     /** --bg-surface 绢帛面（输入框 / 条目底）#EFE8D8 */
-    val BG_SURFACE: Color = Color(0xFFEFE8D8)
+    val BG_SURFACE: Color = Color(ComponentPalette.BG_SURFACE)
 
     /** --bg-overlay 磨砂遮罩 rgba(26,20,16,.45)，0x73 ≈ .451 */
-    val BG_OVERLAY: Color = Color(0x731A1410)
+    val BG_OVERLAY: Color = Color(ComponentPalette.BG_OVERLAY)
 
     /** --text-primary 正文墨色 #1A1410 */
-    val TEXT_PRIMARY: Color = Color(0xFF1A1410)
+    val TEXT_PRIMARY: Color = Color(ComponentPalette.TEXT_PRIMARY)
 
     /** --text-secondary 茶褐（作者 / 题注副文）#5C4F3A */
-    val TEXT_SECONDARY: Color = Color(0xFF5C4F3A)
+    val TEXT_SECONDARY: Color = Color(ComponentPalette.TEXT_SECONDARY)
 
     /** --text-tertiary 云灰（占位 / 引导小字 / 未命中）#9B9687 */
-    val TEXT_TERTIARY: Color = Color(0xFF9B9687)
+    val TEXT_TERTIARY: Color = Color(ComponentPalette.TEXT_TERTIARY)
 
     /** --text-accent 朱砂（命中片段高亮）#C23B2E */
-    val TEXT_ACCENT: Color = Color(0xFFC23B2E)
+    val TEXT_ACCENT: Color = Color(ComponentPalette.TEXT_ACCENT)
 
     /** --brand-gold 暖金（加载点 / 聚焦辉光）#D4A54A */
-    val BRAND_GOLD: Color = Color(0xFFD4A54A)
+    val BRAND_GOLD: Color = Color(ComponentPalette.BRAND_GOLD)
 
     /** --brand-copper 古铜（离线标记）#8B6914 */
-    val BRAND_COPPER: Color = Color(0xFF8B6914)
+    val BRAND_COPPER: Color = Color(ComponentPalette.BRAND_COPPER)
 
     /** --color-link 链接（同朱砂）#C23B2E */
-    val COLOR_LINK: Color = Color(0xFFC23B2E)
+    val COLOR_LINK: Color = Color(ComponentPalette.COLOR_LINK)
 
     /** --color-divider 墨色细线 rgba(26,20,16,.08)，0x14 ≈ .078 */
-    val COLOR_DIVIDER: Color = Color(0x141A1410)
+    val COLOR_DIVIDER: Color = Color(ComponentPalette.COLOR_DIVIDER)
 
     /** --color-glow 暖金辉光 rgba(212,165,74,.3)，0x4D ≈ .302 */
-    val COLOR_GLOW: Color = Color(0x4DD4A54A)
+    val COLOR_GLOW: Color = Color(ComponentPalette.COLOR_GLOW)
 
     // ─────────────────────────── 缓动曲线（切片-15，值不可变） ───────────────────────────
 
     /** 结果 stagger 浮入 cubic-bezier(.22,.61,.36,1)：减速入，稳落。 */
-    val CARD_REVEAL: CubicBezierEasing = CubicBezierEasing(0.22f, 0.61f, 0.36f, 1f)
+    val CARD_REVEAL: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.CARD_ENTER_EASING[0],
+        ComponentPalette.CARD_ENTER_EASING[1],
+        ComponentPalette.CARD_ENTER_EASING[2],
+        ComponentPalette.CARD_ENTER_EASING[3],
+    )
 
     /** 聚焦 spring 回弹 cubic-bezier(.34,1.56,.64,1)：overshoot 回弹。 */
-    val FOCUS_SPRING: CubicBezierEasing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
+    val FOCUS_SPRING: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.BUBBLE_EASING[0],
+        ComponentPalette.BUBBLE_EASING[1],
+        ComponentPalette.BUBBLE_EASING[2],
+        ComponentPalette.BUBBLE_EASING[3],
+    )
 
     /** 状态匀速过渡 cubic-bezier(.4,0,.2,1)。 */
-    val PAGE_TURN: CubicBezierEasing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
+    val PAGE_TURN: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.PAGE_TURN_EASING[0],
+        ComponentPalette.PAGE_TURN_EASING[1],
+        ComponentPalette.PAGE_TURN_EASING[2],
+        ComponentPalette.PAGE_TURN_EASING[3],
+    )
 
     /** 遮罩淡入淡出 cubic-bezier(.4,0,.6,1)。 */
-    val SCRIM: CubicBezierEasing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f)
+    val SCRIM: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.MASK_EASING[0],
+        ComponentPalette.MASK_EASING[1],
+        ComponentPalette.MASK_EASING[2],
+        ComponentPalette.MASK_EASING[3],
+    )
 
     // ─────────────────────────── 时长（毫秒，切片-15 全局统一） ───────────────────────────
 
     /** 微交互（点触泛色 / 按下回弹）120ms。 */
-    const val DURATION_MICRO: Long = 120L
+    val DURATION_MICRO: Long = ComponentPalette.DURATION_MICRO.toLong()
 
-    /** 卡片 / 条目浮入 350ms（切片-15：卡片浮入 stagger 350ms each）。 */
+    /**
+     * 卡片 / 条目浮入 350ms（切片-15：卡片浮入 stagger 350ms each）。
+     * 源端 [ComponentPalette] 的 CARD 档为 250ms，本域浮入 350ms 与 PAGE 转场同档，
+     * 源端未单列 350ms 浮入档位；按 A8 收口口径保留本地副本，不强行单源。
+     */
     const val DURATION_CARD: Long = 350L
 
     /** 页面 / 状态转场 350ms。 */
-    const val DURATION_PAGE: Long = 350L
+    val DURATION_PAGE: Long = ComponentPalette.DURATION_PAGE.toLong()
 
     /** 遮罩淡入淡出 200ms。 */
-    const val DURATION_SCRIM: Long = 200L
+    val DURATION_SCRIM: Long = ComponentPalette.DURATION_MASK.toLong()
 
     // ─────────────────────────── 布局常数（切片-13 / 切片-03 搜索页行） ───────────────────────────
 

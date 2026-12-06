@@ -1,6 +1,7 @@
 package io.legado.app.ui.welcome
 
 import androidx.compose.ui.graphics.Color
+import io.legado.app.ui.components.ComponentPalette
 
 /**
  * 落文 · 启动动画视觉 token（ui/welcome 独占）。
@@ -11,29 +12,37 @@ import androidx.compose.ui.graphics.Color
  *
  * 启动页黑底 `#0A0C14` 为启动动画原文 0ms 场景逐字指定的场景底色，非新增语义色。
  *
- * TODO(D23 收口)：12 色真值源为 io.legado.app.ui.components.ComponentPalette；本文件是启动页副本，
- * 本轮只留值不改引用，后续改为转发到单源后删除本副本。
+ * 单源收口（D23）：可对齐语义色的唯一真值源是
+ * io.legado.app.ui.components.ComponentPalette；本对象只做 Compose 类型转换
+ * （Long → [Color]）。场景底色 / 派生纸色等源端未收录档位保留本地副本；
+ * 时间线与粒子预算为启动域专属，本地保留。
  */
 object LuowenSplash {
 
     // —— 12 色语义 Token（值不可变，与设计系统契约逐字对齐）——
-    val bgPage: Color = Color(0xFFF7F1E6)          // --bg-page 绢帛底
-    val bgSurface: Color = Color(0xFFEFE8D8)       // --bg-surface
-    val bgOverlay: Color = Color(0x731A1410)       // --bg-overlay rgba(26,20,16,.45)
-    val textPrimary: Color = Color(0xFF1A1410)     // --text-primary 墨色
-    val textSecondary: Color = Color(0xFF5C4F3A)   // --text-secondary
+    val bgPage: Color = Color(ComponentPalette.BG_PAGE)          // --bg-page 绢帛底
+    val bgSurface: Color = Color(ComponentPalette.BG_SURFACE)   // --bg-surface
+    val bgOverlay: Color = Color(ComponentPalette.BG_OVERLAY)   // --bg-overlay rgba(26,20,16,.45)
+    val textPrimary: Color = Color(ComponentPalette.TEXT_PRIMARY) // --text-primary 墨色
+    val textSecondary: Color = Color(ComponentPalette.TEXT_SECONDARY) // --text-secondary
     // 标语落款云灰已单源到 splash.contract.SplashParams.textTertiary（TEXT_TERTIARY），本副本不再留第二份。
-    val textAccent: Color = Color(0xFFC23B2E)      // --text-accent 朱砂
-    val brandGold: Color = Color(0xFFD4A54A)       // --brand-gold 暖金
-    val brandCopper: Color = Color(0xFF8B6914)     // --brand-copper 古铜
-    val colorLink: Color = Color(0xFFC23B2E)
-    val colorDivider: Color = Color(0x141A1410)    // rgba(26,20,16,.08)
-    val colorGlow: Color = Color(0x4DD4A54A)       // rgba(212,165,74,.3) 暖金辉光
+    val textAccent: Color = Color(ComponentPalette.TEXT_ACCENT) // --text-accent 朱砂
+    val brandGold: Color = Color(ComponentPalette.BRAND_GOLD)    // --brand-gold 暖金
+    val brandCopper: Color = Color(ComponentPalette.BRAND_COPPER) // --brand-copper 古铜
+    val colorLink: Color = Color(ComponentPalette.COLOR_LINK)
+    val colorDivider: Color = Color(ComponentPalette.COLOR_DIVIDER) // rgba(26,20,16,.08)
+    val colorGlow: Color = Color(ComponentPalette.COLOR_GLOW)     // rgba(212,165,74,.3) 暖金辉光
 
-    /** 启动页全黑底（启动动画原文 0ms，逐字指定） */
+    /**
+     * 启动页全黑底（启动动画原文 0ms，逐字指定）。
+     * 源端 [ComponentPalette] 未收录场景底色档，本档位为启动域专属副本，保留本地字面量。
+     */
     val splashBg: Color = Color(0xFF0A0C14)
 
-    /** 黑底上凝墨成字的字面纸色：由 --bg-page 派生的暖绢色 */
+    /**
+     * 黑底上凝墨成字的字面纸色：由 --bg-page 派生的暖绢色。
+     * 源端 [ComponentPalette] 未收录该派生色档，本档位为启动域专属副本，保留本地字面量。
+     */
     val glyphPaper: Color = Color(0xFFF2EADB)
 
     // —— 时间线（启动动画原文，ms；整段编排固定 2800ms，不拆分）——
