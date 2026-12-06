@@ -201,6 +201,7 @@ private fun GroupEditorDialog(
     onCancel: () -> Unit,
     onSave: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     androidx.compose.ui.window.Dialog(onDismissRequest = onCancel) {
         Column(
             Modifier
@@ -234,7 +235,7 @@ private fun GroupEditorDialog(
                     onClick = {
                         val name = draft.trim()
                         if (name.isBlank()) {
-                            LocalContext.current.toastOnUi("分组名称不能为空")
+                            context.toastOnUi("分组名称不能为空")
                             return@InkButton
                         }
                         onSave(name)

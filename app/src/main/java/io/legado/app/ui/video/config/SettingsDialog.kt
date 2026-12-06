@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -212,6 +213,7 @@ class SettingsDialog(
         pressSpeed = 3.0f
     }
 
+    @Composable
     private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier =
         this.clickable(
             interactionSource = remember { MutableInteractionSource() },
