@@ -26,8 +26,11 @@ object TextKeyValidator {
         val reason: String,
     )
 
-    /** 合法字符集探针：逐字符匹配；点是层级分隔符，属合法保留字符。 */
-    private val LEGAL_CHAR_REGEX: Regex = Regex("[A-Za-z0-9.]")
+    /**
+     * 合法字符集探针：逐字符匹配。点是层级分隔符；下划线与连字符是资源键的常规词内连接符
+     * （`book_chapter_1`、`skin-ink-gold` 这类既有命名遍地都是），一并保留，避免把正常键洗成别的名字。
+     */
+    private val LEGAL_CHAR_REGEX: Regex = Regex("[A-Za-z0-9._-]")
 
     /** 校验入口：空白串直接 INVALID；逐字符扫描，非法字符替换为 `-` 并留痕。 */
     fun validate(raw: String): ValidationResult {

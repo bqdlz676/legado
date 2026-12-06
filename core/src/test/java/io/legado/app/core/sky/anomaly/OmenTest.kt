@@ -149,7 +149,7 @@ class OmenTest {
         recorder.record(OmenRules.evaluate(OmenWitness.Empty.copy(cometVisible = true)))
         val snapshot = recorder.snapshot()
         assertEquals(3L, snapshot.total)
-        assertTrue(snapshot.perLevel.containsKey(OmenLevel.GRAVE.label))
+        assertTrue(snapshot.perLevel.containsKey(OmenLevel.OMEN_GRAVE.label))
         assertTrue(snapshot.perLevel.containsKey(OmenLevel.NO_RECORD.label))
         assertTrue(snapshot.avgScore >= 0.0)
     }
