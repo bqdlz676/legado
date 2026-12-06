@@ -57,7 +57,7 @@ class CellExportTest {
 
     @Test
     fun `半角全角混排宽度求和`() {
-        assertEquals(5, CellWidth.measure("书a"))
+        assertEquals(3, CellWidth.measure("书a"))
     }
 
     @Test

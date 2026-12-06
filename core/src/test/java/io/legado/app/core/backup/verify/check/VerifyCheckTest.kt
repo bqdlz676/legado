@@ -112,6 +112,16 @@ class VerifyCheckTest {
         assertFalse(policy.withinLimit(2))
     }
 
+    @Test
+    fun `上限脏值抬到一无异常`() {
+        // 0 与负数都抬到 1：一条都不许失败的语义太苛刻，且旧实现会抛 IAE，违背脏数据先钳后算。
+        assertEquals(1, VerifyPolicy(stopOnFirstFailure = false, maxFailures = 0).maxFailures)
+        assertEquals(1, VerifyPolicy(stopOnFirstFailure = false, maxFailures = -7).maxFailures)
+        val clamped = VerifyPolicy(stopOnFirstFailure = false, maxFailures = -7)
+        assertFalse(clamped.shouldStop(0))
+        assertTrue(clamped.shouldStop(1))
+    }
+
     // —— 中文报告行 ——
 
     @Test
