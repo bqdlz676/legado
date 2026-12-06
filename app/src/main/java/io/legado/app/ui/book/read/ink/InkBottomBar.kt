@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,9 +20,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxMode
+import io.legado.app.audio.SfxModePrefStore
+import io.legado.app.utils.toastOnUi
 
 /**
  * 阅读底栏（契约第五节：底栏 60dp 用 Compose 全吃）。
@@ -41,6 +47,11 @@ fun InkBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val clamped = progress.coerceIn(0f, 1f)
+    val context = LocalContext.current
+
+    // D27 三态同源：绑定持久化桩口；本地态初值取自同一状态位，不另存第二份开关值。
+    LaunchedEffect(Unit) { InkSoundPool.bindModeStore(SfxModePrefStore) }
+    var mode by remember { mutableStateOf(InkSoundPool.currentMode) }
 
     if (!visible) {
         Box(
@@ -75,6 +86,16 @@ fun InkBottomBar(
 
             BarAction("朗读", onClick = onTts)
             BarAction("更多", onClick = onMenu)
+
+            // D27 阅读底栏最右端三态扬声器：点一下循环切 🔊/🔈/🔇，toast 浮出当前态文案。
+            SfxToggleButton(
+                mode = mode,
+                onClick = {
+                    val next = InkSoundPool.cycleMode()
+                    mode = next
+                    context.toastOnUi(next.toastLabel)
+                },
+            )
         }
 
         // 顶部分隔线
@@ -94,6 +115,26 @@ private fun BarAction(label: String, onClick: () -> Unit) {
         Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
             BasicText(
                 text = label,
+                style = TextStyle(
+                    fontFamily = InkFonts.composeFamily,
+                    fontSize = 13.sp,
+                    color = InkTokens.textSecondary,
+                ),
+            )
+        }
+    }
+}
+
+/**
+ * D27 三态扬声器按钮（底栏最右端）。符号随 [mode] 切换；点击经同源状态位循环切态，
+ * 不持有本地开关布尔。视觉与 [BarAction] 同口径，走 [InkIconButton] 墨触，不写 ripple。
+ */
+@Composable
+private fun SfxToggleButton(mode: SfxMode, onClick: () -> Unit) {
+    InkIconButton(onClick = onClick, modifier = Modifier.padding(horizontal = 10.dp)) {
+        Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
+            BasicText(
+                text = mode.glyph,
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,

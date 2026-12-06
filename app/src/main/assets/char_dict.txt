@@ -929,7 +929,7 @@
 㞠	láo	尸	15	male organ	unihan	low
 㞡	zhǎn	尸	19	(same as 展) to open, to stretch, to unfold, to expand	unihan	low
 㞢		屮	4	(ancient form of 之) to arrive at; to go to	unihan	low
-㞣		屮	7	(same as 芬) fragrance; aroma; sweet smell; perfume	unihan	low
+㞣	fēn	屮	7	(same as 芬) fragrance; aroma; sweet smell; perfume	unihan	low
 㞤	yín	山	5	to help; to aid; to assist (ancient form of 岑) a relatively high, pointed hill, silent; still; quiet	unihan	low
 㞥	cén	山	5	deep in the mountain	unihan	low
 㞦	jǐ	山	5	name of a mountain	unihan	low
@@ -1102,7 +1102,7 @@
 㡍		巾	11	待考	unihan;待考	low
 㡎	shān	巾	11	(simplified form of 幓) (same as 縿) the long bands or ribbons attached to flags and banners (same as 襂) the feather decorated carriages or dresses; flapping and dangling, headdress used by man in ancient times	unihan	low
 㡏	shù	巾	12	to cut a strip of cloth; a breadth of material, (same as 繻) fine gauze, frayed edges of silk, silk torn into two pieces, one of which was given as a credential and the other retained, a loose garment or cloak; fine clothes, the left over material after cutting; ragged fabric	unihan	low
-㡐		巾	12	(non-classical form) flags, pennants, streamers, etc.	unihan	low
+㡐	jiān	巾	12	(non-classical form) flags, pennants, streamers, etc.	unihan	low
 㡑	qiāo	巾	12	ancient mourning turban worn by women, to hem, turban worn by men	unihan	low
 㡒	zhūn	巾	12	a calico sack for grain, etc.	unihan	low
 㡓	kūn	巾	12	drawers; trousers or pants	unihan	low
@@ -1603,7 +1603,7 @@
 㩂		手	14	待考	unihan;待考	low
 㩃	qiān	手	15	to take or capture (a city, etc.), to gather or to collect	unihan	low
 㩄	shāi	手	15	to strike; to beat, to get scattered and lost	unihan	low
-㩅		手	15	(ancient form of 抽) to draw out; to pull out; to take out, to sprout; to put forth shoots, to rid; to take away; to whip; (Cant.) to shake down	unihan	low
+㩅	chōu	手	15	(ancient form of 抽) to draw out; to pull out; to take out, to sprout; to put forth shoots, to rid; to take away; to whip; (Cant.) to shake down	unihan	low
 㩆	jiù	手	15	to be in full possession of; to grasp, to beat cruelly; to beat brutally; to beat severely	unihan	low
 㩇	huò	手	15	the thumb, to split; to tear apart, sound of ripping or tearing, to cut open with something sharp	unihan	low
 㩈	yǔn	手	15	to restrain; restrained; timid and awkward; to feel not at home; miserably poor	unihan	low
@@ -5542,7 +5542,7 @@
 䦦	qín	門	16	(same as 琴) a musical instrument	unihan	low
 䦧	qié	門	16	(same as 鬩) to quarrel; to conflict, contention; animosity; resentment; recriminations	unihan	low
 䦨	lán	門	16	(corrupted form of 闌) a door curtain or screen, a fence, to separate; to block up, the end of; late	unihan	low
-䦩		門	17	低目視也	unihan;說文解字注:卷04·𡕥	high
+䦩	wén	門	17	低目視也	unihan;說文解字注:卷04·𡕥	high
 䦪	yà	門	17	sound of the door	unihan	low
 䦫	yīng	門	17	inside the door	unihan	low
 䦬	què	門	17	a vacancy; an opening	unihan	low
@@ -5791,7 +5791,7 @@
 䪟		韭	15	待考	unihan;待考	low
 䪠		韭	17	(same as 齏) pulverized; powdered; crumbs; bits	unihan	low
 䪡		韭	19	finely chopped herbs or medicines	unihan	low
-䪢		韭	19	smashed; pickled vegetable	unihan	low
+䪢	jī	韭	19	smashed; pickled vegetable	unihan	low
 䪣		韭	20	(same as 䪢) smashed; pickled vegetable	unihan	low
 䪤	fán	韭	21	garlic	unihan	low
 䪥	xiè	韭	23	shallots or scallions, small (piece of land); narrow (minded)	unihan	low
@@ -6393,7 +6393,7 @@
 䳹	kòu	鳥	22	a kind dove-like bird, (same as 鵽鳩)	unihan	low
 䳺	yàn	鳥	22	(same as 鵪) the quail	unihan	low
 䳻	cán	鳥	22	eagle; hawk; osprey	unihan	low
-䳼		鳥	22	(standard form of 鷗) gull, water bird	unihan	low
+䳼	ōu	鳥	22	(standard form of 鷗) gull, water bird	unihan	low
 䳽	hè	鳥	22	(non-classical form of 鸖) (same as 鶴) crane	unihan	low
 䳾	dēng	鳥	23	an owl, the rail (a bird)	unihan	low
 䳿	rán	鳥	23	a kind of bird	unihan	low
@@ -6577,7 +6577,7 @@
 䶱	tóng	龜	21	a kind of turtle	unihan	low
 䶲	nán	龜	21	the edge; the hem or the margin of the tortoise shell	unihan	low
 䶳	yuè	龠	21	to lookup, to adore, to rely upon	unihan	low
-䶴		龠	25	(same as 吹) to blow	unihan	low
+䶴	chuī	龠	25	(same as 吹) to blow	unihan	low
 䶵	chí	龠	27	(same as 箎) a bamboo flute with seven holes	unihan	low
 䶷	jiào	口	5	待考	unihan;待考	low
 䶸		口	6	待考	unihan;待考	low
@@ -27585,7 +27585,7 @@
 𠂧	shèn	丿	6	待考	unihan;待考	low
 𠂷		丿	9	古文幸字	unihan;康熙字典v3f:子集上/頁83/第08;〔玉篇〕	high
 𠂸	huáng	乙	9	待考	unihan;待考	low
-𠂹		丿	10	艸木華葉𠂹也，象手下𠂹；俗用𡍮，乃邊𡍮也；艸木華葉𠂹	unihan;康熙字典:子集上·丿字部·頁83;說文解字注:卷06·𠂹	high
+𠂹	chuí	丿	10	艸木華葉𠂹也，象手下𠂹；俗用𡍮，乃邊𡍮也；艸木華葉𠂹	unihan;康熙字典:子集上·丿字部·頁83;說文解字注:卷06·𠂹	high
 𠂼		丿	10	待考	unihan;待考	low
 𠃊	yǐn	乙	1	古文隱字	unihan;康熙字典v3f:子集上/頁83/第17;〔玉篇〕	high
 𠃌	gǔn	乙	1	待考	unihan;待考	low
@@ -27627,7 +27627,7 @@
 𠅱	xiè	夕	12	待考	unihan;待考	low
 𠅹	zhàng	幺	13	待考	unihan;待考	low
 𠆌	yōng	亠	16	(variant of 庸) usual, common; to use	unihan	low
-𠆎		亠	16	衺也（说文解字:legacy）	unihan;说文解字:legacy	low
+𠆎	wéi	亠	16	衺也（说文解字:legacy）	unihan;说文解字:legacy	low
 𠆐	xù	亠	16	待考	unihan;待考	low
 𠆙	diè	夕	17	待考	unihan;待考	low
 𠆛	dān	日	18	待考	unihan;待考	low
@@ -27663,7 +27663,7 @@
 𠈄		人	8	宦或作𠋪，亦省作𠈄	unihan;康熙字典v3f:子集中/頁100/第07;〔集韻〕	medium
 𠈅	shōu	人	8	縣名，在長沙	unihan;康熙字典v3f:子集中/頁100/第11;〔集韻〕	medium
 𠈇		人	8	古文夙字	unihan;康熙字典v3f:子集中/頁100/第19;〔玉篇〕	high
-𠈈		人	8	小皃（说文解字:legacy）	unihan;说文解字:legacy	low
+𠈈	cǐ	人	8	小皃（说文解字:legacy）	unihan;说文解字:legacy	low
 𠈊	niě	人	8	皮寬也	unihan;康熙字典:子集中·人字部·頁102	high
 𠈋		人	8	【廣韻】如融切，音戎；【正字通】西戎，其類有六，僥夷，戎夷，老白，耆羌，鼻息，天剛	unihan;康熙字典:子集中·人字部·頁102	high
 𠈌		人	8	騶虞也；【同文備考】𠈌者，守山澤之吏	unihan;康熙字典:子集中·人字部·頁102	high
@@ -27716,7 +27716,7 @@
 𠊭	qiǎn	人	11	意不安也	unihan;康熙字典:子集中·人字部·頁110	high
 𠊯		人	11	【集韻】【類篇】與傁叜𠀤同	unihan;康熙字典:子集中·人字部·頁110	high
 𠊰	guǎ	人	11	㒀𠊰，行貌	unihan;康熙字典:子集中·人字部·頁111	high
-𠊱		人	11	伺望也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠊱	hòu	人	11	伺望也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠊲	tū	人	11	傏𠊲，不遜也	unihan;康熙字典:子集中·人字部·頁111	high
 𠊶	yìng	人	11	【集韻】與媵同	unihan;康熙字典:子集中·人字部·頁111	high
 𠊷	zhì	人	11	【玉篇】會物也；【揚子·方言】牴𠊷，會也	unihan;康熙字典:子集中·人字部·頁112	high
@@ -27762,7 +27762,7 @@
 𠌱	suī	人	13	偏也	unihan;康熙字典:子集中·人字部·頁114	high
 𠌲	zhān	人	13	立侍也	unihan;康熙字典:子集中·人字部·頁114	high
 𠌴	zhuàng	人	13	立貌	unihan;康熙字典:子集中·人字部·頁114	high
-𠌶		人	13	華本字；隸作𦶎，俗作花	unihan;康熙字典v3f:子集中/頁115/第08;〔說文〕	high
+𠌶	huā	人	13	華本字；隸作𦶎，俗作花	unihan;康熙字典v3f:子集中/頁115/第08;〔說文〕	high
 𠌽	fù	人	13	【揚子·方言】秦晉言非其事，謂之皮𠌽	unihan;康熙字典:子集中·人字部·頁116	high
 𠍀		人	13	【字彙補】同倲	unihan;康熙字典:子集中·人字部·頁116	high
 𠍁		人	13	(Cant.) an undesirable situation	unihan	low
@@ -27919,7 +27919,7 @@
 𠓽	shèng	入	17	車乘也	unihan;康熙字典:子集下·入字部·頁126	high
 𠓾		入	18	待考	unihan;待考	low
 𠓿	qín	入	20	待考	unihan;待考	low
-𠔁		八	4	分也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠔁	bié	八	4	分也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠔂	biāo	八	4	待考	unihan;待考	low
 𠔃	xī	八	4	an interjection of doubt or inquiry	unihan	low
 𠔉	juàn	八	6	a roll	unihan	low
@@ -27950,7 +27950,7 @@
 𠕣	qià	冂	12	同帢；士服，狀如弁，缺四角	unihan;康熙字典:子集下·冂字部·頁129	high
 𠕦	yù	冂	13	【博雅】㒾𠕦謂之帹帕；義同	unihan;康熙字典:子集下·冂字部·頁130	high
 𠕧	jiǎo	冂	13	詐也	unihan;康熙字典:子集下·冂字部·頁130	high
-𠕩		冂	14	別也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠕩	bēi	冂	14	別也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠕭	zhào	冂	16	𠕥本字	unihan;康熙字典v3f:子集下/頁130/第07;〔集韻〕	medium
 𠕳	dí	冖	4	入也	unihan;康熙字典:子集下·冖字部·頁130	high
 𠕴	jiū	冖	4	待考	unihan;待考	low
@@ -27983,7 +27983,7 @@
 𠗏	jí	冫	9	待考	unihan;待考	low
 𠗕		冫	9	待考	unihan;待考	low
 𠗘	tiǎn	冫	10	待考	unihan;待考	low
-𠗙		冫	10	寒也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠗙	hán	冫	10	寒也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠗚	cuì	冫	10	【博雅】寒也；義同	unihan;康熙字典:子集下·冫字部·頁132	high
 𠗛	dié	冫	10	冷也	unihan;康熙字典:子集下·冫字部·頁132	high
 𠗝	qǐng	冫	10	寒貌	unihan;康熙字典:子集下·冫字部·頁133	high
@@ -28097,7 +28097,7 @@
 𠛬		刀	8	punish, torture	unihan	low
 𠛭	yān	刀	8	【說文】挑取也；一曰窒也，剜也	unihan;康熙字典:子集下·刀字部·頁138	high
 𠛮	quān	刀	8	削也	unihan;康熙字典:子集下·刀字部·頁138	high
-𠛰		刀	8	分解也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠛰	bié	刀	8	分解也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠛱	liè	刀	8	【玉篇】同列	unihan;康熙字典:子集下·刀字部·頁139	high
 𠛳	kè	刀	8	【字彙補】與刻同	unihan;康熙字典:子集下·刀字部·頁139	high
 𠛵	gēn	刀	8	削也	unihan;康熙字典:子集下·刀字部·頁139	high
@@ -28192,7 +28192,7 @@
 𠟎		刀	14	【說文】刀劒刃也	unihan;康熙字典:子集下·刀字部·頁144	high
 𠟓	cuì	刀	14	斷也	unihan;康熙字典:子集下·刀字部·頁144	high
 𠟗	guā	刀	14	去惡肉	unihan;康熙字典v3f:子集下/頁144/第25;〔字彙補〕	medium
-𠟟		刀	14	辠之小者（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠟟	fá	刀	14	辠之小者（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠟣	jī	刀	14	待考	unihan;待考	low
 𠟦	sè	刀	15	刺也	unihan;康熙字典:子集下·刀字部·頁144	high
 𠟧	zhān	刀	15	削也；【正字通】俗字	unihan;康熙字典:子集下·刀字部·頁144	high
@@ -28376,7 +28376,7 @@
 𠧙	shào	卜	7	卜問也（说文解字:legacy）	unihan;说文解字:legacy	low
 𠧚	chì	卜	7	【廣韻】姓也	unihan;康熙字典:子集下·卜字部·頁158	high
 𠧛	bó	卜	7	地名	unihan;康熙字典v3f:子集下/頁158/第08;〔字彙補〕	medium
-𠧞		卜	8	灼龜坼也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠧞	zhào	卜	8	灼龜坼也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠧟	réng	卜	8	驚（说文解字:legacy）	unihan;说文解字:legacy	low
 𠧠	yóu	卜	8	𠧴本字	unihan;康熙字典v3f:子集下/頁158/第16;〔說文〕	high
 𠧤	nǎi	卜	8	古文乃字	unihan;康熙字典v3f:子集下/頁158/第21;〔字彙補〕	medium
@@ -28397,9 +28397,9 @@
 𠨎	zhuàn	卩	4	二卩也	unihan;康熙字典:子集下·卩字部·頁159	high
 𠨐		卩	4	望，欲有所庶及也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠨑		卩	5	待考	unihan;待考	low
-𠨒		卩	6	輔信也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠨒	bì	卩	6	輔信也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠨕	jì	卩	6	待考	unihan;待考	low
-𠨖		卩	6	二卪也。巽（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠨖	zhuàn	卩	6	二卪也。巽（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠨘	bì	卩	7	宰之也（说文解字:legacy）	unihan;说文解字:legacy	low
 𠨚	xī	卩	9	骨節閒	unihan;康熙字典v3f:子集下/頁160/第02;〔集韻〕	medium
 𠨜		卩	9	【廣韻】與卼同	unihan;康熙字典:子集下·卩字部·頁160	high
@@ -28418,7 +28418,7 @@
 𠨻	zè	厂	6	陋也，傾側也	unihan;康熙字典:子集下·厂字部·頁160	high
 𠨾	yì	厂	6	待考	unihan;待考	low
 𠨿	dǐ	厂	6	待考	unihan;待考	low
-𠩀		厂	7	拖持也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠩀	jú	厂	7	拖持也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠩁		厂	7	深屋也	unihan;康熙字典:子集下·厂字部·頁161	high
 𠩂	qiè	厂	7	厓也	unihan;康熙字典:子集下·厂字部·頁161	high
 𠩃		厂	7	岸上出見貌	unihan;康熙字典:子集下·厂字部·頁161	high
@@ -28470,7 +28470,7 @@
 𠫉	diān	厂	21	塚也	unihan;康熙字典:子集下·厂字部·頁163	high
 𠫊		厂	21	hall, central room	unihan	low
 𠫌	lì	厂	23	刈也	unihan;康熙字典:子集下·厂字部·頁163	high
-𠫐		厂	29	水泉夲也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠫐	yuán	厂	29	水泉夲也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠫓	tū	厶	4	臨產，腹痛，子轉，身首向下，始分免也；【集韻】如不孝子突出，不容於內，卽易突字；不順忽出也	unihan;康熙字典:子集下·厶字部·頁164;說文解字注:卷14·𠫓	high
 𠫘	jiān	厶	4	待考	unihan;待考	low
 𠫛	bǎi	厶	5	待考	unihan;待考	low
@@ -28502,7 +28502,7 @@
 𠬬	xī	又	6	行也	unihan;康熙字典:子集下·又字部·頁165	high
 𠬮	jié	又	6	理𠬮也	unihan;康熙字典:子集下·又字部·頁165	high
 𠬶	jìn	又	7	to invade	unihan	low
-𠬸		又	7	入水有所取也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠬸	mò	又	7	入水有所取也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠬾	qiān	又	8	待考	unihan;待考	low
 𠭇		又	9	待考	unihan;待考	low
 𠭈	sì	又	9	待考	unihan;待考	low
@@ -28510,7 +28510,7 @@
 𠭋	chǐ	又	10	齧也	unihan;康熙字典:子集下·又字部·頁166	high
 𠭖		又	11	敢本字	unihan;康熙字典v3f:子集下/頁166/第28;〔說文〕	high
 𠭗	jǐng	又	11	坑𠭗也；【正字通】同穽	unihan;康熙字典:子集下·又字部·頁166	high
-𠭙		又	11	引也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠭙	shēn	又	11	引也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠭥	suì	又	12	楚人謂卜問吉凶曰□（说文解字:legacy）	unihan;说文解字:legacy	low
 𠭯	zhā	又	13	handful; to grasp, seize	unihan	low
 𠭰	lí	又	13	引也（说文解字:legacy）	unihan;说文解字:legacy	low
@@ -28534,7 +28534,7 @@
 𠮭	bó	口	6	【集韻】與嚗同	unihan;康熙字典:丑集上·口字部·頁174	high
 𠮯	jǐ	口	6	【玉篇】說也；【集韻】言也	unihan;康熙字典:丑集上·口字部·頁175	high
 𠮰	pǐn	口	6	𠀤也；又【正字通】𡿯字省文，从口川	unihan;康熙字典:丑集上·口字部·頁175	high
-𠮱		口	6	驚語也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𠮱	xū	口	6	驚語也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𠮳	yīng	口	6	𠮳𠮴也；【篇海】作𠮳，旡也	unihan;康熙字典:丑集上·口字部·頁176	high
 𠮴	yāng	口	6	𠮳𠮴，應喚語話也	unihan;康熙字典:丑集上·口字部·頁177	high
 𠮵	màng	口	6	待考	unihan;待考	low
@@ -29062,7 +29062,7 @@
 𡂟	bào	口	18	【玉篇】𡂟，耕也	unihan;康熙字典:丑集上·口字部·頁213	high
 𡂠	qiè	口	18	小語也；【正字通】俗㗫字	unihan;康熙字典:丑集上·口字部·頁213	high
 𡂡	shù	口	18	使犬聲	unihan;康熙字典v3f:丑集上/頁213/第08;〔集韻〕	medium
-𡂢		口	18	聲□□也。从口□聲（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡂢	jiāo	口	18	聲□□也。从口□聲（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡂣	zhí	口	18	𡂣𡂣，鳴也	unihan;康熙字典:丑集上·口字部·頁213	high
 𡂩	liè	口	18	待考	unihan;待考	low
 𡂪		口	18	(Cant.) only, merely; a final particle of intimacy	unihan	low
@@ -29199,7 +29199,7 @@
 𡈆	ōu	囗	12	待考	unihan;待考	low
 𡈉	quān	囗	12	禾𡈉也	unihan;康熙字典:補遺 丑集·囗字部·頁220	high
 𡈊	zhí	囗	13	从馬，在囗中	unihan;康熙字典v3f:丑集上/頁220/第07;〔玉篇〕	high
-𡈋		囗	13	宮中道（说文解字:legacy）	unihan;说文解字:legacy	low
+𡈋	kǔn	囗	13	宮中道（说文解字:legacy）	unihan;说文解字:legacy	low
 𡈍	líng	囗	13	古文零字	unihan;康熙字典v3f:丑集上/頁220/第13;〔五音集韻〕	medium
 𡈎	wū	囗	13	a decoy; to inveigle	unihan	low
 𡈏	xìn	囗	13	氣惡也	unihan;康熙字典:丑集上·囗字部·頁220	high
@@ -29324,7 +29324,7 @@
 𡎉	dù	土	12	待考	unihan;待考	low
 𡎍	chí	土	12	待考	unihan;待考	low
 𡎎		土	12	【篇海類編】同壻	unihan;康熙字典:備考 丑集·士字部·頁234	high
-𡎐		土	12	種也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡎐	yì	土	12	種也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡎑	àn	土	12	待考	unihan;待考	low
 𡎒	kuò	土	12	待考	unihan;待考	low
 𡎔	wò	土	12	待考	unihan;待考	low
@@ -29353,7 +29353,7 @@
 𡏩	duī	土	13	【六書略】坐貌	unihan;康熙字典:補遺 丑集·土字部·頁236	high
 𡏪	fū	土	13	【五音篇海】芳無切，郭也	unihan;康熙字典:補遺 丑集·土字部·頁236	high
 𡏭	jiāo	土	14	伏土爲卵也	unihan;康熙字典:丑集中·土字部·頁236	high
-𡏮	cháo	土	14	待考	unihan;待考	low
+𡏮	cháo	土	14	𡏮陽，地名，在東昌聊城縣西南，傍有巢父墓	unihan;待考	low
 𡏯	bài	土	14	小堤也	unihan;康熙字典:丑集中·土字部·頁237	high
 𡏵	liè	土	14	堅土也	unihan;康熙字典:丑集中·土字部·頁238	high
 𡏼	áo	土	14	待考	unihan;待考	low
@@ -29386,7 +29386,7 @@
 𡑚	kū	土	15	突也	unihan;康熙字典:補遺 丑集·土字部·頁239	high
 𡑞	suì	土	16	tunnel, underground passage	unihan	low
 𡑟	wō	土	16	【正字通】同窩	unihan;康熙字典:丑集中·土字部·頁240	high
-𡑢		土	16	城上女垣也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡑢	dié	土	16	城上女垣也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡑣	kū	土	16	【正字通】與窟𡒈堀同	unihan;康熙字典:丑集中·土字部·頁240	high
 𡑧		土	16	【說文】囚突出也	unihan;康熙字典:丑集中·土字部·頁240	high
 𡑯	jiǎn	土	16	soda; alkaline	unihan	low
@@ -29448,7 +29448,7 @@
 𡕡		夊	7	待考	unihan;待考	low
 𡕢	miǎn	夊	8	瑙蓋也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡕧	hàng	夊	11	【說文】直項莽𡕧貌	unihan;康熙字典:丑集下·夊字部·頁245	high
-𡕨		夊	11	行故道也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡕨	fú	夊	11	行故道也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡕪	chóu	夊	11	耕田器名	unihan;康熙字典v3f:丑集下/頁245/第20;〔集韻〕	medium
 𡕬		夊	11	【字彙補】同𡕧	unihan;康熙字典:備考 丑集·夊字部·頁245	high
 𡕮	líng	夊	13	去也（说文解字:legacy）	unihan;说文解字:legacy	low
@@ -29456,7 +29456,7 @@
 𡕷		夊	15	待考	unihan;待考	low
 𡖂		夊	23	【說文】神魖也；如龍，一足	unihan;康熙字典:丑集下·夊字部·頁245	high
 𡖉	kūn	夕	6	待考	unihan;待考	low
-𡖊		夕	7	早敬也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡖊	sù	夕	7	早敬也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡖌	zhōng	夕	7	待考	unihan;待考	low
 𡖎	zhāo	夕	8	待考	unihan;待考	low
 𡖐	diě	夕	9	待考	unihan;待考	low
@@ -29478,7 +29478,7 @@
 𡖯	sù	夕	13	𧣡𡖯，多也；【正字通】俗字，無確據	unihan;康熙字典:丑集下·夕字部·頁247	high
 𡖲	wǒ	夕	13	多也	unihan;康熙字典:補遺 丑集·夕字部·頁247	high
 𡖳	chǐ	夕	13	頰也	unihan;康熙字典:補遺 丑集·夕字部·頁247	high
-𡖶		夕	14	□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡖶	mò	夕	14	□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡖹		夕	14	【字彙補】與㗬同	unihan;康熙字典:備考 丑集·夕字部·頁247	high
 𡖺	miè	夕	14	待考	unihan;待考	low
 𡖻	zhí	夕	14	待考	unihan;待考	low
@@ -29540,7 +29540,7 @@
 𡙬	dòu	大	14	取也；一曰𡙜字之譌	unihan;康熙字典:丑集下·大字部·頁253	high
 𡙭	zuī	大	14	大也	unihan;康熙字典:丑集下·大字部·頁253	high
 𡙮		大	14	𠀤與𢧤同；【說文】大也	unihan;康熙字典:丑集下·大字部·頁253	high
-𡙳		大	14	撮也（说文解字:legacy）	unihan;说文解字:legacy	low
+𡙳	jú	大	14	撮也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡙶	yǎn	大	14	小國君名	unihan;康熙字典v3f:補遺 丑集/頁254/第01;〔字彙補〕	medium
 𡙷		大	15	大貌；一曰拳勇字	unihan;康熙字典:丑集下·大字部·頁254	high
 𡚁	bì	大	15	used-up, malpractices; (Cant.) bad, vile, corrupt	unihan	low
@@ -29558,7 +29558,7 @@
 𡚜	huān	大	21	待考	unihan;待考	low
 𡚟	wā	大	22	待考	unihan;待考	low
 𡚠	jué	大	23	【正字通】矍字之譌	unihan;康熙字典:丑集下·大字部·頁254	high
-𡚤		大	24	壯大也	unihan;說文解字注:卷10·亣	high
+𡚤	bì	大	24	壯大也	unihan;說文解字注:卷10·亣	high
 𡚦		女	4	(Cant.) vulgar term for female sex organ	unihan	low
 𡚨	chì	女	5	女不謹也	unihan;康熙字典:丑集下·女字部·頁254	high
 𡚪		女	5	待考	unihan;待考	low
@@ -29698,7 +29698,7 @@
 𡟬	miè	女	13	lay hand on	unihan	low
 𡟭	chái	女	13	娃𡟭，嫵媚貌	unihan;康熙字典:丑集下·女字部·頁268	high
 𡟯	ēn	女	13	待考	unihan;待考	low
-𡟰		女	13	宴□也（说文解字:legacy）	unihan;说文解字:legacy	low
+𡟰	wǎn	女	13	宴□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡟳	dòu	女	13	同㛒	unihan;康熙字典:丑集下·女字部·頁269	high
 𡟵		女	13	待考	unihan;待考	low
 𡟹		女	13	待考	unihan;待考	low
@@ -29759,13 +29759,13 @@
 𡢅		女	15	待考	unihan;待考	low
 𡢈	dàng	女	15	嫯也；戲也	unihan;康熙字典:補遺 丑集·女字部·頁271	high
 𡢊	yuān	女	15	蛾眉也	unihan;康熙字典:補遺 丑集·女字部·頁271	high
-𡢎		女	16	生子齊均也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡢎	fàn	女	16	生子齊均也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡢑		女	16	面短貌；面短貌	unihan;康熙字典:丑集下·女字部·頁271	high
 𡢒	jǔ	女	16	姓也，見【統譜】	unihan;康熙字典:丑集下·女字部·頁272	high
 𡢕	huǐ	女	16	惡也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡢖	qì	女	16	難也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡢘	yùn	女	16	to be pregnant; pregnancy	unihan	low
-𡢚	màn	女	16	待考	unihan;待考	low
+𡢚	màn	女	16	嫚姓鄧優	unihan;待考	low
 𡢜	mǒ	女	16	母之異名	unihan;康熙字典v3f:補遺 丑集/頁272/第25;〔五音篇海〕	medium
 𡢞		女	16	待考	unihan;待考	low
 𡢟		女	16	待考	unihan;待考	low
@@ -29884,14 +29884,14 @@
 𡧨	zhú	宀	8	待考	unihan;待考	low
 𡧩	guāi	宀	9	𡧩樓也	unihan;康熙字典:寅集上·宀字部·頁284	high
 𡧭	guì	宀	9	毀也；又【集韻】通也	unihan;康熙字典:寅集上·宀字部·頁284	high
-𡧮		宀	9	戶樞（说文解字:legacy）	unihan;说文解字:legacy	low
-𡧯		宀	9	still, silent, quiet; desolate	unihan	low
+𡧮	yǎo	宀	9	戶樞（说文解字:legacy）	unihan;说文解字:legacy	low
+𡧯	jì	宀	9	still, silent, quiet; desolate	unihan	low
 𡧳		宀	9	待考	unihan;待考	low
 𡧹	dài	宀	9	待考	unihan;待考	low
 𡧼	bīn	宀	9	待考	unihan;待考	low
 𡧽	huǎng	宀	9	𡧽㝗也；一曰廣也	unihan;康熙字典:寅集上·宀字部·頁285	high
 𡨀	chá	宀	10	【玉篇】㝞𡨀，嬌態貌；【集韻】㝞𡨀，不正也	unihan;康熙字典:寅集上·宀字部·頁285	high
-𡨂		宀	10	寤也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡨂	wù	宀	10	寤也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡨃		宀	10	【玉篇】𡩡也，與求同；【集韻】搜室也	unihan;康熙字典:寅集上·宀字部·頁286	high
 𡨄	xià	宀	10	to stop up	unihan	low
 𡨅	jú	宀	10	不敢伸也；【正字通】局跼通	unihan;康熙字典:寅集上·宀字部·頁286	high
@@ -29934,7 +29934,7 @@
 𡪁	án	宀	14	𠀤與啽同；寐中語也	unihan;康熙字典:寅集上·宀字部·頁291	high
 𡪄		宀	14	積也，與貯同；【註】謂若𡪄米穀，而賭久雨疫病者，貴賣之	unihan;康熙字典:寅集上·宀字部·頁291	high
 𡪅	lòu	宀	14	地名	unihan;康熙字典v3f:寅集上/頁291/第16;〔集韻〕	medium
-𡪐		宀	14	屋傾下也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡪐	diàn	宀	14	屋傾下也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡪑	è	宀	14	待考	unihan;待考	low
 𡪒	zǐ	宀	14	待考	unihan;待考	low
 𡪔		宀	14	待考	unihan;待考	low
@@ -30013,7 +30013,7 @@
 𡭭	jiǎn	小	9	待考	unihan;待考	low
 𡭮	shǒu	小	9	待考	unihan;待考	low
 𡭳	kào	小	9	西域姓也	unihan;康熙字典:補遺 寅集·小字部·頁297	high
-𡭴		小	10	fissure	unihan	low
+𡭴	xì	小	10	fissure	unihan	low
 𡭷	guān	小	10	待考	unihan;待考	low
 𡭸	luàn	小	10	待考	unihan;待考	low
 𡭽		小	11	fissure	unihan	low
@@ -30043,7 +30043,7 @@
 𡯘	bǎn	尢	7	𡯘，尤也	unihan;康熙字典:補遺 寅集·尢字部·頁298	high
 𡯙	yóu	尢	7	竟也；與𡯒字文同而義異	unihan;康熙字典:補遺 寅集·尢字部·頁298	high
 𡯢	huó	尢	9	㞈𡯢，行貌	unihan;康熙字典:寅集上·尢字部·頁298	high
-𡯣		尢	9	行不正也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡯣	yào	尢	9	行不正也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡯥	huī	虫	9	待考	unihan;待考	low
 𡯨	zuò	尢	10	兀坐也	unihan;康熙字典:寅集上·尢字部·頁298	high
 𡯩	xiāo	尢	10	痟同𡯩	unihan;康熙字典:寅集上·尢字部·頁298	high
@@ -30085,7 +30085,7 @@
 𡰾	cī	尸	8	【玉篇】𡰾𡳆，盜視也，與𧠵同；【集韻】引倉頡篇，此也	unihan;康熙字典:寅集上·尸字部·頁300	high
 𡰿	pú	尸	8	行□□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡱁	shǐ	尸	8	糞也	unihan;康熙字典:寅集上·尸字部·頁301	high
-𡱂		尸	8	髀也（说文解字:legacy）	unihan;说文解字:legacy	low
+𡱂	tún	尸	8	髀也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡱅	qū	尸	8	待考	unihan;待考	low
 𡱆	shǔ	尸	8	to belong to; allied	unihan	low
 𡱇	diān	尸	8	待考	unihan;待考	low
@@ -30151,13 +30151,13 @@
 𡴔	quán	屮	9	地名	unihan;康熙字典v3f:補遺 寅集/頁305/第17;〔篇韻〕	medium
 𡴘		屮	10	吉而免凶也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡴛		屮	11	【說文】𡴛，厚也，害人之艸，往往而生；若荼莽治葛之屬	unihan;康熙字典:寅集上·屮字部·頁305	high
-𡴞		屮	12	進也（说文解字:legacy）	unihan;说文解字:legacy	low
+𡴞	yǔn	屮	12	進也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡴥		屮	13	【正字通】离，註：山神獸也；歐陽喬說：𡴥，猛獸也	unihan;康熙字典:寅集上·屮字部·頁305	high
 𡴭	yà	山	4	【正字通】乙札切，音軋；山曲也	unihan;康熙字典:寅集中·山字部·頁307	high
 𡴯	è	山	4	山曲	unihan;康熙字典v3f:補遺 寅集/頁307/第02;〔龍龕〕	medium
 𡴱	hù	山	5	扈古作𡴱	unihan;康熙字典v3f:寅集中/頁307/第10;〔集韻〕	medium
 𡴲		山	5	dangerous, precarious; high	unihan	low
-𡴹		山	5	陬隅，高山之節（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡴹	jié	山	5	陬隅，高山之節（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡴺		山	5	待考	unihan;待考	low
 𡵀	máng	山	6	𥐞碭，山名	unihan;康熙字典v3f:寅集中/頁307/第25;〔集韻〕	medium
 𡵁		山	6	dangerous, precarious; high	unihan	low
@@ -30319,7 +30319,7 @@
 𡺭	hòng	山	13	𡺭峒，山谷深貌	unihan;康熙字典:寅集中·山字部·頁317	high
 𡺮	pǐ	山	13	崩也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡺯	yáo	山	13	山貌	unihan;康熙字典:寅集中·山字部·頁317	high
-𡺲		山	13	高也（说文解字:legacy）	unihan;说文解字:legacy	low
+𡺲	jùn	山	13	高也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡺴	tú	山	13	【正字通】吐骨切，音宊；𡺴屼，山貌	unihan;康熙字典:寅集中·山字部·頁317	high
 𡺵	chái	山	13	山在平林也；義同	unihan;康熙字典:寅集中·山字部·頁317	high
 𡺷	xià	山	13	山名	unihan;康熙字典v3f:寅集中/頁317/第31;〔字彙〕	medium
@@ -30354,14 +30354,14 @@
 𡻯	chuǎng	山	14	山相摩貌；【正字通】俗作𡻯，非	unihan;康熙字典:寅集中·山字部·頁319	high
 𡻰	qì	山	14	山名	unihan;康熙字典v3f:寅集中/頁319/第06;〔類篇〕	high
 𡻱	léi	山	14	【集韻】同𡻭	unihan;康熙字典:寅集中·山字部·頁319	high
-𡼀		山	14	山，在弘農華陰（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡼀	huà	山	14	山，在弘農華陰（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡼁	chī	山	14	待考	unihan;待考	low
 𡼃	pó	山	14	待考	unihan;待考	low
 𡼄	dié	山	14	待考	unihan;待考	low
 𡼊	lěi	山	15	□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𡼎	yǐ	山	15	山也	unihan;康熙字典:寅集中·山字部·頁319	high
 𡼏		山	15	同澗；【說文】山夾水也	unihan;康熙字典:寅集中·山字部·頁319	high
-𡼐		山	15	山，在蜀湔氐西徼外（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡼐	mín	山	15	山，在蜀湔氐西徼外（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡼓	diàn	山	15	山名	unihan;康熙字典v3f:寅集中/頁319/第33;〔集韻〕	medium
 𡼕		山	15	【正字通】同峻𡺲	unihan;康熙字典:寅集中·山字部·頁319	high
 𡼖	dūn	山	15	山貌；【字彙】引字林，畜勢也	unihan;康熙字典:寅集中·山字部·頁319	high
@@ -30384,7 +30384,7 @@
 𡽉	jì	山	17	山名	unihan;康熙字典v3f:寅集中/頁321/第04;〔類篇〕	high
 𡽊	chēng	山	16	衆山奇怪之形	unihan;康熙字典:寅集中·山字部·頁321	high
 𡽐		山	16	待考	unihan;待考	low
-𡽕		山	16	山皃（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𡽕	zuì	山	16	山皃（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𡽖	xiè	山	16	待考	unihan;待考	low
 𡽗	xiǎn	山	16	待考	unihan;待考	low
 𡽛	zuǐ	山	16	山高貌	unihan;康熙字典:補遺 寅集·山字部·頁321	high
@@ -30494,7 +30494,7 @@
 𢁠	gōng	巾	6	待考	unihan;待考	low
 𢁢	wū	巾	6	投也	unihan;康熙字典:補遺 寅集·巾字部·頁329	high
 𢁤	fēn	巾	6	冠也	unihan;康熙字典:補遺 寅集·巾字部·頁329	high
-𢁥		巾	7	楚謂大巾曰□（说文解字:legacy）	unihan;说文解字:legacy	low
+𢁥	fēn	巾	7	楚謂大巾曰□（说文解字:legacy）	unihan;说文解字:legacy	low
 𢁦		巾	7	布𢁦也；㡜裂也	unihan;康熙字典:寅集中·巾字部·頁329	high
 𢁧	chǎn	巾	7	○按諸書無此字，當是俗字	unihan;康熙字典v3f:寅集中/頁329/第10;〔字彙〕	medium
 𢁩	nèi	巾	7	旆垂貌	unihan;康熙字典:寅集中·巾字部·頁329	high
@@ -30532,7 +30532,7 @@
 𢂨	yín	巾	9	待考	unihan;待考	low
 𢂱	yuàn	巾	10	曲裁	unihan;康熙字典v3f:寅集中/頁331/第21;〔類篇〕	high
 𢂶	jiōng	巾	10	巾也	unihan;康熙字典:寅集中·巾字部·頁331	high
-𢂷		巾	10	士無巿有□。制如榼，缺四角。爵弁服，其色韎。賤不得與裳同。司農曰："裳，纁色。"（说文解字:legacy）	unihan;说文解字:legacy	low
+𢂷	jiá	巾	10	士無巿有□。制如榼，缺四角。爵弁服，其色韎。賤不得與裳同。司農曰："裳，纁色。"（说文解字:legacy）	unihan;说文解字:legacy	low
 𢂹	mào	巾	10	【廣韻】莫敎切【集韻】眉敎切，𠀤音貌；【玉篇】幗也	unihan;康熙字典:寅集中·巾字部·頁331	high
 𢂺	qiàn	巾	10	【玉篇】幧頭也，㡋也；【揚子·方言】自河以北趙魏之閒曰幧頭，或謂之𢂺，或謂之㡋	unihan;康熙字典:寅集中·巾字部·頁331	high
 𢂻		巾	10	【集韻】同㠴	unihan;康熙字典:寅集中·巾字部·頁332	high
@@ -30677,7 +30677,7 @@
 𢇙	yì	广	6	【集韻】與廙同	unihan;康熙字典:寅集下·广字部·頁343	high
 𢇚	yì	广	6	食廡也	unihan;康熙字典:寅集下·广字部·頁343	high
 𢇛	chè	广	6	【正字通】㡰字之譌；又昌石切，訓逐也，遠也	unihan;康熙字典:寅集下·广字部·頁343	high
-𢇞	hàn	广	6	待考	unihan;待考	low
+𢇞	hàn	广	6	𢇞嘾，乳汁狀	unihan;待考	low
 𢇟	huāng	广	6	待考	unihan;待考	low
 𢇤	shuì	广	7	【玉篇】屋深也	unihan;康熙字典:寅集下·广字部·頁343	high
 𢇥	suì	广	7	灰集屋也	unihan;康熙字典:寅集下·广字部·頁343	high
@@ -30827,7 +30827,7 @@
 𢍓	gǎi	廾	10	待考	unihan;待考	low
 𢍕	quàn	廾	11	待考	unihan;待考	low
 𢍚	wèi	廾	12	【唐韻】【集韻】𠀤于貴切，音謂；【說文】草木𢍚孛之貌；艸木𢍚孛之皃	unihan;康熙字典:寅集下·廾字部·頁354;說文解字注:卷06·𣎵	high
-𢍜		廾	12	酒器也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢍜	zūn	廾	12	酒器也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢍧	zhì	廾	14	置也	unihan;康熙字典:寅集下·廾字部·頁354	high
 𢍪		廾	14	禮器也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢍫	jiǎn	廾	14	小束也	unihan;康熙字典:補遺 寅集·廾字部·頁354	high
@@ -30910,7 +30910,7 @@
 𢐩	qiǎng	弓	16	筋頭也	unihan;康熙字典:寅集下·弓字部·頁361	high
 𢐫	zhōu	米	16	待考	unihan;待考	low
 𢐲	fán	弓	18	【玉篇】養生也；義同	unihan;康熙字典:寅集下·弓字部·頁361	high
-𢐳	biē	弓	18	待考	unihan;待考	low
+𢐳	biē	弓	18	𨻰人聘隋，問馬價貴賤	unihan;待考	low
 𢐸		弓	19	待考	unihan;待考	low
 𢐾	bó	弓	19	釜溢；𩱚字原从弓孛弓，不从鬲作	unihan;康熙字典v3f:補遺 寅集/頁361/第20;〔篇海類編〕	medium
 𢐿	rǒng	弓	20	弓曲	unihan;康熙字典v3f:寅集下/頁361/第21;〔玉篇〕	high
@@ -30919,7 +30919,7 @@
 𢑆	quán	弓	21	弓曲也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢑇	jiù	弓	21	弓强也	unihan;康熙字典:寅集下·弓字部·頁361	high
 𢑈	yáo	弓	21	弓便利也（说文解字:legacy）	unihan;说文解字:legacy	low
-𢑏		彐	6	按也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢑏	yì	彐	6	按也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢑓	xiá	彐	7	豕也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢑖	zǎo	田	8	【字彙補】同早	unihan;康熙字典:備考 午集·田字部·頁362	high
 𢑝	dān	彐	10	待考	unihan;待考	low
@@ -30943,7 +30943,7 @@
 𢒝	diū	彡	11	採也	unihan;康熙字典:補遺 寅集·彡字部·頁364	high
 𢒞	làn	彡	12	與爛同；【廣雅】文也	unihan;康熙字典:寅集下·彡字部·頁364	high
 𢒩	xǐ	彡	14	毛垂貌	unihan;康熙字典:寅集下·彡字部·頁364	high
-𢒫		彡	15	繹理也（说文解字:legacy）	unihan;说文解字:legacy	low
+𢒫	xún	彡	15	繹理也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢒯	biāo	彡	15	虎彣也	unihan;康熙字典:補遺 寅集·彡字部·頁364	high
 𢒰	yù	彡	16	【廣韻】同彧	unihan;康熙字典:寅集下·彡字部·頁364	high
 𢒱	suì	彡	16	待考	unihan;待考	low
@@ -30958,7 +30958,7 @@
 𢓄	jǐ	彳	7	行也	unihan;康熙字典:寅集下·彳字部·頁365	high
 𢓆	wán	彳	7	𢖑𢓆，失途也	unihan;康熙字典:寅集下·彳字部·頁365	high
 𢓇	tuì	彳	7	古文退字	unihan;康熙字典v3f:寅集下/頁365/第12;〔玉篇〕	high
-𢓈		彳	7	行示也（说文解字:legacy）	unihan;说文解字:legacy	low
+𢓈	xùn	彳	7	行示也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢓉		彳	7	【說文】與返同	unihan;康熙字典:寅集下·彳字部·頁365	high
 𢓋	àng	彳	7	𧇠𢓋，行不耑也	unihan;康熙字典:寅集下·彳字部·頁365	high
 𢓌		彳	7	待考	unihan;待考	low
@@ -30988,7 +30988,7 @@
 𢓰	tuǒ	彳	10	行貌	unihan;康熙字典:寅集下·彳字部·頁367	high
 𢓱	fēng	彳	10	使也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢓲	wú	彳	10	【正字通】同吾	unihan;康熙字典:寅集下·彳字部·頁367	high
-𢓴		彳	10	卻也（说文解字:legacy）	unihan;说文解字:legacy	low
+𢓴	tuì	彳	10	卻也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢓵	xiù	彳	10	𢓵𢕍，行相待也	unihan;康熙字典:寅集下·彳字部·頁367	high
 𢓿	yóu	彳	10	待考	unihan;待考	low
 𢔀		彳	10	【篇海類編】與侵同	unihan;康熙字典:備考 寅集·彳字部·頁367	high
@@ -31104,7 +31104,7 @@
 𢗺	chàng	心	7	香草也	unihan;康熙字典:補遺 卯集·心字部·頁379	high
 𢗿	mò	心	8	【玉篇】忘也	unihan;康熙字典:卯集上·心字部·頁379	high
 𢘀	pèi	心	8	【正字通】俗㤄字	unihan;康熙字典:卯集上·心字部·頁380	high
-𢘁		心	8	疾利口也（说文解字:legacy）	unihan;说文解字:legacy	low
+𢘁	xiān	心	8	疾利口也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢘃	mú	心	8	受也	unihan;康熙字典:卯集上·心字部·頁380	high
 𢘄	qiú	心	8	【玉篇】慮也	unihan;康熙字典:卯集上·心字部·頁380	high
 𢘅	mào	心	8	(Cant.) flurried, flustered; arbitrarily	unihan	low
@@ -31230,7 +31230,7 @@
 𢝇	huò	心	12	心驚也	unihan;康熙字典:卯集上·心字部·頁394	high
 𢝈	chóng	心	12	憂也	unihan;康熙字典:卯集上·心字部·頁394	high
 𢝉	dá	心	12	心恐也	unihan;康熙字典:卯集上·心字部·頁394	high
-𢝊		心	12	愁也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢝊	yōu	心	12	愁也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢝌	mào	心	12	貪也	unihan;康熙字典:卯集上·心字部·頁395	high
 𢝍	yào	心	12	【海篇】衣孝切，音靿怨也	unihan;康熙字典:卯集上·心字部·頁395	high
 𢝓	juān	心	12	心急也	unihan;康熙字典:卯集上·心字部·頁396	high
@@ -31271,7 +31271,7 @@
 𢟊	chěng	心	13	待考	unihan;待考	low
 𢟋	duī	心	13	待考	unihan;待考	low
 𢟍		心	13	待考	unihan;待考	low
-𢟡		心	14	□也（说文解字:legacy）	unihan;说文解字:legacy	low
+𢟡	bèi	心	14	□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢟢	lí	心	14	【集韻】多端也；又思之切也	unihan;康熙字典:卯集上·心字部·頁398	high
 𢟣	yàng	心	14	恨也；與怏通	unihan;康熙字典:卯集上·心字部·頁399	high
 𢟤	lí	心	14	楚潁之閒謂憂曰□（说文解字:legacy）	unihan;说文解字:legacy	low
@@ -31359,8 +31359,8 @@
 𢣙	yìng	心	17	【類篇】忊𢣙，恨也	unihan;康熙字典:卯集上·心字部·頁406	high
 𢣚	nǐ	心	17	心弱也	unihan;康熙字典:卯集上·心字部·頁407	high
 𢣞	bó	心	17	設倉也	unihan;康熙字典:卯集上·心字部·頁407	high
-𢣠	liù	心	17	待考	unihan;待考	low
-𢣢		心	17	同思之和（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢣠	liù	心	17	凡書生而重玩溫曰𢣠	unihan;待考	low
+𢣢	xié	心	17	同思之和（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢣳	ruì	心	17	待考	unihan;待考	low
 𢣵	chú	心	17	待考	unihan;待考	low
 𢣷		心	17	待考	unihan;待考	low
@@ -31400,7 +31400,7 @@
 𢥗		心	21	【集韻】同𢟢	unihan;康熙字典:卯集上·心字部·頁408	high
 𢥘	xié	心	21	dissent	unihan	low
 𢥚	jiào	心	21	性急也	unihan;康熙字典:卯集上·心字部·頁408	high
-𢥛		心	21	實也（说文解字:legacy）	unihan;说文解字:legacy	low
+𢥛	sè	心	21	實也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢥞	chōng	心	21	(same as 忡) a sad, uneasy countenance	unihan	low
 𢥠		心	21	terrified, afraid	unihan	low
 𢥧		心	22	【說文】顚頂也	unihan;康熙字典:卯集上·心字部·頁409	high
@@ -31419,7 +31419,7 @@
 𢦑	shēng	戈	6	待考	unihan;待考	low
 𢦒	zāi	戈	7	【說文】傷也；烖字類从之，省文也	unihan;康熙字典:卯集中·戈字部·頁411	high
 𢦓		戈	7	我，古作𢦓	unihan;康熙字典v3f:卯集中/頁412/第08;〔集韻〕	medium
-𢦔		戈	7	傷也（说文解字:legacy）	unihan;说文解字:legacy	low
+𢦔	zāi	戈	7	傷也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢦕	yǐ	戈	7	【川篇】同矣；又同執	unihan;康熙字典:備考 卯集·戈字部·頁412	high
 𢦚	huà	戈	8	擊踝也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢦟	kān	戈	8	殺也（说文解字:legacy）	unihan;说文解字:legacy	low
@@ -31437,7 +31437,7 @@
 𢦽	sháo	戈	10	待考	unihan;待考	low
 𢦿	rǒng	戈	11	戟屬也	unihan;康熙字典:卯集中·戈字部·頁413	high
 𢧀	gān	戈	11	盾也（说文解字:legacy）	unihan;说文解字:legacy	low
-𢧄		戈	11	利也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢧄	dié	戈	11	利也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢧅	qiáng	戈	11	待考	unihan;待考	low
 𢧇	shú	戈	11	姓也	unihan;康熙字典:補遺 卯集·戈字部·頁413	high
 𢧈	zhuó	戈	12	擊也，推也	unihan;康熙字典:卯集中·戈字部·頁413	high
@@ -31446,11 +31446,11 @@
 𢧑	tì	戈	12	待考	unihan;待考	low
 𢧖	zhá	戈	13	待考	unihan;待考	low
 𢧗	zhān	戈	13	待考	unihan;待考	low
-𢧜		戈	13	large profit	unihan	low
+𢧜	zhì	戈	13	large profit	unihan	low
 𢧝	fèn	戈	13	待考	unihan;待考	low
 𢧞	miè	戈	13	待考	unihan;待考	low
 𢧠	zè	戈	13	斂止衆也	unihan;康熙字典:補遺 卯集·戈字部·頁413	high
-𢧢		戈	14	有枝兵也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢧢	jǐ	戈	14	有枝兵也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢧤	zhì	戈	14	【說文】大也	unihan;康熙字典:卯集中·戈字部·頁413	high
 𢧥	qiān	戈	14	戈屬也	unihan;康熙字典:卯集中·戈字部·頁413	high
 𢧦	hàn	戈	14	健也	unihan;康熙字典:卯集中·戈字部·頁413	high
@@ -31461,7 +31461,7 @@
 𢧱	jiāo	戈	14	待考	unihan;待考	low
 𢧳	yōng	戈	15	【玉篇】戣也；【集韻】兵器也	unihan;康熙字典:卯集中·戈字部·頁413	high
 𢧴	áo	戈	15	【廣韻】戟鋒也	unihan;康熙字典:卯集中·戈字部·頁413	high
-𢧵		戈	15	斷也（说文解字:legacy）	unihan;说文解字:legacy	low
+𢧵	jié	戈	15	斷也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢧻	zhá	戈	15	待考	unihan;待考	low
 𢧽	xì	戈	15	待考	unihan;待考	low
 𢨁	xū	戈	15	待考	unihan;待考	low
@@ -31546,7 +31546,7 @@
 𢫕		手	8	(Cant.) to throw away	unihan	low
 𢫘	lú	手	8	挐持也（说文解字:8039）；引也（广雅:47）	unihan;说文解字:8039;广雅:47	high
 𢫢	jiá	手	8	指盡也	unihan;康熙字典:補遺 卯集·手字部·頁427	high
-𢫦		手	9	(variant of 拍) to clap, tap, beat; a beat or rhythm	unihan	low
+𢫦	pāi	手	9	(variant of 拍) to clap, tap, beat; a beat or rhythm	unihan	low
 𢫧	zhǒu	手	9	執也；與搊同	unihan;康熙字典:卯集中·手字部·頁428	high
 𢫨	rǒng	手	9	(Cant.) to push from behind	unihan	low
 𢫫	lù	手	9	(Cant.) to rub	unihan	low
@@ -31619,7 +31619,7 @@
 𢯭	dèng	手	12	負擔也；與𣕂同	unihan;康熙字典:卯集中·手字部·頁441	high
 𢯮	yù	手	12	擲也	unihan;康熙字典:卯集中·手字部·頁441	high
 𢯰	lǜ	手	12	待考	unihan;待考	low
-𢯱		手	12	public opinion; to assemble; to seek	unihan	low
+𢯱	sōu	手	12	public opinion; to assemble; to seek	unihan	low
 𢯲	wàn	手	12	wrist	unihan	low
 𢯳	xué	手	12	拈也；斷絕也	unihan;康熙字典:卯集中·手字部·頁443	high
 𢯴	jiǎo	手	12	接物也；一曰戾也	unihan;康熙字典:卯集中·手字部·頁443	high
@@ -31697,7 +31697,7 @@
 𢳈	zú	手	14	斂也	unihan;康熙字典:卯集中·手字部·頁451	high
 𢳉		手	14	同拘	unihan;康熙字典:卯集中·手字部·頁451	high
 𢳋	bǐ	手	14	扶持也	unihan;康熙字典:卯集中·手字部·頁452	high
-𢳎		手	14	首至地也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢳎	bài	手	14	首至地也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢳑	làng	手	14	擊也	unihan;康熙字典:卯集中·手字部·頁453	high
 𢳓	tì	手	14	【篇海】【字彙補】𠀤通帝切，音剃；手取也	unihan;康熙字典:卯集中·手字部·頁453	high
 𢳙	tiǎo	手	14	【歐陽詢·書法】字之形勢，有須挑𢳙者，如獻勵散斷左邊多，須得右邊𢳙之；又如省炙之類上偏者，須得下𢳙之	unihan;康熙字典:卯集中·手字部·頁453	high
@@ -31804,7 +31804,7 @@
 𢹂		手	19	待考	unihan;待考	low
 𢹃	qǐng	手	19	待考	unihan;待考	low
 𢹍	xī	手	20	擊也；義𠀤同	unihan;康熙字典:卯集中·手字部·頁462	high
-𢹎		手	20	煩也（说文解字:legacy）	unihan;说文解字:legacy	low
+𢹎	rǎo	手	20	煩也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢹏	yú	手	20	對舉也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢹑	zhèng	手	20	(Cant.) to widen with force	unihan	low
 𢹒	xiè	手	20	取也	unihan;康熙字典:卯集中·手字部·頁463	high
@@ -31872,8 +31872,8 @@
 𢻬		攴	7	【說文】撫也；義同	unihan;康熙字典:卯集下·攴字部·頁468	high
 𢻮	jié	攴	7	治也	unihan;康熙字典:卯集下·攴字部·頁468	high
 𢻯		攴	7	待考	unihan;待考	low
-𢻱		攴	7	□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
-𢻲		攴	7	撫也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢻱	shī	攴	7	□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢻲	fǔ	攴	7	撫也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢻵	bèi	攴	8	物袤舛也	unihan;康熙字典:卯集下·攴字部·頁468	high
 𢻶	biān	攴	8	【篇海】速也	unihan;康熙字典:卯集下·攴字部·頁468	high
 𢻷	bā	攴	8	斂也	unihan;康熙字典:卯集下·攴字部·頁469	high
@@ -31916,7 +31916,7 @@
 𢽃	zhǐ	攴	11	尅也	unihan;康熙字典:卯集下·攴字部·頁471	high
 𢽄	tǐng	攴	11	【博雅】盡也	unihan;康熙字典:卯集下·攴字部·頁471	high
 𢽇	dà	攴	11	盡也	unihan;康熙字典:卯集下·攴字部·頁472	high
-𢽎		攴	11	止也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢽎	hàn	攴	11	止也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢽕	yáng	攴	11	待考	unihan;待考	low
 𢽖	jìn	攴	11	待考	unihan;待考	low
 𢽗	zhǐ	攴	11	尅也	unihan;康熙字典:備考 卯集·攴字部·頁472	high
@@ -31933,7 +31933,7 @@
 𢽭	jiù	攴	12	强擊也	unihan;康熙字典:卯集下·攴字部·頁473	high
 𢽱		攴	12	待考	unihan;待考	low
 𢽳		攴	12	待考	unihan;待考	low
-𢽴		攴	12	(Cant.) to poke, jab	unihan	low
+𢽴	zhuó	攴	12	(Cant.) to poke, jab	unihan	low
 𢽸	chuò	攴	12	待考	unihan;待考	low
 𢽹	mǐn	攴	12	待考	unihan;待考	low
 𢽻		攴	12	待考	unihan;待考	low
@@ -31953,14 +31953,14 @@
 𢾒	kuài	攴	13	錢也	unihan;康熙字典:卯集下·攴字部·頁474	high
 𢾔	yuē	攴	13	𢾔𥄎，目深貌	unihan;康熙字典:卯集下·攴字部·頁474	high
 𢾖		攴	13	to stop, prevent; restrict	unihan	low
-𢾝		攴	13	戾也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢾝	wéi	攴	13	戾也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢾦	qí	攴	14	弓硬貌	unihan;康熙字典:卯集下·攴字部·頁474	high
 𢾧	zhēng	攴	14	擊也	unihan;康熙字典:卯集下·攴字部·頁474	high
 𢾩	kè	攴	14	敲也	unihan;康熙字典:卯集下·攴字部·頁474	high
 𢾪	qí	攴	14	弓硬貌	unihan;康熙字典:卯集下·攴字部·頁474	high
 𢾫	zhǐ	攴	14	剌也（说文解字:legacy）	unihan;说文解字:legacy	low
 𢾬	lù	攴	14	不安也	unihan;康熙字典:卯集下·攴字部·頁474	high
-𢾭		攴	14	□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢾭	fū	攴	14	□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢾮		攴	14	擊空聲	unihan;康熙字典v3f:卯集下/頁474/第23;〔廣韻〕	medium
 𢾱	pī	攴	14	待考	unihan;待考	low
 𢾲	nuò	攴	14	與搦同；持也	unihan;康熙字典:卯集下·攴字部·頁474	high
@@ -31986,9 +31986,9 @@
 𢿧	chéng	攴	16	揬也；義同	unihan;康熙字典:卯集下·攴字部·頁475	high
 𢿨		攴	16	【說文】雜肉也；【廣韻】今通作散	unihan;康熙字典:卯集下·攴字部·頁475	high
 𢿭	chuò	攴	16	擊也	unihan;康熙字典:卯集下·攴字部·頁475	high
-𢿱		攴	16	雜肉也（说文解字:legacy）	unihan;说文解字:legacy	low
-𢿲		攴	16	□田也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
-𢿳		攴	16	煩也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢿱	sàn	攴	16	雜肉也（说文解字:legacy）	unihan;说文解字:legacy	low
+𢿲	qiāo	攴	16	□田也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𢿳	luàn	攴	16	煩也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𢿸	cè	攴	16	待考	unihan;待考	low
 𢿹		攴	16	kill, slaughter, murder; hurt; to pare off, reduce, clip	unihan	low
 𢿻		攴	16	斕，或作𢿻	unihan;康熙字典v3f:卯集下/頁475/第32;〔集韻〕	medium
@@ -31998,14 +31998,14 @@
 𣀂	lǐ	攴	17	敵也	unihan;康熙字典:卯集下·攴字部·頁475	high
 𣀃	lián	攴	17	𣀃鼓，鼓初打也	unihan;康熙字典:卯集下·攴字部·頁475	high
 𣀄	qún	攴	18	【說文】朋侵也	unihan;康熙字典:卯集下·攴字部·頁476	high
-𣀆		攴	17	朋侵也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣀆	qún	攴	17	朋侵也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣀍	chén	攴	17	待考	unihan;待考	low
 𣀏	chéng	攴	17	撞也	unihan;康熙字典:補遺 卯集·攴字部·頁476	high
 𣀐	gū	攴	18	王竹溪：疑是辜字	unihan;康熙字典v3f:卯集下/頁476/第04;〔篇海〕	medium
 𣀒	zòng	攴	18	to enter abruptly, a nod	unihan	low
 𣀓	chóu	攴	18	棄也；義𠀤同	unihan;康熙字典:卯集下·攴字部·頁476	high
 𣀔	chuàn	攴	18	小舂也（说文解字:legacy）	unihan;说文解字:legacy	low
-𣀘		攴	18	棄也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣀘	chóu	攴	18	棄也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣀜	lèi	攴	19	推也	unihan;康熙字典:卯集下·攴字部·頁476	high
 𣀝	shuò	攴	19	㪎𣀝，不定貌	unihan;康熙字典:卯集下·攴字部·頁476	high
 𣀞	lǜ	攴	19	侵也	unihan;康熙字典:卯集下·攴字部·頁476	high
@@ -32044,7 +32044,7 @@
 𣁻	liè	斗	11	【五音篇海】同𣁷	unihan;康熙字典:備考 卯集·斗字部·頁478	high
 𣁽		斗	12	待考	unihan;待考	low
 𣁾		斗	12	待考	unihan;待考	low
-𣂀		斗	12	斛□有□（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣂀	tiāo	斗	12	斛□有□（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣂁	tiāo	斗	13	【正字通】古量器也；《正字通》誤从𣂁，入九畫，非	unihan;康熙字典:卯集下·斗字部·頁478	high
 𣂄	guō	斗	13	溫器	unihan;康熙字典v3f:補遺 卯集/頁478/第21;〔篇海類編〕	medium
 𣂆	pāng	斗	14	量溢也（说文解字:legacy）	unihan;说文解字:legacy	low
@@ -32077,7 +32077,7 @@
 𣃉	dàng	斤	17	待考	unihan;待考	low
 𣃍	cuì	斤	18	斷也；義𠀤同	unihan;康熙字典:卯集下·斤字部·頁480	high
 𣃑	zhuó	斤	19	【集韻】與𢷷同	unihan;康熙字典:卯集下·斤字部·頁480	high
-𣃔		斤	20	截也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣃔	duàn	斤	20	截也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣃗	cóng	方	6	待考	unihan;待考	low
 𣃘	chǎn	方	7	旌旗杠皃（说文解字:legacy）	unihan;说文解字:legacy	low
 𣃚		方	8	方舟也（说文解字:legacy）	unihan;说文解字:legacy	low
@@ -32141,7 +32141,7 @@
 𣆈	hè	日	9	待考	unihan;待考	low
 𣆍	dǐng	日	9	待考	unihan;待考	low
 𣆐	lú	日	9	又日照也	unihan;康熙字典:辰集上·日字部·頁501	medium
-𣆑		日	9	告也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣆑	cè	日	9	告也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣆒	xú	日	10	待考	unihan;待考	low
 𣆔	zhòu	日	10	光也	unihan;康熙字典:辰集上·日字部·頁495	high
 𣆕	xiàn	日	10	妨也；義同	unihan;康熙字典:辰集上·日字部·頁495	high
@@ -32225,7 +32225,7 @@
 𣊃	mào	日	15	【集韻】同務	unihan;康熙字典:辰集上·日字部·頁499	high
 𣊉		日	16	待考	unihan;待考	low
 𣊊		日	15	待考	unihan;待考	low
-𣊓		日	15	日狎習相慢也（说文解字:legacy）	unihan;说文解字:legacy	low
+𣊓	xiè	日	15	日狎習相慢也（说文解字:legacy）	unihan;说文解字:legacy	low
 𣊔	méng	日	15	待考	unihan;待考	low
 𣊖	tiān	日	15	待考	unihan;待考	low
 𣊝	sàng	日	15	眼𣊝，戲也	unihan;康熙字典:補遺 辰集·日字部·頁499	high
@@ -32243,7 +32243,7 @@
 𣋉	yù	日	17	熱也	unihan;康熙字典:辰集上·日字部·頁500	high
 𣋊	dàn	日	17	曛也	unihan;康熙字典:辰集上·日字部·頁500	high
 𣋋	yìng	日	17	【篇海】日暉也	unihan;康熙字典:辰集上·日字部·頁500	high
-𣋌		日	17	光也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣋌	yè	日	17	光也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣋍	zhāo	日	17	蝘𣋍，蟲名也	unihan;康熙字典:辰集上·日字部·頁500	high
 𣋏	pù	日	17	【楊氏韻寶】與曬暴之暴同	unihan;康熙字典:辰集上·日字部·頁500	high
 𣋒		日	17	待考	unihan;待考	low
@@ -32277,7 +32277,7 @@
 𣌬	jǔ	曰	9	待考	unihan;待考	low
 𣌭	huì	曰	10	古文會字	unihan;康熙字典v3f:辰集上/頁503/第01;〔玉篇〕	high
 𣌾	tōng	曰	13	【集韻】他東切，音通；鼓聲遠聞也	unihan;康熙字典:辰集上·曰字部·頁504	high
-𣍃		曰	14	擊小鼓，引樂（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣍃	yìn	曰	14	擊小鼓，引樂（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣍆	níng	曰	15	【玉篇】告也；義同	unihan;康熙字典:辰集上·曰字部·頁504	high
 𣍇	jù	曰	15	地名	unihan;康熙字典v3f:辰集上/頁504/第07;〔篇海〕	medium
 𣍏	chà	曰	17	義同	unihan;康熙字典:辰集上·曰字部·頁504	high
@@ -32383,7 +32383,7 @@
 𣒻	shòu	木	11	久年也	unihan;康熙字典:補遺 辰集·木字部·頁531	high
 𣒼	tiáo	木	11	【字彙補】與條同；山楸也	unihan;康熙字典:補遺 辰集·木字部·頁531	high
 𣓀	zhēn	木	11	果，實如小栗	unihan;說文解字注:卷06·木	high
-𣓁		木	12	print	unihan	low
+𣓁	kān	木	12	print	unihan	low
 𣓃	nèi	木	12	𣓃𣓃，草木垂實貌	unihan;康熙字典:辰集中·木字部·頁532	high
 𣓅	qiǎn	木	12	不安貌	unihan;康熙字典:辰集中·木字部·頁533	high
 𣓆	yín	木	12	通水名	unihan;康熙字典:辰集中·木字部·頁533	high
@@ -32431,7 +32431,7 @@
 𣔻	tú	木	13	【廣韻】植也；又【廣韻】傅也	unihan;康熙字典:辰集中·木字部·頁538	high
 𣔼	gān	木	13	a cane, rod, pole, staff	unihan	low
 𣔽	jì	木	13	木下垂貌	unihan;康熙字典:辰集中·木字部·頁539	high
-𣔾		木	13	羅也（说文解字:legacy）	unihan;说文解字:legacy	low
+𣔾	suì	木	13	羅也（说文解字:legacy）	unihan;说文解字:legacy	low
 𣕁	yí	木	13	【玉篇】𣕁㯕，弩楔木也；義同	unihan;康熙字典:辰集中·木字部·頁539	high
 𣕃	yù	木	13	【正字通】俑類也；【李奇註】寓，寄也	unihan;康熙字典:辰集中·木字部·頁540	high
 𣕄	jiōng	木	13	【正字通】楄字之譌	unihan;康熙字典:辰集中·木字部·頁540	high
@@ -32633,7 +32633,7 @@
 𣝞	jiāo	木	18	【字彙補】卽消切，音焦【集韻】蒜束也	unihan;康熙字典:辰集中·木字部·頁559	high
 𣝦		木	18	待考	unihan;待考	low
 𣝸	zhuì	木	18	待考	unihan;待考	low
-𣝼		木	18	屋□聯也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣝼	mián	木	18	屋□聯也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣝽	hān	木	18	待考	unihan;待考	low
 𣞁		木	18	待考	unihan;待考	low
 𣞇	dùn	木	18	待考	unihan;待考	low
@@ -32651,7 +32651,7 @@
 𣞝	zhuāng	木	19	掘也	unihan;康熙字典:辰集中·木字部·頁561	high
 𣞟	chēn	木	19	【集韻】纑也	unihan;康熙字典:辰集中·木字部·頁561	high
 𣞢		木	19	待考	unihan;待考	low
-𣞤		木	19	豐也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣞤	wú	木	19	豐也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣞰	liàn	木	19	待考	unihan;待考	low
 𣞴	lí	木	19	待考	unihan;待考	low
 𣞵		木	19	【字彙補】同葚	unihan;康熙字典:備考 辰集·木字部·頁561	high
@@ -32708,7 +32708,7 @@
 𣡉	yù	木	23	育蠶器	unihan;康熙字典v3f:補遺 辰集/頁564/第03;〔集韻〕	medium
 𣡊	yì	木	23	【注】𣡊者，木相摩也	unihan;康熙字典:補遺 辰集·木字部·頁564	high
 𣡋	nǐ	木	24	絡枎也；【正字通】檷字之譌	unihan;康熙字典:辰集中·木字部·頁564	high
-𣡌		木	24	伐木餘也（说文解字:legacy）	unihan;说文解字:legacy	low
+𣡌	niè	木	24	伐木餘也（说文解字:legacy）	unihan;说文解字:legacy	low
 𣡎	cén	木	24	荒也	unihan;康熙字典:辰集中·木字部·頁564	high
 𣡕	yàn	木	24	待考	unihan;待考	low
 𣡖		木	24	待考	unihan;待考	low
@@ -32728,7 +32728,7 @@
 𣢂	xī	欠	7	呻吟聲也；○按《廣韻》音義與㕧𣢁𠀤同	unihan;康熙字典:辰集下·欠字部·頁565	high
 𣢄	yǒu	欠	7	𣢜或省作𣢄	unihan;康熙字典v3f:辰集下/頁565/第11;〔集韻〕	medium
 𣢅	hān	欠	7	愚也	unihan;康熙字典:辰集下·欠字部·頁565	high
-𣢆		欠	7	□也（说文解字:legacy）	unihan;说文解字:legacy	low
+𣢆	jì	欠	7	□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𣢇	hāi	欠	7	笑不壞顏也；與弞字義同	unihan;康熙字典:辰集下·欠字部·頁565	high
 𣢉	wā	欠	8	歄𣢉，弱貌；【篇海】歄𣢉猶歄姽	unihan;康熙字典:辰集下·欠字部·頁566	high
 𣢊	xù	欠	8	義同	unihan;康熙字典:辰集下·欠字部·頁566	high
@@ -32817,7 +32817,7 @@
 𣤨	huò	欠	18	義同	unihan;康熙字典:辰集下·欠字部·頁572	high
 𣤩	chì	欠	18	痛也；義𠀤同	unihan;康熙字典:辰集下·欠字部·頁572	high
 𣤪	yì	欠	18	待考	unihan;待考	low
-𣤭		欠	19	監持意。口閉也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣤭	jiān	欠	19	監持意。口閉也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣤯	shú	欠	19	待考	unihan;待考	low
 𣤰	yuè	欠	19	待考	unihan;待考	low
 𣤱	chán	欠	20	笑也	unihan;康熙字典:辰集下·欠字部·頁573	high
@@ -32827,9 +32827,9 @@
 𣤵	yǐng	欠	21	待考	unihan;待考	low
 𣤶	zú	欠	22	【說文】歍𣤶也；一曰取氣貌；歍𣤶也	unihan;康熙字典:辰集下·欠字部·頁573;說文解字注:卷08·欠	high
 𣤷	zā	欠	21	鳴也	unihan;康熙字典:辰集下·欠字部·頁573	high
-𣤹		欠	22	盡酒也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣤹	jiào	欠	22	盡酒也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣤺	zā	欠	22	聲也	unihan;康熙字典:辰集下·欠字部·頁573	high
-𣤿		欠	25	昆干，不可知也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣤿	kūn	欠	25	昆干，不可知也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣥂	tà	止	4	【說文】蹈也；轉注；蹈也	unihan;康熙字典:辰集下·止字部·頁574;說文解字注:卷02·止	high
 𣥃	wàn	止	5	行貌；義同	unihan;康熙字典:辰集下·止字部·頁574	high
 𣥇	xìn	止	7	待也	unihan;康熙字典:辰集下·止字部·頁574	high
@@ -32909,7 +32909,7 @@
 𣧷	duò	歹	10	貧殞也	unihan;康熙字典:辰集下·歹字部·頁580	high
 𣧹	èr	歹	10	本作衈	unihan;康熙字典v3f:辰集下/頁580/第18;〔集韻〕	medium
 𣧺	shān	歹	10	義同	unihan;康熙字典:辰集下·歹字部·頁580	high
-𣧻		歹	10	㱚本字	unihan;康熙字典:辰集下·歹字部·頁580	high
+𣧻	cán	歹	10	㱚本字	unihan;康熙字典:辰集下·歹字部·頁580	high
 𣧼	kuì	歹	10	【集韻】與尯同；【博雅】倦也	unihan;康熙字典:辰集下·歹字部·頁580	high
 𣧽	nào	歹	10	恨也；○按《說文》㛴，有所恨也	unihan;康熙字典:辰集下·歹字部·頁580	high
 𣧾	miǎn	歹	10	矜也；○按此音義同𣧟	unihan;康熙字典:辰集下·歹字部·頁580	high
@@ -33040,7 +33040,7 @@
 𣫻	lóu	毋	14	【字彙補】與婁同	unihan;康熙字典:辰集下·毋字部·頁590	high
 𣬂	guàn	比	7	待考	unihan;待考	low
 𣬆	péi	比	8	待考	unihan;待考	low
-𣬈		比	10	人臍也（说文解字:legacy）	unihan;说文解字:legacy	low
+𣬈	pí	比	10	人臍也（说文解字:legacy）	unihan;说文解字:legacy	low
 𣬉	pí	比	10	同毘	unihan;康熙字典:辰集下·比字部·頁591	high
 𣬋	juàn	比	11	待考	unihan;待考	low
 𣬍	bēi	比	13	待考	unihan;待考	low
@@ -33158,7 +33158,7 @@
 𣰦	rán	毛	18	待考	unihan;待考	low
 𣰨	bīn	毛	18	待考	unihan;待考	low
 𣰩	cháo	毛	18	待考	unihan;待考	low
-𣰬	dú	毛	19	待考	unihan;待考	low
+𣰬	dú	毛	19	羽葆列乗輿車衡上左方者曰左纛，从毛，無義	unihan;待考	low
 𣰶	ráng	毛	21	【玉篇】【集韻】𠀤如羊切，音穰；與鬤同	unihan;康熙字典:辰集下·毛字部·頁597	high
 𣰷	xiān	毛	21	毛也	unihan;康熙字典:辰集下·毛字部·頁597	high
 𣰺	táo	毛	21	待考	unihan;待考	low
@@ -33259,9 +33259,9 @@
 𣵺	duò	水	11	瀢𣵺，沙石隨水之貌；又涾𣵺，水波相重之貌	unihan;康熙字典:巳集上·水字部·頁628	high
 𣵻	duò	水	11	【集韻】同𣵺	unihan;康熙字典:巳集上·水字部·頁628	high
 𣵼	gàn	水	11	待考	unihan;待考	low
-𣵽		水	11	漑灌也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣵽	wò	水	11	漑灌也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣵾		水	11	【集韻】與洼同	unihan;康熙字典:巳集上·水字部·頁628	high
-𣶃		水	11	水朝宗于海（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣶃	cháo	水	11	水朝宗于海（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣶆	qiòng	水	11	水急貌	unihan;康熙字典:巳集上·水字部·頁630	high
 𣶈	wǎng	水	11	與漭同；水大貌	unihan;康熙字典:巳集上·水字部·頁630	high
 𣶊	mò	水	11	淺水也；與洦同	unihan;康熙字典:巳集上·水字部·頁630	high
@@ -33304,7 +33304,7 @@
 𣸄	zǎn	水	12	待考	unihan;待考	low
 𣸆	zǐ	水	12	水名，在長沙；或作泚	unihan;康熙字典v3f:巳集上/頁636/第30;〔集韻〕	medium
 𣸇	biàn	水	12	小便也	unihan;康熙字典:巳集上·水字部·頁637	high
-𣸈		水	12	浸□也（说文解字:legacy）	unihan;说文解字:legacy	low
+𣸈	sǒu	水	12	浸□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𣸉	dá	水	12	水出貌；【正字通】同𣿔省	unihan;康熙字典:巳集上·水字部·頁637	high
 𣸊	yīn	水	11	水名	unihan;康熙字典v3f:巳集上/頁637/第13;〔字彙〕	medium
 𣸋	quǎn	水	12	淖耕也	unihan;康熙字典:巳集上·水字部·頁637	high
@@ -33339,14 +33339,14 @@
 𣹟	gàn	水	13	通作贛	unihan;康熙字典:巳集上·水字部·頁639	high
 𣹠	yuān	水	13	水名	unihan;康熙字典v3f:巳集上/頁639/第30;〔集韻〕	medium
 𣹡	chí	水	13	與坻同；又【博雅】𣹡，至也	unihan;康熙字典:巳集上·水字部·頁640	high
-𣹢		水	13	水澤多也（说文解字:legacy）	unihan;说文解字:legacy	low
-𣹤		水	13	漸溼也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣹢	hán	水	13	水澤多也（说文解字:legacy）	unihan;说文解字:legacy	low
+𣹤	rù	水	13	漸溼也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣹥	qiàn	水	13	與淒同；淒浰，疾貌	unihan;康熙字典:巳集上·水字部·頁640	high
 𣹧	zuó	水	13	【玉篇】水也；溼也	unihan;康熙字典:巳集上·水字部·頁640	high
 𣹩	xié	水	13	水流貌	unihan;康熙字典:巳集上·水字部·頁641	high
 𣹪	máo	水	13	水名，出諸與山	unihan;康熙字典v3f:巳集上/頁641/第06;〔集韻〕	medium
 𣹬	hú	水	13	【廣韻】【集韻】𠀤同瀫	unihan;康熙字典:巳集上·水字部·頁641	high
-𣹭		水	13	水行也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𣹭	liú	水	13	水行也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𣹮	pì	水	13	【廣韻】【集韻】𠀤同渒；又與濞通	unihan;康熙字典:巳集上·水字部·頁642	high
 𣹯	xùn	水	13	水名，在魯	unihan;康熙字典v3f:巳集上/頁642/第10;〔集韻〕	medium
 𣹱	xiá	水	13	待考	unihan;待考	low
@@ -33383,7 +33383,7 @@
 𣻠	xié	水	14	水名	unihan;康熙字典v3f:巳集上/頁646/第09;〔玉篇〕	high
 𣻡	làng	水	14	與𦵧同	unihan;康熙字典:巳集上·水字部·頁646	high
 𣻢	tōng	水	14	【玉篇】禿聾切【集韻】他東切，𠀤音通	unihan;康熙字典:巳集上·水字部·頁646	high
-𣻣		水	14	徒行厲水也（说文解字:legacy）	unihan;说文解字:legacy	low
+𣻣	shè	水	14	徒行厲水也（说文解字:legacy）	unihan;说文解字:legacy	low
 𣻥		水	14	水名	unihan;康熙字典v3f:巳集上/頁648/第12;〔廣韻〕	medium
 𣻩	zhé	水	14	土得水也；與𤁰同	unihan;康熙字典:巳集上·水字部·頁648	high
 𣻬	càn	水	14	淸貌	unihan;康熙字典:巳集上·水字部·頁648	high
@@ -33533,13 +33533,13 @@
 𤃩	líng	水	20	水曲也	unihan;康熙字典:巳集上·水字部·頁660	high
 𤃪	xī	水	20	通作戲	unihan;康熙字典:巳集上·水字部·頁661	high
 𤃫	hōng	水	20	與渹同	unihan;康熙字典:巳集上·水字部·頁661	high
-𤃬		水	20	濯衣垢也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𤃬	huàn	水	20	濯衣垢也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𤃭	jiǎo	水	20	釃酒也（说文解字:legacy）	unihan;说文解字:legacy	low
 𤃮	zhuó	水	20	水名，在臨湖	unihan;康熙字典v3f:巳集上/頁661/第10;〔集韻〕	medium
 𤃱		水	20	【廣韻】【集韻】𠀤與湄同	unihan;康熙字典:巳集上·水字部·頁661	high
 𤃲	zhí	水	20	𤃲𤃲，小雨也	unihan;康熙字典:巳集上·水字部·頁661	high
 𤃳		水	20	【說文】大波也	unihan;康熙字典:巳集上·水字部·頁661	high
-𤃴		水	20	礙流也（说文解字:legacy）	unihan;说文解字:legacy	low
+𤃴	huò	水	20	礙流也（说文解字:legacy）	unihan;说文解字:legacy	low
 𤃵	bó	水	20	瀑，或作𤃵；𤀰𤃵，水沸聲	unihan;康熙字典v3f:巳集上/頁661/第26;〔集韻〕	medium
 𤃶	tēng	水	20	swept away, as by a flood; soaked, saturated; to settle, as with alum; to strain; to drain off	unihan	low
 𤃷	ǎn	水	20	水大至也（说文解字:legacy）	unihan;说文解字:legacy	low
@@ -33586,8 +33586,8 @@
 𤅡		水	24	【博雅】𤅡𤅡，大也	unihan;康熙字典:巳集上·水字部·頁663	high
 𤅢		水	24	與瀹同	unihan;康熙字典:巳集上·水字部·頁664	high
 𤅣	mén	水	24	與亹同；山絕水也	unihan;康熙字典:巳集上·水字部·頁664	high
-𤅤		水	24	大水也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
-𤅩		水	25	【說文】水濡而乾也；通作灘；水濡而乾也	unihan;康熙字典:巳集上·水字部·頁664;說文解字注:卷11·水	high
+𤅤	mí	水	24	大水也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𤅩	tān	水	25	【說文】水濡而乾也；通作灘；水濡而乾也	unihan;康熙字典:巳集上·水字部·頁664;說文解字注:卷11·水	high
 𤅱	gǔ	水	26	水𤅱，蟲名	unihan;康熙字典v3f:巳集上/頁664/第15;〔集韻〕	medium
 𤅲	shuàn	水	26	洗馬也	unihan;康熙字典:巳集上·水字部·頁664	high
 𤅷		水	27	𤃩，或作𤅷	unihan;康熙字典v3f:巳集上/頁664/第24;〔集韻〕	medium
@@ -33755,7 +33755,7 @@
 𤏲	zhòu	火	16	to set on fire	unihan	low
 𤏶	āo	火	17	to stew	unihan	low
 𤏸	zhuó	火	17	火𤏸也	unihan;康熙字典:巳集中·火字部·頁684	high
-𤏻		火	17	大熟也（说文解字:legacy）	unihan;说文解字:legacy	low
+𤏻	xiè	火	17	大熟也（说文解字:legacy）	unihan;说文解字:legacy	low
 𤏽	xīng	火	17	【博雅】赤也	unihan;康熙字典:巳集中·火字部·頁685	high
 𤏿	miè	火	17	不明也	unihan;康熙字典:巳集中·火字部·頁685	high
 𤐀	hū	火	17	火煨也	unihan;康熙字典:巳集中·火字部·頁685	high
@@ -33772,7 +33772,7 @@
 𤐲	cuàn	火	18	灼𤐲也	unihan;康熙字典:巳集中·火字部·頁686	high
 𤐵		火	18	待考	unihan;待考	low
 𤐶		火	18	待考	unihan;待考	low
-𤐸		火	18	以火乾肉（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𤐸	bì	火	18	以火乾肉（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𤑃	xiàn	肉	18	【金石韻府】與𦡶同	unihan;康熙字典:備考 未集·肉字部·頁686	high
 𤑄	rè	火	18	待考	unihan;待考	low
 𤑓	yuè	火	19	【篇海】火氣也	unihan;康熙字典:巳集中·火字部·頁686	high
@@ -33791,7 +33791,7 @@
 𤒀		火	20	仰也	unihan;康熙字典:巳集中·火字部·頁687	high
 𤒇		火	20	待考	unihan;待考	low
 𤒈		火	20	待考	unihan;待考	low
-𤒓		火	20	熚□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𤒓	fú	火	20	熚□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𤒔	bó	火	20	待考	unihan;待考	low
 𤒕	cāo	火	20	待考	unihan;待考	low
 𤒝	yào	火	20	《太上老君𥓓》有𤂼、𤒝二字，皆音藥	unihan;康熙字典:補遺 巳集·火字部·頁687	high
@@ -33803,7 +33803,7 @@
 𤓉		火	23	然，古作𤓉	unihan;康熙字典v3f:巳集中/頁688/第05;〔集韻〕	medium
 𤓎		火	23	待考	unihan;待考	low
 𤓑	jì	火	23	待考	unihan;待考	low
-𤓒		火	23	爛也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𤓒	mí	火	23	爛也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𤓓		火	23	smoky or burning smell	unihan	low
 𤓔	xī	火	23	火赫也	unihan;康熙字典:補遺 巳集·火字部·頁688	high
 𤓕	zhì	火	23	待考	unihan;待考	low
@@ -33812,7 +33812,7 @@
 𤓝	yuè	火	25	夏時祭也；同禴𧆆	unihan;康熙字典:巳集中·火字部·頁688	high
 𤓤	xiǎn	火	26	待考	unihan;待考	low
 𤓦	zhuò	火	27	待考	unihan;待考	low
-𤓪		火	28	火所傷也；火所傷也	unihan;康熙字典:巳集中·火字部·頁688;說文解字注:卷10·火	high
+𤓪	jiāo	火	28	火所傷也；火所傷也	unihan;康熙字典:巳集中·火字部·頁688;說文解字注:卷10·火	high
 𤓫		火	29	燧，古作𤓫	unihan;康熙字典v3f:巳集中/頁688/第20;〔集韻〕	medium
 𤓯	zhǎng	爪	4	亦丮也（说文解字:legacy）	unihan;说文解字:legacy	low
 𤓵	zǔ	爪	7	待考	unihan;待考	low
@@ -33823,7 +33823,7 @@
 𤔅		爪	9	待考	unihan;待考	low
 𤔉	páo	爪	9	待考	unihan;待考	low
 𤔋	jù	爪	9	待考	unihan;待考	low
-𤔌		爪	10	古文隱字	unihan;康熙字典v3f:巳集中/頁689/第08;〔玉篇〕	high
+𤔌	yǐn	爪	10	古文隱字	unihan;康熙字典v3f:巳集中/頁689/第08;〔玉篇〕	high
 𤔔	luàn	爪	12	to govern	unihan	low
 𤔖	luǒ	爪	12	待考	unihan;待考	low
 𤔙	shuǎ	爪	12	待考	unihan;待考	low
@@ -33834,7 +33834,7 @@
 𤔣	bào	爪	14	姓也	unihan;康熙字典:巳集中·爪字部·頁689	high
 𤔨	lì	爪	15	以爪擇物也	unihan;康熙字典:巳集中·爪字部·頁689	high
 𤔫	xiòng	爪	15	待考	unihan;待考	low
-𤔱		爪	16	古器也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𤔱	tāo	爪	16	古器也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𤔶	dāng	爪	17	待考	unihan;待考	low
 𤕀	chèng	爪	19	【字彙補】夆也	unihan;康熙字典:補遺 巳集·爪字部·頁689	high
 𤕄	zhǎng	爪	20	待考	unihan;待考	low
@@ -33928,7 +33928,7 @@
 𤘇	zhān	牙	9	待考	unihan;待考	low
 𤘊	yí	牙	11	待考	unihan;待考	low
 𤘌	qī	牙	12	武牙也（说文解字:legacy）	unihan;说文解字:legacy	low
-𤘐		牙	13	齒蠧也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𤘐	qǔ	牙	13	齒蠧也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𤘔	hù	牛	5	臾也	unihan;康熙字典:補遺 巳集·牛字部·頁697	high
 𤘖	tīng	牛	6	【川篇】同廳	unihan;康熙字典:備考 巳集·牛字部·頁697	high
 𤘘	kǒu	牛	7	cattle, domestic animals	unihan	low
@@ -34033,7 +34033,7 @@
 𤛛	duǒ	牛	15	待考	unihan;待考	low
 𤛜	jiāng	牛	15	待考	unihan;待考	low
 𤛝	sù	牛	15	待考	unihan;待考	low
-𤛟		牛	15	《易》曰："□牛乘馬。"（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𤛟	bèi	牛	15	《易》曰："□牛乘馬。"（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𤛢	céng	牛	16	牛名	unihan;康熙字典v3f:巳集下/頁704/第10;〔玉篇〕	high
 𤛣	tà	牛	16	抵也	unihan;康熙字典:巳集下·牛字部·頁704	high
 𤛥	huáng	牛	16	牛名	unihan;康熙字典v3f:巳集下/頁704/第15;〔集韻〕	medium
@@ -34049,7 +34049,7 @@
 𤛹		牛	18	義同	unihan;康熙字典:巳集下·牛字部·頁704	high
 𤛻	zāng	牛	19	善也	unihan;康熙字典:巳集下·牛字部·頁704	high
 𤛾		牛	19	【玉篇】與㹛同	unihan;康熙字典:巳集下·牛字部·頁705	high
-𤛿		牛	19	耕也（说文解字:legacy）	unihan;说文解字:legacy	low
+𤛿	lí	牛	19	耕也（说文解字:legacy）	unihan;说文解字:legacy	low
 𤜁	ǎn	牛	19	待考	unihan;待考	low
 𤜂	wèi	牛	20	牛踶□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𤜄	huài	牛	20	獸似牛，四角人目	unihan;康熙字典v3f:巳集下/頁705/第08;〔玉篇〕	high
@@ -34278,7 +34278,7 @@
 𤣌	xiào	犬	19	待考	unihan;待考	low
 𤣎	yīng	犬	20	【正字通】伊卿切，音嬰；【山海經】臯塗之山，有獸焉，其狀如鹿而白尾，馬足人手而四角，名曰𤣎如	unihan;康熙字典:巳集下·犬字部·頁721	high
 𤣑	xié	犬	21	義同	unihan;康熙字典:巳集下·犬字部·頁721	high
-𤣔		犬	21	秋田也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𤣔	xiǎn	犬	21	秋田也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𤣘	líng	犬	22	【通俗文】猪糞曰𤣘	unihan;康熙字典:補遺 巳集·犬字部·頁721	high
 𤣙	yōu	犬	22	【字義總略】與俳優之優同	unihan;康熙字典:補遺 巳集·犬字部·頁721	high
 𤣜		犬	23	古文㺜字	unihan;康熙字典v3f:巳集下/頁722/第05;〔字彙補〕	medium
@@ -34652,7 +34652,7 @@
 𤲕	lǔn	田	13	壟土	unihan;康熙字典v3f:午集上/頁764/第12;〔集韻〕	medium
 𤲖	tiǎn	田	13	餉田貌	unihan;康熙字典:午集上·田字部·頁764	high
 𤲗	rǎn	田	13	高也	unihan;康熙字典:午集上·田字部·頁764	high
-𤲙		田	13	□屬，蒲器也，所以盛穜（说文解字:legacy）	unihan;说文解字:legacy	low
+𤲙	běn	田	13	□屬，蒲器也，所以盛穜（说文解字:legacy）	unihan;说文解字:legacy	low
 𤲚	dōng	田	13	地名	unihan;康熙字典v3f:午集上/頁765/第06;〔集韻〕	medium
 𤲞		田	13	待考	unihan;待考	low
 𤲟		田	13	待考	unihan;待考	low
@@ -34806,7 +34806,7 @@
 𤷿	tū	疒	14	待考	unihan;待考	low
 𤸀	xǔ	疒	14	待考	unihan;待考	low
 𤸁	huì	疒	14	【玉篇】困極也；【揚子·方言】𤸁，極也	unihan;康熙字典:午集中·疒字部·頁776	high
-𤸃		疒	14	臞也（说文解字:legacy）	unihan;说文解字:legacy	low
+𤸃	shòu	疒	14	臞也（说文解字:legacy）	unihan;说文解字:legacy	low
 𤸅	mín	疒	14	suffer	unihan	low
 𤸆	wěi	疒	14	【玉篇】病也	unihan;康熙字典:午集中·疒字部·頁776	high
 𤸈	yóu	疒	14	息惡肉	unihan;康熙字典v3f:午集中/頁776/第40;〔字彙〕	medium
@@ -34912,7 +34912,7 @@
 𤻤	lì	疒	19	待考	unihan;待考	low
 𤻦	zhāi	疒	19	待考	unihan;待考	low
 𤻱	lù	疒	20	【博雅】𤻱，痞也	unihan;康熙字典:午集中·疒字部·頁782	high
-𤻲		疒	20	治也（说文解字:legacy）	unihan;说文解字:legacy	low
+𤻲	liáo	疒	20	治也（说文解字:legacy）	unihan;说文解字:legacy	low
 𤻴		疒	20	【韻會】同疼	unihan;康熙字典:午集中·疒字部·頁782	high
 𤻶	biàn	疒	20	骨風疾也；義同	unihan;康熙字典:午集中·疒字部·頁782	high
 𤻷	pán	疒	20	待考	unihan;待考	low
@@ -34937,7 +34937,7 @@
 𤼠		疒	26	【廣韻】同瘰	unihan;康熙字典:午集中·疒字部·頁783	high
 𤼢	huǎn	疒	27	痛也	unihan;康熙字典:午集中·疒字部·頁783	high
 𤼣		疒	28	【集韻】同𤼙	unihan;康熙字典:午集中·疒字部·頁783	high
-𤼤		疒	29	滿也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𤼤	pì	疒	29	滿也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𤼮	guī	癶	11	待考	unihan;待考	low
 𤼳	jú	癶	13	待考	unihan;待考	low
 𤼶	dēng	癶	14	待考	unihan;待考	low
@@ -34972,7 +34972,7 @@
 𤾊	chóu	白	14	𠀤與疇同；【說文】詞也	unihan;康熙字典:午集中·白字部·頁788	high
 𤾑	huáng	白	14	待考	unihan;待考	low
 𤾒	dōu	白	14	待考	unihan;待考	low
-𤾕		白	15	廢，一偏下也（说文解字:legacy）	unihan;说文解字:legacy	low
+𤾕	tì	白	15	廢，一偏下也（说文解字:legacy）	unihan;说文解字:legacy	low
 𤾗		白	15	待考	unihan;待考	low
 𤾚		白	15	待考	unihan;待考	low
 𤾛	miào	白	16	白色	unihan;康熙字典v3f:午集中/頁789/第08;〔集韻〕	medium
@@ -35400,7 +35400,7 @@
 𥌛	lí	目	20	(Cant.) to gaze greedily at	unihan	low
 𥌞	shuò	目	20	美目貌	unihan;康熙字典:午集中·目字部·頁820	high
 𥌟	yí	目	20	視也	unihan;康熙字典:午集中·目字部·頁820	high
-𥌡		目	20	兒初生瞥者（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𥌡	biǎn	目	20	兒初生瞥者（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𥌤	lì	目	20	待考	unihan;待考	low
 𥌨	xiē	目	20	待考	unihan;待考	low
 𥌩	tè	目	20	𥌩䁿，欲臥貌	unihan;康熙字典:補遺 午集·目字部·頁820	high
@@ -35508,7 +35508,7 @@
 𥏮	àn	矢	14	待考	unihan;待考	low
 𥏯	zhé	矢	14	得水也	unihan;康熙字典:補遺 午集·矢字部·頁825	high
 𥏰	zhì	矢	14	姓也	unihan;康熙字典:補遺 午集·矢字部·頁825	high
-𥏳		矢	15	《詩》曰："不□不來。"（说文解字:legacy）	unihan;说文解字:legacy	low
+𥏳	sì	矢	15	《詩》曰："不□不來。"（说文解字:legacy）	unihan;说文解字:legacy	low
 𥏷	zhì	矢	15	【五音篇海】同雉	unihan;康熙字典:備考 午集·矢字部·頁825	high
 𥏹	jiǎo	矢	15	待考	unihan;待考	low
 𥏻		矢	16	【說文】同𥏫	unihan;康熙字典:午集中·矢字部·頁825	high
@@ -35795,7 +35795,7 @@
 𥛲		示	16	【正字通】醮本字	unihan;康熙字典:午集下·示字部·頁846	high
 𥛳		示	16	【說文】耗鬼也	unihan;康熙字典:午集下·示字部·頁847	high
 𥛶		示	16	待考	unihan;待考	low
-𥛽		示	16	祝□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𥛽	liù	示	16	祝□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𥜃	yì	示	17	又祭名	unihan;康熙字典v3f:午集下/頁847/第03;〔正韻〕	medium
 𥜄	guān	示	17	縣名	unihan;康熙字典v3f:午集下/頁847/第13;〔字彙補〕	medium
 𥜆		示	17	待考	unihan;待考	low
@@ -35841,7 +35841,7 @@
 𥝦	niǔ	禾	9	待考	unihan;待考	low
 𥝧	bà	禾	9	與䆉同	unihan;康熙字典:午集下·禾字部·頁850	high
 𥝨	yú	禾	9	草也	unihan;康熙字典:午集下·禾字部·頁850	high
-𥝩		禾	9	禾成秀也，人所以收（说文解字:legacy）	unihan;说文解字:legacy	low
+𥝩	suì	禾	9	禾成秀也，人所以收（说文解字:legacy）	unihan;说文解字:legacy	low
 𥝮	zhī	禾	9	穗，生也；禾再生也	unihan;康熙字典:午集下·禾字部·頁851	high
 𥝲		禾	9	待考	unihan;待考	low
 𥝸	hé	禾	9	待考	unihan;待考	low
@@ -35861,7 +35861,7 @@
 𥞚	rú	禾	11	臭草也	unihan;康熙字典:午集下·禾字部·頁852	high
 𥞛	duò	禾	11	a stack, pile	unihan	low
 𥞜	jiàng	禾	11	禾垂也	unihan;康熙字典:午集下·禾字部·頁852	high
-𥞥		禾	11	黍穰也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𥞥	liè	禾	11	黍穰也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𥞦	jiá	禾	11	【博雅】𥞵，穧也；義同	unihan;康熙字典:午集下·禾字部·頁854	medium
 𥞧	héng	禾	11	待考	unihan;待考	low
 𥞩	bēng	禾	11	棺頭也；義同	unihan;康熙字典:午集下·禾字部·頁853	high
@@ -35987,7 +35987,7 @@
 𥣮	zhì	禾	20	或作𥠈	unihan;康熙字典v3f:午集下/頁861/第33;〔韻會〕	medium
 𥣯	yōu	禾	20	【小爾雅】十筥也；把謂之秉，秉四曰筥，筥十曰𥣯	unihan;康熙字典:午集下·禾字部·頁861	high
 𥣰	biǎn	禾	20	【集韻】與稨同	unihan;康熙字典:午集下·禾字部·頁861	high
-𥣱		禾	20	穀可收曰穡（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𥣱	sè	禾	20	穀可收曰穡（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𥣸	mù	禾	20	待考	unihan;待考	low
 𥣺	ràn	禾	20	待考	unihan;待考	low
 𥤂	niǎo	禾	21	衡不舉也	unihan;康熙字典:午集下·禾字部·頁861	high
@@ -36116,7 +36116,7 @@
 𥩁		穴	21	窮也	unihan;康熙字典:午集下·穴字部·頁870	high
 𥩌	tóng	穴	24	【篇海】大紅切，音同，風聲也	unihan;康熙字典:午集下·穴字部·頁870	high
 𥩒	tán	穴	25	寐不解衣也	unihan;康熙字典:午集下·穴字部·頁870	high
-𥩓		穴	26	盜自中出曰竊（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𥩓	qiè	穴	26	盜自中出曰竊（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𥩔	líng	穴	29	穴也	unihan;康熙字典:午集下·穴字部·頁870	high
 𥩖	yì	立	7	【龍龕】同亦	unihan;康熙字典:備考 午集·立字部·頁870	high
 𥩗	ruǎn	立	8	倚也	unihan;康熙字典:午集下·立字部·頁870	high
@@ -36251,7 +36251,7 @@
 𥮖	zhí	竹	14	笙也	unihan;康熙字典:未集上·竹字部·頁887	high
 𥮗	jú	竹	14	竹根	unihan;康熙字典v3f:未集上/頁888/第01;〔篇海〕	medium
 𥮘	niàn	竹	14	【增韻】挽舟索也，一名百丈；義同	unihan;康熙字典:未集上·竹字部·頁888	high
-𥮚		竹	14	竹器也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𥮚	sān	竹	14	竹器也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𥮜	mí	竹	14	thin and flat slips of bamboo used for weaving purpose	unihan	low
 𥮝	gǔ	竹	14	【篇海】刷也；【博雅】𥮝謂之刷	unihan;康熙字典:未集上·竹字部·頁889	high
 𥮣	zhuā	竹	14	馬策名	unihan;康熙字典v3f:未集上/頁889/第18;〔字彙補〕	medium
@@ -36470,7 +36470,7 @@
 𥵬	chōu	竹	20	竹相合也	unihan;康熙字典:未集上·竹字部·頁903	high
 𥵯	sà	竹	20	破竹偏也	unihan;康熙字典:未集上·竹字部·頁903	high
 𥵶	tiǎn	竹	20	【集韻】同腆	unihan;康熙字典:未集上·竹字部·頁903	high
-𥵸		竹	20	筡也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𥵸	mí	竹	20	筡也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𥶅	liú	竹	21	竹名	unihan;康熙字典v3f:未集上/頁903/第21;〔篇海〕	medium
 𥶆	lǘ	竹	21	𥶆䈝，竹名	unihan;康熙字典v3f:未集上/頁903/第23;〔廣韻〕	medium
 𥶇	lǔ	竹	21	竹名	unihan;康熙字典v3f:未集上/頁903/第25;〔集韻〕	medium
@@ -36528,7 +36528,7 @@
 𥷼	cù	竹	25	笪也；義同	unihan;康熙字典:未集上·竹字部·頁906	high
 𥸀		竹	25	竹篾也；與𥵨同	unihan;康熙字典:未集上·竹字部·頁906	high
 𥸃	huǐ	竹	25	待考	unihan;待考	low
-𥸅		竹	25	竹豆也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𥸅	biān	竹	25	竹豆也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𥸈	dàng	竹	26	竹名	unihan;康熙字典v3f:未集上/頁906/第14;〔集韻〕	medium
 𥸉	lóng	竹	26	筐也	unihan;康熙字典:未集上·竹字部·頁906	high
 𥸊	yì	竹	26	竹名也	unihan;康熙字典:未集上·竹字部·頁906	high
@@ -36602,7 +36602,7 @@
 𥻂		米	15	與糷同；飯相著也	unihan;康熙字典:未集上·米字部·頁910	high
 𥻄	kāi	米	15	米之別名	unihan;康熙字典v3f:未集上/頁910/第34;〔集韻〕	medium
 𥻅		米	15	以火焙肉也	unihan;康熙字典:未集上·米字部·頁910	high
-𥻆		米	15	粟本字	unihan;康熙字典v3f:未集上/頁911/第01;〔集韻〕	medium
+𥻆	sù	米	15	粟本字	unihan;康熙字典v3f:未集上/頁911/第01;〔集韻〕	medium
 𥻇	xiàn	米	15	【博雅】塗也；義同	unihan;康熙字典:未集上·米字部·頁911	high
 𥻉	hé	米	15	白米	unihan;康熙字典v3f:未集上/頁911/第05;〔集韻〕	medium
 𥻋	lín	米	15	碎米也	unihan;康熙字典:未集上·米字部·頁911	high
@@ -36631,7 +36631,7 @@
 𥼂	cuī	米	17	精米也	unihan;康熙字典:未集上·米字部·頁912	high
 𥼃	zé	米	17	白米也	unihan;康熙字典:未集上·米字部·頁912	high
 𥼅	lí	米	17	【註】巨𥼅，弩名也	unihan;康熙字典:未集上·米字部·頁912	high
-𥼓		米	17	乾也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𥼓	bèi	米	17	乾也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𥼘	qí	米	18	小食也	unihan;康熙字典:未集上·米字部·頁912	high
 𥼚	zhuō	米	18	早取穀也（说文解字:legacy）	unihan;说文解字:legacy	low
 𥼛	cuì	米	18	穀再舂	unihan;康熙字典v3f:未集上/頁913/第02;〔集韻〕	medium
@@ -36829,7 +36829,7 @@
 𦄰	guó	糸	17	待考	unihan;待考	low
 𦄼	xū	糸	18	【說文】絆前兩足也；義𠀤同	unihan;康熙字典:未集中·糸字部·頁938	high
 𦄽	qú	糸	18	【玉篇】綵名也；履緣也	unihan;康熙字典:未集中·糸字部·頁938	high
-𦄿		糸	18	索也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦄿	mò	糸	18	索也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦅀	xún	糸	18	【玉篇】續也	unihan;康熙字典:未集中·糸字部·頁938	high
 𦅃	jiāo	糸	18	【玉篇】生枲未漚也；【類篇】𣟼，麻苦雨生壞也	unihan;康熙字典:未集中·糸字部·頁938	high
 𦅄	zhé	糸	18	衣破	unihan;康熙字典v3f:未集中/頁938/第38;〔類篇〕	high
@@ -36845,16 +36845,16 @@
 𦅚		糸	18	待考	unihan;待考	low
 𦅛		糸	18	待考	unihan;待考	low
 𦅜		糸	18	待考	unihan;待考	low
-𦅨		糸	18	絆前兩足也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦅨	xǔ	糸	18	絆前兩足也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦅵	suì	糸	19	【玉篇】練布也	unihan;康熙字典:未集中·糸字部·頁940	high
 𦅶	là	糸	19	【玉篇】繒也	unihan;康熙字典:未集中·糸字部·頁940	high
 𦅷	zhǔ	糸	19	【任昉·竟陵文宣王行狀】華袞與縕𦅷同歸	unihan;康熙字典:未集中·糸字部·頁940	high
 𦅸	zhòu	糸	19	卦兆辭也	unihan;康熙字典:未集中·糸字部·頁940	high
 𦅺	lì	糸	19	綬也	unihan;康熙字典:未集中·糸字部·頁940	high
-𦅻		糸	19	繛也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦅻	huǎn	糸	19	繛也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦅼	dān	糸	19	【類篇】緩也	unihan;康熙字典:未集中·糸字部·頁940	high
 𦅽	jú	糸	19	素屬（说文解字:legacy）	unihan;说文解字:legacy	low
-𦅾		糸	19	生絲縷也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦅾	zhuó	糸	19	生絲縷也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦅿	yùn	糸	19	染閒色	unihan;康熙字典v3f:未集中/頁940/第27;〔類篇〕	high
 𦆀	chǎn	糸	19	【說文】偏緩也；義𠀤同	unihan;康熙字典:未集中·糸字部·頁941	high
 𦆁	luó	糸	19	待考	unihan;待考	low
@@ -36965,7 +36965,7 @@
 𦊊	tiān	网	9	待考	unihan;待考	low
 𦊋	mǒu	网	9	𣏷，同𦋡	unihan;康熙字典:備考 辰集·木字部·頁947	high
 𦊌	juǎn	网	9	掛也	unihan;康熙字典:補遺 未集·网字部·頁947	high
-𦊍		网	9	罟也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦊍	hù	网	9	罟也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦊎	mǒu	网	10	張網	unihan;康熙字典v3f:未集中/頁947/第11;〔篇海〕	medium
 𦊐	jù	网	10	【玉篇】罟也	unihan;康熙字典:未集中·网字部·頁947	high
 𦊑	liǔ	网	10	【玉篇】同罶	unihan;康熙字典:未集中·网字部·頁947	high
@@ -37026,14 +37026,14 @@
 𦌪	tǎn	网	19	魚罔	unihan;康熙字典v3f:未集中/頁950/第07;〔集韻〕	medium
 𦌫		网	19	同𦊔	unihan;康熙字典:未集中·网字部·頁950	high
 𦌬	wǔ	网	19	牖中网也（说文解字:legacy）	unihan;说文解字:legacy	low
-𦌭		网	19	馬絡頭也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦌭	jī	网	19	馬絡頭也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦌰	jī	网	19	待考	unihan;待考	low
 𦌵		网	20	【爾雅·釋器註】九罭，今之百囊罟，亦謂之𦌵也	unihan;康熙字典:未集中·网字部·頁950	high
 𦌷	dú	网	20	魚罔	unihan;康熙字典v3f:未集中/頁950/第22;〔玉篇〕	high
 𦌸	kūn	网	20	罔也	unihan;康熙字典:未集中·网字部·頁950	high
 𦌺	jūn	网	20	宗也；天羣也	unihan;康熙字典:補遺 未集·网字部·頁950	high
 𦌻		网	21	同𦌔	unihan;康熙字典:未集中·网字部·頁950	high
-𦌾		网	24	网也（说文解字:legacy）	unihan;说文解字:legacy	low
+𦌾	juàn	网	24	网也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦌿	shī	网	24	以筐𣿍酒也；義同	unihan;康熙字典:未集中·网字部·頁950	high
 𦍀	nàn	网	24	待考	unihan;待考	low
 𦍁	pò	网	24	罔也	unihan;康熙字典:未集中·网字部·頁950	high
@@ -37084,7 +37084,7 @@
 𦎦	wù	羊	15	【說文】六月生羔也；義同；六月生羔也	unihan;康熙字典:未集中·羊字部·頁953;說文解字注:卷04·羊	high
 𦎧	chún	羊	16	【說文】孰也；从亯从芉，讀若純	unihan;康熙字典:未集中·羊字部·頁953	high
 𦎨	máng	羊	15	待考	unihan;待考	low
-𦎫		羊	15	孰也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦎫	chún	羊	15	孰也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦎭	fú	羊	15	待考	unihan;待考	low
 𦎮	jiā	羊	15	待考	unihan;待考	low
 𦎯	gòu	羊	16	【玉篇】取羊乳汁也	unihan;康熙字典:未集中·羊字部·頁953	high
@@ -37112,7 +37112,7 @@
 𦏤	zhī	羊	21	待考	unihan;待考	low
 𦏥	yān	羊	21	𡨾字原作大下垔	unihan;康熙字典v3f:備考 未集/頁954/第34;〔搜眞玉鏡〕	medium
 𦏦	gāo	羊	21	待考	unihan;待考	low
-𦏧		羊	21	食飪也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦏧	shú	羊	21	食飪也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦏨	huài	羊	22	𦏢𦏨，垢膩貌	unihan;康熙字典:未集中·羊字部·頁954	high
 𦏮	quán	羊	26	待考	unihan;待考	low
 𦏰		羊	30	麢，亦作𦏰	unihan;康熙字典v3f:未集中/頁954/第41;〔集韻〕	medium
@@ -37151,7 +37151,7 @@
 𦐣	shū	羽	12	飛貌	unihan;康熙字典:未集中·羽字部·頁956	high
 𦐤	hài	羽	12	飛貌	unihan;康熙字典:未集中·羽字部·頁956	high
 𦐦	pò	羽	12	與䎊同	unihan;康熙字典:未集中·羽字部·頁956	high
-𦐧		羽	12	羽之□風。亦古諸侯也（说文解字:legacy）	unihan;说文解字:legacy	low
+𦐧	yì	羽	12	羽之□風。亦古諸侯也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦐨	cǐ	羽	12	飛貌	unihan;康熙字典:未集中·羽字部·頁956	high
 𦐰	chài	羽	12	飛速貌	unihan;康熙字典:未集中·羽字部·頁957	high
 𦐳	hōng	羽	12	弄羽聲也；與䎕同	unihan;康熙字典:未集中·羽字部·頁957	high
@@ -37232,7 +37232,7 @@
 𦓔	ér	而	12	【六書統】𦓔，連繫也，从二而	unihan;康熙字典:未集中·而字部·頁962	high
 𦓕	nǘ	而	12	待考	unihan;待考	low
 𦓖	nǜ	而	13	【李善註】蒼頡篇，𦓖，憂貌，奴谷切	unihan;康熙字典:未集中·而字部·頁962	high
-𦓚		而	15	小巵也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦓚	zhuǎn	而	15	小巵也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦓝	zhuǎn	而	16	【說文】小巵也；◎按說文在巵部，今从正字通倂入	unihan;康熙字典:未集中·而字部·頁962	high
 𦓢	nuò	而	22	待考	unihan;待考	low
 𦓤	liè	耒	6	𦓤禾麥知多少也；【字彙補】與耒字不同	unihan;康熙字典:未集中·耒字部·頁962	high
@@ -37263,7 +37263,7 @@
 𦔌	qí	耒	16	麥下種也；【博雅】𦔌，𦔉也	unihan;康熙字典:未集中·耒字部·頁964	high
 𦔍	fù	耒	16	田器	unihan;康熙字典v3f:未集中/頁964/第10;〔集韻〕	medium
 𦔎	cè	耒	16	【集韻】同畟	unihan;康熙字典:未集中·耒字部·頁964	high
-𦔐		耒	16	除苗閒穢也（说文解字:legacy）	unihan;说文解字:legacy	low
+𦔐	yún	耒	16	除苗閒穢也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦔒		耒	16	待考	unihan;待考	low
 𦔓	lí	耒	17	種也	unihan;康熙字典:未集中·耒字部·頁964	high
 𦔔	mán	耒	17	【廣韻】【集韻】𠀤莫半切，音縵，不蒔田也；種遍貌	unihan;康熙字典:未集中·耒字部·頁964	high
@@ -37395,7 +37395,7 @@
 𦙝	xī	肉	8	待考	unihan;待考	low
 𦙧	chǎo	肉	8	少也	unihan;康熙字典:補遺 未集·肉字部·頁977	high
 𦙨	yì	肉	8	恨視也	unihan;康熙字典:補遺 未集·肉字部·頁977	high
-𦙪		肉	9	髆也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦙪	jiān	肉	9	髆也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦙫	zhēng	肉	9	或作鯖𦡅𤏾𩜎	unihan;康熙字典v3f:未集下/頁977/第11;〔集韻〕	medium
 𦙮	jú	肉	9	姓也	unihan;康熙字典:未集下·肉字部·頁977	high
 𦙯	dài	肉	9	𦙯𦞫，體顫動貌；貸𦞫，體顫動貌	unihan;康熙字典:未集下·肉字部·頁977	high
@@ -37415,7 +37415,7 @@
 𦚐	tuó	肉	9	待考	unihan;待考	low
 𦚓	píng	肉	9	fat	unihan	low
 𦚖		肉	9	(Cant.) to wink	unihan	low
-𦚙		肉	9	食所遺也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦚙	zǐ	肉	9	食所遺也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦚝	pēng	肉	10	腹脹貌	unihan;康熙字典:未集下·肉字部·頁980	high
 𦚞	kuāng	肉	10	腹中寬也；腔也	unihan;康熙字典:未集下·肉字部·頁980	high
 𦚟	yí	肉	10	豕息肉也；又謂之豬𦚟	unihan;康熙字典:未集下·肉字部·頁981	high
@@ -37478,7 +37478,7 @@
 𦜗		肉	12	【篇海類編】同𦜋	unihan;康熙字典:未集下·肉字部·頁987	high
 𦜛	jū	肉	12	待考	unihan;待考	low
 𦜜	shèn	肉	12	【山海經】陽山有獸，如牛而赤毛，其頸𦜜，其狀如句瞿；句瞿，斗也	unihan;康熙字典:未集下·肉字部·頁987	high
-𦜟		肉	12	豕肉醬也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦜟	bù	肉	12	豕肉醬也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦜭	mǎng	肉	12	待考	unihan;待考	low
 𦜯	tǔn	肉	12	𦜯肉也	unihan;康熙字典:補遺 巳集·火字部·頁987	high
 𦜰	zhuó	肉	12	待考	unihan;待考	low
@@ -37511,7 +37511,7 @@
 𦝨	jiē	肉	13	臞也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦝪	yān	肉	13	嗌也；謂咽喉也	unihan;康熙字典:未集下·肉字部·頁989	high
 𦝬	tú	肉	13	【集韻】與腯同	unihan;康熙字典:未集下·肉字部·頁989	high
-𦝭		肉	13	血祭肉也（说文解字:legacy）	unihan;说文解字:legacy	low
+𦝭	lǜ	肉	13	血祭肉也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦝮	wěn	肉	13	【玉篇】口邊也；與吻同	unihan;康熙字典:未集下·肉字部·頁989	high
 𦝰	cōng	肉	13	病也	unihan;康熙字典:未集下·肉字部·頁990	high
 𦝲		肉	13	待考	unihan;待考	low
@@ -37552,7 +37552,7 @@
 𦞴		肉	14	待考	unihan;待考	low
 𦞽	xī	肉	14	待考	unihan;待考	low
 𦞿		肉	14	待考	unihan;待考	low
-𦟀		肉	14	或曰：嘼名（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦟀	luó	肉	14	或曰：嘼名（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦟁		肉	14	翌也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦟂	mí	肉	14	待考	unihan;待考	low
 𦟃	zāng	肉	14	待考	unihan;待考	low
@@ -37663,7 +37663,7 @@
 𦣛	luó	肉	27	驢腸胃也	unihan;康熙字典:未集下·肉字部·頁999	high
 𦣜	yuè	肉	28	少肉也	unihan;康熙字典:未集下·肉字部·頁999	high
 𦣝		臣	7	chin	unihan	low
-𦣞		臣	7	chin	unihan	low
+𦣞	yí	臣	7	chin	unihan	low
 𦣢	shuì	臣	10	待考	unihan;待考	low
 𦣥	mì	臣	11	待考	unihan;待考	low
 𦣦	wáng	臣	12	待考	unihan;待考	low
@@ -37689,7 +37689,7 @@
 𦤘	yōng	自	15	用也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦤙	wà	自	15	□□，不安也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦤚	bó	自	15	待考	unihan;待考	low
-𦤝		自	15	宮不見也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦤝	mián	自	15	宮不見也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦤟	xìn	自	16	待考	unihan;待考	low
 𦤢	pì	自	17	好貌	unihan;康熙字典:未集下·自字部·頁1001	high
 𦤣	bó	自	17	待考	unihan;待考	low
@@ -37859,7 +37859,7 @@
 𦩶		舟	16	【類篇】所以安重船	unihan;康熙字典:未集下·舟字部·頁1012	high
 𦩷	gōu	舟	16	【集韻】同䑦	unihan;康熙字典:未集下·舟字部·頁1012	high
 𦩸	ruò	舟	16	【篇海】如灼切，音弱	unihan;康熙字典:未集下·舟字部·頁1012	high
-𦩻		舟	16	旦也（说文解字:legacy）	unihan;说文解字:legacy	low
+𦩻	zhāo	舟	16	旦也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦩼	gòng	舟	16	船名；今有八𦩼船	unihan;康熙字典v3f:未集下/頁1012/第12;〔字彙補〕	medium
 𦩿	shà	舟	15	待考	unihan;待考	low
 𦪀	táng	舟	16	待考	unihan;待考	low
@@ -37988,7 +37988,7 @@
 𦮾	nì	艸	11	又【類篇】草密貌	unihan;康熙字典:申集上·艸字部·頁1033	high
 𦯀	bèn	艸	11	【類篇】以草爲界也	unihan;康熙字典:申集上·艸字部·頁1033	high
 𦯅	xù	艸	11	草名	unihan;康熙字典v3f:申集上/頁1033/第15;〔玉篇〕	high
-𦯆		艸	11	鳧葵也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦯆	mǎo	艸	11	鳧葵也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦯈	qǐn	艸	11	覆也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦯉	bó	艸	11	藍之別名	unihan;康熙字典v3f:申集上/頁1034/第08;〔正韻〕	medium
 𦯊		艸	11	【類篇】同芵	unihan;康熙字典:申集上·艸字部·頁1035	high
@@ -38091,7 +38091,7 @@
 𦳖		艸	13	【集韻】同藀	unihan;康熙字典:申集上·艸字部·頁1044	high
 𦳗	shěng	艸	13	草名	unihan;康熙字典v3f:申集上/頁1044/第17;〔集韻〕	medium
 𦳘	chá	艸	13	水中浮草；或作苴	unihan;康熙字典v3f:申集上/頁1044/第24;〔集韻〕	medium
-𦳙		艸	13	艸大也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦳙	zhì	艸	13	艸大也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦳚	chí	艸	13	艸也（说文解字:legacy）	unihan;说文解字:legacy	low
 𦳛	guǐ	艸	13	香草	unihan;康熙字典v3f:申集上/頁1045/第07;〔類篇〕	high
 𦳜	mín	艸	13	【集韻】同苠	unihan;康熙字典:申集上·艸字部·頁1045	high
@@ -38158,7 +38158,7 @@
 𦵵	yóu	艸	14	【說文】草也；與莤同，草名；艸也	unihan;康熙字典:申集上·艸字部·頁1049;說文解字注:卷01·艸	high
 𦵷	gòu	艸	14	積草	unihan;康熙字典v3f:申集上/頁1049/第13;〔類篇〕	high
 𦵸	gěng	艸	14	【玉篇】芋莖也；【博雅】芋莖謂之𦵸	unihan;康熙字典:申集上·艸字部·頁1049	high
-𦵹		艸	14	【集韻】與菼同；雚之初生	unihan;康熙字典:申集上·艸字部·頁1049;說文解字注:卷01·艸	high
+𦵹	tǎn	艸	14	【集韻】與菼同；雚之初生	unihan;康熙字典:申集上·艸字部·頁1049;說文解字注:卷01·艸	high
 𦵼	jùn	艸	14	芝屬	unihan;康熙字典v3f:申集上/頁1049/第30;〔集韻〕	medium
 𦵽	huǎng	艸	14	義同	unihan;康熙字典:申集上·艸字部·頁1049	high
 𦵾	jí	艸	14	草名	unihan;康熙字典v3f:申集上/頁1049/第32;〔類篇〕	high
@@ -38294,7 +38294,7 @@
 𦺰	tāo	艸	16	【集韻】同蓧	unihan;康熙字典:申集上·艸字部·頁1058	high
 𦺱	zī	艸	16	𦺱菜，生水中	unihan;康熙字典v3f:申集上/頁1058/第22;〔玉篇〕	high
 𦺲	shuàn	艸	16	草名；此草生處無魚	unihan;康熙字典v3f:申集上/頁1058/第24;〔集韻〕	medium
-𦺳		艸	16	薏苢（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦺳	yì	艸	16	薏苢（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦺴	jí	艸	16	【博雅】𦺴菩也	unihan;康熙字典:申集上·艸字部·頁1058	high
 𦺵	chù	艸	16	【集韻】同菆	unihan;康熙字典:申集上·艸字部·頁1058	high
 𦺶	jì	艸	16	艸之小者（说文解字:legacy）	unihan;说文解字:legacy	low
@@ -38367,7 +38367,7 @@
 𦽜	dàn	艸	17	【集韻】與萏同	unihan;康熙字典:申集上·艸字部·頁1062	high
 𦽞	wàn	艸	17	【集韻】與薍同	unihan;康熙字典:申集上·艸字部·頁1062	high
 𦽟	biǎn	艸	17	【集韻】與萹同	unihan;康熙字典:申集上·艸字部·頁1062	high
-𦽡		艸	17	年九十曰□（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𦽡	mào	艸	17	年九十曰□（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𦽤	jiá	艸	17	【玉篇】同䕛	unihan;康熙字典:申集上·艸字部·頁1062	high
 𦽫	dǎn	艸	17	與㔶同	unihan;康熙字典:申集上·艸字部·頁1062	high
 𦽬	jiū	艸	17	草相繞生也	unihan;康熙字典:申集上·艸字部·頁1062	high
@@ -38467,7 +38467,7 @@
 𧁒		艸	19	待考	unihan;待考	low
 𧁾	lóu	艸	20	【玉篇】𦸈𧁾，土瓜也	unihan;康熙字典:申集上·艸字部·頁1066	high
 𧁿	dú	艸	20	𧁿活，藥名；本作獨	unihan;康熙字典v3f:申集上/頁1066/第44;〔集韻〕	medium
-𧂀		艸	20	茈艸也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧂀	mò	艸	20	茈艸也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧂁	zhàn	艸	20	草名	unihan;康熙字典v3f:申集上/頁1067/第04;〔玉篇〕	high
 𧂂	jiàn	艸	20	草名	unihan;康熙字典v3f:申集上/頁1067/第05;〔類篇〕	high
 𧂃	hàn	艸	20	同莟；開華也	unihan;康熙字典:申集上·艸字部·頁1067	high
@@ -38513,7 +38513,7 @@
 𧃞	jì	艸	21	【正字通】俗字	unihan;康熙字典:申集上·艸字部·頁1070	high
 𧃟	yì	艸	21	藕翹也	unihan;康熙字典:申集上·艸字部·頁1070	high
 𧃠	yú	艸	21	【唐韻】同萮	unihan;康熙字典:申集上·艸字部·頁1070	high
-𧃣		艸	21	艸也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧃣	kūn	艸	21	艸也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧃨	nóu	艸	21	草名	unihan;康熙字典:申集上·艸字部·頁1070	high
 𧃩	nǐ	艸	21	草盛貌	unihan;康熙字典:申集上·艸字部·頁1070	high
 𧃪	ruò	艸	21	【字彙補】如劣切，音爇；一云同蔄	unihan;康熙字典:申集上·艸字部·頁1070	high
@@ -38568,9 +38568,9 @@
 𧅲	yòu	艸	25	艸也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧅵		艸	28	待考	unihan;待考	low
 𧅺	nàng	艸	26	𧅺𧅺，草貌	unihan;康熙字典:申集上·艸字部·頁1072	high
-𧅻		艸	26	艸也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧅻	hàn	艸	26	艸也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧆂	chèn	艸	26	待考	unihan;待考	low
-𧆈		艸	27	煎茱萸（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧆈	yì	艸	27	煎茱萸（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧆉	fēng	艸	27	竹名，出南海	unihan;康熙字典v3f:申集上/頁1072/第48;〔集韻〕	medium
 𧆊	biē	艸	27	【玉篇】與虌同	unihan;康熙字典:申集上·艸字部·頁1072	high
 𧆏	mǎn	艸	28	草名	unihan;康熙字典v3f:申集上/頁1072/第51;〔玉篇〕	high
@@ -38603,7 +38603,7 @@
 𧇌	tóng	虍	14	待考	unihan;待考	low
 𧇍	xiā	虍	14	待考	unihan;待考	low
 𧇎	hé	虍	14	待考	unihan;待考	low
-𧇒		虍	15	虐也。急也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧇒	bào	虍	15	虐也。急也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧇓	yuè	虍	15	待考	unihan;待考	low
 𧇙	nán	虍	15	待考	unihan;待考	low
 𧇚	bó	虍	15	待考	unihan;待考	low
@@ -38626,7 +38626,7 @@
 𧇸	qiū	虍	17	待考	unihan;待考	low
 𧇹	hóu	虍	17	待考	unihan;待考	low
 𧇼	hào	虍	18	【說文】土鍪也；土鍪也	unihan;康熙字典:申集中·虍字部·頁1075;說文解字注:卷05·䖒	high
-𧇽		虍	18	鐘鼓之柎也。飾爲猛獸（说文解字:legacy）	unihan;说文解字:legacy	low
+𧇽	jù	虍	18	鐘鼓之柎也。飾爲猛獸（说文解字:legacy）	unihan;说文解字:legacy	low
 𧇿	zù	虍	18	且往也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧈁	xián	虍	18	虎聲	unihan;康熙字典:申集中·虍字部·頁1076	high
 𧈄	xià	虍	18	待考	unihan;待考	low
@@ -38661,7 +38661,7 @@
 𧉁	xì	虫	10	蟲名；或作𧐆	unihan;康熙字典v3f:申集中/頁1077/第34;〔集韻〕	medium
 𧉂	tiǎn	虫	10	【篇海】同蚕	unihan;康熙字典:申集中·虫字部·頁1077	high
 𧉃	yǔn	虫	10	蟲名	unihan;康熙字典v3f:申集中/頁1077/第41;〔玉篇〕	high
-𧉄		虫	10	與蝒同；𧉅蚗，蟬屬	unihan;康熙字典:申集中·虫字部·頁1078;說文解字注:卷13·虫	high
+𧉄	mián	虫	10	與蝒同；𧉅蚗，蟬屬	unihan;康熙字典:申集中·虫字部·頁1078;說文解字注:卷13·虫	high
 𧉅	yī	虫	10	蛜威，委黍。委黍，鼠婦也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧉆	jí	虫	10	蜻蛚別名	unihan;康熙字典v3f:申集中/頁1078/第06;〔唐韻〕	medium
 𧉇	huī	虫	10	虺本字	unihan;康熙字典v3f:申集中/頁1078/第11;〔韻會〕	medium
@@ -38705,7 +38705,7 @@
 𧊚	tóng	虫	12	蟲也	unihan;康熙字典:申集中·虫字部·頁1082	high
 𧊛	qú	虫	12	同蚼；蚍蜉也	unihan;康熙字典:申集中·虫字部·頁1082	high
 𧊜	è	虫	12	似蜥易，長一丈，水潛，吞人卽浮，出日南（说文解字:legacy）	unihan;说文解字:legacy	low
-𧊝		虫	12	螫也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧊝	hē	虫	12	螫也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧊞	xíng	虫	12	海蟲名	unihan;康熙字典v3f:申集中/頁1082/第17;〔玉篇〕	high
 𧊟	rú	虫	12	【玉篇】仁余切，音如	unihan;康熙字典:申集中·虫字部·頁1082	high
 𧊠	yú	虫	12	字亦作蝓；蠷𧍳，多足蟲	unihan;康熙字典v3f:申集中/頁1082/第24;〔集韻〕	medium
@@ -38795,7 +38795,7 @@
 𧍟	máo	虫	15	【集韻】同蝥	unihan;康熙字典:申集中·虫字部·頁1090	high
 𧍠	jié	虫	15	小蟲名；或省作𧉰	unihan;康熙字典v3f:申集中/頁1090/第13;〔類篇〕	high
 𧍢	yán	虫	15	與蜒通	unihan;康熙字典:申集中·虫字部·頁1090	high
-𧍣		虫	15	毒蟲也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧍣	chài	虫	15	毒蟲也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧍥	wēi	虫	15	水𧍥也	unihan;康熙字典:申集中·虫字部·頁1091	high
 𧍧		虫	15	【本草】𧍧䗯，一名生䗯，又名𧍧蛤	unihan;康熙字典:申集中·虫字部·頁1091	high
 𧍨	sāng	虫	15	【正字通】䖭字之譌	unihan;康熙字典:申集中·虫字部·頁1091	high
@@ -38864,7 +38864,7 @@
 𧏾	nì	虫	17	同𧈟，詳𧈟字註	unihan;康熙字典:申集中·虫字部·頁1094	high
 𧏿	zhú	虫	17	【博雅】馬𧏿，馬蚿也	unihan;康熙字典:申集中·虫字部·頁1094	high
 𧐁	sù	虫	17	待考	unihan;待考	low
-𧐂		虫	17	敗創也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧐂	shí	虫	17	敗創也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧐃	xié	虫	17	【正字通】俗字	unihan;康熙字典:申集中·虫字部·頁1094	high
 𧐄	yù	虫	17	螽飛貌；與螸通	unihan;康熙字典:申集中·虫字部·頁1094	high
 𧐅	qū	虫	17	maggots, centipedes	unihan	low
@@ -38935,7 +38935,7 @@
 𧒑	shǔ	虫	19	同𧑓	unihan;康熙字典:申集中·虫字部·頁1099	high
 𧒒		虫	19	古文蠭字	unihan;康熙字典v3f:申集中/頁1099/第17;〔玉篇〕	high
 𧒓	sè	虫	19	𧒓𧍓，促織也；同蟋	unihan;康熙字典:申集中·虫字部·頁1099	high
-𧒔		虫	19	同𧋛；多足蟲也	unihan;康熙字典:申集中·虫字部·頁1099;說文解字注:卷13·䖵	high
+𧒔	qiú	虫	19	同𧋛；多足蟲也	unihan;康熙字典:申集中·虫字部·頁1099;說文解字注:卷13·䖵	high
 𧒕	qī	虫	19	夜戒守鼓也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧒖	guò	虫	19	蟷蠰也，卽螗螂；通作過	unihan;康熙字典:申集中·虫字部·頁1099	high
 𧒗	sè	虫	19	蟲也	unihan;康熙字典:申集中·虫字部·頁1100	high
@@ -38953,7 +38953,7 @@
 𧓁	ài	虫	19	待考	unihan;待考	low
 𧓂	xiē	虫	19	待考	unihan;待考	low
 𧓄	bì	虫	19	待考	unihan;待考	low
-𧓉		虫	20	□□也（说文解字:legacy）	unihan;说文解字:legacy	low
+𧓉	qí	虫	20	□□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧓋	chán	虫	20	【玉篇】蠦𧓋，守宮也；【揚子·方言】守宮，秦晉謂之蠦𧓋	unihan;康熙字典:申集中·虫字部·頁1100	high
 𧓍		虫	20	pearl oyster	unihan	low
 𧓎	pí	虫	20	【唐韻】同蜱；𧓎蛸也	unihan;康熙字典:申集中·虫字部·頁1100;說文解字注:卷13·䖵	high
@@ -39040,7 +39040,7 @@
 𧕿	fěi	虫	26	臭蟲，負蠜也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧖀		虫	26	蟲名，茅蜘蛛也；【玉篇】𧖀，𧓿也	unihan;康熙字典:申集中·虫字部·頁1104	high
 𧖁	xiè	虫	26	【直音】同蚊；螫人蟲也	unihan;康熙字典:申集中·虫字部·頁1104	high
-𧖅		虫	27	𠀤同蜜；蠭甘飴也	unihan;康熙字典:申集中·虫字部·頁1105;說文解字注:卷13·䖵	high
+𧖅	mì	虫	27	𠀤同蜜；蠭甘飴也	unihan;康熙字典:申集中·虫字部·頁1105;說文解字注:卷13·䖵	high
 𧖆	tà	虫	27	蝲𧖆也	unihan;康熙字典:申集中·虫字部·頁1105	high
 𧖇	yǒng	虫	27	【廣雅】蠶也；一曰蛘也，或作䗸	unihan;康熙字典:申集中·虫字部·頁1105	high
 𧖈		虫	27	蚍本字	unihan;康熙字典v3f:申集中/頁1105/第06;〔集韻〕	medium
@@ -39048,7 +39048,7 @@
 𧖑	qiáng	虫	28	籀文强字	unihan;康熙字典v3f:申集中/頁1105/第12;〔說文〕	high
 𧖒	náng	虫	28	【集韻】同蠰	unihan;康熙字典:申集中·虫字部·頁1105	high
 𧖔	lìn	虫	28	蟁也（说文解字:legacy）	unihan;说文解字:legacy	low
-𧖕		虫	28	蚍蜉，大螘也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧖕	pí	虫	28	蚍蜉，大螘也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧖘	luán	虫	29	𧖘蜛，蟲名	unihan;康熙字典v3f:申集中/頁1105/第21;〔類篇〕	high
 𧖙	xiǎn	虫	29	小蛤也；與蜆、䗾同	unihan;康熙字典:申集中·虫字部·頁1105	high
 𧖚	fú	虫	29	【註】孟康曰：與蚍蜉同；蚍𧖚也	unihan;康熙字典:申集中·虫字部·頁1105;說文解字注:卷13·䖵	high
@@ -39062,10 +39062,10 @@
 𧖪	qíng	血	9	見定也	unihan;康熙字典:申集下·血字部·頁1107	high
 𧖬	huāng	血	10	血上心也	unihan;康熙字典:申集下·血字部·頁1107	high
 𧖮	àn	血	10	待考	unihan;待考	low
-𧖴		血	12	【字彙補】與脈同；血理分衺行體者	unihan;康熙字典:備考 申集·血字部·頁1107;說文解字注:卷11·𠂢	high
+𧖴	mài	血	12	【字彙補】與脈同；血理分衺行體者	unihan;康熙字典:備考 申集·血字部·頁1107;說文解字注:卷11·𠂢	high
 𧖵	mǎn	血	13	【類篇】以血塗也	unihan;康熙字典:申集下·血字部·頁1107	high
 𧖷	nì	血	13	【類篇】憂也	unihan;康熙字典:申集下·血字部·頁1107	high
-𧖺		血	14	血醢也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧖺	tǎn	血	14	血醢也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧖻	guó	血	14	【類篇】犬血也	unihan;康熙字典:申集下·血字部·頁1107	high
 𧖼	ǒu	血	14	與歐、嘔同；【類篇】吐也	unihan;康熙字典:申集下·血字部·頁1107	high
 𧖿	xiàng	血	14	待考	unihan;待考	low
@@ -39080,7 +39080,7 @@
 𧗎	zú	血	18	醢也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧗏	huǐ	血	18	血面也；【正字通】靧字之譌	unihan;康熙字典:申集下·血字部·頁1108	high
 𧗒	jī	血	18	𧗇本字	unihan;康熙字典v3f:申集下/頁1108/第19;〔說文〕	high
-𧗓		血	18	以血有所刏涂祭也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧗓	jī	血	18	以血有所刏涂祭也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧗕		血	19	腫血也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧗖	yè	血	20	血也	unihan;康熙字典:申集下·血字部·頁1108	high
 𧗗		血	20	(same as 衄) a nosebleed	unihan	low
@@ -39093,7 +39093,7 @@
 𧗫	jué	行	12	倦也	unihan;康熙字典:申集下·行字部·頁1109	high
 𧗱	shù	行	12	【字彙補】與術同	unihan;康熙字典:補遺 申集·行字部·頁1109	high
 𧗲	zhēng	行	13	【正字通】徵字之譌	unihan;康熙字典:申集下·行字部·頁1109	high
-𧗳		行	13	行且賣也（说文解字:legacy）	unihan;说文解字:legacy	low
+𧗳	xuàn	行	13	行且賣也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧗴	yǒng	行	13	a raised path	unihan	low
 𧗶	gē	行	13	【篇海類編】與割同	unihan;康熙字典:申集下·行字部·頁1109	high
 𧗷		行	13	(non-standard Japanese variant of 術) art, skill, special feat; method	unihan	low
@@ -39113,7 +39113,7 @@
 𧘗	qǐ	衣	8	待考	unihan;待考	low
 𧘘		衣	8	待考	unihan;待考	low
 𧘜	qiān	衣	8	𧘻也	unihan;康熙字典:補遺 申集·衣字部·頁1112	high
-𧘝		衣	9	上衣也（说文解字:legacy）	unihan;说文解字:legacy	low
+𧘝	biǎo	衣	9	上衣也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧘞	dǒu	衣	9	衫袖也	unihan;康熙字典:申集下·衣字部·頁1112	high
 𧘟	pō	衣	9	衣袂也；【博雅】䘷、𧘟，袂也	unihan;康熙字典:申集下·衣字部·頁1112	high
 𧘢	hù	衣	9	短衣也	unihan;康熙字典:申集下·衣字部·頁1112	high
@@ -39198,7 +39198,7 @@
 𧛺	chí	衣	15	衣也	unihan;康熙字典:申集下·衣字部·頁1121	high
 𧛻	suǒ	衣	15	【類篇】衣聲也；𧛻𧛻，義同	unihan;康熙字典:申集下·衣字部·頁1122	high
 𧛼	xiè	衣	15	【類篇】吳人謂衣曰𧛼	unihan;康熙字典:申集下·衣字部·頁1122	high
-𧛽		衣	15	衽也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧛽	wèi	衣	15	衽也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧛾	kè	衣	15	【類篇】婦人袍也	unihan;康熙字典:申集下·衣字部·頁1122	high
 𧜀		衣	15	rug	unihan	low
 𧜁	shài	衣	15	to make smaller, fit; seam	unihan	low
@@ -39223,7 +39223,7 @@
 𧜲	tuò	衣	16	無袂衣也	unihan;康熙字典:申集下·衣字部·頁1124	high
 𧜵	xiè	衣	16	arid; dry; parched	unihan	low
 𧜶		衣	16	待考	unihan;待考	low
-𧜽	xuán	衣	16	待考	unihan;待考	low
+𧜽	xuán	衣	16	冠巾袍𧜽	unihan;待考	low
 𧝁		衣	16	待考	unihan;待考	low
 𧝂	hè	衣	17	䘸袖也；【玉篇】同袔	unihan;康熙字典:申集下·衣字部·頁1124	high
 𧝃	jué	衣	17	【揚子·方言】裪𧝃謂之袖	unihan;康熙字典:申集下·衣字部·頁1124	high
@@ -39254,7 +39254,7 @@
 𧝴		衣	18	衣背縫也	unihan;康熙字典:申集下·衣字部·頁1125	high
 𧝷	kuì	衣	18	同	unihan;康熙字典:申集下·衣字部·頁1125	high
 𧝸	yōng	衣	18	【類篇】襪袎也；讀去聲，義同	unihan;康熙字典:申集下·衣字部·頁1125	high
-𧝹		衣	18	袒也（说文解字:legacy）	unihan;说文解字:legacy	low
+𧝹	luǒ	衣	18	袒也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧞀	shù	衣	18	豎使布襦	unihan;康熙字典:申集下·衣字部·頁1126	high
 𧞄		衣	18	待考	unihan;待考	low
 𧞅		衣	18	待考	unihan;待考	low
@@ -39332,7 +39332,7 @@
 𧡉	jì	見	14	覓也	unihan;康熙字典:備考 酉集·見字部·頁1135	high
 𧡋	ǎi	見	15	【廣韻】笑視也；【博雅】視也	unihan;康熙字典:酉集上·見字部·頁1135	high
 𧡍	dòng	見	15	視貌	unihan;康熙字典:酉集上·見字部·頁1135	high
-𧡎		見	15	□視也（说文解字:legacy）	unihan;说文解字:legacy	low
+𧡎	nì	見	15	□視也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧡏	suì	見	15	破碎也	unihan;康熙字典:酉集上·見字部·頁1135	high
 𧡑	jiù	見	15	衆視也	unihan;康熙字典:酉集上·見字部·頁1135	high
 𧡒		見	15	籀文覛字	unihan;康熙字典v3f:酉集上/頁1135/第37;〔玉篇〕	high
@@ -39364,7 +39364,7 @@
 𧡼	xiǎo	見	17	待考	unihan;待考	low
 𧢂	yì	見	18	【類篇】視貌	unihan;康熙字典:酉集上·見字部·頁1136	high
 𧢃	lóu	見	18	to look closely	unihan	low
-𧢄		見	18	目有察省見也（说文解字:legacy）	unihan;说文解字:legacy	low
+𧢄	piǎo	見	18	目有察省見也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧢆	chuāng	見	18	䚎本字	unihan;康熙字典v3f:酉集上/頁1137/第09;〔說文〕	high
 𧢋	lào	見	18	待考	unihan;待考	low
 𧢌	gāo	見	19	【博雅】見也	unihan;康熙字典:酉集上·見字部·頁1137	high
@@ -39499,7 +39499,7 @@
 𧦮	ná	言	12	絲𧦮，語不解也	unihan;康熙字典:酉集上·言字部·頁1156	high
 𧦸	yín	言	12	待考	unihan;待考	low
 𧦹	yìn	言	12	待考	unihan;待考	low
-𧧁		言	12	尉也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧧁	yuǎn	言	12	尉也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧧃	jì	言	13	【類篇】訐也；○按𧧃、䛗義同音異，類篇原分爲二，《正字通》以䛗爲𧧃字譌省，妄詆說文譌从言臣聲，大謬	unihan;康熙字典:酉集上·言字部·頁1157	high
 𧧄	wàng	言	13	【類篇】誑也；通作𡚶	unihan;康熙字典:酉集上·言字部·頁1157	high
 𧧅	shì	言	13	【類篇】忘也	unihan;康熙字典:酉集上·言字部·頁1157	high
@@ -39514,7 +39514,7 @@
 𧧔	zhōu	言	13	多言也	unihan;康熙字典:酉集上·言字部·頁1159	high
 𧧕	zì	言	13	詺也	unihan;康熙字典:酉集上·言字部·頁1159	high
 𧧗		言	13	【說文】同詾	unihan;康熙字典:酉集上·言字部·頁1160	high
-𧧛		言	13	□□，多語也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧧛	nán	言	13	□□，多語也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧧜	wǎng	言	13	誣也；與𤣴同	unihan;康熙字典:酉集上·言字部·頁1161	high
 𧧝	yǎ	言	13	(Cant.) 𧧝𧨊, to bar the way, obstruct	unihan	low
 𧧟	jì	言	13	謀也	unihan;康熙字典:酉集上·言字部·頁1161	high
@@ -39522,14 +39522,14 @@
 𧧢		言	13	待考	unihan;待考	low
 𧧩	jí	言	13	待考	unihan;待考	low
 𧧮		言	13	待考	unihan;待考	low
-𧧰		言	13	訐也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧧰	zhǐ	言	13	訐也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧧵	shǎn	言	14	誘言也	unihan;康熙字典:酉集上·言字部·頁1161	high
 𧧶	tú	言	14	【集韻】【類篇】𠀤同都切，音徒；䛬𧧶，言不了也	unihan;康熙字典:酉集上·言字部·頁1161	high
 𧧸	bié	言	14	分契也；又言析理也	unihan;康熙字典:酉集上·言字部·頁1162	high
 𧧹	xì	言	14	【說文】待也；約信于人，愼待而已，不更變也；待也	unihan;康熙字典:酉集上·言字部·頁1162;說文解字注:卷03·言	high
 𧧺	pī	言	14	【類篇】錯謬也；【集韻】或作悂，通作紕	unihan;康熙字典:酉集上·言字部·頁1162	high
 𧧻	zhà	言	14	慙語也（说文解字:legacy）	unihan;说文解字:legacy	low
-𧧼		言	14	人所宜也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧧼	yì	言	14	人所宜也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧧽		言	14	【類篇】同𧥹	unihan;康熙字典:酉集上·言字部·頁1163	high
 𧧾	huì	言	14	又言長也	unihan;康熙字典:酉集上·言字部·頁1163	high
 𧨀	suō	言	14	佞也，動也；以言折人也	unihan;康熙字典:酉集上·言字部·頁1163	high
@@ -39601,7 +39601,7 @@
 𧪫	pī	言	17	叱聲也	unihan;康熙字典:酉集上·言字部·頁1176	high
 𧪮	xū	言	17	【說文】同謣；【博雅】譍也	unihan;康熙字典:酉集上·言字部·頁1176	high
 𧪯	qiǎn	言	17	小息也	unihan;康熙字典:酉集上·言字部·頁1176	high
-𧪷		言	17	悲（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧪷	xī	言	17	悲（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧪹	xià	言	17	誑也	unihan;康熙字典:酉集上·言字部·頁1177	high
 𧪽		言	17	待考	unihan;待考	low
 𧪾		言	17	待考	unihan;待考	low
@@ -39746,7 +39746,7 @@
 𧯱	huò	豆	15	豆也	unihan;康熙字典:酉集中·豆字部·頁1192	high
 𧯲	lái	豆	15	待考	unihan;待考	low
 𧯴		豆	15	待考	unihan;待考	low
-𧯷		豆	16	蠡也（说文解字:legacy）	unihan;说文解字:legacy	low
+𧯷	jǐn	豆	16	蠡也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧯺	gāi	豆	16	羊胎也	unihan;康熙字典:補遺 酉集·豆字部·頁1192	high
 𧯼	shòu	豆	17	德也	unihan;康熙字典:酉集中·豆字部·頁1193	high
 𧯾	dōng	豆	17	𧯾𧯾，鼓聲	unihan;康熙字典v3f:酉集中/頁1193/第06;〔類篇〕	high
@@ -39988,7 +39988,7 @@
 𧷿	dū	貝	19	賭勝也	unihan;康熙字典:酉集中·貝字部·頁1212	high
 𧸂	xiān	貝	19	有賄𧸂也；○按此下《正字通》尚有穨字，已入禾部，重出，今刪	unihan;康熙字典:酉集中·貝字部·頁1212	high
 𧸅	zhǐ	貝	19	【玉篇】當也	unihan;康熙字典:酉集中·貝字部·頁1212	high
-𧸇		貝	19	衒也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧸇	yù	貝	19	衒也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧸈	bìn	貝	19	不見貌	unihan;康熙字典:酉集中·貝字部·頁1212	high
 𧸕	zhǐ	貝	19	質也	unihan;康熙字典:補遺 酉集·貝字部·頁1212	high
 𧸖	zhuàn	貝	20	to earn, sell at a profit	unihan	low
@@ -40151,7 +40151,7 @@
 𧽩	qiāng	走	18	趍走貌；【正字通】俗蹡字	unihan;康熙字典:酉集中·走字部·頁1219	high
 𧽫	liàn	走	18	走也	unihan;康熙字典:酉集中·走字部·頁1220	high
 𧽮		走	18	待考	unihan;待考	low
-𧽯		走	18	進也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧽯	jiàn	走	18	進也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧽲	lì	走	18	待考	unihan;待考	low
 𧽵	zōng	走	18	待考	unihan;待考	low
 𧽶	é	走	19	【篇海】蹉行也	unihan;康熙字典:酉集中·走字部·頁1220	high
@@ -40186,7 +40186,7 @@
 𧾧	hòng	走	22	待考	unihan;待考	low
 𧾨	xiàn	走	23	走意（说文解字:legacy）	unihan;说文解字:legacy	low
 𧾩	xún	走	23	【玉篇】走也；【類篇】大也	unihan;康熙字典:酉集中·走字部·頁1221	high
-𧾫		走	23	走意（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𧾫	biān	走	23	走意（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𧾮	líng	走	24	犬逐走貌	unihan;康熙字典:酉集中·走字部·頁1221	high
 𧾯	jié	走	24	走意（说文解字:legacy）	unihan;说文解字:legacy	low
 𧾰	yì	走	25	趨進□如也（说文解字:legacy）	unihan;说文解字:legacy	low
@@ -40726,7 +40726,7 @@
 𨑩	dì	辵	7	至也（说文解字:legacy）	unihan;说文解字:legacy	low
 𨑪	cōng	辵	7	遷也	unihan;康熙字典:酉集下·辵字部·頁1254	high
 𨑫	yóu	辵	7	經過也	unihan;康熙字典:酉集下·辵字部·頁1254	high
-𨑭		辵	7	迻也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨑭	xǐ	辵	7	迻也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨑳		辵	7	待考	unihan;待考	low
 𨑹	cōng	辵	7	to walk slowly; to walk in a leisurely manner, (same as 蹤) track; trace; vestige, to keep track; to follow up clues	unihan	low
 𨑼	dì	辵	7	不進也	unihan;康熙字典:補遺 酉集·辵字部·頁1254	high
@@ -40864,14 +40864,14 @@
 𨘔	yáo	辵	17	待考	unihan;待考	low
 𨘙	xiàn	辵	17	遠也	unihan;康熙字典:補遺 酉集·辵字部·頁1267	high
 𨘞	xiàn	辵	17	無也	unihan;康熙字典:補遺 酉集·辵字部·頁1267	high
-𨘢		辵	18	行垂崖也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨘢	biān	辵	18	行垂崖也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨘥		辵	18	待考	unihan;待考	low
 𨘬	dì	辵	18	【龍龕】同逓	unihan;康熙字典:備考 酉集·辵字部·頁1267	high
 𨘮	jiù	辵	18	【篇海類編】同𨘂	unihan;康熙字典:備考 酉集·辵字部·頁1267	high
 𨘲	huì	辵	18	無違也	unihan;康熙字典:補遺 酉集·辵字部·頁1267	high
 𨘴	kào	辵	18	相違也	unihan;康熙字典:補遺 酉集·辵字部·頁1267	high
 𨘵	yóu	辵	18	深視也	unihan;康熙字典:補遺 酉集·辵字部·頁1267	high
-𨘷		辵	19	遠也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨘷	miǎo	辵	19	遠也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨘸	lì	辵	19	近也	unihan;康熙字典:酉集下·辵字部·頁1267	high
 𨘻		辵	19	待考	unihan;待考	low
 𨘼	chuán	車	20	死車無輪也	unihan;康熙字典:補遺 酉集·車字部·頁1267	high
@@ -40959,7 +40959,7 @@
 𨛯	yí	邑	10	鄕名；又邑名	unihan;康熙字典v3f:酉集下/頁1272/第16;〔玉篇〕	high
 𨛰	zhēng	邑	10	國名	unihan;康熙字典v3f:酉集下/頁1273/第03;〔集韻〕	medium
 𨛱	chóng	邑	10	國名	unihan;康熙字典v3f:酉集下/頁1273/第06;〔集韻〕	medium
-𨛲		邑	10	左馮翊谷口鄉（说文解字:legacy）	unihan;说文解字:legacy	low
+𨛲	nián	邑	10	左馮翊谷口鄉（说文解字:legacy）	unihan;说文解字:legacy	low
 𨛳	xí	邑	10	鄕名	unihan;康熙字典:酉集下·邑字部·頁1273	high
 𨛴		邑	10	【廣韻】與鄗同	unihan;康熙字典:酉集下·邑字部·頁1273	high
 𨛵	hǔ	邑	10	地名	unihan;康熙字典:酉集下·邑字部·頁1273	high
@@ -40978,10 +40978,10 @@
 𨜖	yú	邑	11	義同	unihan;康熙字典:酉集下·邑字部·頁1274	high
 𨜗	zōu	邑	12	【正字通】西羌百五十四種，散處三河，其地無𨜗	unihan;康熙字典:酉集下·邑字部·頁1274	high
 𨜘	méi	邑	11	地名	unihan;康熙字典v3f:酉集下/頁1274/第21;〔集韻〕	medium
-𨜛		邑	11	北方長狄國也。在夏爲防風氏，在殷爲汪茫氏（说文解字:legacy）	unihan;说文解字:legacy	low
+𨜛	sōu	邑	11	北方長狄國也。在夏爲防風氏，在殷爲汪茫氏（说文解字:legacy）	unihan;说文解字:legacy	low
 𨜜	shěng	邑	11	地名	unihan;康熙字典v3f:酉集下/頁1274/第29;〔集韻〕	medium
 𨜩	quán	邑	11	待考	unihan;待考	low
-𨜫		邑	11	晉之溫地（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨜫	hòu	邑	11	晉之溫地（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨜰	jiāng	邑	11	【山海經】陸山，𨜰水出焉而東流注于海	unihan;康熙字典:補遺 酉集·邑字部·頁1275	high
 𨜱	hé	邑	11	地名	unihan;康熙字典v3f:補遺 酉集/頁1275/第02;〔川篇〕	medium
 𨜳	tóng	邑	12	古國名	unihan;康熙字典v3f:酉集下/頁1275/第03;〔集韻〕	medium
@@ -41072,7 +41072,7 @@
 𨟚	ráng	邑	19	今南陽穰縣是（说文解字:legacy）	unihan;说文解字:legacy	low
 𨟠	quān	邑	20	義𠀤同；【正字通】䣤字之譌	unihan;康熙字典:酉集下·邑字部·頁1279	high
 𨟥	luǒ	邑	21	待考	unihan;待考	low
-𨟦		邑	21	地名（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨟦	qiān	邑	21	地名（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨟲	dài	酉	10	待考	unihan;待考	low
 𨟴	yìn	酉	11	少少□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𨟵	bǐ	酉	11	酒名；或省作䣥	unihan;康熙字典v3f:酉集下/頁1281/第06;〔五音集韻〕	medium
@@ -41155,7 +41155,7 @@
 𨢑	jiǎn	酉	17	𨢑磧，地名	unihan;康熙字典v3f:酉集下/頁1286/第22;〔字彙補〕	medium
 𨢜	què	酉	17	待考	unihan;待考	low
 𨢠	méng	酉	17	濁酒也	unihan;康熙字典:補遺 酉集·酉字部·頁1286	high
-𨢡		酉	18	擣榆□也（说文解字:legacy）	unihan;说文解字:legacy	low
+𨢡	bì	酉	18	擣榆□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𨢢	mú	酉	18	䣯𨢢，美漿	unihan;康熙字典v3f:酉集下/頁1286/第26;〔字彙〕	medium
 𨢣	hǒng	酉	18	【正字通】呼孔切，烘上聲	unihan;康熙字典:酉集下·酉字部·頁1286	high
 𨢤	hù	酉	18	【正字通】𨢋字之譌	unihan;康熙字典:酉集下·酉字部·頁1286	high
@@ -41325,7 +41325,7 @@
 𨨸	méng	金	17	【集韻】同䥰	unihan;康熙字典:戌集上·金字部·頁1315	high
 𨨹	dā	金	17	鉤也	unihan;康熙字典:戌集上·金字部·頁1316	high
 𨨺	shuò	金	17	鐶也	unihan;康熙字典:戌集上·金字部·頁1316	high
-𨩀		金	17	矢。金鏃翦羽（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨩀	hóu	金	17	矢。金鏃翦羽（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨩄		金	17	待考	unihan;待考	low
 𨩅		金	17	待考	unihan;待考	low
 𨩆		金	17	待考	unihan;待考	low
@@ -41744,7 +41744,7 @@
 𨸋	jiāo		15	皮堅黑若鐵，生水中；【正字通】王會篇：卜人以丹砂，夷用𨶲木	unihan;康熙字典:戌集上·門字部·頁1342	medium
 𨸌	yē		15	闐也	unihan;康熙字典:戌集上·門字部·頁1341	medium
 𨸎	yuè		20	關下牡也（说文解字:legacy）	unihan;说文解字:legacy	low
-𨸏		阜	8	阜本字	unihan;康熙字典v3f:戌集中/頁1345/第03;〔說文〕	high
+𨸏	fù	阜	8	阜本字	unihan;康熙字典v3f:戌集中/頁1345/第03;〔說文〕	high
 𨸐	réng	阜	4	【集韻】如蒸切，音仍	unihan;康熙字典:戌集中·阜字部·頁1345	high
 𨸑	qiǎo	阜	4	地名	unihan;康熙字典v3f:戌集中/頁1345/第07;〔玉篇〕	high
 𨸒	qí	阜	4	或作飢，通作耆	unihan;康熙字典:戌集中·阜字部·頁1345	high
@@ -41842,7 +41842,7 @@
 𨻗	dié	阜	12	待考	unihan;待考	low
 𨻙		阜	12	待考	unihan;待考	low
 𨻣	yuán	阜	12	待考	unihan;待考	low
-𨻤		阜	12	不□，前却□□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨻤	shǎn	阜	12	不□，前却□□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨻥	xí	阜	12	待考	unihan;待考	low
 𨻧	liú	阜	12	待考	unihan;待考	low
 𨻨	suǒ	阜	12	待考	unihan;待考	low
@@ -41890,7 +41890,7 @@
 𨽄	shì	阜	16	【玉篇】𨸏䆕也；【集韻】阜也	unihan;康熙字典:戌集中·阜字部·頁1362	high
 𨽉	shǔ	阜	16	待考	unihan;待考	low
 𨽊	chán	阜	16	待考	unihan;待考	low
-𨽌		阜	16	bevel	unihan	low
+𨽌	yǐn	阜	16	bevel	unihan	low
 𨽍	dú	阜	17	【說文】通溝；【廣韻】通溝以防水也；通溝也	unihan;康熙字典:戌集中·阜字部·頁1362;說文解字注:卷14·𨸏	high
 𨽏	guō	阜	17	本作𩫏	unihan;康熙字典v3f:戌集中/頁1363/第02;〔集韻〕	medium
 𨽐	lù	阜	17	陽古作𨽐	unihan;康熙字典v3f:戌集中/頁1363/第03;〔集韻〕	medium
@@ -41898,14 +41898,14 @@
 𨽖	niǎo	阜	18	偃低貌	unihan;康熙字典:戌集中·阜字部·頁1363	high
 𨽗	bīn	阜	18	濵古作𨽗	unihan;康熙字典v3f:戌集中/頁1363/第06;〔集韻〕	medium
 𨽟	tuí	阜	18	【龍龕】同隤	unihan;康熙字典:備考 戌集·阜字部·頁1363	high
-𨽥		阜	19	牡馬也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨽥	zhì	阜	19	牡馬也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨽦	nì	阜	20	𨹝𨽦，陜貌；又【風俗通義】魯有右成叔，聘衞右、宰穀留而觴之	unihan;康熙字典:戌集中·阜字部·頁1363	high
 𨽧	huān	阜	20	本作酄	unihan;康熙字典v3f:戌集中/頁1363/第16;〔集韻〕	medium
 𨽨	qián	阜	20	通作灊	unihan;康熙字典:戌集中·阜字部·頁1363	high
 𨽯	xià	阜	22	待考	unihan;待考	low
 𨽲	líng	阜	26	隟罅也	unihan;康熙字典:戌集中·阜字部·頁1363	high
 𨽷	lián	隶	14	待考	unihan;待考	low
-𨽸		隶	15	極、陳也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨽸	sì	隶	15	極、陳也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨽹	yì	隶	15	【字彙】同肄；又【揚子·方言】烈枿餘也，秦晉之閒曰𨽹	unihan;康熙字典:戌集中·隶字部·頁1363	high
 𨽻	lì	隶	15	待考	unihan;待考	low
 𨽼	sì	隶	16	䑕名；又豕聲	unihan;康熙字典v3f:戌集中/頁1363/第27;〔五音集韻〕	medium
@@ -41925,9 +41925,9 @@
 𨾞	jiǔ	隹	12	待考	unihan;待考	low
 𨾡	suī	隹	13	雖古作𨾡	unihan;康熙字典v3f:戌集中/頁1365/第21;〔集韻〕	medium
 𨾤	dié	隹	13	同鴩	unihan;康熙字典:戌集中·隹字部·頁1366	high
-𨾦		隹	13	□也（说文解字:legacy）	unihan;说文解字:legacy	low
+𨾦	chī	隹	13	□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𨾬	suǐ	隹	13	【字彙補】同𨾭	unihan;康熙字典:備考 戌集·隹字部·頁1366	high
-𨾯		隹	13	牟母也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨾯	rú	隹	13	牟母也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨾰	qín	隹	13	待考	unihan;待考	low
 𨾴	guī	隹	14	谷名	unihan;康熙字典v3f:戌集中/頁1366/第22;〔玉篇〕	high
 𨾵		隹	14	【廣韻】人諸切【集韻】人余切，𠀤音如；【玉篇】𨾵，鴾毋，卽䨄也，或作鴐	unihan;康熙字典:戌集中·隹字部·頁1366	high
@@ -41940,7 +41940,7 @@
 𨿐	cuǐ	隹	15	待考	unihan;待考	low
 𨿛	zhì	隹	15	待考	unihan;待考	low
 𨿠	shuì	隹	16	□也（说文解字:legacy）	unihan;说文解字:legacy	low
-𨿡		隹	16	□屬（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𨿡	chún	隹	16	□屬（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𨿢	dōng	隹	16	鳥名	unihan;康熙字典v3f:戌集中/頁1367/第37;〔玉篇〕	high
 𨿭	wéi	隹	16	飛貌	unihan;康熙字典:戌集中·隹字部·頁1367	high
 𨿯		隹	16	其色黎黑而黃，亦作鵹	unihan;康熙字典v3f:戌集中/頁1367/第54;〔玉篇〕	high
@@ -42022,7 +42022,7 @@
 𩃐	yá	雨	15	雨聲	unihan;康熙字典v3f:補遺 戌集/頁1375/第05;〔奚韻〕	medium
 𩃑	sè	雨	15	雨下也	unihan;康熙字典:補遺 戌集·雨字部·頁1375	high
 𩃒	duǒ	雨	16	雲不族也	unihan;康熙字典:戌集中·雨字部·頁1375	high
-𩃔		雨	16	【說文】微雨也；【廣韻】雨貌；微雨也	unihan;康熙字典:戌集中·雨字部·頁1375;說文解字注:卷11·雨	high
+𩃔	jiān	雨	16	【說文】微雨也；【廣韻】雨貌；微雨也	unihan;康熙字典:戌集中·雨字部·頁1375;說文解字注:卷11·雨	high
 𩃕	chuáng	雨	16	或作漴	unihan;康熙字典v3f:戌集中/頁1375/第11;〔集韻〕	medium
 𩃖	xiè	雨	16	雨雪貌	unihan;康熙字典:戌集中·雨字部·頁1375	high
 𩃗		雨	16	【類篇】雲氣盛也	unihan;康熙字典:戌集中·雨字部·頁1375	high
@@ -42108,7 +42108,7 @@
 𩅰	sī	雨	20	待考	unihan;待考	low
 𩅲	duì	雨	20	【龍龕】同霴	unihan;康熙字典:備考 戌集·雨字部·頁1378	high
 𩅴	hūn	雨	20	待考	unihan;待考	low
-𩅸		雨	20	屋水流也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩅸	liù	雨	20	屋水流也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩅻		雨	20	pelting rain	unihan	low
 𩅼	jiān	雨	21	【說文】小雨也；義𠀤同；小雨也	unihan;康熙字典:戌集中·雨字部·頁1379;說文解字注:卷11·雨	high
 𩅽	nóng	雨	21	𩅽𩅽，露也	unihan;康熙字典:戌集中·雨字部·頁1379	high
@@ -42351,7 +42351,7 @@
 𩌡	hé	革	19	待考	unihan;待考	low
 𩌢	suō	革	19	待考	unihan;待考	low
 𩌥		革	19	待考	unihan;待考	low
-𩌦		革	20	鞮屬（说文解字:legacy）	unihan;说文解字:legacy	low
+𩌦	xǐ	革	20	鞮屬（说文解字:legacy）	unihan;说文解字:legacy	low
 𩌧	mò	革	20	鞊𩌧，履也	unihan;康熙字典:戌集中·革字部·頁1391	high
 𩌨	chóng	革	20	【廣韻】通俗文云：乾革也	unihan;康熙字典:戌集中·革字部·頁1391	high
 𩌩	suī	革	20	𩌩，鞍皮也	unihan;康熙字典:戌集中·革字部·頁1391	high
@@ -42405,7 +42405,7 @@
 𩎉	xǐ	革	28	履也	unihan;康熙字典:戌集中·革字部·頁1392	high
 𩎊	luó	革	28	待考	unihan;待考	low
 𩎌		革	32	【說文】著掖鞥也；義同	unihan;康熙字典:戌集中·革字部·頁1393	high
-𩎍		革	32	著掖鞥也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩎍	xiǎn	革	32	著掖鞥也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩎎	gé	革	33	靶勒也	unihan;康熙字典:戌集中·革字部·頁1393	high
 𩎑	zuān	革	38	車衡三束也。曲轅□縛，直轅□縛（说文解字:legacy）	unihan;说文解字:legacy	low
 𩎒	hàn	韋	12	待考	unihan;待考	low
@@ -42445,7 +42445,7 @@
 𩏉	wéi	韋	18	【說文】衺也，从交韋聲	unihan;康熙字典:戌集中·韋字部·頁1394	high
 𩏏	wéi	韋	19	【說文】束也；【註】徐鍇曰：言束之，象木華實之相累也；束也	unihan;康熙字典:戌集中·韋字部·頁1394;說文解字注:卷07·𣐺	high
 𩏐	guì	韋	19	【玉篇】同𩏡	unihan;康熙字典:戌集中·韋字部·頁1394	high
-𩏑		韋	19	并垣也（说文解字:legacy）	unihan;说文解字:legacy	low
+𩏑	hán	韋	19	并垣也（说文解字:legacy）	unihan;说文解字:legacy	low
 𩏒	dá	韋	19	皮指	unihan;康熙字典v3f:戌集中/頁1395/第01;〔字彙〕	medium
 𩏓	xiá	韋	19	【字彙】與轄同；車軸頭鐵也	unihan;康熙字典:戌集中·韋字部·頁1395	high
 𩏖	hùn	韋	19	待考	unihan;待考	low
@@ -42648,7 +42648,7 @@
 𩔙	pǐ	頁	19	同𩔅	unihan;康熙字典:戌集下·頁字部·頁1407	high
 𩔚	wēng	頁	19	【玉篇】頸毛也；與翁同	unihan;康熙字典:戌集下·頁字部·頁1407	high
 𩔝	qìn	頁	19	𩔝𩒻，首動也	unihan;康熙字典:戌集下·頁字部·頁1407	high
-𩔞		頁	19	頤也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩔞	hán	頁	19	頤也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩔟	qǐn	頁	19	【集韻】丘甚切，音坅，與𩒯同；醜貌	unihan;康熙字典:戌集下·頁字部·頁1408	high
 𩔠	miè	頁	19	𩔠頡也	unihan;康熙字典:戌集下·頁字部·頁1408	high
 𩔡	dōu	頁	19	待考	unihan;待考	low
@@ -42848,7 +42848,7 @@
 𩙲	fēi	飛	13	獸似牛，白首，一目	unihan;康熙字典v3f:戌集下/頁1415/第18;〔玉篇〕	high
 𩙷	niù	飛	19	飛也	unihan;康熙字典:戌集下·飛字部·頁1415	high
 𩙸	mǎng	飛	19	待考	unihan;待考	low
-𩙺		飛	21	翄也（说文解字:legacy）	unihan;说文解字:legacy	low
+𩙺	yì	飛	21	翄也（说文解字:legacy）	unihan;说文解字:legacy	low
 𩙽	huán	飛	22	【廣韻】𩙽，飛繞貌	unihan;康熙字典:戌集下·飛字部·頁1415	high
 𩙾	zhī	飛	31	待考	unihan;待考	low
 𩚂	yì	食	9	【集韻】同饐	unihan;康熙字典:戌集下·食字部·頁1416	high
@@ -42856,7 +42856,7 @@
 𩚇	yí	食	11	粥也	unihan;康熙字典:戌集下·食字部·頁1416	high
 𩚈	yuē	食	11	食節也；通作約	unihan;康熙字典:戌集下·食字部·頁1416	high
 𩚉	chí	食	11	【玉篇】飴𩚉也	unihan;康熙字典:戌集下·食字部·頁1416	high
-𩚏		食	11	餔也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩚏	sūn	食	11	餔也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩚕	yǐn	食	12	古文飮字	unihan;康熙字典v3f:戌集下/頁1417/第03;〔字彙〕	medium
 𩚖	niù	食	12	雜飯也（说文解字:legacy）	unihan;说文解字:legacy	low
 𩚗	rǒng	食	12	食也	unihan;康熙字典:戌集下·食字部·頁1417	high
@@ -42917,7 +42917,7 @@
 𩜃	jù	食	16	【正字通】本作具；加食旁者，俗增也	unihan;康熙字典:戌集下·食字部·頁1421	high
 𩜆	jī	食	16	饑古作𩜆	unihan;康熙字典v3f:戌集下/頁1421/第28;〔集韻〕	medium
 𩜇	juǎn	食	16	thin wafers in which meat and other foods are rolled and eaten	unihan	low
-𩜈		食	16	燕食也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩜈	yù	食	16	燕食也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩜉		食	16	【玉篇】同䬷	unihan;康熙字典:戌集下·食字部·頁1421	high
 𩜊	zī	食	16	饘名	unihan;康熙字典v3f:戌集下/頁1422/第01;〔集韻〕	medium
 𩜌	yuē	食	16	【廣韻】同𩚴	unihan;康熙字典:戌集下·食字部·頁1422	high
@@ -42951,7 +42951,7 @@
 𩝈	xián	食	17	待考	unihan;待考	low
 𩝊	tí	食	17	待考	unihan;待考	low
 𩝌	suì	食	17	待考	unihan;待考	low
-𩝍		食	17	乾食也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩝍	hóu	食	17	乾食也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩝐	cí	食	17	待考	unihan;待考	low
 𩝔	xǔ	食	17	待考	unihan;待考	low
 𩝕	wù	食	17	待考	unihan;待考	low
@@ -42987,7 +42987,7 @@
 𩞊	jì	食	19	饋食生也	unihan;康熙字典:戌集下·食字部·頁1425	high
 𩞋	chóng	食	19	【玉篇】饞𩞋也	unihan;康熙字典:戌集下·食字部·頁1425	high
 𩞐		食	19	【集韻】同𩞆	unihan;康熙字典:戌集下·食字部·頁1425	high
-𩞑		食	19	滫飯也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩞑	fēn	食	19	滫飯也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩞙	lián	食	19	待考	unihan;待考	low
 𩞞	hài	食	19	待考	unihan;待考	low
 𩞤	dūn	食	20	貪食	unihan;康熙字典v3f:戌集下/頁1425/第17;〔集韻〕	medium
@@ -42999,7 +42999,7 @@
 𩞬	dèng	食	20	【玉篇】祭食也；義同	unihan;康熙字典:戌集下·食字部·頁1425	high
 𩞯	liáng	食	20	(simplified form) (same as 糧) grains; foodstuff; provisions; rations	unihan	low
 𩞶	zā	食	21	待考	unihan;待考	low
-𩞷		食	20	飯气蒸也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩞷	liù	食	20	飯气蒸也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩞺	huò	食	20	【搜眞玉鏡】與𩟨同	unihan;康熙字典:備考 戌集·食字部·頁1425	high
 𩞻	lín	食	20	待考	unihan;待考	low
 𩞾	dú	食	21	【玉篇】粥也	unihan;康熙字典:戌集下·食字部·頁1425	high
@@ -43035,7 +43035,7 @@
 𩟮	huài	食	24	食販也	unihan;康熙字典:戌集下·食字部·頁1427	high
 𩟰	tuō	食	24	【集韻】與飥同	unihan;康熙字典:戌集下·食字部·頁1427	high
 𩟳	yú	食	24	待考	unihan;待考	low
-𩟴		食	24	熬稻粻□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩟴	sǎn	食	24	熬稻粻□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩟶	chàn	食	25	貪食	unihan;康熙字典v3f:戌集下/頁1427/第20;〔集韻〕	medium
 𩟷	yōng	食	26	孰食也（说文解字:legacy）	unihan;说文解字:legacy	low
 𩟸	huò	食	26	羹也	unihan;康熙字典:戌集下·食字部·頁1427	high
@@ -43122,7 +43122,7 @@
 𩢯	huāng	馬	16	馬奔也（说文解字:legacy）	unihan;说文解字:legacy	low
 𩢰	fú	馬	16	馬名	unihan;康熙字典v3f:亥集上/頁1437/第19;〔玉篇〕	high
 𩢱	huí	馬	16	馬名	unihan;康熙字典v3f:亥集上/頁1437/第20;〔玉篇〕	high
-𩢲		馬	16	to drive; hasten; navigate	unihan	low
+𩢲	shì	馬	16	to drive; hasten; navigate	unihan	low
 𩢳	qú	馬	16	亦作翑	unihan;康熙字典v3f:亥集上/頁1437/第22;〔爾雅·釋畜〕	medium
 𩢴	jié	馬	16	【玉篇】馬色也	unihan;康熙字典:亥集上·馬字部·頁1437	high
 𩢵	tuō	馬	16	【玉篇】同𩧐	unihan;康熙字典:亥集上·馬字部·頁1437	high
@@ -43245,7 +43245,7 @@
 𩦶		馬	24	【說文】黑虎也	unihan;康熙字典:亥集上·馬字部·頁1446	high
 𩦹	xiàn	馬	24	義同	unihan;康熙字典:亥集上·馬字部·頁1446	high
 𩦺	méng	馬	24	【集韻】與𩥃同	unihan;康熙字典:亥集上·馬字部·頁1446	high
-𩧀		馬	24	馬赤黑色（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩧀	tiě	馬	24	馬赤黑色（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩧃	lì	馬	25	【集韻】同𩢾	unihan;康熙字典:亥集上·馬字部·頁1446	high
 𩧄	zhì	馬	25	馬名	unihan;康熙字典v3f:亥集上/頁1446/第28;〔集韻〕	medium
 𩧅	fán	馬	25	【玉篇】𩧅駤，止也	unihan;康熙字典:亥集上·馬字部·頁1446	high
@@ -43386,7 +43386,7 @@
 𩪣	yì	骨	22	與肐同	unihan;康熙字典:亥集上·骨字部·頁1450	high
 𩪤	è	骨	22	𩨞𩪤，首動貌	unihan;康熙字典:亥集上·骨字部·頁1451	high
 𩪥	líng	骨	22	【類篇】𩪥䯕，骨貌	unihan;康熙字典:亥集上·骨字部·頁1451	high
-𩪦		骨	22	骨中脂也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩪦	suǐ	骨	22	骨中脂也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩪧	bì	骨	22	【博雅】𢑁㢾，𩪧也；義𠀤同	unihan;康熙字典:亥集上·骨字部·頁1451	high
 𩪭	huò	骨	23	骨聲	unihan;康熙字典v3f:亥集上/頁1451/第12;〔篇海〕	medium
 𩪮	mǒ	骨	23	漏病也	unihan;康熙字典:亥集上·骨字部·頁1451	high
@@ -43597,7 +43597,7 @@
 𩱜		鬲	23	【玉篇】大鼎也	unihan;康熙字典:亥集上·鬲字部·頁1460	high
 𩱝	yè	鬲	23	待考	unihan;待考	low
 𩱞	jiào	鬲	23	待考	unihan;待考	low
-𩱡		鬲	24	【說文】鬻也；義同；鬻也	unihan;康熙字典:亥集上·鬲字部·頁1460;說文解字注:卷03·䰜	high
+𩱡	zhān	鬲	24	【說文】鬻也；義同；鬻也	unihan;康熙字典:亥集上·鬲字部·頁1460;說文解字注:卷03·䰜	high
 𩱤		鬲	25	【廣韻】與𩱡同	unihan;康熙字典:亥集上·鬲字部·頁1460	high
 𩱦	chǎo	鬲	26	【說文】𤎅也；【廣韻】同煼；𤎅也	unihan;康熙字典:亥集上·鬲字部·頁1460;說文解字注:卷03·䰜	high
 𩱧	gēng	鬲	26	【說文】五味香羹也；五味盉羹也	unihan;康熙字典:亥集上·鬲字部·頁1460;說文解字注:卷03·䰜	high
@@ -43704,7 +43704,7 @@
 𩴱	bīn	鬼	23	鬼皃（说文解字:legacy）	unihan;说文解字:legacy	low
 𩴲	méng	鬼	23	鬼也	unihan;康熙字典:亥集上·鬼字部·頁1463	high
 𩴳	chà	鬼	23	羅𩴳國	unihan;康熙字典v3f:亥集上/頁1463/第22;〔玉篇〕	high
-𩴴		鬼	23	見鬼驚詞（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩴴	nuó	鬼	23	見鬼驚詞（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩴵	gān	鬼	23	待考	unihan;待考	low
 𩴹	qú	鬼	23	待考	unihan;待考	low
 𩴺	dí	鬼	24	醜也	unihan;康熙字典:亥集上·鬼字部·頁1463	high
@@ -43774,7 +43774,7 @@
 𩷎	dí	魚	18	東海有馬𩷎魚	unihan;康熙字典v3f:亥集中/頁1470/第15;〔集韻〕	medium
 𩷏	qíng	魚	18	魚名（说文解字:legacy）	unihan;说文解字:legacy	low
 𩷐	jú	魚	18	魚名	unihan;康熙字典v3f:亥集中/頁1470/第20;〔五音集韻〕	medium
-𩷑		魚	18	鮀也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𩷑	yǎn	魚	18	鮀也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𩷒		魚	18	與䰼同；𩻢也	unihan;康熙字典:亥集中·魚字部·頁1470	high
 𩷓	zhì	魚	18	魚名	unihan;康熙字典v3f:亥集中/頁1470/第26;〔玉篇〕	high
 𩷕	láng	魚	18	待考	unihan;待考	low
@@ -43843,7 +43843,7 @@
 𩹼	hàn	魚	21	魚名	unihan;康熙字典v3f:亥集中/頁1476/第02;〔集韻〕	medium
 𩹾	nà	魚	21	魚。似鼈，無甲，有尾，無足，口在腹下（说文解字:legacy）	unihan;说文解字:legacy	low
 𩹿	gé	魚	21	海魚	unihan;康熙字典v3f:亥集中/頁1476/第12;〔集韻〕	medium
-𩺀		魚	21	魚名（说文解字:legacy）	unihan;说文解字:legacy	low
+𩺀	jì	魚	21	魚名（说文解字:legacy）	unihan;说文解字:legacy	low
 𩺄	zhēng	魚	21	以醋煑魚爲𩺄	unihan;康熙字典v3f:亥集中/頁1476/第23;〔篇海〕	medium
 𩺗	tǎ	魚	21	待考	unihan;待考	low
 𩺛	sī	魚	21	待考	unihan;待考	low
@@ -43894,7 +43894,7 @@
 𩼣		魚	24	待考	unihan;待考	low
 𩼦	zòu	魚	25	白魚也	unihan;康熙字典:亥集中·魚字部·頁1479	high
 𩼨	yí	魚	25	魚名	unihan;康熙字典v3f:亥集中/頁1479/第32;〔篇海〕	medium
-𩼪		魚	25	【說文】捕魚也；捕魚也	unihan;康熙字典:亥集中·魚字部·頁1480;說文解字注:卷11·𩺰	high
+𩼪	yú	魚	25	【說文】捕魚也；捕魚也	unihan;康熙字典:亥集中·魚字部·頁1480;說文解字注:卷11·𩺰	high
 𩼫	zhǎ	魚	25	𩺃，或作𩼫	unihan;康熙字典v3f:亥集中/頁1480/第03;〔集韻〕	medium
 𩼭	liè	魚	25	魚名	unihan;康熙字典v3f:亥集中/頁1480/第05;〔集韻〕	medium
 𩼰		魚	25	待考	unihan;待考	low
@@ -43997,12 +43997,12 @@
 𪀉	gē	鳥	16	【篇海類編】與鴚同；【廣雅】𪀉鵞，鴈也	unihan;康熙字典:補遺 亥集·鳥字部·頁1487	high
 𪀊	qú	鳥	16	是鴝、𪀊同一字也	unihan;康熙字典:補遺 亥集·鳥字部·頁1487	high
 𪀏	jù	鳥	16	【篇海類編】與𩿝同	unihan;康熙字典:備考 亥集·鳥字部·頁1487	high
-𪀐		鳥	16	□绉也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪀐	fú	鳥	16	□绉也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪀒	dié	鳥	17	(variant of 鴟) a kite (bird)	unihan	low
 𪀓	yí	鳥	17	鳥名	unihan;康熙字典v3f:亥集中/頁1487/第17;〔玉篇〕	high
 𪀔	shī	鳥	17	鳥名	unihan;康熙字典v3f:亥集中/頁1487/第18;〔字彙〕	medium
 𪀕	yì	鳥	17	【集韻】飛生也	unihan;康熙字典:亥集中·鳥字部·頁1487	high
-𪀖		鳥	17	禿□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪀖	qiū	鳥	17	禿□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪀗	guǐ	鳥	17	子規也；又【玉篇】布穀也	unihan;康熙字典:亥集中·鳥字部·頁1487	high
 𪀘	jiàng	鳥	17	【玉篇】巧婦也；【廣雅】女𪀘，工雀也	unihan;康熙字典:亥集中·鳥字部·頁1487	high
 𪀚	sōng	鳥	17	【玉篇】與𪁿同	unihan;康熙字典:亥集中·鳥字部·頁1487	high
@@ -44075,7 +44075,7 @@
 𪂒	hú	鳥	19	待考	unihan;待考	low
 𪂓	jū	鳥	19	又【篇海】同岨；石山戴土也	unihan;康熙字典:亥集中·鳥字部·頁1494	high
 𪂕	yǔ	鳥	19	○按𪂕，卽商羊也	unihan;康熙字典:亥集中·鳥字部·頁1494	high
-𪂚		鳥	19	蔞鵝也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪂚	lù	鳥	19	蔞鵝也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪂛	qí	鳥	19	待考	unihan;待考	low
 𪂜	méi	鳥	19	待考	unihan;待考	low
 𪂟	biē	鳥	19	【篇海類編】同䳤	unihan;康熙字典:備考 亥集·鳥字部·頁1494	high
@@ -44153,8 +44153,8 @@
 𪄹	cháng	鳥	22	䳯𪄹，鳥名	unihan;康熙字典v3f:亥集中/頁1498/第39;〔玉篇〕	high
 𪄺	kòu	鳥	22	待考	unihan;待考	low
 𪄻	chōng	鳥	22	【集韻】布穀也；【廣韻】𪇆舂，䳚鴠也	unihan;康熙字典:亥集中·鳥字部·頁1498	high
-𪄼		鳥	22	雌雉鳴也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
-𪅀		鳥	22	鳥也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪄼	yǎo	鳥	22	雌雉鳴也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪅀	nán	鳥	22	鳥也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪅂	zhāng	鳥	22	鳥名	unihan;康熙字典v3f:亥集中/頁1499/第12;〔玉篇〕	high
 𪅃	piǎo	鳥	22	鳥變也；【正字通】鳥毛色變也	unihan;康熙字典:亥集中·鳥字部·頁1499	high
 𪅄	sù	鳥	22	鵓𪅄，鳥也	unihan;康熙字典:亥集中·鳥字部·頁1499	high
@@ -44170,11 +44170,11 @@
 𪅙	chì	鳥	22	待考	unihan;待考	low
 𪅝	niǎo	鳥	22	待考	unihan;待考	low
 𪅟	yóng	鳥	22	鳥也（说文解字:legacy）	unihan;说文解字:legacy	low
-𪅡		鳥	22	天龠也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪅡	liù	鳥	22	天龠也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪅮	mì	鳥	22	𪅮肌，繼英也；又𪄋、鴓，同	unihan;康熙字典:補遺 亥集·鳥字部·頁1500	high
 𪅰	shū	鳥	23	本作舒，俗加鳥	unihan;康熙字典v3f:亥集中/頁1500/第17;〔爾雅·釋鳥〕	medium
 𪅲	xì	鳥	23	鳥名	unihan;康熙字典v3f:亥集中/頁1500/第19;〔玉篇〕	high
-𪅳		鳥	23	鳥少美長醜爲□離（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪅳	liú	鳥	23	鳥少美長醜爲□離（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪅴	è	鳥	23	水𪅴鳥	unihan;康熙字典v3f:亥集中/頁1500/第26;〔篇海〕	medium
 𪅵	zī	鳥	23	鳥名	unihan;康熙字典v3f:亥集中/頁1500/第28;〔集韻〕	medium
 𪅶		鳥	23	crane down; fine wool; a cloak	unihan	low
@@ -44188,16 +44188,16 @@
 𪆁	sī	鳥	23	【郭註】雅烏也；【廣雅】此類有三種，純黑反哺者，謂之烏	unihan;康熙字典:亥集中·鳥字部·頁1501	high
 𪆂	qú	鳥	23	【說文】𪄉𪆂也；【廣雅】𪄉𪆂，鳽也	unihan;康熙字典:亥集中·鳥字部·頁1501	high
 𪆃		鳥	23	【說文】作𪆝雕也；【毛傳】雕也	unihan;康熙字典:亥集中·鳥字部·頁1501	high
-𪆄		鳥	23	□□，桃蟲也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪆄	jiāo	鳥	23	□□，桃蟲也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪆇		鳥	23	古文𪇘字	unihan;康熙字典v3f:亥集中/頁1502/第06;〔字彙補〕	medium
 𪆋	xié	鳥	23	【字彙補】義與擷同	unihan;康熙字典:亥集中·鳥字部·頁1502	high
 𪆓		鳥	23	待考	unihan;待考	low
-𪆖		鳥	23	鷀也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪆖	yì	鳥	23	鷀也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪆗	sī	鳥	23	【字彙補】同𪆁	unihan;康熙字典:備考 亥集·鳥字部·頁1502	high
 𪆛	xū	鳥	23	待考	unihan;待考	low
 𪆠	fù	鳥	23	待考	unihan;待考	low
-𪆩		鳥	23	鳥黑色多子。師曠曰："南方有鳥，名曰羌□，黃頭赤目，五色皆備。"（说文解字:legacy）	legacy-seed;说文解字:legacy	low
-𪆫		鳥	23	□□也（说文解字:legacy）	unihan;说文解字:legacy	low
+𪆩	jiù	鳥	23	鳥黑色多子。師曠曰："南方有鳥，名曰羌□，黃頭赤目，五色皆備。"（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪆫	qú	鳥	23	□□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪆯	nóng	鳥	24	鴻也	unihan;康熙字典:亥集中·鳥字部·頁1502	high
 𪆰	yà	鳥	24	義𠀤同	unihan;康熙字典:亥集中·鳥字部·頁1502	high
 𪆱	liú	鳥	24	也詳𩿀字註	unihan;康熙字典:亥集中·鳥字部·頁1502	high
@@ -44230,7 +44230,7 @@
 𪇞	zhòu	鼓	25	待考	unihan;待考	low
 𪇟		鳥	25	待考	unihan;待考	low
 𪇠		鳥	25	【篇海類編】同難	unihan;康熙字典:備考 亥集·鳥字部·頁1503	high
-𪇬		鳥	25	卑居也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪇬	yù	鳥	25	卑居也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪇭	cài	鳥	26	【玉篇】鳩也	unihan;康熙字典:亥集中·鳥字部·頁1503	high
 𪇯	liú	鳥	26	鶩卵也	unihan;康熙字典:亥集中·鳥字部·頁1504	high
 𪇰	bǔ	鳥	26	【郭註】水鳥也；義𠀤同	unihan;康熙字典:亥集中·鳥字部·頁1504	high
@@ -44242,16 +44242,16 @@
 𪇷	jiá	鳥	26	□□也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪇹	là	鳥	26	【玉篇】𪇹䳴，飛起貌；義同	unihan;康熙字典:亥集中·鳥字部·頁1504	high
 𪈀	shòu	鳥	26	待考	unihan;待考	low
-𪈁		鳥	26	□鴜也（说文解字:legacy）	unihan;说文解字:legacy	low
+𪈁	zhēn	鳥	26	□鴜也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪈃	guō	鳥	27	𪈃公鳥，鴶鵴別名	unihan;康熙字典v3f:亥集中/頁1504/第15;〔集韻〕	medium
-𪈅		鳥	27	秸□，尸鳩（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪈅	jú	鳥	27	秸□，尸鳩（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪈆	mèng	鳥	27	鴟𪈆也	unihan;康熙字典:亥集中·鳥字部·頁1504	high
 𪈇	qián	鳥	27	鳥名	unihan;康熙字典v3f:亥集中/頁1504/第21;〔玉篇〕	high
 𪈈	lài	鳥	27	鳥名	unihan;康熙字典v3f:亥集中/頁1504/第22;〔篇海〕	medium
 𪈊	hé	鳥	27	䳆𪈊，鳥名	unihan;康熙字典v3f:亥集中/頁1504/第24;〔集韻〕	medium
 𪈋	tuán	鳥	27	鳥名	unihan;康熙字典v3f:亥集中/頁1504/第25;〔字彙補〕	medium
 𪈑	huī	鳥	27	待考	unihan;待考	low
-𪈒		鳥	27	□鷀也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪈒	lú	鳥	27	□鷀也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪈓		鳥	27	待考	unihan;待考	low
 𪈘	hōng	鳥	28	【山海經】鬲山，其陽多金，其隂多白瑉，蒲𪈘之水出焉，東流注于江	unihan;康熙字典:亥集中·鳥字部·頁1504	high
 𪈜	lǚ	鳥	28	𪇖𪈜鳥，今之郭公也；與鷜同	unihan;康熙字典:亥集中·鳥字部·頁1504	high
@@ -44293,7 +44293,7 @@
 𪉜	zhān	鹵	16	【集韻】鹹也	unihan;康熙字典:亥集下·鹵字部·頁1507	high
 𪉢	jīn	鹵	17	待考	unihan;待考	low
 𪉣	lǔ	鹵	18	豆名	unihan;康熙字典v3f:亥集下/頁1507/第14;〔集韻〕	medium
-𪉤		鹵	18	鹹也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪉤	cuó	鹵	18	鹹也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪉦	jiàn	鹵	19	【玉篇】鹹味也；鹹也	unihan;康熙字典:亥集下·鹵字部·頁1507	high
 𪉧	tàn	鹵	19	【廣韻】無味也	unihan;康熙字典:亥集下·鹵字部·頁1507	high
 𪉨	chāng	鹵	19	鹵漬也	unihan;康熙字典:亥集下·鹵字部·頁1507	high
@@ -44322,7 +44322,7 @@
 𪊢	shǐ	鹿	16	待考	unihan;待考	low
 𪊥	huán	鹿	17	獸似鹿	unihan;康熙字典v3f:亥集下/頁1509/第27;〔字彙〕	medium
 𪊧	guī	鹿	17	鹿屬（说文解字:legacy）	unihan;说文解字:legacy	low
-𪊨		鹿	17	大麋也。狗足（说文解字:legacy）	unihan;说文解字:legacy	low
+𪊨	jǐ	鹿	17	大麋也。狗足（说文解字:legacy）	unihan;说文解字:legacy	low
 𪊪	ǒu	鹿	17	獸名	unihan;康熙字典v3f:亥集下/頁1509/第36;〔字彙〕	medium
 𪊲		鹿	17	待考	unihan;待考	low
 𪊳	páo	鹿	17	鹿也	unihan;康熙字典:補遺 亥集·鹿字部·頁1510	high
@@ -44355,7 +44355,7 @@
 𪋟		鹿	22	待考	unihan;待考	low
 𪋡	pú	鹿	23	鹿相隨也	unihan;康熙字典:亥集下·鹿字部·頁1511	high
 𪋢	mí	鹿	23	鹿也	unihan;康熙字典:亥集下·鹿字部·頁1511	high
-𪋧		鹿	23	如小麋，臍有香（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪋧	shè	鹿	23	如小麋，臍有香（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪋫	yè	鹿	24	鹿相隨也；○按與𪋡字音別義同，字形亦近，疑必有譌	unihan;康熙字典:亥集下·鹿字部·頁1511	high
 𪋬	yǔ	鹿	24	同麌；鹿羣聚貌也	unihan;康熙字典:亥集下·鹿字部·頁1511	high
 𪋮	yù	鹿	25	似鹿而大也（说文解字:legacy）	unihan;说文解字:legacy	low
@@ -44363,7 +44363,7 @@
 𪋰	zhǔ	鹿	25	獸似鹿	unihan;康熙字典v3f:亥集下/頁1512/第02;〔字彙補〕	medium
 𪋳	líng	鹿	25	【龍龕】同𪋚	unihan;康熙字典:備考 亥集·鹿字部·頁1512	high
 𪋺	nòu	鹿	35	待考	unihan;待考	low
-𪋻		鹿	36	鹿行揚土也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪋻	chén	鹿	36	鹿行揚土也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪋾	líng	麥	13	欺𪋾也	unihan;康熙字典:亥集下·麥字部·頁1512	high
 𪋿		麥	13	待考	unihan;待考	low
 𪌀	liǎo	麥	13	待考	unihan;待考	low
@@ -44465,7 +44465,7 @@
 𪎩		麻	20	待考	unihan;待考	low
 𪎫	mǔ	麻	21	【說文】爛也；【廣雅】熟也	unihan;康熙字典:亥集下·麻字部·頁1515	high
 𪎭	méi	麻	23	millet	unihan	low
-𪎮		麻	23	旌旗，所以指麾也（说文解字:legacy）	unihan;说文解字:legacy	low
+𪎮	huī	麻	23	旌旗，所以指麾也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪎲	zuò	麻	31	義同	unihan;康熙字典:亥集下·麻字部·頁1516	high
 𪎴	tún	黃	14	黃色也	unihan;康熙字典:補遺 亥集·黃字部·頁1516	high
 𪎵	kàng	黃	15	【玉篇】黃色也；義同	unihan;康熙字典:亥集下·黃字部·頁1516	high
@@ -44583,7 +44583,7 @@
 𪑯	lèi	黑	21	【玉篇】黑也	unihan;康熙字典:亥集下·黑字部·頁1521	high
 𪑰	bīng	黑	21	【字彙】黑飾也；義同	unihan;康熙字典:亥集下·黑字部·頁1521	high
 𪑱	wū	黑	21	義同	unihan;康熙字典:亥集下·黑字部·頁1521	high
-𪑲		黑	21	黑有文也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪑲	yuè	黑	21	黑有文也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪑳	zhěn	黑	21	【正字通】黰，亦作𪑳；濕氣著衣物生斑沫也	unihan;康熙字典:亥集下·黑字部·頁1521	high
 𪑶	róu	黑	21	商世國名	unihan;康熙字典v3f:亥集下/頁1521/第27;〔字彙補〕	medium
 𪑷	wài	黑	21	虎也	unihan;康熙字典:亥集下·黑字部·頁1521	high
@@ -44699,7 +44699,7 @@
 𪕒	píng	鼠	19	鼠也	unihan;康熙字典:亥集下·鼠字部·頁1528	high
 𪕓	guāng	鼠	19	鼠也	unihan;康熙字典:亥集下·鼠字部·頁1528	high
 𪕔	ěr	鼠	19	鼠名	unihan;康熙字典v3f:亥集下/頁1528/第21;〔集韻〕	medium
-𪕚		鼠	20	竹鼠也。如大（说文解字:legacy）	unihan;说文解字:legacy	low
+𪕚	liú	鼠	20	竹鼠也。如大（说文解字:legacy）	unihan;说文解字:legacy	low
 𪕝	cù	鼠	20	𪕝鼩，小鼠	unihan;康熙字典v3f:亥集下/頁1528/第27;〔集韻〕	medium
 𪕞	jùn	鼠	20	鼠名	unihan;康熙字典:亥集下·鼠字部·頁1528	high
 𪕦	xiǔ	鼠	20	待考	unihan;待考	low
@@ -44750,7 +44750,7 @@
 𪗂	chán	鼻	31	【玉篇】鼻高貌；義同	unihan;康熙字典:亥集下·鼻字部·頁1531	high
 𪗅	qí	齊	16	病也	unihan;康熙字典:亥集下·齊字部·頁1531	high
 𪗆	qí	齊	17	𪗆，美貌；又【正字通】俗以𪗆爲𢋿舍字	unihan;康熙字典:亥集下·齊字部·頁1531	high
-𪗇		齊	18	□□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪗇	qí	齊	18	□□也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪗉	zī	齊	19	黍稷在器曰𪗉	unihan;康熙字典v3f:亥集下/頁1531/第17;〔玉篇〕	high
 𪗋	zī	齊	20	緶也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪗍	qí	齊	22	【說文】等也；義同；等也	unihan;康熙字典:亥集下·齊字部·頁1532;說文解字注:卷07·齊	high
@@ -44779,7 +44779,7 @@
 𪗻	zhì	齒	21	齒堅也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪗽	kuò	齒	21	噍（说文解字:legacy）	unihan;说文解字:legacy	low
 𪗾	xiá	齒	21	齒堅（说文解字:legacy）	unihan;说文解字:legacy	low
-𪗿		齒	21	齒分骨（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪗿	là	齒	21	齒分骨（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪘀	pián	齒	21	【玉篇】𠀤齒也；義同	unihan;康熙字典:亥集下·齒字部·頁1534	high
 𪘁	tà	齒	21	(Cant.) to bite	unihan	low
 𪘃	yǐ	齒	21	待考	unihan;待考	low
@@ -44813,13 +44813,13 @@
 𪙃	óu	齒	24	【五音篇海】同齵	unihan;康熙字典:備考 亥集·齒字部·頁1535	high
 𪙇		齒	24	待考	unihan;待考	low
 𪙈	hú	齒	24	齧也	unihan;康熙字典:補遺 亥集·齒字部·頁1535	high
-𪙉		齒	25	齒參差（说文解字:legacy）	unihan;说文解字:legacy	low
+𪙉	cī	齒	25	齒參差（说文解字:legacy）	unihan;说文解字:legacy	low
 𪙊	yàn	齒	25	齒差也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪙌	qiè	齒	25	【說文】齒差也；又【玉篇】治骨也	unihan;康熙字典:亥集下·齒字部·頁1535	high
 𪙍	bó	齒	25	噍堅也（说文解字:legacy）	unihan;说文解字:legacy	low
 𪙎	qiāng	齒	25	又【正字通】齧聲	unihan;康熙字典:亥集下·齒字部·頁1535	high
 𪙏	jiè	齒	25	齒聲	unihan;康熙字典v3f:亥集下/頁1535/第35;〔集韻〕	medium
-𪙑		齒	25	齒差也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
+𪙑	qiè	齒	25	齒差也（说文解字:legacy）	legacy-seed;说文解字:legacy	low
 𪙛	nì	齒	26	(Cant.) decayed teeth; tongue-tied	unihan	low
 𪙝		齒	26	小齒	unihan;康熙字典v3f:亥集下/頁1536/第02;〔玉篇〕	high
 𪙞	chǎn	齒	26	小兒齒	unihan;康熙字典v3f:亥集下/頁1536/第03;〔玉篇〕	high

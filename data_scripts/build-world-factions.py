@@ -168,8 +168,8 @@ FACTIONS = [
          region_note="巴布尔所建印度次大陆伊斯兰帝国，阿克巴后疆域极盛，十九世纪沦为英国殖民附庸。",
          color="世·孔雀青", hex="#2E8A8A", confidence="medium"),
     dict(id="ottoman", name="奥斯曼", dynasty="奥斯曼帝国",
-         start_year=1299, end_year=1923, capital="伊斯坦布尔",
-         coord="28.98000,41.01000", seat="伊斯坦布尔",
+         start_year=1299, end_year=1923, capital="伊斯坦布尔（君士坦丁堡）",
+         coord="28.98000,41.01000", seat="君士坦丁堡",
          region_note="安纳托利亚突厥王朝，1453 取君士坦丁堡，控巴尔干与地中海东岸，一战后解体。",
          color="世·奥斯曼红", hex="#B03A3A", confidence="medium"),
     # —— 东亚边缘 ——
@@ -179,8 +179,8 @@ FACTIONS = [
          region_note="平安京朝廷至战国大名割据阶段；与中国侧战役中的日本海盗/倭寇条目分属不同分层。",
          color="世·樱灰", hex="#9C6E7A", confidence="medium"),
     dict(id="korea", name="朝鲜", dynasty="高丽/朝鲜王朝",
-         start_year=918, end_year=1910, capital="汉城",
-         coord="126.98000,37.57000", seat="汉城",
+         start_year=918, end_year=1910, capital="汉城（今首尔）",
+         coord="126.98000,37.57000", seat="首尔",
          region_note="朝鲜半岛王氏高丽与李氏朝鲜，半岛农耕政权，邻接辽金蒙古与明清。",
          color="世·青瓷", hex="#5E9A8A", confidence="medium"),
     # —— 中世纪西欧 / 部落联军 / 近代 ——

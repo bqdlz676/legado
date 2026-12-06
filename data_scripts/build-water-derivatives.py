@@ -53,8 +53,6 @@ ASSETS = ROOT / "app" / "src" / "main" / "assets"
 WATER_DIR = ASSETS / "map" / "water"
 CACHE_DIR = ROOT / "data_scripts" / "_cache"
 UNRES_WATER = ASSETS / "_unresolved" / "water.tsv"
-# water 域源表（*_unresolved.tsv）：台账与源表交叉对账要求缺口双边在册，故同步镜像。
-WATER_UNRES_SOURCE = WATER_DIR / "water_unresolved.tsv"
 
 NE_LAKES = CACHE_DIR / "ne_10m_lakes.geojson"
 NE_COAST = CACHE_DIR / "ne_10m_coastline.geojson"
@@ -564,7 +562,8 @@ def build_index(lakes: list[dict], coasts: list[dict], defects: list[dict],
         "schemaVersion": 3,
         "note": "非 place_entity v1 冻结表：map/water/ 为线/面水系自定 schema；"
                 "湖面多边形与岸线切片由 build-water-derivatives.py 装配，河网与湖中线"
-                "标注层归 build-water-layers.py。",
+                "标注层归 build-water-layers.py。本 _index.json 由 derivatives 单一"
+                "拥有并装配，兄弟脚本只读；inheritedFiles 为他主产物清点快照，非自有契约。",
         "schema": {
             "id": "图层内稳定主键：ne10lake-### / coast-###，按确定性键排序后编号，重跑不变",
             "name": "中文正名；快照无中文名时退英文；允许为空（计入无名）",
@@ -698,8 +697,6 @@ LEDGER_GAPS: list[dict] = [
 
 LEDGER_HEADER = ("id\tdomain\tsubject\tmissingFields\ttriedSources\tnextSources\t"
                   "retryPolicy\tattempts\tlastAttemptUtc\tstatus\tnote")
-SOURCE_HEADER = ("id\tdomain\tsubject\tmissingFields\ttriedSources\tnextSources\t"
-                 "retryPolicy\treason\tnote")
 
 
 def sync_ledger() -> None:
@@ -732,35 +729,9 @@ def sync_ledger() -> None:
     for rid in order:
         lines.append(existing[rid])
     atomic_write(UNRES_WATER, "\n".join(lines) + "\n")
-
-    # 镜像到 water 域源表：交叉对账判据③要求台账行在源表也在册，否则记「待销账」。
-    src_existing: dict[str, str] = {}
-    src_order: list[str] = []
-    if WATER_UNRES_SOURCE.exists():
-        for line in WATER_UNRES_SOURCE.read_text(encoding="utf-8").splitlines():
-            if not line.strip() or line.lstrip().startswith("#"):
-                continue
-            cols = line.split("\t")
-            if cols[0] == "id":
-                continue
-            src_existing[cols[0]] = line
-            src_order.append(cols[0])
-
-    for gap in LEDGER_GAPS:
-        if gap["id"] in src_existing:
-            continue
-        src_existing[gap["id"]] = "\t".join([
-            gap["id"], "water", gap["subject"], gap["missingFields"],
-            gap["triedSources"], gap["nextSources"], policy,
-            gap["missingFields"], gap["note"],
-        ])
-        src_order.append(gap["id"])
-
-    src_lines = ["# water 域未解台账（build-water-derivatives.py 派生；三要素齐："
-                 "缺什么 / 试过源 / 下一源与策略）", SOURCE_HEADER]
-    for rid in src_order:
-        src_lines.append(src_existing[rid])
-    atomic_write(WATER_UNRES_SOURCE, "\n".join(src_lines) + "\n")
+    # 注：``map/water/water_unresolved.tsv`` 归 build-water-polygon.py 独占（河 / 湖 /
+    # 岸线未解证据源表），derivatives 不再镜像双写；本段缺口只入统一台账
+    # ``_unresolved/water.tsv``，避免两个脚本整文互覆同一证据表。
 
 
 # ── 装配入口 / 命令 ──────────────────────────────────────────────────────────────
@@ -780,8 +751,7 @@ def assemble() -> dict:
 
 
 def cmd_build() -> int:
-    # 先落台账镜像，再装配索引：索引继承文件清点含 water_unresolved.tsv，
-    # 顺序反了索引登记的继承 sha 会过期（二阶影响：--check 误报漂移）。
+    # 先把本段缺口并入统一台账，再装配索引；索引 inheritedFiles 按磁盘现算清点。
     sync_ledger()
     assembled = assemble()
     atomic_write(WATER_DIR / "lakes_poly.json", assembled["lake_text"])
@@ -794,6 +764,31 @@ def cmd_build() -> int:
     print("WATER-DERIV: 湖面 %d（境内 %d）/ 岸线 %d 段 / 坏点 %d / 无名 %d"
           % (t["lakes"], t["lakesCn"], t["coastlineSegments"], t["defects"], t["unnamed"]))
     return 0
+
+
+# derivatives 单一拥有 ``map/water/_index.json``；兄弟脚本（build-water-layers /
+# build-water-polygon）只读该索引，不回写。``inheritedFiles`` 是他主产物的清点
+# 快照，其字节 / sha 为索引写入时点的建议值，所有权归对应脚本；本闸只核对登记名册
+# 与在盘存在性，不把他主产物后续改写造成的字节 / sha 漂移记为 derivatives 问题。
+_INDEX_OWNED_KEYS = ("layer", "schemaVersion", "note", "schema", "clip",
+                     "files", "totals", "gaps", "license")
+
+
+def _index_consistent(actual: dict, expected: dict) -> list[str]:
+    """归属感知对账：自有块全量比对；inheritedFiles 只比名册与在盘存在性。"""
+    problems: list[str] = []
+    for key in _INDEX_OWNED_KEYS:
+        if actual.get(key) != expected.get(key):
+            problems.append("_index.json：自有块 %s 与重算结果不一致" % key)
+    act_inh = actual.get("inheritedFiles", {})
+    exp_inh = expected.get("inheritedFiles", {})
+    if set(act_inh) != set(exp_inh):
+        problems.append("_index.json：inheritedFiles 登记名册不一致（%s vs %s）"
+                        % (sorted(act_inh), sorted(exp_inh)))
+    for name in exp_inh:
+        if not (WATER_DIR / name).exists():
+            problems.append("_index.json：继承件 %s 磁盘缺失" % name)
+    return problems
 
 
 def cmd_check() -> int:
@@ -818,8 +813,7 @@ def cmd_check() -> int:
         problems.append("_index.json：缺失")
     else:
         actual_index = json.loads(index_path.read_text(encoding="utf-8"))
-        if actual_index != assembled["index"]:
-            problems.append("_index.json：与重算结果不一致（条数 / 字节 / sha 漂移）")
+        problems += _index_consistent(actual_index, assembled["index"])
 
     t = assembled["index"]["totals"]
     # 缺口数：既未入选又未登记缺陷的源要素必须为 0（不允许静默跳过）。

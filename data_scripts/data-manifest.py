@@ -14,6 +14,7 @@
 - DICT   char_* / ci_* / en_dict.bin / zh_ci.bin / ci_pinyin.bin / st.txt / ts.txt。
 - ALLUSION allusion.txt。
 - ASTRO  astro/*.csv。
+- ANOMALY anomaly/*.tsv（异象史源表，外部补源，与内置 REGISTRY 兜底并存）。
 - ERA    era.json。
 - BOOK   books/*.txt。
 地图战役/势力 js、web/relation/textmate/defaultData/fonts/bg 等壳资源不在本清单口径，
@@ -66,7 +67,7 @@ SKIP_EXTS = {".md", ".bak", ".sqlite", ".sqlite3", ".sha256"}
 
 DOMAIN_LABEL = {
     "GEO": "地理", "PERSON": "人物", "DICT": "词典", "ALLUSION": "典故",
-    "ASTRO": "天文", "ERA": "纪年", "BOOK": "书籍", "ENTITY": "名物",
+    "ASTRO": "天文", "ANOMALY": "异象", "ERA": "纪年", "BOOK": "书籍", "ENTITY": "名物",
     "CALENDAR": "历法", "READING": "阅读资产", "LEXICON": "典故词条",
 }
 
@@ -105,6 +106,9 @@ PATH_GENERATOR = {
     "people/person_l1.txt": "build-person-l1.py",
     "people/person_l1_map.tsv": "build-person-l1.py",
     "people/person_l1_unresolved.tsv": "build-person-l1.py",
+    "people/person_l1_alignment.tsv": "align-person-l1.py",
+    "people/person_l1_legacy_supplement.tsv": "align-person-l1.py",
+    "anomaly/sources.tsv": "build-anomaly-sources.py",
     # 2026-12-02 数据域归 A 时从 B 线接管：三表由 B 产、A 落盘登记，脚本随数据一起入库。
     # 为什么必须登记：不登记则清单看不见，等于三张无人校验的表进包。
     "people/person_l1_index.tsv": "build_person_index.py",
@@ -266,6 +270,8 @@ def classify(rel_path: str) -> str:
         return "READING"
     if head == "lexicon":
         return "LEXICON"
+    if head == "anomaly":
+        return "ANOMALY"
     if base in GEO_FILES:
         return "GEO"
     # 分层现代/历史地名层（D-04 两段式：modern 代码主键 / historical 契约 id 主键）；

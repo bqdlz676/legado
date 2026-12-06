@@ -192,4 +192,21 @@ class DataAssetRegistryTest {
         )
         assertTrue("术数表字段齐应准入", DataAssetRegistry.admit(probe) is AdmissionVerdict.Admitted)
     }
+
+    /** 准入闸对异象域生效：史源表必填列齐 → Admitted，整域准入。 */
+    @Test
+    fun `准入闸 异象域史源表列齐 准入通过`() {
+        val probe = AssetProbe(
+            domainRaw = "ANOMALY",
+            assetName = "anomaly/sources.tsv",
+            present = true,
+            fieldNames = listOf(
+                "anomalyId", "bookName", "sectionName", "lineNo", "quote", "sourceResolved",
+            ),
+            version = "1.0",
+        )
+        assertTrue("异象史源表列齐应准入", DataAssetRegistry.admit(probe) is AdmissionVerdict.Admitted)
+        val report = DataAssetRegistry.admitDomain(DataDomain.ANOMALY, listOf(probe))
+        assertTrue("异象域整域应准入", report.admitted)
+    }
 }

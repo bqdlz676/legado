@@ -2,6 +2,8 @@ package io.legado.app.audio
 
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -57,6 +59,14 @@ class InkSoundPoolTest {
             val pool = FakePool()
             pools += pool
             return pool
+        }
+    }
+
+    /** 内存三态桩：留存最近写入码，供断言同源状态位读写闭环（对齐 D26 MemoryStore）。 */
+    private class MemoryModeStore(private var code: Int? = null) : InkSoundPool.SfxModeStore {
+        override fun readModeCode(): Int = code ?: -1
+        override fun writeModeCode(code: Int) {
+            this.code = code
         }
     }
 
@@ -157,5 +167,90 @@ class InkSoundPoolTest {
         assertEquals(12, sink.messages.size)
         assertTrue(sink.messages.all { it.contains("占位缺失") })
         assertTrue(sink.throwables.all { it == null })
+    }
+
+    @Test
+    fun `全静态 play 零触达底层池且不记降级告警`() {
+        val factory = FakeFactory()
+        val sink = RecordingSink()
+        val store = MemoryModeStore(SfxMode.MUTED.code)
+        InkSoundPool.bindFactory(factory)
+        InkSoundPool.bindWarningSink(sink)
+        InkSoundPool.bindModeStore(store)
+
+        for (key in SfxAssetKeys.PLAYABLE) {
+            InkSoundPool.play(key)
+        }
+
+        assertEquals("MUTED 闸门提前返回，底层池零发声", 0, factory.pools.first().playCount)
+        assertEquals("MUTED 不产生降级告警", 0, sink.messages.size)
+    }
+
+    @Test
+    fun `非静音态越过静音闸门，走到缺资产降级路径`() {
+        val factory = FakeFactory()
+        val sink = RecordingSink()
+        InkSoundPool.bindFactory(factory)
+        InkSoundPool.bindWarningSink(sink)
+        InkSoundPool.bindModeStore(MemoryModeStore(SfxMode.ALL.code))
+
+        InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
+
+        // 闸门放行后，占位期 soundIds 为空 → 走缺资产 no-op 告警；不得被静音闸门拦下。
+        assertTrue(sink.messages.any { it.contains("资产缺失") })
+        assertEquals(0, factory.pools.first().playCount)
+    }
+
+    @Test
+    fun `白名单只放行注册表内登记键`() {
+        assertTrue(InkSoundPool.isAllowedAssetKey(SfxAssetKeys.SFX_TAP_BUTTON))
+        assertTrue(InkSoundPool.isAllowedAssetKey(SfxAssetKeys.SFX_BUBBLE_DISMISS))
+        assertTrue(InkSoundPool.isAllowedAssetKey(SfxAssetKeys.SFX_RIVER_CROSS))
+        assertFalse(InkSoundPool.isAllowedAssetKey("sfx.not_a_real_key"))
+        assertFalse(InkSoundPool.isAllowedAssetKey(""))
+    }
+
+    @Test
+    fun `三态经同一桩口读写落盘，循环序与枚举一致`() {
+        val store = MemoryModeStore()
+        InkSoundPool.bindModeStore(store)
+
+        assertEquals(SfxMode.ALL, InkSoundPool.currentMode)
+
+        InkSoundPool.setMode(SfxMode.SFX_ONLY)
+        assertEquals(SfxMode.SFX_ONLY.code, store.readModeCode())
+        assertEquals(SfxMode.SFX_ONLY, InkSoundPool.currentMode)
+
+        val next = InkSoundPool.cycleMode()
+        assertEquals(SfxMode.MUTED, next)
+        assertEquals(SfxMode.MUTED.code, store.readModeCode())
+        assertEquals(SfxMode.MUTED, InkSoundPool.currentMode)
+    }
+
+    @Test
+    fun `无桩时当前态回落默认全响`() {
+        assertSame(SfxMode.ALL, InkSoundPool.currentMode)
+        assertEquals(SfxMode.ALL.toastLabel, InkSoundPool.currentModeLabel)
+    }
+
+    @Test
+    fun `注册表时长预算与切片表序对齐，两项静音为零`() {
+        // 切片-23:15 至 :28 逐行目标时长（复合层求和）：20 / 80+40 / 60+30 / 0 / 100 / 80 /
+        // 50 / 0 / 15 / 80 / 30 / 40 / 120 / 50 ms；±20% 实测归批 1 资产入库后度量。
+        val expectedBudgets = listOf(
+            20, 120, 90, 0, 100, 80, 50, 0, 15, 80, 30, 40, 120, 50,
+        )
+        assertEquals(expectedBudgets.size, SfxAssetRegistry.ALL.size)
+        SfxAssetRegistry.ALL.forEachIndexed { index, entry ->
+            val budget = expectedBudgets[index]
+            if (entry.silent) {
+                assertEquals("静音项时长预算必须为 0", 0, budget)
+            } else {
+                assertTrue("可播键时长预算必须为正: ${entry.assetKey}", budget > 0)
+            }
+        }
+        // 两项静音项固定在表序第 4 / 第 8 行（切片-23:18/:22）。
+        assertEquals(SfxAssetKeys.SFX_BUBBLE_DISMISS, SfxAssetRegistry.ALL[3].assetKey)
+        assertEquals(SfxAssetKeys.SFX_MAGNIFIER_DISMISS, SfxAssetRegistry.ALL[7].assetKey)
     }
 }

@@ -101,6 +101,7 @@ object PersonProvider : BubbleProvider {
             BubbleCandidate(
                 query = other.name,
                 display = if (decor.isBlank()) other.name else "${other.name}（$decor）",
+                personId = other.personId,
             )
         }
 
@@ -109,6 +110,18 @@ object PersonProvider : BubbleProvider {
         val phonetic = runCatching {
             PersonProfile.pinyinOf(canonical.ifBlank { selected.name })
         }.getOrNull()?.takeIf { it.isNotBlank() }
+
+        // D8 附加字段：同场名册 / 首末出场分别走两个独立槽位解析器收口；名册未注入、
+        // 出场表未索引等边界一律回退空列表 / null，不在人名气泡上凭上下文补人补位置。
+        val coPresence = runCatching {
+            (CoPresenceProvider.resolve(selected.name, anchor) as? CoPresenceResult.Hit)
+                ?.others.orEmpty()
+        }.getOrNull().orEmpty()
+
+        val appearance = runCatching {
+            (AppearIndexProvider.resolve(selected.name, anchor) as? AppearIndexResult.Hit)
+                ?.let { AppearIndexProvider.appearanceOf(it) }
+        }.getOrNull()
 
         return BubbleContent(
             kind = BubbleKind.PERSON,
@@ -126,6 +139,8 @@ object PersonProvider : BubbleProvider {
             ),
             candidates = candidates,
             source = selected.source.label,
+            coPresence = coPresence,
+            appearance = appearance,
         )
     }
 

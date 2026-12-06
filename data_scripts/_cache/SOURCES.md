@@ -10,9 +10,9 @@
 | 源名 | 用途域 | 许可（以源站声明为准） | 快照目录 | 更新频率 | 现状快照 / 缺口 |
 | --- | --- | --- | --- | --- | --- |
 | CBDB（中国历代人物传记资料库） | 人物：姓名/字号/生卒/朝代/身份 | CC BY-NC 4.0（非商用；商用需另获授权） | `cbdb-<YYYYMMDD>/` | 季度 | 现状 `cbdb_person.txt`（待迁规范目录） |
-| CHGIS（中国历史地理信息系统） | 地理：历史疆域/地名沿革 | 学术研究使用，商用授权另询 | `chgis-<YYYYMMDD>/` | 年度 | **缺口**：尚无独立快照 |
+| CHGIS（中国历史地理信息系统） | 地理：历史疆域/地名沿革 | V6 EULA：仅限非商用学术研究与教育用途；商用须另签 CHGIS Commercial Data License；§5 禁止整体再分发/重打包；强制引用 "CHGIS Version 6. (c) Fairbank Center for Chinese Studies and the Institute for Chinese Historical Geography at Fudan University, Dec 2016."（Dataverse 部分元数据标 CC0-1.0，图层实体受 EULA 约束） | `chgis-20261206/` | 年度 | 2026-12-06 探测可达：主站 `chgis.fas.harvard.edu`；图层在 Harvard Dataverse 集合 `chgis_v2`…`chgis_v6`（1820 / 1911 / 时间序列府县点面、水系湖泊，WGS84 与 Xian80 双投影）。快照仅留参考件：`CHGIS_V6_EULA.txt/.pdf`、`CHGIS_V6_README.txt`、`CHGIS_data_dictionary.zip`（字段字典）、`China_Periods_ReignDates.zip`（朝代/纪年年代锚）；**图层 shapefile 未拉取、不进随包**。仓内现状：`place_entity.txt` 134 行、`ancient_coords.tsv` 10,516 行均无 CHGIS 收录号，method 全为 modern-county-seat / centroid-of-region / modern-alias，0 条 CHGIS 权威锚点；替代锚点源 Natural Earth（PD）、NGA GNS（PD）、GeoNames（CC BY 4.0 需署名） |
 | ctext（中国哲学书电子化计划） | 文献：引文/字频/正文出处 | 见站点版权页（GPL/数据复用条款） | `ctext-<YYYYMMDD>/` | 季度 | **缺口**：尚无独立快照 |
-| Unihan（Unicode 汉字数据库） | 词典：字形/读音/释义 | Unicode 自由许可（Unicode License） | `unihan-<YYYYMMDD>/` | 年度 | 快照已落 `unihan-20261202/Unihan_Variants.txt`（726,700 B）；**缺口**：快照内无 LICENSE 原文，`sources/Unihan.zip` 的 `unzip -l` 也未见 license/readme |
+| Unihan（Unicode 汉字数据库） | 词典：字形/读音/释义 | Unicode License V3（宽松自由许可；许可原文已随快照存档） | `unihan-20261206/`；脚本输入 `data_scripts/sources/Unihan.zip` | 年度 | 2026-12-06 拉取 `https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip`，8,340,649 B，sha256 `4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e`；8 成员（Readings / IRGSources / Variants / DictionaryLikeData 等）；离线解析 102,999 字头（kDefinition 23,310 / kMandarin 44,355）；许可原文 `unihan-20261206/LICENSE.txt`，清单 `unihan-20261206/MANIFEST.json` |
 | Natural Earth | 地理：水系/底图矢量 | 公有领域（Public Domain） | `naturalearth-<YYYYMMDD>/` | 年度 | 现状 `ne_50m_rivers.geojson`、`ne_110m_rivers.geojson`、`ne_10m_lakes.geojson`、`ne_10m_coastline.geojson`、`ne_10m_admin_0_countries.geojson`、`ne_10m_rivers_lake_centerlines.geojson`（待迁规范目录） |
 | Wikidata | 交叉验证：人物/地名消歧 | CC0（公有领域贡献） | `wikidata-<YYYYMMDD>/` | 季度 | **缺口**：尚无快照 |
 | HYG / BSC5（Yale Bright Star Catalogue） | 天文：亮星坐标/星等/光谱 | BSC5 分量公版；HYG 汇编按 `docs/台账-数据源许可.md` 条目 S-04 记 **CC BY-SA 4.0**（含相同方式共享义务，与「公版研究数据」笼统口径不同） | `hyg-<YYYYMMDD>/` | 年度 | 现状 `src/hygdata_v41.csv`（33,932,548 B）；**缺口**：快照内无 LICENSE 抄本，LICENSE 地址仅以字符串存在于 `astro_build_pyramid.py::licenseUrl` |
@@ -40,6 +40,7 @@
 | Wikidata `www.wikidata.org` | SSL 连接超时 | 不可达；离线 dump 体量过大，本轮不取 |
 | DBpedia `dbpedia.org` 200；`downloads.dbpedia.org` 502 | 站点可达、下载域不可达 | 无现成可批量入包的国内乡镇/村 WGS-84 点位表 |
 | 红线排除（沿用 R3） | `88250/city-geo`（百度 BD-09）、`xiangyuecn` 类（高德 GCJ-02）、`xmc811/mapchina`（GPL-3 / OSM ODbL） | 坐标系非法或触零 copyleft 红线，一律不收 |
+| CC-CEDICT（MDBG 发布，`mdbg.net/chinese/dictionary?page=cc-cedict`） | 2026-12-06 可达；快照 `cedict-20261206/cedict.txt`（+ `.txt.gz`），125,527 条，gz 3,989,266 B / txt 9,887,200 B；gz sha256 `db0f2dfb53755f47a448c87067d42d195af315965833d61917921ee30f4e7272`；字段 `trad simp [pinyin] /gloss/` 全量解析通过；与 `zh_ci.bin` 词键重叠 37,794（31.0%） | 许可 **CC BY-SA 4.0**（署名 + 相同方式共享）：并入随包词典资产会触发 SA 传染义务，与仓内 GPLv3 应用及 PD/自有词典层混编存在许可冲突；且词条释义为英文，与 `zh_ci` 中文释义槽位 schema 不匹配，31% 键已重复。本轮只入快照/台账作交叉核对参考，不直灌随包 bin；若另出独立可选词典包并整体按 BY-SA 4.0 履行署名 + SA 发布，需法务/产品另行决策 |
 
 ## 三、新增数据源规程
 

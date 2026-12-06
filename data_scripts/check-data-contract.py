@@ -190,6 +190,19 @@ TABLES = {
         "needs_confidence": False,
         "enum_cols": {},
     },
+    "anomaly_source": {
+        "label": "异象史源",
+        "fields": ["anomalyId", "bookName", "sectionName", "lineNo", "quote",
+                   "sourceResolved", "fallbackReason"],
+        "required": ["anomalyId", "bookName", "sectionName", "lineNo", "quote",
+                     "sourceResolved"],
+        "needs_source": False,
+        "needs_confidence": False,
+        "enum_cols": {},
+        # sourceResolved=false 为兜底行：bookName/sectionName/lineNo/quote 留空合法，
+        # 改要求 fallbackReason 非空；有源行四字段必填。
+        "fallback_rows": True,
+    },
     # 职官制度实体表（2026-12-03）：7 列沿用名物表口径；book 列即出处锚点，
     # 无独立 source 列，故 needs_source=False；confidence 仍为全局必填标签。
     "office": {
@@ -329,6 +342,7 @@ LOCATION_RULES = {
     "people/": ["person_core.txt", "person.txt", "person_alias.txt",
                 "person_relation", "person_route"],
     "books/": ["cn/", "en/"],
+    "anomaly/": ["sources.tsv"],
 }
 
 # 文件注册表：assets 相对路径 → 表 / 类型 / 物理列映射。
@@ -486,6 +500,14 @@ FILE_REGISTRY = [
         "cols": {"variant": 0, "standard": 1},
         "physical_cols": 2, "aux": True,
     },
+    {
+        "path": "anomaly/sources.tsv", "table": "anomaly_source", "kind": "tsv",
+        "expect_dir": "anomaly/",
+        "cols": {"anomalyId": 0, "bookName": 1, "sectionName": 2, "lineNo": 3,
+                 "quote": 4, "sourceResolved": 5, "fallbackReason": 6},
+        "physical_cols": 7,
+    },
+
     # 职官 / 刑律制度实体表（2026-12-03）：7 列平铺于 entity/，与名物表同口径。
     {
         "path": "entity/office.tsv", "table": "office", "kind": "tsv",
@@ -699,9 +721,15 @@ def check_tsv(reg: dict) -> dict:
                 return None
             return row[idx]
 
+        resolved = val("sourceResolved")
+        fb_row = table.get("fallback_rows") and resolved == "false"
         for req in table["required"]:
+            if fb_row and req in ("bookName", "sectionName", "lineNo", "quote"):
+                continue
             if req in cols and _blank(val(req)):
                 bump("REQUIRED-EMPTY:" + req)
+        if fb_row and _blank(val("fallbackReason")):
+            bump("REQUIRED-EMPTY:fallbackReason")
         for field, enum_name in enum_cols.items():
             v = val(field)
             if v is not None and not _blank(v) and v not in ENUMS[enum_name]:

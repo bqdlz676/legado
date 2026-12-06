@@ -83,4 +83,18 @@ class BookHighlightTest {
         assertFalse(highlight.pinLayoutTitleLength(currentTitleLength = 9))
         assertEquals(5, highlight.layoutTitleLength)
     }
+
+    @Test
+    fun `top level color defaults zero and wins over style color`() {
+        val highlight = BookHighlight()
+        assertEquals(0, highlight.color)
+        val styleColor = 0xFF1976D2.toInt()
+        assertEquals(styleColor, highlight.resolvedColor(styleColor))
+
+        val painted = highlight.copy(color = 0xFFD32F2F.toInt())
+        assertEquals(0xFFD32F2F.toInt(), painted.resolvedColor(styleColor))
+
+        val restored = GSON.fromJson(GSON.toJson(painted), BookHighlight::class.java)
+        assertEquals(0xFFD32F2F.toInt(), restored.color)
+    }
 }
