@@ -73,7 +73,7 @@ class ArtifactAliasMergeTest {
 
     @Test
     fun `前缀长差不归并`() {
-        val result = ArtifactAliasMerge.merge(listOf(entry("三国演义"), entry("三国")))
+        val result = ArtifactAliasMerge.merge(listOf(entry("三国演义红楼"), entry("三国")))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         assertEquals(2, merged(result).groups.size)
