@@ -7,6 +7,7 @@ import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
 import io.legado.app.help.chrono.ContextAnchor
+import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -54,6 +55,11 @@ class InkBubbleBenchmarkTest {
             ),
             source = "CHGIS 对齐种子",
         )
+    }
+
+    @After
+    fun tearDown() {
+        ContextAnchor.reset()
     }
 
     /** 单次 UI 装配纯路径：候选循环一步 + 动作路由 + 时间轴模型构建。 */

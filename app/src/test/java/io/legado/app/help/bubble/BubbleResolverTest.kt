@@ -3,6 +3,7 @@ package io.legado.app.help.bubble
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ChronoPlaces
 import io.legado.app.help.chrono.ContextAnchor
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -25,6 +26,11 @@ class BubbleResolverTest {
     fun setUp() {
         ContextAnchor.reset()
         ChronoPlaces.resetForTest()
+    }
+
+    @After
+    fun tearDown() {
+        ContextAnchor.reset()
     }
 
     // ---------- 桩件 ----------
