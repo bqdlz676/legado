@@ -41,7 +41,7 @@ class CrossGateNestingContractTest {
         val OTHER_FOREGROUND_HOSTS = listOf(
             "io/legado/app/ui/book/info/BookInfoActivity.kt",
             "io/legado/app/ui/browser/WebViewActivity.kt",
-            "io/legado/app/ui/login/WebViewLoginFragment.kt",
+            "io/legado/app/ui/login/WebViewLoginScreen.kt",
             "io/legado/app/ui/rss/read/ReadRssActivity.kt",
             "io/legado/app/ui/video/VideoPlayerActivity.kt",
         )

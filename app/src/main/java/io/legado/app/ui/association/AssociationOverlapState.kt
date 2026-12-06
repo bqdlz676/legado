@@ -111,7 +111,7 @@ object AssociationOverlapLimits {
 
     /**
      * 迭代轮次兜底上限：对齐既有力模型 MAX_STEPS = 300
-     * （app/src/main/java/io/legado/app/ui/main/RelationForceModel.kt:72；
+     * （app/src/main/java/io/legado/app/ui/components/graph/ForceGraphModel.kt:72；
      * 同包 RelationLayoutState.kt:117），防欠推振荡永不收敛。
      */
     const val MAX_ITERATIONS: Int = 300
@@ -119,7 +119,7 @@ object AssociationOverlapLimits {
     /**
      * 节点轮廓间最小留白（px）兜底：规格未在册（docs/路线-D15-现代小说人物关系.md:154
      * 物理参数属 F-73 待裁）；对齐既有力模型最小间距守卫 MIN_DIST 4px
-     * （RelationForceModel.kt:87），取 4.0px 轮廓到轮廓留白。
+     * （ForceGraphModel.kt:87），取 4.0px 轮廓到轮廓留白。
      */
     const val DEFAULT_NODE_MIN_GAP_PX: Double = 4.0
 

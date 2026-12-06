@@ -111,7 +111,7 @@ object LayoutLimits {
 
     /**
      * 迭代步数兜底上限：路线未给步数口径；对齐既有 D14 模型
-     * `app/src/main/java/io/legado/app/ui/main/RelationForceModel.kt:72`
+     * `app/src/main/java/io/legado/app/ui/components/graph/ForceGraphModel.kt:72`
      * 「兜底步数上限 300」，防欠阻尼振荡永不收敛。
      */
     const val MAX_STEPS: Int = 300

@@ -1,4 +1,4 @@
-package io.legado.app.ui.main
+package io.legado.app.ui.components.graph
 
 import io.legado.app.help.person.graph.Appearance
 import io.legado.app.help.person.graph.Edge

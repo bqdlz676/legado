@@ -55,6 +55,36 @@ class MarxRoutesTest {
     }
 
     @Test
+    fun `选年过滤 只留当年前后在住 无年份点常年在列`() {
+        val points = listOf(
+            MarxRoutePoint(MarxPerson.MARX, "特里尔", 49.7, 6.6, 1818, null),
+            MarxRoutePoint(MarxPerson.MARX, "布鲁塞尔", 50.8, 4.3, 1845, 1848),
+            MarxRoutePoint(MarxPerson.MARX, "伦敦", 51.5, -0.1, 1849, 1883),
+            MarxRoutePoint(MarxPerson.MARX, "波恩", null, null, null, null),
+        )
+
+        val in1846 = MarxRoutes.activeInYear(points, 1846)
+        assertEquals(setOf("布鲁塞尔", "波恩"), in1846.map { it.place }.toSet())
+        assertEquals(4, MarxRoutes.activeInYear(points, null).size)
+    }
+
+    @Test
+    fun `行迹点出处与许可解析入库`() {
+        val point = MarxRoutePoint.fromMap(
+            mapOf(
+                "person" to "marx",
+                "place" to "伦敦",
+                "lat" to 51.5,
+                "lng" to -0.12,
+                "source" to "S1",
+                "license" to "DBPEDIA-BYSA",
+            )
+        )
+        assertEquals("S1", point?.source)
+        assertEquals("DBPEDIA-BYSA", point?.license)
+    }
+
+    @Test
     fun `坐标判定边界 赤道与极点域内通过 域外拒绝`() {
         assertTrue(MarxRoutes.isValidCoord(0.0, 0.0))
         assertTrue(MarxRoutes.isValidCoord(90.0, 180.0))

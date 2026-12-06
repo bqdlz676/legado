@@ -178,6 +178,24 @@ class ReplaceRuleListViewModel(application: Application) : BaseViewModel(applica
         }
     }
 
+    /**
+     * 拖拽落点：把 [ruleId] 移到 [targetId] 之前 / 之后（对齐旧 `ItemTouchCallback`
+     * → `viewModel.move(ruleId, targetId, after, onFinally)` 口径），重排后按新顺序回写 order。
+     */
+    fun moveTo(ruleId: Long, targetId: Long, after: Boolean) {
+        if (ruleId == targetId) return
+        execute {
+            appDb.runInTransaction {
+                val current = appDb.replaceRuleDao.all
+                val reordered = moveRelativeTo(current, ruleId, targetId, after) { it.id }
+                if (reordered == current) return@runInTransaction
+                appDb.replaceRuleDao.update(
+                    *reordered.mapIndexed { idx, item -> item.copy(order = idx) }.toTypedArray(),
+                )
+            }
+        }
+    }
+
     /** 上移 / 下移：与相邻规则交换相对顺序。 */
     fun move(rule: ReplaceRuleUi, down: Boolean) {
         val rules = _uiState.value.rules

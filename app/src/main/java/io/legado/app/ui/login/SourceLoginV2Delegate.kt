@@ -1,12 +1,7 @@
 package io.legado.app.ui.login
 
 import android.os.CountDownTimer
-import android.text.InputType
-import android.view.LayoutInflater
-import android.widget.TextView
-import androidx.core.view.setPadding
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.textfield.TextInputLayout
 import com.script.rhino.runScriptWithContext
 import io.legado.app.R
 import io.legado.app.constant.AppLog
@@ -14,28 +9,31 @@ import io.legado.app.data.entities.BaseSource
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.rule.RowUi
-import io.legado.app.databinding.DialogLoginBinding
-import io.legado.app.databinding.ItemFilletTextBinding
-import io.legado.app.databinding.ItemLoginLabelBinding
-import io.legado.app.databinding.ItemLoginToggleBinding
-import io.legado.app.databinding.ItemSourceEditBinding
-import io.legado.app.lib.dialogs.selector
-import io.legado.app.lib.theme.view.ThemeSwitch
 import io.legado.app.model.login.LoginUiV2
 import io.legado.app.utils.GSON
-import io.legado.app.utils.dpToPx
-import io.legado.app.utils.gone
 import io.legado.app.utils.toastOnUi
-import io.legado.app.utils.visible
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * 落文 · 登录 UI v2 状态委托（C8 Compose 迁移）。
+ *
+ * 旧实现持有一组 View / Binding 引用回写表单；迁移后改为持有 Compose 状态映射，
+ * 渲染 / 动作 / 倒计时 / 错误回显的机器口径不变，只把视图层换成状态层。
+ *
+ * 状态由本委托单向写出，[SourceLoginDialog] 的 Compose 屏读取下列映射渲染：
+ * - [rowsState]：当前渲染的表单行定义；
+ * - [inputs]：文本 / 密码 / 下拉行的当前值（key → value）；
+ * - [toggles]：开关行当前选中态（key → checked）；
+ * - [errors]：字段错误回显（key → message）；
+ * - [buttonEnabled] / [buttonCountdown]：动作按钮可用态与剩余秒数；
+ * - [renderError]：首屏渲染失败占位；[loading]：首屏加载转圈。
+ */
 class SourceLoginV2Delegate(
     private val fragment: SourceLoginDialog,
-    private val binding: DialogLoginBinding,
     private val source: BaseSource,
     private val book: Book?,
     private val chapter: BookChapter?,
@@ -46,16 +44,36 @@ class SourceLoginV2Delegate(
     private var actionJob: Job? = null
     private var firstRender = true
     private val sessionValues = linkedMapOf<String, String>()
-    private val fieldViews = linkedMapOf<String, ItemSourceEditBinding>()
-    private val toggleViews = linkedMapOf<String, ThemeSwitch>()
-    private val buttonViews = hashMapOf<String, TextView>()
-    private val toggleActionViews = hashMapOf<String, ThemeSwitch>()
-    private val buttonLabels = hashMapOf<String, String>()
-    private val countdownLeft = hashMapOf<String, Int>()
     private val countdownTimers = hashMapOf<String, CountDownTimer>()
 
+    /** 当前渲染行（含 label / select / toggle / button / text / password）。 */
+    val rowsState = androidx.compose.runtime.mutableStateListOf<RowUi>()
+
+    /** 文本类字段当前值。 */
+    val inputs = androidx.compose.runtime.mutableStateMapOf<String, String>()
+
+    /** 开关字段当前选中态。 */
+    val toggles = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+
+    /** 字段错误回显；无对应字段的错误由宿主 toast。 */
+    val errors = androidx.compose.runtime.mutableStateMapOf<String, String>()
+
+    /** 动作按钮原始文案（action → label）。 */
+    private val buttonLabels = hashMapOf<String, String>()
+
+    /** 动作按钮可用态。 */
+    val buttonEnabled = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+
+    /** 动作按钮倒计时剩余秒数；0 / 缺省表示未在倒计时。 */
+    val buttonCountdown = androidx.compose.runtime.mutableStateMapOf<String, Int>()
+
+    /** 首屏渲染失败占位。 */
+    val renderError = androidx.compose.runtime.mutableStateOf(false)
+
+    /** 首屏加载中。 */
+    val loading = androidx.compose.runtime.mutableStateOf(false)
+
     private val scope get() = fragment.viewLifecycleOwner.lifecycleScope
-    private val inflater: LayoutInflater get() = fragment.layoutInflater
 
     fun start() {
         render()
@@ -66,11 +84,14 @@ class SourceLoginV2Delegate(
         actionJob?.cancel()
         countdownTimers.values.forEach(CountDownTimer::cancel)
         countdownTimers.clear()
-        fieldViews.clear()
-        toggleViews.clear()
-        buttonViews.clear()
-        toggleActionViews.clear()
-        binding.rotateLoading.gone()
+        rowsState.clear()
+        inputs.clear()
+        toggles.clear()
+        errors.clear()
+        buttonLabels.clear()
+        buttonEnabled.clear()
+        buttonCountdown.clear()
+        loading.value = false
     }
 
     private fun render(
@@ -82,7 +103,7 @@ class SourceLoginV2Delegate(
         collectForm()
         renderJob = scope.launch {
             val showLoading = firstRender
-            if (showLoading) binding.rotateLoading.visible()
+            if (showLoading) loading.value = true
             val result = withContext(IO) {
                 runCatching {
                     runScriptWithContext {
@@ -96,7 +117,7 @@ class SourceLoginV2Delegate(
             ensureActive()
             if (showLoading) {
                 firstRender = false
-                binding.rotateLoading.gone()
+                loading.value = false
             }
             val rows = result.getOrNull()?.first
             if (rows == null) {
@@ -107,7 +128,7 @@ class SourceLoginV2Delegate(
                 } else {
                     AppLog.put("登录UI v2 渲染出错", error)
                 }
-                if (binding.flexbox.childCount == 0) {
+                if (rowsState.isEmpty()) {
                     showRenderError()
                 } else {
                     fragment.context?.toastOnUi(R.string.login_ui_v2_render_error)
@@ -117,164 +138,119 @@ class SourceLoginV2Delegate(
             }
             collectForm()
             stateJson = candidateState
-            buildViews(rows, result.getOrThrow().second)
+            buildState(rows, result.getOrThrow().second)
             errors?.let(::applyErrors)
         }
     }
 
     private fun showRenderError() {
-        binding.flexbox.removeAllViews()
-        fieldViews.clear()
-        toggleViews.clear()
-        buttonViews.clear()
-        toggleActionViews.clear()
-        ItemLoginLabelBinding.inflate(inflater, binding.root, false).let {
-            binding.flexbox.addView(it.root)
-            it.root.setText(R.string.login_ui_v2_render_error)
-        }
+        rowsState.clear()
+        inputs.clear()
+        toggles.clear()
+        buttonLabels.clear()
+        buttonEnabled.clear()
+        buttonCountdown.clear()
+        renderError.value = true
     }
 
-    private fun buildViews(rows: List<RowUi>, stored: Map<String, String>) {
-        binding.flexbox.removeAllViews()
-        fieldViews.clear()
-        toggleViews.clear()
-        buttonViews.clear()
-        toggleActionViews.clear()
+    private fun buildState(rows: List<RowUi>, stored: Map<String, String>) {
+        rowsState.clear()
+        inputs.clear()
+        toggles.clear()
+        errors.clear()
         buttonLabels.clear()
+        buttonEnabled.clear()
+        buttonCountdown.clear()
         rows.forEach { row ->
             when (row.type) {
                 RowUi.Type.text -> addField(row, stored, password = false)
                 RowUi.Type.password -> addField(row, stored, password = true)
-                RowUi.Type.label -> addLabel(row)
+                RowUi.Type.label -> rowsState.add(row)
                 RowUi.Type.select -> addSelect(row, stored)
                 RowUi.Type.toggle -> addToggle(row, stored)
                 RowUi.Type.button -> addButton(row)
             }
         }
-        countdownLeft.forEach { (action, left) ->
+        buttonCountdown.forEach { (action, left) ->
             if (left > 0) applyCountdown(action, left)
         }
     }
 
     private fun addField(row: RowUi, stored: Map<String, String>, password: Boolean) {
-        ItemSourceEditBinding.inflate(inflater, binding.root, false).let { field ->
-            binding.flexbox.addView(field.root)
-            row.style().apply(field.root)
-            field.textInputLayout.hint = row.name
-            field.textInputLayout.placeholderText = row.hint
-            if (password) {
-                field.editText.inputType =
-                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-                field.textInputLayout.endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
-            }
-            val key = requireNotNull(row.key)
-            field.editText.setText(
-                LoginUiV2.resolveFieldValue(row.value, sessionValues[key], stored[key])
-            )
-            fieldViews[key] = field
-        }
-    }
-
-    private fun addLabel(row: RowUi) {
-        ItemLoginLabelBinding.inflate(inflater, binding.root, false).let {
-            binding.flexbox.addView(it.root)
-            row.style().apply(it.root)
-            it.root.text = row.name
-        }
+        val key = requireNotNull(row.key)
+        inputs[key] = LoginUiV2.resolveFieldValue(row.value, sessionValues[key], stored[key]).orEmpty()
+        rowsState.add(row)
     }
 
     private fun addSelect(row: RowUi, stored: Map<String, String>) {
         val key = requireNotNull(row.key)
         val options = requireNotNull(row.options)
-        ItemSourceEditBinding.inflate(inflater, binding.root, false).let { field ->
-            binding.flexbox.addView(field.root)
-            row.style().apply(field.root)
-            field.textInputLayout.hint = row.name
-            field.editText.isFocusable = false
-            field.editText.isCursorVisible = false
-            field.editText.keyListener = null
-            field.textInputLayout.endIconMode = TextInputLayout.END_ICON_CUSTOM
-            field.textInputLayout.setEndIconDrawable(R.drawable.ic_arrow_drop_down)
-            val value = LoginUiV2.resolveFieldValue(row.value, sessionValues[key], stored[key])
-                ?.takeIf { it in options }
-                ?: options.first()
-            field.editText.setText(value)
-            val selectValue = {
-                fragment.context?.selector(row.name, options) { _, item, _ ->
-                    field.editText.setText(item)
-                }
-                Unit
-            }
-            field.root.setOnClickListener { selectValue() }
-            field.editText.setOnClickListener { selectValue() }
-            field.textInputLayout.setEndIconOnClickListener { selectValue() }
-            fieldViews[key] = field
-        }
+        val value = LoginUiV2.resolveFieldValue(row.value, sessionValues[key], stored[key])
+            ?.takeIf { it in options }
+            ?: options.first()
+        inputs[key] = value.orEmpty()
+        rowsState.add(row)
     }
 
     private fun addButton(row: RowUi) {
-        ItemFilletTextBinding.inflate(inflater, binding.root, false).let {
-            binding.flexbox.addView(it.root)
-            row.style().apply(it.root)
-            it.textView.text = row.name
-            it.textView.setPadding(16.dpToPx())
-            val action = requireNotNull(row.action)
-            buttonViews[action] = it.textView
-            buttonLabels[action] = row.name
-            it.root.setOnClickListener { dispatch(action, row.countdown) }
-        }
+        val action = requireNotNull(row.action)
+        buttonLabels[action] = row.name
+        buttonEnabled[action] = true
+        rowsState.add(row)
     }
 
     private fun addToggle(row: RowUi, stored: Map<String, String>) {
         val key = requireNotNull(row.key)
-        ItemLoginToggleBinding.inflate(inflater, binding.root, false).let {
-            binding.flexbox.addView(it.root)
-            row.style().apply(it.root)
-            it.toggle.text = row.name
-            it.toggle.isChecked = LoginUiV2.resolveFieldValue(
-                row.value,
-                sessionValues[key],
-                stored[key],
-            ) == "true"
-            toggleViews[key] = it.toggle
-            row.action?.let { action ->
-                toggleActionViews[action] = it.toggle
-                it.toggle.setOnCheckedChangeListener { _, _ -> dispatch(action, null) }
-            }
-        }
+        toggles[key] = LoginUiV2.resolveFieldValue(
+            row.value,
+            sessionValues[key],
+            stored[key],
+        ) == "true"
+        rowsState.add(row)
     }
 
+    /** 汇总当前表单（动作前取草稿用）。 */
     private fun collectForm(): Map<String, String> {
         val form = linkedMapOf<String, String>()
-        fieldViews.forEach { (key, field) ->
-            form[key] = field.editText.text?.toString().orEmpty()
-        }
-        toggleViews.forEach { (key, toggle) ->
-            form[key] = toggle.isChecked.toString()
-        }
+        inputs.forEach { (key, value) -> form[key] = value }
+        toggles.forEach { (key, checked) -> form[key] = checked.toString() }
         sessionValues.putAll(form)
         return form
     }
 
+    /** 暴露给宿主：登录动作前收集草稿。 */
+    fun collectDraft(): Map<String, String> = collectForm()
+
     private fun clearErrors() {
-        fieldViews.values.forEach { it.textInputLayout.error = null }
+        errors.clear()
     }
 
     private fun applyErrors(errors: Map<String, String>) {
         errors.forEach { (key, message) ->
-            val field = fieldViews[key]
-            if (field == null) {
-                fragment.context?.toastOnUi(message)
+            if (inputs.containsKey(key) || toggles.containsKey(key)) {
+                this.errors[key] = message
             } else {
-                field.textInputLayout.error = message
+                fragment.context?.toastOnUi(message)
             }
         }
     }
 
-    private fun dispatch(action: String, countdownSeconds: Int?) {
+    /** 文本 / 下拉字段本地改值。 */
+    fun onFieldChange(key: String, value: String) {
+        inputs[key] = value
+    }
+
+    /** 开关切换：若带 action 则派发动作。 */
+    fun onToggleChange(row: RowUi, checked: Boolean) {
+        val key = requireNotNull(row.key)
+        toggles[key] = checked
+        row.action?.let { dispatch(it, null) }
+    }
+
+    fun dispatch(action: String, countdownSeconds: Int?) {
         if (renderJob?.isActive == true ||
             actionJob?.isActive == true ||
-            countdownLeft.getOrDefault(action, 0) > 0
+            buttonCountdown.getOrDefault(action, 0) > 0
         ) {
             return
         }
@@ -320,7 +296,7 @@ class SourceLoginV2Delegate(
                     return@launch
                 }
             }
-            val errors = command.error.orEmpty()
+            val errorMap = command.error.orEmpty()
             if (command.close) {
                 fragment.dismissAllowingStateLoss()
                 return@launch
@@ -329,57 +305,47 @@ class SourceLoginV2Delegate(
             if (nextState == null) {
                 setActionEnabled(action, true)
             }
-            if (errors.isEmpty() && countdownSeconds != null && countdownSeconds > 0) {
+            if (errorMap.isEmpty() && countdownSeconds != null && countdownSeconds > 0) {
                 startCountdown(action, countdownSeconds)
             }
             if (nextState == null) {
-                applyErrors(errors)
+                applyErrors(errorMap)
             } else {
-                render(nextState, errors, action)
+                render(nextState, errorMap, action)
             }
         }
     }
 
     private fun setActionEnabled(action: String, enabled: Boolean) {
-        toggleActionViews.values.forEach {
-            it.isEnabled = enabled
-            it.alpha = if (enabled) 1f else 0.5f
+        rowsState.forEach { row ->
+            row.action?.let { act ->
+                if (row.type == RowUi.Type.toggle) buttonEnabled[act] = enabled
+            }
         }
-        buttonViews[action]?.let {
-            val buttonEnabled = enabled && countdownLeft.getOrDefault(action, 0) <= 0
-            it.isEnabled = buttonEnabled
-            it.alpha = if (buttonEnabled) 1f else 0.5f
-        }
+        buttonEnabled[action] = enabled && buttonCountdown.getOrDefault(action, 0) <= 0
     }
 
     private fun startCountdown(action: String, seconds: Int) {
         countdownTimers.remove(action)?.cancel()
-        countdownLeft[action] = seconds
+        buttonCountdown[action] = seconds
         applyCountdown(action, seconds)
         countdownTimers[action] = object : CountDownTimer(seconds * 1000L, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
                 val left = ((millisUntilFinished + 999) / 1000).toInt()
-                countdownLeft[action] = left
+                buttonCountdown[action] = left
                 applyCountdown(action, left)
             }
 
             override fun onFinish() {
-                countdownLeft.remove(action)
                 countdownTimers.remove(action)
-                buttonViews[action]?.let {
-                    it.isEnabled = true
-                    it.alpha = 1f
-                    it.text = buttonLabels[action]
-                }
+                buttonCountdown.remove(action)
+                buttonEnabled[action] = true
             }
         }.apply { start() }
     }
 
     private fun applyCountdown(action: String, left: Int) {
-        buttonViews[action]?.let {
-            it.isEnabled = false
-            it.alpha = 0.5f
-            it.text = "${buttonLabels[action]} (${left}s)"
-        }
+        buttonCountdown[action] = left
+        buttonEnabled[action] = false
     }
 }

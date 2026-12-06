@@ -4,7 +4,9 @@ import android.app.Application
 import com.script.rhino.RhinoInterruptError
 import androidx.lifecycle.viewModelScope
 import io.legado.app.base.BaseViewModel
+import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
+import io.legado.app.data.entities.KeyboardAssist
 import io.legado.app.data.entities.ReplaceRule
 import io.legado.app.help.config.ReplacePreviewConfig
 import io.legado.app.utils.GSON
@@ -18,6 +20,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -36,6 +40,8 @@ data class ReplaceEditState(
     val dirty: Boolean = false,
     val confirmExit: Boolean = false,
     val helpText: String? = null,
+    /** 正则辅助键盘元字符（旧 `KeyboardToolPop` type-0 辅助键），空集不渲染面板。 */
+    val assists: List<KeyboardAssist> = emptyList(),
 )
 
 class ReplaceEditViewModel(application: Application) : BaseViewModel(application) {
@@ -45,6 +51,23 @@ class ReplaceEditViewModel(application: Application) : BaseViewModel(application
 
     private var snapshot: ReplaceRule = ReplaceRule()
     private var previewJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            appDb.keyboardAssistsDao.flowByType(0)
+                .catch { error -> AppLog.put("正则辅助键读取失败\n${error.localizedMessage}", error) }
+                .flowOn(Dispatchers.IO)
+                .collect { assists ->
+                    _uiState.update { it.copy(assists = assists) }
+                }
+        }
+    }
+
+    /** 辅助键插入：对齐旧 `KeyboardToolPop.sendText` 口径把元字符写入正则模式字段。 */
+    fun insertAssist(value: String) {
+        if (value.isEmpty()) return
+        update { rule -> rule.copy(pattern = rule.pattern + value) }
+    }
 
     /** 入口装载：优先按 id 取库内规则；否则用 extras 拼一条草稿。 */
     fun load(id: Long, pattern: String?, isRegex: Boolean?, scope: String?) {

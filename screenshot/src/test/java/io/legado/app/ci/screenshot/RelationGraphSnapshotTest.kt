@@ -2,11 +2,11 @@ package io.legado.app.ci.screenshot
 
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
-import io.legado.app.ui.main.ForceLink
-import io.legado.app.ui.main.ForceNode
-import io.legado.app.ui.main.RelationGraphCanvas
-import io.legado.app.ui.main.RelationView
-import io.legado.app.ui.main.initialLayout
+import io.legado.app.ui.components.graph.ForceLink
+import io.legado.app.ui.components.graph.ForceNode
+import io.legado.app.ui.components.graph.ForceGraphCanvas
+import io.legado.app.ui.components.graph.RelationView
+import io.legado.app.ui.components.graph.initialLayout
 import org.junit.Rule
 import org.junit.Test
 
@@ -47,7 +47,7 @@ class RelationGraphSnapshotTest {
         ).initialLayout(360f, 640f)
 
         paparazzi.snapshot {
-            RelationGraphCanvas(
+            ForceGraphCanvas(
                 view = view,
                 onSwitchCenter = {},
                 onOpenPerson = {},

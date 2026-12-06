@@ -1,8 +1,8 @@
 package io.legado.app.ui.map.globe.host
 
 import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.appcompat.app.AppCompatActivity
 import io.legado.app.help.artifact.closure.DeityClosure
 import io.legado.app.ui.map.globe.offline.TextureKind
 import io.legado.app.utils.NetworkUtils
@@ -17,7 +17,7 @@ import io.legado.app.utils.NetworkUtils
  * 本类不实现 GLES 底层渲染：球体三维网格与纹理 pass 留后续渲染层切片；当前壳走
  * Compose Canvas 正交投影的程序化舆图，门面几何 / 回放 / 离线逻辑全部真实调用。
  */
-class GlobeActivity : AppCompatActivity() {
+class GlobeActivity : ComponentActivity() {
 
     private lateinit var host: GlobeHostController
 

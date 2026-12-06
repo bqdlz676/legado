@@ -20,6 +20,15 @@ object MarxConceptGraph {
         val danglingEdges: Int,
     )
 
+    /**
+     * 概念-时间双联视图（清单 D18 ②：右上角「时间」切换）：按首次提出年份升序分组。
+     * 年份缺失的概念归入 null 桶，视图层标「年份待考」，不补编年份。纯函数，JVM 可测。
+     */
+    fun groupByYear(concepts: List<MarxConcept>): Map<Int?, List<MarxConcept>> =
+        concepts.groupBy { it.firstYear }.toSortedMap(
+            compareBy<Int?> { it ?: Int.MAX_VALUE }
+        )
+
     fun build(concepts: List<MarxConcept>): Result {
         val knownIds = concepts.map { it.id }.toSet()
 

@@ -3,7 +3,6 @@ package io.legado.app.ui.main
 import android.app.Application
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import androidx.recyclerview.widget.RecyclerView.RecycledViewPool
 import io.legado.app.R
 import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppConst
@@ -61,12 +60,6 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
     private var upTocJob: Job? = null
     private var upTocJobGeneration = 0L
     private var cacheBookJob: Job? = null
-    val booksListRecycledViewPool = RecycledViewPool().apply {
-        setMaxRecycledViews(0, 30)
-    }
-    val booksGridRecycledViewPool = RecycledViewPool().apply {
-        setMaxRecycledViews(0, 100)
-    }
     var callback: CallBack? = null
     fun setActivityCallback(callback: CallBack) {
         this.callback = callback

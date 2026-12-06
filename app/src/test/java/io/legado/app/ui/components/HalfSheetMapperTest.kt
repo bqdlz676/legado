@@ -96,6 +96,33 @@ class HalfSheetMapperTest {
     }
 
     @Test
+    fun `D8 同场人物块进 CAST 首末出场行进时间轴`() {
+        val content = personContent().copy(detail = """
+            本名　姬寤生
+            生卒　前757—前701
+            事迹　克段于鄢
+            【同场人物】
+            · 祭仲（共 2 章）
+            · 公子吕（共 1 章）
+            【首末出场】
+            首次　卷一（d8-book）　初登场段
+            末次　卷三（d8-book）　末次段落
+        """.trimIndent())
+        val model = requireNotNull(HalfSheetMapper.build(content))
+
+        val cast = section(model, HalfSheetSectionKind.PERSON_CAST)
+        assertEquals(
+            listOf("· 祭仲（共 2 章）", "· 公子吕（共 1 章）"),
+            cast.lines,
+        )
+
+        val timeline = section(model, HalfSheetSectionKind.PERSON_TIMELINE)
+        assertTrue(timeline.lines.any { it.startsWith("首次　") })
+        assertTrue(timeline.lines.any { it.startsWith("末次　") })
+        assertTrue(model.validate().isEmpty())
+    }
+
+    @Test
     fun `同名 0 人隐藏第五节 有名则标题计数且链接对齐 query`() {
         val none = requireNotNull(HalfSheetMapper.build(personContent()))
         assertFalse(none.sections.any { it.kind == HalfSheetSectionKind.PERSON_DOUBLETS })

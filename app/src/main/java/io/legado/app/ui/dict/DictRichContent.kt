@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -80,6 +81,19 @@ sealed interface DictRichBlock {
         val click: String?,
         val alt: String?,
     ) : DictRichBlock
+
+    /**
+     * 词条内嵌动作按钮（旧链 `<button>名称@onclick:脚本</button>`）。
+     *
+     * @param label 按钮显示文案（旧链 `@onclick:` 之前的名称段）
+     * @param name 回调入参名，旧链口径为 `button $name`
+     * @param click 按钮动作脚本，交由当前词典规则 `buttonClick` 执行
+     */
+    data class Button(
+        val label: String,
+        val name: String,
+        val click: String,
+    ) : DictRichBlock
 }
 
 /**
@@ -93,9 +107,16 @@ sealed interface DictRichBlock {
 object DictRichParser {
 
     private val tokenRegex = Regex(
-        "<img\\b[^>]*>|!\\[[^\\]]*\\]\\([^)\\s]+\\)",
-        RegexOption.IGNORE_CASE,
+        "<button\\b[^>]*>.*?</button>|<img\\b[^>]*>|!\\[[^\\]]*\\]\\([^)\\s]+\\)",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
     )
+
+    private val buttonRegex = Regex(
+        "<button\\b[^>]*>(.*?)</button>",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+    )
+
+    private const val BUTTON_SPLIT = "@onclick:"
 
     private val mdImageRegex = Regex(
         "!\\[([^\\]]*)\\]\\(([^)\\s]+)\\)",
@@ -176,6 +197,25 @@ object DictRichParser {
     }
 
     /**
+     * 旧链口径：`<button>名称@onclick:脚本</button>`；`@onclick:` 切不出两段时按普通文本透传，
+     * 不生成动作按钮（对齐旧 `TextViewTagHandler` 缺段即忽略按钮的行为）。
+     */
+    private fun toButtonBlock(token: String): DictRichBlock.Button? {
+        val inner = buttonRegex.matchEntire(token)?.groupValues?.get(1) ?: return null
+        val parts = inner.split(BUTTON_SPLIT, limit = 2)
+        if (parts.size != 2) return null
+        val name = parts[0].trim()
+        val click = parts[1].trim()
+        if (name.isBlank() || click.isBlank()) return null
+        return DictRichBlock.Button(label = name, name = name, click = click)
+    }
+
+    private fun buttonInnerText(token: String): String? {
+        val inner = buttonRegex.matchEntire(token)?.groupValues?.get(1)?.trim() ?: return null
+        return inner.ifBlank { null }
+    }
+
+    /**
      * 把词条正文切成文本段与图片块交错序列。
      *
      * @param raw `DictRule.search` 返回的原始 HTML / Markdown 文本
@@ -190,7 +230,14 @@ object DictRichParser {
                 val text = cleaned.substring(cursor, match.range.first)
                 if (text.isNotBlank()) blocks.add(DictRichBlock.Text(text))
             }
-            toImageBlock(match.value, baseUrl)?.let { blocks.add(it) }
+            val token = match.value
+            val block = when {
+                token.startsWith("<button", ignoreCase = true) ->
+                    toButtonBlock(token) ?: buttonInnerText(token)?.let { DictRichBlock.Text(it) }
+
+                else -> toImageBlock(token, baseUrl)
+            }
+            block?.let { blocks.add(it) }
             cursor = match.range.last + 1
         }
         if (cursor < cleaned.length) {
@@ -212,6 +259,7 @@ fun DictRichContent(
     blocks: List<DictRichBlock>,
     onImageTap: (DictRichBlock.Image) -> Unit,
     onImageLongClick: (DictRichBlock.Image) -> Unit,
+    onButtonClick: (DictRichBlock.Button) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val availableWidthPx = with(LocalDensity.current) { maxWidth.toPx() }.toInt()
@@ -236,6 +284,11 @@ fun DictRichContent(
                         availableWidthPx = availableWidthPx,
                         onTap = onImageTap,
                         onLongClick = onImageLongClick,
+                    )
+
+                    is DictRichBlock.Button -> DictRichButton(
+                        block = block,
+                        onClick = onButtonClick,
                     )
                 }
             }
@@ -497,5 +550,35 @@ fun DictImageViewer(src: String) {
                 else -> DictImageSkeleton(widthPx, 0)
             }
         }
+    }
+}
+
+/**
+ * 词条内嵌动作按钮：墨金底圆角贴片，单击把 `名称@onclick:脚本` 回传给宿主，
+ * 由当前词典规则 `buttonClick` 执行二次取词 / 跳转脚本。
+ */
+@Composable
+private fun DictRichButton(
+    block: DictRichBlock.Button,
+    onClick: (DictRichBlock.Button) -> Unit,
+) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .background(ComponentTokens.brandGold)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { onClick(block) }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        BasicText(
+            text = block.label,
+            style = TextStyle(
+                color = ComponentTokens.bgPage,
+                fontSize = 13.sp,
+                fontFamily = FontFamily.SansSerif,
+            ),
+        )
     }
 }

@@ -83,7 +83,7 @@ class DefaultFloatingVideoEntryContractTest {
     @Test
     fun `default floating window covers normal entries without overriding explicit choice`() {
         val activity = source("app/src/main/java/io/legado/app/ui/video/VideoPlayerActivity.kt")
-        val routing = activity.substringAfter("override fun onActivityCreated")
+        val routing = activity.substringAfter("private fun setupRouting")
             .substringBefore("playerView.enlargeImageRes")
         assertTrue(routing.contains("isNew &&"))
         assertTrue(routing.contains("intent.action == null"))

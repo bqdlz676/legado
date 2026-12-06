@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.dragSortRow
+import io.legado.app.ui.components.rememberDragReorderState
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
@@ -81,6 +83,7 @@ fun AutoTaskScreen(
     onExportSelection: () -> Unit,
     onExportAll: () -> Unit,
     onMove: (AutoTaskUi, Boolean) -> Unit,
+    onMoveTo: (String, String, Boolean) -> Unit,
     onAdd: () -> Unit,
     onImportLocal: () -> Unit,
     onOpenImportOnline: () -> Unit,
@@ -128,6 +131,7 @@ fun AutoTaskScreen(
                 onShowLog = onShowLog,
                 onRequestDelete = onRequestDelete,
                 onMove = onMove,
+                onMoveTo = onMoveTo,
             )
         }
     }
@@ -284,13 +288,21 @@ private fun RuleList(
     onShowLog: (AutoTaskUi) -> Unit,
     onRequestDelete: (AutoTaskUi) -> Unit,
     onMove: (AutoTaskUi, Boolean) -> Unit,
+    onMoveTo: (String, String, Boolean) -> Unit,
 ) {
+    val dragState = rememberDragReorderState<String>()
+    val onDragStep: (String, Int) -> Unit = { id, direction ->
+        val index = rules.indexOfFirst { it.id == id }
+        val neighbor = rules.getOrNull(index + direction) ?: return@onDragStep
+        onMoveTo(id, neighbor.id, after = direction > 0)
+    }
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = toolListArrangement,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
     ) {
         items(rules, key = { it.id }) { rule ->
+            Box(Modifier.dragSortRow(dragState, rule.id, onDragStep)) {
             ToolRow(
                 onClick = { if (selectionMode) onToggleSelect(rule.id) else onEdit(rule) },
                 selected = rule.id in selection,
@@ -331,6 +343,7 @@ private fun RuleList(
                         MiniAction("删除", { onRequestDelete(rule) }, danger = true)
                     }
                 }
+            }
             }
         }
     }

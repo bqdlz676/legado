@@ -120,30 +120,20 @@ class LoginUiScriptEvaluatorTest {
 
     @Test
     fun `dynamic login layout starts with a hidden loading indicator`() {
-        val layout = readProjectFile("src/main/res/layout/dialog_login.xml")
         val source = readProjectFile(
             "src/main/java/io/legado/app/ui/login/SourceLoginDialog.kt"
         )
-        val loadingStart = layout.indexOf(
-            "<io.legado.app.ui.widget.anima.RotateLoading"
-        )
-        require(loadingStart >= 0) { "Missing login UI loading indicator" }
-        val loadingEnd = layout.indexOf("/>", loadingStart)
-        require(loadingEnd > loadingStart) { "Unclosed login UI loading indicator" }
-        val loadingView = layout.substring(loadingStart, loadingEnd)
-
-        assertTrue(loadingView.contains("android:id=\"@+id/rotate_loading\""))
-        assertTrue(loadingView.contains("android:visibility=\"gone\""))
-        assertTrue(source.contains("viewLifecycleOwner.lifecycleScope.launch"))
         val delegate = readProjectFile(
             "src/main/java/io/legado/app/ui/login/SourceLoginV2Delegate.kt"
         )
-        assertTrue(delegate.contains("private var firstRender = true"))
+
+        // 首屏加载由 Compose 状态驱动：delegate 置 loading，dialog 渲染加载占位。
         assertTrue(delegate.contains("val showLoading = firstRender"))
-        assertTrue(delegate.contains("if (showLoading) binding.rotateLoading.visible()"))
-        assertTrue(delegate.contains("if (showLoading) {"))
+        assertTrue(delegate.contains("if (showLoading) loading.value = true"))
         assertTrue(delegate.contains("firstRender = false"))
-        assertTrue(delegate.contains("binding.rotateLoading.gone()"))
+        assertTrue(delegate.contains("loading.value = false"))
+        assertTrue(source.contains("loading.value -> CenterMessage"))
+
         val decision = source.indexOf(
             "val renderDecision = resolveLoginUiRender(rowUis, renderedRowsResult)"
         )
@@ -172,17 +162,8 @@ class LoginUiScriptEvaluatorTest {
         val source = readProjectFile(
             "src/main/java/io/legado/app/ui/login/SourceLoginDialog.kt"
         )
-        val menuInflation = source.indexOf(
-            "binding.toolBar.inflateMenu(R.menu.source_login)"
-        )
-        val actionInstallation = source.indexOf(
-            "installToolbarActions(source)",
-            menuInflation,
-        )
-
-        assertTrue(menuInflation >= 0)
-        assertTrue(actionInstallation > menuInflation)
-        assertTrue(source.contains("if (!isRenderingLoginUi && rowUis != null)"))
+        // 确定动作按钮在渲染中 / 无表单行时禁用，其余顶栏动作仍可用。
+        assertTrue(source.contains("enabled = !isRenderingLoginUi && rowUis.isNotEmpty()"))
     }
 
     @Test
@@ -190,26 +171,16 @@ class LoginUiScriptEvaluatorTest {
         val source = readProjectFile(
             "src/main/java/io/legado/app/ui/login/SourceLoginDialog.kt"
         )
-        val menu = readProjectFile("src/main/res/menu/source_login.xml")
-        val actionStart = source.indexOf("R.id.menu_clear_login_info -> alert(")
-        val actionEnd = source.indexOf("R.id.menu_log", actionStart)
-
-        assertTrue(menu.contains("android:id=\"@+id/menu_clear_login_info\""))
+        val actionStart = source.indexOf("private fun ClearInfoConfirmDialog()")
+        val actionEnd = source.indexOf("\n    private fun ", actionStart)
         assertTrue(actionStart >= 0)
-        assertTrue(actionEnd > actionStart)
         val action = source.substring(actionStart, actionEnd)
-        val confirmStart = action.indexOf("yesButton {")
-        val clearStart = action.indexOf("source.removeLoginInfo()")
-        val preventSaveStart = action.indexOf("oKToClose = true")
-        val dismissStart = action.indexOf("dismiss()")
-        assertTrue(action.contains("noButton()"))
-        assertTrue(confirmStart >= 0)
-        assertTrue(clearStart > confirmStart)
-        assertTrue(action.contains("source.removeLoginHeader()"))
+        assertTrue(action.contains("source?.removeLoginInfo()"))
+        assertTrue(action.contains("source?.removeLoginHeader()"))
         assertTrue(action.contains("viewModel.loginInfo.clear()"))
+        assertTrue(action.contains("oKToClose = true"))
+        assertTrue(action.contains("dismiss()"))
         assertFalse(action.contains("handleUpUiData(null)"))
-        assertTrue(preventSaveStart > clearStart)
-        assertTrue(dismissStart > preventSaveStart)
         assertTrue(source.contains("if (!isLoginUiV2 && !oKToClose && hasChange)"))
     }
 
@@ -229,7 +200,7 @@ class LoginUiScriptEvaluatorTest {
         assertTrue(delegate.contains("renderJob?.isActive == true"))
         val renderFailure = delegate.indexOf("if (rows == null)")
         val stateCommit = delegate.indexOf("stateJson = candidateState", renderFailure)
-        val viewBuild = delegate.indexOf("buildViews(rows", stateCommit)
+        val viewBuild = delegate.indexOf("buildState(rows,", stateCommit)
         assertTrue(renderFailure >= 0)
         assertTrue(stateCommit > renderFailure)
         assertTrue(viewBuild > stateCommit)
@@ -246,9 +217,9 @@ class LoginUiScriptEvaluatorTest {
         assertTrue(resultReady >= 0)
         assertTrue(resultError > resultReady)
         assertTrue(firstRestore > resultError)
-        assertTrue(actionResult.contains("render(nextState, errors, action)"))
+        assertTrue(actionResult.contains("render(nextState, errorMap, action)"))
         assertTrue(delegate.contains("restoreActionOnFailure?.let { setActionEnabled(it, true) }"))
-        assertTrue(delegate.contains("setOnCheckedChangeListener { _, _ -> dispatch(action, null) }"))
+        assertTrue(delegate.contains("row.action?.let { dispatch(it, null) }"))
         assertFalse(delegate.contains("setOnUserCheckedChangeListener"))
 
         val destroyDelegate = dialog.indexOf("v2Delegate?.destroy()")

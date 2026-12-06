@@ -16,14 +16,17 @@
   python3 data_scripts/build-cpc-data.py --check    只校验，比对清单（门禁口径）
 
 校验项（任务书硬要求）:
-  - 年份区间：事件 1921—1949；根据地 1927—1949；长征段 1934—1937；四渡 phase 1935。
+  - 年份区间：事件 1921—1949；根据地 1927—1949；长征段 1934—1937；四渡 phase 1935；
+    会议 1921—2021；国际共运条目 1921—1949。
   - 坐标粗略落在中国境内包围盒：经度 73—135，纬度 18—54；坐标为 null 的条目跳过
     （境外事件如中共六大，不强行落境内）。
   - 长征 17 段 segIndex 连续无缺（1..17）。
-  - 每条记录 source 与 confidence 非空（合规闸门前置到装载期，见路线-D19 §4.4）。
+  - 每条记录 source 与 confidence 非空（合规闸门前置到装载期，见路线-D19 §4.4）；
+    关系边必须带 sourceRef 出处。
   - geometry 首尾点闭合（Polygon/MultiPolygon 各环首点=末点）。
   - 事件 summary 不超过 60 字。
   - 四渡 phase 恰为 4 个；disclaimer 必须为固定原文「推演非史实、仅战术探讨」。
+  - 人物关系边端点必须在册；名册 id 唯一；国际共运条目 line=international。
 
 红线:
   脚本纯标准库；不联网；不碰 Kotlin；不改既有地名表与他人产物；不本地编译；不做 git 写。
@@ -50,8 +53,12 @@ DATA_FILES = [
     "long_march.json",
     "events.json",
     "chishui_phases.json",
+    "conferences.json",
+    "relations.json",
+    "intl_events.json",
     "long_march_unresolved.tsv",
     "events_unresolved.tsv",
+    "relations_unresolved.tsv",
     "sources.md",
 ]
 
@@ -68,6 +75,8 @@ YEAR_RANGES = {
     "events": (1921, 1949),
     "base_areas": (1927, 1949),
     "long_march": (1934, 1937),
+    "conferences": (1921, 2021),
+    "intl_events": (1921, 1949),
 }
 
 LICENSE_NOTE = "公开出版物引用 + 公版信息 + CC0 事实层；逐条出处见 sources.md"
@@ -236,6 +245,77 @@ def _check_chishui(doc, errs):
     return phases
 
 
+def _check_conferences(doc, errs):
+    """关键会议卡片：名称/年份/出处齐备；人数等可选字段留 null 回落「待核」，不假填。"""
+    confs = doc.get("conferences", [])
+    lo, hi = YEAR_RANGES["conferences"]
+    seen_ids = set()
+    for c in confs:
+        where = f"conferences/{c.get('id', '?')}"
+        if not str(c.get("name", "")).strip():
+            errs.append(f"{where}: 缺会议名")
+        cid = c.get("id")
+        if cid in seen_ids:
+            errs.append(f"{where}: id 重复")
+        seen_ids.add(cid)
+        year = c.get("year")
+        if not isinstance(year, int) or isinstance(year, bool) or not (lo <= year <= hi):
+            errs.append(f"{where}: 年份 {year!r} 超出 {lo}-{hi}")
+        if not str(c.get("source", "")).strip():
+            errs.append(f"{where}: 缺 source 出处字段")
+    return confs
+
+
+def _check_relations(doc, errs):
+    """人物关系网：名册 id 唯一；边端点必须在册；关系类型与出处齐备（合规闸门前置）。"""
+    persons = doc.get("persons", [])
+    edges = doc.get("edges", [])
+    ids = set()
+    for p in persons:
+        where = f"relations/persons/{p.get('id', '?')}"
+        pid = p.get("id")
+        if not pid:
+            errs.append(f"{where}: 缺 id")
+        elif pid in ids:
+            errs.append(f"{where}: id 重复")
+        ids.add(pid)
+        if not str(p.get("name", "")).strip():
+            errs.append(f"{where}: 缺姓名")
+    for e in edges:
+        where = f"relations/edges/{e.get('source', '?')}-{e.get('target', '?')}"
+        if e.get("source") not in ids:
+            errs.append(f"{where}: 端点 {e.get('source')!r} 不在名册")
+        if e.get("target") not in ids:
+            errs.append(f"{where}: 端点 {e.get('target')!r} 不在名册")
+        if not str(e.get("relation", "")).strip():
+            errs.append(f"{where}: 缺关系类型")
+        if not str(e.get("sourceRef", "")).strip():
+            errs.append(f"{where}: 缺 sourceRef 出处字段")
+    return persons, edges
+
+
+def _check_intl_events(doc, errs):
+    """下行国际共运条目：line 必须 international；年份窗口同 events；境外坐标留 null。"""
+    events = doc.get("events", [])
+    lo, hi = YEAR_RANGES["intl_events"]
+    seen_ids = set()
+    for e in events:
+        where = f"intl_events/{e.get('id', '?')}"
+        if e.get("id") in seen_ids:
+            errs.append(f"{where}: id 重复")
+        seen_ids.add(e.get("id"))
+        if not (lo <= e["year"] <= hi):
+            errs.append(f"{where}: 年份 {e['year']} 超出 {lo}-{hi}")
+        if str(e.get("line", "")).lower() != "international":
+            errs.append(f"{where}: line 必须为 international")
+        _check_coord(e.get("lng"), e.get("lat"), errs, where)
+        summary = e.get("summary", "")
+        if len(summary) > 60:
+            errs.append(f"{where}: summary {len(summary)} 字 > 60")
+        _require_source_confidence(e, errs, where)
+    return events
+
+
 # --------------------------------------------------------------------------- #
 # 清单生成与比对
 # --------------------------------------------------------------------------- #
@@ -250,11 +330,23 @@ def _file_rows(name: str, doc) -> int:
         return len(doc.get("events", []))
     if name == "chishui_phases.json":
         return len(doc.get("phases", []))
+    if name == "conferences.json":
+        return len(doc.get("conferences", []))
+    if name == "relations.json":
+        return len(doc.get("persons", []))
+    if name == "intl_events.json":
+        return len(doc.get("events", []))
     if name.endswith(".tsv"):
         path = os.path.join(CPC_DIR, name)
         with open(path, "r", encoding="utf-8") as f:
             return sum(1 for line in f if line.strip() and not line.startswith("#"))
     return 0
+
+
+def _tsv_rows(name: str) -> int:
+    path = os.path.join(CPC_DIR, name)
+    with open(path, "r", encoding="utf-8") as f:
+        return sum(1 for line in f if line.strip() and not line.startswith("#"))
 
 
 def _scan_data():
@@ -265,11 +357,17 @@ def _scan_data():
     docs["long_march.json"] = _load_json("long_march.json")
     docs["events.json"] = _load_json("events.json")
     docs["chishui_phases.json"] = _load_json("chishui_phases.json")
+    docs["conferences.json"] = _load_json("conferences.json")
+    docs["relations.json"] = _load_json("relations.json")
+    docs["intl_events.json"] = _load_json("intl_events.json")
 
     areas, area_years = _check_base_areas(docs["base_areas.json"], errs)
     segs = _check_long_march(docs["long_march.json"], errs)
     events = _check_events(docs["events.json"], errs)
     phases = _check_chishui(docs["chishui_phases.json"], errs)
+    confs = _check_conferences(docs["conferences.json"], errs)
+    rel_persons, rel_edges = _check_relations(docs["relations.json"], errs)
+    intl = _check_intl_events(docs["intl_events.json"], errs)
 
     counts = {
         "baseAreas": len(areas),
@@ -277,12 +375,13 @@ def _scan_data():
         "segments": len(segs),
         "events": len(events),
         "phases": len(phases),
+        "conferences": len(confs),
+        "relationPersons": len(rel_persons),
+        "relationEdges": len(rel_edges),
+        "intlEvents": len(intl),
+        "unresolved": _tsv_rows("long_march_unresolved.tsv"),
+        "relationsUnresolved": _tsv_rows("relations_unresolved.tsv"),
     }
-    unresolved = 0
-    upath = os.path.join(CPC_DIR, "long_march_unresolved.tsv")
-    with open(upath, "r", encoding="utf-8") as f:
-        unresolved = sum(1 for line in f if line.strip() and not line.startswith("#"))
-    counts["unresolved"] = unresolved
     return docs, errs, counts
 
 
@@ -354,7 +453,7 @@ def main() -> int:
         with open(mpath, "w", encoding="utf-8") as f:
             json.dump(built, f, ensure_ascii=False, indent=1)
             f.write("\n")
-        print(f"CPC-DATA: OK（根据地 {counts['baseAreaYears']} 年 / 段 {counts['segments']} / 事件 {counts['events']} / phase {counts['phases']}）")
+        print(f"CPC-DATA: OK（根据地 {counts['baseAreaYears']} 年 / 段 {counts['segments']} / 事件 {counts['events']} / phase {counts['phases']} / 会议 {counts['conferences']} / 人物 {counts['relationPersons']} 边 {counts['relationEdges']} / 国际共运 {counts['intlEvents']}）")
         return 0
 
     # --check：校验 + 磁盘清单比对。
@@ -364,7 +463,7 @@ def main() -> int:
             print("ERR: " + e)
         print(f"CPC-DATA: FAIL（{len(errs)} 项未过）")
         return 1
-    print(f"CPC-DATA: OK（根据地 {counts['baseAreaYears']} 年 / 段 {counts['segments']} / 事件 {counts['events']} / phase {counts['phases']}）")
+    print(f"CPC-DATA: OK（根据地 {counts['baseAreaYears']} 年 / 段 {counts['segments']} / 事件 {counts['events']} / phase {counts['phases']} / 会议 {counts['conferences']} / 人物 {counts['relationPersons']} 边 {counts['relationEdges']} / 国际共运 {counts['intlEvents']}）")
     return 0
 
 

@@ -1,6 +1,10 @@
 package io.legado.app.ui.autoTask
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,11 +13,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -102,7 +109,13 @@ fun AutoTaskEditScreen(
             ToolTextField("任务名称", rule.name, { onPatch(rule.copy(name = it)) })
             ToolTextField("Cron 表达式", rule.cron.orEmpty(), { onPatch(rule.copy(cron = it)) })
             ToolTextField("备注", rule.comment.orEmpty(), { onPatch(rule.copy(comment = it.ifBlank { null })) })
-            ToolTextField("任务脚本", rule.script, { onPatch(rule.copy(script = it)) }, multiLine = true)
+            ToolTextField(
+                "任务脚本",
+                rule.script,
+                { onPatch(rule.copy(script = it)) },
+                multiLine = true,
+                trailing = { FullEditAction { onFullEdit(AutoTaskField.SCRIPT) } },
+            )
 
             ToolSectionLabel("高级配置")
             ToolTextField(
@@ -110,12 +123,14 @@ fun AutoTaskEditScreen(
                 rule.header.orEmpty(),
                 { onPatch(rule.copy(header = it.ifBlank { null })) },
                 multiLine = true,
+                trailing = { FullEditAction { onFullEdit(AutoTaskField.HEADER) } },
             )
             ToolTextField(
                 "JS 库",
                 rule.jsLib.orEmpty(),
                 { onPatch(rule.copy(jsLib = it.ifBlank { null })) },
                 multiLine = true,
+                trailing = { FullEditAction { onFullEdit(AutoTaskField.JSLIB) } },
             )
             ToolTextField("并发限速", rule.concurrentRate.orEmpty(), {
                 onPatch(rule.copy(concurrentRate = it.ifBlank { null }))
@@ -126,18 +141,21 @@ fun AutoTaskEditScreen(
                 "登录 URL",
                 rule.loginUrl.orEmpty(),
                 { onPatch(rule.copy(loginUrl = it.ifBlank { null })) },
+                trailing = { FullEditAction { onFullEdit(AutoTaskField.LOGIN_URL) } },
             )
             ToolTextField(
                 "登录 UI",
                 rule.loginUi.orEmpty(),
                 { onPatch(rule.copy(loginUi = it.ifBlank { null })) },
                 multiLine = true,
+                trailing = { FullEditAction { onFullEdit(AutoTaskField.LOGIN_UI) } },
             )
             ToolTextField(
                 "登录校验 JS",
                 rule.loginCheckJs.orEmpty(),
                 { onPatch(rule.copy(loginCheckJs = it.ifBlank { null })) },
                 multiLine = true,
+                trailing = { FullEditAction { onFullEdit(AutoTaskField.LOGIN_CHECK_JS) } },
             )
         }
     }
@@ -176,6 +194,30 @@ fun AutoTaskEditScreen(
                 },
             )
         }
+    }
+}
+
+/** 字段标签右侧的全屏代码编辑入口（对齐旧字段点击进 CodeEditActivity 的口径）。 */
+@Composable
+private fun FullEditAction(onClick: () -> Unit) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .background(ComponentTokens.bgSurface)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { onClick() }
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    ) {
+        androidx.compose.foundation.text.BasicText(
+            "全屏",
+            style = TextStyle(
+                color = ComponentTokens.textSecondary,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.SansSerif,
+            ),
+        )
     }
 }
 

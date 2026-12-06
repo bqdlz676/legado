@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.Semaphore
  * Q-858：前台 WebView 屏幕在飞并发闸。
  *
  * 背景：Q-851 落地的 [BackstageScrapeGate] 只罩后台 JS 抓取唯一入口；前台
- * BookInfoActivity / WebViewActivity / WebViewLoginFragment / ReadRssActivity /
+ * BookInfoActivity / WebViewActivity / WebViewLoginScreen / ReadRssActivity /
  * VideoPlayerActivity / BottomWebViewDialog 六处仍不经任何闸直取 [WebViewPool]，
  * 后台闸许可与前台直取之间没有配额隔离——极端情况下前台把池实例吃满、后台许可空转。
  * 本闸与 [BackstageScrapeGate] 各自持有独立 [Semaphore]，前后台额度互不相占。

@@ -122,6 +122,18 @@ class AutoTaskListViewModel(application: Application) : BaseViewModel(applicatio
         execute { AutoTask.reorder(reordered.map { it.id }, context) }
     }
 
+    /**
+     * 拖拽落点：把 [ruleId] 移到 [targetId] 之前 / 之后（对齐旧拖拽排序口径），
+     * 重排后经 [AutoTask.reorder] 回写 customOrder 并刷新调度。
+     */
+    fun moveTo(ruleId: String, targetId: String, after: Boolean) {
+        if (ruleId == targetId) return
+        val rules = visibleRules()
+        val reordered = io.legado.app.utils.moveRelativeTo(rules, ruleId, targetId, after) { it.id }
+        if (reordered == rules) return
+        execute { AutoTask.reorder(reordered.map { it.id }, context) }
+    }
+
     // ─────────────────────────── 批量 ───────────────────────────
 
     fun deleteSelection() {

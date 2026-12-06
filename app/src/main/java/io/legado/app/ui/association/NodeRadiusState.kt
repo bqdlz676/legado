@@ -115,31 +115,31 @@ enum class NodeRadiusRejectReason {
 object NodeRadiusLimits {
 
     /**
-     * 基线半径（dp 口径，绘制侧统一转 px）。锚 `app/src/main/java/io/legado/app/ui/main/RelationForceModel.kt:288`
+     * 基线半径（dp 口径，绘制侧统一转 px）。锚 `app/src/main/java/io/legado/app/ui/components/graph/ForceGraphModel.kt:288`
      * `NODE_RADIUS_BASE = 9f`；本件几何量沿用同一基线数值。
      */
     const val DEFAULT_BASE_RADIUS: Double = 9.0
 
     /**
-     * 每度半径增量（dp/度）。锚 `app/src/main/java/io/legado/app/ui/main/RelationForceModel.kt:291`
+     * 每度半径增量（dp/度）。锚 `app/src/main/java/io/legado/app/ui/components/graph/ForceGraphModel.kt:291`
      * `NODE_RADIUS_PER_COUNT = 0.6f`。
      */
     const val DEFAULT_PER_DEGREE: Double = 0.6
 
     /**
      * 半径下限（dp）。兜底：规格未给独立下限条目；取基线半径同值，保证孤立节点不缩成点。
-     * 参考基线锚 `RelationForceModel.kt:288`。
+     * 参考基线锚 `ForceGraphModel.kt:288`。
      */
     const val DEFAULT_MIN_RADIUS: Double = 9.0
 
     /**
-     * 半径上限（dp）。锚 `app/src/main/java/io/legado/app/ui/main/RelationForceModel.kt:38`
+     * 半径上限（dp）。锚 `app/src/main/java/io/legado/app/ui/components/graph/ForceGraphModel.kt:38`
      * KDoc「基线 9dp，count 每档 +0.6dp，封顶 15dp」；超出部分夹回 15dp，不随度数无界放大。
      */
     const val DEFAULT_MAX_RADIUS: Double = 15.0
 
     /**
-     * 度数上限（直连条数）。锚 `app/src/main/java/io/legado/app/ui/main/RelationForceModel.kt:40`
+     * 度数上限（直连条数）。锚 `app/src/main/java/io/legado/app/ui/components/graph/ForceGraphModel.kt:40`
      * `min(count, 30)`；超上限的度数在有效度数口径上夹回 30，并留痕 [RadiusSaturation.DEGREE_CAPPED]。
      */
     const val DEFAULT_DEGREE_CAP: Int = 30

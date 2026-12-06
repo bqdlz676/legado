@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,11 +42,8 @@ import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
-import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.ToolRow
 import io.legado.app.ui.components.contract.ComponentVisualState
-import io.legado.app.ui.config.settings.rememberSheetExitController
-import io.legado.app.ui.sheet.HalfSheetExitHost
 import io.legado.app.utils.GSON
 
 /**
@@ -53,6 +52,10 @@ import io.legado.app.utils.GSON
  * 保留旧构造口径 [ImportAutoTaskDialog] (source, finishOnDismiss)，外部调用方不变。
  * 解析 / 比对 / 勾选落库归 [ImportAutoTaskViewModel]。
  * 兜底：解析失败 → 错误文案；空结果 → 空态；未勾选 → 导入按钮禁用。
+ *
+ * C2R4：单条 JSON 不再是只读预览；对齐旧 `CodeDialog(disableEdit = false)` 可编辑合并路径——
+ * 行内编辑原始 JSON，保存时反序列化回实体并经 [ImportAutoTaskViewModel.updateTaskAt]
+ * 校验后替换列表对应条目；解析 / 校验失败留在弹窗内给错误文案，不落库。
  */
 class ImportAutoTaskDialog() : DialogFragment() {
 
@@ -81,12 +84,8 @@ class ImportAutoTaskDialog() : DialogFragment() {
         return ComposeView(requireContext()).apply {
             setContent {
                 val state = viewModel.uiState.collectAsState().value
-                var jsonTarget by remember { mutableStateOf<AutoTaskRule?>(null) }
-                // B29：JSON 预览半屏两段式离场控制器；程序化入口先过 canOpen 闸再 open()。
-                val jsonExit = rememberSheetExitController()
-                LaunchedEffect(jsonTarget) {
-                    if (jsonTarget != null && jsonExit.canOpen) jsonExit.open()
-                }
+                // 可编辑 JSON 的目标条目下标；null 表示弹窗关闭。
+                var jsonTarget by remember { mutableStateOf<Int?>(null) }
                 ImportContent(
                     state = state,
                     onToggle = viewModel::toggle,
@@ -103,25 +102,17 @@ class ImportAutoTaskDialog() : DialogFragment() {
                         if (finishOnDismiss) activity?.finish()
                     },
                 )
-                jsonTarget?.let { task ->
-                    HalfSheetExitHost(jsonExit, onFinished = { jsonTarget = null }) {
-                        InkHalfSheet(
-                            visible = jsonExit.visible,
-                            onDismiss = { jsonExit.beginExit() },
-                            title = task.name,
-                            content = {
-                                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                                    androidx.compose.foundation.text.BasicText(
-                                        GSON.toJson(task),
-                                        style = TextStyle(
-                                            color = ComponentTokens.textSecondary,
-                                            fontSize = 12.sp,
-                                            fontFamily = FontFamily.Serif,
-                                            lineHeight = 18.sp,
-                                        ),
-                                    )
-                                }
+                jsonTarget?.let { index ->
+                    state.tasks.getOrNull(index)?.let { task ->
+                        JsonEditDialog(
+                            initial = GSON.toJson(task),
+                            error = state.error,
+                            onSave = { code ->
+                                val parsed = GSON.fromJsonObject<AutoTaskRule>(code).getOrNull()
+                                if (parsed == null) return@JsonEditDialog false
+                                viewModel.updateTaskAt(index, parsed) != null
                             },
+                            onDismiss = { jsonTarget = null },
                         )
                     }
                 }
@@ -134,7 +125,7 @@ class ImportAutoTaskDialog() : DialogFragment() {
         state: ImportAutoTaskState,
         onToggle: (Int) -> Unit,
         onToggleAll: () -> Unit,
-        onViewJson: (AutoTaskRule) -> Unit,
+        onViewJson: (Int) -> Unit,
         onImport: () -> Unit,
         onDismiss: () -> Unit,
     ) {
@@ -217,11 +208,11 @@ class ImportAutoTaskDialog() : DialogFragment() {
                                         .clickable(
                                             interactionSource = remember { MutableInteractionSource() },
                                             indication = null,
-                                        ) { onViewJson(task) }
+                                        ) { onViewJson(index) }
                                         .padding(horizontal = 10.dp, vertical = 6.dp),
                                 ) {
                                     androidx.compose.foundation.text.BasicText(
-                                        "查看",
+                                        "编辑",
                                         style = TextStyle(
                                             color = ComponentTokens.textSecondary,
                                             fontSize = 13.sp,
@@ -250,6 +241,75 @@ class ImportAutoTaskDialog() : DialogFragment() {
                     enabled = state.selectCount > 0,
                     state = if (state.selectCount > 0) ComponentVisualState.DEFAULT else ComponentVisualState.DISABLED,
                 )
+            }
+        }
+    }
+
+    /**
+     * 单条 JSON 编辑器：对齐旧 `CodeDialog(disableEdit = false)` 的可编辑合并口径——
+     * 草稿在弹窗内就地修改，保存成功才回写列表；失败保留草稿并展示错误文案。
+     */
+    @Composable
+    private fun JsonEditDialog(
+        initial: String,
+        error: String?,
+        onSave: (code: String) -> Boolean,
+        onDismiss: () -> Unit,
+    ) {
+        var draft by remember { mutableStateOf(initial) }
+        var draftError by remember { mutableStateOf<String?>(null) }
+        androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+            Column(
+                Modifier.fillMaxWidth().padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.text.BasicText(
+                        "编辑 JSON",
+                        style = TextStyle(
+                            color = ComponentTokens.textPrimary,
+                            fontSize = 16.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                        modifier = Modifier.weight(1f),
+                    )
+                    InkButton("关闭", onDismiss, variant = InkButtonVariant.GHOST)
+                }
+                BasicTextField(
+                    value = draft,
+                    onValueChange = { draft = it; draftError = null },
+                    textStyle = TextStyle(
+                        color = ComponentTokens.textPrimary,
+                        fontSize = 13.sp,
+                        fontFamily = FontFamily.Serif,
+                        lineHeight = 18.sp,
+                    ),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 200.dp)
+                        .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                        .padding(12.dp),
+                )
+                val message = draftError ?: error
+                if (!message.isNullOrBlank()) {
+                    androidx.compose.foundation.text.BasicText(
+                        message,
+                        style = TextStyle(color = ComponentTokens.textAccent, fontSize = 12.sp),
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                    InkButton("取消", onDismiss, variant = InkButtonVariant.GHOST)
+                    Spacer(Modifier.width(8.dp))
+                    InkButton(
+                        "保存",
+                        {
+                            if (onSave(draft)) onDismiss()
+                            else draftError = requireContext().getString(io.legado.app.R.string.wrong_format)
+                        },
+                        variant = InkButtonVariant.PRIMARY,
+                    )
+                }
             }
         }
     }

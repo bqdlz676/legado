@@ -2,10 +2,14 @@ package io.legado.app.help.bubble
 
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.help.person.AppearanceRecord
+import io.legado.app.help.person.AppearanceTable
 import io.legado.app.help.person.ConfidenceTier
 import io.legado.app.help.person.NameVariantKey
+import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
+import io.legado.app.help.person.graph.CoPresent
 import kotlin.math.abs
 
 /**
@@ -27,6 +31,9 @@ import kotlin.math.abs
  *   PersonDirectory.disambiguate，档案生卒字段本身就是消歧依据，不另造派生数据。
  */
 object PersonProvider : BubbleProvider {
+
+    /** 同场人物清单上限：口径同人物 Sheet 同场段（前 8 名共现者）。 */
+    private const val CAST_LIMIT = 8
 
     init {
         bindAnchorProvider()
@@ -92,6 +99,20 @@ object PersonProvider : BubbleProvider {
         if (selected.biography.isNotBlank()) detailParts += "小传　${selected.biography}"
         if (selected.notableEvent.isNotBlank()) detailParts += "事迹　${selected.notableEvent}"
         if (selected.lineage.isNotEmpty()) detailParts += "谱系　" + NameVariantKey.distinctByKey(selected.lineage).joinToString(NameVariantKey.ALIAS_JOINER)
+
+        // D8 · 同场人物：复用 D14 共现边同源的章级共现管道（AppearanceTable 同章同现聚合，
+        // 与关系图边 / 人物 Sheet 同场段同一数据来源，不另造抽取管道）；空共现不出段。
+        coPresentEntries(selected.personId).takeIf { it.isNotEmpty() }?.let { cast ->
+            detailParts += "【同场人物】"
+            detailParts += cast.map { "· ${it.name}（共 ${it.hits} 章）" }
+        }
+
+        // D8 · 首末次出场：复用 W06 密封解析结果；仅 Hit 分支落段，其余边界（未索引 / 位置缺失 /
+        // 跨作品歧义 / 查无此人）不往人物档案气泡挂首末行，边界态不伪装成有载。
+        appearIndexLines(canonical.ifBlank { selected.name }, anchor)?.let { lines ->
+            detailParts += "【首末出场】"
+            detailParts += lines
+        }
 
         val candidates = others.map { other ->
             val decor = listOfNotNull(other.dynasty, other.identity)
@@ -208,5 +229,48 @@ object PersonProvider : BubbleProvider {
         }
         if (withMid.isEmpty()) return null
         return withMid.minByOrNull { abs(it.second - target) }!!.first
+    }
+
+    // ---------- D8 · 同场人物 / 首末次出场 ----------
+
+    /**
+     * 同场人物快照：共现章数降序取前 [CAST_LIMIT]。主键 → 展示名口径同人物 Sheet
+     * （档案查不到兜底「人物#尾6」）；行模型复用 D14 关系图包 [CoPresent]，不另建气泡侧 DTO。
+     * 数据源为出场表同章同现聚合（D14 共现边的持久化对应管道），不重复抽取段落共现。
+     */
+    private fun coPresentEntries(personId: String): List<CoPresent> {
+        if (personId.isBlank()) return emptyList()
+        val co = runCatching { PersonDirectory.coAppearedPersonIds(personId, CAST_LIMIT) }
+            .getOrElse { emptyList() }
+        return co.map { (otherId, chapters) ->
+            val name = runCatching { PersonProfile.profileOf("", otherId)?.name }
+                .getOrNull()
+                ?.takeIf { it.isNotBlank() }
+                ?: "人物#${otherId.takeLast(6)}"
+            CoPresent(name = name, hits = chapters, sample = "", label = "")
+        }
+    }
+
+    /**
+     * 首末出场行：仅 [AppearIndexResult.Hit] 返回「首次 / 末次」成对行；其余边界返回 null
+     * （不出段、不降级既有档案气泡）。解析一路 [runCatching] 兜住，异常不抛进 Resolver。
+     */
+    private fun appearIndexLines(name: String, anchor: ContextAnchor): List<String>? {
+        val result = runCatching { AppearIndexProvider.resolve(name, anchor) }.getOrNull()
+            ?: return null
+        val hit = result as? AppearIndexResult.Hit ?: return null
+        return listOf(
+            "首次　${appearLabel(hit.first)}",
+            "末次　${appearLabel(hit.last)}",
+        )
+    }
+
+    /** 出场行标签口径同 [AppearIndexProvider]：章名（书号）+ ≤46 字行摘要；行摘要空只留章名。 */
+    private fun appearLabel(r: AppearanceRecord): String {
+        val title = AppearanceTable.chapterTitleOf(r)
+        val label = if (r.bookId.isNotBlank()) "$title（${r.bookId}）" else title
+        val one = r.line.replace('\n', ' ')
+        val line = if (one.length <= 46) one else one.take(45) + "…"
+        return if (line.isBlank()) label else "$label　$line"
     }
 }

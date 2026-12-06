@@ -1,11 +1,13 @@
 package io.legado.app.help.bubble
 
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.help.person.AppearanceRecord
 import io.legado.app.help.person.ConfidenceTier
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test
@@ -110,5 +112,56 @@ class PersonProviderTest {
             "谱系　支系 · 甲",
             singleBubble!!.detail.split("\n").first { it.startsWith("谱系　") },
         )
+    }
+
+    // ---------- 4. D8 · 同场人物 / 首末出场块并入 detail（既有档案行不丢） ----------
+
+    @Test
+    fun `D8 同场人物与首末出场块并入人物气泡 detail`() {
+        ContextAnchor.bookId = "d8-book"
+        PersonDirectory.register(listOf(
+            profile(id = "d8:zhu", name = "同场甲"),
+            profile(id = "d8:lv", name = "同场乙"),
+        ))
+        PersonDirectory.recordAppearance(
+            AppearanceRecord("d8:zhu", "d8-book", "ch1", 0, "卷一", "甲初登场"),
+        )
+        PersonDirectory.recordAppearance(
+            AppearanceRecord("d8:zhu", "d8-book", "ch3", 2, "卷三", "甲末段"),
+        )
+        PersonDirectory.recordAppearance(
+            AppearanceRecord("d8:lv", "d8-book", "ch1", 1, "卷一", "乙同场"),
+        )
+
+        val bubble = PersonProvider.query("同场甲", ContextAnchor)
+        assertNotNull(bubble)
+        val detail = bubble!!.detail.split("\n")
+
+        // 既有档案行不丢：本名 / 生卒 / 事迹仍在。
+        assertTrue(detail.any { it.startsWith("本名　") })
+        assertTrue(detail.any { it.startsWith("事迹　") })
+
+        // 同场人物块：共现者按出场表同章同现管道带出，不另造抽取。
+        assertTrue(detail.contains("【同场人物】"))
+        assertTrue(detail.any { it.contains("同场乙") })
+
+        // 首末出场块：仅 Hit 分支落「首次 / 末次」成对行。
+        assertTrue(detail.contains("【首末出场】"))
+        assertTrue(detail.any { it.startsWith("首次　") })
+        assertTrue(detail.any { it.startsWith("末次　") })
+    }
+
+    @Test
+    fun `D8 出场表未索引 首末块不出 既有档案气泡不降级`() {
+        ContextAnchor.bookId = "d8-nobook"
+        PersonDirectory.register(listOf(profile(id = "d8:orphan", name = "孤档客")))
+
+        val bubble = PersonProvider.query("孤档客", ContextAnchor)
+        assertNotNull(bubble)
+        val detail = bubble!!.detail.split("\n")
+        assertFalse(detail.any { it.startsWith("【首末出场】") })
+        assertFalse(detail.any { it.startsWith("首次　") })
+        // 未索引不挂边界态行，本名行仍在。
+        assertTrue(detail.any { it.startsWith("本名　") })
     }
 }

@@ -61,6 +61,8 @@ data class MarxWork(
     val excerpt: String?,
     val source: String,
     val license: String?,
+    /** 核心概念摘要（著作 Sheet 上半屏）。摘要须回源公版译本 / 编译局选本；未核到前为 null，界面回落「摘要待核」，不 AI 脑补。 */
+    val conceptSummary: String? = null,
 ) {
     companion object {
         fun fromMap(entry: Map<String, Any?>, raw: Map<String, Any?>): MarxWork? {
@@ -76,6 +78,7 @@ data class MarxWork(
                 excerpt = MarxMaps.str(raw, "excerpt"),
                 source = source,
                 license = MarxMaps.str(raw, "license"),
+                conceptSummary = MarxMaps.str(raw, "conceptSummary"),
             )
         }
     }
@@ -114,7 +117,7 @@ data class MarxConcept(
     }
 }
 
-/** 全球行迹点：坐标缺失（null）由行迹构建层跳过，不画断线。 */
+/** 全球行迹点：坐标缺失（null）由行迹构建层跳过，不画断线；出处 / 许可随竹简信息卡展示。 */
 data class MarxRoutePoint(
     val person: MarxPerson,
     val place: String,
@@ -122,6 +125,9 @@ data class MarxRoutePoint(
     val lng: Double?,
     val fromYear: Int?,
     val toYear: Int?,
+    val note: String? = null,
+    val source: String? = null,
+    val license: String? = null,
 ) {
     companion object {
         fun fromMap(raw: Map<String, Any?>): MarxRoutePoint? {
@@ -134,6 +140,9 @@ data class MarxRoutePoint(
                 lng = MarxMaps.dbl(raw, "lng"),
                 fromYear = MarxMaps.int(raw, "fromYear"),
                 toYear = MarxMaps.int(raw, "toYear"),
+                note = MarxMaps.str(raw, "note"),
+                source = MarxMaps.str(raw, "source"),
+                license = MarxMaps.str(raw, "license"),
             )
         }
     }

@@ -16,10 +16,11 @@ class MarxConceptGraphTest {
         work: String,
         next: List<String> = emptyList(),
         prev: List<String> = emptyList(),
+        firstYear: Int? = 1844,
     ) = MarxConcept(
         id = id,
         label = label,
-        firstYear = 1844,
+        firstYear = firstYear,
         work = work,
         excerpt = "摘录",
         predecessors = prev,
@@ -57,6 +58,22 @@ class MarxConceptGraphTest {
         assertEquals(1, result.graph.nodes.size)
         assertTrue(result.graph.edges.isEmpty())
         assertEquals(1, result.danglingEdges)
+    }
+
+    @Test
+    fun `概念按首提年份升序分组 缺年份落待考桶排末尾`() {
+        val grouped = MarxConceptGraph.groupByYear(
+            listOf(
+                concept("b", "概念乙", "著作乙", firstYear = 1867),
+                concept("a", "概念甲", "著作甲", firstYear = 1844),
+                concept("n", "概念丙", "著作丙", firstYear = null),
+            )
+        )
+
+        assertEquals(listOf(1844, 1867, null), grouped.keys.toList())
+        assertEquals("概念甲", grouped.getValue(1844).single().label)
+        assertEquals("概念乙", grouped.getValue(1867).single().label)
+        assertEquals("概念丙", grouped.getValue(null).single().label)
     }
 
     @Test

@@ -269,7 +269,8 @@ data class HalfSheetContent(
  * 渲染层 [InkHalfSheet] 只认 [HalfSheetContent]。
  *
  * 协议缺字段的兜底口径（规格覆盖不到处，按「不空白、不编造」迂回）：
- * - 同场人物：冻结协议无同场人物字段，该分区显示「无载」，不猜人名；
+ * - 同场人物：detail 带【同场人物】块时直接消费；块缺省该分区显示「无载」，不猜人名；
+ * - 首末出场：detail 带【首末出场】块时并入时间轴；块缺省时间轴只保留生卒 / 事迹行；
  * - 常见词：协议未携带以该字起首的词表，该分区出引导文案；待 Provider 补字段后此处直接消费；
  * - 任何无载字段显示 [HalfSheetFallback.MISSING_TEXT]，不留空白态。
  */
@@ -299,18 +300,24 @@ object HalfSheetMapper {
             boldFirst = true,
         )
 
-        // ② 本段同场人物：纯文本每行一人可点；协议无同场人物字段，显示无载。
+        // ② 本段同场人物：取 detail【同场人物】块每行一人；块缺省回落「无载」，不猜人名。
+        val plain = plainDetailLines(c.detail)
+        val castLines = blockLines(plain, "同场人物")
         sections += HalfSheetSection(
             kind = HalfSheetSectionKind.PERSON_CAST,
             title = "同场人物",
-            lines = listOf(HalfSheetFallback.MISSING_TEXT),
+            lines = castLines.ifEmpty { listOf(HalfSheetFallback.MISSING_TEXT) },
         )
 
-        // ③ 本书时间轴：生卒（首次出场 → 末次）+ 关键事迹。
-        val plain = plainDetailLines(c.detail)
+        // ③ 本书时间轴：生卒（首次出场 → 末次）+ 关键事迹 + 首末出场记录。
         val lifeLine = plain.firstOrNull { labelOf(it) == "生卒" }
         val eventLine = plain.firstOrNull { labelOf(it) == "事迹" }
-        val timeline = listOfNotNull(lifeLine, eventLine)
+        val appearLines = blockLines(plain, "首末出场")
+        val timeline = buildList {
+            lifeLine?.let { add(it) }
+            eventLine?.let { add(it) }
+            addAll(appearLines)
+        }
         sections += HalfSheetSection(
             kind = HalfSheetSectionKind.PERSON_TIMELINE,
             title = "本书时间轴",
@@ -417,6 +424,16 @@ object HalfSheetMapper {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .toList()
+
+    /**
+     * 取 detail 行序列中【tag】块首行之后、下一个【…】块首行之前的各行；块缺省返回空列表。
+     * 供人物段内块（同场人物 / 首末出场）按标签归集，不打散既有「标签　值」档案行。
+     */
+    private fun blockLines(plain: List<String>, tag: String): List<String> {
+        val start = plain.indexOfFirst { it == "【$tag】" }
+        if (start < 0) return emptyList()
+        return plain.drop(start + 1).takeWhile { !it.startsWith("【") }
+    }
 
     /**
      * 提取「标签　值」行的标签前缀；优先按全角空格切分（标签自身可能含半角空格，

@@ -260,6 +260,10 @@ class DictDialog() : DialogFragment() {
                             }
                         },
                         onImageLongClick = { block -> viewerSrc = block.src },
+                        onButtonClick = { block ->
+                            // 旧链口径：按钮回调入参名固定为 `button $name`，脚本交当前规则 buttonClick 执行。
+                            onImageClick("button ${block.name}", block.click)
+                        },
                     )
                 }
             }

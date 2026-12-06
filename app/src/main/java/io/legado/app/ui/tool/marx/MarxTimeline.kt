@@ -52,6 +52,10 @@ object MarxTimeline {
     fun worksByPerson(works: List<MarxWork>, person: MarxPerson): List<MarxWork> =
         works.filter { it.person == person }
 
+    /** 时间轴上出现过的年份并集，升序；底部金线篆章节点与选中年都取这份清单。 */
+    fun yearsOf(events: List<MarxEvent>, works: List<MarxWork>): List<Int> =
+        (events.map { it.year } + works.map { it.year }).distinct().sorted()
+
     /** 按年份升序分组：视图层左右滑切年时取对应年份的本年内容。 */
     fun groupEventsByYear(events: List<MarxEvent>): Map<Int, List<MarxEvent>> =
         events.groupBy { it.year }.toSortedMap()

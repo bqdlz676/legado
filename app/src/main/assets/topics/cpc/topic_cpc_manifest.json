@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "topic": "cpc",
  "license": "公开出版物引用 + 公版信息 + CC0 事实层；逐条出处见 sources.md",
- "lastUpdated": "2026-12-02",
+ "lastUpdated": "2026-12-06",
  "files": [
   {
    "path": "app/src/main/assets/topics/cpc/base_areas.json",
@@ -29,6 +29,24 @@
    "sha256": "5af1121a9fb02a989c270efae0acdd6f133cbcceb99360c7bfc1a61b500d5e82"
   },
   {
+   "path": "app/src/main/assets/topics/cpc/conferences.json",
+   "rows": 8,
+   "bytes": 4000,
+   "sha256": "4d141d1a776680676ed5b862c4b7467188f2be81c7a93520c24561cab55e47ca"
+  },
+  {
+   "path": "app/src/main/assets/topics/cpc/relations.json",
+   "rows": 9,
+   "bytes": 3745,
+   "sha256": "c5209460a04cd745df6e77b4103acf57cae87a50cb578628059232409d78b0e3"
+  },
+  {
+   "path": "app/src/main/assets/topics/cpc/intl_events.json",
+   "rows": 6,
+   "bytes": 2922,
+   "sha256": "a6bba728782579644adcb8637145738032dacfa5ccd0257f2e84011d8edac03d"
+  },
+  {
    "path": "app/src/main/assets/topics/cpc/long_march_unresolved.tsv",
    "rows": 34,
    "bytes": 7774,
@@ -41,10 +59,16 @@
    "sha256": "06b7907b3578c7aa2330312abafe7bee5a67bdb329d3d822dcaa82b8cb25130f"
   },
   {
+   "path": "app/src/main/assets/topics/cpc/relations_unresolved.tsv",
+   "rows": 3,
+   "bytes": 1309,
+   "sha256": "a10c095b9f1c19e372c30af43d387b1d187bb163e904665ecf74b68efaa0b6c6"
+  },
+  {
    "path": "app/src/main/assets/topics/cpc/sources.md",
    "rows": 0,
-   "bytes": 3750,
-   "sha256": "9fd939f19210b7b1448ce67429a9457ec9aee6a8e6fe1a778829fc34c1fb8a20"
+   "bytes": 4790,
+   "sha256": "d9914658b9de5a75e960987bc5ea12f44f1885eaa14bf1dbe14bfc19d461a21f"
   }
  ],
  "counts": {
@@ -53,6 +77,11 @@
   "segments": 17,
   "events": 210,
   "phases": 4,
-  "unresolved": 34
+  "conferences": 8,
+  "relationPersons": 9,
+  "relationEdges": 11,
+  "intlEvents": 6,
+  "unresolved": 34,
+  "relationsUnresolved": 3
  }
 }

@@ -1,5 +1,10 @@
 package io.legado.app.ui.components
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.os.Build
+import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
@@ -29,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +49,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -148,6 +155,7 @@ fun InkHalfSheet(
             onDismiss = onDismiss,
             onRetry = onRetry,
             onLinkSelected = onLinkSelected,
+            dialog = dialog,
             progress = progress.value,
             maskProgress = maskProgress.value,
             dragOffsetPx = dragOffsetPx,
@@ -185,6 +193,7 @@ private fun HalfSheetRoot(
     onDismiss: () -> Unit,
     onRetry: (() -> Unit)?,
     onLinkSelected: (String) -> Unit,
+    dialog: Boolean,
     progress: Float,
     maskProgress: Float,
     dragOffsetPx: Float,
@@ -199,6 +208,13 @@ private fun HalfSheetRoot(
         }
 
         // ── 宿主阅读页：随弹起下沉 8dp，上覆茶玻暗化 40%（内嵌模式；独立窗口模式不重排宿主） ──
+        // 背景截获式 backdrop blur 由窗口层 blur-behind 统一 mediate（API 31+）；窗口层未接管时
+        // 才回落到自图层 RenderEffect 兜底。自图层模糊只作用于遮罩自身空色层，不伪造对宿主内容
+        // 的背景采样（边界同 InkFrost）。
+        val blurMediated = rememberWindowBlurBehind(
+            enabled = dialog && maskProgress > 0f,
+            radiusDp = HalfSheetAnchors.MASK_BLUR_DP,
+        )
         Box(
             Modifier
                 .fillMaxSize()
@@ -206,12 +222,13 @@ private fun HalfSheetRoot(
         ) {
             host()
             // 茶色毛玻璃遮罩：bg-overlay rgba(26,20,16,.45)，模糊基准 12dp（§5.1）。
-            // 边界同 InkFrost：RenderEffect 模糊的是图层自身内容，背景截获式 backdrop blur
-            // 由窗口层（window blur behind）统一 mediate，此处不伪造 backdrop 采样。
             Box(
                 Modifier
                     .fillMaxSize()
-                    .blur(HalfSheetAnchors.MASK_BLUR_DP.dp)
+                    .then(
+                        if (blurMediated) Modifier
+                        else Modifier.blur(HalfSheetAnchors.MASK_BLUR_DP.dp),
+                    )
                     .background(
                         ComponentTokens.bgOverlay.copy(
                             // S-11 接线：暗化上限收口 HalfSheetParams.DIM_ALPHA（0.4），随遮罩进度回落
@@ -360,6 +377,53 @@ private fun HalfSheetRoot(
             }
         }
     }
+}
+
+/**
+ * 窗口层 blur-behind mediation 缝：API 31+ 且宿主窗口可解析时，把 [radiusDp] 写入窗口的
+ * blur-behind 半径；离场复位为 0。返回窗口层是否已接管 backdrop 模糊；未接管时调用方保留
+ * 自图层模糊兜底。低版本 / 窗口引用不可达不申请跨窗模糊，也不改写窗口其它属性。
+ *
+ * 边界：Compose `Dialog` 未公开其独立窗口引用，当前沿 ContextWrapper 链解到宿主 Activity
+ * 窗口；Dialog 窗自身的 blur-behind 半径待宿主把窗口引用透传入组件后再落（见修复报告未完成项）。
+ */
+@Composable
+private fun rememberWindowBlurBehind(enabled: Boolean, radiusDp: Int): Boolean {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    var mediated by remember { mutableStateOf(false) }
+
+    DisposableEffect(context, enabled, radiusDp) {
+        val window = context.findActivity()?.window
+        val applicable = window != null &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && enabled
+        mediated = applicable
+        if (applicable && window != null) {
+            val radiusPx = with(density) { radiusDp.dp.toPx() }.toInt()
+            val attrs = window.attributes
+            attrs.setBlurBehindRadius(radiusPx)
+            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.attributes = attrs
+        }
+        onDispose {
+            val w = context.findActivity()?.window
+            if (w != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val attrs = w.attributes
+                attrs.setBlurBehindRadius(0)
+                w.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                w.attributes = attrs
+            }
+            mediated = false
+        }
+    }
+    return mediated
+}
+
+/** 沿 [ContextWrapper] 链解到 Activity；非 Activity 上下文（含 Compose Dialog 壳）返回 null。 */
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 /**

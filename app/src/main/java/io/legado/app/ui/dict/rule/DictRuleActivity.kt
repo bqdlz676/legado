@@ -6,8 +6,12 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.fragment.app.FragmentActivity
+import io.legado.app.help.DirectLinkUpload
+import io.legado.app.help.SourceSharePassphrase
 import io.legado.app.ui.association.ImportDictRuleDialog
+import io.legado.app.ui.components.ExportResultDialog
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.qrcode.QrCodeResult
 import io.legado.app.utils.ACache
@@ -41,12 +45,11 @@ class DictRuleActivity : FragmentActivity() {
         result.uri?.let { showImportDialog(it.toString()) }
     }
 
+    /** 导出结果地址（远程直链时挂口令入口）；Compose 状态由宿主组合期读取。 */
+    private val exportUri = mutableStateOf<String?>(null)
+
     private val exportResult = registerForActivityResult(HandleFileContract()) { result ->
-        result.uri?.let { uri ->
-            val url = uri.toString()
-            toastOnUi(io.legado.app.R.string.export_success)
-            sendToClip(url)
-        }
+        result.uri?.let { uri -> exportUri.value = uri.toString() }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,6 +73,7 @@ class DictRuleActivity : FragmentActivity() {
                 onShareSelection = ::shareSelection,
                 onExportSelection = ::exportSelection,
                 onMove = viewModel::move,
+                onMoveTo = viewModel::moveTo,
                 onAdd = viewModel::openCreate,
                 onImportLocal = {
                     importDoc.launch {
@@ -88,7 +92,32 @@ class DictRuleActivity : FragmentActivity() {
                 onPasteEdit = viewModel::pasteRule,
                 onDismissHelp = viewModel::dismissHelp,
             )
+            exportUri.value?.let { url ->
+                ExportResultDialog(
+                    uriText = url,
+                    passphraseType = SourceSharePassphrase.Type.DICT_RULE,
+                    summary = if (url.isAbsUrl()) DirectLinkUpload.getSummary() else null,
+                    onCopy = { sendToClip(it); toastOnUi(io.legado.app.R.string.export_success) },
+                    onPassphrase = { passphraseShare(it, SourceSharePassphrase.Type.DICT_RULE) },
+                    onDismiss = { exportUri.value = null },
+                )
+            }
         }
+    }
+
+    /** 远程直链口令签发：口径对齐旧导出结果框的口令入口；不可编码回落文案兜底。 */
+    private fun passphraseShare(url: String, type: SourceSharePassphrase.Type) {
+        if (!SourceSharePassphrase.canEncode(url)) {
+            toastOnUi(io.legado.app.R.string.source_passphrase_unsuitable)
+            return
+        }
+        val token = SourceSharePassphrase.encode(
+            url = url,
+            type = type,
+            expiryDays = DirectLinkUpload.getExpiryDate(),
+        )
+        sendToClip(token)
+        toastOnUi(io.legado.app.R.string.source_passphrase_copied)
     }
 
     private fun showImportDialog(source: String) {

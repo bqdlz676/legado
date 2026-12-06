@@ -108,14 +108,13 @@ class ManagePopupActionMigrationTest {
 
     @Test
     fun `dialog overflow menus use the shared vertical bridge`() {
-        // SourceLoginDialog 仍是 toolbar 外壳，保留共享溢出桥接线。
+        // SourceLoginDialog 已改为 ComposeView 宿主（同 AppLog / CrashLogs），
+        // 清空 / 登录头 / 删除 / 日志是 ToolAction / InkButton，不再有 toolbar 溢出桥。
         val loginDialog = readProjectFile(SOURCE_LOGIN_DIALOG)
-        assertContains(SOURCE_LOGIN_DIALOG, loginDialog, "installMd3OverflowMenu(")
-        assertContains(SOURCE_LOGIN_DIALOG, loginDialog, "showIcons = true")
-        assertContains(
-            SOURCE_LOGIN_DIALOG,
-            loginDialog,
-            "onOpenCustomMenu = { it.applyOpenTint(requireContext()) }"
+        assertTrue("login dialog must host a ComposeView", loginDialog.contains("ComposeView"))
+        assertFalse(
+            "login dialog must not install the toolbar overflow bridge",
+            loginDialog.contains("installMd3OverflowMenu"),
         )
 
         // AppLog / CrashLogs 弹窗已改为 ComposeView 宿主，清空 / 导出是 InkButton，不再有 toolbar 溢出桥。
@@ -130,13 +129,6 @@ class ManagePopupActionMigrationTest {
     fun `dialog menu actions provide icons for the vertical menu`() {
         val menus = mapOf(
             "rss_read_record.xml" to listOf("menu_clear"),
-            "source_login.xml" to listOf(
-                "menu_ok",
-                "menu_show_login_header",
-                "menu_del_login_header",
-                "menu_clear_login_info",
-                "menu_log"
-            )
         )
         menus.forEach { (file, ids) ->
             val source = readProjectFile("src/main/res/menu/$file")
@@ -155,7 +147,6 @@ class ManagePopupActionMigrationTest {
     fun `dialog action icons use the shared toolbar tint`() {
         mapOf(
             READ_RECORD_DIALOG to "toolBar.menu.applyTint(requireContext())",
-            SOURCE_LOGIN_DIALOG to "binding.toolBar.menu.applyTint(requireContext())"
         ).forEach { (path, expected) ->
             assertContains(path, readProjectFile(path), expected)
         }

@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.dragSortRow
+import io.legado.app.ui.components.rememberDragReorderState
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
@@ -350,6 +352,15 @@ private fun SourceList(
     vm: SourceManageViewModel,
     actions: SourceManageActions,
 ) {
+    val dragState = rememberDragReorderState<String>()
+    val onDragStep: (String, Int) -> Unit = { url, direction ->
+        // 仅手动排序且未按域名归组时允许拖拽（对齐旧 adapter / State.canDrag 约束）。
+        if (!state.canDrag) return@onDragStep
+        val visible = state.items
+        val index = visible.indexOfFirst { it.bookSourceUrl == url }
+        val neighbor = visible.getOrNull(index + direction) ?: return@onDragStep
+        vm.move(url, neighbor.bookSourceUrl, after = direction > 0)
+    }
     var lastHost by remember { mutableStateOf<String?>(null) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -362,21 +373,23 @@ private fun SourceList(
             val host = vm.getSourceHost(source.bookSourceUrl)
             val showHostHeader = state.groupByDomain && host != lastHost
             lastHost = host
-            SourceManageRow(
-                source = source,
-                selected = source.bookSourceUrl in state.selected,
-                inSelectionMode = state.inSelectionMode,
-                showHostHeader = showHostHeader,
-                hostLabel = host,
-                showCheckStatus = state.showCheckStatus,
-                showBookshelfCount = state.showBookshelfCount,
-                bookshelfCount = state.bookshelfCounts[source.bookSourceUrl] ?: 0,
-                onToggleSelect = { vm.toggleSelect(source.bookSourceUrl) },
-                onOpenEdit = { actions.onEdit(source) },
-                onToggleEnable = { vm.enable(it, source) },
-                onToggleExplore = { vm.enableExplore(!source.enabledExplore, source) },
-                onMore = { vm.openSheet(ManageSheet.ItemActions(source.bookSourceUrl)) },
-            )
+            Box(Modifier.dragSortRow(dragState, source.bookSourceUrl, onDragStep)) {
+                SourceManageRow(
+                    source = source,
+                    selected = source.bookSourceUrl in state.selected,
+                    inSelectionMode = state.inSelectionMode,
+                    showHostHeader = showHostHeader,
+                    hostLabel = host,
+                    showCheckStatus = state.showCheckStatus,
+                    showBookshelfCount = state.showBookshelfCount,
+                    bookshelfCount = state.bookshelfCounts[source.bookSourceUrl] ?: 0,
+                    onToggleSelect = { vm.toggleSelect(source.bookSourceUrl) },
+                    onOpenEdit = { actions.onEdit(source) },
+                    onToggleEnable = { vm.enable(it, source) },
+                    onToggleExplore = { vm.enableExplore(!source.enabledExplore, source) },
+                    onMore = { vm.openSheet(ManageSheet.ItemActions(source.bookSourceUrl)) },
+                )
+            }
         }
     }
 }

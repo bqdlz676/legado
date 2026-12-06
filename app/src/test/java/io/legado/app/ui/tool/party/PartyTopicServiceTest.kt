@@ -1,5 +1,6 @@
 package io.legado.app.ui.tool.party
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,8 +60,11 @@ class PartyTopicServiceTest {
             ),
             relationPersonRaw = listOf(
                 mapOf("id" to "mao", "name" to "毛泽东", "core" to "true"),
+                mapOf("id" to "zhou", "name" to "周恩来", "core" to "true"),
             ),
-            relationEdgeRaw = emptyList(),
+            relationEdgeRaw = listOf(
+                mapOf("source" to "mao", "target" to "zhou", "relation" to "长期共事", "sourceRef" to "S1"),
+            ),
             scenarioRaw = scenarioRaw,
         )
 
@@ -69,6 +73,8 @@ class PartyTopicServiceTest {
         assertFalse(data.marchEmpty)
         assertFalse(data.conferencesEmpty)
         assertFalse(data.relationsEmpty)
+        assertEquals(1, data.relations.graph.edges.size)
+        assertEquals("S1", data.relations.graph.edges.single().chapters.single())
         requireNotNull(data.scenarioGuard)
         assertTrue(data.scenarioGuard.ok)
     }

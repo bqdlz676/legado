@@ -23,11 +23,13 @@ class PartyRelationGraphTest {
         val result = PartyRelationGraph.build(persons, edges)
 
         assertEquals(3, result.graph.nodes.size)
+        assertEquals("核心圈", result.graph.nodes.first { it.id == "mao" }.faction)
         assertEquals(1, result.graph.edges.size)
         val edge = result.graph.edges.single()
         assertEquals("mao", edge.source)
         assertEquals("zhou", edge.target)
         assertEquals("战友", edge.label)
+        assertEquals(listOf("S1"), edge.chapters)
         assertEquals(0, result.danglingEdges)
     }
 

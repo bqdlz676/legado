@@ -41,9 +41,12 @@ import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.InkSwitch
 import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolPageScaffold
+import io.legado.app.ui.components.DragReorderState
 import io.legado.app.ui.components.ToolRow
 import io.legado.app.ui.components.ToolSectionLabel
 import io.legado.app.ui.components.ToolTextField
+import io.legado.app.ui.components.dragSortRow
+import io.legado.app.ui.components.rememberDragReorderState
 import io.legado.app.ui.components.toolListArrangement
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.config.settings.rememberSheetExitController
@@ -85,6 +88,7 @@ fun ReplaceRuleScreen(
     onTop: (ReplaceRuleUi) -> Unit,
     onBottom: (ReplaceRuleUi) -> Unit,
     onMove: (ReplaceRuleUi, Boolean) -> Unit,
+    onMoveTo: (Long, Long, Boolean) -> Unit,
     onAdd: () -> Unit,
     onImportLocal: () -> Unit,
     onOpenImportOnline: () -> Unit,
@@ -145,6 +149,7 @@ fun ReplaceRuleScreen(
                 onTop = onTop,
                 onBottom = onBottom,
                 onMove = onMove,
+                onMoveTo = onMoveTo,
             )
         }
     }
@@ -364,7 +369,15 @@ private fun RuleList(
     onTop: (ReplaceRuleUi) -> Unit,
     onBottom: (ReplaceRuleUi) -> Unit,
     onMove: (ReplaceRuleUi, Boolean) -> Unit,
+    onMoveTo: (Long, Long, Boolean) -> Unit,
 ) {
+    val dragState = rememberDragReorderState<Long>()
+    val onDragStep: (Long, Int) -> Unit = { id, direction ->
+        val rules = state.rules
+        val index = rules.indexOfFirst { it.id == id }
+        val neighbor = rules.getOrNull(index + direction) ?: return@onDragStep
+        onMoveTo(id, neighbor.id, after = direction > 0)
+    }
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = toolListArrangement,
@@ -372,6 +385,7 @@ private fun RuleList(
     ) {
         items(state.rules, key = { it.id }) { rule ->
             val selected = rule.id in state.selection
+            Box(Modifier.dragSortRow(dragState, rule.id, onDragStep)) {
             ToolRow(
                 onClick = { if (state.selectionMode) onToggleSelect(rule.id) else onEdit(rule) },
                 selected = selected,
@@ -411,6 +425,7 @@ private fun RuleList(
                         MiniAction("删除", { onRequestDelete(rule) }, danger = true)
                     }
                 }
+            }
             }
         }
     }

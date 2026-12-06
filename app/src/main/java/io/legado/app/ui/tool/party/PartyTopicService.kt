@@ -4,9 +4,9 @@ package io.legado.app.ui.tool.party
  * D19 · 专题装配门面：把双线时间轴 / 根据地 / 长征 / 会议 / 人物网 / 四渡赤水场景
  * 汇合成一份不可变快照。
  *
- * 依赖待接：assets JSON → [Map] 读取、四 Tab Compose 宿主、D14 Canvas 数据入口、
- * D17 中国地图党史图层通道、U12 推演内核接线，均归后续视图接线单；本门面只吃已解析 Map，
- * 纯 JVM 可单测，不反向持有 Context / 生命周期（路线 §3.1 依赖方向约束）。
+ * 分层口径：本门面只吃已解析 Map，纯 JVM 可单测，不反向持有 Context / 生命周期
+ * （路线 §3.1 依赖方向约束）；assets JSON → Map 读取在 [io.legado.app.ui.tool.party.PartyActivity]，
+ * 力导向渲染复用 D14 Canvas，多边形 / 箭头贴地形渲染归 D17 地图壳。
  */
 object PartyTopicService {
 
@@ -47,7 +47,11 @@ object PartyTopicService {
             PartyRelationPerson(
                 id = id,
                 name = name,
-                core = PartyMaps.str(map, "core")?.lowercase() == "true",
+                core = when (val coreRaw = map["core"]) {
+                    is Boolean -> coreRaw
+                    is String -> coreRaw.lowercase() == "true"
+                    else -> false
+                },
                 note = PartyMaps.str(map, "note"),
             )
         }

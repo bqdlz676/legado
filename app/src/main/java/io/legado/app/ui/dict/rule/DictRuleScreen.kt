@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.dragSortRow
+import io.legado.app.ui.components.rememberDragReorderState
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
@@ -70,6 +72,7 @@ fun DictRuleScreen(
     onShareSelection: () -> Unit,
     onExportSelection: () -> Unit,
     onMove: (DictRuleUi, Boolean) -> Unit,
+    onMoveTo: (String, String, Boolean) -> Unit,
     onAdd: () -> Unit,
     onImportLocal: () -> Unit,
     onImportOnline: (String) -> Unit,
@@ -117,6 +120,7 @@ fun DictRuleScreen(
                 onEdit = onEdit,
                 onRequestDelete = onRequestDelete,
                 onMove = onMove,
+                onMoveTo = onMoveTo,
             )
         }
     }
@@ -223,7 +227,15 @@ private fun RuleList(
     onEdit: (DictRuleUi) -> Unit,
     onRequestDelete: (DictRuleUi) -> Unit,
     onMove: (DictRuleUi, Boolean) -> Unit,
+    onMoveTo: (String, String, Boolean) -> Unit,
 ) {
+    val dragState = rememberDragReorderState<String>()
+    val onDragStep: (String, Int) -> Unit = { name, direction ->
+        val rules = state.rules
+        val index = rules.indexOfFirst { it.name == name }
+        val neighbor = rules.getOrNull(index + direction) ?: return@onDragStep
+        onMoveTo(name, neighbor.name, after = direction > 0)
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = toolListArrangement,
@@ -231,6 +243,7 @@ private fun RuleList(
     ) {
         items(state.rules, key = { it.name }) { rule ->
             val selected = rule.name in state.selection
+            Box(Modifier.dragSortRow(dragState, rule.name, onDragStep)) {
             ToolRow(
                 onClick = { if (state.selectionMode) onToggleSelect(rule.name) else onEdit(rule) },
                 selected = selected,
@@ -271,6 +284,7 @@ private fun RuleList(
                         }
                     }
                 }
+            }
             }
         }
     }

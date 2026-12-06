@@ -31,7 +31,7 @@ class AutoTaskImportContractTest {
         assertTrue(base.contains("successLive.postValue(type to uri.toString())"))
         // 原锁 "/autoTask"/"autoTask" -> showDialogFragment(...) 旧工具扩展包装
         // → 现锁私有 showDialog(DialogFragment) 分流（原因：两个宿主 Activity 已统一改走私有 showDialog；
-        //   旧 showDialogFragment 扩展仅 MainActivity 口令解码路径仍在用）。
+        //   C10 后 MainActivity 口令解码路径也改走私有 showImportDialog，旧 appcompat 扩展在本域归零）。
         assertTrue(online.contains("\"/autoTask\" -> showDialog(ImportAutoTaskDialog(url, true))"))
         assertTrue(online.contains("\"/auto\" -> viewModel.determineType("))
         assertTrue(online.contains("\"autoTask\" -> showDialog(ImportAutoTaskDialog(it.second, true))"))
@@ -51,8 +51,11 @@ class AutoTaskImportContractTest {
         )
 
         // 解码（粘贴口令导入）路由保留在 MainActivity。
+        // C10 迁移：MainActivity 基座由 AppCompatActivity 降为 FragmentActivity，弹窗改 supportFragmentManager
+        // 直挂（showImportDialog），不再走 appcompat showDialogFragment 扩展；断言语义不变——
+        // AUTO_TASK 口令仍构造 ImportAutoTaskDialog(value.url) 并由宿主挂载。
         assertTrue(main.contains("SourceSharePassphrase.Type.AUTO_TASK ->"))
-        assertTrue(main.contains("showDialogFragment(ImportAutoTaskDialog(value.url))"))
+        assertTrue(main.contains("showImportDialog(ImportAutoTaskDialog(value.url))"))
         // 导出侧旧 ActionBar 口令按钮 / adapter.selection 随壳拆除；
         // 所选任务导出归 ViewModel.selectionJson()，文件落盘归宿主 exportDoc。
         assertTrue(activity.contains("private val exportDoc = registerForActivityResult"))

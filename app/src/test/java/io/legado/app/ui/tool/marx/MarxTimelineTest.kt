@@ -93,6 +93,38 @@ class MarxTimelineTest {
     }
 
     @Test
+    fun `yearsOf 取事件与著作年份并集升序去重`() {
+        val bundle = MarxTimeline.parseEntries(
+            listOf(
+                entry(
+                    "marx", 1848,
+                    events = listOf(mapOf("text" to "发表宣言", "source" to "S1")),
+                ),
+                entry(
+                    "marx", 1867,
+                    works = listOf(mapOf("title" to "资本论", "year" to 1867, "source" to "S1")),
+                ),
+            )
+        )
+        assertEquals(listOf(1848, 1867), MarxTimeline.yearsOf(bundle.events, bundle.works))
+    }
+
+    @Test
+    fun `著作概念摘要缺省回落 null 不补编`() {
+        val withoutSummary = MarxWork.fromMap(
+            mapOf("person" to "marx", "year" to 1867),
+            mapOf("title" to "资本论", "year" to 1867, "source" to "S1"),
+        )
+        assertEquals(null, withoutSummary?.conceptSummary)
+
+        val withSummary = MarxWork.fromMap(
+            mapOf("person" to "marx", "year" to 1867),
+            mapOf("title" to "资本论", "year" to 1867, "source" to "S1", "conceptSummary" to "剩余价值生产"),
+        )
+        assertEquals("剩余价值生产", withSummary?.conceptSummary)
+    }
+
+    @Test
     fun `越界年份条目挡下不进时间轴`() {
         val bundle = MarxTimeline.parseEntries(
             listOf(

@@ -139,6 +139,22 @@ class DictRuleListViewModel(application: Application) : BaseViewModel(applicatio
         }
     }
 
+    /**
+     * 拖拽落点：把 [ruleName] 移到 [targetName] 之前 / 之后（对齐旧 `ItemTouchCallback`
+     * 拖拽排序口径），重排后按新顺序回写 sortNumber。
+     */
+    fun moveTo(ruleName: String, targetName: String, after: Boolean) {
+        if (ruleName == targetName) return
+        execute {
+            val current = appDb.dictRuleDao.all
+            val reordered = io.legado.app.utils.moveRelativeTo(current, ruleName, targetName, after) { it.name }
+            if (reordered == current) return@execute
+            appDb.dictRuleDao.update(
+                *reordered.mapIndexed { idx, item -> item.copy(sortNumber = idx) }.toTypedArray(),
+            )
+        }
+    }
+
     /** 上移 / 下移：交换相邻 sortNumber，落库后由 flow 回推顺序。 */
     fun move(rule: DictRuleUi, down: Boolean) {
         val rules = _uiState.value.rules

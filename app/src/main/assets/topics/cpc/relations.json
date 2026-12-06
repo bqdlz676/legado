@@ -1,0 +1,130 @@
+{
+ "schemaVersion": 1,
+ "topic": "cpc",
+ "layer": "relations",
+ "note": "核心圈人物关系网（马恩列斯毛周刘邓陈）；节点与关系为公开史实口径，逐条带来源。L1 手校其余 21 人待公开出版物逐人核到后入库，见 relations_unresolved.tsv；CBDB 对近现代人物覆盖未核，仅作补充源。力导向渲染复用 D14 既有 Canvas，本文件只供数据。",
+ "persons": [
+  {
+   "id": "mar",
+   "name": "卡尔·马克思",
+   "core": true,
+   "note": "科学社会主义创始人"
+  },
+  {
+   "id": "eng",
+   "name": "弗里德里希·恩格斯",
+   "core": true,
+   "note": "科学社会主义创始人"
+  },
+  {
+   "id": "len",
+   "name": "弗拉基米尔·列宁",
+   "core": true,
+   "note": "俄国布尔什维克党领导人"
+  },
+  {
+   "id": "sta",
+   "name": "约瑟夫·斯大林",
+   "core": true,
+   "note": "苏联领导人"
+  },
+  {
+   "id": "mao",
+   "name": "毛泽东",
+   "core": true,
+   "note": "中国共产党、中国人民解放军主要缔造者"
+  },
+  {
+   "id": "zhou",
+   "name": "周恩来",
+   "core": true,
+   "note": "中国共产党主要领导人之一"
+  },
+  {
+   "id": "liu",
+   "name": "刘少奇",
+   "core": true,
+   "note": "中国共产党主要领导人之一"
+  },
+  {
+   "id": "deng",
+   "name": "邓小平",
+   "core": true,
+   "note": "中国改革开放总设计师"
+  },
+  {
+   "id": "chen",
+   "name": "陈云",
+   "core": true,
+   "note": "中国共产党主要领导人之一"
+  }
+ ],
+ "edges": [
+  {
+   "source": "mar",
+   "target": "eng",
+   "relation": "合作著述",
+   "sourceRef": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；马恩合作著述为公开史实口径"
+  },
+  {
+   "source": "mar",
+   "target": "len",
+   "relation": "思想传承",
+   "sourceRef": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；列宁继承发展马克思主义为公开史实口径"
+  },
+  {
+   "source": "eng",
+   "target": "len",
+   "relation": "思想传承",
+   "sourceRef": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；公开史实口径"
+  },
+  {
+   "source": "len",
+   "target": "sta",
+   "relation": "党内共事",
+   "sourceRef": "公开党史记载；关系类型为公开史实口径"
+  },
+  {
+   "source": "len",
+   "target": "mao",
+   "relation": "思想传承（马克思列宁主义）",
+   "sourceRef": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；公开史实口径"
+  },
+  {
+   "source": "mar",
+   "target": "mao",
+   "relation": "思想传承（马克思主义中国化）",
+   "sourceRef": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；公开史实口径"
+  },
+  {
+   "source": "mao",
+   "target": "zhou",
+   "relation": "长期共事",
+   "sourceRef": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；公开史实口径"
+  },
+  {
+   "source": "mao",
+   "target": "liu",
+   "relation": "长期共事",
+   "sourceRef": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；公开史实口径"
+  },
+  {
+   "source": "mao",
+   "target": "deng",
+   "relation": "长期共事",
+   "sourceRef": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；公开史实口径"
+  },
+  {
+   "source": "zhou",
+   "target": "deng",
+   "relation": "长期共事",
+   "sourceRef": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；公开史实口径"
+  },
+  {
+   "source": "deng",
+   "target": "chen",
+   "relation": "长期共事",
+   "sourceRef": "中共党史出版社公开出版物；公开史实口径"
+  }
+ ]
+}

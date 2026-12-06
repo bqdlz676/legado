@@ -5,11 +5,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -36,10 +37,10 @@ import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.contract.ComponentVisualState
-import io.legado.app.ui.main.ForceLink
-import io.legado.app.ui.main.ForceNode
-import io.legado.app.ui.main.RelationGraphCanvas
-import io.legado.app.ui.main.RelationView
+import io.legado.app.ui.components.graph.ForceLink
+import io.legado.app.ui.components.graph.ForceNode
+import io.legado.app.ui.components.graph.ForceGraphCanvas
+import io.legado.app.ui.components.graph.RelationView
 import io.legado.app.utils.printOnDebug
 import org.json.JSONArray
 import org.json.JSONObject
@@ -52,7 +53,7 @@ import org.json.JSONObject
  *
  * 复用边界（路线 §4.3 / §4.4）：
  *  - 人物关系网只把数据层产出的 [io.legado.app.help.person.graph.Graph] 喂给 D14 既有
- *    [RelationGraphCanvas]，不造第二套力导向、不改渲染代码；
+ *    [ForceGraphCanvas]，不造第二套力导向、不改渲染代码；
  *  - 根据地多边形 / 长征箭头的贴地形渲染归 D17 地图壳，本宿主只消费数据层条目做列表 / 卡片展示；
  *  - 反事实推演仅四渡赤水一例：场景数据进 [ChishuiGuard] 闸门，未过闸或缺标注的结论不展示；
  *    其余 16 段长征只展示，不接推演引擎。
@@ -60,8 +61,8 @@ import org.json.JSONObject
  * 合规：史料条目必带来源；缺出处条目在数据装载期已被数据层挡下；本宿主不补编地名 / 日期 / 兵力，
  * 可选字段缺失统一回落「待核」。只用公开出版物与公版信息，不引入内部 / 涉密数据。
  *
- * 数据通道：assets `topics/cpc/` 下 events / base_areas / long_march / chishui_phases；
- * 会议与人物名册数据片待内容批次补齐，缺片走空态迂回，不造占位条目。
+ * 数据通道：assets `topics/cpc/` 下 events / intl_events / base_areas / long_march /
+ * conferences / relations / chishui_phases；在册条目逐条带来源，缺片走空态迂回，不造占位条目。
  */
 class PartyActivity : AppCompatActivity() {
 
@@ -96,20 +97,24 @@ class PartyActivity : AppCompatActivity() {
     /** 读 assets JSON → 纯 JVM Map/List → 门面装配；IO 协程读取，结果回主线程。 */
     private fun loadTopic() {
         Coroutine.async {
-            val events = readList("events.json", "events")
+            val cpcEvents = readList("events.json", "events")
+            val intlEvents = readList("intl_events.json", "events")
             val areas = readList("base_areas.json", "areas")
             val march = readList("long_march.json", "segments")
+            val conferences = readList("conferences.json", "conferences")
+            val relations = readObject("relations.json")
+                ?.let { toPlain(it) as? Map<String, Any?> }
+                ?: emptyMap<String, Any?>()
             val scenario = readObject("chishui_phases.json")
                 ?.let { toPlain(it) as? Map<String, Any?> }
                 ?: emptyMap<String, Any?>()
-            // 会议 / 人物名册数据片待内容批次补齐：当前传空列表，空态由各 Tab 自行承接。
             PartyTopicService.load(
-                eventsRaw = events,
+                eventsRaw = cpcEvents + intlEvents,
                 areasRaw = areas,
                 marchRaw = march,
-                conferenceRaw = emptyList(),
-                relationPersonRaw = emptyList(),
-                relationEdgeRaw = emptyList(),
+                conferenceRaw = conferences,
+                relationPersonRaw = PartyMaps.list(relations, "persons"),
+                relationEdgeRaw = PartyMaps.list(relations, "edges"),
                 scenarioRaw = scenario,
             )
         }.onSuccess { snapshot ->
@@ -245,18 +250,25 @@ private fun PartyFooter() {
 @Composable
 private fun TimelineTab(data: PartyTopicService.TopicData) {
     var eventSheet by remember { mutableStateOf<PartyEvent?>(null) }
+    val allEvents = data.timeline.events
+    val years = remember(allEvents) { allEvents.map { it.year }.distinct().sorted() }
+    var selectedYear by remember { mutableStateOf<Int?>(null) }
+    val visible = remember(allEvents, selectedYear) {
+        if (selectedYear == null) allEvents else allEvents.filter { it.year == selectedYear }
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        val cpc = PartyTimeline.byLine(data.timeline.events, EventLine.CPC)
-        val international = PartyTimeline.byLine(data.timeline.events, EventLine.INTERNATIONAL)
+        val cpc = PartyTimeline.byLine(visible, EventLine.CPC)
+        val international = PartyTimeline.byLine(visible, EventLine.INTERNATIONAL)
 
-        if (cpc.isEmpty() && international.isEmpty()) {
+        if (allEvents.isEmpty()) {
             InkEmptyState(
                 message = "时间轴条目待补",
                 state = ComponentVisualState.EMPTY,
                 modifier = Modifier.fillMaxWidth(),
             )
         } else {
+            YearScrubRow(years = years, selected = selectedYear, onSelect = { selectedYear = it })
             TimelineLineBlock(
                 title = "上行 · 中共党史",
                 color = InkTokens.BRAND_GOLD,
@@ -302,6 +314,50 @@ private fun TimelineTab(data: PartyTopicService.TopicData) {
             }
             }
         )
+    }
+}
+
+/** 年代横排筛选行：点选年份切到本年条目；「全部」回落双线全量。 */
+@Composable
+private fun YearScrubRow(years: List<Int>, selected: Int?, onSelect: (Int?) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .clickable { onSelect(null) }
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+        ) {
+            BasicText(
+                text = "全部",
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    color = if (selected == null) InkTokens.BRAND_GOLD else InkTokens.TEXT_SECONDARY,
+                    fontWeight = if (selected == null) FontWeight.Bold else FontWeight.Normal,
+                ),
+            )
+        }
+        years.forEach { year ->
+            val active = year == selected
+            Box(
+                modifier = Modifier
+                    .clickable { onSelect(year) }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            ) {
+                BasicText(
+                    text = "$year",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        color = if (active) InkTokens.BRAND_GOLD else InkTokens.TEXT_SECONDARY,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                    ),
+                )
+            }
+        }
     }
 }
 
@@ -353,7 +409,7 @@ private fun TimelineLineBlock(
     }
 }
 
-/** 关键会议比较卡片段（④）；会议 Tab 归属待裁，暂挂时间轴 Tab 内。 */
+/** 关键会议横排比较卡片段（④）；会议 Tab 归属待裁，暂挂时间轴 Tab 内。 */
 @Composable
 private fun ConferenceSection(data: PartyTopicService.TopicData) {
     if (data.conferencesEmpty) return
@@ -367,32 +423,61 @@ private fun ConferenceSection(data: PartyTopicService.TopicData) {
                 color = InkTokens.TEXT_PRIMARY,
             ),
         )
-        data.conferences.conferences.forEach { conf ->
-            Column(Modifier.padding(top = 8.dp)) {
-                BasicText(
-                    text = conf.name,
-                    style = TextStyle(fontSize = 13.sp, color = InkTokens.TEXT_PRIMARY),
-                )
-                BasicText(
-                    text = listOfNotNull(
-                        ConferenceBoard.orPending(conf.place),
-                        conf.year?.toString() ?: ConferenceBoard.PENDING,
-                        ConferenceBoard.orPending(conf.attendees),
-                    ).joinToString(" · "),
-                    style = TextStyle(fontSize = 11.sp, color = InkTokens.TEXT_SECONDARY),
-                    modifier = Modifier.padding(top = 3.dp),
-                )
-                BasicText(
-                    text = "决议：${ConferenceBoard.orPending(conf.resolution)}",
-                    style = TextStyle(fontSize = 11.sp, color = InkTokens.TEXT_SECONDARY),
-                    modifier = Modifier.padding(top = 3.dp),
-                )
-                BasicText(
-                    text = "意义：${ConferenceBoard.orPending(conf.significance)}",
-                    style = TextStyle(fontSize = 11.sp, color = InkTokens.TEXT_SECONDARY),
-                    modifier = Modifier.padding(top = 3.dp),
-                )
-            }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            data.conferences.conferences.forEach { conf -> ConferenceCard(conf) }
+        }
+    }
+}
+
+@Composable
+private fun ConferenceCard(conf: Conference) {
+    Column(
+        modifier = Modifier
+            .width(240.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(InkTokens.BG_SURFACE)
+            .padding(12.dp),
+    ) {
+        BasicText(
+            text = conf.name,
+            style = TextStyle(
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                color = InkTokens.TEXT_PRIMARY,
+            ),
+        )
+        BasicText(
+            text = listOfNotNull(
+                ConferenceBoard.orPending(conf.place),
+                conf.year?.toString() ?: ConferenceBoard.PENDING,
+                ConferenceBoard.orPending(conf.attendees),
+            ).joinToString(" · "),
+            style = TextStyle(fontSize = 11.sp, color = InkTokens.TEXT_SECONDARY),
+            modifier = Modifier.padding(top = 3.dp),
+        )
+        BasicText(
+            text = "决议：${ConferenceBoard.orPending(conf.resolution)}",
+            style = TextStyle(fontSize = 11.sp, color = InkTokens.TEXT_SECONDARY, lineHeight = 16.sp),
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        BasicText(
+            text = "意义：${ConferenceBoard.orPending(conf.significance)}",
+            style = TextStyle(fontSize = 11.sp, color = InkTokens.TEXT_SECONDARY, lineHeight = 16.sp),
+            modifier = Modifier.padding(top = 3.dp),
+        )
+        conf.source?.takeIf { it.isNotBlank() }?.let { source ->
+            BasicText(
+                text = "出处：$source",
+                style = TextStyle(fontSize = 10.sp, color = InkTokens.TEXT_TERTIARY, lineHeight = 14.sp),
+                modifier = Modifier.padding(top = 6.dp),
+            )
         }
     }
 }
@@ -440,11 +525,17 @@ private fun AreasTab(data: PartyTopicService.TopicData) {
                 }
             }
         }
-        BasicText(
-            text = "当前年代：$selectedYear",
-            style = TextStyle(fontSize = 11.sp, color = InkTokens.TEXT_TERTIARY),
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            BasicText(
+                text = "当前年代：$selectedYear",
+                style = TextStyle(fontSize = 11.sp, color = InkTokens.TEXT_TERTIARY),
+            )
+        }
         if (atYear.isEmpty()) {
             InkEmptyState(
                 message = "该年代无在册根据地",
@@ -611,7 +702,7 @@ private fun RelationsTab(data: PartyTopicService.TopicData) {
         return
     }
     val view = remember(graph) { graph.toRelationView() }
-    RelationGraphCanvas(
+    ForceGraphCanvas(
         view = view,
         modifier = Modifier.fillMaxSize(),
         onSwitchCenter = { /* 党史名册为固定整体图，不做一层切片换中心 */ },

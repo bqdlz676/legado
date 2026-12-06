@@ -34,6 +34,24 @@ object MarxRoutes {
         return lat in -90.0..90.0 && lng in -180.0..180.0
     }
 
+    /**
+     * 底部时间轴选年过滤（清单 D18 ③：1818—1895 轴上选年，高亮当年前后在住行迹点）。
+     * 无年份点（fromYear/toYear 皆 null）视为常年在列，不被选年滤掉；纯函数，JVM 可测。
+     */
+    fun activeInYear(points: List<MarxRoutePoint>, year: Int?): List<MarxRoutePoint> {
+        if (year == null) return points
+        return points.filter { point ->
+            val from = point.fromYear
+            val to = point.toYear
+            when {
+                from == null && to == null -> true
+                to == null -> from <= year
+                from == null -> to >= year
+                else -> from <= year && to >= year
+            }
+        }
+    }
+
     fun build(points: List<MarxRoutePoint>): Result {
         val valid = points.filter { isValidCoord(it.lat, it.lng) }
         val dropped = points.size - valid.size

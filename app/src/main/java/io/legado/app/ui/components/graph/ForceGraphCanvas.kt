@@ -1,4 +1,4 @@
-package io.legado.app.ui.main
+package io.legado.app.ui.components.graph
 
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
@@ -33,12 +33,13 @@ import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.card.PersonPopCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * D14 人物关系力导向图 · Compose Canvas 自绘画布（路线 §一/§三）。
+ * D14/D18/D19 共用 · 力导向 Compose Canvas 自绘画布（路线 §一/§三；F-10 复用边界）。
  *
  * - 不引第三方图库：斥力 / 弹簧 / 向心 + Verlet 阻尼在 [ForcePhysics]，纯 Kotlin 可测；
  * - 布局计算在主线程外协程（[Dispatchers.Default]），收敛位置回主线程重绘（路线 §三.5）；
@@ -46,16 +47,24 @@ import kotlin.math.sin
  *   ② 双击节点 → 弹既有 [PersonPopCard] 人物气泡；③ 超 60 人按共现权重截断，角标说明；
  * - 视觉只取 [InkTokens] 既有 12 色 token，不造新色。
  *
- * 本组件只吃展示模型 [RelationView]；图谱抽取 / 缓存 / 档案富化在宿主侧
- * （io.legado.app.help.person.graph.RelationActivity）。
+ * 下沉记录（D18 ⑥ / F-10）：本件由 `ui.main.RelationGraphCanvas` 迁入共享 UI 层
+ * `ui.components.graph`；D14 人物关系、D18 马克思概念地图、D19 党史名册同一套渲染，
+ * 只换节点 / 连线数据，不改渲染代码。两个纯展示开关：[ForceLink.directed] 画前驱→后继箭头，
+ * [ForceNode.goldRing] 暖金描边；默认值保持 D14 原视觉不变。
+ *
+ * 本组件只吃展示模型 [RelationView]；图谱抽取 / 缓存 / 档案富化在宿主侧。
  *
  * @param onSwitchCenter 单击节点：宿主据此重切一层并把新节点立为中心。
  * @param onOpenPerson 气泡内「进人物详情」：宿主沿用既有 PersonDetailActivity 口径跳转。
+ * @param title 顶部 HUD 标题；空串隐藏 HUD 标题行。
+ * @param hint 顶部 HUD 交互提示；空串隐藏提示行。
  */
 @Composable
-fun RelationGraphCanvas(
+fun ForceGraphCanvas(
     view: RelationView,
     modifier: Modifier = Modifier,
+    title: String = "人 物 关 系 网",
+    hint: String = "点节点只看直接关系 · 双击看人物",
     onSwitchCenter: (ForceNode) -> Unit,
     onOpenPerson: (ForceNode) -> Unit,
 ) {
@@ -115,14 +124,18 @@ fun RelationGraphCanvas(
             view.links.forEach { link ->
                 val a = positions[link.source] ?: return@forEach
                 val b = positions[link.target] ?: return@forEach
+                val start = Offset(a.x * sx, a.y * sy)
+                val end = Offset(b.x * sx, b.y * sy)
                 val width = 1.dp.toPx() + min(link.weight, 10) * 0.15f
                 drawLine(
                     color = InkTokens.BRAND_COPPER,
-                    start = Offset(a.x * sx, a.y * sy),
-                    end = Offset(b.x * sx, b.y * sy),
+                    start = start,
+                    end = end,
                     strokeWidth = width,
                     alpha = 0.5f,
                 )
+                // 前驱→后继有向边：目标端两笔箭头（D18 概念地图口径）；无向共现边不画箭头。
+                if (link.directed) arrowHead(start, end, InkTokens.BRAND_COPPER)
             }
 
             view.nodes.forEach { node ->
@@ -138,14 +151,18 @@ fun RelationGraphCanvas(
                     center = pos,
                     alpha = 0.55f,
                 )
-                // 节点填充绢帛面；中心节点暖金描边，普通节点墨色细描边。
+                // 节点填充绢帛面；中心节点暖金描边，普通节点墨色细描边；goldRing 节点暖金描边。
                 drawCircle(
                     color = InkTokens.BG_SURFACE,
                     radius = radius,
                     center = pos,
                 )
                 drawCircle(
-                    color = if (isCenter) InkTokens.BRAND_GOLD else InkTokens.TEXT_PRIMARY,
+                    color = when {
+                        isCenter -> InkTokens.BRAND_GOLD
+                        node.goldRing -> InkTokens.BRAND_GOLD
+                        else -> InkTokens.TEXT_PRIMARY
+                    },
                     radius = radius,
                     center = pos,
                     style = Stroke(
@@ -174,20 +191,24 @@ fun RelationGraphCanvas(
                 .align(Alignment.TopStart)
                 .padding(PaddingValues(horizontal = 16.dp, vertical = 12.dp)),
         ) {
-            androidx.compose.foundation.text.BasicText(
-                text = "人 物 关 系 网",
-                style = TextStyle(
-                    fontSize = 15.sp,
-                    color = InkTokens.TEXT_PRIMARY,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 4.sp,
-                ),
-            )
-            androidx.compose.foundation.text.BasicText(
-                text = "点节点只看直接关系 · 双击看人物",
-                style = TextStyle(fontSize = 11.sp, color = InkTokens.TEXT_SECONDARY),
-                modifier = Modifier.padding(top = 4.dp),
-            )
+            if (title.isNotBlank()) {
+                androidx.compose.foundation.text.BasicText(
+                    text = title,
+                    style = TextStyle(
+                        fontSize = 15.sp,
+                        color = InkTokens.TEXT_PRIMARY,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 4.sp,
+                    ),
+                )
+            }
+            if (hint.isNotBlank()) {
+                androidx.compose.foundation.text.BasicText(
+                    text = hint,
+                    style = TextStyle(fontSize = 11.sp, color = InkTokens.TEXT_SECONDARY),
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
 
         // 截断角标：超 60 人按共现权重截断时说明被收掉的人数（路线 §三.3 ③）。
@@ -271,6 +292,29 @@ private fun hitNode(
         }
     }
     return best
+}
+
+/** 前驱→后继箭头：以终点为顶点的两笔短线。 */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.arrowHead(
+    from: Offset,
+    to: Offset,
+    color: androidx.compose.ui.graphics.Color,
+) {
+    val delta = to - from
+    val len = delta.getDistance()
+    if (len < 1f) return
+    val angle = atan2(delta.y, delta.x)
+    val size = 6.dp.toPx()
+    val wingA = Offset(
+        to.x - size * cos(angle - 0.4f),
+        to.y - size * sin(angle - 0.4f),
+    )
+    val wingB = Offset(
+        to.x - size * cos(angle + 0.4f),
+        to.y - size * sin(angle + 0.4f),
+    )
+    drawLine(color, start = wingA, end = to, strokeWidth = 1.dp.toPx(), alpha = 0.7f)
+    drawLine(color, start = wingB, end = to, strokeWidth = 1.dp.toPx(), alpha = 0.7f)
 }
 
 /** 文字画笔跨帧复用：热路径不 new Paint（先例 SkyStarSpritePainter 口径）。 */

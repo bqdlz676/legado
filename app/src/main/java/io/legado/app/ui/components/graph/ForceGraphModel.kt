@@ -1,4 +1,4 @@
-package io.legado.app.ui.main
+package io.legado.app.ui.components.graph
 
 import io.legado.app.help.person.graph.Graph
 import io.legado.app.help.person.graph.Node
@@ -8,14 +8,19 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * D14 人物关系力导向 · 纯 Kotlin 模型层（平台无关，JVM 单测可直调）。
+ * D14 人物关系 / D18 概念地图 / D19 党史名册共用的力导向纯 Kotlin 模型层（平台无关，JVM 单测可直调）。
  *
  * 路线：`docs/路线-D14-力导向Compose.md` §三——斥力（库仑，k 按节点数归一）+ 弹簧（自然长度按共现
  * 权重收缩）+ 向心（防飞散）；Verlet 位置积分 + 阻尼 0.85；连续 30 帧位移 < 0.5px 判收敛，停计算只重绘。
  * 〔R4 口径回写：路线原写「随度归一」，最终口径定为按边 weight 收缩，理由见
  * `docs/修复-D14-验收缺陷修复-2026-11-29.md` §R4。〕
  * 本文件不引 Android / Compose 类型：力学步进、一层切片、截断规则、换中心状态迁移全部是纯函数，
- * 绘制与协程驱动在 `RelationGraphCanvas.kt`。
+ * 绘制与协程驱动在 [ForceGraphCanvas]。
+ *
+ * 下沉记录（D18 ⑥ / F-10）：本件由 `ui.main.RelationForceModel` 迁入共享 UI 层
+ * `ui.components.graph`，供 D14 人物关系、D18 马克思概念地图、D19 党史名册同一套复用；
+ * 力学 / 切片 / 截断规则一行未改，仅新增两个纯展示位标志（[ForceNode.goldRing]、[ForceLink.directed]），
+ * 默认值保持 D14 原视觉不变。
  *
  * 边界口径（路线 §四）：不动人物数据层（`PersonProfile`/`PersonDirectory`/共现边抽取），
  * 本层只吃既有 [Graph]，切出「当前人物 + 直连一层」的展示子集。
@@ -34,18 +39,22 @@ data class ForceNode(
     var y: Float,
     var prevX: Float,
     var prevY: Float,
+    /** 暖金描边位：D18 概念节点全金环；D14 人物节点默认 false（普通节点墨色细描边，中心节点另立暖金）。 */
+    val goldRing: Boolean = false,
 ) {
     /** 半径随提及次数归一（dp 口径，绘制侧统一转 px）：基线 9dp，count 每档 +0.6dp，封顶 15dp；纯展示量，不参与力学。 */
     val radius: Float
         get() = NODE_RADIUS_BASE + min(count, 30) * NODE_RADIUS_PER_COUNT
 }
 
-/** 共现边（展示口径）：source/target 为节点 id，weight 为同段次数，label 为关系标签。 */
+/** 共现 / 概念边（展示口径）：source/target 为节点 id，weight 为次数，label 为关系标签。 */
 data class ForceLink(
     val source: String,
     val target: String,
     val weight: Int,
     val label: String,
+    /** 前驱→后继有向边位：true 时绘制目标端箭头（D18 概念地图口径）；D14/D19 共现边默认 false 无箭头。 */
+    val directed: Boolean = false,
 )
 
 /** 一层展开后的视图模型：中心 + 直连一层节点与内部边 + 被截断人数。 */

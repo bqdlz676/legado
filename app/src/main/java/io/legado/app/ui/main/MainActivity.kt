@@ -7,7 +7,8 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +43,6 @@ import io.legado.app.ui.main.shell.rememberMainShellState
 import io.legado.app.utils.clearClip
 import io.legado.app.utils.getClipText
 import io.legado.app.utils.observeEvent
-import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -59,7 +59,7 @@ import kotlinx.coroutines.launch
  * 能力迁出壳类归后续批次（见实现报告挂账条目）。
  */
 @Suppress("PrivatePropertyName")
-class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
+class MainActivity : FragmentActivity(), MainViewModel.CallBack {
 
     private val viewModel: MainViewModel by viewModels()
 
@@ -331,25 +331,25 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
                     val value = result.value
                     when (value.type) {
                         SourceSharePassphrase.Type.BOOK_SOURCE ->
-                            showDialogFragment(ImportBookSourceDialog(value.url))
+                            showImportDialog(ImportBookSourceDialog(value.url))
 
                         SourceSharePassphrase.Type.RSS_SOURCE ->
-                            showDialogFragment(ImportRssSourceDialog(value.url))
+                            showImportDialog(ImportRssSourceDialog(value.url))
 
                         SourceSharePassphrase.Type.DICT_RULE ->
-                            showDialogFragment(ImportDictRuleDialog(value.url))
+                            showImportDialog(ImportDictRuleDialog(value.url))
 
                         SourceSharePassphrase.Type.REPLACE_RULE ->
-                            showDialogFragment(ImportReplaceRuleDialog(value.url))
+                            showImportDialog(ImportReplaceRuleDialog(value.url))
 
                         SourceSharePassphrase.Type.TOC_RULE ->
-                            showDialogFragment(ImportTxtTocRuleDialog(value.url))
+                            showImportDialog(ImportTxtTocRuleDialog(value.url))
 
                         SourceSharePassphrase.Type.TTS_RULE ->
-                            showDialogFragment(ImportHttpTtsDialog(value.url))
+                            showImportDialog(ImportHttpTtsDialog(value.url))
 
                         SourceSharePassphrase.Type.AUTO_TASK ->
-                            showDialogFragment(ImportAutoTaskDialog(value.url))
+                            showImportDialog(ImportAutoTaskDialog(value.url))
                     }
                 }
             }
@@ -358,10 +358,15 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
 
     override fun openImportUi(type: Int, source: String) {
         when (type) {
-            0 -> showDialogFragment(ImportBookSourceDialog(source))
-            1 -> showDialogFragment(ImportRssSourceDialog(source))
-            2 -> showDialogFragment(ImportReplaceRuleDialog(source))
+            0 -> showImportDialog(ImportBookSourceDialog(source))
+            1 -> showImportDialog(ImportRssSourceDialog(source))
+            2 -> showImportDialog(ImportReplaceRuleDialog(source))
         }
+    }
+
+    /** 导入弹窗统一挂载：FragmentActivity 的 supportFragmentManager 直挂，不走 appcompat 扩展。 */
+    private fun showImportDialog(dialog: DialogFragment) {
+        dialog.show(supportFragmentManager, dialog::class.simpleName)
     }
 
     companion object {

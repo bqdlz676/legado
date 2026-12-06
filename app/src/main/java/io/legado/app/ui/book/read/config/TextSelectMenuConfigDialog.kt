@@ -1,215 +1,228 @@
 package io.legado.app.ui.book.read.config
 
-import android.annotation.SuppressLint
-import android.content.Context
 import android.os.Bundle
-import android.view.MenuItem
-import android.view.MotionEvent
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.widget.Toolbar
-import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.fragment.app.DialogFragment
 import io.legado.app.R
-import io.legado.app.base.BaseDialogFragment
-import io.legado.app.base.adapter.ItemViewHolder
-import io.legado.app.base.adapter.RecyclerAdapter
-import io.legado.app.databinding.DialogRecyclerViewBinding
-import io.legado.app.databinding.ItemTextSelectMenuConfigBinding
 import io.legado.app.help.TextSelectMenuConfig
-import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.book.read.TextSelectMenuItem
 import io.legado.app.ui.book.read.loadTextSelectMenuConfig
 import io.legado.app.ui.book.read.saveTextSelectMenuConfig
-import io.legado.app.ui.widget.recycler.ItemTouchCallback
-import io.legado.app.ui.widget.recycler.VerticalDivider
-import io.legado.app.utils.applyTint
-import io.legado.app.utils.gone
-import io.legado.app.utils.setLayout
-import io.legado.app.utils.viewbindingdelegate.viewBinding
-import io.legado.app.utils.visible
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
 
-class TextSelectMenuConfigDialog : BaseDialogFragment(R.layout.dialog_recycler_view),
-    Toolbar.OnMenuItemClickListener {
+/**
+ * 长按选中菜单项配置弹窗（C4 Compose 重写，保留无参构造供旧阅读宿主调用）。
+ *
+ * 旧 Toolbar / RecyclerView / ItemTouchHelper 承载移除，改由 [ComposeView] 自绘：
+ * 悬浮栏 / 更多两区条目、区内上移下移、跨区移动、恢复默认全部保留；配置读写仍走
+ * [loadTextSelectMenuConfig] / [saveTextSelectMenuConfig]，落盘口径与旧版一致。
+ *
+ * 交互适配：旧版拖拽手柄排序，本版改为区内上 / 下按钮排序；排序结果与持久化能力不丢，
+ * 拖拽手势本身列入降级观察项（与 C3R1 拖拽重排同口径）。
+ */
+class TextSelectMenuConfigDialog : DialogFragment() {
 
-    private val binding by viewBinding(DialogRecyclerViewBinding::bind)
-    private val adapter by lazy { MenuAdapter(requireContext()) }
-    private lateinit var itemTouchHelper: ItemTouchHelper
+    /** 悬浮栏条目（Fragment 持有 Compose 状态，提交落盘时与组合层同读一份）。 */
+    private var bar by mutableStateOf<List<String>>(emptyList())
 
-    override fun onStart() {
-        super.onStart()
-        setLayout(0.9f, 0.9f)
-    }
+    /** 更多区条目。 */
+    private var more by mutableStateOf<List<String>>(emptyList())
 
-    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        binding.toolBar.setBackgroundColor(primaryColor)
-        binding.toolBar.setTitle(R.string.text_select_menu_config)
-        initView()
-        initMenu()
-        initData()
-    }
-
-    private fun initView() {
-        binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        binding.recyclerView.addItemDecoration(VerticalDivider(requireContext()))
-        binding.recyclerView.adapter = adapter
-        val itemTouchCallback = ItemTouchCallback(adapter).apply {
-            isCanDrag = false
-        }
-        itemTouchHelper = ItemTouchHelper(itemTouchCallback)
-        itemTouchHelper.attachToRecyclerView(binding.recyclerView)
-    }
-
-    private fun initMenu() {
-        binding.toolBar.setOnMenuItemClickListener(this)
-        binding.toolBar.inflateMenu(R.menu.text_select_menu_config)
-        binding.toolBar.menu.applyTint(requireContext())
-    }
-
-    private fun initData() {
-        val config = loadTextSelectMenuConfig(requireContext()).normalized()
-        adapter.setItems(rowsOf(toEntries(config.bar), toEntries(config.more)))
-    }
-
-    override fun onMenuItemClick(item: MenuItem?): Boolean {
-        if (item?.itemId == R.id.menu_reset_text_select) {
-            val config = TextSelectMenuConfig.default()
-            commitRows(toEntries(config.bar), toEntries(config.more))
-        }
-        return true
-    }
-
-    private fun toEntries(keys: List<String>): MutableList<Row.Entry> {
-        return keys.mapNotNull { key ->
-            TextSelectMenuItem.byKey[key]?.let { Row.Entry(it.key, it.titleRes) }
-        }.toMutableList()
-    }
-
-    private fun rowsOf(bar: List<Row.Entry>, more: List<Row.Entry>): List<Row> {
-        return buildList(bar.size + more.size + 2) {
-            add(Row.Divider(ZONE_BAR))
-            addAll(bar)
-            add(Row.Divider(ZONE_MORE))
-            addAll(more)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val initial = loadTextSelectMenuConfig(requireContext()).normalized()
+        bar = initial.bar
+        more = initial.more
+        return ComposeView(requireContext()).apply {
+            setContent { TextSelectMenuContent() }
         }
     }
 
-    private fun splitEntries(): Pair<MutableList<Row.Entry>, MutableList<Row.Entry>> {
-        val items = adapter.getItems()
-        val moreIndex = items.indexOfFirst { it is Row.Divider && it.zone == ZONE_MORE }
-        if (moreIndex < 0) {
-            return items.filterIsInstance<Row.Entry>().toMutableList() to mutableListOf()
+    @Composable
+    private fun TextSelectMenuContent() {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicText(
+                    text = getString(R.string.text_select_menu_config),
+                    modifier = Modifier.weight(1f),
+                    style = TextStyle(
+                        color = ComponentTokens.textPrimary,
+                        fontSize = 18.sp,
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                )
+                InkButton(
+                    getString(R.string.restore_default),
+                    variant = InkButtonVariant.GHOST,
+                ) {
+                    val default = TextSelectMenuConfig.default()
+                    bar = default.bar
+                    more = default.more
+                    persist()
+                }
+            }
+
+            SectionHeader(getString(R.string.text_menu_zone_bar))
+            bar.forEachIndexed { index, key ->
+                EntryRow(
+                    title = titleOf(key),
+                    inBar = true,
+                    canMoveUp = index > 0,
+                    canMoveDown = index < bar.lastIndex,
+                    onMoveUp = { moveWithin(bar, index, -1) },
+                    onMoveDown = { moveWithin(bar, index, 1) },
+                    onCross = { cross(key) },
+                )
+            }
+
+            SectionHeader(getString(R.string.text_menu_zone_more))
+            more.forEachIndexed { index, key ->
+                EntryRow(
+                    title = titleOf(key),
+                    inBar = false,
+                    canMoveUp = index > 0,
+                    canMoveDown = index < more.lastIndex,
+                    onMoveUp = { moveWithin(more, index, -1) },
+                    onMoveDown = { moveWithin(more, index, 1) },
+                    onCross = { cross(key) },
+                )
+            }
         }
-        val bar = items.subList(0, moreIndex).filterIsInstance<Row.Entry>().toMutableList()
-        val more = items.subList(moreIndex + 1, items.size)
-            .filterIsInstance<Row.Entry>()
-            .toMutableList()
-        return bar to more
     }
 
-    private fun commitRows(bar: List<Row.Entry>, more: List<Row.Entry>) {
-        adapter.setItems(rowsOf(bar, more))
-        saveTextSelectMenuConfig(
-            requireContext(),
-            TextSelectMenuConfig(bar.map { it.key }, more.map { it.key })
+    @Composable
+    private fun SectionHeader(text: String) {
+        BasicText(
+            text = text,
+            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+            style = TextStyle(
+                color = ComponentTokens.stoneBlue,
+                fontSize = 14.sp,
+                fontFamily = FontFamily.SansSerif,
+                letterSpacing = 1.5.sp,
+            ),
         )
     }
 
-    private fun moveAcrossDivider(position: Int) {
-        val entry = adapter.getItem(position) as? Row.Entry ?: return
-        val (bar, more) = splitEntries()
-        if (bar.removeAll { it.key == entry.key }) {
-            more.add(0, entry)
+    @Composable
+    private fun EntryRow(
+        title: String,
+        inBar: Boolean,
+        canMoveUp: Boolean,
+        canMoveDown: Boolean,
+        onMoveUp: () -> Unit,
+        onMoveDown: () -> Unit,
+        onCross: () -> Unit,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BasicText(
+                text = title,
+                modifier = Modifier.weight(1f),
+                style = TextStyle(
+                    color = ComponentTokens.textPrimary,
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+            InkButton(
+                "↑",
+                variant = InkButtonVariant.GHOST,
+                enabled = canMoveUp,
+                onClick = onMoveUp,
+            )
+            InkButton(
+                "↓",
+                variant = InkButtonVariant.GHOST,
+                enabled = canMoveDown,
+                onClick = onMoveDown,
+            )
+            InkButton(
+                if (inBar) getString(R.string.move_to_more) else getString(R.string.move_to_floating_bar),
+                variant = InkButtonVariant.SECONDARY,
+                onClick = onCross,
+            )
+        }
+    }
+
+    private fun titleOf(key: String): String {
+        val titleRes = TextSelectMenuItem.byKey[key]?.titleRes ?: return key
+        return requireContext().getString(titleRes)
+    }
+
+    private fun moveWithin(source: List<String>, index: Int, delta: Int) {
+        val target = (index + delta).coerceIn(0, source.lastIndex)
+        if (target == index) return
+        val copy = source.toMutableList()
+        copy.add(target, copy.removeAt(index))
+        if (source === bar) {
+            bar = copy
         } else {
-            more.removeAll { it.key == entry.key }
-            bar.add(entry)
+            more = copy
         }
-        commitRows(bar, more)
+        persist()
     }
 
-    private sealed interface Row {
-        data class Divider(val zone: Int) : Row
-        data class Entry(val key: String, val titleRes: Int) : Row
+    private fun cross(key: String) {
+        val newBar = bar.toMutableList()
+        val newMore = more.toMutableList()
+        if (key in newBar) {
+            newBar.remove(key)
+            newMore.add(0, key)
+        } else {
+            newMore.remove(key)
+            newBar.add(key)
+        }
+        bar = newBar
+        more = newMore
+        persist()
     }
 
-    @SuppressLint("ClickableViewAccessibility")
-    private inner class MenuAdapter(context: Context) :
-        RecyclerAdapter<Row, ItemTextSelectMenuConfigBinding>(context),
-        ItemTouchCallback.Callback {
-
-        override fun getViewBinding(parent: ViewGroup): ItemTextSelectMenuConfigBinding {
-            return ItemTextSelectMenuConfigBinding.inflate(inflater, parent, false)
-        }
-
-        override fun convert(
-            holder: ItemViewHolder,
-            binding: ItemTextSelectMenuConfigBinding,
-            item: Row,
-            payloads: MutableList<Any>
-        ) {
-            when (item) {
-                is Row.Divider -> {
-                    binding.llEntry.gone()
-                    binding.tvSection.visible()
-                    binding.tvSection.setText(
-                        if (item.zone == ZONE_BAR) {
-                            R.string.text_menu_zone_bar
-                        } else {
-                            R.string.text_menu_zone_more
-                        }
-                    )
-                }
-
-                is Row.Entry -> {
-                    binding.tvSection.gone()
-                    binding.llEntry.visible()
-                    binding.tvTitle.setText(item.titleRes)
-                    val moreIndex = getItems().indexOfFirst {
-                        it is Row.Divider && it.zone == ZONE_MORE
-                    }
-                    val inBar = moreIndex < 0 || holder.bindingAdapterPosition < moreIndex
-                    binding.ivMove.setImageResource(
-                        if (inBar) R.drawable.ic_arrow_drop_down else R.drawable.ic_arrow_drop_up
-                    )
-                    binding.ivMove.contentDescription = context.getString(
-                        if (inBar) R.string.move_to_more else R.string.move_to_floating_bar
-                    )
-                }
-            }
-        }
-
-        override fun registerListener(
-            holder: ItemViewHolder,
-            binding: ItemTextSelectMenuConfigBinding
-        ) {
-            binding.ivMove.setOnClickListener {
-                val position = holder.bindingAdapterPosition
-                if (position != RecyclerView.NO_POSITION) {
-                    moveAcrossDivider(position)
-                }
-            }
-            binding.ivDrag.setOnTouchListener { _, event ->
-                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                    itemTouchHelper.startDrag(holder)
-                }
-                false
-            }
-        }
-
-        override fun swap(srcPosition: Int, targetPosition: Int): Boolean {
-            swapItem(srcPosition, targetPosition)
-            return true
-        }
-
-        override fun onClearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
-            val (bar, more) = splitEntries()
-            commitRows(bar, more)
-        }
-    }
-
-    companion object {
-        private const val ZONE_BAR = 0
-        private const val ZONE_MORE = 1
+    private fun persist() {
+        saveTextSelectMenuConfig(
+            requireContext(),
+            TextSelectMenuConfig(bar, more),
+        )
     }
 }
