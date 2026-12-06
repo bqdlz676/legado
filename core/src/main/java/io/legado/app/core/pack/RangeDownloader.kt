@@ -41,7 +41,19 @@ class RangeDownloader(
     private val backoffMs: (attempt: Int) -> Long = { attempt ->
         BASE_BACKOFF_MS * (1L shl attempt.coerceAtLeast(0))
     },
-    private val sleeper: (ms: Long) -> Unit = { ms -> if (ms > 0) Thread.sleep(ms) },
+    // 退避执行缝：本层为纯同步内核（runBatch → installOne → download 均非挂起、无协程作用域），
+    // 不具备改协程 delay 的条件；退避时长由 backoffMs 决定，sleeper 只负责执行，测试缝注入 0 延迟空转。
+    // 被中断时恢复中断标记后上抛（外层 runCatching 收口）；退避时长与缝签名均不变。
+    private val sleeper: (ms: Long) -> Unit = { ms ->
+        if (ms > 0) {
+            try {
+                Thread.sleep(ms)
+            } catch (ie: InterruptedException) {
+                Thread.currentThread().interrupt() // Retain interrupted status.
+                throw ie
+            }
+        }
+    },
 ) {
 
     /**

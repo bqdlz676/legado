@@ -90,6 +90,9 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
             cm.setPrimaryClip(ClipData.newPlainText("luowen-crash", ex.stackTraceStr))
         }
         context.longToastOnUiLegacy("落文运行异常，堆栈已复制到剪贴板")
+        // 崩溃兜底时序：本方法跑在濒死崩溃线程上，无协程作用域，delay 挂起不可用；
+        // 只能原生睡眠把当前线程拖住约 3 秒，给剪贴板写入与 toast 在进程退出前留出落屏时间。
+        // 若改走协程/异步延迟，崩溃线程会立刻进入默认处理器杀进程，缓冲时序失效，故此处保留原生 sleep。
         Thread.sleep(3000)
     }
 

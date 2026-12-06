@@ -131,7 +131,14 @@ class ConcurrentRateLimiter(
             try {
                 return fetchStart()
             } catch (e: ConcurrentException) {
-                Thread.sleep(e.waitTime)
+                // 阻塞孪生口（供 Rhino JS 线程 / OkHttp worker 线程同步调用），非挂起契约不能改协程 delay；
+                // 退避时长沿用 e.waitTime。被中断时先恢复中断标记再原样上抛，不丢中断语义。
+                try {
+                    Thread.sleep(e.waitTime)
+                } catch (ie: InterruptedException) {
+                    Thread.currentThread().interrupt() // Retain interrupted status.
+                    throw ie
+                }
             }
         }
     }
