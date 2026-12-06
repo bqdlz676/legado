@@ -199,7 +199,8 @@ class DesignTokenGuardTest {
             // ComponentPalette，文件已无 8 位内联裸 hex，基线条目失效，按双向对账摘除。
             "io/legado/app/ui/main/chrono/ChronoTokens.kt",
             "io/legado/app/ui/main/explore/ExploreInkFragment.kt",
-            "io/legado/app/ui/main/explore/InkExploreTokens.kt",
+            // A11b（D23 收口）：InkExploreTokens.kt 的 12 色 / 4 缓动 / 4 共享时长已转发
+            // ComponentPalette，文件已无 8 位内联裸 hex，基线条目失效，按双向对账摘除。
             "io/legado/app/ui/main/my/MyInkFragment.kt",
             "io/legado/app/ui/map/globe/astro/StarField.kt",
             "io/legado/app/ui/map/globe/terrain/FbmNoise.kt",
