@@ -14,14 +14,14 @@
   "source": {
     "file": "allusion.txt",
     "rows": 31725,
-    "bytes": 4013601,
-    "sha256": "165586dbe8346e2faac8787dcb6a245435dfd437c7994b79c1b061e522724e01"
+    "bytes": 4014084,
+    "sha256": "8cfa57519db247fbc09a09b7bef9192ca0a570c6f3f35486079b7bb7b4ada12c"
   },
   "files": {
     "by_source.tsv": {
-      "rows": 6441,
-      "bytes": 404176,
-      "sha256": "a76ddb83f99166884f77a632e3356164468a5af209d6235437d629972fb61003"
+      "rows": 6445,
+      "bytes": 404245,
+      "sha256": "8bfe9a9c1547a252b3ab088e795cbfcfd74a8b09a7702fb835ddcf10a880fb20"
     },
     "by_confidence.tsv": {
       "rows": 3,
@@ -30,13 +30,13 @@
     },
     "by_term.tsv": {
       "rows": 31725,
-      "bytes": 836345,
-      "sha256": "d9f32164f0a3335407c827d6706f454518aeafac5eb06009cf0502ac6e6069ec"
+      "bytes": 836346,
+      "sha256": "7596932ac02883c378757ad9c7ee4c2e936d4ccd8b0b2d6a55bb0022d4fe6421"
     },
     "by_head2.tsv": {
       "rows": 20392,
-      "bytes": 1901790,
-      "sha256": "b93623d5f34421432203dc937ac7dda120c1479b3ebc12d48fc96b5043c6f7dd"
+      "bytes": 1902273,
+      "sha256": "f9a208e95db6f72b58ce649991588c6915873a4181ca8a765331fb1f970d5bef"
     },
     "by_head2_stats.tsv": {
       "rows": 20392,
@@ -44,26 +44,26 @@
       "sha256": "b329eb2982ce1576c537e5a8d5d16331d4666f22e151ef58accc22520502dfb2"
     },
     "allusion_stats.tsv": {
-      "rows": 6441,
-      "bytes": 189347,
-      "sha256": "2cae6dcddc559abd650cf9253d0470467511c8f063ddfcbe898d80a2a5d19464"
+      "rows": 6445,
+      "bytes": 189460,
+      "sha256": "15f49ac28c7b63c9c0c52a3df0738f296f652fe6971d5e031d52b78efbb0086b"
     }
   },
   "totals": {
     "entries": 31725,
-    "books": 6441,
+    "books": 6445,
     "firstChars": 3174,
     "head2Buckets": 20392,
     "head2Single": 0,
     "head2Other": 0,
-    "resolved": 24773,
-    "unresolved": 6952,
-    "parseRate": 0.7809,
+    "resolved": 24776,
+    "unresolved": 6949,
+    "parseRate": 0.781,
     "confidence": {
       "high": 12909,
       "medium": 11831,
       "low": 6985
     }
   },
-  "generatedAt": "2026-12-07T00:57:21+08:00"
+  "generatedAt": "2026-12-05T00:32:11+08:00"
 }
