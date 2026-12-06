@@ -21,6 +21,8 @@ class ReplayProjection(
     private val viewportW: Float,
     private val viewportH: Float,
     private val padding: Float,
+    /** 包围盒退化（空 / 单点 / 全 NaN / 全部同点）：所有锚点落画布中心。 */
+    private val centered: Boolean = false,
 ) {
     private val latSpan = (maxLat - minLat).coerceAtLeast(MIN_SPAN)
     private val lngSpan = (maxLng - minLng).coerceAtLeast(MIN_SPAN)
@@ -35,11 +37,13 @@ class ReplayProjection(
     private val originX = padding + (viewportW - padding * 2 - contentW) / 2
     private val originY = padding + (viewportH - padding * 2 - contentH) / 2
 
-    /** 经度 → 画布 x（像素）。 */
-    fun xOf(lng: Double): Float = originX + ((lng - minLng) * cosMid * scale).toFloat()
+    /** 经度 → 画布 x（像素）；退化模式回落画布中心。 */
+    fun xOf(lng: Double): Float =
+        if (centered) viewportW / 2 else originX + ((lng - minLng) * cosMid * scale).toFloat()
 
-    /** 纬度 → 画布 y（像素）；北在上，纬度越大 y 越小。 */
-    fun yOf(lat: Double): Float = originY + ((maxLat - lat) * scale).toFloat()
+    /** 纬度 → 画布 y（像素）；北在上，纬度越大 y 越小；退化模式回落画布中心。 */
+    fun yOf(lat: Double): Float =
+        if (centered) viewportH / 2 else originY + ((maxLat - lat) * scale).toFloat()
 
     /** 经纬度点位 → 画布二维坐标。 */
     fun project(point: LatLng): Offset2D = Offset2D(xOf(point.lng), yOf(point.lat))
@@ -51,28 +55,32 @@ class ReplayProjection(
         /** 画布四周默认留白（dp）。 */
         const val DEFAULT_PADDING_DP: Float = 18f
 
-        /** 由战役全部锚点（棋子 + 势力多边形顶点）构造投影；空锚点回落画布中心。 */
+        /** 由战役全部锚点（棋子 + 势力多边形顶点）构造投影；空 / 单点 / 全 NaN / 同点退化回落画布中心。 */
         fun from(
             anchors: List<LatLng>,
             viewportW: Float,
             viewportH: Float,
             padding: Float = DEFAULT_PADDING_DP,
         ): ReplayProjection {
-            if (anchors.isEmpty()) {
-                return ReplayProjection(0.0, 0.0, 0.0, 0.0, viewportW, viewportH, padding)
+            val valid = anchors.filter { it.lat.isFinite() && it.lng.isFinite() }
+            if (valid.size <= 1) {
+                return ReplayProjection(0.0, 0.0, 0.0, 0.0, viewportW, viewportH, padding, centered = true)
             }
-            var minLat = anchors.first().lat
+            var minLat = valid.first().lat
             var maxLat = minLat
-            var minLng = anchors.first().lng
+            var minLng = valid.first().lng
             var maxLng = minLng
-            anchors.forEach { p ->
-                if (!p.lat.isFinite() || !p.lng.isFinite()) return@forEach
+            valid.forEach { p ->
                 if (p.lat < minLat) minLat = p.lat
                 if (p.lat > maxLat) maxLat = p.lat
                 if (p.lng < minLng) minLng = p.lng
                 if (p.lng > maxLng) maxLng = p.lng
             }
-            return ReplayProjection(minLat, maxLat, minLng, maxLng, viewportW, viewportH, padding)
+            val degenerate = (maxLat - minLat) < MIN_SPAN && (maxLng - minLng) < MIN_SPAN
+            return ReplayProjection(
+                minLat, maxLat, minLng, maxLng, viewportW, viewportH, padding,
+                centered = degenerate,
+            )
         }
     }
 }
