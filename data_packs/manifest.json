@@ -83,11 +83,9 @@
     {
       "packId": "p2-dict-01",
       "tier": "P2",
-      "bytes": 7789530,
-      "sha256": "a9d1a77e347023db98b94c97b381acc30c75002e6de63afcff0625bd6afa752c",
+      "bytes": 5814311,
+      "sha256": "f329831c3abe28d5bfbe6a5a89cffc93989b88f7ce9fe2bac28d01cbe0773ff7",
       "memberPaths": [
-        "dict/allusion_delta.tsv",
-        "dict/allusion_full.tsv",
         "dict/char_dict_cn.tsv",
         "dict/char_dict_cn_short.tsv",
         "dict/char_dict_gap.tsv",
@@ -232,8 +230,8 @@
     {
       "packId": "p2-map-geo-01",
       "tier": "P2",
-      "bytes": 7661233,
-      "sha256": "eebd1c12927e5083e169f324b573c0a4efa70e6789973effd0138dfdc5642081",
+      "bytes": 7638125,
+      "sha256": "45816c8d716a632b609095e1db9dc9ac39f785ded4bbc205864b540b4e29afff",
       "memberPaths": [
         "map/ancient/_index.json",
         "map/ancient/ancient_alias.tsv",
@@ -422,7 +420,6 @@
         "map/cities.js",
         "map/engine.js",
         "map/events.js",
-        "map/events.json",
         "map/events/_index.json",
         "map/events/events.tssv",
         "map/gyro.js",
@@ -445,10 +442,10 @@
     {
       "packId": "p2-map-geo-02",
       "tier": "P2",
-      "bytes": 5639440,
-      "sha256": "5fa75b97f9119d6015380555f160feb094872e5f5e2848a53205df0edaf012fe",
+      "bytes": 7459217,
+      "sha256": "5d31a5ebf2fed6adb0d27833ac08eca57fe07e4a8155c4745e7631a8562e2910",
       "memberPaths": [
-        "map/modern/derived_index.tsv.part01"
+        "map/modern/derived_index.tsv"
       ],
       "minCoreVersion": 1,
       "requires": []
@@ -456,10 +453,9 @@
     {
       "packId": "p2-map-geo-03",
       "tier": "P2",
-      "bytes": 4316174,
-      "sha256": "5b016d12b9de09a573fc0e1f7a5e09f4016f17ea1213d4b2daf0a728799ae794",
+      "bytes": 2496096,
+      "sha256": "14dbc04546bfcfe08cf787db12aee12f035798b9d1130d062eaec11cba67f019",
       "memberPaths": [
-        "map/modern/derived_index.tsv.part02",
         "map/modern/grid_index.tsv",
         "map/modern/modern_unresolved.tsv",
         "map/modern/shards/CN-11.tsv",
@@ -775,8 +771,8 @@
     {
       "packId": "p2-map-geo-07",
       "tier": "P2",
-      "bytes": 10016227,
-      "sha256": "20aae0436a600840ed87f669f0d0d1257a7227da0c01253cfd62b3a4990b1974",
+      "bytes": 10015551,
+      "sha256": "059f882062a41d122a241265978792f1a0b888063c28168f3bb264395fdc012d",
       "memberPaths": [
         "map/modern/shards/CN-64.tsv",
         "map/modern/shards/CN-65.tsv",
@@ -798,7 +794,6 @@
         "map/modern/world_shards/_index.tsv",
         "map/modern/world_shards/_pending.tsv",
         "map/powers.js",
-        "map/powers.json",
         "map/powers_poly.js",
         "map/rivers.js",
         "map/routes/routes.json",

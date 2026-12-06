@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-07T03:07:03+08:00",
+  "generated_at": "2026-12-07T03:50:09+08:00",
   "assetsDir": "app/src/main/assets",
   "entryCount": 10090,
   "domains": {
@@ -99,8 +99,8 @@
     "PERSON": {
       "label": "人物",
       "files": 812,
-      "rows": 2723819,
-      "bytes": 277442891,
+      "rows": 2723914,
+      "bytes": 277483440,
       "confidence": {
         "medium": 98195,
         "high": 54997,
@@ -158011,9 +158011,9 @@
     {
       "path": "people/person_bio.tsv",
       "domain": "PERSON",
-      "rows": 4006,
-      "bytes": 1647925,
-      "sha256": "1e0240dd5e530b99cefa429720c0d03c52bf0037fbedd545dcd053d5483562a6",
+      "rows": 4101,
+      "bytes": 1688474,
+      "sha256": "8e9b1824a2281dabbdac942c38258954911c735db5dd28ff914c4a6bb40e3611",
       "generator": "build-person-bio.py",
       "snapshot": null,
       "legacy_flat": false,
