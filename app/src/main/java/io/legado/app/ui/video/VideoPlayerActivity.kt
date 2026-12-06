@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.item
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.getValue
@@ -351,7 +350,7 @@ class VideoPlayerActivity : AppCompatActivity(),
             VideoPlay.clonePlayState(playerView)
             playerView.setSurfaceToPlay()
             playerView.startAfterPrepared()
-            titleState = VideoPlay.videoTitle
+            titleState = VideoPlay.videoTitle ?: ""
         }
         setupPlayerView()
         initView()
@@ -654,30 +653,30 @@ class VideoPlayerActivity : AppCompatActivity(),
     private fun buildToolbarActions(): List<ToolAction> {
         val actions = mutableListOf<ToolAction>()
         if (customBtnVisibleState) {
-            actions.add(ToolAction(getString(R.string.custom_button)) { onCustomButton() })
+            actions.add(ToolAction(getString(R.string.custom_button), onClick = { onCustomButton() }))
         }
         when (starMode) {
             StarMode.FILLED -> actions.add(
-                ToolAction(getString(R.string.in_favorites)) { onStarClick() },
+                ToolAction(getString(R.string.in_favorites), onClick = { onStarClick() }),
             )
 
             StarMode.EMPTY -> actions.add(
-                ToolAction(getString(R.string.out_favorites)) { onStarClick() },
+                ToolAction(getString(R.string.out_favorites), onClick = { onStarClick() }),
             )
 
             StarMode.HIDDEN -> Unit
         }
-        actions.add(ToolAction(getString(R.string.float_window)) { startFloatingWindow() })
-        actions.add(ToolAction(getString(R.string.config_settings)) {
+        actions.add(ToolAction(getString(R.string.float_window), onClick = { startFloatingWindow() }))
+        actions.add(ToolAction(getString(R.string.config_settings), onClick = {
             showDialogFragment(SettingsDialog(this))
-        })
+        }))
         if (VideoPlay.source?.hasLogin() == true) {
-            actions.add(ToolAction(getString(R.string.login)) { onLoginClick() })
+            actions.add(ToolAction(getString(R.string.login), onClick = { onLoginClick() }))
         }
-        actions.add(ToolAction(getString(R.string.copy_play_url)) { onCopyPlayUrl() })
-        actions.add(ToolAction(getString(R.string.open_other_video_player)) { onOpenOtherPlayer() })
-        actions.add(ToolAction(getString(R.string.edit_book_source)) { onEditSource() })
-        actions.add(ToolAction(getString(R.string.log)) { showDialogFragment<AppLogDialog>() })
+        actions.add(ToolAction(getString(R.string.copy_play_url), onClick = { onCopyPlayUrl() }))
+        actions.add(ToolAction(getString(R.string.open_other_video_player), onClick = { onOpenOtherPlayer() }))
+        actions.add(ToolAction(getString(R.string.edit_book_source), onClick = { onEditSource() }))
+        actions.add(ToolAction(getString(R.string.log), onClick = { showDialogFragment<AppLogDialog>() }))
         return actions
     }
 
@@ -812,7 +811,7 @@ class VideoPlayerActivity : AppCompatActivity(),
             window.clearFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN)
             window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         } else {
-            window.clearFlags(WindowManager.LayoutParams.FULLSCREEN)
+            window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
             window.addFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN)
             when (newConfig.orientation) {
                 Configuration.ORIENTATION_LANDSCAPE -> {

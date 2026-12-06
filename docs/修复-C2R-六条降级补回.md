@@ -66,7 +66,18 @@
 - **未带回旧栈**：未复用旧 `sourceSharePassphraseButton` 扩展、未回流旧 `CodeDialog` / `KeyboardToolPop` 旧壳；新增代码全部 Compose 自绘。
 - **测试约束**：既有测试断言保持原样。`PredictiveBackTest` 要求替换编辑回传保留 `viewModel.update { rule -> rule.copy(pattern = text) }` 字面量，本次 PATTERN 分支保留该写法，其余字段走 `applyField` 路由；`AutoTaskEditActivitySourceTest` 六字段枚举与回写分支、`AutoTaskImportContractTest` 标题与无 `binding.toolBar` 约束均未破坏。
 
+## 5.1 云端 CI 首轮编译修正记录（静态自检，未本地编译）
+
+- 三屏拖拽步进回调（`AutoTaskScreen` / `DictRuleScreen` / `ReplaceRuleScreen`）：去掉 `return@onDragStep` 标签与 `after =` 命名参数，改为 `if (neighbor != null) onMoveTo(id, neighbor.id, direction > 0)` 位置传参；`DragSort.kt` 本体签名未动。
+- `ImportAutoTaskDialog`：补 `import io.legado.app.utils.fromJsonObject`（Gson 扩展入口，与 `ImportAutoTaskViewModel` 同一口径）；`onSave` 去掉 `return@JsonEditDialog` 标签，改为 if/else 直接返回布尔。
+- `ExportResultDialog`：补 `import androidx.compose.foundation.layout.padding`。
+
 ## 5. 闸门声明
 
 - 本地未执行任何编译（无 gradle / kotlinc / javac）；静态写码完成，编译与 L2 行为验证以云端 CI 为准。
 - 本单未删测试、未改断言、未把还原功能做成占位/空实现；四域之外文件未改（共享组件 `ToolScaffold` 仅为 `ToolTextField` 增可选 `trailing` 槽位，默认 null，既有调用方不受影响）。
+
+## 新发现问题
+1. C2R5 正则键盘撤销/重做依赖 EditText undo/redo，Compose 无等价 API 未带回 —— 已入队
+2. C2R7 拖拽行位偏移/高亮动画未复刻（顺序语义与落库已对齐） —— 已入队
+3. C2R4 可编辑合并仅覆盖自动任务导入弹窗，词典/替换导入在 association 域（C5） —— 已入队

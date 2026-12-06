@@ -68,26 +68,13 @@ fun WebViewLoginScreen(viewModel: SourceLoginViewModel) {
     var confirmUrl by remember { mutableStateOf<Uri?>(null) }
     var permitHeld by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        // Q-858：前台取池先过独立在飞闸；许可不足 FIFO 排队，不静默丢弃。
-        ForegroundWebViewGate.acquire()
-        if (!isActive) {
-            ForegroundWebViewGate.release()
-            return@LaunchedEffect
-        }
-        permitHeld = true
-        source?.let { setupLoginWebView(it) }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            pooledWebView?.let { WebViewPool.release(it) }
-            if (permitHeld) {
-                ForegroundWebViewGate.release()
-                permitHeld = false
-            }
-            pooledWebView = null
-            webView = null
+    fun loadUrl(src: BaseSource) {
+        val loginUrl = src.loginUrl ?: return
+        val absoluteUrl = NetworkUtils.getAbsoluteURL(src.getKey(), loginUrl)
+        val requestConfig = viewModel.headerMap.toWebViewRequestConfig(AppConfig.userAgent)
+        webView?.apply {
+            settings.userAgentString = requestConfig.userAgent
+            loadUrl(absoluteUrl, requestConfig.additionalHeaders)
         }
     }
 
@@ -157,13 +144,26 @@ fun WebViewLoginScreen(viewModel: SourceLoginViewModel) {
         loadUrl(src)
     }
 
-    fun loadUrl(src: BaseSource) {
-        val loginUrl = src.loginUrl ?: return
-        val absoluteUrl = NetworkUtils.getAbsoluteURL(src.getKey(), loginUrl)
-        val requestConfig = viewModel.headerMap.toWebViewRequestConfig(AppConfig.userAgent)
-        webView?.apply {
-            settings.userAgentString = requestConfig.userAgent
-            loadUrl(absoluteUrl, requestConfig.additionalHeaders)
+    LaunchedEffect(Unit) {
+        // Q-858：前台取池先过独立在飞闸；许可不足 FIFO 排队，不静默丢弃。
+        ForegroundWebViewGate.acquire()
+        if (!isActive) {
+            ForegroundWebViewGate.release()
+            return@LaunchedEffect
+        }
+        permitHeld = true
+        source?.let { setupLoginWebView(it) }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            pooledWebView?.let { WebViewPool.release(it) }
+            if (permitHeld) {
+                ForegroundWebViewGate.release()
+                permitHeld = false
+            }
+            pooledWebView = null
+            webView = null
         }
     }
 
@@ -185,13 +185,14 @@ fun WebViewLoginScreen(viewModel: SourceLoginViewModel) {
             io.legado.app.ui.components.ToolActionButton(
                 io.legado.app.ui.components.ToolAction(
                     context.getString(R.string.check_host_cookie),
-                ) {
-                    if (!checking) {
-                        checking = true
-                        context.toastOnUi(R.string.check_host_cookie)
-                        source?.let { loadUrl(it) }
-                    }
-                },
+                    onClick = {
+                        if (!checking) {
+                            checking = true
+                            context.toastOnUi(R.string.check_host_cookie)
+                            source?.let { loadUrl(it) }
+                        }
+                    },
+                ),
             )
         }
         Box(Modifier.fillMaxWidth().height(1.dp)) {

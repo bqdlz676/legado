@@ -10,6 +10,7 @@ import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,8 +43,8 @@ import io.legado.app.ui.main.shell.ShellTab
 import io.legado.app.ui.main.shell.rememberMainShellState
 import io.legado.app.utils.clearClip
 import io.legado.app.utils.getClipText
-import io.legado.app.utils.observeEvent
 import io.legado.app.utils.toastOnUi
+import com.jeremyliao.liveeventbus.LiveEventBus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -237,21 +238,21 @@ class MainActivity : FragmentActivity(), MainViewModel.CallBack {
         viewModel.onUpBooksLiveData.observe(this) {
             badgeCount = it
         }
-        observeEvent<String>(EventBus.RECREATE) {
+        subscribeBus<String>(EventBus.RECREATE) {
             recreate()
         }
-        observeEvent<Boolean>(EventBus.NOTIFY_MAIN) {
+        subscribeBus<Boolean>(EventBus.NOTIFY_MAIN) {
             // 偏好变更后刷新可见槽位；旧底栏菜单重建 / 皮肤挂载随新壳收口，见挂账条目。
             shellRevision++
             upBottomBarSkin()
         }
-        observeEvent<String>(EventBus.BOTTOM_BAR_SKIN) {
+        subscribeBus<String>(EventBus.BOTTOM_BAR_SKIN) {
             upBottomBarSkin()
         }
-        observeEvent<String>(PreferKey.threadCount) {
+        subscribeBus<String>(PreferKey.threadCount) {
             viewModel.upPool()
         }
-        observeEvent<List<Book>>(EventBus.UP_BOOKS_TOC) {
+        subscribeBus<List<Book>>(EventBus.UP_BOOKS_TOC) {
             viewModel.upToc(
                 it,
                 onlyUpdateRead = false,
@@ -259,6 +260,16 @@ class MainActivity : FragmentActivity(), MainViewModel.CallBack {
                 refreshBookInfo = true,
             )
         }
+    }
+
+    /**
+     * 全局事件订阅直连：基座已降 [FragmentActivity]，`AppCompatActivity` 接收者的
+     * `observeEvent` 扩展不再适用；这里按同一观察者口径在宿主内直挂 LiveEventBus，
+     * 生命周期绑定仍走本 Activity 这个 LifecycleOwner，事件类型与回调语义不变。
+     */
+    private inline fun <reified E> subscribeBus(tag: String, noinline observer: (E) -> Unit) {
+        val lifeObserver = Observer<E> { observer(it) }
+        LiveEventBus.get(tag, E::class.java).observe(this, lifeObserver)
     }
 
     /**

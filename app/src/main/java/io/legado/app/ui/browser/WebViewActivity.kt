@@ -230,23 +230,23 @@ class WebViewActivity : AppCompatActivity() {
 
     private fun buildToolbarActions(): List<ToolAction> {
         val actions = mutableListOf<ToolAction>()
-        actions.add(ToolAction(getString(R.string.refresh)) { refresh() })
-        actions.add(ToolAction(getString(R.string.open_in_browser)) { openUrl(viewModel.baseUrl) })
-        actions.add(ToolAction(getString(R.string.copy_text)) { sendToClip(viewModel.baseUrl) })
-        actions.add(ToolAction(getString(R.string.ok)) { onConfirmOk() })
-        actions.add(ToolAction(getString(R.string.full_screen)) { toggleFullScreen() })
+        actions.add(ToolAction(getString(R.string.refresh), onClick = { refresh() }))
+        actions.add(ToolAction(getString(R.string.open_in_browser), onClick = { openUrl(viewModel.baseUrl) }))
+        actions.add(ToolAction(getString(R.string.copy_text), onClick = { sendToClip(viewModel.baseUrl) }))
+        actions.add(ToolAction(getString(R.string.ok), onClick = { onConfirmOk() }))
+        actions.add(ToolAction(getString(R.string.full_screen), onClick = { toggleFullScreen() }))
         actions.add(
-            ToolAction(getString(R.string.show_web_log)) {
+            ToolAction(getString(R.string.show_web_log), onClick = {
                 sessionShowWebLog = !sessionShowWebLog
-            },
+            }),
         )
         if (viewModel.sourceOrigin.isNotEmpty()) {
-            actions.add(ToolAction(getString(R.string.disable_source)) {
+            actions.add(ToolAction(getString(R.string.disable_source), onClick = {
                 viewModel.disableSource { finish() }
-            })
-            actions.add(ToolAction(getString(R.string.delete_source), danger = true) {
+            }))
+            actions.add(ToolAction(getString(R.string.delete_source), onClick = {
                 confirmDeleteState = true
-            })
+            }, danger = true))
         }
         return actions
     }

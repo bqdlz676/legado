@@ -136,3 +136,7 @@ docs 件：
 
 - 两件改壳的 Compose 重组行为、弹窗尺寸与输入法避让未在本环境实跑；需云端 CI 编译 + 真机走查确认。
 - G2/G6 的缩略图 Glide 加载、G9 的 CodeView 代码编辑、G7 的 WebView 阅读壳在 Compose 侧尚无对等件，后续批次需先补可复用组件，再迁壳与对应测试。
+
+## 新发现问题
+1. RSS 11 个旧件被 Glide/ViewPager/WebView/CodeView/zxing 库耦合，Compose 侧缺对等组件 —— 已入队
+2. G9 CodeView、G7 WebView 在 Compose 侧无对等件，需先补可复用组件再迁壳 —— 已入队

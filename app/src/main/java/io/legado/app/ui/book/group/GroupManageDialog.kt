@@ -69,7 +69,7 @@ class GroupManageDialog : DialogFragment() {
                     groups = groups,
                     onAdd = ::openAdd,
                     onEdit = { group ->
-                        GroupEditDialog(group).show(supportFragmentManager, "groupEdit")
+                        GroupEditDialog(group).show(childFragmentManager, "groupEdit")
                     },
                     onToggleShow = { group, show ->
                         viewModel.upGroup(group.copy(show = show))
@@ -82,7 +82,7 @@ class GroupManageDialog : DialogFragment() {
 
     private fun openAdd() {
         if (appDb.bookGroupDao.canAddGroup) {
-            GroupEditDialog().show(supportFragmentManager, "groupEdit")
+            GroupEditDialog().show(childFragmentManager, "groupEdit")
         } else {
             toastOnUi("分组已达上限(63个)")
         }

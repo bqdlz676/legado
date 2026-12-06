@@ -1,5 +1,6 @@
 package io.legado.app.ui.rss.source.manage
 
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup

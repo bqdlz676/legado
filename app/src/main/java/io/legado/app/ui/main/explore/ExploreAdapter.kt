@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -31,7 +32,6 @@ import io.legado.app.data.entities.rule.ExploreKind
 import io.legado.app.data.entities.rule.ExploreKind.Type
 import io.legado.app.databinding.ItemFilletTextBinding
 import io.legado.app.databinding.ItemFindBookBinding
-import io.legado.app.databinding.ItemFilletSelectorSingleBinding
 import io.legado.app.databinding.ItemFilletCompleteTextBinding
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.source.clearExploreKindsCache
@@ -495,7 +495,8 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                             }
                             apply(sl)
                         }
-                        val spName = sl.findViewById<AccentTextView>(R.id.sp_name)
+                        val selectViews = sl.tag as SelectChildViews
+                        val spName = selectViews.nameView
                         val viewNameToken = Any()
                         spName.tag = viewNameToken
                         if (viewName == null) {
@@ -526,7 +527,7 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                             chars
                         )
                         adapter.setDropDownViewResource(R.layout.item_spinner_dropdown)
-                        val selector = sl.findViewById<AppCompatSpinner>(R.id.sp_type)
+                        val selector = selectViews.spinner
                         selector.adapter = adapter
                         val infoV = infoMap[title]
                         val char = if (infoV.isNullOrEmpty()) {
@@ -610,11 +611,57 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
     @Synchronized
     private fun getFlexboxChildSelect(flexbox: FlexboxLayout): LinearLayout {
         return if (selectRecycler.isEmpty()) {
-            ItemFilletSelectorSingleBinding.inflate(inflater, flexbox, false).root
+            buildSelectChild()
         } else {
             selectRecycler.removeLastElement()
         }
     }
+
+    /**
+     * select 子行：旧 `item_fillet_selector_single.xml` 布局已随旧栈清退，这里按原结构
+     * 代码构造（名称文本 + 下拉 Spinner）；两子 View 引用存行 tag，装配 / 回收段按 tag 取回，
+     * 不再依赖已删除的 ViewBinding 与 `R.id.sp_name`。
+     */
+    private fun buildSelectChild(): LinearLayout {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_fillet_btn)
+            val pad = 12.dpToPx()
+            setPadding(pad, 0, pad, 0)
+            layoutParams = FlexboxLayout.LayoutParams(
+                FlexboxLayout.LayoutParams.WRAP_CONTENT,
+                FlexboxLayout.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                val margin = 3.dpToPx()
+                setMargins(margin, margin, margin, margin)
+            }
+        }
+        val nameView = AccentTextView(context).apply {
+            textSize = 14f
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            )
+        }
+        val spinner = AppCompatSpinner(ContextThemeWrapper(context, R.style.Spinner)).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f,
+            )
+        }
+        row.addView(nameView)
+        row.addView(spinner)
+        row.tag = SelectChildViews(nameView, spinner)
+        return row
+    }
+
+    /** select 行子 View 持引用槽（替代旧布局内 `sp_name` / `sp_type` 两个 id 查找）。 */
+    private class SelectChildViews(
+        val nameView: AccentTextView,
+        val spinner: AppCompatSpinner,
+    )
 
     @Synchronized
     private fun recyclerFlexbox(flexbox: FlexboxLayout) {
@@ -638,7 +685,7 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                         recycler.add(child)
                     }
                     is LinearLayout -> {
-                        child.findViewById<AppCompatSpinner>(R.id.sp_type)?.onItemSelectedListener = null
+                        (child.tag as? SelectChildViews)?.spinner?.onItemSelectedListener = null
                         selectRecycler.add(child)
                     }
                 }

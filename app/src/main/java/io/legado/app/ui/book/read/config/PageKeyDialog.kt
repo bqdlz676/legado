@@ -147,7 +147,7 @@ class PageKeyDialog(context: Context) : Dialog(context) {
                     if (text.isEmpty()) {
                         androidx.compose.foundation.text.BasicText(
                             hint,
-                            TextStyle(
+                            style = TextStyle(
                                 color = ComponentTokens.textTertiary,
                                 fontSize = 14.sp,
                                 fontFamily = FontFamily.SansSerif,

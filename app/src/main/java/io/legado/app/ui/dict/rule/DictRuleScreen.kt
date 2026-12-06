@@ -233,8 +233,8 @@ private fun RuleList(
     val onDragStep: (String, Int) -> Unit = { name, direction ->
         val rules = state.rules
         val index = rules.indexOfFirst { it.name == name }
-        val neighbor = rules.getOrNull(index + direction) ?: return@onDragStep
-        onMoveTo(name, neighbor.name, after = direction > 0)
+        val neighbor = rules.getOrNull(index + direction)
+        if (neighbor != null) onMoveTo(name, neighbor.name, direction > 0)
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),

@@ -86,9 +86,9 @@ class GroupSelectDialog() : DialogFragment() {
                         }
                     },
                     onEdit = { group ->
-                        GroupEditDialog(group).show(supportFragmentManager, "groupEdit")
+                        GroupEditDialog(group).show(childFragmentManager, "groupEdit")
                     },
-                    onAdd = { GroupEditDialog().show(supportFragmentManager, "groupEdit") },
+                    onAdd = { GroupEditDialog().show(childFragmentManager, "groupEdit") },
                     onCancel = { dismissAllowingStateLoss() },
                     onOk = {
                         groupId = selectedMask

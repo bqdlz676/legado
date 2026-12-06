@@ -355,11 +355,14 @@ private fun SourceList(
     val dragState = rememberDragReorderState<String>()
     val onDragStep: (String, Int) -> Unit = { url, direction ->
         // 仅手动排序且未按域名归组时允许拖拽（对齐旧 adapter / State.canDrag 约束）。
-        if (!state.canDrag) return@onDragStep
-        val visible = state.items
-        val index = visible.indexOfFirst { it.bookSourceUrl == url }
-        val neighbor = visible.getOrNull(index + direction) ?: return@onDragStep
-        vm.move(url, neighbor.bookSourceUrl, after = direction > 0)
+        if (state.canDrag) {
+            val visible = state.items
+            val index = visible.indexOfFirst { it.bookSourceUrl == url }
+            val neighbor = visible.getOrNull(index + direction)
+            if (neighbor != null) {
+                vm.move(url, neighbor.bookSourceUrl, after = direction > 0)
+            }
+        }
     }
     var lastHost by remember { mutableStateOf<String?>(null) }
     LazyColumn(

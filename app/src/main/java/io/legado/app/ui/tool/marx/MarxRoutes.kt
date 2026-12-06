@@ -45,9 +45,9 @@ object MarxRoutes {
             val to = point.toYear
             when {
                 from == null && to == null -> true
-                to == null -> from <= year
-                from == null -> to >= year
-                else -> from <= year && to >= year
+                to == null -> from!! <= year
+                from == null -> to!! >= year
+                else -> from!! <= year && to!! >= year
             }
         }
     }

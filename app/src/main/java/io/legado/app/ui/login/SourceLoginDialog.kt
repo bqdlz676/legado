@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,10 +23,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -416,19 +419,20 @@ class SourceLoginDialog : DialogFragment(), SourceLoginJsExtensions.Callback {
             actions.add(
                 ToolAction(
                     getString(R.string.ok),
+                    onClick = {
+                        oKToClose = true
+                        login(source)
+                    },
                     enabled = !isRenderingLoginUi && rowUis.isNotEmpty(),
-                ) {
-                    oKToClose = true
-                    login(source)
-                },
+                ),
             )
         }
-        actions.add(ToolAction(getString(R.string.login_header)) { headerDialogOpen.value = true })
-        actions.add(ToolAction(getString(R.string.delete)) { source.removeLoginHeader() })
-        actions.add(ToolAction(getString(R.string.clear_login_info), danger = true) {
+        actions.add(ToolAction(getString(R.string.login_header), onClick = { headerDialogOpen.value = true }))
+        actions.add(ToolAction(getString(R.string.delete), onClick = { source.removeLoginHeader() }))
+        actions.add(ToolAction(getString(R.string.clear_login_info), onClick = {
             clearInfoConfirmOpen.value = true
-        })
-        actions.add(ToolAction(getString(R.string.log)) { showDialogFragment<AppLogDialog>() })
+        }, danger = true))
+        actions.add(ToolAction(getString(R.string.log), onClick = { showDialogFragment<AppLogDialog>() }))
         return actions
     }
 
@@ -543,6 +547,8 @@ class SourceLoginDialog : DialogFragment(), SourceLoginJsExtensions.Callback {
         val label = stateLabels[row.name] ?: row.name
         Box(
             Modifier.combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
                 onClick = { handleButtonClick(sourceRef(), row.action, row.name, false) },
                 onLongClick = { handleButtonClick(sourceRef(), row.action, row.name, true) },
             ),

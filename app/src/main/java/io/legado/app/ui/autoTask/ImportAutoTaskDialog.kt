@@ -45,6 +45,7 @@ import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolRow
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.utils.GSON
+import io.legado.app.utils.fromJsonObject
 
 /**
  * 落文 · 自动任务导入弹窗（Compose 自绘壳）。
@@ -109,8 +110,11 @@ class ImportAutoTaskDialog() : DialogFragment() {
                             error = state.error,
                             onSave = { code ->
                                 val parsed = GSON.fromJsonObject<AutoTaskRule>(code).getOrNull()
-                                if (parsed == null) return@JsonEditDialog false
-                                viewModel.updateTaskAt(index, parsed) != null
+                                if (parsed == null) {
+                                    false
+                                } else {
+                                    viewModel.updateTaskAt(index, parsed) != null
+                                }
                             },
                             onDismiss = { jsonTarget = null },
                         )
