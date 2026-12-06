@@ -154,15 +154,15 @@
     },
     "poetry": {
       "form": "flat",
-      "rows": 19933,
-      "bytes": 8813667,
-      "sha256": "d5291c4b6d03c8afa346247b200bf2f26a5f422ff6e74bb4a62144f9d7a1955e",
+      "rows": 20000,
+      "bytes": 8844523,
+      "sha256": "bcf844bd136325566411e43b23d264703a2cb472dc51e67b44ab36d40f8e840b",
       "shards": null
     }
   },
   "totals": {
     "domains": 17,
-    "rows": 391988,
+    "rows": 392055,
     "auxRows": 881374
   },
   "retired": {

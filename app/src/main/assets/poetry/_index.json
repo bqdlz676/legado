@@ -1,5 +1,5 @@
 {
-  "catalogBooks": 8746,
+  "catalogBooks": 8784,
   "columns": {
     "index": [
       "id",
@@ -38,9 +38,9 @@
   },
   "files": {
     "_unresolved.tsv": {
-      "bytes": 3615797,
-      "rows": 19933,
-      "sha256": "1c56e7e50875cf16b3cb96a2d6c9de930aa25d55c9fb0c77ef3c11de74732e1f"
+      "bytes": 3629568,
+      "rows": 20000,
+      "sha256": "c52036051d6c723ae0a9c695ccf64b407d66f6e1b83ef1befb955c09a7e07936"
     },
     "poetry_ci.tsv": {
       "bytes": 2232095,
@@ -48,24 +48,24 @@
       "sha256": "2db6468a3b5c4b91a606ffed45646b9e14ca8bc7fa459a77b925f127842b59ad"
     },
     "poetry_index.tsv": {
-      "bytes": 9604189,
-      "rows": 91824,
-      "sha256": "6407888b998b9a9370cb1a51e6e1e8544f480d59d3188c45a7c2b4fe7d5c5c37"
+      "bytes": 9607589,
+      "rows": 91859,
+      "sha256": "5b1b266c9673e3c86bf6e469e194d9a09e029122b77f5b814bd352d6d0ddad69"
     },
     "poetry_other.tsv": {
       "bytes": 28605,
       "rows": 216,
-      "sha256": "599c401853256a09c83a59f74d526ddb2bc4133039c81dc0752c71a7e57d8452"
+      "sha256": "ad4166e4d05fb3fdb5c18b5d03c9ba8649f8fb99c123fd70a6a1f5954330c8bf"
     },
     "poetry_qu.tsv": {
-      "bytes": 36715,
+      "bytes": 36628,
       "rows": 253,
-      "sha256": "5b58ab253153be9820aa436fdd8f02920c86764e62a3a708c657be531835cb2f"
+      "sha256": "0c4c917548987ce2212027acc8c6ca6bf4f64ca47c020160ce542b15e4f41a55"
     },
     "poetry_shi.tsv": {
-      "bytes": 9072693,
-      "rows": 71499,
-      "sha256": "76077d9817d4393aa58cf6f3bc2302ff1b50162f52d00074fdfcf208ef35c972"
+      "bytes": 9076603,
+      "rows": 71534,
+      "sha256": "bf02bf992d22ead2868f4478af466de97174d07727e0a45e12493a4cc59a01e4"
     }
   },
   "form": "flat",
@@ -78,22 +78,22 @@
     "byGenre": {
       "曲": 253,
       "词": 19856,
-      "诗": 71499,
+      "诗": 71534,
       "赋": 216
     },
     "bySrc": {
-      "C": 171,
-      "P": 91530,
+      "C": 184,
+      "P": 91552,
       "R": 123
     },
-    "entries": 91824,
-    "unresolved": 19933,
+    "entries": 91859,
+    "unresolved": 20000,
     "unresolvedByReason": {
-      "作者缺失": 15616,
-      "同名同题歧义": 1162,
-      "正文边界不明": 1625,
+      "作者缺失": 15652,
+      "同名同题歧义": 1164,
+      "正文边界不明": 1653,
       "词牌缺失": 1375,
-      "题行不可判": 155
+      "题行不可判": 156
     }
   }
 }
