@@ -67,7 +67,9 @@ object FilterEval {
     }
 
     private fun evalOr(expr: FilterExpr.Or, tags: TagSet): EvalResult {
-        if (expr.children.isEmpty()) return EvalResult(TriState.FALSE, emptyList())
+        // 空或 = 没有任何约束 = 全通过：本层服务筛选界面，用户一个标签都没选时必须看到全部笔记。
+        // 这里故意不取布尔代数的「空或为假」——那会让空筛选把整库筛没，直接撞空态。
+        if (expr.children.isEmpty()) return EvalResult(TriState.TRUE, emptyList())
         val children = expr.children.map { eval(it, tags) }
         val missing = mergeMissing(children)
         val state = when {

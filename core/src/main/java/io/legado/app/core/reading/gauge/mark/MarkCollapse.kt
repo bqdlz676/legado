@@ -29,7 +29,9 @@ object MarkCollapse {
                 continue
             }
             val last = out.lastOrNull()
-            val keep = last == null || pixelGap(last, mark, range) >= gap
+            // 保留条件：与上一条保留标记不能落在同一像素（间距恒 > 0），且间距达到门槛。
+            // 少掉前半条会在 gap = 0 时把同位重复也留下，与 KDoc「间距 0 只去同位重复」相悖。
+            val keep = last == null || pixelGap(last, mark, range).let { it > 0.0 && it >= gap }
             if (keep) out.add(mark)
         }
         return out
