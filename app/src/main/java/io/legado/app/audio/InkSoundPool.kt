@@ -49,6 +49,18 @@ object InkSoundPool {
         }
     }
 
+    /**
+     * 三态持久化桩口（可注入测试桩）；生产实现走 [SfxModePrefStore] 读写同一偏好键。
+     * 枚举映射在控制器层收口，桩口只传 Int 码（对齐 D26 `BgmSwitchStore` 同族形态）。
+     */
+    interface SfxModeStore {
+        /** 读当前三态码；缺失 / 越界由 [SfxMode.fromCode] 回落默认 ALL。 */
+        fun readModeCode(): Int
+
+        /** 写三态码（0/1/2）；越界钳制由生产适配器完成。 */
+        fun writeModeCode(code: Int)
+    }
+
     @Volatile
     private var factory: SfxPoolFactory? = null
 
@@ -60,6 +72,9 @@ object InkSoundPool {
     @Volatile
     private var warningSink: SfxWarningSink = SfxWarningSink.Noop
 
+    @Volatile
+    private var modeStore: SfxModeStore? = null
+
     /** 绑定池工厂（可替换观测桩）；绑定即按 [MAX_STREAMS] 配额创建底层池。 */
     fun bindFactory(factory: SfxPoolFactory) {
         this.factory = factory
@@ -69,6 +84,34 @@ object InkSoundPool {
     /** 绑定告警口；测试用记录桩替换 Noop，生产适配归批 3/4。 */
     fun bindWarningSink(sink: SfxWarningSink) {
         this.warningSink = sink
+    }
+
+    /** 绑定三态持久化桩口；生产侧绑 [SfxModePrefStore]，测试用内存桩替换。 */
+    fun bindModeStore(store: SfxModeStore) {
+        this.modeStore = store
+    }
+
+    /**
+     * 当前三态（只读同源入口，供阅读底栏 / 设置页镜像 / D29 设置行卡读取同一状态位）。
+     * 无桩 / 偏好缺失回退默认 [SfxMode.DEFAULT]（切片-23:40/:81 默认全响）。
+     */
+    val currentMode: SfxMode
+        get() = SfxMode.fromCode(modeStore?.readModeCode() ?: SfxMode.DEFAULT.code)
+
+    /** 当前三态 toast 文案；D29 设置行卡同源读取入口（只暴露读取，不反向改卡）。 */
+    val currentModeLabel: String
+        get() = currentMode.toastLabel
+
+    /** 写入三态；枚举映射在本层收口（路线-D27 §2.3）。 */
+    fun setMode(mode: SfxMode) {
+        modeStore?.writeModeCode(mode.code)
+    }
+
+    /** 点一下切一态：ALL → SFX_ONLY → MUTED → ALL 循环；返回落盘后的新态（切片-23:36）。 */
+    fun cycleMode(): SfxMode {
+        val next = SfxMode.nextOf(currentMode)
+        setMode(next)
+        return next
     }
 
     private fun ensurePool(): SfxSoundPool? {
@@ -111,9 +154,13 @@ object InkSoundPool {
     /**
      * 统一播放入口（docs/落文-规格切片/切片-23-全App音效.md:70）。
      * 未知键 / 明确静音项 / 缺资产 / 池未绑定 / 内部异常一律静默 no-op，不抛到调用方。
+     *
+     * 三态闸门（路线-D27 §2.1）：[SfxMode.MUTED] 全静时直接返回，不触达底层池、不记降级告警；
+     * [SfxMode.ALL] / [SfxMode.SFX_ONLY] 音效可播。BGM 是否播放由 D26 读同一状态位决策，本层不代播。
      */
     fun play(name: String) {
         runCatching {
+            if (currentMode == SfxMode.MUTED) return
             val entry = SfxAssetRegistry.entryFor(name)
             if (entry == null) {
                 warn("音效未知资产键，静默 no-op: $name", null)
@@ -136,6 +183,13 @@ object InkSoundPool {
         }
     }
 
+    /**
+     * 调用面白名单断言：[name] 必须是注册表内登记键（12 可播 + 2 静音）。
+     * 全仓统一走 [play]，业务处不得传入表外裸键；未知键在 [play] 内静默 no-op。
+     */
+    fun isAllowedAssetKey(name: String): Boolean =
+        SfxAssetRegistry.entryFor(name) != null
+
     private fun warn(message: String, throwable: Throwable?) {
         runCatching { warningSink.onSfxWarning(message, throwable) }
     }
@@ -146,5 +200,6 @@ object InkSoundPool {
         pool = null
         soundIds.clear()
         warningSink = SfxWarningSink.Noop
+        modeStore = null
     }
 }

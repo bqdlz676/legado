@@ -425,6 +425,9 @@ class InkReadController(
     /**
      * 候选循环切换：按候选裸查询词走整词解析链重查，回填新气泡内容；
      * 查不到时保留当前气泡，不掉成空气泡。
+     *
+     * 候选带 [BubbleCandidate.personId] 时，重查后把 [Action.OpenPerson] 动作锚定到所选
+     * 档案主键，避免同名回查落到默认项；主键为空仍退回按名检索口径，不补身份、不编主键。
      */
     fun switchCandidate(candidate: BubbleCandidate) {
         val token = candidate.query.trim()
@@ -432,7 +435,14 @@ class InkReadController(
         val content = runCatching {
             BubbleResolver.queryToken(token, ContextAnchor)
         }.getOrNull() ?: return
-        bubbleContent = content
+        val anchored = candidate.personId?.takeIf { it.isNotBlank() }?.let { pid ->
+            content.copy(
+                actions = content.actions.map { action ->
+                    if (action is Action.OpenPerson) action.copy(personId = pid) else action
+                },
+            )
+        } ?: content
+        bubbleContent = anchored
     }
 
     /**

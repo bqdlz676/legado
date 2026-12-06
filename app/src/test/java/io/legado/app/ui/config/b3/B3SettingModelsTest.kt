@@ -123,8 +123,8 @@ class B3SettingModelsTest {
     }
 
     @Test
-    fun `R6 sound mirror row is read only and carries search aliases`() {
-        assertTrue(b3SoundMirrorRow.readOnly)
+    fun `R6 sound mirror row is interactive and carries search aliases`() {
+        assertFalse(b3SoundMirrorRow.readOnly)
         assertTrue(b3SoundMirrorRow.keywords.isNotEmpty())
     }
 

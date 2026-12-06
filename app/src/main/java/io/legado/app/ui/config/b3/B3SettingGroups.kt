@@ -1,9 +1,13 @@
 package io.legado.app.ui.config.b3
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.legado.app.R
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxMode
+import io.legado.app.audio.SfxModePrefStore
 import io.legado.app.constant.PreferKey
 import io.legado.app.utils.putPrefInt
 import io.legado.app.utils.putPrefString
@@ -62,6 +66,11 @@ internal fun b3SettingGroups(
     val webDavUrl = rememberB3String(PreferKey.webDavUrl, null)
     val webDavAccount = rememberB3String(PreferKey.webDavAccount, null)
     val webDavPassword = rememberB3String(PreferKey.webDavPassword, null)
+
+    // ── D27 音效三态镜像：绑定同源状态位；读取走同一偏好键，偏好变更由桥监听重组刷新 ──
+    LaunchedEffect(Unit) { InkSoundPool.bindModeStore(SfxModePrefStore) }
+    val sfxModeCode = rememberB3Int(SfxModePrefStore.PREF_KEY, SfxMode.DEFAULT.code)
+    val sfxModeSummary = b3SfxModeSummary(sfxModeCode)
 
     // 弹层标题 / 提示必须在 composable 作用域先取，不能落在 onClick 这类非 Composable lambda 内（编译期硬约束）。
     val themeModeTitle = stringResource(R.string.theme_mode)
@@ -142,10 +151,15 @@ internal fun b3SettingGroups(
                     summary = "当前：$fontChoice —— 隐公元年，郑伯克段于鄢。注音小字维持无衬线不变。",
                     keywords = listOf("preview", "预览"),
                 ),
-                B3InfoRow(
+                B3ValueRow(
                     title = "音效反馈",
-                    summary = "与阅读底栏三态双向同步，默认全响；同源状态位随 D27 后端落地接入。",
+                    summary = sfxModeSummary,
                     keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
+                    onClick = {
+                        // 同源循环切态：落盘后桥监听重读偏好，底栏与本页跟随同一值（双向同步）。
+                        val next = InkSoundPool.cycleMode()
+                        actions.toast(next.toastLabel)
+                    },
                 ),
                 B3SwitchRow(
                     key = PreferKey.enableMangaEInk,
