@@ -85,12 +85,15 @@ class DistTest {
 
     @Test
     fun `并列谷值取靠前小时`() {
+        // 直方图按 24 格补零，无阅读的小时读数为 0，本身就是最小格；
+        // 因此「谷」落在最早的空小时（此处 0 点），并列时同样取小时号小的那一格。
         val hist = HourHistogram.build(
             listOf(entry(10, 200), entry(15, 200), entry(20, 500)),
             0,
         )
         val trough = HourPeak.analyze(hist).trough!!
-        assertEquals(10, trough.hour)
+        assertEquals(0, trough.hour)
+        assertEquals(0L, trough.seconds)
     }
 
     @Test

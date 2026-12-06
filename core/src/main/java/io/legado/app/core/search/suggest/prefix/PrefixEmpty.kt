@@ -19,7 +19,9 @@ object PrefixEmpty {
     fun fallback(hotWords: List<String>): List<String> {
         val seen = LinkedHashSet<String>()
         for (raw in hotWords) {
-            val word = raw.trim()
+            // 与同包前缀归一同口径：内部连续空白（含全角空格）折成单空格再去重，
+            // 否则「书  名」与「书 名」会被当成两条热词占掉兜底位。
+            val word = PrefixKey.normalize(raw)
             if (word.isNotEmpty()) {
                 seen.add(word)
                 if (seen.size == FALLBACK_COUNT) break

@@ -49,7 +49,15 @@ enum class PatternBand(
 
     companion object {
 
-        /** 小时归档；0..23 必落唯一一档。 */
-        fun bandOf(hour: Int): PatternBand = values().first { it.contains(hour) }
+        /**
+         * 小时归档；0..23 必落唯一一档。
+         *
+         * 越界的小时先按 [HourSlot.clamp] 钳到端点再归档——统计口径本身就是「近 0 点」与
+         * 「近 23 点」，钳制比抛异常更符合展示层需要，也避免上层脏小时把整屏统计打崩。
+         */
+        fun bandOf(hour: Int): PatternBand {
+            val safe = HourSlot.clamp(hour).hour
+            return values().first { it.contains(safe) }
+        }
     }
 }

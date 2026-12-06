@@ -12,6 +12,9 @@ enum class PlanIssue {
 
     /** 未知实体：实体名不在已知集合，或依赖指向未知实体。 */
     UNKNOWN_ENTITY,
+
+    /** 步骤自相矛盾：实体名空白，或依赖表把自己列进去（[RestoreStep.isValid] 为假）。 */
+    MALFORMED_STEP,
 }
 
 /**
@@ -75,6 +78,12 @@ object PlanGuard {
 
         steps.forEach { step ->
             when {
+                // 先判自洽再判是否已知：分支顺序决定原因码，脏数据要报 MALFORMED_STEP 而不是「未知实体」。
+                !step.isValid() -> {
+                    rejected.add(step)
+                    val why = if (step.entity.isBlank()) "实体名为空白" else "依赖表含自身「${step.entity}」"
+                    notes.add(PlanIssueNote(step, PlanIssue.MALFORMED_STEP, "步骤不自洽：$why"))
+                }
                 step.entity !in knownEntities -> {
                     rejected.add(step)
                     notes.add(

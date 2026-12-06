@@ -28,7 +28,11 @@ data class RestoreOrder(
 
             steps.forEach { step ->
                 step.dependsOn.forEach { dep ->
-                    if (dep != step.entity && dep in byEntity) {
+                    // 自依赖也是环：入度自增但不建出边，Kahn 永远摘不掉，最后落进 cycleMembers 留痕；
+                    // 直接跳边会把「表里写了自己依赖自己」的坏数据当成正常实体排进去。
+                    if (dep == step.entity) {
+                        indegree[step.entity] = (indegree[step.entity] ?: 0) + 1
+                    } else if (dep in byEntity) {
                         dependents.getOrPut(dep) { mutableListOf() }.add(step.entity)
                         indegree[step.entity] = (indegree[step.entity] ?: 0) + 1
                     }
