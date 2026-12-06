@@ -1,5 +1,6 @@
 package io.legado.app.ui.main.search
 
+import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.main.bookshelf.ShelfSearch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -196,9 +197,22 @@ class SearchContractTest {
     @Test
     fun `reveal easing duration and overlay token match motion contract`() {
         val tokens = read("SearchTokens.kt")
-        // 卡片浮入 cubic-bezier(.22,.61,.36,1)，页面转场 350ms，遮罩 bg-overlay 收口。
-        assertTrue(tokens.contains("0.22f, 0.61f, 0.36f, 1f"))
-        assertTrue(tokens.contains("DURATION_PAGE: Long = 350L"))
+        // D23 收口后，卡片浮入曲线 / 页面转场时长 / 遮罩色委托 ComponentPalette 单源：
+        // 先校验委托接线（SearchTokens 不再持有独立字面量副本），再回证冻结值仍符合
+        // 切片-15 契约——值不变，只是值源从本子域字面量改为 ComponentPalette。
+        assertTrue("缓动曲线应委托 ComponentPalette.CARD_ENTER_EASING", tokens.contains("ComponentPalette.CARD_ENTER_EASING"))
+        assertTrue("转场时长应委托 ComponentPalette.DURATION_PAGE", tokens.contains("ComponentPalette.DURATION_PAGE"))
+        assertTrue("遮罩色应委托 ComponentPalette.BG_OVERLAY", tokens.contains("ComponentPalette.BG_OVERLAY"))
+        // 卡片浮入 cubic-bezier(.22,.61,.36,1)
+        val revealEasing = ComponentPalette.CARD_ENTER_EASING
+        assertEquals(0.22f, revealEasing[0], 1e-6f)
+        assertEquals(0.61f, revealEasing[1], 1e-6f)
+        assertEquals(0.36f, revealEasing[2], 1e-6f)
+        assertEquals(1f, revealEasing[3], 1e-6f)
+        // 页面转场 350ms：单源 Int 350，SearchTokens 委托为 Long 350L
+        assertEquals(350, ComponentPalette.DURATION_PAGE)
+        assertEquals(350L, SearchTokens.DURATION_PAGE)
+        // 遮罩 bg-overlay 收口
         assertTrue(tokens.contains("BG_OVERLAY"))
     }
 
