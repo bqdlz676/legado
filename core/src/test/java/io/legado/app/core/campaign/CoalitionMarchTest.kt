@@ -169,8 +169,7 @@ class CoalitionMarchTest {
         val outcome = CoalitionMarchContract.Contract.plan(emptyList(), route(size = 3))
         assertTrue("空部队表应数据不足",
             outcome is CoalitionMarchContract.CoalitionOutcome.InsufficientData)
-        assertTrue("理由应点明部队表为空",
-            (outcome as CoalitionMarchContract.CoalitionOutcome.InsufficientData).reason.contains("部队表为空"))
+        assertTrue("理由应点明部队表为空", (outcome as CoalitionMarchContract.CoalitionOutcome.InsufficientData).reason.contains("部队表为空"))
     }
 
     @Test
@@ -197,8 +196,7 @@ class CoalitionMarchTest {
         )
         val outcome = CoalitionMarchContract.Contract.plan(armies, route(size = 2))
         assertTrue("合兵点超路径应编排失败", outcome is CoalitionMarchContract.CoalitionOutcome.Failed)
-        assertTrue("理由应点明超出行军路径",
-            (outcome as CoalitionMarchContract.CoalitionOutcome.Failed).reason.contains("超出行军路径"))
+        assertTrue("理由应点明超出行军路径", (outcome as CoalitionMarchContract.CoalitionOutcome.Failed).reason.contains("超出行军路径"))
     }
 
     @Test
@@ -226,8 +224,7 @@ class CoalitionMarchTest {
         )
         val outcome = CoalitionMarchContract.Contract.plan(armies, route(size = 3))
         assertTrue("同级同日应编排失败", outcome is CoalitionMarchContract.CoalitionOutcome.Failed)
-        assertTrue("理由应点明不可消歧",
-            (outcome as CoalitionMarchContract.CoalitionOutcome.Failed).reason.contains("不可消歧"))
+        assertTrue("理由应点明不可消歧", (outcome as CoalitionMarchContract.CoalitionOutcome.Failed).reason.contains("不可消歧"))
     }
 
     @Test
@@ -271,8 +268,7 @@ class CoalitionMarchTest {
         val delayed = CoalitionMarchContract.Contract.plan(armies, route(size = 3))
         val admitted = CoalitionMarchContract.Contract.admitLate(delayed, listOf("ghost"))
         assertTrue("未知部队补位应失败", admitted is CoalitionMarchContract.CoalitionOutcome.Failed)
-        assertTrue("理由应点明未知标识",
-            (admitted as CoalitionMarchContract.CoalitionOutcome.Failed).reason.contains("未知部队标识"))
+        assertTrue("理由应点明未知标识", (admitted as CoalitionMarchContract.CoalitionOutcome.Failed).reason.contains("未知部队标识"))
     }
 
     @Test
@@ -284,7 +280,6 @@ class CoalitionMarchTest {
         )
         val outcome = CoalitionMarchContract.Contract.plan(armies, route(size = 3))
         assertTrue("出发地不在路径应失败", outcome is CoalitionMarchContract.CoalitionOutcome.Failed)
-        assertTrue("理由应点明出发地",
-            (outcome as CoalitionMarchContract.CoalitionOutcome.Failed).reason.contains("出发地"))
+        assertTrue("理由应点明出发地", (outcome as CoalitionMarchContract.CoalitionOutcome.Failed).reason.contains("出发地"))
     }
 }

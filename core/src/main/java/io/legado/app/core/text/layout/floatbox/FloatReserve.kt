@@ -24,7 +24,7 @@ data class FloatReserve(
     val keepWithNext: Boolean,
 )
 
-object FloatReserveFactory {
+object FloatReserveOps {
 
     /**
      * 为已落版图声明分页预留。

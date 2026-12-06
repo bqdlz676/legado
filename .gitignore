@@ -29,6 +29,26 @@ docs/契约-设计token.emit.json
 data_scripts/_cache/*
 !data_scripts/_cache/README.md
 !data_scripts/_cache/SOURCES.md
+# 源快照分层：清单/文本源入库（可逐字复核、可 grep），二进制与瓦片不入库（GitHub 单文件 50MB 建议 / 100MB 硬限，
+# 全量 5.4GB 入仓不可行）。每个不入库文件的 sha256 与来源都在 _cache/SOURCES.tsv，重下校验一致即等价原源。
+!data_scripts/_cache/**/
+!data_scripts/_cache/**/*.tsv
+!data_scripts/_cache/**/*.txt
+!data_scripts/_cache/**/*.md
+!data_scripts/_cache/**/*.json
+!data_scripts/_cache/**/*.csv
+!data_scripts/_cache/**/*.jsonl
+!data_scripts/_cache/**/*.xml
+!data_scripts/_cache/**/*.log
+!data_scripts/_cache/**/*.sha256
+!data_scripts/_cache/**/*.sql
 
 # 代理产物与证据资产（帧/JSON/交付包）：不进库以免 git status 噪声与 add -A 误扫，且禁删（可回源证据）
 artifacts/
+
+# 未解总视图（由 collect-unresolved.py --apply 生成，可再生产；337660 条 81.6 MB，入库会让每次对账产生巨型 diff 并撑爆 APK assets）
+app/src/main/assets/_unresolved/_summary.tsv
+
+# scratch/ 是代理的临时备份与中间件，不进仓：64MB 级 .before.tsv 已两次撞 GitHub 50MB 上限，历史里也已囤 1.4G。
+# 为什么只忽略不入库：文件留在盘上供在飞子单继续读，仓只记产物。
+scratch/

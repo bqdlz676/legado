@@ -1,12 +1,12 @@
 package io.legado.app.core.anomaly
 
-import io.legado.app.core.anomaly.AnomalyLexiconContract.Verdict.Ambiguous
 import io.legado.app.core.anomaly.AnomalyLexiconContract.AnomalyType
 import io.legado.app.core.anomaly.AnomalyLexiconContract.Confidence
-import io.legado.app.core.anomaly.AnomalyLexiconContract.Verdict.Hit
 import io.legado.app.core.anomaly.AnomalyLexiconContract.MatchedAnomaly
 import io.legado.app.core.anomaly.AnomalyLexiconContract.ShowTier
 import io.legado.app.core.anomaly.AnomalyLexiconContract.Verdict
+import io.legado.app.core.anomaly.AnomalyLexiconContract.Verdict.Ambiguous
+import io.legado.app.core.anomaly.AnomalyLexiconContract.Verdict.Hit
 import io.legado.app.core.anomaly.AnomalyLexiconContract.Contract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

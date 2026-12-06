@@ -1,7 +1,7 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.BookmarkCluster.ClusterOutcome.Ambiguous
 import io.legado.app.core.annotate.BookmarkCluster.BookmarkEntry
+import io.legado.app.core.annotate.BookmarkCluster.ClusterOutcome.Ambiguous
 import io.legado.app.core.annotate.BookmarkCluster.ClusterOutcome.Clustered
 import io.legado.app.core.annotate.BookmarkCluster.ClusterOutcome.InsufficientData
 import io.legado.app.core.annotate.BookmarkCluster.ClusterOutcome.Merged

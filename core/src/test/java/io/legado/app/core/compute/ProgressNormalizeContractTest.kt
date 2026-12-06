@@ -1,8 +1,8 @@
 package io.legado.app.core.compute
 
 import io.legado.app.core.compute.ProgressNormalizeContract.ClampBoundary
-import io.legado.app.core.compute.ProgressNormalizeContract.ProgressResolveResult.InsufficientData
 import io.legado.app.core.compute.ProgressNormalizeContract.ProgressResolveResult
+import io.legado.app.core.compute.ProgressNormalizeContract.ProgressResolveResult.InsufficientData
 import io.legado.app.core.compute.ProgressNormalizeContract.ReadingProfile
 import io.legado.app.core.compute.ProgressNormalizeContract.ProgressResolveResult.Resolved
 import io.legado.app.core.compute.ProgressNormalizeContract.ProgressResolveResult.Unresolvable

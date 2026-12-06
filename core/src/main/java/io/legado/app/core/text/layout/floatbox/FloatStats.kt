@@ -13,7 +13,7 @@ data class FloatStats(
     val occupiedRows: Int,
 )
 
-object FloatStatsFactory {
+object FloatStatsOps {
 
     /**
      * 汇总一批落版结果。

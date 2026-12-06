@@ -275,12 +275,8 @@ object SettingsMigrationArbiter {
             } else {
                 DefaultSource.LEGACY_CONSERVATIVE_DEFAULT
             }
-            val backfillValue = table[candidate]
-            if (backfillValue != null) {
-                backfilled.add(BackfillEntry(candidate, backfillValue, source))
-            } else {
-                unresolvedBackfill.add(candidate)
-            }
+            table[candidate]?.let { value -> backfilled.add(BackfillEntry(candidate, value, source)) }
+                ?: run { unresolvedBackfill += candidate }
         }
 
         notes += if (isFreshInstall) "首次安装快照：缺键取新用户默认值"

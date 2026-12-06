@@ -212,6 +212,7 @@ class ContextAnchorResolverTest {
         assertEquals("era-yin-gong-1", out.winner.entity.id)
         assertEquals(AnchorKind.ERA, out.winner.entity.kind)
         val interval = out.winner.contributions.first { it.feature == AnchorFeature.ERA_INTERVAL }
+        // ERA_INTERVAL_FULL 在生产件为 private const（=3），测试侧按真实分值字面量回源核对。
         assertEquals(3, interval.points)
     }
 

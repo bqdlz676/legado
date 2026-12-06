@@ -12,9 +12,9 @@ class RibbonStatsTest {
     @Test
     fun `record matches inputs`() {
         val spec = RibbonSpec.of(28f, 6f, 4f, 200f)
-        val outline = RibbonOutlineFactory.outline(spec, 120f)
-        val inset = TextInsetFactory.inset(spec)
-        val fit = RibbonFit.fit("第一章", spec, charSizePx = 18f)
+        val outline = RibbonOutlineOps.outline(spec, 120f)
+        val inset = TextInsetOps.inset(spec)
+        val fit = RibbonFitOps.fit("第一章", spec, charSizePx = 18f)
 
         val stats = RibbonStats.record(spec, outline, inset, fit)
         assertEquals(0, stats.clampedCount)
@@ -32,17 +32,17 @@ class RibbonStatsTest {
         val spec = RibbonSpec.of(28f, 6f, 4f, 200f)
         val a = RibbonStats.record(
             spec,
-            RibbonOutlineFactory.outline(spec, 120f),
-            TextInsetFactory.inset(spec),
-            RibbonFit.fit("第一章", spec, charSizePx = 18f),
+            RibbonOutlineOps.outline(spec, 120f),
+            TextInsetOps.inset(spec),
+            RibbonFitOps.fit("第一章", spec, charSizePx = 18f),
         )
 
         val bad = RibbonSpec.of(0f, 28f, 28f, 60f)
         val b = RibbonStats.record(
             bad,
-            RibbonOutlineFactory.outline(bad, 300f),
-            TextInsetFactory.inset(bad),
-            RibbonFit.fit("章".repeat(20), bad),
+            RibbonOutlineOps.outline(bad, 300f),
+            TextInsetOps.inset(bad),
+            RibbonFitOps.fit("章".repeat(20), bad),
         )
 
         val merged = RibbonStats.aggregate(listOf(a, b))

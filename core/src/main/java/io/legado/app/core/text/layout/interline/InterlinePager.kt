@@ -146,8 +146,8 @@ class InterlinePager(
         }
         val pages = records.groupBy { it.page }
             .toSortedMap()
-            .map { (page, list) ->
-                val placed = list.map { rec ->
+            .map { (page: Int, list: List<LaidRecord>) ->
+                val placed = list.map { rec: LaidRecord ->
                     PlacedPair(
                         spanOrdinal = rec.spanOrdinal,
                         pair = rec.pair,

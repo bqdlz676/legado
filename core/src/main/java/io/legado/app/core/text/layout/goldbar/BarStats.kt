@@ -18,7 +18,7 @@ data class BarStats(
     val maxOvershootPx: Double,
 )
 
-object BarStatsFactory {
+object BarStatsOps {
 
     /**
      * 汇总一层滚动条会话内的几何、位置、磁吸、回弹样本。

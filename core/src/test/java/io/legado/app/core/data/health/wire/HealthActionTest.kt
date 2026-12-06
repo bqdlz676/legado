@@ -39,7 +39,7 @@ class HealthActionTest {
             result("entity/healthy.tsv", ProbeStatus.Healthy),
         )
 
-        val actions = HealthActionPlanner.plan(report)
+        val actions = HealthActionOps.plan(report)
         assertEquals("缺件 + 漂移共两条建议", 2, actions.size)
 
         val redownload = actions.firstOrNull { it is HealthAction.Redownload } as HealthAction.Redownload
@@ -59,7 +59,7 @@ class HealthActionTest {
             result("entity/error.tsv", ProbeStatus.Error("解析器爆炸")),
         )
 
-        val actions = HealthActionPlanner.plan(report)
+        val actions = HealthActionOps.plan(report)
         assertEquals("两条留痕建议", 2, actions.size)
         assertTrue("未登记落 Ignore", actions.any { it is HealthAction.Ignore })
         assertTrue("探针异常落 ReportOnly", actions.any { it is HealthAction.ReportOnly })
@@ -71,6 +71,6 @@ class HealthActionTest {
             result("entity/h1.tsv", ProbeStatus.Healthy),
             result("entity/h2.tsv", ProbeStatus.Healthy),
         )
-        assertTrue("全健康不应出修复建议", HealthActionPlanner.plan(report).isEmpty())
+        assertTrue("全健康不应出修复建议", HealthActionOps.plan(report).isEmpty())
     }
 }

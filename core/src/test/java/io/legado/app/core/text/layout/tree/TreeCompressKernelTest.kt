@@ -139,7 +139,7 @@ class TreeCompressKernelTest {
         val entries = TreeFlatten.flatten(emptyList())
         val plan = CompressPlan.plan(entries, availableHeight = 100)
         val expand = ExpandMap.build(plan)
-        val stats = TreeStatsFactory.summarize(entries, plan, expand)
+        val stats = TreeStatsOps.summarize(entries, plan, expand)
 
         assertTrue(entries.isEmpty())
         assertEquals(0, plan.totalCells)
@@ -168,7 +168,7 @@ class TreeCompressKernelTest {
         val expand = ExpandMap.build(plan)
         expand.expand(parentOrdinal = 1, remainingHeight = plan.cellPx)
 
-        val stats = TreeStatsFactory.summarize(entries, plan, expand)
+        val stats = TreeStatsOps.summarize(entries, plan, expand)
 
         assertEquals(7, stats.nodeCount)
         assertEquals(mapOf(1 to 2, 2 to 3, 3 to 2), stats.byLevel)

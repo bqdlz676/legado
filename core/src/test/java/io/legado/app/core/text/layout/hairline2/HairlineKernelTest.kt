@@ -16,17 +16,17 @@ class HairlineKernelTest {
     @Test
     fun `tier widths convert dp to px by density`() {
         val density = 2F
-        assertEquals(1.0F, StrokeScaleFactory.scale(HairlineWidthTier.HALF, density).px, 1e-6F)
-        assertEquals(1.5F, StrokeScaleFactory.scale(HairlineWidthTier.THREE_QUARTER, density).px, 1e-6F)
-        assertEquals(2.0F, StrokeScaleFactory.scale(HairlineWidthTier.ONE, density).px, 1e-6F)
-        assertEquals(3.0F, StrokeScaleFactory.scale(HairlineWidthTier.ONE_HALF, density).px, 1e-6F)
+        assertEquals(1.0F, StrokeScaleOps.scale(HairlineWidthTier.HALF, density).px, 1e-6F)
+        assertEquals(1.5F, StrokeScaleOps.scale(HairlineWidthTier.THREE_QUARTER, density).px, 1e-6F)
+        assertEquals(2.0F, StrokeScaleOps.scale(HairlineWidthTier.ONE, density).px, 1e-6F)
+        assertEquals(3.0F, StrokeScaleOps.scale(HairlineWidthTier.ONE_HALF, density).px, 1e-6F)
     }
 
     /** ② 密度 ≤0 判 invalid：回落 1.0 档、标 assumed，按兜底密度 1:1 折算。 */
     @Test
     fun `nonpositive density falls back to one tier assumed`() {
         for (bad in listOf(0F, -1F)) {
-            val result = StrokeScaleFactory.scale(HairlineWidthTier.HALF, bad)
+            val result = StrokeScaleOps.scale(HairlineWidthTier.HALF, bad)
             assertTrue(result.assumed)
             assertEquals(HairlineWidthTier.ONE, result.tier)
             assertEquals(1.0F, result.px, 1e-6F)
@@ -36,7 +36,7 @@ class HairlineKernelTest {
     /** ③ 换算后宽低于 0.5px 标 hairline。 */
     @Test
     fun `subvisible width flagged hairline`() {
-        val result = StrokeScaleFactory.scale(HairlineWidthTier.HALF, 0.5F)
+        val result = StrokeScaleOps.scale(HairlineWidthTier.HALF, 0.5F)
         assertEquals(0.25F, result.px, 1e-6F)
         assertTrue(result.hairline)
     }
@@ -44,9 +44,9 @@ class HairlineKernelTest {
     /** ④ 补偿系数随线宽增大单调递减；非发丝补偿为 1。 */
     @Test
     fun `compensation decreases monotonically with width`() {
-        val thin = StrokeScaleFactory.scale(HairlineWidthTier.HALF, 0.4F)
-        val mid = StrokeScaleFactory.scale(HairlineWidthTier.HALF, 2F / 3F)
-        val normal = StrokeScaleFactory.scale(HairlineWidthTier.HALF, 2F)
+        val thin = StrokeScaleOps.scale(HairlineWidthTier.HALF, 0.4F)
+        val mid = StrokeScaleOps.scale(HairlineWidthTier.HALF, 2F / 3F)
+        val normal = StrokeScaleOps.scale(HairlineWidthTier.HALF, 2F)
         assertTrue(thin.hairline)
         assertTrue(mid.hairline)
         assertFalse(normal.hairline)
@@ -86,17 +86,17 @@ class HairlineKernelTest {
     /** ⑧ 虚线画段低于最小可见长被抬到 0.5px；缝宽同口径兜底。 */
     @Test
     fun `dash raised to minimum visible length`() {
-        val style = LineStyleFactory.resolve("dashed", 0.2F, 0.2F, 0.5F, 0F)
+        val style = LineStyleOps.resolve("dashed", 0.2F, 0.2F, 0.5F, 0F)
         assertEquals(LineStyleKind.DASHED, style.kind)
         assertFalse(style.assumed)
-        assertEquals(StrokeScaleFactory.MIN_VISIBLE_PX, style.dashPx, 1e-6F)
-        assertEquals(StrokeScaleFactory.MIN_VISIBLE_PX, style.gapPx, 1e-6F)
+        assertEquals(StrokeScaleOps.MIN_VISIBLE_PX, style.dashPx, 1e-6F)
+        assertEquals(StrokeScaleOps.MIN_VISIBLE_PX, style.gapPx, 1e-6F)
     }
 
     /** ⑨ 双线间距低于两倍线宽被抬升，防止糊成一条。 */
     @Test
     fun `double spacing kept above width floor`() {
-        val style = LineStyleFactory.resolve("double", 0F, 0F, 0.8F, 0.5F)
+        val style = LineStyleOps.resolve("double", 0F, 0F, 0.8F, 0.5F)
         assertEquals(LineStyleKind.DOUBLE, style.kind)
         assertFalse(style.assumed)
         assertEquals(1.6F, style.spacingPx, 1e-6F)
@@ -105,7 +105,7 @@ class HairlineKernelTest {
     /** ⑩ 未知线型名 assumed 回落实线，几何量归零。 */
     @Test
     fun `unknown style assumed fallback solid`() {
-        val style = LineStyleFactory.resolve("wavy", 0.2F, 0.2F, 0.5F, 0.5F)
+        val style = LineStyleOps.resolve("wavy", 0.2F, 0.2F, 0.5F, 0.5F)
         assertEquals(LineStyleKind.SOLID, style.kind)
         assertTrue(style.assumed)
         assertEquals(0F, style.dashPx, 1e-6F)

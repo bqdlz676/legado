@@ -146,7 +146,7 @@ class CooccurKernelTest {
         assertTrue(index.entityIds().isEmpty())
         assertTrue(Strength().summarize(emptyList()).isEmpty())
 
-        val stats = CooccurStatsFactory.summarize(emptyList())
+        val stats = CooccurStatsOps.summarize(emptyList())
         assertEquals(0, stats.mentionCount)
         assertEquals(0, stats.entityCount)
         assertEquals(0, stats.pairCount)
@@ -165,7 +165,7 @@ class CooccurKernelTest {
             add(mention("A", 2, 0, 0, 0))
             add(mention("B", 2, 0, 0, 1))
         }
-        val stats = CooccurStatsFactory.summarize(mentions)
+        val stats = CooccurStatsOps.summarize(mentions)
         assertEquals(listOf("AD", "AC", "AB"), stats.topPairs.map { it.entityA + it.entityB })
         val strengths = stats.topPairs.map { it.strength }
         assertEquals(strengths.sortedDescending(), strengths)
@@ -180,7 +180,7 @@ class CooccurKernelTest {
             mention("B", 0, 0, 0, 1),
             mention("C", 1, 0, 0, 0),
         )
-        val stats = CooccurStatsFactory.summarize(mentions)
+        val stats = CooccurStatsOps.summarize(mentions)
         assertEquals(4, stats.mentionCount)
         assertEquals(3, stats.entityCount)
         assertEquals(1, stats.pairCount)

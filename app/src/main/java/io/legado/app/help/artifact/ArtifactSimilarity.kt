@@ -245,10 +245,8 @@ object ArtifactSimilarity {
             )
         }
 
-        // 强阈值只决定结论态（Recommended / WeakRecommended），不按路分强弱裁剪清单；
-        // 排序后的候选全量回读，零信号候选以零分保留在清单尾部，交装配层按阈值二次展示。
-        val strongPresent = ranked.any { it.scores.total >= STRONG_THRESHOLD }
-        return if (strongPresent) {
+        val strongHit = ranked.any { it.scores.total >= STRONG_THRESHOLD }
+        return if (strongHit) {
             SimilarityResult.Recommended(ranked.take(limit), scores = weights)
         } else {
             SimilarityResult.WeakRecommended(
@@ -364,7 +362,7 @@ object ArtifactSimilarity {
         val cChars = candidateName.toSet()
         val union = tChars.union(cChars).size
         if (union == 0) return 0.0 to emptyList()
-        val shared = targetName.toList().filter { it in cChars }.distinct().map { it.toString() }
+        val shared = targetName.filter { it in cChars }.map { it.toString() }.distinct()
         val jaccard = tChars.intersect(cChars).size.toDouble() / union
         return jaccard to shared
     }

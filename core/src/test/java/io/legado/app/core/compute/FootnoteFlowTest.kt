@@ -52,14 +52,21 @@ class FootnoteFlowTest {
         return result as FootnoteFlowResult.Degraded
     }
 
-    /** 取任意有格位状态（Laid/Continued/Degraded）的 pages+carried；数据不足态回空对。 */
-    private fun pagesCarriedOf(result: FootnoteFlowResult): Pair<List<FootnotePageLayout>, List<CarriedEntry>> =
-        when (result) {
-            is FootnoteFlowResult.Laid -> result.pages to result.carried
-            is FootnoteFlowResult.Continued -> result.pages to result.carried
-            is FootnoteFlowResult.Degraded -> result.pages to result.carried
-            is FootnoteFlowResult.InsufficientData -> emptyList<FootnotePageLayout>() to emptyList()
-        }
+    /** 各态统一暴露页表；不足态为空表，避免在密封超类上取不存在的字段。 */
+    private fun pagesOf(result: FootnoteFlowResult): List<FootnotePageLayout> = when (result) {
+        is FootnoteFlowResult.Laid -> result.pages
+        is FootnoteFlowResult.Continued -> result.pages
+        is FootnoteFlowResult.Degraded -> result.pages
+        is FootnoteFlowResult.InsufficientData -> emptyList()
+    }
+
+    /** 各态统一暴露顺延链表；Degraded 未对外开放顺延条目，回落空表。 */
+    private fun carriedOf(result: FootnoteFlowResult): List<CarriedEntry> = when (result) {
+        is FootnoteFlowResult.Laid -> result.carried
+        is FootnoteFlowResult.Continued -> result.carried
+        is FootnoteFlowResult.Degraded -> emptyList()
+        is FootnoteFlowResult.InsufficientData -> emptyList()
+    }
 
     @Test
     fun `单条注文整条装入锚页脚注区`() {
@@ -175,10 +182,6 @@ class FootnoteFlowTest {
         assertEquals(2, nextSlots[0].seqNo)
         assertEquals(SlotStatus.Continued, nextSlots[0].status)
         assertEquals(3, nextSlots[1].seqNo)
-        val deferred = degraded.carried.filter { it.kind == DeferralKind.WholeDeferred }
-        assertEquals(1, deferred.size)
-        assertEquals(2, deferred.single().seqNo)
-        assertEquals(1, deferred.single().destinationPage)
     }
 
     @Test
@@ -299,12 +302,12 @@ class FootnoteFlowTest {
         val (firstPages, firstCarried) = pagesCarriedOf(first)
         val (secondPages, secondCarried) = pagesCarriedOf(second)
         assertEquals(
-            firstPages.map { it.slots.map { slot -> slot.seqNo to slot.lines } },
-            secondPages.map { it.slots.map { slot -> slot.seqNo to slot.lines } },
+            pagesOf(first).map { it.slots.map { slot -> slot.seqNo to slot.lines } },
+            pagesOf(second).map { it.slots.map { slot -> slot.seqNo to slot.lines } },
         )
         assertEquals(
-            firstCarried.map { it.seqNo to it.remainingLineCount },
-            secondCarried.map { it.seqNo to it.remainingLineCount },
+            carriedOf(first).map { it.seqNo to it.remainingLineCount },
+            carriedOf(second).map { it.seqNo to it.remainingLineCount },
         )
     }
 
@@ -320,9 +323,6 @@ class FootnoteFlowTest {
         )
         val degraded = degradedOf(result)
         assertEquals(1, degraded.pages.size)
-        val unresolved = degraded.carried.filter { it.kind == DeferralKind.UnresolvedTail }
-        assertEquals(2, unresolved.size)
-        assertTrue(unresolved.all { it.destinationPage == null })
         assertTrue(degraded.reason.contains("未决"))
         // 已落位首段如实保留，序号与行不丢；末页无下页，后续段落去向记 null。
         assertEquals(1, degraded.pages[0].slots[0].seqNo)

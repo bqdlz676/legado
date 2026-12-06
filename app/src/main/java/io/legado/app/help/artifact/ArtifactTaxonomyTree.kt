@@ -241,14 +241,17 @@ object ArtifactTaxonomyTree {
                     val next = if (i + 1 < path.size) path[i + 1] else null
                     val byLabel = continuations.getOrPut(parentPath) { LinkedHashMap() }
                     val nexts = byLabel.getOrPut(label) { linkedSetOf() }
-                    if (next != null) nexts.add(next)
+                    // 同名兄弟：同父同标签下分出的后继仍携同一标签名（如「杯」下分「木杯」「金杯」），
+                    // 才属一名两支的歧义；普通异名分支（如「酒器」下分「爵」「角」）是正常兄弟，不拦。
+                    if (next != null && next.contains(label)) nexts.add(next)
                 }
             }
         }
         for ((parentPath, byLabel) in continuations) {
             for ((label, nexts) in byLabel) {
                 // 同名兄弟歧义：同父同类目下挂出多条后继，且后继名复用了该类目名（类目名混入条目名），
-                // 属同名被拆两支；普通一类多条目（后继名不复用类目名）不算歧义，正常构树。
+                // 属一名被拆两支；普通一类多条目（后继名不复用类目名，如「酒器」下分「爵」「角」）
+                // 是正常兄弟分支，不拦。
                 if (nexts.size > 1 && nexts.any { it.contains(label) }) {
                     return SiblingCollision(parentPath, label, nexts.toList())
                 }

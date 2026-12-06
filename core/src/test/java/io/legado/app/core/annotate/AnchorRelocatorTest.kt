@@ -1,10 +1,10 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.AnchorRelocator.RelocationOutcome.Ambiguous
 import io.legado.app.core.annotate.AnchorRelocator.DEFAULT_MAX_CANDIDATES
+import io.legado.app.core.annotate.AnchorRelocator.OldAnchor
+import io.legado.app.core.annotate.AnchorRelocator.RelocationOutcome.Ambiguous
 import io.legado.app.core.annotate.AnchorRelocator.RelocationOutcome.InsufficientData
 import io.legado.app.core.annotate.AnchorRelocator.RelocationOutcome.Lost
-import io.legado.app.core.annotate.AnchorRelocator.OldAnchor
 import io.legado.app.core.annotate.AnchorRelocator.RelocationOutcome.Relocated
 import io.legado.app.core.annotate.AnchorRelocator.RelocationOutcome
 import io.legado.app.core.annotate.AnchorRelocator.RelocationStrategy

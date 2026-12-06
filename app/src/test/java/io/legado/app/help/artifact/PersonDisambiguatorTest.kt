@@ -33,8 +33,9 @@ class PersonDisambiguatorTest {
         val result = PersonDisambiguator.resolve(
             listOf(
                 app("苏轼", AppellationKind.NAME, occ(1, 0), occ(2, 0)),
-                app("子瞻", AppellationKind.STYLE, occ(1, 1)),
-                app("东坡居士", AppellationKind.COURTESY, occ(2, 1)),
+                // 异称置同章段距 2（> 默认共现窗口 1），避免被同场并存硬排除，保住互补 + 共享章节两条归并证据。
+                app("子瞻", AppellationKind.STYLE, occ(1, 2)),
+                app("东坡居士", AppellationKind.COURTESY, occ(2, 2)),
             ),
         )
         assertInstanceOf(PersonDisambiguationResult.Merged::class.java, result)
@@ -62,7 +63,7 @@ class PersonDisambiguatorTest {
         val result = PersonDisambiguator.resolve(
             listOf(
                 app("贾政", AppellationKind.NAME, occ(1, 0)),
-                app("父亲", AppellationKind.KINSHIP, occ(1, 1)),
+                app("父亲", AppellationKind.KINSHIP, occ(1, 2)),
             ),
         )
         assertInstanceOf(PersonDisambiguationResult.Merged::class.java, result)
@@ -75,7 +76,7 @@ class PersonDisambiguatorTest {
         val result = PersonDisambiguator.resolve(
             listOf(
                 app("宋江", AppellationKind.NAME, occ(1, 0), occ(2, 0)),
-                app("及时雨", AppellationKind.NICKNAME, occ(2, 1)),
+                app("及时雨", AppellationKind.NICKNAME, occ(2, 2)),
             ),
         )
         assertInstanceOf(PersonDisambiguationResult.Merged::class.java, result)
@@ -161,7 +162,7 @@ class PersonDisambiguatorTest {
         val result = PersonDisambiguator.resolve(
             listOf(
                 app("武松", AppellationKind.NAME, occ(1, 0), occ(2, 0), occ(3, 0), occ(4, 0), occ(5, 0)),
-                app("武二郎", AppellationKind.NICKNAME, occ(1, 1), occ(2, 1)),
+                app("武二郎", AppellationKind.NICKNAME, occ(1, 2), occ(2, 2)),
             ),
         )
         assertInstanceOf(PersonDisambiguationResult.Merged::class.java, result)
@@ -175,7 +176,7 @@ class PersonDisambiguatorTest {
         val result = PersonDisambiguator.resolve(
             listOf(
                 app("赵云", AppellationKind.NAME, occ(1, 0), occ(2, 0)),
-                app("子龙", AppellationKind.STYLE, occ(1, 1), occ(3, 1), occ(4, 1)),
+                app("子龙", AppellationKind.STYLE, occ(1, 2), occ(3, 1), occ(4, 1)),
             ),
         )
         assertInstanceOf(PersonDisambiguationResult.Merged::class.java, result)

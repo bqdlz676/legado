@@ -1,13 +1,13 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.AnnotationAnchor.AnchorOutcome.Anchored
 import io.legado.app.core.annotate.AnnotationAnchor.AnchorOutcome.Ambiguous
-import io.legado.app.core.annotate.AnnotationAnchor.AnnotationRecord
-import io.legado.app.core.annotate.AnnotationAnchor.AnchorStrategy
-import io.legado.app.core.annotate.AnnotationAnchor.ChapterBody
+import io.legado.app.core.annotate.AnnotationAnchor.AnchorOutcome.Anchored
 import io.legado.app.core.annotate.AnnotationAnchor.AnchorOutcome.InsufficientData
 import io.legado.app.core.annotate.AnnotationAnchor.AnchorOutcome.Orphaned
 import io.legado.app.core.annotate.AnnotationAnchor.AnchorOutcome.Reanchored
+import io.legado.app.core.annotate.AnnotationAnchor.AnnotationRecord
+import io.legado.app.core.annotate.AnnotationAnchor.AnchorStrategy
+import io.legado.app.core.annotate.AnnotationAnchor.ChapterBody
 import io.legado.app.core.annotate.AnnotationAnchor.TextRange
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

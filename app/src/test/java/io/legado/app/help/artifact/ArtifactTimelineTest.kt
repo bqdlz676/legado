@@ -32,13 +32,15 @@ class ArtifactTimelineTest {
         return (result as ArtifactTimeline.TimelineResult.Traced).timeline
     }
 
-    /** 取时序快照：单次出现落 Sparse 仍带桶分布与首末见章，粒度比对两种态都可读。 */
-    private fun timelineOf(result: ArtifactTimeline.TimelineResult): ArtifactTimeline.Timeline =
-        when (result) {
-            is ArtifactTimeline.TimelineResult.Traced -> result.timeline
-            is ArtifactTimeline.TimelineResult.Sparse -> result.timeline
-            else -> tracedOf(result)
+    /** 取时序快照：Traced / Sparse 均带桶分布，粒度类用例不裁状态；其余态失败。 */
+    private fun timelineOf(result: ArtifactTimeline.TimelineResult): ArtifactTimeline.Timeline = when (result) {
+        is ArtifactTimeline.TimelineResult.Traced -> result.timeline
+        is ArtifactTimeline.TimelineResult.Sparse -> result.timeline
+        else -> {
+            assertInstanceOf(ArtifactTimeline.TimelineResult.Traced::class.java, result)
+            error("不可达")
         }
+    }
 
     @Test
     fun `密度曲线按等宽桶聚合并给出进度边界`() {

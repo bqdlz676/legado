@@ -22,12 +22,12 @@ class ZoneStatsTest {
         val f3 = Frame.frame(300, 400, Margins(-5, 20, 20, 20))
         val f4 = Frame.frame(70, 400, Margins(20, 20, 20, 20))
 
-        val r1 = RegionFactory.regions(f1, s1)
-        val r2 = RegionFactory.regions(f1, s2)
-        val r3 = RegionFactory.regions(f4, s1)
+        val r1 = RegionOps.regions(f1, s1)
+        val r2 = RegionOps.regions(f1, s2)
+        val r3 = RegionOps.regions(f4, s1)
 
         val short = Frame.frame(300, 120, Margins(20, 10, 20, 10))
-        val shortRegions = RegionFactory.regions(short, s1).regions
+        val shortRegions = RegionOps.regions(short, s1).regions
         val sp1 = Span.span(shortRegions, prevRemainderPx = 0)
         val sp2 = Span.span(shortRegions, prevRemainderPx = 100)
         val sp3 = Span.span(shortRegions, prevRemainderPx = 90)

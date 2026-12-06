@@ -191,7 +191,7 @@ class GraphLayoutKernelTest {
         )
         val edges = listOf(ForceEdge(0, 1, 0.8), ForceEdge(1, 2, 0.4), ForceEdge(2, 3, 0.1))
         val pruned = EdgePrune.prune(edges, maxEdges = 2, minStrength = 0.2)
-        val stats = GraphStatsFactory.summarize(
+        val stats = GraphStatsOps.summarize(
             nodes = nodes,
             edges = edges,
             retainedEdges = pruned.kept,

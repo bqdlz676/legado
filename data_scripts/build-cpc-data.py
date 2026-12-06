@@ -58,12 +58,15 @@ DATA_FILES = [
 
 # 扩容门禁（任务书硬要求）。
 MIN_EVENTS = 420
-MIN_EVENTS_PER_YEAR = 3
+MIN_EVENTS_PER_YEAR = 3        # 第一卷史门禁区 1921—1949 逐年下限
+MIN_EVENTS_PER_YEAR_NEW = 1    # 补录区 1950—2021 逐年下限：至少 1 条可锚事件
 MIN_LM_NODES = 80
 MIN_BASE_AREAS = 24
-EVENT_YEAR_LO, EVENT_YEAR_HI = 1921, 1949
-# 规格口径（D19 备案 :721「百年双线时间轴 1921-2021」）：现行产物只载第一卷史
-# 1921—1949；1950—2021 为规格缺口年，逐条登记进 _unresolved/cpc.tsv，不凭印象补主表。
+EVENT_YEAR_LO, EVENT_YEAR_HI = 1921, 1949   # 门禁/第一卷史区间（缺年统计口径）
+EVENT_GATE_HI = 1949
+# 规格口径（D19 备案 :721「百年双线时间轴 1921-2021」）：第一卷史 1921—1949 为门禁区；
+# 1950—2021 补录区只收党内正式文献/权威正本可锚条目，三锚（时间/出处/原文片段）齐才入主表，
+# 缺锚条目登记进 _unresolved/cpc.tsv，不凭印象补主表。
 EVENT_SPEC_LO, EVENT_SPEC_HI = 1921, 2021
 
 # 中国境内粗略包围盒（任务书给定；只做粗筛，不替代精确地理校验）。
@@ -74,7 +77,7 @@ LAT_MIN, LAT_MAX = 18.0, 54.0
 LM_MAX_HOP_KM = 800.0
 
 YEAR_RANGES = {
-    "events": (1921, 1949),
+    "events": (EVENT_SPEC_LO, EVENT_SPEC_HI),
     "base_areas": (1927, 1949),
     "long_march": (1934, 1937),
 }
@@ -174,7 +177,24 @@ def _guess_kind(title: str) -> str:
     if any(k in t for k in ("根据地", "边区", "苏区", "根据地创建", "纵队成立", "军区成立",
                             "割据", "游击战争", "游击区")):
         return "根据地创建"
+    # 外交条约（1950 后补录区）：既有革命史标题零命中这些词，前置不产生回归。
+    if any(k in t for k in ("条约", "协议", "公报", "建交", "论坛", "峰会", "公约",
+                            "联合声明", "会晤", "组织成立", "正常化", "交接仪式",
+                            "联合国", "世贸组织", "代表权", "共识", "会谈", "倡议", "安排")):
+        return "外交条约"
     if any(k in t for k in ("成立", "创办", "发表", "颁布", "推行", "改革", "政策", "制度", "整编", "改编", "选举")):
+        return "政策制度"
+    # 建设工程（1950 后补录区）：置于政策制度之后，避免抢判既有“铁路工会/铁路工人罢工”条目。
+    if any(k in t for k in ("铁路", "公路", "大桥", "卫星", "电站", "工厂", "机场", "货轮",
+                            "计算机", "对撞机", "望远镜", "核电站", "水电站", "工程", "通车",
+                            "投产", "首飞", "交付", "竣工", "发射", "管道", "高速", "港口",
+                            "桥梁", "空间站", "探测器", "机组", "钢厂", "制造厂", "汽车",
+                            "考察站", "船队", "大坝", "油田", "通信", "频道", "原子弹", "氢弹",
+                            "导弹", "核试验", "水稻", "胰岛素", "航天", "科考站", "动车组",
+                            "火箭", "爆炸成功", "试验成功", "升空", "飞行")):
+        return "建设工程"
+    if any(k in t for k in ("法", "条例", "纲要", "决议", "规定", "议程", "计划", "战略",
+                            "章程", "公开信", "安排", "制度")):
         return "政策制度"
     return "其他"
 
@@ -1298,9 +1318,13 @@ def _check_events(doc, errs, area_ids):
         year_count[e["year"]] = year_count.get(e["year"], 0) + 1
     if len(events) < MIN_EVENTS:
         errs.append(f"events 总条数 {len(events)} 低于下限 {MIN_EVENTS}")
-    for y in range(EVENT_YEAR_LO, EVENT_YEAR_HI + 1):
+    # 第一卷史门禁区 1921—1949 逐年 ≥3；补录区 1950—2021 逐年 ≥1（至少一条可锚事件）。
+    for y in range(EVENT_YEAR_LO, EVENT_GATE_HI + 1):
         if year_count.get(y, 0) < MIN_EVENTS_PER_YEAR:
             errs.append(f"events {y} 年仅 {year_count.get(y, 0)} 条，低于逐年下限 {MIN_EVENTS_PER_YEAR}")
+    for y in range(EVENT_GATE_HI + 1, EVENT_SPEC_HI + 1):
+        if year_count.get(y, 0) < MIN_EVENTS_PER_YEAR_NEW:
+            errs.append(f"events {y} 年仅 {year_count.get(y, 0)} 条，低于补录区逐年下限 {MIN_EVENTS_PER_YEAR_NEW}")
     stats = {"yearCount": year_count, "anchors": anchor_ok}
     return events, stats
 

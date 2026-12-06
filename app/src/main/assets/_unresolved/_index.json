@@ -7,9 +7,9 @@
   "domains": {
     "allusion": {
       "form": "flat",
-      "rows": 15558,
-      "bytes": 8435919,
-      "sha256": "735b7d36dd7fefe8997a8c4cae6e8ce2cc1a269bcc5ce626ea8829bf16b972a9",
+      "rows": 15819,
+      "bytes": 8544520,
+      "sha256": "6f2728bca7e686ba2bd28f20d70c147d4b905e25bc878b8221f5bbf373910488",
       "shards": null
     },
     "astro": {
@@ -21,9 +21,9 @@
     },
     "books": {
       "form": "flat",
-      "rows": 25,
-      "bytes": 16587,
-      "sha256": "b10fcd71efe8c75eebae0f51fe69af03afe4dc9f19af3430b50ddd8bc3bcffc4",
+      "rows": 33,
+      "bytes": 21447,
+      "sha256": "6b1ba47497729d769d2436b55b139d2623a108886aca9c71bdb49c7cda7c3226",
       "shards": null
     },
     "campaign": {
@@ -42,9 +42,9 @@
     },
     "cpc": {
       "form": "flat",
-      "rows": 72,
-      "bytes": 52648,
-      "sha256": "b79561d1b7d6f03add319042409c3b8750aa9561a3924f9ae868b20a59175174",
+      "rows": 0,
+      "bytes": 392,
+      "sha256": "2e1ad43b7e7d68cd64033ebee5a142360377397b9a9e10d8e3f0aed01086092d",
       "shards": null
     },
     "dianzhang": {
@@ -56,16 +56,16 @@
     },
     "dict": {
       "form": "flat",
-      "rows": 5750,
-      "bytes": 3960791,
-      "sha256": "81dae5ba1fbca31d34741c9ddd2e4ef31056b3c92f9b935e837a89c64f424ab3",
+      "rows": 5728,
+      "bytes": 4936577,
+      "sha256": "ec5b1ca9c378a719c3072a12636eab8e78da47aa25999af49b8d52369146e167",
       "shards": null
     },
     "entity": {
       "form": "flat",
-      "rows": 6255,
-      "bytes": 2366141,
-      "sha256": "8a43dcda554ea7a108886ace9ede4da24ff5b6e72400768d7e2588d0bf4a9710",
+      "rows": 6261,
+      "bytes": 2370614,
+      "sha256": "60f4f79c347779f998093c25a3d3814a9f01a9afcaa85ab00f3754d717842468",
       "shards": null
     },
     "leishu": {
@@ -117,38 +117,38 @@
         {
           "part": "part-000.tsv",
           "rows": 42545,
-          "bytes": 15615013,
-          "sha256": "d9d47a7627a99caf162cf8b9714532f7d29f9954a7d48151953c816bed56e3c5"
+          "bytes": 18207994,
+          "sha256": "33a155cf09237c6dd77c81887a039b42b2e5b0a622f6100b024ee902f2c3b550"
         },
         {
           "part": "part-001.tsv",
           "rows": 42557,
-          "bytes": 15628871,
-          "sha256": "f345fcf24fb6969ee8923b2fabc684c47c7da8a08d4fbe211f7ecd8fb0bf8531"
+          "bytes": 18248967,
+          "sha256": "7ccad367f8898073533726f114a2267c0d6ffa19f3b1469715d809d2c4b79c9f"
         },
         {
           "part": "part-002.tsv",
           "rows": 42962,
-          "bytes": 15770150,
-          "sha256": "2ca5cbc4a9f2eb77e0581b92ec8be44a8b5ad4fc1743f6373b4b065f49214edc"
+          "bytes": 18375511,
+          "sha256": "c1b255341801dd0f365759db79cc37f27ddcc72aeb6d1725bae78fc9b4a6856a"
         },
         {
           "part": "part-003.tsv",
           "rows": 43924,
-          "bytes": 16113853,
-          "sha256": "812a4650c4d5c48a707b4a2a60a81801b05ebc1d509c64bb748931495ed26f45"
+          "bytes": 18767067,
+          "sha256": "96b2ad97033bf3cc24e83e8bc1f95b4a4f8330afaa38be518dc00d23947af83e"
         },
         {
           "part": "part-004.tsv",
           "rows": 43050,
-          "bytes": 15800537,
-          "sha256": "baa19d98f01a4adb48f21a8cd37f11e5c9dad6b58f091da3a473cc8327af1d14"
+          "bytes": 18426311,
+          "sha256": "64e3ef11940c68f780acb1a2441926627d815345298e1a81ffa01310cf892938"
         },
         {
           "part": "part-005.tsv",
           "rows": 43218,
-          "bytes": 15858599,
-          "sha256": "e7722bdb78242086929137340061ffaf5e6a206db606989c13b70bb79731f38d"
+          "bytes": 18489028,
+          "sha256": "2428f35b70e2e1f9b70beac0be8f4a99f57e561c1c11e0f3625c999c149e50d6"
         }
       ]
     },
@@ -162,32 +162,38 @@
   },
   "totals": {
     "domains": 17,
-    "rows": 404765,
-    "auxRows": 489386
+    "rows": 391988,
+    "auxRows": 881374
   },
   "retired": {
     "form": "sharded",
     "dir": "_retired",
-    "shardCount": 3,
-    "totalRows": 343949,
+    "shardCount": 4,
+    "totalRows": 397338,
     "shards": [
       {
         "part": "part-000.tsv",
-        "rows": 106923,
-        "bytes": 33470909,
-        "sha256": "a1e545daa44fd1accd818a3de2c34dad67e8771d8572ea7a5ea6bc9da41543f0"
+        "rows": 124709,
+        "bytes": 34844156,
+        "sha256": "32dc5735bacd376f4aed6be7026061d3c6f309a894ab5b137f594444c49eaab7"
       },
       {
         "part": "part-001.tsv",
-        "rows": 62404,
-        "bytes": 32192430,
-        "sha256": "d314e0b8385871cc903da76b474982450d7884ff2ef18c34aba3c8fd244abcba"
+        "rows": 80108,
+        "bytes": 33602745,
+        "sha256": "1af26a27fd8840c2c2ae03ee4f70defd7b7c2b1d04d1aebfa862ab145ba6c109"
       },
       {
         "part": "part-002.tsv",
-        "rows": 174622,
-        "bytes": 31560065,
-        "sha256": "997c5a6dbb3766c39e03a6b457548509fc8674c759fc619c5b9c85ba7c026a77"
+        "rows": 192449,
+        "bytes": 32977658,
+        "sha256": "7524a3a7d2314f60b9592e3a145b3bd463d65e7f2105510f9be97b55289156e9"
+      },
+      {
+        "part": "part-003.tsv",
+        "rows": 72,
+        "bytes": 20289,
+        "sha256": "dbdc83958853c9807ca95badd4404c7fe7c6190a1a31416efaaad00995b9bf96"
       }
     ],
     "enriched": 110912
@@ -216,6 +222,14 @@
       "sha256": "358b248388e1cc7a2d40987449a33bd1a51bce794d911b434e639708e937287f",
       "role": "people-alias",
       "note": "人物别名/字归属待考留痕；别名归并流水线产物，不进域对账。"
+    },
+    {
+      "path": "_summary.tsv",
+      "rows": 391988,
+      "bytes": 160857048,
+      "sha256": "d66ace76bc6e478005ca537b53200e2576315a24372c775661f6a1fa23e5f5dd",
+      "role": "summary",
+      "note": "collect-unresolved --apply 生成的统一视图；域台账行投影，物理行单独登记避免漏统。"
     },
     {
       "path": "_converge_report.tsv",

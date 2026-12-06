@@ -203,16 +203,7 @@ object ProvenanceChecker {
         }
 
         // 稳定排序：候选顺序不影响结论，Ambiguous 并列清单按固定键输出，保证两次校验确定性相等。
-        // stableKey 为多段 List<String>，逐段字典序比较（书名 → 卷次 → 篇名 → 版本 → 锚点）。
-        val ordered = retained.sortedWith { a, b ->
-            val keyA = stableKey(a)
-            val keyB = stableKey(b)
-            for (index in keyA.indices) {
-                val cmp = keyA[index].compareTo(keyB[index])
-                if (cmp != 0) return@sortedWith cmp
-            }
-            0
-        }
+        val ordered = retained.sortedWith(compareBy { stableKey(it).joinToString("\u0001") })
 
         val exacts = mutableListOf<ProvenanceSource>()
         val fragments = mutableListOf<ProvenanceSource>()

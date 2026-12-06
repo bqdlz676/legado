@@ -191,7 +191,9 @@
  "sources": [
   {
    "book": "左传",
-   "chapter": "宣公十二年"
+   "chapter": "宣公十二年",
+   "line": 1691,
+   "quote": "战于邲"
   },
   {
    "book": "史记",

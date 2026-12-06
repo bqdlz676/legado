@@ -1,13 +1,13 @@
 package io.legado.app.core.index
 
+import io.legado.app.core.index.TocFlattener.TocFlatResult.DepthOverflow
 import io.legado.app.core.index.TocFlattener.TocFlatResult.DuplicateNode
 import io.legado.app.core.index.TocFlattener.TocFlatResult.EmptyCatalog
 import io.legado.app.core.index.TocFlattener.TocFlatResult.Flattened
 import io.legado.app.core.index.TocFlattener.TocFlatResult.LevelGap
 import io.legado.app.core.index.TocFlattener.TocFlatResult.MissingId
-import io.legado.app.core.index.TocFlattener.TocFlatResult.DepthOverflow
-import io.legado.app.core.index.TocFlattener.TocNode
 import io.legado.app.core.index.TocFlattener.TocFlatResult
+import io.legado.app.core.index.TocFlattener.TocNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

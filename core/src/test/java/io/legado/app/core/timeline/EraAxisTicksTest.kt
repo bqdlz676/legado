@@ -2,11 +2,11 @@ package io.legado.app.core.timeline
 
 import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult
 import io.legado.app.core.timeline.EraAxisTicks.DynastySegment
-import io.legado.app.core.timeline.EraAxisTicks.SegmentBinding
 import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult.InvalidInterval
 import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult.InvalidParameter
 import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult.MissingYears
 import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult.SegmentConflict
+import io.legado.app.core.timeline.EraAxisTicks.SegmentBinding
 import io.legado.app.core.timeline.EraAxisTicks.AxisTicksResult.Success
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

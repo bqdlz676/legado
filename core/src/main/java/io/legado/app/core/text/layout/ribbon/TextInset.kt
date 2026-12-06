@@ -29,7 +29,7 @@ data class TextInset(
  * 文字内框核算：内缩取斜切角与燕尾进深中较大者——切角与燕尾任一边吃掉的端部空间，
  * 文字都不得越出，故内宽须按两者最大值让位，而不是两者之和叠加。
  */
-object TextInsetFactory {
+object TextInsetOps {
 
     /**
      * 算内缩。

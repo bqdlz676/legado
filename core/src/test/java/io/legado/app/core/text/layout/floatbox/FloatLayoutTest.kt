@@ -159,7 +159,7 @@ class FloatLayoutTest {
             rect = null, consumedRows = 0, segmentIndex = null,
         )
 
-        val stats = FloatStatsFactory.summarize(listOf(ok, clamped, late, none))
+        val stats = FloatStatsOps.summarize(listOf(ok, clamped, late, none))
 
         assertEquals(4, stats.boxCount)
         assertEquals(3, stats.placedCount)
@@ -171,7 +171,7 @@ class FloatLayoutTest {
     @Test
     fun `分页预留声明图前图后绑定行`() {
         val deferred = FloatLayout.place(box(FloatAlign.LEFT, 80f, 20f), lines(), metrics)
-        val reserve = FloatReserveFactory.declare(deferred, lines(), keepTop = 1, keepBottom = 1)
+        val reserve = FloatReserveOps.declare(deferred, lines(), keepTop = 1, keepBottom = 1)
 
         assertTrue(reserve.keepWithNext)
         // 图落在页首锚点行：图前无相邻行可绑（越界跳过不补造），图后首行 ordinal=1。

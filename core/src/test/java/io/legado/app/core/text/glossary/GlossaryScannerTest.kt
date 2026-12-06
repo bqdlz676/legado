@@ -30,7 +30,7 @@ class GlossaryScannerTest {
 
     /** ③最长优先：「长安城」压住短词「长安」；等长同形时典故优先级高于地名。 */
     @Test
-    fun `longest term wins before kind equal span allusion outranks place`() {
+    fun `longest term wins before kind, equal span allusion outranks place`() {
         val scanner = GlossaryScanner(bundle())
 
         val cityHits = scanner.highlight("长安城")

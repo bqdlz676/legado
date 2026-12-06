@@ -206,7 +206,7 @@ class GoldbarTest {
             Overscroll.rubber(-300.0, 48.0),
         )
 
-        val stats = BarStatsFactory.summarize(geometries, positions, snaps, overshoots)
+        val stats = BarStatsOps.summarize(geometries, positions, snaps, overshoots)
         assertEquals(1, stats.invalidCount)
         assertEquals(1, stats.hiddenCount)
         assertEquals(1, stats.clampedCount)

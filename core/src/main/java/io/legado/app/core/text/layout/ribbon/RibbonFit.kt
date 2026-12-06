@@ -19,7 +19,23 @@ data class RibbonFit(
     val availableWidthPx: Float,
     val shrunk: Boolean,
     val truncated: Boolean,
-) {
+)
+
+/**
+ * 绶带文字适配核算：先按比例缩号，触下限仍不够再截尾；只算字宽与字数，不测量真实笔迹。
+ *
+ * 〔字宽口径〕表内按等身全宽估算，单字宽 = 字号；西文 / 标点真实比例宽由上层测量器回灌，
+ * 本层不混半宽。
+ * 〔收口顺序〕字号非法钳默认 18；超可用宽按「可用宽 / 需求宽」比例缩号标 shrunk；
+ * 缩到下限仍放不下，按下限字号算容量、截尾标 truncated，可容纳字数记 [RibbonFit.capacityChars]。
+ */
+object RibbonFitOps {
+
+    /** 起始字号缺省档（px）：入参非法时回落到此档。 */
+    const val DEFAULT_CHAR_SIZE_PX: Float = 18f
+
+    /** 字号下限（px）：缩到此值仍放不下即截断，不再往下压；可由调用方注入覆盖。 */
+    const val DEFAULT_MIN_SIZE_PX: Float = 10f
 
     /**
      * 绶带文字适配核算：先按比例缩号，触下限仍不够再截尾；只算字宽与字数，不测量真实笔迹。

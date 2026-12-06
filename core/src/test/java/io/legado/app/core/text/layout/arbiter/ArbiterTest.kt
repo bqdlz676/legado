@@ -184,7 +184,7 @@ class ArbiterTest {
             emptyList(),
         )
 
-        val stats = ArbiterStatsFactory.summarize(listOf(converged, forced, oscillating))
+        val stats = ArbiterStatsOps.summarize(listOf(converged, forced, oscillating))
 
         assertEquals(3, stats.arbitrationCount)
         assertEquals(3, stats.concessionCount)
@@ -192,7 +192,7 @@ class ArbiterTest {
         assertEquals(1, stats.oscillatingCount)
         assertEquals(5f / 3f, stats.averageSteps, 0.001f)
 
-        val empty = ArbiterStatsFactory.summarize(emptyList())
+        val empty = ArbiterStatsOps.summarize(emptyList())
         assertEquals(0, empty.arbitrationCount)
         assertEquals(0f, empty.averageSteps, 0.001f)
     }

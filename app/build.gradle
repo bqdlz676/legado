@@ -40,6 +40,11 @@ def armOnly = project.findProperty("armOnly")?.toBoolean() ?: false
 android {
     compileSdk = compile_sdk_version
     namespace = 'io.legado.app'
+    // 未解台账整目录是开发期产物（164 MiB：域 tsv + 81.6 MB 总视图），
+    // 运行时无人读取，打进 APK 只会平白撑爆包体；数据域正式表仍在包内。
+    androidResources {
+        ignoreAssetsPattern = "_unresolved"
+    }
     kotlin {
         jvmToolchain {
             languageVersion.set(JavaLanguageVersion.of(21))

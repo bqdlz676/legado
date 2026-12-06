@@ -14,11 +14,11 @@ class RibbonFitTest {
     @Test
     fun `overflow shrinks to floor then truncates with capacity`() {
         val spec = RibbonSpec.of(28f, 2f, 2f, 60f)
-        val fit = RibbonFit.fit("第一章".repeat(10), spec, charSizePx = 18f)
+        val fit = RibbonFitOps.fit("第一章".repeat(10), spec, charSizePx = 18f)
 
         assertTrue(fit.shrunk)
         assertTrue(fit.truncated)
-        assertEquals(RibbonFit.DEFAULT_MIN_SIZE_PX, fit.finalCharSizePx, 1e-6f)
+        assertEquals(RibbonFitOps.DEFAULT_MIN_SIZE_PX, fit.finalCharSizePx, 1e-6f)
         assertEquals(56f, fit.availableWidthPx, 1e-6f)
         assertEquals(5, fit.capacityChars)
         assertEquals(5, fit.charCount)
@@ -28,7 +28,7 @@ class RibbonFitTest {
     @Test
     fun `fitting text keeps size and all chars`() {
         val spec = RibbonSpec.of(28f, 2f, 2f, 200f)
-        val fit = RibbonFit.fit("第一章", spec, charSizePx = 18f)
+        val fit = RibbonFitOps.fit("第一章", spec, charSizePx = 18f)
         assertFalse(fit.shrunk)
         assertFalse(fit.truncated)
         assertEquals(18f, fit.finalCharSizePx, 1e-6f)
@@ -40,7 +40,7 @@ class RibbonFitTest {
     @Test
     fun `empty text yields zero capacity`() {
         val spec = RibbonSpec.of(28f, 2f, 2f, 200f)
-        val fit = RibbonFit.fit("", spec)
+        val fit = RibbonFitOps.fit("", spec)
         assertFalse(fit.shrunk)
         assertFalse(fit.truncated)
         assertEquals(0, fit.charCount)

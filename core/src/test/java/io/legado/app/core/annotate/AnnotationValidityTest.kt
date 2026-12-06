@@ -1,15 +1,15 @@
 package io.legado.app.core.annotate
 
-import io.legado.app.core.annotate.AnnotationValidity.ValidityVerdict.Ambiguous
 import io.legado.app.core.annotate.AnnotationValidity.AnchorRef
 import io.legado.app.core.annotate.AnnotationValidity.AnchorSpot
 import io.legado.app.core.annotate.AnnotationValidity.DEFAULT_EDIT_DISTANCE_THRESHOLD
 import io.legado.app.core.annotate.AnnotationValidity.DEFAULT_MAX_CANDIDATES
+import io.legado.app.core.annotate.AnnotationValidity.RevisedChapter
+import io.legado.app.core.annotate.AnnotationValidity.ValidityVerdict.Ambiguous
 import io.legado.app.core.annotate.AnnotationValidity.ValidityVerdict.Moved
 import io.legado.app.core.annotate.AnnotationValidity.ValidityVerdict.Orphaned
 import io.legado.app.core.annotate.AnnotationValidity.ValidityVerdict.Reanchored
 import io.legado.app.core.annotate.AnnotationValidity.ValidityVerdict.Rejected
-import io.legado.app.core.annotate.AnnotationValidity.RevisedChapter
 import io.legado.app.core.annotate.AnnotationValidity.ValidityVerdict.Valid
 import io.legado.app.core.annotate.AnnotationValidity.ValidityVerdict
 import org.junit.Assert.assertEquals

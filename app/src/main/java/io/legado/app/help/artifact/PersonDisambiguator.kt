@@ -242,9 +242,7 @@ object PersonDisambiguator {
         if (appellations.size > MAX_OUTPUT_CANDIDATES) {
             val truncated = appellations.take(MAX_OUTPUT_CANDIDATES)
             return PersonDisambiguationResult.InsufficientEvidence(
-                candidates = truncated.map {
-                    PersonDisambiguationCandidate(listOf(normalize(it.label)), emptyList())
-                },
+                candidates = truncated.map { PersonDisambiguationCandidate(listOf(normalize(it.label)), emptyList()) },
                 missing = listOf(
                     "候选称谓 ${appellations.size} 个，超出并列上限 $MAX_OUTPUT_CANDIDATES；" +
                         "清单截断，需分批补充时代 / 阵营 / 亲属链证据后再消歧",
@@ -286,8 +284,7 @@ object PersonDisambiguator {
             clusters.drop(ci + 1).forEach { right ->
                 left.forEach { i ->
                     right.forEach { j ->
-                        val evidence = exclusionByPair[min(i, j) to max(i, j)]
-                        // min / max 取自 kotlin.math（见文件头导入）；键为 Pair<Int, Int>，与 pairs 表键型一致。
+                        val evidence = exclusionByPair[minOf(i, j) to maxOf(i, j)]
                         if (evidence == null || !evidence.excluded) {
                             unexplained += appellations[i] to appellations[j]
                         } else {
@@ -362,12 +359,11 @@ object PersonDisambiguator {
         return PairEvidence(excluded = false, reasons = emptyList(), score = score)
     }
 
-    /** 共现判定：任一对出现位置同章且落在同一段（段距在窗口内）即命中；章间不共现。 */
+    /** 共现判定：两称谓落在同一章同一段（同一叙事位置）即命中；章间或同章不同段不视为同场并存。 */
     internal fun coOccur(a: PersonAppellation, b: PersonAppellation, coWindow: Int): Boolean =
         a.occurrences.any { oa ->
             b.occurrences.any { ob ->
-                oa.chapter == ob.chapter &&
-                    kotlin.math.abs(oa.paragraph - ob.paragraph) < coWindow.coerceAtLeast(1)
+                oa.chapter == ob.chapter && oa.paragraph == ob.paragraph
             }
         }
 

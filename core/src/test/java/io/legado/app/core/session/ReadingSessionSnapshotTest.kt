@@ -1,21 +1,21 @@
 package io.legado.app.core.session
 
-import io.legado.app.core.session.ReadingSessionSnapshot.RestoreOutcome.ChapterNotFound
-import io.legado.app.core.session.ReadingSessionSnapshot.DecodeOutcome.DecodeError
 import io.legado.app.core.session.ReadingSessionSnapshot.DecodeOutcome
+import io.legado.app.core.session.ReadingSessionSnapshot.DecodeOutcome.DecodeError
 import io.legado.app.core.session.ReadingSessionSnapshot.DecodeOutcome.Decoded
 import io.legado.app.core.session.ReadingSessionSnapshot.DecodeOutcome.EmptySnapshot
 import io.legado.app.core.session.ReadingSessionSnapshot.DecodeOutcome.EscapingInvalid
 import io.legado.app.core.session.ReadingSessionSnapshot.DecodeOutcome.FieldCountMismatch
-import io.legado.app.core.session.ReadingSessionSnapshot.LayoutParams
-import io.legado.app.core.session.ReadingSessionSnapshot.SnapshotOrigin.MigratedFromV1
 import io.legado.app.core.session.ReadingSessionSnapshot.DecodeOutcome.MissingBookId
+import io.legado.app.core.session.ReadingSessionSnapshot.DecodeOutcome.VersionTooNew
+import io.legado.app.core.session.ReadingSessionSnapshot.LayoutParams
 import io.legado.app.core.session.ReadingSessionSnapshot.PageDirection
 import io.legado.app.core.session.ReadingSessionSnapshot.PageOrientation
-import io.legado.app.core.session.ReadingSessionSnapshot.RestoreOutcome.Restored
 import io.legado.app.core.session.ReadingSessionSnapshot.RestoreOutcome
+import io.legado.app.core.session.ReadingSessionSnapshot.RestoreOutcome.ChapterNotFound
+import io.legado.app.core.session.ReadingSessionSnapshot.RestoreOutcome.Restored
 import io.legado.app.core.session.ReadingSessionSnapshot.SessionState
-import io.legado.app.core.session.ReadingSessionSnapshot.DecodeOutcome.VersionTooNew
+import io.legado.app.core.session.ReadingSessionSnapshot.SnapshotOrigin.MigratedFromV1
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

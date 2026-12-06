@@ -69,12 +69,10 @@ class InsetTest {
     fun `exhausted space shrinks axles to keep one line`() {
         val line = 20f
         val pageH = 120f
-        val head = 70f
-        val tail = 70f
+        val head = 80f
+        val tail = 80f
         val gap = 5f
         val pageW = 300f
-        // 规格钳制按大页高（300）判 tooTall，避免上下轴头在规格层被前置压到四分之一；
-        // 挤瘦路径由 inset 按实际小页高 120 触发。
         val spec = AxleSpec.of(
             headPx = head, tailPx = tail, rollPx = 0f,
             headGapPx = gap, rollGapPx = 0f, side = AxleSide.NONE, pageHeightPx = 300f,

@@ -164,6 +164,8 @@ def build_doc(c: dict) -> dict:
         "confidence": c["confidence"],
         "sources": c["sources"],
         "_notes": c["_notes"],
+        # 地域字段随定义表落盘；契约 §四 地域只作 dir，不再分子目录。
+        "dir": c.get("dir", "cn"),
     }
     return doc
 
@@ -183,12 +185,23 @@ def _r3_unresolved_rows() -> list[dict]:
         doc = json.load(fh)
     rows: list[dict] = []
     for u in doc.get("campaigns", []):
+        anchor = u.get("anchor") or {}
+        if anchor:
+            # 20261205 二轮重攻：本地语料已命中文末行锚，仅剩坐标基准点复核与主表入表。
+            tried = (f"{anchor['book']}|-|已命中《{anchor['chapter']}》"
+                     f"第 {anchor['line']} 行，引文「{anchor['quote']}」逐字命中")
+            nxt = ("chgis-dataset|-|遗址点 pending;modern-shard|-|县治概位 pending;"
+                   "wikisource-zh|https://zh.wikisource.org/|pending")
+            note = f"{u['subject']} 源锚已恢复；坐标待校、待主表入表"
+        else:
+            tried = f"{u['book']}|-|探针 {u['probes']} 未命中原文行"
+            nxt = "other-book|-|换别本/校字复核;crosscheck|-|pending"
+            note = f"{u['subject']} 回源待补别本或校字"
         rows.append({
             "id": u["id"], "subject": u["subject"], "missing": u["missing"],
-            "tried": f"{u['book']}|-|探针 {u['probes']} 未命中原文行",
-            "next": "other-book|-|换别本/校字复核;crosscheck|-|pending",
+            "tried": tried, "next": nxt,
             "policy": "weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源",
-            "note": f"{u['subject']} 回源待补别本或校字",
+            "note": note,
         })
     return rows
 

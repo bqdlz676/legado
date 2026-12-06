@@ -3,7 +3,6 @@ package io.legado.app.core.layers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -39,24 +38,24 @@ class PlanetLayerStackArbiterTest {
 
     private fun adjudicate(arg: ArbiterInput) = PlanetLayerStackArbiter.adjudicate(arg)
 
-    private fun asInsufficient(v: StackVerdict): String {
-        assertTrue("应 InsufficientData，实得 $v", v is StackVerdict.InsufficientData)
-        return (v as StackVerdict.InsufficientData).reason
+    private fun asInsufficient(v: StackVerdict): String = when (v) {
+        is StackVerdict.InsufficientData -> v.reason
+        else -> throw AssertionError("应 InsufficientData，实得 $v")
     }
 
-    private fun asUnacceptable(v: StackVerdict): String {
-        assertTrue("应 Unacceptable，实得 $v", v is StackVerdict.Unacceptable)
-        return (v as StackVerdict.Unacceptable).reason
+    private fun asUnacceptable(v: StackVerdict): String = when (v) {
+        is StackVerdict.Unacceptable -> v.reason
+        else -> throw AssertionError("应 Unacceptable，实得 $v")
     }
 
-    private fun asInfeasible(v: StackVerdict): String {
-        assertTrue("应 Infeasible，实得 $v", v is StackVerdict.Infeasible)
-        return (v as StackVerdict.Infeasible).reason
+    private fun asInfeasible(v: StackVerdict): String = when (v) {
+        is StackVerdict.Infeasible -> v.reason
+        else -> throw AssertionError("应 Infeasible，实得 $v")
     }
 
-    private fun asDegraded(v: StackVerdict): List<DegradationStep> {
-        assertTrue("应 Degraded，实得 $v", v is StackVerdict.Degraded)
-        return (v as StackVerdict.Degraded).steps
+    private fun asDegraded(v: StackVerdict): List<DegradationStep> = when (v) {
+        is StackVerdict.Degraded -> v.steps
+        else -> throw AssertionError("应 Degraded，实得 $v")
     }
 
     /** 全关：结论正常、合计 0、十二层全部剔除。 */

@@ -51,7 +51,7 @@ class ArtifactEntryAssemblerTest {
     private fun blockOf(blocks: List<DetailBlock>, kind: ArtifactBlockKind) =
         blocks.first { it.kind == kind }
 
-    /** 取块序列：概览 / 出处 / 出现 / 关系这类单块回读用例，结论态为 Assembled 或 Partial 均可。 */
+    /** 从任一装配结论态回读块序列；InsufficientData 态无块序列，返回空清单供兜底断言。 */
     private fun blocksOf(r: ArtifactEntryAssembly): List<DetailBlock> = when (r) {
         is ArtifactEntryAssembly.Assembled -> r.blocks
         is ArtifactEntryAssembly.PartialAssembled -> r.blocks
@@ -67,7 +67,7 @@ class ArtifactEntryAssemblerTest {
             annotations = listOf("桃花喻薄命"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
         assertInstanceOf(ArtifactEntryAssembly.Assembled::class.java, result)
         val out = assembled(result)
@@ -78,9 +78,14 @@ class ArtifactEntryAssemblerTest {
 
     @Test
     fun `概览块装配正名别名类目`() {
-        val snap = snapshot(aliases = listOf("桃华", "玄都花"), taxonomy = ArtifactTaxonomy.PLANT)
+        val snap = snapshot(
+            aliases = listOf("桃华", "玄都花"),
+            taxonomy = ArtifactTaxonomy.PLANT,
+            related = listOf(ref("e2", "大观园")),
+            annotations = listOf("注一条"),
+        )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
         val overview = blockOf(blocksOf(result), ArtifactBlockKind.OVERVIEW)
         assertEquals(3, overview.itemCount)
@@ -92,9 +97,13 @@ class ArtifactEntryAssemblerTest {
 
     @Test
     fun `出处首见章装配进出处块`() {
-        val snap = snapshot(chapter = "第三十七回 · 秋爽斋偶结海棠社")
+        val snap = snapshot(
+            chapter = "第三十七回 · 秋爽斋偶结海棠社",
+            related = listOf(ref("e2", "大观园")),
+            annotations = listOf("注一条"),
+        )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
         val provenance = blockOf(blocksOf(result), ArtifactBlockKind.PROVENANCE)
         assertFalse(provenance.isEmpty)
@@ -104,9 +113,13 @@ class ArtifactEntryAssemblerTest {
 
     @Test
     fun `出现次数装配进出现块且计数回读`() {
-        val snap = snapshot(count = 12)
+        val snap = snapshot(
+            count = 12,
+            related = listOf(ref("e2", "大观园")),
+            annotations = listOf("注一条"),
+        )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
         val occurrence = blockOf(blocksOf(result), ArtifactBlockKind.OCCURRENCE)
         assertFalse(occurrence.isEmpty)
@@ -121,9 +134,10 @@ class ArtifactEntryAssemblerTest {
                 ref("e9", "潇湘馆", "所在处"),
                 ref("e2", "林黛玉", "吟咏者"),
             ),
+            annotations = listOf("注一条"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
         val relations = blockOf(blocksOf(result), ArtifactBlockKind.RELATIONS)
         assertEquals(2, relations.itemCount)
@@ -139,7 +153,7 @@ class ArtifactEntryAssemblerTest {
             annotations = listOf("注一条"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
         assertInstanceOf(ArtifactEntryAssembly.PartialAssembled::class.java, result)
         val out = partial(result)

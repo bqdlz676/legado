@@ -50,11 +50,16 @@ data class Graph(
     val source: String,
 )
 
-/** 同场人物快照：供半屏 Sheet「同场」清单使用。 */
+/**
+ * 同场人物快照：供半屏 Sheet「同场」清单使用。
+ *
+ * @param personId 人物主键；气泡跳转通道携带用，关系图抽取侧无主键上下文时留空串。
+ */
 data class CoPresent(
     val name: String,
     val hits: Int,
     val sample: String,
     /** 君臣 / 父子 / 盟友 / 敌国，取两人之间那几字的关系词 */
     val label: String = "",
+    val personId: String = "",
 )

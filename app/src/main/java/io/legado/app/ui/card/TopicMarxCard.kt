@@ -2,6 +2,7 @@ package io.legado.app.ui.card
 
 import android.os.Build
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -122,6 +123,7 @@ internal data class HeroLicenseSlot(
  * @param license 出处许可（FU-403）；可空，默认 null，无出处时渲染待核文案。
  * @param modifier 外部给定尺寸 / 对齐；「同尺寸」由调用方修饰符保证，两 kind 共用本组件天然一致。
  * @param state 交互五态，透传基座 [CardBase]。
+ * @param onClick 卡片点击回调；缺省空动作，接线层（发现页 → 马克思三 Tab）注入跳转。
  */
 @Composable
 fun TopicHeroCard(
@@ -137,6 +139,7 @@ fun TopicHeroCard(
     license: SourceLicense? = null,
     modifier: Modifier = Modifier,
     state: CardState = CardState.Default,
+    onClick: () -> Unit = {},
 ) {
     // 边框色按 kind 解析：Marx 暖金、Cpc 朱砂；时间线横线同取此色，保证两类卡片视觉语义一致。
     val borderColor = when (kind) {
@@ -154,6 +157,7 @@ fun TopicHeroCard(
     CardBase(
         state = state,
         modifier = modifier
+            .clickable(onClick = onClick)
             // 1px 边框：基座默认 0 stroke，本卡属规格原文指定边框变体，在外壳层补边线；shape 复用基座圆角 token。
             .border(1.dp, borderColor, RoundedCornerShape(CardTokens.cardRadius)),
     ) {

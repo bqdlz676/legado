@@ -27804,7 +27804,7 @@
 𠏃	yuē	人	15	𠏃𠋧，癡貌	unihan;康熙字典:子集中·人字部·頁119	high
 𠏇	jiǎn	人	15	小柬也	unihan;康熙字典:補遺 子集·人字部·頁119	high
 𠏈	yáo	人	15	使也；又喜也	unihan;康熙字典:補遺 子集·人字部·頁119	high
-𠏉		人	15	待考	unihan;待考	low
+𠏉		人	15	考聲云強也本也端直也亦作𠏉質也	unihan;慧琳一切經音義:61·苾芻尼律卷第十二·KR6s0013_061.txt	medium
 𠏋		人	15	待考	unihan;待考	low
 𠏓	xiān	口	15	待考	unihan;待考	low
 𠏕	xiào	人	15	待考	unihan;待考	low
@@ -27875,7 +27875,7 @@
 𠒅		儿	8	古文兕字	unihan;康熙字典v3f:子集下/頁125/第12;〔玉篇〕	high
 𠒆		儿	8	兒古作𠒆	unihan;康熙字典v3f:子集下/頁125/第13;〔集韻〕	medium
 𠒇		儿	8	仁人也。古文奇字人也（说文解字:5432）；子也（广雅:105）	unihan;说文解字:5432;广雅:105	high
-𠒎		儿	9	待考	unihan;待考	low
+𠒎		儿	9	似鴨而小謂之𠒎也	unihan;慧琳一切經音義:23·經卷第六十四　入法界品之五·KR6s0013_023.txt	medium
 𠒐		儿	10	milligram	unihan	low
 𠒑		儿	10	待考	unihan;待考	low
 𠒒		儿	10	待考	unihan;待考	low
@@ -30161,11 +30161,11 @@
 𡴺		山	5	待考	unihan;待考	low
 𡵀	máng	山	6	𥐞碭，山名	unihan;康熙字典v3f:寅集中/頁307/第25;〔集韻〕	medium
 𡵁		山	6	dangerous, precarious; high	unihan	low
-𡵆		山	6	待考	unihan;待考	low
+𡵆		山	6	陟陞也山三重也下欺已反古今正字云山無草木曰𡵆從山已聲也	unihan;慧琳一切經音義:85·辯正論卷第三(十代奉佛篇上)·KR6s0013_085.txt	medium
 𡵉	wù	山	6	待考	unihan;待考	low
 𡵌	chā	山	6	待考	unihan;待考	low
 𡵑	qīn	山	6	山名也	unihan;康熙字典:補遺 寅集·山字部·頁307	high
-𡵒	jié	山	6	待考	unihan;待考	low
+𡵒	jié	山	6	杜注左傳云紆曲也說文屈也從糸于聲下子結反張銑注六都賦云山曲曰𡵒說文從山	unihan;慧琳一切經音義:99·集卷第二十九·KR6s0013_099.txt	medium
 𡵓	hóng	山	7	同峵	unihan;康熙字典:寅集中·山字部·頁307	high
 𡵕	dān	山	7	山𡵕也	unihan;康熙字典:寅集中·山字部·頁307	high
 𡵖	ěn	山	7	山也；【正字通】㞲𡵖𠀤俗字	unihan;康熙字典:寅集中·山字部·頁308	high
@@ -32314,7 +32314,7 @@
 𣏀	yǒng	木	6	木也，子可食也	unihan;康熙字典:補遺 辰集·木字部·頁510	high
 𣏂		木	7	place name	unihan	low
 𣏋		木	8	leaf	unihan	low
-𣏌		木	7	待考	unihan;待考	low
+𣏌		木	7	臿也或作𣏌	unihan;集韻:卷五·KR1j0057_005.txt	medium
 𣏎	yā	木	7	待考	unihan;待考	low
 𣏑	jiǎo	木	7	木忽高也	unihan;康熙字典:補遺 辰集·木字部·頁513	high
 𣏔	kùn	木	8	又【說文】故廬也；門橜也	unihan;康熙字典:辰集中·木字部·頁513	high
@@ -32335,7 +32335,7 @@
 𣏹		木	8	待考	unihan;待考	low
 𣏺	kǒng	木	8	待考	unihan;待考	low
 𣏾		木	8	(non-standard Japanese variant of 材) material, stuff; timber; talent; (Cant.) a peg, row of pegs	unihan	low
-𣐀		木	8	待考	unihan;待考	low
+𣐀		木	8	拭也	unihan;慧琳一切經音義:14·大寶積經第九十一卷(發勝志樂會第二十五兩卷經菩提流志三藏譯)·KR6s0013_014.txt	medium
 𣐂	yè	木	8	薄貌也	unihan;康熙字典:補遺 辰集·木字部·頁517	high
 𣐃	chì	木	8	待考	unihan;待考	low
 𣐉		木	9	同杘	unihan;康熙字典:辰集中·木字部·頁518	high
@@ -32450,7 +32450,7 @@
 𣖄	qiāo	木	13	待考	unihan;待考	low
 𣖅	tí	木	13	待考	unihan;待考	low
 𣖆	yún	木	13	待考	unihan;待考	low
-𣖉	shān	木	13	待考	unihan;待考	low
+𣖉	shān	木	13	說文遠取也探摸也	unihan;慧琳一切經音義:28·第三卷·KR6s0013_028.txt	medium
 𣖊	liè	木	13	【篇海類編】同例	unihan;康熙字典:備考 辰集·木字部·頁542	high
 𣖌	zhǐ	木	13	待考	unihan;待考	low
 𣖐	pāi	木	13	待考	unihan;待考	low
@@ -32523,7 +32523,7 @@
 𣘼		木	15	待考	unihan;待考	low
 𣙀		木	15	待考	unihan;待考	low
 𣙎		木	15	待考	unihan;待考	low
-𣙗	niè	木	15	待考	unihan;待考	low
+𣙗	niè	木	15	木楔也	unihan;集韻:卷九·KR1j0057_009.txt	medium
 𣙘	còu	木	15	待考	unihan;待考	low
 𣙙		木	15	待考	unihan;待考	low
 𣙛	yí	木	15	與委蛇之蛇同	unihan;康熙字典:備考 辰集·木字部·頁551	high
@@ -32658,7 +32658,7 @@
 𣞷		木	19	待考	unihan;待考	low
 𣞼		木	19	待考	unihan;待考	low
 𣟀	pèng	木	19	待考	unihan;待考	low
-𣟁	tuǒ	木	19	待考	unihan;待考	low
+𣟁	tuǒ	木	19	狹長器也蒼頡篇盛鹽物也淮南子云窺面於槃即圓於杯即	unihan;慧琳一切經音義:52·第四十三卷·KR6s0013_052.txt	medium
 𣟂		木	19	待考	unihan;待考	low
 𣟄	tuò	木	20	watchman’s rattle	unihan	low
 𣟆	liáo	木	20	【正字通】俗橑字	unihan;康熙字典:辰集中·木字部·頁561	high
@@ -33481,7 +33481,7 @@
 𤀰	xuè	水	17	滈，或作𤀰；亦作瀥	unihan;康熙字典v3f:巳集上/頁657/第25;〔集韻〕	medium
 𤀲	biàn	水	17	水波也	unihan;康熙字典:巳集上·水字部·頁657	high
 𤀷	wèi	水	17	一曰藥草名	unihan;康熙字典:巳集上·水字部·頁657	high
-𤀹		水	17	待考	unihan;待考	low
+𤀹		水	17	韻英云深也說文作𤀹籀文作睿皆古字也下流字說文從水從㐬	unihan;慧琳一切經音義:12·大寶積經第十八卷·KR6s0013_012.txt	medium
 𤀺		水	17	待考	unihan;待考	low
 𤀻		水	17	待考	unihan;待考	low
 𤀼		水	17	待考	unihan;待考	low
@@ -33645,7 +33645,7 @@
 𤈪		火	11	【集韻】同炌	unihan;康熙字典:巳集中·火字部·頁672	high
 𤈶	yún	火	11	yellow color	unihan	low
 𤈷	xiān	火	11	flame; fire, bitter; acrid taste	unihan	low
-𤉋		火	11	待考	unihan;待考	low
+𤉋		火	11	左傳定王享之肴𤉋杜預曰𤉋昇也進也	unihan;慧琳一切經音義:64·KR6s0013_064.txt	medium
 𤉌	xián	火	11	待考	unihan;待考	low
 𤉍	lào	火	11	待考	unihan;待考	low
 𤉎	shào	火	11	待考	unihan;待考	low
@@ -34377,7 +34377,7 @@
 𤦻		玉	13	待考	unihan;待考	low
 𤧅		玉	13	待考	unihan;待考	low
 𤧐		玉	13	待考	unihan;待考	low
-𤧕	yì	玉	13	待考	unihan;待考	low
+𤧕	yì	玉	13	依字黃病也	unihan;慧琳一切經音義:39·下卷·KR6s0013_039.txt	medium
 𤧘	líng	玉	13	待考	unihan;待考	low
 𤧙	yú	玉	13	待考	unihan;待考	low
 𤧚	cōng	玉	13	turquoise	unihan	low
@@ -36716,11 +36716,11 @@
 𥿪	huāng	糸	12	絲曼延也（说文解字:legacy）	unihan;说文解字:legacy	low
 𥿫	mí	糸	12	【博雅】重也；貤或作𥿫，重次第物也	unihan;康熙字典:未集中·糸字部·頁922	high
 𥿬		糸	12	綬維也	unihan;康熙字典:未集中·糸字部·頁922	high
-𥿭	xì	糸	12	待考	unihan;待考	low
+𥿭	xì	糸	12	說文竝葛也細曰絺又作悕麤曰𥿭絺從糸希聲𥿭從糸𠫤聲亦作恡	unihan;慧琳一切經音義:95·第一卷·KR6s0013_095.txt	medium
 𥿮	zhì	糸	12	【集韻】同織；【註】臣鉉等曰：挈令，蓋律令之書也；樂浪挈令織	unihan;康熙字典:未集中·糸字部·頁923;說文解字注:卷13·糸	high
 𥿯	pài	糸	12	散絲也（说文解字:legacy）	unihan;说文解字:legacy	low
 𥿰	duǒ	糸	12	【玉篇】冕前垂也	unihan;康熙字典:未集中·糸字部·頁924	high
-𥿳		糸	12	待考	unihan;待考	low
+𥿳		糸	12	孔注尚書細小也說文微也從糸囟聲也糸	unihan;慧琳一切經音義:1·初分緣起品之一(釋經題本梵語)·KR6s0013_001.txt	medium
 𥿴	cì	糸	12	以漆塗器也	unihan;康熙字典:未集中·糸字部·頁924	high
 𥿵	móu	糸	12	不相和也	unihan;康熙字典:未集中·糸字部·頁924	high
 𥿷	chào	糸	12	○按《廣韻》縐亦音初敎切，惡絹也；《海篇》音義與《廣韻》同	unihan;康熙字典:未集中·糸字部·頁924	high
@@ -36981,7 +36981,7 @@
 𦊪	è	网	11	鳥網也；義同	unihan;康熙字典:未集中·网字部·頁947	high
 𦊫	gōng	网	11	【玉篇】罔滿也	unihan;康熙字典:未集中·网字部·頁947	high
 𦊬	gū	网	11	○按《篇海》音義與罛同	unihan;康熙字典:未集中·网字部·頁947	high
-𦊱	guà	网	11	待考	unihan;待考	low
+𦊱	guà	网	11	字略曰𦊱謂網礙也字又作𦊱	unihan;慧琳一切經音義:21·經卷第四　妙嚴品之四·KR6s0013_021.txt	medium
 𦊹	lüè	网	11	待考	unihan;待考	low
 𦊻	fán	网	11	待考	unihan;待考	low
 𦊼	lǜ	网	12	【玉篇】罔也	unihan;康熙字典:未集中·网字部·頁947	high
@@ -37225,7 +37225,7 @@
 𦓈	xiòng	老	18	待考	unihan;待考	low
 𦓋	wàng	老	24	待考	unihan;待考	low
 𦓍	chě	老	26	待考	unihan;待考	low
-𦓎	nài	而	8	待考	unihan;待考	low
+𦓎	nài	而	8	蒼頡篇耐忍也	unihan;慧琳一切經音義:45·下卷·KR6s0013_045.txt	medium
 𦓐	jué	而	5	邑也	unihan;康熙字典:未集中·而字部·頁961	high
 𦓒		而	10	【廣韻】如之切【集韻】人之切，𠀤音而；【玉篇】煑熟也	unihan;康熙字典:未集中·而字部·頁962	high
 𦓓	ér	而	11	瓦也；◎按類篇篇海在瓦部，今从正字通倂入	unihan;康熙字典:未集中·而字部·頁962	high
@@ -37408,7 +37408,7 @@
 𦙺	jià	肉	9	待考	unihan;待考	low
 𦙻	mài	肉	9	背側肉也	unihan;康熙字典:未集下·肉字部·頁980	high
 𦙼		肉	9	a putrid carcase	unihan	low
-𦙽		肉	9	待考	unihan;待考	low
+𦙽		肉	9	腹中脂也二字並從肉	unihan;慧琳一切經音義:15·大寶積經第一百九卷(賢護長者會第三十九)·KR6s0013_015.txt	medium
 𦚈	tuò	肉	9	【篇海類編】同𦘴	unihan;康熙字典:備考 未集·肉字部·頁980	high
 𦚊	qì	肉	9	待考	unihan;待考	low
 𦚏	zhuāng	肉	9	待考	unihan;待考	low
@@ -38817,7 +38817,7 @@
 𧎄	móu	虫	15	䖦蟱，蟲名，卽蜘蛛也；蟲名，蛷𧎛也	unihan;康熙字典:申集中·虫字部·頁1092	high
 𧎕	wáng	虫	15	待考	unihan;待考	low
 𧎖	juān	虫	15	待考	unihan;待考	low
-𧎗	kē	虫	15	待考	unihan;待考	low
+𧎗	kē	虫	15	一名活東亦名顆東郭璞云即蝦蟇子也顆	unihan;慧琳一切經音義:42·第三卷·KR6s0013_042.txt	medium
 𧎘	yán	虫	15	待考	unihan;待考	low
 𧎙	jiǎo	虫	15	待考	unihan;待考	low
 𧎚		虫	15	待考	unihan;待考	low
@@ -39384,7 +39384,7 @@
 𧢭	què	見	27	視貌	unihan;康熙字典:酉集上·見字部·頁1139	high
 𧢮		見	28	【龍龕】同䚕	unihan;康熙字典:備考 酉集·見字部·頁1139	high
 𧢰	hū	見	37	疾風也	unihan;康熙字典:補遺 酉集·見字部·頁1139	high
-𧢲		角	7	待考	unihan;待考	low
+𧢲		角	7	說文挺拔也從手廷聲也廷	unihan;慧琳一切經音義:53·第十卷·KR6s0013_053.txt	medium
 𧢵	duō	角	9	角短貌	unihan;康熙字典:酉集上·角字部·頁1140	high
 𧢶	chù	角	9	待考	unihan;待考	low
 𧢸		角	10	【集韻】同䚗；又通作扛	unihan;康熙字典:酉集上·角字部·頁1140	high
@@ -39953,7 +39953,7 @@
 𧶔	chéng	貝	14	待考	unihan;待考	low
 𧶕	wǒ	貝	14	待考	unihan;待考	low
 𧶖	xī	貝	14	待考	unihan;待考	low
-𧶘		貝	14	待考	unihan;待考	low
+𧶘		貝	14	爾雅云𧶘賜也孔注尚書云𧶘與也考聲云勞𧶘相慰問也說文勞從力從熒省𧶘從來	unihan;慧琳一切經音義:53·下卷·KR6s0013_053.txt	medium
 𧶙	bèi	貝	14	與背同	unihan;康熙字典:補遺 酉集·貝字部·頁1209	high
 𧶜	shāng	貝	15	行賈也（说文解字:legacy）	unihan;说文解字:legacy	low
 𧶠	yù	貝	15	同𧷏；衒也	unihan;康熙字典:酉集中·貝字部·頁1209	high
@@ -41397,7 +41397,7 @@
 𨫣		金	19	待考	unihan;待考	low
 𨫥		金	19	待考	unihan;待考	low
 𨫪		金	19	待考	unihan;待考	low
-𨫼		金	19	待考	unihan;待考	low
+𨫼		金	19	有作鏊字同	unihan;慧琳一切經音義:26·第十九卷·KR6s0013_026.txt	medium
 𨬁	lián	金	19	待考	unihan;待考	low
 𨬅	luǒ	金	19	待考	unihan;待考	low
 𨬌		金	19	待考	unihan;待考	low
@@ -42871,7 +42871,7 @@
 𩚯	ní	食	13	待考	unihan;待考	low
 𩚱	jiǒng	食	13	【玉篇】飽也	unihan;康熙字典:戌集下·食字部·頁1418	high
 𩚲	jiá	食	13	【玉篇】餅也；【集韻】與𩛩餄同	unihan;康熙字典:戌集下·食字部·頁1418	high
-𩚳		食	13	待考	unihan;待考	low
+𩚳		食	13	說文云𩚳食也從食弁聲俗從反作飯也	unihan;慧琳一切經音義:62·第二卷·KR6s0013_062.txt	medium
 𩚴		食	13	【玉篇】同𩜌；餚也，飴和豆也	unihan;康熙字典:戌集下·食字部·頁1418	high
 𩚵	gān	食	13	餌也	unihan;康熙字典:戌集下·食字部·頁1418	high
 𩚹	líng	食	13	【玉篇】餌也；【揚子·方言】餌謂之餻，或謂之𩚹	unihan;康熙字典:戌集下·食字部·頁1418	high

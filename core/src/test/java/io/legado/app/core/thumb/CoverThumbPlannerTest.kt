@@ -1,12 +1,12 @@
 package io.legado.app.core.thumb
 
 import io.legado.app.core.thumb.CoverThumbPlanner.CropRect
-import io.legado.app.core.thumb.CoverThumbPlanner.ThumbPlan.Decided
 import io.legado.app.core.thumb.CoverThumbPlanner.DisplaySlot
 import io.legado.app.core.thumb.CoverThumbPlanner.ImageFormat
-import io.legado.app.core.thumb.CoverThumbPlanner.ThumbPlan.PoorAspect
 import io.legado.app.core.thumb.CoverThumbPlanner.QualityTier
 import io.legado.app.core.thumb.CoverThumbPlanner.ThumbPlan
+import io.legado.app.core.thumb.CoverThumbPlanner.ThumbPlan.Decided
+import io.legado.app.core.thumb.CoverThumbPlanner.ThumbPlan.PoorAspect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

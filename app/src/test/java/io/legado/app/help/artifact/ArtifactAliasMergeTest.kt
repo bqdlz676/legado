@@ -73,7 +73,7 @@ class ArtifactAliasMergeTest {
 
     @Test
     fun `前缀长差不归并`() {
-        val result = ArtifactAliasMerge.merge(listOf(entry("三国演义"), entry("三国")))
+        val result = ArtifactAliasMerge.merge(listOf(entry("三国演义红楼"), entry("三国")))
 
         assertInstanceOf(AliasMergeResult.Merged::class.java, result)
         // 字数差 2 未超 PREFIX_MAX_LENGTH_DIFF=2，按前缀简称口径归并为一组（与「前缀长度差二归并」同口径）。

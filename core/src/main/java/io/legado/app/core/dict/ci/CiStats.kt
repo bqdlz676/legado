@@ -13,7 +13,7 @@ data class CiStats(
     val prefixEntries: Int,
 )
 
-object CiStatsFactory {
+object CiStatsOps {
 
     /** 由存储快照汇总；缺表按 0 计，不抛。 */
     fun from(store: CiStore): CiStats {

@@ -2,7 +2,6 @@ package io.legado.app.core.compute
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 
 /**
@@ -19,10 +18,7 @@ class TypographicRhythmTest {
         is RhythmResult.Rhythmic -> result.metrics
         is RhythmResult.Adjusted -> result.metrics
         is RhythmResult.Clamped -> result.metrics
-        is RhythmResult.InsufficientData -> {
-            fail("不应落入 InsufficientData：${result.reason}")
-            throw IllegalStateException("unreachable")
-        }
+        is RhythmResult.InsufficientData -> throw AssertionError("不应落入 InsufficientData：${result.reason}")
     }
 
     @Test

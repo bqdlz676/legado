@@ -1,5 +1,4 @@
-A
-# 段位开关（机器口子：python3 data_scripts/check-phase.py；切换：--switch C / --switch B）
-# A = 前期写码机制（现行）｜C = 全量验收闸（A→B 必经，拒跳段）｜B = 后期验收机制
-# 生效 2026-12-01；2026-12-02 用户加令插入 C 段：A→C→B，C 段只证明"跑得通"
-# 切换权只在用户；切换动作见 docs/机制-双段模式.md §5 与 docs/机制-C段全量验收闸.md
+S
+# 段位开关（python3 data_scripts/check-phase.py；2026-12-05 用户令：只有一条线）
+# S = 单线模式（现行）｜A/C/B = 旧三段，仅回源，不再作派单依据
+# 单线细则见 docs/机制-单线模式.md；并发档 0 见 docs/并发档位.md

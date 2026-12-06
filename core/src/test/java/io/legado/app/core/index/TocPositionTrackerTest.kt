@@ -1,14 +1,15 @@
 package io.legado.app.core.index
 
-import io.legado.app.core.index.TocPositionTracker.TocPositionResult.Located
-import io.legado.app.core.index.TocPositionTracker.TocPositionResult.MalformedStructure
-import io.legado.app.core.index.TocPositionTracker.TocPositionResult.OutOfRange
-import io.legado.app.core.index.TocPositionTracker.TocPositionResult.EmptyCatalog
 import io.legado.app.core.index.TocPositionTracker.NodeState
 import io.legado.app.core.index.TocPositionTracker.PositionConflict
 import io.legado.app.core.index.TocPositionTracker.ReadState
 import io.legado.app.core.index.TocPositionTracker.ReadingCursor
 import io.legado.app.core.index.TocPositionTracker.TocPositionItem
+import io.legado.app.core.index.TocPositionTracker.TocPositionResult
+import io.legado.app.core.index.TocPositionTracker.TocPositionResult.EmptyCatalog
+import io.legado.app.core.index.TocPositionTracker.TocPositionResult.Located
+import io.legado.app.core.index.TocPositionTracker.TocPositionResult.MalformedStructure
+import io.legado.app.core.index.TocPositionTracker.TocPositionResult.OutOfRange
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

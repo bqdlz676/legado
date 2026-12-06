@@ -11,7 +11,7 @@ import org.junit.Test
 class GlossaryCacheTest {
 
     private fun emptyBundle(): GlossaryCatalog.GlossaryBundle =
-        GlossaryCatalog.load(reader = { emptySequence() })
+        GlossaryCatalog.load({ emptySequence() })
 
     @Test
     fun `cache hit returns same instance without rebuilding`() {

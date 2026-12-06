@@ -200,7 +200,7 @@ class MarginNoteTest {
         assertEquals(1, stats.droppedCount)
         // 降级 = tooSmall + moved + dropped。
         assertEquals(3, stats.degradedCount)
-        assertEquals((1.0 + 0.8 + 1.0 + 1.0 + 0.6) / 5.0, stats.avgRatio, 0.001)
+        assertEquals((1.0 + 0.8 + 1.0 + 1.0 + 0.6) / 5, stats.avgRatio, 0.001)
         assertEquals((3 + 3 + 3 + 0 + 0) / 5.0, stats.avgCharsPerLine, 0.001)
     }
 

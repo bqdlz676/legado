@@ -160,7 +160,7 @@ class ArtifactRelationInferenceTest {
     }
 
     @Test
-    fun `消歧确定性_唯一胜者落Inferred且带回出处与段落证据`() {
+    fun `消歧确定性 唯一胜者落Inferred且带回出处与段落证据`() {
         val anchor = entry("东皇", sources = listOf(source("《楚辞》", "九歌")), paragraphs = listOf("p-01"))
         val winner = entry(
             "东皇太一",

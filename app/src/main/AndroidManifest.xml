@@ -154,6 +154,13 @@
             android:exported="false"
             android:label="人物关系图"
             android:theme="@style/AppTheme.Light" />
+        <!-- D18 马克思研究工具：发现页「马克思」卡片三 Tab 宿主。 -->
+        <activity
+            android:name=".ui.tool.marx.MarxActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="马克思研究工具"
+            android:theme="@style/AppTheme.Light" />
         <!-- 字典详情 -->
         <activity
             android:name=".ui.main.PlaceMapActivity"

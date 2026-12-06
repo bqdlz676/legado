@@ -1060,7 +1060,21 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--check", action="store_true", help="重算并比对磁盘，字节一致才 0")
     ap.add_argument("--resume", action="store_true", help="复用 scratch 中间分片，跳过已完成书")
     ap.add_argument("--sample", type=int, default=0, help="打印 N 条迁转语原文样本")
+    ap.add_argument("--converge", action="store_true",
+                    help="收敛未解五类：可挂双锚的写回主表，挂不掉按类×子原因重记未解")
     args = ap.parse_args(argv)
+
+    if args.converge:
+        # 收敛子命令：底座在 converge-person-office.py；不跑全量底本重扫。
+        import importlib.util as _ilu
+        _cspec = _ilu.spec_from_file_location(
+            "converge_person_office",
+            os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "converge-person-office.py"))
+        _cmod = _ilu.module_from_spec(_cspec)
+        _cspec.loader.exec_module(_cmod)
+        _cmod.run(write=not args.dry_run)
+        return 0
 
     person_surf, canonical, _alias = load_person_roster()
     ambiguous = load_ambiguous_names()

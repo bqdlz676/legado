@@ -200,7 +200,9 @@
  "sources": [
   {
    "book": "史记",
-   "chapter": "淮阴侯列传"
+   "chapter": "淮阴侯列传",
+   "line": 769,
+   "quote": "东下井陉击赵"
   }
  ],
  "_notes": [

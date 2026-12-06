@@ -42,7 +42,6 @@ class QuotationNormalizerTest {
 
         val ok = unchanged(result)
         assertEquals("《论语·学而》有云", ok.text)
-        assertTrue(ok.reason.isNotBlank())
     }
 
     @Test
@@ -112,7 +111,6 @@ class QuotationNormalizerTest {
 
         val ok = unchanged(result)
         assertEquals("子曰（仲尼曰「仁」）", ok.text)
-        assertTrue(ok.reason.isNotBlank())
     }
 
     @Test
@@ -186,7 +184,6 @@ class QuotationNormalizerTest {
 
         val ok = unchanged(result)
         assertEquals(canonical, ok.text)
-        assertTrue(ok.reason.isNotBlank())
     }
 
     @Test

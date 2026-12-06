@@ -18,7 +18,7 @@ data class JustifyStats(
         get() = if (lineCount == 0) 0f else stretchedLineCount.toFloat() / lineCount
 }
 
-object JustifyStatsFactory {
+object JustifyStatsOps {
 
     /** 汇总一组行结果；空列表给全零统计，不抛空指针。 */
     fun summarize(results: List<JustifyResult>): JustifyStats {

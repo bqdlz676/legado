@@ -19,6 +19,9 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHASE = os.path.join(ROOT, 'docs', '.phase')
 REQUIRED = {
+    # S = 单线模式（2026-12-05 用户令「机制改回来，改成只有一条线的」）；A/C/B 仅回源
+    'S': ['docs/机制-单线模式.md', 'docs/机制-总控必读.md',
+          'docs/机制-子代理必读.md', 'docs/机制-验收代理必读.md'],
     'A': ['docs/机制-双段模式.md', 'docs/机制-写码期操作手册.md',
           'docs/机制-总控必读-写码期.md', 'docs/机制-子代理必读-写码期.md'],
     'C': ['docs/机制-双段模式.md', 'docs/机制-C段全量验收闸.md',
@@ -27,9 +30,9 @@ REQUIRED = {
     'B': ['docs/机制-双段模式.md', 'docs/机制-总控必读.md', 'docs/机制-子代理必读.md',
           'docs/机制-验收代理必读.md'],
 }
-MARK = {'A': 'A 段', 'C': 'C 段（全量验收闸）', 'B': 'B 段'}
+MARK = {'S': '单线模式', 'A': 'A 段', 'C': 'C 段（全量验收闸）', 'B': 'B 段'}
 # 禁用件：A 段禁后期总控必读；C/B 段禁写码期必读，防止两套规程串味
-FORBID = {'A': 'docs/机制-子代理必读.md',
+FORBID = {'S': '无', 'A': 'docs/机制-子代理必读.md',
           'C': 'docs/机制-子代理必读-写码期.md',
           'B': 'docs/机制-子代理必读-写码期.md'}
 
@@ -41,7 +44,7 @@ def read_phase():
         s = line.strip()
         if s.startswith('#'):
             continue
-        if s in ('A', 'B', 'C'):
+        if s in ('S', 'A', 'B', 'C'):
             return s
     return None
 
@@ -64,7 +67,7 @@ def check(phase):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--switch', choices=['A', 'B', 'C'])
+    ap.add_argument('--switch', choices=['S', 'A', 'B', 'C'])
     args = ap.parse_args()
     if args.switch:
         old = read_phase()
@@ -74,14 +77,14 @@ def main():
             return 1
         with open(PHASE, 'w', encoding='utf-8') as f:
             f.write('%s\n# 段位开关（python3 data_scripts/check-phase.py 校验）\n'
-                    '# A = 前期写码机制｜C = 全量验收闸｜B = 后期验收机制\n'
+                    '# S = 单线模式（现行）｜A/C/B = 旧三段，仅回源\n'
                     '# 切换 %s→%s @ %s（由主控执行，用户点头前提）\n'
                     % (args.switch, old, args.switch, time.strftime('%Y-%m-%d %H:%M')))
         print('PHASE-SWITCH: %s -> %s' % (old, args.switch))
         return 0
     phase = read_phase()
     if phase is None:
-        print('PHASE: FAIL（docs/.phase 缺失或未写 A/B/C）')
+        print('PHASE: FAIL（docs/.phase 缺失或未写 S/A/B/C）')
         return 1
     bad, forbid = check(phase)
     for b in bad:

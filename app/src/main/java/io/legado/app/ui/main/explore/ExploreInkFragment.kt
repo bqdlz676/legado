@@ -2,6 +2,7 @@ package io.legado.app.ui.main.explore
 
 // F-73 冻结：本模块无具体规格，暂停扩写与新派单；须先出 ≥2 份候选规格→独立选型→再重做（审计 表四#8，D21 发现页手卷）
 
+import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
@@ -12,15 +13,25 @@ import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import io.legado.app.R
 import io.legado.app.base.BaseFragment
 import io.legado.app.databinding.FragmentExploreInkBinding
+import io.legado.app.ui.card.HeroKind
+import io.legado.app.ui.card.TopicHeroCard
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.main.PlaceMapActivity
+import io.legado.app.ui.main.discover.toHeroDraft
+import io.legado.app.ui.tool.marx.AssetMarxHeroSource
+import io.legado.app.ui.tool.marx.MarxActivity
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 
 /**
@@ -57,7 +68,42 @@ class ExploreInkFragment() : BaseFragment(R.layout.fragment_explore_ink), MainFr
 
         buildClassics()
         buildTopics()
+        bindMarxHeroCard()
         buildUpdates()
+    }
+
+    /**
+     * D18 马克思研究工具入口卡片：接入资产端口真实数据，点击跳 [MarxActivity] 三 Tab。
+     * 端口加载失败时 draft 为 null，卡片槽留空，不抛异常、不留空文案。
+     */
+    private fun bindMarxHeroCard() {
+        binding.llHero.addView(
+            ComposeView(ctx).apply {
+                setContent {
+                    val draft = remember {
+                        AssetMarxHeroSource(ctx).load().firstOrNull()?.toHeroDraft()
+                    }
+                    draft?.let { hero ->
+                        TopicHeroCard(
+                            kind = HeroKind.Marx,
+                            title = hero.title,
+                            subtitle = hero.subtitle,
+                            yearStart = hero.yearStart,
+                            yearEnd = hero.yearEnd,
+                            events = hero.events,
+                            works = hero.works,
+                            concepts = hero.concepts,
+                            tracks = hero.tracks,
+                            license = hero.license,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                            onClick = {
+                                startActivity(Intent(ctx, MarxActivity::class.java))
+                            },
+                        )
+                    }
+                }
+            },
+        )
     }
 
     /**
