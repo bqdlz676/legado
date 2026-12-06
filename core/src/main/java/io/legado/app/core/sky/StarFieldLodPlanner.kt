@@ -84,7 +84,7 @@ object StarFieldLodPlanner {
         DIM_ENTITY(4, 6.5, 1.0, 0.68, true),
 
         /** T6 金字塔 L9：6.5 < mag ≤ 9，0.8px，alpha 补偿。 */
-        PYRAMID_L9(5, 9.0, 0.8, 0.52, true),
+        PYRAMID_L9(5, StarCatalogIndex.MAG_L9_CEILING, 0.8, 0.52, true),
 
         /** T7 金字塔 L11.5：9 < mag ≤ 11.5，0.8px，alpha 补偿最暗档。 */
         PYRAMID_L11(6, 11.5, 0.8, 0.38, true),
