@@ -21,6 +21,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  *
  * [intensity] 整体缩放辉光强度（≥0）；取色全部来自当前皮肤色板，组件内不硬编码颜色。
  */
+@Composable
 fun Modifier.inkGlow(
     spec: SkinSpec = LocalSkin.current,
     intensity: Float = 1f,

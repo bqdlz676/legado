@@ -61,10 +61,11 @@ private fun RicePaperPurePreview() {
 
 @Composable
 private fun DemoPane() {
+    val textColor = Color(LocalSkin.current.palette.textPrimary)
     Box(Modifier.background(Color(LocalSkin.current.palette.paperBase))) {
         BasicText(
             text = LocalSkin.current.name,
-            color = Color(LocalSkin.current.palette.textPrimary),
+            color = { textColor },
         )
     }
 }
