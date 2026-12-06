@@ -1,7 +1,7 @@
 {
   "layer": "water",
   "schemaVersion": 3,
-  "note": "非 place_entity v1 冻结表：map/water/ 为线/面水系自定 schema；湖面多边形与岸线切片由 build-water-derivatives.py 装配，河网与湖中线标注层归 build-water-layers.py。",
+  "note": "非 place_entity v1 冻结表：map/water/ 为线/面水系自定 schema；湖面多边形与岸线切片由 build-water-derivatives.py 装配，河网与湖中线标注层归 build-water-layers.py。本 _index.json 由 derivatives 单一拥有并装配，兄弟脚本只读；inheritedFiles 为他主产物清点快照，非自有契约。",
   "schema": {
     "id": "图层内稳定主键：ne10lake-### / coast-###，按确定性键排序后编号，重跑不变",
     "name": "中文正名；快照无中文名时退英文；允许为空（计入无名）",
@@ -90,10 +90,6 @@
       "bytes": 537305,
       "sha256": "cd3c828033ab0fe19e8144ceed04fb448374ef8fad9ebe3bbfcda8d0e5b5e4b8"
     },
-    "consistency.json": {
-      "bytes": 68200,
-      "sha256": "0bfe7739cf31e87432f9c6117015ce33f512d6617189b037ffdc922ec723b425"
-    },
     "lake_polygon.tsv": {
       "bytes": 3058847,
       "sha256": "6dde74fb28e4f61781d96a9465e1dbc3e23dca4199e6bb261c000f05cf449f31"
@@ -101,10 +97,6 @@
     "lakes.json": {
       "bytes": 106253,
       "sha256": "9d186eb2567cf5df16848409f63d0d8422ae374b9cc1215729f97d61aa87ed53"
-    },
-    "lakes_polygon.json": {
-      "bytes": 9253213,
-      "sha256": "a94d44d955878c720545f1e9328658aa6409288bc2605b0e6878a3632fd4def7"
     },
     "major_rivers.tsv": {
       "bytes": 1847,
@@ -123,8 +115,8 @@
       "sha256": "ba0dbd7f157e817ac6ae3bf683d0d4c2d835b1f9509b6ba1b48476ce41fd9eaa"
     },
     "water_unresolved.tsv": {
-      "bytes": 47099,
-      "sha256": "63b0c1c0437f3f91f4c74cf5c44d6c0b9eca7d6b4bfad578ea76e6715b808700"
+      "bytes": 45469,
+      "sha256": "3b798598c998f5bc2196f78b09809aa7045661144128b17873184eeb9856f6bd"
     }
   },
   "gaps": [

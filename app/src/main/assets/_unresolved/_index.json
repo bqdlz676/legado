@@ -7,9 +7,9 @@
   "domains": {
     "allusion": {
       "form": "flat",
-      "rows": 15553,
-      "bytes": 8434263,
-      "sha256": "05c5f9da13b346731ed3b590e9bab52fb04aaf8f62ab8665b2f10531ae035666",
+      "rows": 15558,
+      "bytes": 8435919,
+      "sha256": "735b7d36dd7fefe8997a8c4cae6e8ce2cc1a269bcc5ce626ea8829bf16b972a9",
       "shards": null
     },
     "astro": {
@@ -28,9 +28,9 @@
     },
     "campaign": {
       "form": "flat",
-      "rows": 256,
-      "bytes": 111728,
-      "sha256": "32a23c1979a9083a31d15b30a5e68fce25a382119c6c2aee423b4e08e5f6b215",
+      "rows": 262,
+      "bytes": 115365,
+      "sha256": "ee3a693a91185d85bed66466e5c5687119067326713fc7063f0ea637fc79c70c",
       "shards": null
     },
     "civ": {
@@ -84,9 +84,9 @@
     },
     "place": {
       "form": "flat",
-      "rows": 14980,
-      "bytes": 7704166,
-      "sha256": "3df5566ed56b6d349d9e7a78aee70c2be490cf0df58d05c0ab890c5ff451583b",
+      "rows": 54400,
+      "bytes": 25796553,
+      "sha256": "ad1a113d07fcc076ac49f97e1a985366cf1e80d755ea8f49c1d1d475a3107014",
       "shards": null
     },
     "reading": {
@@ -98,9 +98,9 @@
     },
     "water": {
       "form": "flat",
-      "rows": 111,
-      "bytes": 41825,
-      "sha256": "f7c7f6d199636400e97848956a21651792c035c0bb3e31eada20adaf0f2bf1b6",
+      "rows": 107,
+      "bytes": 40289,
+      "sha256": "cb74b1b2152dfd61a83e118cc349e03607442b3add90ae3aa1f5d7aee991af23",
       "shards": null
     },
     "world": {
@@ -154,40 +154,40 @@
     },
     "poetry": {
       "form": "flat",
-      "rows": 7077,
-      "bytes": 3263428,
-      "sha256": "e9a6c1efacc19097a764f6467af10fdf1ef4c825edf7edca98f7f8d00e656664",
+      "rows": 19933,
+      "bytes": 8813667,
+      "sha256": "d5291c4b6d03c8afa346247b200bf2f26a5f422ff6e74bb4a62144f9d7a1955e",
       "shards": null
     }
   },
   "totals": {
     "domains": 17,
-    "rows": 352482,
-    "auxRows": 827046
+    "rows": 404765,
+    "auxRows": 489386
   },
   "retired": {
     "form": "sharded",
     "dir": "_retired",
     "shardCount": 3,
-    "totalRows": 339473,
+    "totalRows": 343949,
     "shards": [
       {
         "part": "part-000.tsv",
-        "rows": 105407,
-        "bytes": 33070079,
-        "sha256": "8d37587754b545b315c1f751fe124402e758d64a79eb5bbd13e88858ac0461fd"
+        "rows": 106923,
+        "bytes": 33470909,
+        "sha256": "a1e545daa44fd1accd818a3de2c34dad67e8771d8572ea7a5ea6bc9da41543f0"
       },
       {
         "part": "part-001.tsv",
-        "rows": 60891,
-        "bytes": 31793145,
-        "sha256": "93ab6375dfd1952e82a8f232b092cf6765b2eae6ca58a6946b0832fdbeceb0ee"
+        "rows": 62404,
+        "bytes": 32192430,
+        "sha256": "d314e0b8385871cc903da76b474982450d7884ff2ef18c34aba3c8fd244abcba"
       },
       {
         "part": "part-002.tsv",
-        "rows": 173175,
-        "bytes": 31182321,
-        "sha256": "1639d64e04534e9e3f31e3f866dc980a45ac7e973c0025dd32b309ed6d69ab4d"
+        "rows": 174622,
+        "bytes": 31560065,
+        "sha256": "997c5a6dbb3766c39e03a6b457548509fc8674c759fc619c5b9c85ba7c026a77"
       }
     ],
     "enriched": 110912
@@ -216,14 +216,6 @@
       "sha256": "358b248388e1cc7a2d40987449a33bd1a51bce794d911b434e639708e937287f",
       "role": "people-alias",
       "note": "人物别名/字归属待考留痕；别名归并流水线产物，不进域对账。"
-    },
-    {
-      "path": "_summary.tsv",
-      "rows": 337660,
-      "bytes": 85524192,
-      "sha256": "7a350375f6a78d78dda42a537a1dae6a5b8275a1ac89759e0d9d68efd3ed05f4",
-      "role": "summary",
-      "note": "collect-unresolved --apply 生成的统一视图；域台账行投影，物理行单独登记避免漏统。"
     },
     {
       "path": "_converge_report.tsv",
