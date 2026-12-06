@@ -59,9 +59,16 @@ fun ReaderSheetOverlay(
     // 判据取状态层真实开合位 ReaderSheetState.isOpen；离场段 isOpen=false，不二次拦截。
     BackHandler(enabled = state.isOpen) { onDismiss() }
 
-    // 离场段：等效延时对齐组件内离场动画总时长（遮罩 + Sheet 顺序播放），收束后再摘子树。
-    // InkHalfSheet 契约未暴露动画完成回调，按锚点卡允许的「等效延时」口径收口；时长只引
-    // 组件自有常量，不在本层另造魔法数。
+    // 离场段：等效延时对齐组件内离场动画总时长，收束后再摘子树。
+    // 〔时序口径〕InkHalfSheet 离场顺序为先遮罩回亮（MASK_DURATION_MS）、后 Sheet 下降
+    // （RISE_DURATION_MS），两段顺序播放，总时长即两者之和；延时只引组件自有常量，不在
+    // 本层另造魔法数。
+    // 〔为何不挂收束回调 / 帧等待〕组件内 Animatable 为 remember 私有状态，契约未外抛动画
+    // 完成回调或可观察进度；awaitFrame 一类帧等待无法判定 tween 是否收束。改挂真实收束信号
+    // 需改冻结件 InkHalfSheet 的签名 / 行为，超出本单「一单改一包」边界，故保留等效延时口径。
+    // 〔取消口径〕等待挂在 LaunchedEffect 作用域：组合摘除（宿主销毁走 releaseOnHostDestroy、
+    // 或阶段转 REMOVED）时协程随作用域取消，不再回调 finishExitAnimation；离场闸层兜底收口，
+    // 与既有取消行为一致。
     LaunchedEffect(state.isExiting) {
         if (state.isExiting) {
             delay((HalfSheetAnchors.MASK_DURATION_MS + HalfSheetAnchors.RISE_DURATION_MS).toLong())
