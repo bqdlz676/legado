@@ -228,7 +228,9 @@ class ContentProcessor private constructor(
                         item.isEnabled = false
                         appDb.replaceRuleDao.enable(item.id, false)
                         mContent = item.name + e.stackTraceStr
-                    } catch (_: CancellationException) {
+                    } catch (e: CancellationException) {
+                        // 协程取消属终态隔离：保持取消语义向上传递，不在此吞掉。
+                        throw e
                     } catch (e: Exception) {
                         AppLog.put("替换净化: 规则 ${item.name}替换出错.\n${mContent}", e)
                         appCtx.toastOnUi("替换净化: 规则 ${item.name}替换出错")
