@@ -637,7 +637,7 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                 setMargins(margin, margin, margin, margin)
             }
         }
-        val nameView = AccentTextView(context).apply {
+        val nameView = AccentTextView(context, null).apply {
             textSize = 14f
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
