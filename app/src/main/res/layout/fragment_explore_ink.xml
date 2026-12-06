@@ -115,6 +115,14 @@
             android:textColor="#5A6B72"
             android:textSize="14sp" />
 
+        <!-- D18 马克思研究工具入口卡片槽（Compose 卡片挂载点）。 -->
+        <LinearLayout
+            android:id="@+id/ll_hero"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="8dp" />
+
         <LinearLayout
             android:id="@+id/ll_updates"
             android:layout_width="match_parent"
