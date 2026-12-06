@@ -68,10 +68,19 @@ object SettingValidator {
         }
         return when (val r = range.resolve(raw)) {
             is SettingRange.RangeResult.Accepted -> ValidationResult.Valid(value)
-            is SettingRange.RangeResult.Clamped -> ValidationResult.Valid(value)
+            // 夹取必须把对齐后的值带回去：否则用户越界输入被「接受」却仍存原值，与 CLAMP 语义相反。
+            is SettingRange.RangeResult.Clamped -> ValidationResult.Valid(snapTo(value, r.value))
             is SettingRange.RangeResult.Rejected ->
                 ValidationResult.Invalid(key, r.reason)
         }
+    }
+
+    /** 按原值形态把夹取后的数值重新装回同型 Value，装不回则保留原值（不造错型值）。 */
+    private fun snapTo(original: SettingValue, snapped: Double): SettingValue = when (original) {
+        is SettingValue.IntValue -> SettingValue.IntValue(snapped.toInt())
+        is SettingValue.LongValue -> SettingValue.LongValue(snapped.toLong())
+        is SettingValue.FloatValue -> SettingValue.FloatValue(snapped.toFloat())
+        else -> original
     }
 
     /** 枚举型：允许集合非空时，原始串必须在集合内；空集合不判定（集合由接线层维护）。 */

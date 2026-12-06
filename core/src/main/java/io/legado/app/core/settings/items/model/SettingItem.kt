@@ -32,10 +32,15 @@ data class SettingItem(
 
     /**
      * 写入新值；返回新项，[overridden] 置 true。
-     * 类型校验沿用构造器：类型不符直接拒绝，不在这里静默回落。
+     * 类型校验必须在这里再做一遍：`copy` 不走构造器的 init，绕过就会把错型值塞进当前值，
+     * 让下游 `when` 分派落空。
      */
-    fun set(newValue: SettingValue): SettingItem =
-        copy(current = newValue, overridden = true)
+    fun set(newValue: SettingValue): SettingItem {
+        require(newValue.type == key.type) {
+            "新值类型与键不符: key=${key.path}, new=${newValue.type}"
+        }
+        return copy(current = newValue, overridden = true)
+    }
 
     /** 重置回默认值；[overridden] 归 false。依赖关闭走重置策略时由 rule 层调用本件。 */
     fun reset(): SettingItem = copy(current = default, overridden = false)
