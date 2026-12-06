@@ -13,7 +13,7 @@
    "hold",
    "flank",
    "ambush",
-   "siege",
+   "siegeEngine",
    "rout",
    "retreat",
    "annihilate"
@@ -1050,7 +1050,7 @@
        "fatigue": 0
       }
      ],
-     "action": "siege",
+     "action": "siegeEngine",
      "note": "冒顿四十万骑围高帝白登，七日乏食，汉军被困",
      "source": "《史记·匈奴列传》"
     },
@@ -1426,7 +1426,7 @@
        "fatigue": 2
       }
      ],
-     "action": "siege",
+     "action": "siegeEngine",
      "note": "屡挫贼锋，城中粮尽，捕雀掘鼠，援军终不至",
      "source": "《资治通鉴·唐纪三十五》"
     },
@@ -1605,7 +1605,7 @@
        "fatigue": 2
       }
      ],
-     "action": "siege",
+     "action": "siegeEngine",
      "note": "李世民东征王世充，合围洛阳宫城",
      "source": "《旧唐书·太宗本纪》"
     },
@@ -1790,7 +1790,7 @@
        "fatigue": 2
       }
      ],
-     "action": "siege",
+     "action": "siegeEngine",
      "note": "阿术、刘整围襄阳，筑城垒、断江道，长期围困",
      "source": "《元史·阿术传》"
     },
@@ -3165,7 +3165,7 @@
        "fatigue": 1
       }
      ],
-     "action": "siege",
+     "action": "siegeEngine",
      "note": "高欢倾山东之众攻玉壁，连营数十里合围",
      "source": "《资治通鉴·梁纪十三》"
     },

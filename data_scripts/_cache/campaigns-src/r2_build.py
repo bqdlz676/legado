@@ -310,7 +310,7 @@ CAMPAIGNS.append(cam(
         phase("北上逐胜", 0, 4, [st("han", "steady", 1), st("xiongnu", "high", 1)],
               "advance", "汉高祖击韩王信，破铜鞮，乘胜逐北至平城", "《史记·高祖本纪》"),
         phase("白登被围", 4, 9, [st("han", "wavering", 3), st("xiongnu", "high", 0)],
-              "siege", "冒顿四十万骑围高帝白登，七日乏食，汉军被困", "《史记·匈奴列传》"),
+              "siegeEngine", "冒顿四十万骑围高帝白登，七日乏食，汉军被困", "《史记·匈奴列传》"),
         phase("奇计解围", 9, 12, [st("han", "wavering", 3), st("xiongnu", "steady", 1)],
               "retreat", "陈平赂阏氏说冒顿，围开一角，汉军得出，汉初行和亲", "《汉书·匈奴传》"),
     ],
@@ -390,7 +390,7 @@ CAMPAIGNS.append(cam(
         phase("叛军压境", 0, 7, [st("yan", "steady", 1), st("tang", "high", 2)],
               "advance", "尹子奇引大军围睢阳，张巡、许远合兵固守", "《旧唐书·张巡传》"),
         phase("孤城坚守", 7, 18, [st("tang", "wavering", 3), st("yan", "steady", 2)],
-              "siege", "屡挫贼锋，城中粮尽，捕雀掘鼠，援军终不至", "《资治通鉴·唐纪三十五》"),
+              "siegeEngine", "屡挫贼锋，城中粮尽，捕雀掘鼠，援军终不至", "《资治通鉴·唐纪三十五》"),
         phase("城陷殉国", 18, 24, [st("tang", "broken", 3), st("yan", "wavering", 2)],
               "rout", "城陷被执，巡、远殉国；睢阳屏障江淮，贼不得南寇", "《新唐书·张巡传》"),
     ],
@@ -428,7 +428,7 @@ CAMPAIGNS.append(cam(
     ],
     [
         phase("围困洛阳", 0, 6, [st("tang", "high", 1), st("zheng", "wavering", 2)],
-              "siege", "李世民东征王世充，合围洛阳宫城", "《旧唐书·太宗本纪》"),
+              "siegeEngine", "李世民东征王世充，合围洛阳宫城", "《旧唐书·太宗本纪》"),
         phase("虎牢阻援", 6, 14, [st("tang", "high", 1), st("xia", "steady", 2)],
               "hold", "窦建德十余万西进，李世民据武牢天险对峙", "《资治通鉴·唐纪五》"),
         phase("夏师溃败", 14, 20, [st("tang", "high", 0), st("xia", "broken", 2)],
@@ -471,7 +471,7 @@ CAMPAIGNS.append(cam(
     ],
     [
         phase("元军筑围", 0, 9, [st("yuan", "steady", 1), st("song", "steady", 2)],
-              "siege", "阿术、刘整围襄阳，筑城垒、断江道，长期围困", "《元史·阿术传》"),
+              "siegeEngine", "阿术、刘整围襄阳，筑城垒、断江道，长期围困", "《元史·阿术传》"),
         phase("久守援绝", 9, 20, [st("song", "wavering", 3), st("yuan", "steady", 2)],
               "hold", "吕文焕率军民坚守，汉水粮道被断，援兵数战不达", "《宋史·吕文焕传》"),
         phase("城陷出降", 20, 28, [st("song", "broken", 3), st("yuan", "steady", 1)],
@@ -763,7 +763,7 @@ CAMPAIGNS.append(cam(
     ],
     [
         phase("东魏连营", 0, 6, [st("dongwei", "steady", 2), st("xiwei", "high", 1)],
-              "siege", "高欢倾山东之众攻玉壁，连营数十里合围", "《资治通鉴·梁纪十三》"),
+              "siegeEngine", "高欢倾山东之众攻玉壁，连营数十里合围", "《资治通鉴·梁纪十三》"),
         phase("守御拒攻", 6, 16, [st("xiwei", "high", 1), st("dongwei", "wavering", 2)],
               "hold", "韦孝宽守险拒战，城攻具尽而守御有余", "《北史·韦孝宽传》"),
         phase("解围班师", 16, 22, [st("xiwei", "high", 0), st("dongwei", "broken", 3)],
@@ -992,7 +992,7 @@ def main() -> None:
             "note": "回收 cn 12 + 新补中国 6 + 世界 6；文献明载整数填 strength，未载置 null 并写 srcNote；"
                     "phases 带 start/end/states/action；不内联相对推演兵力。",
             "army_types": ["elite", "regular", "militia", "cavalry"],
-            "phase_actions": ["advance", "hold", "flank", "ambush", "siege",
+            "phase_actions": ["advance", "hold", "flank", "ambush", "siegeEngine",
                               "rout", "retreat", "annihilate"],
         },
         "campaigns": CAMPAIGNS,

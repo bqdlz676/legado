@@ -18,7 +18,7 @@
   - 字段齐：契约 required + sources/phases/events/diplomacy。
   - phases ≥2 段；段序连续（首段 start=0、末段 end=duration、后段 start=前段 end）；
     每段 phase/note/source/start/end/states/action 非空；states 侧别在 sides 内；
-    action ∈ advance|hold|flank|ambush|siege|rout|retreat|annihilate。
+    action ∈ advance|hold|flank|ambush|siegeEngine|rout|retreat|annihilate。
   - armies[].type ∈ elite|regular|militia|cavalry；strength 整数或 null。
   - victory.type / victory.side 非空。
   - 坐标合法（中国包围盒 73—135 / 18—54）或显式 null；null 时须有 centerName；
@@ -65,7 +65,7 @@ BOOK_FILE = {
 }
 
 ARMY_TYPES = {"elite", "regular", "militia", "cavalry"}
-PHASE_ACTIONS = {"advance", "hold", "flank", "ambush", "siege",
+PHASE_ACTIONS = {"advance", "hold", "flank", "ambush", "siegeEngine",
                  "rout", "retreat", "annihilate",
                  # capture 沿用既有手写档决胜标签（克城/俘帅），与 victory.type capture 对应。
                  "capture"}
