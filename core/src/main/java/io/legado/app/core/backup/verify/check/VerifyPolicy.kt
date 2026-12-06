@@ -14,6 +14,12 @@ data class VerifyPolicy(
     val maxFailures: Int,
 ) {
 
+    init {
+        // 上限必须 ≥1：传 0 或负数会让 shouldStop 恒真、withinLimit 恒假，等于「一条都不许失败」，
+        // 与调用方意图（不限 / 到 N 停）背离。脏值一律抬到 1，先钳后算不抛异常。
+        require(maxFailures >= 1) { "maxFailures 必须 ≥ 1，实际 $maxFailures" }
+    }
+
     /** 当前失败条数下是否应当停止后续校验。 */
     fun shouldStop(failedCount: Int): Boolean {
         if (failedCount >= maxFailures) return true

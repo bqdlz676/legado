@@ -32,7 +32,12 @@ class Aggregator(
      */
     fun record(atMs: Long, chars: Int, durationMs: Long, pageTurns: Int) {
         val window = splitter.containing(atMs, type)
-        val increment = ReadingDelta(chars, durationMs, pageTurns)
+        // 脏数据先钳后算：负数增量会把统计拖成负数、让守恒校验误报，入口一律抬到 0。
+        val increment = ReadingDelta(
+            chars = chars.coerceAtLeast(0),
+            durationMs = durationMs.coerceAtLeast(0L),
+            pageTurns = pageTurns.coerceAtLeast(0),
+        )
         val current = buckets[window.startMs] ?: DeltaBucket(window, ReadingDelta.zero())
         buckets[window.startMs] = current.record(atMs, increment)
     }

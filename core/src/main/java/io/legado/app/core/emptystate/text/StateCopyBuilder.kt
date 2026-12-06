@@ -79,7 +79,8 @@ class StateCopyBuilder {
         }
 
         EmptyState.YearMissing -> if (tone == CopyTone.Formal) {
-            Template("年份暂缺", "未能解析出{年份}成书或生卒年份，条目其余信息仍可查阅。", "查看条目")
+            // 年份占位填不上时要能整句成立：{年份} 在句中做定语，缺失即整段走无占位模板。
+            Template("年份暂缺", "成书或生卒年份未能解析出来，条目其余信息仍可查阅。", "查看条目")
         } else {
             Template("年份暂缺", "成书或生卒年份未能解析。", "查看条目")
         }
