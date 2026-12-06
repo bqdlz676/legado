@@ -24,7 +24,10 @@ data class NoteSpan(
     /** 归一化较大端（不含）。 */
     val hi: Int get() = maxOf(charStart, charEnd)
 
-    /** 覆盖字数：半开区间长度；非法区间不回退成正数。 */
+    /**
+     * 覆盖字数：按裸区间算 `charEnd - charStart`，反向拖选得负数、点区间得 0，
+     * 不替入参翻正（翻正只服务 [lo] / [hi] 的比较口径）；是否合法另看 [invalid]。
+     */
     val length: Int get() = charEnd - charStart
 
     /** 非法区间：章序为负、起点为负，或 `end ≤ start`。非法件不进分组与引用表。 */

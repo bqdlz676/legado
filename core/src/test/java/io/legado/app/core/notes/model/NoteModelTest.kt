@@ -62,7 +62,9 @@ class NoteModelTest {
         val span = NoteSpan(0, 7, 4)
         assertEquals(4, span.lo)
         assertEquals(7, span.hi)
-        assertEquals(3, span.length)
+        // 归一化只服务比较；length 按裸区间算，反向得负数，不替入参翻正。
+        assertEquals(-3, span.length)
+        assertEquals(3, span.hi - span.lo)
     }
 
     /** ⑤ 同区间比对：反向拖选同一段判同；跨章、跨区间判不同。 */

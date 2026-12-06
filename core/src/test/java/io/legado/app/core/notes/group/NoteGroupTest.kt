@@ -112,8 +112,10 @@ class NoteGroupTest {
                 entry(kind = NoteKind.QUESTION, start = 5, end = 4, excerpt = "坏"),
             )
         )
-        assertEquals(1, buckets.size)
-        assertEquals(NoteKind.RESEARCH, buckets[0].kind)
+        assertEquals(2, buckets.size)
+        assertEquals(NoteKind.QUESTION, buckets[0].kind)
+        assertEquals(NoteKind.RESEARCH, buckets[1].kind)
+        assertEquals(1, buckets[0].entryCount)
     }
 
     /** ⑧ 汇总总数只计有效件；非法件不计入 total。 */

@@ -101,7 +101,8 @@ class NoteRefTest {
         assertEquals(0, resolved.chapterIndex)
         assertEquals(0, resolved.charStart)
         assertEquals(5, resolved.charEnd)
-        assertEquals(2, resolved.trace.size)
+        // 三条留痕：章缺失一条 + 起点越界钳回一条 + 终点越界钳回一条。
+        assertEquals(3, resolved.trace.size)
     }
 
     /** ⑩ 章表为空：判章缺失，保留原引用字段，不造虚拟章长、不抛异常。 */
