@@ -47,6 +47,15 @@ object AnomalySourceIndex {
     const val FIELD_LINE: String = AnomalyLexiconContract.Contract.FIELD_LINE
     const val FIELD_QUOTE: String = AnomalyLexiconContract.Contract.FIELD_QUOTE
 
+    /** 外部行留痕理由键：类型未登记（不新增枚举条目）。 */
+    const val TRACE_UNKNOWN_TYPE: String = "unknown-type"
+
+    /** 外部行留痕理由键：双有源同键冲突，保留内置基线锚点。 */
+    const val TRACE_CONFLICT_BASELINE: String = "conflict-builtin-baseline"
+
+    /** 外部行留痕理由键：标有源但锚点字段不齐，降级为兜底式条目。 */
+    const val TRACE_MISSING_FIELDS: String = "missing-fields"
+
     /**
      * 单条史源出处（不可变）。
      *
@@ -112,6 +121,49 @@ object AnomalySourceIndex {
         /** 超长片段；[length] 为入参长度，[limit] 为上限。 */
         data class OversizedQuote(val length: Int, val limit: Int) : SourceQuery
     }
+
+    // ─────────────────────────── 外部补源接缝（装配期注入） ───────────────────────────
+
+    /**
+     * 外部史源表一行（解析产物 DTO，字段口径对齐 [AnomalyLexiconContract.SourceAnchor]）。
+     *
+     * 装配层 / 解析件把 `assets/anomaly/sources.tsv` 行转成本件；本层只消费不可变行，
+     * 不读盘、不解析文本。可选的天体 / 档位 / 年代字段归 W251 / W253 网关搬运，
+     * 史源索引不复制第二套锚点结构（W22：同义实现禁静默并存）。
+     *
+     * @param anomalyId W251 异象类型 wire 名；未登记类型落坏行留痕，不新增枚举。
+     * @param bookName 书名；空串即缺书名。
+     * @param sectionName 篇名或卷名；空串即缺篇名。
+     * @param lineNo 原文行号；null 或 ≤0 即缺行号。
+     * @param quote 原句逐字摘录；空串即缺原句。
+     * @param sourceResolved 是否仓内有源；false 即兜底式条目。
+     * @param fallbackReason 兜底理由；有源条目为 null / 空串。
+     */
+    data class AnomalySourceRow(
+        val anomalyId: String,
+        val bookName: String,
+        val sectionName: String,
+        val lineNo: Int?,
+        val quote: String,
+        val sourceResolved: Boolean,
+        val fallbackReason: String? = null,
+    )
+
+    /**
+     * 异象史源外部条目供给方：装配期注入；生产接注册表 AssetReader 解析件，单测挂 Fake。
+     * 无内容 / 缺件返回 [emptyList]，不抛异常穿透，不返回 null 集合。
+     */
+    fun interface AnomalySourceProvider {
+        fun loadExternalRows(): List<AnomalySourceRow>
+    }
+
+    /** 外部行留痕：未登记类型 / 双有源基线冲突 / 字段不齐降级，供装配层与校验件回查。 */
+    data class ExternalRowTrace(
+        val anomalyId: String,
+        val bookName: String,
+        val reasonKey: String,
+        val detail: String,
+    )
 
     // ─────────────────────────── 内置史源表 ───────────────────────────
 
@@ -240,6 +292,99 @@ object AnomalySourceIndex {
         return out
     }
 
+    // ─────────────────────────── 外部段装配 ───────────────────────────
+
+    /** 装配期注入的外部条目段；重注入全量替换，不做增量 diff 累积。 */
+    private var externalEntries: List<SourceEntry> = emptyList()
+
+    /** 外部行留痕（未登记类型 / 双有源冲突 / 字段不齐降级）；随外部段一并替换。 */
+    private var externalTraces: List<ExternalRowTrace> = emptyList()
+
+    /** 未并入索引的外部行留痕条数；供校验件回查坏行 / 冲突。 */
+    val externalTraceCount: Int get() = externalTraces.size
+
+    /** 内置 ∪ 外部合并快照；去重走 [dedupe]，排序由各查询入口按 [ENTRY_COMPARATOR] 统一。 */
+    private fun merged(): List<SourceEntry> = dedupe(REGISTRY + externalEntries)
+
+    /**
+     * 装配 / 测试注入外部条目；入参不可变；内部完成行→条目映射、内置∪外部合并去重、
+     * 确定性快照。重注入全量替换外部段；未注入 / 空表回退纯内置 [REGISTRY]，不抛、不返 null。
+     */
+    fun attachExternal(rows: List<AnomalySourceRow>) {
+        val entries = mutableListOf<SourceEntry>()
+        val traces = mutableListOf<ExternalRowTrace>()
+        for (row in rows) {
+            rowToEntry(row, traces)?.let { entries += it }
+        }
+        externalEntries = entries
+        externalTraces = traces
+    }
+
+    /** 便捷重载：经 [AnomalySourceProvider] 取外部行；供给 null / 取数异常 / 空表回退纯内置。 */
+    fun attachProvider(provider: AnomalySourceProvider?) {
+        val rows = provider?.let { runCatching { it.loadExternalRows() }.getOrNull() }
+            ?: emptyList()
+        attachExternal(rows)
+    }
+
+    /** 测试 / 装配复位：清空外部段，回退纯内置 [REGISTRY]。 */
+    fun resetExternalForTest() {
+        externalEntries = emptyList()
+        externalTraces = emptyList()
+    }
+
+    /**
+     * 外部行 → [SourceEntry]；未登记类型 / 双有源基线冲突返回 null 并进留痕。
+     * 标有源但字段不齐降级为兜底式条目，缺项进 [SourceEntry.missingFields]；禁空串冒充有源。
+     */
+    private fun rowToEntry(
+        row: AnomalySourceRow,
+        traces: MutableList<ExternalRowTrace>,
+    ): SourceEntry? {
+        val type = AnomalyType.values().firstOrNull { it.name == row.anomalyId.trim() }
+        if (type == null) {
+            traces += ExternalRowTrace(
+                anomalyId = row.anomalyId,
+                bookName = row.bookName,
+                reasonKey = TRACE_UNKNOWN_TYPE,
+                detail = "外部行类型未登记，不新增枚举条目",
+            )
+            return null
+        }
+        val anchor = AnomalyLexiconContract.SourceAnchor(
+            bookName = row.bookName.trim(),
+            sectionName = row.sectionName.trim(),
+            lineNo = row.lineNo?.takeIf { it > 0 },
+            quote = row.quote.trim(),
+            sourceResolved = row.sourceResolved,
+            fallbackReason = row.fallbackReason.orEmpty().trim(),
+        )
+        val missing = missingOf(anchor)
+        val rowKey = "${type.name}|${anchor.bookName}|${anchor.sectionName}|${anchor.lineNo}|${anchor.quote}"
+        val builtinConflict = REGISTRY.any { entry ->
+            entry.isSourced &&
+                "${entry.anomalyType.name}|${entry.bookName}|${entry.sectionName}|${entry.lineNo}|${entry.quote}" == rowKey
+        }
+        if (anchor.sourceResolved && builtinConflict) {
+            traces += ExternalRowTrace(
+                anomalyId = type.name,
+                bookName = anchor.bookName,
+                reasonKey = TRACE_CONFLICT_BASELINE,
+                detail = "双有源同键冲突，保留内置测试基线锚点",
+            )
+            return null
+        }
+        if (anchor.sourceResolved && missing.isNotEmpty()) {
+            traces += ExternalRowTrace(
+                anomalyId = type.name,
+                bookName = anchor.bookName,
+                reasonKey = TRACE_MISSING_FIELDS,
+                detail = missing.joinToString(","),
+            )
+        }
+        return SourceEntry(type, anchor, missing)
+    }
+
     // ─────────────────────────── 查询入口 ───────────────────────────
 
     /** 已登记异象类型全表（登记序，稳定）。 */
@@ -251,7 +396,7 @@ object AnomalySourceIndex {
      */
     fun sourcesFor(type: AnomalyType?): SourceQuery {
         if (type == null) return SourceQuery.UnknownAnomaly("")
-        val entries = REGISTRY.filter { it.anomalyType == type }.sortedWith(ENTRY_COMPARATOR)
+        val entries = merged().filter { it.anomalyType == type }.sortedWith(ENTRY_COMPARATOR)
         return SourceQuery.ByAnomaly(entries)
     }
 
@@ -274,7 +419,7 @@ object AnomalySourceIndex {
         val book = bookName?.trim().orEmpty()
         if (book.isEmpty()) return SourceQuery.UnknownBook(book)
         val section = sectionName?.trim().orEmpty().ifEmpty { null }
-        val entries = REGISTRY.filter {
+        val entries = merged().filter {
             it.bookName == book && (section == null || it.sectionName == section)
         }.sortedWith(ENTRY_COMPARATOR)
         if (entries.isEmpty()) return SourceQuery.UnknownBook(book)
@@ -300,7 +445,7 @@ object AnomalySourceIndex {
 
         val matches = mutableListOf<QuoteMatch>()
         val seen = mutableSetOf<String>()
-        for (entry in REGISTRY) {
+        for (entry in merged()) {
             if (!entry.isSourced) continue
             val quoteNorm = normalize(entry.quote)
             if (quoteNorm.isEmpty()) continue

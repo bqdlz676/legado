@@ -9,6 +9,7 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import io.legado.app.ui.map.globe.GlobeTokens
+import io.legado.app.ui.map.globe.astro.contract.AnomalyStageState
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
@@ -36,6 +37,8 @@ object SkyCanvasRenderer {
     @JvmField var pressId: Long = -1L // 按下星 id（§七.3：60ms 1.6× → 1200ms 呼吸）
     @JvmField var pressStartMs: Long = 0L; @JvmField var showNames: Boolean = true // 长按空白显隐名称（§九.3），手势接线单绑
     @JvmField var contentMode: String = "mode-asterism" // 星官 / 星座内容层切换（§九.4），热区写回
+    /** 异象五槽在播状态；优先取快照 sky.anomaly，无快照时回退本注入面。null / 空态各槽短路。 */
+    @JvmField var anomalyStage: AnomalyStageState? = null
     /** 错误态一次性提示的重试动作；null = 无可重试（§七.7）。由宿主粘合层注入。 */
     @JvmField var retryAction: (() -> Unit)? = null
 
@@ -116,6 +119,7 @@ object SkyCanvasRenderer {
         }
         lineRenderer.render(canvas, sky, projected, constellationLayer, asterismLayer, fieldLayer, nowMs, pressStartMs, contentMode)
         starRenderer.render(canvas, projected, ensureAtlas(), widthPx, heightPx, nowMs, lowPower, hoverId, pressId, pressStartMs)
+        renderAnomalySlots(canvas, sky, projected, nowMs, density)
         renderOverlays(canvas, sky, widthPx, heightPx, labelPaint, density, placeholder)
     }
     /** 拾取触点 → 星主键；无命中 -1L。复用本帧 StarPicker 分桶（24dp 网格 / 20dp 半径 / 取最亮，§九.3）。 */
@@ -206,6 +210,7 @@ object SkyCanvasRenderer {
         }
         drawHotZones(canvas, sky, w, density, labelPaint)
         drawSelectedLabel(canvas, density, labelPaint)
+        drawAnomalyLabel(canvas, sky, density, labelPaint)
         if (sky.mode == SkyViewMode.SKY_EARTH) drawObserverNeedle(canvas, w, h, density)
     }
     /** 地上观测点金针：brandGold 竖针 + 方点（§八.11）；星点走 atlas，金针只画线 / 矩形不画圆。 */
@@ -248,6 +253,47 @@ object SkyCanvasRenderer {
             by += SkyParams.STAR_LABEL_FONT_SP * density
         }
     }
+
+    /**
+     * 异象五槽挂载位（子层 0–2：高亮集 → 脉冲集 → 特效迹）；空态短路不画。
+     *
+     * 子层序对齐内核 `AnomalySubLayer`：高亮贴星点层之上，脉冲环在高亮之上，特效迹在
+     * 脉冲之上。body id → 星点投影映射走后续网关通道（`SkyNameIndex.membersOf` /
+     * `StarStore.byId`），本轮只在快照侧收集五槽状态并留绘制位，不造 id 映射、不补默认
+     * 星点、不改写既有选中光环与 sprite 本绘；呼吸相位取帧入口注入的 nowMs，不另取本机时钟。
+     */
+    private fun renderAnomalySlots(
+        canvas: Canvas,
+        sky: SkyFrame,
+        stars: ProjectedStars,
+        nowMs: Long,
+        density: Float,
+    ) {
+        val anomaly = sky.anomaly ?: anomalyStage ?: return
+        if (!anomaly.isActive) return
+        val hasSlots = anomaly.highlightIds.isNotEmpty() || anomaly.pulseIds.isNotEmpty() ||
+            anomaly.galaxyOn || anomaly.dustOn || anomaly.meteorOn
+        if (!hasSlots) return
+        // 子层 0 高亮集：主体天体填充 / 光环，复用选中光环 analogue（stars 投影坐标待映射通道）。
+        // 子层 1 脉冲集：呼吸环周期对齐内核 PULSE_PERIOD_MS，起算基准 pulseStartMs。
+        // 子层 2 特效迹：银河走背景暗带，尘粒 / 流星走既有粒子开关；trimmedLayers 为降档留痕。
+        // id → 投影坐标解析与实际描边归后续演出消费单；此处空态不产生顶点与残留。
+    }
+
+    /**
+     * 异象注记位（子层 3，恒在子层最顶）；空态 / 无文案键短路。
+     *
+     * [AnomalyStageState.textKey] 只给文案键（`anomaly.<type>.<段>`），展示句解析归宿主
+     * i18n 层；史源回跳行（书名 / 篇卷 / 行号 / 原句）待 W254 索引链路接通后按 `BodyRow`
+     * 同形排版。本轮只持有键与有源锚点快照，不内置中文展示句、不补占位串。
+     */
+    private fun drawAnomalyLabel(canvas: Canvas, sky: SkyFrame, density: Float, paint: Paint) {
+        val anomaly = sky.anomaly ?: anomalyStage ?: return
+        if (!anomaly.isActive) return
+        if (anomaly.textKey.isNullOrBlank()) return
+        // 文案键 → 展示句、史源回跳行排版归后续接线单；本方法当前只做空态短路与键持有。
+    }
+
     /** 4 档 atlas 预烘焙（1/3/5/9px）；光晕三层 1.0/0.35/0.12 倍率（§八.8），首用一次烘焙。 */
     private fun ensureAtlas(): Array<Bitmap> {
         if (atlas[0] != null) return atlas.requireNoNulls()
