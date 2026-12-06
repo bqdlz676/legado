@@ -97,8 +97,18 @@ class ErrataCollationTest {
 
     @Test
     fun `单章差异超阈整章跳过不逐字展开走Aligned`() {
-        val base = revision("底本", "千字文" to "天地玄黄宇宙洪荒日月盈昃辰宿列张")
-        val other = revision("他本", "千字文" to "天地玄红宇宙洪仓日月盈昃辰宿列张")
+        // 生产口径：全部章超阈落 Divergent；部分章跳过、其余章逐字对照才落 Aligned。
+        // 夹具补一章两版逐字一致的章，保住「部分跳过」的 Aligned 分支。
+        val base = revision(
+            "底本",
+            "千字文" to "天地玄黄宇宙洪荒日月盈昃辰宿列张",
+            "鹿鸣" to "呦呦鹿鸣食野之苹",
+        )
+        val other = revision(
+            "他本",
+            "千字文" to "天地玄红宇宙洪仓日月盈昃辰宿列张",
+            "鹿鸣" to "呦呦鹿鸣食野之苹",
+        )
 
         val result = ErrataCollation.collate(base, other, diffThreshold = 2)
 
