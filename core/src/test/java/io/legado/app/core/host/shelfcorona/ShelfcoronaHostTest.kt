@@ -1,9 +1,9 @@
 package io.legado.app.core.host.shelfcorona
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 
 /**
  * 檐冠线脚状态机单测：逐条对照派单判据，断言均为具体值——改坏行为即变红。

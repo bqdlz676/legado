@@ -1,8 +1,8 @@
 package io.legado.app.core.host.readingcollegium2
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
 /**
  * 共读院状态机单测：逐条对照派单判据，断言均为具体值——改坏行为即变红。
