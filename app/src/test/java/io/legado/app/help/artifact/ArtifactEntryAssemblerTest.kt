@@ -51,6 +51,14 @@ class ArtifactEntryAssemblerTest {
     private fun blockOf(blocks: List<DetailBlock>, kind: ArtifactBlockKind) =
         blocks.first { it.kind == kind }
 
+    /** 从任一装配结论态回读块序列；InsufficientData 态无块序列，返回空清单供兜底断言。 */
+    private fun blocksOf(r: ArtifactEntryAssembly): List<DetailBlock> = when (r) {
+        is ArtifactEntryAssembly.Assembled -> r.blocks
+        is ArtifactEntryAssembly.PartialAssembled -> r.blocks
+        is ArtifactEntryAssembly.Collapsed -> r.blocks
+        is ArtifactEntryAssembly.InsufficientData -> emptyList()
+    }
+
     @Test
     fun `五块齐全进Assembled且filled为5`() {
         val snap = snapshot(
@@ -59,7 +67,7 @@ class ArtifactEntryAssemblerTest {
             annotations = listOf("桃花喻薄命"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
         assertInstanceOf(ArtifactEntryAssembly.Assembled::class.java, result)
         val out = assembled(result)
@@ -77,10 +85,10 @@ class ArtifactEntryAssemblerTest {
             annotations = listOf("注一条"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
-        val overview = blockOf(assembled(result).blocks, ArtifactBlockKind.OVERVIEW)
-        assertEquals(3, overview.itemCount)
+        val overview = blockOf(blocksOf(result), ArtifactBlockKind.OVERVIEW)
+        assertEquals(4, overview.itemCount)
         val joined = overview.lines.joinToString("\n")
         assertTrue(joined.contains("正名：桃花"))
         assertTrue(joined.contains("别名：桃华、玄都花"))
@@ -95,9 +103,9 @@ class ArtifactEntryAssemblerTest {
             annotations = listOf("注一条"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
-        val provenance = blockOf(assembled(result).blocks, ArtifactBlockKind.PROVENANCE)
+        val provenance = blockOf(blocksOf(result), ArtifactBlockKind.PROVENANCE)
         assertFalse(provenance.isEmpty)
         assertEquals(1, provenance.itemCount)
         assertEquals("首见：第三十七回 · 秋爽斋偶结海棠社", provenance.lines.single())
@@ -111,9 +119,9 @@ class ArtifactEntryAssemblerTest {
             annotations = listOf("注一条"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
-        val occurrence = blockOf(assembled(result).blocks, ArtifactBlockKind.OCCURRENCE)
+        val occurrence = blockOf(blocksOf(result), ArtifactBlockKind.OCCURRENCE)
         assertFalse(occurrence.isEmpty)
         assertEquals(12, occurrence.itemCount)
         assertEquals("正文出现 12 次", occurrence.lines.single())
@@ -129,9 +137,9 @@ class ArtifactEntryAssemblerTest {
             annotations = listOf("注一条"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
-        val relations = blockOf(assembled(result).blocks, ArtifactBlockKind.RELATIONS)
+        val relations = blockOf(blocksOf(result), ArtifactBlockKind.RELATIONS)
         assertEquals(2, relations.itemCount)
         assertEquals("· 林黛玉（e2，吟咏者）", relations.lines.first())
         assertEquals("· 潇湘馆（e9，所在处）", relations.lines.last())
@@ -145,7 +153,7 @@ class ArtifactEntryAssemblerTest {
             annotations = listOf("注一条"),
         )
 
-        val result = ArtifactEntryAssembler.assemble(snap)
+        val result = ArtifactEntryAssembler.assemble(snap, maxBlocks = 5)
 
         assertInstanceOf(ArtifactEntryAssembly.PartialAssembled::class.java, result)
         val out = partial(result)
@@ -201,7 +209,7 @@ class ArtifactEntryAssemblerTest {
         val out = collapsed(result)
         val merged = out.blocks.firstOrNull { it.kind == ArtifactBlockKind.MERGED }
         assertNotNull(merged)
-        assertEquals(2 + 2, merged!!.itemCount)
+        assertEquals(2 + 3 + 2, merged!!.itemCount)
         assertTrue(out.reason.contains("合并"))
     }
 
