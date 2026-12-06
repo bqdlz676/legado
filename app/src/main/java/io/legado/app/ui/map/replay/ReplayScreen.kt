@@ -2,6 +2,7 @@ package io.legado.app.ui.map.replay
 
 // F-73 冻结：本模块无具体规格，暂停扩写与新派单；须先出 ≥2 份候选规格→独立选型→再重做（审计 表四#6，U11 回放，待 D17 壳吸收后定去留）
 
+import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -92,6 +94,8 @@ fun ReplayScreenHost(
     val campaign = activeDirector.campaign
     val nowMs = System.currentTimeMillis()
     val birthStage = activeDirector.birthStage(nowMs)
+    // 实体标注文字画笔跨帧复用；热路径不 new Paint（口径同力导向图画布）。
+    val entityPaint = rememberReplayTextPaint()
 
     Box(
         modifier = modifier
@@ -109,6 +113,8 @@ fun ReplayScreenHost(
         Canvas(Modifier.fillMaxSize()) {
             val shimmer = 0.98f + 0.02f * ((tick and 1).toFloat())
             drawRect(Color(ReplaySurface.silkBase).copy(alpha = shimmer))
+            // 实体绘制 pass：棋子 / 兵锋 / 交战遭遇特效 / 势力多边形，全部读导演层派生状态。
+            drawReplayEntities(activeDirector, nowMs, entityPaint)
         }
 
         // 地形降级标志：DEM 缺失 / 解码失败回落平面时右上角一行小字提示；不阻断推演。
@@ -320,6 +326,18 @@ private fun PhaseCopperDots(director: ReplayDirector) {
                     Color(if (active) ReplayTokens.brandGold else ReplayTokens.brandCopper),
                 )
             }
+        }
+    }
+}
+
+/** 实体标注文字画笔跨帧复用：热路径不 new Paint（口径同力导向图画布）。 */
+@Composable
+private fun rememberReplayTextPaint(): Paint {
+    val density = LocalDensity.current
+    return remember {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = Paint.Align.CENTER
+            textSize = with(density) { 10.sp.toPx() }
         }
     }
 }
