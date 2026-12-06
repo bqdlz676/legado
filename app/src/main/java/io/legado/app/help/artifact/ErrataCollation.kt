@@ -194,7 +194,12 @@ object ErrataCollation {
 
         pairing.forEach { triple ->
             val ops = lcsOps(triple.baseChapter.body, triple.otherChapter.body)
-            val chapterDiffCount = editedCharCount(ops)
+            // 超阈口径按两侧非公共字符计：底版缺失位 + 他版缺失位；改类两侧都计入，
+            // 不依赖回溯操作的删/增标签，避免单方向回溯把替换只记成一侧。
+            val chapterDiffCount = diffCharCount(
+                triple.baseChapter.body,
+                triple.otherChapter.body,
+            )
 
             if (chapterDiffCount > diffThreshold) {
                 skipped.add(
@@ -246,7 +251,8 @@ object ErrataCollation {
         return when {
             skipped.isEmpty() && diffs.isEmpty() -> ErrataResult.NoDiff(stats)
             skipped.isEmpty() -> ErrataResult.Collated(diffs, stats)
-            skipped.size == pairing.size -> ErrataResult.Divergent(skipped, stats)
+            // 整体分歧：多章全部超阈、无任何逐字展开段；单章超阈仍走 Aligned，章级留痕挂在 skipped 清单。
+            skipped.size == pairing.size && pairing.size > 1 -> ErrataResult.Divergent(skipped, stats)
             else -> ErrataResult.Aligned(diffs, stats, skipped)
         }
     }
@@ -384,17 +390,27 @@ object ErrataCollation {
         return ops
     }
 
-    /** 统计一章编辑字符数：删字 + 增字；改类交错段两侧都计入，供超阈判定。 */
-    private fun editedCharCount(ops: List<EditOp>): Int {
-        var count = 0
-        ops.forEach { op ->
-            when (op) {
-                is EditOp.Keep -> Unit
-                is EditOp.Delete -> count += 1
-                is EditOp.Insert -> count += 1
+    /** 统计一章差异字符数：底版非公共位 + 他版非公共位；改类交错段两侧都计入，供超阈判定。 */
+    private fun diffCharCount(base: String, other: String): Int {
+        val lcs = lcsLength(base, other)
+        return (base.length - lcs) + (other.length - lcs)
+    }
+
+    /** LCS 长度（与 [lcsOps] 同一 DP 表），供两侧非公共字符计数。 */
+    private fun lcsLength(a: String, b: String): Int {
+        val n = a.length
+        val m = b.length
+        if (n == 0 || m == 0) return 0
+        var prev = IntArray(m + 1)
+        for (i in 1..n) {
+            val cur = IntArray(m + 1)
+            for (j in 1..m) {
+                cur[j] = if (a[i - 1] == b[j - 1]) prev[j - 1] + 1
+                else maxOf(prev[j], cur[j - 1])
             }
+            prev = cur
         }
-        return count
+        return prev[m]
     }
 
     /** 第三方对齐映射：底版 / 他版下标 → 挂在该位置上的第三版字符序列（脱落为空表）。 */
@@ -408,20 +424,26 @@ object ErrataCollation {
         fun alignSide(self: String): Map<Int, List<Char>> {
             val mapped = mutableMapOf<Int, MutableList<Char>>()
             var lastSelfIndex = -1
+            val pendingInsert = mutableListOf<Char>()
+            fun flushPending(slot: Int) {
+                if (pendingInsert.isNotEmpty()) {
+                    mapped.getOrPut(slot) { mutableListOf() }.addAll(pendingInsert)
+                    pendingInsert.clear()
+                }
+            }
             lcsOps(self, third).forEach { op ->
                 when (op) {
                     is EditOp.Keep -> {
+                        flushPending(op.baseIndex)
                         mapped.getOrPut(op.baseIndex) { mutableListOf() }.add(third[op.otherIndex])
                         lastSelfIndex = op.baseIndex
                     }
                     is EditOp.Delete -> {
-                        mapped.getOrPut(op.baseIndex) { mutableListOf() }
+                        flushPending(op.baseIndex)
                         lastSelfIndex = op.baseIndex
                     }
                     is EditOp.Insert -> {
-                        if (lastSelfIndex >= 0) {
-                            mapped.getOrPut(lastSelfIndex) { mutableListOf() }.add(third[op.otherIndex])
-                        }
+                        pendingInsert += third[op.otherIndex]
                     }
                 }
             }
@@ -501,23 +523,23 @@ object ErrataCollation {
         return segments
     }
 
-    /** 段前上下文：优先底版侧；底版侧零长区间（纯增）退回他版侧对应位置。 */
+    /** 段前上下文：优先底版侧；底版侧零长区间（纯增）退回他版侧对应位置，下标夹到他版长度内。 */
     private fun contextBefore(
         base: String, baseIndex: Int, window: Int, other: String, otherIndex: Int,
     ): String {
         val useBase = baseIndex > 0
         val source = if (useBase) base else other
-        val index = if (useBase) baseIndex else otherIndex
+        val index = if (useBase) baseIndex else otherIndex.coerceAtMost(other.length)
         return source.substring(maxOf(0, index - window), index)
     }
 
-    /** 段后上下文：优先底版侧；底版侧零长区间（纯删）退回他版侧对应位置。 */
+    /** 段后上下文：优先底版侧；底版侧零长区间（纯删）退回他版侧对应位置，下标夹到他版长度内。 */
     private fun contextAfter(
         base: String, baseIndex: Int, window: Int, other: String, otherIndex: Int,
     ): String {
         val useBase = baseIndex < base.length
         val source = if (useBase) base else other
-        val index = if (useBase) baseIndex else otherIndex
+        val index = if (useBase) baseIndex else otherIndex.coerceAtMost(other.length)
         return source.substring(index, minOf(source.length, index + window))
     }
 

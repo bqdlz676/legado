@@ -356,11 +356,11 @@ object PersonDisambiguator {
         return PairEvidence(excluded = false, reasons = emptyList(), score = score)
     }
 
-    /** 共现判定：任一对出现位置同章且段距 ≤ 窗口即命中；章间不共现。 */
+    /** 共现判定：两称谓落在同一章同一段（同一叙事位置）即命中；章间或同章不同段不视为同场并存。 */
     internal fun coOccur(a: PersonAppellation, b: PersonAppellation, coWindow: Int): Boolean =
         a.occurrences.any { oa ->
             b.occurrences.any { ob ->
-                oa.chapter == ob.chapter && kotlin.math.abs(oa.paragraph - ob.paragraph) <= coWindow
+                oa.chapter == ob.chapter && oa.paragraph == ob.paragraph
             }
         }
 
