@@ -1,0 +1,3752 @@
+# core / core/host 类清单（机检）
+
+类 3748 个，跨文件 1576 个，其中简单类名在他处另有同名 247 个。
+
+- `HostLifecycleState` enum class，`core/host/HostLifecycle.kt:22`，文件 127 行 —— 宿主壳生命周期契约（core 纯 JVM 内核 · 功能侧冻结项，视觉接缝）。 〔为什么需要本文件〕既有 [ReadingHost]  [S
+- `HostLifecycleEvent` sealed interface，`core/host/HostLifecycle.kt:39`，文件 127 行 —— 生命周期事件封闭集合；装配层把系统回调翻译成本对象，迁移器只认本集合。
+- `LifecycleResult` data class，`core/host/HostLifecycle.kt:64`，文件 127 行 —— 生命周期迁移结果。 @param next 迁移后的生命周期态；非法时保持入参原态 @param legal `true` 合法迁移；`fa
+- `HostLifecycleMachine` object，`core/host/HostLifecycle.kt:83`，文件 127 行 —— 宿主生命周期迁移器（纯函数，归功能侧）。 迁移表（态 × 事件 → 态；未列组合一律非法拦截，不抛异常）： - CREATED --Show
+- `ReadingHost` interface，`core/host/ReadingHost.kt:18`，文件 99 行 —— Host 类接口（视觉接缝）——边界：**交互契约在功能侧，渲染在视觉侧**。 口径（2026-11-30 用户最新口径，勿误读成「UI 也
+- `ReadingHostReducer` object，`core/host/ReadingHost.kt:73`，文件 99 行 —— 交互状态迁移器（纯函数，归功能侧）：当前快照 + 动作 → 下一个快照。 为什么归 core：迁移规则是零 android import 的
+- `SheetHostContract` interface，`core/host/SheetHostContract.kt:26`，文件 216 行 —— U6 半屏 Sheet · 交互契约（功能侧冻结项，视觉接缝）。 〔边界口径〕与 [ReadingHost] 同一纪律：本契约只声明交互状态
+- `SheetHostReducer` object，`core/host/SheetHostContract.kt:131`，文件 216 行
+- `AnnotationSearchResult` data class，`core/host/annotationsearch/AnnotationSearchHost.kt:19`，文件 138 行 —— 状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。 @param state 迁移后的检索快照 @param mark 判定标
+- `AnnotationSearchHost` class，`core/host/annotationsearch/AnnotationSearchHost.kt:36`，文件 138 行 —— 批注检索状态机（纯 JVM，无渲染、无系统时钟）。 迁移口径： - 关键词首尾去空白、连续空白折叠为单空格、大小写归一；归一化后为空则不过滤
+- `SearchField` enum class，`core/host/annotationsearch/AnnotationSearchModel.kt:4`，文件 84 行 ⚠同名2处 —— 检索字段：批注正文  批注笔记  所属书名。 *
+- `AnnoRow` data class，`core/host/annotationsearch/AnnotationSearchModel.kt:19`，文件 84 行 —— 批注检索单行记录。 @param id 批注唯一标识，稳定不变 @param bookTitle 所属书名，BOOK 字段检索命中此列 @p
+- `AnnoSearchState` data class，`core/host/annotationsearch/AnnotationSearchModel.kt:34`，文件 84 行 —— 批注检索只读快照：当前字段、归一化关键词、命中行列表、命中条数。 @param field 当前检索字段 @param keyword 归一
+- `AnnotationSearchEvent` sealed interface，`core/host/annotationsearch/AnnotationSearchModel.kt:47`，文件 84 行 —— 批注检索状态机输入事件封闭集合。 视觉层只把检索操作翻译成这些事件；匹配与排序规则全部收口在 [AnnotationSearchHost]，
+- `AnnotationSearchMark` enum class，`core/host/annotationsearch/AnnotationSearchModel.kt:68`，文件 84 行 —— 事件回执标记：OK 正常通过；INVALID 非法输入；REJECTED 被规则拦截；NORMALIZED 关键词被归一化。 *
+- `AnnotationSearchStage` enum class，`core/host/annotationsearch/AnnotationSearchModel.kt:77`，文件 84 行 —— 宿主显式四态：Ready  Degraded  Empty  Failed。 *
+- `AnnotationSearchStats` data class，`core/host/annotationsearch/AnnotationSearchStats.kt:16`，文件 92 行 —— 批注检索状态机只读累计统计：事件总数、被拒数、非法数、钳制数、归一化数、重排数。 为什么独立于判定：统计只做累计上报，不参与状态迁移；两个口
+- `AnnotationSearchStatsRecorder` class，`core/host/annotationsearch/AnnotationSearchStats.kt:43`，文件 92 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `AnnotListHost` class，`core/host/annotlist/AnnotListHost.kt:24`，文件 204 行 —— 批注列表状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §3 判据）： - 类型筛选：kindFilter 空集 = 全部显示；非
+- `AnnotKind` enum class，`core/host/annotlist/AnnotListModel.kt:9`，文件 93 行 —— 批注类型：对应古籍五种标记中的四种，第五种由上层扩展。 *
+- `Annotation` data class，`core/host/annotlist/AnnotListModel.kt:26`，文件 93 行 ⚠同名2处 —— 一条批注。 @property id 批注唯一标识；完全同 id 只保留首条。 @property bookId 所属书籍标识。 @prop
+- `AnnotState` data class，`core/host/annotlist/AnnotListModel.kt:42`，文件 93 行 —— 批注快照（不可变，外部只读）。 @property items 当前类型筛选后可见的批注；原始全量列表保存在 Host 内部。 @prope
+- `AnnotEvent` sealed interface，`core/host/annotlist/AnnotListModel.kt:49`，文件 93 行 —— 事件封闭集合：批注侧发动作，迁移规则收口在 [AnnotListHost]。 *
+- `AnnotMark` enum class，`core/host/annotlist/AnnotListModel.kt:77`，文件 93 行 —— 本包内收口标记。 [PLAIN] 常规通过；[INVALID] 引用了不存在的 id 或无待删项却确认；[DEGRADED] 有去重。
+- `AnnotStage` enum class，`core/host/annotlist/AnnotListModel.kt:87`，文件 93 行 —— 宿主四态：[Ready] 常规；[Degraded] 有去重或非法 id 被拒；[Empty] 零批注； [Failed] 数据缺失，携带可
+- `AnnotListStats` data class，`core/host/annotlist/AnnotListStats.kt:11`，文件 35 行 —— 批注列表统计只读快照（累计计数，不参与状态判定）。 口径（对齐 §5 统计契约，按本包取子集）：eventTotal = Host 收到的每
+- `AudioBarHost` class，`core/host/audiobar/AudioBarHost.kt:20`，文件 220 行 —— 配乐五段切换与播放条状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 五段切轨：[AudioEvent.SetStage
+- `TrackStage` enum class，`core/host/audiobar/AudioBarModel.kt:9`，文件 93 行 —— 五段配乐：部署 → 进军 → 交战 → 尾声 → 终曲。 *
+- `AudioState` data class，`core/host/audiobar/AudioBarModel.kt:26`，文件 93 行 —— 播放条快照（不可变，外部只读）。 @property stage 当前配乐段落。 @property playing 是否在播放。 @pro
+- `AudioEvent` sealed interface，`core/host/audiobar/AudioBarModel.kt:35`，文件 93 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [AudioBarHost]。 *
+- `AudioMark` enum class，`core/host/audiobar/AudioBarModel.kt:59`，文件 93 行 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `AudioStage` enum class，`core/host/audiobar/AudioBarModel.kt:87`，文件 93 行 —— 宿主显式状态。 - [Ready] 常规； - [Degraded] 有进度钳制； - [Empty] 未选轨； - [Failed] 状态
+- `AudioBarStats` data class，`core/host/audiobar/AudioBarStats.kt:11`，文件 37 行 —— 配乐播放条统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数本包语义下恒为 0，保留字段位； 非法
+- `AuthorPageHost` class，`core/host/authorpage/AuthorPageHost.kt:24`，文件 154 行 —— 作者主页迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - followState 只允许 NONE  FOLLOWING，其他
+- `AuthorInfo` data class，`core/host/authorpage/AuthorPageModel.kt:28`，文件 94 行 —— 作者资料。 @property name 作者名。 @property bio 作者简介；null 由 Host 兜底为 [BIO_PLAC
+- `AuthorState` data class，`core/host/authorpage/AuthorPageModel.kt:42`，文件 94 行 —— 作者主页不可变快照。 @property info 作者资料；无作者为 null。 @property books 作者名下作品名表。 @p
+- `AuthorEvent` sealed interface，`core/host/authorpage/AuthorPageModel.kt:49`，文件 94 行 —— 事件封闭集合：动作只经此进入 Host，不允许外部就地改 [AuthorState]。 *
+- `AuthorMark` enum class，`core/host/authorpage/AuthorPageModel.kt:67`，文件 94 行 —— 事件处置标记：最近一次事件被 Host 如何收口。 *
+- `AuthorStage` enum class，`core/host/authorpage/AuthorPageModel.kt:88`，文件 94 行 —— 宿主显式状态：Ready  Degraded（有 invalid  reconciled） Empty（无作者） Failed（数据缺失且已
+- `AuthorPageStats` data class，`core/host/authorpage/AuthorPageStats.kt:17`，文件 43 行 —— 作者主页统计快照（只读累计，不参与状态判定）。 口径（本包子集）： - eventTotal：Host 收到的每一条事件； - reject
+- `BackupSyncHost` class，`core/host/backupsync/BackupSyncHost.kt:24`，文件 239 行 —— 备份同步迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 修订号比对：本地新于远端需上传，远端新于本地需下载，同号异指纹判冲突
+- `SyncPhase` enum class，`core/host/backupsync/BackupSyncModel.kt:20`，文件 109 行 —— 同步阶段：空闲  上传中  下载中  冲突待决  全部完成  失败。 *
+- `SyncEntry` data class，`core/host/backupsync/BackupSyncModel.kt:37`，文件 109 行 —— 单条目两侧修订快照。 @property key 条目标识。 @property localRev 本地修订号；本地缺侧记 -1L。 @pr
+- `SyncState` data class，`core/host/backupsync/BackupSyncModel.kt:52`，文件 109 行 —— 同步快照（不可变，外部只读）。 @property phase 当前阶段。 @property entries 全部比对条目。 @prope
+- `SyncEvent` sealed interface，`core/host/backupsync/BackupSyncModel.kt:71`，文件 109 行 —— 同步事件封闭集合：迁移规则收口在 [BackupSyncHost]。 *
+- `SyncMark` enum class，`core/host/backupsync/BackupSyncModel.kt:93`，文件 109 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `BackupSyncStats` data class，`core/host/backupsync/BackupSyncStats.kt:16`，文件 42 行 —— 备份同步统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `BackupWorkerHost` class，`core/host/backupworker/BackupWorkerHost.kt:21`，文件 220 行 —— 备份分片工作状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：totalBytes = 所有 chunk byt
+- `WorkPhase` enum class，`core/host/backupworker/BackupWorkerModel.kt:13`，文件 85 行 —— 工作相位五态。 [IDLE] 未开工或计划已复位；[RUNNING] 进行中；[PAUSED] 已暂停； [DONE] 全部分片完成；[FA
+- `WorkChunk` data class，`core/host/backupworker/BackupWorkerModel.kt:28`，文件 85 行 —— 分片。 @property id 分片标识；不存在  已完成的 id 在 [BackupWorkerHost] 接单时被拒。 @proper
+- `WorkState` data class，`core/host/backupworker/BackupWorkerModel.kt:42`，文件 85 行 —— 工作状态快照（不可变，外部只读）。 @property phase 当前相位。 @property chunks 分片清单，顺序与计划一致。
+- `BackupWorkerEvent` sealed interface，`core/host/backupworker/BackupWorkerModel.kt:50`，文件 85 行 —— 事件封闭集合：上层发动作，迁移规则收口在 [BackupWorkerHost]。 *
+- `BackupWorkerMark` enum class，`core/host/backupworker/BackupWorkerModel.kt:78`，文件 85 行 —— 本包内收口标记。 [PLAIN] 常规；[REJECTED] 不存在  已完成  暂停态丢弃；[INVALID] 非法分片输入； [CLAM
+- `BackupWorkerStats` data class，`core/host/backupworker/BackupWorkerStats.kt:12`，文件 36 行 —— 备份分片工作统计快照（只读累计，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `BindingThreadHost` class，`core/host/bindingthread/BindingThreadHost.kt:23`，文件 200 行 —— 线装书脊状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① holes 按 y 升序稳定排序；y 不在 [0,1] 的
+- `Hole` data class，`core/host/bindingthread/BindingThreadModel.kt:16`，文件 66 行 ⚠同名2处 —— 书脊孔位（不可变，外部只读）。 @property index 孔位序号（输入顺序号，便于追溯来源）。 @property y 孔位纵向位置
+- `ThreadState` data class，`core/host/bindingthread/BindingThreadModel.kt:28`，文件 66 行 —— 缝线状态快照（不可变，外部只读）。 @property holes 归一化并按 y 升序稳定排序后的孔位（判据①）。 @property t
+- `BindingThreadEvent` sealed interface，`core/host/bindingthread/BindingThreadModel.kt:35`，文件 66 行 —— 事件封闭集合：书脊侧发动作，归一与缝制规则收口在 [BindingThreadHost]。 *
+- `BindingThreadMark` enum class，`core/host/bindingthread/BindingThreadModel.kt:50`，文件 66 行 —— 本包内收口标记：常规接受  越界孔丢弃  张力钳制  不足三孔  空态拒入  封顶空转。 *
+- `BindingThreadStage` enum class，`core/host/bindingthread/BindingThreadModel.kt:60`，文件 66 行 —— 宿主四态：Ready  Degraded（有 dropped  clamped  tooFew） Empty（无孔） Failed。 *
+- `BindingThreadStats` data class，`core/host/bindingthread/BindingThreadStats.kt:11`，文件 37 行 —— 书脊缝线统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `BookCardGridHost` class，`core/host/bookcardgrid/BookCardGridHost.kt:25`，文件 200 行 —— 书架卡片网格状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：spanCount 按宽度与档位推导（COMPAC
+- `CardSize` enum class，`core/host/bookcardgrid/BookCardGridModel.kt:4`，文件 95 行 —— 卡片尺寸档位：紧凑  常规  大卡。 *
+- `CardItem` data class，`core/host/bookcardgrid/BookCardGridModel.kt:18`，文件 95 行 —— 书架卡片条目（不可变）。 @property id 条目唯一标识。 @property title 书名；null 或空白由面板兜底为「未知
+- `GridState` data class，`core/host/bookcardgrid/BookCardGridModel.kt:33`，文件 95 行 ⚠同名2处 —— 网格快照（不可变，外部只读）。 @property items 当前条目（原始值，兜底文案在展示侧解析）。 @property size 当
+- `GridEvent` sealed interface，`core/host/bookcardgrid/BookCardGridModel.kt:41`，文件 95 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [BookCardGridHost]。 *
+- `GridMark` enum class，`core/host/bookcardgrid/BookCardGridModel.kt:59`，文件 95 行 ⚠同名2处 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `GridStage` enum class，`core/host/bookcardgrid/BookCardGridModel.kt:89`，文件 95 行 ⚠同名2处 —— 宿主显式状态： - [Ready] 常规； - [Degraded] 出现过兜底或钳制； - [Empty] 空表； - [Failed] 
+- `BookCardGridStats` data class，`core/host/bookcardgrid/BookCardGridStats.kt:11`，文件 37 行 —— 书架网格统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 宽度非法等被拒收次数； 非法数本包
+- `BookclaspHost` class，`core/host/bookclasp/BookclaspHost.kt:22`，文件 209 行 —— 书扣状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，长度  张力钳制与 卡滞判定收口在本类，接线侧只能发事件不能就地改状态；
+- `ClaspSpec` data class，`core/host/bookclasp/BookclaspModel.kt:14`，文件 73 行 —— 书扣规格（不可变，外部只读）。 @property tongueMm 扣舌长度 mm，钳到 [4, 40]，越界计 clamped（判据①）
+- `ClaspState` data class，`core/host/bookclasp/BookclaspModel.kt:26`，文件 73 行 —— 书扣状态快照（不可变，外部只读）。 @property spec 当前规格。 @property angleDeg 扣合角度 = 30 + 
+- `BookclaspEvent` sealed interface，`core/host/bookclasp/BookclaspModel.kt:33`，文件 73 行 —— 事件封闭集合：函套侧发动作，钳制、卡滞与扣合校验规则收口在 [BookclaspHost]。 *
+- `BookclaspMark` enum class，`core/host/bookclasp/BookclaspModel.kt:49`，文件 73 行 —— 本包内收口标记：常规接受  双向钳制  太紧卡滞  被拒  非法输入。 *
+- `BookclaspStage` enum class，`core/host/bookclasp/BookclaspModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  stiff） Empty（未设扣舌） Failed。 *
+- `BookclaspStats` data class，`core/host/bookclasp/BookclaspStats.kt:12`，文件 34 行 —— 书扣统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `BookcornerHost` class，`core/host/bookcorner/BookcornerHost.kt:22`，文件 223 行 —— 书角折页状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，折角与标记 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件
+- `CornerSpec` data class，`core/host/bookcorner/BookcornerModel.kt:14`，文件 74 行 ⚠同名2处 —— 折角规格（不可变，外部只读）。 @property angleDeg 翻折角度，钳到 [0, 180]；180 为完全翻折（判据①②）。 @
+- `CornerState` data class，`core/host/bookcorner/BookcornerModel.kt:25`，文件 74 行 ⚠同名2处 —— 书角状态快照（不可变，外部只读）。 @property spec 当前折角规格；无书况时角度恒 0、marked 为 false（判据③）。
+- `BookcornerEvent` sealed interface，`core/host/bookcorner/BookcornerModel.kt:31`，文件 74 行 —— 事件封闭集合：封面侧发动作，折角规则收口在 [BookcornerHost]。 *
+- `BookcornerMark` enum class，`core/host/bookcorner/BookcornerModel.kt:44`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  标记强制满折  角度归零清标记  同角幂等  拒入  非有限输入进 Failed。 *
+- `BookcornerStage` enum class，`core/host/bookcorner/BookcornerModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  forced  cleared） Empty（无书况） Failed。 *
+- `BookcornerStats` data class，`core/host/bookcorner/BookcornerStats.kt:12`，文件 38 行 —— 书角折页统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `BookCoverMosaicHost` class，`core/host/bookcovermosaic/BookCoverMosaicHost.kt:20`，文件 183 行 —— 封面马赛克状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §2 判据）： - 列数只接受 2..6，其余回落默认 [DEFAULT
+- `CoverCell` data class，`core/host/bookcovermosaic/BookCoverMosaicModel.kt:15`，文件 76 行 —— 单枚封面格子（不可变）。 @property id 格子稳定标识，同权重排序时按字典序兜底，保证输出确定性。 @property cover
+- `MosaicState` data class，`core/host/bookcovermosaic/BookCoverMosaicModel.kt:28`，文件 76 行 —— 马赛克当前快照（不可变，外部只读）。 @property cells 已排定的格子序列：weight 降序，同 weight 按 id 字典
+- `MosaicEvent` sealed interface，`core/host/bookcovermosaic/BookCoverMosaicModel.kt:35`，文件 76 行 —— 马赛克链封闭事件集合：视觉侧发动作，收口规则落在 [BookCoverMosaicHost]。 *
+- `MosaicMark` enum class，`core/host/bookcovermosaic/BookCoverMosaicModel.kt:61`，文件 76 行 —— 本包内收口标记。 [PLAIN] 常规更新； [INVALID] 非法列数或非正权重被归一； [CLAMPED] 间距越界被钳制； [PLA
+- `MosaicStage` enum class，`core/host/bookcovermosaic/BookCoverMosaicModel.kt:70`，文件 76 行 —— 宿主三态：[Ready] 就绪；[Degraded] 出现过 invalidclampedplaceholder；[Empty] 无格子；[
+- `BookCoverMosaicStats` data class，`core/host/bookcovermosaic/BookCoverMosaicStats.kt:10`，文件 34 行 —— 封面马赛克统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 被规则拦下不改快照的事件（本包当
+- `BookDetailPaneHost` class，`core/host/bookdetailpane/BookDetailPaneHost.kt:21`，文件 151 行 —— 书籍详情面板迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - [DetailEvent.DataReady] 按 key 去重
+- `DetailField` data class，`core/host/bookdetailpane/BookDetailPaneModel.kt:23`，文件 87 行 —— 单条书籍详情字段。 @property key 字段标识（去重依据，重复 key 后写覆盖）。 @property value 字段原值；n
+- `DetailState` data class，`core/host/bookdetailpane/BookDetailPaneModel.kt:36`，文件 87 行 —— 书籍详情面板不可变快照。 @property title 书籍标题。 @property fields 已按 key 去重后的字段表（原始值
+- `DetailEvent` sealed interface，`core/host/bookdetailpane/BookDetailPaneModel.kt:44`，文件 87 行 —— 事件封闭集合：动作只经此进入 Host，不允许外部就地改 [DetailState]。 *
+- `DetailMark` enum class，`core/host/bookdetailpane/BookDetailPaneModel.kt:66`，文件 87 行 —— 事件处置标记：最近一次事件被 Host 如何收口。 *
+- `DetailStage` enum class，`core/host/bookdetailpane/BookDetailPaneModel.kt:81`，文件 87 行 —— 宿主显式状态：Ready  Degraded（有 fallback 或 overwrite） Empty（无字段） Failed（数据缺失且
+- `BookDetailPaneStats` data class，`core/host/bookdetailpane/BookDetailPaneStats.kt:15`，文件 37 行 —— 书籍详情面板统计快照（只读累计，不参与状态判定）。 口径（本包子集）： - eventTotal：Host 收到的每一条事件； - reje
+- `BookembossHost` class，`core/host/bookemboss/BookembossHost.kt:24`，文件 204 行 —— 封面压印状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，深度钳制  角度回绕  偏置投影规则收口在本类，接线侧只能发事件不能
+- `EmbossSpec` data class，`core/host/bookemboss/BookembossModel.kt:14`，文件 70 行 —— 压印规格（不可变，外部只读）。 @property depthMm 印压深度（毫米），钳到 [0.1, 1.2]，越界计 clamped（判
+- `EmbossState` data class，`core/host/bookemboss/BookembossModel.kt:26`，文件 70 行 —— 压印状态快照（不可变，外部只读）。 @property spec 当前压印规格；未设深度时为 Empty（判据⑥）。 @property h
+- `BookembossEvent` sealed interface，`core/host/bookemboss/BookembossModel.kt:33`，文件 70 行 —— 事件封闭集合：压印侧发动作，钳制  回绕  无压印判定规则收口在 [BookembossHost]。 *
+- `BookembossMark` enum class，`core/host/bookemboss/BookembossModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  深度或偏置钳制  角度回绕  无压印  空态或 Failed 拒入。 *
+- `BookembossStage` enum class，`core/host/bookemboss/BookembossModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  wrapped  flat） Empty（未设深度） Failed。 *
+- `BookembossStats` data class，`core/host/bookemboss/BookembossStats.kt:12`，文件 36 行 —— 封面压印统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `BookendshadeHost` class，`core/host/bookendshade/BookendshadeHost.kt:22`，文件 172 行 —— 书挡阴影状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，衰减与限额规则 收口在本类，接线侧只能发事件不能就地改状态；适用条件
+- `ShadeSpec` data class，`core/host/bookendshade/BookendshadeModel.kt:14`，文件 62 行 ⚠同名2处 —— 单条端侧阴影（不可变，外部只读）。 @property index 所属书本在书架序列中的序号（判据④升序排序）。 @property in
+- `ShadeState` data class，`core/host/bookendshade/BookendshadeModel.kt:25`，文件 62 行 ⚠同名2处 —— 书挡阴影状态快照（不可变，外部只读）。 @property shades 参与阴影的书本条目序列；强度为 0 的条目不进入列表。 @prop
+- `BookendshadeEvent` sealed interface，`core/host/bookendshade/BookendshadeModel.kt:31`，文件 62 行 —— 事件封闭集合：书架侧发动作，衰减与限额规则收口在 [BookendshadeHost]。 *
+- `ShadeMark` enum class，`core/host/bookendshade/BookendshadeModel.kt:41`，文件 62 行 —— 本包内收口标记：常规接受  越界钳制  超量限额  无书拒入。 *
+- `ShadeStage` enum class，`core/host/bookendshade/BookendshadeModel.kt:56`，文件 62 行 —— 宿主四态：Ready  Degraded（有 clamped  limited） Empty（无书） Failed。 *
+- `BookendshadeStats` data class，`core/host/bookendshade/BookendshadeStats.kt:12`，文件 34 行 —— 书挡阴影统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `BookinlayHost` class，`core/host/bookinlay/BookinlayHost.kt:22`，文件 194 行 —— 镶嵌状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，种类白名单  宽度钳制与 嵌位留边判定收口在本类，接线侧只能发事件不能就
+- `InlaySpec` data class，`core/host/bookinlay/BookinlayModel.kt:14`，文件 73 行 —— 嵌片规格（不可变，外部只读）。 @property kind 嵌片种类，只允许 "玉""贝""漆""木"，其他回落 "漆"，计 invali
+- `InlayState` data class，`core/host/bookinlay/BookinlayModel.kt:26`，文件 73 行 —— 镶嵌状态快照（不可变，外部只读）。 @property spec 当前嵌片规格。 @property insetMm 嵌位留边 = max(
+- `BookinlayEvent` sealed interface，`core/host/bookinlay/BookinlayModel.kt:33`，文件 73 行 —— 事件封闭集合：装帧侧发动作，种类白名单、宽度钳制与嵌位判定规则收口在 [BookinlayHost]。 *
+- `BookinlayMark` enum class，`core/host/bookinlay/BookinlayModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  非法种类  宽度钳制  超封面宽  重复幂等  空态拒入。 *
+- `BookinlayStage` enum class，`core/host/bookinlay/BookinlayModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 invalid  clamped  oversize） Empty（未设种类） Failed。
+- `BookinlayStats` data class，`core/host/bookinlay/BookinlayStats.kt:11`，文件 37 行 —— 镶嵌统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `BookLoanCardResult` data class，`core/host/bookloancard/BookLoanCardHost.kt:21`，文件 182 行 —— 状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。 @param state 迁移后的借阅快照 @param mark 判定标
+- `BookLoanCardHost` class，`core/host/bookloancard/BookLoanCardHost.kt:39`，文件 182 行 —— 借书卡片状态机（纯 JVM，无渲染、无系统时钟）。 迁移口径（对应派单判据）： - 判据①：dueMs < outMs 的记录视为脏数据丢弃
+- `LoanRecord` data class，`core/host/bookloancard/BookLoanCardModel.kt:12`，文件 77 行 —— 一条借书记录（不可变值对象）。 @param bookKey 书籍唯一键；同键多条记录由 Host 按借出时间归一 @param borro
+- `LoanState` data class，`core/host/bookloancard/BookLoanCardModel.kt:26`，文件 77 行 —— 借书卡片只读快照：当前在册记录 + 逾期判定所用参照时刻。 @param records 已过滤脏数据、已按 bookKey 归一、已兜底借
+- `BookLoanCardEvent` sealed interface，`core/host/bookloancard/BookLoanCardModel.kt:37`，文件 77 行 —— 借书卡片状态机输入事件封闭集合。 视觉层只把借阅行为与批量装载翻译成这些事件；归一与判定全部收口在 [BookLoanCardHost]，外
+- `BookLoanCardMark` enum class，`core/host/bookloancard/BookLoanCardModel.kt:60`，文件 77 行 —— 事件处置标记：OK 正常通过；REJECTED 被规则拦截；DROPPED 脏数据；OVERWRITE 同键归一；FILLED 借阅人兜底。
+- `BookLoanCardStage` enum class，`core/host/bookloancard/BookLoanCardModel.kt:70`，文件 77 行 —— 宿主显式四态：Ready  Degraded  Empty  Failed。 *
+- `BookLoanCardStats` data class，`core/host/bookloancard/BookLoanCardStats.kt:17`，文件 87 行 —— 借书卡片状态机只读累计统计：事件总数、被拒数、脏数据数、同键归一数、 借阅人兜底数、当前逾期在册数。 为什么独立于判定：统计只做累计上报，不
+- `BookLoanCardStatsRecorder` class，`core/host/bookloancard/BookLoanCardStats.kt:44`，文件 87 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `BookmarkMarkHost` class，`core/host/bookmarkmark/BookmarkMarkHost.kt:21`，文件 208 行 —— 书签增删状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §4 判据）： - 默认上限 [DEFAULT_MAX]；达上限后 Add
+- `Bookmark` data class，`core/host/bookmarkmark/BookmarkMarkModel.kt:16`，文件 67 行 ⚠同名2处 —— 书签记录。 @property id 书签唯一标识。 @property chapterIndex 所在章节全量下标。 @property 
+- `MarkState` data class，`core/host/bookmarkmark/BookmarkMarkModel.kt:29`，文件 67 行 ⚠同名2处 —— 书签快照（不可变，外部只读）。 @property bookmarks 按 (chapterIndex, offset, id) 确定性排序
+- `MarkEvent` sealed interface，`core/host/bookmarkmark/BookmarkMarkModel.kt:35`，文件 67 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [BookmarkMarkHost]。 *
+- `MarkMark` enum class，`core/host/bookmarkmark/BookmarkMarkModel.kt:56`，文件 67 行 —— 本包内收口标记。[PLAIN] 常规；[REJECTED] 达上限被拒；[INVALID] 目标不存在；[CLAMPED] 备注被截断；[D
+- `MarkStage` enum class，`core/host/bookmarkmark/BookmarkMarkModel.kt:61`，文件 67 行 —— 宿主四态：[Ready] 常规；[Degraded] 有重复已合并；[Empty] 零书签；[Failed] 数据缺失。
+- `BookmarkMarkStats` data class，`core/host/bookmarkmark/BookmarkMarkStats.kt:11`，文件 35 行 —— 书签增删统计快照（只读累计，不参与状态判定）。 口径：eventTotal = Host 收到的每一条事件；rejectedCount = 
+- `BookplateframeHost` class，`core/host/bookplateframe/BookplateframeHost.kt:24`，文件 160 行 —— 书票框状态机迁移器（纯 JVM，可单测）。 职责：接收 [BookplateframeEvent]，依据本包冻结的迁移规则产出下一个 [Fr
+- `FrameSpec` data class，`core/host/bookplateframe/BookplateframeModel.kt:16`，文件 73 行 —— 画幅规格快照（不可变，外部只读）。 @property widthMm 画幅宽度（毫米）；未设尺寸时为 0。 @property heigh
+- `FrameState` data class，`core/host/bookplateframe/BookplateframeModel.kt:29`，文件 73 行 —— 书票框状态快照（不可变，外部只读）。 @property spec 当前画幅规格；未设尺寸时长宽与内边距均为 0。 @property as
+- `BookplateframeEvent` sealed interface，`core/host/bookplateframe/BookplateframeModel.kt:36`，文件 73 行 —— 事件封闭集合：视觉侧只发事件，钳制  极端判定  重钳规则收口在 [BookplateframeHost]。 *
+- `BookplateframeMark` enum class，`core/host/bookplateframe/BookplateframeModel.kt:49`，文件 73 行 —— 本包内收口标记：常规接受  长宽比钳制  极端长宽比  尺寸变化后内边距重钳  非法输入拒入。 *
+- `BookplateframeStage` enum class，`core/host/bookplateframe/BookplateframeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  extreme  reclamped） Empty（未设尺寸） Failed
+- `BookplateframeStats` data class，`core/host/bookplateframe/BookplateframeStats.kt:10`，文件 32 行 —— 书票框统计快照（只读累计，不参与状态判定）。 口径：eventTotal = Host 收到的事件总数；rejectedCount = 非法
+- `BookridgeHost` class，`core/host/bookridge/BookridgeHost.kt:23`，文件 226 行 —— 书脊棱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，棱深  高光宽度 公式与钳制回落规则收口在本类，接线侧只能发事件不能就
+- `BookridgeSpec` data class，`core/host/bookridge/BookridgeModel.kt:14`，文件 73 行 —— 书脊棱规格（不可变，外部只读）。 @property thicknessMm 书厚（毫米），钳到 [8, 80]，越界计 clamped（判
+- `BookridgeState` data class，`core/host/bookridge/BookridgeModel.kt:26`，文件 73 行 —— 书脊棱状态快照（不可变，外部只读）。 @property spec 当前书厚与卷册序号；未设厚度时为 Empty（判据⑥）。 @proper
+- `BookridgeEvent` sealed interface，`core/host/bookridge/BookridgeModel.kt:33`，文件 73 行 —— 事件封闭集合：设厚度  设卷册  复位；钳制、回落与幂等规则收口在 [BookridgeHost]。 *
+- `BookridgeMark` enum class，`core/host/bookridge/BookridgeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  厚度钳制  卷册非法回落  连续相同幂等  拒入  非法输入。 *
+- `BookridgeStage` enum class，`core/host/bookridge/BookridgeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  invalid） Empty（未设厚度） Failed。 *
+- `BookridgeStats` data class，`core/host/bookridge/BookridgeStats.kt:12`，文件 36 行 —— 书脊棱统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `BooksealHost` class，`core/host/bookseal/BooksealHost.kt:23`，文件 211 行 —— 藏书印状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，印面归一与落印规则收口在本类，接线侧只能发事件不能就地改状态； 适
+- `SealImpression` data class，`core/host/bookseal/BooksealModel.kt:16`，文件 76 行 —— 落印印面（不可变快照，外部只读）。 @property sizeMm 印面边长（mm），已钳到 [8, 40]。 @property ink
+- `BooksealState` data class，`core/host/bookseal/BooksealModel.kt:28`，文件 76 行 —— 藏书印状态快照。 @property impression 当前印面；null 表示尚未落印。 @property anchor 落印位置：
+- `BooksealEvent` sealed interface，`core/host/bookseal/BooksealModel.kt:34`，文件 76 行 —— 事件封闭集合：印面侧发动作，迁移规则收口在 [BooksealHost]。 *
+- `BooksealRole` enum class，`core/host/bookseal/BooksealModel.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  非法泥色  小印残缺  输入被拒  完成落印。 *
+- `BooksealStage` enum class，`core/host/bookseal/BooksealModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  invalid  chipped） Empty（未落印） Failed（携带
+- `BooksealStats` data class，`core/host/bookseal/BooksealStats.kt:12`，文件 38 行 —— 藏书印统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数 
+- `BookshelfEditHost` class，`core/host/bookshelfedit/BookshelfEditHost.kt:22`，文件 199 行 —— 书架批量编辑迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - NONE 态下 [ShelfEditEvent.ToggleSe
+- `EditMode` enum class，`core/host/bookshelfedit/BookshelfEditModel.kt:12`，文件 97 行 —— 编辑模式：NONE 浏览  SELECT 点选  MOVE 待搬组。 *
+- `ShelfRow` data class，`core/host/bookshelfedit/BookshelfEditModel.kt:30`，文件 97 行 ⚠同名2处 —— 书架行。 @property id 行唯一标识。 @property title 书名，不参与判定。 @property groupId 所
+- `EditState` data class，`core/host/bookshelfedit/BookshelfEditModel.kt:44`，文件 97 行 —— 编辑面板快照（不可变）。 @property mode 当前编辑模式。 @property selected 已勾选行 id 集合。 @pr
+- `ShelfEditEvent` sealed interface，`core/host/bookshelfedit/BookshelfEditModel.kt:52`，文件 97 行 —— 事件封闭集合：动作只经此进入 Host，不允许外部就地改 [EditState]。 *
+- `EditMark` enum class，`core/host/bookshelfedit/BookshelfEditModel.kt:76`，文件 97 行 —— 事件处置标记：最近一次事件被 Host 如何收口。 *
+- `EditStage` enum class，`core/host/bookshelfedit/BookshelfEditModel.kt:91`，文件 97 行 —— 宿主显式状态：Ready  Degraded（全选有截断） Empty（无可编辑项） Failed（不可解释的坏状态）。 *
+- `BookshelfEditStats` data class，`core/host/bookshelfedit/BookshelfEditStats.kt:15`，文件 37 行 —— 书架编辑统计快照（只读累计，不参与状态判定）。 口径（本包子集）： - eventTotal：Host 收到的每一条事件； - reject
+- `BookstrapHost` class，`core/host/bookstrap/BookstrapHost.kt:22`，文件 223 行 —— 书脊起脊带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，归一与带宽缩放 规则收口在本类，接线侧只能发事件不能就地改状态；适
+- `BandSpec` data class，`core/host/bookstrap/BookstrapModel.kt:15`，文件 70 行 —— 起脊带（不可变，外部只读）。 @property index 带序序号，同序重复保留先到者（判据⑤）。 @property position
+- `StrapState` data class，`core/host/bookstrap/BookstrapModel.kt:27`，文件 70 行 —— 书脊带状态快照（不可变，外部只读）。 @property bands 归一、去重之后的起脊带序列。 @property thicknessM
+- `BookstrapEvent` sealed interface，`core/host/bookstrap/BookstrapModel.kt:33`，文件 70 行 —— 事件封闭集合：装订侧发动作，归一与缩放规则收口在 [BookstrapHost]。 *
+- `BookstrapMark` enum class，`core/host/bookstrap/BookstrapModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  越界钳制  同序去重  空态拒入  非有限输入进 Failed。 *
+- `BookstrapStage` enum class，`core/host/bookstrap/BookstrapModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  deduped） Empty（未设厚度） Failed。 *
+- `BookstrapStats` data class，`core/host/bookstrap/BookstrapStats.kt:12`，文件 34 行 —— 书脊带统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `BookSummaryHost` class，`core/host/booksummary/BookSummaryHost.kt:28`，文件 179 行 —— 书籍摘要状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 简介超 [ABSTRACT_MAX_LEN] 字截断并补省略号
+- `SummaryMeta` data class，`core/host/booksummary/BookSummaryModel.kt:27`，文件 100 行 —— 书籍元信息（规范化后的快照；非法字段已由 Host 回落到合法值）。 @property title 书名，原样保留，不做空白兜底。 @pr
+- `SummaryState` data class，`core/host/booksummary/BookSummaryModel.kt:41`，文件 100 行 —— 摘要状态快照（不可变，外部只读）。 @property meta 当前书籍元信息；null 表示尚未载入任何书籍。 @property ab
+- `BookSummaryEvent` sealed interface，`core/host/booksummary/BookSummaryModel.kt:54`，文件 100 行 —— 摘要事件封闭集合：迁移规则收口在 [BookSummaryHost]。 *
+- `BookSummaryMark` enum class，`core/host/booksummary/BookSummaryModel.kt:73`，文件 100 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `BookSummaryStage` enum class，`core/host/booksummary/BookSummaryModel.kt:82`，文件 100 行 —— 宿主显式状态：[Ready] 正常；[Degraded] 有截断  空白  非法回落；[Empty] 无 meta；[Failed] 失败预
+- `BookSummaryStats` data class，`core/host/booksummary/BookSummaryStats.kt:15`，文件 39 行 —— 摘要统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件； -
+- `BooktasselHost` class，`core/host/booktassel/BooktasselHost.kt:23`，文件 202 行 —— 书签穗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，穗长钳制、股数派生与 相位回绕收口在本类，接线侧只能发事件不能就地改状
+- `TasselSpec` data class，`core/host/booktassel/BooktasselModel.kt:14`，文件 73 行 —— 书签穗规格（不可变，外部只读）。 @property strandCount 穗股数，由 ceil(lengthCm) 派生并钳到 [2, 
+- `TasselState` data class，`core/host/booktassel/BooktasselModel.kt:26`，文件 73 行 —— 书签穗状态快照（不可变，外部只读）。 @property spec 当前钳制与派生之后的规格。 @property phase 摆动相位，回
+- `BooktasselEvent` sealed interface，`core/host/booktassel/BooktasselModel.kt:33`，文件 73 行 —— 事件封闭集合：书签侧发动作，钳制  派生  相位规则收口在 [BooktasselHost]。 *
+- `BooktasselMark` enum class，`core/host/booktassel/BooktasselModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  纠缠  幂等重复  空态拒入  非有限输入进 Failed。 *
+- `BooktasselStage` enum class，`core/host/booktassel/BooktasselModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  tangled） Empty（未设穗长） Failed。 *
+- `BooktasselStats` data class，`core/host/booktassel/BooktasselStats.kt:12`，文件 36 行 —— 书签穗统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `BrushtipHost` class，`core/host/brushtip/BrushtipHost.kt:24`，文件 174 行 —— 笔锋状态机迁移器（纯 JVM，可单测）。 职责：接收 [BrushtipEvent]，依据本包冻结的迁移规则产出下一个 [BrushtipS
+- `StrokeSample` data class，`core/host/brushtip/BrushtipModel.kt:13`，文件 68 行 —— 单次落笔采样：speed 为相对行笔速度（归一化前原始量），pressure 为压感（原始量）。
+- `BrushtipState` data class，`core/host/brushtip/BrushtipModel.kt:22`，文件 68 行 —— 笔锋快照：samples 为当前笔道保留的采样序列（超容量裁最旧），width 为最近一帧笔迹 宽度，taper 为收笔回锋值（仅 End 
+- `BrushtipEvent` sealed interface，`core/host/brushtip/BrushtipModel.kt:31`，文件 68 行 —— 事件封闭集合：Host 只认这一集合，外部不得就地改状态。
+- `BrushtipMark` enum class，`core/host/brushtip/BrushtipModel.kt:50`，文件 68 行 —— 最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[REJECTED] 非有限样本丢弃；[CLAMPED] 速度  压感越界被
+- `BrushtipStage` enum class，`core/host/brushtip/BrushtipModel.kt:62`，文件 68 行 —— 宿主四态：[Ready] 常规；[Degraded] 曾有 rejected  clamped  trimmed； [Empty] 未落笔；
+- `BrushtipStats` data class，`core/host/brushtip/BrushtipStats.kt:10`，文件 32 行 —— 笔锋统计快照（只读累计，不参与状态判定）。 口径：eventTotal = Host 收到的事件总数；rejectedCount = 非有限
+- `CacheCleanHost` class，`core/host/cacheclean/CacheCleanHost.kt:22`，文件 210 行 —— 缓存清理状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：保护类目即使被点选也不清，计 skippedProte
+- `CleanPhase` enum class，`core/host/cacheclean/CacheCleanModel.kt:6`，文件 110 行 —— 清理流程阶段：空闲  扫描中  清理中  完成  失败。
+- `CacheItem` data class，`core/host/cacheclean/CacheCleanModel.kt:30`，文件 110 行 —— 单条缓存条目。 @property category 类目名（与点选集合同名匹配）。 @property sizeBytes 占用字节数。 
+- `CleanState` data class，`core/host/cacheclean/CacheCleanModel.kt:44`，文件 110 行 —— 清理快照（不可变，外部只读）。 @property phase 当前流程阶段。 @property items 扫描拿到的条目清单（件内复制
+- `CacheCleanEvent` sealed interface，`core/host/cacheclean/CacheCleanModel.kt:55`，文件 110 行 —— 清理事件封闭集合：视觉侧只负责把扫描结果  点选  进度回报翻译成事件， 迁移规则收口在 [CacheCleanHost]。
+- `CleanMark` enum class，`core/host/cacheclean/CacheCleanModel.kt:74`，文件 110 行 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `CleanStage` enum class，`core/host/cacheclean/CacheCleanModel.kt:104`，文件 110 行 —— 宿主显式状态： - [Ready] 常规； - [Degraded] 出现过保护跳过或字节钳制； - [Empty] 无可清条目； - [F
+- `CacheCleanStats` data class，`core/host/cacheclean/CacheCleanStats.kt:15`，文件 39 行 —— 缓存清理统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `FillKind` enum class，`core/host/card/CardAppearanceProvider.kt:12`，文件 123 行 —— 底面外观族语义名；不绑定具体色值，具体底色由实现方按档位注入。 *
+- `ShadowTier` enum class，`core/host/card/CardAppearanceProvider.kt:33`，文件 123 行 —— 阴影层级档位名；不持有 elevation dp 数值，只表达「无  低  常  抬升  下压」五档语义。 *
+- `RadiusLevel` enum class，`core/host/card/CardAppearanceProvider.kt:51`，文件 123 行 —— 圆角档位名；不持有 dp 数值，只表达轮廓软硬语义。 *
+- `SpacingLevel` enum class，`core/host/card/CardAppearanceProvider.kt:66`，文件 123 行 —— 间距档位名；不持有 dp 数值，只表达疏密语义。 *
+- `GrainSlot` data class，`core/host/card/CardAppearanceProvider.kt:82`，文件 123 行 —— 颗粒材质槽位。 @param enabled 是否叠加材质颗粒；false 时强度区间无意义 @param intensityRange 颗
+- `CardAppearanceProvider` interface，`core/host/card/CardAppearanceProvider.kt:94`，文件 123 行 —— 外观槽位注入接口：外部使用者实现本接口，把自选的配色  阴影  圆角  间距  颗粒 组合接到卡片内核；core 只按 [CardHostC
+- `NoopCardAppearanceProvider` class，`core/host/card/CardAppearanceProvider.kt:116`，文件 123 行 —— Noop 占位实现：装配缺失时返回最低档中性槽位，供视觉侧按「未配置」兜底，不崩。 本类不给任何具体色值  数值，仅让接口在缺省装配下有确定
+- `CardHostContract` interface，`core/host/card/CardHostContract.kt:18`，文件 187 行 —— D29 卡片功能单元 · 交互契约（功能侧冻结项，视觉接缝）。 〔边界口径〕与 [io.legado.app.core.host.Readi
+- `CardExportName` object，`core/host/card/CardHostContract.kt:172`，文件 187 行 —— 分享卡导出文件名纯函数（镜像旧 `ShareCard.shareCardFileName`，`ShareCard.kt:228-234`）。
+- `CardHostReducer` object，`core/host/card/CardHostReducer.kt:15`，文件 119 行 —— 卡片交互状态迁移器（纯函数，归功能侧）：当前快照 + 动作 → 下一个快照 + 返回键吞并标记。 为什么归 core：迁移规则是零 andr
+- `CardListItem` data class，`core/host/card/CardListReducer.kt:28`，文件 170 行 —— 列表项：稳定去重键 + 不可变内容快照。 @param key 去重稳定标识（bookUrl  条目 id 等）；空白键视为非法项，插入被拒
+- `CardListOutcome` enum class，`core/host/card/CardListReducer.kt:34`，文件 170 行 —— 列表变更结果类别（供宿主埋点  断言回读，不携带视觉量）。 *
+- `CardListAction` sealed interface，`core/host/card/CardListReducer.kt:55`，文件 170 行 —— 列表动作封闭集合；reducer 只认本集合。 *
+- `CardListResult` data class，`core/host/card/CardListReducer.kt:80`，文件 170 行 —— 列表变更结果。 @param items 变更后的新列表（输入列表不被就地改写） @param outcome 变更类别 @param co
+- `CardListReducer` object，`core/host/card/CardListReducer.kt:97`，文件 170 行 —— 卡片列表 reducer（纯函数政策对象）。 政策要点： - **不可变**：返回新列表，原列表与原 [CardListItem] 字段均不
+- `CardModelNormalizeContract` object，`core/host/card/CardModelNormalizeContract.kt:23`，文件 417 行 —— 卡片模型归一纯函数契约（core 纯 JVM 内核 · 异构来源卡片 → 统一可展示模型）。 〔为什么需要本文件〕宿主层收到的卡片来自多条通
+- `ChapterbadgeHost` class，`core/host/chapterbadge/ChapterbadgeHost.kt:22`，文件 194 行 —— 章节徽标状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，档位归一与 汇总规则收口在本类，接线侧只能发事件不能就地改状态；适用
+- `BadgeStateBadge` data class，`core/host/chapterbadge/ChapterbadgeModel.kt:15`，文件 72 行 —— 单章徽记（不可变，外部只读）。 @property index 章节下标；<0 丢弃（判据④）。 @property status 归一化档
+- `ChapterbadgeState` data class，`core/host/chapterbadge/ChapterbadgeModel.kt:27`，文件 72 行 —— 章节徽标状态快照（不可变，外部只读）。 @property badges 归一、剔负下标、裁限之后的徽记序列。 @property summ
+- `ChapterbadgeEvent` sealed interface，`core/host/chapterbadge/ChapterbadgeModel.kt:33`，文件 72 行 —— 事件封闭集合：目录侧发动作，归一与汇总规则收口在 [ChapterbadgeHost]。 *
+- `ChapterbadgeMark` enum class，`core/host/chapterbadge/ChapterbadgeModel.kt:43`，文件 72 行 —— 本包内收口标记：常规接受  状态非法回落  批注优先  平票  负下标丢弃  超量裁前 300  空态拒入。 *
+- `ChapterbadgeStage` enum class，`core/host/chapterbadge/ChapterbadgeModel.kt:66`，文件 72 行 —— 宿主四态：Ready  Degraded（有 invalid  annotated  tie  dropped  trimmed） Empt
+- `ChapterbadgeStats` data class，`core/host/chapterbadge/ChapterbadgeStats.kt:13`，文件 41 行 —— 章节徽标统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ChapterListPaneHost` class，`core/host/chapterlistpane/ChapterListPaneHost.kt:25`，文件 178 行 —— 章节列表面板状态机迁移器（纯 JVM，可单测）。 职责：接收 [PaneEvent]，依据本包冻结的迁移规则产出下一个 [PaneState
+- `ChapterMark` enum class，`core/host/chapterlistpane/ChapterListPaneModel.kt:14`，文件 92 行 —— 单行章节标记：[NONE] 未标记；[READ] 已读；[CURRENT] 当前章节（优先于 READ）； [BOOKMARKED] 书签。
+- `ChapterRow` data class，`core/host/chapterlistpane/ChapterListPaneModel.kt:28`，文件 92 行 —— 目录行。 @property index 源顺序下的章节索引（与展示顺序无关）。 @property title 章节标题。 @proper
+- `PaneState` data class，`core/host/chapterlistpane/ChapterListPaneModel.kt:41`，文件 92 行 —— 面板快照。 @property rows 源顺序目录行；[reversed] 只影响展示顺序，不改 index 语义。 @property 
+- `PaneEvent` sealed interface，`core/host/chapterlistpane/ChapterListPaneModel.kt:50`，文件 92 行 —— 事件封闭集合：视觉侧只发动作，Host 只认这一集合，外部不得就地改状态。
+- `PaneMark` enum class，`core/host/chapterlistpane/ChapterListPaneModel.kt:75`，文件 92 行 —— 最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[REJECTED] 索引越界被驳回；[PRIORITY] 当前行 READ
+- `PaneStage` enum class，`core/host/chapterlistpane/ChapterListPaneModel.kt:86`，文件 92 行 —— 宿主四态：必须显式落态。 [Ready] 常规；[Degraded] 曾有越界驳回；[Empty] 无目录数据；[Failed] 数据缺失并
+- `ChapterListPaneStats` data class，`core/host/chapterlistpane/ChapterListPaneStats.kt:10`，文件 30 行 —— 章节列表面板统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的全部事件；拒数 = Jump  MarkRead 索
+- `ChapterPrefetchHost` class，`core/host/chapterprefetch/ChapterPrefetchHost.kt:26`，文件 218 行 —— 章节预取状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 窗口候选序固定为 center+1、center-1、cent
+- `PrefetchState` data class，`core/host/chapterprefetch/ChapterPrefetchModel.kt:30`，文件 108 行 —— 预取状态快照（不可变，外部只读）。 @property center 当前阅读章下标；-1 表示尚未设章（Empty 态）。 @proper
+- `PrefetchEvent` sealed interface，`core/host/chapterprefetch/ChapterPrefetchModel.kt:55`，文件 108 行 —— 预取事件封闭集合：阅读侧发动作，迁移规则收口在 [ChapterPrefetchHost]。 *
+- `PrefetchStage` enum class，`core/host/chapterprefetch/ChapterPrefetchModel.kt:81`，文件 108 行 —— 宿主显式状态。 [Ready] 常规预取中；[Degraded] 存在失败但尚未永久跳过的章（待重试）； [Empty] 尚未设章或当前无任
+- `PrefetchMark` enum class，`core/host/chapterprefetch/ChapterPrefetchModel.kt:89`，文件 108 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `ChapterPrefetchStats` data class，`core/host/chapterprefetch/ChapterPrefetchStats.kt:14`，文件 36 行 —— 章节预取统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `ChapterPreviewHost` class，`core/host/chapterpreview/ChapterPreviewHost.kt:26`，文件 197 行 —— 章节预览状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 条目按 index 升序稳定排序，重复 index 保留先到者
+- `PreviewEntry` data class，`core/host/chapterpreview/ChapterPreviewModel.kt:26`，文件 90 行 —— 单条章节预览。 @property index 章节序号，同一份清单内唯一。 @property title 章节标题；空白由 Host 兜
+- `PreviewState` data class，`core/host/chapterpreview/ChapterPreviewModel.kt:38`，文件 90 行 —— 预览状态快照（不可变，外部只读）。 @property entries 已排序去重后的条目清单。 @property currentInde
+- `ChapterPreviewEvent` sealed interface，`core/host/chapterpreview/ChapterPreviewModel.kt:50`，文件 90 行 —— 预览事件封闭集合：迁移规则收口在 [ChapterPreviewHost]。 *
+- `ChapterPreviewMark` enum class，`core/host/chapterpreview/ChapterPreviewModel.kt:69`，文件 90 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `ChapterPreviewStage` enum class，`core/host/chapterpreview/ChapterPreviewModel.kt:78`，文件 90 行 —— 宿主显式状态：[Ready] 正常；[Degraded] 有去重  兜底填充；[Empty] 无条目；[Failed] 失败预留。 *
+- `ChapterPreviewStats` data class，`core/host/chapterpreview/ChapterPreviewStats.kt:14`，文件 38 行 —— 章节预览统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `ChapterruleHost` class，`core/host/chapterrule/ChapterruleHost.kt:23`，文件 228 行 —— 章节分隔线状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，样式归一与层级回落规则收口在本类，接线侧只能发事件不能就地改状
+- `ChapterRuleStyle` data class，`core/host/chapterrule/ChapterruleModel.kt:16`，文件 73 行 —— 单层分隔线样式（不可变）。 @property level 层级，域 [1, 4]；越界在 Host 侧钳回。 @property weig
+- `ChapterRuleState` data class，`core/host/chapterrule/ChapterruleModel.kt:28`，文件 73 行 —— 分隔线状态快照。 @property styles 归一后的样式序列（同 level 只留先到者）。 @property activeLev
+- `ChapterruleEvent` sealed interface，`core/host/chapterrule/ChapterruleModel.kt:34`，文件 73 行 —— 事件封闭集合：分隔线侧发动作，迁移规则收口在 [ChapterruleHost]。 *
+- `RuleRole` enum class，`core/host/chapterrule/ChapterruleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规  越界钳制  高层级强制虚线  同层去重  回落层级  输入被拒。 *
+- `RuleStage` enum class，`core/host/chapterrule/ChapterruleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  forced  deduped  fallback） Empty（无样式） 
+- `ChapterruleStats` data class，`core/host/chapterrule/ChapterruleStats.kt:13`，文件 39 行 —— 章节分隔线统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒
+- `DictCacheHost` class，`core/host/dictcache/DictCacheHost.kt:21`，文件 183 行 —— 词典缓存 LRU 状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：[DictCacheEvent.Get] 命
+- `DictCacheEntry` data class，`core/host/dictcache/DictCacheModel.kt:16`，文件 79 行 —— 词典缓存条目（不可变）。 @property word 词条键；同词重复 [DictCacheEvent.Put] 覆盖 payload，不
+- `CacheState` data class，`core/host/dictcache/DictCacheModel.kt:31`，文件 79 行 —— 缓存快照（不可变，外部只读）。 @property entries 当前条目列表；恒满足 size ≤ capacity。 @propert
+- `DictCacheEvent` sealed interface，`core/host/dictcache/DictCacheModel.kt:39`，文件 79 行 —— 事件封闭集合：壳层发动作，迁移规则收口在 [DictCacheHost]。 *
+- `DictCacheMark` enum class，`core/host/dictcache/DictCacheModel.kt:57`，文件 79 行 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `DictCacheStage` enum class，`core/host/dictcache/DictCacheModel.kt:73`，文件 79 行 —— 宿主显式状态。 - [Ready] 常规； - [Degraded] 有非法容量入参； - [Empty] 空缓存； - [Failed] 
+- `DictCacheStats` data class，`core/host/dictcache/DictCacheStats.kt:11`，文件 39 行 —— 词典缓存统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 空缓存上手动逐出； 非法数 = 容
+- `DictetymonHost` class，`core/host/dictetymon/DictetymonHost.kt:21`，文件 157 行 —— 词源链状态机迁移器（纯 JVM，可单测）：事件进、不可变快照出；归一规则全部收口在本类，不读系统时钟。 迁移要点（对应派单判据）： - 判据
+- `EtymonStep` data class，`core/host/dictetymon/DictetymonModel.kt:14`，文件 61 行 —— 单个词源代际节点：[era] 为代际标签，[gloss] 为本义  释义；空白释义由 Host 过滤，不进快照。 @property era
+- `EtymonState` data class，`core/host/dictetymon/DictetymonModel.kt:23`，文件 61 行 —— 词源链快照：[word] 为查词条目，[steps] 为归一后的代际链，[collapsed] 为折叠态。 不可变，外部只读；链上节点顺序即
+- `EtymonEvent` sealed interface，`core/host/dictetymon/DictetymonModel.kt:30`，文件 61 行 —— 事件封闭集合：查词侧发动作，代际归一与折叠收口在 [DictetymonHost]。 *
+- `EtymonMark` enum class，`core/host/dictetymon/DictetymonModel.kt:46`，文件 61 行 —— 本包内收口标记。 [PLAIN] 常规接受；[REJECTED] 无词条时切换折叠被拒；[DROPPED] 空白释义节点被过滤； [INVA
+- `EtymonStage` enum class，`core/host/dictetymon/DictetymonModel.kt:55`，文件 61 行 —— 宿主四态：Ready  Degraded（有 droppedinvalid） Empty（无词条） Failed（契约对称预留）。 *
+- `DictetymonStats` data class，`core/host/dictetymon/DictetymonStats.kt:11`，文件 35 行 —— 词源链统计只读快照（累计计数，不参与状态判定）；data class 由编译器生成 copyequalshashCodetoString，本
+- `DictionaryPopupHost` class，`core/host/dictionarypopup/DictionaryPopupHost.kt:24`，文件 174 行 —— 词典弹窗状态机迁移器（纯 JVM，可单测）。 职责：接收 [DictionaryEvent]，依据本包冻结的迁移规则产出下一个相位与显式 [
+- `PopupPhase` enum class，`core/host/dictionarypopup/DictionaryPopupModel.kt:12`，文件 79 行 —— 弹窗五相位：空闲  加载中  释义就绪  未查到  失败。 *
+- `DictResult` data class，`core/host/dictionarypopup/DictionaryPopupModel.kt:28`，文件 79 行 —— 词典查询结果快照。 @property word 命中词形；与当前查询词不一致的结果按 stale 丢弃。 @property phonet
+- `DictionaryEvent` sealed interface，`core/host/dictionarypopup/DictionaryPopupModel.kt:38`，文件 79 行 —— 事件封闭集合：视觉侧只发动作，Host 只认这一集合，外部不得就地改状态。
+- `DictMark` enum class，`core/host/dictionarypopup/DictionaryPopupModel.kt:60`，文件 79 行 —— 最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[REJECTED] 空词被拒；[DEDUP] 同词加载中重复查询未重发； 
+- `DictStage` enum class，`core/host/dictionarypopup/DictionaryPopupModel.kt:73`，文件 79 行 —— 宿主四态：必须显式落态。 [Ready] 常规；[Degraded] 曾有 stale 结果被丢弃；[Empty] 空闲无词；[Failed
+- `DictionaryPopupStats` data class，`core/host/dictionarypopup/DictionaryPopupStats.kt:10`，文件 32 行 —— 词典弹窗统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 空词查询；去重数 = 同词加载中重
+- `DictWordCardHost` class，`core/host/dictwordcard/DictWordCardHost.kt:20`，文件 150 行 —— 词条卡片状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 音标为 null 时展示侧回落空串、不占位斜杠，载入计 nul
+- `WordSense` data class，`core/host/dictwordcard/DictWordCardModel.kt:14`，文件 86 行 —— 单个义项。 @property pos 词性标签（如 n.  v.  adj.）。 @property meaning 释义文本；空白释义在
+- `WordCard` data class，`core/host/dictwordcard/DictWordCardModel.kt:27`，文件 86 行 —— 词条卡片。 @property word 词条头。 @property phonetic 音标；null 表示缺音标，展示侧回落空串、不占位
+- `WordCardState` data class，`core/host/dictwordcard/DictWordCardModel.kt:41`，文件 86 行 —— 卡片快照（不可变，外部只读）。 @property card 当前卡片；null 表示无卡片。 @property expanded 义项区
+- `DictWordCardEvent` sealed interface，`core/host/dictwordcard/DictWordCardModel.kt:48`，文件 86 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [DictWordCardHost]。 *
+- `DictWordCardMark` enum class，`core/host/dictwordcard/DictWordCardModel.kt:70`，文件 86 行 —— 本包内收口标记。[PLAIN] 常规；[REJECTED] 无卡片触发收藏  展开；[NOOP] 义项过少展开无效； [DROPPED] 空
+- `DictWordCardStage` enum class，`core/host/dictwordcard/DictWordCardModel.kt:80`，文件 86 行 —— 宿主四态：Ready  Degraded（有 dropped  nullPhonetic） Empty（无卡片） Failed（预留）。 *
+- `DictWordCardStats` data class，`core/host/dictwordcard/DictWordCardStats.kt:10`，文件 34 行 —— 词条卡片统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 无卡片触发收藏  展开； 丢弃数 
+- `FeedHostState` sealed interface，`core/host/discoverfeed/DiscoverFeedHost.kt:15`，文件 252 行 —— 发现页卡流宿主四态：Ready  Degraded（有截断或换位） Empty（零卡且已加载完） Failed。 为什么失败态不清空已有卡：
+- `FeedMark` enum class，`core/host/discoverfeed/DiscoverFeedHost.kt:42`，文件 252 行 —— 事件处置标记：PLAIN 常规；CONSUMED 被消费；REJECTED 翻页条件不满足；ILLEGAL 预留。 *
+- `FeedResult` data class，`core/host/discoverfeed/DiscoverFeedHost.kt:55`，文件 252 行 —— 状态机回执：下一态 + 标记 + 是否被消费 + 可读原因；被拒时卡流保持原样。 @property consumed true = 事件被
+- `DiscoverFeedHost` class，`core/host/discoverfeed/DiscoverFeedHost.kt:71`，文件 252 行 —— 发现页卡流状态机（纯 JVM，无渲染、无持久化）。 迁移口径（对应派单 §4 判据）： - 同 id 只保留首次出现；同类连续不超过 2 张
+- `CardKind` enum class，`core/host/discoverfeed/DiscoverFeedModel.kt:12`，文件 74 行 —— 卡流六类：史话  文物  人物  舆图  名句  合集。 *
+- `FeedCard` data class，`core/host/discoverfeed/DiscoverFeedModel.kt:29`，文件 74 行 —— 一张发现页卡片（状态机输入记录）。 @property id 卡唯一标识；同 id 只保留首次出现。 @property kind 卡类别；
+- `FeedState` data class，`core/host/discoverfeed/DiscoverFeedModel.kt:43`，文件 74 行 —— 卡流只读快照（不可变，外部只读）。 @property cards 当前可见卡片；加载失败时保留已有卡，不清空。 @property pag
+- `FeedEvent` sealed interface，`core/host/discoverfeed/DiscoverFeedModel.kt:51`，文件 74 行 —— 事件封闭集合：上层把数据源与翻页操作翻译成这些事件，迁移规则收口在 [DiscoverFeedHost]。 *
+- `DiscoverFeedStats` data class，`core/host/discoverfeed/DiscoverFeedStats.kt:11`，文件 73 行 —— 发现页卡流统计只读快照（累计计数，不参与状态判定）。 口径（对齐派单 §5 统计契约，按本包取子集）： 事件总数 = Host 收到的每一条
+- `DiscoverFeedStatsRecorder` class，`core/host/discoverfeed/DiscoverFeedStats.kt:36`，文件 73 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `DynastySliderHost` class，`core/host/dynastyslider/DynastySliderHost.kt:23`，文件 236 行 —— 朝代滑条联动状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §3 判据）： - offset 恒钳在 [0,1]，越界 mark 
+- `DynastyBand` data class，`core/host/dynastyslider/DynastySliderModel.kt:16`，文件 72 行 —— 朝代带。 @property id 带唯一标识。 @property name 朝代名。 @property startYear 始年；nu
+- `SliderState` data class，`core/host/dynastyslider/DynastySliderModel.kt:31`，文件 72 行 ⚠同名2处 —— 滑条状态。 @property offset 归一化位置，恒 ∈ [0,1]。 @property snappedIndex 吸附到的可选带
+- `SliderEvent` sealed interface，`core/host/dynastyslider/DynastySliderModel.kt:39`，文件 72 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [DynastySliderHost]。 *
+- `SliderMark` enum class，`core/host/dynastyslider/DynastySliderModel.kt:63`，文件 72 行 —— 本包内收口标记。[PLAIN] 常规；[CLAMPED] offset 越界被钳；[INVALID] 下标越界不动作； [SKIPPED] 
+- `SliderStage` enum class，`core/host/dynastyslider/DynastySliderModel.kt:66`，文件 72 行 —— 宿主四态：Ready  Degraded（存在缺年份带） Empty（零带） Failed（携带 reason）。 *
+- `DynastySliderStats` data class，`core/host/dynastyslider/DynastySliderStats.kt:11`，文件 37 行 —— 朝代滑条统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；被拒数  隐式关闭数本包语义下恒为 0， 保
+- `ExportShelfHost` class，`core/host/exportshelf/ExportShelfHost.kt:22`，文件 243 行 —— 书架导出状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：空选择时 [ExportShelfEvent.SetF
+- `ExportFormat` enum class，`core/host/exportshelf/ExportShelfModel.kt:9`，文件 87 行 —— 导出格式三态：纯文本  逗号分隔表  JSON。 *
+- `ExportRow` data class，`core/host/exportshelf/ExportShelfModel.kt:22`，文件 87 行 —— 待导出书目行。 @property id 书号；选择与去重按此键。 @property title 书名；CSV 下含逗号或引号需转义（判据
+- `ExportState` data class，`core/host/exportshelf/ExportShelfModel.kt:36`，文件 87 行 —— 导出状态快照（不可变，外部只读）。 @property rows 书架空清单；空清单落 Empty。 @property format 当前
+- `ExportShelfEvent` sealed interface，`core/host/exportshelf/ExportShelfModel.kt:44`，文件 87 行 —— 事件封闭集合：上层发动作，迁移规则收口在 [ExportShelfHost]。 *
+- `ExportShelfMark` enum class，`core/host/exportshelf/ExportShelfModel.kt:72`，文件 87 行 —— 本包内收口标记。 [PLAIN] 常规；[REJECTED] 空选择切换  导出、未知书号被拒；[CLAMPED] 全选超上限截断； [FA
+- `ExportShelfStage` enum class，`core/host/exportshelf/ExportShelfModel.kt:81`，文件 87 行 —— 宿主状态：Ready  Degraded(有 fallback 或 escaped)  Empty(无书)  Failed。 *
+- `ExportShelfStats` data class，`core/host/exportshelf/ExportShelfStats.kt:12`，文件 36 行 —— 书架导出统计快照（只读累计，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数 =
+- `FontFallbackHost` class，`core/host/fontfallback/FontFallbackHost.kt:26`，文件 165 行 —— 字体缺字回退状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 裁决按 主字体 → fallbacks 顺序下探，第一个覆
+- `FontChain` data class，`core/host/fontfallback/FontFallbackModel.kt:25`，文件 140 行 —— 一条字体回退链。 @property primary 主字体家族名。 @property fallbacks 按优先级排列的回退家族名；注册
+- `Coverage` data class，`core/host/fontfallback/FontFallbackModel.kt:35`，文件 140 行 ⚠同名2处 —— 码位覆盖表：一组升序、已合并的闭区间。 @property ranges 升序区间列表，相邻  重叠项在注册时已合并。
+- `ResolveState` data class，`core/host/fontfallback/FontFallbackModel.kt:84`，文件 140 行 —— 字体库快照（不可变，外部只读）。 @property chains 家族名 -> 回退链。 @property coverage 家族名 -
+- `FontEvent` sealed interface，`core/host/fontfallback/FontFallbackModel.kt:96`，文件 140 行 —— 字体裁决事件封闭集合：迁移规则收口在 [FontFallbackHost]。 *
+- `ResolveResult` data class，`core/host/fontfallback/FontFallbackModel.kt:112`，文件 140 行 ⚠同名3处 —— 单次裁决回执：命中字体；未命中时 family=null、tofu=true。 *
+- `FontStage` enum class，`core/host/fontfallback/FontFallbackModel.kt:121`，文件 140 行 —— 宿主显式状态。 [Ready] 常规；[Degraded] 注册过程发生过截断或循环引用；[Empty] 未注册；[Failed] 输入非法
+- `FontMark` enum class，`core/host/fontfallback/FontFallbackModel.kt:129`，文件 140 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `FontFallbackStats` data class，`core/host/fontfallback/FontFallbackStats.kt:14`，文件 36 行 —— 字体回退统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `FontListPaneHost` class，`core/host/fontlistpane/FontListPaneHost.kt:23`，文件 159 行 —— 字体列表面板状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 筛选词对家族名大小写不敏感包含匹配，空词不过滤（判据①）；
+- `FontItem` data class，`core/host/fontlistpane/FontListPaneModel.kt:27`，文件 94 行 ⚠同名2处 —— 一条字体条目。 @property family 字体家族名，列表内唯一。 @property path 字体文件路径（仅记录，Host 不
+- `FontListState` data class，`core/host/fontlistpane/FontListPaneModel.kt:41`，文件 94 行 —— 字体列表快照（不可变，外部只读）。 @property items 全部字体条目（含已标记缺失者）。 @property filter 当前
+- `FontListPaneEvent` sealed interface，`core/host/fontlistpane/FontListPaneModel.kt:48`，文件 94 行 —— 字体列表面板事件封闭集合：迁移规则收口在 [FontListPaneHost]。 *
+- `FontListPaneMark` enum class，`core/host/fontlistpane/FontListPaneModel.kt:67`，文件 94 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `FontListPaneStage` enum class，`core/host/fontlistpane/FontListPaneModel.kt:88`，文件 94 行 —— 宿主显式状态。 [Ready] 常规；[Degraded] 发生过缺失标记或非法尺寸；[Empty] 无字体；[Failed] 输入非法。
+- `FontListPaneStats` data class，`core/host/fontlistpane/FontListPaneStats.kt:14`，文件 36 行 —— 字体列表统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `FontSizePlateHost` class，`core/host/fontsizeplate/FontSizePlateHost.kt:21`，文件 218 行 —— 字号面板状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：字号恒钳到 [minSize, maxSize]，越界
+- `FontPlate` data class，`core/host/fontsizeplate/FontSizePlateModel.kt:11`，文件 86 行 —— 字号档位快照（不可变，外部只读）。 @property sizeSp 当前字号（sp），恒钳在 [minSize, maxSize] 内。 
+- `PlateState` data class，`core/host/fontsizeplate/FontSizePlateModel.kt:25`，文件 86 行 ⚠同名3处 —— 字号面板快照（不可变，外部只读）。 @property plate 当前档位。 @property presetIndex 命中的预设下标（
+- `PlateEvent` sealed interface，`core/host/fontsizeplate/FontSizePlateModel.kt:32`，文件 86 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [FontSizePlateHost]。 *
+- `PlateMark` enum class，`core/host/fontsizeplate/FontSizePlateModel.kt:53`，文件 86 行 ⚠同名2处 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `PlateStage` enum class，`core/host/fontsizeplate/FontSizePlateModel.kt:80`，文件 86 行 —— 宿主显式状态： - [Ready] 常规； - [Degraded] 出现过钳制； - [Empty] 未提交且非预设； - [Failed
+- `FontSizePlateStats` data class，`core/host/fontsizeplate/FontSizePlateStats.kt:11`，文件 39 行 —— 字号面板统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 钳后无变化  被拒收次数； 非法数
+- `FootnotePopupHost` class，`core/host/footnotepopup/FootnotePopupHost.kt:24`，文件 178 行 —— 脚注弹窗状态机迁移器（纯 JVM，可单测）。 职责：接收 [PopupEvent]，依据本包冻结的迁移规则产出下一个 [PopupState
+- `Footnote` data class，`core/host/footnotepopup/FootnotePopupModel.kt:17`，文件 83 行 —— 单条脚注。 @property id 脚注唯一标识；[PopupState.footnotes] 以此为键。 @property label
+- `PopupState` data class，`core/host/footnotepopup/FootnotePopupModel.kt:31`，文件 83 行 —— 弹窗快照。 @property footnotes 脚注缓存：id -> 脚注；Close 不清除缓存。 @property openedI
+- `PopupEvent` sealed interface，`core/host/footnotepopup/FootnotePopupModel.kt:41`，文件 83 行 —— 事件封闭集合：视觉侧只发动作，Host 只认这一集合，外部不得就地改状态。
+- `PopupMark` enum class，`core/host/footnotepopup/FootnotePopupModel.kt:64`，文件 83 行 —— 最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[REJECTED] 打开不存在的 id；[CLAMPED] 锚点越界被钳制
+- `PopupStage` enum class，`core/host/footnotepopup/FootnotePopupModel.kt:77`，文件 83 行 —— 宿主四态：必须显式落态。 [Ready] 常规；[Degraded] 曾有锚点越界钳制；[Empty] 无脚注数据；[Failed] 数据缺
+- `FootnotePopupStats` data class，`core/host/footnotepopup/FootnotePopupStats.kt:10`，文件 34 行 —— 脚注弹窗统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的全部事件；拒数 = 打开不存在的 id；钳制数 = 锚点
+- `FrostGlassHost` class，`core/host/frostglass/FrostGlassHost.kt:25`，文件 287 行 —— 磨砂毛玻璃状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 四档内置规格：NONE 全零、LIGHT 60.101.
+- `GlassMode` enum class，`core/host/frostglass/FrostGlassModel.kt:13`，文件 97 行 —— 玻璃磨砂档位：NONE 通透不磨  LIGHT 轻磨  MEDIUM 中磨  HEAVY 重磨。 *
+- `GlassSpec` data class，`core/host/frostglass/FrostGlassModel.kt:28`，文件 97 行 —— 玻璃外观规格（不可变，外部只读）。 @property blurRadiusDp 模糊半径（dp），合法域 [0, 32]。 @proper
+- `GlassState` data class，`core/host/frostglass/FrostGlassModel.kt:42`，文件 97 行 —— 玻璃视图快照（不可变）。 @property mode 当前磨砂档位。 @property spec 生效外观规格。 @property s
+- `FrostGlassEvent` sealed interface，`core/host/frostglass/FrostGlassModel.kt:49`，文件 97 行 —— 事件封闭集合：壳层发动作，迁移规则收口在 [FrostGlassHost]。 *
+- `FrostGlassMark` enum class，`core/host/frostglass/FrostGlassModel.kt:64`，文件 97 行 —— 本包内收口标记：常规接受  被拒  非法输入  覆盖内置  能力回落  越界钳制  自动降档  命中缓存。 *
+- `FrostGlassStage` enum class，`core/host/frostglass/FrostGlassModel.kt:91`，文件 97 行 —— 宿主四态：Ready  Degraded（有 fallback  autoDown） Empty（未设模式） Failed（携带 reaso
+- `FrostGlassStats` data class，`core/host/frostglass/FrostGlassStats.kt:14`，文件 44 行 —— 磨砂毛玻璃统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒
+- `GazetteBannerHost` class，`core/host/gazettebanner/GazetteBannerHost.kt:23`，文件 173 行 —— 邸报横标状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① number < 1 回落 1 计 invalid。 - 
+- `GazetteIssue` data class，`core/host/gazettebanner/GazetteBannerModel.kt:17`，文件 63 行 —— 一期邸报（不可变，外部只读）。 @property number 期号；<1 回落 1（判据①）。 @property seal 印鉴落款；
+- `GazetteState` data class，`core/host/gazettebanner/GazetteBannerModel.kt:29`，文件 63 行 —— 横标状态快照（不可变，外部只读）。 @property issue 当前期号；未载入为 null（判据⑤）。 @property marqu
+- `GazetteBannerEvent` sealed interface，`core/host/gazettebanner/GazetteBannerModel.kt:35`，文件 63 行 —— 事件封闭集合：横幅侧发动作，归一与回绕规则收口在 [GazetteBannerHost]。 *
+- `GazetteBannerMark` enum class，`core/host/gazettebanner/GazetteBannerModel.kt:47`，文件 63 行 —— 本包内收口标记：常规接受  期号非法  标题截断  印鉴兜底  非有限拒入  无期号空转。 *
+- `GazetteBannerStage` enum class，`core/host/gazettebanner/GazetteBannerModel.kt:57`，文件 63 行 —— 宿主四态：Ready  Degraded（有 invalid  truncated  filled） Empty（无期号） Failed。 
+- `GazetteBannerStats` data class，`core/host/gazettebanner/GazetteBannerStats.kt:11`，文件 37 行 —— 邸报横标统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `GildedGlowHost` class，`core/host/gildedglow/GildedGlowHost.kt:26`，文件 269 行 —— 暖金辉光状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① intensity 钳到 [0, 1]、radiusDp 
+- `GlowMode` enum class，`core/host/gildedglow/GildedGlowModel.kt:12`，文件 98 行 —— 辉光作用模式：外缘  内缘  关闭（判据③）。 *
+- `GlowSpec` data class，`core/host/gildedglow/GildedGlowModel.kt:30`，文件 98 行 ⚠同名2处 —— 辉光规格（不可变，外部只读）。 @property intensity 辉光强度，钳到 [0, 1]（判据①）。 @property rad
+- `GlowState` data class，`core/host/gildedglow/GildedGlowModel.kt:43`，文件 98 行 —— 辉光状态快照（不可变，外部只读）。 @property spec 钳制之后的规格。 @property mode 当前模式名（OUTER  
+- `GildedGlowEvent` sealed interface，`core/host/gildedglow/GildedGlowModel.kt:50`，文件 98 行 —— 事件封闭集合：辉光侧发动作，衰减与防抖规则收口在 [GildedGlowHost]。 *
+- `GlowMark` enum class，`core/host/gildedglow/GildedGlowModel.kt:68`，文件 98 行 —— 本包内收口标记：常规接受  越界钳制  模式忽略  同时刻防抖  衰减完毕  拒入  非法模式。 *
+- `GlowStage` enum class，`core/host/gildedglow/GildedGlowModel.kt:92`，文件 98 行 —— 宿主四态：Ready  Degraded（有 clamped  ignored） Empty（未触发） Failed（携带 reason）。
+- `GildedGlowStats` data class，`core/host/gildedglow/GildedGlowStats.kt:13`，文件 43 行 —— 暖金辉光统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `GoldleafHost` class，`core/host/goldleaf/GoldleafHost.kt:26`，文件 222 行 —— 金箔贴面状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① region 只允许 标题  边框  纹章，其他回落 标题
+- `LeafPatch` data class，`core/host/goldleaf/GoldleafModel.kt:18`，文件 76 行 —— 单片金箔贴面（不可变，外部只读）。 @property region 贴面区域名，只允许 标题  边框  纹章，其他回落 标题（判据①）。 
+- `GoldleafState` data class，`core/host/goldleaf/GoldleafModel.kt:30`，文件 76 行 —— 金箔状态快照（不可变，外部只读）。 @property patches 归一化之后的箔片清单。 @property lightAngle 入
+- `GoldleafEvent` sealed interface，`core/host/goldleaf/GoldleafModel.kt:37`，文件 76 行 —— 事件封闭集合：箔片数据就绪  设光照角度  复位；迁移规则收口在 [GoldleafHost]。 *
+- `GoldleafMark` enum class，`core/host/goldleaf/GoldleafModel.kt:49`，文件 76 行 —— 处置标记：常规接受  非法区域  损耗钳制  角度回绕  无箔片  拒入。 *
+- `GoldleafStage` enum class，`core/host/goldleaf/GoldleafModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded(有 invalidclampedwrapped)  Empty(无箔片)  Failed(携带 r
+- `GoldleafStats` data class，`core/host/goldleaf/GoldleafStats.kt:12`，文件 38 行 —— 金箔贴面统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `HapticPlanHost` class，`core/host/hapticplan/HapticPlanHost.kt:25`，文件 197 行 —— 触感计划状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §4 判据）： - 固定序列：LONG_PRESS 单 MEDIUM 40
+- `HapticKind` enum class，`core/host/hapticplan/HapticPlanModel.kt:9`，文件 82 行 —— 触感种类；未知来源以 null 进入事件，由 Host 落 Degraded。 *
+- `Strength` enum class，`core/host/hapticplan/HapticPlanModel.kt:18`，文件 82 行 ⚠同名2处 —— 强度档位；序列内只许非递减：LIGHT < MEDIUM < HEAVY。 *
+- `Pulse` data class，`core/host/hapticplan/HapticPlanModel.kt:31`，文件 82 行 —— 一次脉冲。 @property atMs 脉冲起点（毫秒），由事件携带的 atMs 派生，不读系统时钟。 @property strengt
+- `HapticPlan` data class，`core/host/hapticplan/HapticPlanModel.kt:38`，文件 82 行 —— 当前触感计划（不可变，外部只读）。 *
+- `HapticEvent` sealed interface，`core/host/hapticplan/HapticPlanModel.kt:43`，文件 82 行 —— 事件封闭集合：上层发动作，迁移规则收口在 [HapticPlanHost]。 *
+- `HapticMark` enum class，`core/host/hapticplan/HapticPlanModel.kt:55`，文件 82 行 —— 最近一次事件的处置标记。 *
+- `HapticStage` enum class，`core/host/hapticplan/HapticPlanModel.kt:76`，文件 82 行 —— 宿主四态：Ready  Empty（计划为空） Degraded（未知种类 → 空计划） Failed（携带 reason）。 *
+- `HapticPlanStats` data class，`core/host/hapticplan/HapticPlanStats.kt:11`，文件 33 行 —— 触感计划统计只读快照（累计计数，不参与状态判定）。 口径（对齐派单 §5 统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事
+- `ImportQueueHost` class，`core/host/importqueue/ImportQueueHost.kt:22`，文件 240 行 —— 导入队列状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：同 path 重复入队判 DUPLICATE 并计 d
+- `ImportStatus` enum class，`core/host/importqueue/ImportQueueModel.kt:6`，文件 112 行 —— 导入任务状态：排队  运行中  完成  失败  重复。
+- `ImportTask` data class，`core/host/importqueue/ImportQueueModel.kt:30`，文件 112 行 ⚠同名2处 —— 一条导入任务。 @property id 任务唯一标识。 @property path 源文件路径；同路径判重键。 @property na
+- `ImportState` data class，`core/host/importqueue/ImportQueueModel.kt:45`，文件 112 行 —— 导入队列快照（不可变，外部只读）。 @property tasks 队列任务清单（顺序与入队一致）。 @property runningId
+- `ImportQueueEvent` sealed interface，`core/host/importqueue/ImportQueueModel.kt:57`，文件 112 行 —— 导入队列事件封闭集合：调度侧只负责把入队  启动  收口翻译成事件， 迁移规则收口在 [ImportQueueHost]。
+- `ImportMark` enum class，`core/host/importqueue/ImportQueueModel.kt:79`，文件 112 行 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `ImportStage` enum class，`core/host/importqueue/ImportQueueModel.kt:106`，文件 112 行 —— 宿主显式状态： - [Ready] 常规； - [Degraded] 出现过抢占； - [Empty] 队列为空； - [Failed] 不
+- `ImportQueueStats` data class，`core/host/importqueue/ImportQueueStats.kt:14`，文件 36 行 —— 导入队列统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `InkantimonyHost` class，`core/host/inkantimony/InkantimonyHost.kt:24`，文件 228 行 —— 锑黄墨状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，覆盖度  析出公式与钳制回落规则收口在本类， 接线侧只能发事件不能
+- `AntimonySpec` data class，`core/host/inkantimony/InkantimonyModel.kt:16`，文件 76 行 —— 锑墨规格（不可变，外部只读）。 @property powderMicron 矿粉细度（微米），钳到 [1, 80]，越界计 clamped
+- `AntimonyState` data class，`core/host/inkantimony/InkantimonyModel.kt:28`，文件 76 行 —— 锑墨状态快照（不可变，外部只读）。 @property spec 当前细度与温度；未设矿粉时为 Empty（判据⑥）。 @property 
+- `InkantimonyEvent` sealed interface，`core/host/inkantimony/InkantimonyModel.kt:35`，文件 76 行 —— 事件封闭集合：设矿粉细度  设烧成温度  复位；钳制、析出与幂等规则收口在 [InkantimonyHost]。 *
+- `InkantimonyMark` enum class，`core/host/inkantimony/InkantimonyModel.kt:48`，文件 76 行 —— 本包内收口标记：常规接受  细度或温度钳制  析出触发  连续相同幂等  拒入  非法输入。 *
+- `InkantimonyStage` enum class，`core/host/inkantimony/InkantimonyModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  exuded） Empty（未设矿粉） Failed。 *
+- `InkantimonyStats` data class，`core/host/inkantimony/InkantimonyStats.kt:14`，文件 40 行 —— 锑黄墨统计只读快照。 为什么这样做：累计计数与状态判定分离，Host 迁移不读统计；适用条件：后续壳层 接线观测打点只消费 [snapsho
+- `InkapricotHost` class，`core/host/inkapricot/InkapricotHost.kt:24`，文件 261 行 —— 墨杏状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，果数  墨密钳制、 疏密折算与堆叠判定收口在本类，接线侧只能发事件不能就
+- `ApricotSpec` data class，`core/host/inkapricot/InkapricotModel.kt:14`，文件 73 行 —— 墨杏规格（不可变，外部只读）。 @property fruitCount 杏果数，钳到 [1, 12]（判据①）。 @property do
+- `ApricotState` data class，`core/host/inkapricot/InkapricotModel.kt:26`，文件 73 行 —— 墨杏状态快照（不可变，外部只读）。 @property spec 当前墨杏规格；未设杏果时果数恒 0、墨密恒 0（判据⑥ Empty 口径）
+- `InkapricotEvent` sealed interface，`core/host/inkapricot/InkapricotModel.kt:33`，文件 73 行 —— 事件封闭集合：墨杏发动作，果数  墨密规则收口在 [InkapricotHost]。 *
+- `InkapricotMark` enum class，`core/host/inkapricot/InkapricotModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  堆叠  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkapricotStage` enum class，`core/host/inkapricot/InkapricotModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  piled） Empty（未设杏果） Failed。 *
+- `InkapricotStats` data class，`core/host/inkapricot/InkapricotStats.kt:12`，文件 36 行 —— 墨杏统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkashenHost` class，`core/host/inkashen/InkashenHost.kt:23`，文件 256 行 —— 墨灰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，覆盖比  冷度钳制、 萧索折算与死灰判定收口在本类，接线侧只能发事件不能
+- `AshenSpec` data class，`core/host/inkashen/InkashenModel.kt:14`，文件 73 行 —— 墨灰规格（不可变，外部只读）。 @property ashCoverRatio 灰面覆盖比，钳到 [0, 1]（判据①）。 @propert
+- `AshenState` data class，`core/host/inkashen/InkashenModel.kt:26`，文件 73 行 —— 墨灰状态快照（不可变，外部只读）。 @property spec 当前墨灰规格；未设覆盖比时覆盖比恒 0、冷度恒 0（判据⑥ Empty 口
+- `InkashenEvent` sealed interface，`core/host/inkashen/InkashenModel.kt:33`，文件 73 行 —— 事件封闭集合：墨灰发动作，覆盖比  冷度规则收口在 [InkashenHost]。 *
+- `InkashenMark` enum class，`core/host/inkashen/InkashenModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  死灰  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkashenStage` enum class，`core/host/inkashen/InkashenModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  deadGray） Empty（未设覆盖比） Failed。 *
+- `InkashenStats` data class，`core/host/inkashen/InkashenStats.kt:12`，文件 36 行 —— 墨灰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkasphaltHost` class，`core/host/inkasphalt/InkasphaltHost.kt:23`，文件 255 行 —— 地沥青状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度  目数钳制、 沉厚折算与起霜判定收口在本类，接线侧只能发事件不能
+- `AsphaltSpec` data class，`core/host/inkasphalt/InkasphaltModel.kt:14`，文件 73 行 —— 地沥青规格（不可变，外部只读）。 @property purity 沥青纯度，钳到 [0, 1]（判据①）。 @property grind
+- `AsphaltState` data class，`core/host/inkasphalt/InkasphaltModel.kt:26`，文件 73 行 —— 地沥青状态快照（不可变，外部只读）。 @property spec 当前地沥青规格；未设纯度时纯度恒 0、目数恒 80（判据⑥ Empty 
+- `InkasphaltEvent` sealed interface，`core/host/inkasphalt/InkasphaltModel.kt:33`，文件 73 行 —— 事件封闭集合：地沥青发动作，沥青规则收口在 [InkasphaltHost]。 *
+- `InkasphaltMark` enum class，`core/host/inkasphalt/InkasphaltModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  起霜  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkasphaltStage` enum class，`core/host/inkasphalt/InkasphaltModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  bloom） Empty（未设纯度） Failed。 *
+- `InkasphaltStats` data class，`core/host/inkasphalt/InkasphaltStats.kt:12`，文件 36 行 —— 地沥青统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkazuriteHost` class，`core/host/inkazurite/InkazuriteHost.kt:17`，文件 254 行 ⚠同名2处 —— 石青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粉重  漂洗次数钳制、 青碧纯度折算与返碱判定收口在本类，接线侧只能发
+- `AzuriteSpec` data class，`core/host/inkazurite/InkazuriteModel.kt:14`，文件 73 行 ⚠同名2处 —— 石青墨规格（不可变，外部只读）。 @property azuritePowderG 石青粉重（克），钳到 [0, 80]（判据①）。 @pr
+- `AzuriteState` data class，`core/host/inkazurite/InkazuriteModel.kt:26`，文件 73 行 ⚠同名2处 —— 石青墨状态快照（不可变，外部只读）。 @property spec 当前规格；未设粉重时粉重恒 0、漂洗次数恒 0（判据⑥ Empty 口径
+- `InkazuriteEvent` sealed interface，`core/host/inkazurite/InkazuriteModel.kt:33`，文件 73 行 ⚠同名2处 —— 事件封闭集合：石青墨发动作，粉重  漂洗次数规则收口在 [InkazuriteHost]。 *
+- `InkazuriteMark` enum class，`core/host/inkazurite/InkazuriteModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  返碱  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkazuriteStage` enum class，`core/host/inkazurite/InkazuriteModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  efflorescent） Empty（未设粉重） Failed。 *
+- `InkazuriteStats` data class，`core/host/inkazurite/InkazuriteStats.kt:12`，文件 36 行 ⚠同名2处 —— 石青墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkazuriteHost` class，`core/host/inkazurite2/InkazuriteHost.kt:15`，文件 218 行 ⚠同名2处 —— 石青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，细度  胶料钳制、 饱和度折算与鲜妍判定收口在本类，接线侧只能发事件不
+- `AzuriteSpec` data class，`core/host/inkazurite2/InkazuriteModel.kt:14`，文件 76 行 ⚠同名2处 —— 石青墨规格（不可变，外部只读）。 @property grindRatio 研磨细度归一值，钳到 [0, 1]（判据①）。 @propert
+- `AzuriteState` data class，`core/host/inkazurite2/InkazuriteModel.kt:26`，文件 76 行 ⚠同名2处 —— 石青墨状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property 
+- `InkazuriteEvent` sealed interface，`core/host/inkazurite2/InkazuriteModel.kt:33`，文件 76 行 ⚠同名2处 —— 事件封闭集合：石青墨发动作，细度  胶料  落胶规则收口在 [InkazuriteHost]。 *
+- `AzuriteMark` enum class，`core/host/inkazurite2/InkazuriteModel.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  鲜妍达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `AzuriteStage` enum class，`core/host/inkazurite2/InkazuriteModel.kt:70`，文件 76 行 —— 宿主四态：Raw（初始） Ground（已入磨未臻鲜妍） Vivid（落胶成妍） Reset（已复位）。 *
+- `InkazuriteStats` data class，`core/host/inkazurite2/InkazuriteStats.kt:13`，文件 69 行 ⚠同名2处 —— 石青墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkbambooHost` class，`core/host/inkbamboo/InkbambooHost.kt:22`，文件 223 行 —— 画中墨竹状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，竹节  墨色钳制 与过满判定收口在本类，接线侧只能发事件不能就地改状
+- `BambooSpec` data class，`core/host/inkbamboo/InkbambooModel.kt:15`，文件 71 行 —— 墨竹规格（不可变，外部只读）。 @property nodeCount 竹节数，钳到 [0, 120]，越界计 clamped（判据①）。 
+- `BambooState` data class，`core/host/inkbamboo/InkbambooModel.kt:27`，文件 71 行 —— 墨竹状态快照（不可变，外部只读）。 @property spec 当前墨竹规格。 @property balance 画面平衡度 = min
+- `InkbambooEvent` sealed interface，`core/host/inkbamboo/InkbambooModel.kt:34`，文件 71 行 —— 事件封闭集合：排版侧发动作，竹节  墨色钳制与过满判定规则收口在 [InkbambooHost]。 *
+- `InkbambooMark` enum class，`core/host/inkbamboo/InkbambooModel.kt:47`，文件 71 行 —— 本包内收口标记：常规接受  层级钳制  画面过满  空态或 Failed 拒入  重复幂等。 *
+- `InkbambooStage` enum class，`core/host/inkbamboo/InkbambooModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（有 clamped  tooFull） Empty（未设竹节） Failed。 *
+- `InkbambooStats` data class，`core/host/inkbamboo/InkbambooStats.kt:11`，文件 35 行 —— 墨竹统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkbiceHost` class，`core/host/inkbice/InkbiceHost.kt:17`，文件 245 行 —— 石青状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，矿粉  胶量钳制、 青碧沉着折算与剥落判定收口在本类，接线侧只能发事件不
+- `BiceSpec` data class，`core/host/inkbice/InkbiceModel.kt:14`，文件 73 行 —— 石青规格（不可变，外部只读）。 @property mineralRatio 矿粉比例，钳到 [0, 1]（判据①）。 @property 
+- `BiceState` data class，`core/host/inkbice/InkbiceModel.kt:26`，文件 73 行 —— 石青状态快照（不可变，外部只读）。 @property spec 当前规格；未设矿粉时矿粉恒 0、胶量恒 0（判据⑥ Empty 口径）。 
+- `InkbiceEvent` sealed interface，`core/host/inkbice/InkbiceModel.kt:33`，文件 73 行 —— 事件封闭集合：石青发动作，矿粉  胶量规则收口在 [InkbiceHost]。 *
+- `InkbiceMark` enum class，`core/host/inkbice/InkbiceModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  剥落  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkbiceStage` enum class，`core/host/inkbice/InkbiceModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  flaked） Empty（未设矿粉） Failed。 *
+- `InkbiceStats` data class，`core/host/inkbice/InkbiceStats.kt:12`，文件 36 行 —— 石青统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkbistreHost` class，`core/host/inkbistre/InkbistreHost.kt:24`，文件 258 行 —— 焦茶墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，茶汤  烘焙温钳制、 褐润度折算与焦苦判定收口在本类，接线侧只能发事件
+- `BistreSpec` data class，`core/host/inkbistre/InkbistreModel.kt:14`，文件 73 行 —— 焦茶墨规格（不可变，外部只读）。 @property teaLiquorRatio 茶汤浓度（茶汤  茶体），钳到 [0, 1]（判据①）。
+- `BistreState` data class，`core/host/inkbistre/InkbistreModel.kt:26`，文件 73 行 —— 焦茶墨状态快照（不可变，外部只读）。 @property spec 当前焦茶墨规格；未设茶汤时浓度恒 0、烘焙温恒下限 60（判据⑥ Emp
+- `InkbistreEvent` sealed interface，`core/host/inkbistre/InkbistreModel.kt:33`，文件 73 行 —— 事件封闭集合：焦茶墨发动作，茶汤  烘焙温规则收口在 [InkbistreHost]。 *
+- `InkbistreMark` enum class，`core/host/inkbistre/InkbistreModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  焦苦  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkbistreStage` enum class，`core/host/inkbistre/InkbistreModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  bitter） Empty（未设茶汤） Failed。 *
+- `InkbistreStats` data class，`core/host/inkbistre/InkbistreStats.kt:12`，文件 36 行 —— 焦茶墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkbitumenHost` class，`core/host/inkbitumen/InkbitumenHost.kt:23`，文件 253 行 —— 沥青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，沥青量  稀释比钳制、 黝黑覆盖折算与滞涩判定收口在本类，接线侧只能发
+- `BitumenSpec` data class，`core/host/inkbitumen/InkbitumenModel.kt:14`，文件 73 行 —— 沥青墨规格（不可变，外部只读）。 @property bitumenG 沥青量（克），钳到 [0, 90]（判据①）。 @property 
+- `BitumenState` data class，`core/host/inkbitumen/InkbitumenModel.kt:26`，文件 73 行 —— 沥青墨状态快照（不可变，外部只读）。 @property spec 当前沥青墨规格；未设沥青时沥青量恒 0、稀释比恒 0（判据⑥ Empty
+- `InkbitumenEvent` sealed interface，`core/host/inkbitumen/InkbitumenModel.kt:33`，文件 73 行 —— 事件封闭集合：沥青墨发动作，沥青量  稀释比规则收口在 [InkbitumenHost]。 *
+- `InkbitumenMark` enum class，`core/host/inkbitumen/InkbitumenModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  滞涩  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkbitumenStage` enum class，`core/host/inkbitumen/InkbitumenModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sluggish） Empty（未设沥青） Failed。 *
+- `InkbitumenStats` data class，`core/host/inkbitumen/InkbitumenStats.kt:12`，文件 36 行 —— 沥青墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkblossomHost` class，`core/host/inkblossom/InkblossomHost.kt:24`，文件 244 行 —— 墨花状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，花瓣数与墨晕钳制、 绽势折算与漶漫判定收口在本类，接线侧只能发事件不能就
+- `BlossomSpec` data class，`core/host/inkblossom/InkblossomModel.kt:14`，文件 73 行 —— 墨花规格（不可变，外部只读）。 @property petalCount 花瓣数，钳到 [3, 20]（判据①）。 @property in
+- `BlossomState` data class，`core/host/inkblossom/InkblossomModel.kt:26`，文件 73 行 —— 墨花状态快照（不可变，外部只读）。 @property spec 当前墨花规格；未设花瓣时花瓣数 3、墨晕 0（判据⑥ Empty 口径）。
+- `InkblossomEvent` sealed interface，`core/host/inkblossom/InkblossomModel.kt:33`，文件 73 行 —— 事件封闭集合：墨花侧发动作，绽势规则收口在 [InkblossomHost]。 *
+- `InkblossomMark` enum class，`core/host/inkblossom/InkblossomModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  漶漫  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkblossomStage` enum class，`core/host/inkblossom/InkblossomModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  smeared） Empty（未设花瓣） Failed。 *
+- `InkblossomStats` data class，`core/host/inkblossom/InkblossomStats.kt:12`，文件 36 行 —— 墨花统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkblotHost` class，`core/host/inkblot/InkblotHost.kt:24`，文件 261 行 —— 墨点状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，点径  墨浓钳制、 点睛度折算与脏点判定收口在本类，接线侧只能发事件不能
+- `BlotSpec` data class，`core/host/inkblot/InkblotModel.kt:14`，文件 73 行 —— 墨点规格（不可变，外部只读）。 @property dotRadiusMm 点径（毫米），钳到 [0.2, 8]（判据①）。 @proper
+- `BlotState` data class，`core/host/inkblot/InkblotModel.kt:26`，文件 73 行 —— 墨点状态快照（不可变，外部只读）。 @property spec 当前墨点规格；未设点径时点径恒下限 0.2、墨浓恒 0（判据⑥ Empty
+- `InkblotEvent` sealed interface，`core/host/inkblot/InkblotModel.kt:33`，文件 73 行 —— 事件封闭集合：墨点发动作，点径  墨浓规则收口在 [InkblotHost]。 *
+- `InkblotMark` enum class，`core/host/inkblot/InkblotModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  脏点  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkblotStage` enum class，`core/host/inkblot/InkblotModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  dirty） Empty（未设点径） Failed。 *
+- `InkblotStats` data class，`core/host/inkblot/InkblotStats.kt:12`，文件 36 行 —— 墨点统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkboleHost` class，`core/host/inkbole/InkboleHost.kt:17`，文件 244 行 —— 红土墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，土量钳制、 匀净度折算与夹砂判定收口在本类，接线侧只能发事件不能就地改
+- `BoleSpec` data class，`core/host/inkbole/InkboleModel.kt:14`，文件 73 行 —— 红土墨规格（不可变，外部只读）。 @property boleG 红土量（g），钳到 [0, 120]（判据①）。 @property wa
+- `BoleState` data class，`core/host/inkbole/InkboleModel.kt:26`，文件 73 行 —— 红土墨状态快照（不可变，外部只读）。 @property spec 当前红土墨规格；未设红土时红土量恒 0、淘洗 0（判据⑥ Empty 口
+- `InkboleEvent` sealed interface，`core/host/inkbole/InkboleModel.kt:33`，文件 73 行 —— 事件封闭集合：红土墨发动作，墨色规则收口在 [InkboleHost]。 *
+- `InkboleMark` enum class，`core/host/inkbole/InkboleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  夹砂  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkboleStage` enum class，`core/host/inkbole/InkboleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sandy） Empty（未设红土） Failed。 *
+- `InkboleStats` data class，`core/host/inkbole/InkboleStats.kt:12`，文件 36 行 —— 红土墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkboneashHost` class，`core/host/inkboneash/InkboneashHost.kt:17`，文件 247 行 —— 骨白状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例钳制、 暖白柔光折算与发黄判定收口在本类，接线侧只能发事件不能就地改
+- `BoneashSpec` data class，`core/host/inkboneash/InkboneashModel.kt:14`，文件 73 行 —— 骨白规格（不可变，外部只读）。 @property ashRatio 骨灰比例，钳到 [0, 1]（判据①）。 @property bind
+- `BoneashState` data class，`core/host/inkboneash/InkboneashModel.kt:26`，文件 73 行 —— 骨白状态快照（不可变，外部只读）。 @property spec 当前骨白规格；未设骨灰时两比例恒 0f（判据⑥ Empty 口径）。 @p
+- `InkboneashEvent` sealed interface，`core/host/inkboneash/InkboneashModel.kt:33`，文件 73 行 —— 事件封闭集合：骨白发动作，柔光规则收口在 [InkboneashHost]。 *
+- `InkboneashMark` enum class，`core/host/inkboneash/InkboneashModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发黄  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkboneashStage` enum class，`core/host/inkboneash/InkboneashModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  yellowed） Empty（未设骨灰） Failed。 *
+- `InkboneashStats` data class，`core/host/inkboneash/InkboneashStats.kt:12`，文件 36 行 —— 骨白统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkboneblackHost` class，`core/host/inkboneblack/InkboneblackHost.kt:17`，文件 249 行 —— 骨黑墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，骨炭钳制、 哑黑深度折算与返灰判定收口在本类，接线侧只能发事件不能就地
+- `BoneblackSpec` data class，`core/host/inkboneblack/InkboneblackModel.kt:14`，文件 73 行 ⚠同名2处 —— 骨黑墨规格（不可变，外部只读）。 @property boneCharG 骨炭量（g），钳到 [0, 100]（判据①）。 @propert
+- `BoneblackState` data class，`core/host/inkboneblack/InkboneblackModel.kt:26`，文件 73 行 ⚠同名2处 —— 骨黑墨状态快照（不可变，外部只读）。 @property spec 当前骨黑墨规格；未设骨炭时骨炭恒 0、时长 0（判据⑥ Empty 口径
+- `InkboneblackEvent` sealed interface，`core/host/inkboneblack/InkboneblackModel.kt:33`，文件 73 行 —— 事件封闭集合：骨黑墨发动作，墨色规则收口在 [InkboneblackHost]。 *
+- `InkboneblackMark` enum class，`core/host/inkboneblack/InkboneblackModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  返灰  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkboneblackStage` enum class，`core/host/inkboneblack/InkboneblackModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  ashen） Empty（未设骨炭） Failed。 *
+- `InkboneblackStats` data class，`core/host/inkboneblack/InkboneblackStats.kt:12`，文件 36 行 —— 骨黑墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `Inkboneblack2Host` class，`core/host/inkboneblack2/Inkboneblack2Host.kt:16`，文件 210 行 —— 骨黑墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，炭料  胶料钳制、 墨色深度折算与深墨达成判定收口在本类，接线侧只能发
+- `BoneblackSpec` data class，`core/host/inkboneblack2/Inkboneblack2Model.kt:14`，文件 76 行 ⚠同名2处 —— 骨黑墨规格（不可变，外部只读）。 @property charRatio 炭料比归一值，钳到 [0, 1]（判据①）。 @property 
+- `BoneblackState` data class，`core/host/inkboneblack2/Inkboneblack2Model.kt:26`，文件 76 行 ⚠同名2处 —— 骨黑墨状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property 
+- `Inkboneblack2Event` sealed interface，`core/host/inkboneblack2/Inkboneblack2Model.kt:33`，文件 76 行 —— 事件封闭集合：骨黑墨发动作，炭料  胶料  退火规则收口在 [Inkboneblack2Host]。 *
+- `BoneblackMark` enum class，`core/host/inkboneblack2/Inkboneblack2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  深墨达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `BoneblackStage` enum class，`core/host/inkboneblack2/Inkboneblack2Model.kt:70`，文件 76 行 —— 宿主四态：Raw（未煅生料） Burnt（已调参未达深墨） Deep（深墨达成） Reset（已复位）。 *
+- `Inkboneblack2Stats` data class，`core/host/inkboneblack2/Inkboneblack2Stats.kt:13`，文件 69 行 —— 骨黑墨统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消
+- `InkbrocadeHost` class，`core/host/inkbrocade/InkbrocadeHost.kt:23`，文件 175 行 —— 墨锦状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 锦种只允许 云锦  宋锦  蜀锦  素织，其他回落素织，计 i
+- `BrocadeSpec` data class，`core/host/inkbrocade/InkbrocadeModel.kt:17`，文件 70 行 —— 织锦规格（不可变，外部只读）。 @property weave 锦种：云锦  宋锦  蜀锦  素织，未知锦种回落素织（判据①）。 @prop
+- `InkbrocadeState` data class，`core/host/inkbrocade/InkbrocadeModel.kt:28`，文件 70 行 —— 墨锦状态快照（不可变，外部只读）。 @property spec 归一化之后的规格。 @property repeatDensity 纹样重
+- `InkbrocadeEvent` sealed interface，`core/host/inkbrocade/InkbrocadeModel.kt:34`，文件 70 行 —— 事件封闭集合：换锦种、按书名长度排单元、复位；迁移规则收口在 [InkbrocadeHost]。 *
+- `InkbrocadeMark` enum class，`core/host/inkbrocade/InkbrocadeModel.kt:46`，文件 70 行 —— 处置标记：常规接受  锦种非法  单元越界钳制  换锦保留单元  拒入。 *
+- `InkbrocadeStage` enum class，`core/host/inkbrocade/InkbrocadeModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded(有 invalidclamped)  Empty(未设锦种)  Failed(携带 reason)
+- `InkbrocadeStats` data class，`core/host/inkbrocade/InkbrocadeStats.kt:10`，文件 34 行 —— 墨锦统计只读快照（累计计数，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 书名长度 ≤0；非法数 = 锦种不
+- `InkburntumberHost` class，`core/host/inkburntumber/InkburntumberHost.kt:18`，文件 257 行 —— 焦赭墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，煅温钳制、 暖褐深度折算与发黑判定收口在本类，接线侧只能发事件不能就地
+- `BurntumberSpec` data class，`core/host/inkburntumber/InkburntumberModel.kt:14`，文件 73 行 —— 焦赭墨规格（不可变，外部只读）。 @property calcineTempC 煅烧温（℃），钳到 [120, 600]（判据①）。 @pr
+- `BurntumberState` data class，`core/host/inkburntumber/InkburntumberModel.kt:26`，文件 73 行 —— 焦赭墨状态快照（不可变，外部只读）。 @property spec 当前规格；未设煅温时恒温 0、铁氧 0（判据⑥ Empty 口径）。 @
+- `InkburntumberEvent` sealed interface，`core/host/inkburntumber/InkburntumberModel.kt:33`，文件 73 行 —— 事件封闭集合：焦赭墨发动作，煅烧规则收口在 [InkburntumberHost]。 *
+- `InkburntumberMark` enum class，`core/host/inkburntumber/InkburntumberModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发黑  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkburntumberStage` enum class，`core/host/inkburntumber/InkburntumberModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  blackened） Empty（未设煅温） Failed。 *
+- `InkburntumberStats` data class，`core/host/inkburntumber/InkburntumberStats.kt:12`，文件 36 行 —— 焦赭墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkcarmineHost` class，`core/host/inkcarmine/InkcarmineHost.kt:23`，文件 267 行 —— 洋红墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，酸浓度  媒染剂比例钳制、 饱和指数折算与渗化判定收口在本类，接线侧只
+- `CarmineSpec` data class，`core/host/inkcarmine/InkcarmineModel.kt:14`，文件 73 行 —— 洋红墨规格（不可变，外部只读）。 @property acidRatio 胭脂红酸浓度比，钳到 [0, 1]（判据①）。 @property
+- `CarmineState` data class，`core/host/inkcarmine/InkcarmineModel.kt:26`，文件 73 行 —— 洋红墨状态快照（不可变，外部只读）。 @property spec 当前洋红墨规格；未设胭脂酸时浓度恒 0、媒染剂恒 0（判据⑥ Empty
+- `InkcarmineEvent` sealed interface，`core/host/inkcarmine/InkcarmineModel.kt:33`，文件 73 行 —— 事件封闭集合：洋红墨发动作，酸浓度  媒染剂规则收口在 [InkcarmineHost]。 *
+- `InkcarmineMark` enum class，`core/host/inkcarmine/InkcarmineModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  渗化  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkcarmineStage` enum class，`core/host/inkcarmine/InkcarmineModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  bled） Empty（未设胭脂酸） Failed。 *
+- `InkcarmineStats` data class，`core/host/inkcarmine/InkcarmineStats.kt:12`，文件 36 行 —— 洋红墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkcedarHost` class，`core/host/inkcedar/InkcedarHost.kt:23`，文件 254 行 —— 墨柏状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，扭势  墨积钳制、 苍古折算与僵硬判定收口在本类，接线侧只能发事件不能就
+- `CedarSpec` data class，`core/host/inkcedar/InkcedarModel.kt:14`，文件 73 行 —— 墨柏规格（不可变，外部只读）。 @property trunkTwist 柏干扭势，钳到 [1, 10]（判据①）。 @property i
+- `CedarState` data class，`core/host/inkcedar/InkcedarModel.kt:26`，文件 73 行 —— 墨柏状态快照（不可变，外部只读）。 @property spec 当前墨柏规格；未设扭势时扭势恒 0、墨积恒 0（判据⑥ Empty 口径）
+- `InkcedarEvent` sealed interface，`core/host/inkcedar/InkcedarModel.kt:33`，文件 73 行 —— 事件封闭集合：墨柏发动作，扭势  墨积规则收口在 [InkcedarHost]。 *
+- `InkcedarMark` enum class，`core/host/inkcedar/InkcedarModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  僵硬  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkcedarStage` enum class，`core/host/inkcedar/InkcedarModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  rigid） Empty（未设扭势） Failed。 *
+- `InkcedarStats` data class，`core/host/inkcedar/InkcedarStats.kt:12`，文件 36 行 —— 墨柏统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkceladonHost` class，`core/host/inkceladon/InkceladonHost.kt:18`，文件 253 行 —— 青瓷墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，釉量与窑温 钳制、青釉温润折算与开片过密判定收口在本类，接线侧只能发事
+- `CeladonSpec` data class，`core/host/inkceladon/InkceladonModel.kt:14`，文件 73 行 —— 青瓷规格（不可变，外部只读）。 @property glazeG 釉料量（克），钳到 [0, 120]，越界计 clamped（判据①）。 
+- `CeladonState` data class，`core/host/inkceladon/InkceladonModel.kt:26`，文件 73 行 —— 青瓷状态快照（不可变，外部只读）。 @property spec 当前釉料量与窑温；未设釉量时釉量取下限、窑温取下限（判据⑥ Empty）。
+- `InkceladonEvent` sealed interface，`core/host/inkceladon/InkceladonModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，青瓷规则收口在 [InkceladonHost]。 *
+- `InkceladonMark` enum class，`core/host/inkceladon/InkceladonModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  开片过密  同参幂等  拒入  非有限输入进 Failed。 *
+- `InkceladonStage` enum class，`core/host/inkceladon/InkceladonModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  crazed） Empty（未设釉量） Failed。 *
+- `InkceladonStats` data class，`core/host/inkceladon/InkceladonStats.kt:12`，文件 36 行 —— 青瓷墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkchalkHost` class，`core/host/inkchalk/InkchalkHost.kt:17`，文件 232 行 —— 白垩墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例钳制、 遮盖亮度折算与粉化判定收口在本类，接线侧只能发事件不能就地
+- `ChalkSpec` data class，`core/host/inkchalk/InkchalkModel.kt:14`，文件 73 行 —— 白垩墨规格（不可变，外部只读）。 @property calciteRatio 碳酸钙纯度比例，钳到 [0, 1]（判据①）。 @prope
+- `ChalkState` data class，`core/host/inkchalk/InkchalkModel.kt:26`，文件 73 行 —— 白垩墨状态快照（不可变，外部只读）。 @property spec 当前白垩墨规格；未设白垩时两比例恒 0（判据⑥ Empty 口径）。 @
+- `InkchalkEvent` sealed interface，`core/host/inkchalk/InkchalkModel.kt:33`，文件 73 行 —— 事件封闭集合：白垩墨发动作，遮盖与粉化规则收口在 [InkchalkHost]。 *
+- `InkchalkMark` enum class，`core/host/inkchalk/InkchalkModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  粉化  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkchalkStage` enum class，`core/host/inkchalk/InkchalkModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  powdery） Empty（未设白垩） Failed。 *
+- `InkchalkStats` data class，`core/host/inkchalk/InkchalkStats.kt:12`，文件 36 行 —— 白垩墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkcharHost` class，`core/host/inkchar/InkcharHost.kt:23`，文件 242 行 —— 墨焦状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，面积  墨焦度钳制与 脏污判定收口在本类，接线侧只能发事件不能就地改状态
+- `CharSpec` data class，`core/host/inkchar/InkcharModel.kt:14`，文件 70 行 —— 墨焦规格（不可变，外部只读）。 @property scorchAreaRatio 焦痕面积占比，钳到 [0, 1]，越界计 clamped
+- `CharState` data class，`core/host/inkchar/InkcharModel.kt:26`，文件 70 行 —— 墨焦状态快照（不可变，外部只读）。 @property spec 当前墨焦规格。 @property remnant 残意 = min(1,
+- `InkcharEvent` sealed interface，`core/host/inkchar/InkcharModel.kt:33`，文件 70 行 —— 事件封闭集合：纸面侧发动作，面积  墨焦度钳制与脏污判定规则收口在 [InkcharHost]。 *
+- `InkcharMark` enum class，`core/host/inkchar/InkcharModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  层级钳制  脏污  空态或 Failed 拒入  重复幂等。 *
+- `InkcharStage` enum class，`core/host/inkchar/InkcharModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  smudged） Empty（未设面积） Failed。 *
+- `InkcharStats` data class，`core/host/inkchar/InkcharStats.kt:11`，文件 35 行 —— 墨焦统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkcharcoalHost` class，`core/host/inkcharcoal/InkcharcoalHost.kt:23`，文件 254 行 —— 墨炭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，炭块数  墨黑度钳制、 沉厚度折算与焦死判定收口在本类，接线侧只能发事件
+- `CharcoalSpec` data class，`core/host/inkcharcoal/InkcharcoalModel.kt:14`，文件 73 行 —— 墨炭规格（不可变，外部只读）。 @property carbonBlockCount 炭块数，钳到 [1, 20]（判据①）。 @prope
+- `CharcoalState` data class，`core/host/inkcharcoal/InkcharcoalModel.kt:26`，文件 73 行 —— 墨炭状态快照（不可变，外部只读）。 @property spec 当前墨炭规格；未设炭块时块数恒下限 1、黑度恒 0（判据⑥ Empty 口
+- `InkcharcoalEvent` sealed interface，`core/host/inkcharcoal/InkcharcoalModel.kt:33`，文件 73 行 —— 事件封闭集合：墨炭发动作，炭块数  墨黑度规则收口在 [InkcharcoalHost]。 *
+- `InkcharcoalMark` enum class，`core/host/inkcharcoal/InkcharcoalModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  焦死  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkcharcoalStage` enum class，`core/host/inkcharcoal/InkcharcoalModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  scorched） Empty（未设炭块） Failed。 *
+- `InkcharcoalStats` data class，`core/host/inkcharcoal/InkcharcoalStats.kt:12`，文件 36 行 —— 墨炭统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkchineseinkHost` class，`core/host/inkchineseink/InkchineseinkHost.kt:23`，文件 256 行 —— 中国墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，松烟  胶浓钳制、 沉静折算与滞笔判定收口在本类，接线侧只能发事件不能
+- `ChineseinkSpec` data class，`core/host/inkchineseink/InkchineseinkModel.kt:14`，文件 73 行 —— 中国墨规格（不可变，外部只读）。 @property sootRatio 松烟比例，钳到 [0, 1]（判据①）。 @property gl
+- `ChineseinkState` data class，`core/host/inkchineseink/InkchineseinkModel.kt:26`，文件 73 行 —— 中国墨状态快照（不可变，外部只读）。 @property spec 当前墨规格；未设松烟时比例恒 0、胶浓恒 0（判据⑥ Empty 口径）
+- `InkchineseinkEvent` sealed interface，`core/host/inkchineseink/InkchineseinkModel.kt:33`，文件 73 行 —— 事件封闭集合：中国墨发动作，研墨规则收口在 [InkchineseinkHost]。 *
+- `InkchineseinkMark` enum class，`core/host/inkchineseink/InkchineseinkModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  滞笔  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkchineseinkStage` enum class，`core/host/inkchineseink/InkchineseinkModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sluggish） Empty（未设松烟） Failed。 *
+- `InkchineseinkStats` data class，`core/host/inkchineseink/InkchineseinkStats.kt:12`，文件 36 行 —— 中国墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkcicadaHost` class，`core/host/inkcicada/InkcicadaHost.kt:24`，文件 237 行 —— 墨蝉状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，通透度折算与 糊翼判定、钳制回落规则收口在本类，接线侧只能发事件不能就地
+- `CicadaSpec` data class，`core/host/inkcicada/InkcicadaModel.kt:15`，文件 75 行 —— 墨蝉规格（不可变，外部只读）。 @property brushPressure 笔压，钳到 [0,1]，越界计 clamped（判据①）。 
+- `CicadaState` data class，`core/host/inkcicada/InkcicadaModel.kt:27`，文件 75 行 —— 墨蝉状态快照（不可变，外部只读）。 @property spec 当前笔压与墨湿；未设笔压时为 Empty（判据⑥）。 @property 
+- `InkcicadaEvent` sealed interface，`core/host/inkcicada/InkcicadaModel.kt:34`，文件 75 行 —— 事件封闭集合：设笔压  设墨湿  复位；钳制、糊翼与幂等规则收口在 [InkcicadaHost]。 *
+- `InkcicadaMark` enum class，`core/host/inkcicada/InkcicadaModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  笔压或墨湿钳制  糊翼触发  连续相同幂等  拒入  非法输入。 *
+- `InkcicadaStage` enum class，`core/host/inkcicada/InkcicadaModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  smeared） Empty（未设笔压） Failed。 *
+- `InkcicadaStats` data class，`core/host/inkcicada/InkcicadaStats.kt:13`，文件 39 行 —— 墨蝉统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkcinderHost` class，`core/host/inkcinder/InkcinderHost.kt:23`，文件 263 行 —— 墨烬状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，烬粒数  墨灰比钳制、 余温折算与散尽判定收口在本类，接线侧只能发事件不
+- `CinderSpec` data class，`core/host/inkcinder/InkcinderModel.kt:14`，文件 73 行 —— 墨烬规格（不可变，外部只读）。 @property emberCount 烬粒数，钳到 [0, 40]（判据①）。 @property in
+- `CinderState` data class，`core/host/inkcinder/InkcinderModel.kt:26`，文件 73 行 —— 墨烬状态快照（不可变，外部只读）。 @property spec 当前墨烬规格；未设烬粒时烬粒数恒 0、墨灰比恒 0（判据⑥ Empty 口
+- `InkcinderEvent` sealed interface，`core/host/inkcinder/InkcinderModel.kt:33`，文件 73 行 —— 事件封闭集合：墨烬发动作，烬粒数  墨灰比规则收口在 [InkcinderHost]。 *
+- `InkcinderMark` enum class，`core/host/inkcinder/InkcinderModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  散尽  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkcinderStage` enum class，`core/host/inkcinder/InkcinderModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  exhausted） Empty（未设烬粒） Failed。 *
+- `InkcinderStats` data class，`core/host/inkcinder/InkcinderStats.kt:12`，文件 36 行 —— 墨烬统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkcinnabarHost` class，`core/host/inkcinnabar/InkcinnabarHost.kt:17`，文件 243 行 —— 辰砂墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度与时长 钳制、朱光明艳折算与发暗判定收口在本类，接线侧只能发事件不
+- `CinnabarSpec` data class，`core/host/inkcinnabar/InkcinnabarModel.kt:14`，文件 73 行 ⚠同名2处 —— 辰砂墨规格（不可变，外部只读）。 @property purityRatio 辰砂纯度，钳到 [0, 1]（判据①）。 @property 
+- `CinnabarState` data class，`core/host/inkcinnabar/InkcinnabarModel.kt:26`，文件 73 行 ⚠同名2处 —— 辰砂墨状态快照（不可变，外部只读）。 @property spec 当前规格；未设纯度时纯度取下限、时长取下限（判据⑥ Empty）。 @p
+- `InkcinnabarEvent` sealed interface，`core/host/inkcinnabar/InkcinnabarModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，辰砂规则收口在 [InkcinnabarHost]。 *
+- `InkcinnabarMark` enum class，`core/host/inkcinnabar/InkcinnabarModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发暗  同参幂等  拒入  非法输入进 Failed。 *
+- `InkcinnabarStage` enum class，`core/host/inkcinnabar/InkcinnabarModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  darkened） Empty（未设纯度） Failed。 *
+- `InkcinnabarStats` data class，`core/host/inkcinnabar/InkcinnabarStats.kt:12`，文件 36 行 —— 辰砂墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `Inkcinnabar2Host` class，`core/host/inkcinnabar2/Inkcinnabar2Host.kt:20`，文件 260 行 —— 朱砂墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，配比钳制、 明艳折算与封存判定收口在本类，接线侧只能发事件不能就地改状
+- `CinnabarSpec` data class，`core/host/inkcinnabar2/Inkcinnabar2Model.kt:25`，文件 90 行 ⚠同名2处 —— 朱砂墨规格（不可变，外部只读）。 @property mercuryRatio 汞料配比，取值 [0, 1]：汞料越足朱色越沉（判据①）。 
+- `CinnabarState` data class，`core/host/inkcinnabar2/Inkcinnabar2Model.kt:37`，文件 90 行 ⚠同名2处 —— 朱砂墨状态快照（不可变，外部只读）。 @property spec 当前规格（钳后取值）；未发事件时为构造基线。 @property ver
+- `CinnabarEvent` sealed interface，`core/host/inkcinnabar2/Inkcinnabar2Model.kt:44`，文件 90 行 —— 事件封闭集合：研磨侧发动作，朱砂规则收口在 [Inkcinnabar2Host]。 *
+- `CinnabarMark` enum class，`core/host/inkcinnabar2/Inkcinnabar2Model.kt:60`，文件 90 行 —— 本包内收口标记：常规接受  越界钳制  封存  未封成功  同参幂等  空态拒入  非法输入。 *
+- `CinnabarStage` enum class，`core/host/inkcinnabar2/Inkcinnabar2Model.kt:84`，文件 90 行 —— 宿主四态：Raw（未研） Ground（研成未封） Sealed（封存） Reset（已复位）。 *
+- `Inkcinnabar2Stats` data class，`core/host/inkcinnabar2/Inkcinnabar2Stats.kt:14`，文件 68 行 —— 朱砂墨统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离， Host 迁移不读统计；适用条件：后续壳层接线观测打点只消
+- `InkcloudHost` class，`core/host/inkcloud/InkcloudHost.kt:22`，文件 212 行 —— 翻页墨云状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，归一去重与 扩散规则收口在本类，接线侧只能发事件不能就地改状态；适用
+- `CloudLayer` data class，`core/host/inkcloud/InkcloudModel.kt:14`，文件 71 行 —— 单层墨云（不可变，外部只读）。 @property radius 扩散半径，钳到 [0, 1]（判据①）。 @property densit
+- `CloudState` data class，`core/host/inkcloud/InkcloudModel.kt:25`，文件 71 行 —— 墨云状态快照（不可变，外部只读）。 @property layers 归一、去重、排序、裁剪之后的墨云层；无层时为空（判据⑥）。 @prop
+- `InkcloudEvent` sealed interface，`core/host/inkcloud/InkcloudModel.kt:31`，文件 71 行 —— 事件封闭集合：翻页侧发动作，归一与扩散规则收口在 [InkcloudHost]。 *
+- `InkcloudMark` enum class，`core/host/inkcloud/InkcloudModel.kt:44`，文件 71 行 —— 本包内收口标记：常规接受  越界钳制  同半径去重  超层裁剪  空态拒入  非有限输入进 Failed。 *
+- `InkcloudStage` enum class，`core/host/inkcloud/InkcloudModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（有 clamped  deduped  trimmed） Empty（无层） Failed。 *
+- `InkcloudStats` data class，`core/host/inkcloud/InkcloudStats.kt:12`，文件 36 行 —— 墨云统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkcochinealHost` class，`core/host/inkcochineal/InkcochinealHost.kt:23`，文件 259 行 —— 胭脂虫墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，虫胶  明矾钳制、 红艳度折算与沉淀判定收口在本类，接线侧只能发事件
+- `CochinealSpec` data class，`core/host/inkcochineal/InkcochinealModel.kt:14`，文件 73 行 —— 胭脂虫墨规格（不可变，外部只读）。 @property lacRatio 虫胶浓度（比值），钳到 [0, 1]（判据①）。 @propert
+- `CochinealState` data class，`core/host/inkcochineal/InkcochinealModel.kt:26`，文件 73 行 —— 胭脂虫墨状态快照（不可变，外部只读）。 @property spec 当前墨色规格；未设虫胶时虫胶恒 0、明矾恒 0（判据⑥ Empty 口
+- `InkcochinealEvent` sealed interface，`core/host/inkcochineal/InkcochinealModel.kt:33`，文件 73 行 —— 事件封闭集合：胭脂虫墨侧发动作，虫胶  明矾规则收口在 [InkcochinealHost]。 *
+- `InkcochinealMark` enum class，`core/host/inkcochineal/InkcochinealModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  沉淀  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkcochinealStage` enum class，`core/host/inkcochineal/InkcochinealModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  precipitated） Empty（未设虫胶） Failed。 *
+- `InkcochinealStats` data class，`core/host/inkcochineal/InkcochinealStats.kt:12`，文件 36 行 —— 胭脂虫墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkcraneHost` class，`core/host/inkcrane/InkcraneHost.kt:24`，文件 259 行 —— 墨鹤状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，颈角  墨浓钳制、 优雅度折算与走形判定收口在本类，接线侧只能发事件不能
+- `CraneSpec` data class，`core/host/inkcrane/InkcraneModel.kt:14`，文件 73 行 —— 墨鹤规格（不可变，外部只读）。 @property neckAngleDeg 鹤颈弯曲角（度），钳到 [0, 90]（判据①）。 @prop
+- `CraneState` data class，`core/host/inkcrane/InkcraneModel.kt:26`，文件 73 行 —— 墨鹤状态快照（不可变，外部只读）。 @property spec 当前墨鹤规格；未设颈角时颈角恒 0、墨浓 0（判据⑥ Empty 口径）。
+- `InkcraneEvent` sealed interface，`core/host/inkcrane/InkcraneModel.kt:33`，文件 73 行 —— 事件封闭集合：墨鹤发动作，颈角  墨浓规则收口在 [InkcraneHost]。 *
+- `InkcraneMark` enum class，`core/host/inkcrane/InkcraneModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  体态走形  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkcraneStage` enum class，`core/host/inkcrane/InkcraneModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  distorted） Empty（未设颈角） Failed。 *
+- `InkcraneStats` data class，`core/host/inkcrane/InkcraneStats.kt:12`，文件 36 行 —— 墨鹤统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkcrestHost` class，`core/host/inkcrest/InkcrestHost.kt:22`，文件 169 行 —— 墨纹冠饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层级钳制与宽幅 判定收口在本类，接线侧只能发事件不能就地改状态；适用
+- `CrestSpec` data class，`core/host/inkcrest/InkcrestModel.kt:14`，文件 70 行 —— 单道冠饰规格（不可变，外部只读）。 @property level 章节层级，钳到 [1, 4]，越界计 clamped（判据①）。 @pr
+- `CrestState` data class，`core/host/inkcrest/InkcrestModel.kt:26`，文件 70 行 —— 冠饰状态快照（不可变，外部只读）。 @property spec 当前冠饰规格。 @property arcCount 曲线段数 = lev
+- `InkcrestEvent` sealed interface，`core/host/inkcrest/InkcrestModel.kt:33`，文件 70 行 —— 事件封闭集合：章节侧发动作，层级钳制与宽幅判定规则收口在 [InkcrestHost]。 *
+- `InkcrestMark` enum class，`core/host/inkcrest/InkcrestModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  层级钳制  宽幅  空态拒入  重复幂等。 *
+- `InkcrestStage` enum class，`core/host/inkcrest/InkcrestModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  wide） Empty（未设标题） Failed。 *
+- `InkcrestStats` data class，`core/host/inkcrest/InkcrestStats.kt:11`，文件 35 行 —— 墨纹冠饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkcudbearHost` class，`core/host/inkcudbear/InkcudbearHost.kt:25`，文件 254 行 —— 紫胶墨状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，饱和度  发灰公式与钳制回落规则收口在本类， 接线侧只能发事件不能
+- `CudbearSpec` data class，`core/host/inkcudbear/InkcudbearModel.kt:16`，文件 76 行 —— 紫胶墨规格（不可变，外部只读）。 @property extractRatio 地衣浸取浓度比，钳到 [0, 1]，越界计 clamped（
+- `CudbearState` data class，`core/host/inkcudbear/InkcudbearModel.kt:28`，文件 76 行 —— 紫胶墨状态快照（不可变，外部只读）。 @property spec 当前浸取浓度与碱液比例；未设浸取时为 Empty（判据⑥）。 @prop
+- `InkcudbearEvent` sealed interface，`core/host/inkcudbear/InkcudbearModel.kt:35`，文件 76 行 —— 事件封闭集合：设浸取浓度  设碱液比例  复位；钳制、发灰与幂等规则收口在 [InkcudbearHost]。 *
+- `InkcudbearMark` enum class，`core/host/inkcudbear/InkcudbearModel.kt:48`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  发灰触发  同参幂等  空态拒入  非法输入进 Failed。 *
+- `InkcudbearStage` enum class，`core/host/inkcudbear/InkcudbearModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  greyed） Empty（未设浸取） Failed。 *
+- `InkcudbearStats` data class，`core/host/inkcudbear/InkcudbearStats.kt:14`，文件 40 行 —— 紫胶墨统计只读快照。 为什么这样做：累计计数与状态判定分离，Host 迁移不读统计；适用条件：后续壳层 接线观测打点只消费 [snapsho
+- `InkdaubHost` class，`core/host/inkdaub/InkdaubHost.kt:23`，文件 254 行 —— 墨皴状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数  墨积钳制、 质感折算与板滞判定收口在本类，接线侧只能发事件不能就
+- `DaubSpec` data class，`core/host/inkdaub/InkdaubModel.kt:14`，文件 73 行 —— 墨皴规格（不可变，外部只读）。 @property strokeLayers 皴笔层数，钳到 [1, 12]（判据①）。 @property
+- `DaubState` data class，`core/host/inkdaub/InkdaubModel.kt:26`，文件 73 行 —— 墨皴状态快照（不可变，外部只读）。 @property spec 当前墨皴规格；未设层数时层数恒 0、墨积恒 0（判据⑥ Empty 口径）
+- `InkdaubEvent` sealed interface，`core/host/inkdaub/InkdaubModel.kt:33`，文件 73 行 —— 事件封闭集合：墨皴发动作，层数  墨积规则收口在 [InkdaubHost]。 *
+- `InkdaubMark` enum class，`core/host/inkdaub/InkdaubModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  板滞  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkdaubStage` enum class，`core/host/inkdaub/InkdaubModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  rigid） Empty（未设层数） Failed。 *
+- `InkdaubStats` data class，`core/host/inkdaub/InkdaubStats.kt:12`，文件 36 行 —— 墨皴统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkdragonbloodHost` class，`core/host/inkdragonblood/InkdragonbloodHost.kt:23`，文件 255 行 —— 龙血竭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度  温度钳制、 沉稳折算与结疤判定收口在本类，接线侧只能发事件不能
+- `DragonbloodSpec` data class，`core/host/inkdragonblood/InkdragonbloodModel.kt:14`，文件 73 行 —— 龙血竭规格（不可变，外部只读）。 @property resinPurity 树脂纯度，钳到 [0, 1]（判据①）。 @property 
+- `DragonbloodState` data class，`core/host/inkdragonblood/InkdragonbloodModel.kt:26`，文件 73 行 —— 龙血竭状态快照（不可变，外部只读）。 @property spec 当前龙血竭规格；未设纯度时纯度恒 0、温度恒 10（判据⑥ Empty 
+- `InkdragonbloodEvent` sealed interface，`core/host/inkdragonblood/InkdragonbloodModel.kt:33`，文件 73 行 —— 事件封闭集合：龙血竭发动作，沉稳规则收口在 [InkdragonbloodHost]。 *
+- `InkdragonbloodMark` enum class，`core/host/inkdragonblood/InkdragonbloodModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  结疤  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkdragonbloodStage` enum class，`core/host/inkdragonblood/InkdragonbloodModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  scarred） Empty（未设纯度） Failed。 *
+- `InkdragonbloodStats` data class，`core/host/inkdragonblood/InkdragonbloodStats.kt:12`，文件 36 行 —— 龙血竭统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkdropshadowHost` class，`core/host/inkdropshadow/InkdropshadowHost.kt:23`，文件 199 行 —— 墨滴投影状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① cxcy 钳到 [0, 1]，rx 钳到 [0, 0.5]
+- `DropShadow` data class，`core/host/inkdropshadow/InkdropshadowModel.kt:15`，文件 72 行 —— 单个墨滴投影（不可变，外部只读）。 @property cx 落点横向归一坐标，钳到 [0, 1]（判据①）。 @property cy 落
+- `DropshadowState` data class，`core/host/inkdropshadow/InkdropshadowModel.kt:27`，文件 72 行 —— 墨滴投影状态快照（不可变，外部只读）。 @property shadows 当前存活投影清单，按 [DropShadow.cx] 稳定排序（
+- `DropshadowEvent` sealed interface，`core/host/inkdropshadow/InkdropshadowModel.kt:33`，文件 72 行 —— 事件封闭集合：落点滴墨、浓度衰减、复位；迁移规则收口在 [InkdropshadowHost]。 *
+- `DropshadowMark` enum class，`core/host/inkdropshadow/InkdropshadowModel.kt:45`，文件 72 行 —— 处置标记：常规接受  越界钳制  最早投影消散  拒入  浓度归清空场  非法输入。 *
+- `DropshadowStage` enum class，`core/host/inkdropshadow/InkdropshadowModel.kt:66`，文件 72 行 —— 宿主四态：Ready  Degraded(有 clampeddisplaced)  Empty(无投影)  Failed。 *
+- `InkdropshadowStats` data class，`core/host/inkdropshadow/InkdropshadowStats.kt:12`，文件 38 行 —— 墨滴投影统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `InkfernHost` class，`core/host/inkfern/InkfernHost.kt:22`，文件 226 行 —— 墨蕨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，羽片数  墨绿浓淡钳制 与团蹙判定收口在本类，接线侧只能发事件不能就地改
+- `FernSpec` data class，`core/host/inkfern/InkfernModel.kt:15`，文件 71 行 —— 墨蕨规格（不可变，外部只读）。 @property frondCount 羽叶片数，钳到 [3, 15]，越界计 clamped（判据①）。
+- `FernState` data class，`core/host/inkfern/InkfernModel.kt:27`，文件 71 行 —— 墨蕨状态快照（不可变，外部只读）。 @property spec 当前墨蕨规格。 @property spread 舒展度 = min(1,
+- `InkfernEvent` sealed interface，`core/host/inkfern/InkfernModel.kt:34`，文件 71 行 —— 事件封闭集合：排版侧发动作，羽片数  墨绿钳制与团蹙判定规则收口在 [InkfernHost]。 *
+- `InkfernMark` enum class，`core/host/inkfern/InkfernModel.kt:47`，文件 71 行 —— 本包内收口标记：常规接受  层级钳制  团蹙  空态或 Failed 拒入  重复幂等。 *
+- `InkfernStage` enum class，`core/host/inkfern/InkfernModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（有 clamped  curled） Empty（未设羽片） Failed。 *
+- `InkfernStats` data class，`core/host/inkfern/InkfernStats.kt:11`，文件 35 行 —— 墨蕨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkfiligreeHost` class，`core/host/inkfiligree/InkfiligreeHost.kt:23`，文件 254 行 —— 墨镂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，孔数  细度钳制、 精微度折算与破碎判定收口在本类，接线侧只能发事件不能
+- `FiligreeSpec` data class，`core/host/inkfiligree/InkfiligreeModel.kt:14`，文件 73 行 —— 镂饰规格（不可变，外部只读）。 @property openworkCount 镂空孔数，钳到 [4, 40]（判据①）。 @propert
+- `FiligreeState` data class，`core/host/inkfiligree/InkfiligreeModel.kt:26`，文件 73 行 —— 镂饰状态快照（不可变，外部只读）。 @property spec 当前镂饰规格；未设镂空时孔数恒 0、细度恒 0（判据⑥ Empty 口径）
+- `InkfiligreeEvent` sealed interface，`core/host/inkfiligree/InkfiligreeModel.kt:33`，文件 73 行 —— 事件封闭集合：墨镂发动作，镂空孔数  墨丝细度规则收口在 [InkfiligreeHost]。 *
+- `InkfiligreeMark` enum class，`core/host/inkfiligree/InkfiligreeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  破碎  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkfiligreeStage` enum class，`core/host/inkfiligree/InkfiligreeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  fractured） Empty（未设镂空） Failed。 *
+- `InkfiligreeStats` data class，`core/host/inkfiligree/InkfiligreeStats.kt:12`，文件 36 行 —— 墨镂统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkfogHost` class，`core/host/inkfog/InkfogHost.kt:22`，文件 223 行 —— 墨雾状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，雾层  墨淡钳制与 浑浊判定收口在本类，接线侧只能发事件不能就地改状态；
+- `FogSpec` data class，`core/host/inkfog/InkfogModel.kt:14`，文件 70 行 —— 墨雾规格（不可变，外部只读）。 @property fogLayers 雾层数，钳到 [1, 8]，越界计 clamped（判据①）。 @p
+- `FogState` data class，`core/host/inkfog/InkfogModel.kt:26`，文件 70 行 —— 墨雾状态快照（不可变，外部只读）。 @property spec 当前墨雾规格。 @property haze 朦胧度 = min(1, 雾
+- `InkfogEvent` sealed interface，`core/host/inkfog/InkfogModel.kt:33`，文件 70 行 —— 事件封闭集合：排版侧发动作，雾层  墨淡钳制与浑浊判定规则收口在 [InkfogHost]。 *
+- `InkfogMark` enum class，`core/host/inkfog/InkfogModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  层级钳制  雾浓浑浊  空态或 Failed 拒入  重复幂等。 *
+- `InkfogStage` enum class，`core/host/inkfog/InkfogModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  murky） Empty（未设雾层） Failed。 *
+- `InkfogStats` data class，`core/host/inkfog/InkfogStats.kt:11`，文件 35 行 —— 墨雾统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkfoldHost` class，`core/host/inkfold/InkfoldHost.kt:22`，文件 205 行 —— 墨褶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，去重与积深规则 收口在本类，接线侧只能发事件不能就地改状态；适用条件：不
+- `Fold` data class，`core/host/inkfold/InkfoldModel.kt:14`，文件 70 行 —— 一道折痕（不可变，外部只读）。 @property foldIndex 折痕序号；重复序号保留先到者（判据①）。 @property dis
+- `InkfoldState` data class，`core/host/inkfold/InkfoldModel.kt:25`，文件 70 行 —— 墨褶状态快照（不可变，外部只读）。 @property folds 去重钳距之后的折痕序列。 @property inkDepth 积深：各
+- `InkfoldEvent` sealed interface，`core/host/inkfold/InkfoldModel.kt:31`，文件 70 行 —— 事件封闭集合：书页侧发动作，去重与积深规则收口在 [InkfoldHost]。 *
+- `InkfoldMark` enum class，`core/host/inkfold/InkfoldModel.kt:44`，文件 70 行 —— 本包内收口标记：常规接受  序号去重  距离或积深越界钳制  无折痕  非有限拒入  空态拒入。 *
+- `InkfoldStage` enum class，`core/host/inkfold/InkfoldModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 deduped  clamped） Empty（无折痕） Failed。 *
+- `InkfoldStats` data class，`core/host/inkfold/InkfoldStats.kt:13`，文件 39 行 —— 墨褶统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkfrescoHost` class，`core/host/inkfresco/InkfrescoHost.kt:23`，文件 245 行 —— 墨壁画状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，画面数  颜料厚度钳制、 层次感折算与剥落判定收口在本类，接线侧只能发
+- `FrescoSpec` data class，`core/host/inkfresco/InkfrescoModel.kt:15`，文件 74 行 —— 壁画规格（不可变，外部只读）。 @property panelCount 画面数，钳到 [1, 12]（判据①）。 @property pi
+- `FrescoState` data class，`core/host/inkfresco/InkfrescoModel.kt:27`，文件 74 行 —— 壁画状态快照（不可变，外部只读）。 @property spec 当前壁画规格；未设画面数时块数取下限、厚度取下限（判据⑥ Empty）。 
+- `InkfrescoEvent` sealed interface，`core/host/inkfresco/InkfrescoModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，壁画规则收口在 [InkfrescoHost]。 *
+- `FrescoMark` enum class，`core/host/inkfresco/InkfrescoModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  剥落  同参幂等  拒入  非有限输入进 Failed。 *
+- `FrescoStage` enum class，`core/host/inkfresco/InkfrescoModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  peeling） Empty（未设画面数） Failed。 *
+- `InkfrescoStats` data class，`core/host/inkfresco/InkfrescoStats.kt:12`，文件 36 行 —— 墨壁画统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkgallnutHost` class，`core/host/inkgallnut/InkgallnutHost.kt:23`，文件 261 行 —— 五倍子墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，倍子量  铁盐比钳制、 沉着度折算与泛红判定收口在本类，接线侧只能发
+- `GallnutSpec` data class，`core/host/inkgallnut/InkgallnutModel.kt:14`，文件 73 行 ⚠同名2处 —— 五倍子墨规格（不可变，外部只读）。 @property gallNutG 倍子量（克），钳到 [0, 60]（判据①）。 @property
+- `GallnutState` data class，`core/host/inkgallnut/InkgallnutModel.kt:26`，文件 73 行 ⚠同名2处 —— 五倍子墨状态快照（不可变，外部只读）。 @property spec 当前五倍子墨规格；未设倍子时倍子量恒 0、铁盐比恒 0（判据⑥ Emp
+- `InkgallnutEvent` sealed interface，`core/host/inkgallnut/InkgallnutModel.kt:33`，文件 73 行 —— 事件封闭集合：五倍子墨发动作，倍子量  铁盐比规则收口在 [InkgallnutHost]。 *
+- `InkgallnutMark` enum class，`core/host/inkgallnut/InkgallnutModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  泛红  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkgallnutStage` enum class，`core/host/inkgallnut/InkgallnutModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  reddish） Empty（未设倍子） Failed。 *
+- `InkgallnutStats` data class，`core/host/inkgallnut/InkgallnutStats.kt:12`，文件 36 行 —— 五倍子墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkgambogeHost` class，`core/host/inkgamboge/InkgambogeHost.kt:18`，文件 262 行 —— 藤黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，脂量钳制、 透亮折算与发暗判定收口在本类，接线侧只能发事件不能就地改状
+- `GambogeSpec` data class，`core/host/inkgamboge/InkgambogeModel.kt:14`，文件 73 行 —— 藤黄墨规格（不可变，外部只读）。 @property gambogeResinG 藤黄脂量（克），钳到 [0, 50]（判据①）。 @pro
+- `GambogeState` data class，`core/host/inkgamboge/InkgambogeModel.kt:26`，文件 73 行 —— 藤黄墨状态快照（不可变，外部只读）。 @property spec 当前规格；未设脂量时脂量恒 0、水温 0（判据⑥ Empty 口径）。 
+- `InkgambogeEvent` sealed interface，`core/host/inkgamboge/InkgambogeModel.kt:33`，文件 73 行 —— 事件封闭集合：藤黄墨发动作，调墨规则收口在 [InkgambogeHost]。 *
+- `InkgambogeMark` enum class，`core/host/inkgamboge/InkgambogeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发暗  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkgambogeStage` enum class，`core/host/inkgamboge/InkgambogeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  dulled） Empty（未设脂量） Failed。 *
+- `InkgambogeStats` data class，`core/host/inkgamboge/InkgambogeStats.kt:12`，文件 36 行 —— 藤黄墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `Inkgamboge2Host` class，`core/host/inkgamboge2/Inkgamboge2Host.kt:17`，文件 246 行 —— 藤黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例钳制、亮度折算 与溶开  发亮判定收口在本类，接线侧只能发事件不能
+- `Gamboge2Spec` data class，`core/host/inkgamboge2/Inkgamboge2Model.kt:14`，文件 73 行 —— 藤黄墨规格（不可变，外部只读）。 @property resinRatio 树脂比，钳到 [0, 1]，越界计 clamped（判据①）。 
+- `Gamboge2State` data class，`core/host/inkgamboge2/Inkgamboge2Model.kt:26`，文件 73 行 —— 藤黄墨状态快照（不可变，外部只读）。 @property spec 当前规格。 @property brightness 明黄亮度 = mi
+- `Inkgamboge2Event` sealed interface，`core/host/inkgamboge2/Inkgamboge2Model.kt:33`，文件 73 行 —— 事件封闭集合：调墨发动作，比例钳制与溶开  发亮判定规则收口在 [Inkgamboge2Host]。 *
+- `Gamboge2Mark` enum class，`core/host/inkgamboge2/Inkgamboge2Model.kt:49`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发亮  同参幂等  非有限输入拒入。 *
+- `Gamboge2Stage` enum class，`core/host/inkgamboge2/Inkgamboge2Model.kt:67`，文件 73 行 —— 宿主四态：Dry（未溶开） Mixed（溶开未发亮） Bright（发亮） Reset（复位后）。 *
+- `Inkgamboge2Stats` data class，`core/host/inkgamboge2/Inkgamboge2Stats.kt:12`，文件 64 行 —— 藤黄墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkgrainHost` class，`core/host/inkgrain/InkgrainHost.kt:23`，文件 242 行 —— 墨纹粒状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，颗粒粗细  晕散公式与钳制回落规则收口在本类，接线侧只能发事件不能就地
+- `GrainSpec` data class，`core/host/inkgrain/InkgrainModel.kt:15`，文件 75 行 ⚠同名2处 —— 墨纹粒规格（不可变，外部只读）。 @property inkLoad 墨量，钳到 [0,1]，越界计 clamped（判据①）。 @prop
+- `GrainState` data class，`core/host/inkgrain/InkgrainModel.kt:27`，文件 75 行 ⚠同名2处 —— 墨纹粒状态快照（不可变，外部只读）。 @property spec 当前墨量与纸纹密度；未设墨量时为 Empty（判据⑥）。 @proper
+- `InkgrainEvent` sealed interface，`core/host/inkgrain/InkgrainModel.kt:34`，文件 75 行 —— 事件封闭集合：设墨量  设纸纹  复位；钳制、晕散与幂等规则收口在 [InkgrainHost]。 *
+- `InkgrainMark` enum class，`core/host/inkgrain/InkgrainModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  墨量或纸纹钳制  晕散触发  连续相同幂等  拒入  非法输入。 *
+- `InkgrainStage` enum class，`core/host/inkgrain/InkgrainModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  blooming） Empty（未设墨量） Failed。 *
+- `InkgrainStats` data class，`core/host/inkgrain/InkgrainStats.kt:13`，文件 39 行 —— 墨纹粒统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkgraniteHost` class，`core/host/inkgranite/InkgraniteHost.kt:23`，文件 228 行 —— 墨岩状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，厚重与壅塞 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件：不
+- `GraniteSpec` data class，`core/host/inkgranite/InkgraniteModel.kt:14`，文件 73 行 —— 墨岩规格（不可变，外部只读）。 @property stratumCount 岩层纹数，钳到 [1, 12]（判据①）。 @property
+- `GraniteState` data class，`core/host/inkgranite/InkgraniteModel.kt:26`，文件 73 行 —— 墨岩状态快照（不可变，外部只读）。 @property spec 当前墨岩规格；未设岩层时纹数取下限、密度取下限（判据⑥ Empty）。 @
+- `InkgraniteEvent` sealed interface，`core/host/inkgranite/InkgraniteModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，墨岩规则收口在 [InkgraniteHost]。 *
+- `InkgraniteMark` enum class，`core/host/inkgranite/InkgraniteModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  壅塞  同参幂等  拒入  非有限输入进 Failed。 *
+- `InkgraniteStage` enum class，`core/host/inkgranite/InkgraniteModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  clogged） Empty（未设岩层） Failed。 *
+- `InkgraniteStats` data class，`core/host/inkgranite/InkgraniteStats.kt:12`，文件 36 行 —— 墨岩统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkgranuleHost` class，`core/host/inkgranule/InkgranuleHost.kt:23`，文件 252 行 —— 墨粒状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，时长  胶重比钳制、 细腻度折算与再研判定收口在本类，接线侧只能发事件不
+- `GranuleSpec` data class，`core/host/inkgranule/InkgranuleModel.kt:14`，文件 73 行 —— 墨粒规格（不可变，外部只读）。 @property grindMin 研磨时长（分钟），钳到 [0, 60]，越界计 clamped（判据①
+- `GranuleState` data class，`core/host/inkgranule/InkgranuleModel.kt:26`，文件 73 行 —— 墨粒状态快照（不可变，外部只读）。 @property spec 当前墨粒规格；未设时长时时长 0、胶重比 0（判据⑥ Empty 口径）。
+- `InkgranuleEvent` sealed interface，`core/host/inkgranule/InkgranuleModel.kt:33`，文件 73 行 —— 事件封闭集合：制墨侧发动作，细腻度与再研规则收口在 [InkgranuleHost]。 *
+- `InkgranuleMark` enum class，`core/host/inkgranule/InkgranuleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需再研  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkgranuleStage` enum class，`core/host/inkgranule/InkgranuleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  grindMore） Empty（未设时长） Failed。 *
+- `InkgranuleStats` data class，`core/host/inkgranule/InkgranuleStats.kt:12`，文件 36 行 —— 墨粒统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkgraphiteHost` class，`core/host/inkgraphite/InkgraphiteHost.kt:17`，文件 250 行 —— 石墨墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，鳞径与压力 钳制、银灰光泽折算与剥层判定收口在本类，接线侧只能发事件不
+- `GraphiteSpec` data class，`core/host/inkgraphite/InkgraphiteModel.kt:14`，文件 73 行 —— 石墨墨规格（不可变，外部只读）。 @property flakeMicron 鳞片径（微米），钳到 [1, 80]（判据①）。 @prope
+- `GraphiteState` data class，`core/host/inkgraphite/InkgraphiteModel.kt:26`，文件 73 行 —— 石墨墨状态快照（不可变，外部只读）。 @property spec 当前石墨墨规格；未设鳞径时鳞径取下限、压力取下限（判据⑥ Empty）。
+- `InkgraphiteEvent` sealed interface，`core/host/inkgraphite/InkgraphiteModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，石墨墨规则收口在 [InkgraphiteHost]。 *
+- `InkgraphiteMark` enum class，`core/host/inkgraphite/InkgraphiteModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  剥层  同参幂等  拒入  非有限输入进 Failed。 *
+- `InkgraphiteStage` enum class，`core/host/inkgraphite/InkgraphiteModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  flaked） Empty（未设鳞径） Failed。 *
+- `InkgraphiteStats` data class，`core/host/inkgraphite/InkgraphiteStats.kt:12`，文件 36 行 —— 石墨墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkgridpaperHost` class，`core/host/inkgridpaper/InkgridpaperHost.kt:22`，文件 199 行 —— 稿纸格状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，钳制与压制规则 收口在本类，接线侧只能发事件不能就地改状态；适用条件：
+- `GridSpec` data class，`core/host/inkgridpaper/InkgridpaperModel.kt:15`，文件 70 行 ⚠同名2处 —— 稿纸格规格快照（不可变，外部只读）。 @property rows 行数，钳到 [1, 60]（判据①）。 @property cols 列
+- `GridState` data class，`core/host/inkgridpaper/InkgridpaperModel.kt:27`，文件 70 行 ⚠同名2处 —— 稿纸格状态快照（不可变，外部只读）。 @property spec 当前规格；未设尺寸时行列与线宽均为 0。 @property visib
+- `InkgridpaperEvent` sealed interface，`core/host/inkgridpaper/InkgridpaperModel.kt:33`，文件 70 行 —— 事件封闭集合：写作页侧发动作，钳制与压制规则收口在 [InkgridpaperHost]。 *
+- `GridMark` enum class，`core/host/inkgridpaper/InkgridpaperModel.kt:49`，文件 70 行 ⚠同名2处 —— 本包内收口标记：常规接受  越界钳制  过密压制  无尺寸拒入。 *
+- `GridStage` enum class，`core/host/inkgridpaper/InkgridpaperModel.kt:64`，文件 70 行 ⚠同名2处 —— 宿主四态：Ready  Degraded（有 clamped  suppressed） Empty（未设尺寸） Failed。 *
+- `InkgridpaperStats` data class，`core/host/inkgridpaper/InkgridpaperStats.kt:12`，文件 34 行 —— 稿纸格统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkindianyellowHost` class，`core/host/inkindianyellow/InkindianyellowHost.kt:23`，文件 255 行 —— 印度黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，浓缩度  时长钳制、 澄澈度折算与结皮判定收口在本类，接线侧只能发事
+- `IndianyellowSpec` data class，`core/host/inkindianyellow/InkindianyellowModel.kt:14`，文件 73 行 —— 印度黄墨规格（不可变，外部只读）。 @property concentrateRatio 浓缩度，钳到 [0, 1]（判据①）。 @prop
+- `IndianyellowState` data class，`core/host/inkindianyellow/InkindianyellowModel.kt:26`，文件 73 行 —— 印度黄墨状态快照（不可变，外部只读）。 @property spec 当前黄墨规格；未设浓缩度时浓缩度恒 0、时长恒 0（判据⑥ Empty
+- `InkindianyellowEvent` sealed interface，`core/host/inkindianyellow/InkindianyellowModel.kt:33`，文件 73 行 —— 事件封闭集合：墨色侧发动作，浓缩度  时长规则收口在 [InkindianyellowHost]。 *
+- `InkindianyellowMark` enum class，`core/host/inkindianyellow/InkindianyellowModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  结皮  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkindianyellowStage` enum class，`core/host/inkindianyellow/InkindianyellowModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  skinned） Empty（未设浓缩） Failed。 *
+- `InkindianyellowStats` data class，`core/host/inkindianyellow/InkindianyellowStats.kt:12`，文件 36 行 —— 印度黄墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkindigoHost` class，`core/host/inkindigo/InkindigoHost.kt:18`，文件 251 行 —— 靛青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，发酵  石灰钳制、 纯度折算与发灰判定收口在本类，接线侧只能发事件不能
+- `IndigoSpec` data class，`core/host/inkindigo/InkindigoModel.kt:14`，文件 73 行 ⚠同名2处 —— 靛青规格（不可变，外部只读）。 @property fermentRatio 蓝草发酵度，钳到 [0, 1]（判据①）。 @property
+- `IndigoState` data class，`core/host/inkindigo/InkindigoModel.kt:26`，文件 73 行 ⚠同名2处 —— 靛青状态快照（不可变，外部只读）。 @property spec 当前靛青规格；未设发酵时发酵度恒 0、石灰恒 0（判据⑥ Empty 口径
+- `InkindigoEvent` sealed interface，`core/host/inkindigo/InkindigoModel.kt:33`，文件 73 行 —— 事件封闭集合：靛青墨发动作，纯度规则收口在 [InkindigoHost]。 *
+- `InkindigoMark` enum class，`core/host/inkindigo/InkindigoModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发灰  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkindigoStage` enum class，`core/host/inkindigo/InkindigoModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  greyish） Empty（未设发酵） Failed。 *
+- `InkindigoStats` data class，`core/host/inkindigo/InkindigoStats.kt:12`，文件 36 行 —— 靛青墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `IndigoSpec` data class，`core/host/inkindigo2/IndigoModel.kt:14`，文件 80 行 ⚠同名2处 —— 靛青墨规格（不可变，外部只读）。 @property fermentRatio 发酵比归一值，构造时校验 ∈ [0, 1]（判据①）。 @p
+- `IndigoState` data class，`core/host/inkindigo2/IndigoModel.kt:32`，文件 80 行 ⚠同名2处 —— 靛青墨状态快照（不可变，外部只读）。 @property spec 当前规格。 @property depth 墨缸浓度，按判据③折算并钳到
+- `IndigoEvent` sealed class，`core/host/inkindigo2/IndigoModel.kt:40`，文件 80 行 —— 事件封闭集合：靛青墨发动作，发酵  石灰  开缸  复位规则收口在 [Inkindigo2Host]。 *
+- `IndigoMark` enum class，`core/host/inkindigo2/IndigoModel.kt:56`，文件 80 行 —— 本包内收口标记：常规接受  越界钳制  开缸达成  同参幂等  非有限输入进 INVALID。 *
+- `IndigoStage` enum class，`core/host/inkindigo2/IndigoModel.kt:74`，文件 80 行 —— 宿主四态：Shallow（初始） Steeping（已开缸未成） Deep（开缸达成） Reset（已复位）。 *
+- `Inkindigo2Host` class，`core/host/inkindigo2/Inkindigo2Host.kt:16`，文件 204 行 —— 靛青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，发酵比  石灰比钳制、 浓度折算与开缸判定收口在本类，接线侧只能发事件
+- `Inkindigo2Stats` data class，`core/host/inkindigo2/Inkindigo2Stats.kt:12`，文件 64 行 —— 靛青墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InklaceHost` class，`core/host/inklace/InklaceHost.kt:23`，文件 255 行 —— 紫胶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，胶比  熬煮钳制、 浓度折算与焦化判定收口在本类，接线侧只能发事件不能就
+- `LacSpec` data class，`core/host/inklace/InklaceModel.kt:14`，文件 73 行 —— 紫胶规格（不可变，外部只读）。 @property shellacRatio 虫胶占比，钳到 [0, 1]（判据①）。 @property 
+- `LacState` data class，`core/host/inklace/InklaceModel.kt:26`，文件 73 行 —— 紫胶状态快照（不可变，外部只读）。 @property spec 当前紫胶规格；未设胶比时胶比恒 0、熬煮恒 0（判据⑥ Empty 口径）
+- `InklaceEvent` sealed interface，`core/host/inklace/InklaceModel.kt:33`，文件 73 行 —— 事件封闭集合：紫胶发动作，浓度规则收口在 [InklaceHost]。 *
+- `InklaceMark` enum class，`core/host/inklace/InklaceModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  焦化  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InklaceStage` enum class，`core/host/inklace/InklaceModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  scorched） Empty（未设胶比） Failed。 *
+- `InklaceStats` data class，`core/host/inklace/InklaceStats.kt:12`，文件 36 行 —— 紫胶统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InklacquerHost` class，`core/host/inklacquer/InklacquerHost.kt:23`，文件 233 行 —— 墨漆面状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，面光  再磨 公式与钳制回落规则收口在本类，接线侧只能发事件不能就地改
+- `LacquerSpec` data class，`core/host/inklacquer/InklacquerModel.kt:15`，文件 75 行 —— 漆面规格（不可变，外部只读）。 @property coatCount 涂层数，钳到 [0,9]，越界计 clamped（判据①）。 @pr
+- `LacquerState` data class，`core/host/inklacquer/InklacquerModel.kt:27`，文件 75 行 —— 漆面状态快照（不可变，外部只读）。 @property spec 当前涂层数与水磨次数；未设涂层时为 Empty（判据⑥）。 @proper
+- `InklacquerEvent` sealed interface，`core/host/inklacquer/InklacquerModel.kt:34`，文件 75 行 —— 事件封闭集合：设涂层  设水磨  复位；钳制、再磨与幂等规则收口在 [InklacquerHost]。 *
+- `InklacquerMark` enum class，`core/host/inklacquer/InklacquerModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  涂层或水磨钳制  再磨触发  连续相同幂等  拒入  非法输入。 *
+- `InklacquerStage` enum class，`core/host/inklacquer/InklacquerModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  polishAgain） Empty（未设涂层） Failed。 *
+- `InklacquerStats` data class，`core/host/inklacquer/InklacquerStats.kt:13`，文件 39 行 —— 墨漆面统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InklampblackHost` class，`core/host/inklampblack/InklampblackHost.kt:23`，文件 258 行 —— 灯黑状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，烟炱  灯芯钳制、 黑度折算与泛蓝判定收口在本类，接线侧只能发事件不能就
+- `LampblackSpec` data class，`core/host/inklampblack/InklampblackModel.kt:14`，文件 73 行 —— 灯黑规格（不可变，外部只读）。 @property sootGrams 烟炱收集量（克），钳到 [0, 50]（判据①）。 @propert
+- `LampblackState` data class，`core/host/inklampblack/InklampblackModel.kt:26`，文件 73 行 —— 灯黑状态快照（不可变，外部只读）。 @property spec 当前灯黑规格；未设烟炱时烟炱恒 0、灯芯恒 1（判据⑥ Empty 口径）
+- `InklampblackEvent` sealed interface，`core/host/inklampblack/InklampblackModel.kt:33`，文件 73 行 —— 事件封闭集合：灯黑发动作，黑度与泛蓝规则收口在 [InklampblackHost]。 *
+- `InklampblackMark` enum class，`core/host/inklampblack/InklampblackModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  泛蓝  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InklampblackStage` enum class，`core/host/inklampblack/InklampblackModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  blueCast） Empty（未设烟炱） Failed。 *
+- `InklampblackStats` data class，`core/host/inklampblack/InklampblackStats.kt:12`，文件 36 行 —— 灯黑统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InklapisHost` class，`core/host/inklapis/InklapisHost.kt:23`，文件 258 行 —— 青金墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粒径  胶量钳制、 闪烁度折算与沉底判定收口在本类，接线侧只能发事件不
+- `LapisSpec` data class，`core/host/inklapis/InklapisModel.kt:14`，文件 73 行 —— 青金墨规格（不可变，外部只读）。 @property particleMicron 矿粉粒径（微米），钳到 [0.5, 60]，越界计 cl
+- `LapisState` data class，`core/host/inklapis/InklapisModel.kt:26`，文件 73 行 —— 青金墨状态快照（不可变，外部只读）。 @property spec 当前墨料规格；未设粒径时粒径恒下限、胶量恒下限（判据⑥ Empty 口径
+- `InklapisEvent` sealed interface，`core/host/inklapis/InklapisModel.kt:33`，文件 73 行 —— 事件封闭集合：墨料发动作，粒径  胶量钳制与沉底判定规则收口在 [InklapisHost]。 *
+- `InklapisMark` enum class，`core/host/inklapis/InklapisModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  墨料沉底  同参幂等  空态或 Failed 拒入  非有限输入。 *
+- `InklapisStage` enum class，`core/host/inklapis/InklapisModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  settled） Empty（未设粒径） Failed。 *
+- `InklapisStats` data class，`core/host/inklapis/InklapisStats.kt:12`，文件 36 行 —— 青金墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkleafHost` class，`core/host/inkleaf/InkleafHost.kt:24`，文件 169 行 —— 墨叶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，短段跳过  同段去重  超长截断  按序重排规则收口在本类，接线侧只能发
+- `Leaf` data class，`core/host/inkleaf/InkleafModel.kt:14`，文件 65 行 —— 一片墨叶（不可变，外部只读）。 @property paraIndex 归属段落序号，用于同段去重与按序稳定排序（判据③⑤）。 @prope
+- `InkleafState` data class，`core/host/inkleaf/InkleafModel.kt:25`，文件 65 行 —— 墨叶状态快照（不可变，外部只读）。 @property leaves 当前墨叶序列；按 paraIndex 稳定排序（判据⑤）。 @prop
+- `InkleafEvent` sealed interface，`core/host/inkleaf/InkleafModel.kt:31`，文件 65 行 —— 事件封闭集合：墨叶侧发动作，跳过  去重  截断  排序规则收口在 [InkleafHost]。 *
+- `InkleafMark` enum class，`core/host/inkleaf/InkleafModel.kt:41`，文件 65 行 —— 本包内收口标记：常规接受  短段跳过  同段去重  超长截断  空态或 Failed 拒入。 *
+- `InkleafStage` enum class，`core/host/inkleaf/InkleafModel.kt:59`，文件 65 行 —— 宿主四态：Ready  Degraded（有 skipped  deduped  trimmed） Empty（无段落） Failed。 *
+- `InkleafStats` data class，`core/host/inkleaf/InkleafStats.kt:12`，文件 36 行 —— 墨叶统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InklotusHost` class，`core/host/inklotus/InklotusHost.kt:24`，文件 237 行 —— 墨荷状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层次感折算与 糊片判定、钳制回落规则收口在本类，接线侧只能发事件不能就地
+- `LotusSpec` data class，`core/host/inklotus/InklotusModel.kt:15`，文件 75 行 —— 墨荷规格（不可变，外部只读）。 @property petalLayers 花瓣层数，钳到 [1,9]，越界计 clamped（判据①）。 
+- `LotusState` data class，`core/host/inklotus/InklotusModel.kt:27`，文件 75 行 —— 墨荷状态快照（不可变，外部只读）。 @property spec 当前花瓣层数与墨淡；未设花瓣层数时为 Empty（判据⑥）。 @prope
+- `InklotusEvent` sealed interface，`core/host/inklotus/InklotusModel.kt:34`，文件 75 行 —— 事件封闭集合：设花瓣层数  设墨淡  复位；钳制、糊片与幂等规则收口在 [InklotusHost]。 *
+- `InklotusMark` enum class，`core/host/inklotus/InklotusModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  层数或墨淡钳制  糊片触发  连续相同幂等  拒入  非法输入。 *
+- `InklotusStage` enum class，`core/host/inklotus/InklotusModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  mushy） Empty（未设花瓣层数） Failed。 *
+- `InklotusStats` data class，`core/host/inklotus/InklotusStats.kt:13`，文件 39 行 —— 墨荷统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkmadderHost` class，`core/host/inkmadder/InkmadderHost.kt:23`，文件 257 行 —— 茜草墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，根龄  遍数钳制、 红调纯度折算与发暗判定收口在本类，接线侧只能发事件
+- `MadderSpec` data class，`core/host/inkmadder/InkmadderModel.kt:14`，文件 73 行 —— 茜草墨规格（不可变，外部只读）。 @property rootAgeYears 根龄（年），钳到 [1, 15]（判据①）。 @proper
+- `MadderState` data class，`core/host/inkmadder/InkmadderModel.kt:26`，文件 73 行 —— 茜草墨状态快照（不可变，外部只读）。 @property spec 当前茜草墨规格；未设根龄时根龄恒下限 1、遍数恒下限 1（判据⑥ Emp
+- `InkmadderEvent` sealed interface，`core/host/inkmadder/InkmadderModel.kt:33`，文件 73 行 —— 事件封闭集合：茜草墨发动作，根龄  遍数规则收口在 [InkmadderHost]。 *
+- `InkmadderMark` enum class，`core/host/inkmadder/InkmadderModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发暗  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkmadderStage` enum class，`core/host/inkmadder/InkmadderModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  darkened） Empty（未设根龄） Failed。 *
+- `InkmadderStats` data class，`core/host/inkmadder/InkmadderStats.kt:12`，文件 36 行 —— 茜草墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkmalachiteHost` class，`core/host/inkmalachite/InkmalachiteHost.kt:17`，文件 249 行 —— 石绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，孔雀石量与胶质比 钳制、石绿层次折算与返黄判定收口在本类，接线侧只能发
+- `MalachiteSpec` data class，`core/host/inkmalachite/InkmalachiteModel.kt:14`，文件 73 行 ⚠同名2处 —— 石绿规格（不可变，外部只读）。 @property malachiteG 孔雀石量（g），钳到 [0, 90]，越界计 clamped（判据
+- `MalachiteState` data class，`core/host/inkmalachite/InkmalachiteModel.kt:26`，文件 73 行 ⚠同名2处 —— 石绿状态快照（不可变，外部只读）。 @property spec 当前石绿规格。 @property greenness 石绿层次 = mi
+- `InkmalachiteEvent` sealed interface，`core/host/inkmalachite/InkmalachiteModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，石量  胶质比钳制与返黄判定规则收口在 [InkmalachiteHost]。 *
+- `InkmalachiteMark` enum class，`core/host/inkmalachite/InkmalachiteModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  层级钳制  石绿返黄  空态或 Failed 拒入  非有限输入  重复幂等。 *
+- `InkmalachiteStage` enum class，`core/host/inkmalachite/InkmalachiteModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  yellowed） Empty（未设石量） Failed。 *
+- `InkmalachiteStats` data class，`core/host/inkmalachite/InkmalachiteStats.kt:12`，文件 36 行 —— 石绿墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `Inkmalachite2Host` class，`core/host/inkmalachite2/Inkmalachite2Host.kt:16`，文件 211 行 —— 石绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，碎料比  胶结比钳制、 石绿层次折算与结饼判定收口在本类，接线侧只能发
+- `MalachiteSpec` data class，`core/host/inkmalachite2/Inkmalachite2Model.kt:14`，文件 76 行 ⚠同名2处 —— 石绿规格（不可变，外部只读）。 @property crushRatio 碎料比，钳到 [0, 1]（判据①）。 @property bin
+- `MalachiteState` data class，`core/host/inkmalachite2/Inkmalachite2Model.kt:26`，文件 76 行 ⚠同名2处 —— 石绿状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property v
+- `MalachiteEvent` sealed interface，`core/host/inkmalachite2/Inkmalachite2Model.kt:33`，文件 76 行 —— 事件封闭集合：石绿发动作，碎料比  胶结比  结饼规则收口在 [Inkmalachite2Host]。 *
+- `MalachiteMark` enum class，`core/host/inkmalachite2/Inkmalachite2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  结饼达成  同参幂等  胶薄拒入  非有限输入进 INVALID。 *
+- `MalachiteStage` enum class，`core/host/inkmalachite2/Inkmalachite2Model.kt:70`，文件 76 行 —— 宿主四态：Lumpy（初始未调） Crushed（已调参未结饼） Vivid（结饼达成） Reset（已复位）。 *
+- `Inkmalachite2Stats` data class，`core/host/inkmalachite2/Inkmalachite2Stats.kt:13`，文件 69 行 —— 石绿墨统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消
+- `InkmanganeseHost` class，`core/host/inkmanganese/InkmanganeseHost.kt:17`，文件 246 行 —— 锰黑状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，锰矿比例钳制、 冷黑浓度折算与结块判定收口在本类，接线侧只能发事件不能就
+- `ManganeseSpec` data class，`core/host/inkmanganese/InkmanganeseModel.kt:14`，文件 73 行 —— 锰黑规格（不可变，外部只读）。 @property oreRatio 锰矿比例，钳到 [0, 1]（判据①）。 @property bake
+- `ManganeseState` data class，`core/host/inkmanganese/InkmanganeseModel.kt:26`，文件 73 行 —— 锰黑状态快照（不可变，外部只读）。 @property spec 当前锰黑规格；未设锰矿比例时恒 0f  0（判据⑥ Empty 口径）。 
+- `InkmanganeseEvent` sealed interface，`core/host/inkmanganese/InkmanganeseModel.kt:33`，文件 73 行 —— 事件封闭集合：锰黑动作，冷黑浓度与结块规则收口在 [InkmanganeseHost]。 *
+- `InkmanganeseMark` enum class，`core/host/inkmanganese/InkmanganeseModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  结块  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkmanganeseStage` enum class，`core/host/inkmanganese/InkmanganeseModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  caked） Empty（未设锰矿比例） Failed。 *
+- `InkmanganeseStats` data class，`core/host/inkmanganese/InkmanganeseStats.kt:12`，文件 36 行 —— 锰黑统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkMarginHost` class，`core/host/inkmargin/InkMarginHost.kt:23`，文件 204 行 —— 墨边状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，留白伸缩与校验规则收口在本类，接线侧只能发事件不能就地改状态； 适用
+- `MarginSpec` data class，`core/host/inkmargin/InkMarginModel.kt:16`，文件 70 行 —— 版心留白规格（不可变快照，外部只读）。 @property base 基础墨边（dp），已钳到 [8, 48]。 @property top
+- `InkMarginState` data class，`core/host/inkmargin/InkMarginModel.kt:28`，文件 70 行 —— 墨边状态快照。 @property spec 当前留白规格。 @property annotated 是否存在批注；决定 top  bott
+- `InkMarginEvent` sealed interface，`core/host/inkmargin/InkMarginModel.kt:34`，文件 70 行 —— 事件封闭集合：墨边侧发动作，迁移规则收口在 [InkMarginHost]。 *
+- `MarginRole` enum class，`core/host/inkmargin/InkMarginModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  越界钳制  批注态切换  输入被拒  幂等无新状态。 *
+- `MarginStage` enum class，`core/host/inkmargin/InkMarginModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  toggled） Empty（未设 base） Failed（携带 reas
+- `InkMarginStats` data class，`core/host/inkmargin/InkMarginStats.kt:12`，文件 36 行 —— 墨边统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数 =
+- `InkmassicotHost` class，`core/host/inkmassicot/InkmassicotHost.kt:17`，文件 246 行 —— 铅黄状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度钳制、 遮盖折算与结块判定收口在本类，接线侧只能发事件不能就地改状态
+- `MassicotSpec` data class，`core/host/inkmassicot/InkmassicotModel.kt:14`，文件 73 行 —— 铅黄规格（不可变，外部只读）。 @property oxideRatio 氧化铅纯度，钳到 [0, 1]（判据①）。 @property g
+- `MassicotState` data class，`core/host/inkmassicot/InkmassicotModel.kt:26`，文件 73 行 —— 铅黄状态快照（不可变，外部只读）。 @property spec 当前铅黄规格；未设氧化铅时纯度恒 0、遍数 0（判据⑥ Empty 口径）
+- `InkmassicotEvent` sealed interface，`core/host/inkmassicot/InkmassicotModel.kt:33`，文件 73 行 —— 事件封闭集合：铅黄发动作，遮盖与结块规则收口在 [InkmassicotHost]。 *
+- `InkmassicotMark` enum class，`core/host/inkmassicot/InkmassicotModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  结块  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkmassicotStage` enum class，`core/host/inkmassicot/InkmassicotModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  clumped） Empty（未设氧化铅） Failed。 *
+- `InkmassicotStats` data class，`core/host/inkmassicot/InkmassicotStats.kt:12`，文件 36 行 —— 铅黄统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkmaygreenHost` class，`core/host/inkmaygreen/InkmaygreenHost.kt:23`，文件 245 行 —— 五月绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，两比例钳制、 青翠度折算与泛白判定收口在本类，接线侧只能发事件不能就
+- `MaygreenSpec` data class，`core/host/inkmaygreen/InkmaygreenModel.kt:14`，文件 73 行 —— 五月绿墨规格（不可变，外部只读）。 @property buckthornRatio 键树皮汁比例，钳到 [0, 1]（判据①）。 @pro
+- `MaygreenState` data class，`core/host/inkmaygreen/InkmaygreenModel.kt:26`，文件 73 行 —— 五月绿墨状态快照（不可变，外部只读）。 @property spec 当前墨色规格；未设键树汁时两比例恒 0（判据⑥ Empty 口径）。 
+- `InkmaygreenEvent` sealed interface，`core/host/inkmaygreen/InkmaygreenModel.kt:33`，文件 73 行 —— 事件封闭集合：五月绿墨发动作，配色规则收口在 [InkmaygreenHost]。 *
+- `InkmaygreenMark` enum class，`core/host/inkmaygreen/InkmaygreenModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  泛白  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkmaygreenStage` enum class，`core/host/inkmaygreen/InkmaygreenModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  chalky） Empty（未设键树汁） Failed。 *
+- `InkmaygreenStats` data class，`core/host/inkmaygreen/InkmaygreenStats.kt:12`，文件 36 行 —— 五月绿墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkmiltosHost` class，`core/host/inkmiltos/InkmiltosHost.kt:24`，文件 256 行 —— 红赭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，含铁量与时长钳制、 砖红折算与发暗判定收口在本类，接线侧只能发事件不能就
+- `MiltosSpec` data class，`core/host/inkmiltos/InkmiltosModel.kt:14`，文件 73 行 —— 红赭规格（不可变，外部只读）。 @property hematiteRatio 赤铁矿含铁量比例，钳到 [0, 1]（判据①）。 @prop
+- `MiltosState` data class，`core/host/inkmiltos/InkmiltosModel.kt:26`，文件 73 行 —— 红赭状态快照（不可变，外部只读）。 @property spec 当前红赭规格；未设含铁量时比例恒 0、时长恒 0（判据⑥ Empty 口径
+- `InkmiltosEvent` sealed interface，`core/host/inkmiltos/InkmiltosModel.kt:33`，文件 73 行 —— 事件封闭集合：红赭发动作，含铁量  煅烧时长规则收口在 [InkmiltosHost]。 *
+- `InkmiltosMark` enum class，`core/host/inkmiltos/InkmiltosModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发暗  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkmiltosStage` enum class，`core/host/inkmiltos/InkmiltosModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  dimmed） Empty（未设含铁量） Failed。 *
+- `InkmiltosStats` data class，`core/host/inkmiltos/InkmiltosStats.kt:13`，文件 39 行 —— 红赭统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkminiumHost` class，`core/host/inkminium/InkminiumHost.kt:17`，文件 252 行 —— 铅丹墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，铅丹钳制、 正红显色折算与发暗判定收口在本类，接线侧只能发事件不能就地
+- `MiniumSpec` data class，`core/host/inkminium/InkminiumModel.kt:14`，文件 73 行 —— 铅丹墨规格（不可变，外部只读）。 @property leadOxideG 铅丹量（g），钳到 [0, 70]（判据①）。 @propert
+- `MiniumState` data class，`core/host/inkminium/InkminiumModel.kt:26`，文件 73 行 —— 铅丹墨状态快照（不可变，外部只读）。 @property spec 当前铅丹墨规格；未设铅丹时铅丹恒 0、调次 0（判据⑥ Empty 口径
+- `InkminiumEvent` sealed interface，`core/host/inkminium/InkminiumModel.kt:33`，文件 73 行 —— 事件封闭集合：铅丹墨发动作，墨色规则收口在 [InkminiumHost]。 *
+- `InkminiumMark` enum class，`core/host/inkminium/InkminiumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发暗  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkminiumStage` enum class，`core/host/inkminium/InkminiumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  darkening） Empty（未设铅丹） Failed。 *
+- `InkminiumStats` data class，`core/host/inkminium/InkminiumStats.kt:12`，文件 36 行 —— 铅丹墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkmistHost` class，`core/host/inkmist/InkmistHost.kt:22`，文件 203 行 —— 墨雾状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，密度钳制、层满挤出与 超龄消退收口在本类，接线侧只能发事件不能就地改状态
+- `MistLayer` data class，`core/host/inkmist/InkmistModel.kt:14`，文件 71 行 —— 单层墨雾（不可变，外部只读）。 @property bornMs 出生时间戳（由事件入参传入，Host 不取系统时钟）。 @property
+- `InkmistState` data class，`core/host/inkmist/InkmistModel.kt:25`，文件 71 行 —— 墨雾状态快照（不可变，外部只读）。 @property layers 当前留存的雾层序列。 @property opacity 各层密度之和
+- `InkmistEvent` sealed interface，`core/host/inkmist/InkmistModel.kt:31`，文件 71 行 —— 事件封闭集合：翻页侧发动作，密度钳制  挤出  消退规则收口在 [InkmistHost]。 *
+- `InkmistMark` enum class，`core/host/inkmist/InkmistModel.kt:44`，文件 71 行 —— 本包内收口标记：常规接受  越界钳制  挤出最早层  超龄消退  空态拒入  非有限输入进 Failed。 *
+- `InkmistStage` enum class，`core/host/inkmist/InkmistModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（有 clamped  displaced  expired） Empty（无雾） Failed。 
+- `InkmistStats` data class，`core/host/inkmist/InkmistStats.kt:12`，文件 36 行 —— 墨雾统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkmummyHost` class，`core/host/inkmummy/InkmummyHost.kt:23`，文件 255 行 —— 木乃伊棕墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例  遍数钳制、 遮盖力折算与结块判定收口在本类，接线侧只能发事
+- `MummySpec` data class，`core/host/inkmummy/InkmummyModel.kt:14`，文件 73 行 —— 棕墨规格（不可变，外部只读）。 @property resinRatio 树脂比例，钳到 [0, 1]（判据①）。 @property gr
+- `MummyState` data class，`core/host/inkmummy/InkmummyModel.kt:26`，文件 73 行 —— 棕墨状态快照（不可变，外部只读）。 @property spec 当前棕墨规格；未设树脂时比例恒 0、遍数恒 0（判据⑥ Empty 口径）
+- `InkmummyEvent` sealed interface，`core/host/inkmummy/InkmummyModel.kt:33`，文件 73 行 —— 事件封闭集合：墨侧发动作，比例  遍数规则收口在 [InkmummyHost]。 *
+- `InkmummyMark` enum class，`core/host/inkmummy/InkmummyModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  结块  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkmummyStage` enum class，`core/host/inkmummy/InkmummyModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  clumped） Empty（未设树脂） Failed。 *
+- `InkmummyStats` data class，`core/host/inkmummy/InkmummyStats.kt:12`，文件 36 行 —— 木乃伊棕墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `InknaplesyellowHost` class，`core/host/inknaplesyellow/InknaplesyellowHost.kt:23`，文件 264 行 —— 拿浦黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度  含锡钳制、 暖黄明度折算与发黑判定收口在本类，接线侧只能发事
+- `NaplesyellowSpec` data class，`core/host/inknaplesyellow/InknaplesyellowModel.kt:14`，文件 73 行 —— 拿浦黄墨规格（不可变，外部只读）。 @property purity 铅黄纯度，钳到 [0, 1]（判据①）。 @property tinR
+- `NaplesyellowState` data class，`core/host/inknaplesyellow/InknaplesyellowModel.kt:26`，文件 73 行 —— 拿浦黄墨状态快照（不可变，外部只读）。 @property spec 当前规格；未设纯度时纯度恒下限 0、含锡比恒下限 0（判据⑥ Empt
+- `InknaplesyellowEvent` sealed interface，`core/host/inknaplesyellow/InknaplesyellowModel.kt:33`，文件 73 行 —— 事件封闭集合：拿浦黄墨发动作，纯度  含锡规则收口在 [InknaplesyellowHost]。 *
+- `InknaplesyellowMark` enum class，`core/host/inknaplesyellow/InknaplesyellowModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发黑  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InknaplesyellowStage` enum class，`core/host/inknaplesyellow/InknaplesyellowModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  blackened） Empty（未设纯度） Failed。 *
+- `InknaplesyellowStats` data class，`core/host/inknaplesyellow/InknaplesyellowStats.kt:12`，文件 36 行 —— 拿浦黄墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InknutgallHost` class，`core/host/inknutgall/InknutgallHost.kt:23`，文件 255 行 —— 五倍子墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，单宁  铁盐钳制、 墨黑坚度折算与沉淀判定收口在本类，接线侧只能发事
+- `GallnutSpec` data class，`core/host/inknutgall/InknutgallModel.kt:18`，文件 77 行 ⚠同名2处 —— 五倍子墨规格（不可变，外部只读）。 @property tanninRatio 单宁比例，钳到 [0, 1]（判据①）。 @property
+- `GallnutState` data class，`core/host/inknutgall/InknutgallModel.kt:30`，文件 77 行 ⚠同名2处 —— 五倍子墨状态快照（不可变，外部只读）。 @property spec 当前五倍子墨规格；未设单宁时单宁比例恒 0、铁盐比例恒 0（判据⑥ E
+- `InknutgallEvent` sealed interface，`core/host/inknutgall/InknutgallModel.kt:37`，文件 77 行 —— 事件封闭集合：五倍子墨发动作，单宁  铁盐规则收口在 [InknutgallHost]。 *
+- `InknutgallMark` enum class，`core/host/inknutgall/InknutgallModel.kt:50`，文件 77 行 —— 本包内收口标记：常规接受  越界钳制  沉淀  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InknutgallStage` enum class，`core/host/inknutgall/InknutgallModel.kt:71`，文件 77 行 —— 宿主四态：Ready  Degraded（有 clamped  sediment） Empty（未设单宁） Failed。 *
+- `InknutgallStats` data class，`core/host/inknutgall/InknutgallStats.kt:13`，文件 39 行 —— 五倍子墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkochreHost` class，`core/host/inkochre/InkochreHost.kt:17`，文件 246 行 —— 赭石墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，含铁钳制、 暖调强度折算与发灰判定收口在本类，接线侧只能发事件不能就地
+- `OchreSpec` data class，`core/host/inkochre/InkochreModel.kt:14`，文件 73 行 —— 赭石墨规格（不可变，外部只读）。 @property ironRatio 含铁量比，钳到 [0, 1]（判据①）。 @property ca
+- `OchreState` data class，`core/host/inkochre/InkochreModel.kt:26`，文件 73 行 —— 赭石墨状态快照（不可变，外部只读）。 @property spec 当前赭石墨规格；未设含铁时含铁恒 0、温度 0（判据⑥ Empty 口径
+- `InkochreEvent` sealed interface，`core/host/inkochre/InkochreModel.kt:33`，文件 73 行 —— 事件封闭集合：赭石墨发动作，暖调规则收口在 [InkochreHost]。 *
+- `InkochreMark` enum class，`core/host/inkochre/InkochreModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发灰  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkochreStage` enum class，`core/host/inkochre/InkochreModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  dulled） Empty（未设含铁） Failed。 *
+- `InkochreStats` data class，`core/host/inkochre/InkochreStats.kt:12`，文件 36 行 —— 赭石墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkorchidHost` class，`core/host/inkorchid/InkorchidHost.kt:24`，文件 246 行 —— 墨兰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，飘逸度折算与 板滞判定、钳制回落规则收口在本类，接线侧只能发事件不能就地
+- `OrchidSpec` data class，`core/host/inkorchid/InkorchidModel.kt:15`，文件 75 行 —— 墨兰规格（不可变，外部只读）。 @property leafWidthMm 叶宽（毫米），钳到 [2,20]，越界计 clamped（判据①
+- `OrchidState` data class，`core/host/inkorchid/InkorchidModel.kt:27`，文件 75 行 —— 墨兰状态快照（不可变，外部只读）。 @property spec 当前叶宽与墨润；未设叶宽时为 Empty（判据⑥）。 @property 
+- `InkorchidEvent` sealed interface，`core/host/inkorchid/InkorchidModel.kt:34`，文件 75 行 —— 事件封闭集合：设叶宽  设墨润  复位；钳制、板滞与幂等规则收口在 [InkorchidHost]。 *
+- `InkorchidMark` enum class，`core/host/inkorchid/InkorchidModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  叶宽或墨润钳制  板滞触发  连续相同幂等  拒入  非法输入。 *
+- `InkorchidStage` enum class，`core/host/inkorchid/InkorchidModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  stiff） Empty（未设叶宽） Failed。 *
+- `InkorchidStats` data class，`core/host/inkorchid/InkorchidStats.kt:13`，文件 39 行 —— 墨兰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkorpimentHost` class，`core/host/inkorpiment/InkorpimentHost.kt:17`，文件 249 行 —— 雌黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，雌黄钳制、 藤黄调折算与絮凝判定收口在本类，接线侧只能发事件不能就地改
+- `OrpimentSpec` data class，`core/host/inkorpiment/InkorpimentModel.kt:14`，文件 73 行 ⚠同名2处 —— 雌黄墨规格（不可变，外部只读）。 @property orpimentG 雌黄量（g），钳到 [0, 60]（判据①）。 @property
+- `OrpimentState` data class，`core/host/inkorpiment/InkorpimentModel.kt:26`，文件 73 行 ⚠同名2处 —— 雌黄墨状态快照（不可变，外部只读）。 @property spec 当前雌黄墨规格；未设雌黄量时雌黄 0、胶比重 0（判据⑥ Empty 口
+- `InkorpimentEvent` sealed interface，`core/host/inkorpiment/InkorpimentModel.kt:33`，文件 73 行 —— 事件封闭集合：雌黄墨发动作，藤黄调规则收口在 [InkorpimentHost]。 *
+- `InkorpimentMark` enum class，`core/host/inkorpiment/InkorpimentModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  絮凝  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkorpimentStage` enum class，`core/host/inkorpiment/InkorpimentModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  flocculent） Empty（未设雌黄） Failed。 *
+- `InkorpimentStats` data class，`core/host/inkorpiment/InkorpimentStats.kt:12`，文件 36 行 —— 雌黄墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `Inkorpiment2Host` class，`core/host/inkorpiment2/Inkorpiment2Host.kt:16`，文件 207 行 —— 雌黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，硫比  胶比钳制、 光泽折算与光泽达成判定收口在本类，接线侧只能发事件
+- `OrpimentSpec` data class，`core/host/inkorpiment2/Inkorpiment2Model.kt:14`，文件 76 行 ⚠同名2处 —— 雌黄墨规格（不可变，外部只读）。 @property sulfurRatio 硫比归一值，钳到 [0, 1]（判据①）。 @property
+- `OrpimentState` data class，`core/host/inkorpiment2/Inkorpiment2Model.kt:26`，文件 76 行 ⚠同名2处 —— 雌黄墨状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property 
+- `Inkorpiment2Event` sealed interface，`core/host/inkorpiment2/Inkorpiment2Model.kt:33`，文件 76 行 —— 事件封闭集合：雌黄墨发动作，硫比  胶比  研磨规则收口在 [Inkorpiment2Host]。 *
+- `OrpimentMark` enum class，`core/host/inkorpiment2/Inkorpiment2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  光泽达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `OrpimentStage` enum class，`core/host/inkorpiment2/Inkorpiment2Model.kt:70`，文件 76 行 —— 宿主四态：Dull（初墨无光） Polished（已调参未达光泽） Lustrous（光泽达成） Reset（已复位）。 *
+- `Inkorpiment2Stats` data class，`core/host/inkorpiment2/Inkorpiment2Stats.kt:13`，文件 69 行 —— 雌黄墨统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消
+- `InkpalegoldHost` class，`core/host/inkpalegold/InkpalegoldHost.kt:17`，文件 243 行 —— 淡金状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，金粉与胶稠度 钳制、光泽折算与泛灰判定收口在本类，接线侧只能发事件不能就
+- `PalegoldSpec` data class，`core/host/inkpalegold/InkpalegoldModel.kt:14`，文件 73 行 —— 淡金规格（不可变，外部只读）。 @property goldRatio 金粉浓度，钳到 [0, 1]（判据①）。 @property glu
+- `PalegoldState` data class，`core/host/inkpalegold/InkpalegoldModel.kt:26`，文件 73 行 —— 淡金状态快照（不可变，外部只读）。 @property spec 当前规格；未设金粉时金粉取下限、胶稠度取下限（判据⑥ Empty）。 @p
+- `InkpalegoldEvent` sealed interface，`core/host/inkpalegold/InkpalegoldModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，淡金规则收口在 [InkpalegoldHost]。 *
+- `InkpalegoldMark` enum class，`core/host/inkpalegold/InkpalegoldModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  泛灰  同参幂等  拒入  非法输入进 Failed。 *
+- `InkpalegoldStage` enum class，`core/host/inkpalegold/InkpalegoldModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  greyed） Empty（未设金粉） Failed。 *
+- `InkpalegoldStats` data class，`core/host/inkpalegold/InkpalegoldStats.kt:12`，文件 36 行 —— 淡金统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkPaletteFlowHost` class，`core/host/inkpaletteflow/InkPaletteFlowHost.kt:26`，文件 182 行 —— 墨色盘状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① recent 上限 4；重复墨色前置去重（只留一份、移到首位
+- `InkTone` enum class，`core/host/inkpaletteflow/InkPaletteFlowModel.kt:12`，文件 76 行 ⚠同名2处 —— 五档墨色：墨  朱  金  黛蓝  赭石。 *
+- `PaletteState` data class，`core/host/inkpaletteflow/InkPaletteFlowModel.kt:36`，文件 76 行 —— 色盘快照（不可变，外部只读）。 @property current 当前墨色。 @property recent 最近用色，首位为最新；上限
+- `PaletteEvent` sealed interface，`core/host/inkpaletteflow/InkPaletteFlowModel.kt:43`，文件 76 行 —— 事件封闭集合：色盘侧发动作，迁移规则收口在 [InkPaletteFlowHost]。 *
+- `PaletteMark` enum class，`core/host/inkpaletteflow/InkPaletteFlowModel.kt:55`，文件 76 行 —— 本包内收口标记：常规接受  非法输入  逐出尾部  低对比提示。 *
+- `PaletteStage` enum class，`core/host/inkpaletteflow/InkPaletteFlowModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（当前组合低对比） Empty（未初始化） Failed（携带 reason）。 *
+- `InkPaletteFlowStats` data class，`core/host/inkpaletteflow/InkPaletteFlowStats.kt:12`，文件 38 行 —— 墨色盘统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数 
+- `InkpararealgarHost` class，`core/host/inkpararealgar/InkpararealgarHost.kt:18`，文件 251 行 —— 雌黄显色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，矿粉  日照钳制、 明黄显色折算与转橙判定收口在本类，接线侧只能发事
+- `PararealgarSpec` data class，`core/host/inkpararealgar/InkpararealgarModel.kt:15`，文件 74 行 —— 雌黄颜料规格（不可变，外部只读）。 @property powderRatio 矿粉比例，钳到 [0, 1]（判据①）。 @property
+- `PararealgarState` data class，`core/host/inkpararealgar/InkpararealgarModel.kt:27`，文件 74 行 —— 雌黄显色状态快照（不可变，外部只读）。 @property spec 当前规格；未设矿粉时矿粉恒取下限、日照恒取下限（判据⑥ Empty 口
+- `InkpararealgarEvent` sealed interface，`core/host/inkpararealgar/InkpararealgarModel.kt:34`，文件 74 行 —— 事件封闭集合：雌黄显色发动作，矿粉  日照规则收口在 [InkpararealgarHost]。 *
+- `InkpararealgarMark` enum class，`core/host/inkpararealgar/InkpararealgarModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  转橙  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkpararealgarStage` enum class，`core/host/inkpararealgar/InkpararealgarModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  orangeShift） Empty（未设矿粉） Failed。 *
+- `InkpararealgarStats` data class，`core/host/inkpararealgar/InkpararealgarStats.kt:12`，文件 36 行 —— 雌黄显色统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkParticleHost` class，`core/host/inkparticle/InkParticleHost.kt:27`，文件 274 行 —— 墨爆粒子状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 预算按帧率分档：fps ≥55 用 target、30–5
+- `InkQuality` enum class，`core/host/inkparticle/InkParticleModel.kt:12`，文件 106 行 —— 三段画质（判据③）：LOW 系数 0.5  MID 0.75  HIGH 1.0。 *
+- `InkFpsTier` enum class，`core/host/inkparticle/InkParticleModel.kt:24`，文件 106 行 —— 帧率分档（判据①）：≥55 满预算  30–55 七成  <30 四成。 *
+- `ParticleBudget` data class，`core/host/inkparticle/InkParticleModel.kt:42`，文件 106 行 —— 粒子预算快照（不可变，外部只读）。 @property target 满帧目标粒子数，默认 600（保守口径，接线侧不应在外部另立数值）。 
+- `InkState` data class，`core/host/inkparticle/InkParticleModel.kt:56`，文件 106 行 —— 墨爆粒子状态快照（不可变，外部只读）。 @property budget 当前帧预算与已用量。 @property emitted 跨帧累计
+- `InkParticleEvent` sealed interface，`core/host/inkparticle/InkParticleModel.kt:64`，文件 106 行 —— 事件封闭集合：粒子侧发动作，预算与丢弃规则收口在 [InkParticleHost]。 *
+- `InkMark` enum class，`core/host/inkparticle/InkParticleModel.kt:79`，文件 106 行 —— 本包内收口标记：常规接受  非法画质  超预算丢弃  自动降档  帧率档位切换  空态拒入。 *
+- `InkStage` enum class，`core/host/inkparticle/InkParticleModel.kt:100`，文件 106 行 —— 宿主四态：Ready  Degraded（有降档或丢弃） Empty（未开始帧） Failed（携带 reason）。 *
+- `InkParticleStats` data class，`core/host/inkparticle/InkParticleStats.kt:12`，文件 38 行 —— 墨爆粒子统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `InkpatinaHost` class，`core/host/inkpatina/InkpatinaHost.kt:23`，文件 262 行 —— 墨锈状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，年数  氧化度钳制、 包浆折算与蚀穿判定收口在本类，接线侧只能发事件不能
+- `PatinaSpec` data class，`core/host/inkpatina/InkpatinaModel.kt:14`，文件 73 行 —— 墨锈规格（不可变，外部只读）。 @property agingYears 陈化年数，钳到 [0, 200]（判据①）。 @property 
+- `PatinaState` data class，`core/host/inkpatina/InkpatinaModel.kt:26`，文件 73 行 —— 墨锈状态快照（不可变，外部只读）。 @property spec 当前墨锈规格；未设年数时年数恒 0、氧化度恒 0（判据⑥ Empty 口径
+- `InkpatinaEvent` sealed interface，`core/host/inkpatina/InkpatinaModel.kt:33`，文件 73 行 —— 事件封闭集合：墨锈发动作，年数  氧化度规则收口在 [InkpatinaHost]。 *
+- `InkpatinaMark` enum class，`core/host/inkpatina/InkpatinaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  蚀穿  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkpatinaStage` enum class，`core/host/inkpatina/InkpatinaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  eroded） Empty（未设年数） Failed。 *
+- `InkpatinaStats` data class，`core/host/inkpatina/InkpatinaStats.kt:12`，文件 36 行 —— 墨锈统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkpineHost` class，`core/host/inkpine/InkpineHost.kt:24`，文件 237 行 —— 墨松状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，苍劲度折算与 僵硬判定、钳制回落规则收口在本类，接线侧只能发事件不能就地
+- `PineSpec` data class，`core/host/inkpine/InkpineModel.kt:15`，文件 75 行 —— 墨松规格（不可变，外部只读）。 @property branchLayers 枝层数，钳到 [2,9]，越界计 clamped（判据①）。 
+- `PineState` data class，`core/host/inkpine/InkpineModel.kt:27`，文件 75 行 —— 墨松状态快照（不可变，外部只读）。 @property spec 当前枝层数与墨枯度；未设枝层时为 Empty（判据⑥）。 @propert
+- `InkpineEvent` sealed interface，`core/host/inkpine/InkpineModel.kt:34`，文件 75 行 —— 事件封闭集合：设枝层数  设墨枯度  复位；钳制、僵硬与幂等规则收口在 [InkpineHost]。 *
+- `InkpineMark` enum class，`core/host/inkpine/InkpineModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  枝层或枯度钳制  僵硬触发  连续相同幂等  拒入  非法输入。 *
+- `InkpineStage` enum class，`core/host/inkpine/InkpineModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  rigid） Empty（未设枝层） Failed。 *
+- `InkpineStats` data class，`core/host/inkpine/InkpineStats.kt:13`，文件 39 行 —— 墨松统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkpitHost` class，`core/host/inkpit/InkpitHost.kt:23`，文件 237 行 —— 墨池坑状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，坑深  水量钳制与 溢出判定收口在本类，接线侧只能发事件不能就地改状态
+- `PitSpec` data class，`core/host/inkpit/InkpitModel.kt:14`，文件 70 行 —— 砚池规格（不可变，外部只读）。 @property depthMm 坑深（mm），钳到 [1, 12]，越界计 clamped（判据①）。 
+- `PitState` data class，`core/host/inkpit/InkpitModel.kt:26`，文件 70 行 —— 砚池状态快照（不可变，外部只读）。 @property spec 当前砚池规格。 @property reserve 储墨余量 = min(
+- `InkpitEvent` sealed interface，`core/host/inkpit/InkpitModel.kt:33`，文件 70 行 —— 事件封闭集合：书案侧发动作，坑深  水量钳制与溢出判定规则收口在 [InkpitHost]。 *
+- `InkpitMark` enum class，`core/host/inkpit/InkpitModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  层级钳制  墨池溢出  空态或 Failed 拒入  重复幂等。 *
+- `InkpitStage` enum class，`core/host/inkpit/InkpitModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  overflow） Empty（未设坑深） Failed。 *
+- `InkpitStats` data class，`core/host/inkpit/InkpitStats.kt:11`，文件 35 行 —— 墨池坑统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkplateHost` class，`core/host/inkplate/InkplateHost.kt:23`，文件 229 行 —— 雕版墨版状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，版数钳制、 磨损折算与补版判定收口在本类，接线侧只能发事件不能就地改
+- `PlateSpec` data class，`core/host/inkplate/InkplateModel.kt:14`，文件 70 行 ⚠同名3处 —— 版片规格（不可变，外部只读）。 @property plateCount 雕版版数，钳到 [1, 500]（判据①）。 @property 
+- `PlateState` data class，`core/host/inkplate/InkplateModel.kt:26`，文件 70 行 ⚠同名3处 —— 墨版状态快照（不可变，外部只读）。 @property spec 当前版片规格；未设版数时版数恒 0、印次 0（判据⑥ Empty 口径）。
+- `InkplateEvent` sealed interface，`core/host/inkplate/InkplateModel.kt:33`，文件 70 行 —— 事件封闭集合：雕版发动作，版片规则收口在 [InkplateHost]。 *
+- `InkplateMark` enum class，`core/host/inkplate/InkplateModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  越界钳制  需补版  同参幂等  空态拒入。 *
+- `InkplateStage` enum class，`core/host/inkplate/InkplateModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  needsRecut） Empty（未设版数） Failed。 *
+- `InkplateStats` data class，`core/host/inkplate/InkplateStats.kt:12`，文件 36 行 —— 雕版墨版统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkplumHost` class，`core/host/inkplum/InkplumHost.kt:23`，文件 255 行 —— 墨梅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，折数  墨焦钳制、 清峭度折算与板结判定收口在本类，接线侧只能发事件不能
+- `PlumSpec` data class，`core/host/inkplum/InkplumModel.kt:14`，文件 73 行 —— 墨梅规格（不可变，外部只读）。 @property branchZigzag 梅枝折数，钳到 [3, 12]（判据①）。 @property
+- `PlumState` data class，`core/host/inkplum/InkplumModel.kt:26`，文件 73 行 —— 墨梅状态快照（不可变，外部只读）。 @property spec 当前墨梅规格；未设折数时折数恒 0、墨焦 0（判据⑥ Empty 口径）。
+- `InkplumEvent` sealed interface，`core/host/inkplum/InkplumModel.kt:33`，文件 73 行 —— 事件封闭集合：墨梅发动作，折数  墨焦规则收口在 [InkplumHost]。 *
+- `InkplumMark` enum class，`core/host/inkplum/InkplumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  板结  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkplumStage` enum class，`core/host/inkplum/InkplumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  clotted） Empty（未设折数） Failed。 *
+- `InkplumStats` data class，`core/host/inkplum/InkplumStats.kt:12`，文件 36 行 —— 墨梅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkpounceHost` class，`core/host/inkpounce/InkpounceHost.kt:17`，文件 249 行 —— 墨扑粉状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粉量钳制、 匀细覆盖度折算与结块判定收口在本类，接线侧只能发事件不能就
+- `PounceSpec` data class，`core/host/inkpounce/InkpounceModel.kt:14`，文件 73 行 —— 扑粉规格（不可变，外部只读）。 @property sootPowderG 松烟粉量（克），钳到 [0, 40]（判据①）。 @proper
+- `PounceState` data class，`core/host/inkpounce/InkpounceModel.kt:26`，文件 73 行 —— 扑粉状态快照（不可变，外部只读）。 @property spec 当前扑粉规格；未设粉量时粉量恒 0、目数 0（判据⑥ Empty 口径）。
+- `InkpounceEvent` sealed interface，`core/host/inkpounce/InkpounceModel.kt:33`，文件 73 行 —— 事件封闭集合：墨扑粉发动作，扑粉规则收口在 [InkpounceHost]。 *
+- `InkpounceMark` enum class，`core/host/inkpounce/InkpounceModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  结块  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkpounceStage` enum class，`core/host/inkpounce/InkpounceModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  clumped） Empty（未设粉量） Failed。 *
+- `InkpounceStats` data class，`core/host/inkpounce/InkpounceStats.kt:12`，文件 36 行 —— 墨扑粉统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkpuddleHost` class，`core/host/inkpuddle/InkpuddleHost.kt:22`，文件 213 行 —— 墨洼状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，洼深  倾角钳制与反光 判定收口在本类，接线侧只能发事件不能就地改状态；
+- `PuddleSpec` data class，`core/host/inkpuddle/InkpuddleModel.kt:14`，文件 73 行 —— 单洼规格（不可变，外部只读）。 @property depthMm 洼深（mm），钳到 [0, 0.8]，越界计 clamped（判据①）。
+- `PuddleState` data class，`core/host/inkpuddle/InkpuddleModel.kt:26`，文件 73 行 —— 墨洼状态快照（不可变，外部只读）。 @property spec 当前墨洼规格。 @property poolRadius 墨面半径 = 1
+- `InkpuddleEvent` sealed interface，`core/host/inkpuddle/InkpuddleModel.kt:33`，文件 73 行 —— 事件封闭集合：纸面侧发动作，洼深  倾角钳制与反光判定规则收口在 [InkpuddleHost]。 *
+- `InkpuddleMark` enum class，`core/host/inkpuddle/InkpuddleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  层级钳制  反光  干洼  空态拒入  重复幂等。 *
+- `InkpuddleStage` enum class，`core/host/inkpuddle/InkpuddleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  gleamed  flat） Empty（未设洼深） Failed。 *
+- `InkpuddleStats` data class，`core/host/inkpuddle/InkpuddleStats.kt:11`，文件 37 行 —— 墨洼统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkrealgarHost` class，`core/host/inkrealgar/InkrealgarHost.kt:17`，文件 243 行 —— 雄黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，雄黄量与酒研比 钳制、橙红明度折算与析晶判定收口在本类，接线侧只能发事
+- `RealgarSpec` data class，`core/host/inkrealgar/InkrealgarModel.kt:14`，文件 73 行 —— 雄黄墨规格（不可变，外部只读）。 @property realgarG 雄黄量（g），钳到 [0, 60]（判据①）。 @property 
+- `RealgarState` data class，`core/host/inkrealgar/InkrealgarModel.kt:26`，文件 73 行 —— 雄黄墨状态快照（不可变，外部只读）。 @property spec 当前雄黄墨规格；未设雄黄量时雄黄 0、酒研比 0（判据⑥ Empty 口
+- `InkrealgarEvent` sealed interface，`core/host/inkrealgar/InkrealgarModel.kt:33`，文件 73 行 —— 事件封闭集合：雄黄墨发动作，明度规则收口在 [InkrealgarHost]。 *
+- `InkrealgarMark` enum class，`core/host/inkrealgar/InkrealgarModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  析晶  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkrealgarStage` enum class，`core/host/inkrealgar/InkrealgarModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  crystallized） Empty（未设雄黄） Failed。 *
+- `InkrealgarStats` data class，`core/host/inkrealgar/InkrealgarStats.kt:12`，文件 36 行 —— 雄黄墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkredleadHost` class，`core/host/inkredlead/InkredleadHost.kt:22`，文件 253 行 —— 铅丹状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，细度与油比 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件：不
+- `RedleadSpec` data class，`core/host/inkredlead/InkredleadModel.kt:14`，文件 73 行 —— 丹料规格（不可变，外部只读）。 @property fineness 丹粉细度，钳到 [0, 1]，越细越接近 1（判据①）。 @prope
+- `RedleadState` data class，`core/host/inkredlead/InkredleadModel.kt:26`，文件 73 行 —— 丹料状态快照（不可变，外部只读）。 @property spec 当前丹料规格；无丹况时细度恒 0、油比恒 0（判据⑥ Empty 口径）。
+- `InkredleadEvent` sealed interface，`core/host/inkredlead/InkredleadModel.kt:33`，文件 73 行 —— 事件封闭集合：封面侧发动作，丹料规则收口在 [InkredleadHost]。 *
+- `InkredleadMark` enum class，`core/host/inkredlead/InkredleadModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  返碱置位  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkredleadStage` enum class，`core/host/inkredlead/InkredleadModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  effloresced） Empty（未设细度） Failed。 *
+- `InkredleadStats` data class，`core/host/inkredlead/InkredleadStats.kt:12`，文件 36 行 —— 铅丹统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkredochreHost` class，`core/host/inkredochre/InkredochreHost.kt:23`，文件 255 行 —— 红赭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，含铁量  细度钳制、 饱和折算与发暗判定收口在本类，接线侧只能发事件不能
+- `RedochreSpec` data class，`core/host/inkredochre/InkredochreModel.kt:14`，文件 73 行 —— 红赭规格（不可变，外部只读）。 @property ironContent 含铁量，钳到 [0, 1]（判据①）。 @property fi
+- `RedochreState` data class，`core/host/inkredochre/InkredochreModel.kt:26`，文件 73 行 —— 红赭状态快照（不可变，外部只读）。 @property spec 当前红赭规格；未设含铁时含铁恒 0、细度恒 0（判据⑥ Empty 口径）
+- `InkredochreEvent` sealed interface，`core/host/inkredochre/InkredochreModel.kt:33`，文件 73 行 —— 事件封闭集合：红赭发动作，饱和规则收口在 [InkredochreHost]。 *
+- `InkredochreMark` enum class，`core/host/inkredochre/InkredochreModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发暗  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkredochreStage` enum class，`core/host/inkredochre/InkredochreModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  darkened） Empty（未设含铁） Failed。 *
+- `InkredochreStats` data class，`core/host/inkredochre/InkredochreStats.kt:12`，文件 36 行 —— 红赭统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkreedHost` class，`core/host/inkreed/InkreedHost.kt:23`，文件 234 行 —— 墨苇状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，苇秆  墨润钳制 与杂乱判定收口在本类，接线侧只能发事件不能就地改状态；
+- `ReedSpec` data class，`core/host/inkreed/InkreedModel.kt:15`，文件 74 行 —— 苇丛规格（不可变，外部只读）。 @property stalkCount 苇秆数，钳到 [3, 20]，越界计 clamped（判据①）。 
+- `ReedState` data class，`core/host/inkreed/InkreedModel.kt:27`，文件 74 行 —— 苇丛状态快照（不可变，外部只读）。 @property spec 当前苇丛规格；未设苇秆时两维取下限（判据⑥ Empty）。 @proper
+- `InkreedEvent` sealed interface，`core/host/inkreed/InkreedModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，苇秆  墨润钳制与杂乱判定规则收口在 [InkreedHost]。 *
+- `InkreedMark` enum class，`core/host/inkreed/InkreedModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  杂乱  同参幂等  拒入  非有限输入进 Failed。 *
+- `InkreedStage` enum class，`core/host/inkreed/InkreedModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  messy） Empty（未设苇秆） Failed。 *
+- `InkreedStats` data class，`core/host/inkreed/InkreedStats.kt:11`，文件 35 行 —— 墨苇统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkRippleHost` class，`core/host/inkripple/InkRippleHost.kt:23`，文件 218 行 —— 墨滴涟漪状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 同时存活不超过 maxActive（默认 4）；超限时最早
+- `Ripple` data class，`core/host/inkripple/InkRippleModel.kt:19`，文件 85 行 ⚠同名2处 —— 单圈涟漪快照（不可变，外部只读）。 @property id 涟漪序号，由 Host 自增派发，便于同帧比对与回源。 @property x
+- `RippleState` data class，`core/host/inkripple/InkRippleModel.kt:33`，文件 85 行 —— 涟漪墙状态快照（不可变，外部只读）。 @property active 当前存活涟漪，按出生先后排列。 @property maxActiv
+- `RippleEvent` sealed interface，`core/host/inkripple/InkRippleModel.kt:40`，文件 85 行 —— 事件封闭集合：触点落点、时钟推进、容量调整、复位；迁移规则收口在 [InkRippleHost]。 *
+- `RippleMark` enum class，`core/host/inkripple/InkRippleModel.kt:55`，文件 85 行 —— 处置标记：常规接受  越界钳制  最早下岗让位  到寿回收  同毫秒防抖  非法时间  拒入。 *
+- `RippleStage` enum class，`core/host/inkripple/InkRippleModel.kt:79`，文件 85 行 —— 宿主四态：Ready  Degraded(有 displacedexpiredclamped)  Empty(无活跃涟漪)  Failed(
+- `InkRippleStats` data class，`core/host/inkripple/InkRippleStats.kt:12`，文件 40 行 —— 墨滴涟漪统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `InkrockHost` class，`core/host/inkrock/InkrockHost.kt:23`，文件 228 行 —— 墨石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，骨力度与糊团 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件：
+- `RockSpec` data class，`core/host/inkrock/InkrockModel.kt:14`，文件 73 行 —— 墨石规格（不可变，外部只读）。 @property edgeCount 石棱数，钳到 [3, 15]（判据①）。 @property ink
+- `RockState` data class，`core/host/inkrock/InkrockModel.kt:26`，文件 73 行 —— 墨石状态快照（不可变，外部只读）。 @property spec 当前墨石规格；未设石棱时石棱取下限、墨积取下限（判据⑥ Empty）。 @
+- `InkrockEvent` sealed interface，`core/host/inkrock/InkrockModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，墨石规则收口在 [InkrockHost]。 *
+- `InkrockMark` enum class，`core/host/inkrock/InkrockModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  糊团  同参幂等  拒入  非有限输入进 Failed。 *
+- `InkrockStage` enum class，`core/host/inkrock/InkrockModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  blob） Empty（未设石棱） Failed。 *
+- `InkrockStats` data class，`core/host/inkrock/InkrockStats.kt:12`，文件 36 行 —— 墨石统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkrougeHost` class，`core/host/inkrouge/InkrougeHost.kt:23`，文件 255 行 —— 胭脂墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，朱砂  胶浓度钳制、 艳度折算与淤滞判定收口在本类，接线侧只能发事件不
+- `RougeSpec` data class，`core/host/inkrouge/InkrougeModel.kt:14`，文件 73 行 —— 胭脂墨规格（不可变，外部只读）。 @property cinnabarRatio 朱砂比例，钳到 [0, 1]（判据①）。 @propert
+- `RougeState` data class，`core/host/inkrouge/InkrougeModel.kt:26`，文件 73 行 —— 胭脂墨状态快照（不可变，外部只读）。 @property spec 当前胭脂墨规格；未设朱砂时朱砂比例恒 0、胶浓度恒 0（判据⑥ Empt
+- `InkrougeEvent` sealed interface，`core/host/inkrouge/InkrougeModel.kt:33`，文件 73 行 —— 事件封闭集合：胭脂墨发动作，朱砂  胶规则收口在 [InkrougeHost]。 *
+- `InkrougeMark` enum class，`core/host/inkrouge/InkrougeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  淤滞  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkrougeStage` enum class，`core/host/inkrouge/InkrougeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sluggish） Empty（未设朱砂） Failed。 *
+- `InkrougeStats` data class，`core/host/inkrouge/InkrougeStats.kt:12`，文件 36 行 —— 胭脂墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkruddleHost` class，`core/host/inkruddle/InkruddleHost.kt:23`，文件 253 行 —— 赭石墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粉量  黏度钳制、 沉稳度折算与沉渣判定收口在本类，接线侧只能发事件不
+- `RuddleSpec` data class，`core/host/inkruddle/InkruddleModel.kt:14`，文件 73 行 —— 赭石墨规格（不可变，外部只读）。 @property ochrePowderG 赭石粉量（克），钳到 [0, 80]（判据①）。 @prop
+- `RuddleState` data class，`core/host/inkruddle/InkruddleModel.kt:26`，文件 73 行 —— 赭石墨状态快照（不可变，外部只读）。 @property spec 当前墨料规格；未设赭粉时粉量恒 0、黏度恒 0（判据⑥ Empty 口径
+- `InkruddleEvent` sealed interface，`core/host/inkruddle/InkruddleModel.kt:33`，文件 73 行 —— 事件封闭集合：赭石墨发动作，粉量  黏度规则收口在 [InkruddleHost]。 *
+- `InkruddleMark` enum class，`core/host/inkruddle/InkruddleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  沉渣  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkruddleStage` enum class，`core/host/inkruddle/InkruddleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sediment） Empty（未设赭粉） Failed。 *
+- `InkruddleStats` data class，`core/host/inkruddle/InkruddleStats.kt:12`，文件 36 行 —— 赭石墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkrushHost` class，`core/host/inkrush/InkrushHost.kt:23`，文件 239 行 —— 墨蒲状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，簇数钳制、 挺拙折算与倒伏判定收口在本类，接线侧只能发事件不能就地改状态
+- `RushSpec` data class，`core/host/inkrush/InkrushModel.kt:14`，文件 73 行 —— 蒲草规格（不可变，外部只读）。 @property clumpCount 蒲叶簇数；钳到 [2, 12]（判据①）。 @property i
+- `RushState` data class，`core/host/inkrush/InkrushModel.kt:26`，文件 73 行 —— 蒲草状态快照（不可变，外部只读）。 @property spec 当前蒲草规格；未设蒲叶时簇数恒 2、墨势 0（判据⑥ Empty 口径）。
+- `InkrushEvent` sealed interface，`core/host/inkrush/InkrushModel.kt:33`，文件 73 行 —— 事件封闭集合：蒲草侧发动作，挺拙规则收口在 [InkrushHost]。 *
+- `InkrushMark` enum class，`core/host/inkrush/InkrushModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  倒伏  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkrushStage` enum class，`core/host/inkrush/InkrushModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  lodged） Empty（未设蒲叶） Failed。 *
+- `InkrushStats` data class，`core/host/inkrush/InkrushStats.kt:12`，文件 36 行 —— 墨蒲统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InksaffronHost` class，`core/host/inksaffron/InksaffronHost.kt:23`，文件 262 行 —— 番红花状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，占比  温度钳制、 金黄折算与褐变判定收口在本类，接线侧只能发事件不能
+- `SaffronSpec` data class，`core/host/inksaffron/InksaffronModel.kt:14`，文件 73 行 —— 番红花规格（不可变，外部只读）。 @property threadRatio 花丝占比，钳到 [0, 1]（判据①）。 @property 
+- `SaffronState` data class，`core/host/inksaffron/InksaffronModel.kt:26`，文件 73 行 —— 番红花状态快照（不可变，外部只读）。 @property spec 当前番红花规格；未设花丝时占比恒 0、温度恒 30（判据⑥ Empty 
+- `InksaffronEvent` sealed interface，`core/host/inksaffron/InksaffronModel.kt:33`，文件 73 行 —— 事件封闭集合：番红花发动作，金黄规则收口在 [InksaffronHost]。 *
+- `InksaffronMark` enum class，`core/host/inksaffron/InksaffronModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  褐变  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InksaffronStage` enum class，`core/host/inksaffron/InksaffronModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  browned） Empty（未设花丝） Failed。 *
+- `InksaffronStats` data class，`core/host/inksaffron/InksaffronStats.kt:12`，文件 36 行 —— 番红花统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InksapgreenHost` class，`core/host/inksapgreen/InksapgreenHost.kt:23`，文件 264 行 —— 树汁绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，树汁  明矾钳制、 绿意折算与褪色判定收口在本类，接线侧只能发事件不
+- `SapgreenSpec` data class，`core/host/inksapgreen/InksapgreenModel.kt:14`，文件 73 行 —— 树汁绿墨规格（不可变，外部只读）。 @property juiceRatio 鼠李汁浓度比，钳到 [0, 1]（判据①）。 @propert
+- `SapgreenState` data class，`core/host/inksapgreen/InksapgreenModel.kt:26`，文件 73 行 —— 树汁绿墨状态快照（不可变，外部只读）。 @property spec 当前规格；未设树汁时树汁比恒下限 0、明矾比恒下限 0（判据⑥ Emp
+- `InksapgreenEvent` sealed interface，`core/host/inksapgreen/InksapgreenModel.kt:33`，文件 73 行 —— 事件封闭集合：树汁绿墨发动作，树汁  明矾规则收口在 [InksapgreenHost]。 *
+- `InksapgreenMark` enum class，`core/host/inksapgreen/InksapgreenModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  褪色  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InksapgreenStage` enum class，`core/host/inksapgreen/InksapgreenModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  faded） Empty（未设树汁） Failed。 *
+- `InksapgreenStats` data class，`core/host/inksapgreen/InksapgreenStats.kt:12`，文件 36 行 —— 树汁绿墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InksepiaHost` class，`core/host/inksepia/InksepiaHost.kt:24`，文件 265 行 —— 墨褐状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，墨量  温度钳制、 褐调稳度折算与褪色判定收口在本类，接线侧只能发事件不
+- `SepiaSpec` data class，`core/host/inksepia/InksepiaModel.kt:14`，文件 73 行 ⚠同名2处 —— 墨褐规格（不可变，外部只读）。 @property sepiaMl 乌贼墨量（毫升），钳到 [0, 50]（判据①）。 @property 
+- `SepiaState` data class，`core/host/inksepia/InksepiaModel.kt:26`，文件 73 行 ⚠同名2处 —— 墨褐状态快照（不可变，外部只读）。 @property spec 当前墨褐规格；未设墨量时墨量恒下限 0、温度恒下限 -10（判据⑥ Emp
+- `InksepiaEvent` sealed interface，`core/host/inksepia/InksepiaModel.kt:33`，文件 73 行 —— 事件封闭集合：墨褐发动作，墨量  温度规则收口在 [InksepiaHost]。 *
+- `InksepiaMark` enum class，`core/host/inksepia/InksepiaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  褪色  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InksepiaStage` enum class，`core/host/inksepia/InksepiaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  faded） Empty（未设墨量） Failed。 *
+- `InksepiaStats` data class，`core/host/inksepia/InksepiaStats.kt:12`，文件 36 行 —— 墨褐统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `Inksepia2Host` class，`core/host/inksepia2/Inksepia2Host.kt:16`，文件 212 行 —— 乌贼墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，提取率  盐料钳制、 浓度折算与固定判定收口在本类，接线侧只能发事件不
+- `SepiaSpec` data class，`core/host/inksepia2/Inksepia2Model.kt:14`，文件 81 行 ⚠同名2处 —— 乌贼墨规格（不可变，外部只读）。 @property extractRatio 墨汁提取率归一值，构造时校验 ∈ [0, 1]（判据①）。 
+- `SepiaState` data class，`core/host/inksepia2/Inksepia2Model.kt:31`，文件 81 行 ⚠同名2处 —— 乌贼墨状态快照（不可变，外部只读）。 @property spec 当前规格。 @property density 墨色浓度，按判据③折算并
+- `SepiaEvent` sealed class，`core/host/inksepia2/Inksepia2Model.kt:38`，文件 81 行 —— 事件封闭集合：乌贼墨发动作，提取  盐料  固定  复位规则收口在 [Inksepia2Host]。 *
+- `SepiaMark` enum class，`core/host/inksepia2/Inksepia2Model.kt:54`，文件 81 行 —— 本包内收口标记：常规接受  越界钳制  固定达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `SepiaStage` enum class，`core/host/inksepia2/Inksepia2Model.kt:75`，文件 81 行 —— 宿主四态：Thin（初始） Thick（已调参或固定未成） Fixed（固定达成） Reset（已复位）。 *
+- `Inksepia2Stats` data class，`core/host/inksepia2/Inksepia2Stats.kt:13`，文件 69 行 —— 乌贼墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkshadeHost` class，`core/host/inkshade/InkshadeHost.kt:23`，文件 255 行 —— 墨阴状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，背光比  灰度钳制、 阴翳深度折算与死黑判定收口在本类，接线侧只能发事件
+- `ShadeSpec` data class，`core/host/inkshade/InkshadeModel.kt:14`，文件 73 行 ⚠同名2处 —— 墨阴规格（不可变，外部只读）。 @property shadowAreaRatio 背光面比，钳到 [0, 1]（判据①）。 @proper
+- `ShadeState` data class，`core/host/inkshade/InkshadeModel.kt:26`，文件 73 行 ⚠同名2处 —— 墨阴状态快照（不可变，外部只读）。 @property spec 当前墨阴规格；未设背光比时背光比恒 0、灰度 0（判据⑥ Empty 口径
+- `InkshadeEvent` sealed interface，`core/host/inkshade/InkshadeModel.kt:33`，文件 73 行 —— 事件封闭集合：墨阴发动作，背光比  灰度规则收口在 [InkshadeHost]。 *
+- `InkshadeMark` enum class，`core/host/inkshade/InkshadeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  死黑  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkshadeStage` enum class，`core/host/inkshade/InkshadeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  deadBlack） Empty（未设背光比） Failed。 *
+- `InkshadeStats` data class，`core/host/inkshade/InkshadeStats.kt:12`，文件 36 行 —— 墨阴统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InksinopiaHost` class，`core/host/inksinopia/InksinopiaHost.kt:17`，文件 249 行 —— 赭红墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，矿量钳制、 砖红匀度折算与夹晶判定收口在本类，接线侧只能发事件不能就地
+- `SinopiaSpec` data class，`core/host/inksinopia/InksinopiaModel.kt:14`，文件 73 行 —— 赭墨规格（不可变，外部只读）。 @property hematiteG 赤铁矿量（g），钳到 [0, 80]（判据①）。 @property
+- `SinopiaState` data class，`core/host/inksinopia/InksinopiaModel.kt:26`，文件 73 行 —— 赭墨状态快照（不可变，外部只读）。 @property spec 当前赭墨规格；未设矿量时矿量恒 0、圈数 0（判据⑥ Empty 口径）。
+- `InksinopiaEvent` sealed interface，`core/host/inksinopia/InksinopiaModel.kt:33`，文件 73 行 —— 事件封闭集合：赭红墨发动作，赭墨规则收口在 [InksinopiaHost]。 *
+- `InksinopiaMark` enum class，`core/host/inksinopia/InksinopiaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  夹晶  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InksinopiaStage` enum class，`core/host/inksinopia/InksinopiaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  gritty） Empty（未设矿量） Failed。 *
+- `InksinopiaStats` data class，`core/host/inksinopia/InksinopiaStats.kt:12`，文件 36 行 —— 赭红墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkslabHost` class，`core/host/inkslab/InkslabHost.kt:23`，文件 247 行 —— 墨石台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，墨浓度与续水 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件
+- `SlabSpec` data class，`core/host/inkslab/InkslabModel.kt:14`，文件 73 行 —— 砚台规格（不可变，外部只读）。 @property waterMl 用水量 ml，钳到 [0, 30]（判据①）。 @property gr
+- `SlabState` data class，`core/host/inkslab/InkslabModel.kt:26`，文件 73 行 —— 砚台状态快照（不可变，外部只读）。 @property spec 当前砚台规格；无水量信息时水量 0、圈数 0（判据⑥ Empty）。 @p
+- `InkslabEvent` sealed interface，`core/host/inkslab/InkslabModel.kt:33`，文件 73 行 —— 事件封闭集合：研墨侧发动作，砚台规则收口在 [InkslabHost]。 *
+- `InkslabMark` enum class，`core/host/inkslab/InkslabModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需续水  同参幂等  拒入  非有限输入进 Failed。 *
+- `InkslabStage` enum class，`core/host/inkslab/InkslabModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  needWater） Empty（未设水量） Failed。 *
+- `InkslabStats` data class，`core/host/inkslab/InkslabStats.kt:12`，文件 36 行 —— 墨石台统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InksmaltHost` class，`core/host/inksmalt/InksmaltHost.kt:18`，文件 255 行 —— 雪青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，钴料量与烧成温钳制、 明净折算与发紫判定收口在本类，接线侧只能发事件不
+- `SmaltSpec` data class，`core/host/inksmalt/InksmaltModel.kt:14`，文件 73 行 ⚠同名2处 —— 雪青墨规格（不可变，外部只读）。 @property cobaltG 钴料量（g），钳到 [0, 50]（判据①）。 @property f
+- `SmaltState` data class，`core/host/inksmalt/InksmaltModel.kt:26`，文件 73 行 ⚠同名2处 —— 雪青墨状态快照（不可变，外部只读）。 @property spec 当前雪青墨规格；未设钴料时钴料取下限、烧成温取下限（判据⑥ Empty）
+- `InksmaltEvent` sealed interface，`core/host/inksmalt/InksmaltModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，钴料量  烧成温钳制与发紫判定收口在 [InksmaltHost]。 *
+- `InksmaltMark` enum class，`core/host/inksmalt/InksmaltModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发紫  同参幂等  拒入  非法输入进 Failed。 *
+- `InksmaltStage` enum class，`core/host/inksmalt/InksmaltModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  purpling） Empty（未设钴料） Failed。 *
+- `InksmaltStats` data class，`core/host/inksmalt/InksmaltStats.kt:12`，文件 36 行 —— 雪青墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `Inksmalt2Host` class，`core/host/inksmalt2/Inksmalt2Host.kt:16`，文件 203 行 —— 花青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，钴  灰配比钳制、 成色纯度折算与夹灰粒判定收口在本类，接线侧只能发事
+- `SmaltSpec` data class，`core/host/inksmalt2/Inksmalt2Model.kt:14`，文件 76 行 ⚠同名2处 —— 花青墨规格（不可变，外部只读）。 @property cobaltRatio 钴料配比归一值，钳到 [0, 1]（判据①）。 @proper
+- `SmaltState` data class，`core/host/inksmalt2/Inksmalt2Model.kt:26`，文件 76 行 ⚠同名2处 —— 花青墨状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property 
+- `Inksmalt2Event` sealed interface，`core/host/inksmalt2/Inksmalt2Model.kt:33`，文件 76 行 —— 事件封闭集合：花青墨发动作，钴  灰配比与碾磨规则收口在 [Inksmalt2Host]。 *
+- `SmaltMark` enum class，`core/host/inksmalt2/Inksmalt2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  碾磨成墨  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `SmaltStage` enum class，`core/host/inksmalt2/Inksmalt2Model.kt:70`，文件 76 行 —— 宿主四态：Coarse（粗料未调） Milled（已调参未碾磨） Pure（碾磨成墨） Reset（已复位）。 *
+- `Inksmalt2Stats` data class，`core/host/inksmalt2/Inksmalt2Stats.kt:13`，文件 69 行 —— 花青墨统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消
+- `InksmokeHost` class，`core/host/inksmoke/InksmokeHost.kt:23`，文件 254 行 —— 墨烟状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，缕数  散度钳制、 袅绕折算与浊塞判定收口在本类，接线侧只能发事件不能就
+- `SmokeSpec` data class，`core/host/inksmoke/InksmokeModel.kt:14`，文件 73 行 —— 墨烟规格（不可变，外部只读）。 @property wispCount 烟缕数，钳到 [1, 12]（判据①）。 @property ink
+- `SmokeState` data class，`core/host/inksmoke/InksmokeModel.kt:26`，文件 73 行 —— 墨烟状态快照（不可变，外部只读）。 @property spec 当前墨烟规格；未设烟缕时缕数恒 0、散度恒 0（判据⑥ Empty 口径）
+- `InksmokeEvent` sealed interface，`core/host/inksmoke/InksmokeModel.kt:33`，文件 73 行 —— 事件封闭集合：墨烟发动作，烟缕  散度规则收口在 [InksmokeHost]。 *
+- `InksmokeMark` enum class，`core/host/inksmoke/InksmokeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  浊塞  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InksmokeStage` enum class，`core/host/inksmoke/InksmokeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  turbid） Empty（未设烟缕） Failed。 *
+- `InksmokeStats` data class，`core/host/inksmoke/InksmokeStats.kt:12`，文件 36 行 —— 墨烟统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InksootHost` class，`core/host/inksoot/InksootHost.kt:17`，文件 249 行 —— 松烟墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度  次数钳制、 黑度折算与发灰判定收口在本类，接线侧只能发事件不能
+- `SootSpec` data class，`core/host/inksoot/InksootModel.kt:14`，文件 73 行 —— 松烟墨规格（不可变，外部只读）。 @property lampblackRatio 烟料纯度（油烟占比），钳到 [0, 1]（判据①）。 @
+- `SootState` data class，`core/host/inksoot/InksootModel.kt:26`，文件 73 行 —— 松烟墨状态快照（不可变，外部只读）。 @property spec 当前松烟墨规格；未设烟料时纯度恒 0、次数恒 0（判据⑥ Empty 口
+- `InksootEvent` sealed interface，`core/host/inksoot/InksootModel.kt:33`，文件 73 行 —— 事件封闭集合：松烟墨发动作，黑度规则收口在 [InksootHost]。 *
+- `InksootMark` enum class，`core/host/inksoot/InksootModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发灰  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InksootStage` enum class，`core/host/inksoot/InksootModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  ashed） Empty（未设烟料） Failed。 *
+- `InksootStats` data class，`core/host/inksoot/InksootStats.kt:12`，文件 36 行 —— 松烟墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InksplashHost` class，`core/host/inksplash/InksplashHost.kt:23`，文件 211 行 —— 墨溅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，溅射半径  扩散角  墨点分布规则收口在本类，接线侧只能发事件不能就地改
+- `Splotch` data class，`core/host/inksplash/InksplashModel.kt:14`，文件 65 行 —— 单个墨点（不可变，外部只读）。 @property radiusMm 墨点半径（毫米），= 0.3 + power × roughness 
+- `InksplashState` data class，`core/host/inksplash/InksplashModel.kt:25`，文件 65 行 —— 墨溅状态快照（不可变，外部只读）。 @property splotches 当前溅射墨点清单；未落笔时为空（判据⑥ Empty）。 @pro
+- `InksplashEvent` sealed interface，`core/host/inksplash/InksplashModel.kt:31`，文件 65 行 —— 事件封闭集合：落笔溅射  复位；钳制、幂等与墨点生成规则收口在 [InksplashHost]。 *
+- `InksplashMark` enum class，`core/host/inksplash/InksplashModel.kt:41`，文件 65 行 —— 本包内收口标记：常规接受  输入钳制  连续相同幂等  空态或 Failed 拒入  非法输入。 *
+- `InksplashStage` enum class，`core/host/inksplash/InksplashModel.kt:59`，文件 65 行 —— 宿主四态：Ready  Degraded（有 clamped） Empty（未落笔） Failed。 *
+- `InksplashStats` data class，`core/host/inksplash/InksplashStats.kt:12`，文件 36 行 —— 墨溅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkstainHost` class，`core/host/inkstain/InkstainHost.kt:23`，文件 247 行 —— 纸上墨渍状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，墨点半径与吸墨性钳制、 扩散折算与透背判定收口在本类，接线侧只能发事
+- `StainSpec` data class，`core/host/inkstain/InkstainModel.kt:14`，文件 73 行 —— 墨渍规格（不可变，外部只读）。 @property dropRadiusMm 墨点半径（mm），钳到 [0.2, 8]（判据①）。 @pro
+- `StainState` data class，`core/host/inkstain/InkstainModel.kt:26`，文件 73 行 —— 墨渍状态快照（不可变，外部只读）。 @property spec 当前墨渍规格；未设墨点时墨点半径 0、吸墨性 0（判据⑥ Empty 口径
+- `InkstainEvent` sealed interface，`core/host/inkstain/InkstainModel.kt:33`，文件 73 行 —— 事件封闭集合：墨渍侧发动作，扩散规则收口在 [InkstainHost]。 *
+- `InkstainMark` enum class，`core/host/inkstain/InkstainModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  透背  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkstainStage` enum class，`core/host/inkstain/InkstainModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  bleedThrough） Empty（未设墨点） Failed。 *
+- `InkstainStats` data class，`core/host/inkstain/InkstainStats.kt:12`，文件 36 行 —— 纸上墨渍统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkstipplingHost` class，`core/host/inkstippling/InkstipplingHost.kt:22`，文件 246 行 —— 墨点皴状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，点数  疏密钳制、 覆盖度折算与过密判定收口在本类，接线侧只能发事件不
+- `StippleSpec` data class，`core/host/inkstippling/InkstipplingModel.kt:14`，文件 73 行 —— 点法规格（不可变，外部只读）。 @property dotCount 墨点数，钳到 [0, 5000]（判据①）。 @property de
+- `StippleState` data class，`core/host/inkstippling/InkstipplingModel.kt:26`，文件 73 行 —— 点法状态快照（不可变，外部只读）。 @property spec 当前点法规格；未设点数时点数恒 0、疏密 0（判据⑥ Empty 口径）。
+- `InkstipplingEvent` sealed interface，`core/host/inkstippling/InkstipplingModel.kt:33`，文件 73 行 —— 事件封闭集合：点法发动作，点数  疏密钳制、覆盖与过密判定收口在 [InkstipplingHost]。 *
+- `InkstipplingMark` enum class，`core/host/inkstippling/InkstipplingModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  过密  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkstipplingStage` enum class，`core/host/inkstippling/InkstipplingModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  overDense） Empty（未设点数） Failed。 *
+- `InkstipplingStats` data class，`core/host/inkstippling/InkstipplingStats.kt:12`，文件 36 行 —— 墨点皴统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InktableHost` class，`core/host/inktable/InktableHost.kt:24`，文件 189 行 —— 墨案状态机迁移器（纯 JVM，可单测）。 职责：接收 [InktableEvent]，依据本包冻结的迁移规则产出下一个 [InktableS
+- `TableItem` data class，`core/host/inktable/InktableModel.kt:16`，文件 74 行 —— 案上单件器物。 @property name 器物名，同名列去重时以此为键（先到者保留，判据③）。 @property x 案面横向归一化坐
+- `InktableState` data class，`core/host/inktable/InktableModel.kt:28`，文件 74 行 —— 书案状态快照（不可变，外部只读）。 @property items 当前案面器物，超过 6 件只留前 6 件（判据④）。 @property
+- `InktableEvent` sealed interface，`core/host/inktable/InktableModel.kt:34`，文件 74 行 —— 事件封闭集合：视觉侧只发事件，钳制  去重  裁切  重映射规则收口在 [InktableHost]。 *
+- `InktableMark` enum class，`core/host/inktable/InktableModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  坐标或宽度钳制  同名去重  超量裁切  宽度重映射  非法输入拒入。 *
+- `InktableStage` enum class，`core/host/inktable/InktableModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  deduped  trimmed  remapped） Empty（无器物）
+- `InktableStats` data class，`core/host/inktable/InktableStats.kt:11`，文件 35 行 —— 墨案统计快照（只读累计，不参与状态判定）。 口径：eventTotal = Host 收到的事件总数；rejectedCount = 非有限
+- `InktanninHost` class，`core/host/inktannin/InktanninHost.kt:17`，文件 249 行 —— 单宁墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，单宁钳制、 沉褐折算与泛绿判定收口在本类，接线侧只能发事件不能就地改状
+- `TanninSpec` data class，`core/host/inktannin/InktanninModel.kt:14`，文件 73 行 —— 单宁墨规格（不可变，外部只读）。 @property tanninG 单宁量（g），钳到 [0, 90]（判据①）。 @property i
+- `TanninState` data class，`core/host/inktannin/InktanninModel.kt:26`，文件 73 行 —— 单宁墨状态快照（不可变，外部只读）。 @property spec 当前单宁墨规格；未设单宁量时单宁恒 0f、铁媒比恒 0f（判据⑥ Emp
+- `InktanninEvent` sealed interface，`core/host/inktannin/InktanninModel.kt:33`，文件 73 行 —— 事件封闭集合：单宁墨发动作，沉褐折算与泛绿判定收口在 [InktanninHost]。 *
+- `InktanninMark` enum class，`core/host/inktannin/InktanninModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  泛绿  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InktanninStage` enum class，`core/host/inktannin/InktanninModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  greenish） Empty（未设单宁） Failed。 *
+- `InktanninStats` data class，`core/host/inktannin/InktanninStats.kt:12`，文件 36 行 —— 单宁墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkterreverteHost` class，`core/host/inkterreverte/InkterreverteHost.kt:18`，文件 244 行 —— 绿土墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，绿泥比例与研磨时长 钳制、灰绿底调折算与发黄判定收口在本类，接线侧只能
+- `TerreverteSpec` data class，`core/host/inkterreverte/InkterreverteModel.kt:15`，文件 74 行 —— 绿土墨规格（不可变，外部只读）。 @property glauconiteRatio 含铁绿泥比例，钳到 [0, 1]（判据①）。 @pro
+- `TerreverteState` data class，`core/host/inkterreverte/InkterreverteModel.kt:27`，文件 74 行 —— 绿土墨状态快照（不可变，外部只读）。 @property spec 当前绿土墨规格；未设绿泥时比例取下限、时长取下限（判据⑥ Empty）。
+- `InkterreverteEvent` sealed interface，`core/host/inkterreverte/InkterreverteModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，绿土墨规则收口在 [InkterreverteHost]。 *
+- `InkterreverteMark` enum class，`core/host/inkterreverte/InkterreverteModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  发黄  同参幂等  拒入  非有限输入进 Failed。 *
+- `InkterreverteStage` enum class，`core/host/inkterreverte/InkterreverteModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  yellowed） Empty（未设绿泥） Failed。 *
+- `InkterreverteStats` data class，`core/host/inkterreverte/InkterreverteStats.kt:13`，文件 39 行 —— 绿土墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkthatchHost` class，`core/host/inkthatch/InkthatchHost.kt:23`，文件 238 行 —— 屋檐墨瓦排布状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，檐宽钳制、 覆盖密度折算与漏雨判定收口在本类，接线侧只能发事件不
+- `ThatchSpec` data class，`core/host/inkthatch/InkthatchModel.kt:14`，文件 73 行 —— 茅檐规格（不可变，外部只读）。 @property eaveWidthDp 屋檐宽度（dp），钳到 [120, 900]（判据①）。 @pr
+- `ThatchState` data class，`core/host/inkthatch/InkthatchModel.kt:26`，文件 73 行 —— 茅檐状态快照（不可变，外部只读）。 @property spec 当前茅檐规格；未设檐宽时宽度恒 0、瓦数 0（判据⑥ Empty 口径）。
+- `InkthatchEvent` sealed interface，`core/host/inkthatch/InkthatchModel.kt:33`，文件 73 行 —— 事件封闭集合：屋檐侧发动作，覆盖规则收口在 [InkthatchHost]。 *
+- `InkthatchMark` enum class，`core/host/inkthatch/InkthatchModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  漏雨  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkthatchStage` enum class，`core/host/inkthatch/InkthatchModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  leaking） Empty（未设檐宽） Failed。 *
+- `InkthatchStats` data class，`core/host/inkthatch/InkthatchStats.kt:12`，文件 36 行 —— 墨茅檐统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InktraceHost` class，`core/host/inktrace/InktraceHost.kt:22`，文件 254 行 —— 墨痕状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，痕长  墨淡钳制、 余韵折算与断续判定收口在本类，接线侧只能发事件不能就
+- `TraceSpec` data class，`core/host/inktrace/InktraceModel.kt:14`，文件 73 行 —— 墨痕规格（不可变，外部只读）。 @property traceLengthMm 痕线长度（mm），钳到 [5, 200]（判据①）。 @pr
+- `TraceState` data class，`core/host/inktrace/InktraceModel.kt:26`，文件 73 行 —— 墨痕状态快照（不可变，外部只读）。 @property spec 当前墨痕规格；未设痕长时痕长恒 0、墨淡 0（判据⑥ Empty 口径）。
+- `InktraceEvent` sealed interface，`core/host/inktrace/InktraceModel.kt:33`，文件 73 行 —— 事件封闭集合：墨痕发动作，痕长  墨淡规则收口在 [InktraceHost]。 *
+- `InktraceMark` enum class，`core/host/inktrace/InktraceModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  断续  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InktraceStage` enum class，`core/host/inktrace/InktraceModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  broken） Empty（未设痕长） Failed。 *
+- `InktraceStats` data class，`core/host/inktrace/InktraceStats.kt:12`，文件 36 行 —— 墨痕统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkturquoiseHost` class，`core/host/inkturquoise/InkturquoiseHost.kt:24`，文件 262 行 —— 绿松石成色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粒度  铜比钳制、 饱和度折算与失透判定收口在本类，接线侧只能发事
+- `TurquoiseSpec` data class，`core/host/inkturquoise/InkturquoiseModel.kt:15`，文件 74 行 —— 绿松石配方规格（不可变，外部只读）。 @property grain 石粉粒度，钳到 [0, 1]（判据①）。 @property copp
+- `TurquoiseState` data class，`core/host/inkturquoise/InkturquoiseModel.kt:27`，文件 74 行 —— 绿松石状态快照（不可变，外部只读）。 @property spec 当前配方规格；未设粒度时粒度恒 0、铜盐比例恒 0（判据⑥ Empty 
+- `InkturquoiseEvent` sealed interface，`core/host/inkturquoise/InkturquoiseModel.kt:34`，文件 74 行 —— 事件封闭集合：磨料发起动作，松石成色规则收口在 [InkturquoiseHost]。 *
+- `InkturquoiseMark` enum class，`core/host/inkturquoise/InkturquoiseModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  失透  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkturquoiseStage` enum class，`core/host/inkturquoise/InkturquoiseModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  dulled） Empty（未设粒度） Failed。 *
+- `InkturquoiseStats` data class，`core/host/inkturquoise/InkturquoiseStats.kt:12`，文件 36 行 —— 绿松石成色统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `InkultramarineHost` class，`core/host/inkultramarine/InkultramarineHost.kt:23`，文件 264 行 —— 群青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度  研磨时长钳制、 发色深度折算与返碱判定收口在本类，接线侧只能发
+- `UltramarineSpec` data class，`core/host/inkultramarine/InkultramarineModel.kt:14`，文件 73 行 —— 群青墨规格（不可变，外部只读）。 @property purity 青金石纯度，钳到 [0, 1]（判据①）。 @property grin
+- `UltramarineState` data class，`core/host/inkultramarine/InkultramarineModel.kt:26`，文件 73 行 —— 群青墨状态快照（不可变，外部只读）。 @property spec 当前规格；未设纯度时纯度恒 0、研磨时长恒 0（判据⑥ Empty 口径
+- `InkultramarineEvent` sealed interface，`core/host/inkultramarine/InkultramarineModel.kt:33`，文件 73 行 —— 事件封闭集合：制墨侧发动作，纯度  研磨时长规则收口在 [InkultramarineHost]。 *
+- `InkultramarineMark` enum class，`core/host/inkultramarine/InkultramarineModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  返碱  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkultramarineStage` enum class，`core/host/inkultramarine/InkultramarineModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  effloresced） Empty（未设纯度） Failed。 *
+- `InkultramarineStats` data class，`core/host/inkultramarine/InkultramarineStats.kt:12`，文件 36 行 —— 群青墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkumberHost` class，`core/host/inkumber/InkumberHost.kt:23`，文件 255 行 —— 赭土状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，铁比  温度钳制、 沉稳折算与发灰判定收口在本类，接线侧只能发事件不能就
+- `UmberSpec` data class，`core/host/inkumber/InkumberModel.kt:14`，文件 73 行 —— 赭土规格（不可变，外部只读）。 @property ironRatio 铁锰比例，钳到 [0, 1]（判据①）。 @property cal
+- `UmberState` data class，`core/host/inkumber/InkumberModel.kt:26`，文件 73 行 —— 赭土状态快照（不可变，外部只读）。 @property spec 当前赭土规格；未设铁比时铁比恒 0、温度恒 100（判据⑥ Empty 口
+- `InkumberEvent` sealed interface，`core/host/inkumber/InkumberModel.kt:33`，文件 73 行 —— 事件封闭集合：赭土发动作，沉稳规则收口在 [InkumberHost]。 *
+- `InkumberMark` enum class，`core/host/inkumber/InkumberModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发灰  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkumberStage` enum class，`core/host/inkumber/InkumberModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  ashen） Empty（未设铁比） Failed。 *
+- `InkumberStats` data class，`core/host/inkumber/InkumberStats.kt:12`，文件 36 行 —— 赭土统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkvandykeHost` class，`core/host/inkvandyke/InkvandykeHost.kt:23`，文件 258 行 —— 凡戴克棕墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，浸提时长  铁盐比例钳制、 沉着度折算与泛绿判定收口在本类，接线侧
+- `VandykeSpec` data class，`core/host/inkvandyke/InkvandykeModel.kt:14`，文件 73 行 —— 凡戴克棕墨规格（不可变，外部只读）。 @property peatHours 泥炭浸提时长（小时），钳到 [0, 72]（判据①）。 @pr
+- `VandykeState` data class，`core/host/inkvandyke/InkvandykeModel.kt:26`，文件 73 行 —— 凡戴克棕墨状态快照（不可变，外部只读）。 @property spec 当前棕墨规格；未设浸提时长时时长恒 0、铁盐恒 0（判据⑥ Empt
+- `InkvandykeEvent` sealed interface，`core/host/inkvandyke/InkvandykeModel.kt:33`，文件 73 行 —— 事件封闭集合：棕墨发动作，浸提时长  铁盐比例规则收口在 [InkvandykeHost]。 *
+- `InkvandykeMark` enum class，`core/host/inkvandyke/InkvandykeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  泛绿  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkvandykeStage` enum class，`core/host/inkvandyke/InkvandykeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  greened） Empty（未设浸提） Failed。 *
+- `InkvandykeStats` data class，`core/host/inkvandyke/InkvandykeStats.kt:12`，文件 36 行 —— 凡戴克棕墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `InkvarnishHost` class，`core/host/inkvarnish/InkvarnishHost.kt:23`，文件 205 行 —— 墨漆层状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数  磨损钳制与露底 规则收口在本类，接线侧只能发事件不能就地改状态
+- `VarnishSpec` data class，`core/host/inkvarnish/InkvarnishModel.kt:14`，文件 61 行 —— 墨漆规格（不可变，外部只读）。 @property layers 漆层数；钳到 [1, 7]，越界计 clamped（判据①）；未设漆层落 
+- `VarnishState` data class，`core/host/inkvarnish/InkvarnishModel.kt:26`，文件 61 行 —— 墨漆状态快照（不可变，外部只读）。 @property spec 当前墨漆规格；未设漆层时为 Empty（判据⑥）。 @property g
+- `InkvarnishEvent` sealed interface，`core/host/inkvarnish/InkvarnishModel.kt:33`，文件 61 行 —— 事件封闭集合：墨漆发动作，层数  磨损钳制与露底判定规则收口在 [InkvarnishHost]。 *
+- `InkvarnishMark` enum class，`core/host/inkvarnish/InkvarnishModel.kt:46`，文件 61 行 —— 本包内收口标记：常规接受  钳制  磨穿露底  同值幂等  拒入。 *
+- `InkvarnishStage` enum class，`core/host/inkvarnish/InkvarnishModel.kt:55`，文件 61 行 —— 宿主四态：Ready  Degraded（有 clamped  exposed） Empty（未设漆层） Failed。 *
+- `InkvarnishStats` data class，`core/host/inkvarnish/InkvarnishStats.kt:12`，文件 36 行 —— 墨漆层统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkveinHost` class，`core/host/inkvein/InkveinHost.kt:22`，文件 218 行 —— 墨脉状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，种子归一与脉线生成 规则收口在本类，接线侧只能发事件不能就地改状态；适用
+- `Vein` data class，`core/host/inkvein/InkveinModel.kt:15`，文件 70 行 —— 一条墨脉（不可变，外部只读）。 @property branch 枝序号，从 0 递增，恒小于 density（判据③）。 @propert
+- `InkveinState` data class，`core/host/inkvein/InkveinModel.kt:27`，文件 70 行 —— 墨脉状态快照（不可变，外部只读）。 @property veins 当前脉序列；未设种子时为空（判据⑥ Empty）。 @property 
+- `InkveinEvent` sealed interface，`core/host/inkvein/InkveinModel.kt:33`，文件 70 行 —— 事件封闭集合：墨脉侧发动作，种子归一  密度钳制  脉线生成规则收口在 [InkveinHost]。 *
+- `InkveinMark` enum class，`core/host/inkvein/InkveinModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  负种子取绝对值  零种子回落  越界钳制  空态拒入。 *
+- `InkveinStage` enum class，`core/host/inkvein/InkveinModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 wrapped  invalid  clamped） Empty（未设种子） Failed。 
+- `InkveinStats` data class，`core/host/inkvein/InkveinStats.kt:12`，文件 36 行 —— 墨脉统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkverdigrisHost` class，`core/host/inkverdigris/InkverdigrisHost.kt:23`，文件 258 行 ⚠同名2处 —— 墨铜绿状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，铜尘  碱湿钳制、 绿锈厚折算与穿孔判定收口在本类，接线侧只能发事件不
+- `VerdigrisSpec` data class，`core/host/inkverdigris/InkverdigrisModel.kt:14`，文件 73 行 ⚠同名2处 —— 铜绿规格（不可变，外部只读）。 @property copperDustG 铜尘量（g），钳到 [0, 40]（判据①）。 @propert
+- `VerdigrisState` data class，`core/host/inkverdigris/InkverdigrisModel.kt:26`，文件 73 行 ⚠同名2处 —— 铜绿状态快照（不可变，外部只读）。 @property spec 当前铜绿规格；未设铜尘时铜尘恒 0、湿度恒 0（判据⑥ Empty 口径）
+- `InkverdigrisEvent` sealed interface，`core/host/inkverdigris/InkverdigrisModel.kt:33`，文件 73 行 ⚠同名2处 —— 事件封闭集合：铜绿发动作，铜尘  碱湿规则收口在 [InkverdigrisHost]。 *
+- `InkverdigrisMark` enum class，`core/host/inkverdigris/InkverdigrisModel.kt:46`，文件 73 行 ⚠同名2处 —— 本包内收口标记：常规接受  越界钳制  穿孔  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkverdigrisStage` enum class，`core/host/inkverdigris/InkverdigrisModel.kt:67`，文件 73 行 ⚠同名2处 —— 宿主四态：Ready  Degraded（有 clamped  pitted） Empty（未设铜尘） Failed。 *
+- `InkverdigrisStats` data class，`core/host/inkverdigris/InkverdigrisStats.kt:12`，文件 36 行 ⚠同名2处 —— 墨铜绿统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkverdigrisHost` class，`core/host/inkverdigris2/InkverdigrisHost.kt:8`，文件 80 行 ⚠同名2处 —— 铜绿墨 Host：用途为接收 [InkverdigrisEvent]，收口规格校验、派生量、阈值判定与四态迁移； 适用条件：纯 JVM，无 
+- `VerdigrisSpec` data class，`core/host/inkverdigris2/InkverdigrisModel.kt:14`，文件 63 行 ⚠同名2处 —— 铜绿墨规格（不可变，外部只读）。 @property oxidationRatio 氧化比归一值，判据① 钳在 [0,1]。 @proper
+- `InkverdigrisStage` enum class，`core/host/inkverdigris2/InkverdigrisModel.kt:25`，文件 63 行 ⚠同名2处 —— 四态穷尽（判据⑥）：未氧化 Fresh  氧化中 Oxidizing  结壳 Patina  复位 Reset。 *
+- `InkverdigrisMark` enum class，`core/host/inkverdigris2/InkverdigrisModel.kt:28`，文件 63 行 ⚠同名2处 —— 处置标记：常规落改  同参幂等未改  复位。 *
+- `VerdigrisState` data class，`core/host/inkverdigris2/InkverdigrisModel.kt:38`，文件 63 行 ⚠同名2处 —— 铜绿墨状态快照（不可变，外部只读）。 @property spec 当前规格。 @property patina 包浆程度归一值，判据③ 由
+- `InkverdigrisEvent` sealed class，`core/host/inkverdigris2/InkverdigrisModel.kt:46`，文件 63 行 ⚠同名2处 —— 事件封闭集合：动作只经 [InkverdigrisHost.dispatch] 收口，规格校验与阈值判定不外泄。 *
+- `InkverdigrisMarkEntry` data class，`core/host/inkverdigris2/InkverdigrisModel.kt:62`，文件 63 行 —— 本包内收口标记条目：记录某次处置的标记与备注，仅供审计快照使用。 *
+- `InkverdigrisStats` data class，`core/host/inkverdigris2/InkverdigrisStats.kt:7`，文件 33 行 ⚠同名2处 —— 铜绿墨计数统计（monoid）：用途为累计事件次数、落改次数与幂等次数；适用条件：纯 JVM，可序列化比对。 结合律：merge(a, me
+- `InkverditerHost` class，`core/host/inkverditer/InkverditerHost.kt:23`，文件 254 行 —— 铜绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，碳酸铜  胶量钳制、 青绿沉着折算与起霜判定收口在本类，接线侧只能发事
+- `VerditerSpec` data class，`core/host/inkverditer/InkverditerModel.kt:14`，文件 73 行 —— 铜绿墨规格（不可变，外部只读）。 @property carbonateRatio 碱式碳酸铜比例，钳到 [0, 1]（判据①）。 @pro
+- `VerditerState` data class，`core/host/inkverditer/InkverditerModel.kt:26`，文件 73 行 —— 铜绿墨状态快照（不可变，外部只读）。 @property spec 当前铜绿墨规格；未设碳酸铜时两比例恒 0（判据⑥ Empty 口径）。 
+- `InkverditerEvent` sealed interface，`core/host/inkverditer/InkverditerModel.kt:33`，文件 73 行 —— 事件封闭集合：铜绿墨发动作，碳酸铜  胶量规则收口在 [InkverditerHost]。 *
+- `InkverditerMark` enum class，`core/host/inkverditer/InkverditerModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  起霜  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkverditerStage` enum class，`core/host/inkverditer/InkverditerModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  bloomed） Empty（未设碳酸铜） Failed。 *
+- `InkverditerStats` data class，`core/host/inkverditer/InkverditerStats.kt:12`，文件 36 行 —— 铜绿墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkvermilionHost` class，`core/host/inkvermilion/InkvermilionHost.kt:26`，文件 260 行 —— 朱砂墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粒径  胶矾钳制、 正色饱和折算与滞笔判定收口在本类，接线侧只能发事件
+- `VermilionSpec` data class，`core/host/inkvermilion/InkvermilionModel.kt:14`，文件 73 行 —— 朱砂墨规格（不可变，外部只读）。 @property grainMicron 银朱粒径（微米），钳到 [5, 60]（判据①）。 @prop
+- `VermilionState` data class，`core/host/inkvermilion/InkvermilionModel.kt:26`，文件 73 行 —— 朱砂墨状态快照（不可变，外部只读）。 @property spec 当前墨规格；未设粒径时粒径恒下限 5、胶矾比恒下限 0（判据⑥ Empt
+- `InkvermilionEvent` sealed interface，`core/host/inkvermilion/InkvermilionModel.kt:33`，文件 73 行 —— 事件封闭集合：朱砂墨发动作，粒径  胶矾规则收口在 [InkvermilionHost]。 *
+- `InkvermilionMark` enum class，`core/host/inkvermilion/InkvermilionModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  滞笔  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkvermilionStage` enum class，`core/host/inkvermilion/InkvermilionModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  clogging） Empty（未设粒径） Failed。 *
+- `InkvermilionStats` data class，`core/host/inkvermilion/InkvermilionStats.kt:12`，文件 36 行 —— 朱砂墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkvineHost` class，`core/host/inkvine/InkvineHost.kt:23`，文件 228 行 —— 墨藤状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，生气与枯断 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件：不
+- `VineSpec` data class，`core/host/inkvine/InkvineModel.kt:14`，文件 73 行 —— 墨藤规格（不可变，外部只读）。 @property tendrilTurns 藤蔓圈数，钳到 [2, 10]（判据①）。 @property
+- `VineState` data class，`core/host/inkvine/InkvineModel.kt:26`，文件 73 行 —— 墨藤状态快照（不可变，外部只读）。 @property spec 当前墨藤规格；未设圈数时圈数取下限、干度取下限（判据⑥ Empty）。 @
+- `InkvineEvent` sealed interface，`core/host/inkvine/InkvineModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，墨藤规则收口在 [InkvineHost]。 *
+- `VineMark` enum class，`core/host/inkvine/InkvineModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  枯断  同参幂等  拒入  非有限输入进 Failed。 *
+- `VineStage` enum class，`core/host/inkvine/InkvineModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  brittle） Empty（未设圈数） Failed。 *
+- `InkvineStats` data class，`core/host/inkvine/InkvineStats.kt:12`，文件 36 行 —— 墨藤统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkviridianHost` class，`core/host/inkviridian/InkviridianHost.kt:24`，文件 256 行 —— 铬绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，氧化铬比例与时长钳制、 冷翠沉着折算与发黑判定收口在本类，接线侧只能发
+- `ViridianSpec` data class，`core/host/inkviridian/InkviridianModel.kt:14`，文件 73 行 —— 铬绿墨规格（不可变，外部只读）。 @property chromeOxideRatio 氧化铬比例，钳到 [0, 1]（判据①）。 @pro
+- `ViridianState` data class，`core/host/inkviridian/InkviridianModel.kt:26`，文件 73 行 —— 铬绿墨状态快照（不可变，外部只读）。 @property spec 当前铬绿墨规格；未设氧化铬时比例恒 0、时长恒下限 0（判据⑥ Empt
+- `InkviridianEvent` sealed interface，`core/host/inkviridian/InkviridianModel.kt:33`，文件 73 行 —— 事件封闭集合：铬绿墨发动作，比例  时长规则收口在 [InkviridianHost]。 *
+- `InkviridianMark` enum class，`core/host/inkviridian/InkviridianModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发黑  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkviridianStage` enum class，`core/host/inkviridian/InkviridianModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  blackened） Empty（未设氧化铬） Failed。 *
+- `InkviridianStats` data class，`core/host/inkviridian/InkviridianStats.kt:13`，文件 39 行 —— 铬绿墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkwalnutHost` class，`core/host/inkwalnut/InkwalnutHost.kt:17`，文件 255 行 —— 胡桃墨皮状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，果壳量  压榨力钳制、 醇厚度折算与焦糊判定收口在本类，接线侧只能发
+- `WalnutSpec` data class，`core/host/inkwalnut/InkwalnutModel.kt:14`，文件 73 行 —— 胡桃墨皮规格（不可变，外部只读）。 @property hullWeightG 果壳量（克），钳到 [0, 200]（判据①）。 @prop
+- `WalnutState` data class，`core/host/inkwalnut/InkwalnutModel.kt:26`，文件 73 行 —— 胡桃墨皮状态快照（不可变，外部只读）。 @property spec 当前胡桃墨皮规格；未设果壳时果壳量恒 0、压榨力恒 0（判据⑥ Emp
+- `InkwalnutEvent` sealed interface，`core/host/inkwalnut/InkwalnutModel.kt:33`，文件 73 行 —— 事件封闭集合：胡桃墨皮发动作，果壳量  压榨力规则收口在 [InkwalnutHost]。 *
+- `InkwalnutMark` enum class，`core/host/inkwalnut/InkwalnutModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  焦糊  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkwalnutStage` enum class，`core/host/inkwalnut/InkwalnutModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  scorched） Empty（未设果壳） Failed。 *
+- `InkwalnutStats` data class，`core/host/inkwalnut/InkwalnutStats.kt:12`，文件 36 行 —— 胡桃墨皮统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkwashHost` class，`core/host/inkwash/InkwashHost.kt:23`，文件 238 行 —— 墨洗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数钳制、 氤氲折算与漫漶判定收口在本类，接线侧只能发事件不能就地改状态
+- `WashSpec` data class，`core/host/inkwash/InkwashModel.kt:14`，文件 73 行 ⚠同名2处 —— 墨洗规格（不可变，外部只读）。 @property washLayers 水洗层数；钳到 [1, 8]（判据①）。 @property in
+- `WashState` data class，`core/host/inkwash/InkwashModel.kt:26`，文件 73 行 ⚠同名2处 —— 墨洗状态快照（不可变，外部只读）。 @property spec 当前墨洗规格；未设层数时常数取下限、渗度 0（判据⑥ Empty 口径）。
+- `InkwashEvent` sealed interface，`core/host/inkwash/InkwashModel.kt:33`，文件 73 行 —— 事件封闭集合：墨洗侧发动作，氤氲折算与漫漶判定收口在 [InkwashHost]。 *
+- `InkwashMark` enum class，`core/host/inkwash/InkwashModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  漫漶  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkwashStage` enum class，`core/host/inkwash/InkwashModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  bled） Empty（未设层数） Failed。 *
+- `InkwashStats` data class，`core/host/inkwash/InkwashStats.kt:12`，文件 36 行 —— 墨洗统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkwashpanHost` class，`core/host/inkwashpan/InkwashpanHost.kt:23`，文件 230 行 —— 墨洗盆状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，浑浊度与换水 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件
+- `WashSpec` data class，`core/host/inkwashpan/InkwashpanModel.kt:14`，文件 73 行 ⚠同名2处 —— 洗笔水盆规格（不可变，外部只读）。 @property waterMl 水量 ml，钳到 [50, 1500]（判据①）。 @propert
+- `WashState` data class，`core/host/inkwashpan/InkwashpanModel.kt:26`，文件 73 行 ⚠同名2处 —— 洗笔水盆状态快照（不可变，外部只读）。 @property spec 当前水盆规格；未设水量时水量取下限、笔数 0（判据⑥ Empty）。 
+- `InkwashpanEvent` sealed interface，`core/host/inkwashpan/InkwashpanModel.kt:33`，文件 73 行 —— 事件封闭集合：洗笔侧发动作，水盆规则收口在 [InkwashpanHost]。 *
+- `InkwashpanMark` enum class，`core/host/inkwashpan/InkwashpanModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需换水  同参幂等  拒入  非有限输入进 Failed。 *
+- `InkwashpanStage` enum class，`core/host/inkwashpan/InkwashpanModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  changeWater） Empty（未设水量） Failed。 *
+- `InkwashpanStats` data class，`core/host/inkwashpan/InkwashpanStats.kt:12`，文件 36 行 —— 墨洗盆统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkwashedSkyHost` class，`core/host/inkwashsky/InkwashedSkyHost.kt:23`，文件 223 行 —— 水墨天幕状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① depth 重复的层保留最先出现者计 deduped。 -
+- `SkyLayer` data class，`core/host/inkwashsky/InkwashedSkyModel.kt:17`，文件 67 行 —— 单层天幕（不可变，外部只读）。 @property depth 层深序号；重复 depth 保留最先出现者（判据①）。 @property 
+- `SkyState` data class，`core/host/inkwashsky/InkwashedSkyModel.kt:30`，文件 67 行 —— 天幕状态快照（不可变，外部只读）。 @property layers 去重归一后的天幕层。 @property phaseMs 动画相位毫秒
+- `InkwashedSkyEvent` sealed interface，`core/host/inkwashsky/InkwashedSkyModel.kt:37`，文件 67 行 —— 事件封闭集合：天幕侧发动作，归一与相位规则收口在 [InkwashedSkyHost]。 *
+- `InkwashedSkyMark` enum class，`core/host/inkwashsky/InkwashedSkyModel.kt:52`，文件 67 行 —— 本包内收口标记：常规接受  深度去重  数值钳制  空态拒入  空层仍推进。 *
+- `InkwashedSkyStage` enum class，`core/host/inkwashsky/InkwashedSkyModel.kt:61`，文件 67 行 —— 宿主四态：Ready  Degraded（有 deduped  clamped  rejected） Empty（无层） Failed。 *
+- `InkwashedSkyStats` data class，`core/host/inkwashsky/InkwashedSkyStats.kt:11`，文件 35 行 —— 水墨天幕统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `InkweldHost` class，`core/host/inkweld/InkweldHost.kt:17`，文件 247 行 —— 木犀草墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，草量与明矾比钳制、 澄黄明亮折算与沉淀判定收口在本类，接线侧只能发事
+- `WeldSpec` data class，`core/host/inkweld/InkweldModel.kt:14`，文件 73 行 —— 木犀草墨规格（不可变，外部只读）。 @property weldG 木犀草量（g），钳到 [0, 70]，越界计 clamped（判据①）。
+- `WeldState` data class，`core/host/inkweld/InkweldModel.kt:26`，文件 73 行 —— 木犀草墨状态快照（不可变，外部只读）。 @property spec 当前木犀草量与明矾比；未设草量时草量取下限、明矾比取下限（判据⑥ Em
+- `InkweldEvent` sealed interface，`core/host/inkweld/InkweldModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，草量  明矾比钳制与沉淀判定收口在 [InkweldHost]。 *
+- `InkweldMark` enum class，`core/host/inkweld/InkweldModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  沉淀  同参幂等  拒入  非法输入进 Failed。 *
+- `InkweldStage` enum class，`core/host/inkweld/InkweldModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  settled） Empty（未设草量） Failed。 *
+- `InkweldStats` data class，`core/host/inkweld/InkweldStats.kt:12`，文件 36 行 —— 木犀草墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `InkwellHost` class，`core/host/inkwell/InkwellHost.kt:22`，文件 215 行 —— 墨池状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，消耗与补水规则收口在 本类，接线侧只能发事件不能就地改状态；适用条件：不
+- `WellSpec` data class，`core/host/inkwell/InkwellModel.kt:14`，文件 74 行 —— 墨量规格（不可变，外部只读）。 @property level 当前墨量 ml，钳到 [0, capacityMl]（判据③）。 @prop
+- `InkwellState` data class，`core/host/inkwell/InkwellModel.kt:25`，文件 74 行 —— 墨池状态快照（不可变，外部只读）。 @property spec 当前墨量规格。 @property dryWarn 墨量低于容量 15% 
+- `InkwellEvent` sealed interface，`core/host/inkwell/InkwellModel.kt:31`，文件 74 行 —— 事件封闭集合：书写  批注侧发动作，消耗与补水规则收口在 [InkwellHost]。 *
+- `InkwellMark` enum class，`core/host/inkwell/InkwellModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  余量不足  补水溢出  空态拒入  非有限输入进 Failed。 *
+- `InkwellStage` enum class，`core/host/inkwell/InkwellModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  starved  overflow） Empty（未设容量） Failed。
+- `InkwellStats` data class，`core/host/inkwell/InkwellStats.kt:12`，文件 38 行 —— 墨池统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkwillowHost` class，`core/host/inkwillow/InkwillowHost.kt:23`，文件 256 行 —— 墨柳状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，丝数  垂度钳制、 风摆姿态折算与垂乱判定收口在本类，接线侧只能发事件不
+- `WillowSpec` data class，`core/host/inkwillow/InkwillowModel.kt:14`，文件 73 行 —— 墨柳规格（不可变，外部只读）。 @property threadCount 柳丝数，钳到 [5, 30]（判据①）。 @property i
+- `WillowState` data class，`core/host/inkwillow/InkwillowModel.kt:26`，文件 73 行 —— 墨柳状态快照（不可变，外部只读）。 @property spec 当前墨柳规格；未设柳丝时丝数恒 0、垂度恒 0（判据⑥ Empty 口径）
+- `InkwillowEvent` sealed interface，`core/host/inkwillow/InkwillowModel.kt:33`，文件 73 行 —— 事件封闭集合：柳侧发动作，丝数  垂度规则收口在 [InkwillowHost]。 *
+- `InkwillowMark` enum class，`core/host/inkwillow/InkwillowModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  垂乱  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkwillowStage` enum class，`core/host/inkwillow/InkwillowModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  tangled） Empty（未设柳丝） Failed。 *
+- `InkwillowStats` data class，`core/host/inkwillow/InkwillowStats.kt:12`，文件 36 行 —— 墨柳统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `InkwoadHost` class，`core/host/inkwoad/InkwoadHost.kt:17`，文件 251 行 —— 菘蓝墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，天数  石灰钳制、 靛蓝深度折算与发绿判定收口在本类，接线侧只能发事件
+- `WoadSpec` data class，`core/host/inkwoad/InkwoadModel.kt:14`，文件 73 行 —— 菘蓝墨规格（不可变，外部只读）。 @property fermentDays 发酵天数，钳到 [1, 30]（判据①）。 @property
+- `WoadState` data class，`core/host/inkwoad/InkwoadModel.kt:26`，文件 73 行 —— 菘蓝墨状态快照（不可变，外部只读）。 @property spec 当前规格；未设发酵时天数恒取下限、石灰恒取下限（判据⑥ Empty 口径
+- `InkwoadEvent` sealed interface，`core/host/inkwoad/InkwoadModel.kt:33`，文件 73 行 —— 事件封闭集合：菘蓝墨发动作，天数  石灰规则收口在 [InkwoadHost]。 *
+- `InkwoadMark` enum class，`core/host/inkwoad/InkwoadModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发绿  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkwoadStage` enum class，`core/host/inkwoad/InkwoadModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  greened） Empty（未设发酵） Failed。 *
+- `InkwoadStats` data class，`core/host/inkwoad/InkwoadStats.kt:12`，文件 36 行 —— 菘蓝墨统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `InkzaffreHost` class，`core/host/inkzaffre/InkzaffreHost.kt:23`，文件 255 行 —— 钴蓝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度  次数钳制、 沉稳度折算与发灰判定收口在本类，接线侧只能发事件不能
+- `ZaffreSpec` data class，`core/host/inkzaffre/InkzaffreModel.kt:14`，文件 73 行 —— 钴矿规格（不可变，外部只读）。 @property cobaltPurity 钴矿纯度，钳到 [0, 1]（判据①）。 @property 
+- `ZaffreState` data class，`core/host/inkzaffre/InkzaffreModel.kt:26`，文件 73 行 —— 钴蓝状态快照（不可变，外部只读）。 @property spec 当前钴矿规格；未设纯度时纯度恒 0、煅烧次数恒 0（判据⑥ Empty 口
+- `InkzaffreEvent` sealed interface，`core/host/inkzaffre/InkzaffreModel.kt:33`，文件 73 行 —— 事件封闭集合：钴蓝侧发动作，煅烧规则收口在 [InkzaffreHost]。 *
+- `InkzaffreMark` enum class，`core/host/inkzaffre/InkzaffreModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  发灰  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `InkzaffreStage` enum class，`core/host/inkzaffre/InkzaffreModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  ashen） Empty（未设钴矿） Failed。 *
+- `InkzaffreStats` data class，`core/host/inkzaffre/InkzaffreStats.kt:12`，文件 36 行 —— 钴蓝统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `CardInteractionContract` object，`core/host/interact/CardInteractionContract.kt:27`，文件 423 行 —— 卡片交互相位状态机（core 纯 JVM 内核 · 事件驱动的封闭相位迁移）。 〔为什么需要本文件〕既有 `corehostcardCard
+- `ReadingGestureContract` object，`core/host/interact/ReadingGestureContract.kt:30`，文件 579 行 —— 阅读页手势意图判定契约（core 纯 JVM 内核 · 原始指针序列 → 封闭阅读意图）。 〔为什么需要本文件〕阅读页的单击  长按  拖动
+- `LampglowHost` class，`core/host/lampglow/LampglowHost.kt:24`，文件 240 行 —— 烛光晕状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 环境亮度 level 钳到 [0, 1]，越界计 clamp
+- `LampSpec` data class，`core/host/lampglow/LampglowModel.kt:19`，文件 76 行 —— 烛光规格（不可变，外部只读）。 @property warmth 暖度 [0,1]，由环境亮度反向推得：越暗越暖。 @property br
+- `LampState` data class，`core/host/lampglow/LampglowModel.kt:31`，文件 76 行 —— 烛光状态快照（不可变，外部只读）。 @property spec 归一化之后的烛光规格。 @property nightMode 当前是否夜
+- `LampglowEvent` sealed interface，`core/host/lampglow/LampglowModel.kt:37`，文件 76 行 —— 事件封闭集合：设环境亮度  设夜间开关  复位；迁移规则收口在 [LampglowHost]。 *
+- `LampglowMark` enum class，`core/host/lampglow/LampglowModel.kt:49`，文件 76 行 —— 处置标记：常规接受  亮度钳制  色温量化  白天回落  幂等重复  拒入。 *
+- `LampglowStage` enum class，`core/host/lampglow/LampglowModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded(有 clampedquantized)  Empty(未设环境)  Failed(携带 reaso
+- `LampglowStats` data class，`core/host/lampglow/LampglowStats.kt:12`，文件 38 行 —— 烛光晕统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数 
+- `LayerToggleHost` class，`core/host/layertoggle/LayerToggleHost.kt:27`，文件 238 行 —— 图层开关状态机迁移器（纯 JVM，可单测）。 职责：接收 [LayerEvent]，依据本包冻结的迁移规则产出下一个 [LayerSnaps
+- `LayerKind` enum class，`core/host/layertoggle/LayerToggleModel.kt:12`，文件 76 行 ⚠同名2处 —— 图层种类：地形  水系  行军路线  星空  物候节气线  势力面  标签  地名标注。 *
+- `LayerState` data class，`core/host/layertoggle/LayerToggleModel.kt:22`，文件 76 行 —— 单个图层快照。 @property id 图层种类。 @property visible 是否可见。 @property opacityTi
+- `LayerSnapshot` data class，`core/host/layertoggle/LayerToggleModel.kt:30`，文件 76 行 —— 整页图层快照：图层有序列表 + 当前聚焦图层（全部不可见时为 null）。 *
+- `LayerEvent` sealed interface，`core/host/layertoggle/LayerToggleModel.kt:38`，文件 76 行 —— 事件封闭集合：视觉侧只发动作，Host 只认这一集合，不允许外部就地改状态。
+- `Mark` enum class，`core/host/layertoggle/LayerToggleModel.kt:63`，文件 76 行 ⚠同名4处 —— 本包内收口标记：描述最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[REJECTED] 超可见上限被拒；[IMPLICIT
+- `LayerStage` enum class，`core/host/layertoggle/LayerToggleModel.kt:70`，文件 76 行 —— 宿主四态：必须显式落态，禁止用 null 或空列表代替状态。 [Ready] 数据齐全；[Degraded] 部分图层无数据，已有图层仍可切
+- `LayerToggleStats` data class，`core/host/layertoggle/LayerToggleStats.kt:10`，文件 34 行 —— 图层开关统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；被拒数 = 超上限拒开；隐式关闭数 = 互斥
+- `Cache2` class，`core/host/layout2/Cache.kt:11`，文件 46 行 —— 通用 LRU 缓存：访问序队首最久未用，超容量先踢队首；淘汰键按发生顺序留痕可回放。 口径与兜底： - 容量 ≤0 判 invalid：整机
+- `LayoutStats` data class，`core/host/layout2/LayoutStats.kt:12`，文件 52 行 —— 排版测量层只读快照：测量总量、命中、淘汰、脏输入支路与命中率。 @param measureCount 测量调用总次数 @param hit
+- `LayoutStatsRecorder` class，`core/host/layout2/LayoutStats.kt:27`，文件 52 行 —— 可变累加器：测量与淘汰决策点就地递增，取 [snapshot] 冻结一帧上报；本层不做决策。 *
+- `Measure2Result` data class，`core/host/layout2/Measure.kt:10`，文件 66 行 —— 单次测量回执：缓存命中与否、测得高度、是否脏输入。 @param height 测得高度；负宽判 invalid 时为 0，不回填缓存 @p
+- `Measure` class，`core/host/layout2/Measure.kt:24`，文件 66 行 —— 宽→高测量缓存：同宽重复测量直接返缓存高并标 hit；负宽判 invalid 不入缓存。 口径与兜底： - 缓存上限 ≤0 退化为不缓存：每
+- `Guard2Result` data class，`core/host/lifecycle2/Guard.kt:10`，文件 46 行 —— 迁移守卫回执：结果阶、是否被拒、被拒原因。 @param next 迁移后的阶；被拒时保持原阶 @param rejected 是否被判非法
+- `Guard2` class，`core/host/lifecycle2/Guard.kt:24`，文件 46 行 —— 迁移守卫：非法迁移保持原阶并标 rejected，不抛异常；DESTROYED 为终态不可离开。 口径与兜底： - 任何非法事件都不冒泡异常
+- `LifeStats` data class，`core/host/lifecycle2/LifeStats.kt:10`，文件 49 行 —— 生命周期层只读快照：迁移总量、被拒次数、各阶停留计数。 @param transitions 迁移尝试总次数（含合法与被拒） @param 
+- `LifeStatsRecorder` class，`core/host/lifecycle2/LifeStats.kt:23`，文件 49 行 —— 可变累加器：迁移判定点就地递增，取 [snapshot] 冻结一帧上报；本层不做状态推进。 *
+- `Stage2` enum class，`core/host/lifecycle2/Stage.kt:9`，文件 31 行 —— 宿主生命周期五阶：创建 → 启动 → 恢复 → 暂停 → 销毁。 阶序约定：CREATED 已建未上屏；STARTED 已上屏未获焦；RES
+- `MapBannerHost` class，`core/host/mapbanner/MapBannerHost.kt:23`，文件 239 行 —— 地图旗标状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① zoom < 0.8 时只显示 priority ≥2 的
+- `Banner` data class，`core/host/mapbanner/MapBannerModel.kt:20`，文件 81 行 —— 地图旗标快照（不可变，外部只读）。 @property id 旗标唯一标识，聚焦与覆盖比对都按它走。 @property title 旗标题
+- `BannerState` data class，`core/host/mapbanner/MapBannerModel.kt:35`，文件 81 行 —— 旗标墙状态快照（不可变，外部只读）。 @property banners 当前全量旗标。 @property zoom 当前缩放级别，钳到 
+- `MapBannerEvent` sealed interface，`core/host/mapbanner/MapBannerModel.kt:42`，文件 81 行 —— 事件封闭集合：数据就绪、缩放调整、聚焦、复位；迁移规则收口在 [MapBannerHost]。 *
+- `BannerMark` enum class，`core/host/mapbanner/MapBannerModel.kt:57`，文件 81 行 —— 处置标记：常规接受  低倍过滤  越界钳制  同 id 覆盖  拒入。 *
+- `BannerStage` enum class，`core/host/mapbanner/MapBannerModel.kt:75`，文件 81 行 —— 宿主四态：Ready  Degraded(有 filteredclampedoverwrite)  Empty(无旗标)  Failed(携
+- `MapBannerStats` data class，`core/host/mapbanner/MapBannerStats.kt:11`，文件 35 行 —— 地图旗标统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `MapParchmentHost` class，`core/host/mapparchment/MapParchmentHost.kt:25`，文件 240 行 —— 羊皮纸地图状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 三种墨龄各有规范墨水色：FRESH 0xFF1B1B1B
+- `InkAge` enum class，`core/host/mapparchment/MapParchmentModel.kt:13`，文件 90 行 —— 墨龄：FRESH 新墨浓黑  AGED 陈墨褐棕  FADED 褪墨灰褐。 *
+- `ParchmentSpec` data class，`core/host/mapparchment/MapParchmentModel.kt:27`，文件 90 行 —— 羊皮纸规格（不可变，外部只读）。 @property paperArgb 纸色 ARGB（8 位整数）。 @property inkArgb
+- `ParchmentState` data class，`core/host/mapparchment/MapParchmentModel.kt:41`，文件 90 行 —— 羊皮纸地图快照（不可变）。 @property spec 生效羊皮纸规格。 @property mapScale 当前地图缩放倍率，合法域 
+- `ParchmentEvent` sealed interface，`core/host/mapparchment/MapParchmentModel.kt:48`，文件 90 行 —— 事件封闭集合：壳层发动作，迁移规则收口在 [MapParchmentHost]。 *
+- `ParchmentMark` enum class，`core/host/mapparchment/MapParchmentModel.kt:63`，文件 90 行 —— 本包内收口标记：常规接受  被拒  非法输入  越界钳制  低缩放藏字  切换被忽略。 *
+- `ParchmentStage` enum class，`core/host/mapparchment/MapParchmentModel.kt:84`，文件 90 行 —— 宿主四态：Ready  Degraded（有 invalid  clamped  autoHidden） Empty（未设规格） Faile
+- `MapParchmentStats` data class，`core/host/mapparchment/MapParchmentStats.kt:13`，文件 39 行 —— 羊皮纸地图统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒
+- `MapRouteResult` data class，`core/host/maproute/MapRouteHost.kt:27`，文件 166 行 —— 状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。 @param state 迁移后的路线快照 @param mark 判定标
+- `MapRouteHost` class，`core/host/maproute/MapRouteHost.kt:44`，文件 166 行 —— 地图路线状态机（纯 JVM，无渲染、无系统时钟）。 迁移口径（对应派单判据）： - 判据①：坐标非归一化（任一分量 <0 或 >1）的点丢弃
+- `Waypoint` data class，`core/host/maproute/MapRouteModel.kt:10`，文件 74 行 —— 路线航点（不可变值对象）。 @param id 航点唯一标识；同 id 重复点保留先到者 @param x 归一化横坐标，合法区间 [0, 
+- `RouteState` data class，`core/host/maproute/MapRouteModel.kt:23`，文件 74 行 —— 地图路线只读快照：有效航点列表、当前游标、缩放级别。 @param points 已过滤越界坐标、已按 id 去重的航点；不足两点时为空表 
+- `MapRouteEvent` sealed interface，`core/host/maproute/MapRouteModel.kt:35`，文件 74 行 —— 地图路线状态机输入事件封闭集合。 视觉层只把路线装载与游标操作翻译成这些事件；归一与判定全部收口在 [MapRouteHost]，外部不得就
+- `MapRouteMark` enum class，`core/host/maproute/MapRouteModel.kt:55`，文件 74 行 —— 事件处置标记：OK 正常通过；REJECTED 被规则拦截；NOOP 游标不动；DROPPED 越界坐标；CLAMPED 缩放钳制；DEDU
+- `MapRouteStage` enum class，`core/host/maproute/MapRouteModel.kt:67`，文件 74 行 —— 宿主显式四态：Ready  Degraded  Empty  Failed。 *
+- `MapRouteStats` data class，`core/host/maproute/MapRouteStats.kt:18`，文件 96 行 —— 地图路线状态机只读累计统计：事件总数、被拒数、越界坐标数、重复 id 数、 缩放钳制数、游标忽略数、不足两点成线次数。 为什么独立于判定：统
+- `MapRouteStatsRecorder` class，`core/host/maproute/MapRouteStats.kt:47`，文件 96 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `MapZoomHost` class，`core/host/mapzoom/MapZoomHost.kt:23`，文件 246 行 —— 地图缩放状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 抬手吸附到档位集合 [1, 2, 3, 5, 8, 13,
+- `ZoomState` data class，`core/host/mapzoom/MapZoomModel.kt:20`，文件 71 行 —— 缩放视图快照（不可变，外部只读）。 @property level 当前缩放级，合法域 [1, 20]。 @property focalX 
+- `ZoomEvent` sealed interface，`core/host/mapzoom/MapZoomModel.kt:29`，文件 71 行 —— 事件封闭集合：手势侧发动作，迁移规则收口在 [MapZoomHost]。 *
+- `ZoomMark` enum class，`core/host/mapzoom/MapZoomModel.kt:50`，文件 71 行 —— 本包内收口标记：常规接受  越界钳制  非法输入  结束吸附到档位。 *
+- `ZoomStage` enum class，`core/host/mapzoom/MapZoomModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（焦点曾被视口边界钳回） Empty（未初始化） Failed（携带 reason）。 *
+- `MapZoomStats` data class，`core/host/mapzoom/MapZoomStats.kt:12`，文件 36 行 —— 地图缩放统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `MoonphaseHost` class，`core/host/moonphase/MoonphaseHost.kt:23`，文件 174 行 —— 月相状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，月龄推算与盈亏判定收口在本类，接线侧只能发事件不能就地改状态； 适用
+- `MoonSpec` data class，`core/host/moonphase/MoonphaseModel.kt:14`，文件 65 行 —— 日期索引规格（不可变快照，外部只读）。 @property dayIndex 相对朔望月周期的日索引（≥0）；由事件携带，Host 不取系统
+- `MoonState` data class，`core/host/moonphase/MoonphaseModel.kt:24`，文件 65 行 —— 月相状态快照。 @property spec 当前日期索引规格。 @property ageDays 月龄（天），归一到 [0, 29]。 
+- `MoonphaseEvent` sealed interface，`core/host/moonphase/MoonphaseModel.kt:32`，文件 65 行 —— 事件封闭集合：日期侧发动作，迁移规则收口在 [MoonphaseHost]。 *
+- `MoonphaseRole` enum class，`core/host/moonphase/MoonphaseModel.kt:41`，文件 65 行 —— 本包内收口标记：常规接受  输入被拒  新月  满月  幂等无新状态。 *
+- `MoonphaseStage` enum class，`core/host/moonphase/MoonphaseModel.kt:59`，文件 65 行 —— 宿主四态：Ready  Degraded（有 newMoon  fullMoon） Empty（未设日） Failed（携带 reason）
+- `MoonphaseStats` data class，`core/host/moonphase/MoonphaseStats.kt:11`，文件 35 行 —— 月相统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数 =
+- `NotePanelHost` class，`core/host/notepanel/NotePanelHost.kt:22`，文件 171 行 —— 笔记面板迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - [NotePanelEvent.Jump] 产出 jumpTarge
+- `NoteEntry` data class，`core/host/notepanel/NotePanelModel.kt:19`，文件 82 行 ⚠同名2处 —— 单条笔记。 @property id 条目唯一标识。 @property chapterIndex 所属章节序号。 @property ch
+- `NotePanelState` data class，`core/host/notepanel/NotePanelModel.kt:33`，文件 82 行 —— 笔记面板快照（不可变）。 @property entries 当前条目表（已排序、已合并重复偏移）。 @property selectedI
+- `NotePanelEvent` sealed interface，`core/host/notepanel/NotePanelModel.kt:40`，文件 82 行 —— 事件封闭集合：动作只经此进入 Host，不允许外部就地改 [NotePanelState]。 *
+- `NoteMark` enum class，`core/host/notepanel/NotePanelModel.kt:61`，文件 82 行 ⚠同名2处 —— 事件处置标记：最近一次事件被 Host 如何收口。 *
+- `NoteStage` enum class，`core/host/notepanel/NotePanelModel.kt:76`，文件 82 行 —— 宿主显式状态：Ready  Degraded（有重复偏移已合并） Empty（无条目） Failed（数据缺失且已有数据）。 *
+- `NotePanelStats` data class，`core/host/notepanel/NotePanelStats.kt:15`，文件 37 行 —— 笔记面板统计快照（只读累计，不参与状态判定）。 口径（本包子集）： - eventTotal：Host 收到的每一条事件； - reject
+- `NotifyBadgeHost` class，`core/host/notifybadge/NotifyBadgeHost.kt:23`，文件 157 行 —— 通知角标状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 计数钳到 [0, cap]，超 cap 存 cap、文案出「c
+- `BadgeKind` enum class，`core/host/notifybadge/NotifyBadgeModel.kt:20`，文件 119 行 —— 角标形态：无  红点  计数  更新提示。 *
+- `BadgeState` data class，`core/host/notifybadge/NotifyBadgeModel.kt:42`，文件 119 行 —— 角标快照（不可变，外部只读）。 @property kind 当前角标形态。 @property count 当前计数（已钳到 [0, ca
+- `NotifyBadgeEvent` sealed interface，`core/host/notifybadge/NotifyBadgeModel.kt:73`，文件 119 行 —— 通知角标事件封闭集合：迁移规则收口在 [NotifyBadgeHost]。 *
+- `NotifyBadgeMark` enum class，`core/host/notifybadge/NotifyBadgeModel.kt:92`，文件 119 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `NotifyBadgeStage` enum class，`core/host/notifybadge/NotifyBadgeModel.kt:113`，文件 119 行 —— 宿主显式状态。 [Ready] 正常；[Degraded] 出现过 capped  autoNone  invalid；[Empty] 尚未
+- `NotifyBadgeStats` data class，`core/host/notifybadge/NotifyBadgeStats.kt:14`，文件 38 行 —— 通知角标统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `OverlayStackHost` class，`core/host/overlaystack/OverlayStackHost.kt:23`，文件 206 行 —— 浮层栈状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §3 判据）： - 同 id 重复 Push 只置顶不新增； - TOAST
+- `OverlayKind` enum class，`core/host/overlaystack/OverlayStackModel.kt:9`，文件 93 行 —— 浮层种类；[TOAST] 为非阻断提示，不入栈。 *
+- `Overlay` data class，`core/host/overlaystack/OverlayStackModel.kt:24`，文件 93 行 —— 一个浮层。 @property id 浮层唯一标识；同 id 重复 Push 只置顶不新增。 @property kind 浮层种类。 @p
+- `StackState` data class，`core/host/overlaystack/OverlayStackModel.kt:34`，文件 93 行 —— 栈快照（不可变，外部只读）。下标 0 为栈底，末位为栈顶。
+- `StackEvent` sealed interface，`core/host/overlaystack/OverlayStackModel.kt:39`，文件 93 行 —— 事件封闭集合：上层发动作，迁移规则收口在 [OverlayStackHost]。 *
+- `StackMark` enum class，`core/host/overlaystack/OverlayStackModel.kt:63`，文件 93 行 —— 最近一次事件的处置标记。 *
+- `StackStage` enum class，`core/host/overlaystack/OverlayStackModel.kt:87`，文件 93 行 —— 宿主四态：Ready  Empty（栈空） Degraded（栈顶不可关闭，返回键退不出） Failed（携带 reason）。 *
+- `OverlayStackStats` data class，`core/host/overlaystack/OverlayStackStats.kt:11`，文件 33 行 —— 浮层栈统计只读快照（累计计数，不参与状态判定）。 口径（对齐派单 §5 统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件
+- `PageSliderHost` class，`core/host/pageslider/PageSliderHost.kt:18`，文件 210 行 —— 页码滑条状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 区间必须 min ≥ 0 且 max > min，否则回落 0
+- `SliderState` data class，`core/host/pageslider/PageSliderModel.kt:17`，文件 66 行 ⚠同名2处 —— 滑条快照（不可变，外部只读）。 @property value 当前对齐后的取值，恒 ∈ [min, max]。 @property min
+- `PageSliderEvent` sealed interface，`core/host/pageslider/PageSliderModel.kt:26`，文件 66 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [PageSliderHost]。 *
+- `PageSliderMark` enum class，`core/host/pageslider/PageSliderModel.kt:51`，文件 66 行 —— 本包内收口标记。[PLAIN] 常规；[INVALID] 区间或步长非法被回落；[CLAMPED] 取值越界被钳； [SNAPPED] 取值
+- `PageSliderStage` enum class，`core/host/pageslider/PageSliderModel.kt:60`，文件 66 行 —— 宿主四态：Ready  Degraded（存在 invalid  snapped  clamped） Empty（未设范围） Failed（
+- `PageSliderStats` data class，`core/host/pageslider/PageSliderStats.kt:10`，文件 32 行 —— 页码滑条统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 边界步进  拖拽中步进  无方向步
+- `PagestackHost` class，`core/host/pagestack/PagestackHost.kt:22`，文件 241 行 —— 页堆状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，栈位归并与兜底挤出 规则收口在本类，接线侧只能发事件不能就地改状态；适用
+- `StackPage` data class，`core/host/pagestack/PagestackModel.kt:14`，文件 74 行 —— 栈内一页（不可变，外部只读）。 @property slot 栈位序号；同 slot 后开覆盖先开（判据①）。 @property titl
+- `PagestackState` data class，`core/host/pagestack/PagestackModel.kt:25`，文件 74 行 —— 页堆状态快照（不可变，外部只读）。 @property pages 当前栈内页序列，按打开顺序排列，上限 6 页（判据③）。 @proper
+- `PagestackEvent` sealed interface，`core/host/pagestack/PagestackModel.kt:31`，文件 74 行 —— 事件封闭集合：页堆侧发动作，栈位归并  兜底  挤出  纵深钳制规则收口在 [PagestackHost]。 *
+- `PagestackMark` enum class，`core/host/pagestack/PagestackModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  同位覆盖  空白兜底  挤出  纵深钳制  空态拒入。 *
+- `PagestackStage` enum class，`core/host/pagestack/PagestackModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 overwrite  filled  evicted） Empty（无页） Failed。 *
+- `PagestackStats` data class，`core/host/pagestack/PagestackStats.kt:13`，文件 39 行 —— 页堆统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `PagethumbHost` class，`core/host/pagethumb/PagethumbHost.kt:23`，文件 225 行 —— 页脊缩略状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，标记归一与页码校验规则收口在本类，接线侧只能发事件不能就地改状态
+- `ThumbMark` data class，`core/host/pagethumb/PagethumbModel.kt:15`，文件 76 行 —— 页脊标记（不可变）。 @property page 书页序号，域 [1, total]；越界条目在 Host 侧丢弃。 @property 
+- `ThumbState` data class，`core/host/pagethumb/PagethumbModel.kt:27`，文件 76 行 —— 页脊缩略状态快照。 @property total 总页数；<1 视为无书（Empty）。 @property current 当前页，钳到
+- `PagethumbEvent` sealed interface，`core/host/pagethumb/PagethumbModel.kt:34`，文件 76 行 —— 事件封闭集合：缩略条侧发动作，迁移规则收口在 [PagethumbHost]。 *
+- `ThumbRole` enum class，`core/host/pagethumb/PagethumbModel.kt:49`，文件 76 行 —— 本包内收口标记：常规  越界丢弃  种类非法回落  同页去重  页码钳制  输入被拒。 *
+- `ThumbStage` enum class，`core/host/pagethumb/PagethumbModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 dropped  invalid  deduped  clamped） Empty（未设 to
+- `PagethumbStats` data class，`core/host/pagethumb/PagethumbStats.kt:12`，文件 38 行 —— 页脊缩略统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `PageTurnEffectHost` class，`core/host/pageturneffect/PageTurnEffectHost.kt:22`，文件 209 行 —— 翻页效果迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ratio 恒钳在 [0,1]，由相对锚点的位移线性映射，随 x 单
+- `TurnKind` enum class，`core/host/pageturneffect/PageTurnEffectModel.kt:17`，文件 89 行 —— 翻页手势效果种类。 [CURL] 仿真卷曲仅在横屏（宽高比 ≥ [PageTurnEffectHost.LANDSCAPE_ASPECT]）
+- `TurnState` data class，`core/host/pageturneffect/PageTurnEffectModel.kt:36`，文件 89 行 ⚠同名2处 —— 翻页交互快照（不可变）。 @property kind 当前生效效果种类。 @property dragging 是否处于拖拽中。 @pro
+- `PageTurnEvent` sealed interface，`core/host/pageturneffect/PageTurnEffectModel.kt:44`，文件 89 行 —— 事件封闭集合：动作只经此进入 Host，不允许外部就地改 [TurnState]。 *
+- `TurnMark` enum class，`core/host/pageturneffect/PageTurnEffectModel.kt:65`，文件 89 行 ⚠同名2处 —— 事件处置标记：最近一次事件被 Host 如何收口。 *
+- `TurnStage` enum class，`core/host/pageturneffect/PageTurnEffectModel.kt:83`，文件 89 行 ⚠同名2处 —— 宿主显式状态：Ready  Degraded（回落或钳制） Empty（未开始） Failed（不可解释的坏状态）。 *
+- `PageTurnEffectStats` data class，`core/host/pageturneffect/PageTurnEffectStats.kt:15`，文件 37 行 —— 翻页效果统计快照（只读累计，不参与状态判定）。 口径（本包子集）： - eventTotal：Host 收到的每一条事件； - reject
+- `PaperGrainHost` class，`core/host/papergrain/PaperGrainHost.kt:22`，文件 245 行 —— 宣纸纤维纹理状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，归一规则全部 收口在本类，接线侧只能发事件不能就地改状态；适用条
+- `GrainSpec` data class，`core/host/papergrain/PaperGrainModel.kt:16`，文件 79 行 ⚠同名2处 —— 纸张规格（归一化之后不可变，外部只读）。 @property scale 视图缩放倍率，钳到 [0.5, 3.0]（判据②）。 @prope
+- `GrainState` data class，`core/host/papergrain/PaperGrainModel.kt:29`，文件 79 行 ⚠同名2处 —— 宣纸纹理状态快照（不可变，外部只读）。 @property spec 归一化之后的规格。 @property grainVisible 颗粒
+- `PaperGrainEvent` sealed interface，`core/host/papergrain/PaperGrainModel.kt:36`，文件 79 行 —— 事件封闭集合：纹理调度侧发动作，归一与降级规则收口在 [PaperGrainHost]。 *
+- `GrainMark` enum class，`core/host/papergrain/PaperGrainModel.kt:52`，文件 79 行 —— 本包内收口标记：常规接受  纸张非法  越界钳制  密度封顶  放大抑制  空态拒入。 *
+- `GrainStage` enum class，`core/host/papergrain/PaperGrainModel.kt:73`，文件 79 行 —— 宿主四态：Ready  Degraded（有 invalid  clamped  saturated  suppressed） Empty（
+- `PaperGrainStats` data class，`core/host/papergrain/PaperGrainStats.kt:12`，文件 38 行 —— 宣纸纤维纹理统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `PersonPanelHost` class，`core/host/personpanel/PersonPanelHost.kt:24`，文件 223 行 —— 人物面板状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §4 判据）： - 同名分组只看 `name`：name 完全相同归一组，
+- `PersonRef` data class，`core/host/personpanel/PersonPanelModel.kt:18`，文件 84 行 —— 人物条目。 @property id 人物唯一标识。 @property name 正式名；同名分组只认这个字段。 @property al
+- `PanelState` data class，`core/host/personpanel/PersonPanelModel.kt:35`，文件 84 行 —— 人物快照（不可变，外部只读）。 @property persons 当前关系过滤后可见的人物；原始全量保存在 Host 内部。 @prope
+- `PanelEvent` sealed interface，`core/host/personpanel/PersonPanelModel.kt:43`，文件 84 行 —— 事件封闭集合：人物侧发动作，迁移规则收口在 [PersonPanelHost]。 *
+- `PanelMark` enum class，`core/host/personpanel/PersonPanelModel.kt:68`，文件 84 行 —— 本包内收口标记。 [PLAIN] 常规通过；[INVALID] 引用了不存在的人物 id；[DEGRADED] 有缺章或错序被钳制。
+- `PanelStage` enum class，`core/host/personpanel/PersonPanelModel.kt:78`，文件 84 行 —— 宿主四态：[Ready] 常规；[Degraded] 有缺章或钳制；[Empty] 零人物或关系过滤零结果； [Failed] 数据缺失，携
+- `PersonPanelStats` data class，`core/host/personpanel/PersonPanelStats.kt:11`，文件 35 行 —— 人物面板统计只读快照（累计计数，不参与状态判定）。 口径（对齐 §5 统计契约，按本包取子集）：eventTotal = Host 收到的每
+- `QuoteShelfHost` class，`core/host/quoteshelf/QuoteShelfHost.kt:22`，文件 235 行 —— 书摘架状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §2 判据）： - 去重按 `(bookId, chapterIndex, 
+- `Quote` data class，`core/host/quoteshelf/QuoteShelfModel.kt:18`，文件 90 行 —— 一条书摘。 @property id 书摘唯一标识；同三键重复时以先到者为准。 @property bookId 所属书籍标识。 @prop
+- `QuoteState` data class，`core/host/quoteshelf/QuoteShelfModel.kt:34`，文件 90 行 —— 书摘快照（不可变，外部只读）。 @property quotes 当前筛选后可见的书摘；原始全量列表保存在 Host 内部，清筛选即恢复。 
+- `QuoteEvent` sealed interface，`core/host/quoteshelf/QuoteShelfModel.kt:41`，文件 90 行 —— 事件封闭集合：采集  筛选侧发动作，迁移规则收口在 [QuoteShelfHost]。 *
+- `QuoteMark` enum class，`core/host/quoteshelf/QuoteShelfModel.kt:73`，文件 90 行 —— 本包内收口标记。 [PLAIN] 常规通过；[REJECTED] 空白文本被拒收；[INVALID] 目标不存在； [DEGRADED] 有
+- `QuoteStage` enum class，`core/host/quoteshelf/QuoteShelfModel.kt:84`，文件 90 行 —— 宿主四态：[Ready] 常规；[Degraded] 有重复已合并或空文本已拒；[Empty] 零书摘 或筛选后零结果；[Failed] 数
+- `QuoteShelfStats` data class，`core/host/quoteshelf/QuoteShelfStats.kt:11`，文件 35 行 —— 书摘架统计只读快照（累计计数，不参与状态判定）。 口径（对齐 §5 统计契约，按本包取子集）：eventTotal = Host 收到的每一
+- `ReaderChromeHost` class，`core/host/readerchrome/ReaderChromeHost.kt:21`，文件 207 行 —— 阅读页顶底栏显隐状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 顶、底栏各自独立记录显隐；[ChromeEvent.T
+- `ChromeState` data class，`core/host/readerchrome/ReaderChromeModel.kt:19`，文件 88 行 —— 栏位显隐快照（不可变，外部只读）。 @property topVisible 顶栏是否可见。 @property bottomVisible
+- `ChromeEvent` sealed interface，`core/host/readerchrome/ReaderChromeModel.kt:27`，文件 88 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [ReaderChromeHost]。 *
+- `ChromeMark` enum class，`core/host/readerchrome/ReaderChromeModel.kt:54`，文件 88 行 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `ChromeStage` enum class，`core/host/readerchrome/ReaderChromeModel.kt:82`，文件 88 行 —— 宿主显式状态。 - [Ready] 常规； - [Degraded] 有排期被顺延； - [Empty] 未初始化（尚未收到任何有效事件）；
+- `ReaderChromeStats` data class，`core/host/readerchrome/ReaderChromeStats.kt:11`，文件 39 行 —— 阅读页栏位显隐统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 压制期内被拒收的显隐动作； 
+- `ReaderScrollbarHost` class，`core/host/readerscrollbar/ReaderScrollbarHost.kt:23`，文件 200 行 —— 阅读器滚动条状态机迁移器（纯 JVM，可单测）。 职责：接收 [ScrollbarEvent]，依据本包冻结的迁移规则产出下一个 [Scro
+- `ScrollbarState` data class，`core/host/readerscrollbar/ReaderScrollbarModel.kt:19`，文件 74 行 —— 滚动位置与拖动快照。 @property contentHeight 内容总高度（像素）；未测量为 0。 @property viewpor
+- `ScrollbarEvent` sealed interface，`core/host/readerscrollbar/ReaderScrollbarModel.kt:30`，文件 74 行 —— 事件封闭集合：视觉侧只发动作，Host 只认这一集合，外部不得就地改状态。
+- `ScrollbarMark` enum class，`core/host/readerscrollbar/ReaderScrollbarModel.kt:55`，文件 74 行 —— 最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[REJECTED] 拖动中滚动  未测量被驳回；[CLAMPED] 偏移越
+- `ScrollbarStage` enum class，`core/host/readerscrollbar/ReaderScrollbarModel.kt:68`，文件 74 行 —— 宿主四态：必须显式落态。 [Ready] 常规滚动；[Degraded] 曾有越界钳制或除零防护；[Empty] 未测量； [Failed]
+- `ReaderScrollbarStats` data class，`core/host/readerscrollbar/ReaderScrollbarStats.kt:10`，文件 32 行 —— 滚动条统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的全部事件；拒数 = 拖动中滚动  未测量拖动等被驳回； 钳
+- `ReadingalcoveHost` class，`core/host/readingalcove/ReadingalcoveHost.kt:22`，文件 226 行 —— 阅读壁龛状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，龛宽  坐具宽钳制与 局促判定收口在本类，接线侧只能发事件不能就地改
+- `AlcoveSpec` data class，`core/host/readingalcove/ReadingalcoveModel.kt:14`，文件 70 行 —— 壁龛规格（不可变，外部只读）。 @property nicheWidthDp 龛宽（dp），钳到 [200, 800]，越界计 clampe
+- `AlcoveState` data class，`core/host/readingalcove/ReadingalcoveModel.kt:26`，文件 70 行 —— 壁龛状态快照（不可变，外部只读）。 @property spec 当前壁龛规格。 @property slack 余量 = (龛宽 - 坐具
+- `ReadingalcoveEvent` sealed interface，`core/host/readingalcove/ReadingalcoveModel.kt:33`，文件 70 行 —— 事件封闭集合：排版侧发动作，龛宽  坐具宽钳制与局促判定规则收口在 [ReadingalcoveHost]。 *
+- `ReadingalcoveMark` enum class，`core/host/readingalcove/ReadingalcoveModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  层级钳制  壁龛局促  空态或 Failed 拒入  重复幂等。 *
+- `ReadingalcoveStage` enum class，`core/host/readingalcove/ReadingalcoveModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  cramped） Empty（未设龛宽） Failed。 *
+- `ReadingalcoveStats` data class，`core/host/readingalcove/ReadingalcoveStats.kt:11`，文件 35 行 —— 阅读壁龛统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingambulacrumHost` class，`core/host/readingambulacrum/ReadingambulacrumHost.kt:24`，文件 247 行 —— 廊段通行状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊段数  转角节点 钳制、回廊流畅度折算与淤塞判定收口在本类，接线侧
+- `AmbulacrumSpec` data class，`core/host/readingambulacrum/ReadingambulacrumModel.kt:15`，文件 74 行 —— 廊段规格（不可变，外部只读）。 @property bays 廊段数，钳到 [1, 80]（判据①）。 @property turnNode
+- `AmbulacrumState` data class，`core/host/readingambulacrum/ReadingambulacrumModel.kt:27`，文件 74 行 —— 廊段状态快照（不可变，外部只读）。 @property spec 当前廊段规格；未设廊段时廊段数恒 1、转角数恒 0（判据⑥ Empty 口
+- `ReadingambulacrumEvent` sealed interface，`core/host/readingambulacrum/ReadingambulacrumModel.kt:34`，文件 74 行 —— 事件封闭集合：廊段发起动作，折算规则收口在 [ReadingambulacrumHost]。 *
+- `ReadingambulacrumMark` enum class，`core/host/readingambulacrum/ReadingambulacrumModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  淤塞  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingambulacrumStage` enum class，`core/host/readingambulacrum/ReadingambulacrumModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  congested） Empty（未设廊段） Failed。 *
+- `ReadingambulacrumStats` data class，`core/host/readingambulacrum/ReadingambulacrumStats.kt:12`，文件 36 行 —— 廊段通行统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingambulatoryHost` class，`core/host/readingambulatory/ReadingambulatoryHost.kt:23`，文件 257 行 —— 回廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，拱跨  路径钳制、 顺畅折算与迷向判定收口在本类，接线侧只能发事件不能就
+- `AmbulatorySpec` data class，`core/host/readingambulatory/ReadingambulatoryModel.kt:14`，文件 73 行 —— 回廊规格（不可变，外部只读）。 @property vaultBays 拱跨数，钳到 [4, 64]（判据①）。 @property pat
+- `AmbulatoryState` data class，`core/host/readingambulatory/ReadingambulatoryModel.kt:26`，文件 73 行 —— 回廊状态快照（不可变，外部只读）。 @property spec 当前回廊规格；未设拱跨时拱跨恒 4、路径长恒 10（判据⑥ Empty 口
+- `ReadingambulatoryEvent` sealed interface，`core/host/readingambulatory/ReadingambulatoryModel.kt:33`，文件 73 行 —— 事件封闭集合：回廊发动作，顺畅规则收口在 [ReadingambulatoryHost]。 *
+- `ReadingambulatoryMark` enum class，`core/host/readingambulatory/ReadingambulatoryModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  迷向  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingambulatoryStage` enum class，`core/host/readingambulatory/ReadingambulatoryModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  disoriented） Empty（未设拱跨） Failed。 *
+- `ReadingambulatoryStats` data class，`core/host/readingambulatory/ReadingambulatoryStats.kt:12`，文件 36 行 —— 回廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ReadingapothecaHost` class，`core/host/readingapotheca/ReadingapothecaHost.kt:17`，文件 250 行 —— 阅读货栈状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格层  箱笼钳制、 存取通顺折算与积尘判定收口在本类，接线侧只能发事
+- `ApothecaSpec` data class，`core/host/readingapotheca/ReadingapothecaModel.kt:14`，文件 73 行 —— 阅读货栈规格（不可变，外部只读）。 @property binTiers 储物格层，钳到 [1, 10]（判据①）。 @property c
+- `ApothecaState` data class，`core/host/readingapotheca/ReadingapothecaModel.kt:26`，文件 73 行 —— 阅读货栈状态快照（不可变，外部只读）。 @property spec 当前货栈规格；未设格层时层恒 1、箱笼恒 0（判据⑥ Empty 口径
+- `ReadingapothecaEvent` sealed interface，`core/host/readingapotheca/ReadingapothecaModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读货栈发动作，存取规则收口在 [ReadingapothecaHost]。 *
+- `ReadingapothecaMark` enum class，`core/host/readingapotheca/ReadingapothecaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  积尘  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingapothecaStage` enum class，`core/host/readingapotheca/ReadingapothecaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  dusty） Empty（未设格层） Failed。 *
+- `ReadingapothecaStats` data class，`core/host/readingapotheca/ReadingapothecaStats.kt:12`，文件 36 行 —— 阅读货栈统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingapronHost` class，`core/host/readingapron/ReadingapronHost.kt:23`，文件 250 行 —— 阅读围裙台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，台深  台沿高钳制与 屈背判定收口在本类，接线侧只能发事件不能就地
+- `ApronSpec` data class，`core/host/readingapron/ReadingapronModel.kt:14`，文件 70 行 —— 围裙台规格（不可变，外部只读）。 @property counterDepthMm 台面深（mm），钳到 [300, 900]，越界计 cl
+- `ApronState` data class，`core/host/readingapron/ReadingapronModel.kt:26`，文件 70 行 —— 围裙台状态快照（不可变，外部只读）。 @property spec 当前围裙台规格。 @property support 伏案支撑 = mi
+- `ReadingapronEvent` sealed interface，`core/host/readingapron/ReadingapronModel.kt:33`，文件 70 行 —— 事件封闭集合：书案侧发动作，台深  台沿高钳制与屈背判定规则收口在 [ReadingapronHost]。 *
+- `ReadingapronMark` enum class，`core/host/readingapron/ReadingapronModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  层级钳制  屈背  空态或 Failed 拒入  重复幂等。 *
+- `ReadingapronStage` enum class，`core/host/readingapron/ReadingapronModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  stooping） Empty（未设台深） Failed。 *
+- `ReadingapronStats` data class，`core/host/readingapron/ReadingapronStats.kt:11`，文件 35 行 —— 阅读围裙台统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingapseHost` class，`core/host/readingapse/ReadingapseHost.kt:17`，文件 252 行 —— 阅读半圆后殿状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，弧半径与龛深 钳制、围合感折算与压抑判定收口在本类，接线侧只能发
+- `ApseSpec` data class，`core/host/readingapse/ReadingapseModel.kt:14`，文件 73 行 —— 后殿规格（不可变，外部只读）。 @property arcRadiusMm 弧半径（mm），钳到 [800, 4000]，越界计 clamp
+- `ApseState` data class，`core/host/readingapse/ReadingapseModel.kt:26`，文件 73 行 —— 后殿状态快照（不可变，外部只读）。 @property spec 当前后殿规格。 @property enclosure 围合感 = min
+- `ReadingapseEvent` sealed interface，`core/host/readingapse/ReadingapseModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，弧半径  龛深钳制与压抑判定规则收口在 [ReadingapseHost]。 *
+- `ReadingapseMark` enum class，`core/host/readingapse/ReadingapseModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  层级钳制  后殿压抑  空态或 Failed 拒入  非有限输入  重复幂等。 *
+- `ReadingapseStage` enum class，`core/host/readingapse/ReadingapseModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  oppressive） Empty（未设弧半径） Failed。 *
+- `ReadingapseStats` data class，`core/host/readingapse/ReadingapseStats.kt:12`，文件 36 行 —— 阅读半圆后殿统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ReadingarcadeHost` class，`core/host/readingarcade/ReadingarcadeHost.kt:25`，文件 236 行 —— 阅读拱廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，明暗比折算与 压抑判定、钳制回落规则收口在本类，接线侧只能发事件不能
+- `ArcadeSpec` data class，`core/host/readingarcade/ReadingarcadeModel.kt:15`，文件 75 行 —— 阅读拱廊规格（不可变，外部只读）。 @property archHeightDp 拱高（dp），钳到 [400,1600]，越界计 clam
+- `ArcadeState` data class，`core/host/readingarcade/ReadingarcadeModel.kt:27`，文件 75 行 —— 阅读拱廊状态快照（不可变，外部只读）。 @property spec 当前拱高与跨宽；未设拱高时为 Empty（判据⑥）。 @propert
+- `ReadingarcadeEvent` sealed interface，`core/host/readingarcade/ReadingarcadeModel.kt:34`，文件 75 行 —— 事件封闭集合：设拱高  设跨宽  复位；钳制、压抑与幂等规则收口在 [ReadingarcadeHost]。 *
+- `ReadingarcadeMark` enum class，`core/host/readingarcade/ReadingarcadeModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  拱高或跨宽钳制  压抑触发  连续相同幂等  拒入  非法输入。 *
+- `ReadingarcadeStage` enum class，`core/host/readingarcade/ReadingarcadeModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  oppressive） Empty（未设拱高） Failed。 *
+- `ReadingarcadeStats` data class，`core/host/readingarcade/ReadingarcadeStats.kt:13`，文件 39 行 —— 阅读拱廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingarmariumHost` class，`core/host/readingarmarium/ReadingarmariumHost.kt:21`，文件 246 行 —— 阅读藏书橱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格层与卷册 钳制、检索可达折算与受潮判定收口在本类，接线侧只能发事
+- `ArmariumSpec` data class，`core/host/readingarmarium/ReadingarmariumModel.kt:15`，文件 74 行 —— 藏书橱规格（不可变，外部只读）。 @property shelfCount 格层数，钳到 [1, 8]（判据①）。 @property vo
+- `ArmariumState` data class，`core/host/readingarmarium/ReadingarmariumModel.kt:27`，文件 74 行 —— 藏书橱状态快照（不可变，外部只读）。 @property spec 当前藏书橱规格；未设格层时限取下限、卷册数取下限（判据⑥ Empty）。
+- `ReadingarmariumEvent` sealed interface，`core/host/readingarmarium/ReadingarmariumModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，藏书橱规则收口在 [ReadingarmariumHost]。 *
+- `ReadingarmariumMark` enum class，`core/host/readingarmarium/ReadingarmariumModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  受潮  同参幂等  拒入  非有限输入进 Failed。 *
+- `ReadingarmariumStage` enum class，`core/host/readingarmarium/ReadingarmariumModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  damp） Empty（未设格层） Failed。 *
+- `ReadingarmariumStats` data class，`core/host/readingarmarium/ReadingarmariumStats.kt:13`，文件 39 行 —— 藏书橱统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingatriumHost` class，`core/host/readingatrium/ReadingatriumHost.kt:23`，文件 259 行 —— 阅读中庭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，面积  天窗比钳制、 采光通量折算与幽暗判定收口在本类，接线侧只能发
+- `AtriumSpec` data class，`core/host/readingatrium/ReadingatriumModel.kt:14`，文件 73 行 ⚠同名2处 —— 中庭规格（不可变，外部只读）。 @property atriumAreaDp2 中庭面积（dp²），钳到 [10000, 400000]（判
+- `AtriumState` data class，`core/host/readingatrium/ReadingatriumModel.kt:26`，文件 73 行 ⚠同名2处 —— 中庭状态快照（不可变，外部只读）。 @property spec 当前中庭规格；未设面积时面积恒 0、天窗比 0（判据⑥ Empty 口径）
+- `ReadingatriumEvent` sealed interface，`core/host/readingatrium/ReadingatriumModel.kt:33`，文件 73 行 —— 事件封闭集合：中庭发动作，面积  天窗比规则收口在 [ReadingatriumHost]。 *
+- `ReadingatriumMark` enum class，`core/host/readingatrium/ReadingatriumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  幽暗  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingatriumStage` enum class，`core/host/readingatrium/ReadingatriumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  gloom） Empty（未设面积） Failed。 *
+- `ReadingatriumStats` data class，`core/host/readingatrium/ReadingatriumStats.kt:12`，文件 36 行 —— 阅读中庭统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `Readingatrium2Host` class，`core/host/readingatrium2/Readingatrium2Host.kt:16`，文件 150 行 —— 中庭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，在席人数上下限、 天窗钳制与登顶判定收口在本类，接线侧只能发事件不能就地
+- `AtriumSpec` data class，`core/host/readingatrium2/Readingatrium2Model.kt:14`，文件 81 行 ⚠同名2处 —— 中庭规格（不可变，外部只读）。 @property floorLevels 楼层数，构造时校验 ∈ [1, 30]（判据①）。 @prope
+- `AtriumState` data class，`core/host/readingatrium2/Readingatrium2Model.kt:31`，文件 81 行 ⚠同名2处 —— 中庭状态快照（不可变，外部只读）。 @property spec 当前规格。 @property occupied 在席楼层人数，钳到 [0
+- `AtriumEvent` sealed class，`core/host/readingatrium2/Readingatrium2Model.kt:38`，文件 81 行 —— 事件封闭集合：中庭发动作，登楼  下楼  天窗  封闭规则收口在 [Readingatrium2Host]。 *
+- `AtriumMark` enum class，`core/host/readingatrium2/Readingatrium2Model.kt:54`，文件 81 行 —— 本包内收口标记：常规接受  越界钳制  到达顶层  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `AtriumStage` enum class，`core/host/readingatrium2/Readingatrium2Model.kt:75`，文件 81 行 —— 宿主四态：Ground（落地） Ascending（登楼途中） Top（登顶） Sealed（已封闭复位）。 *
+- `Readingatrium2Stats` data class，`core/host/readingatrium2/Readingatrium2Stats.kt:13`，文件 69 行 —— 中庭统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ReadingbalconyHost` class，`core/host/readingbalcony/ReadingbalconyHost.kt:24`，文件 233 行 —— 阅读阳台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，采光量折算与 安全判定、钳制回落规则收口在本类，接线侧只能发事件不能
+- `BalconySpec` data class，`core/host/readingbalcony/ReadingbalconyModel.kt:15`，文件 75 行 —— 阅读阳台规格（不可变，外部只读）。 @property cantileverDp 出挑深度（dp），钳到 [0,800]，越界计 clamp
+- `BalconyState` data class，`core/host/readingbalcony/ReadingbalconyModel.kt:27`，文件 75 行 —— 阅读阳台状态快照（不可变，外部只读）。 @property spec 当前出挑深度与栏高；未设出挑时为 Empty（判据⑥）。 @prope
+- `ReadingbalconyEvent` sealed interface，`core/host/readingbalcony/ReadingbalconyModel.kt:34`，文件 75 行 —— 事件封闭集合：设出挑深度  设栏高  复位；钳制、安全与幂等规则收口在 [ReadingbalconyHost]。 *
+- `ReadingbalconyMark` enum class，`core/host/readingbalcony/ReadingbalconyModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  出挑或栏高钳制  不安全触发  连续相同幂等  拒入  非法输入。 *
+- `ReadingbalconyStage` enum class，`core/host/readingbalcony/ReadingbalconyModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  unsafe） Empty（未设出挑） Failed。 *
+- `ReadingbalconyStats` data class，`core/host/readingbalcony/ReadingbalconyStats.kt:13`，文件 39 行 —— 阅读阳台统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingbarrowHost` class，`core/host/readingbarrow/ReadingbarrowHost.kt:23`，文件 256 行 —— 阅读书车状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，载书数与轮径钳制、 阻力折算与加轮判定收口在本类，接线侧只能发事件不
+- `BarrowSpec` data class，`core/host/readingbarrow/ReadingbarrowModel.kt:14`，文件 73 行 —— 书车规格（不可变，外部只读）。 @property loadCount 载书数，钳到 [0, 120]（判据①）。 @property wh
+- `BarrowState` data class，`core/host/readingbarrow/ReadingbarrowModel.kt:26`，文件 73 行 —— 书车状态快照（不可变，外部只读）。 @property spec 当前书车规格；未设书数时载书数 0、轮径 0（判据⑥ Empty 口径）。
+- `ReadingbarrowEvent` sealed interface，`core/host/readingbarrow/ReadingbarrowModel.kt:33`，文件 73 行 —— 事件封闭集合：书车侧发动作，阻力规则收口在 [ReadingbarrowHost]。 *
+- `ReadingbarrowMark` enum class，`core/host/readingbarrow/ReadingbarrowModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需加轮  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingbarrowStage` enum class，`core/host/readingbarrow/ReadingbarrowModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  needsWheel） Empty（未设书数） Failed。 *
+- `ReadingbarrowStats` data class，`core/host/readingbarrow/ReadingbarrowStats.kt:12`，文件 36 行 —— 阅读书车统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingbartizanHost` class，`core/host/readingbartizan/ReadingbartizanHost.kt:23`，文件 260 行 —— 阅读角楼状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，悬挑  望孔钳制、 瞭望视野折算与孤悬判定收口在本类，接线侧只能发事
+- `BartizanSpec` data class，`core/host/readingbartizan/ReadingbartizanModel.kt:14`，文件 73 行 —— 角楼规格（不可变，外部只读）。 @property corbelProjectionDp 楼体悬挑（dp），钳到 [100, 700]（判据
+- `BartizanState` data class，`core/host/readingbartizan/ReadingbartizanModel.kt:26`，文件 73 行 —— 角楼状态快照（不可变，外部只读）。 @property spec 当前角楼规格；未设悬挑时悬挑恒 0、望孔 0（判据⑥ Empty 口径）。
+- `ReadingbartizanEvent` sealed interface，`core/host/readingbartizan/ReadingbartizanModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读角楼发动作，悬挑  望孔规则收口在 [ReadingbartizanHost]。 *
+- `ReadingbartizanMark` enum class，`core/host/readingbartizan/ReadingbartizanModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  孤悬  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingbartizanStage` enum class，`core/host/readingbartizan/ReadingbartizanModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  precarious） Empty（未设悬挑） Failed。 *
+- `ReadingbartizanStats` data class，`core/host/readingbartizan/ReadingbartizanStats.kt:12`，文件 36 行 —— 阅读角楼统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingbellHost` class，`core/host/readingbell/ReadingbellHost.kt:22`，文件 211 行 —— 阅读铃状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，间隔钳制、敲铃与 回绕规则收口在本类，接线侧只能发事件不能就地改状态；
+- `BellSpec` data class，`core/host/readingbell/ReadingbellModel.kt:14`，文件 76 行 —— 单铃规格（不可变，外部只读）。 @property intervalMin 提醒间隔分钟，钳到 [5, 120]，越界计 clamped（判
+- `BellState` data class，`core/host/readingbell/ReadingbellModel.kt:26`，文件 76 行 —— 阅读铃状态快照（不可变，外部只读）。 @property spec 当前铃规格。 @property rings 累计成功敲铃次数（判据③）
+- `ReadingbellEvent` sealed interface，`core/host/readingbell/ReadingbellModel.kt:33`，文件 76 行 —— 事件封闭集合：阅读侧发动作，间隔钳制、敲铃与回绕规则收口在 [ReadingbellHost]。 *
+- `ReadingbellMark` enum class，`core/host/readingbell/ReadingbellModel.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  间隔钳制  拒入  跨日回绕  间隔重映射  重复幂等。 *
+- `ReadingbellStage` enum class，`core/host/readingbell/ReadingbellModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  wrapped  remapped） Empty（未设间隔） Failed。
+- `ReadingbellStats` data class，`core/host/readingbell/ReadingbellStats.kt:11`，文件 37 行 —— 阅读铃统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingbelvedereHost` class，`core/host/readingbelvedere/ReadingbelvedereHost.kt:23`，文件 244 行 —— 阅读望楼状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，楼高  窗比钳制 与眩晕判定收口在本类，接线侧只能发事件不能就地改状
+- `BelvedereSpec` data class，`core/host/readingbelvedere/ReadingbelvedereModel.kt:15`，文件 74 行 —— 望楼规格（不可变，外部只读）。 @property towerHeightDp 楼高 dp，钳到 [600, 2000]，越界计 clamp
+- `BelvedereState` data class，`core/host/readingbelvedere/ReadingbelvedereModel.kt:27`，文件 74 行 —— 望楼状态快照（不可变，外部只读）。 @property spec 当前望楼规格；未设楼高时两维取下限（判据⑥ Empty）。 @proper
+- `ReadingbelvedereEvent` sealed interface，`core/host/readingbelvedere/ReadingbelvedereModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，楼高  窗比钳制与眩晕判定规则收口在 [ReadingbelvedereHost]。 *
+- `ReadingbelvedereMark` enum class，`core/host/readingbelvedere/ReadingbelvedereModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  眩晕  同参幂等  拒入  非有限输入进 Failed。 *
+- `ReadingbelvedereStage` enum class，`core/host/readingbelvedere/ReadingbelvedereModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  dizzy） Empty（未设楼高） Failed。 *
+- `ReadingbelvedereStats` data class，`core/host/readingbelvedere/ReadingbelvedereStats.kt:11`，文件 35 行 —— 阅读望楼统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingbibliothecaHost` class，`core/host/readingbibliotheca/ReadingbibliothecaHost.kt:17`，文件 247 行 —— 阅读书库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊架  册数钳制、 索书效率折算与混乱判定收口在本类，接线侧只能发事
+- `BibliothecaSpec` data class，`core/host/readingbibliotheca/ReadingbibliothecaModel.kt:14`，文件 73 行 ⚠同名2处 —— 阅读书库规格（不可变，外部只读）。 @property shelfRunM 廊架总长（米），钳到 [10, 300]（判据①）。 @prop
+- `BibliothecaState` data class，`core/host/readingbibliotheca/ReadingbibliothecaModel.kt:26`，文件 73 行 ⚠同名2处 —— 阅读书库状态快照（不可变，外部只读）。 @property spec 当前规格；未设廊架时廊架恒取下限、册数恒取下限（判据⑥ Empty 口
+- `ReadingbibliothecaEvent` sealed interface，`core/host/readingbibliotheca/ReadingbibliothecaModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读书库发动作，廊架  册数规则收口在 [ReadingbibliothecaHost]。 *
+- `ReadingbibliothecaMark` enum class，`core/host/readingbibliotheca/ReadingbibliothecaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  混乱  同参幂等  空态拒入  预留非法收口。 *
+- `ReadingbibliothecaStage` enum class，`core/host/readingbibliotheca/ReadingbibliothecaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  disordered） Empty（未设廊架） Failed。 *
+- `ReadingbibliothecaStats` data class，`core/host/readingbibliotheca/ReadingbibliothecaStats.kt:12`，文件 36 行 —— 阅读书库统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `Readingbibliotheca2Host` class，`core/host/readingbibliotheca2/Readingbibliotheca2Host.kt:16`，文件 212 行 —— 藏书阁状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，架位  目录深度钳制、 充盈度折算与满架判定收口在本类，接线侧只能发事
+- `BibliothecaSpec` data class，`core/host/readingbibliotheca2/Readingbibliotheca2Model.kt:14`，文件 76 行 ⚠同名2处 —— 藏书阁规格（不可变，外部只读）。 @property shelfCap 架位容量（册），钳到 [1, 500]（判据①）。 @propert
+- `BibliothecaState` data class，`core/host/readingbibliotheca2/Readingbibliotheca2Model.kt:26`，文件 76 行 ⚠同名2处 —— 藏书阁状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property 
+- `Readingbibliotheca2Event` sealed interface，`core/host/readingbibliotheca2/Readingbibliotheca2Model.kt:33`，文件 76 行 —— 事件封闭集合：藏书阁发动作，上架  下架  编目规则收口在 [Readingbibliotheca2Host]。 *
+- `BibliothecaMark` enum class，`core/host/readingbibliotheca2/Readingbibliotheca2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  满架  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `BibliothecaStage` enum class，`core/host/readingbibliotheca2/Readingbibliotheca2Model.kt:70`，文件 76 行 —— 宿主四态：Empty（空架） Shelving（在架未满） Full（满架） Sealed（已复位）。 *
+- `Readingbibliotheca2Stats` data class，`core/host/readingbibliotheca2/Readingbibliotheca2Stats.kt:13`，文件 69 行 —— 藏书阁统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消
+- `ReadingbouleuterionHost` class，`core/host/readingbouleuterion/ReadingbouleuterionHost.kt:26`，文件 257 行 —— 阅读议事厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，圈数  讲台钳制、 声场辐射折算与视线遮挡判定收口在本类，接线侧只
+- `BouleuterionSpec` data class，`core/host/readingbouleuterion/ReadingbouleuterionModel.kt:14`，文件 73 行 —— 议事厅规格（不可变，外部只读）。 @property seatRings 席位圈数，钳到 [2, 16]（判据①）。 @property d
+- `BouleuterionState` data class，`core/host/readingbouleuterion/ReadingbouleuterionModel.kt:26`，文件 73 行 —— 议事厅状态快照（不可变，外部只读）。 @property spec 当前厅座规格；未设圈数时圈数恒 2、讲台恒 200mm（判据⑥ Empt
+- `ReadingbouleuterionEvent` sealed interface，`core/host/readingbouleuterion/ReadingbouleuterionModel.kt:33`，文件 73 行 —— 事件封闭集合：议事厅侧发动作，圈数  讲台规则收口在 [ReadingbouleuterionHost]。 *
+- `ReadingbouleuterionMark` enum class，`core/host/readingbouleuterion/ReadingbouleuterionModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  遮挡视线  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingbouleuterionStage` enum class，`core/host/readingbouleuterion/ReadingbouleuterionModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sightBlocked） Empty（未设圈数） Failed。 *
+- `ReadingbouleuterionStats` data class，`core/host/readingbouleuterion/ReadingbouleuterionStats.kt:12`，文件 36 行 —— 阅读议事厅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingbowerHost` class，`core/host/readingbower/ReadingbowerHost.kt:24`，文件 248 行 —— 阅读凉棚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，荫蔽率与闷热 规则收口在本类，接线侧只能发事件不能就地改状态；适用条
+- `BowerSpec` data class，`core/host/readingbower/ReadingbowerModel.kt:14`，文件 73 行 —— 凉棚规格（不可变，外部只读）。 @property frameHeightDp 棚架高 dp，钳到 [300, 1200]（判据①）。 @p
+- `BowerState` data class，`core/host/readingbower/ReadingbowerModel.kt:26`，文件 73 行 —— 凉棚状态快照（不可变，外部只读）。 @property spec 当前凉棚规格；未设棚高时棚高取下限、遮度取下限（判据⑥ Empty）。 @
+- `ReadingbowerEvent` sealed interface，`core/host/readingbower/ReadingbowerModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，凉棚规则收口在 [ReadingbowerHost]。 *
+- `ReadingbowerMark` enum class，`core/host/readingbower/ReadingbowerModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  闷热  同参幂等  拒入  非有限输入进 Failed。 *
+- `ReadingbowerStage` enum class，`core/host/readingbower/ReadingbowerModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  stuffy） Empty（未设棚高） Failed。 *
+- `ReadingbowerStats` data class，`core/host/readingbower/ReadingbowerStats.kt:12`，文件 36 行 —— 阅读凉棚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingcalefactoryHost` class，`core/host/readingcalefactory/ReadingcalefactoryHost.kt:24`，文件 261 行 —— 取暖室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，炉口  室温钳制、 舒适折算与燥热判定收口在本类，接线侧只能发事件不能
+- `CalefactorySpec` data class，`core/host/readingcalefactory/ReadingcalefactoryModel.kt:14`，文件 73 行 —— 取暖室规格（不可变，外部只读）。 @property hearthCount 炉口数，钳到 [0, 6]（判据①）。 @property r
+- `CalefactoryState` data class，`core/host/readingcalefactory/ReadingcalefactoryModel.kt:26`，文件 73 行 —— 取暖室状态快照（不可变，外部只读）。 @property spec 当前取暖室规格；未设炉口时炉口恒 0、室温恒 5（判据⑥ Empty 口
+- `ReadingcalefactoryEvent` sealed interface，`core/host/readingcalefactory/ReadingcalefactoryModel.kt:33`，文件 73 行 —— 事件封闭集合：取暖室发动作，舒适与燥热规则收口在 [ReadingcalefactoryHost]。 *
+- `ReadingcalefactoryMark` enum class，`core/host/readingcalefactory/ReadingcalefactoryModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  燥热  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingcalefactoryStage` enum class，`core/host/readingcalefactory/ReadingcalefactoryModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  stuffy） Empty（未设炉口） Failed。 *
+- `ReadingcalefactoryStats` data class，`core/host/readingcalefactory/ReadingcalefactoryStats.kt:12`，文件 36 行 —— 取暖室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingcandleHost` class，`core/host/readingcandle/ReadingcandleHost.kt:22`，文件 179 行 —— 读数烛状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，燃烧规则收口在 本类，接线侧只能发事件不能就地改状态；适用条件：不依赖
+- `CandleSpec` data class，`core/host/readingcandle/ReadingcandleModel.kt:14`，文件 70 行 —— 蜡烛规格（不可变，外部只读）。 @property totalMinutes 总时长分钟；≤ 0 蜡烛不可用（判据①）。 @property
+- `CandleState` data class，`core/host/readingcandle/ReadingcandleModel.kt:26`，文件 70 行 —— 读数烛状态快照（不可变，外部只读）。 @property spec 当前蜡烛规格。 @property remainingRatio 剩余比
+- `ReadingcandleEvent` sealed interface，`core/host/readingcandle/ReadingcandleModel.kt:33`，文件 70 行 —— 事件封闭集合：阅读侧发动作，燃烧规则收口在 [ReadingcandleHost]。 *
+- `ReadingcandleMark` enum class，`core/host/readingcandle/ReadingcandleModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  越界钳制  将尽提示  空态拒入  非法输入进 Failed。 *
+- `ReadingcandleStage` enum class，`core/host/readingcandle/ReadingcandleModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  nearly） Empty（未设总时长） Failed。 *
+- `ReadingcandleStats` data class，`core/host/readingcandle/ReadingcandleStats.kt:12`，文件 34 行 —— 读数烛统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingcapitulumHost` class，`core/host/readingcapitulum/ReadingcapitulumHost.kt:26`，文件 264 行 —— 议事厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，环数  时长钳制、 定议折算与僵持判定收口在本类，接线侧只能发事件不能
+- `CapitulumSpec` data class，`core/host/readingcapitulum/ReadingcapitulumModel.kt:14`，文件 73 行 —— 议事厅规格（不可变，外部只读）。 @property seatRings 座次环数，钳到 [1, 8]（判据①）。 @property se
+- `CapitulumState` data class，`core/host/readingcapitulum/ReadingcapitulumModel.kt:26`，文件 73 行 —— 议事厅状态快照（不可变，外部只读）。 @property spec 当前议事厅规格；未设座次时环数恒 1、时长恒 15（判据⑥ Empty 
+- `ReadingcapitulumEvent` sealed interface，`core/host/readingcapitulum/ReadingcapitulumModel.kt:33`，文件 73 行 —— 事件封闭集合：议事厅发动作，定议规则收口在 [ReadingcapitulumHost]。 *
+- `ReadingcapitulumMark` enum class，`core/host/readingcapitulum/ReadingcapitulumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  僵持  同参幂等  空态拒入  预留非有限输入 Failed。 *
+- `ReadingcapitulumStage` enum class，`core/host/readingcapitulum/ReadingcapitulumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  deadlock） Empty（未设座次） Failed。 *
+- `ReadingcapitulumStats` data class，`core/host/readingcapitulum/ReadingcapitulumStats.kt:12`，文件 36 行 —— 议事厅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingcarrelHost` class，`core/host/readingcarrel/ReadingcarrelHost.kt:23`，文件 258 行 —— 阅书龛状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，龛位  板率钳制、 专注折算与互扰判定收口在本类，接线侧只能发事件不能
+- `CarrelSpec` data class，`core/host/readingcarrel/ReadingcarrelModel.kt:14`，文件 73 行 ⚠同名2处 —— 阅书龛规格（不可变，外部只读）。 @property niches 龛位数，钳到 [1, 60]（判据①）。 @property scree
+- `CarrelState` data class，`core/host/readingcarrel/ReadingcarrelModel.kt:26`，文件 73 行 ⚠同名2处 —— 阅书龛状态快照（不可变，外部只读）。 @property spec 当前阅书龛规格；未设龛位时龛位恒 1、隔光板率恒 0（判据⑥ Empty
+- `ReadingcarrelEvent` sealed interface，`core/host/readingcarrel/ReadingcarrelModel.kt:33`，文件 73 行 —— 事件封闭集合：阅书龛发动作，专注规则收口在 [ReadingcarrelHost]。 *
+- `ReadingcarrelMark` enum class，`core/host/readingcarrel/ReadingcarrelModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  互扰  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingcarrelStage` enum class，`core/host/readingcarrel/ReadingcarrelModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  disturbed） Empty（未设龛位） Failed。 *
+- `ReadingcarrelStats` data class，`core/host/readingcarrel/ReadingcarrelStats.kt:12`，文件 36 行 —— 阅书龛统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingcartularyHost` class，`core/host/readingcartulary/ReadingcartularyHost.kt:17`，文件 249 行 —— 阅读档案室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，卷宗  索引钳制、 调阅效率折算与失序判定收口在本类，接线侧只能发
+- `CartularySpec` data class，`core/host/readingcartulary/ReadingcartularyModel.kt:14`，文件 73 行 —— 档案室规格（不可变，外部只读）。 @property charterCount 卷宗数，钳到 [10, 5000]（判据①）。 @prope
+- `CartularyState` data class，`core/host/readingcartulary/ReadingcartularyModel.kt:26`，文件 73 行 —— 档案室状态快照（不可变，外部只读）。 @property spec 当前档案室规格；未设卷宗时卷宗恒 0、索引深恒 0（判据⑥ Empty 
+- `ReadingcartularyEvent` sealed interface，`core/host/readingcartulary/ReadingcartularyModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读档案室发动作，调阅规则收口在 [ReadingcartularyHost]。 *
+- `ReadingcartularyMark` enum class，`core/host/readingcartulary/ReadingcartularyModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  失序  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingcartularyStage` enum class，`core/host/readingcartulary/ReadingcartularyModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  disordered） Empty（未设卷宗） Failed。 *
+- `ReadingcartularyStats` data class，`core/host/readingcartulary/ReadingcartularyStats.kt:12`，文件 36 行 —— 阅读档案室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingcasementHost` class，`core/host/readingcasement/ReadingcasementHost.kt:23`，文件 232 行 —— 窗扇状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，通风与逆光 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件：不
+- `CasementSpec` data class，`core/host/readingcasement/ReadingcasementModel.kt:14`，文件 73 行 —— 窗扇规格（不可变，外部只读）。 @property sashWidthDp 扇宽（dp），钳到 [300, 1200]（判据①）。 @pro
+- `CasementState` data class，`core/host/readingcasement/ReadingcasementModel.kt:26`，文件 73 行 —— 窗扇状态快照（不可变，外部只读）。 @property spec 当前窗扇规格；未设扇宽时扇宽取下限、角度取下限（判据⑥ Empty）。 @
+- `ReadingcasementEvent` sealed interface，`core/host/readingcasement/ReadingcasementModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，窗扇规则收口在 [ReadingcasementHost]。 *
+- `ReadingcasementMark` enum class，`core/host/readingcasement/ReadingcasementModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  逆光  同参幂等  拒入  非有限输入进 Failed。 *
+- `ReadingcasementStage` enum class，`core/host/readingcasement/ReadingcasementModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  backlit） Empty（未设扇宽） Failed。 *
+- `ReadingcasementStats` data class，`core/host/readingcasement/ReadingcasementStats.kt:12`，文件 36 行 —— 窗扇统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ReadingcellaHost` class，`core/host/readingcella/ReadingcellaHost.kt:17`，文件 247 行 —— 阅读内室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，墙厚  神龛钳制、 专注隔离折算与回音判定收口在本类，接线侧只能发事
+- `CellaSpec` data class，`core/host/readingcella/ReadingcellaModel.kt:14`，文件 73 行 —— 阅读内室规格（不可变，外部只读）。 @property wallThicknessMm 墙厚（毫米），钳到 [200, 2000]（判据①）
+- `CellaState` data class，`core/host/readingcella/ReadingcellaModel.kt:26`，文件 73 行 —— 阅读内室状态快照（不可变，外部只读）。 @property spec 当前规格；未设墙厚时墙厚恒取下限、神龛恒 0（判据⑥ Empty 口径
+- `ReadingcellaEvent` sealed interface，`core/host/readingcella/ReadingcellaModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读内室发动作，墙厚  神龛规则收口在 [ReadingcellaHost]。 *
+- `ReadingcellaMark` enum class，`core/host/readingcella/ReadingcellaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  回音  同参幂等  空态拒入  预留非法收口。 *
+- `ReadingcellaStage` enum class，`core/host/readingcella/ReadingcellaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  echoing） Empty（未设墙厚） Failed。 *
+- `ReadingcellaStats` data class，`core/host/readingcella/ReadingcellaStats.kt:12`，文件 36 行 —— 阅读内室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingcellariumHost` class，`core/host/readingcellarium/ReadingcellariumHost.kt:18`，文件 253 行 —— 阅读酒窖藏书状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，架数钳制、 陈年安定感折算与霉湿判定收口在本类，接线侧只能发事件
+- `CellariumSpec` data class，`core/host/readingcellarium/ReadingcellariumModel.kt:14`，文件 73 行 —— 酒窖规格（不可变，外部只读）。 @property rackCount 藏书架数，钳到 [2, 60]（判据①）。 @property ce
+- `CellariumState` data class，`core/host/readingcellarium/ReadingcellariumModel.kt:26`，文件 73 行 —— 酒窖状态快照（不可变，外部只读）。 @property spec 当前酒窖规格；未设架数时架数恒 0、窖温 0（判据⑥ Empty 口径）。
+- `ReadingcellariumEvent` sealed interface，`core/host/readingcellarium/ReadingcellariumModel.kt:33`，文件 73 行 —— 事件封闭集合：酒窖藏书发动作，窖藏规则收口在 [ReadingcellariumHost]。 *
+- `ReadingcellariumMark` enum class，`core/host/readingcellarium/ReadingcellariumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  霉湿  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingcellariumStage` enum class，`core/host/readingcellarium/ReadingcellariumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  musty） Empty（未设架数） Failed。 *
+- `ReadingcellariumStats` data class，`core/host/readingcellarium/ReadingcellariumStats.kt:12`，文件 36 行 —— 阅读酒窖藏书统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ReadingchapelHost` class，`core/host/readingchapel/ReadingchapelHost.kt:23`，文件 258 行 —— 阅读小堂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，堂高  窗比钳制、 静穆折算与炫光判定收口在本类，接线侧只能发事件不
+- `ChapelSpec` data class，`core/host/readingchapel/ReadingchapelModel.kt:14`，文件 73 行 —— 小堂规格（不可变，外部只读）。 @property naveHeightDp 堂高（dp），钳到 [600, 2400]（判据①）。 @pr
+- `ChapelState` data class，`core/host/readingchapel/ReadingchapelModel.kt:26`，文件 73 行 —— 小堂状态快照（不可变，外部只读）。 @property spec 当前小堂规格；未设堂高时高恒 0、窗比恒 0（判据⑥ Empty 口径）。
+- `ReadingchapelEvent` sealed interface，`core/host/readingchapel/ReadingchapelModel.kt:33`，文件 73 行 —— 事件封闭集合：小堂发动作，堂高  窗比规则收口在 [ReadingchapelHost]。 *
+- `ReadingchapelMark` enum class，`core/host/readingchapel/ReadingchapelModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  炫光  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingchapelStage` enum class，`core/host/readingchapel/ReadingchapelModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  dazzled） Empty（未设堂高） Failed。 *
+- `ReadingchapelStats` data class，`core/host/readingchapel/ReadingchapelStats.kt:12`，文件 36 行 —— 阅读小堂统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingchapterhouseHost` class，`core/host/readingchapterhouse/ReadingchapterhouseHost.kt:17`，文件 239 行 —— 阅读议事厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座位数与议题时限 钳制、议事效率折算与超时判定收口在本类，接线侧只
+- `ChapterhouseSpec` data class，`core/host/readingchapterhouse/ReadingchapterhouseModel.kt:14`，文件 73 行 —— 议事厅规格（不可变，外部只读）。 @property seatCount 座位数，钳到 [3, 40]（判据①）。 @property se
+- `ChapterhouseState` data class，`core/host/readingchapterhouse/ReadingchapterhouseModel.kt:26`，文件 73 行 —— 议事厅状态快照（不可变，外部只读）。 @property spec 当前议事厅规格；未设座位数时座位取下限 3、时限取下限 10（判据⑥ E
+- `ReadingchapterhouseEvent` sealed interface，`core/host/readingchapterhouse/ReadingchapterhouseModel.kt:33`，文件 73 行 —— 事件封闭集合：议事厅发动作，效率规则收口在 [ReadingchapterhouseHost]。 *
+- `ReadingchapterhouseMark` enum class，`core/host/readingchapterhouse/ReadingchapterhouseModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  超时  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingchapterhouseStage` enum class，`core/host/readingchapterhouse/ReadingchapterhouseModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  overtime） Empty（未设座位） Failed。 *
+- `ReadingchapterhouseStats` data class，`core/host/readingchapterhouse/ReadingchapterhouseStats.kt:12`，文件 36 行 —— 议事厅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingchartophylaciumHost` class，`core/host/readingchartophylacium/ReadingchartophylaciumHost.kt:21`，文件 249 行 —— 文书库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，卷盒钳制、 查检效率折算与遗漏判定收口在本类，接线侧只能发事件不能就地
+- `ChartophylaciumSpec` data class，`core/host/readingchartophylacium/ReadingchartophylaciumModel.kt:15`，文件 74 行 —— 文书库规格（不可变，外部只读）。 @property capsae 卷盒数，钳到 [1, 240]（判据①）。 @property cata
+- `ChartophylaciumState` data class，`core/host/readingchartophylacium/ReadingchartophylaciumModel.kt:27`，文件 74 行 —— 文书库状态快照（不可变，外部只读）。 @property spec 当前规格；未设卷盒时卷盒恒取下限、深度恒取下限（判据⑥ Empty 口径
+- `ReadingchartophylaciumEvent` sealed interface，`core/host/readingchartophylacium/ReadingchartophylaciumModel.kt:34`，文件 74 行 —— 事件封闭集合：文书库发动作，卷盒  深度规则收口在 [ReadingchartophylaciumHost]。 *
+- `ReadingchartophylaciumMark` enum class，`core/host/readingchartophylacium/ReadingchartophylaciumModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  遗漏  同参幂等  空态拒入  异常输入进 Failed。 *
+- `ReadingchartophylaciumStage` enum class，`core/host/readingchartophylacium/ReadingchartophylaciumModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  missing） Empty（未设卷盒） Failed。 *
+- `ReadingchartophylaciumStats` data class，`core/host/readingchartophylacium/ReadingchartophylaciumStats.kt:12`，文件 36 行 —— 文书库统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingchartophylaxHost` class，`core/host/readingchartophylax/ReadingchartophylaxHost.kt:20`，文件 251 行 —— 阅读典籍掌守处状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，函匣钳制、 权限层级折算与滞办判定收口在本类，接线侧只能发事件
+- `ChartophylaxSpec` data class，`core/host/readingchartophylax/ReadingchartophylaxModel.kt:14`，文件 73 行 —— 掌守规格（不可变，外部只读）。 @property capsaCount 函匣数，钳到 [1, 60]（判据①）。 @property se
+- `ChartophylaxState` data class，`core/host/readingchartophylax/ReadingchartophylaxModel.kt:26`，文件 73 行 —— 掌守状态快照（不可变，外部只读）。 @property spec 当前掌守规格；未设函匣数时函匣恒 0、印级 0（判据⑥ Empty 口径）
+- `ReadingchartophylaxEvent` sealed interface，`core/host/readingchartophylax/ReadingchartophylaxModel.kt:33`，文件 73 行 —— 事件封闭集合：典籍掌守处发动作，掌守规则收口在 [ReadingchartophylaxHost]。 *
+- `ReadingchartophylaxMark` enum class，`core/host/readingchartophylax/ReadingchartophylaxModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  滞办  同参幂等  空态拒入  异常输入进 Failed。 *
+- `ReadingchartophylaxStage` enum class，`core/host/readingchartophylax/ReadingchartophylaxModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  pending） Empty（未设函匣） Failed（保留终态）。 *
+- `ReadingchartophylaxStats` data class，`core/host/readingchartophylax/ReadingchartophylaxStats.kt:12`，文件 36 行 —— 阅读典籍掌守处统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snap
+- `ReadingcistHost` class，`core/host/readingcist/ReadingcistHost.kt:20`，文件 246 行 —— 石箱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，箱格与层数 钳制、可达度折算与深埋判定收口在本类，接线侧只能发事件不能就
+- `CistSpec` data class，`core/host/readingcist/ReadingcistModel.kt:14`，文件 73 行 —— 石箱规格（不可变，外部只读）。 @property boxSlots 箱格数，钳到 [1, 120]（判据①）。 @property sea
+- `CistState` data class，`core/host/readingcist/ReadingcistModel.kt:26`，文件 73 行 —— 石箱状态快照（不可变，外部只读）。 @property spec 当前规格；未设箱格时箱格取下限、层数取下限（判据⑥ Empty）。 @pr
+- `ReadingcistEvent` sealed interface，`core/host/readingcist/ReadingcistModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，石箱规则收口在 [ReadingcistHost]。 *
+- `ReadingcistMark` enum class，`core/host/readingcist/ReadingcistModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  深埋  同参幂等  拒入  非法输入进 Failed。 *
+- `ReadingcistStage` enum class，`core/host/readingcist/ReadingcistModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  buried） Empty（未设箱格） Failed。 *
+- `ReadingcistStats` data class，`core/host/readingcist/ReadingcistStats.kt:12`，文件 36 行 —— 石箱统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ReadingclerestoryHost` class，`core/host/readingclerestory/ReadingclerestoryHost.kt:23`，文件 251 行 —— 阅读高侧窗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，窗带高  长钳制、 顶部采光折算与眩目判定收口在本类，接线侧只能发
+- `ClerestorySpec` data class，`core/host/readingclerestory/ReadingclerestoryModel.kt:14`，文件 73 行 —— 高侧窗规格（不可变，外部只读）。 @property bandHeightDp 窗带高（dp），钳到 [100, 800]，越界计 clam
+- `ClerestoryState` data class，`core/host/readingclerestory/ReadingclerestoryModel.kt:26`，文件 73 行 —— 高侧窗状态快照（不可变，外部只读）。 @property spec 当前窗带规格；未设窗带高时高恒 0、长恒 400（判据⑥ Empty 口
+- `ReadingclerestoryEvent` sealed interface，`core/host/readingclerestory/ReadingclerestoryModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，窗带高  长钳制与眩目判定规则收口在 [ReadingclerestoryHost]。 *
+- `ReadingclerestoryMark` enum class，`core/host/readingclerestory/ReadingclerestoryModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  眩目  重复幂等  空态或 Failed 拒入  非有限输入进 Failed。 *
+- `ReadingclerestoryStage` enum class，`core/host/readingclerestory/ReadingclerestoryModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  glaring） Empty（未设窗带高） Failed。 *
+- `ReadingclerestoryStats` data class，`core/host/readingclerestory/ReadingclerestoryStats.kt:12`，文件 36 行 —— 阅读高侧窗统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingcloisterHost` class，`core/host/readingcloister/ReadingcloisterHost.kt:24`，文件 244 行 —— 阅读回廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，静谧度折算与 嘈杂判定、钳制回落规则收口在本类，接线侧只能发事件不能
+- `CloisterSpec` data class，`core/host/readingcloister/ReadingcloisterModel.kt:15`，文件 75 行 —— 阅读回廊规格（不可变，外部只读）。 @property corridorWidthDp 廊宽（dp），钳到 [600,2400]，越界计 c
+- `CloisterState` data class，`core/host/readingcloister/ReadingcloisterModel.kt:27`，文件 75 行 —— 阅读回廊状态快照（不可变，外部只读）。 @property spec 当前廊宽与柱距；未设廊宽时为 Empty（判据⑥）。 @propert
+- `ReadingcloisterEvent` sealed interface，`core/host/readingcloister/ReadingcloisterModel.kt:34`，文件 75 行 —— 事件封闭集合：设廊宽  设柱距  复位；钳制、嘈杂与幂等规则收口在 [ReadingcloisterHost]。 *
+- `ReadingcloisterMark` enum class，`core/host/readingcloister/ReadingcloisterModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  廊宽或柱距钳制  嘈杂触发  连续相同幂等  拒入  非法输入。 *
+- `ReadingcloisterStage` enum class，`core/host/readingcloister/ReadingcloisterModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  noisy） Empty（未设廊宽） Failed。 *
+- `ReadingcloisterStats` data class，`core/host/readingcloister/ReadingcloisterStats.kt:13`，文件 39 行 —— 阅读回廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `Readingcloister2Host` class，`core/host/readingcloister2/Readingcloister2Host.kt:23`，文件 257 行 —— 阅读双廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊距  连桥数钳制、 连通度折算与绕远判定收口在本类，接线侧只能发事
+- `Cloister2Spec` data class，`core/host/readingcloister2/Readingcloister2Model.kt:14`，文件 73 行 —— 双廊规格（不可变，外部只读）。 @property corridorGapDp 双廊间距（dp），钳到 [400, 2000]（判据①）。 
+- `Cloister2State` data class，`core/host/readingcloister2/Readingcloister2Model.kt:26`，文件 73 行 —— 双廊状态快照（不可变，外部只读）。 @property spec 当前双廊规格；未设廊距时间距恒 0、连桥数恒 0（判据⑥ Empty 口径
+- `Readingcloister2Event` sealed interface，`core/host/readingcloister2/Readingcloister2Model.kt:33`，文件 73 行 —— 事件封闭集合：阅读双廊发动作，廊距  连桥数规则收口在 [Readingcloister2Host]。 *
+- `Readingcloister2Mark` enum class，`core/host/readingcloister2/Readingcloister2Model.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  绕远  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `Readingcloister2Stage` enum class，`core/host/readingcloister2/Readingcloister2Model.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  detour） Empty（未设廊距） Failed。 *
+- `Readingcloister2Stats` data class，`core/host/readingcloister2/Readingcloister2Stats.kt:12`，文件 36 行 —— 阅读双廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingcofferHost` class，`core/host/readingcoffer/ReadingcofferHost.kt:23`，文件 257 行 —— 阅读藻井状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，井格  井深钳制、 回响折算与嘈杂判定收口在本类，接线侧只能发事件不
+- `CofferSpec` data class，`core/host/readingcoffer/ReadingcofferModel.kt:14`，文件 73 行 —— 藻井规格（不可变，外部只读）。 @property cofferCells 井格数，钳到 [4, 64]（判据①）。 @property c
+- `CofferState` data class，`core/host/readingcoffer/ReadingcofferModel.kt:26`，文件 73 行 —— 藻井状态快照（不可变，外部只读）。 @property spec 当前藻井规格；未设井格时格数恒 0、井深恒 0（判据⑥ Empty 口径）
+- `ReadingcofferEvent` sealed interface，`core/host/readingcoffer/ReadingcofferModel.kt:33`，文件 73 行 —— 事件封闭集合：藻井发动作，井格  井深规则收口在 [ReadingcofferHost]。 *
+- `ReadingcofferMark` enum class，`core/host/readingcoffer/ReadingcofferModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  嘈杂  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingcofferStage` enum class，`core/host/readingcoffer/ReadingcofferModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  noisy） Empty（未设井格） Failed。 *
+- `ReadingcofferStats` data class，`core/host/readingcoffer/ReadingcofferStats.kt:12`，文件 36 行 —— 阅读藻井统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingcollegiumHost` class，`core/host/readingcollegium/ReadingcollegiumHost.kt:20`，文件 248 行 ⚠同名2处 —— 阅读学人共读厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座圈钳制、 讨论热度折算与喧闹判定收口在本类，接线侧只能发事件
+- `CollegiumSpec` data class，`core/host/readingcollegium/ReadingcollegiumModel.kt:14`，文件 73 行 ⚠同名2处 —— 共读厅规格（不可变，外部只读）。 @property seatRingCount 座圈数，钳到 [1, 12]（判据①）。 @propert
+- `CollegiumState` data class，`core/host/readingcollegium/ReadingcollegiumModel.kt:26`，文件 73 行 ⚠同名2处 —— 共读厅状态快照（不可变，外部只读）。 @property spec 当前共读厅规格；未设座圈时座圈恒 0、册数 0（判据⑥ Empty 口径
+- `ReadingcollegiumEvent` sealed interface，`core/host/readingcollegium/ReadingcollegiumModel.kt:33`，文件 73 行 ⚠同名2处 —— 事件封闭集合：阅读学人共读厅发动作，共读厅规则收口在 [ReadingcollegiumHost]。 *
+- `ReadingcollegiumMark` enum class，`core/host/readingcollegium/ReadingcollegiumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  喧闹  同参幂等  空态拒入  终态保留位。 *
+- `ReadingcollegiumStage` enum class，`core/host/readingcollegium/ReadingcollegiumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  noisy） Empty（未设座圈） Failed（保留终态）。 *
+- `ReadingcollegiumStats` data class，`core/host/readingcollegium/ReadingcollegiumStats.kt:12`，文件 36 行 ⚠同名2处 —— 阅读学人共读厅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snap
+- `ReadingcollegiumHost` class，`core/host/readingcollegium2/ReadingcollegiumHost.kt:15`，文件 161 行 ⚠同名2处 —— 共读院状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，入座  离座封顶落地、 肃静度钳制与满员判定收口在本类，接线侧只能发事
+- `CollegiumSpec` data class，`core/host/readingcollegium2/ReadingcollegiumModel.kt:14`，文件 76 行 ⚠同名2处 —— 共读院规格（不可变，外部只读）。 @property seatCount 座席数，钳到 [1, 60]（判据①）。 @property qu
+- `CollegiumState` data class，`core/host/readingcollegium2/ReadingcollegiumModel.kt:26`，文件 76 行 ⚠同名2处 —— 共读院状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property 
+- `ReadingcollegiumEvent` sealed interface，`core/host/readingcollegium2/ReadingcollegiumModel.kt:33`，文件 76 行 ⚠同名2处 —— 事件封闭集合：共读院发动作，入座  离座  肃静规则收口在 [ReadingcollegiumHost]。 *
+- `CollegiumMark` enum class，`core/host/readingcollegium2/ReadingcollegiumModel.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  满员达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `CollegiumStage` enum class，`core/host/readingcollegium2/ReadingcollegiumModel.kt:70`，文件 76 行 —— 宿主四态：Empty（空馆） Gathering（有人未满） Full（满员） Closed（已闭馆复位）。 *
+- `ReadingcollegiumStats` data class，`core/host/readingcollegium2/ReadingcollegiumStats.kt:13`，文件 69 行 ⚠同名2处 —— 共读院统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingcortileHost` class，`core/host/readingcortile/ReadingcortileHost.kt:23`，文件 258 行 —— 阅读内院状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，露天比  回廊深钳制、 适宜度折算与阴湿判定收口在本类，接线侧只能发
+- `CortileSpec` data class，`core/host/readingcortile/ReadingcortileModel.kt:14`，文件 73 行 —— 内院规格（不可变，外部只读）。 @property openSkyRatio 院心露天比，钳到 [0, 1]（判据①）。 @property
+- `CortileState` data class，`core/host/readingcortile/ReadingcortileModel.kt:26`，文件 73 行 —— 内院状态快照（不可变，外部只读）。 @property spec 当前内院规格；未设露天比时露天比恒 0、回廊深恒 200（判据⑥ Empt
+- `ReadingcortileEvent` sealed interface，`core/host/readingcortile/ReadingcortileModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读内院发动作，露天比  回廊深规则收口在 [ReadingcortileHost]。 *
+- `ReadingcortileMark` enum class，`core/host/readingcortile/ReadingcortileModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  阴湿  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingcortileStage` enum class，`core/host/readingcortile/ReadingcortileModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  damp） Empty（未设露天比） Failed。 *
+- `ReadingcortileStats` data class，`core/host/readingcortile/ReadingcortileStats.kt:12`，文件 36 行 —— 阅读内院统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingcryptHost` class，`core/host/readingcrypt/ReadingcryptHost.kt:23`，文件 257 行 —— 地窖书库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，窖深  密度钳制、 阴凉度折算与回潮判定收口在本类，接线侧只能发事件
+- `CryptSpec` data class，`core/host/readingcrypt/ReadingcryptModel.kt:14`，文件 73 行 —— 地窖书库规格（不可变，外部只读）。 @property cellarDepthM 窖深（米），钳到 [1, 12]（判据①）。 @prope
+- `CryptState` data class，`core/host/readingcrypt/ReadingcryptModel.kt:26`，文件 73 行 —— 地窖书库状态快照（不可变，外部只读）。 @property spec 当前书库规格；未设窖深时窖深恒下限 1、密度恒下限 0（判据⑥ Emp
+- `ReadingcryptEvent` sealed interface，`core/host/readingcrypt/ReadingcryptModel.kt:33`，文件 73 行 —— 事件封闭集合：地窖书库发动作，窖深  密度规则收口在 [ReadingcryptHost]。 *
+- `ReadingcryptMark` enum class，`core/host/readingcrypt/ReadingcryptModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  回潮  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingcryptStage` enum class，`core/host/readingcrypt/ReadingcryptModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  damp） Empty（未设窖深） Failed。 *
+- `ReadingcryptStats` data class，`core/host/readingcrypt/ReadingcryptStats.kt:12`，文件 36 行 —— 地窖书库统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingcryptaHost` class，`core/host/readingcrypta/ReadingcryptaHost.kt:27`，文件 258 行 —— 阅读地窖状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，拱跨与柱距钳制、 幽深折算与渗水判定收口在本类，接线侧只能发事件不能
+- `CryptaSpec` data class，`core/host/readingcrypta/ReadingcryptaModel.kt:14`，文件 73 行 —— 地窖规格（不可变，外部只读）。 @property vaultSpanMm 拱跨（毫米），钳到 [1200, 8000]（判据①）。 @pr
+- `CryptaState` data class，`core/host/readingcrypta/ReadingcryptaModel.kt:26`，文件 73 行 —— 地窖状态快照（不可变，外部只读）。 @property spec 当前地窖规格；未设拱跨时拱跨恒下限、柱距恒下限（判据⑥ Empty 口径）
+- `ReadingcryptaEvent` sealed interface，`core/host/readingcrypta/ReadingcryptaModel.kt:33`，文件 73 行 —— 事件封闭集合：地窖发动作，拱跨  柱距规则收口在 [ReadingcryptaHost]。 *
+- `ReadingcryptaMark` enum class，`core/host/readingcrypta/ReadingcryptaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  渗水  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingcryptaStage` enum class，`core/host/readingcrypta/ReadingcryptaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  seepage） Empty（未设拱跨） Failed。 *
+- `ReadingcryptaStats` data class，`core/host/readingcrypta/ReadingcryptaStats.kt:13`，文件 39 行 —— 阅读地窖统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingcryptoporticusHost` class，`core/host/readingcryptoporticus/ReadingcryptoporticusHost.kt:23`，文件 258 行 —— 地下廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊长  天窗钳制、 阴凉静读折算与潮湿判定收口在本类，接线侧只能发事件
+- `CryptoporticusSpec` data class，`core/host/readingcryptoporticus/ReadingcryptoporticusModel.kt:14`，文件 73 行 ⚠同名2处 —— 地下廊规格（不可变，外部只读）。 @property corridorLengthM 廊长（米），钳到 [10, 200]（判据①）。 @p
+- `CryptoporticusState` data class，`core/host/readingcryptoporticus/ReadingcryptoporticusModel.kt:26`，文件 73 行 ⚠同名2处 —— 地下廊状态快照（不可变，外部只读）。 @property spec 当前规格；未设廊长时廊长恒下限 10、天窗数恒下限 0（判据⑥ Empt
+- `ReadingcryptoporticusEvent` sealed interface，`core/host/readingcryptoporticus/ReadingcryptoporticusModel.kt:33`，文件 73 行 —— 事件封闭集合：地下廊发动作，廊长  天窗规则收口在 [ReadingcryptoporticusHost]。 *
+- `ReadingcryptoporticusMark` enum class，`core/host/readingcryptoporticus/ReadingcryptoporticusModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  潮湿  同参幂等  空态拒入  预留非有限输入进 Failed。 *
+- `ReadingcryptoporticusStage` enum class，`core/host/readingcryptoporticus/ReadingcryptoporticusModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  damp） Empty（未设廊长） Failed。 *
+- `ReadingcryptoporticusStats` data class，`core/host/readingcryptoporticus/ReadingcryptoporticusStats.kt:12`，文件 36 行 —— 地下廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `Readingcryptoporticus2Host` class，`core/host/readingcryptoporticus2/Readingcryptoporticus2Host.kt:20`，文件 216 行 —— 阅览室地下廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，亮度钳制、 辉光折算与巡廊完成判定收口在本类，接线侧只能发事件不
+- `CryptoporticusSpec` data class，`core/host/readingcryptoporticus2/Readingcryptoporticus2Model.kt:25`，文件 90 行 ⚠同名2处 —— 地下廊规格（不可变，外部只读）。 @property bayCount 廊间总数，取值 [2, 40]：间数为巡廊完成的上限（判据①）。 @
+- `CryptoporticusState` data class，`core/host/readingcryptoporticus2/Readingcryptoporticus2Model.kt:37`，文件 90 行 ⚠同名2处 —— 地下廊状态快照（不可变，外部只读）。 @property spec 当前规格（钳后取值）；未发事件时为构造基线。 @property bay
+- `CryptoporticusEvent` sealed interface，`core/host/readingcryptoporticus2/Readingcryptoporticus2Model.kt:44`，文件 90 行 —— 事件封闭集合：巡廊侧发动作，地下廊规则收口在 [Readingcryptoporticus2Host]。 *
+- `CryptoporticusMark` enum class，`core/host/readingcryptoporticus2/Readingcryptoporticus2Model.kt:60`，文件 90 行 —— 本包内收口标记：常规接受  越界钳制  点亮  巡廊完成  同参幂等  空态拒入  非法输入。 *
+- `CryptoporticusStage` enum class，`core/host/readingcryptoporticus2/Readingcryptoporticus2Model.kt:84`，文件 90 行 —— 宿主四态：Dark（暗） Lit（点亮） Walked（巡廊完成） Sealed（已复位）。 *
+- `Readingcryptoporticus2Stats` data class，`core/host/readingcryptoporticus2/Readingcryptoporticus2Stats.kt:14`，文件 69 行 —— 地下廊统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离， Host 迁移不读统计；适用条件：后续壳层接线观测打点只消
+- `ReadingcubiculumHost` class，`core/host/readingcubiculum/ReadingcubiculumHost.kt:23`，文件 258 行 —— 阅读卧房状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，榻位  窗洞钳制、 静读私密折算与闷气判定收口在本类，接线侧只能发事
+- `CubiculumSpec` data class，`core/host/readingcubiculum/ReadingcubiculumModel.kt:14`，文件 73 行 ⚠同名2处 —— 阅读卧房规格（不可变，外部只读）。 @property couchCount 榻位数，钳到 [1, 4]（判据①）。 @property w
+- `CubiculumState` data class，`core/host/readingcubiculum/ReadingcubiculumModel.kt:26`，文件 73 行 ⚠同名2处 —— 阅读卧房状态快照（不可变，外部只读）。 @property spec 当前规格；未设榻位时榻位数恒下限 1、窗洞数恒下限 0（判据⑥ Emp
+- `ReadingcubiculumEvent` sealed interface，`core/host/readingcubiculum/ReadingcubiculumModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读卧房发动作，榻位  窗洞规则收口在 [ReadingcubiculumHost]。 *
+- `ReadingcubiculumMark` enum class，`core/host/readingcubiculum/ReadingcubiculumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  闷气  同参幂等  空态拒入  预留非有限输入进 Failed。 *
+- `ReadingcubiculumStage` enum class，`core/host/readingcubiculum/ReadingcubiculumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  stuffy） Empty（未设榻位） Failed。 *
+- `ReadingcubiculumStats` data class，`core/host/readingcubiculum/ReadingcubiculumStats.kt:12`，文件 36 行 —— 阅读卧房统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `CubiculumSpec` data class，`core/host/readingcubiculum2/CubiculumModel.kt:14`，文件 80 行 ⚠同名2处 —— 卧读间规格（不可变，外部只读）。 @property cotCount 榻位数，构造时校验 ∈ [1, 20]（判据①）。 @propert
+- `CubiculumState` data class，`core/host/readingcubiculum2/CubiculumModel.kt:32`，文件 80 行 ⚠同名2处 —— 卧读间状态快照（不可变，外部只读）。 @property spec 当前规格。 @property sleepers 在卧人数，∈ [0, 
+- `CubiculumEvent` sealed class，`core/host/readingcubiculum2/CubiculumModel.kt:40`，文件 80 行 —— 事件封闭集合：卧读间发动作，入住  离开  调光  复位规则收口在 [Readingcubiculum2Host]。 *
+- `CubiculumMark` enum class，`core/host/readingcubiculum2/CubiculumModel.kt:56`，文件 80 行 —— 本包内收口标记：常规接受  越界钳制  满员达成  同参幂等  非有限输入进 INVALID。 *
+- `CubiculumStage` enum class，`core/host/readingcubiculum2/CubiculumModel.kt:74`，文件 80 行 —— 宿主四态：Vacant（空房） Resting（有人卧读） Full（满员） Closed（已复位）。 *
+- `Readingcubiculum2Host` class，`core/host/readingcubiculum2/Readingcubiculum2Host.kt:16`，文件 179 行 —— 阅览室卧读间状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，入住  离开封顶落地、 暗度折算与满员判定收口在本类，接线侧只能
+- `Readingcubiculum2Stats` data class，`core/host/readingcubiculum2/Readingcubiculum2Stats.kt:12`，文件 64 行 —— 卧读间统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingcurioHost` class，`core/host/readingcurio/ReadingcurioHost.kt:17`，文件 247 行 —— 阅读珍玩柜状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格架数  射灯数钳制、 赏玩聚焦折算与过曝判定收口在本类，接线侧只
+- `CurioSpec` data class，`core/host/readingcurio/ReadingcurioModel.kt:14`，文件 73 行 —— 阅读珍玩柜规格（不可变，外部只读）。 @property shelfCount 格架数，钳到 [1, 20]（判据①）。 @property
+- `CurioState` data class，`core/host/readingcurio/ReadingcurioModel.kt:26`，文件 73 行 —— 阅读珍玩柜状态快照（不可变，外部只读）。 @property spec 当前规格；未设格架时格架数恒 1、射灯数恒 0（判据⑥ Empty 
+- `ReadingcurioEvent` sealed interface，`core/host/readingcurio/ReadingcurioModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读珍玩柜发动作，格架数  射灯数规则收口在 [ReadingcurioHost]。 *
+- `ReadingcurioMark` enum class，`core/host/readingcurio/ReadingcurioModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  过曝  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingcurioStage` enum class，`core/host/readingcurio/ReadingcurioModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  overexposed） Empty（未设格架） Failed。 *
+- `ReadingcurioStats` data class，`core/host/readingcurio/ReadingcurioStats.kt:12`，文件 36 行 —— 阅读珍玩柜统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingdawnHost` class，`core/host/readingdawn/ReadingdawnHost.kt:22`，文件 212 行 —— 晨读状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，色温渐变与 钳制回绕规则收口在本类，接线侧只能发事件不能就地改状态；适用
+- `DawnSpec` data class，`core/host/readingdawn/ReadingdawnModel.kt:14`，文件 76 行 —— 晨读规格（不可变，外部只读）。 @property dawnMinute 日出时刻（当日分钟），钳到 [240, 660]（4:00–11:
+- `DawnState` data class，`core/host/readingdawn/ReadingdawnModel.kt:26`，文件 76 行 —— 晨读状态快照（不可变，外部只读）。 @property spec 当前日出时刻与当前分钟；未设日出时为 Empty（判据⑥）。 @prope
+- `ReadingdawnEvent` sealed interface，`core/host/readingdawn/ReadingdawnModel.kt:33`，文件 76 行 —— 事件封闭集合：设日出  推进当前分钟  复位；钳制、回绕与渐变规则收口在 [ReadingdawnHost]。 *
+- `ReadingdawnMark` enum class，`core/host/readingdawn/ReadingdawnModel.kt:46`，文件 76 行 —— 本包内收口标记：常规接受  日出钳制  分钟回绕  日出前  渐变结束  拒入  非法输入。 *
+- `ReadingdawnStage` enum class，`core/host/readingdawn/ReadingdawnModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  wrapped  preDawn） Empty（未设日出） Failed。 
+- `ReadingdawnStats` data class，`core/host/readingdawn/ReadingdawnStats.kt:13`，文件 41 行 —— 晨读统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ReadingdiariumHost` class，`core/host/readingdiarium/ReadingdiariumHost.kt:17`，文件 242 行 —— 日志房状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，册数钳制、 检索脉络折算与断档判定收口在本类，接线侧只能发事件不能就地
+- `DiariumSpec` data class，`core/host/readingdiarium/ReadingdiariumModel.kt:14`，文件 73 行 —— 日志房规格（不可变，外部只读）。 @property journalCount 日志册数，钳到 [1, 200]（判据①）。 @proper
+- `DiariumState` data class，`core/host/readingdiarium/ReadingdiariumModel.kt:26`，文件 73 行 —— 日志房状态快照（不可变，外部只读）。 @property spec 当前日志房规格；未设册数时两值恒 0（判据⑥ Empty 口径）。 @p
+- `ReadingdiariumEvent` sealed interface，`core/host/readingdiarium/ReadingdiariumModel.kt:33`，文件 73 行 —— 事件封闭集合：日志房发动作，脉络规则收口在 [ReadingdiariumHost]。 *
+- `ReadingdiariumMark` enum class，`core/host/readingdiarium/ReadingdiariumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  断档  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingdiariumStage` enum class，`core/host/readingdiarium/ReadingdiariumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  gapped） Empty（未设册数） Failed。 *
+- `ReadingdiariumStats` data class，`core/host/readingdiarium/ReadingdiariumStats.kt:12`，文件 36 行 —— 日志房统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingdormitoriumHost` class，`core/host/readingdormitorium/ReadingdormitoriumHost.kt:23`，文件 257 行 —— 寝阁状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，铺位  熄灯钳制、 安睡折算与辗转判定收口在本类，接线侧只能发事件不能就
+- `DormitoriumSpec` data class，`core/host/readingdormitorium/ReadingdormitoriumModel.kt:14`，文件 73 行 —— 寝阁规格（不可变，外部只读）。 @property cotCount 铺位数，钳到 [1, 40]（判据①）。 @property dark
+- `DormitoriumState` data class，`core/host/readingdormitorium/ReadingdormitoriumModel.kt:26`，文件 73 行 —— 寝阁状态快照（不可变，外部只读）。 @property spec 当前寝阁规格；未设铺位时铺位恒 1、熄灯恒 0（判据⑥ Empty 口径）
+- `ReadingdormitoriumEvent` sealed interface，`core/host/readingdormitorium/ReadingdormitoriumModel.kt:33`，文件 73 行 —— 事件封闭集合：寝阁发动作，安睡规则收口在 [ReadingdormitoriumHost]。 *
+- `ReadingdormitoriumMark` enum class，`core/host/readingdormitorium/ReadingdormitoriumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  辗转  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingdormitoriumStage` enum class，`core/host/readingdormitorium/ReadingdormitoriumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  restless） Empty（未设铺位） Failed。 *
+- `ReadingdormitoriumStats` data class，`core/host/readingdormitorium/ReadingdormitoriumStats.kt:12`，文件 36 行 —— 寝阁统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ReadingduskHost` class，`core/host/readingdusk/ReadingduskHost.kt:22`，文件 219 行 —— 黄昏状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，日落钳制  分钟回绕与 色温曲线收口在本类，接线侧只能发事件不能就地改状
+- `DuskSpec` data class，`core/host/readingdusk/ReadingduskModel.kt:14`，文件 76 行 —— 黄昏规格（不可变，外部只读）。 @property duskMinute 日落时刻（一天内分钟数），钳到 [960, 1380]（16:00
+- `DuskState` data class，`core/host/readingdusk/ReadingduskModel.kt:26`，文件 76 行 —— 黄昏状态快照（不可变，外部只读）。 @property spec 当前黄昏规格。 @property warmth 活动色温：日落前 60 
+- `ReadingduskEvent` sealed interface，`core/host/readingdusk/ReadingduskModel.kt:33`，文件 76 行 —— 事件封闭集合：阅读侧发动作，日落钳制、分钟回绕与色温判定规则收口在 [ReadingduskHost]。 *
+- `ReadingduskMark` enum class，`core/host/readingdusk/ReadingduskModel.kt:46`，文件 76 行 —— 本包内收口标记：常规接受  日落钳制  分钟回绕  已结束  日落前空闲  空态拒入  重复幂等。 *
+- `ReadingduskStage` enum class，`core/host/readingdusk/ReadingduskModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  wrapped  ended） Empty（未设日落） Failed。 *
+- `ReadingduskStats` data class，`core/host/readingdusk/ReadingduskStats.kt:11`，文件 39 行 —— 黄昏统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ReadingephebeumHost` class，`core/host/readingephebeum/ReadingephebeumHost.kt:17`，文件 245 行 —— 练技厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，练习位钳制、 研习强度折算与过载判定收口在本类，接线侧只能发事件不能就
+- `EphebeumSpec` data class，`core/host/readingephebeum/ReadingephebeumModel.kt:14`，文件 73 行 —— 练技厅规格（不可变，外部只读）。 @property stations 练习位，钳到 [1, 48]（判据①）。 @property dri
+- `EphebeumState` data class，`core/host/readingephebeum/ReadingephebeumModel.kt:26`，文件 73 行 —— 练技厅状态快照（不可变，外部只读）。 @property spec 当前练技厅规格；未设练习位时恒 0  0（判据⑥ Empty 口径）。 
+- `ReadingephebeumEvent` sealed interface，`core/host/readingephebeum/ReadingephebeumModel.kt:33`，文件 73 行 —— 事件封闭集合：练技厅动作，研习强度与过载规则收口在 [ReadingephebeumHost]。 *
+- `ReadingephebeumMark` enum class，`core/host/readingephebeum/ReadingephebeumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  过载  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingephebeumStage` enum class，`core/host/readingephebeum/ReadingephebeumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  overloaded） Empty（未设练习位） Failed。 *
+- `ReadingephebeumStats` data class，`core/host/readingephebeum/ReadingephebeumStats.kt:12`，文件 36 行 —— 练技厅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingexedraHost` class，`core/host/readingexedra/ReadingexedraHost.kt:23`，文件 252 行 —— 阅读半圆座谈室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座位数  进深钳制、 私密度折算与串音判定收口在本类，接线侧只
+- `ExedraSpec` data class，`core/host/readingexedra/ReadingexedraModel.kt:14`，文件 73 行 —— 座谈室规格（不可变，外部只读）。 @property seatCount 座位数，钳到 [2, 24]，越界计 clamped（判据①）。 
+- `ExedraState` data class，`core/host/readingexedra/ReadingexedraModel.kt:26`，文件 73 行 —— 座谈室状态快照（不可变，外部只读）。 @property spec 当前座谈室规格；未设座位时座位恒下限、进深恒下限（判据⑥ Empty 口
+- `ReadingexedraEvent` sealed interface，`core/host/readingexedra/ReadingexedraModel.kt:33`，文件 73 行 —— 事件封闭集合：座谈室发动作，座位数  进深钳制与串音判定规则收口在 [ReadingexedraHost]。 *
+- `ReadingexedraMark` enum class，`core/host/readingexedra/ReadingexedraModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  座谈串音  同参幂等  空态或 Failed 拒入  非有限输入。 *
+- `ReadingexedraStage` enum class，`core/host/readingexedra/ReadingexedraModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  crosstalk） Empty（未设座位） Failed。 *
+- `ReadingexedraStats` data class，`core/host/readingexedra/ReadingexedraStats.kt:12`，文件 36 行 —— 阅读半圆座谈室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snap
+- `ReadingfaucesHost` class，`core/host/readingfauces/ReadingfaucesHost.kt:26`，文件 266 行 —— 门厅过道状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，进深  侧龛数钳制、 过渡指数折算与拥堵判定收口在本类，接线侧只能发
+- `FaucesSpec` data class，`core/host/readingfauces/ReadingfaucesModel.kt:14`，文件 73 行 —— 门厅过道规格（不可变，外部只读）。 @property passageDepthMm 门廊进深（毫米），钳到 [600, 6000]（判据①
+- `FaucesState` data class，`core/host/readingfauces/ReadingfaucesModel.kt:26`，文件 73 行 —— 门厅过道状态快照（不可变，外部只读）。 @property spec 当前过道规格；未设进深时进深恒 600、侧龛恒 0（判据⑥ Empty
+- `ReadingfaucesEvent` sealed interface，`core/host/readingfauces/ReadingfaucesModel.kt:33`，文件 73 行 —— 事件封闭集合：过道发动作，进深  侧龛规则收口在 [ReadingfaucesHost]。 *
+- `ReadingfaucesMark` enum class，`core/host/readingfauces/ReadingfaucesModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  拥堵  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingfaucesStage` enum class，`core/host/readingfauces/ReadingfaucesModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  congested） Empty（未设进深） Failed。 *
+- `ReadingfaucesStats` data class，`core/host/readingfauces/ReadingfaucesStats.kt:12`，文件 36 行 —— 门厅过道统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingfoldHost` class，`core/host/readingfold/ReadingfoldHost.kt:23`，文件 210 行 —— 折页阅读状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① folds 钳到 [1, 4]，越界计 clamped。 
+- `FoldSpec` data class，`core/host/readingfold/ReadingfoldModel.kt:14`，文件 75 行 ⚠同名2处 —— 折页规格（不可变，外部只读）。 @property folds 折位数，钳到 [1, 4]（判据①）。 @property linesPer
+- `FoldState` data class，`core/host/readingfold/ReadingfoldModel.kt:26`，文件 75 行 ⚠同名2处 —— 折页状态快照（不可变，外部只读）。 @property spec 归一化之后的折页规格。 @property leftLines 左栏行数。
+- `ReadingfoldEvent` sealed interface，`core/host/readingfold/ReadingfoldModel.kt:33`，文件 75 行 —— 事件封闭集合：设折位数、设总行数、翻折交换左右、复位；迁移收口在 [ReadingfoldHost]。 *
+- `ReadingfoldMark` enum class，`core/host/readingfold/ReadingfoldModel.kt:48`，文件 75 行 —— 处置标记：常规接受  折位钳制  拒入  左右交换  行数重映射  非法输入。 *
+- `ReadingfoldStage` enum class，`core/host/readingfold/ReadingfoldModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded(有 clampedremapped)  Empty(未设总行数)  Failed。 *
+- `ReadingfoldStats` data class，`core/host/readingfold/ReadingfoldStats.kt:12`，文件 38 行 —— 折页阅读统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `ReadingFontWizardHost` class，`core/host/readingfontwizard/ReadingFontWizardHost.kt:20`，文件 202 行 —— 阅读字体向导状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 步骤顺序推进：未选字体就 PickSize  PickWe
+- `WizardStep` enum class，`core/host/readingfontwizard/ReadingFontWizardModel.kt:9`，文件 74 行 —— 向导步骤：必须按枚举顺序单向推进，Back 逐级回退。 *
+- `WizardState` data class，`core/host/readingfontwizard/ReadingFontWizardModel.kt:25`，文件 74 行 —— 向导快照（不可变，外部只读）。 @property step 当前步骤。 @property family 字体家族；null 表示尚未选择
+- `ReadingFontWizardEvent` sealed interface，`core/host/readingfontwizard/ReadingFontWizardModel.kt:34`，文件 74 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [ReadingFontWizardHost]。 *
+- `ReadingFontWizardMark` enum class，`core/host/readingfontwizard/ReadingFontWizardModel.kt:59`，文件 74 行 —— 本包内收口标记。[PLAIN] 常规；[REJECTED] 跳步  非法确认  首步回退被拒；[INVALID] 字重非法回落； [KEPT
+- `ReadingFontWizardStage` enum class，`core/host/readingfontwizard/ReadingFontWizardModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 invalid  kept） Empty（未开始） Failed（预留）。 *
+- `ReadingFontWizardStats` data class，`core/host/readingfontwizard/ReadingFontWizardStats.kt:10`，文件 30 行 —— 字体向导统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 跳步  非法确认  首步回退； 非
+- `ReadinggableHost` class，`core/host/readinggable/ReadinggableHost.kt:22`，文件 243 行 —— 阅读山墙状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，山墙高与坐高钳制、 余量折算与碰头判定收口在本类，接线侧只能发事件不
+- `GableSpec` data class，`core/host/readinggable/ReadinggableModel.kt:14`，文件 73 行 —— 山墙规格（不可变，外部只读）。 @property gableHeightDp 山墙高（dp），钳到 [200, 600]（判据①）。 @p
+- `GableState` data class，`core/host/readinggable/ReadinggableModel.kt:26`，文件 73 行 —— 山墙状态快照（不可变，外部只读）。 @property spec 当前山墙规格；未设山墙时山墙高 0、坐高 0（判据⑥ Empty 口径）。
+- `ReadinggableEvent` sealed interface，`core/host/readinggable/ReadinggableModel.kt:33`，文件 73 行 —— 事件封闭集合：读书位侧发动作，余量规则收口在 [ReadinggableHost]。 *
+- `ReadinggableMark` enum class，`core/host/readinggable/ReadinggableModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  碰头  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadinggableStage` enum class，`core/host/readinggable/ReadinggableModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  bump） Empty（未设山墙） Failed。 *
+- `ReadinggableStats` data class，`core/host/readinggable/ReadinggableStats.kt:12`，文件 36 行 —— 阅读山墙统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadinggalleryHost` class，`core/host/readinggallery/ReadinggalleryHost.kt:24`，文件 265 行 —— 阅读画廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，间距  视距钳制、 舒适度折算与局促判定收口在本类，接线侧只能发事件
+- `GallerySpec` data class，`core/host/readinggallery/ReadinggalleryModel.kt:14`，文件 73 行 —— 画廊规格（不可变，外部只读）。 @property paintingGapDp 挂画间距（dp），钳到 [100, 800]（判据①）。 @
+- `GalleryState` data class，`core/host/readinggallery/ReadinggalleryModel.kt:26`，文件 73 行 —— 画廊状态快照（不可变，外部只读）。 @property spec 当前画廊规格；未设间距时间距恒 0、视距恒 0（判据⑥ Empty 口径）
+- `ReadinggalleryEvent` sealed interface，`core/host/readinggallery/ReadinggalleryModel.kt:33`，文件 73 行 —— 事件封闭集合：画廊侧发动作，间距  视距规则收口在 [ReadinggalleryHost]。 *
+- `ReadinggalleryMark` enum class，`core/host/readinggallery/ReadinggalleryModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  局促  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadinggalleryStage` enum class，`core/host/readinggallery/ReadinggalleryModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  cramped） Empty（未设间距） Failed。 *
+- `ReadinggalleryStats` data class，`core/host/readinggallery/ReadinggalleryStats.kt:12`，文件 36 行 —— 阅读画廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadinggarderobeHost` class，`core/host/readinggarderobe/ReadinggarderobeHost.kt:17`，文件 246 行 —— 阅读更衣前室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，挂位钳制、 入室从容折算与潮闷判定收口在本类，接线侧只能发事件不
+- `GarderobeSpec` data class，`core/host/readinggarderobe/ReadinggarderobeModel.kt:14`，文件 73 行 —— 更衣前室规格（不可变，外部只读）。 @property pegCount 挂位数，钳到 [4, 40]（判据①）。 @property de
+- `GarderobeState` data class，`core/host/readinggarderobe/ReadinggarderobeModel.kt:26`，文件 73 行 —— 更衣前室状态快照（不可变，外部只读）。 @property spec 当前前室规格；未设挂位时挂位恒 0、除湿率 0（判据⑥ Empty 口
+- `ReadinggarderobeEvent` sealed interface，`core/host/readinggarderobe/ReadinggarderobeModel.kt:33`，文件 73 行 —— 事件封闭集合：更衣前室发动作，前室规则收口在 [ReadinggarderobeHost]。 *
+- `ReadinggarderobeMark` enum class，`core/host/readinggarderobe/ReadinggarderobeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  潮闷  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadinggarderobeStage` enum class，`core/host/readinggarderobe/ReadinggarderobeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  muggy） Empty（未设挂位） Failed。 *
+- `ReadinggarderobeStats` data class，`core/host/readinggarderobe/ReadinggarderobeStats.kt:12`，文件 36 行 —— 阅读更衣前室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ReadinggarthHost` class，`core/host/readinggarth/ReadinggarthHost.kt:22`，文件 251 行 —— 阅读庭院状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，围合比  盖度钳制、 围静度折算与暴露判定收口在本类，接线侧只能发事
+- `GarthSpec` data class，`core/host/readinggarth/ReadinggarthModel.kt:14`，文件 73 行 —— 庭院规格（不可变，外部只读）。 @property enclosureRatio 围合比，钳到 [0, 1]，0 为敞开、1 为全围合（判据
+- `GarthState` data class，`core/host/readinggarth/ReadinggarthModel.kt:26`，文件 73 行 —— 庭院状态快照（不可变，外部只读）。 @property spec 当前庭院规格；未设围合比时围合比恒 0、盖度 0（判据⑥ Empty 口径
+- `ReadinggarthEvent` sealed interface，`core/host/readinggarth/ReadinggarthModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读庭院发动作，围合比  盖度规则收口在 [ReadinggarthHost]。 *
+- `ReadinggarthMark` enum class，`core/host/readinggarth/ReadinggarthModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  暴露  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadinggarthStage` enum class，`core/host/readinggarth/ReadinggarthModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  exposed） Empty（未设围合比） Failed。 *
+- `ReadinggarthStats` data class，`core/host/readinggarth/ReadinggarthStats.kt:12`，文件 36 行 —— 阅读庭院统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadinggazeboHost` class，`core/host/readinggazebo/ReadinggazeboHost.kt:22`，文件 240 行 —— 阅读凉亭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，亭宽  柱距钳制、 通透度折算与穿风判定收口在本类，接线侧只能发事件
+- `GazeboSpec` data class，`core/host/readinggazebo/ReadinggazeboModel.kt:14`，文件 73 行 —— 凉亭规格（不可变，外部只读）。 @property pavilionDp 亭宽（dp），钳到 [300, 1200]（判据①）。 @prop
+- `GazeboState` data class，`core/host/readinggazebo/ReadinggazeboModel.kt:26`，文件 73 行 —— 凉亭状态快照（不可变，外部只读）。 @property spec 当前凉亭规格；未设亭宽时亭宽恒 0、柱距 0（判据⑥ Empty 口径）。
+- `ReadinggazeboEvent` sealed interface，`core/host/readinggazebo/ReadinggazeboModel.kt:33`，文件 73 行 —— 事件封闭集合：凉亭发动作，亭宽  柱距钳制、通透与穿风判定收口在 [ReadinggazeboHost]。 *
+- `ReadinggazeboMark` enum class，`core/host/readinggazebo/ReadinggazeboModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  穿风  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadinggazeboStage` enum class，`core/host/readinggazebo/ReadinggazeboModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  drafty） Empty（未设亭宽） Failed。 *
+- `ReadinggazeboStats` data class，`core/host/readinggazebo/ReadinggazeboStats.kt:12`，文件 36 行 —— 阅读凉亭统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingglebeHost` class，`core/host/readingglebe/ReadingglebeHost.kt:23`，文件 245 行 —— 阅读园地状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，地块数  日照时数钳制、 氛围折算与贫瘠判定收口在本类，接线侧只能发
+- `GlebeSpec` data class，`core/host/readingglebe/ReadingglebeModel.kt:15`，文件 74 行 —— 园地规格（不可变，外部只读）。 @property plotCount 地块数，钳到 [1, 16]（判据①）。 @property sun
+- `GlebeState` data class，`core/host/readingglebe/ReadingglebeModel.kt:27`，文件 74 行 —— 园地状态快照（不可变，外部只读）。 @property spec 当前园地规格；未设地块数时块数取下限、日照取下限（判据⑥ Empty）。 
+- `ReadingglebeEvent` sealed interface，`core/host/readingglebe/ReadingglebeModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，园地规则收口在 [ReadingglebeHost]。 *
+- `GlebeMark` enum class，`core/host/readingglebe/ReadingglebeModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  贫瘠  同参幂等  拒入  非有限输入进 Failed。 *
+- `GlebeStage` enum class，`core/host/readingglebe/ReadingglebeModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  barren） Empty（未设地块数） Failed。 *
+- `ReadingglebeStats` data class，`core/host/readingglebe/ReadingglebeStats.kt:12`，文件 36 行 —— 阅读园地统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingGoalResult` data class，`core/host/readinggoal/ReadingGoalHost.kt:30`，文件 145 行 —— 状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。 @param state 迁移后的目标快照 @param mark 判定标
+- `ReadingGoalHost` class，`core/host/readinggoal/ReadingGoalHost.kt:46`，文件 145 行 —— 阅读目标状态机（纯 JVM，无渲染、无系统时钟）。 迁移口径： - 目标字段双向钳制：minutesPerDay ∈ [1, 600]，bo
+- `GoalTarget` data class，`core/host/readinggoal/ReadingGoalModel.kt:9`，文件 76 行 —— 阅读目标配置：每日分钟数 + 每月读完本数。 @param minutesPerDay 每日目标阅读分钟数；入参越界由 Host 钳到 [1
+- `GoalState` data class，`core/host/readinggoal/ReadingGoalModel.kt:23`，文件 76 行 —— 阅读目标只读快照：当前目标、当日已读、本月已读完、连续达标天数、当日是否已达成。 @param target 当前目标；null 表示尚未设
+- `ReadingGoalEvent` sealed interface，`core/host/readinggoal/ReadingGoalModel.kt:37`，文件 76 行 —— 阅读目标状态机输入事件封闭集合。 视觉层只把阅读行为与配置修改翻译成这些事件；迁移规则全部收口在 [ReadingGoalHost]，外部不
+- `ReadingGoalMark` enum class，`core/host/readinggoal/ReadingGoalModel.kt:60`，文件 76 行 —— 事件回执标记：OK 正常通过；INVALID 非法输入；REJECTED 被规则拦截；CLAMPED 字段被钳制。 *
+- `ReadingGoalStage` enum class，`core/host/readinggoal/ReadingGoalModel.kt:69`，文件 76 行 —— 宿主显式四态：Ready  Degraded  Empty  Failed。 *
+- `ReadingGoalStats` data class，`core/host/readinggoal/ReadingGoalStats.kt:16`，文件 85 行 —— 阅读目标状态机只读累计统计：事件总数、被拒数、非法数、钳制数、日达成数、月达成数。 为什么独立于判定：统计只做累计上报，不参与状态迁移；两个
+- `ReadingGoalStatsRecorder` class，`core/host/readinggoal/ReadingGoalStats.kt:43`，文件 85 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `ReadingherbariumHost` class，`core/host/readingherbarium/ReadingherbariumHost.kt:23`，文件 249 行 —— 标本室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，册数  干湿度钳制、 保存年限折算与虫蛀判定收口在本类，接线侧只能发事
+- `HerbariumSpec` data class，`core/host/readingherbarium/ReadingherbariumModel.kt:14`，文件 73 行 —— 标本室规格（不可变，外部只读）。 @property specimenBookCount 标本册数，钳到 [1, 200]（判据①）。 @p
+- `HerbariumState` data class，`core/host/readingherbarium/ReadingherbariumModel.kt:26`，文件 73 行 —— 标本室状态快照（不可变，外部只读）。 @property spec 当前标本室规格；未设册数时册数恒 1、干湿度比恒 0（判据⑥ Empty
+- `ReadingherbariumEvent` sealed interface，`core/host/readingherbarium/ReadingherbariumModel.kt:33`，文件 73 行 —— 事件封闭集合：标本室发动作，册数  干湿度规则收口在 [ReadingherbariumHost]。 *
+- `ReadingherbariumMark` enum class，`core/host/readingherbarium/ReadingherbariumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  虫蛀  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingherbariumStage` enum class，`core/host/readingherbarium/ReadingherbariumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  infested） Empty（未设册数） Failed。 *
+- `ReadingherbariumStats` data class，`core/host/readingherbarium/ReadingherbariumStats.kt:12`，文件 36 行 —— 标本室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadinghorreumHost` class，`core/host/readinghorreum/ReadinghorreumHost.kt:17`，文件 228 行 —— 阅读谷仓状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，囤间  气窗钳制、 干爽折算与霉变判定收口在本类，接线侧只能发事件不
+- `HorreumSpec` data class，`core/host/readinghorreum/ReadinghorreumModel.kt:14`，文件 73 行 —— 谷仓规格（不可变，外部只读）。 @property bayCount 囤间数，钳到 [1, 12]（判据①）。 @property vent
+- `HorreumState` data class，`core/host/readinghorreum/ReadinghorreumModel.kt:26`，文件 73 行 —— 谷仓状态快照（不可变，外部只读）。 @property spec 当前谷仓规格；未设囤间时两数恒 0（判据⑥ Empty 口径）。 @pro
+- `ReadinghorreumEvent` sealed interface，`core/host/readinghorreum/ReadinghorreumModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读谷仓发动作，干爽与霉变规则收口在 [ReadinghorreumHost]。 *
+- `ReadinghorreumMark` enum class，`core/host/readinghorreum/ReadinghorreumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  霉变  同参幂等  空态拒入  非法输入进 Failed。 *
+- `ReadinghorreumStage` enum class，`core/host/readinghorreum/ReadinghorreumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  mouldy） Empty（未设囤间） Failed。 *
+- `ReadinghorreumStats` data class，`core/host/readinghorreum/ReadinghorreumStats.kt:12`，文件 36 行 —— 阅读谷仓统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadinghourglassHost` class，`core/host/readinghourglass/ReadinghourglassHost.kt:22`，文件 184 行 —— 阅读沙漏状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，拒入  钳制  末段提示规则收口在本类，接线侧只能发事件不能就地改状
+- `HourglassSpec` data class，`core/host/readinghourglass/ReadinghourglassModel.kt:14`，文件 67 行 —— 沙漏规格（不可变，外部只读）。 @property totalMin 本次阅读总时长（分钟）；≤ 0 表示未设总时长，沙漏不可用（判据①）。
+- `HourglassState` data class，`core/host/readinghourglass/ReadinghourglassModel.kt:26`，文件 67 行 —— 沙漏状态快照（不可变，外部只读）。 @property spec 当前规格；未设总时长时 totalMin 为 0（判据⑥ Empty）。 
+- `ReadinghourglassEvent` sealed interface，`core/host/readinghourglass/ReadinghourglassModel.kt:33`，文件 67 行 —— 事件封闭集合：沙漏侧发动作，拒入  钳制  末段提示规则收口在 [ReadinghourglassHost]。 *
+- `ReadinghourglassMark` enum class，`core/host/readinghourglass/ReadinghourglassModel.kt:46`，文件 67 行 —— 本包内收口标记：常规接受  越界钳制  末段提示  空态或 Failed 拒入。 *
+- `ReadinghourglassStage` enum class，`core/host/readinghourglass/ReadinghourglassModel.kt:61`，文件 67 行 —— 宿主四态：Ready  Degraded（有 clamped  nearlyOut） Empty（未设总时长） Failed。 *
+- `ReadinghourglassStats` data class，`core/host/readinghourglass/ReadinghourglassStats.kt:12`，文件 34 行 —— 阅读沙漏统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingHudHost` class，`core/host/readinghud/ReadingHudHost.kt:21`，文件 203 行 —— 阅读页 HUD 状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §2 判据）： - 页码钳到 [1, totalPages]；to
+- `HudInfo` data class，`core/host/readinghud/ReadingHudModel.kt:17`，文件 85 行 —— HUD 读数快照（不可变）。 @property page 当前页（钳到 [1, totalPages] 后的有效页）。 @property
+- `HudState` data class，`core/host/readinghud/ReadingHudModel.kt:32`，文件 85 行 —— HUD 显示快照（不可变，外部只读）。 @property info 当前读数。 @property visible HUD 是否显隐；LO
+- `HudEvent` sealed interface，`core/host/readinghud/ReadingHudModel.kt:39`，文件 85 行 —— HUD 链封闭事件集合：视觉侧发动作，收口规则落在 [ReadingHudHost]。 *
+- `HudMark` enum class，`core/host/readinghud/ReadingHudModel.kt:69`，文件 85 行 —— 本包内收口标记。 [PLAIN] 常规更新； [CLAMPED] 页码  电量越界被钳制； [AUTO_LOW] 低电量自动切到 LOW_B
+- `HudStage` enum class，`core/host/readinghud/ReadingHudModel.kt:79`，文件 85 行 —— 宿主三态：[Ready] 就绪；[Degraded] 出现过 clampedautoLowinvalid；[Empty] 无有效目录；[Fa
+- `ReadingHudStats` data class，`core/host/readinghud/ReadingHudStats.kt:10`，文件 34 行 —— 阅读 HUD 统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 被规则拦下不改快照的事件（L
+- `ReadingimpluviumHost` class，`core/host/readingimpluvium/ReadingimpluviumHost.kt:23`，文件 258 行 —— 阅读天井蓄水池状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，池面积  挑出钳制、 反射度折算与溢水判定收口在本类，接线侧只
+- `ImpluviumSpec` data class，`core/host/readingimpluvium/ReadingimpluviumModel.kt:14`，文件 73 行 —— 天井蓄水池规格（不可变，外部只读）。 @property poolAreaM2 池面积（平方米），钳到 [1, 30]（判据①）。 @pro
+- `ImpluviumState` data class，`core/host/readingimpluvium/ReadingimpluviumModel.kt:26`，文件 73 行 —— 天井蓄水池状态快照（不可变，外部只读）。 @property spec 当前蓄水池规格；未设池面积时面积恒下限、挑出恒下限（判据⑥ Empt
+- `ReadingimpluviumEvent` sealed interface，`core/host/readingimpluvium/ReadingimpluviumModel.kt:33`，文件 73 行 —— 事件封闭集合：蓄水池发动作，池面积  挑出规则收口在 [ReadingimpluviumHost]。 *
+- `ReadingimpluviumMark` enum class，`core/host/readingimpluvium/ReadingimpluviumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  溢水  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingimpluviumStage` enum class，`core/host/readingimpluvium/ReadingimpluviumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  overflowing） Empty（未设池面积） Failed。 *
+- `ReadingimpluviumStats` data class，`core/host/readingimpluvium/ReadingimpluviumStats.kt:12`，文件 36 行 —— 阅读天井蓄水池统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snap
+- `ReadinginfirmaryHost` class，`core/host/readinginfirmary/ReadinginfirmaryHost.kt:20`，文件 216 行 —— 阅览室医务所状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例钳制 与劳损  投诉判定收口在本类，接线侧只能发事件不能就地
+- `InfirmarySpec` data class，`core/host/readinginfirmary/ReadinginfirmaryModel.kt:23`，文件 88 行 —— 医务所规格（不可变，外部只读）。 @property restRatio 休养比例，归一到 [0, 1]（判据①）。 @property c
+- `InfirmaryState` data class，`core/host/readinginfirmary/ReadinginfirmaryModel.kt:35`，文件 88 行 —— 医务所状态快照（不可变，外部只读）。 @property spec 当前医务所规格；未发事件时两维取构造入参钳制后的值（判据⑥ Fresh 
+- `InfirmaryEvent` sealed interface，`core/host/readinginfirmary/ReadinginfirmaryModel.kt:42`，文件 88 行 —— 事件封闭集合：医务所侧发动作，比例钳制与劳损  投诉判定收口在 [ReadinginfirmaryHost]。 *
+- `InfirmaryMark` enum class，`core/host/readinginfirmary/ReadinginfirmaryModel.kt:58`，文件 88 行 —— 本包内收口标记：常规接受  越界钳制  劳损超限  同参幂等  拒入  非有限输入  已康复。 *
+- `InfirmaryStage` enum class，`core/host/readinginfirmary/ReadinginfirmaryModel.kt:82`，文件 88 行 —— 宿主四态：Fresh（初始  未超限） Strained（投诉超限） Treated（诊疗后） Closed（复位后）。 *
+- `ReadinginfirmaryStats` data class，`core/host/readinginfirmary/ReadinginfirmaryStats.kt:14`，文件 68 行 —— 阅览室医务所统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离， Host 迁移不读统计；适用条件：后续壳层接线观测打
+- `ReadinglaconicumHost` class，`core/host/readinglaconicum/ReadinglaconicumHost.kt:26`，文件 226 行 —— 阅读干蒸室状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，干燥度  焦脆公式与钳制回落规则收口在本类， 接线侧只能发事件
+- `LaconicumSpec` data class，`core/host/readinglaconicum/ReadinglaconicumModel.kt:16`，文件 76 行 —— 干蒸室规格（不可变，外部只读）。 @property chamberTempC 室温（℃），钳到 [20, 120]，越界计 clamped
+- `LaconicumState` data class，`core/host/readinglaconicum/ReadinglaconicumModel.kt:28`，文件 76 行 —— 干蒸室状态快照（不可变，外部只读）。 @property spec 当前室温与热源数；未设室温时为 Empty（判据⑥）。 @propert
+- `ReadinglaconicumEvent` sealed interface，`core/host/readinglaconicum/ReadinglaconicumModel.kt:35`，文件 76 行 —— 事件封闭集合：设室温  设热源数  复位；钳制、焦脆与幂等规则收口在 [ReadinglaconicumHost]。 *
+- `ReadinglaconicumMark` enum class，`core/host/readinglaconicum/ReadinglaconicumModel.kt:48`，文件 76 行 —— 本包内收口标记：常规接受  室温或热源数钳制  焦脆触发  连续相同幂等  拒入  非法输入。 *
+- `ReadinglaconicumStage` enum class，`core/host/readinglaconicum/ReadinglaconicumModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  brittle） Empty（未设室温） Failed。 *
+- `ReadinglaconicumStats` data class，`core/host/readinglaconicum/ReadinglaconicumStats.kt:14`，文件 40 行 —— 阅读干蒸室统计只读快照。 为什么这样做：累计计数与状态判定分离，Host 迁移不读统计；适用条件：后续壳层 接线观测打点只消费 [snaps
+- `ReadinglanternHost` class，`core/host/readinglantern/ReadinglanternHost.kt:22`，文件 233 行 —— 阅读灯笼状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，亮度  透光率钳制 与刺目判定收口在本类，接线侧只能发事件不能就地改
+- `LanternSpec` data class，`core/host/readinglantern/ReadinglanternModel.kt:15`，文件 71 行 —— 灯笼规格（不可变，外部只读）。 @property wickLumen 灯芯亮度（流明），钳到 [0, 500]，越界计 clamped（判
+- `LanternState` data class，`core/host/readinglantern/ReadinglanternModel.kt:27`，文件 71 行 —— 灯笼状态快照（不可变，外部只读）。 @property spec 当前灯笼规格。 @property illuminance 照度 = mi
+- `ReadinglanternEvent` sealed interface，`core/host/readinglantern/ReadinglanternModel.kt:34`，文件 71 行 —— 事件封闭集合：排版侧发动作，亮度  透光率钳制与刺目判定规则收口在 [ReadinglanternHost]。 *
+- `ReadinglanternMark` enum class，`core/host/readinglantern/ReadinglanternModel.kt:47`，文件 71 行 —— 本包内收口标记：常规接受  层级钳制  刺目  空态或 Failed 拒入  重复幂等。 *
+- `ReadinglanternStage` enum class，`core/host/readinglantern/ReadinglanternModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（有 clamped  glaring） Empty（未设灯芯） Failed。 *
+- `ReadinglanternStats` data class，`core/host/readinglantern/ReadinglanternStats.kt:11`，文件 35 行 —— 阅读灯笼统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadinglavaboHost` class，`core/host/readinglavabo/ReadinglavaboHost.kt:23`，文件 258 行 —— 洗手所状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，盆位  流速钳制、 便利折算与积水判定收口在本类，接线侧只能发事件不能
+- `LavaboSpec` data class，`core/host/readinglavabo/ReadinglavaboModel.kt:14`，文件 73 行 —— 洗手所规格（不可变，外部只读）。 @property basins 盆位数，钳到 [1, 12]（判据①）。 @property flowR
+- `LavaboState` data class，`core/host/readinglavabo/ReadinglavaboModel.kt:26`，文件 73 行 —— 洗手所状态快照（不可变，外部只读）。 @property spec 当前洗手所规格；未设盆位时盆位恒 1、流速恒 0（判据⑥ Empty 口
+- `ReadinglavaboEvent` sealed interface，`core/host/readinglavabo/ReadinglavaboModel.kt:33`，文件 73 行 —— 事件封闭集合：洗手所发动作，便利规则收口在 [ReadinglavaboHost]。 *
+- `ReadinglavaboMark` enum class，`core/host/readinglavabo/ReadinglavaboModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  积水  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadinglavaboStage` enum class，`core/host/readinglavabo/ReadinglavaboModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  pooling） Empty（未设盆位） Failed。 *
+- `ReadinglavaboStats` data class，`core/host/readinglavabo/ReadinglavaboStats.kt:12`，文件 36 行 —— 洗手所统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadinglecternHost` class，`core/host/readinglectern/ReadinglecternHost.kt:18`，文件 248 行 —— 阅读诵经架状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，倾角钳制、 翻页省力度折算与夹伤判定收口在本类，接线侧只能发事件不
+- `LecternSpec` data class，`core/host/readinglectern/ReadinglecternModel.kt:14`，文件 73 行 —— 诵经架规格（不可变，外部只读）。 @property slopeDeg 斜面角（度），钳到 [10, 60]（判据①）。 @property
+- `LecternState` data class，`core/host/readinglectern/ReadinglecternModel.kt:26`，文件 73 行 —— 诵经架状态快照（不可变，外部只读）。 @property spec 当前诵经架规格；未设斜面时倾角恒 0、夹力 0（判据⑥ Empty 口径
+- `ReadinglecternEvent` sealed interface，`core/host/readinglectern/ReadinglecternModel.kt:33`，文件 73 行 —— 事件封闭集合：诵经架发动作，架体规则收口在 [ReadinglecternHost]。 *
+- `ReadinglecternMark` enum class，`core/host/readinglectern/ReadinglecternModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  夹伤  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadinglecternStage` enum class，`core/host/readinglectern/ReadinglecternModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  pinching） Empty（未设斜面） Failed。 *
+- `ReadinglecternStats` data class，`core/host/readinglectern/ReadinglecternStats.kt:12`，文件 36 行 —— 阅读诵经架统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingledgeHost` class，`core/host/readingledge/ReadingledgeHost.kt:23`，文件 231 行 —— 阅读窗台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，滑落风险与挡条 规则收口在本类，接线侧只能发事件不能就地改状态；适用
+- `LedgeSpec` data class，`core/host/readingledge/ReadingledgeModel.kt:14`，文件 73 行 ⚠同名2处 —— 搁书位规格（不可变，外部只读）。 @property depthMm 窗台台深 mm，钳到 [80, 400]（判据①）。 @propert
+- `LedgeState` data class，`core/host/readingledge/ReadingledgeModel.kt:26`，文件 73 行 ⚠同名2处 —— 搁书位状态快照（不可变，外部只读）。 @property spec 当前搁书位规格；无台深信息时台深取下限、书高取下限（判据⑥ Empty）
+- `ReadingledgeEvent` sealed interface，`core/host/readingledge/ReadingledgeModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，窗台规则收口在 [ReadingledgeHost]。 *
+- `ReadingledgeMark` enum class，`core/host/readingledge/ReadingledgeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需挡条  同参幂等  拒入  非有限输入进 Failed。 *
+- `ReadingledgeStage` enum class，`core/host/readingledge/ReadingledgeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  needsRail） Empty（未设台深） Failed。 *
+- `ReadingledgeStats` data class，`core/host/readingledge/ReadingledgeStats.kt:12`，文件 36 行 —— 阅读窗台统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadinglintelHost` class，`core/host/readinglintel/ReadinglintelHost.kt:23`，文件 231 行 —— 阅读门楣状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，净空  调整 公式与钳制回落规则收口在本类，接线侧只能发事件不能就地
+- `LintelSpec` data class，`core/host/readinglintel/ReadinglintelModel.kt:15`，文件 75 行 —— 门楣规格（不可变，外部只读）。 @property lintelHeightDp 楣高（dp），钳到 [120,400]，越界计 clamp
+- `LintelState` data class，`core/host/readinglintel/ReadinglintelModel.kt:27`，文件 75 行 —— 门楣状态快照（不可变，外部只读）。 @property spec 当前楣高与书高；未设楣高时为 Empty（判据⑥）。 @property 
+- `ReadinglintelEvent` sealed interface，`core/host/readinglintel/ReadinglintelModel.kt:34`，文件 75 行 —— 事件封闭集合：设楣高  设书高  复位；钳制、调整与幂等规则收口在 [ReadinglintelHost]。 *
+- `ReadinglintelMark` enum class，`core/host/readinglintel/ReadinglintelModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  楣高或书高钳制  需调整触发  连续相同幂等  拒入  非法输入。 *
+- `ReadinglintelStage` enum class，`core/host/readinglintel/ReadinglintelModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  adjust） Empty（未设楣高） Failed。 *
+- `ReadinglintelStats` data class，`core/host/readinglintel/ReadinglintelStats.kt:13`，文件 39 行 —— 阅读门楣统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadinglocutoryHost` class，`core/host/readinglocutory/ReadinglocutoryHost.kt:17`，文件 241 行 —— 阅读对谈室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，隔间数与吸音率 钳制、交谈清晰折算与串音判定收口在本类，接线侧只能
+- `LocutorySpec` data class，`core/host/readinglocutory/ReadinglocutoryModel.kt:14`，文件 73 行 —— 对谈室规格（不可变，外部只读）。 @property cellCount 隔间数，钳到 [1, 12]，越界计 clamped（判据①）。 
+- `LocutoryState` data class，`core/host/readinglocutory/ReadinglocutoryModel.kt:26`，文件 73 行 —— 对谈室状态快照（不可变，外部只读）。 @property spec 当前隔间数与吸音率；未设隔间时隔间取下限、吸音率取下限（判据⑥ Empt
+- `ReadinglocutoryEvent` sealed interface，`core/host/readinglocutory/ReadinglocutoryModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，对谈室规则收口在 [ReadinglocutoryHost]。 *
+- `ReadinglocutoryMark` enum class，`core/host/readinglocutory/ReadinglocutoryModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  串音  同参幂等  拒入  非有限输入进 Failed。 *
+- `ReadinglocutoryStage` enum class，`core/host/readinglocutory/ReadinglocutoryModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  crosstalk） Empty（未设隔间） Failed。 *
+- `ReadinglocutoryStats` data class，`core/host/readinglocutory/ReadinglocutoryStats.kt:12`，文件 36 行 —— 对谈室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingloftHost` class，`core/host/readingloft/ReadingloftHost.kt:23`，文件 258 行 —— 阅读阁楼状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，净高  斜顶角钳制、 余量折算与碰头判定收口在本类，接线侧只能发事件
+- `LoftSpec` data class，`core/host/readingloft/ReadingloftModel.kt:14`，文件 73 行 —— 阁楼规格（不可变，外部只读）。 @property clearHeightMm 阁楼净高（mm），钳到 [1200, 2600]（判据①）。
+- `LoftState` data class，`core/host/readingloft/ReadingloftModel.kt:26`，文件 73 行 —— 阁楼状态快照（不可变，外部只读）。 @property spec 当前阁楼规格；未设净高时净高恒 0、斜顶角恒 0（判据⑥ Empty 口径
+- `ReadingloftEvent` sealed interface，`core/host/readingloft/ReadingloftModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读阁楼发动作，净高  斜顶角规则收口在 [ReadingloftHost]。 *
+- `ReadingloftMark` enum class，`core/host/readingloft/ReadingloftModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  碰头  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingloftStage` enum class，`core/host/readingloft/ReadingloftModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  knocksHead） Empty（未设净高） Failed。 *
+- `ReadingloftStats` data class，`core/host/readingloft/ReadingloftStats.kt:12`，文件 36 行 —— 阅读阁楼统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingloggiaHost` class，`core/host/readingloggia/ReadingloggiaHost.kt:23`，文件 232 行 —— 阅读凉廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，雨天可用度与飘雨 规则收口在本类，接线侧只能发事件不能就地改状态；适
+- `LoggiaSpec` data class，`core/host/readingloggia/ReadingloggiaModel.kt:15`，文件 74 行 —— 凉廊规格（不可变，外部只读）。 @property bayWidthDp 廊开间宽（dp），钳到 [300, 1200]（判据①）。 @pr
+- `LoggiaState` data class，`core/host/readingloggia/ReadingloggiaModel.kt:27`，文件 74 行 —— 凉廊状态快照（不可变，外部只读）。 @property spec 当前凉廊规格；未设开间时宽取下限、出挑取下限（判据⑥ Empty）。 @p
+- `ReadingloggiaEvent` sealed interface，`core/host/readingloggia/ReadingloggiaModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，凉廊规则收口在 [ReadingloggiaHost]。 *
+- `LoggiaMark` enum class，`core/host/readingloggia/ReadingloggiaModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  飘雨  同参幂等  拒入  非有限输入进 Failed。 *
+- `LoggiaStage` enum class，`core/host/readingloggia/ReadingloggiaModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  splashed） Empty（未设开间） Failed。 *
+- `ReadingloggiaStats` data class，`core/host/readingloggia/ReadingloggiaStats.kt:12`，文件 36 行 —— 阅读凉廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `Readingloggia2Host` class，`core/host/readingloggia2/Readingloggia2Host.kt:23`，文件 257 行 —— 阅读外廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱距  檐口高钳制、 遮阳度折算与曝晒判定收口在本类，接线侧只能发事
+- `Loggia2Spec` data class，`core/host/readingloggia2/Readingloggia2Model.kt:14`，文件 73 行 —— 外廊规格（不可变，外部只读）。 @property pillarSpacingDp 廊柱距（dp），钳到 [300, 1500]（判据①）。
+- `Loggia2State` data class，`core/host/readingloggia2/Readingloggia2Model.kt:26`，文件 73 行 —— 外廊状态快照（不可变，外部只读）。 @property spec 当前外廊规格；未设柱距时柱距恒上限 1500、檐口高恒下限 400（判据⑥
+- `Readingloggia2Event` sealed interface，`core/host/readingloggia2/Readingloggia2Model.kt:33`，文件 73 行 —— 事件封闭集合：阅读外廊发动作，柱距  檐口高规则收口在 [Readingloggia2Host]。 *
+- `Readingloggia2Mark` enum class，`core/host/readingloggia2/Readingloggia2Model.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  曝晒  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `Readingloggia2Stage` enum class，`core/host/readingloggia2/Readingloggia2Model.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  exposed） Empty（未设柱距） Failed。 *
+- `Readingloggia2Stats` data class，`core/host/readingloggia2/Readingloggia2Stats.kt:12`，文件 36 行 —— 阅读外廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingmeridianHost` class，`core/host/readingmeridian/ReadingmeridianHost.kt:22`，文件 187 行 —— 阅读子午状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，小时归一与 节律档位折算收口在本类，接线侧只能发事件不能就地改状态；
+- `MeridianSpec` data class，`core/host/readingmeridian/ReadingmeridianModel.kt:13`，文件 65 行 —— 子午规格（不可变，外部只读）。 @property hour 一天中的小时；越界先取模回绕到 [0, 24)，计 wrapped（判据①）。
+- `MeridianState` data class，`core/host/readingmeridian/ReadingmeridianModel.kt:24`，文件 65 行 —— 子午状态快照（不可变，外部只读）。 @property spec 当前规格。 @property band 节律档位：晨  昼  夕  夜；
+- `ReadingmeridianEvent` sealed interface，`core/host/readingmeridian/ReadingmeridianModel.kt:31`，文件 65 行 —— 事件封闭集合：阅读侧发动作，小时归一与档位折算规则收口在 [ReadingmeridianHost]。 *
+- `ReadingmeridianMark` enum class，`core/host/readingmeridian/ReadingmeridianModel.kt:41`，文件 65 行 —— 本包内收口标记：常规接受  跨日回绕  档位回落  重复幂等  被拒。 *
+- `ReadingmeridianStage` enum class，`core/host/readingmeridian/ReadingmeridianModel.kt:59`，文件 65 行 —— 宿主四态：Ready  Degraded（有 wrapped  invalid） Empty（未设小时） Failed。 *
+- `ReadingmeridianStats` data class，`core/host/readingmeridian/ReadingmeridianStats.kt:12`，文件 36 行 —— 阅读子午统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingmewsHost` class，`core/host/readingmews/ReadingmewsHost.kt:17`，文件 249 行 —— 阅读鹰舍改书库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格位钳制、 藏书容量折算与逼仄判定收口在本类，接线侧只能发事件
+- `MewsSpec` data class，`core/host/readingmews/ReadingmewsModel.kt:14`，文件 73 行 —— 鹰舍书库规格（不可变，外部只读）。 @property stallCount 格位数，钳到 [2, 24]（判据①）。 @property 
+- `MewsState` data class，`core/host/readingmews/ReadingmewsModel.kt:26`，文件 73 行 —— 鹰舍书库状态快照（不可变，外部只读）。 @property spec 当前规格；未设格位时数恒 0、廊道宽 0（判据⑥ Empty 口径）。
+- `ReadingmewsEvent` sealed interface，`core/host/readingmews/ReadingmewsModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读鹰舍改书库发动作，藏书规则收口在 [ReadingmewsHost]。 *
+- `ReadingmewsMark` enum class，`core/host/readingmews/ReadingmewsModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  逼仄  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingmewsStage` enum class，`core/host/readingmews/ReadingmewsModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  cramped） Empty（未设格位） Failed。 *
+- `ReadingmewsStats` data class，`core/host/readingmews/ReadingmewsStats.kt:12`，文件 36 行 —— 阅读鹰舍改书库统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snap
+- `ReadingmirrorHost` class，`core/host/readingmirror/ReadingmirrorHost.kt:23`，文件 187 行 —— 阅读镜双镜视图状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，页距  字号 钳制与镜位可见性收口在本类，接线侧只能发事件不能
+- `MirrorSpec` data class，`core/host/readingmirror/ReadingmirrorModel.kt:14`，文件 70 行 —— 阅读镜规格（不可变，外部只读）。 @property pageGap 左右两镜对照的页距，钳到 [1, 5]（判据①）；未设页距时为 0。 
+- `MirrorState` data class，`core/host/readingmirror/ReadingmirrorModel.kt:26`，文件 70 行 —— 阅读镜状态快照（不可变，外部只读）。 @property spec 当前钳制后的规格。 @property leftVisible 左镜是否
+- `ReadingmirrorEvent` sealed interface，`core/host/readingmirror/ReadingmirrorModel.kt:33`，文件 70 行 —— 事件封闭集合：阅读侧发动作，钳制与可见性规则收口在 [ReadingmirrorHost]。 *
+- `ReadingmirrorMark` enum class，`core/host/readingmirror/ReadingmirrorModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  越界钳制  左镜隐藏  空态拒入  非有限输入进 Failed。 *
+- `ReadingmirrorStage` enum class，`core/host/readingmirror/ReadingmirrorModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  hidden） Empty（未设页距） Failed。 *
+- `ReadingmirrorStats` data class，`core/host/readingmirror/ReadingmirrorStats.kt:12`，文件 34 行 —— 阅读镜统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingmisericordHost` class，`core/host/readingmisericord/ReadingmisericordHost.kt:23`，文件 257 行 —— 怜座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座宽  倚靠角钳制、 耐受折算与麻木判定收口在本类，接线侧只能发事件不能
+- `MisericordSpec` data class，`core/host/readingmisericord/ReadingmisericordModel.kt:14`，文件 73 行 —— 怜座规格（不可变，外部只读）。 @property seatWidthMm 翻座宽度（毫米），钳到 [120, 520]（判据①）。 @pr
+- `MisericordState` data class，`core/host/readingmisericord/ReadingmisericordModel.kt:26`，文件 73 行 —— 怜座状态快照（不可变，外部只读）。 @property spec 当前怜座规格；未设座宽时座宽恒 120、倚靠角恒 0（判据⑥ Empty 
+- `ReadingmisericordEvent` sealed interface，`core/host/readingmisericord/ReadingmisericordModel.kt:33`，文件 73 行 —— 事件封闭集合：怜座发动作，座宽  倚靠角规则收口在 [ReadingmisericordHost]。 *
+- `ReadingmisericordMark` enum class，`core/host/readingmisericord/ReadingmisericordModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  麻木  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingmisericordStage` enum class，`core/host/readingmisericord/ReadingmisericordModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  numbed） Empty（未设座宽） Failed。 *
+- `ReadingmisericordStats` data class，`core/host/readingmisericord/ReadingmisericordStats.kt:13`，文件 39 行 —— 怜座统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ReadingmunimentHost` class，`core/host/readingmuniment/ReadingmunimentHost.kt:17`，文件 246 行 —— 阅读契券库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，契箱数与等级 钳制、防护严密折算与锈蚀判定收口在本类，接线侧只能发
+- `MunimentSpec` data class，`core/host/readingmuniment/ReadingmunimentModel.kt:14`，文件 73 行 —— 契券库规格（不可变，外部只读）。 @property chestCount 契箱数，钳到 [1, 80]（判据①）。 @property s
+- `MunimentState` data class，`core/host/readingmuniment/ReadingmunimentModel.kt:26`，文件 73 行 —— 契券库状态快照（不可变，外部只读）。 @property spec 当前规格；未设契箱时契箱取下限、等级取下限（判据⑥ Empty）。 @p
+- `ReadingmunimentEvent` sealed interface，`core/host/readingmuniment/ReadingmunimentModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，契券规则收口在 [ReadingmunimentHost]。 *
+- `ReadingmunimentMark` enum class，`core/host/readingmuniment/ReadingmunimentModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  锈蚀  同参幂等  拒入  非法输入进 Failed。 *
+- `ReadingmunimentStage` enum class，`core/host/readingmuniment/ReadingmunimentModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  corroded） Empty（未设契箱） Failed。 *
+- `ReadingmunimentStats` data class，`core/host/readingmuniment/ReadingmunimentStats.kt:12`，文件 36 行 —— 契券库统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingnarthexHost` class，`core/host/readingnarthex/ReadingnarthexHost.kt:17`，文件 249 行 —— 阅读前廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊柱数与门洞宽钳制、 入内缓冲折算与穿堂风判定收口在本类，接线侧只能
+- `NarthexSpec` data class，`core/host/readingnarthex/ReadingnarthexModel.kt:14`，文件 73 行 —— 阅读前廊规格（不可变，外部只读）。 @property columnCount 廊柱数，钳到 [2, 24]，越界计 clamped（判据①
+- `NarthexState` data class，`core/host/readingnarthex/ReadingnarthexModel.kt:26`，文件 73 行 —— 阅读前廊状态快照（不可变，外部只读）。 @property spec 当前廊柱数与门洞宽；未设廊柱时廊柱取下限、门洞宽取下限（判据⑥ Emp
+- `ReadingnarthexEvent` sealed interface，`core/host/readingnarthex/ReadingnarthexModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，廊柱数  门洞宽钳制与穿堂风判定收口在 [ReadingnarthexHost]。 *
+- `ReadingnarthexMark` enum class，`core/host/readingnarthex/ReadingnarthexModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  穿堂  同参幂等  拒入  非法输入进 Failed。 *
+- `ReadingnarthexStage` enum class，`core/host/readingnarthex/ReadingnarthexModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  draughty） Empty（未设廊柱） Failed。 *
+- `ReadingnarthexStats` data class，`core/host/readingnarthex/ReadingnarthexStats.kt:12`，文件 36 行 —— 阅读前廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingnookHost` class，`core/host/readingnook/ReadingnookHost.kt:22`，文件 244 行 —— 读书角落状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，角宽钳制、 舒适度折算与偏挤判定收口在本类，接线侧只能发事件不能就地
+- `NookSpec` data class，`core/host/readingnook/ReadingnookModel.kt:14`，文件 73 行 —— 角落规格（不可变，外部只读）。 @property nookWidthDp 读书角宽度（dp），钳到 [160, 900]（判据①）。 @p
+- `NookState` data class，`core/host/readingnook/ReadingnookModel.kt:26`，文件 73 行 —— 角落状态快照（不可变，外部只读）。 @property spec 当前角落规格；未设角宽时角宽恒 0、家具占宽 0（判据⑥ Empty 口径
+- `ReadingnookEvent` sealed interface，`core/host/readingnook/ReadingnookModel.kt:33`，文件 73 行 —— 事件封闭集合：读书角发动作，角落规则收口在 [ReadingnookHost]。 *
+- `ReadingnookMark` enum class，`core/host/readingnook/ReadingnookModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  偏挤  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingnookStage` enum class，`core/host/readingnook/ReadingnookModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  tight） Empty（未设角宽） Failed。 *
+- `ReadingnookStats` data class，`core/host/readingnook/ReadingnookStats.kt:12`，文件 36 行 —— 读书角落统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingodeonHost` class，`core/host/readingodeon/ReadingodeonHost.kt:23`，文件 254 行 —— 阅读音乐厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，包厢层数  开口宽度钳制、 听感包裹折算与混响判定收口在本类，接线
+- `OdeonSpec` data class，`core/host/readingodeon/ReadingodeonModel.kt:14`，文件 73 行 —— 音乐厅规格（不可变，外部只读）。 @property boxTiers 包厢层数，钳到 [1, 5]（判据①）。 @property pro
+- `OdeonState` data class，`core/host/readingodeon/ReadingodeonModel.kt:26`，文件 73 行 —— 音乐厅状态快照（不可变，外部只读）。 @property spec 当前规格；未设包厢时层数恒 1、开口宽度恒 4（判据⑥ Empty 口径
+- `ReadingodeonEvent` sealed interface，`core/host/readingodeon/ReadingodeonModel.kt:33`，文件 73 行 —— 事件封闭集合：观演侧发动作，包厢层数  开口宽度规则收口在 [ReadingodeonHost]。 *
+- `ReadingodeonMark` enum class，`core/host/readingodeon/ReadingodeonModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  混响过长  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingodeonStage` enum class，`core/host/readingodeon/ReadingodeonModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  reverberant） Empty（未设包厢） Failed。 *
+- `ReadingodeonStats` data class，`core/host/readingodeon/ReadingodeonStats.kt:12`，文件 36 行 —— 阅读音乐厅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingorangeryHost` class，`core/host/readingorangery/ReadingorangeryHost.kt:23`，文件 249 行 —— 橙园温室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格数  湿度钳制、 冬日阅读光折算与返潮判定收口在本类，接线侧只能发
+- `OrangerySpec` data class，`core/host/readingorangery/ReadingorangeryModel.kt:14`，文件 73 行 —— 橙园温室规格（不可变，外部只读）。 @property glassPaneCount 玻璃格数，钳到 [4, 40]（判据①）。 @prop
+- `OrangeryState` data class，`core/host/readingorangery/ReadingorangeryModel.kt:26`，文件 73 行 —— 橙园温室状态快照（不可变，外部只读）。 @property spec 当前温室规格；未设玻璃时格数恒 4、湿度恒 0（判据⑥ Empty 口
+- `ReadingorangeryEvent` sealed interface，`core/host/readingorangery/ReadingorangeryModel.kt:33`，文件 73 行 —— 事件封闭集合：温室发动作，格数  湿度规则收口在 [ReadingorangeryHost]。 *
+- `ReadingorangeryMark` enum class，`core/host/readingorangery/ReadingorangeryModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  返潮  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingorangeryStage` enum class，`core/host/readingorangery/ReadingorangeryModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  damp） Empty（未设玻璃） Failed。 *
+- `ReadingorangeryStats` data class，`core/host/readingorangery/ReadingorangeryStats.kt:12`，文件 36 行 —— 橙园温室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingoratoryHost` class，`core/host/readingoratory/ReadingoratoryHost.kt:17`，文件 255 行 —— 阅读祈祷室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，龛位宽  烛照度钳制、 专注度折算与昏暗判定收口在本类，接线侧只能
+- `OratorySpec` data class，`core/host/readingoratory/ReadingoratoryModel.kt:14`，文件 73 行 —— 祈祷室规格（不可变，外部只读）。 @property nicheWidthMm 龛位宽（毫米），钳到 [400, 1600]（判据①）。 @
+- `OratoryState` data class，`core/host/readingoratory/ReadingoratoryModel.kt:26`，文件 73 行 —— 祈祷室状态快照（不可变，外部只读）。 @property spec 当前祈祷室规格；未设龛位时龛位宽恒 400、烛照度恒 10（判据⑥ Em
+- `ReadingoratoryEvent` sealed interface，`core/host/readingoratory/ReadingoratoryModel.kt:33`，文件 73 行 —— 事件封闭集合：祈祷室发动作，龛位宽  烛照度规则收口在 [ReadingoratoryHost]。 *
+- `ReadingoratoryMark` enum class，`core/host/readingoratory/ReadingoratoryModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  昏暗  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingoratoryStage` enum class，`core/host/readingoratory/ReadingoratoryModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  dim） Empty（未设龛位） Failed。 *
+- `ReadingoratoryStats` data class，`core/host/readingoratory/ReadingoratoryStats.kt:12`，文件 36 行 —— 阅读祈祷室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingorielHost` class，`core/host/readingoriel/ReadingorielHost.kt:23`，文件 245 行 —— 阅读凸窗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，进深钳制、 视野折算与西晒判定收口在本类，接线侧只能发事件不能就地改
+- `OrielSpec` data class，`core/host/readingoriel/ReadingorielModel.kt:14`，文件 73 行 —— 凸窗规格（不可变，外部只读）。 @property projectionDp 凸出进深（dp）；钳到 [200, 900]（判据①）。 @p
+- `OrielState` data class，`core/host/readingoriel/ReadingorielModel.kt:26`，文件 73 行 —— 凸窗状态快照（不可变，外部只读）。 @property spec 当前凸窗规格；未设凸出时进深取下限、采光比 0（判据⑥ Empty 口径）
+- `ReadingorielEvent` sealed interface，`core/host/readingoriel/ReadingorielModel.kt:33`，文件 73 行 —— 事件封闭集合：凸窗侧发动作，视野折算与西晒判定收口在 [ReadingorielHost]。 *
+- `ReadingorielMark` enum class，`core/host/readingoriel/ReadingorielModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  西晒  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingorielStage` enum class，`core/host/readingoriel/ReadingorielModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sunBaked） Empty（未设凸出） Failed。 *
+- `ReadingorielStats` data class，`core/host/readingoriel/ReadingorielStats.kt:12`，文件 36 行 —— 凸窗统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ReadingpalaestraHost` class，`core/host/readingpalaestra/ReadingpalaestraHost.kt:26`，文件 249 行 —— 阅读练身院状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，圈长  层数钳制、 张力折算与曝晒判定收口在本类，接线侧只能发事件
+- `PalaestraSpec` data class，`core/host/readingpalaestra/ReadingpalaestraModel.kt:14`，文件 73 行 —— 练身院规格（不可变，外部只读）。 @property trackLengthM 跑道圈长（m），钳到 [60, 400]（判据①）。 @pr
+- `PalaestraState` data class，`core/host/readingpalaestra/ReadingpalaestraModel.kt:26`，文件 73 行 —— 练身院状态快照（不可变，外部只读）。 @property spec 当前练身院规格；未设跑道时圈长恒 0、层数恒 0（判据⑥ Empty 口
+- `ReadingpalaestraEvent` sealed interface，`core/host/readingpalaestra/ReadingpalaestraModel.kt:33`，文件 73 行 —— 事件封闭集合：练身院发动作，观演规则收口在 [ReadingpalaestraHost]。 *
+- `ReadingpalaestraMark` enum class，`core/host/readingpalaestra/ReadingpalaestraModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  曝晒  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingpalaestraStage` enum class，`core/host/readingpalaestra/ReadingpalaestraModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sunbaked） Empty（未设跑道） Failed。 *
+- `ReadingpalaestraStats` data class，`core/host/readingpalaestra/ReadingpalaestraStats.kt:12`，文件 36 行 —— 阅读练身院统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingpantheonHost` class，`core/host/readingpantheon/ReadingpantheonHost.kt:17`，文件 257 行 —— 阅读诸贤圆厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，壁龛钳制、 庄重折算与失衡判定收口在本类，接线侧只能发事件不能就
+- `PantheonSpec` data class，`core/host/readingpantheon/ReadingpantheonModel.kt:14`，文件 73 行 —— 圆厅规格（不可变，外部只读）。 @property nicheCount 壁龛数，钳到 [4, 32]（判据①）。 @property oc
+- `PantheonState` data class，`core/host/readingpantheon/ReadingpantheonModel.kt:26`，文件 73 行 —— 圆厅状态快照（不可变，外部只读）。 @property spec 当前规格；未设壁龛时数恒 0、口径 0（判据⑥ Empty 口径）。 @p
+- `ReadingpantheonEvent` sealed interface，`core/host/readingpantheon/ReadingpantheonModel.kt:33`，文件 73 行 —— 事件封闭集合：圆厅发动作，穹顶规则收口在 [ReadingpantheonHost]。 *
+- `ReadingpantheonMark` enum class，`core/host/readingpantheon/ReadingpantheonModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  失衡  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingpantheonStage` enum class，`core/host/readingpantheon/ReadingpantheonModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  unbalanced） Empty（未设壁龛） Failed。 *
+- `ReadingpantheonStats` data class，`core/host/readingpantheon/ReadingpantheonStats.kt:12`，文件 36 行 —— 阅读诸贤圆厅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ReadingparlorHost` class，`core/host/readingparlor/ReadingparlorHost.kt:24`，文件 262 行 —— 起居室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座距  书墙比钳制、 舒适度折算与局促判定收口在本类，接线侧只能发事件
+- `ParlorSpec` data class，`core/host/readingparlor/ReadingparlorModel.kt:14`，文件 73 行 —— 起居室规格（不可变，外部只读）。 @property seatingDistanceDp 沙发距（dp），钳到 [400, 2000]（判据
+- `ParlorState` data class，`core/host/readingparlor/ReadingparlorModel.kt:26`，文件 73 行 —— 起居室状态快照（不可变，外部只读）。 @property spec 当前起居室规格；未设座距时座距恒下限 400、书墙比恒 0（判据⑥ Em
+- `ReadingparlorEvent` sealed interface，`core/host/readingparlor/ReadingparlorModel.kt:33`，文件 73 行 —— 事件封闭集合：起居室发动作，座距  书墙比规则收口在 [ReadingparlorHost]。 *
+- `ReadingparlorMark` enum class，`core/host/readingparlor/ReadingparlorModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  局促  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingparlorStage` enum class，`core/host/readingparlor/ReadingparlorModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  cramped） Empty（未设座距） Failed。 *
+- `ReadingparlorStats` data class，`core/host/readingparlor/ReadingparlorStats.kt:12`，文件 36 行 —— 起居室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingparlourHost` class，`core/host/readingparlour/ReadingparlourHost.kt:26`，文件 257 行 —— 会客室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座椅  茶叙钳制、 谈兴折算与冷场判定收口在本类，接线侧只能发事件不能
+- `ParlourSpec` data class，`core/host/readingparlour/ReadingparlourModel.kt:14`，文件 73 行 —— 会客室规格（不可变，外部只读）。 @property chairs 座椅数，钳到 [2, 24]（判据①）。 @property teaHo
+- `ParlourState` data class，`core/host/readingparlour/ReadingparlourModel.kt:26`，文件 73 行 —— 会客室状态快照（不可变，外部只读）。 @property spec 当前会客室规格；未设座椅时座椅恒 2、茶叙恒 0（判据⑥ Empty 口
+- `ReadingparlourEvent` sealed interface，`core/host/readingparlour/ReadingparlourModel.kt:33`，文件 73 行 —— 事件封闭集合：会客室发动作，茶叙规则收口在 [ReadingparlourHost]。 *
+- `ReadingparlourMark` enum class，`core/host/readingparlour/ReadingparlourModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  冷场  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingparlourStage` enum class，`core/host/readingparlour/ReadingparlourModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  chill） Empty（未设座椅） Failed。 *
+- `ReadingparlourStats` data class，`core/host/readingparlour/ReadingparlourStats.kt:12`，文件 36 行 —— 会客室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingpavementHost` class，`core/host/readingpavement/ReadingpavementHost.kt:23`，文件 265 行 —— 阅读铺地状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，缝宽  摩擦钳制、 安稳度折算与打滑判定收口在本类，接线侧只能发事件
+- `PavementSpec` data class，`core/host/readingpavement/ReadingpavementModel.kt:14`，文件 73 行 —— 铺地规格（不可变，外部只读）。 @property jointWidthMm 地砖缝宽（毫米），钳到 [0, 20]（判据①）。 @prop
+- `PavementState` data class，`core/host/readingpavement/ReadingpavementModel.kt:26`，文件 73 行 —— 铺地状态快照（不可变，外部只读）。 @property spec 当前铺地规格；未设缝宽时缝宽恒 0、摩擦恒 0（判据⑥ Empty 口径）
+- `ReadingpavementEvent` sealed interface，`core/host/readingpavement/ReadingpavementModel.kt:33`，文件 73 行 —— 事件封闭集合：铺地发动作，缝宽  摩擦规则收口在 [ReadingpavementHost]。 *
+- `ReadingpavementMark` enum class，`core/host/readingpavement/ReadingpavementModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  打滑  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingpavementStage` enum class，`core/host/readingpavement/ReadingpavementModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  slippery） Empty（未设缝宽） Failed。 *
+- `ReadingpavementStats` data class，`core/host/readingpavement/ReadingpavementStats.kt:12`，文件 36 行 —— 阅读铺地统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingpavilionHost` class，`core/host/readingpavilion/ReadingpavilionHost.kt:24`，文件 252 行 —— 阅读亭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，跨度  立柱数钳制、 遮蔽率折算与漏风判定收口在本类，接线侧只能发事件
+- `PavilionSpec` data class，`core/host/readingpavilion/ReadingpavilionModel.kt:14`，文件 73 行 —— 阅读亭规格（不可变，外部只读）。 @property spanDp 亭顶跨度（dp），钳到 [300, 1200]（判据①）。 @prope
+- `PavilionState` data class，`core/host/readingpavilion/ReadingpavilionModel.kt:26`，文件 73 行 —— 阅读亭状态快照（不可变，外部只读）。 @property spec 当前阅读亭规格；未设跨度时跨度恒 0、立柱数 1（判据⑥ Empty 口
+- `ReadingpavilionEvent` sealed interface，`core/host/readingpavilion/ReadingpavilionModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读亭发动作，跨度  立柱数规则收口在 [ReadingpavilionHost]。 *
+- `ReadingpavilionMark` enum class，`core/host/readingpavilion/ReadingpavilionModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  亭漏风  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingpavilionStage` enum class，`core/host/readingpavilion/ReadingpavilionModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  leaky） Empty（未设跨度） Failed。 *
+- `ReadingpavilionStats` data class，`core/host/readingpavilion/ReadingpavilionStats.kt:12`，文件 36 行 —— 阅读亭统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingpergolaHost` class，`core/host/readingpergola/ReadingpergolaHost.kt:22`，文件 226 行 —— 庭院阅读藤架状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，架高  藤蔓钳制 与过暗判定收口在本类，接线侧只能发事件不能就地
+- `PergolaSpec` data class，`core/host/readingpergola/ReadingpergolaModel.kt:15`，文件 71 行 —— 藤架规格（不可变，外部只读）。 @property pergolaHeightDp 架高（dp），钳到 [220, 500]，越界计 cla
+- `PergolaState` data class，`core/host/readingpergola/ReadingpergolaModel.kt:27`，文件 71 行 —— 藤架状态快照（不可变，外部只读）。 @property spec 当前藤架规格。 @property shade 遮阴度 = min(1, 
+- `ReadingpergolaEvent` sealed interface，`core/host/readingpergola/ReadingpergolaModel.kt:34`，文件 71 行 —— 事件封闭集合：排版侧发动作，架高  藤蔓钳制与过暗判定规则收口在 [ReadingpergolaHost]。 *
+- `ReadingpergolaMark` enum class，`core/host/readingpergola/ReadingpergolaModel.kt:47`，文件 71 行 —— 本包内收口标记：常规接受  层级钳制  藤架过暗  空态或 Failed 拒入  重复幂等。 *
+- `ReadingpergolaStage` enum class，`core/host/readingpergola/ReadingpergolaModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（有 clamped  tooDark） Empty（未设架高） Failed。 *
+- `ReadingpergolaStats` data class，`core/host/readingpergola/ReadingpergolaStats.kt:11`，文件 35 行 —— 阅读藤架统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingpergulaHost` class，`core/host/readingpergula/ReadingpergulaHost.kt:22`，文件 255 行 —— 阅读前廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊柱与跨距 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件
+- `PergulaSpec` data class，`core/host/readingpergula/ReadingpergulaModel.kt:14`，文件 73 行 —— 前廊规格（不可变，外部只读）。 @property colonnade 廊柱数，钳到 [2, 40]（判据①）。 @property eav
+- `PergulaState` data class，`core/host/readingpergula/ReadingpergulaModel.kt:26`，文件 73 行 —— 前廊状态快照（不可变，外部只读）。 @property spec 当前前廊规格；无廊况时廊柱恒 2、跨距恒 0.5（判据⑥ Empty 口径
+- `ReadingpergulaEvent` sealed interface，`core/host/readingpergula/ReadingpergulaModel.kt:33`，文件 73 行 —— 事件封闭集合：封面侧发动作，前廊规则收口在 [ReadingpergulaHost]。 *
+- `ReadingpergulaMark` enum class，`core/host/readingpergula/ReadingpergulaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  漏光置位  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingpergulaStage` enum class，`core/host/readingpergula/ReadingpergulaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  leaking） Empty（未设廊柱） Failed。 *
+- `ReadingpergulaStats` data class，`core/host/readingpergula/ReadingpergulaStats.kt:12`，文件 36 行 —— 阅读前廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingperistyleHost` class，`core/host/readingperistyle/ReadingperistyleHost.kt:23`，文件 259 行 —— 阅读列柱廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱数  柱粗比钳制、 节奏折算与遮景判定收口在本类，接线侧只能发事
+- `PeristyleSpec` data class，`core/host/readingperistyle/ReadingperistyleModel.kt:14`，文件 73 行 ⚠同名2处 —— 列柱廊规格（不可变，外部只读）。 @property columnCount 柱数，钳到 [6, 40]（判据①）。 @property c
+- `PeristyleState` data class，`core/host/readingperistyle/ReadingperistyleModel.kt:26`，文件 73 行 ⚠同名2处 —— 列柱廊状态快照（不可变，外部只读）。 @property spec 当前列柱廊规格；未设柱数时柱数恒 6、柱粗比恒 1（判据⑥ Empty 
+- `ReadingperistyleEvent` sealed interface，`core/host/readingperistyle/ReadingperistyleModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读列柱廊发动作，柱数  柱粗比规则收口在 [ReadingperistyleHost]。 *
+- `ReadingperistyleMark` enum class，`core/host/readingperistyle/ReadingperistyleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  遮景  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingperistyleStage` enum class，`core/host/readingperistyle/ReadingperistyleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  blocksView） Empty（未设柱数） Failed。 *
+- `ReadingperistyleStats` data class，`core/host/readingperistyle/ReadingperistyleStats.kt:12`，文件 36 行 —— 阅读列柱廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `Readingperistyle2Host` class，`core/host/readingperistyle2/Readingperistyle2Host.kt:16`，文件 160 行 —— 周柱廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱数  遮荫钳制、 在廊人数封顶落地与满廊判定收口在本类，接线侧只能发
+- `PeristyleSpec` data class，`core/host/readingperistyle2/Readingperistyle2Model.kt:14`，文件 76 行 ⚠同名2处 —— 周柱廊规格（不可变，外部只读）。 @property columnCount 廊柱数（容人档），钳到 [2, 64]（判据①）。 @prop
+- `PeristyleState` data class，`core/host/readingperistyle2/Readingperistyle2Model.kt:26`，文件 76 行 ⚠同名2处 —— 周柱廊状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property 
+- `Readingperistyle2Event` sealed interface，`core/host/readingperistyle2/Readingperistyle2Model.kt:33`，文件 76 行 —— 事件封闭集合：周柱廊发动作，进出  遮荫规则收口在 [Readingperistyle2Host]。 *
+- `PeristyleMark` enum class，`core/host/readingperistyle2/Readingperistyle2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  满廊达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `PeristyleStage` enum class，`core/host/readingperistyle2/Readingperistyle2Model.kt:70`，文件 76 行 —— 宿主四态：Open（廊空待入） Walking（有人未达满廊） Crowded（满廊） Closed（已复位）。 *
+- `Readingperistyle2Stats` data class，`core/host/readingperistyle2/Readingperistyle2Stats.kt:13`，文件 69 行 —— 周柱廊统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消
+- `ReadingphrontisterionHost` class，`core/host/readingphrontisterion/ReadingphrontisterionHost.kt:23`，文件 260 行 —— 思辨室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，坐席  时段钳制、 专注深度折算与昏沉判定收口在本类，接线侧只能发事件
+- `PhrontisterionSpec` data class，`core/host/readingphrontisterion/ReadingphrontisterionModel.kt:14`，文件 73 行 —— 思辨室规格（不可变，外部只读）。 @property seats 坐席数，钳到 [1, 40]（判据①）。 @property quietH
+- `PhrontisterionState` data class，`core/host/readingphrontisterion/ReadingphrontisterionModel.kt:26`，文件 73 行 —— 思辨室状态快照（不可变，外部只读）。 @property spec 当前规格；未设坐席时数恒 1、时段恒 0（判据⑥ Empty 口径）。 
+- `ReadingphrontisterionEvent` sealed interface，`core/host/readingphrontisterion/ReadingphrontisterionModel.kt:33`，文件 73 行 —— 事件封闭集合：思辨室发动作，专注规则收口在 [ReadingphrontisterionHost]。 *
+- `ReadingphrontisterionMark` enum class，`core/host/readingphrontisterion/ReadingphrontisterionModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  昏沉  同参幂等  空态拒入  非有限输入进 Failed（预留）。 *
+- `ReadingphrontisterionStage` enum class，`core/host/readingphrontisterion/ReadingphrontisterionModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  drowsy） Empty（未设坐席） Failed。 *
+- `ReadingphrontisterionStats` data class，`core/host/readingphrontisterion/ReadingphrontisterionStats.kt:12`，文件 36 行 —— 思辨室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingpinacothecaHost` class，`core/host/readingpinacotheca/ReadingpinacothecaHost.kt:23`，文件 254 行 ⚠同名2处 —— 阅读图画陈列廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，画框数  顶灯排数钳制、 动线顺畅度折算与眩光判定收口在本类，
+- `PinacothecaSpec` data class，`core/host/readingpinacotheca/ReadingpinacothecaModel.kt:14`，文件 73 行 ⚠同名2处 —— 陈列廊规格（不可变，外部只读）。 @property frameCount 画框数，钳到 [4, 120]（判据①）。 @property 
+- `PinacothecaState` data class，`core/host/readingpinacotheca/ReadingpinacothecaModel.kt:26`，文件 73 行 ⚠同名2处 —— 陈列廊状态快照（不可变，外部只读）。 @property spec 当前陈列廊规格；未设画框时画框数恒 4、顶灯排数恒 1（判据⑥ Empt
+- `ReadingpinacothecaEvent` sealed interface，`core/host/readingpinacotheca/ReadingpinacothecaModel.kt:33`，文件 73 行 ⚠同名2处 —— 事件封闭集合：观览侧发动作，画框数  顶灯排数规则收口在 [ReadingpinacothecaHost]。 *
+- `ReadingpinacothecaMark` enum class，`core/host/readingpinacotheca/ReadingpinacothecaModel.kt:46`，文件 73 行 ⚠同名2处 —— 本包内收口标记：常规接受  越界钳制  眩光  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingpinacothecaStage` enum class，`core/host/readingpinacotheca/ReadingpinacothecaModel.kt:67`，文件 73 行 ⚠同名2处 —— 宿主四态：Ready  Degraded（有 clamped  glaring） Empty（未设画框） Failed。 *
+- `ReadingpinacothecaStats` data class，`core/host/readingpinacotheca/ReadingpinacothecaStats.kt:12`，文件 36 行 ⚠同名2处 —— 阅读图画陈列廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snap
+- `ReadingpinacothecaHost` class，`core/host/readingpinacotheca2/ReadingpinacothecaHost.kt:8`，文件 79 行 ⚠同名2处 —— 画廊 Host：用途为接收 [ReadingpinacothecaEvent]，收口规格校验、挂画数钳制、阈值判定与四态迁移； 适用条件：纯
+- `PinacothecaSpec` data class，`core/host/readingpinacotheca2/ReadingpinacothecaModel.kt:14`，文件 63 行 ⚠同名2处 —— 画廊规格（不可变，外部只读）。 @property wallCount 展墙数量，判据① 钳在 [1,40]。 @property ligh
+- `ReadingpinacothecaStage` enum class，`core/host/readingpinacotheca2/ReadingpinacothecaModel.kt:25`，文件 63 行 ⚠同名2处 —— 四态穷尽（判据⑥）：空墙 Bare  挂画中 Hanging  挂满 Full  闭馆 Closed。 *
+- `ReadingpinacothecaMark` enum class，`core/host/readingpinacotheca2/ReadingpinacothecaModel.kt:28`，文件 63 行 ⚠同名2处 —— 处置标记：常规落改  同参幂等未改  复位。 *
+- `PinacothecaState` data class，`core/host/readingpinacotheca2/ReadingpinacothecaModel.kt:38`，文件 63 行 ⚠同名2处 —— 画廊状态快照（不可变，外部只读）。 @property spec 当前规格。 @property hung 当前挂画数；判据③ 封顶 wal
+- `ReadingpinacothecaEvent` sealed class，`core/host/readingpinacotheca2/ReadingpinacothecaModel.kt:46`，文件 63 行 ⚠同名2处 —— 事件封闭集合：动作只经 [ReadingpinacothecaHost.dispatch] 收口，规格校验与阈值判定不外泄。 *
+- `ReadingpinacothecaMarkEntry` data class，`core/host/readingpinacotheca2/ReadingpinacothecaModel.kt:62`，文件 63 行 —— 本包内收口标记条目：记录某次处置的标记与备注，仅供审计快照使用。 *
+- `ReadingpinacothecaStats` data class，`core/host/readingpinacotheca2/ReadingpinacothecaStats.kt:7`，文件 33 行 ⚠同名2处 —— 画廊计数统计（monoid）：用途为累计事件次数、落改次数与幂等次数；适用条件：纯 JVM，可序列化比对。 结合律：merge(a, mer
+- `ReadingplinthHost` class，`core/host/readingplinth/ReadingplinthHost.kt:23`，文件 239 行 —— 读台座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，重心偏移  配重公式与钳制回落规则收口在本类，接线侧只能发事件不能就地
+- `PlinthSpec` data class，`core/host/readingplinth/ReadingplinthModel.kt:15`，文件 75 行 ⚠同名3处 —— 读台座规格（不可变，外部只读）。 @property tiltDeg 支架倾角（度），钳到 [0,60]，越界计 clamped（判据①）。
+- `PlinthState` data class，`core/host/readingplinth/ReadingplinthModel.kt:27`，文件 75 行 ⚠同名3处 —— 读台座状态快照（不可变，外部只读）。 @property spec 当前倾角与书厚；未设倾角时为 Empty（判据⑥）。 @property
+- `ReadingplinthEvent` sealed interface，`core/host/readingplinth/ReadingplinthModel.kt:34`，文件 75 行 —— 事件封闭集合：设倾角  设书厚  复位；钳制、配重与幂等规则收口在 [ReadingplinthHost]。 *
+- `ReadingplinthMark` enum class，`core/host/readingplinth/ReadingplinthModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  倾角或书厚钳制  配重触发  连续相同幂等  拒入  非法输入。 *
+- `ReadingplinthStage` enum class，`core/host/readingplinth/ReadingplinthModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  needWeight） Empty（未设倾角） Failed。 *
+- `ReadingplinthStats` data class，`core/host/readingplinth/ReadingplinthStats.kt:13`，文件 39 行 —— 读台座统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingporchHost` class，`core/host/readingporch/ReadingporchHost.kt:17`，文件 250 行 —— 阅读外廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱距与檐挑深钳制、 遮阳折算与眩雨判定收口在本类，接线侧只能发事件不
+- `PorchSpec` data class，`core/host/readingporch/ReadingporchModel.kt:14`，文件 73 行 —— 阅读外廊规格（不可变，外部只读）。 @property columnSpanMm 柱距（mm），钳到 [600, 3000]（判据①）。 @
+- `PorchState` data class，`core/host/readingporch/ReadingporchModel.kt:26`，文件 73 行 —— 阅读外廊状态快照（不可变，外部只读）。 @property spec 当前外廊规格；未设柱距时柱距取下限、檐挑深取下限（判据⑥ Empty）
+- `ReadingporchEvent` sealed interface，`core/host/readingporch/ReadingporchModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，柱距  檐挑深钳制与眩雨判定收口在 [ReadingporchHost]。 *
+- `ReadingporchMark` enum class，`core/host/readingporch/ReadingporchModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  眩雨  同参幂等  拒入  非法输入进 Failed。 *
+- `ReadingporchStage` enum class，`core/host/readingporch/ReadingporchModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  rainDrift） Empty（未设柱距） Failed。 *
+- `ReadingporchStats` data class，`core/host/readingporch/ReadingporchStats.kt:12`，文件 36 行 —— 阅读外廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingpropylaeumHost` class，`core/host/readingpropylaeum/ReadingpropylaeumHost.kt:17`，文件 245 行 —— 阅读门廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱数  进深钳制、 仪式感折算与遮光判定收口在本类，接线侧只能发事件
+- `PropylaeumSpec` data class，`core/host/readingpropylaeum/ReadingpropylaeumModel.kt:14`，文件 73 行 —— 门廊规格（不可变，外部只读）。 @property columnCount 柱数，钳到 [2, 12]（判据①）。 @property de
+- `PropylaeumState` data class，`core/host/readingpropylaeum/ReadingpropylaeumModel.kt:26`，文件 73 行 —— 门廊状态快照（不可变，外部只读）。 @property spec 当前门廊规格；未设柱数时柱数恒 0、进深 0（判据⑥ Empty 口径）。
+- `ReadingpropylaeumEvent` sealed interface，`core/host/readingpropylaeum/ReadingpropylaeumModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读门廊发动作，仪式感规则收口在 [ReadingpropylaeumHost]。 *
+- `ReadingpropylaeumMark` enum class，`core/host/readingpropylaeum/ReadingpropylaeumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  遮光  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingpropylaeumStage` enum class，`core/host/readingpropylaeum/ReadingpropylaeumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  shadowed） Empty（未设柱数） Failed。 *
+- `ReadingpropylaeumStats` data class，`core/host/readingpropylaeum/ReadingpropylaeumStats.kt:12`，文件 36 行 —— 阅读门廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingpulpitHost` class，`core/host/readingpulpit/ReadingpulpitHost.kt:24`，文件 265 行 —— 讲经台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，倾角  扶手钳制、 舒适度折算与压腕判定收口在本类，接线侧只能发事件不
+- `PulpitSpec` data class，`core/host/readingpulpit/ReadingpulpitModel.kt:14`，文件 73 行 —— 讲经台规格（不可变，外部只读）。 @property topTiltDeg 台面倾角（度），钳到 [0, 45]（判据①）。 @proper
+- `PulpitState` data class，`core/host/readingpulpit/ReadingpulpitModel.kt:26`，文件 73 行 —— 讲经台状态快照（不可变，外部只读）。 @property spec 当前讲经台规格；未设倾角时倾角恒下限 0、扶手高恒下限 600（判据⑥ 
+- `ReadingpulpitEvent` sealed interface，`core/host/readingpulpit/ReadingpulpitModel.kt:33`，文件 73 行 —— 事件封闭集合：讲经台发动作，倾角  扶手规则收口在 [ReadingpulpitHost]。 *
+- `ReadingpulpitMark` enum class，`core/host/readingpulpit/ReadingpulpitModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  压腕  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingpulpitStage` enum class，`core/host/readingpulpit/ReadingpulpitModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  wristPressed） Empty（未设倾角） Failed。 *
+- `ReadingpulpitStats` data class，`core/host/readingpulpit/ReadingpulpitStats.kt:12`，文件 36 行 —— 讲经台统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingpyxHost` class，`core/host/readingpyx/ReadingpyxHost.kt:17`，文件 246 行 —— 阅读圣饼匣柜状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，匣格数与锁舌数 钳制、启闭庄重折算与卡涩判定收口在本类，接线侧只
+- `PyxSpec` data class，`core/host/readingpyx/ReadingpyxModel.kt:14`，文件 73 行 —— 圣饼匣柜规格（不可变，外部只读）。 @property compartmentCount 匣格数，钳到 [1, 12]（判据①）。 @pro
+- `PyxState` data class，`core/host/readingpyx/ReadingpyxModel.kt:26`，文件 73 行 —— 圣饼匣柜状态快照（不可变，外部只读）。 @property spec 当前匣柜规格；未设匣格时格数取下限、锁舌取下限（判据⑥ Empty）。
+- `ReadingpyxEvent` sealed interface，`core/host/readingpyx/ReadingpyxModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，匣柜规则收口在 [ReadingpyxHost]。 *
+- `ReadingpyxMark` enum class，`core/host/readingpyx/ReadingpyxModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  卡涩  同参幂等  拒入  非法输入进 Failed。 *
+- `ReadingpyxStage` enum class，`core/host/readingpyx/ReadingpyxModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sticking） Empty（未设匣格） Failed。 *
+- `ReadingpyxStats` data class，`core/host/readingpyx/ReadingpyxStats.kt:12`，文件 36 行 —— 圣饼匣柜统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingrefectoriumHost` class，`core/host/readingrefectorium/ReadingrefectoriumHost.kt:17`，文件 250 行 —— 阅读修习食堂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，长桌钳制、 补给折算与拥塞判定收口在本类，接线侧只能发事件不能就
+- `RefectoriumSpec` data class，`core/host/readingrefectorium/ReadingrefectoriumModel.kt:14`，文件 73 行 —— 修习食堂规格（不可变，外部只读）。 @property longTableCount 长桌数，钳到 [1, 20]（判据①）。 @prope
+- `RefectoriumState` data class，`core/host/readingrefectorium/ReadingrefectoriumModel.kt:26`，文件 73 行 —— 修习食堂状态快照（不可变，外部只读）。 @property spec 当前食堂规格；未设长桌时长桌恒 0、取书口恒 0（判据⑥ Empty 
+- `ReadingrefectoriumEvent` sealed interface，`core/host/readingrefectorium/ReadingrefectoriumModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读修习食堂发动作，补给折算与拥塞判定收口在 [ReadingrefectoriumHost]。 *
+- `ReadingrefectoriumMark` enum class，`core/host/readingrefectorium/ReadingrefectoriumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  拥塞  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingrefectoriumStage` enum class，`core/host/readingrefectorium/ReadingrefectoriumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  jammed） Empty（未设长桌） Failed。 *
+- `ReadingrefectoriumStats` data class，`core/host/readingrefectorium/ReadingrefectoriumStats.kt:12`，文件 36 行 —— 阅读修习食堂统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ReadingrefectoryHost` class，`core/host/readingrefectory/ReadingrefectoryHost.kt:23`，文件 246 行 —— 阅读膳堂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座数  翻台钳制、 续航折算与翻台紧判定收口在本类，接线侧只能发事件
+- `RefectorySpec` data class，`core/host/readingrefectory/ReadingrefectoryModel.kt:14`，文件 70 行 —— 膳堂规格（不可变，外部只读）。 @property seatCount 座数，钳到 [4, 60]（判据①）。 @property tabl
+- `RefectoryState` data class，`core/host/readingrefectory/ReadingrefectoryModel.kt:26`，文件 70 行 —— 膳堂状态快照（不可变，外部只读）。 @property spec 当前膳堂规格；未设座数前座数取下限、翻台次数取下限（判据⑥ Empty 口
+- `ReadingrefectoryEvent` sealed interface，`core/host/readingrefectory/ReadingrefectoryModel.kt:33`，文件 70 行 —— 事件封闭集合：膳堂发动作，座数  翻台规则收口在 [ReadingrefectoryHost]。 *
+- `ReadingrefectoryMark` enum class，`core/host/readingrefectory/ReadingrefectoryModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  越界钳制  翻台紧  同参幂等  空态拒入。 *
+- `ReadingrefectoryStage` enum class，`core/host/readingrefectory/ReadingrefectoryModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  pressed） Empty（未设座数） Failed。 *
+- `ReadingrefectoryStats` data class，`core/host/readingrefectory/ReadingrefectoryStats.kt:12`，文件 36 行 —— 阅读膳堂统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingribbonHost` class，`core/host/readingribbon/ReadingribbonHost.kt:21`，文件 183 行 —— 丝带书签状态机迁移器（纯 JVM，可单测）：事件进、不可变快照出；几何归一收口在本类，不读系统时钟。 迁移要点（对应派单判据）： - 判据①
+- `RibbonSpec` data class，`core/host/readingribbon/ReadingribbonModel.kt:12`，文件 57 行 ⚠同名2处 —— 丝带几何规格：[progress] ∈ [0,1] 为阅读进度落点；[lengthDp] 为垂带长度（dp）； [knot] 为打结位置（相
+- `RibbonState` data class，`core/host/readingribbon/ReadingribbonModel.kt:21`，文件 57 行 —— 丝带状态快照：[spec] 为几何规格，[colorKind] 为丝带配色名；不可变，外部只读。
+- `RibbonEvent` sealed interface，`core/host/readingribbon/ReadingribbonModel.kt:27`，文件 57 行 —— 事件封闭集合：阅读页发动作，几何归一收口在 [ReadingribbonHost]。 *
+- `RibbonMark` enum class，`core/host/readingribbon/ReadingribbonModel.kt:43`，文件 57 行 —— 本包内收口标记。 [PLAIN] 常规接受；[REJECTED] 进度回退被拒；[CLAMPED] 进度  带长  打结被钳在边界； [IN
+- `RibbonStage` enum class，`core/host/readingribbon/ReadingribbonModel.kt:51`，文件 57 行 —— 宿主四态：Ready  Degraded（有 clampedinvalid） Empty（未设进度） Failed（非有限浮点）。 *
+- `ReadingribbonStats` data class，`core/host/readingribbon/ReadingribbonStats.kt:11`，文件 33 行 —— 丝带书签统计只读快照（累计计数，不参与状态判定）；data class 由编译器生成 copyequalshashCodetoString，
+- `ReadingscholaHost` class，`core/host/readingschola/ReadingscholaHost.kt:23`，文件 254 行 —— 学园状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，讲席  轮次钳制、 秩序折算与嘈杂判定收口在本类，接线侧只能发事件不能就
+- `ScholaSpec` data class，`core/host/readingschola/ReadingscholaModel.kt:14`，文件 73 行 —— 学园规格（不可变，外部只读）。 @property lecterns 讲席数，钳到 [1, 60]（判据①）。 @property swee
+- `ScholaState` data class，`core/host/readingschola/ReadingscholaModel.kt:26`，文件 73 行 —— 学园状态快照（不可变，外部只读）。 @property spec 当前学园规格；未设讲席时数恒 1、轮次恒 0（判据⑥ Empty 口径）。
+- `ReadingscholaEvent` sealed interface，`core/host/readingschola/ReadingscholaModel.kt:33`，文件 73 行 —— 事件封闭集合：学园发动作，研读规则收口在 [ReadingscholaHost]。 *
+- `ReadingscholaMark` enum class，`core/host/readingschola/ReadingscholaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  嘈杂  同参幂等  空态拒入  非有限输入进 Failed（预留）。 *
+- `ReadingscholaStage` enum class，`core/host/readingschola/ReadingscholaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  noisy） Empty（未设讲席） Failed。 *
+- `ReadingscholaStats` data class，`core/host/readingschola/ReadingscholaStats.kt:12`，文件 36 行 —— 学园统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ReadingscriniumHost` class，`core/host/readingscrinium/ReadingscriniumHost.kt:27`，文件 259 行 —— 阅读卷轴匣状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格宽  卷轴数钳制、 顺手度折算与挤压判定收口在本类，接线侧只能发
+- `ScriniumSpec` data class，`core/host/readingscrinium/ReadingscriniumModel.kt:14`，文件 73 行 ⚠同名2处 —— 阅读卷轴匣规格（不可变，外部只读）。 @property slotWidthMm 格位宽度（毫米），钳到 [60, 600]（判据①）。 @
+- `ScriniumState` data class，`core/host/readingscrinium/ReadingscriniumModel.kt:26`，文件 73 行 ⚠同名2处 —— 阅读卷轴匣状态快照（不可变，外部只读）。 @property spec 当前卷轴匣规格；未设格宽时宽度恒下限 60、卷轴数恒下限 1（判据⑥
+- `ReadingscriniumEvent` sealed interface，`core/host/readingscrinium/ReadingscriniumModel.kt:33`，文件 73 行 —— 事件封闭集合：卷轴匣发动作，格宽  卷轴数规则收口在 [ReadingscriniumHost]。 *
+- `ReadingscriniumMark` enum class，`core/host/readingscrinium/ReadingscriniumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  挤压  同参幂等  空态拒入  非法输入进 Failed。 *
+- `ReadingscriniumStage` enum class，`core/host/readingscrinium/ReadingscriniumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  squeezed） Empty（未设格宽） Failed。 *
+- `ReadingscriniumStats` data class，`core/host/readingscrinium/ReadingscriniumStats.kt:13`，文件 39 行 —— 阅读卷轴匣统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `Readingscrinium2Host` class，`core/host/readingscrinium2/Readingscrinium2Host.kt:16`，文件 152 行 —— 书匣室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，匣容  封缄度钳制、 在册匣数封顶落地与满匣封缄判定收口在本类，接线侧
+- `ScriniumSpec` data class，`core/host/readingscrinium2/Readingscrinium2Model.kt:14`，文件 76 行 ⚠同名2处 —— 书匣室规格（不可变，外部只读）。 @property capsuleCount 匣容（可藏书匣上限），钳到 [1, 80]（判据①）。 @p
+- `ScriniumState` data class，`core/host/readingscrinium2/Readingscrinium2Model.kt:26`，文件 76 行 ⚠同名2处 —— 书匣室状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property 
+- `Readingscrinium2Event` sealed interface，`core/host/readingscrinium2/Readingscrinium2Model.kt:33`，文件 76 行 —— 事件封闭集合：书匣室发动作，入匣  启封  封缄  复位规则收口在 [Readingscrinium2Host]。 *
+- `ScriniumMark` enum class，`core/host/readingscrinium2/Readingscrinium2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  满匣封缄  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `ScriniumStage` enum class，`core/host/readingscrinium2/Readingscrinium2Model.kt:70`，文件 76 行 —— 宿主四态：Empty（空匣未藏） Stored（已藏未满） Sealed（满匣封缄） Opened（已启封）。 *
+- `Readingscrinium2Stats` data class，`core/host/readingscrinium2/Readingscrinium2Stats.kt:13`，文件 69 行 —— 书匣室统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消
+- `ReadingscriptoriumHost` class，`core/host/readingscriptorium/ReadingscriptoriumHost.kt:23`，文件 257 行 —— 缮写室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，抄手数  案台长钳制、 产能折算与拥挤判定收口在本类，接线侧只能发事件
+- `ScriptoriumSpec` data class，`core/host/readingscriptorium/ReadingscriptoriumModel.kt:14`，文件 73 行 —— 缮写室规格（不可变，外部只读）。 @property scribeCount 抄手数，钳到 [1, 24]（判据①）。 @property 
+- `ScriptoriumState` data class，`core/host/readingscriptorium/ReadingscriptoriumModel.kt:26`，文件 73 行 —— 缮写室状态快照（不可变，外部只读）。 @property spec 当前缮写室规格；未设抄手时抄手数恒下限 1、案台长恒下限 600（判据⑥
+- `ReadingscriptoriumEvent` sealed interface，`core/host/readingscriptorium/ReadingscriptoriumModel.kt:33`，文件 73 行 —— 事件封闭集合：缮写室发动作，抄手数  案台长规则收口在 [ReadingscriptoriumHost]。 *
+- `ReadingscriptoriumMark` enum class，`core/host/readingscriptorium/ReadingscriptoriumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  拥挤  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingscriptoriumStage` enum class，`core/host/readingscriptorium/ReadingscriptoriumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  crowded） Empty（未设抄手） Failed。 *
+- `ReadingscriptoriumStats` data class，`core/host/readingscriptorium/ReadingscriptoriumStats.kt:12`，文件 36 行 —— 缮写室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `Readingscriptorium2Host` class，`core/host/readingscriptorium2/Readingscriptorium2Host.kt:17`，文件 212 行 —— 抄写室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，行数累加、锐度钳制 与写满  装订判定收口在本类，接线侧只能发事件不能
+- `Scriptorium2Spec` data class，`core/host/readingscriptorium2/Readingscriptorium2Model.kt:14`，文件 73 行 —— 抄写室规格（不可变，外部只读）。 @property lineCap 抄写行数上限，钳到 [1, 200]，越界计 clamped（判据①）
+- `Scriptorium2State` data class，`core/host/readingscriptorium2/Readingscriptorium2Model.kt:26`，文件 73 行 —— 抄写室状态快照（不可变，外部只读）。 @property spec 当前规格。 @property lines 已抄写行数；每次 Write
+- `Readingscriptorium2Event` sealed interface，`core/host/readingscriptorium2/Readingscriptorium2Model.kt:33`，文件 73 行 —— 事件封闭集合：抄写发动作，行数累加、锐度钳制与写满  装订判定规则收口在 [Readingscriptorium2Host]。 *
+- `Scriptorium2Mark` enum class，`core/host/readingscriptorium2/Readingscriptorium2Model.kt:49`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  写满  同参幂等  终态或非法输入拒入。 *
+- `Scriptorium2Stage` enum class，`core/host/readingscriptorium2/Readingscriptorium2Model.kt:67`，文件 73 行 —— 宿主四态：Idle（未动笔） Writing（抄写中） CapReached（写满） Bound（已装订）。 *
+- `Readingscriptorium2Stats` data class，`core/host/readingscriptorium2/Readingscriptorium2Stats.kt:12`，文件 64 行 —— 抄写室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ReadingSessionHost` class，`core/host/readingsession/ReadingSessionHost.kt:23`，文件 244 行 —— 阅读会话状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - [SessionEvent.Begin] 已有开口会话时先把旧
+- `SessionState` data class，`core/host/readingsession/ReadingSessionModel.kt:28`，文件 95 行 —— 阅读会话快照（不可变，外部只读）。 @property bookId 当前开口会话所属书号；null 表示无会话。 @property st
+- `SessionEvent` sealed interface，`core/host/readingsession/ReadingSessionModel.kt:49`，文件 95 行 —— 阅读会话事件封闭集合：迁移规则收口在 [ReadingSessionHost]。 *
+- `SessionMark` enum class，`core/host/readingsession/ReadingSessionModel.kt:71`，文件 95 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `SessionStage` enum class，`core/host/readingsession/ReadingSessionModel.kt:89`，文件 95 行 —— 宿主显式状态。 [Ready] 正常记账；[Degraded] 出现过 invalid 或 rolled；[Empty] 无开口会话；[Fa
+- `ReadingSessionStats` data class，`core/host/readingsession/ReadingSessionStats.kt:14`，文件 36 行 —— 阅读会话统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `ReadingshadowHost` class，`core/host/readingshadow/ReadingshadowHost.kt:23`，文件 243 行 —— 阅读阴影状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，投影钳制、 阴影深度折算与过暗判定收口在本类，接线侧只能发事件不能就
+- `ShadowSpec` data class，`core/host/readingshadow/ReadingshadowModel.kt:14`，文件 73 行 —— 阴影规格（不可变，外部只读）。 @property castLengthDp 投影长度（dp），钳到 [0, 800]（判据①）。 @pro
+- `ShadowState` data class，`core/host/readingshadow/ReadingshadowModel.kt:26`，文件 73 行 —— 阴影状态快照（不可变，外部只读）。 @property spec 当前阴影规格；未设投影时投影恒 0、高角恒 90（判据⑥ Empty 口径
+- `ReadingshadowEvent` sealed interface，`core/host/readingshadow/ReadingshadowModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读侧发动作，阴影规则收口在 [ReadingshadowHost]。 *
+- `ReadingshadowMark` enum class，`core/host/readingshadow/ReadingshadowModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  过暗  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingshadowStage` enum class，`core/host/readingshadow/ReadingshadowModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  tooDark） Empty（未设投影） Failed。 *
+- `ReadingshadowStats` data class，`core/host/readingshadow/ReadingshadowStats.kt:12`，文件 36 行 —— 阅读阴影统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingSpeedHost` class，`core/host/readingspeed/ReadingSpeedHost.kt:27`，文件 195 行 —— 阅读速度状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 只保留窗口内样本，窗口外剔除计 pruned（判据①）； - 
+- `SpeedSample` data class，`core/host/readingspeed/ReadingSpeedModel.kt:24`，文件 94 行 ⚠同名3处 —— 单条阅读样本。 @property atMs 样本时间戳（epoch 毫秒，由事件携带，Host 不取系统时钟）。 @property ch
+- `SpeedState` data class，`core/host/readingspeed/ReadingSpeedModel.kt:36`，文件 94 行 —— 速度状态快照（不可变，外部只读）。 @property samples 窗口内保留的样本（按到达顺序）。 @property windowM
+- `ReadingSpeedEvent` sealed interface，`core/host/readingspeed/ReadingSpeedModel.kt:53`，文件 94 行 —— 速度事件封闭集合：迁移规则收口在 [ReadingSpeedHost]。 *
+- `ReadingSpeedMark` enum class，`core/host/readingspeed/ReadingSpeedModel.kt:69`，文件 94 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `ReadingSpeedStage` enum class，`core/host/readingspeed/ReadingSpeedModel.kt:79`，文件 94 行 —— 宿主显式状态：[Ready] 正常；[Degraded] 有剔除  丢弃  零跨度  裁剪；[Empty] 无样本；[Failed] 失败预
+- `ReadingSpeedStats` data class，`core/host/readingspeed/ReadingSpeedStats.kt:15`，文件 41 行 —— 阅读速度统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `ReadingSprintResult` data class，`core/host/readingsprint/ReadingSprintHost.kt:45`，文件 235 行 —— 状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。 @param state 迁移后的冲刺快照 @param mark 判定标
+- `ReadingSprintHost` class，`core/host/readingsprint/ReadingSprintHost.kt:64`，文件 235 行 —— 阅读冲刺状态机（纯 JVM，无渲染、无系统时钟）。 迁移口径（对应派单判据）： - 判据①：phase 只允许 IDLE  FOCUS  B
+- `SprintGoal` data class，`core/host/readingsprint/ReadingSprintModel.kt:10`，文件 77 行 —— 阅读冲刺目标：总轮数、每轮专注分钟、轮间休息分钟。 @param rounds 专注轮数；入参越界由 Host 钳到 [1, 12] @pa
+- `SprintState` data class，`core/host/readingsprint/ReadingSprintModel.kt:24`，文件 77 行 —— 阅读冲刺只读快照：当前目标、所处阶段、当前轮次、阶段内已耗毫秒。 @param goal 当前目标；null 表示尚未开始 @param p
+- `ReadingSprintEvent` sealed interface，`core/host/readingsprint/ReadingSprintModel.kt:37`，文件 77 行 —— 阅读冲刺状态机输入事件封闭集合。 视觉层只把计时与操作翻译成这些事件；阶段推进全部收口在 [ReadingSprintHost]，外部不得就
+- `ReadingSprintMark` enum class，`core/host/readingsprint/ReadingSprintModel.kt:60`，文件 77 行 —— 事件处置标记：OK 正常通过；REJECTED 被规则拦截；NOOP 事件被忽略；CLAMPED 字段被钳制；ADVANCED 阶段推进。 
+- `ReadingSprintStage` enum class，`core/host/readingsprint/ReadingSprintModel.kt:70`，文件 77 行 —— 宿主显式四态：Ready  Degraded  Empty  Failed。 *
+- `ReadingSprintStats` data class，`core/host/readingsprint/ReadingSprintStats.kt:15`，文件 77 行 —— 阅读冲刺状态机只读累计统计：事件总数、被拒数、忽略数、钳制数、阶段推进数。 为什么独立于判定：统计只做累计上报，不参与状态迁移；两个口径分开
+- `ReadingSprintStatsRecorder` class，`core/host/readingsprint/ReadingSprintStats.kt:40`，文件 77 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `ReadingstairHost` class，`core/host/readingstair/ReadingstairHost.kt:24`，文件 270 行 —— 阅读阶梯状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，踏步高  踏面深钳制、 舒适度折算与陡危判定收口在本类，接线侧只能发
+- `StairSpec` data class，`core/host/readingstair/ReadingstairModel.kt:14`，文件 73 行 —— 阶梯规格（不可变，外部只读）。 @property riserMm 踏步高（毫米），钳到 [120, 220]（判据①）。 @propert
+- `StairState` data class，`core/host/readingstair/ReadingstairModel.kt:26`，文件 73 行 —— 阶梯状态快照（不可变，外部只读）。 @property spec 当前阶梯规格；未设踏步时踏步高恒 170、踏面深恒 300（判据⑥ Emp
+- `ReadingstairEvent` sealed interface，`core/host/readingstair/ReadingstairModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读阶梯发动作，踏步高  踏面深规则收口在 [ReadingstairHost]。 *
+- `ReadingstairMark` enum class，`core/host/readingstair/ReadingstairModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  陡危  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingstairStage` enum class，`core/host/readingstair/ReadingstairModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  steep） Empty（未设踏步） Failed。 *
+- `ReadingstairStats` data class，`core/host/readingstair/ReadingstairStats.kt:12`，文件 36 行 —— 阅读阶梯统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingStatsChartHost` class，`core/host/readingstatschart/ReadingStatsChartHost.kt:25`，文件 201 行 —— 阅读时长统计图迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 桶数按档位：WEEK 7  MONTH 30  YEAR 12
+- `RangeKind` enum class，`core/host/readingstatschart/ReadingStatsChartModel.kt:20`，文件 97 行 —— 统计范围档位：周  月  年。 *
+- `DayReading` data class，`core/host/readingstatschart/ReadingStatsChartModel.kt:32`，文件 97 行 —— 单日阅读记录。 @property dayIndex 范围起点内的序号（周 0..6  月 0..29  年 0..365）。 @prope
+- `ChartState` data class，`core/host/readingstatschart/ReadingStatsChartModel.kt:45`，文件 97 行 —— 图表快照（不可变，外部只读）。 @property range 当前档位。 @property points 聚合后的桶序列，长度恒等于 [
+- `ChartEvent` sealed interface，`core/host/readingstatschart/ReadingStatsChartModel.kt:64`，文件 97 行 —— 图表事件封闭集合：迁移规则收口在 [ReadingStatsChartHost]。 *
+- `ChartStage` enum class，`core/host/readingstatschart/ReadingStatsChartModel.kt:80`，文件 97 行 —— 宿主显式状态：Ready  Degraded(有 invalid 或 padded)  Empty  Failed。 *
+- `ChartMark` enum class，`core/host/readingstatschart/ReadingStatsChartModel.kt:88`，文件 97 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `ReadingStatsChartStats` data class，`core/host/readingstatschart/ReadingStatsChartStats.kt:16`，文件 42 行 —— 阅读时长统计图统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条
+- `ReadingsteleHost` class，`core/host/readingstele/ReadingsteleHost.kt:23`，文件 233 行 —— 阅读碑座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，稳定性与托架 规则收口在本类，接线侧只能发事件不能就地改状态；适用条
+- `SteleSpec` data class，`core/host/readingstele/ReadingsteleModel.kt:14`，文件 73 行 —— 碑座规格（不可变，外部只读）。 @property steleHeightMm 碑高 mm，钳到 [300, 2000]（判据①）。 @pr
+- `SteleState` data class，`core/host/readingstele/ReadingsteleModel.kt:26`，文件 73 行 —— 碑座状态快照（不可变，外部只读）。 @property spec 当前碑座规格；未设碑高时碑高取下限、倾角取 0（判据⑥ Empty）。 @
+- `ReadingsteleEvent` sealed interface，`core/host/readingstele/ReadingsteleModel.kt:33`，文件 73 行 —— 事件封闭集合：碑帖侧发动作，碑座规则收口在 [ReadingsteleHost]。 *
+- `ReadingsteleMark` enum class，`core/host/readingstele/ReadingsteleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需托架  同参幂等  拒入  非有限输入进 Failed。 *
+- `ReadingsteleStage` enum class，`core/host/readingstele/ReadingsteleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  needCradle） Empty（未设碑高） Failed。 *
+- `ReadingsteleStats` data class，`core/host/readingstele/ReadingsteleStats.kt:12`，文件 36 行 —— 阅读碑座统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingstoaHost` class，`core/host/readingstoa/ReadingstoaHost.kt:23`，文件 254 行 —— 阅读柱廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，开间  檐高钳制、 遮阳游走折算与闷热判定收口在本类，接线侧只能发事
+- `StoaSpec` data class，`core/host/readingstoa/ReadingstoaModel.kt:14`，文件 73 行 —— 阅读柱廊规格（不可变，外部只读）。 @property bayCount 开间数，钳到 [3, 40]（判据①）。 @property ea
+- `StoaState` data class，`core/host/readingstoa/ReadingstoaModel.kt:26`，文件 73 行 —— 阅读柱廊状态快照（不可变，外部只读）。 @property spec 当前柱廊规格；未设开间时开间恒下限 3、檐高恒下限 2000（判据⑥ 
+- `ReadingstoaEvent` sealed interface，`core/host/readingstoa/ReadingstoaModel.kt:33`，文件 73 行 —— 事件封闭集合：柱廊发动作，开间  檐高规则收口在 [ReadingstoaHost]。 *
+- `ReadingstoaMark` enum class，`core/host/readingstoa/ReadingstoaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  闷热  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingstoaStage` enum class，`core/host/readingstoa/ReadingstoaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  stuffy） Empty（未设开间） Failed。 *
+- `ReadingstoaStats` data class，`core/host/readingstoa/ReadingstoaStats.kt:12`，文件 36 行 —— 阅读柱廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingstudyHost` class，`core/host/readingstudy/ReadingstudyHost.kt:26`，文件 259 行 —— 阅读书斋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，书案  窗光钳制、 静读专注折算与眩光判定收口在本类，接线侧只能发事
+- `StudySpec` data class，`core/host/readingstudy/ReadingstudyModel.kt:14`，文件 73 行 —— 书斋规格（不可变，外部只读）。 @property deskCount 书案数，钳到 [1, 6]（判据①）。 @property wind
+- `StudyState` data class，`core/host/readingstudy/ReadingstudyModel.kt:26`，文件 73 行 —— 书斋状态快照（不可变，外部只读）。 @property spec 当前书斋规格；未设书案时书案数恒下限 1、窗光比恒下限 0（判据⑥ Emp
+- `ReadingstudyEvent` sealed interface，`core/host/readingstudy/ReadingstudyModel.kt:33`，文件 73 行 —— 事件封闭集合：书斋发动作，书案  窗光规则收口在 [ReadingstudyHost]。 *
+- `ReadingstudyMark` enum class，`core/host/readingstudy/ReadingstudyModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  眩光  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingstudyStage` enum class，`core/host/readingstudy/ReadingstudyModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  glare） Empty（未设书案） Failed。 *
+- `ReadingstudyStats` data class，`core/host/readingstudy/ReadingstudyStats.kt:12`，文件 36 行 —— 阅读书斋统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingtabernaHost` class，`core/host/readingtaberna/ReadingtabernaHost.kt:20`，文件 251 行 —— 阅读酒馆状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柜台位钳制、 热闹折算与嘈杂判定收口在本类，接线侧只能发事件不能就地
+- `TabernaSpec` data class，`core/host/readingtaberna/ReadingtabernaModel.kt:14`，文件 73 行 —— 酒馆规格（不可变，外部只读）。 @property counterSeats 柜台位，钳到 [1, 12]（判据①）。 @property 
+- `TabernaState` data class，`core/host/readingtaberna/ReadingtabernaModel.kt:26`，文件 73 行 —— 酒馆状态快照（不可变，外部只读）。 @property spec 当前酒馆规格；未设柜台位时柜台位恒 0、酒坛数 0（判据⑥ Empty 口
+- `ReadingtabernaEvent` sealed interface，`core/host/readingtaberna/ReadingtabernaModel.kt:33`，文件 73 行 —— 事件封闭集合：酒馆发动作，热闹与嘈杂规则收口在 [ReadingtabernaHost]。 *
+- `ReadingtabernaMark` enum class，`core/host/readingtaberna/ReadingtabernaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  嘈杂  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingtabernaStage` enum class，`core/host/readingtaberna/ReadingtabernaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  noisy） Empty（未设柜台位） Failed。 *
+- `ReadingtabernaStats` data class，`core/host/readingtaberna/ReadingtabernaStats.kt:12`，文件 36 行 —— 阅读酒馆统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingtablinumHost` class，`core/host/readingtablinum/ReadingtablinumHost.kt:26`，文件 257 行 —— 阅读档案书房状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数  卷轴数钳制、 可达性折算与拥挤判定收口在本类，接线侧只能
+- `TablinumSpec` data class，`core/host/readingtablinum/ReadingtablinumModel.kt:14`，文件 73 行 ⚠同名2处 —— 书房规格（不可变，外部只读）。 @property shelfTiers 架阁层数，钳到 [1, 6]（判据①）。 @property sc
+- `TablinumState` data class，`core/host/readingtablinum/ReadingtablinumModel.kt:26`，文件 73 行 ⚠同名2处 —— 书房状态快照（不可变，外部只读）。 @property spec 当前书房规格；未设层数时层数恒 1、卷轴数恒 10（判据⑥ Empty 口
+- `ReadingtablinumEvent` sealed interface，`core/host/readingtablinum/ReadingtablinumModel.kt:33`，文件 73 行 —— 事件封闭集合：书房侧发动作，层数  卷轴数规则收口在 [ReadingtablinumHost]。 *
+- `ReadingtablinumMark` enum class，`core/host/readingtablinum/ReadingtablinumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  拥挤  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingtablinumStage` enum class，`core/host/readingtablinum/ReadingtablinumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  crowded） Empty（未设层数） Failed。 *
+- `ReadingtablinumStats` data class，`core/host/readingtablinum/ReadingtablinumStats.kt:12`，文件 36 行 —— 阅读档案书房统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `Readingtablinum2Host` class，`core/host/readingtablinum2/Readingtablinum2Host.kt:24`，文件 202 行 —— 书斋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，架格档数  采光档钳制、 册数上下限收口与满架判定收口在本类，接线侧只能
+- `TablinumSpec` data class，`core/host/readingtablinum2/Readingtablinum2Model.kt:14`，文件 76 行 ⚠同名2处 —— 书斋规格（不可变，外部只读）。 @property shelfSlots 架格档数，钳到 [1, 120]（判据①）。 @property 
+- `TablinumState` data class，`core/host/readingtablinum2/Readingtablinum2Model.kt:26`，文件 76 行 ⚠同名2处 —— 书斋状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property v
+- `TablinumEvent` sealed interface，`core/host/readingtablinum2/Readingtablinum2Model.kt:33`，文件 76 行 —— 事件封闭集合：书斋发动作，上架  下架  采光规则收口在 [Readingtablinum2Host]。 *
+- `TablinumMark` enum class，`core/host/readingtablinum2/Readingtablinum2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  满架  同参幂等  非正册数拒入  非有限输入进 INVALID。 *
+- `TablinumStage` enum class，`core/host/readingtablinum2/Readingtablinum2Model.kt:70`，文件 76 行 —— 宿主四态：Bare（空架） Filling（上架未满） Full（满架） Shut（已复位）。 *
+- `Readingtablinum2Stats` data class，`core/host/readingtablinum2/Readingtablinum2Stats.kt:13`，文件 69 行 —— 书斋统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费
+- `ReadingtabulariumHost` class，`core/host/readingtabularium/ReadingtabulariumHost.kt:17`，文件 256 行 —— 阅读档案库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柜列钳制、 查档速率折算与积压判定收口在本类，接线侧只能发事件不能
+- `TabulariumSpec` data class，`core/host/readingtabularium/ReadingtabulariumModel.kt:14`，文件 73 行 —— 档案库规格（不可变，外部只读）。 @property cabinetColumnCount 柜列数，钳到 [2, 40]（判据①）。 @pr
+- `TabulariumState` data class，`core/host/readingtabularium/ReadingtabulariumModel.kt:26`，文件 73 行 —— 档案库状态快照（不可变，外部只读）。 @property spec 当前档案库规格；未设柜列时柜列恒 0、检索牌 0（判据⑥ Empty 口
+- `ReadingtabulariumEvent` sealed interface，`core/host/readingtabularium/ReadingtabulariumModel.kt:33`，文件 73 行 —— 事件封闭集合：阅读档案库发动作，查档速率规则收口在 [ReadingtabulariumHost]。 *
+- `ReadingtabulariumMark` enum class，`core/host/readingtabularium/ReadingtabulariumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  积压  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingtabulariumStage` enum class，`core/host/readingtabularium/ReadingtabulariumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  backlogged） Empty（未设柜列） Failed。 *
+- `ReadingtabulariumStats` data class，`core/host/readingtabularium/ReadingtabulariumStats.kt:12`，文件 36 行 —— 阅读档案库统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingterraceHost` class，`core/host/readingterrace/ReadingterraceHost.kt:22`，文件 226 行 —— 阅读露台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，露台宽  围板高钳制与 外露判定收口在本类，接线侧只能发事件不能就地
+- `TerraceSpec` data class，`core/host/readingterrace/ReadingterraceModel.kt:14`，文件 70 行 —— 露台规格（不可变，外部只读）。 @property terraceWidthDp 露台宽（dp），钳到 [400, 2000]，越界计 cl
+- `TerraceState` data class，`core/host/readingterrace/ReadingterraceModel.kt:26`，文件 70 行 —— 露台状态快照（不可变，外部只读）。 @property spec 当前露台规格。 @property privacy 私密感 = min(1
+- `ReadingterraceEvent` sealed interface，`core/host/readingterrace/ReadingterraceModel.kt:33`，文件 70 行 —— 事件封闭集合：排版侧发动作，露台宽  围板高钳制与外露判定规则收口在 [ReadingterraceHost]。 *
+- `ReadingterraceMark` enum class，`core/host/readingterrace/ReadingterraceModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  层级钳制  私密不足外露  空态或 Failed 拒入  重复幂等。 *
+- `ReadingterraceStage` enum class，`core/host/readingterrace/ReadingterraceModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  exposed） Empty（未设露台宽） Failed。 *
+- `ReadingterraceStats` data class，`core/host/readingterrace/ReadingterraceStats.kt:11`，文件 35 行 —— 阅读露台统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingThemeHost` class，`core/host/readingtheme/ReadingThemeHost.kt:25`，文件 213 行 —— 阅读主题状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：五种主题各有写死内置调色板；查表落空防御性回落 DAY
+- `ThemeKind` enum class，`core/host/readingtheme/ReadingThemeModel.kt:8`，文件 182 行 —— 阅读主题种类：日间  夜间  纸墨  护眼  纯黑 OLED。 封闭枚举，不向外部暴露字符串解析；未知回落口径收口在 [ReadingThe
+- `ThemePalette` data class，`core/host/readingtheme/ReadingThemeModel.kt:33`，文件 182 行 —— 主题调色板（不可变值对象）。 @property bg 底色 ARGB 打包整数。 @property fg 字色 ARGB 打包整数。 @
+- `ThemeState` data class，`core/host/readingtheme/ReadingThemeModel.kt:47`，文件 182 行 —— 阅读主题快照（不可变，外部只读）。 @property kind 当前主题种类。 @property palette 当前生效调色板；[Re
+- `ReadingThemeEvent` sealed interface，`core/host/readingtheme/ReadingThemeModel.kt:57`，文件 182 行 —— 主题事件封闭集合：视觉侧只负责把用户选择  光感读数翻译成事件，迁移规则收口在 [ReadingThemeHost]。
+- `ThemeMark` enum class，`core/host/readingtheme/ReadingThemeModel.kt:76`，文件 182 行 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `ThemeStage` enum class，`core/host/readingtheme/ReadingThemeModel.kt:106`，文件 182 行 —— 宿主显式状态： - [Ready] 常规； - [Degraded] 出现过非法种类  低对比覆盖； - [Empty] 尚未取到任何光感读
+- `ReadingThemeModel` object，`core/host/readingtheme/ReadingThemeModel.kt:116`，文件 182 行 —— 主题内置调色板表与口径常量（数值写死在本文件，不读外部资源）。
+- `ReadingThemeStats` data class，`core/host/readingtheme/ReadingThemeStats.kt:17`，文件 45 行 —— 阅读主题统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `ReadingthermopoliumHost` class，`core/host/readingthermopolium/ReadingthermopoliumHost.kt:26`，文件 259 行 —— 阅读酒食店状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，酒瓮  吧台钳制、 坐饮热度折算与拥挤判定收口在本类，接线侧只能发
+- `ThermopoliumSpec` data class，`core/host/readingthermopolium/ReadingthermopoliumModel.kt:14`，文件 73 行 —— 酒食店规格（不可变，外部只读）。 @property jarCount 酒瓮数，钳到 [2, 60]（判据①）。 @property cou
+- `ThermopoliumState` data class，`core/host/readingthermopolium/ReadingthermopoliumModel.kt:26`，文件 73 行 —— 酒食店状态快照（不可变，外部只读）。 @property spec 当前酒食店规格；未设酒瓮时瓮数恒 2、吧台恒 6000（判据⑥ Empt
+- `ReadingthermopoliumEvent` sealed interface，`core/host/readingthermopolium/ReadingthermopoliumModel.kt:33`，文件 73 行 —— 事件封闭集合：酒食店发动作，酒瓮  吧台规则收口在 [ReadingthermopoliumHost]。 *
+- `ReadingthermopoliumMark` enum class，`core/host/readingthermopolium/ReadingthermopoliumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  拥挤  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingthermopoliumStage` enum class，`core/host/readingthermopolium/ReadingthermopoliumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  jammed） Empty（未设酒瓮） Failed。 *
+- `ReadingthermopoliumStats` data class，`core/host/readingthermopolium/ReadingthermopoliumStats.kt:12`，文件 36 行 —— 阅读酒食店统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadingTimerHost` class，`core/host/readingtimer/ReadingTimerHost.kt:25`，文件 208 行 —— 阅读计时状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 前台开口段累计，后台结算暂停；开口段不读时钟，起点  截止全靠
+- `TimerState` data class，`core/host/readingtimer/ReadingTimerModel.kt:27`，文件 89 行 —— 计时状态快照（不可变，外部只读）。 @property sessionStartMs 当前开口段起点；null 表示后台  未开始。 @pr
+- `TimerEvent` sealed interface，`core/host/readingtimer/ReadingTimerModel.kt:46`，文件 89 行 —— 计时事件封闭集合：迁移规则收口在 [ReadingTimerHost]。 *
+- `TimerStage` enum class，`core/host/readingtimer/ReadingTimerModel.kt:65`，文件 89 行 —— 宿主显式状态。 [Ready] 正常计时；[Degraded] 存在被丢弃的过短片段；[Empty] 尚未开始；[Failed] 时间倒流 
+- `TimerMark` enum class，`core/host/readingtimer/ReadingTimerModel.kt:73`，文件 89 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `ReadingTimerStats` data class，`core/host/readingtimer/ReadingTimerStats.kt:14`，文件 36 行 —— 阅读计时统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `ReadingtransomHost` class，`core/host/readingtransom/ReadingtransomHost.kt:23`，文件 246 行 —— 阅读气窗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，窗高  风力钳制、 通风量折算与吹动判定收口在本类，接线侧只能发事件
+- `TransomSpec` data class，`core/host/readingtransom/ReadingtransomModel.kt:14`，文件 73 行 —— 气窗规格（不可变，外部只读）。 @property ventHeightDp 窗高 dp，钳到 [80, 320]，越界计 clamped（
+- `TransomState` data class，`core/host/readingtransom/ReadingtransomModel.kt:26`，文件 73 行 —— 气窗状态快照（不可变，外部只读）。 @property spec 当前气窗规格；未设窗高时窗高 0、风力 0（判据⑥ Empty 口径）。 
+- `ReadingtransomEvent` sealed interface，`core/host/readingtransom/ReadingtransomModel.kt:33`，文件 73 行 —— 事件封闭集合：读书位侧发动作，通风量与吹动规则收口在 [ReadingtransomHost]。 *
+- `ReadingtransomMark` enum class，`core/host/readingtransom/ReadingtransomModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  吹动书页  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingtransomStage` enum class，`core/host/readingtransom/ReadingtransomModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  pageFlutter） Empty（未设窗高） Failed。 *
+- `ReadingtransomStats` data class，`core/host/readingtransom/ReadingtransomStats.kt:12`，文件 36 行 —— 阅读气窗统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingverandaHost` class，`core/host/readingveranda/ReadingverandaHost.kt:24`，文件 234 行 —— 阅读游廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，挡风度折算与 避风判定、钳制回落规则收口在本类，接线侧只能发事件不能
+- `VerandaSpec` data class，`core/host/readingveranda/ReadingverandaModel.kt:15`，文件 75 行 —— 阅读游廊规格（不可变，外部只读）。 @property verandaDepthDp 廊深（dp），钳到 [400,1600]，越界计 cl
+- `VerandaState` data class，`core/host/readingveranda/ReadingverandaModel.kt:27`，文件 75 行 —— 阅读游廊状态快照（不可变，外部只读）。 @property spec 当前廊深与栏杆高；未设廊深时为 Empty（判据⑥）。 @proper
+- `ReadingverandaEvent` sealed interface，`core/host/readingveranda/ReadingverandaModel.kt:34`，文件 75 行 —— 事件封闭集合：设廊深  设栏杆高  复位；钳制、避风与幂等规则收口在 [ReadingverandaHost]。 *
+- `ReadingverandaMark` enum class，`core/host/readingveranda/ReadingverandaModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  廊深或栏杆高钳制  避风触发  连续相同幂等  拒入  非法输入。 *
+- `ReadingverandaStage` enum class，`core/host/readingveranda/ReadingverandaModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  sheltered） Empty（未设廊深） Failed。 *
+- `ReadingverandaStats` data class，`core/host/readingveranda/ReadingverandaStats.kt:13`，文件 39 行 —— 阅读游廊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingvergeHost` class，`core/host/readingverge/ReadingvergeHost.kt:23`，文件 203 行 —— 边缘标记状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，页高钳制  溢出判定 规则收口在本类，接线侧只能发事件不能就地改状态
+- `VergeSpec` data class，`core/host/readingverge/ReadingvergeModel.kt:14`，文件 61 行 ⚠同名2处 —— 边缘标记规格（不可变，外部只读）。 @property noteCount 批注数量；≤ 0 不画边缘标记，落 Empty（判据①⑥）。 @
+- `VergeState` data class，`core/host/readingverge/ReadingvergeModel.kt:26`，文件 61 行 ⚠同名2处 —— 边缘标记状态快照（不可变，外部只读）。 @property spec 当前规格；无批注时为 Empty（判据⑥）。 @property ti
+- `ReadingvergeEvent` sealed interface，`core/host/readingverge/ReadingvergeModel.kt:33`，文件 61 行 —— 事件封闭集合：边缘标记发动作，高度钳制  溢出判定规则收口在 [ReadingvergeHost]。 *
+- `ReadingvergeMark` enum class，`core/host/readingverge/ReadingvergeModel.kt:46`，文件 61 行 —— 本包内收口标记：常规接受  高度钳制  拒入  标记溢出  同值幂等。 *
+- `ReadingvergeStage` enum class，`core/host/readingverge/ReadingvergeModel.kt:55`，文件 61 行 —— 宿主四态：Ready  Degraded（有 clamped  overflow） Empty（无批注） Failed。 *
+- `ReadingvergeStats` data class，`core/host/readingverge/ReadingvergeStats.kt:12`，文件 36 行 —— 边缘标记统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingvestibuleHost` class，`core/host/readingvestibule/ReadingvestibuleHost.kt:24`，文件 256 行 —— 阅读门厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，进深与换气次数钳制、 过渡舒适折算与闷滞判定收口在本类，接线侧只能发
+- `VestibuleSpec` data class，`core/host/readingvestibule/ReadingvestibuleModel.kt:14`，文件 73 行 —— 门厅规格（不可变，外部只读）。 @property depthDp 门厅进深（dp），钳到 [300, 1500]（判据①）。 @prope
+- `VestibuleState` data class，`core/host/readingvestibule/ReadingvestibuleModel.kt:26`，文件 73 行 —— 门厅状态快照（不可变，外部只读）。 @property spec 当前门厅规格；未设进深时进深 300、换气 0（判据⑥ Empty 口径）
+- `ReadingvestibuleEvent` sealed interface，`core/host/readingvestibule/ReadingvestibuleModel.kt:33`，文件 73 行 —— 事件封闭集合：门厅侧发动作，过渡规则收口在 [ReadingvestibuleHost]。 *
+- `ReadingvestibuleMark` enum class，`core/host/readingvestibule/ReadingvestibuleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  闷滞  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingvestibuleStage` enum class，`core/host/readingvestibule/ReadingvestibuleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  stagnant） Empty（未设进深） Failed。 *
+- `ReadingvestibuleStats` data class，`core/host/readingvestibule/ReadingvestibuleStats.kt:12`，文件 36 行 —— 阅读门厅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingvestibulumHost` class，`core/host/readingvestibulum/ReadingvestibulumHost.kt:23`，文件 258 行 —— 阅读前厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，门洞  影壁钳制、 过渡缓冲折算与穿堂风判定收口在本类，接线侧只能发
+- `VestibulumSpec` data class，`core/host/readingvestibulum/ReadingvestibulumModel.kt:16`，文件 76 行 —— 前厅规格（不可变，外部只读）。 @property doorWidthMm 门洞宽度（毫米），钳到 [600, 3600]，越界计 clam
+- `VestibulumState` data class，`core/host/readingvestibulum/ReadingvestibulumModel.kt:28`，文件 76 行 —— 前厅状态快照（不可变，外部只读）。 @property spec 当前门洞宽度与影壁数；未设门洞时为 Empty（判据⑥）。 @proper
+- `ReadingvestibulumEvent` sealed interface，`core/host/readingvestibulum/ReadingvestibulumModel.kt:35`，文件 76 行 —— 事件封闭集合：设门洞宽度  设影壁数  复位；钳制、穿堂风与幂等规则收口在 [ReadingvestibulumHost]。 *
+- `ReadingvestibulumMark` enum class，`core/host/readingvestibulum/ReadingvestibulumModel.kt:48`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  穿堂风  同参幂等  空态拒入  预留非有限输入进 Failed。 *
+- `ReadingvestibulumStage` enum class，`core/host/readingvestibulum/ReadingvestibulumModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  draft） Empty（未设门洞） Failed。 *
+- `ReadingvestibulumStats` data class，`core/host/readingvestibulum/ReadingvestibulumStats.kt:12`，文件 36 行 —— 阅读前厅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ReadingvestryHost` class，`core/host/readingvestry/ReadingvestryHost.kt:23`，文件 249 行 —— 阅读圣器室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，册函  密存钳制、 珍藏度折算与霉变判定收口在本类，接线侧只能发事
+- `VestrySpec` data class，`core/host/readingvestry/ReadingvestryModel.kt:14`，文件 73 行 —— 圣器室规格（不可变，外部只读）。 @property codexCount 册函数，钳到 [1, 120]（判据①）。 @property 
+- `VestryState` data class，`core/host/readingvestry/ReadingvestryModel.kt:26`，文件 73 行 —— 圣器室状态快照（不可变，外部只读）。 @property spec 当前圣器室规格；未设册函时册数恒下限 1、等级恒 0（判据⑥ Empty
+- `ReadingvestryEvent` sealed interface，`core/host/readingvestry/ReadingvestryModel.kt:33`，文件 73 行 —— 事件封闭集合：圣器室发动作，册函  密存规则收口在 [ReadingvestryHost]。 *
+- `ReadingvestryMark` enum class，`core/host/readingvestry/ReadingvestryModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  霉变  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ReadingvestryStage` enum class，`core/host/readingvestry/ReadingvestryModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  mouldy） Empty（未设册函） Failed。 *
+- `ReadingvestryStats` data class，`core/host/readingvestry/ReadingvestryStats.kt:12`，文件 36 行 —— 阅读圣器室统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ReadPosHost` class，`core/host/readpos/ReadPosHost.kt:21`，文件 174 行 —— 阅读位置与翻页步进状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §2 判据）： - [PosState.pageInChapte
+- `PosState` data class，`core/host/readpos/ReadPosModel.kt:15`，文件 52 行 —— 位置快照。 @property chapterIndex 当前章节下标；-1 表示尚未设章节（Empty 态）。 @property pag
+- `PosEvent` sealed interface，`core/host/readpos/ReadPosModel.kt:22`，文件 52 行 —— 事件封闭集合：阅读侧发动作，迁移规则收口在 [ReadPosHost]。 *
+- `PosMark` enum class，`core/host/readpos/ReadPosModel.kt:43`，文件 52 行 —— 本包内收口标记。 [PLAIN] 常规步进；[CLAMPED] 位置越界被钳在边界内；[INVALID] 非法输入  空态翻页不动作。
+- `PosStage` enum class，`core/host/readpos/ReadPosModel.kt:46`，文件 52 行 —— 宿主四态：Ready  Degraded（页数缺失已按 1 处理） Empty（未设章节） Failed（携带 reason）。 *
+- `ReadPosStats` data class，`core/host/readpos/ReadPosStats.kt:11`，文件 33 行 ⚠同名2处 —— 阅读位置统计只读快照（累计计数，不参与状态判定）。 口径（对齐 §5 三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事
+- `ReadProgressHost` class，`core/host/readprogress/ReadProgressHost.kt:21`，文件 198 行 —— 进度与剩余计算状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §3 判据）： - percent = 已读页数  总页数，恒 ∈ 
+- `VolumePlan` data class，`core/host/readprogress/ReadProgressModel.kt:14`，文件 58 行 —— 分卷计划。 @property chapterCount 本卷章数；<=0 视为卷章数缺失。 @property pagesPerChapt
+- `ProgressState` data class，`core/host/readprogress/ReadProgressModel.kt:26`，文件 58 行 —— 进度快照。 @property percent 总进度，恒 ∈ [0,1]；总页数为 0 时记 0f，绝不记 NaN。 @property 
+- `ProgressEvent` sealed interface，`core/host/readprogress/ReadProgressModel.kt:33`，文件 58 行 —— 事件封闭集合：阅读侧发动作，迁移规则收口在 [ReadProgressHost]。 *
+- `ProgressMark` enum class，`core/host/readprogress/ReadProgressModel.kt:49`，文件 58 行 —— 本包内收口标记。 [PLAIN] 常规；[CLAMPED] 下标  剩余页数越界被钳；[INVALID] 空态更新或非法输入； [MISSI
+- `ProgressStage` enum class，`core/host/readprogress/ReadProgressModel.kt:52`，文件 58 行 —— 宿主四态：Ready  Degraded（有卷缺页数） Empty（未设计划或总页数为 0） Failed（携带 reason）。 *
+- `ReadProgressStats` data class，`core/host/readprogress/ReadProgressStats.kt:11`，文件 35 行 —— 进度统计只读快照（累计计数，不参与状态判定）。 口径（对齐 §5 三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；
+- `ReadRestoreHost` class，`core/host/readrestore/ReadRestoreHost.kt:21`，文件 172 行 —— 重启恢复与撤销状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §4 判据）： - [Save] 入栈，撤销栈深度上限 [MAX_D
+- `Snapshot` data class，`core/host/readrestore/ReadRestoreModel.kt:16`，文件 68 行 —— 阅读位置快照。 @property bookId 书号；空白视为非法输入。 @property chapterIndex 章节下标。 @pr
+- `RestoreState` data class，`core/host/readrestore/ReadRestoreModel.kt:30`，文件 68 行 ⚠同名2处 —— 恢复状态快照。 @property current 当前生效快照；null 表示无保存记录。 @property undoStack 撤销栈
+- `RestoreEvent` sealed interface，`core/host/readrestore/ReadRestoreModel.kt:37`，文件 68 行 —— 事件封闭集合：阅读侧发动作，迁移规则收口在 [ReadRestoreHost]。 *
+- `RestoreMark` enum class，`core/host/readrestore/ReadRestoreModel.kt:59`，文件 68 行 —— 本包内收口标记。 [PLAIN] 常规；[REJECTED] 栈空撤销  未命中取回被拒；[EVICTED] 超上限逐出最旧； [DEDUP
+- `RestoreStage` enum class，`core/host/readrestore/ReadRestoreModel.kt:62`，文件 68 行 —— 宿主四态：Ready  Degraded（有被逐出的撤销项） Empty（无保存记录） Failed（携带 reason）。 *
+- `ReadRestoreStats` data class，`core/host/readrestore/ReadRestoreStats.kt:11`，文件 37 行 —— 恢复  撤销统计只读快照（累计计数，不参与状态判定）。 口径（对齐 §5 三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一
+- `ReadsealHost` class，`core/host/readseal/ReadsealHost.kt:23`，文件 173 行 —— 读印状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 章数 ≤0 不落印，计 rejected。 - ② 每 3 章
+- `SealDot` data class，`core/host/readseal/ReadsealModel.kt:17`，文件 70 行 —— 单枚印位（不可变，外部只读）。 @property index 印位序号，从 0 递增（判据②）。 @property annotated 
+- `ReadsealState` data class，`core/host/readseal/ReadsealModel.kt:28`，文件 70 行 —— 读印状态快照（不可变，外部只读）。 @property dots 印位序列；超过 40 枚只保留最后 40 枚（判据⑤）。 @propert
+- `ReadsealEvent` sealed interface，`core/host/readseal/ReadsealModel.kt:34`，文件 70 行 —— 事件封闭集合：章节数据就绪、调印距、复位；迁移规则收口在 [ReadsealHost]。 *
+- `ReadsealMark` enum class，`core/host/readseal/ReadsealModel.kt:46`，文件 70 行 —— 处置标记：常规接受  印距越界钳制  批注印标  超量裁剪  拒入。 *
+- `ReadsealStage` enum class，`core/host/readseal/ReadsealModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded(有 markedclampedtrimmed)  Empty(无章)  Failed(携带 rea
+- `ReadsealStats` data class，`core/host/readseal/ReadsealStats.kt:10`，文件 34 行 —— 读印统计只读快照（累计计数，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 章数 ≤0  Failed 挡回；
+- `BucketSlot` data class，`core/host/recycle2/Bucket.kt:9`，文件 38 行 —— 分桶回执：落桶序号、是否超出尺寸上限。 @param index 桶序号；非法配置或负尺寸时为 -1 @param overflow 尺寸 
+- `Bucket2` class，`core/host/recycle2/Bucket.kt:19`，文件 38 行 —— 按尺寸等分入桶：[0, maxSize) 均分为 bucketCount 只桶；≥ maxSize 归末桶标 overflow。 口径与兜底
+- `PoolEntry` data class，`core/host/recycle2/Pool.kt:9`，文件 60 行 —— 取用回执：复用件还是新建件。 @param item 取出的对象 @param created 空池新建标 true；复用既有游离件标 fa
+- `Release2Result` data class，`core/host/recycle2/Pool.kt:16`，文件 60 行 —— 还回回执：是否为重复归还；重复件丢弃不入池。 @param doubleReturn 重复归还标 true：已在池内或未发出过的件二次还回
+- `Pool` class，`core/host/recycle2/Pool.kt:26`，文件 60 行 —— 泛型对象池：空池取用走工厂新建；还回入池复用。 口径与兜底： - 同一对象重复还回：第二次起标 doubleReturn 并丢弃，不重复占槽
+- `RecycleStats` data class，`core/host/recycle2/RecycleStats.kt:12`，文件 56 行 —— 对象池层只读快照：取用、还回、新建、重复归还、溢出支路计数。 @param acquireCount 取用总次数 @param releas
+- `RecycleStatsRecorder` class，`core/host/recycle2/RecycleStats.kt:27`，文件 56 行 —— 可变累加器：取用与还回决策点就地递增，取 [snapshot] 冻结一帧上报；本层不做回收。 *
+- `RelativityLabHost` class，`core/host/relativitylab/RelativityLabHost.kt:22`，文件 223 行 —— 实验步骤依赖拓扑迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 前置未完成时 [RelativityLabEvent.Run
+- `LabStep` data class，`core/host/relativitylab/RelativityLabModel.kt:17`，文件 82 行 —— 实验步骤。 @property id 步骤唯一标识，Run  Skip 按此对位。 @property label 展示名，不参与判定。 @
+- `LabState` data class，`core/host/relativitylab/RelativityLabModel.kt:30`，文件 82 行 —— 实验台状态快照（不可变）。 @property steps 已加载的步骤表（原始顺序）。 @property done 已完成步骤 id 集
+- `RelativityLabEvent` sealed interface，`core/host/relativitylab/RelativityLabModel.kt:37`，文件 82 行 —— 事件封闭集合：动作只经此进入 Host。 *
+- `LabMark` enum class，`core/host/relativitylab/RelativityLabModel.kt:52`，文件 82 行 —— 事件处置标记。 *
+- `LabStage` enum class，`core/host/relativitylab/RelativityLabModel.kt:70`，文件 82 行 —— 宿主显式状态：Ready  Degraded（成环或存在阻塞） Empty（未加载） Failed（不可解释的坏状态）。 *
+- `LabTerminal` enum class，`core/host/relativitylab/RelativityLabModel.kt:78`，文件 82 行 —— 单列终态：与三态并行，不占 [LabStage]；全部完成或跳过时置 [Done]。 *
+- `RelativityLabStats` data class，`core/host/relativitylab/RelativityLabStats.kt:14`，文件 38 行 —— 实验台统计快照（只读累计，不参与状态判定）。 口径（本包子集）： - eventTotal：Host 收到的每一条事件； - rejecte
+- `RestoreProgressHost` class，`core/host/restoreprogress/RestoreProgressHost.kt:21`，文件 159 行 —— 恢复进度状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：[RestoreProgressEvent.StepD
+- `RestoreStep` enum class，`core/host/restoreprogress/RestoreProgressModel.kt:12`，文件 68 行 —— 恢复步骤五态，顺序严格单调：SCAN → VALIDATE → EXTRACT → APPLY → VERIFY。 不存在跳步事件；[Res
+- `RestoreState` data class，`core/host/restoreprogress/RestoreProgressModel.kt:28`，文件 68 行 ⚠同名2处 —— 恢复状态快照（不可变，外部只读）。 @property step 当前步骤；失败时停在出错步骤，不回退。 @property percent
+- `RestoreProgressEvent` sealed interface，`core/host/restoreprogress/RestoreProgressModel.kt:36`，文件 68 行 —— 事件封闭集合：上层发动作，迁移规则收口在 [RestoreProgressHost]。 *
+- `RestoreProgressMark` enum class，`core/host/restoreprogress/RestoreProgressModel.kt:61`，文件 68 行 —— 本包内收口标记。 [PLAIN] 常规；[REJECTED] 进度回退  失败未处理时推进被拒；[CLAMPED] 进度越界被钳； [EXH
+- `RestoreProgressStats` data class，`core/host/restoreprogress/RestoreProgressStats.kt:12`，文件 38 行 —— 恢复进度统计快照（只读累计，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数 =
+- `ReviewPanelHost` class，`core/host/reviewpanel/ReviewPanelHost.kt:23`，文件 163 行 —— 评论面板迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - stars 钳到 [1,5]，越界计 clamped； - sent
+- `Sentiment` enum class，`core/host/reviewpanel/ReviewPanelModel.kt:15`，文件 97 行 —— 评论情感倾向；最终以 stars 推导值为准，外部传入值仅作对照。 *
+- `Review` data class，`core/host/reviewpanel/ReviewPanelModel.kt:30`，文件 97 行 —— 单条读者评论。 @property id 评论唯一标识。 @property user 读者昵称。 @property stars 星级，归
+- `ReviewState` data class，`core/host/reviewpanel/ReviewPanelModel.kt:45`，文件 97 行 —— 评论面板不可变快照。 @property reviews 归一化后的评论全量；可见筛选  排序由 Host 读取时施加。 @property
+- `ReviewEvent` sealed interface，`core/host/reviewpanel/ReviewPanelModel.kt:52`，文件 97 行 —— 事件封闭集合：动作只经此进入 Host，不允许外部就地改 [ReviewState]。 *
+- `ReviewMark` enum class，`core/host/reviewpanel/ReviewPanelModel.kt:70`，文件 97 行 —— 事件处置标记：最近一次事件被 Host 如何收口。 *
+- `ReviewStage` enum class，`core/host/reviewpanel/ReviewPanelModel.kt:91`，文件 97 行 —— 宿主显式状态：Ready  Degraded（有 clamped  derived  fallback） Empty（无评论） Failed
+- `ReviewPanelStats` data class，`core/host/reviewpanel/ReviewPanelStats.kt:16`，文件 40 行 —— 评论面板统计快照（只读累计，不参与状态判定）。 口径（本包子集）： - eventTotal：Host 收到的每一条事件； - reject
+- `RidgefoldHost` class，`core/host/ridgefold/RidgefoldHost.kt:22`，文件 244 行 —— 山脊折线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，归一与投影规则 收口在本类，接线侧只能发事件不能就地改状态；适用条件
+- `RidgePoint` data class，`core/host/ridgefold/RidgefoldModel.kt:14`，文件 76 行 —— 山脊折点（归一化之后不可变，外部只读）。 @property x 横轴位置，钳到 [0, 1]（判据②）。 @property height
+- `RidgeState` data class，`core/host/ridgefold/RidgefoldModel.kt:26`，文件 76 行 —— 山脊状态快照（不可变，外部只读）。 @property points 归一化去重之后的折点序列。 @property viewTilt 视点
+- `RidgefoldEvent` sealed interface，`core/host/ridgefold/RidgefoldModel.kt:33`，文件 76 行 —— 事件封闭集合：地形侧发动作，归一与投影规则收口在 [RidgefoldHost]。 *
+- `RidgeMark` enum class，`core/host/ridgefold/RidgefoldModel.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  高度非法  越界钳制  点不足成脊  同 x 去重  空态拒入。 *
+- `RidgeStage` enum class，`core/host/ridgefold/RidgefoldModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  invalid  deduped） Empty（无点） Failed。 *
+- `RidgefoldStats` data class，`core/host/ridgefold/RidgefoldStats.kt:12`，文件 38 行 —— 山脊折线统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `SandboxTurnHost` class，`core/host/sandboxturn/SandboxTurnHost.kt:23`，文件 241 行 —— 沙盘回合阵营对峙迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - [SandboxTurnEvent.Advance] 只把 
+- `Faction` data class，`core/host/sandboxturn/SandboxTurnModel.kt:19`，文件 84 行 —— 阵营。 @property id 阵营唯一标识，结算增量按此键对位。 @property name 展示名，不参与判定。 @property
+- `TurnState` data class，`core/host/sandboxturn/SandboxTurnModel.kt:34`，文件 84 行 ⚠同名2处 —— 回合状态快照（不可变）。 @property round 已完成结算的回合数；[pending] 为 true 表示回合已推进、尚未结算。 
+- `SandboxTurnEvent` sealed interface，`core/host/sandboxturn/SandboxTurnModel.kt:42`，文件 84 行 —— 事件封闭集合：动作只经此进入 Host，不允许外部就地改 [TurnState]。 *
+- `TurnMark` enum class，`core/host/sandboxturn/SandboxTurnModel.kt:60`，文件 84 行 ⚠同名2处 —— 事件处置标记：最近一次事件被 Host 如何收口。 *
+- `TurnStage` enum class，`core/host/sandboxturn/SandboxTurnModel.kt:78`，文件 84 行 ⚠同名2处 —— 宿主显式状态：Ready  Degraded（发生过钳制） Empty（无阵营表） Failed（不可解释的坏状态）。 *
+- `SandboxTurnStats` data class，`core/host/sandboxturn/SandboxTurnStats.kt:15`，文件 37 行 —— 沙盘回合统计快照（只读累计，不参与状态判定）。 口径（本包子集）： - eventTotal：Host 收到的每一条事件； - reject
+- `ScrollBeatHost` class，`core/host/scrollbeat/ScrollBeatHost.kt:24`，文件 188 行 —— 滚动节奏状态机迁移器（纯 JVM，可单测）。 职责：接收 [BeatEvent]，依据本包冻结的迁移规则产出下一个 [BeatState] 
+- `BeatState` data class，`core/host/scrollbeat/ScrollBeatModel.kt:18`，文件 72 行 —— 滚动位置快照。 @property offsetPx 当前滚动偏移（像素），钳在 [0, maxPx]。 @property velocit
+- `BeatEvent` sealed interface，`core/host/scrollbeat/ScrollBeatModel.kt:28`，文件 72 行 —— 事件封闭集合：视觉侧只发动作，Host 只认这一集合，外部不得就地改状态。
+- `BeatMark` enum class，`core/host/scrollbeat/ScrollBeatModel.kt:51`，文件 72 行 —— 最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[REJECTED] dtMs=0 速度不更新；[CLAMPED] 偏移越界
+- `BeatStage` enum class，`core/host/scrollbeat/ScrollBeatModel.kt:66`，文件 72 行 —— 宿主四态：必须显式落态。 [Ready] 常规滚动；[Degraded] 曾有越界 overscroll；[Empty] 未布局（maxPx
+- `ScrollBeatStats` data class，`core/host/scrollbeat/ScrollBeatStats.kt:10`，文件 34 行 —— 滚动节奏统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的非静止 Tick 事件；拒数 = dtMs=0 速度未更
+- `ScrollShadowHost` class，`core/host/scrollshadow/ScrollShadowHost.kt:25`，文件 155 行 —— 滚动投影状态机迁移器（纯 JVM，可单测）。 职责：接收 [ScrollShadowEvent]，依据本包冻结的迁移规则产出下一个 [Scr
+- `ShadowEdge` data class，`core/host/scrollshadow/ScrollShadowModel.kt:13`，文件 67 行 —— 双边阴影强度：top 为顶部投影，bottom 为底部投影，取值均在 [0,1]。
+- `ScrollState` data class，`core/host/scrollshadow/ScrollShadowModel.kt:22`，文件 67 行 —— 滚动快照：offset 为当前偏移（钳在 [0, maxOffset]），maxOffset 为可滚范围上限， edge 为按当前位置算出的
+- `ScrollShadowEvent` sealed interface，`core/host/scrollshadow/ScrollShadowModel.kt:31`，文件 67 行 —— 事件封闭集合：Host 只认这一集合，外部不得就地改状态。
+- `ShadowMark` enum class，`core/host/scrollshadow/ScrollShadowModel.kt:50`，文件 67 行 —— 最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[REJECTED] 未设 max 时滚动被拒；[CLAMPED] 偏移越界
+- `ShadowStage` enum class，`core/host/scrollshadow/ScrollShadowModel.kt:61`，文件 67 行 —— 宿主四态：[Ready] 常规；[Degraded] 曾有 clamped  remapped； [Empty] 未设 max；[Faile
+- `ScrollShadowStats` data class，`core/host/scrollshadow/ScrollShadowStats.kt:10`，文件 30 行 —— 滚动投影统计快照（只读累计，不参与状态判定）。 口径：eventTotal = Host 收到的事件总数；rejectedCount = 未
+- `SealcaseHost` class，`core/host/sealcase/SealcaseHost.kt:23`，文件 201 行 —— 印匣抽屉状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① sealName 空白兜底为「无名章」，计 filled。
+- `SealSlot` data class，`core/host/sealcase/SealcaseModel.kt:15`，文件 75 行 ⚠同名2处 —— 匣内一枚印章（不可变，外部只读）。 @property index 匣内隔层序号；同序号重复只保留先到者（判据③）。 @property s
+- `SealcaseState` data class，`core/host/sealcase/SealcaseModel.kt:27`，文件 75 行 —— 印匣状态快照（不可变，外部只读）。 @property slots 当前归一化后的印章清单。 @property opened 印匣抽屉是否
+- `SealcaseEvent` sealed interface，`core/host/sealcase/SealcaseModel.kt:33`，文件 75 行 —— 事件封闭集合：印章清单就绪、开合匣盖、复位；迁移规则收口在 [SealcaseHost]。 *
+- `SealcaseMark` enum class，`core/host/sealcase/SealcaseModel.kt:45`，文件 75 行 —— 处置标记：常规接受  空白名兜底  尺寸钳制  同序号去重  超量截断  拒入  非法输入。 *
+- `SealcaseStage` enum class，`core/host/sealcase/SealcaseModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded(有 filledclampeddedupedtrimmed)  Empty(无印)  Failed
+- `SealcaseStats` data class，`core/host/sealcase/SealcaseStats.kt:12`，文件 40 行 —— 印匣统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数 =
+- `SealPulseHost` class，`core/host/sealpulse/SealPulseHost.kt:24`，文件 229 行 —— 印章脉冲状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 压力越大墨色浓度越高，线性映射 0.2..1.0；压力超 
+- `SealSpec` data class，`core/host/sealpulse/SealPulseModel.kt:18`，文件 98 行 ⚠同名2处 —— 印章规格（不可变，外部只读）。 @property sizeDp 印面尺寸 dp，钳到 [24, 96]（判据②）。 @property p
+- `SealState` data class，`core/host/sealpulse/SealPulseModel.kt:31`，文件 98 行 —— 印章状态快照（不可变，外部只读）。 @property spec 归一化之后的规格。 @property phase 当前阶段名（IDLE 
+- `SealPulseEvent` sealed interface，`core/host/sealpulse/SealPulseModel.kt:38`，文件 98 行 —— 事件封闭集合：按下、抬起、规格下发、复位；迁移规则收口在 [SealPulseHost]。 *
+- `SealMark` enum class，`core/host/sealpulse/SealPulseModel.kt:53`，文件 98 行 —— 处置标记：常规接受  浓度封顶  越界钳制  非法阶段  拒入  完成一次盖印。 *
+- `SealStage` enum class，`core/host/sealpulse/SealPulseModel.kt:74`，文件 98 行 —— 宿主四态：Ready  Degraded(有 saturatedclampedinvalid)  Empty(未盖印)  Failed(携带
+- `SealPhase` enum class，`core/host/sealpulse/SealPulseModel.kt:82`，文件 98 行 —— 盖印阶段白名单：IDLE 静置  PRESSED 按落中  STAMPED 已落印（判据③）。 *
+- `SealPulseStats` data class，`core/host/sealpulse/SealPulseStats.kt:12`，文件 38 行 —— 印章脉冲统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `SealribbonHost` class，`core/host/sealribbon/SealribbonHost.kt:24`，文件 202 行 —— 印绶状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① weightG 钳到 [5, 120] g，越界计 clamp
+- `RibbonDrop` data class，`core/host/sealribbon/SealribbonModel.kt:19`，文件 76 行 —— 绶带垂坠快照（不可变，外部只读）。 @property weightG 印章重量（g），钳到 [5, 120]（判据①）。 @propert
+- `SealribbonState` data class，`core/host/sealribbon/SealribbonModel.kt:31`，文件 76 行 —— 印绶状态快照（不可变，外部只读）。 @property drop 归一化之后的垂坠数据。 @property anchored 当前是否悬挂
+- `SealribbonEvent` sealed interface，`core/host/sealribbon/SealribbonModel.kt:37`，文件 76 行 —— 事件封闭集合：挂印  计时长  解绶  复位；迁移规则收口在 [SealribbonHost]。 *
+- `SealribbonMark` enum class，`core/host/sealribbon/SealribbonModel.kt:52`，文件 76 行 —— 处置标记：常规接受  重量钳制  拒入  未悬挂空转  已解绶。 *
+- `SealribbonStage` enum class，`core/host/sealribbon/SealribbonModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded(有 clamped)  Empty(未悬挂)  Failed(携带 reason)。 *
+- `SealribbonStats` data class，`core/host/sealribbon/SealribbonStats.kt:11`，文件 35 行 —— 印绶统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数 =
+- `EngineHostState` sealed interface，`core/host/searchenginelist/SearchEngineListHost.kt:14`，文件 219 行 —— 引擎列表态显式四态：Ready  Degraded  Empty  Failed。 为什么不用 null 或空列表代替状态：空列表与「有引擎
+- `EngineMark` enum class，`core/host/searchenginelist/SearchEngineListHost.kt:40`，文件 219 行 —— 事件回执标记：OK 正常通过；INVALID 被规则拦截，状态不动。 *
+- `EngineResult` data class，`core/host/searchenginelist/SearchEngineListHost.kt:53`，文件 219 行 —— 状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。 @param state 迁移后的引擎列表态 @param mark 判定
+- `EngineStage` enum class，`core/host/searchenginelist/SearchEngineListHost.kt:60`，文件 219 行 —— 宿主显式状态枚举，供视觉层按态分流；与 [EngineHostState] 一一对应。 *
+- `SearchEngineListHost` class，`core/host/searchenginelist/SearchEngineListHost.kt:79`，文件 219 行 —— 搜索引擎列表状态机（纯 JVM，无网络、无渲染、不读系统时钟）。 迁移口径： - 全部引擎禁用时 [EngineEvent.Select] 
+- `EngineItem` data class，`core/host/searchenginelist/SearchEngineListModel.kt:11`，文件 62 行 —— 一个搜索引擎条目（纯数据，不含网络  平台类型）。 @param id 引擎唯一标识，稳定不变 @param name 展示名；空白时由 H
+- `EngineState` data class，`core/host/searchenginelist/SearchEngineListModel.kt:24`，文件 62 行 —— 引擎列表只读快照：引擎条目 + 当前选中引擎 id。 @param engines 上屏引擎，按 order 升序、序号冲突按 id 字典序
+- `EngineEvent` sealed interface，`core/host/searchenginelist/SearchEngineListModel.kt:35`，文件 62 行 —— 引擎列表状态机输入事件封闭集合。 视觉层只把用户操作翻译成这些事件；启用  排序  选中规则全部收口在 [SearchEngineListH
+- `SearchEngineListStats` data class，`core/host/searchenginelist/SearchEngineListStats.kt:15`，文件 77 行 —— 引擎列表状态机只读累计统计：事件总数、被拒数、非法数、稳定排序数、兜底数。 为什么独立于判定：统计只做累计上报，不参与状态迁移；两个口径分开
+- `SearchEngineListStatsRecorder` class，`core/host/searchenginelist/SearchEngineListStats.kt:40`，文件 77 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `HistoryHostState` sealed interface，`core/host/searchhistory/SearchHistoryHost.kt:14`，文件 237 行 —— 历史态显式四态：Ready  Degraded  Empty  Failed。 为什么不用 null 或空列表代替状态：空历史与「数据链路失
+- `HistoryMark` enum class，`core/host/searchhistory/SearchHistoryHost.kt:39`，文件 237 行 —— 事件回执标记：OK 正常通过；INVALID 被规则拦截，状态不动。 *
+- `HistoryResult` data class，`core/host/searchhistory/SearchHistoryHost.kt:52`，文件 237 行 —— 状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。 @param state 迁移后的历史态 @param mark 判定标记
+- `HistoryStage` enum class，`core/host/searchhistory/SearchHistoryHost.kt:59`，文件 237 行 —— 宿主显式状态枚举，供视觉层按态分流；与 [HistoryHostState] 一一对应。 *
+- `SearchHistoryHost` class，`core/host/searchhistory/SearchHistoryHost.kt:79`，文件 237 行 —— 搜索历史状态机（纯 JVM，无渲染、无存储、不读系统时钟）。 迁移口径： - 关键词归一：首尾 trim、连续空白折叠为单空格、小写归一；同
+- `HistoryEntry` data class，`core/host/searchhistory/SearchHistoryModel.kt:10`，文件 65 行 ⚠同名2处 —— 一条搜索历史条目（纯数据，不含存储  平台类型）。 @param keyword 归一后上屏词面；同一归一键在历史中只保留一条 @param
+- `HistoryState` data class，`core/host/searchhistory/SearchHistoryModel.kt:25`，文件 65 行 —— 历史只读快照：已排序条目列表 + 当前容量上限。 口径：条目顺序为 usedAtMs 降序（最新在前），同时刻按 keyword 字典序升序
+- `HistoryEvent` sealed interface，`core/host/searchhistory/SearchHistoryModel.kt:36`，文件 65 行 —— 历史状态机输入事件封闭集合。 视觉层只把用户操作翻译成这些事件；归一化、去重、逐出、排序规则全部收口在 [SearchHistoryHost
+- `SearchHistoryStats` data class，`core/host/searchhistory/SearchHistoryStats.kt:15`，文件 77 行 —— 历史状态机只读累计统计：事件总数、被拒数、合并数、逐出数、非法数。 为什么独立于判定：统计只做累计上报，不参与状态迁移；两个口径分开， 避免
+- `SearchHistoryStatsRecorder` class，`core/host/searchhistory/SearchHistoryStats.kt:40`，文件 77 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `SearchHitNavHost` class，`core/host/searchhitnav/SearchHitNavHost.kt:23`，文件 167 行 —— 命中跳转状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §4 判据）： - Next  Prev 沿拍平序列步进：组内到底进下一组
+- `Cursor` data class，`core/host/searchhitnav/SearchHitNavModel.kt:11`，文件 81 行 —— 命中定位游标：[groupIndex] 分组序号，[hitIndex] 组内命中序号。
+- `NavState` data class，`core/host/searchhitnav/SearchHitNavModel.kt:23`，文件 81 行 —— 跳转快照（不可变，外部只读）。 @property cursor 当前命中游标；无命中为 null。 @property pendingJu
+- `NavHit` data class，`core/host/searchhitnav/SearchHitNavModel.kt:30`，文件 81 行 —— 单条命中的定位载体（本包自声明，不依赖结果包类型）。 *
+- `NavGroup` data class，`core/host/searchhitnav/SearchHitNavModel.kt:36`，文件 81 行 —— 一组命中：[bookId] 书籍标识，[hits] 组内命中清单。 *
+- `NavEvent` sealed interface，`core/host/searchhitnav/SearchHitNavModel.kt:42`，文件 81 行 —— 跳转链封闭事件集合：视觉侧发动作，收口规则落在 [SearchHitNavHost]。 *
+- `NavMark` enum class，`core/host/searchhitnav/SearchHitNavModel.kt:68`，文件 81 行 —— 本包内收口标记。 [PLAIN] 常规步进  跳转；[REJECTED] 零命中步进被拒；[INVALID] JumpTo 越界不动作； [
+- `NavStage` enum class，`core/host/searchhitnav/SearchHitNavModel.kt:76`，文件 81 行 —— 宿主三态：[Ready] 有命中；[Degraded] 命中列表为空但曾有过；[Empty] 从未有命中。 *
+- `SearchHitNavStats` data class，`core/host/searchhitnav/SearchHitNavStats.kt:9`，文件 33 行 —— 命中跳转统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 零命中时步进被拒；非法数 = Ju
+- `SearchInputHost` class，`core/host/searchinput/SearchInputHost.kt:20`，文件 177 行 —— 搜索输入与防抖状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §2 判据）： - [QueryState.raw] 保留原文（含首
+- `QueryState` data class，`core/host/searchinput/SearchInputModel.kt:16`，文件 64 行 —— 当前输入快照（不可变，外部只读）。 @property raw 原始串，保留首尾空白与组合态原文，不做修剪。 @property trimm
+- `InputEvent` sealed interface，`core/host/searchinput/SearchInputModel.kt:24`，文件 64 行 —— 输入链封闭事件集合：视觉侧发动作，收口规则落在 [SearchInputHost]。 *
+- `InputMark` enum class，`core/host/searchinput/SearchInputModel.kt:50`，文件 64 行 —— 本包内收口标记。 [PLAIN] 常规更新； [SUBMITTED] 提交被接受； [REJECTED] 提交被拒（空串或组合态拦截）； [
+- `InputStage` enum class，`core/host/searchinput/SearchInputModel.kt:59`，文件 64 行 —— 宿主三态：[Ready] 就绪；[Degraded] 历史词损坏已跳过；[Empty] 无历史且无输入。 *
+- `SearchInputStats` data class，`core/host/searchinput/SearchInputStats.kt:10`，文件 34 行 —— 搜索输入统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 提交被拒（空串  组合态拦截）； 
+- `SearchResultHost` class，`core/host/searchresult/SearchResultHost.kt:23`，文件 201 行 —— 搜索结果分组与分页状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §3 判据）： - 组内按 (chapterIndex, off
+- `Hit` data class，`core/host/searchresult/SearchResultModel.kt:16`，文件 95 行 ⚠同名6处 —— 单条命中。 @property bookId 所属书籍标识。 @property chapterIndex 章节序号；负值视为非法命中丢弃。
+- `BookGroup` data class，`core/host/searchresult/SearchResultModel.kt:30`，文件 95 行 ⚠同名2处 —— 按书籍聚合的命中分组。 @property bookId 所属书籍标识。 @property title 书籍标题；标题缺失时回退为 boo
+- `ResultState` data class，`core/host/searchresult/SearchResultModel.kt:45`，文件 95 行 —— 结果分页快照（不可变，外部只读）。 @property groups 确定序分组：命中数降序，同数按 bookId 字典序。 @proper
+- `ResultEvent` sealed interface，`core/host/searchresult/SearchResultModel.kt:54`，文件 95 行 —— 结果链封闭事件集合：视觉侧发动作，收口规则落在 [SearchResultHost]。 *
+- `ResultMark` enum class，`core/host/searchresult/SearchResultModel.kt:80`，文件 95 行 —— 本包内收口标记。 [PLAIN] 常规；[REJECTED] 翻页到底被拒；[INVALID] 命中非法被丢弃； [DEDUPED] 重复命
+- `ResultStage` enum class，`core/host/searchresult/SearchResultModel.kt:89`，文件 95 行 —— 宿主四态：[Ready] 就绪；[Degraded] 存在被丢弃的非法命中；[Empty] 零命中；[Failed] 数据源报错。 *
+- `SearchResultStats` data class，`core/host/searchresult/SearchResultStats.kt:10`，文件 34 行 —— 搜索结果统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 翻页到底被拒；非法数 = 章节序号
+- `SuggestHostState` sealed interface，`core/host/searchsuggest/SearchSuggestHost.kt:14`，文件 195 行 —— 建议态显式四态：Ready  Degraded  Empty  Failed。 为什么不用 null 或空列表代替状态：无关键词与「有结果但
+- `SuggestMark` enum class，`core/host/searchsuggest/SearchSuggestHost.kt:39`，文件 195 行 —— 事件回执标记：OK 正常通过；INVALID 被规则拦截，状态不动。 *
+- `SuggestResult` data class，`core/host/searchsuggest/SearchSuggestHost.kt:52`，文件 195 行 —— 状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。 @param state 迁移后的建议态 @param mark 判定标记
+- `SuggestStage` enum class，`core/host/searchsuggest/SearchSuggestHost.kt:59`，文件 195 行 —— 宿主显式状态枚举，供视觉层按态分流；与 [SuggestHostState] 一一对应。 *
+- `SearchSuggestHost` class，`core/host/searchsuggest/SearchSuggestHost.kt:78`，文件 195 行 —— 搜索建议状态机（纯 JVM，无网络、无渲染、不读系统时钟）。 迁移口径： - [SuggestEvent.Input] 只改关键词并置 pe
+- `SuggestItem` data class，`core/host/searchsuggest/SearchSuggestModel.kt:10`，文件 56 行 —— 一条搜索建议条目（纯数据，不含网络  平台类型）。 @param text 建议词面；上屏直接展示 @param source 来源标识（如
+- `SuggestState` data class，`core/host/searchsuggest/SearchSuggestModel.kt:23`，文件 56 行 —— 建议只读快照：当前关键词、条目列表、是否等待结果。 @param keyword 当前输入词；空串表示尚未输入关键词 @param item
+- `SuggestEvent` sealed interface，`core/host/searchsuggest/SearchSuggestModel.kt:35`，文件 56 行 —— 建议状态机输入事件封闭集合。 视觉层只把输入与网络回执翻译成这些事件；排序、前缀兜底、超时口径全部收口在 [SearchSuggestHos
+- `SearchSuggestStats` data class，`core/host/searchsuggest/SearchSuggestStats.kt:15`，文件 77 行 —— 建议状态机只读累计统计：事件总数、被拒数、排序数、兜底置后数、超时数。 为什么独立于判定：统计只做累计上报，不参与状态迁移；两个口径分开， 
+- `SearchSuggestStatsRecorder` class，`core/host/searchsuggest/SearchSuggestStats.kt:40`，文件 77 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `SelectionMenuHost` class，`core/host/selectionmenu/SelectionMenuHost.kt:25`，文件 173 行 —— 选词菜单状态机迁移器（纯 JVM，可单测）。 职责：接收 [SelectionEvent]，依据本包冻结的迁移规则产出下一个 [MenuSt
+- `MenuAction` enum class，`core/host/selectionmenu/SelectionMenuModel.kt:13`，文件 90 行 —— 菜单动作项：复制  高亮  批注  分享  搜索。 *
+- `Selection` data class，`core/host/selectionmenu/SelectionMenuModel.kt:29`，文件 90 行 ⚠同名2处 —— 选中片段快照。 @property text 原始选中文本；Host 入库前首尾 trim，trim 后为空则不弹菜单。 @property
+- `MenuState` data class，`core/host/selectionmenu/SelectionMenuModel.kt:39`，文件 90 行 —— 菜单状态快照：当前选中片段（无选中为 null） 菜单是否可见  当前可用动作有序列表。
+- `SelectionEvent` sealed interface，`core/host/selectionmenu/SelectionMenuModel.kt:48`，文件 90 行 —— 事件封闭集合：视觉侧只发动作，Host 只认这一集合，外部不得就地改状态。
+- `Mark` enum class，`core/host/selectionmenu/SelectionMenuModel.kt:70`，文件 90 行 ⚠同名4处 —— 最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[REJECTED] 空文本  不可用动作被拒；[DEDUP] 同文本同区间
+- `SelectionStage` enum class，`core/host/selectionmenu/SelectionMenuModel.kt:84`，文件 90 行 —— 宿主四态：必须显式落态，禁止用 null 代替状态。 [Ready] 常规选中；[Degraded] 本次选中伴随端点交换或菜单翻转； [E
+- `SelectionMenuStats` data class，`core/host/selectionmenu/SelectionMenuStats.kt:10`，文件 32 行 —— 选词菜单统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 空文本选中或点了不可用动作； 去重
+- `RowsHostState` sealed interface，`core/host/settingsrows/SettingsRowsHost.kt:16`，文件 250 行 —— 设置行卡宿主四态：Ready  Degraded（有重复合并或空组隐藏） Empty（过滤后零可见行） Failed。 为什么不用空集合猜态
+- `RowsMark` enum class，`core/host/settingsrows/SettingsRowsHost.kt:42`，文件 250 行 —— 事件处置标记：PLAIN 常规；CONSUMED 被消费；REJECTED 规则拦截；INVALID 引用不存在。 *
+- `RowsResult` data class，`core/host/settingsrows/SettingsRowsHost.kt:55`，文件 250 行 —— 状态机回执：下一态 + 标记 + 是否被消费 + 可读原因；被拒时状态保持原样。 @property consumed true = 事件被
+- `SettingsRowsHost` class，`core/host/settingsrows/SettingsRowsHost.kt:72`，文件 250 行 —— 设置行卡状态机（纯 JVM，无渲染、无持久化）。 迁移口径（对应派单 §2 判据）： - 重复 id 只保留首条；空分组（仅 HEADER 
+- `RowKind` enum class，`core/host/settingsrows/SettingsRowsModel.kt:12`，文件 95 行 —— 行类型六种分派：开关  三态  滑杆  选项  动作  分组标题。 *
+- `SettingRow` data class，`core/host/settingsrows/SettingsRowsModel.kt:32`，文件 95 行 ⚠同名2处 —— 一条设置行（状态机输入记录）。 @property id 行唯一标识；重复 id 只保留首条。 @property groupId 归属分组
+- `RowsState` data class，`core/host/settingsrows/SettingsRowsModel.kt:48`，文件 95 行 —— 行卡只读快照（不可变，外部只读）。 口径：[groups] 为当前可见分组 id（按数据序）；[rows] 为当前可见行（折叠组的行 不在其
+- `RowsEvent` sealed interface，`core/host/settingsrows/SettingsRowsModel.kt:56`，文件 95 行 —— 事件封闭集合：上层把用户操作翻译成这些事件，迁移规则收口在 [SettingsRowsHost]。 *
+- `SettingsRowsStats` data class，`core/host/settingsrows/SettingsRowsStats.kt:12`，文件 74 行 —— 设置行卡统计只读快照（累计计数，不参与状态判定）。 口径（对齐派单 §5 统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事
+- `SettingsRowsStatsRecorder` class，`core/host/settingsrows/SettingsRowsStats.kt:37`，文件 74 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `SfxQueueHost` class，`core/host/sfxqueue/SfxQueueHost.kt:26`，文件 225 行 —— 音效触发队列状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §2 判据）： - 优先级表：CONFIRM  ERROR  SUCC
+- `SfxKind` enum class，`core/host/sfxqueue/SfxQueueModel.kt:9`，文件 100 行 —— 音效清单 13 项，条目与音效清单一一对应；未知来源以 null 进入事件，由 Host 丢弃。 *
+- `SfxRequest` data class，`core/host/sfxqueue/SfxQueueModel.kt:32`，文件 100 行 —— 一条待播  在播请求。 @property kind 音效种类；非空才会入队。 @property atMs 事件携带的到达时刻（毫秒）；节
+- `SfxState` data class，`core/host/sfxqueue/SfxQueueModel.kt:45`，文件 100 行 —— 队列快照（不可变，外部只读）。 @property queue 待播队列，队首即下一条要播的。 @property playing 当前正在
+- `SfxEvent` sealed interface，`core/host/sfxqueue/SfxQueueModel.kt:52`，文件 100 行 —— 事件封闭集合：上层发动作，迁移规则收口在 [SfxQueueHost]。 *
+- `SfxMark` enum class，`core/host/sfxqueue/SfxQueueModel.kt:70`，文件 100 行 —— 最近一次事件的处置标记。 *
+- `SfxStage` enum class，`core/host/sfxqueue/SfxQueueModel.kt:94`，文件 100 行 —— 宿主四态：Ready  Degraded（有未知种类被丢弃） Empty（队列空且无在播） Failed（携带 reason）。 *
+- `SfxQueueStats` data class，`core/host/sfxqueue/SfxQueueStats.kt:11`，文件 35 行 —— 音效队列统计只读快照（累计计数，不参与状态判定）。 口径（对齐派单 §5 统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事
+- `ShareHostState` sealed interface，`core/host/sharecardflow/ShareCardFlowHost.kt:16`，文件 192 行 —— 分享卡流程宿主三态：Ready  Empty（无摘录） Failed（携带 reason，可重试）。 为什么不用阶段枚举代替宿主态：阶段机描
+- `ShareMark` enum class，`core/host/sharecardflow/ShareCardFlowHost.kt:37`，文件 192 行 —— 事件处置标记：PLAIN 常规；CONSUMED 合法迁移；REJECTED 规则拦截；ILLEGAL 阶段跳步；RETRIED 成功重试。
+- `ShareResult` data class，`core/host/sharecardflow/ShareCardFlowHost.kt:51`，文件 192 行 —— 状态机回执：下一态 + 标记 + 是否被消费 + 可读原因；被拒  跳步时阶段保持原样。 @property consumed true =
+- `ShareCardFlowHost` class，`core/host/sharecardflow/ShareCardFlowHost.kt:67`，文件 192 行 —— 分享卡导出阶段机（纯 JVM，无渲染、无持久化）。 迁移口径（对应派单 §3 判据）： - 阶段只允许 IDLE→RENDERING→SAV
+- `ShareTemplate` enum class，`core/host/sharecardflow/ShareCardFlowModel.kt:12`，文件 76 行 —— 分享卡四模板：绢帛  宣纸  墨爆  暖金。 *
+- `ExportStage` enum class，`core/host/sharecardflow/ShareCardFlowModel.kt:21`，文件 76 行 —— 导出五阶段：空闲 → 渲染 → 保存 → 完成；失败为旁路终态，可重试回上一阶段。 *
+- `ShareState` data class，`core/host/sharecardflow/ShareCardFlowModel.kt:37`，文件 76 行 —— 导出流程只读快照（不可变，外部只读）。 @property template 当前选中模板；切模板不清空 [excerptCount]。 @
+- `ShareEvent` sealed interface，`core/host/sharecardflow/ShareCardFlowModel.kt:44`，文件 76 行 —— 事件封闭集合：上层把用户操作与渲染回调翻译成这些事件，迁移规则收口在 [ShareCardFlowHost]。 *
+- `ShareCardFlowStats` data class，`core/host/sharecardflow/ShareCardFlowStats.kt:12`，文件 74 行 —— 分享卡流程统计只读快照（累计计数，不参与状态判定）。 口径（对齐派单 §5 统计契约，按本包取子集）： 事件总数 = Host 收到的每一条
+- `ShareCardFlowStatsRecorder` class，`core/host/sharecardflow/ShareCardFlowStats.kt:37`，文件 74 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `ShelfabacusHost` class，`core/host/shelfabacus/ShelfabacusHost.kt:17`，文件 249 行 —— 书架柱顶板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，板宽钳制、 承托余量折算与翘曲判定收口在本类，接线侧只能发事件不能
+- `AbacusSpec` data class，`core/host/shelfabacus/ShelfabacusModel.kt:14`，文件 73 行 —— 顶板规格（不可变，外部只读）。 @property plateSpanMm 顶板边长（mm），钳到 [80, 400]（判据①）。 @pro
+- `AbacusState` data class，`core/host/shelfabacus/ShelfabacusModel.kt:26`，文件 73 行 —— 顶板状态快照（不可变，外部只读）。 @property spec 当前顶板规格；未设板宽时边长恒 0、出檐 0（判据⑥ Empty 口径）。
+- `ShelfabacusEvent` sealed interface，`core/host/shelfabacus/ShelfabacusModel.kt:33`，文件 73 行 —— 事件封闭集合：书架柱顶板发动作，承托规则收口在 [ShelfabacusHost]。 *
+- `ShelfabacusMark` enum class，`core/host/shelfabacus/ShelfabacusModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  翘曲  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfabacusStage` enum class，`core/host/shelfabacus/ShelfabacusModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  warped） Empty（未设板宽） Failed。 *
+- `ShelfabacusStats` data class，`core/host/shelfabacus/ShelfabacusStats.kt:12`，文件 36 行 —— 书架柱顶板统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ShelfacanthusHost` class，`core/host/shelfacanthus/ShelfacanthusHost.kt:23`，文件 255 行 —— 茛苕叶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，叶裂  卷曲钳制、 繁密折算与板滞判定收口在本类，接线侧只能发事件不能
+- `AcanthusSpec` data class，`core/host/shelfacanthus/ShelfacanthusModel.kt:14`，文件 73 行 —— 茛苕叶规格（不可变，外部只读）。 @property lobeCount 叶裂数，钳到 [3, 18]（判据①）。 @property cu
+- `AcanthusState` data class，`core/host/shelfacanthus/ShelfacanthusModel.kt:26`，文件 73 行 —— 茛苕叶状态快照（不可变，外部只读）。 @property spec 当前茛苕叶规格；未设叶裂时叶裂恒 3、卷曲恒 0（判据⑥ Empty 口
+- `ShelfacanthusEvent` sealed interface，`core/host/shelfacanthus/ShelfacanthusModel.kt:33`，文件 73 行 —— 事件封闭集合：雕饰发动作，繁密与板滞规则收口在 [ShelfacanthusHost]。 *
+- `ShelfacanthusMark` enum class，`core/host/shelfacanthus/ShelfacanthusModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  板滞  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfacanthusStage` enum class，`core/host/shelfacanthus/ShelfacanthusModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  stiff） Empty（未设叶裂） Failed。 *
+- `ShelfacanthusStats` data class，`core/host/shelfacanthus/ShelfacanthusStats.kt:12`，文件 36 行 —— 茛苕叶统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfacroterHost` class，`core/host/shelfacroter/ShelfacroterHost.kt:17`，文件 255 行 —— 山花角饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，饰高  翼展钳制、 收顶尖势折算与失衡判定收口在本类，接线侧只能发事
+- `AcroterSpec` data class，`core/host/shelfacroter/ShelfacroterModel.kt:14`，文件 73 行 —— 山花角饰规格（不可变，外部只读）。 @property ornamentHeightMm 饰高（毫米），钳到 [20, 320]（判据①）。
+- `AcroterState` data class，`core/host/shelfacroter/ShelfacroterModel.kt:26`，文件 73 行 —— 山花角饰状态快照（不可变，外部只读）。 @property spec 当前规格；未设饰高时饰高恒取下限、翼展恒取下限（判据⑥ Empty 口
+- `ShelfacroterEvent` sealed interface，`core/host/shelfacroter/ShelfacroterModel.kt:33`，文件 73 行 —— 事件封闭集合：山花角饰发动作，饰高  翼展规则收口在 [ShelfacroterHost]。 *
+- `ShelfacroterMark` enum class，`core/host/shelfacroter/ShelfacroterModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  失衡  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfacroterStage` enum class，`core/host/shelfacroter/ShelfacroterModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  unbalanced） Empty（未设饰高） Failed。 *
+- `ShelfacroterStats` data class，`core/host/shelfacroter/ShelfacroterStats.kt:12`，文件 36 行 —— 山花角饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfacroterionHost` class，`core/host/shelfacroterion/ShelfacroterionHost.kt:18`，文件 249 行 —— 山花顶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，高度  宽度钳制、 檐口收束力折算与失衡判定收口在本类，接线侧只能发
+- `AcroterionSpec` data class，`core/host/shelfacroterion/ShelfacroterionModel.kt:15`，文件 74 行 —— 山花顶饰规格（不可变，外部只读）。 @property heightMm 顶饰高度（毫米），钳到 [20, 600]（判据①）。 @prop
+- `AcroterionState` data class，`core/host/shelfacroterion/ShelfacroterionModel.kt:27`，文件 74 行 —— 山花顶饰状态快照（不可变，外部只读）。 @property spec 当前规格；未设高度时高度恒取下限、宽度恒取下限（判据⑥ Empty 口
+- `ShelfacroterionEvent` sealed interface，`core/host/shelfacroterion/ShelfacroterionModel.kt:34`，文件 74 行 —— 事件封闭集合：山花顶饰发动作，高度  宽度规则收口在 [ShelfacroterionHost]。 *
+- `ShelfacroterionMark` enum class，`core/host/shelfacroterion/ShelfacroterionModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  失衡  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfacroterionStage` enum class，`core/host/shelfacroterion/ShelfacroterionModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  unbalanced） Empty（未设高度） Failed。 *
+- `ShelfacroterionStats` data class，`core/host/shelfacroterion/ShelfacroterionStats.kt:12`，文件 36 行 —— 山花顶饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfalureHost` class，`core/host/shelfalure/ShelfalureHost.kt:23`，文件 249 行 —— 书架廊道状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊宽  人流密度钳制、 顺畅度折算与壅塞判定收口在本类，接线侧只能发
+- `AlureSpec` data class，`core/host/shelfalure/ShelfalureModel.kt:15`，文件 74 行 —— 廊道规格（不可变，外部只读）。 @property aileWidthCm 廊宽（厘米），钳到 [60, 200]（判据①）。 @prope
+- `AlureState` data class，`core/host/shelfalure/ShelfalureModel.kt:27`，文件 74 行 —— 廊道状态快照（不可变，外部只读）。 @property spec 当前廊道规格；未设廊宽时宽取下限、密度取下限（判据⑥ Empty）。 @p
+- `ShelfalureEvent` sealed interface，`core/host/shelfalure/ShelfalureModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，廊道规则收口在 [ShelfalureHost]。 *
+- `AlureMark` enum class，`core/host/shelfalure/ShelfalureModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  壅塞  同参幂等  拒入  非有限输入进 Failed。 *
+- `AlureStage` enum class，`core/host/shelfalure/ShelfalureModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  congested） Empty（未设廊宽） Failed。 *
+- `ShelfalureStats` data class，`core/host/shelfalure/ShelfalureStats.kt:12`，文件 36 行 —— 书架廊道统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfanconHost` class，`core/host/shelfancon/ShelfanconHost.kt:22`，文件 244 行 —— 卷轴托状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，托臂与涡卷 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件：
+- `AnconSpec` data class，`core/host/shelfancon/ShelfanconModel.kt:14`，文件 73 行 —— 托臂规格（不可变，外部只读）。 @property armLengthMm 托臂长（毫米），钳到 [10, 400]（判据①）。 @prop
+- `AnconState` data class，`core/host/shelfancon/ShelfanconModel.kt:26`，文件 73 行 —— 托臂状态快照（不可变，外部只读）。 @property spec 当前托臂规格；无托况时托臂长恒 10、圈数恒 0（判据⑥ Empty 口径
+- `ShelfanconEvent` sealed interface，`core/host/shelfancon/ShelfanconModel.kt:33`，文件 73 行 —— 事件封闭集合：封面侧发动作，托臂规则收口在 [ShelfanconHost]。 *
+- `ShelfanconMark` enum class，`core/host/shelfancon/ShelfanconModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  外倾置位  同参幂等  空态拒入  非法输入进 Failed。 *
+- `ShelfanconStage` enum class，`core/host/shelfancon/ShelfanconModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  leaning） Empty（未设托臂） Failed。 *
+- `ShelfanconStats` data class，`core/host/shelfancon/ShelfanconStats.kt:12`，文件 36 行 —— 卷轴托统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfannexHost` class，`core/host/shelfannex/ShelfannexHost.kt:23`，文件 235 行 —— 副册侧栏状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，宽度钳制  自动折叠  折叠归零规则收口在本类，接线侧只能发事件不能
+- `AnnexSpec` data class，`core/host/shelfannex/ShelfannexModel.kt:14`，文件 64 行 —— 副册规格（不可变，外部只读）。 @property annexCount 副册（待读  想读）数量；≤ 0 视为无副册落 Empty（判据①
+- `AnnexState` data class，`core/host/shelfannex/ShelfannexModel.kt:26`，文件 64 行 —— 副册侧栏状态快照（不可变，外部只读）。 @property spec 当前副册规格；未收到副册数量时为 Empty（判据⑥）。 @prope
+- `ShelfannexEvent` sealed interface，`core/host/shelfannex/ShelfannexModel.kt:33`，文件 64 行 —— 事件封闭集合：副册侧栏发动作，不可用拒入  宽度钳制  自动折叠规则收口在 [ShelfannexHost]。 *
+- `ShelfannexMark` enum class，`core/host/shelfannex/ShelfannexModel.kt:49`，文件 64 行 —— 本包内收口标记：常规接受  宽度钳制  不可用拒入  自动折叠  折叠归零。 *
+- `ShelfannexStage` enum class，`core/host/shelfannex/ShelfannexModel.kt:58`，文件 64 行 —— 宿主四态：Ready  Degraded（有 clamped  autoCollapsed） Empty（无副册） Failed。 *
+- `ShelfannexStats` data class，`core/host/shelfannex/ShelfannexStats.kt:12`，文件 36 行 —— 副册侧栏统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfannuletHost` class，`core/host/shelfannulet/ShelfannuletHost.kt:17`，文件 249 行 —— 书架小圆环饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，环数钳制、 匀净折算与缺环判定收口在本类，接线侧只能发事件不能就
+- `AnnuletSpec` data class，`core/host/shelfannulet/ShelfannuletModel.kt:14`，文件 73 行 —— 环饰规格（不可变，外部只读）。 @property ringCount 环数，钳到 [2, 40]（判据①）。 @property spac
+- `AnnuletState` data class，`core/host/shelfannulet/ShelfannuletModel.kt:26`，文件 73 行 —— 环饰状态快照（不可变，外部只读）。 @property spec 当前环饰规格；未设环数时环数恒 0、间距恒 0f（判据⑥ Empty 口径
+- `ShelfannuletEvent` sealed interface，`core/host/shelfannulet/ShelfannuletModel.kt:33`，文件 73 行 —— 事件封闭集合：书架小圆环饰发动作，匀净折算与缺环判定收口在 [ShelfannuletHost]。 *
+- `ShelfannuletMark` enum class，`core/host/shelfannulet/ShelfannuletModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  缺环  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfannuletStage` enum class，`core/host/shelfannulet/ShelfannuletModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  missing） Empty（未设环数） Failed。 *
+- `ShelfannuletStats` data class，`core/host/shelfannulet/ShelfannuletStats.kt:12`，文件 36 行 —— 书架小圆环饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ShelfantaHost` class，`core/host/shelfanta/ShelfantaHost.kt:23`，文件 264 行 —— 壁柱端头状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，端宽  收分率钳制、 立面收口折算与碰撞判定收口在本类，接线侧只能发
+- `AntaSpec` data class，`core/host/shelfanta/ShelfantaModel.kt:14`，文件 73 行 —— 壁柱端头规格（不可变，外部只读）。 @property endWidthMm 端头宽（毫米），钳到 [20, 260]（判据①）。 @pro
+- `AntaState` data class，`core/host/shelfanta/ShelfantaModel.kt:26`，文件 73 行 —— 壁柱端头状态快照（不可变，外部只读）。 @property spec 当前规格；未设端宽时端宽恒下限 20、收分率恒下限 0（判据⑥ Emp
+- `ShelfantaEvent` sealed interface，`core/host/shelfanta/ShelfantaModel.kt:33`，文件 73 行 —— 事件封闭集合：壁柱端头发动作，端宽  收分率规则收口在 [ShelfantaHost]。 *
+- `ShelfantaMark` enum class，`core/host/shelfanta/ShelfantaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  碰撞  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfantaStage` enum class，`core/host/shelfanta/ShelfantaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  collided） Empty（未设端宽） Failed。 *
+- `ShelfantaStats` data class，`core/host/shelfanta/ShelfantaStats.kt:12`，文件 36 行 —— 壁柱端头统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfantefixHost` class，`core/host/shelfantefix/ShelfantefixHost.kt:17`，文件 251 行 —— 书架瓦檐尖饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，尖饰数  仰角钳制、 天际韵律折算与断脊判定收口在本类，接线侧只
+- `AntefixSpec` data class，`core/host/shelfantefix/ShelfantefixModel.kt:14`，文件 73 行 —— 瓦檐尖饰规格（不可变，外部只读）。 @property finialCount 尖饰数，钳到 [1, 24]（判据①）。 @property
+- `AntefixState` data class，`core/host/shelfantefix/ShelfantefixModel.kt:26`，文件 73 行 —— 瓦檐尖饰状态快照（不可变，外部只读）。 @property spec 当前规格；未设尖饰时尖饰数恒 1、仰角恒 0（判据⑥ Empty 口径
+- `ShelfantefixEvent` sealed interface，`core/host/shelfantefix/ShelfantefixModel.kt:33`，文件 73 行 —— 事件封闭集合：瓦檐尖饰发动作，尖饰数  仰角规则收口在 [ShelfantefixHost]。 *
+- `ShelfantefixMark` enum class，`core/host/shelfantefix/ShelfantefixModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  断脊  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfantefixStage` enum class，`core/host/shelfantefix/ShelfantefixModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  ridgeBroken） Empty（未设尖饰） Failed。 *
+- `ShelfantefixStats` data class，`core/host/shelfantefix/ShelfantefixStats.kt:12`，文件 36 行 —— 书架瓦檐尖饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ShelfanthemionHost` class，`core/host/shelfanthemion/ShelfanthemionHost.kt:17`，文件 251 行 —— 书架花饰带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，单元数  线宽钳制、 韵律密度折算与壅塞判定收口在本类，接线侧只能
+- `AnthemionSpec` data class，`core/host/shelfanthemion/ShelfanthemionModel.kt:14`，文件 73 行 ⚠同名2处 —— 花饰带规格（不可变，外部只读）。 @property unitCount 花饰单元数，钳到 [1, 48]（判据①）。 @property 
+- `AnthemionState` data class，`core/host/shelfanthemion/ShelfanthemionModel.kt:26`，文件 73 行 ⚠同名2处 —— 花饰带状态快照（不可变，外部只读）。 @property spec 当前花饰带规格；未设单元数时单元数恒 1、线宽恒 0.5（判据⑥ Emp
+- `ShelfanthemionEvent` sealed interface，`core/host/shelfanthemion/ShelfanthemionModel.kt:33`，文件 73 行 —— 事件封闭集合：花饰带发动作，单元数  线宽规则收口在 [ShelfanthemionHost]。 *
+- `ShelfanthemionMark` enum class，`core/host/shelfanthemion/ShelfanthemionModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  壅塞  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfanthemionStage` enum class，`core/host/shelfanthemion/ShelfanthemionModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  cluttered） Empty（未设单元数） Failed。 *
+- `ShelfanthemionStats` data class，`core/host/shelfanthemion/ShelfanthemionStats.kt:12`，文件 36 行 —— 书架花饰带统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `Shelfanthemion2Host` class，`core/host/shelfanthemion2/Shelfanthemion2Host.kt:16`，文件 199 行 —— 棕叶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，叶幅  瓣数钳制、 绽放度折算与绽放达成判定收口在本类，接线侧只能发事
+- `AnthemionSpec` data class，`core/host/shelfanthemion2/Shelfanthemion2Model.kt:14`，文件 76 行 ⚠同名2处 —— 棕叶饰规格（不可变，外部只读）。 @property leafSpan 叶幅归一值，钳到 [0, 1]（判据①）。 @property pe
+- `AnthemionState` data class，`core/host/shelfanthemion2/Shelfanthemion2Model.kt:26`，文件 76 行 ⚠同名2处 —— 棕叶饰状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property 
+- `Shelfanthemion2Event` sealed interface，`core/host/shelfanthemion2/Shelfanthemion2Model.kt:33`，文件 76 行 —— 事件封闭集合：棕叶饰发动作，叶幅  瓣数  展开规则收口在 [Shelfanthemion2Host]。 *
+- `AnthemionMark` enum class，`core/host/shelfanthemion2/Shelfanthemion2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  绽放达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `AnthemionStage` enum class，`core/host/shelfanthemion2/Shelfanthemion2Model.kt:70`，文件 76 行 —— 宿主四态：Bud（初蕾未展） Unfolding（已调参未达绽放） Bloomed（绽放达成） Reset（已复位）。 *
+- `Shelfanthemion2Stats` data class，`core/host/shelfanthemion2/Shelfanthemion2Stats.kt:13`，文件 69 行 —— 棕叶饰统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消
+- `ShelfapophygeHost` class，`core/host/shelfapophyge/ShelfapophygeHost.kt:24`，文件 262 行 —— 柱脚起弧状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，半径  过渡比钳制、 落柱缓冲折算与断弧判定收口在本类，接线侧只能发
+- `ApophygeSpec` data class，`core/host/shelfapophyge/ShelfapophygeModel.kt:15`，文件 74 行 —— 柱脚起弧规格（不可变，外部只读）。 @property radiusMm 起弧半径（毫米），钳到 [2, 50]（判据①）。 @proper
+- `ApophygeState` data class，`core/host/shelfapophyge/ShelfapophygeModel.kt:27`，文件 74 行 —— 柱脚起弧状态快照（不可变，外部只读）。 @property spec 当前起弧规格；未设半径时半径恒 2、过渡比恒 0（判据⑥ Empty 
+- `ShelfapophygeEvent` sealed interface，`core/host/shelfapophyge/ShelfapophygeModel.kt:34`，文件 74 行 —— 事件封闭集合：柱脚发起动作，起弧规则收口在 [ShelfapophygeHost]。 *
+- `ShelfapophygeMark` enum class，`core/host/shelfapophyge/ShelfapophygeModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  断弧  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfapophygeStage` enum class，`core/host/shelfapophyge/ShelfapophygeModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  broken） Empty（未设半径） Failed。 *
+- `ShelfapophygeStats` data class，`core/host/shelfapophyge/ShelfapophygeStats.kt:12`，文件 36 行 —— 柱脚起弧统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfapronHost` class，`core/host/shelfapron/ShelfapronHost.kt:23`，文件 266 行 —— 书架裙板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，裙板高  离地隙钳制、 防尘折算与碍脚判定收口在本类，接线侧只能发事
+- `ShelfapronSpec` data class，`core/host/shelfapron/ShelfapronModel.kt:14`，文件 73 行 —— 裙板规格（不可变，外部只读）。 @property apronHeightMm 裙板高（mm），钳到 [0, 200]（判据①）。 @pro
+- `ShelfapronState` data class，`core/host/shelfapron/ShelfapronModel.kt:26`，文件 73 行 —— 裙板状态快照（不可变，外部只读）。 @property spec 当前裙板规格；未设裙板高时裙板高恒 0、离地隙恒 0（判据⑥ Empty 
+- `ShelfapronEvent` sealed interface，`core/host/shelfapron/ShelfapronModel.kt:33`，文件 73 行 —— 事件封闭集合：书架裙板发动作，裙板高  离地隙规则收口在 [ShelfapronHost]。 *
+- `ShelfapronMark` enum class，`core/host/shelfapron/ShelfapronModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  碍脚  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfapronStage` enum class，`core/host/shelfapron/ShelfapronModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  toeStub） Empty（未设裙板高） Failed。 *
+- `ShelfapronStats` data class，`core/host/shelfapron/ShelfapronStats.kt:12`，文件 36 行 —— 书架裙板统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfarchitraveHost` class，`core/host/shelfarchitrave/ShelfarchitraveHost.kt:23`，文件 249 行 —— 檐枋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，梁高  跨度钳制、 刚度折算与下垂判定收口在本类，接线侧只能发事件不能就
+- `ArchitraveSpec` data class，`core/host/shelfarchitrave/ShelfarchitraveModel.kt:14`，文件 73 行 —— 檐枋规格（不可变，外部只读）。 @property beamHeightMm 梁高（mm），钳到 [80, 600]（判据①）。 @prop
+- `ArchitraveState` data class，`core/host/shelfarchitrave/ShelfarchitraveModel.kt:26`，文件 73 行 —— 檐枋状态快照（不可变，外部只读）。 @property spec 当前檐枋规格；未设梁高时梁高恒 0、跨度恒 0（判据⑥ Empty 口径）
+- `ShelfarchitraveEvent` sealed interface，`core/host/shelfarchitrave/ShelfarchitraveModel.kt:33`，文件 73 行 —— 事件封闭集合：檐枋发动作，承托规则收口在 [ShelfarchitraveHost]。 *
+- `ShelfarchitraveMark` enum class，`core/host/shelfarchitrave/ShelfarchitraveModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  下垂  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfarchitraveStage` enum class，`core/host/shelfarchitrave/ShelfarchitraveModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sagging） Empty（未设梁高） Failed。 *
+- `ShelfarchitraveStats` data class，`core/host/shelfarchitrave/ShelfarchitraveStats.kt:12`，文件 36 行 —— 檐枋统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfarchivoltHost` class，`core/host/shelfarchivolt/ShelfarchivoltHost.kt:23`，文件 254 行 —— 拱缘线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，道数  拱心角钳制、 层次折算与塌陷判定收口在本类，接线侧只能发事件不
+- `ArchivoltSpec` data class，`core/host/shelfarchivolt/ShelfarchivoltModel.kt:14`，文件 73 行 —— 拱缘线规格（不可变，外部只读）。 @property bandCount 线脚道数，钳到 [1, 8]（判据①）。 @property sp
+- `ArchivoltState` data class，`core/host/shelfarchivolt/ShelfarchivoltModel.kt:26`，文件 73 行 —— 拱缘线状态快照（不可变，外部只读）。 @property spec 当前拱缘线规格；未设道数时道数恒 1、拱心角恒 0（判据⑥ Empty 
+- `ShelfarchivoltEvent` sealed interface，`core/host/shelfarchivolt/ShelfarchivoltModel.kt:33`，文件 73 行 —— 事件封闭集合：拱缘线发动作，层次规则收口在 [ShelfarchivoltHost]。 *
+- `ShelfarchivoltMark` enum class，`core/host/shelfarchivolt/ShelfarchivoltModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  塌陷  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfarchivoltStage` enum class，`core/host/shelfarchivolt/ShelfarchivoltModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sunken） Empty（未设道数） Failed。 *
+- `ShelfarchivoltStats` data class，`core/host/shelfarchivolt/ShelfarchivoltStats.kt:12`，文件 36 行 —— 拱缘线统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfastragalHost` class，`core/host/shelfastragal/ShelfastragalHost.kt:17`，文件 249 行 —— 书架半圆线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，半径钳制、 圆润节奏折算与磨圆判定收口在本类，接线侧只能发事件不
+- `AstragalSpec` data class，`core/host/shelfastragal/ShelfastragalModel.kt:14`，文件 73 行 —— 半圆线脚规格（不可变，外部只读）。 @property mouldRadiusMm 线脚半径（mm），钳到 [1, 20]（判据①）。 @p
+- `AstragalState` data class，`core/host/shelfastragal/ShelfastragalModel.kt:26`，文件 73 行 —— 半圆线脚状态快照（不可变，外部只读）。 @property spec 当前线脚规格；未设半径时半径恒 0、凹槽 0（判据⑥ Empty 口径
+- `ShelfastragalEvent` sealed interface，`core/host/shelfastragal/ShelfastragalModel.kt:33`，文件 73 行 —— 事件封闭集合：书架线脚发动作，线脚规则收口在 [ShelfastragalHost]。 *
+- `ShelfastragalMark` enum class，`core/host/shelfastragal/ShelfastragalModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  磨圆  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfastragalStage` enum class，`core/host/shelfastragal/ShelfastragalModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  blunted） Empty（未设半径） Failed。 *
+- `ShelfastragalStats` data class，`core/host/shelfastragal/ShelfastragalStats.kt:12`，文件 36 行 —— 书架半圆线脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ShelfbackboardHost` class，`core/host/shelfbackboard/ShelfbackboardHost.kt:24`，文件 244 行 —— 书架背板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，刚度指数折算与 中撑判定、钳制回落规则收口在本类，接线侧只能发事件不
+- `BackboardSpec` data class，`core/host/shelfbackboard/ShelfbackboardModel.kt:15`，文件 75 行 —— 书架背板规格（不可变，外部只读）。 @property thicknessMm 背板厚度（毫米），钳到 [3,25]，越界计 clamped
+- `BackboardState` data class，`core/host/shelfbackboard/ShelfbackboardModel.kt:27`，文件 75 行 —— 书架背板状态快照（不可变，外部只读）。 @property spec 当前背板厚与柜体宽；未设板厚时为 Empty（判据⑥）。 @prope
+- `ShelfbackboardEvent` sealed interface，`core/host/shelfbackboard/ShelfbackboardModel.kt:34`，文件 75 行 —— 事件封闭集合：设板厚  设柜宽  复位；钳制、中撑与幂等规则收口在 [ShelfbackboardHost]。 *
+- `ShelfbackboardMark` enum class，`core/host/shelfbackboard/ShelfbackboardModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  板厚或柜宽钳制  需中撑  连续相同幂等  拒入  非法输入。 *
+- `ShelfbackboardStage` enum class，`core/host/shelfbackboard/ShelfbackboardModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  midBrace） Empty（未设板厚） Failed。 *
+- `ShelfbackboardStats` data class，`core/host/shelfbackboard/ShelfbackboardStats.kt:13`，文件 39 行 —— 书架背板统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfbalteusHost` class，`core/host/shelfbalteus/ShelfbalteusHost.kt:24`，文件 259 行 —— 腰线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，腰高与接缝数钳制、 束腰折算与错台判定收口在本类，接线侧只能发事件不能就
+- `BalteusSpec` data class，`core/host/shelfbalteus/ShelfbalteusModel.kt:14`，文件 73 行 —— 腰线规格（不可变，外部只读）。 @property waistHeightMm 腰高（毫米），钳到 [8, 160]（判据①）。 @prop
+- `BalteusState` data class，`core/host/shelfbalteus/ShelfbalteusModel.kt:26`，文件 73 行 —— 腰线状态快照（不可变，外部只读）。 @property spec 当前腰线规格；未设腰高时腰高恒下限、接缝数恒下限（判据⑥ Empty 口径
+- `ShelfbalteusEvent` sealed interface，`core/host/shelfbalteus/ShelfbalteusModel.kt:33`，文件 73 行 —— 事件封闭集合：腰线发动作，腰高  接缝数规则收口在 [ShelfbalteusHost]。 *
+- `ShelfbalteusMark` enum class，`core/host/shelfbalteus/ShelfbalteusModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  错台  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfbalteusStage` enum class，`core/host/shelfbalteus/ShelfbalteusModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  stepped） Empty（未设腰高） Failed。 *
+- `ShelfbalteusStats` data class，`core/host/shelfbalteus/ShelfbalteusStats.kt:13`，文件 39 行 —— 腰线统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `BeadSpec` data class，`core/host/shelfbead/BeadModel.kt:14`，文件 80 行 —— 串珠规格（不可变，外部只读）。 @property beadPitch 珠距归一值，构造时校验 ∈ [0, 1]（判据①）。 @proper
+- `BeadState` data class，`core/host/shelfbead/BeadModel.kt:32`，文件 80 行 —— 串珠状态快照（不可变，外部只读）。 @property spec 当前规格。 @property evenly 均匀度，按判据③折算并钳到 
+- `BeadEvent` sealed class，`core/host/shelfbead/BeadModel.kt:40`，文件 80 行 —— 事件封闭集合：串珠线脚发动作，珠距  珠数  穿串  复位规则收口在 [ShelfbeadHost]。 *
+- `BeadMark` enum class，`core/host/shelfbead/BeadModel.kt:56`，文件 80 行 —— 本包内收口标记：常规接受  越界钳制  均匀达成  同参幂等  非有限输入进 INVALID。 *
+- `BeadStage` enum class，`core/host/shelfbead/BeadModel.kt:74`，文件 80 行 —— 宿主四态：Loose（初始未穿） Threaded（已穿未均匀） Even（均匀达成） Reset（已复位）。 *
+- `ShelfbeadHost` class，`core/host/shelfbead/ShelfbeadHost.kt:16`，文件 198 行 —— 串珠线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，珠距  珠数钳制、 均匀度折算与均匀判定收口在本类，接线侧只能发事件
+- `ShelfbeadStats` data class，`core/host/shelfbead/ShelfbeadStats.kt:12`，文件 64 行 —— 串珠统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfbeadingHost` class，`core/host/shelfbeading/ShelfbeadingHost.kt:17`，文件 253 行 —— 书架串珠线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，珠径钳制、 匀珠节奏折算与断线判定收口在本类，接线侧只能发事件不
+- `BeadingSpec` data class，`core/host/shelfbeading/ShelfbeadingModel.kt:14`，文件 73 行 —— 串珠规格（不可变，外部只读）。 @property beadDiameterMm 珠径（mm），钳到 [2, 20]（判据①）。 @prop
+- `BeadingState` data class，`core/host/shelfbeading/ShelfbeadingModel.kt:26`，文件 73 行 —— 串珠状态快照（不可变，外部只读）。 @property spec 当前串珠规格；未设珠径时珠径恒 0、珠距 0（判据⑥ Empty 口径）。
+- `ShelfbeadingEvent` sealed interface，`core/host/shelfbeading/ShelfbeadingModel.kt:33`，文件 73 行 —— 事件封闭集合：书架串珠发动作，串珠规则收口在 [ShelfbeadingHost]。 *
+- `ShelfbeadingMark` enum class，`core/host/shelfbeading/ShelfbeadingModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  断线  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfbeadingStage` enum class，`core/host/shelfbeading/ShelfbeadingModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  broken） Empty（未设珠径） Failed。 *
+- `ShelfbeadingStats` data class，`core/host/shelfbeading/ShelfbeadingStats.kt:12`，文件 36 行 —— 书架串珠统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfbeadreelHost` class，`core/host/shelfbeadreel/ShelfbeadreelHost.kt:17`，文件 251 行 —— 书架卷草珠饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，珠列数与卷须长钳制、 连续纹样折算与断卷判定收口在本类，接线侧只
+- `BeadreelSpec` data class，`core/host/shelfbeadreel/ShelfbeadreelModel.kt:14`，文件 73 行 —— 卷草珠饰规格（不可变，外部只读）。 @property beadRowCount 珠列数，钳到 [1, 12]，越界计 clamped（判据
+- `BeadreelState` data class，`core/host/shelfbeadreel/ShelfbeadreelModel.kt:26`，文件 73 行 —— 卷草珠饰状态快照（不可变，外部只读）。 @property spec 当前珠列数与卷须长；未设珠列时珠列取下限、卷须长取下限（判据⑥ Emp
+- `ShelfbeadreelEvent` sealed interface，`core/host/shelfbeadreel/ShelfbeadreelModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，珠列数  卷须长钳制与断卷判定收口在 [ShelfbeadreelHost]。 *
+- `ShelfbeadreelMark` enum class，`core/host/shelfbeadreel/ShelfbeadreelModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  断卷  同参幂等  拒入  非法输入进 Failed。 *
+- `ShelfbeadreelStage` enum class，`core/host/shelfbeadreel/ShelfbeadreelModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  severed） Empty（未设珠列） Failed。 *
+- `ShelfbeadreelStats` data class，`core/host/shelfbeadreel/ShelfbeadreelStats.kt:12`，文件 36 行 —— 卷草珠饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfbevelHost` class，`core/host/shelfbevel/ShelfbevelHost.kt:23`，文件 260 行 —— 书架斜边状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，斜边宽  斜角钳制、 视觉轻量折算与失衡判定收口在本类，接线侧只能发
+- `BevelSpec` data class，`core/host/shelfbevel/ShelfbevelModel.kt:14`，文件 73 行 —— 斜边规格（不可变，外部只读）。 @property bevelWidthMm 斜边宽（毫米），钳到 [0, 30]（判据①）。 @prope
+- `BevelState` data class，`core/host/shelfbevel/ShelfbevelModel.kt:26`，文件 73 行 —— 斜边状态快照（不可变，外部只读）。 @property spec 当前斜边规格；未设斜边时斜边宽恒 0、斜角恒下限 10（判据⑥ Empty
+- `ShelfbevelEvent` sealed interface，`core/host/shelfbevel/ShelfbevelModel.kt:33`，文件 73 行 —— 事件封闭集合：书架斜边发动作，斜边宽  斜角规则收口在 [ShelfbevelHost]。 *
+- `ShelfbevelMark` enum class，`core/host/shelfbevel/ShelfbevelModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  失衡  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfbevelStage` enum class，`core/host/shelfbevel/ShelfbevelModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  unbalanced） Empty（未设斜边） Failed。 *
+- `ShelfbevelStats` data class，`core/host/shelfbevel/ShelfbevelStats.kt:12`，文件 36 行 —— 书架斜边统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfbilletHost` class，`core/host/shelfbillet/ShelfbilletHost.kt:23`，文件 258 行 —— 线脚条状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，条数  间距钳制、 节奏折算与断续判定收口在本类，接线侧只能发事件不能
+- `BilletSpec` data class，`core/host/shelfbillet/ShelfbilletModel.kt:14`，文件 73 行 —— 线脚条规格（不可变，外部只读）。 @property billetCount 条数，钳到 [4, 40]（判据①）。 @property s
+- `BilletState` data class，`core/host/shelfbillet/ShelfbilletModel.kt:26`，文件 73 行 —— 线脚条状态快照（不可变，外部只读）。 @property spec 当前线脚条规格；未设条数时条数恒 4、间距恒 5（判据⑥ Empty 口
+- `ShelfbilletEvent` sealed interface，`core/host/shelfbillet/ShelfbilletModel.kt:33`，文件 73 行 —— 事件封闭集合：线脚条发动作，节奏规则收口在 [ShelfbilletHost]。 *
+- `ShelfbilletMark` enum class，`core/host/shelfbillet/ShelfbilletModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  断续  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfbilletStage` enum class，`core/host/shelfbillet/ShelfbilletModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  broken） Empty（未设条数） Failed。 *
+- `ShelfbilletStats` data class，`core/host/shelfbillet/ShelfbilletStats.kt:12`，文件 36 行 —— 线脚条统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfbookendHost` class，`core/host/shelfbookend/ShelfbookendHost.kt:22`，文件 200 行 —— 书挡状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，钳厚与落挡规则 收口在本类，接线侧只能发事件不能就地改状态；适用条件：不
+- `BookendSpec` data class，`core/host/shelfbookend/ShelfbookendModel.kt:14`，文件 67 行 —— 书挡落点（不可变，外部只读）。 @property afterBook 挡板所靠那本书的 0 基下标（挡板落在该书之前的分卷处，口径见 Ho
+- `BookendState` data class，`core/host/shelfbookend/ShelfbookendModel.kt:25`，文件 67 行 —— 书挡状态快照（不可变，外部只读）。 @property specs 落点归一并裁限之后的书挡序列。 @property totalThick
+- `ShelfbookendEvent` sealed interface，`core/host/shelfbookend/ShelfbookendModel.kt:31`，文件 67 行 —— 事件封闭集合：书架侧发动作，归一与落点规则收口在 [ShelfbookendHost]。 *
+- `ShelfbookendMark` enum class，`core/host/shelfbookend/ShelfbookendModel.kt:41`，文件 67 行 —— 本包内收口标记：常规接受  书厚越界钳制  累计落挡  超量裁末端  非有限拒入  空态拒入。 *
+- `ShelfbookendStage` enum class，`core/host/shelfbookend/ShelfbookendModel.kt:61`，文件 67 行 —— 宿主四态：Ready  Degraded（有 clamped  trimmed） Empty（无书） Failed。 *
+- `ShelfbookendStats` data class，`core/host/shelfbookend/ShelfbookendStats.kt:13`，文件 39 行 —— 书挡统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfbroachHost` class，`core/host/shelfbroach/ShelfbroachHost.kt:24`，文件 270 行 —— 书架尖锥顶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，锥角  出挑钳制、 锐利感折算与易折判定收口在本类，接线侧只能发
+- `BroachSpec` data class，`core/host/shelfbroach/ShelfbroachModel.kt:14`，文件 73 行 —— 尖锥顶饰规格（不可变，外部只读）。 @property coneAngleDeg 锥角（度），钳到 [30, 120]（判据①）。 @pro
+- `BroachState` data class，`core/host/shelfbroach/ShelfbroachModel.kt:26`，文件 73 行 —— 尖锥顶饰状态快照（不可变，外部只读）。 @property spec 当前尖锥规格；未设锥角时锥角恒下限 30、出挑恒 0（判据⑥ Empt
+- `ShelfbroachEvent` sealed interface，`core/host/shelfbroach/ShelfbroachModel.kt:33`，文件 73 行 —— 事件封闭集合：顶饰发动作，锥角  出挑规则收口在 [ShelfbroachHost]。 *
+- `ShelfbroachMark` enum class，`core/host/shelfbroach/ShelfbroachModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  易折  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfbroachStage` enum class，`core/host/shelfbroach/ShelfbroachModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  fragile） Empty（未设锥角） Failed。 *
+- `ShelfbroachStats` data class，`core/host/shelfbroach/ShelfbroachStats.kt:12`，文件 36 行 —— 书架尖锥顶饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ShelfcarrelHost` class，`core/host/shelfcarrel/ShelfcarrelHost.kt:23`，文件 239 行 —— 书架阅览格状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，可用度与过窄 规则收口在本类，接线侧只能发事件不能就地改状态；适用
+- `CarrelSpec` data class，`core/host/shelfcarrel/ShelfcarrelModel.kt:14`，文件 73 行 ⚠同名2处 —— 阅览格规格（不可变，外部只读）。 @property cellWidthDp 格宽 dp，钳到 [600, 1600]（判据①）。 @pro
+- `CarrelState` data class，`core/host/shelfcarrel/ShelfcarrelModel.kt:26`，文件 73 行 ⚠同名2处 —— 阅览格状态快照（不可变，外部只读）。 @property spec 当前阅览格规格；未设格宽时格宽取下限、桌深取下限（判据⑥ Empty）。
+- `ShelfcarrelEvent` sealed interface，`core/host/shelfcarrel/ShelfcarrelModel.kt:33`，文件 73 行 —— 事件封闭集合：书架侧发动作，阅览格规则收口在 [ShelfcarrelHost]。 *
+- `ShelfcarrelMark` enum class，`core/host/shelfcarrel/ShelfcarrelModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  过窄  同参幂等  拒入  非有限输入进 Failed。 *
+- `ShelfcarrelStage` enum class，`core/host/shelfcarrel/ShelfcarrelModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  tooNarrow） Empty（未设格宽） Failed。 *
+- `ShelfcarrelStats` data class，`core/host/shelfcarrel/ShelfcarrelStats.kt:12`，文件 36 行 —— 书架阅览格统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ShelfcartoucheHost` class，`core/host/shelfcartouche/ShelfcartoucheHost.kt:24`，文件 330 行 —— 卷花饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，外框宽  高  圈数钳制、 聚拢指数折算与挤压判定收口在本类，接线侧只
+- `CartoucheSpec` data class，`core/host/shelfcartouche/ShelfcartoucheModel.kt:15`，文件 78 行 —— 卷花饰规格（不可变，外部只读）。 @property frameWidthMm 外框宽（毫米），钳到 [10, 300]（判据①）。 @pr
+- `CartoucheState` data class，`core/host/shelfcartouche/ShelfcartoucheModel.kt:28`，文件 78 行 —— 卷花饰状态快照（不可变，外部只读）。 @property spec 当前卷花饰规格；未设外框宽时宽高恒 10、圈数恒 1（判据⑦ Empty
+- `ShelfcartoucheEvent` sealed interface，`core/host/shelfcartouche/ShelfcartoucheModel.kt:35`，文件 78 行 —— 事件封闭集合：卷花饰发动作，宽  高  圈数规则收口在 [ShelfcartoucheHost]。 *
+- `ShelfcartoucheMark` enum class，`core/host/shelfcartouche/ShelfcartoucheModel.kt:51`，文件 78 行 —— 本包内收口标记：常规接受  越界钳制  挤压  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfcartoucheStage` enum class，`core/host/shelfcartouche/ShelfcartoucheModel.kt:72`，文件 78 行 —— 宿主四态：Ready  Degraded（有 clamped  crushed） Empty（未设外框宽） Failed。 *
+- `ShelfcartoucheStats` data class，`core/host/shelfcartouche/ShelfcartoucheStats.kt:12`，文件 36 行 —— 卷花饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfcavettoHost` class，`core/host/shelfcavetto/ShelfcavettoHost.kt:23`，文件 263 行 —— 凹弧线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，弧半径  出挑深度钳制、 阴影层次折算与啃边判定收口在本类，接线侧只
+- `CavettoSpec` data class，`core/host/shelfcavetto/ShelfcavettoModel.kt:14`，文件 73 行 —— 凹弧线脚规格（不可变，外部只读）。 @property radiusMm 弧半径（毫米），钳到 [3, 60]，越界计 clamped（判据
+- `CavettoState` data class，`core/host/shelfcavetto/ShelfcavettoModel.kt:26`，文件 73 行 —— 凹弧线脚状态快照（不可变，外部只读）。 @property spec 当前线脚规格；未设弧半径时半径恒下限、出挑恒下限（判据⑥ Empty 
+- `ShelfcavettoEvent` sealed interface，`core/host/shelfcavetto/ShelfcavettoModel.kt:33`，文件 73 行 —— 事件封闭集合：书架线脚发动作，弧半径  出挑深度钳制与啃边判定规则收口在 [ShelfcavettoHost]。 *
+- `ShelfcavettoMark` enum class，`core/host/shelfcavetto/ShelfcavettoModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  线脚啃边  同参幂等  空态或 Failed 拒入  非有限输入。 *
+- `ShelfcavettoStage` enum class，`core/host/shelfcavetto/ShelfcavettoModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  nicked） Empty（未设弧半径） Failed。 *
+- `ShelfcavettoStats` data class，`core/host/shelfcavetto/ShelfcavettoStats.kt:12`，文件 36 行 —— 凹弧线脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfchamferHost` class，`core/host/shelfchamfer/ShelfchamferHost.kt:23`，文件 257 行 —— 书架倒角状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，倒角尺寸  棱边数钳制、 握持手感折算与割手判定收口在本类，接线侧只
+- `ChamferSpec` data class，`core/host/shelfchamfer/ShelfchamferModel.kt:14`，文件 73 行 —— 倒角规格（不可变，外部只读）。 @property chamferMm 倒角尺寸（毫米），钳到 [0, 15]（判据①）。 @propert
+- `ChamferState` data class，`core/host/shelfchamfer/ShelfchamferModel.kt:26`，文件 73 行 —— 倒角状态快照（不可变，外部只读）。 @property spec 当前倒角规格；未设倒角时倒角尺寸恒 0、棱边数恒 0（判据⑥ Empty 
+- `ShelfchamferEvent` sealed interface，`core/host/shelfchamfer/ShelfchamferModel.kt:33`，文件 73 行 —— 事件封闭集合：书架倒角发动作，倒角尺寸  棱边数规则收口在 [ShelfchamferHost]。 *
+- `ShelfchamferMark` enum class，`core/host/shelfchamfer/ShelfchamferModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  割手  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfchamferStage` enum class，`core/host/shelfchamfer/ShelfchamferModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  burred） Empty（未设倒角） Failed。 *
+- `ShelfchamferStats` data class，`core/host/shelfchamfer/ShelfchamferStats.kt:12`，文件 36 行 —— 书架倒角统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfcolophonHost` class，`core/host/shelfcolophon/ShelfcolophonHost.kt:23`，文件 260 行 —— 书架题签状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，签宽  墨密钳制、 辨识度折算与拥挤判定收口在本类，接线侧只能发事件
+- `ColophonSpec` data class，`core/host/shelfcolophon/ShelfcolophonModel.kt:14`，文件 73 行 ⚠同名2处 —— 题签规格（不可变，外部只读）。 @property labelWidthMm 签条宽（毫米），钳到 [20, 120]（判据①）。 @pro
+- `ColophonState` data class，`core/host/shelfcolophon/ShelfcolophonModel.kt:26`，文件 73 行 —— 题签状态快照（不可变，外部只读）。 @property spec 当前题签规格；未设签条宽时宽恒 0、密度恒 0（判据⑥ Empty 口径）
+- `ShelfcolophonEvent` sealed interface，`core/host/shelfcolophon/ShelfcolophonModel.kt:33`，文件 73 行 —— 事件封闭集合：题签发动作，签宽  墨密规则收口在 [ShelfcolophonHost]。 *
+- `ShelfcolophonMark` enum class，`core/host/shelfcolophon/ShelfcolophonModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  拥挤难辨  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfcolophonStage` enum class，`core/host/shelfcolophon/ShelfcolophonModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  crowded） Empty（未设签条宽） Failed。 *
+- `ShelfcolophonStats` data class，`core/host/shelfcolophon/ShelfcolophonStats.kt:12`，文件 36 行 —— 书架题签统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfcolumnHost` class，`core/host/shelfcolumn/ShelfcolumnHost.kt:25`，文件 263 行 —— 书架立柱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，截面  层高钳制、 承重折算与双柱判定收口在本类，接线侧只能发事件不
+- `ColumnSpec` data class，`core/host/shelfcolumn/ShelfcolumnModel.kt:14`，文件 73 行 ⚠同名2处 —— 立柱规格（不可变，外部只读）。 @property sectionMm 立柱截面边长（mm），钳到 [30, 200]（判据①）。 @pro
+- `ColumnState` data class，`core/host/shelfcolumn/ShelfcolumnModel.kt:26`，文件 73 行 —— 立柱状态快照（不可变，外部只读）。 @property spec 当前立柱规格；未设截面时截面恒 0、层高 0（判据⑥ Empty 口径）。
+- `ShelfcolumnEvent` sealed interface，`core/host/shelfcolumn/ShelfcolumnModel.kt:33`，文件 73 行 —— 事件封闭集合：书架立柱发动作，截面  层高规则收口在 [ShelfcolumnHost]。 *
+- `ShelfcolumnMark` enum class，`core/host/shelfcolumn/ShelfcolumnModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需双柱  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfcolumnStage` enum class，`core/host/shelfcolumn/ShelfcolumnModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  doubleColumn） Empty（未设截面） Failed。 *
+- `ShelfcolumnStats` data class，`core/host/shelfcolumn/ShelfcolumnStats.kt:12`，文件 36 行 —— 书架立柱统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfconsoleHost` class，`core/host/shelfconsole/ShelfconsoleHost.kt:17`，文件 245 行 —— 书架托台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，托台数与出挑比 钳制、陈列纵深折算与倾斜判定收口在本类，接线侧只能发
+- `ConsoleSpec` data class，`core/host/shelfconsole/ShelfconsoleModel.kt:14`，文件 73 行 —— 托台规格（不可变，外部只读）。 @property bracketCount 托台数，钳到 [1, 16]，越界计 clamped（判据①）
+- `ConsoleState` data class，`core/host/shelfconsole/ShelfconsoleModel.kt:26`，文件 73 行 —— 托台状态快照（不可变，外部只读）。 @property spec 当前托台规格。 @property depth 陈列纵深 = min(1,
+- `ShelfconsoleEvent` sealed interface，`core/host/shelfconsole/ShelfconsoleModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，托台数  出挑比钳制与倾斜判定规则收口在 [ShelfconsoleHost]。 *
+- `ShelfconsoleMark` enum class，`core/host/shelfconsole/ShelfconsoleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  层级钳制  托台倾斜  空态或 Failed 拒入  非有限输入  重复幂等。 *
+- `ShelfconsoleStage` enum class，`core/host/shelfconsole/ShelfconsoleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  tilted） Empty（未设托台） Failed。 *
+- `ShelfconsoleStats` data class，`core/host/shelfconsole/ShelfconsoleStats.kt:12`，文件 36 行 —— 书架托台统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `Shelfconsole2Host` class，`core/host/shelfconsole2/Shelfconsole2Host.kt:17`，文件 220 行 —— 涡卷托座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，深度与卷草数 钳制、卷曲率折算与过卷判定收口在本类，接线侧只能发事件
+- `Console2Spec` data class，`core/host/shelfconsole2/Shelfconsole2Model.kt:14`，文件 73 行 —— 涡卷托座规格（不可变，外部只读）。 @property voluteDepth 涡卷出挑深度，钳到 [0, 1]，越界计 clamped（判
+- `Console2State` data class，`core/host/shelfconsole2/Shelfconsole2Model.kt:26`，文件 73 行 —— 托座状态快照（不可变，外部只读）。 @property spec 当前托座规格。 @property curl 卷曲率 = min(1, v
+- `Shelfconsole2Event` sealed interface，`core/host/shelfconsole2/Shelfconsole2Model.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，深度  卷草数钳制与卷曲判定规则收口在 [Shelfconsole2Host]。 *
+- `Console2Mark` enum class，`core/host/shelfconsole2/Shelfconsole2Model.kt:49`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  过卷  同参幂等  非有限输入拒入。 *
+- `Console2Stage` enum class，`core/host/shelfconsole2/Shelfconsole2Model.kt:67`，文件 73 行 —— 宿主四态：Straight（未卷曲） Curled（卷曲未过卷） Overcurled（过卷） Reset（复位后）。 *
+- `Shelfconsole2Stats` data class，`core/host/shelfconsole2/Shelfconsole2Stats.kt:12`，文件 64 行 —— 涡卷托座统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfcorbelHost` class，`core/host/shelfcorbel/ShelfcorbelHost.kt:22`，文件 260 行 —— 挑檐石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，出挑  承重钳制、 托举力折算与开裂判定收口在本类，接线侧只能发事件不
+- `CorbelSpec` data class，`core/host/shelfcorbel/ShelfcorbelModel.kt:14`，文件 73 行 —— 挑檐石规格（不可变，外部只读）。 @property projectionMm 出挑深度（毫米），钳到 [20, 600]（判据①）。 @p
+- `CorbelState` data class，`core/host/shelfcorbel/ShelfcorbelModel.kt:26`，文件 73 行 —— 挑檐石状态快照（不可变，外部只读）。 @property spec 当前挑檐石规格；未设出挑时出挑深度恒 20、承重恒 0（判据⑥ Empt
+- `ShelfcorbelEvent` sealed interface，`core/host/shelfcorbel/ShelfcorbelModel.kt:33`，文件 73 行 —— 事件封闭集合：挑檐石发动作，出挑  承重规则收口在 [ShelfcorbelHost]。 *
+- `ShelfcorbelMark` enum class，`core/host/shelfcorbel/ShelfcorbelModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  开裂  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfcorbelStage` enum class，`core/host/shelfcorbel/ShelfcorbelModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  cracked） Empty（未设出挑） Failed。 *
+- `ShelfcorbelStats` data class，`core/host/shelfcorbel/ShelfcorbelStats.kt:13`，文件 39 行 —— 挑檐石统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfcornerHost` class，`core/host/shelfcorner/ShelfcornerHost.kt:24`，文件 232 行 —— 书架角托状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，角部应力与加固撑 规则收口在本类，接线侧只能发事件不能就地改状态；适
+- `CornerSpec` data class，`core/host/shelfcorner/ShelfcornerModel.kt:14`，文件 73 行 ⚠同名2处 —— 角托规格（不可变，外部只读）。 @property shelfWidthDp 格宽 dp，钳到 [200, 1000]（判据①）。 @pro
+- `CornerState` data class，`core/host/shelfcorner/ShelfcornerModel.kt:26`，文件 73 行 ⚠同名2处 —— 角托状态快照（不可变，外部只读）。 @property spec 当前角托规格；无格宽信息时格宽取下限、书本数 0（判据⑥ Empty）。 
+- `ShelfcornerEvent` sealed interface，`core/host/shelfcorner/ShelfcornerModel.kt:33`，文件 73 行 —— 事件封闭集合：书架侧发动作，角托规则收口在 [ShelfcornerHost]。 *
+- `ShelfcornerMark` enum class，`core/host/shelfcorner/ShelfcornerModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需加固撑  同参幂等  拒入  非有限输入进 Failed。 *
+- `ShelfcornerStage` enum class，`core/host/shelfcorner/ShelfcornerModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  braced） Empty（未设格宽） Failed。 *
+- `ShelfcornerStats` data class，`core/host/shelfcorner/ShelfcornerStats.kt:12`，文件 36 行 —— 书架角托统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfcorniceHost` class，`core/host/shelfcornice/ShelfcorniceHost.kt:25`，文件 255 行 —— 书架檐口线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数  出挑钳制、 层次韵律折算与积尘判定收口在本类，接线侧只能
+- `CorniceSpec` data class，`core/host/shelfcornice/ShelfcorniceModel.kt:14`，文件 73 行 —— 檐口线脚规格（不可变，外部只读）。 @property mouldingCount 线脚层数，钳到 [1, 7]（判据①）。 @proper
+- `CorniceState` data class，`core/host/shelfcornice/ShelfcorniceModel.kt:26`，文件 73 行 —— 檐口状态快照（不可变，外部只读）。 @property spec 当前檐口规格；未设层数时层数恒下限 1、出挑恒下限 10（判据⑥ Empt
+- `ShelfcorniceEvent` sealed interface，`core/host/shelfcornice/ShelfcorniceModel.kt:33`，文件 73 行 —— 事件封闭集合：檐口发动作，层数  出挑规则收口在 [ShelfcorniceHost]。 *
+- `ShelfcorniceMark` enum class，`core/host/shelfcornice/ShelfcorniceModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  积尘  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfcorniceStage` enum class，`core/host/shelfcornice/ShelfcorniceModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  dusty） Empty（未设层数） Failed。 *
+- `ShelfcorniceStats` data class，`core/host/shelfcornice/ShelfcorniceStats.kt:12`，文件 36 行 —— 檐口线脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfcoronaHost` class，`core/host/shelfcorona/ShelfcoronaHost.kt:15`，文件 207 行 —— 檐冠线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，冠高  齿饰钳制、 轮廓度折算与冠峰判定收口在本类，接线侧只能发事件
+- `CoronaSpec` data class，`core/host/shelfcorona/ShelfcoronaModel.kt:14`，文件 76 行 —— 檐冠线脚规格（不可变，外部只读）。 @property crownHeight 冠高归一值，钳到 [0, 1]（判据①）。 @propert
+- `CoronaState` data class，`core/host/shelfcorona/ShelfcoronaModel.kt:26`，文件 76 行 —— 檐冠线脚状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property
+- `ShelfcoronaEvent` sealed interface，`core/host/shelfcorona/ShelfcoronaModel.kt:33`，文件 76 行 —— 事件封闭集合：檐冠线脚发动作，冠高  齿饰  起线规则收口在 [ShelfcoronaHost]。 *
+- `CoronaMark` enum class，`core/host/shelfcorona/ShelfcoronaModel.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  冠峰达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `CoronaStage` enum class，`core/host/shelfcorona/ShelfcoronaModel.kt:70`，文件 76 行 —— 宿主四态：Flat（初始） Rising（已调参未达冠峰） Crowned（起线成峰） Reset（已复位）。 *
+- `ShelfcoronaStats` data class，`core/host/shelfcorona/ShelfcoronaStats.kt:13`，文件 69 行 —— 檐冠线脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfcorridorHost` class，`core/host/shelfcorridor/ShelfcorridorHost.kt:23`，文件 232 行 —— 书架过道状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，便利度与逼仄 规则收口在本类，接线侧只能发事件不能就地改状态；适用条
+- `CorridorSpec` data class，`core/host/shelfcorridor/ShelfcorridorModel.kt:15`，文件 74 行 —— 过道规格（不可变，外部只读）。 @property aisleWidthMm 过道宽（毫米），钳到 [500, 2000]（判据①）。 @p
+- `CorridorState` data class，`core/host/shelfcorridor/ShelfcorridorModel.kt:27`，文件 74 行 —— 过道状态快照（不可变，外部只读）。 @property spec 当前过道规格；未设过道宽时宽取下限、高取下限（判据⑥ Empty）。 @p
+- `ShelfcorridorEvent` sealed interface，`core/host/shelfcorridor/ShelfcorridorModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，过道规则收口在 [ShelfcorridorHost]。 *
+- `CorridorMark` enum class，`core/host/shelfcorridor/ShelfcorridorModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  逼仄  同参幂等  拒入  非有限输入进 Failed。 *
+- `CorridorStage` enum class，`core/host/shelfcorridor/ShelfcorridorModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  cramped） Empty（未设过道宽） Failed。 *
+- `ShelfcorridorStats` data class，`core/host/shelfcorridor/ShelfcorridorStats.kt:12`，文件 36 行 —— 书架过道统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfCoverFlowHost` class，`core/host/shelfcoverflow/ShelfCoverFlowHost.kt:21`，文件 203 行 —— 书架封面流布局状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 列数只允许 2  3，其它值回落三列并计 invalid
+- `ColumnCount` enum class，`core/host/shelfcoverflow/ShelfCoverFlowModel.kt:9`，文件 90 行 —— 列数档位：两列  三列。 *
+- `CoverItem` data class，`core/host/shelfcoverflow/ShelfCoverFlowModel.kt:21`，文件 90 行 —— 封面条目。 @property id 条目稳定标识，切列数时据此锚定首个可见项。 @property title 条目标题。 @proper
+- `CoverState` data class，`core/host/shelfcoverflow/ShelfCoverFlowModel.kt:34`，文件 90 行 —— 封面流布局快照（不可变，外部只读）。 @property items 当前条目列表；占位条目仍保留在列表中占格位。 @property co
+- `CoverFlowEvent` sealed interface，`core/host/shelfcoverflow/ShelfCoverFlowModel.kt:41`，文件 90 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [ShelfCoverFlowHost]。 *
+- `CoverMark` enum class，`core/host/shelfcoverflow/ShelfCoverFlowModel.kt:56`，文件 90 行 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `CoverStage` enum class，`core/host/shelfcoverflow/ShelfCoverFlowModel.kt:84`，文件 90 行 —— 宿主显式状态。 - [Ready] 常规； - [Degraded] 有封面缺失占位； - [Empty] 未加载  空表； - [Fail
+- `ShelfCoverFlowStats` data class，`core/host/shelfcoverflow/ShelfCoverFlowStats.kt:11`，文件 35 行 —— 书架封面流统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 数据缺失被拒收的次数； 非法数 
+- `ShelfcupboardHost` class，`core/host/shelfcupboard/ShelfcupboardHost.kt:22`，文件 242 行 —— 书架柜状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柜宽钳制、 门扇折算与双开判定收口在本类，接线侧只能发事件不能就地改状
+- `CupboardSpec` data class，`core/host/shelfcupboard/ShelfcupboardModel.kt:14`，文件 73 行 —— 书柜规格（不可变，外部只读）。 @property widthMm 柜宽（毫米），钳到 [300, 2400]（判据①）。 @propert
+- `CupboardState` data class，`core/host/shelfcupboard/ShelfcupboardModel.kt:26`，文件 73 行 —— 书柜状态快照（不可变，外部只读）。 @property spec 当前书柜规格；未设柜宽时柜宽恒 0、层数 0（判据⑥ Empty 口径）。
+- `ShelfcupboardEvent` sealed interface，`core/host/shelfcupboard/ShelfcupboardModel.kt:33`，文件 73 行 —— 事件封闭集合：书柜发动作，柜宽钳制、门扇与双开规则收口在 [ShelfcupboardHost]。 *
+- `ShelfcupboardMark` enum class，`core/host/shelfcupboard/ShelfcupboardModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  双开  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfcupboardStage` enum class，`core/host/shelfcupboard/ShelfcupboardModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  doubleDoor） Empty（未设柜宽） Failed。 *
+- `ShelfcupboardStats` data class，`core/host/shelfcupboard/ShelfcupboardStats.kt:12`，文件 36 行 —— 书架柜统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfcymaHost` class，`core/host/shelfcyma/ShelfcymaHost.kt:17`，文件 249 行 —— 书架反曲线檐状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，波数钳制、 曲线张力折算与断裂判定收口在本类，接线侧只能发事件不
+- `CymaSpec` data class，`core/host/shelfcyma/ShelfcymaModel.kt:14`，文件 73 行 —— 曲线檐规格（不可变，外部只读）。 @property waveCount 波峰数，钳到 [1, 16]（判据①）。 @property am
+- `CymaState` data class，`core/host/shelfcyma/ShelfcymaModel.kt:26`，文件 73 行 —— 曲线檐状态快照（不可变，外部只读）。 @property spec 当前曲线檐规格；未设波数时波峰恒 0、波幅 0（判据⑥ Empty 口径
+- `ShelfcymaEvent` sealed interface，`core/host/shelfcyma/ShelfcymaModel.kt:33`，文件 73 行 —— 事件封闭集合：书架曲线檐发动作，张力规则收口在 [ShelfcymaHost]。 *
+- `ShelfcymaMark` enum class，`core/host/shelfcyma/ShelfcymaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  断裂  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfcymaStage` enum class，`core/host/shelfcyma/ShelfcymaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  fractured） Empty（未设波数） Failed。 *
+- `ShelfcymaStats` data class，`core/host/shelfcyma/ShelfcymaStats.kt:12`，文件 36 行 —— 书架反曲线檐统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ShelfcymatiumHost` class，`core/host/shelfcymatium/ShelfcymatiumHost.kt:17`，文件 251 行 —— 反曲线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，弧背  挑檐钳制、 浪形过渡折算与折损判定收口在本类，接线侧只能发事
+- `CymatiumSpec` data class，`core/host/shelfcymatium/ShelfcymatiumModel.kt:14`，文件 73 行 ⚠同名2处 —— 反曲线脚规格（不可变，外部只读）。 @property ogeeHeightMm 弧背高（毫米），钳到 [4, 60]（判据①）。 @pro
+- `CymatiumState` data class，`core/host/shelfcymatium/ShelfcymatiumModel.kt:26`，文件 73 行 ⚠同名2处 —— 反曲线脚状态快照（不可变，外部只读）。 @property spec 当前规格；未设弧背时弧背高恒取下限、挑檐恒取下限（判据⑥ Empty 
+- `ShelfcymatiumEvent` sealed interface，`core/host/shelfcymatium/ShelfcymatiumModel.kt:33`，文件 73 行 —— 事件封闭集合：反曲线脚发动作，弧背  挑檐规则收口在 [ShelfcymatiumHost]。 *
+- `ShelfcymatiumMark` enum class，`core/host/shelfcymatium/ShelfcymatiumModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  折损  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfcymatiumStage` enum class，`core/host/shelfcymatium/ShelfcymatiumModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  fractured） Empty（未设弧背） Failed。 *
+- `ShelfcymatiumStats` data class，`core/host/shelfcymatium/ShelfcymatiumStats.kt:12`，文件 36 行 —— 反曲线脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `Shelfcymatium2Host` class，`core/host/shelfcymatium2/Shelfcymatium2Host.kt:16`，文件 204 行 —— 反曲线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，弧弯深  卷挑档钳制、 浪形扫过度折算与扫过达成判定收口在本类，接线侧
+- `CymatiumSpec` data class，`core/host/shelfcymatium2/Shelfcymatium2Model.kt:14`，文件 76 行 ⚠同名2处 —— 反曲线规格（不可变，外部只读）。 @property curveDepth 弧弯深归一值，钳到 [0, 1]（判据①）。 @property
+- `CymatiumState` data class，`core/host/shelfcymatium2/Shelfcymatium2Model.kt:26`，文件 76 行 ⚠同名2处 —— 反曲线状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property 
+- `CymatiumEvent` sealed interface，`core/host/shelfcymatium2/Shelfcymatium2Model.kt:33`，文件 76 行 —— 事件封闭集合：反曲线发动作，弧弯深  卷挑档  卷挑规则收口在 [Shelfcymatium2Host]。 *
+- `CymatiumMark` enum class，`core/host/shelfcymatium2/Shelfcymatium2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  扫过达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `CymatiumStage` enum class，`core/host/shelfcymatium2/Shelfcymatium2Model.kt:70`，文件 76 行 —— 宿主四态：Plain（初始未调） Curved（已调参未达扫过） Swept（扫过达成） Reset（已复位）。 *
+- `Shelfcymatium2Stats` data class，`core/host/shelfcymatium2/Shelfcymatium2Stats.kt:13`，文件 69 行 —— 反曲线统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消
+- `ShelfdentilHost` class，`core/host/shelfdentil/ShelfdentilHost.kt:17`，文件 249 行 —— 书架齿饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，齿数钳制、 节奏匀称度折算与崩齿判定收口在本类，接线侧只能发事件不能
+- `DentilSpec` data class，`core/host/shelfdentil/ShelfdentilModel.kt:14`，文件 73 行 ⚠同名2处 —— 齿饰规格（不可变，外部只读）。 @property dentilCount 齿数，钳到 [4, 64]（判据①）。 @property ga
+- `DentilState` data class，`core/host/shelfdentil/ShelfdentilModel.kt:26`，文件 73 行 ⚠同名2处 —— 齿饰状态快照（不可变，外部只读）。 @property spec 当前齿饰规格；未设齿数时齿数恒 0、间距 0（判据⑥ Empty 口径）。
+- `ShelfdentilEvent` sealed interface，`core/host/shelfdentil/ShelfdentilModel.kt:33`，文件 73 行 —— 事件封闭集合：书架齿饰发动作，齿饰规则收口在 [ShelfdentilHost]。 *
+- `ShelfdentilMark` enum class，`core/host/shelfdentil/ShelfdentilModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  崩齿  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfdentilStage` enum class，`core/host/shelfdentil/ShelfdentilModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  chipped） Empty（未设齿数） Failed。 *
+- `ShelfdentilStats` data class，`core/host/shelfdentil/ShelfdentilStats.kt:12`，文件 36 行 —— 书架齿饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `Shelfdentil2Host` class，`core/host/shelfdentil2/Shelfdentil2Host.kt:16`，文件 200 行 —— 檐齿状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，齿深  齿距钳制、 节奏匀称度折算与节奏达成判定收口在本类，接线侧只能发
+- `DentilSpec` data class，`core/host/shelfdentil2/Shelfdentil2Model.kt:14`，文件 76 行 ⚠同名2处 —— 檐齿规格（不可变，外部只读）。 @property toothDepth 齿深归一值，钳到 [0, 1]（判据①）。 @property s
+- `DentilState` data class，`core/host/shelfdentil2/Shelfdentil2Model.kt:26`，文件 76 行 ⚠同名2处 —— 檐齿状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property r
+- `Shelfdentil2Event` sealed interface，`core/host/shelfdentil2/Shelfdentil2Model.kt:33`，文件 76 行 —— 事件封闭集合：檐齿发动作，齿深  齿距  凿齿规则收口在 [Shelfdentil2Host]。 *
+- `DentilMark` enum class，`core/host/shelfdentil2/Shelfdentil2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  节奏达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `DentilStage` enum class，`core/host/shelfdentil2/Shelfdentil2Model.kt:70`，文件 76 行 —— 宿主四态：Blank（初始未凿） Marked（已调参未达节奏） Rhythmical（节奏达成） Reset（已复位）。 *
+- `Shelfdentil2Stats` data class，`core/host/shelfdentil2/Shelfdentil2Stats.kt:13`，文件 69 行 —— 檐齿统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费
+- `ShelfdividerHost` class，`core/host/shelfdivider/ShelfdividerHost.kt:23`，文件 207 行 —— 书架隔板状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，隔板归一与折叠减薄规则收口在本类，接线侧只能发事件不能就地改状态
+- `DividerSpec` data class，`core/host/shelfdivider/ShelfdividerModel.kt:15`，文件 71 行 —— 隔板规格（不可变快照，外部只读）。 @property afterIndex 隔板所在分组的 0 基索引；合法区间 [0, 组数-1]。 @
+- `DividerState` data class，`core/host/shelfdivider/ShelfdividerModel.kt:26`，文件 71 行 —— 隔板状态快照。 @property specs 当前隔板列表；折叠态厚度已按 0.5 折算。 @property collapsed 是否折
+- `ShelfdividerEvent` sealed interface，`core/host/shelfdivider/ShelfdividerModel.kt:32`，文件 71 行 —— 事件封闭集合：书架侧发动作，迁移规则收口在 [ShelfdividerHost]。 *
+- `ShelfdividerRole` enum class，`core/host/shelfdivider/ShelfdividerModel.kt:44`，文件 71 行 —— 本包内收口标记：常规接受  越界丢弃  越界钳制  折叠减薄  重复去重  输入被拒。 *
+- `ShelfdividerStage` enum class，`core/host/shelfdivider/ShelfdividerModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（有 dropped  clamped  thinned  deduped） Empty（无分组） 
+- `ShelfdividerStats` data class，`core/host/shelfdivider/ShelfdividerStats.kt:12`，文件 38 行 —— 书架隔板统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `DropHostState` sealed interface，`core/host/shelfdrop/ShelfDropHost.kt:16`，文件 185 行 —— 浮层态显式三态：Ready  Empty  Failed。 Empty 由零条目 Open 触发（expanded 必为 false）；Fa
+- `DropMark` enum class，`core/host/shelfdrop/ShelfDropHost.kt:35`，文件 185 行 —— 回执标记：OK 通过；REJECTED 触达多选上限；INVALID 命中禁用  不存在条目。 *
+- `DropResult` data class，`core/host/shelfdrop/ShelfDropHost.kt:49`，文件 185 行 —— 浮层状态机回执。 @param state 迁移后的浮层态 @param mark 判定标记 @param reason 拦截原因；正常通过
+- `ShelfDropHost` class，`core/host/shelfdrop/ShelfDropHost.kt:64`，文件 185 行 —— 书架下拉浮层状态机（纯 JVM，无渲染）。 迁移口径： - Close 只清展开态，勾选保留；再次 Open 恢复上次勾选与新锚点。 - 多
+- `DropItem` data class，`core/host/shelfdrop/ShelfDropModel.kt:10`，文件 66 行 —— 下拉浮层条目。 @param id 条目唯一标识 @param label 展示文案 @param enabled 是否可选；禁选项不进多选
+- `DropState` data class，`core/host/shelfdrop/ShelfDropModel.kt:24`，文件 66 行 —— 下拉浮层只读快照。 @param expanded 是否展开；Close 只翻此标志，[selected] 保留 @param items 
+- `DropEvent` sealed interface，`core/host/shelfdrop/ShelfDropModel.kt:34`，文件 66 行 —— 下拉浮层状态机输入事件封闭集合。
+- `ShelfDropStats` data class，`core/host/shelfdrop/ShelfDropStats.kt:12`，文件 73 行 —— 下拉浮层状态机只读累计统计：事件总数、被拒数、非法数、钳制数、降级数。 @param events 进入状态机的事件总数 @param re
+- `ShelfDropStatsRecorder` class，`core/host/shelfdrop/ShelfDropStats.kt:37`，文件 73 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外。 *
+- `ShelfechinusHost` class，`core/host/shelfechinus/ShelfechinusHost.kt:23`，文件 263 行 —— 卵形垫托状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，瓣数  鼓凸比钳制、 承压过渡折算与开裂判定收口在本类，接线侧只能发
+- `EchinusSpec` data class，`core/host/shelfechinus/ShelfechinusModel.kt:14`，文件 73 行 —— 卵形垫托规格（不可变，外部只读）。 @property petalCount 瓣数，钳到 [4, 48]（判据①）。 @property b
+- `EchinusState` data class，`core/host/shelfechinus/ShelfechinusModel.kt:26`，文件 73 行 —— 卵形垫托状态快照（不可变，外部只读）。 @property spec 当前规格；未设瓣数时瓣数恒 4、鼓凸比恒 0.05（判据⑥ Empty
+- `ShelfechinusEvent` sealed interface，`core/host/shelfechinus/ShelfechinusModel.kt:33`，文件 73 行 —— 事件封闭集合：垫托侧发动作，瓣数  鼓凸比规则收口在 [ShelfechinusHost]。 *
+- `ShelfechinusMark` enum class，`core/host/shelfechinus/ShelfechinusModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  开裂  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfechinusStage` enum class，`core/host/shelfechinus/ShelfechinusModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  cracked） Empty（未设瓣数） Failed。 *
+- `ShelfechinusStats` data class，`core/host/shelfechinus/ShelfechinusStats.kt:12`，文件 36 行 —— 卵形垫托统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfEmptyFillResult` data class，`core/host/shelfemptyfill/ShelfEmptyFillHost.kt:19`，文件 170 行 —— 状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。 @param state 迁移后的空态快照 @param mark 判定标
+- `BuiltIn` private data class，`core/host/shelfemptyfill/ShelfEmptyFillHost.kt:26`，文件 170 行 —— 内置兜底文案条目：标题 + 正文 + 按钮标签；全部写死，不读外部资源。 *
+- `ShelfEmptyFillHost` class，`core/host/shelfemptyfill/ShelfEmptyFillHost.kt:45`，文件 170 行 —— 书架空态状态机（纯 JVM，无渲染、无系统时钟）。 迁移口径： - 五种原因各配一套内置文案；按钮标签仅断网  扫描失败为「重试」，其余为 
+- `EmptyReason` enum class，`core/host/shelfemptyfill/ShelfEmptyFillModel.kt:9`，文件 90 行 ⚠同名2处 —— 书架空态五种原因：无书  加载中  断网  扫描失败  筛选无结果。 为什么枚举收口在功能侧：视觉层只按原因取内置兜底文案，不允许自行拼装空
+- `EmptyHint` data class，`core/host/shelfemptyfill/ShelfEmptyFillModel.kt:26`，文件 90 行 —— 空态展示文案：原因 + 标题 + 正文 + 可操作按钮标签。 @param reason 生成本条文案的原因；兜底回落时记录实际采用的原因 
+- `EmptyState` data class，`core/host/shelfemptyfill/ShelfEmptyFillModel.kt:40`，文件 90 行 —— 空态只读快照：当前原因、展示文案、累计重试次数。 @param reason 当前空态原因；null 表示尚未设定原因（初始态  Clear
+- `ShelfEmptyFillEvent` sealed interface，`core/host/shelfemptyfill/ShelfEmptyFillModel.kt:52`，文件 90 行 —— 空态状态机输入事件封闭集合。 视觉层只把用户操作与链路状态翻译成这些事件；迁移规则全部收口在 [ShelfEmptyFillHost]，外部
+- `ShelfEmptyFillMark` enum class，`core/host/shelfemptyfill/ShelfEmptyFillModel.kt:75`，文件 90 行 —— 事件回执标记：OK 正常通过；INVALID 非法输入；REJECTED 被规则拦截。 *
+- `ShelfEmptyFillStage` enum class，`core/host/shelfemptyfill/ShelfEmptyFillModel.kt:83`，文件 90 行 —— 宿主显式四态：Ready  Degraded  Empty  Failed。 *
+- `ShelfEmptyFillStats` data class，`core/host/shelfemptyfill/ShelfEmptyFillStats.kt:15`，文件 76 行 —— 空态状态机只读累计统计：事件总数、被拒数、非法数、钳制数、升级数。 为什么独立于判定：统计只做累计上报，不参与状态迁移；两个口径分开， 避免
+- `ShelfEmptyFillStatsRecorder` class，`core/host/shelfemptyfill/ShelfEmptyFillStats.kt:40`，文件 76 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `ShelffasciaHost` class，`core/host/shelffascia/ShelffasciaHost.kt:23`，文件 259 行 —— 束带线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带高  出挑钳制、 拉伸感折算与收头断裂判定收口在本类，接线侧只能发
+- `FasciaSpec` data class，`core/host/shelffascia/ShelffasciaModel.kt:14`，文件 73 行 —— 束带线脚规格（不可变，外部只读）。 @property bandHeightMm 带高（毫米），钳到 [6, 120]（判据①）。 @pro
+- `FasciaState` data class，`core/host/shelffascia/ShelffasciaModel.kt:26`，文件 73 行 —— 束带线脚状态快照（不可变，外部只读）。 @property spec 当前线脚规格；未设带高时带高恒 6mm、出挑恒 2mm（判据⑥ Emp
+- `ShelffasciaEvent` sealed interface，`core/host/shelffascia/ShelffasciaModel.kt:33`，文件 73 行 —— 事件封闭集合：束带线脚侧发动作，带高  出挑规则收口在 [ShelffasciaHost]。 *
+- `ShelffasciaMark` enum class，`core/host/shelffascia/ShelffasciaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  收头断裂  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelffasciaStage` enum class，`core/host/shelffascia/ShelffasciaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  cutShort） Empty（未设带高） Failed。 *
+- `ShelffasciaStats` data class，`core/host/shelffascia/ShelffasciaStats.kt:12`，文件 36 行 —— 束带线脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelffilletHost` class，`core/host/shelffillet/ShelffilletHost.kt:17`，文件 239 行 —— 书架圆角线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，半径钳制、 柔化过渡折算与脱层判定收口在本类，接线侧只能发事件不能
+- `FilletSpec` data class，`core/host/shelffillet/ShelffilletModel.kt:14`，文件 73 行 —— 圆角线规格（不可变，外部只读）。 @property radiusMm 圆角半径（mm），钳到 [1, 30]（判据①）。 @propert
+- `FilletState` data class，`core/host/shelffillet/ShelffilletModel.kt:26`，文件 73 行 —— 圆角线状态快照（不可变，外部只读）。 @property spec 当前圆角线规格；未设半径时半径恒 0、角数 0（判据⑥ Empty 口径
+- `ShelffilletEvent` sealed interface，`core/host/shelffillet/ShelffilletModel.kt:33`，文件 73 行 —— 事件封闭集合：书架圆角线发动作，柔化与脱层规则收口在 [ShelffilletHost]。 *
+- `ShelffilletMark` enum class，`core/host/shelffillet/ShelffilletModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  脱层  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelffilletStage` enum class，`core/host/shelffillet/ShelffilletModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  delaminated） Empty（未设半径） Failed。 *
+- `ShelffilletStats` data class，`core/host/shelffillet/ShelffilletStats.kt:12`，文件 36 行 —— 书架圆角线统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ShelffootHost` class，`core/host/shelffoot/ShelffootHost.kt:24`，文件 251 行 —— 书架地脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，脚垫厚度与地面坡度钳制、 水平裕度折算与需调平判定收口在本类，接线侧
+- `FootSpec` data class，`core/host/shelffoot/ShelffootModel.kt:14`，文件 73 行 —— 地脚规格（不可变，外部只读）。 @property padThicknessMm 脚垫厚度（mm），钳到 [0, 30]（判据①）。 @pr
+- `FootState` data class，`core/host/shelffoot/ShelffootModel.kt:26`，文件 73 行 —— 地脚状态快照（不可变，外部只读）。 @property spec 当前地脚规格；未设脚垫时厚度 0、坡度 0（判据⑥ Empty 口径）。 
+- `ShelffootEvent` sealed interface，`core/host/shelffoot/ShelffootModel.kt:33`，文件 73 行 —— 事件封闭集合：地脚侧发动作，折算规则收口在 [ShelffootHost]。 *
+- `ShelffootMark` enum class，`core/host/shelffoot/ShelffootModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需调平  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelffootStage` enum class，`core/host/shelffoot/ShelffootModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  needsLeveling） Empty（未设脚垫） Failed。 *
+- `ShelffootStats` data class，`core/host/shelffoot/ShelffootStats.kt:12`，文件 36 行 —— 书架地脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelffriezeHost` class，`core/host/shelffrieze/ShelffriezeHost.kt:18`，文件 244 行 —— 檐壁状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，壁高与浮雕块数 钳制、叙事节奏折算与断裂判定收口在本类，接线侧只能发事件
+- `FriezeSpec` data class，`core/host/shelffrieze/ShelffriezeModel.kt:15`，文件 74 行 —— 檐壁规格（不可变，外部只读）。 @property bandHeightMm 壁带高度（毫米），钳到 [40, 400]（判据①）。 @pr
+- `FriezeState` data class，`core/host/shelffrieze/ShelffriezeModel.kt:27`，文件 74 行 —— 檐壁状态快照（不可变，外部只读）。 @property spec 当前檐壁规格；未设壁高时高度取下限、块数取下限（判据⑥ Empty）。 @
+- `ShelffriezeEvent` sealed interface，`core/host/shelffrieze/ShelffriezeModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，檐壁规则收口在 [ShelffriezeHost]。 *
+- `ShelffriezeMark` enum class，`core/host/shelffrieze/ShelffriezeModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  叙事断裂  同参幂等  拒入  非有限输入进 Failed。 *
+- `ShelffriezeStage` enum class，`core/host/shelffrieze/ShelffriezeModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  interrupted） Empty（未设壁高） Failed。 *
+- `ShelffriezeStats` data class，`core/host/shelffrieze/ShelffriezeStats.kt:13`，文件 39 行 —— 檐壁统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfglowHost` class，`core/host/shelfglow/ShelfglowHost.kt:24`，文件 132 行 —— 书架柔光状态机迁移器（纯 JVM，可单测）。 职责：接收 [ShelfglowEvent]，依据本包冻结的迁移规则产出下一个 [Shelfg
+- `GlowSpot` data class，`core/host/shelfglow/ShelfglowModel.kt:16`，文件 68 行 —— 单个背板光斑。 @property index 光斑对应书序下标。 @property radius 柔光半径，全书架统一恒为 1.0（判据
+- `ShelfglowState` data class，`core/host/shelfglow/ShelfglowModel.kt:28`，文件 68 行 —— 书架柔光状态快照（不可变，外部只读）。 @property spots 当前背板光斑序列；无书时为空。 @property selected
+- `ShelfglowEvent` sealed interface，`core/host/shelfglow/ShelfglowModel.kt:34`，文件 68 行 —— 事件封闭集合：视觉侧只发事件，衰减  钳制  重算规则收口在 [ShelfglowHost]。 *
+- `ShelfglowMark` enum class，`core/host/shelfglow/ShelfglowModel.kt:47`，文件 68 行 —— 本包内收口标记：常规接受  强度钳制  选中切换全量重算  越界输入拒入。 *
+- `ShelfglowStage` enum class，`core/host/shelfglow/ShelfglowModel.kt:62`，文件 68 行 —— 宿主四态：Ready  Degraded（有 clamped  reflowed） Empty（无书） Failed。 *
+- `ShelfglowStats` data class，`core/host/shelfglow/ShelfglowStats.kt:10`，文件 30 行 —— 书架柔光统计快照（只读累计，不参与状态判定）。 口径：eventTotal = Host 收到的事件总数；rejectedCount = c
+- `ShelfgorgerinHost` class，`core/host/shelfgorgerin/ShelfgorgerinHost.kt:17`，文件 247 行 —— 柱颈带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带高与收颈比 钳制、承托稳度折算与压颈判定收口在本类，接线侧只能发事件
+- `GorgerinSpec` data class，`core/host/shelfgorgerin/ShelfgorgerinModel.kt:14`，文件 73 行 —— 柱颈带规格（不可变，外部只读）。 @property bandHeightMm 带高（毫米），钳到 [1, 60]（判据①）。 @prope
+- `GorgerinState` data class，`core/host/shelfgorgerin/ShelfgorgerinModel.kt:26`，文件 73 行 —— 柱颈带状态快照（不可变，外部只读）。 @property spec 当前规格；未设带高时带高取下限、收颈比取下限（判据⑥ Empty）。 @
+- `ShelfgorgerinEvent` sealed interface，`core/host/shelfgorgerin/ShelfgorgerinModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，柱颈带规则收口在 [ShelfgorgerinHost]。 *
+- `ShelfgorgerinMark` enum class，`core/host/shelfgorgerin/ShelfgorgerinModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  压颈  同参幂等  拒入  非法输入进 Failed。 *
+- `ShelfgorgerinStage` enum class，`core/host/shelfgorgerin/ShelfgorgerinModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  pinched） Empty（未设带高） Failed。 *
+- `ShelfgorgerinStats` data class，`core/host/shelfgorgerin/ShelfgorgerinStats.kt:12`，文件 36 行 —— 柱颈带统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `GroupHostState` sealed interface，`core/host/shelfgroup/ShelfGroupHost.kt:16`，文件 259 行 —— 分组态显式四态：Ready  Degraded  Empty  Failed。 为什么不用 null 或空 map 代替状态：空书籍列表与「
+- `GroupMark` enum class，`core/host/shelfgroup/ShelfGroupHost.kt:41`，文件 259 行 —— 事件回执标记：OK 正常通过；INVALID 引用了不存在的组  书，状态不动。 *
+- `GroupResult` data class，`core/host/shelfgroup/ShelfGroupHost.kt:54`，文件 259 行 —— 状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。 @param state 迁移后的分组态 @param mark 判定标记
+- `Fallback` private data class，`core/host/shelfgroup/ShelfGroupHost.kt:61`，文件 259 行 ⚠同名2处 —— 兜底组描述：内置常量 id + 展示标题，避免与真实分组键撞名。 *
+- `ShelfGroupHost` class，`core/host/shelfgroup/ShelfGroupHost.kt:75`，文件 259 行 —— 书架分组状态机（纯 JVM，无渲染）。 迁移口径： - 派生组（分类  作者）组序按标题字典序；自定义组按输入序，兜底组附末尾。 - 字段缺
+- `GroupKind` enum class，`core/host/shelfgroup/ShelfGroupModel.kt:9`，文件 101 行 —— 书架分组键位：分类  作者  阅读状态  自定义分组。 为什么四键并列：视觉层切换分组方式时只发 [GroupEvent.SwitchKin
+- `ShelfBook` data class，`core/host/shelfgroup/ShelfGroupModel.kt:26`，文件 101 行 ⚠同名4处 —— 书架单书记录（分组状态机输入）。 @param id 书唯一标识，稳定不变 @param name 书名，仅展示用，分组不依赖 @param
+- `ShelfGroup` data class，`core/host/shelfgroup/ShelfGroupModel.kt:41`，文件 101 行 ⚠同名4处 —— 分组条目（快照内展示单元）。 @param id 组标识；派生组用分组键原文，兜底组用内置常量 id @param title 组标题，渲染
+- `GroupSnapshot` data class，`core/host/shelfgroup/ShelfGroupModel.kt:53`，文件 101 行 —— 分组只读快照：组列表、组内书 id 列表、显式折叠的组 id 集合。 口径：空组不出现在 [groups] 与 [booksByGroup]
+- `GroupEvent` sealed interface，`core/host/shelfgroup/ShelfGroupModel.kt:64`，文件 101 行 —— 分组状态机输入事件封闭集合。 视觉层只把用户操作翻译成这些事件；状态迁移规则全部收口在 [ShelfGroupHost]。
+- `ShelfGroupStats` data class，`core/host/shelfgroup/ShelfGroupStats.kt:15`，文件 76 行 —— 分组状态机只读累计统计：事件总数、被拒数、非法数、钳制数、降级数。 为什么独立于判定：统计只做累计上报，不参与状态迁移；两个口径分开， 避免
+- `ShelfGroupStatsRecorder` class，`core/host/shelfgroup/ShelfGroupStats.kt:40`，文件 76 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 *
+- `ShelfguttaHost` class，`core/host/shelfgutta/ShelfguttaHost.kt:23`，文件 262 行 —— 檐口滴水状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，间距  槽深钳制、 排水效率折算与溢出判定收口在本类，接线侧只能发事
+- `GuttaSpec` data class，`core/host/shelfgutta/ShelfguttaModel.kt:14`，文件 73 行 —— 滴水规格（不可变，外部只读）。 @property dropSpacingMm 滴水间距（毫米），钳到 [4, 80]（判据①）。 @pro
+- `GuttaState` data class，`core/host/shelfgutta/ShelfguttaModel.kt:26`，文件 73 行 —— 滴水状态快照（不可变，外部只读）。 @property spec 当前滴水规格；未设间距时间距恒 4mm、槽深恒 2mm（判据⑥ Empty
+- `ShelfguttaEvent` sealed interface，`core/host/shelfgutta/ShelfguttaModel.kt:33`，文件 73 行 —— 事件封闭集合：檐口侧发动作，间距  槽深规则收口在 [ShelfguttaHost]。 *
+- `ShelfguttaMark` enum class，`core/host/shelfgutta/ShelfguttaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  溢出  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfguttaStage` enum class，`core/host/shelfgutta/ShelfguttaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  overflowing） Empty（未设间距） Failed。 *
+- `ShelfguttaStats` data class，`core/host/shelfgutta/ShelfguttaStats.kt:12`，文件 36 行 —— 檐口滴水统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfguttaeHost` class，`core/host/shelfguttae/ShelfguttaeHost.kt:23`，文件 264 行 —— 檐底滴水状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，水滴数  垂距钳制、 落水秩序折算与溅散判定收口在本类，接线侧只能发
+- `GuttaeSpec` data class，`core/host/shelfguttae/ShelfguttaeModel.kt:14`，文件 73 行 —— 滴水规格（不可变，外部只读）。 @property dropCount 水滴数，钳到 [1, 36]（判据①）。 @property dro
+- `GuttaeState` data class，`core/host/shelfguttae/ShelfguttaeModel.kt:26`，文件 73 行 —— 滴水状态快照（不可变，外部只读）。 @property spec 当前滴水规格；未设水滴数时水滴数恒 1、垂距恒 1mm（判据⑥ Empty
+- `ShelfguttaeEvent` sealed interface，`core/host/shelfguttae/ShelfguttaeModel.kt:33`，文件 73 行 —— 事件封闭集合：檐口侧发动作，落水规则收口在 [ShelfguttaeHost]。 *
+- `ShelfguttaeMark` enum class，`core/host/shelfguttae/ShelfguttaeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  溅散  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfguttaeStage` enum class，`core/host/shelfguttae/ShelfguttaeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  splashing） Empty（未设水滴数） Failed。 *
+- `ShelfguttaeStats` data class，`core/host/shelfguttae/ShelfguttaeStats.kt:12`，文件 36 行 —— 檐底滴水统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfhelixHost` class，`core/host/shelfhelix/ShelfhelixHost.kt:23`，文件 252 行 —— 涡卷饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，螺距  卷数钳制、 缠绕密度折算与纠缠判定收口在本类，接线侧只能发事件
+- `HelixSpec` data class，`core/host/shelfhelix/ShelfhelixModel.kt:14`，文件 73 行 —— 涡卷饰规格（不可变，外部只读）。 @property pitchMm 螺距（毫米），钳到 [2, 40]（判据①）。 @property t
+- `HelixState` data class，`core/host/shelfhelix/ShelfhelixModel.kt:26`，文件 73 行 —— 涡卷饰状态快照（不可变，外部只读）。 @property spec 当前涡卷饰规格；未设螺距时螺距恒 2、卷数恒 1（判据⑥ Empty 口
+- `ShelfhelixEvent` sealed interface，`core/host/shelfhelix/ShelfhelixModel.kt:33`，文件 73 行 —— 事件封闭集合：涡卷饰发动作，螺距  卷数规则收口在 [ShelfhelixHost]。 *
+- `ShelfhelixMark` enum class，`core/host/shelfhelix/ShelfhelixModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  纠缠  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfhelixStage` enum class，`core/host/shelfhelix/ShelfhelixModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  tangled） Empty（未设螺距） Failed。 *
+- `ShelfhelixStats` data class，`core/host/shelfhelix/ShelfhelixStats.kt:12`，文件 36 行 —— 涡卷饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfhingeHost` class，`core/host/shelfhinge/ShelfhingeHost.kt:24`，文件 242 行 —— 书铰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，负荷比  双铰 公式与钳制回落规则收口在本类，接线侧只能发事件不能就地改
+- `HingeSpec` data class，`core/host/shelfhinge/ShelfhingeModel.kt:15`，文件 75 行 —— 书铰规格（不可变，外部只读）。 @property openDeg 箱盖开合角度（度），钳到 [0,180]，越界计 clamped（判据①
+- `HingeState` data class，`core/host/shelfhinge/ShelfhingeModel.kt:27`，文件 75 行 —— 书铰状态快照（不可变，外部只读）。 @property spec 当前开合角度与书重；未设角度时为 Empty（判据⑥）。 @propert
+- `ShelfhingeEvent` sealed interface，`core/host/shelfhinge/ShelfhingeModel.kt:34`，文件 75 行 —— 事件封闭集合：设开合角  设书重  复位；钳制、双铰与幂等规则收口在 [ShelfhingeHost]。 *
+- `ShelfhingeMark` enum class，`core/host/shelfhinge/ShelfhingeModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  角度或重量钳制  双铰触发  连续相同幂等  拒入  非法输入。 *
+- `ShelfhingeStage` enum class，`core/host/shelfhinge/ShelfhingeModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  doubleHinge） Empty（未设角度） Failed。 *
+- `ShelfhingeStats` data class，`core/host/shelfhinge/ShelfhingeStats.kt:13`，文件 39 行 —— 书铰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfhipHost` class，`core/host/shelfhip/ShelfhipHost.kt:23`，文件 261 行 —— 书架脊木状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，厚  长钳制、 抗弯折算与分段判定收口在本类，接线侧只能发事件不能就
+- `HipSpec` data class，`core/host/shelfhip/ShelfhipModel.kt:14`，文件 73 行 —— 脊木规格（不可变，外部只读）。 @property hipThicknessMm 脊木厚（mm），钳到 [8, 50]（判据①）。 @pro
+- `HipState` data class，`core/host/shelfhip/ShelfhipModel.kt:26`，文件 73 行 —— 脊木状态快照（不可变，外部只读）。 @property spec 当前脊木规格；未设脊木厚时厚恒 0、长恒 0（判据⑥ Empty 口径）。
+- `ShelfhipEvent` sealed interface，`core/host/shelfhip/ShelfhipModel.kt:33`，文件 73 行 —— 事件封闭集合：脊木发动作，厚  长规则收口在 [ShelfhipHost]。 *
+- `ShelfhipMark` enum class，`core/host/shelfhip/ShelfhipModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需分段  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfhipStage` enum class，`core/host/shelfhip/ShelfhipModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  needsSegment） Empty（未设脊木厚） Failed。 *
+- `ShelfhipStats` data class，`core/host/shelfhip/ShelfhipStats.kt:12`，文件 36 行 —— 书架脊木统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfhoopHost` class，`core/host/shelfhoop/ShelfhoopHost.kt:23`，文件 263 行 —— 书架箍带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带宽  紧力钳制、 束固率折算与压伤判定收口在本类，接线侧只能发事件
+- `HoopSpec` data class，`core/host/shelfhoop/ShelfhoopModel.kt:14`，文件 73 行 —— 箍带规格（不可变，外部只读）。 @property bandWidthMm 箍带宽（毫米），钳到 [5, 40]（判据①）。 @proper
+- `HoopState` data class，`core/host/shelfhoop/ShelfhoopModel.kt:26`，文件 73 行 —— 箍带状态快照（不可变，外部只读）。 @property spec 当前箍带规格；未设箍带宽时宽恒 0、紧力恒 0（判据⑥ Empty 口径）
+- `ShelfhoopEvent` sealed interface，`core/host/shelfhoop/ShelfhoopModel.kt:33`，文件 73 行 —— 事件封闭集合：书架侧发动作，带宽  紧力规则收口在 [ShelfhoopHost]。 *
+- `ShelfhoopMark` enum class，`core/host/shelfhoop/ShelfhoopModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  压伤书脊  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfhoopStage` enum class，`core/host/shelfhoop/ShelfhoopModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  overCompressed） Empty（未设箍带宽） Failed。 *
+- `ShelfhoopStats` data class，`core/host/shelfhoop/ShelfhoopStats.kt:12`，文件 36 行 —— 书架箍带统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfimpostHost` class，`core/host/shelfimpost/ShelfimpostHost.kt:23`，文件 262 行 —— 拱基状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，宽度  矢高钳制、 承托力折算与亏卷判定收口在本类，接线侧只能发事件不能
+- `ImpostSpec` data class，`core/host/shelfimpost/ShelfimpostModel.kt:14`，文件 73 行 —— 拱基规格（不可变，外部只读）。 @property bearingWidthMm 拱脚宽度（毫米），钳到 [20, 500]（判据①）。 @
+- `ImpostState` data class，`core/host/shelfimpost/ShelfimpostModel.kt:26`，文件 73 行 —— 拱基状态快照（不可变，外部只读）。 @property spec 当前拱基规格；未设拱脚时宽度恒 20、矢高恒 0（判据⑥ Empty 口径
+- `ShelfimpostEvent` sealed interface，`core/host/shelfimpost/ShelfimpostModel.kt:33`，文件 73 行 —— 事件封闭集合：拱基发动作，承托规则收口在 [ShelfimpostHost]。 *
+- `ShelfimpostMark` enum class，`core/host/shelfimpost/ShelfimpostModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  亏卷  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfimpostStage` enum class，`core/host/shelfimpost/ShelfimpostModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  undercut） Empty（未设拱脚） Failed。 *
+- `ShelfimpostStats` data class，`core/host/shelfimpost/ShelfimpostStats.kt:12`，文件 36 行 —— 拱基统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfjambHost` class，`core/host/shelfjamb/ShelfjambHost.kt:23`，文件 256 行 —— 书架侧柱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱宽  嵌入深钳制、 冗余度折算与偏薄判定收口在本类，接线侧只能发事
+- `JambSpec` data class，`core/host/shelfjamb/ShelfjambModel.kt:14`，文件 73 行 —— 侧柱规格（不可变，外部只读）。 @property jambWidthMm 柱宽（mm），钳到 [40, 160]（判据①）。 @prope
+- `JambState` data class，`core/host/shelfjamb/ShelfjambModel.kt:26`，文件 73 行 —— 侧柱状态快照（不可变，外部只读）。 @property spec 当前侧柱规格；未设柱宽时柱宽恒 0、嵌入深恒 0（判据⑥ Empty 口径
+- `ShelfjambEvent` sealed interface，`core/host/shelfjamb/ShelfjambModel.kt:33`，文件 73 行 —— 事件封闭集合：侧柱发动作，柱宽  嵌入深规则收口在 [ShelfjambHost]。 *
+- `ShelfjambMark` enum class，`core/host/shelfjamb/ShelfjambModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  偏薄  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfjambStage` enum class，`core/host/shelfjamb/ShelfjambModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  brittle） Empty（未设柱宽） Failed。 *
+- `ShelfjambStats` data class，`core/host/shelfjamb/ShelfjambStats.kt:12`，文件 36 行 —— 书架侧柱统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfkerfHost` class，`core/host/shelfkerf/ShelfkerfHost.kt:24`，文件 237 行 —— 书架锯缝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，锯缝宽  书厚差钳制与 夹书判定收口在本类，接线侧只能发事件不能就地
+- `KerfSpec` data class，`core/host/shelfkerf/ShelfkerfModel.kt:14`，文件 70 行 —— 锯缝规格（不可变，外部只读）。 @property gapWidthMm 锯缝宽（mm），钳到 [0, 20]，越界计 clamped（判据
+- `KerfState` data class，`core/host/shelfkerf/ShelfkerfModel.kt:26`，文件 70 行 —— 锯缝状态快照（不可变，外部只读）。 @property spec 当前锯缝规格。 @property fit 贴合度 = min(1, 1 
+- `ShelfkerfEvent` sealed interface，`core/host/shelfkerf/ShelfkerfModel.kt:33`，文件 70 行 —— 事件封闭集合：书架侧发动作，锯缝宽  书厚差钳制与夹书判定规则收口在 [ShelfkerfHost]。 *
+- `ShelfkerfMark` enum class，`core/host/shelfkerf/ShelfkerfModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  层级钳制  夹书  空态或 Failed 拒入  重复幂等。 *
+- `ShelfkerfStage` enum class，`core/host/shelfkerf/ShelfkerfModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  pinching） Empty（未设锯缝） Failed。 *
+- `ShelfkerfStats` data class，`core/host/shelfkerf/ShelfkerfStats.kt:11`，文件 35 行 —— 书架锯缝统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfkeystoneHost` class，`core/host/shelfkeystone/ShelfkeystoneHost.kt:23`，文件 254 行 —— 拱顶石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，石数  嵌紧度钳制、 合拢应力折算与错位判定收口在本类，接线侧只能发事
+- `KeystoneSpec` data class，`core/host/shelfkeystone/ShelfkeystoneModel.kt:14`，文件 73 行 —— 拱顶石规格（不可变，外部只读）。 @property stoneCount 拱顶石数，钳到 [1, 9]（判据①）。 @property w
+- `KeystoneState` data class，`core/host/shelfkeystone/ShelfkeystoneModel.kt:26`，文件 73 行 —— 拱顶石状态快照（不可变，外部只读）。 @property spec 当前拱顶石规格；未设石数时石数恒下限 1、嵌紧度恒下限 0（判据⑥ Em
+- `ShelfkeystoneEvent` sealed interface，`core/host/shelfkeystone/ShelfkeystoneModel.kt:33`，文件 73 行 —— 事件封闭集合：拱顶石发动作，石数  嵌紧度规则收口在 [ShelfkeystoneHost]。 *
+- `ShelfkeystoneMark` enum class，`core/host/shelfkeystone/ShelfkeystoneModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  错位  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfkeystoneStage` enum class，`core/host/shelfkeystone/ShelfkeystoneModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  slipped） Empty（未设石数） Failed。 *
+- `ShelfkeystoneStats` data class，`core/host/shelfkeystone/ShelfkeystoneStats.kt:12`，文件 36 行 —— 拱顶石统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfledgeHost` class，`core/host/shelfledge/ShelfledgeHost.kt:23`，文件 250 行 —— 书架压条状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，压条厚度  书宽钳制、 挡书率折算与塌边判定收口在本类，接线侧只能发
+- `LedgeSpec` data class，`core/host/shelfledge/ShelfledgeModel.kt:14`，文件 73 行 ⚠同名2处 —— 压条规格（不可变，外部只读）。 @property stripThickMm 压条厚度 mm，钳到 [0.5, 6]，越界计 clamped
+- `LedgeState` data class，`core/host/shelfledge/ShelfledgeModel.kt:26`，文件 73 行 ⚠同名2处 —— 压条状态快照（不可变，外部只读）。 @property spec 当前压条规格；未设压条时厚度 0、书宽 0（判据⑥ Empty 口径）。 
+- `ShelfledgeEvent` sealed interface，`core/host/shelfledge/ShelfledgeModel.kt:33`，文件 73 行 —— 事件封闭集合：书架侧发动作，挡书率与塌边规则收口在 [ShelfledgeHost]。 *
+- `ShelfledgeMark` enum class，`core/host/shelfledge/ShelfledgeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  塌边  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfledgeStage` enum class，`core/host/shelfledge/ShelfledgeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sags） Empty（未设压条） Failed。 *
+- `ShelfledgeStats` data class，`core/host/shelfledge/ShelfledgeStats.kt:12`，文件 36 行 —— 书架压条统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfledgebeamHost` class，`core/host/shelfledgebeam/ShelfledgebeamHost.kt:23`，文件 232 行 —— 书架搁梁状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，挠度指数与加撑 规则收口在本类，接线侧只能发事件不能就地改状态；适用
+- `LedgeBeamSpec` data class，`core/host/shelfledgebeam/ShelfledgebeamModel.kt:14`，文件 73 行 —— 搁梁规格（不可变，外部只读）。 @property beamDepthMm 梁厚 mm，钳到 [12, 60]（判据①）。 @propert
+- `LedgeBeamState` data class，`core/host/shelfledgebeam/ShelfledgebeamModel.kt:26`，文件 73 行 —— 搁梁状态快照（不可变，外部只读）。 @property spec 当前搁梁规格；未设梁厚时梁厚取下限、跨距取下限（判据⑥ Empty）。 @
+- `ShelfledgebeamEvent` sealed interface，`core/host/shelfledgebeam/ShelfledgebeamModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，搁梁规则收口在 [ShelfledgebeamHost]。 *
+- `ShelfledgebeamMark` enum class，`core/host/shelfledgebeam/ShelfledgebeamModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需加撑  同参幂等  拒入  非有限输入进 Failed。 *
+- `ShelfledgebeamStage` enum class，`core/host/shelfledgebeam/ShelfledgebeamModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  needsProp） Empty（未设梁厚） Failed。 *
+- `ShelfledgebeamStats` data class，`core/host/shelfledgebeam/ShelfledgebeamStats.kt:12`，文件 36 行 —— 书架搁梁统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfmantelHost` class，`core/host/shelfmantel/ShelfmantelHost.kt:22`，文件 223 行 —— 书架壁炉架状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，架长  器物数钳制 与压弯判定收口在本类，接线侧只能发事件不能就地
+- `MantelSpec` data class，`core/host/shelfmantel/ShelfmantelModel.kt:15`，文件 71 行 —— 壁炉架规格（不可变，外部只读）。 @property mantelWidthMm 架长（毫米），钳到 [300, 1800]，越界计 cla
+- `MantelState` data class，`core/host/shelfmantel/ShelfmantelModel.kt:27`，文件 71 行 —— 壁炉架状态快照（不可变，外部只读）。 @property spec 当前壁炉架规格。 @property loadRatio 承载比 = m
+- `ShelfmantelEvent` sealed interface，`core/host/shelfmantel/ShelfmantelModel.kt:34`，文件 71 行 —— 事件封闭集合：排版侧发动作，架长  器物数钳制与压弯判定规则收口在 [ShelfmantelHost]。 *
+- `ShelfmantelMark` enum class，`core/host/shelfmantel/ShelfmantelModel.kt:47`，文件 71 行 —— 本包内收口标记：常规接受  层级钳制  壁炉架压弯  空态或 Failed 拒入  重复幂等。 *
+- `ShelfmantelStage` enum class，`core/host/shelfmantel/ShelfmantelModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（有 clamped  sags） Empty（未设架长） Failed。 *
+- `ShelfmantelStats` data class，`core/host/shelfmantel/ShelfmantelStats.kt:11`，文件 35 行 —— 壁炉架统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfmeasureHost` class，`core/host/shelfmeasure/ShelfmeasureHost.kt:23`，文件 236 行 —— 书架侧板刻度量尺状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层高钳制、 步距折算与拥挤判定收口在本类，接线侧只能发事件不
+- `MeasureSpec` data class，`core/host/shelfmeasure/ShelfmeasureModel.kt:14`，文件 73 行 ⚠同名2处 —— 量尺规格（不可变，外部只读）。 @property tierHeightDp 单层侧板高度（dp），钳到 [60, 400]（判据①）。 @
+- `MeasureState` data class，`core/host/shelfmeasure/ShelfmeasureModel.kt:26`，文件 73 行 —— 量尺状态快照（不可变，外部只读）。 @property spec 当前量尺规格；未设层高时高度恒 0、书数 0（判据⑥ Empty 口径）。
+- `ShelfmeasureEvent` sealed interface，`core/host/shelfmeasure/ShelfmeasureModel.kt:33`，文件 73 行 —— 事件封闭集合：书架侧发动作，刻度规则收口在 [ShelfmeasureHost]。 *
+- `ShelfmeasureMark` enum class，`core/host/shelfmeasure/ShelfmeasureModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  拥挤  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfmeasureStage` enum class，`core/host/shelfmeasure/ShelfmeasureModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  crowded） Empty（未设层高） Failed。 *
+- `ShelfmeasureStats` data class，`core/host/shelfmeasure/ShelfmeasureStats.kt:12`，文件 36 行 —— 书架量尺统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfmetopeHost` class，`core/host/shelfmetope/ShelfmetopeHost.kt:23`，文件 266 行 —— 间板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，板宽  深度钳制、 立面节奏折算与空洞判定收口在本类，接线侧只能发事件不
+- `MetopeSpec` data class，`core/host/shelfmetope/ShelfmetopeModel.kt:14`，文件 73 行 —— 间板规格（不可变，外部只读）。 @property panelWidthMm 板宽（毫米），钳到 [40, 900]（判据①）。 @prop
+- `MetopeState` data class，`core/host/shelfmetope/ShelfmetopeModel.kt:26`，文件 73 行 —— 间板状态快照（不可变，外部只读）。 @property spec 当前间板规格；未设板宽时板宽恒 40、深度恒 0（判据⑥ Empty 口径
+- `ShelfmetopeEvent` sealed interface，`core/host/shelfmetope/ShelfmetopeModel.kt:33`，文件 73 行 —— 事件封闭集合：间板发动作，立面节奏规则收口在 [ShelfmetopeHost]。 *
+- `ShelfmetopeMark` enum class，`core/host/shelfmetope/ShelfmetopeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  空洞  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfmetopeStage` enum class，`core/host/shelfmetope/ShelfmetopeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  hollow） Empty（未设板宽） Failed。 *
+- `ShelfmetopeStats` data class，`core/host/shelfmetope/ShelfmetopeStats.kt:12`，文件 36 行 —— 间板统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfmitreHost` class，`core/host/shelfmitre/ShelfmitreHost.kt:24`，文件 253 行 —— 书架斜接角状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，斜接角  接缝长钳制、 严密度折算与开裂判定收口在本类，接线侧只能
+- `MitreSpec` data class，`core/host/shelfmitre/ShelfmitreModel.kt:14`，文件 73 行 —— 斜接角规格（不可变，外部只读）。 @property mitreAngleDeg 斜接角（度），钳到 [30, 60]，越界计 clampe
+- `MitreState` data class，`core/host/shelfmitre/ShelfmitreModel.kt:26`，文件 73 行 —— 斜接角状态快照（不可变，外部只读）。 @property spec 当前斜接角规格；未设斜接角时角度恒 0、接缝长恒 20（判据⑥ Empt
+- `ShelfmitreEvent` sealed interface，`core/host/shelfmitre/ShelfmitreModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，斜接角  接缝长钳制与开裂判定规则收口在 [ShelfmitreHost]。 *
+- `ShelfmitreMark` enum class，`core/host/shelfmitre/ShelfmitreModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  开裂  重复幂等  空态或 Failed 拒入  非有限输入进 Failed。 *
+- `ShelfmitreStage` enum class，`core/host/shelfmitre/ShelfmitreModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  cracked） Empty（未设斜接角） Failed。 *
+- `ShelfmitreStats` data class，`core/host/shelfmitre/ShelfmitreStats.kt:12`，文件 36 行 —— 书架斜接角统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ShelfmodillionHost` class，`core/host/shelfmodillion/ShelfmodillionHost.kt:17`，文件 249 行 —— 书架托檐石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，托石钳制、 阴影层次折算与断裂判定收口在本类，接线侧只能发事件不能
+- `ModillionSpec` data class，`core/host/shelfmodillion/ShelfmodillionModel.kt:14`，文件 73 行 —— 托檐石规格（不可变，外部只读）。 @property bracketCount 托石数，钳到 [1, 12]（判据①）。 @property
+- `ModillionState` data class，`core/host/shelfmodillion/ShelfmodillionModel.kt:26`，文件 73 行 —— 托檐石状态快照（不可变，外部只读）。 @property spec 当前规格；未设托石时数恒 0、挑出 0（判据⑥ Empty 口径）。 @
+- `ShelfmodillionEvent` sealed interface，`core/host/shelfmodillion/ShelfmodillionModel.kt:33`，文件 73 行 —— 事件封闭集合：书架托檐石发动作，挑檐规则收口在 [ShelfmodillionHost]。 *
+- `ShelfmodillionMark` enum class，`core/host/shelfmodillion/ShelfmodillionModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  断裂  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfmodillionStage` enum class，`core/host/shelfmodillion/ShelfmodillionModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  cracked） Empty（未设托石） Failed。 *
+- `ShelfmodillionStats` data class，`core/host/shelfmodillion/ShelfmodillionStats.kt:12`，文件 36 行 —— 书架托檐石统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ShelfmouldingHost` class，`core/host/shelfmoulding/ShelfmouldingHost.kt:20`，文件 255 行 —— 线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，深度  道数钳制、 起伏折算与成线脚判定收口在本类，接线侧只能发事件不能
+- `MouldingSpec` data class，`core/host/shelfmoulding/ShelfmouldingModel.kt:23`，文件 88 行 —— 线脚规格（不可变，外部只读）。 @property profileDepth 起线深度，取值 [0, 1]：0 为平边不起线，1 为最深线脚
+- `MouldingState` data class，`core/host/shelfmoulding/ShelfmouldingModel.kt:35`，文件 88 行 —— 线脚状态快照（不可变，外部只读）。 @property spec 当前规格（钳后取值）；未发事件时为构造基线。 @property reli
+- `MouldingEvent` sealed interface，`core/host/shelfmoulding/ShelfmouldingModel.kt:42`，文件 88 行 —— 事件封闭集合：排版侧发动作，线脚规则收口在 [ShelfmouldingHost]。 *
+- `MouldingMark` enum class，`core/host/shelfmoulding/ShelfmouldingModel.kt:58`，文件 88 行 —— 本包内收口标记：常规接受  越界钳制  成线脚  刨平  同参幂等  空态拒入  非法输入。 *
+- `MouldingStage` enum class，`core/host/shelfmoulding/ShelfmouldingModel.kt:82`，文件 88 行 —— 宿主四态：Rough（初坯） Planed（刨平未成线） Profiled（成线脚） Reset（已复位）。 *
+- `ShelfmouldingStats` data class，`core/host/shelfmoulding/ShelfmouldingStats.kt:14`，文件 68 行 —— 线脚统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离， Host 迁移不读统计；适用条件：后续壳层接线观测打点只消费
+- `ShelfmutuleHost` class，`core/host/shelfmutule/ShelfmutuleHost.kt:17`，文件 254 行 —— 书架托块状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，托块钳制、 悬挑承载折算与脱空判定收口在本类，接线侧只能发事件不能就
+- `MutuleSpec` data class，`core/host/shelfmutule/ShelfmutuleModel.kt:14`，文件 73 行 —— 托块规格（不可变，外部只读）。 @property blockCount 托块数，钳到 [1, 20]（判据①）。 @property in
+- `MutuleState` data class，`core/host/shelfmutule/ShelfmutuleModel.kt:26`，文件 73 行 —— 托块状态快照（不可变，外部只读）。 @property spec 当前规格；未设托块时数恒 0、嵌墙深 0（判据⑥ Empty 口径）。 @
+- `ShelfmutuleEvent` sealed interface，`core/host/shelfmutule/ShelfmutuleModel.kt:33`，文件 73 行 —— 事件封闭集合：书架托块发动作，悬挑规则收口在 [ShelfmutuleHost]。 *
+- `ShelfmutuleMark` enum class，`core/host/shelfmutule/ShelfmutuleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  脱空  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfmutuleStage` enum class，`core/host/shelfmutule/ShelfmutuleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  hollow） Empty（未设托块） Failed。 *
+- `ShelfmutuleStats` data class，`core/host/shelfmutule/ShelfmutuleStats.kt:12`，文件 36 行 —— 书架托块统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfnebuleHost` class，`core/host/shelfnebule/ShelfnebuleHost.kt:23`，文件 256 行 —— 波形线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，波齿  波深钳制、 起伏折算与呆板判定收口在本类，接线侧只能发事件不能
+- `NebuleSpec` data class，`core/host/shelfnebule/ShelfnebuleModel.kt:14`，文件 73 行 —— 波形线规格（不可变，外部只读）。 @property toothCount 波齿数，钳到 [6, 60]（判据①）。 @property w
+- `NebuleState` data class，`core/host/shelfnebule/ShelfnebuleModel.kt:26`，文件 73 行 —— 波形线状态快照（不可变，外部只读）。 @property spec 当前波形线规格；未设波齿时波齿恒 6、波深恒 0（判据⑥ Empty 口
+- `ShelfnebuleEvent` sealed interface，`core/host/shelfnebule/ShelfnebuleModel.kt:33`，文件 73 行 —— 事件封闭集合：波形线发动作，波线规则收口在 [ShelfnebuleHost]。 *
+- `ShelfnebuleMark` enum class，`core/host/shelfnebule/ShelfnebuleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  呆板  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfnebuleStage` enum class，`core/host/shelfnebule/ShelfnebuleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  dull） Empty（未设波齿） Failed。 *
+- `ShelfnebuleStats` data class，`core/host/shelfnebule/ShelfnebuleStats.kt:12`，文件 36 行 —— 波形线统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfnebulyHost` class，`core/host/shelfnebuly/ShelfnebulyHost.kt:17`，文件 249 行 —— 波浪饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，波峰  系数钳制、 起伏折算与断续判定收口在本类，接线侧只能发事件不能
+- `NebulySpec` data class，`core/host/shelfnebuly/ShelfnebulyModel.kt:14`，文件 73 行 —— 波浪饰规格（不可变，外部只读）。 @property crestCount 波峰数，钳到 [2, 40]（判据①）。 @property a
+- `NebulyState` data class，`core/host/shelfnebuly/ShelfnebulyModel.kt:26`，文件 73 行 —— 波浪饰状态快照（不可变，外部只读）。 @property spec 当前波浪饰规格；未设波峰时波峰恒 2、非对称恒 0（判据⑥ Empty 
+- `ShelfnebulyEvent` sealed interface，`core/host/shelfnebuly/ShelfnebulyModel.kt:33`，文件 73 行 —— 事件封闭集合：波浪饰发动作，起伏规则收口在 [ShelfnebulyHost]。 *
+- `ShelfnebulyMark` enum class，`core/host/shelfnebuly/ShelfnebulyModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  断续  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfnebulyStage` enum class，`core/host/shelfnebuly/ShelfnebulyModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  broken） Empty（未设波峰） Failed。 *
+- `ShelfnebulyStats` data class，`core/host/shelfnebuly/ShelfnebulyStats.kt:12`，文件 36 行 —— 波浪饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfneckingHost` class，`core/host/shelfnecking/ShelfneckingHost.kt:23`，文件 258 行 —— 书架柱颈箍状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，颈高  箍数钳制、 收分过渡折算与脱箍判定收口在本类，接线侧只能发
+- `NeckingSpec` data class，`core/host/shelfnecking/ShelfneckingModel.kt:14`，文件 73 行 —— 柱颈箍规格（不可变，外部只读）。 @property neckHeightMm 颈高（毫米），钳到 [8, 120]（判据①）。 @prop
+- `NeckingState` data class，`core/host/shelfnecking/ShelfneckingModel.kt:26`，文件 73 行 —— 柱颈箍状态快照（不可变，外部只读）。 @property spec 当前柱颈箍规格；未设颈高时颈高恒下限 8、箍数恒下限 1（判据⑥ Emp
+- `ShelfneckingEvent` sealed interface，`core/host/shelfnecking/ShelfneckingModel.kt:33`，文件 73 行 —— 事件封闭集合：柱颈箍发动作，颈高  箍数规则收口在 [ShelfneckingHost]。 *
+- `ShelfneckingMark` enum class，`core/host/shelfnecking/ShelfneckingModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  脱箍  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfneckingStage` enum class，`core/host/shelfnecking/ShelfneckingModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  slipped） Empty（未设颈高） Failed。 *
+- `ShelfneckingStats` data class，`core/host/shelfnecking/ShelfneckingStats.kt:12`，文件 36 行 —— 书架柱颈箍统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ShelfnicheHost` class，`core/host/shelfniche/ShelfnicheHost.kt:23`，文件 257 行 —— 壁龛位状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，龛深  龛宽钳制、 余裕度折算与塞满判定收口在本类，接线侧只能发事件不
+- `NicheSpec` data class，`core/host/shelfniche/ShelfnicheModel.kt:14`，文件 73 行 —— 壁龛规格（不可变，外部只读）。 @property nicheDepthMm 龛深（毫米），钳到 [100, 500]（判据①）。 @pro
+- `NicheState` data class，`core/host/shelfniche/ShelfnicheModel.kt:26`，文件 73 行 —— 壁龛状态快照（不可变，外部只读）。 @property spec 当前壁龛规格；未设龛深时龛深恒下限 100、龛宽恒下限 100（判据⑥ E
+- `ShelfnicheEvent` sealed interface，`core/host/shelfniche/ShelfnicheModel.kt:33`，文件 73 行 —— 事件封闭集合：壁龛发动作，龛深  龛宽规则收口在 [ShelfnicheHost]。 *
+- `ShelfnicheMark` enum class，`core/host/shelfniche/ShelfnicheModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  塞满  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfnicheStage` enum class，`core/host/shelfniche/ShelfnicheModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  jammed） Empty（未设龛深） Failed。 *
+- `ShelfnicheStats` data class，`core/host/shelfniche/ShelfnicheStats.kt:12`，文件 36 行 —— 壁龛统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfogeeHost` class，`core/host/shelfogee/ShelfogeeHost.kt:24`，文件 261 行 —— 葱形拱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，拱高  矢跨比钳制、 优雅度折算与失稳判定收口在本类，接线侧只能发事件
+- `OgeeSpec` data class，`core/host/shelfogee/ShelfogeeModel.kt:14`，文件 73 行 —— 葱形拱规格（不可变，外部只读）。 @property archRiseMm 拱高（毫米），钳到 [40, 240]（判据①）。 @prope
+- `OgeeState` data class，`core/host/shelfogee/ShelfogeeModel.kt:26`，文件 73 行 —— 葱形拱状态快照（不可变，外部只读）。 @property spec 当前葱形拱规格；未设拱高时拱高恒下限 40、矢跨比恒下限 0.1（判据⑥
+- `ShelfogeeEvent` sealed interface，`core/host/shelfogee/ShelfogeeModel.kt:33`，文件 73 行 —— 事件封闭集合：葱形拱发动作，拱高  矢跨比规则收口在 [ShelfogeeHost]。 *
+- `ShelfogeeMark` enum class，`core/host/shelfogee/ShelfogeeModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  失稳  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfogeeStage` enum class，`core/host/shelfogee/ShelfogeeModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  unstable） Empty（未设拱高） Failed。 *
+- `ShelfogeeStats` data class，`core/host/shelfogee/ShelfogeeStats.kt:12`，文件 36 行 —— 葱形拱统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfovenHost` class，`core/host/shelfoven/ShelfovenHost.kt:23`，文件 196 行 —— 书架烘托状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 未进入书架时收到 [ShelfovenEvent.Tick
+- `OvenSpec` data class，`core/host/shelfoven/ShelfovenModel.kt:17`，文件 75 行 —— 烘托规格（不可变，外部只读）。 @property elapsedMs 自进入书架起经过的毫秒数，由 Tick 以 (nowMs - atM
+- `OvenState` data class，`core/host/shelfoven/ShelfovenModel.kt:29`，文件 75 行 —— 烘托状态快照（不可变，外部只读）。 @property spec 归一化之后的规格。 @property glow 暖光亮度，钳到 [0, 
+- `ShelfovenEvent` sealed interface，`core/host/shelfoven/ShelfovenModel.kt:36`，文件 75 行 —— 事件封闭集合：进入书架、心跳计时、离开书架、复位；迁移规则收口在 [ShelfovenHost]。 *
+- `ShelfovenMark` enum class，`core/host/shelfoven/ShelfovenModel.kt:51`，文件 75 行 —— 处置标记：常规接受  未进入空跳  越界钳制  落定  拒入。 *
+- `ShelfovenStage` enum class，`core/host/shelfoven/ShelfovenModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded(有 clamped)  Empty(未进入)  Failed(携带 reason)。 *
+- `ShelfovenStats` data class，`core/host/shelfoven/ShelfovenStats.kt:10`，文件 34 行 —— 书架烘托统计只读快照（累计计数，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = nowMs 早于 atMs  
+- `ShelfovoloHost` class，`core/host/shelfovolo/ShelfovoloHost.kt:17`，文件 251 行 —— 书架凸圆线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，凸圆高与间距 钳制、圆凸张力折算与压扁判定收口在本类，接线侧只能发
+- `OvoloSpec` data class，`core/host/shelfovolo/ShelfovoloModel.kt:14`，文件 73 行 —— 凸圆线规格（不可变，外部只读）。 @property ovoloHeightMm 凸圆高，钳到 [2, 30]（判据①）。 @propert
+- `OvoloState` data class，`core/host/shelfovolo/ShelfovoloModel.kt:26`，文件 73 行 —— 凸圆线状态快照（不可变，外部只读）。 @property spec 当前规格；未设凸高时凸高取下限、间距取下限（判据⑥ Empty）。 @p
+- `ShelfovoloEvent` sealed interface，`core/host/shelfovolo/ShelfovoloModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，凸圆规则收口在 [ShelfovoloHost]。 *
+- `ShelfovoloMark` enum class，`core/host/shelfovolo/ShelfovoloModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  压扁  同参幂等  拒入  非法输入进 Failed。 *
+- `ShelfovoloStage` enum class，`core/host/shelfovolo/ShelfovoloModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  flattened） Empty（未设凸高） Failed。 *
+- `ShelfovoloStats` data class，`core/host/shelfovolo/ShelfovoloStats.kt:12`，文件 36 行 —— 凸圆线统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfpalmetteHost` class，`core/host/shelfpalmette/ShelfpalmetteHost.kt:17`，文件 244 行 —— 书架棕叶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，叶瓣数与展开角 钳制、放射层次折算与折瓣判定收口在本类，接线侧只能
+- `PalmetteSpec` data class，`core/host/shelfpalmette/ShelfpalmetteModel.kt:14`，文件 73 行 —— 棕叶饰规格（不可变，外部只读）。 @property leafCount 叶瓣数，钳到 [3, 15]（判据①）。 @property sp
+- `PalmetteState` data class，`core/host/shelfpalmette/ShelfpalmetteModel.kt:26`，文件 73 行 —— 棕叶饰状态快照（不可变，外部只读）。 @property spec 当前棕叶饰规格；未设叶瓣数时叶瓣取下限 3、展开角取下限 30（判据⑥ 
+- `ShelfpalmetteEvent` sealed interface，`core/host/shelfpalmette/ShelfpalmetteModel.kt:33`，文件 73 行 —— 事件封闭集合：棕叶饰发动作，放射层次规则收口在 [ShelfpalmetteHost]。 *
+- `ShelfpalmetteMark` enum class，`core/host/shelfpalmette/ShelfpalmetteModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  折瓣  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfpalmetteStage` enum class，`core/host/shelfpalmette/ShelfpalmetteModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  folded） Empty（未设叶瓣） Failed。 *
+- `ShelfpalmetteStats` data class，`core/host/shelfpalmette/ShelfpalmetteStats.kt:12`，文件 36 行 —— 棕叶饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfpedestalHost` class，`core/host/shelfpedestal/ShelfpedestalHost.kt:24`，文件 244 行 —— 书架座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，稳定性折算与 靠墙固定判定、钳制回落规则收口在本类，接线侧只能发事件不
+- `PedestalSpec` data class，`core/host/shelfpedestal/ShelfpedestalModel.kt:15`，文件 75 行 —— 书架座规格（不可变，外部只读）。 @property baseHeightMm 基座高（毫米），钳到 [40,300]，越界计 clampe
+- `PedestalState` data class，`core/host/shelfpedestal/ShelfpedestalModel.kt:27`，文件 75 行 —— 书架座状态快照（不可变，外部只读）。 @property spec 当前基座高与总重；未设基座时为 Empty（判据⑥）。 @propert
+- `ShelfpedestalEvent` sealed interface，`core/host/shelfpedestal/ShelfpedestalModel.kt:34`，文件 75 行 —— 事件封闭集合：设基座高  设总重  复位；钳制、靠墙固定与幂等规则收口在 [ShelfpedestalHost]。 *
+- `ShelfpedestalMark` enum class，`core/host/shelfpedestal/ShelfpedestalModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  基座或总重钳制  靠墙固定触发  连续相同幂等  拒入  非法输入。 *
+- `ShelfpedestalStage` enum class，`core/host/shelfpedestal/ShelfpedestalModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  anchorWall） Empty（未设基座） Failed。 *
+- `ShelfpedestalStats` data class，`core/host/shelfpedestal/ShelfpedestalStats.kt:13`，文件 39 行 —— 书架座统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfplaqueHost` class，`core/host/shelfplaque/ShelfplaqueHost.kt:23`，文件 195 行 —— 书架铭牌状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，归一  去重  截断 规则收口在本类，接线侧只能发事件不能就地改状态
+- `PlaqueSpec` data class，`core/host/shelfplaque/ShelfplaqueModel.kt:14`，文件 70 行 —— 单块铭牌规格（不可变，外部只读）。 @property group 分组名；空白项载入时跳过计 dropped（判据①）。 @propert
+- `PlaqueState` data class，`core/host/shelfplaque/ShelfplaqueModel.kt:26`，文件 70 行 —— 铭牌状态快照（不可变，外部只读）。 @property spec 当前铭牌规格；牌面显示名只取前 8 字（判据④）。 @property p
+- `ShelfplaqueEvent` sealed interface，`core/host/shelfplaque/ShelfplaqueModel.kt:33`，文件 70 行 —— 事件封闭集合：书架侧发动作，归一  去重  截断规则收口在 [ShelfplaqueHost]。 *
+- `ShelfplaqueMark` enum class，`core/host/shelfplaque/ShelfplaqueModel.kt:43`，文件 70 行 —— 本包内收口标记：常规接受  空白跳过  书数钳制  超长截断  同名折叠  空态或 Failed 拒入。 *
+- `ShelfplaqueStage` enum class，`core/host/shelfplaque/ShelfplaqueModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 dropped  clamped  truncated  deduped） Empty（无分组
+- `ShelfplaqueStats` data class，`core/host/shelfplaque/ShelfplaqueStats.kt:11`，文件 37 行 —— 书架铭牌统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfplatbandHost` class，`core/host/shelfplatband/ShelfplatbandHost.kt:23`，文件 258 行 —— 平板带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带宽  层级钳制、 立面分隔度折算与偏斜判定收口在本类，接线侧只能发事
+- `PlatbandSpec` data class，`core/host/shelfplatband/ShelfplatbandModel.kt:14`，文件 73 行 —— 平板带规格（不可变，外部只读）。 @property bandWidthMm 带宽（毫米），钳到 [10, 200]（判据①）。 @prop
+- `PlatbandState` data class，`core/host/shelfplatband/ShelfplatbandModel.kt:26`，文件 73 行 —— 平板带状态快照（不可变，外部只读）。 @property spec 当前平板带规格；未设带宽时带宽恒下限、层级恒下限（判据⑥ Empty 口
+- `ShelfplatbandEvent` sealed interface，`core/host/shelfplatband/ShelfplatbandModel.kt:33`，文件 73 行 —— 事件封闭集合：平板带发动作，带宽  层级规则收口在 [ShelfplatbandHost]。 *
+- `ShelfplatbandMark` enum class，`core/host/shelfplatband/ShelfplatbandModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  偏斜  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfplatbandStage` enum class，`core/host/shelfplatband/ShelfplatbandModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  skewed） Empty（未设带宽） Failed。 *
+- `ShelfplatbandStats` data class，`core/host/shelfplatband/ShelfplatbandStats.kt:12`，文件 36 行 —— 平板带统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfplinthHost` class，`core/host/shelfplinth/ShelfplinthHost.kt:24`，文件 244 行 —— 书架踢脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，防潮裕度折算与 贴墙判定、钳制回落规则收口在本类，接线侧只能发事件不
+- `PlinthSpec` data class，`core/host/shelfplinth/ShelfplinthModel.kt:15`，文件 75 行 ⚠同名3处 —— 书架踢脚规格（不可变，外部只读）。 @property plinthHeightMm 踢脚高（毫米），钳到 [0,150]，越界计 clam
+- `PlinthState` data class，`core/host/shelfplinth/ShelfplinthModel.kt:27`，文件 75 行 ⚠同名3处 —— 书架踢脚状态快照（不可变，外部只读）。 @property spec 当前踢脚高与离墙距；未设踢脚高时为 Empty（判据⑥）。 @prop
+- `ShelfplinthEvent` sealed interface，`core/host/shelfplinth/ShelfplinthModel.kt:34`，文件 75 行 —— 事件封闭集合：设踢脚高  设离墙距  复位；钳制、贴墙与幂等规则收口在 [ShelfplinthHost]。 *
+- `ShelfplinthMark` enum class，`core/host/shelfplinth/ShelfplinthModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  踢脚高或离墙距钳制  贴墙触发  连续相同幂等  拒入  非法输入。 *
+- `ShelfplinthStage` enum class，`core/host/shelfplinth/ShelfplinthModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  snugAgainstWall） Empty（未设踢脚高） Failed。 
+- `ShelfplinthStats` data class，`core/host/shelfplinth/ShelfplinthStats.kt:13`，文件 39 行 —— 书架踢脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `Shelfplinth2Host` class，`core/host/shelfplinth2/Shelfplinth2Host.kt:16`，文件 199 行 —— 勒脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，基底高  步数钳制、 托底度折算与落定达成判定收口在本类，接线侧只能发事
+- `PlinthSpec` data class，`core/host/shelfplinth2/Shelfplinth2Model.kt:14`，文件 76 行 ⚠同名3处 —— 勒脚规格（不可变，外部只读）。 @property baseHeight 基底高归一值，钳到 [0, 1]（判据①）。 @property 
+- `PlinthState` data class，`core/host/shelfplinth2/Shelfplinth2Model.kt:26`，文件 76 行 ⚠同名3处 —— 勒脚状态快照（不可变，外部只读）。 @property spec 当前规格；构造入参越界在 Host 入口钳回区间。 @property f
+- `Shelfplinth2Event` sealed interface，`core/host/shelfplinth2/Shelfplinth2Model.kt:33`，文件 76 行 —— 事件封闭集合：勒脚发动作，基底高  步数  落定规则收口在 [Shelfplinth2Host]。 *
+- `PlinthMark` enum class，`core/host/shelfplinth2/Shelfplinth2Model.kt:49`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  落定达成  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `PlinthStage` enum class，`core/host/shelfplinth2/Shelfplinth2Model.kt:70`，文件 76 行 —— 宿主四态：Loose（散置未铺） Bedded（已调参未落定） Set（落定达成） Reset（已复位）。 *
+- `Shelfplinth2Stats` data class，`core/host/shelfplinth2/Shelfplinth2Stats.kt:13`，文件 69 行 —— 勒脚统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费
+- `ShelfplumbHost` class，`core/host/shelfplumb/ShelfplumbHost.kt:22`，文件 254 行 —— 书架铅垂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，偏差  柱高钳制、 垂直度折算与校正判定收口在本类，接线侧只能发事件
+- `PlumbSpec` data class，`core/host/shelfplumb/ShelfplumbModel.kt:14`，文件 73 行 —— 铅垂规格（不可变，外部只读）。 @property deviationMm 垂线偏差（mm），钳到 [0, 30]（判据①）。 @prope
+- `PlumbState` data class，`core/host/shelfplumb/ShelfplumbModel.kt:26`，文件 73 行 —— 铅垂状态快照（不可变，外部只读）。 @property spec 当前铅垂规格；未设偏差时偏差恒 0、柱高 0（判据⑥ Empty 口径）。
+- `ShelfplumbEvent` sealed interface，`core/host/shelfplumb/ShelfplumbModel.kt:33`，文件 73 行 —— 事件封闭集合：书架铅垂发动作，偏差  柱高规则收口在 [ShelfplumbHost]。 *
+- `ShelfplumbMark` enum class，`core/host/shelfplumb/ShelfplumbModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需校正  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfplumbStage` enum class，`core/host/shelfplumb/ShelfplumbModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  needsCorrection） Empty（未设偏差） Failed。 *
+- `ShelfplumbStats` data class，`core/host/shelfplumb/ShelfplumbStats.kt:12`，文件 36 行 —— 书架铅垂统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfpostHost` class，`core/host/shelfpost/ShelfpostHost.kt:22`，文件 226 行 —— 书架侧柱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱径  进深钳制与 斜撑判定收口在本类，接线侧只能发事件不能就地改状
+- `PostSpec` data class，`core/host/shelfpost/ShelfpostModel.kt:14`，文件 70 行 —— 侧柱规格（不可变，外部只读）。 @property postDiameterMm 柱径（mm），钳到 [20, 120]，越界计 clamp
+- `PostState` data class，`core/host/shelfpost/ShelfpostModel.kt:26`，文件 70 行 —— 侧柱状态快照（不可变，外部只读）。 @property spec 当前侧柱规格。 @property stability 侧向稳定度 = m
+- `ShelfpostEvent` sealed interface，`core/host/shelfpost/ShelfpostModel.kt:33`，文件 70 行 —— 事件封闭集合：排版侧发动作，柱径  进深钳制与斜撑判定规则收口在 [ShelfpostHost]。 *
+- `ShelfpostMark` enum class，`core/host/shelfpost/ShelfpostModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  层级钳制  稳定不足需斜撑  空态或 Failed 拒入  重复幂等。 *
+- `ShelfpostStage` enum class，`core/host/shelfpost/ShelfpostModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  needsBrace） Empty（未设柱径） Failed。 *
+- `ShelfpostStats` data class，`core/host/shelfpost/ShelfpostStats.kt:11`，文件 35 行 —— 书架侧柱统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfprogressringHost` class，`core/host/shelfprogressring/ShelfprogressringHost.kt:23`，文件 181 行 —— 书架进度环状态机迁移器（纯 JVM，可单测）：事件进、不可变快照出；弧长折算收口在本类，不读系统时钟。 迁移要点（对应派单判据）： - 判据
+- `RingSpec` data class，`core/host/shelfprogressring/ShelfprogressringModel.kt:11`，文件 58 行 —— 进度环规格：[read] 已读页数，[total] 总页数（>0 为已开卷）；[snapped] 是否吸附刻度。
+- `RingState` data class，`core/host/shelfprogressring/ShelfprogressringModel.kt:21`，文件 58 行 —— 进度环状态快照：[spec] 为页数与吸附开关，[arcTurns] 为弧长折算的十二分位格数，恒 ∈ [0,12]。 不可变，外部只读。
+- `RingEvent` sealed interface，`core/host/shelfprogressring/ShelfprogressringModel.kt:27`，文件 58 行 —— 事件封闭集合：书架侧发动作，弧长折算收口在 [ShelfprogressringHost]。 *
+- `RingMark` enum class，`core/host/shelfprogressring/ShelfprogressringModel.kt:43`，文件 58 行 —— 本包内收口标记。 [PLAIN] 常规接受；[REJECTED] 总页数 ≤0 环不可用；[CLAMPED] 已读页越界被钳； [SNAPP
+- `RingStage` enum class，`core/host/shelfprogressring/ShelfprogressringModel.kt:52`，文件 58 行 —— 宿主四态：Ready  Degraded（有 clampedremapped） Empty（未开卷） Failed（契约对称预留）。 *
+- `ShelfprogressringStats` data class，`core/host/shelfprogressring/ShelfprogressringStats.kt:11`，文件 35 行 —— 进度环统计只读快照（累计计数，不参与状态判定）；data class 由编译器生成 copyequalshashCodetoString，本
+- `ShelfquirkHost` class，`core/host/shelfquirk/ShelfquirkHost.kt:23`，文件 269 行 —— 书架折角状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，半径  角度钳制、 柔化折算与崩角判定收口在本类，接线侧只能发事件不
+- `QuirkSpec` data class，`core/host/shelfquirk/ShelfquirkModel.kt:14`，文件 73 行 —— 折角规格（不可变，外部只读）。 @property filletRadiusMm 折角半径（毫米），钳到 [0, 25]（判据①）。 @pr
+- `QuirkState` data class，`core/host/shelfquirk/ShelfquirkModel.kt:26`，文件 73 行 —— 折角状态快照（不可变，外部只读）。 @property spec 当前折角规格；未设折角时半径恒 0、角度恒 90（判据⑥ Empty 口径
+- `ShelfquirkEvent` sealed interface，`core/host/shelfquirk/ShelfquirkModel.kt:33`，文件 73 行 —— 事件封闭集合：书架折角发动作，半径  角度规则收口在 [ShelfquirkHost]。 *
+- `ShelfquirkMark` enum class，`core/host/shelfquirk/ShelfquirkModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  崩角  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfquirkStage` enum class，`core/host/shelfquirk/ShelfquirkModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  chipped） Empty（未设折角） Failed。 *
+- `ShelfquirkStats` data class，`core/host/shelfquirk/ShelfquirkStats.kt:12`，文件 36 行 —— 书架折角统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfquoinHost` class，`core/host/shelfquoin/ShelfquoinHost.kt:23`，文件 259 行 —— 书架隅石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，石数  咬合度钳制、 稳固度折算与松动判定收口在本类，接线侧只能发事
+- `QuoinSpec` data class，`core/host/shelfquoin/ShelfquoinModel.kt:14`，文件 73 行 —— 隅石规格（不可变，外部只读）。 @property quoinCount 隅石数，钳到 [1, 24]（判据①）。 @property in
+- `QuoinState` data class，`core/host/shelfquoin/ShelfquoinModel.kt:26`，文件 73 行 —— 隅石状态快照（不可变，外部只读）。 @property spec 当前隅石规格；未设石数时石数恒 1、咬合度恒 0（判据⑥ Empty 口径
+- `ShelfquoinEvent` sealed interface，`core/host/shelfquoin/ShelfquoinModel.kt:33`，文件 73 行 —— 事件封闭集合：书架隅石发动作，石数  咬合度规则收口在 [ShelfquoinHost]。 *
+- `ShelfquoinMark` enum class，`core/host/shelfquoin/ShelfquoinModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  松动  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfquoinStage` enum class，`core/host/shelfquoin/ShelfquoinModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  loose） Empty（未设石数） Failed。 *
+- `ShelfquoinStats` data class，`core/host/shelfquoin/ShelfquoinStats.kt:12`，文件 36 行 —— 书架隅石统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfrailHost` class，`core/host/shelfrail/ShelfrailHost.kt:22`，文件 229 行 —— 书架挡条状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，挡条高  倾角钳制 与妨碍取书判定收口在本类，接线侧只能发事件不能就
+- `RailSpec` data class，`core/host/shelfrail/ShelfrailModel.kt:15`，文件 71 行 —— 挡条规格（不可变，外部只读）。 @property railHeightMm 挡条高 mm，钳到 [10, 60]，越界计 clamped（
+- `RailState` data class，`core/host/shelfrail/ShelfrailModel.kt:27`，文件 71 行 —— 挡条状态快照（不可变，外部只读）。 @property spec 当前挡条规格。 @property antiFall 防倒率 = min(
+- `ShelfrailEvent` sealed interface，`core/host/shelfrail/ShelfrailModel.kt:34`，文件 71 行 —— 事件封闭集合：排版侧发动作，挡条高  倾角钳制与妨碍取书判定规则收口在 [ShelfrailHost]。 *
+- `ShelfrailMark` enum class，`core/host/shelfrail/ShelfrailModel.kt:47`，文件 71 行 —— 本包内收口标记：常规接受  层级钳制  妨碍取书  空态或 Failed 拒入  重复幂等。 *
+- `ShelfrailStage` enum class，`core/host/shelfrail/ShelfrailModel.kt:65`，文件 71 行 —— 宿主四态：Ready  Degraded（有 clamped  blocks） Empty（未设挡条高） Failed。 *
+- `ShelfrailStats` data class，`core/host/shelfrail/ShelfrailStats.kt:11`，文件 35 行 —— 书架挡条统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfregulaHost` class，`core/host/shelfregula/ShelfregulaHost.kt:23`，文件 262 行 —— 规线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，线宽  分格钳制、 层间分隔折算与跑线判定收口在本类，接线侧只能发事件不
+- `RegulaSpec` data class，`core/host/shelfregula/ShelfregulaModel.kt:14`，文件 73 行 —— 规线规格（不可变，外部只读）。 @property lineWidthMm 线宽（毫米），钳到 [1, 24]（判据①）。 @propert
+- `RegulaState` data class，`core/host/shelfregula/ShelfregulaModel.kt:26`，文件 73 行 —— 规线状态快照（不可变，外部只读）。 @property spec 当前规格；未设线宽时线宽恒下限 1、分格数恒下限 2（判据⑥ Empty 
+- `ShelfregulaEvent` sealed interface，`core/host/shelfregula/ShelfregulaModel.kt:33`，文件 73 行 —— 事件封闭集合：规线发动作，线宽  分格规则收口在 [ShelfregulaHost]。 *
+- `ShelfregulaMark` enum class，`core/host/shelfregula/ShelfregulaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  跑线  同参幂等  空态拒入  预留非有限输入进 Failed。 *
+- `ShelfregulaStage` enum class，`core/host/shelfregula/ShelfregulaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  drifted） Empty（未设线宽） Failed。 *
+- `ShelfregulaStats` data class，`core/host/shelfregula/ShelfregulaStats.kt:12`，文件 36 行 —— 规线统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfrelicHost` class，`core/host/shelfrelic/ShelfrelicHost.kt:22`，文件 217 行 —— 书架遗珍状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，册数  总数钳制与 上锁判定收口在本类，接线侧只能发事件不能就地改状
+- `RelicSpec` data class，`core/host/shelfrelic/ShelfrelicModel.kt:14`，文件 70 行 —— 遗珍规格（不可变，外部只读）。 @property relicCount 珍本册数，钳到 [0, totalCount]，超出总数钳回（判据
+- `RelicState` data class，`core/host/shelfrelic/ShelfrelicModel.kt:26`，文件 70 行 —— 遗珍状态快照（不可变，外部只读）。 @property spec 当前遗珍规格。 @property rarity 珍稀度 = relicC
+- `ShelfrelicEvent` sealed interface，`core/host/shelfrelic/ShelfrelicModel.kt:33`，文件 70 行 —— 事件封闭集合：书架侧发动作，册数  总数钳制与上锁判定规则收口在 [ShelfrelicHost]。 *
+- `ShelfrelicMark` enum class，`core/host/shelfrelic/ShelfrelicModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  层级钳制  珍稀上锁  空态或 Failed 拒入  重复幂等。 *
+- `ShelfrelicStage` enum class，`core/host/shelfrelic/ShelfrelicModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  locked） Empty（未设总数） Failed。 *
+- `ShelfrelicStats` data class，`core/host/shelfrelic/ShelfrelicStats.kt:11`，文件 35 行 —— 遗珍统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfreliefHost` class，`core/host/shelfrelief/ShelfreliefHost.kt:17`，文件 247 行 —— 书架浮雕板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，浮凸高与底纹密 钳制、立体层次折算与磨平判定收口在本类，接线侧只能
+- `ReliefSpec` data class，`core/host/shelfrelief/ShelfreliefModel.kt:14`，文件 73 行 ⚠同名2处 —— 浮雕板规格（不可变，外部只读）。 @property reliefHeightMm 浮凸高（毫米），钳到 [0.5, 12]（判据①）。 @
+- `ReliefState` data class，`core/host/shelfrelief/ShelfreliefModel.kt:26`，文件 73 行 ⚠同名2处 —— 浮雕板状态快照（不可变，外部只读）。 @property spec 当前浮雕板规格；未设浮凸高时高度取下限、密度取下限（判据⑥ Empty）
+- `ShelfreliefEvent` sealed interface，`core/host/shelfrelief/ShelfreliefModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，浮雕板规则收口在 [ShelfreliefHost]。 *
+- `ShelfreliefMark` enum class，`core/host/shelfrelief/ShelfreliefModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  磨平  同参幂等  拒入  非有限输入进 Failed。 *
+- `ShelfreliefStage` enum class，`core/host/shelfrelief/ShelfreliefModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  worn） Empty（未设浮凸高） Failed。 *
+- `ShelfreliefStats` data class，`core/host/shelfrelief/ShelfreliefStats.kt:12`，文件 36 行 —— 浮雕板统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfreturnHost` class，`core/host/shelfreturn/ShelfreturnHost.kt:23`，文件 258 行 —— 回纹边饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，回环数  线宽钳制、 往复节律折算与断线判定收口在本类，接线侧只能发
+- `ReturnSpec` data class，`core/host/shelfreturn/ShelfreturnModel.kt:14`，文件 73 行 —— 回纹边饰规格（不可变，外部只读）。 @property loopCount 回环数，钳到 [2, 60]（判据①）。 @property l
+- `ReturnState` data class，`core/host/shelfreturn/ShelfreturnModel.kt:26`，文件 73 行 —— 回纹边饰状态快照（不可变，外部只读）。 @property spec 当前回纹规格；未设回环时回环数恒 2、线宽恒 0.5mm（判据⑥ Em
+- `ShelfreturnEvent` sealed interface，`core/host/shelfreturn/ShelfreturnModel.kt:33`，文件 73 行 —— 事件封闭集合：边饰侧发动作，回环数  线宽规则收口在 [ShelfreturnHost]。 *
+- `ShelfreturnMark` enum class，`core/host/shelfreturn/ShelfreturnModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  断线  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfreturnStage` enum class，`core/host/shelfreturn/ShelfreturnModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  broken） Empty（未设回环） Failed。 *
+- `ShelfreturnStats` data class，`core/host/shelfreturn/ShelfreturnStats.kt:12`，文件 36 行 —— 回纹边饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfrosetteHost` class，`core/host/shelfrosette/ShelfrosetteHost.kt:23`，文件 255 行 —— 圆花饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，花瓣  凸起钳制、 饱满折算与失圆判定收口在本类，接线侧只能发事件不能
+- `RosetteSpec` data class，`core/host/shelfrosette/ShelfrosetteModel.kt:14`，文件 73 行 —— 圆花饰规格（不可变，外部只读）。 @property petalCount 花瓣数，钳到 [4, 24]（判据①）。 @property b
+- `RosetteState` data class，`core/host/shelfrosette/ShelfrosetteModel.kt:26`，文件 73 行 —— 圆花饰状态快照（不可变，外部只读）。 @property spec 当前圆花饰规格；未设花瓣时花瓣恒 4、凸起恒 0（判据⑥ Empty 口
+- `ShelfrosetteEvent` sealed interface，`core/host/shelfrosette/ShelfrosetteModel.kt:33`，文件 73 行 —— 事件封闭集合：圆花饰发动作，花饰规则收口在 [ShelfrosetteHost]。 *
+- `ShelfrosetteMark` enum class，`core/host/shelfrosette/ShelfrosetteModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  失圆  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfrosetteStage` enum class，`core/host/shelfrosette/ShelfrosetteModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  offRound） Empty（未设花瓣） Failed。 *
+- `ShelfrosetteStats` data class，`core/host/shelfrosette/ShelfrosetteStats.kt:12`，文件 36 行 —— 圆花饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfRowLabelHost` class，`core/host/shelfrowlabel/ShelfRowLabelHost.kt:26`，文件 187 行 —— 书架行标状态机迁移器（纯 JVM，可单测）。 职责：接收 [ShelfRowLabelEvent]，依据本包冻结的迁移规则产出下一个 [Ro
+- `RowLabel` data class，`core/host/shelfrowlabel/ShelfRowLabelModel.kt:13`，文件 70 行 —— 单行标签：row 为所在行号，text 为分组名（空白兜底为「其他」），collapsed 为折叠态。
+- `RowLabelState` data class，`core/host/shelfrowlabel/ShelfRowLabelModel.kt:22`，文件 70 行 —— 行标快照：labels 按 row 升序排列，visibleRows 为当前可见行数（钳在 [1, 200]）。
+- `ShelfRowLabelEvent` sealed interface，`core/host/shelfrowlabel/ShelfRowLabelModel.kt:30`，文件 70 行 —— 事件封闭集合：Host 只认这一集合，外部不得就地改状态。
+- `LabelMark` enum class，`core/host/shelfrowlabel/ShelfRowLabelModel.kt:50`，文件 70 行 —— 最近一次事件被 Host 如何处置。 [PLAIN] 常规通过；[DROPPED] 负行号丢弃；[DEDUPED] 同行重复保留先到者； [
+- `LabelStage` enum class，`core/host/shelfrowlabel/ShelfRowLabelModel.kt:64`，文件 70 行 —— 宿主四态：[Ready] 常规；[Degraded] 曾有 dropped  deduped  filled  forcedOpen  cl
+- `ShelfRowLabelStats` data class，`core/host/shelfrowlabel/ShelfRowLabelStats.kt:11`，文件 37 行 —— 书架行标统计快照（只读累计，不参与状态判定）。 口径：eventTotal = Host 收到的事件总数；droppedCount = 负行
+- `ShelfscamillusHost` class，`core/host/shelfscamillus/ShelfscamillusHost.kt:17`，文件 253 行 —— 柱础凹线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，凹线宽钳制、 础石稳度折算与偏心判定收口在本类，接线侧只能发事件不能
+- `ScamillusSpec` data class，`core/host/shelfscamillus/ShelfscamillusModel.kt:14`，文件 73 行 —— 柱础凹线规格（不可变，外部只读）。 @property channelWidthMm 凹线宽，钳到 [1, 45] 毫米（判据①）。 @pr
+- `ScamillusState` data class，`core/host/shelfscamillus/ShelfscamillusModel.kt:26`，文件 73 行 —— 柱础凹线状态快照（不可变，外部只读）。 @property spec 当前柱础凹线规格；未设凹线宽时两值恒 0f（判据⑥ Empty 口径）
+- `ShelfscamillusEvent` sealed interface，`core/host/shelfscamillus/ShelfscamillusModel.kt:33`，文件 73 行 —— 事件封闭集合：柱础凹线动作，稳度与偏心规则收口在 [ShelfscamillusHost]。 *
+- `ShelfscamillusMark` enum class，`core/host/shelfscamillus/ShelfscamillusModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  偏心  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfscamillusStage` enum class，`core/host/shelfscamillus/ShelfscamillusModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  eccentric） Empty（未设凹线宽） Failed。 *
+- `ShelfscamillusStats` data class，`core/host/shelfscamillus/ShelfscamillusStats.kt:12`，文件 36 行 —— 柱础凹线统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfsconceHost` class，`core/host/shelfsconce/ShelfsconceHost.kt:23`，文件 232 行 —— 书架壁灯座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，照明覆盖  补灯公式与钳制回落规则收口在本类，接线侧只能发事件不能
+- `SconceSpec` data class，`core/host/shelfsconce/ShelfsconceModel.kt:15`，文件 78 行 —— 壁灯座规格（不可变，外部只读）。 @property lampCount 灯数，钳到 [0,12]，越界计 clamped（判据①）。 @p
+- `SconceState` data class，`core/host/shelfsconce/ShelfsconceModel.kt:27`，文件 78 行 —— 壁灯座状态快照（不可变，外部只读）。 @property spec 当前灯数与书数；未设灯数时为 Empty（判据⑥）。 @property
+- `ShelfsconceEvent` sealed interface，`core/host/shelfsconce/ShelfsconceModel.kt:34`，文件 78 行 —— 事件封闭集合：设灯数  设书数  复位；钳制、补灯与幂等规则收口在 [ShelfsconceHost]。 *
+- `ShelfsconceMark` enum class，`core/host/shelfsconce/ShelfsconceModel.kt:47`，文件 78 行 —— 本包内收口标记：常规接受  灯数或书数钳制  补灯触发  无书满覆盖  连续相同幂等  拒入  非法输入。 *
+- `ShelfsconceStage` enum class，`core/host/shelfsconce/ShelfsconceModel.kt:72`，文件 78 行 —— 宿主四态：Ready  Degraded（有 clamped  needMore） Empty（未设灯数） Failed。 *
+- `ShelfsconceStats` data class，`core/host/shelfsconce/ShelfsconceStats.kt:13`，文件 41 行 —— 壁灯座统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfscotiaHost` class，`core/host/shelfscotia/ShelfscotiaHost.kt:23`，文件 271 行 —— 凹圆线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，槽深  半径钳制、 阴影凹陷折算与积水判定收口在本类，接线侧只能发事
+- `ScotiaSpec` data class，`core/host/shelfscotia/ShelfscotiaModel.kt:14`，文件 73 行 —— 线脚规格（不可变，外部只读）。 @property grooveDepthMm 槽深（毫米），钳到 [2, 40]（判据①）。 @prope
+- `ScotiaState` data class，`core/host/shelfscotia/ShelfscotiaModel.kt:26`，文件 73 行 —— 线脚状态快照（不可变，外部只读）。 @property spec 当前线脚规格；未设槽深时槽深恒 2、半径恒 90（判据⑥ Empty 口径
+- `ShelfscotiaEvent` sealed interface，`core/host/shelfscotia/ShelfscotiaModel.kt:33`，文件 73 行 —— 事件封闭集合：凹圆线脚发动作，槽深  半径规则收口在 [ShelfscotiaHost]。 *
+- `ShelfscotiaMark` enum class，`core/host/shelfscotia/ShelfscotiaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  积水  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfscotiaStage` enum class，`core/host/shelfscotia/ShelfscotiaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  pooled） Empty（未设槽深） Failed。 *
+- `ShelfscotiaStats` data class，`core/host/shelfscotia/ShelfscotiaStats.kt:12`，文件 36 行 —— 凹圆线脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfSearchFilterHost` class，`core/host/shelfsearchfilter/ShelfSearchFilterHost.kt:24`，文件 157 行 —— 书架搜索过滤迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 先按进度档位粗筛：UNREAD 0  READING 1..99
+- `FilterKind` enum class，`core/host/shelfsearchfilter/ShelfSearchFilterModel.kt:19`，文件 102 行 —— 过滤档位：全部  未读  在读  已完结  按作者。 *
+- `FilterRow` data class，`core/host/shelfsearchfilter/ShelfSearchFilterModel.kt:36`，文件 102 行 —— 书架条目行（注意类名用 [FilterRow]，避免与既有 `ShelfRow` 同名冲突）。 @property id 条目标识。 @pr
+- `FilterState` data class，`core/host/shelfsearchfilter/ShelfSearchFilterModel.kt:52`，文件 102 行 —— 过滤快照（不可变，外部只读）。 @property kind 当前档位。 @property keyword 归一化后的关键字；空串表示不按
+- `FilterEvent` sealed interface，`core/host/shelfsearchfilter/ShelfSearchFilterModel.kt:71`，文件 102 行 —— 过滤事件封闭集合：迁移规则收口在 [ShelfSearchFilterHost]。 *
+- `FilterStage` enum class，`core/host/shelfsearchfilter/ShelfSearchFilterModel.kt:87`，文件 102 行 —— 宿主显式状态：Ready  Degraded(有 normalized)  Empty(源数据为空)  Failed。 *
+- `FilterMark` enum class，`core/host/shelfsearchfilter/ShelfSearchFilterModel.kt:95`，文件 102 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `ShelfSearchFilterStats` data class，`core/host/shelfsearchfilter/ShelfSearchFilterStats.kt:14`，文件 36 行 —— 书架搜索过滤统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事
+- `ShelfseatHost` class，`core/host/shelfseat/ShelfseatHost.kt:24`，文件 245 行 —— 书架座凳状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座高  凳宽钳制 与靠背判定收口在本类，接线侧只能发事件不能就地改状
+- `SeatSpec` data class，`core/host/shelfseat/ShelfseatModel.kt:15`，文件 74 行 —— 座凳规格（不可变，外部只读）。 @property seatHeightMm 座面高 mm，钳到 [350, 520]，越界计 clampe
+- `SeatState` data class，`core/host/shelfseat/ShelfseatModel.kt:27`，文件 74 行 —— 座凳状态快照（不可变，外部只读）。 @property spec 当前座凳规格；未设座面高时两维取下限（判据⑥ Empty）。 @prope
+- `ShelfseatEvent` sealed interface，`core/host/shelfseat/ShelfseatModel.kt:34`，文件 74 行 —— 事件封闭集合：排版侧发动作，座高  凳宽钳制与靠背判定规则收口在 [ShelfseatHost]。 *
+- `ShelfseatMark` enum class，`core/host/shelfseat/ShelfseatModel.kt:47`，文件 74 行 —— 本包内收口标记：常规接受  越界钳制  需加靠背  同参幂等  拒入  非有限输入进 Failed。 *
+- `ShelfseatStage` enum class，`core/host/shelfseat/ShelfseatModel.kt:68`，文件 74 行 —— 宿主四态：Ready  Degraded（有 clamped  needsBack） Empty（未设座面高） Failed。 *
+- `ShelfseatStats` data class，`core/host/shelfseat/ShelfseatStats.kt:11`，文件 35 行 —— 书架座凳统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelseleHost` class，`core/host/shelfsele/ShelseleHost.kt:17`，文件 249 行 —— 月牙饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，开口角钳制、 咬合节奏折算与失衡判定收口在本类，接线侧只能发事件不能就
+- `SeleSpec` data class，`core/host/shelfsele/ShelseleModel.kt:14`，文件 73 行 —— 月牙饰规格（不可变，外部只读）。 @property openingAngleDeg 开口角（度），钳到 [20, 180]（判据①）。 @
+- `SeleState` data class，`core/host/shelfsele/ShelseleModel.kt:26`，文件 73 行 —— 月牙饰状态快照（不可变，外部只读）。 @property spec 当前月牙饰规格；未设开口角时角度恒 0、弧深恒 0f（判据⑥ Empty
+- `ShelseleEvent` sealed interface，`core/host/shelfsele/ShelseleModel.kt:33`，文件 73 行 —— 事件封闭集合：月牙饰发动作，咬合规则收口在 [ShelseleHost]。 *
+- `ShelseleMark` enum class，`core/host/shelfsele/ShelseleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  失衡  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelseleStage` enum class，`core/host/shelfsele/ShelseleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  lopsided） Empty（未设开口角） Failed。 *
+- `ShelseleStats` data class，`core/host/shelfsele/ShelseleStats.kt:12`，文件 36 行 —— 月牙饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfsillHost` class，`core/host/shelfsill/ShelfsillHost.kt:23`，文件 245 行 —— 窗台板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，深度钳制、 便利折算与遮光判定收口在本类，接线侧只能发事件不能就地改状
+- `SillSpec` data class，`core/host/shelfsill/ShelfsillModel.kt:14`，文件 73 行 —— 窗台板规格（不可变，外部只读）。 @property sillDepthMm 窗台深（毫米）；钳到 [60, 400]（判据①）。 @pro
+- `SillState` data class，`core/host/shelfsill/ShelfsillModel.kt:26`，文件 73 行 —— 窗台板状态快照（不可变，外部只读）。 @property spec 当前窗台板规格；未设窗台深时深度取下限、窗高 0（判据⑥ Empty 口
+- `ShelfsillEvent` sealed interface，`core/host/shelfsill/ShelfsillModel.kt:33`，文件 73 行 —— 事件封闭集合：窗台板侧发动作，便利折算与遮光判定收口在 [ShelfsillHost]。 *
+- `ShelfsillMark` enum class，`core/host/shelfsill/ShelfsillModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  遮光  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfsillStage` enum class，`core/host/shelfsill/ShelfsillModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  shading） Empty（未设窗台深） Failed。 *
+- `ShelfsillStats` data class，`core/host/shelfsill/ShelfsillStats.kt:12`，文件 36 行 —— 窗台板统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfsimaHost` class，`core/host/shelfsima/ShelfsimaHost.kt:24`，文件 238 行 —— 反曲线脚状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，冠部收束  崩边公式与钳制回落规则收口在本类， 接线侧只能发事件
+- `SimaSpec` data class，`core/host/shelfsima/ShelfsimaModel.kt:16`，文件 76 行 —— 角线规格（不可变，外部只读）。 @property concaveDepthMm 上凹弧深（mm），钳到 [3, 45]，越界计 clamp
+- `SimaState` data class，`core/host/shelfsima/ShelfsimaModel.kt:28`，文件 76 行 —— 角线状态快照（不可变，外部只读）。 @property spec 当前弧深与过渡厚度；未设弧深时为 Empty（判据⑥）。 @propert
+- `ShelfsimaEvent` sealed interface，`core/host/shelfsima/ShelfsimaModel.kt:35`，文件 76 行 —— 事件封闭集合：设弧深  设过渡厚度  复位；钳制、崩边与幂等规则收口在 [ShelfsimaHost]。 *
+- `ShelfsimaMark` enum class，`core/host/shelfsima/ShelfsimaModel.kt:48`，文件 76 行 —— 本包内收口标记：常规接受  弧深或厚度钳制  崩边触发  连续相同幂等  拒入  非法输入。 *
+- `ShelfsimaStage` enum class，`core/host/shelfsima/ShelfsimaModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  chipped） Empty（未设弧深） Failed。 *
+- `ShelfsimaStats` data class，`core/host/shelfsima/ShelfsimaStats.kt:14`，文件 40 行 —— 反曲线脚统计只读快照。 为什么这样做：累计计数与状态判定分离，Host 迁移不读统计；适用条件：后续壳层 接线观测打点只消费 [snapsh
+- `ShelfslatHost` class，`core/host/shelfslat/ShelfslatHost.kt:23`，文件 213 行 —— 书架条栅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，密度折减与裁剪 规则收口在本类，接线侧只能发事件不能就地改状态；适用
+- `SlatSpec` data class，`core/host/shelfslat/ShelfslatModel.kt:14`，文件 68 行 —— 单根条栅规格（不可变，外部只读）。 @property index 条栅序号，从 0 起。 @property spacingDp 相邻木条
+- `ShelfslatState` data class，`core/host/shelfslat/ShelfslatModel.kt:25`，文件 68 行 —— 条栅状态快照（不可变，外部只读）。 @property specs 归一与裁剪之后的条栅序列；无书时为空（判据①⑥）。 @property 
+- `ShelfslatEvent` sealed interface，`core/host/shelfslat/ShelfslatModel.kt:31`，文件 68 行 —— 事件封闭集合：书架侧发动作，密度折减与裁剪规则收口在 [ShelfslatHost]。 *
+- `ShelfslatMark` enum class，`core/host/shelfslat/ShelfslatModel.kt:44`，文件 68 行 —— 本包内收口标记：常规接受  越界钳制  超上限裁剪  空态拒入  非有限输入进 Failed。 *
+- `ShelfslatStage` enum class，`core/host/shelfslat/ShelfslatModel.kt:62`，文件 68 行 —— 宿主四态：Ready  Degraded（有 clamped  trimmed） Empty（无书） Failed。 *
+- `ShelfslatStats` data class，`core/host/shelfslat/ShelfslatStats.kt:12`，文件 34 行 —— 书架条栅统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfsoccusHost` class，`core/host/shelfsoccus/ShelfsoccusHost.kt:23`，文件 262 行 —— 轻履状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，鞋底  贴合钳制、 轻捷折算与打滑判定收口在本类，接线侧只能发事件不能就
+- `SoccusSpec` data class，`core/host/shelfsoccus/ShelfsoccusModel.kt:14`，文件 73 行 —— 轻履规格（不可变，外部只读）。 @property soleThicknessMm 鞋底厚（毫米），钳到 [2, 25]（判据①）。 @pr
+- `SoccusState` data class，`core/host/shelfsoccus/ShelfsoccusModel.kt:26`，文件 73 行 —— 轻履状态快照（不可变，外部只读）。 @property spec 当前轻履规格；未设鞋底时厚恒 2、贴合恒 0（判据⑥ Empty 口径）。
+- `ShelfsoccusEvent` sealed interface，`core/host/shelfsoccus/ShelfsoccusModel.kt:33`，文件 73 行 —— 事件封闭集合：轻履发动作，步履规则收口在 [ShelfsoccusHost]。 *
+- `ShelfsoccusMark` enum class，`core/host/shelfsoccus/ShelfsoccusModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  打滑  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfsoccusStage` enum class，`core/host/shelfsoccus/ShelfsoccusModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  slip） Empty（未设鞋底） Failed。 *
+- `ShelfsoccusStats` data class，`core/host/shelfsoccus/ShelfsoccusStats.kt:12`，文件 36 行 —— 轻履统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfsocleHost` class，`core/host/shelfsocle/ShelfsocleHost.kt:23`，文件 247 行 —— 书架底座线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，线脚高  凸出量钳制、 稳重视感折算与绊脚判定收口在本类，接线侧
+- `SocleSpec` data class，`core/host/shelfsocle/ShelfsocleModel.kt:14`，文件 73 行 —— 线脚规格（不可变，外部只读）。 @property mouldingHeightMm 线脚高（毫米），钳到 [0, 180]，越界计 cla
+- `SocleState` data class，`core/host/shelfsocle/ShelfsocleModel.kt:26`，文件 73 行 —— 线脚状态快照（不可变，外部只读）。 @property spec 当前线脚规格；未设线脚高时高与凸出量恒 0（判据⑥ Empty 口径）。 
+- `ShelfsocleEvent` sealed interface，`core/host/shelfsocle/ShelfsocleModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，线脚高  凸出量钳制与绊脚判定规则收口在 [ShelfsocleHost]。 *
+- `ShelfsocleMark` enum class，`core/host/shelfsocle/ShelfsocleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  绊脚  重复幂等  空态或 Failed 拒入  非有限输入进 Failed。 *
+- `ShelfsocleStage` enum class，`core/host/shelfsocle/ShelfsocleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  tripHazard） Empty（未设线脚高） Failed。 *
+- `ShelfsocleStats` data class，`core/host/shelfsocle/ShelfsocleStats.kt:12`，文件 36 行 —— 书架底座线脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `SortHostState` sealed interface，`core/host/shelfsort/ShelfSortHost.kt:15`，文件 234 行 —— 排序态显式四态：Ready  Degraded  Empty  Failed。 Degraded = 当前键位上存在缺失字段的书；缺失书排末
+- `SortMark` enum class，`core/host/shelfsort/ShelfSortHost.kt:48`，文件 234 行 —— 回执标记：OK 通过；CLAMPED 有进度越界被钳制；INVALID 终端态驳回。 *
+- `SortResult` data class，`core/host/shelfsort/ShelfSortHost.kt:62`，文件 234 行 —— 排序状态机回执。 @param state 迁移后的排序态 @param mark 判定标记 @param reason 拦截原因；正常通过
+- `Indexed` private data class，`core/host/shelfsort/ShelfSortHost.kt:69`，文件 234 行 —— 带原始下标的排序项：等值元素按下标次序兜底，保证稳定排序。 *
+- `ShelfSortHost` class，`core/host/shelfsort/ShelfSortHost.kt:83`，文件 234 行 —— 书架排序状态机（纯 JVM，无渲染）。 迁移口径： - 稳定排序：等值元素保持输入序；次序键为原始下标，不依赖 sortBy 稳定性。 - 
+- `SortKey` enum class，`core/host/shelfsort/ShelfSortModel.kt:8`，文件 72 行 ⚠同名2处 —— 排序键位：书名  最近阅读  阅读进度  体积。 键位收口在功能侧；视觉层只发 [SortEvent.SetKey]，不得自行拼比较规则。
+- `SortOrder` enum class，`core/host/shelfsort/ShelfSortModel.kt:17`，文件 72 行 —— 排序方向：升序  降序；缺失字段永远排末尾，不受方向影响。 *
+- `SortableBook` data class，`core/host/shelfsort/ShelfSortModel.kt:32`，文件 72 行 —— 可排序书架记录（排序状态机输入）。 @param id 书唯一标识 @param name 书名；NAME 键按 code point 逐字
+- `SortState` data class，`core/host/shelfsort/ShelfSortModel.kt:41`，文件 72 行 —— 当前排序配置：键位 + 方向，不可变快照片段。 *
+- `SortEvent` sealed interface，`core/host/shelfsort/ShelfSortModel.kt:49`，文件 72 行 —— 排序状态机输入事件封闭集合。
+- `ShelfSortStats` data class，`core/host/shelfsort/ShelfSortStats.kt:12`，文件 73 行 —— 排序状态机只读累计统计：事件总数、被拒数、非法数、钳制数、降级数。 @param events 进入状态机的事件总数 @param reje
+- `ShelfSortStatsRecorder` class，`core/host/shelfsort/ShelfSortStats.kt:37`，文件 73 行 —— 可变累加器：判定点就地递增，[snapshot] 复制一份对外。 *
+- `ShelfspanHost` class，`core/host/shelfspan/ShelfspanHost.kt:23`，文件 248 行 —— 书架层板跨距状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，跨距钳制、 挠度折算与中撑判定收口在本类，接线侧只能发事件不能就
+- `SpanSpec` data class，`core/host/shelfspan/ShelfspanModel.kt:14`，文件 73 行 —— 跨距规格（不可变，外部只读）。 @property spanMm 层板跨距（mm），钳到 [200, 1200]（判据①）。 @proper
+- `SpanState` data class，`core/host/shelfspan/ShelfspanModel.kt:26`，文件 73 行 —— 跨距状态快照（不可变，外部只读）。 @property spec 当前跨距规格；未设跨距时跨距恒 0、载重 0（判据⑥ Empty 口径）。
+- `ShelfspanEvent` sealed interface，`core/host/shelfspan/ShelfspanModel.kt:33`，文件 73 行 —— 事件封闭集合：书架层板发动作，跨距规则收口在 [ShelfspanHost]。 *
+- `ShelfspanMark` enum class，`core/host/shelfspan/ShelfspanModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需中撑  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfspanStage` enum class，`core/host/shelfspan/ShelfspanModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  needProp） Empty（未设跨距） Failed。 *
+- `ShelfspanStats` data class，`core/host/shelfspan/ShelfspanStats.kt:12`，文件 36 行 —— 书架层板跨距统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snaps
+- `ShelfspineHost` class，`core/host/shelfspine/ShelfspineHost.kt:23`，文件 239 行 —— 书架书脊面状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，间距钳制、 识别率折算与难寻判定收口在本类，接线侧只能发事件不能就
+- `SpineSpec` data class，`core/host/shelfspine/ShelfspineModel.kt:14`，文件 73 行 —— 书脊规格（不可变，外部只读）。 @property spineGapMm 相邻书脊间距（mm），钳到 [0, 40]（判据①）。 @prop
+- `SpineState` data class，`core/host/shelfspine/ShelfspineModel.kt:26`，文件 73 行 —— 书脊状态快照（不可变，外部只读）。 @property spec 当前书脊规格；未设间距时间距恒 0、倾角 0（判据⑥ Empty 口径）。
+- `ShelfspineEvent` sealed interface，`core/host/shelfspine/ShelfspineModel.kt:33`，文件 73 行 —— 事件封闭集合：书架侧发动作，书脊规则收口在 [ShelfspineHost]。 *
+- `ShelfspineMark` enum class，`core/host/shelfspine/ShelfspineModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  难寻  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfspineStage` enum class，`core/host/shelfspine/ShelfspineModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  hardToFind） Empty（未设间距） Failed。 *
+- `ShelfspineStats` data class，`core/host/shelfspine/ShelfspineStats.kt:12`，文件 36 行 —— 书架书脊统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfstileHost` class，`core/host/shelfstile/ShelfstileHost.kt:23`，文件 257 行 —— 书架槛阶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，门槛高  踏面深钳制、 省力度折算与磕碰判定收口在本类，接线侧只能发
+- `StileSpec` data class，`core/host/shelfstile/ShelfstileModel.kt:14`，文件 73 行 —— 槛阶规格（不可变，外部只读）。 @property thresholdHeightMm 门槛高（毫米），钳到 [0, 120]（判据①）。 
+- `StileState` data class，`core/host/shelfstile/ShelfstileModel.kt:26`，文件 73 行 —— 槛阶状态快照（不可变，外部只读）。 @property spec 当前槛阶规格；未设门槛时门槛高恒 0、踏面深恒 80（判据⑥ Empty 
+- `ShelfstileEvent` sealed interface，`core/host/shelfstile/ShelfstileModel.kt:33`，文件 73 行 —— 事件封闭集合：书架槛阶发动作，门槛高  踏面深规则收口在 [ShelfstileHost]。 *
+- `ShelfstileMark` enum class，`core/host/shelfstile/ShelfstileModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  磕碰  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfstileStage` enum class，`core/host/shelfstile/ShelfstileModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  stubbed） Empty（未设门槛） Failed。 *
+- `ShelfstileStats` data class，`core/host/shelfstile/ShelfstileStats.kt:12`，文件 36 行 —— 书架槛阶统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfstringHost` class，`core/host/shelfstring/ShelfstringHost.kt:23`，文件 232 行 —— 拉线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，抗摆动与松弛 规则收口在本类，接线侧只能发事件不能就地改状态；适用条件：
+- `StringSpec` data class，`core/host/shelfstring/ShelfstringModel.kt:14`，文件 73 行 —— 拉线规格（不可变，外部只读）。 @property wireDiameterMm 线径（毫米），钳到 [0.5, 4]（判据①）。 @pro
+- `StringState` data class，`core/host/shelfstring/ShelfstringModel.kt:26`，文件 73 行 —— 拉线状态快照（不可变，外部只读）。 @property spec 当前拉线规格；未设线径时线径取下限、张力取下限（判据⑥ Empty）。 @
+- `ShelfstringEvent` sealed interface，`core/host/shelfstring/ShelfstringModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，拉线规则收口在 [ShelfstringHost]。 *
+- `ShelfstringMark` enum class，`core/host/shelfstring/ShelfstringModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  松弛  同参幂等  拒入  非有限输入进 Failed。 *
+- `ShelfstringStage` enum class，`core/host/shelfstring/ShelfstringModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  slack） Empty（未设线径） Failed。 *
+- `ShelfstringStats` data class，`core/host/shelfstring/ShelfstringStats.kt:12`，文件 36 行 —— 拉线统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfstuccoHost` class，`core/host/shelfstucco/ShelfstuccoHost.kt:24`，文件 257 行 —— 灰泥饰面状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，厚度  砂灰比钳制、 附着力折算与起壳判定收口在本类，接线侧只能发事
+- `StuccoSpec` data class，`core/host/shelfstucco/ShelfstuccoModel.kt:14`，文件 73 行 —— 灰泥饰面规格（不可变，外部只读）。 @property plasterThicknessMm 灰浆厚度（毫米），钳到 [1, 30]（判据①
+- `StuccoState` data class，`core/host/shelfstucco/ShelfstuccoModel.kt:26`，文件 73 行 —— 灰泥饰面状态快照（不可变，外部只读）。 @property spec 当前饰面规格；未设灰厚时厚度恒 1、砂灰比恒 0（判据⑥ Empty 
+- `ShelfstuccoEvent` sealed interface，`core/host/shelfstucco/ShelfstuccoModel.kt:33`，文件 73 行 —— 事件封闭集合：灰泥饰面发动作，厚度  砂灰比规则收口在 [ShelfstuccoHost]。 *
+- `ShelfstuccoMark` enum class，`core/host/shelfstucco/ShelfstuccoModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  起壳  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfstuccoStage` enum class，`core/host/shelfstucco/ShelfstuccoModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  shelling） Empty（未设灰厚） Failed。 *
+- `ShelfstuccoStats` data class，`core/host/shelfstucco/ShelfstuccoStats.kt:12`，文件 36 行 —— 灰泥饰面统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfswingHost` class，`core/host/shelfswing/ShelfswingHost.kt:23`，文件 250 行 —— 书架翻板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，翻面角与书重钳制、 阻力折算与锁止判定收口在本类，接线侧只能发事件不
+- `SwingSpec` data class，`core/host/shelfswing/ShelfswingModel.kt:14`，文件 73 行 —— 翻板规格（不可变，外部只读）。 @property flipDeg 翻面角（度），钳到 [0, 90]（判据①）。 @property bo
+- `SwingState` data class，`core/host/shelfswing/ShelfswingModel.kt:26`，文件 73 行 —— 翻板状态快照（不可变，外部只读）。 @property spec 当前翻板规格；未设翻角时翻面角 0、书重 0（判据⑥ Empty 口径）。
+- `ShelfswingEvent` sealed interface，`core/host/shelfswing/ShelfswingModel.kt:33`，文件 73 行 —— 事件封闭集合：翻板侧发动作，阻力规则收口在 [ShelfswingHost]。 *
+- `ShelfswingMark` enum class，`core/host/shelfswing/ShelfswingModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  需锁止  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfswingStage` enum class，`core/host/shelfswing/ShelfswingModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  latch） Empty（未设翻角） Failed。 *
+- `ShelfswingStats` data class，`core/host/shelfswing/ShelfswingStats.kt:12`，文件 36 行 —— 书架翻板统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelftaeniaHost` class，`core/host/shelftaenia/ShelftaeniaHost.kt:17`，文件 250 行 —— 带饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带宽钳制、 节奏折算与松脱判定收口在本类，接线侧只能发事件不能就地改状态
+- `TaeniaSpec` data class，`core/host/shelftaenia/ShelftaeniaModel.kt:14`，文件 73 行 —— 带饰规格（不可变，外部只读）。 @property bandWidthMm 束带带宽（mm），钳到 [2, 40]（判据①）。 @prope
+- `TaeniaState` data class，`core/host/shelftaenia/ShelftaeniaModel.kt:26`，文件 73 行 —— 带饰状态快照（不可变，外部只读）。 @property spec 当前带饰规格；未设带宽时带宽恒 0、圈数 0（判据⑥ Empty 口径）。
+- `ShelftaeniaEvent` sealed interface，`core/host/shelftaenia/ShelftaeniaModel.kt:33`，文件 73 行 —— 事件封闭集合：带饰发动作，束带节奏与松脱规则收口在 [ShelftaeniaHost]。 *
+- `ShelftaeniaMark` enum class，`core/host/shelftaenia/ShelftaeniaModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  松脱  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelftaeniaStage` enum class，`core/host/shelftaenia/ShelftaeniaModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  loosened） Empty（未设带宽） Failed。 *
+- `ShelftaeniaStats` data class，`core/host/shelftaenia/ShelftaeniaStats.kt:12`，文件 36 行 —— 带饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelftholusHost` class，`core/host/shelftholus/ShelftholusHost.kt:24`，文件 265 行 —— 圆顶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，穹径  分肋数钳制、 收束聚顶度折算与凹陷判定收口在本类，接线侧只能发
+- `TholusSpec` data class，`core/host/shelftholus/ShelftholusModel.kt:14`，文件 73 行 —— 圆顶饰规格（不可变，外部只读）。 @property domeRadiusMm 穹顶半径（毫米），钳到 [20, 400]（判据①）。 @p
+- `TholusState` data class，`core/host/shelftholus/ShelftholusModel.kt:26`，文件 73 行 —— 圆顶饰状态快照（不可变，外部只读）。 @property spec 当前圆顶饰规格；未设穹径时半径恒下限 20、分肋数恒下限 4（判据⑥ E
+- `ShelftholusEvent` sealed interface，`core/host/shelftholus/ShelftholusModel.kt:33`，文件 73 行 —— 事件封闭集合：圆顶饰发动作，半径  分肋数规则收口在 [ShelftholusHost]。 *
+- `ShelftholusMark` enum class，`core/host/shelftholus/ShelftholusModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  凹陷  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelftholusStage` enum class，`core/host/shelftholus/ShelftholusModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  sunken） Empty（未设穹径） Failed。 *
+- `ShelftholusStats` data class，`core/host/shelftholus/ShelftholusStats.kt:13`，文件 39 行 —— 圆顶饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelftierHost` class，`core/host/shelftier/ShelftierHost.kt:25`，文件 236 行 —— 书架层档状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，适配率折算与 书脊挤压判定、钳制回落规则收口在本类，接线侧只能发事件
+- `TierSpec` data class，`core/host/shelftier/ShelftierModel.kt:15`，文件 75 行 ⚠同名2处 —— 书架层档规格（不可变，外部只读）。 @property tierHeightMm 层档高（毫米），钳到 [150,450]，越界计 clam
+- `TierState` data class，`core/host/shelftier/ShelftierModel.kt:27`，文件 75 行 —— 书架层档状态快照（不可变，外部只读）。 @property spec 当前层档高与最高书高；未设层高时为 Empty（判据⑥）。 @prop
+- `ShelftierEvent` sealed interface，`core/host/shelftier/ShelftierModel.kt:34`，文件 75 行 —— 事件封闭集合：设层档高  设最高书高  复位；钳制、挤压与幂等规则收口在 [ShelftierHost]。 *
+- `ShelftierMark` enum class，`core/host/shelftier/ShelftierModel.kt:47`，文件 75 行 —— 本包内收口标记：常规接受  层档高或书高钳制  书脊挤压触发  连续相同幂等  拒入  非法输入。 *
+- `ShelftierStage` enum class，`core/host/shelftier/ShelftierModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  squeezed） Empty（未设层高） Failed。 *
+- `ShelftierStats` data class，`core/host/shelftier/ShelftierStats.kt:13`，文件 39 行 —— 书架层档统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelftorusHost` class，`core/host/shelftorus/ShelftorusHost.kt:17`，文件 249 行 —— 圆凸线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，直径钳制、 体量节奏折算与错缝判定收口在本类，接线侧只能发事件不能就
+- `TorusSpec` data class，`core/host/shelftorus/ShelftorusModel.kt:14`，文件 73 行 —— 线脚规格（不可变，外部只读）。 @property diameterMm 断面直径（mm），钳到 [4, 80]（判据①）。 @proper
+- `TorusState` data class，`core/host/shelftorus/ShelftorusModel.kt:26`，文件 73 行 —— 线脚状态快照（不可变，外部只读）。 @property spec 当前线脚规格；未设直径时直径恒 0、分段 0（判据⑥ Empty 口径）。
+- `ShelftorusEvent` sealed interface，`core/host/shelftorus/ShelftorusModel.kt:33`，文件 73 行 —— 事件封闭集合：圆凸线脚发动作，节奏规则收口在 [ShelftorusHost]。 *
+- `ShelftorusMark` enum class，`core/host/shelftorus/ShelftorusModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  错缝  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelftorusStage` enum class，`core/host/shelftorus/ShelftorusModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  misaligned） Empty（未设直径） Failed。 *
+- `ShelftorusStats` data class，`core/host/shelftorus/ShelftorusStats.kt:12`，文件 36 行 —— 圆凸线脚统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `Shelftorus2Host` class，`core/host/shelftorus2/Shelftorus2Host.kt:22`，文件 231 行 —— 圆环线脚第二版状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，系数  珠串数钳制与成珠判定收口在本类，接线侧只能发事件不能就
+- `Torus2Spec` data class，`core/host/shelftorus2/Shelftorus2Model.kt:25`，文件 84 行 —— 环线规格（不可变，外部只读）。 @property bulgeFactor 鼓出系数，归一到 [0, 1]（判据①）。 @property 
+- `Torus2State` data class，`core/host/shelftorus2/Shelftorus2Model.kt:37`，文件 84 行 —— 环线状态快照（不可变，外部只读）。 @property spec 当前环线规格；未发事件时两维取构造入参钳制后的值（判据⑥ Flat 口径）
+- `Torus2Event` sealed interface，`core/host/shelftorus2/Shelftorus2Model.kt:44`，文件 84 行 —— 事件封闭集合：环线侧发动作，系数  珠串数钳制与成珠判定收口在 [Shelftorus2Host]。 *
+- `Torus2Mark` enum class，`core/host/shelftorus2/Shelftorus2Model.kt:57`，文件 84 行 —— 本包内收口标记：常规接受  越界钳制  成珠  同参幂等  拒入  非有限输入进 INVALID。 *
+- `Torus2Stage` enum class，`core/host/shelftorus2/Shelftorus2Model.kt:78`，文件 84 行 —— 宿主四态：Flat（未发事件） Bulged（设过未成珠） Beaded（成珠） Reset（复位后）。 *
+- `Shelftorus2Stats` data class，`core/host/shelftorus2/Shelftorus2Stats.kt:14`，文件 68 行 —— 圆环线脚第二版统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离， Host 迁移不读统计；适用条件：后续壳层接线观测
+- `ShelftriglyphHost` class，`core/host/shelftriglyph/ShelftriglyphHost.kt:17`，文件 246 行 ⚠同名2处 —— 书架三陇板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，陇槽数与槽深钳制、 节奏分隔折算与开裂判定收口在本类，接线侧只能发
+- `TriglyphSpec` data class，`core/host/shelftriglyph/ShelftriglyphModel.kt:14`，文件 73 行 ⚠同名2处 —— 三陇板规格（不可变，外部只读）。 @property grooveCount 陇槽数，钳到 [1, 9]（判据①）。 @property g
+- `TriglyphState` data class，`core/host/shelftriglyph/ShelftriglyphModel.kt:26`，文件 73 行 ⚠同名2处 —— 三陇板状态快照（不可变，外部只读）。 @property spec 当前三陇板规格；未设陇槽时槽数取下限、槽深取下限（判据⑥ Empty）。
+- `ShelftriglyphEvent` sealed interface，`core/host/shelftriglyph/ShelftriglyphModel.kt:33`，文件 73 行 ⚠同名2处 —— 事件封闭集合：排版侧发动作，陇槽数  槽深钳制与开裂判定收口在 [ShelftriglyphHost]。 *
+- `ShelftriglyphMark` enum class，`core/host/shelftriglyph/ShelftriglyphModel.kt:46`，文件 73 行 ⚠同名2处 —— 本包内收口标记：常规接受  越界钳制  开裂  同参幂等  拒入  非法输入进 Failed。 *
+- `ShelftriglyphStage` enum class，`core/host/shelftriglyph/ShelftriglyphModel.kt:67`，文件 73 行 ⚠同名2处 —— 宿主四态：Ready  Degraded（有 clamped  cracked） Empty（未设陇槽） Failed。 *
+- `ShelftriglyphStats` data class，`core/host/shelftriglyph/ShelftriglyphStats.kt:12`，文件 36 行 ⚠同名2处 —— 三陇板统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelftriglyphHost` class，`core/host/shelftriglyph2/ShelftriglyphHost.kt:8`，文件 80 行 ⚠同名2处 —— 三联槽 Host：用途为接收 [ShelftriglyphEvent]，收口规格校验、派生量、阈值判定与四态迁移； 适用条件：纯 JVM，无
+- `TriglyphSpec` data class，`core/host/shelftriglyph2/ShelftriglyphModel.kt:14`，文件 63 行 ⚠同名2处 —— 三联槽规格（不可变，外部只读）。 @property grooveDepth 槽深归一值，判据① 钳在 [0,1]。 @property g
+- `ShelftriglyphStage` enum class，`core/host/shelftriglyph2/ShelftriglyphModel.kt:25`，文件 63 行 ⚠同名2处 —— 四态穷尽（判据⑥）：未开槽 Blank  已开槽 Grooved  雕成 Carved  复位 Reset。 *
+- `ShelftriglyphMark` enum class，`core/host/shelftriglyph2/ShelftriglyphModel.kt:28`，文件 63 行 ⚠同名2处 —— 处置标记：常规落改  同参幂等未改  复位。 *
+- `TriglyphState` data class，`core/host/shelftriglyph2/ShelftriglyphModel.kt:38`，文件 63 行 ⚠同名2处 —— 三联槽状态快照（不可变，外部只读）。 @property spec 当前规格。 @property carved 雕版完成度归一值，判据③ 
+- `ShelftriglyphEvent` sealed class，`core/host/shelftriglyph2/ShelftriglyphModel.kt:46`，文件 63 行 ⚠同名2处 —— 事件封闭集合：动作只经 [ShelftriglyphHost.dispatch] 收口，规格校验与阈值判定不外泄。 *
+- `ShelftriglyphMarkEntry` data class，`core/host/shelftriglyph2/ShelftriglyphModel.kt:62`，文件 63 行 —— 本包内收口标记条目：记录某次处置的标记与备注，仅供审计快照使用。 *
+- `ShelftriglyphStats` data class，`core/host/shelftriglyph2/ShelftriglyphStats.kt:7`，文件 33 行 ⚠同名2处 —— 三联槽计数统计（monoid）：用途为累计事件次数、落改次数与幂等次数；适用条件：纯 JVM，可序列化比对。 结合律：merge(a, me
+- `ShelfvalanceHost` class，`core/host/shelfvalance/ShelfvalanceHost.kt:23`，文件 265 行 —— 书架挡帘状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，帘长  帘重钳制、 遮尘率折算与拖地判定收口在本类，接线侧只能发事件
+- `ValanceSpec` data class，`core/host/shelfvalance/ShelfvalanceModel.kt:14`，文件 73 行 —— 挡帘规格（不可变，外部只读）。 @property curtainLengthMm 帘长（毫米），钳到 [50, 400]（判据①）。 @p
+- `ValanceState` data class，`core/host/shelfvalance/ShelfvalanceModel.kt:26`，文件 73 行 —— 挡帘状态快照（不可变，外部只读）。 @property spec 当前挡帘规格；未设帘长时帘长恒 0、帘重 0（判据⑥ Empty 口径）。
+- `ShelfvalanceEvent` sealed interface，`core/host/shelfvalance/ShelfvalanceModel.kt:33`，文件 73 行 —— 事件封闭集合：挡帘发动作，帘长  帘重规则收口在 [ShelfvalanceHost]。 *
+- `ShelfvalanceMark` enum class，`core/host/shelfvalance/ShelfvalanceModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  拖地  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfvalanceStage` enum class，`core/host/shelfvalance/ShelfvalanceModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  dragging） Empty（未设帘长） Failed。 *
+- `ShelfvalanceStats` data class，`core/host/shelfvalance/ShelfvalanceStats.kt:12`，文件 36 行 —— 书架挡帘统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelfvellumHost` class，`core/host/shelfvellum/ShelfvellumHost.kt:22`，文件 190 行 —— 犊皮衬状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，年代泛黄折算与 绒面钝化规则收口在本类，接线侧只能发事件不能就地改状态
+- `VellumSpec` data class，`core/host/shelfvellum/ShelfvellumModel.kt:14`，文件 70 行 —— 犊皮衬规格（不可变，外部只读）。 @property year 成书年代；≤0 视为未知年代，按 2000 处理并计 invalid（判据①
+- `VellumState` data class，`core/host/shelfvellum/ShelfvellumModel.kt:26`，文件 70 行 —— 犊皮衬状态快照（不可变，外部只读）。 @property spec 当前规格。 @property yellowing 泛黄度 = min(
+- `ShelfvellumEvent` sealed interface，`core/host/shelfvellum/ShelfvellumModel.kt:33`，文件 70 行 —— 事件封闭集合：书架侧发动作，年代折算、绒面钝化规则收口在 [ShelfvellumHost]。 *
+- `ShelfvellumMark` enum class，`core/host/shelfvellum/ShelfvellumModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  未知年代  绒面钝化  重复幂等  被拒。 *
+- `ShelfvellumStage` enum class，`core/host/shelfvellum/ShelfvellumModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 invalid  dulled） Empty（未设年代） Failed。 *
+- `ShelfvellumStats` data class，`core/host/shelfvellum/ShelfvellumStats.kt:12`，文件 36 行 —— 犊皮衬统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfvergeHost` class，`core/host/shelfverge/ShelfvergeHost.kt:25`，文件 252 行 —— 檐口滴水线状态机迁移器（纯 JVM，可单测）。 为什么这样做：事件进、快照出，分离度  倒流公式与钳制回落规则收口在本类， 接线侧只能发事件
+- `VergeSpec` data class，`core/host/shelfverge/ShelfvergeModel.kt:16`，文件 76 行 ⚠同名2处 —— 檐口规格（不可变，外部只读）。 @property overhangMm 出檐量（毫米），钳到 [10, 300]，越界计 clamped（
+- `VergeState` data class，`core/host/shelfverge/ShelfvergeModel.kt:28`，文件 76 行 ⚠同名2处 —— 檐口状态快照（不可变，外部只读）。 @property spec 当前出檐量与转角数；未设出檐时为 Empty（判据⑥）。 @propert
+- `ShelfvergeEvent` sealed interface，`core/host/shelfverge/ShelfvergeModel.kt:35`，文件 76 行 —— 事件封闭集合：设出檐量  设转角数  复位；钳制、倒流与幂等规则收口在 [ShelfvergeHost]。 *
+- `ShelfvergeMark` enum class，`core/host/shelfverge/ShelfvergeModel.kt:48`，文件 76 行 —— 本包内收口标记：常规接受  越界钳制  倒流触发  同参幂等  空态拒入  非法输入进 Failed。 *
+- `ShelfvergeStage` enum class，`core/host/shelfverge/ShelfvergeModel.kt:70`，文件 76 行 —— 宿主四态：Ready  Degraded（有 clamped  backflow） Empty（未设出檐） Failed。 *
+- `ShelfvergeStats` data class，`core/host/shelfverge/ShelfvergeStats.kt:14`，文件 40 行 —— 檐口滴水线统计只读快照。 为什么这样做：累计计数与状态判定分离，Host 迁移不读统计；适用条件：后续壳层 接线观测打点只消费 [snaps
+- `ShelfvoluteHost` class，`core/host/shelfvolute/ShelfvoluteHost.kt:17`，文件 253 行 —— 书架涡卷状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，眼距钳制、 卷势张力折算与塌陷判定收口在本类，接线侧只能发事件不能就
+- `VoluteSpec` data class，`core/host/shelfvolute/ShelfvoluteModel.kt:14`，文件 73 行 ⚠同名2处 —— 涡卷规格（不可变，外部只读）。 @property eyeGapMm 卷口眼距（mm），钳到 [4, 40]（判据①）。 @property
+- `VoluteState` data class，`core/host/shelfvolute/ShelfvoluteModel.kt:26`，文件 73 行 ⚠同名2处 —— 涡卷状态快照（不可变，外部只读）。 @property spec 当前涡卷规格；未设卷口时眼距恒 0、高度 0（判据⑥ Empty 口径）。
+- `ShelfvoluteEvent` sealed interface，`core/host/shelfvolute/ShelfvoluteModel.kt:33`，文件 73 行 —— 事件封闭集合：书架涡卷发动作，涡卷规则收口在 [ShelfvoluteHost]。 *
+- `ShelfvoluteMark` enum class，`core/host/shelfvolute/ShelfvoluteModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  塌陷  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfvoluteStage` enum class，`core/host/shelfvolute/ShelfvoluteModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  collapsed） Empty（未设卷口） Failed。 *
+- `ShelfvoluteStats` data class，`core/host/shelfvolute/ShelfvoluteStats.kt:12`，文件 36 行 —— 书架涡卷统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `Shelfvolute2Host` class，`core/host/shelfvolute2/Shelfvolute2Host.kt:16`，文件 203 行 —— 涡卷状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，松紧  圈数钳制、 紧实度折算与成紧判定收口在本类，接线侧只能发事件不能
+- `VoluteSpec` data class，`core/host/shelfvolute2/Shelfvolute2Model.kt:14`，文件 81 行 ⚠同名2处 —— 涡卷规格（不可变，外部只读）。 @property coilTightness 缠卷松紧归一值，构造时校验 ∈ [0, 1]（判据①）。 @
+- `VoluteState` data class，`core/host/shelfvolute2/Shelfvolute2Model.kt:31`，文件 81 行 ⚠同名2处 —— 涡卷状态快照（不可变，外部只读）。 @property spec 当前规格。 @property tightness 缠卷紧实度，按判据③折
+- `VoluteEvent` sealed class，`core/host/shelfvolute2/Shelfvolute2Model.kt:38`，文件 81 行 —— 事件封闭集合：涡卷发动作，松紧  圈数  缠卷  复位规则收口在 [Shelfvolute2Host]。 *
+- `VoluteMark` enum class，`core/host/shelfvolute2/Shelfvolute2Model.kt:54`，文件 81 行 —— 本包内收口标记：常规接受  越界钳制  缠卷成紧  同参幂等  空态拒入  非有限输入进 INVALID。 *
+- `VoluteStage` enum class，`core/host/shelfvolute2/Shelfvolute2Model.kt:75`，文件 81 行 —— 宿主四态：Coiled（初始） Winding（已调参或缠卷未成紧） Tight（缠卷成紧） Reset（已复位）。 *
+- `Shelfvolute2Stats` data class，`core/host/shelfvolute2/Shelfvolute2Stats.kt:13`，文件 69 行 —— 涡卷统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `ShelfvoussoirHost` class，`core/host/shelfvoussoir/ShelfvoussoirHost.kt:23`，文件 257 行 —— 楔拱石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，楔数  灰缝钳制、 密实度折算与错缝判定收口在本类，接线侧只能发事件不
+- `VoussoirSpec` data class，`core/host/shelfvoussoir/ShelfvoussoirModel.kt:14`，文件 73 行 —— 楔拱石规格（不可变，外部只读）。 @property voussoirCount 楔数，钳到 [3, 31]（判据①）。 @property
+- `VoussoirState` data class，`core/host/shelfvoussoir/ShelfvoussoirModel.kt:26`，文件 73 行 —— 楔拱石状态快照（不可变，外部只读）。 @property spec 当前楔拱石规格；未设楔数时楔数恒下限 3、灰缝恒下限 1（判据⑥ Emp
+- `ShelfvoussoirEvent` sealed interface，`core/host/shelfvoussoir/ShelfvoussoirModel.kt:33`，文件 73 行 —— 事件封闭集合：楔拱石发动作，楔数  灰缝规则收口在 [ShelfvoussoirHost]。 *
+- `ShelfvoussoirMark` enum class，`core/host/shelfvoussoir/ShelfvoussoirModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  错缝  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfvoussoirStage` enum class，`core/host/shelfvoussoir/ShelfvoussoirModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  misaligned） Empty（未设楔数） Failed。 *
+- `ShelfvoussoirStats` data class，`core/host/shelfvoussoir/ShelfvoussoirStats.kt:12`，文件 36 行 —— 楔拱石统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelfweightHost` class，`core/host/shelfweight/ShelfweightHost.kt:23`，文件 261 行 —— 书架压书石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，石重  堆高钳制、 压稳折算与过载判定收口在本类，接线侧只能发事件
+- `WeightSpec` data class，`core/host/shelfweight/ShelfweightModel.kt:14`，文件 73 行 —— 压书石规格（不可变，外部只读）。 @property stoneMassKg 压书石重（kg），钳到 [0.5, 5]（判据①）。 @pro
+- `WeightState` data class，`core/host/shelfweight/ShelfweightModel.kt:26`，文件 73 行 —— 压书石状态快照（不可变，外部只读）。 @property spec 当前压书石规格；未设石重时石重恒 0、堆高恒 0（判据⑥ Empty 口
+- `ShelfweightEvent` sealed interface，`core/host/shelfweight/ShelfweightModel.kt:33`，文件 73 行 —— 事件封闭集合：压书石发动作，石重  堆高规则收口在 [ShelfweightHost]。 *
+- `ShelfweightMark` enum class，`core/host/shelfweight/ShelfweightModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  过载  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelfweightStage` enum class，`core/host/shelfweight/ShelfweightModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  overloaded） Empty（未设石重） Failed。 *
+- `ShelfweightStats` data class，`core/host/shelfweight/ShelfweightStats.kt:12`，文件 36 行 —— 书架压书石统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsh
+- `ShelpateraHost` class，`core/host/shelpatera/ShelpateraHost.kt:17`，文件 244 行 —— 书架盘饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，盘径钳制、 浮雕锐度折算与积垢判定收口在本类，接线侧只能发事件不能就
+- `PateraSpec` data class，`core/host/shelpatera/ShelpateraModel.kt:14`，文件 73 行 —— 盘饰规格（不可变，外部只读）。 @property dishDiameterMm 盘径（mm），钳到 [20, 160]（判据①）。 @pr
+- `PateraState` data class，`core/host/shelpatera/ShelpateraModel.kt:26`，文件 73 行 —— 盘饰状态快照（不可变，外部只读）。 @property spec 当前盘饰规格；未设盘径时盘径恒 0、刻深 0（判据⑥ Empty 口径）。
+- `ShelpateraEvent` sealed interface，`core/host/shelpatera/ShelpateraModel.kt:33`，文件 73 行 —— 事件封闭集合：书架盘饰发动作，盘饰规则收口在 [ShelpateraHost]。 *
+- `ShelpateraMark` enum class，`core/host/shelpatera/ShelpateraModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  积垢  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelpateraStage` enum class，`core/host/shelpatera/ShelpateraModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  grimed） Empty（未设盘径） Failed。 *
+- `ShelpateraStats` data class，`core/host/shelpatera/ShelpateraStats.kt:12`，文件 36 行 —— 书架盘饰统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `ShelpinnacleHost` class，`core/host/shelpinnacle/ShelpinnacleHost.kt:17`，文件 241 行 —— 书架尖塔顶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，塔级与收分率 钳制、塔势高耸折算与失衡判定收口在本类，接线侧只能发
+- `PinnacleSpec` data class，`core/host/shelpinnacle/ShelpinnacleModel.kt:14`，文件 73 行 —— 尖塔顶规格（不可变，外部只读）。 @property tierCount 塔级数，钳到 [1, 8]，越界计 clamped（判据①）。 @
+- `PinnacleState` data class，`core/host/shelpinnacle/ShelpinnacleModel.kt:26`，文件 73 行 —— 尖塔顶状态快照（不可变，外部只读）。 @property spec 当前塔级数与收分率；未设塔级时塔级取下限、收分率取下限（判据⑥ Empt
+- `ShelpinnacleEvent` sealed interface，`core/host/shelpinnacle/ShelpinnacleModel.kt:33`，文件 73 行 —— 事件封闭集合：排版侧发动作，尖塔顶规则收口在 [ShelpinnacleHost]。 *
+- `ShelpinnacleMark` enum class，`core/host/shelpinnacle/ShelpinnacleModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  失衡  同参幂等  拒入  非有限输入进 Failed。 *
+- `ShelpinnacleStage` enum class，`core/host/shelpinnacle/ShelpinnacleModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  unstable） Empty（未设塔级） Failed。 *
+- `ShelpinnacleStats` data class，`core/host/shelpinnacle/ShelpinnacleStats.kt:12`，文件 36 行 —— 尖塔顶统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
+- `ShelvesconcheonHost` class，`core/host/shelvesconcheon/ShelvesconcheonHost.kt:18`，文件 227 行 —— 檐下垫圈状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，深度  环数钳制 与荷载判定收口在本类，接线侧只能发事件不能就地改状
+- `EscutcheonSpec` data class，`core/host/shelvesconcheon/ShelvesconcheonModel.kt:23`，文件 85 行 —— 垫圈规格（不可变，外部只读）。 @property seatDepth 落座深度，归一到 [0, 1]（判据①）。 @property ri
+- `EscutcheonState` data class，`core/host/shelvesconcheon/ShelvesconcheonModel.kt:35`，文件 85 行 —— 垫圈状态快照（不可变，外部只读）。 @property spec 当前垫圈规格；未落座时两维取构造入参钳制后的值（判据⑥ Idle 口径）。
+- `EscutcheonEvent` sealed interface，`core/host/shelvesconcheon/ShelvesconcheonModel.kt:42`，文件 85 行 —— 事件封闭集合：垫圈侧发动作，深度  环数钳制与荷载判定规则收口在 [ShelvesconcheonHost]。 *
+- `EscutcheonMark` enum class，`core/host/shelvesconcheon/ShelvesconcheonModel.kt:58`，文件 85 行 —— 本包内收口标记：常规接受  越界钳制  超载  同参幂等  拒入  非有限输入进 INVALID。 *
+- `EscutcheonStage` enum class，`core/host/shelvesconcheon/ShelvesconcheonModel.kt:79`，文件 85 行 —— 宿主四态：Idle（未落座） Seated（落座未超载） Overloaded（荷载超环数） Unseated（落座后起身）。 *
+- `ShelvesconcheonStats` data class，`core/host/shelvesconcheon/ShelvesconcheonStats.kt:15`，文件 69 行 —— 檐下垫圈统计只读计数（计数型 monoid，为什么这样做：累计计数与状态判定分离，Host 迁移 不读统计；适用条件：后续壳层接线观测打点只
+- `ShelvesplineHost` class，`core/host/shelvespline/ShelvesplineHost.kt:23`，文件 257 行 —— 书架花键状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，键槽数  键宽钳制、 平稳度折算与打滑判定收口在本类，接线侧只能发事
+- `SplineSpec` data class，`core/host/shelvespline/ShelvesplineModel.kt:14`，文件 73 行 —— 花键规格（不可变，外部只读）。 @property splineCount 键槽数，钳到 [2, 16]（判据①）。 @property k
+- `SplineState` data class，`core/host/shelvespline/ShelvesplineModel.kt:26`，文件 73 行 —— 花键状态快照（不可变，外部只读）。 @property spec 当前花键规格；未设键槽时键槽数恒 0、键宽 0（判据⑥ Empty 口径）
+- `ShelvesplineEvent` sealed interface，`core/host/shelvespline/ShelvesplineModel.kt:33`，文件 73 行 —— 事件封闭集合：书架花键发动作，键槽数  键宽规则收口在 [ShelvesplineHost]。 *
+- `ShelvesplineMark` enum class，`core/host/shelvespline/ShelvesplineModel.kt:46`，文件 73 行 —— 本包内收口标记：常规接受  越界钳制  打滑  同参幂等  空态拒入  非有限输入进 Failed。 *
+- `ShelvesplineStage` enum class，`core/host/shelvespline/ShelvesplineModel.kt:67`，文件 73 行 —— 宿主四态：Ready  Degraded（有 clamped  slipping） Empty（未设键槽） Failed。 *
+- `ShelvesplineStats` data class，`core/host/shelvespline/ShelvesplineStats.kt:12`，文件 36 行 —— 书架花键统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `SilkTextureHost` class，`core/host/silktexture/SilkTextureHost.kt:24`，文件 226 行 —— 绢帛纹理状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① grainScale 钳到 [0.5, 4.0]、opac
+- `SilkSpec` data class，`core/host/silktexture/SilkTextureModel.kt:18`，文件 75 行 —— 绢帛规格（不可变，外部只读）。 @property grainScale 颗粒尺度，钳到 [0.5, 4.0]（判据①）。 @propert
+- `SilkState` data class，`core/host/silktexture/SilkTextureModel.kt:32`，文件 75 行 —— 绢帛状态快照（不可变，外部只读）。 @property spec 归一化之后的规格。 @property dpiBucket DPI 分档：
+- `SilkTextureEvent` sealed interface，`core/host/silktexture/SilkTextureModel.kt:39`，文件 75 行 —— 事件封闭集合：纹理侧发动作，归一与分档规则收口在 [SilkTextureHost]。 *
+- `SilkMark` enum class，`core/host/silktexture/SilkTextureModel.kt:51`，文件 75 行 —— 本包内收口标记：常规接受  越界钳制  角度归一  非法 DPI  空态拒入。 *
+- `SilkStage` enum class，`core/host/silktexture/SilkTextureModel.kt:69`，文件 75 行 —— 宿主四态：Ready  Degraded（有 clamped  normalized  invalid） Empty（未设规格） Faile
+- `SilkTextureStats` data class，`core/host/silktexture/SilkTextureStats.kt:12`，文件 40 行 —— 绢帛纹理统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `SpringMotionHost` class，`core/host/springmotion/SpringMotionHost.kt:24`，文件 201 行 —— 弹簧动效状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 默认参数为绸缎落下手感 180  22  1.0；未配置前停在
+- `SpringSpec` data class，`core/host/springmotion/SpringMotionModel.kt:28`，文件 150 行 ⚠同名3处 —— 弹簧参数：刚度 [stiffness]、阻尼 [damping]、质量 [mass]。 纯数据容器，不做钳制；越界钳制由 Host 在 [S
+- `SpringState` data class，`core/host/springmotion/SpringMotionModel.kt:81`，文件 150 行 ⚠同名2处 —— 弹簧运动快照（不可变，外部只读）。 @property spec 当前生效弹簧参数。 @property from 上一次目标变更时的起点位
+- `SpringMotionEvent` sealed interface，`core/host/springmotion/SpringMotionModel.kt:104`，文件 150 行 —— 弹簧事件封闭集合：迁移规则收口在 [SpringMotionHost]。 *
+- `SpringMotionMark` enum class，`core/host/springmotion/SpringMotionModel.kt:123`，文件 150 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `SpringMotionStage` enum class，`core/host/springmotion/SpringMotionModel.kt:144`，文件 150 行 —— 宿主显式状态。 [Ready] 正常积分；[Degraded] 出现过参数钳制；[Empty] 尚未配置参数；[Failed] 收到非法非有
+- `SpringMotionStats` data class，`core/host/springmotion/SpringMotionStats.kt:14`，文件 36 行 —— 弹簧动效统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `SyncMarkHost` class，`core/host/syncmark/SyncMarkHost.kt:21`，文件 201 行 —— 书签  高亮  笔记同步状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：[SyncMarkEvent.Mark
+- `MarkKind` enum class，`core/host/syncmark/SyncMarkModel.kt:9`，文件 92 行 ⚠同名2处 —— 标记类型：书签  高亮  笔记。 *
+- `MarkItem` data class，`core/host/syncmark/SyncMarkModel.kt:26`，文件 92 行 —— 单条标记（不可变）。 @property id 标记标识；与 [bookId] 复合构成条目键，同 id 不同书视为不同条目。 @prope
+- `MarkState` data class，`core/host/syncmark/SyncMarkModel.kt:43`，文件 92 行 ⚠同名2处 —— 同步快照（不可变，外部只读）。 @property items 当前标记列表。 @property pendingPush 待推送条数（本地
+- `SyncMarkEvent` sealed interface，`core/host/syncmark/SyncMarkModel.kt:50`，文件 92 行 —— 事件封闭集合：同步壳层发动作，迁移规则收口在 [SyncMarkHost]。 *
+- `SyncMarkTag` enum class，`core/host/syncmark/SyncMarkModel.kt:71`，文件 92 行 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `SyncMarkStage` enum class，`core/host/syncmark/SyncMarkModel.kt:86`，文件 92 行 —— 宿主显式状态。 - [Ready] 常规； - [Degraded] 合并出现平局取远端； - [Empty] 无标记； - [Failed
+- `SyncMarkStats` data class，`core/host/syncmark/SyncMarkStats.kt:11`，文件 39 行 —— 标记同步统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 清单中不存在的 id； 非法数、钳
+- `TapZoneHost` class，`core/host/tapzone/TapZoneHost.kt:24`，文件 278 行 —— 触控分区状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：配置非法（任一比例 ≤0 或 ≥1、左右和 ≥1、上下
+- `Zone` enum class，`core/host/tapzone/TapZoneModel.kt:7`，文件 121 行 ⚠同名2处 —— 触控分区枚举：左列上  中  下、中栏菜单区、右列上  中  下。 中栏不论纵向落点一律归 [CENTER]，仅作菜单呼出，不参与双击判定。
+- `TapConfig` data class，`core/host/tapzone/TapZoneModel.kt:25`，文件 121 行 —— 分区边界比例（相对控件宽  高，取值区间 (0,1)）。 @property leftRatio 左列宽度占比；右列从 `1 - right
+- `ZoneState` data class，`core/host/tapzone/TapZoneModel.kt:57`，文件 121 行 —— 触控分区快照（不可变，外部只读）。 @property config 当前生效配置；非法入参已回落到 [TapConfig.Default]
+- `TapZoneEvent` sealed interface，`core/host/tapzone/TapZoneModel.kt:64`，文件 121 行 —— 事件封闭集合：视觉侧把手势翻译成事件，迁移规则收口在 [TapZoneHost]。 *
+- `TapMark` enum class，`core/host/tapzone/TapZoneModel.kt:85`，文件 121 行 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `TapStage` enum class，`core/host/tapzone/TapZoneModel.kt:115`，文件 121 行 —— 宿主显式状态： - [Ready] 常规； - [Degraded] 出现过非法配置； - [Empty] 尚未拿到有效尺寸（w  h ≤ 
+- `TapZoneStats` data class，`core/host/tapzone/TapZoneStats.kt:12`，文件 40 行 ⚠同名2处 —— 触控分区统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 无尺寸  无挂起可消费等被拒收次数
+- `TerrainContourHost` class，`core/host/terraincontour/TerrainContourHost.kt:21`，文件 161 行 —— 地形等高线层级迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 层级按 elevation 升序重排；重复海拔只留首个，丢弃条
+- `ContourLevel` data class，`core/host/terraincontour/TerrainContourModel.kt:17`，文件 71 行 —— 等高线层级。 @property elevation 海拔高度；同层按此升序排列，浮点比较带 [EPS] 容差。 @property vis
+- `ContourState` data class，`core/host/terraincontour/TerrainContourModel.kt:29`，文件 71 行 —— 等高线状态快照（不可变）。 @property levels 已排序去重后的层级表。 @property density 线条密度，恒 ∈ 
+- `ContourEvent` sealed interface，`core/host/terraincontour/TerrainContourModel.kt:35`，文件 71 行 —— 事件封闭集合：动作只经此进入 Host。 *
+- `ContourMark` enum class，`core/host/terraincontour/TerrainContourModel.kt:50`，文件 71 行 —— 事件处置标记。 *
+- `ContourStage` enum class，`core/host/terraincontour/TerrainContourModel.kt:65`，文件 71 行 —— 宿主显式状态：Ready  Degraded（发生过钳制或无效匹配） Empty（零层级） Failed（不可解释的坏状态）。 *
+- `TerrainContourStats` data class，`core/host/terraincontour/TerrainContourStats.kt:14`，文件 38 行 —— 等高线统计快照（只读累计，不参与状态判定）。 口径（本包子集）： - eventTotal：Host 收到的每一条事件； - rejecte
+- `TerrainReliefHost` class，`core/host/terrainrelief/TerrainReliefHost.kt:24`，文件 281 行 —— 地形隆起状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① baseDp 钳到 [0, 80]、amplitudeDp
+- `ReliefSpec` data class，`core/host/terrainrelief/TerrainReliefModel.kt:20`，文件 86 行 ⚠同名2处 —— 地形隆起规格（不可变，外部只读）。 @property baseDp 基底起伏高度（dp），合法域 [0, 80]。 @property a
+- `ReliefState` data class，`core/host/terrainrelief/TerrainReliefModel.kt:34`，文件 86 行 ⚠同名2处 —— 地形视图快照（不可变）。 @property spec 生效地形规格。 @property cameraTiltDeg 相机倾角（度），合法
+- `ReliefEvent` sealed interface，`core/host/terrainrelief/TerrainReliefModel.kt:41`，文件 86 行 —— 事件封闭集合：壳层发动作，迁移规则收口在 [TerrainReliefHost]。 *
+- `ReliefMark` enum class，`core/host/terrainrelief/TerrainReliefModel.kt:56`，文件 86 行 —— 本包内收口标记：常规接受  被拒  非法输入  越界钳制  方位角归一  倾角降层  顶点封顶。 *
+- `ReliefStage` enum class，`core/host/terrainrelief/TerrainReliefModel.kt:80`，文件 86 行 —— 宿主四态：Ready  Degraded（有 clamped  autoDown  capped） Empty（未布局） Failed（携带
+- `TerrainReliefStats` data class，`core/host/terrainrelief/TerrainReliefStats.kt:13`，文件 41 行 —— 地形隆起统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒数
+- `TextTransformHost` class，`core/host/texttransform/TextTransformHost.kt:25`，文件 179 行 —— 文本变换面板状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 繁简只查包内 20 条常用字表，未命中汉字原样保留（判据①
+- `TransformKind` enum class，`core/host/texttransform/TextTransformModel.kt:22`，文件 126 行 —— 变换种类。
+- `TransformState` data class，`core/host/texttransform/TextTransformModel.kt:49`，文件 126 行 —— 文本变换快照（不可变，外部只读）。 @property original 载入的原文。 @property current 当前变换结果。 
+- `TextTransformEvent` sealed interface，`core/host/texttransform/TextTransformModel.kt:56`，文件 126 行 —— 文本变换事件封闭集合：迁移规则收口在 [TextTransformHost]。 *
+- `TextTransformMark` enum class，`core/host/texttransform/TextTransformModel.kt:72`，文件 126 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `TextTransformStage` enum class，`core/host/texttransform/TextTransformModel.kt:90`，文件 126 行 —— 宿主显式状态。 [Ready] 常规；[Degraded] 有未命中字符；[Empty] 原文为空；[Failed] 输入非法。
+- `TextTransformStats` data class，`core/host/texttransform/TextTransformStats.kt:13`，文件 33 行 —— 文本变换统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `ThemePresetsHost` class，`core/host/themepresets/ThemePresetsHost.kt:25`，文件 203 行 —— 主题预设面板状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 内置预设不可删除，`DeleteCustom` 命中 bu
+- `PresetItem` data class，`core/host/themepresets/ThemePresetsModel.kt:35`，文件 100 行 —— 一条主题预设。 @property id 预设稳定标识，内置与自定义均须唯一。 @property name 展示名，重名时由 Host 追
+- `PresetsState` data class，`core/host/themepresets/ThemePresetsModel.kt:50`，文件 100 行 —— 预设面板快照（不可变，外部只读）。 @property items 全部预设（内置在前，自定义在后）。 @property appliedI
+- `ThemePresetsEvent` sealed interface，`core/host/themepresets/ThemePresetsModel.kt:57`，文件 100 行 —— 预设面板事件封闭集合：迁移规则收口在 [ThemePresetsHost]。 *
+- `ThemePresetsMark` enum class，`core/host/themepresets/ThemePresetsModel.kt:76`，文件 100 行 —— 最近一次事件的处置标记，供观测打点与单测断言。 *
+- `ThemePresetsStage` enum class，`core/host/themepresets/ThemePresetsModel.kt:94`，文件 100 行 —— 宿主显式状态。 [Ready] 常规；[Degraded] 发生过改名或对比不足；[Empty] 无预设；[Failed] 输入非法。
+- `ThemePresetsStats` data class，`core/host/themepresets/ThemePresetsStats.kt:13`，文件 33 行 —— 主题预设统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： - 事件总数 = Host 收到的每一条事件；
+- `TimelineLegendHost` class，`core/host/timelinelegend/TimelineLegendHost.kt:24`，文件 181 行 —— 时间轴图例状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - ① 绘制序按 [LegendBand.startYear] 
+- `LegendBand` data class，`core/host/timelinelegend/TimelineLegendModel.kt:20`，文件 81 行 —— 一条纪年图例带。 @property id 稳定标识，[LegendEvent.Toggle] 按它定位可见性。 @property lab
+- `LegendState` data class，`core/host/timelinelegend/TimelineLegendModel.kt:35`，文件 81 行 —— 图例当前快照（不可变，外部只读）。 @property bands 已归一的带清单，按绘制序排列：startYear 升序、null 排末；
+- `LegendEvent` sealed interface，`core/host/timelinelegend/TimelineLegendModel.kt:42`，文件 81 行 —— 事件封闭集合：图例侧发动作，迁移规则收口在 [TimelineLegendHost]。 *
+- `LegendMark` enum class，`core/host/timelinelegend/TimelineLegendModel.kt:60`，文件 81 行 —— 本包内收口标记：常规接受  越界钳制  非法输入  去重丢弃。 *
+- `LegendStage` enum class，`core/host/timelinelegend/TimelineLegendModel.kt:75`，文件 81 行 —— 宿主四态：Ready  Degraded（存在缺年份带） Empty（零带未装载） Failed（携带 reason）。 *
+- `TimelineLegendStats` data class，`core/host/timelinelegend/TimelineLegendStats.kt:12`，文件 38 行 —— 时间轴图例统计只读快照（累计计数，不参与状态判定）。 口径（对齐三包统计契约，按本包取子集）： 事件总数 = Host 收到的每一条事件；拒
+- `TitleplateHost` class，`core/host/titleplate/TitleplateHost.kt:22`，文件 197 行 —— 题牌状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，分列与溢出判定 收口在本类，接线侧只能发事件不能就地改状态；适用条件：不
+- `PlateSpec` data class，`core/host/titleplate/TitleplateModel.kt:14`，文件 70 行 ⚠同名3处 —— 题牌规格（不可变，外部只读）。 @property title 题签文字；空白时题牌不可用，计 rejected（判据①）。 @proper
+- `PlateState` data class，`core/host/titleplate/TitleplateModel.kt:26`，文件 70 行 ⚠同名3处 —— 题牌状态快照（不可变，外部只读）。 @property spec 当前题牌规格；无题时 title 为空串。 @property colum
+- `TitleplateEvent` sealed interface，`core/host/titleplate/TitleplateModel.kt:33`，文件 70 行 —— 事件封闭集合：题牌侧发动作，分列  溢出  字距钳制规则收口在 [TitleplateHost]。 *
+- `TitleplateMark` enum class，`core/host/titleplate/TitleplateModel.kt:46`，文件 70 行 —— 本包内收口标记：常规接受  无题拒入  字距钳制  溢出  换题保字距。 *
+- `TitleplateStage` enum class，`core/host/titleplate/TitleplateModel.kt:64`，文件 70 行 —— 宿主四态：Ready  Degraded（有 clamped  overflow） Empty（无题） Failed。 *
+- `TitleplateStats` data class，`core/host/titleplate/TitleplateStats.kt:12`，文件 36 行 —— 题牌统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot]
+- `TocCurrentHost` class，`core/host/toccurrent/TocCurrentHost.kt:21`，文件 188 行 —— 当前章定位状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §3 判据）： - ReadPosition 的 chapterInde
+- `ChapterRef` data class，`core/host/toccurrent/TocCurrentModel.kt:15`，文件 64 行 ⚠同名3处 —— 章节引用。 @property id 章节唯一标识。 @property index 在全量章节列表中的下标（全量下标，与折叠无关）。 @p
+- `CurrentState` data class，`core/host/toccurrent/TocCurrentModel.kt:28`，文件 64 行 —— 当前定位快照（不可变，外部只读）。 @property currentId 当前章节 id；无定位时为 null。 @property sc
+- `CurrentEvent` sealed interface，`core/host/toccurrent/TocCurrentModel.kt:35`，文件 64 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [TocCurrentHost]。 *
+- `CurrentMark` enum class，`core/host/toccurrent/TocCurrentModel.kt:53`，文件 64 行 —— 本包内收口标记。[PLAIN] 常规；[CLAMPED] 下标或比例被钳制；[INVALID] 目标不存在；[DEGRADED] 数据被降级
+- `CurrentStage` enum class，`core/host/toccurrent/TocCurrentModel.kt:58`，文件 64 行 —— 宿主四态：[Ready] 常规；[Degraded] 章节缺失或 id 重复；[Empty] 零章节；[Failed] 数据缺失。
+- `TocCurrentStats` data class，`core/host/toccurrent/TocCurrentStats.kt:11`，文件 35 行 —— 当前章定位统计快照（只读累计，不参与状态判定）。 口径：eventTotal = Host 收到的每一条事件；rejectedCount 本
+- `TocfloatHost` class，`core/host/tocfloat/TocfloatHost.kt:23`，文件 204 行 —— 目录浮层状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，去重  兜底  限额规则收口在本类，接线侧只能发事件不能就地改状态；
+- `FloatEntry` data class，`core/host/tocfloat/TocfloatModel.kt:15`，文件 72 行 —— 单条目录条目（不可变，外部只读）。 @property index 条目序号，排序与去重的依据（判据①）。 @property title 
+- `FloatState` data class，`core/host/tocfloat/TocfloatModel.kt:28`，文件 72 行 —— 目录浮层状态快照（不可变，外部只读）。 @property entries 去重、兜底、排序与限额之后的条目序列。 @property cu
+- `TocfloatEvent` sealed interface，`core/host/tocfloat/TocfloatModel.kt:35`，文件 72 行 —— 事件封闭集合：阅读页侧发动作，去重  兜底  限额规则收口在 [TocfloatHost]。 *
+- `FloatMark` enum class，`core/host/tocfloat/TocfloatModel.kt:48`，文件 72 行 —— 本包内收口标记：常规接受  重复去重  空白兜底  超量裁剪  越界拒入。 *
+- `FloatStage` enum class，`core/host/tocfloat/TocfloatModel.kt:66`，文件 72 行 —— 宿主四态：Ready  Degraded（有 deduped  filled  trimmed） Empty（无条目） Failed。 *
+- `TocfloatStats` data class，`core/host/tocfloat/TocfloatStats.kt:12`，文件 36 行 —— 目录浮层统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapsho
+- `TocFoldHost` class，`core/host/tocfold/TocFoldHost.kt:24`，文件 234 行 —— 目录层级折叠状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §2 判据）： - 深度从 0 起；与父级深度不衔接（含跳级、负深度）
+- `TocNode` data class，`core/host/tocfold/TocFoldModel.kt:20`，文件 74 行 —— 目录节点。 @property id 节点唯一标识。 @property title 展示标题。 @property depth 层级深度，
+- `FoldState` data class，`core/host/tocfold/TocFoldModel.kt:34`，文件 74 行 ⚠同名2处 —— 折叠快照（不可变，外部只读）。 @property nodes 归一化后的全量节点，保持原始输入序。 @property collapsed
+- `FoldEvent` sealed interface，`core/host/tocfold/TocFoldModel.kt:41`，文件 74 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [TocFoldHost]。 *
+- `FoldMark` enum class，`core/host/tocfold/TocFoldModel.kt:62`，文件 74 行 —— 本包内收口标记。[PLAIN] 常规；[INVALID] 目标节点不存在；[DEGRADED] 数据被降级处置。 *
+- `FoldStage` enum class，`core/host/tocfold/TocFoldModel.kt:68`，文件 74 行 —— 宿主四态：[Ready] 常规；[Degraded] 存在非法深度或 parentId 成环；[Empty] 零节点； [Failed] 数
+- `TocFoldStats` data class，`core/host/tocfold/TocFoldStats.kt:11`，文件 35 行 —— 目录折叠统计快照（只读累计，不参与状态判定）。 口径：eventTotal = Host 收到的每一条事件；rejectedCount = 
+- `TocSearchHost` class，`core/host/tocsearch/TocSearchHost.kt:20`，文件 162 行 —— 目录搜索状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §2 判据）： - 关键词 trim 后大小写不敏感包含匹配；空关键词清空
+- `TocRow` data class，`core/host/tocsearch/TocSearchModel.kt:17`，文件 78 行 —— 目录单条条目（不可变）。 @property index 条目在目录中的 0 起始位次，命中列表按它升序。 @property title 
+- `TocSearchState` data class，`core/host/tocsearch/TocSearchModel.kt:30`，文件 78 行 —— 目录搜索快照（不可变，外部只读）。 @property rows 全量目录条目；DataReady 下发。 @property keywor
+- `TocSearchEvent` sealed interface，`core/host/tocsearch/TocSearchModel.kt:38`，文件 78 行 —— 目录搜索链封闭事件集合：视觉侧发动作，收口规则落在 [TocSearchHost]。 *
+- `TocSearchMark` enum class，`core/host/tocsearch/TocSearchModel.kt:65`，文件 78 行 —— 本包内收口标记。 [PLAIN] 常规更新； [WRAPPED] 游标在命中环上回绕； [REJECTED] 无命中时 Next  Prev
+- `TocSearchStage` enum class，`core/host/tocsearch/TocSearchModel.kt:72`，文件 78 行 —— 宿主三态：[Ready] 就绪；[Degraded] 出现过回绕；[Empty] 无目录；[Failed] 预留对称位。 *
+- `TocSearchStats` data class，`core/host/tocsearch/TocSearchStats.kt:10`，文件 32 行 —— 目录搜索统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 无命中时 Next  Prev 被
+- `VoiceReadHost` class，`core/host/voiceread/VoiceReadHost.kt:22`，文件 243 行 —— TTS 朗读状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单判据）： - 判据①：[VoiceEvent.SetProfile] 语
+- `SpeakPhase` enum class，`core/host/voiceread/VoiceReadModel.kt:9`，文件 98 行 —— 朗读五相位：空闲  朗读中  已暂停  缓冲中  失败。 *
+- `VoiceProfile` data class，`core/host/voiceread/VoiceReadModel.kt:24`，文件 98 行 —— 语音配置（不可变）。 @property speechRate 语速，合法区间 [0.5, 2.0]，越界由 Host 钳制。 @prope
+- `VoiceState` data class，`core/host/voiceread/VoiceReadModel.kt:39`，文件 98 行 —— 朗读快照（不可变，外部只读）。 @property profile 当前语音配置。 @property phase 当前朗读相位。 @pro
+- `VoiceEvent` sealed interface，`core/host/voiceread/VoiceReadModel.kt:48`，文件 98 行 —— 事件封闭集合：朗读壳层发动作，迁移规则收口在 [VoiceReadHost]。 *
+- `VoiceMark` enum class，`core/host/voiceread/VoiceReadModel.kt:75`，文件 98 行 —— 本包内收口标记：最近一条事件的处置结果。 *
+- `VoiceStage` enum class，`core/host/voiceread/VoiceReadModel.kt:92`，文件 98 行 —— 宿主显式状态。 - [Ready] 常规； - [Degraded] 有钳制或非法入参； - [Empty] 尚未载入章节； - [Fail
+- `VoiceReadStats` data class，`core/host/voiceread/VoiceReadStats.kt:11`，文件 39 行 —— 朗读状态机统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；拒数 = 暂停相位下被丢弃的句完成上报； 
+- `VolumeTriStateHost` class，`core/host/volumetristate/VolumeTriStateHost.kt:21`，文件 218 行 —— 喇叭三态开关状态机迁移器（纯 JVM，可单测）。 迁移要点（对应派单 §4 判据）： - 默认 [VolumeMode.FULL]；Togg
+- `VolumeMode` enum class，`core/host/volumetristate/VolumeTriStateModel.kt:9`，文件 59 行 —— 三态：FULL 全响  SFX_ONLY 仅音效  MUTED 全静。 *
+- `VolumeState` data class，`core/host/volumetristate/VolumeTriStateModel.kt:19`，文件 59 行 —— 音量状态快照。 @property mode 当前三态。 @property bgmGain 配乐增益，恒 ≤ [sfxGain]。 @pr
+- `VolumeEvent` sealed interface，`core/host/volumetristate/VolumeTriStateModel.kt:27`，文件 59 行 —— 事件封闭集合：视觉侧发动作，迁移规则收口在 [VolumeTriStateHost]。 *
+- `VolumeMark` enum class，`core/host/volumetristate/VolumeTriStateModel.kt:48`，文件 59 行 —— 本包内收口标记。[PLAIN] 常规；[INVALID] 持久化记录非法  缺失已回落； [SUPPRESSED] BGM 被压制；[RES
+- `VolumeStage` enum class，`core/host/volumetristate/VolumeTriStateModel.kt:54`，文件 59 行 —— 宿主三态：Ready  Degraded（持久化记录缺失或非法，已回落） Failed（无法解释的 坏状态）。音量恒有默认值，因此没有 Em
+- `VolumeTriStateStats` data class，`core/host/volumetristate/VolumeTriStateStats.kt:10`，文件 34 行 —— 喇叭三态统计快照（只读累计，不参与状态判定）。 口径：事件总数 = Host 收到的每一条事件；被拒数  隐式关闭数  钳制数本包语义下恒为
+- `WindowLatticeHost` class，`core/host/windowlattice/WindowLatticeHost.kt:24`，文件 241 行 —— 窗棂格状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，收格与校验规则 收口在本类，接线侧只能发事件不能就地改状态；适用条件：
+- `LatticeCell` data class，`core/host/windowlattice/WindowLatticeModel.kt:15`，文件 78 行 —— 窗棂格点（归一化之后不可变，外部只读）。 @property row 行号，落在当前网格行区间内（判据③）。 @property col 列
+- `LatticeState` data class，`core/host/windowlattice/WindowLatticeModel.kt:28`，文件 78 行 —— 窗棂状态快照（不可变，外部只读）。 @property cells 校验去重之后的格点序列。 @property rows 网格行数，钳到 
+- `WindowLatticeEvent` sealed interface，`core/host/windowlattice/WindowLatticeModel.kt:35`，文件 78 行 —— 事件封闭集合：窗棂侧发动作，收格与校验规则收口在 [WindowLatticeHost]。 *
+- `LatticeMark` enum class，`core/host/windowlattice/WindowLatticeModel.kt:51`，文件 78 行 —— 本包内收口标记：常规接受  越界钳制  超额收格  越界丢弃  重复去重  不存在拒入。 *
+- `LatticeStage` enum class，`core/host/windowlattice/WindowLatticeModel.kt:72`，文件 78 行 —— 宿主四态：Ready  Degraded（有 clamped  trimmed  dropped  deduped） Empty（未铺格） 
+- `WindowLatticeStats` data class，`core/host/windowlattice/WindowLatticeStats.kt:12`，文件 38 行 —— 窗棂格统计只读快照（为什么这样做：累计计数与状态判定分离，Host 迁移不读统计； 适用条件：后续壳层接线观测打点只消费 [snapshot
