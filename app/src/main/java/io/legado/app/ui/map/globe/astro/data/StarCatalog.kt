@@ -374,9 +374,10 @@ class StarCatalog private constructor(
 
     /** 解析金字塔瘦表（7 列：id, tychoId, raDeg, decDeg, magVt, colorBv, constellation）。 */
     private fun parsePyramidShard(text: String, level: Int): PyramidParsed {
-        // 星等带：L1 (6.5, 9.0]，L2 (9.0, 11.5]；下界排他、上界包含（方案 §1.3）。
-        val loExclusive = if (level == 1) SkyParams.MAG_BRIGHT_ENTITY else LEVEL1_UPPER_MAG
-        val hiInclusive = if (level == 1) LEVEL1_UPPER_MAG else SkyParams.MAG_DEPTH_LIMIT
+        // 星等带：L1 (6.5, SkyParams.MAG_L9_CEILING]，L2 (SkyParams.MAG_L9_CEILING, 11.5]；
+        // 下界排他、上界包含（方案 §1.3；分界见 SkyParams.MAG_L9_CEILING）。
+        val loExclusive = if (level == 1) SkyParams.MAG_BRIGHT_ENTITY else SkyParams.MAG_L9_CEILING
+        val hiInclusive = if (level == 1) SkyParams.MAG_L9_CEILING else SkyParams.MAG_DEPTH_LIMIT
         val raw = text.lineSequence().filter { it.isNotBlank() }.toList()
         val cap = (raw.size - 1).coerceAtLeast(0)
         val ids = LongArray(cap)
@@ -466,8 +467,7 @@ class StarCatalog private constructor(
 
         private const val ASSET_PATH = "astro/stars.csv"
 
-        /** L1 星等上界 9.0 等（manifest `level1UpperMag`；提为 SkyParams 契约常量属交接项，本单不改契约层）。 */
-        private const val LEVEL1_UPPER_MAG: Float = 9.0f
+        /** L1 星等上界：已单源到 SkyParams.MAG_L9_CEILING（manifest `level1UpperMag`），不写字面量副本。 */
 
         /** 金字塔单行扁平数组估算字节（ra 8 + dec 8 + mag 4 + id 8 + bv 8 + 引用 12），内存评估用。 */
         private const val PYRAMID_ROW_BYTES: Long = 48L

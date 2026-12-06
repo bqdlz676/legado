@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.globe.host
 
 import io.legado.app.ui.map.globe.GlobeController
+import io.legado.app.ui.map.globe.astro.contract.SkyParams
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
 import io.legado.app.ui.map.globe.astro.data.PyramidResult
 import io.legado.app.ui.map.globe.astro.data.RegionHitResolver
@@ -118,14 +119,14 @@ class SkyInputHandler(
 
     /**
      * 按当前帧 `magLimit` 评估金字塔层需求（A 件触发链）：
-     *  - magLimit > 6.5 触发 L1 (6.5, 9.0]；
-     *  - magLimit > 9.0 再触发 L2 (9.0, 11.5]。
+     *  - magLimit > 6.5 触发 L1 (6.5, SkyParams.MAG_L9_CEILING]；
+     *  - magLimit > SkyParams.MAG_L9_CEILING 再触发 L2 (SkyParams.MAG_L9_CEILING, 11.5]。
      * 本方法只读门面当前星等，不主动改相机；宿主帧节拍 / 进入星空后也可调 [refreshPyramidDemand]。
      */
     fun evaluatePyramidDemand() {
         val magLimit = controller.scene.sky?.magLimit ?: return
-        if (magLimit > LEVEL2_TRIGGER_MAG) {
-            // 先浅后深：先 L1（6.5, 9.0] 增量长出，再叠加 L2（9.0, 11.5]；
+        if (magLimit > SkyParams.MAG_L9_CEILING) {
+            // 先浅后深：先 L1（6.5, SkyParams.MAG_L9_CEILING] 增量长出，再叠加 L2（SkyParams.MAG_L9_CEILING, 11.5]；
             // 与查询扫描顺序 L0 → L1 → L2 一致（方案 §4.3 :314），避免深层先合并造成索引抖动。
             triggerPyramid(1)
             triggerPyramid(2)
@@ -330,8 +331,7 @@ class SkyInputHandler(
         const val ERROR_HINT_BAND_PX: Float = 60f
         /** 实体星与金字塔分界 6.5 等，单源引用契约常量，不写字面量副本。 */
         val MAG_BRIGHT_ENTITY: Float = io.legado.app.ui.map.globe.astro.contract.SkyParams.MAG_BRIGHT_ENTITY
-        /** L1/L2 分界 9.0 等（方案 §1.3；提为 SkyParams 契约常量属交接项，本单不改契约层）。 */
-        const val LEVEL2_TRIGGER_MAG: Float = 9.0f
+        /** L1/L2 分界：已单源到 SkyParams.MAG_L9_CEILING，不写字面量副本（方案 §1.3）。 */
         /** 悬停无操作回弹阈值 120ms（§七.2）。 */
         const val HOVER_RESET_MS: Long = 120L
         /** 金字塔单层失败后冷却时长 30s（去重防风暴；理由见 [triggerPyramid] 注释）。 */

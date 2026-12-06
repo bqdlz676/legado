@@ -1,5 +1,7 @@
 package io.legado.app.ui.map.globe.astro.contract
 
+import io.legado.app.core.sky.StarCatalogIndex
+
 /**
  * 星空天象层 · 参数单源（纯 JVM，无 Android / Compose 依赖，普通 JVM 单测可直接断言）。
  *
@@ -51,6 +53,9 @@ object SkyParams {
 
     /** 实体星与密度层分界 6.5 等：肉眼极限 = Tycho 覆盖起点（§十六.6）。 */
     const val MAG_BRIGHT_ENTITY: Float = 6.5f
+
+    /** 金字塔 L1/L2 分界 9.0 等：L1 (6.5, 9.0] 上界、L2 (9.0, 11.5] 下界（§十六.7；与 core StarCatalogIndex.MAG_L9_CEILING 同源）。 */
+    const val MAG_L9_CEILING: Float = StarCatalogIndex.MAG_L9_CEILING.toFloat()
 
     /** 金字塔级数 2：9 等、11.5 等两级，级间 alpha 线性混合实现无档感（§十六.7）。 */
     const val PYRAMID_LEVELS: Int = 2
