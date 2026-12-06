@@ -4,14 +4,15 @@ import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.person.AppearanceRecord
 import io.legado.app.help.person.AppearanceTable
+import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 
 /**
  * 首末次出场 Provider（W06 新增；本单不注册进 [BubbleResolver]，接线留待 W06b 接线单）。
  *
  * 语义：点中人物 X 时，回答「X 第一次 / 最后一次出现在当前作品的位置」。出场记录取自整本
- * 出场表 [PersonProfile.appearancesOf]；当前作品以 [ContextAnchor.bookId] 锁定，锚点书为空
- * 时才允许跨书汇总，并显式标注跨作品口径。
+ * 出场表（按 personId 主键直查 `PersonDirectory.appearancesOf`）；当前作品以
+ * [ContextAnchor.bookId] 锁定，锚点书为空时才允许跨书汇总，并显式标注跨作品口径。
  *
  * 边界全部走 [AppearIndexResult] 显式分支，禁 `null` 兜底、禁空列表冒充「未索引」：
  *  - [AppearIndexResult.Hit]：命中，`first` / `last` 为当前作品范围内首末两条记录；
@@ -52,8 +53,15 @@ object AppearIndexProvider : BubbleProvider {
     /**
      * 密封结果解析入口；测试与后续接线单直接消费此返回值，不依赖 [BubbleContent] 拼串。
      * 返回值永不为 `null`：每一种边界都对应一个显式分支。
+     *
+     * [preferredPersonId]：上游已定档的人物主键（气泡层消歧后透传）；非空且在候选内时直达该档，
+     * 不再按称呼二次消歧，避免同名跨用例共享档案时被先注册、无出场记录的旧档顶掉。
      */
-    fun resolve(token: String, anchor: ContextAnchor): AppearIndexResult {
+    fun resolve(
+        token: String,
+        anchor: ContextAnchor,
+        preferredPersonId: String? = null,
+    ): AppearIndexResult {
         val clean = BubbleSupport.cleanToken(token)
         if (clean.isEmpty()) return AppearIndexResult.UnknownPerson
 
@@ -62,12 +70,12 @@ object AppearIndexProvider : BubbleProvider {
 
         // 跨作品同名：多名同名人且锚点未锁定当前书，无法判断讲的是哪一位，交歧义分支。
         if (all.size > 1 && anchor.bookId.isBlank()) {
-            val books = all.flatMap { appearancesOf(it.name) }.map { it.bookId }.distinct()
+            val books = all.flatMap { appearancesById(it.personId) }.map { it.bookId }.distinct()
             return AppearIndexResult.AmbiguousCrossBook(all, books)
         }
 
-        val selected = selectDefault(all, anchor)
-        val records = appearancesOf(selected.name)
+        val selected = selectDefault(all, anchor, preferredPersonId)
+        val records = appearancesById(selected.personId)
         if (records.isEmpty()) return AppearIndexResult.BookNotIndexed
 
         // 锚点书非空：只取当前作品范围；当前书一条记录也没有 → 作品未索引分支。
@@ -96,18 +104,27 @@ object AppearIndexProvider : BubbleProvider {
 
     // ---------- 内部 ----------
 
-    private fun appearancesOf(name: String): List<AppearanceRecord> =
-        runCatching { PersonProfile.appearancesOf(name) }.getOrNull().orEmpty()
+    /** 按主键直查出档记录；称呼 → 主键的二次消歧不在此重复，避免同名共享档案时错配到空档。 */
+    private fun appearancesById(personId: String): List<AppearanceRecord> =
+        runCatching { PersonDirectory.appearancesOf(personId) }.getOrNull().orEmpty()
 
     /**
-     * 同名分组选默认项：锚点书非空时取在当前书有出场记录者；其余取首位。
-     * 锚点书为空的多名同名已在 [resolve] 前置拦截到歧义分支，不会走到这里的猜测兜底。
+     * 同名分组选默认项：上游透传 [preferredPersonId] 时直达该档；锚点书非空时取在当前书有
+     * 出场记录者（按主键直查，不走称呼归并）；其余取首位。锚点书为空的多名同名已在 [resolve]
+     * 前置拦截到歧义分支，不会走到这里的猜测兜底。
      */
-    private fun selectDefault(candidates: List<PersonProfile>, anchor: ContextAnchor): PersonProfile {
+    private fun selectDefault(
+        candidates: List<PersonProfile>,
+        anchor: ContextAnchor,
+        preferredPersonId: String? = null,
+    ): PersonProfile {
         if (candidates.size == 1) return candidates.first()
+        if (!preferredPersonId.isNullOrBlank()) {
+            candidates.firstOrNull { it.personId == preferredPersonId }?.let { return it }
+        }
         val book = anchor.bookId
         if (book.isNotBlank()) {
-            candidates.firstOrNull { appearancesOf(it.name).any { r -> r.bookId == book } }
+            candidates.firstOrNull { appearancesById(it.personId).any { r -> r.bookId == book } }
                 ?.let { return it }
         }
         return candidates.first()

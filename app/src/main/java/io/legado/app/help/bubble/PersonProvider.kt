@@ -109,7 +109,7 @@ object PersonProvider : BubbleProvider {
 
         // D8 · 首末次出场：复用 W06 密封解析结果；仅 Hit 分支落段，其余边界（未索引 / 位置缺失 /
         // 跨作品歧义 / 查无此人）不往人物档案气泡挂首末行，边界态不伪装成有载。
-        appearIndexLines(canonical.ifBlank { selected.name }, anchor)?.let { lines ->
+        appearIndexLines(canonical.ifBlank { selected.name }, anchor, selected.personId)?.let { lines ->
             detailParts += "【首末出场】"
             detailParts += lines
         }
@@ -270,9 +270,14 @@ object PersonProvider : BubbleProvider {
      * 首末出场行：仅 [AppearIndexResult.Hit] 返回「首次 / 末次」成对行；其余边界返回 null
      * （不出段、不降级既有档案气泡）。解析一路 [runCatching] 兜住，异常不抛进 Resolver。
      */
-    private fun appearIndexLines(name: String, anchor: ContextAnchor): List<String>? {
-        val result = runCatching { AppearIndexProvider.resolve(name, anchor) }.getOrNull()
-            ?: return null
+    private fun appearIndexLines(
+        name: String,
+        anchor: ContextAnchor,
+        personId: String,
+    ): List<String>? {
+        val result = runCatching {
+            AppearIndexProvider.resolve(name, anchor, preferredPersonId = personId)
+        }.getOrNull() ?: return null
         val hit = result as? AppearIndexResult.Hit ?: return null
         return listOf(
             "首次　${appearLabel(hit.first)}",

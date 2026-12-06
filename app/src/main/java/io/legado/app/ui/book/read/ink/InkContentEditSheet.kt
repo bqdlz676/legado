@@ -24,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -110,11 +109,13 @@ fun InkContentEditSheet(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val maxSheetHeight = maxHeight * HalfSheetAnchors.MAX_HEIGHT_FRACTION
 
-            // ── 茶玻遮罩：暗化上限 40%，模糊基准 12dp；点击走墨触手势，不引 ripple ──
+            // ── 茶玻遮罩：暗化上限 40%；点击走墨触手势，不引 ripple ──
+            // 磨砂口径（D12，非背景截取式）：遮罩自身不做背景采样、不挂自图层 RenderEffect 模糊；
+            // 背景毛玻璃由窗口层 blur-behind 统一 mediate。本件为 Compose Dialog（独立窗口引用未公开），
+            // 窗口层缝未能直达 Dialog 窗，未接管路径只保留半透明暗化，不在遮罩层伪造 backdrop 采样。
             Box(
                 Modifier
                     .fillMaxSize()
-                    .blur(HalfSheetAnchors.MASK_BLUR_DP.dp)
                     .background(
                         ComponentTokens.bgOverlay.copy(
                             alpha = HalfSheetParams.DIM_ALPHA * progress.value.coerceIn(0f, 1f),

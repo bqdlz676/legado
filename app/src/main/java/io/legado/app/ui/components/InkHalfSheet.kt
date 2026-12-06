@@ -43,7 +43,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -71,8 +70,9 @@ import kotlinx.coroutines.launch
  * U6 半屏 Sheet（切片-11 逐字落地，统一收口组件）。
  *
  * 视觉契约（§5.1）：
- * - 弹起时阅读页整体下沉 8dp + 暗化 40%（茶色毛玻璃遮罩，色取 [ComponentTokens.bgOverlay]
- *   即 rgba(26,20,16,.45)，模糊基准 12dp，见 [HalfSheetAnchors.MASK_BLUR_DP]）；
+ * - 弹起时阅读页整体下沉 8dp + 暗化 40%（茶色遮罩，色取 [ComponentTokens.bgOverlay]
+ *   即 rgba(26,20,16,.45)；模糊基准 12dp 见 [HalfSheetAnchors.MASK_BLUR_DP]，半径归窗口层
+ *   blur-behind mediate，遮罩层不自截背景）；
  * - Sheet 背景 = 纸白 [HalfSheetParams.sheetBackground] + 金色 1px 边框，顶部圆角；
  * - 顶部 4dp 金色横杠拖拽指示器（**不是圆角条**），两端各一粒金点，Canvas 自绘；
  * - Sheet 最大高度 = 屏幕 × 60%；跟手下拉关闭，Sheet 下降的同时阅读页上升恢复亮度；
@@ -208,10 +208,11 @@ private fun HalfSheetRoot(
         }
 
         // ── 宿主阅读页：随弹起下沉 8dp，上覆茶玻暗化 40%（内嵌模式；独立窗口模式不重排宿主） ──
-        // 背景截获式 backdrop blur 由窗口层 blur-behind 统一 mediate（API 31+）；窗口层未接管时
-        // 才回落到自图层 RenderEffect 兜底。自图层模糊只作用于遮罩自身空色层，不伪造对宿主内容
-        // 的背景采样（边界同 InkFrost）。
-        val blurMediated = rememberWindowBlurBehind(
+        // 磨砂口径（D12，非背景截取式）：遮罩自身不做背景采样、不挂自图层 RenderEffect 模糊；
+        // 背景毛玻璃由窗口层 blur-behind 统一 mediate（API 31+，见 [rememberWindowBlurBehind]）。
+        // 窗口层未接管（低版本 / 窗口不可达）时只保留半透明暗化，不在遮罩层伪造对宿主内容的
+        // backdrop 采样（边界同 InkFrost / InkBottomSheet）。
+        rememberWindowBlurBehind(
             enabled = dialog && maskProgress > 0f,
             radiusDp = HalfSheetAnchors.MASK_BLUR_DP,
         )
@@ -221,14 +222,11 @@ private fun HalfSheetRoot(
                 .offset(y = sinkDp),
         ) {
             host()
-            // 茶色毛玻璃遮罩：bg-overlay rgba(26,20,16,.45)，模糊基准 12dp（§5.1）。
+            // 茶色遮罩：bg-overlay rgba(26,20,16,.45)，暗化上限 40%（§5.1）；模糊半径归窗口层，
+            // 遮罩层只叠半透明色，不自截背景。
             Box(
                 Modifier
                     .fillMaxSize()
-                    .then(
-                        if (blurMediated) Modifier
-                        else Modifier.blur(HalfSheetAnchors.MASK_BLUR_DP.dp),
-                    )
                     .background(
                         ComponentTokens.bgOverlay.copy(
                             // S-11 接线：暗化上限收口 HalfSheetParams.DIM_ALPHA（0.4），随遮罩进度回落
@@ -380,24 +378,25 @@ private fun HalfSheetRoot(
 }
 
 /**
- * 窗口层 blur-behind mediation 缝：API 31+ 且宿主窗口可解析时，把 [radiusDp] 写入窗口的
- * blur-behind 半径；离场复位为 0。返回窗口层是否已接管 backdrop 模糊；未接管时调用方保留
- * 自图层模糊兜底。低版本 / 窗口引用不可达不申请跨窗模糊，也不改写窗口其它属性。
+ * 窗口层 blur-behind mediation 缝（D12）：API 31+ 且宿主窗口可解析时，把 [radiusDp] 写入
+ * 窗口的 blur-behind 半径并挂 `FLAG_BLUR_BEHIND`；离场复位半径 0 并清 flag。低版本 / 窗口
+ * 引用不可达不申请跨窗模糊，也不改写窗口其它属性。
+ *
+ * 口径：本缝只做窗口层 mediate，不在遮罩图层自截背景；未接管路径不回落自图层 RenderEffect
+ * 模糊（遮罩仅半透明暗化）。
  *
  * 边界：Compose `Dialog` 未公开其独立窗口引用，当前沿 ContextWrapper 链解到宿主 Activity
  * 窗口；Dialog 窗自身的 blur-behind 半径待宿主把窗口引用透传入组件后再落（见修复报告未完成项）。
  */
 @Composable
-private fun rememberWindowBlurBehind(enabled: Boolean, radiusDp: Int): Boolean {
+private fun rememberWindowBlurBehind(enabled: Boolean, radiusDp: Int) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    var mediated by remember { mutableStateOf(false) }
 
     DisposableEffect(context, enabled, radiusDp) {
         val window = context.findActivity()?.window
         val applicable = window != null &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && enabled
-        mediated = applicable
         if (applicable && window != null) {
             val radiusPx = with(density) { radiusDp.dp.toPx() }.toInt()
             val attrs = window.attributes
@@ -413,10 +412,8 @@ private fun rememberWindowBlurBehind(enabled: Boolean, radiusDp: Int): Boolean {
                 w.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
                 w.attributes = attrs
             }
-            mediated = false
         }
     }
-    return mediated
 }
 
 /** 沿 [ContextWrapper] 链解到 Activity；非 Activity 上下文（含 Compose Dialog 壳）返回 null。 */
