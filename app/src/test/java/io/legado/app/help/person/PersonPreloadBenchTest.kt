@@ -1,7 +1,9 @@
 package io.legado.app.help.person
 
+import io.legado.app.SlowBenchTest
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import kotlin.math.roundToLong
 import java.io.File
 
@@ -17,6 +19,7 @@ import java.io.File
  * 注：bench 循环内重复 register 会在目录 external 列表累积（生产为单次预载），阈值按后台
  * 预载宽松口径留余量；真机（荣耀 WIN 12GB）表现待云端 CI 与真机复验。
  */
+@Category(SlowBenchTest::class)
 class PersonPreloadBenchTest {
 
     private val warm = 10
