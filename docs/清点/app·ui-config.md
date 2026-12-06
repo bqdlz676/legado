@@ -1,6 +1,6 @@
 # app / ui/config 类清单（机检）
 
-类 37 个，跨文件 22 个，其中简单类名在他处另有同名 1 个。
+类 37 个，跨文件 22 个，其中简单类名在他处另有同名 2 个。
 
 - `BottomBarSkinActivity` class，`ui/config/BottomBarSkinActivity.kt:67`，文件 316 行 —— 底栏图集列表页（新写 Compose 宿主，替代旧 RecyclerView + SkinAdapter + Binding）。 图集数据 
 - `BottomBarSkinAssignActivity` class，`ui/config/BottomBarSkinAssignActivity.kt:61`，文件 281 行 —— 底栏图集分配页（新写 Compose 宿主，替代旧 RecyclerView + RowAdapterPaletteAdapter + Bi
@@ -36,6 +36,6 @@
 - `ValueRow` data class，`ui/config/settings/SettingModels.kt:33`，文件 70 行 —— 取值行：右侧显示 [summary] 或当前值，点击触发 [onClick]（弹数字盘  文本框  选择器  跳转）。 *
 - `ListRow` data class，`ui/config/settings/SettingModels.kt:45`，文件 70 行 —— 列表选择行：[entries] 展示文案，[values] 落盘值；[def] 缺省值。 *
 - `ColorSwatchRow` data class，`ui/config/settings/SettingModels.kt:58`，文件 70 行 —— 颜色行：右侧渲染 [color] 色块；点击触发 [onOpen]（打开颜色选择弹层，回传标题）。 *
-- `SettingGroup` data class，`ui/config/settings/SettingModels.kt:69`，文件 70 行 —— 分组：[title] 为空时不渲染分组标题。 *
+- `SettingGroup` data class，`ui/config/settings/SettingModels.kt:69`，文件 70 行 ⚠同名2处 —— 分组：[title] 为空时不渲染分组标题。 *
 - `SheetExitController` class，`ui/config/settings/SheetExitController.kt:33`，文件 122 行 —— B29 设置域弹层两段式离场控制器（Compose 层接线；阶段机复用 B26 [NoteDialogExitGate]）。 〔复用口径〕 
 - `NumberTarget` internal data class，`ui/config/settings/SheetTargets.kt:12`，文件 24 行 —— 分区弹层「待打开目标」的共享状态包装。 背景：多个分区（主题  备份  其它）在点击取值行后，需要把「弹哪种盘、当前值、确认回调」 暂存成 
