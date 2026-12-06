@@ -1,0 +1,74 @@
+# core / core/chronicle 类清单（机检）
+
+类 70 个，跨文件 37 个，其中简单类名在他处另有同名 3 个。
+
+- `ChronicleEntry` class，`core/chronicle/ChronicleEntry.kt:14`，文件 29 行 —— 编年域对外入口：把历法五表查询收口到一个门面，供时间轴  观测台  实验台同一日期 取同一套干支、节气、月相与术数结论。 本件只做装配转发，
+- `ChronicleTableContract` interface，`core/chronicle/ChronicleTable.kt:26`，文件 435 行 —— 史实年表编制与纪年换算内核（纯 JVM，功能侧冻结项；不联网、不读外部年表文件）。 ## 职责边界（与既有内核的分工） - 对 W60 回放
+- `ChronicleTableAdvisor` object，`core/chronicle/ChronicleTable.kt:413`，文件 435 行 —— 年表纯函数门面（归功能侧）：规则收口在 [ChronicleTableContract.Contract]， 本对象只做门面转发。写法口径同
+- `CooccurPair` data class，`core/chronicle/Cooccurrence.kt:27`，文件 118 行 ⚠同名2处 —— 一条共现对（不可变纯数据）。 @param a 字典序较小的实体写法。 @param b 字典序较大的实体写法。 @param count 
+- `Cooccurrence2` object，`core/chronicle/Cooccurrence2.kt:21`，文件 127 行 —— FU-124 古籍共现抽取纯 JVM 内核（对照组 2 号件）：输入若干篇古籍段落文本与实体表， 输出共现对（a, b, count, fi
+- `CooccurPair2` data class，`core/chronicle/Cooccurrence2.kt:120`，文件 127 行 —— 一条共现对（不可变纯数据，2 号对照形）。 @param a 字典序较小的实体写法。 @param b 字典序较大的实体写法。 @param
+- `DeitySeedContract` interface，`core/chronicle/DeitySeedIndex.kt:26`，文件 412 行 —— 国学层「神仙体系」46 条种子索引与消歧裁决内核（纯 JVM 纯数据 + 纯函数查询）。 数据唯一映射源：`docs落文-规格切片切片-27
+- `DeitySeedIndex` object，`core/chronicle/DeitySeedIndex.kt:391`，文件 412 行 —— 神仙种子索引门面（归功能侧）：规则收口在 [DeitySeedContract.Contract]， 本对象只做门面转发，全限定嵌套类型不绕
+- `DynasticVitalityContract` interface，`core/chronicle/DynasticVitality.kt:15`，文件 485 行 —— 王朝盛衰强度曲线推演内核（纯 JVM；不联网、不读外部年表文件、不引插值库）。 分工：对 W75 年表（[ChronicleTableCon
+- `DynasticVitalityAdvisor` object，`core/chronicle/DynasticVitality.kt:460`，文件 485 行 —— 盛衰曲线纯函数门面（归功能侧）：规则收口在 [DynasticVitalityContract.Contract]， 本对象只做门面转发。写
+- `GanzhiCosmoContract` interface，`core/chronicle/GanzhiCosmo.kt:21`，文件 440 行 —— 国学层干支  五行  卦气判定内核（纯 JVM 纯函数；不联网、不读时钟、不读历书、 不引日期库、不引平台包）。 补四组纯判定：月建地支、五
+- `GanzhiCosmoAdvisor` object，`core/chronicle/GanzhiCosmo.kt:410`，文件 440 行 —— 国学干支  五行  卦气纯函数门面（归功能侧）：规则收口在 [GanzhiCosmoContract.Contract]，本对象只做门面转发
+- `GuaStripPlannerContract` interface，`core/chronicle/GuaStripPlanner.kt:35`，文件 358 行 —— 国学层「十二消息卦条连续推进与高亮过渡」刻度内核（纯 JVM 纯函数；不联网、不读时钟、 不读文件、不引平台包、不渲染）。 ## 职责（切片
+- `GuaStripPlanner` object，`core/chronicle/GuaStripPlanner.kt:338`，文件 358 行 —— 十二消息卦条规划纯函数门面（归功能侧）：规则收口在 [GuaStripPlannerContract.Contract]，本对象只做门面转发
+- `JieqiSolverContract` interface，`core/chronicle/JieqiSolver.kt:32`，文件 416 行 —— 二十四节气定气求解内核（纯 JVM，只引 kotlin.math；不联网、不读外部历书、不读系统时钟）。 ## 职责边界（与既有内核的分工）
+- `JieqiSolver` object，`core/chronicle/JieqiSolver.kt:405`，文件 416 行 —— 节气定气求解纯函数门面（归功能侧）：规则收口在 [JieqiSolverContract.Contract]， 本对象只做门面转发，供壳层按
+- `LuliTemperamentContract` interface，`core/chronicle/LuliTemperament.kt:32`，文件 407 行 —— 国学层十二律吕 · 三分损益生律与五音对应内核（纯 JVM 纯函数；不联网、不读时钟、 不读文件、不引平台包、不生成音频、不写波形文件、不碰
+- `LunarMonthCalendarContract` interface，`core/chronicle/LunarMonthCalendar.kt:37`，文件 374 行 —— 农历月表与闰月（朔望大小月）推演内核（纯 JVM，自实现归并判定；不联网、不读外部历书、 不读系统时钟、不引任何第三方历法库）。 ## 要解
+- `LunarMonthCalendarAdvisor` object，`core/chronicle/LunarMonthCalendar.kt:365`，文件 374 行 —— 农历月表纯函数门面（归功能侧）：规则收口在 [LunarMonthCalendarContract.Contract]， 本对象只做门面转发
+- `RegimeCalendarContract` interface，`core/chronicle/RegimeCalendar.kt:33`，文件 362 行 —— 政权并行纪年对照内核（纯 JVM，功能侧冻结项；不联网、不读外部年表文件）。 ## 要解决的问题 同一公元年在多个并立政权下各有年号与年次：
+- `RegimeCalendarAdvisor` object，`core/chronicle/RegimeCalendar.kt:345`，文件 362 行 —— 政权并行纪年对照纯函数门面（归功能侧）：规则收口在 [RegimeCalendarContract.Contract]，本对象只做门面转发。
+- `SexagenaryCycleContract` interface，`core/chronicle/SexagenaryCycle.kt:31`，文件 395 行 —— 干支纪年与生肖换算内核（纯 JVM，自实现算术；不联网、不读外部年表文件、不引日期库）。 ## 要解决的问题 给定公元自然年，正推该年的干支
+- `SexagenaryCycleAdvisor` object，`core/chronicle/SexagenaryCycle.kt:365`，文件 395 行 —— 干支生肖换算纯函数门面（归功能侧）：规则收口在 [SexagenaryCycleContract.Contract]， 本对象只做门面转发。
+- `SolarTermPhenologyContract` interface，`core/chronicle/SolarTermPhenology.kt:26`，文件 390 行 —— 二十四节气七十二候物候与农事对应内核（纯 JVM，功能侧冻结项；不联网、不读外部历书、不读系统时钟）。 ## 职责边界（与既有内核的分工） 
+- `SolarTermPhenologyAdvisor` object，`core/chronicle/SolarTermPhenology.kt:376`，文件 390 行 —— 物候农事纯函数门面（归功能侧）：规则收口在 [SolarTermPhenologyContract.Contract]， 本对象只做门面转发
+- `SolarTermWeatherContract` interface，`core/chronicle/SolarTermWeather.kt:26`，文件 591 行 —— 二十四节气与书中气象联动契约（功能侧冻结项，纯 JVM，不联网、不读真实天气、不读系统时钟）。 ## 职责边界（与既有内核的分工） - 对 
+- `SolarTermWeatherAdvisor` object，`core/chronicle/SolarTermWeather.kt:573`，文件 591 行 —— 节气气象纯函数门面（归功能侧）：规则收口在 [SolarTermWeatherContract.Contract]， 本对象只做门面转发，供
+- `YuelingCardPlannerContract` interface，`core/chronicle/YuelingCardPlanner.kt:24`，文件 444 行 —— 月令卡「头部 + 正文行 + 出处行」三区内容裁决契约（纯 JVM 内核；不联网、不读文件、不读系统时钟、不渲染）。 ## 职责边界（与既有
+- `YuelingCardPlanner` object，`core/chronicle/YuelingCardPlanner.kt:438`，文件 444 行 —— 月令卡三区裁决纯函数门面（归功能侧）：规则收口在 [YuelingCardPlannerContract.Contract]， 本对象只做门
+- `AnnoStats` data class，`core/chronicle/anno2/AnnoStats.kt:11`，文件 58 行 —— 纪年批次只读统计快照。 @param spanCount 有效区间数（invalid 不计入） @param swappedCount 起止
+- `AnnoStatsRecorder` class，`core/chronicle/anno2/AnnoStats.kt:29`，文件 58 行 —— 纪年区间统计累加器：规整区间就地上报，[snapshot] 冻结一帧只读快照。 为什么均值只按有效区间摊：invalid 区间长度记 0，若
+- `YearGanzhi` class，`core/chronicle/anno2/Ganzhi.kt:13`，文件 45 行 —— 年干支（六十甲子）换算，纯算术：不读时钟、不联网、不引日期库、不读外部年表。 口径：锚点公元 4 年 = 甲子（序位 0）；序位 = euc
+- `AnnoSpan` data class，`core/chronicle/anno2/Span.kt:16`，文件 38 行 —— 纪年区间（天文纪年口径）。 口径： - 公元前记负整数，按天文纪年：公元 1 年前一年记为 0，再前一年记 -1，不另设「公元前 0 年」。
+- `DayProfile` data class，`core/chronicle/calendar/CalendarFacade.kt:12`，文件 135 行 —— 一日编年画像：干支日  年柱  节气  月相  纳音  旬空  建除  五行一次取完。 口径：任一缺失字段为 null，并在 [reason
+- `CalendarFacade` class，`core/chronicle/calendar/CalendarFacade.kt:41`，文件 135 行 —— 历法门面：把日干支  年柱  节气  月相  术数五个查询器合成一个 [describe] 入口。 边界：本件只装配转发，查询口径全归各子查
+- `GanzhiDay` data class，`core/chronicle/calendar/GanzhiDay.kt:13`，文件 88 行 ⚠同名2处 —— 日干支解得条目：天干 + 地支 + 六十甲子序位（1–60）。 口径回源：`calendarganzhi_days.tsv`（date  g
+- `GanzhiDayResult` sealed interface，`core/chronicle/calendar/GanzhiDay.kt:30`，文件 88 行 —— 日干支查询结论封闭集：命中  缺表覆盖，互斥，禁 null 兜底。 [Missing] 带回中文原因，不就近猜测、不按周期外推。
+- `GanzhiDayQuery` class，`core/chronicle/calendar/GanzhiDay.kt:45`，文件 88 行 —— 日干支查询器：绑定一份 [CalendarTables]，纯查表无推算。 边界：日表实测覆盖 1900-01-01 … 2100-12-31
+- `GanzhiYear` data class，`core/chronicle/calendar/GanzhiYear.kt:11`，文件 99 行 ⚠同名2处 —— 年柱解得条目：年份 → 年干支  生肖；era_ref 为出处附记，可空。 口径回源：`calendarganzhi_years.tsv`（
+- `GanzhiYearResult` sealed interface，`core/chronicle/calendar/GanzhiYear.kt:26`，文件 99 行 —— 年柱查询结论封闭集：命中  缺表覆盖。 [Missing] 带回中文原因；公元前折算、2100 后外推均不在本层。
+- `GanzhiYearQuery` class，`core/chronicle/calendar/GanzhiYear.kt:41`，文件 99 行 —— 年柱查询器：绑定一份 [CalendarTables]，纯查表无推算。 边界：年表实测覆盖 -841 … 2100；区间外年份落 [Ganz
+- `LunarPhase` data class，`core/chronicle/calendar/LunarPhase.kt:17`，文件 104 行 —— 月相结论：最近朔望时刻 + 月龄 + 月相名 + 亮度近似。 口径回源：`calendarnew_moons.tsv`（datetime_l
+- `LunarPhaseCalendar` class，`core/chronicle/calendar/LunarPhase.kt:36`，文件 104 行 —— 月相查询器：绑定一份 [CalendarTables]，朔望时刻全部回源同一张表，不二次推算。 边界：朔望表实测覆盖 1900 … 2100
+- `ShushuTable` class，`core/chronicle/calendar/ShushuTable.kt:16`，文件 80 行 —— 术数查表器：纳音  旬空  建除  五行四类，全部回源 `shushu_tables.tsv`。 口径回源： - `nayin`：键为双甲子
+- `SolarTermRef` data class，`core/chronicle/calendar/SolarTermCalendar.kt:14`，文件 76 行 —— 节气条目回传：公历年 + 节气名 + 交节时刻 + 太阳黄经附记。 口径回源：`calendarsolar_terms.tsv`（year 
+- `TermAt` data class，`core/chronicle/calendar/SolarTermCalendar.kt:31`，文件 76 行 —— 最近节气结论：节气条目 + 距给定日期的日数差。 [daysDiff] 口径：`给定日期 − 节气日`；正值表示节气已过、负值表示节气尚未来
+- `SolarTermCalendar` class，`core/chronicle/calendar/SolarTermCalendar.kt:44`，文件 76 行 —— 节气日历查询器：绑定一份 [CalendarTables]，跨年份查表。 边界：节气表实测覆盖 1900 … 2100；跨年边界（12 月下
+- `EraAnchor` class，`core/chronicle/ganzhi/EraAnchor.kt:11`，文件 37 行 —— 年号  纪年名 → 公元年锚点表。 史料只记「甲子年」时，公历落点要靠确定的年号锚年推（如「开元元年 → 713」）；锚点表由上层 注入，本
+- `Stem` enum class，`core/chronicle/ganzhi/Ganzhi.kt:6`，文件 94 行 —— 十天干：序位 0..9 固定；[label] 为天干字，序位是配甲子与年差取模的唯一来源，禁另立副本。
+- `Branch` enum class，`core/chronicle/ganzhi/Ganzhi.kt:22`，文件 94 行 —— 十二地支：序位 0..11 固定；[label] 为地支字，序位与天干同位循环配成六十甲子。
+- `Ganzhi` class，`core/chronicle/ganzhi/Ganzhi.kt:41`，文件 94 行 —— 一个合法干支（六十甲子之一）。 非法配法（奇偶不配，如「甲丑」）在六十甲子中不存在，不能构造：只能经 [Companion.of]  [Co
+- `GanzhiConverter` class，`core/chronicle/ganzhi/GanzhiConverter.kt:14`，文件 61 行 —— 干支 ↔ 公历年换算内核。纯 JVM 算术：不读时钟、不联网、不引日期库、不读外部年表文件。 ## 口径 - 锚点：公元 4 年为甲子年（与
+- `GanzhiParse` object，`core/chronicle/ganzhi/GanzhiParse.kt:10`，文件 32 行 —— 史书干支串解析：在任意包裹语汇中定位相邻的「天干字 + 地支字」，且须配成六十甲子之一。 受理形态（示例，非白名单穷举）：「甲子年」「甲子」
+- `YearEntry` data class，`core/chronicle/ganzhi/GanzhiRange.kt:6`，文件 31 行 —— 年表列举条目：一个公历年与其年干支；[year] 为整数（公元前为负），[ganzhi] 由换算内核正推。
+- `GanzhiRange` class，`core/chronicle/ganzhi/GanzhiRange.kt:14`，文件 31 行 —— 区间干支列举：闭区间 [lower, upper] 逐年列干支，供年表  时间轴渲染。 有界输出：区间倒置、跨度超 [MAX_SPAN] 一
+- `Jianzheng` enum class，`core/chronicle/ganzhi/Jianzheng.kt:9`，文件 70 行 —— 建正口径：三代  先秦历法所建正月不同，同一月份在不同书里可能分属相邻两个干支年。 - [JIAN_YIN] 建寅（夏历，通行）：正月为寅月
+- `JianzhengShift` data class，`core/chronicle/ganzhi/Jianzheng.kt:21`，文件 70 行 —— 跨年修正结论。 [yearDelta]：换算到通行建寅口径时年干支的进退年数（-1 退一年  0 同年；反向换算取相反数， 修正幅度恒为 1
+- `JianzhengConverter` object，`core/chronicle/ganzhi/Jianzheng.kt:27`，文件 70 行 —— 建正跨年修正器：把「某建正历法所记年月」对齐到通行建寅的年干支归属。纯算术，不排政权、 不查年号在位区间。
+- `GeneProfile` data class，`core/chronicle/gene2/Disambig.kt:12`，文件 88 行 —— 同名人物候选档案：四维皆可空，空维不参与打分。 @param id 候选唯一标识 @param birthYear 生年；未知为 null 
+- `DisambigResult` data class，`core/chronicle/gene2/Disambig.kt:27`，文件 88 行 —— 消歧结果：入选者 + 可解释分项分。 @param chosen 入选候选 id @param scores 各候选总分（四维命中权重之和）
+- `Disambig` object，`core/chronicle/gene2/Disambig.kt:40`，文件 88 行 —— 同名消歧：按生年  籍贯  官职  著作四维加权打分。 权重：生年 40、籍贯 25、官职 20、著作 15（生年排他性最强故权重最高）。 
+- `GeneStats` data class，`core/chronicle/gene2/GeneStats.kt:11`，文件 58 行 —— 谱系批次只读统计快照。 @param traceCount 回溯次数（每次 [Lineage.trace] 记一次） @param cycl
+- `GeneStatsRecorder` class，`core/chronicle/gene2/GeneStats.kt:28`，文件 58 行 —— 谱系统计累加器：回溯结果与消歧结论就地上报，[snapshot] 冻结一帧只读快照。 链长均值按回溯次数摊：链长反映「一次回溯摸出几代」，按
+- `LineageResult` data class，`core/chronicle/gene2/Lineage.kt:9`，文件 41 行 —— 父系链回溯结果。 @param chain 自下而上祖先序列（含起点本人）；成环时截断到首次重复节点之前 @param cycle 回溯中回
+- `Lineage` object，`core/chronicle/gene2/Lineage.kt:17`，文件 41 行 —— 父系谱回溯：给定 子→父 映射，从 [child] 向上列出祖先序列。 边界口径：映射缺父即止；遇环标 [LineageResult.cyc
+- `KeySpec` data class，`core/chronicle/table2/Order.kt:9`，文件 44 行 —— 排序键：字段名与升降序；空值恒排末位，不受方向影响。 @param field 行表中的字段名 @param descending true
+- `RowOrder` object，`core/chronicle/table2/Order.kt:17`，文件 44 行 —— 多键排序：主键先比，同键回落次一键；空值（null  空白串）一律排末位。 行表为 字段 → 可空字符串 的映射；[sort] 返回新列表，
+- `Row` data class，`core/chronicle/table2/Row.kt:9`，文件 27 行 —— 对齐后的一行。 @param cells 补齐后的各列文本；超宽单元格保留全文，不截断 @param overflow 任一列单元格原始长度
+- `TableRowStats` data class，`core/chronicle/table2/TableStats.kt:11`，文件 56 行 —— 表格批次只读统计快照。 @param rowCount 行数 @param overflowCount 含超宽单元格的行数 @param n
+- `TableRowStatsRecorder` class，`core/chronicle/table2/TableStats.kt:28`，文件 56 行 —— 表格统计累加器：对齐行就地上报，[snapshot] 冻结一帧只读快照。 行长均值按行摊：行长反映「一行占多少版面」，按单元格摊会被列数多的
