@@ -99,7 +99,7 @@ private fun DrawScope.drawArrow(arrow: BattleArrow, proj: ReplayProjection, nowM
             drawPath(
                 pathThrough(pts),
                 color.copy(alpha = 0.8f),
-                style = baseStroke.copy(pathEffect = dash),
+                style = Stroke(width = 2.5f, join = StrokeJoin.Round, pathEffect = dash),
             )
             arrowHead(pts.first(), pts.last(), color)
         }
@@ -125,7 +125,7 @@ private fun DrawScope.drawArrow(arrow: BattleArrow, proj: ReplayProjection, nowM
             drawPath(
                 pathThrough(pts),
                 color.copy(alpha = 0.7f),
-                style = baseStroke.copy(width = 2f, pathEffect = dash),
+                style = Stroke(width = 2f, join = StrokeJoin.Round, pathEffect = dash),
             )
         }
         ArrowStyle.AMBUSH_DOT -> Unit
