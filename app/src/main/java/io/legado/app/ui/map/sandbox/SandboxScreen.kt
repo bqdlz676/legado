@@ -75,6 +75,8 @@ fun SandboxScreenHost(
         Canvas(modifier = Modifier.fillMaxSize()) {
             val shimmer = 0.98f + 0.02f * ((tick and 1).toFloat())
             drawRect(Color(SandboxTokens.textPrimary).copy(alpha = shimmer))
+            // 河流贴地 pass：样条逐点取 DEM 高度，流向箭头沿河道落地表（JVM 软渲染自绘）。
+            drawSandboxRivers(scene, rig.focus)
         }
 
         // 顶栏：无背景，字浮画面上方（切片-07 同款顶栏口径，沙盘沿用）。

@@ -85,6 +85,9 @@ object SandboxConfig {
     /** 河道 Catmull-Rom 样条每段采样点数（渲染管带用，纯几何可测）。 */
     const val RIVER_SAMPLES_PER_SEGMENT: Int = 12
 
+    /** 贴地高度 → 屏幕垂直抬升换算（像素 / 世界单位）；与回放域贴地抬升同一口径。 */
+    const val GROUND_LIFT_PX_PER_UNIT: Float = 0.5f
+
     // ─────────────────────────── 叠加效果（切片-06 §四 叠加效果）───────────────────────────
 
     /** 行军尾迹粒子数：8-12 粒渐隐。 */
