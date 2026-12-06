@@ -109,7 +109,10 @@ class PackSchedulerTest {
         val archives = linkedMapOf<String, ByteArray>()
         val specs = listOf("a", "b").map { id ->
             val member = "dict/$id.bin"
-            val body = "正文-$id-内容".toByteArray(Charsets.UTF_8)
+            // 正文超过单块（8KiB）：取消探针在下一块边界停流，part 断点才会落在部分字节上。
+            // 高熵随机字节保证 deflate 后压缩包仍大于单块，重复正文会被压到单块内导致断点落满片。
+            val rnd = java.util.Random(42L)
+            val body = ByteArray(12_000).also { rnd.nextBytes(it) }
             val archive = buildZip(member, body)
             archives["url/$id"] = archive
             PackSpec(id, PackTier.P1, archive.size.toLong(), shaOf(archive),
@@ -142,7 +145,7 @@ class PackSchedulerTest {
         )
         val scheduler = schedulerRef!!
 
-        val first = scheduler.runBatch(NetworkState(true, true), PowerState(true, 100))
+        val first = scheduler!!.runBatch(NetworkState(true, true), PowerState(true, 100))
         assertEquals(listOf("a"), first.completed)
         assertEquals(listOf("b"), first.cancelled)
         assertTrue("取消后 part 断点保留", disk.exists("pack/b.part"))
@@ -151,8 +154,8 @@ class PackSchedulerTest {
         assertFalse(store.isInstalled("b"))
 
         // 重新选中 b：从断点续传，不重下已落字节。
-        scheduler.updateSelection(PackSelection(chosen = setOf("a", "b")))
-        val second = scheduler.runBatch(NetworkState(true, true), PowerState(true, 100))
+        scheduler!!.updateSelection(PackSelection(chosen = setOf("a", "b")))
+        val second = scheduler!!.runBatch(NetworkState(true, true), PowerState(true, 100))
         assertEquals(listOf("b"), second.completed)
         assertTrue(store.isInstalled("b"))
         assertFalse(disk.exists("pack/b.part"))

@@ -111,10 +111,11 @@ object TsvTableParser {
 
             if (!headerSeen) {
                 // 首非空行即表头：带 `#` 前缀的剥掉前缀再拆；表头之后 `#` 才是注释。
+                // 按原始行拆字段（只剥行首注释前缀），保留尾部空单元格；字段级去空白归 splitFields。
                 val headerLine = if (trimmed.startsWith(COMMENT_PREFIX)) {
-                    trimmed.removePrefix(COMMENT_PREFIX).trimStart()
+                    raw.trimStart().removePrefix(COMMENT_PREFIX).trimStart()
                 } else {
-                    trimmed
+                    raw
                 }
                 header = splitFields(headerLine).filterNotNull()
                 headerSeen = true
@@ -124,7 +125,8 @@ object TsvTableParser {
 
             if (trimmed.startsWith(COMMENT_PREFIX)) return@forEachIndexed
 
-            val fields = splitFields(trimmed)
+            // 按原始行拆分：整行 trim 会抹掉尾部制表符，使末列空单元格塌成缺列；空单元格保留为 null。
+            val fields = splitFields(raw)
             if (fields.size != header.size) {
                 onMalformed(
                     TsvMalformed(

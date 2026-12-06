@@ -114,6 +114,15 @@ object CoverPlaceholderPlanner {
         '：', ':', "——".first(), '—', '·', '・', '｜', '|',
     )
 
+    /** Unicode 标点一般类别（[Character.getType] 返回的类别号）；五类标点统一按可忽略处理。 */
+    private val PUNCTUATION_TYPES: Set<Int> = setOf(
+        Character.DASH_PUNCTUATION.toInt(),
+        Character.START_PUNCTUATION.toInt(),
+        Character.END_PUNCTUATION.toInt(),
+        Character.CONNECTOR_PUNCTUATION.toInt(),
+        Character.OTHER_PUNCTUATION.toInt(),
+    )
+
     /** 丛书 / 总集类前缀词：含这些词的段视为丛书名，让位给后续主标题段。 */
     private val SERIES_WORDS: List<String> = listOf("丛书", "文集", "全集", "选集", "丛刊", "集成")
 

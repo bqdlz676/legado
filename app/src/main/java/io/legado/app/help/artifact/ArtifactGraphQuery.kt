@@ -59,6 +59,7 @@ object ArtifactGraphQuery {
         }
 
         val adjacency = buildAdjacency(edges)
+        val incident = incidentNodes(edges)
 
         // ③ 孤立节点单列：端点在全部边（含仅入边）中都不出现才度为 0，不进 BFS，区别于「有边但走不通」。
         val connectedNodes = edges.flatMap { listOf(it.from.trim(), it.to.trim()) }.toSet()
@@ -214,6 +215,16 @@ object ArtifactGraphQuery {
         val cycleDetected: Boolean,
         val depthExceeded: Boolean,
     )
+
+    /** 关联节点集合：入边 / 出边任一端在册即非孤立；孤立判定按度（双向），不看出度。 */
+    private fun incidentNodes(edges: List<ArtifactGraphEdge>): Set<String> {
+        val set = LinkedHashSet<String>()
+        for (edge in edges) {
+            set += edge.from.trim()
+            set += edge.to.trim()
+        }
+        return set
+    }
 
     /** 按方向展开邻接表：A_TO_B 顺向；B_TO_A 顺声明反向；MUTUAL 双向（逆向取 reverse 句式）。 */
     private fun buildAdjacency(edges: List<ArtifactGraphEdge>): Map<String, List<AdjLink>> {

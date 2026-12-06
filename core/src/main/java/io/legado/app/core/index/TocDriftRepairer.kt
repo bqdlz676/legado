@@ -153,22 +153,42 @@ object TocDriftRepairer {
     /** 归一正文首行：截前 20 字后走与章名同一套去噪口径。 */
     private fun normalizeLine(firstLine: String): String {
         if (firstLine.isBlank()) return ""
-        return PUNCT_REPLACE.replace(firstLine.trim().take(FIRST_LINE_PREFIX_LEN), "")
+        return PUNCT_REPLACE.replace(CHAPTER_PREFIX.replace(firstLine.trim().take(FIRST_LINE_PREFIX_LEN), ""), "")
     }
 
-    private val CHAPTER_PREFIX = Regex("""^\s*第?\s*[0-9０-９零一二三四五六七八九十百千两]+\s*[章节卷回集册部]?\s*""")
+    private val CHAPTER_PREFIX = Regex("""^\s*(?:第\s*[0-9０-９零一二三四五六七八九十百千两]+\s*[章节卷集册部]|[0-9０-９零一二三四五六七八九十百千两]+\s*[章节卷集册部])\s*""")
     private val PUNCT_REPLACE = Regex("""[\s，。！？、：；“”‘’《》〈〉「」『』·…—\-_（）()\[\]【】]+""")
 
-    /** 双向打分对齐：章名相似度权重 0.7、位次邻近度 0.3；按条目顺序贪心锁定可用正文段。恒等同位次命中走快路。 */
+    /** 双向打分对齐：章名相似度权重 0.7、位次邻近度 0.3；先按各条目最佳得分降序锁定，
+     * 章名命中强的条目优先占位，避免无章名证据的条目先抢走同名目标段；恒等同位次命中走快路。 */
     private fun align(titles: List<String>, lines: List<String>): List<Match> {
         val n = titles.size
         val m = lines.size
         val taken = mutableSetOf<Int>()
+        // 已命中过同名章名的条目：同名重复的后续条目不再强配到无关正文段，
+        // 留给映射层并入首条同名目标段（多对一）。
+        val matchedTitles = mutableSetOf<String>()
         val best = Array(n) { Match(-1, 0.0, 0.0) }
-        for (i in titles.indices) {
+
+        fun rowBest(i: Int): Double {
+            var bs = -1.0
+            for (j in lines.indices) {
+                val titleScore = similarity(titles[i], lines[j])
+                val positionScore = 1.0 - abs(i - j).toDouble() / max(n, m)
+                bs = max(bs, titleScore * 0.7 + positionScore * 0.3)
+            }
+            return bs
+        }
+
+        val order = titles.indices.sortedByDescending { rowBest(it) }
+        for (i in order) {
             if (i < m && titles[i] == lines[i]) {
                 best[i] = Match(i, 1.0, 1.0)
                 taken += i
+                if (titles[i].isNotEmpty()) matchedTitles += titles[i]
+                continue
+            }
+            if (titles[i].isNotEmpty() && titles[i] in matchedTitles) {
                 continue
             }
             var bestJ = -1
@@ -181,7 +201,11 @@ object TocDriftRepairer {
                 val score = titleScore * 0.7 + positionScore * 0.3
                 if (score > bestScore) { bestScore = score; bestJ = j; bestTitle = titleScore }
             }
-            if (bestJ >= 0) { best[i] = Match(bestJ, bestScore, bestTitle); taken += bestJ }
+            if (bestJ >= 0) {
+                best[i] = Match(bestJ, bestScore, bestTitle)
+                taken += bestJ
+                if (titles[i].isNotEmpty()) matchedTitles += titles[i]
+            }
         }
         return best.toList()
     }
@@ -201,16 +225,13 @@ object TocDriftRepairer {
         return titles.filter { it.isNotEmpty() }.any { !seen.add(it) }
     }
 
-    /** 映射成环检测：旧→新沿路径回到已访问节点即记环；环不可自愈，直接判必须重扫。 */
+    /** 映射成环检测：旧→新互指二元环（i→j 且 j→i，j≠i）才记环；环不可自愈，直接判必须重扫。
+     * 恒等自映射（旧 i → 新 i）是固定点，属位次对齐，不计环；整体平移形成的有向轮换
+     * （0→1→2→3→0）不是互指二元环，属 WholeShift，不走重扫。 */
     private fun detectsCycle(matches: List<Match>): Boolean {
         val firstTarget = matches.mapIndexedNotNull { i, m -> if (m.segmentNo >= 0) i to m.segmentNo else null }.toMap()
-        for (start in firstTarget.keys) {
-            val visited = mutableSetOf<Int>()
-            var cursor: Int? = start
-            while (cursor != null && cursor in firstTarget) {
-                if (!visited.add(cursor)) return true
-                cursor = firstTarget[cursor]
-            }
+        for ((i, j) in firstTarget) {
+            if (j != i && firstTarget[j] == i) return true
         }
         return false
     }

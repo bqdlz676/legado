@@ -27,7 +27,9 @@ data class BlendStats(
         /** 由一次 [Stack.Result] 回算只读统计；空链亮度为 null、极值取 0。 */
         fun summarize(result: Stack.Result): BlendStats {
             val rgb = result.rgb
-            val mean = if (rgb.isEmpty()) null else rgb.average() / 255.0
+            // 空链：无图层参与合成，亮度返 null，通道极值记 0，不拿底层色充当合成极值。
+            val empty = result.inputCount == 0
+            val mean = if (empty || rgb.isEmpty()) null else rgb.average() / 255.0
             return BlendStats(
                 layerCount = result.inputCount,
                 appliedCount = result.appliedCount,
@@ -39,8 +41,8 @@ data class BlendStats(
                 opaque = result.opaque,
                 overCap = if (result.overCap) 1 else 0,
                 averageLuminance = mean?.coerceIn(0.0, 1.0),
-                darkestChannel = rgb.minOrNull() ?: 0,
-                brightestChannel = rgb.maxOrNull() ?: 0,
+                darkestChannel = if (empty) 0 else rgb.minOrNull() ?: 0,
+                brightestChannel = if (empty) 0 else rgb.maxOrNull() ?: 0,
             )
         }
     }

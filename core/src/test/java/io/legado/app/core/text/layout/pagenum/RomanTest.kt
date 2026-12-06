@@ -23,7 +23,7 @@ class RomanTest {
     @Test
     fun `小写形与上限值`() {
         assertEquals("iv", Roman.roman(4, upper = false).text)
-        assertEquals("cmxcix", Roman.roman(3999, upper = false).text)
+        assertEquals("mmmcmxcix", Roman.roman(3999, upper = false).text)
         assertEquals("MMMCMXCIX", Roman.roman(3999).text)
     }
 

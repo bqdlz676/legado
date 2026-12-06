@@ -100,6 +100,7 @@ object TopicJson {
                 val key = readString()
                 skipNoise()
                 expect(':')
+                skipNoise()
                 out[key] = readValue()
                 skipNoise()
                 when {

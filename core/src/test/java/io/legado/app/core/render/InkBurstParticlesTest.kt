@@ -76,9 +76,12 @@ class InkBurstParticlesTest {
 
     @Test
     fun `gravity pulls the burst downward on average`() {
-        val config = InkBurstParticlesConfig(gravityY = 30.0)
-        val meanVy = burstParticles(burst(count = 24, config = config)).map { it.vy }.average()
-        // 初始 vy 关于 0 对称，重力逐帧叠向下分量；平均 vy 须为正（y 向下）。
+        // 落地阈值置 0：观察期内不转静止渍点，避免渍点速度锁零把重力累积分量抵消。
+        val config = InkBurstParticlesConfig(gravityY = 30.0, settleSpeedThreshold = 0.0)
+        // 初始 vy 关于 0 对称，重力逐帧叠加向下分量；推进若干帧后平均 vy 须为正（y 向下）。
+        val first = burstParticles(burst(count = 24, config = config))
+        val later = advanceFrames(BurstFrameSnapshot(1, first), config, 20)
+        val meanVy = later.particles.map { it.vy }.average()
         assertTrue("重力下坠后平均纵向速度须向下", meanVy > 0.0)
     }
 

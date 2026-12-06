@@ -313,7 +313,11 @@ object TileLodContract {
             val inVisible = visibleRange.contains(coord.x, coord.y)
             val served = serve(coord, table, transition, prefetch = !inVisible)
             when {
-                served != null && inVisible -> visibleEntries += served
+                served != null && inVisible -> {
+                    visibleEntries += served
+                    // 由父级顶替的可见子格同样记为目标层级缺口，进入降级缺失清单。
+                    if (served.degraded) missing += coord
+                }
                 served != null -> prefetchEntries += served
                 inVisible -> missing += coord
             }
@@ -336,7 +340,9 @@ object TileLodContract {
         val distinctPrefetch = dedup.values.filter { it.prefetch }
         val orderedVisible = rank(distinctVisible, center)
         val orderedPrefetch = rank(distinctPrefetch, center)
-        val allTiles = orderedVisible + orderedPrefetch
+        // 可见集在前、预取环在后；优先级序号在整份清单内连续编号（0 为视口中心）。
+        val allTiles = (orderedVisible + orderedPrefetch)
+            .mapIndexed { index, entry -> entry.copy(priority = index) }
 
         return if (missing.isEmpty()) {
             TileLodResult.Tiled(tiles = allTiles, effectiveZoom = viewport.zoom)

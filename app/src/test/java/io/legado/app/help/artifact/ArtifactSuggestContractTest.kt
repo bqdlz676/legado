@@ -226,7 +226,7 @@ class ArtifactSuggestContractTest {
     fun `Suggested附带最优纠错候选且直连项排在建议清单`() {
         val entries = listOf(
             entry("e1", "海棠花", taxonomy = ArtifactTaxonomy.PLANT, popularity = 10),
-            entry("e2", "海堂花", taxonomy = ArtifactTaxonomy.PLANT, popularity = 10),
+            entry("e2", "海堂", taxonomy = ArtifactTaxonomy.PLANT, popularity = 10),
         )
 
         // 等长三字名：「棠 → 堂」单字替换编辑距离 1（阈值内）；短查询「海棠」与三字名长度差 1，距离 2 不入纠错。

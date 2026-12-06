@@ -327,6 +327,14 @@ interface LockTimeoutArbiterContract {
         ): ArbiterResult {
             val reading = input.importantForegroundTask
 
+            // 重置档优先于宽限放行：已达须重置验证档时，即使停留仍在宽限内也强制重锁。
+            if (tier == FailureTier.RESET_REQUIRED) {
+                return forcedRelock(
+                    input, tier, ForceTrigger.FAIL_RESET,
+                    reason = "连续失败 ${input.failureCount} 次达重置档，须重置验证流程，强制重锁",
+                )
+            }
+
             if (elapsed <= graceMillis) {
                 return ArbiterResult(
                     verdict = LockVerdict.Allow(
@@ -360,13 +368,6 @@ interface LockTimeoutArbiterContract {
                     heavyLoadsToStop = emptySet(),
                     failureTier = tier,
                     promptNeeded = tier != FailureTier.NORMAL,
-                )
-            }
-
-            if (tier == FailureTier.RESET_REQUIRED) {
-                return forcedRelock(
-                    input, tier, ForceTrigger.FAIL_RESET,
-                    reason = "连续失败 ${input.failureCount} 次达重置档，须重置验证流程，强制重锁",
                 )
             }
 

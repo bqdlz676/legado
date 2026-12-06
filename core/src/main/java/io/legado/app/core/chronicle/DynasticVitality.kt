@@ -320,6 +320,8 @@ interface DynasticVitalityContract {
                 return lerp(DEFAULT_RISE_START, first.strength, smoothstep(t.coerceIn(0.0, 1.0)))
             }
             if (year >= last.year) {
+                // 锚点已覆盖亡国端点：端点本身直接回锚点强度，不走默认弧线补接。
+                if (last.year == profile.lastYear && year == last.year) return last.strength
                 val t = if (last.year == profile.lastYear) 1.0 else
                     (year - last.year).toDouble() / (profile.lastYear - last.year)
                 return lerp(last.strength, DEFAULT_FALL_END, smoothstep(t.coerceIn(0.0, 1.0)))
@@ -342,12 +344,14 @@ interface DynasticVitalityContract {
             }
             val slopes = DoubleArray(n)
             slopes[0] = secants[0]
-            slopes[n - 1] = secants[n - 1]
+            slopes[n - 1] = secants[n - 2]
             for (i in 1 until n - 1) {
                 val left = secants[i - 1]
                 val right = secants[i]
                 // 调和平均：非均匀年份间距下比算术平均更贴近两侧割线方向。
-                slopes[i] = if (left == 0.0 || right == 0.0) 0.0 else
+                // 两侧割线异号（峰 / 谷）时分母趋近 0，按 Fritsch–Carlson 峰谷处理置切线 0，
+                // 避免调和平均除出 NaN / 过冲越过锚点包络。
+                slopes[i] = if (left == 0.0 || right == 0.0 || left * right < 0.0) 0.0 else
                     2.0 / (1.0 / left + 1.0 / right)
             }
             for (i in 0 until n - 1) {

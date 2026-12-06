@@ -25,7 +25,7 @@ class ProviderRegistry {
 
     /** 一条已登记记录：实现本体 + 声明依赖 + 登记序号（序号仅用于排障可读，不参与判定）。 */
     private data class Entry(
-        val impl: Any,
+        val impl: Any?,
         val dependsOn: List<KClass<*>>,
         val order: Int,
     )
@@ -51,7 +51,7 @@ class ProviderRegistry {
         object Ok : RegistryResult
 
         /** 同一类型已有实现且未允许覆盖；[existing] 是在旧实现本体（供排障对照）。 */
-        data class Conflict(val typeName: String, val existing: Any) : RegistryResult
+        data class Conflict(val typeName: String, val existing: Any?) : RegistryResult
 
         /** 登记内容非法（空实现等）；[reason] 给明确错误文本。 */
         data class Invalid(val reason: String) : RegistryResult
@@ -71,7 +71,7 @@ class ProviderRegistry {
     @Synchronized
     fun <T : Any> register(
         type: Class<T>,
-        impl: T,
+        impl: T?,
         dependsOn: List<KClass<*>> = emptyList(),
         overwrite: Boolean = false,
     ): RegistryResult {
@@ -103,7 +103,7 @@ class ProviderRegistry {
      * 显式登记上。缺省实现为空同样返回 [RegistryResult.Invalid]，不静默放行。
      */
     @Synchronized
-    fun <T : Any> registerDefault(type: Class<T>, impl: T): RegistryResult {
+    fun <T : Any> registerDefault(type: Class<T>, impl: T?): RegistryResult {
         if (impl == null) {
             return RegistryResult.Invalid("缺省实现为空：${type.name}")
         }

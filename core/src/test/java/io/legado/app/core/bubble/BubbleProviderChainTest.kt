@@ -182,7 +182,8 @@ class BubbleProviderChainTest {
         )
         val out = resolved(BubbleProviderChain.resolve("左传春秋", 0, anchor, hits, visited = false))
         assertEquals("左传", out.selected.token)
-        assertEquals(RejectReason.LOWER_CONFIDENCE_SIBLING, reasonOf(out.rejected, Slot.WORD))
+        // 落选候选自身置信档 LOW，先在准入闸被拦（闸序：置信档先于同桶归因），记 LOW_CONFIDENCE。
+        assertEquals(RejectReason.LOW_CONFIDENCE, reasonOf(out.rejected, Slot.WORD))
     }
 
     @Test

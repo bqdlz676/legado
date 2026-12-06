@@ -31,6 +31,7 @@ class PlaceGeoTimeDictTest {
     @Before
     fun setUp() {
         ChronoPlaces.resetForTest()
+        ContextAnchor.reset()
         ContextAnchor.personProvider = null
         ContextAnchor.allusionProvider = null
     }

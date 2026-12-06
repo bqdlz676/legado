@@ -102,14 +102,14 @@ class PassPredictor(
         if (endUtcMillis <= startUtcMillis) return emptyList()
         val stepMillis = if (stepSec > 0L) stepSec * 1000L else DEFAULT_STEP_SEC * 1000L
 
-        // 逐时刻投影，缓存每颗星的仰角 / 方位 / 斜距序列。
+        // 逐时刻投影，缓存每颗星的仰角 / 方位 / 斜距 / 可见结论序列。
         val series = LinkedHashMap<String, MutableList<Sample>>()
         var t = startUtcMillis
         while (t <= endUtcMillis) {
             val snapshot = skyView.project(observer, t)
             for (sat in snapshot.satellites) {
                 val list = series.getOrPut(sat.id) { mutableListOf() }
-                list.add(Sample(t, sat.elevationDeg, sat.azimuthDeg, sat.rangeKm))
+                list.add(Sample(t, sat.elevationDeg, sat.azimuthDeg, sat.rangeKm, sat.visible))
             }
             t += stepMillis
         }
@@ -129,12 +129,12 @@ class PassPredictor(
         val events = mutableListOf<PassEvent>()
         var i = 0
         while (i < samples.size) {
-            if (samples[i].elDeg < minElevationDeg) {
+            if (!samples[i].visible) {
                 i += 1
                 continue
             }
             var j = i
-            while (j < samples.size && samples[j].elDeg >= minElevationDeg) j += 1
+            while (j < samples.size && samples[j].visible) j += 1
             val segment = samples.subList(i, j)
             val peak = segment.maxByOrNull { it.elDeg } ?: segment.first()
             val rise = segment.first()
@@ -166,5 +166,6 @@ class PassPredictor(
         val elDeg: Double,
         val azDeg: Double,
         val rangeKm: Double,
+        val visible: Boolean,
     )
 }

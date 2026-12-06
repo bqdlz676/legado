@@ -113,18 +113,22 @@ object BookPlateLayout {
             )
         }
 
+        val authorPresent = input.author.trim().isNotEmpty()
+        val volumePresent = input.volume.trim().isNotEmpty()
+        val metaBand = metaBandHeight(authorPresent, volumePresent)
+
         // ④ 先按单行 / 单列试排；容不下再试两行 / 两列；仍越字号下限走 Clamped。
-        val single = fitTitle(title, input.style, innerW, innerH, singleLine = true)
+        val single = fitTitle(title, input.style, innerW, innerH, singleLine = true, metaBand)
         when (single) {
             is Fit.Fitted -> {
-                val plate = buildPlate(input, innerW, innerH, single, null, spine)
+                val plate = buildPlate(input, innerW, innerH, single, null, spine, metaBand)
                 return BookPlateLayoutResult.Laid(plate, single.ratio)
             }
             is Fit.BelowFloor -> {
-                val wrapped = fitTitle(title, input.style, innerW, innerH, singleLine = false)
+                val wrapped = fitTitle(title, input.style, innerW, innerH, singleLine = false, metaBand)
                 if (wrapped is Fit.Fitted) {
                     val lines = splitTitle(title, wrapped.charsPerLine)
-                    val plate = buildPlate(input, innerW, innerH, wrapped, lines, spine)
+                    val plate = buildPlate(input, innerW, innerH, wrapped, lines, spine, metaBand)
                     return BookPlateLayoutResult.Wrapped(plate, plate.titleLines, WrapReason.forStyle(input.style))
                 }
                 return BookPlateLayoutResult.Clamped(
@@ -153,9 +157,13 @@ object BookPlateLayout {
         data class BelowFloor(val ratio: Float) : Fit()
     }
 
-    /** 元信息带高：作者行 + 卷次行；缺省层不占预算。 */
-    private fun metaBandHeight(): Float =
-        AUTHOR_LINE_HEIGHT_CELLS + META_GAP_CELLS + VOLUME_LINE_HEIGHT_CELLS + META_GAP_CELLS
+    /** 元信息带高：作者行 + 卷次行；缺省层不占预算，按实际存在的小字层累加。 */
+    private fun metaBandHeight(author: Boolean, volume: Boolean): Float {
+        var h = 0f
+        if (author) h += AUTHOR_LINE_HEIGHT_CELLS + META_GAP_CELLS
+        if (volume) h += VOLUME_LINE_HEIGHT_CELLS + META_GAP_CELLS
+        return h
+    }
 
     /** 按两式试算书名块常规尺寸与微缩档位。 */
     private fun fitTitle(
@@ -164,9 +172,9 @@ object BookPlateLayout {
         innerW: Float,
         innerH: Float,
         singleLine: Boolean,
+        metaBand: Float,
     ): Fit {
         val n = title.length
-        val metaBand = metaBandHeight()
         val vertical = style == PlateStyle.VERTICAL
         // 竖签容量按高折行高算列、横签容量按宽折字身算行；单行 / 单列整名压一行。
         val capacity = maxOf(
@@ -209,6 +217,7 @@ object BookPlateLayout {
         fit: Fit.Fitted,
         wrappedLines: List<String>?,
         spine: SpineLayout?,
+        metaBand: Float,
     ): PlateLayout {
         val style = input.style
         val ratio = fit.ratio
@@ -221,7 +230,7 @@ object BookPlateLayout {
         } else {
             fit.titleWidth
         } + 2f * SIGN_PADDING_CELLS
-        val frameH = fit.titleHeight + metaBandHeight() + 2f * SIGN_PADDING_CELLS
+        val frameH = fit.titleHeight + metaBand + 2f * SIGN_PADDING_CELLS
 
         // 落位：竖签传统靠右居中，横签水平居中；框内余白留给缩放后的文字。
         val signX = if (vertical) innerW - frameW else (innerW - frameW) / 2f
@@ -313,17 +322,27 @@ object BookPlateLayout {
         return sealRect(seal.anchor, sealW, sealH, signFrame)
     }
 
-    /** 按锚点算印章矩形：贴签框对应边角，留内边距。 */
+    /** 按锚点算印章矩形：贴签框对应边角，留内边距；印章超框宽高时贴边收口，不越签框。 */
     private fun sealRect(anchor: SealAnchor, sealW: Float, sealH: Float, frame: RectCells): RectCells {
-        val x = when (anchor) {
+        val rawX = when (anchor) {
             SealAnchor.TOP_RIGHT, SealAnchor.BOTTOM_RIGHT ->
                 frame.xCells + frame.widthCells - SIGN_PADDING_CELLS - sealW
             SealAnchor.BOTTOM_LEFT -> frame.xCells + SIGN_PADDING_CELLS
         }
-        val y = when (anchor) {
+        val rawY = when (anchor) {
             SealAnchor.TOP_RIGHT -> frame.yCells + SIGN_PADDING_CELLS
             SealAnchor.BOTTOM_RIGHT, SealAnchor.BOTTOM_LEFT ->
                 frame.yCells + frame.heightCells - SIGN_PADDING_CELLS - sealH
+        }
+        val x = if (sealW >= frame.widthCells) {
+            frame.xCells
+        } else {
+            rawX.coerceIn(frame.xCells, frame.xCells + frame.widthCells - sealW)
+        }
+        val y = if (sealH >= frame.heightCells) {
+            frame.yCells
+        } else {
+            rawY.coerceIn(frame.yCells, frame.yCells + frame.heightCells - sealH)
         }
         return RectCells(x, y, sealW, sealH)
     }

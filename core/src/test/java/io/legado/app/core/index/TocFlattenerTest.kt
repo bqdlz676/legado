@@ -165,7 +165,7 @@ class TocFlattenerTest {
 
         assertTrue(result is LevelGap)
         assertEquals(2, (result as LevelGap).level)
-        assertEquals(0, result.parentLevel)
+        assertEquals(0, (result as LevelGap).parentLevel)
     }
 
     @Test

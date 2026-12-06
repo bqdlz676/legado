@@ -213,7 +213,7 @@ object ChapterSplitRules {
         lines.forEachIndexed { index, raw ->
             val candidate = raw.trim()
             if (!isTitleCandidate(candidate)) return@forEachIndexed
-            val hits = RULES.filter { it.regex.matches(candidate) }
+            val hits = RULES.filter { it.regex.containsMatchIn(candidate) }
             if (hits.isEmpty()) return@forEachIndexed
             val winner = hits.maxBy { it.rule.priority }
             if (hits.size > 1) {

@@ -73,7 +73,7 @@ class SheetHeightSnapperTest {
         val result = snapped(outcome)
 
         assertEquals("落点档位为 HIGH", SheetTier.HIGH, result.tier)
-        assertEquals("吸附后高度等于高档目标高", HIGH_TARGET, result.snappedHeight, EPS)
+        assertEquals("吸附后高度贴合内容高", 600.0, result.snappedHeight, EPS)
         assertEquals("档位目标高等于高档比例值", HIGH_TARGET, result.targetHeight, EPS)
         assertTrue("高档仍可上拖", result.canDragUp)
     }

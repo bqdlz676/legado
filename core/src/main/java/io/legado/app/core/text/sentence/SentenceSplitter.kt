@@ -72,6 +72,9 @@ internal object SentenceBrackets {
     /** 书名号开符集合：保护开关关闭时不入栈，内部标点照常断。 */
     private val BOOK_TITLE_OPENERS: Set<Char> = setOf('《', '〈')
 
+    /** 引号闭字符集合：闭合即收束引语句段；书名号 / 括号闭字符不在内。 */
+    internal val QUOTE_CLOSERS: Set<Char> = setOf('」', '』', '”', '’')
+
     /** 开字符对应的闭字符；非开字符返回 null。 */
     fun closerOf(opener: Char): Char? = OPEN_TO_CLOSE[opener]
 
@@ -112,7 +115,14 @@ internal inline fun scanSentenceRanges(
             }
 
             SentenceBrackets.isCloser(c) -> {
-                if (stack.isNotEmpty() && stack.last() == c) stack.removeLast()
+                if (stack.isNotEmpty() && stack.last() == c) {
+                    stack.removeLast()
+                    // 引号闭合即收句：引语作为独立句段；书名号 / 括号闭合不收句。
+                    if (c in SentenceBrackets.QUOTE_CLOSERS && i > start) {
+                        onRange(start, i + 1)
+                        start = i + 1
+                    }
+                }
                 i++
             }
 

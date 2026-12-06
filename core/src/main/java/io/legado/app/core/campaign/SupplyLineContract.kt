@@ -237,19 +237,7 @@ interface SupplyLineContract {
                 )
             }
 
-            // 日运力覆盖日消耗：存量自给有余，不存在耗尽日。
-            if (deficitPerDay <= 0.0) {
-                return SupplyOutcome.Sufficient(
-                    armyId = snapshot.armyId,
-                    remainingDays = null,
-                    dailySurplus = -deficitPerDay,
-                    reason = "日运力覆盖日消耗，存量自给有余",
-                )
-            }
-
-            val remainingDays = currentStock / deficitPerDay
-
-            // 优先级②：存量触底，落断粮；后果字段按推演常量逐项给出，不留布尔空壳。
+            // 存量触底：无论当日运力是否覆盖消耗，已断粮（空仓不被临时补给掩盖）。
             if (currentStock <= MIN_SURVIVABLE_STOCK) {
                 val tendency = SURRENDER_TENDENCY_BASE.coerceIn(TENDENCY_MIN, TENDENCY_MAX)
                 return SupplyOutcome.Starving(
@@ -262,6 +250,18 @@ interface SupplyLineContract {
                         "兵力折损 $STRENGTH_LOSS_RATIO_PER_DAY、投降倾向 $tendency",
                 )
             }
+
+            // 日运力覆盖日消耗：存量自给有余，不存在耗尽日。
+            if (deficitPerDay <= 0.0) {
+                return SupplyOutcome.Sufficient(
+                    armyId = snapshot.armyId,
+                    remainingDays = null,
+                    dailySurplus = -deficitPerDay,
+                    reason = "日运力覆盖日消耗，存量自给有余",
+                )
+            }
+
+            val remainingDays = currentStock / deficitPerDay
 
             // 优先级③：可支撑天数落在临界窗口内。
             if (remainingDays <= TIGHT_DAYS_THRESHOLD) {

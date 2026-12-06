@@ -16,10 +16,10 @@ class StarCatalogTest {
     /** 合规星表夹具：4 颗有效星，坐标覆盖赤道 / 南北高纬 / 赤经跨零点附近。 */
     private val starsCsv = """
         id,tychoId,raDeg,decDeg,magVt,bayer,flamsteed,hip,hd,colorBv,spectralType,distanceLy,constellation
-        1001,,10.0,20.0,2.00,,,1001,,,,,,Ori
-        1002,,100.0,-30.0,3.00,,,1002,,,,,,Cru
-        1003,,270.0,80.0,1.50,,,1003,,,,,,Umi
-        1004,,359.0,0.0,4.00,,,1004,,,,,,,
+        1001,,10.0,20.0,2.00,,,1001,,,,,Ori
+        1002,,100.0,-30.0,3.00,,,1002,,,,,Cru
+        1003,,270.0,80.0,1.50,,,1003,,,,,Umi
+        1004,,359.0,0.0,4.00,,,1004,,,,,
     """.trimIndent()
 
     /** 专名夹具：两颗挂得上，一颗挂不上星表。 */
@@ -96,12 +96,12 @@ class StarCatalogTest {
     fun `bad rows and duplicate ids are counted and skipped`() {
         val dirtyStars = """
             id,tychoId,raDeg,decDeg,magVt,bayer,flamsteed,hip,hd,colorBv,spectralType,distanceLy,constellation
-            2001,,bad-ra,10.0,2.00,,,2001,,,,,,,
-            2002,,20.0,200.0,2.00,,,2002,,,,,,,
-            2003,,30.0,10.0,NaN,,,2003,,,,,,,
-            ,,40.0,10.0,2.00,,,,,,,,,,
-            2004,,50.0,10.0,2.00,,,2004,,,,,,,
-            2004,,60.0,10.0,2.00,,,2004,,,,,,,
+            2001,,bad-ra,10.0,2.00,,,2001,,,,,
+            2002,,20.0,200.0,2.00,,,2002,,,,,
+            2003,,30.0,10.0,NaN,,,2003,,,,,
+            ,,40.0,10.0,2.00,,,,,,,,
+            2004,,50.0,10.0,2.00,,,2004,,,,,
+            2004,,60.0,10.0,2.00,,,2004,,,,,
         """.trimIndent()
         val cat = StarCatalog.fromText(dirtyStars, null)
         // 有效行仅 2004 一颗（重复 id 保留首条）。
@@ -155,7 +155,7 @@ class StarCatalogTest {
     fun `star without hip is excluded from hip index`() {
         val noHip = """
             id,tychoId,raDeg,decDeg,magVt,bayer,flamsteed,hip,hd,colorBv,spectralType,distanceLy,constellation
-            4001,,20.0,10.0,3.00,,,,,,,,,,
+            4001,,20.0,10.0,3.00,,,,,,,,
         """.trimIndent()
         val cat = StarCatalog.fromText(noHip, null)
         assertEquals(1, cat.size)
@@ -167,9 +167,9 @@ class StarCatalogTest {
     fun `negative ra is wrapped and out of range dec is skipped`() {
         val rows = """
             id,tychoId,raDeg,decDeg,magVt,bayer,flamsteed,hip,hd,colorBv,spectralType,distanceLy,constellation
-            5001,,-10.0,10.0,2.00,,,5001,,,,,,,
-            5002,,20.0,95.0,2.00,,,5002,,,,,,,
-            5003,,20.0,-95.0,2.00,,,5003,,,,,,,
+            5001,,-10.0,10.0,2.00,,,5001,,,,,
+            5002,,20.0,95.0,2.00,,,5002,,,,,
+            5003,,20.0,-95.0,2.00,,,5003,,,,,
         """.trimIndent()
         val cat = StarCatalog.fromText(rows, null)
         assertEquals(1, cat.size)
@@ -182,8 +182,8 @@ class StarCatalogTest {
     fun `same name across multiple stars returns a list`() {
         val rows = """
             id,tychoId,raDeg,decDeg,magVt,bayer,flamsteed,hip,hd,colorBv,spectralType,distanceLy,constellation
-            6001,,10.0,10.0,2.00,,,6001,,,,,,,
-            6002,,20.0,-10.0,3.00,,,6002,,,,,,,
+            6001,,10.0,10.0,2.00,,,6001,,,,,
+            6002,,20.0,-10.0,3.00,,,6002,,,,,
         """.trimIndent()
         val names = """
             starId,name,lang,source,isPrimary

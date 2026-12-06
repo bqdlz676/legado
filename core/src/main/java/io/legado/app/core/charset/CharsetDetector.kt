@@ -101,8 +101,11 @@ object CharsetDetector {
         if (fffdRatio >= HIGH_FFFD_RATIO) signals += EvidenceCode.HIGH_FFFD_RATIO
         if (1f - asciiRatio >= LOW_ASCII_RATIO) signals += EvidenceCode.LOW_ASCII
 
-        // 二进制：控制字符占比压倒一切区间命中，直接拒收；仍留一条带依据的候选供回源核对。
-        if (controlRatio >= HIGH_CONTROL_RATIO && gbkPairs == 0 && gb18030Four == 0) {
+        // 二进制：控制字符占比压倒一切区间命中，直接拒收；零字节模式命中时不被二进制度压制
+        // （UTF-16 LE/BE 的 ASCII 流夹 0x00，属合法编码候选而非二进制占优）。
+        if (controlRatio >= HIGH_CONTROL_RATIO && gbkPairs == 0 && gb18030Four == 0 &&
+            zeroPattern == null
+        ) {
             return CharsetVerdict.BinaryContent(
                 VerdictFields(
                     candidates = listOf(

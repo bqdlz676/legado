@@ -260,7 +260,7 @@ object TextNormalizer {
     private fun halfWidthChar(ch: Char): Char? {
         val code = ch.toInt()
         val target = when (code) {
-            in 0xFF10..0xFF19, in 0xFF21..0xFF3A, in 0xFF41..0xFF5A -> code - 0xF10
+            in 0xFF10..0xFF19, in 0xFF21..0xFF3A, in 0xFF41..0xFF5A -> code - 0xFEE0
             else -> return null
         }
         return Char(target)
@@ -338,9 +338,11 @@ object TextNormalizer {
             val ch = line[index]
             val previous = out.lastOrNull()
             if (ch in COLLAPSIBLE_PUNCTUATION && previous == ch) {
+                // 整段叠字从首个同标点起算：前一个已入出串，runStart 回退一格取全段原文。
+                val runStart = index - 1
                 var end = index
                 while (end < line.length && line[end] == ch) end++
-                changed.add(CharTrace(NormalizeRule.PUNCTUATION_COLLAPSE.name, index, line.substring(index, end), ch.toString()))
+                changed.add(CharTrace(NormalizeRule.PUNCTUATION_COLLAPSE.name, runStart, line.substring(runStart, end), ch.toString()))
                 index = end
             } else {
                 out.append(ch)

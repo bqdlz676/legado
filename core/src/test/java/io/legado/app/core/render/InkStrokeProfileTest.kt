@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -181,10 +182,14 @@ class InkStrokeProfileTest {
         assertEquals(40, smoothed.originalCount)
         assertEquals(16, smoothed.keptCount)
         assertEquals(16, smoothed.profile.points.size)
-        // 首尾端点必须保留：抽稀不得把起收笔剖面端点抽掉。
+        // 首尾端点必须保留：抽稀不得把起收笔剖面端点抽掉；端点仍叠种子抖动，
+        // 坐标落在抖动包络（切线 + 法向两份微扰）以内即视为端点在位。
         val input = line(count = 40)
-        assertEquals(input.first().x, smoothed.profile.points.first().x, WIDTH_TOLERANCE)
-        assertEquals(input.last().x, smoothed.profile.points.last().x, WIDTH_TOLERANCE)
+        val jitterBound = config.jitterAmplitudeRatio * config.baseWidth
+        assertTrue("首端点在抖动包络内：${smoothed.profile.points.first().x}",
+            abs(smoothed.profile.points.first().x - input.first().x) <= 2.0 * jitterBound + WIDTH_TOLERANCE)
+        assertTrue("尾端点在抖动包络内：${smoothed.profile.points.last().x}",
+            abs(smoothed.profile.points.last().x - input.last().x) <= 2.0 * jitterBound + WIDTH_TOLERANCE)
     }
 
     @Test

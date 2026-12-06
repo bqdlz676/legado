@@ -18,11 +18,12 @@ data class Ref(
     val charOffset: Int,
     val spanLen: Int,
     val clamped: Boolean = false,
+    val lengthInvalid: Boolean = false,
 ) {
 
     /** 空键、负章序、偏移被钳或字数非法：坐标不可信，仍留表内供上层提示，不静默丢。 */
     val invalid: Boolean
-        get() = plateId.isEmpty() || chapterIndex < 0 || clamped || spanLen <= 0
+        get() = plateId.isEmpty() || chapterIndex < 0 || clamped || lengthInvalid
 
     companion object {
 
@@ -39,8 +40,9 @@ data class Ref(
                 offset = 0
                 clamped = true
             }
-            val len = if (spanLen <= 0) 1 else spanLen
-            return Ref(plateId, chapterIndex, offset, len, clamped)
+            val lengthInvalid = spanLen <= 0
+            val len = if (lengthInvalid) 1 else spanLen
+            return Ref(plateId, chapterIndex, offset, len, clamped, lengthInvalid)
         }
     }
 }

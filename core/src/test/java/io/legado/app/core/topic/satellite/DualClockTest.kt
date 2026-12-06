@@ -73,7 +73,11 @@ class DualClockTest {
     fun `asset satellites json gps net equals inline fixture`() {
         val json = SatelliteTestAssets.readText("satellites.json")
         assumeNotNull(json)
-        val catalogNet = SatelliteTestAssets.firstNumber(json!!, "net_us_per_day")
+        // 首条是 ISS；GPS 净差需先切到 gps 条目块再取，避免读到首条 -24.7209。
+        // 旧口径块正则只截到 "net_us_per_day" 键名（不含冒号与数值），firstNumber 无从取值，
+        // 遂 assumeNotNull 恒跳过；改为同一正则带捕获组直接取键后数值。
+        val catalogNet = Regex("\"id\"\\s*:\\s*\"gps\"[\\s\\S]*?\"net_us_per_day\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)")
+            .find(json!!)?.groupValues?.get(1)?.toDoubleOrNull()
         assumeNotNull(catalogNet)
         assertEquals(catalogNet!!, gpsClock().netUsPerDay(), 1e-6)
     }

@@ -262,7 +262,7 @@ interface FieldAllocationContract {
             mansionId: String,
             scheme: ViewScheme = ViewScheme.XINGGUAN,
             allowCrossRegion: Boolean = false,
-            maxCrossRegion: Int = DEFAULT_MAX_CROSS_REGION,
+            maxCrossRegion: Int = -1,
             table: List<AllocationEntry> = TABLE,
             regions: List<RegionEntry> = REGIONS,
         ): AllocationResult {
@@ -282,6 +282,7 @@ interface FieldAllocationContract {
             }
             val regionIds = stableRegionOrder(chosen.map { it.regionId }, regions)
 
+            // maxCrossRegion < 0 表示未显式限幅：跨州放行时异说多条全量带回；显式给正整数才裁剪。
             val capped = maxCrossRegion >= 0 && regionIds.size > maxCrossRegion
             val effectiveRegions = if (capped) regionIds.take(maxCrossRegion) else regionIds
 

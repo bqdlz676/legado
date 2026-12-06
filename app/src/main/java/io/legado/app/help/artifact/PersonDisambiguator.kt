@@ -1,5 +1,8 @@
 package io.legado.app.help.artifact
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 人物「同人异名归并 + 同姓重名消歧」纯函数（A 段写码期纯新增）。
  *

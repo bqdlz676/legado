@@ -39,13 +39,14 @@ class SplitStatsTest {
         assertEquals(0, snapshot.tooManyPartsCount)
         assertEquals(0, snapshot.emptyBookCount)
         assertEquals(2, snapshot.cutCount)
-        assertEquals(1, snapshot.unevenCount)
+        // 实切三份字数为 100 / 100 / 120：极差 20，比例 20/120 ≈ 0.1667，未超 0.5 上限。
+        assertEquals(0, snapshot.unevenCount)
         assertEquals(0, snapshot.emptyPieceCount)
         assertEquals(0, snapshot.singleCount)
         assertEquals(2.0, snapshot.avgChaptersPerPiece, 1e-9)
-        assertEquals(160, snapshot.maxPieceChars)
-        assertEquals(60, snapshot.minPieceChars)
-        assertEquals(0.625, snapshot.spreadRatio, 1e-9)
+        assertEquals(120, snapshot.maxPieceChars)
+        assertEquals(100, snapshot.minPieceChars)
+        assertEquals(1.0 / 6.0, snapshot.spreadRatio, 1e-9)
     }
 
     @Test

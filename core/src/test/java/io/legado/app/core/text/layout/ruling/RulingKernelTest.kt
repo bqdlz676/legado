@@ -174,7 +174,7 @@ class RulingKernelTest {
         assertEquals(1, snap.assumedCount)
         assertEquals(0, snap.tooThickCount)
         assertEquals(1, snap.dedupCount)
-        assertEquals(1, snap.halfPixelCount)
+        assertEquals(2, snap.halfPixelCount)
         assertEquals(1, snap.minWidthCount)
         assertEquals(0, snap.clampedCount)
         assertEquals(1, snap.fadedCount)

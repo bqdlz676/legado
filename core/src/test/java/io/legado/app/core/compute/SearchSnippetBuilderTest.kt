@@ -48,7 +48,7 @@ class SearchSnippetBuilderTest {
         val body = pad(30)
         val result = SearchSnippetBuilder.build(body, "甲乙", listOf(SnippetHitRange(0, 2)), contextChars = 10)
         val snippet = builtSnippets(result).single()
-        assertEquals(body.substring(0, 12), snippet.text)
+        assertEquals(body.substring(0, 22), snippet.text)
         assertEquals(0, snippet.highlights.single().snippetStart)
         assertTrue(!snippet.leadingEllipsis)
     }

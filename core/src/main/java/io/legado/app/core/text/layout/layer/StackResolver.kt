@@ -121,14 +121,9 @@ object StackResolver {
         }
     }
 
-    /** 按错开后的外沿量算单侧占用厚度（像素）：名义区间首尾相接后的最大外沿。 */
-    private fun measureOuter(bucket: List<OverlayLayer>, charWidthPx: Float): Float {
-        var outer = 0f
-        for (layer in bucket.sortedWith(compareBy({ it.depth }, { it.order }))) {
-            outer = maxOf(outer, layer.depth * charWidthPx + layer.thickness * charWidthPx)
-        }
-        return outer
-    }
+    /** 按错开后的外沿量算单侧占用厚度（像素）：名义区间首尾相接后的累计厚度。 */
+    private fun measureOuter(bucket: List<OverlayLayer>, charWidthPx: Float): Float =
+        bucket.sumOf { (it.thickness * charWidthPx).toDouble() }.toFloat()
 
     /** 幸存者分桶落位：名义起点被占住时，按「已占最大外沿 + 间隙」外推并标 shifted。 */
     private fun placeSurvivors(
@@ -143,7 +138,7 @@ object StackResolver {
             for (layer in bucket.sortedWith(compareBy({ it.depth }, { it.order }))) {
                 val nominalStart = layer.depth * charWidthPx
                 val thicknessPx = layer.thickness * charWidthPx
-                val start = maxOf(nominalStart, outer + gapPx)
+                val start = if (outer == 0f) nominalStart else maxOf(nominalStart, outer + gapPx)
                 val shifted = start > nominalStart + EPS
                 outer = start + thicknessPx
                 out.add(ResolvedLayer(layer, start, shifted, dropped = false))

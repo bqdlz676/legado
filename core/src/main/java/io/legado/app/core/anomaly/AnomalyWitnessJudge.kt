@@ -186,7 +186,7 @@ interface AnomalyWitnessJudgeContract {
             }
             val strength = when {
                 hard.any { it.state == CriterionState.MARGINAL } -> Strength.MARGINAL
-                hard.all { it.state == CriterionState.MET && it.withinMarked != false } -> Strength.MARKED
+                hard.all { it.state == CriterionState.MET } && hard.any { it.withinMarked == true } -> Strength.MARKED
                 else -> Strength.COMMON
             }
             return WitnessResult.Established(kind, strength, evidences)
@@ -360,6 +360,9 @@ interface AnomalyWitnessJudgeContract {
             key: String, snapshots: Map<String, BodySnapshot>, criterionKey: String,
         ): List<CriterionEvidence> {
             val body = snapshots[key]
+            val rawError = body?.errorDeg ?: 0.0
+            val error = rawError.coerceAtLeast(0.0)
+            val detail = if (rawError <= 0.0) DETAIL_ERROR_NONPOSITIVE else ""
             val finiteCoord = body?.let {
                 listOf(it.eclipticLongitudeDeg, it.raDeg).any { v -> v != null && v.isFinite() }
             } ?: false
@@ -368,8 +371,8 @@ interface AnomalyWitnessJudgeContract {
             return listOf(
                 CriterionEvidence(
                     criterionKey, "anomaly.criterion.$criterionKey", observed, PRESENCE_THRESHOLD,
-                    (body?.errorDeg ?: 0.0).coerceAtLeast(0.0),
-                    if (observed == null) null else PRESENCE_THRESHOLD - observed, state, "",
+                    error,
+                    if (observed == null) null else PRESENCE_THRESHOLD - observed, state, detail,
                 ),
             )
         }

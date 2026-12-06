@@ -316,7 +316,7 @@ interface ScheduleConflictWindowContract {
             cooldownMillis: Long,
         ): String? {
             if (items.isEmpty()) return "日程列表为空，无冲突与提醒可判定"
-            if (tiers.isEmpty()) return "提醒提前量档为空，无法择档"
+            if (tiers.isEmpty()) return "提醒提前量档位为空，无法择档"
             if (bufferMillis < 0L) return "衔接缓冲为 ${bufferMillis}ms（< 0），缓冲数据异常"
             if (cooldownMillis < 0L) return "提醒冷静期为 ${cooldownMillis}ms（< 0），抑制数据异常"
             if (nowMillis < MIN_EPOCH_MILLIS || nowMillis > MAX_EPOCH_MILLIS) {

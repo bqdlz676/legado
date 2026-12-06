@@ -46,6 +46,12 @@ object PrefaceLayoutContract {
     const val SEAL_TEXT_CLEARANCE_CELLS: Float = 0.5f
 
     /**
+     * 几何间隙比较的浮点容差（格）：格坐标按 Float 运算，间隙由两边坐标相减回算时
+     * 会有末位舍入；构造式已留出的标准间隙比较时吸收该量级误差，不放宽避让口径。
+     */
+    internal const val GEOMETRY_EPSILON_CELLS: Float = 1e-5f
+
+    /**
      * 题跋（竖排短句 / 图注）与插图最小避让间隙。题跋为图外附注不得压图，不足即判
      * 题跋避图失败，交上层挪位或回排。
      */
@@ -353,7 +359,7 @@ object PrefaceLayoutContract {
                         "余白，须上层放宽版心或挪图",
                 )
             }
-            if (bandRect.clearanceTo(illuRect) < ILLUSTRATION_GAP_CELLS) {
+            if (bandRect.clearanceTo(illuRect) + GEOMETRY_EPSILON_CELLS < ILLUSTRATION_GAP_CELLS) {
                 return ColophonResult.Conflict(
                     "题跋避图失败：竖排短句与插图间隙不足 $ILLUSTRATION_GAP_CELLS 格",
                 )
@@ -384,7 +390,7 @@ object PrefaceLayoutContract {
             val captionRect = RectCells((innerWidth - fitted.widthCells) / 2f,
                 illuRect.yCells + illuH + ILLUSTRATION_GAP_CELLS, fitted.widthCells,
                 CAPTION_LINE_HEIGHT_CELLS)
-            if (captionRect.clearanceTo(illuRect) < ILLUSTRATION_GAP_CELLS) {
+            if (captionRect.clearanceTo(illuRect) + GEOMETRY_EPSILON_CELLS < ILLUSTRATION_GAP_CELLS) {
                 return ColophonResult.Conflict("题跋避图失败：图注与插图间隙不足 " +
                     "$ILLUSTRATION_GAP_CELLS 格")
             }

@@ -16,7 +16,7 @@ object HealthDigest {
      */
     fun oneLineSummary(report: DataHealthReport): String {
         val summary = report.summary
-        if (summary.totalFiles == 0) return "未探测到数据资产"
+        if (summary.totalFiles == 0) return "未探测到数据资产。"
 
         val segments = mutableListOf("${summary.totalFiles} 件中 ${summary.healthyFiles} 件正常")
         val drifted = report.domains.sumOf { it.drifted }

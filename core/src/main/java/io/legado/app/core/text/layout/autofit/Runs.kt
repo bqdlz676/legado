@@ -37,6 +37,9 @@ object Runs {
 
     private val TOKEN = Regex("""[^\s，。；：、！？（）《》「」『』“”‘’…—·,.!?()\[\]"'`]+""")
 
+    /** URL 视为不可断点的整体候选段，内部点号 / 斜杠不参与断词。 */
+    private val URL = Regex("""https?://[^\s，。；：、！？（）《》「」『』“”‘’…—·]+|www\.[^\s，。；：、！？（）《》「」『』“”‘’…—·]+""")
+
     private const val CJK_NUMERALS = "零〇一二三四五六七八九十百千万两"
 
     /**
@@ -47,7 +50,7 @@ object Runs {
      * @param availWidth 本行可用宽（px）；与 [lineWidth] 同时为正才参与复核。
      */
     fun runs(line: String, lineWidth: Double = 0.0, availWidth: Double = 0.0): RunsVerdict {
-        val tokens = TOKEN.findAll(line).map { it.value }.toList()
+        val tokens = tokenize(line)
         if (tokens.isEmpty()) return RunsVerdict.Clean
 
         val candidates = tokens.filter(::isCandidate)
@@ -74,5 +77,27 @@ object Runs {
         if (token.all { it.isDigit() }) return true
         if (token.all { it in CJK_NUMERALS }) return true
         return false
+    }
+
+    /**
+     * 分段：URL 整体作为不可断点候选段；其余片段仍按标点 / 空白断词，保持原有分桶口径。
+     */
+    private fun tokenize(line: String): List<String> {
+        val urls = URL.findAll(line).toList()
+        if (urls.isEmpty()) return TOKEN.findAll(line).map { it.value }.toList()
+
+        val out = mutableListOf<String>()
+        var cursor = 0
+        for (match in urls) {
+            if (match.range.first > cursor) {
+                TOKEN.findAll(line.substring(cursor, match.range.first)).forEach { out += it.value }
+            }
+            out += match.value
+            cursor = match.range.last + 1
+        }
+        if (cursor < line.length) {
+            TOKEN.findAll(line.substring(cursor)).forEach { out += it.value }
+        }
+        return out
     }
 }

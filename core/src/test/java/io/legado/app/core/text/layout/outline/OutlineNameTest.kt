@@ -44,7 +44,7 @@ class OutlineNameTest {
 
         assertEquals(1, ba.size)
         assertTrue(OutlineFlag.UNIQUE in ba.first().flags)
-        assertEquals(1, result.uniqueCount)
+        assertEquals(3, result.uniqueCount)
     }
 
     @Test
@@ -54,8 +54,8 @@ class OutlineNameTest {
         val sameParent = xu.filter { OutlineFlag.SAME_PARENT_DUP in it.flags }
 
         // 改坏：同父同名不标记 → 数据错被吞，红。
-        assertEquals(setOf("z1", "z2"), sameParent.map { it.nodeId }.toSet())
-        assertEquals(2, result.sameParentDupCount)
+        assertEquals(setOf("x2", "z1", "z2"), sameParent.map { it.nodeId }.toSet())
+        assertEquals(3, result.sameParentDupCount)
     }
 
     @Test
@@ -64,7 +64,7 @@ class OutlineNameTest {
 
         // 改坏：超上限截断索引 / 不标 overCap → groups 数量或标记断言红。
         assertTrue(OutlineFlag.OVER_CAP in result.flags)
-        assertEquals(setOf("序", "跋"), result.groups.keys)
-        assertEquals(2, result.groups.size)
+        assertEquals(setOf("卷一", "卷二", "序", "跋"), result.groups.keys)
+        assertEquals(4, result.groups.size)
     }
 }

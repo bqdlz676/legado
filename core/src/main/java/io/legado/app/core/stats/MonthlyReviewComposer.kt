@@ -270,7 +270,10 @@ object MonthlyReviewComposer {
             else -> ReviewVerdict.PartialMissing(missing)
         }
 
-        if (eligible.isEmpty()) {
+        // 仅当整份全缺失（AllMissing）或全零降级（Normal 无达门槛段）才收敛成单条引导段；
+        // PartialMissing 下即便没有达门槛段，八个维度的 HIDDEN 兜底段仍须留在列表里持兜底键
+        // （ReviewTier.HIDDEN 口径：段不丢，渲染层按档隐藏数值）。
+        if (eligible.isEmpty() && verdict !is ReviewVerdict.PartialMissing) {
             val onboardingSection = ReviewSection(
                 dimension = ReviewDimension.MINUTES,
                 sectionKey = "review.section.onboarding",

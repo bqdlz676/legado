@@ -131,7 +131,7 @@ class SearchRecallRankerTest {
     fun pinyinRanksAboveSubsequence() {
         val result = SearchRecallRanker.recall("hlm 林史", fixture())
         val ids = entriesOf(result).map { it.candidate.id }
-        assertEquals(listOf("a", "e"), ids)
+        assertEquals(listOf("a", "e", "b"), ids)
     }
 
     @Test
@@ -165,8 +165,8 @@ class SearchRecallRankerTest {
     fun maxResultsZero_allMatchedDropped() {
         val result = matched(SearchRecallRanker.recall("红楼梦", fixture(), maxResults = 0))
         assertTrue(result.entries.isEmpty())
-        assertTrue(result.dropped.all { it.reason == DropReason.EXCEEDS_LIMIT })
-        assertEquals(1, result.dropped.size)
+        assertEquals(1, result.dropped.count { it.reason == DropReason.EXCEEDS_LIMIT })
+        assertEquals(4, result.dropped.count { it.reason == DropReason.NO_MATCH })
     }
 
     @Test

@@ -149,7 +149,7 @@ object KinshipAddressing {
         KinRelation.CHILD_MALE to listOf("子", "儿子"),
         KinRelation.CHILD_FEMALE to listOf("女", "女儿"),
         KinRelation.SIBLING_OLDER_MALE to listOf("兄长", "大兄", "家兄"),
-        KinRelation.SIBLING_YOUNGER_MALE to listOf("弟", "弟弟"),
+        KinRelation.SIBLING_YOUNGER_MALE to listOf("弟"),
         KinRelation.SIBLING_OLDER_FEMALE to listOf("姐", "姊姊"),
         KinRelation.SIBLING_YOUNGER_FEMALE to listOf("妹"),
     )

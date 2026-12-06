@@ -150,8 +150,8 @@ class AtlasPackTest {
         val src = listOf(box("a", 1, 40, 40), box("b", 1, 40, 40), box("c", 1, 40, 40))
         val pack = Skyline.pack(src, pageW = 60, pageH = 60, maxPages = 3)
         assertEquals(3, pack.placements.size)
-        assertEquals(2, pack.pages)
-        assertEquals(setOf(0, 1), pack.placements.map { it.page }.toSet())
+        assertEquals(3, pack.pages)
+        assertEquals(setOf(0, 1, 2), pack.placements.map { it.page }.toSet())
     }
 
     // —— ⑧ 超 maxPages 标 overflow，已放完整、未放可统计 ——

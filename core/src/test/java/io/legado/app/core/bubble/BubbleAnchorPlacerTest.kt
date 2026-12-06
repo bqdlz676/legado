@@ -116,9 +116,9 @@ class BubbleAnchorPlacerTest {
         assertEquals(120f, left.rect.y + left.rect.height / 2f, 1e-6f)
     }
 
-    /** 上下皆超、左侧也超：翻右侧。 */
+    /** 上下左右皆超：横排两侧也放不下，落底部半屏抽屉（抽屉高封顶 60%，带上抬补偿）。 */
     @Test
-    fun leftOverflow_rightFits_placedRight() {
+    fun leftOverflow_rightFits_fallsBackToDrawer() {
         val outcome = BubbleAnchorPlacer.place(
             request(
                 anchorX = 60f, anchorY = 100f,
@@ -126,10 +126,26 @@ class BubbleAnchorPlacerTest {
                 viewportW = 300f, viewportH = 300f,
             ),
         )
-        val right = asRight(outcome)
+        val drawer = asDrawer(outcome)
 
-        assertEquals(AnchorEdge.RIGHT, right.edge)
-        assertEquals(100f + BubbleAnchorPlacer.ANCHOR_GAP_DP, right.rect.x, 1e-6f)
+        // 半屏上限：抽屉高 ≤ 可视可用高 60%（300 × 0.60 = 180）。
+        assertEquals(180f, drawer.drawerHeight, 1e-6f)
+        assertEquals(300f - 180f, drawer.rect.top, 1e-6f)
+        assertTrue("被抽屉压住时补偿量应大于零", drawer.compensation.dy > 0f)
+    }
+
+    /** 竖排：上下左右皆超时，右侧与左侧均放不下，落底部半屏抽屉。 */
+    @Test
+    fun verticalFlow_rightSideFirst_fallsBackToDrawer() {
+        val outcome = BubbleAnchorPlacer.place(
+            request(
+                anchorX = 60f, anchorY = 100f,
+                panelW = 160f, panelH = 200f,
+                viewportW = 300f, viewportH = 300f,
+                flow = ReadingFlow.VERTICAL,
+            ),
+        )
+        asDrawer(outcome)
     }
 
     // ---- 四边同时超界：优先级退回底部抽屉 ----
@@ -188,21 +204,6 @@ class BubbleAnchorPlacerTest {
     }
 
     // ---- 竖排左右翻向 ----
-
-    /** 竖排：上下皆超时先翻右侧（已读列侧），次序与横排相反。 */
-    @Test
-    fun verticalFlow_rightSideFirst_placedRight() {
-        val outcome = BubbleAnchorPlacer.place(
-            request(
-                anchorX = 60f, anchorY = 100f,
-                panelW = 160f, panelH = 200f,
-                viewportW = 300f, viewportH = 300f,
-                flow = ReadingFlow.VERTICAL,
-            ),
-        )
-        val right = asRight(outcome)
-        assertEquals(AnchorEdge.RIGHT, right.edge)
-    }
 
     /** 竖排：右侧也超界，再翻左侧兜底。 */
     @Test

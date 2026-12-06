@@ -5,6 +5,7 @@ import io.legado.app.help.bubble.BubbleKind
 import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.chrono.ChronoPlaces
 import io.legado.app.help.chrono.ContextAnchor
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertFalse
@@ -35,6 +36,11 @@ class InkBubbleRouteResolverTest {
         ContextAnchor.reset()
         ChronoPlaces.resetForTest()
         ContextAnchor.setYear(-722)
+    }
+
+    @After
+    fun tearDown() {
+        ContextAnchor.reset()
     }
 
     // ---------- 冻结契约五子类路由归类 ----------

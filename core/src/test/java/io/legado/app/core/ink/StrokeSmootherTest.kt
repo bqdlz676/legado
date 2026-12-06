@@ -283,7 +283,8 @@ class StrokeSmootherTest {
         assertEquals((0f + 10f) / 2f, seg0.end.y, delta)
         assertEquals((0.2f + 0.6f) / 2f, seg0.end.pressure, delta)
         val seg1 = snapshot.segments[1]
-        assertEquals((0f + 10f) / 2f, seg1.start.x, delta)
+        // seg1 起点 = 段 0 终点 = 锚点 0、1 的中点；x 两锚点均为 0。
+        assertEquals((0f + 0f) / 2f, seg1.start.x, delta)
         assertEquals((10f + 10f) / 2f, seg1.end.y, delta)
         val last = snapshot.segments.last()
         assertEquals(snapshot.anchors.last().x, last.end.x, delta)

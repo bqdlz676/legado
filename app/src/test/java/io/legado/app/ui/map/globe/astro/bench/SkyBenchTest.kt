@@ -1,4 +1,6 @@
 package io.legado.app.ui.map.globe.astro.bench
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import io.legado.app.data.entities.ConstellationLineEntity
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
@@ -34,6 +36,7 @@ import java.io.File
  * 余量口径：纯 CPU 子集相对真机整帧留有 ≥3× 余量——投影 / 拾取只是整帧的一部分，
  * 断言线贴规格预算写，实测中位线应远低于预算线；CI 机器抖动 3 倍以内不致翻红。
  */
+@Category(SlowBenchTest::class)
 class SkyBenchTest {
 
     private companion object {

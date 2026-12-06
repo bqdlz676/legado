@@ -196,7 +196,7 @@ object LayoutReflowAdjudicator {
 
             ReflowTrigger.CHAPTER_JUMP ->
                 if (request.jumpedChapterId == null || request.jumpedChapterId == request.currentChapterId)
-                    "跳转目标与当前章相同（${request.currentChapterId}），仅原地挂载，不重排"
+                    "跳转同章：目标与当前章相同（${request.currentChapterId}），仅原地挂载，不重排"
                 else null
 
             ReflowTrigger.CONTENT_VERSION ->

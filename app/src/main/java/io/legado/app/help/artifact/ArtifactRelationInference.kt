@@ -170,10 +170,6 @@ object ArtifactRelationInference {
         // 不把正名当别名误跳过。
         if (a.aliases.isEmpty() && b.aliases.isEmpty()) {
             skipped += RelationKind.SAME_REF to "别名集为空，未参与同指判定"
-        } else {
-            nameOrAliasHit(a, b)?.let { hit ->
-                evidence += RelationEvidence(RelationKind.SAME_REF, SCORE_ALIAS_IDENTITY, "正名 / 别名互含：$hit")
-            }
         }
 
         // 共享出处：归一后书 + 篇两层重合逐条保留。

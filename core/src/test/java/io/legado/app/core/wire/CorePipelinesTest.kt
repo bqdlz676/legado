@@ -99,7 +99,7 @@ class CorePipelinesTest {
         assertTrue((outcome.sort as StepOutcome.Ok).value is ShelfSortResult.Sorted)
         val displayed = outcome.display as ShelfDisplay.Displayed
         assertEquals(2, displayed.books.size)
-        assertEquals("a", displayed.books[0].entry.id)
+        assertEquals("b", displayed.books[0].entry.id)
         val ready = (outcome.badgeByBook.first { it.recordId == "a" }.badge as StepOutcome.Ok).value as BadgeResult.Ready
         assertTrue(ready.selected.any { it.type == BadgeType.ANNOTATION })
     }

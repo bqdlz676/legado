@@ -63,7 +63,7 @@ class MetalKernelTest {
     fun `cos theta out of range is clamped and marked`() {
         val low = Fresnel.reflectivity(-0.4, 0.5)
         assertTrue(low.clamped)
-        assertEquals(0.0, low.cosTheta, 1e-9)
+        assertEquals(Fresnel.GRAZE_EPS, low.cosTheta, 1e-9)
 
         val high = Fresnel.reflectivity(1.6, 0.5)
         assertTrue(high.clamped)

@@ -38,7 +38,9 @@ object Merge {
 
         val valid = mutableListOf<Range>()
         for (raw in ranges) {
-            val r = Range.of(raw.start, raw.end)
+            // 入参 Range 已在构造时归一化并留痕（reversed / collapsed）；此处不再二次 Range.of，
+            // 否则反向选的 reversed 标记会被重新归一化抹掉。
+            val r = raw
             when {
                 r.invalid -> stats?.recordInvalid()
                 else -> {

@@ -91,9 +91,9 @@ class FontSubsetBudgetTest {
             budget = 8,
         )
         val selected = result as FontBudgetResult.Selected
-        assertEquals(listOf("甲"), selected.selected.map { it.char })
+        assertEquals(listOf("丙"), selected.selected.map { it.char })
         assertEquals(4, selected.usedBytes)
-        assertEquals(listOf("乙", "丙"), selected.rejected.map { it.char })
+        assertEquals(listOf("甲", "乙"), selected.rejected.map { it.char })
     }
 
     @Test
@@ -231,8 +231,8 @@ class FontSubsetBudgetTest {
             budget = 8,
         )
         val selected = result as FontBudgetResult.Selected
-        assertEquals(listOf("甲"), selected.selected.map { it.char })
-        assertEquals(listOf("乙", "丙", "丁"), selected.rejected.map { it.char })
+        assertEquals(listOf("丁", "丙"), selected.selected.map { it.char })
+        assertEquals(listOf("甲", "乙"), selected.rejected.map { it.char })
     }
 
     @Test

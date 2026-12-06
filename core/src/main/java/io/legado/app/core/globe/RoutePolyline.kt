@@ -418,8 +418,10 @@ object RoutePolyline {
         val uy = aby / abLen
         val tR = (r.x - p.x) * ux + (r.y - p.y) * uy
         val tS = (s.x - p.x) * ux + (s.y - p.y) * uy
-        val oStart = maxOf(0.0, tR, tS).coerceIn(0.0, abLen)
-        val oEnd = minOf(abLen, tR, tS).coerceIn(0.0, abLen)
+        val lo = minOf(tR, tS)
+        val hi = maxOf(tR, tS)
+        val oStart = maxOf(0.0, lo).coerceIn(0.0, abLen)
+        val oEnd = minOf(abLen, hi).coerceIn(0.0, abLen)
         return ((oEnd - oStart).coerceAtLeast(0.0) / abLen)
     }
 

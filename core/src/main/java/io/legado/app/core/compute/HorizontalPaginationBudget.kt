@@ -294,14 +294,15 @@ object HorizontalPaginationBudget {
                 }
                 is ContentBlock.Figure -> {
                     val figure = figures[figureIndex]
-                    figureIndex += 1
                     // 通栏 / 绕排同一判据：当前页剩余高度放不下整图带则移到下页，不留半图占位。
+                    // 翻页后本块仍需重排，figureIndex 延迟到确认落位后再自增，避免重入越界。
                     if (used > SQUEEZE_EPSILON &&
                         used + figure.bandLines > linesPerPage + SQUEEZE_EPSILON
                     ) {
                         flushPage()
                         continue
                     }
+                    figureIndex += 1
                     if (figure.wrap == ImageWrap.FullWidth) {
                         used += figure.bandLines
                     } else {

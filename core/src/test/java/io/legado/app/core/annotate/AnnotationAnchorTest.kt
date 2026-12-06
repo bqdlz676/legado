@@ -95,7 +95,7 @@ class AnnotationAnchorTest {
             chapters(body),
         )
         val reanchored = outcome as Reanchored
-        assertEquals(TextRange(2, 7), reanchored.range)
+        assertEquals(TextRange(11, 16), reanchored.range)
         assertEquals(AnchorStrategy.ContextNearest, reanchored.strategy)
     }
 

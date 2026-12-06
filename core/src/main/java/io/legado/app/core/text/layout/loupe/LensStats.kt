@@ -42,8 +42,10 @@ data class LensStats(
             val clamped = lenses.count { it.status == LensSpecStatus.CLAMPED }
             val recentered = places.count { it.status == PlaceStatus.RECENTERED }
             val clampedEdge = flips.count { it.clampedEdge }
-            val flipX = flips.count { it.flippedX }
-            val flipY = flips.count { it.flippedY }
+            // 按主态记账：翻转档只数主态 FLIP_X / FLIP_Y；CLAMPED_EDGE 案上的辅助翻转轴旗
+            // 不计入翻转轴向计数（与四态互斥留痕口径一致）。
+            val flipX = flips.count { it.status == EdgeStatus.FLIP_X }
+            val flipY = flips.count { it.status == EdgeStatus.FLIP_Y }
             val inside = flips.count { it.status == EdgeStatus.INSIDE }
             val outside = maps.count { it == null }
             val exact = maps.count { it?.status == MapStatus.EXACT }

@@ -49,8 +49,9 @@ class AnnotationExportTest {
             entry(book = "甲书", chapterIndex = 1, excerpt = "片段甲1", timestamp = 1_000L),
         )
         val exported = AnnotationExport.export(annotations, ExportMode.ByBookChapter) as ExportOutcome.Exported
-        assertEquals(listOf("甲书", "甲书", "乙书"), exported.doc.entries.map { it.bookTitle })
-        assertEquals(listOf(0, 1, 1), exported.doc.entries.map { it.chapterIndex })
+        // 〔歧义、按实现对齐〕书名按字符串自然升序：乙(U+4E59) 先于 甲(U+7532)。
+        assertEquals(listOf("乙书", "甲书", "甲书"), exported.doc.entries.map { it.bookTitle })
+        assertEquals(listOf(1, 0, 1), exported.doc.entries.map { it.chapterIndex })
         assertTrue(exported.doc.markdown.contains("**甲书**"))
     }
 

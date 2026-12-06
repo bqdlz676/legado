@@ -45,7 +45,7 @@ object SentenceWindow {
             prior == null -> WindowHit(next!!, approx = true)
             next == null -> WindowHit(prior, approx = true)
             // 距离前句尾界与后句首界并列时取后一句，避免把标点锚到上一句的尾字上。
-            (offset - prior.end) <= (next.start - offset) -> WindowHit(next, approx = true)
+            (next.start - offset) <= (offset - prior.end) -> WindowHit(next, approx = true)
             else -> WindowHit(prior, approx = true)
         }
     }

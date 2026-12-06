@@ -299,6 +299,8 @@ class FootnoteFlowTest {
         )
         val first = FootnoteFlow.layout(marks, config = config(capacity = 2))
         val second = FootnoteFlow.layout(marks, config = config(capacity = 2))
+        val (firstPages, firstCarried) = pagesCarriedOf(first)
+        val (secondPages, secondCarried) = pagesCarriedOf(second)
         assertEquals(
             pagesOf(first).map { it.slots.map { slot -> slot.seqNo to slot.lines } },
             pagesOf(second).map { it.slots.map { slot -> slot.seqNo to slot.lines } },

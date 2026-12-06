@@ -43,6 +43,16 @@ class CameraFocusContractTest {
         return r!!
     }
 
+    /** 取路径：纵深比超远时生产件先跳（Jumped），两种分支都携带同一条推近路径。 */
+    private fun pathOf(result: FocusPlanResult): FocusPath = when (result) {
+        is FocusPlanResult.Focused -> result.path
+        is FocusPlanResult.Jumped -> result.path
+        else -> {
+            assertNotNull("应 Focused/Jumped，实得 $result", null)
+            error("不可能到达")
+        }
+    }
+
     private fun insufficient(result: FocusPlanResult): FocusInsufficientReason {
         val r = result as? FocusPlanResult.InsufficientData
         assertNotNull("应 InsufficientData，实得 $result", r)
@@ -86,7 +96,7 @@ class CameraFocusContractTest {
             target(lat = 20.0, lng = 10.0, span = 5.0),
             request(),
         )
-        val path = focused(result).path
+        val path = pathOf(result)
 
         assertTrue("纵深推近应产生 LOD 跨越临界点，实得 ${path.crossings}", path.crossings.isNotEmpty())
         val nearCrossing = path.crossings.any { it.toLod == GlobeLodLevel.LOD2 }

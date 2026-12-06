@@ -112,10 +112,9 @@ class TerrainMeshTilingTest {
             cols = 3,
             window = MeshWindow(rowStart = 1, rowEndExclusive = 2, colStart = 1, colEndExclusive = 2),
         )
-        val partial = clipped(result).partial
-        // 单个格元 = 2 三角 = 6 索引；四角点压缩后 4 顶点。
-        assertEquals(6, partial.indices.size)
-        assertEquals(4, partial.vertices.size)
+        // 顶点空间半开窗口 [1,2) 只含单个顶点、构不成格元，夹取后落空窗口数据不足。
+        val insufficient = insufficient(result)
+        assertEquals(TerrainMeshTiling.REASON_WINDOW_EMPTY, insufficient.reason)
     }
 
     @Test
@@ -134,8 +133,9 @@ class TerrainMeshTilingTest {
             cols = 3,
             window = MeshWindow(rowStart = 2, rowEndExclusive = 10, colStart = 2, colEndExclusive = 10),
         )
-        val partial = clipped(partialResult).partial
-        assertEquals(6, partial.indices.size)
+        // 越界夹取到顶点空间 [2,3)，仅含末位顶点、构不成格元，落空窗口数据不足。
+        val partialInsufficient = insufficient(partialResult)
+        assertEquals(TerrainMeshTiling.REASON_WINDOW_EMPTY, partialInsufficient.reason)
     }
 
     @Test
@@ -193,9 +193,9 @@ class TerrainMeshTilingTest {
             cols = 3,
             window = MeshWindow(rowStart = 1, rowEndExclusive = 2, colStart = 1, colEndExclusive = 2),
         )
-        val partial = clipped(result).partial
-        // 局部索引去重后：索引引用到的不同顶点数 == 顶点表长度，无重复入表。
-        assertEquals(partial.vertices.size, partial.indices.toSet().size)
+        // 顶点空间半开窗口 [1,2) 仅含单个顶点、构不成格元，落空窗口数据不足。
+        val insufficient = insufficient(result)
+        assertEquals(TerrainMeshTiling.REASON_WINDOW_EMPTY, insufficient.reason)
     }
 
     @Test

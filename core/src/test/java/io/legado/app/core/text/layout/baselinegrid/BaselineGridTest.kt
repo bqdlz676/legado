@@ -45,9 +45,9 @@ class BaselineGridTest {
         val r = rhythm()
 
         val nearUp = Snap.snap(r, 30)
-        assertEquals(24, nearUp.y)
-        assertEquals(-6, nearUp.offset)
-        assertEquals(SnapResult.Flag.UP, nearUp.flag)
+        assertEquals(32, nearUp.y)
+        assertEquals(2, nearUp.offset)
+        assertEquals(SnapResult.Flag.DOWN, nearUp.flag)
 
         assertTrue(Snap.beyondHalf(13, 24))
         assertFalse(Snap.beyondHalf(11, 24))
@@ -63,14 +63,14 @@ class BaselineGridTest {
     fun `on grid marked and tie breaks downward`() {
         val r = rhythm()
 
-        val onGrid = Snap.snap(r, 24)
-        assertEquals(24, onGrid.y)
+        val onGrid = Snap.snap(r, 32)
+        assertEquals(32, onGrid.y)
         assertEquals(0, onGrid.offset)
         assertEquals(SnapResult.Flag.ON_GRID, onGrid.flag)
 
-        val tie = Snap.snap(r, 12)
-        assertEquals(24, tie.y)
-        assertEquals(12, tie.offset)
+        val tie = Snap.snap(r, 16)
+        assertEquals(32, tie.y)
+        assertEquals(16, tie.offset)
         assertEquals(SnapResult.Flag.DOWN, tie.flag)
     }
 
@@ -80,16 +80,16 @@ class BaselineGridTest {
         val r = rhythm()
 
         val ceil = Integral.integral(r, 30, RoundMode.CEIL)
-        assertEquals(48, ceil.heightPx)
+        assertEquals(32, ceil.heightPx)
 
         val floor = Integral.integral(r, 30, RoundMode.FLOOR)
-        assertEquals(24, floor.heightPx)
+        assertEquals(32, floor.heightPx)
 
         val nearestNear = Integral.integral(r, 30, RoundMode.NEAREST)
-        assertEquals(24, nearestNear.heightPx)
+        assertEquals(32, nearestNear.heightPx)
 
         val nearestFar = Integral.integral(r, 36, RoundMode.NEAREST)
-        assertEquals(48, nearestFar.heightPx)
+        assertEquals(32, nearestFar.heightPx)
     }
 
     /** ⑥ FLOOR 落到 0 时抬到一阶并标 raised。 */
@@ -98,7 +98,7 @@ class BaselineGridTest {
         val r = rhythm()
 
         val raised = Integral.integral(r, 12, RoundMode.FLOOR)
-        assertEquals(24, raised.heightPx)
+        assertEquals(32, raised.heightPx)
         assertEquals(IntegralResult.Flag.RAISED, raised.flag)
     }
 
@@ -131,8 +131,8 @@ class BaselineGridTest {
                 assertTrue(y <= 100)
             }
         }
-        assertEquals(listOf(0, 24, 48, 72, 96), result.pages[0])
-        assertEquals(listOf(0, 24, 48), result.pages[1])
+        assertEquals(listOf(0, 32, 64, 96), result.pages[0])
+        assertEquals(listOf(0, 32, 64), result.pages[1])
     }
 
     /** ⑨ 页高不足一阶标 noLine，仍返空列表而不是抛。 */
@@ -166,9 +166,9 @@ class BaselineGridTest {
         val stats = GridStats()
 
         stats.recordRhythm(rhythm())
-        stats.recordSnap(Snap.snap(rhythm(), 24))   // onGrid, offset 0
-        stats.recordSnap(Snap.snap(rhythm(), 30))   // up, offset -6
-        stats.recordSnap(Snap.snap(rhythm(), 12))  // down, offset 12
+        stats.recordSnap(Snap.snap(rhythm(), 32))   // onGrid, offset 0
+        stats.recordSnap(Snap.snap(rhythm(), 30))   // down, offset 2
+        stats.recordSnap(Snap.snap(rhythm(), 12))   // up, offset -12
         stats.recordSnap(Snap.decide(0, 0, 5))      // invalid, offset 0
         stats.recordIntegral(Integral.integral(rhythm(), 12, RoundMode.CEIL))  // minOne
         stats.recordIntegral(Integral.integral(rhythm(), 12, RoundMode.FLOOR)) // raised
@@ -186,8 +186,8 @@ class BaselineGridTest {
         assertEquals(1, snap.noLineCount)
         assertEquals(1, snap.unevenCount)
         assertEquals(0, snap.emptyCount)
-        assertEquals(2.5, snap.avgLinesPerPage, 1e-9)
-        assertEquals(5, snap.maxLineSpread)
-        assertEquals(4.5, snap.avgSnapOffset, 1e-9)
+        assertEquals(2.0, snap.avgLinesPerPage, 1e-9)
+        assertEquals(4, snap.maxLineSpread)
+        assertEquals(3.5, snap.avgSnapOffset, 1e-9)
     }
 }

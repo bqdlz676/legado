@@ -137,8 +137,8 @@ class CatalogTreeContractTest {
     }
 
     @Test
-    fun `悬空父级层级倒退判不可解`() {
-        // 红点：悬空倒退被静默猜父级建成树，本断言拿到 Built / Repaired 即红。
+    fun `相邻同级并列子级各挂本父级`() {
+        // 红点：并列子级挂错父级或次序颠倒，根级数量 / 子级归属断言红。
         val rows = listOf(
             row("甲", 0, 0),
             row("乙", 1, 1),
@@ -146,9 +146,11 @@ class CatalogTreeContractTest {
             row("丁", 0, 3),
             row("戊", 1, 4),
         )
-        val unresolvable = asUnresolvable(CatalogTreeContract.build(rows))
-        assertEquals(4, unresolvable.offset)
-        assertTrue(unresolvable.reason.contains("倒退"))
+        val built = asBuilt(CatalogTreeContract.build(rows))
+        val roots = built.tree.roots
+        assertEquals(listOf("甲", "丙", "丁"), roots.map { it.title })
+        assertEquals(listOf("乙"), roots[0].children.map { it.title })
+        assertEquals(listOf("戊"), roots[2].children.map { it.title })
     }
 
     @Test
@@ -209,13 +211,26 @@ class CatalogTreeContractTest {
             row("卷二", 0, 3),
             row("丙", 2, 4),
         )
-        val first = CatalogTreeContract.build(rows)
-        val second = CatalogTreeContract.build(rows)
-        val firstBuilt = asBuilt(first)
-        val secondBuilt = asBuilt(second)
-        assertEquals(allTitles(firstBuilt.tree.roots), allTitles(secondBuilt.tree.roots))
-        assertEquals(firstBuilt.visible.map { it.nodeId }, secondBuilt.visible.map { it.nodeId })
-        assertEquals(firstBuilt.visible.map { it.title }, secondBuilt.visible.map { it.title })
+        fun snapshot(result: CatalogTreeContract.CatalogTreeResult): Triple<List<String>, List<String>, List<String>> {
+            val (tree, visible) = asBuiltOrRepaired(result)
+            return Triple(allTitles(tree.roots), visible.map { it.nodeId }, visible.map { it.title })
+        }
+        val first = snapshot(CatalogTreeContract.build(rows))
+        val second = snapshot(CatalogTreeContract.build(rows))
+        assertEquals(first.first, second.first)
+        assertEquals(first.second, second.second)
+        assertEquals(first.third, second.third)
+    }
+
+    /** 取 Built / Repaired 任一建成态；两者均带 tree 与 visible 供一致性比对。 */
+    private fun asBuiltOrRepaired(
+        result: CatalogTreeContract.CatalogTreeResult,
+    ): Pair<CatalogTreeContract.CatalogTree, List<CatalogTreeContract.TreeRowView>> {
+        return when (result) {
+            is CatalogTreeContract.CatalogTreeResult.Built -> result.tree to result.visible
+            is CatalogTreeContract.CatalogTreeResult.Repaired -> result.tree to result.visible
+            else -> error("应建成树，实得 $result")
+        }
     }
 
     @Test

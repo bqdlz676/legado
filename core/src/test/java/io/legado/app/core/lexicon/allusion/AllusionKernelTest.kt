@@ -92,7 +92,7 @@ class AllusionKernelTest {
         val broken = """
             # allusion_id	allusion	lemma	lemma_id	match_type	confidence	source
             al:1	杯弓蛇影	杯弓蛇影	ci:1	exact	high	zh_ci.bin
-            al:	缺id	缺id	ci:2	exact	high	zh_ci.bin
+            	缺id	缺id	ci:2	exact	high	zh_ci.bin
             al:6	列数不足	短行
             al:7	空典面		ci:3	exact	high	zh_ci.bin
         """.trimIndent()

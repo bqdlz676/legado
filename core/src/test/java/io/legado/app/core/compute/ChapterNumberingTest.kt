@@ -50,8 +50,9 @@ class ChapterNumberingTest {
     @Test
     fun `阿拉伯数字序号识别为阿拉伯记法`() {
         // 红点：纯数字被当中文数字，或序号截断，scheme / ordinal 断言红。
-        val result = asParsed(ChapterNumbering.parse(listOf("第3章", "第12回")))
-        assertEquals(ChapterNumbering.NumberingScheme.ARABIC_NUMERAL, result.scheme)
+        // 3 → 12 跨缺号段，按 KDoc「断号留痕」落 Gapped；记法与序号在 titles 上对账。
+        val result = asGapped(ChapterNumbering.parse(listOf("第3章", "第12回")))
+        assertEquals(ChapterNumbering.NumberingScheme.ARABIC_NUMERAL, result.titles.first().scheme)
         assertEquals(listOf(3, 12), result.titles.map { it.ordinal })
     }
 
@@ -91,7 +92,8 @@ class ChapterNumberingTest {
         val result = asGapped(ChapterNumbering.parse(listOf("第一章", "第三章")))
         assertEquals(listOf(1, 3), result.titles.map { it.ordinal })
         val gap = result.gaps.single()
-        assertEquals(2, gap.afterOrdinal)
+        // KDoc：afterOrdinal 为「之后缺号」的在册上一条序号；1 之后缺 2，故 afterOrdinal=1。
+        assertEquals(1, gap.afterOrdinal)
         assertEquals(listOf(2), gap.missingOrdinals)
     }
 

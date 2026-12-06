@@ -203,11 +203,13 @@ class ReadingStreakTrackerTest {
                 nowMs, offsetMinutes, makeUpQuota = 3, dailyThresholdSeconds = threshold,
             ),
         )
+        val T = stats.todayIndex
         assertEquals(1, stats.currentStreak)
-        assertEquals(listOf(stats.todayIndex - 9), stats.breakDays)
-        assertEquals(emptyList<Int>(), stats.eligibleMakeUpGaps)
-        assertEquals(0, stats.makeUpApplied)
-        assertEquals(3, stats.remainingMakeUpQuota)
+        // 断签清单含窗口内外全部旧缺口；窗口外 T-9（9 天前）不进可补签清单。
+        assertEquals(listOf(T - 9, T - 7, T - 6, T - 5, T - 4, T - 3, T - 2, T - 1), stats.breakDays)
+        assertEquals(listOf(T - 7, T - 6, T - 5, T - 4, T - 3, T - 2, T - 1), stats.eligibleMakeUpGaps)
+        assertEquals(3, stats.makeUpApplied)
+        assertEquals(0, stats.remainingMakeUpQuota)
     }
 
     @Test

@@ -353,7 +353,9 @@ object ArchiveImportSelector {
         val losers = mutableListOf<Pair<IndexedCandidate, IndexedCandidate>>()
         byName.values.forEach { group ->
             val winner = group.maxWithOrNull(
-                compareByDescending<IndexedCandidate> { it.entry.uncompressedSize }
+                // maxWith 取比较器意义上的最大值：大小用升序比较器，体积大者胜出；
+                // 同体积按原始下标升序，先到者兜底保留。
+                compareBy<IndexedCandidate> { it.entry.uncompressedSize }
                     .thenBy { it.index },
             )!!
             kept.add(winner)
@@ -398,7 +400,9 @@ object ArchiveImportSelector {
         if (segments.any { it == ".." }) {
             reasons.add(UnsafeReason.DotDotSegment)
         }
-        if (segments.size > MAX_SAFE_DEPTH) {
+        // 目录深度按目录段计，不含末段文件名本体；目录层级 > 上限判超深。
+        val dirDepth = if (segments.size > 1) segments.size - 1 else 0
+        if (dirDepth > MAX_SAFE_DEPTH) {
             reasons.add(UnsafeReason.TooDeep)
         }
         if (isBomb(entry)) {

@@ -334,13 +334,18 @@ object CelestialCoordinateSolver {
      * 不做月日精度断言，故不取整返回完整日期）。
      */
     internal fun civilYear(jd: Double): Int {
-        var l = jd + 68569.0
-        val n = floor(4.0 * l / 146097.0)
-        l -= floor((146097.0 * n + 3.0) / 4.0)
-        val i = floor(4000.0 * (l - 1.0) / 1461001.0)
-        l -= floor(1461.0 * i / 4.0) + 31.0
-        val k = floor(80.0 * l / 2447.0)
-        val y = 100.0 * (n - 49.0) + i + floor(k / 11.0)
-        return floor(y).toInt()
+        // 由 J2000 粗估年份，再用正算儒略日界钳回；总寿命 ≤0 兜底为 0。
+        var y = 2000 + floor((jd - JD_J2000) / 365.2425).toInt()
+        while (gregorianJdn(y + 1, 1, 1) - 0.5 <= jd) y++
+        while (gregorianJdn(y, 1, 1) - 0.5 > jd) y--
+        return y
+    }
+
+    /** 公历日期 → 儒略日数（正午口径，正算式与端口日期表同口径）。 */
+    private fun gregorianJdn(year: Int, month: Int, day: Int): Long {
+        val a = (14 - month) / 12
+        val yy = year + 4800 - a
+        val mm = month + 12 * a - 3
+        return day + (153 * mm + 2) / 5 + 365L * yy + yy / 4 - yy / 100 + yy / 400 - 32045
     }
 }

@@ -79,8 +79,9 @@ class RouteLineTest {
         val line = load()
         val march = line.segmentsOf("cpc")
         assertEquals("三节点两段", 2, march.size)
-        assertEquals("节点总数 3", 3, line.nodeCount)
-        assertEquals("一个 null 坐标节点", 1, line.gapNodeCount)
+        // nodeCount 含马克思两段四个槽位 + 长征三节点；gap 含马克思缺考端点 + 长征 null 节点。
+        assertEquals("节点总数 7", 7, line.nodeCount)
+        assertEquals("两个断档节点", 2, line.gapNodeCount)
         assertEquals("首段起年 1934", 1934, march.first().fromYear)
         assertEquals("次段止年 1934", 1934, march.last().toYear)
         assertTrue("含 null 节点的段标记断档", march.any { it.hasGap })

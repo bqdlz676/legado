@@ -28,7 +28,7 @@
    "nameEn": "ISS",
    "method": "球面几何：圆轨道 e=0、地球半径 6371 km、观测者海拔 0 m；ENU 矢量解算 az/el/斜距，仰角 ≥10° 判可见；单周期离线采样，非实时 TLE 预报",
    "max_elev_deg": 90.0,
-   "window_min": 3.17,
+   "window_min": 6.33,
    "range_km": 400.0,
    "azimuth_sweep_deg": 35.44,
    "entry_az_deg": 0.0,

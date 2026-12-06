@@ -10,7 +10,7 @@
 #   a) 必须有 XML —— 没有报告说明测试根本没执行；
 #   b) total >= 基线 —— 基线取自同目录 core-test-baseline.json（唯一权威来源）。
 #      为什么是下限而不是 ==：新增测试属正常演进，超过基线只打 notice 提示登记、不强红
-#      （与 Aggregate 3185 的口径一致）；低于基线说明 core 测试被删减/漏跑，必须 FAIL 并打印差值，
+#      （与 Aggregate 4571 的口径一致）；低于基线说明 core 测试被删减/漏跑，必须 FAIL 并打印差值，
 #      堵住「测试从 157 掉到 100，只要 total>0 照样 PASS」的缺口；
 #   c) failures + errors + skipped 全为 0 —— skipped 同样不允许，跳过等于没测。
 #
@@ -64,6 +64,7 @@ def main() -> int:
         return 1
 
     total = failures = errors = skipped = 0
+    skipped_cases = []
     for x in xmls:
         root = ET.parse(x).getroot()
         suites = [root] if root.tag == 'testsuite' else root.findall('testsuite')
@@ -72,6 +73,9 @@ def main() -> int:
             failures += int(s.get('failures', 0))
             errors += int(s.get('errors', 0))
             skipped += int(s.get('skipped', 0))
+            for tc in s.findall('testcase'):
+                if tc.find('skipped') is not None:
+                    skipped_cases.append(f"{tc.get('classname')}#{tc.get('name')}")
 
     print(f'core 测试总条数={total} 基线={baseline} failures={failures} errors={errors} skipped={skipped} XML={len(xmls)}')
 
@@ -79,7 +83,8 @@ def main() -> int:
         print(f'::error::core 单测失败 failures={failures} errors={errors}')
         return 1
     if skipped > 0:
-        print(f'::error::core 测试 skipped={skipped}（不允许跳过任何测试）')
+        names = '；'.join(sorted(skipped_cases)) if skipped_cases else '（未解析出名称）'
+        print(f'::error::core 测试 skipped={skipped}（不允许跳过任何测试）：{names}')
         return 1
     if total < baseline:
         # 下限闸：差值必须打出来，便于回看是被删了一部分还是整片漏跑。
@@ -88,7 +93,7 @@ def main() -> int:
               f'{os.path.basename(BASELINE_FILE)}）')
         return 1
     if total > baseline:
-        # 超基线不强红：与 Aggregate 3185 同口径；提示新增测试须在同一提交内登记基线文件。
+        # 超基线不强红：与 Aggregate 4571 同口径；提示新增测试须在同一提交内登记基线文件。
         print(f'::notice::core 测试总条数 {total} 较基线新增 {total - baseline} 条'
               f'（允许：新增测试须在同一提交内更新基线文件）')
     return 0

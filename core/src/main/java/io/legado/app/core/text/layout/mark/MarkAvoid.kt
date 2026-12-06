@@ -84,6 +84,7 @@ object MarkAvoid {
 
         val cellByOrdinal = frames.flatMap { it.cells }.associateBy { it.ordinal }
         val occupied = mutableSetOf<Int>()
+        val relieved = mutableSetOf<Pair<Int, Int>>()
         val records = mutableListOf<AvoidCell>()
 
         // 先按字位序分组争用；同一位上多条标记才进优先级裁决。
@@ -94,14 +95,19 @@ object MarkAvoid {
         for (ordinal in byOrdinal.toSortedMap().keys) {
             val contenders = byOrdinal.getValue(ordinal)
             val cell = cellByOrdinal[ordinal]
-            val usable = contenders.filter { it ->
-                val c = cellByOrdinal[it.second]
+            // 已作为顺延目标位入账的候选，不再回争本位，也不另记标点跳过留痕。
+            val active = contenders.filter { (seg, o) -> seg.spanId to o !in relieved }
+            val usable = active.filter { (seg, o) ->
+                val c = cellByOrdinal[o]
                 c != null && !c.isPunct
             }
 
+            // 全部候选已是顺延落点：本位无新裁决，直接收口。
+            if (active.isEmpty()) continue
+
             // 标点 / 缺字位：逐条跳过，不参与争用；线长不计这些位。
             if (usable.isEmpty()) {
-                for ((seg, o) in contenders) {
+                for ((seg, o) in active) {
                     records += AvoidCell(
                         spanId = seg.spanId, kind = seg.kind, ordinal = o,
                         kept = false, skippedPunct = true, rubyShifted = false,
@@ -130,7 +136,7 @@ object MarkAvoid {
                     val relief = findRelief(seg, occupied, cellByOrdinal)
                     records += AvoidCell(
                         spanId = seg.spanId, kind = seg.kind, ordinal = o,
-                        kept = relief != null, skippedPunct = false, rubyShifted = false,
+                        kept = false, skippedPunct = false, rubyShifted = false,
                         overlapped = true, relief = false, delayedTo = relief,
                     )
                     if (relief != null) {
@@ -143,6 +149,7 @@ object MarkAvoid {
                             overlapped = false, relief = true, delayedTo = null,
                         )
                         occupied += relief
+                        relieved += seg.spanId to relief
                     }
                 }
             }

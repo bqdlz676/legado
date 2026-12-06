@@ -380,7 +380,10 @@ object PrefetchWindowPlanner {
                 continue
             }
             // 字节余量用尽：占用未超限时按余量拦；占用已超限时靠提前淘汰腾位，本件不拦。
-            if (headroom > 0L && admittedBytes + est > headroom) {
+            // 过闸口径：已知实字节章、按已知正字节均值估算的章按推演占用参与余量拦截；
+            // 连均值都没有、仅按兜底常量估算的章，其字节是保守上沿留痕，不据此挤掉窗口候选。
+            val byteAccounted = knownBytes[chapter] != null || meanBytes != null
+            if (headroom > 0L && byteAccounted && admittedBytes + est > headroom) {
                 abandoned += AbandonedEntry(chapter, AbandonReason.OVER_BUDGET)
                 continue
             }
