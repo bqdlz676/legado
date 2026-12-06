@@ -53,7 +53,7 @@ object ShareCite {
 
     /**
      * 章节段：标题非空用标题；空标题把 0 起始序号翻成「第 N 章」；序号非法返 `null`。
-     * 序号 ≤ 0 视为脏数据回落省略章节段，不渲染「第零章」。
+     * 序号为负视为脏数据回落省略章节段，不渲染「第零章」——0 是合法序号（首章）。
      */
     private fun renderChapter(chapterIndex: Int, chapterTitle: String): String? {
         if (chapterTitle.isNotBlank()) return chapterTitle.trim()

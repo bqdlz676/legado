@@ -66,6 +66,12 @@ object LongImageFormat {
                 }
                 current += piece
                 currentCount += piece.length
+                if (currentCount > maxChars) {
+                    // 最少行数让位于字数硬上限：并入后已越上限就立刻闭屏，不把超长屏留到最后。
+                    segments += current
+                    current = mutableListOf()
+                    currentCount = 0
+                }
             }
         }
         if (current.isNotEmpty()) segments += current

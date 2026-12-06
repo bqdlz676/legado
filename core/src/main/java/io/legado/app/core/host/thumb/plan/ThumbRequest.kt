@@ -30,6 +30,9 @@ data class ThumbRequest(
         require(bookId.isNotBlank()) { "bookId must not be blank" }
     }
 
-    /** 去重判据：同一本书同一规格视为同一条请求，优先级取先到者。 */
+    /**
+     * 去重判据：同一本书同一规格视为同一条请求。
+     * 优先级不在键里：由 [ThumbPlanner] 合并同键请求时取更急的一档（预取先到、可视后到时升级为可视）。
+     */
     fun dedupKey(): String = "${bookId}|${spec.width}x${spec.height}|${spec.quality.name}"
 }

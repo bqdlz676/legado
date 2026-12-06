@@ -29,8 +29,12 @@ data class ShareContent(
     val signature: String,
 ) {
 
-    /** 正文总字数（不含标题 / 出处 / 落款）；供格式闸与目标可用性按长度判档。 */
-    val charCount: Int get() = paragraphs.sumOf { it.length }
+    /**
+     * 正文有效字数（不含标题 / 出处 / 落款）；供格式闸与目标可用性按长度判档。
+     * 只计非空白段落、并去掉段首尾空白：与 [isEmpty] 及 TextFormat 跳空白段后的实际渲染口径一致，
+     * 否则纯空白段会占字数，让闸口放行实际渲染为空的稿子。
+     */
+    val charCount: Int get() = paragraphs.filter { it.isNotBlank() }.sumOf { it.trim().length }
 
     /** 正文是否一字未含；空段落表与全空段落都算空。 */
     val isEmpty: Boolean get() = paragraphs.all { it.isBlank() }

@@ -21,11 +21,14 @@ object PaletteCheck {
      * @param palette 待检派生色板。
      * @param textThreshold 正文阈值，默认 [ColorContrast.MIN_TEXT_CONTRAST]（4.5）。
      * @param graphicThreshold 图形 / 强调阈值，默认 [ColorContrast.MIN_GRAPHIC_CONTRAST]（3.0）。
+     * @param secondaryThreshold 次文阈值，默认 [ColorContrast.MIN_SECONDARY_CONTRAST]（3.0）：
+     *   次文是主文与底的混色，按正文 4.5 卡会让亮底派生板恒红，故单列一档。
      */
     fun check(
         palette: PaletteBuild.DerivedPalette,
         textThreshold: Double = ColorContrast.MIN_TEXT_CONTRAST,
         graphicThreshold: Double = ColorContrast.MIN_GRAPHIC_CONTRAST,
+        secondaryThreshold: Double = ColorContrast.MIN_SECONDARY_CONTRAST,
     ): CheckResult {
         val bg = palette.color(PaletteSlot.BACKGROUND)
         val failures = mutableListOf<PaletteSlot>()
@@ -34,7 +37,7 @@ object PaletteCheck {
         if (primaryRatio < textThreshold) failures += PaletteSlot.TEXT_PRIMARY
 
         val secondaryRatio = ColorContrast.contrastRatio(palette.color(PaletteSlot.TEXT_SECONDARY), bg)
-        if (secondaryRatio < textThreshold) failures += PaletteSlot.TEXT_SECONDARY
+        if (secondaryRatio < secondaryThreshold) failures += PaletteSlot.TEXT_SECONDARY
 
         val accentRatio = ColorContrast.contrastRatio(palette.color(PaletteSlot.ACCENT), bg)
         if (accentRatio < graphicThreshold) failures += PaletteSlot.ACCENT

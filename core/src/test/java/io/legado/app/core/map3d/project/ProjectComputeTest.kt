@@ -76,7 +76,7 @@ class ProjectComputeTest {
     @Test
     fun `pick hits nearest within threshold`() {
         val markers = listOf(ScreenMarker(0, 10.0, 10.0), ScreenMarker(1, 20.0, 10.0))
-        val hit = PickTest.pick(10.0, 10.0, markers, 5.0)
+        val hit = MarkerPicker.pick(10.0, 10.0, markers, 5.0)
         assertTrue(hit != null)
         assertEquals(0, hit!!.index)
         assertEquals(0.0, hit.distancePx, 1e-9)
@@ -85,7 +85,7 @@ class ProjectComputeTest {
     @Test
     fun `pick threshold inclusive boundary`() {
         val markers = listOf(ScreenMarker(3, 15.0, 10.0))
-        val hit = PickTest.pick(10.0, 10.0, markers, 5.0)
+        val hit = MarkerPicker.pick(10.0, 10.0, markers, 5.0)
         assertTrue(hit != null)
         assertEquals(3, hit!!.index)
     }
@@ -93,16 +93,16 @@ class ProjectComputeTest {
     @Test
     fun `pick misses outside threshold`() {
         val markers = listOf(ScreenMarker(1, 30.0, 10.0))
-        assertNull(PickTest.pick(10.0, 10.0, markers, 5.0))
-        assertNull(PickTest.pick(10.0, 10.0, emptyList(), 5.0))
-        assertNull(PickTest.pick(Double.NaN, 10.0, markers, 5.0))
-        assertNull(PickTest.pick(10.0, 10.0, markers, -1.0))
+        assertNull(MarkerPicker.pick(10.0, 10.0, markers, 5.0))
+        assertNull(MarkerPicker.pick(10.0, 10.0, emptyList(), 5.0))
+        assertNull(MarkerPicker.pick(Double.NaN, 10.0, markers, 5.0))
+        assertNull(MarkerPicker.pick(10.0, 10.0, markers, -1.0))
     }
 
     @Test
     fun `pick tie keeps first`() {
         val markers = listOf(ScreenMarker(7, 0.0, 10.0), ScreenMarker(9, 0.0, -10.0))
-        val hit = PickTest.pick(0.0, 0.0, markers, 20.0)
+        val hit = MarkerPicker.pick(0.0, 0.0, markers, 20.0)
         assertEquals(7, hit!!.index)
     }
 

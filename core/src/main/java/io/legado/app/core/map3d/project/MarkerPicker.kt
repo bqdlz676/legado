@@ -15,7 +15,7 @@ data class ScreenMarker(
 )
 
 /**
- * 命中回执：最近标记下标与屏幕距离（像素）。无命中时 [PickTest.pick] 返 null。
+ * 命中回执：最近标记下标与屏幕距离（像素）。无命中时 [MarkerPicker.pick] 返 null。
  */
 data class PickedMarker(
     val index: Int,
@@ -31,7 +31,7 @@ data class PickedMarker(
  *  - 空列表、阈值非有限 / 负、查询点非有限、标记坐标非有限，一律返 null（安全不命中），
  *    不凭空造命中、不抛异常。
  */
-object PickTest {
+object MarkerPicker {
 
     fun pick(
         screenX: Double,

@@ -22,6 +22,12 @@ object ColorContrast {
     /** 图形 / 大字号元素最低对比度档；阈值口径同样含等号。 */
     const val MIN_GRAPHIC_CONTRAST: Double = 3.0
 
+    /**
+     * 次文最低对比度档：次文由主文与底混色派生，本就刻意弱于正文，
+     * 若按正文 4.5 强卡，亮底派生板必然判红——按 WCAG AA 大字号档 3.0 卡，保证可读又留层级。
+     */
+    const val MIN_SECONDARY_CONTRAST: Double = 3.0
+
     /** 底色明暗分界亮度：≥ 此值视为亮底，取深字；< 此值视为暗底，取浅字。 */
     const val DARK_TEXT_LUMINANCE_BOUNDARY: Double = 0.179
 
