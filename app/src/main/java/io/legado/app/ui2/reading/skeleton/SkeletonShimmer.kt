@@ -17,15 +17,16 @@ import io.legado.app.ui2.skin.spec.SkinSpec
 
 /**
  * 骨架扫光：一道低透明度横带从左向右循环扫过。
- * 幅度克制——高光 alpha 封顶 0.12；[SkinMotion.reduced] 为 true 时不挂动画，灰条静止。
+ * 幅度克制——高光 alpha 封顶 0.12；过渡钩子无条件注册，`SkinMotion.reduced` 为 true 时
+ * 取静止扫光位置、不跑循环（与书架骨架同一降级口径，避免运行时钩子顺序翻转）。
  * 取色只走 [spec] 色板（gold1 高光），组件内不硬编码颜色。
  */
 @Composable
 fun Modifier.skeletonShimmer(spec: SkinSpec = LocalSkin.current): Modifier {
-    if (spec.motion.reduced) return this
+    val reduced = spec.motion.reduced
 
     val transition = rememberInfiniteTransition(label = "skeleton-shimmer")
-    val sweep by transition.animateFloat(
+    val animatedSweep by transition.animateFloat(
         initialValue = -0.2f,
         targetValue = 1.2f,
         animationSpec = infiniteRepeatable(
@@ -37,6 +38,7 @@ fun Modifier.skeletonShimmer(spec: SkinSpec = LocalSkin.current): Modifier {
         ),
         label = "skeleton-shimmer-x",
     )
+    val sweep = if (reduced) 0.5f else animatedSweep
 
     return this.drawWithContent {
         drawContent()
