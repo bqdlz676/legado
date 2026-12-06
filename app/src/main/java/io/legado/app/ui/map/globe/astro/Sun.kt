@@ -54,7 +54,12 @@ object Sun {
         return Geo.direction(declination, subsolarLng)
     }
 
-    /** 太阳圆盘在世界空间的位置（距离锁定 400 单位）。 */
+    /**
+     * 太阳圆盘在世界空间的位置（距离锁定 400 单位）。
+     *
+     * 接线预留：当前仅 3D 太阳盘消费本方法；2D 屏幕边缘指示器只用 [direction] 的单位方向向量，
+     * 不乘 400 距离。待天球 / 地球仪世界空间内的金盘 sprite 渲染节点落地时，由该节点注入本方法结果。
+     */
     fun position(utcMillis: Long): Vec3 = direction(utcMillis) * GlobeConfig.SUN_DISTANCE
 
     /**

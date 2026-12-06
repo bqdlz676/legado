@@ -66,7 +66,12 @@ class AsterismLayer {
 
     fun groupByCode(code: String): AsterismGroup? = groups.firstOrNull { it.code == code }
 
-    fun allGroups(): List<AsterismGroup> = groups
+    /**
+     * 全量星官组导出（名册 / 图例面板预留）。当前生产未接星官表数据源、也无名册面板调用方，
+     * 私有化保留；接线前置（[loadGroups] 接入数据源）满足后再随面板开放。
+     * 注意：返回的是层内列表引用，重新开放时须改返回 `groups.toList()` 副本，避免外部篡改内部状态。
+     */
+    private fun allGroups(): List<AsterismGroup> = groups
 
     /** 星表主键 → 所属星官 code；未收录返回 null（N1 反查入口）。 */
     fun codeOfStar(starId: Long): String? = nameIndex.codeOf(starId)

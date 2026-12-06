@@ -206,16 +206,19 @@ class SkyBenchTest {
 
         // 三 layer 从内置 CSV 装载一次（等价宿主 DAO 喂入；DAO 未就位时空表不崩）。
         val constLayer = ConstellationLayer().apply { loadLines(loadConstellationLines()) }
-        val asterLayer = AsterismLayer().apply { loadGroups(loadAsterismGroups()) }
-        val fieldLayer = FieldAllocationLayer().apply { loadEntries(loadFieldEntries()) }
+        val asterGroups = loadAsterismGroups()
+        val asterLayer = AsterismLayer().apply { loadGroups(asterGroups) }
+        val fieldEntries = loadFieldEntries()
+        val fieldLayer = FieldAllocationLayer().apply { loadEntries(fieldEntries) }
 
         fun frameCpuPart() {
             val visible = projectBatch(cat, n, SkyViewMode.SKY_HEAVEN, 0.0, 0.0, xs, ys, mags, ids)
             picker.rebuild(xs, ys, mags, ids, visible)
-            // 三 layer 本帧路径计算：可见线段 / 成员组 / 分野条目（纯 JVM 持有者，不碰 Canvas）。
+            // 三 layer 本帧路径计算：可见线段 / 按 code 反查成员 / 按州域过滤条目
+            // （纯 JVM 持有者，不碰 Canvas；全量名册 / 条目导出未接面板，不外露）。
             constLayer.visibleSegments()
-            asterLayer.allGroups()
-            fieldLayer.allEntries()
+            asterLayer.membersOfCode(asterGroups.firstOrNull()?.code.orEmpty())
+            fieldLayer.entriesForRegion(fieldEntries.firstOrNull()?.regionName.orEmpty())
         }
 
         repeat(WARM_ROUNDS) { frameCpuPart() }

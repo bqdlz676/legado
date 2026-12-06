@@ -58,8 +58,11 @@ class StarStore(
      * @return 命中条数（写入 `out[0..count-1]`）；`out` 容量不足时只写到容量上限。
      *
      * 口径：赤经跨 0°/360° 的矩形由上层拆成两段分别调用，本方法只做单调区间比较。
+     *
+     * 私有化保留：当前生产无矩形窗口 / 框选裁剪调用方，本方法不再对外暴露；待区域框选、
+     * 视场矩形裁剪接线落地时再评估开放（恢复时须遵守同一零分配 `out` 缓冲口径）。
      */
-    fun queryRect(
+    private fun queryRect(
         raMin: Double,
         raMax: Double,
         decMin: Double,

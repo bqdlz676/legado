@@ -92,5 +92,10 @@ class FieldAllocationLayer {
     fun memberIdsForRegion(region: String): List<Long> =
         asterismCodesForRegion(region).flatMap { memberIds[it].orEmpty() }
 
-    fun allEntries(): List<FieldEntry> = entries
+    /**
+     * 全量分野条目导出（图例 / 对照表面板预留）。当前生产只走过滤型查询，无全量列表面板调用方，
+     * 私有化保留；待分野图例面板接线落地时再评估开放。
+     * 注意：返回的是层内列表引用，重新开放时须改返回 `entries.toList()` 副本，避免外部篡改内部状态。
+     */
+    private fun allEntries(): List<FieldEntry> = entries
 }

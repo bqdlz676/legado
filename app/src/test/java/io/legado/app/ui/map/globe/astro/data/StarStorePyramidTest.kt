@@ -87,24 +87,18 @@ class StarStorePyramidTest {
     }
 
     @Test
-    fun `双层扫描矩形拾取与最近邻叠加金字塔层`() {
+    fun `最近邻双层扫描叠加金字塔层并走高位编码解码`() {
         val store = StarStore(catalog())
         val dir = tmpDir("store-dual-")
         writeShard(dir, 1, listOf(pyrRow(2004, "12.5", "30.0", "8.0", "0.5")))
         store.ensurePyramid(1, dir)
 
-        val out = IntArray(8)
-        val count = store.queryRect(10.0, 15.0, 20.0, 40.0, out)
-        assertEquals(1, count)
-        val idx = out[0]
-        // 改坏：若查询不扫金字塔层，矩形内命中为 0，下一行 count 断言先红；
-        // 若编码基准错位，isPyramidIndex 判定变红。
-        assertTrue(store.isPyramidIndex(idx))
-        assertEquals(0, store.pyramidSlot(idx))
-        assertEquals(2004L, store.pyramidIdAt(store.pyramidSlot(idx)))
-
+        // 双层扫描与金字塔高位编码口径由最近邻用例承载（矩形拾取入口已私有化，不再外露）。
+        // 改坏：若最近邻不扫金字塔层，(12.5, 30.0) 只能回落 L0 远星，isPyramidIndex 先红；
+        // 若编码基准错位，pyramidSlot 解码变红；若槽位回取不到主键，pyramidIdAt 断言变红。
         val nearest = store.nearest(12.5, 30.0)
         assertTrue(store.isPyramidIndex(nearest))
         assertEquals(0, store.pyramidSlot(nearest))
+        assertEquals(2004L, store.pyramidIdAt(store.pyramidSlot(nearest)))
     }
 }
