@@ -52,7 +52,7 @@ object PunctBudget {
         var dropped = 0
 
         val order = proposals.indices.sortedWith(
-            compareByDescending { proposals[it].priority }.thenBy { it },
+            compareByDescending<Int> { proposals[it].priority }.thenBy { it },
         )
 
         for (i in order) {

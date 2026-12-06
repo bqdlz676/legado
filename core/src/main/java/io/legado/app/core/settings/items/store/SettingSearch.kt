@@ -48,7 +48,7 @@ object SettingSearch {
 
     /** 单项最佳命中：按 name → group → label 优先级取最先命中的域。 */
     private fun evaluate(entry: SearchEntry, query: String): SearchHit? {
-        matchField(entry, entry.name, MatchField.NAME, query)
+        return matchField(entry, entry.name, MatchField.NAME, query)
             ?: matchField(entry, entry.group, MatchField.GROUP, query)
             ?: matchField(entry, entry.label, MatchField.LABEL, query)
     }

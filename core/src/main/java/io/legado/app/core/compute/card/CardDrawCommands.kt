@@ -68,10 +68,10 @@ object CardCommandBuilder {
         footer: String,
     ): List<DrawCommand> {
         val cmds = mutableListOf<DrawCommand>()
-        cmds += DrawRect(0, 0, plate.widthPx, plate.heightPx, COLOR_PAPER)
+        cmds += DrawCommand.DrawRect(0, 0, plate.widthPx, plate.heightPx, COLOR_PAPER)
 
         if (title.isNotEmpty()) {
-            cmds += DrawText(
+            cmds += DrawCommand.DrawText(
                 plate.paddingPx, plate.paddingPx, title,
                 COLOR_INK, TITLE_SIZE_PX, TextAlign.Start,
             )
@@ -81,17 +81,17 @@ object CardCommandBuilder {
         for (line in bodyLines) {
             if (line.text.isEmpty()) continue
             val x = plate.paddingPx + if (line.isFirst) INDENT_PX else 0
-            cmds += DrawText(x, y, line.text, COLOR_INK, BODY_SIZE_PX, TextAlign.Start)
+            cmds += DrawCommand.DrawText(x, y, line.text, COLOR_INK, BODY_SIZE_PX, TextAlign.Start)
             y += CardPlates.BODY_LINE_PX
         }
 
         if (footer.isNotEmpty()) {
-            cmds += DrawLine(
+            cmds += DrawCommand.DrawLine(
                 plate.paddingPx, plate.footerTopPx,
                 plate.widthPx - plate.paddingPx, plate.footerTopPx,
                 COLOR_GOLD, 1,
             )
-            cmds += DrawText(
+            cmds += DrawCommand.DrawText(
                 plate.paddingPx, plate.footerTopPx + 4, footer,
                 COLOR_MUTED, FOOTER_SIZE_PX, TextAlign.Start,
             )
