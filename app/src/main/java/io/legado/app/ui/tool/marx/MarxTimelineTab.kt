@@ -1,6 +1,7 @@
 package io.legado.app.ui.tool.marx
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -268,10 +270,9 @@ internal fun SheetRow(label: String, value: String) {
 
 /** 竖向滚动安全壳：内容超高时可滚，空态不崩。 */
 @Composable
-private fun Modifier.verticalScrollSafe(): Modifier = this.then(
-    androidx.compose.foundation.verticalScroll(rememberScrollState()),
-)
+private fun Modifier.verticalScrollSafe(): Modifier =
+    this.verticalScroll(rememberScrollState())
 
 /** 无 ripple 点击口径（与卡片既有手势一致的轻量回调槽）。 */
 private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier =
-    this.then(androidx.compose.foundation.clickable(onClick = onClick))
+    this.clickable(onClick = onClick)

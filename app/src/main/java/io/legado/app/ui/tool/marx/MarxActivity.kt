@@ -19,7 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -177,7 +177,7 @@ private fun MarxTabRow(tabIndex: Int, onSelect: (Int) -> Unit) {
                     .padding(vertical = 6.dp)
                     .then(
                         if (selected) {
-                            border(1.dp, InkTokens.BRAND_GOLD, RoundedCornerShape(8.dp))
+                            Modifier.border(1.dp, InkTokens.BRAND_GOLD, RoundedCornerShape(8.dp))
                         } else {
                             Modifier
                         },

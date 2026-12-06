@@ -1,6 +1,7 @@
 package io.legado.app.ui.tool.marx
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -194,7 +195,9 @@ internal fun RouteSheetContent(segment: RouteSegment) {
         }
         SheetRow(label = "年份", value = yearText)
         segment.points.firstOrNull { it.lon != null && it.lat != null }?.let { point ->
-            SheetRow(label = "坐标", value = "${"%.4f".format(point.lon)}, ${"%.4f".format(point.lat)})
+            val lonText = "%.4f".format(point.lon)
+            val latText = "%.4f".format(point.lat)
+            SheetRow(label = "坐标", value = "$lonText, $latText")
         }
         Spacer(Modifier.height(10.dp))
         BasicText(
@@ -210,4 +213,4 @@ internal fun routePersonOfSegmentId(segmentId: String): String =
 
 /** 无 ripple 点击槽。 */
 private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier =
-    this.then(androidx.compose.foundation.clickable(onClick = onClick))
+    this.clickable(onClick = onClick)
