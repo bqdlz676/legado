@@ -29,11 +29,12 @@ concurrency:
   cancel-in-progress: false
 
 # 口径与护栏（改动前先读）：
-# - 基线测试数 4571 的权威来源：docs/台账-CI转绿登记.md（历史 3185 出自 run 45404217394 / commit a978f15）。
+# - app 基线单一来源：data_scripts/app-test-baseline.json（历史 3185 出自 run 45404217394 / commit a978f15；
 #   2026-12-05 合流点 wip/a2fix-join 修完编译红后 app 全量跑绿：run 47587309810 实测 shard+rhino=4477、
 #   slow-bench=94（该 94 条此前因产物名 `test-results-slow-bench` 与下载通配 `test-results-slow-bench-*` 不匹配被漏求和），
-#   修复命名后全量总条数=4571，均 0 失败 0 跳过。
-# - 汇总 job 硬断言：各分片 JUnit XML 的 tests= 求和不得低于 4571；少于即 FAIL 并打印差值（防分片漏测的唯一保险）。
+#   修复命名后全量总条数=4571，均 0 失败 0 跳过）。数字只写在该 JSON，本文件注释不抄数字。
+# - 汇总 job 硬断言：各分片 JUnit XML 的 tests= 求和不得低于 app-test-baseline.json 中的基线；少于即 FAIL 并打印差值
+#   （防分片漏测的唯一保险）。基线文件缺失/损坏/非正整数同样 FAIL（fail-closed）。
 # - 全程不使用 continue-on-error、不用 if: always() 掩盖失败；测试类不静默删减——
 #   Q-246 起 Rhino 阻塞求值类从 4 分片排除，平移到独立 rhino-eval-tests job 执行，断言总数不变；
 #   任一 shard / rhino job 失败都会阻断汇总。
@@ -1170,11 +1171,19 @@ jobs:
           python3 - <<'PY' 2>&1 | tee aggregate.log
           import glob, os, re, sys, json
           import xml.etree.ElementTree as ET
-          # 基线 4571：历史 3185 出自 run 45404217394 (commit a978f15)。
-          # 2026-12-05 合流点 wip/a2fix-join 修完编译红后 app 全量跑绿：
-          # run 47587309810 shard+rhino=4477、slow-bench=94（曾因产物名不匹配被漏求和），
-          # 修复后全量=4571，0 失败 0 跳过。
-          BASELINE = 4571
+          # 基线单一来源：data_scripts/app-test-baseline.json（对齐 core 的 core-test-baseline.json 口径）。
+          # 为什么抽 JSON 而非内联常量：app 基线若缺失/损坏/非正整数即判红（fail-closed），
+          # 防止「把常量下调绕过下限闸」的静默削弱；数字只写在一处，台账/注释不抄数字。
+          BASELINE_FILE = 'data_scripts/app-test-baseline.json'
+          if not os.path.isfile(BASELINE_FILE):
+              sys.exit(f'::error::app 基线文件缺失：{BASELINE_FILE}')
+          try:
+              with open(BASELINE_FILE, encoding='utf-8') as fh:
+                  BASELINE = int(json.load(fh)['test_total_baseline'])
+          except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+              sys.exit(f'::error::app 基线文件解析失败：{BASELINE_FILE}（{exc}）')
+          if BASELINE <= 0:
+              sys.exit(f'::error::app 基线值非法：{BASELINE}（必须为正整数，禁止低阈值绕过下限闸）')
           xmls = sorted(glob.glob('results/**/*.xml', recursive=True))
           if not xmls:
               sys.exit('::error::未找到任何分片 JUnit XML 报告')
@@ -1243,7 +1252,7 @@ jobs:
   # Android 链下游；非码变车道下本 job 给出本车道的显式成功结论。
   # 假绿红线：本 job 不用 continue-on-error、不用 if: always()、不通过跳过测试冒充通过；
   # static-gate 失败时本 job 随 needs 失败传播，不产出 success 结论。它不替代码变车道的
-  # 4571 基线总数断言——那条结论只由 test-aggregate 在码变车道给出。
+  # app 基线总数断言——那条结论只由 test-aggregate 在码变车道给出（基线见 data_scripts/app-test-baseline.json）。
   lane-summary:
     name: Lane summary (docs-only / scripts-only gate)
     needs: [classify-paths, static-gate]
