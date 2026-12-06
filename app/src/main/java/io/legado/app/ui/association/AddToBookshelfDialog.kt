@@ -43,6 +43,7 @@ import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
+import kotlinx.coroutines.CancellationException
 
 /**
  * 添加书籍链接到书架，需要对应网站书源
@@ -176,7 +177,12 @@ class AddToBookshelfDialog() : DialogFragment() {
                                 return@execute book
                             }
                         }
-                    } catch (_: Exception) {
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // 单个书源解析/匹配失败不中断其余书源的回退遍历，跳过该源继续尝试下一个；
+                        // 遍历结束仍无匹配时外层会抛“未找到匹配书源”。
+                        AppLog.put("按详情页正则匹配书源失败，跳过 ${source.bookSourceName}", e)
                     }
                 }
                 throw NoStackTraceException("未找到匹配书源")
