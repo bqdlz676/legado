@@ -14,14 +14,14 @@
   "source": {
     "file": "allusion.txt",
     "rows": 31725,
-    "bytes": 4011733,
-    "sha256": "98c8890969c5af9f8dbcd87040cc986724540ad39993891ccea7ab98c927c574"
+    "bytes": 4013601,
+    "sha256": "165586dbe8346e2faac8787dcb6a245435dfd437c7994b79c1b061e522724e01"
   },
   "files": {
     "by_source.tsv": {
-      "rows": 6445,
-      "bytes": 404245,
-      "sha256": "a2814b87b03162a1f5cba86d957e7dfb4c9dba92826aa99d083875c2307964f1"
+      "rows": 6441,
+      "bytes": 404176,
+      "sha256": "a76ddb83f99166884f77a632e3356164468a5af209d6235437d629972fb61003"
     },
     "by_confidence.tsv": {
       "rows": 3,
@@ -30,13 +30,13 @@
     },
     "by_term.tsv": {
       "rows": 31725,
-      "bytes": 836341,
-      "sha256": "2117caeba6ecf273e1de7093103abbdbde59ddecabb3dfe731605bce9a245575"
+      "bytes": 836345,
+      "sha256": "d9f32164f0a3335407c827d6706f454518aeafac5eb06009cf0502ac6e6069ec"
     },
     "by_head2.tsv": {
       "rows": 20392,
-      "bytes": 1899922,
-      "sha256": "95a3f2fe50e02542dafc52074ffa6091a31f6fe953fd14f7c7b0041ee8d7e279"
+      "bytes": 1901790,
+      "sha256": "b93623d5f34421432203dc937ac7dda120c1479b3ebc12d48fc96b5043c6f7dd"
     },
     "by_head2_stats.tsv": {
       "rows": 20392,
@@ -44,14 +44,14 @@
       "sha256": "b329eb2982ce1576c537e5a8d5d16331d4666f22e151ef58accc22520502dfb2"
     },
     "allusion_stats.tsv": {
-      "rows": 6445,
-      "bytes": 189460,
-      "sha256": "6088a1bdac2983492d6eadac75f79cb439eb45cdaa9043f8107aad415f5eb84b"
+      "rows": 6441,
+      "bytes": 189347,
+      "sha256": "2cae6dcddc559abd650cf9253d0470467511c8f063ddfcbe898d80a2a5d19464"
     }
   },
   "totals": {
     "entries": 31725,
-    "books": 6445,
+    "books": 6441,
     "firstChars": 3174,
     "head2Buckets": 20392,
     "head2Single": 0,
@@ -65,5 +65,5 @@
       "low": 6985
     }
   },
-  "generatedAt": "2026-12-04T05:03:16+08:00"
+  "generatedAt": "2026-12-07T00:57:21+08:00"
 }

@@ -30,7 +30,8 @@
   allusion_polysemy.tsv      lemma  allusion  candidates  note（≥2 出处挂牌）
   allusion_prefix_audit.tsv  allusion_id  allusion  lemma  lemma_id  tier  basis
 台账：app/src/main/assets/_unresolved/allusion.tsv（仅回写本脚本段）；
-      app/src/main/assets/_unresolved/_retired.tsv（销账留痕追加）。
+      销账留痕 _retired：扁平台账 _retired.tsv 已废弃，现为分片
+      _unresolved/_retired/part-*.tsv，本脚本兼容两种输入。
 """
 
 from __future__ import annotations
@@ -52,6 +53,7 @@ BOOKS_DIR = ASSETS / "books"
 CATALOG_TSV = BOOKS_DIR / "_catalog.tsv"
 LEDGER = ASSETS / "_unresolved" / "allusion.tsv"
 RETIRED = ASSETS / "_unresolved" / "_retired.tsv"
+RETIRED_DIR = ASSETS / "_unresolved" / "_retired"
 PEOPLE_L1 = ASSETS / "people" / "person_l1.txt"
 PEOPLE_ALIAS = ASSETS / "people" / "person_alias_src.tsv"
 ANCIENT_ALIAS = ASSETS / "map" / "ancient" / "ancient_alias.tsv"
@@ -632,12 +634,37 @@ def render_ledger(corpus: Corpus, result: dict) -> tuple[str, list[dict]]:
     return "\n".join(body) + "\n", retired
 
 
+def _retired_shard_files() -> list[Path]:
+    """列既有 _retired/part-*.tsv；按文件名排序保证重写顺序可复现。"""
+    if not RETIRED_DIR.is_dir():
+        return []
+    return sorted(p for p in RETIRED_DIR.iterdir()
+                  if p.name.startswith("part-") and p.suffix == ".tsv")
+
+
+def _read_retired_existing() -> list[str]:
+    """读既有销账留痕数据行：优先扁平台账；扁平已废弃时读分片全量。
+
+    跳过各文件的注释行与表头行；返回原始数据行（逐字保留，不重排）。
+    """
+    if RETIRED.exists():
+        rows: list[str] = []
+        for raw in RETIRED.read_text(encoding="utf-8").splitlines():
+            if raw.startswith("#") or raw.startswith("id\t"):
+                continue
+            rows.append(raw)
+        return rows
+    rows = []
+    for shard in _retired_shard_files():
+        for raw in shard.read_text(encoding="utf-8").splitlines():
+            if raw.startswith("#") or raw.startswith("id\t"):
+                continue
+            rows.append(raw)
+    return rows
+
+
 def render_retired(new_retired: list[dict]) -> str:
-    existing: list[str] = []
-    for raw in RETIRED.read_text(encoding="utf-8").splitlines():
-        if raw.startswith("#") or raw.startswith("id\t"):
-            continue
-        existing.append(raw)
+    existing = _read_retired_existing()
     existing_ids = {r.split("\t")[0] for r in existing}
     cols = ["id", "domain", "subject", "retiredFromSource", "retiredAtUtc", "note"]
     additions = [r for r in new_retired if r["id"] not in existing_ids]
@@ -683,7 +710,9 @@ def write_outputs(resolved: list[dict], polysemy: list[dict],
     POLYSEMY_TSV.write_text(render_polysemy(polysemy), encoding="utf-8")
     AUDIT_TSV.write_text(render_audit(audit), encoding="utf-8")
     LEDGER.write_text(ledger_text, encoding="utf-8")
-    RETIRED.write_text(retired_text, encoding="utf-8")
+    # 分片化后扁平 _retired.tsv 已废弃：不回写重建，新增留痕由 collect-unresolved 分片流程落盘。
+    if not _retired_shard_files():
+        RETIRED.write_text(retired_text, encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -770,13 +799,21 @@ def main() -> int:
     if args.check:
         errors: list[str] = []
         for path, text in ((RESOLVED_TSV, resolved_text), (POLYSEMY_TSV, polysemy_text),
-                           (AUDIT_TSV, audit_text), (LEDGER, ledger_text),
-                           (RETIRED, retired_text)):
+                           (AUDIT_TSV, audit_text), (LEDGER, ledger_text)):
             if not path.exists():
                 errors.append(f"缺产物: {path.name}")
                 continue
             if path.read_text(encoding="utf-8") != text:
                 errors.append(f"{path.name} 与重算不一致（幂等失败）")
+        # retired 销账留痕：扁平在则逐字节比对；已分片则核对记录不缺、不重。
+        if RETIRED.exists():
+            if RETIRED.read_text(encoding="utf-8") != retired_text:
+                errors.append("_retired.tsv 与重算不一致（幂等失败）")
+        else:
+            existing_ids = {r.split("\t")[0] for r in _read_retired_existing()}
+            missing = [r["id"] for r in retired_new if r["id"] not in existing_ids]
+            if missing:
+                errors.append(f"_retired 分片缺销账记录 {len(missing)} 条")
         if errors:
             for e in errors[:20]:
                 print("CHECK-FAIL:", e, file=sys.stderr)

@@ -28491,3 +28491,37 @@ rel-exp-27378	房基	张田	associate	1	秦	龙江船厂志		544	其地东抵城
 rel-exp-27379	乔木	周莲	associate	1		龙江船厂志		556	客曰：“南有乔木，不可休息	公版语料·龙江船厂志:556	low	158	books/龙江船厂志.txt	cooccur
 rel-exp-27380	于广	田良	associate	1		龙江船厂志		580	岂遂至废灭若此哉＃澨财贿于广野中，欲无侵蚀之患，不为深墉固门	公版语料·龙江船厂志:580	low	45	books/龙江船厂志.txt	cooccur
 rel-exp-27381	钱干	刘复	associate	1		龙江船厂志		835	至每船给钱干缗，虽损半犹可以办，则又曰何士安之阔略乃若此耶	公版语料·龙江船厂志:835	low	80	books/龙江船厂志.txt	cooccur
+rel-27382	吳永汝	鄒祗謨	夫妻	1	清·女				CBDB 亲属关系：丈夫	cbdb:assoc	medium	0		cbdb-kinship
+rel-27383	程襄龍	程御龍	兄弟	1	清				CBDB 亲属关系：兄	cbdb:assoc	medium	0		cbdb-kinship
+rel-27384	富弼	韓樞	associate	1	宋				CBDB 亲属关系：母舅	cbdb:assoc	medium	0		cbdb-kinship
+rel-27385	程敏政	李賢	父子	1	明				CBDB 亲属关系：岳父	cbdb:assoc	medium	0		cbdb-kinship
+rel-27386	趙佶	蔡京	associate	1	唐				CBDB 亲属关系：姻親	cbdb:assoc	medium	0		cbdb-kinship
+rel-27387	蘇頌	蘇繹	associate	1	宋				CBDB 亲属关系：姑母	cbdb:assoc	medium	0		cbdb-kinship
+rel-27388	張榮	華浣芳	夫妻	1	明				CBDB 亲属关系：妾	cbdb:assoc	medium	0		cbdb-kinship
+rel-27389	王安	王彥暉	父子	1	唐				CBDB 亲属关系：父	cbdb:assoc	medium	0		cbdb-kinship
+rel-27390	何謙	何伸	父子	1	清				CBDB 亲属关系：父	cbdb:assoc	medium	0		cbdb-kinship
+rel-27391	黃孝綽	黃莘	父子	1	宋				CBDB 亲属关系：子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27392	胡玘	胡革	父子	1	宋				CBDB 亲属关系：五子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27393	郭天祐	郭郁	父子	1	元				CBDB 亲属关系：長子; 第一子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27394	呂好問	呂本中	父子	1	宋				CBDB 亲属关系：長子; 第一子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27395	徐定	徐瑄	父子	1	宋				CBDB 亲属关系：四子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27396	汪愷	王文麗	母子	1	宋				CBDB 亲属关系：母	cbdb:assoc	medium	0		cbdb-kinship
+rel-27397	吳漢英	陳道蘊	夫妻	1	宋				CBDB 亲属关系：妻子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27398	宋濂	朱震亨	父子	1	明				CBDB 亲属关系：子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27399	任凱	屠鏡心	associate	1	清				CBDB 亲属关系：伯叔母	cbdb:assoc	medium	0		cbdb-kinship
+rel-27400	蘇緘	蘇頌	父子	1	宋				CBDB 亲属关系：從子;姪子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27401	范淑	范元亨	兄弟	1	清·女				CBDB 亲属关系：兄	cbdb:assoc	medium	0		cbdb-kinship
+rel-27402	宋濂	鄭淵	父子	1	明				CBDB 亲属关系：父	cbdb:assoc	medium	0		cbdb-kinship
+rel-27403	方孝孺	鄭濂	父子	1	明				CBDB 亲属关系：祖父	cbdb:assoc	medium	0		cbdb-kinship
+rel-27404	張景晟	張溥	父子	1	宋				CBDB 亲属关系：長子; 第一子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27405	吳寧	吳寬	兄弟	1	明				CBDB 亲属关系：弟	cbdb:assoc	medium	0		cbdb-kinship
+rel-27406	蕭思溫	耶律賢	父子	1	遼				CBDB 亲属关系：女婿	cbdb:assoc	medium	0		cbdb-kinship
+rel-27407	董華宗	董遵	父子	1	明				CBDB 亲属关系：子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27408	章懋	董遵	父子	1	明				CBDB 亲属关系：子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27409	樓鑰	汪大猷	associate	1	宋				CBDB 亲属关系：母舅	cbdb:assoc	medium	0		cbdb-kinship
+rel-27410	樓鑰	樓璩	父子	1	宋				CBDB 亲属关系：父	cbdb:assoc	medium	0		cbdb-kinship
+rel-27411	李心傳	李舜臣	父子	1	宋				CBDB 亲属关系：父	cbdb:assoc	medium	0		cbdb-kinship
+rel-27412	許英	沈濤	父子	1	明				CBDB 亲属关系：子	cbdb:assoc	medium	0		cbdb-kinship
+rel-27413	馬曰璐	馬曰琯	兄弟	1	清				CBDB 亲属关系：兄	cbdb:assoc	medium	0		cbdb-kinship
+rel-27414	吳瞻泰	鮑倚雲	父子	1	清				CBDB 亲属关系：孫女婿	cbdb:assoc	medium	0		cbdb-kinship
+rel-27415	蕭揔	蕭隨	父子	1	宋				CBDB 亲属关系：從子;姪子	cbdb:assoc	medium	0		cbdb-kinship

@@ -1,14 +1,14 @@
 {
  "schemaVersion": 1,
  "topic": "marx",
- "lastUpdated": "2026-12-03",
+ "lastUpdated": "2026-12-07",
  "counts": {
   "years": 69,
   "events": 112,
   "works": 32,
   "concepts": 66,
   "routes": 22,
-  "unresolved": 27,
+  "unresolved": 25,
   "license": "已落",
   "crossPoints": [
    "伦敦",
@@ -40,8 +40,8 @@
   {
    "path": "app/src/main/assets/topics/marx/timeline.json",
    "rows": 262,
-   "bytes": 122861,
-   "sha256": "438e5f4a9ea21339c4510a508b941f2bd8d7b0e6e2422b71a7d5bd5a08332793"
+   "bytes": 122904,
+   "sha256": "abefe651ad2a698b3bad41a41006921680f3060b43ba595b38e34951a2bd5f34"
   },
   {
    "path": "app/src/main/assets/topics/marx/concepts.json",
@@ -52,20 +52,20 @@
   {
    "path": "app/src/main/assets/topics/marx/routes.json",
    "rows": 22,
-   "bytes": 8938,
-   "sha256": "02125124c761a6168401af05e40073134e521c9cf38b1aa1709e1f9786917c25"
+   "bytes": 9101,
+   "sha256": "ba518aac5fec423233873ae170bbf9813dc15cbe13b1c2fd395959abd9a5d348"
   },
   {
    "path": "app/src/main/assets/topics/marx/sources.md",
-   "rows": 110,
-   "bytes": 15611,
-   "sha256": "7ceb4109e0fb2b5adde8114ec92c047ea42ea4b60e41e4c07269a8f8f2720bbd"
+   "rows": 134,
+   "bytes": 19862,
+   "sha256": "2cb52d5cfb1d46f97020bc7088da9cc47f1c67c2c5c26c967445bf43b6c5fb67"
   },
   {
    "path": "app/src/main/assets/topics/marx/marx_unresolved.tsv",
-   "rows": 28,
-   "bytes": 8016,
-   "sha256": "bdb7ee14789062abf68c588280ae6a84eb401e628f0f246b3c7721a174b59d1e"
+   "rows": 26,
+   "bytes": 7705,
+   "sha256": "4d26c579b48c1cbdf37ff7c8b66ae41501f7df90abf649f36d850a76ac0f9c1c"
   }
  ]
 }

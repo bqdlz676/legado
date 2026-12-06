@@ -3,9 +3,10 @@
 
 职责（对应 `docs/派单队列.md` 第 1287 行「清单」条）：
 - ``--update``：扫描 ``app/src/main/assets/`` 下纳入登记口径的业务数据产物，
-  逐件记 ``path / domain / rows / bytes / sha256 / generator / legacy_flat``，
-  汇总 ``schemaVersion / generated_at / 按域 confidence 分布``，写进
-  ``assets/data_manifest.json``。时间戳只写进清单，不进任何数据行（第 1285 行「幂等」条）。
+  逐件记 ``path / domain / rows / bytes / sha256 / generator / snapshot /
+  legacy_flat / has_source / source``，汇总 ``schemaVersion / generated_at /
+  按域 confidence 分布``，写进 ``assets/data_manifest.json``。时间戳只写进清单，
+  不进任何数据行（第 1285 行「幂等」条）。
 - ``--check``：把磁盘实况与清单逐文件比对，输出末行门禁行；不一致 exit 1。
 
 纳入口径（只登记业务数据产物；阅读器壳资源不登记）：
@@ -211,6 +212,30 @@ PATH_GENERATOR = {
     "entity/shijing_notes.tsv": "import-legacy-luowen.py",
     "people/person_alias_src.tsv": "build-person-alias-expand.py",
     "people/person_alias_unresolved.tsv": "build-person-alias-expand.py",
+    "people/person_alias.tsv": "build-person-alias-expand.py",
+    "people/person_bio.tsv": "build-person-bio.py",
+    # ---- 2026-12-06 漏标回写：人物根目录派生表归属（脚本名经产物脚本 grep 落地核对）----
+    "people/office_index.json": "build-person-office.py",
+    "people/office_name.tsv": "build-person-office.py",
+    "people/person_relation_pairs.tsv": "build-person-relation.py",
+    "people/person_conflict_taxonomy.tsv": "build-person-conflict-review.py",
+    "people/person_disambiguated.tsv": "build-person-conflict-review.py",
+    "people/person_events_conflicts.tsv": "build-person-conflict-review.py",
+    "people/person_review_unresolved.tsv": "build-person-conflict-review.py",
+    "people/person_events_new.tsv": "build-person-events-expand.py",
+    # 名物动物两表（产物脚本 build-entity-expansion.py grep 落地核对）。
+    "entity/animal.tsv": "build-entity-expansion.py",
+    "entity/animal_unresolved.tsv": "build-entity-expansion.py",
+    # 词典骨架/缺口扫描（build-book-skeleton.py 产物）。
+    "lexicon/book_gaps.tsv": "build-book-skeleton.py",
+    "lexicon/book_skeleton.tsv": "build-book-skeleton.py",
+    # 神祇/星官考据（build-deity-pantheon.py / astro_build_index.py 产物）。
+    "astro/deity.tsv": "build-deity-pantheon.py",
+    "astro/deity_relation.tsv": "build-deity-pantheon.py",
+    "astro/deity_unresolved.tsv": "build-deity-pantheon.py",
+    "astro/asterisms_index.tsv": "astro_build_index.py",
+    # 纪年年号分片（build-era.py 产物，原误标 legacy:no-generator）。
+    "era.json": "build-era.py",
 }
 
 # 目录前缀 → 生成脚本（分片文件名随代码变化，按目录归属反查）。
@@ -229,6 +254,8 @@ DIR_GENERATOR = {
     "reading/": "build-reading-assets.py",
     "map/world/": "build-world-places.py",
     "lexicon/allusion/": "build-allusion-lemma.py",
+    # 人物出场分片（767+ 件 JSON 分片，由 build-person-events.py 落盘；目录前缀反查）。
+    "people/events/": "build-person-events.py",
 }
 
 # 旧项目快照迁入的语料：源头是 `Luowen/app/src/main/assets/books/` 与
@@ -246,11 +273,78 @@ SNAPSHOT_BY_GENERATOR = {
     "build-ancient-coords.py": ["coords-geonames-cn-20261202", "coords-nga-gns-20261202"],
     "build-world-places.py": ["geonames-20261202"],
     "build-char-cn-expand-20261202.py": ["dict-20261202"],
+    # ---- 2026-12-06 漏标回写补快照指针（清单 §3.3；目录名经 _cache/ 落地核对）----
+    # 书籍：四库数字化本 → classics；英文公版 → books-en（按 catalog 来源类分流，数组并列登记）。
+    "build-books.py": ["classics-20261202", "books-en-20261206"],
+    # 人物 CBDB 快照族（CBDB CC BY-NC 4.0 非商用，署名位保留）。
+    "build_people.py": ["people-20261202"],
+    "harden-people.py": ["people-20261202"],
+    "build-person-l1.py": ["people-20261202"],
+    "align-person-l1.py": ["people-20261202"],
+    "build-person-alias-expand.py": ["people-20261202"],
+    "build-person-office.py": ["people-20261202"],
+    "build-person-relation.py": ["people-20261202"],
+    "build_person_index.py": ["people-20261202"],
+    "build-person-conflict-review.py": ["people-20261202"],
+    # 水系：黄河/云梦古泽 → 水经注；河湖岸线 → Natural Earth 散文件（PD）。
+    "build-water-huanghe.py": ["shuijingzhu-20261202"],
+    "build-water-paleo.py": ["shuijingzhu-20261202"],
+    "build-water-layers.py": ["ne_10m_rivers_lake_centerlines.geojson",
+                             "ne_50m_rivers.geojson", "ne_110m_rivers.geojson"],
+    "build-water-polygon.py": ["ne_10m_lakes.geojson", "ne_10m_coastline.geojson"],
+    # 现代政区 / 同名归并 → modood 政区 + 坐标快照。
+    "build-cn-adm-modern.py": ["modood-admin-20261202", "coords-geonames-cn-20261202",
+                               "coords-nga-gns-20261202"],
+    "build-place-modern.py": ["modood-admin-20261202"],
+    # 名物：古籍 + 药 staging + 考古图（按产物域取对应快照，收口轮次逐条细化）。
+    "build-entity-expansion.py": ["classics-20261202", "herb-staging", "考古圖-20261204"],
+    "build-institution-entities.py": ["classics-20261202"],
+    "build-measure-table.py": ["考古圖-20261204"],
+    "build-currency-table.py": ["考古圖-20261204"],
+    # 词典：Unihan + 康熙。
+    "build_dict.py": ["unihan-20261206", "dict-20261202"],
+    "build-char-means.py": ["dict-20261202"],
+    # 天文 HYG v41 散文件（CC BY-SA 4.0，署名标签保留）。
+    "astro_fetch_tycho.py": ["src/hygdata_v41.csv"],
+    "astro_build_names.py": ["src/hygdata_v41.csv"],
+    "build_asterism_members.py": ["src/hygdata_v41.csv"],
+    # 纪年：冻结基线快照。
+    "build-era.py": ["legacy/era.json"],
 }
 
 for _legacy_book in ("全唐诗.txt", "全宋词.txt", "国语.txt", "战国策.txt",
                      "淮南子.txt", "列子.txt"):
     PATH_GENERATOR["books/" + _legacy_book] = "import-legacy-luowen.py"
+
+
+# ---- 清单侧源标记规则（解析器缺口补位）-----------------------------------------
+# JSON 分片 / 无表头派生件没有 TSV 表头可挂 source 列，has_source 由目录 / 路径白名单置位，
+# 不靠产品表头；标签口径见《manifest漏标回写执行清单-20261206》§3.4。
+#   internal-books-derived  站内注疏 / 出场派生（源自站内 books）
+#   internal-rule           规则派生（干支 / 朔望 / 节气等内置常量自算）
+#   internal-registry       内建注册表
+#   internal-compiled      自有考据汇编（神祇 / 星官）
+#   json-source             JSON 体内带 source 字段
+RULE_SOURCE_PATH = {
+    "people/events/": "internal-books-derived",
+    "reading/": "internal-books-derived",
+    "calendar/": "internal-rule",
+    "anomaly/sources.tsv": "internal-registry",
+    "astro/deity.tsv": "internal-compiled",
+    "astro/deity_relation.tsv": "internal-compiled",
+    "astro/deity_unresolved.tsv": "internal-compiled",
+    "astro/asterisms_index.tsv": "internal-compiled",
+    "era.json": "json-source",
+    # 事件扩量派生表 / 书目骨架与缺口扫描（站内 books 扫描派生，索引层无独立外部源）。
+    "people/person_events_new.tsv": "internal-books-derived",
+    "lexicon/book_gaps.tsv": "internal-books-derived",
+    "lexicon/book_skeleton.tsv": "internal-books-derived",
+}
+
+# 表头可识别的来源列名白名单。除既有 source / source_ref / 来源 外，补产品表内实际使用的
+# src / source_book / book（站内书锚）/ sourceResolved；不改变产品数据口径。
+SOURCE_HEADER_COLS = ("source", "source_ref", "来源", "src", "source_book",
+                      "book", "sourceResolved")
 
 
 def classify(rel_path: str) -> str:
@@ -314,26 +408,29 @@ def _parse_confidence(lines):
     """从文本行里解析 confidence 分布。
 
     返回 ``(confidence_dict, has_source, confidence_col, source_col)``；
-    表头找不到 confidence 列时 confidence_dict 为 None。
+    表头找不到 confidence 列时 confidence_dict 为 None。来源列与 confidence 列
+    各自独立识别：无 confidence 列的派生表只要带 source 白名单列，也算有源。
     """
     header_idx = None
     header_cols = []
+    conf_col = None
+    src_col = None
     for i, line in enumerate(lines):
         stripped = line.strip()
         if not stripped.startswith("#"):
             continue
         cols = [c.strip().lstrip("#").strip() for c in _split_line(stripped)]
         joined = " ".join(cols)
-        if "confidence" in joined or "置信" in joined:
+        if conf_col is None and ("confidence" in joined or "置信" in joined):
             header_idx, header_cols = i, cols
-            break
+            conf_col = next((j for j, c in enumerate(cols)
+                             if c in ("confidence", "置信", "置信度")), None)
+        if src_col is None:
+            src_col = next((j for j, c in enumerate(cols)
+                            if c in SOURCE_HEADER_COLS), None)
     if header_idx is None:
-        return None, False, None, None
+        return None, src_col is not None, None, src_col
 
-    conf_col = next((j for j, c in enumerate(header_cols)
-                     if c in ("confidence", "置信", "置信度")), None)
-    src_col = next((j for j, c in enumerate(header_cols)
-                    if c in ("source", "source_ref", "来源")), None)
     if conf_col is None:
         return None, src_col is not None, None, src_col
 
@@ -350,6 +447,60 @@ def _parse_confidence(lines):
     return dist, src_col is not None, conf_col, src_col
 
 
+def _rule_source(rel_path: str):
+    """清单侧规则：精确路径优先，其次目录前缀；未命中返回 None。"""
+    if rel_path in RULE_SOURCE_PATH:
+        return RULE_SOURCE_PATH[rel_path]
+    for prefix, label in RULE_SOURCE_PATH.items():
+        if prefix.endswith("/") and rel_path.startswith(prefix):
+            return label
+    return None
+
+
+def _json_body_has_source(text: str) -> bool:
+    """浅扫 JSON 体：任一节点带非空 source 字段即视为有源（events / era 等）。"""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return False
+
+    def _scan(obj, depth: int) -> bool:
+        if depth > 3:
+            return False
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k == "source" and isinstance(v, str) and v.strip():
+                    return True
+                if _scan(v, depth + 1):
+                    return True
+        elif isinstance(obj, list):
+            for v in obj:
+                if _scan(v, depth + 1):
+                    return True
+        return False
+
+    return _scan(data, 0)
+
+
+def _resolve_source(rel_path: str, snapshot, header_has_source: bool,
+                    text: str, ext: str):
+    """回写 ``has_source`` 与来源标签；返回 ``(has_source, source_label)``。
+
+    优先级：清单侧规则 > 表头来源列 > JSON 体 source 槽 > 外部快照背书；
+    都不中记无源。``source_label`` 仅作来源口径标记，不写回任何产品数据。
+    """
+    rule = _rule_source(rel_path)
+    if rule:
+        return True, rule
+    if header_has_source:
+        return True, "header"
+    if ext == ".json" and _json_body_has_source(text):
+        return True, "json-source"
+    if snapshot:
+        return True, "snapshot"
+    return False, None
+
+
 def _generator_for(rel_path: str) -> str:
     """按 路径精确 → 文件名 → 目录前缀 三级反查生成脚本；都不中返回遗留标记。"""
     return (PATH_GENERATOR.get(rel_path)
@@ -363,6 +514,7 @@ def measure(path: str, rel_path: str) -> dict:
     ext = os.path.splitext(rel_path)[1].lower()
     binary = ext in BINARY_EXTS
     generator = _generator_for(rel_path)
+    snapshot = SNAPSHOT_BY_GENERATOR.get(generator)
     entry = {
         "path": rel_path,
         "domain": classify(rel_path),
@@ -371,9 +523,12 @@ def measure(path: str, rel_path: str) -> dict:
         "sha256": _sha256_file(path),
         "generator": generator,
         # 来源快照目录（相对 data_scripts/_cache/）；纯本地派生/自算产物记 None，不编目录名。
-        "snapshot": SNAPSHOT_BY_GENERATOR.get(generator),
+        "snapshot": snapshot,
         "legacy_flat": not rel_path.startswith(("dict/", "people/", "map/")),
         "has_source": False,
+        # 来源口径标签：header / json-source / snapshot / internal-books-derived /
+        # internal-rule / internal-registry / internal-compiled；无源记 None。
+        "source": None,
         "confidence": None,
     }
     if binary:
@@ -388,8 +543,9 @@ def measure(path: str, rel_path: str) -> dict:
 
     lines = text.splitlines()
     entry["rows"] = len([ln for ln in lines if ln.strip()])
-    dist, has_source, _, _ = _parse_confidence(lines)
-    entry["has_source"] = has_source
+    dist, header_has_source, _, _ = _parse_confidence(lines)
+    entry["has_source"], entry["source"] = _resolve_source(
+        rel_path, snapshot, header_has_source, text, ext)
     entry["confidence"] = dist
     return entry
 
