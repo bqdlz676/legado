@@ -427,7 +427,11 @@ class SourceLoginDialog : DialogFragment(), SourceLoginJsExtensions.Callback {
                 ),
             )
         }
-        actions.add(ToolAction(getString(R.string.login_header), onClick = { headerDialogOpen.value = true }))
+        actions.add(
+            ToolAction(getString(R.string.login_header)).copy(
+                onClick = { headerDialogOpen.value = true },
+            ),
+        )
         actions.add(ToolAction(getString(R.string.delete), onClick = { source.removeLoginHeader() }))
         actions.add(ToolAction(getString(R.string.clear_login_info), onClick = {
             clearInfoConfirmOpen.value = true
@@ -677,7 +681,7 @@ class SourceLoginDialog : DialogFragment(), SourceLoginJsExtensions.Callback {
         val label = if (countdown > 0) "${row.name} (${countdown}s)" else row.name
         InkButton(
             label,
-            onClick = { delegate.dispatch(action, row.countdown) },
+            onClick = { delegate.submitAction(action, row.countdown) },
             enabled = enabled,
             modifier = Modifier.fillMaxWidth(),
         )

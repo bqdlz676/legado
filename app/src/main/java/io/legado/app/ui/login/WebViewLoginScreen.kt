@@ -210,9 +210,7 @@ fun WebViewLoginScreen(viewModel: SourceLoginViewModel) {
                 factory = { ctx ->
                     android.widget.FrameLayout(ctx).apply {
                         setOnApplyWindowInsetsListenerCompat { view, windowInsets ->
-                            val typeMask =
-                                WindowInsetsCompat.Type.systemBars() or
-                                    WindowInsetsCompat.Type.ime()
+                            val typeMask = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
                             view.bottomPadding = windowInsets.getInsets(typeMask).bottom
                             windowInsets
                         }

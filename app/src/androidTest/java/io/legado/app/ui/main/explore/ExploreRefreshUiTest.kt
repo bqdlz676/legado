@@ -195,12 +195,13 @@ class ExploreRefreshUiTest {
 
     @Test fun discoveryInputRemainsVisibleAboveTheActualKeyboard() {
         var originalHeight = 0
-        var originalNavigationBottom = 0
         scenario!!.onActivity { activity ->
             val list = activity.list
             originalHeight = list.height
-            val navigation = activity.findViewById<View>(R.id.bottom_navigation_view)
-            originalNavigationBottom = navigation.screenY() + navigation.height
+            // 旧主壳底部导航栏（ThemeBottomNavigationVIew / R.id.bottom_navigation_view）已随主壳
+            // Compose 化拆除；新 ShellBottomBar 是 Compose 自绘节点，不在 Android View 层级，本测试也
+            // 无 Compose 定位钩子（testTag / ComposeTestRule）。底栏「贴窗口底 / 被键盘遮挡 / 收起恢复」
+            // 几何断言暂无可等价改写的 View 入口，摘除失效引用；该回归点待补 Compose 测试基建后回填。
             val input = checkNotNull(activity.searchInput())
             val rectangle = Rect(0, 0, input.width, input.height)
             list.offsetDescendantRectToMyCoords(input, rectangle)
@@ -221,10 +222,7 @@ class ExploreRefreshUiTest {
             assertTrue("IME must have a measurable height", keyboard > 0)
             assertEquals("Discovery viewport must meet the keyboard without a blank strip",
                 keyboardTop, activity.list.screenY() + activity.list.height)
-            val navigation = activity.findViewById<View>(R.id.bottom_navigation_view)
-            assertEquals("Bottom navigation must stay at the window bottom",
-                originalNavigationBottom, navigation.screenY() + navigation.height)
-            assertTrue("Bottom navigation must remain behind the keyboard", navigation.screenY() >= keyboardTop)
+            // 底栏贴底 / 被键盘遮挡两条断言随旧导航栏 View 拆除一并摘除（依据见用例首段注释）。
             assertEquals("reader", input.text.toString())
             assertTrue("Focused input bottom ${input.screenY() + input.height} is hidden below keyboard top $keyboardTop",
                 input.screenY() + input.height <= keyboardTop)
@@ -238,8 +236,6 @@ class ExploreRefreshUiTest {
         screenshot("explore-input-keyboard-dismissed")
         scenario!!.onActivity { activity ->
             assertEquals("Discovery viewport recovers after hiding IME", originalHeight, activity.list.height)
-            val navigation = activity.findViewById<View>(R.id.bottom_navigation_view)
-            assertEquals(originalNavigationBottom, navigation.screenY() + navigation.height)
             assertEquals("reader", checkNotNull(activity.searchInput()).text.toString())
         }
     }

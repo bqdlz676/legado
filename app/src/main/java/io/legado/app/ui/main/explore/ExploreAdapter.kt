@@ -645,6 +645,8 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
             )
         }
         val spinner = AppCompatSpinner(ContextThemeWrapper(context, R.style.Spinner)).apply {
+            // 还原旧布局出口 id，供发现页 instrumentation 测试以 withId(sp_type) 定位下拉。
+            id = R.id.sp_type
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,

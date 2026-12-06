@@ -247,7 +247,10 @@ class SourceLoginV2Delegate(
         row.action?.let { dispatch(it, null) }
     }
 
-    fun dispatch(action: String, countdownSeconds: Int?) {
+    /** 暴露给宿主：动作按钮点击入口。 */
+    fun submitAction(action: String, countdownSeconds: Int?) = dispatch(action, countdownSeconds)
+
+    private fun dispatch(action: String, countdownSeconds: Int?) {
         if (renderJob?.isActive == true ||
             actionJob?.isActive == true ||
             buttonCountdown.getOrDefault(action, 0) > 0

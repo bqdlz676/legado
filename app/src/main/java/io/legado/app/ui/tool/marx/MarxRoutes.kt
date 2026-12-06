@@ -37,6 +37,9 @@ object MarxRoutes {
     /**
      * 底部时间轴选年过滤（清单 D18 ③：1818—1895 轴上选年，高亮当年前后在住行迹点）。
      * 无年份点（fromYear/toYear 皆 null）视为常年在列，不被选年滤掉；纯函数，JVM 可测。
+     *
+     * 年份口径：双端齐备按闭区间 `from <= year <= to` 命中；仅起年或仅止年视为锚点单年，
+     * 只在该锚点年命中，缺端不外推成开放区间（起止年无出处时留 null，见 unresolved route-year）。
      */
     fun activeInYear(points: List<MarxRoutePoint>, year: Int?): List<MarxRoutePoint> {
         if (year == null) return points
@@ -45,9 +48,9 @@ object MarxRoutes {
             val to = point.toYear
             when {
                 from == null && to == null -> true
-                to == null -> from!! <= year
-                from == null -> to!! >= year
-                else -> from!! <= year && to!! >= year
+                from != null && to != null -> from <= year && to >= year
+                from != null -> year == from
+                else -> year == to
             }
         }
     }

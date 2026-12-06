@@ -192,9 +192,7 @@ class WebViewActivity : AppCompatActivity() {
                                 id = R.id.web_view_container
                                 webContainer = this
                                 setOnApplyWindowInsetsListenerCompat { view, windowInsets ->
-                                    val typeMask =
-                                        WindowInsetsCompat.Type.systemBars() or
-                                            WindowInsetsCompat.Type.ime()
+                                    val typeMask = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
                                     view.bottomPadding = windowInsets.getInsets(typeMask).bottom
                                     windowInsets
                                 }

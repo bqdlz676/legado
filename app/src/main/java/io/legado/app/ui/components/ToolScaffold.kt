@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.sp
 /** 顶栏 / 选择栏动作项；[danger] 为朱砂警示色（删除类）。 */
 data class ToolAction(
     val label: String,
-    val onClick: () -> Unit,
+    val onClick: () -> Unit = {},
     val danger: Boolean = false,
     val enabled: Boolean = true,
 )
