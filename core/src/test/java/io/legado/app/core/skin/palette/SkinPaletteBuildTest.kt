@@ -118,7 +118,7 @@ class SkinPaletteBuildTest {
         val expected = ColorMix.mix(
             plate.color(PaletteSlot.TEXT_PRIMARY),
             plate.color(PaletteSlot.BACKGROUND),
-            0点45,
+            0.45,
         )
         assertEquals(expected, plate.color(PaletteSlot.TEXT_SECONDARY))
     }

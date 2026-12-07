@@ -40,12 +40,12 @@ private fun PageStage() {
             .pageShadow(depth = 0.5f)
             .foldHighlight(),
     ) {
-        PageCurlCanvas(curl = previewCurl) {
+        PageCurlCanvas(curl = previewCurl, content = {
             BasicText(
                 text = spec.name,
                 style = TextStyle(color = Color(spec.palette.textPrimary)),
             )
-        }
+        })
     }
 }
 
