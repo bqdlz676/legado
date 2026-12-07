@@ -194,6 +194,7 @@ class BindingThreadHost {
     }
 
     private fun publish(): ThreadState {
-        return ThreadState(holes = holes, tension = tension, stitched = stitched)
+        state = ThreadState(holes = holes, tension = tension, stitched = stitched)
+        return state
     }
 }

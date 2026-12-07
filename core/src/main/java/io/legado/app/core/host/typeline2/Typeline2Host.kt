@@ -146,10 +146,13 @@ class Typeline2Host {
         }
     }
 
-    private fun snapshot(): Typeline2State = Typeline2State(
-        latest = history.lastOrNull() ?: placeholderResult(),
-        history = history.toList(),
-    )
+    private fun snapshot(): Typeline2State {
+        state = Typeline2State(
+            latest = history.lastOrNull() ?: placeholderResult(),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderResult(): Typeline2Result = Typeline2Result(
         fontPx = 0,

@@ -209,11 +209,15 @@ class ShadowwipeHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): WipeState = WipeState(
-        progress = progress,
-        bandWidth = bandWidth,
-        bands = bands,
-        crossedMid = crossedMid,
-        lastMs = lastMs,
-    )
+    private fun publish(): WipeState {
+        val next = WipeState(
+            progress = progress,
+            bandWidth = bandWidth,
+            bands = bands,
+            crossedMid = crossedMid,
+            lastMs = lastMs,
+        )
+        state = next
+        return next
+    }
 }

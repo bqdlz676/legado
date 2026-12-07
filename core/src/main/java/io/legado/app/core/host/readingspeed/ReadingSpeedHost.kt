@@ -186,9 +186,12 @@ class ReadingSpeedHost {
         return ReadingSpeedStage.Ready
     }
 
-    private fun snapshot(): SpeedState = SpeedState(
-        samples = samples.toList(),
-        windowMs = windowMs,
-        lastCpm = lastCpm,
-    )
+    private fun snapshot(): SpeedState {
+        state = SpeedState(
+            samples = samples.toList(),
+            windowMs = windowMs,
+            lastCpm = lastCpm,
+        )
+        return state
+    }
 }

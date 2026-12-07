@@ -111,12 +111,15 @@ class ExlibblankHost {
         BlankKind.NONE -> COPY_NONE
     }
 
-    private fun publish(): ExlibblankState = ExlibblankState(
-        kind = kind,
-        copyKey = copyKey,
-        suggestion = suggestion,
-        code = code,
-    )
+    private fun publish(): ExlibblankState {
+        state = ExlibblankState(
+            kind = kind,
+            copyKey = copyKey,
+            suggestion = suggestion,
+            code = code,
+        )
+        return state
+    }
 
     private companion object {
         val COPY_NONE = Triple("exlib.blank.none", "票面齐备，可贴附", 0)

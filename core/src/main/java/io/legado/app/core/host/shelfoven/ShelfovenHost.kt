@@ -187,9 +187,13 @@ class ShelfovenHost {
         return (progress * target).coerceIn(0f, GLOW_MAX)
     }
 
-    private fun publish(): OvenState = OvenState(
-        spec = OvenSpec(elapsedMs = elapsedMs, bookCount = bookCount),
-        glow = computeGlow(),
-        settled = settled,
-    )
+    private fun publish(): OvenState {
+        val next = OvenState(
+            spec = OvenSpec(elapsedMs = elapsedMs, bookCount = bookCount),
+            glow = computeGlow(),
+            settled = settled,
+        )
+        state = next
+        return next
+    }
 }

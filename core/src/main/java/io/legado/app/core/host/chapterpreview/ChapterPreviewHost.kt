@@ -189,8 +189,11 @@ class ChapterPreviewHost {
         return ChapterPreviewStage.Ready
     }
 
-    private fun snapshot(): PreviewState = PreviewState(
-        entries = entries.toList(),
-        currentIndex = currentIndex,
-    )
+    private fun snapshot(): PreviewState {
+        state = PreviewState(
+            entries = entries.toList(),
+            currentIndex = currentIndex,
+        )
+        return state
+    }
 }

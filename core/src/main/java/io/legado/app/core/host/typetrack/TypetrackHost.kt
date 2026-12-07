@@ -133,10 +133,13 @@ class TypetrackHost {
         }
     }
 
-    private fun snapshot(): TypetrackState = TypetrackState(
-        latest = history.lastOrNull() ?: placeholderResult(),
-        history = history.toList(),
-    )
+    private fun snapshot(): TypetrackState {
+        state = TypetrackState(
+            latest = history.lastOrNull() ?: placeholderResult(),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderResult(): TypetrackResult = TypetrackResult(
         mode = TrackMode.NORMAL,

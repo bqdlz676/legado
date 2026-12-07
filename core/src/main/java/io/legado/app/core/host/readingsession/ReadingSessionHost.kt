@@ -69,7 +69,9 @@ class ReadingSessionHost {
     fun endSession(atMs: Long): Long {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         lastMark = SessionMark.PLAIN
-        return onEnd(atMs)
+        val duration = onEnd(atMs)
+        snapshot()
+        return duration
     }
 
     private fun onBegin(bookId: String?, atMs: Long): SessionState {
@@ -233,11 +235,14 @@ class ReadingSessionHost {
         return SessionStage.Ready
     }
 
-    private fun snapshot(): SessionState = SessionState(
-        bookId = bookId,
-        startMs = startMs,
-        activeMs = activeMs,
-        pagesTurned = pagesTurned,
-        paused = paused,
-    )
+    private fun snapshot(): SessionState {
+        state = SessionState(
+            bookId = bookId,
+            startMs = startMs,
+            activeMs = activeMs,
+            pagesTurned = pagesTurned,
+            paused = paused,
+        )
+        return state
+    }
 }

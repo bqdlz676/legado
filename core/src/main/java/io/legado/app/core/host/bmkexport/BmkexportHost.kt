@@ -192,10 +192,13 @@ class BmkexportHost {
         }
     }
 
-    private fun snapshot(): BmkexportState = BmkexportState(
-        latest = history.lastOrNull() ?: placeholderResult(0L),
-        history = history.toList(),
-    )
+    private fun snapshot(): BmkexportState {
+        state = BmkexportState(
+            latest = history.lastOrNull() ?: placeholderResult(0L),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderResult(nowMs: Long): BmkexportResult = BmkexportResult(
         lines = emptyList(),

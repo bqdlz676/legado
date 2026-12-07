@@ -174,10 +174,13 @@ class Typeblank2Host {
         }
     }
 
-    private fun snapshot(): Typeblank2State = Typeblank2State(
-        latest = history.lastOrNull() ?: placeholderResult(),
-        history = history.toList(),
-    )
+    private fun snapshot(): Typeblank2State {
+        state = Typeblank2State(
+            latest = history.lastOrNull() ?: placeholderResult(),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderResult(): Typeblank2Result = Typeblank2Result(
         scene = Typeblank2Scene.NONE,

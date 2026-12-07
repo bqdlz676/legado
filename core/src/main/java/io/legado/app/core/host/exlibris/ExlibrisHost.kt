@@ -193,14 +193,17 @@ class ExlibrisHost {
         return publish()
     }
 
-    private fun publish(): ExlibrisState = ExlibrisState(
-        plate = PlateRect(plateW, plateH),
-        box = PlateRect(boxW, boxH),
-        frame = PlateRect(frameW, frameH),
-        marginX = marginX,
-        marginY = marginY,
-        padding = padding,
-        shrinkNeeded = shrinkNeeded,
-        scalePercent = scalePercent,
-    )
+    private fun publish(): ExlibrisState {
+        state = ExlibrisState(
+            plate = PlateRect(plateW, plateH),
+            box = PlateRect(boxW, boxH),
+            frame = PlateRect(frameW, frameH),
+            marginX = marginX,
+            marginY = marginY,
+            padding = padding,
+            shrinkNeeded = shrinkNeeded,
+            scalePercent = scalePercent,
+        )
+        return state
+    }
 }

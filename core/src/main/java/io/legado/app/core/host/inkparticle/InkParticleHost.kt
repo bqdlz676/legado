@@ -113,7 +113,7 @@ class InkParticleHost {
         }
         if (!frameFps.isFinite()) {
             fail("帧率非有限值：$frameFps")
-            return state
+            return publish()
         }
         val newTier = tierOf(frameFps)
         if (started && newTier != tier) {
@@ -264,10 +264,13 @@ class InkParticleHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): InkState = InkState(
-        budget = ParticleBudget(target = DEFAULT_TARGET, current = current, quality = quality.name),
-        emitted = emitted,
-        dropped = dropped,
-        fps = fps,
-    )
+    private fun publish(): InkState {
+        state = InkState(
+            budget = ParticleBudget(target = DEFAULT_TARGET, current = current, quality = quality.name),
+            emitted = emitted,
+            dropped = dropped,
+            fps = fps,
+        )
+        return state
+    }
 }

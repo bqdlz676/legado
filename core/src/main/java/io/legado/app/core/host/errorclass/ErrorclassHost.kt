@@ -171,10 +171,13 @@ class ErrorclassHost {
         }
     }
 
-    private fun snapshot(): ErrorclassState = ErrorclassState(
-        latest = history.lastOrNull() ?: placeholderRecord(),
-        history = history.toList(),
-    )
+    private fun snapshot(): ErrorclassState {
+        state = ErrorclassState(
+            latest = history.lastOrNull() ?: placeholderRecord(),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderRecord(): ClassRecord = ClassRecord(
         code = "",

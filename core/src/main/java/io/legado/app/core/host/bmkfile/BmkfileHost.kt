@@ -235,10 +235,13 @@ class BmkfileHost {
         }
     }
 
-    private fun snapshot(): BmkfileState = BmkfileState(
-        latest = history.lastOrNull() ?: placeholderPlan(0L),
-        history = history.toList(),
-    )
+    private fun snapshot(): BmkfileState {
+        state = BmkfileState(
+            latest = history.lastOrNull() ?: placeholderPlan(0L),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderPlan(nowMs: Long): BmkfilePlan = BmkfilePlan(
         fileName = "",

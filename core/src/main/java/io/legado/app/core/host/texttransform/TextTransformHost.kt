@@ -170,9 +170,12 @@ class TextTransformHost {
         return TextTransformStage.Ready
     }
 
-    private fun snapshot(): TransformState = TransformState(
-        original = original,
-        current = current,
-        applied = applied.toList(),
-    )
+    private fun snapshot(): TransformState {
+        state = TransformState(
+            original = original,
+            current = current,
+            applied = applied.toList(),
+        )
+        return state
+    }
 }

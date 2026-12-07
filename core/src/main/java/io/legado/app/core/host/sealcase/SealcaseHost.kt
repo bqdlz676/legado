@@ -193,8 +193,12 @@ class SealcaseHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): SealcaseState = SealcaseState(
-        slots = slots,
-        opened = opened,
-    )
+    private fun publish(): SealcaseState {
+        val next = SealcaseState(
+            slots = slots,
+            opened = opened,
+        )
+        state = next
+        return next
+    }
 }

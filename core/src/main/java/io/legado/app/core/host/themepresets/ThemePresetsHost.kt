@@ -194,9 +194,12 @@ class ThemePresetsHost {
         return ThemePresetsStage.Ready
     }
 
-    private fun snapshot(): PresetsState = PresetsState(
-        items = items.toList(),
-        appliedId = appliedId,
-        dirty = dirty,
-    )
+    private fun snapshot(): PresetsState {
+        state = PresetsState(
+            items = items.toList(),
+            appliedId = appliedId,
+            dirty = dirty,
+        )
+        return state
+    }
 }

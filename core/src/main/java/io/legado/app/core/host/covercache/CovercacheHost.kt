@@ -161,11 +161,14 @@ class CovercacheHost {
     private fun snapshotList(): List<CacheEntry> =
         entries.values.sortedWith(compareBy({ it.lastUsedMs }, { it.key }))
 
-    private fun snapshot(): CacheState = CacheState(
-        entries = snapshotList(),
-        capacity = capacity,
-        evictedKeys = evictedKeys.toList(),
-    )
+    private fun snapshot(): CacheState {
+        state = CacheState(
+            entries = snapshotList(),
+            capacity = capacity,
+            evictedKeys = evictedKeys.toList(),
+        )
+        return state
+    }
 
     /** 按累计口径刷新宿主状态；Failed 一旦落定不被常规事件覆盖。 */
     private fun refreshStage() {

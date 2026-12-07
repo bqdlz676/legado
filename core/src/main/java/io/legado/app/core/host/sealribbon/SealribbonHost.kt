@@ -194,8 +194,12 @@ class SealribbonHost {
         stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
-    private fun publish(): SealribbonState = SealribbonState(
-        drop = RibbonDrop(weightG = weightG, hangMs = hangMs, angleDeg = computeAngle()),
-        anchored = anchored,
-    )
+    private fun publish(): SealribbonState {
+        val next = SealribbonState(
+            drop = RibbonDrop(weightG = weightG, hangMs = hangMs, angleDeg = computeAngle()),
+            anchored = anchored,
+        )
+        state = next
+        return next
+    }
 }

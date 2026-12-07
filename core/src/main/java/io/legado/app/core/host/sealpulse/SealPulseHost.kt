@@ -220,9 +220,13 @@ class SealPulseHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): SealState = SealState(
-        spec = SealSpec(sizeDp = sizeDp, pressure = pressure, inkDensity = inkDensity),
-        phase = phase.name,
-        pulseCount = pulseCount,
-    )
+    private fun publish(): SealState {
+        val next = SealState(
+            spec = SealSpec(sizeDp = sizeDp, pressure = pressure, inkDensity = inkDensity),
+            phase = phase.name,
+            pulseCount = pulseCount,
+        )
+        state = next
+        return next
+    }
 }

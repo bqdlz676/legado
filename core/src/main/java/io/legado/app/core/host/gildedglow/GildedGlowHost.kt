@@ -114,7 +114,7 @@ class GildedGlowHost {
         }
         if (!raw.intensity.isFinite() || !raw.radiusDp.isFinite() || !raw.hueShift.isFinite()) {
             fail("规格含非有限浮点值：$raw")
-            return state
+            return publish()
         }
         var clampedFields = 0
         val intensity = raw.intensity.coerceIn(INTENSITY_MIN, INTENSITY_MAX)
@@ -260,9 +260,12 @@ class GildedGlowHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): GlowState = GlowState(
-        spec = spec,
-        mode = mode.name,
-        activeMs = activeMs,
-    )
+    private fun publish(): GlowState {
+        state = GlowState(
+            spec = spec,
+            mode = mode.name,
+            activeMs = activeMs,
+        )
+        return state
+    }
 }

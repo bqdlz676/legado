@@ -233,10 +233,14 @@ class ShadowdepthHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): DepthState = DepthState(
-        depth = depth,
-        direction = direction,
-        shadows = shadows,
-        lastMs = lastMs,
-    )
+    private fun publish(): DepthState {
+        val next = DepthState(
+            depth = depth,
+            direction = direction,
+            shadows = shadows,
+            lastMs = lastMs,
+        )
+        state = next
+        return next
+    }
 }

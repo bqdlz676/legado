@@ -127,7 +127,7 @@ class InkvermilionHost {
         }
         if (!g.isFinite()) {
             fail("粒径含非有限浮点值：$g")
-            return state
+            return publish()
         }
         grainKnown = true
 
@@ -168,7 +168,7 @@ class InkvermilionHost {
         }
         if (!a.isFinite()) {
             fail("胶矾比含非有限浮点值：$a")
-            return state
+            return publish()
         }
         alumKnown = true
 
@@ -251,9 +251,12 @@ class InkvermilionHost {
         lastMark = InkvermilionMark.INVALID
     }
 
-    private fun publish(): VermilionState = VermilionState(
-        spec = VermilionSpec(grainMicron = grain, alumRatio = alum),
-        saturation = saturation,
-        clogging = clogging,
-    )
+    private fun publish(): VermilionState {
+        state = VermilionState(
+            spec = VermilionSpec(grainMicron = grain, alumRatio = alum),
+            saturation = saturation,
+            clogging = clogging,
+        )
+        return state
+    }
 }

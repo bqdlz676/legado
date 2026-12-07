@@ -217,10 +217,13 @@ class ImportcheckHost {
         }
     }
 
-    private fun snapshot(): ImportcheckState = ImportcheckState(
-        latest = history.lastOrNull() ?: placeholderResult(),
-        history = history.toList(),
-    )
+    private fun snapshot(): ImportcheckState {
+        state = ImportcheckState(
+            latest = history.lastOrNull() ?: placeholderResult(),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderResult(): ImportcheckResult = ImportcheckResult(
         verdict = ImportcheckVerdict.PASS,

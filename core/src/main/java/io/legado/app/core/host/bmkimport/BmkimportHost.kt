@@ -251,10 +251,13 @@ class BmkimportHost {
         }
     }
 
-    private fun snapshot(): BmkimportState = BmkimportState(
-        latest = history.lastOrNull() ?: placeholderResult(0L),
-        history = history.toList(),
-    )
+    private fun snapshot(): BmkimportState {
+        state = BmkimportState(
+            latest = history.lastOrNull() ?: placeholderResult(0L),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderResult(nowMs: Long): BmkimportResult = BmkimportResult(
         entries = emptyList(),

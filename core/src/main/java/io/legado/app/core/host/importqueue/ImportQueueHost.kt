@@ -219,13 +219,16 @@ class ImportQueueHost {
     }
 
     /** 快照对账：计数严格按当前状态条数推导，避免重复累加。 */
-    private fun snapshot(): ImportState = ImportState(
-        tasks = rows.map { it.task },
-        runningId = runningId,
-        doneCount = rows.count { it.status == ImportStatus.DONE },
-        failCount = rows.count { it.status == ImportStatus.FAILED },
-        dupCount = rows.count { it.status == ImportStatus.DUPLICATE },
-    )
+    private fun snapshot(): ImportState {
+        state = ImportState(
+            tasks = rows.map { it.task },
+            runningId = runningId,
+            doneCount = rows.count { it.status == ImportStatus.DONE },
+            failCount = rows.count { it.status == ImportStatus.FAILED },
+            dupCount = rows.count { it.status == ImportStatus.DUPLICATE },
+        )
+        return state
+    }
 
     /** 按累计口径刷新宿主状态；Failed 预留，常规事件不落 Failed。 */
     private fun refreshStage() {

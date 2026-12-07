@@ -240,12 +240,15 @@ class LockpinHost {
         }
     }
 
-    private fun publish(): PinState = PinState(
-        reference = reference,
-        normalizedInput = normalizedInput,
-        matched = matched,
-        reason = reason,
-        attemptCount = attempts,
-        weak = weak,
-    )
+    private fun publish(): PinState {
+        state = PinState(
+            reference = reference,
+            normalizedInput = normalizedInput,
+            matched = matched,
+            reason = reason,
+            attemptCount = attempts,
+            weak = weak,
+        )
+        return state
+    }
 }

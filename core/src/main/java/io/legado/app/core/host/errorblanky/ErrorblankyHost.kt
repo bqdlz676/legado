@@ -160,10 +160,13 @@ class ErrorblankyHost {
         }
     }
 
-    private fun snapshot(): ErrorblankyState = ErrorblankyState(
-        latest = history.lastOrNull() ?: placeholderRecord(),
-        history = history.toList(),
-    )
+    private fun snapshot(): ErrorblankyState {
+        state = ErrorblankyState(
+            latest = history.lastOrNull() ?: placeholderRecord(),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderRecord(): BlankRecord = BlankRecord(
         case = BlankCase.PASS,

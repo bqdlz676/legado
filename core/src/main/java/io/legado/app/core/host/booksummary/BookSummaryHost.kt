@@ -170,9 +170,12 @@ class BookSummaryHost {
         return BookSummaryStage.Ready
     }
 
-    private fun snapshot(): SummaryState = SummaryState(
-        meta = meta,
-        abstractText = abstractText,
-        hasCover = hasCover,
-    )
+    private fun snapshot(): SummaryState {
+        state = SummaryState(
+            meta = meta,
+            abstractText = abstractText,
+            hasCover = hasCover,
+        )
+        return state
+    }
 }
