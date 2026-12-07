@@ -1,10 +1,10 @@
 package io.legado.app.model.localBook
 
-import io.legado.app.constant.AppLog
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.utils.DebugLog
 import io.legado.app.utils.FileUtils
+import io.legado.app.utils.printOnDebug
 import me.ag2s.umdlib.domain.UmdBook
 import me.ag2s.umdlib.umd.UmdReader
 import java.io.File
@@ -89,7 +89,8 @@ class UmdFile(var book: Book) {
                 FileUtils.writeBytes(book.coverUrl!!, it.cover.coverData)
             }
         } catch (e: Exception) {
-            AppLog.putDebug("UMD 封面写入本地失败，封面非主流程\n${e.localizedMessage}", e)
+            // UMD 封面写入本地失败；封面非主流程。
+            e.printOnDebug()
         }
     }
 

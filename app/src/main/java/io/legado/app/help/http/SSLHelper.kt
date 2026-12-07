@@ -2,7 +2,6 @@ package io.legado.app.help.http
 
 import android.annotation.SuppressLint
 import android.net.http.X509TrustManagerExtensions
-import io.legado.app.constant.AppLog
 import io.legado.app.utils.printOnDebug
 
 
@@ -154,7 +153,8 @@ object SSLHelper {
             kmf.init(clientKeyStore, password.toCharArray())
             return kmf.keyManagers
         } catch (e: Exception) {
-            AppLog.putDebug("客户端 BKS 密钥库加载失败，返回 null KeyManager\n${e.localizedMessage}", e)
+            // 客户端 BKS 密钥库加载失败，返回 null KeyManager（无客户端证书）回退不变。
+            e.printOnDebug()
         }
         return null
     }
@@ -173,7 +173,8 @@ object SSLHelper {
             try {
                 certStream.close()
             } catch (e: IOException) {
-                AppLog.putDebug("证书流关闭清理失败\n${e.localizedMessage}", e)
+                // 证书流 close 清理失败，清理性关闭。
+                e.printOnDebug()
             }
         }
         //我们创建一个默认类型的TrustManagerFactory

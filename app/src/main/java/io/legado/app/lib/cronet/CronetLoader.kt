@@ -233,7 +233,8 @@ object CronetLoader : CronetEngine.Builder.LibraryLoader(), Cronet.LoaderInterfa
             abiField.isAccessible = true
             cpuAbi = abiField.get(appInfo) as String?
         } catch (e: Exception) {
-            AppLog.putDebug("反射 primaryCpuAbi 字段失败，回退 Build.SUPPORTED_ABIS[0]\n${e.localizedMessage}", e)
+            // 反射 primaryCpuAbi 字段失败，回退 Build.SUPPORTED_ABIS[0]。
+            e.printOnDebug()
         }
         if (TextUtils.isEmpty(cpuAbi)) {
             cpuAbi = Build.SUPPORTED_ABIS[0]
@@ -367,9 +368,11 @@ object CronetLoader : CronetEngine.Builder.LibraryLoader(), Cronet.LoaderInterfa
             }
             return String.format("%032x", BigInteger(1, md5.digest())).lowercase()
         } catch (e: Exception) {
-            AppLog.putDebug("本地库 MD5 读取/计算失败，返回 null\n${e.localizedMessage}", e)
+            // 本地库 MD5 读取/计算失败，返回 null。
+            e.printOnDebug()
         } catch (e: OutOfMemoryError) {
-            AppLog.putDebug("MD5 读取 OOM，返回 null\n${e.localizedMessage}", e)
+            // MD5 读取 OOM，返回 null；不扩栈。
+            e.printOnDebug()
         }
         return null
     }

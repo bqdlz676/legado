@@ -24,7 +24,6 @@ import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.king.zxing.DecodeFormatManager
-import io.legado.app.constant.AppLog
 import java.util.EnumMap
 import kotlin.math.max
 
@@ -103,7 +102,8 @@ object QRCodeUtils {
             }
             return bitmap
         } catch (e: WriterException) {
-            AppLog.putDebug("二维码编码失败，返回 null\n${e.localizedMessage}", e)
+            // 二维码编码失败，返回 null；纯 JVM 可达工具类，debug 轨迹走 printOnDebug，不触达 AppConfig/appCtx。
+            e.printOnDebug()
         }
         return null
     }
@@ -222,7 +222,8 @@ object QRCodeUtils {
                 }
             }
         } catch (e: java.lang.Exception) {
-            AppLog.putDebug("图片解码异常（LuminanceSource 源）\n${e.localizedMessage}", e)
+            // 图片解码异常（LuminanceSource 源）；finally 内 reader.reset 保留。
+            e.printOnDebug()
         } finally {
             reader.reset()
         }
@@ -295,7 +296,8 @@ object QRCodeUtils {
                 result = decodeInternal(reader, source.rotateCounterClockwise())
             }
         } catch (e: Exception) {
-            AppLog.putDebug("图片解码异常（图片路径源）\n${e.localizedMessage}", e)
+            // 图片解码异常（图片路径源）；finally 内 reader.reset 保留。
+            e.printOnDebug()
         } finally {
             reader.reset()
         }
@@ -309,14 +311,16 @@ object QRCodeUtils {
                 //采用HybridBinarizer解析
                 result = reader.decodeWithState(BinaryBitmap(HybridBinarizer(source)))
             } catch (e: Exception) {
-                AppLog.putDebug("HybridBinarizer 首次解码失败，转 GlobalHistogramBinarizer 重试\n${e.localizedMessage}", e)
+                // HybridBinarizer 首次解码失败，转 GlobalHistogramBinarizer 重试。
+                e.printOnDebug()
             }
             if (result == null) {
                 //如果没有解析成功，再采用GlobalHistogramBinarizer解析一次
                 result = reader.decodeWithState(BinaryBitmap(GlobalHistogramBinarizer(source)))
             }
         } catch (e: Exception) {
-            AppLog.putDebug("二次二值化仍失败，返回 null\n${e.localizedMessage}", e)
+            // 二次二值化仍失败，返回 null 语义不变。
+            e.printOnDebug()
         }
         return result
     }
@@ -418,7 +422,8 @@ object QRCodeUtils {
                 addCode(bitmap, content, textSize, codeColor, textSize / 2)
             } else bitmap
         } catch (e: WriterException) {
-            AppLog.putDebug("条形码编码失败，返回 null\n${e.localizedMessage}", e)
+            // 条形码编码失败，返回 null。
+            e.printOnDebug()
         }
         return null
     }

@@ -13,6 +13,7 @@ import io.legado.app.model.analyzeRule.CustomUrl
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.findNS
 import io.legado.app.utils.findNSPrefix
+import io.legado.app.utils.printOnDebug
 import io.legado.app.utils.toRequestBody
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.currentCoroutineContext
@@ -231,7 +232,8 @@ open class WebDav(
                 )
                 list.add(webDavFile)
             } catch (e: MalformedURLException) {
-                AppLog.putDebug("单条 WebDav 条目 URL 非法，跳过该条目\n${e.localizedMessage}", e)
+                // 单条条目 URL 非法，跳过该条目；其余条目入列保留。
+                e.printOnDebug()
             }
         }
         return list
