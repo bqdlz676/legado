@@ -1,4 +1,4 @@
-package io.legado.app.core.covershelf/placeholder
+package io.legado.app.core.covershelf.placeholder
 
 /**
  * 占位配色 · 结果模型（不可变纯数据）。
