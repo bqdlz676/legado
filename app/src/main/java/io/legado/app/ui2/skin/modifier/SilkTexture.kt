@@ -21,6 +21,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 降级策略：密度 >0.8 时线距翻倍保帧率（低端机减线条密度，不删纹理本身）；
  * 密度为 0 时不画线；透明度为 0 时线全透，不产生可见绘制负担。
  */
+@Composable
 fun Modifier.silkTexture(spec: SkinSpec = LocalSkin.current): Modifier = this.drawWithCache {
     val density = spec.material.silkWeaveDensity.coerceIn(0f, 1f)
     val opacity = spec.material.silkOpacity.coerceIn(0f, 1f)
