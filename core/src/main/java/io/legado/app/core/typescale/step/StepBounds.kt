@@ -33,7 +33,7 @@ object StepBounds {
 
     fun clamp(scale: StepScale, target: Float): BoundsResult {
         if (!scale.isValid || target.isNaN()) return BoundsResult.INVALID
-        when {
+        return when {
             target < scale.first ->
                 BoundsResult(scale.first, 0, below = true, above = false, inRange = false)
             target > scale.last ->

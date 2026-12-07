@@ -2,7 +2,6 @@ package io.legado.app.core.stats.hourband.slot
 
 import io.legado.app.core.stats.heat.day.DayFromMs
 import io.legado.app.core.stats.heat.day.DayKey
-import kotlin.math.floorMod
 
 /**
  * 毫秒时间戳 → 本地整点小时 + 日期键 的纯函数件。
@@ -43,7 +42,7 @@ object HourOfMs {
         }
         val localMs = ms + offset.toLong() * 1000L
         // floorMod 对负毫秒取正余数，早年份同样能落进 0..23 格
-        val hour = floorMod(localMs, DAY_MS) / HOUR_MS
+        val hour = Math.floorMod(localMs, DAY_MS) / HOUR_MS
         val day = DayFromMs.dayOf(ms, offsetSeconds)
         return Local(hour.toInt(), day)
     }
