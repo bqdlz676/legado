@@ -96,7 +96,7 @@ class RelichuntHost {
     fun stage(): RelichuntStage = when (state) {
         is RelichuntState.Ready -> RelichuntStage.Ready
         is RelichuntState.Degraded -> RelichuntStage.Degraded
-        is RelichuntState.Empty -> RelichuntState.Empty
+        is RelichuntState.Empty -> RelichuntStage.Empty
         is RelichuntState.Failed -> RelichuntStage.Failed
     }
 
