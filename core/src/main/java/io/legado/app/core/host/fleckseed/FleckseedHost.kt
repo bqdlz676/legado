@@ -98,7 +98,7 @@ class FleckseedHost {
         val seen = HashSet<Long>()
         var wrapCount = 0
         var dedup = 0
-        var s = seed xor 0x9E3779B97F4A7C15L
+        var s = seed xor -0x61C8864680B583EBL
         val rangeX = width * 2
         val rangeY = height * 2
 

@@ -53,7 +53,7 @@ sealed interface BlankEvent {
     data class Reset(val nowMs: Long) : BlankEvent
 }
 
-/** 处置标记：常规 / 同类重复上报 / 已清空 / 非法时间戳。 */
+/** 处置标记：常规 / 同类重复上报 / 已清空 / 拒绝 / 非法时间戳。 */
 enum class BlankMark {
     PLAIN,
 
@@ -62,6 +62,9 @@ enum class BlankMark {
 
     /** 空态记录被清空。 */
     CLEARED,
+
+    /** 空态 / Failed 下被挡回的动作。 */
+    REJECTED,
 
     /** 时间戳为负，状态机进 Failed。 */
     INVALID,

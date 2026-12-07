@@ -42,7 +42,7 @@ object HourOfMs {
         }
         val localMs = ms + offset.toLong() * 1000L
         // floorMod 对负毫秒取正余数，早年份同样能落进 0..23 格
-        val hour = localMs.floorMod(DAY_MS) / HOUR_MS
+        val hour = Math.floorMod(localMs, DAY_MS) / HOUR_MS
         val day = DayFromMs.dayOf(ms, offsetSeconds)
         return Local(hour.toInt(), day)
     }

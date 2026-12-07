@@ -125,7 +125,7 @@ class BattlelossHost {
     fun stage(): BattlelossStage = when (state) {
         is BattlelossState.Ready -> BattlelossStage.Ready
         is BattlelossState.Degraded -> BattlelossStage.Degraded
-        is BattlelossState.Empty -> BattlelossState.Empty
+        is BattlelossState.Empty -> BattlelossStage.Empty
         is BattlelossState.Failed -> BattlelossStage.Failed
     }
 

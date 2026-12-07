@@ -96,7 +96,7 @@ class LorepinHost {
     fun stage(): LorepinStage = when (state) {
         is LorepinState.Ready -> LorepinStage.Ready
         is LorepinState.Degraded -> LorepinStage.Degraded
-        is LorepinState.Empty -> LorepinState.Empty
+        is LorepinState.Empty -> LorepinStage.Empty
         is LorepinState.Failed -> LorepinStage.Failed
     }
 

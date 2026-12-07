@@ -49,7 +49,7 @@ sealed interface TabblankEvent {
     data object Reset : TabblankEvent
 }
 
-/** 本包内收口标记：常规 / 无页签 / 页高过小 / 全部隐藏 / 非法。 */
+/** 本包内收口标记：常规 / 无页签 / 页高过小 / 全部隐藏 / 拒绝 / 非法。 */
 enum class TabblankMark {
 
     /** 常规可展示。 */
@@ -63,6 +63,9 @@ enum class TabblankMark {
 
     /** 可见页签全部被隐藏。 */
     ALL_HIDDEN,
+
+    /** 空态 / Failed 下被挡回的动作。 */
+    REJECTED,
 
     /** 入参不可解释，进 Failed。 */
     INVALID,

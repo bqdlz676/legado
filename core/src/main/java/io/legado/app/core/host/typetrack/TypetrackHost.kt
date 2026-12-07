@@ -1,7 +1,7 @@
 package io.legado.app.core.host.typetrack
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
-private enum class TypetrackMark {
+/** 最近一次事件的处置标记。 */
+enum class TypetrackMark {
     PLAIN,
     OK,
     DEGRADED,
