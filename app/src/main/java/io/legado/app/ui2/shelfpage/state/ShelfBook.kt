@@ -21,22 +21,19 @@ data class ShelfBook(
     val title: String,
     val author: String,
     val coverSeed: Long,
-    progress: Float,
-    unread: Int,
-    spineWidthDp: Float,
+    var progress: Float = 0f,
+    var unread: Int = 0,
+    var spineWidthDp: Float = MIN_SPINE_WIDTH_DP,
 ) {
 
-    /** 阅读进度，0f..1f；NaN / 无穷回落 0f。 */
-    val progress: Float = when {
-        !progress.isFinite() -> 0f
-        else -> progress.coerceIn(0f, 1f)
+    init {
+        progress = when {
+            !progress.isFinite() -> 0f
+            else -> progress.coerceIn(0f, 1f)
+        }
+        unread = unread.coerceAtLeast(0)
+        spineWidthDp = spineWidthDp.coerceAtLeast(MIN_SPINE_WIDTH_DP)
     }
-
-    /** 未读章数，不为负。 */
-    val unread: Int = unread.coerceAtLeast(0)
-
-    /** 书脊宽度（dp），不低于下限。 */
-    val spineWidthDp: Float = spineWidthDp.coerceAtLeast(MIN_SPINE_WIDTH_DP)
 
     companion object {
         /** 书脊宽度下限（dp）：低于这个值竖排书名不可读。 */
