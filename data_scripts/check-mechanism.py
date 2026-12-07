@@ -90,7 +90,7 @@ def check_recent_reports():
             continue
         total += 1
         t = read(p)
-        miss = [k for k in ("TEMPLATE:", "RECEIPT:") if k not in t]
+        miss = [k for k in ("FORMAT:", "RECEIPT:") if k not in t]
         if miss:
             bad.append(f"{name}(缺 {','.join(miss)})")
     if total == 0:
@@ -123,7 +123,7 @@ def check_py_concurrency():
         n = len([l for l in out.stdout.splitlines() if "python" in l])
     except Exception:
         n = 0
-    add("OK" if n <= 1 else "WARN", "python 并发", f"{n} 个闸进程（上限 1）")
+    add("OK" if n <= 3 else "WARN", "python 并发", f"{n} 个闸进程（上限 3，与三槽同跑线一致）")
 
 
 def main():
