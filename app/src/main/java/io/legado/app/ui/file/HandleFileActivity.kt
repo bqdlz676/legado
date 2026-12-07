@@ -56,8 +56,9 @@ internal fun takePersistableUriPermissions(
             try {
                 takePermission(flag)
                 persistedFlags = persistedFlags or flag
-            } catch (_: SecurityException) {
+            } catch (e: SecurityException) {
                 // 该 flag 的 URI 持久化授权被系统拒绝（调用方未获对应授权），跳过该位继续累加其余已授权位，不打断后续流程。
+                AppLog.putDebug("申请 URI 持久化授权（flag=$flag）被系统拒绝，跳过该位\n${e.localizedMessage}", e)
             }
         }
     }
@@ -232,13 +233,15 @@ class HandleFileActivity : FragmentActivity(), FilePickerDialog.CallBack {
         if (path.isSameOrDescendantOf(appCtx.externalFiles.parentFile!!)) return false
         try {
             if (Environment.isExternalStorageEmulated(path)) return true
-        } catch (_: IllegalArgumentException) {
+        } catch (e: IllegalArgumentException) {
             // 路径不被外部存储 API 认可时抛 IllegalArgumentException，视为非模拟外部存储，继续探测可移动盘。
+            AppLog.putDebug("Environment.isExternalStorageEmulated 路径探测非法：${path.absolutePath}，继续探测可移动盘\n${e.localizedMessage}", e)
         }
         try {
             if (Environment.isExternalStorageRemovable(path)) return true
-        } catch (_: IllegalArgumentException) {
+        } catch (e: IllegalArgumentException) {
             // 同上：路径非法时探测失败，按非可移动外部存储处理，最后返回 false。
+            AppLog.putDebug("Environment.isExternalStorageRemovable 路径探测非法：${path.absolutePath}，按非可移动外部存储处理\n${e.localizedMessage}", e)
         }
         return false
     }

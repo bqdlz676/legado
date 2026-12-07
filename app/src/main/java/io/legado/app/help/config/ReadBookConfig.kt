@@ -31,7 +31,6 @@ import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefInt
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.hexString
-import io.legado.app.utils.printOnDebug
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.putPrefInt
 import io.legado.app.utils.resizeAndRecycle
@@ -272,7 +271,7 @@ object ReadBookConfig {
                 val json = configFile.readText()
                 c = parseReadConfigObject(json).getOrThrow()
             } catch (e: Exception) {
-                e.printOnDebug()
+                AppLog.putDebug("分享配置文件解析失败，回退默认配置\n${e.localizedMessage}", e)
             }
         }
         shareConfig = c ?: configList.getOrNull(5) ?: Config()
@@ -1189,9 +1188,9 @@ object ReadBookConfig {
                     }
                 }
             } catch (e: OutOfMemoryError) {
-                e.printOnDebug()
+                AppLog.putDebug("背景图解码 OOM，回退纯色背景\n${e.localizedMessage}", e)
             } catch (e: Exception) {
-                e.printOnDebug()
+                AppLog.putDebug("背景图解码/缩放失败，回退纯色背景\n${e.localizedMessage}", e)
             }
             return bgDrawable ?: appCtx.getCompatColor(R.color.background).toDrawable()
         }

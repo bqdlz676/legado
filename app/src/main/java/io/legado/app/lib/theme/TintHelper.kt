@@ -28,6 +28,7 @@ import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import io.legado.app.R
+import io.legado.app.constant.AppLog
 import io.legado.app.utils.ColorUtils
 
 /**
@@ -493,7 +494,8 @@ object TintHelper {
             drawables[1] = ContextCompat.getDrawable(editText.context, mCursorDrawableRes)
             drawables[1] = createTintedDrawable(drawables[1], color)
             fCursorDrawable.set(editor, drawables)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            AppLog.putDebug("反射 TextView 光标着色隐藏字段链失败，保持不着色回退\n${e.localizedMessage}", e)
         }
 
     }

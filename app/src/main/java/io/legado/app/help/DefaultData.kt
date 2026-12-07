@@ -3,6 +3,7 @@ package io.legado.app.help
 import android.net.Uri
 import io.legado.app.model.localBook.LocalBook
 import io.legado.app.constant.AppConst
+import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.DictRule
@@ -106,11 +107,11 @@ object DefaultData {
                     try {
                         LocalBook.importFile(uri)
                     } catch (e: Exception) {
-                        e.printOnDebug()
+                        AppLog.putDebug("内置书籍 ${f.name} 导入失败，跳过该本\n${e.localizedMessage}", e)
                     }
                 }
             } catch (e: Exception) {
-                e.printOnDebug()
+                AppLog.put("内置书导入批次级异常，继续走 onError 下游回调\n${e.localizedMessage}", e)
             }
         }.onError {
             it.printOnDebug()

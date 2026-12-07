@@ -9,8 +9,8 @@ import android.service.quicksettings.TileService
 import android.view.WindowManager.BadTokenException
 import androidx.annotation.RequiresApi
 import io.legado.app.R
+import io.legado.app.constant.AppLog
 import io.legado.app.constant.IntentAction
-import io.legado.app.utils.printOnDebug
 
 
 /**
@@ -33,7 +33,7 @@ class WebTileService : TileService() {
                 }
             }
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.putDebug("瓦片服务启动逻辑异常，保留 super.onStartCommand 返回\n${e.localizedMessage}", e)
         }
         return super.onStartCommand(intent, flags, startId)
     }

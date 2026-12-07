@@ -16,7 +16,7 @@ import android.view.Gravity
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
 import io.legado.app.R
-import io.legado.app.utils.printOnDebug
+import io.legado.app.constant.AppLog
 
 
 class SearchView @JvmOverloads constructor(
@@ -48,7 +48,7 @@ class SearchView @JvmOverloads constructor(
             }
             updateQueryHint()
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.putDebug("布局/版本属性设置失败，布局继续\n${e.localizedMessage}", e)
         }
     }
 

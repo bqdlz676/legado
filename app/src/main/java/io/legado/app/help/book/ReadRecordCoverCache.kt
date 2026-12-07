@@ -2,6 +2,7 @@ package io.legado.app.help.book
 
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
+import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.help.config.AppConfig
@@ -64,8 +65,9 @@ object ReadRecordCoverCache {
                 }
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 // A later reading session can retry; the original URL stays in the record.
+                AppLog.put("封面缓存下载/安装/入库失败，留待后续阅读会话重试：${record.bookName} $path\n${e.localizedMessage}", e)
             } finally {
                 pending.remove(key)
             }
