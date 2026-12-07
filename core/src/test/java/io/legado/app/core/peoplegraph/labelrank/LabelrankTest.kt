@@ -1,7 +1,7 @@
 package io.legado.app.core.peoplegraph.labelrank
 
 import io.legado.app.core.peoplegraph.labelrank.LabelEntry
-import io.legado.app.core.peoplegraph.labelrank.LabelLeader
+import io.legado.app.core.peoplegraph.labelrank.LeaderTrace
 import io.legado.app.core.peoplegraph.labelrank.LabelProcessor
 import io.legado.app.core.peoplegraph.labelrank.LabelRule
 import io.legado.app.core.peoplegraph.labelrank.LabelVerdict
@@ -192,6 +192,6 @@ class LabelrankTest {
             LabelProcessor.place(listOf(label("a", 0f, 0f), label("b", 30f, 30f)), 1000L),
         )
         assertEquals(verdict.placements.size, verdict.leaders.size)
-        assertEquals(setOf("a", "b"), verdict.leaders.map(LabelLeader::labelId).toSet())
+        assertEquals(setOf("a", "b"), verdict.leaders.map(LeaderTrace::labelId).toSet())
     }
 }
