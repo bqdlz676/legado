@@ -164,7 +164,7 @@ object NetworkUtils {
         try {
             absoluteUrl = URL(baseURL.substringBefore(","))
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.putDebug("base URL 构造非法，走相对 URL 回退\n${e.localizedMessage}", e)
         }
         return getAbsoluteURL(absoluteUrl, relativePath)
     }
