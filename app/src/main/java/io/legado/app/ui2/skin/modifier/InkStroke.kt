@@ -21,6 +21,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  *
  * 线宽由 [width] 传入，圆角固定 12dp；颜色全部来自当前皮肤色板，不硬编码。
  */
+@Composable
 fun Modifier.inkStroke(
     spec: SkinSpec = LocalSkin.current,
     width: Dp = 1.dp,

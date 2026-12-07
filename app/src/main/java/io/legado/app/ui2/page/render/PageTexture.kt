@@ -1,6 +1,7 @@
 package io.legado.app.ui2.page.render
 
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -15,6 +16,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  *   只降密度、不删纹理本身；
  * - 点色取 `palette.ink3`，透明度随 grain 缩放，不硬编码色值。
  */
+@Composable
 fun Modifier.pageTexture(
     spec: SkinSpec = LocalSkin.current,
 ): Modifier = this.drawWithCache {

@@ -27,7 +27,7 @@ import io.legado.app.ui.map.globe.offline.FallbackDomain
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.maxOf
+import kotlin.comparisons.maxOf
 import kotlin.math.min
 import kotlin.math.sin
 /** 星空三 pass（§八）：pass1 [SkyBackdropRenderer] 离屏位图；pass2 [SkyLineRenderer] 线框；pass3 [SkyStarSpritePainter] sprite 批绘（4 档 atlas 1/3/5/9px）。跟随相机的 2D 投影背景，不做球壳网格；`SKY_PROJECTION_FAR=900` 只是深度常量。 */
@@ -329,9 +329,9 @@ object SkyCanvasRenderer {
                 pulsePaint.strokeWidth = 1.5f
                 pulsePaint.color = skyArgb(GlobeTokens.colorGlow)
                 val ringR = ANOMALY_PULSE_RADIUS_DP * density * breath
-                canvas.drawCircle(p.x, p.y, ringR, pulsePaint)
+                canvas.drawCircle(p.x, p.y, ringR.toFloat(), pulsePaint)
                 pulsePaint.color = skyArgb(GlobeTokens.brandGold, ANOMALY_PULSE_INNER_ALPHA)
-                canvas.drawCircle(p.x, p.y, ringR * 0.7f, pulsePaint)
+                canvas.drawCircle(p.x, p.y, (ringR * 0.7f).toFloat(), pulsePaint)
             }
         }
 
@@ -356,7 +356,7 @@ object SkyCanvasRenderer {
             points.forEachIndexed { i, p ->
                 val dx = ANOMALY_DUST_OFFSET_DP * density * sin(i * 1.7)
                 val dy = ANOMALY_DUST_OFFSET_DP * density * cos(i * 1.3)
-                canvas.drawCircle(p.x + dx, p.y + dy, ANOMALY_DUST_DOT_DP * density, trailPaint)
+                canvas.drawCircle((p.x + dx).toFloat(), (p.y + dy).toFloat(), ANOMALY_DUST_DOT_DP * density, trailPaint)
             }
         }
         // trimmedLayers 为降档裁层留痕记录；被裁层不在本层补画，不静默恢复。

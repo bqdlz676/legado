@@ -121,7 +121,7 @@ private fun TopBarIcon(
             .clickable(onClick = onClick)
             .drawBehind { draw(iconColor) },
         contentAlignment = Alignment.Center,
-    )
+    ) {}
 }
 
 private const val STROKE_DP = 1.2f

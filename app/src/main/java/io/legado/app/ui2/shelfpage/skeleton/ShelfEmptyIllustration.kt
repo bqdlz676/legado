@@ -28,9 +28,9 @@ fun ShelfEmptyIllustration(
     val spec = LocalSkin.current
     val shelfColor = Color(spec.palette.ink3)
     val markColor = Color(spec.palette.ink4)
-    val stroke = 1.2.dp.toPx()
 
     Canvas(modifier.size(ILLUSTRATION_DP.dp)) {
+        val stroke = 1.2.dp.toPx()
         val w = size.width
         val h = size.height
         // 两侧立柱 + 层板，空架骨架三态共用。

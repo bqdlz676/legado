@@ -10,7 +10,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui2.skin.compose.LocalSkin
-import io.legado.app.ui2.typo.metric.IndentRule
+import io.legado.app.ui2.typo.metric.firstLineIndent
 import io.legado.app.ui2.typo.metric.TypeKind
 import io.legado.app.ui2.typo.metric.typeFor
 
@@ -30,7 +30,7 @@ fun BodyText(
     val metrics = typeFor(kind, spec)
     val density = LocalDensity.current
 
-    val indentEm = IndentRule.firstLineIndent(text, metrics.paragraphIndentEm)
+    val indentEm = firstLineIndent(text, metrics.paragraphIndentEm)
     val indentSp = metrics.fontSizeSp * indentEm
     val indentDp = with(density) { indentSp.sp.toDp() }
 

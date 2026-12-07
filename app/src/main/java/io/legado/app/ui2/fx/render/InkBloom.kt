@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.Composable
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.skin.spec.SkinSpec
 
@@ -14,6 +15,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 颜色取 `LocalSkin.current.palette.glowWarm`，经 [intensity] 整体缩放强度；组件内不硬编码颜色。
  * 强度夹到 0f..2f；0f 时光晕全透，不产生可见绘制负担。
  */
+@Composable
 fun Modifier.inkBloom(
     spec: SkinSpec = LocalSkin.current,
     intensity: Float = 1f,

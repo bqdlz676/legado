@@ -23,6 +23,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 降级策略：[SkinMaterial.blurEnabled] 为 false 时退化为纯 scrim 叠层（不删叠层、不留空白）；
  * 模糊半径取 [SkinMaterial.blurRadius]，负值夹到 0。
  */
+@Composable
 fun Modifier.frostedGlass(
     spec: SkinSpec = LocalSkin.current,
     cornerRadius: Dp = 16.dp,

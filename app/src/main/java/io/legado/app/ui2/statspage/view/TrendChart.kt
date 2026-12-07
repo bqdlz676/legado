@@ -105,7 +105,7 @@ fun TrendChart(
             drawPath(
                 path = line,
                 color = accent,
-                style = Stroke(strokeWidth = LINE_DP.dp.toPx()),
+                style = Stroke(width = LINE_DP.dp.toPx()),
             )
 
             // 峰值日标注点。
