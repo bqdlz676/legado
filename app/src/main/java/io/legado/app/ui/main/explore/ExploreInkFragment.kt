@@ -32,6 +32,8 @@ import io.legado.app.ui.main.PlaceMapActivity
 import io.legado.app.ui.main.discover.toHeroDraft
 import io.legado.app.ui.tool.marx.AssetMarxHeroSource
 import io.legado.app.ui.tool.marx.MarxActivity
+import io.legado.app.ui.tool.cpc.AssetCpcHeroSource
+import io.legado.app.ui.tool.cpc.CpcActivity
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 
 /**
@@ -69,6 +71,7 @@ class ExploreInkFragment() : BaseFragment(R.layout.fragment_explore_ink), MainFr
         buildClassics()
         buildTopics()
         bindMarxHeroCard()
+        bindCpcHeroCard()
         buildUpdates()
     }
 
@@ -98,6 +101,40 @@ class ExploreInkFragment() : BaseFragment(R.layout.fragment_explore_ink), MainFr
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                             onClick = {
                                 startActivity(Intent(ctx, MarxActivity::class.java))
+                            },
+                        )
+                    }
+                }
+            },
+        )
+    }
+
+    /**
+     * D19 党史研究工具入口卡片：接入资产端口真实数据，点击跳 [CpcActivity] 三 Tab。
+     * 端口加载失败时 draft 为 null，卡片槽留空，不抛异常、不留空文案。
+     */
+    private fun bindCpcHeroCard() {
+        binding.llHero.addView(
+            ComposeView(ctx).apply {
+                setContent {
+                    val draft = remember {
+                        AssetCpcHeroSource(ctx).load().firstOrNull()?.toHeroDraft()
+                    }
+                    draft?.let { hero ->
+                        TopicHeroCard(
+                            kind = HeroKind.Cpc,
+                            title = hero.title,
+                            subtitle = hero.subtitle,
+                            yearStart = hero.yearStart,
+                            yearEnd = hero.yearEnd,
+                            events = hero.events,
+                            works = hero.works,
+                            concepts = hero.concepts,
+                            tracks = hero.tracks,
+                            license = hero.license,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                            onClick = {
+                                startActivity(Intent(ctx, CpcActivity::class.java))
                             },
                         )
                     }
