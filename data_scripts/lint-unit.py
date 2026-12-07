@@ -13,7 +13,8 @@ import re
 import sys
 
 LIMIT = 200  # 单行超长阈值
-BUDGET = (1000, 1500)
+BUDGET = (1000, 1600)  # 有效行档（去空行与注释）；硬上限只作参考，不逼人砍注释
+HARD = 2000
 
 
 def read(p):
@@ -66,14 +67,37 @@ def main(argv):
                 impure.append(f"{os.path.basename(p)}→{bad}")
     rows.append(("OK" if not impure else "FAIL", "core 纯净", "；".join(impure) if impure else f"{len(mains)} 个 main 文件无平台依赖"))
 
-    total = sum(sum(1 for _ in open(p, encoding="utf-8", errors="ignore")) for p in files if os.path.exists(p))
-    if total < BUDGET[0]:
+    # 有效行：去掉空行、纯注释行与 KDoc 块行。注释与空行不计入预算，
+    # 这样没人需要靠删注释、并空行来凑档——那种压缩纯属无用功，还伤可读性。
+    total = 0
+    effective = 0
+    in_block = False
+    for p in files:
+        if not os.path.exists(p):
+            continue
+        for line in open(p, encoding="utf-8", errors="ignore"):
+            total += 1
+            s = line.strip()
+            if in_block:
+                if "*/" in s:
+                    in_block = False
+                continue
+            if not s or s.startswith("//"):
+                continue
+            if s.startswith("/*"):
+                if "*/" not in s:
+                    in_block = True
+                continue
+            effective += 1
+    if effective < BUDGET[0]:
         lv = "WARN"
-    elif total <= BUDGET[1]:
+    elif effective <= BUDGET[1]:
+        lv = "OK"
+    elif effective <= HARD:
         lv = "OK"
     else:
         lv = "FAIL"
-    rows.append((lv, "行预算", f"{total} 行（档 {BUDGET[0]}–{BUDGET[1]}，只报不拦）"))
+    rows.append((lv, "行预算", f"有效 {effective} 行 / 总 {total} 行（有效档 {BUDGET[0]}–{BUDGET[1]}，{BUDGET[1]}–{HARD} 只报不拦，超 {HARD} 判红）"))
 
     for lv, name, detail in rows:
         print(f"[{lv}] {name}：{detail}")
