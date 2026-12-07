@@ -9,6 +9,9 @@ package io.legado.app.core.a11yspeak.announce
 object DigitReader {
 
     /** 0-9 汉字数字映射表（手写，禁查表外字符）。 */
+    /** 逐位编号读法里 0 的年序写法；与数量词「零」区分。 */
+    private const val ZERO_ORDINAL: String = "〇"
+
     private val DIGIT: Array<String> = arrayOf(
         "零", "一", "二", "三", "四", "五", "六", "七", "八", "九",
     )
@@ -74,7 +77,8 @@ object DigitReader {
         raw.forEach { ch ->
             val d = ch.digitToIntOrNull()
             if (d != null) {
-                sb.append(DIGIT[d])
+                // 逐位编号读法：0 按年序「〇」念，不按数量词「零」（2024 → 二〇二四）。
+                sb.append(if (d == 0) ZERO_ORDINAL else DIGIT[d])
                 converted += 1
             } else {
                 sb.append(ch)

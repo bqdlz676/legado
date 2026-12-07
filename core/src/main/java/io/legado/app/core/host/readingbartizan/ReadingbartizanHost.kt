@@ -93,6 +93,9 @@ class ReadingbartizanHost {
     /** 是否已设悬挑（判据⑥ Empty 口径）。 */
     private var projectionKnown: Boolean = false
 
+    /** 是否已设望孔；未设前不触发孤悬标记，避免空数据误报。 */
+    private var embrasuresKnown: Boolean = false
+
     /** 当前孤悬标记（快照回读）。 */
     private var precarious: Boolean = false
 
@@ -128,8 +131,8 @@ class ReadingbartizanHost {
         }
         projectionKnown = true
 
-        // 判据⑤：连续同悬挑同望孔幂等，早退不改状态，避免重复累加孤悬 / 钳制计数。
-        val idempotent = rawProjection != null && rawProjection == p && rawEmbrasures != null
+        // 判据⑤：连续同悬挑幂等，早退不改状态，避免重复累加孤悬 / 钳制计数。
+        val idempotent = rawProjection != null && rawProjection == p
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingbartizanMark.IDEMPOTENT
@@ -139,9 +142,11 @@ class ReadingbartizanHost {
         val clamped = p < PROJ_MIN || p > PROJ_MAX
         corbelProjectionDp = p.coerceIn(PROJ_MIN, PROJ_MAX)
         rawProjection = p
+        rawEmbrasures = embrasureCount
 
         recomputeLookout()
-        precarious = corbelProjectionDp > PRECARIOUS_PROJ && embrasureCount < PRECARIOUS_EMB
+        // 孤悬归属望孔维度：悬挑事件只回读快照标记，不重复累计孤悬计数，避免同态双计。
+        precarious = embrasuresKnown && corbelProjectionDp > PRECARIOUS_PROJ && embrasureCount < PRECARIOUS_EMB
         when {
             clamped -> {
                 degraded = true
@@ -149,8 +154,6 @@ class ReadingbartizanHost {
                 lastMark = ReadingbartizanMark.CLAMPED
             }
             precarious -> {
-                degraded = true
-                stats = stats.copy(precariousCount = stats.precariousCount + 1)
                 lastMark = ReadingbartizanMark.PRECARIOUS
             }
             else -> lastMark = ReadingbartizanMark.PLAIN
@@ -169,8 +172,8 @@ class ReadingbartizanHost {
             return reject()
         }
 
-        // 判据⑤：连续同望孔同悬挑幂等，早退不改状态。
-        val idempotent = rawEmbrasures != null && rawEmbrasures == n && rawProjection != null
+        // 判据⑤：连续同望孔幂等，早退不改状态。
+        val idempotent = rawEmbrasures != null && rawEmbrasures == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingbartizanMark.IDEMPOTENT
@@ -179,7 +182,9 @@ class ReadingbartizanHost {
 
         val clamped = n < EMB_MIN || n > EMB_MAX
         embrasureCount = n.coerceIn(EMB_MIN, EMB_MAX)
+        embrasuresKnown = true
         rawEmbrasures = n
+        rawProjection = corbelProjectionDp
 
         recomputeLookout()
         precarious = corbelProjectionDp > PRECARIOUS_PROJ && embrasureCount < PRECARIOUS_EMB
@@ -205,6 +210,7 @@ class ReadingbartizanHost {
         corbelProjectionDp = 0f
         embrasureCount = 0
         projectionKnown = false
+        embrasuresKnown = false
         precarious = false
         lookout = 0f
         rawProjection = null
@@ -242,10 +248,10 @@ class ReadingbartizanHost {
     }
 
     private fun fail(reasonText: String) {
+        // 非有限输入进 Failed 属 INVALID 收口，不计 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
         reason = reasonText
         stage = ReadingbartizanStage.Failed
         lastMark = ReadingbartizanMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): BartizanState {

@@ -111,7 +111,7 @@ class FrostGlassHost {
             return state
         }
         if (!supported) {
-            applyFallback()
+            // 已处回落态：不再重复计 fallback，档位保持 NONE。
             return state
         }
         val cached = customCache[target]
@@ -185,8 +185,8 @@ class FrostGlassHost {
         this.state = state.copy(mode = working, spec = clean, supported = supported)
         everSet = true
         lastMark = when {
-            autoDown -> FrostGlassMark.AUTODOWN
             clamped -> FrostGlassMark.CLAMPED
+            autoDown -> FrostGlassMark.AUTODOWN
             else -> FrostGlassMark.OVERRIDDEN
         }
         stats = stats.copy(
@@ -214,6 +214,7 @@ class FrostGlassHost {
         if (!on) {
             savedMode = this.mode
             applyFallback()
+            refreshStage()
             return state
         }
         val restore = savedMode ?: GlassMode.NONE

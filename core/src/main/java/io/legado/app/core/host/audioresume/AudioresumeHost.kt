@@ -76,7 +76,7 @@ class AudioresumeHost {
             return state
         }
         if (chapterIndex < 0 || chapterIndex >= state.chapterCount ||
-            lastPositionMs < 0L || playedMs < 0L
+            playedMs < 0L
         ) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = ResumeMark.INVALID
@@ -86,7 +86,7 @@ class AudioresumeHost {
             return state
         }
         val length = state.chapterLengthMs
-        val finished = playedMs >= length || lastPositionMs >= length
+        val finished = playedMs >= length || lastPositionMs == length
         val nextIndex = chapterIndex + 1
         if (finished && nextIndex < state.chapterCount) {
             state = state.copy(point = ResumePoint(nextIndex, 0L, advanced = true))

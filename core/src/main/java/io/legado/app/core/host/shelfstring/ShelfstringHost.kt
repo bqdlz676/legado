@@ -69,6 +69,9 @@ class ShelfstringHost {
     /** 线径是否已设置；未设置落 Empty（判据⑥）。 */
     private var diameterSet: Boolean = false
 
+    /** 是否已设张力；松垂判定必须等张力设过，避免拿默认最小张力误判。 */
+    private var tensionSet: Boolean = false
+
     /** 当前线径（钳制后）。 */
     private var diameter: Float = DIAMETER_MIN
 
@@ -117,11 +120,6 @@ class ShelfstringHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfstringMark.CLAMPED
             }
-            tension < SLACK_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(slackCount = stats.slackCount + 1)
-                lastMark = ShelfstringMark.SLACK
-            }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ShelfstringMark.IDEMPOTENT
@@ -148,6 +146,7 @@ class ShelfstringHost {
 
         val clamped = t < TENSION_MIN || t > TENSION_MAX
         tension = t.coerceIn(TENSION_MIN, TENSION_MAX)
+        tensionSet = true
         val idempotent = lastRawDiameter != null && lastRawTension != null &&
             lastRawDiameter == diameter && lastRawTension == t
         lastRawDiameter = diameter
@@ -179,6 +178,7 @@ class ShelfstringHost {
         diameter = DIAMETER_MIN
         tension = TENSION_MIN
         diameterSet = false
+        tensionSet = false
         lastRawDiameter = null
         lastRawTension = null
         degraded = false
@@ -217,7 +217,7 @@ class ShelfstringHost {
         state = StringState(
             spec = StringSpec(wireDiameterMm = diameter, tensionN = tension),
             antiSway = antiSway,
-            slack = tension < SLACK_THRESHOLD,
+            slack = tensionSet && tension < SLACK_THRESHOLD,
         )
         return state
     }

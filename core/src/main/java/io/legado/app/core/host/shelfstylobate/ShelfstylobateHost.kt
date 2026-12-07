@@ -72,12 +72,8 @@ class ShelfstylobateHost {
             recorder.recordIdempotent()
         }
         depth = clampedValue
-        val subsided = effectiveSteps() < 2
-        if (subsided) {
-            recorder.recordSubsided()
-            everSubsided = true
-        }
-        return publish(mark(repeat, subsided, wasClamped), null)
+        // 沉降归属阶数维度：进深事件只回读快照标记，不累计沉降计数，避免空数据误报与同态双计。
+        return publish(mark(repeat, false, wasClamped), null)
     }
 
     private fun onSetSteps(raw: Int): StylobateResult {

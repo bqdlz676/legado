@@ -81,6 +81,9 @@ class ShelftaeniaHost {
     /** 是否已设带宽（判据⑥ Empty 口径）。 */
     private var bandKnown: Boolean = false
 
+    /** 是否已设圈数；未设前不触发松脱标记，避免空数据误报。 */
+    private var turnsKnown: Boolean = false
+
     /** 当前松脱标记（快照回读）。 */
     private var loosened: Boolean = false
 
@@ -116,8 +119,8 @@ class ShelftaeniaHost {
         }
         bandKnown = true
 
-        // 判据⑤：连续同带宽同圈数幂等，早退不改状态，避免重复累加松脱 / 钳制计数。
-        val idempotent = rawBand != null && rawBand == v && rawTurns != null && rawTurns == turns
+        // 判据⑤：连续同带宽幂等，早退不改状态，避免重复累加松脱 / 钳制计数。
+        val idempotent = rawBand != null && rawBand == v
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelftaeniaMark.IDEMPOTENT
@@ -130,7 +133,8 @@ class ShelftaeniaHost {
         rawTurns = turns
 
         recomputeRhythm()
-        loosened = turns < LOOSEN_GATE
+        // 松脱归属圈数维度：带宽事件只回读快照标记，不重复累计松脱计数，避免同态双计。
+        loosened = turnsKnown && turns < LOOSEN_GATE
         when {
             clamped -> {
                 degraded = true
@@ -138,8 +142,6 @@ class ShelftaeniaHost {
                 lastMark = ShelftaeniaMark.CLAMPED
             }
             loosened -> {
-                degraded = true
-                stats = stats.copy(loosenedCount = stats.loosenedCount + 1)
                 lastMark = ShelftaeniaMark.LOOSENED
             }
             else -> lastMark = ShelftaeniaMark.PLAIN
@@ -158,8 +160,8 @@ class ShelftaeniaHost {
             return reject()
         }
 
-        // 判据⑤：连续同圈数同带宽幂等，早退不改状态。
-        val idempotent = rawBand != null && rawTurns != null && rawTurns == n
+        // 判据⑤：连续同圈数幂等，早退不改状态。
+        val idempotent = rawTurns != null && rawTurns == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelftaeniaMark.IDEMPOTENT
@@ -168,6 +170,7 @@ class ShelftaeniaHost {
 
         val clamped = n < TURNS_MIN || n > TURNS_MAX
         turns = n.coerceIn(TURNS_MIN, TURNS_MAX)
+        turnsKnown = true
         rawTurns = n
         rawBand = bandMm
 
@@ -195,6 +198,7 @@ class ShelftaeniaHost {
         bandMm = 0f
         turns = 0
         bandKnown = false
+        turnsKnown = false
         loosened = false
         rhythm = 0f
         rawBand = null
@@ -232,10 +236,10 @@ class ShelftaeniaHost {
     }
 
     private fun fail(reasonText: String) {
+        // 非有限输入进 Failed 属 INVALID 收口，不计 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
         reason = reasonText
         stage = ShelftaeniaStage.Failed
         lastMark = ShelftaeniaMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): TaeniaState {

@@ -208,7 +208,6 @@ class InkwashpanHost {
         reason = reasonText
         stage = InkwashpanStage.Failed
         lastMark = InkwashpanMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): WashState {

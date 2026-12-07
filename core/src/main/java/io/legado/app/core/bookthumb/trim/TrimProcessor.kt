@@ -43,14 +43,18 @@ internal object TrimProcessor {
             QuoteGuard.isCloseQuote(text[hi - 1]) &&
             QuoteGuard.matchingClose(text[lo]) == text[hi - 1]
         ) {
-            // ② 成对引号成立：引号本体保留，只裁引号内侧靠近两端的标点。
+            // ② 成对引号成立：引号本体保留在成品两端，只裁引号内侧靠近两端的标点。
             pairKept = true
+            val quoteLo = lo
+            val quoteHi = hi
             var innerLo = lo + 1
             var innerHi = hi - 1
             while (innerLo < innerHi && stripPunct.contains(text[innerLo])) innerLo++
             while (innerHi > innerLo && stripPunct.contains(text[innerHi - 1])) innerHi--
-            lo = innerLo
-            hi = innerHi
+            leadingStripped += innerLo - (quoteLo + 1)
+            trailingStripped += (quoteHi - 1) - innerHi
+            lo = quoteLo
+            hi = quoteHi
         } else {
             // ③ 无成对引号：首尾孤立标点一律裁掉；落在端点的单引号也算孤立，裁掉并留痕。
             while (lo < hi && (stripPunct.contains(text[lo]) || QuoteGuard.isOpenQuote(text[lo]) ||

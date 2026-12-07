@@ -82,6 +82,15 @@ class ShelfseatHost {
     /** 座面高是否已设置；未设置落 Empty（判据⑥）。 */
     private var heightSet: Boolean = false
 
+    /** 凳宽是否已设置；未设前不触发靠背标记，避免空数据误报。 */
+    private var widthSet: Boolean = false
+
+    /** 当前舒适度（快照回读）。 */
+    private var comfort: Float = 0f
+
+    /** 当前靠背标记（快照回读）。 */
+    private var needsBack: Boolean = false
+
     /** 当前座面高（钳制后）。 */
     private var height: Float = HEIGHT_MIN
 
@@ -116,30 +125,28 @@ class ShelfseatHost {
             return state
         }
 
+        val idempotent = lastRawHeight != null && lastRawHeight == h
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelfseatMark.IDEMPOTENT
+            return publish()
+        }
+
         val clamped = h < HEIGHT_MIN || h > HEIGHT_MAX
         height = h.coerceIn(HEIGHT_MIN, HEIGHT_MAX)
         heightSet = true
-        val idempotent = lastRawHeight != null && lastRawWidth != null &&
-            lastRawHeight == h && lastRawWidth == width
         lastRawHeight = h
         lastRawWidth = width
 
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfseatMark.CLAMPED
-            }
-            computeComfort() < NEEDS_BACK -> {
-                degraded = true
-                stats = stats.copy(needsBackCount = stats.needsBackCount + 1)
-                lastMark = ShelfseatMark.NEEDSBACK
-            }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelfseatMark.IDEMPOTENT
-            }
-            else -> lastMark = ShelfseatMark.PLAIN
+        comfort = computeComfort()
+        // 靠背归属凳宽维度：座高事件只回读快照标记，不重复累计靠背计数，避免同态双计。
+        needsBack = widthSet && comfort < NEEDS_BACK
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfseatMark.CLAMPED
+        } else {
+            lastMark = ShelfseatMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -159,27 +166,31 @@ class ShelfseatHost {
             return state
         }
 
+        val idempotent = lastRawWidth != null && lastRawWidth == w
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelfseatMark.IDEMPOTENT
+            return publish()
+        }
+
         val clamped = w < WIDTH_MIN || w > WIDTH_MAX
         width = w.coerceIn(WIDTH_MIN, WIDTH_MAX)
-        val idempotent = lastRawHeight != null && lastRawWidth != null &&
-            lastRawHeight == height && lastRawWidth == w
+        widthSet = true
         lastRawHeight = height
         lastRawWidth = w
 
+        comfort = computeComfort()
+        needsBack = comfort < NEEDS_BACK
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfseatMark.CLAMPED
             }
-            computeComfort() < NEEDS_BACK -> {
+            needsBack -> {
                 degraded = true
                 stats = stats.copy(needsBackCount = stats.needsBackCount + 1)
                 lastMark = ShelfseatMark.NEEDSBACK
-            }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelfseatMark.IDEMPOTENT
             }
             else -> lastMark = ShelfseatMark.PLAIN
         }
@@ -192,6 +203,9 @@ class ShelfseatHost {
         height = HEIGHT_MIN
         width = WIDTH_MIN
         heightSet = false
+        widthSet = false
+        comfort = 0f
+        needsBack = false
         lastRawHeight = null
         lastRawWidth = null
         degraded = false
@@ -226,11 +240,10 @@ class ShelfseatHost {
     }
 
     private fun publish(): SeatState {
-        val comfort = computeComfort()
         state = SeatState(
             spec = SeatSpec(seatHeightMm = height, seatWidthMm = width),
             comfort = comfort,
-            needsBack = comfort < NEEDS_BACK,
+            needsBack = needsBack,
         )
         return state
     }

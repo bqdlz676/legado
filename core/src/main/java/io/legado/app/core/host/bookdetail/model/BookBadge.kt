@@ -55,6 +55,7 @@ data class BookBadge(val kind: BadgeKind, val label: String) {
             }
             val normalized = status?.trim().orEmpty()
             return when {
+                normalized.contains("本地") -> BookBadge(BadgeKind.LOCAL, "本地")
                 normalized.contains("完结") -> BookBadge(BadgeKind.FINISHED, "已完结")
                 normalized.contains("连载") -> BookBadge(BadgeKind.ONGOING, "连载中")
                 else -> BookBadge(BadgeKind.NONE, "")

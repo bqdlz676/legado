@@ -209,7 +209,6 @@ class ShelfcorridorHost {
         reason = reasonText
         stage = CorridorStage.Failed
         lastMark = CorridorMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): CorridorState {

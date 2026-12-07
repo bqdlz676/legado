@@ -234,7 +234,6 @@ class ShelftorusHost {
         reason = reasonText
         stage = ShelftorusStage.Failed
         lastMark = ShelftorusMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): TorusState {

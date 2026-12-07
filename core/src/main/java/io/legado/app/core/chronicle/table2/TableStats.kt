@@ -37,8 +37,11 @@ class TableRowStatsRecorder {
         rowCount++
         if (row.overflow) overflowCount++
         for (cell in row.cells) {
-            if (cell.isBlank()) nullCount++
-            totalLen += cell.length
+            if (cell.isBlank()) {
+                nullCount++
+            } else {
+                totalLen += cell.length
+            }
         }
     }
 

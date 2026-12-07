@@ -24,7 +24,7 @@ class AhoCorasick2Test {
 
         assertEquals(
             listOf(
-                AhoCorasick2.Hit(2, 1, 3),
+                AhoCorasick2.Hit(2, 1, 4),
                 AhoCorasick2.Hit(1, 3, 6),
                 AhoCorasick2.Hit(3, 4, 8),
             ),

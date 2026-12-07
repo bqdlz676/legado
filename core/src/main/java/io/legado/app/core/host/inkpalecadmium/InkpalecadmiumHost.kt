@@ -241,7 +241,6 @@ class InkpalecadmiumHost {
         reason = reasonText
         stage = InkpalecadmiumStage.Failed
         lastMark = InkpalecadmiumMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): PalecadmiumState {

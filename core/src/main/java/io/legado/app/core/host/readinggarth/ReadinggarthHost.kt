@@ -83,6 +83,9 @@ class ReadinggarthHost {
     /** 是否已设围合比（判据⑥ Empty 口径）。 */
     private var enclosureKnown: Boolean = false
 
+    /** 是否已设盖度；未设前不触发暴露标记，避免空数据误报。 */
+    private var canopyKnown: Boolean = false
+
     /** 当前暴露标记（快照回读）。 */
     private var exposed: Boolean = false
 
@@ -118,8 +121,8 @@ class ReadinggarthHost {
         }
         enclosureKnown = true
 
-        // 判据⑤：连续同围合同盖度幂等，早退不改状态，避免重复累加暴露 / 钳制计数。
-        val idempotent = rawEnclosure != null && rawEnclosure == e && rawCanopy != null && rawCanopy == canopyCover
+        // 判据⑤：连续同围合幂等，早退不改状态，避免重复累加暴露 / 钳制计数。
+        val idempotent = rawEnclosure != null && rawEnclosure == e
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinggarthMark.IDEMPOTENT
@@ -132,19 +135,14 @@ class ReadinggarthHost {
         rawCanopy = canopyCover
 
         recomputeCalm()
-        exposed = calm < EXPOSED_THRESHOLD
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ReadinggarthMark.CLAMPED
-            }
-            exposed -> {
-                degraded = true
-                stats = stats.copy(exposedCount = stats.exposedCount + 1)
-                lastMark = ReadinggarthMark.EXPOSED
-            }
-            else -> lastMark = ReadinggarthMark.PLAIN
+        // 暴露归属盖度维度：围合事件只回读快照标记，不重复累计暴露计数，避免同态双计。
+        exposed = canopyKnown && calm < EXPOSED_THRESHOLD
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ReadinggarthMark.CLAMPED
+        } else {
+            lastMark = ReadinggarthMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -160,8 +158,8 @@ class ReadinggarthHost {
             return reject()
         }
 
-        // 判据⑤：连续同盖度同围合幂等，早退不改状态。
-        val idempotent = rawEnclosure != null && rawEnclosure == enclosureRatio && rawCanopy != null && rawCanopy == c
+        // 判据⑤：连续同盖度幂等，早退不改状态。
+        val idempotent = rawCanopy != null && rawCanopy == c
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinggarthMark.IDEMPOTENT
@@ -170,7 +168,9 @@ class ReadinggarthHost {
 
         val clamped = c < CANOPY_MIN || c > CANOPY_MAX
         canopyCover = c.coerceIn(CANOPY_MIN, CANOPY_MAX)
+        canopyKnown = true
         rawCanopy = c
+        rawEnclosure = enclosureRatio
 
         recomputeCalm()
         exposed = calm < EXPOSED_THRESHOLD
@@ -196,6 +196,7 @@ class ReadinggarthHost {
         enclosureRatio = 0f
         canopyCover = 0f
         enclosureKnown = false
+        canopyKnown = false
         exposed = false
         calm = 0f
         rawEnclosure = null
@@ -236,7 +237,6 @@ class ReadinggarthHost {
         reason = reasonText
         stage = ReadinggarthStage.Failed
         lastMark = ReadinggarthMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): GarthState {

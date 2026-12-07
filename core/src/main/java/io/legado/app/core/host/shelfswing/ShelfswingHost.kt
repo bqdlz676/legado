@@ -235,7 +235,6 @@ class ShelfswingHost {
         reason = reasonText
         stage = ShelfswingStage.Failed
         lastMark = ShelfswingMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): SwingState {

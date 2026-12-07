@@ -61,34 +61,16 @@ class RemindpanelHost {
         }
         configured = true
 
-        var invalid = false
-        var capped = false
-        val unread = clamp(rawUnread, 0, PanelEntry.MAX_UNREAD) {
-            when {
-                rawUnread < 0 -> {
-                    invalid = true
-                    false
-                }
-                rawUnread > PanelEntry.MAX_UNREAD -> {
-                    capped = true
-                    false
-                }
-                else -> true
-            }
-        }
-        val idleDays = clamp(rawIdle, 0, PanelEntry.MAX_IDLE) {
-            when {
-                rawIdle < 0 -> {
-                    invalid = true
-                    false
-                }
-                rawIdle > PanelEntry.MAX_IDLE -> {
-                    capped = true
-                    false
-                }
-                else -> true
-            }
-        }
+        // 越界标记与钳制相互独立：先判越界再钳制边界，避免钳制分支不再回调而漏记 invalid / capped。
+        val invalidUnread = rawUnread < 0
+        val cappedUnread = rawUnread > PanelEntry.MAX_UNREAD
+        val unread = rawUnread.coerceIn(0, PanelEntry.MAX_UNREAD)
+        val invalidIdle = rawIdle < 0
+        val cappedIdle = rawIdle > PanelEntry.MAX_IDLE
+        val idleDays = rawIdle.coerceIn(0, PanelEntry.MAX_IDLE)
+
+        val invalid = invalidUnread || invalidIdle
+        val capped = !invalid && (cappedUnread || cappedIdle)
 
         if (invalid) {
             lastMark = PanelMark.INVALID
@@ -137,14 +119,6 @@ class RemindpanelHost {
         configured = false
         stage = RemindpanelStage.Empty
         return state
-    }
-
-    /** 数值钳制：合法返回原值，越界返回边界值；分支标记由回调判定。 */
-    private fun clamp(raw: Int, lo: Int, hi: Int, legal: () -> Boolean): Int {
-        if (raw < lo) return lo
-        if (raw > hi) return hi
-        legal()
-        return raw
     }
 
     private fun resolvePriority(unread: Int, idleDays: Int): PanelPriority {

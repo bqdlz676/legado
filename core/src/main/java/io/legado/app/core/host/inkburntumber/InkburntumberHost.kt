@@ -242,7 +242,6 @@ class InkburntumberHost {
         reason = reasonText
         stage = InkburntumberStage.Failed
         lastMark = InkburntumberMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): BurntumberState {

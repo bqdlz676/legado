@@ -56,6 +56,9 @@ class PrefetchwinHost {
         val prevCount = if (direction == WinDirection.Forward) 0 else WIN_DEFAULT_PREV
         val nextCount = if (direction == WinDirection.Backward) 0 else WIN_DEFAULT_NEXT
         val chapters = buildChapters(clampedCenter, totalChapters, prevCount, nextCount)
+        // 两侧计数按实际入列章数回告：越界被丢弃的候选不计入。
+        val actualPrev = chapters.count { it < clampedCenter }
+        val actualNext = chapters.count { it > clampedCenter }
         val mark: WinMark = if (clamped) WinMark.CLAMPED else WinMark.PLAIN
         reason = if (clamped) "中心章越界已钳位：raw=$center" else ""
         stage = when {
@@ -73,8 +76,8 @@ class PrefetchwinHost {
             center = clampedCenter,
             totalChapters = totalChapters,
             direction = direction,
-            prevCount = prevCount,
-            nextCount = nextCount,
+            prevCount = actualPrev,
+            nextCount = actualNext,
             chapters = chapters,
             clamped = clamped,
             reason = reason,

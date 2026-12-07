@@ -241,7 +241,6 @@ class ReadingvestibuleHost {
         reason = reasonText
         stage = ReadingvestibuleStage.Failed
         lastMark = ReadingvestibuleMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): VestibuleState {

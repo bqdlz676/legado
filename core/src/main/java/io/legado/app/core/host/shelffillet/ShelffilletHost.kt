@@ -78,6 +78,9 @@ class ShelffilletHost {
     /** 是否已设半径（判据⑥ Empty 口径）。 */
     private var radiusKnown: Boolean = false
 
+    /** 是否已设过渡角数；脱层判定必须等角数设过，避免拿默认 0 误判。 */
+    private var angleKnown: Boolean = false
+
     /** 当前归一后的半径。 */
     private var radiusMm: Float = 0f
 
@@ -129,13 +132,8 @@ class ShelffilletHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (delaminated) {
-            degraded = true
-            stats = stats.copy(delaminatedCount = stats.delaminatedCount + 1)
-        }
         lastMark = when {
             clamped -> ShelffilletMark.CLAMPED
-            delaminated -> ShelffilletMark.DELAMINATED
             else -> ShelffilletMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -162,6 +160,7 @@ class ShelffilletHost {
 
         val clamped = n < ANGLE_MIN || n > ANGLE_MAX
         angleDeg = clampedAngle
+        angleKnown = true
         recompute()
 
         if (clamped) {
@@ -187,13 +186,14 @@ class ShelffilletHost {
         val radiusPart = radiusMm / RADIUS_BASE * RADIUS_WEIGHT
         val anglePart = angleDeg.toFloat() / ANGLE_BASE * ANGLE_WEIGHT
         softness = min(SOFTNESS_MAX, (radiusPart + anglePart).coerceIn(SOFTNESS_MIN, SOFTNESS_MAX))
-        delaminated = angleDeg < DELAM_THRESHOLD
+        delaminated = angleKnown && angleDeg < DELAM_THRESHOLD
     }
 
     private fun onReset(): FilletState {
         radiusMm = 0f
         angleDeg = 0
         radiusKnown = false
+        angleKnown = false
         softness = 0f
         delaminated = false
         degraded = false
@@ -224,7 +224,6 @@ class ShelffilletHost {
         reason = reasonText
         stage = ShelffilletStage.Failed
         lastMark = ShelffilletMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): FilletState {

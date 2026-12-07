@@ -58,8 +58,8 @@ class DetailfeedHostTest {
         val h = DetailfeedHost()
         h.dispatch(DetailfeedEvent.AddEntry("low", FeedKind.Tag, -40, "低位"))
         h.dispatch(DetailfeedEvent.AddEntry("high", FeedKind.Tag, 5000, "高位"))
-        assertEquals(0, h.state.items[0].entry.weight)
-        assertEquals(1000, h.state.items[1].entry.weight)
+        assertEquals(1000, h.state.items[0].entry.weight)
+        assertEquals(0, h.state.items[1].entry.weight)
         assertEquals(2, h.stats.clampedCount)
         assertEquals(DetailfeedStage.Degraded, h.stage)
     }

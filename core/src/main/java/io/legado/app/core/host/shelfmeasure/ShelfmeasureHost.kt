@@ -221,7 +221,6 @@ class ShelfmeasureHost {
         reason = reasonText
         stage = ShelfmeasureStage.Failed
         lastMark = ShelfmeasureMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): MeasureState {

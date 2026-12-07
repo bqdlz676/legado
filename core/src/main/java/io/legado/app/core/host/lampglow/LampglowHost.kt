@@ -229,7 +229,6 @@ class LampglowHost {
         reason = reasonText
         stage = LampglowStage.Failed
         lastMark = LampglowMark.REJECTED
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): LampState {

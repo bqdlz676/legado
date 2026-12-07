@@ -159,6 +159,10 @@ class ReadingcryptHost {
         if (stage == ReadingcryptStage.Failed) {
             return reject()
         }
+        if (v.isNaN() || v.isInfinite()) {
+            fail("窖密度非有限值：$v")
+            return state
+        }
         // 判据⑥：未设窖深时密度上报被拒，快照保持 Empty。
         if (!depthKnown) {
             return reject()

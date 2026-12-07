@@ -237,7 +237,6 @@ class ReadingpavilionHost {
         reason = reasonText
         stage = ReadingpavilionStage.Failed
         lastMark = ReadingpavilionMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): PavilionState {

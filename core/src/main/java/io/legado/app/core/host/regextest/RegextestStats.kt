@@ -30,13 +30,13 @@ data class RegextestStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
-        "runs" to runs,
-        "hits" to hits,
-        "noHit" to noHit,
-        "empty" to empty,
-        "failed" to failed,
-        "whole" to whole,
+    fun snapshot(): Map<String, Int> = mapOf(
+        "runs" to runs.toInt(),
+        "hits" to hits.toInt(),
+        "noHit" to noHit.toInt(),
+        "empty" to empty.toInt(),
+        "failed" to failed.toInt(),
+        "whole" to whole.toInt(),
     )
 }
 

@@ -207,7 +207,6 @@ class LayoutscanHost {
         stage = when {
             headingMax == null -> ScanStage.Empty
             degraded -> ScanStage.Degraded
-            blocks.isEmpty() -> ScanStage.Empty
             else -> ScanStage.Ready
         }
     }

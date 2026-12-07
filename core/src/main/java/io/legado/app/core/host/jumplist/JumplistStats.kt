@@ -13,11 +13,11 @@ package io.legado.app.core.host.jumplist
  * @property invalid 非法条目被拒收的次数。
  */
 data class JumplistStats(
-    val pushed: Long,
-    val back: Long,
-    val forward: Long,
-    val evicted: Long,
-    val invalid: Long,
+    val pushed: Int,
+    val back: Int,
+    val forward: Int,
+    val evicted: Int,
+    val invalid: Int,
 ) {
 
     companion object {
@@ -27,7 +27,7 @@ data class JumplistStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
+    fun snapshot(): Map<String, Int> = mapOf(
         "pushed" to pushed,
         "back" to back,
         "forward" to forward,
@@ -39,11 +39,11 @@ data class JumplistStats(
 /** 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 */
 class JumplistStatsRecorder {
 
-    private var pushed = 0L
-    private var back = 0L
-    private var forward = 0L
-    private var evicted = 0L
-    private var invalid = 0L
+    private var pushed = 0
+    private var back = 0
+    private var forward = 0
+    private var evicted = 0
+    private var invalid = 0
 
     /** 登记一次入栈。 */
     fun recordPushed() {

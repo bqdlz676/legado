@@ -49,11 +49,13 @@ class ImportmapHost {
     private var monotonic: Boolean = true
     private val samples: MutableList<ImportmapSample> = mutableListOf()
 
-    /** 事件入口：每条事件先计入采样总数，再按封闭集合分发。 */
+    /** 事件入口：采样事件计入采样总数；Reset 不占采样口径，再按封闭集合分发。 */
     fun dispatch(event: ImportmapEvent): ImportmapState {
-        stats = stats.copy(observedCount = stats.observedCount + 1)
         return when (event) {
-            is ImportmapEvent.Observe -> onObserve(event.offset, event.total, event.nowMs)
+            is ImportmapEvent.Observe -> {
+                stats = stats.copy(observedCount = stats.observedCount + 1)
+                onObserve(event.offset, event.total, event.nowMs)
+            }
             ImportmapEvent.Reset -> onReset()
         }
     }

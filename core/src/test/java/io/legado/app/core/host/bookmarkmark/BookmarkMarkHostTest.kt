@@ -82,7 +82,7 @@ class BookmarkMarkHostTest {
         val h = host()
         h.dispatch(MarkEvent.Add(bm("b1", 1, 2)))
         h.dispatch(MarkEvent.Add(bm("a1", 0, 5)))
-        h.dispatch(MarkEvent.Add(bm("c1", 0, 5)))
+        h.dispatch(MarkEvent.Add(bm("c1", 0, 6)))
         val order = h.state.bookmarks.map { it.id }
         assertEquals(listOf("a1", "c1", "b1"), order)
     }

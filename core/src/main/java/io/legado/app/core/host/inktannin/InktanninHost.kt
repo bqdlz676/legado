@@ -127,17 +127,11 @@ class InktanninHost {
         rawRatio = ratio
 
         recomputeDepth()
-        greenish = ratio < GREENISH_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InktanninMark.CLAMPED
-            }
-            greenish -> {
-                degraded = true
-                stats = stats.copy(greenishCount = stats.greenishCount + 1)
-                lastMark = InktanninMark.GREENISH
             }
             else -> lastMark = InktanninMark.PLAIN
         }
@@ -234,7 +228,6 @@ class InktanninHost {
         reason = reasonText
         stage = InktanninStage.Failed
         lastMark = InktanninMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): TanninState {

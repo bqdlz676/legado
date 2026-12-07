@@ -150,13 +150,10 @@ class ShelfgorgeHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (pinching) {
-            degraded = true
-            stats = stats.copy(pinchedCount = stats.pinchedCount + 1)
-        }
+        // 夹伤归属槽宽维度：槽深事件只回读快照标记，不重复累计夹伤计数，避免同态双计。
         lastMark = when {
-            pinching -> ShelfgorgeMark.PINCHED
             clamped -> ShelfgorgeMark.CLAMPED
+            pinching -> ShelfgorgeMark.PINCHED
             else -> ShelfgorgeMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

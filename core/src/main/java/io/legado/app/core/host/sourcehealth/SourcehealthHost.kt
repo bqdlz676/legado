@@ -33,6 +33,8 @@ class SourcehealthHost {
     fun stats(): SourcehealthStats = recorder.snapshot()
 
     private fun onReady(records: List<HealthRecord>, nowMs: Long): HealthResult {
+        // Failed 为终端语义：Ready / Refresh 类事件先过守卫，被驳回不动状态。
+        failedGuard()?.let { return it }
         this.records = records
         rebuild(nowMs)
         return result()

@@ -46,9 +46,10 @@ object ForceSettler {
             )
         }
 
-        // 伤亡按各自系数：攻方出力打伤守方，守方据险打伤攻方。
-        val defenderLoss = attacker.strength * attackCoef
-        val attackerLoss = defender.strength * defenseCoef
+        // 伤亡按各自系数：攻方出力打伤守方，守方据险打伤攻方；折损不超过本方在册兵力，
+        // 空编制一方无兵可折损，折损落 0（与剩余兵力钳零口径一致）。
+        val defenderLoss = minOf(attacker.strength * attackCoef, defender.strength)
+        val attackerLoss = minOf(defender.strength * defenseCoef, attacker.strength)
         notes += ForceNote.DefenseCasualtyApplied
         notes += ForceNote.AttackCasualtyApplied
 

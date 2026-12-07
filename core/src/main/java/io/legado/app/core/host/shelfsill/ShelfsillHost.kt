@@ -230,7 +230,6 @@ class ShelfsillHost {
         reason = reasonText
         stage = ShelfsillStage.Failed
         lastMark = ShelfsillMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): SillState {

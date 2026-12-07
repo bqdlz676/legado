@@ -84,6 +84,12 @@ class ReadinghorreumHost {
     /** 当前归一后的气窗数。 */
     private var ventCount: Int = 0
 
+    /** 上一条原始囤间数；判据⑤幂等比对用。 */
+    private var rawBay: Int? = null
+
+    /** 上一条原始气窗数；判据⑤幂等比对用。 */
+    private var rawVent: Int? = null
+
     /** 当前干爽存书归一值（快照回读）。 */
     private var dryness: Float = 0f
 
@@ -108,30 +114,25 @@ class ReadinghorreumHost {
             return reject()
         }
 
-        val clampedBay = n.coerceIn(BAY_MIN, BAY_MAX)
-        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (bayKnown && clampedBay == bayCount && ventCount == this.ventCount) {
+        // 判据⑤：原始入参与上一条完全相同则幂等，不改状态。
+        if (bayKnown && rawBay == n && rawVent != null) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinghorreumMark.IDEMPOTENT
             return publish()
         }
 
         val clamped = n < BAY_MIN || n > BAY_MAX
-        bayCount = clampedBay
+        bayCount = n.coerceIn(BAY_MIN, BAY_MAX)
         bayKnown = true
+        rawBay = n
         recompute()
 
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (mouldy) {
-            degraded = true
-            stats = stats.copy(mouldyCount = stats.mouldyCount + 1)
-        }
         lastMark = when {
             clamped -> ReadinghorreumMark.CLAMPED
-            mouldy -> ReadinghorreumMark.MOULDY
             else -> ReadinghorreumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -148,17 +149,18 @@ class ReadinghorreumHost {
             return reject()
         }
 
-        val clampedVent = v.coerceIn(VENT_MIN, VENT_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (bayKnown && clampedVent == ventCount && bayCount == this.bayCount) {
+        // 判据⑤：原始入参与上一条完全相同则幂等，不改状态。
+        if (bayKnown && rawVent == v && rawBay != null) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinghorreumMark.IDEMPOTENT
             return publish()
         }
 
         val clamped = v < VENT_MIN || v > VENT_MAX
-        ventCount = clampedVent
+        ventCount = v.coerceIn(VENT_MIN, VENT_MAX)
+        rawVent = v
         recompute()
+        mouldy = ventCount < MOULD_THRESHOLD
 
         if (clamped) {
             degraded = true
@@ -178,18 +180,19 @@ class ReadinghorreumHost {
         return publish()
     }
 
-    /** 判据③④：干爽 = min(1, 囤间/12×0.4 + 气窗/16×0.6) 钳到 [0,1]；气窗 < 3 判霉变。 */
+    /** 判据③：干爽 = min(1, 囤间/12×0.4 + 气窗/16×0.6) 钳到 [0,1]；霉变由气窗事件判定。 */
     private fun recompute() {
         val bayPart = bayCount.toFloat() / BAY_BASE * BAY_WEIGHT
         val ventPart = ventCount.toFloat() / VENT_BASE * VENT_WEIGHT
         dryness = min(DRYNESS_MAX, (bayPart + ventPart).coerceIn(DRYNESS_MIN, DRYNESS_MAX))
-        mouldy = ventCount < MOULD_THRESHOLD
     }
 
     private fun onReset(): HorreumState {
         bayCount = 0
         ventCount = 0
         bayKnown = false
+        rawBay = null
+        rawVent = null
         dryness = 0f
         mouldy = false
         degraded = false

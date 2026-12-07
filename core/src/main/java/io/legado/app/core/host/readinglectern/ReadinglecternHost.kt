@@ -233,7 +233,6 @@ class ReadinglecternHost {
         reason = reasonText
         stage = ReadinglecternStage.Failed
         lastMark = ReadinglecternMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): LecternState {

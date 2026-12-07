@@ -25,7 +25,12 @@ class SearchHistory(capacity: Int = 20) {
         val query = q.trim()
         if (query.isEmpty()) return
         entries.remove(query)
-        entries[query] = Unit
+        // 去重后插到队首（最近在前）：LinkedHashMap 无前置插入，按新序重建映射。
+        val rebuilt = LinkedHashMap<String, Unit>()
+        rebuilt[query] = Unit
+        entries.forEach { (k, v) -> rebuilt[k] = v }
+        entries.clear()
+        entries.putAll(rebuilt)
         while (entries.size > capacity) {
             val oldest = entries.keys.first()
             entries.remove(oldest)

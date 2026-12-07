@@ -51,9 +51,11 @@ class NotezibaldoneHost {
         val scores = piles.associate { it.id to score(it, note.text) }
         val top = piles.maxOf { scores[it.id] ?: 0 }
         val candidates = piles.filter { (scores[it.id] ?: 0) == top }
-        val chosen = candidates.maxWith(
-            compareByDescending<PileSpec> { lastUsed[it.id] ?: NEVER_USED_MS }
-                .thenBy { piles.indexOf(it) },
+        val chosen = candidates.minWith(
+            compareBy<PileSpec>(
+                { -(lastUsed[it.id] ?: NEVER_USED_MS) },
+                { piles.indexOf(it) },
+            ),
         )
         val tieResolved = candidates.size > 1
         assignment = PileAssignment(chosen.id, top, tieResolved)
@@ -89,7 +91,7 @@ class NotezibaldoneHost {
     /** 单叠命中计分：去空白关键字，小写包含即命中，重复关键字只计一次。 */
     private fun score(pile: PileSpec, text: String): Int {
         val lower = text.lowercase()
-        return pile.keywords.count { kw ->
+        return pile.keywords.distinct().count { kw ->
             val needle = kw.trim().lowercase()
             needle.isNotEmpty() && lower.contains(needle)
         }

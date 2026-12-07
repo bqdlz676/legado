@@ -205,7 +205,6 @@ class InkrockHost {
         reason = reasonText
         stage = InkrockStage.Failed
         lastMark = InkrockMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): RockState {

@@ -1068,36 +1068,73 @@ jobs:
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
-      # 枚举 core/src/test 下含 @Test 的 Kotlin 测试类，按全限定名排序后 round-robin 切 4 份；
-      # 不编译测试源码（清单只用于 --tests 过滤），并集即净化后全集，与 app discover 同口径。
+      # 枚举 core/src/test 下含 @Test 的测试类，按全限定名排序后切片 4 份；
+      # FQCN 取自源码 `package` 声明 + 顶层类声明名（不是文件路径/文件名），与编译产物
+      # 真实全限定名对齐；不编译测试源码（清单只用于 --tests 过滤）。
+      # 净化口径对齐 app 侧 emit-shard-lists.py：object/interface/data/sealed/enum/abstract
+      # 等 JUnit4 无法实例化的顶层声明不进清单；并集守恒、两两不重叠由脚本内断言兜底。
       - name: Enumerate core test classes and split into 4 shards
         run: |
           python3 - <<'PY'
-          import json, os
+          import json, os, re
           root = 'core/src/test/java'
+          TEST_ANNOT = re.compile(r'@(?:org\.junit\.)?Test\b')
+          DECL = re.compile(
+              r'^((?:public |internal |private |protected |abstract |open |final |sealed |data |enum |value )*)'
+              r'(object|interface|class)\s+(\w+)'
+          )
           classes = []
+          dropped = []
           for dirpath, _, files in os.walk(root):
-              for fn in files:
-                  if not fn.endswith('.kt'):
+              for fn in sorted(files):
+                  if not fn.endswith(('.kt', '.java')):
                       continue
                   path = os.path.join(dirpath, fn)
                   with open(path, encoding='utf-8') as fh:
-                      if '@Test' not in fh.read():
+                      text = fh.read()
+                  if not TEST_ANNOT.search(text):
+                      continue
+                  pm = re.search(r'^\s*package\s+([\w.]+)', text, re.M)
+                  if not pm:
+                      dropped.append({'file': path, 'reason': 'no-package'})
+                      continue
+                  pkg = pm.group(1)
+                  # 顶层声明：行首无缩进；伴生对象/私有内嵌类不单独成条。
+                  tops = []
+                  for line in text.splitlines():
+                      m = DECL.match(line)
+                      if m and not line.startswith((' ', '\t')):
+                          tops.append((m.group(1), m.group(2), m.group(3)))
+                  if not tops:
+                      dropped.append({'file': path, 'reason': 'no-top-level-decl'})
+                      continue
+                  for mods, kind, simple in tops:
+                      fqcn = f'{pkg}.{simple}'
+                      if kind in ('object', 'interface') or any(
+                              k in mods for k in ('abstract', 'sealed', 'data', 'enum')):
+                          dropped.append({'class': fqcn, 'reason': 'non-class-decl'})
                           continue
-                  rel = os.path.relpath(path, root)[:-3].replace('/', '.')
-                  classes.append(rel)
-          classes.sort()
-          shards = [[] for _ in range(4)]
-          for i, c in enumerate(classes):
-              shards[i % 4].append(c)
+                      classes.append(fqcn)
+          classes = sorted(set(classes))
+          if not classes:
+              raise SystemExit('::error::core 未枚举到任何可执行测试类，拒绝空跑')
+          shards = [sorted(classes[i::4]) for i in range(4)]
+          # 并集守恒、两两不重叠断言（与 app 侧分片口径一致，防分片漏类/重类）。
+          union = set().union(*map(set, shards))
+          if union != set(classes):
+              raise SystemExit('::error::core 分片并集 != 全量清单')
+          for a in range(4):
+              for b in range(a + 1, 4):
+                  overlap = set(shards[a]) & set(shards[b])
+                  if overlap:
+                      raise SystemExit(f'::error::core 分片 {a + 1} 与 {b + 1} 重叠: {sorted(overlap)[:5]}')
           for idx, shard in enumerate(shards, start=1):
               with open(f'core-shard-{idx}.txt', 'w', encoding='utf-8') as fh:
                   fh.write('\n'.join(shard) + ('\n' if shard else ''))
           with open('core-manifest.json', 'w', encoding='utf-8') as fh:
-              json.dump({'module': 'core', 'shards': 4, 'classes': classes}, fh, ensure_ascii=False, indent=2)
-          if not classes:
-              raise SystemExit('::error::core 未枚举到任何含 @Test 的测试类，拒绝空跑')
-          print(f'core 测试类枚举完成：{len(classes)} 类 → 4 分片，各片 {[len(s) for s in shards]}')
+              json.dump({'module': 'core', 'shards': 4, 'classes': classes, 'dropped': dropped},
+                        fh, ensure_ascii=False, indent=2)
+          print(f'core 测试类枚举完成：{len(classes)} 类 → 4 分片，各片 {[len(s) for s in shards]}，净化剔除 {len(dropped)}')
           PY
 
       - name: Upload core class lists
@@ -1264,6 +1301,7 @@ jobs:
 
       - name: Sum core XML tests and assert baseline
         run: |
+          set -o pipefail
           python3 - <<'PY' 2>&1 | tee core-aggregate.log
           import glob, json, os, re, sys
           import xml.etree.ElementTree as ET
@@ -1309,13 +1347,24 @@ jobs:
           manifest_path = 'core-class-lists/core-manifest.json'
           if os.path.exists(manifest_path):
               manifest = set(json.load(open(manifest_path))['classes'])
+              reported = set(owner)
               unknown = []
-              for cn in owner:
+              for cn in reported:
                   norm = cn.replace('$', '.')
                   if not any(norm == m or norm.startswith(m + '.') or cn.startswith(m + '$') for m in manifest):
                       unknown.append(cn)
               if unknown:
                   sys.exit(f'::error::报告中的类不在 core 分片清单内: {sorted(unknown)[:10]}')
+              # 反向完整性核对：清单内每个类都必须出现在报告中（含内嵌类按外层归属），
+              # 防止 --tests 过滤不命中导致整类静默漏跑而总数仍压线过闸。
+              missing = []
+              for m in manifest:
+                hit = any(r == m or r.startswith(m + '.') or r.startswith(m + '$')
+                          or m == r.replace('$', '.') for r in reported)
+                if not hit:
+                    missing.append(m)
+              if missing:
+                  sys.exit(f'::error::core 清单内 {len(missing)} 个类未出现在报告中（疑似漏跑）: {sorted(missing)[:10]}')
           if failures + errors > 0:
               sys.exit(f'::error::core 单测失败 failures={failures} errors={errors}，请查看对应分片日志')
           if skipped > 0:

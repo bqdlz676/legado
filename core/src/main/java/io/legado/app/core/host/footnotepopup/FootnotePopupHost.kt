@@ -50,6 +50,9 @@ class FootnotePopupHost {
     /** 当前打开的脚注 id；未打开为 null。 */
     private var openedId: String? = null
 
+    /** 最近一次打开过的脚注 id；Close 后保留，供再次 Open 命中缓存（判据③）。 */
+    private var lastOpenedId: String? = null
+
     /** 锚点纵向坐标（像素）。 */
     private var anchorY: Int = 0
 
@@ -102,7 +105,7 @@ class FootnotePopupHost {
             hasClamped = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        val hit = openedId == id
+        val hit = lastOpenedId == id
         if (hit) {
             stats = stats.copy(hitCount = stats.hitCount + 1)
         }
@@ -111,6 +114,7 @@ class FootnotePopupHost {
             stats = stats.copy(emptyNoteCount = stats.emptyNoteCount + 1)
         }
         openedId = id
+        lastOpenedId = id
         this.anchorY = anchorY.coerceIn(ANCHOR_MIN, ANCHOR_MAX)
         lastMark = when {
             clamped -> PopupMark.CLAMPED
@@ -144,6 +148,7 @@ class FootnotePopupHost {
         anchorY = 0
         hasData = false
         failed = false
+        lastOpenedId = null
         lastMark = PopupMark.PLAIN
         recomputeStage()
         return state

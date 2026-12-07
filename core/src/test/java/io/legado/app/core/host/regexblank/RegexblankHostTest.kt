@@ -100,11 +100,11 @@ class RegexblankHostTest {
         h.report("[", "春风拂面", 100L)
         h.report("春风", "春风拂面", 100L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["events"])
-        assertEquals(1, snap["ruleEmpty"])
-        assertEquals(1, snap["sampleEmpty"])
-        assertEquals(1, snap["syntaxError"])
-        assertEquals(1, snap["ready"])
+        assertEquals(4L, snap["events"])
+        assertEquals(1L, snap["ruleEmpty"])
+        assertEquals(1L, snap["sampleEmpty"])
+        assertEquals(1L, snap["syntaxError"])
+        assertEquals(1L, snap["ready"])
     }
 
     @Test
