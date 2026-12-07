@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -25,6 +26,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 墨色取自色板 ink 阶：软阴影 ink2，接触阴影 ink1；两层 alpha 均不超过 [CONTACT_ALPHA]（0.28）。
  * 光源方向由 [lightFromLeft] 决定，斜切系数与 [SpineGeometry.shadowSkew] 对称口径一致。
  */
+@Composable
 fun Modifier.spineShadow(
     spec: SkinSpec = LocalSkin.current,
     lightFromLeft: Boolean = true,
@@ -40,7 +42,7 @@ fun Modifier.spineShadow(
         color = softInk.copy(alpha = SOFT_ALPHA),
         topLeft = softOffset,
         size = Size(size.width, size.height),
-        cornerRadius = CornerRadius(6.dp),
+        cornerRadius = CornerRadius(6.dp.toPx()),
     )
 
     // 接触阴影：贴身一层，偏移小，alpha 封顶 0.28
@@ -49,7 +51,7 @@ fun Modifier.spineShadow(
         color = contactInk.copy(alpha = CONTACT_ALPHA),
         topLeft = contactOffset,
         size = Size(size.width, size.height),
-        cornerRadius = CornerRadius(3.dp),
+        cornerRadius = CornerRadius(3.dp.toPx()),
     )
 }
 
@@ -68,7 +70,7 @@ private fun DemoSpine(skin: SkinSpec) {
         ) {
             BasicText(
                 text = "书名",
-                color = Color(LocalSkin.current.palette.textPrimary),
+                style = TextStyle(color = Color(LocalSkin.current.palette.textPrimary)),
             )
         }
     }
