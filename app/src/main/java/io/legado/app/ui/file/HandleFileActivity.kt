@@ -32,6 +32,7 @@ import io.legado.app.utils.getJsonArray
 import io.legado.app.utils.isContentScheme
 import io.legado.app.utils.isSameOrDescendantOf
 import io.legado.app.utils.launch
+import io.legado.app.utils.printOnDebug
 import io.legado.app.utils.toastOnUi
 import splitties.init.appCtx
 import java.io.File
@@ -58,7 +59,9 @@ internal fun takePersistableUriPermissions(
                 persistedFlags = persistedFlags or flag
             } catch (e: SecurityException) {
                 // 该 flag 的 URI 持久化授权被系统拒绝（调用方未获对应授权），跳过该位继续累加其余已授权位，不打断后续流程。
-                AppLog.putDebug("申请 URI 持久化授权（flag=$flag）被系统拒绝，跳过该位\n${e.localizedMessage}", e)
+                // 注：此 helper 被 PersistableUriPermissionTest 在纯 JVM 单测运行时覆盖，AppLog.putDebug 会触达
+                // AppConfig 静态初始化（依赖 Android 上下文/SharedPreferences），单测环境不可用；故 debug 轨迹走 printOnDebug。
+                e.printOnDebug()
             }
         }
     }
@@ -235,13 +238,13 @@ class HandleFileActivity : FragmentActivity(), FilePickerDialog.CallBack {
             if (Environment.isExternalStorageEmulated(path)) return true
         } catch (e: IllegalArgumentException) {
             // 路径不被外部存储 API 认可时抛 IllegalArgumentException，视为非模拟外部存储，继续探测可移动盘。
-            AppLog.putDebug("Environment.isExternalStorageEmulated 路径探测非法：${path.absolutePath}，继续探测可移动盘\n${e.localizedMessage}", e)
+            e.printOnDebug()
         }
         try {
             if (Environment.isExternalStorageRemovable(path)) return true
         } catch (e: IllegalArgumentException) {
             // 同上：路径非法时探测失败，按非可移动外部存储处理，最后返回 false。
-            AppLog.putDebug("Environment.isExternalStorageRemovable 路径探测非法：${path.absolutePath}，按非可移动外部存储处理\n${e.localizedMessage}", e)
+            e.printOnDebug()
         }
         return false
     }
