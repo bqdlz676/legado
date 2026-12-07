@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.read.page.delegate
 
 import android.view.MotionEvent
+import io.legado.app.core.compute.HorizontalPaginationPlan
 import io.legado.app.ui.book.read.page.ReadView
 import io.legado.app.ui.book.read.page.entities.PageDirection
 import io.legado.app.utils.canvasrecorder.CanvasRecorderFactory
@@ -12,6 +13,25 @@ abstract class HorizontalPageDelegate(readView: ReadView) : PageDelegate(readVie
     protected var prevRecorder = CanvasRecorderFactory.create()
     protected var nextRecorder = CanvasRecorderFactory.create()
     private val slopSquare get() = readView.pageSlopSquare2
+
+    /**
+     * 横排分页编排结果（方向决策 + 页表 + 主题 / 高亮快照）。
+     *
+     * 为什么挂在 delegate 上：翻页手势与动画由本族 delegate 承接，方向是否横排、页表由
+     * [HorizontalPaginationPlan] 在 core 侧算好后回绑；非横排结果留在 [pagePlan]，翻页链路
+     * 据此区分横排驱动与既有竖排 / 滚动分支。未绑定时按非横排保守处置。
+     */
+    internal var pagePlan: HorizontalPaginationPlan.PlanResult? = null
+        private set
+
+    /** 当前编排结果是否为可分页的横排；非横排、空章或未绑定时均为 false。 */
+    val isHorizontalLayout: Boolean
+        get() = pagePlan is HorizontalPaginationPlan.PlanResult.Horizontal
+
+    /** 回绑 core 编排结果；壳层在翻页动画重建后调用，旧结果随即被替换，不留兼容缓存。 */
+    fun bindPlan(result: HorizontalPaginationPlan.PlanResult) {
+        pagePlan = result
+    }
 
     override fun setDirection(direction: PageDirection) {
         super.setDirection(direction)
