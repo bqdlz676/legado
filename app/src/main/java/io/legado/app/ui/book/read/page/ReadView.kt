@@ -21,8 +21,6 @@ import io.legado.app.R
 import io.legado.app.constant.PageAnim
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.help.config.AppConfig
-import io.legado.app.core.compute.HorizontalPaginationPlan
-import io.legado.app.core.host.hmark.HmarkHost
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
@@ -47,11 +45,9 @@ import io.legado.app.ui.book.read.page.provider.LayoutProgressListener
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
 import io.legado.app.ui.widget.InkPaperDrawable
 import io.legado.app.utils.activity
-import io.legado.app.utils.dpToPx
 import io.legado.app.utils.invisible
 import io.legado.app.utils.longToastOnUi
 import io.legado.app.utils.showDialogFragment
-import io.legado.app.utils.spToPx
 import io.legado.app.utils.throttle
 import java.text.BreakIterator
 import java.util.Locale
@@ -1014,43 +1010,12 @@ class ReadView(context: Context, attrs: AttributeSet) :
             autoPager.upRecorder()
         }
         pageDelegate?.setViewSize(width, height)
-        bindHorizontalPlan()
         if (isScroll) {
             curPage.setAutoPager(autoPager)
         } else {
             curPage.setAutoPager(null)
         }
         curPage.setIsScroll(isScroll)
-    }
-
-    /**
-     * 把当前章节交 core 编排横排分页结果并回绑 delegate。
-     *
-     * 为什么在 upPageAnim 末调用：delegate 已按翻页动画选定、尺寸已下发；此时回绑编排结果，
-     * 横排 delegate 据此判定是否走横排驱动。章节尚未载入或视图尺寸为零时不调编排，留待下次刷新，
-     * 不在壳层兜底方向。
-     */
-    private fun bindHorizontalPlan() {
-        val chapter = ReadBook.curTextChapter ?: return
-        if (width <= 0 || height <= 0) return
-        val paragraphs = chapter.paragraphs.map { it.text }
-        val fontSizePx = ReadBookConfig.textSize.spToPx()
-        val input = HorizontalPaginationPlan.PlanInput(
-            title = chapter.title,
-            paragraphs = paragraphs,
-            fontSizePx = fontSizePx,
-            lineRatioPerMille = 1000,
-            segmentGapPx = ReadBookConfig.paragraphSpacing.dpToPx(),
-            pageWidthPx = width,
-            paperHeightPx = height,
-            themeIndex = 0,
-            markType = HmarkHost.TYPE_UNDERLINE,
-            glyphHeightPx = fontSizePx,
-            strokeWidthPx = 2,
-            nowMs = System.currentTimeMillis(),
-        )
-        val result = HorizontalPaginationPlan.plan(input)
-        (pageDelegate as? HorizontalPageDelegate)?.bindPlan(result)
     }
 
     /**

@@ -156,7 +156,7 @@ class PalegreenHostTest {
 
     // flag 回落：低 oxide 低 dilution 后两 flag 归 false。
     @Test
-    fun `flag fallback both false`() {
+    fun `palegreen flag fallback both false`() {
         val host = PalegreenHost()
         host.dispatch(PalegreenEvent.Mix(8.0, 0.8))
         host.dispatch(PalegreenEvent.Mix(1.0, 0.1))
@@ -182,7 +182,7 @@ class PalegreenHostTest {
 
     // 空态 Reset 算幂等。
     @Test
-    fun `reset on empty is idempotent`() {
+    fun `palegreen reset on empty is idempotent`() {
         val host = PalegreenHost()
         host.dispatch(PalegreenEvent.Reset)
         assertEquals(1, host.statsSnapshot()["idempotentCount"])

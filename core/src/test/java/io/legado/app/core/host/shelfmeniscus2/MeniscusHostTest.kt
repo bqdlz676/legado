@@ -158,7 +158,7 @@ class MeniscusHostTest {
 
     // flag 回落：低 edge 低 depth 后两 flag 归 false。
     @Test
-    fun `flag fallback both false`() {
+    fun `meniscus flag fallback both false`() {
         val host = MeniscusHost()
         host.dispatch(MeniscusEvent.Adjust(200, 90))
         host.dispatch(MeniscusEvent.Adjust(100, 10))
@@ -184,7 +184,7 @@ class MeniscusHostTest {
 
     // 空态 Reset 算幂等。
     @Test
-    fun `reset on empty is idempotent`() {
+    fun `meniscus reset on empty is idempotent`() {
         val host = MeniscusHost()
         host.dispatch(MeniscusEvent.Reset)
         assertEquals(1, host.statsSnapshot()["idempotentCount"])
