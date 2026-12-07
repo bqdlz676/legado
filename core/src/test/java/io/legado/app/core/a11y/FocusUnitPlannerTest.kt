@@ -1,10 +1,10 @@
 package io.legado.app.core.a11y
 
-import io.legado.app.core.a11y.focus.FocusBlock
 import io.legado.app.core.a11y.focus.FocusUnitPlanner
-import io.legado.app.core.a11y.focus.FocusUnitResult
-import io.legado.app.core.a11y.focus.UnitGranularity
-import io.legado.app.core.a11y.focus.UnitKind
+import io.legado.app.core.a11y.focus.FocusUnitPlanner.FocusBlock
+import io.legado.app.core.a11y.focus.FocusUnitPlanner.FocusUnitResult
+import io.legado.app.core.a11y.focus.FocusUnitPlanner.UnitGranularity
+import io.legado.app.core.a11y.focus.FocusUnitPlanner.UnitKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

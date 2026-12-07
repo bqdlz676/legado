@@ -15,10 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui2.reading.state.OpenCatalog
-import io.legado.app.ui2.reading.state.PickSkin
 import io.legado.app.ui2.reading.state.ReadingEvent
-import io.legado.app.ui2.reading.state.TapCenter
 import io.legado.app.ui2.reading.state.formatProgress
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.skin.modifier.frostedGlass
@@ -57,11 +54,11 @@ fun ReadingToolbar(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ToolButton(label = "返回") { onEvent(TapCenter) }
-            ToolButton(label = "目录") { onEvent(OpenCatalog(chapterIndex = 0)) }
-            ToolButton(label = "皮肤") { onEvent(PickSkin(skinId = spec.id)) }
+            ToolButton(label = "返回") { onEvent(ReadingEvent.TapCenter) }
+            ToolButton(label = "目录") { onEvent(ReadingEvent.OpenCatalog(chapterIndex = 0)) }
+            ToolButton(label = "皮肤") { onEvent(ReadingEvent.PickSkin(skinId = spec.id)) }
             // 设置事件待后续排版 / 设置单补齐；本壳层先挂收起动作，不留死键。
-            ToolButton(label = "设置") { onEvent(TapCenter) }
+            ToolButton(label = "设置") { onEvent(ReadingEvent.TapCenter) }
 
             Spacer(Modifier.weight(1f))
 

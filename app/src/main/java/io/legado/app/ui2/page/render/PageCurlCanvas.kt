@@ -7,7 +7,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui2.page.curl.BackfaceShade
+import io.legado.app.ui2.page.curl.backfaceAlpha
 import io.legado.app.ui2.page.curl.Corner
 import io.legado.app.ui2.page.curl.CurlGeometry
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -49,7 +49,7 @@ fun PageCurlCanvas(
                 val backface = if (curl != null) {
                     val foldT = (curl.angle / CurlGeometry.MAX_ANGLE).coerceIn(0f, 1f)
                     Color(spec.palette.paperSunken).copy(
-                        alpha = BackfaceShade.backfaceAlpha(foldT, spec.isDark),
+                        alpha = backfaceAlpha(foldT, spec.isDark),
                     )
                 } else {
                     Color.Transparent

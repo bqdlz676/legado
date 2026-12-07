@@ -167,8 +167,8 @@ class LibraryModelTest {
         val a = LibraryCounters(1, 2, 3L)
         val b = LibraryCounters(4, 5, 6L)
         val c = LibraryCounters(7, 8, 9L)
-        val left = (a merge b) merge c
-        val right = a merge (b merge c)
+        val left = a.merge(b).merge(c)
+        val right = a.merge(b.merge(c))
         assertEquals(left, right)
     }
 

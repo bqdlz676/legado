@@ -424,44 +424,23 @@ object ErrataCollation {
         fun alignSide(self: String): Map<Int, List<Char>> {
             val mapped = mutableMapOf<Int, MutableList<Char>>()
             var lastSelfIndex = -1
-            val pendingInsert = mutableListOf<Char>()
-            fun flushPending(slot: Int) {
-                if (pendingInsert.isNotEmpty()) {
-                    mapped.getOrPut(slot) { mutableListOf() }.addAll(pendingInsert)
-                    pendingInsert.clear()
-                }
-            }
             lcsOps(self, third).forEach { op ->
                 when (op) {
                     is EditOp.Keep -> {
-                        flushPending(op.baseIndex)
                         mapped.getOrPut(op.baseIndex) { mutableListOf() }.add(third[op.otherIndex])
                         lastSelfIndex = op.baseIndex
                     }
                     is EditOp.Delete -> {
-                        flushPending(op.baseIndex)
+                        mapped.getOrPut(op.baseIndex) { mutableListOf() }
                         lastSelfIndex = op.baseIndex
                     }
                     is EditOp.Insert -> {
-                        pendingInsert += third[op.otherIndex]
+                        if (lastSelfIndex >= 0) {
+                            mapped.getOrPut(lastSelfIndex) { mutableListOf() }.add(third[op.otherIndex])
+                        }
                     }
                 }
-                pendingDel = mutableListOf()
-                pendingIns = mutableListOf()
             }
-
-            lcsOps(self, third).forEach { op ->
-                when (op) {
-                    is EditOp.Keep -> {
-                        flushRun()
-                        mapped.getOrPut(op.baseIndex) { mutableListOf() }.add(third[op.otherIndex])
-                        lastSelfIndex = op.baseIndex
-                    }
-                    is EditOp.Delete -> pendingDel.add(op.baseIndex)
-                    is EditOp.Insert -> pendingIns.add(op.otherIndex)
-                }
-            }
-            flushRun()
             return mapped
         }
         return ThirdAlignment(alignSide(base), alignSide(other))

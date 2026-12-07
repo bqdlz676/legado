@@ -21,7 +21,7 @@ object StatsMotion {
      */
     fun cardEnter(index: Int): EnterTransition {
         val delay = index.coerceAtLeast(0) * STAGGER_MS
-        val spec = tween(delayMillis = delay, durationMillis = CARD_DURATION_MS)
+        val spec: AnimationSpec<Float> = tween(delayMillis = delay, durationMillis = CARD_DURATION_MS)
         return fadeIn(animationSpec = spec) + slideInVertically(
             animationSpec = spec,
             initialOffsetY = { it / 4 },

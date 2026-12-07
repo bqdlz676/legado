@@ -139,7 +139,7 @@ class ResumeTest {
         archive.remember(mark("b1", 0, 1))
         val verdict = archive.restore("b1", emptyList())
         assertTrue(verdict is ResumeVerdict.Fallback)
-        assertTrue(verdict.reason.contains("结构为空"))
+        assertTrue((verdict as ResumeVerdict.Fallback).reason.contains("结构为空"))
     }
 
     @Test

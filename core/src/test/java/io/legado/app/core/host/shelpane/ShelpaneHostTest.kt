@@ -2,9 +2,9 @@ package io.legado.app.core.host.shelpane
 
 import io.legado.app.core.host.shelpane.PaneMark
 import io.legado.app.core.host.shelpane.PaneStage
-import io.legado.app.core.host.shelpane.ShelpaneEvent
-import io.legado.app.core.host.shelpane.ShelpaneHost
-import io.legado.app.core.host.shelpane.ShelpaneStats
+import io.legado.app.core.host.shelpane.ShelfpaneEvent
+import io.legado.app.core.host.shelpane.ShelfpaneHost
+import io.legado.app.core.host.shelpane.ShelfpaneStats
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,7 +27,7 @@ class ShelfpaneHostTest {
     @Test
     fun `data ready nine books three columns`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 9, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 9, gap = 12, padding = 16, hintColumns = 3))
         assertEquals(3, h.state.columns)
         assertEquals(3, h.state.rows)
         assertEquals(9, h.state.capacity)
@@ -38,7 +38,7 @@ class ShelfpaneHostTest {
     @Test
     fun `cell index maps to row and col`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 9, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 9, gap = 12, padding = 16, hintColumns = 3))
         val mid = h.state.cells.first { it.index == 4 }
         assertEquals(1, mid.row)
         assertEquals(1, mid.col)
@@ -50,7 +50,7 @@ class ShelfpaneHostTest {
     @Test
     fun `hint columns above max clamped to eight`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 4, gap = 12, padding = 16, hintColumns = 20))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 4, gap = 12, padding = 16, hintColumns = 20))
         assertEquals(8, h.state.columns)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(PaneMark.CLAMPED, h.lastMark)
@@ -60,7 +60,7 @@ class ShelfpaneHostTest {
     @Test
     fun `hint columns below min clamped to one`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 4, gap = 12, padding = 16, hintColumns = 0))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 4, gap = 12, padding = 16, hintColumns = 0))
         assertEquals(1, h.state.columns)
         assertEquals(1, h.stats.clampedCount)
     }
@@ -68,7 +68,7 @@ class ShelfpaneHostTest {
     @Test
     fun `narrow width derives single column`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 200, count = 3, gap = 8, padding = 0, hintColumns = 0))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 200, count = 3, gap = 8, padding = 0, hintColumns = 0))
         assertEquals(1, h.state.columns)
         assertEquals(3, h.state.rows)
     }
@@ -76,7 +76,7 @@ class ShelfpaneHostTest {
     @Test
     fun `count exact multiple rows exact`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 6, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 6, gap = 12, padding = 16, hintColumns = 3))
         assertEquals(2, h.state.rows)
         assertEquals(6, h.state.capacity)
     }
@@ -84,7 +84,7 @@ class ShelfpaneHostTest {
     @Test
     fun `count remainder adds partial row`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 7, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 7, gap = 12, padding = 16, hintColumns = 3))
         assertEquals(3, h.state.rows)
         assertEquals(9, h.state.capacity)
         assertEquals(7, h.state.cells.size)
@@ -93,7 +93,7 @@ class ShelfpaneHostTest {
     @Test
     fun `zero count stays empty`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 0, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 0, gap = 12, padding = 16, hintColumns = 3))
         assertEquals(0, h.state.rows)
         assertEquals(0, h.state.capacity)
         assertEquals(1, h.stats.emptyCount)
@@ -104,7 +104,7 @@ class ShelfpaneHostTest {
     @Test
     fun `negative width invalid failed`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = -1, count = 4, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = -1, count = 4, gap = 12, padding = 16, hintColumns = 3))
         assertEquals(1, h.stats.invalidCount)
         assertEquals(PaneMark.INVALID, h.lastMark)
         assertEquals(PaneStage.Failed, h.stage)
@@ -113,14 +113,14 @@ class ShelfpaneHostTest {
     @Test
     fun `negative gap invalid failed`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 4, gap = -2, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 4, gap = -2, padding = 16, hintColumns = 3))
         assertEquals(PaneStage.Failed, h.stage)
     }
 
     @Test
     fun `negative count invalid failed`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = -5, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = -5, gap = 12, padding = 16, hintColumns = 3))
         assertEquals(PaneMark.INVALID, h.lastMark)
         assertEquals(PaneStage.Failed, h.stage)
     }
@@ -128,8 +128,8 @@ class ShelfpaneHostTest {
     @Test
     fun `set columns reflows existing cells`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 6, gap = 12, padding = 16, hintColumns = 3))
-        h.dispatch(ShelpaneEvent.SetColumns(2))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 6, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.SetColumns(2))
         assertEquals(2, h.state.columns)
         assertEquals(3, h.state.rows)
         assertEquals(6, h.state.capacity)
@@ -139,8 +139,8 @@ class ShelfpaneHostTest {
     @Test
     fun `reset restores empty layout`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 6, gap = 12, padding = 16, hintColumns = 3))
-        h.dispatch(ShelpaneEvent.Reset)
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 6, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.Reset)
         assertEquals(0, h.state.cells.size)
         assertEquals(PaneStage.Empty, h.stage)
     }
@@ -148,7 +148,7 @@ class ShelfpaneHostTest {
     @Test
     fun `stats snapshot and empty stats`() {
         val h = host()
-        h.dispatch(ShelpaneEvent.DataReady(width = 1080, count = 3, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 3, gap = 12, padding = 16, hintColumns = 3))
         val snap = h.stats.snapshot()
         assertEquals(4, snap.size)
         assertEquals(1, snap["eventTotal"])

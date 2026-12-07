@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui2.page.curl.Corner
@@ -42,7 +43,7 @@ private fun PageStage() {
         PageCurlCanvas(curl = previewCurl) {
             BasicText(
                 text = spec.name,
-                color = Color(spec.palette.textPrimary),
+                style = TextStyle(color = Color(spec.palette.textPrimary)),
             )
         }
     }

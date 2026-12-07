@@ -41,7 +41,7 @@ fun Modifier.pageDrag(
             if (consumed) change.consume()
             val delta = hypot(dragAmount.x.toDouble(), dragAmount.y.toDouble()).toFloat()
             state.accumulate(delta, delta)
-            val geo = curlFrom(state.dx, state.dy, size.width, size.height, threshold.distance)
+            val geo = curlFrom(state.dx.toFloat(), state.dy.toFloat(), size.width, size.height, threshold.distance)
             state.bindCorner(geo?.corner)
         },
     )

@@ -1,7 +1,7 @@
 package io.legado.app.core.a11y
 
 import io.legado.app.core.a11y.guard.ReadabilityGuard
-import io.legado.app.core.a11y.guard.GuardResult
+import io.legado.app.core.a11y.guard.ReadabilityGuard.GuardResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

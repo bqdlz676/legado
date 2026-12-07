@@ -68,6 +68,10 @@ class FootnoteFlowTest {
         is FootnoteFlowResult.InsufficientData -> emptyList()
     }
 
+    /** 同帧回带页表与顺延链表一对，供确定性用例逐字段对照。 */
+    private fun pagesCarriedOf(result: FootnoteFlowResult): Pair<List<FootnotePageLayout>, List<CarriedEntry>> =
+        pagesOf(result) to carriedOf(result)
+
     @Test
     fun `单条注文整条装入锚页脚注区`() {
         // 红点：注文被误拆成多段，或格位行数 / 序号漂移，status / lines 断言会红。

@@ -80,7 +80,7 @@ class SearchshelfHostTest {
     fun `row and col derived by division and modulo`() {
         val h = host()
         h.accept(ShelfEvent.Layout(3))
-        h.accept(ShelfEvent.Place(listOf(place("a"), place("b"), place("c"), place("d"), place("e")))))
+        h.accept(ShelfEvent.Place(listOf(place("a"), place("b"), place("c"), place("d"), place("e"))))
         val result = h.accept(ShelfEvent.Hit(listOf(hit("e"))))
         val assign = snap(result).assignments.first()
         assertEquals(1, assign.row)
@@ -183,7 +183,7 @@ class SearchshelfHostTest {
         val h = host()
         h.accept(ShelfEvent.Layout(3))
         h.accept(ShelfEvent.Place(listOf(place("a"))))
-        val result = h.accept(ShelfEvent.Hit(listOf(hit("x"), hit("y")))))
+        val result = h.accept(ShelfEvent.Hit(listOf(hit("x"), hit("y"))))
         assertTrue(result.state is ShelfHostState.Degraded)
         assertEquals(2, snap(result).pendingCount)
         assertEquals(0, snap(result).mountedCount)
@@ -194,7 +194,7 @@ class SearchshelfHostTest {
     fun `relayout recomputes coordinates`() {
         val h = host()
         h.accept(ShelfEvent.Layout(3))
-        h.accept(ShelfEvent.Place(listOf(place("a"), place("b"), place("c"), place("d")))))
+        h.accept(ShelfEvent.Place(listOf(place("a"), place("b"), place("c"), place("d"))))
         h.accept(ShelfEvent.Hit(listOf(hit("d"))))
         h.accept(ShelfEvent.Layout(2))
         val result = h.accept(ShelfEvent.Hit(listOf(hit("d"))))

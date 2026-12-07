@@ -13,7 +13,7 @@ import org.junit.Test
  * [LockMachine] 应用锁四态转移表单测（纯 JVM 纯函数，不读时钟、不记连败）。
  *
  * 断言回源生产件转移表：五条合法边逐一可达；非法边不改态并留原因；冷却结束回
- * VERIFYING 而非 UNLOCKED；canTransit 正反预检；Rejected.current 与入参一致。
+ * VERIFYING 而非 UNLOCKED；canTransit 正反预检；Rejected·current 与入参一致。
  */
 class LockStateTest {
 
@@ -94,7 +94,7 @@ class LockStateTest {
     }
 
     @Test
-    fun `非法转移不改态：Rejected.current 与入参完全一致`() {
+    fun `非法转移不改态：Rejected·current 与入参完全一致`() {
         val r = transit(LockFace.COOLDOWN, LockEvent.RELOCK)
         assertTrue(r is LockStateResult.Rejected)
         assertEquals(LockFace.COOLDOWN, (r as LockStateResult.Rejected).current)
