@@ -2,6 +2,7 @@ package io.legado.app.help.gsyVideo
 
 import android.graphics.Color
 import android.text.TextUtils
+import io.legado.app.constant.AppLog
 import master.flame.danmaku.danmaku.model.AlphaValue
 import master.flame.danmaku.danmaku.model.BaseDanmaku
 import master.flame.danmaku.danmaku.model.Duration
@@ -41,9 +42,9 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                 xmlReader.parse(InputSource(source.data()))
                 return contentHandler.result
             } catch (e: SAXException) {
-                e.printStackTrace()
+                AppLog.putDebug("弹幕 XML SAX 解析失败，弹幕列表为空\n${e.localizedMessage}", e)
             } catch (e: IOException) {
-                e.printStackTrace()
+                AppLog.putDebug("弹幕 XML 流读取失败，弹幕列表为空\n${e.localizedMessage}", e)
             }
         }
 
@@ -147,7 +148,7 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                             textArr[i] = jsonArray.getString(i)
                         }
                     } catch (e: JSONException) {
-                        e.printStackTrace()
+                        AppLog.putDebug("特殊弹幕内嵌 JSON 解析失败，该条弹幕丢弃\n${e.localizedMessage}", e)
                     }
 
                     if (textArr == null || textArr.size < 5 || TextUtils.isEmpty(textArr[4])) {

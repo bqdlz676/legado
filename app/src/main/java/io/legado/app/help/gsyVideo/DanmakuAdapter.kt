@@ -7,6 +7,7 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
 import android.text.style.ImageSpan
+import io.legado.app.constant.AppLog
 import master.flame.danmaku.controller.IDanmakuView
 import master.flame.danmaku.danmaku.model.BaseDanmaku
 import master.flame.danmaku.danmaku.model.android.BaseCacheStuffer
@@ -36,9 +37,9 @@ class DanmakuAdapter(private val mDanmakuView: IDanmakuView?) : BaseCacheStuffer
                             drawable = BitmapDrawable.createFromStream(inputStream, "bitmap")
                             mDrawable = drawable
                         } catch (e: MalformedURLException) {
-                            e.printStackTrace()
+                            AppLog.putDebug("弹幕装饰图 URL 非法，装饰图不加载\n${e.localizedMessage}", e)
                         } catch (e: IOException) {
-                            e.printStackTrace()
+                            AppLog.putDebug("弹幕装饰图流读取失败，装饰图不加载\n${e.localizedMessage}", e)
                         } finally {
                             IOUtils.closeQuietly(inputStream)
                         }
