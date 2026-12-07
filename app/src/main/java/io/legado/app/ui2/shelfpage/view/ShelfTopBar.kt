@@ -120,7 +120,6 @@ private fun TopBarIcon(
             .semantics { contentDescription = description }
             .clickable(onClick = onClick)
             .drawBehind { draw(iconColor) },
-        contentAlignment = Alignment.Center,
     )
 }
 

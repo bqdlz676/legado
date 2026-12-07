@@ -20,7 +20,7 @@ data class ReadingViewport(
      * 行高 ≤0 时按 1px 计；版心高不足一行时保底 1 行，至少给一处可排区域。
      */
     fun linesPerPage(lineHeightPx: Float): Int {
-        val usableHeight = (height - 2 * paddingVertical).coerceAtLeast(0f)
+        val usableHeight = (height - 2 * paddingVertical).coerceAtLeast(0)
         val lineHeight = lineHeightPx.coerceAtLeast(1f)
         return maxOf(1, (usableHeight / lineHeight).toInt())
     }

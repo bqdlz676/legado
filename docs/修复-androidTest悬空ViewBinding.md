@@ -133,12 +133,12 @@
 
 ## 九、新发现问题（每条带状态词）
 
-1. **【待补】RSS 源拖拽排序持久化无测试承接**：`RssSourceActivity.kt:188` 仍走 `initRecyclerView()` + `ItemTouchHelper`（View 栈存活），删 `SourceDragOrderUiTest.kt` 后 RSS 分支的隐藏序保护、重开顺序存活无回归守护。
-2. **【待补】替换规则拖拽 / 选择无测试承接**：`ReplaceRuleActivity.kt:64` 已 Compose，无 testTag；既有 `ReplaceRuleViewModelGroupContractTest` 只覆盖分组委派，不护拖拽顺序与批量选择。
-3. **【待补】书源管理页计数与多选 instrumentation 层无断言入口**：`bookshelfCounts` / `selected` 只在私有 VM 状态里，新屏无定位钩子；需要补 Compose testTag 或 VM 测试出口后才能重写 UI 断言。
+1. 【状态：已入队】**【待补】RSS 源拖拽排序持久化无测试承接**：`RssSourceActivity.kt:188` 仍走 `initRecyclerView()` + `ItemTouchHelper`（View 栈存活），删 `SourceDragOrderUiTest.kt` 后 RSS 分支的隐藏序保护、重开顺序存活无回归守护。
+2. 【状态：已入队】**【待补】替换规则拖拽 / 选择无测试承接**：`ReplaceRuleActivity.kt:64` 已 Compose，无 testTag；既有 `ReplaceRuleViewModelGroupContractTest` 只覆盖分组委派，不护拖拽顺序与批量选择。
+3. 【状态：已入队】**【待补】书源管理页计数与多选 instrumentation 层无断言入口**：`bookshelfCounts` / `selected` 只在私有 VM 状态里，新屏无定位钩子；需要补 Compose testTag 或 VM 测试出口后才能重写 UI 断言。
 4. **【待裁 · 他批次，本单不动】**：`RuleSelectionShareTest.kt`（`DictRuleAdapter`、`ReplaceRuleAdapter`）、`SourceOrderMetadataUpdateTest.kt`（`ReplaceRuleAdapter`、`ReplaceRuleViewModel`）、`CodeSelectionUiTest.kt`（`BookSourceEditAdapter`、`BookSourceEditViewModel`）、`CoverStylePreviewUiTest.kt`（`CoverFontConfigFragment`）、`CoverTitleAdaptiveUiTest.kt`（`CoverConfigFragment`）仍引用已删除类；`ReadRecordHistoryTest.kt` 的 `ActivityReadRecordBinding` / `ItemReadRecordDisplayBinding` 对应布局缺位。沿用 Q-297 待裁口径，交对应批次收口。
-5. **【观察】选中态跨重建持久化口径变化**：旧测试守「勾选选中态 recreate 后存活」；新 `selected` 为内存态集合，进程重建 / 配置变更后的存活口径需规格确认，当前无断言。
-6. **【观察】三个书源偏好键无显式归档断言**：既有备份测试走通用设置通道（`BackupOptionsTest.kt:323`/`:346`），未逐条断言 `showSourceCheckStatus` / `showSourceBookshelfCount` / `blockSourceNavigation` 三键各自的归档往返；旧用例只显式断言前两键，`showSourceBookshelfCount` 备份段随删除一并移除。
+5. 【状态：待裁】**【观察】选中态跨重建持久化口径变化**：旧测试守「勾选选中态 recreate 后存活」；新 `selected` 为内存态集合，进程重建 / 配置变更后的存活口径需规格确认，当前无断言。
+6. 【状态：已入队】**【观察】三个书源偏好键无显式归档断言**：既有备份测试走通用设置通道（`BackupOptionsTest.kt:323`/`:346`），未逐条断言 `showSourceCheckStatus` / `showSourceBookshelfCount` / `blockSourceNavigation` 三键各自的归档往返；旧用例只显式断言前两键，`showSourceBookshelfCount` 备份段随删除一并移除。
 
 ## 十、二阶三阶影响与认知成本
 

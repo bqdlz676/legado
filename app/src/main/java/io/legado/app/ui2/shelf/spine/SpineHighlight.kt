@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -24,6 +25,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 亮皮 alpha [LIGHT_ALPHA]（0.55）；暗色皮肤下自动降到 [DARK_ALPHA]（0.35），
  * 避免暗底金线过曝。线色全部来自色板，组件内不硬编码色值。
  */
+@Composable
 fun Modifier.spineHighlight(
     spec: SkinSpec = LocalSkin.current,
 ): Modifier = this.drawBehind {
@@ -53,7 +55,7 @@ private fun DemoSpine(skin: SkinSpec) {
         ) {
             BasicText(
                 text = "书名",
-                color = Color(LocalSkin.current.palette.textPrimary),
+                style = TextStyle(color = Color(LocalSkin.current.palette.textPrimary)),
             )
         }
     }

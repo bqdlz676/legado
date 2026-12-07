@@ -1,7 +1,7 @@
 package io.legado.app.core.i18n.format
 
-import io.legado.app.core.i18n.format.PluralResult.MissingForms
-import io.legado.app.core.i18n.format.PluralResult.Selected
+import io.legado.app.core.i18n.format.PluralSelector.PluralResult.MissingForms
+import io.legado.app.core.i18n.format.PluralSelector.PluralResult.Selected
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -140,6 +140,6 @@ class FormatTest {
     @Test
     fun pluralNegativeInvalid() {
         val result = PluralSelector.select(-1, PluralSelector.PluralForms(other = "x"), "en")
-        assertTrue(result is PluralResult.InvalidCount)
+        assertTrue(result is PluralSelector.PluralResult.InvalidCount)
     }
 }

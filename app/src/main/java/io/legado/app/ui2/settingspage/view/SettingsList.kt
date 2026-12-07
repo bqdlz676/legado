@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.stickyHeader
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -36,6 +35,7 @@ fun SettingsList(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         groups.forEach { group ->
+            // 待裁：stickyHeader 吸顶 API 若当前 foundation 未在 LazyListScope 导出，分组头需回落为普通 item。
             stickyHeader(key = "head-${group.id}") {
                 GroupHeader(title = group.title)
             }

@@ -128,7 +128,7 @@ class AnomalySourceIndexAttachTest {
 
     /** 标有源但锚点字段不齐：降级为兜底式条目，缺项进 missingFields 并留痕。 */
     @Test
-    fn sourcedButMissingFieldsDegradedWithTrace() {
+    fun sourcedButMissingFieldsDegradedWithTrace() {
         AnomalySourceIndex.attachExternal(
             listOf(
                 AnomalySourceRow(

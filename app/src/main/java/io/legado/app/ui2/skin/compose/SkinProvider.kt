@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import io.legado.app.ui2.skin.spec.BuiltinSkins
 import io.legado.app.ui2.skin.spec.SkinSpec
@@ -64,7 +65,7 @@ private fun DemoPane() {
     Box(Modifier.background(Color(LocalSkin.current.palette.paperBase))) {
         BasicText(
             text = LocalSkin.current.name,
-            color = Color(LocalSkin.current.palette.textPrimary),
+            style = TextStyle(color = Color(LocalSkin.current.palette.textPrimary)),
         )
     }
 }

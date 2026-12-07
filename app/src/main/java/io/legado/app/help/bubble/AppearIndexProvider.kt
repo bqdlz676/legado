@@ -102,6 +102,17 @@ object AppearIndexProvider : BubbleProvider {
         return AppearIndexResult.Hit(selected, first, last, scope)
     }
 
+    /**
+     * 命中结果 → D8 附加摘要结构：首末出场标签 + 段数 / 涉及书数；中性结构，不反向暴露出场表内部类型。
+     * 供人名等上层 Provider 装配气泡附加字段复用。
+     */
+    fun appearanceOf(hit: AppearIndexResult.Hit): BubbleAppearance = BubbleAppearance(
+        firstLabel = chapterLabel(hit.first),
+        lastLabel = chapterLabel(hit.last),
+        recordCount = hit.records.size,
+        bookCount = hit.records.map { it.bookId }.distinct().size,
+    )
+
     // ---------- 内部 ----------
 
     /** 按主键直查出档记录；称呼 → 主键的二次消歧不在此重复，避免同名共享档案时错配到空档。 */

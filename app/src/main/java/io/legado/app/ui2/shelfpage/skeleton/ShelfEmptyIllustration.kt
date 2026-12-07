@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui2.shelfpage.state.ShelfEmptyReason
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -26,9 +27,10 @@ fun ShelfEmptyIllustration(
     modifier: Modifier = Modifier,
 ) {
     val spec = LocalSkin.current
+    val density = LocalDensity.current
     val shelfColor = Color(spec.palette.ink3)
     val markColor = Color(spec.palette.ink4)
-    val stroke = 1.2.dp.toPx()
+    val stroke = with(density) { 1.2.dp.toPx() }
 
     Canvas(modifier.size(ILLUSTRATION_DP.dp)) {
         val w = size.width

@@ -102,7 +102,8 @@ class SourcestateHostTest {
     // 判据 6 · 空列表进入 Empty 态。
     @Test
     fun `empty list yields empty state`() {
-        val result = hostWith(emptyList())
+        val host = SourcestateHost()
+        val result = host.accept(StateEvent.DataReady(emptyList()))
         assertTrue(result.state is StateHostState.Empty)
         assertTrue(entriesOf(result).isEmpty())
     }

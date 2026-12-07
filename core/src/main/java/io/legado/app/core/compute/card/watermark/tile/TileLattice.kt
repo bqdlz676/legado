@@ -14,7 +14,13 @@ data class LatticeCell(
     val y: Int,
     val width: Int,
     val height: Int,
-)
+) {
+    /** 右边界 px：左 x + 宽；只读派生，与兄弟矩形口径一致。 */
+    val rightPx: Int get() = x + width
+
+    /** 下边界 px：顶 y + 高；只读派生，与兄弟矩形口径一致。 */
+    val bottomPx: Int get() = y + height
+}
 
 data class TileLattice(
     val columns: Int,

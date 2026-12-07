@@ -68,7 +68,7 @@ class AuditTest {
         assertTrue("建议非空", suggestion != null)
         assertEquals("方向压暗", LightnessDirection.DARKEN, suggestion?.direction)
         assertTrue("偏移为负", (suggestion?.lightnessDelta ?: 0.0) < -ContrastGuard.EPS)
-        assertTrue("偏移落在 [-1,1]", suggestion?.lightnessDelta in -1.0..1.0)
+        assertTrue("偏移落在 [-1,1]", (suggestion?.lightnessDelta ?: 0.0) in -1.0..1.0)
         assertTrue("建议说明非空", suggestion?.note?.isNotEmpty() == true)
     }
 

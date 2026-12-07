@@ -151,7 +151,7 @@ fun toggleBlockSourceNavigation() {
 
 本单新发现共 2 条，逐条带处置状态：
 
-- 一条：`SourceManageSheets.kt:360` `remember { mutableStateOf(CheckSource.keyword) }` 与 `:377` `keyword.ifBlank { CheckSource.keyword }` 在组合期读 `CheckSource.keyword`。核查 `app/src/main/java/io/legado/app/model/CheckSource.kt:20` 该值是内存 `var keyword = "我的"`，不碰 `appCtx` / 偏好，当前无截图崩溃风险；但结构上同属「组合期读静态单例」家族。**留观**（不属本单 AppConfig 文件域，未改动；若后续 `keyword` 接入持久化或 Context，需按本单同口径上提 VM-state）。
+- 【状态：已入队】一条：`SourceManageSheets.kt:360` `remember { mutableStateOf(CheckSource.keyword) }` 与 `:377` `keyword.ifBlank { CheckSource.keyword }` 在组合期读 `CheckSource.keyword`。核查 `app/src/main/java/io/legado/app/model/CheckSource.kt:20` 该值是内存 `var keyword = "我的"`，不碰 `appCtx` / 偏好，当前无截图崩溃风险；但结构上同属「组合期读静态单例」家族。**留观**（不属本单 AppConfig 文件域，未改动；若后续 `keyword` 接入持久化或 Context，需按本单同口径上提 VM-state）。
 - 一条：`app/src/main/java/io/legado/app/help/source/SourceNavigationBridge.kt:15` 与 `app/src/main/java/io/legado/app/help/JsExtensions.kt:1300` 运行期读 `AppConfig.blockSourceNavigation`。两处属 help 域业务 / 桥路径，调用时有真实 `context`，非截图组合期；但与本开关共享同一偏好键，后续若做全局 AppConfig 组合期巡检需一并登记。**已登记待裁**（本单文件域不含 help 域，不动手；交由对应 help 域派单评估）。
 
 ## 九、未验证项（显式）
