@@ -5,6 +5,7 @@ import io.legado.app.core.host.gesturetap.TapEvent
 import io.legado.app.core.host.gesturetap.TapMark
 import io.legado.app.core.host.gesturetap.TapStage
 import io.legado.app.core.host.gesturetap.TapState
+import kotlin.math.sqrt
 
 /**
  * 点击与长按判定迁移器（纯 JVM，可单测）。
@@ -133,7 +134,7 @@ class GesturetapHost {
         val durationMs = nowMs - downTimeMs
         val dx = (x - state.downX).toFloat()
         val dy = (y - state.downY).toFloat()
-        val displacement = Math.sqrt(dx * dx + dy * dy)
+        val displacement = sqrt(dx * dx + dy * dy)
         hasDown = false
         state = state.copy(
             durationMs = durationMs,

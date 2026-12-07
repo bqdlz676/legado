@@ -1,7 +1,7 @@
 package io.legado.app.core.host.importfail
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
-private enum class ImportfailMark {
+/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */
+enum class ImportfailMark {
     PLAIN,
     ATTRIBUTED,
     DISMISSED,

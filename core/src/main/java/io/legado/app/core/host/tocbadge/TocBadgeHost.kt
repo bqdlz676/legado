@@ -46,7 +46,12 @@ class TocBadgeHost {
 
     /** 事件入口。 */
     fun dispatch(event: BadgeEvent): BadgeState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1, lastEventMs = event.nowMs)
+        val eventMs = when (event) {
+            is BadgeEvent.SetVolumes -> event.nowMs
+            is BadgeEvent.RefreshVolume -> event.nowMs
+            is BadgeEvent.DataMissing -> event.nowMs
+        }
+        stats = stats.copy(eventTotal = stats.eventTotal + 1, lastEventMs = eventMs)
         when (event) {
             is BadgeEvent.SetVolumes -> onSetVolumes(event.volumes)
             is BadgeEvent.RefreshVolume -> onRefresh(event.volumeIndex, event.unreadChapters, event.cached)

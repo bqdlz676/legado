@@ -91,12 +91,12 @@ object DensityBand {
         val span = rangeEnd - rangeStart
         var width = bucketWidthMs
         var escalated = false
-        var bucketCount = ceilDiv(span, width)
+        var bucketCount = ceilDiv(span, width).toInt()
         if (bucketCount > maxBuckets) {
             // 上限保护：加宽到刚好压入 maxBuckets；加宽后桶数只会更少，不会破上限。
             escalated = true
             width = ceilDiv(span, maxBuckets.toLong())
-            bucketCount = ceilDiv(span, width)
+            bucketCount = ceilDiv(span, width).toInt()
         }
 
         val buckets = ArrayList<DensityBucket>(bucketCount)
@@ -108,7 +108,7 @@ object DensityBand {
             for (event in events) {
                 if (event.durationMs == 0L) {
                     // 单点事件：按起点落桶；起点恰在末桶右端时钳入末桶，避免落桶越界。
-                    val place = minOf(floorDiv(event.normalizedStart - rangeStart, width), bucketCount - 1)
+                    val place = minOf(floorDiv(event.normalizedStart - rangeStart, width).toInt(), bucketCount - 1)
                     if (place == index) hitIds.add(event.id)
                     continue
                 }

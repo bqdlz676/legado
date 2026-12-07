@@ -1,6 +1,23 @@
 package io.legado.app.core.host.readingsignature
 
 /**
+ * 页序签名宿主显式四态；与 [SignatureStage] 同口径，供视觉层按态分流。
+ */
+enum class ReadingsignatureStage {
+    /** 已有访问页。 */
+    Ready,
+
+    /** 本包无降级支路，保留四态对齐。 */
+    Degraded,
+
+    /** 尚无访问页。 */
+    Empty,
+
+    /** 签名数据缺失。 */
+    Failed,
+}
+
+/**
  * 页序签名宿主（纯 JVM，可单测）。
  * 方向：章号 / 页偏移更大为 Forward，更小为 Backward，同位 None，无对照 Unknown；
  * 跨章：相邻两次章号不同；缓存命中：目标签名已在历史中；下标为负记 INVALID；历史不含当前页。

@@ -10,7 +10,7 @@ package io.legado.app.core.pagefold.crease
  * 〔为什么用不可变数据类〕采样点只是几何值，不挂渲染状态；同输入两次构造必相等，
  * 便于采样回执回查与单测对照。
  *
- * 〔纯度承诺〕无 IO、无 clock、无随机；不 import android.*/androidx.*/java.io.*/java.time.*。
+ * 〔纯度承诺〕无 IO、无 clock、无随机；不 import android.*、androidx.*、java.io.*、java.time.*。
  */
 data class CreasePoint(val x: Double, val y: Double, val t: Double) {
 

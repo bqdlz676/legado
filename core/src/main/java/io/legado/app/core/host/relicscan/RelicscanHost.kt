@@ -76,7 +76,7 @@ class RelicscanHost {
             return state
         }
         val settled = resolveOverlaps(candidates)
-        val hits = settled.selected.sortedBy { it.startIndex }.map { it.toHit() }
+        val hits = settled.selected.sortedBy { it.start }.map { it.toHit() }
         state = if (dedup.duplicates == 0 && settled.ambiguous == 0) {
             RelicscanState.Ready(hits)
         } else {

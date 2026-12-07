@@ -1,7 +1,7 @@
 package io.legado.app.core.host.importstage
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
-private enum class ImportstageMark {
+/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */
+enum class ImportstageMark {
     PLAIN,
     ACCEPTED,
     RETRYABLE_FAIL,
@@ -59,7 +59,7 @@ class ImportstageHost {
     fun dispatch(event: ImportstageEvent): ImportstageState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
-            is ImportstageEvent.BeginSelect -> onBeginSelect(event.nowMs)
+            is ImportstageEvent.BeginSelect -> onBeginSelect()
             is ImportstageEvent.SelectAccepted -> onSelectAccepted(event.fileName, event.bytes, event.nowMs)
             is ImportstageEvent.ValidatePassed -> onValidatePassed(event.nowMs)
             is ImportstageEvent.ParseAccepted -> onParseAccepted(event.chapterCount, event.nowMs)
@@ -70,8 +70,8 @@ class ImportstageHost {
         }
     }
 
-    /** 判据①：仅 IDLE 可进入选文件。 */
-    private fun onBeginSelect(nowMs: Long): ImportstageState {
+    /** 判据①：仅 IDLE 可进入选文件。BeginSelect 为无载荷对象，初始迁移时间戳记 0L。 */
+    private fun onBeginSelect(nowMs: Long = 0L): ImportstageState {
         if (currentStage != ImportstageStage.IDLE) {
             return reject("begin-select-not-idle")
         }

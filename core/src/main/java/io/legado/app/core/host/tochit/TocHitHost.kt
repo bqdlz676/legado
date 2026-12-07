@@ -49,7 +49,12 @@ class TocHitHost {
 
     /** 事件入口。 */
     fun dispatch(event: HitEvent): HitState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1, lastEventMs = event.nowMs)
+        val eventMs = when (event) {
+            is HitEvent.SetEntries -> event.nowMs
+            is HitEvent.Pick -> event.nowMs
+            is HitEvent.DataMissing -> event.nowMs
+        }
+        stats = stats.copy(eventTotal = stats.eventTotal + 1, lastEventMs = eventMs)
         when (event) {
             is HitEvent.SetEntries -> onSetEntries(event.entries)
             is HitEvent.Pick -> onPick(event.rowIndex)

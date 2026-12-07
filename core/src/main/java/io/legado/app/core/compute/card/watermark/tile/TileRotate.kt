@@ -23,7 +23,7 @@ object TileRotates {
     fun pick(canvasWidthPx: Int, canvasHeightPx: Int): RotationAngle {
         val w = canvasWidthPx.coerceAtLeast(1).toDouble()
         val h = canvasHeightPx.coerceAtLeast(1).toDouble()
-        val diagonalDeg = toDegrees(atan2(h, w))
+        val diagonalDeg = atan2(h, w).toDegrees()
         val nearest = BUCKETS.minByOrNull { abs(it - diagonalDeg) } ?: 45
         return RotationAngle(nearest)
     }

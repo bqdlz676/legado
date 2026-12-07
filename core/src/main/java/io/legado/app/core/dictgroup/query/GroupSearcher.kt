@@ -55,7 +55,10 @@ object GroupSearcher {
 
         val exact = alive.filter { it.word == foldedQuery }
         val prefix = if (prefixEnabled) {
-            alive.filter { it.word != foldedQuery && it.word.startsWith(foldedQuery) }
+            alive.filter {
+                val w = it.word ?: return@filter false
+                w != foldedQuery && w.startsWith(foldedQuery)
+            }
         } else {
             // 前缀关闭：前缀候选不计入，避免双重命中。
             emptyList()

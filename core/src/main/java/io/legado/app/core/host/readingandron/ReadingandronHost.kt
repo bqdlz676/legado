@@ -5,6 +5,7 @@ import io.legado.app.core.host.readingandron.AndronSpec
 import io.legado.app.core.host.readingandron.AndronStage
 import io.legado.app.core.host.readingandron.AndronState
 import io.legado.app.core.host.readingandron.AndronVerdict
+import kotlin.math.min
 
 /**
  * 读厅状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。

@@ -5,6 +5,7 @@ import io.legado.app.core.host.shelffleuron.FleuronSpec
 import io.legado.app.core.host.shelffleuron.FleuronStage
 import io.legado.app.core.host.shelffleuron.FleuronState
 import io.legado.app.core.host.shelffleuron.FleuronVerdict
+import kotlin.math.min
 
 /**
  * 叶饰状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。

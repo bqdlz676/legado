@@ -52,7 +52,9 @@ object ResumeMachine {
             val raw = currentOffset + bytes
             val notes = mutableListOf<ResumeNote>()
             val offset = normalizeOffset(raw, total, notes)
-            notes += if (offset == raw && raw >= 0) ResumeNote.OffsetAdvanced else emptyList()
+            if (offset == raw && raw >= 0) {
+                notes += ResumeNote.OffsetAdvanced
+            }
             ResumeResult.Transitioned(
                 newState = ResumeState.PARTIAL,
                 offset = offset,

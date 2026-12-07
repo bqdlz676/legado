@@ -117,7 +117,7 @@ class RelicmergeHost {
 
     private fun normalize(raw: String): String {
         val variant = variantOnly(raw)
-        return variant.trim(MODIFIER_CHARS)
+        return variant.trim { it in MODIFIER_CHARS }
     }
 
     private fun variantOnly(raw: String): String = raw.map { VARIANT_MAP[it] ?: it }.joinToString("")

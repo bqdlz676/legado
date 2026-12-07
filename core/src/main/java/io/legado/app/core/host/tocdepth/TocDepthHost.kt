@@ -46,7 +46,12 @@ class TocDepthHost {
 
     /** 事件入口。 */
     fun dispatch(event: DepthEvent): DepthState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1, lastEventMs = event.nowMs)
+        val eventMs = when (event) {
+            is DepthEvent.Analyze -> event.nowMs
+            is DepthEvent.AnalyzeOne -> event.nowMs
+            is DepthEvent.DataMissing -> event.nowMs
+        }
+        stats = stats.copy(eventTotal = stats.eventTotal + 1, lastEventMs = eventMs)
         when (event) {
             is DepthEvent.Analyze -> onAnalyze(event.titles)
             is DepthEvent.AnalyzeOne -> onAnalyzeOne(event.title)

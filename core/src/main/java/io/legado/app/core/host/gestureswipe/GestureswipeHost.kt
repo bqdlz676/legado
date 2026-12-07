@@ -5,6 +5,7 @@ import io.legado.app.core.host.gestureswipe.SwipeEvent
 import io.legado.app.core.host.gestureswipe.SwipeMark
 import io.legado.app.core.host.gestureswipe.SwipeStage
 import io.legado.app.core.host.gestureswipe.SwipeState
+import kotlin.math.sqrt
 
 /**
  * 滑动方向与速度判定迁移器（纯 JVM，可单测）。
@@ -128,7 +129,7 @@ class GestureswipeHost {
         }
         val dx = (last.x - first.x).toFloat()
         val dy = (last.y - first.y).toFloat()
-        val distance = Math.sqrt(dx * dx + dy * dy)
+        val distance = sqrt(dx * dx + dy * dy)
         val velocity = if (distance <= 0.0F) 0.0F else distance / durationMs.toFloat()
         val direction = resolveDirection(dx, dy)
         val reachDistance = distance >= minDistancePx

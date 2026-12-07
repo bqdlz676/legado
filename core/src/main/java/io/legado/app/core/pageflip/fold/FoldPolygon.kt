@@ -1,7 +1,7 @@
 package io.legado.app.core.pageflip.fold
 
+import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.pi
 import kotlin.math.sin
 
 /**
@@ -85,28 +85,28 @@ object FoldPolygon {
             tangentA = FoldVertex(r, 0.0),
             tangentB = FoldVertex(0.0, r),
             centerX = r, centerY = r,
-            angle0 = pi / 2.0, angle1 = pi,
+            angle0 = PI / 2.0, angle1 = PI,
         )
         FoldCorner.TOP_RIGHT -> Frame(
             anchor = FoldVertex(w, 0.0),
             tangentA = FoldVertex(w - r, 0.0),
             tangentB = FoldVertex(w, r),
             centerX = w - r, centerY = r,
-            angle0 = -pi / 2.0, angle1 = 0.0,
+            angle0 = -PI / 2.0, angle1 = 0.0,
         )
         FoldCorner.BOTTOM_LEFT -> Frame(
             anchor = FoldVertex(0.0, h),
             tangentA = FoldVertex(0.0, h - r),
             tangentB = FoldVertex(r, h),
             centerX = r, centerY = h - r,
-            angle0 = pi, angle1 = pi / 2.0,
+            angle0 = PI, angle1 = PI / 2.0,
         )
         FoldCorner.BOTTOM_RIGHT -> Frame(
             anchor = FoldVertex(w, h),
             tangentA = FoldVertex(w, h - r),
             tangentB = FoldVertex(w - r, h),
             centerX = w - r, centerY = h - r,
-            angle0 = 0.0, angle1 = -pi / 2.0,
+            angle0 = 0.0, angle1 = -PI / 2.0,
         )
     }
 }
