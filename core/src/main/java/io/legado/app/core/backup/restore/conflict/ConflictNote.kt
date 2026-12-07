@@ -26,7 +26,7 @@ object ConflictNote {
             ConflictKind.BOTH_UPDATED -> "双边均有更新，按较新裁决"
             ConflictKind.ONE_SIDE_MISSING -> "一侧缺失，取在场记录"
         }
-        val sentence = "$entityName · $fieldName：$basis，采用$side记录"
+        val sentence = "$entityName · $fieldName：$basis，采用${side}记录"
         return sentence.ifBlank { "冲突已按默认规则裁决，保留本地记录" }
     }
 }

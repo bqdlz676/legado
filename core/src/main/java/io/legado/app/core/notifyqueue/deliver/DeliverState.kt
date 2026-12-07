@@ -18,10 +18,10 @@ enum class DeliverPhase {
     IN_GRACE,
 
     /** 已过期：超过宽限窗，不可投递。 */
-    EXPIRED,
+    EXPIRED;
 
     /** 是否仍可投递；仅已过期不可投递，宽限内属于「迟到但可投」。 */
-    fun deliverable(): Boolean = this != EXPIRED,
+    fun deliverable(): Boolean = this != EXPIRED
 }
 
 /**

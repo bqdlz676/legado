@@ -18,8 +18,8 @@ import kotlin.math.min
  */
 object TextureResolver {
 
-    /** FNV-1a 初始 basis（32 位）。 */
-    private const val FNV_BASIS: Int = 0x811c9dc5
+    /** FNV-1a 初始 basis（32 位，取低 32 位补码作为有符号 Int）。 */
+    private val FNV_BASIS: Int = 0x811c9dc5.toInt()
 
     /** FNV-1a 质数（32 位）。 */
     private const val FNV_PRIME: Long = 0x01000193L

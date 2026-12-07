@@ -4,7 +4,7 @@ package io.legado.app.core.syncdeepen.summary
  * 人读差异摘要：计数画像 + 一句话摘要文本；空差固定输出「已是最新」。
  * 纯 JVM 纯函数，不读系统时钟、不做格式化本地化。
  */
-object DiffSummary {
+object DiffSummarizer {
 
     /**
      * 由差异条目清单与两侧条目总数归纳摘要。

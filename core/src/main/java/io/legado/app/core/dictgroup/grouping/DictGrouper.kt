@@ -38,7 +38,7 @@ object DictGrouper {
         records: List<GroupRecord>,
         strategy: GroupStrategy,
         candidateKeys: List<String> = emptyList(),
-    ): GroupOutcome = groupInternal(records) { record ->
+    ): GroupOutcome = groupInternal(records, candidateKeys) { record ->
         classifySingle(strategy, record)?.let { Keyed(key = it, label = it, strategy = strategy) }
     }
 
@@ -53,7 +53,7 @@ object DictGrouper {
         records: List<GroupRecord>,
         mixed: MixedStrategy,
         candidateKeys: List<String> = emptyList(),
-    ): GroupOutcome = groupInternal(records) { record ->
+    ): GroupOutcome = groupInternal(records, candidateKeys) { record ->
         mixed.ordered.firstNotNullOfOrNull { strategy ->
             classifySingle(strategy, record)?.let { raw ->
                 Keyed(key = "${strategy.name}::$raw", label = raw, strategy = strategy)
@@ -69,6 +69,7 @@ object DictGrouper {
     /** 分组主流程：空白剔除 → 归类入桶 → 空组剔除 → 确定性排序出桶。 */
     private fun groupInternal(
         records: List<GroupRecord>,
+        candidateKeys: List<String>,
         classify: (GroupRecord) -> Keyed?,
     ): GroupOutcome {
         if (records.isEmpty()) {
