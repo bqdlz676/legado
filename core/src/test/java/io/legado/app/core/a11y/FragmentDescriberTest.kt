@@ -1,9 +1,9 @@
 package io.legado.app.core.a11y
 
-import io.legado.app.core.a11y.describe.DescribeFragment
-import io.legado.app.core.a11y.describe.DescribeResult
-import io.legado.app.core.a11y.describe.FragmentDescriber.FragmentKind
 import io.legado.app.core.a11y.describe.FragmentDescriber
+import io.legado.app.core.a11y.describe.FragmentDescriber.DescribeFragment
+import io.legado.app.core.a11y.describe.FragmentDescriber.DescribeResult
+import io.legado.app.core.a11y.describe.FragmentDescriber.FragmentKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
