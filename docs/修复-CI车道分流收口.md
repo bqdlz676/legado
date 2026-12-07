@@ -140,12 +140,12 @@
 
 ## 八、新发现问题（每条带状态词）
 
-1. 状态：已定位，低优先，本单未改。`.github/workflows/verify.yml:18` 至 `.github/workflows/verify.yml:21` 旧注释仍写"保留 true"，但现行 `.github/workflows/verify.yml:27` 已是 `cancel-in-progress: false`；注释与取值漂移，无运行时影响，留待下一轮文档注释收口。
-2. 状态：已识别，云端复验中。既有 Package 配置写 `cancel-in-progress: false`，API 取证仍见两次 cancelled（2.2 第 3、4 条）；REST 端点不暴露取消操作人与原因字段，false 下被顶替的残留机制（是否存在 workflow_run 连带取消、组表达式在该事件下取值异常）未能在本地闭环，需下一次云端连推观察 Package 组排队/取消实况。
-3. 状态：边界已识别，保守兜底。`workflow_run` 事件载荷无 `before` 字段，Package classify 只 diff `HEAD~1..HEAD`；单次推送含多个 commit 时，前序 commit 里的改动文件可能不在本轮 diff 内。空集/取不到父提交保守落 `code`（宁可多跑一次出包，不可漏出包）；多 commit 推送口径待云端样本积累后再评估是否补 before 区间。
-4. 状态：已核对，无动作。`data_scripts/check-package-trigger.py:146` 按 `head_sha` 配对 Verify 与 Package，不认车道。本单改造后 docs-only Verify 对应的 Package run 仍会被事件拉起，只是 `build-shard` 跳过、`lane-summary` success，run 整体结论仍为 success，对账不会回归 MISSING；若未来改为事件层直接不创建 Package run，该脚本需同步认车道。
-5. 状态：已定位，超本单改文件范围，待派单。`data_scripts/rule-gate.sh:461` 与 `data_scripts/gate-levels.json:933` 调 `check-symbol-existence.py` 仍是全仓口径，未接 `--changed`；本单只放开脚本参数能力，接入门禁由后续派单处理。
-6. 状态：未跑，云端兜底。本地环境未安装 `actionlint`（`which actionlint` 无结果），workflow YAML 仅做 `yaml.safe_load` 解析与内嵌 Python `py_compile` 校验；Actions 表达式语义以云端 CI 首次实跑为准。
+1. 【状态：已入队】状态：已定位，低优先，本单未改。`.github/workflows/verify.yml:18` 至 `.github/workflows/verify.yml:21` 旧注释仍写"保留 true"，但现行 `.github/workflows/verify.yml:27` 已是 `cancel-in-progress: false`；注释与取值漂移，无运行时影响，留待下一轮文档注释收口。
+2. 【状态：待裁】状态：已识别，云端复验中。既有 Package 配置写 `cancel-in-progress: false`，API 取证仍见两次 cancelled（2.2 第 3、4 条）；REST 端点不暴露取消操作人与原因字段，false 下被顶替的残留机制（是否存在 workflow_run 连带取消、组表达式在该事件下取值异常）未能在本地闭环，需下一次云端连推观察 Package 组排队/取消实况。
+3. 【状态：待裁】状态：边界已识别，保守兜底。`workflow_run` 事件载荷无 `before` 字段，Package classify 只 diff `HEAD~1..HEAD`；单次推送含多个 commit 时，前序 commit 里的改动文件可能不在本轮 diff 内。空集/取不到父提交保守落 `code`（宁可多跑一次出包，不可漏出包）；多 commit 推送口径待云端样本积累后再评估是否补 before 区间。
+4. 【状态：判废】状态：已核对，无动作。`data_scripts/check-package-trigger.py:146` 按 `head_sha` 配对 Verify 与 Package，不认车道。本单改造后 docs-only Verify 对应的 Package run 仍会被事件拉起，只是 `build-shard` 跳过、`lane-summary` success，run 整体结论仍为 success，对账不会回归 MISSING；若未来改为事件层直接不创建 Package run，该脚本需同步认车道。
+5. 【状态：已入队】状态：已定位，超本单改文件范围，待派单。`data_scripts/rule-gate.sh:461` 与 `data_scripts/gate-levels.json:933` 调 `check-symbol-existence.py` 仍是全仓口径，未接 `--changed`；本单只放开脚本参数能力，接入门禁由后续派单处理。
+6. 【状态：待裁】状态：未跑，云端兜底。本地环境未安装 `actionlint`（`which actionlint` 无结果），workflow YAML 仅做 `yaml.safe_load` 解析与内嵌 Python `py_compile` 校验；Actions 表达式语义以云端 CI 首次实跑为准。
 
 ## 九、验收对照（三条判修好了标准）
 

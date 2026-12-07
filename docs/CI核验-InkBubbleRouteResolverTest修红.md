@@ -110,3 +110,10 @@
 ## 十、CI 续核结论（push 后 API 回填）
 
 - 待回填：新 commit sha、Verify run id、Screenshot run id、各 job success/failure。
+
+## 新发现问题
+
+- 观察项（归属：词库种子维护单）：`InkBubbleRouteResolverTest.kt:181-184` `候选整词未收录返回 null` 仍以 `魑魅魍魉` 断言 queryToken 返回 null；当前内存种子确实未收录、用例 PASS，但同旧用例一样带「恰好未收录」的漂移风险，本单按约束未动。处置：已入队（后续换成非汉字串或多源交叉口径，去掉对种子现状的依赖）。
+- 文档偏差（归属：B4-08 文档回订单）：`docs/修复-B4-08-Resolver接线.md:12,56`、`docs/锚点/B4-08-Resolver接线.md:5`、`docs/验收-复核-B4-08Resolver接线.md:82,101` 仍写「越界字位落 Missing、token 为末字秋」「未知符号落 Missing」的旧口径，与现行实现（词槽可截胡整词）不符；历史报告留档不改。处置：已入队（文档回订单一并修正口径）。
+- 存量债务（归属：测试治理单）：全量 `check-test-assert-truth.py` 扫描出的其余测试件 RAWSOURCE / REFLECT 命中为历史债务，本单不扩大战场。处置：已入队（归测试治理单，清单以脚本输出为准）。
+- 待续核（归属：本单 CI 回查节）：push 后新 run 的 Verify / Screenshot 各 job conclusion 以 GitHub API 回源为准，结论回填下节；API 未查到 `conclusion=success` 之前，本报告不写「已绿」。处置：待裁（待云端 CI 回查回填）。
