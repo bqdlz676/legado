@@ -279,9 +279,12 @@ object PersonAssets {
         return byName.values.toList()
     }
 
+    /** feat 文案里「在位 N 年（起—止）」区间正则：捕获起、止两位年份。 */
+    private val REIGN_RANGE_REGEX = Regex("在位\\d+年\\（(-?\\d+)—(-?\\d+)\\）")
+
     /** feat 文案里抽「在位 N 年（起—止）」；抽不到返回 null。 */
     private fun reignFromFeat(feat: String): Pair<Int?, Int?>? {
-        val m = Regex("在位\\d+年\\（(-?\\d+)—(-?\\d+)\\）").find(feat) ?: return null
+        val m = REIGN_RANGE_REGEX.find(feat) ?: return null
         val start = m.groupValues.getOrNull(1)?.toIntOrNull() ?: return null
         val end = m.groupValues.getOrNull(2)?.toIntOrNull() ?: return null
         return start to end
