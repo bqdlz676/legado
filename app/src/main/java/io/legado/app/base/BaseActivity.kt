@@ -276,7 +276,7 @@ abstract class BaseActivity<VB : ViewBinding>(
         return try {
             super.dispatchTouchEvent(ev)
         } catch (e: IllegalArgumentException) {
-            e.printStackTrace()
+            AppLog.putDebug("触摸事件分发参数异常，按未消费事件处理\n${e.localizedMessage}", e)
             false
         }
     }

@@ -208,7 +208,7 @@ class App : Application() {
                 .getMethod("insertProvider", Context::class.java)
                 .invoke(null, gms)
         } catch (e: java.lang.Exception) {
-            e.printStackTrace()
+            AppLog.putDebug("GMS TLS Provider 反射安装失败，沿用默认 SSL 回退\n${e.localizedMessage}", e)
         }
     }
 
