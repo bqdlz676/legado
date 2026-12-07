@@ -51,7 +51,7 @@ public class PackageDocumentWriter extends PackageDocumentBase {
             serializer.endDocument();
             serializer.flush();
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.e(TAG, "写入 OPF 包文档失败", e);
         }
     }
 

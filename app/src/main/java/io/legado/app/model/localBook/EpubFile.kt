@@ -370,7 +370,7 @@ class EpubFile(var book: Book) : AutoCloseable {
                                 title = elements[0].text()
                             }
                         } catch (e: IOException) {
-                            e.printStackTrace()
+                            AppLog.putDebug("章节标题 Jsoup 解析失败，标题留空兜底\n${e.localizedMessage}", e)
                         }
                     }
                     val chapter = BookChapter()

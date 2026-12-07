@@ -25,6 +25,7 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.RequestOptions
 import com.bumptech.glide.request.target.Target
+import io.legado.app.constant.AppLog
 import io.legado.app.constant.AppPattern
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.glide.ImageLoader
@@ -300,7 +301,7 @@ class CoverImageView @JvmOverloads constructor(
                 // 协程取消属终态隔离：保持取消语义向上传递，不在此吞掉。
                 throw e
             } catch (e: Exception) {
-                e.printStackTrace()
+                AppLog.putDebug("书名/作者位图生成失败，封面回退默认图\n${e.localizedMessage}", e)
             }
         }
     }

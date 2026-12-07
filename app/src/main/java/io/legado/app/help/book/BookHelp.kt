@@ -273,7 +273,6 @@ object BookHelp {
             }
             saved
         } catch (e: Exception) {
-            e.printStackTrace()
             AppLog.put("保存正文失败 ${book.name} ${bookChapter.title}", e)
             false
         }
