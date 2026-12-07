@@ -202,10 +202,6 @@ fun View.screenshot(canvasRecorder: CanvasRecorder) {
     }
 }
 
-fun View.setPaddingBottom(bottom: Int) {
-    setPadding(paddingLeft, paddingTop, paddingRight, bottom)
-}
-
 fun SeekBar.progressAdd(int: Int) {
     progress += int
 }
@@ -213,15 +209,6 @@ fun SeekBar.progressAdd(int: Int) {
 fun RadioGroup.getIndexById(id: Int): Int {
     for (i in 0 until this.childCount) {
         if (id == get(i).id) {
-            return i
-        }
-    }
-    return 0
-}
-
-fun RadioGroup.getCheckedIndex(): Int {
-    for (i in 0 until this.childCount) {
-        if (checkedRadioButtonId == get(i).id) {
             return i
         }
     }
@@ -467,10 +454,6 @@ fun View.setBackgroundKeepPadding(@DrawableRes backgroundResId: Int) {
     val paddingBottom = paddingBottom
     setBackgroundResource(backgroundResId)
     setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom)
-}
-
-fun View.canScroll(direction: Int): Boolean {
-    return canScrollVertically(direction) || canScrollHorizontally(direction)
 }
 
 private val requestLayoutBroken = Build.VERSION.SDK_INT <= Build.VERSION_CODES.M
