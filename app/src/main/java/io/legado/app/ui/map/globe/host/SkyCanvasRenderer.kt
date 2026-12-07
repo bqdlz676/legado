@@ -71,7 +71,6 @@ object SkyCanvasRenderer {
     private var projCachePyramidSize = -1
     private var projCachePlaceholder = false
     private var backdrop: Bitmap? = null
-    private var backdropKey: String? = null
     private val atlas = arrayOfNulls<Bitmap>(4)
     private val backdropRenderer = SkyBackdropRenderer()
     private val lineRenderer = SkyLineRenderer()

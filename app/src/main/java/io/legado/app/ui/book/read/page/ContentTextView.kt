@@ -1457,11 +1457,6 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFFBF6EA.toInt()
         }
-        private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFCFC6B4.toInt()
-            style = Paint.Style.STROKE
-            strokeWidth = 1.2f * dm.density
-        }
 
         // —— 撕边纸片 / 金边流光 ——
         private val bodyPath = Path()

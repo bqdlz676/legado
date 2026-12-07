@@ -2,21 +2,10 @@
 
 package io.legado.app.utils
 
-import android.content.res.ColorStateList
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
 import androidx.annotation.ColorInt
 import androidx.core.graphics.drawable.DrawableCompat
-
-fun Drawable.setTintListMutate(
-    tint: ColorStateList,
-    tintMode: PorterDuff.Mode = PorterDuff.Mode.SRC_ATOP
-) {
-    val wrappedDrawable = DrawableCompat.wrap(this)
-    wrappedDrawable.mutate()
-    DrawableCompat.setTintMode(wrappedDrawable, tintMode)
-    DrawableCompat.setTintList(wrappedDrawable, tint)
-}
 
 fun Drawable.setTintMutate(
     @ColorInt tint: Int,

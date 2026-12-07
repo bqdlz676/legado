@@ -46,7 +46,6 @@ class InkTimelineView @JvmOverloads constructor(
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val cGold = 0xFFD4A54A.toInt()
-    private val cCopper = 0xFF8B6914.toInt()
     private val cInk = 0xFF1A1410.toInt()
     private val cDim = 0xFF9B9687.toInt()
     private val cVermilion = 0xFFC23B2E.toInt()
