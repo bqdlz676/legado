@@ -113,7 +113,7 @@ class SkinPaletteBuildTest {
     }
 
     @Test
-    fun `次文为主文与底按 0.45 混出`() {
+    fun `次文为主文与底按 0 点 45 混出`() {
         val plate = PaletteBuild.build(lightBase)
         val expected = ColorMix.mix(
             plate.color(PaletteSlot.TEXT_PRIMARY),
