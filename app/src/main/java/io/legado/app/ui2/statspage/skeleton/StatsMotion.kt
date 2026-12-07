@@ -6,6 +6,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.unit.IntOffset
 
 /**
  * 统计页动效预算：卡片错峰入场 + 柱子 / 折线生长曲线。
@@ -21,9 +22,10 @@ object StatsMotion {
      */
     fun cardEnter(index: Int): EnterTransition {
         val delay = index.coerceAtLeast(0) * STAGGER_MS
-        val spec = tween(delayMillis = delay, durationMillis = CARD_DURATION_MS)
-        return fadeIn(animationSpec = spec) + slideInVertically(
-            animationSpec = spec,
+        val fadeSpec = tween<Float>(delayMillis = delay, durationMillis = CARD_DURATION_MS)
+        val slideSpec = tween<IntOffset>(delayMillis = delay, durationMillis = CARD_DURATION_MS)
+        return fadeIn(animationSpec = fadeSpec) + slideInVertically(
+            animationSpec = slideSpec,
             initialOffsetY = { it / 4 },
         )
     }
