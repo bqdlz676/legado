@@ -1632,3 +1632,183 @@ jobs:
           name: gate-report-ab
           path: gate-report-ab.txt
           if-no-files-found: warn
+
+  # ============================================================================
+  # 【临时探针 · 不回灌】probe-full-compile（2026-12-07 BC2 A2 全仓 compile-only 只读体检）
+  # 用途：补齐既有 compile-coverage / androidtest-compile / discover 三条闸未直接跑的 main
+  #       主源码编译任务，对 a2 母集 tip 做一次全仓编译只读体检；只编译、不跑测、不修代码。
+  # 约束：本 job 仅存在于隔离探针分支 wip/bc2-a2-fullcompile-probe-1207；合回母集前必须整块
+  #       删除；不挂 classify-paths 的 code_changed 条件（独立 checkout、if: always()），不被任何
+  #       既有 job needs，也不 needs 任何既有 job；不改既有 job 行为。
+  # 口径：JDK21 取径、Gradle 缓存、--no-daemon --build-cache --stacktrace、tee 落日志、
+  #       PIPESTATUS 取真实退出码，均照抄 compile-coverage / discover；分批 if: always() 串联，
+  #       单批 task not found / 失败不遮蔽其余批证据。
+  # ============================================================================
+  probe-full-compile:
+    name: PROBE full compile-only coverage (temporary, do not backport)
+    continue-on-error: true
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      # 与既有编译闸相同的预装 JDK21 取值路径，缺失才回退 setup-java 单路下载。
+      - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
+        id: jdk
+        run: |
+          set -euo pipefail
+          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
+            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
+              echo "$H/bin" >> "$GITHUB_PATH"
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              "$H/bin/java" -version 2>&1 | head -3
+              echo "using preinstalled JDK21 at $H"
+              exit 0
+            fi
+          done
+          echo "found=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::runner 未预装 JDK21，回退 actions/setup-java 单路下载"
+
+      - name: Set up JDK 21 (fallback, single job so no Adoptium contention)
+        if: steps.jdk.outputs.found != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Verify JDK 21 available
+        run: java -version 2>&1 | head -3
+
+      # 与 discover 相同的 SDK 组件快路径：镜像预装则跳过，缺失按 3 次重试安装。
+      - name: Install SDK components (skip when image preinstalled)
+        run: |
+          set -e
+          if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
+            echo "SDK 组件已预装，跳过 sdkmanager"; exit 0
+          fi
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          for i in 1 2 3; do
+            if "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"; then
+              echo "sdk components ok (attempt $i)"; exit 0
+            fi
+            echo "::warning::sdkmanager attempt $i failed, retry in 20s"; sleep 20
+          done
+          echo "::error::sdkmanager failed 3 times"; exit 1
+
+      - name: Cache Gradle wrapper and modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-probe-full-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          restore-keys: |
+            gradle-probe-full-
+            gradle-compilecov-
+            gradle-
+
+      - name: Cache Gradle build cache (cross-runner)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ hashFiles('**/*.kt', '**/*.java', '**/*.gradle', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+
+      # 批次 1：app debug 主源码（main + debug 源集）Kotlin/Java。
+      - name: Probe app debug main Kotlin/Java
+        run: |
+          set -uo pipefail
+          ./gradlew :app:compileAppDebugKotlin :app:compileAppDebugJavaWithJavac \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee probe-app-debug-main.log
+          exit "${PIPESTATUS[0]}"
+
+      # 批次 2：app release 主源码 Kotlin（无 runtime init 挂载的裸 release main）。
+      - name: Probe app release main Kotlin
+        if: always()
+        run: |
+          set -uo pipefail
+          ./gradlew :app:compileAppReleaseKotlin \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee probe-app-release-main.log
+          exit "${PIPESTATUS[0]}"
+
+      # 批次 3：core debug 主源码 Kotlin/Java。
+      - name: Probe core debug main Kotlin/Java
+        if: always()
+        run: |
+          set -uo pipefail
+          ./gradlew :core:compileDebugKotlin :core:compileDebugJavaWithJavac \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee probe-core-debug-main.log
+          exit "${PIPESTATUS[0]}"
+
+      # 批次 4：core release 主源码 Kotlin。
+      - name: Probe core release main Kotlin
+        if: always()
+        run: |
+          set -uo pipefail
+          ./gradlew :core:compileReleaseKotlin \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee probe-core-release-main.log
+          exit "${PIPESTATUS[0]}"
+
+      # 批次 5：modules:book 主源码（磁盘为纯 Java 78 个、0 Kotlin；Kotlin 任务空跑）。
+      - name: Probe book main Kotlin/Java
+        if: always()
+        run: |
+          set -uo pipefail
+          ./gradlew :modules:book:compileDebugKotlin :modules:book:compileDebugJavaWithJavac \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee probe-book-main.log
+          exit "${PIPESTATUS[0]}"
+
+      # 批次 6：modules:rhino 主源码 Kotlin/Java（18 kt + 12 java）。
+      - name: Probe rhino main Kotlin/Java
+        if: always()
+        run: |
+          set -uo pipefail
+          ./gradlew :modules:rhino:compileDebugKotlin :modules:rhino:compileDebugJavaWithJavac \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee probe-rhino-main.log
+          exit "${PIPESTATUS[0]}"
+
+      # 批次 7：screenshot 主源码（main 源集磁盘为空；任务存在即跑依赖编译，不存在记跳过）。
+      - name: Probe screenshot main Kotlin
+        if: always()
+        run: |
+          set -uo pipefail
+          ./gradlew :screenshot:compileDebugKotlin \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee probe-screenshot-main.log
+          exit "${PIPESTATUS[0]}"
+
+      # 批次 8：screenshot 单测源集（12 个 kt，Paparazzi 测试夹具）。
+      - name: Probe screenshot debug unit test Kotlin
+        if: always()
+        run: |
+          set -uo pipefail
+          ./gradlew :screenshot:compileDebugUnitTestKotlin \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee probe-screenshot-test.log
+          exit "${PIPESTATUS[0]}"
+
+      # 汇总步：无论成败都把各批 e: 诊断点数与关键行写进 summary，供后续派单量化存量债。
+      - name: Summarize probe compile-only
+        if: always()
+        run: |
+          {
+            echo "### 【临时探针】全仓 compile-only 体检（不回灌）"
+            for L in probe-app-debug-main.log probe-app-release-main.log probe-core-debug-main.log probe-core-release-main.log probe-book-main.log probe-rhino-main.log probe-screenshot-main.log probe-screenshot-test.log; do
+              echo "- $L : e: 诊断 $(grep -c 'e: file://' "$L" 2>/dev/null || echo 0)"
+            done
+            echo '```text'
+            for L in probe-app-debug-main.log probe-app-release-main.log probe-core-debug-main.log probe-core-release-main.log probe-book-main.log probe-rhino-main.log probe-screenshot-main.log probe-screenshot-test.log; do
+              echo "--- $L ---"
+              grep -E 'e: file://|FAILED|BUILD|Task .* not found' "$L" 2>/dev/null | head -30 || true
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
