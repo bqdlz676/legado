@@ -4,7 +4,7 @@ import io.legado.app.core.ruby.narrow.NarrowDowngrade
 import io.legado.app.core.ruby.narrow.NarrowFallback
 import io.legado.app.core.ruby.narrow.NarrowGlyph
 import io.legado.app.core.ruby.narrow.NarrowMeasure
-import io.legado.app.core.ruby.narrow.NarrowResult
+import io.legado.app.core.ruby.narrow.NarrowFallback.NarrowResult
 import io.legado.app.core.ruby.narrow.NarrowSpec
 import io.legado.app.core.ruby.narrow.RubyMode
 import org.junit.Assert.assertEquals
