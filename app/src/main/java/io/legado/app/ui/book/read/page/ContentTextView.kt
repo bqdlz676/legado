@@ -35,12 +35,14 @@ import io.legado.app.help.HanConv
 import io.legado.app.help.HighlightMatcher
 import io.legado.app.help.HighlightRuleMatcher
 import io.legado.app.help.HighlightStyle
+import io.legado.app.help.HighlightWire
 import io.legado.app.help.book.isOnLineTxt
 import io.legado.app.help.config.AppConfig
 import io.legado.app.model.ReadBook
 import io.legado.app.model.isForBook
 import io.legado.app.ui.association.OpenUrlConfirmActivity
 import io.legado.app.ui.book.read.page.delegate.PageDelegate
+import io.legado.app.ui.highlight.CrossPageHighlightState
 import io.legado.app.ui.book.read.page.entities.TextLine
 import io.legado.app.ui.book.read.page.entities.TextPage
 import io.legado.app.ui.book.read.page.entities.TextPos
@@ -111,6 +113,9 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
     private var highlightTapTime = 0L
     private var highlightTapX = 0f
     private var highlightTapY = 0f
+    // W899: 可视窗口内跨页高亮片段的合并终态；供批注 / 摘录路径读取跨页直拼全文与缺口页。
+    private var crossPageHighlight: CrossPageHighlightState? = null
+    internal fun crossPageHighlightState(): CrossPageHighlightState? = crossPageHighlight
     private val highlightDoubleTapSlop = ViewConfiguration.get(context).scaledDoubleTapSlop
     internal fun cancelHighlightTap() { highlightTapTarget = null; highlightTapPage = null }
     private val pdfZoom: PdfZoom?
@@ -1036,6 +1041,7 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
 
     fun upHighlight() {
         val last = if (isScroll) 2 else 0
+        val windowSlices = mutableListOf<Pair<HighlightMatcher.Range, HighlightWire.PageSlice>>()
         for (relativePos in 0..last) {
             val page = relativePage(relativePos)
             if (page.lines.isEmpty() || page.isMsgPage) continue
@@ -1077,8 +1083,38 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
                     }
                 }
             }
+            // 本页命中切片入窗；跨页合并器按高亮分组核对连续性（W899 接线）。
+            ranges.forEach { range ->
+                val sliceStart = (range.start - pageBase).coerceAtLeast(0)
+                val sliceEnd = (range.end - pageBase).coerceAtMost(pageLength)
+                if (sliceEnd > sliceStart) {
+                    val safeEnd = sliceEnd.coerceAtMost(page.text.length)
+                    val safeStart = sliceStart.coerceAtMost(safeEnd)
+                    val text = page.text.substring(safeStart, safeEnd)
+                    windowSlices.add(
+                        range to HighlightWire.PageSlice(relativePos + 1, sliceStart, sliceEnd, text)
+                    )
+                }
+            }
         }
+        crossPageHighlight = reconcileWindowSlices(windowSlices)
         postInvalidate()
+    }
+
+    /**
+     * 按高亮分组把跨页切片交给合并器；只核对跨 ≥2 页的组，单片组不进入合并。
+     * 合并 / 缺口 / 拒绝三态原样保留，供批注摘录路径读取，不做静默降级。
+     */
+    private fun reconcileWindowSlices(
+        slices: List<Pair<HighlightMatcher.Range, HighlightWire.PageSlice>>
+    ): CrossPageHighlightState? {
+        val groups = slices.groupBy({ it.first }, { it.second })
+        var state: CrossPageHighlightState? = null
+        for (groupSlices in groups.values) {
+            if (groupSlices.size < 2) continue
+            state = HighlightWire.reconcile(groupSlices)
+        }
+        return state
     }
 
     fun getSelectedText(): String {
