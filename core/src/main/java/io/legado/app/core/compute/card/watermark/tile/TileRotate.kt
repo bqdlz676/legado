@@ -1,8 +1,8 @@
 package io.legado.app.core.compute.card.watermark.tile
 
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
-import kotlin.math.toDegrees
 
 /**
  * 为什么需要它：斜纹只给 30 / 45 / 60 三档固定角，不做任意角度（任意角要重新铺格预算）；
@@ -15,6 +15,9 @@ object TileRotates {
     /** 可选固定档（度）；档位封闭，调用方不能自造角度。 */
     val BUCKETS: List<Int> = listOf(30, 45, 60)
 
+    /** 弧度 → 角度换算系数（对齐 GlobeProjection.RAD2DEG）。 */
+    const val RAD2DEG: Double = 180.0 / PI
+
     /**
      * 挑最贴近长宽比对角倾角的档。
      * @param canvasWidthPx 画布宽（px，非正当量按 1 兜底）。
@@ -23,7 +26,7 @@ object TileRotates {
     fun pick(canvasWidthPx: Int, canvasHeightPx: Int): RotationAngle {
         val w = canvasWidthPx.coerceAtLeast(1).toDouble()
         val h = canvasHeightPx.coerceAtLeast(1).toDouble()
-        val diagonalDeg = atan2(h, w).toDegrees()
+        val diagonalDeg = atan2(h, w) * RAD2DEG
         val nearest = BUCKETS.minByOrNull { abs(it - diagonalDeg) } ?: 45
         return RotationAngle(nearest)
     }

@@ -97,7 +97,7 @@ class RelichuntHost {
         is RelichuntState.Ready -> RelichuntStage.Ready
         is RelichuntState.Degraded -> RelichuntStage.Degraded
         is RelichuntState.Empty -> RelichuntState.Empty
-        is RelichuntState.Failed -> RelichuntState.Failed
+        is RelichuntState.Failed -> RelichuntStage.Failed
     }
 
     /** 当前累计统计只读快照。 */

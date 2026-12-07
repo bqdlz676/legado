@@ -112,7 +112,7 @@ class SkeltonblankHost {
         is BlankSkipHostState.Ready -> BlankSkipStage.Ready
         is BlankSkipHostState.Degraded -> BlankSkipStage.Degraded
         is BlankSkipHostState.Empty -> BlankSkipStage.Empty
-        is BlankSkipHostState.Failed -> BlankSkipHostState.Failed
+        is BlankSkipHostState.Failed -> BlankSkipStage.Failed
     }
 
     /** 当前累计统计只读快照。 */

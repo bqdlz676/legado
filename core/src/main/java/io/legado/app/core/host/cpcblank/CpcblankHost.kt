@@ -16,7 +16,7 @@ class CpcblankHost {
         private set
 
     /** 宿主显式四态：Ready / Degraded / Empty / Failed。 */
-    var stage: BlankStage = BlankStage.Empty
+    var stage: BlankStage = BlankStage.Empty(emptyResolution())
         private set
 
     /** Failed 原因码；常规态为空串。 */
@@ -142,7 +142,7 @@ class CpcblankHost {
 
     private fun onReset() {
         resolution = emptyResolution()
-        stage = BlankStage.Empty
+        stage = BlankStage.Empty(resolution)
         reason = ""
         lastMark = BlankMark.READY
     }

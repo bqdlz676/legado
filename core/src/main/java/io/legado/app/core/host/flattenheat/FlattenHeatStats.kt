@@ -14,51 +14,52 @@ data class FlattenHeatStats(
     val scorchedCount: Int,
     val averageTemp: Int,
     val maxTemp: Int,
-)
+) {
 
-/** 对 [FlattenHeatModel] 列表做四态分桶与温度汇总。 */
-class FlattenHeatStats {
+    companion object {
 
-    /** 焦黄样本计入风险数。 */
-    fun isScorched(model: FlattenHeatModel): Boolean = model.scorched
+        /** 焦黄样本计入风险数。 */
+        fun isScorched(model: FlattenHeatModel): Boolean = model.scorched
 
-    /** Failed 样本不参与均温与最高温统计，避免越界负值拉偏。 */
-    private fun countable(model: FlattenHeatModel): Boolean =
-        model.state != FlattenHeatState.Failed
+        /** Failed 样本不参与均温与最高温统计，避免越界负值拉偏。 */
+        private fun countable(model: FlattenHeatModel): Boolean =
+            model.state != FlattenHeatState.Failed
 
-    fun summarize(models: List<FlattenHeatModel>): FlattenHeatStats {
-        var ready = 0
-        var degraded = 0
-        var empty = 0
-        var failed = 0
-        var scorched = 0
-        var sum = 0
-        var counted = 0
-        var max = 0
-        for (model in models) {
-            when (model.state) {
-                FlattenHeatState.Ready -> ready++
-                FlattenHeatState.Degraded -> degraded++
-                FlattenHeatState.Empty -> empty++
-                FlattenHeatState.Failed -> failed++
+        /** 对 [FlattenHeatModel] 列表做四态分桶与温度汇总。 */
+        fun summarize(models: List<FlattenHeatModel>): FlattenHeatStats {
+            var ready = 0
+            var degraded = 0
+            var empty = 0
+            var failed = 0
+            var scorched = 0
+            var sum = 0
+            var counted = 0
+            var max = 0
+            for (model in models) {
+                when (model.state) {
+                    FlattenHeatState.Ready -> ready++
+                    FlattenHeatState.Degraded -> degraded++
+                    FlattenHeatState.Empty -> empty++
+                    FlattenHeatState.Failed -> failed++
+                }
+                if (model.scorched) scorched++
+                if (countable(model)) {
+                    sum += model.temperature
+                    counted++
+                    if (model.temperature > max) max = model.temperature
+                }
             }
-            if (model.scorched) scorched++
-            if (countable(model)) {
-                sum += model.temperature
-                counted++
-                if (model.temperature > max) max = model.temperature
-            }
+            val average = if (counted == 0) 0 else sum / counted
+            return FlattenHeatStats(
+                total = models.size,
+                readyCount = ready,
+                degradedCount = degraded,
+                emptyCount = empty,
+                failedCount = failed,
+                scorchedCount = scorched,
+                averageTemp = average,
+                maxTemp = max,
+            )
         }
-        val average = if (counted == 0) 0 else sum / counted
-        return FlattenHeatStats(
-            total = models.size,
-            readyCount = ready,
-            degradedCount = degraded,
-            emptyCount = empty,
-            failedCount = failed,
-            scorchedCount = scorched,
-            averageTemp = average,
-            maxTemp = max,
-        )
     }
 }

@@ -14,48 +14,49 @@ data class FlattenPressStats(
     val needMoreCount: Int,
     val totalPages: Int,
     val averagePerPage: Int,
-)
+) {
 
-/** 对 [FlattenPressModel] 列表做四态分桶与施压汇总。 */
-class FlattenPressStats {
+    companion object {
 
-    /** Failed 样本不参与页数合计与均值，避免越界负值拉偏。 */
-    private fun countable(model: FlattenPressModel): Boolean =
-        model.state != FlattenPressState.Failed
+        /** Failed 样本不参与页数合计与均值，避免越界负值拉偏。 */
+        private fun countable(model: FlattenPressModel): Boolean =
+            model.state != FlattenPressState.Failed
 
-    fun summarize(models: List<FlattenPressModel>): FlattenPressStats {
-        var ready = 0
-        var degraded = 0
-        var empty = 0
-        var failed = 0
-        var needMore = 0
-        var pages = 0
-        var perPageSum = 0
-        var counted = 0
-        for (model in models) {
-            when (model.state) {
-                FlattenPressState.Ready -> ready++
-                FlattenPressState.Degraded -> degraded++
-                FlattenPressState.Empty -> empty++
-                FlattenPressState.Failed -> failed++
+        /** 对 [FlattenPressModel] 列表做四态分桶与施压汇总。 */
+        fun summarize(models: List<FlattenPressModel>): FlattenPressStats {
+            var ready = 0
+            var degraded = 0
+            var empty = 0
+            var failed = 0
+            var needMore = 0
+            var pages = 0
+            var perPageSum = 0
+            var counted = 0
+            for (model in models) {
+                when (model.state) {
+                    FlattenPressState.Ready -> ready++
+                    FlattenPressState.Degraded -> degraded++
+                    FlattenPressState.Empty -> empty++
+                    FlattenPressState.Failed -> failed++
+                }
+                if (model.needMore) needMore++
+                if (countable(model)) {
+                    pages += model.pages
+                    perPageSum += model.perPage
+                    counted++
+                }
             }
-            if (model.needMore) needMore++
-            if (countable(model)) {
-                pages += model.pages
-                perPageSum += model.perPage
-                counted++
-            }
+            val average = if (counted == 0) 0 else perPageSum / counted
+            return FlattenPressStats(
+                total = models.size,
+                readyCount = ready,
+                degradedCount = degraded,
+                emptyCount = empty,
+                failedCount = failed,
+                needMoreCount = needMore,
+                totalPages = pages,
+                averagePerPage = average,
+            )
         }
-        val average = if (counted == 0) 0 else perPageSum / counted
-        return FlattenPressStats(
-            total = models.size,
-            readyCount = ready,
-            degradedCount = degraded,
-            emptyCount = empty,
-            failedCount = failed,
-            needMoreCount = needMore,
-            totalPages = pages,
-            averagePerPage = average,
-        )
     }
 }

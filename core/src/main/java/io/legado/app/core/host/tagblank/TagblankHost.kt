@@ -19,6 +19,16 @@ class TagblankHost {
 
         /** 幂等比对的哨兵：尚未携入参数时用 −1，避免可空字段。 */
         const val RAW_NONE = -1
+
+        const val KEY_STRIP_ZERO = "tag.blank.strip_zero"
+        const val KEY_HEIGHT_INVALID = "tag.blank.height_invalid"
+        const val KEY_ADHESION_ZERO = "tag.blank.adhesion_zero"
+        const val KEY_OK = "tag.blank.ok"
+
+        const val SUG_STRIP_ZERO = "tag.blank.sug_add_length"
+        const val SUG_HEIGHT = "tag.blank.sug_fix_height"
+        const val SUG_ADHESION = "tag.blank.sug_replace_note"
+        const val SUG_NONE = "tag.blank.sug_none"
     }
 
     /** 当前空态快照（不可变，外部只读）。 */
@@ -183,17 +193,5 @@ class TagblankHost {
         BlankKind.HeightInvalid -> SUG_HEIGHT
         BlankKind.AdhesionZero -> SUG_ADHESION
         BlankKind.None -> SUG_NONE
-    }
-
-    companion object {
-        const val KEY_STRIP_ZERO = "tag.blank.strip_zero"
-        const val KEY_HEIGHT_INVALID = "tag.blank.height_invalid"
-        const val KEY_ADHESION_ZERO = "tag.blank.adhesion_zero"
-        const val KEY_OK = "tag.blank.ok"
-
-        const val SUG_STRIP_ZERO = "tag.blank.sug_add_length"
-        const val SUG_HEIGHT = "tag.blank.sug_fix_height"
-        const val SUG_ADHESION = "tag.blank.sug_replace_note"
-        const val SUG_NONE = "tag.blank.sug_none"
     }
 }
