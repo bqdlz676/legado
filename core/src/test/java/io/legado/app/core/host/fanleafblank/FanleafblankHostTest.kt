@@ -1,0 +1,188 @@
+package io.legado.app.core.host.fanleafblank
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * fanleafblank 六种兜底测试：六类异常输入各返确定对象，
+ * 覆盖判定优先级、零值兜底、非有限数、幂等、批量顺序与汇总分类。
+ */
+class FanleafblankHostTest {
+
+    private val host = FanleafblankHost()
+
+    @Test
+    fun `空扇骨归空扇骨类`() {
+        val r = host.classify(0, 150.0, 90.0)
+        assertEquals(BLANK_EMPTY_BONES, r.reasonCode)
+        assertTrue(r.matched)
+    }
+
+    @Test
+    fun `零骨长归零骨长类`() {
+        val r = host.classify(12, 0.0, 90.0)
+        assertEquals(BLANK_ZERO_LENGTH, r.reasonCode)
+        assertTrue(r.matched)
+    }
+
+    @Test
+    fun `负开度归负开度类`() {
+        val r = host.classify(12, 150.0, -5.0)
+        assertEquals(BLANK_NEG_ANGLE, r.reasonCode)
+        assertTrue(r.matched)
+    }
+
+    @Test
+    fun `双 NaN 归参数全 NaN 类`() {
+        val r = host.classify(12, Double.NaN, Double.NaN)
+        assertEquals(BLANK_ALL_NAN, r.reasonCode)
+        assertTrue(r.matched)
+    }
+
+    @Test
+    fun `骨数超上限归极巨`() {
+        val r = host.classify(100, 150.0, 90.0)
+        assertEquals(BLANK_OVERSIZE, r.reasonCode)
+    }
+
+    @Test
+    fun `骨长超上限归极巨`() {
+        val r = host.classify(12, 2000.0, 90.0)
+        assertEquals(BLANK_OVERSIZE, r.reasonCode)
+    }
+
+    @Test
+    fun `开度角超半圆归极巨`() {
+        val r = host.classify(12, 150.0, 200.0)
+        assertEquals(BLANK_OVERSIZE, r.reasonCode)
+    }
+
+    @Test
+    fun `骨数低于下限归极微`() {
+        val r = host.classify(1, 150.0, 90.0)
+        assertEquals(BLANK_UNDERSIZE, r.reasonCode)
+    }
+
+    @Test
+    fun `骨长低于下限归极微`() {
+        val r = host.classify(12, 5.0, 90.0)
+        assertEquals(BLANK_UNDERSIZE, r.reasonCode)
+    }
+
+    @Test
+    fun `健康输入未命中兜底`() {
+        val r = host.classify(12, 150.0, 90.0)
+        assertEquals(BLANK_OK, r.reasonCode)
+        assertFalse(r.matched)
+    }
+
+    @Test
+    fun `兜底对象永不为 null`() {
+        val r = host.classify(0, Double.NaN, -1.0)
+        assertNotNull(r)
+        assertNotNull(r.caseKey)
+        assertNotNull(r.reasonLabel)
+    }
+
+    @Test
+    fun `命中兜底三件数值固定回零`() {
+        val r = host.classify(100, 2000.0, 200.0)
+        assertEquals(0.0, r.fallbackArcMm, 1e-9)
+        assertEquals(0.0, r.fallbackAreaSqMm, 1e-9)
+        assertEquals(0.0, r.fallbackThicknessMm, 1e-9)
+    }
+
+    @Test
+    fun `无穷大角度归非有限数类`() {
+        val r = host.classify(12, 150.0, Double.POSITIVE_INFINITY)
+        assertEquals(BLANK_ALL_NAN, r.reasonCode)
+    }
+
+    @Test
+    fun `非有限数优先于空扇骨判定`() {
+        val r = host.classify(0, Double.NaN, 90.0)
+        assertEquals(BLANK_ALL_NAN, r.reasonCode)
+    }
+
+    @Test
+    fun `零骨长优先于负开度判定`() {
+        val r = host.classify(12, 0.0, -5.0)
+        assertEquals(BLANK_ZERO_LENGTH, r.reasonCode)
+    }
+
+    @Test
+    fun `同一入参两次判定一致幂等`() {
+        val first = host.classify(1, 5.0, 90.0)
+        val second = host.classify(1, 5.0, 90.0)
+        assertEquals(first.reasonCode, second.reasonCode)
+        assertEquals(first.caseKey, second.caseKey)
+    }
+
+    @Test
+    fun `批量判定顺序与入参一致`() {
+        val inputs = listOf(
+            FanleafblankInput(0, 150.0, 90.0),
+            FanleafblankInput(12, 0.0, 90.0),
+            FanleafblankInput(12, 150.0, 90.0),
+        )
+        val results = host.evaluateAll(inputs)
+        assertEquals(3, results.size)
+        assertEquals(BLANK_EMPTY_BONES, results[0].reasonCode)
+        assertEquals(BLANK_ZERO_LENGTH, results[1].reasonCode)
+        assertEquals(BLANK_OK, results[2].reasonCode)
+    }
+
+    @Test
+    fun `空台账汇总回零值不抛异常`() {
+        val report = FanleafblankStats().summarize(emptyList())
+        assertEquals(0, report.total)
+        assertEquals(0, report.matchedCount)
+        assertEquals(0.0, report.matchedRatio, 1e-9)
+    }
+
+    @Test
+    fun `汇总按原因码分类落位`() {
+        val results = host.evaluateAll(
+            listOf(
+                FanleafblankInput(0, 150.0, 90.0),
+                FanleafblankInput(12, 0.0, 90.0),
+                FanleafblankInput(12, 150.0, 90.0),
+            ),
+        )
+        val report = FanleafblankStats().summarize(results)
+        assertEquals(3, report.total)
+        assertEquals(2, report.matchedCount)
+        assertEquals(1, report.healthyCount)
+        assertEquals(1, report.tally[BLANK_EMPTY_BONES])
+        assertEquals(1, report.tally[BLANK_ZERO_LENGTH])
+        assertEquals(1, report.tally[BLANK_OK])
+    }
+
+    @Test
+    fun `按码拉取清单只含该类条目`() {
+        val results = host.evaluateAll(
+            listOf(
+                FanleafblankInput(100, 150.0, 90.0),
+                FanleafblankInput(12, 5.0, 90.0),
+            ),
+        )
+        val big = FanleafblankStats().listByCode(results, BLANK_OVERSIZE)
+        assertEquals(1, big.size)
+        assertEquals("oversize", big[0].caseKey)
+    }
+
+    @Test
+    fun `命中最多的类别可直取`() {
+        val results = host.evaluateAll(
+            listOf(
+                FanleafblankInput(100, 150.0, 90.0),
+                FanleafblankInput(101, 150.0, 90.0),
+                FanleafblankInput(12, 5.0, 90.0),
+            ),
+        )
+        assertEquals(BLANK_OVERSIZE, FanleafblankStats().dominantCase(results))
+    }
+}
