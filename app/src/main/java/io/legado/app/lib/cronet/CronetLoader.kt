@@ -7,6 +7,7 @@ import android.os.Build
 import android.text.TextUtils
 import androidx.annotation.Keep
 import io.legado.app.BuildConfig
+import io.legado.app.constant.AppLog
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.http.Cronet
 import io.legado.app.utils.DebugLog
@@ -232,7 +233,7 @@ object CronetLoader : CronetEngine.Builder.LibraryLoader(), Cronet.LoaderInterfa
             abiField.isAccessible = true
             cpuAbi = abiField.get(appInfo) as String?
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.putDebug("反射 primaryCpuAbi 字段失败，回退 Build.SUPPORTED_ABIS[0]\n${e.localizedMessage}", e)
         }
         if (TextUtils.isEmpty(cpuAbi)) {
             cpuAbi = Build.SUPPORTED_ABIS[0]
@@ -346,7 +347,7 @@ object CronetLoader : CronetEngine.Builder.LibraryLoader(), Cronet.LoaderInterfa
             }
             return true
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.put("Cronet native 库拷贝失败，返回 false\n${e.localizedMessage}", e)
         }
         return false
     }
@@ -366,9 +367,9 @@ object CronetLoader : CronetEngine.Builder.LibraryLoader(), Cronet.LoaderInterfa
             }
             return String.format("%032x", BigInteger(1, md5.digest())).lowercase()
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.putDebug("本地库 MD5 读取/计算失败，返回 null\n${e.localizedMessage}", e)
         } catch (e: OutOfMemoryError) {
-            e.printOnDebug()
+            AppLog.putDebug("MD5 读取 OOM，返回 null\n${e.localizedMessage}", e)
         }
         return null
     }

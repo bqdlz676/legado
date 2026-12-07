@@ -44,6 +44,7 @@ class AssetLineReader(
                 }
             } catch (t: Throwable) {
                 // 读流中途失败：已读出的行照常带出，句柄在 finally 收尾，不向装配层抛穿透异常。
+                degradationLog.record(relPath, "词表资产读流中途失败（${t.localizedMessage}），已读行照常带出")
             } finally {
                 runCatching { reader.close() }
             }

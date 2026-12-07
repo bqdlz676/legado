@@ -24,6 +24,7 @@ import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.king.zxing.DecodeFormatManager
+import io.legado.app.constant.AppLog
 import java.util.EnumMap
 import kotlin.math.max
 
@@ -102,7 +103,7 @@ object QRCodeUtils {
             }
             return bitmap
         } catch (e: WriterException) {
-            e.printOnDebug()
+            AppLog.putDebug("二维码编码失败，返回 null\n${e.localizedMessage}", e)
         }
         return null
     }
@@ -221,7 +222,7 @@ object QRCodeUtils {
                 }
             }
         } catch (e: java.lang.Exception) {
-            e.printOnDebug()
+            AppLog.putDebug("图片解码异常（LuminanceSource 源）\n${e.localizedMessage}", e)
         } finally {
             reader.reset()
         }
@@ -294,7 +295,7 @@ object QRCodeUtils {
                 result = decodeInternal(reader, source.rotateCounterClockwise())
             }
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.putDebug("图片解码异常（图片路径源）\n${e.localizedMessage}", e)
         } finally {
             reader.reset()
         }
@@ -307,13 +308,15 @@ object QRCodeUtils {
             try {
                 //采用HybridBinarizer解析
                 result = reader.decodeWithState(BinaryBitmap(HybridBinarizer(source)))
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                AppLog.putDebug("HybridBinarizer 首次解码失败，转 GlobalHistogramBinarizer 重试\n${e.localizedMessage}", e)
             }
             if (result == null) {
                 //如果没有解析成功，再采用GlobalHistogramBinarizer解析一次
                 result = reader.decodeWithState(BinaryBitmap(GlobalHistogramBinarizer(source)))
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            AppLog.putDebug("二次二值化仍失败，返回 null\n${e.localizedMessage}", e)
         }
         return result
     }
@@ -415,7 +418,7 @@ object QRCodeUtils {
                 addCode(bitmap, content, textSize, codeColor, textSize / 2)
             } else bitmap
         } catch (e: WriterException) {
-            e.printOnDebug()
+            AppLog.putDebug("条形码编码失败，返回 null\n${e.localizedMessage}", e)
         }
         return null
     }
