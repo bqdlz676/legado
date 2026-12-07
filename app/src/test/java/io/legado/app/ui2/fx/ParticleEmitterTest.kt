@@ -25,7 +25,9 @@ class ParticleEmitterTest {
         val second = emitter().apply { burst(100f, 100f, 10, seed = 2) }
         val fa = first.snapshot()
         val sb = second.snapshot()
-        assertTrue(fa.zip(sb).any { (a, b) -> a.x != b.x || a.y != b.y })
+        // 契约：seed 只派生方向 / 速率 / 寿命 / 尺寸，出生位置同为爆发原点；
+        // 异 seed 的可观测差异在初速场（vx / vy），不在出生坐标。
+        assertTrue(fa.zip(sb).any { (a, b) -> a.vx != b.vx || a.vy != b.vy })
     }
 
     @Test
@@ -61,10 +63,15 @@ class ParticleEmitterTest {
     @Test
     fun `gravity pulls particles downward over steps`() {
         val e = emitter().apply { burst(100f, 100f, 16, seed = 13) }
-        val before = e.snapshot().sumOf { it.y.toDouble() }
-        repeat(120) { e.step(0.016f) }
-        val after = e.snapshot().sumOf { it.y.toDouble() }
-        assertTrue(after > before)
+        val before = e.snapshot()
+        repeat(3) { e.step(0.016f) }
+        val after = e.snapshot()
+        // 重力沿 +y（向下为正）每步叠加到 vy。步数控制在寿命窗口内，避免到期回收后
+        // 快照为空池；出生时向上攀升（vy<0）的粒子，垂速被阻尼与重力共同向 +y 回拉，
+        // 上升速度必然放缓（nextVy - vy = vy·(damp-1) + damp·g·dt > 0）。
+        val climbing = before.zip(after).filter { (b, _) -> b.vy < 0f }
+        assertTrue(climbing.isNotEmpty())
+        assertTrue(climbing.all { (b, a) -> a.vy > b.vy })
     }
 
     @Test
