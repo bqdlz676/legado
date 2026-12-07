@@ -464,7 +464,6 @@
     <string name="share_book_source">分享書源</string>
     <string name="go_back">上級</string>
     <string name="show_rss">顯示訂閱</string>
-    <string name="default_path">預設路徑</string>
     <string name="sys_folder_picker">系統資料夾選擇器</string>
     <string name="app_folder_picker">內建資料夾選擇器</string>
     <string name="app_file_picker">內建資料夾選擇器</string>
