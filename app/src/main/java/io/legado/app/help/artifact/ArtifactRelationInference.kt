@@ -172,6 +172,16 @@ object ArtifactRelationInference {
             skipped += RelationKind.SAME_REF to "别名集为空，未参与同指判定"
         }
 
+        // 正名 / 别名互含命中：与共享出处同权的身份信号，主推理路径挂 SAME_REF 证据
+        // （消歧打分路径已有同一口径，此处补齐主路径漏挂的一路）。
+        nameOrAliasHit(a, b)?.let { hit ->
+            evidence += RelationEvidence(
+                RelationKind.SAME_REF,
+                SCORE_ALIAS_IDENTITY,
+                "正名 / 别名互含：$hit",
+            )
+        }
+
         // 共享出处：归一后书 + 篇两层重合逐条保留。
         val sharedSources = sharedSources(a.sources, b.sources)
         if (sharedSources.isNotEmpty()) {

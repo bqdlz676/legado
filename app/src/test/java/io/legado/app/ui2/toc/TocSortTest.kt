@@ -37,7 +37,8 @@ class TocSortTest {
     @Test
     fun `by length orders char count descending`() {
         val result = sort(sampleTree(), SortMode.ByLength)
-        assertEquals(listOf("乙", "丙", "甲"), result.map { it.title })
+        // 卷头按子树总字数参与排序：甲合计 60+90+30=180，介于 乙200 与 丙120 之间。
+        assertEquals(listOf("乙", "甲", "丙"), result.map { it.title })
     }
 
     @Test

@@ -182,6 +182,7 @@ object AppearIndexProvider : BubbleProvider {
             actions = listOf(Action.OpenPerson(person.name, person.personId)),
             candidates = emptyList(),
             source = person.source.label,
+            appearance = appearanceOf(hit),
         )
     }
 

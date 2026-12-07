@@ -229,8 +229,8 @@ class ArtifactSuggestContractTest {
             entry("e2", "海堂", taxonomy = ArtifactTaxonomy.PLANT, popularity = 10),
         )
 
-        // 等长三字名：「棠 → 堂」单字替换编辑距离 1（阈值内）；短查询「海棠」与三字名长度差 1，距离 2 不入纠错。
-        val result = ArtifactSuggestContract.suggest("海棠花", entries)
+        // 「棠 → 堂」单字替换编辑距离 1（阈值内），挂最优纠错候选；直连项 e1 仍在建议清单。
+        val result = ArtifactSuggestContract.suggest("海棠", entries)
 
         assertInstanceOf(ArtifactSuggestResult.Suggested::class.java, result)
         val suggestedResult = suggested(result)

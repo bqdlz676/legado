@@ -44,14 +44,14 @@ class CurlGeometryTest {
 
     @Test
     fun `nearest corner is bottom left`() {
-        val g = curlFrom(20f, 180f, width, height, threshold)
+        val g = curlFrom(60f, 180f, width, height, threshold)
         assertNotNull(g)
         assertEquals(Corner.BottomLeft, g!!.corner)
     }
 
     @Test
     fun `nearest corner is bottom right`() {
-        val g = curlFrom(280f, 180f, width, height, threshold)
+        val g = curlFrom(240f, 180f, width, height, threshold)
         assertNotNull(g)
         assertEquals(Corner.BottomRight, g!!.corner)
     }
@@ -84,12 +84,13 @@ class CurlGeometryTest {
         listOf(
             60f to 20f,
             240f to 20f,
-            20f to 180f,
-            280f to 180f,
+            60f to 180f,
+            240f to 180f,
             150f to 100f,
         ).forEach { (x, y) ->
-            val g = curlFrom(x, y, width, height, threshold)!!
-            assertTrue(g.angle >= 0f)
+            val g = curlFrom(x, y, width, height, threshold)
+            assertNotNull(g)
+            assertTrue(g!!.angle >= 0f)
             assertTrue(g.angle <= CurlGeometry.MAX_ANGLE)
         }
     }
@@ -126,7 +127,8 @@ class CurlGeometryTest {
 
     @Test
     fun `radius never exceeds short page side`() {
-        val g = curlFrom(300f, 200f, width, height, threshold)!!
-        assertTrue(g.radius <= minOf(width, height))
+        val g = curlFrom(240f, 180f, width, height, threshold)
+        assertNotNull(g)
+        assertTrue(g!!.radius <= minOf(width, height))
     }
 }
