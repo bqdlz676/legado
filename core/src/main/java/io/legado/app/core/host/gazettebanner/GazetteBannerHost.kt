@@ -167,6 +167,7 @@ class GazetteBannerHost {
     }
 
     private fun publish(): GazetteState {
-        return GazetteState(issue = issue, marqueeOffset = marqueeOffset)
+        state = GazetteState(issue = issue, marqueeOffset = marqueeOffset)
+        return state
     }
 }

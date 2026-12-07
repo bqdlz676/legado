@@ -213,9 +213,13 @@ class GoldleafHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): GoldleafState = GoldleafState(
-        patches = patches,
-        lightAngle = lightAngle,
-        sheen = sheen,
-    )
+    private fun publish(): GoldleafState {
+        val next = GoldleafState(
+            patches = patches,
+            lightAngle = lightAngle,
+            sheen = sheen,
+        )
+        state = next
+        return next
+    }
 }

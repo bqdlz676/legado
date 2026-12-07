@@ -155,10 +155,13 @@ class ErrorcopyHost {
         }
     }
 
-    private fun snapshot(): ErrorcopyState = ErrorcopyState(
-        latest = history.lastOrNull() ?: placeholderBundle(),
-        history = history.toList(),
-    )
+    private fun snapshot(): ErrorcopyState {
+        state = ErrorcopyState(
+            latest = history.lastOrNull() ?: placeholderBundle(),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderBundle(): CopyBundle = CopyBundle(
         kind = CopyKind.UNKNOWN,

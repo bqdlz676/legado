@@ -230,9 +230,13 @@ class MapBannerHost {
         lastMark = BannerMark.REJECTED
     }
 
-    private fun publish(): BannerState = BannerState(
-        banners = banners.toList(),
-        zoom = zoom,
-        visible = visibleIds.toList(),
-    )
+    private fun publish(): BannerState {
+        val next = BannerState(
+            banners = banners.toList(),
+            zoom = zoom,
+            visible = visibleIds.toList(),
+        )
+        state = next
+        return next
+    }
 }

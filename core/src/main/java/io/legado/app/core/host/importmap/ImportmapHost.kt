@@ -126,13 +126,17 @@ class ImportmapHost {
         }
     }
 
-    private fun snapshot(): ImportmapState = ImportmapState(
-        lastOffset = lastOffset,
-        lastPercent = lastPercent,
-        total = total,
-        monotonic = monotonic,
-        samples = samples.toList(),
-    )
+    private fun snapshot(): ImportmapState {
+        val next = ImportmapState(
+            lastOffset = lastOffset,
+            lastPercent = lastPercent,
+            total = total,
+            monotonic = monotonic,
+            samples = samples.toList(),
+        )
+        state = next
+        return next
+    }
 
     private fun emptyState(): ImportmapState = ImportmapState(
         lastOffset = 0L,

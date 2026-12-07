@@ -250,17 +250,20 @@ class ImportstageHost {
         }
     }
 
-    private fun snapshot(): ImportstageState = ImportstageState(
-        stage = currentStage,
-        fileName = fileName,
-        bytes = bytes,
-        chapterCount = chapterCount,
-        bookKey = bookKey,
-        lastVerdict = lastVerdict,
-        failReasonCode = failReasonCode,
-        failRetryable = failRetryable,
-        history = history.toList(),
-    )
+    private fun snapshot(): ImportstageState {
+        state = ImportstageState(
+            stage = currentStage,
+            fileName = fileName,
+            bytes = bytes,
+            chapterCount = chapterCount,
+            bookKey = bookKey,
+            lastVerdict = lastVerdict,
+            failReasonCode = failReasonCode,
+            failRetryable = failRetryable,
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun emptyState(): ImportstageState = ImportstageState(
         stage = ImportstageStage.IDLE,
