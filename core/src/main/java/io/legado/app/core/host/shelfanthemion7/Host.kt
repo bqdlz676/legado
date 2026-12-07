@@ -118,12 +118,12 @@ class VoluteHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = VoluteHost()
-    }
 
-    private const val BAND_MIN: Int = 0
-    private const val BAND_MAX: Int = 360
-    private const val SCROLL_MIN: Int = 0
-    private const val SCROLL_MAX: Int = 28
-    private const val DENSE_BAND_FLAG: Int = 288
-    private const val FULL_SCROLL_FLAG: Int = 24
+        private const val BAND_MIN: Int = 0
+        private const val BAND_MAX: Int = 360
+        private const val SCROLL_MIN: Int = 0
+        private const val SCROLL_MAX: Int = 28
+        private const val DENSE_BAND_FLAG: Int = 288
+        private const val FULL_SCROLL_FLAG: Int = 24
+    }
 }

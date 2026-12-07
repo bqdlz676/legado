@@ -13,14 +13,6 @@ package io.legado.app.core.host.tagblank
  */
 class TagblankHost {
 
-    private companion object {
-        /** 反复出现阈值：同一空态连续上报达该值转 Degraded（判据②）。 */
-        const val RECURRING_AT = 3
-
-        /** 幂等比对的哨兵：尚未携入参数时用 −1，避免可空字段。 */
-        const val RAW_NONE = -1
-    }
-
     /** 当前空态快照（不可变，外部只读）。 */
     var state: BlankSnapshot = BlankSnapshot(
         kind = BlankKind.None,
@@ -186,6 +178,12 @@ class TagblankHost {
     }
 
     companion object {
+        /** 反复出现阈值：同一空态连续上报达该值转 Degraded（判据②）。 */
+        private const val RECURRING_AT = 3
+
+        /** 幂等比对的哨兵：尚未携入参数时用 −1，避免可空字段。 */
+        private const val RAW_NONE = -1
+
         const val KEY_STRIP_ZERO = "tag.blank.strip_zero"
         const val KEY_HEIGHT_INVALID = "tag.blank.height_invalid"
         const val KEY_ADHESION_ZERO = "tag.blank.adhesion_zero"

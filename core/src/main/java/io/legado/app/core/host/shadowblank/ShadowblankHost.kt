@@ -151,7 +151,7 @@ class ShadowblankHost {
     }
 
     private fun reject(): BlankState {
-        lastMark = BlankMark.REJECTED
+        lastMark = BlankMark.INVALID
         stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
         return publish()
     }

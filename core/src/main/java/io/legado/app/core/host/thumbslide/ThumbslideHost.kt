@@ -60,7 +60,7 @@ class ThumbslideHost {
         lastHint = ""
         lastMark = SlideThumbMark.PLAIN
         stage = SlideThumbStage.Ready
-        frame = compute(page = 1)
+        frame = compute(rawPage = 1)
         return frame
     }
 

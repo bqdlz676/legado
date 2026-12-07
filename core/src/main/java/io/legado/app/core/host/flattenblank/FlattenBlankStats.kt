@@ -13,37 +13,38 @@ data class FlattenBlankStats(
     val noneCount: Int,
     val blankCount: Int,
     val blankRate: Int,
-)
+) {
 
-/** 对 [FlattenBlankModel] 列表做空态分桶与占比汇总。 */
-class FlattenBlankStats {
+    companion object {
 
-    /** None 不计空态；其余三类均计入。 */
-    fun isBlank(kind: FlattenBlankKind): Boolean = kind != FlattenBlankKind.None
+        /** None 不计空态；其余三类均计入。 */
+        fun isBlank(kind: FlattenBlankKind): Boolean = kind != FlattenBlankKind.None
 
-    fun summarize(models: List<FlattenBlankModel>): FlattenBlankStats {
-        var tempZero = 0
-        var pagesZero = 0
-        var illegal = 0
-        var none = 0
-        for (model in models) {
-            when (model.kind) {
-                FlattenBlankKind.TempZero -> tempZero++
-                FlattenBlankKind.PagesZero -> pagesZero++
-                FlattenBlankKind.PressureIllegal -> illegal++
-                FlattenBlankKind.None -> none++
+        /** 对 [FlattenBlankModel] 列表做空态分桶与占比汇总。 */
+        fun summarize(models: List<FlattenBlankModel>): FlattenBlankStats {
+            var tempZero = 0
+            var pagesZero = 0
+            var illegal = 0
+            var none = 0
+            for (model in models) {
+                when (model.kind) {
+                    FlattenBlankKind.TempZero -> tempZero++
+                    FlattenBlankKind.PagesZero -> pagesZero++
+                    FlattenBlankKind.PressureIllegal -> illegal++
+                    FlattenBlankKind.None -> none++
+                }
             }
+            val blank = tempZero + pagesZero + illegal
+            val rate = if (models.isEmpty()) 0 else blank * 100 / models.size
+            return FlattenBlankStats(
+                total = models.size,
+                tempZeroCount = tempZero,
+                pagesZeroCount = pagesZero,
+                pressureIllegalCount = illegal,
+                noneCount = none,
+                blankCount = blank,
+                blankRate = rate,
+            )
         }
-        val blank = tempZero + pagesZero + illegal
-        val rate = if (models.isEmpty()) 0 else blank * 100 / models.size
-        return FlattenBlankStats(
-            total = models.size,
-            tempZeroCount = tempZero,
-            pagesZeroCount = pagesZero,
-            pressureIllegalCount = illegal,
-            noneCount = none,
-            blankCount = blank,
-            blankRate = rate,
-        )
     }
 }

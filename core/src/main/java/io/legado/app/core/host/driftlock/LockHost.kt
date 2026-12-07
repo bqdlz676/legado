@@ -116,7 +116,6 @@ class LockHost {
         lastMark = LockVerdict.INVALID
         this.reason = reason
         publish(0, 0, locked = false, driftAllowed = false, stepX = 0, stepY = 0, recoverFrames = 0, lockedAbs = 0)
-        stats = stats.copy(failedCount = stats.failedCount + 1)
     }
 
     private fun onReset() {

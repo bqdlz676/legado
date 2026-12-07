@@ -154,7 +154,7 @@ class TabblankHost {
     }
 
     private fun reject() {
-        lastMark = TabblankMark.REJECTED
+        lastMark = TabblankMark.INVALID
         stats = stats.copy(
             rejectedCount = stats.rejectedCount + 1,
             invalidCount = stats.invalidCount + 1,

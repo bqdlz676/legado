@@ -92,7 +92,7 @@ class RelicmergeHost {
     fun stage(): RelicmergeStage = when (state) {
         is RelicmergeState.Ready -> RelicmergeStage.Ready
         is RelicmergeState.Degraded -> RelicmergeStage.Degraded
-        is RelicmergeState.Empty -> RelicmergeState.Empty
+        is RelicmergeState.Empty -> RelicmergeStage.Empty
         is RelicmergeState.Failed -> RelicmergeStage.Failed
     }
 

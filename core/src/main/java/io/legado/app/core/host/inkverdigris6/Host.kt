@@ -126,12 +126,12 @@ class CoatHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = CoatHost()
-    }
 
-    private const val COAT_MIN: Double = 0.0
-    private const val COAT_MAX: Double = 7.0
-    private const val DAMP_MIN: Double = 0.0
-    private const val DAMP_MAX: Double = 2.5
-    private const val CRUSTED_FLAG: Double = 5.25
-    private const val HUMID_FLAG: Double = 1.75
+        private const val COAT_MIN: Double = 0.0
+        private const val COAT_MAX: Double = 7.0
+        private const val DAMP_MIN: Double = 0.0
+        private const val DAMP_MAX: Double = 2.5
+        private const val CRUSTED_FLAG: Double = 5.25
+        private const val HUMID_FLAG: Double = 1.75
+    }
 }
