@@ -1,0 +1,127 @@
+package io.legado.app.core.host.paperpastestep
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * 糊纸分阶 Host/Stats 单测：覆盖五阶归属、四档划分、边界归属与幂等。
+ */
+class PaperPasteStepHostTest {
+
+    private val host = PaperPasteStepHost()
+    private val stats = PaperPasteStepStats()
+
+    @Test
+    fun `零层归破篾`() {
+        assertEquals(PasteStep.SPLIT, host.classify(0).stage)
+    }
+
+    @Test
+    fun `负层数归破篾不抛异常`() {
+        assertEquals(PasteStep.SPLIT, host.classify(-4).stage)
+    }
+
+    @Test
+    fun `一层归扎架`() {
+        assertEquals(PasteStep.FRAME, host.classify(1).stage)
+    }
+
+    @Test
+    fun `边界二层归低阶扎架`() {
+        val r = host.classify(2)
+        assertEquals(PasteStep.FRAME, r.stage)
+        assertTrue(r.onBoundary)
+    }
+
+    @Test
+    fun `三层归糊纸`() {
+        assertEquals(PasteStep.PASTE, host.classify(3).stage)
+    }
+
+    @Test
+    fun `边界四层归低阶糊纸`() {
+        val r = host.classify(4)
+        assertEquals(PasteStep.PASTE, r.stage)
+        assertTrue(r.onBoundary)
+    }
+
+    @Test
+    fun `五层归描彩`() {
+        assertEquals(PasteStep.PAINT, host.classify(5).stage)
+    }
+
+    @Test
+    fun `边界六层归低阶描彩`() {
+        val r = host.classify(6)
+        assertEquals(PasteStep.PAINT, r.stage)
+        assertTrue(r.onBoundary)
+    }
+
+    @Test
+    fun `七层及以上归上烛`() {
+        assertEquals(PasteStep.CANDLE, host.classify(7).stage)
+        assertEquals(PasteStep.CANDLE, host.classify(12).stage)
+    }
+
+    @Test
+    fun `一层档位为薄面`() {
+        assertEquals(PaperTier.THIN, host.classify(1).tier)
+    }
+
+    @Test
+    fun `二层档位为加固`() {
+        assertEquals(PaperTier.REINFORCE, host.classify(2).tier)
+    }
+
+    @Test
+    fun `三四层档位为夹光`() {
+        assertEquals(PaperTier.GLARE, host.classify(3).tier)
+        assertEquals(PaperTier.GLARE, host.classify(4).tier)
+    }
+
+    @Test
+    fun `五层及以上档位为厚壁`() {
+        assertEquals(PaperTier.THICK, host.classify(5).tier)
+        assertEquals(PaperTier.THICK, host.classify(9).tier)
+    }
+
+    @Test
+    fun `非边界层标记为不在边界`() {
+        assertFalse(host.classify(3).onBoundary)
+        assertFalse(host.classify(7).onBoundary)
+    }
+
+    @Test
+    fun `超标定层数判超范围`() {
+        assertTrue(host.isOverRange(STEP_LAYERS_MAX + 1))
+        assertFalse(host.isOverRange(STEP_LAYERS_MAX))
+    }
+
+    @Test
+    fun `阶次前进判定为编号变大`() {
+        assertTrue(host.advanced(1, 5))
+        assertFalse(host.advanced(5, 1))
+        assertFalse(host.advanced(3, 3))
+    }
+
+    @Test
+    fun `汇总阶次条数可逐条核对`() {
+        val results = host.classifyAll(listOf(0, 1, 2, 4, 6, 7))
+        assertEquals(1, stats.countStage(results, PasteStep.SPLIT))
+        assertEquals(2, stats.countStage(results, PasteStep.FRAME))
+        assertEquals(1, stats.countStage(results, PasteStep.PASTE))
+        assertEquals(1, stats.countStage(results, PasteStep.PAINT))
+        assertEquals(1, stats.countStage(results, PasteStep.CANDLE))
+    }
+
+    @Test
+    fun `同层数重复分阶结果一致幂等`() {
+        val a = host.classify(4)
+        val b = host.classify(4)
+        assertEquals(a.stage, b.stage)
+        assertEquals(a.tier, b.tier)
+        assertEquals(a.onBoundary, b.onBoundary)
+    }
+}
