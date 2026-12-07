@@ -16,8 +16,10 @@ import org.junit.Test
  */
 class ColophonTest {
 
-    /** 纪元零点：1970-01-01 00:00:00 UTC，作日期反解锚点。 */
-    private const val EPOCH_MS: Long = 0L
+    companion object {
+        /** 纪元零点：1970-01-01 00:00:00 UTC，作日期反解锚点。 */
+        private const val EPOCH_MS: Long = 0L
+    }
 
     private fun build(
         book: String = "红楼梦",
