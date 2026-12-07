@@ -161,6 +161,13 @@
             android:exported="false"
             android:label="马克思研究工具"
             android:theme="@style/AppTheme.Light" />
+        <!-- D19 党史研究工具：发现页「党史」卡片三 Tab 宿主。 -->
+        <activity
+            android:name=".ui.tool.cpc.CpcActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="党史研究工具"
+            android:theme="@style/AppTheme.Light" />
         <!-- 字典详情 -->
         <activity
             android:name=".ui.main.PlaceMapActivity"
