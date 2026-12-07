@@ -1,6 +1,7 @@
 package io.legado.app.ui2.page.render
 
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -13,6 +14,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  *
  * 亮皮 alpha 0.40；暗皮金底偏沉，高光压到 0.28 避免反光刺眼。颜色不硬编码。
  */
+@Composable
 fun Modifier.foldHighlight(
     spec: SkinSpec = LocalSkin.current,
 ): Modifier = this.drawWithCache {
