@@ -1,0 +1,8 @@
+# id	domain	subject	nameZh	ancientName	watershed	kind	confidence	basis	residualGap
+water-lake-ne50-027	water	ne50-027 Amur	黑龙江		黑龙江水系，入鄂霍次克海	ANCHORED-MAIN	high	major_rivers.tsv「黑龙江」neTokens: Amur;Heilong Jiang	NE50 河名误归湖中线；名称已在主表锚定，几何属河网层，不补湖面多边形
+water-lake-ne50-147	water	ne50-147 Huang	黄河		黄河水系，入渤海	ANCHORED-MAIN	high	major_rivers.tsv「黄河」neTokens: Huang;Yellow	NE50 河名误归湖中线；名称已在主表锚定，几何属河网层，不补湖面多边形
+water-lake-ne50-127	water	ne50-127 Gan	赣江	赣水	长江水系，赣江汇鄱阳湖入长江	CANDIDATE-SOURCE	medium	shuijingzhu.tsv 赣水→赣江，《水经注》卷三十九·赣水	长度/省区/河口待流域机构权威源回填；本轮不据此立 major_rivers 条目
+water-lake-ne50-142	water	ne50-142 Han	汉江（汉水）	沔水	长江水系，汉口入长江	CANDIDATE-SOURCE	medium	shuijingzhu.tsv 沔水→汉江（汉水），《水经注》卷二十七~二十九·沔水	长度/省区/河口待流域机构权威源回填；本轮不据此立 major_rivers 条目
+water-lake-ne50-455	water	ne50-455 Yuan	沅江	沅水	洞庭湖水系，沅水汇洞庭湖入长江	CANDIDATE-SOURCE	medium	shuijingzhu.tsv 沅水→沅江，《水经注》卷三十七·沅水	长度/省区/河口待流域机构权威源回填；本轮不据此立 major_rivers 条目
+water-lake-ne50-118	water	ne50-118 Ertis	额尔齐斯河	也儿的石河（《元史》）	北冰洋水系，额尔齐斯河汇鄂毕河入北冰洋	CANDIDATE-SOURCE	medium	《元史》本纪「也儿的石河」；《水道提纲》喀喇额尔齐斯河；《清史稿》额尔齐斯台站	长度/省区/河口待流域机构权威源回填；境外段源流归属以正史互证，不立主表条目
+water-river-ne50-336	water	ne50-336 Selenge (Selenga)	色楞格河	薛灵哥河（《元史》）；一作仙娥河	北冰洋水系，色楞格河入贝加尔湖，汇叶尼塞河入北冰洋	CANDIDATE-PARTIAL	low	《元史》「和林山，二水出焉，曰秃忽剌，曰薛灵哥」；《水道提纲》色楞格河入北海	Strahler 拓扑推级仍待权威河网分级；本条仅补名称/古称/源流归属

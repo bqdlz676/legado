@@ -93,7 +93,7 @@ interface AnomalyLexiconContract {
      * @param lineNo 原文行号；null 或 ≤0 即缺行号。
      * @param quote 原句逐字摘录；空串即缺原句。
      * @param sourceResolved 仓内是否有原文出处；false 即兜底条目。
-     * @param fallbackReason 兜底理由（无仓内源 + 为什么）；有源条目为空串。
+     * @param fallbackReason 兜底理由（内置占位 + 为什么）；有源条目为空串。
      */
     data class SourceAnchor(
         val bookName: String,
@@ -221,9 +221,9 @@ interface AnomalyLexiconContract {
                     lineNo = null,
                     quote = "",
                     sourceResolved = false,
-                    fallbackReason = "仓内 45 部书「荧惑」仅见《庄子集释》释文通假注与《春秋繁露》" +
-                        "比喻义（谗邪荧惑其君），无「荧惑守心」天象事件句；「守心」命中皆为" +
-                        "「守陴」「有守心」等动词短语，非守心占。",
+                    fallbackReason = "该类型已有多条正史有源回源行经史源表（sources.tsv）同 anomalyId " +
+                        "条目并入；本条为内核内置兜底描述占位，供外部锚点缺失时降级展示，" +
+                        "非仓内无「荧惑守心」天象事件。",
                 ),
             ),
             LexiconEntry(
@@ -279,8 +279,9 @@ interface AnomalyLexiconContract {
                     lineNo = null,
                     quote = "",
                     sourceResolved = false,
-                    fallbackReason = "仓内「五星连珠」「五星聚」0 命中；「连珠」仅见《庄子集释》释文、" +
-                        "《楚辞补注》注语，非天象五星连珠占。",
+                    fallbackReason = "该类型已有多条正史有源回源行经史源表（sources.tsv）同 anomalyId " +
+                        "条目并入；本条为内核内置兜底描述占位，供外部锚点缺失时降级展示，" +
+                        "非仓内无「五星聚 / 五星连珠」天象事件。",
                 ),
             ),
             LexiconEntry(
@@ -308,8 +309,9 @@ interface AnomalyLexiconContract {
                     lineNo = null,
                     quote = "",
                     sourceResolved = false,
-                    fallbackReason = "仓内「昼见」「太白昼」0 命中；「太白」仅见《广雅》星名释义" +
-                        "（太白谓之长庚）与《说文解字》引星经注，无太白昼见事件句。",
+                    fallbackReason = "该类型已有多条正史有源回源行经史源表（sources.tsv）同 anomalyId " +
+                        "条目并入；本条为内核内置兜底描述占位，供外部锚点缺失时降级展示，" +
+                        "非仓内无「太白昼见」天象事件。",
                 ),
             ),
             LexiconEntry(
@@ -323,8 +325,9 @@ interface AnomalyLexiconContract {
                     lineNo = null,
                     quote = "",
                     sourceResolved = false,
-                    fallbackReason = "仓内「天狗」仅见《尔雅》《说文解字》鸟名「鴗，天狗也」与" +
-                        "《广雅》星气名罗列，无天狗坠陨 / 妖星事件句。",
+                    fallbackReason = "该类型已有多条正史有源回源行经史源表（sources.tsv）同 anomalyId " +
+                        "条目并入；本条为内核内置兜底描述占位，供外部锚点缺失时降级展示，" +
+                        "非仓内无天狗坠陨 / 妖星事件。",
                 ),
             ),
             LexiconEntry(

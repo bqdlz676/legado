@@ -1,0 +1,3 @@
+person_bio.tsv 为新建表，落盘前不存在，无旧表可备份。
+本目录仅作 P0 正史列传锚点落地前的基线标记；未复制任何主表。
+基线：person_alias.tsv 9935 行；person_relation.tsv 28527 行（本轮未改）。

@@ -1,30 +1,30 @@
 {
   "aliasTable": "people/person_alias.tsv",
   "aliasTypeDistribution": {
-    "别称": 392,
-    "号": 131,
-    "字": 8235,
+    "别称": 560,
+    "号": 373,
+    "字": 12116,
     "官称": 48,
-    "封": 237,
-    "小字": 23,
-    "谥": 278
+    "封": 393,
+    "小字": 39,
+    "谥": 370
   },
-  "booksScanned": 1126,
+  "booksScanned": 8784,
   "generator": "build-person-alias.py",
   "legacyRows": 7646,
-  "linkedPersons": 123,
-  "linkedRows": 291,
-  "newRows": 1698,
+  "linkedPersons": 135,
+  "linkedRows": 364,
+  "newRows": 6253,
   "schemaVersion": 1,
-  "totalRows": 9344,
-  "unlinkedRows": 9053,
+  "totalRows": 13899,
+  "unlinkedRows": 13535,
   "unresolvedClasses": {
-    "同名歧义": 1767,
-    "标记不全": 2921,
+    "同名歧义": 3576,
+    "标记不全": 8449,
     "版本异写": 0,
-    "称号无归属": 40885,
+    "称号无归属": 108995,
     "锚缺失": 0
   },
   "unresolvedTable": "_unresolved/_people_alias.tsv",
-  "unresolvedTotal": 45573
+  "unresolvedTotal": 121020
 }

@@ -5,6 +5,8 @@ import com.script.rhino.RhinoInterruptError
 import com.script.rhino.runScriptWithContext
 import io.legado.app.constant.AppLog
 import io.legado.app.data.entities.AutoTaskRule
+import io.legado.app.model.unresolved.SelfHealBatchSummary
+import io.legado.app.model.unresolved.UnresolvedSelfHealRunner
 import io.legado.app.utils.stackTraceStr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -29,6 +31,13 @@ object AutoTaskRunner {
             runTask(context, task, persist = true)
         }
     }
+
+    /**
+     * 自愈批次入口（用法③）：编排件在 model/unresolved 包；认领集合由编排件经认领闸解析。
+     * 本门面不触台账 / 主表 / manifest，仅做调用转接。
+     */
+    suspend fun runSelfHeal(context: Context): SelfHealBatchSummary =
+        UnresolvedSelfHealRunner.run(context)
 
     suspend fun runTask(
         context: Context,
@@ -109,6 +118,29 @@ object AutoTaskLogFormatter {
             append("[ERROR] ").append(formatTime(runAt))
             append('\n').append(message)
             if (!stackTrace.isNullOrBlank()) append('\n').append(stackTrace)
+        })
+    }
+
+    /** 自愈批次流水：本轮准入 / 命中 / 熔断 / 认领暂停 / 冷却计数与分桶计数。 */
+    fun selfHealBatch(runAt: Long, summary: SelfHealBatchSummary): String {
+        return trim(buildString {
+            append("[SELF-HEAL] ").append(formatTime(runAt))
+            append('\n').append("Eligible: ").append(summary.eligible)
+            append(" | Candidates: ").append(summary.candidates)
+            append(" | Fused: ").append(summary.fused)
+            append(" | ClaimedPaused: ").append(summary.claimedPaused)
+            append(" | Cooldown: ").append(summary.cooldown)
+            if (summary.bucketCounts.isNotEmpty()) {
+                append('\n').append("Buckets: ")
+                append(
+                    summary.bucketCounts.entries.joinToString(" | ") { (bucket, count) ->
+                        "$bucket=$count"
+                    }
+                )
+            }
+            if (!summary.gateReason.isNullOrBlank()) {
+                append('\n').append("Gate: ").append(summary.gateReason)
+            }
         })
     }
 

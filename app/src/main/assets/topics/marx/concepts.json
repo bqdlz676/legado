@@ -2,7 +2,7 @@
  "schemaVersion": 2,
  "topic": "marx",
  "layer": "concepts",
- "note": "概念地图力导向节点；prev/next 为概念 id 链，related 为两者合并；quote 为 null 表示摘录待补（见 unresolved）；quote_lang 本轮仅 zh（德/英公版原文不可达）。",
+ "note": "概念地图力导向节点；prev/next 为概念 id 链，related 为两者合并；quote 为 null 表示摘录待补（见 unresolved）；quote_lang：zh=中文选读件译文，en/de=公版原著原文，null=无摘录。",
  "concepts": [
   {
    "id": "alienation",
@@ -1237,31 +1237,6 @@
    "confidence": "medium"
   },
   {
-   "id": "primitive-community",
-   "name": "原始公社",
-   "label": "原始公社",
-   "first_work": "摩尔根《古代社会》摘录",
-   "work": "摩尔根《古代社会》摘录",
-   "first_year": 1877,
-   "firstYear": 1877,
-   "quote": null,
-   "excerpt": null,
-   "quote_lang": null,
-   "related": [
-    "social-formations",
-    "origin-family-state"
-   ],
-   "prev": [
-    "social-formations"
-   ],
-   "next": [
-    "origin-family-state"
-   ],
-   "source": "S5i",
-   "license": "PUBLIC-WEB-FACT",
-   "confidence": "medium"
-  },
-  {
    "id": "dialectical-materialism",
    "name": "辩证唯物主义",
    "label": "辩证唯物主义",
@@ -1384,6 +1359,31 @@
    "confidence": "medium"
   },
   {
+   "id": "primitive-community",
+   "name": "原始公社",
+   "label": "原始公社",
+   "first_work": "家庭、私有制和国家的起源",
+   "work": "家庭、私有制和国家的起源",
+   "first_year": 1884,
+   "firstYear": 1884,
+   "quote": "The household was communistic, comprising several, and often many, families. Whatever was produced and used collectively, was regarded as common property: the house, the garden, the long boat.",
+   "excerpt": "The household was communistic, comprising several, and often many, families. Whatever was produced and used collectively, was regarded as common property: the house, the garden, the long boat.",
+   "quote_lang": "en",
+   "related": [
+    "social-formations",
+    "origin-family-state"
+   ],
+   "prev": [
+    "social-formations"
+   ],
+   "next": [
+    "origin-family-state"
+   ],
+   "source": "S10",
+   "license": "PD-ORIGINAL",
+   "confidence": "high"
+  },
+  {
    "id": "circulation",
    "name": "流通",
    "label": "流通",
@@ -1496,9 +1496,9 @@
    "work": "资本论·第二卷",
    "first_year": 1885,
    "firstYear": 1885,
-   "quote": null,
-   "excerpt": null,
-   "quote_lang": null,
+   "quote": "Simple reproduction, reproduction on the same scale, appears as an abstraction, inasmuch as on the one hand the absence of all accumulation or reproduction on an extended scale is a strange assumption in capitalist conditions, and on the other hand conditions of production do not remain exactly the same in different years (and this is assumed).",
+   "excerpt": "Simple reproduction, reproduction on the same scale, appears as an abstraction, inasmuch as on the one hand the absence of all accumulation or reproduction on an extended scale is a strange assumption in capitalist conditions, and on the other hand conditions of production do not remain exactly the same in different years (and this is assumed).",
+   "quote_lang": "en",
    "related": [
     "reproduction",
     "expanded-reproduction"
@@ -1509,9 +1509,9 @@
    "next": [
     "expanded-reproduction"
    ],
-   "source": "S2b",
-   "license": "TRANSLATION-CPC-PENDING",
-   "confidence": "medium"
+   "source": "S9",
+   "license": "PD-ORIGINAL",
+   "confidence": "high"
   },
   {
    "id": "ground-rent",

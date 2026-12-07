@@ -9,10 +9,12 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import io.legado.app.ui.map.globe.GlobeTokens
+import io.legado.app.ui.map.globe.astro.contract.AnomalyCopyResolver
 import io.legado.app.ui.map.globe.astro.contract.AnomalyStageState
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
+import io.legado.app.ui.map.globe.astro.data.AnomalyBodyResolver
 import io.legado.app.ui.map.globe.astro.data.StarStore
 import io.legado.app.ui.map.globe.astro.layer.AsterismLayer
 import io.legado.app.ui.map.globe.astro.layer.ConstellationLayer
@@ -24,6 +26,8 @@ import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.FallbackDomain
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.maxOf
 import kotlin.math.min
 import kotlin.math.sin
 /** 星空三 pass（§八）：pass1 [SkyBackdropRenderer] 离屏位图；pass2 [SkyLineRenderer] 线框；pass3 [SkyStarSpritePainter] sprite 批绘（4 档 atlas 1/3/5/9px）。跟随相机的 2D 投影背景，不做球壳网格；`SKY_PROJECTION_FAR=900` 只是深度常量。 */
@@ -119,11 +123,17 @@ object SkyCanvasRenderer {
         }
         lineRenderer.render(canvas, sky, projected, constellationLayer, asterismLayer, fieldLayer, nowMs, pressStartMs, contentMode)
         starRenderer.render(canvas, projected, ensureAtlas(), widthPx, heightPx, nowMs, lowPower, hoverId, pressId, pressStartMs)
-        renderAnomalySlots(canvas, sky, projected, nowMs, density)
-        renderOverlays(canvas, sky, widthPx, heightPx, labelPaint, density, placeholder)
+        renderAnomalySlots(canvas, sky, projected, nowMs, density, store)
+        renderOverlays(canvas, sky, widthPx, heightPx, labelPaint, density, placeholder, store, projected)
     }
     /** 拾取触点 → 星主键；无命中 -1L。复用本帧 StarPicker 分桶（24dp 网格 / 20dp 半径 / 取最亮，§九.3）。 */
     fun pickStar(x: Float, y: Float): Long = picker?.pickId(x, y) ?: -1L
+
+    /** 投影缓冲主键 → 屏幕坐标；未投影返回 null（异象映射通道回查入口）。 */
+    private fun findProjectedPos(stars: ProjectedStars, id: Long): Pair<Float, Float>? {
+        for (i in 0 until stars.count) if (stars.id[i] == id) return stars.x[i] to stars.y[i]
+        return null
+    }
 
     /** 地球侧分野脉冲 overlay 取当前选中州域名（§十一.1）；未选中 null。 */
     fun fieldRegion(): String? = fieldLayer.selectedRegion
@@ -195,7 +205,17 @@ object SkyCanvasRenderer {
         projCacheCatalogSize = store?.size ?: -1
         projCachePyramidSize = store?.pyramidSize ?: -1
     }
-    private fun renderOverlays(canvas: Canvas, sky: SkyFrame, w: Float, h: Float, labelPaint: Paint, density: Float, placeholder: Boolean) {
+    private fun renderOverlays(
+        canvas: Canvas,
+        sky: SkyFrame,
+        w: Float,
+        h: Float,
+        labelPaint: Paint,
+        density: Float,
+        placeholder: Boolean,
+        store: StarStore?,
+        stars: ProjectedStars,
+    ) {
         if (loadingProgress >= 0f) {
             val paint = Paint(Paint.ANTI_ALIAS_FLAG); paint.color = skyArgb(GlobeTokens.brandGold)
             canvas.drawRect(0f, 0f, w * loadingProgress.coerceIn(0f, 1f), 1f, paint)
@@ -210,7 +230,7 @@ object SkyCanvasRenderer {
         }
         drawHotZones(canvas, sky, w, density, labelPaint)
         drawSelectedLabel(canvas, density, labelPaint)
-        drawAnomalyLabel(canvas, sky, density, labelPaint)
+        drawAnomalyLabel(canvas, sky, w, density, labelPaint, store, stars)
         if (sky.mode == SkyViewMode.SKY_EARTH) drawObserverNeedle(canvas, w, h, density)
     }
     /** 地上观测点金针：brandGold 竖针 + 方点（§八.11）；星点走 atlas，金针只画线 / 矩形不画圆。 */
@@ -258,9 +278,10 @@ object SkyCanvasRenderer {
      * 异象五槽挂载位（子层 0–2：高亮集 → 脉冲集 → 特效迹）；空态短路不画。
      *
      * 子层序对齐内核 `AnomalySubLayer`：高亮贴星点层之上，脉冲环在高亮之上，特效迹在
-     * 脉冲之上。body id → 星点投影映射走后续网关通道（`SkyNameIndex.membersOf` /
-     * `StarStore.byId`），本轮只在快照侧收集五槽状态并留绘制位，不造 id 映射、不补默认
-     * 星点、不改写既有选中光环与 sprite 本绘；呼吸相位取帧入口注入的 nowMs，不另取本机时钟。
+     * 脉冲之上。body id → 星点投影走 [AnomalyBodyResolver] 映射通道（成员表 ↔ 成员星主键）；
+     * 历表 / 占位天体未收录时不补默认星点、不造残点，交历表通道后续接线。呼吸相位取帧
+     * 入口注入的 nowMs 与 [AnomalyStageState.pulseStartMs]，不另取本机时钟；不改写既有
+     * 选中光环与 sprite 本绘。
      */
     private fun renderAnomalySlots(
         canvas: Canvas,
@@ -268,30 +289,158 @@ object SkyCanvasRenderer {
         stars: ProjectedStars,
         nowMs: Long,
         density: Float,
+        store: StarStore?,
     ) {
         val anomaly = sky.anomaly ?: anomalyStage ?: return
         if (!anomaly.isActive) return
         val hasSlots = anomaly.highlightIds.isNotEmpty() || anomaly.pulseIds.isNotEmpty() ||
             anomaly.galaxyOn || anomaly.dustOn || anomaly.meteorOn
         if (!hasSlots) return
-        // 子层 0 高亮集：主体天体填充 / 光环，复用选中光环 analogue（stars 投影坐标待映射通道）。
-        // 子层 1 脉冲集：呼吸环周期对齐内核 PULSE_PERIOD_MS，起算基准 pulseStartMs。
-        // 子层 2 特效迹：银河走背景暗带，尘粒 / 流星走既有粒子开关；trimmedLayers 为降档留痕。
-        // id → 投影坐标解析与实际描边归后续演出消费单；此处空态不产生顶点与残留。
+
+        val projection = AnomalyBodyResolver.resolve(
+            anomaly.highlightIds + anomaly.pulseIds,
+            store?.memberIdsByAsterism ?: emptyMap(),
+        )
+        val points = AnomalyBodyResolver.project(projection.resolved) { id -> findProjectedPos(stars, id) }
+        if (points.isEmpty()) return
+        val byBody = points.groupBy { it.bodyId }
+
+        // 子层 0 高亮集：主体天体辉光填充 + 暖金描边环，贴星点层之上。
+        val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        anomaly.highlightIds.forEach { bodyId ->
+            byBody[bodyId]?.forEach { p ->
+                highlightPaint.style = Paint.Style.FILL
+                highlightPaint.color = skyArgb(GlobeTokens.colorGlow, ANOMALY_HIGHLIGHT_ALPHA)
+                canvas.drawCircle(p.x, p.y, ANOMALY_HIGHLIGHT_RADIUS_DP * density, highlightPaint)
+                highlightPaint.style = Paint.Style.STROKE
+                highlightPaint.strokeWidth = 1.5f
+                highlightPaint.color = skyArgb(GlobeTokens.brandGold)
+                canvas.drawCircle(p.x, p.y, ANOMALY_HIGHLIGHT_RADIUS_DP * density, highlightPaint)
+            }
+        }
+
+        // 子层 1 脉冲集：呼吸环周期对齐 [SkyParams.FIELD_PULSE_MS]，起算基准 pulseStartMs。
+        val pulsePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val breath = 1f + ANOMALY_PULSE_AMPLITUDE *
+            sin((nowMs - anomaly.pulseStartMs) * 2.0 * PI / SkyParams.FIELD_PULSE_MS)
+        anomaly.pulseIds.forEach { bodyId ->
+            byBody[bodyId]?.forEach { p ->
+                pulsePaint.style = Paint.Style.STROKE
+                pulsePaint.strokeWidth = 1.5f
+                pulsePaint.color = skyArgb(GlobeTokens.colorGlow)
+                val ringR = ANOMALY_PULSE_RADIUS_DP * density * breath
+                canvas.drawCircle(p.x, p.y, ringR, pulsePaint)
+                pulsePaint.color = skyArgb(GlobeTokens.brandGold, ANOMALY_PULSE_INNER_ALPHA)
+                canvas.drawCircle(p.x, p.y, ringR * 0.7f, pulsePaint)
+            }
+        }
+
+        // 子层 2 特效迹：流星迹 / 尘粒绕点；银河走背景暗带，本层不加顶点。
+        val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        if (anomaly.meteorOn) {
+            trailPaint.style = Paint.Style.STROKE
+            trailPaint.strokeWidth = 1f
+            trailPaint.color = skyArgb(GlobeTokens.textAccent, ANOMALY_TRAIL_ALPHA)
+            points.forEach { p ->
+                canvas.drawLine(
+                    p.x, p.y,
+                    p.x - ANOMALY_METEOR_LEN_DP * density,
+                    p.y + ANOMALY_METEOR_LEN_DP * ANOMALY_METEOR_SLOPE * density,
+                    trailPaint,
+                )
+            }
+        }
+        if (anomaly.dustOn) {
+            trailPaint.style = Paint.Style.FILL
+            trailPaint.color = skyArgb(GlobeTokens.textTertiary, ANOMALY_DUST_ALPHA)
+            points.forEachIndexed { i, p ->
+                val dx = ANOMALY_DUST_OFFSET_DP * density * sin(i * 1.7)
+                val dy = ANOMALY_DUST_OFFSET_DP * density * cos(i * 1.3)
+                canvas.drawCircle(p.x + dx, p.y + dy, ANOMALY_DUST_DOT_DP * density, trailPaint)
+            }
+        }
+        // trimmedLayers 为降档裁层留痕记录；被裁层不在本层补画，不静默恢复。
     }
 
     /**
      * 异象注记位（子层 3，恒在子层最顶）；空态 / 无文案键短路。
      *
-     * [AnomalyStageState.textKey] 只给文案键（`anomaly.<type>.<段>`），展示句解析归宿主
-     * i18n 层；史源回跳行（书名 / 篇卷 / 行号 / 原句）待 W254 索引链路接通后按 `BodyRow`
-     * 同形排版。本轮只持有键与有源锚点快照，不内置中文展示句、不补占位串。
+     * [AnomalyStageState.textKey] 只给文案键（`anomaly.<type>.<段>`），展示句经
+     * [AnomalyCopyResolver] 走宿主 i18n 层解析；有源锚点快照带出书名 / 篇卷 / 行号一行
+     * 副注，原句留待 W254 索引链路接通后按 `BodyRow` 同形排版。牌位贴首条已解析投影
+     * 落点上方；历表天体无星表锚点时回落左上固定牌位，不补占位串。
      */
-    private fun drawAnomalyLabel(canvas: Canvas, sky: SkyFrame, density: Float, paint: Paint) {
+    private fun drawAnomalyLabel(
+        canvas: Canvas,
+        sky: SkyFrame,
+        w: Float,
+        density: Float,
+        paint: Paint,
+        store: StarStore?,
+        stars: ProjectedStars,
+    ) {
         val anomaly = sky.anomaly ?: anomalyStage ?: return
         if (!anomaly.isActive) return
         if (anomaly.textKey.isNullOrBlank()) return
-        // 文案键 → 展示句、史源回跳行排版归后续接线单；本方法当前只做空态短路与键持有。
+        val copy = AnomalyCopyResolver.resolve(anomaly.textKey)
+        if (copy.isBlank()) return
+
+        val sourceLine = anomalySourceLine(anomaly)
+        val anchor = anomalyAnchorPoint(anomaly, store, stars)
+
+        paint.textSize = SkyParams.STAR_LABEL_FONT_SP * density
+        val titleW = paint.measureText(copy)
+        val sourceW = if (sourceLine != null) paint.measureText(sourceLine) else 0f
+        val pad = ANOMALY_LABEL_PAD_DP * density
+        val lineH = SkyParams.STAR_LABEL_FONT_SP * density
+        val boxW = maxOf(titleW, sourceW) + pad * 2f
+        val boxH = pad * 2f + lineH + if (sourceLine != null) lineH else 0f
+
+        val margin = ANOMALY_LABEL_MARGIN_DP * density
+        val centerX = anchor?.first ?: (margin + boxW / 2f)
+        val left = (centerX - boxW / 2f).coerceIn(margin, (w - boxW - margin).coerceAtLeast(margin))
+        val top = if (anchor != null) {
+            (anchor.second - boxH - ANOMALY_LABEL_GAP_DP * density).coerceAtLeast(margin)
+        } else {
+            56f * density
+        }
+        val box = RectF(left, top, left + boxW, top + boxH)
+
+        canvas.drawRect(box, Paint().apply {
+            color = skyArgb(GlobeTokens.bgOverlay, SkyParams.ASTERISM_LABEL_BG_ALPHA_RATIO)
+        })
+        canvas.drawRect(box, Paint().apply {
+            color = skyArgb(GlobeTokens.brandCopper); strokeWidth = 1f; style = Paint.Style.STROKE
+        })
+        paint.color = skyArgb(GlobeTokens.brandGold)
+        canvas.drawText(copy, left + pad, top + pad + lineH * 0.82f, paint)
+        if (sourceLine != null) {
+            paint.color = skyArgb(GlobeTokens.textTertiary)
+            canvas.drawText(sourceLine, left + pad, top + pad + lineH * 1.82f, paint)
+        }
+    }
+
+    /** 注记锚点：首条已解析成员星投影落点；无星表锚点返回 null（牌位回落固定区）。 */
+    private fun anomalyAnchorPoint(
+        anomaly: AnomalyStageState,
+        store: StarStore?,
+        stars: ProjectedStars,
+    ): Pair<Float, Float>? {
+        val projection = AnomalyBodyResolver.resolve(
+            anomaly.highlightIds + anomaly.pulseIds,
+            store?.memberIdsByAsterism ?: emptyMap(),
+        )
+        val points = AnomalyBodyResolver.project(projection.resolved) { id -> findProjectedPos(stars, id) }
+        return points.firstOrNull()?.let { it.x to it.y }
+    }
+
+    /** 史源副注行：有源条目出「《书名》篇卷 ·行号」；缺书名 / 无源返回 null。原句不在注记行展开。 */
+    private fun anomalySourceLine(anomaly: AnomalyStageState): String? {
+        if (!anomaly.sourceResolved) return null
+        val book = anomaly.sourceBook ?: return null
+        val section = anomaly.sourceSection?.let { "·$it" }.orEmpty()
+        val line = anomaly.sourceLineNo?.let { "·行${it}" }.orEmpty()
+        return "《$book》$section$line"
     }
 
     /** 4 档 atlas 预烘焙（1/3/5/9px）；光晕三层 1.0/0.35/0.12 倍率（§八.8），首用一次烘焙。 */
@@ -412,6 +561,37 @@ private const val LOCAL_CHART_PROGRESS: Float = 0.2f
 private const val NEEDLE_LEN_DP: Float = 12f
 /** 观测金针方点边长 px（§八.11）。 */
 private const val NEEDLE_DOT_PX: Float = 3f
+
+// ── 异象五槽落版常量（子层 0–3；色走 GlobeTokens 令牌，不写裸 hex） ──
+
+/** 异象高亮填充 / 描边环半径 dp。 */
+private const val ANOMALY_HIGHLIGHT_RADIUS_DP: Float = 7f
+/** 异象高亮辉光填充 alpha 比率。 */
+private const val ANOMALY_HIGHLIGHT_ALPHA: Float = 0.35f
+/** 异象呼吸环基线半径 dp。 */
+private const val ANOMALY_PULSE_RADIUS_DP: Float = 11f
+/** 呼吸幅度：半径相对基线的正弦调制量。 */
+private const val ANOMALY_PULSE_AMPLITUDE: Float = 0.12f
+/** 呼吸内环暖金 alpha 比率。 */
+private const val ANOMALY_PULSE_INNER_ALPHA: Float = 0.35f
+/** 流星迹线 alpha 比率。 */
+private const val ANOMALY_TRAIL_ALPHA: Float = 0.55f
+/** 流星迹长度 dp。 */
+private const val ANOMALY_METEOR_LEN_DP: Float = 14f
+/** 流星迹斜率（纵向 / 长度比）。 */
+private const val ANOMALY_METEOR_SLOPE: Float = 0.3f
+/** 尘粒点 alpha 比率。 */
+private const val ANOMALY_DUST_ALPHA: Float = 0.40f
+/** 尘粒点半径 dp。 */
+private const val ANOMALY_DUST_DOT_DP: Float = 1.5f
+/** 尘粒绕点偏移幅度 dp。 */
+private const val ANOMALY_DUST_OFFSET_DP: Float = 5f
+/** 注记牌内边距 dp。 */
+private const val ANOMALY_LABEL_PAD_DP: Float = 8f
+/** 注记牌屏边距 dp。 */
+private const val ANOMALY_LABEL_MARGIN_DP: Float = 16f
+/** 注记牌与锚点间距 dp。 */
+private const val ANOMALY_LABEL_GAP_DP: Float = 8f
 /** 确定性哈希 → [0,1)；种子 9173 口径，单测可复现。 */
 internal fun skyHash(i: Int, salt: Int): Double {
     var h = i * 374761393 + salt * 668265263 + 9173 * 2246822519

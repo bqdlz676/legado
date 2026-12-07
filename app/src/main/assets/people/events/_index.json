@@ -1,9 +1,9 @@
 {
  "schema": "person_events/v1",
  "generated_by": "data_scripts/build-person-events.py",
- "shard_count": 775,
- "total_events": 317402,
- "total_people": 253639,
+ "shard_count": 791,
+ "total_events": 320115,
+ "total_people": 256352,
  "shards": [
   {
    "file": "000-罗贯中_三国演义.json",
@@ -16,82 +16,82 @@
   {
    "file": "001-史记.json",
    "book": "史记",
-   "events": 720,
-   "people": 350,
-   "bytes": 232697,
-   "sha256": "84f131f01a93b85339c4ea419d0db8acd396683245d071e0e433faa44acbec33"
+   "events": 721,
+   "people": 351,
+   "bytes": 233068,
+   "sha256": "9abb75fae60b782b7f5da1f423b059fc25eb6a3fc7bdbbec30748ee694fc5bda"
   },
   {
    "file": "002-汉书.json",
    "book": "汉书",
-   "events": 137,
-   "people": 98,
-   "bytes": 47130,
-   "sha256": "d3a6eb404c9c0da1d893ba5ec4a1ca1ea99a63d27783da68c6d243713c82794e"
+   "events": 141,
+   "people": 102,
+   "bytes": 48615,
+   "sha256": "8ad247a8f7e866810bf50a4edb02fd12f352043c0bc9721748aefdc5fa698f08"
   },
   {
    "file": "003-后汉书.json",
    "book": "后汉书",
-   "events": 1436,
-   "people": 592,
-   "bytes": 477313,
-   "sha256": "04f545dfdc8b6aa8a7cf8c275c61075451eaec312b27723a8df9b001e6e2aa46"
+   "events": 1456,
+   "people": 612,
+   "bytes": 484853,
+   "sha256": "b061d0dffe49fadd30f0079b1936da77b06ca8ca0fb2385da8b9034834340b4c"
   },
   {
    "file": "004-三国志.json",
    "book": "三国志",
-   "events": 415,
-   "people": 236,
-   "bytes": 145042,
-   "sha256": "9e8a8e9bc0b86ccdff95b7b6f0cddabd86b300bb25cfa2aa773c1ba02e9d8684"
+   "events": 425,
+   "people": 246,
+   "bytes": 148829,
+   "sha256": "dd5aad77b1486bc50670999f111f1c60b3aedb35efe42bd0556deb74281adcf5"
   },
   {
    "file": "005-晋书.json",
    "book": "晋书",
-   "events": 3012,
-   "people": 1010,
-   "bytes": 991032,
-   "sha256": "b36243a50160fe291a4d72c1d331e2019c73c42c52dd9c9af3fa1b2b71e1fba0"
+   "events": 3029,
+   "people": 1027,
+   "bytes": 997381,
+   "sha256": "606f1d2b21dd8c3981cbabec2c5f6b838c8c661f97468233933f438bc6f98457"
   },
   {
    "file": "006-隋书.json",
    "book": "隋书",
-   "events": 996,
-   "people": 460,
-   "bytes": 327257,
-   "sha256": "8fa8f075a371bc21b8d95f8775d9caaac53e176e76453200b232b3d796852dcf"
+   "events": 1015,
+   "people": 479,
+   "bytes": 334403,
+   "sha256": "e55a0b6c60a7dc7a3a09c14652962197b5a50565f931c41d0000593e40df34cf"
   },
   {
    "file": "007-旧唐书.json",
    "book": "旧唐书",
-   "events": 6503,
-   "people": 2196,
-   "bytes": 2211380,
-   "sha256": "c7746c9d994f43c1390dbecc78b2019ebd3f4d0e0650f5ffc37b2afd9468ea96"
+   "events": 6533,
+   "people": 2226,
+   "bytes": 2222938,
+   "sha256": "26819e4457659be190fd4859ff43e01207e1baba96fc074d79e700e39145f382"
   },
   {
    "file": "008-新唐书.json",
    "book": "新唐书",
-   "events": 5566,
-   "people": 2087,
-   "bytes": 1880738,
-   "sha256": "57e0c77edae2bf89296214583b1b573a565b38e5e23439f53bda3ab64715ef04"
+   "events": 5621,
+   "people": 2142,
+   "bytes": 1901819,
+   "sha256": "410ee1d17f618c86c203cada6772135c96dcb9d81020306ffc24eee0adef1d03"
   },
   {
    "file": "009-宋史.json",
    "book": "宋史",
-   "events": 9500,
-   "people": 2968,
-   "bytes": 3167698,
-   "sha256": "ae4b0006b08a95c380d3e48ae3c9fad815972338e35664c21a0f2a6c668c40d8"
+   "events": 9703,
+   "people": 3171,
+   "bytes": 3243987,
+   "sha256": "3d47b0f1ec619360e27cb2d324de8f1640cee9b5d730d704544d79e03ce4e98b"
   },
   {
    "file": "010-明史.json",
    "book": "明史",
-   "events": 8398,
-   "people": 3219,
-   "bytes": 2786504,
-   "sha256": "c57556339347c325e44322a371a9d1c7f2e46149d9825ccc77e31421bdc4da91"
+   "events": 8806,
+   "people": 3627,
+   "bytes": 2940538,
+   "sha256": "3aa692a6844bbd83df4e505d1fe8d740d23c74903f4a4cd5f676eeff6e4b4028"
   },
   {
    "file": "011-资治通鉴.json",
@@ -6204,6 +6204,134 @@
    "people": 200,
    "bytes": 71942,
    "sha256": "080416faab85ba87257cffa3ce58c4bd78f47463d18cd6138fedca2a9ad3d00b"
+  },
+  {
+   "file": "775-元史.json",
+   "book": "元史",
+   "events": 209,
+   "people": 209,
+   "bytes": 78805,
+   "sha256": "4d05ec9b4cdc35c7c876e72ab1237e7e33d3477d7135873c774ba9575afec05b"
+  },
+  {
+   "file": "776-北史.json",
+   "book": "北史",
+   "events": 17,
+   "people": 17,
+   "bytes": 6473,
+   "sha256": "6de282b8d438beb47b741e111a0dd4acbdc4856047975c4cfd4a2bb770c2aa42"
+  },
+  {
+   "file": "777-北齐书.json",
+   "book": "北齐书",
+   "events": 23,
+   "people": 23,
+   "bytes": 8854,
+   "sha256": "e493d845edd91011fec65f3d1c8311a52cb252f84a85de73ec44fc0aa9981995"
+  },
+  {
+   "file": "778-南史.json",
+   "book": "南史",
+   "events": 1,
+   "people": 1,
+   "bytes": 498,
+   "sha256": "9861d6670709d3f8a6a424315a4566687f98d96b17da083f55aea44d5354a7e4"
+  },
+  {
+   "file": "779-南齐书.json",
+   "book": "南齐书",
+   "events": 8,
+   "people": 8,
+   "bytes": 3166,
+   "sha256": "194def25862373a417b813d4ef13ebf29a00ab38acfb1bb378d804d941ea2830"
+  },
+  {
+   "file": "780-周书.json",
+   "book": "周书",
+   "events": 22,
+   "people": 22,
+   "bytes": 8322,
+   "sha256": "4ff0fe42597031ef35f9a19113850462aa583fe8acf785c869787377ee672ec3"
+  },
+  {
+   "file": "781-宋书.json",
+   "book": "宋书",
+   "events": 6,
+   "people": 6,
+   "bytes": 2361,
+   "sha256": "7c4628ace11837393aac85215f93303ae1499201ee56a53f4710af079792a8f0"
+  },
+  {
+   "file": "782-新五代史.json",
+   "book": "新五代史",
+   "events": 21,
+   "people": 21,
+   "bytes": 8227,
+   "sha256": "beb92b02aae3b3df9429d9e119c750dd4e29acdfdc958f2c41d49fb1f4fa47ae"
+  },
+  {
+   "file": "783-新元史.json",
+   "book": "新元史",
+   "events": 150,
+   "people": 150,
+   "bytes": 57239,
+   "sha256": "464de44d86c99328f116c77ea37a7bca50c05c7fdc111aaea6e2d504967a5a6a"
+  },
+  {
+   "file": "784-旧五代史.json",
+   "book": "旧五代史",
+   "events": 13,
+   "people": 13,
+   "bytes": 5145,
+   "sha256": "39a6eaf1a1db77d973a8ce3d2117218e9fe93ed0ba2b43d0652ca912f824eb36"
+  },
+  {
+   "file": "785-梁书.json",
+   "book": "梁书",
+   "events": 26,
+   "people": 26,
+   "bytes": 9782,
+   "sha256": "b04befddf9f315dbad7b14f308f3e25c5649e48df3e61433cce1b16c5b44cf42"
+  },
+  {
+   "file": "786-清史稿.json",
+   "book": "清史稿",
+   "events": 1361,
+   "people": 1361,
+   "bytes": 523322,
+   "sha256": "d044d9c61e06e6b0cea04e824cb140bd05730b4cac508bbc7c4231ae8162a940"
+  },
+  {
+   "file": "787-辽史.json",
+   "book": "辽史",
+   "events": 15,
+   "people": 15,
+   "bytes": 5751,
+   "sha256": "7284fbbe7fab913db8398e8ed179fac5f4cf8c356a8605fcb1ed1ff77c359a7a"
+  },
+  {
+   "file": "788-金史.json",
+   "book": "金史",
+   "events": 27,
+   "people": 27,
+   "bytes": 10234,
+   "sha256": "7198d8e22e3204755f501592f438c9339122d6453ace32f5da98589cdddc931a"
+  },
+  {
+   "file": "789-陈书.json",
+   "book": "陈书",
+   "events": 17,
+   "people": 17,
+   "bytes": 6421,
+   "sha256": "d81c63966f89def94180d25ff640b4eca94f1644f67834cd4149645d8ac7277f"
+  },
+  {
+   "file": "790-魏书.json",
+   "book": "魏书",
+   "events": 30,
+   "people": 30,
+   "bytes": 11276,
+   "sha256": "7ec17b9f5f59fb63c75142f5b691cf6cfe34b7d73c11591572f5ed10a8ce1a06"
   }
  ]
 }

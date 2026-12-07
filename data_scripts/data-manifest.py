@@ -339,6 +339,36 @@ RULE_SOURCE_PATH = {
     "people/person_events_new.tsv": "internal-books-derived",
     "lexicon/book_gaps.tsv": "internal-books-derived",
     "lexicon/book_skeleton.tsv": "internal-books-derived",
+    # ---- 2026-12-07 has_source=false 派生白名单补标（站内 books 扫描派生，无独立外部源）----
+    # 名物未解台账（build-artifact-seven / landscape / prescription 扫描站内 books 出候选）。
+    "entity/cauldron_unresolved.tsv": "internal-books-derived",
+    "entity/horse_unresolved.tsv": "internal-books-derived",
+    "entity/landscape_unresolved.tsv": "internal-books-derived",
+    "entity/prescription_unresolved.tsv": "internal-books-derived",
+    "entity/sword_unresolved.tsv": "internal-books-derived",
+    "entity/taoist_temple_unresolved.tsv": "internal-books-derived",
+    "entity/temple_unresolved.tsv": "internal-books-derived",
+    "entity/tower_unresolved.tsv": "internal-books-derived",
+    "entity/zither_unresolved.tsv": "internal-books-derived",
+    # 典故 / 兵书 / 词 / 典章 索引层与人物注疏（主表与站内 books 交叉派生）。
+    "lexicon/allusion/allusion_external_source.tsv": "internal-books-derived",
+    "lexicon/allusion/allusion_polysemy.tsv": "internal-books-derived",
+    "lexicon/allusion/allusion_prefix_audit.tsv": "internal-books-derived",
+    "lexicon/allusion/by_confidence.tsv": "internal-books-derived",
+    "lexicon/allusion/by_head2.tsv": "internal-books-derived",
+    "lexicon/allusion/by_head2_stats.tsv": "internal-books-derived",
+    "lexicon/allusion/by_term.tsv": "internal-books-derived",
+    "lexicon/allusion/lemma_allusion.tsv": "internal-books-derived",
+    "lexicon/bingshu/entries.tsv": "internal-books-derived",
+    "lexicon/ci/by_first_char.tsv": "internal-books-derived",
+    "lexicon/ci/by_pinyin.tsv": "internal-books-derived",
+    "lexicon/dianzhang/entries.tsv": "internal-books-derived",
+    "people/person_bio.tsv": "internal-books-derived",
+    # 本地地名汇编派生（build_geo 自定 schema 落盘，非外部引文源）。
+    "place.txt": "internal-compiled",
+    "place_geo.json": "internal-compiled",
+    "world_place.txt": "internal-compiled",
+    "world_place_en.txt": "internal-compiled",
 }
 
 # 表头可识别的来源列名白名单。除既有 source / source_ref / 来源 外，补产品表内实际使用的

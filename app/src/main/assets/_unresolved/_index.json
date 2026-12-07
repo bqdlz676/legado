@@ -7,9 +7,9 @@
   "domains": {
     "allusion": {
       "form": "flat",
-      "rows": 15819,
-      "bytes": 8544520,
-      "sha256": "6f2728bca7e686ba2bd28f20d70c147d4b905e25bc878b8221f5bbf373910488",
+      "rows": 15633,
+      "bytes": 8506546,
+      "sha256": "afe001b43b2f15da4123bdcaf41cce1a1013b6f4db9460939deb47d1339d9c54",
       "shards": null
     },
     "astro": {
@@ -23,14 +23,14 @@
       "form": "flat",
       "rows": 33,
       "bytes": 21447,
-      "sha256": "6b1ba47497729d769d2436b55b139d2623a108886aca9c71bdb49c7cda7c3226",
+      "sha256": "fa7c0c826457096903a7b94dd612ecbe474c59f94469faf932ab1743e8924a7a",
       "shards": null
     },
     "campaign": {
       "form": "flat",
       "rows": 262,
-      "bytes": 115365,
-      "sha256": "ee3a693a91185d85bed66466e5c5687119067326713fc7063f0ea637fc79c70c",
+      "bytes": 117052,
+      "sha256": "524332bf753a3372565470c0c42a6409bf9ebb5bbea26672a105d2589caed64d",
       "shards": null
     },
     "civ": {
@@ -56,16 +56,16 @@
     },
     "dict": {
       "form": "flat",
-      "rows": 5728,
-      "bytes": 4936577,
-      "sha256": "ec5b1ca9c378a719c3072a12636eab8e78da47aa25999af49b8d52369146e167",
+      "rows": 5414,
+      "bytes": 7649882,
+      "sha256": "9bac7cd054e38253b3ed1702f8a4beace1eda62436cbc643567b1ab6ee17572a",
       "shards": null
     },
     "entity": {
       "form": "flat",
       "rows": 6261,
-      "bytes": 2370614,
-      "sha256": "60f4f79c347779f998093c25a3d3814a9f01a9afcaa85ab00f3754d717842468",
+      "bytes": 2384827,
+      "sha256": "b4dcfa0f6a6a399158701b28e9889e69568f1718bb04a5a6bdd04449ca4f48a4",
       "shards": null
     },
     "leishu": {
@@ -77,16 +77,16 @@
     },
     "marx": {
       "form": "flat",
-      "rows": 27,
-      "bytes": 14706,
-      "sha256": "296a31b18f492f29114def02140728e4b17eeeae790c1879f552e952b8f2e24d",
+      "rows": 24,
+      "bytes": 13288,
+      "sha256": "e67cf7e375f46514b34b80ed38dadaf90279d402e466842b29acd7d955533299",
       "shards": null
     },
     "place": {
       "form": "flat",
-      "rows": 54400,
-      "bytes": 25796553,
-      "sha256": "ad1a113d07fcc076ac49f97e1a985366cf1e80d755ea8f49c1d1d475a3107014",
+      "rows": 54300,
+      "bytes": 26698625,
+      "sha256": "a6866c51fa66f4149af166813450eecd5d3a6211c4fae2e52c9bbd8e0192ce9e",
       "shards": null
     },
     "reading": {
@@ -154,40 +154,40 @@
     },
     "poetry": {
       "form": "flat",
-      "rows": 20000,
-      "bytes": 8844523,
-      "sha256": "bcf844bd136325566411e43b23d264703a2cb472dc51e67b44ab36d40f8e840b",
+      "rows": 19957,
+      "bytes": 8825666,
+      "sha256": "1960167f73ac6de4ef26bbc3b97f45382f3d9f8bbb056e8fea8919e9e7dd9724",
       "shards": null
     }
   },
   "totals": {
     "domains": 17,
-    "rows": 392055,
-    "auxRows": 881374
+    "rows": 404367,
+    "auxRows": 625971
   },
   "retired": {
     "form": "sharded",
     "dir": "_retired",
     "shardCount": 4,
-    "totalRows": 397338,
+    "totalRows": 397602,
     "shards": [
       {
         "part": "part-000.tsv",
-        "rows": 124709,
-        "bytes": 34844156,
-        "sha256": "32dc5735bacd376f4aed6be7026061d3c6f309a894ab5b137f594444c49eaab7"
+        "rows": 124802,
+        "bytes": 34876161,
+        "sha256": "162cf5f6d98618eb2f3508a004d8c20fb271ab52cfbf29791d663864e34c87ae"
       },
       {
         "part": "part-001.tsv",
-        "rows": 80108,
-        "bytes": 33602745,
-        "sha256": "1af26a27fd8840c2c2ae03ee4f70defd7b7c2b1d04d1aebfa862ab145ba6c109"
+        "rows": 80200,
+        "bytes": 33635138,
+        "sha256": "3e420e35d68480ed55b87dc0659b2bf1b606808ab899498d1f9fbc8e16a66989"
       },
       {
         "part": "part-002.tsv",
-        "rows": 192449,
-        "bytes": 32977658,
-        "sha256": "7524a3a7d2314f60b9592e3a145b3bd463d65e7f2105510f9be97b55289156e9"
+        "rows": 192528,
+        "bytes": 33001533,
+        "sha256": "2c00182c89e17f8e2383ba40702bb002fc561f941f72f61b564b49f995c48e4b"
       },
       {
         "part": "part-003.tsv",
@@ -217,19 +217,11 @@
     },
     {
       "path": "_people_alias.tsv",
-      "rows": 45573,
-      "bytes": 6914072,
-      "sha256": "358b248388e1cc7a2d40987449a33bd1a51bce794d911b434e639708e937287f",
+      "rows": 121020,
+      "bytes": 18698164,
+      "sha256": "7344e4b9671ff6e64a22aabeaba757b3ad63b86ace26bb1433d900bc4fc1acd2",
       "role": "people-alias",
       "note": "人物别名/字归属待考留痕；别名归并流水线产物，不进域对账。"
-    },
-    {
-      "path": "_summary.tsv",
-      "rows": 391988,
-      "bytes": 160857048,
-      "sha256": "d66ace76bc6e478005ca537b53200e2576315a24372c775661f6a1fa23e5f5dd",
-      "role": "summary",
-      "note": "collect-unresolved --apply 生成的统一视图；域台账行投影，物理行单独登记避免漏统。"
     },
     {
       "path": "_converge_report.tsv",
@@ -241,9 +233,9 @@
     },
     {
       "path": "_settled_candidates.tsv",
-      "rows": 1352,
-      "bytes": 191958,
-      "sha256": "11cf17717f9774402c8302ee40cfcccf6f30a5a00e6b4fffa7bcb6c4f1fb66e7",
+      "rows": 20417,
+      "bytes": 2035593,
+      "sha256": "41a99a5b1b36f0cec40eedc7780b67ffcd6a84187e3ff9a84da3a4cdca398e8c",
       "role": "settled-candidates",
       "note": "命中本地已有产物的销账候选；待下轮 sync-ledger 移出，非域台账。"
     },
@@ -265,8 +257,8 @@
     },
     {
       "path": "_evidence/",
-      "rows": 9621,
-      "bytes": 688699,
+      "rows": 23421,
+      "bytes": 1662765,
       "sha256": null,
       "role": "evidence-dir",
       "note": "重试探测片段证据目录聚合；逐件证据不进包，目录合计登记，sha256 记 null。"
@@ -326,6 +318,54 @@
       "sha256": "413e036e4831ef2664949f75c84c6c5ba23a6486767ee19e97c36c4ba101ba5d",
       "role": "allusion-lost-anchor-exhausted",
       "note": "2026-12-04 D20 离线多源交叉收敛后仍无可回源锚点的典故 id 清单；缺源条目永不重试也需登记以免被静默剔除；非待办域台账，不参与源耗尽判定。"
+    },
+    {
+      "path": "person_round1_outcome.tsv",
+      "rows": 7,
+      "bytes": 327,
+      "sha256": "b8aaf641fe5f4b78487174f8e9cb4f44f23760fa9807075eb6f3182ffa3fa878",
+      "role": "person-round1-outcome",
+      "note": "首轮五池判定结果视图（落定=SOLVED-CANDIDATE 候选；仍不定=留台账标注缺维）；派生留痕，不进域对账。"
+    },
+    {
+      "path": "person_round1_pool.tsv",
+      "rows": 88,
+      "bytes": 1967,
+      "sha256": "f9c4237651d812c3f4e7d6c6ebf46ba6608d8ff66c85c7f2b90406b3deeaea40",
+      "role": "person-round1-pool",
+      "note": "首轮无主候选分池视图（朝代池 × 身份组条数，实数不含百分比）；派生留痕，不进域对账。"
+    },
+    {
+      "path": "person_round1_settled.tsv",
+      "rows": 1577,
+      "bytes": 199264,
+      "sha256": "aee04d4f87de78ef8022f4f4ca7d91df850f490f01b130b589b86a6ecce2c588",
+      "role": "person-round1-settled",
+      "note": "首轮落定候选视图（未回写主表；待人工复核后由 L1 补录流程入主表）；派生留痕，不进域对账。"
+    },
+    {
+      "path": "person_round2_candidates.tsv",
+      "rows": 8111,
+      "bytes": 1408762,
+      "sha256": "65a9fc9aec3b2c33c2464e685e90a7622ad5fbe8870726de15c134c6b4a331d2",
+      "role": "person-round2-candidates",
+      "note": "二轮归并候选视图（SOLVED-CANDIDATE 层）；注意：无独立 id 列，台账读取时 id 塌缩为 group 值（物理 8,111 行仅解析 2 行）；待流水线 owner 补 id 列，本轮不擅自改视图数据。派生留痕，不进域对账。"
+    },
+    {
+      "path": "person_round2_dynasty_backfill.tsv",
+      "rows": 16837,
+      "bytes": 1612204,
+      "sha256": "647519da0ec79163de53caf6e4e819f68e975313385937d474ac0fc236df62d6",
+      "role": "person-round2-dynasty-backfill",
+      "note": "二轮朝代推补候选视图（唯一命中主表且主表有朝代与生卒；未回写主表）；派生留痕，不进域对账。"
+    },
+    {
+      "path": "person_round2_office_triage.tsv",
+      "rows": 1653,
+      "bytes": 244534,
+      "sha256": "d1ff466ca42a7d20cde666c0628faaa02eae107a14f91cb613bb6341c30eb522",
+      "role": "person-round2-office-triage",
+      "note": "二轮官署/机构 token 三类判定视图（官署 / 官署兼人名 / 存疑）；派生留痕，不进域对账。"
     }
   ],
   "conflicts": {

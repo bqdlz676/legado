@@ -80,6 +80,7 @@ fun ReaderSheetOverlay(
         ReaderDetailKind.YEAR -> YearSheetBody(request, visible, onDismiss, handleLink)
         ReaderDetailKind.CHAR -> CharSheetBody(request, visible, onDismiss, handleLink)
         ReaderDetailKind.PLACE -> PlaceSheetBody(request, visible, onDismiss, handleLink)
+        ReaderDetailKind.UNRESOLVED -> UnresolvedSheetBody(request, visible, onDismiss, handleLink)
     }
 }
 
@@ -218,6 +219,57 @@ private fun PlaceSheetBody(
         source = request.source,
         onLinkSelected = onLinkSelected,
         content = { DetailBodyLines(request) },
+    )
+}
+
+/**
+ * 待考 Sheet 调用点（B6/B7）：缺口 / 已试源 / 候选源 / 留痕 / 备注 / 行动条分区由纯函数
+ * [buildUnresolvedSections] 装配，渲染层只列表；头部终态角标取 [unresolvedBadgeText]。
+ * 台账在池条目走本入口；豁免 / 噪声态不进对账标注，不会命中本分支。
+ */
+@Composable
+private fun UnresolvedSheetBody(
+    request: ReaderDetailRequest,
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    onLinkSelected: (String) -> Unit,
+) {
+    val sections = buildUnresolvedSections(request)
+    val badge = unresolvedBadgeText(request)
+    InkHalfSheet(
+        visible = visible,
+        onDismiss = onDismiss,
+        dialog = true,
+        title = request.token,
+        source = request.source,
+        onLinkSelected = onLinkSelected,
+        content = {
+            if (sections.isEmpty()) {
+                BasicText(
+                    text = HalfSheetFallback.MISSING_TEXT,
+                    style = TextStyle(
+                        color = ComponentTokens.textTertiary,
+                        fontSize = 14.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+            } else {
+                Column(Modifier.padding(vertical = 4.dp)) {
+                    if (!badge.isNullOrBlank()) {
+                        BasicText(
+                            text = badge,
+                            style = TextStyle(
+                                color = ComponentTokens.textSecondary,
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily.Serif,
+                            ),
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                    }
+                    UnresolvedSheetSectionList(sections)
+                }
+            }
+        },
     )
 }
 

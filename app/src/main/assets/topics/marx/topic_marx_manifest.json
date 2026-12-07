@@ -8,7 +8,7 @@
   "works": 32,
   "concepts": 66,
   "routes": 22,
-  "unresolved": 25,
+  "unresolved": 24,
   "license": "已落",
   "crossPoints": [
    "伦敦",
@@ -21,9 +21,10 @@
  "licenseDistribution": {
   "DBPEDIA-BYSA": 16,
   "HISTORY-CANON": 65,
-  "PUBLIC-WEB-FACT": 73,
+  "PUBLIC-WEB-FACT": 72,
   "SPEC-ANCHOR": 2,
-  "TRANSLATION-CPC-PENDING": 194
+  "TRANSLATION-CPC-PENDING": 193,
+  "PD-ORIGINAL": 2
  },
  "crossPoints": [
   "伦敦",
@@ -46,8 +47,8 @@
   {
    "path": "app/src/main/assets/topics/marx/concepts.json",
    "rows": 66,
-   "bytes": 51005,
-   "sha256": "80e3e0a3179b838dbca609f41771440e58a3457f862fb50e18ac4853fc53d8dd"
+   "bytes": 52082,
+   "sha256": "484638699860f31eb19131430008c56af00ff350944a476834f27855bb2e9864"
   },
   {
    "path": "app/src/main/assets/topics/marx/routes.json",
@@ -57,15 +58,15 @@
   },
   {
    "path": "app/src/main/assets/topics/marx/sources.md",
-   "rows": 134,
-   "bytes": 19862,
-   "sha256": "2cb52d5cfb1d46f97020bc7088da9cc47f1c67c2c5c26c967445bf43b6c5fb67"
+   "rows": 144,
+   "bytes": 21514,
+   "sha256": "d6068a45d5fb67654da4904a31bf175369a3cb56b26362c8dff41d68e5f34071"
   },
   {
    "path": "app/src/main/assets/topics/marx/marx_unresolved.tsv",
-   "rows": 26,
-   "bytes": 7705,
-   "sha256": "4d26c579b48c1cbdf37ff7c8b66ae41501f7df90abf649f36d850a76ac0f9c1c"
+   "rows": 25,
+   "bytes": 7298,
+   "sha256": "7a3d6205ca5b7ee80818e6141cfb58b632e90d5d3fe8fb74419a434ca2e35a12"
   }
  ]
 }

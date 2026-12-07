@@ -118,6 +118,16 @@ class ReaderSheetHost(
         if (request.placeOthers.isNotEmpty()) {
             outState.putStringArrayList("$STATE_PREFIX.placeOthers", ArrayList(request.placeOthers))
         }
+        // 待考入口纯数据字段逐字段搬运；可空字段缺失时恢复侧按缺省值兜底。
+        outState.putString("$STATE_PREFIX.ledgerId", request.ledgerId)
+        outState.putString("$STATE_PREFIX.terminalState", request.terminalState)
+        outState.putString("$STATE_PREFIX.missingFields", request.missingFields)
+        outState.putString("$STATE_PREFIX.triedSources", request.triedSources)
+        outState.putString("$STATE_PREFIX.nextSources", request.nextSources)
+        outState.putString("$STATE_PREFIX.note", request.note)
+        outState.putString("$STATE_PREFIX.lastAttempt", request.lastAttempt)
+        outState.putString("$STATE_PREFIX.status", request.status)
+        request.attempts?.let { outState.putInt("$STATE_PREFIX.attempts", it) }
     }
 
     /**
@@ -166,6 +176,19 @@ class ReaderSheetHost(
             personId = bundle.getString("$STATE_PREFIX.personId"),
             bookId = savedBookId,
             chapterId = bundle.getString("$STATE_PREFIX.chapterId"),
+            ledgerId = bundle.getString("$STATE_PREFIX.ledgerId"),
+            terminalState = bundle.getString("$STATE_PREFIX.terminalState"),
+            missingFields = bundle.getString("$STATE_PREFIX.missingFields"),
+            triedSources = bundle.getString("$STATE_PREFIX.triedSources"),
+            nextSources = bundle.getString("$STATE_PREFIX.nextSources"),
+            note = bundle.getString("$STATE_PREFIX.note"),
+            lastAttempt = bundle.getString("$STATE_PREFIX.lastAttempt"),
+            status = bundle.getString("$STATE_PREFIX.status"),
+            attempts = if (bundle.containsKey("$STATE_PREFIX.attempts")) {
+                bundle.getInt("$STATE_PREFIX.attempts")
+            } else {
+                null
+            },
         )
         // 代次：全新实例默认活进程代次（LIVE_GENERATION=1），回灌请求经既有 open 闸放行；
         // 基线取恢复当下只读快照，不回采旧弹起前快照。

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated_at": "2026-12-07T04:11:23+08:00",
+  "generated_at": "2026-12-07T17:18:02+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 10090,
+  "entryCount": 10108,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -14,8 +14,8 @@
     "ANOMALY": {
       "label": "异象",
       "files": 1,
-      "rows": 35,
-      "bytes": 4149,
+      "rows": 71,
+      "bytes": 8467,
       "confidence": {}
     },
     "ASTRO": {
@@ -43,7 +43,7 @@
       "label": "词典",
       "files": 15,
       "rows": 757151,
-      "bytes": 128521764,
+      "bytes": 128528131,
       "confidence": {
         "medium": 218332,
         "high": 293066,
@@ -53,10 +53,10 @@
     "ENTITY": {
       "label": "名物",
       "files": 47,
-      "rows": 81445,
-      "bytes": 9434705,
+      "rows": 81447,
+      "bytes": 9435239,
       "confidence": {
-        "high": 8122,
+        "high": 8124,
         "medium": 12309,
         "low": 317
       }
@@ -71,8 +71,8 @@
     "GEO": {
       "label": "地理",
       "files": 344,
-      "rows": 2832468,
-      "bytes": 306960808,
+      "rows": 2835156,
+      "bytes": 307097469,
       "confidence": {
         "high": 102954,
         "medium": 1045098,
@@ -87,20 +87,20 @@
     },
     "LEXICON": {
       "label": "典故词条",
-      "files": 18,
-      "rows": 336031,
-      "bytes": 36235614,
+      "files": 20,
+      "rows": 352530,
+      "bytes": 38361941,
       "confidence": {
-        "high": 32549,
-        "low": 29835,
-        "medium": 3
+        "high": 32738,
+        "medium": 585,
+        "low": 29835
       }
     },
     "PERSON": {
       "label": "人物",
-      "files": 812,
-      "rows": 2723914,
-      "bytes": 277483440,
+      "files": 828,
+      "rows": 2729772,
+      "bytes": 279001146,
       "confidence": {
         "medium": 98195,
         "high": 54997,
@@ -137,9 +137,9 @@
     {
       "path": "anomaly/sources.tsv",
       "domain": "ANOMALY",
-      "rows": 35,
-      "bytes": 4149,
-      "sha256": "dcad145f5090bc10129b36c16a158bb3a6e2c12d8779f880adff87ebaaf5f105",
+      "rows": 71,
+      "bytes": 8467,
+      "sha256": "4126dba3c760eeaedb9d5d19e5410b04b0d7d316d0247093e323c3f7d8d5a095",
       "generator": "build-anomaly-sources.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -140929,8 +140929,8 @@
       "path": "char_dict.txt",
       "domain": "DICT",
       "rows": 47862,
-      "bytes": 4712540,
-      "sha256": "446f5f5285d1ad7a4c52beb106cca89c68eb5f1c1c650900562dfc317c979a85",
+      "bytes": 4718907,
+      "sha256": "4e58bcd22af314401e9eae4ceb97a5d7a152580a047ffb361a9ce4f910c565e5",
       "generator": "build_dict.py",
       "snapshot": [
         "unihan-20261206",
@@ -141252,8 +141252,8 @@
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141369,8 +141369,8 @@
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141435,8 +141435,8 @@
       "generator": "build-landscape-gorge-20261203.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141461,9 +141461,9 @@
     {
       "path": "entity/medicine.tsv",
       "domain": "ENTITY",
-      "rows": 2056,
-      "bytes": 298799,
-      "sha256": "5258979d46d653d37b58357ca8494fadd8214c3931f176b297c59f86006b7eae",
+      "rows": 2058,
+      "bytes": 299333,
+      "sha256": "e6a528d66cb89e15f320a14f8e0f26e2ed1d34526abe02cd04142f4f2c773b52",
       "generator": "build-entity-expansion.py",
       "snapshot": [
         "classics-20261202",
@@ -141475,7 +141475,7 @@
       "source": "header",
       "confidence": {
         "medium": 209,
-        "high": 1826,
+        "high": 1828,
         "low": 20
       }
     },
@@ -141588,8 +141588,8 @@
       "generator": "build-prescription.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141729,8 +141729,8 @@
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141758,8 +141758,8 @@
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141787,8 +141787,8 @@
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141816,8 +141816,8 @@
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141875,8 +141875,8 @@
       "generator": "build-artifact-seven.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141892,6 +141892,35 @@
       "legacy_flat": true,
       "has_source": true,
       "source": "json-source",
+      "confidence": null
+    },
+    {
+      "path": "lexicon/allusion/allusion_external_review.tsv",
+      "domain": "LEXICON",
+      "rows": 772,
+      "bytes": 310249,
+      "sha256": "4b49e1e6215fd8ed4779f1013e5b60206f76ad66d6dc5c3805bc1ea61592d6f0",
+      "generator": "build-allusion-lemma.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": true,
+      "source": "header",
+      "confidence": {
+        "high": 189,
+        "medium": 582
+      }
+    },
+    {
+      "path": "lexicon/allusion/allusion_external_source.tsv",
+      "domain": "LEXICON",
+      "rows": 15573,
+      "bytes": 1805403,
+      "sha256": "fdf8f0abe08bc8153e4f68d9917265a8b82a1d7215614cba30da1a8c14adc19a",
+      "generator": "build-allusion-lemma.py",
+      "snapshot": null,
+      "legacy_flat": true,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141920,8 +141949,8 @@
       "generator": "build-allusion-lemma.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -141933,16 +141962,16 @@
       "generator": "build-allusion-lemma.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
       "path": "lexicon/allusion/allusion_resolved.tsv",
       "domain": "LEXICON",
-      "rows": 1628,
-      "bytes": 121136,
-      "sha256": "3ebc4195e4a6049726e4b3bcb3a13bc520382b086dd04accafb0fe12e105d99b",
+      "rows": 1782,
+      "bytes": 131811,
+      "sha256": "0e8c6983712e489f6c45063d84cb8e84ba52ad0a27bd9fa0c79da5e33ccd673f",
       "generator": "build-allusion-lemma.py",
       "snapshot": null,
       "legacy_flat": true,
@@ -141972,8 +142001,8 @@
       "generator": "build-allusion-index.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": {
         "high": 1,
         "medium": 1,
@@ -141989,8 +142018,8 @@
       "generator": "build-allusion-index.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -142002,8 +142031,8 @@
       "generator": "build-allusion-index.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -142028,8 +142057,8 @@
       "generator": "build-allusion-index.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -142041,8 +142070,8 @@
       "generator": "build-allusion-lemma.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": {
         "low": 14917,
         "high": 16274,
@@ -142058,8 +142087,8 @@
       "generator": "build-bingshu-index.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -142097,8 +142126,8 @@
       "generator": "probe-zh-ci.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -142110,8 +142139,8 @@
       "generator": "probe-zh-ci.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -142123,8 +142152,8 @@
       "generator": "build-dianzhang-index.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -147801,9 +147830,9 @@
     {
       "path": "map/world/world_name_zh.tsv",
       "domain": "GEO",
-      "rows": 39906,
-      "bytes": 2053925,
-      "sha256": "56b4638814cfac1b7adafa0267606343ca18e6169db1cc1b78043c57632d6f54",
+      "rows": 42594,
+      "bytes": 2190586,
+      "sha256": "5ced950a580abf69eb924b47b624665e5bc311f4f35ee7e92221f1deebda7efa",
       "generator": "build-world-places.py",
       "snapshot": [
         "geonames-20261202"
@@ -147845,8 +147874,8 @@
       "path": "people/events/001-史记.json",
       "domain": "PERSON",
       "rows": 1,
-      "bytes": 232697,
-      "sha256": "84f131f01a93b85339c4ea419d0db8acd396683245d071e0e433faa44acbec33",
+      "bytes": 233068,
+      "sha256": "9abb75fae60b782b7f5da1f423b059fc25eb6a3fc7bdbbec30748ee694fc5bda",
       "generator": "build-person-events.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -147858,8 +147887,8 @@
       "path": "people/events/002-汉书.json",
       "domain": "PERSON",
       "rows": 1,
-      "bytes": 47130,
-      "sha256": "d3a6eb404c9c0da1d893ba5ec4a1ca1ea99a63d27783da68c6d243713c82794e",
+      "bytes": 48615,
+      "sha256": "8ad247a8f7e866810bf50a4edb02fd12f352043c0bc9721748aefdc5fa698f08",
       "generator": "build-person-events.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -147871,8 +147900,8 @@
       "path": "people/events/003-后汉书.json",
       "domain": "PERSON",
       "rows": 1,
-      "bytes": 477313,
-      "sha256": "04f545dfdc8b6aa8a7cf8c275c61075451eaec312b27723a8df9b001e6e2aa46",
+      "bytes": 484853,
+      "sha256": "b061d0dffe49fadd30f0079b1936da77b06ca8ca0fb2385da8b9034834340b4c",
       "generator": "build-person-events.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -147884,8 +147913,8 @@
       "path": "people/events/004-三国志.json",
       "domain": "PERSON",
       "rows": 1,
-      "bytes": 145042,
-      "sha256": "9e8a8e9bc0b86ccdff95b7b6f0cddabd86b300bb25cfa2aa773c1ba02e9d8684",
+      "bytes": 148829,
+      "sha256": "dd5aad77b1486bc50670999f111f1c60b3aedb35efe42bd0556deb74281adcf5",
       "generator": "build-person-events.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -147897,8 +147926,8 @@
       "path": "people/events/005-晋书.json",
       "domain": "PERSON",
       "rows": 1,
-      "bytes": 991032,
-      "sha256": "b36243a50160fe291a4d72c1d331e2019c73c42c52dd9c9af3fa1b2b71e1fba0",
+      "bytes": 997381,
+      "sha256": "606f1d2b21dd8c3981cbabec2c5f6b838c8c661f97468233933f438bc6f98457",
       "generator": "build-person-events.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -147910,8 +147939,8 @@
       "path": "people/events/006-隋书.json",
       "domain": "PERSON",
       "rows": 1,
-      "bytes": 327257,
-      "sha256": "8fa8f075a371bc21b8d95f8775d9caaac53e176e76453200b232b3d796852dcf",
+      "bytes": 334403,
+      "sha256": "e55a0b6c60a7dc7a3a09c14652962197b5a50565f931c41d0000593e40df34cf",
       "generator": "build-person-events.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -147923,8 +147952,8 @@
       "path": "people/events/007-旧唐书.json",
       "domain": "PERSON",
       "rows": 1,
-      "bytes": 2211380,
-      "sha256": "c7746c9d994f43c1390dbecc78b2019ebd3f4d0e0650f5ffc37b2afd9468ea96",
+      "bytes": 2222938,
+      "sha256": "26819e4457659be190fd4859ff43e01207e1baba96fc074d79e700e39145f382",
       "generator": "build-person-events.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -147936,8 +147965,8 @@
       "path": "people/events/008-新唐书.json",
       "domain": "PERSON",
       "rows": 1,
-      "bytes": 1880738,
-      "sha256": "57e0c77edae2bf89296214583b1b573a565b38e5e23439f53bda3ab64715ef04",
+      "bytes": 1901819,
+      "sha256": "410ee1d17f618c86c203cada6772135c96dcb9d81020306ffc24eee0adef1d03",
       "generator": "build-person-events.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -147949,8 +147978,8 @@
       "path": "people/events/009-宋史.json",
       "domain": "PERSON",
       "rows": 1,
-      "bytes": 3167698,
-      "sha256": "ae4b0006b08a95c380d3e48ae3c9fad815972338e35664c21a0f2a6c668c40d8",
+      "bytes": 3243987,
+      "sha256": "3d47b0f1ec619360e27cb2d324de8f1640cee9b5d730d704544d79e03ce4e98b",
       "generator": "build-person-events.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -147962,8 +147991,8 @@
       "path": "people/events/010-明史.json",
       "domain": "PERSON",
       "rows": 1,
-      "bytes": 2786504,
-      "sha256": "c57556339347c325e44322a371a9d1c7f2e46149d9825ccc77e31421bdc4da91",
+      "bytes": 2940538,
+      "sha256": "3aa692a6844bbd83df4e505d1fe8d740d23c74903f4a4cd5f676eeff6e4b4028",
       "generator": "build-person-events.py",
       "snapshot": null,
       "legacy_flat": false,
@@ -157904,6 +157933,214 @@
       "confidence": null
     },
     {
+      "path": "people/events/775-元史.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 78805,
+      "sha256": "4d05ec9b4cdc35c7c876e72ab1237e7e33d3477d7135873c774ba9575afec05b",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/776-北史.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 6473,
+      "sha256": "6de282b8d438beb47b741e111a0dd4acbdc4856047975c4cfd4a2bb770c2aa42",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/777-北齐书.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 8854,
+      "sha256": "e493d845edd91011fec65f3d1c8311a52cb252f84a85de73ec44fc0aa9981995",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/778-南史.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 498,
+      "sha256": "9861d6670709d3f8a6a424315a4566687f98d96b17da083f55aea44d5354a7e4",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/779-南齐书.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 3166,
+      "sha256": "194def25862373a417b813d4ef13ebf29a00ab38acfb1bb378d804d941ea2830",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/780-周书.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 8322,
+      "sha256": "4ff0fe42597031ef35f9a19113850462aa583fe8acf785c869787377ee672ec3",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/781-宋书.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 2361,
+      "sha256": "7c4628ace11837393aac85215f93303ae1499201ee56a53f4710af079792a8f0",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/782-新五代史.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 8227,
+      "sha256": "beb92b02aae3b3df9429d9e119c750dd4e29acdfdc958f2c41d49fb1f4fa47ae",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/783-新元史.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 57239,
+      "sha256": "464de44d86c99328f116c77ea37a7bca50c05c7fdc111aaea6e2d504967a5a6a",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/784-旧五代史.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 5145,
+      "sha256": "39a6eaf1a1db77d973a8ce3d2117218e9fe93ed0ba2b43d0652ca912f824eb36",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/785-梁书.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 9782,
+      "sha256": "b04befddf9f315dbad7b14f308f3e25c5649e48df3e61433cce1b16c5b44cf42",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/786-清史稿.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 523322,
+      "sha256": "d044d9c61e06e6b0cea04e824cb140bd05730b4cac508bbc7c4231ae8162a940",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/787-辽史.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 5751,
+      "sha256": "7284fbbe7fab913db8398e8ed179fac5f4cf8c356a8605fcb1ed1ff77c359a7a",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/788-金史.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 10234,
+      "sha256": "7198d8e22e3204755f501592f438c9339122d6453ace32f5da98589cdddc931a",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/789-陈书.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 6421,
+      "sha256": "d81c63966f89def94180d25ff640b4eca94f1644f67834cd4149645d8ac7277f",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
+      "path": "people/events/790-魏书.json",
+      "domain": "PERSON",
+      "rows": 1,
+      "bytes": 11276,
+      "sha256": "7ec17b9f5f59fb63c75142f5b691cf6cfe34b7d73c11591572f5ed10a8ce1a06",
+      "generator": "build-person-events.py",
+      "snapshot": null,
+      "legacy_flat": false,
+      "has_source": true,
+      "source": "internal-books-derived",
+      "confidence": null
+    },
+    {
       "path": "people/office_holders.tsv",
       "domain": "PERSON",
       "rows": 984,
@@ -157951,9 +158188,9 @@
     {
       "path": "people/person_alias.tsv",
       "domain": "PERSON",
-      "rows": 9935,
-      "bytes": 582122,
-      "sha256": "0f0a513690d2e89253d0111d84e2d46bb9eb073d474cedc87eb7e4e4b3716473",
+      "rows": 14734,
+      "bytes": 887775,
+      "sha256": "b520dd5e0ee31fc7e9df617885a22e35ef68ef7e968d2ef8ed925414ebca2c06",
       "generator": "build-person-alias-expand.py",
       "snapshot": [
         "people-20261202"
@@ -157981,9 +158218,9 @@
     {
       "path": "people/person_alias_src.tsv",
       "domain": "PERSON",
-      "rows": 3145,
-      "bytes": 286708,
-      "sha256": "b4d78cb23df032dbc37122da86bcd92aba6b2f50615866f5933a92494a70849d",
+      "rows": 3979,
+      "bytes": 367094,
+      "sha256": "17f3170b0408e7250b576adc9060c00a5d8021ae556fdc894c0ca6fe615e90b1",
       "generator": "build-person-alias-expand.py",
       "snapshot": [
         "people-20261202"
@@ -158011,14 +158248,14 @@
     {
       "path": "people/person_bio.tsv",
       "domain": "PERSON",
-      "rows": 4101,
-      "bytes": 1688474,
-      "sha256": "8e9b1824a2281dabbdac942c38258954911c735db5dd28ff914c4a6bb40e3611",
+      "rows": 4310,
+      "bytes": 1781292,
+      "sha256": "c9849bb969635fc371cd41caea3f21317901a592458d191500421e7e59389154",
       "generator": "build-person-bio.py",
       "snapshot": null,
       "legacy_flat": false,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-books-derived",
       "confidence": null
     },
     {
@@ -158250,8 +158487,8 @@
       "path": "people/person_relation.tsv",
       "domain": "PERSON",
       "rows": 28527,
-      "bytes": 6012209,
-      "sha256": "752c96345c83c81f41900807c89b348543b36ff9079a9799b9a6ac1ceba19b4c",
+      "bytes": 6015542,
+      "sha256": "fff10295d2f2549a587ad60b43b0142d80b5dd643098a5ab78f656bc5e96aaea",
       "generator": "build-person-relation.py",
       "snapshot": [
         "people-20261202"
@@ -158481,8 +158718,8 @@
       "generator": "build_geo.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-compiled",
       "confidence": null
     },
     {
@@ -158511,8 +158748,8 @@
       "generator": "build_geo.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-compiled",
       "confidence": null
     },
     {
@@ -159316,8 +159553,8 @@
       "generator": "build_geo.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-compiled",
       "confidence": null
     },
     {
@@ -159329,8 +159566,8 @@
       "generator": "build_geo.py",
       "snapshot": null,
       "legacy_flat": true,
-      "has_source": false,
-      "source": null,
+      "has_source": true,
+      "source": "internal-compiled",
       "confidence": null
     },
     {

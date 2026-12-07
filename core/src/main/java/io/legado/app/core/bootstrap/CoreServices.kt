@@ -6,6 +6,7 @@ import io.legado.app.core.dict.char.CharLookup
 import io.legado.app.core.dict.ci.CiLookup
 import io.legado.app.core.lexicon.allusion.AllusionLookup
 import io.legado.app.core.lexicon.ref.RefQuery
+import io.legado.app.core.lexicon.unresolved.UnresolvedLedgerReader
 import io.legado.app.core.lexicon.skeleton.SkeletonLookup
 import io.legado.app.core.person.disambiguate.Disambiguator
 import io.legado.app.core.person.events.EventsIndex
@@ -42,6 +43,7 @@ class CoreServices internal constructor(
     val skeleton: SkeletonLookup?,
     val allusion: AllusionLookup?,
     val ref: RefQuery?,
+    val unresolved: UnresolvedLedgerReader?,
     val notes: NoteLookup?,
 
     // ── 阅读与人物层 ──
@@ -75,6 +77,7 @@ class CoreServices internal constructor(
         CoreWiringTable.SKELETON -> skeleton
         CoreWiringTable.ALLUSION -> allusion
         CoreWiringTable.REF -> ref
+        CoreWiringTable.UNRESOLVED -> unresolved
         CoreWiringTable.NOTES -> notes
         CoreWiringTable.POSITION -> position
         CoreWiringTable.EVENTS -> events

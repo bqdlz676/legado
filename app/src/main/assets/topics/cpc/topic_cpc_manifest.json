@@ -18,9 +18,9 @@
   },
   {
    "path": "app/src/main/assets/topics/cpc/events.json",
-   "rows": 1036,
-   "bytes": 863570,
-   "sha256": "8fc59d5abef868344a9a892a8e7cb4f1fc8e7469bfde4b4505bd01c6c46e8a50"
+   "rows": 1108,
+   "bytes": 937314,
+   "sha256": "61b5be0f0f67f673dbbdcb8727e783a983c18d0abe2f0b879e62c3281ce621d2"
   },
   {
    "path": "app/src/main/assets/topics/cpc/chishui_phases.json",
@@ -36,9 +36,9 @@
   },
   {
    "path": "app/src/main/assets/topics/cpc/events_unresolved.tsv",
-   "rows": 86,
-   "bytes": 24376,
-   "sha256": "10f907a44482f05f4bd0b61495b2cb8080563ba77277150ee80cb70e43be2353"
+   "rows": 14,
+   "bytes": 4457,
+   "sha256": "305d816ec2e594dd513201dead57f5b82fc6c3ad567827a807ce17c27e59791d"
   },
   {
    "path": "app/src/main/assets/topics/cpc/sources.md",
@@ -52,12 +52,12 @@
   "baseAreaYears": 23,
   "nodes": 82,
   "segments": 17,
-  "events": 1036,
+  "events": 1108,
   "phases": 4,
   "coveredYears": 101,
   "missingGateYears": 0,
   "missingSpecYears": 0,
-  "anchors": 1036,
+  "anchors": 1108,
   "unresolved": 37
  }
 }

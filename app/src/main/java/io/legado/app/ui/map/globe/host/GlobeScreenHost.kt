@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.map.globe.GlobeTokens
+import io.legado.app.ui.map.globe.astro.data.AnomalySourceAssetProvider
 import io.legado.app.ui.map.globe.astro.data.StarStore
 import io.legado.app.ui.map.globe.astro.data.StarStoreProvider
 import io.legado.app.ui.map.globe.astro.ui.CsvSkyNameProvider
@@ -76,6 +77,9 @@ fun GlobeScreenHost(
     val context = LocalContext.current
     val density = context.resources.displayMetrics.density
     var starStore by remember { mutableStateOf(StarStoreProvider.get(context.assets)) }
+    // 异象史源表生产 Provider：装配期把 assets/anomaly/sources.tsv 挂到史源索引；
+    // 缺件 / 损坏 / 异常由索引件回落纯内置兜底段，不抛穿透、不每帧重试（W254）。
+    remember(context.assets) { AnomalySourceAssetProvider.attach(context.assets) }
     val scope = rememberCoroutineScope()
     val skyHandler = remember {
         SkyInputHandler(

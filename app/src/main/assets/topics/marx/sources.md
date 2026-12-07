@@ -170,6 +170,20 @@
 | 32370 | EN | Secret Diplomatic History of The Eighteenth Century | 220103 | `082ed41a31f183ef148900721947a907a26b7ff95480080360d4edc3f4566fa1` | 著作《十八世纪外交史内幕》 | https://www.gutenberg.org/cache/epub/32370/pg32370.txt |
 | 64327 | DE | Der Briefwechsel zwischen Friedrich Engels und Karl Marx 1844 bis 1883, Erster Band | 1224282 | `be9338c6093bc97a73e378fdb9d0aeca3711db5324337f73b0200f9708a30bfb` | 马恩书信集锚点（第一卷，德文） | https://www.gutenberg.org/cache/epub/64327/pg64327.txt |
 
+### 源 S9：公版原著在线文本：《资本论》第二卷 Untermann 英译本（Charles H. Kerr & Co., 1909；MIA 镜像/econlib）与 DTA 1885 汉堡第 2 版德文原版
+- 许可：`PD-ORIGINAL` —— 原著公版（作者逝世逾 70 年；德/英原著公版原文摘录，转录自在线公版文本；转录标点与整理层不计入权利）
+- 开源包收录：允许
+- 取用日期：2026-12-07
+- 出处/URL：https://www.econlib.org/library/YPDBooks/Marx/mrxCpB.html ; https://www.historyisaweapon.com/defcon6/works/1885-c2/ch20_01.html ; https://www.marxistleninists.org/M&E/1885-c2/ch20_01.htm ; https://www.deutschestextarchiv.de/book/view/marx_kapital02_1885/420
+- 取用范围：《资本论》第二卷第三篇第二十章「简单再生产（Simple Reproduction / Einfache Reproduktion）」§1「问题的提出（The Formulation of the Question / Stellung der Frage）」定义句；英/德文公版原文对校；在线转录层权利未计入
+
+### 源 S10：Project Gutenberg 公版原著文本：恩格斯《家庭、私有制和国家的起源》（G. E. Untermann 译，Charles H. Kerr & Co., 1902；PG eBook #33111）
+- 许可：`PD-ORIGINAL` —— 原著公版（作者逝世逾 70 年；德/英原著公版原文摘录，转录自在线公版文本；转录标点与整理层不计入权利）
+- 开源包收录：允许
+- 取用日期：2026-12-07
+- 出处/URL：https://www.gutenberg.org/cache/epub/33111/pg33111.txt
+- 取用范围：《家庭、私有制和国家的起源》第九章「Barbarism and Civilization」原始公社共产制家庭与公共财产句；公版英文原文；转录层权利未计入
+
 ## 二、未取到的源（本轮不可达，相关条目已入 unresolved）
 
 | 源 | 状态 | 拟取用范围 |
@@ -187,4 +201,4 @@
 
 ## 四、未解清单
 
-共 25 条，逐条见 `marx_unresolved.tsv`；取不到的条目不入库、不凭记忆补。
+共 24 条，逐条见 `marx_unresolved.tsv`；取不到的条目不入库、不凭记忆补。
