@@ -1,6 +1,7 @@
 package io.legado.app.ui2.page.render
 
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -14,6 +15,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  *   最深也不把内容压成黑块；depth 为 0 时渐变全透，不产生可见绘制负担。
  * 颜色取 `palette.ink1`，不硬编码。
  */
+@Composable
 fun Modifier.pageShadow(
     spec: SkinSpec = LocalSkin.current,
     depth: Float = 0f,
