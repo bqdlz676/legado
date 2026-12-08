@@ -1,10 +1,6 @@
 package io.legado.app.ui2.toc
 
 import io.legado.app.ui2.toc.state.ChapterNode
-import io.legado.app.ui2.toc.state.Empty
-import io.legado.app.ui2.toc.state.Failed
-import io.legado.app.ui2.toc.state.Loading
-import io.legado.app.ui2.toc.state.Ready
 import io.legado.app.ui2.toc.state.TocUiState
 import io.legado.app.ui2.toc.state.flatten
 import io.legado.app.ui2.toc.state.indexOfTitle
@@ -37,64 +33,64 @@ class TocStateTest {
 
     @Test
     fun `loading state is loading`() {
-        val state: TocUiState = Loading
-        assertTrue(state is Loading)
+        val state: TocUiState = TocUiState.Loading
+        assertTrue(state is TocUiState.Loading)
     }
 
     @Test
     fun `ready state retains chapters and current`() {
         val chapters = sampleTree()
-        val state: TocUiState = Ready(chapters, current = 2)
-        assertTrue(state is Ready)
-        assertEquals(2, (state as Ready).current)
-        assertEquals(chapters, state.chapters)
+        val state: TocUiState = TocUiState.Ready(chapters, current = 2)
+        assertTrue(state is TocUiState.Ready)
+        assertEquals(2, (state as TocUiState.Ready).current)
+        assertEquals(chapters, (state as TocUiState.Ready).chapters)
     }
 
     @Test
     fun `empty state is singleton empty`() {
-        val state: TocUiState = Empty
-        assertTrue(state is Empty)
+        val state: TocUiState = TocUiState.Empty
+        assertTrue(state is TocUiState.Empty)
     }
 
     @Test
     fun `failed state retains message`() {
-        val state: TocUiState = Failed("网络断开")
-        assertTrue(state is Failed)
-        assertEquals("网络断开", (state as Failed).msg)
+        val state: TocUiState = TocUiState.Failed("网络断开")
+        assertTrue(state is TocUiState.Failed)
+        assertEquals("网络断开", (state as TocUiState.Failed).msg)
     }
 
     @Test
     fun `loading headline is placeholder`() {
-        assertEquals("目录加载中…", Loading.headline())
+        assertEquals("目录加载中…", TocUiState.Loading.headline())
     }
 
     @Test
     fun `ready headline reports chapter count`() {
-        val state = Ready(sampleTree(), current = 0)
+        val state = TocUiState.Ready(sampleTree(), current = 0)
         assertEquals("共 6 章", state.headline())
     }
 
     @Test
     fun `empty headline says no catalog`() {
-        assertEquals("尚无目录", Empty.headline())
+        assertEquals("尚无目录", TocUiState.Empty.headline())
     }
 
     @Test
     fun `failed headline echoes message`() {
-        assertEquals("书籍已损坏", Failed("书籍已损坏").headline())
+        assertEquals("书籍已损坏", TocUiState.Failed("书籍已损坏").headline())
     }
 
     @Test
     fun `failed blank message falls back to default`() {
-        assertEquals("目录解析失败", Failed("").headline())
+        assertEquals("目录解析失败", TocUiState.Failed("").headline())
     }
 
     @Test
     fun `only failed state can retry`() {
-        assertTrue(Failed("x").canRetry())
-        assertFalse(Ready(sampleTree(), 0).canRetry())
-        assertFalse(Loading.canRetry())
-        assertFalse(Empty.canRetry())
+        assertTrue(TocUiState.Failed("x").canRetry())
+        assertFalse(TocUiState.Ready(sampleTree(), 0).canRetry())
+        assertFalse(TocUiState.Loading.canRetry())
+        assertFalse(TocUiState.Empty.canRetry())
     }
 
     @Test

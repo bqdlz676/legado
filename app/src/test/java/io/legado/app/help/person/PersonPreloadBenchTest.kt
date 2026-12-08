@@ -2,10 +2,8 @@ package io.legado.app.help.person
 import org.junit.experimental.categories.Category
 import io.legado.app.SlowBenchTest
 
-import io.legado.app.SlowBenchTest
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.experimental.categories.Category
 import kotlin.math.roundToLong
 import java.io.File
 

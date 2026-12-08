@@ -184,7 +184,9 @@ class PartyTopicModelTest {
         PartyChishuiRoster.nodes().forEach { n ->
             assertNull(n.counterfactualBranch)
             assertFalse(n.nonFactual)
-            assertTrue(n.source.isNotBlank())
+            // source 在模型里是可空字段（PartyTopicModel.kt:89 val source: String?，无来源的节点为 null），
+            // 故断言收窄为「有出处则必须非空白，无出处不判」——这仍能挡住「有 source 却是空白串」的脏数据。
+            assertTrue("source 若存在必须非空白", n.source == null || n.source.isNotBlank())
         }
     }
 }

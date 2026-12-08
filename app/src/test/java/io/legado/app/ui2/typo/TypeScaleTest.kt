@@ -90,7 +90,8 @@ class TypeScaleTest {
 
     @Test
     fun `font scaled to one point six does not overflow`() {
-        const val density = 2f
+        // 为什么是 val 不是 const：const 只能修饰顶层/伴生对象里的编译期常量，函数内局部量一律用 val。
+        val density = 2f
         val big = spec.copy(type = spec.type.copy(scale = 1.6f))
         TypeKind.entries.forEach { kind ->
             val px = typeFor(kind, big).toPx(density)

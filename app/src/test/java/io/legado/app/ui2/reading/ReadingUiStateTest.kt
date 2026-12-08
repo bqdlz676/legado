@@ -1,15 +1,8 @@
 package io.legado.app.ui2.reading
 
-import io.legado.app.ui2.reading.state.Empty
 import io.legado.app.ui2.reading.state.EmptyReason
-import io.legado.app.ui2.reading.state.Error
-import io.legado.app.ui2.reading.state.NextPage
-import io.legado.app.ui2.reading.state.OpenCatalog
-import io.legado.app.ui2.reading.state.PickSkin
-import io.legado.app.ui2.reading.state.PrevPage
 import io.legado.app.ui2.reading.state.ReadingEvent
 import io.legado.app.ui2.reading.state.ReadingUiState
-import io.legado.app.ui2.reading.state.TapCenter
 import io.legado.app.ui2.skin.model.SkinId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -56,7 +49,7 @@ class ReadingUiStateTest {
 
     @Test
     fun `empty state retains reason hint action label`() {
-        val state = Empty(
+        val state = ReadingUiState.Empty(
             reason = EmptyReason.NoContent,
             hint = "这一章暂时没有正文。",
             actionLabel = "换一章看看",
@@ -68,26 +61,26 @@ class ReadingUiStateTest {
 
     @Test
     fun `empty state hint is never blank`() {
-        val state = Empty(EmptyReason.NoBook, "回书架挑一本书。", null)
+        val state = ReadingUiState.Empty(EmptyReason.NoBook, "回书架挑一本书。", null)
         assertTrue(state.hint.isNotBlank())
     }
 
     @Test
     fun `empty state action label may be null`() {
-        val state = Empty(EmptyReason.FilteredOut, "放宽筛选后再试。", null)
+        val state = ReadingUiState.Empty(EmptyReason.FilteredOut, "放宽筛选后再试。", null)
         assertNull(state.actionLabel)
     }
 
     @Test
     fun `error state retains reason and retryable flag`() {
-        val state = Error(reason = "网络断开", retryable = true)
+        val state = ReadingUiState.Error(reason = "网络断开", retryable = true)
         assertEquals("网络断开", state.reason)
         assertTrue(state.retryable)
     }
 
     @Test
     fun `error state non retryable flag retained`() {
-        val state = Error(reason = "书籍已损坏", retryable = false)
+        val state = ReadingUiState.Error(reason = "书籍已损坏", retryable = false)
         assertFalse(state.retryable)
     }
 
@@ -98,20 +91,20 @@ class ReadingUiStateTest {
 
     @Test
     fun `tap center next prev are singleton events`() {
-        assertTrue(TapCenter is ReadingEvent)
-        assertTrue(NextPage is ReadingEvent)
-        assertTrue(PrevPage is ReadingEvent)
+        assertTrue(ReadingEvent.TapCenter is ReadingEvent)
+        assertTrue(ReadingEvent.NextPage is ReadingEvent)
+        assertTrue(ReadingEvent.PrevPage is ReadingEvent)
     }
 
     @Test
     fun `open catalog retains chapter index`() {
-        val event = OpenCatalog(chapterIndex = 7)
+        val event = ReadingEvent.OpenCatalog(chapterIndex = 7)
         assertEquals(7, event.chapterIndex)
     }
 
     @Test
     fun `pick skin retains skin id`() {
-        val event = PickSkin(skinId = SkinId("silk-ink-gold"))
+        val event = ReadingEvent.PickSkin(skinId = SkinId("silk-ink-gold"))
         assertEquals("silk-ink-gold", event.skinId.value)
     }
 }
