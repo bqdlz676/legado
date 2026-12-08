@@ -18,6 +18,7 @@ class PageturnHost {
 
     private var configured: Boolean = false
 
+    /** 事件入口：先累计事件总数再分发；失败态保留已有进度不回滚，越界页码就近夹到合法区间。 */
     fun dispatch(event: TurnEvent): TurnState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

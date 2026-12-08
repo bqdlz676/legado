@@ -27,6 +27,7 @@ class PagethemeHost {
 
     private val rows: Map<String, ThemeRow> = buildRows()
 
+    /** 事件入口：先累计事件总数再分发；未知主题回落 Failed 不改动已有令牌，过渡时长越界只钳位不改查表口径。 */
     fun dispatch(event: ThemeEvent): ThemeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

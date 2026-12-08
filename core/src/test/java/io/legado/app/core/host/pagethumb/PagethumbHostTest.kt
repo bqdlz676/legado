@@ -159,4 +159,25 @@ class PagethumbHostTest {
         val emptySnap = PagethumbStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `ready and rejected leave reason null`() {
+        val ready = hostWithTotal(24)
+        assertEquals(null, ready.reason)
+
+        val rejected = PagethumbHost()
+        rejected.dispatch(PagethumbEvent.MoveTo(5))
+        assertEquals(ThumbRole.REJECTED, rejected.lastMark)
+        assertEquals(null, rejected.reason)
+    }
+
+    @Test
+    fun `shrinking total clamps current and marks clamped`() {
+        val h = hostWithTotal(24)
+        h.dispatch(PagethumbEvent.MoveTo(8))
+        h.dispatch(PagethumbEvent.SetTotal(5))
+        assertEquals(5, h.state.current)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(ThumbRole.CLAMPED, h.lastMark)
+    }
 }
