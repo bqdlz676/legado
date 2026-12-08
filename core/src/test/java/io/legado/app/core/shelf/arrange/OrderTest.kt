@@ -73,7 +73,9 @@ class OrderTest {
             listOf(book("1", "甲", "鲁迅"), book("2", "乙", "巴金"), book("3", "丙", "茅盾")),
             ArrangeOrderKey.AUTHOR,
         )
-        assertEquals(listOf("巴金", "鲁迅", "茅盾"), report.ordered.map { it.book.author })
+        // author 档走 compareText（UTF-16 码元序，KDoc 明确不引 Collator / 拼音资产）；
+        // 仓内无拼音回调，回落码元序：巴 U+5DF4 < 茅 U+8305 < 鲁 U+9C81。
+        assertEquals(listOf("巴金", "茅盾", "鲁迅"), report.ordered.map { it.book.author })
     }
 
     @Test

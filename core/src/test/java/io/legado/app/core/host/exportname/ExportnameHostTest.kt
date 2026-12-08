@@ -62,7 +62,7 @@ class ExportnameHostTest {
     @Test
     fun `negative sequence is clamped to zero`() {
         val h = host()
-        val r = compose(h, sequence = -7)
+        val r = compose(h, sequence = -7, suffix = "txt")
         assertEquals(0, r.sequence)
         assertEquals("庄子-1970-01-01-000.txt", r.fileName)
     }
@@ -84,7 +84,7 @@ class ExportnameHostTest {
     @Test
     fun `date stamp derives from nowMs without calendar api`() {
         val h = host()
-        val r = compose(h, nowMs = 86_400_000L)
+        val r = compose(h, nowMs = 86_400_000L, suffix = "txt")
         assertEquals("庄子-1970-01-02-001.txt", r.fileName)
     }
 

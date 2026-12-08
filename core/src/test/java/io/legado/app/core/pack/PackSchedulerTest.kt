@@ -128,6 +128,8 @@ class PackSchedulerTest {
         // 构造期进度回调里要回写同一编排器；局部 val 在自身初始化器内不可见，先用可空占位持有，
         // 构造完成后再取出非空实例供后续批次调用（回调在 runBatch 执行期才触发，引用届时已就位）。
         var schedulerRef: PackScheduler? = null
+        // 撤选只在第一批生效一次；第二批重新选中 b 后续传不得被同一回调再次撤选。
+        var deselectedOnce = false
         schedulerRef = PackScheduler(
             manifest = manifestFull,
             planner = planner,
@@ -137,7 +139,8 @@ class PackSchedulerTest {
             urlOf = { "url/${it.packId}" },
             onProgress = { p ->
                 // b 下出第一块后撤选：触发取消探针在下一块边界停流。
-                if (p.packId == "b" && p.state == PackState.Downloading && p.downloaded > 0) {
+                if (p.packId == "b" && p.state == PackState.Downloading && p.downloaded > 0 && !deselectedOnce) {
+                    deselectedOnce = true
                     schedulerRef!!.updateSelection(PackSelection(chosen = setOf("a")))
                 }
             },

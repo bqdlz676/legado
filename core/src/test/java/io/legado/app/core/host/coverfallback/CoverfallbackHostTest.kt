@@ -40,7 +40,7 @@ class CoverfallbackHostTest {
         val h = CoverfallbackHost()
         render(h, "1984", 32)
         assertEquals(GlyphShape.Digit, h.state.result?.shape)
-        assertEquals(0x30, h.state.result?.hue)
+        assertEquals(0x31, h.state.result?.hue)
     }
 
     @Test

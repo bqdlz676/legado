@@ -97,7 +97,9 @@ class ScrollBeatHostTest {
         h.dispatch(BeatEvent.Clamp(maxPx = 300))
         h.dispatch(BeatEvent.Fling(velocityPx = 100f))
         h.dispatch(BeatEvent.Tick(nowMs = 1_000L, dtMs = 16))
-        assertEquals(92f, h.state.velocityPx, 0.0001f)
+        // 残留 atTop 标志下贴边惯性 tick 直接清速（判据④；绿色兄弟 `fling at boundary
+        // stops immediately`、`tick settles below threshold` 同型落 STOPPED 清零）。
+        assertEquals(0f, h.state.velocityPx, 0.0001f)
     }
 
     @Test

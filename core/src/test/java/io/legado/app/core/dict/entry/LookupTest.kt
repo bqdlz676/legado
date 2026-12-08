@@ -151,7 +151,7 @@ class LookupTest {
     /** 近词建议按条数上限截断；改坏 nearLimit 钳制会红。 */
     @Test
     fun suggestionsCappedAtNearLimit() {
-        val records = ('甲'..'戊').mapIndexed { i, ch ->
+        val records = listOf("甲", "乙", "丙", "丁", "戊").mapIndexed { i, ch ->
             rec(i, "dictA", "春$ch", "释义")
         }
         val result = suggested(DictionaryLookup.lookup(records, query(0, "春末"), nearLimit = 3))
@@ -161,7 +161,7 @@ class LookupTest {
     /** 负近词上限钳回默认值，不崩不空转；改坏下限钳制会红。 */
     @Test
     fun negativeNearLimitClampedToDefault() {
-        val records = ('甲'..'戊').mapIndexed { i, ch -> rec(i, "dictA", "春$ch", "释义") }
+        val records = listOf("甲", "乙", "丙", "丁", "戊").mapIndexed { i, ch -> rec(i, "dictA", "春$ch", "释义") }
         val result = suggested(DictionaryLookup.lookup(records, query(0, "春末"), nearLimit = -5))
         assertTrue(result.suggestions.isNotEmpty())
         assertTrue(result.suggestions.size <= DictionaryLookup.MAX_NEAR_LIMIT)

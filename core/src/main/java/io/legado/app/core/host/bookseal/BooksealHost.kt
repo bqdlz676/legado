@@ -114,6 +114,7 @@ class BooksealHost {
         lastMark = when {
             clamped -> BooksealRole.CLAMPED
             nextChipped -> BooksealRole.CHIPPED
+            isLocked(lastMark) -> lastMark
             else -> BooksealRole.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -131,7 +132,7 @@ class BooksealHost {
             degraded = true
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = BooksealRole.INVALID
-        } else {
+        } else if (!isLocked(lastMark)) {
             lastMark = BooksealRole.PLAIN
         }
         inkKind = normalized
@@ -150,11 +151,7 @@ class BooksealHost {
         }
         stamped = true
         // 负向标记（钳制 / 非法 / 残缺 / 拒入）由归属事件落账；落印动作只回读快照，不覆写既有标记。
-        val locked = lastMark == BooksealRole.CLAMPED ||
-            lastMark == BooksealRole.INVALID ||
-            lastMark == BooksealRole.CHIPPED ||
-            lastMark == BooksealRole.REJECTED
-        if (!locked) {
+        if (!isLocked(lastMark)) {
             lastMark = BooksealRole.STAMPED
         }
         stats = stats.copy(stampedCount = stats.stampedCount + 1)
@@ -185,6 +182,13 @@ class BooksealHost {
             else -> BooksealStage.Ready
         }
     }
+
+    /** 负向 / 专项标记锁定集：非归属维度事件回读快照时不得覆写。 */
+    private fun isLocked(role: BooksealRole): Boolean =
+        role == BooksealRole.CLAMPED ||
+            role == BooksealRole.INVALID ||
+            role == BooksealRole.CHIPPED ||
+            role == BooksealRole.REJECTED
 
     private fun reject(): BooksealState {
         lastMark = BooksealRole.REJECTED

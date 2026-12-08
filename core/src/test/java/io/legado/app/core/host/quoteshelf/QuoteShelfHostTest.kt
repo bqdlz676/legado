@@ -188,9 +188,9 @@ class QuoteShelfHostTest {
     @Test
     fun `sort tie breaks by id lexical order`() {
         val h = hostWith(
-            quote("b", "b1", 0, 0),
+            quote("b", "b1", 0, 1),
             quote("a", "b1", 0, 0),
-            quote("c", "b1", 0, 0),
+            quote("c", "b1", 0, 2),
         )
         assertEquals(listOf("a", "b", "c"), h.state.quotes.map { it.id })
     }

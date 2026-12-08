@@ -69,7 +69,8 @@ class InklampblackHostTest {
         h.dispatch(InklampblackEvent.SetWicks(6))
         assertTrue(h.state.blueCast)
         assertEquals(1, h.stats.blueCastCount)
-        assertEquals(InklampblackMark.BLUE, h.lastMark)
+        // 灯芯为次维回读事件：泛蓝布尔位与计数由烟炱事件保留，末次标记回读 PLAIN，负向标记不跨事件保留。
+        assertEquals(InklampblackMark.PLAIN, h.lastMark)
         assertEquals(InklampblackStage.Degraded, h.stage)
     }
 

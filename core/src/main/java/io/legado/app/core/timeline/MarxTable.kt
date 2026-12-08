@@ -68,7 +68,9 @@ object MarxTable {
             val trimmed = raw.trim()
             if (trimmed.isEmpty() || trimmed.startsWith("#")) return@forEachIndexed
 
-            val fields = trimmed.split("\t", limit = COLUMN_COUNT)
+            // 先按原始行切列：整行 trim 会吃掉尾随列分隔符，使末列空摘句的六列行被误判成缺列；
+            // 各字段取值时再单独 trim（可空列留 null，非空列留空串）。
+            val fields = raw.split("\t", limit = COLUMN_COUNT)
             if (fields.size < COLUMN_COUNT) {
                 warnings.add("第 $lineNo 行缺列：${fields.size}/$COLUMN_COUNT，缺失列按空处理，行保留")
             }

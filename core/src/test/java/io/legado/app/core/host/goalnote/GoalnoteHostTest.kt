@@ -54,7 +54,7 @@ class GoalnoteHostTest {
     // 正例 · 页数持平：走向 FLAT，主指标 NONE。
     @Test
     fun `flat trend no leading`() {
-        val host = submit(2, 180, 150, 2, 180, 140)
+        val host = submit(2, 180, 150, 2, 180, 150)
         assertEquals(NoteTrend.FLAT, host.state().trend)
         assertEquals(NoteMetric.NONE, host.state().leading)
     }

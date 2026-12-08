@@ -87,6 +87,11 @@ class QuoteShelfHost {
             rejectedCount = stats.rejectedCount + rejected,
             dedupedCount = stats.dedupedCount + deduped,
         )
+        lastMark = when {
+            rejected > 0 -> QuoteMark.REJECTED
+            deduped > 0 -> QuoteMark.DEGRADED
+            else -> QuoteMark.PLAIN
+        }
         stage = QuoteStage.Ready
         reason = null
         publish()

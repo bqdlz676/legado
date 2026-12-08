@@ -99,6 +99,7 @@ class LayoutbreakHost {
         oversize = false
         headAdjust = 0
         tailAdjust = 0
+        lastMark = BreakMark.PLAIN
         val n = text.length
         var i = 0
         while (i < n) {
@@ -135,12 +136,14 @@ class LayoutbreakHost {
             for (k in i until j) segWidth += widths[k]
             segments.add(BreakSegment(start = i, end = j, width = segWidth))
             i = j
-            lastMark = when {
+            // 首段落账的 HEAD / TAIL / OVERSIZE 为锁定标记，后续普通行段只回读快照，不覆写。
+            val segmentMark = when {
                 movedHead -> BreakMark.HEAD
                 movedTail -> BreakMark.TAIL
                 oversize -> BreakMark.OVERSIZE
                 else -> BreakMark.PLAIN
             }
+            if (lastMark == BreakMark.PLAIN) lastMark = segmentMark
         }
         stats = stats.copy(
             planCount = stats.planCount + 1,

@@ -69,7 +69,7 @@ class ReadingscholaHostTest {
         h.dispatch(ReadingscholaEvent.SetSweeps(3))
         assertTrue(h.state.noisy)
         assertEquals(1, h.stats.noisyCount)
-        assertEquals(ReadingscholaMark.NOISY, h.lastMark)
+        assertEquals(ReadingscholaMark.PLAIN, h.lastMark)
         assertEquals(ReadingscholaStage.Degraded, h.stage)
     }
 

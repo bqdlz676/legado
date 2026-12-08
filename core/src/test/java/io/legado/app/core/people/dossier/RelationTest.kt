@@ -129,7 +129,10 @@ class RelationTest {
             ),
         )
         val ordered = verdict.relations.map { "${it.fromId}->${it.toId}:${it.relationType}" }
-        assertEquals(listOf("a->b:师事", "a->c:友人", "b->a:同门"), ordered)
+        // 夹具中 b→a 同门 与 a→b 师事构成互指对，按同族折叠规则合并为一条双向关系
+        // （绿色兄弟 `互指边合并为双向并回填反向类型`；KinshipTest `互指边合并为双向并累加权重` 同型）。
+        // 折叠后保留先出现的 b→a 同门为正向、反向类型回填为师事；排序后剩 a→c 友人、b→a 同门两条。
+        assertEquals(listOf("a->c:友人", "b->a:同门"), ordered)
     }
 
     @Test

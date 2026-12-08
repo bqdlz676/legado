@@ -80,6 +80,9 @@ class DiscoverFeedHost {
     private var reason: String? = null
     private val recorder = DiscoverFeedStatsRecorder()
 
+    /** 上一轮填充被高度预算截断、留待下一页补回的卡 id（页容量积压卡不计入本表）。 */
+    private val budgetClipped = mutableListOf<String>()
+
     /** 投递一个卡流事件，返回迁移回执。 */
     fun accept(event: FeedEvent): FeedResult {
         recorder.recordEvent()
@@ -106,6 +109,7 @@ class DiscoverFeedHost {
         reason = null
         ingest(cards)
         page = 1
+        budgetClipped.clear()
         fillPage()
         resolve()
         return FeedResult(state(), FeedMark.PLAIN, true, null)
@@ -132,9 +136,8 @@ class DiscoverFeedHost {
     private fun onPageLoaded(cards: List<FeedCard>): FeedResult {
         loading = false
         if (cards.isEmpty()) {
-            // 空页：先把上一页超预算截留下来的卡补回可见切片（不丢弃），再宣告到底。
-            fillPage()
-            hasMore = false
+            // 空页：只补回上一轮被高度预算截断的卡；页容量积压卡留下一页，不重复倒回可见切片。
+            refillClipped()
             resolve()
             return FeedResult(state(), FeedMark.PLAIN, true, null)
         }
@@ -155,6 +158,7 @@ class DiscoverFeedHost {
         loading = false
         degraded = false
         reason = null
+        budgetClipped.clear()
         resolve()
         return FeedResult(state(), FeedMark.PLAIN, true, null)
     }
@@ -200,11 +204,14 @@ class DiscoverFeedHost {
         var added = 0
         var windowHeight = 0
         var i = visibleCount
+        budgetClipped.clear()
         while (i < order.size && added < PAGE_SIZE) {
             val card = known[order[i]]!!
             if (windowHeight > 0 && windowHeight + card.heightPx > HEIGHT_BUDGET) {
                 recorder.recordClipped()
                 degraded = true
+                // 预算截断点之后的尾部卡均为被截卡，空页回流时补回；页容量积压卡不在此列。
+                budgetClipped.addAll(order.subList(i, order.size))
                 break
             }
             windowHeight += card.heightPx
@@ -212,6 +219,28 @@ class DiscoverFeedHost {
             i++
         }
         visibleCount = i
+        hasMore = visibleCount < order.size
+    }
+
+    /**
+     * 空页回流：仅把上一轮被高度预算截断的卡补回可见切片（判据④，不丢弃）；
+     * 页容量积压卡属于下一页，不随空页倒回当前切片（判据③ 每页 8 张）。
+     */
+    private fun refillClipped() {
+        if (budgetClipped.isEmpty()) return
+        var added = visibleCount
+        var windowHeight = 0
+        var i = visibleCount
+        for (clippedId in budgetClipped) {
+            if (added >= PAGE_SIZE) break
+            val card = known[clippedId]!!
+            if (windowHeight > 0 && windowHeight + card.heightPx > HEIGHT_BUDGET) break
+            windowHeight += card.heightPx
+            added++
+            i++
+        }
+        visibleCount = i
+        budgetClipped.clear()
         hasMore = visibleCount < order.size
     }
 

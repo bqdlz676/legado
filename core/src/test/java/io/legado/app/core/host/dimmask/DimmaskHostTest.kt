@@ -105,7 +105,10 @@ class DimmaskHostTest {
         compose(h, 1.50f, 0.20f)
         assertEquals(1f, h.state.sysBrightness, eps)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(DimmaskMark.CLAMPED, h.lastMark)
+        // 次维遮罩事件只回读快照，负向钳制标记不跨事件保留（同族回读兄弟：Inkturquoise
+        // `grain event reads back dulled without double counting`、Shelfapophyge
+        // `radius event reads back broken without double counting` 均落 PLAIN）。
+        assertEquals(DimmaskMark.PLAIN, h.lastMark)
     }
 
     @Test

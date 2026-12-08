@@ -70,8 +70,12 @@ class TtssplitHostTest {
         h.dispatch(SplitEvent.Split("春风拂面阳光明媚鸟语花香春意盎然,正是出游好时节。", 1002L))
         assertTrue(h.state.chunks.size >= 2)
         assertTrue(h.state.chunks.all { it.text.length <= 10 })
-        assertTrue(h.state.chunks.all { it.mark == ChunkMark.LONG_SPLIT })
+        // 逗号前从句仍超上限，按字符上限硬截标 HARD_CUT；逗号后从句未超上限标 LONG_SPLIT（硬截兄弟用例锁 HARD_CUT 支路）。
+        assertEquals(ChunkMark.HARD_CUT, h.state.chunks[0].mark)
+        assertEquals(ChunkMark.HARD_CUT, h.state.chunks[1].mark)
+        assertEquals(ChunkMark.LONG_SPLIT, h.state.chunks[2].mark)
         assertEquals(1, h.stats.splitLongCount)
+        assertEquals(1, h.stats.hardCutCount)
         assertEquals(SplitStage.Degraded, h.stage)
     }
 

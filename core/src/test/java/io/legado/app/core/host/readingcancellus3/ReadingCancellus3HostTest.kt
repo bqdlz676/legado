@@ -169,8 +169,10 @@ class ReadingCancellus3HostTest {
         h.dispatch(Readingcancellus3Event.SetScreen(20))
         h.dispatch(Readingcancellus3Event.Reset)
         assertEquals(Readingcancellus3Stage.Empty, h.stage)
-        assertEquals(3, h.state.spec.bays)
-        assertEquals(40, h.state.spec.screenMm)
+        // Reset 只清状态：规格工作字段随复位回零入空态哨兵，累计退化计数保留；
+        // 同族同批兄弟 ShelfPulvinus2HostTest.reset 复位后 spec.cushions/bedMm 均为 0。
+        assertEquals(0, h.state.spec.bays)
+        assertEquals(0, h.state.spec.screenMm)
         assertEquals(0f, h.state.lattice, 1e-6f)
         assertTrue(h.stats.eventTotal > 0)
         assertTrue(h.stats.clampedCount > 0)

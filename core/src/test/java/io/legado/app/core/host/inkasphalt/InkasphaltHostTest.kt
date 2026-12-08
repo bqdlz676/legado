@@ -69,7 +69,8 @@ class InkasphaltHostTest {
         h.dispatch(InkasphaltEvent.SetMesh(300))
         assertTrue(h.state.bloom)
         assertEquals(1, h.stats.bloomCount)
-        assertEquals(InkasphaltMark.BLOOM, h.lastMark)
+        // 目数为次维回读事件：起霜布尔位与计数由纯度事件保留，末次标记回读 PLAIN，负向标记不跨事件保留。
+        assertEquals(InkasphaltMark.PLAIN, h.lastMark)
         assertEquals(InkasphaltStage.Degraded, h.stage)
     }
 

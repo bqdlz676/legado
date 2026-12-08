@@ -108,8 +108,8 @@ class Inkgraphite2Host {
         }
         val clamped = n < POWDER_MIN || n > POWDER_MAX
         val powderClamped = n.coerceIn(POWDER_MIN, POWDER_MAX)
-        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (powderSet && powderClamped == powder && clay == this.clay) {
+        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态；钳制回落同值不算幂等。
+        if (!clamped && powderSet && powderClamped == powder && clay == this.clay) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkgraphite2Mark.IDEMPOTENT
             return publish()
@@ -152,8 +152,8 @@ class Inkgraphite2Host {
 
         val clamped = v < CLAY_MIN || v > CLAY_MAX
         val clayClamped = v.coerceIn(CLAY_MIN, CLAY_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (powderSet && clayClamped == clay && powder == this.powder) {
+        // 判据⑤：归一后规格完全相同才幂等；钳制回落同值不算幂等。
+        if (!clamped && powderSet && clayClamped == clay && powder == this.powder) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkgraphite2Mark.IDEMPOTENT
             return publish()

@@ -34,8 +34,14 @@ runs:
         # 1) 打开 --info：确认卡住的是 :app:compileAppDebugKotlin 本身还是它在等锁/等缓存；
         # 2) Kotlin daemon 堆显式收敛到 3g 并限 workers，避免与 Gradle 侧抢内存；
         # 3) --offline=false 保持联网解析不变。
+        # 2026-12-09 第四轮实证（run 48145540095，KSP1 开关无效）：宿主机 15Gi 内存被两个 JVM
+        # 吃满（11Gi used、swap 1.4Gi），Gradle daemon 到 jcmd attach 都 10.5s 无响应，GC 线程
+        # 各烧 21s CPU —— 是内存/并行度导致的抖动停滞，不是死锁。verify 车道编同一份源码只要
+        # 7 分钟，差别在包车道还要并排编 :screenshot/:core/:modules 并做 dex。
+        # 处置：串行化并行编译（--max-workers=2 + 关 org.gradle.parallel），并把 Kotlin daemon
+        # 恢复默认 5g（上一轮压到 3g 后停滞点反而前移到 KSP 任务内部）。
         ./gradlew assembleDebug --no-daemon --build-cache --console=plain --stacktrace \
-          -Dkotlin.daemon.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" --max-workers=4 --info \
+          --max-workers=2 -Dorg.gradle.parallel=false --info \
           2>&1 | tee gradle-assemble-debug.log
       shell: bash
 

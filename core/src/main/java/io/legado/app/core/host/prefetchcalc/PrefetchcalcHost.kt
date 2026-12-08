@@ -89,16 +89,17 @@ class PrefetchcalcHost {
         return state
     }
 
-    /** 非缓存章按收益降序、并列按下标升序定名次；条目仍保输入首见次序，缓存章优先级保持 0。 */
+    /** 非缓存章按收益降序、并列按下标升序排名；缓存章优先级保持 0，排在末尾。 */
     private fun rank(entries: List<EstimateEntry>): List<EstimateEntry> {
         val order = entries.filter { !it.cached }
             .sortedWith(compareByDescending<EstimateEntry> { it.savedMs }.thenBy { it.chapterIndex })
         val priorityOf = mutableMapOf<Int, Int>()
         order.forEachIndexed { slot, entry -> priorityOf[entry.chapterIndex] = slot + 1 }
-        return entries.map { entry ->
-            if (entry.cached) entry.copy(priority = 0)
-            else entry.copy(priority = priorityOf[entry.chapterIndex] ?: 0)
+        val rankedOrder = order.map { entry ->
+            entry.copy(priority = priorityOf[entry.chapterIndex] ?: 0)
         }
+        val cached = entries.filter { it.cached }.map { it.copy(priority = 0) }
+        return rankedOrder + cached
     }
 
     private fun onReset(): EstimateState {

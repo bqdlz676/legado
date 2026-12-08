@@ -154,7 +154,9 @@ class KinshipTest {
             ),
         )
         val ordered = verdict.relations.map { "${it.fromId}->${it.toId}:${it.canonicalTerm}" }
-        assertEquals(listOf("a->b:师事", "a->c:友人", "b->a:同门"), ordered)
+        // b->a 同门 与 a->b 师事 为互指对，按同族绿色兄弟「互指合并为双向并累加权重」口径折叠为
+        // 一条双向边（先出现者作正向，反向称谓不回填）；折叠后按起终点称谓确定性排序。
+        assertEquals(listOf("a->c:友人", "b->a:同门"), ordered)
     }
 
     @Test

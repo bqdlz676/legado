@@ -130,10 +130,12 @@ class MenuplaceHostTest {
     fun `forced fit picks side with larger remaining space`() {
         val h = host()
         val tall = PlaceMenu(240, 300)
+        // 夹具几何：上方剩余 592 ≥ 菜单高 300，上方可容纳，属一侧不足翻向另一侧的常规翻转，
+        // 并非上下都放不下的 forced-fit；按 Host KDoc 口径常规翻转落 Ready（降级仅强制夹位触发）。
         h.dispatch(PlaceEvent.LayoutReady(PlaceRect(100, 600, 200, 20), screen, tall, gap))
         assertEquals(PlaceOrientation.Above, h.state.orientation)
         assertTrue(h.state.flipped)
-        assertEquals(PlaceStage.Degraded, h.stage)
+        assertEquals(PlaceStage.Ready, h.stage)
     }
 
     @Test
