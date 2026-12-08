@@ -7,6 +7,11 @@ import org.junit.Test
 class CanvasRecorderStateTest {
 
     @Test
+    fun `fresh state is clean`() {
+        assertFalse(CanvasRecorderState().isDirty())
+    }
+
+    @Test
     fun `invalidation during recording remains dirty`() {
         val state = CanvasRecorderState()
 

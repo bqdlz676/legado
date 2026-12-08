@@ -98,10 +98,12 @@ object BitmapUtils {
         return size
     }
 
+    /** 整体驱逐尺寸缓存；换目录或清空后旧路径与文件状态失配，整表清避免命中过期尺寸。 */
     fun clearImageSizeCache() {
         imageSizeCache.evictAll()
     }
 
+    /** 单路径剔缓存；只失效这一条，不必整表重算。 */
     @Synchronized
     fun removeImageSizeCache(path: String) {
         imageSizeCache.remove(path)
@@ -123,7 +125,7 @@ object BitmapUtils {
     }
 
     /**
-     * 解析点九图片
+     * 解析点九图片；走 NinePatchDrawable 专用入口，普通 BitmapFactory 读不出拉伸边定义。
      */
     @Throws(IOException::class)
     fun decodeNinePatchDrawable(path: String): Drawable? {
@@ -174,6 +176,10 @@ object BitmapUtils {
         }
     }
 
+    /**
+     * 按后缀判 HEIF 路径；先剥查询串与片段再判后缀。
+     * 为什么先剥 URL 尾巴：参数或锚点里的 heic 字样不该当成图片格式，剥掉才不会误判。
+     */
     internal fun isHeifPath(path: String): Boolean {
         val cleanPath = path.substringBefore('?').substringBefore('#')
         return cleanPath.endsWith(".heic", ignoreCase = true) ||
@@ -223,6 +229,10 @@ object BitmapUtils {
         }
     }
 
+    /**
+     * 扫 `ispe` 盒取宽高；多盒命中时取面积最大者。
+     * 为什么取最大面积：压缩盒里可能带占位小尺寸，最大的一版才是实际渲染图尺寸。
+     */
     internal fun findHeifImageDimensions(
         bytes: ByteArray,
         length: Int = bytes.size,
@@ -482,6 +492,10 @@ object BitmapUtils {
      * @param bitmap
      * @return
      */
+    /**
+     * 位图转字节流；JPEG 质量 90 平衡体积与画质，PNG 下质量参数被忽略。
+     * 为什么走压缩编码：裸像素进流体积过大，压缩后再喂给上传/写盘链路更省带宽。
+     */
     fun toInputStream(bitmap: Bitmap): InputStream {
         val bos = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, 90 /*ignored for PNG*/, bos)
@@ -491,7 +505,8 @@ object BitmapUtils {
 }
 
 /**
- * 获取指定宽高的图片
+ * 缩放到指定宽高并回收旧图。
+ * 为什么缩放后立刻 recycle：新旧两张位图不能同时驻留，旧图不回收会叠加撑高内存峰值。
  */
 fun Bitmap.resizeAndRecycle(newWidth: Int, newHeight: Int): Bitmap {
     //获取新的bitmap
