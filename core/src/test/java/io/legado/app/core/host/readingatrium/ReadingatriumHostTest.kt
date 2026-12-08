@@ -160,4 +160,29 @@ class ReadingatriumHostTest {
         val emptySnap = ReadingatriumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `gloom clears when skylight raised`() {
+        val h = ReadingatriumHost()
+        h.dispatch(ReadingatriumEvent.SetArea(10000f))
+        h.dispatch(ReadingatriumEvent.SetSkylight(0f))
+        assertTrue(h.state.gloom)
+        h.dispatch(ReadingatriumEvent.SetSkylight(0.5f))
+        assertFalse(h.state.gloom)
+        assertEquals(1, h.stats.gloomCount)
+        assertEquals(0.405f, h.state.flux, 1e-4f)
+        assertEquals(ReadingatriumStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `non finite skylight fails and event total`() {
+        val h = ReadingatriumHost()
+        h.dispatch(ReadingatriumEvent.SetArea(400000f))
+        h.dispatch(ReadingatriumEvent.SetSkylight(Float.NaN))
+        assertEquals(ReadingatriumStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(2, h.stats.eventTotal)
+        h.dispatch(ReadingatriumEvent.SetSkylight(0.5f))
+        assertEquals(ReadingatriumStage.Failed, h.stage)
+    }
 }
