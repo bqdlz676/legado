@@ -161,4 +161,22 @@ class InkceladonHostTest {
         val emptySnap = InkceladonStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names glaze field`() {
+        val h = InkceladonHost()
+        h.dispatch(InkceladonEvent.SetGlaze(Float.NaN))
+        assertTrue(h.reason!!.contains("釉料量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkceladonHost()
+        h.dispatch(InkceladonEvent.SetGlaze(60f))
+        h.dispatch(InkceladonEvent.SetTemp(Float.POSITIVE_INFINITY))
+        h.dispatch(InkceladonEvent.Reset)
+        assertEquals(InkceladonStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkceladonMark.PLAIN, h.lastMark)
+    }
 }
