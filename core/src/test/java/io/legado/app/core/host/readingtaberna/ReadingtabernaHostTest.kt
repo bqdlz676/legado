@@ -160,4 +160,17 @@ class ReadingtabernaHostTest {
         assertEquals(0.25f, h.state.liveliness, 1e-4f)
         assertFalse(h.state.noisy)
     }
+
+    // 嘈杂状态延续到酒坛事件时，酒坛事件只回读标记，不二次累计嘈杂计数。
+    @Test
+    fun `remaining noisy on amphora event does not increment count again`() {
+        val h = ReadingtabernaHost()
+        h.dispatch(ReadingtabernaEvent.SetSeats(9))
+        h.dispatch(ReadingtabernaEvent.SetAmphorae(30))
+        assertTrue(h.state.noisy)
+        assertEquals(1, h.stats.noisyCount)
+        h.dispatch(ReadingtabernaEvent.SetAmphorae(20))
+        assertTrue(h.state.noisy)
+        assertEquals(1, h.stats.noisyCount)
+    }
 }

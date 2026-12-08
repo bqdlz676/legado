@@ -182,4 +182,15 @@ class ShelfkerfHostTest {
         assertEquals(30f, h.state.spec.bookThicknessDeltaMm, 0.0001f)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `remaining pinching on delta event does not increment count again`() {
+        val h = ShelfkerfHost()
+        h.dispatch(ShelfkerfEvent.SetGap(0f))
+        h.dispatch(ShelfkerfEvent.SetDelta(25f))
+        assertEquals(1, h.stats.pinchingCount)
+        h.dispatch(ShelfkerfEvent.SetDelta(26f))
+        assertEquals(1, h.stats.pinchingCount)
+        assertTrue(h.state.pinching)
+    }
 }

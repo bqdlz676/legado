@@ -152,4 +152,15 @@ class Shelfechinus2HostTest {
         val emptySnap = Shelfechinus2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `remaining bulbous on lobes event does not increment count again`() {
+        val h = Shelfechinus2Host()
+        h.dispatch(Shelfechinus2Event.SetLobes(12))
+        h.dispatch(Shelfechinus2Event.SetFlare(75))
+        assertEquals(1, h.stats.bulbousCount)
+        h.dispatch(Shelfechinus2Event.SetLobes(16))
+        assertEquals(1, h.stats.bulbousCount)
+        assertTrue(h.state.bulbous)
+    }
 }

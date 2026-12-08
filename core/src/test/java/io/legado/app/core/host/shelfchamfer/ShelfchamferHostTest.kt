@@ -52,7 +52,8 @@ class ShelfchamferHostTest {
         assertEquals(0.05f, h.state.grip, 1e-4f)
         assertTrue(h.state.burred)
         assertEquals(1, h.stats.burredCount)
-        assertEquals(ShelfchamferMark.BURRED, h.lastMark)
+        // lastMark 记最近一条事件：后到合规 edges 事件覆盖倒角的 BURRED，burred 状态由 state 回读保留。
+        assertEquals(ShelfchamferMark.PLAIN, h.lastMark)
         assertEquals(ShelfchamferStage.Degraded, h.stage)
     }
 

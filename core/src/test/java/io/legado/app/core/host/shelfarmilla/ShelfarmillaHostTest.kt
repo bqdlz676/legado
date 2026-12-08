@@ -198,4 +198,15 @@ class ShelfarmillaHostTest {
         assertEquals(12, h.state.spec.bandCount)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `remaining loose on ring event does not increment count again`() {
+        val h = ShelfarmillaHost()
+        h.dispatch(ShelfarmillaEvent.SetRing(10f))
+        h.dispatch(ShelfarmillaEvent.SetBands(1))
+        assertEquals(1, h.stats.looseCount)
+        h.dispatch(ShelfarmillaEvent.SetRing(60f))
+        assertEquals(1, h.stats.looseCount)
+        assertTrue(h.state.loose)
+    }
 }

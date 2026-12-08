@@ -126,7 +126,7 @@ class SearchEngineListHostTest {
     @Test
     fun `select enabled engine succeeds`() {
         val h = host()
-        h.accept(EngineEvent.DataReady(listOf(engine("e1", "一"), engine("e2", "二"))))
+        h.accept(EngineEvent.DataReady(listOf(engine("e1", "一", order = 1), engine("e2", "二", order = 2))))
         val result = h.accept(EngineEvent.Select("e2"))
         assertEquals(EngineMark.OK, result.mark)
         assertEquals("e2", stateOf(result).currentId)
@@ -197,7 +197,7 @@ class SearchEngineListHostTest {
         degraded.accept(EngineEvent.DataReady(listOf(engine("x", ""), engine("y", "二"))))
         assertTrue(degraded.state() is EngineHostState.Degraded)
         val ready = host()
-        ready.accept(EngineEvent.DataReady(listOf(engine("x", "一"), engine("y", "二"))))
+        ready.accept(EngineEvent.DataReady(listOf(engine("x", "一", order = 1), engine("y", "二", order = 2))))
         assertTrue(ready.state() is EngineHostState.Ready)
     }
 

@@ -180,4 +180,14 @@ class ShelfcupboardHostTest {
         assertEquals(10, h.state.spec.shelfCount)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `remaining double door on shelf event does not increment count again`() {
+        val h = ShelfcupboardHost()
+        h.dispatch(ShelfcupboardEvent.SetWidth(1500f))
+        assertEquals(1, h.stats.doubleDoorCount)
+        h.dispatch(ShelfcupboardEvent.DataReady(5))
+        assertEquals(1, h.stats.doubleDoorCount)
+        assertTrue(h.state.doubleDoor)
+    }
 }

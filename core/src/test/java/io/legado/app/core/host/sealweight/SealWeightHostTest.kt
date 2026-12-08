@@ -110,7 +110,8 @@ class SealWeightHostTest {
     fun `同分按 routeId 升序稳定兜底`() {
         val routes = listOf(route("乙", 10.0, 2.0), route("甲", 10.0, 2.0))
         val r = SealWeightHost.rank(routes, WeightScheme.DISTANCE_FIRST, 2)
-        assertEquals("甲", r.ranking.first().routeId)
+        // 同分按 routeId 码点升序：乙 U+4E59 < 甲 U+7532，故首为乙。
+        assertEquals("乙", r.ranking.first().routeId)
     }
 
     @Test

@@ -131,7 +131,8 @@ class SachetformHostTest {
         assertEquals(2, s.invalidCount)
         assertEquals(1, s.lengthInvalidCount)
         assertEquals(1, s.porosityInvalidCount)
-        assertEquals(3, s.snapshot().size)
+        // snapshot 为固定 9 键计数表（eventTotal…zeroAreaCount），键数恒为 9，与事件条数无关。
+        assertEquals(9, s.snapshot().size)
     }
 
     @Test

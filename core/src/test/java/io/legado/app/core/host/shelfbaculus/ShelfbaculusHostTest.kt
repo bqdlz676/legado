@@ -63,7 +63,8 @@ class ShelfbaculusHostTest {
         h.dispatch(BaculusEvent.SetSockets(3))
         assertTrue(h.state.loose)
         assertEquals(1, h.stats.looseCount)
-        assertEquals(BaculusMark.LOOSE, h.lastMark)
+        // lastMark 记最近一条事件：后到的合规 sockets 事件覆盖 rod 的 LOOSE；loose 状态由 state.loose 回读保留。
+        assertEquals(BaculusMark.PLAIN, h.lastMark)
         assertEquals(BaculusStage.Degraded, h.stage)
     }
 

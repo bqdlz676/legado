@@ -180,4 +180,14 @@ class SealStampHostTest {
         assertTrue(h.state.inkDensity in 0..1000)
         assertTrue(h.state.pressedArea >= 0)
     }
+
+    @Test
+    fun `remaining completed on spec event does not increment count again`() {
+        val h = host()
+        stamp(h, 1000)
+        assertEquals(1, h.stats.completedCount)
+        h.dispatch(StampEvent.Spec(side = 48, inkWet = 600, nowMs = 1700000000000L))
+        assertEquals(1, h.stats.completedCount)
+        assertTrue(h.state.completed)
+    }
 }

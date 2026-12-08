@@ -96,7 +96,8 @@ class ReliefpressHostTest {
         val s = h.gauge(-1, 1, 1L)
         assertEquals("pressure out of range", s.reason)
         assertEquals(PressStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        // snapshot 计数字段为 Long，期望值用 Long 字面量比较，值不变。
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -156,10 +157,11 @@ class ReliefpressHostTest {
         h.gauge(950, 1, 1700000000003L)
         h.gauge(-1, 1, 1700000000004L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["gauges"])
-        assertEquals(1, snap["noPressure"])
-        assertEquals(1, snap["over"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 计数字段为 Long，期望值用 Long 字面量比较，值不变。
+        assertEquals(4L, snap["gauges"])
+        assertEquals(1L, snap["noPressure"])
+        assertEquals(1L, snap["over"])
+        assertEquals(1L, snap["invalid"])
         assertEquals(1700000000004L, snap["lastStamp"])
     }
 }

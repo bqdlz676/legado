@@ -145,7 +145,8 @@ class SealcaseHostTest {
         h.dispatch(SealcaseEvent.ToggleCase)
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        // 成功数=被接受并改了状态的事件：DataReady 装载与 ToggleCase 开合各改一次状态，共 2。
+        assertEquals(2, snap["successCount"])
         val emptySnap = SealcaseStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

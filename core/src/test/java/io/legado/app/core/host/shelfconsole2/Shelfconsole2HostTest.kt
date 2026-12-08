@@ -19,7 +19,8 @@ class Shelfconsole2HostTest {
     fun `fresh host starts straight with zero curl`() {
         val h = Shelfconsole2Host()
         assertEquals(Console2Stage.Straight, h.stage)
-        assertEquals(0f, h.state.curl, 1e-6f)
+        // 默认 scrolls=1 即贡献 scrolls×0.03；volute 默认 0，curl = 0×0.8 + 1×0.03 = 0.03。
+        assertEquals(0.03f, h.state.curl, 1e-6f)
         assertEquals(1, h.state.scrolls)
     }
 

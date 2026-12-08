@@ -170,4 +170,47 @@ class ShelfCrepidoma2HostTest {
         assertFalse(h.state.buried)
         assertEquals(0, h.stats.buriedCount)
     }
+
+    @Test
+    fun `reset retains rejected buried idempotent counters`() {
+        val h = ShelfCrepidoma2Host()
+        h.dispatch(Shelfcrepidoma2Event.SetPlatform(300))
+        h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
+        h.dispatch(Shelfcrepidoma2Event.SetPlatform(200))
+        h.dispatch(Shelfcrepidoma2Event.SetPlatform(200))
+        h.dispatch(Shelfcrepidoma2Event.Reset)
+        assertEquals(Shelfcrepidoma2Stage.Empty, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(1, h.stats.buriedCount)
+        assertEquals(1, h.stats.idempotentCount)
+    }
+
+    @Test
+    fun `mixed batch tallies event success clamped`() {
+        val h = ShelfCrepidoma2Host()
+        h.dispatch(Shelfcrepidoma2Event.SetSteps(-3))
+        h.dispatch(Shelfcrepidoma2Event.SetPlatform(80))
+        h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
+        val snap = h.stats.snapshot()
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(2, snap["clampedCount"])
+    }
+
+    @Test
+    fun `platform before steps does not count as success`() {
+        val h = ShelfCrepidoma2Host()
+        h.dispatch(Shelfcrepidoma2Event.SetPlatform(300))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(0, h.stats.successCount)
+    }
+
+    @Test
+    fun `repeat rejected platform before steps keeps empty stage`() {
+        val h = ShelfCrepidoma2Host()
+        h.dispatch(Shelfcrepidoma2Event.SetPlatform(300))
+        h.dispatch(Shelfcrepidoma2Event.SetPlatform(400))
+        assertEquals(Shelfcrepidoma2Stage.Empty, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+    }
 }

@@ -139,7 +139,8 @@ class SearchInputHostTest {
         val h = host()
         h.dispatch(InputEvent.RestoreHistory(listOf("ok", null, "  ")))
         assertEquals(InputStage.Degraded, h.stage)
-        assertEquals(1, h.stats.skippedCount)
+        // null 与纯空白串 trim 后均为空，都按损坏条目跳过，共 2。
+        assertEquals(2, h.stats.skippedCount)
         assertEquals(listOf("ok"), h.history)
     }
 

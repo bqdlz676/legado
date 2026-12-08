@@ -103,7 +103,8 @@ class RelieflineHostTest {
         val s = h.gauge(4, 6, 0, 1L)
         assertEquals("paper thickness invalid", s.reason)
         assertEquals(LineStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        // snapshot 计数字段为 Long，期望值用 Long 字面量比较，值不变。
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -172,11 +173,12 @@ class RelieflineHostTest {
         h.gauge(4, 9, 12, 1700000000004L)
         h.gauge(4, 6, -1, 1700000000005L)
         val snap = h.stats().snapshot()
-        assertEquals(5, snap["gauges"])
-        assertEquals(1, snap["noLine"])
-        assertEquals(1, snap["noPress"])
-        assertEquals(1, snap["pierce"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 计数字段为 Long，期望值用 Long 字面量比较，值不变。
+        assertEquals(5L, snap["gauges"])
+        assertEquals(1L, snap["noLine"])
+        assertEquals(1L, snap["noPress"])
+        assertEquals(1L, snap["pierce"])
+        assertEquals(1L, snap["invalid"])
         assertEquals(1700000000005L, snap["lastStamp"])
     }
 }

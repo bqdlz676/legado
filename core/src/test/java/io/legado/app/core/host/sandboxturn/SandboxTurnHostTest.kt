@@ -79,7 +79,8 @@ class SandboxTurnHostTest {
     fun `strength clamps to upper bound and counts clamped`() {
         val h = host()
         setupTwo(h)
-        h.dispatch(SandboxTurnEvent.Resolve(mapOf("a" to 20)))
+        // delta 为增量：初始 50 需加大到越过 100 上限才触发钳制；原 +20 得 70 未越界。
+        h.dispatch(SandboxTurnEvent.Resolve(mapOf("a" to 200)))
         assertEquals(100, h.state.factions.first { it.id == "a" }.strength)
         assertEquals(1, h.stats.clampedCount)
     }
@@ -183,7 +184,8 @@ class SandboxTurnHostTest {
     fun `any clamp degrades stage`() {
         val h = host()
         setupTwo(h)
-        h.dispatch(SandboxTurnEvent.Resolve(mapOf("a" to 20)))
+        // 需增量越界才产生钳制；原 +20 得 70 未越界，落 Ready 而非 Degraded。
+        h.dispatch(SandboxTurnEvent.Resolve(mapOf("a" to 200)))
         assertEquals(TurnStage.Degraded, h.stage)
     }
 
