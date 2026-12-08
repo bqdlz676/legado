@@ -146,4 +146,48 @@ class JadepolishformHostTest {
         val bad = host.evaluate(JadepolishformInput(-1.0, 30.0, 8.0, 5.0, "plaque"))
         assertEquals(0.5, stats.successRatio(listOf(ok, bad)), delta)
     }
+
+    @Test
+    fun `单件成器率中位数等于自身`() {
+        val ok = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 5.0, "plaque"))
+        assertEquals(ok.yieldRate, stats.medianYield(listOf(ok)), delta)
+    }
+
+    @Test
+    fun `成器率极差等于最高减最低`() {
+        val a = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 5.0, "plaque"))
+        val b = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 5.0, "bead"))
+        assertEquals(a.yieldRate - b.yieldRate, stats.yieldSpread(listOf(a, b)), delta)
+    }
+
+    @Test
+    fun `平均去料量为成功件去料均值`() {
+        val ok = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 5.0, "disc"))
+        assertEquals(ok.removableVolumeMm3, stats.averageRemovable(listOf(ok)), delta)
+    }
+
+    @Test
+    fun `NaN 硬度去除速率记零`() {
+        assertEquals(0.0, host.removalRate(Double.NaN), delta)
+    }
+
+    @Test
+    fun `成器等级边界归高档`() {
+        assertEquals("优", host.describeYield(0.65))
+        assertEquals("良", host.describeYield(0.50))
+    }
+
+    @Test
+    fun `宽厚比最短边非正回退一`() {
+        assertEquals(1.0, host.aspectRatio(30.0, 0.0, 0.0), delta)
+    }
+
+    @Test
+    fun `错误码分组计数定位兜底原因`() {
+        val bad1 = host.evaluate(JadepolishformInput(0.0, 30.0, 8.0, 5.0, "disc"))
+        val bad2 = host.evaluate(JadepolishformInput(40.0, 30.0, 8.0, 5.0, "vase"))
+        val counts = stats.countByError(listOf(bad1, bad2))
+        assertEquals(1, counts[JadepolishformError.DIM_NON_POSITIVE])
+        assertEquals(1, counts[JadepolishformError.SHAPE_UNKNOWN])
+    }
 }

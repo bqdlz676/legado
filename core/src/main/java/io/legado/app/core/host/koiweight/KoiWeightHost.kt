@@ -7,7 +7,11 @@ package io.legado.app.core.host.koiweight
  */
 class KoiWeightHost {
 
-    /** 主入口：校验 → 归一化 → 加权打分 → 排序截 TopK，一步出确定榜单。 */
+    /**
+     * 主入口：校验 → 归一化 → 加权打分 → 排序截 TopK，一步出确定榜单。
+     * 为什么校验与打分收口在本方法：两维归一化、加权与平票兜底只在此处推进，外部不就地改群组数值，
+     * 保证同一批群组重复排序名次一致，坏值整批回空榜而不留半成品条目。
+     */
     fun rank(groups: List<GroupTraits>, mode: WeightMode, topK: Int): WeightRank {
         // 空群组回错误码 1 与空榜单；适用条件：批次尚未录入任何群组。
         if (groups.isEmpty()) {

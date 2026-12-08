@@ -48,7 +48,11 @@ object JoineryStepHost {
         )
     )
 
-    /** 主入口：先有限性、再非正、再超上限，最后落阶；任何分支不抛异常。 */
+    /**
+     * 主入口：先有限性、再非正、再超上限，最后落阶；任何分支不抛异常。
+     * 为什么校验与落阶收口在本方法：余量归属只在此处按固定顺位判定，外部不就地改阶序与区间，
+     * 保证同一余量重复落阶结论一致，越界余量带回确定错误码而不留半成品阶位。
+     */
     fun classify(input: JoineryStepInput): JoineryStepResult {
         if (!input.isFinite()) {
             return JoineryStepResult.invalid(

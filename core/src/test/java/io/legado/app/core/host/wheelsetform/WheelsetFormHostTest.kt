@@ -163,4 +163,43 @@ class WheelsetFormHostTest {
         val stats = successOf(validSample())
         assertEquals("均衡", stats.stabilityBand())
     }
+
+    @Test
+    fun `合法输入字段问题清单为空`() {
+        assertTrue(WheelsetFormHost.issues(validSample()).isEmpty())
+    }
+
+    @Test
+    fun `越界字段进入问题清单`() {
+        val bad = validSample().copy(wheelDiameter = 5.0)
+        val issues = WheelsetFormHost.issues(bad)
+        assertTrue(issues.any { it.code == FormErrorCode.E_OUT_OF_RANGE })
+    }
+
+    @Test
+    fun `轮周长度非正回退零`() {
+        assertEquals(0.0, WheelsetFormHost.wheelCircumference(0.0), 1e-9)
+        assertEquals(0.0, WheelsetFormHost.wheelCircumference(Double.NaN), 1e-9)
+    }
+
+    @Test
+    fun `单轮承重为轴载一半`() {
+        assertEquals(5.0, WheelsetFormHost.loadPerWheel(10.0), 1e-9)
+    }
+
+    @Test
+    fun `投影包络非正回退零`() {
+        assertEquals(0.0, WheelsetFormHost.envelopeArea(0.0, 2.0), 1e-9)
+    }
+
+    @Test
+    fun `稳定余量为系数减窄险阈值`() {
+        val stats = successOf(validSample())
+        assertEquals(0.7175 - 0.6, stats.stabilityMargin(), 1e-9)
+    }
+
+    @Test
+    fun `合法输入综合可上车`() {
+        assertTrue(WheelsetFormHost.isComposable(validSample()))
+    }
 }

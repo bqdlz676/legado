@@ -168,4 +168,36 @@ class FormHostTest {
         assertEquals(1, by[FORM_CODE_WINGSPAN])
         assertEquals(1, by[FORM_CODE_RIB])
     }
+
+    @Test
+    fun `用纸张数向上取整备料`() {
+        assertEquals(2, host.paperSheetsNeeded(0.25))
+        assertEquals(0, host.paperSheetsNeeded(0.0))
+    }
+
+    @Test
+    fun `双线提线总长为单根两倍`() {
+        val single = host.lineLengthOf(2.0, 45.0)
+        assertEquals(single * 2.0, host.twinLineLength(2.0, 45.0), 1e-12)
+    }
+
+    @Test
+    fun `骨数密度为翼展除以骨数`() {
+        assertEquals(0.5, host.ribDensity(2.0, 4), 1e-12)
+    }
+
+    @Test
+    fun `空批用纸受风比回基准余量`() {
+        assertEquals(1.08, stats.paperToWindRatio(emptyList()), 1e-12)
+    }
+
+    @Test
+    fun `空批最小受风面积归零`() {
+        assertEquals(0.0, stats.minWindArea(emptyList()), 1e-12)
+    }
+
+    @Test
+    fun `用纸面积反算含折边余量`() {
+        assertEquals(1.62, host.paperAreaOf(1.5), 1e-12)
+    }
 }
