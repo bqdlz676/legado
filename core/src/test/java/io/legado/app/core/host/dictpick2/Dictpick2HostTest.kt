@@ -188,4 +188,25 @@ class Dictpick2HostTest {
         assertEquals("春风", r.word)
         assertFalse(r.word.contains("得意"))
     }
+
+    // 对账 · 复位只清轨迹，累计定位与成词计数保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.locate("春风", 0)
+        h.accept(Pick2Event.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["locates"])
+        assertEquals(1, snap["words"])
+    }
+
+    // 对账 · 超上限截断登记 capped，定位次数同时计入 locates。
+    @Test
+    fun `capped recorded in stats`() {
+        val h = host()
+        h.locate("一二三四五六七八九十一二三四五", 7)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["capped"])
+        assertEquals(1, snap["locates"])
+    }
 }

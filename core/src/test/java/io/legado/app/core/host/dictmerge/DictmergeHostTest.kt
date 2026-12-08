@@ -204,4 +204,25 @@ class DictmergeHostTest {
         assertEquals(MergeStage.Empty, h.stage())
         assertTrue(h.state().merged.isEmpty())
     }
+
+    // 对账 · 非法入参登记 invalid，合并次数同样计入 combines。
+    @Test
+    fun `invalid recorded in stats`() {
+        val h = host()
+        h.combine(listOf(sense("A", -1, "释义一")), 1000L)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["invalid"])
+        assertEquals(1, snap["combines"])
+    }
+
+    // 对账 · 复位只清轨迹，累计合并与保留条数保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.combine(listOf(sense("A", 0, "释义一")), 1000L)
+        h.accept(MergeEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["combines"])
+        assertEquals(1, snap["kept"])
+    }
 }

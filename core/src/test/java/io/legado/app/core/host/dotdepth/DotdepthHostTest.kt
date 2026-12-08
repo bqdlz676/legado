@@ -154,4 +154,24 @@ class DotdepthHostTest {
         assertEquals(1, snap["invalid"])
         assertEquals(1700000000004L, snap["lastStamp"])
     }
+
+    // 对账 · 复位只清轨迹，累计检查次数与最近时间戳保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.gauge(30, 10, 100, 1700000000001L)
+        h.accept(DepthEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["gauges"])
+        assertEquals(1700000000001L, snap["lastStamp"])
+    }
+
+    // 对账 · 压穿件建议深按纸厚三分之二截断，凹陷比同步回查。
+    @Test
+    fun `pierced suggested depth and ratio`() {
+        val h = host()
+        val s = h.gauge(67, 10, 100, 1L)
+        assertEquals(66, s.suggestedDepth)
+        assertEquals(67, s.ratio)
+    }
 }

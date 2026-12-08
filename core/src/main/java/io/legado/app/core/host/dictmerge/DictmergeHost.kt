@@ -25,7 +25,10 @@ class DictmergeHost {
         mark = MergeMark.OK,
     )
 
-    /** 投递一个合并事件，返回合并结果。 */
+    /**
+     * 投递一个合并事件，返回合并结果。
+     * 事件先归入合并或复位两条支路，合并前先累计 combines 计数，统计与去重排序解耦，复位只清轨迹不清累计。
+     */
     fun accept(event: MergeEvent): MergeResult = when (event) {
         is MergeEvent.Combine -> combine(event.senses, event.nowMs)
         is MergeEvent.Reset -> onReset()

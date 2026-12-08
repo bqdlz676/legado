@@ -142,4 +142,22 @@ class DingstepHostTest {
         )
         assertEquals(1, stats.boundaryHits)
     }
+
+    // 对账 · 距阶界取上下界较小值；非法落阶回 NaN 不参与比较。
+    @Test
+    fun distanceToBoundary valid and invalid nan() {
+        val mid = host.resolve(1.5)
+        assertEquals(0.5, host.distanceToBoundary(mid), 1e-9)
+        val bad = host.resolve(-1.0)
+        assertTrue(Double.isNaN(host.distanceToBoundary(bad)))
+    }
+
+    // 对账 · 距阶界不足 0.05 记近界；非法落阶不记近界。
+    @Test
+    fun nearBoundary flags close sample only when valid() {
+        val close = host.resolve(1.01)
+        assertTrue(host.nearBoundary(close))
+        val bad = host.resolve(-1.0)
+        assertTrue(!host.nearBoundary(bad))
+    }
 }
