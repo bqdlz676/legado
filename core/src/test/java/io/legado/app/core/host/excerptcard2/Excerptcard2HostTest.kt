@@ -138,4 +138,24 @@ class Excerptcard2HostTest {
         assertEquals("静水绕南城", r.bodyText)
         assertEquals(5, r.bodyChars)
     }
+
+    // 对账 · 复位只回空闲面孔，事件总数、放行与累计块数保留。
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.report("青山横北郭", "唐诗三百首", "卷一", "十二", 20, 1L)
+        h.accept(CardEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["events"])
+        assertEquals(1, snap["ready"])
+        assertEquals(4, snap["blocksEmitted"])
+    }
+
+    // 对账 · 回执时刻原样留痕，不取系统钟。
+    @Test
+    fun `now ms carried in snapshot state`() {
+        val h = host()
+        h.report("青山横北郭", "诗集", "上", "三", 20, 100L)
+        assertEquals(100L, h.state().nowMs)
+    }
 }

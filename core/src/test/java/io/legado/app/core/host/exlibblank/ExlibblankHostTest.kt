@@ -143,4 +143,24 @@ class ExlibblankHostTest {
         val emptySnap = ExlibblankStats.Empty.snapshot()
         assertEquals(0, emptySnap["eventTotal"])
     }
+
+    // 对账 · 复位只回默认面孔，事件总数与空态计数保留。
+    @Test
+    fun `reset keeps accumulated blank stats`() {
+        val h = ExlibblankHost()
+        h.dispatch(ExlibblankEvent.Detect(plateW = 0, plateH = 80, signLen = 5, hasTime = true))
+        h.dispatch(ExlibblankEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.blankCount)
+    }
+
+    // 对账 · Failed 之后的探测被挡回，拒数再计一次，状态不被覆盖。
+    @Test
+    fun `failed stage rejects later detect again`() {
+        val h = ExlibblankHost()
+        h.dispatch(ExlibblankEvent.Detect(plateW = -1, plateH = 80, signLen = 5, hasTime = true))
+        h.dispatch(ExlibblankEvent.Detect(plateW = 120, plateH = 80, signLen = 5, hasTime = true))
+        assertEquals(ExlibblankStage.Failed, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+    }
 }

@@ -120,4 +120,24 @@ class ExcerpttagHostTest {
         assertTrue(h.state().tags.isEmpty())
         assertEquals(0, h.state().matched)
     }
+
+    // 对账 · 复位只清空标签面孔，事件总数、放行与打标签计数保留。
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.report("山水之间", 1L)
+        h.accept(TagEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["events"])
+        assertEquals(1, snap["ready"])
+        assertEquals(1, snap["tagged"])
+    }
+
+    // 对账 · 回执时刻原样留痕，不取系统钟。
+    @Test
+    fun `now ms carried in snapshot state`() {
+        val h = host()
+        h.report("山水之间", 100L)
+        assertEquals(100L, h.state().nowMs)
+    }
 }

@@ -133,4 +133,24 @@ class ExcerpttrimHostTest {
         assertEquals("", h.state().cleaned)
         assertEquals(0, h.state().changes)
     }
+
+    // 对账 · 改动四处仍在阈值内放行，达到五处才降级。
+    @Test
+    fun `four changes stay ready under degrade threshold`() {
+        val h = host()
+        val r = h.report("  甲…\n\n\n乙  ", 100L)
+        assertEquals(4, r.changes)
+        assertEquals(TrimStage.Ready, h.stage())
+    }
+
+    // 对账 · 复位只回空闲面孔，事件总数与放行计数保留。
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.report("干净文本", 1L)
+        h.accept(TrimEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["events"])
+        assertEquals(1, snap["ready"])
+    }
 }
