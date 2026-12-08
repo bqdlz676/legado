@@ -297,4 +297,31 @@ class SettingfindHostTest {
         assertEquals(1, snap["droppedTail"])
         assertFalse(snap.containsKey("unknown"))
     }
+
+    // 主路径：失败回执后再次正常条目回执，Failed 态可恢复。
+    @Test
+    fun `failed state recovers on next result`() {
+        val h = host()
+        h.accept(FindEvent.Failure("offline"))
+        h.accept(FindEvent.Input("a"))
+        h.accept(FindEvent.Result(listOf(entry("a", "alpha")), 8))
+        assertEquals(FindStage.Ready, h.stage())
+    }
+
+    // 边界：关键词包含档高亮覆盖整行标题，区间为 [0, 标题长度)。
+    @Test
+    fun `keyword tier spans whole title`() {
+        val h = host()
+        h.accept(FindEvent.Input("偏好"))
+        val result = h.accept(
+            FindEvent.Result(
+                listOf(entry("k", "夜间模式", keywords = listOf("阅读偏好"))),
+                8,
+            ),
+        )
+        val spans = snap(result).matched.first().spans
+        assertEquals(1, spans.size)
+        assertEquals(0, spans.first().start)
+        assertEquals("夜间模式".length, spans.first().end)
+    }
 }

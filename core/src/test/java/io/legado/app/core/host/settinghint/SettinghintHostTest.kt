@@ -231,4 +231,26 @@ class SettinghintHostTest {
         assertEquals(1, snap["droppedTail"])
         assertEquals(1, snap["visits"])
     }
+
+    // 主路径：失败回执后再次正常候选回执，Failed 态可恢复为 Ready。
+    @Test
+    fun `failed state recovers on next supply`() {
+        val h = host()
+        h.accept(HintEvent.Failure("offline"))
+        h.accept(HintEvent.Input("a"))
+        h.accept(HintEvent.Supply(listOf(cand("alpha")), 8, 1000L))
+        assertEquals(HintStage.Ready, h.stage())
+    }
+
+    // 边界：访问距今满 1000 秒及以上，新鲜度加分归零，最近访问基线为 5000。
+    @Test
+    fun `stale recent bonus collapses to baseline`() {
+        val h = host()
+        h.accept(HintEvent.Visit("ancient", 0L))
+        h.accept(HintEvent.Input("an"))
+        val result = h.accept(HintEvent.Supply(emptyList(), 8, 2_000_000L))
+        val item = snap(result).ranked.first()
+        assertEquals(HintSource.RECENT, item.source)
+        assertEquals(5000, item.priority)
+    }
 }
