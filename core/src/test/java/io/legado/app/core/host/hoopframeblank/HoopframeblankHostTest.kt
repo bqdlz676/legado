@@ -229,4 +229,32 @@ class HoopframeblankHostTest {
         assertEquals(1, snap["emptyGroundCount"])
         assertEquals(0, snap["allNanCount"])
     }
+
+    // 对账 · 最近提示码随归因切换：正常参数落正常键。
+    @Test
+    fun `last hint tracks normal reason`() {
+        val h = host()
+        inspect(h, 50.0, 30.0, 2.0, 0.2)
+        assertEquals("hoopframeblank-normal", h.lastHint)
+        assertEquals(1, h.stats.normalCount)
+        assertEquals(0, h.stats.recoveredCount)
+    }
+
+    // 对账 · 兜底与正常分桶并存：一条兜底一条正常，两桶各计一；快照九键齐备。
+    @Test
+    fun `recovered and normal buckets coexist`() {
+        val h = host()
+        inspect(h, 0.0, 30.0, 2.0, 0.2)
+        inspect(h, 50.0, 30.0, 2.0, 0.2)
+        assertEquals(1, h.stats.recoveredCount)
+        assertEquals(1, h.stats.normalCount)
+        assertEquals(
+            setOf(
+                "eventTotal", "normalCount", "recoveredCount", "emptyGroundCount",
+                "zeroSpacingCount", "negativeThreadCount", "allNanCount",
+                "extremeLargeCount", "extremeSmallCount",
+            ),
+            h.stats.snapshot().keys,
+        )
+    }
 }

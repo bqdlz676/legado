@@ -128,6 +128,7 @@ object HollowspotblankHost {
     /**
      * 通用兜底分发：按优先级识别档位后落到对应工厂。
      * 适用条件：外部输入可能为 null、NaN、越界或合法；返回值永远确定。
+     * 档位按固定优先级逐级收口，一条输入只记一个主档，避免同一脏结果在多个兜底情形里重复计数。
      */
     fun sanitize(
         length: Double?,

@@ -214,4 +214,24 @@ class HelmetStepHostTest {
         assertEquals(HelmetStepTier.HIDE, board.strongest)
         assertEquals(0.0, HelmetStepStats.failRate(board), 1e-9)
     }
+
+    // 对账 · 阶号查表：首末阶与越界序号回查；首阶尾阶固定。
+    @Test
+    fun `tier at index and fixed ends`() {
+        assertEquals(HelmetStepTier.HIDE, HelmetStepHost.tierAt(0))
+        assertEquals(HelmetStepTier.CHAIN, HelmetStepHost.tierAt(4))
+        assertNull(HelmetStepHost.tierAt(5))
+        assertEquals(HelmetStepTier.HIDE, HelmetStepHost.firstTier())
+        assertEquals(HelmetStepTier.CHAIN, HelmetStepHost.lastTier())
+    }
+
+    // 对账 · 边界切点归属高阶；描述串阶名加评分。
+    @Test
+    fun `cut point target and describe text`() {
+        val cuts = HelmetStepHost.boundaryCutPoints()
+        assertEquals(0.20, cuts.first().at, 1e-9)
+        assertEquals(HelmetStepTier.LAMELLAR, cuts.first().target)
+        val lamellar = (HelmetStepHost.classify(0.3) as HelmetStepResult.Ok).outcome
+        assertEquals("札@0.3", HelmetStepHost.describe(lamellar))
+    }
 }

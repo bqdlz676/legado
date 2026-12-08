@@ -128,4 +128,21 @@ class HoopBindStepHostTest {
         assertEquals(HoopStage.TEST_LEAK, summary.furthestStage)
         assertEquals(1, summary.stageCounts[HoopStage.JOIN_BODY])
     }
+
+    // 对账 · 箍道文案与箍位高度：首道底箍、末道口箍；0.12 处箍位 12 厘米。
+    @Test
+    fun `band label and band heights`() {
+        assertEquals("底箍", host.bandLabel(0))
+        assertEquals("口箍", host.bandLabel(3))
+        assertEquals("未压箍", host.bandLabel(-1))
+        assertEquals(12.0, host.bandHeights(totalHeight)[0], 1e-9)
+    }
+
+    // 对账 · 边界跨度、中段比例与箍道数：刨弧拼桶边界差 0.25 对应 25 厘米；上箍中段 0.80；试漏不压箍。
+    @Test
+    fun `boundary span midpoint and hoop bands`() {
+        assertEquals(25.0, stats.boundarySpanCm(totalHeight, 0.45, 0.20), 1e-9)
+        assertEquals(0.80, stats.stageMidpointRatio(HoopStage.PUT_HOOP), 1e-9)
+        assertEquals(0, stats.hoopBandsForStage(HoopStage.TEST_LEAK))
+    }
 }
