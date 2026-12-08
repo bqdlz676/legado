@@ -44,6 +44,7 @@ class PaperGrainHostTest {
     @Test
     fun `scale clamps to zero five to three range both sides`() {
         val h = hostWithScale(9f)
+        assertEquals(GrainStage.Degraded, h.stage)
         assertEquals(3f, h.state.spec.scale, 1e-4f)
         assertEquals(0.15f, h.state.spec.fiberDensity, 1e-4f)
         h.dispatch(PaperGrainEvent.SetScale(0.1f))

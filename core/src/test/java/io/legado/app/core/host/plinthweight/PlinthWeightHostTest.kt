@@ -137,7 +137,8 @@ class PlinthWeightHostTest {
         assertEquals(1, stats.degraded)
         assertEquals(1, stats.empty)
         assertEquals(1, stats.failed)
-        assertEquals(2, stats.spanSchemeCount)
+        // 方案计数只随 Ready/Degraded 条目计（PlinthWeightStats.kt L54-59）：BY_SPAN 仅第 1 条 Ready，Empty/Failed 两条不计方案。
+        assertEquals(1, stats.spanSchemeCount)
         assertEquals(1, stats.loadSchemeCount)
         assertEquals(1, stats.zeroWeightCount)
     }

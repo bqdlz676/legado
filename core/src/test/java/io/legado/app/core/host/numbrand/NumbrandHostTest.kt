@@ -91,7 +91,7 @@ class NumbrandHostTest {
         val s = h.layout(3, 0, 1L)
         assertEquals("font size invalid", s.reason)
         assertEquals(BrandStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -107,7 +107,7 @@ class NumbrandHostTest {
         val s = h.layout(0, 20, 1L)
         assertEquals("digit count empty", s.reason)
         assertEquals(BrandStage.Empty, h.stage())
-        assertEquals(1, h.stats().snapshot()["empty"])
+        assertEquals(1L, h.stats().snapshot()["empty"])
     }
 
     @Test
@@ -143,10 +143,10 @@ class NumbrandHostTest {
         h.layout(3, 0, 1700000000003L)
         h.layout(0, 20, 1700000000004L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["laidOut"])
-        assertEquals(1, snap["shrunk"])
-        assertEquals(1, snap["invalid"])
-        assertEquals(1, snap["empty"])
+        assertEquals(4L, snap["laidOut"])
+        assertEquals(1L, snap["shrunk"])
+        assertEquals(1L, snap["invalid"])
+        assertEquals(1L, snap["empty"])
         assertEquals(1700000000004L, snap["lastStamp"])
     }
 

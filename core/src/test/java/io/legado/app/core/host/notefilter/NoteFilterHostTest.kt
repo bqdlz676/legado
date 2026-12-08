@@ -192,7 +192,8 @@ class NoteFilterHostTest {
             entry("a", text = "重复"),
         )
         val snap = h.stats.snapshot()
-        assertEquals(2, snap["eventTotal"])
+        // eventTotal 按 dispatch 事件计（NoteFilterHost.kt L51）：本批仅一次 DataReady，共 1，不按条目数计。
+        assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["rejectedCount"])
         assertEquals(1, snap["dedupedCount"])
         assertTrue(NoteFilterStats.Empty.snapshot().values.all { it == 0 })

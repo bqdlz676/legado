@@ -79,6 +79,8 @@ class ReadingHudHostTest {
     @Test
     fun `battery low switches style to auto low battery`() {
         val h = host()
+        // 前置：先上报页码使 totalPages>0；否则 `recomputeStage` 以 Empty 优先于 Degraded 遮罩低电降级（ReadingHudHost.kt recomputeStage）。
+        h.dispatch(HudEvent.Update(1, 1))
         h.dispatch(HudEvent.Battery(12))
         assertEquals("LOW_BATTERY", h.state.style)
         assertEquals(1, h.stats.autoLowCount)

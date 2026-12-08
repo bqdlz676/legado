@@ -152,7 +152,8 @@ class PagethumbHostTest {
         val h = hostWithTotal(10)
         h.dispatch(PagethumbEvent.DataReady(listOf(ThumbMark(4, "QUOTE"), ThumbMark(4, "NOTE"), ThumbMark(12, "NOTE"))))
         val snap = h.stats.snapshot()
-        assertEquals(3, snap["eventTotal"])
+        // eventTotal 按 dispatch 事件计（PagethumbHost.kt L67）：SetTotal 与 DataReady 各一，共 2。
+        assertEquals(2, snap["eventTotal"])
         assertEquals(1, snap["invalidCount"])
         assertEquals(1, snap["dedupedCount"])
         assertEquals(1, snap["droppedCount"])

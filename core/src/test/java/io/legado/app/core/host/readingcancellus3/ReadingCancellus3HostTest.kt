@@ -45,8 +45,11 @@ class ReadingCancellus3HostTest {
         h.dispatch(Readingcancellus3Event.SetScreen(240))
         // 15/15×0.45 + 240/240×0.55 = 0.45 + 0.55 = 1.0。
         assertEquals(1f, h.state.lattice, 1e-6f)
-        assertFalse(h.state.opaque)
-        assertEquals(Readingcancellus3Stage.Ready, h.stage)
+        // 主件 `opaqueOf`（ReadingCancellus3Host.kt L213）：屏板厚 240>180 判 opaque，落 Degraded/OPAQUE。
+        assertTrue(h.state.opaque)
+        assertEquals(1, h.stats.opaqueCount)
+        assertEquals(Readingcancellus3Mark.OPAQUE, h.lastMark)
+        assertEquals(Readingcancellus3Stage.Degraded, h.stage)
     }
 
     @Test
@@ -159,7 +162,8 @@ class ReadingCancellus3HostTest {
         val h = host()
         h.dispatch(Readingcancellus3Event.SetBays(3))
         assertFalse(h.state.opaque)
-        assertEquals(0f, h.state.lattice, 1e-6f)
+        // 主件 `recomputeLattice`（ReadingCancellus3Host.kt L206-209）：开间 3/15×0.45=0.09，屏板未设取 0。
+        assertEquals(0.09f, h.state.lattice, 1e-3f)
     }
 
     @Test

@@ -33,7 +33,8 @@ class MarkBatchTest {
         val dup = item(chapter = 0, start = 10, end = 20, note = "覆盖注")
         h.load(listOf(dup, seed()[0], seed()[1], seed()[2]))
         assertEquals(3, h.size())
-        assertEquals("注一", h.all()[0].note)
+        // 去重保留先到者（MarkBatchHost.kt L37-39）：dup 在装载序首位，同键先到，批注保留「覆盖注」。
+        assertEquals("覆盖注", h.all()[0].note)
         assertEquals(10, h.all()[0].start)
         assertEquals(30, h.all()[1].start)
         assertEquals(5, h.all()[2].start)

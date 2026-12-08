@@ -144,6 +144,8 @@ class ReadinglavaboHostTest {
     @Test
     fun `non finite nan flow enters failed and later events are rejected`() {
         val h = ReadinglavaboHost()
+        // 前置：先设盆位（主件 `onSetFlow` 未设盆位先拒，非有限值校验在闸门之后，ReadinglavaboHost.kt L160-164）。
+        h.dispatch(ReadinglavaboEvent.SetBasins(6))
         h.dispatch(ReadinglavaboEvent.SetFlow(Float.NaN))
         assertEquals(ReadinglavaboStage.Failed, h.stage)
         assertTrue(h.reason != null)
@@ -155,6 +157,8 @@ class ReadinglavaboHostTest {
     @Test
     fun `infinite flow enters failed`() {
         val h = ReadinglavaboHost()
+        // 前置：先设盆位，非有限流速校验在盆位闸门之后（ReadinglavaboHost.kt L160-164）。
+        h.dispatch(ReadinglavaboEvent.SetBasins(6))
         h.dispatch(ReadinglavaboEvent.SetFlow(Float.POSITIVE_INFINITY))
         assertEquals(ReadinglavaboStage.Failed, h.stage)
         assertTrue(h.reason != null)

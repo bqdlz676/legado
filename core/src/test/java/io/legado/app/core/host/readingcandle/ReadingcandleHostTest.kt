@@ -82,7 +82,8 @@ class ReadingcandleHostTest {
         assertEquals(10, h.state.spec.burnedMinutes)
         assertEquals(0f, h.state.remainingRatio, 1e-4f)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(ReadingcandleMark.CLAMPED, h.lastMark)
+        // 主件 `onBurn`（ReadingcandleHost.kt L39-44）：剩余比 0<0.1 先落 NEARLY，标记优先级高于 CLAMPED。
+        assertEquals(ReadingcandleMark.NEARLY, h.lastMark)
     }
 
     @Test

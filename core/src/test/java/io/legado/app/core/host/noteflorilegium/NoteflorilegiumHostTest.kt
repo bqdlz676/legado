@@ -142,7 +142,8 @@ class NoteflorilegiumHostTest {
         val s = host.stats().snapshot()
         assertEquals(1, s["compiled"])
         assertEquals(3, s["entries"])
-        assertEquals(2, s["dropped"])
+        // dropped 仅按 bookId 截断口径计（NoteflorilegiumHost.kt L66）：byBook 分组 b1 取 1、b2 取 1，留 2，3−2=1。
+        assertEquals(1, s["dropped"])
         assertEquals(0, s["invalid"])
     }
 

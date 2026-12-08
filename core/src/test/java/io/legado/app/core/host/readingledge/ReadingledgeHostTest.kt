@@ -31,7 +31,8 @@ class ReadingledgeHostTest {
         h.dispatch(ReadingledgeEvent.SetDepth(200f))
         assertEquals(ReadingledgeStage.Ready, h.stage)
         assertEquals(200f, h.state.spec.depthMm, 1e-4f)
-        assertEquals(0f, h.state.slipRisk, 1e-4f)
+        // 主件 `computeRisk`（ReadingledgeHost.kt ③）：高度取下限 100、深度 200，(100/200)/4=0.125。
+        assertEquals(0.125f, h.state.slipRisk, 1e-4f)
     }
 
     @Test

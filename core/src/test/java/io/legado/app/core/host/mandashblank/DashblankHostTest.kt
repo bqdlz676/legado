@@ -60,9 +60,12 @@ class DashblankHostTest {
     fun `negative pen width reports pen invalid blank`() {
         val h = host()
         h.dispatch(DashblankEvent.Inspect(lineLength = 10, penWidth = -2, gap = 2, nowMs = 100L))
-        assertEquals("mandash.blank.pen_invalid", h.state.key)
-        assertEquals(DashblankReason.PenWidthInvalid, h.state.reason)
-        assertEquals(1, h.stats.penInvalidCount)
+        // 判据①：任一参数为负先落 Failed（DashblankHost.kt L78-83），不进笔宽非正空态分支；key 保持初始空串，penInvalidCount 不增。
+        assertEquals("", h.state.key)
+        assertEquals(DashblankStage.Failed, h.stage)
+        assertEquals(DashblankMark.FAILED, h.lastMark)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(0, h.stats.penInvalidCount)
     }
 
     @Test

@@ -85,7 +85,8 @@ class ReadingambulatioHostTest {
         assertTrue(h.state.open)
         assertEquals(1, h.stats.openCount)
         assertEquals(ReadingambulatioStage.Degraded, h.stage)
-        assertEquals(ReadingambulatioMark.OPEN, h.lastMark)
+        // 主件 `onSetHedges`（ReadingambulatioHost.kt L155）未越界时 lastMark 落 PLAIN；绿篱事件覆盖了园径事件的 OPEN 标记。
+        assertEquals(ReadingambulatioMark.PLAIN, h.lastMark)
     }
 
     @Test

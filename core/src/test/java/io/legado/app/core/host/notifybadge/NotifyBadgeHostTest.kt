@@ -35,6 +35,8 @@ class NotifyBadgeHostTest {
     @Test
     fun `count over cap is clamped and shows ninety nine plus`() {
         val h = NotifyBadgeHost()
+        // 漏驱动前置事件：先置 COUNT 形态，否则 kind 保持 NONE，COUNT 超上限出「99+」的文案分支不可达（NotifyBadgeModel.kt L49-55）。
+        h.dispatch(NotifyBadgeEvent.SetKind(BadgeKind.COUNT))
         h.dispatch(NotifyBadgeEvent.SetCount(120))
         assertEquals(99, h.state.count)
         assertEquals(1, h.stats.cappedCount)

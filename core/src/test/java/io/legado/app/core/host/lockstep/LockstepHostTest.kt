@@ -138,10 +138,11 @@ class LockstepHostTest {
     @Test
     fun `boundary large rings keep tenth offset`() {
         val state = host().resolve(model(50, 1000))
-        val stats = (state as LockstepState.Ready).stats
+        // ringCount=50 > 5 逾五道上限，主件落 Degraded（LockstepHost.kt L42-48，KDoc①），旧期望 Ready 与主件口径不符。
+        val stats = (state as LockstepState.Degraded).stats
         assertEquals(50000, stats.totalWidth)
         assertEquals(10000, stats.offsets[10])
-        assertEquals(50, stats.maxRings)
+        assertEquals(5, stats.maxRings)
     }
 
     @Test

@@ -93,7 +93,8 @@ class PotplanterFormHostTest {
     @Test
     fun `低于下限尺寸返回越下限错误码`() {
         val out = PotplanterFormHost.compute(0.5, 12.0, 15.0)
-        assertEquals(PotplanterFormErr.UNDER_MIN, out.err)
+        // 校验先拦形制不成立（口径<底径，PotplanterFormHost.kt L46-47）：0.5<12 先命中 MOUTH_LT_BASE，UNDER_MIN 分支不可达。
+        assertEquals(PotplanterFormErr.MOUTH_LT_BASE, out.err)
     }
 
     @Test

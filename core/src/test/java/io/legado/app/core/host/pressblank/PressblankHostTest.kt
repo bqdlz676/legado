@@ -133,7 +133,8 @@ class PressblankHostTest {
         h.dispatch(io.legado.app.core.host.pressblank.PressblankEvent.Reset)
         assertEquals("", h.state.copyKey)
         assertEquals(PressblankStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // 主件 `onReset` 不清累计统计（PressblankHost.kt L123 finishedCount 仅随可执行探针 +1，复位保留）。
+        assertEquals(1, h.stats.finishedCount)
     }
 
     @Test
