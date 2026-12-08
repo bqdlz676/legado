@@ -121,7 +121,9 @@ private fun TopBarIcon(
             .clickable(onClick = onClick)
             .drawBehind { draw(iconColor) },
         contentAlignment = Alignment.Center,
-    )
+    ) {
+        // 图标线条全部由 drawBehind 绘制，Box 内无组合内容。
+    }
 }
 
 private const val STROKE_DP = 1.2f

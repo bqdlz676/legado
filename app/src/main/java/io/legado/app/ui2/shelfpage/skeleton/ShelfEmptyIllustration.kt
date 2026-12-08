@@ -28,11 +28,12 @@ fun ShelfEmptyIllustration(
     val spec = LocalSkin.current
     val shelfColor = Color(spec.palette.ink3)
     val markColor = Color(spec.palette.ink4)
-    val stroke = 1.2.dp.toPx()
 
     Canvas(modifier.size(ILLUSTRATION_DP.dp)) {
         val w = size.width
         val h = size.height
+        // toPx 是 DrawScope（Density）扩展，必须落在 Canvas 绘制作用域内取值。
+        val stroke = 1.2.dp.toPx()
         // 两侧立柱 + 层板，空架骨架三态共用。
         drawLine(shelfColor, Offset(w * 0.15f, h * 0.30f), Offset(w * 0.15f, h * 0.78f), strokeWidth = stroke)
         drawLine(shelfColor, Offset(w * 0.85f, h * 0.30f), Offset(w * 0.85f, h * 0.78f), strokeWidth = stroke)
