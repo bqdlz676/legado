@@ -165,4 +165,22 @@ class GriphandleWeightHostTest {
         assertEquals(0.0, s.topScore, 1e-12)
         assertEquals(0, GriphandleWeightStats.schemeAgreement(emptyList(), emptyList()))
     }
+
+    // 边界 · 承重低于弱线标记弱件，高于弱线不标。
+    @Test
+    fun `weak load below threshold flagged`() {
+        val r = GriphandleWeightHost.rank(batch(), GriphandleWeightScheme.BALANCED, 3)
+        val c = r.topK.first { it.id == "C" }
+        val a = r.topK.first { it.id == "A" }
+        assertTrue(c.weakFlag)
+        assertTrue(!a.weakFlag)
+    }
+
+    // 边界 · 榜长为负夹到一名。
+    @Test
+    fun `negative K clamped to one`() {
+        val r = GriphandleWeightHost.rank(batch(), GriphandleWeightScheme.BALANCED, -1)
+        assertEquals(1, r.topK.size)
+        assertEquals(1, r.topK.first().rank)
+    }
 }

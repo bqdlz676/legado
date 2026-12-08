@@ -169,4 +169,26 @@ class GrindstonestepHostTest {
         assertEquals(InkStep.JIAO.label, table[0].second)
         assertEquals(InkStep.DAN.label, table[3].second)
     }
+
+    // 对账 · 深转浅相邻两次，走向拆分计数回查。
+    @Test
+    fun transitionSplitCountsDeepToLight() {
+        val outcomes = listOf(
+            GrindstonestepHost.resolve(0.95),
+            GrindstonestepHost.resolve(0.75),
+            GrindstonestepHost.resolve(0.35)
+        )
+        val split = GrindstonestepStats.transitionSplit(outcomes)
+        assertEquals(2, split.deepToLight)
+        assertEquals(0, split.lightToDeep)
+        assertEquals(2, GrindstonestepStats.summarize(outcomes).transitionCount)
+    }
+
+    // 边界 · 阶距、同阶与序号差回查。
+    @Test
+    fun stepDistanceSameStepAndOrderGap() {
+        assertEquals(4, GrindstonestepHost.stepDistance(InkStep.JIAO, InkStep.QING))
+        assertTrue(GrindstonestepHost.sameStep(InkStep.JIAO, InkStep.JIAO))
+        assertEquals(-1, GrindstonestepHost.orderGap(InkStep.NONG, InkStep.JIAO))
+    }
 }

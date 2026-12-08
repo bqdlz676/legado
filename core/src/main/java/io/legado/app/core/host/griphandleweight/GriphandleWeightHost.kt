@@ -7,7 +7,7 @@ package io.legado.app.core.host.griphandleweight
 object GriphandleWeightHost {
 
     /**
-     * 排序主入口。
+     * 排序主入口：先校验批次再归一化加权，校验收口在入口避免坏数据进入打分。
      * @param items 批次条目；@param scheme 权重方案；@param k 榜长，自动夹到 1..条目数。
      */
     fun rank(
