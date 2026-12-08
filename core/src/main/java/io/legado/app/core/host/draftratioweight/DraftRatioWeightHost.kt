@@ -56,7 +56,8 @@ class DraftRatioWeightHost {
     }
 
     /**
-     * 取排序后的前 K 条。K 小于等于 0 时返回空表；K 超过有效批数时返回全量。
+     * 取排序后的前 K 条；K 小于等于 0 时返回空表，K 超过有效批数时返回全量。
+     * 复用 rankAll 结果切片，不再二次打分，保证 TopK 与全量排序口径一致。
      */
     fun topK(batches: List<YarnBatch>, k: Int, scheme: Scheme): List<RankedBatch> {
         if (k <= 0) return emptyList()
@@ -74,7 +75,7 @@ class DraftRatioWeightHost {
         return true
     }
 
-    /** 给无效批次归类原因码，供统计层输出剔除分布。 */
+    /** 给无效批次归类原因码；码值与校验分支一一对应，供统计层按码归集剔除分布。 */
     fun rejectCode(batch: YarnBatch): String = when {
         batch.batchId.isBlank() -> RankConst.CODE_ID_BAD
         !batch.outputKg.isFinite() || batch.outputKg < 0.0 -> RankConst.CODE_OUTPUT_BAD

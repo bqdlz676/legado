@@ -119,7 +119,7 @@ class DrawspanweightHost {
         return out
     }
 
-    // TopK 直取：对外暴露名次在前的 k 条；k 非法时回退全量有效条目。
+    // TopK 直取：只从有效条目里截前 k 名，与 rank 的榜单口径一致；k 非法时回退全量有效条目。
     fun topK(items: List<WeightItem>, scheme: String, k: Int): List<DrawspanweightModel> {
         return rank(items, scheme, k).filter { it.isValid() }
     }

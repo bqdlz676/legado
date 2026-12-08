@@ -53,7 +53,7 @@ class DrawPullWeightStats {
         return a != b
     }
 
-    /** 拒收原因计数：按原因码聚合，便于判断主要拒收类型。 */
+    /** 拒收原因计数：按原因码聚合，码值分布直接反映主要拒收类型，供录入侧针对性提示。 */
     fun rejectedReasonTally(result: WeightResult): Map<Int, Int> {
         return result.rejected.groupingBy { it.reasonCode }.eachCount()
     }
@@ -82,7 +82,7 @@ class DrawPullWeightStats {
         return delta.count { it.value > 0 }
     }
 
-    /** 拒收条目编号列表：按原顺序保留，供界面列示问题条目。 */
+    /** 拒收条目编号列表：按原顺序保留，界面列示问题条目时不必再回原始批次重排。 */
     fun rejectedIds(result: WeightResult): List<String> {
         return result.rejected.map { it.item.id }
     }

@@ -159,4 +159,17 @@ class DougongFormHostTest {
         assertNotNull(host.describe(host.compute(2, 2)))
         assertNotNull(host.describe(host.compute(-1, 1)))
     }
+
+    @Test
+    fun `斗口分换算合法与越界具体值`() {
+        assertEquals(10.0, host.douKouFen(1), 1e-9)
+        assertEquals(0.0, host.douKouFen(9), 1e-9)
+    }
+
+    @Test
+    fun `合法回显文案与同宽比较相等`() {
+        val r = host.compute(2, 2)
+        assertEquals("二等材·6 铺作·单挑", host.describe(r))
+        assertEquals(0, host.compareWidth(r, host.compute(2, 2)))
+    }
 }

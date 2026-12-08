@@ -207,7 +207,7 @@ class DraftRatioWeightStats {
     fun allTraceable(batches: List<YarnBatch>): Boolean =
         batches.all { host.hasTraceableId(it) }
 
-    /** 两套方案的中文标签清单，固定顺序输出。 */
+    /** 两套方案的中文标签清单；枚举标签集中导出，界面不另写文案，避免标签与方案漂移。 */
     fun schemeLabels(): List<String> = Scheme.values().map { it.label }
 
     /**

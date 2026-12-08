@@ -145,4 +145,33 @@ class DrawPullWeightHostTest {
         assertEquals(0, summary.total)
         assertEquals(0.0, summary.averageComposite, 1e-9)
     }
+
+    @Test
+    fun averageCompositeAndWeightClosure() {
+        val result = host.rank(sample, WeightScheme.BALANCED)
+        assertEquals(60.0, host.averageComposite(result), 1e-9)
+        assertTrue(host.schemeWeightBalanced(WeightScheme.BALANCED))
+        assertTrue(host.schemeWeightBalanced(WeightScheme.OPENNESS_FIRST))
+    }
+
+    @Test
+    fun rejectedReasonTallyByCode() {
+        val items = listOf(
+            WeightItem("X", Double.NaN, 30.0),
+            WeightItem("Y", -1.0, 30.0),
+            WeightItem("Z", 80.0, 601.0),
+        )
+        val result = host.rank(items, WeightScheme.BALANCED)
+        val tally = stats.rejectedReasonTally(result)
+        assertEquals(1, tally[WEIGHT_CODE_NON_FINITE])
+        assertEquals(1, tally[WEIGHT_CODE_OPENNESS_OUT])
+        assertEquals(1, tally[WEIGHT_CODE_LABOR_OUT])
+    }
+
+    @Test
+    fun laborBandBoundaries() {
+        assertEquals(1, laborBand(60.0))
+        assertEquals(2, laborBand(180.0))
+        assertEquals(3, laborBand(181.0))
+    }
 }
