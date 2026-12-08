@@ -98,6 +98,38 @@ class BrickteaStepHostTest {
     }
 
     @Test
+    fun justAboveNormalMaxLandsGrand() {
+        // 紧邻常市上界外第一值：1000.01 > NORMAL_MAX=1000.0，越线落大市，不留在常市。
+        val v = BrickteaStepHost.classify(1_000.01)
+        assertEquals(MarketStep.GRAND, v.step)
+    }
+
+    @Test
+    fun justAboveGrandMaxLandsOfficial() {
+        // 紧邻大市上界外第一值：10000.01 > GRAND_MAX=10000.0，越线落官市。
+        val v = BrickteaStepHost.classify(10_000.01)
+        assertEquals(MarketStep.OFFICIAL, v.step)
+    }
+
+    @Test
+    fun maxAmountUpperBoundClosedPlainOfficial() {
+        // MAX_AMOUNT=1e12 为闭端：恰等于不触发 >上限 钳制，走落阶 else 分支官市，状态 PLAIN、码 OK。
+        val v = BrickteaStepHost.classify(BrickteaStepHost.MAX_AMOUNT)
+        assertEquals(MarketStep.OFFICIAL, v.step)
+        assertEquals(StepMark.PLAIN, v.mark)
+        assertEquals(StepCode.OK, v.code)
+    }
+
+    @Test
+    fun justAboveMaxAmountClampedOfficial() {
+        // 紧邻极巨上限外第一值：1e12 + 1 > MAX_AMOUNT，越出闭区间，夹入官市标 CLAMPED。
+        val v = BrickteaStepHost.classify(BrickteaStepHost.MAX_AMOUNT + 1.0)
+        assertEquals(MarketStep.OFFICIAL, v.step)
+        assertEquals(StepMark.CLAMPED, v.mark)
+        assertEquals(StepCode.OVER_LIMIT, v.code)
+    }
+
+    @Test
     fun bandsListHasFive() {
         // 区间表固定五档，序值由低到高，供陈列与对账。
         val bands = BrickteaStepHost.bands()

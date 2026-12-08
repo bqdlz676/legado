@@ -134,6 +134,22 @@ class BoulderBlankHostTest {
     }
 
     @Test
+    fun justAboveHighThreshold_classifiedExtremeHigh() {
+        // 紧邻极高上界外第一值：8000.01 > 8000.0，越过严格高于阈值，判极高；非全平、坡度非极缓。
+        val g = grid(1, 2, listOf(listOf(0.0, 8000.01)))
+        val s = host.inspect(g)
+        assertEquals(BlankKind.EXTREME_HIGH, s.kind)
+    }
+
+    @Test
+    fun justBelowLowSlopeThreshold_classifiedLowSlope() {
+        // 紧邻极缓下界外第一值：0.0009 < 0.001，低于严格低于阈值，判极缓。
+        val g = grid(1, 2, listOf(listOf(0.0, 0.0009)))
+        val s = host.inspect(g)
+        assertEquals(BlankKind.EXTREME_LOW_SLOPE, s.kind)
+    }
+
+    @Test
     fun flatHighPlateau_priorityFlatOverHigh() {
         val g = grid(2, 2, List(2) { List(2) { 9000.0 } })
         val s = host.inspect(g)

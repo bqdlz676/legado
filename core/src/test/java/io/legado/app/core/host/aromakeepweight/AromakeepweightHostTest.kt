@@ -177,4 +177,17 @@ class AromakeepweightHostTest {
         val scored = host.scoreAll(edge, AromakeepweightConst.SCHEME_BALANCED)
         assertEquals(2, scored.count { it.valid })
     }
+
+    // 手算：紧邻上界外第一值——香气 100.1 > 100.0、耗炭 10000.1 > 10000.0，
+    // 判定式为 `> MAX` 排他，落非法；+∞ 非有限，先被 isFinite 拦下，不被静默夹紧。
+    @Test
+    fun `紧邻上界外第一值与正无穷均判无效`() {
+        val edge = listOf(
+            AromakeepweightBatch("aromaOver", 100.1, 2.0),
+            AromakeepweightBatch("charOver", 70.0, 10000.1),
+            AromakeepweightBatch("inf", 70.0, Double.POSITIVE_INFINITY)
+        )
+        val scored = host.scoreAll(edge, AromakeepweightConst.SCHEME_BALANCED)
+        assertEquals(3, scored.count { !it.valid })
+    }
 }
