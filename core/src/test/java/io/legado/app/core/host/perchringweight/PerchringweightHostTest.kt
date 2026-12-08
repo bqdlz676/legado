@@ -133,4 +133,40 @@ class PerchringweightHostTest {
         val y = host.rank(listOf(a, b, c), PerchringweightScheme.BALANCED, 3)
         assertEquals(x.ranked.map { it.item.id }, y.ranked.map { it.item.id })
     }
+
+    @Test
+    fun `range report and solo rankings`() {
+        val range = host.metricRange(listOf(a, b, c))
+        assertEquals(800.0, range.minVolume, 1e-9)
+        assertEquals(1000.0, range.maxVolume, 1e-9)
+        assertEquals(1000.0, range.minConsume, 1e-9)
+        assertEquals(3000.0, range.maxConsume, 1e-9)
+
+        val report = host.itemReport(a)
+        assertEquals(2000.0, report.consume, 1e-9)
+        assertEquals(1000.0, report.volume, 1e-9)
+        assertEquals(2.0, report.consumePerVolume, 1e-9)
+
+        assertEquals(listOf("A", "B", "C"), host.rankByVolumeOnly(listOf(a, b, c)).map { it.id })
+        assertEquals(listOf("C", "A", "B"), host.rankByConsumeOnly(listOf(a, b, c)).map { it.id })
+        assertEquals("A", host.volumeLeader(listOf(a, b, c))?.id)
+        assertEquals("C", host.consumeSaver(listOf(a, b, c))?.id)
+    }
+
+    @Test
+    fun `ids tie and describe helpers`() {
+        val r = host.rank(listOf(a, b, c), PerchringweightScheme.BALANCED, 3)
+        assertEquals(listOf("A", "C", "B"), host.topKIds(r))
+        assertTrue(host.findById(r, "C") != null)
+        assertTrue(host.containsId(r, "C"))
+        assertTrue(!host.containsId(r, "X"))
+        assertTrue(!host.isEmpty(r))
+        assertEquals(3, host.rankedCount(r))
+
+        assertTrue(host.schemeWeightText(PerchringweightScheme.BALANCED).contains("均衡"))
+        assertTrue(host.describeRanked(r.ranked.first()).startsWith("#1"))
+        assertTrue(host.describeTopK(r).contains("#1"))
+        assertTrue(host.tieGroup(r).isNotEmpty())
+        assertTrue(host.isTied(r.ranked.first(), r.ranked.first()))
+    }
 }

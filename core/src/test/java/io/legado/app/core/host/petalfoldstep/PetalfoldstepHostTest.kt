@@ -163,4 +163,35 @@ class PetalfoldstepHostTest {
         assertTrue(mid >= StepSpec.BOUNDARY_PLEATING)
         assertTrue(mid < StepSpec.BOUNDARY_CENTERING)
     }
+
+    @Test
+    fun `inspect boundaries flow ordinal`() {
+        val h = host()
+        assertEquals(StepCode.OK, h.inspectCode(5.0))
+        assertEquals(StepCode.ERR_DIAMETER_LOW, h.inspectCode(-1.0))
+        assertEquals(StepCode.ERR_DIAMETER_HIGH, h.inspectCode(400.0))
+        assertEquals(StepCode.ERR_NON_FINITE, h.inspectCode(Double.NaN))
+        assertEquals(listOf(8.0, 16.0, 28.0, 45.0), h.boundaries())
+
+        assertTrue(h.canFlow(FoldStage.SIZING, FoldStage.CUTTING))
+        assertFalse(h.canFlow(FoldStage.CUTTING, FoldStage.SIZING))
+        assertFalse(h.canFlow(FoldStage.SIZING, FoldStage.SIZING))
+        assertEquals(0, h.ordinal(FoldStage.SIZING))
+        assertEquals(4, h.ordinal(FoldStage.STEMMING))
+        assertEquals(8.0, h.gapToNext(FoldStage.CUTTING), 1e-9)
+        assertEquals(0.0, h.gapToNext(FoldStage.STEMMING), 1e-9)
+    }
+
+    @Test
+    fun `hint workload checklist describe range`() {
+        val h = host()
+        assertEquals(18, h.countHint(FoldStage.SIZING))
+        assertEquals(12, h.workload(FoldStage.PLEATING, 0))
+        assertEquals(28, h.workload(FoldStage.CUTTING, 2))
+        assertEquals(4, h.checklist(FoldStage.CUTTING).size)
+        assertTrue(h.describe(FoldStage.CUTTING).contains("裁瓣"))
+        assertEquals(16 to 20, h.countHintRange(FoldStage.SIZING))
+        assertEquals(6 to 10, h.countHintRange(FoldStage.STEMMING))
+        assertEquals(4, h.boundaryRecords().size)
+    }
 }

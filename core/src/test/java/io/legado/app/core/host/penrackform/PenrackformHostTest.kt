@@ -1,6 +1,7 @@
 package io.legado.app.core.host.penrackform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -148,5 +149,31 @@ class PenrackformHostTest {
         assertEquals(2, report.total)
         assertEquals(1, report.success)
         assertEquals(1, report.fail)
+    }
+
+    @Test
+    fun `calc helpers direct`() {
+        assertEquals(30.0, PenrackformCalc.footWidth(300.0, 5), 1e-9)
+        assertEquals(33.0, PenrackformCalc.footDepth(60.0), 1e-9)
+        assertEquals(990.0, PenrackformCalc.singleFootArea(300.0, 60.0, 5), 1e-9)
+        assertTrue(PenrackformCalc.isLengthWithin(300.0))
+        assertTrue(PenrackformCalc.isHeightWithin(60.0))
+        assertTrue(PenrackformCalc.isCountWithin(5))
+        assertTrue(PenrackformCalc.holdsOnePen(75.0))
+        assertFalse(PenrackformCalc.holdsOnePen(3.0))
+        assertEquals("宽槽", PenrackformCalc.grooveWidthLabel(75.0))
+        assertEquals("窄槽难架笔", PenrackformCalc.grooveWidthLabel(3.0))
+        assertEquals("无槽", PenrackformCalc.grooveWidthLabel(0.0))
+    }
+
+    @Test
+    fun `host filters widest describe`() {
+        val ok = host.evaluate(300.0, 60.0, 5)
+        val bad = host.evaluate(-1.0, 60.0, 5)
+        val results = listOf(ok, bad)
+        assertEquals(1, host.filterCapable(results).size)
+        assertEquals(75.0, host.widestGroove(results), 1e-9)
+        assertTrue(host.describe(PenrackformInput(300.0, 60.0, 5)).contains("槽4 道"))
+        assertTrue(host.describe(PenrackformInput(-1.0, 60.0, 5)).startsWith("形制未成立："))
     }
 }
