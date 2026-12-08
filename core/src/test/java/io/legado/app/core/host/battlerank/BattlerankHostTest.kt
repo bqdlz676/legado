@@ -153,4 +153,25 @@ class BattlerankHostTest {
         val merged = a.merge(b)
         assertEquals(BattlerankSnapshot(probes = 2, ranked = 2, misses = 1, lastProbeMs = 2000L), merged.snapshot())
     }
+
+    @Test
+    fun `illegal and empty inputs count as misses`() {
+        val h = host()
+        h.rank(listOf(entry("A", -1, 0, 0)), 1000L)
+        h.rank(emptyList(), 2000L)
+        val snap = h.stats().snapshot()
+        assertEquals(2, snap.probes)
+        assertEquals(0, snap.ranked)
+        assertEquals(2, snap.misses)
+        assertEquals(2000L, snap.lastProbeMs)
+    }
+
+    @Test
+    fun `state getter returns current state and ready stage`() {
+        val h = host()
+        h.rank(listOf(entry("A", 1, 0, 0)), 1000L)
+        assertTrue(h.state() is BattlerankState.Ready)
+        assertEquals(BattlerankStage.Ready, h.stage())
+        assertEquals(h.state(), h.state())
+    }
 }

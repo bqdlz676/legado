@@ -205,4 +205,28 @@ class BattlescanHostTest {
         val merged = a.merge(b)
         assertEquals(BattlescanSnapshot(probes = 2, engagements = 2, misses = 1, lastProbeMs = 2000L), merged.snapshot())
     }
+
+    @Test
+    fun `illegal and empty inputs count as misses`() {
+        val h = host()
+        h.scan(listOf(left("L1", 0.0, 0.0, -1.0), right("R1", 1.0, 0.0, 5.0)), 1000L)
+        h.scan(emptyList(), 2000L)
+        val snap = h.stats().snapshot()
+        assertEquals(2, snap.probes)
+        assertEquals(0, snap.engagements)
+        assertEquals(2, snap.misses)
+        assertEquals(2000L, snap.lastProbeMs)
+    }
+
+    @Test
+    fun `state getter returns current state and ready stage`() {
+        val h = host()
+        h.scan(
+            listOf(left("L1", 0.0, 0.0, 5.0), right("R1", 3.0, 4.0, 0.0)),
+            1000L,
+        )
+        assertTrue(h.state() is BattlescanState.Ready)
+        assertEquals(BattlescanStage.Ready, h.stage())
+        assertEquals(h.state(), h.state())
+    }
 }

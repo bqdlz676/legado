@@ -123,10 +123,10 @@ class BattlelossHost {
         return state
     }
 
-    /** 当前状态只读副本。 */
+    /** 当前状态只读副本：外部拿不到可变引用，状态迁移只经 estimate 收口一处。 */
     fun state(): BattlelossState = state
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态：由内部状态映射出枚举供壳层分流，外部不直接改写状态机。 */
     fun stage(): BattlelossStage = when (state) {
         is BattlelossState.Ready -> BattlelossStage.Ready
         is BattlelossState.Degraded -> BattlelossStage.Degraded
@@ -134,7 +134,7 @@ class BattlelossHost {
         is BattlelossState.Failed -> BattlelossStage.Failed
     }
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照：计数字段不可变，调用方拿到副本不会反向改动宿主累计。 */
     fun stats(): BattlelossStats = stats
 
     companion object {

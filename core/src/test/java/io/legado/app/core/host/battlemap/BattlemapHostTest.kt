@@ -208,4 +208,37 @@ class BattlemapHostTest {
         val merged = a.merge(b)
         assertEquals(BattlemapSnapshot(probes = 2, routed = 1, misses = 1, lastProbeMs = 2000L), merged.snapshot())
     }
+
+    @Test
+    fun `disconnected and invalid inputs count as misses`() {
+        val h = host()
+        h.plan(
+            listOf(point("A", 0.0, 0.0), point("B", 3.0, 4.0), point("C", 0.0, 4.0)),
+            listOf(road("A", "C", 1.0)),
+            "A",
+            "B",
+            1000L,
+        )
+        h.plan(emptyList(), emptyList(), "A", "B", 2000L)
+        val snap = h.stats().snapshot()
+        assertEquals(2, snap.probes)
+        assertEquals(0, snap.routed)
+        assertEquals(2, snap.misses)
+        assertEquals(2000L, snap.lastProbeMs)
+    }
+
+    @Test
+    fun `state getter returns current state and ready stage`() {
+        val h = host()
+        h.plan(
+            listOf(point("A", 0.0, 0.0), point("B", 3.0, 4.0)),
+            listOf(road("A", "B", 1.0)),
+            "A",
+            "B",
+            1000L,
+        )
+        assertTrue(h.state() is BattlemapState.Ready)
+        assertEquals(BattlemapStage.Ready, h.stage())
+        assertEquals(h.state(), h.state())
+    }
 }

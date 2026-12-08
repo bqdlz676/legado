@@ -124,4 +124,25 @@ class BattlelossHostTest {
         val merged = a.merge(b)
         assertEquals(BattlelossSnapshot(probes = 2, resolved = 1, misses = 1, lastProbeMs = 2000L), merged.snapshot())
     }
+
+    @Test
+    fun `illegal and empty inputs count as misses`() {
+        val h = host()
+        h.estimate(-1, 10, 1.0, 1.0, 1000L)
+        h.estimate(0, 0, 1.0, 1.0, 2000L)
+        val snap = h.stats().snapshot()
+        assertEquals(2, snap.probes)
+        assertEquals(0, snap.resolved)
+        assertEquals(2, snap.misses)
+        assertEquals(2000L, snap.lastProbeMs)
+    }
+
+    @Test
+    fun `state getter returns current state and ready stage`() {
+        val h = host()
+        h.estimate(100, 50, 1.0, 1.0, 1000L)
+        assertTrue(h.state() is BattlelossState.Ready)
+        assertEquals(BattlelossStage.Ready, h.stage())
+        assertEquals(h.state(), h.state())
+    }
 }
