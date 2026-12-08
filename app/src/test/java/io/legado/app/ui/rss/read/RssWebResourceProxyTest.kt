@@ -110,7 +110,8 @@ class RssWebResourceProxyTest {
 
     @Test
     fun proxiesMediaSubresourcesButNotPagesOrNonNetworkRequests() {
-        assertTrue(
+        assertEquals(
+            true,
             RssWebResourceProxy.shouldProxy(
                 "https://cdn.example/video/poster",
                 "GET",
@@ -119,7 +120,8 @@ class RssWebResourceProxyTest {
                 null,
             )
         )
-        assertTrue(
+        assertEquals(
+            true,
             RssWebResourceProxy.shouldProxy(
                 "https://cdn.example/stream",
                 "GET",
@@ -201,7 +203,7 @@ class RssWebResourceProxyTest {
         assertEquals("bytes", result["Accept-Ranges"])
         assertEquals("gzip", result["Content-Encoding"])
         assertFalse(result.keys.any { it.equals("Set-Cookie", true) })
-        assertTrue(RssWebResourceProxy.supportsStatus(206))
+        assertEquals(true, RssWebResourceProxy.supportsStatus(206))
         assertFalse(RssWebResourceProxy.supportsStatus(301))
     }
 

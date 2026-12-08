@@ -84,7 +84,7 @@ class TocUpdateRequestsTest {
 
         assertEquals(TocUpdatePolicy.SKIP_PRE_DOWNLOAD, requests.close(request))
         requests.finish(request)
-        assertTrue(requests.isIdle())
+        assertEquals(true, requests.isIdle())
     }
 
     @Test
@@ -108,7 +108,7 @@ class TocUpdateRequestsTest {
         )
         val request = requireNotNull(requests.poll())
 
-        assertTrue(requests.takeRefreshBookInfo(request))
+        assertEquals(true, requests.takeRefreshBookInfo(request))
         assertEquals(TocUpdatePolicy.SKIP_PRE_DOWNLOAD, requests.close(request))
     }
 
@@ -130,7 +130,7 @@ class TocUpdateRequestsTest {
         val followUp = requireNotNull(requests.poll())
         assertEquals("moved-book", followUp.bookUrl)
         assertNotEquals(running.generation, followUp.generation)
-        assertTrue(requests.takeRefreshBookInfo(followUp))
+        assertEquals(true, requests.takeRefreshBookInfo(followUp))
         assertEquals(TocUpdatePolicy.SKIP_PRE_DOWNLOAD, requests.close(followUp))
     }
 
@@ -138,7 +138,7 @@ class TocUpdateRequestsTest {
     fun `closed decision remains running until finally cleanup`() {
         val requests = TocUpdateRequests()
         requests.enqueue("book", TocUpdatePolicy.ALLOW_PRE_DOWNLOAD)
-        assertTrue(requests.hasQueued())
+        assertEquals(true, requests.hasQueued())
         val oldRequest = requireNotNull(requests.poll())
         assertFalse(requests.hasQueued())
         assertEquals(TocUpdatePolicy.ALLOW_PRE_DOWNLOAD, requests.close(oldRequest))
@@ -149,7 +149,7 @@ class TocUpdateRequestsTest {
         assertEquals(1, requests.pendingCount())
         requests.finish(oldRequest)
 
-        assertTrue(requests.isIdle())
+        assertEquals(true, requests.isIdle())
         requests.enqueue("book", TocUpdatePolicy.SKIP_PRE_DOWNLOAD)
         val newRequest = requireNotNull(requests.poll())
         assertNotEquals(oldRequest.generation, newRequest.generation)
@@ -179,7 +179,7 @@ class TocUpdateRequestsTest {
 
         requests.cancelAll()
 
-        assertTrue(requests.isIdle())
+        assertEquals(true, requests.isIdle())
         assertEquals(0, requests.pendingCount())
         assertNull(requests.poll())
     }

@@ -27,8 +27,8 @@ class ShellRestorePolicyTest {
         // 代次 0 = 首 composition（冷启动 / 进程重建）：有保存态不覆盖，无保存态走 initialTab 兜底。
         assertFalse(ShellRestorePolicy.shouldApplyHostRequest(0))
         // 活进程内显式请求（newIntent 检索改道）代次自增后才允许切槽。
-        assertTrue(ShellRestorePolicy.shouldApplyHostRequest(1))
-        assertTrue(ShellRestorePolicy.shouldApplyHostRequest(2))
+        assertEquals(true, ShellRestorePolicy.shouldApplyHostRequest(1))
+        assertEquals(true, ShellRestorePolicy.shouldApplyHostRequest(2))
     }
 
     @Test
