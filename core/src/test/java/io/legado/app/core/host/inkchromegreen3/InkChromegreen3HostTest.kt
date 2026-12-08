@@ -1,7 +1,7 @@
 package io.legado.app.core.host.inkchromegreen3
 
 import io.legado.app.core.host.inkchromegreen3.Inkchromegreen3Event
-import io.legado.app.core.host.inkchromegreen3.Inkchromegreen3Host
+import io.legado.app.core.host.inkchromegreen3.InkChromegreen3Host
 import io.legado.app.core.host.inkchromegreen3.Inkchromegreen3Mark
 import io.legado.app.core.host.inkchromegreen3.Inkchromegreen3Stage
 import io.legado.app.core.host.inkchromegreen3.Inkchromegreen3Stats
@@ -17,7 +17,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `fresh host starts empty with zero emerald and not muddy`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         assertEquals(Inkchromegreen3Stage.Empty, h.stage)
         assertEquals(0f, h.state.emerald, 1e-6f)
         assertFalse(h.state.muddy)
@@ -25,7 +25,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `eighteen frit and full chromium computes full emerald`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(18))
         h.dispatch(Inkchromegreen3Event.SetChromium(1f))
         assertEquals(1f, h.state.emerald, 1e-6f)
@@ -34,7 +34,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `zero frit and zero chromium computes zero emerald`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(0))
         h.dispatch(Inkchromegreen3Event.SetChromium(0f))
         assertEquals(0f, h.state.emerald, 1e-6f)
@@ -42,7 +42,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `nine frit and half chromium computes half emerald`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(9))
         h.dispatch(Inkchromegreen3Event.SetChromium(0.5f))
         assertEquals(0.5f, h.state.emerald, 1e-6f)
@@ -50,7 +50,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `chromium ninety marks muddy and counts`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(9))
         h.dispatch(Inkchromegreen3Event.SetChromium(0.9f))
         assertTrue(h.state.muddy)
@@ -61,7 +61,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `chromium eighty eight stays not muddy`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(9))
         h.dispatch(Inkchromegreen3Event.SetChromium(0.88f))
         assertFalse(h.state.muddy)
@@ -70,7 +70,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `frit below zero clamps to zero`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(-3))
         assertEquals(0, h.state.spec.frit)
         assertEquals(1, h.stats.clampedCount)
@@ -80,7 +80,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `frit above eighteen clamps to eighteen`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(20))
         assertEquals(18, h.state.spec.frit)
         assertEquals(1, h.stats.clampedCount)
@@ -88,7 +88,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `chromium below zero clamps to zero`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(9))
         h.dispatch(Inkchromegreen3Event.SetChromium(-0.2f))
         assertEquals(0f, h.state.spec.chromiumRatio, 1e-6f)
@@ -97,7 +97,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `chromium above one clamps to one`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(9))
         h.dispatch(Inkchromegreen3Event.SetChromium(1.3f))
         assertEquals(1f, h.state.spec.chromiumRatio, 1e-6f)
@@ -106,7 +106,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `setting chromium before frit stays empty and rejected`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetChromium(0.5f))
         assertEquals(Inkchromegreen3Stage.Empty, h.stage)
         assertEquals(1, h.stats.rejectedCount)
@@ -115,7 +115,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `nan chromium fails the host`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetChromium(Float.NaN))
         assertEquals(Inkchromegreen3Stage.Failed, h.stage)
         assertEquals(Inkchromegreen3Mark.INVALID, h.lastMark)
@@ -124,7 +124,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `infinite chromium fails the host`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetChromium(Float.POSITIVE_INFINITY))
         assertEquals(Inkchromegreen3Stage.Failed, h.stage)
         assertEquals(Inkchromegreen3Mark.INVALID, h.lastMark)
@@ -133,7 +133,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `event after failure is rejected and stays failed`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetChromium(Float.NaN))
         h.dispatch(Inkchromegreen3Event.SetFrit(5))
         assertEquals(Inkchromegreen3Stage.Failed, h.stage)
@@ -143,7 +143,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `repeated identical chromium is idempotent`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(9))
         h.dispatch(Inkchromegreen3Event.SetChromium(0.5f))
         h.dispatch(Inkchromegreen3Event.SetChromium(0.5f))
@@ -153,7 +153,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `reset returns to empty but keeps accumulated stats`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(20))
         h.dispatch(Inkchromegreen3Event.SetChromium(1.3f))
         h.dispatch(Inkchromegreen3Event.Reset)
@@ -164,7 +164,7 @@ class InkChromegreen3HostTest {
 
     @Test
     fun `snapshot carries counters and empty baseline all zero`() {
-        val h = Inkchromegreen3Host()
+        val h = InkChromegreen3Host()
         h.dispatch(Inkchromegreen3Event.SetFrit(20))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])

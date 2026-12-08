@@ -1,7 +1,7 @@
 package io.legado.app.core.host.readingtabularium3
 
 import io.legado.app.core.host.readingtabularium3.Readingtabularium3Event
-import io.legado.app.core.host.readingtabularium3.Readingtabularium3Host
+import io.legado.app.core.host.readingtabularium3.ReadingTabularium3Host
 import io.legado.app.core.host.readingtabularium3.Readingtabularium3Mark
 import io.legado.app.core.host.readingtabularium3.Readingtabularium3Stage
 import io.legado.app.core.host.readingtabularium3.Readingtabularium3Stats
@@ -17,7 +17,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `fresh host starts empty with zero order and not blocked`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         assertEquals(Readingtabularium3Stage.Empty, h.stage)
         assertEquals(0f, h.state.order, 1e-6f)
         assertFalse(h.state.blocked)
@@ -25,7 +25,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `sixteen cabinets and twenty four hundred aisle computes full order`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(16))
         h.dispatch(Readingtabularium3Event.SetAisle(2400))
         assertEquals(1f, h.state.order, 1e-6f)
@@ -34,7 +34,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `two cabinets and six hundred aisle computes low order`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(2))
         h.dispatch(Readingtabularium3Event.SetAisle(600))
         assertEquals(0.1875f, h.state.order, 1e-3f)
@@ -42,7 +42,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `eight cabinets and twelve hundred aisle computes half order`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(8))
         h.dispatch(Readingtabularium3Event.SetAisle(1200))
         assertEquals(0.5f, h.state.order, 1e-6f)
@@ -50,7 +50,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `aisle eight hundred marks blocked and counts`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(8))
         h.dispatch(Readingtabularium3Event.SetAisle(800))
         assertTrue(h.state.blocked)
@@ -61,7 +61,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `aisle nine hundred stays not blocked`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(8))
         h.dispatch(Readingtabularium3Event.SetAisle(900))
         assertFalse(h.state.blocked)
@@ -70,7 +70,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `cabinets below two clamp to two`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(1))
         assertEquals(2, h.state.spec.cabinets)
         assertEquals(1, h.stats.clampedCount)
@@ -80,7 +80,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `cabinets above sixteen clamp to sixteen`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(20))
         assertEquals(16, h.state.spec.cabinets)
         assertEquals(1, h.stats.clampedCount)
@@ -88,7 +88,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `aisle below six hundred clamp to six hundred`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(8))
         h.dispatch(Readingtabularium3Event.SetAisle(300))
         assertEquals(600, h.state.spec.aisleMm)
@@ -97,7 +97,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `aisle above twenty four hundred clamp to twenty four hundred`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(8))
         h.dispatch(Readingtabularium3Event.SetAisle(3000))
         assertEquals(2400, h.state.spec.aisleMm)
@@ -106,7 +106,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `setting aisle before cabinets stays empty and rejected`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetAisle(1200))
         assertEquals(Readingtabularium3Stage.Empty, h.stage)
         assertEquals(1, h.stats.rejectedCount)
@@ -115,7 +115,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `cabinets set alone does not misjudge blocked`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(8))
         assertFalse(h.state.blocked)
         assertEquals(0f, h.state.order, 1e-6f)
@@ -124,7 +124,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `repeated identical cabinets is idempotent`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(8))
         h.dispatch(Readingtabularium3Event.SetAisle(1200))
         h.dispatch(Readingtabularium3Event.SetCabinets(8))
@@ -135,7 +135,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `repeated identical aisle is idempotent`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(8))
         h.dispatch(Readingtabularium3Event.SetAisle(1200))
         h.dispatch(Readingtabularium3Event.SetAisle(1200))
@@ -145,7 +145,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `reset returns to empty but keeps accumulated stats`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(20))
         h.dispatch(Readingtabularium3Event.SetAisle(3000))
         h.dispatch(Readingtabularium3Event.Reset)
@@ -156,7 +156,7 @@ class ReadingTabularium3HostTest {
 
     @Test
     fun `snapshot carries counters and empty baseline all zero`() {
-        val h = Readingtabularium3Host()
+        val h = ReadingTabularium3Host()
         h.dispatch(Readingtabularium3Event.SetCabinets(20))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])

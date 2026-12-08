@@ -2,7 +2,7 @@ package io.legado.app.core.ruby
 
 import io.legado.app.core.ruby.layout.RubyGlyph
 import io.legado.app.core.ruby.layout.RubyLayout
-import io.legado.app.core.ruby.layout.RubyLayoutResult
+import io.legado.app.core.ruby.layout.RubyLayout.RubyLayoutResult
 import io.legado.app.core.ruby.layout.RubyMark
 import io.legado.app.core.ruby.layout.RubyWidths
 import org.junit.Assert.assertEquals

@@ -1,7 +1,7 @@
 package io.legado.app.core.host.shelfproscaenium3
 
 import io.legado.app.core.host.shelfproscaenium3.Shelfproscaenium3Event
-import io.legado.app.core.host.shelfproscaenium3.Shelfproscaenium3Host
+import io.legado.app.core.host.shelfproscaenium3.ShelfProscaenium3Host
 import io.legado.app.core.host.shelfproscaenium3.Shelfproscaenium3Mark
 import io.legado.app.core.host.shelfproscaenium3.Shelfproscaenium3Stage
 import io.legado.app.core.host.shelfproscaenium3.Shelfproscaenium3Stats

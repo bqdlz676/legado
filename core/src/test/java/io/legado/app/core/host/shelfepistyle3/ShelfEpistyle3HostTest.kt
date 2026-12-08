@@ -1,7 +1,7 @@
 package io.legado.app.core.host.shelfepistyle3
 
 import io.legado.app.core.host.shelfepistyle3.Shelfepistyle3Event
-import io.legado.app.core.host.shelfepistyle3.Shelfepistyle3Host
+import io.legado.app.core.host.shelfepistyle3.ShelfEpistyle3Host
 import io.legado.app.core.host.shelfepistyle3.Shelfepistyle3Mark
 import io.legado.app.core.host.shelfepistyle3.Shelfepistyle3Stage
 import io.legado.app.core.host.shelfepistyle3.ShelfEpistyle3Stats
