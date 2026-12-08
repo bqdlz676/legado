@@ -77,6 +77,12 @@ class InkbambooHost {
     /** 上一条原始墨色；用于判据⑤幂等比对。 */
     private var lastRawTone: Float? = null
 
+    /** 当前是否过满（快照回读）。 */
+    private var tooFull: Boolean = false
+
+    /** 上一帧过满状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasTooFull: Boolean = false
+
     /** 降级置位：发生过 clamped / tooFull 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -102,6 +108,7 @@ class InkbambooHost {
             lastRawNode == n && lastRawTone == tone
         lastRawNode = n
         lastRawTone = tone
+        evaluateTooFull()
 
         when {
             clamped -> {
@@ -109,11 +116,7 @@ class InkbambooHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkbambooMark.CLAMPED
             }
-            computeBalance() > FULL_BALANCE -> {
-                degraded = true
-                stats = stats.copy(tooFullCount = stats.tooFullCount + 1)
-                lastMark = InkbambooMark.TOOFULL
-            }
+            tooFull -> lastMark = InkbambooMark.TOOFULL
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = InkbambooMark.IDEMPOTENT
@@ -143,6 +146,7 @@ class InkbambooHost {
             lastRawNode == node && lastRawTone == v
         lastRawNode = node
         lastRawTone = v
+        evaluateTooFull()
 
         when {
             clamped -> {
@@ -150,11 +154,7 @@ class InkbambooHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkbambooMark.CLAMPED
             }
-            computeBalance() > FULL_BALANCE -> {
-                degraded = true
-                stats = stats.copy(tooFullCount = stats.tooFullCount + 1)
-                lastMark = InkbambooMark.TOOFULL
-            }
+            tooFull -> lastMark = InkbambooMark.TOOFULL
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = InkbambooMark.IDEMPOTENT
@@ -172,6 +172,8 @@ class InkbambooHost {
         hasNode = false
         lastRawNode = null
         lastRawTone = null
+        tooFull = false
+        wasTooFull = false
         degraded = false
         stage = InkbambooStage.Empty
         reason = null
@@ -209,7 +211,7 @@ class InkbambooHost {
         state = BambooState(
             spec = BambooSpec(nodeCount = node, inkTone = tone),
             balance = balance,
-            tooFull = balance > FULL_BALANCE,
+            tooFull = tooFull,
         )
         return state
     }
@@ -218,5 +220,16 @@ class InkbambooHost {
     private fun computeBalance(): Float {
         val raw = node / 80f * 0.7f + tone * 0.3f
         return raw.coerceIn(0f, 1f)
+    }
+
+    /** 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。 */
+    private fun evaluateTooFull() {
+        val nextTooFull = computeBalance() > FULL_BALANCE
+        if (nextTooFull && !wasTooFull) {
+            degraded = true
+            stats = stats.copy(tooFullCount = stats.tooFullCount + 1)
+        }
+        wasTooFull = nextTooFull
+        tooFull = nextTooFull
     }
 }

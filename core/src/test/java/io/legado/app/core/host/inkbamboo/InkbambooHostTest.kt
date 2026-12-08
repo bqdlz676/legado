@@ -80,6 +80,19 @@ class InkbambooHostTest {
     }
 
     @Test
+    fun `re-issuing either setter while too full does not double count`() {
+        val h = InkbambooHost()
+        h.dispatch(InkbambooEvent.DataReady(120))
+        h.dispatch(InkbambooEvent.SetTone(1f))
+        assertEquals(1, h.stats.tooFullCount)
+        // 同态再发竹节与墨色：过满仍成立，边沿不再累计，计数不再增加。
+        h.dispatch(InkbambooEvent.DataReady(110))
+        h.dispatch(InkbambooEvent.SetTone(0.9f))
+        assertTrue(h.state.tooFull)
+        assertEquals(1, h.stats.tooFullCount)
+    }
+
+    @Test
     fun `repeated node event is idempotent`() {
         val h = InkbambooHost()
         h.dispatch(InkbambooEvent.DataReady(40))

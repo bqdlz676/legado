@@ -81,6 +81,12 @@ class InkrockHost {
     /** 上一条原始墨积；用于判据⑤幂等比对。 */
     private var lastRawInk: Float? = null
 
+    /** 当前是否成块（快照回读）。 */
+    private var blob: Boolean = false
+
+    /** 上一帧成块状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasBlob: Boolean = false
+
     /** 降级置位：发生过 clamped / blob 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -106,6 +112,7 @@ class InkrockHost {
             lastRawEdges == n && lastRawInk == ink
         lastRawEdges = n
         lastRawInk = ink
+        evaluateBlob()
 
         when {
             clamped -> {
@@ -113,9 +120,7 @@ class InkrockHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkrockMark.CLAMPED
             }
-            computeBone() < BLOB_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(blobCount = stats.blobCount + 1)
+            blob -> {
                 lastMark = InkrockMark.BLOB
             }
             idempotent -> {
@@ -148,6 +153,7 @@ class InkrockHost {
             lastRawEdges == edges && lastRawInk == a
         lastRawEdges = edges
         lastRawInk = a
+        evaluateBlob()
 
         when {
             clamped -> {
@@ -155,9 +161,7 @@ class InkrockHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkrockMark.CLAMPED
             }
-            computeBone() < BLOB_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(blobCount = stats.blobCount + 1)
+            blob -> {
                 lastMark = InkrockMark.BLOB
             }
             idempotent -> {
@@ -177,6 +181,8 @@ class InkrockHost {
         edgesSet = false
         lastRawEdges = null
         lastRawInk = null
+        blob = false
+        wasBlob = false
         degraded = false
         stage = InkrockStage.Empty
         reason = null
@@ -212,7 +218,7 @@ class InkrockHost {
         state = RockState(
             spec = RockSpec(edgeCount = edges, inkAccumulation = ink),
             bone = bone,
-            blob = bone < BLOB_THRESHOLD,
+            blob = blob,
         )
         return state
     }
@@ -222,5 +228,16 @@ class InkrockHost {
         val edgeTerm = edges.toFloat() / EDGE_MAX.toFloat() * 0.6f
         val inkTerm = (1f - ink) * 0.4f
         return min(BONE_MAX, (edgeTerm + inkTerm).coerceIn(0f, BONE_MAX))
+    }
+
+    /** 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。 */
+    private fun evaluateBlob() {
+        val nextBlob = computeBone() < BLOB_THRESHOLD
+        if (nextBlob && !wasBlob) {
+            degraded = true
+            stats = stats.copy(blobCount = stats.blobCount + 1)
+        }
+        wasBlob = nextBlob
+        blob = nextBlob
     }
 }

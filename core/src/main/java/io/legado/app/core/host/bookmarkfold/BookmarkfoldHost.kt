@@ -33,9 +33,6 @@ class BookmarkfoldHost {
     var stats: BookmarkfoldStats = BookmarkfoldStats.Empty
         private set
 
-    /** 当前有效书签（未折叠前的归一化列表）。 */
-    private var marks: List<FoldMark> = emptyList()
-
     /** 折叠阈值。 */
     private var threshold: Int = DEFAULT_THRESHOLD
 
@@ -61,7 +58,6 @@ class BookmarkfoldHost {
             valid.add(mark.copy(note = normalizeNote(mark.note)))
         }
         val groups = fold(valid)
-        marks = valid
         stats = stats.copy(
             invalidCount = stats.invalidCount + invalid,
             foldedGroupCount = stats.foldedGroupCount + groups.count { it.memberCount >= 2 },
@@ -87,7 +83,6 @@ class BookmarkfoldHost {
     }
 
     private fun onReset() {
-        marks = emptyList()
         threshold = DEFAULT_THRESHOLD
         stage = FoldStage.Empty
         lastMark = FoldVerdict.PLAIN
@@ -96,7 +91,6 @@ class BookmarkfoldHost {
     }
 
     private fun onDataMissing(reason: String) {
-        marks = emptyList()
         threshold = DEFAULT_THRESHOLD
         stage = FoldStage.Failed
         this.reason = reason

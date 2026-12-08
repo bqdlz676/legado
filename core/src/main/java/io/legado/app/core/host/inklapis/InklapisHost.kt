@@ -87,8 +87,6 @@ class InklapisHost {
     /** 是否已设粒径（判据⑥ Empty 口径）。 */
     private var particleKnown: Boolean = false
 
-    /** 是否已设胶量；未设前默认下限不触发沉底标记，避免空数据误报。 */
-    private var binderKnown: Boolean = false
 
     /** 当前沉底标记（快照回读）。 */
     private var settled: Boolean = false
@@ -164,7 +162,6 @@ class InklapisHost {
             fail("胶量比例非有限值：$v")
             return state
         }
-        binderKnown = true
 
         // 判据⑤：连续同胶量同粒径幂等，早退不改状态。
         val idempotent = rawParticle != null && rawBinder != null && rawBinder == v
@@ -210,7 +207,6 @@ class InklapisHost {
         particle = PARTICLE_MIN
         binder = BINDER_MIN
         particleKnown = false
-        binderKnown = false
         settled = false
         sparkle = 0f
         rawParticle = null

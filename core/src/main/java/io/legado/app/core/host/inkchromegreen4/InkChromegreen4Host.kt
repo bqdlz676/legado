@@ -128,10 +128,7 @@ class InkChromegreen4Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (speckled) {
-            degraded = true
-            stats = stats.copy(speckledCount = stats.speckledCount + 1)
-        }
+        // 花斑由铬比闸门判定：氧化份事件只回读快照标记，不重复累计花斑计数，避免同态双计。
         lastMark = when {
             speckled -> InkChromegreen4Mark.SPECKLED
             clamped -> InkChromegreen4Mark.CLAMPED

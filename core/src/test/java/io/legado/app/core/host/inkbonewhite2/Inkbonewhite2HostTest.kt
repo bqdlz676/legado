@@ -79,6 +79,18 @@ class Inkbonewhite2HostTest {
     }
 
     @Test
+    fun `re-issuing ash after chalky does not double count`() {
+        val h = host()
+        h.dispatch(Inkbonewhite2Event.SetAsh(10))
+        h.dispatch(Inkbonewhite2Event.SetLime(0.9f))
+        assertEquals(1, h.stats.chalkyCount)
+        // 同态再发灰份：粉化仍成立，灰份事件只回读，计数不再增加。
+        h.dispatch(Inkbonewhite2Event.SetAsh(12))
+        assertTrue(h.state.chalky)
+        assertEquals(1, h.stats.chalkyCount)
+    }
+
+    @Test
     fun `lime at eighty six hundredths stays not chalky`() {
         val h = host()
         h.dispatch(Inkbonewhite2Event.SetAsh(10))

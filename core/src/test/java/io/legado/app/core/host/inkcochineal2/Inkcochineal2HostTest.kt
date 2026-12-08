@@ -48,6 +48,18 @@ class Inkcochineal2HostTest {
     }
 
     @Test
+    fun `re-issuing scales after orangey does not double count`() {
+        val h = host()
+        h.dispatch(Inkcochineal2Event.SetScales(10))
+        h.dispatch(Inkcochineal2Event.SetTin(0.8f))
+        assertEquals(1, h.stats.orangeyCount)
+        // 同态再发份数：偏橙仍成立，份数事件只回读，计数不再增加。
+        h.dispatch(Inkcochineal2Event.SetScales(12))
+        assertTrue(h.state.orangey)
+        assertEquals(1, h.stats.orangeyCount)
+    }
+
+    @Test
     fun `exact gate zero sixty five is not orangey`() {
         val h = host()
         h.dispatch(Inkcochineal2Event.SetScales(10))

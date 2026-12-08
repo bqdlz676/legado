@@ -81,8 +81,6 @@ class InkboneblackHost {
     /** 是否已设骨炭（判据⑥ Empty 口径）。 */
     private var charKnown: Boolean = false
 
-    /** 是否已设时长；未设前不触发返灰标记，避免空数据误报。 */
-    private var minutesKnown: Boolean = false
 
     /** 当前返灰标记（快照回读）。 */
     private var ashen: Boolean = false
@@ -155,7 +153,6 @@ class InkboneblackHost {
         if (!charKnown) {
             return reject()
         }
-        minutesKnown = true
 
         // 判据⑤：连续同时长同骨炭幂等，早退不改状态。
         val idempotent = rawChar != null && rawMinutes != null && rawMinutes == m
@@ -201,7 +198,6 @@ class InkboneblackHost {
         charG = 0f
         minutes = 0
         charKnown = false
-        minutesKnown = false
         ashen = false
         depth = 0f
         rawChar = null

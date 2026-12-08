@@ -133,6 +133,7 @@ class InkwillowHost {
         rawDroop = droop
 
         recomputeSway()
+        // 缠结由垂度闸门判定：柳丝事件只回读快照标记，不重复累计缠结计数，避免同态双计。
         tangled = droop > TANGLE_DROOP
         when {
             clamped -> {
@@ -140,11 +141,7 @@ class InkwillowHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkwillowMark.CLAMPED
             }
-            tangled -> {
-                degraded = true
-                stats = stats.copy(tangledCount = stats.tangledCount + 1)
-                lastMark = InkwillowMark.TANGLED
-            }
+            tangled -> lastMark = InkwillowMark.TANGLED
             else -> lastMark = InkwillowMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

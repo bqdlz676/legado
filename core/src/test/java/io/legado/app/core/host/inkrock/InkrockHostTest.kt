@@ -69,6 +69,19 @@ class InkrockHostTest {
     }
 
     @Test
+    fun `re-issuing either setter while blob does not double count`() {
+        val h = InkrockHost()
+        h.dispatch(InkrockEvent.SetEdges(3))
+        h.dispatch(InkrockEvent.SetAccumulation(1f))
+        assertEquals(1, h.stats.blobCount)
+        // 同态再发棱数与墨积：成块仍成立，边沿不再累计，计数不再增加。
+        h.dispatch(InkrockEvent.SetEdges(4))
+        h.dispatch(InkrockEvent.SetAccumulation(0.9f))
+        assertTrue(h.state.blob)
+        assertEquals(1, h.stats.blobCount)
+    }
+
+    @Test
     fun `set accumulation before edges set is rejected and stays empty`() {
         val h = InkrockHost()
         h.dispatch(InkrockEvent.SetAccumulation(0.5f))
@@ -150,5 +163,24 @@ class InkrockHostTest {
         assertEquals(2, snap["clampedCount"])
         val emptySnap = InkrockStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names accumulation field`() {
+        val h = InkrockHost()
+        h.dispatch(InkrockEvent.SetEdges(9))
+        h.dispatch(InkrockEvent.SetAccumulation(Float.NaN))
+        assertTrue(h.reason!!.contains("墨积"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkrockHost()
+        h.dispatch(InkrockEvent.SetEdges(9))
+        h.dispatch(InkrockEvent.SetAccumulation(Float.POSITIVE_INFINITY))
+        h.dispatch(InkrockEvent.Reset)
+        assertEquals(InkrockStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkrockMark.PLAIN, h.lastMark)
     }
 }

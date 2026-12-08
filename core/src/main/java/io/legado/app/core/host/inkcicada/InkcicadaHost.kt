@@ -91,6 +91,9 @@ class InkcicadaHost {
     /** 当前是否糊翼。 */
     private var smeared: Boolean = false
 
+    /** 上一帧糊翼状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasSmeared: Boolean = false
+
     /** 降级置位：发生过 clamped / smeared 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -129,10 +132,6 @@ class InkcicadaHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (smeared) {
-            degraded = true
-            stats = stats.copy(smearedCount = stats.smearedCount + 1)
-        }
         lastMark = when {
             clamped -> InkcicadaMark.CLAMPED
             smeared -> InkcicadaMark.SMEARED
@@ -167,10 +166,6 @@ class InkcicadaHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (smeared) {
-            degraded = true
-            stats = stats.copy(smearedCount = stats.smearedCount + 1)
-        }
         lastMark = when {
             clamped -> InkcicadaMark.CLAMPED
             smeared -> InkcicadaMark.SMEARED
@@ -185,7 +180,14 @@ class InkcicadaHost {
     private fun recompute() {
         val raw = 1f - inkWet * WET_COEF - brushPressure * PRESSURE_COEF
         wingClarity = min(CLARITY_MAX, raw.coerceIn(CLARITY_MIN, CLARITY_MAX))
-        smeared = wingClarity < SMEAR_THRESHOLD
+        val nextSmeared = wingClarity < SMEAR_THRESHOLD
+        // 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。
+        if (nextSmeared && !wasSmeared) {
+            degraded = true
+            stats = stats.copy(smearedCount = stats.smearedCount + 1)
+        }
+        wasSmeared = nextSmeared
+        smeared = nextSmeared
     }
 
     private fun onReset(): CicadaState {
@@ -194,6 +196,7 @@ class InkcicadaHost {
         inkWet = 0f
         wingClarity = 0f
         smeared = false
+        wasSmeared = false
         degraded = false
         stage = InkcicadaStage.Empty
         reason = null

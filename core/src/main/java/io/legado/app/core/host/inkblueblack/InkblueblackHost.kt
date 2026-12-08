@@ -79,9 +79,6 @@ class InkblueblackHost {
     /** 是否已设五倍子占比（判据⑥ Empty 口径）。 */
     private var gallKnown: Boolean = false
 
-    /** 是否已设蓝靛；未设前不触发锈蚀标记，避免空数据误报。 */
-    private var indigoKnown: Boolean = false
-
     /** 当前锈蚀标记（快照回读）。 */
     private var rusty: Boolean = false
 
@@ -161,7 +158,6 @@ class InkblueblackHost {
         if (!gallKnown) {
             return reject()
         }
-        indigoKnown = true
 
         // 判据⑤：连续同蓝靛同五倍子幂等，早退不改状态。
         val idempotent = rawGall != null && rawIndigo != null && rawIndigo == v
@@ -202,7 +198,6 @@ class InkblueblackHost {
         gall = GALL_MIN
         indigo = INDIGO_MIN
         gallKnown = false
-        indigoKnown = false
         rusty = false
         coolness = 0f
         rawGall = null

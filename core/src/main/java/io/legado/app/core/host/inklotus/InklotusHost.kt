@@ -94,6 +94,9 @@ class InklotusHost {
     /** 当前是否糊成一片。 */
     private var mushy: Boolean = false
 
+    /** 上一帧糊片状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasMushy: Boolean = false
+
     /** 降级置位：发生过 clamped / mushy 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -127,10 +130,6 @@ class InklotusHost {
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (mushy) {
-            degraded = true
-            stats = stats.copy(mushyCount = stats.mushyCount + 1)
         }
         lastMark = when {
             clamped -> InklotusMark.CLAMPED
@@ -166,10 +165,6 @@ class InklotusHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (mushy) {
-            degraded = true
-            stats = stats.copy(mushyCount = stats.mushyCount + 1)
-        }
         lastMark = when {
             clamped -> InklotusMark.CLAMPED
             mushy -> InklotusMark.MUSHY
@@ -185,7 +180,14 @@ class InklotusHost {
         val layersPart = petalLayers.toFloat() / LAYERS_FULL.toFloat() * LAYERS_WEIGHT
         val lightPart = inkLightness * LIGHTNESS_WEIGHT
         layering = min(LAYERING_MAX, (layersPart + lightPart).coerceIn(LAYERING_MIN, LAYERING_MAX))
-        mushy = layering < MUSHY_THRESHOLD
+        val nextMushy = layering < MUSHY_THRESHOLD
+        // 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。
+        if (nextMushy && !wasMushy) {
+            degraded = true
+            stats = stats.copy(mushyCount = stats.mushyCount + 1)
+        }
+        wasMushy = nextMushy
+        mushy = nextMushy
     }
 
     private fun onReset(): LotusState {
@@ -194,6 +196,7 @@ class InklotusHost {
         inkLightness = 0f
         layering = 0f
         mushy = false
+        wasMushy = false
         degraded = false
         stage = InklotusStage.Empty
         reason = null

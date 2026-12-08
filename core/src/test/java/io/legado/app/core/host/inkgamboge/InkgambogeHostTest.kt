@@ -80,6 +80,18 @@ class InkgambogeHostTest {
     }
 
     @Test
+    fun `re-issuing resin after dulled does not double count`() {
+        val h = InkgambogeHost()
+        h.dispatch(InkgambogeEvent.SetResin(25f))
+        h.dispatch(InkgambogeEvent.SetTemp(90f))
+        assertEquals(1, h.stats.dulledCount)
+        // 同态再发脂量：发暗仍成立，脂量事件只回读，计数不再增加。
+        h.dispatch(InkgambogeEvent.SetResin(30f))
+        assertTrue(h.state.dulled)
+        assertEquals(1, h.stats.dulledCount)
+    }
+
+    @Test
     fun `temp exactly eighty five does not dull`() {
         val h = InkgambogeHost()
         h.dispatch(InkgambogeEvent.SetResin(25f))

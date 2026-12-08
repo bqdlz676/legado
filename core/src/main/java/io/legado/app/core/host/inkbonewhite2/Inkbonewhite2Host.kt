@@ -128,10 +128,7 @@ class Inkbonewhite2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (chalky) {
-            degraded = true
-            stats = stats.copy(chalkyCount = stats.chalkyCount + 1)
-        }
+        // 粉化由石灰比闸门判定：灰份事件只回读快照标记，不重复累计粉化计数，避免同态双计。
         lastMark = when {
             chalky -> Inkbonewhite2Mark.CHALKY
             clamped -> Inkbonewhite2Mark.CLAMPED

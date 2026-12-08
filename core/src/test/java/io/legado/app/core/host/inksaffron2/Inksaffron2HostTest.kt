@@ -114,6 +114,18 @@ class Inksaffron2HostTest {
     }
 
     @Test
+    fun `re-issuing threads after faded does not double count`() {
+        val h = host()
+        h.dispatch(Inksaffron2Event.SetThreads(7))
+        h.dispatch(Inksaffron2Event.SetSun(49))
+        assertEquals(1, h.stats.fadedCount)
+        // 同态再发蕊份：褪白仍成立，蕊份事件只回读，计数不再增加。
+        h.dispatch(Inksaffron2Event.SetThreads(8))
+        assertTrue(h.state.faded)
+        assertEquals(1, h.stats.fadedCount)
+    }
+
+    @Test
     fun `sun at forty eight stays not faded`() {
         val h = host()
         h.dispatch(Inksaffron2Event.SetThreads(7))
@@ -179,5 +191,16 @@ class Inksaffron2HostTest {
         assertTrue(snapshot.containsKey("successCount"))
         val emptySnap = Inksaffron2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `reset after faded clears faded flag and mark`() {
+        val h = host()
+        h.dispatch(Inksaffron2Event.SetThreads(7))
+        h.dispatch(Inksaffron2Event.SetSun(49))
+        h.dispatch(Inksaffron2Event.Reset)
+        assertEquals(Inksaffron2Stage.Empty, h.stage)
+        assertFalse(h.state.faded)
+        assertEquals(Inksaffron2Mark.PLAIN, h.lastMark)
     }
 }

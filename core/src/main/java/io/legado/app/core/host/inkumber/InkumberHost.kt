@@ -87,8 +87,6 @@ class InkumberHost {
     /** 是否已设铁比（判据⑥ Empty 口径）。 */
     private var ironKnown: Boolean = false
 
-    /** 是否已设温度；未设前不触发发灰标记，避免空数据误报。 */
-    private var tempKnown: Boolean = false
 
     /** 当前发灰标记（快照回读）。 */
     private var ashen: Boolean = false
@@ -161,7 +159,6 @@ class InkumberHost {
         if (!ironKnown) {
             return reject()
         }
-        tempKnown = true
 
         // 判据⑤：连续同温同比幂等，早退不改状态。
         val idempotent = rawIron != null && rawTemp != null && rawTemp == n
@@ -207,7 +204,6 @@ class InkumberHost {
         iron = IRON_MIN
         temp = TEMP_MIN
         ironKnown = false
-        tempKnown = false
         ashen = false
         warmBrown = 0f
         rawIron = null

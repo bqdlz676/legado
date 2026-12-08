@@ -59,6 +59,16 @@ class InkwillowHostTest {
     }
 
     @Test
+    fun `re-issuing threads after tangled does not double count`() {
+        val h = hostWithWillow(15, 0.9f)
+        assertEquals(1, h.stats.tangledCount)
+        // 同态再发柳丝：缠结仍成立，柳丝事件只回读，计数不再增加。
+        h.dispatch(InkwillowEvent.SetThreads(18))
+        assertTrue(h.state.tangled)
+        assertEquals(1, h.stats.tangledCount)
+    }
+
+    @Test
     fun `droop exactly point eighty five does not tangle`() {
         val h = hostWithWillow(15, 0.85f)
         // 垂度严格大于 0.85 才垂乱，闸门等号不成立。

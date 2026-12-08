@@ -75,11 +75,11 @@ class BleedspreadHost {
     /** 是否已设墨量（判据⑥ Empty 口径）。 */
     private var inkKnown: Boolean = false
 
-    /** 是否已设吸水性；未设前不触发糊字标记，避免空数据误报。 */
-    private var absKnown: Boolean = false
-
     /** 当前糊字标记（快照回读）。 */
     private var blurred: Boolean = false
+
+    /** 上一帧糊字状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasBlurred: Boolean = false
 
     /** 当前半径（快照回读）。 */
     private var radius: Int = 0
@@ -131,8 +131,6 @@ class BleedspreadHost {
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
             lastMark = SpreadMark.CLAMPED
         } else if (blurred) {
-            degraded = true
-            stats = stats.copy(blurredCount = stats.blurredCount + 1)
             lastMark = SpreadMark.BLURRED
         } else {
             lastMark = SpreadMark.PLAIN
@@ -150,7 +148,6 @@ class BleedspreadHost {
         if (!inkKnown) {
             return reject()
         }
-        absKnown = true
 
         val idempotent = rawInk != null && rawAbs != null && rawAbs == absValue
         if (idempotent) {
@@ -170,11 +167,7 @@ class BleedspreadHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = SpreadMark.CLAMPED
             }
-            blurred -> {
-                degraded = true
-                stats = stats.copy(blurredCount = stats.blurredCount + 1)
-                lastMark = SpreadMark.BLURRED
-            }
+            blurred -> lastMark = SpreadMark.BLURRED
             else -> lastMark = SpreadMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -190,7 +183,14 @@ class BleedspreadHost {
         } else {
             radius * radius * AREA_PI_NUM / AREA_PI_DEN
         }
-        blurred = radius >= BLUR_GATE
+        val nextBlurred = radius >= BLUR_GATE
+        // 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。
+        if (nextBlurred && !wasBlurred) {
+            degraded = true
+            stats = stats.copy(blurredCount = stats.blurredCount + 1)
+        }
+        wasBlurred = nextBlurred
+        blurred = nextBlurred
     }
 
     private fun onInvalidate(reasonText: String): SpreadState {
@@ -204,8 +204,8 @@ class BleedspreadHost {
         ink = INK_MIN
         absorbency = ABS_MIN
         inkKnown = false
-        absKnown = false
         blurred = false
+        wasBlurred = false
         radius = 0
         area = 0
         rawInk = null

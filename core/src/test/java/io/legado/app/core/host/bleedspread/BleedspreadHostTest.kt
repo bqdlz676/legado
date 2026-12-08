@@ -50,6 +50,19 @@ class BleedspreadHostTest {
     }
 
     @Test
+    fun `re-issuing either setter while blurred does not double count`() {
+        val h = BleedspreadHost()
+        h.dispatch(SpreadEvent.SetInk(1000))
+        h.dispatch(SpreadEvent.SetAbsorbency(1000))
+        assertEquals(1, h.stats.blurredCount)
+        // 同态再发墨量与吸水性：糊字仍成立，边沿不再累计，计数不再增加。
+        h.dispatch(SpreadEvent.SetInk(900))
+        h.dispatch(SpreadEvent.SetAbsorbency(900))
+        assertTrue(h.state.blurred)
+        assertEquals(1, h.stats.blurredCount)
+    }
+
+    @Test
     fun `radius exactly ten is the blur boundary and area three one four`() {
         val h = BleedspreadHost()
         h.dispatch(SpreadEvent.SetInk(800))

@@ -68,6 +68,18 @@ class InkChromegreen4HostTest {
     }
 
     @Test
+    fun `re-issuing oxide after speckled does not double count`() {
+        val h = InkChromegreen4Host()
+        h.dispatch(Inkchromegreen4Event.SetOxide(9))
+        h.dispatch(Inkchromegreen4Event.SetChrome(0.9f))
+        assertEquals(1, h.stats.speckledCount)
+        // 同态再发氧化份：花斑仍成立，氧化份事件只回读，计数不再增加。
+        h.dispatch(Inkchromegreen4Event.SetOxide(12))
+        assertTrue(h.state.speckled)
+        assertEquals(1, h.stats.speckledCount)
+    }
+
+    @Test
     fun `chrome eighty six stays not speckled`() {
         val h = InkChromegreen4Host()
         h.dispatch(Inkchromegreen4Event.SetOxide(9))

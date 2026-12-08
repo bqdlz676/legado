@@ -137,6 +137,7 @@ class InkgambogeHost {
         rawTemp = tempC
 
         recomputeBrightness()
+        // 发暗由水温闸门判定：脂量事件只回读快照标记，不重复累计发暗计数，避免同态双计。
         dulled = tempKnown && tempC > DULL_THRESHOLD
         when {
             clamped -> {
@@ -144,11 +145,7 @@ class InkgambogeHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkgambogeMark.CLAMPED
             }
-            dulled -> {
-                degraded = true
-                stats = stats.copy(dulledCount = stats.dulledCount + 1)
-                lastMark = InkgambogeMark.DULLED
-            }
+            dulled -> lastMark = InkgambogeMark.DULLED
             else -> lastMark = InkgambogeMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

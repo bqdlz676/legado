@@ -125,10 +125,7 @@ class Inksaffron2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (faded) {
-            degraded = true
-            stats = stats.copy(fadedCount = stats.fadedCount + 1)
-        }
+        // 褪白由日晒闸门判定：蕊份事件只回读快照标记，不重复累计褪白计数，避免同态双计。
         lastMark = when {
             clamped -> Inksaffron2Mark.CLAMPED
             faded -> Inksaffron2Mark.FADED
