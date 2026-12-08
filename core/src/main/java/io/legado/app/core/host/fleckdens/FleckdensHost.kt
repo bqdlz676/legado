@@ -41,7 +41,8 @@ class FleckdensHost {
     /** 是否完成过至少一次合法量取。 */
     private var measuredOnce: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按密度量取或 Reset 分发；
+     *  计数与收口在同一处，避免漏计事件或把复位误当成一次量取结论。 */
     fun dispatch(event: FleckdensEvent): FleckdensFace {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

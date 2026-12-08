@@ -51,7 +51,8 @@ class FlexweightHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按 Rank 出榜或 Reset 复位；
+     *  计数与收口在同一处，避免漏计事件或把复位误当成一次出榜结论。 */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

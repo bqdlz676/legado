@@ -44,7 +44,8 @@ class FleckglowHost {
     /** 是否完成过至少一次合法观测。 */
     private var observedOnce: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按反光观测或 Reset 分发；
+     *  计数与收口在同一处，避免漏计事件或把复位误当成一次观测结论。 */
     fun dispatch(event: FleckglowEvent): FleckglowFace {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

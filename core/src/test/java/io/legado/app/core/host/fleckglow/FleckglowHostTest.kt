@@ -162,4 +162,47 @@ class FleckglowHostTest {
         assertEquals(1, snap["clampedCount"])
         assertEquals(1, snap["rejectedCount"])
     }
+
+    @Test
+    fun `综合批次分项计数快照键与提示带取值`() {
+        val h = host()
+        h.glow(angle = 90, light = 1000, nowMs = 0L)
+        h.glow(angle = 90, light = 500, nowMs = 0L)
+        h.glow(angle = -1, light = 500, nowMs = 0L)
+        val s = h.stats
+        assertEquals(3, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(1, s.finishedCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(0, s.deferredCount)
+        assertEquals(0, s.placeholderCount)
+        val snap = s.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("finishedCount"))
+        val warm = host().glow(angle = 90, light = 500, nowMs = 0L)
+        assertTrue(warm.prompt.contains("500"))
+    }
+
+    @Test
+    fun `反光恰九百不闪白复位不清零失败后面孔保留前态`() {
+        val edge = host().glow(angle = 90, light = 900, nowMs = 0L)
+        assertEquals(900, edge.reflect)
+        assertFalse(edge.flashWhite)
+        assertEquals("fleckglow.warm", edge.copyKey)
+        assertEquals(90, edge.suggestedAngle)
+
+        val h = host()
+        h.glow(angle = 90, light = 500, nowMs = 0L)
+        h.dispatch(FleckglowEvent.Reset)
+        h.glow(angle = 90, light = 500, nowMs = 0L)
+        assertEquals(2, h.stats.finishedCount)
+
+        val h2 = host()
+        h2.glow(angle = 90, light = 500, nowMs = 0L)
+        h2.glow(angle = -1, light = 500, nowMs = 0L)
+        assertEquals("fleckglow.warm", h2.state.copyKey)
+        assertEquals(1, h2.stats.invalidCount)
+    }
 }

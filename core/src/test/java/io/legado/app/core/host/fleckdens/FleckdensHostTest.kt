@@ -154,4 +154,43 @@ class FleckdensHostTest {
         assertFalse(h.state.overDense)
         assertEquals("fleckdens.sparse", h.state.copyKey)
     }
+
+    @Test
+    fun `综合批次分项计数快照键与提示带取值`() {
+        val h = host()
+        h.density(area = 100, diameter = 1, nowMs = 0L)
+        h.density(area = 10, diameter = 100000, nowMs = 0L)
+        h.density(area = 0, diameter = 10, nowMs = 0L)
+        h.density(area = -3, diameter = 10, nowMs = 0L)
+        val s = h.stats
+        assertEquals(4, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(1, s.finishedCount)
+        assertEquals(1, s.placeholderCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(0, s.deferredCount)
+        val snap = s.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("finishedCount"))
+        assertTrue(snap.containsKey("placeholderCount"))
+        val sparse = host().density(area = 10, diameter = 100000, nowMs = 0L)
+        assertTrue(sparse.prompt.contains("10"))
+    }
+
+    @Test
+    fun `复位不清零累计统计失败后面孔保留前态`() {
+        val h = host()
+        h.density(area = 10, diameter = 100000, nowMs = 0L)
+        h.dispatch(FleckdensEvent.Reset)
+        h.density(area = 10, diameter = 100000, nowMs = 0L)
+        assertEquals(2, h.stats.finishedCount)
+
+        val h2 = host()
+        h2.density(area = 10, diameter = 100000, nowMs = 0L)
+        h2.density(area = -3, diameter = 10, nowMs = 0L)
+        assertEquals("fleckdens.sparse", h2.state.copyKey)
+        assertEquals(1, h2.stats.invalidCount)
+    }
 }

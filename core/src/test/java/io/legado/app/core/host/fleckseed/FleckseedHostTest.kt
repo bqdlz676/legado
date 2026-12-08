@@ -183,4 +183,46 @@ class FleckseedHostTest {
         assertEquals(0, snap["placeholderCount"])
         assertTrue(snap["finishedCount"]!! + snap["clampedCount"]!! == 1)
     }
+
+    @Test
+    fun `综合批次分项计数快照键与提示带取值`() {
+        val h = host()
+        h.seed(seed = 5L, total = 6, width = 16, height = 16, nowMs = 0L)
+        h.seed(seed = 5L, total = 0, width = 16, height = 16, nowMs = 0L)
+        h.seed(seed = 5L, total = -1, width = 16, height = 16, nowMs = 0L)
+        val s = h.stats
+        assertEquals(3, s.eventTotal)
+        assertEquals(1, s.placeholderCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(0, s.deferredCount)
+        assertTrue(s.finishedCount + s.clampedCount == 1)
+        val snap = s.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("placeholderCount"))
+        val seeded = host().seed(seed = 5L, total = 6, width = 16, height = 16, nowMs = 0L)
+        assertTrue(seeded.prompt.contains("6"))
+    }
+
+    @Test
+    fun `满尺边界合法负索引空白复位不清零失败后面孔保留前态`() {
+        val edge = host().seed(seed = 1L, total = 4, width = 1024, height = 1024, nowMs = 0L)
+        assertTrue(edge.placedCount == 4)
+        val blank = host().flakeAt(-1)
+        assertEquals(0, blank.x)
+        assertEquals(false, blank.wrapped)
+
+        val h = host()
+        h.seed(seed = 9L, total = 5, width = 16, height = 16, nowMs = 0L)
+        h.dispatch(FleckseedEvent.Reset)
+        h.seed(seed = 9L, total = 5, width = 16, height = 16, nowMs = 0L)
+        assertTrue(h.stats.finishedCount + h.stats.clampedCount == 2)
+
+        val h2 = host()
+        h2.seed(seed = 5L, total = 6, width = 16, height = 16, nowMs = 0L)
+        val before = h2.state.copyKey
+        h2.seed(seed = 5L, total = -1, width = 16, height = 16, nowMs = 0L)
+        assertEquals(before, h2.state.copyKey)
+        assertEquals(1, h2.stats.invalidCount)
+    }
 }
