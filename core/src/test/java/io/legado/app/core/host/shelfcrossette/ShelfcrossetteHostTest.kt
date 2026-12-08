@@ -182,4 +182,24 @@ class ShelfcrossetteHostTest {
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("successCount"))
     }
+
+    // 主路径：圈数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `curls equal lower bound clamps neither`() {
+        val h = host()
+        curls(h, 1)
+        assertEquals(1, h.state.spec.curlTurns)
+        assertEquals(ShelfcrossetteMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：出挑长度等于上限 180mm 不钳制，不计 clamped。
+    @Test
+    fun `outrigger equal upper bound clamps neither`() {
+        val h = host()
+        curls(h, 4)
+        outrigger(h, 180f)
+        assertEquals(180f, h.state.spec.outriggerMm, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

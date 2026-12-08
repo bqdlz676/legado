@@ -190,4 +190,23 @@ class ShelfcrepidomaHostTest {
         host.accept(CrepidomaEvent.SetSteps(3))
         assertEquals(0, host.stats().idempotent.toInt())
     }
+
+    // §A 判据①：层数等于下限 1 不钳制，不计 clamped。
+    @Test
+    fun `steps equal lower bound clamps neither`() {
+        val host = ShelfcrepidomaHost()
+        val result = host.accept(CrepidomaEvent.SetSteps(1))
+        assertEquals(1, result.state.spec.steps)
+        assertEquals(0, host.stats().clamped.toInt())
+    }
+
+    // §A 判据②：总高等于上限 1600mm 不钳制，不计 clamped。
+    @Test
+    fun `height equal upper bound clamps neither`() {
+        val host = ShelfcrepidomaHost()
+        host.accept(CrepidomaEvent.SetSteps(1))
+        val result = host.accept(CrepidomaEvent.SetHeight(1600))
+        assertEquals(1600, result.state.spec.totalHeightMm)
+        assertEquals(0, host.stats().clamped.toInt())
+    }
 }
