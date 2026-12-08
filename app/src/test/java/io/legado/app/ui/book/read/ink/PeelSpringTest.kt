@@ -36,7 +36,7 @@ class PeelSpringTest {
         val s = spring()
         val dt = 1f / 60f
         repeat(600) { s.update(dt) } // 10 秒
-        assertTrue(s.settled)
+        assertEquals(true, s.settled)
         assertTrue(abs(s.value - 1f) < 0.02f)
     }
 

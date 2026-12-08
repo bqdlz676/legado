@@ -7,7 +7,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -27,7 +26,7 @@ class SheetExitPhaseGateRejectTest {
     fun `在场段重复 tryOpen 拒收并累计计数 阶段不动`() {
         val gate = NoteDialogExitGate()
 
-        assertTrue(gate.tryOpen())
+        assertEquals(true, gate.tryOpen())
         assertFalse(gate.tryOpen())
 
         assertEquals(1, gate.rejectedTransitionCount)

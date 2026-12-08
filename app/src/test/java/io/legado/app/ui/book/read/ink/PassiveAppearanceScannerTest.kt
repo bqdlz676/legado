@@ -153,7 +153,7 @@ class PassiveAppearanceScannerTest {
         val text = "只见${rareChar}😀与那少年相对而立，${rareChar}又笑了一声😊"
         val result = PassiveAppearanceScanner.matchNames(text, listOf(rareChar), 200)
         assertEquals("补充平面生僻字应整对命中一条，实际 $result", listOf(rareChar), result)
-        assertTrue("结果不应包含 emoji，实际 $result", result.none { it.contains("😀") || it.contains("😊") })
+        assertEquals("结果不应包含 emoji，实际 $result", emptyList<String>(), result.filter { it.contains("😀") || it.contains("😊") })
     }
 
     @Test
