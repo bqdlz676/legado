@@ -18,7 +18,8 @@ class FillfragranceHost {
     /** 最近一批次汇总：单条判定也记一条临时汇总，供壳层直接取合格率。 */
     private var lastSummary: BatchSummary = BatchSummary()
 
-    /** 入口判定：孔隙率原样交模型，结论回写 state 并累加工序计数。 */
+    /** 入口判定：孔隙率原样交模型，结论回写 state 并累加工序计数；
+     *  边界归属只在 Model 一处定口径，Host 不另立阈值，单测对模型边界的约束同样罩住本入口。 */
     fun classify(porosity: Double): FillfragranceResult {
         val result = FillfragranceModel.classify(porosity)
         state = result

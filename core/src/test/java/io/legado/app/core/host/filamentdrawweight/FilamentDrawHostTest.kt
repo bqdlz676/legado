@@ -137,4 +137,58 @@ class FilamentDrawHostTest {
         val stats = FilamentDrawHost.rank(bad, FilamentDrawScheme.BALANCED, 1)
         assertEquals(FilamentDrawStats.ERR_NEGATIVE_METRIC, stats.errorCode)
     }
+
+    @Test
+    fun `批次包装入口与辅助查询同口径`() {
+        val batch = FilamentDrawBatch(entries(), FilamentDrawScheme.BALANCED)
+        val wrapped = FilamentDrawHost.rank(batch, 3)
+        assertEquals(FilamentDrawStats.OK, wrapped.errorCode)
+        assertEquals("A", wrapped.bestId)
+
+        val stats = FilamentDrawHost.rank(entries(), FilamentDrawScheme.BALANCED, 3)
+        assertEquals("B", FilamentDrawHost.entryById(stats, "B")!!.batchId)
+        assertEquals(listOf("A", "B", "C"), FilamentDrawHost.rankedIds(stats))
+        assertEquals(listOf("B"), FilamentDrawHost.idsByBand(stats, "中"))
+        assertEquals(1, FilamentDrawHost.rowsByBand(stats, "优").size)
+        assertEquals(3, FilamentDrawHost.entryCount(entries()))
+        assertTrue(FilamentDrawHost.schemeDescription(FilamentDrawScheme.BALANCED).contains("出丝权重 0.5"))
+        assertEquals(2, FilamentDrawHost.availableSchemes().size)
+        assertEquals(listOf("均衡", "断头优先"), FilamentDrawHost.schemeLabels())
+        assertEquals(FilamentDrawScheme.BREAK_FIRST, FilamentDrawScheme.fromLabel("断头优先"))
+        assertEquals(FilamentDrawScheme.BALANCED, FilamentDrawScheme.fromLabel("不存在"))
+        assertEquals(1.0, FilamentDrawScheme.weightSum(FilamentDrawScheme.BREAK_FIRST), 1e-9)
+        assertTrue(FilamentDrawHost.describeEntries(entries()).contains("出丝"))
+        assertTrue(FilamentDrawHost.describeRows(stats).contains("1.A"))
+    }
+
+    @Test
+    fun `边界负值零 K 汇总均值极差档位与校验清单`() {
+        val stats = FilamentDrawHost.rank(entries(), FilamentDrawScheme.BALANCED, 3)
+        assertTrue(stats.hasResult)
+        assertEquals("C", stats.worstId)
+        assertEquals(76.66666666666667, stats.averageDraw, 1e-9)
+        assertEquals(15.0, stats.averageBreak, 1e-9)
+        assertEquals(0.2333333333333333, stats.scoreSpread, 1e-9)
+        assertEquals(1, stats.bandCounts["优"])
+        assertEquals(1, stats.bandCounts["中"])
+        assertEquals(1, stats.bandCounts["次"])
+
+        val negativeK = FilamentDrawHost.rank(entries(), FilamentDrawScheme.BALANCED, -2)
+        assertTrue(negativeK.topK.isEmpty())
+
+        val empty = FilamentDrawHost.rank(emptyList(), FilamentDrawScheme.BALANCED, 3)
+        assertTrue(!empty.hasResult)
+
+        val issues = FilamentDrawBatch(
+            listOf(
+                FilamentDrawEntry("N", Double.NaN, 4.0),
+                FilamentDrawEntry("M", 70.0, -1.0)
+            ),
+            FilamentDrawScheme.BALANCED
+        ).validationIssues()
+        assertEquals(2, issues.size)
+        assertTrue(FilamentDrawBatch(entries(), FilamentDrawScheme.BALANCED).allWithinPercent())
+        val over = listOf(FilamentDrawEntry("O", 120.0, 10.0))
+        assertTrue(!FilamentDrawBatch(over, FilamentDrawScheme.BALANCED).allWithinPercent())
+    }
 }

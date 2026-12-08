@@ -10,7 +10,8 @@ import kotlin.math.max
  */
 class FireroaststepHost {
 
-    /** 主入口：按炉温落阶；非法输入返回带错误码的确定对象，不抛异常。 */
+    /** 主入口：按炉温落阶；非法输入返回带错误码的确定对象，不抛异常。
+     *  先做有限性与下限预校验再取阶，避免 NaN/无穷参与边界比较而误判越界。 */
     fun resolve(temperatureC: Double): FireroaststepResult {
         val pre = precheck(temperatureC)
         if (pre != FireroaststepConst.OK) {

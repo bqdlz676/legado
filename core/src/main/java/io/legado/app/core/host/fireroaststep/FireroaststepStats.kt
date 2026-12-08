@@ -6,7 +6,8 @@ package io.legado.app.core.host.fireroaststep
  */
 class FireroaststepStats {
 
-    /** 汇总一批落阶结果；空列表返回全零统计。 */
+    /** 汇总一批落阶结果；空列表返回全零统计。
+     *  失败记录先从分组与均温中剔出，避免非法温度把各阶区间和排产时长拉偏。 */
     fun summarize(results: List<FireroaststepResult>): FireroaststepStatsSummary {
         val total = results.size
         val valid = results.filter { it.errorCode == FireroaststepConst.OK }

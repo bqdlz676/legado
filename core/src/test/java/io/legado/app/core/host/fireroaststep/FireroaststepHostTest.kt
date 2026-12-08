@@ -153,4 +153,83 @@ class FireroaststepHostTest {
         assertEquals(1, stats.countOfStage(results, FireroaststepStage.FIRST_ROAST.code))
         assertEquals(2, summary.boundaryHitCount)
     }
+
+    @Test
+    fun `时长标签阶序描述收尾线冷热段温差阶带出口`() {
+        assertEquals(120, host.durationFor(FireroaststepStage.SPREAD.code))
+        assertEquals(8, host.durationFor(FireroaststepStage.FIX.code))
+        assertEquals(25, host.durationFor(FireroaststepStage.FIRST_ROAST.code))
+        assertEquals(20, host.durationFor(FireroaststepStage.SECOND_ROAST.code))
+        assertEquals(15, host.durationFor(FireroaststepStage.DRY.code))
+        assertEquals(0, host.durationFor(-1))
+        assertEquals("杀青", host.stageLabelOf(FireroaststepStage.FIX.code))
+        assertEquals("", host.stageLabelOf(-1))
+        assertEquals(listOf(0, 1, 2, 3, 4), host.orderedStageCodes())
+
+        val fix = host.resolve(50.0)
+        assertTrue(host.describe(fix).contains("杀青"))
+        assertTrue(host.describe(fix).contains("50.0"))
+        assertFalse(host.isFinishedLine(fix))
+        assertTrue(host.isFinishedLine(host.resolve(80.0)))
+        val nan = host.resolve(Double.NaN)
+        assertFalse(host.isFinishedLine(nan))
+
+        assertTrue(host.isColdStage(host.resolve(50.0)))
+        assertFalse(host.isColdStage(host.resolve(180.0)))
+        assertTrue(host.isHotStage(host.resolve(180.0)))
+        assertFalse(host.isHotStage(host.resolve(50.0)))
+        assertFalse(host.isColdStage(nan))
+        assertFalse(host.isHotStage(nan))
+
+        assertEquals(10.0, host.gapToNextOf(host.resolve(20.0)), 1e-12)
+        assertEquals(0.0, host.gapToNextOf(nan), 1e-12)
+        assertEquals(30.0 to 80.0, host.bandOf(FireroaststepStage.FIX.code))
+        assertEquals(0.0 to 0.0, host.bandOf(-1))
+    }
+
+    @Test
+    fun `汇总占比均温时长覆盖阶序断档空批与失败占比`() {
+        val results = listOf(
+            host.resolve(20.0),
+            host.resolve(80.0),
+            host.resolve(100.0),
+            host.resolve(150.0)
+        )
+        assertEquals(20.0, stats.avgTempOfStage(results, 0), 1e-9)
+        assertEquals(150.0, stats.avgTempOfStage(results, 3), 1e-9)
+        assertEquals(0.0, stats.avgTempOfStage(results, 4), 1e-9)
+        assertEquals(173, stats.totalMinutes(results))
+        assertEquals(0.5, stats.coldRatio(results), 1e-9)
+        assertEquals(0.25, stats.hotRatio(results), 1e-9)
+        assertEquals(7.5, stats.avgGapToNext(results), 1e-9)
+        assertEquals(87.5, stats.avgTemperature(results), 1e-9)
+        assertEquals(listOf(0, 1, 2, 3), stats.coveredStageCodes(results))
+        assertTrue(stats.sequenceContinuous(results))
+        assertEquals(
+            listOf(0 to 1, 1 to 1, 2 to 1, 3 to 1, 4 to 0),
+            stats.stageCountOrdered(results)
+        )
+        assertEquals(4, stats.validCount(results))
+        assertEquals(0.0, stats.errorRatio(results), 1e-9)
+
+        val gap = listOf(host.resolve(20.0), host.resolve(100.0))
+        assertEquals(listOf(0, 2), stats.coveredStageCodes(gap))
+        assertFalse(stats.sequenceContinuous(gap))
+
+        val mixed = results + host.resolve(Double.NaN)
+        assertEquals(5, stats.summarize(mixed).total)
+        assertEquals(1, stats.summarize(mixed).errorCount)
+        assertEquals(0.2, stats.errorRatio(mixed), 1e-9)
+        assertEquals(4, stats.validCount(mixed))
+
+        val empty = emptyList<FireroaststepResult>()
+        assertEquals(0, stats.validCount(empty))
+        assertEquals(0.0, stats.errorRatio(empty), 1e-9)
+        assertEquals(0.0, stats.avgTemperature(empty), 1e-9)
+        assertEquals(0.0, stats.coldRatio(empty), 1e-9)
+        assertEquals(0.0, stats.hotRatio(empty), 1e-9)
+        assertEquals(0.0, stats.avgGapToNext(empty), 1e-9)
+        assertTrue(stats.coveredStageCodes(empty).isEmpty())
+        assertFalse(stats.sequenceContinuous(empty))
+    }
 }
