@@ -70,14 +70,32 @@ runs:
         path: app/build/outputs/apk/**/release/*.apk
         if-no-files-found: error
 
-    # 失败时回捞 Gradle 日志，供下一轮定位挂起阶段；仅 failure() 上传，不影响正常产物，
-    # 也不用它掩盖构建失败（APK 上传仍保持 if-no-files-found: error）。
-    - name: Upload Gradle build logs (failure only)
-      if: failure()
+    # 2026-12-09 patch73 快照：出包段被超时/cancelled 杀掉时，failure() 不触发，日志 artifact 整段丢失
+    # （run 48120479200 实证：零 artifact、无法判断卡在哪个 Gradle 阶段）。先在失败/取消时回捞
+    # Gradle/Kotlin daemon 线程栈，再统一 always() 上传，不掩盖 APK 构建失败（APK 上传仍 error-gated）。
+    - name: Capture Gradle/Kotlin daemon stacks on failure
+      if: failure() || cancelled()
+      run: |
+        set +e
+        echo "## JVM daemons (jps -l)" > gradle-daemon-threads.txt
+        JPS="${JAVA_HOME}/bin/jps"; [ -x "$JPS" ] || JPS="$(command -v jps)"
+        JSTACK="${JAVA_HOME}/bin/jstack"; [ -x "$JSTACK" ] || JSTACK="$(command -v jstack)"
+        "$JPS" -l 2>/dev/null >> gradle-daemon-threads.txt
+        for pid in "$("$JPS" -q 2>/dev/null)"; do
+          echo "----- stack pid=$pid -----" >> gradle-daemon-threads.txt
+          "$JSTACK" "$pid" 2>/dev/null >> gradle-daemon-threads.txt
+        done
+      shell: bash
+
+    # 回捞 Gradle 日志与 daemon 栈：always() 覆盖 success / failure / cancelled / 超时，
+    # 保证下一轮能定位挂起阶段；APK 产物上传仍保持 if-no-files-found: error，不用日志步掩盖构建失败。
+    - name: Upload Gradle build logs and daemon stacks
+      if: always()
       uses: actions/upload-artifact@v4
       with:
         name: apk-build-gradle-logs
         path: |
           gradle-assemble-debug.log
           gradle-assemble-release.log
+          gradle-daemon-threads.txt
         if-no-files-found: warn

@@ -144,9 +144,9 @@ jobs:
     # "shard 路径消费 verify 分片产物"是旧单体 build.yml 的遗留命名，dispatch 走这条没有产物可依赖。
     if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
-    # 旧值 60：上一轮挂死 job 占满整 60 分钟才被超时杀掉（run 48104372834，16:26→17:26:18 cancelled）。
-    # 收紧到 30：冷缓存 assemble debug+release 实测预留窗口；真挂死必须在 30 分钟内失败暴露，不永久挂起。
-    timeout-minutes: 30
+    # 2026-12-09 patch73 快照：与 build-baseline 对齐放宽到 60 分钟；30 分钟在 4 vCPU runner 上
+    # 跑不完 debug+release 双 assemble（run 48120479200 实证）。
+    timeout-minutes: 60
     steps:
 
       - name: Checkout
@@ -299,7 +299,10 @@ jobs:
     # baseline_full_test 输入保留以兼容旧手动入口，不再用它把 dispatch 分流到 shard 车道。
     if: ${{ github.event_name == 'workflow_dispatch' && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 2026-12-09 patch73 快照：30 分钟不足以在 4 vCPU runner 上跑完 debug+release 双 assemble
+    # （run 48120479200 在 app Kotlin 编译段被 30 分钟超时杀掉，无产物）。放宽到 60 分钟；
+    # 若仍超时，应拆成 debug/release 两个 job，而不是在单 job 里串行两套全量编译。
+    timeout-minutes: 60
     steps:
 
       - name: Checkout
