@@ -52,6 +52,30 @@ object SatelliteOrbitMath {
 
     /** 2π。 */
     internal const val TWO_PI: Double = 2.0 * Math.PI
+
+    /**
+     * 周期对照（新增兜底入口）：由半长轴复算二体周期（分钟），与目录 period_min 比对相对误差。
+     *
+     * 为什么独立结论类型：period_min 是只读参考值，字段缺失时无法做容差核对，必须落
+     * [PeriodCheckResult.CatalogMissing] 显式缺件结论，不能再 assumeNotNull 跳过；
+     * 纯函数——不读盘、不取时钟，目录值由接线层解析后以可空参数传入。
+     *
+     * @param aKm 半长轴 km（调用方已由 [OrbitalElements.fromCatalog] 收口为有限正值）
+     * @param catalogPeriodMin 目录 period_min 原值（分钟）；null 表示字段缺失 / 非数值
+     */
+    fun periodCheck(aKm: Double, catalogPeriodMin: Double?): PeriodCheckResult {
+        // aKm 非正 / 非有限时钳回地球半径，避免开方出 NaN；适用条件：上层漏收口的兜底防线。
+        val safeA = if (aKm.isFinite() && aKm > 0.0) aKm else GlobeProjection.EARTH_RADIUS_KM
+        val n = sqrt(GM_KM3_PER_S2 / (safeA * safeA * safeA))
+        val ourPeriodMin = (2.0 * Math.PI / n) / 60.0
+        val catalog = catalogPeriodMin ?: return PeriodCheckResult.CatalogMissing(
+            "目录字段 period_min 缺失或非数值，无法做周期容差核对",
+        )
+        val relError = abs(ourPeriodMin - catalog) / catalog
+        return PeriodCheckResult.Compared(ourPeriodMin, catalog, relError)
+    }
+
+    private fun abs(v: Double): Double = if (v < 0.0) -v else v
 }
 
 /**
@@ -98,7 +122,74 @@ data class OrbitalElements(
                 epochUtcMillis = epochUtcMillis,
             )
         }
+
+        /**
+         * 目录条目装配工厂（新增兜底入口，[of] 签名与行为不变）：接收接线层解析出的可空根数。
+         *
+         * 兜底口径：
+         * - [sourceAvailable] = false 表示目录文件本身读不到（接线层 readText 返 null）→
+         *   [OrbitEntryResult.Missing]，reason 说明目录缺件；适用条件：资产目录缺件。
+         * - 任一必需根数为 null → [OrbitEntryResult.Missing]，reason 按入参次序点名首个
+         *   缺失字段；适用条件：JSON 条目缺键 / 键值非数值。
+         * - 字段非空但非有限：沿用 [of] 的钳回默认口径（a 落地球半径、e 落 0、角度落 0），
+         *   不抛异常、不返 null。
+         */
+        fun fromCatalog(
+            sourceAvailable: Boolean,
+            aKm: Double?,
+            e: Double?,
+            iDeg: Double?,
+            raanDeg: Double?,
+            argpDeg: Double?,
+            m0Deg: Double?,
+            epochUtcMillis: Long?,
+        ): OrbitEntryResult {
+            // 目录级缺件优先于字段级缺件：文件都不在时不再逐条报字段。
+            if (!sourceAvailable) {
+                return OrbitEntryResult.Missing("目录文件 satellites.json 不可读（文件缺失或读取失败）")
+            }
+            // 逐字段直检兜底：首个缺失字段即落 Missing，reason 点名该字段；不用 !! 断言，缺件路径不抛异常。
+            val a = aKm ?: return OrbitEntryResult.Missing("条目字段 a_km 缺失或非数值")
+            val ecc = e ?: return OrbitEntryResult.Missing("条目字段 eccentricity 缺失或非数值")
+            val inc = iDeg ?: return OrbitEntryResult.Missing("条目字段 inclination_deg 缺失或非数值")
+            val raan = raanDeg ?: return OrbitEntryResult.Missing("条目字段 raan_deg 缺失或非数值")
+            val argp = argpDeg ?: return OrbitEntryResult.Missing("条目字段 argp_deg 缺失或非数值")
+            val m0 = m0Deg ?: return OrbitEntryResult.Missing("条目字段 m0_deg 缺失或非数值")
+            val epoch = epochUtcMillis ?: return OrbitEntryResult.Missing("条目字段 epoch_millis 缺失或非数值")
+            return OrbitEntryResult.Complete(of(a, ecc, inc, raan, argp, m0, epoch))
+        }
     }
+}
+
+/**
+ * 目录条目装配结论 sealed：目录 / 根数齐全给 [Complete]；目录不可读或必需根数缺失
+ * 给 [Missing]。纯函数——不读盘、不解析 JSON、不取时钟，原始目录文本与字段值一律
+ * 由接线层解析后以可空参数传入；缺件分支供测试显式断言，不再 assumeNotNull 跳过。
+ */
+sealed class OrbitEntryResult {
+    /** 条目齐全：可直接构造轨道解算器。 */
+    data class Complete(val elements: OrbitalElements) : OrbitEntryResult()
+
+    /** 缺件：目录文件不可用或必需根数缺失；[reason] 点名缺哪一项。 */
+    data class Missing(val reason: String) : OrbitEntryResult()
+}
+
+/**
+ * 目录周期对照结论 sealed：目录给定周期可比对给 [Compared]；目录周期缺失给 [CatalogMissing]。
+ *
+ * 与 [OrbitEntryResult] 分工：条目根数缺失归条目装配结论；这里只管"参考周期"这一
+ * 对照量缺件，避免把"造不出轨道"与"造得出但没目录值可比"混成一个分支。
+ */
+sealed class PeriodCheckResult {
+    /** 可比对：[ourPeriodMin] 为本件复算周期（分钟），[catalogPeriodMin] 为目录原值，[relError] 为相对误差。 */
+    data class Compared(
+        val ourPeriodMin: Double,
+        val catalogPeriodMin: Double,
+        val relError: Double,
+    ) : PeriodCheckResult()
+
+    /** 目录周期缺失 / 非数值；[reason] 为可读缺因。 */
+    data class CatalogMissing(val reason: String) : PeriodCheckResult()
 }
 
 /**

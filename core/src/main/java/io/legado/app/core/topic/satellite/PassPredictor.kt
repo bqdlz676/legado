@@ -33,6 +33,43 @@ class PassPredictor(
 
         /** 默认最短过境持续（秒），回源 ground_track.json `minDurationSec`。 */
         const val DEFAULT_MIN_DURATION_SEC: Double = 60.0
+
+        /**
+         * 样例条目装配工厂（新增兜底入口，[GeometrySample] 构造器签名不变）：接收接线层
+         * 解析出的可空字段。
+         *
+         * 兜底口径：
+         * - max_elev_deg / window_min / range_km 为必需对照量，任一 null →
+         *   [GeometrySampleResult.Missing]，reason 按次序点名首个缺失字段；适用条件：
+         *   pass_geometry.json 条目缺键 / 键值非数值。
+         * - entry_az_deg / exit_az_deg / azimuth_sweep_deg 为可选方位量，缺失按既定默认 0.0；
+         *   0.0 仅表示"样例未给该方位量"，不代表真实出入口方位，方位断言不得用该默认值。
+         */
+        fun sampleFromCatalog(
+            satId: String,
+            maxElevDeg: Double?,
+            windowMin: Double?,
+            rangeKm: Double?,
+            entryAzDeg: Double? = null,
+            exitAzDeg: Double? = null,
+            azimuthSweepDeg: Double? = null,
+        ): GeometrySampleResult {
+            // 逐字段直检兜底：首个缺失的必需对照量即落 Missing；不用 !! 断言，缺件路径不抛异常。
+            val maxElev = maxElevDeg ?: return GeometrySampleResult.Missing("样例字段 max_elev_deg 缺失或非数值")
+            val window = windowMin ?: return GeometrySampleResult.Missing("样例字段 window_min 缺失或非数值")
+            val range = rangeKm ?: return GeometrySampleResult.Missing("样例字段 range_km 缺失或非数值")
+            return GeometrySampleResult.Complete(
+                GeometrySample(
+                    satId = satId,
+                    maxElevDeg = maxElev,
+                    windowMin = window,
+                    rangeKm = range,
+                    entryAzDeg = entryAzDeg ?: 0.0,
+                    exitAzDeg = exitAzDeg ?: 0.0,
+                    azimuthSweepDeg = azimuthSweepDeg ?: 0.0,
+                ),
+            )
+        }
     }
 
     /**
@@ -168,4 +205,17 @@ class PassPredictor(
         val rangeKm: Double,
         val visible: Boolean,
     )
+}
+
+/**
+ * 几何样例条目装配结论 sealed：必需字段齐全给 [Complete]；缺失给 [Missing]。
+ * 纯函数——不读盘、不解析 JSON；字段值由接线层解析后以可空参数传入，缺件分支供
+ * 测试显式断言，不再 assumeNotNull 跳过。
+ */
+sealed class GeometrySampleResult {
+    /** 样例齐全：可与过境事件做容差对照。 */
+    data class Complete(val sample: PassPredictor.GeometrySample) : GeometrySampleResult()
+
+    /** 缺件：必需对照量缺失；[reason] 点名首个缺失字段。 */
+    data class Missing(val reason: String) : GeometrySampleResult()
 }
