@@ -151,4 +151,35 @@ class GazetteBannerHostTest {
         val emptySnap = GazetteBannerStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `标题恰二十八字不截断偏移满一回绕到零`() {
+        val boundary = hostWithIssue(headline = "山".repeat(28))
+        assertEquals(28, boundary.state.issue!!.headline.length)
+        assertEquals(0, boundary.stats.truncatedCount)
+
+        val wrap = hostWithIssue()
+        wrap.dispatch(GazetteBannerEvent.AdvanceMarquee(1.0f))
+        assertEquals(0f, wrap.state.marqueeOffset, 1e-4f)
+    }
+
+    @Test
+    fun `综合批次合法非法兜底拒收空转计数回查`() {
+        val h = GazetteBannerHost()
+        h.dispatch(GazetteBannerEvent.Load(GazetteIssue(1, "墨印", "江州邸报")))
+        h.dispatch(GazetteBannerEvent.Load(GazetteIssue(0, "墨印", "短闻")))
+        h.dispatch(GazetteBannerEvent.Load(GazetteIssue(2, "", "短闻")))
+        h.dispatch(GazetteBannerEvent.AdvanceMarquee(Float.NaN))
+        h.dispatch(GazetteBannerEvent.Reset)
+        h.dispatch(GazetteBannerEvent.AdvanceMarquee(0.2f))
+        val s = h.stats
+        assertEquals(6, s.eventTotal)
+        assertEquals(3, s.successCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(1, s.filledCount)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.noopCount)
+        assertEquals(0, s.truncatedCount)
+        assertEquals(GazetteBannerStage.Empty, h.stage)
+    }
 }
