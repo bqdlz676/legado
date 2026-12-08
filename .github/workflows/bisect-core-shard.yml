@@ -93,16 +93,13 @@ jobs:
           if-no-files-found: error
 
   probe:
-    name: Probe chunk ${{ matrix.chunk }} of 16
+    name: Probe classes one by one (per-class timeout)
     needs: prepare
     runs-on: ubuntu-latest
-    # 12 分钟：正常块（约 8 个类）不到 2 分钟；挂死块撞上限被取消，
-    # 取消前日志里最后一条 "STARTED" 即嫌疑类。
-    timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        chunk: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    # 单 job 顺序跑：先编译一次（后续 invocation 命中 up-to-date），
+    # 每个类外面套 timeout 200s，撞限即记录 rc=124 并继续下一个。
+    # 这样一次运行就能列出所有挂死类，而不是靠 job 超时只能得出"这个块有挂死"。
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -134,27 +131,43 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Probe this chunk (STARTED lines reveal the hanging class)
+      - name: Probe every class with a hard per-class timeout
         run: |
-          set -euo pipefail
-          python3 - <<'PY' > chunk-filters.txt
-          import json, os
-          idx = int(os.environ['CHUNK']) - 1
+          set -uo pipefail
+          python3 - <<'PY' > classes-all.txt
+          import json
           chunks = json.load(open('chunks.json', encoding='utf-8'))
-          for c in chunks[idx]:
-              print(c)
+          for c in chunks:
+              for fqcn in c:
+                  print(fqcn)
           PY
-          mapfile -t CLASSES < chunk-filters.txt
-          echo "chunk ${CHUNK} classes: ${#CLASSES[@]}"
-          if [ "${#CLASSES[@]}" -eq 0 ]; then
-            echo "empty chunk, nothing to probe"
-            exit 0
-          fi
+          mapfile -t CLASSES < classes-all.txt
+          echo "probing ${#CLASSES[@]} classes"
           printf '%s\n' "${CLASSES[@]}"
-          ARGS=()
+          mkdir -p probe-logs
+          : > summary.tsv
           for c in "${CLASSES[@]}"; do
-            ARGS+=(--tests "$c")
+            echo "=== PROBE_START $c $(date -u +%H:%M:%S)"
+            set +e
+            timeout --signal=KILL 200 ./gradlew :core:testDebugUnitTest --console=plain \
+              --no-daemon --offline --tests "$c" > "probe-logs/$c.log" 2>&1
+            rc=$?
+            set -e
+            echo "=== PROBE_END $c rc=$rc $(date -u +%H:%M:%S)"
+            printf '%s\t%s\n' "$rc" "$c" >> summary.tsv
+            if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+              echo "::error title=HANG::挂死（${rc}）：$c"
+            fi
           done
-          ./gradlew :core:testDebugUnitTest --console=plain -i --no-daemon "${ARGS[@]}"
-        env:
-          CHUNK: ${{ matrix.chunk }}
+          echo "==== SUMMARY (rc<TAB>class) ===="
+          sort -n summary.tsv
+
+      - name: Upload probe logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-logs
+          path: |
+            summary.tsv
+            probe-logs/
+          if-no-files-found: warn
