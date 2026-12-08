@@ -8,6 +8,10 @@ package io.legado.app.core.host.relicnote
  * - 有效出处按（书，章，偏移）三元组去重，保留首次出现顺序。
  * - 器物编号或称谓空白判非法，落 [RelicnoteState.Failed]，不静默兜底。
  * - 出处表为空，或存在缺字段出处，整条目标 Degraded。
+ *
+ * 收口取舍：空白编号 / 称谓与缺字段出处都如实落 Failed / Degraded，不补默认值静默放行，
+ * 是为了让面板能区分「真有考据」与「资料残缺」；三元组去重保留首现顺序，避免同一出处被
+ * 重复计成多条而抬高有效出处计数。
  */
 sealed interface RelicnoteState {
 

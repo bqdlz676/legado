@@ -134,4 +134,27 @@ class RelicnoteHostTest {
         h.note(" ", "铜炉", emptyList())
         assertEquals(RelicnoteStage.Failed, h.stage())
     }
+
+    @Test
+    fun `zero offset is kept valid at lower boundary`() {
+        val h = host()
+        val state = h.note("n12", "铜权", listOf(SourceRef("本草", "卷首", 0)))
+        val ready = state as RelicnoteState.Ready
+        assertEquals(1, ready.entry.sources.size)
+        assertEquals(0, ready.entry.sources.single().offset)
+        assertEquals(0, ready.entry.missingSources)
+    }
+
+    @Test
+    fun `same triple deduped but distinct offset kept`() {
+        val h = host()
+        val state = h.note("n13", "玉圭", listOf(
+            SourceRef("周礼", "考工", 2),
+            SourceRef("周礼", "考工", 2),
+            SourceRef("周礼", "考工", 9),
+        ))
+        val ready = state as RelicnoteState.Ready
+        assertEquals(2, ready.entry.sources.size)
+        assertEquals(listOf(2, 9), ready.entry.sources.map { it.offset })
+    }
 }

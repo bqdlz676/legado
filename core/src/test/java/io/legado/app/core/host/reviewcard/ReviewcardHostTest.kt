@@ -182,4 +182,23 @@ class ReviewcardHostTest {
         assertEquals(0, snap["cappedCount"])
         assertFalse(h.stats.snapshot().isEmpty())
     }
+
+    @Test
+    fun `lower boundary score one and minutes zero stay plain`() {
+        val h = ReviewcardHost()
+        h.dispatch(ReviewcardEvent.Assemble("rk-17", "砚农", "下限等号。", 1, 0, nowMs))
+        val c = h.state[0]
+        assertEquals(1, c.score)
+        assertEquals(0, c.readMinutes)
+        assertEquals(0, h.stats.invalidCount)
+        assertEquals(CardMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `minutes at max boundary is not capped`() {
+        val h = ReviewcardHost()
+        h.dispatch(ReviewcardEvent.Assemble("rk-18", "砚农", "上限等号。", 4, CardItem.MAX_MIN, nowMs))
+        assertEquals(CardItem.MAX_MIN, h.state[0].readMinutes)
+        assertEquals(0, h.stats.cappedCount)
+    }
 }
