@@ -131,8 +131,10 @@ class AsterismCatalogTest {
         assumeTrue("星官 CSV 未随包注入，跳过集成测", catalog != null && members != null)
 
         val table = AsterismCatalog.fromText(catalog, members)
-        assertTrue("星官表 ≥232，实际 ${table.loaded["asterisms"]}", table.loaded["asterisms"]!! >= 232)
-        assertTrue("成员表 ≥768，实际 ${table.loaded["members"]}", table.loaded["members"]!! >= 768)
+        val asterisms = requireNotNull(table.loaded["asterisms"]) { "星官表应入账" }
+        val memberCount = requireNotNull(table.loaded["members"]) { "成员表应入账" }
+        assertTrue("星官表 ≥232，实际 $asterisms", asterisms >= 232)
+        assertTrue("成员表 ≥768，实际 $memberCount", memberCount >= 768)
         assertTrue("真实星官清单非空", table.asterisms().isNotEmpty())
     }
 }

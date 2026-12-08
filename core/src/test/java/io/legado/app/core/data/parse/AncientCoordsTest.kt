@@ -93,7 +93,8 @@ class AncientCoordsTest {
         val text = ParseTestAssets.readText("map/ancient/ancient_coords.tsv")
         assumeTrue("古地名坐标表未随包注入，跳过集成测", text != null)
         val coords = AncientCoords.fromText(text)
-        assertTrue("坐标表 ≥10515，实际 ${coords.loaded["ancient_coords"]}", coords.loaded["ancient_coords"]!! >= 10515)
+        val ancientCoords = requireNotNull(coords.loaded["ancient_coords"]) { "坐标表应入账" }
+        assertTrue("坐标表 ≥10515，实际 $ancientCoords", ancientCoords >= 10515)
         assertTrue("真实表至少能就近出点", coords.nearest(110.0, 30.0, 500.0).isNotEmpty())
     }
 }

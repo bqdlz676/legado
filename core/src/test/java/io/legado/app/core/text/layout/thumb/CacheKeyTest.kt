@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.thumb
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -15,9 +14,8 @@ class CacheKeyTest {
 
     @Test
     fun `同参数多次调用必得同一键`() {
-        val first = CacheKey.key("page-12", ThumbTier.BLOCK, 96, 128, "style-a")
+        val first = requireNotNull(CacheKey.key("page-12", ThumbTier.BLOCK, 96, 128, "style-a")) { "缓存键应开出" }
         val second = CacheKey.key("page-12", ThumbTier.BLOCK, 96, 128, "style-a")
-        assertNotNull(first)
         assertEquals(first, second)
     }
 

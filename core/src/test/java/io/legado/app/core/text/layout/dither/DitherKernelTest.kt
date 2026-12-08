@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.dither
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -183,7 +182,7 @@ class DitherKernelTest {
         assertEquals(BayerMatrix.MIN_ORDER, snap.lastMatrixOrder)
         assertEquals(4, snap.lastLevels)
         assertEquals(1, snap.enabledRegionCount)
-        assertNotNull(snap.avgDitherAmount)
+        requireNotNull(snap.avgDitherAmount) { "抖动均值应在场" }
     }
 
     /** 补充 空统计全零，阶数 / 色阶 / 均值为空。 */

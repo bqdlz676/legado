@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.annotate
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,15 +25,13 @@ class AnnotateGeometryTest {
     @Test
     fun `horizontal underline hugs glyph bottom`() {
         val geo = UnderlineGeometry(thickness = 3f, offset = 2f)
-        val stroke = geo.stroke(
+        val stroke = requireNotNull(geo.stroke(
             first = rect(0f, 0f, 40f, 40f),
             last = rect(80f, 0f, 120f, 40f),
             orientation = Orientation.HORIZONTAL,
             style = AnnotateStyle.UNDERLINE,
-        )
-
-        assertNotNull(stroke)
-        assertEquals(3f, stroke!!.thickness, 1e-6f)
+        )) { "划线几何应在场" }
+        assertEquals(3f, stroke.thickness, 1e-6f)
         assertEquals(2f, stroke.offset, 1e-6f)
         assertEquals(2, stroke.points.size)
         assertEquals(0f, stroke.points[0].x, 1e-6f)
@@ -47,15 +44,13 @@ class AnnotateGeometryTest {
     @Test
     fun `vertical underline hugs glyph left`() {
         val geo = UnderlineGeometry(thickness = 3f, offset = 2f)
-        val stroke = geo.stroke(
+        val stroke = requireNotNull(geo.stroke(
             first = rect(20f, 0f, 60f, 40f),
             last = rect(20f, 40f, 60f, 80f),
             orientation = Orientation.VERTICAL,
             style = AnnotateStyle.UNDERLINE,
-        )
-
-        assertNotNull(stroke)
-        assertEquals(2, stroke!!.points.size)
+        )) { "划线几何应在场" }
+        assertEquals(2, stroke.points.size)
         assertEquals(18f, stroke.points[0].x, 1e-6f)
         assertEquals(0f, stroke.points[0].y, 1e-6f)
         assertEquals(18f, stroke.points[1].x, 1e-6f)
@@ -68,24 +63,21 @@ class AnnotateGeometryTest {
         val longPeriod = UnderlineGeometry(3f, 0f, wavePeriod = 50f, waveAmplitude = 3f)
         val shortPeriod = UnderlineGeometry(3f, 0f, wavePeriod = 25f, waveAmplitude = 3f)
 
-        val longStroke = longPeriod.stroke(
+        val longStroke = requireNotNull(longPeriod.stroke(
             first = rect(0f, 0f, 40f, 40f),
             last = rect(60f, 0f, 100f, 40f),
             orientation = Orientation.HORIZONTAL,
             style = AnnotateStyle.WAVE,
-        )
-        val shortStroke = shortPeriod.stroke(
+        )) { "长周期划线应在场" }
+        val shortStroke = requireNotNull(shortPeriod.stroke(
             first = rect(0f, 0f, 40f, 40f),
             last = rect(60f, 0f, 100f, 40f),
             orientation = Orientation.HORIZONTAL,
             style = AnnotateStyle.WAVE,
-        )
-
-        assertNotNull(longStroke)
-        assertNotNull(shortStroke)
+        )) { "短周期划线应在场" }
         // 长周期 2 个完整周期 → 5 点；短周期 4 个完整周期 → 9 点。
-        assertEquals(5, longStroke!!.points.size)
-        assertEquals(9, shortStroke!!.points.size)
+        assertEquals(5, longStroke.points.size)
+        assertEquals(9, shortStroke.points.size)
         // 拐点交替：偶点在附着边上幅，奇点在下幅。
         assertEquals(43f, shortStroke.points[0].y, 1e-6f)
         assertEquals(37f, shortStroke.points[1].y, 1e-6f)
@@ -159,9 +151,9 @@ class AnnotateGeometryTest {
         assertEquals(2, routes.size)
         assertFalse(routes[0].pushed)
         assertTrue(routes[1].pushed)
-        assertNotNull(routes[1].slot)
+        val slot = requireNotNull(routes[1].slot) { "顺延槽位应在场" }
         // 第二槽顺延到第一槽下沿 + 槽距：100 + 40 + 8 = 148。
-        assertEquals(148f, routes[1].slot!!.y, 1e-6f)
+        assertEquals(148f, slot.y, 1e-6f)
     }
 
     /** ⑧ 页边放不下：转入同页尾合并桶，slot 为 null，合并序号按先后编。 */
@@ -210,16 +202,15 @@ class AnnotateGeometryTest {
     @Test
     fun `out-of-page coordinates are clamped with marker`() {
         val geo = UnderlineGeometry(3f, 2f)
-        val stroke = geo.stroke(
+        val stroke = requireNotNull(geo.stroke(
             first = rect(0f, 0f, 40f, 40f),
             last = rect(420f, 0f, 460f, 40f),
             orientation = Orientation.HORIZONTAL,
             style = AnnotateStyle.UNDERLINE,
             page = page,
-        )
+        )) { "划线几何应在场" }
 
-        assertNotNull(stroke)
-        assertTrue(stroke!!.clamped)
+        assertTrue(stroke.clamped)
         assertTrue(stroke.points.all { it.x <= page.right && it.y >= page.top })
 
         val band = AnnotateBand(ann(0, 1, AnnotateStyle.HIGHLIGHT), listOf(rect(0f, 0f, 460f, 40f)))

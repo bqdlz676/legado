@@ -151,11 +151,11 @@ class CalendarTablesTest {
         assumeTrue("历法五表未随包注入，跳过集成测", days != null && years != null && terms != null && moons != null && shushu != null)
 
         val tables = CalendarTables.fromText(days, years, terms, moons, shushu)
-        assertTrue("干支日表 ≥73414，实际 ${tables.loaded["ganzhi_days"]}", tables.loaded["ganzhi_days"]!! >= 73414)
-        assertTrue("年柱表 ≥2046，实际 ${tables.loaded["ganzhi_years"]}", tables.loaded["ganzhi_years"]!! >= 2046)
-        assertTrue("节气表 ≥4824，实际 ${tables.loaded["solar_terms"]}", tables.loaded["solar_terms"]!! >= 4824)
-        assertTrue("朔望表 ≥2487，实际 ${tables.loaded["new_moons"]}", tables.loaded["new_moons"]!! >= 2487)
-        assertTrue("术数表 ≥130，实际 ${tables.loaded["shushu_tables"]}", tables.loaded["shushu_tables"]!! >= 130)
+        assertTrue("干支日表 ≥73414，实际 ${tables.loaded["ganzhi_days"]}", requireNotNull(tables.loaded["ganzhi_days"]) { "干支日表应入账" } >= 73414)
+        assertTrue("年柱表 ≥2046，实际 ${tables.loaded["ganzhi_years"]}", requireNotNull(tables.loaded["ganzhi_years"]) { "年柱表应入账" } >= 2046)
+        assertTrue("节气表 ≥4824，实际 ${tables.loaded["solar_terms"]}", requireNotNull(tables.loaded["solar_terms"]) { "节气表应入账" } >= 4824)
+        assertTrue("朔望表 ≥2487，实际 ${tables.loaded["new_moons"]}", requireNotNull(tables.loaded["new_moons"]) { "朔望表应入账" } >= 2487)
+        assertTrue("术数表 ≥130，实际 ${tables.loaded["shushu_tables"]}", requireNotNull(tables.loaded["shushu_tables"]) { "术数表应入账" } >= 130)
 
         val sampleDay = tables.ganzhiOf(LocalDate.of(1900, 1, 1))
         assertTrue("真实表首日干支应非空", !sampleDay.isNullOrEmpty())

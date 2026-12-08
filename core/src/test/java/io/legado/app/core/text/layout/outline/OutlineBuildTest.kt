@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.outline
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,7 +26,7 @@ class OutlineBuildTest {
         assertTrue(build.roots.any { it.nodeId == "c1" })
         val grandchild = build.byId.getValue("g1")
         assertEquals("c1", grandchild.parentId)
-        assertNotNull(orphan.children.find { it.nodeId == "g1" })
+        requireNotNull(orphan.children.find { it.nodeId == "g1" }) { "孤孙子节点应在场" }
     }
 
     @Test

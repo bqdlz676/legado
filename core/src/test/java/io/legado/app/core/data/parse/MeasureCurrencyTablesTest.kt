@@ -122,8 +122,8 @@ class MeasureCurrencyTablesTest {
         assumeTrue("度量衡 / 货币表未随包注入，跳过集成测", measure != null && currency != null)
 
         val tables = MeasureCurrencyTables.fromText(measure, currency)
-        assertTrue("度量衡表 ≥270，实际 ${tables.loaded["measure"]}", tables.loaded["measure"]!! >= 270)
-        assertTrue("货币表 ≥170，实际 ${tables.loaded["currency"]}", tables.loaded["currency"]!! >= 170)
+        assertTrue("度量衡表 ≥270，实际 ${tables.loaded["measure"]}", requireNotNull(tables.loaded["measure"]) { "度量衡表应入账" } >= 270)
+        assertTrue("货币表 ≥170，实际 ${tables.loaded["currency"]}", requireNotNull(tables.loaded["currency"]) { "货币表应入账" } >= 170)
         assertTrue("真实表坏行应为 0 或少量", (tables.skipped["measure"] ?: 0) >= 0)
     }
 }
