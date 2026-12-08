@@ -146,7 +146,7 @@ class ComposeTest {
         val page = result.plan.pages.first()
         assertTrue(page.floats.isNotEmpty())
         val placed = page.floats.first()
-        val rect = requireNotNull(placed.rect)
+        val rect = requireNotNull(placed.rect) { "图占位矩形应非空" }
         val segments = FlowPath(60f).segmentsOf(rect.y, listOf(rect))
         // 文字可用段的横向区间都不进入图占位矩形内部。
         for (segment in segments) {

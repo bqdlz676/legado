@@ -167,7 +167,7 @@ class FurnitureKernelTest {
 
         val mirrored = OddEvenMirror.mirror(set, PageSide.ODD, WritingMode.VERTICAL)
 
-        val footer = requireNotNull(mirrored.footer)
+        val footer = requireNotNull(mirrored.footer) { "页脚构件应非空" }
         assertTrue(footer.content is FurnitureContent.ChapterName)
         assertTrue(mirrored.header?.content is FurnitureContent.PageNumber)
         // 原天头矩形沿水平中线翻到底部带：上沿 / 下沿与原天头关于中线对称。

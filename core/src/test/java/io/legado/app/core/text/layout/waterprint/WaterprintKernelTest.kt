@@ -253,7 +253,7 @@ class WaterprintKernelTest {
         assertEquals(2, snap.visibleSlotCount)
 
         val expectedAlpha = (0f + 0.06f + 0.3f) / 3.0
-        val averageAlpha = requireNotNull(snap.averageAlpha)
+        val averageAlpha = requireNotNull(snap.averageAlpha) { "平均透明度应非空" }
         assertEquals(expectedAlpha, averageAlpha, 0.001)
     }
 }

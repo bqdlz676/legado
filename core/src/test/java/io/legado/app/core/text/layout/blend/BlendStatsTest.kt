@@ -42,7 +42,7 @@ class BlendStatsTest {
         assertEquals(listOf(125, 125, 150), result.rgb)
         assertEquals(125, stats.darkestChannel)
         assertEquals(150, stats.brightestChannel)
-        val averageLuminance = requireNotNull(stats.averageLuminance)
+        val averageLuminance = requireNotNull(stats.averageLuminance) { "平均亮度应非空" }
         assertEquals(400.0 / 3.0 / 255.0, averageLuminance, EPS)
     }
 

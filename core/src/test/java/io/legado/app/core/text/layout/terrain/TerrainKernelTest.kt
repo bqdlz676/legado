@@ -198,7 +198,7 @@ class TerrainKernelTest {
         assertEquals(0, snap.bandCounts[SlopeBand.HILL])
         assertEquals(0, snap.bandCounts[SlopeBand.MOUNTAIN])
         assertEquals(1, snap.bandCounts[SlopeBand.SNOW])
-        val avgBrightness = requireNotNull(snap.avgBrightness)
+        val avgBrightness = requireNotNull(snap.avgBrightness) { "平均亮度应非空" }
         assertEquals(1.0, avgBrightness, 1e-9)
     }
 }

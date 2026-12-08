@@ -141,7 +141,7 @@ class RulingKernelTest {
         val dominant = contrast.contrast(0.0, 0.9)
         assertTrue(dominant.dominant)
         assertFalse(dominant.faded)
-        val suggestedLineLuma = requireNotNull(dominant.suggestedLineLuma)
+        val suggestedLineLuma = requireNotNull(dominant.suggestedLineLuma) { "建议线亮度应非空" }
         assertEquals(0.55, suggestedLineLuma, 1e-9)
 
         val normal = contrast.contrast(0.5, 0.7)

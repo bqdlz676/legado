@@ -132,7 +132,7 @@ class IndexRowTest {
         val c1 = chapter("c1", "第一回 甄士隐", volumeId = "volA")
         val grouped = Grouped.group(listOf(work, orphan, c1))
 
-        val hitC1 = requireNotNull(Lookup.lookup(grouped, "c1"))
+        val hitC1 = requireNotNull(Lookup.lookup(grouped, "c1")) { "检索命中应非空" }
         assertEquals(2, hitC1.groupIndex)
         assertEquals(0, hitC1.rowIndex)
         assertFalse(hitC1.workHit)
@@ -140,11 +140,11 @@ class IndexRowTest {
 
         assertNull(Lookup.lookup(grouped, "missing"))
 
-        val hitWork = requireNotNull(Lookup.lookup(grouped, "w1"))
+        val hitWork = requireNotNull(Lookup.lookup(grouped, "w1")) { "检索命中应非空" }
         assertTrue(hitWork.workHit)
         assertFalse(hitWork.orphanHit)
 
-        val hitOrphan = requireNotNull(Lookup.lookup(grouped, "o1"))
+        val hitOrphan = requireNotNull(Lookup.lookup(grouped, "o1")) { "检索命中应非空" }
         assertTrue(hitOrphan.orphanHit)
     }
 

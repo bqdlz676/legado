@@ -108,13 +108,13 @@ class CoordinateTest {
                 PageLineTable.Entry(1, 0, span(5, 9)),
             ),
         )
-        val loc = requireNotNull(PageLocator.fromOrdinal(ord(4), pageTable, table))
+        val loc = requireNotNull(PageLocator.fromOrdinal(ord(4), pageTable, table)) { "定位结果应非空" }
         assertEquals(0, loc.pageOrdinal)
         assertEquals(1, loc.lineInPage)
         assertEquals(ord(3), loc.toOrdinal())
 
         assertNull(PageLocator.fromOrdinal(Ordinal(9, 9, 9), pageTable, table))
-        val entry = requireNotNull(pageTable.entry(0, 1))
+        val entry = requireNotNull(pageTable.entry(0, 1)) { "表项应非空" }
         assertEquals(0, entry.pageOrdinal)
     }
 

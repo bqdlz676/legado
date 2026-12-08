@@ -38,8 +38,8 @@ class SpreadGeometryTest {
         )
 
         assertTrue(layout.isSpread)
-        val left = requireNotNull(layout.left)
-        val right = requireNotNull(layout.right)
+        val left = requireNotNull(layout.left) { "左页矩形应非空" }
+        val right = requireNotNull(layout.right) { "右页矩形应非空" }
 
         // 书脊两侧内白：左页右沿不越过中线减内白，右页左沿不越过中线加内白。
         assertTrue(left.right <= layout.spineCenterX - SPINE_INSET + EPS)

@@ -32,8 +32,8 @@ class FlowMappingStatsTest {
         assertEquals(20, mapping.pageToFirstLine(2))
 
         for (ordinal in 0 until result.lineCount) {
-            val page = requireNotNull(mapping.ordinalToPage(ordinal))
-            val first = requireNotNull(mapping.pageToFirstLine(page))
+            val page = requireNotNull(mapping.ordinalToPage(ordinal)) { "所在页应非空" }
+            val first = requireNotNull(mapping.pageToFirstLine(page)) { "首页行号应非空" }
             assertTrue(first <= ordinal)
             assertEquals(page, mapping.ordinalToPage(first))
         }

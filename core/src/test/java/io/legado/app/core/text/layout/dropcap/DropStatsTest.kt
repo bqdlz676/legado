@@ -37,7 +37,7 @@ class DropStatsTest {
         assertEquals(1, snapshot.skippedCount)
         assertEquals(1, snapshot.voidCount)
         assertEquals(3, snapshot.narrowedLineCount)
-        val narrowestWidth = requireNotNull(snapshot.narrowestWidth)
+        val narrowestWidth = requireNotNull(snapshot.narrowestWidth) { "最窄首字宽应非空" }
         assertEquals(70f, narrowestWidth, 0.001f)
     }
 

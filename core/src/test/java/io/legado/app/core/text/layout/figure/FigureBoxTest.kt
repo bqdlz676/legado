@@ -19,7 +19,7 @@ class FigureBoxTest {
     @Test
     fun `等比缩到版心宽不触发按高缩`() {
         // 改坏：宽缩后误标 shrunk，或放大原图，即红。
-        val box = requireNotNull(FigureBox.of("f1", 200f, 100f, metrics = metrics))
+        val box = requireNotNull(FigureBox.of("f1", 200f, 100f, metrics = metrics)) { "图框应非空" }
 
         assertEquals(100f, box.width, 0.001f)
         assertEquals(50f, box.height, 0.001f)
@@ -30,7 +30,7 @@ class FigureBoxTest {
     @Test
     fun `超版心高再按高缩并标 shrunk`() {
         // 改坏：竖长图仍按宽留高，溢出版心即红。
-        val box = requireNotNull(FigureBox.of("f2", 100f, 300f, metrics = metrics))
+        val box = requireNotNull(FigureBox.of("f2", 100f, 300f, metrics = metrics)) { "图框应非空" }
 
         assertEquals(200f, box.height, 0.001f)
         assertEquals(66.6667f, box.width, 0.01f)

@@ -31,7 +31,7 @@ class GestureKernelTest {
     ): TouchTrack {
         val start = TouchPoint(x0, y0, startMs, pointerId)
         val end = TouchPoint(x1, y1, endMs, pointerId)
-        return requireNotNull(TouchTrack.from(listOf(start, end)))
+        return requireNotNull(TouchTrack.from(listOf(start, end))) { "触摸轨迹应非空" }
     }
 
     @Test

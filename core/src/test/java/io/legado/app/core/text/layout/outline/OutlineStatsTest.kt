@@ -23,7 +23,7 @@ class OutlineStatsTest {
     fun `统计计数与输入一致`() {
         val build = build()
         val name = OutlineName.nameIndex(build)
-        val path = requireNotNull(OutlinePath.path(build, "v1"))
+        val path = requireNotNull(OutlinePath.path(build, "v1")) { "大纲路径应非空" }
 
         val stats = OutlineStats.summarize(build, name, listOf(path), missCount = 1)
 

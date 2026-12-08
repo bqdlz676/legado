@@ -167,7 +167,7 @@ class SilkTilingTest {
         assertEquals(1, snap.seamCount)
         assertEquals(1, snap.clampedCount)
         assertEquals(30, snap.maxSeamDelta)
-        val avgColorDelta = requireNotNull(snap.avgColorDelta)
+        val avgColorDelta = requireNotNull(snap.avgColorDelta) { "平均色差应非空" }
         assertEquals(15.0, avgColorDelta, 1e-9)
     }
 
