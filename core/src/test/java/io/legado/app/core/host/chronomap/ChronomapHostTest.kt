@@ -140,4 +140,29 @@ class ChronomapHostTest {
         val empty = ChronomapStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `geometry boundary equality stays valid`() {
+        val byWidth = hostWith(ev("a", year = 100), width = ChronomapHost.MIN_WIDTH_PX)
+        assertTrue(byWidth.stage != MapStage.Failed)
+        val byGap = hostWith(ev("a", year = 100), gap = ChronomapHost.MIN_GAP_PX)
+        assertTrue(byGap.stage != MapStage.Failed)
+    }
+
+    @Test
+    fun `reset clears reason and mark back to plain empty`() {
+        val h = hostWith(ev("a", year = 100), ev("b", year = null))
+        h.dispatch(ChronomapEvent.Reset)
+        assertEquals(MapStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(MapMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `last mark reflects degraded and invalid branches`() {
+        val h = hostWith(ev("a", year = 100), ev("b", year = 100))
+        assertEquals(MapMark.DEGRADED, h.lastMark)
+        val bad = hostWith(ev("a", year = 100), width = 8)
+        assertEquals(MapMark.INVALID, bad.lastMark)
+    }
 }

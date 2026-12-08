@@ -206,4 +206,39 @@ class CitywallFormHostTest {
         assertEquals(0.5, CitywallFormStats.turnsPerSegment(valid.first()), 1e-9)
         assertEquals(0.0, CitywallFormStats.closureSpread(valid), 1e-9)
     }
+
+    @Test
+    fun `stats empty batch falls back to zero`() {
+        assertEquals(0.0, CitywallFormStats.averageLength(emptyList()), 1e-9)
+        assertEquals(0.0, CitywallFormStats.averageClosure(emptyList()), 1e-9)
+        assertEquals(0.0, CitywallFormStats.maxClosure(emptyList()), 1e-9)
+        assertEquals(0.0, CitywallFormStats.minClosure(emptyList()), 1e-9)
+        assertEquals(0.0, CitywallFormStats.invalidRate(emptyList()), 1e-9)
+    }
+
+    @Test
+    fun `helpers fall back for fewer than three points`() {
+        val two = listOf(pt(0.0, 0.0), pt(10.0, 0.0))
+        assertEquals(0.0, CitywallFormHost.polygonArea(two), 1e-9)
+        assertTrue(CitywallFormHost.jointAngles(two).isEmpty())
+    }
+
+    @Test
+    fun `extent all invalid returns zero range`() {
+        val ext = CitywallFormHost.extent(listOf(pt(Double.NaN, 0.0), pt(2.0e6, 5.0)))
+        assertEquals(0.0, ext.minX, 1e-9)
+        assertEquals(0.0, ext.maxX, 1e-9)
+    }
+
+    @Test
+    fun `invalid rate and average length over valid samples`() {
+        val results = listOf(
+            CitywallFormHost.analyze(listOf(pt(0.0, 0.0), pt(10.0, 0.0), pt(10.0, 10.0))),
+            CitywallFormHost.analyze(listOf(pt(0.0, 0.0), pt(20.0, 0.0), pt(20.0, 10.0))),
+            CitywallFormHost.analyze(emptyList()),
+        )
+        assertEquals(1.0 / 3.0, CitywallFormStats.invalidRate(results), 1e-9)
+        assertEquals(25.0, CitywallFormStats.averageLength(
+            CitywallFormStats.validResults(results)), 1e-9)
+    }
 }

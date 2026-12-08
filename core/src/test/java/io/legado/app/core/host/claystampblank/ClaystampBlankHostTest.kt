@@ -217,4 +217,43 @@ class ClaystampBlankHostTest {
         assertEquals(3, stats.presentCodes(snapshots).size)
         assertEquals(1, stats.safeList(snapshots).size)
     }
+
+    @Test
+    fun `range boundaries equality pass through`() {
+        val lower = host.safeOf(BlankBounds.HEIGHT_MIN, BlankBounds.SHOULDER_MIN, BlankBounds.CLAY_MIN)
+        assertEquals(BlankCode.OK_SAFE, lower.errorCode)
+        val upper = host.safeOf(BlankBounds.HEIGHT_MAX, BlankBounds.SHOULDER_MAX, BlankBounds.CLAY_MAX)
+        assertEquals(BlankCode.OK_SAFE, upper.errorCode)
+    }
+
+    @Test
+    fun `oversize clamps to exact upper bounds`() {
+        val result = host.oversized()
+        assertEquals(BlankBounds.HEIGHT_MAX, result.heightCm, 1e-9)
+        assertEquals(BlankBounds.SHOULDER_MAX, result.shoulderCm, 1e-9)
+        assertEquals(BlankBounds.CLAY_MAX, result.clayKg, 1e-9)
+    }
+
+    @Test
+    fun `undersize clamps to exact lower bounds`() {
+        val result = host.undersized()
+        assertEquals(BlankBounds.HEIGHT_MIN, result.heightCm, 1e-9)
+        assertEquals(BlankBounds.SHOULDER_MIN, result.shoulderCm, 1e-9)
+        assertEquals(BlankBounds.CLAY_MIN, result.clayKg, 1e-9)
+    }
+
+    @Test
+    fun `negative shoulder closes as zero shoulder`() {
+        val result = host.safeOf(20.0, -1.0, 2.0)
+        assertEquals(BlankCode.BLANK_ZERO_SHOULDER, result.errorCode)
+        assertEquals(BlankBounds.DEFAULT_SHOULDER, result.shoulderCm, 1e-9)
+    }
+
+    @Test
+    fun `stats empty batch ratios fall back to zero`() {
+        val stats = ClaystampBlankStats()
+        assertEquals(0.0, stats.safeRate(emptyList()), 1e-9)
+        assertEquals(0.0, stats.clampedRate(emptyList()), 1e-9)
+        assertEquals(0.0, stats.filledRate(emptyList()), 1e-9)
+    }
 }
