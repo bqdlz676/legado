@@ -16,6 +16,7 @@ object DayOfWeek {
     fun of(dayIndex: Long): Int {
         // 先把日序折到 0..6 的非负余数，再按锚点偏移；两次取模兜底，避免偏移后越界。
         val r = ((dayIndex % 7) + 7) % 7
-        return (((r + ANCHOR_DOW - 1) % 7) + 7) % 7 + 1
+        // 结果值域 1..7（星期编号），显式收起为 Int；不把返回类型改 Long，避免波及文件外调用点
+        return ((((r + ANCHOR_DOW - 1) % 7) + 7) % 7 + 1).toInt()
     }
 }
