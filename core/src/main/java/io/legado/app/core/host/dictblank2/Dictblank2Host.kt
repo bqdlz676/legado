@@ -23,7 +23,10 @@ class Dictblank2Host {
         mark = Blank2Mark.Ready,
     )
 
-    /** 投递一个空态事件，返回文案判定结果。 */
+    /**
+     * 投递一个空态事件，返回文案判定结果。
+     * 事件先归入判定或复位两条支路，判定前先累计 resolves 计数，统计与归类解耦，复位只清轨迹不清累计。
+     */
     fun accept(event: Blank2Event): Blank2Copy = when (event) {
         is Blank2Event.Assess -> assess(event.text, event.senses, event.nowMs)
         is Blank2Event.Reset -> onReset()

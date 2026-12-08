@@ -171,4 +171,24 @@ class DictcardHostTest {
         assertEquals(CardStage.Empty, h.stage())
         assertEquals(0L, h.lastNowMs())
     }
+
+    // 对账 · 超长词条登记降级次数，估算次数同时计入 measures。
+    @Test
+    fun `overlong degraded recorded in stats`() {
+        val h = host()
+        h.measure("一二三四五六七八九十一二X", 3, 1000L)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["degraded"])
+        assertEquals(1, snap["measures"])
+    }
+
+    // 对账 · 复位只清轨迹，累计估算次数保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.measure("春风", 2, 1000L)
+        h.accept(CardEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["measures"])
+    }
 }

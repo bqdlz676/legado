@@ -155,4 +155,23 @@ class RoughHostTest {
         assertEquals(700, snapshot.averageHandfeel)
         assertEquals(40, snapshot.averageThreads)
     }
+
+    // 对账 · 粗糙度恰 900、纸厚恰 200 都不触发降级，仍落常态。
+    @Test
+    fun boundaryNineHundredAndTwoHundred stay ready() {
+        assertTrue(host.evaluate(900, 20, 1L) is RoughState.Ready)
+        assertTrue(host.evaluate(300, 200, 1L) is RoughState.Ready)
+    }
+
+    // 对账 · 降级件仍计入轮廓条数并累计起毛条数，露纤维标记同样进露纤维计数。
+    @Test
+    fun degraded profile counts toward profiled and exposed() {
+        val stats = RoughStats()
+        val state = host.evaluate(950, 20, 1L)
+        assertTrue(state is RoughState.Degraded)
+        stats.record(state)
+        assertEquals(1, stats.profiledCount())
+        assertEquals(105, stats.threadTotal())
+        assertEquals(1, stats.exposedCount())
+    }
 }

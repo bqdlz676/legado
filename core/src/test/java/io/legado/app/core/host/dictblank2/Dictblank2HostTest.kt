@@ -170,4 +170,25 @@ class Dictblank2HostTest {
         val r = h.assess("春风", listOf("——"), 1000L)
         assertEquals(Blank2Kind.SenseBlank, r.kind)
     }
+
+    // 对账 · 非法入参登记无效计数，判定次数同样计入 resolves。
+    @Test
+    fun `invalid recorded in stats`() {
+        val h = host()
+        h.assess("春风", listOf("释义一"), -1L)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["invalid"])
+        assertEquals(1, snap["resolves"])
+    }
+
+    // 对账 · 复位只清轨迹，累计判定与就绪计数保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.assess("春风", listOf("释义一"), 1000L)
+        h.accept(Blank2Event.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["resolves"])
+        assertEquals(1, snap["ready"])
+    }
 }
