@@ -187,4 +187,23 @@ class InkblotHostTest {
         val emptySnap = InkblotStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names radius field`() {
+        val h = InkblotHost()
+        h.dispatch(InkblotEvent.SetRadius(2f))
+        h.dispatch(InkblotEvent.SetRadius(Float.NaN))
+        assertTrue(h.reason!!.contains("点径"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkblotHost()
+        h.dispatch(InkblotEvent.SetRadius(2f))
+        h.dispatch(InkblotEvent.SetRadius(Float.POSITIVE_INFINITY))
+        h.dispatch(InkblotEvent.Reset)
+        assertEquals(InkblotStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkblotMark.PLAIN, h.lastMark)
+    }
 }

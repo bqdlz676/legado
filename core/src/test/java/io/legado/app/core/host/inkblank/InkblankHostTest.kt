@@ -126,4 +126,30 @@ class InkblankHostTest {
         assertEquals(InkblankStage.Failed, h.stage)
         assertEquals(2, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `failed reason names assessment parameter`() {
+        val h = InkblankHost()
+        h.dispatch(InkblankEvent.Assess(particleCount = -1, strength = 100, width = 200, height = 200))
+        assertTrue(h.reason.contains("评估参数"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkblankHost()
+        h.dispatch(InkblankEvent.Assess(particleCount = -1, strength = 100, width = 200, height = 200))
+        h.dispatch(InkblankEvent.Reset)
+        assertEquals(InkblankStage.Empty, h.stage)
+        assertEquals("", h.reason)
+        assertEquals(InkblankMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `canvas area exactly one hundred is not tiny`() {
+        val h = InkblankHost()
+        h.dispatch(InkblankEvent.Assess(particleCount = 8, strength = 300, width = 10, height = 10))
+        assertEquals(100, h.state.canvasArea)
+        assertEquals(InkblankReason.NONE, h.state.reason)
+        assertEquals(InkblankStage.Ready, h.stage)
+    }
 }

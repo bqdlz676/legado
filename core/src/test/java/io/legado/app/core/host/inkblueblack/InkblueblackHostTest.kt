@@ -179,4 +179,22 @@ class InkblueblackHostTest {
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("successCount"))
     }
+
+    @Test
+    fun `failed reason names gall field`() {
+        val h = host()
+        gall(h, Float.NaN)
+        assertTrue(h.reason!!.contains("五倍子"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        gall(h, 0.5f)
+        indigo(h, Float.POSITIVE_INFINITY)
+        h.dispatch(InkblueblackEvent.Reset)
+        assertEquals(InkblueblackStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkblueblackMark.PLAIN, h.lastMark)
+    }
 }
