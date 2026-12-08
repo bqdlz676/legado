@@ -162,4 +162,24 @@ class ShelfproscaeniumHostTest {
         assertEquals(1200, h.state.spec.stageWidthMm)
         assertEquals(1, h.stats.clampedCount)
     }
+
+    // 主路径：台口宽等于下限 1200mm 不钳制，回读规格值，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfproscaeniumEvent.SetWidth(1200))
+        assertEquals(1200, h.state.spec.stageWidthMm)
+        assertEquals(ShelfproscaeniumMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：进深等于上限 9000mm 不钳制，回读进深，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfproscaeniumEvent.SetWidth(1200))
+        h.dispatch(ShelfproscaeniumEvent.SetDepth(9000))
+        assertEquals(9000, h.state.spec.depthMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

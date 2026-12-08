@@ -147,4 +147,23 @@ class ShelfprogressringHostTest {
         val empty = ShelfprogressringStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    // 主路径：已读页等于下限 0 不钳制，弧长 0，标记 PLAIN，不计 clamped。
+    @Test
+    fun `read equal lower bound clamps neither`() {
+        val h = hostWith(0, 12)
+        assertEquals(0, h.state.spec.read)
+        assertEquals(0, h.state.arcTurns)
+        assertEquals(RingMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：已读页等于上限 total（12/12）不钳制，弧长满环 12，不计 clamped。
+    @Test
+    fun `read equal upper bound clamps neither`() {
+        val h = hostWith(12, 12)
+        assertEquals(12, h.state.spec.read)
+        assertEquals(12, h.state.arcTurns)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

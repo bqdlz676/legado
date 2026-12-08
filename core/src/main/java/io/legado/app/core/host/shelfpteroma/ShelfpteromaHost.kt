@@ -13,7 +13,8 @@ import io.legado.app.core.host.shelfpteroma.PteromaState
 import io.legado.app.core.host.shelfpteroma.PteromaStats
 
 /**
- * 翼墙迁移器（纯 JVM，可单测）。
+ * 翼墙迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，段数 / 内缩钳制、稳定度折算
+ * 与鼓凸判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型）。
  *
  * 迁移要点（对应派单判据）：
  * - 段数钳到 [BAYS_MIN, BAYS_MAX]，越界计 clamped（判据①）；

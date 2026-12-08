@@ -171,4 +171,24 @@ class ShelfpostHostTest {
         assertEquals(ShelfpostStage.Failed, h.stage)
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    // 主路径：柱径等于下限 20mm 不钳制，回读规格值，标记 PLAIN，不计 clamped。
+    @Test
+    fun `diameter equal lower bound clamps neither`() {
+        val h = ShelfpostHost()
+        h.dispatch(ShelfpostEvent.SetDiameter(20f))
+        assertEquals(20f, h.state.spec.postDiameterMm, 0.0001f)
+        assertEquals(ShelfpostMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：进深等于上限 600mm 不钳制，回读进深，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelfpostHost()
+        h.dispatch(ShelfpostEvent.SetDiameter(120f))
+        h.dispatch(ShelfpostEvent.SetDepth(600f))
+        assertEquals(600f, h.state.spec.sideDepthMm, 0.0001f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

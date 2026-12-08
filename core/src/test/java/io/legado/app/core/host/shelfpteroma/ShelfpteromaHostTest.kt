@@ -128,4 +128,23 @@ class ShelfpteromaHostTest {
         host.dispatch(PteromaEvent.Reset)
         assertEquals(PteromaStage.Empty, host.stage)
     }
+
+    // 主路径：段数等于下限 1 不钳制，回读段数，不计 clamped（鼓凸标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `bays equal lower bound clamps neither`() {
+        val host = PteromaHost()
+        host.dispatch(PteromaEvent.SetBays(1))
+        assertEquals(1, host.state.spec.wingBays)
+        assertEquals(0, host.stats.clampedCount)
+    }
+
+    // 边界：内缩等于上限 40mm 不钳制，回读内缩，不计 clamped。
+    @Test
+    fun `inset equal upper bound clamps neither`() {
+        val host = PteromaHost()
+        host.dispatch(PteromaEvent.SetBays(24))
+        host.dispatch(PteromaEvent.SetInset(40f))
+        assertEquals(40f, host.state.spec.panelInsetMm, 1e-6f)
+        assertEquals(0, host.stats.clampedCount)
+    }
 }
