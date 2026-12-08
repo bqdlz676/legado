@@ -183,4 +183,14 @@ class AstromarkHostTest {
         assertEquals(12, h.state.entries[0].radius)
         assertEquals(90, h.state.entries[0].opacity)
     }
+
+    @Test
+    fun `reset after missing data clears reason and plain mark`() {
+        val h = hostWith(star("a", 10))
+        h.dispatch(AstromarkEvent.DataMissing("星表断了"))
+        h.dispatch(AstromarkEvent.Reset)
+        assertEquals(MarkStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(MarkMark.PLAIN, h.lastMark)
+    }
 }

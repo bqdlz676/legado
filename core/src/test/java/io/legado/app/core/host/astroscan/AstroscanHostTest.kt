@@ -166,4 +166,14 @@ class AstroscanHostTest {
         assertEquals(2, h.state.locatedCount)
         assertEquals(0, h.state.clampedCount)
     }
+
+    @Test
+    fun `reset after missing data clears reason and plain mark`() {
+        val h = hostWith(SkyPoint(ra = 1, dec = 1))
+        h.dispatch(AstroscanEvent.DataMissing("星表断了"))
+        h.dispatch(AstroscanEvent.Reset)
+        assertEquals(ScanStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(ScanMark.PLAIN, h.lastMark)
+    }
 }

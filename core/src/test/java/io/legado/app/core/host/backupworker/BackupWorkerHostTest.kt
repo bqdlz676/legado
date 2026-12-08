@@ -185,4 +185,15 @@ class BackupWorkerHostTest {
         assertEquals(0, snap["clampedCount"])
         assertEquals(0, snap["finishedCount"])
     }
+
+    @Test
+    fun `reset after fail clears reason idle phase and plain mark`() {
+        val h = runningHost(WorkChunk("a", 10L, false))
+        h.dispatch(BackupWorkerEvent.Fail("上游连接中断"))
+        h.dispatch(BackupWorkerEvent.Reset)
+        assertEquals(null, h.reason)
+        assertEquals(WorkPhase.IDLE, h.phase)
+        assertEquals(BackupWorkerMark.PLAIN, h.lastMark)
+        assertFalse(h.degraded)
+    }
 }

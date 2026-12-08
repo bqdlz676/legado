@@ -141,4 +141,24 @@ class BamboofluteFormHostTest {
         val effective = 480.0 + 1.22 * 15.0
         assertEquals(effective, r.theoreticalLengthMm, 1e-6)
     }
+
+    @Test
+    fun `thin wall flags ratio below eighteen hundredths`() {
+        val thin = host.compute(600.0, 18.0, 1.0)
+        assertTrue(thin.ok)
+        assertEquals(1.0 / 18.0, thin.wallRatio, 1e-9)
+        assertTrue(host.isThinWall(thin))
+
+        val thick = host.compute(600.0, 18.0, 4.0)
+        assertFalse(host.isThinWall(thick))
+    }
+
+    @Test
+    fun `frequency band splits low mid high with equal gates and unknown`() {
+        assertEquals("低音区", host.frequencyBand(200.0))
+        assertEquals("中音区", host.frequencyBand(260.0))
+        assertEquals("高音区", host.frequencyBand(520.0))
+        assertEquals("未知", host.frequencyBand(Double.NaN))
+        assertEquals("未知", host.frequencyBand(0.0))
+    }
 }
