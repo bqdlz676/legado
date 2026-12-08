@@ -85,6 +85,31 @@ class SaltbrickWeightHostTest {
         assertEquals(RANK_NEGATIVE, r.errorCode)
     }
 
+    // 边界值：档位判定 `composite >= 0.7` 靠前、`>= 0.4` 中游（Host:97-98），包容性；
+    // 手算：0.7 恰靠前、0.69 落中游、0.4 恰中游、0.39 落偏后。
+    @Test
+    fun `综合分档位 0.7 与 0.4 边界归属`() {
+        assertEquals(ScoreBand.STRONG, host.compositeBand(0.7))
+        assertEquals(ScoreBand.MIDDLE, host.compositeBand(0.69))
+        assertEquals(ScoreBand.MIDDLE, host.compositeBand(0.4))
+        assertEquals(ScoreBand.WEAK, host.compositeBand(0.39))
+    }
+
+    // 特殊值：正无穷周期被判数值非法（不被夹紧，validate 先于归一拦截）；负周期归负数非法。
+    @Test
+    fun `无穷周期归数值非法负周期归负数非法`() {
+        val inf = host.rank(
+            listOf(SaltpanYield("a", 100.0, Double.POSITIVE_INFINITY)),
+            WeightScheme.BALANCED, 1
+        )
+        assertEquals(RANK_NUMERIC, inf.errorCode)
+        val negCycle = host.rank(
+            listOf(SaltpanYield("a", 100.0, -6.0)),
+            WeightScheme.BALANCED, 1
+        )
+        assertEquals(RANK_NEGATIVE, negCycle.errorCode)
+    }
+
     @Test
     fun `两段贡献占比之和约等于一`() {
         val r = host.rank(sampleItems(), WeightScheme.BALANCED, 3)

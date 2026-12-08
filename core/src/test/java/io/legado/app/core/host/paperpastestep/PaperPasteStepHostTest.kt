@@ -99,6 +99,20 @@ class PaperPasteStepHostTest {
         assertFalse(host.isOverRange(STEP_LAYERS_MAX))
     }
 
+    // 上限界值成对：层数恰等于 STEP_LAYERS_MAX(20) 不判超范围；紧邻界外第一值 21 判超范围；
+    // 手算：≥7 均落 CANDLE 阶、THICK 档，两例阶次档位一致，差别只在 isOverRange 标记。
+    @Test
+    fun `上限 20 与界外 21 的阶次档位一致仅超范围标记不同`() {
+        val atMax = host.classify(STEP_LAYERS_MAX)
+        val beyond = host.classify(STEP_LAYERS_MAX + 1)
+        assertEquals(PasteStep.CANDLE, atMax.stage)
+        assertEquals(PaperTier.THICK, atMax.tier)
+        assertFalse(host.isOverRange(STEP_LAYERS_MAX))
+        assertEquals(PasteStep.CANDLE, beyond.stage)
+        assertEquals(PaperTier.THICK, beyond.tier)
+        assertTrue(host.isOverRange(STEP_LAYERS_MAX + 1))
+    }
+
     @Test
     fun `阶次前进判定为编号变大`() {
         assertTrue(host.advanced(1, 5))
