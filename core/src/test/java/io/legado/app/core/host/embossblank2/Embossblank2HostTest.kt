@@ -153,4 +153,22 @@ class Embossblank2HostTest {
         assertEquals(2, h.stats.readyCount)
         assertEquals(Embossblank2Stage.Ready, h.stage)
     }
+
+    // 对账 · 字号落空态计入兜底数。
+    @Test
+    fun `size zero counts as one fallback`() {
+        val h = host()
+        h.dispatch(Blank2Event.Evaluate(0, 8, 80, 1000L))
+        assertEquals(1, h.stats.fallbackCount)
+    }
+
+    // 对账 · 快照键回查事件总数与字号零计数。
+    @Test
+    fun `snapshot carries event and size zero counters`() {
+        val h = host()
+        h.dispatch(Blank2Event.Evaluate(0, 8, 80, 1000L))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(1, snap["sizeZeroCount"])
+    }
 }

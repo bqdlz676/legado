@@ -162,4 +162,24 @@ class EmbossinkHostTest {
         assertEquals(2, h.stats.readyCount)
         assertEquals(EmbossinkStage.Ready, h.stage)
     }
+
+    // 对账 · 复位只清上墨面孔，事件总数与溢墨计数保留具体值。
+    @Test
+    fun `reset keeps exact accumulated counts`() {
+        val h = host()
+        h.dispatch(InkEvent.Evaluate(900, 0, 1000L))
+        h.dispatch(InkEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.overflowCount)
+    }
+
+    // 对账 · 快照键回查事件总数与正常计数。
+    @Test
+    fun `snapshot carries event and ready counters`() {
+        val h = host()
+        h.dispatch(InkEvent.Evaluate(600, 120, 1000L))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(1, snap["readyCount"])
+    }
 }
