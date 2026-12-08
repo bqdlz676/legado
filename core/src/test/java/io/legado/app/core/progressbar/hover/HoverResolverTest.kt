@@ -37,14 +37,14 @@ class HoverResolverTest {
         val outcome = resolve(emptyList(), 0.5f)
         assertEquals(-1, outcome.result.chapterIndex)
         assertEquals("", outcome.result.title)
-        assertTrue(outcome.result.fallback)
+        assertEquals(true, outcome.result.fallback)
     }
 
     @Test
     fun `首章区间内二分命中`() {
         // 红点：首章内落点未命中，或命中归属标到别章。
         val outcome = resolve(threeRefs, 0.15f)
-        assertTrue(outcome.result.matched)
+        assertEquals(true, outcome.result.matched)
         assertEquals(0, outcome.result.chapterIndex)
         assertEquals("第一章", outcome.result.title)
     }
@@ -53,7 +53,7 @@ class HoverResolverTest {
     fun `末章区间内二分命中`() {
         // 红点：末章内落点二分下标算偏，命中失败。
         val outcome = resolve(threeRefs, 0.85f)
-        assertTrue(outcome.result.matched)
+        assertEquals(true, outcome.result.matched)
         assertEquals(2, outcome.result.chapterIndex)
     }
 
@@ -61,7 +61,7 @@ class HoverResolverTest {
     fun `中间章区间内二分命中`() {
         // 红点：中间章落点被边界参照截胡，命中章序不对。
         val outcome = resolve(threeRefs, 0.5f)
-        assertTrue(outcome.result.matched)
+        assertEquals(true, outcome.result.matched)
         assertEquals(1, outcome.result.chapterIndex)
         assertEquals("第二章", outcome.result.title)
     }
@@ -70,7 +70,7 @@ class HoverResolverTest {
     fun `落点早于首章回退首章并记越界`() {
         // 红点：越界落点未回退首章，或 outOfRangeCount 未计数。
         val outcome = resolve(threeRefs, -0.2f)
-        assertTrue(outcome.result.fallback)
+        assertEquals(true, outcome.result.fallback)
         assertEquals(0, outcome.result.chapterIndex)
         assertEquals(1, outcome.report.outOfRangeCount)
     }
@@ -79,7 +79,7 @@ class HoverResolverTest {
     fun `落点晚于末章回退末章并记越界`() {
         // 红点：越界落点未回退末章，或越界计数漏记。
         val outcome = resolve(threeRefs, 1.3f)
-        assertTrue(outcome.result.fallback)
+        assertEquals(true, outcome.result.fallback)
         assertEquals(2, outcome.result.chapterIndex)
         assertEquals(1, outcome.report.outOfRangeCount)
     }
@@ -89,7 +89,7 @@ class HoverResolverTest {
         // 红点：等距空隙取错方向，或回退计数未记。
         val refs = listOf(ref(0, 0f, 0.4f, "甲"), ref(1, 0.6f, 1f, "乙"))
         val outcome = resolve(refs, 0.5f)
-        assertFalse(outcome.result.matched)
+        assertEquals(false, outcome.result.matched)
         assertEquals(0, outcome.result.chapterIndex)
         assertEquals(1, outcome.report.fallbackCount)
     }
@@ -110,15 +110,15 @@ class HoverResolverTest {
         val refs = listOf(ref(0, 0f, 0.4f, "甲"), ref(1, 0.6f, 1f, "乙"))
         val outcome = resolve(refs, 0.5f, policy)
         assertEquals(-1, outcome.result.chapterIndex)
-        assertFalse(outcome.result.matched)
-        assertFalse(outcome.result.fallback)
+        assertEquals(false, outcome.result.matched)
+        assertEquals(false, outcome.result.fallback)
     }
 
     @Test
     fun `章节边界贴边按命中处理`() {
         // 红点：恰好在章起点的落点因容差抖动落进空隙，命中失败。
         val outcome = resolve(threeRefs, 0.3f)
-        assertTrue(outcome.result.matched)
+        assertEquals(true, outcome.result.matched)
         assertEquals(1, outcome.result.chapterIndex)
     }
 
@@ -127,7 +127,7 @@ class HoverResolverTest {
         // 红点：反查假定入参有序，乱序输入时下标错乱命中失败。
         val shuffled = listOf(threeRefs[2], threeRefs[0], threeRefs[1])
         val outcome = resolve(shuffled, 0.5f)
-        assertTrue(outcome.result.matched)
+        assertEquals(true, outcome.result.matched)
         assertEquals(1, outcome.result.chapterIndex)
     }
 

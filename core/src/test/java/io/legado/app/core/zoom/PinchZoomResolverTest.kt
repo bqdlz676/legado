@@ -138,7 +138,7 @@ class PinchZoomResolverTest {
     fun `zero initial span returns illegal input state`() {
         // 入参非法：初始距离 0，不产出系数，回执指 initialSpan 字段。
         val r = resolve(initialSpan = 0.0)
-        assertTrue(r is PinchZoomResult.IllegalInput)
+        assertEquals(true, r is PinchZoomResult.IllegalInput)
         val bad = r as PinchZoomResult.IllegalInput
         assertEquals("initialSpan", bad.field)
         assertTrue(bad.reason.contains("≤0"))
@@ -148,7 +148,7 @@ class PinchZoomResolverTest {
     fun `nan span returns illegal input with field`() {
         // 入参非法：当前距离 NaN，回执指 currentSpan 字段。
         val r = resolve(currentSpan = Double.NaN)
-        assertTrue(r is PinchZoomResult.IllegalInput)
+        assertEquals(true, r is PinchZoomResult.IllegalInput)
         val bad = r as PinchZoomResult.IllegalInput
         assertEquals("currentSpan", bad.field)
         assertTrue(bad.reason.contains("NaN"))
@@ -158,7 +158,7 @@ class PinchZoomResolverTest {
     fun `infinite span returns illegal input with field`() {
         // 入参非法：当前距离 +Inf，同样落非法态并指字段。
         val r = resolve(currentSpan = Double.POSITIVE_INFINITY)
-        assertTrue(r is PinchZoomResult.IllegalInput)
+        assertEquals(true, r is PinchZoomResult.IllegalInput)
         val bad = r as PinchZoomResult.IllegalInput
         assertEquals("currentSpan", bad.field)
         assertTrue(bad.reason.contains("Inf"))
@@ -168,7 +168,7 @@ class PinchZoomResolverTest {
     fun `unknown tier returns illegal tier state`() {
         // 档位非法：1.7 不在五档之内，不就近猜档。
         val r = resolve(currentTier = 1.7)
-        assertTrue(r is PinchZoomResult.IllegalTier)
+        assertEquals(true, r is PinchZoomResult.IllegalTier)
         assertTrue((r as PinchZoomResult.IllegalTier).reason.contains("档位非法"))
     }
 
@@ -176,7 +176,7 @@ class PinchZoomResolverTest {
     fun `content fitting viewport returns no zoom needed with factor one`() {
         // 无需缩放：内容 300×300 不大于视口 400×400，系数固定 1.0，偏移归零。
         val r = resolve(contentWidth = 300.0, contentHeight = 300.0)
-        assertTrue(r is PinchZoomResult.NoZoomNeeded)
+        assertEquals(true, r is PinchZoomResult.NoZoomNeeded)
         val noZoom = r as PinchZoomResult.NoZoomNeeded
         assertEquals(1.0, noZoom.factor, 1e-9)
         assertEquals(0.0, noZoom.offsetX, 1e-9)
@@ -187,7 +187,7 @@ class PinchZoomResolverTest {
     fun `single pointer mixed into pinch returns illegal pointer count`() {
         // 手指数非法：双指序列混入单指事件，整条手势不受理。
         val r = resolve(pointerCount = 1)
-        assertTrue(r is PinchZoomResult.IllegalPointerCount)
+        assertEquals(true, r is PinchZoomResult.IllegalPointerCount)
         assertTrue((r as PinchZoomResult.IllegalPointerCount).reason.contains("手指数非法"))
     }
 

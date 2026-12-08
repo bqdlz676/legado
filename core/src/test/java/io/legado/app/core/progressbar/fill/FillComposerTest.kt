@@ -28,8 +28,8 @@ class FillComposerTest {
     fun `空书回空态且落点比例归零`() {
         // 红点：空表走进分段分支产出幽灵段，或 emptyBookFallback 未置位。
         val outcome = compose(emptyList())
-        assertTrue(outcome.segments.isEmpty())
-        assertTrue(outcome.report.emptyBookFallback)
+        assertEquals(0, outcome.segments.size)
+        assertEquals(true, outcome.report.emptyBookFallback)
         assertEquals(0f, outcome.readFraction, 1e-6f)
     }
 
@@ -37,9 +37,9 @@ class FillComposerTest {
     fun `全部章节零长度回空态`() {
         // 红点：总长 <=0 仍做比例除法，或空态标记缺失。
         val outcome = compose(listOf(ch(0, 0), ch(1, -3)))
-        assertTrue(outcome.segments.isEmpty())
+        assertEquals(0, outcome.segments.size)
         assertEquals(0, outcome.report.segmentCount)
-        assertTrue(outcome.report.emptyBookFallback)
+        assertEquals(true, outcome.report.emptyBookFallback)
     }
 
     @Test
@@ -116,8 +116,8 @@ class FillComposerTest {
         // 红点：clampToBounds=false 仍静默钳制，脏落点没有走判脏分支。
         val policy = FillPolicy(clampToBounds = false, tolerance = 1e-6f)
         val outcome = compose(listOf(ch(0, 100)), chapter = -2, offset = 0, policy = policy)
-        assertTrue(outcome.segments.isEmpty())
-        assertTrue(outcome.report.emptyBookFallback)
+        assertEquals(0, outcome.segments.size)
+        assertEquals(true, outcome.report.emptyBookFallback)
     }
 
     @Test
