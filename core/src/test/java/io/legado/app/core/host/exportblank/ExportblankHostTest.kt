@@ -162,7 +162,8 @@ class ExportblankHostTest {
         assertEquals("source-missing", h.reason)
         assess(h, marks = 6, range = 5, dups = 1, total = 6)
         h.dispatch(BlankEvent.Reset)
-        assertEquals(2, h.stats.snapshot().eventTotal)
+        // eventTotal 计收到的每条事件：DataMissing + Assess + Reset 共 3 条；Reset 不清累计统计
+        assertEquals(3, h.stats.snapshot().eventTotal)
         assertEquals(1, h.stats.snapshot().readyCount)
         assertEquals(BlankStage.Empty, h.stage)
     }

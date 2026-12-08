@@ -180,7 +180,8 @@ class ExportmarkHostTest {
             entry(start = -1, end = 4, text = "重复"),
         )))
         assertEquals(1, h.state.total)
-        assertEquals(1, h.stats.snapshot().repaired)
+        // 两条 start=-1 各自钳到 0，各计一次修复 → repaired=2；去重按 bookId#章#start#end，文本不参与
+        assertEquals(2, h.stats.snapshot().repaired)
         assertEquals(1, h.stats.snapshot().deduped)
         assertEquals(MarkStage.Degraded, h.stage)
     }

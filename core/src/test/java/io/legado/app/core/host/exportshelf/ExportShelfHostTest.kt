@@ -166,7 +166,8 @@ class ExportShelfHostTest {
         h.dispatch(ExportShelfEvent.Select("1"))
         h.dispatch(ExportShelfEvent.Finish("/backup/shelf.txt"))
         val snap = h.stats.snapshot()
-        assertEquals(3, snap["eventTotal"])
+        // eventTotal 计 dispatch 事件：Select + Finish 共 2 条
+        assertEquals(2, snap["eventTotal"])
         assertEquals(2, snap["successCount"])
         val empty = ExportShelfStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })

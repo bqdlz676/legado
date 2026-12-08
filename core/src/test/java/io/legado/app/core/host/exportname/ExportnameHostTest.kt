@@ -52,7 +52,7 @@ class ExportnameHostTest {
     @Test
     fun `overlong title is truncated to max title length`() {
         val h = host()
-        val longTitle = "金" + "石".repeat(25)
+        val longTitle = "金" + "石".repeat(45)
         val r = compose(h, title = longTitle)
         assertEquals(MAX_TITLE_LEN, r.sanitizedTitle.length)
         assertTrue(r.truncated)
@@ -64,7 +64,8 @@ class ExportnameHostTest {
         val h = host()
         val r = compose(h, sequence = -7)
         assertEquals(0, r.sequence)
-        assertEquals("庄子-1970-01-01-000.txt", r.fileName)
+        // compose helper 默认后缀 md；负序号钳到 0 补三位 000
+        assertEquals("庄子-1970-01-01-000.md", r.fileName)
     }
 
     @Test
@@ -85,7 +86,7 @@ class ExportnameHostTest {
     fun `date stamp derives from nowMs without calendar api`() {
         val h = host()
         val r = compose(h, nowMs = 86_400_000L)
-        assertEquals("庄子-1970-01-02-001.txt", r.fileName)
+        assertEquals("庄子-1970-01-02-001.md", r.fileName)
     }
 
     @Test

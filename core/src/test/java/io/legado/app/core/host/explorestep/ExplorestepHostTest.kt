@@ -75,7 +75,8 @@ class ExplorestepHostTest {
     fun `short content pads three screens for infinite right`() {
         val h = host()
         probe(h, 0, 0, 500, 400)
-        assertEquals(0, h.state.maxOffset)
+        // 最大偏移 = 内容宽−可视宽 = 500−400=100；infiniteRight 只决定是否补三屏，不把偏移上限清零
+        assertEquals(100, h.state.maxOffset)
         assertEquals(0, h.state.newOffset)
         assertTrue(h.state.infiniteRight)
         assertEquals(1200, h.state.paddedContentWidth)

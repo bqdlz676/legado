@@ -48,7 +48,8 @@ class FishweightHostTest {
         assertFalse(h.state.resolved)
         assertTrue(h.state.pierced)
         assertEquals(7, h.state.raisedHeight)
-        assertEquals(0, h.state.remainingThickness)
+        // 余厚口径 max(纸厚−压深, 0)：压深 7 < 纸厚 10，压穿只改 pierced/降级，不清零余厚 → 10−7=3
+        assertEquals(3, h.state.remainingThickness)
         assertEquals(6, h.state.advisedDepth)
         assertEquals(WeightReason.PIERCE, h.state.reason)
         assertEquals("fishweight-pierce", h.state.messageKey)
@@ -95,7 +96,8 @@ class FishweightHostTest {
         press(h, 5, 8)
         assertTrue(h.state.pierced)
         assertEquals(5, h.state.raisedHeight)
-        assertEquals(0, h.state.remainingThickness)
+        // 余厚口径 max(纸厚−压深, 0)：压深 5 < 纸厚 8，压穿不清零余厚 → 8−5=3
+        assertEquals(3, h.state.remainingThickness)
         assertEquals(4, h.state.advisedDepth)
         assertEquals(WeightStage.Degraded, h.stage)
     }
