@@ -216,7 +216,10 @@ class SearchContentActivity :
             viewModel.book?.bookUrl?.let { bookUrl ->
                 if (book.bookUrl == bookUrl) {
                     viewModel.cacheChapterNames.add(chapter.getFileName())
-                    adapter.notifyItemChanged(chapter.index, true)
+                    // 结果列表是命中子集（UP 方向还会反转、一章可多条），业务章节序号不等于列表位置；
+                    // 先按 chapterIndex 反查结果位置，找不到就不通知，避免用章节序号越界通知或刷错条目。
+                    val pos = adapter.getItems().indexOfFirst { it.chapterIndex == chapter.index }
+                    if (pos >= 0) adapter.notifyItemChanged(pos, true)
                 }
             }
         }
