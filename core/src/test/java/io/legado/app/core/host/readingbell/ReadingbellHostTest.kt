@@ -145,4 +145,26 @@ class ReadingbellHostTest {
         val emptySnap = ReadingbellStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingbellHost()
+        h.dispatch(ReadingbellEvent.SetInterval(30))
+        h.dispatch(ReadingbellEvent.Ring)
+        h.dispatch(ReadingbellEvent.Ring)
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `wrap around counts one and lands at remainder minute`() {
+        val h = ReadingbellHost()
+        h.dispatch(ReadingbellEvent.SetInterval(120))
+        repeat(13) {
+            h.dispatch(ReadingbellEvent.Ring)
+            h.dispatch(ReadingbellEvent.SetInterval(120))
+        }
+        assertEquals(13, h.state.rings)
+        assertEquals(120, h.state.nextAtMin)
+        assertEquals(1, h.stats.wrappedCount)
+    }
 }

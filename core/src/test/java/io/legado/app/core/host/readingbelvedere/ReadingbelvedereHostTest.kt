@@ -173,4 +173,23 @@ class ReadingbelvedereHostTest {
         assertEquals(1f, h.state.vista, 0.0001f)
         assertTrue(h.state.dizzy)
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingbelvedereHost()
+        h.dispatch(ReadingbelvedereEvent.SetHeight(1000f))
+        h.dispatch(ReadingbelvedereEvent.SetWindow(0.5f))
+        h.dispatch(ReadingbelvedereEvent.SetWindow(0.5f))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `minimal height and zero window compute low vista`() {
+        val h = ReadingbelvedereHost()
+        h.dispatch(ReadingbelvedereEvent.SetHeight(600f))
+        h.dispatch(ReadingbelvedereEvent.SetWindow(0f))
+        assertEquals(0.15f, h.state.vista, 0.0001f)
+        assertFalse(h.state.dizzy)
+        assertEquals(ReadingbelvedereStage.Ready, h.stage)
+    }
 }
