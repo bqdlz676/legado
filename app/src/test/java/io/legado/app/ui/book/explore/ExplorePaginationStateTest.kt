@@ -6,6 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 发现页分页状态机单测（纯 JVM）：翻页请求作废、选定页推进、顶部回填不带动底部页码；
+ * 另回证 Activity 源码里跳页 / 顶部停载 / 底部加载 / 清表 / 重刷的接线顺序。
+ */
 class ExplorePaginationStateTest {
 
     @Test
@@ -13,12 +17,12 @@ class ExplorePaginationStateTest {
         val state = ExplorePaginationState()
         val firstPage = state.startNextPage()
 
-        assertTrue(state.skipTo(10))
+        assertEquals(true, state.skipTo(10))
         val selectedPage = state.startNextPage()
 
         assertFalse(state.complete(firstPage))
         assertEquals(10, state.nextPage)
-        assertTrue(state.complete(selectedPage))
+        assertEquals(true, state.complete(selectedPage))
         assertEquals(11, state.nextPage)
     }
 
@@ -26,9 +30,9 @@ class ExplorePaginationStateTest {
     fun `top page result does not advance bottom pagination`() {
         val state = ExplorePaginationState()
         state.skipTo(10)
-        assertTrue(state.complete(state.startNextPage()))
+        assertEquals(true, state.complete(state.startNextPage()))
 
-        assertTrue(state.complete(state.startPage(9)!!))
+        assertEquals(true, state.complete(state.startPage(9)!!))
 
         assertEquals(11, state.nextPage)
     }

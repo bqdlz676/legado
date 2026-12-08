@@ -1,6 +1,7 @@
 package io.legado.app.model.webBook
 
 import kotlinx.coroutines.Job
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
@@ -12,6 +13,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
+/**
+ * 翻页命令归属权契约单测（纯 JVM，并发段走注入执行器）：旧命令 / 迟到完成作废、
+ * 收尾回调先于下一页注册、源码回证派发不推高页码、游标只在成功分支前进。
+ */
 class SearchPaginationContractTest {
 
     @Test
@@ -22,10 +27,10 @@ class SearchPaginationContractTest {
         val third = Job()
 
         assertFalse(owner.complete(null) {})
-        assertTrue(owner.register(first))
+        assertEquals(true, owner.register(first))
         assertFalse(owner.register(second))
-        assertTrue(owner.complete(first) {})
-        assertTrue(owner.register(second))
+        assertEquals(true, owner.complete(first) {})
+        assertEquals(true, owner.register(second))
         assertFalse(owner.complete(first) {})
         assertFalse(owner.register(third))
         assertSame(second, owner.cancel())
