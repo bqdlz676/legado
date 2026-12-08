@@ -25,7 +25,7 @@ class TypesetPresetResolverTest {
 
     /** 取叠合成功态的参数树；非 Resolved 态直接断言红。 */
     private fun resolvedOf(decision: PresetDecision): ResolvedTypeset {
-        assertEquals(true, decision is PresetDecision.Resolved, "应落 Resolved 态，实际：$decision")
+        assertTrue("应落 Resolved 态，实际：$decision", decision is PresetDecision.Resolved)
         return (decision as PresetDecision.Resolved).resolved
     }
 

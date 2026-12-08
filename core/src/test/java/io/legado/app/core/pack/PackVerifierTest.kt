@@ -1,7 +1,6 @@
 package io.legado.app.core.pack
 
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.security.MessageDigest
@@ -19,7 +18,7 @@ class PackVerifierTest {
             .joinToString("") { "%02x".format(it) }
 
     private fun writePart(disk: MemPackDisk, bytes: ByteArray) {
-        assertNotNull(disk.openWrite("pack/p1.part")).use { it.write(bytes) }
+        requireNotNull(disk.openWrite("pack/p1.part")) { "part 写通道应可打开" }.use { it.write(bytes) }
     }
 
     @Test
