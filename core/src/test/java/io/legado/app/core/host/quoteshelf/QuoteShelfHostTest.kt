@@ -212,4 +212,28 @@ class QuoteShelfHostTest {
         assertEquals(1, h.state.quotes.size)
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `failed stage actions invalid and stay failed`() {
+        val h = hostWith(quote("q1"))
+        h.dispatch(QuoteEvent.DataMissing("源断"))
+        h.dispatch(QuoteEvent.Add(quote("q2")))
+        h.dispatch(QuoteEvent.Remove("q1"))
+        h.dispatch(QuoteEvent.FilterBook("b1"))
+        assertEquals(QuoteStage.Failed, h.stage)
+        assertEquals(QuoteMark.INVALID, h.lastMark)
+        assertEquals(3, h.stats.invalidCount)
+        assertEquals("源断", h.reason)
+    }
+
+    @Test
+    fun `plain add grows and tag null clears`() {
+        val h = hostWith(quote("q1", tag = "A"))
+        h.dispatch(QuoteEvent.FilterTag("A"))
+        h.dispatch(QuoteEvent.FilterTag(null))
+        assertNull(h.state.filterTag)
+        h.dispatch(QuoteEvent.Add(quote("q2", "b1", 1, 0, text = "新录")))
+        assertEquals(2, h.state.quotes.size)
+        assertEquals(QuoteMark.PLAIN, h.lastMark)
+    }
 }

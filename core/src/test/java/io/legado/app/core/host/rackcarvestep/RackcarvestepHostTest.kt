@@ -147,4 +147,29 @@ class RackcarvestepHostTest {
         val report = stats.summarize()
         assertEquals(1, report.unresolved)
     }
+
+    @Test
+    fun `filter counts stage helpers`() {
+        val results = host.classifyAll(listOf(1.0, 4.0, 6.0, Double.NaN, 300.0))
+        assertEquals(1, host.filterStage(results, RackcarvestepStage.BLANK).size)
+        assertEquals(1, host.boundaryCount(results))
+        assertEquals(2, host.unresolvedCount(results))
+        assertEquals("雕峰", host.stageNameOf(8.0))
+        assertTrue(host.isValidWidth(8.0))
+        assertFalse(host.isValidWidth(-1.0))
+    }
+
+    @Test
+    fun `calc labels bounds helpers`() {
+        assertEquals(listOf(3.0, 6.0, 10.0, 15.0), RackcarvestepCalc.boundaries())
+        assertTrue(RackcarvestepCalc.isValidStage(2))
+        assertFalse(RackcarvestepCalc.isValidStage(-1))
+        assertTrue(RackcarvestepCalc.isNegative(-2.0))
+        assertTrue(RackcarvestepCalc.isOversize(300.0))
+        assertTrue(RackcarvestepCalc.bandLabel(RackcarvestepStage.POLISH).contains("以上"))
+        assertEquals("料窄待选材", RackcarvestepCalc.widthLabel(1.0))
+        assertEquals(5, RackcarvestepCalc.bandCount())
+        assertEquals(3.0, RackcarvestepCalc.lowerBoundOf(RackcarvestepStage.BLANK), 1e-9)
+        assertEquals(6.0, RackcarvestepCalc.upperBoundOf(RackcarvestepStage.BLANK), 1e-9)
+    }
 }

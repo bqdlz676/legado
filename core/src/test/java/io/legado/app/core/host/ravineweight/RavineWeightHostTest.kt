@@ -143,4 +143,31 @@ class RavineWeightHostTest {
         val s = host.compute(twoPeakGrid(), WeightScheme.BALANCED, 5)
         s.ranked.forEach { assertTrue(it.volumeShare in 0.0..1.001) }
     }
+
+    @Test
+    fun `grid invariants and peak neighbors`() {
+        val g = twoPeakGrid()
+        assertTrue(g.isValidDims)
+        assertEquals(25, g.validCount)
+        assertEquals(0, g.nanCount)
+        assertEquals(25, g.cellCount)
+        assertEquals(5.0, g.at(1, 1), 1e-9)
+        assertTrue(g.at(9, 9).isNaN())
+        assertEquals(25, g.validSequence().size)
+
+        val s = host.compute(g, WeightScheme.BALANCED, 5)
+        assertTrue(s.bodies.all { it.hasNeighbors })
+    }
+
+    @Test
+    fun `stats conservation extrema`() {
+        val s = host.compute(twoPeakGrid(), WeightScheme.BALANCED, 5)
+        assertTrue(s.decompositionConserved)
+        assertTrue(s.volumeMax > 0.0)
+        assertTrue(s.slopeMax > 0.0)
+        assertEquals(s.ranked.last().totalScore, s.topKThreshold, 1e-9)
+        assertEquals(2, s.tieGroupCount)
+        assertTrue(s.averageTotal > 0.0)
+        assertEquals(WeightState.DONE, host.state)
+    }
 }
