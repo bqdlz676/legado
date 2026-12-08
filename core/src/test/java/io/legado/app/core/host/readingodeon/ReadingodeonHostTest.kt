@@ -173,4 +173,22 @@ class ReadingodeonHostTest {
         val emptySnap = ReadingodeonStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设包厢 + 设开口宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingodeonHost()
+        h.dispatch(ReadingodeonEvent.SetBoxes(3))
+        h.dispatch(ReadingodeonEvent.SetProscenium(17))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设包厢下限 1、开口宽未设取 4，包裹 = 1/5×0.5 + (30-4)/26×0.5 = 0.6，不混响。
+    @Test
+    fun `tiers only blends minimum width part`() {
+        val h = ReadingodeonHost()
+        h.dispatch(ReadingodeonEvent.SetBoxes(1))
+        assertEquals(0.6f, h.state.wrap, 1e-4f)
+        assertFalse(h.state.reverberant)
+    }
 }

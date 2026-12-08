@@ -167,4 +167,22 @@ class ReadingnookHostTest {
         val emptySnap = ReadingnookStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设角宽 + 设家具宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingnookHost()
+        h.dispatch(ReadingnookEvent.SetNook(400f))
+        h.dispatch(ReadingnookEvent.SetFurniture(200f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满角宽 900、家具宽未设取 0，舒适度 = (900−0)/900 = 1.0，不偏挤。
+    @Test
+    fun `nook only blends zero furniture part`() {
+        val h = ReadingnookHost()
+        h.dispatch(ReadingnookEvent.SetNook(900f))
+        assertEquals(1f, h.state.comfort, 1e-4f)
+        assertFalse(h.state.tight)
+    }
 }
