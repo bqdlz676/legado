@@ -138,4 +138,28 @@ class GlowWeightHostTest {
         val b = host.rank(lamps, WeightScheme.BALANCED).map { it.lamp.label }
         assertEquals(a, b)
     }
+
+    @Test
+    fun `候选双阈值边界含等号入选率回查`() {
+        assertEquals(2, host.eligibleCount(lamps))
+        assertEquals(2.0 / 3.0, stats.eligibleRatio(lamps), 1e-9)
+        val boundary = listOf(GlowLamp("贴线", 0.3, 0.8))
+        assertEquals(1, host.eligibleCount(boundary))
+        val overPaper = listOf(GlowLamp("超纸", 0.3, 0.81))
+        assertEquals(0, host.eligibleCount(overPaper))
+        assertEquals(1, host.eligibleTopK(lamps, WeightScheme.BALANCED, 1).size)
+    }
+
+    @Test
+    fun `分段分布首尾差平均名次与视图一致回查`() {
+        val dist = stats.bandDistribution(lamps, WeightScheme.BALANCED)
+        assertEquals(1, dist[ScoreBand.HIGH])
+        assertEquals(1, dist[ScoreBand.MID])
+        assertEquals(1, dist[ScoreBand.LOW])
+        assertEquals(1, stats.highBandCount(lamps, WeightScheme.BALANCED))
+        assertTrue(stats.viewsBandConsistent(lamps, WeightScheme.BALANCED))
+        assertEquals(2.0, stats.averageRank(lamps, WeightScheme.BALANCED), 1e-9)
+        assertTrue(stats.scoreSpread(lamps, WeightScheme.BALANCED) > 0.0)
+        assertEquals(0, stats.topKOverlap(lamps, 1))
+    }
 }

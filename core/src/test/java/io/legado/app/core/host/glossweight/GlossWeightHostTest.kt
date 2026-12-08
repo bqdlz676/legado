@@ -156,4 +156,32 @@ class GlossWeightHostTest {
         val result = host.rank(entries, WeightScheme.BALANCED, 5)
         assertEquals(2, result.entries.size)
     }
+
+    @Test
+    fun `分档阈值含等号名次回查与 TopK 判定`() {
+        assertEquals(ScoreBand.EXCELLENT, host.scoreBand(0.7))
+        assertEquals(ScoreBand.FAIR, host.scoreBand(0.4))
+        assertEquals(ScoreBand.POOR, host.scoreBand(0.39))
+        val entries = listOf(entry("a", 90.0, 20.0), entry("b", 60.0, 60.0))
+        val result = host.rank(entries, WeightScheme.BALANCED, 2)
+        assertTrue(host.findById(result, "a") != null)
+        assertTrue(host.isWithinTopK(2, result))
+        assertTrue(!host.isWithinTopK(3, result))
+        assertEquals(1, host.entriesByBand(result, ScoreBand.EXCELLENT).size)
+    }
+
+    @Test
+    fun `摘要均分集中度档位计数与平均量回查`() {
+        val entries = listOf(entry("a", 90.0, 20.0), entry("b", 60.0, 60.0))
+        val result = host.rank(entries, WeightScheme.BALANCED, 5)
+        val summary = stats.summarize(result)
+        assertEquals(0.5, stats.averageScore(entries, WeightScheme.BALANCED), 1e-9)
+        assertEquals(1.0, stats.scoreConcentration(result), 1e-9)
+        assertEquals(1, stats.excellentCount(summary))
+        assertEquals(1, stats.poorCount(summary))
+        assertEquals(0, stats.fairCount(summary))
+        assertEquals(2, stats.bandCountTotal(summary))
+        assertEquals(75.0, stats.averageGloss(entries), 1e-9)
+        assertEquals(40.0, stats.averageSoot(entries), 1e-9)
+    }
 }

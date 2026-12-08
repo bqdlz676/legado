@@ -9,7 +9,8 @@ package io.legado.app.core.host.glossstep
  */
 class RustStepHost {
 
-    /** 单样判级入口：先合法性分流，合法再走阶梯比较。 */
+    /** 单样判级入口：先合法性分流，合法再走阶梯比较。
+     * 为什么先拦非法再比较：NaN/越界值参与大小比较会静默落空，必须显式挂错误码，避免误落末阶。 */
     fun classify(degree: Double): RustStepModel {
         // NaN 最先兜底：NaN 与任何边界比较都为 false，不拦截会漏进蚀阶造成误判。
         if (degree.isNaN()) {
