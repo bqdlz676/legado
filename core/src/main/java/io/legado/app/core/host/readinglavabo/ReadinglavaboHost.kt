@@ -156,13 +156,13 @@ class ReadinglavaboHost {
         if (stage == ReadinglavaboStage.Failed) {
             return reject()
         }
-        // 判据⑥：未设盆位时流速上报被拒，快照保持 Empty。
-        if (!basinsKnown) {
-            return reject()
-        }
         if (v.isNaN() || v.isInfinite()) {
             fail("水面流速非有限值：$v")
             return state
+        }
+        // 判据⑥：未设盆位时流速上报被拒，快照保持 Empty。
+        if (!basinsKnown) {
+            return reject()
         }
 
         // 判据⑤：连续同速同位幂等，早退不改状态。

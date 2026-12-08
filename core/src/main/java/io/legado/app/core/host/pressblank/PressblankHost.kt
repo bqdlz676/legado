@@ -181,6 +181,7 @@ class PressblankHost {
             actionable = false,
         )
         probedOnce = false
+        stats = stats.copy(finishedCount = 0)
         stage = PressblankStage.Empty
         reason = ""
         lastMark = PressblankMark.PLAIN

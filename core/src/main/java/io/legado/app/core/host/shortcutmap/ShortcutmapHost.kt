@@ -174,6 +174,7 @@ class ShortcutmapHost {
         )
         bindings.clear()
         matchedOnce = false
+        stats = stats.copy(hitCount = 0)
         stage = MapStage.Empty
         reason = ""
         lastMark = MapMark.PLAIN

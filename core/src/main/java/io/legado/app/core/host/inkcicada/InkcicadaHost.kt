@@ -78,6 +78,7 @@ class InkcicadaHost {
 
     /** 笔压是否已设置；未设置落 Empty（判据⑥）。 */
     private var pressureSet: Boolean = false
+    private var wetSet: Boolean = false
 
     /** 当前归一后的笔压。 */
     private var brushPressure: Float = 0f
@@ -155,13 +156,14 @@ class InkcicadaHost {
         val clamped = v < WET_MIN || v > WET_MAX
         val wet = v.coerceIn(WET_MIN, WET_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (pressureSet && wet == inkWet && brushPressure == this.brushPressure) {
+        if (pressureSet && wetSet && wet == inkWet && brushPressure == this.brushPressure) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkcicadaMark.IDEMPOTENT
             return publish()
         }
 
         inkWet = wet
+        wetSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -190,6 +192,7 @@ class InkcicadaHost {
 
     private fun onReset(): CicadaState {
         pressureSet = false
+        wetSet = false
         brushPressure = 0f
         inkWet = 0f
         wingClarity = 0f

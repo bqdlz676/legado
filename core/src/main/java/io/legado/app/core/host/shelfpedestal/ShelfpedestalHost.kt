@@ -84,6 +84,7 @@ class ShelfpedestalHost {
 
     /** 基座高是否已设置；未设置落 Empty（判据⑥）。 */
     private var baseSet: Boolean = false
+    private var weightSet: Boolean = false
 
     /** 当前归一后的基座高（毫米）。 */
     private var baseHeightMm: Float = 0f
@@ -161,13 +162,14 @@ class ShelfpedestalHost {
         val clamped = kg < WEIGHT_MIN || kg > WEIGHT_MAX
         val weight = kg.coerceIn(WEIGHT_MIN, WEIGHT_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (baseSet && weight == totalWeightKg && baseHeightMm == this.baseHeightMm) {
+        if (baseSet && weightSet && weight == totalWeightKg && baseHeightMm == this.baseHeightMm) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfpedestalMark.IDEMPOTENT
             return publish()
         }
 
         totalWeightKg = weight
+        weightSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -197,6 +199,7 @@ class ShelfpedestalHost {
 
     private fun onReset(): PedestalState {
         baseSet = false
+        weightSet = false
         baseHeightMm = 0f
         totalWeightKg = 0f
         stability = 0f

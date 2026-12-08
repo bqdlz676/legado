@@ -154,7 +154,7 @@ class ShelfsconceHost {
         val clamped = n < BOOK_MIN || n > BOOK_MAX
         val bookClamped = n.coerceIn(BOOK_MIN, BOOK_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (lampSet && book == bookClamped && lamp == this.lamp) {
+        if (lampSet && bookSet && book == bookClamped && lamp == this.lamp) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfsconceMark.IDEMPOTENT
             return publish()

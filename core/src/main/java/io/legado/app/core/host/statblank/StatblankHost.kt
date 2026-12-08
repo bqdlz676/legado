@@ -47,7 +47,7 @@ class StatblankHost {
                 seen[day.dayIndex] = day.minutes
             }
         }
-        if (seen.isEmpty()) {
+        if (corrupt == days.size) {
             view = BlankView(BlankKind.Corrupted, "stat.blank.corrupted", "stat.blank.suggest.reindex", "全部记录损坏")
             stage = BlankStage.Failed
             recorder.settle(BlankKind.Corrupted, false)

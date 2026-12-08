@@ -99,7 +99,6 @@ class BookCoverMosaicHost {
         stage = MosaicStage.Failed
         lastMark = MosaicMark.FAILED
         lastHint = reason
-        recomputeStage()
         return state
     }
 

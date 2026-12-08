@@ -84,6 +84,7 @@ class ShelfplinthHost {
 
     /** 踢脚高是否已设置；未设置落 Empty（判据⑥）。 */
     private var heightSet: Boolean = false
+    private var gapSet: Boolean = false
 
     /** 当前归一后的踢脚高（毫米）。 */
     private var plinthHeightMm: Float = 0f
@@ -161,13 +162,14 @@ class ShelfplinthHost {
         val clamped = mm < GAP_MIN || mm > GAP_MAX
         val gap = mm.coerceIn(GAP_MIN, GAP_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (heightSet && gap == wallGapMm && plinthHeightMm == this.plinthHeightMm) {
+        if (heightSet && gapSet && gap == wallGapMm && plinthHeightMm == this.plinthHeightMm) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfplinthMark.IDEMPOTENT
             return publish()
         }
 
         wallGapMm = gap
+        gapSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -197,6 +199,7 @@ class ShelfplinthHost {
 
     private fun onReset(): PlinthState {
         heightSet = false
+        gapSet = false
         plinthHeightMm = 0f
         wallGapMm = 0f
         dampMargin = 0f

@@ -100,7 +100,10 @@ class ShelfmetocheHost {
         if (stage == MetocheStage.Failed) return reject()
         val up = upper
         val lo = lower
-        if (!layersSet || up == null || lo == null || up.size != lo.size) return reject()
+        if (!layersSet || up == null || lo == null || up.size != lo.size) {
+            stage = MetocheStage.Empty
+            return reject()
+        }
         val first = lo[0] - up[0]
         val last = lo[lo.size - 1] - up[up.size - 1]
         val correction = (first + last) / 2f

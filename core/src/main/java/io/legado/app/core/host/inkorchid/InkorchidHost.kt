@@ -84,6 +84,7 @@ class InkorchidHost {
 
     /** 叶宽是否已设置；未设置落 Empty（判据⑥）。 */
     private var leafSet: Boolean = false
+    private var moistureSet: Boolean = false
 
     /** 当前归一后的叶宽（毫米）。 */
     private var leafWidthMm: Float = 0f
@@ -161,13 +162,14 @@ class InkorchidHost {
         val clamped = m < MOIST_MIN || m > MOIST_MAX
         val moist = m.coerceIn(MOIST_MIN, MOIST_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (leafSet && moist == inkMoisture && leafWidthMm == this.leafWidthMm) {
+        if (leafSet && moistureSet && moist == inkMoisture && leafWidthMm == this.leafWidthMm) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkorchidMark.IDEMPOTENT
             return publish()
         }
 
         inkMoisture = moist
+        moistureSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -199,6 +201,7 @@ class InkorchidHost {
 
     private fun onReset(): OrchidState {
         leafSet = false
+        moistureSet = false
         leafWidthMm = 0f
         inkMoisture = 0f
         grace = 0f

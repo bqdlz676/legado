@@ -123,7 +123,7 @@ class GoalbadgeHost {
 
     private fun refreshStage(): GoalbadgeStage = when {
         evaluations == 0 -> GoalbadgeStage.Empty
-        hasInvalid -> GoalbadgeStage.Degraded
+        hasInvalid || hasClamped -> GoalbadgeStage.Degraded
         else -> GoalbadgeStage.Ready
     }
 }

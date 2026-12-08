@@ -52,6 +52,9 @@ class InkirisblueHost {
     private var rootSet: Boolean = false
     private var greySet: Boolean = false
 
+    /** 降级锁存：钳制 / 发铅一旦置位保持，Reset 才清。 */
+    private var degraded: Boolean = false
+
     /** 事件入口。 */
     fun dispatch(event: IrisblueEvent): IrisblueState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -78,6 +81,7 @@ class InkirisblueHost {
         }
         val clampedRoot = v.coerceIn(MIN, MAX)
         val clamped = v != clampedRoot
+        if (clamped) degraded = true
         root = clampedRoot
         rootSet = true
         evaluate(clamped)
@@ -98,6 +102,7 @@ class InkirisblueHost {
         }
         val clampedGrey = v.coerceIn(MIN, MAX)
         val clamped = v != clampedGrey
+        if (clamped) degraded = true
         grey = clampedGrey
         greySet = true
         evaluate(clamped)
@@ -108,6 +113,7 @@ class InkirisblueHost {
         grey = 0f
         rootSet = false
         greySet = false
+        degraded = false
         stage = IrisblueStage.Empty
         reason = null
         lastMark = IrisblueVerdict.PLAIN
@@ -126,7 +132,8 @@ class InkirisblueHost {
         val leadened = grey > LEADEN_THRESHOLD
         val raw = root * ROOT_WEIGHT + (1f - grey) * GREY_WEIGHT
         val elegance = min(1f, raw).coerceIn(MIN, MAX)
-        val degraded = clamped || leadened
+        val degradedNow = clamped || leadened
+        if (degradedNow) degraded = true
         stats = stats.copy(
             clampedCount = stats.clampedCount + if (clamped) 1 else 0,
             leadenedCount = stats.leadenedCount + if (leadened) 1 else 0,

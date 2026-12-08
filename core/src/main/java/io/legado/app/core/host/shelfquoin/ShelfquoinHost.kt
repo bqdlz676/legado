@@ -153,13 +153,13 @@ class ShelfquoinHost {
         if (stage == ShelfquoinStage.Failed) {
             return reject()
         }
-        // 判据⑥：未设隅石数时咬合度上报被拒，快照保持 Empty。
-        if (!countKnown) {
-            return reject()
-        }
         if (r.isNaN() || r.isInfinite()) {
             fail("咬合度非有限值：$r")
             return state
+        }
+        // 判据⑥：未设隅石数时咬合度上报被拒，快照保持 Empty。
+        if (!countKnown) {
+            return reject()
         }
         ratioKnown = true
 

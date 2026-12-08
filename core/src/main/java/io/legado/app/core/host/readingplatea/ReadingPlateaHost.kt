@@ -162,7 +162,7 @@ class ReadingPlateaHost {
         val clamped = mm < RISE_MIN || mm > RISE_MAX
         val riseClamped = mm.coerceIn(RISE_MIN, RISE_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (widthSet && riseClamped == rise && width == this.width) {
+        if (widthSet && riseSet && riseClamped == rise && width == this.width) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingplateaMark.IDEMPOTENT
             return publish()

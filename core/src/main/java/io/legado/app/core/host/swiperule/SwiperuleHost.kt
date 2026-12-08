@@ -225,6 +225,7 @@ class SwiperuleHost {
         minDistancePx = 30
         diagPermille = 300
         analyzedOnce = false
+        stats = stats.copy(finishedCount = 0)
         stage = RuleStage.Empty
         reason = ""
         lastMark = RuleMark.PLAIN

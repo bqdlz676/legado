@@ -163,7 +163,7 @@ class InkCadmiumorange2Host {
         val clamped = v < CADMIUM_MIN || v > CADMIUM_MAX
         val cadmiumClamped = v.coerceIn(CADMIUM_MIN, CADMIUM_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (chargeSet && cadmiumClamped == cadmium && charge == this.charge) {
+        if (chargeSet && cadmiumSet && cadmiumClamped == cadmium && charge == this.charge) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkcadmiumorange2Mark.IDEMPOTENT
             return publish()

@@ -212,6 +212,7 @@ class TapgridHost {
         )
         config = TapgridConfig.Default
         hitOnce = false
+        stats = stats.copy(finishedCount = 0)
         stage = TapgridStage.Empty
         reason = ""
         lastMark = TapgridMark.PLAIN

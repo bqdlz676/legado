@@ -211,6 +211,7 @@ class LongpressHost {
         downTimeMs = 0L
         maxDriftPx = 0
         hasDown = false
+        stats = stats.copy(finishedCount = 0)
         stage = LongpressStage.Empty
         reason = ""
         lastMark = LongpressMark.PLAIN

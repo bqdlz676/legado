@@ -154,7 +154,7 @@ class ReadingGazophylacium2Host {
         val clamped = mm < AISLE_MIN || mm > AISLE_MAX
         val aisleClamped = mm.coerceIn(AISLE_MIN, AISLE_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (chestsSet && aisleClamped == aisle && chests == this.chests) {
+        if (chestsSet && aisleSet && aisleClamped == aisle && chests == this.chests) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Readinggazophylacium2Mark.IDEMPOTENT
             return publish()

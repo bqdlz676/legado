@@ -170,7 +170,7 @@ class GoalnoteHost {
 
     private fun refreshStage(): GoalnoteStage = when {
         !hasData -> GoalnoteStage.Empty
-        hasInvalid -> GoalnoteStage.Degraded
+        hasInvalid || hasClamped -> GoalnoteStage.Degraded
         else -> GoalnoteStage.Ready
     }
 }

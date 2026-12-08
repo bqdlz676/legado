@@ -145,13 +145,13 @@ class ShelfconsoleHost {
         if (stage == ShelfconsoleStage.Failed) {
             return reject()
         }
-        // 判据⑥：未设托台数时出挑比上报被拒，快照保持 Empty。
-        if (!bracketKnown) {
-            return reject()
-        }
         if (r.isNaN() || r.isInfinite()) {
             fail("出挑比非有限值：$r")
             return state
+        }
+        // 判据⑥：未设托台数时出挑比上报被拒，快照保持 Empty。
+        if (!bracketKnown) {
+            return reject()
         }
 
         val clamped = r < PROJ_MIN || r > PROJ_MAX

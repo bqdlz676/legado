@@ -70,11 +70,14 @@ class ShelfvellumHost {
     /** 当前受光面（判据③）。 */
     private var lit: Boolean = false
 
+    /** 当前是否含未知年代（判据①，重算口径）。 */
+    private var invalid: Boolean = false
+
+    /** 当前是否背光钝化（判据③，重算口径）。 */
+    private var dulled: Boolean = false
+
     /** 是否已设过年代；未设落 Empty（判据⑥）。 */
     private var yearSet: Boolean = false
-
-    /** 降级置位：发生过 invalid / dulled 即保持，Reset 才清。 */
-    private var degraded: Boolean = false
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfvellumEvent): VellumState {
@@ -97,15 +100,14 @@ class ShelfvellumHost {
             lastMark = ShelfvellumMark.IDEMPOTENT
             return publish()
         }
-        val invalid = rawYear <= 0
+        invalid = rawYear <= 0
         effYear = normalized
         yearSet = true
+        dulled = !lit
 
         if (invalid) {
-            degraded = true
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
         }
-        val dulled = !lit
         lastMark = when {
             invalid -> ShelfvellumMark.INVALID
             dulled -> ShelfvellumMark.DULLED
@@ -127,9 +129,8 @@ class ShelfvellumHost {
             return publish()
         }
         lit = flag
-        val dulled = !flag
+        dulled = !flag
         if (dulled) {
-            degraded = true
             stats = stats.copy(dulledCount = stats.dulledCount + 1)
         }
         lastMark = if (dulled) ShelfvellumMark.DULLED else ShelfvellumMark.PLAIN
@@ -142,7 +143,8 @@ class ShelfvellumHost {
         effYear = null
         lit = false
         yearSet = false
-        degraded = false
+        invalid = false
+        dulled = false
         reason = null
         stage = ShelfvellumStage.Empty
         lastMark = ShelfvellumMark.PLAIN
@@ -170,7 +172,7 @@ class ShelfvellumHost {
         }
         stage = when {
             !yearSet -> ShelfvellumStage.Empty
-            degraded -> ShelfvellumStage.Degraded
+            invalid || dulled -> ShelfvellumStage.Degraded
             else -> ShelfvellumStage.Ready
         }
     }

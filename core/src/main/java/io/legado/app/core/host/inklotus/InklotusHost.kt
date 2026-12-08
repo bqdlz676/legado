@@ -81,6 +81,7 @@ class InklotusHost {
 
     /** 花瓣层数是否已设置；未设置落 Empty（判据⑥）。 */
     private var layersSet: Boolean = false
+    private var lightnessSet: Boolean = false
 
     /** 当前归一后的花瓣层数。 */
     private var petalLayers: Int = 1
@@ -154,13 +155,14 @@ class InklotusHost {
         val clamped = v < LIGHTNESS_MIN || v > LIGHTNESS_MAX
         val lightness = v.coerceIn(LIGHTNESS_MIN, LIGHTNESS_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (layersSet && lightness == inkLightness && petalLayers == this.petalLayers) {
+        if (layersSet && lightnessSet && lightness == inkLightness && petalLayers == this.petalLayers) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InklotusMark.IDEMPOTENT
             return publish()
         }
 
         inkLightness = lightness
+        lightnessSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -190,6 +192,7 @@ class InklotusHost {
 
     private fun onReset(): LotusState {
         layersSet = false
+        lightnessSet = false
         petalLayers = 1
         inkLightness = 0f
         layering = 0f

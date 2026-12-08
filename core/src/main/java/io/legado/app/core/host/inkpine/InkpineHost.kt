@@ -81,6 +81,7 @@ class InkpineHost {
 
     /** 枝层数是否已设置；未设置落 Empty（判据⑥）。 */
     private var layersSet: Boolean = false
+    private var drynessSet: Boolean = false
 
     /** 当前归一后的枝层数。 */
     private var branchLayers: Int = 0
@@ -154,13 +155,14 @@ class InkpineHost {
         val clamped = d < DRY_MIN || d > DRY_MAX
         val dry = d.coerceIn(DRY_MIN, DRY_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (layersSet && dry == inkDryness && branchLayers == this.branchLayers) {
+        if (layersSet && drynessSet && dry == inkDryness && branchLayers == this.branchLayers) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkpineMark.IDEMPOTENT
             return publish()
         }
 
         inkDryness = dry
+        drynessSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -190,6 +192,7 @@ class InkpineHost {
 
     private fun onReset(): PineState {
         layersSet = false
+        drynessSet = false
         branchLayers = 0
         inkDryness = 0f
         vigor = 0f

@@ -154,7 +154,7 @@ class ShelfCrepidoma2Host {
         val clamped = mm < PLATFORM_MIN || mm > PLATFORM_MAX
         val platformClamped = mm.coerceIn(PLATFORM_MIN, PLATFORM_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (stepsSet && platformClamped == platform && steps == this.steps) {
+        if (stepsSet && platformSet && platformClamped == platform && steps == this.steps) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Shelfcrepidoma2Mark.IDEMPOTENT
             return publish()

@@ -51,7 +51,7 @@ class StatstreakHost {
                 seen[day.dayIndex] = day.active
             }
         }
-        if (seen.isEmpty()) {
+        if (duplicates == days.size) {
             snapshot = StreakSnapshot(0, 0, emptyList(), 0)
             stage = StreakStage.Failed
             recorder.recordInvalid()
