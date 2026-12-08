@@ -181,15 +181,16 @@ class PlateTextFlowArbiterTest {
             context(),
         )
         val placed = standaloneOf(verdict)
-        assertNotNull(placed.caption)
-        assertTrue(placed.caption!!.samePage)
-        assertFalse(placed.caption!!.deferred)
-        assertEquals(PlateTextFlowArbiter.CAPTION_PLATE_GAP_CELLS, placed.caption!!.gapCells, 1e-6f)
+        val caption = assertNotNull(placed.caption)
+        assertTrue(caption.samePage)
+        assertFalse(caption.deferred)
+        assertEquals(PlateTextFlowArbiter.CAPTION_PLATE_GAP_CELLS, caption.gapCells, 1e-6f)
         // 图注顶边 = 图版底边 + 气口。
+        val captionRect = assertNotNull(caption.rect)
         assertEquals(
             placed.plate.rect.yCells + placed.plate.rect.heightCells +
                 PlateTextFlowArbiter.CAPTION_PLATE_GAP_CELLS,
-            placed.caption!!.rect!!.yCells,
+            captionRect.yCells,
             1e-6f,
         )
     }
@@ -202,9 +203,9 @@ class PlateTextFlowArbiterTest {
             context(remainH = 3f),
         )
         val broken = breakOf(verdict)
-        assertNotNull(broken.caption)
-        assertTrue(broken.caption!!.samePage)
-        assertEquals(broken.plate.plateNo, broken.caption!!.plateNo)
+        val caption = assertNotNull(broken.caption)
+        assertTrue(caption.samePage)
+        assertEquals(broken.plate.plateNo, caption.plateNo)
     }
 
     /** 竖排第二例：小图骑进竖排行内流，矩形落列带起点。 */
@@ -229,8 +230,7 @@ class PlateTextFlowArbiterTest {
             context(remainH = 8f, policy = CrossPagePolicy.SPLIT_ALLOWED),
         )
         val placed = standaloneOf(verdict)
-        assertNotNull(placed.seam)
-        val seam = placed.seam!!
+        val seam = assertNotNull(placed.seam)
         assertEquals(SeamAxis.HEIGHT_SEAM, seam.axis)
         assertEquals(8f, seam.upper.rect.heightCells, 1e-6f)
         assertEquals(12f, seam.lower.rect.heightCells, 1e-6f)
@@ -248,8 +248,7 @@ class PlateTextFlowArbiterTest {
             context(remainW = 8f, policy = CrossPagePolicy.SPLIT_ALLOWED),
         )
         val placed = standaloneOf(verdict)
-        assertNotNull(placed.seam)
-        val seam = placed.seam!!
+        val seam = assertNotNull(placed.seam)
         assertEquals(SeamAxis.WIDTH_SEAM, seam.axis)
         assertEquals(8f, seam.upper.rect.widthCells, 1e-6f)
         assertEquals(12f, seam.lower.rect.widthCells, 1e-6f)

@@ -77,8 +77,7 @@ class BookPlateLayoutTest {
         // 红点：作者块丢失或越出签框边界，非空断言与矩形内含断言会红。
         val result = BookPlateLayout.plan(standardVertical())
         val plate = (result as BookPlateLayoutResult.Laid).plate
-        assertNotNull(plate.author)
-        val author = plate.author!!
+        val author = assertNotNull(plate.author)
         assertEquals("雪芹", author.text)
         val frame = plate.signFrame
         assertTrue(author.rect.xCells >= frame.xCells - 1e-6f)
@@ -91,9 +90,10 @@ class BookPlateLayoutTest {
         // 红点：卷次与作者同档或反而更大，行高比较断言会红。
         val result = BookPlateLayout.plan(standardVertical())
         val plate = (result as BookPlateLayoutResult.Laid).plate
-        assertNotNull(plate.volume)
-        assertTrue(plate.volume!!.lineHeightCells < plate.author!!.lineHeightCells)
-        assertEquals("上卷", plate.volume!!.text)
+        val volume = assertNotNull(plate.volume)
+        val author = assertNotNull(plate.author)
+        assertTrue(volume.lineHeightCells < author.lineHeightCells)
+        assertEquals("上卷", volume.text)
     }
 
     @Test
@@ -105,8 +105,7 @@ class BookPlateLayoutTest {
             ),
         )
         val plate = (result as BookPlateLayoutResult.Laid).plate
-        assertNotNull(plate.spine)
-        val spine = plate.spine!!
+        val spine = assertNotNull(plate.spine)
         assertEquals(0.8f, spine.shrinkRatio, 1e-6f)
         assertEquals(0.8f, spine.glyphBodyCells, 1e-6f)
         assertTrue(spine.glyphGapCells > 0f)
@@ -126,10 +125,10 @@ class BookPlateLayoutTest {
             is BookPlateLayoutResult.Wrapped -> result.plate
             else -> error("不可能分支")
         }
-        assertNotNull(plate.spine)
-        assertEquals(3, plate.spine!!.text.length)
-        assertTrue(plate.spine!!.shrinkRatio < 1f)
-        assertTrue(plate.spine!!.shrinkRatio >= BookPlateLayout.MIN_SPINE_CHAR_CELLS)
+        val spine = assertNotNull(plate.spine)
+        assertEquals(3, spine.text.length)
+        assertTrue(spine.shrinkRatio < 1f)
+        assertTrue(spine.shrinkRatio >= BookPlateLayout.MIN_SPINE_CHAR_CELLS)
     }
 
     @Test
@@ -226,8 +225,7 @@ class BookPlateLayoutTest {
             ),
         )
         val plate = (result as BookPlateLayoutResult.Laid).plate
-        assertNotNull(plate.seal)
-        val seal = plate.seal!!
+        val seal = assertNotNull(plate.seal)
         val frame = plate.signFrame
         assertTrue(seal.xCells >= frame.xCells - 1e-6f)
         assertTrue(seal.yCells >= frame.yCells - 1e-6f)

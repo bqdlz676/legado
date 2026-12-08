@@ -192,9 +192,9 @@ class PlateBlockMeterTest {
     @Test
     fun `图注并入同块带高`() {
         val reading = measureOne(segment(), resource(caption = "图一 城濮之战阵势图"))
-        assertNotNull(reading.caption)
-        assertTrue(reading.caption!!.includedInBlock)
-        assertFalse(reading.caption!!.deferred)
+        val caption = assertNotNull(reading.caption)
+        assertTrue(caption.includedInBlock)
+        assertFalse(caption.deferred)
         // 图版 30 + 气口 0.5 + 图注 1 行 = 31.5，未超单块上限 34。
         assertEquals(31.5f, reading.measuredHeightCells, 0.01f)
     }
@@ -204,9 +204,9 @@ class PlateBlockMeterTest {
     fun `图注超高分离顺延`() {
         val longCaption = "图注".repeat(100)
         val reading = measureOne(segment(), resource(caption = longCaption))
-        assertNotNull(reading.caption)
-        assertFalse(reading.caption!!.includedInBlock)
-        assertTrue(reading.caption!!.deferred)
+        val caption = assertNotNull(reading.caption)
+        assertFalse(caption.includedInBlock)
+        assertTrue(caption.deferred)
         assertEquals(30f, reading.measuredHeightCells, 0.01f)
     }
 
@@ -219,9 +219,9 @@ class PlateBlockMeterTest {
             resource(caption = longCaption),
             st = strategy(allowSep = false),
         )
-        assertNotNull(reading.caption)
-        assertTrue(reading.caption!!.includedInBlock)
-        assertFalse(reading.caption!!.deferred)
+        val caption = assertNotNull(reading.caption)
+        assertTrue(caption.includedInBlock)
+        assertFalse(caption.deferred)
         assertTrue(reading.measuredHeightCells > 30f)
     }
 
@@ -271,6 +271,6 @@ class PlateBlockMeterTest {
     @Test
     fun `无候选返回空清单`() {
         val out = PlateBlockMeter.measure(emptyList(), listOf(resource()), frame())
-        assertTrue(out.isEmpty())
+        assertEquals(0, out.size)
     }
 }

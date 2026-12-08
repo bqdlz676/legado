@@ -2,6 +2,7 @@ package io.legado.app.core.compute
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,12 +49,12 @@ class HorizontalPageNavigatorTest {
         assertEquals(2, navigator.pageCount)
         assertEquals(0, navigator.currentIndex)
 
-        val first = navigator.current()!!
+        val first = assertNotNull(navigator.current())
         assertEquals(0, first.index)
         val body = paragraphs(90).joinToString("")
         assertEquals(body.substring(0, first.endOffset), navigator.sliceText(body, first))
 
-        val second = navigator.next()!!
+        val second = assertNotNull(navigator.next())
         assertEquals(1, second.index)
         assertEquals(first.endOffset, second.startOffset)
         assertEquals(body.substring(second.startOffset, second.endOffset),
@@ -108,9 +109,9 @@ class HorizontalPageNavigatorTest {
         navigator.bind(plan)
 
         assertEquals(5, navigator.pageCount)
-        var page = navigator.current()!!
+        var page = assertNotNull(navigator.current())
         while (navigator.canNext()) {
-            page = navigator.next()!!
+            page = assertNotNull(navigator.next())
         }
         assertEquals(4, page.index)
         assertEquals(300, page.endOffset)
@@ -141,7 +142,7 @@ class HorizontalPageNavigatorTest {
         navigator.bind(secondPlan)
         assertTrue(navigator.isHorizontal)
         assertEquals(0, navigator.currentIndex)
-        assertEquals(0, navigator.current()!!.index)
+        assertEquals(0, assertNotNull(navigator.current()).index)
         assertEquals(5, navigator.pageCount)
     }
 }

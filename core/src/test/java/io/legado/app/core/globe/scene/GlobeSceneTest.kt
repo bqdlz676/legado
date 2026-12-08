@@ -5,6 +5,7 @@ import io.legado.app.core.observer.ObserverSource
 import io.legado.app.core.terrain.TerrainSampler
 import io.legado.app.core.terrain.TerrariumTile
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,7 +57,8 @@ class GlobeSceneTest {
         assertEquals(25, scene.terrain.sampleCount)
         assertEquals(100f, scene.terrain.minElevM)
         assertEquals(100f, scene.terrain.maxElevM)
-        assertEquals(25, scene.terrain.points!!.size)
+        val terrainPoints = assertNotNull(scene.terrain.points)
+        assertEquals(25, terrainPoints.size)
         assertNull(scene.terrain.reason)
 
         // 六颗星逐条出锚点，无整项缺数据。
@@ -65,8 +67,9 @@ class GlobeSceneTest {
         assertNull(scene.satellites.reason)
 
         // 地平弧非空，端点方位角对齐输入朝向 90°（硬线③，容差 0.5°）。
-        assertTrue(scene.horizon.points!!.isNotEmpty())
-        val endpoint = scene.horizon.endpointAzDeg!!
+        val horizonPoints = assertNotNull(scene.horizon.points)
+        assertTrue(horizonPoints.isNotEmpty())
+        val endpoint = assertNotNull(scene.horizon.endpointAzDeg)
         val diff = abs(((endpoint - 90.0) % 360.0 + 540.0) % 360.0 - 180.0)
         assertTrue(diff < 0.5)
         assertNull(scene.horizon.reason)
@@ -84,11 +87,12 @@ class GlobeSceneTest {
         assertEquals(0, scene.terrain.sampleCount)
         assertNull(scene.terrain.minElevM)
         assertNull(scene.terrain.maxElevM)
-        assertTrue(scene.terrain.reason!!.isNotBlank())
+        val terrainReason = assertNotNull(scene.terrain.reason)
+        assertTrue(terrainReason.isNotBlank())
 
         // 其余两项不受牵连：缺地形不拖垮锚点与地平弧。
         assertEquals(6, scene.satellites.entries.size)
-        assertTrue(scene.horizon.points!!.isNotEmpty())
+        assertTrue(assertNotNull(scene.horizon.points).isNotEmpty())
     }
 
     @Test
@@ -99,10 +103,12 @@ class GlobeSceneTest {
             horizon = HorizonOnGlobe(samplerOf(0f), stepKm = 2.0, maxRangeKm = 6.0),
         ).assemble(observer(), atUtcMillis = 0L, zoom = 2, exaggeration = 1.0)
 
-        assertTrue(scene.satellites.entries.isEmpty())
-        assertTrue(scene.satellites.reason!!.isNotBlank())
-        assertTrue(scene.terrain.points!!.isNotEmpty())
-        assertTrue(scene.horizon.points!!.isNotEmpty())
+        assertEquals(0, scene.satellites.entries.size)
+        val satellitesReason = assertNotNull(scene.satellites.reason)
+        assertTrue(satellitesReason.isNotBlank())
+        val terrainPoints = assertNotNull(scene.terrain.points)
+        assertEquals(25, terrainPoints.size)
+        assertTrue(assertNotNull(scene.horizon.points).isNotEmpty())
     }
 
     @Test
@@ -115,8 +121,10 @@ class GlobeSceneTest {
 
         assertNull(scene.horizon.points)
         assertNull(scene.horizon.endpointAzDeg)
-        assertTrue(scene.horizon.reason!!.isNotBlank())
-        assertTrue(scene.terrain.points!!.isNotEmpty())
+        val horizonReason = assertNotNull(scene.horizon.reason)
+        assertTrue(horizonReason.isNotBlank())
+        val terrainPoints = assertNotNull(scene.terrain.points)
+        assertEquals(25, terrainPoints.size)
         assertEquals(6, scene.satellites.entries.size)
     }
 
@@ -135,7 +143,7 @@ class GlobeSceneTest {
         assertEquals(1_700_000_000_000L, scene.assembledAtUtcMillis)
         assertEquals(25, scene.terrain.sampleCount)
         assertEquals(6, scene.satellites.entries.size)
-        assertTrue(scene.horizon.points!!.isNotEmpty())
+        assertTrue(assertNotNull(scene.horizon.points).isNotEmpty())
     }
 
     @Test
