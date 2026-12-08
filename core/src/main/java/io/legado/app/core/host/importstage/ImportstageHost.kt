@@ -24,11 +24,11 @@ enum class ImportstageMark {
  */
 class ImportstageHost {
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；外露给接线侧判定，不在 Host 内部隐式流转。 */
     var hostState: ImportstageHostState = ImportstageHostState.Empty
         private set
 
-    /** 当前不可变状态快照（外部只读）。 */
+    /** 当前不可变状态快照（外部只读）；快照每次现取不可变，防止内部历史被外部引用旁路修改。 */
     var state: ImportstageState = emptyState()
         private set
 
@@ -36,7 +36,7 @@ class ImportstageHost {
     var stats: ImportstageStats = ImportstageStats.Empty
         private set
 
-    /** 最近一次事件处置标记。 */
+    /** 最近一次事件处置标记；随事件留痕，便于观测跃迁、重试、拒收与非法走向。 */
     var lastMark: ImportstageMark = ImportstageMark.PLAIN
         private set
 

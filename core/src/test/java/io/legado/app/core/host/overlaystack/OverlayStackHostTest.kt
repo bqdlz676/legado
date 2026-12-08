@@ -202,4 +202,34 @@ class OverlayStackHostTest {
         val empty = OverlayStackStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `empty stack actions stay invalid and untouched`() {
+        val h = OverlayStackHost()
+        h.dispatch(StackEvent.Pop)
+        assertEquals(StackMark.INVALID, h.lastMark)
+        assertFalse(h.lastConsumed)
+
+        h.dispatch(StackEvent.BackPressed)
+        assertEquals(StackMark.INVALID, h.lastMark)
+        assertFalse(h.lastConsumed)
+
+        h.dispatch(StackEvent.ScrimTap("ghost"))
+        assertEquals(StackMark.INVALID, h.lastMark)
+        assertFalse(h.lastConsumed)
+        assertTrue(h.state.stack.isEmpty())
+    }
+
+    @Test
+    fun `failed host rejects later push and ready reason stays null`() {
+        val failed = OverlayStackHost()
+        failed.dispatch(StackEvent.DataMissing("浮层配置丢失"))
+        push(failed, "late")
+        assertEquals(StackMark.INVALID, failed.lastMark)
+        assertTrue(failed.state.stack.isEmpty())
+
+        val ready = OverlayStackHost()
+        push(ready, "a")
+        assertEquals(null, ready.reason)
+    }
 }

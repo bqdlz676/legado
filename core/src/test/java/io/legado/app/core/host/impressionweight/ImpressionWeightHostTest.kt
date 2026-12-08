@@ -158,4 +158,23 @@ class ImpressionWeightHostTest {
         assertEquals(ImpressionWeightStats.Empty, stats)
         assertEquals(0, stats.totalPlates)
     }
+
+    @Test
+    fun `rankIds returns ordered id sequence`() {
+        val ids = host.rankIds(samplePlates(), WeightScheme.BALANCED)
+        assertEquals(host.rankAll(samplePlates(), WeightScheme.BALANCED).entries.map { it.id }, ids)
+        assertEquals("b", ids.first())
+    }
+
+    @Test
+    fun `winnerUnder returns top id and empty for blank`() {
+        assertEquals("b", host.winnerUnder(samplePlates(), WeightScheme.BALANCED))
+        assertEquals("", host.winnerUnder(emptyList(), WeightScheme.YIELD_FIRST))
+    }
+
+    @Test
+    fun `scheme catalog and count match schemes`() {
+        assertEquals(listOf("均衡", "成品率优先"), host.schemeCatalog())
+        assertEquals(2, host.schemeCount())
+    }
 }

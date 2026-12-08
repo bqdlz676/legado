@@ -127,4 +127,30 @@ class OmenreadHostTest {
         val empty = OmenreadStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `last mark and reason track stage`() {
+        val ready = analyze("彗星")
+        assertEquals(ReadMark.PLAIN, ready.lastMark)
+        assertEquals("", ready.reason)
+
+        val degraded = analyze("妖星孛于夜")
+        assertEquals(ReadMark.DEGRADED, degraded.lastMark)
+
+        val failed = OmenreadHost()
+        failed.dispatch(OmenreadEvent.LexiconMissing("词表断了"))
+        assertEquals(ReadMark.INVALID, failed.lastMark)
+        assertEquals("词表断了", failed.reason)
+    }
+
+    @Test
+    fun `event total accumulates and zero branches stay zero`() {
+        val h = analyze("彗星")
+        h.dispatch(OmenreadEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        val snap = h.stats.snapshot()
+        assertEquals(0, snap["unknownCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["dedupedCount"])
+    }
 }

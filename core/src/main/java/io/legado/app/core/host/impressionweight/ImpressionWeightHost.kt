@@ -58,7 +58,7 @@ object ImpressionWeightHost {
         return ImpressionRanking(scheme, code, note, ordered, top)
     }
 
-    /** 全量排序便捷入口：不截断 topK，entries 即有序全表。 */
+    /** 全量排序便捷入口：不截断 topK，entries 即有序全表；全量返回供上层做名次对照与方案对比，避免重复截断口径。 */
     fun rankAll(plates: List<ImpressionPlate>, scheme: WeightScheme): ImpressionRanking {
         return rank(plates, scheme, Int.MAX_VALUE)
     }

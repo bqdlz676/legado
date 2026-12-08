@@ -153,4 +153,30 @@ class IncenseMoldFormHostTest {
         assertTrue(!rs[1].ok)
         assertTrue(rs[2].ok)
     }
+
+    @Test
+    fun `inspect flags thin groove and overlong line`() {
+        val insp = host.inspect(MoldFormInput(30.0, 800.0, 0.4))
+        assertTrue(insp.thinGroove)
+        assertTrue(insp.denseLine)
+        assertTrue(insp.warnings.any { it.contains("槽宽") })
+    }
+
+    @Test
+    fun `compare reports ratios and winners`() {
+        val left = host.compute(MoldFormInput(30.0, 120.0, 2.0))
+        val right = host.compute(MoldFormInput(30.0, 60.0, 2.0))
+        val cmp = host.compare(left, right)
+        assertEquals(2.0, cmp.powderRatio, 1e-9)
+        assertEquals(2.0, cmp.minutesRatio, 1e-9)
+        assertEquals("right", cmp.powderWinner)
+        assertEquals("right", cmp.minutesWinner)
+    }
+
+    @Test
+    fun `powder per milli and groove area concrete`() {
+        val r = host.compute(MoldFormInput(30.0, 120.0, 2.0))
+        assertEquals(r.powderGrams / 120.0, host.powderPerMilli(r), 1e-9)
+        assertEquals(240.0, host.grooveArea(r), 1e-9)
+    }
 }
