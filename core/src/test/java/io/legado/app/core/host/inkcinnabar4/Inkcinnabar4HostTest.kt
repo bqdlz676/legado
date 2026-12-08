@@ -181,4 +181,23 @@ class Inkcinnabar4HostTest {
         val emptySnap = Inkcinnabar4Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names temper field`() {
+        val h = Inkcinnabar4Host()
+        h.dispatch(Inkcinnabar4Event.SetGrade(6))
+        h.dispatch(Inkcinnabar4Event.SetTemper(Float.NaN))
+        assertTrue(h.reason!!.contains("火候"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkcinnabar4Host()
+        h.dispatch(Inkcinnabar4Event.SetGrade(6))
+        h.dispatch(Inkcinnabar4Event.SetTemper(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkcinnabar4Event.Reset)
+        assertEquals(Inkcinnabar4Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkcinnabar4Mark.PLAIN, h.lastMark)
+    }
 }

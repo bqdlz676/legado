@@ -147,6 +147,23 @@ class Inkcinnabar2HostTest {
     }
 
     @Test
+    fun `failed reason names mercury field`() {
+        val h = host()
+        h.dispatch(CinnabarEvent.SetMercury(Float.NaN))
+        assertTrue(h.reason!!.contains("汞料"))
+    }
+
+    @Test
+    fun `reset after invalid clears reason and mark`() {
+        val h = host()
+        h.dispatch(CinnabarEvent.SetOil(Float.POSITIVE_INFINITY))
+        h.dispatch(CinnabarEvent.Reset)
+        assertEquals(CinnabarStage.Reset, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(CinnabarMark.PLAIN, h.lastMark)
+    }
+
+    @Test
     fun `reset keeps accumulated stats`() {
         val h = host()
         h.dispatch(CinnabarEvent.SetMercury(0.8f))
