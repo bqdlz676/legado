@@ -42,7 +42,7 @@ class BambblankHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：归因检视与复位统一在此分派，外部不直接改内部归因结果，保证三态优先级与文案键口径收口一处。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

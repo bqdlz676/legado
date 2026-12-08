@@ -51,7 +51,7 @@ class BambooformHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：骨架检视与复位统一在此分派，外部不直接改内部结论，保证父链成环校验与冠幅分叉口径收口一处。 */
     fun dispatch(event: FormEvent): FormReport {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
