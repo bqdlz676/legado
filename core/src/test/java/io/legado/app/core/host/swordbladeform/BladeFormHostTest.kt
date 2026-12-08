@@ -153,4 +153,20 @@ class BladeFormHostTest {
         val scaled = host.scaleGrindHours(10.0, 0.0, 5000.0)
         assertEquals(10.0, scaled, 1e-6)
     }
+
+    // 主路径：刃长 10.0、刃宽 1.0、脊厚 0.5 压在下限等号，合法落阶。
+    @Test
+    fun `lower bound equal input valid`() {
+        val result = host.evaluate(sample(10.0, 1.0, 0.5))
+        assertEquals(FormErrorCode.OK, result.errorCode)
+        assertEquals(10.0, result.faceAreaSqMm, 1e-6)
+    }
+
+    // 边界：刃长 2000.0、刃宽 100.0、脊厚 20.0 压在上限等号，合法落阶。
+    @Test
+    fun `upper bound equal input valid`() {
+        val result = host.evaluate(sample(2000.0, 100.0, 20.0))
+        assertEquals(FormErrorCode.OK, result.errorCode)
+        assertEquals(200000.0, result.faceAreaSqMm, 1e-6)
+    }
 }

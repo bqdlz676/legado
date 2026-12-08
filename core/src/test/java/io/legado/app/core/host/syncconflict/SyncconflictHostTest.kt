@@ -155,4 +155,22 @@ class SyncconflictHostTest {
         assertTrue(h.state.records.isEmpty())
         assertEquals(ConflictStage.Empty, h.stage)
     }
+
+    // 主路径：条目修改时刻 0L 等号非负下限，合法入排，本地新增记 local-fresh。
+    @Test
+    fun `zero modified time accepted lower bound`() {
+        val h = host()
+        judge(h, local = listOf(ConflictEntry("a", 0L, "l")))
+        assertEquals(1, h.state.localWon)
+        assertTrue(h.state.records.containsKey("a"))
+    }
+
+    // 边界：判定 nowMs 为 0L 等号非负下限，合法不判非法，落本地新增。
+    @Test
+    fun `zero nowMs accepted lower bound`() {
+        val h = host()
+        judge(h, local = listOf(ConflictEntry("a", 100L, "l")), nowMs = 0L)
+        assertEquals(ConflictStage.Ready, h.stage)
+        assertEquals(1, h.state.localWon)
+    }
 }
