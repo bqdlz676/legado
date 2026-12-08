@@ -53,7 +53,10 @@ object MoatStepHost {
     /** 阶名次汉文：一阶到五阶，供注记排序使用。 */
     fun stageRankName(stage: DefenseStage): String = "第${stage.ordinal + 1}阶"
 
-    /** 阶边界汉文注记：阶名加分值区间，一行落榜。 */
+    /**
+     * 阶边界汉文注记：阶名加分值区间，一行落榜。
+     * 为什么由 Host 拼：区间上下界来自枚举，注记与落阶口径同源，避免文案另写一张表。
+     */
     fun describeBoundary(stage: DefenseStage): String =
         "%s %d–%d 分".format(stage.label, stage.minScore, stage.maxScore)
 
@@ -73,7 +76,10 @@ object MoatStepHost {
     fun boundaryOf(stage: DefenseStage): StageBoundary =
         StageBoundary(stage, stage.minScore, stage.maxScore)
 
-    /** 分值是否落在合法百分制区间内。 */
+    /**
+     * 分值是否落在合法百分制区间内。
+     * 为什么先判合法再落阶：越界分值没有所属阶，落阶结果只能作兜底，须靠此门区分。
+     */
     fun isValidScore(score: Int): Boolean = score in SCORE_MIN..SCORE_MAX
 
     /**
@@ -104,8 +110,8 @@ object MoatStepHost {
      * 反向调用时自动交换起讫，保证路径始终由低到高排列。
      */
     fun upgradePath(from: DefenseStage, to: DefenseStage): List<DefenseStage> {
-        val low = minOf(from.ordinal, to.ordinal)
-        val high = maxOf(from.ordinal, to.ordinal)
+        val low = kotlin.math.min(from.ordinal, to.ordinal)
+        val high = kotlin.math.max(from.ordinal, to.ordinal)
         return DefenseStage.values().slice(low..high).toList()
     }
 
@@ -115,7 +121,10 @@ object MoatStepHost {
     /** 阶中分分值：上下界取中取整，供阶间参照点使用。 */
     fun midScore(stage: DefenseStage): Int = (stage.minScore + stage.maxScore) / 2
 
-    /** 是否落在阶边界上：等于任一阶下界或上界即算边界分。 */
+    /**
+     * 是否落在阶边界上：等于任一阶下界或上界即算边界分。
+     * 为什么单独判定：边界分是等值归属的分界点，统计侧需单列复核，不能与阶内分混算。
+     */
     fun isBoundaryScore(score: Int): Boolean {
         return DefenseStage.values().any { score == it.minScore || score == it.maxScore }
     }
@@ -147,7 +156,10 @@ object MoatStepHost {
     /** 分值对应阶名：越界分值兜底夯土阶名，不抛异常。 */
     fun stageLabel(score: Int): String = assign(score).stage.label
 
-    /** 分值汉文注记：阶名加原始分值，一行落榜。 */
+    /**
+     * 分值汉文注记：阶名加原始分值，一行落榜。
+     * 为什么保留原始分值：落榜要同时看阶名与越界原值，单给阶名会丢掉越界留痕。
+     */
     fun scoreLabel(score: Int): String = "%s（%d 分）".format(stageLabel(score), score)
 
     /** 两分值比较：先比合法落阶，阶相同再比分值本身。 */
@@ -166,7 +178,10 @@ object MoatStepHost {
         return bounds.minByOrNull { kotlin.math.abs(it - score) } ?: SCORE_MIN
     }
 
-    /** 落阶结果中文注记：阶名、分值、边界区间一行汇总。 */
+    /**
+     * 落阶结果中文注记：阶名、分值、边界区间一行汇总。
+     * 为什么带上错误码注记：兜底落阶与合法落阶外观相近，须在文案上标明是否越界。
+     */
     fun describeAssignment(a: StageAssigned): String =
         "%s（%d 分，区间 %d–%d，%s）".format(
             a.stage.label,

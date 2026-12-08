@@ -2,6 +2,7 @@ package io.legado.app.core.host.lipchipblank
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -134,5 +135,84 @@ class LipChipBlankHostTest {
     fun `坡度兜底恒为零`() {
         val blank = LipChipBlankHost.negativeDepth()
         assertEquals(0.0, blank.rimSlope, 1e-9)
+    }
+
+    // 原始三径检测：六类短路顺序 + 正常放行。
+    @Test
+    fun `原始三径检测分流`() {
+        assertEquals(BlankCase.ALL_NAN, LipChipBlankHost.detect(Double.NaN, 1.0, 1.0))
+        assertEquals(BlankCase.ZERO_MOUTH, LipChipBlankHost.detect(0.0, 8.0, 10.0))
+        assertEquals(BlankCase.NEGATIVE_DEPTH, LipChipBlankHost.detect(12.0, -6.0, 14.0))
+        assertEquals(BlankCase.OVERSIZE, LipChipBlankHost.detect(42.0, 8.0, 10.0))
+        assertEquals(BlankCase.UNDERSIZE, LipChipBlankHost.detect(0.2, 0.8, 0.8))
+        assertNull(LipChipBlankHost.detect(12.0, 8.0, 14.0))
+    }
+
+    // 检测后出兜底对象：未命中回空洗身占位；NaN 清洗为零。
+    @Test
+    fun `检测后兜底对象与清洗`() {
+        val normal = LipChipBlankHost.resolveRaw(12.0, 8.0, 14.0)
+        assertEquals(BlankCase.EMPTY_BODY, normal.caseCode)
+        val nan = LipChipBlankHost.resolveRaw(Double.NaN, Double.NaN, Double.NaN)
+        assertEquals(BlankCase.ALL_NAN, nan.caseCode)
+        assertEquals(0.0, nan.mouth, 1e-9)
+    }
+
+    // 通用构造：脏值清洗留痕，错误码与文案随场景。
+    @Test
+    fun `通用构造清洗与场景文案`() {
+        val b = LipChipBlankHost.fromRaw(BlankCase.ZERO_MOUTH, Double.NaN, 8.0, 10.0)
+        assertEquals(0.0, b.mouth, 1e-9)
+        assertEquals(BlankErrorCode.ZERO_MOUTH, b.errorCode)
+        assertTrue(b.note.contains("零口径"))
+    }
+
+    // 错误码回查与默认留痕三元组。
+    @Test
+    fun `错误码回查与默认留痕`() {
+        assertEquals(BlankErrorCode.NEGATIVE_DEPTH, LipChipBlankHost.errorCodeOf(BlankCase.NEGATIVE_DEPTH))
+        val (m, d, belly) = LipChipBlankHost.defaultRecorded(BlankCase.OVERSIZE)
+        assertEquals(42.0, m, 1e-9)
+        assertEquals(25.0, d, 1e-9)
+        assertEquals(55.0, belly, 1e-9)
+    }
+
+    // 派生量零值自检。
+    @Test
+    fun `派生量全部回退零值`() {
+        assertTrue(LipChipBlankHost.hasZeroDerived(LipChipBlankHost.oversize()))
+    }
+
+    // 批次占比 / 覆盖清单 / 均值 / 专项计数。
+    @Test
+    fun `批次分布与专项计数`() {
+        val blanks = listOf(
+            LipChipBlankHost.emptyBody(),
+            LipChipBlankHost.zeroMouth(),
+            LipChipBlankHost.negativeDepth()
+        )
+        val share = LipChipBlankStats.caseShare(blanks)
+        assertEquals(1.0 / 3.0, share[BlankCase.EMPTY_BODY] ?: -1.0, 1e-9)
+        assertEquals(0.0, share[BlankCase.OVERSIZE] ?: -1.0, 1e-9)
+        val checklist = LipChipBlankStats.coverageChecklist(blanks)
+        assertTrue(checklist[BlankCase.ZERO_MOUTH] == true)
+        assertTrue(checklist[BlankCase.OVERSIZE] == false)
+        assertEquals(4.0, LipChipBlankStats.averageRecordedMouth(blanks), 1e-9)
+        assertEquals(8.0, LipChipBlankStats.averageRecordedBelly(blanks), 1e-9)
+        assertEquals(2, LipChipBlankStats.nonEmptyBodyCount(blanks))
+        assertEquals(1, LipChipBlankStats.negativeDepthCount(blanks))
+        assertEquals(3, LipChipBlankStats.distinctErrorCodes(blanks))
+        assertTrue(LipChipBlankStats.recordedDescriptions(blanks).any { it.contains("零口径") })
+    }
+
+    // 空批次统计边界：均值零、占比零、清单全 false。
+    @Test
+    fun `空批次分布边界`() {
+        val empty = emptyList<LipChipBlank>()
+        assertEquals(0.0, LipChipBlankStats.averageRecordedMouth(empty), 1e-9)
+        assertEquals(0.0, LipChipBlankStats.averageRecordedDepth(empty), 1e-9)
+        assertEquals(0.0, LipChipBlankStats.averageRecordedBelly(empty), 1e-9)
+        assertEquals(0, LipChipBlankStats.nonEmptyBodyCount(empty))
+        assertTrue(LipChipBlankStats.coverageChecklist(empty).all { !it.value })
     }
 }

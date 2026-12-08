@@ -60,7 +60,7 @@ class BracingpostStepHost {
         return BracingStep.values().firstOrNull { it.code == code }?.order ?: -1
     }
 
-    /** 阶别区间写法：返回人读厚度区间，上弦阶无上界写「以上」。 */
+    /** 阶别区间写法：返回人读厚度区间，上弦阶无上界写「以上」。为什么：文案直接给界面渲染，不在视图层再拼区间字符串，口径与枚举界点保持一致。 */
     fun rangeText(step: BracingStep): String {
         return when (step) {
             BracingStep.SELECT_MATERIAL -> "0–0.2 mm"
@@ -71,7 +71,7 @@ class BracingpostStepHost {
         }
     }
 
-    /** 阶别中值厚度：有限区间取上下界中点；上弦阶无上界，取下界作为代表厚度。 */
+    /** 阶别中值厚度：有限区间取上下界中点；上弦阶无上界，取下界作为代表厚度。为什么：中值供排期与对照取代表点，无上界阶不能参与中点除法，避免除零与外推。 */
     fun midpoint(step: BracingStep): Double {
         if (step.upperBound.isInfinite()) return step.lowerBound
         return (step.lowerBound + step.upperBound) / 2.0
@@ -118,7 +118,7 @@ class BracingpostStepHost {
         return counts
     }
 
-    /** 全部有限阶界点：择材到髹漆的四个上界，上弦阶无上界不入列。 */
+    /** 全部有限阶界点：择材到髹漆的四个上界，上弦阶无上界不入列。为什么：界点清单供刻度绘制与抵界判定统一取用，避免各处手写阈值。 */
     fun boundaryPoints(): List<Double> {
         return BracingStep.values()
             .filter { !it.upperBound.isInfinite() }
@@ -139,13 +139,13 @@ class BracingpostStepHost {
         return next ?: step
     }
 
-    /** 上一阶：择材阶之前无前阶，回退自身。 */
+    /** 上一阶：择材阶之前无前阶，回退自身。为什么：边界阶别不给空值，调用方取到的始终是合法阶别，避免空指针与越序对照。 */
     fun previousStep(step: BracingStep): BracingStep {
         val prev = BracingStep.values().firstOrNull { it.order == step.order - 1 }
         return prev ?: step
     }
 
-    /** 区间相交阶别：给定厚度上下界，返回与该区间相交的阶别清单，按阶序由前到后排列。 */
+    /** 区间相交阶别：给定厚度上下界，返回与该区间相交的阶别清单，按阶序由前到后排列。为什么：供注记表按厚度跨度批量圈定涉及工序，顺序固定便于逐阶排期。 */
     fun stepsInRange(from: Double, to: Double): List<BracingStep> {
         if (!from.isFinite() || !to.isFinite() || from > to) return emptyList()
         return BracingStep.values().filter { step ->
@@ -157,7 +157,7 @@ class BracingpostStepHost {
     /** 阶别缩写码：取阶码连字符首段，供紧凑表格列示，与完整阶码分开使用。 */
     fun shortCode(step: BracingStep): String = step.code.substringBefore("_")
 
-    /** 人读描述：拼出阶名、厚度与抵界状态，无效条目注明问题类别。 */
+    /** 人读描述：拼出阶名、厚度与抵界状态，无效条目注明问题类别。为什么：日志与卡片直接取用现成文案，不在视图层重拼判定状态，口径与落阶结果一致。 */
     fun describe(result: BracingpostStepResult): String {
         if (!result.isOk) return "落阶未通过：${result.message}"
         val boundary = if (result.isBoundary) "（抵界）" else ""

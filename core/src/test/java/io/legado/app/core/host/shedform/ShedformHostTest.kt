@@ -163,4 +163,19 @@ class ShedformHostTest {
         val m = host.analyze(10.0, 6.0, 30.0).measure!!
         assertEquals(m.effectiveReserveKg / 1000.0, m.effectiveReserveTonnes, 1e-9)
     }
+
+    @Test
+    fun `单位库容储量等于容重乘留缝系数`() {
+        val m = host.analyze(10.0, 6.0, 30.0).measure!!
+        assertEquals(750.0 * 0.92, host.reservePerCubicMeter(m), 1e-9)
+    }
+
+    @Test
+    fun `吨余缺按目标吨数与当前吨数之差`() {
+        val m = host.analyze(10.0, 6.0, 30.0).measure!!
+        assertEquals(0.0, host.tonnageGap(m, m.effectiveReserveTonnes), 1e-9)
+        assertEquals(1.0, host.tonnageGap(m, m.effectiveReserveTonnes + 1.0), 1e-9)
+        assertEquals(0.0, host.tonnageGap(m, -5.0), 1e-9)
+        assertEquals(0.0, host.tonnageGap(m, Double.NaN), 1e-9)
+    }
 }

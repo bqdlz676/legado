@@ -149,4 +149,65 @@ class LoopholeBlankHostTest {
         assertTrue(o.reason.isNotEmpty())
         assertTrue(o.note.isNotEmpty())
     }
+
+    // 单径夹回：NaN 取默认、越界裁边、合法原值保留。
+    @Test
+    fun `三径单独夹回口径`() {
+        assertEquals(FACE_DEFAULT, LoopholeBlankHost.clampFace(Double.NaN), 1e-9)
+        assertEquals(BLANK_FACE_MIN, LoopholeBlankHost.clampFace(1.0), 1e-9)
+        assertEquals(BLANK_FACE_MAX, LoopholeBlankHost.clampFace(9999.0), 1e-9)
+        assertEquals(120.0, LoopholeBlankHost.clampFace(120.0), 1e-9)
+        assertEquals(RING_DEFAULT, LoopholeBlankHost.clampRing(Double.NaN), 1e-9)
+        assertEquals(BLANK_RING_MIN, LoopholeBlankHost.clampRing(2.0), 1e-9)
+        assertEquals(BLANK_RING_MAX, LoopholeBlankHost.clampRing(9999.0), 1e-9)
+        assertEquals(BAR_DEFAULT, LoopholeBlankHost.clampBar(Double.NaN), 1e-9)
+        assertEquals(BLANK_BAR_MIN, LoopholeBlankHost.clampBar(0.1), 1e-9)
+        assertEquals(BLANK_BAR_MAX, LoopholeBlankHost.clampBar(100.0), 1e-9)
+    }
+
+    // 标准样件三元组与偏离样件总差。
+    @Test
+    fun `样件三元组与偏离值`() {
+        assertEquals(Triple(FACE_DEFAULT, RING_DEFAULT, BAR_DEFAULT), LoopholeBlankHost.nominalTriple())
+        val huge = LoopholeBlankHost.handle(CASE_HUGE, 9999.0, 800.0, 100.0)
+        assertEquals(688.0, LoopholeBlankHost.deviationFromNominal(huge), 1e-9)
+    }
+
+    // 前置识别：全 NaN / 超上限 / 低于下限。
+    @Test
+    fun `异常前置识别`() {
+        assertTrue(LoopholeBlankHost.allNaN(Double.NaN, Double.NaN, Double.NaN))
+        assertFalse(LoopholeBlankHost.allNaN(Double.NaN, 140.0, Double.NaN))
+        assertTrue(LoopholeBlankHost.anyHuge(9999.0, 140.0, 12.0))
+        assertFalse(LoopholeBlankHost.anyHuge(120.0, 140.0, 12.0))
+        assertFalse(LoopholeBlankHost.anyHuge(Double.NaN, Double.NaN, Double.NaN))
+        assertTrue(LoopholeBlankHost.anyTiny(1.0, 140.0, 12.0))
+        assertFalse(LoopholeBlankHost.anyTiny(120.0, 140.0, 12.0))
+    }
+
+    // 类别启发式识别：六类顺序短路 + 正常回落 EMPTY。
+    @Test
+    fun `启发式类别识别分流`() {
+        assertEquals(CASE_ALL_NAN, LoopholeBlankHost.detectCase(Double.NaN, Double.NaN, Double.NaN))
+        assertEquals(CASE_ZERO_RING, LoopholeBlankHost.detectCase(120.0, 0.0, 12.0))
+        assertEquals(CASE_NEG_FACE, LoopholeBlankHost.detectCase(-30.0, 140.0, 12.0))
+        assertEquals(CASE_HUGE, LoopholeBlankHost.detectCase(9999.0, 140.0, 12.0))
+        assertEquals(CASE_TINY, LoopholeBlankHost.detectCase(1.0, 140.0, 12.0))
+        assertEquals(CASE_EMPTY, LoopholeBlankHost.detectCase(120.0, 140.0, 12.0))
+    }
+
+    // 统计层：分类别计数、未恢复条数、最大偏离。
+    @Test
+    fun `统计分类别计数与偏离`() {
+        val batch = listOf(
+            LoopholeBlankHost.handle(CASE_EMPTY, Double.NaN, Double.NaN, Double.NaN),
+            LoopholeBlankHost.handle(CASE_HUGE, 9999.0, 800.0, 100.0),
+            LoopholeBlankHost.handle("UNKNOWN_CASE", 120.0, 140.0, 12.0)
+        )
+        val stats = LoopholeBlankStats.summarize(batch)
+        assertEquals(1, LoopholeBlankStats.countOf(stats, CASE_HUGE))
+        assertEquals(1, LoopholeBlankStats.recoveredCountOf(stats, CASE_EMPTY))
+        assertEquals(1, LoopholeBlankStats.unrecoveredCount(stats))
+        assertEquals(688.0, LoopholeBlankStats.maxDeviation(stats), 1e-9)
+    }
 }

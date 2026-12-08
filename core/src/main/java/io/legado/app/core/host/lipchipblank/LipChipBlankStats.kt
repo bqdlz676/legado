@@ -27,7 +27,10 @@ object LipChipBlankStats {
     private fun emptyCounts(): Map<BlankCase, Int> =
         BlankCase.values().associateWith { 0 }
 
-    /** 批次聚合主入口。 */
+    /**
+     * 批次聚合主入口。
+     * 为什么空批提前返回：六类计数表先补零位，占比分母为零不外溢；回收判定统一走 Host 的 isRecovered，口径不在两处各写。
+     */
     fun summarize(blanks: List<LipChipBlank>): LipChipBlankStatsSummary {
         val total = blanks.size
         if (total == 0) {

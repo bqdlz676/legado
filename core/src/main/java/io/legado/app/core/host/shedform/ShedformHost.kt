@@ -11,7 +11,7 @@ import kotlin.math.tan
  */
 class ShedformHost {
 
-    /** 主入口：整包入参测算；任何非法情形返回带错误码的 FormResult。 */
+    /** 主入口：整包入参测算；任何非法情形返回带错误码的 FormResult。为什么：校验失败不抛异常，调用方凭错误码分支，避免测算中断波及上层流程。 */
     fun analyze(input: FormInput): FormResult {
         // 第一步先拦非有限值：NaN/Inf 参与比较会全部落空，必须最先判。
         if (!isFinite(input.lengthM) || !isFinite(input.widthM) || !isFinite(input.angleDeg)) {
@@ -54,7 +54,7 @@ class ShedformHost {
         return FormResult(FormErrorCode.OK, "测算成功", measure)
     }
 
-    /** 便捷入口：只给长、宽、角与粮种，容重与留缝系数走默认值。 */
+    /** 便捷入口：只给长、宽、角与粮种，容重与留缝系数走默认值。为什么：常用调用少填参数，默认值集中在 Model 常量，避免各处自造兜底。 */
     fun analyze(lengthM: Double, widthM: Double, angleDeg: Double, grainType: GrainType = GrainType.WHEAT): FormResult {
         return analyze(FormInput(lengthM, widthM, angleDeg, grainType))
     }
@@ -141,7 +141,7 @@ class ShedformHost {
         return measure.effectiveReserveKg / measure.totalVolumeM3
     }
 
-    /** 吨余缺：目标吨数减当前吨数，正数为缺口，负数为富余；目标非法记零。 */
+    /** 吨余缺：目标吨数减当前吨数，正数为缺口，负数为富余；目标非法记零。为什么：目标值不可信时不参与缺口估算，避免负余量被误读为富余。 */
     fun tonnageGap(measure: FormMeasure, targetTonnes: Double): Double {
         if (!isFinite(targetTonnes) || targetTonnes < 0.0) return 0.0
         return targetTonnes - measure.effectiveReserveTonnes
