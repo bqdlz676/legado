@@ -141,7 +141,7 @@ object SugarcaneFormStats {
      */
     fun estimatedSugarRange(stats: SugarcaneFormBatchStats): Pair<Double, Double> {
         if (stats.totalSugar <= 0.0) return 0.0 to 0.0
-        val margin = stats.totalSugar * 0.10
+        val margin = stats.totalSugar * SugarcaneFormModel.SUGAR_MARGIN
         return (stats.totalSugar - margin) to (stats.totalSugar + margin)
     }
 

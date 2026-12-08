@@ -6,20 +6,19 @@ package io.legado.app.core.host.noonstep
  */
 class SolarStepHost {
 
-    private val dayMinutes = 1440
     private val twilightThreshold = -6.0
 
     /**
      * 落段判定（写死的等值归属）：
      * altitude ≥ 0 → DAY；-6 ≤ altitude < 0 → 蒙影；altitude < -6 → NIGHT。
-     * altitude == 0 归昼段；altitude == -6 归蒙影段；NaN 兜底归夜段，避免空态崩溃。
+     * altitude == 0 归昼段；altitude == -6 归蒙影段；非有限值（NaN/±Inf）兜底归夜段，避免空态崩溃。
      */
     fun assign(minute: Int, altitude: Double): SolarSegment {
-        if (altitude.isNaN()) return SolarSegment.NIGHT
+        if (!altitude.isFinite()) return SolarSegment.NIGHT
         if (altitude >= 0.0) return SolarSegment.DAY
         if (altitude >= twilightThreshold) {
             // 蒙影细分：以 720 分钟（正午）为界，前半为晨蒙，后半为暮蒙；正午归属晨蒙。
-            return if (minute <= dayMinutes / 2) SolarSegment.DAWN_TWILIGHT else SolarSegment.DUSK_TWILIGHT
+            return if (minute <= DAY_MINUTES / 2) SolarSegment.DAWN_TWILIGHT else SolarSegment.DUSK_TWILIGHT
         }
         return SolarSegment.NIGHT
     }
@@ -31,7 +30,7 @@ class SolarStepHost {
     fun validate(samples: List<SolarStepSample>): StepValidation {
         if (samples.isEmpty()) return StepValidation(true, "空采样")
         for (s in samples) {
-            if (s.minute < 0 || s.minute >= dayMinutes) {
+            if (s.minute < 0 || s.minute >= DAY_MINUTES) {
                 return StepValidation(false, "分钟越界: ${s.minute}")
             }
         }
@@ -53,7 +52,7 @@ class SolarStepHost {
         val points = ordered.map {
             SolarStepPoint(it.minute, it.altitude, assign(it.minute, it.altitude))
         }
-        val finite = ordered.filter { !it.altitude.isNaN() }
+        val finite = ordered.filter { it.altitude.isFinite() }
         val day = finite.filter { it.altitude >= 0.0 }
         val twilight = finite.filter { it.altitude >= twilightThreshold }
         val boundary = SolarStepBoundary(
@@ -86,7 +85,7 @@ class SolarStepHost {
         val dawn = band(SolarSegment.DAWN_TWILIGHT, b.dawnTwilightStart, b.dayStart)
         val day = band(SolarSegment.DAY, b.dayStart, b.dayEnd)
         val dusk = band(SolarSegment.DUSK_TWILIGHT, b.dayEnd, b.duskTwilightEnd)
-        val nightAfter = band(SolarSegment.NIGHT, b.duskTwilightEnd, dayMinutes)
+        val nightAfter = band(SolarSegment.NIGHT, b.duskTwilightEnd, DAY_MINUTES)
         return listOf(nightBefore, dawn, day, dusk, nightAfter)
     }
 
