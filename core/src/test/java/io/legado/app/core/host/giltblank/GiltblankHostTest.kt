@@ -162,4 +162,31 @@ class GiltblankHostTest {
         val r = h.diagnose(BlankInput(thickness = 240, passes = 2, pressure = 500, nowMs = 1000L))
         assertTrue(h.hasAction(r))
     }
+
+    @Test
+    fun `书厚遍数恰在上限边界仍判就绪`() {
+        val h = GiltblankHost()
+        val r = h.diagnose(BlankInput(thickness = 200, passes = 12, pressure = 500, nowMs = 1000L))
+        assertTrue(r is BlankResult.Ready)
+        assertEquals(1, h.stats().readyCount)
+    }
+
+    @Test
+    fun `综合批次就绪空态失败降级分项计数回查`() {
+        val h = GiltblankHost()
+        h.diagnose(BlankInput(thickness = 24, passes = 2, pressure = 500, nowMs = 1L))
+        h.diagnose(BlankInput(thickness = 0, passes = 2, pressure = 500, nowMs = 2L))
+        h.diagnose(BlankInput(thickness = 24, passes = 0, pressure = 500, nowMs = 3L))
+        h.diagnose(BlankInput(thickness = 24, passes = 2, pressure = -1, nowMs = 4L))
+        h.diagnose(BlankInput(thickness = 240, passes = 2, pressure = 500, nowMs = 5L))
+        val s = h.stats()
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(2, s.emptyCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(1, s.thickZeroCount)
+        assertEquals(1, s.passZeroCount)
+        assertEquals(1, s.pressureIllegalCount)
+    }
 }

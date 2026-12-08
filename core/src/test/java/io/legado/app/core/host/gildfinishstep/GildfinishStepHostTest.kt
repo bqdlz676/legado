@@ -124,4 +124,38 @@ class GildfinishStepHostTest {
         assertEquals(1, snap.stageCounts[3])
         assertEquals(1, snap.stageCounts[4])
     }
+
+    @Test
+    fun `层级达标余量与末阶判定回查`() {
+        val first = host.classify(0.05)
+        assertFalse(host.meetsStage(0.05, 2))
+        assertTrue(host.belowStage(0.05, 2))
+        assertEquals(2, host.nextStageOf(first))
+        assertEquals(0.25, host.gapToNext(first), 1e-9)
+
+        val top = host.classify(50.0)
+        assertTrue(host.isTopStage(top))
+        assertEquals(5, host.nextStageOf(top))
+        assertEquals(0.0, host.gapToNext(top), 1e-9)
+    }
+
+    @Test
+    fun `汇总混合批次占比均值极差与非法清单回查`() {
+        val rows = host.batchClassify(listOf(0.05, 0.30, 1.20, -0.2))
+        val stats = GildfinishStepStats()
+        val snap = stats.summarize(rows)
+        assertEquals(4, snap.total)
+        assertEquals(3, snap.classifiedCount)
+        assertEquals(1, snap.invalidCount)
+        assertEquals(2, snap.boundaryHitCount)
+        assertEquals(1, stats.countByStage(rows, 1))
+        assertEquals(1, stats.topStageCount(rows))
+        assertEquals(0.25, stats.ratioByStage(rows, 5), 1e-9)
+        assertEquals(1.20, stats.avgThicknessByStage(rows, 5), 1e-9)
+        assertEquals(0.75, stats.boundaryAverage(rows), 1e-9)
+        assertEquals(1.15, stats.thicknessSpan(rows), 1e-9)
+        assertEquals(0.75, stats.qualifiedRatio(rows), 1e-9)
+        assertEquals(1, stats.invalidList(rows).size)
+        assertTrue(stats.coveredStageNames(rows).contains(GildfinishStepSpec.STAGE_5))
+    }
 }

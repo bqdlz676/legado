@@ -184,4 +184,32 @@ class GiltedgeHostTest {
         assertTrue(r is EdgeResult.Failed)
         assertEquals(0, h.stats().emptyCount)
     }
+
+    @Test
+    fun `书厚遍数恰在上限边界不被钳制`() {
+        val h = GiltedgeHost()
+        val r = h.diagnose(EdgeInput(thickness = 200, passes = 12, nowMs = 1000L))
+        val s = (r as EdgeResult.Degraded).snapshot
+        assertEquals(200, s.thickness)
+        assertEquals(12, s.passes)
+        assertEquals(0, h.stats().clampedCount)
+    }
+
+    @Test
+    fun `综合批次就绪补刷钳制空态失败分项计数回查`() {
+        val h = GiltedgeHost()
+        h.diagnose(EdgeInput(thickness = 24, passes = 2, nowMs = 1L))
+        h.diagnose(EdgeInput(thickness = 30, passes = 1, nowMs = 2L))
+        h.diagnose(EdgeInput(thickness = 240, passes = 2, nowMs = 3L))
+        h.diagnose(EdgeInput(thickness = 0, passes = 2, nowMs = 4L))
+        h.diagnose(EdgeInput(thickness = -1, passes = 2, nowMs = 5L))
+        val s = h.stats()
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(2, s.degradedCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(1, s.touchUpCount)
+    }
 }
