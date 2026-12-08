@@ -20,6 +20,7 @@ class CachequotaHost {
     private var hasInvalid: Boolean = false
     private var hasClamped: Boolean = false
 
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改分配表，下限与占比切分口径只此一处。 */
     fun dispatch(event: QuotaEvent): QuotaState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

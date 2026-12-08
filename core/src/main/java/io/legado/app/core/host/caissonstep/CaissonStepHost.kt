@@ -32,7 +32,7 @@ class CaissonStepHost {
         else -> CaissonStepStats.ERR_OK
     }
 
-    /** 主入口：按整数层数落阶。 */
+    /** 主入口：按整数层数落阶；区间表只此一处查表，录入侧不另造边界，避免偶数并入口径漂移。 */
     fun classify(layers: Int): CaissonStepStats {
         val code = rangeErrorCodeOf(layers)
         if (code != CaissonStepStats.ERR_OK) {

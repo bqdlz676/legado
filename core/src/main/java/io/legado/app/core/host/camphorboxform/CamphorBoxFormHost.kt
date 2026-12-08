@@ -21,7 +21,7 @@ object CamphorBoxFormHost {
     /** 开料损耗率：锯路、剔槽与瑕疵剔除的综合折损，材积按此比例上浮。 */
     const val WASTE_RATIO = 0.08
 
-    /** 主入口：输入形制，返回计算结果或错误码对象；任何分支都不抛异常。 */
+    /** 主入口：输入形制，返回计算结果或错误码对象；校验与下料口径只此一处，录入侧不另造上下限，避免同参数算出两套面积。 */
     fun evaluate(input: CamphorBoxFormInput): CamphorBoxFormResult {
         if (!input.allFinite()) {
             return CamphorBoxFormResult.invalid(
