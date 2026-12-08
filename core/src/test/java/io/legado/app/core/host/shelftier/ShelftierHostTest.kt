@@ -162,4 +162,23 @@ class ShelftierHostTest {
         val emptySnap = ShelftierStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：层档高等于下限 150mm 不钳制，回读层高，不计 clamped。
+    @Test
+    fun `tier equal lower bound clamps neither`() {
+        val h = ShelftierHost()
+        h.dispatch(ShelftierEvent.SetTier(150f))
+        assertEquals(150f, h.state.spec.tierHeightMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：最高书高等于上限 420mm 不钳制，回读书高，不计 clamped（挤压标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `book equal upper bound clamps neither`() {
+        val h = ShelftierHost()
+        h.dispatch(ShelftierEvent.SetTier(300f))
+        h.dispatch(ShelftierEvent.SetBook(420f))
+        assertEquals(420f, h.state.spec.tallestBookMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

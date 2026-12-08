@@ -175,4 +175,23 @@ class ShelftriglyphHostTest {
         assertFalse(h.state.cracked)
         assertEquals(ShelftriglyphStage.Ready, h.stage)
     }
+
+    // 主路径：陇槽数等于下限 1 不钳制，回读槽数，不计 clamped。
+    @Test
+    fun `grooves equal lower bound clamps neither`() {
+        val h = ShelftriglyphHost()
+        h.dispatch(ShelftriglyphEvent.SetGrooves(1))
+        assertEquals(1, h.state.spec.grooveCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：槽深等于上限 16mm 不钳制，回读槽深，不计 clamped（开裂标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelftriglyphHost()
+        h.dispatch(ShelftriglyphEvent.SetGrooves(6))
+        h.dispatch(ShelftriglyphEvent.SetDepth(16f))
+        assertEquals(16f, h.state.spec.grooveDepthMm, 0.0001f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

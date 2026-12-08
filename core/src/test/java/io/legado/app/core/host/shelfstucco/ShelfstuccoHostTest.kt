@@ -187,4 +187,23 @@ class ShelfstuccoHostTest {
         val emptySnap = ShelfstuccoStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：灰浆厚度等于下限 1mm 不钳制，回读厚度，不计 clamped。
+    @Test
+    fun `thickness equal lower bound clamps neither`() {
+        val h = ShelfstuccoHost()
+        h.dispatch(ShelfstuccoEvent.SetThickness(1f))
+        assertEquals(1f, h.state.spec.plasterThicknessMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：砂灰比等于上限 1 不钳制，回读砂灰比，不计 clamped。
+    @Test
+    fun `sand equal upper bound clamps neither`() {
+        val h = ShelfstuccoHost()
+        h.dispatch(ShelfstuccoEvent.SetThickness(15f))
+        h.dispatch(ShelfstuccoEvent.SetSand(1f))
+        assertEquals(1f, h.state.spec.sandRatio, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

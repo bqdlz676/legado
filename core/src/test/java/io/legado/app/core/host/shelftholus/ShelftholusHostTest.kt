@@ -176,4 +176,23 @@ class ShelftholusHostTest {
         val emptySnap = ShelftholusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：穹顶半径等于下限 20mm 不钳制，回读半径，不计 clamped。
+    @Test
+    fun `radius equal lower bound clamps neither`() {
+        val h = ShelftholusHost()
+        h.dispatch(ShelftholusEvent.SetRadius(20f))
+        assertEquals(20f, h.state.spec.domeRadiusMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：分肋数等于上限 24 不钳制，回读肋数，不计 clamped。
+    @Test
+    fun `ribs equal upper bound clamps neither`() {
+        val h = ShelftholusHost()
+        h.dispatch(ShelftholusEvent.SetRadius(200f))
+        h.dispatch(ShelftholusEvent.SetRibs(24))
+        assertEquals(24, h.state.spec.ribCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
