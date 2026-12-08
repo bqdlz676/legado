@@ -72,6 +72,9 @@ class InkwashHost {
     /** 是否已设层数（判据⑥ Empty 口径）。 */
     private var layersKnown: Boolean = false
 
+    /** 渗度是否已上报；漫漶判定需两维齐套（判据④）。 */
+    private var seepageSet: Boolean = false
+
     /** 当前漫漶标记（快照回读）。 */
     private var bled: Boolean = false
 
@@ -116,16 +119,22 @@ class InkwashHost {
         rawLayers = n
 
         recomputeDiffusion()
-        bled = seepage > BLEED_SEEPAGE
+        // 判据④：次维未上报时不据默认零值判漫漶；齐套后按 false→true 跃迁落账一次。
+        val wasBled = bled
+        val bledNow = seepageSet && seepage > BLEED_SEEPAGE
+        bled = bledNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkwashMark.CLAMPED
             }
-            bled -> {
+            bledNow -> {
                 degraded = true
-                stats = stats.copy(bledCount = stats.bledCount + 1)
+                if (!wasBled) {
+                    stats = stats.copy(bledCount = stats.bledCount + 1)
+                }
                 lastMark = InkwashMark.BLED
             }
             else -> lastMark = InkwashMark.PLAIN
@@ -159,18 +168,24 @@ class InkwashHost {
         val clamped = s < SEEPAGE_MIN || s > SEEPAGE_MAX
         seepage = s.coerceIn(SEEPAGE_MIN, SEEPAGE_MAX)
         rawSeepage = s
+        seepageSet = true
 
         recomputeDiffusion()
-        bled = seepage > BLEED_SEEPAGE
+        val wasBled = bled
+        val bledNow = seepage > BLEED_SEEPAGE
+        bled = bledNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkwashMark.CLAMPED
             }
-            bled -> {
+            bledNow -> {
                 degraded = true
-                stats = stats.copy(bledCount = stats.bledCount + 1)
+                if (!wasBled) {
+                    stats = stats.copy(bledCount = stats.bledCount + 1)
+                }
                 lastMark = InkwashMark.BLED
             }
             else -> lastMark = InkwashMark.PLAIN
@@ -184,6 +199,7 @@ class InkwashHost {
         layers = LAYERS_MIN
         seepage = 0f
         layersKnown = false
+        seepageSet = false
         bled = false
         diffusion = 0f
         rawLayers = null

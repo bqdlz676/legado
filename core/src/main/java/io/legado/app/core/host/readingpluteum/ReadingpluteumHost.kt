@@ -133,16 +133,22 @@ class ReadingpluteumHost {
         depthKnown = true
 
         recomputeSupport()
-        thin = board < THIN_GATE
+        // 判据④：过薄归属板厚维度；进深事件只回读已设板厚，板厚未设不得按默认最小值误判（空维度豁免）。
+        val wasThin = thin
+        val thinNow = boardKnown && board < THIN_GATE
+        thin = thinNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpluteumMark.CLAMPED
             }
-            thin -> {
+            thinNow -> {
                 degraded = true
-                stats = stats.copy(thinCount = stats.thinCount + 1)
+                if (!wasThin) {
+                    stats = stats.copy(thinCount = stats.thinCount + 1)
+                }
                 lastMark = ReadingpluteumMark.THIN
             }
             else -> lastMark = ReadingpluteumMark.PLAIN
@@ -174,16 +180,21 @@ class ReadingpluteumHost {
         boardKnown = true
 
         recomputeSupport()
-        thin = board < THIN_GATE
+        val wasThin = thin
+        val thinNow = board < THIN_GATE
+        thin = thinNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpluteumMark.CLAMPED
             }
-            thin -> {
+            thinNow -> {
                 degraded = true
-                stats = stats.copy(thinCount = stats.thinCount + 1)
+                if (!wasThin) {
+                    stats = stats.copy(thinCount = stats.thinCount + 1)
+                }
                 lastMark = ReadingpluteumMark.THIN
             }
             else -> lastMark = ReadingpluteumMark.PLAIN

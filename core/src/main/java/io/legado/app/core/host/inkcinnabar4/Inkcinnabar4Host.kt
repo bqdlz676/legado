@@ -133,15 +133,22 @@ class Inkcinnabar4Host {
         gradeKnown = true
 
         recomputeVermilion()
+        // 判据④：次维未上报时不据默认零值判焦暗；齐套后按 false→true 跃迁落账一次。
+        val wasBurnt = burnt
+        val burntNow = temperKnown && temper > BURNT_ABOVE
+        burnt = burntNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkcinnabar4Mark.CLAMPED
             }
-            burnt -> {
+            burntNow -> {
                 degraded = true
-                stats = stats.copy(burntCount = stats.burntCount + 1)
+                if (!wasBurnt) {
+                    stats = stats.copy(burntCount = stats.burntCount + 1)
+                }
                 lastMark = Inkcinnabar4Mark.BURNT
             }
             else -> lastMark = Inkcinnabar4Mark.PLAIN
@@ -177,16 +184,21 @@ class Inkcinnabar4Host {
         temperKnown = true
 
         recomputeVermilion()
-        burnt = temper > BURNT_ABOVE
+        val wasBurnt = burnt
+        val burntNow = temper > BURNT_ABOVE
+        burnt = burntNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkcinnabar4Mark.CLAMPED
             }
-            burnt -> {
+            burntNow -> {
                 degraded = true
-                stats = stats.copy(burntCount = stats.burntCount + 1)
+                if (!wasBurnt) {
+                    stats = stats.copy(burntCount = stats.burntCount + 1)
+                }
                 lastMark = Inkcinnabar4Mark.BURNT
             }
             else -> lastMark = Inkcinnabar4Mark.PLAIN

@@ -136,16 +136,22 @@ class Shelfechinus2Host {
         lobesKnown = true
 
         recomputeCushion()
-        bulbous = flare > BULBOUS_ABOVE
+        // 判据④：次维未上报时不据默认零值判鼓胀；齐套后按 false→true 跃迁落账一次。
+        val wasBulbous = bulbous
+        val bulbousNow = flareKnown && flare > BULBOUS_ABOVE
+        bulbous = bulbousNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Shelfechinus2Mark.CLAMPED
             }
-            bulbous -> {
+            bulbousNow -> {
                 degraded = true
-                stats = stats.copy(bulbousCount = stats.bulbousCount + 1)
+                if (!wasBulbous) {
+                    stats = stats.copy(bulbousCount = stats.bulbousCount + 1)
+                }
                 lastMark = Shelfechinus2Mark.BULBOUS
             }
             else -> lastMark = Shelfechinus2Mark.PLAIN
@@ -177,16 +183,21 @@ class Shelfechinus2Host {
         flareKnown = true
 
         recomputeCushion()
-        bulbous = flare > BULBOUS_ABOVE
+        val wasBulbous = bulbous
+        val bulbousNow = flare > BULBOUS_ABOVE
+        bulbous = bulbousNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Shelfechinus2Mark.CLAMPED
             }
-            bulbous -> {
+            bulbousNow -> {
                 degraded = true
-                stats = stats.copy(bulbousCount = stats.bulbousCount + 1)
+                if (!wasBulbous) {
+                    stats = stats.copy(bulbousCount = stats.bulbousCount + 1)
+                }
                 lastMark = Shelfechinus2Mark.BULBOUS
             }
             else -> lastMark = Shelfechinus2Mark.PLAIN

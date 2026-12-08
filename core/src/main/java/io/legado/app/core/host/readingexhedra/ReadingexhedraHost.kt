@@ -79,6 +79,9 @@ class ReadingexhedraHost {
     /** 是否已设座数（判据⑥ Empty 口径）。 */
     private var seatsKnown: Boolean = false
 
+    /** 廊深是否已上报；喧杂判定需两维齐套（判据④）。 */
+    private var depthKnown: Boolean = false
+
     /** 当前喧杂标记（快照回读）。 */
     private var noisy: Boolean = false
 
@@ -123,17 +126,22 @@ class ReadingexhedraHost {
         rawSeats = n
 
         recomputeQuiet()
-        // 喧杂由人均廊深闸门判定：座数事件只回读快照标记，不重复累计喧杂计数，避免同态双计。
-        noisy = perSeat() < NOISY_GATE
+        // 判据④：次维未上报时不据默认零值判喧杂；齐套后按 false→true 跃迁落账一次。
+        val wasNoisy = noisy
+        val noisyNow = depthKnown && perSeat() < NOISY_GATE
+        noisy = noisyNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingexhedraMark.CLAMPED
             }
-            noisy -> {
+            noisyNow -> {
                 degraded = true
-                stats = stats.copy(noisyCount = stats.noisyCount + 1)
+                if (!wasNoisy) {
+                    stats = stats.copy(noisyCount = stats.noisyCount + 1)
+                }
                 lastMark = ReadingexhedraMark.NOISY
             }
             else -> lastMark = ReadingexhedraMark.PLAIN
@@ -163,18 +171,24 @@ class ReadingexhedraHost {
         val clamped = mm < DEPTH_MIN || mm > DEPTH_MAX
         depth = mm.coerceIn(DEPTH_MIN, DEPTH_MAX)
         rawDepth = mm
+        depthKnown = true
 
         recomputeQuiet()
-        noisy = perSeat() < NOISY_GATE
+        val wasNoisy = noisy
+        val noisyNow = perSeat() < NOISY_GATE
+        noisy = noisyNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingexhedraMark.CLAMPED
             }
-            noisy -> {
+            noisyNow -> {
                 degraded = true
-                stats = stats.copy(noisyCount = stats.noisyCount + 1)
+                if (!wasNoisy) {
+                    stats = stats.copy(noisyCount = stats.noisyCount + 1)
+                }
                 lastMark = ReadingexhedraMark.NOISY
             }
             else -> lastMark = ReadingexhedraMark.PLAIN
@@ -197,6 +211,7 @@ class ReadingexhedraHost {
         seats = SEAT_MIN
         depth = DEPTH_MIN
         seatsKnown = false
+        depthKnown = false
         noisy = false
         quiet = 0f
         rawSeats = null

@@ -142,17 +142,21 @@ class Inkterreverte2Host {
         val clamped = raw < IRON_MIN || raw > IRON_MAX
         iron = raw.coerceIn(IRON_MIN, IRON_MAX)
         ironSet = true
-        val muddy = iron > MUDDY_ABOVE
+        // 判据④：只在 false→true 跃迁时落一次发浑坏账，同态不双计。
+        val wasMuddy = muddyOf()
+        val muddyNow = iron > MUDDY_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (muddy) {
+        if (muddyNow) {
             degraded = true
-            stats = stats.copy(muddyCount = stats.muddyCount + 1)
+            if (!wasMuddy) {
+                stats = stats.copy(muddyCount = stats.muddyCount + 1)
+            }
         }
         lastMark = when {
-            muddy -> Inkterreverte2Mark.MUDDY
+            muddyNow -> Inkterreverte2Mark.MUDDY
             clamped -> Inkterreverte2Mark.CLAMPED
             else -> Inkterreverte2Mark.PLAIN
         }
@@ -182,8 +186,8 @@ class Inkterreverte2Host {
         return raw.coerceIn(0f, 1f)
     }
 
-    /** 发浑：铁比严格大于 0.65（判据④）。 */
-    private fun muddyOf(): Boolean = iron > MUDDY_ABOVE
+    /** 发浑：铁比严格大于 0.65；铁比未设前不按默认值误判（判据④）。 */
+    private fun muddyOf(): Boolean = ironSet && iron > MUDDY_ABOVE
 
     private fun refreshStage() {
         if (stage == Inkterreverte2Stage.Failed) {

@@ -164,16 +164,20 @@ class InkcadmiumorangeHost {
         rawYellow = v
 
         recomputeHeat()
-        muddy = yellow > red * MUDDY_RATIO
+        val wasMuddy = muddy
+        val muddyNow = yellow > red * MUDDY_RATIO
+        muddy = muddyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = CadmiumorangeMark.CLAMPED
             }
-            muddy -> {
+            muddyNow -> {
                 degraded = true
-                stats = stats.copy(muddyCount = stats.muddyCount + 1)
+                if (!wasMuddy) {
+                    stats = stats.copy(muddyCount = stats.muddyCount + 1)
+                }
                 lastMark = CadmiumorangeMark.MUDDY
             }
             else -> lastMark = CadmiumorangeMark.PLAIN

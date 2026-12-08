@@ -139,16 +139,21 @@ class ShelfarmillaHost {
 
         recomputeTension()
         // 箍数未设时不判松脱：松脱只在箍数已知语境下成立（判据④）。
-        loose = rawBand != null && bandCount < LOOSE_BAND_GATE
+        val wasLoose = loose
+        val looseNow = rawBand != null && bandCount < LOOSE_BAND_GATE
+        loose = looseNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfarmillaMark.CLAMPED
             }
-            loose -> {
+            looseNow -> {
                 degraded = true
-                stats = stats.copy(looseCount = stats.looseCount + 1)
+                if (!wasLoose) {
+                    stats = stats.copy(looseCount = stats.looseCount + 1)
+                }
                 lastMark = ShelfarmillaMark.LOOSE
             }
             else -> lastMark = ShelfarmillaMark.PLAIN
@@ -180,16 +185,21 @@ class ShelfarmillaHost {
         rawBand = n
 
         recomputeTension()
-        loose = bandCount < LOOSE_BAND_GATE
+        val wasLoose = loose
+        val looseNow = bandCount < LOOSE_BAND_GATE
+        loose = looseNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfarmillaMark.CLAMPED
             }
-            loose -> {
+            looseNow -> {
                 degraded = true
-                stats = stats.copy(looseCount = stats.looseCount + 1)
+                if (!wasLoose) {
+                    stats = stats.copy(looseCount = stats.looseCount + 1)
+                }
                 lastMark = ShelfarmillaMark.LOOSE
             }
             else -> lastMark = ShelfarmillaMark.PLAIN

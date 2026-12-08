@@ -65,6 +65,9 @@ class ShelfmantelHost {
     /** 架长是否已设置；未设置落 Empty（判据⑥）。 */
     private var hasWidth: Boolean = false
 
+    /** 器物数是否已上报；下垂判定需两维齐套（判据④）。 */
+    private var countKnown: Boolean = false
+
     /** 当前架长（钳制后）。 */
     private var width: Float = WIDTH_MIN
 
@@ -98,6 +101,7 @@ class ShelfmantelHost {
             return fail("架长非有限值：$mm")
         }
 
+        val wasSags = computeLoad() > SAG_RATIO
         val clamped = mm < WIDTH_MIN || mm > WIDTH_MAX
         width = mm.coerceIn(WIDTH_MIN, WIDTH_MAX)
         hasWidth = true
@@ -106,15 +110,19 @@ class ShelfmantelHost {
         lastRawWidth = mm
         lastRawCount = count
 
+        // 判据④：器物数未上报时不据默认零值判下垂；齐套后按 false→true 跃迁落账一次。
+        val sagsNow = countKnown && computeLoad() > SAG_RATIO
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfmantelMark.CLAMPED
             }
-            computeLoad() > SAG_RATIO -> {
+            sagsNow -> {
                 degraded = true
-                stats = stats.copy(sagsCount = stats.sagsCount + 1)
+                if (!wasSags) {
+                    stats = stats.copy(sagsCount = stats.sagsCount + 1)
+                }
                 lastMark = ShelfmantelMark.SAGS
             }
             idempotent -> {
@@ -137,22 +145,27 @@ class ShelfmantelHost {
             return reject()
         }
 
+        val wasSags = computeLoad() > SAG_RATIO
         val clamped = n < COUNT_MIN || n > COUNT_MAX
         count = n.coerceIn(COUNT_MIN, COUNT_MAX)
+        countKnown = true
         val idempotent = lastRawWidth != null && lastRawCount != null &&
             lastRawWidth == width && lastRawCount == n
         lastRawWidth = width
         lastRawCount = n
 
+        val sagsNow = computeLoad() > SAG_RATIO
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfmantelMark.CLAMPED
             }
-            computeLoad() > SAG_RATIO -> {
+            sagsNow -> {
                 degraded = true
-                stats = stats.copy(sagsCount = stats.sagsCount + 1)
+                if (!wasSags) {
+                    stats = stats.copy(sagsCount = stats.sagsCount + 1)
+                }
                 lastMark = ShelfmantelMark.SAGS
             }
             idempotent -> {
@@ -170,6 +183,7 @@ class ShelfmantelHost {
         width = WIDTH_MIN
         count = COUNT_MIN
         hasWidth = false
+        countKnown = false
         lastRawWidth = null
         lastRawCount = null
         degraded = false

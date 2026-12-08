@@ -79,6 +79,9 @@ class InkblossomHost {
     /** 是否已设花瓣（判据⑥ Empty 口径）。 */
     private var petalsKnown: Boolean = false
 
+    /** 墨晕是否已上报；漶漫判定需两维齐套（判据④）。 */
+    private var bleedSet: Boolean = false
+
     /** 当前漶漫标志（快照回读）。 */
     private var smeared: Boolean = false
 
@@ -123,16 +126,22 @@ class InkblossomHost {
         rawPetal = n
 
         recomputeBloom()
-        smeared = inkBleed > SMEAR_BLEED
+        // 判据④：次维未上报时不据默认零值判漶漫；齐套后按 false→true 跃迁落账一次。
+        val wasSmeared = smeared
+        val smearedNow = bleedSet && inkBleed > SMEAR_BLEED
+        smeared = smearedNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkblossomMark.CLAMPED
             }
-            smeared -> {
+            smearedNow -> {
                 degraded = true
-                stats = stats.copy(smearedCount = stats.smearedCount + 1)
+                if (!wasSmeared) {
+                    stats = stats.copy(smearedCount = stats.smearedCount + 1)
+                }
                 lastMark = InkblossomMark.SMEARED
             }
             else -> lastMark = InkblossomMark.PLAIN
@@ -166,18 +175,24 @@ class InkblossomHost {
         val clamped = b < BLEED_MIN || b > BLEED_MAX
         inkBleed = b.coerceIn(BLEED_MIN, BLEED_MAX)
         rawBleed = b
+        bleedSet = true
 
         recomputeBloom()
-        smeared = inkBleed > SMEAR_BLEED
+        val wasSmeared = smeared
+        val smearedNow = inkBleed > SMEAR_BLEED
+        smeared = smearedNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkblossomMark.CLAMPED
             }
-            smeared -> {
+            smearedNow -> {
                 degraded = true
-                stats = stats.copy(smearedCount = stats.smearedCount + 1)
+                if (!wasSmeared) {
+                    stats = stats.copy(smearedCount = stats.smearedCount + 1)
+                }
                 lastMark = InkblossomMark.SMEARED
             }
             else -> lastMark = InkblossomMark.PLAIN
@@ -191,6 +206,7 @@ class InkblossomHost {
         petalCount = 3
         inkBleed = 0f
         petalsKnown = false
+        bleedSet = false
         smeared = false
         bloom = 0f
         rawPetal = null
@@ -229,7 +245,6 @@ class InkblossomHost {
         reason = reasonText
         stage = InkblossomStage.Failed
         lastMark = InkblossomMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): BlossomState {

@@ -107,6 +107,7 @@ class Inkmalachite5Host {
             refreshStage()
             return publish()
         }
+        val wasBanded = bandedOf()
         val clamped = raw < BAND_MIN || raw > BAND_MAX
         band = raw.coerceIn(BAND_MIN, BAND_MAX)
         bandSet = true
@@ -115,13 +116,16 @@ class Inkmalachite5Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        val banded = bandedOf()
-        if (banded) {
+        // 判据④：只在 false→true 跃迁时落一次显纹坏账，同态不双计。
+        val bandedNow = bandedOf()
+        if (bandedNow) {
             degraded = true
-            stats = stats.copy(bandedCount = stats.bandedCount + 1)
+            if (!wasBanded) {
+                stats = stats.copy(bandedCount = stats.bandedCount + 1)
+            }
         }
         lastMark = when {
-            banded -> Inkmalachite5Mark.BANDED
+            bandedNow -> Inkmalachite5Mark.BANDED
             clamped -> Inkmalachite5Mark.CLAMPED
             else -> Inkmalachite5Mark.PLAIN
         }

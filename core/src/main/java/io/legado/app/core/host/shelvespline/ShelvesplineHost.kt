@@ -90,6 +90,9 @@ class ShelvesplineHost {
     /** 是否已设键槽数（判据⑥ Empty 口径）。 */
     private var countKnown: Boolean = false
 
+    /** 键宽是否已上报；打滑判定需两维齐套（判据④）。 */
+    private var widthSet: Boolean = false
+
     /** 当前打滑标记（快照回读）。 */
     private var slipping: Boolean = false
 
@@ -134,16 +137,22 @@ class ShelvesplineHost {
         rawCount = n
 
         recomputeSmoothness()
-        slipping = keyWidthMm < SLIP_GATE
+        // 判据④：次维未上报时不据默认零值判打滑；齐套后按 false→true 跃迁落账一次。
+        val wasSlipping = slipping
+        val slippingNow = widthSet && keyWidthMm < SLIP_GATE
+        slipping = slippingNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelvesplineMark.CLAMPED
             }
-            slipping -> {
+            slippingNow -> {
                 degraded = true
-                stats = stats.copy(slippingCount = stats.slippingCount + 1)
+                if (!wasSlipping) {
+                    stats = stats.copy(slippingCount = stats.slippingCount + 1)
+                }
                 lastMark = ShelvesplineMark.SLIPPING
             }
             else -> lastMark = ShelvesplineMark.PLAIN
@@ -177,18 +186,24 @@ class ShelvesplineHost {
         val clamped = w < WIDTH_MIN || w > WIDTH_MAX
         keyWidthMm = w.coerceIn(WIDTH_MIN, WIDTH_MAX)
         rawWidth = w
+        widthSet = true
 
         recomputeSmoothness()
-        slipping = keyWidthMm < SLIP_GATE
+        val wasSlipping = slipping
+        val slippingNow = keyWidthMm < SLIP_GATE
+        slipping = slippingNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelvesplineMark.CLAMPED
             }
-            slipping -> {
+            slippingNow -> {
                 degraded = true
-                stats = stats.copy(slippingCount = stats.slippingCount + 1)
+                if (!wasSlipping) {
+                    stats = stats.copy(slippingCount = stats.slippingCount + 1)
+                }
                 lastMark = ShelvesplineMark.SLIPPING
             }
             else -> lastMark = ShelvesplineMark.PLAIN
@@ -202,6 +217,7 @@ class ShelvesplineHost {
         splineCount = 0
         keyWidthMm = 0f
         countKnown = false
+        widthSet = false
         slipping = false
         smoothness = 0f
         rawCount = null

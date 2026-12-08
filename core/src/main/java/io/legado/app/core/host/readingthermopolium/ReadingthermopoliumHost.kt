@@ -140,16 +140,20 @@ class ReadingthermopoliumHost {
         rawJars = n
 
         recomputeWarmth()
+        val wasJammed = jammed
         refreshJammed()
+        val jammedNow = jammed
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingthermopoliumMark.CLAMPED
             }
-            jammed -> {
+            jammedNow -> {
                 degraded = true
-                stats = stats.copy(jammedCount = stats.jammedCount + 1)
+                if (!wasJammed) {
+                    stats = stats.copy(jammedCount = stats.jammedCount + 1)
+                }
                 lastMark = ReadingthermopoliumMark.JAMMED
             }
             else -> lastMark = ReadingthermopoliumMark.PLAIN
@@ -182,16 +186,20 @@ class ReadingthermopoliumHost {
         rawCounter = v
 
         recomputeWarmth()
+        val wasJammed = jammed
         refreshJammed()
+        val jammedNow = jammed
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingthermopoliumMark.CLAMPED
             }
-            jammed -> {
+            jammedNow -> {
                 degraded = true
-                stats = stats.copy(jammedCount = stats.jammedCount + 1)
+                if (!wasJammed) {
+                    stats = stats.copy(jammedCount = stats.jammedCount + 1)
+                }
                 lastMark = ReadingthermopoliumMark.JAMMED
             }
             else -> lastMark = ReadingthermopoliumMark.PLAIN

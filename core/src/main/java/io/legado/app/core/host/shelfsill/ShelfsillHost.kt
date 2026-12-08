@@ -75,6 +75,9 @@ class ShelfsillHost {
     /** 是否已设窗台深（判据⑥ Empty 口径）。 */
     private var depthKnown: Boolean = false
 
+    /** 窗洞高是否已上报；遮光判定需两维齐套（判据④）。 */
+    private var heightKnown: Boolean = false
+
     /** 当前遮光标记（快照回读）。 */
     private var shading: Boolean = false
 
@@ -123,16 +126,22 @@ class ShelfsillHost {
         rawDepth = d
 
         recomputeConvenience()
-        shading = depth > SHADING_DEPTH && height < SHADING_HEIGHT
+        // 判据④：次维未上报时不据默认零值判遮光；齐套后按 false→true 跃迁落账一次。
+        val wasShading = shading
+        val shadingNow = heightKnown && depth > SHADING_DEPTH && height < SHADING_HEIGHT
+        shading = shadingNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfsillMark.CLAMPED
             }
-            shading -> {
+            shadingNow -> {
                 degraded = true
-                stats = stats.copy(shadingCount = stats.shadingCount + 1)
+                if (!wasShading) {
+                    stats = stats.copy(shadingCount = stats.shadingCount + 1)
+                }
                 lastMark = ShelfsillMark.SHADING
             }
             else -> lastMark = ShelfsillMark.PLAIN
@@ -166,18 +175,24 @@ class ShelfsillHost {
         val clamped = h < HEIGHT_MIN || h > HEIGHT_MAX
         height = h.coerceIn(HEIGHT_MIN, HEIGHT_MAX)
         rawHeight = h
+        heightKnown = true
 
         recomputeConvenience()
-        shading = depth > SHADING_DEPTH && height < SHADING_HEIGHT
+        val wasShading = shading
+        val shadingNow = depth > SHADING_DEPTH && height < SHADING_HEIGHT
+        shading = shadingNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfsillMark.CLAMPED
             }
-            shading -> {
+            shadingNow -> {
                 degraded = true
-                stats = stats.copy(shadingCount = stats.shadingCount + 1)
+                if (!wasShading) {
+                    stats = stats.copy(shadingCount = stats.shadingCount + 1)
+                }
                 lastMark = ShelfsillMark.SHADING
             }
             else -> lastMark = ShelfsillMark.PLAIN
@@ -191,6 +206,7 @@ class ShelfsillHost {
         depth = DEPTH_MIN
         height = 0f
         depthKnown = false
+        heightKnown = false
         shading = false
         convenience = 0f
         rawDepth = null

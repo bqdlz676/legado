@@ -85,6 +85,9 @@ class ReadingpavilionHost {
     /** 是否已设跨度（判据⑥ Empty 口径）。 */
     private var spanKnown: Boolean = false
 
+    /** 立柱数是否已上报；漏风判定需两维齐套（判据④）。 */
+    private var pillarsKnown: Boolean = false
+
     /** 当前漏风标记（快照回读）。 */
     private var leaky: Boolean = false
 
@@ -134,16 +137,22 @@ class ReadingpavilionHost {
         rawPillars = pillarCount
 
         recomputeRatio()
-        leaky = coverRatio < LEAK_THRESHOLD
+        // 判据④：次维未上报时不据默认零值判漏风；齐套后按 false→true 跃迁落账一次。
+        val wasLeaky = leaky
+        val leakyNow = pillarsKnown && coverRatio < LEAK_THRESHOLD
+        leaky = leakyNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpavilionMark.CLAMPED
             }
-            leaky -> {
+            leakyNow -> {
                 degraded = true
-                stats = stats.copy(leakyCount = stats.leakyCount + 1)
+                if (!wasLeaky) {
+                    stats = stats.copy(leakyCount = stats.leakyCount + 1)
+                }
                 lastMark = ReadingpavilionMark.LEAKY
             }
             else -> lastMark = ReadingpavilionMark.PLAIN
@@ -173,18 +182,24 @@ class ReadingpavilionHost {
         val clamped = n < PILLAR_MIN || n > PILLAR_MAX
         pillarCount = n.coerceIn(PILLAR_MIN, PILLAR_MAX)
         rawPillars = n
+        pillarsKnown = true
 
         recomputeRatio()
-        leaky = coverRatio < LEAK_THRESHOLD
+        val wasLeaky = leaky
+        val leakyNow = coverRatio < LEAK_THRESHOLD
+        leaky = leakyNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpavilionMark.CLAMPED
             }
-            leaky -> {
+            leakyNow -> {
                 degraded = true
-                stats = stats.copy(leakyCount = stats.leakyCount + 1)
+                if (!wasLeaky) {
+                    stats = stats.copy(leakyCount = stats.leakyCount + 1)
+                }
                 lastMark = ReadingpavilionMark.LEAKY
             }
             else -> lastMark = ReadingpavilionMark.PLAIN
@@ -198,6 +213,7 @@ class ReadingpavilionHost {
         spanDp = 0f
         pillarCount = 1
         spanKnown = false
+        pillarsKnown = false
         leaky = false
         coverRatio = 0f
         rawSpan = null

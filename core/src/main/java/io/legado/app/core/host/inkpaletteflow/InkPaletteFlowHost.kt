@@ -73,6 +73,9 @@ class InkPaletteFlowHost {
     /** 是否已接过任何选墨；底色先到不改变空态判定。 */
     private var initialized: Boolean = false
 
+    /** 底色亮度是否已上报；低对比判定需两维齐套（判据④）。 */
+    private var backgroundSet: Boolean = false
+
     /** 前景墨色相对亮度表（五档，供观测与测试对账）。 */
     val foregroundLuma: Map<InkTone, Float> = FOREGROUND_LUMA
 
@@ -105,14 +108,19 @@ class InkPaletteFlowHost {
         }
 
         // 判据④：Pick 只写 current 与 recent，底色亮度原样保留。
+        val wasLow = isLowContrast()
         state = state.copy(current = tone, recent = recent)
         initialized = true
 
-        val ratio = contrastRatio(FOREGROUND_LUMA.getValue(tone), state.backgroundLuma)
-        if (ratio < LOW_CONTRAST_AT) {
+        // 底色未上报前不按默认亮度误判低对比；齐套后只在 false→true 跃迁落一次账。
+        val lowNow = backgroundSet &&
+            contrastRatio(FOREGROUND_LUMA.getValue(tone), state.backgroundLuma) < LOW_CONTRAST_AT
+        if (lowNow) {
             stage = PaletteStage.Degraded
             lastMark = PaletteMark.LOW_CONTRAST
-            stats = stats.copy(lowContrastCount = stats.lowContrastCount + 1)
+            if (!wasLow) {
+                stats = stats.copy(lowContrastCount = stats.lowContrastCount + 1)
+            }
         } else {
             stage = PaletteStage.Ready
             lastMark = if (fallback) PaletteMark.INVALID else PaletteMark.PLAIN
@@ -134,6 +142,7 @@ class InkPaletteFlowHost {
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
         state = state.copy(backgroundLuma = clamped)
+        backgroundSet = true
         if (initialized) {
             reevaluateContrast()
         }
@@ -144,6 +153,7 @@ class InkPaletteFlowHost {
 
     private fun onReset(): PaletteState {
         initialized = false
+        backgroundSet = false
         stage = PaletteStage.Empty
         reason = null
         lastMark = PaletteMark.PLAIN
@@ -151,16 +161,23 @@ class InkPaletteFlowHost {
         return state
     }
 
-    /** 底色变更后按当前墨色重算对比度，同步 Degraded / Ready。 */
+    /** 底色变更后按当前墨色重算对比度，同步 Degraded / Ready；只在跃迁时落账。 */
     private fun reevaluateContrast() {
-        val ratio = contrastRatio(FOREGROUND_LUMA.getValue(state.current), state.backgroundLuma)
-        if (ratio < LOW_CONTRAST_AT) {
+        val wasLow = isLowContrast()
+        val lowNow = contrastRatio(FOREGROUND_LUMA.getValue(state.current), state.backgroundLuma) < LOW_CONTRAST_AT
+        if (lowNow) {
             stage = PaletteStage.Degraded
-            stats = stats.copy(lowContrastCount = stats.lowContrastCount + 1)
+            if (!wasLow) {
+                stats = stats.copy(lowContrastCount = stats.lowContrastCount + 1)
+            }
         } else {
             stage = PaletteStage.Ready
         }
     }
+
+    /** 当前快照是否处于低对比语境（供跃迁前回读旧值）。 */
+    private fun isLowContrast(): Boolean =
+        contrastRatio(FOREGROUND_LUMA.getValue(state.current), state.backgroundLuma) < LOW_CONTRAST_AT
 
     /** WCAG 对比度：(较亮 + 0.05) / (较暗 + 0.05)。 */
     private fun contrastRatio(foreground: Float, background: Float): Float {

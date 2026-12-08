@@ -140,16 +140,21 @@ class ReadingAuditorium3Host {
 
         recomputeAcoustics()
         // 闷塞由起坡决定：起坡未设前不回读，避免首字段刚设置、第二字段仍是默认值时误判。
-        muffled = riseKnown && rise < MUFFLED_BELOW
+        val wasMuffled = muffled
+        val muffledNow = riseKnown && rise < MUFFLED_BELOW
+        muffled = muffledNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Readingauditorium3Mark.CLAMPED
             }
-            muffled -> {
+            muffledNow -> {
                 degraded = true
-                stats = stats.copy(muffledCount = stats.muffledCount + 1)
+                if (!wasMuffled) {
+                    stats = stats.copy(muffledCount = stats.muffledCount + 1)
+                }
                 lastMark = Readingauditorium3Mark.MUFFLED
             }
             else -> lastMark = Readingauditorium3Mark.PLAIN
@@ -181,16 +186,21 @@ class ReadingAuditorium3Host {
         riseKnown = true
 
         recomputeAcoustics()
-        muffled = rise < MUFFLED_BELOW
+        val wasMuffled = muffled
+        val muffledNow = rise < MUFFLED_BELOW
+        muffled = muffledNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Readingauditorium3Mark.CLAMPED
             }
-            muffled -> {
+            muffledNow -> {
                 degraded = true
-                stats = stats.copy(muffledCount = stats.muffledCount + 1)
+                if (!wasMuffled) {
+                    stats = stats.copy(muffledCount = stats.muffledCount + 1)
+                }
                 lastMark = Readingauditorium3Mark.MUFFLED
             }
             else -> lastMark = Readingauditorium3Mark.PLAIN

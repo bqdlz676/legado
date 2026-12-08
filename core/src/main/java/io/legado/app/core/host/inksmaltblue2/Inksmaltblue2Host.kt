@@ -120,6 +120,7 @@ class InkSmaltblue2Host {
         }
         mill = millClamped
         millSet = true
+        val wasGritty = gritty
         recompute()
         if (clamped) {
             degraded = true
@@ -127,7 +128,9 @@ class InkSmaltblue2Host {
         }
         if (gritty) {
             degraded = true
-            stats = stats.copy(grittyCount = stats.grittyCount + 1)
+            if (!wasGritty) {
+                stats = stats.copy(grittyCount = stats.grittyCount + 1)
+            }
         }
         lastMark = when {
             gritty -> Inksmaltblue2Mark.GRITTY
@@ -162,6 +165,7 @@ class InkSmaltblue2Host {
         }
         cobalt = cobaltClamped
         cobaltSet = true
+        val wasGritty = gritty
         recompute()
         if (clamped) {
             degraded = true
@@ -169,7 +173,9 @@ class InkSmaltblue2Host {
         }
         if (gritty) {
             degraded = true
-            stats = stats.copy(grittyCount = stats.grittyCount + 1)
+            if (!wasGritty) {
+                stats = stats.copy(grittyCount = stats.grittyCount + 1)
+            }
         }
         lastMark = when {
             gritty -> Inksmaltblue2Mark.GRITTY

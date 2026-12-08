@@ -137,17 +137,21 @@ class InkHeliotrope2Host {
         val clamped = raw < MAGENTA_MIN || raw > MAGENTA_MAX
         magenta = raw.coerceIn(MAGENTA_MIN, MAGENTA_MAX)
         magentaSet = true
-        val washed = magenta > WASHED_ABOVE
+        // 判据④：只在 false→true 跃迁时落一次坏账，同态不双计。
+        val wasWashed = washedOf()
+        val washedNow = magenta > WASHED_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (washed) {
+        if (washedNow) {
             degraded = true
-            stats = stats.copy(washedCount = stats.washedCount + 1)
+            if (!wasWashed) {
+                stats = stats.copy(washedCount = stats.washedCount + 1)
+            }
         }
         lastMark = when {
-            washed -> Inkheliotrope2Mark.WASHED
+            washedNow -> Inkheliotrope2Mark.WASHED
             clamped -> Inkheliotrope2Mark.CLAMPED
             else -> Inkheliotrope2Mark.PLAIN
         }
