@@ -157,4 +157,23 @@ class RidgecapHostTest {
         assertEquals(0, stats.sampleCount)
         assertEquals(0.0, stats.meanAngleDeg, 1e-9)
     }
+
+    /** 下限等号：坡角 0 度、垄数 0 原样接受，工时为零，节拍合计固定 95 分钟。 */
+    @Test
+    fun `angle zero ridge zero sits on lower bound`() {
+        val r = host.plan(0.0, 0)
+        assertEquals(RidgecapErr.OK, r.err)
+        assertEquals(RidgeGrade.GENTLE, r.grade)
+        assertEquals(0.0, r.estimatedManHours, 1e-9)
+        assertEquals(95, r.stepMinutes)
+    }
+
+    /** 上界邻近：89.4 度仍在合法开区间内，落极陡坡档，节拍合计不变。 */
+    @Test
+    fun `angle near upper bound stays precipitous`() {
+        val r = host.plan(89.4, 1)
+        assertEquals(RidgecapErr.OK, r.err)
+        assertEquals(RidgeGrade.PRECIPITOUS, r.grade)
+        assertEquals(95, r.stepMinutes)
+    }
 }

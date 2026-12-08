@@ -163,4 +163,27 @@ class RodcaseblankHostTest {
         assertEquals(BlankLimits.MIN_LENGTH_MM, host.clampLength(1.0), 1e-12)
         assertEquals(BlankLimits.MAX_DIAMETER_MM, host.clampDiameter(99.0), 1e-12)
     }
+
+    @Test
+    fun `lower bound endpoints resolve as normal`() {
+        val r = host.resolve(
+            BlankInput(listOf(1.0), BlankLimits.MIN_DIAMETER_MM, BlankLimits.MIN_DIGITS, BlankLimits.MIN_LENGTH_MM)
+        )
+        assertEquals(BlankKind.NORMAL, r.kind)
+        assertEquals(BlankLimits.MIN_DIAMETER_MM, r.diameterMm, 1e-12)
+        assertEquals(BlankLimits.MIN_DIGITS, r.digits)
+        assertEquals(BlankLimits.MIN_LENGTH_MM, r.lengthMm, 1e-12)
+        assertEquals(1, r.rodCount)
+    }
+
+    @Test
+    fun `upper bound endpoints resolve as normal`() {
+        val r = host.resolve(
+            BlankInput(listOf(1.0), BlankLimits.MAX_DIAMETER_MM, BlankLimits.MAX_DIGITS, BlankLimits.MAX_LENGTH_MM)
+        )
+        assertEquals(BlankKind.NORMAL, r.kind)
+        assertEquals(BlankLimits.MAX_DIAMETER_MM, r.diameterMm, 1e-12)
+        assertEquals(BlankLimits.MAX_DIGITS, r.digits)
+        assertEquals(BlankLimits.MAX_LENGTH_MM, r.lengthMm, 1e-12)
+    }
 }

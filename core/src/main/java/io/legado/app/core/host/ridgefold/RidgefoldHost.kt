@@ -18,6 +18,8 @@ import io.legado.app.core.host.ridgefold.RidgefoldStats
  * - ④ 投影高度 = height × (1 − viewTilt × 0.6)，钳到 [0,1]，被钳计 clamped。
  * - ⑤ 相同 x 保留 height 更大者，计 deduped。
  * - ⑥ 四态 Ready / Degraded（clamped / invalid / deduped）/ Empty / Failed。
+ *
+ * 收口取舍：同 x 保留更高者而不是整条丢弃，是为了折点序列不丢峰；x / 倾角 / 投影高度都钳到 [0,1] 闭区间，端点等号原样接受，越界只记 clamped 不删点；有效点不足两条只清空投影并记 tooFew，不造空脊投影；归一与投影分离，换倾角不重算折点。
  */
 class RidgefoldHost {
 

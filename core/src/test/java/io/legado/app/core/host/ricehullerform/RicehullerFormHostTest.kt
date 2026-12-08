@@ -182,4 +182,20 @@ class RicehullerFormHostTest {
         }
         assertEquals(1, reached)
     }
+
+    @Test
+    fun `layer lower bound equals half millimeter stays accepted`() {
+        val host = RicehullerFormHost()
+        host.evaluate(RicehullerFormSpec(600.0, FORM_LAYER_MIN_MM, 600.0))
+        assertEquals(RicehullerFormErr.OK.code, host.latest().errCode)
+        assertTrue(host.latestReport().layerValid)
+    }
+
+    @Test
+    fun `diameter upper bound equals twelve hundred stays accepted`() {
+        val host = RicehullerFormHost()
+        host.evaluate(RicehullerFormSpec(FORM_DIAMETER_MAX_MM, 5.0, 600.0))
+        assertEquals(RicehullerFormErr.OK.code, host.latest().errCode)
+        assertTrue(host.latestReport().diameterValid)
+    }
 }

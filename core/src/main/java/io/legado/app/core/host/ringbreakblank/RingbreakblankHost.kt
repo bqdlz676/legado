@@ -1,5 +1,8 @@
 package io.legado.app.core.host.ringbreakblank
 
+/**
+ * 收口取舍：六项夹取都压到闭区间、端点等号原样接受，是为了可用口径不被误判成非法；多重非法同时出现时判定顺序写死，归属唯一可复测；非法值夹回区间并留情形记录，而不是抛异常或留 null，保证批量解析单项不拖累其余项。
+ */
 // 宿主件：六种情形分流、区间夹取、出确定记录；全分支不抛异常、不留 null。
 
 class RingbreakblankHost {
