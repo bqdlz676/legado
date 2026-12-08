@@ -3,6 +3,7 @@ package io.legado.app.model
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.Book
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,13 +18,13 @@ class AudioReadTimeTrackerTest {
 
         tracker.start(1_000)
         tracker.start(1_500)
-        val first = tracker.stop(2_000, 10_000)!!
+        val first = assertNotNull(tracker.stop(2_000, 10_000))
         assertEquals(1_100L, first.first.readTime)
         assertEquals(1_000L, first.second)
         assertNull(tracker.stop(2_500, 11_000))
 
         tracker.start(3_000)
-        val next = tracker.stop(3_500, 12_000)!!
+        val next = assertNotNull(tracker.stop(3_500, 12_000))
         assertEquals(1_600L, next.first.readTime)
         assertEquals(500L, next.second)
     }
@@ -46,11 +47,11 @@ class AudioReadTimeTrackerTest {
         tracker.setRecord(ReadRecord(bookName = "book", author = "A", readTime = 100))
         tracker.start(100)
         tracker.setRecord(ReadRecord(bookName = "book", author = "B", readTime = 500))
-        val a = tracker.stop(200, 1_000)!!.first
+        val a = assertNotNull(tracker.stop(200, 1_000)).first
         assertEquals("A", a.author)
         assertEquals(200L, a.readTime)
         tracker.start(300)
-        val b = tracker.stop(450, 2_000)!!.first
+        val b = assertNotNull(tracker.stop(450, 2_000)).first
         assertEquals("B", b.author)
         assertEquals(650L, b.readTime)
     }
@@ -64,7 +65,7 @@ class AudioReadTimeTrackerTest {
         val other = Book(bookUrl = "B", name = "book", author = "B",
             durChapterTitle = "B chapter", coverUrl = "B cover")
         tracker.updateSnapshot(other, 9, 50)
-        val saved = tracker.stop(200, 1000)!!.first
+        val saved = assertNotNull(tracker.stop(200, 1000)).first
         assertEquals("A", saved.author)
         assertEquals("A chapter", saved.lastChapterTitle)
         assertEquals("A cover", saved.coverUrl)
