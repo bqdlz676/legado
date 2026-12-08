@@ -182,4 +182,58 @@ class FoldshadeHostTest {
         val emptySnap = FoldshadeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `环向中段差值高光阈值边界小边亮度封顶回查`() {
+        val mid = FoldshadeHost()
+        mid.dispatch(FoldshadeEvent.SetSide(40, 1L))
+        mid.dispatch(FoldshadeEvent.SetLight(5, 2L))
+        assertEquals(740, mid.state.faceBright)
+        val mirror = FoldshadeHost()
+        mirror.dispatch(FoldshadeEvent.SetSide(40, 1L))
+        mirror.dispatch(FoldshadeEvent.SetLight(1, 2L))
+        assertEquals(740, mirror.state.faceBright)
+
+        val below = FoldshadeHost()
+        below.dispatch(FoldshadeEvent.SetSide(23, 1L))
+        below.dispatch(FoldshadeEvent.SetLight(7, 2L))
+        assertFalse(below.state.highlight)
+        val atThreshold = FoldshadeHost()
+        atThreshold.dispatch(FoldshadeEvent.SetSide(24, 1L))
+        atThreshold.dispatch(FoldshadeEvent.SetLight(7, 2L))
+        assertTrue(atThreshold.state.highlight)
+
+        val cap = FoldshadeHost()
+        cap.dispatch(FoldshadeEvent.SetSide(1, 1L))
+        cap.dispatch(FoldshadeEvent.SetLight(7, 2L))
+        assertEquals(1000, cap.state.faceBright)
+        assertEquals(550, cap.state.backBright)
+    }
+
+    @Test
+    fun `综合批次分桶计数复位保留统计与时刻回带`() {
+        val h = FoldshadeHost()
+        h.dispatch(FoldshadeEvent.SetSide(40, 1000L))
+        h.dispatch(FoldshadeEvent.SetLight(7, 1001L))
+        h.dispatch(FoldshadeEvent.SetSide(40, 1002L))
+        h.dispatch(FoldshadeEvent.SetLight(7, 1003L))
+        h.dispatch(FoldshadeEvent.SetSide(1500, 1004L))
+        h.dispatch(FoldshadeEvent.SetSide(0, 1005L))
+        h.dispatch(FoldshadeEvent.SetLight(2, 1006L))
+        h.dispatch(FoldshadeEvent.SetSide(-3, 1007L))
+        val s = h.stats
+        assertEquals(8, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(2, s.emptyCount)
+        assertEquals(2, s.idempotentCount)
+        assertEquals(3, s.successCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1007L, s.lastSeenMs)
+
+        h.dispatch(FoldshadeEvent.Reset)
+        assertEquals(8, h.stats.eventTotal)
+        assertEquals(2, h.stats.idempotentCount)
+        assertEquals(FoldshadeStage.Empty, h.stage)
+    }
 }
