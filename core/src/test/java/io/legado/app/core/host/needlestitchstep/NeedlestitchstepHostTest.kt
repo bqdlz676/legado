@@ -228,4 +228,29 @@ class NeedlestitchstepHostTest {
         assertEquals(1, snap["stage2Count"])
         assertEquals(0, snap["stage4Count"])
     }
+
+    @Test
+    fun `infinite spacing reports nan input`() {
+        val h = host()
+        classify(h, Double.POSITIVE_INFINITY)
+        assertEquals(StepReason.NAN_INPUT, h.state.reason)
+        assertEquals(1, h.stats.nanCount)
+    }
+
+    @Test
+    fun `meta out of range falls back to first stage`() {
+        val h = host()
+        assertEquals(0, h.metaOf(99).index)
+        assertEquals("上绷", h.stageNameOf(99))
+    }
+
+    @Test
+    fun `boundary spacing guard and empty batch summary`() {
+        val h = host()
+        assertTrue(h.isBoundarySpacing(1.0))
+        assertFalse(h.isBoundarySpacing(1.5))
+        assertFalse(h.isBoundarySpacing(-1.0))
+        assertTrue(h.summarize(emptyList()).isEmpty())
+        assertEquals(4, h.boundaryLabels().size)
+    }
 }

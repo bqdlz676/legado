@@ -179,5 +179,25 @@ class NibblankHostTest {
         assertEquals(0, snap["degradedCount"])
         assertEquals(0, snap["failedCount"])
         assertEquals(1, snap["emptyShaftCount"])
+        assertEquals(11, snap.size)
+    }
+
+    @Test
+    fun `normal input derives capacity from radius and tip`() {
+        val h = host()
+        inspect(h, 180.0, 10.0, 25.0)
+        val expected = Math.PI / 3.0 * 5.0 * 5.0 * 25.0
+        assertEquals(expected, h.state.fallbackCapacity, 0.01)
+    }
+
+    @Test
+    fun `undersize shaft degrades and empty shaft not recovered`() {
+        val h = host()
+        inspect(h, 10.0, 10.0, 25.0)
+        assertEquals(BlankKind.UNDERSIZE, h.state.kind)
+        assertTrue(h.state.recovered)
+        val h2 = host()
+        inspect(h2, 0.0, 10.0, 25.0)
+        assertFalse(h2.state.recovered)
     }
 }

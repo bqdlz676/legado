@@ -37,7 +37,11 @@ class NeedlestitchstepHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么非数闸门、负值拦截与阶梯落阶收口在本入口：边界归属与阶位计数只随本入口推进，
+     * 外部不就地改阶位结论，同一针距重复判定阶位一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

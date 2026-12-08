@@ -52,7 +52,11 @@ class NibblankHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么 NaN 闸门、负值拦截与六类兜底收口在本入口：归因码、四态与回填值只随本入口推进，
+     * 外部不就地改兜底结论，同一项输入重复归因一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
