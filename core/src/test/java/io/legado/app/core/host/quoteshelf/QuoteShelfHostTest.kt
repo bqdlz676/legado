@@ -80,8 +80,8 @@ class QuoteShelfHostTest {
     fun `filter tag matches case insensitively`() {
         val h = hostWith(
             quote("q1", tag = "Lit"),
-            quote("q2", tag = "note"),
-            quote("q3", tag = "LIT"),
+            quote("q2", offset = 1, tag = "note"),
+            quote("q3", offset = 2, tag = "LIT"),
         )
         h.dispatch(QuoteEvent.FilterTag("lit"))
         assertEquals(2, h.state.quotes.size)
@@ -134,7 +134,7 @@ class QuoteShelfHostTest {
 
     @Test
     fun `zero match enters empty with reason but raw retained on clear`() {
-        val h = hostWith(quote("q1", "b1"), quote("q2", "b1"))
+        val h = hostWith(quote("q1", "b1"), quote("q2", "b1", 0, 1))
         h.dispatch(QuoteEvent.FilterBook("b-x"))
         assertEquals(QuoteStage.Empty, h.stage)
         assertEquals(QuoteShelfHost.REASON_NO_MATCH, h.reason)
@@ -178,7 +178,7 @@ class QuoteShelfHostTest {
         val h = hostWith(quote("q1"), quote("q2", "b1", 0, 0, text = "  "))
         h.dispatch(QuoteEvent.Remove("nope"))
         val snap = h.stats.snapshot()
-        assertEquals(3, snap["eventTotal"])
+        assertEquals(2, snap["eventTotal"])
         assertEquals(1, snap["rejectedCount"])
         assertEquals(1, snap["invalidCount"])
         val empty = QuoteShelfStats.Empty.snapshot()

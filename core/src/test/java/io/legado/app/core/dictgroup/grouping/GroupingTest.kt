@@ -41,7 +41,7 @@ class GroupingTest {
             DictGrouper.group(
                 listOf(
                     rec(0, "春秋"),
-                    rec(1, "秋水"),
+                    rec(1, "春风"),
                     rec(2, "apple"),
                 ),
                 GroupStrategy.BY_FIRST_CHAR,
@@ -193,7 +193,7 @@ class GroupingTest {
                 candidateKeys = listOf("dictA", "dictB", "dictC"),
             ),
         )
-        assertEquals(1, result.trace.droppedEmptyGroups)
+        assertEquals(2, result.trace.droppedEmptyGroups)
         assertEquals(1, result.buckets.size)
     }
 

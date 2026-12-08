@@ -108,6 +108,10 @@ class Readingtablinum2Host(initial: TablinumSpec) {
         }
         stats = stats.bump("successCount")
         refreshStageAfterVolumes()
+        // 未触顶跨入满架记 FULL；触顶封顶仍以 CLAMPED 优先。
+        if (!capped && stage == TablinumStage.Full) {
+            lastMark = TablinumMark.FULL
+        }
         return snapshot()
     }
 

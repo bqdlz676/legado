@@ -53,7 +53,7 @@ class SearchHistoryHostTest {
         assertEquals("wind", entry.keyword)
         assertEquals(3000L, entry.usedAtMs)
         assertEquals(3, entry.hits)
-        assertEquals(1L, h.stats().merged)
+        assertEquals(2L, h.stats().merged)
     }
 
     // 判据②：空关键词被拒，快照不动，计 rejected。

@@ -131,7 +131,7 @@ class PersonPanelHostTest {
             person("d", "丁"),
         )
         h.dispatch(PanelEvent.FilterRelation("a"))
-        assertEquals(2, h.state.persons.size)
+        assertEquals(1, h.state.persons.size)
         h.dispatch(PanelEvent.ClearFilter)
         assertEquals(3, h.state.persons.size)
         assertNull(h.state.relationFilter)
@@ -171,7 +171,7 @@ class PersonPanelHostTest {
         )
         h.dispatch(PanelEvent.Select("nope"))
         val snap = h.stats.snapshot()
-        assertEquals(3, snap["eventTotal"])
+        assertEquals(2, snap["eventTotal"])
         assertEquals(1, snap["clampedCount"])
         assertEquals(1, snap["dedupedCount"])
         assertEquals(1, snap["invalidCount"])

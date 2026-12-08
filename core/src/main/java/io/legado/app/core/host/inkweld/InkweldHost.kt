@@ -137,7 +137,8 @@ class InkweldHost {
             }
             else -> lastMark = InkweldMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        // 幂等早退不计 success：successCount 只累计被接受并改了状态的事件（S06）。
+        stats = stats.copy(successCount = stats.successCount + if (idempotent) 0 else 1)
         refreshStage()
         return publish()
     }
@@ -179,7 +180,8 @@ class InkweldHost {
             }
             else -> lastMark = InkweldMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        // 幂等早退不计 success：successCount 只累计被接受并改了状态的事件（S06）。
+        stats = stats.copy(successCount = stats.successCount + if (idempotent) 0 else 1)
         refreshStage()
         return publish()
     }

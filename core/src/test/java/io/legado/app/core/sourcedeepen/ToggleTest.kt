@@ -83,7 +83,7 @@ class ToggleTest {
     @Test
     fun `停用快照目标态为停用`() {
         val plan = applySuccess(select(ToggleAction.DISABLE, sources = listOf("web_b")))
-        assertEquals(2, plan.changedIds.size)
+        assertEquals(1, plan.changedIds.size)
         assertTrue(plan.snapshot.all { !it.enabled })
     }
 

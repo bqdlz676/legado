@@ -133,6 +133,7 @@ class AnnotListHost {
         pendingDelete = null
         lastMark = AnnotMark.PLAIN
         reason = null
+        publish()
     }
 
     private fun onReset() {

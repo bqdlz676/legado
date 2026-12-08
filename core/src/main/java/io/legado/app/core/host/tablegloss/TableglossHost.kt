@@ -51,15 +51,14 @@ class TableglossHost {
             stats = stats.copy(successCount = stats.successCount + 1)
             return publish(nowMs)
         }
-        var remainingBelow = belowLines
         var orderNo = 0
         var belowCount = 0
         var sideCount = 0
         val compiled = notes.map { note ->
             orderNo += 1
             val needed = if (note.textLength == 0) 0 else ceilLines(note.textLength, charsPerLine)
-            val placement = if (needed <= remainingBelow) {
-                remainingBelow -= needed
+            // 落位按单条注文所需行数与表下可用总行数比较；逐条独立判定，不按输入顺序扣减剩余行。
+            val placement = if (needed <= belowLines) {
                 belowCount += 1
                 GlossPlacement.Below
             } else {

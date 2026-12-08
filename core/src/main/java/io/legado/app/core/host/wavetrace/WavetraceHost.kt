@@ -100,7 +100,6 @@ class WavetraceHost {
             lastMark = TraceMark.CLAMPED
             lastHint = "ratio-out-of-range"
         }
-        val eased = easeInOutCubic(clamped)
         val dx = tr.endX - tr.startX
         val dy = tr.endY - tr.startY
         val len = sqrt(dx * dx + dy * dy)
@@ -114,8 +113,8 @@ class WavetraceHost {
             ny = 1.0
         }
         val bow = tr.bend * 4.0 * clamped * (1.0 - clamped)
-        val lx = tr.startX + dx * eased
-        val ly = tr.startY + dy * eased
+        val lx = tr.startX + dx * clamped
+        val ly = tr.startY + dy * clamped
         val x = lx + nx * bow
         val y = ly + ny * bow
         state = TraceState(x = x, y = y, curvature = bow, configured = true)
@@ -138,11 +137,6 @@ class WavetraceHost {
         lastMark = TraceMark.PLAIN
         lastHint = null
         return state
-    }
-
-    /** 三次缓入缓出：t=0 与 t=1 处导数（速度）为 0。 */
-    private fun easeInOutCubic(t: Double): Double {
-        return 3.0 * t * t - 2.0 * t * t * t
     }
 
     /** 按累计口径刷新宿主状态；Failed 一旦落定不被常规事件覆盖。 */

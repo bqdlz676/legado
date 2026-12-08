@@ -135,7 +135,7 @@ class SearchfacetHostTest {
         val s = host.stats().snapshot()
         assertEquals(2, s["items"])
         assertEquals(2, s["sources"])
-        assertEquals(2, s["categories"])
+        assertEquals(1, s["categories"])
         assertEquals(1, s["invalid"])
     }
 

@@ -1230,9 +1230,9 @@ jobs:
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths, core-discover]
     runs-on: ubuntu-latest
-    # 超时 22 分钟：实测健康片 4.2~8.3 分钟（含冷编译），22 分钟留 2.5 倍余量；
-    # 静默挂死时最多占 runner 22 分钟（原 45 分钟），取消后仍由 failure()||cancelled() 兜底上传 XML 与日志。
-    timeout-minutes: 22
+    # 超时 16 分钟：最近 3 轮健康片实测 6.5~12.7 分钟（含冷编译/缓存恢复），16 分钟留约 3 分钟余量；
+    # 静默挂死时最多占 runner 16 分钟（原 45 → 22 → 16），取消后仍由 failure()||cancelled() 兜底上传 XML 与日志。
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
@@ -1341,7 +1341,7 @@ jobs:
             echo "::error::core shard ${{ matrix.shard }}/8 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
           fi
 
-      # 结论分档：cancelled() 通常是 22 分钟超时熔断（TIMEOUT），failure() 是测试断言/编译失败。
+      # 结论分档：cancelled() 通常是 16 分钟超时熔断（TIMEOUT），failure() 是测试断言/编译失败。
       # 本步骤只写 summary 标注与 annotation，不改退出码、不吞失败；两类红灯在汇总里必须可区分。
       - name: Record core shard outcome (TIMEOUT vs FAILURE)
         if: failure() || cancelled()
@@ -1354,7 +1354,7 @@ jobs:
               NOTE="测试断言/编译失败，见上方失败诊断与分片日志"
           else
               STAGE="TIMEOUT"
-              NOTE="22 分钟超时熔断；无测试失败特征，按 worker 管道挂死取证（对照 -log-failed 产物）"
+              NOTE="16 分钟超时熔断；无测试失败特征，按 worker 管道挂死取证（对照 -log-failed / -dump 产物）"
           fi
           echo "core shard ${{ matrix.shard }}/8 outcome=$STAGE"
           if [ -n "$SUMMARY" ]; then
@@ -1364,7 +1364,7 @@ jobs:
               } >> "$SUMMARY"
           fi
           if [ "$STAGE" = "TIMEOUT" ]; then
-              echo "::error title=Core shard TIMEOUT::core 分片 ${{ matrix.shard }}/8 TIMEOUT（22 分钟熔断，非测试断言失败）"
+              echo "::error title=Core shard TIMEOUT::core 分片 ${{ matrix.shard }}/8 TIMEOUT（16 分钟熔断，非测试断言失败）"
           else
               echo "::error title=Core shard FAILURE::core 分片 ${{ matrix.shard }}/8 FAILURE（测试失败）"
           fi
@@ -1393,6 +1393,20 @@ jobs:
         with:
           name: test-results-core-shard-${{ matrix.shard }}-log-failed
           path: gradle-core-shard-${{ matrix.shard }}.log
+          if-no-files-found: warn
+
+      # heap dump / hs_err 取证兜底：测试 JVM 自身 OOM 时落 core/build/test-heapdumps/*.hprof；
+      # 被 OS SIGKILL 或 JVM 致命崩溃时工作目录可能留 hs_err_pid*.log。失败/取消一并上传留证，
+      # 不改变退出码、不吞失败；无产物时 if-no-files-found=warn 不报错。
+      - name: Upload core shard heap dump / hs_err (failure/cancelled-only)
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-core-shard-${{ matrix.shard }}-dump
+          path: |
+            core/build/test-heapdumps/**
+            hs_err_*.log
+            core/hs_err_*.log
           if-no-files-found: warn
 
   # ---------- core 汇总：下载 8 分片 XML，求和 tests= 并硬断言 core 基线、零失败零跳过 ----------

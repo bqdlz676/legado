@@ -111,6 +111,7 @@ class PersonPanelHost {
         selectedId = id
         lastMark = PanelMark.PLAIN
         reason = null
+        publish()
     }
 
     private fun onFilterRelation(personId: String) {

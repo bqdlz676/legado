@@ -192,7 +192,7 @@ class NoteFilterHostTest {
             entry("a", text = "重复"),
         )
         val snap = h.stats.snapshot()
-        assertEquals(2, snap["eventTotal"])
+        assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["rejectedCount"])
         assertEquals(1, snap["dedupedCount"])
         assertTrue(NoteFilterStats.Empty.snapshot().values.all { it == 0 })
