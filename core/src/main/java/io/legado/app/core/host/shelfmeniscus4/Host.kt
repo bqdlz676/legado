@@ -2,6 +2,18 @@ package io.legado.app.core.host.shelfmeniscus4
 
 import kotlin.math.floor
 
+// 域内阈值与置真标记：const 只允许出现在顶层 / 命名对象 / companion，
+// 不能挂在类实例作用域；这些常量仅此文件使用，故提为顶层 private const。
+private const val RIM_MIN: Int = 0
+private const val RIM_MAX: Int = 160
+private const val BOW_MIN: Int = 0
+private const val BOW_MAX: Int = 48
+private const val LIP_MIN: Int = 0
+private const val LIP_MAX: Int = 8
+private const val SHARP_FLAG: Int = 120
+private const val BOWED_FLAG: Int = 36
+private const val LIPPED_FLAG: Int = 6
+
 /**
  * 液面边缘宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -160,14 +172,4 @@ class RimEdgeHost {
         /** 空基线宿主。 */
         val Empty = RimEdgeHost()
     }
-
-    private val RIM_MIN: Int = 0
-    private val RIM_MAX: Int = 160
-    private val BOW_MIN: Int = 0
-    private val BOW_MAX: Int = 48
-    private val LIP_MIN: Int = 0
-    private val LIP_MAX: Int = 8
-    private val SHARP_FLAG: Int = 120
-    private val BOWED_FLAG: Int = 36
-    private val LIPPED_FLAG: Int = 6
 }

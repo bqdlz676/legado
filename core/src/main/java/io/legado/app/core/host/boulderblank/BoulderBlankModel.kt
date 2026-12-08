@@ -58,7 +58,8 @@ data class BlankGrid(
         for (r in 0 until rows) {
             val line = heights.getOrNull(r) ?: continue
             for (c in 0 until cols) {
-                if (!line.getOrNull(c).isNaN()) out.add(Pair(r, c))
+                val h = line.getOrNull(c) ?: continue
+                if (!h.isNaN()) out.add(Pair(r, c))
             }
         }
         return out
@@ -74,7 +75,10 @@ data class BlankGrid(
     fun finiteMax(): Double = validSequence().maxOrNull() ?: Double.NaN
 
     /** 有效高程均值；无有效点返回 NaN。 */
-    fun averageValid(): Double = validSequence().averageOrNull() ?: Double.NaN
+    fun averageValid(): Double {
+        val seq = validSequence()
+        return if (seq.isEmpty()) Double.NaN else seq.average()
+    }
 }
 
 /** 兜底报告：所有字段非空、数值有安全默认；任何退化输入都返回确定对象。 */

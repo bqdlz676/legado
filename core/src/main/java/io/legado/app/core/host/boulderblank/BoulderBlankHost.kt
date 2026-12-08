@@ -44,10 +44,10 @@ class BoulderBlankHost {
     private fun classify(grid: BlankGrid): BlankReport {
         val cellCount = grid.heights.flatten().size
         if (isShapeEmpty(grid)) {
-            return buildReport(BlankKind.EMPTY, grid, 0.0, 0.0, 0, "E_SHAPE", "网格为空或形状非法，按空态兜底")
+            return buildReport(BlankKind.EMPTY, grid, 0.0, 0.0, 0.0, 0, "E_SHAPE", "网格为空或形状非法，按空态兜底")
         }
         if (isAllNan(grid)) {
-            return buildReport(BlankKind.ALL_NAN, grid, 0.0, 0.0, 0, "E_ALL_NAN", "高程全部缺测（NaN），不参与地形统计")
+            return buildReport(BlankKind.ALL_NAN, grid, 0.0, 0.0, 0.0, 0, "E_ALL_NAN", "高程全部缺测（NaN），不参与地形统计")
         }
 
         val min = grid.finiteMin()
