@@ -1,6 +1,7 @@
 package io.legado.app.core.host.bamboohateform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -137,5 +138,69 @@ class BamboohateformHostTest {
     fun `用料密度在合法样本上为正`() {
         val r = host.evaluate(FormInput(42.0, 18.0, 16))
         assertTrue(stats.materialDensity(r) > 0.0)
+    }
+
+    @Test
+    fun `evaluateAll 保持入参顺序与合法条数`() {
+        val results = host.evaluateAll(
+            listOf(FormInput(42.0, 18.0, 16), FormInput(-1.0, 18.0, 16))
+        )
+        assertEquals(2, results.size)
+        assertTrue(results[0].ok)
+        assertFalse(results[1].ok)
+    }
+
+    @Test
+    fun `sizeClass 按笠径分档非法回落小笠`() {
+        assertEquals(FormSizeClass.SMALL, host.sizeClass(host.evaluate(FormInput(15.0, 12.0, 8))))
+        assertEquals(FormSizeClass.MEDIUM, host.sizeClass(host.evaluate(FormInput(42.0, 18.0, 16))))
+        assertEquals(FormSizeClass.LARGE, host.sizeClass(host.evaluate(FormInput(80.0, 30.0, 24))))
+        assertEquals(FormSizeClass.SMALL, host.sizeClass(host.evaluate(FormInput(-1.0, 18.0, 16))))
+    }
+
+    @Test
+    fun `compare 面积大者胜非法对照胜者为空`() {
+        val big = host.evaluate(FormInput(42.0, 18.0, 16))
+        val small = host.evaluate(FormInput(30.0, 12.0, 12))
+        val cmp = host.compare("big", big, "small", small)
+        assertTrue(cmp.areaGap > 0.0)
+        assertEquals("big", cmp.winnerId)
+        val bad = host.evaluate(FormInput(-1.0, 18.0, 16))
+        val broken = host.compare("big", bad, "small", small)
+        assertEquals("", broken.winnerId)
+        assertEquals(0.0, broken.areaGap, 1e-12)
+    }
+
+    @Test
+    fun `breakdownBySize 分档归集与平均骨数`() {
+        val results = host.evaluateAll(
+            listOf(
+                FormInput(80.0, 30.0, 24),
+                FormInput(42.0, 18.0, 16),
+                FormInput(-1.0, 18.0, 16)
+            )
+        )
+        val breakdown = stats.breakdownBySize(results, host)
+        assertEquals(1, breakdown.large)
+        assertEquals(1, breakdown.medium)
+        assertEquals(1, breakdown.small)
+        assertEquals(20, breakdown.averageRibs)
+    }
+
+    @Test
+    fun `medianArea 单值直取空表归零`() {
+        val ok = host.evaluate(FormInput(42.0, 18.0, 16))
+        assertEquals(ok.arcArea, stats.medianArea(listOf(ok)), 1e-12)
+        assertEquals(0.0, stats.medianArea(emptyList()), 1e-12)
+    }
+
+    @Test
+    fun `areaPerRib 合法面积除以骨数非法归零`() {
+        val ok = host.evaluate(FormInput(42.0, 18.0, 16))
+        assertEquals(ok.arcArea / 16.0, stats.areaPerRib(ok), 1e-12)
+        val bad = host.evaluate(FormInput(-1.0, 18.0, 16))
+        assertEquals(0.0, stats.areaPerRib(bad), 1e-12)
+        assertTrue(stats.isValid(ok))
+        assertFalse(stats.isValid(bad))
     }
 }

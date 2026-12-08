@@ -114,7 +114,7 @@ class BamboolatticestepHost {
         return groups
     }
 
-    /** 事件驱动入口：按事件类型迁移状态；Reset 回到 Idle。 */
+    /** 事件驱动入口：分阶请求与复位统一在此迁移内部状态，外部不直接改 state，保证落阶结论与状态口径收口一处。 */
     fun handle(event: LatticeHostEvent): LatticeState {
         state = when (event) {
             is LatticeHostEvent.AssignRequested -> when (val r = assign(event.input)) {
