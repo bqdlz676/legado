@@ -93,13 +93,13 @@ jobs:
           if-no-files-found: error
 
   probe:
-    name: Probe classes one by one (per-class timeout)
+    name: Group run + thread dump at hang
     needs: prepare
     runs-on: ubuntu-latest
-    # 单 job 顺序跑：先编译一次（后续 invocation 命中 up-to-date），
-    # 每个类外面套 timeout 200s，撞限即记录 rc=124 并继续下一个。
-    # 这样一次运行就能列出所有挂死类，而不是靠 job 超时只能得出"这个块有挂死"。
-    timeout-minutes: 60
+    # 已确认：chunk 8 的 16 个类逐个单独跑全部秒级通过（rc=1 是断言失败，不是挂死）。
+    # 说明挂死是"同 JVM 里这批类一起跑"才出现的交互问题。
+    # 本 job 把整组放一起跑，卡住时用 jcmd 打线程栈，直接看是哪个测试/哪行在等。
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -131,43 +131,60 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Probe every class with a hard per-class timeout
+      - name: Run the suspicious group together, dump threads if it stalls
         run: |
           set -uo pipefail
-          python3 - <<'PY' > classes-all.txt
+          python3 - <<'PY' > group-filters.txt
           import json
           chunks = json.load(open('chunks.json', encoding='utf-8'))
           for c in chunks:
               for fqcn in c:
                   print(fqcn)
           PY
-          mapfile -t CLASSES < classes-all.txt
-          echo "probing ${#CLASSES[@]} classes"
-          printf '%s\n' "${CLASSES[@]}"
-          mkdir -p probe-logs
-          : > summary.tsv
+          mapfile -t CLASSES < group-filters.txt
+          ARGS=()
           for c in "${CLASSES[@]}"; do
-            echo "=== PROBE_START $c $(date -u +%H:%M:%S)"
-            set +e
-            timeout --signal=KILL 200 ./gradlew :core:testDebugUnitTest --console=plain \
-              --no-daemon --offline --tests "$c" > "probe-logs/$c.log" 2>&1
-            rc=$?
-            set -e
-            echo "=== PROBE_END $c rc=$rc $(date -u +%H:%M:%S)"
-            printf '%s\t%s\n' "$rc" "$c" >> summary.tsv
-            if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-              echo "::error title=HANG::挂死（${rc}）：$c"
-            fi
+            ARGS+=(--tests "$c")
           done
-          echo "==== SUMMARY (rc<TAB>class) ===="
-          sort -n summary.tsv
+          echo "group size: ${#CLASSES[@]}"
+          ./gradlew :core:testDebugUnitTest --console=plain --no-daemon --offline "${ARGS[@]}" \
+            > group.log 2>&1 &
+          GPID=$!
+          echo "gradle pid=$GPID"
+          START=$(date +%s)
+          DUMPED=0
+          while kill -0 "$GPID" 2>/dev/null; do
+            NOW=$(date +%s); ELAPSED=$((NOW - START))
+            if [ "$ELAPSED" -ge 300 ] && [ "$DUMPED" -eq 0 ]; then
+              DUMPED=1
+              echo "=== 300s 未结束，抓线程栈 ==="
+              mkdir -p dumps
+              for P in $(jps -l | awk '$2 !~ /GradleDaemon|GradleWrapperMain|Jps/ {print $1}'); do
+                echo "--- jcmd $P Thread.print ---"
+                jcmd "$P" Thread.print > "dumps/thread-$P.txt" 2>&1 || true
+                jcmd "$P" GC.class_histogram > "dumps/histo-$P.txt" 2>&1 || true
+              done
+              jps -lv > dumps/jps.txt 2>&1 || true
+              ps -eo pid,etime,pcpu,rss,args --sort=-pcpu | head -40 > dumps/ps.txt 2>&1 || true
+              tail -60 group.log > dumps/group-tail.txt || true
+            fi
+            if [ "$ELAPSED" -ge 900 ]; then
+              echo "=== 900s 强制结束 ==="
+              kill -9 "$GPID" 2>/dev/null || true
+              break
+            fi
+            sleep 5
+          done
+          wait "$GPID" 2>/dev/null || true
+          echo "=== group run finished, elapsed=$(( $(date +%s) - START ))s ==="
+          tail -80 group.log
 
-      - name: Upload probe logs
+      - name: Upload group log and dumps
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-logs
+          name: group-dumps
           path: |
-            summary.tsv
-            probe-logs/
+            group.log
+            dumps/
           if-no-files-found: warn
