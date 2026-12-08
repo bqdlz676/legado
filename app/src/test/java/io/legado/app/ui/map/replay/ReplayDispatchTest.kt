@@ -54,7 +54,7 @@ class ReplayDispatchTest {
         val piece = director.armies().first { it.id == "a1" }
         assertEquals("断粮作用对象是补给，必须清零", 0, piece.supply)
         assertEquals("断粮不得错降士气", Morale.STEADY, piece.morale)
-        assertTrue("正常派发不应产生告警", director.warnings.isEmpty())
+        assertEquals("正常派发不应产生告警", emptyList<String>(), director.warnings)
     }
 
     @Test
@@ -71,7 +71,7 @@ class ReplayDispatchTest {
 
         val piece = director.armies().first { it.id == "a1" }
         assertEquals(Morale.ROUT, piece.morale)
-        assertTrue(piece.isRout)
+        assertEquals(true, piece.isRout)
     }
 
     @Test
@@ -90,7 +90,7 @@ class ReplayDispatchTest {
         assertEquals(Morale.ROUT, piece.morale)
         assertEquals("已溃散棋子补给必须保留，不得被断粮分支清零",
             ArmyPiece.SUPPLY_FULL, piece.supply)
-        assertTrue("已溃散棋子不重复结算补给", director.warnings.isEmpty())
+        assertEquals("已溃散棋子不重复结算补给", emptyList<String>(), director.warnings)
     }
 
     @Test
@@ -130,7 +130,7 @@ class ReplayDispatchTest {
 
         val piece = director.armies().first { it.id == "a1" }
         assertEquals(Intent.FLANK, piece.intent)
-        assertTrue("意图改写不应产生告警", director.warnings.isEmpty())
+        assertEquals("意图改写不应产生告警", emptyList<String>(), director.warnings)
     }
 
     @Test
@@ -179,8 +179,8 @@ class ReplayDispatchTest {
         val piece = director.armies().first { it.id == "a1" }
         assertEquals(35.85, piece.targetLat!!, 1e-9)
         assertEquals(112.85, piece.targetLng!!, 1e-9)
-        assertTrue(piece.hasTarget)
-        assertTrue("目标写入不应产生告警", director.warnings.isEmpty())
+        assertEquals(true, piece.hasTarget)
+        assertEquals("目标写入不应产生告警", emptyList<String>(), director.warnings)
     }
 
     @Test
@@ -198,7 +198,7 @@ class ReplayDispatchTest {
 
         val piece = director.armies().first { it.id == "a1" }
         assertEquals(7, piece.strength)
-        assertTrue("兵力变动不应产生告警", director.warnings.isEmpty())
+        assertEquals("兵力变动不应产生告警", emptyList<String>(), director.warnings)
     }
 
     @Test
@@ -261,7 +261,7 @@ class ReplayDispatchTest {
         val starvedVisual = PieceVisual.of(starved, SideRole.OWN, selected = false)
         val fullVisual = PieceVisual.of(full, SideRole.OWN, selected = false)
 
-        assertTrue(starvedVisual.supplyStarved)
+        assertEquals(true, starvedVisual.supplyStarved)
         assertFalse(fullVisual.supplyStarved)
         assertTrue("断粮棋子透明度必须低于满补给", starvedVisual.opacity < fullVisual.opacity)
         assertTrue("断粮棋子顶光必须短于满补给", starvedVisual.topLightUnits < fullVisual.topLightUnits)
@@ -284,7 +284,7 @@ class ReplayDispatchTest {
         )
 
         director.clearWarnings()
-        assertTrue("复位后台账应为空", director.warnings.isEmpty())
+        assertEquals("复位后台账应为空", emptyList<String>(), director.warnings)
     }
 
     // ── 真缺字段动作：显式拒绝 + 告警写明理由，棋子状态不变 ──

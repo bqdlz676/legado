@@ -106,8 +106,8 @@ class ReplayDirectorTest {
     fun `三秒无操作顶栏淡出底栏收起，碰屏恢复`() {
         val (director, clock) = director()
         director.update(0)
-        assertTrue(director.topBarVisible)
-        assertTrue(director.bottomBarExpanded)
+        assertEquals(true, director.topBarVisible)
+        assertEquals(true, director.bottomBarExpanded)
 
         clock.set(ReplayConfig.TOP_BAR_IDLE_MS + 1)
         director.update(0)
@@ -115,8 +115,8 @@ class ReplayDirectorTest {
         assertFalse(director.bottomBarExpanded)
 
         director.interact()
-        assertTrue(director.topBarVisible)
-        assertTrue(director.bottomBarExpanded)
+        assertEquals(true, director.topBarVisible)
+        assertEquals(true, director.bottomBarExpanded)
     }
 
     @Test
@@ -135,11 +135,11 @@ class ReplayDirectorTest {
     fun `剧场模式锁定选中与碰屏，退出后恢复`() {
         val (director, clock) = director()
         director.enterTheater()
-        assertTrue(director.theaterMode)
+        assertEquals(true, director.theaterMode)
         director.selectPiece("baiqi")
         assertFalse(director.selectedPieceId == "baiqi")
         director.interact()
-        assertTrue(director.theaterMode)
+        assertEquals(true, director.theaterMode)
         director.exitTheater()
         assertFalse(director.theaterMode)
     }
@@ -177,7 +177,7 @@ class ReplayDirectorTest {
         clock.set(700)
         assertEquals(ClashStage.DONE, clash.stage(clock.get()))
         director.update(0)
-        assertTrue(director.clashes.isEmpty())
+        assertEquals(emptyList<ClashEffect>(), director.clashes)
     }
 
     @Test
@@ -191,7 +191,7 @@ class ReplayDirectorTest {
     @Test
     fun `遭遇光环 300ms 内有效`() {
         val ring = EncounterRing("e1", LatLng(35.0, 112.0), 0)
-        assertTrue(ring.active(150))
+        assertEquals(true, ring.active(150))
         assertFalse(ring.active(300))
     }
 
@@ -206,7 +206,7 @@ class ReplayDirectorTest {
         assertTrue(visual.routShards!!.size in ReplayConfig.ROUT_SHARDS_MIN..ReplayConfig.ROUT_SHARDS_MAX)
         val late = PieceVisual.of(rout, SideRole.ENEMY, selected = false,
             routElapsedMs = ReplayConfig.ROUT_DURATION_MS + 1)
-        assertTrue(late.residualRing)
+        assertEquals(true, late.residualRing)
     }
 
     @Test
