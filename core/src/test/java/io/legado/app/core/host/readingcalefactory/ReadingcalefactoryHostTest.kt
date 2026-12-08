@@ -172,4 +172,26 @@ class ReadingcalefactoryHostTest {
         val emptySnap = ReadingcalefactoryStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcalefactoryHost()
+        h.dispatch(ReadingcalefactoryEvent.SetHearths(2))
+        h.dispatch(ReadingcalefactoryEvent.SetTemp(22))
+        h.dispatch(ReadingcalefactoryEvent.SetTemp(22))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `stuffy clears when temp cools`() {
+        val h = ReadingcalefactoryHost()
+        h.dispatch(ReadingcalefactoryEvent.SetHearths(2))
+        h.dispatch(ReadingcalefactoryEvent.SetTemp(33))
+        assertTrue(h.state.stuffy)
+        h.dispatch(ReadingcalefactoryEvent.SetTemp(22))
+        assertFalse(h.state.stuffy)
+        assertEquals(1, h.stats.stuffyCount)
+        assertEquals(0.8667f, h.state.comfort, 1e-3f)
+        assertEquals(ReadingcalefactoryStage.Degraded, h.stage)
+    }
 }

@@ -162,4 +162,26 @@ class ReadingcancellusHostTest {
         val emptySnap = ReadingcancellusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = host()
+        h.dispatch(CancellusEvent.SetCells(6))
+        h.dispatch(CancellusEvent.SetLight(50))
+        h.dispatch(CancellusEvent.SetLight(50))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `stuffy clears when light raised`() {
+        val h = host()
+        h.dispatch(CancellusEvent.SetCells(1))
+        h.dispatch(CancellusEvent.SetLight(0))
+        assertTrue(h.state.stuffy)
+        h.dispatch(CancellusEvent.SetLight(50))
+        assertFalse(h.state.stuffy)
+        assertEquals(1, h.stats.stuffyCount)
+        assertEquals(0.3333f, h.state.clarity, 1e-3f)
+        assertEquals(ReadingcancellusStage.Degraded, h.stage)
+    }
 }

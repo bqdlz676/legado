@@ -177,4 +177,26 @@ class ReadingbouleuterionHostTest {
         val emptySnap = ReadingbouleuterionStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingbouleuterionHost()
+        h.dispatch(ReadingbouleuterionEvent.SetRings(8))
+        h.dispatch(ReadingbouleuterionEvent.SetDais(1100))
+        h.dispatch(ReadingbouleuterionEvent.SetDais(1100))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `sight blocked clears when dais lowered`() {
+        val h = ReadingbouleuterionHost()
+        h.dispatch(ReadingbouleuterionEvent.SetRings(8))
+        h.dispatch(ReadingbouleuterionEvent.SetDais(1300))
+        assertTrue(h.state.sightBlocked)
+        h.dispatch(ReadingbouleuterionEvent.SetDais(1100))
+        assertFalse(h.state.sightBlocked)
+        assertEquals(1, h.stats.sightBlockedCount)
+        assertEquals(0.52f, h.state.projection, 1e-4f)
+        assertEquals(ReadingbouleuterionStage.Degraded, h.stage)
+    }
 }
