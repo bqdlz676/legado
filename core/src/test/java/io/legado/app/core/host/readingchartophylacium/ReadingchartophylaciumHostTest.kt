@@ -164,4 +164,22 @@ class ReadingchartophylaciumHostTest {
         val emptySnap = ReadingchartophylaciumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingchartophylaciumHost()
+        h.dispatch(ReadingchartophylaciumEvent.SetCapsae(120))
+        h.dispatch(ReadingchartophylaciumEvent.SetDepth(3))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设卷盒、深度未设，深度项取 0，retrieval 折算 120/240×0.4 = 0.2。
+    @Test
+    fun `capsae only blends depth zero part`() {
+        val h = ReadingchartophylaciumHost()
+        h.dispatch(ReadingchartophylaciumEvent.SetCapsae(120))
+        assertEquals(0.2f, h.state.retrieval, 1e-4f)
+        assertFalse(h.state.missing)
+    }
 }

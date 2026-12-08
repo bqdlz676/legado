@@ -204,4 +204,25 @@ class ChartariumHostTest {
         assertTrue(host.state().wide)
         assertTrue(host.state().deepCape)
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val host = ChartariumHost()
+        host.dispatch(ChartariumEvent.Fit(100, 20))
+        host.dispatch(ChartariumEvent.Widen(20))
+        host.dispatch(ChartariumEvent.Deepen(12))
+        assertEquals(3, host.statsSnapshot()["eventTotal"])
+    }
+
+    // Deepen 上界钳制：护板加到 64 封顶，计 clamped 并判 deepCape。
+    @Test
+    fun `deepen clamps cape to sixty four`() {
+        val host = ChartariumHost()
+        host.dispatch(ChartariumEvent.Fit(0, 0))
+        host.dispatch(ChartariumEvent.Deepen(80))
+        assertEquals(64, host.state().cape)
+        assertEquals(1, host.statsSnapshot()["clampedCount"])
+        assertTrue(host.state().deepCape)
+    }
 }

@@ -227,4 +227,25 @@ class SheetSealHostTest {
         assertEquals(0.633333, host.score(), 1e-6)
         assertEquals(6333, host.snapshot()["scorePermille"])
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `seal4 event total accumulates across events`() {
+        val host = SheetSealHost()
+        host.dispatch(SheetSealEvent.Stock(10, 4, 1))
+        host.dispatch(SheetSealEvent.Add(14))
+        host.dispatch(SheetSealEvent.Inset(6))
+        host.dispatch(SheetSealEvent.Press(3))
+        assertEquals(4, host.statsSnapshot()["eventTotal"])
+    }
+
+    // 封印增量回落：seal 从 4 压到 1，sealed 归 false（封印不 latch）。
+    @Test
+    fun `seal4 press delta falls below seal flag`() {
+        val host = SheetSealHost()
+        host.dispatch(SheetSealEvent.Stock(20, 6, 4))
+        host.dispatch(SheetSealEvent.Press(-3))
+        assertEquals(1, host.state().seal)
+        assertFalse(host.state().sealed)
+    }
 }
