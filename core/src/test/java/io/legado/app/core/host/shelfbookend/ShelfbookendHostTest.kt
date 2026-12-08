@@ -165,4 +165,21 @@ class ShelfbookendHostTest {
         assertEquals(3, spec.afterBook)
         assertEquals(0f, spec.tilt, 1e-6f)
     }
+
+    // 主路径：书厚等于下限 3mm 不钳制，不计 clamped，不落挡。
+    @Test
+    fun `thickness equal lower bound clamps neither`() {
+        val h = hostWithThickness(3f)
+        assertEquals(3f, h.state.totalThickness, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+        assertTrue(h.state.specs.isEmpty())
+    }
+
+    // 边界：书厚等于上限 60mm 不钳制，不计 clamped。
+    @Test
+    fun `thickness equal upper bound clamps neither`() {
+        val h = hostWithThickness(60f)
+        assertEquals(60f, h.state.totalThickness, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

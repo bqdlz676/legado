@@ -139,4 +139,24 @@ class ShelfblankHostTest {
         assertEquals(0, empty.eventTotal)
         assertTrue(empty.snapshot().values.all { it == 0 })
     }
+
+    // 边界：负分组数落 Failed，计 invalid。
+    @Test
+    fun `negative group count invalid failed`() {
+        val h = host()
+        h.dispatch(ShelfblankEvent.Assemble(bookCount = 2, groupCount = -1, resultCount = 2, queryLength = 0))
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(BlankMark.INVALID, h.lastMark)
+        assertEquals(BlankStage.Failed, h.stage)
+    }
+
+    // 主路径：NONE 场景即便空查询也不计兜底，只记 none。
+    @Test
+    fun `none scene with empty query does not count fallback`() {
+        val h = host()
+        h.dispatch(ShelfblankEvent.Assemble(bookCount = 3, groupCount = 2, resultCount = 3, queryLength = 0))
+        assertEquals(BlankScene.NONE, h.state.sheet.scene)
+        assertEquals(0, h.stats.fallbackCount)
+        assertEquals(1, h.stats.noneCount)
+    }
 }

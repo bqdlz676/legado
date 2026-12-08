@@ -187,4 +187,24 @@ class ShelfbevelHostTest {
         val emptySnap = ShelfbevelStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：斜边宽等于下限 0mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfbevelHost()
+        h.dispatch(ShelfbevelEvent.SetWidth(0f))
+        assertEquals(0f, h.state.spec.bevelWidthMm, 1e-4f)
+        assertEquals(ShelfbevelMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：斜角等于上限 80 度不钳制，不计 clamped。
+    @Test
+    fun `angle equal upper bound clamps neither`() {
+        val h = ShelfbevelHost()
+        h.dispatch(ShelfbevelEvent.SetWidth(12f))
+        h.dispatch(ShelfbevelEvent.SetAngle(80f))
+        assertEquals(80f, h.state.spec.bevelAngleDeg, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

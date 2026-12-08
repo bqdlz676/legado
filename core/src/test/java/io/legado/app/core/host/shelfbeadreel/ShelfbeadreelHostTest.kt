@@ -161,4 +161,24 @@ class ShelfbeadreelHostTest {
         h.dispatch(ShelfbeadreelEvent.SetRows(12))
         assertEquals(ShelfbeadreelStage.Degraded, h.stage)
     }
+
+    // 主路径：珠列数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `rows equal lower bound clamps neither`() {
+        val h = ShelfbeadreelHost()
+        h.dispatch(ShelfbeadreelEvent.SetRows(1))
+        assertEquals(1, h.state.spec.beadRowCount)
+        assertEquals(ShelfbeadreelMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：卷须长等于上限 80mm 不钳制，不计 clamped。
+    @Test
+    fun `tendril equal upper bound clamps neither`() {
+        val h = ShelfbeadreelHost()
+        h.dispatch(ShelfbeadreelEvent.SetRows(6))
+        h.dispatch(ShelfbeadreelEvent.SetTendril(80f))
+        assertEquals(80f, h.state.spec.tendrilLengthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
