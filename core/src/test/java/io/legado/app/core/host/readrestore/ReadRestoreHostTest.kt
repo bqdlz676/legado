@@ -189,4 +189,25 @@ class ReadRestoreHostTest {
         assertNull(h.state.current)
         assertEquals(RestoreStage.Empty, h.stage)
     }
+
+    // 主路径：两次不同位置保存各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted saves`() {
+        val h = ReadRestoreHost()
+        h.dispatch(RestoreEvent.Save(snap("b1", 0, 3, 1000)))
+        h.dispatch(RestoreEvent.Save(snap("b1", 1, 2, 2000)))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：取回栈内非当前册命中后从栈弹出，栈深减一，current 落回该书。
+    @Test
+    fun `restore from stack pops matched snapshot`() {
+        val h = ReadRestoreHost()
+        h.dispatch(RestoreEvent.Save(snap("b1", 0, 1, 1000)))
+        h.dispatch(RestoreEvent.Save(snap("b2", 4, 2, 2000)))
+        h.dispatch(RestoreEvent.Restore("b1"))
+        assertEquals("b1", h.state.current!!.bookId)
+        assertEquals(0, h.state.undoDepth)
+        assertEquals(RestoreStage.Ready, h.stage)
+    }
 }

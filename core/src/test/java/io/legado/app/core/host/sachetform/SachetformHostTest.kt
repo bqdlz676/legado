@@ -142,4 +142,23 @@ class SachetformHostTest {
         assertEquals(a.reason, b.reason)
         assertFalse(a.resolved)
     }
+
+    // 主路径：两次成立判定各计一次，readyCount=2。
+    @Test
+    fun `ready count accumulates on compliant evaluations`() {
+        val h = host()
+        h.evaluate(100.0, 60.0, 0.4, 12.0)
+        h.evaluate(500.0, 500.0, 1.0, 500.0)
+        assertEquals(2, h.stats().readyCount)
+    }
+
+    // 边界：最小边长 10×10、孔隙 0.5、香料 0.1 等于下限仍成立，面积 100，留香 0.72 小时。
+    @Test
+    fun `minimum bounds accepted with concrete derived values`() {
+        val h = host()
+        val r = h.evaluate(10.0, 10.0, 0.5, 0.1)
+        assertEquals(SachetformReason.READY, r.reason)
+        assertEquals(100.0, r.breathAreaMm2, 1e-9)
+        assertEquals(0.72, r.durationHours, 1e-9)
+    }
 }

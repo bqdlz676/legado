@@ -163,4 +163,21 @@ class ReadProgressHostTest {
         assertEquals(1, h.stats.clampedCount)
         assertEquals(0.1f, h.state.percent, eps)
     }
+
+    // 主路径：设计划 + 一次合规更新各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on plan and accepted update`() {
+        val h = hostWith(VolumePlan(2, 10))
+        h.dispatch(ProgressEvent.Update(0, 5))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：两卷 (2,10)+(3,20)，落到第二卷首章，已读 20、总 80，percent=0.25，剩余 60。
+    @Test
+    fun `second volume first chapter reports weighted share`() {
+        val h = hostWith(VolumePlan(2, 10), VolumePlan(3, 20))
+        h.dispatch(ProgressEvent.Update(2, 0))
+        assertEquals(0.25f, h.state.percent, eps)
+        assertEquals(60, h.state.remainingPages)
+    }
 }

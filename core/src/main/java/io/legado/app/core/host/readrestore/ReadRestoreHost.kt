@@ -8,7 +8,9 @@ import io.legado.app.core.host.readrestore.ReadRestoreStats
 import io.legado.app.core.host.readrestore.Snapshot
 
 /**
- * 重启恢复与撤销状态机迁移器（纯 JVM，可单测）。
+ * 重启恢复与撤销状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，
+ * 撤销栈压弹、跨书清栈与未命中取回收口在本类，接线侧只能发事件不能就地改栈；
+ * 适用条件：纯 JVM 调度层，不持有 UI / 平台类型，时间戳由调用方经 Snapshot.atMs 传入，本层不取系统时钟）。
  *
  * 迁移要点（对应派单 §4 判据）：
  * - [Save] 入栈，撤销栈深度上限 [MAX_DEPTH]；超限丢最旧一条并计 evicted；
