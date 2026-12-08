@@ -7,7 +7,7 @@ package io.legado.app.core.host.cardchainstep
 class CardchainStepHost {
 
     /**
-     * 主入口：分量非法时返回错误码结果，阶段回退平纹。
+     * 主入口：分量非法时返回错误码结果，阶段回退平纹；校验与加权口径只此一处，表单预检与批量筛脏共用同一边界，避免两处判断漂移。
      * 适用条件：密度为有限非负数，色数与回环数为非负整数，且均不超工艺上限。
      */
     fun classify(input: CardchainStepInput): CardchainStepResult {

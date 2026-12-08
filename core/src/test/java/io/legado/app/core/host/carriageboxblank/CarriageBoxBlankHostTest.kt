@@ -146,4 +146,65 @@ class CarriageBoxBlankHostTest {
         val stats = CarriageBoxBlankHost.buildStats(result)
         assertTrue(stats.summary.contains("正常"))
     }
+
+    @Test
+    fun `field report carries four fields and touched flag`() {
+        val input = BlankInput(Double.NaN, 1.435, 2.0, 10.0, 2)
+        val result = CarriageBoxBlankHost.normalize(input)
+        val report = CarriageBoxBlankHost.fieldReport(input, result)
+        assertEquals(4, report.size)
+        assertTrue(report.first { it.field == BlankField.DIAMETER }.touched)
+    }
+
+    @Test
+    fun `default result detector distinguishes clean and adjusted`() {
+        assertTrue(CarriageBoxBlankHost.isDefaultResult(
+            CarriageBoxBlankHost.normalize(CarriageBoxBlankHost.defaultInput())))
+        assertFalse(CarriageBoxBlankHost.isDefaultResult(normalize(0.0, 1.435, 2.0, 10.0, 2)))
+    }
+
+    @Test
+    fun `degraded kinds list six entries`() {
+        assertEquals(6, CarriageBoxBlankHost.degradedKinds().size)
+    }
+
+    @Test
+    fun `matches degraded分流 bad true normal false`() {
+        assertTrue(CarriageBoxBlankHost.matchesDegraded(BlankInput(0.0, 1.435, 2.0, 10.0, 2)))
+        assertFalse(CarriageBoxBlankHost.matchesDegraded(normalSample()))
+    }
+
+    @Test
+    fun `magnitude band three tiers`() {
+        val stats = CarriageBoxBlankHost.buildStats(normalSample())
+        assertEquals("极巨", stats.magnitudeBand(2.0e15))
+        assertEquals("极微", stats.magnitudeBand(1.0e-12))
+        assertEquals("常规", stats.magnitudeBand(0.84))
+    }
+
+    @Test
+    fun `issue split magnitude vs assembly`() {
+        val huge = CarriageBoxBlankHost.buildStats(normalize(2.0e15, 1.435, 2.0, 10.0, 2))
+        assertTrue(huge.isMagnitudeIssue())
+        assertFalse(huge.isAssemblyIssue())
+        val empty = CarriageBoxBlankHost.buildStats(normalize(0.84, 1.435, 2.0, 10.0, 0))
+        assertTrue(empty.isAssemblyIssue())
+    }
+
+    @Test
+    fun `flags text empty fallback and join`() {
+        val stats = CarriageBoxBlankHost.buildStats(normalSample())
+        assertEquals("无旗标", stats.flagsText(emptyList()))
+        assertEquals("a、b", stats.flagsText(listOf("a", "b")))
+        assertTrue(stats.hasNoFlag())
+    }
+
+    @Test
+    fun `snapshot exposes kind count and summary keys`() {
+        val stats = CarriageBoxBlankHost.buildStats(normalSample())
+        val snap = stats.snapshot()
+        assertEquals("OK", snap["kind"])
+        assertEquals(0, snap["flagCount"])
+        assertTrue(snap.containsKey("summary"))
+    }
 }
