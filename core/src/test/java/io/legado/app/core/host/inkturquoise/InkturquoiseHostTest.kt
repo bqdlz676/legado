@@ -200,4 +200,29 @@ class InkturquoiseHostTest {
         val emptySnap = InkturquoiseStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names grain field`() {
+        val h = InkturquoiseHost()
+        h.dispatch(InkturquoiseEvent.SetGrain(Float.NaN))
+        assertTrue(h.reason!!.contains("石粉粒度"))
+    }
+
+    @Test
+    fun `failed reason names copper field`() {
+        val h = InkturquoiseHost()
+        h.dispatch(InkturquoiseEvent.SetGrain(0.5f))
+        h.dispatch(InkturquoiseEvent.SetCopper(Float.NaN))
+        assertTrue(h.reason!!.contains("铜盐比例"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkturquoiseHost()
+        h.dispatch(InkturquoiseEvent.SetGrain(Float.POSITIVE_INFINITY))
+        h.dispatch(InkturquoiseEvent.Reset)
+        assertEquals(InkturquoiseStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkturquoiseMark.PLAIN, h.lastMark)
+    }
 }

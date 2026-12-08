@@ -183,4 +183,29 @@ class InkultramarineHostTest {
         val emptySnap = InkultramarineStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names purity field`() {
+        val h = InkultramarineHost()
+        h.dispatch(InkultramarineEvent.SetPurity(Float.NaN))
+        assertTrue(h.reason!!.contains("纯度"))
+    }
+
+    @Test
+    fun `failed reason names hours field`() {
+        val h = InkultramarineHost()
+        h.dispatch(InkultramarineEvent.SetPurity(0.5f))
+        h.dispatch(InkultramarineEvent.SetHours(Float.NaN))
+        assertTrue(h.reason!!.contains("研磨时长"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkultramarineHost()
+        h.dispatch(InkultramarineEvent.SetPurity(Float.POSITIVE_INFINITY))
+        h.dispatch(InkultramarineEvent.Reset)
+        assertEquals(InkultramarineStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkultramarineMark.PLAIN, h.lastMark)
+    }
 }

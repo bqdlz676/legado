@@ -192,4 +192,23 @@ class InkvandykeHostTest {
         val emptySnap = InkvandykeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names iron salt field`() {
+        val h = InkvandykeHost()
+        h.dispatch(InkvandykeEvent.SetPeat(36))
+        h.dispatch(InkvandykeEvent.SetIronSalt(Float.NaN))
+        assertTrue(h.reason!!.contains("铁盐比例"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkvandykeHost()
+        h.dispatch(InkvandykeEvent.SetPeat(36))
+        h.dispatch(InkvandykeEvent.SetIronSalt(Float.POSITIVE_INFINITY))
+        h.dispatch(InkvandykeEvent.Reset)
+        assertEquals(InkvandykeStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkvandykeMark.PLAIN, h.lastMark)
+    }
 }
