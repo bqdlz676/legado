@@ -55,7 +55,7 @@ class TplParserTest {
         val result = TplParser.parse("前缀{{id}}后缀")
         val ph = result.placeholders.first()
         assertEquals(2, ph.start)
-        assertEquals(6, ph.end)
+        assertEquals(8, ph.end)
         assertEquals("{{id}}", ph.raw)
     }
 

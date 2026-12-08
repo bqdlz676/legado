@@ -84,7 +84,7 @@ class MeniscusHost {
         val depthSet = true
         val ragged = if (edgeSet) newEdge > 180 else model.ragged
         val brimming = if (depthSet) newDepth >= 80 else model.brimming
-        commit(MeniscusModel(model.edge, newDepth, ragged, brimming), clamped, countSuccess = false)
+        commit(MeniscusModel(model.edge, newDepth, ragged, brimming), clamped, countSuccess = true)
     }
 
     private fun onTrim(delta: Int) {
@@ -105,11 +105,11 @@ class MeniscusHost {
         val depthSet = true
         val ragged = if (edgeSet) newEdge > 180 else model.ragged
         val brimming = if (depthSet) newDepth >= 80 else model.brimming
-        commit(MeniscusModel(model.edge, newDepth, ragged, brimming), clamped, countSuccess = false)
+        commit(MeniscusModel(model.edge, newDepth, ragged, brimming), clamped, countSuccess = true)
     }
 
     private fun onReset() {
-        commit(MeniscusModel(0, 0, false, false), false, countSuccess = false)
+        commit(MeniscusModel(0, 0, false, false), false, countSuccess = true)
     }
 
     private fun commit(next: MeniscusModel, clamped: Boolean, countSuccess: Boolean = true) {

@@ -123,6 +123,12 @@ class ShelffriezeHost {
         interrupted = isInterrupted()
         // 判据⑤：仅非钳制的同参重复早退判幂等；钳制重复仍按判据①每次计 clamped，不记幂等。
         val idempotent = !clamped && prevRaw != null && prevRaw == v
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelffriezeMark.IDEMPOTENT
+            refreshStage()
+            return publish()
+        }
         when {
             clamped -> {
                 degraded = true
@@ -134,15 +140,9 @@ class ShelffriezeHost {
                 degraded = true
                 lastMark = ShelffriezeMark.INTERRUPTED
             }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelffriezeMark.IDEMPOTENT
-            }
             else -> lastMark = ShelffriezeMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -165,6 +165,12 @@ class ShelffriezeHost {
         interrupted = isInterrupted()
         // 判据⑤：仅非钳制的同参重复早退判幂等；钳制重复仍按判据①每次计 clamped，不记幂等。
         val idempotent = !clamped && prevRaw != null && prevRaw == n
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelffriezeMark.IDEMPOTENT
+            refreshStage()
+            return publish()
+        }
         when {
             clamped -> {
                 degraded = true
@@ -176,15 +182,9 @@ class ShelffriezeHost {
                 stats = stats.copy(interruptedCount = stats.interruptedCount + 1)
                 lastMark = ShelffriezeMark.INTERRUPTED
             }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelffriezeMark.IDEMPOTENT
-            }
             else -> lastMark = ShelffriezeMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

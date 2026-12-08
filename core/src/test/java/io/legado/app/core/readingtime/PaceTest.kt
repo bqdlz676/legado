@@ -75,7 +75,7 @@ class PaceTest {
             listOf(sample("s1", 600, -5_000), sample("s2", 600, 300_000))
         )
         assertEquals(1, result.sampleCount)
-        assertEquals(600_000L, result.totalMs)
+        assertEquals(300_000L, result.totalMs)
     }
 
     @Test

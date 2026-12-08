@@ -50,7 +50,7 @@ class JumpblankHostTest {
         val s = h.show(BlankKind.NoProgress, "夜读", listOf("  ", "　"))
         assertEquals(BlankStage.Ready, h.stage())
         assertEquals(2, s.suggestions.size)
-        assertEquals(1, h.stats().snapshot()["fallback"])
+        assertEquals(1L, h.stats().snapshot()["fallback"])
     }
 
     @Test

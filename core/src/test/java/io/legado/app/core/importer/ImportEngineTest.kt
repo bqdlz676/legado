@@ -176,7 +176,7 @@ class ImportEngineTest {
 
     @Test
     fun `plan 按入参顺序生成 Pending 任务`() {
-        val tasks = plan(listOf(source("a.txt"), source("b.txt")), emptyList())
+        val tasks = plan(listOf(source("a.txt", name = "甲书"), source("b.txt", name = "乙书")), emptyList())
         assertEquals(listOf("imp-0", "imp-1"), tasks.map { it.id })
         assertEquals(listOf(TaskState.Pending, TaskState.Pending), tasks.map { it.state })
     }

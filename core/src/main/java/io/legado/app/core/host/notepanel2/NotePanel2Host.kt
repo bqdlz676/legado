@@ -59,12 +59,13 @@ class NotePanel2Host {
         var deduped = 0
         var rejected = 0
         for (entry in list) {
-            if (entry.chapterIndex < 0 || entry.offset < 0) {
-                rejected += 1
-                continue
-            }
+            // 去重判重先于非法校验：被拒收条目仍占位同键，后续同键并入 deduped。
             if (!seen.add(entry.id)) {
                 deduped += 1
+                continue
+            }
+            if (entry.chapterIndex < 0 || entry.offset < 0) {
+                rejected += 1
                 continue
             }
             kept.add(entry)

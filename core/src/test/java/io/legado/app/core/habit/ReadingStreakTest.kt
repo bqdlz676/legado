@@ -70,7 +70,7 @@ class ReadingStreakTest {
     @Test
     fun `跨年周整周归入同一周起点`() {
         val intervals = listOf(
-            Interval(at(2024, 12, 30, 0, 0, shanghai), at(2025, 1, 5, 0, 0, shanghai)),
+            Interval(at(2024, 12, 30, 0, 0, shanghai), at(2025, 1, 6, 0, 0, shanghai)),
         )
         val result = ReadingStreak.compute(intervals, shanghai, at(2025, 1, 5, 12, 0, shanghai))
 

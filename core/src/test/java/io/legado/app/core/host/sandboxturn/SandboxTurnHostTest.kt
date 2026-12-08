@@ -79,7 +79,7 @@ class SandboxTurnHostTest {
     fun `strength clamps to upper bound and counts clamped`() {
         val h = host()
         setupTwo(h)
-        h.dispatch(SandboxTurnEvent.Resolve(mapOf("a" to 20)))
+        h.dispatch(SandboxTurnEvent.Resolve(mapOf("a" to 60)))
         assertEquals(100, h.state.factions.first { it.id == "a" }.strength)
         assertEquals(1, h.stats.clampedCount)
     }
@@ -183,7 +183,7 @@ class SandboxTurnHostTest {
     fun `any clamp degrades stage`() {
         val h = host()
         setupTwo(h)
-        h.dispatch(SandboxTurnEvent.Resolve(mapOf("a" to 20)))
+        h.dispatch(SandboxTurnEvent.Resolve(mapOf("a" to 60)))
         assertEquals(TurnStage.Degraded, h.stage)
     }
 

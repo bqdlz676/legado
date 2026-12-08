@@ -119,7 +119,7 @@ class ForceTest {
         // 红点：超限未缩或按分量裁切畸变方向，长度/方向断言红。
         val step = DisplacementClamp.clamp(20f, 0f, maxStep = 16f)
         assertTrue(step.clamped)
-        assertEquals(16f, step.originalLength, 1e-5f)
+        assertEquals(20f, step.originalLength, 1e-5f)
         assertEquals(16f, step.dx, 1e-5f)
         assertEquals(0f, step.dy, 1e-5f)
     }

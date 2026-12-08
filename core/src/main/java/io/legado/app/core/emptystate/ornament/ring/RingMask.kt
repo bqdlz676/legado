@@ -51,8 +51,10 @@ object RingMask {
         startDeg: Int,
         endDeg: Int,
     ): List<ArcSegment> {
-        val span = ((endDeg - startDeg) % 360 + 360) % 360
-        if (span <= 0) return emptyList()
+        val rawSpan = endDeg - startDeg
+        if (rawSpan <= 0) return emptyList()
+        // 整周（起止差 360）不归一到 0；其余按 0..359 归一，兼容跨周传入。
+        val span = if (rawSpan >= 360) 360 else ((rawSpan % 360) + 360) % 360
 
         val kept = BooleanArray(span) { deg ->
             val (px, py) = pointAt(cx, cy, radius, startDeg + deg * STEP_DEG)

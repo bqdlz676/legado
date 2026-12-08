@@ -122,22 +122,27 @@ object LabelAvoider {
         }
 
         val downward = probe(candidate, sameKindSlots, viewportH, gap, startY = candidate.anchorY)
-        if (downward != null) {
-            return MapLabelOutcome.Placed(candidate, slotAt(candidate, downward.first), downward.second)
+        if (downward.y != null) {
+            return MapLabelOutcome.Placed(candidate, slotAt(candidate, downward.y), downward.attempts)
         }
 
         // 越底回卷：从顶部重新逐行探测；探测行数累计到一条结果上，便于调参看拥挤度。
         val wrapped = probe(candidate, sameKindSlots, viewportH, gap, startY = 0.0)
-        if (wrapped != null) {
-            val attempts = (downward?.second ?: 0) + wrapped.second
-            return MapLabelOutcome.Placed(candidate, slotAt(candidate, wrapped.first), attempts)
+        if (wrapped.y != null) {
+            val attempts = downward.attempts + wrapped.attempts
+            return MapLabelOutcome.Placed(candidate, slotAt(candidate, wrapped.y), attempts)
         }
 
         return MapLabelOutcome.Hidden(candidate, LabelHideReason.NO_ROOM_AFTER_WRAP)
     }
 
     /**
-     * 从 [startY] 起逐行下移探测首个空闲行；返回 (行 y, 探测行数)，无空闲行返回 null。
+     * 单轮探测结果：[y] 为空行所在纵坐标，无空闲行时为 null；[attempts] 为本轮探测行数（含空行轮次）。
+     */
+    private data class ProbeResult(val y: Double?, val attempts: Int)
+
+    /**
+     * 从 [startY] 起逐行下移探测首个空闲行；无空闲行时 [ProbeResult.y] 为 null，探测行数保留在 attempts。
      */
     private fun probe(
         candidate: MapLabelCandidate,
@@ -145,7 +150,7 @@ object LabelAvoider {
         viewportH: Double,
         gap: Double,
         startY: Double,
-    ): Pair<Double, Int>? {
+    ): ProbeResult {
         var y = startY
         var attempts = 0
         while (y + candidate.height <= viewportH) {
@@ -153,10 +158,10 @@ object LabelAvoider {
             val blocked = slots.any { slot ->
                 rectHits(slot, candidate.anchorX, y, candidate.width, candidate.height)
             }
-            if (!blocked) return y to attempts
+            if (!blocked) return ProbeResult(y, attempts)
             y += candidate.height + gap
         }
-        return null
+        return ProbeResult(null, attempts)
     }
 
     /** 矩形相交判定：与 [LabelSlot.overlaps] 同口径，半开区间，贴边不算冲突。 */

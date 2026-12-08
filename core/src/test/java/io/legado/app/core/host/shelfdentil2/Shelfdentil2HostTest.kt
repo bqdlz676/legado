@@ -86,6 +86,7 @@ class Shelfdentil2HostTest {
         h.dispatch(Shelfdentil2Event.SetDepth(0.5f))
         assertEquals(DentilStage.Marked, h.stage)
         h.dispatch(Shelfdentil2Event.Carve)
+        h.dispatch(Shelfdentil2Event.Carve)
         assertEquals(DentilStage.Rhythmical, h.stage)
         h.dispatch(Shelfdentil2Event.Reset)
         assertEquals(DentilStage.Reset, h.stage)

@@ -46,14 +46,14 @@ class MeniscusHostTest {
         assertEquals(0, host.statsSnapshot()["clampedCount"])
     }
 
-    // Raise 正常路径：深度只增。
+    // Raise 正常路径：深度只增；增量事件接受并改状态，按 success 口径落账。
     @Test
     fun `raise normal increases depth`() {
         val host = MeniscusHost()
         host.dispatch(MeniscusEvent.Adjust(60, 40))
         host.dispatch(MeniscusEvent.Raise(20))
         assertEquals(60, host.state().depth)
-        assertEquals(1, host.statsSnapshot()["successCount"])
+        assertEquals(2, host.statsSnapshot()["successCount"])
     }
 
     // Trim 正常路径：深度只减。

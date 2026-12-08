@@ -67,7 +67,7 @@ class InkParticleHostTest {
         assertEquals(600, h.state.emitted)
         assertEquals(600, h.state.budget.current)
         assertEquals(300, h.state.dropped)
-        assertEquals(InkMark.DROPPED, h.lastMark)
+        assertEquals(InkMark.AUTO_DOWN, h.lastMark)
         assertEquals(InkStage.Degraded, h.stage)
     }
 

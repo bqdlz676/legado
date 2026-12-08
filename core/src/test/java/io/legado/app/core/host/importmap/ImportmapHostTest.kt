@@ -83,10 +83,11 @@ class ImportmapHostTest {
         h.dispatch(ImportmapEvent.Observe(500L, 1000L, 3L))
         h.dispatch(ImportmapEvent.Observe(750L, 1000L, 4L))
         h.dispatch(ImportmapEvent.Observe(1000L, 1000L, 5L))
-        assertEquals(0, h.state.samples[1].percent)
-        assertEquals(25, h.state.samples[2].percent)
-        assertEquals(50, h.state.samples[3].percent)
-        assertEquals(75, h.state.samples[4].percent)
+        assertEquals(0, h.state.samples[0].percent)
+        assertEquals(25, h.state.samples[1].percent)
+        assertEquals(50, h.state.samples[2].percent)
+        assertEquals(75, h.state.samples[3].percent)
+        assertEquals(100, h.state.samples[4].percent)
         assertEquals(100, h.state.lastPercent)
     }
 

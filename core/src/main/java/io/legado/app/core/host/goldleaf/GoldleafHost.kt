@@ -184,7 +184,8 @@ class GoldleafHost {
             return 0f
         }
         val avgSurvival = patches.map { 1f - it.loss }.average().toFloat()
-        val radians = lightAngle * (PI / ANGLE_CYCLE)
+        // 角度由度转弧度：整周 360° 对应 2π，因子为 2·PI / 360（同仓 RingMask `angleDeg * PI / 180` 口径）。
+        val radians = lightAngle * (2 * PI / ANGLE_CYCLE)
         val cosFactor = abs(cos(radians)).toFloat()
         return (avgSurvival * cosFactor).coerceIn(LOSS_MIN, LOSS_MAX)
     }

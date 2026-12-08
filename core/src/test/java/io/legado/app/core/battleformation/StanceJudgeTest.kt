@@ -37,7 +37,8 @@ class StanceJudgeTest {
     fun `中性克守攻方占优`() {
         val relation = StanceJudge.match(Stance.NEUTRAL, Stance.DEFEND)
         assertTrue(relation.advantage > 0.0)
-        assertEquals(Stance.NEUTRAL, relation.resolved)
+        // 非平手归占优一方方位：攻方占优落 ATTACK，守方占优落 DEFEND（与 #1/#2/#4 同口径）。
+        assertEquals(Stance.ATTACK, relation.resolved)
     }
 
     @Test

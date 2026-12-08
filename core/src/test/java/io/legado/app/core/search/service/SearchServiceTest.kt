@@ -123,7 +123,7 @@ class SearchServiceTest {
         history.push("a")
         history.push("b")
         history.push("c")
-        assertEquals(listOf("b", "c"), history.all())
+        assertEquals(listOf("c", "b"), history.all())
     }
 
     /** clear 后历史为空。 */

@@ -32,7 +32,7 @@ class SearchHistory(capacity: Int = 20) {
         entries.clear()
         entries.putAll(rebuilt)
         while (entries.size > capacity) {
-            val oldest = entries.keys.first()
+            val oldest = entries.keys.last()
             entries.remove(oldest)
         }
     }

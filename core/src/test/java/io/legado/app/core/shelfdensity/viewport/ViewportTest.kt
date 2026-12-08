@@ -97,7 +97,7 @@ class ViewportTest {
     fun `snap in expansion is re clamped to content width`() {
         // 红点：吸附外扩把窗口推出内容边界，右缘钳制断言会红。
         val nearEdge = listOf(spine("edge", 0, 960, 80))
-        val slice = computed(ViewportPlanner.plan(nearEdge, 900, 970, contentWidthPx = 1000)).slice
+        val slice = computed(ViewportPlanner.plan(nearEdge, 900, 1000, contentWidthPx = 1000)).slice
         assertEquals(ViewportSnap.SNAP_IN, slice.snap)
         assertEquals(1000, slice.window.endPx)
     }

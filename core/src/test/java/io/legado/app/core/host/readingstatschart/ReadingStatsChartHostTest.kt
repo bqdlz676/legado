@@ -33,12 +33,13 @@ class ReadingStatsChartHostTest {
         assertEquals(10, host.state.points[0].minutes)
         assertEquals(20, host.state.points[2].minutes)
         assertEquals(5, host.state.points[6].minutes)
-        assertEquals(ChartStage.Ready, host.stage)
+        assertEquals(ChartStage.Degraded, host.stage)
     }
 
     @Test
     fun `month view produces thirty buckets`() {
         val host = hostWith(DayReading(15, 33))
+        host.dispatch(ChartEvent.SetRange(RangeKind.MONTH))
         assertEquals(30, host.state.bucketCount)
         assertEquals(30, host.state.points.size)
         assertEquals(33, host.state.points[15].minutes)
@@ -50,6 +51,7 @@ class ReadingStatsChartHostTest {
             DayReading(0, 5),
             DayReading(350, 7),
         )
+        host.dispatch(ChartEvent.SetRange(RangeKind.YEAR))
         assertEquals(12, host.state.bucketCount)
         assertEquals(12, host.state.points.size)
         assertEquals(5, host.state.points[0].minutes)

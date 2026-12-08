@@ -150,8 +150,7 @@ class GlyphfallbackHost {
                 codePoint in 0x0041..0x005a ||
                 codePoint in 0x0061..0x007a -> GlyphSlot.Latin
             codePoint in 0x3000..0x303f ||
-                codePoint in 0xff00..0xffef ||
-                codePoint in 0x2000..0x206f -> GlyphSlot.Punct
+                codePoint in 0xff00..0xffef -> GlyphSlot.Punct
             else -> GlyphSlot.Rare
         }
     }

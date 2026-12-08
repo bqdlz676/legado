@@ -40,7 +40,7 @@ class ShelfabacusHostTest {
     @Test
     fun `span below eighty clamps to eighty and counts clamped`() {
         val h = ShelfabacusHost()
-        h.dispatch(ShelfabacusEvent.SetSpan(120f))
+        h.dispatch(ShelfabacusEvent.SetSpan(60f))
         assertEquals(80f, h.state.spec.plateSpanMm, 1e-4f)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(ShelfabacusMark.CLAMPED, h.lastMark)

@@ -81,7 +81,8 @@ class ShortcuthintHost {
         val joined = segments.joinToString(separator)
         var text = joined
         var truncated = false
-        if (joined.length > maxLen) {
+        // 省略号占一个槽位：可保留的键名段长为 maxLen - 1，超出即截断补省略号。
+        if (joined.length > maxLen - 1) {
             text = joined.substring(0, maxLen - 1) + "…"
             truncated = true
         }

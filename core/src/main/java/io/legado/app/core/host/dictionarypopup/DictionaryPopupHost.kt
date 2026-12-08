@@ -95,7 +95,7 @@ class DictionaryPopupHost {
         }
 
         currentQuery = q
-        result = null
+        // 判据③：新一轮在途期间保留既有 READY 快照；stale 结果不覆盖，空结果到达时才整体替换。
         phase = PopupPhase.LOADING
         lastMark = DictMark.PLAIN
         recomputeStage()

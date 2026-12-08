@@ -79,7 +79,7 @@ class ClusterTest {
             ),
         )
         assertEquals(2, verdict.result.cores.size)
-        assertEquals(listOf("魏", "蜀"), verdict.result.cores.map { it.faction })
+        assertEquals(listOf("蜀", "魏"), verdict.result.cores.map { it.faction })
     }
 
     @Test

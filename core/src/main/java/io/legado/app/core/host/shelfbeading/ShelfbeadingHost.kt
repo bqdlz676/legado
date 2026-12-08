@@ -159,10 +159,12 @@ class ShelfbeadingHost {
         if (!diamKnown) {
             return reject()
         }
+        // 判据 R02：本维首次投递（gapWasKnown=false）不得因默认珠距 0 与入参同值被误判幂等早退。
+        val gapWasKnown = gapKnown
         gapKnown = true
 
         // 判据⑤：连续同珠距同珠径幂等，早退不改状态。
-        val idempotent = rawDiam != null && rawGap != null && rawGap == g
+        val idempotent = gapWasKnown && rawDiam != null && rawGap != null && rawGap == g
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfbeadingMark.IDEMPOTENT

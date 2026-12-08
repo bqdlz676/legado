@@ -115,8 +115,8 @@ class ReadingcartularyHost {
         }
         charterKnown = true
 
-        // 判据⑤：连续同卷宗同索引幂等，早退不改状态，避免重复累加失序 / 钳制计数。
-        val idempotent = rawCharters != null && rawCharters == n && rawDepth != null && rawDepth == indexDepth
+        // 判据⑤：连续同卷宗幂等，早退不改状态；本维已设即比对，不要求另一维先到（R02 本维守卫）。
+        val idempotent = rawCharters != null && rawCharters == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingcartularyMark.IDEMPOTENT

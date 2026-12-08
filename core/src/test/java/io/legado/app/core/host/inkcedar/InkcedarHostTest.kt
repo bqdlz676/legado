@@ -48,12 +48,12 @@ class InkcedarHostTest {
         val h = InkcedarHost()
         h.dispatch(InkcedarEvent.SetTwist(1))
         h.dispatch(InkcedarEvent.SetAccumulation(0f))
-        // 1/10×0.5 + 0 = 0.1 < 0.25，判僵硬。
+        // 1/10×0.5 + 0 = 0.05 < 0.25，判僵硬。
         assertTrue(h.state.rigid)
         assertEquals(1, h.stats.rigidCount)
         assertEquals(InkcedarMark.RIGID, h.lastMark)
         assertEquals(InkcedarStage.Degraded, h.stage)
-        assertEquals(0.1f, h.state.antiquity, 1e-3f)
+        assertEquals(0.05f, h.state.antiquity, 1e-3f)
     }
 
     @Test

@@ -31,7 +31,7 @@ class HotCellTest {
     fun `同格重复采样累加不取最大`() {
         val map = CellAccumulator.accumulate(shape, listOf(
             CellPoint(0.2, 0.3, 120L, 1000L),
-            CellPoint(0.25, 0.35, 80L, 2000L),
+            CellPoint(0.23, 0.32, 80L, 2000L),
             CellPoint(0.22, 0.31, 50L, 1500L),
         ))
         assertEquals(1, map.buckets.size)

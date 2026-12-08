@@ -115,8 +115,8 @@ class ReadingrefectoriumHost {
         }
         tablesKnown = true
 
-        // 判据⑤：连续同长桌同取书口幂等，早退不改状态，避免重复累加拥塞 / 钳制计数。
-        val idempotent = rawTables != null && rawTables == n && rawHatches != null && rawHatches == hatches
+        // 判据⑤：连续同长桌幂等，守卫只 AND 本维 rawTables；另一维未设不挡本维重复早退。
+        val idempotent = rawTables != null && rawTables == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingrefectoriumMark.IDEMPOTENT
@@ -156,8 +156,8 @@ class ReadingrefectoriumHost {
             return reject()
         }
 
-        // 判据⑤：连续同取书口同长桌幂等，早退不改状态。
-        val idempotent = rawTables != null && rawHatches != null && rawHatches == h
+        // 判据⑤：连续同取书口幂等，守卫只 AND 本维 rawHatches。
+        val idempotent = rawHatches != null && rawHatches == h
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingrefectoriumMark.IDEMPOTENT

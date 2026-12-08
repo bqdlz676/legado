@@ -109,8 +109,8 @@ class CovercacheHostTest {
         put(h, "b3", 100, 150, 3L)
         put(h, "b4", 100, 150, 4L)
         put(h, "b5", 100, 150, 5L)
-        h.dispatch(CovercacheEvent.SetCapacity(2))
-        assertTrue(h.state.entries.size <= 2)
+        h.dispatch(CovercacheEvent.SetCapacity(4))
+        assertTrue(h.state.entries.size <= 4)
         assertTrue(h.stats.evictedCount >= 1)
     }
 

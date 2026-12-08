@@ -135,7 +135,7 @@ class InkazuriteHostTest {
     fun `stage path covers raw ground vivid reset`() {
         val h = fresh()
         assertEquals(AzuriteStage.Raw, h.stage)
-        h.dispatch(InkazuriteEvent.SetGrind(0.8f))
+        h.dispatch(InkazuriteEvent.SetGrind(1f))
         assertEquals(AzuriteStage.Ground, h.stage)
         h.dispatch(InkazuriteEvent.SetGlue(0.6f))
         h.dispatch(InkazuriteEvent.Settle)

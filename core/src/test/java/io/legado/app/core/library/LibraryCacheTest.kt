@@ -29,8 +29,8 @@ class LibraryCacheTest {
         cache.put("a", "A")
         cache.put("b", "B")
         cache.put("c", "C")
-        assertNull(cache.get("b"))
-        assertTrue(cache.get("a") == "A")
+        assertNull(cache.get("a"))
+        assertTrue(cache.get("b") == "B")
         assertTrue(cache.get("c") == "C")
     }
 

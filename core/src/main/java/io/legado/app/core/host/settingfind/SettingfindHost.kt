@@ -155,7 +155,8 @@ class SettingfindHost {
         )
         val head = if (scored.size > maxResults) scored.subList(0, maxResults) else scored
         val tail = if (scored.size > maxResults) scored.subList(maxResults, scored.size) else emptyList()
-        for (item in head) {
+        // 档位计数对全部命中条目归集；超出上限被截断的尾部条目同样落档，再逐条计丢弃。
+        for (item in scored) {
             recordField(item.field)
         }
         for (item in tail) {

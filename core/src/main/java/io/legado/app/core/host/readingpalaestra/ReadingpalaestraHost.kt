@@ -115,8 +115,8 @@ class ReadingpalaestraHost {
         }
         trackKnown = true
 
-        // 判据⑤：连同跑道同层数幂等，早退不改状态，避免重复累加曝晒 / 钳制计数。
-        val idempotent = rawTrack != null && rawTrack == meters && rawTier != null && rawTier == terraceTiers
+        // 判据⑤：连同跑道幂等，守卫只 AND 本维 rawTrack；另一维未设不挡本维重复早退。
+        val idempotent = rawTrack != null && rawTrack == meters
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingpalaestraMark.IDEMPOTENT
@@ -156,8 +156,8 @@ class ReadingpalaestraHost {
             return reject()
         }
 
-        // 判据⑤：连同层数同跑道幂等，早退不改状态。
-        val idempotent = rawTrack != null && rawTier != null && rawTier == tiers
+        // 判据⑤：连同层数幂等，守卫只 AND 本维 rawTier。
+        val idempotent = rawTier != null && rawTier == tiers
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingpalaestraMark.IDEMPOTENT

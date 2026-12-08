@@ -97,7 +97,8 @@ class InkgrainHostTest {
         h.dispatch(InkgrainEvent.SetInk(0.4f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(InkgrainMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // 两次接受并改状态的投递各计一次 success；重复墨量走幂等早退不再落 success。
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

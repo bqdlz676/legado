@@ -68,7 +68,7 @@ class RemindblankHostTest {
     @Test
     fun `all read flag contradicts unread count and is dropped invalid`() {
         val h = RemindblankHost()
-        h.dispatch(RemindblankEvent.Assess(false, true, true, 3, 1_700_000_000_000L))
+        h.dispatch(RemindblankEvent.Assess(true, true, true, 3, 1_700_000_000_000L))
         assertEquals(1, h.stats.invalidCount)
         assertEquals(BlankKind.NO_REMINDER, h.state.kind)
         assertEquals(RemindblankStage.Degraded, h.stage)

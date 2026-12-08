@@ -127,7 +127,6 @@ class InkchalkHost {
         calciteRatio = c.coerceIn(CALCITE_MIN, CALCITE_MAX)
         calciteKnown = true
         rawCalcite = c
-        rawBinder = binderRatio
 
         recompute()
         // 粉化归属胶量维度：纯度事件只回读快照标记，不重复累计粉化计数，避免同态双计。
@@ -167,7 +166,6 @@ class InkchalkHost {
         binderRatio = b.coerceIn(BINDER_MIN, BINDER_MAX)
         binderKnown = true
         rawBinder = b
-        rawCalcite = calciteRatio
 
         recompute()
         powdery = binderRatio < POWDER_THRESHOLD

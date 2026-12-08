@@ -59,7 +59,8 @@ class TtssplitHostTest {
         assertEquals("春天来了。", h.state.chunks[0].text)
         assertEquals("花开了。", h.state.chunks[1].text)
         assertEquals(5, h.state.chunks[0].end)
-        assertEquals(6, h.state.chunks[1].start)
+        // 半开区间：下段起点 = 上段终点（句末标点归入上段），与 mixed split 兄弟用例同口径。
+        assertEquals(5, h.state.chunks[1].start)
     }
 
     @Test

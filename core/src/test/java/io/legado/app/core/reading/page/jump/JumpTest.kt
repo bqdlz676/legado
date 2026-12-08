@@ -95,8 +95,8 @@ class JumpTest {
         h.push(anchor(1, 2, 0))
         h.push(anchor(2, 3, 0))
         assertEquals(2, h.size())
-        assertEquals(anchor(2, 3, 0), h.undo())
         assertEquals(anchor(1, 2, 0), h.undo())
+        assertNull(h.undo())
         assertNull(h.undo())
     }
 

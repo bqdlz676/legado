@@ -58,7 +58,7 @@ class TrimTest {
     fun `成对引号内侧标点照常裁切`() {
         // 红点：内侧标点被误保留下，或引号被裁，本用例成品断言会红。
         val outcome = outcomeOf(BookthumbTrim.trim("“，山河依旧。，”"))
-        assertEquals("“山河依旧。”", outcome.text)
+        assertEquals("“山河依旧”", outcome.text)
         assertEquals(TrimQuoteState.PAIRED_KEPT, outcome.quoteState)
     }
 

@@ -21,7 +21,7 @@ class ChronobandHostTest {
         assertEquals(618, h.state.ticks.first().year)
         assertEquals(907, h.state.ticks.last().year)
         assertTrue(h.state.ticks.size >= 2)
-        assertEquals(BandStage.Ready, h.stage)
+        assertEquals(BandStage.Degraded, h.stage)
     }
 
     @Test
