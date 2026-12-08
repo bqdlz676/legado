@@ -102,6 +102,36 @@ class QuenchStageHostTest {
     }
 
     @Test
+    fun `碳含量上界闭端二点五仍落正常回火档`() {
+        // MAX_CARBON=2.5 为闭端：恰等于不触发 >2.5 兜底，走正常落阶，>=0.85 归回火档。
+        val result = host.classify(sample(StageBounds.MAX_CARBON))
+        assertEquals(QuenchStage.TEMPER, result.stage)
+        assertEquals(BoundarySide.ABOVE, result.side)
+    }
+
+    @Test
+    fun `紧邻碳含量上界外第一值走超上限兜底`() {
+        // 2.5001 > 2.5 越出闭区间，按超上限收口回火档，侧记 ABOVE。
+        val result = host.classify(sample(2.5001))
+        assertEquals(QuenchStage.TEMPER, result.stage)
+        assertEquals(BoundarySide.ABOVE, result.side)
+    }
+
+    @Test
+    fun `紧邻碳含量下界外第一值回冶炼兜底`() {
+        // MIN_CARBON=0.0 为闭端；-0.0001 < 0.0 越出下界，负值兜底回冶炼档。
+        val result = host.classify(sample(-0.0001))
+        assertEquals(QuenchStage.SMELT, result.stage)
+    }
+
+    @Test
+    fun `碳含量粗分档阶界归属`() {
+        // tierOf：0.30 不属低碳（<0.30 不成立）归中碳；0.60 不属中碳（<0.60 不成立）归高碳。
+        assertEquals(CarbonTier.MEDIUM, host.tierOf(StageBounds.UPPER_FOLD_FORGE))
+        assertEquals(CarbonTier.HIGH, host.tierOf(StageBounds.UPPER_SHAPE))
+    }
+
+    @Test
     fun `同一碳含量两次判定一致幂等`() {
         val first = host.classify(sample(0.45))
         val second = host.classify(sample(0.45))

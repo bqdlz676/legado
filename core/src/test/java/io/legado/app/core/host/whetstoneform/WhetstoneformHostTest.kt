@@ -103,6 +103,46 @@ class WhetstoneformHostTest {
         assertEquals(FORM_ERR_OK, upper.errorCode)
     }
 
+    // 厚度闭端：1.0 为下限、100.0 为上限，均在 [1,100] 闭区间内合法。
+    @Test
+    fun `厚度上下边界值合法`() {
+        val lower = WhetstoneformHost.assess(100.0, 50.0, 1.0, 1000.0)
+        val upper = WhetstoneformHost.assess(100.0, 50.0, 100.0, 10000.0)
+        assertEquals(FORM_ERR_OK, lower.errorCode)
+        assertEquals(FORM_ERR_OK, upper.errorCode)
+    }
+
+    // 紧邻厚度下界外第一值：0.99 < 1.0，越出 [1,100]，判厚度错误。
+    @Test
+    fun `紧邻厚度下界外判厚度错误`() {
+        val r = WhetstoneformHost.assess(100.0, 50.0, 0.99, 1000.0)
+        assertEquals(FORM_ERR_THICKNESS, r.errorCode)
+    }
+
+    // 目数闭端：40.0 为下限、10000.0 为上限，均在 [40,10000] 闭区间内合法。
+    @Test
+    fun `目数上下边界值合法`() {
+        val lower = WhetstoneformHost.assess(100.0, 50.0, 10.0, 40.0)
+        val upper = WhetstoneformHost.assess(100.0, 50.0, 10.0, 10000.0)
+        assertEquals(FORM_ERR_OK, lower.errorCode)
+        assertEquals(FORM_ERR_OK, upper.errorCode)
+    }
+
+    // 紧邻目数上界外第一值：10000.01 > 10000.0，越出闭区间，判粒度错误。
+    @Test
+    fun `紧邻目数上界外判粒度错误`() {
+        val r = WhetstoneformHost.assess(100.0, 50.0, 10.0, 10000.01)
+        assertEquals(FORM_ERR_GRIT, r.errorCode)
+    }
+
+    // 面积分档阶界：2000.0 归小件、10000.0 归中件（边界归较大一档），10000.01 归大件。
+    @Test
+    fun `面积分档阶界归属较大一档`() {
+        assertEquals(FormSizeGrade.SMALL, WhetstoneformHost.gradeOf(2000.0))
+        assertEquals(FormSizeGrade.MEDIUM, WhetstoneformHost.gradeOf(10000.0))
+        assertEquals(FormSizeGrade.LARGE, WhetstoneformHost.gradeOf(10000.01))
+    }
+
     // 幂等：同一输入复评两次，结果逐项相等。
     @Test
     fun `重复评定结果一致`() {
