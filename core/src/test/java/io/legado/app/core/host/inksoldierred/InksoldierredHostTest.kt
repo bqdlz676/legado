@@ -37,7 +37,8 @@ class InksoldierredHostTest {
         h.dispatch(SoldierredEvent.SetWoad(18))
         h.dispatch(SoldierredEvent.SetAlum(1f))
         assertEquals(1f, h.state.evenness, 1e-6f)
-        assertEquals(SoldierredStage.Ready, h.stage)
+        // alumRatio=1 > 0.8 blotchy 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(SoldierredStage.Degraded, h.stage)
     }
 
     @Test
@@ -182,5 +183,24 @@ class InksoldierredHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = InksoldierredStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names alum field`() {
+        val h = InksoldierredHost()
+        h.dispatch(SoldierredEvent.SetWoad(9))
+        h.dispatch(SoldierredEvent.SetAlum(Float.NaN))
+        assertTrue(h.reason!!.contains("明矾比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InksoldierredHost()
+        h.dispatch(SoldierredEvent.SetWoad(9))
+        h.dispatch(SoldierredEvent.SetAlum(Float.POSITIVE_INFINITY))
+        h.dispatch(SoldierredEvent.Reset)
+        assertEquals(SoldierredStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(SoldierredMark.PLAIN, h.lastMark)
     }
 }

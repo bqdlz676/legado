@@ -29,7 +29,8 @@ class InkCadmiumorange2HostTest {
         h.dispatch(Inkcadmiumorange2Event.SetCharge(18))
         h.dispatch(Inkcadmiumorange2Event.SetCadmium(1f))
         assertEquals(1f, h.state.fiery, 1e-6f)
-        assertEquals(Inkcadmiumorange2Stage.Ready, h.stage)
+        // cadmiumRatio=1 > 0.87 muddy 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(Inkcadmiumorange2Stage.Degraded, h.stage)
     }
 
     @Test

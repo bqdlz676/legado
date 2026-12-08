@@ -44,7 +44,8 @@ class FlapwidthHostTest {
     fun `minimum flap width follows half spine plus paper factor`() {
         val h = FlapwidthHost()
         h.dispatch(FlapwidthEvent.SetThickness(12, 3, 1000L))
-        assertEquals(6, h.state.sheets)
+        // sheets = 书脊厚 / 纸厚 = 12 / 3 = 4（纸厚为除数，先判零）
+        assertEquals(4, h.state.sheets)
         assertEquals(12 / 2 + 3 * 8, h.state.minFlapW)
         assertEquals(30, h.state.minFlapW)
     }
@@ -173,7 +174,8 @@ class FlapwidthHostTest {
         h.dispatch(FlapwidthEvent.SetThickness(10, 0, 1004L))
         val s = h.stats
         assertEquals(5, s.eventTotal)
-        assertEquals(2, s.successCount)
+        // success 落在合法且非幂等的第 1、2、3、4 条，共 4 次；第 5 条 paper=0 进 Failed
+        assertEquals(4, s.successCount)
         assertEquals(1, s.widenCount)
         assertEquals(1, s.idempotentCount)
         assertEquals(1, s.failedCount)

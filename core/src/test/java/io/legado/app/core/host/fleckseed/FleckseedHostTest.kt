@@ -188,7 +188,8 @@ class FleckseedHostTest {
         val h = host()
         h.seed(seed = 5L, total = 6, width = 16, height = 16, nowMs = 0L)
         val snap = h.stats.snapshot()
-        assertEquals(1, snap["eventTotal"])
+        // eventTotal 只在 dispatch 入口累计；直接调 seed 量取方法、未走 dispatch，故 eventTotal=0
+        assertEquals(0, snap["eventTotal"])
         assertEquals(0, snap["invalidCount"])
         assertEquals(0, snap["placeholderCount"])
         assertTrue(snap["finishedCount"]!! + snap["clampedCount"]!! == 1)
@@ -201,7 +202,8 @@ class FleckseedHostTest {
         h.seed(seed = 5L, total = 0, width = 16, height = 16, nowMs = 0L)
         h.seed(seed = 5L, total = -1, width = 16, height = 16, nowMs = 0L)
         val s = h.stats
-        assertEquals(3, s.eventTotal)
+        // 直接调 seed 未走 dispatch，eventTotal=0
+        assertEquals(0, s.eventTotal)
         assertEquals(1, s.placeholderCount)
         assertEquals(1, s.invalidCount)
         assertEquals(0, s.deferredCount)

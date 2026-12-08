@@ -37,7 +37,8 @@ class Inkcinnabar4HostTest {
         h.dispatch(Inkcinnabar4Event.SetGrade(12))
         h.dispatch(Inkcinnabar4Event.SetTemper(1f))
         assertEquals(1f, h.state.vermilion, 1e-6f)
-        assertEquals(Inkcinnabar4Stage.Ready, h.stage)
+        // temper=1 > 0.9 burnt 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(Inkcinnabar4Stage.Degraded, h.stage)
     }
 
     @Test
@@ -199,5 +200,15 @@ class Inkcinnabar4HostTest {
         assertEquals(Inkcinnabar4Stage.Empty, h.stage)
         assertEquals(null, h.reason)
         assertEquals(Inkcinnabar4Mark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `second grade dispatch does not double count burnt`() {
+        val h = Inkcinnabar4Host()
+        h.dispatch(Inkcinnabar4Event.SetGrade(12))
+        h.dispatch(Inkcinnabar4Event.SetTemper(0.95f))
+        assertEquals(1, h.stats.burntCount)
+        h.dispatch(Inkcinnabar4Event.SetGrade(10))
+        assertEquals(1, h.stats.burntCount)
     }
 }

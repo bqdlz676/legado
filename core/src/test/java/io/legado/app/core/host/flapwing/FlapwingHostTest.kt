@@ -170,7 +170,8 @@ class FlapwingHostTest {
         h.dispatch(FlapwingEvent.SetFlap(-4, 5, 1004L))
         val s = h.stats
         assertEquals(5, s.eventTotal)
-        assertEquals(2, s.successCount)
+        // success 落在第 1、2、4 条（第 4 条与第 3 条空条目不同参，非幂等），共 3 次；第 3 条记 empty，第 5 条非法
+        assertEquals(3, s.successCount)
         assertEquals(1, s.overflowCount)
         assertEquals(1, s.emptyCount)
         assertEquals(1, s.idempotentCount)

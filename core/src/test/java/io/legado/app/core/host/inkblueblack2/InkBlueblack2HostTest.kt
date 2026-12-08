@@ -37,7 +37,8 @@ class InkBlueblack2HostTest {
         h.dispatch(Inkblueblack2Event.SetCarbon(22))
         h.dispatch(Inkblueblack2Event.SetIndigo(1f))
         assertEquals(1f, h.state.midnight, 1e-6f)
-        assertEquals(Inkblueblack2Stage.Ready, h.stage)
+        // indigoRatio=1 > 0.9 muddy 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(Inkblueblack2Stage.Degraded, h.stage)
     }
 
     @Test

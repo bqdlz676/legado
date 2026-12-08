@@ -166,8 +166,8 @@ class ExportShelfHostTest {
         h.dispatch(ExportShelfEvent.Select("1"))
         h.dispatch(ExportShelfEvent.Finish("/backup/shelf.txt"))
         val snap = h.stats.snapshot()
-        // eventTotal 计 dispatch 事件：Select + Finish 共 2 条
-        assertEquals(2, snap["eventTotal"])
+        // eventTotal 计 dispatch 事件：hostWith 内 DataReady + Select + Finish 共 3 条
+        assertEquals(3, snap["eventTotal"])
         assertEquals(2, snap["successCount"])
         val empty = ExportShelfStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
@@ -194,8 +194,9 @@ class ExportShelfHostTest {
         h.dispatch(ExportShelfEvent.Finish("/backup/shelf.txt"))
         h.dispatch(ExportShelfEvent.Reset)
         val snap = h.stats.snapshot()
+        // eventTotal：hostWith 内 DataReady + Select + Finish + Reset 共 4 条；Reset 不 bump successCount
         assertEquals(6, snap.size)
-        assertEquals(3, snap["eventTotal"])
+        assertEquals(4, snap["eventTotal"])
         assertEquals(2, snap["successCount"])
 
         val sel = hostWith(ExportRow("1", "论语", "孔子弟子"))

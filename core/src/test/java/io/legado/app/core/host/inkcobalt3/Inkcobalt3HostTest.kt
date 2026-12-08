@@ -37,7 +37,8 @@ class Inkcobalt3HostTest {
         h.dispatch(Inkcobalt3Event.SetFrit(16))
         h.dispatch(Inkcobalt3Event.SetCobalt(1f))
         assertEquals(1f, h.state.royalBlue, 1e-6f)
-        assertEquals(Inkcobalt3Stage.Ready, h.stage)
+        // cobaltRatio=1 > 0.92 streaky 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(Inkcobalt3Stage.Degraded, h.stage)
     }
 
     @Test

@@ -186,7 +186,9 @@ class FilamentDrawHostTest {
             ),
             FilamentDrawScheme.BALANCED
         ).validationIssues()
-        assertEquals(2, issues.size)
+        // 校验逐条记非数值 + 负指标：N 的 NaN 既算非数值、又过不了 nonNegative 判（NaN≥0 为 false），
+        // 故 N 记 2 条、M 的负 breakRate 记 1 条，共 3 条
+        assertEquals(3, issues.size)
         assertTrue(FilamentDrawBatch(entries(), FilamentDrawScheme.BALANCED).allWithinPercent())
         val over = listOf(FilamentDrawEntry("O", 120.0, 10.0))
         assertTrue(!FilamentDrawBatch(over, FilamentDrawScheme.BALANCED).allWithinPercent())

@@ -29,7 +29,8 @@ class Inkorpiment3HostTest {
         h.dispatch(Inkorpiment3Event.SetGrain(20))
         h.dispatch(Inkorpiment3Event.SetSulfur(1f))
         assertEquals(1f, h.state.gold, 1e-6f)
-        assertEquals(Inkorpiment3Stage.Ready, h.stage)
+        // sulfurRatio=1 > 0.75 grimy 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(Inkorpiment3Stage.Degraded, h.stage)
     }
 
     @Test

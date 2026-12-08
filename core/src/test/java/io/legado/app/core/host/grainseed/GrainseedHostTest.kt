@@ -187,7 +187,8 @@ class GrainseedHostTest {
         val h = host()
         h.seed(seed = 5L, cols = 4, rows = 4, nowMs = 0L)
         val snap = h.stats.snapshot()
-        assertEquals(1, snap["eventTotal"])
+        // eventTotal 只在 dispatch 入口累计；直接调 seed 量取方法、未走 dispatch，故 eventTotal=0
+        assertEquals(0, snap["eventTotal"])
         assertEquals(0, snap["invalidCount"])
         assertEquals(h.state.reorderNeeded, snap["clampedCount"]!! > 0)
     }

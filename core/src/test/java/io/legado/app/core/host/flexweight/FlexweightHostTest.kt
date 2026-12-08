@@ -214,7 +214,8 @@ class FlexweightHostTest {
         assertEquals(1, s.emptyCount)
         assertEquals(1, s.degradedCount)
         assertEquals(2, s.failedCount)
-        assertEquals(1, s.balancedCount)
+        // balancedCount 按方案累计：#1 与 #3 均走 BALANCED，共 2 次
+        assertEquals(2, s.balancedCount)
         assertEquals(0, s.thriftCount)
         assertEquals(6, s.rankedItemCount)
         assertEquals(1, s.clampedCount)

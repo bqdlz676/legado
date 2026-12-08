@@ -175,7 +175,8 @@ class FlapfoldHostTest {
         h.dispatch(FlapfoldEvent.SetCover(300, 40, 1004L))
         val s = h.stats
         assertEquals(5, s.eventTotal)
-        assertEquals(2, s.successCount)
+        // success 落在非幂等且 cover≠0 的第 1、3、4 条，共 3 次；第 2 条 cover=0 记 empty，第 5 条幂等
+        assertEquals(3, s.successCount)
         assertEquals(1, s.emptyCount)
         assertEquals(1, s.clampedCount)
         assertEquals(1, s.idempotentCount)

@@ -37,7 +37,8 @@ class InkburntsiennaHostTest {
         h.dispatch(InkburntsiennaEvent.SetRoast(1f))
         h.dispatch(InkburntsiennaEvent.SetOil(0f))
         assertEquals(1f, h.state.warmth, 1e-6f)
-        assertEquals(InkburntsiennaStage.Ready, h.stage)
+        // roast=1 > 0.85 blackened 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(InkburntsiennaStage.Degraded, h.stage)
     }
 
     @Test

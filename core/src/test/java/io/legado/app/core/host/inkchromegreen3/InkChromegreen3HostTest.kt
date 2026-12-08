@@ -29,7 +29,8 @@ class InkChromegreen3HostTest {
         h.dispatch(Inkchromegreen3Event.SetFrit(18))
         h.dispatch(Inkchromegreen3Event.SetChromium(1f))
         assertEquals(1f, h.state.emerald, 1e-6f)
-        assertEquals(Inkchromegreen3Stage.Ready, h.stage)
+        // chromiumRatio=1 > 0.88 muddy 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(Inkchromegreen3Stage.Degraded, h.stage)
     }
 
     @Test

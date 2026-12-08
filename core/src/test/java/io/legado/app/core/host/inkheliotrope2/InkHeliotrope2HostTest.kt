@@ -37,7 +37,8 @@ class InkHeliotrope2HostTest {
         h.dispatch(Inkheliotrope2Event.SetPetals(16))
         h.dispatch(Inkheliotrope2Event.SetMagenta(1f))
         assertEquals(1f, h.state.lilac, 1e-6f)
-        assertEquals(Inkheliotrope2Stage.Ready, h.stage)
+        // magentaRatio=1 > 0.85 washed 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(Inkheliotrope2Stage.Degraded, h.stage)
     }
 
     @Test

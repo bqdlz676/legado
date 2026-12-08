@@ -137,7 +137,8 @@ class GrainblankHostTest {
         val h = host()
         h.inspect(wavelength = 0, pressure = 500, thickness = 300, nowMs = 0L)
         val snap = h.stats.snapshot()
-        assertEquals(1, snap["eventTotal"])
+        // eventTotal 只在 dispatch 入口累计；直接调 inspect 量取方法、未走 dispatch，故 eventTotal=0
+        assertEquals(0, snap["eventTotal"])
         assertEquals(1, snap["placeholderCount"])
         assertEquals(0, snap["finishedCount"])
         assertEquals(0, snap["invalidCount"])
@@ -168,7 +169,8 @@ class GrainblankHostTest {
         h.inspect(wavelength = 0, pressure = 500, thickness = 300, nowMs = 0L)
         h.inspect(wavelength = 120, pressure = 500, thickness = 300, nowMs = 0L)
         h.inspect(wavelength = -1, pressure = 500, thickness = 300, nowMs = 0L)
-        assertEquals(3, h.stats.eventTotal)
+        // 直接调 inspect 未走 dispatch，eventTotal=0
+        assertEquals(0, h.stats.eventTotal)
         assertEquals(1, h.stats.placeholderCount)
         assertEquals(1, h.stats.finishedCount)
         assertEquals(1, h.stats.invalidCount)

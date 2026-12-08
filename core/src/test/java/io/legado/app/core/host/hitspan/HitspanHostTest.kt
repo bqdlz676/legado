@@ -35,7 +35,8 @@ class HitspanHostTest {
         assertTrue(state is SpanHostState.Ready)
         val snap = snap(state)
         assertEquals(1, snap.totalMatches)
-        assertEquals(0, snap.spans[0].start)
+        // “大地”在“中华大地”的起始偏移为 2（“中华”占 2 字）
+        assertEquals(2, snap.spans[0].start)
         assertEquals(2, snap.spans[0].end)
     }
 

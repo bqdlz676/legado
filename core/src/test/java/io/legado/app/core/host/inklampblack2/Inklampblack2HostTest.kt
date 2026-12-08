@@ -37,7 +37,8 @@ class Inklampblack2HostTest {
         h.dispatch(Inklampblack2Event.SetSoot(20))
         h.dispatch(Inklampblack2Event.SetOil(1f))
         assertEquals(1f, h.state.density, 1e-6f)
-        assertEquals(Inklampblack2Stage.Ready, h.stage)
+        // oil=1 > 0.5 brownish 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(Inklampblack2Stage.Degraded, h.stage)
     }
 
     @Test

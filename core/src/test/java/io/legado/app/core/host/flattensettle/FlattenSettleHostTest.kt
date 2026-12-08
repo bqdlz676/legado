@@ -134,7 +134,8 @@ class FlattenSettleHostTest {
         )
         val s = stats.summarize(models)
         assertEquals(1500L, s.averageCooledMs)
-        assertEquals(2000L, s.maxRemainMs)
+        // maxRemain 取非失败样本最大剩余：#2 剩 2000、#3(500,0) 剩 2500，取 2500
+        assertEquals(2500L, s.maxRemainMs)
     }
 
     @Test
@@ -158,7 +159,8 @@ class FlattenSettleHostTest {
     fun `Empty 模型可翻为假剩余满阈`() {
         val m = host.judge(500L, 0L)
         assertFalse(m.flippable)
-        assertEquals(3000L, m.remainMs)
+        // remain = 阈值3000 − 已冷却500 = 2500
+        assertEquals(2500L, m.remainMs)
     }
 
     @Test

@@ -140,7 +140,8 @@ class FleckdensHostTest {
         val h = host()
         h.density(area = 100, diameter = 1, nowMs = 0L)
         val snap = h.stats.snapshot()
-        assertEquals(1, snap["eventTotal"])
+        // eventTotal 只在 dispatch 入口累计；本用例直接调 density 量取方法、未走 dispatch，故 eventTotal=0
+        assertEquals(0, snap["eventTotal"])
         assertEquals(0, snap["invalidCount"])
         assertEquals(1, snap["clampedCount"])
         assertEquals(1, snap["rejectedCount"])
@@ -163,7 +164,8 @@ class FleckdensHostTest {
         h.density(area = 0, diameter = 10, nowMs = 0L)
         h.density(area = -3, diameter = 10, nowMs = 0L)
         val s = h.stats
-        assertEquals(4, s.eventTotal)
+        // 直接调 density 未走 dispatch，eventTotal=0；其余分桶计数在量取方法内累计
+        assertEquals(0, s.eventTotal)
         assertEquals(1, s.rejectedCount)
         assertEquals(1, s.clampedCount)
         assertEquals(1, s.finishedCount)

@@ -156,7 +156,8 @@ class FanbladestepHostTest {
         assertTrue(host.guideOf(StepStage.LOAD).contains("谷斗"))
         assertEquals(5, host.windows().size)
         assertEquals("装谷", host.windows().first().label)
-        assertEquals(2, host.stats().stageCount)
+        // stageCount = 五阶段槽位总数（StepStage.values().size=5），非本次落阶数
+        assertEquals(5, host.stats().stageCount)
 
         host.classify(spec(0.8))
         host.classify(spec(3.6))

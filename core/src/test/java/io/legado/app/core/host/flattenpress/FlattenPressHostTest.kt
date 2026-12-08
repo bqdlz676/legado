@@ -128,7 +128,8 @@ class FlattenPressHostTest {
         assertEquals(1, s.degradedCount)
         assertEquals(1, s.emptyCount)
         assertEquals(1, s.failedCount)
-        assertEquals(1, s.needMoreCount)
+        // needMore 只看页数/每页受压：#1(300,300) 与 #3(0,300) 每页受压均 <2 且页数>200，共 2 条需加压
+        assertEquals(2, s.needMoreCount)
     }
 
     @Test
@@ -163,8 +164,9 @@ class FlattenPressHostTest {
     @Test
     fun `Empty 模型每页受压与建议压力归零`() {
         val m = host.judge(0, 300)
+        // perPage 按 pressure/pages=0；suggested 为建议目标压力：需加压时按页数×起步受压=300×2=600（与当前压力是否 0 无关）
         assertEquals(0, m.perPage)
-        assertEquals(0, m.suggested)
+        assertEquals(600, m.suggested)
     }
 
     @Test

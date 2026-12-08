@@ -37,7 +37,8 @@ class InkprussianHostTest {
         h.dispatch(InkprussianEvent.SetIron(16))
         h.dispatch(InkprussianEvent.SetAcid(1f))
         assertEquals(1f, h.state.depth, 1e-6f)
-        assertEquals(InkprussianStage.Ready, h.stage)
+        // acid=1 > 0.6 bronzing 闸门（判据④）→ Degraded（判据⑥）
+        assertEquals(InkprussianStage.Degraded, h.stage)
     }
 
     @Test

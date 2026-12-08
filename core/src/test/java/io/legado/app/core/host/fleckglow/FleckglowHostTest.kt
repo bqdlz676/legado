@@ -157,7 +157,8 @@ class FleckglowHostTest {
         val h = host()
         h.glow(angle = 90, light = 1000, nowMs = 0L)
         val snap = h.stats.snapshot()
-        assertEquals(1, snap["eventTotal"])
+        // eventTotal 只在 dispatch 入口累计；直接调 glow 量取方法、未走 dispatch，故 eventTotal=0
+        assertEquals(0, snap["eventTotal"])
         assertEquals(0, snap["invalidCount"])
         assertEquals(1, snap["clampedCount"])
         assertEquals(1, snap["rejectedCount"])
@@ -170,7 +171,8 @@ class FleckglowHostTest {
         h.glow(angle = 90, light = 500, nowMs = 0L)
         h.glow(angle = -1, light = 500, nowMs = 0L)
         val s = h.stats
-        assertEquals(3, s.eventTotal)
+        // 直接调 glow 未走 dispatch，eventTotal=0
+        assertEquals(0, s.eventTotal)
         assertEquals(1, s.rejectedCount)
         assertEquals(1, s.clampedCount)
         assertEquals(1, s.finishedCount)

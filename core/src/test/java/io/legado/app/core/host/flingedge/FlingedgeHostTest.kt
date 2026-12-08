@@ -176,13 +176,15 @@ class FlingedgeHostTest {
         val s = h.stats
         assertEquals(5, s.eventTotal)
         assertEquals(1, s.rejectedCount)
-        assertEquals(2, s.edgeHitCount)
+        // edgeHit 命中顶/底/回弹：#2 顶、#3 顶、#4 底（offset=700 达 scrollable=700），共 3 次
+        assertEquals(3, s.edgeHitCount)
         assertEquals(1, s.degradedCount)
         assertEquals(4, s.assessCount)
 
         h.dispatch(EdgeEvent.Reset)
         assertEquals(5, h.stats.eventTotal)
-        assertEquals(2, h.stats.edgeHitCount)
+        // Reset 不清累计统计，edgeHitCount 保留 3
+        assertEquals(3, h.stats.edgeHitCount)
         assertTrue(h.state is EdgeHostState.Empty)
     }
 
