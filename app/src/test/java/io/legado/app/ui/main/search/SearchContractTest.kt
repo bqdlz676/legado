@@ -140,8 +140,8 @@ class SearchContractTest {
     @Test
     fun `offline and error bodies expose retry action via overlay spec`() {
         // 重试入口由浮层分区规格表声明；兜底文案标签仍收口在 SearchTokens。
-        assertTrue("失败分区必须给重试入口", ShelfSearch.specOf(ShelfSearch.OverlayBody.ERROR).hasRetryAction)
-        assertTrue("离线分区必须给重试入口", ShelfSearch.specOf(ShelfSearch.OverlayBody.OFFLINE).hasRetryAction)
+        assertEquals(true, ShelfSearch.specOf(ShelfSearch.OverlayBody.ERROR).hasRetryAction, "失败分区必须给重试入口")
+        assertEquals(true, ShelfSearch.specOf(ShelfSearch.OverlayBody.OFFLINE).hasRetryAction, "离线分区必须给重试入口")
         assertTrue(read("SearchTokens.kt").contains(SearchTokens.RETRY_LABEL))
     }
 

@@ -87,7 +87,7 @@ class SandboxSceneTest {
     fun `占领城池光柱转朱砂且粒子下落`() {
         val city = CityNode("xiyang", "夕阳", 34.0, 110.0, CityTier.CAPITAL, occupied = true)
         assertEquals(SandboxTokens.textAccent, city.pillarColor())
-        assertTrue(city.particlesFall())
+        assertEquals(true, city.particlesFall())
     }
 
     @Test

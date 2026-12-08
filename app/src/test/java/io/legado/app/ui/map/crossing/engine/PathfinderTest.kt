@@ -87,7 +87,7 @@ class PathfinderTest {
     fun `watchedBy 半径内通视为真、半径外为假`() {
         val finder = Pathfinder(plainMap(), "clear")
         val enemy = Cell(15, 15)
-        assertTrue(finder.watchedBy(enemy, Cell(16, 16), 4))
+        assertEquals(true, finder.watchedBy(enemy, Cell(16, 16), 4))
         assertFalse(finder.watchedBy(enemy, Cell(0, 0), 4))
     }
 
