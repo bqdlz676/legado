@@ -124,13 +124,15 @@ class TouranchorHostTest {
         assertEquals(1, host.stats().invalid)
     }
 
-    // 钳位 · 目标 x 为负钳到 0，计 clamped，状态降为 Degraded。
+    // 非法字段 · 目标 x 为负：主件 KDoc 口径为整帧驳回、不进快照，计 invalid；target 保持 null，stage 回 Empty。
     @Test
     fun `negative target x clamped to zero`() {
         val host = hostWith(x = -40, y = 300)
-        assertEquals(0, host.state().target!!.x)
-        assertEquals(1, host.stats().clamped)
-        assertEquals(TouranchorStage.Degraded, host.stage())
+        // 主件 29「目标坐标或尺寸为负整帧驳回」、92-96 守卫早退不置 target；refreshStage target==null 优先落 Empty（193-195）。
+        assertEquals(1, host.stats().invalid)
+        assertEquals(0, host.stats().clamped)
+        assertEquals(null, host.state().target)
+        assertEquals(TouranchorStage.Empty, host.stage())
     }
 
     // 失败 · 气泡宽高同时超出屏宽屏高：无法落位，进入 Failed。

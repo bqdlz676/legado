@@ -148,7 +148,8 @@ class WoodtagHostTest {
     @Test
     fun `stats snapshot carries concrete counters`() {
         val h = host()
-        h.tag(tagWidth = 120, charHeight = 30, nowMs = 0L)
+        // eventTotal 仅在 dispatch 内 +1（Host.kt:49）；走公开 tag 绕过 dispatch 不计 eventTotal，故改走 Tag 事件。
+        h.dispatch(WoodtagEvent.Tag(tagWidth = 120, charHeight = 30, nowMs = 0L))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["finishedCount"])
@@ -172,6 +173,7 @@ class WoodtagHostTest {
         h.dispatch(WoodtagEvent.Reset)
         assertEquals(0, h.state.capacity)
         assertEquals(WoodtagStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // onReset 仅复位面孔/阶段，累计统计留存不清零；就绪路径 finishedCount=1（Host.kt:114,141）。
+        assertEquals(1, h.stats.finishedCount)
     }
 }

@@ -127,12 +127,13 @@ class TranspairHostTest {
         h.align("", "", 1000L)
         h.align("甲。", "译甲。", -5L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["aligns"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["unequal"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 为 Map<String, Long>，断言对齐 Long 字面量（值不变）。
+        assertEquals(4L, snap["aligns"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["unequal"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["invalid"])
     }
 
     @Test

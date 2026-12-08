@@ -130,13 +130,14 @@ class TransblankzHostTest {
         h.inspect("原文", "译文", listOf("a", "b"), 2, 1000L)
         h.inspect("原文", "译文", emptyList(), -1, 1000L)
         val snap = h.stats().snapshot()
-        assertEquals(6, snap["inspects"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["sourceBlank"])
-        assertEquals(1, snap["targetBlank"])
-        assertEquals(1, snap["engineFailed"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 为 Map<String, Long>，断言对齐 Long 字面量（值不变）。
+        assertEquals(6L, snap["inspects"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["sourceBlank"])
+        assertEquals(1L, snap["targetBlank"])
+        assertEquals(1L, snap["engineFailed"])
+        assertEquals(1L, snap["invalid"])
     }
 
     @Test

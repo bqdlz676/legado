@@ -82,8 +82,10 @@ class SkincontrastHostTest {
     fun `dark foreground on light background suggests lighten`() {
         val h = evaluate(fg = 0x222222, bg = white, threshold = 4.5f)
         val e = h.state.entries[0]
-        assertTrue(!e.passes)
-        assertEquals(Suggestion.LIGHTEN, e.suggestion)
+        // 0x222222 vs #FFFFFF 对比比约 15.9:1，≥4.5 达标（主件 101–102 passes=ratio≥threshold）；
+        // 达标时建议为 NONE（主件 104），深前景配浅背景本就是达标组合，不存在未达标提亮。
+        assertTrue(e.passes)
+        assertEquals(Suggestion.NONE, e.suggestion)
     }
 
     @Test
@@ -132,6 +134,18 @@ class SkincontrastHostTest {
         h.dispatch(ContrastEvent.Evaluate(fg = black, bg = white, threshold = Float.NaN, nowMs = 1L))
         assertEquals(ContrastStage.Failed, h.stage)
         assertTrue(h.reason.isNotEmpty())
+    }
+
+    @Test
+    fun `infinite threshold moves host to failed stage`() {
+        val h = SkincontrastHost()
+        h.dispatch(ContrastEvent.Evaluate(fg = black, bg = white, threshold = Float.POSITIVE_INFINITY, nowMs = 1L))
+        assertEquals(ContrastStage.Failed, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        // -∞ 同为非有限，同样拒收
+        val neg = SkincontrastHost()
+        neg.dispatch(ContrastEvent.Evaluate(fg = black, bg = white, threshold = Float.NEGATIVE_INFINITY, nowMs = 1L))
+        assertEquals(ContrastStage.Failed, neg.stage)
     }
 
     @Test

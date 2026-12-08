@@ -91,6 +91,18 @@ class Shelfmutule5HostTest {
     }
 
     @Test
+    fun `re-issuing block after crowd does not double count`() {
+        val h = Shelfmutule5Host()
+        h.dispatch(Shelfmutule5Event.SetBlock(70))
+        h.dispatch(Shelfmutule5Event.SetGuttae(16))
+        assertEquals(1, h.stats.crowdedCount)
+        // 同态再发托深：拥挤仍成立，托深事件只回读，计数不再增加。
+        h.dispatch(Shelfmutule5Event.SetBlock(60))
+        assertTrue(h.state.crowded)
+        assertEquals(1, h.stats.crowdedCount)
+    }
+
+    @Test
     fun `guttae at fifteen stays not crowded`() {
         val h = Shelfmutule5Host()
         h.dispatch(Shelfmutule5Event.SetBlock(70))

@@ -172,8 +172,10 @@ class SpeckblankHostTest {
     @Test
     fun `stats snapshot carries concrete counters`() {
         val h = host()
-        h.diagnose(count = 0, radius = 1, area = 0L, nowMs = 0L)
-        h.diagnose(count = 3, radius = -2, area = 5L, nowMs = 0L)
+        // eventTotal 仅在事件入口 dispatch 打点（Host.kt:43），需走 Diagnose 事件而非直调 diagnose；
+        // 直调 diagnose 绕过 dispatch，eventTotal 不增。
+        h.dispatch(SpeckblankEvent.Diagnose(count = 0, radius = 1, area = 0L, nowMs = 0L))
+        h.dispatch(SpeckblankEvent.Diagnose(count = 3, radius = -2, area = 5L, nowMs = 0L))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
         assertEquals(1, snap["zeroSpotsCount"])

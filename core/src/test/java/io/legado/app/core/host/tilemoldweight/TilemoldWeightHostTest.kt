@@ -50,8 +50,9 @@ class TilemoldWeightHostTest {
 
     @Test
     fun `两套方案可切换且榜首可不同`() {
-        // 构造翻转例：均衡下 B 靠前，重产量下 A 靠前。
-        val slots = listOf(KilnSlot("A", 10, 0.2), KilnSlot("B", 3, 0.9))
+        // 翻转例：A 层数高、成品率低；B 层数低、成品率高。取 yield=0.1/1.0 避免均衡下两路抵消并列，
+        // 均衡(0.5,0.5) 下 B=0.65>A=0.55 靠前，重产量(0.7,0.3) 下 A=0.73>B=0.51 靠前。
+        val slots = listOf(KilnSlot("A", 10, 0.1), KilnSlot("B", 3, 1.0))
         val balanced = host.rank(slots, WeightScheme.BALANCED, 10)
         val output = host.rank(slots, WeightScheme.OUTPUT_FIRST, 10)
         assertTrue(balanced.topK.first().id != output.topK.first().id)

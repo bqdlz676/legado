@@ -70,6 +70,18 @@ class ShelfswingHostTest {
     }
 
     @Test
+    fun `re-issuing weight after latch does not double count`() {
+        val h = ShelfswingHost()
+        h.dispatch(ShelfswingEvent.SetFlip(90f))
+        h.dispatch(ShelfswingEvent.SetWeight(15f))
+        assertEquals(1, h.stats.latchCount)
+        // 同态再发书重：锁止仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfswingEvent.SetWeight(12f))
+        assertTrue(h.state.latch)
+        assertEquals(1, h.stats.latchCount)
+    }
+
+    @Test
     fun `heavy load on steep flip latches and counts latch`() {
         val h = ShelfswingHost()
         h.dispatch(ShelfswingEvent.SetFlip(90f))

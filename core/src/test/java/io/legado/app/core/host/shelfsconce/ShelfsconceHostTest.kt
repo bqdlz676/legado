@@ -46,6 +46,18 @@ class ShelfsconceHostTest {
     }
 
     @Test
+    fun `re-issuing book after need more does not double count`() {
+        val h = ShelfsconceHost()
+        h.dispatch(ShelfsconceEvent.SetLamp(1))
+        h.dispatch(ShelfsconceEvent.SetBook(100))
+        assertEquals(1, h.stats.needMoreCount)
+        // 同态再发书数：补灯仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfsconceEvent.SetBook(80))
+        assertTrue(h.state.needMore)
+        assertEquals(1, h.stats.needMoreCount)
+    }
+
+    @Test
     fun `coverage caps at one`() {
         val h = ShelfsconceHost()
         h.dispatch(ShelfsconceEvent.SetLamp(12))

@@ -151,7 +151,8 @@ class SourceblankHostTest {
         host.accept(BlankEvent.DataMissing("空态数据缺失"))
         val guarded = host.accept(BlankEvent.Evaluate(emptyList(), emptyList()))
         assertTrue(guarded.state is BlankHostState.Failed)
-        assertEquals("空态数据缺失", guarded.reason)
+        // Failed 守卫回执 reason 为固定拦截文案（Host.kt:77-80「数据缺失态，事件被驳回」），不回带首次 DataMissing 的首因；mark INVALID 保留。
+        assertEquals("数据缺失态，事件被驳回", guarded.reason)
         assertEquals(BlankMark.INVALID, guarded.mark)
     }
 

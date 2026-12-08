@@ -69,7 +69,9 @@ class TautWeightHostTest {
 
     @Test
     fun `同一批条目两套方案复合分不同`() {
-        val items = listOf(item("a", 80.0, 20.0))
+        // 取两段不等的条目：elasticity=80、100−wear=60（wear=40），换权重后总分才会不同；
+        // 若两段相等（如 wear=20 → 100−wear=80），权重换比例总和不变，两方案分数相同。
+        val items = listOf(item("a", 80.0, 40.0))
         val balanced = host().rank(items, WeightScheme.BALANCED, 1, nowMs)
         val saver = host().rank(items, WeightScheme.HIDE_SAVER, 1, nowMs)
         val b = (balanced as TautWeightState.Ready).entries[0].compositeScore

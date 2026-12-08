@@ -163,4 +163,16 @@ class ShelfplumbHostTest {
         val emptySnap = ShelfplumbStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `infinite deviation in either direction enters failed`() {
+        val pos = ShelfplumbHost()
+        pos.dispatch(ShelfplumbEvent.SetDeviation(Float.POSITIVE_INFINITY))
+        assertEquals(ShelfplumbStage.Failed, pos.stage)
+        assertTrue(pos.reason != null)
+        val neg = ShelfplumbHost()
+        neg.dispatch(ShelfplumbEvent.SetDeviation(Float.NEGATIVE_INFINITY))
+        assertEquals(ShelfplumbStage.Failed, neg.stage)
+        assertTrue(neg.reason != null)
+    }
 }

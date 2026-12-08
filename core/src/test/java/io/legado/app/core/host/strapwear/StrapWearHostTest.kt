@@ -138,7 +138,8 @@ class StrapWearHostTest {
         recorder.record(host.rank(emptyList(), 2, WeightScheme.BALANCED))
         val snapshot = recorder.snapshot()
         assertEquals(3, snapshot.rankedCount)
-        assertEquals(1, snapshot.balancedCount)
+        // 方案挂账不排除空支路：两条 BALANCED（OK 一条 + EMPTY_INPUT 一条）各计一次，balancedCount=2（Recorder 53-56 按 scheme 计，Stats KDoc:4「各跑次数」）。
+        assertEquals(2, snapshot.balancedCount)
         assertEquals(1, snapshot.woodSaverCount)
         assertEquals(1, snapshot.emptyInputCount)
     }

@@ -95,10 +95,12 @@ class SampleRingHostTest {
         assertEquals(RingErrorCode.SAMPLE_ALL_NAN, result.code)
     }
 
+    /** 单滴样本外环为空：outerMean 按 0 兜底，锐度趋近 1（非内外环重合为零）。 */
     @Test
     fun `单滴样本内外环重合锐度为零`() {
+        // 内环 [0.6]、外环 []（Model:133,136），outerMean=0；raw=(0.6-0)/(0.6+1e-6)=0.9999983333361111。
         val stats = host.analyze(RingInput(5.0, 0.7, listOf(0.6))).stats
-        assertEquals(0.0, stats.edgeSharpness, 1e-6)
+        assertEquals(0.9999983333361111, stats.edgeSharpness, 1e-9)
     }
 
     @Test

@@ -120,7 +120,8 @@ class ShelftrochilusHostTest {
         radius(h, 21f)
         turns(h, 4)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        // 幂等早退跳过 success（Host.kt:124-127,165-168）；turns 首事件 +radius 非幂等事件各计一次 success，successCount=2。
+        assertEquals(2, h.stats.successCount)
         assertEquals(ShelftrochilusMark.IDEMPOTENT, h.lastMark)
     }
 

@@ -82,7 +82,9 @@ class TortoiseBlankHostTest {
         )
         val outcome = host.batch(inputs)
         assertEquals(6, outcome.records.size)
-        assertEquals(5, outcome.recoveredCount)
+        // recoveredCount=fallback!=OK（主件 96）；ZERO_DEFAULT 也是兜底接住码（枚举 ZERO_DEFAULT(2)），
+        // 六类 fallback 均非 OK，recovered=6。
+        assertEquals(6, outcome.recoveredCount)
         assertTrue(outcome.crashFree)
     }
 

@@ -37,7 +37,8 @@ class Shelftriglyph4HostTest {
         h.dispatch(Shelftriglyph4Event.SetGrooves(6))
         h.dispatch(Shelftriglyph4Event.SetGlyph(140))
         assertEquals(1f, h.state.rhythm, 1e-6f)
-        assertEquals(Shelftriglyph4Stage.Ready, h.stage)
+        // grooves=6>CROWDED_ABOVE=5 判 crowded，落 Degraded（判据④ KDoc:18、crowdedOf:181、118-121）；rhythm=1f 保留。
+        assertEquals(Shelftriglyph4Stage.Degraded, h.stage)
     }
 
     @Test

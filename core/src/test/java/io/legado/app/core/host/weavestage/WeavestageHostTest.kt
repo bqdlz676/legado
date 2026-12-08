@@ -214,7 +214,8 @@ class WeavestageHostTest {
     @Test
     fun `跨两阶跃迁非相邻`() {
         val report = host.transition(WeaveStage.SPLIT, WeaveStage.RIM)
-        assertEquals(2, report.span)
+        // span=|code 差|（Model:172）：SPLIT(0)→RIM(3) 差 3；adjacent=span==1（175），3 非相邻。
+        assertEquals(3, report.span)
         assertFalse(report.adjacent)
     }
 

@@ -129,11 +129,12 @@ class TrimedgeHostTest {
         h.probe(0, 1200, 60, 3L)
         h.probe(-1, 1200, 60, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["failed"])
+        // snapshot 为 Map<String, Long>，断言对齐 Long 字面量（值不变）。
+        assertEquals(4L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["failed"])
     }
 
     @Test
@@ -144,10 +145,11 @@ class TrimedgeHostTest {
         h.probe(100, 400, 60, 3L)
         h.probe(-3, 1200, 60, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["narrow"])
-        assertEquals(1, snap["zeroPage"])
-        assertEquals(1, snap["overflow"])
-        assertEquals(1, snap["negativeInput"])
+        // snapshot 为 Map<String, Long>，断言对齐 Long 字面量（值不变）。
+        assertEquals(1L, snap["narrow"])
+        assertEquals(1L, snap["zeroPage"])
+        assertEquals(1L, snap["overflow"])
+        assertEquals(1L, snap["negativeInput"])
     }
 
     @Test
@@ -156,7 +158,8 @@ class TrimedgeHostTest {
         h.probe(800, 1200, 60, 100L)
         h.accept(TrimEdgeEvent.Reset)
         assertEquals(TrimEdgeStage.Empty, h.stage())
-        assertEquals("", h.state().reason)
+        // reset 回 blankState，默认 reason=REASON_OK="ok"（主件 155、168、175）。
+        assertEquals("ok", h.state().reason)
         assertEquals(0, h.state().contentWidth)
     }
 

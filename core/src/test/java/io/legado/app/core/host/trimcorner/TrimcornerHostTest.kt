@@ -64,7 +64,8 @@ class TrimcornerHostTest {
         val r = h.probe(120, 120, 100, 10L)
         assertEquals(TrimCornerStage.Degraded, h.stage())
         assertEquals(60, r.radius)
-        assertEquals(30, r.arcSegments)
+        // 弧段：perCorner=radius/8 整除，segments=perCorner×4（主件 126-128、SEGMENT_DIVISOR=8）；60/8=7×4=28。
+        assertEquals(28, r.arcSegments)
         assertEquals("overflow", r.reason)
     }
 
@@ -127,11 +128,12 @@ class TrimcornerHostTest {
         h.probe(0, 600, 24, 3L)
         h.probe(-2, 600, 24, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["failed"])
+        // snapshot 为 Map<String, Long>，断言对齐 Long 字面量（值不变）。
+        assertEquals(4L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["failed"])
     }
 
     @Test
@@ -142,10 +144,11 @@ class TrimcornerHostTest {
         h.probe(-2, 600, 24, 3L)
         h.probe(0, 600, 24, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["rightAngle"])
-        assertEquals(1, snap["overflow"])
-        assertEquals(1, snap["negativeInput"])
-        assertEquals(1, snap["zeroPage"])
+        // snapshot 为 Map<String, Long>，断言对齐 Long 字面量（值不变）。
+        assertEquals(1L, snap["rightAngle"])
+        assertEquals(1L, snap["overflow"])
+        assertEquals(1L, snap["negativeInput"])
+        assertEquals(1L, snap["zeroPage"])
     }
 
     @Test
@@ -154,7 +157,8 @@ class TrimcornerHostTest {
         h.probe(400, 600, 24, 100L)
         h.accept(TrimCornerEvent.Reset)
         assertEquals(TrimCornerStage.Empty, h.stage())
-        assertEquals("", h.state().reason)
+        // reset 回 blankState，默认 reason=REASON_OK="ok"（主件 118、132、139）。
+        assertEquals("ok", h.state().reason)
         assertEquals(0, h.state().radius)
     }
 

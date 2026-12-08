@@ -198,7 +198,8 @@ class SilkskeinweightHostTest {
         assertEquals("均衡", h.schemeLabel(WeightScheme.BALANCED))
         assertEquals("精细优先", h.schemeLabel(WeightScheme.FINE_FIRST))
         assertEquals(0.5, h.schemeWeights(WeightScheme.BALANCED).first, 1e-9)
-        assertEquals(0.3, h.schemeWeights(WeightScheme.BALANCED).second, 1e-9)
+        // BALANCED 两段各半（Model.kt:15 BALANCED(0.5,0.5)），second=0.5；0.3 为 FINE_FIRST 耗线权重。
+        assertEquals(0.5, h.schemeWeights(WeightScheme.BALANCED).second, 1e-9)
         assertEquals(0.7, h.schemeWeights(WeightScheme.FINE_FIRST).first, 1e-9)
         assertEquals(0.3, h.schemeWeights(WeightScheme.FINE_FIRST).second, 1e-9)
     }

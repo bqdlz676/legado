@@ -77,14 +77,15 @@ class TourmaskHostTest {
         assertEquals(0, host.state().right.width)
     }
 
-    // 钳位 · x 为负：钳到 0，计 clamped，状态降为 Degraded。
+    // 非法字段 · x 为负：主件 KDoc 口径为整帧驳回、不进快照，计 invalid；target 保持 null，stage 回 Empty。
     @Test
     fun `negative x clamped to zero`() {
         val host = hostWith(x = -50, y = 100, w = 200, h = 150, screenW = 800, screenH = 600)
-        assertEquals(0, host.state().target!!.x)
-        assertTrue(host.state().clamped)
-        assertEquals(1, host.stats().clamped)
-        assertEquals(TourmaskStage.Degraded, host.stage())
+        // 主件 29「目标坐标或尺寸为负整帧驳回」、80-84 守卫早退不置 target；refreshStage target==null 优先落 Empty（136-137）。
+        assertEquals(1, host.stats().invalid)
+        assertEquals(0, host.stats().clamped)
+        assertEquals(null, host.state().target)
+        assertEquals(TourmaskStage.Empty, host.stage())
     }
 
     // 钳位 · 右缘溢出：宽按剩余屏宽收窄到 100。

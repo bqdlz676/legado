@@ -32,8 +32,9 @@ class WarmqueueHostTest {
     fun `completed chapters are removed from pending`() {
         val h = dispatch(listOf(1, 2, 3), completed = listOf(2))
         assertEquals(listOf(1, 3), h.state.pending)
-        assertEquals(listOf(1), h.state.batch)
-        assertEquals(1, h.state.remaining)
+        // 剔除 completed=2 后 unique=[1,3] 共 2 条；默认并发=2（Model:65），batch 发满 [1,3]，remaining=2−2=0（主件 71）。
+        assertEquals(listOf(1, 3), h.state.batch)
+        assertEquals(0, h.state.remaining)
     }
 
     @Test
@@ -136,7 +137,8 @@ class WarmqueueHostTest {
     fun `completed entry absent from pending is ignored`() {
         val h = dispatch(listOf(1, 2), completed = listOf(9))
         assertEquals(listOf(1, 2), h.state.pending)
-        assertEquals(1, h.state.remaining)
+        // 并发 2 发满两条，remaining=2−2=0（主件 71）；completed=9 不在 pending 被忽略。
+        assertEquals(0, h.state.remaining)
     }
 
     @Test

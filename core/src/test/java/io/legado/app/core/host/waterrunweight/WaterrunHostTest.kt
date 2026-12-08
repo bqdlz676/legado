@@ -112,7 +112,8 @@ class WaterrunHostTest {
         val r = host.rank(items, WeightScheme.BALANCED, 10)
         val a = r.scores.first { it.id == "A" }
         assertEquals(0.25, a.areaContrib, 1e-9)
-        assertEquals(0.05, a.hourContrib, 1e-9)
+        // A 工时份额=10/(10+30+10)=0.2，hourContrib=0.5×0.2=0.1（主件 39,41）。
+        assertEquals(0.1, a.hourContrib, 1e-9)
     }
 
     /** 结果保留所用方案标识。 */

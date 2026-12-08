@@ -78,6 +78,18 @@ class ShelfplinthHostTest {
     }
 
     @Test
+    fun `re-issuing gap after snug does not double count`() {
+        val h = ShelfplinthHost()
+        h.dispatch(ShelfplinthEvent.SetHeight(0f))
+        h.dispatch(ShelfplinthEvent.SetGap(60f))
+        assertEquals(1, h.stats.snugAgainstWallCount)
+        // 同态再发离墙距：贴墙仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfplinthEvent.SetGap(50f))
+        assertTrue(h.state.snugAgainstWall)
+        assertEquals(1, h.stats.snugAgainstWallCount)
+    }
+
+    @Test
     fun `snug boundary excludes exactly zero three margin`() {
         val h = ShelfplinthHost()
         h.dispatch(ShelfplinthEvent.SetHeight(90f))

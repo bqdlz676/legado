@@ -149,6 +149,22 @@ class ShelfSortHostTest {
         assertEquals(0f, sortedOf(result).first { it.id == "b2" }.progress)
     }
 
+    @Test
+    fun `non finite progress falls back to zero in compare`() {
+        val books = listOf(
+            book("b1", progress = Float.NaN),
+            book("b2", progress = 0.4f),
+            book("b3", progress = Float.POSITIVE_INFINITY),
+        )
+        val result = hostWith(books).accept(SortEvent.SetKey(SortKey.PROGRESS))
+        // NaN / ±∞ 归 0 兜底，不顶到端部：两个坏进度按 0 排在 0.4 之前，保持并列在前。
+        val ids = sortedOf(result).map { it.id }
+        assertTrue(ids.indexOf("b1") < ids.indexOf("b2"))
+        assertTrue(ids.indexOf("b3") < ids.indexOf("b2"))
+        val ready = result.state as SortHostState.Ready
+        assertEquals(0, ready.missing)
+    }
+
     // §3 判据 5 · Reset 回到 NAME + ASC，已加载书籍保留。
     @Test
     fun `reset restores name key and ascending order`() {

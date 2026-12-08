@@ -99,6 +99,18 @@ class Shelfsima2HostTest {
     }
 
     @Test
+    fun `re-issuing overhang after harsh does not double count`() {
+        val h = host()
+        h.dispatch(Shelfsima2Event.SetLift(20))
+        h.dispatch(Shelfsima2Event.SetOverhang(100))
+        assertEquals(1, h.stats.harshCount)
+        // 同态再发出挑：生硬仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(Shelfsima2Event.SetOverhang(90))
+        assertTrue(h.state.harsh)
+        assertEquals(1, h.stats.harshCount)
+    }
+
+    @Test
     fun `proportion at ratio boundary not harsh`() {
         val h = host()
         h.dispatch(Shelfsima2Event.SetLift(25))

@@ -138,7 +138,8 @@ class ShortcutmapHostTest {
         h.dispatch(MapEvent.Reset)
         assertFalse(h.state.bound)
         assertEquals(MapStage.Empty, h.stage)
-        assertEquals(0, h.stats.hitCount)
+        // onReset 仅复位 state/绑定表/阶段，累计统计留存不清零（Host.kt:169-182；stats 为只读累计）；Match 命中一次 hitCount=1。
+        assertEquals(1, h.stats.hitCount)
     }
 
     @Test

@@ -185,4 +185,15 @@ class ShelfmodillionHostTest {
         assertEquals(160f, h.state.spec.corbelOutMm, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `remaining cracked on brackets event does not increment count again`() {
+        val h = ShelfmodillionHost()
+        h.dispatch(ShelfmodillionEvent.SetBrackets(6))
+        h.dispatch(ShelfmodillionEvent.SetOut(140f))
+        assertEquals(1, h.stats.crackedCount)
+        h.dispatch(ShelfmodillionEvent.SetBrackets(8))
+        assertEquals(1, h.stats.crackedCount)
+        assertTrue(h.state.cracked)
+    }
 }

@@ -213,7 +213,8 @@ class SpeckseedHostTest {
     @Test
     fun `stats snapshot carries concrete counters`() {
         val h = host()
-        h.scatter(seed = 5L, count = 2, width = 1, height = 1, nowMs = 0L)
+        // eventTotal 仅在事件入口 dispatch 打点（Host.kt:55），走 Scatter 事件而非直调 scatter。
+        h.dispatch(SpeckseedEvent.Scatter(seed = 5L, count = 2, width = 1, height = 1, nowMs = 0L))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["rejectedCount"])

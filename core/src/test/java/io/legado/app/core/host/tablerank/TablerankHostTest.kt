@@ -65,9 +65,11 @@ class TablerankHostTest {
     fun `single row unique rate is full`() {
         val h = host()
         val state = h.probe(frame(listOf("a", "b"), listOf(listOf("甲", "一"))), 1000L)
-        val ready = state as TablerankState.Ready
-        assertEquals(1.0, ready.columns[0].uniqueRate, 1e-9)
-        assertEquals(1.0, ready.columns[1].uniqueRate, 1e-9)
+        // 单行：numeric/date 率均 0，score=0.2×uniqueRate=0.2<WEAK_SCORE=0.34，weak=true 落 Degraded（Host.kt:76-78,123,148-151）；uniqueRate 仍为 1.0。
+        val degraded = state as TablerankState.Degraded
+        assertEquals(true, degraded.weak)
+        assertEquals(1.0, degraded.columns[0].uniqueRate, 1e-9)
+        assertEquals(1.0, degraded.columns[1].uniqueRate, 1e-9)
     }
 
     @Test

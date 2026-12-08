@@ -187,4 +187,15 @@ class ShelfpulvinusHostTest {
         // 降级锁存粘性：即便参数回到良好区间，阶段仍为 Degraded。
         assertEquals(ShelfpulvinusStage.Degraded, h.stage)
     }
+
+    @Test
+    fun `remaining cracked on height event does not increment count again`() {
+        val h = ShelfpulvinusHost()
+        h.dispatch(ShelfpulvinusEvent.SetHeight(60f))
+        h.dispatch(ShelfpulvinusEvent.SetArea(50f))
+        assertEquals(1, h.stats.crackedCount)
+        h.dispatch(ShelfpulvinusEvent.SetHeight(80f))
+        assertEquals(1, h.stats.crackedCount)
+        assertTrue(h.state.cracked)
+    }
 }

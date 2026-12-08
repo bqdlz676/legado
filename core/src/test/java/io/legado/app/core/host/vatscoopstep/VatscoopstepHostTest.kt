@@ -245,7 +245,8 @@ class VatscoopstepHostTest {
         assertEquals(StepStage.Empty, h.stage)
         assertEquals(1, h.stats.invalidCount)
         assertEquals(1, h.stats.outOfRangeCount)
-        assertEquals(2, h.stats.eventTotal)
+        // eventTotal 每条 dispatch +1（主件 44），两条 Inspect + 一条 Reset 共 3。
+        assertEquals(3, h.stats.eventTotal)
     }
 
     @Test

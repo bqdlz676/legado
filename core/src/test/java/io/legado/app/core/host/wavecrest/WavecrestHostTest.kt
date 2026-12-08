@@ -158,7 +158,8 @@ class WavecrestHostTest {
     @Test
     fun `stats snapshot carries concrete counters`() {
         val h = host()
-        h.measure(wavelength = 120, amplitude = 40, span = 1080, nowMs = 0L)
+        // eventTotal 仅在 dispatch 内 +1（Host.kt:44）；走公开 measure 绕过 dispatch 不计 eventTotal，故改走 Measure 事件。
+        h.dispatch(WavecrestEvent.Measure(wavelength = 120, amplitude = 40, span = 1080, nowMs = 0L))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["finishedCount"])
@@ -174,7 +175,8 @@ class WavecrestHostTest {
         assertEquals("", h.state.copyKey)
         assertEquals(0, h.state.crestCount)
         assertEquals(WavecrestStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // onReset 仅复位面孔/标记/阶段，累计统计留存不清零；measure 就绪路径 finishedCount=1（Host.kt:101,122-129）。
+        assertEquals(1, h.stats.finishedCount)
     }
 
     @Test

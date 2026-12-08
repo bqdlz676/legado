@@ -43,6 +43,18 @@ class ShelvesplineHostTest {
     }
 
     @Test
+    fun `re-issuing count after slip does not double count`() {
+        val h = ShelvesplineHost()
+        h.dispatch(ShelvesplineEvent.SetCount(2))
+        h.dispatch(ShelvesplineEvent.SetWidth(2f))
+        assertEquals(1, h.stats.slippingCount)
+        // 同态再发槽数：打滑仍成立，槽数事件只回读，计数不再增加。
+        h.dispatch(ShelvesplineEvent.SetCount(3))
+        assertTrue(h.state.slipping)
+        assertEquals(1, h.stats.slippingCount)
+    }
+
+    @Test
     fun `thin few splines yield low smoothness and slip`() {
         val h = ShelvesplineHost()
         h.dispatch(ShelvesplineEvent.SetCount(2))

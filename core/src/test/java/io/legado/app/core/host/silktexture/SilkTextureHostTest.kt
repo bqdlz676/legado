@@ -34,7 +34,8 @@ class SilkTextureHostTest {
         assertEquals(4f, h.state.spec.grainScale, 1e-4f)
         h.dispatch(SilkTextureEvent.SetSpec(SilkSpec(grainScale = 0.1f, weaveAngleDeg = 0f, opacity = 0.1f, seed = 0)))
         assertEquals(0.5f, h.state.spec.grainScale, 1e-4f)
-        assertEquals(1, h.stats.clampedCount)
+        // 预置 hostWithSpec(grain=9) 已 clamped 一次，本事件 grain=0.1 越下界再计一次，clampedCount=2（Host.kt:104-111,127-130）。
+        assertEquals(2, h.stats.clampedCount)
     }
 
     @Test
@@ -51,7 +52,8 @@ class SilkTextureHostTest {
         assertEquals(-160f, h.state.spec.weaveAngleDeg, 1e-4f)
         h.dispatch(SilkTextureEvent.SetSpec(SilkSpec(grainScale = 1f, weaveAngleDeg = -180f, opacity = 0.1f, seed = 0)))
         assertEquals(180f, h.state.spec.weaveAngleDeg, 1e-4f)
-        assertEquals(1, h.stats.normalizedCount)
+        // 预置 angle=200 归一为 -160 已 normalized 一次；本事件 -180 归一为 180 再计一次，normalizedCount=2（Host.kt:114-115,131-134,186-195）。
+        assertEquals(2, h.stats.normalizedCount)
     }
 
     @Test

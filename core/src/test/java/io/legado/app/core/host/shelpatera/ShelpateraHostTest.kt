@@ -93,7 +93,8 @@ class ShelpateraHostTest {
         h.dispatch(ShelpateraEvent.SetDiameter(160f))
         h.dispatch(ShelpateraEvent.SetDepth(12f))
         assertEquals(1f, h.state.relief, 1e-4f)
-        assertFalse(h.state.grimed)
+        // 刻深 12 > GRIME_THRESHOLD=9（Host.kt:173），grimed=true（非满浮雕无积垢）。
+        assertTrue(h.state.grimed)
     }
 
     @Test
@@ -170,5 +171,13 @@ class ShelpateraHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelpateraStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `nan diameter enters failed`() {
+        val h = ShelpateraHost()
+        h.dispatch(ShelpateraEvent.SetDiameter(Float.NaN))
+        assertEquals(ShelpateraStage.Failed, h.stage)
+        assertTrue(h.reason != null)
     }
 }

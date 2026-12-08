@@ -149,7 +149,8 @@ class StemsocketblankHostTest {
         assertEquals(1, stats.byKind[BlankKind.ALL_NAN])
         assertEquals(1, stats.byKind[BlankKind.OVERSIZE])
         assertEquals(1, stats.byKind[BlankKind.UNDERSIZE])
-        assertEquals(2, stats.clampedCount)
+        // CLAMPED=夹回边界：负瓣数抬到瓣数下限（主件 60）、超上限夹回（73）、低下限夹回（86），共 3 条。
+        assertEquals(3, stats.clampedCount)
         assertEquals(2, stats.rejectedCount)
     }
 

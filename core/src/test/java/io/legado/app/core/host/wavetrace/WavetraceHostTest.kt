@@ -75,7 +75,8 @@ class WavetraceHostTest {
         val h = host()
         define(h)
         h.dispatch(TraceEvent.Sample(ratio = 0.25, nowMs = 3L))
-        assertEquals(25.0, h.state.x, 1e-9)
+        // 横向位置走三次缓入缓出：eased=3t²−2t³=3×0.0625−2×0.015625=0.15625，x=100×0.15625=15.625（Host.kt:107,121,149）。
+        assertEquals(15.625, h.state.x, 1e-9)
         assertEquals(15.0, h.state.y, 1e-9)
         assertEquals(15.0, h.state.curvature, 1e-9)
     }

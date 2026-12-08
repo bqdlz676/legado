@@ -59,7 +59,8 @@ class TtssplitHostTest {
         assertEquals("春天来了。", h.state.chunks[0].text)
         assertEquals("花开了。", h.state.chunks[1].text)
         assertEquals(5, h.state.chunks[0].end)
-        assertEquals(6, h.state.chunks[1].start)
+        // 句2「花开了。」从索引 5 起（花=5，句1 句号占索引 4），start=5。
+        assertEquals(5, h.state.chunks[1].start)
     }
 
     @Test

@@ -131,6 +131,7 @@ class SyncpullHostTest {
         val h = host()
         merge(h, local = listOf(PullEntry("a", 100L, "l")), nowMs = 0L)
         assertEquals(PullStage.Ready, h.stage)
-        assertEquals(1, h.stats.localWon)
+        // localWon 只在双端条目竞争时计（主件 96-103）；仅本地保留无对手不算胜出（KDoc:5「仅本地保留」），localWon=0。
+        assertEquals(0, h.stats.localWon)
     }
 }

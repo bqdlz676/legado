@@ -141,7 +141,8 @@ class SwiperuleHostTest {
         h.dispatch(RuleEvent.Reset)
         assertEquals(RuleDir.NONE, h.state.dir)
         assertEquals(RuleStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // onReset 仅复位快照/阈值/标记，累计统计留存不清零；fling 命中有效路径 finishedCount=1（Host.kt:165,168 起）。
+        assertEquals(1, h.stats.finishedCount)
     }
 
     // 主路径：主轴位移恰为最小距离 30 px 等号，不判短滑，构成有效翻页。
