@@ -1,6 +1,7 @@
 package io.legado.app.core.text.layout.outline
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,8 +52,8 @@ class OutlinePathTest {
             listOf(OutlineInput("v1", null, 0, "卷一", 0)),
         )
 
-        val path = OutlinePath.path(build, "v1")
-        assertEquals(1, path!!.ids.size)
+        val path = assertNotNull(OutlinePath.path(build, "v1"))
+        assertEquals(1, path.ids.size)
         assertTrue(OutlineFlag.ROOT_PATH in path.flags)
     }
 
@@ -60,10 +61,10 @@ class OutlinePathTest {
     fun `路径超上限标 tooDeep 截断到上限并留痕`() {
         val build = chainTree()
 
-        val path = OutlinePath.path(build, "n9", maxDepth = 8)
+        val path = assertNotNull(OutlinePath.path(build, "n9", maxDepth = 8))
 
         // 改坏：超深静默返回全链 / 不标 tooDeep / 截断长度不对，红。
-        assertEquals(8, path!!.ids.size)
+        assertEquals(8, path.ids.size)
         assertEquals((0..7).map { "n$it" }, path.ids)
         assertTrue(OutlineFlag.TOO_DEEP in path.flags)
     }

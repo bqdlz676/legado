@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.waterprint
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -253,6 +254,7 @@ class WaterprintKernelTest {
         assertEquals(2, snap.visibleSlotCount)
 
         val expectedAlpha = (0f + 0.06f + 0.3f) / 3.0
-        assertEquals(expectedAlpha, snap.averageAlpha!!, 0.001)
+        val averageAlpha = assertNotNull(snap.averageAlpha)
+        assertEquals(expectedAlpha, averageAlpha, 0.001)
     }
 }

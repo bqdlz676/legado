@@ -1,6 +1,7 @@
 package io.legado.app.core.text.layout.figure
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 /**
@@ -16,8 +17,8 @@ class FigureStatsTest {
     fun `统计计数与输入标记一致`() {
         // 改坏：任一计数漏算或串项，即红。
         val boxes = listOf(
-            FigureBox.of("a", 200f, 100f, metrics = metrics)!!,
-            FigureBox.of("b", 100f, 300f, metrics = metrics)!!,
+            assertNotNull(FigureBox.of("a", 200f, 100f, metrics = metrics)),
+            assertNotNull(FigureBox.of("b", 100f, 300f, metrics = metrics)),
         )
         val placed = listOf(
             PlacedFigure(boxes[0], null, pushed = true, fitPage = false, groupPushed = false, 150f),

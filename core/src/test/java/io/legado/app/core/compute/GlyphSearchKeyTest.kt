@@ -1,6 +1,7 @@
 package io.legado.app.core.compute
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -66,9 +67,8 @@ class GlyphSearchKeyTest {
     @Test
     fun `内置档案记录全字笔画数`() {
         // 红点：字表笔画数被改 / 键内笔画段与档案不一致，本断言红。
-        val profile = GlyphSearchKey.CHAR_TABLE['林']
-        assertTrue(profile != null)
-        assertEquals(8, profile!!.strokes)
+        val profile = assertNotNull(GlyphSearchKey.CHAR_TABLE['林'])
+        assertEquals(8, profile.strokes)
         assertTrue(profile.radicalStrokes > 0)
     }
 
