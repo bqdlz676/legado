@@ -154,4 +154,21 @@ class InkcicadaHostTest {
         val emptySnap = InkcicadaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names pressure field`() {
+        val h = InkcicadaHost()
+        h.dispatch(InkcicadaEvent.SetPressure(Float.NaN))
+        assertTrue(h.reason!!.contains("笔压"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcicadaHost()
+        h.dispatch(InkcicadaEvent.SetWet(Float.POSITIVE_INFINITY))
+        h.dispatch(InkcicadaEvent.Reset)
+        assertEquals(InkcicadaStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcicadaMark.PLAIN, h.lastMark)
+    }
 }

@@ -212,4 +212,26 @@ class ChromeHostTest {
         assertTrue(host.state().vivid)
         assertTrue(host.state().lean)
     }
+
+    // 闸门下界：chrome 6.4 < 6.5 不浓艳，body 3.4 < 3.5 不薄釉。
+    @Test
+    fun `inkchromeoxide4 gates below threshold stay false`() {
+        val host = ChromeHost()
+        host.dispatch(ChromeEvent.Mix(6.4, 3.4))
+        assertEquals(6.4, host.state().chrome, 1e-6)
+        assertEquals(3.4, host.state().body, 1e-6)
+        assertFalse(host.state().vivid)
+        assertFalse(host.state().lean)
+    }
+
+    // 满分上界：chrome 8.0 / body 5.0，score 1.0、permille 10000，两 flag 置真。
+    @Test
+    fun `inkchromeoxide4 full saturation score capped at one`() {
+        val host = ChromeHost()
+        host.dispatch(ChromeEvent.Mix(8.0, 5.0))
+        assertEquals(1.0, host.score(), 1e-6)
+        assertEquals(10000, host.snapshot()["scorePermille"])
+        assertTrue(host.state().vivid)
+        assertTrue(host.state().lean)
+    }
 }

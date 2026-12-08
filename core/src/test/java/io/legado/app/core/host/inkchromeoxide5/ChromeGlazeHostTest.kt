@@ -211,4 +211,26 @@ class ChromeGlazeHostTest {
         assertEquals(8000, host.snapshot()["scorePermille"])
         assertEquals(1, host.statsSnapshot()["clampedCount"])
     }
+
+    // 闸门下界：chrome 6.74 < 6.75 不浓翠，body 2.9 < 3.0 不薄釉。
+    @Test
+    fun `inkchromeoxide5 gates below threshold stay false`() {
+        val host = ChromeGlazeHost()
+        host.dispatch(ChromeGlazeEvent.Mix(6.74, 2.9))
+        assertFalse(host.state().vivid)
+        assertFalse(host.state().lean)
+    }
+
+    // 均衡等号：chrome 3.0、body 1.5 均落在 ≤ 边界，balanced=true；满分上界 9.0/4.0 score 1.0、permille 10000。
+    @Test
+    fun `inkchromeoxide5 balanced equality and full saturation`() {
+        val host = ChromeGlazeHost()
+        host.dispatch(ChromeGlazeEvent.Mix(3.0, 1.5))
+        assertTrue(host.state().balanced)
+        host.dispatch(ChromeGlazeEvent.Mix(9.0, 4.0))
+        assertEquals(1.0, host.score(), 1e-6)
+        assertEquals(10000, host.snapshot()["scorePermille"])
+        assertTrue(host.state().vivid)
+        assertTrue(host.state().lean)
+    }
 }
