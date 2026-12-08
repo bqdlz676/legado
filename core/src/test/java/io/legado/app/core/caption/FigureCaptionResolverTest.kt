@@ -307,6 +307,13 @@ class FigureCaptionResolverTest {
         ) is CaptionReport.InvalidBaseline)
     }
 
+    @Test
+    fun nanBaseline_rejected() {
+        assertTrue(FigureCaptionResolver.resolve(
+            blocks = listOf(block(1, "图 题图")), bodyFontSize = Double.NaN,
+        ) is CaptionReport.InvalidBaseline)
+    }
+
     /** 高置信度：前缀 + 小字 + 居中 + 邻近图四信号齐备 → HIGH。 */
     @Test
     fun highConfidence_fourSignals_high() {
