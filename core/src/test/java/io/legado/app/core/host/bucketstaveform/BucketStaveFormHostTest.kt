@@ -127,4 +127,32 @@ class BucketStaveFormHostTest {
         assertEquals(BucketFormCode.OK, result.errorCode)
         assertTrue(result.staveCount >= BucketFormLimits.MIN_STAVE_COUNT)
     }
+
+    // 手算：上限判定为 `> MAX`，300.0 不大于上限，含边界；顶径≥底径、有限，落 OK。
+    @Test
+    fun `三径恰为上限三百落合法`() {
+        val result = host.evaluate(BucketFormInput(300.0, 280.0, 300.0))
+        assertEquals(BucketFormCode.OK, result.errorCode)
+    }
+
+    // 手算：紧邻上限第一值 300.1 大于 MAX_DIAMETER_CM，归 ERR_OVER_LIMIT。
+    @Test
+    fun `紧邻上限第一值三百点一超上限`() {
+        val result = host.evaluate(BucketFormInput(300.1, 26.0, 40.0))
+        assertEquals(BucketFormCode.ERR_OVER_LIMIT, result.errorCode)
+    }
+
+    // 手算：倒挂判定为 `top < bottom`，顶底径相等不命中，直桶形制成立。
+    @Test
+    fun `顶底径相等仍成立`() {
+        val result = host.evaluate(BucketFormInput(26.0, 26.0, 40.0))
+        assertEquals(BucketFormCode.OK, result.errorCode)
+    }
+
+    // 手算：isFinite 对 +Inf 判 false，顶口径落 ERR_TOP_NOT_FINITE，不进入量程判定。
+    @Test
+    fun `顶口径正无穷落有限性码`() {
+        val result = host.evaluate(BucketFormInput(Double.POSITIVE_INFINITY, 26.0, 40.0))
+        assertEquals(BucketFormCode.ERR_TOP_NOT_FINITE, result.errorCode)
+    }
 }

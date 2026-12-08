@@ -155,6 +155,22 @@ class FloatsinkWeightHostTest {
         assertEquals("费料", host.materialBand(800.0))
     }
 
+    // 手算：非法判定目数 `<0`、耗线 `<0`，0 不小于零，含边界；单条零目数零耗线落 Ready。
+    @Test
+    fun `目数耗线恰为零仍合法`() {
+        val state = host.rank(listOf(WeightItem("零", 0, 0.0)), WeightScheme.BALANCED, 1)
+        assertTrue(state is WeightState.Ready)
+        assertEquals(1, (state as WeightState.Ready).ranked.size)
+    }
+
+    // 手算：findInvalid 先判负再判有限，+Inf 非负但 `!isFinite()` 命中 ItemNotFinite。
+    @Test
+    fun `耗线正无穷判非有限`() {
+        val bad = listOf(WeightItem("x", 10, Double.POSITIVE_INFINITY))
+        val state = host.rank(bad, WeightScheme.BALANCED, 1)
+        assertEquals(WeightErrorCode.ItemNotFinite, (state as WeightState.Failed).code)
+    }
+
     @Test
     fun `聚合均分榜首前列合计与并列计数回查`() {
         val ready = host.rank(sample, WeightScheme.BALANCED, 2) as WeightState.Ready

@@ -173,6 +173,23 @@ class TypetrackHostTest {
         assertEquals(1, h.stats.earlyWrapCount)
     }
 
+    // 手算：非法判定 `fontPx <= 0`，负字号 -1 同样命中，落 Failed 不计 Ready。
+    @Test
+    fun `负字号落失败态`() {
+        val h = host()
+        measure(h, TrackMode.NORMAL, 10, -1, 270L)
+        assertEquals(TypetrackHostState.Failed, h.hostState)
+        assertEquals(1, h.stats.failedCount)
+    }
+
+    // 手算：紧排字距 = -(字号 / 20) 整除；字号 19 除以 20 商 0，单字字距归零。
+    @Test
+    fun `紧排字号十九整除归零`() {
+        val h = host()
+        measure(h, TrackMode.TIGHT, 1, 19, 271L)
+        assertEquals(0, h.state.latest.trackingPx)
+    }
+
     @Test
     fun `normal mode delta stays zero with many glyphs`() {
         val h = host()

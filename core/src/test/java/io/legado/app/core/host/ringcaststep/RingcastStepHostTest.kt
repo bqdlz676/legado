@@ -151,6 +151,21 @@ class RingcastStepHostTest {
         assertFalse(RingcastStepStats.sequenceCompliant(emptyList()))
     }
 
+    // 手算：贴边判定 `abs(tempC - b) <= BOUNDARY_TOLERANCE(5.0)`，5.0 含边界；
+    // B2+5.01 紧邻容差之外，不算贴边。
+    @Test
+    fun `容差界外第一值五点零一不算贴边`() {
+        assertFalse(RingcastStepHost.isAtBoundary(BOUNDARY_B2 + 5.01))
+    }
+
+    // 手算：量程判定 `< TEMP_MIN || > TEMP_MAX`，端点 -50.0/1600.0 放行；
+    // 紧邻界外 -50.01 低于下限、1600.01 高于上限，均落 STEP_ERR_RANGE。
+    @Test
+    fun `紧邻量程外第一值判越界`() {
+        assertEquals(STEP_ERR_RANGE, RingcastStepHost.evaluate(TEMP_MIN - 0.01).status)
+        assertEquals(STEP_ERR_RANGE, RingcastStepHost.evaluate(TEMP_MAX + 0.01).status)
+    }
+
     @Test
     fun `两炉温同阶判定一致`() {
         assertTrue(RingcastStepHost.sameStage(900.0, 1000.0))

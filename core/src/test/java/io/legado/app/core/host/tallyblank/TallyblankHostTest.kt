@@ -176,4 +176,27 @@ class TallyblankHostTest {
         val m = host.defaults()
         assertTrue(host.validate(m))
     }
+
+    // 手算：极巨判定 `value > HUGE_THRESHOLD(1e12)`，等值不命中压回；1e12 为正有限，原样保留。
+    @Test
+    fun `极巨阈值等值不压回`() {
+        val m = host.resolve(BlankKind.EXTREME_HUGE, HUGE_THRESHOLD, 6.0, 30.0, HUGE_THRESHOLD)
+        assertEquals(HUGE_THRESHOLD, m.lengthM, 1e-9)
+        assertEquals(HUGE_THRESHOLD, m.capacityKg, 1e-9)
+    }
+
+    // 手算：极微判定 `value > 0 && value < TINY_THRESHOLD(1e-9)`，等值不命中抬升；1e-9 原样保留。
+    @Test
+    fun `极微阈值等值不抬升`() {
+        val m = host.resolve(BlankKind.EXTREME_TINY, TINY_THRESHOLD, 4.0, 30.0, TINY_THRESHOLD)
+        assertEquals(TINY_THRESHOLD, m.lengthM, 1e-9)
+        assertEquals(TINY_THRESHOLD, m.capacityKg, 1e-9)
+    }
+
+    // 手算：角度合法区间为开区间 (0,90)，90.0 不小于 90，判无效压回默认角 30.0。
+    @Test
+    fun `角度九十度回退默认角`() {
+        val m = host.resolve(BlankKind.ZERO_ANGLE, 6.0, 4.0, 90.0, 8000.0)
+        assertEquals(DEFAULT_ANGLE, m.angleDeg, 1e-9)
+    }
 }

@@ -130,4 +130,43 @@ class BuoyancyWeightHostTest {
         val result = BuoyancyWeightHost.rank(listOf(item("B", 10, 100.0), item("A", 10, 100.0)))
         assertEquals("A", result.all.first().item.id)
     }
+
+    // 手算：合法判定载重 `>= 0.0`，0.0 不小于零，含边界；单条零载重筏次落合法榜。
+    @Test
+    fun `载重为零的条目仍合法`() {
+        val result = BuoyancyWeightHost.rank(listOf(item("零", 10, 0.0)))
+        assertEquals(BuoyancyWeightRankResult.CODE_OK, result.errorCode)
+        assertEquals(1, result.all.size)
+    }
+
+    // 手算：分档 `ratio < 8` 低载、`ratio < 12` 中载、其余高载；8.0 与 12.0 均不命中下界。
+    // 10 根 ×80kg=8.0 归中载比，10 根 ×120kg=12.0 归高载比。
+    @Test
+    fun `浮载比分档界八与十二含边界`() {
+        val result = BuoyancyWeightHost.rank(
+            listOf(item("甲", 10, 80.0), item("乙", 10, 120.0)),
+        )
+        val buckets = BuoyancyWeightStatsHost.ratioBuckets(result)
+        assertEquals(1, buckets["中载比"])
+        assertEquals(1, buckets["高载比"])
+    }
+
+    // 手算：isValid 要求载重有限，+Inf 判非法；单条全非法落 CODE_INVALID_ITEM。
+    @Test
+    fun `载重为正无穷被判非法`() {
+        val result = BuoyancyWeightHost.rank(listOf(item("Inf", 10, Double.POSITIVE_INFINITY)))
+        assertEquals(BuoyancyWeightRankResult.CODE_INVALID_ITEM, result.errorCode)
+    }
+
+    // 手算：过滤判定 `buoyRatio >= minRatio`，等于阈值保留；10 根 ×80kg=8.0 恰等于 8.0 留榜，
+    // 10 根 ×70kg=7.0 低于阈值被滤除。
+    @Test
+    fun `过滤阈值恰为浮载比时保留`() {
+        val kept = BuoyancyWeightHost.filterByMinRatio(
+            listOf(item("甲", 10, 80.0), item("乙", 10, 70.0)),
+            8.0,
+        )
+        assertEquals(1, kept.size)
+        assertEquals("甲", kept[0].id)
+    }
 }

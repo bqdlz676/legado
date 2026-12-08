@@ -193,6 +193,23 @@ class ShieldWeightHostTest {
         assertEquals(0.3, board.blendMassWeight, 1e-9)
     }
 
+    // 手算：负值判定 `count < 0.0 || mass < 0.0`，重量 -2 紧邻下界之外，归 NEGATIVE 剔除。
+    @Test
+    fun `负重量剔除记原因`() {
+        val items = listOf(WeightItem("X", 4.0, -2.0))
+        val board = ShieldWeightHost.rank(items, WeightScheme.MASS)
+        assertEquals(0, board.ranked.size)
+        assertEquals(RejectReason.NEGATIVE, board.rejected.first().reason)
+    }
+
+    // 手算：权重归一 `sum <= 0.0` 回退等权；传 0.0/0.0 权重和为零，两段权重各回 0.5，合计为一。
+    @Test
+    fun `混合权重和非正回退等权`() {
+        val board = ShieldWeightHost.rankWithBlend(sample(), WeightScheme.BLEND, 0.0, 0.0)
+        assertEquals(0.5, board.blendCountWeight, 1e-9)
+        assertEquals(0.5, board.blendMassWeight, 1e-9)
+    }
+
     /** 分量占比分解：总分大于零时片数分量与重量分量占比互补。 */
     @Test
     fun `分量占比互补`() {

@@ -129,6 +129,37 @@ class DrainholeWeightHostTest {
         assertEquals(ScoreBand.MIDDLE, DrainholeWeightHost.scoreBand(row))
     }
 
+    // 手算：容积 1.0/面积 0.38 → 0.5×1.0 + 0.5×0.38 = 0.69，紧邻 0.7 下界之下；
+    // 不命中 TOP，`>=0.4` 归 MIDDLE。
+    @Test
+    fun `总分紧邻零点七下归中分段`() {
+        val row = DrainholeWeightHost.scoreOf(
+            DrainholeWeightItem("u", 1.0, 0.38), 1.0, 1.0, WeightScheme.BALANCED
+        )
+        assertEquals(0.69, row.score, 1e-12)
+        assertEquals(ScoreBand.MIDDLE, DrainholeWeightHost.scoreBand(row))
+    }
+
+    // 手算：容积 0.2/面积 0.58 → 0.5×0.2 + 0.5×0.58 = 0.39，紧邻 0.4 下界之下；
+    // 两条档线都不命中，归 LOW。
+    @Test
+    fun `总分紧邻零点四下归低分段`() {
+        val row = DrainholeWeightHost.scoreOf(
+            DrainholeWeightItem("l", 0.2, 0.58), 1.0, 1.0, WeightScheme.BALANCED
+        )
+        assertEquals(0.39, row.score, 1e-12)
+        assertEquals(ScoreBand.LOW, DrainholeWeightHost.scoreBand(row))
+    }
+
+    // 手算：归一判定 `batchMax > 0` 时 value/batchMax；容积恰等于批内最大值 10/10，归一为 1.0。
+    @Test
+    fun `归一等于批内最大值时归一为一`() {
+        val row = DrainholeWeightHost.scoreOf(
+            DrainholeWeightItem("m", 10.0, 5.0), 10.0, 5.0, WeightScheme.BALANCED
+        )
+        assertEquals(1.0, row.normVolume, 1e-12)
+    }
+
     @Test
     fun `汇总头名与最高分一致`() {
         val rows = DrainholeWeightHost.rank(items(), WeightScheme.BALANCED)

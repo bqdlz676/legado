@@ -194,6 +194,28 @@ class JadeweightHostTest {
         assertTrue(result.topK.isEmpty())
     }
 
+    // 手算：密度判定 `< WEIGHT_DENSITY_MIN(0.0)` 越界，-0.1 紧邻下界之外，归 ILLEGAL_DENSITY。
+    @Test
+    fun densityBelowMinFlaggedInvalid() {
+        val result = host.rank(
+            listOf(WeightItem("bad", 30, -0.1)),
+            WeightScheme.BALANCED,
+            1
+        )
+        assertEquals(WeightError.ILLEGAL_DENSITY, result.error)
+    }
+
+    // 手算：密度判定 `> WEIGHT_DENSITY_MAX(1.0)` 越界，1.0001 紧邻上界之外，归 ILLEGAL_DENSITY。
+    @Test
+    fun densityJustAboveMaxFlaggedInvalid() {
+        val result = host.rank(
+            listOf(WeightItem("bad", 30, 1.0001)),
+            WeightScheme.BALANCED,
+            1
+        )
+        assertEquals(WeightError.ILLEGAL_DENSITY, result.error)
+    }
+
     @Test
     fun summaryAverageMatchesRanking() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 2)

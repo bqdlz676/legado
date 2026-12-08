@@ -40,10 +40,10 @@ class BrocadeWeightHost {
         return RankResult(entries = entries, invalidCount = invalid, mode = mode)
     }
 
-    /** 合法性：id 非空，用丝量与成本均为有限非负；NaN 与负值都判非法。 */
+    /** 合法性：id 非空，用丝量与成本均为有限非负；NaN、±Inf 与负值都判非法。 */
     private fun isValid(item: BrocadeItem): Boolean {
         if (item.id.isBlank()) return false
-        if (item.silkUsage.isNaN() || item.dyeCost.isNaN()) return false
+        if (!item.silkUsage.isFinite() || !item.dyeCost.isFinite()) return false
         if (item.silkUsage < 0.0 || item.dyeCost < 0.0) return false
         return true
     }

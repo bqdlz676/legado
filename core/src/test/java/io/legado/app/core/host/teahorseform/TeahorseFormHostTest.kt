@@ -197,6 +197,28 @@ class TeahorseFormHostTest {
         assertTrue(s.summarize().contains("轮次 2"))
     }
 
+    // 手算：超幅判定 `w > MAX_BRICK_WEIGHT(500.0)`，等值不命中；500.0 合法落 PLAIN。
+    @Test
+    fun `单砖重恰为上限五百合法`() {
+        val r = TeahorseFormHost.assess(FormInput(500.0, 10, 3))
+        assertEquals(FormCode.OK, r.code)
+        assertEquals(FormMark.PLAIN, r.mark)
+    }
+
+    // 手算：紧邻上限第一值 500.1 大于 500.0，归 OVER_LIMIT。
+    @Test
+    fun `紧邻上限五百点一超幅`() {
+        val r = TeahorseFormHost.assess(FormInput(500.1, 10, 3))
+        assertEquals(FormCode.OVER_LIMIT, r.code)
+    }
+
+    // 手算：档位线 100/150 归上一档下沿；99.9 小于 100 落平驮，149.9 小于 150 落重驮。
+    @Test
+    fun `档界紧邻下沿归属`() {
+        assertEquals(LoadBand.BALANCED, TeahorseFormHost.loadBand(99.9))
+        assertEquals(LoadBand.HEAVY, TeahorseFormHost.loadBand(149.9))
+    }
+
     @Test
     fun specConstantsStable() {
         // 规格快照口径固定：百斤折马，上限数值与常量逐字一致。
