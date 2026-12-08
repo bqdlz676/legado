@@ -148,4 +148,23 @@ class ShelfsconceHostTest {
         val emptySnap = ShelfsconceStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：灯数等于下限 0 不钳制，回读灯数，不计 clamped。
+    @Test
+    fun `lamp equal lower bound clamps neither`() {
+        val h = ShelfsconceHost()
+        h.dispatch(ShelfsconceEvent.SetLamp(0))
+        assertEquals(0, h.state.spec.lampCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：书数等于上限 300 不钳制，回读书数，不计 clamped。
+    @Test
+    fun `book equal upper bound clamps neither`() {
+        val h = ShelfsconceHost()
+        h.dispatch(ShelfsconceEvent.SetLamp(1))
+        h.dispatch(ShelfsconceEvent.SetBook(300))
+        assertEquals(300, h.state.spec.bookCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

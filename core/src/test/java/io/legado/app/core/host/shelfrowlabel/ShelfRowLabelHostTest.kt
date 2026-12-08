@@ -203,4 +203,23 @@ class ShelfRowLabelHostTest {
         assertEquals(0, empty.eventTotal)
         assertTrue(empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：可见行数等于下限 1 不钳制，回读 1，标记 PLAIN，不计 clamped。
+    @Test
+    fun `visible rows equal lower bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfRowLabelEvent.SetVisibleRows(n = 1))
+        assertEquals(1, h.state.visibleRows)
+        assertEquals(LabelMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：可见行数等于上限 200 不钳制，回读 200，不计 clamped。
+    @Test
+    fun `visible rows equal upper bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfRowLabelEvent.SetVisibleRows(n = 200))
+        assertEquals(200, h.state.visibleRows)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
