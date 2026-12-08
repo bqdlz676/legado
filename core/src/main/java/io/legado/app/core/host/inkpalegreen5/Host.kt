@@ -144,12 +144,20 @@ class ChalkWashHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = ChalkWashHost()
-    }
 
-    private val CHALK_MIN: Double = 0.0
-    private val CHALK_MAX: Double = 9.0
-    private val WASH_MIN: Double = 0.0
-    private val WASH_MAX: Double = 1.8
-    private val MATTE_THRESHOLD: Double = 6.0
-    private val RICH_THRESHOLD: Double = 4.5
+        // 为什么放在 companion：const 只允许顶层/命名对象/companion，类体实例属性不能加 const；
+        // 这些是编译期边界常量，不随实例变化，收敛到 companion 既合法又不重复建字段。
+        /** 粉坯分量区间下界。 */
+        private const val CHALK_MIN: Double = 0.0
+        /** 粉坯分量区间上界。 */
+        private const val CHALK_MAX: Double = 9.0
+        /** 釉水分量区间下界。 */
+        private const val WASH_MIN: Double = 0.0
+        /** 釉水分量区间上界。 */
+        private const val WASH_MAX: Double = 1.8
+        /** 哑光判定线：chalk >= 6.0 置 matte。 */
+        private const val MATTE_THRESHOLD: Double = 6.0
+        /** 腴润判定线：chalk * wash >= 4.5 置 rich。 */
+        private const val RICH_THRESHOLD: Double = 4.5
+    }
 }
