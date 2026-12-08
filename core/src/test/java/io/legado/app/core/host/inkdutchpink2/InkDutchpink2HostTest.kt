@@ -186,4 +186,21 @@ class InkDutchpink2HostTest {
         assertEquals(0f, h.state.rose, 1e-6f)
         assertFalse(h.state.gritty)
     }
+
+    @Test
+    fun `failed reason names lakes field`() {
+        val h = InkDutchpink2Host()
+        h.dispatch(Inkdutchpink2Event.SetLakes(Float.NaN))
+        assertTrue(h.reason!!.contains("色淀"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkDutchpink2Host()
+        h.dispatch(Inkdutchpink2Event.SetLakes(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkdutchpink2Event.Reset)
+        assertEquals(InkDutchpink2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkDutchpink2Mark.PLAIN, h.lastMark)
+    }
 }

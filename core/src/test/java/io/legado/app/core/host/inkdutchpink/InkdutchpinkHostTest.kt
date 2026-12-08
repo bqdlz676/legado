@@ -179,4 +179,30 @@ class InkdutchpinkHostTest {
         host.accept(DutchpinkEvent.Reset)
         assertEquals(DutchpinkStage.Empty, host.stage())
     }
+
+    @Test
+    fun `failed reason names base field`() {
+        val host = InkdutchpinkHost()
+        val result = host.accept(DutchpinkEvent.SetBase(Float.NaN))
+        assertTrue(result.reason!!.contains("茜素"))
+    }
+
+    @Test
+    fun `failed reason names chalk field`() {
+        val host = InkdutchpinkHost()
+        host.accept(DutchpinkEvent.SetBase(0.5f))
+        val result = host.accept(DutchpinkEvent.SetChalk(Float.NaN))
+        assertEquals(DutchpinkStage.Failed, host.stage())
+        assertTrue(result.reason!!.contains("白垩"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val host = InkdutchpinkHost()
+        host.accept(DutchpinkEvent.SetBase(Float.POSITIVE_INFINITY))
+        val result = host.accept(DutchpinkEvent.Reset)
+        assertEquals(DutchpinkStage.Empty, host.stage())
+        assertEquals(null, result.reason)
+        assertEquals(DutchpinkMark.OK, result.mark)
+    }
 }
