@@ -37,9 +37,11 @@ data class StepBand(val level: StepLevel, val lowerM: Double, val upperM: Double
         return h >= lowerM && belowUpper
     }
 
-    /** 带宽占总起伏的比例；总起伏为零时记零，避免除零。 */
-    fun widthRatioOf(range: Double): Double =
-        if (range <= 0.0) 0.0 else (widthM / range).coerceIn(0.0, 1.0)
+    /** 带宽占总起伏的比例；总起伏非有限或为零时记零，避免 NaN/无穷穿过夹紧进展示层。 */
+    fun widthRatioOf(range: Double): Double {
+        if (!range.isFinite() || range <= 0.0) return 0.0
+        return (widthM / range).coerceIn(0.0, 1.0)
+    }
 }
 
 /** 分层错误码：OK 为有效；其余分支返回非空快照，不抛异常。 */

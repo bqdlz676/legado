@@ -130,4 +130,15 @@ class CliffStepHostTest {
         assertEquals(0, s.histogramTotal)
         assertTrue(s.ruleNote.isNotEmpty())
     }
+
+    // 手算：widthRatioOf 先判非有限/零量程回 0.0，不把 NaN/Inf 放进 coerceIn
+    // （coerceIn 对 NaN 恒不成立，会原样透传）；正常有限量程 10.0/20.0=0.5。
+    @Test
+    fun widthRatioOf_nonFiniteOrZeroRange_returnsZero() {
+        val band = StepBand(StepLevel.VALLEY, 0.0, 10.0)
+        assertEquals(0.0, band.widthRatioOf(Double.NaN), 1e-9)
+        assertEquals(0.0, band.widthRatioOf(Double.POSITIVE_INFINITY), 1e-9)
+        assertEquals(0.0, band.widthRatioOf(0.0), 1e-9)
+        assertEquals(0.5, band.widthRatioOf(20.0), 1e-9)
+    }
 }
