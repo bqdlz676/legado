@@ -15,6 +15,10 @@ class CronSchedule private constructor(
     private val dowStartsWithStar: Boolean
 ) {
 
+    /**
+     * 求阈值之后的下一次命中时刻；窗口内无命中回 null。
+     * 为什么从下一整分钟起扫：阈值本身不算命中，避免把传入时刻误当作下一次调度；天数封顶防止无匹配表达式死扫。
+     */
     fun nextTimeAfter(fromEpochMs: Long, zoneId: ZoneId = ZoneId.systemDefault()): Long? {
         val threshold = Instant.ofEpochMilli(fromEpochMs)
             .atZone(zoneId)
@@ -66,6 +70,10 @@ class CronSchedule private constructor(
     companion object {
         private const val MAX_DAYS = 8 * 366
 
+        /**
+         * 解析五段 cron 表达式；段数不符或任一段非法回 null。
+         * 为什么失败回 null 而不抛异常：调度注册处按非空判断即可降级，解析错误不该打断宿主启动流程。
+         */
         fun parse(expression: String): CronSchedule? {
             val parts = expression.trim().split(Regex("\\s+"))
             if (parts.size != 5 || parts.any { it.isBlank() }) return null

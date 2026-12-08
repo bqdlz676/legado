@@ -70,6 +70,12 @@ class HtmlFormatterTest {
     }
 
     @Test
+    fun `keep image formatter handles null and plain text`() {
+        assertEquals("", HtmlFormatter.formatKeepImg(null))
+        assertEquals("纯文本", HtmlFormatter.formatKeepImg("纯文本"))
+    }
+
+    @Test
     fun `book introduction ingestion uses intro formatting only`() {
         val introSources = listOf(
             "app/src/main/java/io/legado/app/model/webBook/BookInfo.kt",

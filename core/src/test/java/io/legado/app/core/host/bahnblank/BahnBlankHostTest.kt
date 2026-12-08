@@ -191,4 +191,38 @@ class BahnBlankHostTest {
         assertNotNull(host.labelOf(BahnVariant.OVERLOADED.code))
         assertEquals(6, host.allLabels().size)
     }
+
+    // clean 标记：正常输入干净，兜底输入不干净。
+    @Test
+    fun `clean 标记区分干净与兜底`() {
+        val clean = host.resolve(BahnBlankInput(BahnVariant.SINGLE, 1, 2.5, 4.0, 3.0))
+        assertTrue(clean.clean)
+        val fallback = host.resolve(
+            BahnBlankInput(BahnVariant.ALL_NAN, 0, Double.NaN, Double.NaN, Double.NaN)
+        )
+        assertFalse(fallback.clean)
+    }
+
+    // 按名分查变体：命中回对应枚举，查无回 EMPTY。
+    @Test
+    fun `ofLabel 命中与查无回退`() {
+        assertEquals(BahnVariant.SINGLE, BahnVariant.ofLabel("单斗"))
+        assertEquals(BahnVariant.EMPTY, BahnVariant.ofLabel("瞎写名分"))
+    }
+
+    // 尺寸回显文本按宽高跨拼接出具体串。
+    @Test
+    fun `dimensionsText 拼出宽高跨一行`() {
+        val r = host.resolve(BahnBlankInput(BahnVariant.SINGLE, 1, 2.5, 4.0, 3.0))
+        assertEquals("宽 4.0 · 高 3.0 · 跨 2.5", r.dimensionsText())
+    }
+
+    // NaN 与无穷探测：任一项命中即置位。
+    @Test
+    fun `hasNaN 与 hasInfinite 逐项命中`() {
+        assertTrue(BahnBlankInput(BahnVariant.SINGLE, 1, 2.0, Double.NaN, 3.0).hasNaN)
+        assertFalse(BahnBlankInput(BahnVariant.SINGLE, 1, 2.0, 3.0, 3.0).hasNaN)
+        assertTrue(BahnBlankInput(BahnVariant.SINGLE, 1, Double.POSITIVE_INFINITY, 3.0, 3.0).hasInfinite)
+        assertFalse(BahnBlankInput(BahnVariant.SINGLE, 1, 2.0, 3.0, 3.0).hasInfinite)
+    }
 }

@@ -31,13 +31,13 @@ enum class BahnVariant(
     MINIMAL(6, "极简");
 
     companion object {
-        // 按编号查变体；查无回 EMPTY，保证入口永远落到确定变体。
+        /** 按编号查变体；查无回 EMPTY，保证入口永远落到确定变体，不会落到 null。 */
         fun ofCode(code: Int): BahnVariant = entries.firstOrNull { it.code == code } ?: EMPTY
 
-        // 全部分名导出，供空态图例列举。
+        /** 全部分名导出，供空态图例列举；一次取全避免前端再遍历枚举。 */
         fun labels(): List<String> = entries.map { it.label }
 
-        // 按名分查变体；查无回 EMPTY，与按编号同口径，入口永远落到确定变体。
+        /** 按名分查变体；查无回 EMPTY，与按编号同口径，入口永远落到确定变体。 */
         fun ofLabel(label: String): BahnVariant =
             entries.firstOrNull { it.label == label } ?: EMPTY
     }
@@ -62,11 +62,11 @@ data class BahnBlankInput(
     val height: Double
 ) {
 
-    // 是否含量 NaN：跨度、宽、高任一项非数值即视为尺寸全缺的候选。
+    /** 是否含量 NaN：跨度、宽、高任一项非数值即视为尺寸全缺的候选；提早识别缺值，避免 NaN 混进后续比较。 */
     val hasNaN: Boolean
         get() = span.isNaN() || width.isNaN() || height.isNaN()
 
-    // 是否含无穷：超上限的另一路入口，统一按极繁钳制。
+    /** 是否含无穷：超上限的另一路入口，统一按极繁钳制；与 NaN 两路分开判断，口径不混。 */
     val hasInfinite: Boolean
         get() = span.isInfinite() || width.isInfinite() || height.isInfinite()
 

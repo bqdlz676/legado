@@ -6,6 +6,8 @@ import io.legado.app.core.host.backupsync.SyncEntry
 import io.legado.app.core.host.backupsync.SyncEvent
 import io.legado.app.core.host.backupsync.SyncPhase
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -182,5 +184,32 @@ class BackupSyncHostTest {
         val host = BackupSyncHost()
         host.dispatch(SyncEvent.Scan(local = listOf(entry("n", 1, -1L, "h")), remote = emptyList()))
         assertEquals(SyncPhase.UPLOADING, host.phase)
+    }
+
+    @Test
+    fun `stats snapshot exposes counters by key after accepted upload`() {
+        val host = BackupSyncHost()
+        host.dispatch(SyncEvent.Scan(local = listOf(entry("n", 1, -1L, "h")), remote = emptyList()))
+        host.dispatch(SyncEvent.Upload("n", 50L))
+        val snap = host.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(1, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["skippedCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["resolvedCount"])
+        assertEquals(0, snap["noopCount"])
+        assertEquals(1, host.stats.successCount)
+    }
+
+    @Test
+    fun `degraded flag turns true after clamp and stays false on clean run`() {
+        val clean = BackupSyncHost()
+        clean.dispatch(SyncEvent.Scan(local = listOf(entry("a", 2, -1L, "x")), remote = listOf(entry("a", -1L, 2L, "x"))))
+        assertFalse(clean.degraded)
+        val host = BackupSyncHost()
+        host.dispatch(SyncEvent.Scan(local = listOf(entry("a", 3, -1L, "x")), remote = listOf(entry("a", -1L, 2L, "x"))))
+        host.dispatch(SyncEvent.Upload("a", -10L))
+        assertTrue(host.degraded)
     }
 }

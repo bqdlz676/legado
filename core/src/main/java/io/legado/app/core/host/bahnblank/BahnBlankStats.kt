@@ -30,11 +30,11 @@ data class BahnBlankStats(
     val message: String
 ) {
 
-    // 结果是否干净：未用保底也未钳制。空态本身仍算有效对象。
+    /** 结果是否干净：未用保底也未钳制。空态本身仍算有效对象；前台据此决定要不要提示兜底。 */
     val clean: Boolean
         get() = !fallback && !clamped
 
-    // 尺寸回显文本：宽、高、跨度一行陈列；解析值保证非 NaN，文本恒可拼接。
+    /** 尺寸回显文本：宽、高、跨度一行陈列；解析值保证非 NaN，文本恒可拼接，展示层不必自己组串。 */
     fun dimensionsText(): String =
         "宽 ${resolvedWidth} · 高 ${resolvedHeight} · 跨 ${resolvedSpan}"
 
@@ -43,7 +43,7 @@ data class BahnBlankStats(
         const val ERR_UNKNOWN = 1
         const val ERR_NAN_FALLBACK = 2
 
-        // 统一装配口：宿主只给解析量与标记，名分按变体查表。
+        /** 统一装配口：宿主只给解析量与标记，名分按变体查表，避免各分支自己拼名分造成口径漂移。 */
         fun of(
             variant: BahnVariant,
             count: Int,
@@ -68,7 +68,7 @@ data class BahnBlankStats(
                 message = message
             )
 
-        // 未识别变体的兜底对象：落 EMPTY 口径，字段齐全，不回 null。
+        /** 未识别变体的兜底对象：落 EMPTY 口径，字段齐全，不回 null；异常入口也能拿到可渲染对象。 */
         fun unknown(message: String): BahnBlankStats =
             of(
                 variant = BahnVariant.EMPTY,

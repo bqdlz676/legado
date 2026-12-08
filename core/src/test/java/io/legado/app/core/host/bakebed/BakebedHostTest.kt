@@ -7,6 +7,7 @@ import io.legado.app.core.host.bakebed.BakebedModel.Companion.CASE_OK
 import io.legado.app.core.host.bakebed.BakebedModel.Companion.CASE_OVERSIZE
 import io.legado.app.core.host.bakebed.BakebedModel.Companion.CASE_TINY
 import io.legado.app.core.host.bakebed.BakebedModel.Companion.CASE_ZERO_THICKNESS
+import io.legado.app.core.host.bakebed.BakebedStats
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -153,5 +154,54 @@ class BakebedHostTest {
     fun dominantFallbackCase_mostFrequent() {
         val items = listOf(host.tiny(), host.tiny(), host.oversized())
         assertEquals(CASE_TINY, aggregator.dominantFallbackCase(items))
+    }
+
+    @Test
+    fun sameCaseAndFallbackCodeClassifyCorrectly() {
+        assertTrue(host.sameCase(host.emptyShape(), host.emptyShape()))
+        assertFalse(host.sameCase(host.emptyShape(), host.safeEvaluate(100.0, 10.0, 20)))
+        assertFalse(host.isFallbackCode(CASE_OK))
+        assertTrue(host.isFallbackCode(CASE_EMPTY))
+    }
+
+    @Test
+    fun marginToLowerOnlyMeaningfulOnOk() {
+        val ok = host.safeEvaluate(100.0, 10.0, 20)
+        assertEquals(100.0 - BakebedModel.EPS, host.marginToLower(ok), 1e-9)
+        assertEquals(0.0, host.marginToLower(host.emptyShape()), 1e-9)
+    }
+
+    @Test
+    fun describeCaseReturnsLabelOrUnknownFallback() {
+        assertEquals("极微低于下限", host.describeCase(CASE_TINY))
+        assertEquals("未分类兜底", host.describeCase(999))
+    }
+
+    @Test
+    fun aggregatorCountFilterShareAndKinds() {
+        val items = listOf(
+            host.safeEvaluate(0.0, 0.0, 0),
+            host.safeEvaluate(100.0, 0.0, 5),
+            host.safeEvaluate(100.0, 10.0, 20)
+        )
+        assertEquals(1, aggregator.countOf(items, CASE_EMPTY))
+        assertEquals(1, aggregator.filterOk(items).size)
+        assertEquals(2, aggregator.filterFallback(items).size)
+        assertEquals(0.5, aggregator.caseFallbackShare(items, CASE_EMPTY), 1e-9)
+        assertEquals(1.0, aggregator.okVolumeShare(items, aggregator.filterOk(items)[0]), 1e-9)
+        assertEquals(listOf("空饼形", "零厚度"), aggregator.presentFallbackKinds(items))
+    }
+
+    @Test
+    fun fallbackAndOkRatioComplementOnMixedBatch() {
+        val items = listOf(
+            host.safeEvaluate(0.0, 0.0, 0),
+            host.safeEvaluate(100.0, 0.0, 5),
+            host.safeEvaluate(100.0, 10.0, 20)
+        )
+        val stats = aggregator.summarize(items)
+        assertEquals(2.0 / 3.0, stats.fallbackRatio, 1e-9)
+        assertEquals(1.0 / 3.0, stats.okRatio, 1e-9)
+        assertEquals(0.0, BakebedStats.empty().fallbackRatio, 1e-9)
     }
 }

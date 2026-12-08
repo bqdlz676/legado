@@ -103,6 +103,13 @@ class CronScheduleTest {
         )
     }
 
+    @Test
+    fun rejectsBlankOrShortExpressions() {
+        assertNull(CronSchedule.parse(""))
+        assertNull(CronSchedule.parse("   "))
+        assertNull(CronSchedule.parse("0 0 1 1"))
+    }
+
     private fun time(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long {
         return ZonedDateTime.of(year, month, day, hour, minute, 0, 0, utc)
             .toInstant()

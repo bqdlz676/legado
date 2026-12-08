@@ -171,4 +171,18 @@ class BackupWorkerHostTest {
         val empty = BackupWorkerStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `stats snapshot exposes invalid success rejected clamped finished by key`() {
+        val h = hostWith(WorkChunk("a", 10L, false), WorkChunk("b", -5L, false))
+        h.dispatch(BackupWorkerEvent.Start)
+        h.dispatch(BackupWorkerEvent.ChunkDone("a"))
+        val snap = h.stats.snapshot()
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(1, snap["invalidCount"])
+        assertEquals(3, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["finishedCount"])
+    }
 }

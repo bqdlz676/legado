@@ -158,7 +158,7 @@ class BahnBlankHost {
         BahnVariant.MINIMAL -> resolveMinimal(input)
     }
 
-    // 批量兜底：逐条解析，空列表回空表；单条异常不影响其余（本层不抛异常）。
+    /** 批量兜底：逐条解析，空列表回空表；单条异常不影响其余（本层不抛异常），避免一条坏输入拖垮整批。 */
     fun resolveList(inputs: List<BahnBlankInput>): List<BahnBlankStats> {
         if (inputs.isEmpty()) return emptyList()
         val out = ArrayList<BahnBlankStats>(inputs.size)
@@ -168,19 +168,19 @@ class BahnBlankHost {
         return out
     }
 
-    // 变体名分直取：编号非法回“无构件”，不抛异常。
+    /** 变体名分直取：编号非法回“无构件”，不抛异常；展示层按编号取名分不必自己判空查表。 */
     fun labelOf(code: Int): String = BahnVariant.ofCode(code).label
 
-    // 全部变体名分导出：空态图例列举用。
+    /** 全部变体名分导出：空态图例列举用；一次取全避免前端再遍历枚举拼装。 */
     fun allLabels(): List<String> = BahnVariant.labels()
 
-    // 解析值是否全部非 NaN 非负：兜底后应当恒真；此入口供验收层逐条复核。
+    /** 解析值是否全部非 NaN 非负：兜底后应当恒真；此入口供验收层逐条复核，把清洗收口结果显式暴露出去。 */
     fun resolvedClean(stats: BahnBlankStats): Boolean =
         !stats.resolvedSpan.isNaN() && !stats.resolvedWidth.isNaN() &&
             !stats.resolvedHeight.isNaN() && stats.resolvedSpan >= 0.0 &&
             stats.resolvedWidth >= 0.0 && stats.resolvedHeight >= 0.0
 
-    // 批量件数合计：空表回 0；逐条累加，不依赖结果对象外的状态。
+    /** 批量件数合计：空表回 0；逐条累加，不依赖结果对象外的状态，纯函数便于对账。 */
     fun totalCount(list: List<BahnBlankStats>): Int = list.sumOf { it.resolvedCount }
 }
 

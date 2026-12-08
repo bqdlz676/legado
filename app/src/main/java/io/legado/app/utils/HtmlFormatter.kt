@@ -28,10 +28,18 @@ object HtmlFormatter {
             .replace("\\r", "\n")
     }
 
+    /**
+     * 正文格式化：剥除标签与注释，段落首行补全角缩进。
+     * 为什么正文带缩进：章节阅读按段落排版，统一缩进比保留源码换行更贴合阅读视图。
+     */
     fun format(html: String?, otherRegex: Regex = otherHtmlRegex): String {
         return formatText(html, otherRegex, "　　")
     }
 
+    /**
+     * 简介格式化：只剥格式标签，不补段落缩进。
+     * 为什么简介不留缩进：导览文案左对齐展示，首行多空白会被误读成源码排版残留。
+     */
     fun formatIntro(html: String?): String {
         return formatText(html, otherHtmlRegex, "")
     }
@@ -50,6 +58,10 @@ object HtmlFormatter {
             .replace(lastRegex, "")
     }
 
+    /**
+     * 格式化并保留 img 标签：其余标签剥除，图片相对地址按来源页转绝对。
+     * 为什么单独留图：简介/正文里的封面图不能随标签一起剥掉，相对图址不转绝对会在跳转后失效。
+     */
     fun formatKeepImg(html: String?, redirectUrl: URL? = null): String {
         html ?: return ""
         val keepImgHtml = format(html, notImgHtmlRegex)
