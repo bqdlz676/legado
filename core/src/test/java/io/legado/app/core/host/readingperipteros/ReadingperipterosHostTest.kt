@@ -62,6 +62,18 @@ class ReadingperipterosHostTest {
     }
 
     @Test
+    fun `columns reset after draughty does not double count draughty`() {
+        val h = ReadingperipterosHost()
+        h.dispatch(ReadingperipterosEvent.SetColumns(12))
+        h.dispatch(ReadingperipterosEvent.SetWalkway(2500))
+        assertEquals(1, h.stats.draughtyCount)
+        // 柱数重设：穿风持续，计数不再增加。
+        h.dispatch(ReadingperipterosEvent.SetColumns(10))
+        assertEquals(1, h.stats.draughtyCount)
+        assertTrue(h.state.draughty)
+    }
+
+    @Test
     fun `walkway twenty four hundred stays not draughty`() {
         val h = ReadingperipterosHost()
         h.dispatch(ReadingperipterosEvent.SetColumns(12))

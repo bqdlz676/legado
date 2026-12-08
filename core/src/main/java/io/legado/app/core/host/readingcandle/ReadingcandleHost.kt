@@ -52,6 +52,9 @@ class ReadingcandleHost {
     /** 已燃分钟。 */
     private var burned: Int = 0
 
+    /** 上一帧将尽标志：合取派生标记只在 false→true 跃迁时计一次，用于边沿触发。 */
+    private var wasNearly: Boolean = false
+
     /** 降级置位：发生过 clamped / nearly 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -79,10 +82,7 @@ class ReadingcandleHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (currentNearly()) {
-            degraded = true
-            stats = stats.copy(nearlyCount = stats.nearlyCount + 1)
-        }
+        commitNearlyTransition()
         lastMark = when {
             currentNearly() -> ReadingcandleMark.NEARLY
             clamped -> ReadingcandleMark.CLAMPED
@@ -111,10 +111,7 @@ class ReadingcandleHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (currentNearly()) {
-            degraded = true
-            stats = stats.copy(nearlyCount = stats.nearlyCount + 1)
-        }
+        commitNearlyTransition()
         lastMark = when {
             currentNearly() -> ReadingcandleMark.NEARLY
             clamped -> ReadingcandleMark.CLAMPED
@@ -128,6 +125,7 @@ class ReadingcandleHost {
     private fun onReset(): CandleState {
         total = null
         burned = 0
+        wasNearly = false
         degraded = false
         stage = ReadingcandleStage.Empty
         reason = null
@@ -139,6 +137,20 @@ class ReadingcandleHost {
     private fun remainingRatio(): Float {
         val t = total ?: return 1f
         return (t - burned).toFloat() / t.toFloat()
+    }
+
+    /**
+     * 将尽由总时长与已燃分钟合取派生，不归任一 setter：只在 false→true 跃迁时计一次，
+     * 两入口共用本段，避免同一将尽态被第二个字段事件重复累计。
+     */
+    private fun commitNearlyTransition() {
+        val nearly = currentNearly()
+        val became = nearly && !wasNearly
+        if (became) {
+            degraded = true
+            stats = stats.copy(nearlyCount = stats.nearlyCount + 1)
+        }
+        wasNearly = nearly
     }
 
     /** 将尽判定：剩余比例低于一成（判据④）；未设总时长时不提示。 */

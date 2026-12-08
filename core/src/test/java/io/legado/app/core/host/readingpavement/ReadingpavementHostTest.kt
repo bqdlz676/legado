@@ -57,6 +57,18 @@ class ReadingpavementHostTest {
     }
 
     @Test
+    fun `joint reset after slip does not double count slippery`() {
+        val h = ReadingpavementHost()
+        h.dispatch(ReadingpavementEvent.SetJoint(10f))
+        h.dispatch(ReadingpavementEvent.SetFriction(0.3f))
+        assertEquals(1, h.stats.slipperyCount)
+        // 缝宽重设：打滑持续，计数不再增加。
+        h.dispatch(ReadingpavementEvent.SetJoint(12f))
+        assertEquals(1, h.stats.slipperyCount)
+        assertTrue(h.state.slippery)
+    }
+
+    @Test
     fun `friction thirty five does not slip`() {
         val h = ReadingpavementHost()
         h.dispatch(ReadingpavementEvent.SetJoint(10f))

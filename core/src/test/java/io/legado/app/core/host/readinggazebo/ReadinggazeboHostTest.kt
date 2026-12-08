@@ -58,6 +58,18 @@ class ReadinggazeboHostTest {
     }
 
     @Test
+    fun `repeated drafty events do not double count drafty`() {
+        val h = ReadinggazeboHost()
+        h.dispatch(ReadinggazeboEvent.SetPavilion(800f))
+        h.dispatch(ReadinggazeboEvent.SetPost(240f))
+        assertEquals(1, h.stats.draftyCount)
+        // 二次下发同态：柱距仍低、通透度仍穿风，计数不再增加。
+        h.dispatch(ReadinggazeboEvent.SetPost(200f))
+        assertEquals(1, h.stats.draftyCount)
+        assertTrue(h.state.drafty)
+    }
+
+    @Test
     fun `pavilion below three hundred clamps to three hundred`() {
         val h = ReadinggazeboHost()
         h.dispatch(ReadinggazeboEvent.SetPavilion(200f))

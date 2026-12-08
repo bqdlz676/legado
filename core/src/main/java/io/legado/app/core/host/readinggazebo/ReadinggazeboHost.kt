@@ -86,6 +86,9 @@ class ReadinggazeboHost {
     /** 降级置位：发生过 clamped / drafty 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧穿风标记：边沿触发计数，false→true 才累计 draftyCount。 */
+    private var wasDrafty: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadinggazeboEvent): GazeboState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -120,6 +123,7 @@ class ReadinggazeboHost {
         rawPost = postSpacingDp
 
         recomputeOpenness()
+        commitDraftyTransition()
         when {
             clamped -> {
                 degraded = true
@@ -128,7 +132,6 @@ class ReadinggazeboHost {
             }
             drafty -> {
                 degraded = true
-                stats = stats.copy(draftyCount = stats.draftyCount + 1)
                 lastMark = ReadinggazeboMark.DRAFTY
             }
             else -> lastMark = ReadinggazeboMark.PLAIN
@@ -164,6 +167,7 @@ class ReadinggazeboHost {
         rawPost = d
 
         recomputeOpenness()
+        commitDraftyTransition()
         when {
             clamped -> {
                 degraded = true
@@ -172,7 +176,6 @@ class ReadinggazeboHost {
             }
             drafty -> {
                 degraded = true
-                stats = stats.copy(draftyCount = stats.draftyCount + 1)
                 lastMark = ReadinggazeboMark.DRAFTY
             }
             else -> lastMark = ReadinggazeboMark.PLAIN
@@ -188,6 +191,7 @@ class ReadinggazeboHost {
         pavilionKnown = false
         openness = 0f
         drafty = false
+        wasDrafty = false
         rawPavilion = null
         rawPost = null
         degraded = false
@@ -202,6 +206,14 @@ class ReadinggazeboHost {
         val rawOpenness = (pavilionDp - postSpacingDp) / pavilionDp
         openness = rawOpenness.coerceIn(0f, 1f)
         drafty = openness > DRAFTY_THRESHOLD
+    }
+
+    /** 穿风为亭宽/柱距合取派生：边沿触发，仅 false→true 累计一次，避免同条记录双计。 */
+    private fun commitDraftyTransition() {
+        if (drafty && !wasDrafty) {
+            stats = stats.copy(draftyCount = stats.draftyCount + 1)
+        }
+        wasDrafty = drafty
     }
 
     private fun refreshStage() {

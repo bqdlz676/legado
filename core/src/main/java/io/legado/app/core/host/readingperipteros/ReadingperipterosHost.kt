@@ -124,12 +124,8 @@ class ReadingperipterosHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (draughty) {
-            degraded = true
-            stats = stats.copy(draughtyCount = stats.draughtyCount + 1)
-        }
+        // 穿风归廊宽 setter：柱数事件只回读快照标记，不累计穿风计数、不发穿风标记。
         lastMark = when {
-            draughty -> ReadingperipterosMark.DRAUGHTY
             clamped -> ReadingperipterosMark.CLAMPED
             else -> ReadingperipterosMark.PLAIN
         }

@@ -108,6 +108,18 @@ class ReadingphrontisterionHostTest {
     }
 
     @Test
+    fun `seats reseat after drowsy does not double count drowsy`() {
+        val h = ReadingphrontisterionHost()
+        h.dispatch(ReadingphrontisterionEvent.SetSeats(20))
+        h.dispatch(ReadingphrontisterionEvent.SetQuiet(9))
+        assertEquals(1, h.stats.drowsyCount)
+        // 坐席重设：昏沉持续，计数不再增加。
+        h.dispatch(ReadingphrontisterionEvent.SetSeats(18))
+        assertEquals(1, h.stats.drowsyCount)
+        assertTrue(h.state.drowsy)
+    }
+
+    @Test
     fun `hours exactly eight do not drowse`() {
         val h = ReadingphrontisterionHost()
         h.dispatch(ReadingphrontisterionEvent.SetSeats(20))

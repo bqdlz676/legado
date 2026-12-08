@@ -138,18 +138,13 @@ class ReadingphrontisterionHost {
         rawHours = hours
 
         recomputeFocus()
-        // 昏沉由时段闸门判定；坐席事件只回读快照标记，不重复累计昏沉计数，避免同态双计。
-        drowsy = hours > DROWSY_GATE
+        // 昏沉归时段 setter：坐席事件只回读快照标记，不累计昏沉计数；时段未设前不回读昏沉。
+        drowsy = hoursKnown && hours > DROWSY_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingphrontisterionMark.CLAMPED
-            }
-            drowsy -> {
-                degraded = true
-                stats = stats.copy(drowsyCount = stats.drowsyCount + 1)
-                lastMark = ReadingphrontisterionMark.DROWSY
             }
             else -> lastMark = ReadingphrontisterionMark.PLAIN
         }

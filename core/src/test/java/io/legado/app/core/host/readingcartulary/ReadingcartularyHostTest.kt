@@ -152,6 +152,16 @@ class ReadingcartularyHostTest {
     }
 
     @Test
+    fun `disordered not re-counted when charters re-dispatched while still disordered`() {
+        val h = ReadingcartularyHost()
+        h.dispatch(ReadingcartularyEvent.SetCharters(1500))
+        h.dispatch(ReadingcartularyEvent.SetIndexDepth(1))
+        h.dispatch(ReadingcartularyEvent.SetCharters(1800))
+        assertTrue(h.state.disordered)
+        assertEquals(1, h.stats.disorderedCount)
+    }
+
+    @Test
     fun `disordered clears when depth deepens`() {
         val h = ReadingcartularyHost()
         h.dispatch(ReadingcartularyEvent.SetCharters(1500))

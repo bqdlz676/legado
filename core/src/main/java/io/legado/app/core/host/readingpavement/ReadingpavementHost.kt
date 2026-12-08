@@ -140,17 +140,13 @@ class ReadingpavementHost {
         rawFriction = friction
 
         recomputeSteadiness()
+        // 打滑归摩擦 setter：缝宽事件只回读快照标记，不累计打滑计数、不发打滑标记；摩擦未设前不回读。
         slippery = frictionKnown && friction < SLIP_FRICTION_MAX
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpavementMark.CLAMPED
-            }
-            slippery -> {
-                degraded = true
-                stats = stats.copy(slipperyCount = stats.slipperyCount + 1)
-                lastMark = ReadingpavementMark.SLIPPERY
             }
             else -> lastMark = ReadingpavementMark.PLAIN
         }

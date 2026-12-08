@@ -96,6 +96,15 @@ class ReadingcandleHostTest {
     }
 
     @Test
+    fun `nearly not re-counted when total re-dispatched while still nearly out`() {
+        val h = hostWithTotal(60)
+        h.dispatch(ReadingcandleEvent.Burn(55))
+        h.dispatch(ReadingcandleEvent.SetTotal(40))
+        assertTrue(h.state.nearlyOut)
+        assertEquals(1, h.stats.nearlyCount)
+    }
+
+    @Test
     fun `shrinking total clamps burned minutes down`() {
         val h = hostWithTotal(60)
         h.dispatch(ReadingcandleEvent.Burn(40))

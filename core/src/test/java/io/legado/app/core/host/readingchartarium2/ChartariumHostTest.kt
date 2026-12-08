@@ -45,6 +45,15 @@ class ChartariumHostTest {
         assertEquals(1, host.statsSnapshot()["deepCapeCount"])
     }
 
+    @Test
+    fun `deep cape not re-counted on spine widen while cape stays deep`() {
+        val host = ChartariumHost()
+        host.dispatch(ChartariumEvent.Fit(120, 48))
+        host.dispatch(ChartariumEvent.Widen(5))
+        assertTrue(host.state().deepCape)
+        assertEquals(1, host.statsSnapshot()["deepCapeCount"])
+    }
+
     // Widen 正常路径：书脊厚度加成。
     @Test
     fun `widen normal increases spine`() {

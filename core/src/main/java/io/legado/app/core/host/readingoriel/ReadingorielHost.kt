@@ -90,6 +90,9 @@ class ReadingorielHost {
     /** 降级置位：发生过 clamped / sunBaked 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧西晒标记：边沿触发计数，false→true 才累计 sunBakedCount。 */
+    private var wasSunBaked: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadingorielEvent): OrielState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -123,7 +126,7 @@ class ReadingorielHost {
         rawProjection = p
 
         recomputeOutlook()
-        sunBaked = glass > BAKED_GLASS && projection > BAKED_PROJECTION
+        commitSunBakedTransition()
         when {
             clamped -> {
                 degraded = true
@@ -132,7 +135,6 @@ class ReadingorielHost {
             }
             sunBaked -> {
                 degraded = true
-                stats = stats.copy(sunBakedCount = stats.sunBakedCount + 1)
                 lastMark = ReadingorielMark.SUNBAKED
             }
             else -> lastMark = ReadingorielMark.PLAIN
@@ -168,7 +170,7 @@ class ReadingorielHost {
         rawGlass = g
 
         recomputeOutlook()
-        sunBaked = glass > BAKED_GLASS && projection > BAKED_PROJECTION
+        commitSunBakedTransition()
         when {
             clamped -> {
                 degraded = true
@@ -177,7 +179,6 @@ class ReadingorielHost {
             }
             sunBaked -> {
                 degraded = true
-                stats = stats.copy(sunBakedCount = stats.sunBakedCount + 1)
                 lastMark = ReadingorielMark.SUNBAKED
             }
             else -> lastMark = ReadingorielMark.PLAIN
@@ -192,6 +193,7 @@ class ReadingorielHost {
         glass = 0f
         projectionKnown = false
         sunBaked = false
+        wasSunBaked = false
         outlook = 0f
         rawProjection = null
         rawGlass = null
@@ -207,6 +209,15 @@ class ReadingorielHost {
         val projectionPart = projection / PROJECTION_MAX * 0.5f
         val glassPart = glass * 0.5f
         outlook = min(1f, projectionPart + glassPart).coerceIn(0f, 1f)
+        sunBaked = glass > BAKED_GLASS && projection > BAKED_PROJECTION
+    }
+
+    /** 西晒为进深/采光比合取派生：边沿触发，仅 false→true 累计一次，避免同条记录双计。 */
+    private fun commitSunBakedTransition() {
+        if (sunBaked && !wasSunBaked) {
+            stats = stats.copy(sunBakedCount = stats.sunBakedCount + 1)
+        }
+        wasSunBaked = sunBaked
     }
 
     private fun refreshStage() {

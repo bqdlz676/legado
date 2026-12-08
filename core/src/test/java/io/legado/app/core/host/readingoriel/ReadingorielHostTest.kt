@@ -57,6 +57,18 @@ class ReadingorielHostTest {
     }
 
     @Test
+    fun `repeated baked events do not double count sun baked`() {
+        val h = ReadingorielHost()
+        h.dispatch(ReadingorielEvent.SetProjection(800f))
+        h.dispatch(ReadingorielEvent.SetGlass(0.9f))
+        assertEquals(1, h.stats.sunBakedCount)
+        // 二次下发同态：进深仍大、采光比仍高，计数不再增加。
+        h.dispatch(ReadingorielEvent.SetProjection(820f))
+        assertEquals(1, h.stats.sunBakedCount)
+        assertTrue(h.state.sunBaked)
+    }
+
+    @Test
     fun `projection below two hundred clamps to two hundred and counts clamped`() {
         val h = ReadingorielHost()
         h.dispatch(ReadingorielEvent.SetProjection(100f))
