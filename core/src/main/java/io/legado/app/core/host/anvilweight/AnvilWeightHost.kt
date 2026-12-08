@@ -1,5 +1,7 @@
 package io.legado.app.core.host.anvilweight
 
+import kotlin.math.min
+
 /**
  * 耗能排序主机：热容与投料量双权重打分，输出 TopK 与逐条贡献分解。
  *
@@ -116,7 +118,7 @@ class AnvilWeightHost {
         }
 
         // TopK 截断：K 大于条目数时取全量，不补空条目。
-        val kActual = minOf(k, entries.size)
+        val kActual = min(k, entries.size)
         val topK = entries.take(kActual)
 
         val maxEnergy = entries.maxOf { it.energy }

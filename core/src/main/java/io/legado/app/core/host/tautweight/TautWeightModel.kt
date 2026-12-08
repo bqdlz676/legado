@@ -59,7 +59,7 @@ data class DrumHitItem(
 
 /** 方案目录：两套方案一览，供面板整表取用。 */
 object WeightCatalog {
-    /** 全部方案，顺序与枚举一致。 */
+    /** 全部方案，顺序与枚举一致；面板整表取用与枚举对齐，不另造次序。 */
     fun all(): List<WeightScheme> = WeightScheme.values().toList()
 
     /** 方案总数，供自检核对是否齐全。 */
@@ -68,6 +68,7 @@ object WeightCatalog {
 
 /** 分数刻度工具：越界值钳回 0–100，仅供注记预览，不改变原始条目。 */
 object ScoreScale {
+    /** 越界值钳回 0–100；只用于注记预览，不回写原始条目，避免预览改动污染打分。 */
     fun clamp(value: Double): Double = when {
         value < ScoreRange.MIN -> ScoreRange.MIN
         value > ScoreRange.MAX -> ScoreRange.MAX

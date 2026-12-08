@@ -1,6 +1,7 @@
 package io.legado.app.core.host.tautweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -150,5 +151,135 @@ class TautWeightHostTest {
         val items = listOf(item("a", 80.0, 20.0))
         val state = host().rank(items, WeightScheme.BALANCED, 0, nowMs)
         assertEquals(WeightErrorCode.BAD_TOP_K, (state as TautWeightState.Failed).code)
+    }
+
+    @Test
+    fun `中位数主路径偶数平均与空列表兜底`() {
+        val items = listOf(item("a", 80.0, 20.0), item("b", 60.0, 40.0), item("c", 50.0, 50.0))
+        assertEquals(60.0, host().medianScore(items, WeightScheme.BALANCED), 1e-9)
+        val two = listOf(item("a", 80.0, 20.0), item("b", 60.0, 40.0))
+        assertEquals(70.0, host().medianScore(two, WeightScheme.BALANCED), 1e-9)
+        assertEquals(0.0, host().medianScore(emptyList(), WeightScheme.BALANCED), 1e-9)
+    }
+
+    @Test
+    fun `方案榜首与名次条数`() {
+        val items = listOf(item("a", 80.0, 20.0), item("b", 60.0, 40.0))
+        assertEquals("a", host().schemeLeader(items, WeightScheme.BALANCED))
+        assertEquals(2, host().rankCount(items, WeightScheme.BALANCED))
+        assertEquals(null, host().schemeLeader(emptyList(), WeightScheme.BALANCED))
+    }
+
+    @Test
+    fun `逐条校验错误码落码`() {
+        assertEquals(WeightErrorCode.OK, host().validateDetail(item("a", 80.0, 20.0)))
+        assertEquals(WeightErrorCode.NOT_FINITE, host().validateDetail(item("n", Double.NaN, 20.0)))
+        assertEquals(WeightErrorCode.OUT_OF_RANGE, host().validateDetail(item("o", 120.0, 20.0)))
+    }
+
+    @Test
+    fun `省皮当量与注记文案`() {
+        assertEquals(80.0, host().saveWearOf(item("a", 80.0, 20.0)), 1e-9)
+        val entries = host().schemeEntries(listOf(item("a", 80.0, 20.0)), WeightScheme.BALANCED)
+        val note = host().explain(entries.first())
+        assertTrue(note.contains("弹性占比") && note.contains("省皮占比"))
+        assertEquals(1, host().explainAll(entries).size)
+    }
+
+    @Test
+    fun `名次表截断与全量取用`() {
+        val items = listOf(item("a", 80.0, 20.0), item("b", 60.0, 40.0), item("c", 50.0, 50.0))
+        val entries = host().schemeEntries(items, WeightScheme.BALANCED)
+        assertEquals(3, entries.size)
+        assertEquals(2, host().topKEntries(entries, 2).size)
+        assertEquals("a", host().topEntry(entries)!!.item.id)
+    }
+
+    @Test
+    fun `双方案对照成对返回`() {
+        val items = listOf(item("a", 80.0, 20.0), item("b", 60.0, 40.0))
+        val compare = host().compareSchemes(items, nowMs)
+        assertEquals(2, compare.size)
+        val pair = host().schemePair(items)
+        assertEquals(2, pair.size())
+        assertEquals("a", pair.balanced.first().item.id)
+        assertEquals("a", pair.saverLeader())
+        assertEquals("a" to "a", host().leaders(items))
+        assertEquals("a", host().balancedLeader(items))
+        assertEquals("a", host().saverLeader(items))
+    }
+
+    @Test
+    fun `方案目录数量标签与对侧`() {
+        assertEquals(2, host().schemeCount())
+        assertEquals(listOf("均衡", "省皮优先"), host().schemeLabels())
+        assertEquals("均衡", host().schemeLabel(WeightScheme.BALANCED))
+        assertEquals(WeightScheme.HIDE_SAVER, host().oppositeScheme(WeightScheme.BALANCED))
+    }
+
+    @Test
+    fun `模型区间刻度与方案自检`() {
+        assertEquals(100.0, ScoreScale.clamp(120.0), 1e-9)
+        assertEquals(0.0, ScoreScale.clamp(-5.0), 1e-9)
+        assertEquals(50.0, ScoreScale.clamp(50.0), 1e-9)
+        assertTrue(ScoreScale.inRange(50.0))
+        assertFalse(ScoreScale.inRange(120.0))
+        assertEquals("0–100", ScoreScale.rangeLabel())
+        assertEquals(2, WeightCatalog.count())
+        assertEquals(2, WeightCatalog.all().size)
+        assertTrue(WeightScheme.BALANCED.isNormalized())
+        assertEquals(1.0, WeightScheme.HIDE_SAVER.weightSum(), 1e-9)
+    }
+
+    @Test
+    fun `条目自校验与省皮当量模型口径`() {
+        val ok = item("a", 80.0, 20.0)
+        assertTrue(ok.inRange())
+        assertEquals(80.0, ok.saveWear(), 1e-9)
+        assertTrue(ok.describe().contains("弹性"))
+        assertFalse(item("o", 120.0, 20.0).inRange())
+    }
+
+    @Test
+    fun `条目扩展占比合计与榜首注记`() {
+        val entry = RankedEntry(item("a", 80.0, 20.0), 1, 80.0, 40.0, 40.0, 0.5, 0.5)
+        assertEquals(1.0, entry.shareSum(), 1e-9)
+        assertTrue(entry.isTopRank())
+        assertEquals("第 1 名", entry.rankNote())
+    }
+
+    @Test
+    fun `统计快照调用桶与占比`() {
+        val h = host()
+        val items = listOf(item("a", 80.0, 20.0), item("b", 60.0, 40.0))
+        h.rank(items, WeightScheme.BALANCED, 2, nowMs)
+        val snap = h.snapshot()
+        assertEquals(1, snap.lists)
+        assertEquals(2, snap.returned)
+        assertEquals(1, snap.schemeTotal())
+        assertEquals(1.0, snap.balancedShare(), 1e-9)
+        assertEquals(0.0, snap.saverShare(), 1e-9)
+        assertEquals(2.0, snap.averageReturned(), 1e-9)
+        assertEquals(0.0, snap.rejectRate(), 1e-9)
+        assertEquals(1, snap.totalCalls())
+        assertFalse(snap.isEmpty())
+        assertTrue(snap.hasBalanced())
+        assertFalse(snap.hasSaver())
+        assertTrue(snap.lastTopKPositive())
+        assertEquals("均衡", snap.lastSchemeOrEmpty())
+        assertTrue(snap.lastSchemeIsBalanced())
+    }
+
+    @Test
+    fun `空统计快照各指标回落零值`() {
+        val empty = TautWeightStats.Empty
+        assertTrue(empty.isEmpty())
+        assertEquals(0, empty.totalCalls())
+        assertEquals(0.0, empty.rejectRate(), 1e-9)
+        assertEquals(0.0, empty.saverShare(), 1e-9)
+        assertEquals(0.0, empty.balancedShare(), 1e-9)
+        assertEquals(0.0, empty.averageReturned(), 1e-9)
+        assertFalse(empty.hasBalanced())
+        assertFalse(empty.hasSaver())
     }
 }

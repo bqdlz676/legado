@@ -43,7 +43,7 @@ class TautWeightHost {
         stats = recordScheme(stats, scheme)
         stats = stats.copy(
             lists = stats.lists + 1,
-            returned = minOf(topK, ranked.size),
+            returned = kotlin.math.min(topK, ranked.size),
             lastScheme = scheme.label,
             lastTopK = topK,
             lastAverageComposite = average
@@ -65,7 +65,7 @@ class TautWeightHost {
         return mapOf(WeightScheme.BALANCED to balanced, WeightScheme.HIDE_SAVER to saver)
     }
 
-    /** 一批条目的复合分中位数：先排序取中间值，偶数条取两中点平均。 */
+    /** 一批条目的复合分中位数：先排序取中间值，偶数条取两中点平均；中位数比均值抗极值扰动，避免单个高分条目带偏代表值。 */
     fun medianScore(items: List<DrumHitItem>, scheme: WeightScheme): Double {
         if (items.isEmpty()) return 0.0
         val scores = items.map { score(it, scheme).compositeScore }.sorted()
@@ -91,14 +91,14 @@ class TautWeightHost {
     fun schemeEntries(items: List<DrumHitItem>, scheme: WeightScheme): List<RankedEntry> =
         scoreAndSort(items, scheme)
 
-    /** 条目逐项校验：返回首个不通过的错误码，全通过记 OK。 */
+    /** 条目逐项校验：返回首个不通过的错误码，全通过记 OK；逐条落码便于把问题定位到具体条目供剔除清单核对。 */
     fun validateDetail(item: DrumHitItem): WeightErrorCode {
         if (!item.elasticity.isFinite() || !item.wear.isFinite()) return WeightErrorCode.NOT_FINITE
         if (!item.inRange()) return WeightErrorCode.OUT_OF_RANGE
         return WeightErrorCode.OK
     }
 
-    /** 批量拆解注记：逐条生成占比说明，顺序与名次表一致。 */
+    /** 批量拆解注记：逐条生成占比说明，顺序与名次表一致；注记跟随名次表，报告展示不串行。 */
     fun explainAll(entries: List<RankedEntry>): List<String> = entries.map { explain(it) }
 
     /** 条目省皮当量直取模型口径，宿主不重复写 100 减耗皮。 */
@@ -135,7 +135,7 @@ class TautWeightHost {
     /** 可用方案总数：枚举条目数，供面板核对方案是否齐全。 */
     fun schemeCount(): Int = WeightScheme.values().size
 
-    /** 方案中文名一览，顺序与枚举一致。 */
+    /** 方案中文名一览，顺序与枚举一致；面板整表渲染与枚举对齐，避免自定义排序漂移。 */
     fun schemeLabels(): List<String> = WeightScheme.values().map { it.label }
 
     /** 方案对侧直取枚举口径，便于双方案对照时互换。 */

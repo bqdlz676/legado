@@ -36,12 +36,12 @@ class ToneWeightHost {
         return null
     }
 
-    /** 音色归一：亮度除以百分制，落在 0..1。 */
+    /** 音色归一：亮度除以百分制，落在 0..1；统一折算后才能与方案权重相乘，避免百分制直接加权放大分量。 */
     fun brightnessNorm(brightness: Double): Double {
         return (brightness / scoreScale).coerceIn(0.0, 1.0)
     }
 
-    /** 耗木反向归一：1 - 耗木/百分制，越省料越接近 1。 */
+    /** 耗木反向归一：1 - 耗木/百分制，越省料越接近 1；成本项取反向，否则费料候选会被高分排前。 */
     fun woodNorm(woodCost: Double): Double {
         return (1.0 - woodCost / scoreScale).coerceIn(0.0, 1.0)
     }

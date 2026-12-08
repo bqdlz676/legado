@@ -192,4 +192,10 @@ class AnvilWeightHostTest {
         val stats = readyStats(host().resolve(model(AnvilWeightMode.CAPACITY_FIRST, 3, *sampleItems())))
         assertEquals(stats.capacityPartTotal + stats.massPartTotal, stats.totalNormCapacity * 0.7 + stats.totalNormMass * 0.3, 1e-9)
     }
+
+    @Test
+    fun `describe summary reads stable fields`() {
+        val stats = readyStats(host().resolve(model(AnvilWeightMode.CAPACITY_FIRST, 3, *sampleItems())))
+        assertEquals("mode=CAPACITY_FIRST count=3 total=6000.0 top=3", stats.describe())
+    }
 }

@@ -144,4 +144,122 @@ class SiftWeightHostTest {
         assertTrue(both[WeightScheme.BALANCED]!!.isValid)
         assertTrue(both[WeightScheme.SAVING_FIRST]!!.isValid)
     }
+
+    @Test
+    fun `净率归一主路径与越界收敛`() {
+        assertEquals(0.8, host.netScore(0.8), 1e-9)
+        // 边界：超出 1 钳到 1，NaN 回落零
+        assertEquals(1.0, host.netScore(1.7), 1e-9)
+        assertEquals(0.0, host.netScore(Double.NaN), 1e-9)
+    }
+
+    @Test
+    fun `耗篾归一主路径与相等极值不除零`() {
+        assertEquals(0.5, host.costScore(60.0, 30.0, 90.0), 1e-9)
+        assertEquals(1.0, host.costScore(40.0, 40.0, 40.0), 1e-9)
+        // 边界：负成本回落零
+        assertEquals(0.0, host.costScore(-1.0, 0.0, 10.0), 1e-9)
+    }
+
+    @Test
+    fun `综合分按方案权重合成`() {
+        assertEquals(0.6, host.composite(0.8, 0.4, WeightScheme.BALANCED), 1e-9)
+        assertEquals(0.54, host.composite(0.8, 0.4, WeightScheme.SAVING_FIRST), 1e-9)
+    }
+
+    @Test
+    fun `料效比主路径与零耗篾兜底`() {
+        assertEquals(0.3, host.efficiency(0.6, 2.0), 1e-9)
+        // 边界：耗篾为零回落零，禁止除零
+        assertEquals(0.0, host.efficiency(0.6, 0.0), 1e-9)
+    }
+
+    @Test
+    fun `净率分档覆盖优良中差与未知`() {
+        assertEquals("优", host.netBand(0.85))
+        assertEquals("良", host.netBand(0.65))
+        assertEquals("中", host.netBand(0.45))
+        assertEquals("差", host.netBand(0.20))
+        assertEquals("未知", host.netBand(Double.NaN))
+    }
+
+    @Test
+    fun `耗篾分档覆盖低中高与相等极值`() {
+        assertEquals("低", host.costBand(30.0, 30.0, 90.0))
+        assertEquals("中", host.costBand(60.0, 30.0, 90.0))
+        assertEquals("高", host.costBand(90.0, 30.0, 90.0))
+        assertEquals("中", host.costBand(50.0, 40.0, 40.0))
+        assertEquals("未知", host.costBand(Double.NaN, 0.0, 10.0))
+    }
+
+    @Test
+    fun `TopIds 与 rankedIds 按名次返回`() {
+        val batches = listOf(
+            batch("A", 0.8, 30.0), batch("B", 0.2, 60.0), batch("C", 0.5, 90.0)
+        )
+        val result = host.rank(batches, WeightScheme.BALANCED, 2)
+        assertEquals(listOf("A", "B"), host.topIds(result))
+        assertEquals(listOf("A", "B", "C"), host.rankedIds(result))
+    }
+
+    @Test
+    fun `两套方案权重和自检通过`() {
+        assertTrue(host.weightSumValid(WeightScheme.BALANCED))
+        assertTrue(host.weightSumValid(WeightScheme.SAVING_FIRST))
+    }
+
+    @Test
+    fun `汇总均分末位与极差`() {
+        val batches = listOf(
+            batch("A", 0.8, 30.0), batch("B", 0.2, 60.0), batch("C", 0.5, 90.0)
+        )
+        val result = host.rank(batches, WeightScheme.BALANCED, 10)
+        assertEquals(0.5, stats.avgNetScore(result), 1e-9)
+        assertEquals(0.5, stats.avgCostScore(result), 1e-9)
+        assertEquals("C", stats.bottomBatchId(result))
+        assertEquals(0.65, stats.compositeRange(result), 1e-9)
+        assertEquals("耗篾驱动", stats.topDriveSegment(result))
+    }
+
+    @Test
+    fun `非法批次占比与空列表兜底`() {
+        val batches = listOf(
+            batch("A", 0.8, 30.0), batch("D", -0.1, 20.0)
+        )
+        assertEquals(0.5, stats.invalidRate(host, batches), 1e-9)
+        // 边界：空列表回落零
+        assertEquals(0.0, stats.invalidRate(host, emptyList()), 1e-9)
+    }
+
+    @Test
+    fun `双方案榜首一致`() {
+        val batches = listOf(batch("A", 0.8, 30.0), batch("B", 0.2, 60.0))
+        val a = host.rank(batches, WeightScheme.BALANCED, 2)
+        val b = host.rank(batches, WeightScheme.SAVING_FIRST, 2)
+        assertTrue(stats.topConsistent(a, b))
+    }
+
+    @Test
+    fun `料效比均值只计合法批次`() {
+        val batches = listOf(batch("A", 0.6, 2.0), batch("D", -0.1, 20.0))
+        assertEquals(0.3, stats.avgEfficiency(host, batches), 1e-9)
+    }
+
+    @Test
+    fun `空榜单汇总回落零值与空标识`() {
+        val empty = SiftRankResult(WeightScheme.BALANCED, emptyList(), emptyList())
+        val summary = stats.summarize(empty)
+        assertEquals(null, summary.topId)
+        assertEquals(0.0, summary.avgComposite, 1e-9)
+    }
+
+    @Test
+    fun `耗篾极值只取合法批次`() {
+        val batches = listOf(batch("A", 0.8, 30.0), batch("C", 0.5, 90.0))
+        val (mn, mx) = host.costRange(batches)
+        assertEquals(30.0, mn, 1e-9)
+        assertEquals(90.0, mx, 1e-9)
+        // 边界：空列表回落零
+        assertEquals(0.0 to 0.0, host.costRange(emptyList()))
+    }
 }

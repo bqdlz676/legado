@@ -103,7 +103,7 @@ class ToneWeightStats {
         return high - low
     }
 
-    /** 榜单分数档位分布：按优 / 良 / 普通计数。 */
+    /** 榜单分数档位分布：按优 / 良 / 普通计数；分布供选型复核候选集中在哪个档次，而不只是看均分。 */
     fun bandCounts(result: ToneWeightResult, host: ToneWeightHost): Map<String, Int> {
         val counts = linkedMapOf<String, Int>()
         for (entry in result.entries) {
@@ -113,7 +113,7 @@ class ToneWeightStats {
         return counts
     }
 
-    /** 榜单主导段分布：音色主导 / 省木主导 / 均衡 / 无主导。 */
+    /** 榜单主导段分布：音色主导 / 省木主导 / 均衡 / 无主导；分布指明复核方向是亮度还是省木余量。 */
     fun dominanceCounts(result: ToneWeightResult, host: ToneWeightHost): Map<String, Int> {
         val counts = linkedMapOf<String, Int>()
         for (entry in result.entries) {

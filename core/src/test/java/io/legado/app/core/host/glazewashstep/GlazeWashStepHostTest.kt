@@ -213,4 +213,29 @@ class GlazeWashStepHostTest {
         assertTrue(GlazeWashStepStats.stageRatioList(emptyList()).all { it == 0.0 })
         assertTrue(GlazeWashStepStats.stageCountList(emptyList()).all { it == 0 })
     }
+
+    @Test
+    fun `isUsable accepts only OK entries`() {
+        assertTrue(GlazeWashStepHost.isUsable(GlazeWashStepHost.classify(150.0)))
+        assertFalse(GlazeWashStepHost.isUsable(GlazeWashStepHost.classify(Double.NaN)))
+        assertFalse(GlazeWashStepHost.isUsable(GlazeWashStepHost.classify(320.0)))
+    }
+
+    @Test
+    fun `isAdjacent links only consecutive stages`() {
+        assertTrue(GlazeWashStepHost.isAdjacent(GlazeStage.CLAY, GlazeStage.THROW))
+        assertTrue(GlazeWashStepHost.isAdjacent(GlazeStage.THROW, GlazeStage.TRIM))
+        assertFalse(GlazeWashStepHost.isAdjacent(GlazeStage.CLAY, GlazeStage.TRIM))
+    }
+
+    @Test
+    fun `averageMetricPerStage and onTimeCount settle on midpoint entries`() {
+        val results = GlazeWashStepHost.classifyAll(listOf(30.0, 90.0, 150.0))
+        val perStage = GlazeWashStepStats.averageMetricPerStage(results)
+        assertEquals(30.0, perStage[GlazeStage.THROW.index] ?: -1.0, 1e-9)
+        assertEquals(90.0, perStage[GlazeStage.TRIM.index] ?: -1.0, 1e-9)
+        assertEquals(150.0, perStage[GlazeStage.GLAZE.index] ?: -1.0, 1e-9)
+        assertEquals(0.0, perStage[GlazeStage.CLAY.index] ?: -1.0, 1e-9)
+        assertEquals(3, GlazeWashStepStats.onTimeCount(results))
+    }
 }
