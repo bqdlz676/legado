@@ -30,7 +30,13 @@ runs:
       # 关闭进度条刷新，避免进度条把日志缓冲住、长时间不落行；--build-cache 与 verify 车道对齐。
       run: |
         set -euo pipefail
-        ./gradlew assembleDebug --no-daemon --build-cache --console=plain --stacktrace 2>&1 | tee gradle-assemble-debug.log
+        # 2026-12-09 patch80：与前两轮"KSP 后冻结 50 分钟"取证对齐——
+        # 1) 打开 --info：确认卡住的是 :app:compileAppDebugKotlin 本身还是它在等锁/等缓存；
+        # 2) Kotlin daemon 堆显式收敛到 3g 并限 workers，避免与 Gradle 侧抢内存；
+        # 3) --offline=false 保持联网解析不变。
+        ./gradlew assembleDebug --no-daemon --build-cache --console=plain --stacktrace \
+          -Dkotlin.daemon.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" --max-workers=4 --info \
+          2>&1 | tee gradle-assemble-debug.log
       shell: bash
 
     - name: Build release APK
@@ -81,10 +87,18 @@ runs:
         JPS="${JAVA_HOME}/bin/jps"; [ -x "$JPS" ] || JPS="$(command -v jps)"
         JSTACK="${JAVA_HOME}/bin/jstack"; [ -x "$JSTACK" ] || JSTACK="$(command -v jstack)"
         "$JPS" -l 2>/dev/null >> gradle-daemon-threads.txt
-        for pid in "$("$JPS" -q 2>/dev/null)"; do
+        # 2026-12-09 patch80：旧写法 "$("$JPS" -q)" 把多行 PID 当成一个词，jstack 收不到合法
+        # PID，两轮栈文件都是空的（248 字节）。改为 mapfile 按行读取，并补 jcmd Thread.print 兜底。
+        mapfile -t PIDS < <("$JPS" -q 2>/dev/null | tr -d '\r')
+        for pid in "${PIDS[@]}"; do
+          [ -n "$pid" ] || continue
           echo "----- stack pid=$pid -----" >> gradle-daemon-threads.txt
-          "$JSTACK" "$pid" 2>/dev/null >> gradle-daemon-threads.txt
+          "$JSTACK" "$pid" >> gradle-daemon-threads.txt 2>&1 || true
+          if ! grep -q "Full thread dump" <(tail -80 gradle-daemon-threads.txt); then
+            "${JAVA_HOME}/bin/jcmd" "$pid" Thread.print >> gradle-daemon-threads.txt 2>&1 || true
+          fi
         done
+        free -h >> gradle-daemon-threads.txt 2>&1 || true
       shell: bash
 
     # 回捞 Gradle 日志与 daemon 栈：always() 覆盖 success / failure / cancelled / 超时，
