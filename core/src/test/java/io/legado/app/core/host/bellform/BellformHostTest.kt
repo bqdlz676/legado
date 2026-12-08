@@ -63,7 +63,7 @@ class BellformHostTest {
     }
 
     @Test
-    fun `NaN 入参归入缺测错误码`() {
+    fun 非数字入参归入缺测错误码() {
         val result = host.inspect(Double.NaN, 40.0, 20.0)
         assertEquals(FormError.NAN_INPUT, result.error)
     }
