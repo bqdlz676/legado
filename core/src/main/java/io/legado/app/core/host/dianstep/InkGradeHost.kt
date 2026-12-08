@@ -42,6 +42,7 @@ class InkGradeHost {
     /**
      * 主入口：分析一帧浓度。
      * 校验失败写非法快照并返回错误码；成功则落阶、算阶内位置、更新趋势与上一帧。
+     * 为什么失败也写快照：保证 currentStats() 任何时刻有确定返回，上层不必判空。
      */
     fun analyze(input: ConcentrationInput): StepResult {
         val code = input.validate()
@@ -138,19 +139,19 @@ class InkGradeHost {
         return v
     }
 
-    /** 只读快照：外部只能取当前快照引用。 */
+    /** 只读快照：外部只能取当前快照引用；快照字段全为 val，引用透出后内部帧不会被外部改乱。 */
     fun currentStats(): InkGradeStats = snapshot
 
     /** 上一帧阶位；首帧返回 null，由调用方按无前值兜底。 */
     fun lastGrade(): InkGrade? = previousGrade
 
-    /** 阶数总数；供界面绘制阶位刻度。 */
+    /** 阶数总数；刻度条数取自枚举表，避免界面硬编码阶数与枚举漂移。 */
     fun gradeCount(): Int = InkGrade.ordered().size
 
-    /** 阶界条数；供边界表绘制竖线。 */
+    /** 阶界条数；竖线位置取自边界表，避免绘制层另抄一份界值。 */
     fun boundaryCount(): Int = InkGrade.boundaries().size
 
-    /** 由浓到淡的阶名序列；供阶位条顺序铺设标签。 */
+    /** 由浓到淡的阶名序列；顺序取自枚举序，阶位条标签按同一序列铺设，不会左右颠倒。 */
     fun gradeSequence(): List<String> = InkGrade.ordered().map { it.label }
 
     /** 当前是否落在最浓焦阶；非法快照按否处理。 */

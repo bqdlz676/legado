@@ -51,6 +51,7 @@ class DicrankHost {
 
     /**
      * 对 [items] 打分排位，返回前 [limit] 条；返回迁移后的状态，不入异常路径。
+     * 为什么排序三键兜底：总分、词频、词面逐级比较，同分批次重跑顺序稳定；limit 在调用内夹界，防越界截断。
      */
     fun rank(items: List<RankItem>, limit: Int): DicrankState {
         val clippedLimit = limit.coerceIn(MIN_LIMIT, MAX_LIMIT)
@@ -82,10 +83,10 @@ class DicrankHost {
         return state
     }
 
-    /** 当前状态只读副本。 */
+    /** 当前状态只读副本；引用透出后内部状态字段不被外部改乱。 */
     fun state(): DicrankState = state
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态；视觉层按枚举分流，不必逐条密封状态做 when。 */
     fun stage(): DicrankStage = when (state) {
         is DicrankState.Ready -> DicrankStage.Ready
         is DicrankState.Degraded -> DicrankStage.Degraded

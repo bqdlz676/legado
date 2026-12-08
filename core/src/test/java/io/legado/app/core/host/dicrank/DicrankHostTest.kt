@@ -154,4 +154,33 @@ class DicrankHostTest {
         val merged = a.merge(b)
         assertEquals(DicrankSnapshot(submitted = 4, ranked = 3, dropped = 1), merged.snapshot())
     }
+
+    @Test
+    fun `stage mirrors degraded and empty state`() {
+        val h = host()
+        h.rank(
+            listOf(
+                item("甲", PosTag.Noun, 100, true),
+                item("乙", PosTag.Verb, 80, false),
+            ),
+            1,
+        )
+        assertEquals(DicrankStage.Degraded, h.stage())
+        h.rank(emptyList(), 10)
+        assertEquals(DicrankStage.Empty, h.stage())
+    }
+
+    @Test
+    fun `negative frequency yields zero frequency points`() {
+        val h = host()
+        val state = h.rank(listOf(item("弱", PosTag.Other, -5, false)), 10)
+        val ready = state as DicrankState.Ready
+        assertEquals(10, ready.ranked.single().score)
+    }
+
+    @Test
+    fun `stats bumps produce immutable counters`() {
+        val s = DicrankStats.Empty.bumpSubmitted(4).bumpRanked(2).bumpDropped(2)
+        assertEquals(DicrankSnapshot(submitted = 4, ranked = 2, dropped = 2), s.snapshot())
+    }
 }

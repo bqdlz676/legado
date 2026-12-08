@@ -1,7 +1,9 @@
 package io.legado.app.core.host.dianstep
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** 五阶切分验收：五阶落点 / 边界等值归属 / 非法入参 / 幂等逐分支覆盖。 */
@@ -102,5 +104,57 @@ class InkGradeHostTest {
         host.analyze(ConcentrationInput(0.2))
         val stats = host.analyze(ConcentrationInput(0.8)).stats
         assertEquals(GradeTrend.DENSER, stats.trend)
+    }
+
+    @Test
+    fun `阶表计数序列与浓阶阶内字段`() {
+        assertEquals(5, host.gradeCount())
+        assertEquals(6, host.boundaryCount())
+        assertEquals(listOf("焦", "浓", "重", "淡", "清"), host.gradeSequence())
+        val s = host.analyze(ConcentrationInput(0.75)).stats
+        assertEquals(0.5, s.positionInBand, 1e-9)
+        assertEquals(0.20, s.bandWidth, 1e-9)
+        assertEquals(0.75, s.bandCenter, 1e-9)
+        assertEquals(0.10, s.marginToDenser, 1e-9)
+        assertEquals(0.10, s.marginToLighter(), 1e-9)
+        assertEquals("焦", s.denserLabel)
+        assertEquals("重", s.lighterLabel)
+        assertEquals(BandPosition.MID, s.bandPosition)
+        assertFalse(s.nearBoundary)
+        assertFalse(s.extreme)
+    }
+
+    @Test
+    fun `顶阶底阶邻阶与当前帧取值`() {
+        assertTrue(host.analyze(ConcentrationInput(0.9)).stats.isTopGrade())
+        assertFalse(host.analyze(ConcentrationInput(0.9)).stats.hasDenserNeighbor())
+        val low = host.analyze(ConcentrationInput(0.1)).stats
+        assertTrue(low.isBottomGrade())
+        assertFalse(low.hasLighterNeighbor())
+        assertEquals(0.1, host.currentConcentration(), 1e-9)
+        assertEquals("0-清", host.currentOrdinalName())
+        assertEquals(InkGrade.QING, host.lastGrade())
+    }
+
+    @Test
+    fun `模型邻阶间距边界与钳值`() {
+        assertEquals(0.20, InkGrade.NONG.bandWidth(), 1e-9)
+        assertEquals(0.75, InkGrade.NONG.bandCenter(), 1e-9)
+        assertEquals(InkGrade.JIAO, InkGrade.NONG.nextDenser())
+        assertEquals(InkGrade.ZHONG, InkGrade.NONG.nextLighter())
+        assertEquals(1, InkGrade.JIAO.ordinalGap(InkGrade.NONG))
+        assertTrue(ConcentrationInput(0.65).isBoundary())
+        assertEquals(0.10, ConcentrationInput(0.75).distanceTo(0.65), 1e-9)
+        assertEquals(1.0, ConcentrationInput(1.2).clampedValue(), 1e-9)
+        assertTrue(ConcentrationInput(0.95).isExtremeThick())
+        assertTrue(ConcentrationInput(0.03).isExtremeThin())
+    }
+
+    @Test
+    fun `回升差值记为更浓`() {
+        host.analyze(ConcentrationInput(0.2))
+        val s = host.analyze(ConcentrationInput(0.8)).stats
+        assertTrue(s.rising())
+        assertEquals(0.6, s.concentrationDelta, 1e-9)
     }
 }

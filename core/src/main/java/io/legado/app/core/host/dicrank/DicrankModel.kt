@@ -45,6 +45,7 @@ data class RankedItem(
 
 /**
  * 排位事件回执集合。
+ * 为什么动作与回执分开承载：Submit 描述入参与上限、Outcome 只带回结果表，链路两端各取所需不混读。
  */
 sealed interface RankEvent {
 

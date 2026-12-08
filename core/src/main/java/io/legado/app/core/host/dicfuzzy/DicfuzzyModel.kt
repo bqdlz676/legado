@@ -33,6 +33,7 @@ data class FuzzyMatch(
 
 /**
  * 模糊匹配事件回执集合。
+ * 为什么动作与回执分开承载：Query 描述入参、Answer 只带回入选结果，链路两端各取所需不混读。
  */
 sealed interface FuzzyEvent {
 

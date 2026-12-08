@@ -28,6 +28,7 @@ data class NoteEntry(
 
 /**
  * 笔记归档事件回执集合。
+ * 为什么动作与回执分开承载：Archive 描述入参、Listing 描述查询条件，链路两端各取所需不混读。
  */
 sealed interface NoteEvent {
 

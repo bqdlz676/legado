@@ -57,7 +57,7 @@ data class InkGradeStats(
     /** 是否落在本阶下边界上；等值归属契约的可观测出口，供测试核对。 */
     fun onLowerBoundary(): Boolean = valid && concentration == bandLow
 
-    /** 距更淡一阶的余量：当前值减下边界。 */
+    /** 距更淡一阶的余量：当前值减下边界；与距浓阶余量成对给出，界面可同时标注上下空档。 */
     fun marginToLighter(): Double = if (valid) concentration - bandLow else 0.0
 
     /** 阶位序号：与 grade.ord 一致，供界面按序号画阶位条。 */
