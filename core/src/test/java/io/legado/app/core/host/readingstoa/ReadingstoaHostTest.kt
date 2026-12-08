@@ -177,4 +177,21 @@ class ReadingstoaHostTest {
         val emptySnap = ReadingstoaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设开间 + 设檐高两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingstoaHost()
+        h.dispatch(ReadingstoaEvent.SetBays(10))
+        h.dispatch(ReadingstoaEvent.SetEave(4000))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位开间 20、檐高未设取 2000，游走 = 20/40×0.4 + 2000/8000×0.6 = 0.2 + 0.15 = 0.35。
+    @Test
+    fun `bays only blends minimum eave part`() {
+        val h = ReadingstoaHost()
+        h.dispatch(ReadingstoaEvent.SetBays(20))
+        assertEquals(0.35f, h.state.shadeWalk, 1e-4f)
+    }
 }

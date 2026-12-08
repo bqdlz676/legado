@@ -152,4 +152,22 @@ class ReadingStatsChartHostTest {
         assertEquals(0, host.state.points[1].minutes)
         assertEquals(0, host.state.points[2].minutes)
     }
+
+    // 主路径：一批合规记录入账，DataReady 计一次成功，successCount=1。
+    @Test
+    fun `compliant batch counts one success`() {
+        val host = ReadingStatsChartHost()
+        host.dispatch(ChartEvent.DataReady(listOf(DayReading(0, 10), DayReading(3, 20))))
+        assertEquals(1, host.stats.successCount)
+        assertEquals(30, host.state.points[0].minutes + host.state.points[3].minutes)
+    }
+
+    // 边界：负 dayIndex 跳过不入账，记 invalid；对应桶仍补 0，不读取该序号值。
+    @Test
+    fun `negative day index is skipped and counted invalid`() {
+        val host = hostWith(DayReading(-1, 40))
+        assertEquals(1, host.stats.invalidCount)
+        assertEquals(0, host.state.points[0].minutes)
+        assertTrue(host.state.points.all { it.minutes == 0 })
+    }
 }

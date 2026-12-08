@@ -142,4 +142,22 @@ class ReadingtabernaHostTest {
         val emptySnap = ReadingtabernaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设柜台位 + 设酒坛数两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingtabernaHost()
+        h.dispatch(ReadingtabernaEvent.SetSeats(6))
+        h.dispatch(ReadingtabernaEvent.SetAmphorae(30))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位柜台位 6、酒坛未设取 0，热闹 = 6/12×0.5 + 0/60×0.5 = 0.25；位未越 8 不判嘈杂。
+    @Test
+    fun `seats only blends zero amphora part`() {
+        val h = ReadingtabernaHost()
+        h.dispatch(ReadingtabernaEvent.SetSeats(6))
+        assertEquals(0.25f, h.state.liveliness, 1e-4f)
+        assertFalse(h.state.noisy)
+    }
 }
