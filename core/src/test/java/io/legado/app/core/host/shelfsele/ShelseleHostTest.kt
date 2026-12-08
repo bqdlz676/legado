@@ -175,4 +175,23 @@ class ShelseleHostTest {
         val emptySnap = ShelseleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：开口角等于下限 20 度不钳制，回读角度，不计 clamped。
+    @Test
+    fun `angle equal lower bound clamps neither`() {
+        val h = ShelseleHost()
+        h.dispatch(ShelseleEvent.SetAngle(20))
+        assertEquals(20, h.state.spec.openingAngleDeg)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：弧深等于上限 40mm 不钳制，回读弧深，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelseleHost()
+        h.dispatch(ShelseleEvent.SetAngle(90))
+        h.dispatch(ShelseleEvent.SetDepth(40f))
+        assertEquals(40f, h.state.spec.arcDepthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

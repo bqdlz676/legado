@@ -11,6 +11,9 @@ import io.legado.app.core.host.shelfsearchfilter.ShelfSearchFilterStats
 /**
  * 书架搜索过滤迁移器（纯 JVM，可单测）。
  *
+ * 为什么这样做：档位粗筛、关键字归一与匹配计数收口在本类，接线侧只能发事件、不就地
+ * 改结果列表，避免壳层各算一套；适用条件不读系统时钟、不碰数据库与控件类型。
+ *
  * 迁移要点（对应派单判据）：
  * - 先按进度档位粗筛：UNREAD 0 / READING 1..99 / FINISHED ≥100（判据①）；
  * - 关键字首尾 trim、连续空格折叠，与原文不同记 normalized（判据②）；

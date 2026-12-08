@@ -160,4 +160,23 @@ class ShelfsigmaHostTest {
         val emptySnap = ShelfsigmaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：榻长等于下限 600mm 不钳制，回读榻长，不计 clamped。
+    @Test
+    fun `length equal lower bound clamps neither`() {
+        val h = ShelfsigmaHost()
+        h.dispatch(ShelfsigmaEvent.SetLength(600f))
+        assertEquals(600f, h.state.spec.couchLengthMm, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：凸度等于上限 1 不钳制，回读凸度，不计 clamped。
+    @Test
+    fun `bulge equal upper bound clamps neither`() {
+        val h = ShelfsigmaHost()
+        h.dispatch(ShelfsigmaEvent.SetLength(1200f))
+        h.dispatch(ShelfsigmaEvent.SetBulge(1f))
+        assertEquals(1f, h.state.spec.arcBulge, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

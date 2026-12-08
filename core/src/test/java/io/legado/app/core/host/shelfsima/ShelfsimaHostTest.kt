@@ -169,4 +169,23 @@ class ShelfsimaHostTest {
         val emptySnap = ShelfsimaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：弧深等于下限 3mm 不钳制，回读弧深，不计 clamped。
+    @Test
+    fun `depth equal lower bound clamps neither`() {
+        val h = ShelfsimaHost()
+        h.dispatch(ShelfsimaEvent.SetDepth(3f))
+        assertEquals(3f, h.state.spec.concaveDepthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：过渡厚度等于上限 30mm 不钳制，回读厚度，不计 clamped。
+    @Test
+    fun `transition equal upper bound clamps neither`() {
+        val h = ShelfsimaHost()
+        h.dispatch(ShelfsimaEvent.SetDepth(30f))
+        h.dispatch(ShelfsimaEvent.SetTransition(30f))
+        assertEquals(30f, h.state.spec.transitionMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
