@@ -70,7 +70,7 @@ data class SilkfoldRanked(
 ) {
     /** 得分是否为零：零分时贡献占比不做除法，避免除零。 */
     val scoreIsZero: Boolean
-        get() = score == 0.0
+        get() = score == SILK_SCORE_FLOOR
 }
 
 /** 批次排序汇总：TopK 清单与全量得分分布，供榜单与对照两用。 */
@@ -87,6 +87,12 @@ data class SilkfoldBoard(
 
 /** 得分下限：归一加权后得分不低于 0，低于此值按零分处理。 */
 const val SILK_SCORE_FLOOR = 0.0
+
+/** 高分档得分下限：归一得分不低于此值归入高分档。 */
+const val SILK_SCORE_HIGH_RATIO = 0.7
+
+/** 中分档得分下限：归一得分不低于此值归入中分档，其余为低分档。 */
+const val SILK_SCORE_MID_RATIO = 0.4
 
 /** 面积段主导阈值：面积占比不低于此值记为料面主导。 */
 const val SILK_AREA_DOMINANT_RATIO = 0.5

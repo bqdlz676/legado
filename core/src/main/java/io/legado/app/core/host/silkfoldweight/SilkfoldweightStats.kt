@@ -128,8 +128,8 @@ class SilkfoldweightStats {
         val bands = HashMap<String, MutableList<SilkfoldRanked>>()
         for (r in board.all) {
             val band = when {
-                r.score >= 0.7 -> "high"
-                r.score >= 0.4 -> "middle"
+                r.score >= SILK_SCORE_HIGH_RATIO -> "high"
+                r.score >= SILK_SCORE_MID_RATIO -> "middle"
                 else -> "low"
             }
             bands.getOrPut(band) { ArrayList() }.add(r)

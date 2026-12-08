@@ -33,9 +33,6 @@ object RooftileConst {
     /** 瓦片下料损耗率：运输破损与施工备损合计上浮三成口径内的 3%。 */
     const val TILE_WASTE_RATE: Double = 0.03
 
-    /** 檐头出挑（米）：垄位沿长向放出挑，防止檐口第一垄露缝倒泛水。 */
-    const val RIDGE_OVERHANG_M: Double = 0.05
-
     /** 平坡分界（度）：低于此角按平屋面口径复核排水坡度，不按陡坡排程。 */
     const val FLAT_LIMIT_DEG: Double = 5.0
 }

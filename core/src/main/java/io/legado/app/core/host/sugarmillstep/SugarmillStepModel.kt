@@ -62,6 +62,9 @@ data class SugarmillStepModel(
         /** 边界四：砂粒 / 起锅分界。 */
         const val BOUND_FOUR = 62.0
 
+        /** 锤度上限：Brix 以纯水为零、纯糖为一百，超出即口径崩坏。 */
+        const val SUGAR_MAX = 100.0
+
         /** 非法锤度兜底模型：阶号归零，结论字段写错误注记，返回对象永不 null。 */
         fun invalid(errorCode: Int, errorMsg: String, brix: Double): SugarmillStepModel =
             SugarmillStepModel(
