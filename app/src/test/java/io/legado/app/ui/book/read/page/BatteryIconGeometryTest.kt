@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
+/**
+ * 落文 · 电量图标几何量纯函数单测（纯 JVM）。
+ *
+ * 覆盖填充宽度按电量夹取到 [0, 满宽]、图标纵向居中对齐可见数字上下界、
+ * [BatteryLevelSpan] 按电量与高对比标志等值 / 不等值比较。
+ */
 class BatteryIconGeometryTest {
 
     @Test
