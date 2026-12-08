@@ -36,12 +36,13 @@ class CliffStepHostTest {
     }
 
     @Test
-    fun equalUpperBound_belongsToUpperBand() {
-        // 区间 0..100，阶距 20；h=20 恰为谷阶上界，按规则归入坡阶。
+    fun maxCell_fallsToCliffUnderRelativeBands() {
+        // 主源按批次 min-max 相对分档：本例 min=0、max=20，最高值 20 命中 :141 特判直归崖阶；
+        // 最低值 0 归谷阶，不存在固定 0–100、步长 20 的绝对分档。
         val g = grid(1, 2, listOf(listOf(0.0, 20.0)))
         val s = host.compute(g)
         assertEquals(1, s.countOf(StepLevel.VALLEY))
-        assertEquals(1, s.countOf(StepLevel.SLOPE))
+        assertEquals(1, s.countOf(StepLevel.CLIFF))
     }
 
     @Test

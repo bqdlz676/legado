@@ -223,7 +223,7 @@ class PasscheckBlankHostTest {
         rec.record(PasscheckBlankHost.overLimit())
         rec.record(PasscheckBlankHost.guard(BlankInput(10.0, 20.0, 5.0)))
         val s = rec.snapshot()
-        assertEquals(0.5, s.fallbackRate(), 1e-9)
+        assertEquals(0.5, rec.fallbackRate(), 1e-9)
         val summary = rec.toSummary()
         assertEquals(2, summary.total)
         assertEquals(1, summary.fallback)
@@ -236,5 +236,21 @@ class PasscheckBlankHostTest {
         assertEquals(100.0, spec.teaPerHorse, 1e-9)
         assertEquals(500.0, spec.maxWeight, 1e-9)
         assertEquals(1.0e-9, spec.minPositive, 1e-12)
+    }
+
+    // 砖重恰好等于重量上限 500：极巨判定为 `> MAX_WEIGHT`，等于不算超上限；
+    // 砖重非零、砖数非零、驮马非负，手算落入正常 PLAIN。
+    @Test
+    fun `砖重恰好等于重量上限判正常`() {
+        val r = PasscheckBlankHost.guard(BlankInput(500.0, 10.0, 3.0))
+        assertEquals(BlankKind.PLAIN, r.kind)
+    }
+
+    // 砖重恰好等于极微下限 1e-9：极微判定为 `< MIN_POSITIVE`，等于不算低于下限；
+    // 砖数 10、驮马 3 均在界内，手算落入正常 PLAIN。
+    @Test
+    fun `砖重恰好等于极微下限判正常`() {
+        val r = PasscheckBlankHost.guard(BlankInput(1.0e-9, 10.0, 3.0))
+        assertEquals(BlankKind.PLAIN, r.kind)
     }
 }

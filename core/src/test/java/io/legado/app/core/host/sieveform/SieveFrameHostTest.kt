@@ -50,6 +50,23 @@ class SieveFrameHostTest {
     }
 
     @Test
+    fun `筛径恰在下限六十毫米判合法`() {
+        // 主源筛径判定为 `< MIN` 才判过小、`> MAX` 才判过大，等值边界放行；
+        // 下限 60.0 不小于 60.0、不大于 1200.0，筛深 45、目数 24 均在区间内，落 OK。
+        val result = host.compute(SieveFrameInput(60.0, 45.0, 24.0))
+        assertEquals(SieveFrameErr.OK, result.err)
+        assertTrue(result.isValid)
+    }
+
+    @Test
+    fun `筛径恰在上限一千二百毫米判合法`() {
+        // 上限 1200.0 不大于 1200.0，闭区间含边界；其余两维 45 / 24 合法，落 OK。
+        val result = host.compute(SieveFrameInput(1200.0, 45.0, 24.0))
+        assertEquals(SieveFrameErr.OK, result.err)
+        assertTrue(result.isValid)
+    }
+
+    @Test
     fun `筛深低于下限落 DEPTH_TOO_SMALL 错误码`() {
         val result = host.compute(SieveFrameInput(300.0, 5.0, 24.0))
         assertEquals(SieveFrameErr.DEPTH_TOO_SMALL, result.err)

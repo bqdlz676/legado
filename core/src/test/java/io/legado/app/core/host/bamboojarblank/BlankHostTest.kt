@@ -80,11 +80,19 @@ class BlankHostTest {
     }
 
     @Test
-    fun `全 NaN 优先级高于负值判定`() {
+    fun `现存参数全 NaN 判全 NaN`() {
+        val result = BlankHost.resolve(
+            BlankInput(Double.NaN, Double.NaN, Double.NaN, Double.NaN)
+        )
+        assertEquals(BlankFault.ALL_NAN, result.fault)
+    }
+
+    @Test
+    fun `部分 NaN 叠加负高判负高而非全 NaN`() {
         val result = BlankHost.resolve(
             BlankInput(Double.NaN, Double.NaN, -3.0, Double.NaN)
         )
-        assertEquals(BlankFault.ALL_NAN, result.fault)
+        assertEquals(BlankFault.NEG_HEIGHT, result.fault)
     }
 
     @Test

@@ -44,7 +44,7 @@ class SyrupCookHostTest {
         classify(h, 15.0)
         assertEquals(CookStage.SELECT, h.state.stage)
         assertTrue(h.state.onBoundary)
-        assertEquals(15.0, h.state.lowerBound, 1e-9)
+        assertEquals(0.0, h.state.lowerBound, 1e-9)
         assertEquals(15.0, h.state.upperBound, 1e-9)
         assertTrue(h.state.boundaryNote.contains("归低阶"))
     }

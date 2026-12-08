@@ -54,6 +54,28 @@ class SinkweightBlankHostTest {
         assertEquals(100.0, result.recoveredLengthMm, 1e-9)
     }
 
+    // 边界值恰好等于下限：判定式为 ` < MIN` 才判极微（Host:48-51），等于下限不命中；
+    // 手算：长/高/目径均为 0.1，非零非负、未超上限、未低于下限 → NORMAL，原值通过。
+    @Test
+    fun `边界等于下限归入正常分支`() {
+        val result = host.resolve(BlankSpec(BlankLimits.MIN_DIM_MM, BlankLimits.MIN_DIM_MM, BlankLimits.MIN_MESH_MM))
+        assertEquals(BlankCase.NORMAL, result.case)
+        assertEquals(BlankLimits.MIN_DIM_MM, result.recoveredLengthMm, 1e-9)
+        assertEquals(BlankLimits.MIN_DIM_MM, result.recoveredHeightMm, 1e-9)
+        assertEquals(BlankLimits.MIN_MESH_MM, result.recoveredMeshMm, 1e-9)
+    }
+
+    // 边界值恰好等于上限：判定式为 ` > MAX` 才判极巨（Host:42-45），等于上限不命中；
+    // 手算：长/高=1_000_000、目径=500，未超上限、未低于下限 → NORMAL，原值通过。
+    @Test
+    fun `边界等于上限归入正常分支`() {
+        val result = host.resolve(BlankSpec(BlankLimits.MAX_DIM_MM, BlankLimits.MAX_DIM_MM, BlankLimits.MAX_MESH_MM))
+        assertEquals(BlankCase.NORMAL, result.case)
+        assertEquals(BlankLimits.MAX_DIM_MM, result.recoveredLengthMm, 1e-9)
+        assertEquals(BlankLimits.MAX_DIM_MM, result.recoveredHeightMm, 1e-9)
+        assertEquals(BlankLimits.MAX_MESH_MM, result.recoveredMeshMm, 1e-9)
+    }
+
     @Test
     fun `兜底结果字段全部有限且为正`() {
         val result = host.resolve(BlankSpec(Double.NaN, -2.0, 0.0))

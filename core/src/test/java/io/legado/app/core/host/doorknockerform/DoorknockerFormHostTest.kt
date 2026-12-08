@@ -89,7 +89,9 @@ class DoorknockerFormHostTest {
 
     @Test
     fun `截面径不小于环径返回 RELATION 错误`() {
-        val r = DoorknockerFormHost.compute(120.0, 20.0, 20.0)
+        // ring=40 已过 RING_MIN 30、bar=40 落在 [BAR_MIN, BAR_MAX] 内，bar>=ring 触几何关系分支；
+        // 原先 ring=20 在区间闸先返 RING，到不了关系判定，与上方“环径低于下限”用例自相矛盾。
+        val r = DoorknockerFormHost.compute(120.0, 40.0, 40.0)
         assertEquals(FORM_ERR_RELATION, r.status)
     }
 

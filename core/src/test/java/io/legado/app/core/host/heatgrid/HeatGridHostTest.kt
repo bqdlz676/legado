@@ -99,6 +99,12 @@ class HeatGridHostTest {
         assertFalse(host.isInMonth(12, 7, 5))
     }
 
+    /** 月末最后一天在月内（闭端）：start+length-1=11，区间 [7,12) 含 11。 */
+    @Test
+    fun `月末最后一天在月内左闭右开`() {
+        assertTrue(host.isInMonth(11, 7, 5))
+    }
+
     @Test
     fun `月内日期解析为 Ready`() {
         val m = host.resolve(9, 0, 7, 5, 1000L)

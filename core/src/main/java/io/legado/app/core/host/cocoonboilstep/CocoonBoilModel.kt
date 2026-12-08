@@ -18,7 +18,7 @@ data class CocoonBoilSample(
  * 判定与批次汇总，不接煮茧设备控制，也不回写织机参数。
  *
  * @param batchId 批次编号，仅作追溯标注，不参与计算。
- * @param samples 各采样点记录；兼容旧的纯温度列表入口。
+ * @param samples 各采样点记录；纯温度列表口径由伴生工厂 fromTemperatures 转换后填入。
  */
 data class CocoonBoilModel(
     val batchId: String,
@@ -30,7 +30,14 @@ data class CocoonBoilModel(
         get() = samples.map { it.temperature }
 
     companion object {
-        /** 由纯温度列表构造模型，时间标注留空。 */
+        /**
+         * 由纯温度列表构造模型：按列表顺序逐点映射为采样点，`timeLabel` 一律置空串
+         * （不生成固定间隔、序号或时间戳），温度值原样保留，单位沿用调用方传入的
+         * 摄氏度，工厂不做换算与有限性校验。
+         *
+         * 现状备注：无标签的采样点在追溯展示中无法按时点区分；如需时点标注，
+         * 请直接构造 [CocoonBoilSample] 列表后传入主构造器。
+         */
         fun fromTemperatures(batchId: String, temperatures: List<Double>): CocoonBoilModel =
             CocoonBoilModel(batchId, temperatures.map { CocoonBoilSample("", it) })
 

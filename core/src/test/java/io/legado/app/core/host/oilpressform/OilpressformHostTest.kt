@@ -124,6 +124,22 @@ class OilpressformHostTest {
         assertTrue(state.valid)
     }
 
+    // 楔厚恰好等于下限 1.0：inRange 为 `>= minWedgeMm`，等于下限合法；
+    // 其余取中段 300/200/80，手算落入合法状态。
+    @Test
+    fun `楔厚恰好等于下限仍合法`() {
+        val state = host.submit(300.0, 200.0, 1.0, 80.0, nowMs)
+        assertTrue(state.valid)
+    }
+
+    // 楔厚恰好等于上限 120.0：inRange 为 `<= maxWedgeMm`，等于上限合法；
+    // 其余取中段 300/200/80，手算落入合法状态。
+    @Test
+    fun `楔厚恰好等于上限仍合法`() {
+        val state = host.submit(300.0, 200.0, 120.0, 80.0, nowMs)
+        assertTrue(state.valid)
+    }
+
     @Test
     fun `相同入参两次推算结果等值幂等`() {
         val first = host.submit(300.0, 200.0, 40.0, 80.0, nowMs)

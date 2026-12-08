@@ -43,16 +43,21 @@ class FishnetknotFormHost(
         return null
     }
 
-    /** 正负检查：三维度都必须为正；目径非正此处拦截，避免后面除以零。 */
+    /** 正负检查：三维度非正（零或负）先拦截；目径非正此处拦截，避免后面除以零。 */
     private fun checkPositive(spec: FormSpec): FormErrorCode? {
-        if (spec.lengthMm <= FormLimits.MIN_DIM_MM) return FormErrorCode.LengthNonPositive
-        if (spec.heightMm <= FormLimits.MIN_DIM_MM) return FormErrorCode.HeightNonPositive
-        if (spec.meshMm <= 0.0) return FormErrorCode.MeshNonPositive
+        if (isNonPositive(spec.lengthMm)) return FormErrorCode.LengthNonPositive
+        if (isNonPositive(spec.heightMm)) return FormErrorCode.HeightNonPositive
+        if (isNonPositive(spec.meshMm)) return FormErrorCode.MeshNonPositive
         return null
     }
 
-    /** 上下限检查：长高对照维度上限，目径对照细目/粗目双边界。 */
+    /** 非正判定：零与负都归非正层；介于零与下限之间的越界值另由 checkBounds 收口。 */
+    private fun isNonPositive(value: Double): Boolean = value <= 0.0
+
+    /** 上下限检查：长高对照维度下限/上限，目径对照细目/粗目双边界；恰等于边界值收下。 */
     private fun checkBounds(spec: FormSpec): FormErrorCode? {
+        if (spec.lengthMm < FormLimits.MIN_DIM_MM) return FormErrorCode.LengthOverLimit
+        if (spec.heightMm < FormLimits.MIN_DIM_MM) return FormErrorCode.HeightOverLimit
         if (spec.lengthMm > maxLengthMm) return FormErrorCode.LengthOverLimit
         if (spec.heightMm > maxHeightMm) return FormErrorCode.HeightOverLimit
         if (spec.meshMm > maxMeshMm) return FormErrorCode.MeshOverLimit
@@ -98,8 +103,8 @@ class FishnetknotFormHost(
         FormErrorCode.LengthNonPositive -> "网长必须为正"
         FormErrorCode.HeightNonPositive -> "网高必须为正"
         FormErrorCode.MeshNonPositive -> "网目尺寸必须为正"
-        FormErrorCode.LengthOverLimit -> "网长超出工艺上限"
-        FormErrorCode.HeightOverLimit -> "网高超出工艺上限"
+        FormErrorCode.LengthOverLimit -> "网长不在工艺尺寸区间内（低于下限或超出上限）"
+        FormErrorCode.HeightOverLimit -> "网高不在工艺尺寸区间内（低于下限或超出上限）"
         FormErrorCode.MeshOverLimit -> "网目尺寸超出粗目上限"
         FormErrorCode.MeshBelowLimit -> "网目尺寸低于细目下限"
     }

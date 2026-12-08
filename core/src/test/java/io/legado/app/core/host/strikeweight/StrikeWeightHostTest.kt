@@ -95,6 +95,31 @@ class StrikeWeightHostTest {
         assertTrue(r.entries.isEmpty())
     }
 
+    // 边界值恰好等于响度下限 0.0 与上限 100.0：判定式为 `< LOUD_MIN || > LOUD_MAX`（Host:18-20），
+    // 等于边界不命中；手算：两条均合法、耗铜均为 0（range=0，省铜度记 1.0），不进剔除表。
+    @Test
+    fun `响度边界 0 与 100 均为合法条目`() {
+        val items = listOf(
+            StrikeWeightItem("lo", 0.0, 0.0),
+            StrikeWeightItem("hi", 100.0, 0.0)
+        )
+        val r = StrikeWeightHost.rank(items, WeightScheme.BALANCED, 2)
+        assertEquals(2, r.entries.size)
+        assertTrue(r.excluded.isEmpty())
+        assertEquals(1.0, StrikeWeightHost.normalizeLoud(100.0), 1e-9)
+        assertEquals(0.0, StrikeWeightHost.normalizeLoud(0.0), 1e-9)
+    }
+
+    // 边界值耗铜恰好为 0：判定式为 `copperG < 0.0`（Host:21），等于 0 合法；
+    // 手算：条目不被剔除，进入排序表。
+    @Test
+    fun `耗铜为零的条目合法不剔除`() {
+        val items = listOf(StrikeWeightItem("free", 80.0, 0.0))
+        val r = StrikeWeightHost.rank(items, WeightScheme.BALANCED, 3)
+        assertEquals(1, r.entries.size)
+        assertTrue(r.excluded.isEmpty())
+    }
+
     @Test
     fun `空列表返回空结果且不抛异常`() {
         val r = StrikeWeightHost.rank(emptyList(), WeightScheme.BALANCED, 5)
@@ -153,5 +178,27 @@ class StrikeWeightHostTest {
         val items = listOf(StrikeWeightItem("  ", 80.0, 100.0))
         val r = StrikeWeightHost.rank(items, WeightScheme.BALANCED, 3)
         assertTrue(r.entries.isEmpty())
+    }
+
+    @Test
+    fun `rankOf returns rank for known and minus one for unknown`() {
+        val r = StrikeWeightHost.rank(sampleItems(), WeightScheme.BALANCED, 3)
+        assertEquals(1, StrikeWeightHost.rankOf(r, "z"))
+        assertEquals(-1, StrikeWeightHost.rankOf(r, "ghost"))
+    }
+
+    @Test
+    fun `copperTotal sums only valid entries`() {
+        val items = listOf(
+            StrikeWeightItem("x", 95.0, 400.0),
+            StrikeWeightItem("bad", Double.NaN, 999.0),
+        )
+        assertEquals(400.0, StrikeWeightHost.copperTotal(items), 1e-9)
+    }
+
+    @Test
+    fun `avgLoudness averages valid entries and zero on empty`() {
+        assertEquals(215.0 / 3.0, StrikeWeightHost.avgLoudness(sampleItems()), 1e-9)
+        assertEquals(0.0, StrikeWeightHost.avgLoudness(emptyList()), 1e-9)
     }
 }

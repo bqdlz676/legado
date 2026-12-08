@@ -25,7 +25,7 @@ internal enum class BmkfileMark {
  */
 class BmkfileHost {
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed；由最近一条规划结论推导，调用方取态不必回看历史。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
     var hostState: BmkfileHostState = BmkfileHostState.Empty
         private set
 
