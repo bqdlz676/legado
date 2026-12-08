@@ -181,4 +181,24 @@ class ShelfvoluteHostTest {
         val emptySnap = ShelfvoluteStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：眼距等于下限 4mm 不钳制，回读 4，clampedCount=0。
+    @Test
+    fun `eye at lower bound stays four without clamp`() {
+        val h = ShelfvoluteHost()
+        h.dispatch(ShelfvoluteEvent.SetEye(4f))
+        h.dispatch(ShelfvoluteEvent.SetHeight(80f))
+        assertEquals(4f, h.state.spec.eyeGapMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：高度等于上限 160mm 不钳制，回读 160，clampedCount=0。
+    @Test
+    fun `height at upper bound stays one sixty without clamp`() {
+        val h = ShelfvoluteHost()
+        h.dispatch(ShelfvoluteEvent.SetEye(20f))
+        h.dispatch(ShelfvoluteEvent.SetHeight(160f))
+        assertEquals(160f, h.state.spec.scrollHeightMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

@@ -188,4 +188,24 @@ class ShelfvoussoirHostTest {
         val emptySnap = ShelfvoussoirStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：楔数等于下限 3 不钳制，回读 3，clampedCount=0。
+    @Test
+    fun `count at lower bound stays three without clamp`() {
+        val h = ShelfvoussoirHost()
+        h.dispatch(ShelfvoussoirEvent.SetCount(3))
+        h.dispatch(ShelfvoussoirEvent.SetJoint(6f))
+        assertEquals(3, h.state.spec.voussoirCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：灰缝厚等于上限 20mm 不钳制，回读 20，clampedCount=0。
+    @Test
+    fun `joint at upper bound stays twenty without clamp`() {
+        val h = ShelfvoussoirHost()
+        h.dispatch(ShelfvoussoirEvent.SetCount(20))
+        h.dispatch(ShelfvoussoirEvent.SetJoint(20f))
+        assertEquals(20f, h.state.spec.jointMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

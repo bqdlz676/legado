@@ -166,4 +166,23 @@ class ShelfvergeHostTest {
         val emptySnap = ShelfvergeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：出檐量等于下限 10mm 不钳制，回读 10，clampedCount=0。
+    @Test
+    fun `overhang at lower bound stays ten without clamp`() {
+        val h = ShelfvergeHost()
+        h.dispatch(ShelfvergeEvent.SetOverhang(10f))
+        assertEquals(10f, h.state.spec.overhangMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：转角数等于上限 8 不钳制，回读 8，clampedCount=0。
+    @Test
+    fun `corners at upper bound stays eight without clamp`() {
+        val h = ShelfvergeHost()
+        h.dispatch(ShelfvergeEvent.SetOverhang(150f))
+        h.dispatch(ShelfvergeEvent.SetCorners(8))
+        assertEquals(8, h.state.spec.cornerCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
