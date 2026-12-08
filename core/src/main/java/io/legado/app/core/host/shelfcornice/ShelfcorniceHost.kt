@@ -163,7 +163,7 @@ class ShelfcorniceHost {
         }
         if (!p.isFinite()) {
             fail("出挑深含非有限浮点值：$p")
-            return state
+            return publish()
         }
         projKnown = true
 

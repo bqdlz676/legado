@@ -79,6 +79,9 @@ class ReadingperipterosHost {
     /** 柱数是否已设置；未设置落 Empty（判据⑥）。 */
     private var columnsSet: Boolean = false
 
+    /** 廊宽是否已设置；未设置前首条廊宽事件不算幂等（判据⑤）。 */
+    private var walkwaySet: Boolean = false
+
     /** 当前归一后的柱数。 */
     private var columns: Int = COL_MIN
 
@@ -149,14 +152,15 @@ class ReadingperipterosHost {
 
         val clamped = mm < WALK_MIN || mm > WALK_MAX
         val walkClamped = mm.coerceIn(WALK_MIN, WALK_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (columnsSet && walkClamped == walkway && columns == this.columns) {
+        // 判据⑤：归一后规格完全相同才幂等；廊宽未设前首条事件不记幂等。
+        if (walkwaySet && walkClamped == walkway && columns == this.columns) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingperipterosMark.IDEMPOTENT
             return publish()
         }
 
         walkway = walkClamped
+        walkwaySet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -186,6 +190,7 @@ class ReadingperipterosHost {
 
     private fun onReset(): PeripterosState {
         columnsSet = false
+        walkwaySet = false
         columns = COL_MIN
         walkway = WALK_MIN
         airy = 0f

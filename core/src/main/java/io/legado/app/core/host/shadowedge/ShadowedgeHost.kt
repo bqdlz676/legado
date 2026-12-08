@@ -83,11 +83,11 @@ class ShadowedgeHost {
         }
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         if (rawWidth < 0) {
             fail("页面宽度为负：$rawWidth")
-            return state
+            return publish()
         }
         lastMs = nowMs
         if (rawWidth == 0) {
@@ -132,7 +132,7 @@ class ShadowedgeHost {
         }
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         if (delta <= 0 || pageWidth == 0) {
             return reject()
@@ -154,7 +154,7 @@ class ShadowedgeHost {
     private fun onReset(nowMs: Long): EdgeState {
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         pageWidth = 0
         radius = 0

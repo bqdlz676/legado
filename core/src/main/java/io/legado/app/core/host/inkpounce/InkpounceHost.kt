@@ -171,18 +171,19 @@ class InkpounceHost {
 
         recomputeEvenness()
         clumped = mesh < CLUMP_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkpounceMark.CLAMPED
-            }
-            clumped -> {
-                degraded = true
-                stats = stats.copy(clumpedCount = stats.clumpedCount + 1)
-                lastMark = InkpounceMark.CLUMPED
-            }
-            else -> lastMark = InkpounceMark.PLAIN
+        // 钳制与结块两条判定独立，分别累计；主标记只记一个（钳制优先）。
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (clumped) {
+            degraded = true
+            stats = stats.copy(clumpedCount = stats.clumpedCount + 1)
+        }
+        lastMark = when {
+            clamped -> InkpounceMark.CLAMPED
+            clumped -> InkpounceMark.CLUMPED
+            else -> InkpounceMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

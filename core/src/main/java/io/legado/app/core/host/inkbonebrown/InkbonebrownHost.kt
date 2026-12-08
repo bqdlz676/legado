@@ -54,6 +54,9 @@ class InkbonebrownHost {
     private var charSet: Boolean = false
     private var glueSet: Boolean = false
 
+    /** 钳制标记跨事件粘滞：任一维度越置位即保持，落定路径回读；Reset 才清。 */
+    private var clampedSeen: Boolean = false
+
     /** 事件入口。 */
     fun dispatch(event: BonebrownEvent): BonebrownState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -82,7 +85,11 @@ class InkbonebrownHost {
         val clamped = v != clampedChar
         charRatio = clampedChar
         charSet = true
-        evaluate(clamped)
+        if (clamped) {
+            clampedSeen = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        evaluate()
     }
 
     private fun onSetGlue(v: Float) {
@@ -102,7 +109,11 @@ class InkbonebrownHost {
         val clamped = v != clampedGlue
         glueDensity = clampedGlue
         glueSet = true
-        evaluate(clamped)
+        if (clamped) {
+            clampedSeen = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        evaluate()
     }
 
     private fun onReset() {
@@ -110,14 +121,15 @@ class InkbonebrownHost {
         glueDensity = 0f
         charSet = false
         glueSet = false
+        clampedSeen = false
         stage = BonebrownStage.Empty
         reason = null
         lastMark = BonebrownVerdict.PLAIN
         state = BonebrownState(BonebrownSpec(0f, 0f), depth = 0f, ashy = false)
     }
 
-    /** 规格齐套后落定快照；骨炭未设则回 Empty。 */
-    private fun evaluate(clamped: Boolean) {
+    /** 规格齐套后落定快照；骨炭未设则回 Empty。钳制标记跨事件粘滞，落定路径回读。 */
+    private fun evaluate() {
         if (!charSet || !glueSet) {
             stage = BonebrownStage.Empty
             reason = null
@@ -128,15 +140,14 @@ class InkbonebrownHost {
         val ashy = glueDensity < ASHY_THRESHOLD
         val raw = charRatio * CHAR_WEIGHT + glueDensity * GLUE_WEIGHT
         val depth = min(1f, raw).coerceIn(0f, 1f)
-        val degraded = clamped || ashy
+        val degraded = clampedSeen || ashy
         stats = stats.copy(
-            clampedCount = stats.clampedCount + if (clamped) 1 else 0,
             ashyCount = stats.ashyCount + if (ashy) 1 else 0,
             settleCount = stats.settleCount + 1,
         )
         stage = if (degraded) BonebrownStage.Degraded else BonebrownStage.Ready
         lastMark = when {
-            clamped -> BonebrownVerdict.CLAMPED
+            clampedSeen -> BonebrownVerdict.CLAMPED
             ashy -> BonebrownVerdict.ASHY
             else -> BonebrownVerdict.PLAIN
         }

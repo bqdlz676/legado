@@ -162,22 +162,24 @@ class ShelfgorgerinHost {
 
         recomputeSupport()
         pinched = isPinched()
-        when {
-            clamped -> {
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelfgorgerinMark.IDEMPOTENT
+        } else {
+            // 钳制归钳制、坏标记归坏标记，两条判定独立分别累计；主标记只记一个（钳制优先）。
+            if (clamped) {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfgorgerinMark.CLAMPED
             }
-            pinched -> {
+            if (pinched) {
                 degraded = true
                 stats = stats.copy(pinchedCount = stats.pinchedCount + 1)
-                lastMark = ShelfgorgerinMark.PINCHED
             }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelfgorgerinMark.IDEMPOTENT
+            lastMark = when {
+                clamped -> ShelfgorgerinMark.CLAMPED
+                pinched -> ShelfgorgerinMark.PINCHED
+                else -> ShelfgorgerinMark.PLAIN
             }
-            else -> lastMark = ShelfgorgerinMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

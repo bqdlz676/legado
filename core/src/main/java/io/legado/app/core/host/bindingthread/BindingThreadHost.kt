@@ -86,7 +86,7 @@ class BindingThreadHost {
         val nonFinite = raw.any { it.y.isNaN() || it.y.isInfinite() }
         if (nonFinite) {
             fail("孔位 y 含非有限浮点值：$raw")
-            return state
+            return publish()
         }
 
         val kept = raw.filter { it.y in RANGE_MIN..RANGE_MAX }
@@ -123,7 +123,7 @@ class BindingThreadHost {
         }
         if (delta.isNaN() || delta.isInfinite()) {
             fail("拉线增量为非有限浮点值：$delta")
-            return state
+            return publish()
         }
 
         val rawTension = tension + delta

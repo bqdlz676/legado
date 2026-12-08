@@ -118,6 +118,7 @@ class SearchInputHost {
 
     private fun onRestoreHistory(list: List<String?>): QueryState {
         var skipped = 0
+        var kept = 0
         var clamped = false
         var acc: List<String> = emptyList()
         for (entry in list) {
@@ -131,8 +132,10 @@ class SearchInputHost {
                 clamped = true
             }
             acc = pushHistory(acc, clipped)
+            kept += 1
         }
-        if (acc.size > MAX_HISTORY) {
+        // 判据③：超上限截断记 CLAMPED；以入列有效条目数为准，避免逐条截断吞掉超上限标记。
+        if (kept > MAX_HISTORY) {
             acc = acc.take(MAX_HISTORY)
             clamped = true
         }

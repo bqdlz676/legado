@@ -167,7 +167,7 @@ class ReadingstudyHost {
         }
         if (!r.isFinite()) {
             fail("窗光比含非有限浮点值：$r")
-            return state
+            return publish()
         }
         lightKnown = true
 

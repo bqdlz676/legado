@@ -160,22 +160,24 @@ class ReadingcistHost {
 
         recomputeAccess()
         buried = isBuried()
-        when {
-            clamped -> {
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ReadingcistMark.IDEMPOTENT
+        } else {
+            // 钳制归钳制、坏标记归坏标记，两条判定独立分别累计；主标记只记一个（钳制优先）。
+            if (clamped) {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ReadingcistMark.CLAMPED
             }
-            buried -> {
+            if (buried) {
                 degraded = true
                 stats = stats.copy(buriedCount = stats.buriedCount + 1)
-                lastMark = ReadingcistMark.BURIED
             }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ReadingcistMark.IDEMPOTENT
+            lastMark = when {
+                clamped -> ReadingcistMark.CLAMPED
+                buried -> ReadingcistMark.BURIED
+                else -> ReadingcistMark.PLAIN
             }
-            else -> lastMark = ReadingcistMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

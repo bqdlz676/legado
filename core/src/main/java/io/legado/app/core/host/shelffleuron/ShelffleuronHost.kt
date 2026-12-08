@@ -54,6 +54,9 @@ class ShelffleuronHost {
     private var lobesSet: Boolean = false
     private var curveSet: Boolean = false
 
+    /** 钳制标记跨事件粘滞：任一维度越置位即保持，落定路径回读；Reset 才清。 */
+    private var clampedSeen: Boolean = false
+
     /** 事件入口。 */
     fun dispatch(event: FleuronEvent): FleuronState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -75,7 +78,11 @@ class ShelffleuronHost {
         val clamped = n != clampedLobes
         lobes = clampedLobes
         lobesSet = true
-        evaluate(clamped)
+        if (clamped) {
+            clampedSeen = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        evaluate()
     }
 
     private fun onSetCurve(v: Float) {
@@ -95,7 +102,11 @@ class ShelffleuronHost {
         val clamped = v != clampedCurve
         curve = clampedCurve
         curveSet = true
-        evaluate(clamped)
+        if (clamped) {
+            clampedSeen = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        evaluate()
     }
 
     private fun onReset() {
@@ -103,14 +114,15 @@ class ShelffleuronHost {
         curve = 0f
         lobesSet = false
         curveSet = false
+        clampedSeen = false
         stage = FleuronStage.Empty
         reason = null
         lastMark = FleuronVerdict.PLAIN
         state = FleuronState(FleuronSpec(0, 0f), liveliness = 0f, rigid = false)
     }
 
-    /** 规格齐套后落定快照；任一维度未设则回 Empty。 */
-    private fun evaluate(clamped: Boolean) {
+    /** 规格齐套后落定快照；任一维度未设则回 Empty。钳制标记跨事件粘滞，落定路径回读。 */
+    private fun evaluate() {
         if (!lobesSet || !curveSet) {
             stage = FleuronStage.Empty
             reason = null
@@ -121,15 +133,14 @@ class ShelffleuronHost {
         val rigid = curve < RIGID_THRESHOLD
         val raw = lobes.toFloat() / LOBES_MAX.toFloat() * LOBES_WEIGHT + curve * CURVE_WEIGHT
         val liveliness = min(1f, raw).coerceIn(CURVE_MIN, CURVE_MAX)
-        val degraded = clamped || rigid
+        val degraded = clampedSeen || rigid
         stats = stats.copy(
-            clampedCount = stats.clampedCount + if (clamped) 1 else 0,
             rigidCount = stats.rigidCount + if (rigid) 1 else 0,
             settleCount = stats.settleCount + 1,
         )
         stage = if (degraded) FleuronStage.Degraded else FleuronStage.Ready
         lastMark = when {
-            clamped -> FleuronVerdict.CLAMPED
+            clampedSeen -> FleuronVerdict.CLAMPED
             rigid -> FleuronVerdict.RIGID
             else -> FleuronVerdict.PLAIN
         }

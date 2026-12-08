@@ -95,7 +95,7 @@ class ShadowwipeHost {
         }
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         if (rawWidth < 0) {
             return reject()
@@ -145,7 +145,7 @@ class ShadowwipeHost {
         }
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         if (delta <= 0 || bands.isEmpty()) {
             return reject()
@@ -170,7 +170,7 @@ class ShadowwipeHost {
     private fun onReset(nowMs: Long): WipeState {
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         progress = PROGRESS_MIN
         bandWidth = WIDTH_MIN

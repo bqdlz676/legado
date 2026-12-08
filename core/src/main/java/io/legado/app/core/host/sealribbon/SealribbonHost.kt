@@ -95,7 +95,7 @@ class SealribbonHost {
         }
         if (rawWeight.isNaN() || rawWeight.isInfinite()) {
             fail("印章重量含非有限浮点值：$rawWeight")
-            return state
+            return publish()
         }
         val clamped = rawWeight < WEIGHT_MIN || rawWeight > WEIGHT_MAX
         weightG = rawWeight.coerceIn(WEIGHT_MIN, WEIGHT_MAX)

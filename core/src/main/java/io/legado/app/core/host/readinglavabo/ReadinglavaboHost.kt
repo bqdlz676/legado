@@ -180,18 +180,19 @@ class ReadinglavaboHost {
 
         recomputeConvenience()
         pooling = flow < POOLING_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ReadinglavaboMark.CLAMPED
-            }
-            pooling -> {
-                degraded = true
-                stats = stats.copy(poolingCount = stats.poolingCount + 1)
-                lastMark = ReadinglavaboMark.POOLING
-            }
-            else -> lastMark = ReadinglavaboMark.PLAIN
+        // 钳制与积水两条判定独立分别累计；主标记只记一个（钳制优先）。
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (pooling) {
+            degraded = true
+            stats = stats.copy(poolingCount = stats.poolingCount + 1)
+        }
+        lastMark = when {
+            clamped -> ReadinglavaboMark.CLAMPED
+            pooling -> ReadinglavaboMark.POOLING
+            else -> ReadinglavaboMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

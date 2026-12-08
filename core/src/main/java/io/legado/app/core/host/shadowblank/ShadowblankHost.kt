@@ -69,7 +69,7 @@ class ShadowblankHost {
         }
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         val existingIndex = entries.indexOfFirst { it.kind == kind }
         val entry = BlankEntry(
@@ -102,7 +102,7 @@ class ShadowblankHost {
         }
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         entries = emptyList()
         lastMs = nowMs
@@ -115,7 +115,7 @@ class ShadowblankHost {
     private fun onReset(nowMs: Long): BlankState {
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         entries = emptyList()
         degraded = false

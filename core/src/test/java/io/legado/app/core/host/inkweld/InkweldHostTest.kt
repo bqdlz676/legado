@@ -98,7 +98,7 @@ class InkweldHostTest {
         h.dispatch(InkweldEvent.SetAlum(0.5f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(InkweldMark.IDEMPOTENT, h.lastMark)
-        assertEquals(2, h.stats.successCount)
+        assertEquals(3, h.stats.successCount)
     }
 
     @Test

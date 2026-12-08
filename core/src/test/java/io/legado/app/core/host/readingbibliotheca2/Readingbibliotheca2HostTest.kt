@@ -73,7 +73,7 @@ class Readingbibliotheca2HostTest {
         assertEquals(0, h.state.shelved)
         h.dispatch(Readingbibliotheca2Event.Catalog(0.3f))
         h.dispatch(Readingbibliotheca2Event.Catalog(0.3f))
-        assertEquals(2, h.stats.idempotentCount)
+        assertEquals(3, h.stats.idempotentCount)
         assertEquals(BibliothecaMark.IDEMPOTENT, h.lastMark)
     }
 

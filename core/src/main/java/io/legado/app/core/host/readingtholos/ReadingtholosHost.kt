@@ -54,6 +54,9 @@ class ReadingtholosHost {
     private var columnsSet: Boolean = false
     private var diameterSet: Boolean = false
 
+    /** 钳制标记跨事件粘滞：任一维度越置位即保持，落定路径回读；Reset 才清。 */
+    private var clampedSeen: Boolean = false
+
     /** 事件入口。 */
     fun dispatch(event: TholosEvent): TholosState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -75,7 +78,11 @@ class ReadingtholosHost {
         val clamped = n != clampedColumns
         columns = clampedColumns
         columnsSet = true
-        evaluate(clamped)
+        if (clamped) {
+            clampedSeen = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        evaluate()
     }
 
     private fun onSetDiameter(v: Float) {
@@ -95,7 +102,11 @@ class ReadingtholosHost {
         val clamped = v != clampedDiameter
         diameter = clampedDiameter
         diameterSet = true
-        evaluate(clamped)
+        if (clamped) {
+            clampedSeen = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        evaluate()
     }
 
     private fun onReset() {
@@ -103,14 +114,15 @@ class ReadingtholosHost {
         diameter = 0f
         columnsSet = false
         diameterSet = false
+        clampedSeen = false
         stage = TholosStage.Empty
         reason = null
         lastMark = TholosVerdict.PLAIN
         state = TholosState(TholosSpec(0, 0f), openness = 0f, confining = false)
     }
 
-    /** 规格齐套后落定快照；柱数未设则回 Empty。 */
-    private fun evaluate(clamped: Boolean) {
+    /** 规格齐套后落定快照；柱数未设则回 Empty。钳制标记跨事件粘滞，落定路径回读。 */
+    private fun evaluate() {
         if (!columnsSet || !diameterSet) {
             stage = TholosStage.Empty
             reason = null
@@ -121,15 +133,14 @@ class ReadingtholosHost {
         val confining = diameter < CONFINE_THRESHOLD
         val raw = columns.toFloat() / COL_MAX.toFloat() * COL_WEIGHT + diameter / DIA_MAX * DIA_WEIGHT
         val openness = min(1f, raw).coerceIn(0f, 1f)
-        val degraded = clamped || confining
+        val degraded = clampedSeen || confining
         stats = stats.copy(
-            clampedCount = stats.clampedCount + if (clamped) 1 else 0,
             confiningCount = stats.confiningCount + if (confining) 1 else 0,
             settleCount = stats.settleCount + 1,
         )
         stage = if (degraded) TholosStage.Degraded else TholosStage.Ready
         lastMark = when {
-            clamped -> TholosVerdict.CLAMPED
+            clampedSeen -> TholosVerdict.CLAMPED
             confining -> TholosVerdict.CONFINE
             else -> TholosVerdict.PLAIN
         }

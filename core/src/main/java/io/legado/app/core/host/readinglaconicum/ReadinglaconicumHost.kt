@@ -72,6 +72,9 @@ class ReadinglaconicumHost {
     /** 室温是否已设置；未设置落 Empty（判据⑥）。 */
     private var tempSet: Boolean = false
 
+    /** 热源数是否已设置；未设置前首条热源事件不算幂等（判据⑤）。 */
+    private var sourcesSet: Boolean = false
+
     /** 当前归一后的室温（℃）。 */
     private var chamberTemp: Int = 0
 
@@ -142,14 +145,15 @@ class ReadinglaconicumHost {
 
         val clamped = n < SOURCES_MIN || n > SOURCES_MAX
         val sourcesClamped = n.coerceIn(SOURCES_MIN, SOURCES_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (tempSet && sources == sourcesClamped && chamberTemp == this.chamberTemp) {
+        // 判据⑤：归一后规格完全相同才幂等；热源数未设前首条事件不记幂等。
+        if (sourcesSet && sources == sourcesClamped && chamberTemp == this.chamberTemp) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinglaconicumMark.IDEMPOTENT
             return publish()
         }
 
         sources = sourcesClamped
+        sourcesSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -179,6 +183,7 @@ class ReadinglaconicumHost {
 
     private fun onReset(): LaconicumState {
         tempSet = false
+        sourcesSet = false
         chamberTemp = 0
         sources = 0
         dryness = 0f

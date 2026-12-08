@@ -115,7 +115,7 @@ class SealPulseHost {
         }
         if (!rawPressure.isFinite()) {
             fail("压力含非有限浮点：$rawPressure")
-            return state
+            return publish()
         }
         val saturated = rawPressure > PRESSURE_MAX
         val p = rawPressure.coerceIn(PRESSURE_MIN, PRESSURE_MAX)
@@ -158,7 +158,7 @@ class SealPulseHost {
         }
         if (!raw.sizeDp.isFinite() || !raw.pressure.isFinite() || !raw.inkDensity.isFinite()) {
             fail("规格含非有限浮点：$raw")
-            return state
+            return publish()
         }
         var clampedFields = 0
         val size = raw.sizeDp.coerceIn(SIZE_MIN, SIZE_MAX)

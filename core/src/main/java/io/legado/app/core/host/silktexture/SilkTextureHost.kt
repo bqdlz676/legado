@@ -98,7 +98,7 @@ class SilkTextureHost {
         }
         if (!raw.grainScale.isFinite() || !raw.weaveAngleDeg.isFinite() || !raw.opacity.isFinite()) {
             fail("规格含非有限浮点值：$raw")
-            return state
+            return publish()
         }
 
         var clamped = false

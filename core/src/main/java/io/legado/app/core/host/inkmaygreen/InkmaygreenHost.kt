@@ -110,8 +110,8 @@ class InkmaygreenHost {
         }
         buckKnown = true
 
-        // 判据⑤：连续同键树汁同石灰幂等，早退不改状态，避免重复累加泛白 / 钳制计数。
-        val idempotent = rawBuck != null && rawBuck == ratio && rawLime != null && rawLime == limeRatio
+        // 判据⑤：连续同键树汁幂等（按本维原始值比对），早退不改状态，避免重复累加泛白 / 钳制计数。
+        val idempotent = rawBuck != null && rawBuck == ratio
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkmaygreenMark.IDEMPOTENT
@@ -121,7 +121,6 @@ class InkmaygreenHost {
         val clamped = ratio < BUCK_MIN || ratio > BUCK_MAX
         buckthornRatio = ratio.coerceIn(BUCK_MIN, BUCK_MAX)
         rawBuck = ratio
-        rawLime = limeRatio
 
         recomputeVerdancy()
         chalky = limeRatio > CHALK_GATE
@@ -156,8 +155,8 @@ class InkmaygreenHost {
             return state
         }
 
-        // 判据⑤：连续同石灰同键树汁幂等，早退不改状态。
-        val idempotent = rawBuck != null && rawLime != null && rawLime == ratio
+        // 判据⑤：连续同石灰幂等（按本维原始值比对），早退不改状态。
+        val idempotent = rawLime != null && rawLime == ratio
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkmaygreenMark.IDEMPOTENT

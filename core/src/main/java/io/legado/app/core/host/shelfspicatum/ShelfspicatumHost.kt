@@ -79,6 +79,9 @@ class ShelfspicatumHost {
     /** 穗数是否已设置；未设置落 Empty（判据⑥）。 */
     private var earsSet: Boolean = false
 
+    /** 秆长是否已设置；未设置前首条秆长事件不算幂等（判据⑤）。 */
+    private var stalkSet: Boolean = false
+
     /** 当前归一后的穗数。 */
     private var ears: Int = EARS_MIN
 
@@ -149,14 +152,15 @@ class ShelfspicatumHost {
 
         val clamped = mm < STALK_MIN || mm > STALK_MAX
         val stalkClamped = mm.coerceIn(STALK_MIN, STALK_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (earsSet && stalkClamped == stalk && ears == this.ears) {
+        // 判据⑤：归一后规格完全相同才幂等；秆长未设前首条事件不记幂等。
+        if (stalkSet && stalkClamped == stalk && ears == this.ears) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfspicatumMark.IDEMPOTENT
             return publish()
         }
 
         stalk = stalkClamped
+        stalkSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -186,6 +190,7 @@ class ShelfspicatumHost {
 
     private fun onReset(): SpicatumState {
         earsSet = false
+        stalkSet = false
         ears = EARS_MIN
         stalk = STALK_MIN
         fullness = 0f

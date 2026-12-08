@@ -128,16 +128,19 @@ class BookinlayHost {
         width = nextWidth
         widthSet = true
         val oversize = width > COVER_WIDTH
+        // 判据②钳制与判据④超宽两条判定独立分别累计；主标记只记一个（超宽优先）。
         if (oversize) {
             degraded = true
             stats = stats.copy(oversizeCount = stats.oversizeCount + 1)
-            lastMark = BookinlayMark.OVERSIZE
-        } else if (clamped) {
+        }
+        if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-            lastMark = BookinlayMark.CLAMPED
-        } else {
-            lastMark = BookinlayMark.PLAIN
+        }
+        lastMark = when {
+            oversize -> BookinlayMark.OVERSIZE
+            clamped -> BookinlayMark.CLAMPED
+            else -> BookinlayMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

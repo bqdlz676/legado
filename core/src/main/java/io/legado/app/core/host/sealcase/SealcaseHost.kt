@@ -89,7 +89,7 @@ class SealcaseHost {
         for (slot in raw) {
             if (slot.sizeMm.isNaN() || slot.sizeMm.isInfinite()) {
                 fail("印章尺寸含非有限浮点：$slot")
-                return state
+                return publish()
             }
             // 判据③：同隔层序号重复，保留先到者，后者跳过。
             if (normalized.any { it.index == slot.index }) {

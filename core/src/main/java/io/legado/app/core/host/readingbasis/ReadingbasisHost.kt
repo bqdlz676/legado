@@ -79,6 +79,9 @@ class ReadingbasisHost {
     /** 级数是否已设置；未设置落 Empty（判据⑥）。 */
     private var stepsSet: Boolean = false
 
+    /** 基座宽是否已设置；未设置前首条基座宽事件不算幂等（判据⑤）。 */
+    private var plinthSet: Boolean = false
+
     /** 当前归一后的级数。 */
     private var steps: Int = STEP_MIN
 
@@ -149,14 +152,15 @@ class ReadingbasisHost {
 
         val clamped = mm < PLINTH_MIN || mm > PLINTH_MAX
         val plinthClamped = mm.coerceIn(PLINTH_MIN, PLINTH_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (stepsSet && plinthClamped == plinth && steps == this.steps) {
+        // 判据⑤：归一后规格完全相同才幂等；基座宽未设前首条事件不记幂等。
+        if (plinthSet && plinthClamped == plinth && steps == this.steps) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingbasisMark.IDEMPOTENT
             return publish()
         }
 
         plinth = plinthClamped
+        plinthSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -186,6 +190,7 @@ class ReadingbasisHost {
 
     private fun onReset(): BasisState {
         stepsSet = false
+        plinthSet = false
         steps = STEP_MIN
         plinth = PLINTH_MIN
         stance = 0f

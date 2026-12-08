@@ -103,7 +103,7 @@ class ShadowdepthHost {
         }
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         var clamped = false
         val clampedDepth = rawDepth.coerceIn(DEPTH_MIN, DEPTH_MAX)
@@ -138,7 +138,7 @@ class ShadowdepthHost {
         }
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         if (delta <= 0) {
             return reject()
@@ -155,7 +155,7 @@ class ShadowdepthHost {
     private fun onReset(nowMs: Long): DepthState {
         if (nowMs < 0L) {
             fail("时间戳为负：$nowMs")
-            return state
+            return publish()
         }
         depth = DEPTH_MIN
         direction = LightDirection.Missing
