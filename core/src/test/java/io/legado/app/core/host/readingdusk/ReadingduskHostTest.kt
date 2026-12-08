@@ -154,4 +154,23 @@ class ReadingduskHostTest {
         val emptySnap = ReadingduskStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设日落 + 推进分钟各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingduskHost()
+        h.dispatch(ReadingduskEvent.SetDusk(1200))
+        h.dispatch(ReadingduskEvent.Tick(1170))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingduskHost()
+        h.dispatch(ReadingduskEvent.SetDusk(1200))
+        h.dispatch(ReadingduskEvent.Tick(1200))
+        h.dispatch(ReadingduskEvent.Reset)
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

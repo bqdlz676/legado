@@ -151,4 +151,21 @@ class ReadingdiplinthiusHostTest {
         val emptySnap = ReadingdiplinthiusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设排数 + 设过道两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingdiplinthiusHost()
+        h.dispatch(ReadingdiplinthiusEvent.SetRows(5))
+        h.dispatch(ReadingdiplinthiusEvent.SetAisle(1450))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设排数 1、过道未设取 0，顺畅度 = 0/2400×0.7 + (10−1)/9×0.3 = 0.3。
+    @Test
+    fun `rows only blends zero aisle part`() {
+        val h = ReadingdiplinthiusHost()
+        h.dispatch(ReadingdiplinthiusEvent.SetRows(1))
+        assertEquals(0.3f, h.state.flow, 1e-6f)
+    }
 }

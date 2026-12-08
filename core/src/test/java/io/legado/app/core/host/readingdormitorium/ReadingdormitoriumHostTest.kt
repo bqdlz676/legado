@@ -183,4 +183,21 @@ class ReadingdormitoriumHostTest {
         val emptySnap = ReadingdormitoriumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设铺位 + 设熄灯两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingdormitoriumHost()
+        h.dispatch(ReadingdormitoriumEvent.SetCots(20))
+        h.dispatch(ReadingdormitoriumEvent.SetDark(6))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设铺位 1、熄灯未设取 0，安睡 = (40−1)/39×0.45 + 0/12×0.55 = 0.45。
+    @Test
+    fun `cots only blends zero dark part`() {
+        val h = ReadingdormitoriumHost()
+        h.dispatch(ReadingdormitoriumEvent.SetCots(1))
+        assertEquals(0.45f, h.state.rest, 1e-4f)
+    }
 }
