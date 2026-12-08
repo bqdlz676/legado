@@ -188,4 +188,14 @@ class NotePanelHostTest {
         assertEquals(NotePanelStats.Empty.eventTotal, 0)
         assertNull(h.reason)
     }
+
+    @Test
+    fun `snapshot five keys and delete non-selected keeps selection`() {
+        val h = readyThree()
+        h.dispatch(NotePanelEvent.Select("a"))
+        assertEquals(5, h.stats.snapshot().size)
+        h.dispatch(NotePanelEvent.Delete("b"))
+        assertEquals("a", h.state.selectedId)
+        assertEquals(2, h.state.entries.size)
+    }
 }

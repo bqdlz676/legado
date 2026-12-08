@@ -42,7 +42,11 @@ class NoteFilterHost {
     /** 关键词；空串表示不限关键词。 */
     private var keyword: String = ""
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口。
+     * 为什么清洗、类型与关键词交集判定收口在本入口：全量条目去重拒收与命中快照只随本入口推进，
+     * 外部不就地改筛选集或关键词，同一批条目重复装载结论一致，复位只清当前条目与条件而累计台账不清零。
+     */
     fun dispatch(event: FilterEvent): FilterState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {

@@ -197,4 +197,23 @@ class NoteFilterHostTest {
         assertEquals(1, snap["dedupedCount"])
         assertTrue(NoteFilterStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `negative offset rejected and snapshot six keys`() {
+        val h = hostWith(entry("a", offset = -5))
+        assertEquals(FilterStage.Empty, h.stage)
+        assertEquals(NoteFilterHost.REASON_EMPTY, h.reason)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(6, h.stats.snapshot().size)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(0, h.stats.missingChapterCount)
+    }
+
+    @Test
+    fun `reset keeps rejection ledger`() {
+        val h = hostWith(entry("a", chapter = -1))
+        h.dispatch(FilterEvent.Reset)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(FilterStage.Empty, h.stage)
+    }
 }

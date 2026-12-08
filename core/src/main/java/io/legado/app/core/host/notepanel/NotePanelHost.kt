@@ -45,7 +45,11 @@ class NotePanelHost {
     var stats: NotePanelStats = NotePanelStats.Empty
         private set
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么条目排序合并、选中与一次性跳转收口在本入口：面板快照与四态迁移只随本入口推进，
+     * 外部不就地改条目表或选中/跳转目标，同一批条目重复装载结论一致，拒绝只登记台账而不改原快照。
+     */
     fun dispatch(event: NotePanelEvent): NotePanelState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

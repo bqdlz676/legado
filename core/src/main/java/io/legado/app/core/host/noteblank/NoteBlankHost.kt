@@ -41,7 +41,11 @@ class NoteBlankHost {
     var pendingAction: String = ""
         private set
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口。
+     * 为什么成因派生、不一致判定与待执行动作登记收口在本入口：空态面孔与四态迁移只随本入口推进，
+     * 外部不就地改文案键或建议使能，同一事件重复呈现结论一致，复位只清当前面孔与待动作而累计台账不清零。
+     */
     fun dispatch(event: BlankEvent): BlankState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {

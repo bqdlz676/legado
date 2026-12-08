@@ -13,7 +13,11 @@ class NoteflorilegiumHost {
     private var stage: FlorilegiumStage = FlorilegiumStage.Empty
     private val recorder = NoteflorilegiumStatsRecorder()
 
-    /** 投递事件，返回生成回执。 */
+    /**
+     * 投递事件，返回生成回执。
+     * 为什么三档分组、组内排序截断与非法上限判定收口在本入口：选集与四态迁移只随本入口推进，
+     * 外部不就地改参选条目或上限值，同一批源摘注重复生成结论一致，复位只清当前选集而累计台账不清零。
+     */
     fun accept(event: FlorilegiumEvent): FlorilegiumResult {
         recorder.recordEvent()
         return when (event) {

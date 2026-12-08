@@ -154,4 +154,25 @@ class NoteflorilegiumHostTest {
         assertEquals(FlorilegiumStage.Degraded, host.stage())
         assertEquals(1, host.stats().snapshot()["invalid"])
     }
+
+    @Test
+    fun `negative cap invalid and empty baseline zero`() {
+        val host = seededHost(listOf(entry("n1", "b1", "c1", 0L, 5)))
+        val result = host.accept(FlorilegiumEvent.Compile(-1, 2, 2))
+        assertEquals(FlorilegiumMark.Invalid, result.mark)
+        val base = NoteflorilegiumStats.Empty.snapshot()
+        assertEquals(4, base.size)
+        assertTrue(base.values.all { it == 0 })
+    }
+
+    @Test
+    fun `reset keeps compiled ledger and rank from zero`() {
+        val host = seededHost(listOf(entry("n1", "b1", "c1", 0L, 5), entry("n2", "b1", "c1", 0L, 7)))
+        host.accept(FlorilegiumEvent.Compile(1, 1, 1))
+        val rank = host.selection().byBook.first().rank
+        host.accept(FlorilegiumEvent.Reset)
+        assertEquals(0, rank)
+        assertEquals(1, host.stats().snapshot()["compiled"])
+        assertEquals(2, host.stats().snapshot()["entries"])
+    }
 }

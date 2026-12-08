@@ -155,4 +155,30 @@ class NoteBlankHostTest {
         present(h, BlankCause.NO_NOTES)
         assertEquals(1, h.stats.snapshot()["eventTotal"])
     }
+
+    @Test
+    fun `snapshot six keys and always zero counters`() {
+        val h = newHost()
+        present(h, BlankCause.NO_RESULT, hasFilter = false)
+        assertEquals(6, h.stats.snapshot().size)
+        assertEquals(0, h.stats.rejectedCount)
+        assertEquals(0, h.stats.missingChapterCount)
+    }
+
+    @Test
+    fun `clear filters under failed marked invalid`() {
+        val h = newHost()
+        h.dispatch(BlankEvent.DataMissing("断了"))
+        h.dispatch(BlankEvent.ClearFilters)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals("", h.pendingAction)
+    }
+
+    @Test
+    fun `reset keeps inconsistent ledger`() {
+        val h = newHost()
+        present(h, BlankCause.NO_RESULT, hasFilter = false)
+        h.dispatch(BlankEvent.Reset)
+        assertEquals(1, h.stats.inconsistentCount)
+    }
 }
