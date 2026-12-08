@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.spread
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,8 +39,8 @@ class SpreadGeometryTest {
         )
 
         assertTrue(layout.isSpread)
-        val left = layout.left!!
-        val right = layout.right!!
+        val left = assertNotNull(layout.left)
+        val right = assertNotNull(layout.right)
 
         // 书脊两侧内白：左页右沿不越过中线减内白，右页左沿不越过中线加内白。
         assertTrue(left.right <= layout.spineCenterX - SPINE_INSET + EPS)

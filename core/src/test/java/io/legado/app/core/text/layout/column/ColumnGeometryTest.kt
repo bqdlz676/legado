@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.column
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -123,12 +124,12 @@ class ColumnGeometryTest {
         assertFalse(result.collapsed)
         assertEquals(2, result.rectangleCount)
 
-        val front = result.front!!
+        val front = assertNotNull(result.front)
         assertEquals(0, front.topY)
         assertEquals(100, front.bottomY)
         assertEquals(100, front.heightPx)
 
-        val back = result.back!!
+        val back = assertNotNull(result.back)
         assertEquals(180, back.topY)
         assertEquals(500, back.bottomY)
         assertEquals(320, back.heightPx)
@@ -146,8 +147,9 @@ class ColumnGeometryTest {
         assertFalse(result.oversize)
         assertNull(result.back)
         assertEquals(1, result.rectangleCount)
-        assertEquals(300, result.front!!.bottomY)
-        assertEquals(300, result.front.heightPx)
+        val front = assertNotNull(result.front)
+        assertEquals(300, front.bottomY)
+        assertEquals(300, front.heightPx)
     }
 
     @Test
