@@ -140,3 +140,44 @@ fun `六类兜底在批次统计中全覆盖`() {
     assertTrue(summary.sixKindsCovered)
     assertEquals(0, summary.outOfBoundsCount)
 }
+
+@Test
+fun `upper bound equality passes through`() {
+    val out = host.resolve(
+        CrackleBlankBounds.THICKNESS_MAX_MM,
+        CrackleBlankBounds.COLORANT_MAX_PERCENT,
+        layerSize = 1
+    )
+    assertEquals(CrackleBlankKind.NONE, out.kind)
+}
+
+@Test
+fun `severity maps info blocking warn branches`() {
+    assertEquals(CrackleSeverity.INFO, host.severityOf(CrackleBlankKind.NONE))
+    assertEquals(CrackleSeverity.BLOCKING, host.severityOf(CrackleBlankKind.EMPTY_GLAZE))
+    assertEquals(CrackleSeverity.WARN, host.severityOf(CrackleBlankKind.ZERO_THICKNESS))
+}
+
+@Test
+fun `retry hint and audit three parts align`() {
+    assertEquals("无需复测", host.retryHint(CrackleBlankKind.NONE))
+    val audit = host.audit(2.0, 10.0, 1)
+    assertEquals(CrackleSeverity.INFO, audit.severity)
+    assertEquals(host.retryHint(audit.fallback.kind), audit.retryHint)
+}
+
+@Test
+fun `stats blocking warn counts and fallback ratio`() {
+    val items = listOf(
+        host.emptyLayer(),
+        host.zeroThickness(10.0),
+        host.negativeColorant(2.0),
+        host.allNan(),
+        host.oversized(9.9, 30.0),
+        host.underMin(0.01, -1.0)
+    )
+    assertEquals(3, stats.blockingCount(items))
+    assertEquals(3, stats.warnCount(items))
+    assertEquals(1.0, stats.fallbackRatio(items), 1e-9)
+    assertEquals(1, stats.kindCount(items, CrackleBlankKind.EMPTY_GLAZE))
+}

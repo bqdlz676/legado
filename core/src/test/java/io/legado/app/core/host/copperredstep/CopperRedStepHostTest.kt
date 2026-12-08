@@ -1,6 +1,7 @@
 package io.legado.app.core.host.copperredstep
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -105,4 +106,54 @@ fun `非法读数不计入平均阶位`() {
     val summary = stats.summarize(outputs)
     assertEquals(2, summary.distribution.invalidCount)
     assertEquals(0.0, summary.meanStageIndex, 0.001)
+}
+
+@Test
+fun `transition reducing steady and invalid branches`() {
+    val ox = host.classify(21.0)
+    val mid = host.classify(0.5)
+    val drift = host.transition(ox, mid)
+    assertEquals(CopperRedTrend.REDUCING_DRIFT, drift.trend)
+    assertEquals(2, drift.stageGap)
+    val steady = host.transition(mid, mid)
+    assertEquals(CopperRedTrend.STEADY, steady.trend)
+    assertEquals(0, steady.stageGap)
+    val bad = host.classify(Double.NaN)
+    val invalid = host.transition(ox, bad)
+    assertEquals(CopperRedTrend.INVALID, invalid.trend)
+    assertEquals(0, invalid.stageGap)
+}
+
+@Test
+fun `sequence trend reducing oxidizing steady and single sample`() {
+    assertEquals(CopperRedTrend.REDUCING_DRIFT, host.sequenceTrend(listOf(21.0, 0.001)))
+    assertEquals(CopperRedTrend.OXIDIZING_DRIFT, host.sequenceTrend(listOf(0.001, 21.0)))
+    assertEquals(CopperRedTrend.STEADY, host.sequenceTrend(listOf(0.5, 0.5)))
+    assertEquals(CopperRedTrend.INVALID, host.sequenceTrend(listOf(0.5)))
+}
+
+@Test
+fun `physical plausibility range boundaries and non finite`() {
+    assertTrue(host.isPhysicallyPlausible(0.0))
+    assertTrue(host.isPhysicallyPlausible(100.0))
+    assertFalse(host.isPhysicallyPlausible(Double.NaN))
+    assertFalse(host.isPhysicallyPlausible(150.0))
+}
+
+@Test
+fun `stage profile carries label description and note`() {
+    val profile = host.stageProfile(CopperRedStep.OXIDATION)
+    assertTrue(profile.contains("氧化"))
+}
+
+@Test
+fun `stats dominant reduction strongest oxidation heavy count and spread`() {
+    val outputs = host.classifyMany(listOf(21.0, 3.0, 0.5, 0.05, 0.001))
+    assertEquals(CopperRedStep.OXIDATION, stats.dominantStep(outputs))
+    assertEquals(0.8, stats.reductionRatio(outputs), 0.001)
+    assertEquals(CopperRedStep.STRONG_REDUCTION, stats.strongestReduction(outputs)!!.step)
+    assertEquals(CopperRedStep.OXIDATION, stats.mostOxidized(outputs)!!.step)
+    assertEquals(0.2, stats.oxidationRatio(outputs), 0.001)
+    assertEquals(2, stats.heavyReductionCount(outputs))
+    assertEquals(4, stats.stageIndexSpread(outputs))
 }

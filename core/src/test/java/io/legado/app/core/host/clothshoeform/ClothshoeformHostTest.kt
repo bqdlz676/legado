@@ -239,4 +239,39 @@ class ClothshoeformHostTest {
         assertEquals(10.8, minT, 1e-9)
         assertEquals(10.8, maxT, 1e-9)
     }
+
+    @Test
+    fun `layer count clamps to lower min`() {
+        assertEquals(ClothshoeformBounds.LAYER_MIN, host.clothLayers(1.0, 1.0))
+    }
+
+    @Test
+    fun `girth upper bound equality valid`() {
+        val result = host.judge(ClothshoeformInput(250.0, 95.0, ClothshoeformBounds.GIRTH_MAX))
+        assertTrue(result.ok)
+    }
+
+    @Test
+    fun `single field non-finite rejected`() {
+        assertEquals(ClothshoeformError.ERR_NAN, host.validateLength(Double.NaN))
+        assertEquals(ClothshoeformError.ERR_NAN, host.validateWidth(Double.POSITIVE_INFINITY))
+    }
+
+    @Test
+    fun `per layer helpers guard zero layer count`() {
+        assertEquals(0.0, host.areaPerLayer(100.0, 0), 1e-9)
+        assertEquals(0.0, host.stitchPerLayer(100.0, 0), 1e-9)
+    }
+
+    @Test
+    fun `thick sole threshold at six layers`() {
+        assertFalse(host.isThickSole(5))
+        assertTrue(host.isThickSole(6))
+    }
+
+    @Test
+    fun `stats empty batch area and index fall back`() {
+        assertEquals(0.0, stats.totalArea(emptyList()), 1e-9)
+        assertEquals(-1, stats.largestAreaIndex(emptyList()))
+    }
 }
