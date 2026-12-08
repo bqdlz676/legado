@@ -1,5 +1,9 @@
 package io.legado.app.core.covercolor
 
+import io.legado.app.core.covercolor.apply.CoverTint
+import io.legado.app.core.covercolor.apply.TintBuilder
+import io.legado.app.core.covercolor.apply.TintGuard
+import io.legado.app.core.covercolor.apply.TintReport
 import io.legado.app.core.covercolor.pick.ColorMood
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

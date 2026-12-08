@@ -1,6 +1,9 @@
 // 窗口验收：切片夹紧、负半径归零、标记渲染、省略号首尾不加；仅用 JUnit
 package io.legado.app.core.hitsegment
 
+import io.legado.app.core.hitsegment.context.WindowBuilder
+import io.legado.app.core.hitsegment.context.WindowGuard
+import io.legado.app.core.hitsegment.context.WindowText
 import io.legado.app.core.hitsegment.find.HitRange
 import org.junit.Assert.assertEquals
 import org.junit.Test

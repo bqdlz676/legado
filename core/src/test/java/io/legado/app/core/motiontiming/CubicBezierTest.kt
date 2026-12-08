@@ -1,5 +1,10 @@
 package io.legado.app.core.motiontiming
 
+import io.legado.app.core.motiontiming.curve.CubicBezier
+import io.legado.app.core.motiontiming.curve.CurveGuard
+import io.legado.app.core.motiontiming.curve.CurvePreset
+import io.legado.app.core.motiontiming.curve.CurvePresetResolver
+import io.legado.app.core.motiontiming.curve.EasingCurve
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

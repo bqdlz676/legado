@@ -1,5 +1,8 @@
 package io.legado.app.core.covercolor
 
+import io.legado.app.core.covercolor.sample.AlphaGuard
+import io.legado.app.core.covercolor.sample.HistogramBuilder
+import io.legado.app.core.covercolor.sample.PixelSampler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

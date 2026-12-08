@@ -1,5 +1,10 @@
 package io.legado.app.core.covercolor
 
+import io.legado.app.core.covercolor.pick.AccentPicker
+import io.legado.app.core.covercolor.pick.ColorMood
+import io.legado.app.core.covercolor.pick.ColorMoodResolver
+import io.legado.app.core.covercolor.pick.ContrastPicker
+import io.legado.app.core.covercolor.pick.DominantPicker
 import io.legado.app.core.covercolor.sample.Histogram
 import io.legado.app.core.covercolor.sample.HistogramBuilder
 import org.junit.Assert.assertEquals

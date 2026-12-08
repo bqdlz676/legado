@@ -3,6 +3,10 @@ package io.legado.app.core.hitsegment
 
 import io.legado.app.core.hitsegment.context.ContextWindow
 import io.legado.app.core.hitsegment.find.HitRange
+import io.legado.app.core.hitsegment.list.GroupBuilder
+import io.legado.app.core.hitsegment.list.GroupQuota
+import io.legado.app.core.hitsegment.list.GroupSorter
+import io.legado.app.core.hitsegment.list.HitGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

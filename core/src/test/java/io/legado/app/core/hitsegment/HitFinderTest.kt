@@ -1,6 +1,10 @@
 // 查找/合并/去重验收：仅用 JUnit Test 与 Assert，覆盖规格列出的全部边界分支
 package io.legado.app.core.hitsegment
 
+import io.legado.app.core.hitsegment.find.HitDedupe
+import io.legado.app.core.hitsegment.find.HitFinder
+import io.legado.app.core.hitsegment.find.HitMerger
+import io.legado.app.core.hitsegment.find.HitRange
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -1,5 +1,9 @@
 package io.legado.app.core.motiontiming
 
+import io.legado.app.core.motiontiming.spring.SpringGuard
+import io.legado.app.core.motiontiming.spring.SpringSettle
+import io.legado.app.core.motiontiming.spring.SpringSolver
+import io.legado.app.core.motiontiming.spring.SpringSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

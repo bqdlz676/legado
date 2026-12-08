@@ -1,6 +1,9 @@
 package io.legado.app.core.motiontiming
 
 import io.legado.app.core.motiontiming.curve.CurvePreset
+import io.legado.app.core.motiontiming.plan.MotionGuard
+import io.legado.app.core.motiontiming.plan.MotionPlanner
+import io.legado.app.core.motiontiming.plan.MotionProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
