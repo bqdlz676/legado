@@ -1,6 +1,5 @@
 package io.legado.app.core.host.rockeryform
 
-import kotlin.math.isFinite
 
 /**
  * 园景形态汇总统计：对一批 FormResult 做有效/无效计数、疏密比均值与极值、容量合计、档位分布。

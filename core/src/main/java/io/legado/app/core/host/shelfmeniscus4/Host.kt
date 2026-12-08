@@ -161,13 +161,13 @@ class RimEdgeHost {
         val Empty = RimEdgeHost()
     }
 
-    private const val RIM_MIN: Int = 0
-    private const val RIM_MAX: Int = 160
-    private const val BOW_MIN: Int = 0
-    private const val BOW_MAX: Int = 48
-    private const val LIP_MIN: Int = 0
-    private const val LIP_MAX: Int = 8
-    private const val SHARP_FLAG: Int = 120
-    private const val BOWED_FLAG: Int = 36
-    private const val LIPPED_FLAG: Int = 6
+    private val RIM_MIN: Int = 0
+    private val RIM_MAX: Int = 160
+    private val BOW_MIN: Int = 0
+    private val BOW_MAX: Int = 48
+    private val LIP_MIN: Int = 0
+    private val LIP_MAX: Int = 8
+    private val SHARP_FLAG: Int = 120
+    private val BOWED_FLAG: Int = 36
+    private val LIPPED_FLAG: Int = 6
 }

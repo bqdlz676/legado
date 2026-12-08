@@ -4,7 +4,7 @@ package io.legado.app.core.host.layercarvestep
 // 纯函数，不做合法性判定；判定只在 Host 发生。
 
 /** 刻阶指标计算器。 */
-object StepStats {
+object StepStatsCalculator {
 
     /** 四档边界，按刻深由浅到深排列。
      *  与 StepBound 保持同一顺序，Host 落阶时按下标递进比较。 */

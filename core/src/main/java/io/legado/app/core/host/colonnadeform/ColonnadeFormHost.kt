@@ -1,8 +1,6 @@
 package io.legado.app.core.host.colonnadeform
 
 import kotlin.math.ceil
-import kotlin.math.isFinite
-import kotlin.math.isNaN
 
 /**
  * 廊院形制折算宿主：纯函数实现，同一输入多次调用结果一致，内部不持有可变状态。

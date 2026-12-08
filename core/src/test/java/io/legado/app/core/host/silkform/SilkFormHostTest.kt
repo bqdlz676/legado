@@ -10,7 +10,7 @@ import org.junit.Test
 class SilkFormHostTest {
 
     private val host = SilkFormHost()
-    private val stats = SilkFormStats()
+    private val stats = SilkFormStatsCalculator()
 
     @Test
     fun `正常对称样本四项指标有限且可用`() {

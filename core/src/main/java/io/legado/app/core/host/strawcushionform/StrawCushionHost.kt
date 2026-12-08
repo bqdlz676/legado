@@ -1,7 +1,6 @@
 package io.legado.app.core.host.strawcushionform
 
 import kotlin.math.PI
-import kotlin.math.isFinite
 
 /**
  * 蒲团形制 Host：由直径、厚度、绳径推算需绳总长、盘圈数与坐面承压面积。

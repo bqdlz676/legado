@@ -1,6 +1,5 @@
 package io.legado.app.core.host.millweight
 
-import kotlin.math.isfinite
 
 /**
  * 地块排序主持者：先剔失实地块，再在参评集合内做 min-max 归一，

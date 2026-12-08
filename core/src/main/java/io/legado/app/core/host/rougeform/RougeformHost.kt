@@ -1,7 +1,6 @@
 package io.legado.app.core.host.rougeform
 
 import kotlin.math.PI
-import kotlin.math.isFinite
 
 /**
  * 妆器形制推算宿主：纯函数，入参全部透传，不读系统钟、不做 IO、不持可变全局。

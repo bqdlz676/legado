@@ -1,6 +1,5 @@
 package io.legado.app.core.host.reedbundleblank
 
-import kotlin.math.isNaN
 
 /**
  * 六种兜底场景的判定与修复入口（Host 层）。

@@ -112,7 +112,7 @@ class StreakTest {
             amount(2026, 12, 2, 300L),
             amount(2026, 12, 3, 0L),
         )
-        val stats = HeatStats.summarize(readings)
+        val stats = HeatStatsAggregator.summarize(readings)
         assertEquals(900L, stats.totalSeconds)
         assertEquals(2, stats.activeDays)
         assertEquals(450.0, stats.dailyAverage, 1e-9)
@@ -124,14 +124,14 @@ class StreakTest {
             amount(2026, 12, 2, 300L),
             amount(2026, 12, 3, 300L),
         )
-        val stats = HeatStats.summarize(readings)
+        val stats = HeatStatsAggregator.summarize(readings)
         assertEquals(day(2026, 12, 2), stats.peakDay)
         assertEquals(300L, stats.peakSeconds)
     }
 
     @Test
     fun `空集汇总除零兜底不崩`() {
-        val stats = HeatStats.summarize(emptyList())
+        val stats = HeatStatsAggregator.summarize(emptyList())
         assertEquals(0L, stats.totalSeconds)
         assertEquals(0, stats.activeDays)
         assertEquals(0.0, stats.dailyAverage, 1e-9)
@@ -145,7 +145,7 @@ class StreakTest {
             amount(2026, 12, 1, 0L),
             amount(2026, 12, 2, -30L),
         )
-        val stats = HeatStats.summarize(readings)
+        val stats = HeatStatsAggregator.summarize(readings)
         assertEquals(0, stats.activeDays)
         assertEquals(0.0, stats.dailyAverage, 1e-9)
         assertNull(stats.peakDay)

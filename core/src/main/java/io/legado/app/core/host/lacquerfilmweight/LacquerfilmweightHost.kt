@@ -1,7 +1,5 @@
 package io.legado.app.core.host.lacquerfilmweight
 
-import kotlin.math.isNaN
-import kotlin.math.maxOf
 
 /**
  * 双权重排序宿主。

@@ -1,7 +1,6 @@
 package io.legado.app.core.host.swallowstep
 
 import kotlin.math.hypot
-import kotlin.math.maxOf
 
 /**
  * 活动强度判定宿主：把轨迹切成若干时间相邻的线段，按平均速率落五阶。

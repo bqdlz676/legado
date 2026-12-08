@@ -1,6 +1,5 @@
 package io.legado.app.core.host.evapstep
 
-import kotlin.math.isFinite
 
 /**
  * 落阶宿主：按浓度五档判定，边界归属写死为归高阶；

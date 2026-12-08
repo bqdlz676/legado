@@ -12,7 +12,6 @@ import io.legado.app.core.host.cakeform.CakeformModel.Companion.PATTERN_AREA
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.minOf
 
 /**
  * 饼形折算 Host：接收径、厚、纹数，返回 [CakeformModel]。

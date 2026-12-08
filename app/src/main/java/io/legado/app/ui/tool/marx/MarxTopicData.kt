@@ -1,9 +1,11 @@
 package io.legado.app.ui.tool.marx
 
 import android.content.Context
-import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.legado.app.core.timeline.topic.TimelineEntryPoint
+import io.legado.app.help.intOrNull
+import io.legado.app.help.jsonStringList
+import io.legado.app.help.strOrNull
 
 /**
  * D18 马克思研究工具 · 主题数据快照（app 适配层）。
@@ -152,33 +154,6 @@ internal fun parsePersons(text: String?): Map<String, PersonSpan> {
             birthYear = p?.intOrNull("birthYear"),
             deathYear = p?.intOrNull("deathYear"),
         )
-    }
-    return out
-}
-
-/** 取字符串原始字段；非 primitive / 空白 / 缺失回落 null。 */
-private fun JsonObject.strOrNull(key: String): String? {
-    val el = get(key) ?: return null
-    if (!el.isJsonPrimitive) return null
-    return el.asString.takeIf { it.isNotBlank() }
-}
-
-/** 取整型字段；非数字 / 0 / 缺失回落 null。 */
-private fun JsonObject.intOrNull(key: String): Int? {
-    val el = get(key) ?: return null
-    if (!el.isJsonPrimitive) return null
-    return el.asString.toIntOrNull()?.takeIf { it != 0 }
-}
-
-/** 数组字段 → 字符串清单；非数组 / 空白项剔除。 */
-private fun JsonObject.jsonStringList(key: String): List<String> {
-    val arr = runCatching { getAsJsonArray(key) }.getOrNull() ?: return emptyList()
-    val out = ArrayList<String>(arr.size())
-    for (i in 0 until arr.size()) {
-        val el = arr[i]
-        if (el != null && el.isJsonPrimitive) {
-            el.asString.takeIf { it.isNotBlank() }?.let(out::add)
-        }
     }
     return out
 }

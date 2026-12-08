@@ -2,10 +2,7 @@ package io.legado.app.core.host.oilpaperumbrellaform
 
 import kotlin.math.PI
 import kotlin.math.ceil
-import kotlin.math.maxOf
-import kotlin.math.minOf
 import kotlin.math.sin
-import kotlin.math.isNaN
 
 /**
  * 形制量算宿主。

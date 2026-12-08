@@ -1,9 +1,7 @@
 package io.legado.app.core.host.candlestickform
 
 import kotlin.math.atan
-import kotlin.math.isFinite
 import kotlin.math.min
-import kotlin.math.toDegrees
 
 /**
  * 烛台形制推算入口。
@@ -76,7 +74,7 @@ class CandlestickformHost {
             return fail(FormCode.ERR_BASE, "重心高度贴零，稳定角无定义", baseD, shaftH, socketD)
         }
         val baseRadius = baseD / 2.0
-        val stabilityAngleDeg = toDegrees(atan(baseRadius / cgHeight))
+        val stabilityAngleDeg = Math.toDegrees(atan(baseRadius / cgHeight))
 
         // 第六步：可承蜡烛直径上限，取两道约束的较小值：
         // 套接约束——蜡烛须穿过两侧装配间隙；稳定约束——蜡烛宽不过底盘经验比例，

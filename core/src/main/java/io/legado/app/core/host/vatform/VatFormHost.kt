@@ -1,6 +1,5 @@
 package io.legado.app.core.host.vatform
 
-import kotlin.math.isFinite
 
 /**
  * 瓮身形制主机：对外唯一切入口，负责入参校验与几何推算的编排。

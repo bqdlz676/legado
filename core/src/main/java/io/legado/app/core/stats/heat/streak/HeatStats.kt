@@ -24,48 +24,54 @@ data class HeatStats(
 
         /** 空集兜底回执：总量 / 天数 / 均值 / 峰值全部归零，峰值日为 null。 */
         val EMPTY: HeatStats = HeatStats(0L, 0, 0.0, null, 0L)
+    }
+}
 
-        /**
-         * 汇总日读数列表。
-         *
-         * 除零兜底：有读日数为 0 时日均取 0.0，不做除以零；同日重复取最大；峰值并列按日期升序，
-         * 严格更大才替换，较早日期稳定保留。
-         *
-         * @param readings 日读数列表；同日重复取最大，负值按 0
-         */
-        fun summarize(readings: List<DayAmount>): HeatStats {
-            val byDay = TreeMap<DayKey, Long>()
-            for (entry in readings) {
-                val clamped = if (entry.seconds < 0L) 0L else entry.seconds
-                val previous = byDay[entry.day]
-                if (previous == null || clamped > previous) {
-                    byDay[entry.day] = clamped
-                }
-            }
-            if (byDay.isEmpty()) return EMPTY
+/**
+ * 汇总纯函数件：总读数、有读日数、日均、峰值日。
+ *
+ * 除零兜底：有读日数为 0 时日均取 0.0，不做除以零；同日重复取最大；峰值并列按日期升序，
+ * 严格更大才替换，较早日期稳定保留。
+ */
+object HeatStatsAggregator {
 
-            var total = 0L
-            var active = 0
-            var peakDay: DayKey? = null
-            var peak = 0L
-            for ((day, seconds) in byDay) {
-                total += seconds
-                if (seconds > 0L) {
-                    active += 1
-                    if (peakDay == null || seconds > peak) {
-                        peak = seconds
-                        peakDay = day
-                    }
-                }
+    /**
+     * 汇总日读数列表。
+     *
+     * @param readings 日读数列表；同日重复取最大，负值按 0
+     */
+    fun summarize(readings: List<DayAmount>): HeatStats {
+        val byDay = TreeMap<DayKey, Long>()
+        for (entry in readings) {
+            val clamped = if (entry.seconds < 0L) 0L else entry.seconds
+            val previous = byDay[entry.day]
+            if (previous == null || clamped > previous) {
+                byDay[entry.day] = clamped
             }
-            val average = if (active == 0) 0.0 else total.toDouble() / active
-            return HeatStats(
-                totalSeconds = total,
-                activeDays = active,
-                dailyAverage = average,
-                peakDay = peakDay,
-                peakSeconds = peak,
-            )
         }
+        if (byDay.isEmpty()) return HeatStats.EMPTY
+
+        var total = 0L
+        var active = 0
+        var peakDay: DayKey? = null
+        var peak = 0L
+        for ((day, seconds) in byDay) {
+            total += seconds
+            if (seconds > 0L) {
+                active += 1
+                if (peakDay == null || seconds > peak) {
+                    peak = seconds
+                    peakDay = day
+                }
+            }
+        }
+        val average = if (active == 0) 0.0 else total.toDouble() / active
+        return HeatStats(
+            totalSeconds = total,
+            activeDays = active,
+            dailyAverage = average,
+            peakDay = peakDay,
+            peakSeconds = peak,
+        )
     }
 }

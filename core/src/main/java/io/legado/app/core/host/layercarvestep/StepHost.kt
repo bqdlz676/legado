@@ -13,16 +13,16 @@ class StepHost {
     fun classify(input: StepInput): StepResult {
         val depth = input.depth
         if (!depth.isFinite()) {
-            return fail(StepCode.ERR_DEPTH_NON_FINITE, "刻深为 NaN 或无穷大，无法落阶", StepStats.zero())
+            return fail(StepCode.ERR_DEPTH_NON_FINITE, "刻深为 NaN 或无穷大，无法落阶", StepStatsCalculator.zero())
         }
         if (depth < 0.0) {
-            return fail(StepCode.ERR_DEPTH_NEGATIVE, "刻深为负，与实际下刀方向不符", StepStats.zero())
+            return fail(StepCode.ERR_DEPTH_NEGATIVE, "刻深为负，与实际下刀方向不符", StepStatsCalculator.zero())
         }
         if (depth > StepBound.DEPTH_MAX) {
             return fail(
                 StepCode.ERR_DEPTH_OVER_MAX,
                 "刻深超过测量上限 ${StepBound.DEPTH_MAX} 毫米，疑为录入异常",
-                StepStats.zero()
+                StepStatsCalculator.zero()
             )
         }
         val index = when {
@@ -32,7 +32,7 @@ class StepHost {
             depth <= StepBound.B4 -> 3
             else -> 4
         }
-        val stats = StepStats.forBand(index)
+        val stats = StepStatsCalculator.forBand(index)
         val message = "刻深 ${depth} 毫米落入${stats.grade.label}阶"
         return StepResult(StepCode.OK, message, stats)
     }
@@ -101,11 +101,11 @@ class StepHost {
     /** 描述只读查询：通过返回阶区间串，退回返回错误原因。 */
     fun describe(depth: Double): String {
         val result = classify(depth)
-        return if (result.code == StepCode.OK) StepStats.describe(result.stats) else result.message
+        return if (result.code == StepCode.OK) StepStatsCalculator.describe(result.stats) else result.message
     }
 
     /** 五阶标签只读列表：供界面与批量报表同源取阶名。 */
-    fun gradeLabels(): List<String> = StepStats.labels()
+    fun gradeLabels(): List<String> = StepStatsCalculator.labels()
 
     /** 按阶计数：五阶初始化为零，退回件不计入任何阶。
      *  与 summarize 的计数表同源，单独暴露供界面画阶分布条。 */
@@ -126,10 +126,10 @@ class StepHost {
     fun gradeTools(): List<String> = StepGrade.values().map { it.tool }
 
     /** 五阶描述符只读列表：区间与刀具一次取全，供刻度条渲染复用。 */
-    fun bandDescriptors(): List<StepBandDesc> = StepStats.describeBands()
+    fun bandDescriptors(): List<StepBandDesc> = StepStatsCalculator.describeBands()
 
     /** 批次刻深极差只读查询；空批次回落 0。 */
-    fun depthSpread(depths: List<Double>): Double = StepStats.depthSpread(depths)
+    fun depthSpread(depths: List<Double>): Double = StepStatsCalculator.depthSpread(depths)
 
     /** 阶到刀具的对照只读表：供按阶查刀，键为阶枚举，值为刀具提示。 */
     fun toolsByGrade(): Map<StepGrade, String> =
@@ -148,7 +148,7 @@ class StepHost {
         StepGrade.values().associate { it.label to it.tool }
 
     /** 四档边界只读列表透传：与 Stats 边界表同源，不在 Host 另写一份数值。 */
-    fun boundaries(): List<Double> = StepStats.boundaryList()
+    fun boundaries(): List<Double> = StepStatsCalculator.boundaryList()
 
     /** 合法刻深只读判断：有限、非负且不超测量上限，供入口前置筛选用。 */
     fun validDepth(depth: Double): Boolean = classify(depth).code == StepCode.OK

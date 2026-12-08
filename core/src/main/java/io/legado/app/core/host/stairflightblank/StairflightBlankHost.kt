@@ -1,6 +1,5 @@
 package io.legado.app.core.host.stairflightblank
 
-import kotlin.math.isNaN
 
 /**
  * 空态兜底宿主：六类边界输入逐条走清洗链路，输出确定对象。

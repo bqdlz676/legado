@@ -2,8 +2,6 @@ package io.legado.app.core.host.saggarform
 
 import kotlin.math.PI
 import kotlin.math.floor
-import kotlin.math.isFinite
-import kotlin.math.isNaN
 import kotlin.math.max
 import kotlin.math.min
 

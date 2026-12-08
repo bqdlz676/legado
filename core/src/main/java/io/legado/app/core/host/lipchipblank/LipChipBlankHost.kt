@@ -1,6 +1,5 @@
 package io.legado.app.core.host.lipchipblank
 
-import kotlin.math.isFinite
 
 /**
  * 六种兜底宿主。

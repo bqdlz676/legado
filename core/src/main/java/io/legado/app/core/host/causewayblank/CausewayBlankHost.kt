@@ -1,6 +1,5 @@
 package io.legado.app.core.host.causewayblank
 
-import kotlin.math.isFinite
 
 /**
  * 空态兜底宿主：纯函数、不抛异常、不返回 null。

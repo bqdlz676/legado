@@ -1,5 +1,8 @@
 package io.legado.app.core.host.guqinslabform
 
+// 区间口径、贴界容差、弦长系数与错误码均定义在 Measure 的 companion object；
+// 同包跨类裸引用需显式导入其伴生成员，否则编译期解析不到这些常量。
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.*
 
 /**
  * 琴体形制主机：三项实测推面板面积、槽腹容积、有效弦长，越界以错误码收口。

@@ -53,7 +53,7 @@ data class StepBatchSummary(
 )
 
 /** 阶档描述符：阶枚举、区间端点与常用刀具，供刻度条与题材选配一次取全。
- *  区间口径与 StepStats 一致，描述符不另设边界值。 */
+ *  区间口径与 StepStatsCalculator 一致，描述符不另设边界值。 */
 data class StepBandDesc(
     val grade: StepGrade,
     val lower: Double,

@@ -3,8 +3,6 @@ package io.legado.app.core.host.granaryblank
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.math.tan
-import kotlin.math.isfinite
-import kotlin.math.isNaN
 
 /**
  * 仓廪空态主持者：先分流六种失实类别，再按类别给出修复或占位取值。
