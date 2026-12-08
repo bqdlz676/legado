@@ -158,7 +158,9 @@ class DepthWeightHost {
         val valid = rank(items, scheme, items.size).entries.filter { it.valid }
         if (valid.isEmpty()) return 0.0 to 0.0
         val scores = valid.map { it.score }
-        return scores.minOrNull()!! to scores.maxOrNull()!!
+        val minScore = scores.minOrNull() ?: return 0.0 to 0.0
+        val maxScore = scores.maxOrNull() ?: return 0.0 to 0.0
+        return minScore to maxScore
     }
 
     /** 本批是否存在合法样；全非法或空批返回 false，供上游决定是否出 TopK 卡片。 */

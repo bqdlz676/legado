@@ -27,7 +27,11 @@ class ReadingquiresHost {
     var stats: ReadingquiresStats = ReadingquiresStats.Empty
         private set
 
-    /** 事件入口：先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：先计入事件总数，再按封闭集合分发。
+     * 为什么事件收口在这一个分派：容量校验、按帖切分与越界标注只此一处改内部帖序列，
+     * 外部不就地拆帖，保证 Ready/Degraded/Empty/Failed 四态迁移与切分口径一致。
+     */
     fun dispatch(event: QuiresEvent): QuiresState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {

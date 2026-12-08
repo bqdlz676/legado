@@ -131,16 +131,12 @@ class ReadingCancellus3Host {
         baysSet = true
 
         recomputeLattice()
+        // 滞光由屏板厚闸门决定：开间事件只回读快照标记，不重复累计滞光计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Readingcancellus3Mark.CLAMPED
-            }
-            opaqueOf() -> {
-                degraded = true
-                stats = stats.copy(opaqueCount = stats.opaqueCount + 1)
-                lastMark = Readingcancellus3Mark.OPAQUE
             }
             else -> lastMark = Readingcancellus3Mark.PLAIN
         }

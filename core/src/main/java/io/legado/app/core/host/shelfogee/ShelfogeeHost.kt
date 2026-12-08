@@ -167,6 +167,10 @@ class ShelfogeeHost {
         if (!riseKnown) {
             return reject()
         }
+        if (k.isNaN() || k.isInfinite()) {
+            fail("矢跨比非有限值：$k")
+            return state
+        }
         ratioKnown = true
 
         // 判据⑤：连续同比同拱高幂等，早退不改状态。

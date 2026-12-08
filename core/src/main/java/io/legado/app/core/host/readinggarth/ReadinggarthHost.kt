@@ -157,6 +157,10 @@ class ReadinggarthHost {
         if (!enclosureKnown) {
             return reject()
         }
+        if (c.isNaN() || c.isInfinite()) {
+            fail("盖度非有限值：$c")
+            return state
+        }
 
         // 判据⑤：连续同盖度幂等，早退不改状态。
         val idempotent = rawCanopy != null && rawCanopy == c

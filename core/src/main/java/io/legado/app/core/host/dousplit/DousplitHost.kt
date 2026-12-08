@@ -7,6 +7,10 @@ package io.legado.app.core.host.dousplit
  */
 class DousplitHost {
 
+    /**
+     * 切分入口：先拦上限非正与超量程、空句，再在每个字数窗口内从后往前找停顿标点，找不到才硬切。
+     * 停顿优先于字数，保证断句落在自然语气处；片段偏移相对原句连续覆盖，不留空也不重叠。
+     */
     fun split(input: DousplitInput): DousplitResult {
         if (input.limit <= 0) {
             return DousplitResult.Failed(CODE_BAD_LIMIT, KEY_BAD_LIMIT)

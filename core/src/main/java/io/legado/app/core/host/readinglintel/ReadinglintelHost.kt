@@ -115,13 +115,10 @@ class ReadinglintelHost {
         lintel = lintelClamped
         lintelSet = true
         recompute()
+        // 调整由净空双维判定收口在书高事件；楣高事件只回读快照标记，不重复累计调整计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (adjust) {
-            degraded = true
-            stats = stats.copy(adjustCount = stats.adjustCount + 1)
         }
         lastMark = when {
             clamped -> ReadinglintelMark.CLAMPED

@@ -210,6 +210,7 @@ class ShelfSortHost {
     private fun clampedProgress(book: SortableBook): Float {
         val progress = book.progress ?: return 0f
         return when {
+            !progress.isFinite() -> 0f
             progress < 0f -> 0f
             progress > 1f -> 1f
             else -> progress

@@ -146,11 +146,6 @@ class ReadingimpluviumHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingimpluviumMark.CLAMPED
             }
-            overflowing -> {
-                degraded = true
-                stats = stats.copy(overflowingCount = stats.overflowingCount + 1)
-                lastMark = ReadingimpluviumMark.OVERFLOWING
-            }
             else -> lastMark = ReadingimpluviumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

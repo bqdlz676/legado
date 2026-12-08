@@ -160,6 +160,10 @@ class InkbistreHost {
         if (stage == InkbistreStage.Failed) {
             return reject()
         }
+        if (t.isNaN() || t.isInfinite()) {
+            fail("烘焙温非有限值：$t")
+            return state
+        }
         // 判据⑥：未设茶汤时烘焙温上报被拒，快照保持 Empty。
         if (!liquorKnown) {
             return reject()

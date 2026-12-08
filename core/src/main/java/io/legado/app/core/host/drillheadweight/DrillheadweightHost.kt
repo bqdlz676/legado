@@ -133,8 +133,8 @@ class DrillheadweightHost {
 
     /** 清洗单件：与 rank 内部规则一致，供 bounds 与归一化复用。 */
     private fun sanitize(item: DrillheadweightItem): DrillheadweightItem {
-        val yield = if (item.yieldRate.isNaN()) 0.0 else item.yieldRate
-        val hours = if (item.workHours.isNaN() || item.workHours <= 0.0) WORST_HOUR else item.workHours
+        val yield = if (!item.yieldRate.isFinite()) 0.0 else item.yieldRate
+        val hours = if (!item.workHours.isFinite() || item.workHours <= 0.0) WORST_HOUR else item.workHours
         return item.copy(yieldRate = yield, workHours = hours)
     }
 

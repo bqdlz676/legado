@@ -49,8 +49,6 @@ class FlexweightHost {
     var stats: FlexweightStats = FlexweightStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口：每条事件先累计 eventTotal，再按 Rank 出榜或 Reset 复位；
      *  计数与收口在同一处，避免漏计事件或把复位误当成一次出榜结论。 */
     fun dispatch(event: WeightEvent): WeightResolution {
@@ -93,7 +91,6 @@ class FlexweightHost {
                 averageTotal = 0.0,
                 reasonCode = CODE_EMPTY_LIST,
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -166,7 +163,6 @@ class FlexweightHost {
             averageTotal = averageTotal,
             reasonCode = reasonCode,
         )
-        configured = true
         stage = if (clamped) WeightStage.Degraded else WeightStage.Ready
         return state
     }
@@ -214,7 +210,6 @@ class FlexweightHost {
             averageTotal = 0.0,
             reasonCode = code,
         )
-        configured = true
         stage = WeightStage.Failed
         return state
     }
@@ -235,7 +230,6 @@ class FlexweightHost {
             averageTotal = 0.0,
             reasonCode = 0,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

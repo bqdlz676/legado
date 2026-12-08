@@ -98,13 +98,13 @@ class WeightHost {
 
     /** 归一化：值 / 上限；上限非正或值为 NaN 时回 0。 */
     private fun normalize(value: Double, max: Double): Double {
-        if (max <= 0.0 || value.isNaN()) return 0.0
+        if (max <= 0.0 || !value.isFinite()) return 0.0
         return value / max
     }
 
     /** 入参清洗：NaN 记 0，负数记 0；指标口径只接受非负。 */
     private fun safe(value: Double): Double {
-        if (value.isNaN() || value < 0.0) return 0.0
+        if (!value.isFinite() || value < 0.0) return 0.0
         return value
     }
 

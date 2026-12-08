@@ -43,8 +43,8 @@ class RollcrushstepHost {
      * 具体归属：40 目整归中粉，80 目整归细粉，120 目整归极细粉。
      */
     private fun gradeOf(mesh: Double): GradeBucket {
-        // 非法目数兜底：NaN 或负值不参与区间比较，按粗粉留档，注记标明待复核。
-        if (mesh.isNaN() || mesh < 0.0) {
+        // 非法目数兜底：非有限（NaN/±Inf）或负值不参与区间比较，按粗粉留档，注记标明待复核。
+        if (!mesh.isFinite() || mesh < 0.0) {
             return GradeBucket(
                 grade = PowderGrade.COARSE,
                 lower = 0.0,

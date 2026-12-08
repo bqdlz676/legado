@@ -122,13 +122,10 @@ class ReadingbalconyHost {
         cantileverDp = cantilever
         cantileverSet = true
         recompute()
+        // 不安全由栏高闸门决定：出挑事件只回读快照标记，不重复累计不安全计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (unsafe) {
-            degraded = true
-            stats = stats.copy(unsafeCount = stats.unsafeCount + 1)
         }
         lastMark = when {
             clamped -> ReadingbalconyMark.CLAMPED

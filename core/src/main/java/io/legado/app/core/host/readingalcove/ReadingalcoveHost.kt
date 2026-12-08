@@ -106,16 +106,12 @@ class ReadingalcoveHost {
         lastRawNiche = w
         lastRawSeat = seat
 
+        // 局促由余量双维判定收口在坐具事件；龛宽事件只回读快照标记，不重复累计局促计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingalcoveMark.CLAMPED
-            }
-            computeSlack() < CRAMP_SLACK -> {
-                degraded = true
-                stats = stats.copy(crampedCount = stats.crampedCount + 1)
-                lastMark = ReadingalcoveMark.CRAMPED
             }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)

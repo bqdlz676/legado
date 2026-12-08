@@ -97,9 +97,9 @@ class IvoryPolishBlankStats {
         return mapOf("length" to dl, "width" to dw, "wall" to dt)
     }
 
-    /** 入参为 NaN 时回零再算偏差：NaN 参与 abs 会污染平均值。 */
+    /** 入参非有限时回零再算偏差：NaN / ±Inf 参与 abs 会污染平均值。 */
     private fun safeIn(value: Double): Double {
-        return if (value.isNaN()) 0.0 else value
+        return if (!value.isFinite()) 0.0 else value
     }
 
     /** 校验兜底输出一致性：所有 out 尺寸必须有限且在合法区间，返回违规件数。 */

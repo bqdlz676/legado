@@ -81,7 +81,7 @@ class WillowweightHost {
             stage = WeightStage.Empty
             return state
         }
-        if (branches.any { it.length.isNaN() || it.diameter.isNaN() || it.length < 0.0 || it.diameter < 0.0 }) {
+        if (branches.any { !it.length.isFinite() || !it.diameter.isFinite() || it.length < 0.0 || it.diameter < 0.0 }) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = WeightMark.INVALID
             lastHint = "willowweight-invalid-branch"

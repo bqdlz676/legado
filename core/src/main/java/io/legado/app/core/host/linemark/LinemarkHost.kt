@@ -49,6 +49,10 @@ class LinemarkHost {
         nowMs: Long,
     ): MarkState {
         if (stage == LinemarkStage.Failed) return reject()
+        if (!pageHeight.isFinite() || !marginTop.isFinite() || !marginBottom.isFinite() || !lineHeight.isFinite()) {
+            fail("版面参数含非有限浮点值：pageHeight=$pageHeight, marginTop=$marginTop, marginBottom=$marginBottom, lineHeight=$lineHeight")
+            return publish(nowMs)
+        }
         if (pageHeight <= 0f) {
             fail("页面高非正：pageHeight=$pageHeight")
             return publish(nowMs)
@@ -63,6 +67,10 @@ class LinemarkHost {
         }
         val textHeight = pageHeight - marginTop - marginBottom
         for (offset in offsets) {
+            if (!offset.isFinite()) {
+                fail("偏移为非有限：offset=$offset")
+                return publish(nowMs)
+            }
             if (offset < 0f || offset > textHeight) {
                 fail("偏移越界：offset=$offset, textHeight=$textHeight")
                 return publish(nowMs)

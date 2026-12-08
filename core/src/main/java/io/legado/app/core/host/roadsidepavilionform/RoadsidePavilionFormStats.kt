@@ -61,7 +61,7 @@ data class RoadsidePavilionFormStats(
 
         /** 面积归档：(0,10) 小亭，[10,30] 中亭，(30,∞) 大亭；非法面积归空串。 */
         fun bandOf(area: Double): String = when {
-            area.isNaN() || area <= 0.0 -> ""
+            !area.isFinite() || area <= 0.0 -> ""
             area < AREA_BAND_LOW -> "低"
             area <= AREA_BAND_HIGH -> "中"
             else -> "高"

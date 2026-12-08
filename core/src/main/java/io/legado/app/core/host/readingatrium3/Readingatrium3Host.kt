@@ -155,13 +155,10 @@ class Readingatrium3Host {
         porticoes = porticoesClamped
         porticoesSet = true
         recompute()
+        // 穿堂风由院宽闸门决定：廊柱事件只回读快照标记，不重复累计穿堂风计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (draughty) {
-            degraded = true
-            stats = stats.copy(draughtyCount = stats.draughtyCount + 1)
         }
         lastMark = when {
             draughty -> Readingatrium3Mark.DRAUGHTY
