@@ -98,12 +98,12 @@ class StepHostTest {
 
     @Test
     fun `留青阶区间宽度为 B1`() {
-        assertEquals(StepBound.B1, StepStats.bandWidth(0), 1e-9)
+        assertEquals(StepBound.B1, StepStatsCalculator.bandWidth(0), 1e-9)
     }
 
     @Test
     fun `打磨阶为开口无上界`() {
-        assertEquals(Double.POSITIVE_INFINITY, StepStats.upperBound(4), 1e-9)
+        assertEquals(Double.POSITIVE_INFINITY, StepStatsCalculator.upperBound(4), 1e-9)
     }
 
     @Test
