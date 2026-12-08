@@ -1,6 +1,5 @@
 package io.legado.app.core.host.borestemstep
 
-import kotlin.math.isFinite
 
 /**
  * 通膛分阶 Host：实测内径 → 边界比较 → 落档与工序映射 → 晋级建议。

@@ -1,7 +1,6 @@
 package io.legado.app.core.host.coilbindstep
 
 import kotlin.math.abs
-import kotlin.math.isFinite
 
 /**
  * 盘绳分阶 Host：把草绳直径判定到五道工序之一。

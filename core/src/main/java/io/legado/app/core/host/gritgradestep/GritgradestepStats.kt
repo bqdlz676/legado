@@ -38,7 +38,10 @@ object GritgradestepStats {
         // 分组计数后取件数最多；同件数时 order 大（更细）的排前。
         return valid.groupBy { it.tier }
             .entries
-            .sortedWith(compareByDescending({ it.value.size }, { it.key.order }))
+            .sortedWith(
+                compareByDescending<Map.Entry<StepTier, List<StepResult>>> { it.value.size }
+                    .thenByDescending { it.key.order }
+            )
             .first()
             .key
     }
