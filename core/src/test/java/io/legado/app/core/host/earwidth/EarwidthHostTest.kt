@@ -166,4 +166,22 @@ class EarwidthHostTest {
         val emptySnap = EarwidthStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 对账 · 事件时间戳原样打点，不取系统钟。
+    @Test
+    fun `last seen ms carries input timestamp`() {
+        val h = EarwidthHost()
+        h.dispatch(EarwidthEvent.SetWidth(5, 16, 120, 1000L))
+        assertEquals(1000L, h.stats.lastSeenMs)
+    }
+
+    // 对账 · 复位只清容字面孔，事件总数与成功计数保留。
+    @Test
+    fun `reset keeps exact accumulated counts`() {
+        val h = EarwidthHost()
+        h.dispatch(EarwidthEvent.SetWidth(5, 16, 120, 1000L))
+        h.dispatch(EarwidthEvent.Reset)
+        assertEquals(1, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+    }
 }

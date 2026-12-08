@@ -38,7 +38,10 @@ class EmbossblankHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分派到空态判定或复位分支。
+     * 先计总量是为了让观测打点覆盖被拒与复位事件，避免漏统计非法输入。
+     */
     fun dispatch(event: BlankEvent): BlankResult {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

@@ -168,4 +168,22 @@ class EaveFormHostTest {
         assertEquals(0, snapshot["wideCount"])
         assertEquals(0, snapshot["shortCount"])
     }
+
+    // 对账 · 调用方时间戳原样透传，就绪与失败分支都不丢。
+    @Test
+    fun `now ms passes through ready and failed states`() {
+        val ready = host.compute(4.0, 3.0, 3, 777L)
+        assertEquals(777L, (ready as EaveState.Ready).model.nowMs)
+        val failed = host.compute(Double.NaN, 3.0, 3, 888L)
+        assertEquals(888L, (failed as EaveState.Failed).nowMs)
+    }
+
+    // 对账 · 过宽开间单独归集到 wide 计数。
+    @Test
+    fun `funnel tallies wide bay separately`() {
+        val items = listOf(host.compute(10.0, 3.0, 3, 1700000001023L))
+        val stats = funnel.tally(items)
+        assertEquals(1, stats.wideCount)
+        assertEquals(1, stats.degraded)
+    }
 }
