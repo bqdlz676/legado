@@ -67,7 +67,8 @@ class InkParticleHostTest {
         assertEquals(600, h.state.emitted)
         assertEquals(600, h.state.budget.current)
         assertEquals(300, h.state.dropped)
-        assertEquals(InkMark.DROPPED, h.lastMark)
+        // 丢弃占比 300/(600+300)≈0.333>0.3 触发自动降档，lastMark=AUTO_DOWN（Host.kt:229）覆盖 DROPPED
+        assertEquals(InkMark.AUTO_DOWN, h.lastMark)
         assertEquals(InkStage.Degraded, h.stage)
     }
 

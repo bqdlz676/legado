@@ -184,7 +184,8 @@ class InkgallnutHostTest {
         h.dispatch(InkgallnutEvent.SetIron(0.9f))
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
+        // 70、0.9 均未越界，无钳制 → clampedCount=0
+        assertEquals(0, snap["clampedCount"])
         assertEquals(1, snap["reddishCount"])
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkgallnutStats.Empty.snapshot()

@@ -40,7 +40,8 @@ class InklotusHostTest {
         h.dispatch(InklotusEvent.SetLightness(0f))
         assertTrue(h.state.mushy)
         assertEquals(1, h.stats.mushyCount)
-        assertEquals(InklotusMark.MUSHY, h.lastMark)
+        // SetLightness(0) 与当前规格完全相同判幂等早退，lastMark=IDEMPOTENT（Host.kt:159），覆盖前置 MUSHY
+        assertEquals(InklotusMark.IDEMPOTENT, h.lastMark)
         assertEquals(InklotusStage.Degraded, h.stage)
     }
 

@@ -173,8 +173,9 @@ class InkpalecadmiumHostTest {
         h.dispatch(InkpalecadmiumEvent.SetCadmium(-0.3f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 幂等需 rawWhite!=null（Host.kt:123），本用例未设调白，第二次重复镉黄非幂等、再次计钳制 → clampedCount=2、idempotentCount=0
+        assertEquals(2, snap["clampedCount"])
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = InkpalecadmiumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

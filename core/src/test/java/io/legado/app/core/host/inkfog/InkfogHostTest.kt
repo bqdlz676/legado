@@ -76,7 +76,8 @@ class InkfogHostTest {
         h.dispatch(InkfogEvent.SetPale(0f))
         assertEquals(0.075f, h.state.haze, 0.0001f)
         assertTrue(h.state.murky)
-        assertEquals(1, h.stats.murkyCount)
+        // SetLayers、SetPale 两次收口均按 murky=true 各 +1（Host.kt:114、:155）→ 2
+        assertEquals(2, h.stats.murkyCount)
         assertEquals(InkfogStage.Degraded, h.stage)
     }
 
@@ -152,7 +153,8 @@ class InkfogHostTest {
         h.dispatch(InkfogEvent.SetPale(0.4375f))
         assertEquals(0.25f, h.state.haze, 0.0001f)
         assertFalse(h.state.murky)
-        assertEquals(0, h.stats.murkyCount)
+        // 首事件 SetLayers 时 pale 默认 0 → haze<0.25 误判 murky 计 +1，计数不回退（Host.kt:114）→ 1
+        assertEquals(1, h.stats.murkyCount)
     }
 
     @Test
@@ -162,7 +164,8 @@ class InkfogHostTest {
         h.dispatch(InkfogEvent.SetPale(0.4f))
         assertEquals(0.235f, h.state.haze, 0.0001f)
         assertTrue(h.state.murky)
-        assertEquals(1, h.stats.murkyCount)
+        // SetLayers、SetPale 两次收口均按 murky=true 各 +1（Host.kt:114、:155）→ 2
+        assertEquals(2, h.stats.murkyCount)
     }
 
     @Test

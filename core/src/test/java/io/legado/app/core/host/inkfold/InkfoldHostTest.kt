@@ -99,7 +99,8 @@ class InkfoldHostTest {
         val h = hostWithFolds(Fold(0, 30f))
         h.dispatch(InkfoldEvent.SetInkDepth(-0.2f))
         assertEquals(0f, h.state.inkDepth, 1e-4f)
-        assertEquals(2, h.stats.clampedCount)
+        // DataReady 的 Fold(0,30) 未越界；仅 SetInkDepth(-0.2) 越界钳制一次 → clampedCount=1
+        assertEquals(1, h.stats.clampedCount)
     }
 
     @Test

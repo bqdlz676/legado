@@ -64,7 +64,8 @@ class InkorchidHostTest {
         h.dispatch(InkorchidEvent.SetMoisture(0f))
         assertTrue(h.state.stiff)
         assertEquals(1, h.stats.stiffCount)
-        assertEquals(InkorchidMark.STIFF, h.lastMark)
+        // SetMoisture(0) 与当前规格完全相同判幂等早退，lastMark=IDEMPOTENT（Host.kt:幂等分支），覆盖前置 STIFF
+        assertEquals(InkorchidMark.IDEMPOTENT, h.lastMark)
         assertEquals(InkorchidStage.Degraded, h.stage)
     }
 

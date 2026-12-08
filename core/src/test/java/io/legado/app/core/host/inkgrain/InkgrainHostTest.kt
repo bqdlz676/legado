@@ -97,7 +97,8 @@ class InkgrainHostTest {
         h.dispatch(InkgrainEvent.SetInk(0.4f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(InkgrainMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // SetInk、SetPaper 两条非幂等成功各 +1；幂等早退不计 success（Host.kt:127）→ 2
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

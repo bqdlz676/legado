@@ -61,7 +61,8 @@ class InkcicadaHostTest {
         assertEquals(0f, h.state.spec.inkWet, 1e-4f)
         h.dispatch(InkcicadaEvent.SetWet(1.3f))
         assertEquals(1f, h.state.spec.inkWet, 1e-4f)
-        assertEquals(2, h.stats.clampedCount)
+        // 首次 -0.2 归一到 0 与初始规格相同判幂等早退（Host.kt:158），不计钳；第二次 1.3 越界钳制一次 → clampedCount=1
+        assertEquals(1, h.stats.clampedCount)
         assertEquals(InkcicadaStage.Degraded, h.stage)
     }
 

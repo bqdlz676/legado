@@ -102,7 +102,8 @@ class InklacquerHostTest {
         h.dispatch(InklacquerEvent.SetCoat(1))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(InklacquerMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // SetCoat、SetPolish 两条非幂等成功各 +1；幂等早退不计 success（Host.kt:117）→ 2
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

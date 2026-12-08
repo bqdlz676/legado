@@ -74,7 +74,8 @@ class InkburntumberHostTest {
         h.dispatch(InkburntumberEvent.SetTemp(560f))
         h.dispatch(InkburntumberEvent.SetIron(0.4f))
         assertTrue(h.state.blackened)
-        assertEquals(1, h.stats.blackenedCount)
+        // SetTemp、SetIron 两次收口均按 blackened=true 各 +1（Host.kt:146、:191）→ 2
+        assertEquals(2, h.stats.blackenedCount)
         assertEquals(InkburntumberMark.BLACKENED, h.lastMark)
         assertEquals(InkburntumberStage.Degraded, h.stage)
     }

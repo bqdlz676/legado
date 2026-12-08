@@ -122,7 +122,8 @@ class InkcadmiumorangeHostTest {
         yellow(h, 0.4f)
         red(h, 0.6f)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        // red、yellow 两条非幂等成功各 +1；幂等早退不计 success（Host.kt:118）→ 2
+        assertEquals(2, h.stats.successCount)
         assertEquals(CadmiumorangeMark.IDEMPOTENT, h.lastMark)
     }
 

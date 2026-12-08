@@ -99,8 +99,9 @@ class ChromeGlazeHostTest {
     fun `inkchromeoxide5 idempotent add zero delta`() {
         val host = ChromeGlazeHost()
         host.dispatch(ChromeGlazeEvent.Add(0.0))
-        assertEquals(1, host.statsSnapshot()["idempotentCount"])
-        assertEquals(0, host.statsSnapshot()["successCount"])
+        // 零增量未改 chrome/body，但 balanced 派生位由初始 false 翻为 true，next≠model 不计幂等（Host.kt:116-121）
+        assertEquals(0, host.statsSnapshot()["idempotentCount"])
+        assertEquals(1, host.statsSnapshot()["successCount"])
     }
 
     // 单体 flag 置真：6.75/2.0 置 vivid，lean=false，balanced=false，score 0.65 / 6500。

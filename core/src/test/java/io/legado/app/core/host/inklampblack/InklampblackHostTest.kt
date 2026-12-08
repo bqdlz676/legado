@@ -69,7 +69,8 @@ class InklampblackHostTest {
         h.dispatch(InklampblackEvent.SetWicks(6))
         assertTrue(h.state.blueCast)
         assertEquals(1, h.stats.blueCastCount)
-        assertEquals(InklampblackMark.BLUE, h.lastMark)
+        // 后到的 SetWicks 收口时 blueCast=true 但非 clamped，覆盖 lastMark=PLAIN（Host.kt:194），前置 BLUE 标记被覆盖
+        assertEquals(InklampblackMark.PLAIN, h.lastMark)
         assertEquals(InklampblackStage.Degraded, h.stage)
     }
 

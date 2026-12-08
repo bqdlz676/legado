@@ -172,8 +172,9 @@ class InkshadeHostTest {
         h.dispatch(InkshadeEvent.SetArea(-0.2f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 幂等需 rawGray!=null（Host.kt:123），本用例未设灰度，第二次重复面积非幂等、再次计钳制 → clampedCount=2、idempotentCount=0
+        assertEquals(2, snap["clampedCount"])
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = InkshadeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

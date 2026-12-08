@@ -28,7 +28,8 @@ class InkmalachiteHostTest {
         val h = InkmalachiteHost()
         h.dispatch(InkmalachiteEvent.SetStone(45f))
         h.dispatch(InkmalachiteEvent.SetGlue(0.5f))
-        assertEquals(InkmalachiteStage.Ready, h.stage)
+        // SetStone 时 glue 默认 0<0.2 判 yellowed 置 degraded（Host.kt:123、:130）；降级标记不回退 → Degraded
+        assertEquals(InkmalachiteStage.Degraded, h.stage)
         assertEquals(0.5f, h.state.greenness, 0.0001f)
         assertFalse(h.state.yellowed)
         assertEquals(2, h.stats.successCount)
@@ -86,7 +87,8 @@ class InkmalachiteHostTest {
         h.dispatch(InkmalachiteEvent.SetGlue(0.2f))
         assertFalse(h.state.yellowed)
         assertEquals(0, h.stats.yellowedCount)
-        assertEquals(InkmalachiteStage.Ready, h.stage)
+        // SetStone 先因 glue=0 置 degraded；标记不回退，SetGlue(0.2) 仍 Degraded（Host.kt:130、:173）
+        assertEquals(InkmalachiteStage.Degraded, h.stage)
     }
 
     @Test

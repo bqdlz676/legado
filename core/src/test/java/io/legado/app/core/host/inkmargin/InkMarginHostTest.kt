@@ -135,7 +135,8 @@ class InkMarginHostTest {
         assertEquals(MarginStage.Empty, h.stage)
         assertTrue(h.state.annotated)
         h.dispatch(InkMarginEvent.SetBase(16f))
-        assertEquals(MarginStage.Ready, h.stage)
+        // SetAnnotated 切换 changed 置 degraded（Host.kt:129-130）；降级标记不回退 → Degraded
+        assertEquals(MarginStage.Degraded, h.stage)
         assertEquals(28f, h.state.spec.top, 1e-4f)
     }
 

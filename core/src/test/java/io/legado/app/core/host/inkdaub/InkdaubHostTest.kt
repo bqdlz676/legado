@@ -50,7 +50,8 @@ class InkdaubHostTest {
         h.dispatch(InkdaubEvent.SetBuildup(0f))
         // 1/12×0.6 + 0 = 0.05 < 0.25，判板滞。
         assertTrue(h.state.rigid)
-        assertEquals(1, h.stats.rigidCount)
+        // SetLayers、SetBuildup 两次收口均按 rigid=true 各 +1（Host.kt:143、:188）→ 2
+        assertEquals(2, h.stats.rigidCount)
         assertEquals(InkdaubMark.RIGID, h.lastMark)
         assertEquals(InkdaubStage.Degraded, h.stage)
         assertEquals(0.05f, h.state.texture, 1e-3f)
@@ -83,7 +84,8 @@ class InkdaubHostTest {
         h.dispatch(InkdaubEvent.SetBuildup(0f))
         // 4/12×0.6 = 0.2 < 0.25，判板滞。
         assertTrue(h.state.rigid)
-        assertEquals(1, h.stats.rigidCount)
+        // SetLayers、SetBuildup 两次收口均按 rigid=true 各 +1（Host.kt:143、:188）→ 2
+        assertEquals(2, h.stats.rigidCount)
         assertEquals(0.2f, h.state.texture, 1e-3f)
     }
 

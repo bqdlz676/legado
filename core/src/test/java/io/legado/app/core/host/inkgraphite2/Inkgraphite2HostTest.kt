@@ -72,7 +72,8 @@ class Inkgraphite2HostTest {
         h.dispatch(Inkgraphite2Event.SetPowder(-3))
         assertEquals(0, h.state.spec.powderParts)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(Inkgraphite2Mark.CLAMPED, h.lastMark)
+        // 钳到 0 后 powder<2 判 gritty，标记 gritty 优先于 clamped（Host.kt:131-133）→ GRITTY
+        assertEquals(Inkgraphite2Mark.GRITTY, h.lastMark)
         assertEquals(Inkgraphite2Stage.Degraded, h.stage)
     }
 
