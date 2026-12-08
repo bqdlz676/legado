@@ -164,4 +164,22 @@ class ReadingexhedraHostTest {
         assertEquals(1f, h.state.quiet, 1e-5f)
         assertFalse(h.state.noisy)
     }
+
+    // 主路径：设座数 + 设廊深两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = host()
+        h.dispatch(ReadingexhedraEvent.SetSeats(4))
+        h.dispatch(ReadingexhedraEvent.SetDepth(2400))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设座数 1、廊深未设取下限 900，人均 900/1，适宜度 = min(1, 900/600) = 1.0，不喧杂。
+    @Test
+    fun `seats only blends minimum depth part`() {
+        val h = host()
+        h.dispatch(ReadingexhedraEvent.SetSeats(1))
+        assertEquals(1f, h.state.quiet, 1e-5f)
+        assertFalse(h.state.noisy)
+    }
 }

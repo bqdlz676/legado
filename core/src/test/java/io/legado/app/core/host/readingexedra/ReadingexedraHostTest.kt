@@ -175,4 +175,21 @@ class ReadingexedraHostTest {
         val emptySnap = ReadingexedraStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设座位 + 设进深两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingexedraHost()
+        h.dispatch(ReadingexedraEvent.SetSeats(12))
+        h.dispatch(ReadingexedraEvent.SetDepth(1500))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设座位 24、进深未设取下限 300，私密度 = 24/24×0.4 + 300/3000×0.6 = 0.46。
+    @Test
+    fun `seats only blends minimum depth part`() {
+        val h = ReadingexedraHost()
+        h.dispatch(ReadingexedraEvent.SetSeats(24))
+        assertEquals(0.46f, h.state.privacy, 1e-4f)
+    }
 }
