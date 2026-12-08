@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.ruling
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -142,7 +141,7 @@ class RulingKernelTest {
         val dominant = contrast.contrast(0.0, 0.9)
         assertTrue(dominant.dominant)
         assertFalse(dominant.faded)
-        val suggestedLineLuma = assertNotNull(dominant.suggestedLineLuma)
+        val suggestedLineLuma = requireNotNull(dominant.suggestedLineLuma)
         assertEquals(0.55, suggestedLineLuma, 1e-9)
 
         val normal = contrast.contrast(0.5, 0.7)

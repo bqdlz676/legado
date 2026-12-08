@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.bookear
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -59,10 +58,10 @@ class EarStatsTest {
         assertEquals(1, snapshot.overCapCount)
         assertEquals(1, snapshot.tooWideCount)
         // 容量：4 + 3 + 2 + 3 = 12，4 条有效（NONE 不计），均值 3。
-        val averageCapacity = assertNotNull(snapshot.averageCapacity)
+        val averageCapacity = requireNotNull(snapshot.averageCapacity)
         assertEquals(3.0f, averageCapacity, 0.001f)
         // 字号：12 + 10 + 10 + 12 = 44，4 条有效，均值 11。
-        val averageCharSizePx = assertNotNull(snapshot.averageCharSizePx)
+        val averageCharSizePx = requireNotNull(snapshot.averageCharSizePx)
         assertEquals(11.0f, averageCharSizePx, 0.001f)
     }
 

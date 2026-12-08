@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.paginate
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,8 +32,8 @@ class FlowMappingStatsTest {
         assertEquals(20, mapping.pageToFirstLine(2))
 
         for (ordinal in 0 until result.lineCount) {
-            val page = assertNotNull(mapping.ordinalToPage(ordinal))
-            val first = assertNotNull(mapping.pageToFirstLine(page))
+            val page = requireNotNull(mapping.ordinalToPage(ordinal))
+            val first = requireNotNull(mapping.pageToFirstLine(page))
             assertTrue(first <= ordinal)
             assertEquals(page, mapping.ordinalToPage(first))
         }

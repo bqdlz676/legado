@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.titleblock
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -49,11 +48,11 @@ class TitleStatsTest {
         assertEquals(1, snapshot.starvedCount)
 
         // 有效行数 2 + 5 + 1 = 8，3 条有效，均值 8/3；最大 5。
-        val averageLines = assertNotNull(snapshot.averageLines)
+        val averageLines = requireNotNull(snapshot.averageLines)
         assertEquals(8f / 3f, averageLines, 0.001f)
         assertEquals(5, snapshot.maxLines)
         // 留白 60 + 30 + 60 = 150，3 条有效，均值 50。
-        val averageSpacePx = assertNotNull(snapshot.averageSpacePx)
+        val averageSpacePx = requireNotNull(snapshot.averageSpacePx)
         assertEquals(50f, averageSpacePx, 0.001f)
     }
 

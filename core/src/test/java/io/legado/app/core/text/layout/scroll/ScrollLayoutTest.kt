@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.scroll
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -70,8 +69,8 @@ class ScrollLayoutTest {
         val mapping = ScrollMapping.of(fixture())
 
         for (ordinal in 0 until 10) {
-            val offset = assertNotNull(mapping.lineToOffset(ordinal))
-            val back = assertNotNull(mapping.offsetToLine(offset))
+            val offset = requireNotNull(mapping.lineToOffset(ordinal))
+            val back = requireNotNull(mapping.offsetToLine(offset))
             assertEquals(ordinal, back)
             assertEquals(20.0 * ordinal, offset.toDouble(), 0.01)
         }

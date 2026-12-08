@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.silk
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -168,7 +167,7 @@ class SilkTilingTest {
         assertEquals(1, snap.seamCount)
         assertEquals(1, snap.clampedCount)
         assertEquals(30, snap.maxSeamDelta)
-        val avgColorDelta = assertNotNull(snap.avgColorDelta)
+        val avgColorDelta = requireNotNull(snap.avgColorDelta)
         assertEquals(15.0, avgColorDelta, 1e-9)
     }
 

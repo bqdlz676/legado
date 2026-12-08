@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.chronicle
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -134,7 +133,7 @@ class ChronicleKernelTest {
                 assertFalse(houOf(termIndex, houIndex).invalid)
             }
         }
-        val last = assertNotNull(houOf(0, 2).hou)
+        val last = requireNotNull(houOf(0, 2).hou)
         assertEquals(10, last.startOffset)
         assertEquals(15, last.endOffset)
 

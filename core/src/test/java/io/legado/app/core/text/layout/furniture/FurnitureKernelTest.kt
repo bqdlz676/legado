@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.furniture
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -168,7 +167,7 @@ class FurnitureKernelTest {
 
         val mirrored = OddEvenMirror.mirror(set, PageSide.ODD, WritingMode.VERTICAL)
 
-        val footer = assertNotNull(mirrored.footer)
+        val footer = requireNotNull(mirrored.footer)
         assertTrue(footer.content is FurnitureContent.ChapterName)
         assertTrue(mirrored.header?.content is FurnitureContent.PageNumber)
         // 原天头矩形沿水平中线翻到底部带：上沿 / 下沿与原天头关于中线对称。

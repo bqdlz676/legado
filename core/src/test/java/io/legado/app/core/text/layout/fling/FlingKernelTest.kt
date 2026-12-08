@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.fling
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -224,7 +223,7 @@ class FlingKernelTest {
         assertEquals(2, stats.noBounceCount)
         assertEquals(1, stats.absorbedCount)
         assertEquals(120.0, stats.totalDistance, 1e-12)
-        val averageV0 = assertNotNull(stats.averageV0)
+        val averageV0 = requireNotNull(stats.averageV0)
         assertEquals(50.0 / 3.0, averageV0, 1e-12)
         assertEquals(30.0, stats.maxOvershoot, 1e-12)
         assertEquals(2.0, stats.maxResidual, 1e-12)

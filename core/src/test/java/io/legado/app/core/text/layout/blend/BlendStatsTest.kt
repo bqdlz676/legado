@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.blend
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -43,7 +42,7 @@ class BlendStatsTest {
         assertEquals(listOf(125, 125, 150), result.rgb)
         assertEquals(125, stats.darkestChannel)
         assertEquals(150, stats.brightestChannel)
-        val averageLuminance = assertNotNull(stats.averageLuminance)
+        val averageLuminance = requireNotNull(stats.averageLuminance)
         assertEquals(400.0 / 3.0 / 255.0, averageLuminance, EPS)
     }
 

@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.terrain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.sqrt
@@ -199,7 +198,7 @@ class TerrainKernelTest {
         assertEquals(0, snap.bandCounts[SlopeBand.HILL])
         assertEquals(0, snap.bandCounts[SlopeBand.MOUNTAIN])
         assertEquals(1, snap.bandCounts[SlopeBand.SNOW])
-        val avgBrightness = assertNotNull(snap.avgBrightness)
+        val avgBrightness = requireNotNull(snap.avgBrightness)
         assertEquals(1.0, avgBrightness, 1e-9)
     }
 }
