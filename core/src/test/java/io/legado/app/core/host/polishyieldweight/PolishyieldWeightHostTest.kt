@@ -198,4 +198,34 @@ class PolishyieldWeightHostTest {
         assertEquals(0, host.stats().samples)
         assertEquals(0, host.stats().totalBatches)
     }
+
+    @Test
+    fun `latest callCount stats fields`() {
+        val host = PolishyieldWeightHost()
+        host.rank(sampleBatches(), PolishyieldScheme.BALANCED, 3)
+        assertEquals(1, host.callCount())
+        assertEquals("C", host.latest().bestId)
+        val stats = host.stats()
+        assertEquals(0, stats.failedSamples)
+        assertEquals("B", stats.worstId)
+        assertEquals("均衡", stats.schemeLabel)
+        assertEquals((82.0 + 76.0 + 90.0) / 3.0, stats.avgYield, 1.0e-9)
+        assertEquals((12.0 + 6.0 + 20.0) / 3.0, stats.avgBroken, 1.0e-9)
+    }
+
+    @Test
+    fun `score decomposition and reset latest`() {
+        val host = PolishyieldWeightHost()
+        val outcome = (host.rank(sampleBatches(), PolishyieldScheme.BALANCED, 3)
+            as PolishyieldWeightState.Ready).outcome
+        val top = outcome.ranked.first()
+        assertEquals(54.0, top.yieldPart, 1.0e-9)
+        assertEquals(8.0, top.brokenPart, 1.0e-9)
+        assertEquals(46.0, top.score, 1.0e-9)
+
+        host.reset()
+        assertEquals(0, host.callCount())
+        assertTrue(host.latest().ranked.isEmpty())
+        assertEquals("", host.stats().worstId)
+    }
 }
