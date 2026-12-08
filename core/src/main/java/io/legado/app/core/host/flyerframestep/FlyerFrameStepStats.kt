@@ -222,7 +222,9 @@ class FlyerFrameStepStats {
     fun stageSpread(models: List<DraftStepModel>): Int {
         val ranks = rankTrace(models)
         if (ranks.size < 2) return 0
-        return ranks.maxOrNull()!! - ranks.minOrNull()!!
+        val lo = ranks.minOrNull() ?: 0
+        val hi = ranks.maxOrNull() ?: 0
+        return hi - lo
     }
 
     /**

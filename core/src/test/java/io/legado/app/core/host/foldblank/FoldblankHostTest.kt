@@ -158,4 +158,56 @@ class FoldblankHostTest {
         val emptySnap = FoldblankStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `等边界合法零高超宽优先越界负高失败驳回保留前态`() {
+        val equal = FoldblankHost()
+        equal.dispatch(FoldblankEvent.Evaluate(300, 400, 300, 300, 400, 1L))
+        assertEquals(BlankKind.NONE, equal.state.kind)
+        assertEquals(FoldblankStage.Ready, equal.stage)
+
+        val zeroH = FoldblankHost()
+        zeroH.dispatch(FoldblankEvent.Evaluate(300, 0, 40, 20, 20, 1L))
+        assertEquals(BlankKind.NO_PAGE_WIDE, zeroH.state.kind)
+
+        val negH = FoldblankHost()
+        negH.dispatch(FoldblankEvent.Evaluate(300, -1, 40, 20, 20, 1L))
+        assertEquals(FoldblankStage.Failed, negH.stage)
+
+        val overFirst = FoldblankHost()
+        overFirst.dispatch(FoldblankEvent.Evaluate(300, 400, 500, 999, 20, 1L))
+        assertEquals(BlankKind.FOLD_OVERSIZE, overFirst.state.kind)
+
+        val afterFail = FoldblankHost()
+        afterFail.dispatch(FoldblankEvent.Evaluate(-1, 400, 40, 20, 20, 1L))
+        val keptReason = afterFail.reason
+        afterFail.dispatch(FoldblankEvent.Evaluate(300, 400, 40, 20, 20, 2L))
+        assertEquals(FoldblankStage.Failed, afterFail.stage)
+        assertEquals(2, afterFail.stats.failedCount)
+        assertEquals(keptReason, afterFail.reason)
+    }
+
+    @Test
+    fun `综合批次分桶计数复位保留统计与时刻回带`() {
+        val h = FoldblankHost()
+        h.dispatch(FoldblankEvent.Evaluate(300, 400, 40, 20, 20, 1000L))
+        h.dispatch(FoldblankEvent.Evaluate(0, 400, 40, 20, 20, 1001L))
+        h.dispatch(FoldblankEvent.Evaluate(300, 400, 320, 20, 20, 1002L))
+        h.dispatch(FoldblankEvent.Evaluate(300, 400, 40, 301, 20, 1003L))
+        h.dispatch(FoldblankEvent.Evaluate(-1, 400, 40, 20, 20, 1004L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(3, s.blankCount)
+        assertEquals(1, s.noPageCount)
+        assertEquals(1, s.oversizeCount)
+        assertEquals(1, s.oobCount)
+        assertEquals(1, s.successCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1004L, s.lastSeenMs)
+
+        h.dispatch(FoldblankEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(3, h.stats.blankCount)
+        assertEquals(FoldblankStage.Ready, h.stage)
+    }
 }

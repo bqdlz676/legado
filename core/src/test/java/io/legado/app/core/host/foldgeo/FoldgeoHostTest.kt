@@ -177,4 +177,57 @@ class FoldgeoHostTest {
         val emptySnap = FoldgeoStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `遮字阈值边界十五十六短边为高负高失败后设页驳回`() {
+        val coverEdge = FoldgeoHost()
+        coverEdge.dispatch(FoldgeoEvent.SetPage(300, 400, 1L))
+        coverEdge.dispatch(FoldgeoEvent.SetSide(15, 1L))
+        assertFalse(coverEdge.state.coversText)
+        coverEdge.dispatch(FoldgeoEvent.SetSide(16, 2L))
+        assertTrue(coverEdge.state.coversText)
+
+        val shortHeight = FoldgeoHost()
+        shortHeight.dispatch(FoldgeoEvent.SetPage(400, 300, 1L))
+        shortHeight.dispatch(FoldgeoEvent.SetSide(500, 2L))
+        assertEquals(300, shortHeight.state.side)
+        assertEquals(100, shortHeight.state.visibleW)
+        assertEquals(0, shortHeight.state.visibleH)
+
+        val negH = FoldgeoHost()
+        negH.dispatch(FoldgeoEvent.SetPage(300, -1, 1L))
+        assertEquals(FoldgeoStage.Failed, negH.stage)
+
+        val pageAfterFail = FoldgeoHost()
+        pageAfterFail.dispatch(FoldgeoEvent.SetPage(300, 400, 1L))
+        pageAfterFail.dispatch(FoldgeoEvent.SetSide(-5, 2L))
+        pageAfterFail.dispatch(FoldgeoEvent.SetPage(320, 410, 3L))
+        assertEquals(FoldgeoStage.Failed, pageAfterFail.stage)
+        assertEquals(1, pageAfterFail.stats.rejectedCount)
+    }
+
+    @Test
+    fun `综合批次计数幂等改回与时刻回带`() {
+        val h = FoldgeoHost()
+        h.dispatch(FoldgeoEvent.SetPage(300, 400, 1000L))
+        h.dispatch(FoldgeoEvent.SetSide(40, 1001L))
+        h.dispatch(FoldgeoEvent.SetSide(40, 1002L))
+        h.dispatch(FoldgeoEvent.SetSide(500, 1003L))
+        h.dispatch(FoldgeoEvent.SetSide(20, 1004L))
+        h.dispatch(FoldgeoEvent.SetSide(-5, 1005L))
+        val s = h.stats
+        assertEquals(6, s.eventTotal)
+        assertEquals(0, s.rejectedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(0, s.emptyCount)
+        assertEquals(1, s.idempotentCount)
+        assertEquals(4, s.successCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1005L, s.lastSeenMs)
+
+        h.dispatch(FoldgeoEvent.Reset)
+        assertEquals(6, h.stats.eventTotal)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(FoldgeoStage.Empty, h.stage)
+    }
 }

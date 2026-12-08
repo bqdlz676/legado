@@ -153,4 +153,48 @@ class FlyerFrameStepHostTest {
         assertEquals(1, stats.countByStage(models, DraftStage.WINDING))
         assertEquals(0, stats.countByStage(models, null))
     }
+
+    @Test
+    fun `Host 辅助口径放行最近边界跨度同阶名次回查`() {
+        assertTrue(host.isValidRatio(7.5))
+        assertFalse(host.isValidRatio(0.5))
+        assertFalse(host.isValidRatio(80.0))
+        assertEquals(1.2, host.nearestBoundary(2.0)!!, 1e-9)
+        assertNull(host.nearestBoundary(Double.NaN))
+        assertEquals(2.5, host.stageSpan(1.2, 3.0), 1e-9)
+        assertEquals(1.0, host.stageSpan(0.0, 5.0), 1e-9)
+        assertEquals(6.0 to 12.0, host.stageBounds(DraftStage.ROVING))
+
+        val a = host.classify(1.05)
+        val b = host.classify(1.1)
+        assertTrue(host.sameStage(a, b))
+        val bad = host.classify(0.5)
+        assertFalse(host.sameStage(a, bad))
+        assertEquals(5, host.rankOf(host.classify(30.0)))
+        assertTrue(host.describe(7.5).contains("粗纱"))
+        assertEquals("粗纱（4阶）", host.stageLabelWithRank(DraftStage.ROVING))
+    }
+
+    @Test
+    fun `Stats 批次流转名次跨度覆盖阶段占比回查`() {
+        val models = host.classifyAll(listOf(1.0, 1.2, 3.0, 7.5, 30.0, 0.5))
+        assertEquals(5, models.count { it.isValid })
+        assertEquals(1, stats.invalidModels(models).size)
+        assertEquals(1.0 / 6.0, stats.invalidRatio(models), 1e-9)
+        assertEquals(5.0 / 6.0, stats.validRatio(models), 1e-9)
+        assertEquals(3, stats.stageTransitions(models))
+        assertEquals(3.0 / 5.0, stats.transitionRate(models), 1e-9)
+        assertEquals(listOf(1, 1, 2, 4, 5), stats.rankTrace(models))
+        assertEquals(4, stats.stageSpread(models))
+        assertEquals(
+            listOf(DraftStage.WINDING to 2, DraftStage.CARDING to 1, DraftStage.DRAWING to 0, DraftStage.ROVING to 1, DraftStage.SPINNING to 1),
+            stats.orderedStageCounts(models)
+        )
+        assertFalse(stats.coversAllStages(models))
+        assertEquals("细纱", stats.topStageLabel(models))
+        assertEquals("有效 5 条 / 覆盖 4 阶", stats.coverageText(models))
+        assertEquals(1, stats.recordsByStage(models, DraftStage.ROVING).size)
+        assertEquals(listOf(1.2, 3.0), stats.boundaryRatios(models))
+        assertEquals(listOf(DraftStepModel.CODE_RANGE), stats.invalidCodes(models))
+    }
 }

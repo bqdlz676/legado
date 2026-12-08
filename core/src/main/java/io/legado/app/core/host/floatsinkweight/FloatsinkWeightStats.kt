@@ -59,6 +59,10 @@ class WeightStatsAccumulator {
         )
     }
 
+    /** 全量条目均分：无条目记零，避免除零。 */
+    val avgScore: Double
+        get() = if (totalItems > 0) scoreSum / totalItems else 0.0
+
     /** 是否尚无就绪排序。 */
     fun isEmpty(): Boolean = totalItems == 0
 
