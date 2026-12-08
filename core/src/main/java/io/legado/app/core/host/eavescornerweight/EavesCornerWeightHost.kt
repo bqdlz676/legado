@@ -23,7 +23,7 @@ sealed class WeightResult {
 class EavesCornerWeightHost {
 
     /**
-     * 排序主入口。
+     * 排序主入口：先逐条折算并标记合法性，合法条目才参与降序排序；非法条目留在 all 供上层回看原因，不进榜单。
      * @param rawList 原始牌坊条目列表
      * @param scheme 权重方案（均衡 / 雕饰优先）
      * @param topK 期望返回条数；小于等于 0 返回空榜单，大于合法条数返回全部合法条目
@@ -75,7 +75,7 @@ class EavesCornerWeightHost {
         return balanced to decorFirst
     }
 
-    /** 方案描述文案：方案名加两段权重，供注记层展示当前采用的权重口径。 */
+    /** 方案描述文案：方案名加两段权重；文案收口在此，注记层不按枚举字段现场拼权重串。 */
     fun schemeDescription(scheme: WeightScheme): String =
         "${scheme.label}（开间 ${scheme.bayWeight} / 雕饰 ${scheme.decorWeight}）"
 
@@ -106,7 +106,7 @@ class EavesCornerWeightHost {
                 grade = grade,
                 breakdown = zeroBreakdown,
                 isValid = false,
-                reason = reasonCode!!.name
+                reason = reasonCode?.name ?: ""
             )
         }
 

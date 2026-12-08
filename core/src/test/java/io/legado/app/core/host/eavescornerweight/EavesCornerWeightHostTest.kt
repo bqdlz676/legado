@@ -132,4 +132,39 @@ class EavesCornerWeightHostTest {
         assertEquals("A", summary.topEntry?.id)
         assertTrue(summary.meanTotal > 0.0)
     }
+
+    @Test
+    fun breakdownCompareSchemeDescriptionAndBalance() {
+        val a = WeightRaw("A", 9, 5)
+        val bd = host.breakdown(a, WeightScheme.BALANCED)
+        assertEquals(1.0, bd.bayScore, 1e-9)
+        assertEquals(1.0, bd.decorScore, 1e-9)
+        assertEquals(1.0, bd.totalScore, 1e-9)
+        val (bal, decor) = host.compareSchemes(a)
+        assertEquals(1.0, bal, 1e-9)
+        assertEquals(1.0, decor, 1e-9)
+        assertTrue(host.schemeDescription(WeightScheme.BALANCED).contains("均衡"))
+        assertTrue(host.isSchemeBalanced(WeightScheme.BALANCED))
+        assertTrue(host.isSchemeBalanced(WeightScheme.DECOR_FIRST))
+    }
+
+    @Test
+    fun statsRatioTopIdsAndInvalidBucket() {
+        val raw = sample() + listOf(WeightRaw("X", 12, 3))
+        val result = host.rank(raw, WeightScheme.BALANCED, 5) as WeightResult.Ok
+        val summary = EavesCornerWeightStats().summarize(result.all)
+        assertEquals(3, summary.valid)
+        assertEquals(1, summary.invalid)
+        assertEquals(0.75, summary.validRatio, 1e-9)
+        assertEquals(0.25, summary.invalidRatio, 1e-9)
+        assertEquals(listOf("A", "C", "B"), summary.top3Ids)
+        assertEquals(1, summary.invalidReasons["INVALID_BAYS"])
+    }
+
+    @Test
+    fun breakdownLowEntryScoreAndSegmentGap() {
+        val b = host.breakdown(WeightRaw("B", 1, 1), WeightScheme.BALANCED)
+        assertEquals(0.155556, b.totalScore, 1e-6)
+        assertTrue(b.segmentGap in 0.0..1.0)
+    }
 }
