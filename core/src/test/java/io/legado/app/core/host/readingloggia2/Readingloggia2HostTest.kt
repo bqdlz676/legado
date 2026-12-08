@@ -188,4 +188,22 @@ class Readingloggia2HostTest {
         val emptySnap = Readingloggia2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设柱距 + 设檐口高两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = Readingloggia2Host()
+        h.dispatch(Readingloggia2Event.SetSpacing(900f))
+        h.dispatch(Readingloggia2Event.SetCornice(900f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设柱距下限 300、檐口高未设取 400，遮阳度 = (1-300/1500)×0.6 + 400/1800×0.4 ≈ 0.5689，未设檐高不判曝晒。
+    @Test
+    fun `spacing only blends minimum height part`() {
+        val h = Readingloggia2Host()
+        h.dispatch(Readingloggia2Event.SetSpacing(300f))
+        assertEquals(0.5689f, h.state.sunShade, 1e-3f)
+        assertFalse(h.state.exposedToSun)
+    }
 }

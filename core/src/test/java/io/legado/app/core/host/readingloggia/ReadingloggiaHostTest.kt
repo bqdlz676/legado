@@ -151,4 +151,22 @@ class ReadingloggiaHostTest {
         val emptySnap = ReadingloggiaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设开间 + 设出挑两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingloggiaHost()
+        h.dispatch(ReadingloggiaEvent.SetBay(750f))
+        h.dispatch(ReadingloggiaEvent.SetEave(500f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设开间下限 300、出挑未设取 0，可用度 = 0 + (1-300/1200)×0.2 = 0.15，判飘雨。
+    @Test
+    fun `bay only blends zero eave part`() {
+        val h = ReadingloggiaHost()
+        h.dispatch(ReadingloggiaEvent.SetBay(300f))
+        assertEquals(0.15f, h.state.rainReady, 1e-4f)
+        assertTrue(h.state.splashed)
+    }
 }
