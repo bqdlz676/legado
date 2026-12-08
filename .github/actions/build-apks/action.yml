@@ -40,7 +40,11 @@ runs:
         # 7 分钟，差别在包车道还要并排编 :screenshot/:core/:modules 并做 dex。
         # 处置：串行化并行编译（--max-workers=2 + 关 org.gradle.parallel），并把 Kotlin daemon
         # 恢复默认 5g（上一轮压到 3g 后停滞点反而前移到 KSP 任务内部）。
-        ./gradlew assembleDebug --no-daemon --build-cache --console=plain --stacktrace \
+        # 2026-12-09 第七轮：只构建 :app 变体，不再从根项目 assembleDebug 拉整个工程。
+        # 根 assembleDebug 会顺带把 :screenshot（示例/截图 App）等模块一起编，多一路 Kotlin 编译
+        # 与 dex，是包车道独有的额外负载（verify 车道只编 :app 链路，同一份源码 7 分钟编完）。
+        # 产物仍是 app/build/outputs/apk/**/debug/*.apk，验收口径不变。
+        ./gradlew :app:assembleDebug --no-daemon --build-cache --console=plain --stacktrace \
           --max-workers=2 -Dorg.gradle.parallel=false --info \
           2>&1 | tee gradle-assemble-debug.log
       shell: bash
@@ -48,7 +52,8 @@ runs:
     - name: Build release APK
       run: |
         set -euo pipefail
-        ./gradlew assembleRelease --no-daemon --build-cache --console=plain --stacktrace 2>&1 | tee gradle-assemble-release.log
+        ./gradlew :app:assembleRelease --no-daemon --build-cache --console=plain --stacktrace \
+          --max-workers=2 -Dorg.gradle.parallel=false 2>&1 | tee gradle-assemble-release.log
       shell: bash
 
     - name: List APK outputs
