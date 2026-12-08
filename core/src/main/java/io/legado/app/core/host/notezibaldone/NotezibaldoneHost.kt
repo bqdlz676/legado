@@ -48,7 +48,7 @@ class NotezibaldoneHost {
             assignment = PileAssignment("", 0, false)
             return BaldoneResult(state(), BaldoneMark.Invalid, "摘注正文空白")
         }
-        val scores = piles.associate { it.id -> score(it, note.text) }
+        val scores = piles.associate { it.id to score(it, note.text) }
         val top = piles.maxOf { scores[it.id] ?: 0 }
         val candidates = piles.filter { (scores[it.id] ?: 0) == top }
         val chosen = candidates.maxWith(

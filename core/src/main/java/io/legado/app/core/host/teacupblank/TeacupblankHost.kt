@@ -85,7 +85,7 @@ class TeacupblankHost {
         BlankReason.NEGATIVE_THICKNESS,
         BlankReason.ALL_NAN,
         BlankReason.EXTREME_HUGE,
-        BlankReason.EXTREME_TINY -> Severity.FATAL,
+        BlankReason.EXTREME_TINY -> Severity.FATAL
     }
 
     /** 极微：有限非负且绝对值小于 TINY；NaN/负值已被前置分支接住，这里只认正微值。 */
