@@ -7,6 +7,10 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
+/**
+ * 阅读控件可视态契约单测（源码 / XML 回证，纯 JVM）：章节前后翻禁用文字保持可读、
+ * 朗读进行中先开控制弹层而非切换播放、HTTP TTS 删除按钮垂直居中。
+ */
 class ReadControlVisualStateTest {
 
     @Test

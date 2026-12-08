@@ -3,9 +3,12 @@ package io.legado.app.ui.book.toc
 import io.legado.app.data.entities.BookChapter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 目录列表折叠状态单测（纯 JVM）：无卷平铺、默认展开 / 折叠、卷内当前章标记、
+ * 搜索父级上下文、刷新保留折叠态、倒序归属与方向重建。
+ */
 class TocListStateTest {
 
     @Test
@@ -51,13 +54,13 @@ class TocListStateTest {
 
         val items = state.showNormal(currentChapterIndex = 4)
 
-        assertTrue(state.isVolumeCollapsed(0))
+        assertEquals(true, state.isVolumeCollapsed(0))
         assertFalse(state.isVolumeCollapsed(3))
         assertEquals(
             listOf("volume:0", "volume:3", "chapter:4", "chapter:5"),
             items.keys(),
         )
-        assertTrue((items[1] as TocListItem.Volume).containsCurrentChapter)
+        assertEquals(true, (items[1] as TocListItem.Volume).containsCurrentChapter)
     }
 
     @Test
@@ -66,11 +69,11 @@ class TocListStateTest {
             listOf(volume(0, "First"), chapter(1), chapter(2)),
         )
 
-        assertTrue(state.toggleVolume(0))
+        assertEquals(true, state.toggleVolume(0))
         val items = state.showNormal(currentChapterIndex = 1)
 
         assertEquals(listOf("volume:0"), items.keys())
-        assertTrue((items.single() as TocListItem.Volume).containsCurrentChapter)
+        assertEquals(true, (items.single() as TocListItem.Volume).containsCurrentChapter)
     }
 
     @Test
@@ -94,11 +97,11 @@ class TocListStateTest {
         val state = stateOf(
             listOf(volume(0, "First"), chapter(1), volume(2, "Second"), chapter(3)),
         )
-        assertTrue(state.toggleVolume(2))
+        assertEquals(true, state.toggleVolume(2))
         state.showNormal(currentChapterIndex = 1)
 
         assertEquals(2, state.findFallbackVisiblePositionForChapterIndex(3))
-        assertTrue(state.expandVolumeContainingChapter(3))
+        assertEquals(true, state.expandVolumeContainingChapter(3))
         state.showNormal(currentChapterIndex = 1)
         assertEquals(3, state.findVisiblePositionByChapterIndex(3))
     }
@@ -110,8 +113,8 @@ class TocListStateTest {
             volume(3, "Second"), chapter(4), chapter(5),
         )
         val state = stateOf(all)
-        assertTrue(state.toggleVolume(3))
-        assertTrue(state.isVolumeCollapsed(3))
+        assertEquals(true, state.toggleVolume(3))
+        assertEquals(true, state.isVolumeCollapsed(3))
 
         val items = state.showSearch(listOf(4, 5), currentChapterIndex = 1)
 
@@ -120,7 +123,7 @@ class TocListStateTest {
         assertEquals(2, volumeItem.matchedCount)
         assertEquals(2, volumeItem.chapterCount)
         assertFalse(volumeItem.canToggle)
-        assertTrue(state.isVolumeCollapsed(3))
+        assertEquals(true, state.isVolumeCollapsed(3))
     }
 
     @Test
@@ -132,7 +135,7 @@ class TocListStateTest {
 
         assertEquals(listOf("volume:0", "chapter:2"), items.keys())
         val volumeItem = items.first() as TocListItem.Volume
-        assertTrue(volumeItem.matchedSelf)
+        assertEquals(true, volumeItem.matchedSelf)
         assertEquals(1, volumeItem.matchedCount)
     }
 
@@ -145,7 +148,7 @@ class TocListStateTest {
 
         assertEquals(listOf("volume:0"), items.keys())
         val volumeItem = items.single() as TocListItem.Volume
-        assertTrue(volumeItem.matchedSelf)
+        assertEquals(true, volumeItem.matchedSelf)
         assertEquals(0, volumeItem.matchedCount)
     }
 
@@ -168,11 +171,11 @@ class TocListStateTest {
             volume(2, "Second"), chapter(3),
         )
         val state = stateOf(chapters)
-        assertTrue(state.toggleVolume(2))
+        assertEquals(true, state.toggleVolume(2))
 
         state.setFullChapters(chapters, reverseOrder = false, resetCollapse = false)
         state.showNormal(currentChapterIndex = 1)
-        assertTrue(state.isVolumeCollapsed(2))
+        assertEquals(true, state.isVolumeCollapsed(2))
 
         state.setFullChapters(chapters, reverseOrder = false, resetCollapse = true)
         state.showNormal(currentChapterIndex = 3)
@@ -184,13 +187,13 @@ class TocListStateTest {
     fun `new volume defaults to expanded during a non resetting refresh`() {
         val initial = listOf(volume(0, "First"), chapter(1))
         val state = stateOf(initial)
-        assertTrue(state.toggleVolume(0))
+        assertEquals(true, state.toggleVolume(0))
         val refreshed = initial + listOf(volume(2, "Second"), chapter(3))
 
         state.setFullChapters(refreshed, reverseOrder = false, resetCollapse = false)
         val items = state.showNormal(currentChapterIndex = 1)
 
-        assertTrue(state.isVolumeCollapsed(0))
+        assertEquals(true, state.isVolumeCollapsed(0))
         assertFalse(state.isVolumeCollapsed(2))
         assertEquals(listOf("volume:0", "volume:2", "chapter:3"), items.keys())
     }
@@ -215,7 +218,7 @@ class TocListStateTest {
         val items = state.showNormal(currentChapterIndex = 1)
 
         assertFalse(state.isVolumeCollapsed(0))
-        assertTrue(state.isVolumeCollapsed(2))
+        assertEquals(true, state.isVolumeCollapsed(2))
         assertEquals(listOf("volume:0", "chapter:1", "volume:2"), items.keys())
     }
 
@@ -230,9 +233,9 @@ class TocListStateTest {
             defaultExpanded = false,
             currentChapterIndex = 1,
         )
-        assertTrue(state.isVolumeCollapsed(2))
-        assertTrue(state.toggleVolume(0))
-        assertTrue(state.isVolumeCollapsed(0))
+        assertEquals(true, state.isVolumeCollapsed(2))
+        assertEquals(true, state.toggleVolume(0))
+        assertEquals(true, state.isVolumeCollapsed(0))
 
         state.setFullChapters(
             chapters,
@@ -243,7 +246,7 @@ class TocListStateTest {
         )
 
         assertFalse(state.isVolumeCollapsed(2))
-        assertTrue(state.isVolumeCollapsed(0))
+        assertEquals(true, state.isVolumeCollapsed(0))
     }
 
     @Test
@@ -317,7 +320,7 @@ class TocListStateTest {
         state.clear()
 
         assertFalse(state.hasFullChapters())
-        assertTrue(state.visibleItems.isEmpty())
+        assertEquals(emptyList<TocListItem>(), state.visibleItems)
         assertEquals(null, state.parentVolumeIndexOf(1))
     }
 

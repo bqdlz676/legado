@@ -5,6 +5,10 @@ import io.legado.app.model.localBook.EpubTocNode
 import org.junit.Assert.*
 import org.junit.Test
 
+/**
+ * EPUB 目录层级折叠状态单测（纯 JVM）：原层级独立番外与阅读身份、嵌套折叠 / 搜索祖先路径、
+ * 默认折叠展开当前章、倒序只改兄弟呈现、无资源父级与别名导航身份区分。
+ */
 class EpubTocListStateTest {
     private val titles = listOf("第一卷", "第一章", "第一节", "第二卷", "第一章", "番外 一", "第三卷", "第一章", "番外 二", "番外 三")
     private val depths = listOf(0, 1, 2, 0, 1, 0, 0, 1, 0, 0)
@@ -25,23 +29,23 @@ class EpubTocListStateTest {
         assertTrue(rows[0] is TocListItem.Volume)
         assertTrue(rows[1] is TocListItem.Volume)
         assertTrue(listOf(5, 8, 9).all { rows[it] is TocListItem.Chapter && rows[it].depth == 0 })
-        assertTrue(chapters.none { it.isVolume }) // Enrich old imports without mutating their stored rows.
+        assertEquals(emptyList<BookChapter>(), chapters.filter { it.isVolume }) // Enrich old imports without mutating their stored rows.
     }
 
     @Test
     fun nestedCollapseSearchAndCurrentChapterRevealUseEveryAncestor() {
         val state = state()
-        assertTrue(state.toggleVolume(-2))
-        assertTrue(state.toggleVolume(-1))
+        assertEquals(true, state.toggleVolume(-2))
+        assertEquals(true, state.toggleVolume(-1))
         assertEquals(8, state.showNormal(2).size)
         assertEquals(0, state.findFallbackVisiblePositionForChapterIndex(2))
-        assertTrue((state.visibleItems.first() as TocListItem.Volume).containsCurrentChapter)
+        assertEquals(true, (state.visibleItems.first() as TocListItem.Volume).containsCurrentChapter)
         val search = state.showSearch(state.searchIndexes("第一节"), 2)
         assertEquals(titles.take(3), search.map { it.chapter.title })
         assertEquals(listOf(0, 1, 2), search.map { it.depth })
         assertTrue(search.filterIsInstance<TocListItem.Volume>().all { !it.canToggle })
         assertEquals(8, state.showNormal(2).size)
-        assertTrue(state.expandVolumeContainingChapter(2))
+        assertEquals(true, state.expandVolumeContainingChapter(2))
         assertEquals(10, state.showNormal(2).size)
         assertEquals(2, state.findVisiblePositionByChapterIndex(2))
     }
@@ -51,8 +55,8 @@ class EpubTocListStateTest {
         val state = state(expanded = false)
         assertFalse(state.isVolumeCollapsed(-1))
         assertFalse(state.isVolumeCollapsed(-2))
-        assertTrue(state.isVolumeCollapsed(-4))
-        assertTrue(state.isVolumeCollapsed(-7))
+        assertEquals(true, state.isVolumeCollapsed(-4))
+        assertEquals(true, state.isVolumeCollapsed(-7))
         assertEquals(listOf(0, 1, 2, 3, 5, 6, 8, 9), state.showNormal(2).map { it.readingChapter!!.index })
     }
 
@@ -87,9 +91,9 @@ class EpubTocListStateTest {
         assertNull(rows[0].readingChapter)
         assertNull(rows[3].readingChapter)
         assertEquals(listOf(42, 42), rows.subList(1, 3).map { it.readingChapter!!.index })
-        assertTrue(state.toggleVolume(-1))
+        assertEquals(true, state.toggleVolume(-1))
         assertEquals(listOf("Container", "Unavailable"), state.showNormal(42).map { it.chapter.title })
-        assertTrue(state.expandVolumeContainingChapter(42))
+        assertEquals(true, state.expandVolumeContainingChapter(42))
         assertEquals(4, state.showNormal(42).size)
     }
 
