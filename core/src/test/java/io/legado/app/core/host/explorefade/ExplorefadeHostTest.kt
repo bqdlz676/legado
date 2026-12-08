@@ -110,6 +110,24 @@ class ExplorefadeHostTest {
         assertEquals(0L, host.delayOf(-3))
     }
 
+    /** 通用入口：步长与槽位由调用方给，发现页 45ms×8 槽与内核 60ms×6 槽各算各的。 */
+    @Test
+    fun delayForHonorsCallerStepAndSlot() {
+        assertEquals(45L, host.delayFor(1, 45L, 8))
+        assertEquals(360L, host.delayFor(8, 45L, 8))
+        assertEquals(360L, host.delayFor(20, 45L, 8))
+        assertEquals(60L, host.delayFor(1, 60L, 5))
+    }
+
+    /** 通用入口的兜底：步长非正、槽位为负、序号为负三种残误各给确定值，不抛异常。 */
+    @Test
+    fun delayForGuardsInvalidInputs() {
+        assertEquals(0L, host.delayFor(3, 0L, 8))
+        assertEquals(0L, host.delayFor(3, -5L, 8))
+        assertEquals(0L, host.delayFor(3, 45L, -1))
+        assertEquals(0L, host.delayFor(-7, 45L, 8))
+    }
+
     /** 四态映射：正常/超槽位/未到起点/非法各落对应态。 */
     @Test
     fun stageMappingCoversFourStates() {

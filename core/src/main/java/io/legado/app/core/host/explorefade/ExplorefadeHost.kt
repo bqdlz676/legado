@@ -205,8 +205,25 @@ class ExplorefadeHost {
      * 错开延迟：序号乘单卡步长，序号先夹到合法区间，避免负序号得负延迟。
      */
     fun delayOf(index: Int): Long {
-        val safe = safeIndex(index)
-        return safe * ExplorefadeConstants.STAGGER_PER_CARD_MS
+        return delayFor(index, ExplorefadeConstants.STAGGER_PER_CARD_MS, ExplorefadeConstants.MAX_INDEX)
+    }
+
+    /**
+     * 通用错开延迟：步长与槽位上限由调用方给，公式只在这里维护一份。
+     *
+     * 为什么要有通用入口：六卡是「首页一屏」的规格假设，而发现页手卷是无限横向列表，
+     * 卡片数远多于六；若只留 `delayOf`，UI 侧就得自己再写一遍 `index.coerceAtMost(n) * step`，
+     * 两处公式迟早漂移。把「先夹紧、再乘、负值归零」收在这里，调用方只传场景参数。
+     *
+     * @param index 卡片序号，可为负（负值按 0 处理，不让负延迟把动画提前）。
+     * @param stepMs 单卡步长毫秒，非正时返回 0（步长为零等于取消错开，不抛异常）。
+     * @param maxSlot 最大错开槽位，即第几卡之后不再增加延迟；负值按 0 处理。
+     */
+    fun delayFor(index: Int, stepMs: Long, maxSlot: Int): Long {
+        if (stepMs <= 0L) return 0L
+        if (maxSlot < 0) return 0L
+        val capped = if (index < 0) 0 else min(index, maxSlot)
+        return capped * stepMs
     }
 
     /**

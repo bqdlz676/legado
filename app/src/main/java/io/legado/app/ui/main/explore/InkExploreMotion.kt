@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import io.legado.app.core.host.explorefade.ExplorefadeHost
 
 /**
  * 落文 · 发现页动效件
@@ -22,7 +23,20 @@ import androidx.compose.ui.unit.dp
  * - 浮入：stagger 逐张浮起，曲线 CardReveal，时长 CardMs，顺位错开 45ms（最多错 8 张）。
  * - 前倾：按下绕 Y 轴微倾 4.5°、缩到 .985，抬起回弹；倾角尺度与全站卡片保持同调性。
  * - 不挂 Material ripple：clickable 传 indication = null，泛色由卡片自己画。
+ *
+ * 〔错开公式归 core〕逐张延迟不再在本文件手写 `index.coerceAtMost(n) * step`，
+ * 改为调 `ExplorefadeHost.delayFor`：夹紧、负序号归零、步长非正兜底只在内核维护一份，
+ * 交互动效（曲线、缩放）仍由本文件与 Compose 承担，动画观感与改前一致（步长 45ms、槽位 8）。
  */
+
+/** 手卷逐张错开步长毫秒：与改前手写值一致，挪到常量只为可配。 */
+private const val REVEAL_STEP_MS = 45L
+
+/** 手卷最大错开槽位：第 9 张起不再增加延迟，避免长列表末尾等待过久。 */
+private const val REVEAL_MAX_SLOT = 8
+
+/** 错开计算宿主：纯 JVM 无状态，可安全持有单例。 */
+private val revealHost = ExplorefadeHost()
 
 /** 卡片浮入进度：0 = 尚未入场，1 = 落定 */
 data class RevealState(
@@ -35,7 +49,8 @@ fun rememberRevealState(index: Int, enabled: Boolean = true): RevealState {
     val progress = remember { Animatable(if (enabled) 0f else 1f) }
     LaunchedEffect(index, enabled) {
         if (!enabled) return@LaunchedEffect
-        val stagger = (index.coerceAtMost(8) * 45).toLong()
+        // 错开延迟走内核公式：夹紧与负值兜底在 core 维护，本处只给步长与槽位
+        val stagger = revealHost.delayFor(index, REVEAL_STEP_MS, REVEAL_MAX_SLOT)
         progress.animateTo(
             targetValue = 1f,
             animationSpec = tween(
