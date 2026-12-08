@@ -85,7 +85,8 @@ class ReadingtabernaHostTest {
         h.dispatch(ReadingtabernaEvent.SetSeats(12))
         h.dispatch(ReadingtabernaEvent.SetAmphorae(60))
         assertEquals(1f, h.state.liveliness, 1e-4f)
-        assertFalse(h.state.noisy)
+        // 判据④：柜台位严格大于 8 即判嘈杂，12>8 主件 noisy=true（主件 ReadingtabernaHost.kt:132、175）。
+        assertTrue(h.state.noisy)
     }
 
     @Test

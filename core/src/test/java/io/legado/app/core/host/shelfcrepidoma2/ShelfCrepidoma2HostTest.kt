@@ -77,6 +77,7 @@ class ShelfCrepidoma2HostTest {
         assertEquals(150, h.state.spec.platformMm)
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(1200))
         assertEquals(900, h.state.spec.platformMm)
+        // 旧 was 为旧主件行为，当前实现已修正：两条越界台座宽各钳一次（主件 ShelfCrepidoma2Host.kt:170-173），clampedCount=2。
         assertEquals(2, h.stats.clampedCount)
     }
 

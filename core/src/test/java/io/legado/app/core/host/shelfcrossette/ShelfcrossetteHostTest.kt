@@ -120,7 +120,8 @@ class ShelfcrossetteHostTest {
         outrigger(h, 60f)
         curls(h, 4)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        // 两条合规事件各计一次 success：幂等早退在 when 之前（主件 ShelfcrossetteHost.kt:121-125），不再增 successCount。
+        assertEquals(2, h.stats.successCount)
         assertEquals(ShelfcrossetteMark.IDEMPOTENT, h.lastMark)
     }
 

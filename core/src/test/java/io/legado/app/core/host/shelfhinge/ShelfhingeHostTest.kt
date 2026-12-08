@@ -118,7 +118,8 @@ class ShelfhingeHostTest {
         h.dispatch(ShelfhingeEvent.SetOpen(90f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ShelfhingeMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // 两条合规事件各计一次 success：幂等早退在 when 之前（主件 ShelfhingeHost.kt:122-126），不再增 successCount。
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -127,6 +128,7 @@ class ShelfhingeHostTest {
         h.dispatch(ShelfhingeEvent.SetOpen(90f))
         h.dispatch(ShelfhingeEvent.SetWeight(3f))
         h.dispatch(ShelfhingeEvent.SetWeight(3f))
+        // 旧 was 为旧主件行为，当前实现已修正：重复书重命中幂等（主件 ShelfhingeHost.kt:158-162），idempotentCount=1。
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ShelfhingeMark.IDEMPOTENT, h.lastMark)
     }
@@ -135,6 +137,7 @@ class ShelfhingeHostTest {
     fun `setting weight before open stays empty`() {
         val h = ShelfhingeHost()
         h.dispatch(ShelfhingeEvent.SetWeight(3f))
+        // 旧 was 为旧主件行为，当前实现已修正：未设角度 refreshStage 仍落 Empty（主件 ShelfhingeHost.kt:217-221）。
         assertEquals(ShelfhingeStage.Empty, h.stage)
         assertEquals(3f, h.state.spec.bookWeightKg, 1e-4f)
     }

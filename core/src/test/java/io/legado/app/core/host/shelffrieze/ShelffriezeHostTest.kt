@@ -104,6 +104,7 @@ class ShelffriezeHostTest {
         h.dispatch(ShelffriezeEvent.SetBlocks(6))
         h.dispatch(ShelffriezeEvent.SetHeight(200f))
         h.dispatch(ShelffriezeEvent.SetBlocks(6))
+        // 旧 was 为旧主件行为，当前实现已修正：两条重复事件各命中幂等（主件 ShelffriezeHost.kt:135-138、173-176），idempotentCount=2。
         assertEquals(2, h.stats.idempotentCount)
         assertEquals(ShelffriezeMark.IDEMPOTENT, h.lastMark)
         assertEquals(6, h.state.spec.reliefBlockCount)

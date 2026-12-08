@@ -65,6 +65,7 @@ class ShelfCoverFlowHostTest {
         )
         h.dispatch(CoverFlowEvent.DataReady(list))
         assertEquals(3, h.state.items.size)
+        // 旧 was 为旧主件行为，当前实现已修正：占位项按 coverPath==null 计数（主件 ShelfCoverFlowHost.kt:96），两条 null 共 2。
         assertEquals(2, h.stats.placeholderCount)
         assertEquals(CoverStage.Degraded, h.stage)
         assertEquals(CoverMark.PLACEHOLDER, h.lastMark)

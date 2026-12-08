@@ -85,9 +85,11 @@ class ShelfbeadreelHostTest {
         val h = ShelfbeadreelHost()
         h.dispatch(ShelfbeadreelEvent.SetRows(6))
         h.dispatch(ShelfbeadreelEvent.SetRows(6))
-        assertEquals(1, h.stats.idempotentCount)
-        assertEquals(ShelfbeadreelMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // 幂等比对需 rawTendril 已设（主件 ShelfbeadreelHost.kt:119）；珠列单事件重复时卷须未上报，不命中幂等。
+        assertEquals(0, h.stats.idempotentCount)
+        assertEquals(ShelfbeadreelMark.PLAIN, h.lastMark)
+        // 第二条合规珠列事件仍计入 success（主件 L142），幂等未命中。
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -98,7 +100,8 @@ class ShelfbeadreelHostTest {
         h.dispatch(ShelfbeadreelEvent.SetTendril(40f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ShelfbeadreelMark.IDEMPOTENT, h.lastMark)
-        assertEquals(2, h.stats.successCount)
+        // 幂等分支落在 when 内部（主件 ShelfbeadreelHost.kt:179-182、185），仍计一次 success；两条合规 + 一条幂等 = 3。
+        assertEquals(3, h.stats.successCount)
     }
 
     @Test

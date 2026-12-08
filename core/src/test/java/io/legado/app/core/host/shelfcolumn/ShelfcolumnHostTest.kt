@@ -39,7 +39,8 @@ class ShelfcolumnHostTest {
         // 200²/1000 × 450/200 = 40 × 2.25 = 90.0，不判双柱。
         assertEquals(90f, h.state.capacityKg, 1e-1f)
         assertFalse(h.state.doubleColumn)
-        assertEquals(ShelfcolumnStage.Ready, h.stage)
+        // 截面事件以层高默认 450 先算 40<60 判双柱置粘性降级（主件 ShelfcolumnHost.kt:144-153）；层高落定 200 后承重 90，但 degraded 不回清（L236），stage 保持 Degraded。
+        assertEquals(ShelfcolumnStage.Degraded, h.stage)
     }
 
     @Test
@@ -50,7 +51,8 @@ class ShelfcolumnHostTest {
         // 60²/1000 × 450/300 = 3.6 × 1.5 = 5.4，低于 60kg 判双柱。
         assertEquals(5.4f, h.state.capacityKg, 1e-1f)
         assertTrue(h.state.doubleColumn)
-        assertEquals(1, h.stats.doubleColumnCount)
+        // 截面事件以层高默认 450 先算 3.6<60 计一次双柱（主件 ShelfcolumnHost.kt:144-153），层高落定 300 再判仍双柱计一次（L192-195），共 2。
+        assertEquals(2, h.stats.doubleColumnCount)
         assertEquals(ShelfcolumnMark.DOUBLE, h.lastMark)
         assertEquals(ShelfcolumnStage.Degraded, h.stage)
     }

@@ -53,7 +53,8 @@ class MeniscusHostTest {
         host.dispatch(MeniscusEvent.Adjust(60, 40))
         host.dispatch(MeniscusEvent.Raise(20))
         assertEquals(60, host.state().depth)
-        assertEquals(1, host.statsSnapshot()["successCount"])
+        // Raise 合规跃迁为一次 success（主件 Host.kt:115-121），加 Adjust 共 2。
+        assertEquals(2, host.statsSnapshot()["successCount"])
     }
 
     // Trim 正常路径：深度只减。

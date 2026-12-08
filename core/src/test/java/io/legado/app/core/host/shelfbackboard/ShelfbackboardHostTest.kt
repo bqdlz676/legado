@@ -63,9 +63,22 @@ class ShelfbackboardHostTest {
         h.dispatch(ShelfbackboardEvent.SetThickness(3f))
         h.dispatch(ShelfbackboardEvent.SetWidth(2400f))
         assertTrue(h.state.needsMidBrace)
+        // 旧 was 为旧主件行为，当前实现已修正：中撑 false→true 边沿累计（主件 ShelfbackboardHost.kt:192-196），同态再发不双计，计数保持 1。
         assertEquals(1, h.stats.midBraceCount)
         assertEquals(ShelfbackboardMark.MID_BRACE, h.lastMark)
         assertEquals(ShelfbackboardStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `re-issuing width after mid brace does not double count`() {
+        val h = ShelfbackboardHost()
+        h.dispatch(ShelfbackboardEvent.SetThickness(3f))
+        h.dispatch(ShelfbackboardEvent.SetWidth(2400f))
+        assertEquals(1, h.stats.midBraceCount)
+        // 同态再发柜宽：中撑仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfbackboardEvent.SetWidth(2000f))
+        assertTrue(h.state.needsMidBrace)
+        assertEquals(1, h.stats.midBraceCount)
     }
 
     @Test

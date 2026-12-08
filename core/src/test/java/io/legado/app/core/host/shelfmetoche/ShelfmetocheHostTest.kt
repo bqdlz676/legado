@@ -70,6 +70,7 @@ class ShelfmetocheHostTest {
         h.dispatch(MetocheEvent.SetLower(listOf(1f)))
         h.dispatch(MetocheEvent.Align)
         assertEquals(1, h.stats.rejectedCount)
+        // 旧 was 为旧主件行为，当前实现已修正：错长被拒、layersSet=false，refreshStage 落 Empty（主件 ShelfmetocheHost.kt:104、146-149）。
         assertEquals(MetocheStage.Empty, h.stage)
     }
     @Test

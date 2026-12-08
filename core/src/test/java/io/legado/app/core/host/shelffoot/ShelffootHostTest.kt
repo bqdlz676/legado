@@ -167,8 +167,9 @@ class ShelffootHostTest {
         h.dispatch(ShelffootEvent.SetPad(48f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 第二条 48>30 仍越界钳制（主件 ShelffootHost.kt:128）；斜度未设不命中幂等（idempotent 需 rawSlope!=null），clampedCount=2、idempotentCount=0。
+        assertEquals(2, snap["clampedCount"])
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = ShelffootStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

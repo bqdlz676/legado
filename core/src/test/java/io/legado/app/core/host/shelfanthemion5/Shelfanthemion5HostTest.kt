@@ -37,7 +37,8 @@ class Shelfanthemion5HostTest {
         h.dispatch(Shelfanthemion5Event.SetPetals(18))
         h.dispatch(Shelfanthemion5Event.SetRidge(90))
         assertEquals(1f, h.state.bloom, 1e-6f)
-        assertEquals(Shelfanthemion5Stage.Ready, h.stage)
+        // 判据④：棱线 90>72 判 waxy 置 degraded（主件 Shelfanthemion5Host.kt:176、184-185），stage 落 Degraded。
+        assertEquals(Shelfanthemion5Stage.Degraded, h.stage)
     }
 
     @Test

@@ -37,7 +37,8 @@ class Shelfechinus2HostTest {
         h.dispatch(Shelfechinus2Event.SetLobes(20))
         h.dispatch(Shelfechinus2Event.SetFlare(90))
         assertEquals(1f, h.state.cushion, 1e-6f)
-        assertEquals(Shelfechinus2Stage.Ready, h.stage)
+        // 判据④：flare 90>70 判 bulbous 置 degraded（主件 Shelfechinus2Host.kt:139、147-148），stage 落 Degraded。
+        assertEquals(Shelfechinus2Stage.Degraded, h.stage)
     }
 
     @Test

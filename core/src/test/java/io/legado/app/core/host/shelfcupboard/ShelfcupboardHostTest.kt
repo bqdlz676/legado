@@ -82,6 +82,7 @@ class ShelfcupboardHostTest {
         h.dispatch(ShelfcupboardEvent.SetWidth(400f))
         h.dispatch(ShelfcupboardEvent.DataReady(0))
         assertEquals(1, h.state.spec.shelfCount)
+        // 旧 was 为旧主件行为，当前实现已修正：层数 0<1 钳到 1 计一次 clamped（主件 ShelfcupboardHost.kt:161-171）。
         assertEquals(1, h.stats.clampedCount)
     }
 

@@ -93,7 +93,8 @@ class ShelfcymaHostTest {
         h.dispatch(ShelfcymaEvent.SetWaves(16))
         h.dispatch(ShelfcymaEvent.SetAmplitude(40f))
         assertEquals(1f, h.state.tension, 1e-4f)
-        assertFalse(h.state.fractured)
+        // 判据④：波幅严格大于 32 即断裂，40>32 主件 fractured=true（主件 ShelfcymaHost.kt:170）。
+        assertTrue(h.state.fractured)
     }
 
     @Test

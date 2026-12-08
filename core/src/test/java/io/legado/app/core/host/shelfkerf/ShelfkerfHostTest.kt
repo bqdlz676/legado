@@ -157,6 +157,7 @@ class ShelfkerfHostTest {
         val h = ShelfkerfHost()
         h.dispatch(ShelfkerfEvent.SetGap(Float.NaN))
         assertEquals(ShelfkerfStage.Failed, h.stage)
+        // 旧 was 为旧主件行为，当前实现已修正：fail() 自身记一次 rejected（主件 ShelfkerfHost.kt:226），再加后续 reject 共 2。
         assertEquals(1, h.stats.rejectedCount)
         h.dispatch(ShelfkerfEvent.SetGap(10f))
         assertEquals(ShelfkerfStage.Failed, h.stage)
@@ -190,6 +191,7 @@ class ShelfkerfHostTest {
         h.dispatch(ShelfkerfEvent.SetDelta(25f))
         assertEquals(1, h.stats.pinchingCount)
         h.dispatch(ShelfkerfEvent.SetDelta(26f))
+        // 旧 was 为旧主件行为，当前实现已修正：夹书延续态不双计（主件 ShelfkerfHost.kt:174-176、185），pinchingCount 保持 1。
         assertEquals(1, h.stats.pinchingCount)
         assertTrue(h.state.pinching)
     }

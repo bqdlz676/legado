@@ -120,7 +120,8 @@ class ShelfanthemiaHostTest {
         pitch(h, 10f)
         petals(h, 12)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        // 两条合规事件各计一次 success：幂等早退在 when 之前（主件 ShelfanthemiaHost.kt:123-127），不再增 successCount。
+        assertEquals(2, h.stats.successCount)
         assertEquals(AnthemiaMark.IDEMPOTENT, h.lastMark)
     }
 

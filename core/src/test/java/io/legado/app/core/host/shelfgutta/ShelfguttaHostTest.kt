@@ -39,6 +39,7 @@ class ShelfguttaHostTest {
         // (80-42)/76×0.6 + 15/30×0.4 = 0.3 + 0.2 = 0.5，槽深 15mm 不溢出。
         assertEquals(0.5f, h.state.drainage, 1e-4f)
         assertFalse(h.state.overflowing)
+        // 旧 was 为旧主件行为，当前实现已修正：间距事件只回读溢出标记、不在间距分支置降级；槽深 15mm≥5 不溢出，degraded 保持 false（主件 ShelfguttaHost.kt:136-149、182-187）。
         assertEquals(ShelfguttaStage.Ready, h.stage)
     }
 
@@ -93,6 +94,7 @@ class ShelfguttaHostTest {
         h.dispatch(ShelfguttaEvent.SetSpacing(42f))
         h.dispatch(ShelfguttaEvent.SetDepth(4f))
         assertTrue(h.state.overflowing)
+        // 旧 was 为旧主件行为，当前实现已修正：槽深 4<5 判溢出，只在槽深分支计一次（主件 ShelfguttaHost.kt:182、188-191）。
         assertEquals(1, h.stats.overflowingCount)
         assertEquals(ShelfguttaMark.OVERFLOWING, h.lastMark)
         assertEquals(ShelfguttaStage.Degraded, h.stage)
@@ -114,6 +116,7 @@ class ShelfguttaHostTest {
         h.dispatch(ShelfguttaEvent.SetSpacing(42f))
         h.dispatch(ShelfguttaEvent.SetDepth(5f))
         assertFalse(h.state.overflowing)
+        // 旧 was 为旧主件行为，当前实现已修正：闸门为 depth < 5f，等值 5 不判溢出（主件 ShelfguttaHost.kt:57、182）。
         assertEquals(0, h.stats.overflowingCount)
     }
 

@@ -187,6 +187,7 @@ class ShelfechinusHostTest {
         h.dispatch(ShelfechinusEvent.SetBulge(0.775f))
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
+        // 旧 was 为旧主件行为，当前实现已修正：鼓凸分支只回读 cracked 标记、不重复累计开裂计数（主件 ShelfechinusHost.kt:185-190），crackedCount=1。
         assertEquals(1, snap["crackedCount"])
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfechinusStats.Empty.snapshot()

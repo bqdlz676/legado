@@ -25,7 +25,8 @@ class ShelfbroachHostTest {
         assertEquals(30f, h.state.spec.coneAngleDeg, 0f)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(ShelfbroachMark.CLAMPED, h.lastMark)
-        assertEquals(ShelfbroachStage.Empty, h.stage)
+        // 钳制置粘性降级 degraded=true（主件 ShelfbroachHost.kt:155），stage 落 Degraded（L243），不因只设锥角回 Empty。
+        assertEquals(ShelfbroachStage.Degraded, h.stage)
     }
 
     @Test

@@ -37,7 +37,8 @@ class ShelfEpistyle3HostTest {
         h.dispatch(Shelfepistyle3Event.SetBeams(7))
         h.dispatch(Shelfepistyle3Event.SetSpan(4800))
         assertEquals(1f, h.state.lintel, 1e-6f)
-        assertEquals(Shelfepistyle3Stage.Ready, h.stage)
+        // 判据④：跨度严格大于 4000 判下挠，4800>4000 置 degraded 粘性降级（主件 ShelfEpistyle3Host.kt:183-193），stage 保持 Degraded。
+        assertEquals(Shelfepistyle3Stage.Degraded, h.stage)
     }
 
     @Test
@@ -87,6 +88,18 @@ class ShelfEpistyle3HostTest {
         assertEquals(1, h.stats.saggingCount)
         assertEquals(Shelfepistyle3Stage.Degraded, h.stage)
         assertEquals(Shelfepistyle3Mark.SAGGING, h.lastMark)
+    }
+
+    @Test
+    fun `re-issuing beams after sag does not double count`() {
+        val h = ShelfEpistyle3Host()
+        h.dispatch(Shelfepistyle3Event.SetBeams(7))
+        h.dispatch(Shelfepistyle3Event.SetSpan(4200))
+        assertEquals(1, h.stats.saggingCount)
+        // 同态再发梁数：下挠仍成立，梁数事件只回读，计数不再增加。
+        h.dispatch(Shelfepistyle3Event.SetBeams(6))
+        assertTrue(h.state.sagging)
+        assertEquals(1, h.stats.saggingCount)
     }
 
     @Test
@@ -160,7 +173,8 @@ class ShelfEpistyle3HostTest {
         assertEquals(0, h.stats.clampedCount)
         h.dispatch(Shelfepistyle3Event.SetBeams(7))
         h.dispatch(Shelfepistyle3Event.SetSpan(4800))
-        assertEquals(Shelfepistyle3Stage.Ready, h.stage)
+        // 跨度 4800>4000 踩下挠闸门（主件 ShelfEpistyle3Host.kt:183-193），degraded 粘性不回清，stage 为 Degraded。
+        assertEquals(Shelfepistyle3Stage.Degraded, h.stage)
         assertEquals(0, h.stats.clampedCount)
     }
 

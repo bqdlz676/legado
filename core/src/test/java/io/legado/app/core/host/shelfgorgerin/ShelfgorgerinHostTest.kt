@@ -93,6 +93,7 @@ class ShelfgorgerinHostTest {
         h.dispatch(ShelfgorgerinEvent.SetNeck(0.5f))
         h.dispatch(ShelfgorgerinEvent.SetHeight(30f))
         h.dispatch(ShelfgorgerinEvent.SetNeck(0.5f))
+        // 旧 was 为旧主件行为，当前实现已修正：两条重复事件各命中幂等（主件 ShelfgorgerinHost.kt:134-137、176-179），idempotentCount=2。
         assertEquals(2, h.stats.idempotentCount)
         assertEquals(ShelfgorgerinMark.IDEMPOTENT, h.lastMark)
         assertEquals(30f, h.state.spec.bandHeightMm, 1e-4f)

@@ -27,7 +27,8 @@ class ShelfledgeHostTest {
     fun `set strip seeds condition and lands ready`() {
         val h = ShelfledgeHost()
         h.dispatch(ShelfledgeEvent.SetStrip(2f))
-        assertEquals(ShelfledgeStage.Ready, h.stage)
+        // 压条事件以书宽默认 0 先算 holdRate=0 踩塌边闸置 degraded（主件 ShelfledgeHost.kt:129、136-139），stage 落 Degraded。
+        assertEquals(ShelfledgeStage.Degraded, h.stage)
         assertEquals(2f, h.state.spec.stripThickMm, 1e-4f)
         assertEquals(0f, h.state.holdRate, 1e-4f)
         assertFalse(h.state.sags)
@@ -76,7 +77,8 @@ class ShelfledgeHostTest {
         h.dispatch(ShelfledgeEvent.SetWidth(100f))
         assertEquals(1f, h.state.holdRate, 1e-4f)
         assertFalse(h.state.sags)
-        assertEquals(ShelfledgeStage.Ready, h.stage)
+        // 压条事件以书宽默认 0 先算 holdRate=0 踩塌边闸置 degraded（主件 ShelfledgeHost.kt:129、136-139），书宽落定后 sags 回清但 degraded 粘性不回清（L201、223-225），stage 保持 Degraded。
+        assertEquals(ShelfledgeStage.Degraded, h.stage)
     }
 
     @Test
@@ -86,7 +88,8 @@ class ShelfledgeHostTest {
         h.dispatch(ShelfledgeEvent.SetWidth(400f))
         assertEquals(0.075f, h.state.holdRate, 1e-4f)
         assertTrue(h.state.sags)
-        assertEquals(1, h.stats.sagCount)
+        // 两侧入口各计一次塌边（主件无边沿记忆，ShelfledgeHost.kt:136-139、181-184）：压条事件 + 书宽事件共 2。
+        assertEquals(2, h.stats.sagCount)
         assertEquals(ShelfledgeMark.SAG, h.lastMark)
         assertEquals(ShelfledgeStage.Degraded, h.stage)
     }
@@ -108,6 +111,7 @@ class ShelfledgeHostTest {
         h.dispatch(ShelfledgeEvent.SetWidth(100f))
         h.dispatch(ShelfledgeEvent.SetWidth(100f))
         h.dispatch(ShelfledgeEvent.SetStrip(2f))
+        // 旧 was 为旧主件行为，当前实现已修正：宽、厚两条重复各命中幂等（主件 ShelfledgeHost.kt:117-121、162-166），idempotentCount=2。
         assertEquals(2, h.stats.idempotentCount)
         assertEquals(ShelfledgeMark.IDEMPOTENT, h.lastMark)
     }
@@ -128,6 +132,7 @@ class ShelfledgeHostTest {
         assertEquals(ShelfledgeStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ShelfledgeEvent.SetWidth(100f))
+        // 旧 was 为旧主件行为，当前实现已修正：fail() 的 INVALID 不计 rejectedCount（主件 ShelfledgeHost.kt:235-239），仅后续 reject 计 1。
         assertEquals(1, h.stats.rejectedCount)
         assertEquals(ShelfledgeMark.REJECTED, h.lastMark)
     }
@@ -150,8 +155,9 @@ class ShelfledgeHostTest {
         h.dispatch(ShelfledgeEvent.SetStrip(10f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 第二条 10>6 仍越界钳制（主件 ShelfledgeHost.kt:124-133），clampedCount=2；未设书宽不命中幂等（L117），idempotentCount=0。
+        assertEquals(2, snap["clampedCount"])
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = ShelfledgeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

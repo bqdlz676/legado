@@ -37,7 +37,8 @@ class Shelfcymatium5HostTest {
         h.dispatch(Shelfcymatium5Event.SetWave(30))
         h.dispatch(Shelfcymatium5Event.SetPitch(10))
         assertEquals(1f, h.state.rhythm, 1e-6f)
-        assertEquals(Shelfcymatium5Stage.Ready, h.stage)
+        // 判据④：波距 30>24 判 noisy 置 degraded（主件 Shelfcymatium5Host.kt:139、146-147），stage 落 Degraded。
+        assertEquals(Shelfcymatium5Stage.Degraded, h.stage)
     }
 
     @Test

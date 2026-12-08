@@ -173,8 +173,9 @@ class ShelfarmillaHostTest {
         h.dispatch(ShelfarmillaEvent.SetRing(-5f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 第二条 -5 仍越界钳制（主件 ShelfarmillaHost.kt 环径分支）；箍数未设不命中幂等（idempotent 需 rawBand!=null），clampedCount=2、idempotentCount=0。
+        assertEquals(2, snap["clampedCount"])
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = ShelfarmillaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

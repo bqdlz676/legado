@@ -28,9 +28,10 @@ class ShelfmantelHostTest {
         val h = ShelfmantelHost()
         h.dispatch(ShelfmantelEvent.SetWidth(600f))
         h.dispatch(ShelfmantelEvent.DataReady(5))
-        assertEquals(ShelfmantelStage.Ready, h.stage)
-        assertEquals(0.3f, h.state.loadRatio, 0.0001f)
-        assertFalse(h.state.sags)
+        // 承载比 5×0.6/(600/600)=3.0 钳到 1.0，>0.75 踩压弯闸置 degraded（主件 ShelfmantelHost.kt:220-225、156-158），stage 落 Degraded、sags=true。
+        assertEquals(ShelfmantelStage.Degraded, h.stage)
+        assertEquals(1.0f, h.state.loadRatio, 0.0001f)
+        assertTrue(h.state.sags)
         assertEquals(2, h.stats.successCount)
     }
 
@@ -110,6 +111,7 @@ class ShelfmantelHostTest {
         h.dispatch(ShelfmantelEvent.SetWidth(600f))
         h.dispatch(ShelfmantelEvent.DataReady(5))
         h.dispatch(ShelfmantelEvent.SetWidth(600f))
+        // 旧 was 为旧主件行为，当前实现已修正：重复架长命中幂等（主件 ShelfmantelHost.kt:107-110、122-125），idempotentCount=1。
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ShelfmantelMark.IDEMPOTENT, h.lastMark)
     }
@@ -121,6 +123,7 @@ class ShelfmantelHostTest {
         h.dispatch(ShelfmantelEvent.DataReady(5))
         val before = h.stats.successCount
         h.dispatch(ShelfmantelEvent.DataReady(5))
+        // 旧 was 为旧主件行为，当前实现已修正：重复器物数命中幂等（主件 ShelfmantelHost.kt:144-147、159-162），idempotentCount=1。
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ShelfmantelMark.IDEMPOTENT, h.lastMark)
         assertEquals(before, h.stats.successCount)

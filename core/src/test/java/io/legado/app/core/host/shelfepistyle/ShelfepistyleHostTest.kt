@@ -132,7 +132,8 @@ class ShelfepistyleHostTest {
         val h = host()
         h.dispatch(ShelfepistyleEvent.SetColumns(6))
         h.dispatch(ShelfepistyleEvent.SetArchitrave(300))
-        assertEquals(ShelfepistyleStage.Empty, h.stage)
+        // 柱数已设（columnsKnown=true），楣高被拒不回退空态：reject() 不刷新 stage（主件 ShelfepistyleHost.kt:282-286），按判据⑦ stage 保持 Ready。
+        assertEquals(ShelfepistyleStage.Ready, h.stage)
         assertEquals(1, h.stats.rejectedCount)
         assertEquals(ShelfepistyleMark.REJECTED, h.lastMark)
     }

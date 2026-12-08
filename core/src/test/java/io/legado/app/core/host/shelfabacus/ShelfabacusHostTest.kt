@@ -146,8 +146,9 @@ class ShelfabacusHostTest {
         h.dispatch(ShelfabacusEvent.SetSpan(120f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 120∈[80,400] 合规不钳制（主件 ShelfabacusHost.kt:127）；出檐未设不命中幂等（idempotent 需 rawEave!=null），clampedCount=0、idempotentCount=0。
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = ShelfabacusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
