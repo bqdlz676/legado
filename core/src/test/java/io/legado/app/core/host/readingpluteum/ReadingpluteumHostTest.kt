@@ -152,4 +152,21 @@ class ReadingpluteumHostTest {
         val emptySnap = ReadingpluteumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设进深 + 设板厚两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingpluteumHost()
+        h.dispatch(ReadingpluteumEvent.SetDepth(300))
+        h.dispatch(ReadingpluteumEvent.SetBoard(24))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设进深下限 150、板厚未设取 8，承托 = (600-150)/450×0.4 + 8/40×0.6 = 0.52。
+    @Test
+    fun `depth only blends minimum board part`() {
+        val h = ReadingpluteumHost()
+        h.dispatch(ReadingpluteumEvent.SetDepth(150))
+        assertEquals(0.52f, h.state.support, 1e-4f)
+    }
 }

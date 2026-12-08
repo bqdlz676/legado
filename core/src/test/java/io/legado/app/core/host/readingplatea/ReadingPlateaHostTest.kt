@@ -152,4 +152,22 @@ class ReadingPlateaHostTest {
         val emptySnap = ReadingPlateaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设场宽 + 设起坡两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingPlateaHost()
+        h.dispatch(ReadingplateaEvent.SetWidth(3400))
+        h.dispatch(ReadingplateaEvent.SetRise(200))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅场宽 6000、起坡未设取 0，开阔 = 6000/6000×0.55 + 0/400×0.45 = 0.55；默认起坡 0 落 30 闸门内。
+    @Test
+    fun `width only blends zero rise part`() {
+        val h = ReadingPlateaHost()
+        h.dispatch(ReadingplateaEvent.SetWidth(6000))
+        assertEquals(0.55f, h.state.expanse, 1e-3f)
+        assertTrue(h.state.sunken)
+    }
 }
