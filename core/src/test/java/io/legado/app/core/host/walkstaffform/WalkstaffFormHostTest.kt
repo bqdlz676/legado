@@ -157,4 +157,38 @@ class WalkstaffFormHostTest {
         assertEquals(0.0, r.swayPerNewtonMm, 1e-12)
         assertTrue(!r.safetyLoadN.isNaN())
     }
+
+    @Test
+    fun `summarize counts error entries separately`() {
+        val ok = WalkstaffFormHost.evaluate(sample())
+        val bad = WalkstaffFormHost.evaluate(sample(length = 0.0))
+        val s = WalkstaffFormStats.summarize(listOf(ok, bad))
+        assertEquals(2, s.total)
+        assertEquals(1, s.okCount)
+        assertEquals(1, s.errorCount)
+    }
+
+    @Test
+    fun `summarize matched material count and rate`() {
+        val matched = WalkstaffFormResult(
+            WalkstaffFormCodes.OK, 300.0, 200.0, 1.0, 120.0, 0.008, true, "两端铰支", 0.0, ""
+        )
+        val s = WalkstaffFormStats.summarize(listOf(matched))
+        assertEquals(1, s.matchedMaterialCount)
+        assertEquals(1.0, s.matchedRate, 1e-9)
+    }
+
+    @Test
+    fun `invalid result leaves material unmatched and label empty`() {
+        val r = WalkstaffFormHost.evaluate(sample(diameter = 0.0))
+        assertTrue(!r.materialMatched)
+        assertEquals("", r.endConditionLabel)
+    }
+
+    @Test
+    fun `empty batch rates are zero`() {
+        val s = WalkstaffFormStats.summarize(emptyList())
+        assertEquals(0.0, s.matchedRate, 1e-12)
+        assertEquals(0.0, s.shortColumnRate, 1e-12)
+    }
 }

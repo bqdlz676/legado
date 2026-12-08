@@ -142,6 +142,37 @@ class WarfireBlankHostTest {
         assertTrue(WarfireBlankStats.notes(emptyList()).isEmpty())
     }
 
+    @Test
+    fun `safe count and unsafe rate complement each other`() {
+        val results = allCases().map { WarfireBlankHost.resolve(it) }
+        assertEquals(
+            WarfireBlankStats.safeCount(results) + WarfireBlankStats.unsafeCount(results),
+            results.size
+        )
+        assertEquals(
+            WarfireBlankStats.unsafeCount(results).toDouble() / results.size,
+            WarfireBlankStats.unsafeRate(results),
+            1e-9
+        )
+    }
+
+    @Test
+    fun `finite count equals total for normalized cases`() {
+        val results = allCases().map { WarfireBlankHost.resolve(it) }
+        assertEquals(results.size, WarfireBlankStats.finiteCount(results))
+    }
+
+    @Test
+    fun `generic path safe when height and fuel positive`() {
+        val r = WarfireBlankHost.resolve(BlankInput(8.0, 6.0, 0.7, "unknown"))
+        assertTrue(r.safe)
+    }
+
+    @Test
+    fun `expected code unknown cause returns zero`() {
+        assertEquals(0, WarfireBlankHost.expectedCode("not-registered"))
+    }
+
     private fun allCases(): List<BlankInput> = listOf(
         BlankInput.empty(),
         BlankInput.zeroFuel(),
