@@ -156,4 +156,22 @@ class PulseformHostTest {
         assertEquals(direct.readingCount, viaDispatch.readingCount)
         assertEquals(direct.meanBeats, viaDispatch.meanBeats, 1e-9)
     }
+
+    @Test
+    fun `mean beats at lower band boundary four stays mid`() {
+        val host = PulseformHost()
+        val spec = PulseformSpec(listOf(reading(PulseSite.CUN, PulseLevel.FU, 0.5, 4)))
+        val result = host.submit(spec)
+        assertEquals(4.0, result.state.meanBeats, 1e-9)
+        assertEquals(BeatBand.MID, result.state.beatBand)
+    }
+
+    @Test
+    fun `mean beats at upper band boundary six stays mid`() {
+        val host = PulseformHost()
+        val spec = PulseformSpec(listOf(reading(PulseSite.CUN, PulseLevel.FU, 0.5, 6)))
+        val result = host.submit(spec)
+        assertEquals(6.0, result.state.meanBeats, 1e-9)
+        assertEquals(BeatBand.MID, result.state.beatBand)
+    }
 }

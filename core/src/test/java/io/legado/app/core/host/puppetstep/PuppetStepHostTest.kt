@@ -125,4 +125,19 @@ class PuppetStepHostTest {
         assertEquals(tier.lower, outcome.lower, 1e-9)
         assertEquals(tier.upper, outcome.upper, 1e-9)
     }
+
+    @Test
+    fun `failure outcome keeps index minus one and zero bounds`() {
+        val outcome = host.classify(-5.0)
+        assertEquals(-1, outcome.tierIndex)
+        assertEquals(0.0, outcome.lower, 1e-9)
+        assertEquals(0.0, outcome.upper, 1e-9)
+    }
+
+    @Test
+    fun `failure outcome weights zero and verb empty`() {
+        val outcome = host.classify(120.0)
+        assertEquals(0, outcome.weight)
+        assertEquals("", outcome.verb)
+    }
 }
