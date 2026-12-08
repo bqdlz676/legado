@@ -78,8 +78,8 @@ class GiltedgeHostTest {
         val h = GiltedgeHost()
         val r = h.diagnose(EdgeInput(thickness = 0, passes = 2, nowMs = 1000L))
         assertTrue(r is EdgeResult.Empty)
-        assertEquals(GiltedgeHost.KEY_THICK_ZERO, r.reasonKey)
-        assertEquals(GiltedgeHost.SUG_ADD_BOARD, r.suggestionKey)
+        assertEquals(GiltedgeHost.KEY_THICK_ZERO, (r as EdgeResult.Empty).reasonKey)
+        assertEquals(GiltedgeHost.SUG_ADD_BOARD, (r as EdgeResult.Empty).suggestionKey)
         assertEquals(1, h.stats().emptyCount)
     }
 
@@ -88,8 +88,8 @@ class GiltedgeHostTest {
         val h = GiltedgeHost()
         val r = h.diagnose(EdgeInput(thickness = 24, passes = 0, nowMs = 1000L))
         assertTrue(r is EdgeResult.Empty)
-        assertEquals(GiltedgeHost.KEY_PASS_ZERO, r.reasonKey)
-        assertEquals(GiltedgeHost.SUG_ADD_PASS, r.suggestionKey)
+        assertEquals(GiltedgeHost.KEY_PASS_ZERO, (r as EdgeResult.Empty).reasonKey)
+        assertEquals(GiltedgeHost.SUG_ADD_PASS, (r as EdgeResult.Empty).suggestionKey)
         assertEquals(1, h.stats().emptyCount)
     }
 

@@ -6,15 +6,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 为什么要用 typealias 而不是直接 import 嵌套类：`FocusUnitPlanner` 是 object，
- * `import io.legado.app.core.a11y.focus.FocusUnitPlanner.FocusBlock` 在 Kotlin 里解析不到该嵌套类
- * （CI 实证：run 48015886853 的 core 单测编译报 Unresolved reference 'FocusBlock' 等 4 条）。
- * 别名写法只在本测试文件内生效，不改生产件（生产件的嵌套结构由 plan() 的返回类型撑住）。
+ * 生产件全部嵌套在 `object FocusUnitPlanner` 内；嵌套类 / 枚举在测试件里一律按
+ * `FocusUnitPlanner.<嵌套名>` 全限定引用（与 SpeakAssembler.SpeakOutcome.Ready 同款写法）。
+ * 类型别名只指向嵌套类本身、不能再透过别名取嵌套子类（CI 实证：run 48082206394
+ * core 单测编译报 Unresolved reference 'Ready' / 'EmptyInput' 等 43 条）。
  */
-private typealias FocusBlock = FocusUnitPlanner.FocusBlock
-private typealias FocusUnitResult = FocusUnitPlanner.FocusUnitResult
-private typealias UnitGranularity = FocusUnitPlanner.UnitGranularity
-private typealias UnitKind = FocusUnitPlanner.UnitKind
 
 /**
  * [FocusUnitPlanner] 页内聚焦单元规划单测（纯 JVM，只用 org.junit）。
@@ -24,22 +20,27 @@ private typealias UnitKind = FocusUnitPlanner.UnitKind
  */
 class FocusUnitPlannerTest {
 
-    private fun ready(result: FocusUnitResult): FocusUnitResult.Ready = result as FocusUnitResult.Ready
+    private fun ready(
+        result: FocusUnitPlanner.FocusUnitResult,
+    ): FocusUnitPlanner.FocusUnitResult.Ready = result as FocusUnitPlanner.FocusUnitResult.Ready
 
-    private fun block(kind: UnitKind, text: String, notes: List<String> = emptyList()) =
-        FocusBlock(kind = kind, text = text, notes = notes)
+    private fun block(
+        kind: FocusUnitPlanner.UnitKind,
+        text: String,
+        notes: List<String> = emptyList(),
+    ) = FocusUnitPlanner.FocusBlock(kind = kind, text = text, notes = notes)
 
     @Test
     fun `空页块序列返回空输入态`() {
         // 红点：空表落 Ready，或抛异常，本用例红。
-        assertTrue(FocusUnitPlanner.plan(emptyList()) is FocusUnitResult.EmptyInput)
+        assertTrue(FocusUnitPlanner.plan(emptyList()) is FocusUnitPlanner.FocusUnitResult.EmptyInput)
     }
 
     @Test
     fun `按段粒度整块成单元下标对齐`() {
         // 红点：段级被切碎，或起止下标越界 / 不闭合，本用例红。
         val result = ready(
-            FocusUnitPlanner.plan(listOf(block(UnitKind.PARAGRAPH, "花开见佛。"))),
+            FocusUnitPlanner.plan(listOf(block(FocusUnitPlanner.UnitKind.PARAGRAPH, "花开见佛。"))),
         )
         assertEquals(1, result.units.size)
         val unit = result.units.single()
@@ -54,8 +55,8 @@ class FocusUnitPlannerTest {
         // 红点：句级未在句末标点收口，或相邻单元下标不衔接，本用例红。
         val result = ready(
             FocusUnitPlanner.plan(
-                listOf(block(UnitKind.PARAGRAPH, "第一句。第二句！第三句？")),
-                UnitGranularity.SENTENCE,
+                listOf(block(FocusUnitPlanner.UnitKind.PARAGRAPH, "第一句。第二句！第三句？")),
+                FocusUnitPlanner.UnitGranularity.SENTENCE,
             ),
         )
         assertEquals(3, result.units.size)
@@ -73,16 +74,16 @@ class FocusUnitPlannerTest {
         // 红点：行级未按换行切分，或无换行文本被硬切，本用例红。
         val withBreak = ready(
             FocusUnitPlanner.plan(
-                listOf(block(UnitKind.PARAGRAPH, "甲行\n乙行")),
-                UnitGranularity.LINE,
+                listOf(block(FocusUnitPlanner.UnitKind.PARAGRAPH, "甲行\n乙行")),
+                FocusUnitPlanner.UnitGranularity.LINE,
             ),
         )
         assertEquals(2, withBreak.units.size)
 
         val noBreak = ready(
             FocusUnitPlanner.plan(
-                listOf(block(UnitKind.PARAGRAPH, "整段没有换行符")),
-                UnitGranularity.LINE,
+                listOf(block(FocusUnitPlanner.UnitKind.PARAGRAPH, "整段没有换行符")),
+                FocusUnitPlanner.UnitGranularity.LINE,
             ),
         )
         assertEquals(1, noBreak.units.size)
@@ -94,15 +95,15 @@ class FocusUnitPlannerTest {
         val result = ready(
             FocusUnitPlanner.plan(
                 listOf(
-                    block(UnitKind.PAGE_NUMBER, "12"),
-                    block(UnitKind.PARAGRAPH, "正文一段"),
-                    block(UnitKind.HEADING, "章节标题"),
-                    block(UnitKind.NOTE, "旧注一条"),
+                    block(FocusUnitPlanner.UnitKind.PAGE_NUMBER, "12"),
+                    block(FocusUnitPlanner.UnitKind.PARAGRAPH, "正文一段"),
+                    block(FocusUnitPlanner.UnitKind.HEADING, "章节标题"),
+                    block(FocusUnitPlanner.UnitKind.NOTE, "旧注一条"),
                 ),
             ),
         )
         assertEquals(
-            listOf(UnitKind.HEADING, UnitKind.PARAGRAPH, UnitKind.NOTE, UnitKind.PAGE_NUMBER),
+            listOf(FocusUnitPlanner.UnitKind.HEADING, FocusUnitPlanner.UnitKind.PARAGRAPH, FocusUnitPlanner.UnitKind.NOTE, FocusUnitPlanner.UnitKind.PAGE_NUMBER),
             result.units.map { it.kind },
         )
     }
@@ -113,13 +114,13 @@ class FocusUnitPlannerTest {
         val result = ready(
             FocusUnitPlanner.plan(
                 listOf(
-                    block(UnitKind.PARAGRAPH, "正文一段", notes = listOf("眉批")),
+                    block(FocusUnitPlanner.UnitKind.PARAGRAPH, "正文一段", notes = listOf("眉批")),
                 ),
             ),
         )
         assertEquals(2, result.units.size)
-        assertEquals(UnitKind.PARAGRAPH, result.units[0].kind)
-        assertEquals(UnitKind.NOTE, result.units[1].kind)
+        assertEquals(FocusUnitPlanner.UnitKind.PARAGRAPH, result.units[0].kind)
+        assertEquals(FocusUnitPlanner.UnitKind.NOTE, result.units[1].kind)
         assertEquals("夹批", result.units[1].label)
         assertTrue(result.units[1].text.startsWith("注："))
     }
@@ -130,8 +131,8 @@ class FocusUnitPlannerTest {
         val result = ready(
             FocusUnitPlanner.plan(
                 listOf(
-                    block(UnitKind.PARAGRAPH, "正文"),
-                    block(UnitKind.PARAGRAPH, "  "),
+                    block(FocusUnitPlanner.UnitKind.PARAGRAPH, "正文"),
+                    block(FocusUnitPlanner.UnitKind.PARAGRAPH, "  "),
                 ),
             ),
         )

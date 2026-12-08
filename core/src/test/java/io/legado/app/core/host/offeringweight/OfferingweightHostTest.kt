@@ -223,8 +223,8 @@ class OfferingweightHostTest {
         rank(h, sample())
         val row = h.report.all.first { it.id == "A" }
         val map = h.breakdown(row)
-        assertEquals(0.6, map["alcoveContribution"], 1e-9)
-        assertEquals(0.16, map["offeringContribution"], 1e-9)
+        assertEquals(0.6, map["alcoveContribution"] ?: 0.0, 1e-9)
+        assertEquals(0.16, map["offeringContribution"] ?: 0.0, 1e-9)
         assertTrue((map["alcoveShare"] ?: 0.0) > 0.0)
     }
 

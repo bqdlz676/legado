@@ -69,7 +69,7 @@ class ColdStartTest {
         val result = ColdFallback.recommend(items, nowMs)
         assertEquals(1, result.items.size)
         assertEquals(1, result.dedupedCount)
-        assertEquals(0.9, result.items.first().item.heat, 1e-9)
+        assertEquals(0.9, result.items.first().item.heat!!, 1e-9)
         assertTrue(result.trace.any { it.reason == ColdReason.DEDUPED })
     }
 

@@ -22,7 +22,7 @@ class PeonyblankHostTest {
         assertEquals(0, h.state.emptyKind)
         assertEquals("", h.state.copyKey)
         assertEquals("", h.state.suggestion)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(BlankStage.Ready, h.stage)
         assertEquals(BlankMark.READY, h.lastMark)
     }
 
@@ -33,7 +33,7 @@ class PeonyblankHostTest {
         assertEquals(0, h.state.emptyKind)
         assertEquals("peonyblank-single", h.state.copyKey)
         assertEquals("单瓣不成纹，建议至少两瓣", h.state.suggestion)
-        assertEquals(FormStage.Degraded, h.stage)
+        assertEquals(BlankStage.Degraded, h.stage)
         assertEquals(BlankMark.SINGLE, h.lastMark)
         assertEquals(1, h.stats.singleCount)
     }
@@ -45,7 +45,7 @@ class PeonyblankHostTest {
         assertEquals(1, h.state.emptyKind)
         assertEquals("peonyblank-petal-zero", h.state.copyKey)
         assertEquals("添瓣后再压牡丹纹", h.state.suggestion)
-        assertEquals(FormStage.Empty, h.stage)
+        assertEquals(BlankStage.Empty, h.stage)
         assertEquals(BlankMark.PETAL_ZERO, h.lastMark)
         assertEquals(1, h.stats.emptyCount)
     }
@@ -57,7 +57,7 @@ class PeonyblankHostTest {
         assertEquals(2, h.state.emptyKind)
         assertEquals("peonyblank-diameter-invalid", h.state.copyKey)
         assertEquals("花径须在一至一千之间", h.state.suggestion)
-        assertEquals(FormStage.Empty, h.stage)
+        assertEquals(BlankStage.Empty, h.stage)
         assertEquals(BlankMark.DIAMETER_INVALID, h.lastMark)
     }
 
@@ -67,7 +67,7 @@ class PeonyblankHostTest {
         inspect(h, 5, 1001, 2)
         assertEquals(2, h.state.emptyKind)
         assertEquals("peonyblank-diameter-invalid", h.state.copyKey)
-        assertEquals(FormStage.Empty, h.stage)
+        assertEquals(BlankStage.Empty, h.stage)
     }
 
     @Test
@@ -77,7 +77,7 @@ class PeonyblankHostTest {
         assertEquals(3, h.state.emptyKind)
         assertEquals("peonyblank-layer-zero", h.state.copyKey)
         assertEquals("补一层花瓣再排纹", h.state.suggestion)
-        assertEquals(FormStage.Empty, h.stage)
+        assertEquals(BlankStage.Empty, h.stage)
         assertEquals(BlankMark.LAYER_ZERO, h.lastMark)
     }
 
@@ -86,7 +86,7 @@ class PeonyblankHostTest {
         val h = host()
         inspect(h, -1, 60, 2)
         assertEquals(BlankMark.INVALID, h.lastMark)
-        assertEquals(FormStage.Failed, h.stage)
+        assertEquals(BlankStage.Failed, h.stage)
         assertEquals(1, h.reasonCode)
         assertEquals(1, h.stats.invalidCount)
     }
@@ -96,7 +96,7 @@ class PeonyblankHostTest {
         val h = host()
         inspect(h, 5, -1, 2)
         assertEquals(BlankMark.INVALID, h.lastMark)
-        assertEquals(FormStage.Failed, h.stage)
+        assertEquals(BlankStage.Failed, h.stage)
     }
 
     @Test
@@ -104,14 +104,14 @@ class PeonyblankHostTest {
         val h = host()
         inspect(h, 5, 60, -1)
         assertEquals(BlankMark.INVALID, h.lastMark)
-        assertEquals(FormStage.Failed, h.stage)
+        assertEquals(BlankStage.Failed, h.stage)
     }
 
     @Test
     fun `diameter at the upper bound stays ready`() {
         val h = host()
         inspect(h, 6, 1000, 2)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(BlankStage.Ready, h.stage)
         assertEquals(0, h.state.emptyKind)
     }
 
@@ -119,14 +119,14 @@ class PeonyblankHostTest {
     fun `diameter at the floor stays ready`() {
         val h = host()
         inspect(h, 6, 1, 1)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(BlankStage.Ready, h.stage)
     }
 
     @Test
     fun `two petals one layer stay ready`() {
         val h = host()
         inspect(h, 2, 50, 1)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(BlankStage.Ready, h.stage)
         assertEquals(2, h.state.petalCount)
     }
 
@@ -134,7 +134,7 @@ class PeonyblankHostTest {
     fun `negative input beats every empty branch into failed`() {
         val h = host()
         inspect(h, -1, 0, 0)
-        assertEquals(FormStage.Failed, h.stage)
+        assertEquals(BlankStage.Failed, h.stage)
         assertEquals(BlankMark.INVALID, h.lastMark)
     }
 
@@ -145,7 +145,7 @@ class PeonyblankHostTest {
         h.dispatch(BlankEvent.Reset)
         assertEquals(0, h.state.emptyKind)
         assertEquals("", h.state.copyKey)
-        assertEquals(FormStage.Empty, h.stage)
+        assertEquals(BlankStage.Empty, h.stage)
         assertEquals(2, h.stats.eventTotal)
         assertEquals(8, h.stats.petalTotal)
         assertEquals(60, h.stats.diameterTotal)
@@ -157,7 +157,7 @@ class PeonyblankHostTest {
         val h = host()
         inspect(h, 8, 60, 2)
         inspect(h, 8, 60, 2)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(BlankStage.Ready, h.stage)
         assertEquals(2, h.stats.eventTotal)
         assertEquals(16, h.stats.petalTotal)
         assertEquals(120, h.stats.diameterTotal)

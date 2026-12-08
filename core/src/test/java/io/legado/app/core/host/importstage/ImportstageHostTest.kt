@@ -13,7 +13,7 @@ class ImportstageHostTest {
     private fun host() = ImportstageHost()
 
     private fun happyPath(h: ImportstageHost) {
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.SelectAccepted("novel.txt", 4096L, 1000L))
         h.dispatch(ImportstageEvent.ValidatePassed(1100L))
         h.dispatch(ImportstageEvent.ParseAccepted(12, 1200L))
@@ -35,7 +35,7 @@ class ImportstageHostTest {
     @Test
     fun `begin select moves to select and becomes ready`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         assertEquals(ImportstageStage.SELECT, h.state.stage)
         assertEquals(ImportstageHostState.Ready, h.hostState)
         assertEquals(1, h.stats.acceptedCount)
@@ -56,7 +56,7 @@ class ImportstageHostTest {
     @Test
     fun `select accepted stores file name and bytes`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.SelectAccepted("long.epub", 8192L, 100L))
         assertEquals("long.epub", h.state.fileName)
         assertEquals(8192L, h.state.bytes)
@@ -74,7 +74,7 @@ class ImportstageHostTest {
     @Test
     fun `retryable fail keeps stage and retry returns to it`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.SelectAccepted("a.txt", 10L, 100L))
         h.dispatch(ImportstageEvent.StageFail(ImportstageStage.VALIDATE, true, "check-busy", 200L))
         assertEquals(ImportstageHostState.Degraded, h.hostState)
@@ -89,7 +89,7 @@ class ImportstageHostTest {
     @Test
     fun `fatal fail lands failed host state`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.SelectAccepted("a.txt", 10L, 100L))
         h.dispatch(ImportstageEvent.StageFail(ImportstageStage.VALIDATE, false, "corrupt", 200L))
         assertEquals(ImportstageHostState.Failed, h.hostState)
@@ -109,7 +109,7 @@ class ImportstageHostTest {
     @Test
     fun `blank file name counts invalid`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.SelectAccepted("   ", 10L, 100L))
         assertEquals(1, h.stats.invalidCount)
         assertEquals("", h.state.fileName)
@@ -118,7 +118,7 @@ class ImportstageHostTest {
     @Test
     fun `negative bytes counts invalid`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.SelectAccepted("a.txt", -1L, 100L))
         assertEquals(1, h.stats.invalidCount)
         assertEquals(0L, h.state.bytes)
@@ -127,7 +127,7 @@ class ImportstageHostTest {
     @Test
     fun `negative chapter count counts invalid`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.SelectAccepted("a.txt", 10L, 100L))
         h.dispatch(ImportstageEvent.ValidatePassed(110L))
         h.dispatch(ImportstageEvent.ParseAccepted(-3, 120L))
@@ -138,7 +138,7 @@ class ImportstageHostTest {
     @Test
     fun `blank book key counts invalid`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.SelectAccepted("a.txt", 10L, 100L))
         h.dispatch(ImportstageEvent.ValidatePassed(110L))
         h.dispatch(ImportstageEvent.ParseAccepted(2, 120L))
@@ -150,7 +150,7 @@ class ImportstageHostTest {
     @Test
     fun `stage fail on mismatched stage is rejected`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.StageFail(ImportstageStage.PARSE, false, "x", 100L))
         assertEquals(1, h.stats.rejectedCount)
         assertEquals(0, h.stats.fatalFailCount)
@@ -171,7 +171,7 @@ class ImportstageHostTest {
     @Test
     fun `history size matches accepted transitions and fail records`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.SelectAccepted("a.txt", 10L, 100L))
         h.dispatch(ImportstageEvent.StageFail(ImportstageStage.VALIDATE, false, "bad", 110L))
         assertEquals(3, h.state.history.size)
@@ -181,7 +181,7 @@ class ImportstageHostTest {
     @Test
     fun `blank reason code counts invalid`() {
         val h = host()
-        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect())
         h.dispatch(ImportstageEvent.StageFail(ImportstageStage.SELECT, true, "", 100L))
         assertEquals(1, h.stats.invalidCount)
         assertEquals(0, h.stats.retryableFailCount)

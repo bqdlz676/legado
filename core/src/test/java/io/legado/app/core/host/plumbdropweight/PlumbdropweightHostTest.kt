@@ -34,13 +34,13 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun TopK 截断到指定条数() {
+    fun `TopK 截断到指定条数`() {
         val ranking = host.rank(sampleItems(), PlumbdropweightScheme.BALANCED, 2)
         assertEquals(2, ranking.top.size)
     }
 
     @Test
-    fun TopK 大于参评条数时返回全部() {
+    fun `TopK 大于参评条数时返回全部`() {
         val ranking = host.rank(sampleItems(), PlumbdropweightScheme.BALANCED, 10)
         assertEquals(3, ranking.top.size)
     }
@@ -56,7 +56,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 空批次返回空 TopK 且不抛异常() {
+    fun `空批次返回空 TopK 且不抛异常`() {
         val ranking = host.rank(emptyList(), PlumbdropweightScheme.BALANCED, 5)
         assertTrue(ranking.top.isEmpty())
         assertTrue(ranking.invalidIds.isEmpty())
@@ -66,7 +66,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun NaN 条目标记为非法且不进排序() {
+    fun `NaN 条目标记为非法且不进排序`() {
         val items = listOf(
             PlumbdropweightItem("X", Double.NaN, 2.0),
             PlumbdropweightItem("Y", 8.0, 1.0)
@@ -92,7 +92,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 全部线长为零时得分落零不产生 NaN() {
+    fun `全部线长为零时得分落零不产生 NaN`() {
         val items = listOf(
             PlumbdropweightItem("P", 0.0, 1.0),
             PlumbdropweightItem("Q", 0.0, 2.0)
@@ -132,7 +132,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 汇总平均分按 TopK 条数计算() {
+    fun `汇总平均分按 TopK 条数计算`() {
         val ranking = host.rank(sampleItems(), PlumbdropweightScheme.BALANCED, 2)
         val batch = stats.summarize(ranking)
         assertEquals(2, batch.topCount)

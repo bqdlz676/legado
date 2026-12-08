@@ -94,7 +94,7 @@ class HorizontalPaginationPlanTest {
 
     @Test
     fun `主题切换 同一正文换主题序号页表不变而墨色阶与高对比开关跟随`() {
-        const val body = 18
+        val body = 18
         val light = horizontal(HorizontalPaginationPlan.plan(input(paragraphs(body), theme = 0, width = 360)))
         val night = horizontal(HorizontalPaginationPlan.plan(input(paragraphs(body), theme = 3, width = 360)))
 

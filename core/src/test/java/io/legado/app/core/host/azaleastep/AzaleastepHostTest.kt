@@ -49,7 +49,7 @@ class AzaleastepHostTest {
     }
 
     @Test
-    fun `boundary 0.2 equals later phase early`() {
+    fun `boundary 0_2 equals later phase early`() {
         val h = host()
         analyze(h, 0.2)
         assertEquals(FlowerPhase.EARLY, h.state.phase)
@@ -60,7 +60,7 @@ class AzaleastepHostTest {
     }
 
     @Test
-    fun `progress just under 0.4 stays early`() {
+    fun `progress just under 0_4 stays early`() {
         val h = host()
         analyze(h, 0.39)
         assertEquals(FlowerPhase.EARLY, h.state.phase)
@@ -68,7 +68,7 @@ class AzaleastepHostTest {
     }
 
     @Test
-    fun `boundary 0.4 equals later phase half`() {
+    fun `boundary 0_4 equals later phase half`() {
         val h = host()
         analyze(h, 0.4)
         assertEquals(FlowerPhase.HALF, h.state.phase)
@@ -86,7 +86,7 @@ class AzaleastepHostTest {
     }
 
     @Test
-    fun `boundary 0.6 equals later phase full`() {
+    fun `boundary 0_6 equals later phase full`() {
         val h = host()
         analyze(h, 0.6)
         assertEquals(FlowerPhase.FULL, h.state.phase)
@@ -96,7 +96,7 @@ class AzaleastepHostTest {
     }
 
     @Test
-    fun `progress just under 0.8 stays full`() {
+    fun `progress just under 0_8 stays full`() {
         val h = host()
         analyze(h, 0.79)
         assertEquals(FlowerPhase.FULL, h.state.phase)
@@ -104,7 +104,7 @@ class AzaleastepHostTest {
     }
 
     @Test
-    fun `boundary 0.8 equals later phase wilt`() {
+    fun `boundary 0_8 equals later phase wilt`() {
         val h = host()
         analyze(h, 0.8)
         assertEquals(FlowerPhase.WILT, h.state.phase)

@@ -124,7 +124,7 @@ class SharedStoreRegistryTest {
         doneGate.await()
 
         assertEquals(1, calls.get())
-        assertEquals(threads, instances.size())
+        assertEquals(threads, instances.size)
         instances.forEach { assertSame(instances[0], it) }
         assertEquals(1, registry.size())
     }

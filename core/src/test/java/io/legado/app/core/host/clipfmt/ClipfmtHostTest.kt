@@ -90,9 +90,9 @@ class ClipfmtHostTest {
     @Test
     fun `stats accumulate ready degraded empty failed`() {
         val h = host()
-        h.format("书", "作者", "章节", "正文", 1L)
-        h.format("书", "", "章节", "正文", 2L)
-        h.format("书", "作者", "章节", "", 3L)
+        h.format("书", "作者", "章节", "正文", 0, 1L)
+        h.format("书", "", "章节", "正文", 0, 2L)
+        h.format("书", "作者", "章节", "", 0, 3L)
         h.format("书", "作者", "章节", "正文", -2, 4L)
         val snap = h.stats().snapshot()
         assertEquals(4, snap["events"])
@@ -105,9 +105,9 @@ class ClipfmtHostTest {
     @Test
     fun `formatted count records every nonblank body`() {
         val h = host()
-        h.format("书", "作者", "章节", "正文", 1L)
-        h.format("书", "作者", "章节", "另一段", 2L)
-        h.format("书", "作者", "章节", "", 3L)
+        h.format("书", "作者", "章节", "正文", 0, 1L)
+        h.format("书", "作者", "章节", "另一段", 0, 2L)
+        h.format("书", "作者", "章节", "", 0, 3L)
         val snap = h.stats().snapshot()
         assertEquals(2, snap["formatted"])
     }
@@ -115,8 +115,8 @@ class ClipfmtHostTest {
     @Test
     fun `meta missing accumulates across reports`() {
         val h = host()
-        h.format("", "作者", "章节", "正文", 1L)
-        h.format("书", "", "", "正文", 2L)
+        h.format("", "作者", "章节", "正文", 0, 1L)
+        h.format("书", "", "", "正文", 0, 2L)
         val snap = h.stats().snapshot()
         assertEquals(3, snap["metaMissing"])
     }
@@ -124,7 +124,7 @@ class ClipfmtHostTest {
     @Test
     fun `reset returns empty stage and blank state`() {
         val h = host()
-        h.format("书", "作者", "章节", "正文", 100L)
+        h.format("书", "作者", "章节", "正文", 0, 100L)
         h.accept(FormatEvent.Reset)
         assertEquals(FormatStage.Empty, h.stage())
         assertEquals("", h.state().plain)

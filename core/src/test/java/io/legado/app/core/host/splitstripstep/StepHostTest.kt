@@ -27,12 +27,12 @@ class StepHostTest {
     }
 
     @Test
-    fun `0.8 到 2 毫米之间入丝篾`() {
+    fun `0_8 到 2 毫米之间入丝篾`() {
         assertEquals(StepTier.SILK, StepHost.classify(StepInput(1.5)).tier)
     }
 
     @Test
-    fun `窄于 0.8 毫米入发丝篾`() {
+    fun `窄于 0_8 毫米入发丝篾`() {
         assertEquals(StepTier.HAIR, StepHost.classify(StepInput(0.5)).tier)
     }
 
@@ -52,7 +52,7 @@ class StepHostTest {
     }
 
     @Test
-    fun `边界 0.8 归发丝篾`() {
+    fun `边界 0_8 归发丝篾`() {
         assertEquals(StepTier.HAIR, StepHost.classify(StepInput(0.8)).tier)
     }
 
