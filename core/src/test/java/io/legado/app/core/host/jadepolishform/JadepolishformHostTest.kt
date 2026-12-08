@@ -190,4 +190,39 @@ class JadepolishformHostTest {
         assertEquals(1, counts[JadepolishformError.DIM_NON_POSITIVE])
         assertEquals(1, counts[JadepolishformError.SHAPE_UNKNOWN])
     }
+
+    @Test
+    fun `hardness band boundaries`() {
+        assertEquals("中等", host.describeHardness(3.5))
+        assertEquals("偏硬", host.describeHardness(6.5))
+    }
+
+    @Test
+    fun `volume grade boundaries`() {
+        assertEquals("小料", host.describeVolume(5000.0))
+        assertEquals("中料", host.describeVolume(50000.0))
+    }
+
+    @Test
+    fun `low yield grade flat`() {
+        assertEquals("平", host.describeYield(0.3))
+    }
+
+    @Test
+    fun `unknown shape retention zero`() {
+        assertEquals(0.0, host.retentionOf("vase"), delta)
+    }
+
+    @Test
+    fun `removal rate decays below base`() {
+        val rate = host.removalRate(6.0)
+        assertTrue(rate > 0.0)
+        assertTrue(rate < 120.0)
+    }
+
+    @Test
+    fun `validate collects multiple issues`() {
+        val issues = host.validate(JadepolishformInput(-1.0, 30.0, 8.0, 5.0, "vase"))
+        assertEquals(2, issues.size)
+    }
 }
