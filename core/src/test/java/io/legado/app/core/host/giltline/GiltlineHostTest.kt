@@ -182,4 +182,30 @@ class GiltlineHostTest {
         assertEquals(13, s.headMargin)
         assertEquals(14, s.tailMargin)
     }
+
+    @Test
+    fun `间距恰在上限边界不被钳制`() {
+        val h = GiltlineHost()
+        val r = h.diagnose(LineInput(width = 100, spacing = 50, nowMs = 1000L))
+        assertTrue(r is LineResult.Ready)
+        assertEquals(0, h.stats().clampedCount)
+    }
+
+    @Test
+    fun `综合批次就绪偏移钳制空态失败分项计数回查`() {
+        val h = GiltlineHost()
+        h.diagnose(LineInput(width = 96, spacing = 12, nowMs = 1L))
+        h.diagnose(LineInput(width = 100, spacing = 12, nowMs = 2L))
+        h.diagnose(LineInput(width = 100, spacing = 60, nowMs = 3L))
+        h.diagnose(LineInput(width = 0, spacing = 12, nowMs = 4L))
+        h.diagnose(LineInput(width = 10, spacing = 0, nowMs = 5L))
+        val s = h.stats()
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(2, s.degradedCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(1, s.offsetCount)
+    }
 }
