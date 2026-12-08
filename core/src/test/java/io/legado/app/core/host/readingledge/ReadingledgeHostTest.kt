@@ -150,4 +150,22 @@ class ReadingledgeHostTest {
         val emptySnap = ReadingledgeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设台深 + 设书高两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingledgeHost()
+        h.dispatch(ReadingledgeEvent.SetDepth(200f))
+        h.dispatch(ReadingledgeEvent.SetHeight(200f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设台深 400、书高未设取下限 100，风险 = (100/400)/4 = 0.0625，不需挡条。
+    @Test
+    fun `depth only blends minimum height part`() {
+        val h = ReadingledgeHost()
+        h.dispatch(ReadingledgeEvent.SetDepth(400f))
+        assertEquals(0.0625f, h.state.slipRisk, 1e-4f)
+        assertFalse(h.state.needsRail)
+    }
 }

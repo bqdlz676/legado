@@ -4,6 +4,9 @@ import kotlin.math.ceil
 
 /**
  * 单页装填宿主（纯 JVM，可单测）。
+ * 为什么这样做：事件进、快照出，版式校验与行数 / 页尾留白估算收口在本类，
+ * 接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型。
+ *
  * 首行容量 = charsPerLine - indentChars；段后留白占 paragraphGap 行；
  * 单段超一页钳制到 linesPerPage，落 Degraded；版式越界记 INVALID 并保留旧版式。
  */

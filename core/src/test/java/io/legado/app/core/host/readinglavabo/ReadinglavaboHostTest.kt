@@ -204,4 +204,22 @@ class ReadinglavaboHostTest {
         val emptySnap = ReadinglavaboStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设盆位 + 设流速两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadinglavaboHost()
+        h.dispatch(ReadinglavaboEvent.SetBasins(6))
+        h.dispatch(ReadinglavaboEvent.SetFlow(1.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设盆位 12、流速未设取 0，便利 = 12/12×0.4 + 0/3×0.6 = 0.4，不积水。
+    @Test
+    fun `basins only blends zero flow part`() {
+        val h = ReadinglavaboHost()
+        h.dispatch(ReadinglavaboEvent.SetBasins(12))
+        assertEquals(0.4f, h.state.convenience, 1e-4f)
+        assertFalse(h.state.pooling)
+    }
 }

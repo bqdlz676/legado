@@ -119,4 +119,22 @@ class ReadingleafletHostTest {
         assertTrue(h.state.pages.isEmpty())
         assertNull(h.state.style)
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingleafletHost()
+        h.dispatch(LeafletEvent.ApplyStyle(style()))
+        h.dispatch(LeafletEvent.FillContent(listOf("甲")))
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    // 边界：合法版式应用后快照回读版式参数。
+    @Test
+    fun `applied style is read back on state`() {
+        val h = ReadingleafletHost()
+        h.dispatch(LeafletEvent.ApplyStyle(style(charsPerLine = 10, linesPerPage = 5)))
+        assertEquals(10, h.state.style!!.charsPerLine)
+        assertEquals(5, h.state.style!!.linesPerPage)
+    }
 }
