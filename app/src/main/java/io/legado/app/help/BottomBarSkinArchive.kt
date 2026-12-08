@@ -10,11 +10,22 @@ import java.util.zip.ZipInputStream
 
 object BottomBarSkinArchive {
 
+    /** 整个压缩流读取上界（字节）；先在流入口截断，防止超大包先耗尽内存再解压。 */
     const val MAX_ARCHIVE_BYTES = 16 * 1024 * 1024
+
+    /** 单条目解压上界（字节）；单条撑爆会把其余图集一并压垮，故单独封顶。 */
     const val MAX_ENTRY_BYTES = 8 * 1024 * 1024
+
+    /** 解压后全部内容累计上界（字节）；与单条目限额并列，防多条目堆积变相超限。 */
     const val MAX_TOTAL_BYTES = 32 * 1024 * 1024
+
+    /** 压缩包条目数上界；限制条目数防止解压过程被海量碎条目拖慢。 */
     const val MAX_ENTRIES = 64
 
+    /**
+     * 解压图集包到暂存目录，只收合法图片；路径穿越回卷到目录内。
+     * 为什么出错即清目录：无图、条目超限、体积超限一律删掉暂存目录再抛错，不留半成品缓存。
+     */
     fun extract(input: InputStream, destination: File): List<File> {
         destination.deleteRecursively()
         require(destination.mkdirs()) { "cannot create staging directory" }

@@ -4,6 +4,7 @@ import io.legado.app.help.BottomBarSkinFormat.Entry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -134,6 +135,17 @@ class BottomBarSkinFormatTest {
         val longName = BottomBarSkinFormat.sanitizeImageName("😀".repeat(128) + ".webp")!!
         assertTrue(longName.endsWith(".webp"))
         assertTrue(longName.toByteArray().size <= BottomBarSkinFormat.MAX_IMAGE_NAME_BYTES)
+    }
+
+    @Test
+    fun `addImageNameSuffix inserts suffix before extension and rejects no dot`() {
+        assertEquals(
+            "home_selected_2.png",
+            BottomBarSkinFormat.addImageNameSuffix("home_selected.png", "_2"),
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            BottomBarSkinFormat.addImageNameSuffix("noext", "_2")
+        }
     }
 
     @Test
