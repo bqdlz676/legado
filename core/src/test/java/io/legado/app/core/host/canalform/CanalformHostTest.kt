@@ -176,4 +176,84 @@ class CanalformHostTest {
         assertEquals(2.0, other.depth, 1e-12)
         assertTrue(other.discharge > h.state.discharge)
     }
+
+    @Test
+    fun `meet target discharge threshold and non positive target`() {
+        val h = host()
+        inspect(h)
+        assertTrue(h.meetsTarget(0.0))
+        assertFalse(h.meetsTarget(h.state.discharge + 100.0))
+        assertFalse(h.meetsTarget(-1.0))
+    }
+
+    @Test
+    fun `ratio to target falls back for non positive`() {
+        val h = host()
+        inspect(h)
+        assertEquals(1.0, h.ratioToTarget(h.state.discharge), 1e-9)
+        assertEquals(0.0, h.ratioToTarget(0.0), 1e-9)
+        assertEquals(0.0, host().ratioToTarget(1.0), 1e-9)
+    }
+
+    @Test
+    fun `perimeter area ratio unresolved zero`() {
+        val h = host()
+        inspect(h)
+        assertEquals(h.state.wetPerimeter / h.state.area, h.perimeterAreaRatio(), 1e-9)
+        assertEquals(0.0, host().perimeterAreaRatio(), 1e-9)
+    }
+
+    @Test
+    fun `single dimension validators finite and sign`() {
+        val h = host()
+        assertTrue(h.isWidthValid(1.0))
+        assertFalse(h.isWidthValid(Double.NaN))
+        assertTrue(h.isSideValid(0.5))
+        assertFalse(h.isSlopeValid(0.0))
+        assertFalse(h.isRoughValid(0.0))
+    }
+
+    @Test
+    fun `section compact carries five keys`() {
+        val h = host()
+        inspect(h)
+        val compact = h.sectionCompact()
+        assertEquals(5, compact.size)
+        assertTrue(compact.containsKey("discharge"))
+    }
+
+    @Test
+    fun `velocity at radius non positive fallback`() {
+        val h = host()
+        inspect(h)
+        assertTrue(h.velocityAtRadius(1.0) > 0.0)
+        assertEquals(0.0, h.velocityAtRadius(-1.0), 1e-9)
+    }
+
+    @Test
+    fun `discharge at area velocity non positive fallback`() {
+        val h = host()
+        assertEquals(2.0, h.dischargeAt(2.0, 1.0), 1e-9)
+        assertEquals(0.0, h.dischargeAt(0.0, 1.0), 1e-9)
+        assertEquals(0.0, h.dischargeAt(2.0, -1.0), 1e-9)
+    }
+
+    @Test
+    fun `capacity at invalid depth and fresh host empty`() {
+        val h = host()
+        inspect(h)
+        val bad = h.capacityAtDepth(-1.0)
+        assertFalse(bad.resolved)
+        assertEquals(CanalFormReason.DEPTH_NEG, bad.reason)
+        assertTrue(host().capacityAtDepth(1.0).resolved.not())
+    }
+
+    @Test
+    fun `batch ledger mean failure rate and bucket coverage`() {
+        val h = host()
+        inspect(h)
+        assertEquals(h.state.discharge, h.stats.meanDischarge, 1e-9)
+        assertEquals(0.0, h.stats.failureRate, 1e-9)
+        assertTrue(h.stats.failureBucketsCovered)
+    }
 }

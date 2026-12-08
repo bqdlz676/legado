@@ -230,4 +230,23 @@ class CardModelNormalizeContractTest {
         val out = result as Normalized
         assertEquals(listOf("alpha", "mid", "zeta"), out.cards.map { it.key })
     }
+
+    @Test
+    fun `over limit batch falls to insufficient data`() {
+        val batch = List(CardModelNormalizeContract.MAX_CARDS_PER_BATCH + 1) { index ->
+            raw("book-$index", order = index)
+        }
+        val result = normalize(batch)
+        assertTrue(result is InsufficientData)
+        assertTrue((result as InsufficientData).reason.contains("上限"))
+    }
+
+    @Test
+    fun `subtitle wrong type rejects card`() {
+        val bad = raw("x").copy(subtitle = RawField.WrongType("text", "boolean"))
+        val result = normalize(listOf(bad))
+        assertTrue(result is Rejected)
+        val rejected = result as Rejected
+        assertTrue(rejected.rejected.first().reason.contains("subtitle"))
+    }
 }

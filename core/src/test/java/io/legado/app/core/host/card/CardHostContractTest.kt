@@ -182,4 +182,43 @@ class CardHostContractTest {
         assertEquals("缺省阴影为无投影", ShadowTier.None, noop.shadowTier(CardInteraction.Idle))
         assertFalse("缺省不叠加颗粒", noop.grain().enabled)
     }
+
+    @Test
+    fun `press start and release round trip interaction`() {
+        val pressing = CardHostReducer.reduce(initial(), CardHostAction.PressStart)
+        assertEquals(CardInteraction.Pressing, pressing.next.interaction)
+
+        val releasedIdle = CardHostReducer.reduce(pressing.next, CardHostAction.PressRelease)
+        assertEquals(CardInteraction.Idle, releasedIdle.next.interaction)
+
+        val selected = CardHostReducer.reduce(initial().copy(selected = true), CardHostAction.PressStart)
+        val releasedSelected = CardHostReducer.reduce(selected.next, CardHostAction.PressRelease)
+        assertEquals(CardInteraction.Selected, releasedSelected.next.interaction)
+    }
+
+    @Test
+    fun `set visible toggles overlay visibility`() {
+        val hidden = CardHostReducer.reduce(initial(), CardHostAction.SetVisible(false))
+        assertFalse(hidden.next.visible)
+        val shown = CardHostReducer.reduce(initial(), CardHostAction.SetVisible(true))
+        assertTrue(shown.next.visible)
+    }
+
+    @Test
+    fun `contract constants hit areas threshold and blocked set`() {
+        assertEquals(3, CardHostContract.Contract.requiredHitAreas.size)
+        assertEquals(40f, CardHostContract.Contract.SWIPE_DELETE_THRESHOLD_DP)
+        assertEquals(3, CardHostContract.Contract.blockedInteractions.size)
+    }
+
+    @Test
+    fun `swipe delete and detail tap leave state unchanged`() {
+        val disabled = initial().copy(interaction = CardInteraction.Disabled)
+        val blocked = CardHostReducer.reduce(disabled, CardHostAction.SwipeDelete)
+        assertEquals(CardInteraction.Disabled, blocked.next.interaction)
+
+        val enabled = CardHostReducer.reduce(initial(), CardHostAction.DetailTap)
+        assertEquals(CardInteraction.Idle, enabled.next.interaction)
+        assertFalse(enabled.next.selected)
+    }
 }

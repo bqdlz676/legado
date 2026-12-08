@@ -36,7 +36,7 @@ class CanalformHost {
 
     private var seeded: Boolean = false
 
-    /** 事件入口：Inspect 算断面，Reset 回空态。 */
+    /** 事件入口：Inspect 算断面，Reset 回空态；统一收口分派，外部不直接改断面结论，曼宁公式与校验顺位只此一处。 */
     fun dispatch(event: CanalFormEvent) {
         when (event) {
             is CanalFormEvent.Inspect -> inspect(event)

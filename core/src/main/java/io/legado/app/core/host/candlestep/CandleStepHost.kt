@@ -7,7 +7,7 @@ package io.legado.app.core.host.candlestep
  */
 class CandleStepHost {
 
-    /** 主入口：高度 → 阶快照。 */
+    /** 主入口：高度 → 阶快照；五档边界与等值归属只此一处查表，录入侧不另造档位，保证历史阶位可回源对账。 */
     fun classify(height: Double): CandleStepModel {
         if (!height.isFinite()) {
             return CandleStepModel.invalid(height, CandleStepModel.ERR_NAN, "高度非有限数值")

@@ -97,7 +97,7 @@ data class CardListResult(
 object CardListReducer {
 
     /**
-     * 纯函数迁移：当前列表 + 动作 → 新列表 + 结果类别。
+     * 纯函数迁移：当前列表 + 动作 → 新列表 + 结果类别；列表政策只此一处收口，宿主装配层不就地改写原列表，去重与排序口径不散落各调用点。
      */
     fun reduce(current: List<CardListItem>, action: CardListAction): CardListResult = when (action) {
         is CardListAction.Insert -> insert(current, action.item, upsert = false)
