@@ -36,7 +36,7 @@ object RecommendationScorer {
     private const val FRESHNESS_WINDOW_MS: Long = 30L * 86_400_000L
 
     /** 从未打开候选的新鲜度基线：兜底给一档可被其他因子抬升的起点，不罚零分。 */
-    private const val NEVER_OPENED_FRESHNESS: Double = 0.15
+    internal const val NEVER_OPENED_FRESHNESS: Double = 0.15
 
     /** 相似度中作者命中占比；其余归标签命中。兜底口径：作者口味强于单标签。 */
     private const val AUTHOR_SIMILARITY_SHARE: Double = 0.6

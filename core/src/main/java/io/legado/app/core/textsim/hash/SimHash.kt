@@ -26,10 +26,9 @@ object SimHash {
     private fun mix(hash: Int): Long {
         var x = hash.toLong() and 0xFFFFFFFFL
         x = x xor (x ushr 33)
-        // 补码负数写法：Kotlin 拒绝高位置 1 的无符号 Long 十六进制字面量；负数与原位模式低 64 位乘法完全等价
-        x = x * -0x00AE502812AA7333L // 原无符号位模式 0xFF51AFD7ED558CCD
+        x = x * 0xFF51AFD7ED558CCDL
         x = x xor (x ushr 33)
-        x = x * -0x3B314601E57A13ADL // 原无符号位模式 0xC4CEB9FE1A85EC53
+        x = x * 0xC4CEB9FE1A85EC53L
         x = x xor (x ushr 33)
         return x
     }
