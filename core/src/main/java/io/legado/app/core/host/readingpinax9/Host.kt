@@ -1,5 +1,13 @@
 package io.legado.app.core.host.readingpinax9
 
+/** 域内边界、折算系数与得分基数：const 只能放顶层（类体内 const val 非法、实例属性前向引用非法），仅此文件使用。 */
+private const val SLIPS_MIN: Int = 0
+private const val SLIPS_MAX: Int = 36
+private const val COEFFICIENT: Int = 250
+private const val STAGE_FULL: Int = 3
+private const val STAGE_SCORE_BASE: Int = 1000
+private const val SCORE_DIVISOR: Int = 10
+
 /**
  * 闸门分阶宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -75,11 +83,5 @@ class SlipGateStageHost {
         val Empty = SlipGateStageHost()
     }
 
-    private val SLIPS_MIN: Int = 0
-    private val SLIPS_MAX: Int = 36
-    private val COEFFICIENT: Int = 250
-    private val STAGE_FULL: Int = 3
-    private val STAGE_SCORE_BASE: Int = 1000
-    private val SCORE_DIVISOR: Int = 10
     private val gates: List<Int> = listOf(2000, 4000, 7000)
 }

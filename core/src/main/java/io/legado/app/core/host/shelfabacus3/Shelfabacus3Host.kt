@@ -7,6 +7,17 @@ import io.legado.app.core.host.shelfabacus3.Shelfabacus3Mark
 import io.legado.app.core.host.shelfabacus3.Shelfabacus3Stage
 import io.legado.app.core.host.shelfabacus3.Shelfabacus3Stats
 
+/** 说明：类体属性初始化要用它，const 只能放顶层。 */
+private const val PILLAR_MIN: Int = 8
+private const val PILLAR_MAX: Int = 60
+private const val MOULD_MIN: Int = 0
+private const val MOULD_MAX: Int = 4
+private const val CHIPPED_BELOW: Int = 14
+private const val WEIGHT_MOULD: Float = 0.6f
+private const val WEIGHT_PILLAR: Float = 0.4f
+private const val MOULD_FULL: Float = 4f
+private const val PILLAR_FULL: Float = 60f
+
 /**
  * 顶板（abacus）状态机迁移器（纯 JVM，可单测）。
  * 为什么这样做：事件进、快照出，柱宽 / 线脚钳制与崩边判定收口在本类，
@@ -22,35 +33,6 @@ import io.legado.app.core.host.shelfabacus3.Shelfabacus3Stats
  * - ⑦ 未设柱宽时线脚动作被拒，计 rejected。
  */
 class Shelfabacus3Host {
-
-    private companion object {
-        /** 柱宽下限 mm（判据①）。 */
-        const val PILLAR_MIN = 8
-
-        /** 柱宽上限 mm（判据①）。 */
-        const val PILLAR_MAX = 60
-
-        /** 线脚下限（判据②）。 */
-        const val MOULD_MIN = 0
-
-        /** 线脚上限（判据②）。 */
-        const val MOULD_MAX = 4
-
-        /** 崩边阈值：柱宽严格小于此值判 chipped（判据④）。 */
-        const val CHIPPED_BELOW = 14
-
-        /** 线脚折合利落度权重（判据③）。 */
-        const val WEIGHT_MOULD = 0.6f
-
-        /** 柱宽折合利落度权重（判据③）。 */
-        const val WEIGHT_PILLAR = 0.4f
-
-        /** 线脚归一满量程（判据③）。 */
-        const val MOULD_FULL = 4f
-
-        /** 柱宽归一满量程（判据③）。 */
-        const val PILLAR_FULL = 60f
-    }
 
     /** 当前顶板快照（不可变，外部只读）；未设柱宽时规格为零值。 */
     var state: Abacus3State = Abacus3State(

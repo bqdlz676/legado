@@ -7,6 +7,17 @@ import io.legado.app.core.host.shelfabacus2.Shelfabacus2Mark
 import io.legado.app.core.host.shelfabacus2.Shelfabacus2Stage
 import io.legado.app.core.host.shelfabacus2.Shelfabacus2Stats
 
+/** 说明：类体属性初始化要用它，const 只能放顶层。 */
+private const val PANEL_MIN: Int = 100
+private const val PANEL_MAX: Int = 900
+private const val COFFER_MIN: Int = 1
+private const val COFFER_MAX: Int = 9
+private const val GAPPY_BELOW: Int = 3
+private const val WEIGHT_PANEL: Float = 0.5f
+private const val WEIGHT_COFFER: Float = 0.5f
+private const val PANEL_DENOM: Float = 900f
+private const val COFFER_DENOM: Float = 9f
+
 /**
  * 算盘板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，盘面宽 / 格数钳制与
  * 稀疏判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型）。
@@ -20,35 +31,6 @@ import io.legado.app.core.host.shelfabacus2.Shelfabacus2Stats
  * - ⑥ 四态 Ready / Degraded（clamped/gappy）/ Empty（未设盘面）/ Failed。
  */
 class Shelfabacus2Host {
-
-    private companion object {
-        /** 盘面宽下限（判据①）。 */
-        const val PANEL_MIN = 100
-
-        /** 盘面宽上限（判据①）。 */
-        const val PANEL_MAX = 900
-
-        /** 格数下限（判据②）。 */
-        const val COFFER_MIN = 1
-
-        /** 格数上限（判据②）。 */
-        const val COFFER_MAX = 9
-
-        /** 稀疏阈值：格数严格小于此值判 gappy（判据④）。 */
-        const val GAPPY_BELOW = 3
-
-        /** 盘面宽折合铺展度权重（判据③）。 */
-        const val WEIGHT_PANEL = 0.5f
-
-        /** 格数折合铺展度权重（判据③）。 */
-        const val WEIGHT_COFFER = 0.5f
-
-        /** 盘面宽折算满额（判据③）。 */
-        const val PANEL_DENOM = 900f
-
-        /** 格数折算满额（判据③）。 */
-        const val COFFER_DENOM = 9f
-    }
 
     /** 当前算盘板快照（不可变，外部只读）；未设盘面时规格为零值。 */
     var state: Abacus2State = Abacus2State(

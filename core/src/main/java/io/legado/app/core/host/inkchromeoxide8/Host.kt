@@ -2,6 +2,17 @@ package io.legado.app.core.host.inkchromeoxide8
 
 import kotlin.math.round
 
+/** 说明：类体属性初始化要用它，const 只能放顶层。 */
+private const val CHROME_MIN: Int = 0
+private const val CHROME_MAX: Int = 10
+private const val WASH_MIN: Int = 0
+private const val WASH_MAX: Int = 4
+private const val SAMPLE_SCALE: Double = 10000.0
+private const val CHROME_WEIGHT: Double = 0.75
+private const val WASH_WEIGHT: Double = 0.25
+private const val EMA_PREV_WEIGHT: Int = 3
+private const val EMA_DIVISOR: Int = 4
+
 /**
  * 铬灰洗涤宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -127,14 +138,4 @@ class ChromeWashEmaHost {
         /** 空基线宿主。 */
         val Empty = ChromeWashEmaHost()
     }
-
-    private val CHROME_MIN: Int = 0
-    private val CHROME_MAX: Int = 10
-    private val WASH_MIN: Int = 0
-    private val WASH_MAX: Int = 4
-    private val SAMPLE_SCALE: Double = 10000.0
-    private val CHROME_WEIGHT: Double = 0.75
-    private val WASH_WEIGHT: Double = 0.25
-    private val EMA_PREV_WEIGHT: Int = 3
-    private val EMA_DIVISOR: Int = 4
 }

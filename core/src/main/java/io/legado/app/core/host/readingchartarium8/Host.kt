@@ -2,6 +2,12 @@ package io.legado.app.core.host.readingchartarium8
 
 import kotlin.math.round
 
+/** 说明：类体属性初始化要用它，const 只能放顶层。 */
+private const val SHEETS_MIN: Int = 0
+private const val SHEETS_MAX: Int = 40
+private const val BAND_MIN: Int = 16
+private const val BAND_MAX: Int = 36
+
 /**
  * 笺册闭区间命中率宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -89,9 +95,4 @@ class SheetBandRatioHost {
         /** 空基线宿主。 */
         val Empty = SheetBandRatioHost()
     }
-
-    private val SHEETS_MIN: Int = 0
-    private val SHEETS_MAX: Int = 40
-    private val BAND_MIN: Int = 16
-    private val BAND_MAX: Int = 36
 }

@@ -7,6 +7,18 @@ import io.legado.app.core.host.shelfabacus5.Shelfabacus5Mark
 import io.legado.app.core.host.shelfabacus5.Shelfabacus5Stage
 import io.legado.app.core.host.shelfabacus5.Shelfabacus5Stats
 
+/** 说明：类体属性初始化要用它，const 只能放顶层。 */
+private const val TILE_MIN: Int = 1
+private const val TILE_MAX: Int = 9
+private const val BEVEL_MIN: Int = 4
+private const val BEVEL_MAX: Int = 36
+private const val CHIPPED_BELOW: Int = 10
+private const val WEIGHT_TILE: Float = 0.55f
+private const val WEIGHT_BEVEL: Float = 0.45f
+private const val TILE_NORM: Float = 9f
+private const val BEVEL_NORM: Float = 36f
+private const val PLATE_MAX: Float = 1f
+
 /**
  * 柱顶平板（abacus）状态机迁移器（纯 JVM，可单测）。
  * 为什么这样做：事件进、快照出，板格 / 倒角钳制与缺损判定收口在本类，
@@ -21,38 +33,6 @@ import io.legado.app.core.host.shelfabacus5.Shelfabacus5Stats
  * - ⑥ 四态 Ready / Degraded（clamped / chipped）/ Empty（未设板格）/ Failed；未设板格时倒角动作被拒。
  */
 class ShelfAbacus5Host {
-
-    private companion object {
-        /** 板格数下限（判据①）。 */
-        const val TILE_MIN = 1
-
-        /** 板格数上限（判据①）。 */
-        const val TILE_MAX = 9
-
-        /** 倒角下限 mm（判据②）。 */
-        const val BEVEL_MIN = 4
-
-        /** 倒角上限 mm（判据②）。 */
-        const val BEVEL_MAX = 36
-
-        /** 缺损闸门：倒角严格小于此值判 chipped（判据④）。 */
-        const val CHIPPED_BELOW = 10
-
-        /** 板格折合平板感权重（判据③）。 */
-        const val WEIGHT_TILE = 0.55f
-
-        /** 倒角折合平板感权重（判据③）。 */
-        const val WEIGHT_BEVEL = 0.45f
-
-        /** 板格归一分母（判据③）。 */
-        const val TILE_NORM = 9f
-
-        /** 倒角归一分母 mm（判据③）。 */
-        const val BEVEL_NORM = 36f
-
-        /** 平板感归一上限（判据③）。 */
-        const val PLATE_MAX = 1f
-    }
 
     /** 当前平板快照（不可变，外部只读）；未设板格时规格为零值。 */
     var state: Abacus5State = Abacus5State(

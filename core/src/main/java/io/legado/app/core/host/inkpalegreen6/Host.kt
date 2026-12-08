@@ -2,6 +2,17 @@ package io.legado.app.core.host.inkpalegreen6
 
 import kotlin.math.floor
 
+// 粉痕/洗染域界与滞回阈值：const 只允许出现在顶层 / 命名对象 / companion，
+// 不能挂在类实例作用域；这些常量仅此文件使用，故提为顶层 private const。
+private const val CHALK_MIN: Int = 0
+private const val CHALK_MAX: Int = 9
+private const val WASH_MIN: Int = 0
+private const val WASH_MAX: Int = 2
+private const val MATTE_ON: Int = 13
+private const val MATTE_OFF: Int = 10
+private const val RICH_ON: Int = 10
+private const val RICH_OFF: Int = 7
+
 /**
  * 粉痕洗染滞回宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -112,13 +123,4 @@ class ChalkWashHysteresisHost {
         /** 空基线宿主。 */
         val Empty = ChalkWashHysteresisHost()
     }
-
-    private val CHALK_MIN: Int = 0
-    private val CHALK_MAX: Int = 9
-    private val WASH_MIN: Int = 0
-    private val WASH_MAX: Int = 2
-    private val MATTE_ON: Int = 13
-    private val MATTE_OFF: Int = 10
-    private val RICH_ON: Int = 10
-    private val RICH_OFF: Int = 7
 }

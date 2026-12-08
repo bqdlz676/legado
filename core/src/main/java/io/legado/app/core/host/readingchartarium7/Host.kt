@@ -5,6 +5,12 @@ import kotlin.math.round
 /** 桶数量：类体属性初始化要用它，必须顶层 const（类体内 const val 非法、实例属性前向引用非法）。 */
 private const val BUCKET_COUNT: Int = 6
 
+/** 说明：类体属性初始化要用它，const 只能放顶层。 */
+private const val SHEETS_MIN: Int = 0
+private const val SHEETS_MAX: Int = 40
+private const val BUCKET_DIVISOR: Int = 8
+private const val MAX_BUCKET_INDEX: Int = 5
+
 /**
  * 纸页桶直方图宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -110,9 +116,4 @@ class SheetBucketHistogramHost {
         /** 空基线宿主。 */
         val Empty = SheetBucketHistogramHost()
     }
-
-    private val SHEETS_MIN: Int = 0
-    private val SHEETS_MAX: Int = 40
-    private val BUCKET_DIVISOR: Int = 8
-    private val MAX_BUCKET_INDEX: Int = 5
 }
