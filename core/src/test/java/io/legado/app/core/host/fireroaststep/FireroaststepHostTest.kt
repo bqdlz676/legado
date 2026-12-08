@@ -117,6 +117,23 @@ class FireroaststepHostTest {
         assertFalse(host.isInBand(FireroaststepStage.FIX.code, 90.0))
     }
 
+    // 手算：预校验为 `< TEMP_MIN_C(-273.15)` 才越界，等于物理下限不越界；
+    // 该温度 ≤30℃，归摊青阶，errorCode 为 OK。
+    @Test
+    fun `温度恰等于绝对零度下限判合法归摊青`() {
+        val r = host.resolve(FireroaststepConst.TEMP_MIN_C)
+        assertEquals(FireroaststepConst.OK, r.errorCode)
+        assertEquals(FireroaststepStage.SPREAD.code, r.stageCode)
+    }
+
+    // 手算：杀青阶带为 (30, 80]，上沿 80 含边界、下沿 30 不含；
+    // 80.0 落在带内，30.0 属摊青阶不落在杀青带。
+    @Test
+    fun `阶带上沿含边界下沿不含`() {
+        assertTrue(host.isInBand(FireroaststepStage.FIX.code, FireroaststepConst.BOUNDARY_FIX_FIRST))
+        assertFalse(host.isInBand(FireroaststepStage.FIX.code, FireroaststepConst.BOUNDARY_SPREAD_FIX))
+    }
+
     @Test
     fun `工序连续覆盖判定`() {
         val results = listOf(host.resolve(20.0), host.resolve(50.0), host.resolve(100.0))

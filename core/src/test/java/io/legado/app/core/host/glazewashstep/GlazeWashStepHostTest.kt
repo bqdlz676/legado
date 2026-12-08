@@ -96,6 +96,24 @@ class GlazeWashStepHostTest {
     }
 
     @Test
+    fun `量程下限边界负五十可用落练泥`() {
+        // 手算：判定式 `<RANGE_MIN` 才越界，-50.0 等值不小于下限 → OK；
+        // 且 -50.0 < B1(0)，落 CLAY 阶。
+        val r = GlazeWashStepHost.classify(StepSpec.RANGE_MIN)
+        assertEquals(StepErrorCode.OK, r.errorCode)
+        assertEquals(GlazeStage.CLAY.index, r.stageIndex)
+    }
+
+    @Test
+    fun `量程上限边界三百可用落入窑`() {
+        // 手算：判定式 `>RANGE_MAX` 才越界，300.0 等值不大于上限 → OK；
+        // 且 300.0 ≥ B4(180)，落 KILN 阶。
+        val r = GlazeWashStepHost.classify(StepSpec.RANGE_MAX)
+        assertEquals(StepErrorCode.OK, r.errorCode)
+        assertEquals(GlazeStage.KILN.index, r.stageIndex)
+    }
+
+    @Test
     fun `重复同参判定幂等一致`() {
         val first = GlazeWashStepHost.classify(150.0)
         val second = GlazeWashStepHost.classify(150.0)

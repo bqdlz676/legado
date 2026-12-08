@@ -92,6 +92,28 @@ class ThumbslideHostTest {
     }
 
     @Test
+    fun `last page boundary does not clamp`() {
+        // 手算：totalPages=10，page=10 不满足 `>total`，走 PLAIN 分支；
+        // 仅 progress=1000 压线由 EDGE 覆盖标记，clampedCount 不增，状态仍 Ready。
+        val h = host()
+        configure(h)
+        h.dispatch(SlideThumbEvent.Probe(page = 10, nowMs = 0L))
+        assertEquals(10, h.frame.page)
+        assertEquals(1000, h.frame.progress)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(SlideThumbStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `thumb share exactly at minimum keeps twenty four`() {
+        // 手算：track=240、pages=10，份额 240/10=24，恰等于 MIN_THUMB 下限；
+        // coerceIn(24, 240) 等值不抬高也不压低，宽度保持 24。
+        val h = host()
+        configure(h, totalPages = 10, trackLength = 240)
+        assertEquals(24, h.frame.thumbWidth)
+    }
+
+    @Test
     fun `zero total pages fails configure`() {
         val h = host()
         h.dispatch(SlideThumbEvent.Configure(totalPages = 0, trackLength = 1000))

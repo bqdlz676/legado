@@ -98,6 +98,16 @@ class SugarmillStepHostTest {
         assertEquals(SugarmillStepModel.CODE_OVER_LIMIT, model.errorCode)
     }
 
+    // 量程边界：判定式 `brix > 100.0` 才超限（Host:52），上界 100 包容性；
+    // 手算 100.0 不命中超限，且 ≥ BOUND_FOUR(62) → 起锅五阶。
+    @Test
+    fun `锤度恰等于一百仍落起锅阶`() {
+        val model = SugarmillStepHost.classify(100.0)
+        assertEquals(SugarmillStepModel.CODE_OK, model.errorCode)
+        assertTrue(model.isValid)
+        assertEquals(SugarmillStepModel.STAGE_READY, model.stageCode)
+    }
+
     @Test
     fun `同一锤度两次判阶一致幂等`() {
         val first = SugarmillStepHost.classify(35.0)

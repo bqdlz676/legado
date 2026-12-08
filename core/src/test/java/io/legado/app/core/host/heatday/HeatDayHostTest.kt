@@ -106,6 +106,21 @@ class HeatDayHostTest {
         assertEquals(HeatDayState.Failed, m.state)
     }
 
+    // 手算：时间戳非法判定为 `nowMs < 0`，等于 0 不越界；单条合法序列落 Ready。
+    @Test
+    fun `nowMs 恰好为零边界仍记 Ready`() {
+        val m = host.analyze(listOf(HeatDayEntry(1, 50)), 0L)
+        assertEquals(HeatDayState.Ready, m.state)
+    }
+
+    // 手算：日序非法判定为 `dayIndex < 0`，序号 0 不越界；
+    // 单条 0 序号合法，无缺口落 Ready。
+    @Test
+    fun `日序号恰好为零边界仍记 Ready`() {
+        val m = host.analyze(listOf(HeatDayEntry(0, 50)), 1000L)
+        assertEquals(HeatDayState.Ready, m.state)
+    }
+
     @Test
     fun `严格连续日序记 Ready 计数齐全`() {
         val entries = listOf(

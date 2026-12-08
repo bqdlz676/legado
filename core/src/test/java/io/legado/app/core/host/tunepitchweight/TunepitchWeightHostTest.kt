@@ -54,6 +54,33 @@ class TunepitchWeightHostTest {
     }
 
     @Test
+    fun `TopK 为零安全夹到至少一条`() {
+        // safeK = min(max(topK, 1), size)：topK=0 下界夹到 1，空批之外不允许空截断。
+        val items = listOf(
+            TunepitchWeightItem("A", 80.0, 90.0),
+            TunepitchWeightItem("B", 70.0, 90.0)
+        )
+        val result = host.rank(items, topK = 0)
+        assertEquals(1, result.items.size)
+    }
+
+    @Test
+    fun `音准上下界闭端归一化到零与一`() {
+        // 音准分 0–100：100.0 上界 pitchNorm=1.0，0.0 下界 pitchNorm=0.0；
+        // 两条工时相同，工时得分同为中性 0.5，排序由音准决定，100 分居前。
+        val items = listOf(
+            TunepitchWeightItem("满格", 100.0, 100.0),
+            TunepitchWeightItem("零分", 0.0, 100.0)
+        )
+        val result = host.rank(items)
+        val top = result.items.first { it.id == "满格" }
+        val bottom = result.items.first { it.id == "零分" }
+        assertEquals(1.0, top.pitchNorm, 1e-9)
+        assertEquals(0.0, bottom.pitchNorm, 1e-9)
+        assertEquals("满格", result.items.first().id)
+    }
+
+    @Test
     fun `每条贡献两段占比合计为一`() {
         val items = listOf(
             TunepitchWeightItem("A", 88.0, 70.0),

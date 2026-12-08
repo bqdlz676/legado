@@ -126,6 +126,22 @@ class TuftStepHostTest {
         assertEquals(ERR_OUT_OF_RANGE, result.errorCode)
     }
 
+    /** 合法上限闭端：MAX_HEIGHT_MM=60.0，不大于上限即合法，落堆绒档。 */
+    @Test
+    fun ceilingHeightSixtyIsValidPlush() {
+        val result = classify(60.0)
+        assertEquals(ERR_OK, result.errorCode)
+        assertEquals(PLUSH.tier, result.tier)
+    }
+
+    /** 上限外第一值：60.1 > 60.0 越界，判 ERR_OUT_OF_RANGE，兜底阶位 0。 */
+    @Test
+    fun oneOverCeilingSixtyOneReturnsOutOfRange() {
+        val result = classify(60.1)
+        assertEquals(ERR_OUT_OF_RANGE, result.errorCode)
+        assertEquals(0, result.tier)
+    }
+
     /** 幂等：同一绒高连判两次，阶位与边界一致。 */
     @Test
     fun classifyIsIdempotent() {
