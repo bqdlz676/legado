@@ -197,6 +197,27 @@ class InkblotHostTest {
     }
 
     @Test
+    fun `non finite concentration enters failed`() {
+        val h = InkblotHost()
+        h.dispatch(InkblotEvent.SetRadius(2f))
+        h.dispatch(InkblotEvent.SetConcentration(Float.NaN))
+        assertEquals(InkblotStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        h.dispatch(InkblotEvent.SetConcentration(0.5f))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(InkblotMark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `infinite concentration enters failed`() {
+        val h = InkblotHost()
+        h.dispatch(InkblotEvent.SetRadius(2f))
+        h.dispatch(InkblotEvent.SetConcentration(Float.POSITIVE_INFINITY))
+        assertEquals(InkblotStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+    }
+
+    @Test
     fun `reset after failed clears reason and mark`() {
         val h = InkblotHost()
         h.dispatch(InkblotEvent.SetRadius(2f))
