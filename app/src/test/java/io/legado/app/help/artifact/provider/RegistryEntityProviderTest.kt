@@ -113,7 +113,7 @@ class RegistryEntityProviderTest {
         val provider = RegistryEntityProvider()
         val content = provider.query("白马寺", "temple", null)
         assertNotNull(content)
-        assertTrue(content.source != MISSING_SOURCE)
+        assertFalse(content.source == MISSING_SOURCE)
         assertTrue(content.headline.isNotBlank())
         assertTrue(content.body.isNotBlank())
         assertTrue(content.detail.isNotBlank())
@@ -133,7 +133,7 @@ class RegistryEntityProviderTest {
 
         // 无关联地名的条目不挂地图按钮，不造占位地名。
         val sword = provider.query("龙泉", "sword", null)
-        assertTrue(sword.actions.filterIsInstance<Action.OpenMap>().isEmpty())
+        assertEquals(emptyList<Action.OpenMap>(), sword.actions.filterIsInstance<Action.OpenMap>())
     }
 
     @Test
@@ -144,7 +144,7 @@ class RegistryEntityProviderTest {
         )
         val provider = RegistryEntityProvider(seedSource = FakeSource(mapOf("landscape" to duplicates)))
         val content = provider.query("庐山", "mountain", null)
-        assertTrue(content.source != MISSING_SOURCE)
+        assertFalse(content.source == MISSING_SOURCE)
         assertEquals("landscape-lushan-a", content.actions.filterIsInstance<Action.OpenArtifact>().first().artifactId)
         assertEquals(2, content.candidates.size)
         assertTrue(content.body.contains("疑似"))
@@ -156,7 +156,7 @@ class RegistryEntityProviderTest {
         // deity-08 社神（别名「后土」）与 deity-25 五神·后土（主名「后土」）同名异轨；
         // 两条都必须进 candidates，首条取种子序首位，另一条不得被 first-hit 静默丢弃。
         val content = provider.query("后土", "deity", null)
-        assertTrue(content.source != MISSING_SOURCE)
+        assertFalse(content.source == MISSING_SOURCE)
         // 期望主名从种子表回取：别名挂「后土」的那条条目，其 name 即首条 token；
         // 与种子现状做一致性对比，不把种子主名写成固定字面量，种子改名时断言不随之漂移。
         val aliasEntry = io.legado.app.help.artifact.seed.ArtifactSeedTable
@@ -178,9 +178,9 @@ class RegistryEntityProviderTest {
             assertTrue("${registration.id} 种子不应为空", seeds.isNotEmpty())
             val first = seeds.first()
             val content = provider.query(first.name, registration.schemaType ?: registration.id, null)
-            assertTrue(
+            assertFalse(
                 "${registration.id} 首条「${first.name}」应被本类 type 命中",
-                content.source != MISSING_SOURCE,
+                content.source == MISSING_SOURCE,
             )
             assertEquals(first.name, content.token)
         }
@@ -215,7 +215,7 @@ class RegistryEntityProviderTest {
         )
         bySystem.forEach { (type, name) ->
             val hit = provider.query(name, type, null)
-            assertTrue("$type 路由结果缺少有效来源（source 不应为 MISSING）", hit.source != MISSING_SOURCE)
+            assertFalse("$type 路由结果缺少有效来源（source 不应为 MISSING）", hit.source == MISSING_SOURCE)
             assertEquals(name, hit.token)
         }
         // 一级跳转动作：artifactId 为 deity 条目 id，动作类别固定 "deity"，不带四体系 wire。
@@ -232,7 +232,7 @@ class RegistryEntityProviderTest {
         // 仅土地（deity-45，S-11 待核）仍为骨架：duty/body/detail 空；气泡 body 兜底到 headline，
         // 再兜底到条目名，不得出空气泡。其余 C/D 条目已回填史源句，body 不再走兜底。
         val content = provider.query("土地", "folk", null)
-        assertTrue(content.source != MISSING_SOURCE)
+        assertFalse(content.source == MISSING_SOURCE)
         assertTrue("骨架条目「土地」气泡 body 不得为空", content.body.isNotBlank())
         assertTrue(content.body == content.headline || content.body == content.token)
     }

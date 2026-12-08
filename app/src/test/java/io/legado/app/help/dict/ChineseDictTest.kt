@@ -140,8 +140,8 @@ class ChineseDictTest {
     fun `getUsage unknown returns empty list not null`() {
         val usage = ChineseDict.getUsage('龘')
         assertNotNull("用例列表永不返回 null", usage)
-        assertTrue(usage.isEmpty())
-        assertTrue(ChineseDict.getUsage("天下").isEmpty())
+        assertEquals(emptyList<String>(), usage)
+        assertEquals(emptyList<String>(), ChineseDict.getUsage("天下"))
     }
 
     // ---------- wordAt ----------
@@ -297,7 +297,7 @@ class ChineseDictTest {
             .filter { ChineseDict.getChar(it) == null }
             .map { it.toString() }
             .toList()
-        assertTrue("《隐公元年》未收字头：$missing", missing.isEmpty())
+        assertEquals(emptyList<String>(), missing)
     }
 
     // ---------- 种子字段齐备性全量扫描 ----------
