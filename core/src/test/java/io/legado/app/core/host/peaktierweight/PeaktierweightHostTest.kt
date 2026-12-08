@@ -117,6 +117,18 @@ class PeaktierweightHostTest {
         assertEquals(2, report.entries.size)
     }
 
+    /** 无穷工时：有限性前置兜底为零工时，不产生 Inf/NaN 得分（safeHours/hourScore/maxHours 三处同口径）。 */
+    @Test
+    fun `无穷工时按零兜底得分有限`() {
+        val items = listOf(
+            PeaktierweightItem("A", 10, Double.POSITIVE_INFINITY),
+            PeaktierweightItem("B", 6, 2.0),
+        )
+        val report = host.rankAll(items, PeaktierweightScheme.BALANCED)
+        assertEquals(2, report.entries.size)
+        assertTrue(report.entries.all { it.score.isFinite() })
+    }
+
     /** 并列次序：同分按编号升序，结果稳定。 */
     @Test
     fun `同分按编号升序`() {

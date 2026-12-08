@@ -75,6 +75,15 @@ class PoundRateWeightHostTest {
         assertEquals(PoundRateWeightCode.NOT_FINITE, invalid(host.rank(bad, PoundRateScheme.BALANCED, 3)).code)
     }
 
+    // 特殊值 ±Inf：validate 先过 isFinite（Host:66），无穷不被归一化夹紧，落 NOT_FINITE。
+    @Test
+    fun `无穷速率与耗用判非有限`() {
+        val infRate = listOf(PoundRateWeightItem("X", Double.POSITIVE_INFINITY, 5.0))
+        assertEquals(PoundRateWeightCode.NOT_FINITE, invalid(host.rank(infRate, PoundRateScheme.BALANCED, 3)).code)
+        val negInfUse = listOf(PoundRateWeightItem("Y", 10.0, Double.NEGATIVE_INFINITY))
+        assertEquals(PoundRateWeightCode.NOT_FINITE, invalid(host.rank(negInfUse, PoundRateScheme.BALANCED, 3)).code)
+    }
+
     @Test
     fun `全相等条目归一不除零且得分相等`() {
         val same = listOf(

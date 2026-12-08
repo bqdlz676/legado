@@ -56,6 +56,20 @@ class SiftWeightHostTest {
         assertEquals(SiftErr.NAN_OR_INFINITE, err)
     }
 
+    // 净率端点包容：判定式 `<0` / `>1` 排他（Host:13），0.0 与 1.0 均落 OK，耗篾非负。
+    @Test
+    fun `净率零与一为合法端点`() {
+        assertEquals(SiftErr.OK, host.validate(batch("lo", 0.0, 30.0)))
+        assertEquals(SiftErr.OK, host.validate(batch("hi", 1.0, 30.0)))
+    }
+
+    // 特殊值 ±Inf：validate 先过 isFinite（Host:11），无穷不落区间闸，落 NAN_OR_INFINITE。
+    @Test
+    fun `无穷净率与耗篾判非有限`() {
+        assertEquals(SiftErr.NAN_OR_INFINITE, host.validate(batch("A", Double.POSITIVE_INFINITY, 30.0)))
+        assertEquals(SiftErr.NAN_OR_INFINITE, host.validate(batch("B", 0.6, Double.NEGATIVE_INFINITY)))
+    }
+
     @Test
     fun `TopK 超过批次规模时截断为全量`() {
         val batches = listOf(batch("A", 0.6, 30.0), batch("B", 0.5, 40.0))

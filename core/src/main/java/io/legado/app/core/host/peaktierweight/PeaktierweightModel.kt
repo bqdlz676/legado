@@ -79,10 +79,10 @@ object PeaktierweightCalc {
      * 防除零：最大工时为 0（全零工时）时效率分置 0.0；负工时按 0 工时处理。
      */
     fun hourScore(item: PeaktierweightItem, maxHours: Double): Double {
-        if (maxHours <= 0.0 || maxHours.isNaN()) {
+        if (maxHours <= 0.0 || !maxHours.isFinite()) {
             return 0.0
         }
-        val safeHours = if (item.hours >= 0.0 && !item.hours.isNaN()) item.hours else 0.0
+        val safeHours = if (item.hours >= 0.0 && item.hours.isFinite()) item.hours else 0.0
         return 1.0 - safeHours / maxHours
     }
 
@@ -131,9 +131,9 @@ object PeaktierweightCalc {
         return if (item.capacity >= 0) item.capacity else 0
     }
 
-    /** 工时安全值：负工时或 NaN 按 0 工时计，不污染工时归一化。 */
+    /** 工时安全值：负工时、NaN 或无穷按 0 工时计，不污染工时归一化。 */
     fun safeHours(item: PeaktierweightItem): Double {
-        return if (item.hours >= 0.0 && !item.hours.isNaN()) item.hours else 0.0
+        return if (item.hours >= 0.0 && item.hours.isFinite()) item.hours else 0.0
     }
 
     /** 权重和校验：两套方案笔位权重与工时权重之和都应为 1.0，便于自检系数配平。 */

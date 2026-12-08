@@ -135,4 +135,13 @@ class SieveWeightHostTest {
         assertTrue(!q.qualified)
         assertEquals("purity_below_floor", q.reason)
     }
+
+    /** 损失恰高于上限：10.01 >10 落损失闸，原因键为 loss_above_ceiling；净度已达下限。 */
+    @Test
+    fun lossJustAboveCeilingRejected() {
+        // 手算：purity=90.0 不满足 <85；loss=10.01 >10 命中损失闸 → false。
+        val q = host.qualify(BatchRecord("high", 90.0, 10.01))
+        assertTrue(!q.qualified)
+        assertEquals("loss_above_ceiling", q.reason)
+    }
 }
