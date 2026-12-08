@@ -130,4 +130,41 @@ class JunkFormHostTest {
         assertTrue(text.isNotBlank())
         assertTrue(text.contains("长宽比"))
     }
+
+    @Test
+    fun `成功率为成功数除以总数`() {
+        val statsHost = JunkFormStatsHost()
+        val results = listOf(host.analyze(normalHull()), host.analyze(HullSample(0.0, 3.0, 1.5)))
+        val stats = statsHost.summarize(results)
+        assertEquals(0.5, statsHost.successRate(stats), 1e-9)
+    }
+
+    @Test
+    fun `瘦长计数按长宽比阈值统计`() {
+        val results = listOf(host.analyze(normalHull()))
+        assertEquals(0, JunkFormStatsHost().slenderCount(results, 6.0))
+    }
+
+    @Test
+    fun `稳性裕度为指数减充足阈值`() {
+        val res = host.analyze(normalHull()) as JunkFormResult.Success
+        assertEquals(res.value.stabilityIndex - 0.15, host.stabilityMargin(res.value), 1e-9)
+    }
+
+    @Test
+    fun `吃宽比船宽非正回退零`() {
+        assertEquals(0.0, host.draftBeamRatio(HullSample(12.0, 0.0, 1.0)), 1e-9)
+    }
+
+    @Test
+    fun `常规船型量级标记为常规`() {
+        assertEquals(HullMagnitude.NORMAL, host.magnitudeOf(normalHull()))
+    }
+
+    @Test
+    fun `体积估算非有限值回退零`() {
+        val res = host.analyze(normalHull()) as JunkFormResult.Success
+        val badSample = HullSample(Double.NaN, 3.0, 1.5)
+        assertEquals(0.0, host.displacementEstimate(badSample, res.value), 1e-9)
+    }
 }

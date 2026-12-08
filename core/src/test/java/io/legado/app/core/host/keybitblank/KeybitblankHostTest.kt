@@ -210,4 +210,28 @@ class KeybitblankHostTest {
         assertEquals(0, snap["undersizeCount"])
         assertEquals(0, snap["invalidCount"])
     }
+
+    @Test
+    fun `negative spring falls invalid failed stage`() {
+        val h = host()
+        inspect(h, 60.0, 30.0, -1, 5)
+        assertEquals(BlankMark.INVALID, h.lastMark)
+        assertEquals(BlankStage.Failed, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `overlimit tooth reports oversize case`() {
+        val h = host()
+        inspect(h, 60.0, 30.0, 4, 40)
+        assertEquals(BlankReason.OVERSIZE, h.state.reason)
+    }
+
+    @Test
+    fun `reset keeps accumulated nan count`() {
+        val h = host()
+        inspect(h, Double.NaN, 30.0, 4, 5)
+        h.dispatch(BlankEvent.Reset)
+        assertEquals(1, h.stats.nanCount)
+    }
 }

@@ -127,4 +127,31 @@ class JumpmarkHostTest {
         assertEquals(MarkStage.Empty, h.stage())
         assertTrue(h.state().stableKey.isEmpty())
     }
+
+    @Test
+    fun `reset keeps accumulated generated invalid and clamped counts`() {
+        val h = host()
+        h.generate(5, 20, 1L)
+        h.generate(-1, 10, 2L)
+        h.accept(MarkEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(2, snap["generated"])
+        assertEquals(1, snap["invalid"])
+    }
+
+    @Test
+    fun `two clamps accumulate clamped count`() {
+        val h = host()
+        h.generate(3, -5, 1L)
+        h.generate(4, 120, 2L)
+        assertEquals(2, h.stats().snapshot()["clamped"])
+    }
+
+    @Test
+    fun `fresh host stats all zero`() {
+        val snap = host().stats().snapshot()
+        assertEquals(0, snap["generated"])
+        assertEquals(0, snap["invalid"])
+        assertEquals(0, snap["clamped"])
+    }
 }
