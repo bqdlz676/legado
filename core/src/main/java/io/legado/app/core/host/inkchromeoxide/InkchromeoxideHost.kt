@@ -85,9 +85,6 @@ class InkchromeoxideHost {
     /** 是否已设碱比；用于区分首次下发与同值幂等。 */
     private var alkaliSet: Boolean = false
 
-    /** 上一条原始绿份；用于判据⑤幂等比对。 */
-    private var rawGreen: Int? = null
-
     /** 上一条原始碱比；用于判据⑤幂等比对。 */
     private var rawAlkali: Float? = null
 
@@ -117,7 +114,6 @@ class InkchromeoxideHost {
         }
         val clamped = raw < GREEN_MIN || raw > GREEN_MAX
         green = raw.coerceIn(GREEN_MIN, GREEN_MAX)
-        rawGreen = raw
         greenSet = true
         if (clamped) {
             degraded = true
@@ -186,7 +182,6 @@ class InkchromeoxideHost {
         alkali = 0f
         greenSet = false
         alkaliSet = false
-        rawGreen = null
         rawAlkali = null
         degraded = false
         reason = null

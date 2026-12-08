@@ -166,8 +166,8 @@ class ShelfvittaHost {
 
     /** 牢固度：带宽/200×0.45 + 系结数/8×0.55，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun bindingOf(): Float {
-        val bandPart = (band ?: 0).toFloat() / 200f * WEIGHT_BAND
-        val tiesPart = ties.toFloat() / 8f * WEIGHT_TIES
+        val bandPart = (band ?: 0).toFloat() / BAND_MAX * WEIGHT_BAND
+        val tiesPart = ties.toFloat() / TIES_MAX * WEIGHT_TIES
         val raw = minOf(1f, bandPart + tiesPart)
         return raw.coerceIn(0f, 1f)
     }

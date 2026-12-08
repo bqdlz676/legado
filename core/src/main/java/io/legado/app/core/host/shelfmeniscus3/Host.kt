@@ -34,7 +34,7 @@ class RimHost {
     )
 
     /** 综合弯度分：边缘权重 0.55，弯度权重 0.45。 */
-    fun score(): Double = 0.55 * (model.rim / 200.0) + 0.45 * (model.bow / 64.0)
+    fun score(): Double = WEIGHT_RIM * (model.rim / RIM_MAX.toDouble()) + WEIGHT_BOW * (model.bow / BOW_MAX.toDouble())
 
     /** 当前不可变状态。 */
     fun state(): RimModel = model
@@ -55,34 +55,34 @@ class RimHost {
             stats.rejectedCount++
             return
         }
-        val newRim = rawRim.coerceIn(0, 200)
-        val newBow = rawBow.coerceIn(0, 64)
+        val newRim = rawRim.coerceIn(0, RIM_MAX)
+        val newBow = rawBow.coerceIn(0, BOW_MAX)
         val clamped = newRim != rawRim || newBow != rawBow
         // 守卫口径：rim/bow 本次都被改写，才回读对应 flag；未改写字段保留旧值。
         val rimSet = true
         val bowSet = true
-        val sharp = if (rimSet) newRim >= 150 else model.sharp
-        val bowed = if (bowSet) newBow >= 48 else model.bowed
+        val sharp = if (rimSet) newRim >= SHARP_MIN else model.sharp
+        val bowed = if (bowSet) newBow >= BOWED_MIN else model.bowed
         commit(RimModel(newRim, newBow, sharp, bowed), clamped)
     }
 
     private fun onFile(delta: Int) {
         val rawRim = model.rim + delta
-        val newRim = rawRim.coerceIn(0, 200)
+        val newRim = rawRim.coerceIn(0, RIM_MAX)
         val clamped = newRim != rawRim
         // 守卫：rim 本次改写才回读 sharp；bow 未改写，bowed 保留旧值。
-        val sharp = newRim >= 150
+        val sharp = newRim >= SHARP_MIN
         val bowed = model.bowed
         commit(RimModel(newRim, model.bow, sharp, bowed), clamped)
     }
 
     private fun onDepress(delta: Int) {
         val rawBow = model.bow + delta
-        val newBow = rawBow.coerceIn(0, 64)
+        val newBow = rawBow.coerceIn(0, BOW_MAX)
         val clamped = newBow != rawBow
         // 守卫：bow 本次改写才回读 bowed；rim 未改写，sharp 保留旧值。
         val sharp = model.sharp
-        val bowed = newBow >= 48
+        val bowed = newBow >= BOWED_MIN
         commit(RimModel(model.rim, newBow, sharp, bowed), clamped)
     }
 
@@ -114,5 +114,23 @@ class RimHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = RimHost()
+
+        /** 边缘高度上界（含）。 */
+        const val RIM_MAX = 200
+
+        /** 弯度上界（含）。 */
+        const val BOW_MAX = 64
+
+        /** 边缘锐利阈值：rim >= 150。 */
+        const val SHARP_MIN = 150
+
+        /** 弯度成型阈值：bow >= 48。 */
+        const val BOWED_MIN = 48
+
+        /** 边缘项权重（score 折算）。 */
+        const val WEIGHT_RIM = 0.55
+
+        /** 弯度项权重（score 折算）。 */
+        const val WEIGHT_BOW = 0.45
     }
 }

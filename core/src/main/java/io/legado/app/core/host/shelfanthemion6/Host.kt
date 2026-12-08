@@ -33,7 +33,7 @@ class AnthemionHost {
     )
 
     /** 综合花饰分：花带权重 0.45，花瓣权重 0.55。 */
-    fun score(): Double = 0.45 * (model.band / 320.0) + 0.55 * (model.petal / 24.0)
+    fun score(): Double = WEIGHT_BAND * (model.band / BAND_MAX.toDouble()) + WEIGHT_PETAL * (model.petal / PETAL_MAX.toDouble())
 
     /** 当前不可变状态。 */
     fun state(): AnthemionModel = model
@@ -147,3 +147,9 @@ private const val BAND_FLAG: Int = 256
 
 /** 满瓣阈值：petal >= 20。 */
 private const val PETAL_FLAG: Int = 20
+
+/** 花带项权重（score 折算）。 */
+private const val WEIGHT_BAND: Double = 0.45
+
+/** 花瓣项权重（score 折算）。 */
+private const val WEIGHT_PETAL: Double = 0.55

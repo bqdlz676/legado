@@ -156,4 +156,16 @@ class ShelfannuletHostTest {
         val emptySnap = ShelfannuletStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `repeated rings event does not re-count missing`() {
+        val h = ShelfannuletHost()
+        h.dispatch(ShelfannuletEvent.SetRings(2))
+        h.dispatch(ShelfannuletEvent.SetSpacing(24f))
+        assertTrue(h.state.missing)
+        assertEquals(1, h.stats.missingCount)
+        h.dispatch(ShelfannuletEvent.SetRings(2))
+        assertTrue(h.state.missing)
+        assertEquals(1, h.stats.missingCount)
+    }
 }

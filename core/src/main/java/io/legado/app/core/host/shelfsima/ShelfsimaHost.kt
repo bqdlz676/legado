@@ -41,6 +41,12 @@ class ShelfsimaHost {
 
         /** 崩边倍率：弧深 > 过渡厚度×该倍率即崩边（判据④）。 */
         const val CHIPPED_RATIO = 3f
+
+        /** 弧深项权重（收束度折算）。 */
+        const val WEIGHT_DEPTH = 0.6f
+
+        /** 过渡项权重（收束度折算）。 */
+        const val WEIGHT_TRANSITION = 0.4f
     }
 
     /** 当前角线快照（不可变，外部只读）。 */
@@ -182,8 +188,8 @@ class ShelfsimaHost {
 
     /** 收束度 = 弧深/45×0.6 + 过渡/30×0.4，钳到 [0,1]；崩边 = 弧深 > 过渡×3（判据③④）。 */
     private fun recompute() {
-        val transitionTerm = if (transitionSet) transition / TRANSITION_MAX * 0.4f else 0f
-        val raw = depth / DEPTH_MAX * 0.6f + transitionTerm
+        val transitionTerm = if (transitionSet) transition / TRANSITION_MAX * WEIGHT_TRANSITION else 0f
+        val raw = depth / DEPTH_MAX * WEIGHT_DEPTH + transitionTerm
         crowning = raw.coerceIn(0f, CROWN_MAX)
         chipped = transitionSet && depth > transition * CHIPPED_RATIO
     }

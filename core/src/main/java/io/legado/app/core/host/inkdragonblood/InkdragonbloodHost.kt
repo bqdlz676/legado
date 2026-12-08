@@ -87,9 +87,6 @@ class InkdragonbloodHost {
     /** 是否已设纯度（判据⑥ Empty 口径）。 */
     private var purityKnown: Boolean = false
 
-    /** 是否已设温度；未设前不触发结疤标记，避免空数据误报。 */
-    private var tempKnown: Boolean = false
-
     /** 当前结疤标记（快照回读）。 */
     private var scarred: Boolean = false
 
@@ -161,7 +158,6 @@ class InkdragonbloodHost {
         if (!purityKnown) {
             return reject()
         }
-        tempKnown = true
 
         // 判据⑤：连续同温同比幂等，早退不改状态。
         val idempotent = rawPurity != null && rawTemp != null && rawTemp == n
@@ -207,7 +203,6 @@ class InkdragonbloodHost {
         purity = PURITY_MIN
         temp = TEMP_MIN
         purityKnown = false
-        tempKnown = false
         scarred = false
         crimson = 0f
         rawPurity = null

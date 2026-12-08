@@ -31,6 +31,8 @@ class ShelfpedimentHost {
         const val PITCH_MIN = 5
         const val PITCH_MAX = 60
         const val CRUSH_THRESHOLD = 10
+        const val WEIGHT_HEIGHT = 0.4f
+        const val WEIGHT_PITCH = 0.6f
     }
 
     private var height: Float? = null
@@ -125,7 +127,7 @@ class ShelfpedimentHost {
     }
 
     private fun poise(h: Float, p: Int): Float {
-        val raw = h / HEIGHT_MAX * 0.4f + p / 60f * 0.6f
+        val raw = h / HEIGHT_MAX * WEIGHT_HEIGHT + p / PITCH_MAX.toFloat() * WEIGHT_PITCH
         return minOf(1f, raw).coerceIn(0f, 1f)
     }
 

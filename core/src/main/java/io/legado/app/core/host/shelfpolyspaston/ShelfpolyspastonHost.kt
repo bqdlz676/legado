@@ -167,8 +167,8 @@ class ShelfpolyspastonHost {
 
     /** 提升力：绳数/6×0.7 + 轮径/300×0.3，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun liftOf(): Float {
-        val ropesPart = (ropes ?: 0).toFloat() / 6f * WEIGHT_ROPES
-        val sheavePart = sheave.toFloat() / 300f * WEIGHT_SHEAVE
+        val ropesPart = (ropes ?: 0).toFloat() / ROPES_MAX * WEIGHT_ROPES
+        val sheavePart = sheave.toFloat() / SHEAVE_MAX * WEIGHT_SHEAVE
         val raw = minOf(1f, ropesPart + sheavePart)
         return raw.coerceIn(0f, 1f)
     }
