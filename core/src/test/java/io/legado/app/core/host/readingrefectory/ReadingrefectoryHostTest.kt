@@ -167,4 +167,22 @@ class ReadingrefectoryHostTest {
         assertTrue(h.state.pressed)
         assertEquals(1, h.stats.pressedCount)
     }
+
+    // 主路径：设座数 + 设翻台两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingrefectoryHost()
+        h.dispatch(ReadingrefectoryEvent.SetSeats(30))
+        h.dispatch(ReadingrefectoryEvent.SetTurnover(4))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位座 30、翻台未设取 1，续航 = 30/60×0.6 + (8−1)/7×0.4 = 0.3 + 0.4 = 0.7；翻台未设前不判紧。
+    @Test
+    fun `seats only blends minimum turnover part`() {
+        val h = ReadingrefectoryHost()
+        h.dispatch(ReadingrefectoryEvent.SetSeats(30))
+        assertEquals(0.7f, h.state.endurance, 1e-4f)
+        assertFalse(h.state.pressed)
+    }
 }

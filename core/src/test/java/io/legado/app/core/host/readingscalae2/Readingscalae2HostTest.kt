@@ -150,4 +150,22 @@ class Readingscalae2HostTest {
         val emptySnap = Readingscalae2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设级数 + 设踏面两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = Readingscalae2Host()
+        h.dispatch(Readingscalae2Event.SetRisers(10))
+        h.dispatch(Readingscalae2Event.SetTread(350))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位级数 9、踏面未设取 200，攀爬 = 9/18×0.45 + (500−200)/300×0.55 = 0.225 + 0.55 = 0.775；踏面未设前不判陡窄。
+    @Test
+    fun `risers only blends minimum tread part`() {
+        val h = Readingscalae2Host()
+        h.dispatch(Readingscalae2Event.SetRisers(9))
+        assertEquals(0.775f, h.state.climb, 1e-4f)
+        assertFalse(h.state.steep)
+    }
 }

@@ -178,4 +178,23 @@ class ReadingribbonHostTest {
         val high = hostWith(0.99f)
         assertEquals(0.95f, high.state.spec.knot, eps)
     }
+
+    // 主路径：设进度 + 换配色两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingribbonHost()
+        h.dispatch(RibbonEvent.SetProgress(0.5f))
+        h.dispatch(RibbonEvent.SetColor("墨"))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：进度 0.25 在打结区间内，带长 = 40 + 0.25×160 = 80，打结位置随进度取 0.25。
+    @Test
+    fun `quarter progress derives quarter geometry`() {
+        val h = ReadingribbonHost()
+        h.dispatch(RibbonEvent.SetProgress(0.25f))
+        assertEquals(0.25f, h.state.spec.progress, eps)
+        assertEquals(80f, h.state.spec.lengthDp, eps)
+        assertEquals(0.25f, h.state.spec.knot, eps)
+    }
 }

@@ -181,4 +181,22 @@ class ReadingscholaHostTest {
         val emptySnap = ReadingscholaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设讲席 + 设轮次两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingscholaHost()
+        h.dispatch(ReadingscholaEvent.SetLecterns(30))
+        h.dispatch(ReadingscholaEvent.SetSweeps(6))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位讲席 30、轮次未设取 0，秩序 = 30/60×0.4 + 0/12×0.6 = 0.2；讲席未越 45 不判嘈杂。
+    @Test
+    fun `lecterns only blends zero sweep part`() {
+        val h = ReadingscholaHost()
+        h.dispatch(ReadingscholaEvent.SetLecterns(30))
+        assertEquals(0.2f, h.state.order, 1e-4f)
+        assertFalse(h.state.noisy)
+    }
 }
