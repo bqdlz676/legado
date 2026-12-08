@@ -34,6 +34,9 @@ object DisambigProcessor {
     /**
      * 裁决主入口。
      *
+     * 为什么收口在本入口：候选组只由上层注入，本入口不就地改写；打分与三道闸收口
+     * 只随本入口推进，同输入重复裁决结论一致。
+     *
      * @param candidates 同名候选组。
      * @param hintDynasty 上下文朝代提示（可空串）。
      * @param hintDeeds 上下文事迹关键词（可空表）。

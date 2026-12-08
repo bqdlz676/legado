@@ -39,6 +39,9 @@ class PackPlanner(
     /**
      * 规划一批。
      *
+     * 为什么收口在本入口：清单、已装片集合、时机快照与用户选择只由上层注入，本入口
+     * 不就地改写；闸口判定与预算扣减只随本入口推进，同输入重复规划结论一致。
+     *
      * @param manifest 数据包清单；畸形回落空清单时返空 Plan。
      * @param installed 已装片 packId 集合（来自 [PackStore]）。
      * @param network 当前网络快照。
