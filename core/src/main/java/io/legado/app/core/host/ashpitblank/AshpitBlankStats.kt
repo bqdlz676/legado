@@ -18,11 +18,17 @@ data class AshpitBlankStats(
     val warningCount: Int,
     val severeCount: Int
 ) {
-    /** 快照即自身：统计不可变。 */
+    /**
+     * 快照即自身：统计不可变。
+     * 为什么直接返回自身：计数落成 data class 后不会被后续登记改动，外露引用也不会误改累计。
+     */
     fun snapshot(): AshpitBlankStats = this
 
     companion object {
-        /** 空态兜底：全零计数。 */
+        /**
+         * 空态兜底：全零计数。
+         * 为什么复用同一零值对象：空台账不必先拼空规格再汇总，调用方直接取零值对照。
+         */
         val Empty: AshpitBlankStats = AshpitBlankStats(
             resolvedCount = 0,
             validCount = 0,

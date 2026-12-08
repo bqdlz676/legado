@@ -217,4 +217,46 @@ class AshpitBlankHostTest {
         host.dispatch(AshpitBlankEvent.Reset)
         assertEquals(AshpitBlankStats.Empty, host.snapshot())
     }
+
+    @Test
+    fun `state 生命周期初始空闲兜底后已复位后空闲`() {
+        val host = newHost()
+        assertTrue(host.state() is AshpitBlankState.Idle)
+        resolve(host, AshpitBlankSpec(2.0, 4.0, 10.0))
+        assertTrue(host.state() is AshpitBlankState.Resolved)
+        host.dispatch(AshpitBlankEvent.Reset)
+        assertTrue(host.state() is AshpitBlankState.Idle)
+    }
+
+    @Test
+    fun `严重度按提示告警严重分账`() {
+        val host = newHost()
+        resolve(host, AshpitBlankSpec(2.0, 4.0, 10.0))
+        resolve(host, AshpitBlankSpec(0.0, 0.0, 0.0))
+        resolve(host, AshpitBlankSpec(0.0, 4.0, 10.0))
+        val snap = host.snapshot()
+        assertEquals(1, snap.severeCount)
+        assertEquals(1, snap.warningCount)
+        assertEquals(0, snap.noticeCount)
+    }
+
+    /** 极巨与极微同属提示档，两笔各计一条 notice */
+    @Test
+    fun `oversizedAndUndersizedTallyNotice`() {
+        val host = newHost()
+        resolve(host, AshpitBlankSpec(99.0, 4.0, 10.0))
+        resolve(host, AshpitBlankSpec(0.05, 4.0, 10.0))
+        val snap = host.snapshot()
+        assertEquals(2, snap.noticeCount)
+        assertEquals(0, snap.warningCount)
+        assertEquals(0, snap.severeCount)
+    }
+
+    /** 空窑体三字段全被替换，修复字段总数落账为 3 */
+    @Test
+    fun `repairedFieldCountTalliesReplacedFields`() {
+        val host = newHost()
+        resolve(host, AshpitBlankSpec(0.0, 0.0, 0.0))
+        assertEquals(3, host.snapshot().repairedFieldCount)
+    }
 }

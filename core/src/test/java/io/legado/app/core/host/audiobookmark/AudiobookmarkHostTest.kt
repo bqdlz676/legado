@@ -125,4 +125,45 @@ class AudiobookmarkHostTest {
         assertTrue(h.state.bookmarks.isEmpty())
         assertEquals(BookmarkStage.Empty, h.stage)
     }
+
+    @Test
+    fun `negative threshold fails with reason`() {
+        val h = host()
+        h.dispatch(BookmarkEvent.DataReady(listOf(mark("a", "ch1", 100L)), -1L))
+        assertEquals(BookmarkStage.Failed, h.stage)
+        assertEquals("merge threshold must be non-negative", h.reason)
+        assertEquals("negative-threshold", h.lastHint)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `blank bookmark id fails with reason`() {
+        val h = host()
+        h.dispatch(BookmarkEvent.Add(mark("  ", "ch1", 100L)))
+        assertEquals(BookmarkStage.Failed, h.stage)
+        assertEquals("bookmark fields out of range", h.reason)
+        assertEquals("invalid-bookmark", h.lastHint)
+    }
+
+    @Test
+    fun `failed stage is not overwritten by later add`() {
+        val h = host()
+        h.dispatch(BookmarkEvent.DataReady(emptyList(), -1L))
+        h.dispatch(BookmarkEvent.Add(mark("a", "ch1", 100L)))
+        assertEquals(BookmarkStage.Failed, h.stage)
+        assertEquals("merge threshold must be non-negative", h.reason)
+    }
+
+    @Test
+    fun `snapshot records event total survivors and zero side counts`() {
+        val h = host()
+        h.dispatch(BookmarkEvent.DataReady(listOf(mark("a", "ch1", 100L), mark("b", "ch1", 400L)), 100L))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(2, snap["survivorsCount"])
+        assertEquals(0, snap["duplicateCount"])
+        assertEquals(0, snap["mergedCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["invalidCount"])
+    }
 }
