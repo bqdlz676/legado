@@ -141,8 +141,8 @@ class FormHost {
      * 反曲按 30cm 归一放大反曲储能效应，适用传统弓形注记，不适用现代滑轮弓。
      */
     private fun computeTension(input: FormInput): Double {
-        val ratio = clamp(input.stringLengthCm / input.limbLengthCm, 0.4, 1.2)
-        val reflexBoost = 1.0 + input.reflexCm / 30.0
+        val ratio = clamp(input.stringLengthCm / input.limbLengthCm, FormSpec.RATIO_MIN, FormSpec.RATIO_MAX)
+        val reflexBoost = 1.0 + input.reflexCm / FormSpec.REFLEX_DIVISOR
         return FormSpec.TENSION_K * input.limbLengthCm * reflexBoost * ratio
     }
 

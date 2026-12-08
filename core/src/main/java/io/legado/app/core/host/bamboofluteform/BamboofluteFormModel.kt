@@ -36,12 +36,13 @@ data class BamboofluteFormResult(
 ) {
 
     companion object {
-        // 错误码：0 成功；1 管长越界；2 内径越界；3 壁厚越界；4 非有限值
+        // 错误码：0 成功；1 管长越界；2 内径越界；3 壁厚越界；4 非有限值；5 温度越界
         const val ERR_OK = 0
         const val ERR_LENGTH = 1
         const val ERR_BORE = 2
         const val ERR_WALL = 3
         const val ERR_NOT_FINITE = 4
+        const val ERR_TEMP = 5
 
         // 形制允许区间：竹笛工艺注记口径，超出即判越界而不抛异常。
         // 管长覆盖短笛到洞箫的常见跨度；内径按指孔可按、气流可激发的范围取。
@@ -51,6 +52,10 @@ data class BamboofluteFormResult(
         const val BORE_MAX = 30.0
         const val WALL_MIN = 1.0
         const val WALL_MAX = 8.0
+
+        // 绝对零度（℃）：物理硬边界，不是工艺温区。低于它在物理上不存在，
+        // 且会让开尔文比值落入平方根负域产出 NaN；工艺允许的常温区间待产品给正式口径后再收窄。
+        const val ABSOLUTE_ZERO_C = -273.15
 
         // 20℃ 干空气声速，单位 m/s；基频反算时再换算到毫米口径。
         const val SOUND_SPEED_M_S = 343.5
@@ -64,6 +69,8 @@ data class BamboofluteFormResult(
         const val BAMBOO_DENSITY_G_CM3 = 0.78
         // 指孔直径建议比例：按孔直径约为内径的 0.28，保证指腹可按且不漏气。
         const val FINGER_HOLE_RATIO = 0.28
+        // 薄壁件壁厚径比上限：壁厚/内径低于此值记为薄壁，Host 判定与 Stats 计数共用。
+        const val THIN_WALL_RATIO = 0.18
         // 吹口孔径建议比例：吹孔直径约为内径的 0.55，供挖吹口划线参考。
         const val EMBOUCHURE_RATIO = 0.55
         // 五枚按孔相对吹孔中心的位置比例：从近吹孔端到远吹孔端依次排开，

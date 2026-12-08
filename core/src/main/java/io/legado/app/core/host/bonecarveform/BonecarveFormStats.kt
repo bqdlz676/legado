@@ -60,8 +60,8 @@ class BonecarveFormStats {
         results.filter { it.isValid }.forEach { r ->
             val y = r.yieldRateClamped
             when {
-                y < 0.3 -> low.add(r)
-                y < 0.6 -> mid.add(r)
+                y < BonecarveYieldBucket.MID.lower -> low.add(r)
+                y < BonecarveYieldBucket.HIGH.lower -> mid.add(r)
                 else -> high.add(r)
             }
         }

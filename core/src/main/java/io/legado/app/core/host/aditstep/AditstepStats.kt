@@ -143,9 +143,12 @@ class AditstepStats {
      */
     fun depthBand(stats: StepStats): String {
         if (validCount(stats) <= 0) return "深度不明"
+        // 档位界复用五阶枚举上界：浅部到露天阶上界，中部到斜巷阶上界，避免另立字面量漂移。
+        val shallowBound = MineStep.OPEN_PIT.upperBound
+        val middleBound = MineStep.INCLINED_ADIT.upperBound
         return when {
-            stats.averageDepth <= 10.0 -> "浅部"
-            stats.averageDepth <= 100.0 -> "中部"
+            stats.averageDepth <= shallowBound -> "浅部"
+            stats.averageDepth <= middleBound -> "中部"
             else -> "深部"
         }
     }
