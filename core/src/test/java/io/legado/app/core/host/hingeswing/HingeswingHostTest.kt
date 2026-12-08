@@ -183,4 +183,20 @@ class HingeswingHostTest {
         assertEquals(1, m.emptyCount)
         assertEquals(1, m.failedCount)
     }
+
+    // 对账 · 状态名回查：四态各自映射到固定状态串。
+    @Test
+    fun stateOfMapsEachState() {
+        assertEquals("Ready", HingeswingStats.stateOf(host.diagnose(HingeswingInput(45, 100, stamp))))
+        assertEquals("Degraded", HingeswingStats.stateOf(host.diagnose(HingeswingInput(90, 100, stamp))))
+        assertEquals("Empty", HingeswingStats.stateOf(host.diagnose(HingeswingInput(90, 0, stamp))))
+        assertEquals("Failed", HingeswingStats.stateOf(host.diagnose(HingeswingInput(181, 100, stamp))))
+    }
+
+    // 对账 · 单态统计总数为一。
+    @Test
+    fun singleStateStatsTotalOne() {
+        val s = HingeswingStats.of(host.diagnose(HingeswingInput(45, 100, stamp)))
+        assertEquals(1, s.total)
+    }
 }

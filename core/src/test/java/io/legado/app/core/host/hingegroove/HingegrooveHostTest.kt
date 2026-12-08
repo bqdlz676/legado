@@ -170,4 +170,20 @@ class HingegrooveHostTest {
         assertEquals(20, ready.suggestedDepth)
         assertEquals(132, ready.angle)
     }
+
+    // 对账 · 状态名回查：四态各自映射到固定状态串。
+    @Test
+    fun stateOfMapsEachState() {
+        assertEquals("Ready", HingegrooveStats.stateOf(host.diagnose(HingegrooveInput(12, 8, stamp))))
+        assertEquals("Degraded", HingegrooveStats.stateOf(host.diagnose(HingegrooveInput(9, 10, stamp))))
+        assertEquals("Empty", HingegrooveStats.stateOf(host.diagnose(HingegrooveInput(0, 8, stamp))))
+        assertEquals("Failed", HingegrooveStats.stateOf(host.diagnose(HingegrooveInput(12, 0, stamp))))
+    }
+
+    // 对账 · 单态统计总数为一。
+    @Test
+    fun singleStateStatsTotalOne() {
+        val s = HingegrooveStats.of(host.diagnose(HingegrooveInput(12, 8, stamp)))
+        assertEquals(1, s.total)
+    }
 }

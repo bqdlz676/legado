@@ -28,7 +28,8 @@ object HingeLeafBlankHost {
     /** 板厚上限。 */
     const val MAX_THICKNESS = 50.0
 
-    /** 主入口：分类优先，归一化在后；返回对象字段全部有限。 */
+    /** 主入口：分类优先，归一化在后；返回对象字段全部有限。
+     * 类别始终反映原始入参，先归类再回填，保证报表能看出脏数据原本落在哪一类异常口径。 */
     fun guard(input: HingeLeafBlankInput): HingeLeafBlankResult {
         val allNonFinite = !input.length.isFinite() && !input.width.isFinite() &&
             !input.height.isFinite() && !input.thickness.isFinite()

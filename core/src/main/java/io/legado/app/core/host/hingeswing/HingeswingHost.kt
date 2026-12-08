@@ -7,6 +7,10 @@ package io.legado.app.core.host.hingeswing
  */
 class HingeswingHost {
 
+    /**
+     * 诊断主入口：由轴长与翻页角折出首尾位移，按是否超过轴长四分之一判撕页风险并给建议角。
+     * 位移推算与撕页判定集中在本层，壳层只按文案键渲染，避免阈值与建议散落到界面代码。
+     */
     fun diagnose(input: HingeswingInput): HingeswingResult {
         if (input.swingAngle < 0 || input.spineLength < 0) {
             return HingeswingResult.Failed(

@@ -7,6 +7,10 @@ package io.legado.app.core.host.hingegroove
  */
 class HingegrooveHost {
 
+    /**
+     * 诊断主入口：由封厚与槽深折出活动角度，按角度是否充裕判定四态并给建议槽深。
+     * 角度推算与加深判定集中在本层，壳层只按文案键渲染，避免阈值与建议散落到界面代码。
+     */
     fun diagnose(input: HingegrooveInput): HingegrooveResult {
         if (input.grooveDepth < 0 || input.coverThickness < 0) {
             return HingegrooveResult.Failed(
