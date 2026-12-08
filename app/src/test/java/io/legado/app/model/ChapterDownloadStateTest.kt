@@ -155,7 +155,8 @@ class ChapterDownloadStateTest {
     }
 
     @Test(timeout = 5_000)
-    fun `partial batch success is not returned or marked for fallback`() = runBlocking {
+    fun `partial batch success is not returned or marked for fallback`() {
+        runBlocking<Unit> {
         val state = ChapterDownloadState()
         state.enqueue(listOf(1, 2))
         val batch = state.claimBatch(listOf(1, 2), manual = true)
@@ -168,6 +169,7 @@ class ChapterDownloadStateTest {
         assertFalse(state.canBatch(2))
         assertTrue(state.claimBatch(listOf(2), manual = false).isEmpty())
         requireNotNull(state.claimManual(2))
+        }
     }
 
     @Test

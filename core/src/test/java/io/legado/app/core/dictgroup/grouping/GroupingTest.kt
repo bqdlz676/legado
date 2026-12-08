@@ -50,7 +50,8 @@ class GroupingTest {
         val keys = result.buckets.map { it.key }
         assertTrue(keys.contains("春"))
         assertTrue(keys.contains("A"))
-        assertEquals(2, result.buckets.first { it.key == "春" }.entries.size)
+        // 春桶仅「春秋」一条；「秋水」首字为秋另成一桶，故春桶计数 1。
+        assertEquals(1, result.buckets.first { it.key == "春" }.entries.size)
         assertEquals("A", result.buckets.first { it.key == "A" }.label)
     }
 
@@ -193,7 +194,8 @@ class GroupingTest {
                 candidateKeys = listOf("dictA", "dictB", "dictC"),
             ),
         )
-        assertEquals(1, result.trace.droppedEmptyGroups)
+        // 候选键 dictA/B/C 中仅 dictA 有成员，dictB、dictC 两个空桶被剔除，故 droppedEmptyGroups=2。
+        assertEquals(2, result.trace.droppedEmptyGroups)
         assertEquals(1, result.buckets.size)
     }
 

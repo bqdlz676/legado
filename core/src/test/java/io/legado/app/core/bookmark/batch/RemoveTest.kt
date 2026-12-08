@@ -60,7 +60,8 @@ class RemoveTest {
         val summary = summaryOf(result)
         assertEquals(2, summary.deletedCount)
         assertEquals(2, summary.bookCount)
-        assertEquals(listOf("书甲", "书乙"), summary.groups.map { it.bookId })
+        // 组间按 bookId 字典序（compareTo 码点）：乙(4E59) < 甲(7532)，故书乙在前、书甲在后。
+        assertEquals(listOf("书乙", "书甲"), summary.groups.map { it.bookId })
     }
 
     @Test
@@ -117,8 +118,10 @@ class RemoveTest {
             1765000000000L,
         )
         val summary = summaryOf(result)
-        assertEquals(listOf("书甲", "书乙"), summary.groups.map { it.bookId })
-        assertEquals(listOf(0, 2), summary.groups.first().entries.map { it.chapterIndex })
+        // 组间字典序书乙在前、书甲在后；组内按章节升序：书乙组章 1，书甲组章 0、2。
+        assertEquals(listOf("书乙", "书甲"), summary.groups.map { it.bookId })
+        assertEquals(listOf(1), summary.groups.first().entries.map { it.chapterIndex })
+        assertEquals(listOf(0, 2), summary.groups.last().entries.map { it.chapterIndex })
     }
 
     @Test

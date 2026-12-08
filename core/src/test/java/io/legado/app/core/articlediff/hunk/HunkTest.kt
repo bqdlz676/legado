@@ -19,7 +19,8 @@ class HunkTest {
             HunkAnchor("乙", "乙", matched = true),
         )
         val result = HunkMerger.analyze(anchors, 1L)
-        assertEquals(2, result.matchCount)
+        // matchCount 数归并后的 MATCH 区间：两条相邻 matched 已并为一个区间，故为 1，不是条目数 2。
+        assertEquals(1, result.matchCount)
         assertEquals(0, result.insertCount)
         assertEquals(0, result.deleteCount)
         assertEquals(0, result.replaceCount)

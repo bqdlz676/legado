@@ -123,7 +123,8 @@ class ArtifactBackRefIndexTest {
         val inc = updated as ArtifactBackRefIndex.BackRefResult.IncrementallyUpdated
         assertEquals(listOf(1), inc.changedChapters)
         // 被改章的旧名物切片已剔除，另一章名物原样保留。
-        assertEquals(emptyList<ArtifactBackRefIndex.BackRefLocation>(), inc.index.byName["林黛玉"] ?: emptyList())
+        val removed: List<ArtifactBackRefIndex.BackRefLocation> = inc.index.byName["林黛玉"].orEmpty()
+        assertEquals(emptyList<ArtifactBackRefIndex.BackRefLocation>(), removed)
         assertEquals(1, inc.index.byName.getValue("贾宝玉").size)
         assertEquals(setOf("贾宝玉"), inc.index.byChapter.getValue(0))
     }
@@ -165,7 +166,8 @@ class ArtifactBackRefIndexTest {
         val index = indexedOf(result)
 
         assertTrue(index.byName.containsKey("林黛玉"))
-        assertEquals(emptyList<ArtifactBackRefIndex.BackRefLocation>(), index.byName["黛玉"] ?: emptyList())
+        val dropped: List<ArtifactBackRefIndex.BackRefLocation> = index.byName["黛玉"].orEmpty()
+        assertEquals(emptyList<ArtifactBackRefIndex.BackRefLocation>(), dropped)
         val winner = index.byName.getValue("林黛玉").single()
         assertEquals(0, winner.offset)
         assertEquals(3, winner.endOffset)

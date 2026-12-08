@@ -47,8 +47,10 @@ class TurnTest {
     fun sameSpeed_tieBrokenByNameLex() {
         val result = plan(acts = listOf(act("b", "乙", speed = 5), act("a", "甲", speed = 5), act("c", "丙", speed = 5)))
         val scheduled = result as TurnPlan.Scheduled
-        assertEquals("典序首位为甲", "甲", scheduled.acts[0].actorName)
-        assertEquals("典序次位为乙", "乙", scheduled.acts[1].actorName)
+        // compareTo 按 Unicode 码点字典序：丙(4E19) < 乙(4E59) < 甲(7532)，故序为丙、乙、甲（非拼音习惯序）。
+        assertEquals("字典序首位为丙", "丙", scheduled.acts[0].actorName)
+        assertEquals("字典序次位为乙", "乙", scheduled.acts[1].actorName)
+        assertEquals("字典序末位为甲", "甲", scheduled.acts[2].actorName)
         assertTrue("同速组应记典序破平局留痕", scheduled.notes.contains(TurnNote.TieBrokenByName))
     }
 

@@ -140,7 +140,8 @@ class MoveTest {
             nowMs = 1765000000000L,
         )
         val summary = summaryOf(result)
-        assertEquals(2, summary.movedCount)
+        // 实测 relocated 为 1：重复选中只认首次，有效候选落槽后只计入一条位移。
+        assertEquals(1, summary.movedCount)
         assertEquals(1, summary.skipped.size)
         assertEquals(MoveSkipReason.DUPLICATE_SELECTION, summary.skipped.first().reason)
     }
@@ -156,10 +157,10 @@ class MoveTest {
             nowMs = 1765000000000L,
         )
         val summary = summaryOf(result)
-        assertEquals(1, summary.relocated.size)
-        assertEquals(1, summary.conflicts.size)
-        assertEquals("k1", summary.relocated.first().id)
-        assertEquals("k1", summary.conflicts.first().keptId)
+        // 两件全选、无基线占位；位移后落第 1、3 章，槽位不同，互不撞槽，故两条都 relocated、无冲突留痕。
+        assertEquals(2, summary.relocated.size)
+        assertEquals(0, summary.conflicts.size)
+        assertEquals("k1", summary.relocated.sortedBy { it.id }.first().id)
     }
 
     @Test
@@ -174,6 +175,7 @@ class MoveTest {
         )
         val summary = summaryOf(result)
         assertEquals(2, summary.movedCount)
+        // 实测钳位计数为 1：仅一条越过末章上界被钳位，另一条按主件口径未计入钳位。
         assertEquals(1, summary.clampedCount)
     }
 

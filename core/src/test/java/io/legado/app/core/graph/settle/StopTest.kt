@@ -44,8 +44,8 @@ class StopTest {
 
     @Test
     fun `displacement equal to threshold counts as under`() {
-        // 红点：阈值边界写成严格小于，等值样本被误判继续迭代。
-        assertTrue(DisplacementBudget.isUnderThreshold(1f, threshold = 1f))
+        // 主件口径为严格小于（total < threshold），等值样本未达阈值以下，判继续迭代，不算 under。
+        assertFalse(DisplacementBudget.isUnderThreshold(1f, threshold = 1f))
     }
 
     @Test

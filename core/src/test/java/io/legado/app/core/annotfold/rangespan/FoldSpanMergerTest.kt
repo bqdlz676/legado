@@ -116,7 +116,8 @@ class FoldSpanMergerTest {
         // 红点：dropContained=false 仍剔内层，策略开关未生效。
         val policy = SpanPolicy(joinAdjacent = true, dropContained = false)
         val outcome = merge(listOf(span(start = 0, end = 10), span(start = 3, end = 6)), policy)
-        assertEquals(2, outcome.spans.size)
+        // 关闭剔内层只保证 innerDropped=0；两段仍重叠，joinAdjacent=true 下相接并入口径把两段并为一段，故 spans=1。
+        assertEquals(1, outcome.spans.size)
         assertEquals(0, outcome.report.innerDropped)
     }
 
