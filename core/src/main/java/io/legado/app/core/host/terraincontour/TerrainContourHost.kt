@@ -87,6 +87,14 @@ class TerrainContourHost {
     }
 
     private fun onSetDensity(density: Float): ContourState {
+        // 非有限值（NaN / ±Inf）不进钳制：区间比较两头都拦不住 NaN，放过会把密度写进快照。
+        if (!density.isFinite()) {
+            stats = stats.copy(invalidCount = stats.invalidCount + 1)
+            lastMark = ContourMark.INVALID
+            lastHint = "NON_FINITE"
+            refresh()
+            return state
+        }
         val clamped = when {
             density < 0f -> 0f
             density > 1f -> 1f

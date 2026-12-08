@@ -160,13 +160,13 @@ class ReadingThemeHost {
         return state
     }
 
-    /** 判据③：覆盖只改颜色不改 kind；对比度不足计 lowContrast；非数值对比度落 Failed。 */
+    /** 判据③：覆盖只改颜色不改 kind；对比度不足计 lowContrast；非有限（NaN/±Inf）对比度落 Failed。 */
     private fun onOverride(palette: ThemePalette): ThemeState {
-        if (palette.contrast.isNaN()) {
+        if (!palette.contrast.isFinite()) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             hasInvalid = true
             stage = ThemeStage.Failed
-            reason = "override contrast is NaN"
+            reason = "override contrast is non-finite"
             lastMark = ThemeMark.INVALID
             lastHint = "invalid-contrast"
             return state

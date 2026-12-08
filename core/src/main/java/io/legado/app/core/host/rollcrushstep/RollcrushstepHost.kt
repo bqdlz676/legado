@@ -128,10 +128,10 @@ class RollcrushstepHost {
 
     /**
      * 单阶工时估算：以基础工时按阶位加权，粗碾、细碾占主要耗时。
-     * 权重写死在本方法内并注明理由；baseMinutes 低于下限按下限兜底，避免零工时算出零成本。
+     * 权重写死在本方法内并注明理由；baseMinutes 非有限或低于下限按下限兜底，避免零工时/Inf 算出脏工时。
      */
     fun estimateStageMinutes(stage: MillStage, baseMinutes: Double): Double {
-        val safeBase = if (baseMinutes.isNaN() || baseMinutes < RollcrushstepBounds.MIN_STAGE_MINUTES) {
+        val safeBase = if (!baseMinutes.isFinite() || baseMinutes < RollcrushstepBounds.MIN_STAGE_MINUTES) {
             RollcrushstepBounds.MIN_STAGE_MINUTES
         } else {
             baseMinutes

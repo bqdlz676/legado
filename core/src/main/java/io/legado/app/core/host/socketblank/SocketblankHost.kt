@@ -10,17 +10,6 @@ package io.legado.app.core.host.socketblank
  */
 class SocketblankHost {
 
-    /** 与形制包一致的工艺上限，用于识别极巨件。 */
-    private val baseMax = 500.0
-    private val shaftMax = 800.0
-    private val socketMax = 120.0
-
-    /** 极微下限：正但小于此值视为极微件。 */
-    private val tinyMin = 1.0e-3
-
-    /** 数值容差：贴零按零处理。 */
-    private val eps = 1.0e-6
-
     /**
      * 按原始三元尺寸判定兜底情形。
      * 判定顺序：NaN → 零底盘 → 负立杆 → 极巨 → 极微 → 正常；
@@ -56,7 +45,7 @@ class SocketblankHost {
             return BlankKind.ALL_NAN
         }
         // 零座盘径：底盘无实体，优先于杆身问题判。
-        if (baseD <= eps) {
+        if (baseD <= BlankLimit.EPS) {
             return BlankKind.ZERO_BASE
         }
         // 负立杆高：杆身方向非法。
@@ -64,11 +53,11 @@ class SocketblankHost {
             return BlankKind.NEGATIVE_SHAFT
         }
         // 极巨：任一尺寸超工艺上限。
-        if (baseD > baseMax || shaftH > shaftMax || socketD > socketMax) {
+        if (baseD > BlankLimit.BASE_MAX || shaftH > BlankLimit.SHAFT_MAX || socketD > BlankLimit.SOCKET_MAX) {
             return BlankKind.HUGE
         }
         // 极微：任一正尺寸低于下限，件小到失去台式烛台意义。
-        if (baseD < tinyMin || shaftH < tinyMin || socketD < tinyMin) {
+        if (baseD < BlankLimit.TINY_MIN || shaftH < BlankLimit.TINY_MIN || socketD < BlankLimit.TINY_MIN) {
             return BlankKind.TINY
         }
         return BlankKind.NORMAL

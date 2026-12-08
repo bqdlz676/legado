@@ -125,6 +125,8 @@ class DyebathstepHost {
 
     /** 氧化轮次：每浸一次对应一轮出缸氧化；次数取整计轮，小数浸染进度不凑整轮。 */
     fun oxidationRounds(dips: Double): Int {
+        // 非有限值（NaN/±Inf）按无计：Inf 不能饱和成 Int.MAX 当轮次返回。
+        if (!dips.isFinite()) return 0
         return dips.coerceAtLeast(0.0).toInt()
     }
 

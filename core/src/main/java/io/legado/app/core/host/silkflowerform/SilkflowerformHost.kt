@@ -112,6 +112,8 @@ class SilkflowerformHost {
      * 适用条件：单花下料面积已算出；料面为零时返 0，不做除零。
      */
     fun flowersPerArea(perFlowerCm2: Double, availableCm2: Double): Int {
+        // 非有限值（NaN/±Inf）按无计：Inf 不能饱和成 Int.MAX 当花数返回。
+        if (!perFlowerCm2.isFinite() || !availableCm2.isFinite()) return 0
         if (perFlowerCm2 <= 0.0 || availableCm2 <= 0.0) return 0
         return (availableCm2 / perFlowerCm2).toInt()
     }

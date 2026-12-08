@@ -23,6 +23,9 @@ class BronzeTripodFormHost {
     /** 单耳额定承重系数：口径平方越大耳根越粗，按毫米方折算千克，取 6.0e-4。 */
     private val earLoadFactor = 6.0e-4
 
+    /** 壁厚占口径比例：粗略壁厚参照，不替代实物测绘，取 0.06。 */
+    private val wallThicknessRatio = 0.06
+
     /**
      * 推算一件鼎形器。
      *
@@ -125,7 +128,7 @@ class BronzeTripodFormHost {
      * 壁厚随口径放大：口径越大壁越要厚才不变形，取口径的 6% 作形制注记；
      * 适用条件：仅作粗略壁厚参照，不替代实物测绘。
      */
-    fun wallThicknessMm(mouthMm: Double): Double = mouthMm * 0.06
+    fun wallThicknessMm(mouthMm: Double): Double = mouthMm * wallThicknessRatio
 
     /**
      * 单耳额定承重（千克）。

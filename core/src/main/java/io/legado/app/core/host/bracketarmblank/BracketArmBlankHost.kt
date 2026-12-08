@@ -23,8 +23,8 @@ class BracketArmBlankHost {
         val heightNan = !eaveHeight.isFinite()
         val diameterNan = !columnDiameter.isFinite()
 
-        // 案例一：参数全 NaN。两项皆 NaN 时整体回填缺省值；
-        // NaN 比较恒假，必须先用 isNaN 拦截，不能走区间钳制。
+        // 案例一：参数全非有限。两项皆 NaN/±Inf 时整体回填缺省值；
+        // 非有限比较恒假，必须先用 !isFinite() 拦截，不能走区间钳制。
         if (heightNan && diameterNan) {
             return BlankFallback(
                 case = BlankCase.ALL_NAN,
@@ -163,9 +163,9 @@ class BracketArmBlankHost {
         columnDiameter: Double
     ): BoundaryCheck {
         val baysOut = bays < BlankDefaults.MIN_BAYS || bays > BlankDefaults.MAX_BAYS
-        val heightOut = !eaveHeight.isNaN() &&
+        val heightOut = !eaveHeight.isFinite() &&
             (eaveHeight < BlankDefaults.MIN_HEIGHT || eaveHeight > BlankDefaults.MAX_HEIGHT)
-        val diameterOut = !columnDiameter.isNaN() &&
+        val diameterOut = !columnDiameter.isFinite() &&
             (columnDiameter < BlankDefaults.MIN_DIAMETER || columnDiameter > BlankDefaults.MAX_DIAMETER)
         return BoundaryCheck(
             baysOutOfRange = baysOut,
