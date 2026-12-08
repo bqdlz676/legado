@@ -147,4 +147,21 @@ class ReadingcandleHostTest {
         val emptySnap = ReadingcandleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = hostWithTotal(60)
+        h.dispatch(ReadingcandleEvent.Burn(12))
+        h.dispatch(ReadingcandleEvent.Burn(12))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `ratio exactly ten percent stays not nearly`() {
+        val h = hostWithTotal(60)
+        h.dispatch(ReadingcandleEvent.Burn(54))
+        assertEquals(0.1f, h.state.remainingRatio, 1e-4f)
+        assertFalse(h.state.nearlyOut)
+        assertEquals(0, h.stats.nearlyCount)
+    }
 }

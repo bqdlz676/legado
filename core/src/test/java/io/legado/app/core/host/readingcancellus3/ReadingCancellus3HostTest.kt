@@ -198,4 +198,26 @@ class ReadingCancellus3HostTest {
         val emptySnap = Readingcancellus3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = host()
+        h.dispatch(Readingcancellus3Event.SetBays(8))
+        h.dispatch(Readingcancellus3Event.SetScreen(130))
+        h.dispatch(Readingcancellus3Event.SetScreen(130))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `opaque clears when screen thinned`() {
+        val h = host()
+        h.dispatch(Readingcancellus3Event.SetBays(8))
+        h.dispatch(Readingcancellus3Event.SetScreen(200))
+        assertTrue(h.state.opaque)
+        h.dispatch(Readingcancellus3Event.SetScreen(130))
+        assertFalse(h.state.opaque)
+        assertEquals(1, h.stats.opaqueCount)
+        assertEquals(0.5379f, h.state.lattice, 1e-3f)
+        assertEquals(Readingcancellus3Stage.Degraded, h.stage)
+    }
 }

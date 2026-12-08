@@ -175,4 +175,25 @@ class ReadingcapitulumHostTest {
         assertEquals(1, h.stats.clampedCount)
         assertEquals(1, h.stats.deadlockCount)
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcapitulumHost()
+        h.dispatch(ReadingcapitulumEvent.SetRings(3))
+        h.dispatch(ReadingcapitulumEvent.SetMinutes(60))
+        h.dispatch(ReadingcapitulumEvent.SetMinutes(60))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `deadlock clears when minutes shorten`() {
+        val h = ReadingcapitulumHost()
+        h.dispatch(ReadingcapitulumEvent.SetRings(3))
+        h.dispatch(ReadingcapitulumEvent.SetMinutes(200))
+        assertEquals(true, h.state.deadlock)
+        h.dispatch(ReadingcapitulumEvent.SetMinutes(60))
+        assertEquals(false, h.state.deadlock)
+        assertEquals(1, h.stats.deadlockCount)
+        assertEquals(ReadingcapitulumStage.Degraded, h.stage)
+    }
 }
