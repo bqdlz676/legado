@@ -50,7 +50,7 @@ class BrushshaftformHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部形制结论，区间与零值口径只此一处。 */
     fun dispatch(event: FormEvent): FormResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

@@ -127,4 +127,64 @@ class BrocadeFormHostTest {
         assertEquals(1600.0, rescaled.model.areaCm2, 1e-9)
         assertEquals(400.0, rescaled.model.totalWefts, 1e-9)
     }
+
+    @Test
+    fun `zero length and negative length own codes`() {
+        val zero = host.compute(50.0, 20.0, 1000L, lengthCm = 0.0)
+        assertEquals(FormCode.ERR_ZERO_LENGTH, zero.code)
+        val neg = host.compute(50.0, 20.0, 1000L, lengthCm = -1.0)
+        assertEquals(FormCode.ERR_NEGATIVE, neg.code)
+    }
+
+    @Test
+    fun `model helpers stay consistent`() {
+        val m = host.compute(50.0, 20.0, 1000L, lengthCm = 100.0).model
+        assertEquals(0.05, m.widthPerWarp(), 1e-9)
+        assertTrue(m.weftCountConsistent())
+        assertTrue(m.isValid())
+        assertTrue(m.areaChi() > 0.0)
+    }
+
+    @Test
+    fun `density buckets split low mid high`() {
+        val low = host.compute(20.0, 5.0, 400L, 50.0).model
+        val mid = host.compute(20.0, 20.0, 400L, 50.0).model
+        val high = host.compute(20.0, 40.0, 400L, 50.0).model
+        val summary = stats.summarize(listOf(low, mid, high))
+        assertEquals(1, summary.lowDensityCount)
+        assertEquals(1, summary.midDensityCount)
+        assertEquals(1, summary.highDensityCount)
+    }
+
+    @Test
+    fun `heaviest area and longest warp pick winners`() {
+        val a = host.compute(20.0, 10.0, 400L, 50.0).model
+        val b = host.compute(30.0, 20.0, 900L, 60.0).model
+        assertEquals(b, stats.heaviestByArea(listOf(a, b)))
+        assertEquals(b, stats.longestWarpLine(listOf(a, b)))
+    }
+
+    @Test
+    fun `batch ratios and warp ends sum`() {
+        val a = host.compute(20.0, 10.0, 400L, 50.0).model
+        val b = host.compute(30.0, 20.0, 900L, 60.0).model
+        assertEquals(1300L, stats.totalWarpEnds(listOf(a, b)))
+        assertEquals(10.0, stats.densityRange(listOf(a, b)), 1e-9)
+        assertEquals(1.8, stats.areaSpread(listOf(a, b)), 1e-9)
+    }
+
+    @Test
+    fun `summarizeOutcomes keeps only ok models`() {
+        val ok = host.compute(20.0, 10.0, 400L, 50.0)
+        val bad = host.compute(0.0, 20.0, 1000L, 100.0)
+        val summary = stats.summarizeOutcomes(listOf(ok, bad))
+        assertEquals(1, summary.count)
+    }
+
+    @Test
+    fun `rescale rejects zero new length`() {
+        val base = host.compute(40.0, 10.0, 800L, lengthCm = 20.0).model
+        val bad = host.rescaleByLength(base, 0.0)
+        assertTrue(bad.code != FormCode.OK)
+    }
 }

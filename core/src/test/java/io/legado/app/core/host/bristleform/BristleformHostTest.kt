@@ -1,6 +1,7 @@
 package io.legado.app.core.host.bristleform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -133,5 +134,77 @@ class BristleformHostTest {
         assertEquals(1, report.okCount)
         assertEquals(1, report.errorCount)
         assertEquals(100, report.totalChars)
+    }
+
+    @Test
+    fun `residual ink keeps leftover after floor`() {
+        val one = host.evaluate(BristleformInput(25.0, 2.0, 0.2))
+        assertEquals(1, one.writableChars)
+        assertEquals(0.05, one.residualInkMg, 1e-9)
+        val full = host.evaluate(BristleformInput(25.0, 2.0, 15.0))
+        assertEquals(0.0, full.residualInkMg, 1e-9)
+    }
+
+    @Test
+    fun `aspectRatio guards zero diameter`() {
+        assertEquals(12.5, host.aspectRatioOf(BristleformInput(25.0, 2.0, 15.0)), 1e-9)
+        assertEquals(0.0, host.aspectRatioOf(BristleformInput(25.0, 0.0, 15.0)), 1e-9)
+    }
+
+    @Test
+    fun `canWriteOneChar threshold`() {
+        assertTrue(host.canWriteOneChar(BristleformInput(25.0, 2.0, 0.15)))
+        assertFalse(host.canWriteOneChar(BristleformInput(25.0, 2.0, 0.1)))
+    }
+
+    @Test
+    fun `length class falls in three bands`() {
+        assertEquals(BristleformLengthClass.SHORT, host.lengthClassOf(10.0))
+        assertEquals(BristleformLengthClass.MEDIUM, host.lengthClassOf(25.0))
+        assertEquals(BristleformLengthClass.LONG, host.lengthClassOf(40.0))
+    }
+
+    @Test
+    fun `diameter class falls in three bands`() {
+        assertEquals(BristleformDiameterClass.FINE, host.diameterClassOf(1.0))
+        assertEquals(BristleformDiameterClass.NORMAL, host.diameterClassOf(2.0))
+        assertEquals(BristleformDiameterClass.COARSE, host.diameterClassOf(4.0))
+    }
+
+    @Test
+    fun `wear stage falls in three bands`() {
+        assertEquals(BristleformWearStage.FIRM, host.wearStageOf(0.2))
+        assertEquals(BristleformWearStage.BALANCED, host.wearStageOf(0.5))
+        assertEquals(BristleformWearStage.WISPY, host.wearStageOf(0.8))
+    }
+
+    @Test
+    fun `slope band falls in three bands`() {
+        assertEquals(BristleformSlopeBand.SLOW, host.slopeBandOf(0.1))
+        assertEquals(BristleformSlopeBand.STEADY, host.slopeBandOf(0.5))
+        assertEquals(BristleformSlopeBand.RUSH, host.slopeBandOf(1.0))
+    }
+
+    @Test
+    fun `error ratio mixed and empty`() {
+        val ok = host.evaluate(BristleformInput(25.0, 2.0, 15.0))
+        val bad = host.evaluate(BristleformInput(1.0, 2.0, 15.0))
+        assertEquals(0.5, stats.errorRatio(listOf(ok, bad)), 1e-9)
+        assertEquals(0.0, stats.errorRatio(emptyList()), 1e-9)
+    }
+
+    @Test
+    fun `average slope ok only and long brush count`() {
+        val ok = host.evaluate(BristleformInput(25.0, 2.0, 15.0))
+        val bad = host.evaluate(BristleformInput(1.0, 2.0, 15.0))
+        assertEquals(0.6, stats.averageSlope(listOf(ok, bad)), 1e-9)
+        val long = host.evaluate(BristleformInput(40.0, 2.0, 15.0))
+        assertEquals(1, stats.longBrushCount(listOf(ok, long)))
+    }
+
+    @Test
+    fun `describe ok result carries char count`() {
+        val ok = host.evaluate(BristleformInput(25.0, 2.0, 15.0))
+        assertTrue(host.describe(ok).contains("可写100字"))
     }
 }
