@@ -198,4 +198,25 @@ class SkeletonspecHostTest {
         assertFalse(SkeletonspecStats.Empty === stats)
         assertEquals(0, SkeletonspecStats.Empty.snapshot()["narrowed"])
     }
+
+    // 主路径：画布宽度 1 为下限等号合法，不被宽度闸拦截，回执 OK。
+    @Test
+    fun `width one lower bound passes range guard`() {
+        val h = host()
+        h.accept(SpecEvent.Configure(SpecPageKind.Detail, 2000L))
+        val result = h.accept(SpecEvent.Narrow(1, 2100L))
+        assertEquals(SpecMark.OK, result.mark)
+        assertEquals("", result.reasonCode)
+    }
+
+    // 边界：裁剪右边界等号（首块 x+w=200 等于画布宽 200）不裁该块，其余越界块裁掉。
+    @Test
+    fun `clip right edge equal keeps first block`() {
+        val h = host()
+        h.accept(SpecEvent.Configure(SpecPageKind.Search, 2000L))
+        val result = h.accept(SpecEvent.Narrow(200, 2100L))
+        assertTrue(result.state is SpecHostState.Degraded)
+        assertEquals(1, snap(result).blockCount)
+        assertEquals(200, snap(result).blocks.first().x + snap(result).blocks.first().w)
+    }
 }

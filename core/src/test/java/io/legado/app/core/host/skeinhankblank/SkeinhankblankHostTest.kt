@@ -191,4 +191,22 @@ class SkeinhankblankHostTest {
         assertNotNull(host.extremeHuge())
         assertNotNull(host.extremeTiny())
     }
+
+    // 主路径：直径 0.05、深度 0.01 为下界等号合法，不触发兜底，errorCode=0。
+    @Test
+    fun `lower bound equal dimensions resolve normal`() {
+        val r = host.resolve(BlankLimits.DIAMETER_MIN, BlankLimits.DEPTH_MIN, 1.0)
+        assertEquals(0, r.errorCode)
+        assertTrue(r.surfaceArea > 0.0)
+        assertTrue(r.dyeableLength > 0.0)
+    }
+
+    // 边界：直径 4.0、深度 1.5 为上界等号合法，不触发极巨兜底，errorCode=0。
+    @Test
+    fun `upper bound equal dimensions resolve normal`() {
+        val r = host.resolve(BlankLimits.DIAMETER_MAX, BlankLimits.DEPTH_MAX, 1.0)
+        assertEquals(0, r.errorCode)
+        assertTrue(r.surfaceArea > 0.0)
+        assertTrue(r.dyeableLength > 0.0)
+    }
 }
