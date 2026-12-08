@@ -6,6 +6,10 @@ package io.legado.app.core.host.deckleblank
  */
 class BlankHost {
 
+    /**
+     * 归类入口：先拦负深度/负粗糙度，再按页高非法 → 深度为零 → 粗糙度为零的优先级收口，
+     * 最后才比对深度是否超页高。前序类别命中即返回，保证同一输入只落一类、结果确定可复现。
+     */
     fun classify(
         depth: Int,
         pageHeight: Int,

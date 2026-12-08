@@ -6,6 +6,10 @@ package io.legado.app.core.host.deckleedge
  */
 class EdgeHost {
 
+    /**
+     * 测算入口：先拦页高非正与深度为负，深度为零落 Empty，再按页高分档算采样点数与波峰间距。
+     * 非法与零值在除法取间距之前先返回，避免零页宽/零点数触发除零；限深标记只做提示，不改变采样口径。
+     */
     fun evaluate(depth: Int, pageHeight: Int, nowMs: Long): EdgeState {
         if (pageHeight <= 0) {
             return EdgeState.Failed("pageHeight<=0")
