@@ -23,6 +23,7 @@ class DictLookupHost(capacity: Int) {
     /**
      * 在词典池 [pool] 中按 [mode] 匹配 [word]。
      * 空词返回空表，不计入统计；结果按 score 降序、同分按词升序。
+     * 为什么同分兜底词面：评分相同批次按字典序定序，重跑排位稳定。
      */
     fun lookup(word: String, pool: List<LookupHit>, mode: LookupMode): List<LookupHit> {
         if (word.trim().isEmpty()) return emptyList()
@@ -34,7 +35,7 @@ class DictLookupHost(capacity: Int) {
         return sorted
     }
 
-    /** 记录一条查词历史；同词（大小写不敏感）重复则前置并覆盖，超容淘汰最旧。 */
+    /** 记录一条查词历史；同词（大小写不敏感）重复则前置并覆盖，超容淘汰最旧。为什么归一键归一：避免 Apple/apple 各占一条历史。 */
     fun record(entry: LookupEntry) {
         val key = normalizeKey(entry.word)
         if (key.isEmpty()) return
@@ -43,10 +44,10 @@ class DictLookupHost(capacity: Int) {
         while (entries.size > capacity) entries.removeAt(entries.size - 1)
     }
 
-    /** 历史只读副本，新到旧。 */
+    /** 历史只读副本，新到旧；返回 toList 副本，外部改不动内部表头顺序。 */
     fun history(): List<LookupEntry> = entries.toList()
 
-    /** 清空全部历史；累计统计保留。 */
+    /** 清空全部历史；累计统计保留，清历史不抹掉命中上报。 */
     fun clearHistory() {
         entries.clear()
     }
@@ -71,7 +72,7 @@ class DictLookupHost(capacity: Int) {
         return out
     }
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照；字段全为 val，透出后内部计数不被外部改乱。 */
     fun stats(): DictLookupStats = stats
 
     private fun matches(word: String, query: String, mode: LookupMode): Boolean = when (mode) {

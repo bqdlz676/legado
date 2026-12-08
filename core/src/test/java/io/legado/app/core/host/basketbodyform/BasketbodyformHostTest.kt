@@ -194,4 +194,32 @@ class BasketbodyformHostTest {
         assertTrue(stats.maxLoadLimitN > 0.0)
         assertTrue(stats.maxLoadDiameter > 0.0)
     }
+
+    // 搭接余量、压边余量、档位标签与废篾率落值
+    @Test
+    fun `搭接压边档位与废篾率落值`() {
+        val out = host.evaluate(BasketBodyFormInput(300.0, 400.0, 5.0))
+        assertEquals(1890.0, out.lapAllowanceMm, 1e-9)
+        assertEquals(400.0, out.sideSeamMm, 1e-9)
+        assertTrue(listOf("低耗", "均衡", "密料").contains(out.gradeLabel))
+        assertEquals(out.lapAllowanceMm / out.totalStripLengthMm, out.wasteRatio, 1e-9)
+    }
+
+    // 成功集均值：竖篾根数、搭接余量、总长与耗篾均值及档位分布
+    @Test
+    fun `成功集均值搭接总长耗篾档位分布`() {
+        val outs = host.evaluateAll(
+            listOf(
+                BasketBodyFormInput(300.0, 400.0, 5.0),
+                BasketBodyFormInput(400.0, 300.0, 6.0)
+            )
+        )
+        val stats = host.summarize(outs)
+        assertEquals(2, stats.successCount)
+        assertEquals(199.5, stats.avgVerticalCount, 1e-9)
+        assertEquals(2205.0, stats.avgLapAllowanceMm, 1e-9)
+        assertEquals(outs[0].totalStripLengthMm + outs[1].totalStripLengthMm, stats.avgStripLengthMm * 2, 1e-9)
+        assertEquals(outs[0].consumptionPerVolume + outs[1].consumptionPerVolume, stats.avgConsumption * 2, 1e-9)
+        assertEquals(2, stats.gradeBreakdown.size)
+    }
 }

@@ -176,4 +176,26 @@ class DictLookupTest {
         assertEquals(1, snap.lookups)
         assertEquals(1, snap.hits)
     }
+
+    @Test
+    fun `clear history keeps accumulated stats`() {
+        val h = host()
+        h.lookup("apple", listOf(hit("apple", "d1", 80)), LookupMode.Exact)
+        h.clearHistory()
+        assertTrue(h.history().isEmpty())
+        assertEquals(1, h.stats().snapshot().hits)
+    }
+
+    @Test
+    fun `suggest matches prefix case insensitively`() {
+        val h = host()
+        h.record(entry("APPLE", "d1", "", 100))
+        assertEquals(listOf("APPLE"), h.suggest("ap", 10))
+    }
+
+    @Test
+    fun `bump lookup records one lookup with no hit miss`() {
+        val s = DictLookupStats.Empty.bumpLookup()
+        assertEquals(DictStatsSnapshot(lookups = 1, hits = 0, misses = 0), s.snapshot())
+    }
 }

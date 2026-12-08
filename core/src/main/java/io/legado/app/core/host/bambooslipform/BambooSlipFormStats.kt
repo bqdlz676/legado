@@ -73,7 +73,7 @@ class BambooSlipFormStats {
                 r.totalChars < 120 -> "长简(60-119)"
                 else -> "巨简(120+)"
             }
-            tiers[bucket] = tiers[bucket]!! + 1
+            tiers[bucket] = (tiers[bucket] ?: 0) + 1
         }
         return tiers
     }

@@ -20,30 +20,33 @@ class DictstackHost {
     private var lastSequence: DictStackSequence = DictStackSequence(emptyList(), emptyList())
     private var lastMark: StackMark = StackMark.OK
 
-    /** 投递一个释义栈事件，返回合并后的只读序列。 */
+    /**
+     * 投递一个释义栈事件，返回合并后的只读序列。
+     * 为什么事件分流：Push 整栈替换、Append 单条追加、Reset 回空栈；视觉侧只发事件不改栈项。
+     */
     fun accept(event: StackEvent): DictStackSequence = when (event) {
         is StackEvent.Push -> push(event.entries)
         is StackEvent.Append -> append(event.entry)
         is StackEvent.Reset -> onReset()
     }
 
-    /** 批量压入一组释义，替换当前栈并重算。 */
+    /** 批量压入一组释义，替换当前栈并重算。为什么整栈替换：批量入口不带旧缓冲混入，排序去重口径与追加一致。 */
     fun push(entries: List<DictStackEntry>): DictStackSequence {
         buffer.clear()
         buffer.addAll(entries)
         return recompute()
     }
 
-    /** 追加单条释义到当前栈，重算整栈。 */
+    /** 追加单条释义到当前栈，重算整栈。为什么追加也整栈重算：新条目参与排序与去重，避免局部插入破坏名次。 */
     fun append(entry: DictStackEntry): DictStackSequence {
         buffer.add(entry)
         return recompute()
     }
 
-    /** 当前合并序列只读快照。 */
+    /** 当前合并序列只读快照；序列字段全为 val，引用透出后内部缓冲不被外部改乱。 */
     fun state(): DictStackSequence = lastSequence
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态；视觉层按枚举分流，不必逐条合并标记做 when。 */
     fun stage(): StackStage = when {
         !initialized -> StackStage.Empty
         lastMark == StackMark.INVALID -> StackStage.Failed
@@ -52,7 +55,7 @@ class DictstackHost {
         else -> StackStage.Ready
     }
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照；键名固定，观测层与测试按名取值。 */
     fun stats(): DictstackStats = recorder.snapshot()
 
     private fun onReset(): DictStackSequence {

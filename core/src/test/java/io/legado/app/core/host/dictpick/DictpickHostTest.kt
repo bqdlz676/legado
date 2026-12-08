@@ -149,4 +149,30 @@ class DictpickHostTest {
         h.accept(PickEvent.Reset)
         assertEquals(PickStage.Empty, h.stage())
     }
+
+    @Test
+    fun `accept candidates event mirrors longest pick`() {
+        val h = host()
+        val result = h.accept(PickEvent.Candidates(listOf(cand("春", 0, 1), cand("春风", 0, 2))))
+        assertEquals("春风", result.word)
+    }
+
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.parse("春风", 0, 2)
+        h.accept(PickEvent.Reset)
+        assertEquals(1, h.stats().snapshot()["parses"])
+    }
+
+    @Test
+    fun `snapshot carries all six stat keys`() {
+        val h = host()
+        h.parse("裏面", 0, 2)
+        val snap = h.stats().snapshot()
+        assertEquals(
+            setOf("parses", "stripped", "variants", "empty", "invalid", "longest"),
+            snap.keys,
+        )
+    }
 }

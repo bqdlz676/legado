@@ -1,5 +1,6 @@
 package io.legado.app.core.host.bamboowareform
 
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -152,5 +153,74 @@ class FormHostTest {
         val large = FormHost.compute(sample().copy(height = 40.0))
         val ranked = FormStats.rankByArea(listOf(small, large))
         assertEquals(large.lateralArea, ranked.first().lateralArea, 1e-9)
+    }
+
+    @Test
+    fun `validate 合法过闸 NaN 口径落 F101`() {
+        assertEquals(FormErrorCode.OK, FormHost.validate(sample()))
+        assertEquals(FormErrorCode.NON_FINITE_TOP, FormHost.validate(sample().copy(topDiameter = Double.NaN)))
+    }
+
+    @Test
+    fun `cmToInch 厘米折算英寸非正归零`() {
+        assertEquals(1.0, FormHost.cmToInch(2.54), 1e-9)
+        assertEquals(0.0, FormHost.cmToInch(0.0), 1e-9)
+        assertEquals(0.0, FormHost.cmToInch(-3.0), 1e-9)
+    }
+
+    @Test
+    fun `materialDensity 侧面积除以横篾总长非法归零`() {
+        val r = FormHost.compute(sample())
+        assertEquals(r.lateralArea / r.stripTotalLength, FormHost.materialDensity(r), 1e-9)
+        val bad = FormHost.compute(sample().copy(height = -1.0))
+        assertEquals(0.0, FormHost.materialDensity(bad), 1e-9)
+    }
+
+    @Test
+    fun `describe 成形带侧面积非法带原因`() {
+        val r = FormHost.compute(sample())
+        assertTrue(FormHost.describe(r).contains("侧面积"))
+        val bad = FormHost.compute(sample().copy(height = -1.0))
+        assertTrue(FormHost.describe(bad).contains("高超出上下限"))
+    }
+
+    @Test
+    fun `stripLengthDelta 有效相减非法退化为绝对值`() {
+        val a = FormHost.compute(sample())
+        val b = FormHost.compute(sample().copy(height = 40.0))
+        assertEquals(a.stripTotalLength - b.stripTotalLength, FormHost.stripLengthDelta(a, b), 1e-9)
+        val bad = FormHost.compute(sample().copy(height = -1.0))
+        assertEquals(abs(a.stripTotalLength), FormHost.stripLengthDelta(a, bad), 1e-9)
+    }
+
+    @Test
+    fun `容积收分比与稳定性注记落值`() {
+        val r = FormHost.compute(sample())
+        assertTrue(r.volume > 0.0)
+        assertEquals(1.5, r.taperRatio, 1e-9)
+        assertTrue(r.stabilityNote.contains("稳定区间"))
+    }
+
+    @Test
+    fun `汇总均值极值占比容积圈数与收口筛选`() {
+        val valid = FormHost.compute(sample())
+        val invalid = FormHost.compute(sample().copy(height = -1.0))
+        val summary = FormStats.summarize(listOf(valid, invalid))
+        assertEquals(1, summary.validCount)
+        assertEquals(valid.lateralArea, summary.meanArea, 1e-9)
+        assertEquals(valid.stripTotalLength, summary.meanStripLength, 1e-9)
+        assertEquals(0.0, summary.curvatureSpread, 1e-9)
+        assertEquals(valid.stripTotalLength, summary.longestStrip, 1e-9)
+        assertEquals(0.5, summary.validRatio, 1e-9)
+        assertEquals(valid.volume, summary.volumeSum, 1e-9)
+        assertEquals(50.0, summary.meanWrap, 1e-9)
+        assertEquals(0.0, summary.areaSpread, 1e-9)
+        assertEquals(valid.lateralArea, FormStats.medianArea(listOf(valid, invalid)), 1e-9)
+        val range = FormStats.areaRange(listOf(valid, invalid))
+        assertEquals(valid.lateralArea, range.first, 1e-9)
+        assertEquals(valid.lateralArea, range.second, 1e-9)
+        val upWide = FormStats.filterByTaper(listOf(valid, invalid), FormStats.TaperKind.UP_WIDE)
+        assertEquals(1, upWide.size)
+        assertEquals(0, FormStats.filterByTaper(listOf(valid, invalid), FormStats.TaperKind.DOWN_WIDE).size)
     }
 }

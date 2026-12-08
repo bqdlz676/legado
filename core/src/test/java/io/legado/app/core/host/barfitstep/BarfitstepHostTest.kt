@@ -155,4 +155,95 @@ class BarfitstepHostTest {
     fun `描述文案有效含工序名`() {
         assertTrue(host.describe(host.classify(10.0)).contains("穿条"))
     }
+
+    @Test
+    fun `入参对象重载与批量判阶保持顺序`() {
+        val r = host.classify(BarfitstepStepInput(10.0))
+        assertTrue(r.valid)
+        val batch = host.batchClassify(listOf(25.0, -1.0))
+        assertEquals(2, batch.size)
+        assertTrue(batch[0].valid)
+        assertFalse(batch[1].valid)
+    }
+
+    @Test
+    fun `边界表工序表与边界值一致`() {
+        assertEquals(listOf(4.0, 7.0, 12.0, 20.0), host.boundaries())
+        assertEquals(5, host.stageList().size)
+        val table = host.stageTable()
+        assertEquals(5, table.stages.size)
+        assertEquals(4, table.boundaries.size)
+    }
+
+    @Test
+    fun `邻档细目给出前后工序与本档区间`() {
+        val detail = host.buildDetail(host.classify(10.0))
+        assertEquals("钻孔", detail.previousStageLabel)
+        assertEquals("装圈", detail.nextStageLabel)
+        assertEquals(7.0, detail.spanLower, 1e-9)
+        assertEquals(12.0, detail.spanUpper, 1e-9)
+    }
+
+    @Test
+    fun `coarserThan 阶位小为粗持平归零`() {
+        val cut = host.classify(25.0)
+        val thread = host.classify(10.0)
+        assertEquals(1, host.coarserThan(cut, thread))
+        assertEquals(0, host.coarserThan(thread, thread))
+    }
+
+    @Test
+    fun `区间文案粗细判定与工序过渡`() {
+        assertEquals("[4.0, 7.0) mm", host.spanText(BarfitstepStage.RING))
+        assertTrue(host.isCoarse(BarfitstepStage.CUT.code))
+        assertFalse(host.isCoarse(BarfitstepStage.RING.code))
+        assertTrue(host.isFine(BarfitstepStage.RING.code))
+        assertEquals(4, host.transitions().size)
+        assertTrue(host.spacingInStage(BarfitstepStage.THREAD, 10.0))
+        assertFalse(host.spacingInStage(BarfitstepStage.THREAD, 5.0))
+        assertEquals(BarfitstepStage.RING, host.nextStageOf(BarfitstepStage.THREAD.code))
+        assertTrue(host.nextStageOf(BarfitstepStage.ACCESSORY.code) == null)
+    }
+
+    @Test
+    fun `阶位计数最粗最细与简报表`() {
+        val list = listOf(host.classify(25.0), host.classify(10.0), host.classify(-1.0))
+        assertEquals(1, host.countByStage(list)[BarfitstepStage.CUT.code])
+        assertEquals(BarfitstepStage.CUT, host.coarsest(list)?.stageCode?.let { BarfitstepStage.of(it) })
+        assertEquals(BarfitstepStage.THREAD, host.finest(list)?.stageCode?.let { BarfitstepStage.of(it) })
+        assertTrue(host.describeTable().contains("削条"))
+        val report = host.batchReport(list)
+        assertEquals(3, report.total)
+        assertEquals(2, report.validCount)
+        assertEquals(1, report.invalidCount)
+        assertEquals(1, report.coarseCount)
+        assertEquals(0, report.fineCount)
+    }
+
+    @Test
+    fun `汇总条距极值粗细占比配比与临界件`() {
+        val list = listOf(
+            host.classify(25.0),
+            host.classify(10.0),
+            host.classify(10.0),
+            host.classify(12.0),
+            host.classify(-1.0)
+        )
+        val s = BarfitstepStats.summarize(list)
+        assertEquals(25.0, s.maxSpacing, 1e-9)
+        assertEquals(10.0, s.minSpacing, 1e-9)
+        assertEquals(2, s.coarseCount)
+        assertEquals(0, s.fineCount)
+        assertEquals(1.25, s.avgStageCode, 1e-9)
+        assertEquals(1, s.invalidByCode[STEP_ERR_NEG])
+        assertEquals(0.25, BarfitstepStats.boundaryRate(s), 1e-9)
+        assertEquals(0.5, BarfitstepStats.coarseRatio(s), 1e-9)
+        assertEquals(0.0, BarfitstepStats.fineRatio(s), 1e-9)
+        assertEquals(15.0, BarfitstepStats.spacingSpread(s), 1e-9)
+        assertEquals(14.25, BarfitstepStats.averageSpacing(list), 1e-9)
+        assertEquals(1, BarfitstepStats.boundaryItems(list).size)
+        assertEquals(-0.5, BarfitstepStats.coarseFineBalance(s), 1e-9)
+        assertEquals(2, BarfitstepStats.listCoarse(list).size)
+        assertEquals(0, BarfitstepStats.listFine(list).size)
+    }
 }

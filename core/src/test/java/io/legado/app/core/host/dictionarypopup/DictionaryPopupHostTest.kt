@@ -164,4 +164,32 @@ class DictionaryPopupHostTest {
         assertEquals(DictMark.INVALID, h.lastMark)
         assertEquals(PopupPhase.LOADING, h.phase)
     }
+
+    @Test
+    fun `timeout when not loading is invalid`() {
+        val h = host()
+        h.dispatch(DictionaryEvent.Timeout)
+        assertEquals(DictMark.INVALID, h.lastMark)
+        assertEquals(PopupPhase.IDLE, h.phase)
+    }
+
+    @Test
+    fun `event total counts every dispatch`() {
+        val h = host()
+        h.dispatch(DictionaryEvent.Query("客栈"))
+        h.dispatch(DictionaryEvent.Result(result("客栈", listOf("旅舍"))))
+        h.dispatch(DictionaryEvent.Dismiss)
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `snapshot carries all five stat keys`() {
+        val h = host()
+        h.dispatch(DictionaryEvent.Query("渔火"))
+        val snap = h.stats.snapshot()
+        assertEquals(
+            setOf("eventTotal", "rejectedCount", "dedupCount", "staleCount", "cachedCount"),
+            snap.keys,
+        )
+    }
 }
