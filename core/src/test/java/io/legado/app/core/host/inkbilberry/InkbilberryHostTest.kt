@@ -146,4 +146,24 @@ class InkbilberryHostTest {
         assertEquals(0, empty.eventTotal)
         assertFalse(empty.snapshot().values.any { it != 0 })
     }
+
+    @Test
+    fun `infinite max radius rejected`() {
+        val h = host()
+        h.dispatch(InkbilberryEvent.Plant(startMs = 0L, bornRadius = 10f, maxRadius = Float.POSITIVE_INFINITY))
+        assertNull(h.state.seed)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(InkbilberryMark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `reset after rejected keeps degraded stage`() {
+        val h = host()
+        h.dispatch(InkbilberryEvent.Plant(startMs = 0L, bornRadius = Float.NaN, maxRadius = 50f))
+        h.dispatch(InkbilberryEvent.Reset)
+        assertNull(h.state.seed)
+        assertEquals(InkbilberryMark.CLEARED, h.lastMark)
+        // 现状口径：degradedSeen 一经置位 Reset 不清，复位后仍保持 Degraded。
+        assertEquals(InkbilberryStage.Degraded, h.stage)
+    }
 }

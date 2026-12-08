@@ -191,4 +191,23 @@ class InkBice3HostTest {
         assertEquals(2, h.stats.successCount)
         assertEquals(2, h.stats.eventTotal)
     }
+
+    @Test
+    fun `failed reason names azurite field`() {
+        val h = InkBice3Host()
+        h.dispatch(Inkbice3Event.SetGrind(10))
+        h.dispatch(Inkbice3Event.SetAzurite(Float.NaN))
+        assertTrue(h.reason!!.contains("石青比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkBice3Host()
+        h.dispatch(Inkbice3Event.SetGrind(10))
+        h.dispatch(Inkbice3Event.SetAzurite(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkbice3Event.Reset)
+        assertEquals(InkBice3Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkBice3Mark.PLAIN, h.lastMark)
+    }
 }

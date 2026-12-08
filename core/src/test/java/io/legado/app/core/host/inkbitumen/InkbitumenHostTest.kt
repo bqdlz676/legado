@@ -191,4 +191,23 @@ class InkbitumenHostTest {
         val emptySnap = InkbitumenStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names bitumen field`() {
+        val h = InkbitumenHost()
+        h.dispatch(InkbitumenEvent.SetBitumen(45f))
+        h.dispatch(InkbitumenEvent.SetBitumen(Float.NaN))
+        assertTrue(h.reason!!.contains("沥青量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkbitumenHost()
+        h.dispatch(InkbitumenEvent.SetBitumen(45f))
+        h.dispatch(InkbitumenEvent.SetBitumen(Float.POSITIVE_INFINITY))
+        h.dispatch(InkbitumenEvent.Reset)
+        assertEquals(InkbitumenStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkbitumenMark.PLAIN, h.lastMark)
+    }
 }

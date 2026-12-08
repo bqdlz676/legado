@@ -185,4 +185,23 @@ class InkbistreHostTest {
         val emptySnap = InkbistreStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names liquor field`() {
+        val h = InkbistreHost()
+        h.dispatch(InkbistreEvent.SetLiquor(0.6f))
+        h.dispatch(InkbistreEvent.SetLiquor(Float.NaN))
+        assertTrue(h.reason!!.contains("茶汤"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkbistreHost()
+        h.dispatch(InkbistreEvent.SetLiquor(0.6f))
+        h.dispatch(InkbistreEvent.SetLiquor(Float.POSITIVE_INFINITY))
+        h.dispatch(InkbistreEvent.Reset)
+        assertEquals(InkbistreStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkbistreMark.PLAIN, h.lastMark)
+    }
 }
