@@ -61,10 +61,15 @@ private fun RicePaperPurePreview() {
 
 @Composable
 private fun DemoPane() {
-    Box(Modifier.background(Color(LocalSkin.current.palette.paperBase))) {
+    // 同 spine 三件：BasicText 的 color 形参是 ColorProducer（普通 lambda），
+    // LocalSkin.current 只能在组合作用域求值，故先取色再让 lambda 捕获。
+    val paperColor = Color(LocalSkin.current.palette.paperBase)
+    val textColor = Color(LocalSkin.current.palette.textPrimary)
+    val skinName = LocalSkin.current.name
+    Box(Modifier.background(paperColor)) {
         BasicText(
-            text = LocalSkin.current.name,
-            color = Color(LocalSkin.current.palette.textPrimary),
+            text = skinName,
+            color = { textColor },
         )
     }
 }

@@ -102,6 +102,22 @@ object AppearIndexProvider : BubbleProvider {
         return AppearIndexResult.Hit(selected, first, last, scope)
     }
 
+    /**
+     * 命中 → 人名气泡的「首末出场」浓缩件（[BubbleAppearance]）。
+     *
+     * 为什么由本 Provider 出而不是让调用方自己拼：`first` / `last` 的章名要过
+     * [chapterLabel]（带书 id 消歧）与 [lineText]（≤46 字截断）两道口径，这两道是本
+     * Provider 私有的、与 [hitContent] 共用的展示口径；调用方复刻就等于把口径分叉。
+     * 适用：只给「首末标签 + 条数 + 跨书数」这种轻量摘要；要完整出场时间轴走 [hitContent]。
+     */
+    fun appearanceOf(hit: AppearIndexResult.Hit): BubbleAppearance = BubbleAppearance(
+        firstLabel = chapterLabel(hit.first),
+        lastLabel = chapterLabel(hit.last),
+        recordCount = hit.records.size,
+        // 书数只数非空 bookId：锚点未锁定作品时记录可能缺 bookId，空串不算一本，避免虚增。
+        bookCount = hit.records.map { it.bookId }.filter { it.isNotBlank() }.distinct().size,
+    )
+
     // ---------- 内部 ----------
 
     /** 按主键直查出档记录；称呼 → 主键的二次消歧不在此重复，避免同名共享档案时错配到空档。 */

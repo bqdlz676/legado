@@ -67,9 +67,12 @@ private fun DemoSpine(skin: SkinSpec) {
                 .spineShadow(lightFromLeft = true),
             contentAlignment = Alignment.Center,
         ) {
+            // LocalSkin.current 是 @Composable 取值器，不能写在 BasicText 的 ColorProducer 普通 lambda 里
+            // （非组合上下文会报 @Composable invocations can only happen…）；故先在组合作用域取色，再让 lambda 捕获。
+            val textColor = Color(LocalSkin.current.palette.textPrimary)
             BasicText(
                 text = "书名",
-                color = { Color(LocalSkin.current.palette.textPrimary) },
+                color = { textColor },
             )
         }
     }
