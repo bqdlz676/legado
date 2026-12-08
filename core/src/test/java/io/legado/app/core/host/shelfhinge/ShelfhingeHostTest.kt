@@ -155,4 +155,24 @@ class ShelfhingeHostTest {
         val emptySnap = ShelfhingeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：开合角度等于下限 0° 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `open equal lower bound clamps neither`() {
+        val h = ShelfhingeHost()
+        h.dispatch(ShelfhingeEvent.SetOpen(0f))
+        assertEquals(0f, h.state.spec.openDeg, 1e-4f)
+        assertEquals(ShelfhingeMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：书重等于上限 8kg 不钳制，不计 clamped。
+    @Test
+    fun `weight equal upper bound clamps neither`() {
+        val h = ShelfhingeHost()
+        h.dispatch(ShelfhingeEvent.SetOpen(90f))
+        h.dispatch(ShelfhingeEvent.SetWeight(8f))
+        assertEquals(8f, h.state.spec.bookWeightKg, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

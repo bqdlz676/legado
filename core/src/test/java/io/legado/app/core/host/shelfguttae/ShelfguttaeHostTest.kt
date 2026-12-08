@@ -192,4 +192,23 @@ class ShelfguttaeHostTest {
         val emptySnap = ShelfguttaeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：水滴数等于下限 1 不钳制，回读水滴数与 clamped 计数，不臆断溅散标记方向。
+    @Test
+    fun `count equal lower bound clamps neither`() {
+        val h = ShelfguttaeHost()
+        h.dispatch(ShelfguttaeEvent.SetCount(1))
+        assertEquals(1, h.state.spec.dropCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：垂距等于上限 25mm 不钳制，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelfguttaeHost()
+        h.dispatch(ShelfguttaeEvent.SetCount(18))
+        h.dispatch(ShelfguttaeEvent.SetDepth(25f))
+        assertEquals(25f, h.state.spec.dropDepthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

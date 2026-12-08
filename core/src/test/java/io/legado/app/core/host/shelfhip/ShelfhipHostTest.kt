@@ -192,4 +192,24 @@ class ShelfhipHostTest {
         val emptySnap = ShelfhipStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：脊木厚等于下限 8mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `thickness equal lower bound clamps neither`() {
+        val h = ShelfhipHost()
+        h.dispatch(ShelfhipEvent.SetThickness(8f))
+        assertEquals(8f, h.state.spec.hipThicknessMm, 1e-4f)
+        assertEquals(ShelfhipMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：全长等于上限 3600mm 不钳制，不计 clamped。
+    @Test
+    fun `length equal upper bound clamps neither`() {
+        val h = ShelfhipHost()
+        h.dispatch(ShelfhipEvent.SetThickness(50f))
+        h.dispatch(ShelfhipEvent.SetLength(3600f))
+        assertEquals(3600f, h.state.spec.totalLengthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

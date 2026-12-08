@@ -190,4 +190,24 @@ class ShelfhelixHostTest {
         val emptySnap = ShelfhelixStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：螺距等于下限 2mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `pitch equal lower bound clamps neither`() {
+        val h = ShelfhelixHost()
+        h.dispatch(ShelfhelixEvent.SetPitch(2f))
+        assertEquals(2f, h.state.spec.pitchMm, 1e-4f)
+        assertEquals(ShelfhelixMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：卷数等于上限 12 卷不钳制，不计 clamped。
+    @Test
+    fun `turns equal upper bound clamps neither`() {
+        val h = ShelfhelixHost()
+        h.dispatch(ShelfhelixEvent.SetPitch(20f))
+        h.dispatch(ShelfhelixEvent.SetTurns(12))
+        assertEquals(12, h.state.spec.turnCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
