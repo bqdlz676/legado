@@ -59,7 +59,7 @@ data class RooftileStats(
 
     /** 损耗片数占净用量比例；无净用量时为 0，供下料复核备损是否偏高。 */
     fun wasteRatio(): Double =
-        if (totalTiles == 0) 0.0 else wasteTiles.toDouble() / totalTiles
+        if (totalTiles == 0L) 0.0 else wasteTiles.toDouble() / totalTiles
 
     /** 平坡条占有效条比例；无有效条时为 0。 */
     fun flatRatio(): Double =
