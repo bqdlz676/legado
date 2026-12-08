@@ -101,7 +101,7 @@ class DialogViewLifecycleContractTest {
     fun `content editor target does not follow the global reader chapter`() {
         val target = ContentEditTarget("book-a", chapterIndex = 3, chapterPos = 120)
 
-        assertTrue(target.matches("book-a", 3))
+        assertEquals(true, target.matches("book-a", 3))
         assertFalse(target.matches("book-a", 4))
         assertFalse(target.matches("book-b", 3))
     }
@@ -149,7 +149,7 @@ class DialogViewLifecycleContractTest {
         assertFalse(state.hasChanges)
 
         state.update("edited content")
-        assertTrue(state.hasChanges)
+        assertEquals(true, state.hasChanges)
 
         state.update("loaded content")
         assertFalse(state.hasChanges)
@@ -161,7 +161,7 @@ class DialogViewLifecycleContractTest {
 
         state.update("early edit")
 
-        assertTrue(state.hasChanges)
+        assertEquals(true, state.hasChanges)
     }
 
     @Test
@@ -170,18 +170,18 @@ class DialogViewLifecycleContractTest {
 
         state.restore("restored edit", hasChanges = true)
 
-        assertTrue(state.hasChanges)
+        assertEquals(true, state.hasChanges)
     }
 
     @Test
     fun `restored draft is kept as the authoritative text`() {
         val state = ContentDraftState()
 
-        assertTrue(state.restore("restored draft"))
+        assertEquals(true, state.restore("restored draft"))
         assertFalse(state.restore("older framework state"))
 
         assertEquals("restored draft", state.text)
-        assertTrue(state.hasDraft)
+        assertEquals(true, state.hasDraft)
     }
 
     @Test

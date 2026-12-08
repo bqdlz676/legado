@@ -19,7 +19,7 @@ class OfflineFallbackTest {
         fallback.online = true
         val resolution = fallback.resolve(TextureKind.DAY_SATELLITE)
         assertEquals(AssetStatus.PENDING_DOWNLOAD, resolution.status)
-        assertTrue(resolution.useFallback)
+        assertEquals(true, resolution.useFallback)
     }
 
     @Test

@@ -3,7 +3,6 @@ package io.legado.app.ui.book.read.ink
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -37,19 +36,16 @@ class InkTimelineActivityTest {
         val state = InkTimelinePresenter.build(-722, null)
         val byState = state.rows.associateBy { it.state }
 
-        val zhou = byState["周"]
-        assertNotNull(zhou)
-        assertEquals("平王", zhou!!.title)
+        val zhou = requireNotNull(byState["周"])
+        assertEquals("平王", zhou.title)
         assertEquals(49, zhou.nth)
 
-        val lu = byState["鲁"]
-        assertNotNull(lu)
-        assertEquals("隐公", lu!!.title)
+        val lu = requireNotNull(byState["鲁"])
+        assertEquals("隐公", lu.title)
         assertEquals(1, lu.nth)
 
-        val zheng = byState["郑"]
-        assertNotNull(zheng)
-        assertEquals("庄公", zheng!!.title)
+        val zheng = requireNotNull(byState["郑"])
+        assertEquals("庄公", zheng.title)
         assertEquals(22, zheng.nth)
     }
 

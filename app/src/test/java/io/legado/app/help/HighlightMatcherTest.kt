@@ -3,11 +3,14 @@ package io.legado.app.help
 import io.legado.app.help.HighlightMatcher.LineSpec
 import io.legado.app.help.HighlightMatcher.Range
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * [HighlightMatcher] 区间落列纯 JVM 契约测试。
+ * 为什么只回读 fill 值：标题/正文分道与半开区间重叠是本层唯一口径，样式其它通道由别层兜底，这里逐列钉死命中色。
+ */
 class HighlightMatcherTest {
 
     @Test
@@ -95,7 +98,7 @@ class HighlightMatcherTest {
                 Range(3, 6, HighlightStyle(fill = 0x22))
             )
         )
-        assertNotNull(result[0][0])
+        assertEquals(0x11, result[0][0]?.fill)
         assertNull(result[0][1])
     }
 
@@ -106,8 +109,8 @@ class HighlightMatcherTest {
             listOf(LineSpec(6, listOf(3, 3), true)),
             listOf(Range(0, 6, HighlightStyle(fill = 0x22)))
         )
-        assertNotNull(result[0][0])
-        assertNotNull(result[0][1])
+        assertEquals(0x22, result[0][0]?.fill)
+        assertEquals(0x22, result[0][1]?.fill)
     }
 
     @Test
@@ -128,7 +131,7 @@ class HighlightMatcherTest {
         )
 
         assertNull(result[0][0])
-        assertNotNull(result[0][1])
+        assertEquals(0x22, result[0][1]?.fill)
     }
 
     @Test

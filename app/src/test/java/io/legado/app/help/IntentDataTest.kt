@@ -23,6 +23,13 @@ class IntentDataTest {
     }
 
     @Test
+    fun `null data and null key do not store`() {
+        IntentData.put("null-value", null)
+        assertNull(IntentData.get<String>("null-value"))
+        assertNull(IntentData.get<String>(null))
+    }
+
+    @Test
     fun `explicit keys remain caller controlled`() {
         IntentData.put("fixed", "old")
         assertEquals("fixed", IntentData.put("fixed", "value"))

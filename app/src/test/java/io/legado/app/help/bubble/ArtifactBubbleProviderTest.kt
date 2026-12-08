@@ -15,7 +15,6 @@ import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.ui.book.read.ink.InkActionDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -126,7 +125,7 @@ class ArtifactBubbleProviderTest {
         )
         listOf("昊天上帝", "桃", "龙泉").forEach { name ->
             val hit = DefaultBubbleResolver.queryToken(name, ContextAnchor)
-            assertNotNull("$name 默认链查询不应崩出空壳", hit)
+            requireNotNull(hit) { "$name 默认链查询不应崩出空壳" }
             assertTrue(
                 "$name 不应返回兜底壳，实际 source=${hit?.source}",
                 hit!!.source != MISSING_SOURCE,
@@ -138,13 +137,13 @@ class ArtifactBubbleProviderTest {
             assertTrue(hit.token.isNotBlank())
             assertTrue(hit.headline.isNotBlank())
             assertTrue(hit.source.isNotBlank())
-            assertNotNull(hit.actions)
-            assertNotNull(hit.candidates)
+            requireNotNull(hit.actions)
+            requireNotNull(hit.candidates)
         }
         // 未知词不撞任何种子：整词查询下钻为 null，段落解析走 Missing 兜底气泡，不留空白态。
         assertNull(DefaultBubbleResolver.queryToken("龘龘龘", ContextAnchor))
         val missing = DefaultBubbleResolver.resolve("龘龘龘", 0)
-        assertNotNull(missing)
+        requireNotNull(missing)
         assertEquals(BubbleKind.MISSING, missing!!.kind)
     }
 
@@ -176,7 +175,7 @@ class ArtifactBubbleProviderTest {
         FallbackState.entries.forEach { state ->
             val result = adapter.fallbackResult("龙泉剑", ArtifactCategory.SWORD, state)
             assertEquals(state, result.state)
-            assertNotNull(result.content)
+            requireNotNull(result.content)
             assertEquals(MISSING_SOURCE, result.content.source)
             assertTrue(result.fallbackMessage.isNotBlank())
             assertEquals(emptyList<Action>(), result.content.actions)
@@ -221,13 +220,13 @@ class ArtifactBubbleProviderTest {
         )
         val adapter = ArtifactBubbleProvider(StubEntity(hit = hit))
         val bubble = adapter.query("龙泉剑", ContextAnchor)
-        assertNotNull(bubble)
+        requireNotNull(bubble)
         assertEquals(BubbleKind.WORD, bubble!!.kind)
         assertEquals("龙泉剑", bubble.token)
         assertEquals(2, bubble.candidates.size)
         assertEquals("龙泉", bubble.candidates.first().query)
         val mapAction = bubble.actions.filterIsInstance<Action.OpenMap>().singleOrNull()
-        assertNotNull(mapAction)
+        requireNotNull(mapAction)
         assertEquals("P-LONGQUAN", mapAction!!.placeId)
     }
 
@@ -240,11 +239,11 @@ class ArtifactBubbleProviderTest {
         )
         val adapter = ArtifactBubbleProvider(StubEntity(hit = hit))
         val bubble = adapter.query("龙泉剑", ContextAnchor)
-        assertNotNull(bubble)
+        requireNotNull(bubble)
         // Q-584 收束后类型已并一，适配层不再丢弃 OpenArtifact；动作随气泡保留，
         // chip 是否可点由 InkActionDispatcher.route 返 null 判定（本层不做丢弃收敛）。
         val artifactAction = bubble!!.actions.filterIsInstance<Action.OpenArtifact>().singleOrNull()
-        assertNotNull(artifactAction)
+        requireNotNull(artifactAction)
         assertEquals("art-1", artifactAction!!.artifactId)
         assertEquals("sword", artifactAction.type)
         assertFalse(InkActionDispatcher.canDispatch(artifactAction, ContextAnchor))

@@ -4,7 +4,6 @@ import io.legado.app.ui.map.globe.GlobeController
 import io.legado.app.ui.map.globe.mesh.LodLevel
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -19,7 +18,7 @@ class SceneSnapshotTest {
         controller.setOnline(false)
         val snapshot = controller.nextFrame(dt = 0.016, utcMillis = System.currentTimeMillis())
 
-        assertNotNull(snapshot.route)
+        requireNotNull(snapshot.route)
         assertTrue(snapshot.markers.isNotEmpty())
         assertTrue(snapshot.visibleLabels.isNotEmpty())
         assertEquals(DegradationLevel.PROCEDURAL_ONLY, snapshot.degradation)

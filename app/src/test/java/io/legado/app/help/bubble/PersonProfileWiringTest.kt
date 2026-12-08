@@ -7,7 +7,6 @@ import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -71,7 +70,7 @@ class PersonProfileWiringTest {
         )))
 
         val bubble = PersonProvider.query("接线异读客", ContextAnchor)
-        assertNotNull(bubble)
+        requireNotNull(bubble)
         assertEquals("jiē xiàn kè", bubble!!.phonetic)
     }
 
@@ -80,7 +79,7 @@ class PersonProfileWiringTest {
         PersonDirectory.register(listOf(profile(id = "wiring:wuyin", name = "接线无音客")))
 
         val bubble = PersonProvider.query("接线无音客", ContextAnchor)
-        assertNotNull(bubble)
+        requireNotNull(bubble)
         assertNull(bubble!!.phonetic)
     }
 
@@ -144,9 +143,8 @@ class PersonProfileWiringTest {
             reignEnd = -628,
         )))
 
-        val reign = PersonProfile.reignOf("接线君主")
-        assertNotNull(reign)
-        val label = PersonProfileWiring.reignLabel(reign!!.first, reign.second) { fmt(it) }
+        val reign = requireNotNull(PersonProfile.reignOf("接线君主"))
+        val label = PersonProfileWiring.reignLabel(reign.first, reign.second) { fmt(it) }
         assertEquals("在位　前636 — 前628", label)
     }
 
@@ -170,9 +168,8 @@ class PersonProfileWiringTest {
         // 先注册孤证，再注册核验项；默认命中仍须是 L2。
         PersonDirectory.register(listOf(l3, l2))
 
-        val bubble = PersonProvider.query("接线同名", ContextAnchor)
-        assertNotNull(bubble)
-        val open = bubble!!.actions.filterIsInstance<Action.OpenPerson>().single()
+        val bubble = requireNotNull(PersonProvider.query("接线同名", ContextAnchor))
+        val open = bubble.actions.filterIsInstance<Action.OpenPerson>().single()
         assertEquals("wiring:l2", open.personId)
 
         // 孤证不丢，仍进同名候选清单。
@@ -187,7 +184,7 @@ class PersonProfileWiringTest {
         PersonDirectory.register(listOf(l3a, l3b))
 
         val bubble = PersonProvider.query("接线全孤证", ContextAnchor)
-        assertNotNull(bubble)
+        requireNotNull(bubble)
         // 全为孤证时回退孤证池，不返回空气泡；另一位仍进候选。
         // 注释说明：assertNotNull 是普通调用不触发 Kotlin 智能转换，这里必须用 !! 才能访问成员（否则 compileAppDebugUnitTestKotlin 直接报可空接收者）。
         assertEquals(1, bubble!!.candidates.size)

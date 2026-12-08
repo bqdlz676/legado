@@ -1,7 +1,9 @@
 package io.legado.app.utils
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NetworkUtilsTest {
@@ -73,5 +75,43 @@ class NetworkUtilsTest {
         assertNull(NetworkUtils.getBaseUrl("httpx://example.com/path"))
         assertNull(NetworkUtils.getBaseUrl("https:///missing-host"))
         assertNull(NetworkUtils.getBaseUrl("not a url"))
+    }
+
+    @Test
+    fun `encoded query and form whitelists`() {
+        assertTrue(NetworkUtils.encodedQuery("abc-123"))
+        assertFalse(NetworkUtils.encodedQuery("a b"))
+        assertTrue(NetworkUtils.encodedQuery("%20"))
+        assertTrue(NetworkUtils.encodedForm("abc*123"))
+        assertFalse(NetworkUtils.encodedForm("a b"))
+    }
+
+    @Test
+    fun `absolute url resolves relative and passes absolute through`() {
+        assertEquals(
+            "https://example.com/images/cover.jpg",
+            NetworkUtils.getAbsoluteURL("https://example.com/books/1.html", "../images/cover.jpg")
+        )
+        assertEquals(
+            "https://other.com/x.png",
+            NetworkUtils.getAbsoluteURL("https://example.com/books/1.html", "https://other.com/x.png")
+        )
+        assertEquals("/x", NetworkUtils.getAbsoluteURL(null as String?, "  /x "))
+    }
+
+    @Test
+    fun `ip address validation boundaries`() {
+        assertTrue(NetworkUtils.isIPv4Address("192.168.1.1"))
+        assertFalse(NetworkUtils.isIPv4Address("256.0.0.1"))
+        assertFalse(NetworkUtils.isIPv4Address(null))
+        assertFalse(NetworkUtils.isIPv4Address(""))
+        assertTrue(NetworkUtils.isIPv6Address("::1"))
+        assertFalse(NetworkUtils.isIPv6Address("192.168.1.1"))
+    }
+
+    @Test
+    fun `domain keeps full host and null on invalid`() {
+        assertEquals("www.example.com", NetworkUtils.getDomain("https://www.example.com/a/b"))
+        assertNull(NetworkUtils.getSubDomainOrNull("not a url"))
     }
 }

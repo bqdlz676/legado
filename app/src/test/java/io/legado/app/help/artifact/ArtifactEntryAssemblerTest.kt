@@ -2,7 +2,6 @@ package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import kotlin.test.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -160,7 +159,7 @@ class ArtifactEntryAssemblerTest {
         assertEquals(listOf(ArtifactBlockKind.PROVENANCE), out.missing)
         val provenance = blockOf(out.blocks, ArtifactBlockKind.PROVENANCE)
         assertTrue(provenance.isEmpty)
-        assertNotNull(provenance.missingReason)
+        requireNotNull(provenance.missingReason)
         assertTrue(out.blocks.count { !it.isEmpty } == 4)
     }
 
@@ -173,10 +172,10 @@ class ArtifactEntryAssemblerTest {
         val out = partial(result)
         val provenance = blockOf(out.blocks, ArtifactBlockKind.PROVENANCE)
         assertEquals(ArtifactEntryAssembler.FALLBACK_PROVENANCE, provenance.fallbackText)
-        assertNotNull(provenance.missingReason)
+        requireNotNull(provenance.missingReason)
         val annotations = blockOf(out.blocks, ArtifactBlockKind.ANNOTATIONS)
         assertEquals(ArtifactEntryAssembler.FALLBACK_ANNOTATIONS, annotations.fallbackText)
-        assertNotNull(annotations.missingReason)
+        requireNotNull(annotations.missingReason)
     }
 
     @Test

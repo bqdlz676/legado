@@ -3,6 +3,7 @@ package io.legado.app.utils
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.File
 
@@ -76,6 +77,12 @@ class ImageDecoderContractTest {
         assertTrue(BitmapUtils.isHeifPath("/cache/image.HEIF?token=1"))
         assertTrue(BitmapUtils.isHeifPath("/cache/image.heic#preview"))
         assertFalse(BitmapUtils.isHeifPath("/cache/image.jpg?format=heic"))
+    }
+
+    @Test
+    fun `heif signature and dimensions reject short buffers`() {
+        assertFalse(BitmapUtils.hasHeifFileSignature(ByteArray(8)))
+        assertNull(BitmapUtils.findHeifImageDimensions(ByteArray(16)))
     }
 
     @Test

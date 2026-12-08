@@ -2,7 +2,6 @@ package io.legado.app.ui.book.read.vertical
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -80,11 +79,11 @@ class VerticalPageStateTest {
         engine.layout(longText(), W, H)
 
         val next = engine.next()
-        assertNotNull(next)
+        requireNotNull(next)
         assertEquals(1, next!!.pageIndex)
 
         val prev = engine.prev()
-        assertNotNull(prev)
+        requireNotNull(prev)
         assertEquals(0, prev!!.pageIndex)
     }
 
@@ -101,15 +100,15 @@ class VerticalPageStateTest {
         }
 
         val below = engine.jumpTo(-10)
-        assertNotNull(below)
+        requireNotNull(below)
         assertEquals(0, below!!.pageIndex)
 
         val above = engine.jumpTo(9999)
-        assertNotNull(above)
+        requireNotNull(above)
         assertEquals(lastIndex, above!!.pageIndex)
 
         val middle = engine.jumpTo(lastIndex / 2)
-        assertNotNull(middle)
+        requireNotNull(middle)
         assertEquals(lastIndex / 2, middle!!.pageIndex)
     }
 

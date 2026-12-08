@@ -2,7 +2,6 @@ package io.legado.app.ui.book.changesource
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -30,7 +29,7 @@ class ChangeSourceOperationStateTest {
 
         assertNull(state.reserveMeasurementRefresh(true, true))
         assertNull(state.finishTask(operation))
-        assertNotNull(state.finishPreparation(operation))
+        requireNotNull(state.finishPreparation(operation))
         assertNull(state.finishTask(operation))
     }
 
@@ -47,7 +46,7 @@ class ChangeSourceOperationStateTest {
         assertNull(state.finishPreparation(newer))
         assertNull(state.finishTask(older))
         assertEquals(true, state.hasPendingMeasurementRefresh())
-        assertNotNull(state.finishTask(newer))
+        requireNotNull(state.finishTask(newer))
     }
 
     @Test
@@ -58,7 +57,7 @@ class ChangeSourceOperationStateTest {
 
         assertNull(state.reserveMeasurementRefresh(true, true))
         assertNull(state.finishPreparation(newer))
-        assertNotNull(state.finishPreparation(older))
+        requireNotNull(state.finishPreparation(older))
     }
 
     @Test

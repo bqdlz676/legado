@@ -1,7 +1,6 @@
 package io.legado.app.help.person
 
 import org.junit.Assert.assertEquals
-import kotlin.test.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,7 +48,7 @@ class PersonPreloadTest {
         assertTrue("出处不能为空", jinwen.source.label.isNotBlank())
 
         val pingwang = PersonProfile.profileOf("周平王")
-        assertNotNull(pingwang)
+        requireNotNull(pingwang)
         assertEquals(Pair(-770, -720), PersonProfile.reignOf("周平王"))
     }
 

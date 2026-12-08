@@ -7,7 +7,6 @@ import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -80,7 +79,7 @@ class BubbleD8FieldsTest {
         CoPresenceProvider.bindRoster(listOf("同场甲", "同场乙"))
 
         val bubble = CoPresenceProvider.query("同场甲", ContextAnchor)
-        assertNotNull(bubble)
+        requireNotNull(bubble)
         assertEquals(1, bubble!!.coPresence.size)
         assertEquals("同场乙", bubble.coPresence.first().display)
         assertNull("同场名单不夹带首末出场字段", bubble.appearance)
@@ -97,14 +96,14 @@ class BubbleD8FieldsTest {
         ContextAnchor.bookId = "d8-book-1"
 
         val bubble = AppearIndexProvider.query("出场甲", ContextAnchor)
-        assertNotNull(bubble)
+        requireNotNull(bubble)
         val appearance = bubble!!.appearance
-        assertNotNull(appearance)
+        requireNotNull(appearance)
         assertEquals(2, appearance!!.recordCount)
         assertEquals(1, appearance.bookCount)
         assertTrue(appearance.firstLabel.contains("卷一"))
         assertTrue(appearance.lastLabel.contains("卷三"))
-        assertTrue(bubble.coPresence.isEmpty())
+        assertEquals(emptyList<CoPresentPerson>(), bubble.coPresence)
     }
 
     // ---------- 3. 指称回指词条挂到气泡 prefix ----------
@@ -117,7 +116,7 @@ class BubbleD8FieldsTest {
 
         val bubble = matchedContent(result as PrefixResolveResult.Matched)
         assertEquals(BubbleKind.ALLUSION, bubble.kind)
-        assertNotNull(bubble.prefix)
+        requireNotNull(bubble.prefix)
         assertEquals("论语", bubble.prefix!!.query)
         assertEquals("论语（典籍）", bubble.prefix.display)
         assertTrue(bubble.body.contains("回指"))
@@ -138,13 +137,13 @@ class BubbleD8FieldsTest {
         ContextAnchor.bookId = "d8-book-2"
 
         val bubble = PersonProvider.query("附场甲", ContextAnchor)
-        assertNotNull(bubble)
+        requireNotNull(bubble)
 
         assertEquals(1, bubble!!.coPresence.size)
         assertEquals("附场乙", bubble.coPresence.first().display)
 
         val appearance = bubble.appearance
-        assertNotNull(appearance)
+        requireNotNull(appearance)
         assertEquals(1, appearance!!.recordCount)
         assertTrue(appearance.firstLabel.contains("卷一"))
     }
@@ -154,8 +153,8 @@ class BubbleD8FieldsTest {
         PersonDirectory.register(listOf(profile("d8:p-d1", "独行甲")))
 
         val bubble = PersonProvider.query("独行甲", ContextAnchor)
-        assertNotNull(bubble)
-        assertTrue(bubble!!.coPresence.isEmpty())
+        requireNotNull(bubble)
+        assertEquals(emptyList<CoPresentPerson>(), bubble!!.coPresence)
         assertNull(bubble.appearance)
     }
 
@@ -164,18 +163,18 @@ class BubbleD8FieldsTest {
     @Test
     fun `年号气泡 timeline 携带前722 多政权对照与己未干支`() {
         val bubble = DateProvider.query("鲁隐公元年", ContextAnchor)
-        assertNotNull(bubble)
+        requireNotNull(bubble)
         val timeline = bubble!!.timeline
-        assertNotNull(timeline)
+        requireNotNull(timeline)
         assertEquals(-722, timeline!!.year)
         assertEquals("己未", timeline.ganzhi)
 
         val lu = timeline.entries.firstOrNull { it.state == "鲁" }
         val zhou = timeline.entries.firstOrNull { it.state == "周" }
         val zheng = timeline.entries.firstOrNull { it.state == "郑" }
-        assertNotNull(lu)
-        assertNotNull(zhou)
-        assertNotNull(zheng)
+        requireNotNull(lu)
+        requireNotNull(zhou)
+        requireNotNull(zheng)
         assertEquals(1, lu!!.nth)
         assertEquals(49, zhou!!.nth)
         assertEquals(22, zheng!!.nth)

@@ -77,7 +77,7 @@ class HalfSheetMapperTest {
     fun `本段行为首行加粗取 body 散行`() {
         val model = requireNotNull(HalfSheetMapper.build(personContent()))
         val action = section(model, HalfSheetSectionKind.PERSON_ACTION)
-        assertTrue(action.boldFirst)
+        assertEquals(true, action.boldFirst)
         assertEquals(listOf("克段于鄢", "郑国君主"), action.lines)
     }
 

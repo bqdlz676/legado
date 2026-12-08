@@ -2,7 +2,6 @@ package io.legado.app.ui.map.globe.offline
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -54,7 +53,7 @@ class OfflineDiskCacheTest {
         resolutions.forEach { res ->
             assertFalse("${res.kind} 目录被删后仍报真实纹理", res.status.hasRealTexture)
             assertEquals(true, res.useFallback)
-            assertNotNull(res.fallback)
+            requireNotNull(res.fallback)
             assertTrue(res.fallback.ordinal >= 0)
         }
         assertEquals(DegradationLevel.PROCEDURAL_ONLY, reloaded.degradation(FallbackDomain.EARTH))
@@ -82,7 +81,7 @@ class OfflineDiskCacheTest {
         val res = reloaded.resolve(TextureKind.STAR_SKY)
         assertFalse("0 字节损坏标记不应判为真实缓存", res.status.hasRealTexture)
         assertEquals(true, res.useFallback)
-        assertNotNull(res.fallback)
+        requireNotNull(res.fallback)
         assertEquals(FallbackKind.PROCEDURAL_STAR_FIELD, res.fallback)
     }
 
@@ -108,7 +107,7 @@ class OfflineDiskCacheTest {
         resolutions.forEach { res ->
             assertFalse("目录不可写时不应留下真实纹理缓存", res.status.hasRealTexture)
             assertEquals(true, res.useFallback)
-            assertNotNull(res.fallback)
+            requireNotNull(res.fallback)
         }
     }
 }

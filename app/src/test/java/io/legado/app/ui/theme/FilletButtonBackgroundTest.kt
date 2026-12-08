@@ -2,7 +2,6 @@ package io.legado.app.ui.theme
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.w3c.dom.Element
 import java.io.File
@@ -35,7 +34,7 @@ class FilletButtonBackgroundTest {
             .asSequence()
             .map { items.item(it) as Element }
             .firstOrNull { it.getAttributeNS(ANDROID_NS, "id") == "@android:id/mask" }
-        assertNotNull("Ripple should be clipped to the rounded button shape", mask)
+        requireNotNull(mask) { "Ripple should be clipped to the rounded button shape" }
     }
 
     @Test

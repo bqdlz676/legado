@@ -2,7 +2,6 @@ package io.legado.app.ui.book.read.vertical
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -44,7 +43,7 @@ class VerticalMeasureCacheTest {
         cache.putRect(cell(offset = 0))
         val hit = cache.rect(0)
 
-        assertNotNull(hit)
+        requireNotNull(hit)
         assertEquals(0, hit!!.offset)
         assertEquals(1, cache.cachedRectCount)
         assertEquals(1, cache.rectHits)

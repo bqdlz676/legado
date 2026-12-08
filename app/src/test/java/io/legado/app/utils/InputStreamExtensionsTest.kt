@@ -119,6 +119,13 @@ class InputStreamExtensionsTest {
         assertFalse(" \t\r\n".byteInputStream().looksLikeJson())
     }
 
+    @Test
+    fun `contains finds substring and misses absent text`() {
+        assertTrue("hello world".byteInputStream().contains("world"))
+        assertFalse("hello world".byteInputStream().contains("xyz"))
+        assertFalse((null as InputStream?).contains("x"))
+    }
+
     private fun jsonObject(length: Int): ByteArray {
         val padding = length - OBJECT_OVERHEAD
         require(padding >= 0)

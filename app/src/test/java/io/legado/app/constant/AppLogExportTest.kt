@@ -1,6 +1,5 @@
 package io.legado.app.constant
 
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -20,7 +19,7 @@ class AppLogExportTest {
             )
         )
 
-        assertNotNull("导出文本必须非空", text)
+        requireNotNull(text) { "导出文本必须非空" }
         assertTrue("导出文本必须有内容", text.length > 0)
         assertTrue(text.indexOf("older") < text.indexOf("newer"))
         assertTrue(text.contains("IllegalStateException: boom"))

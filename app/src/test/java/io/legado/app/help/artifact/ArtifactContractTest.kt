@@ -8,7 +8,6 @@ import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.contract.MISSING_SOURCE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -86,7 +85,7 @@ class ArtifactContractTest {
         val result = ArtifactFallback.notFound("龙泉剑", ArtifactCategory.SWORD, FallbackState.NO_DATA)
         val content = result.content
         assertEquals(FallbackState.NO_DATA, result.state)
-        assertNotNull(content)
+        requireNotNull(content)
         assertEquals("龙泉剑", content.token)
         assertEquals("龙泉剑", content.headline)
         assertNull(content.phonetic)
@@ -103,7 +102,7 @@ class ArtifactContractTest {
         val provider = EmptyEntityProvider()
         ArtifactCategory.entries.forEach { category ->
             val content = provider.queryByCategory("测试名", category, null)
-            assertNotNull(content)
+            requireNotNull(content)
             assertEquals(MISSING_SOURCE, content.source)
             assertEquals(emptyList<Action>(), content.actions)
             assertEquals(emptyList<String>(), content.candidates)
@@ -138,7 +137,7 @@ class ArtifactContractTest {
         val timeoutResult = ArtifactFallback.timeout("龙泉剑", ArtifactCategory.SWORD)
         val content = timeoutResult.content
         assertEquals(FallbackState.TIMEOUT, timeoutResult.state)
-        assertNotNull(content)
+        requireNotNull(content)
         assertEquals("龙泉剑", content.token)
         assertEquals(MISSING_SOURCE, content.source)
         assertEquals(emptyList<Action>(), content.actions)
@@ -167,7 +166,7 @@ class ArtifactContractTest {
         FallbackState.entries.forEach { state ->
             val result = ArtifactFallback.notFound("测试名", null, state)
             assertEquals(state, result.state)
-            assertNotNull(result.content)
+            requireNotNull(result.content)
             assertTrue(result.fallbackMessage.isNotBlank())
         }
     }
@@ -176,7 +175,7 @@ class ArtifactContractTest {
     fun `未知type查询不抛异常且走未命中兜底`() {
         val provider = EmptyEntityProvider()
         val content = provider.query("未知物", "no_such_type", null)
-        assertNotNull(content)
+        requireNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
         assertEquals(emptyList<String>(), content.candidates)
         assertEquals(emptyList<Action>(), content.actions)
@@ -197,7 +196,7 @@ class ArtifactContractTest {
         val offlineResult = ArtifactFallback.notFound("木莲", ArtifactCategory.PLANT, FallbackState.CACHE_MISS_OFFLINE)
         val content = offlineResult.content
         assertEquals(FallbackState.CACHE_MISS_OFFLINE, offlineResult.state)
-        assertNotNull(content)
+        requireNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
     }
 
@@ -205,11 +204,11 @@ class ArtifactContractTest {
     fun `缺年份锚点不过滤不抛异常`() {
         val provider = EmptyEntityProvider()
         val content = provider.query("白马寺", "temple", mapOf("year" to null))
-        assertNotNull(content)
+        requireNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
         val yearMissing = ArtifactFallback.notFound("白马寺", ArtifactCategory.TEMPLE, FallbackState.YEAR_MISSING)
         assertEquals(FallbackState.YEAR_MISSING, yearMissing.state)
-        assertNotNull(yearMissing.content)
+        requireNotNull(yearMissing.content)
     }
 
     @Test

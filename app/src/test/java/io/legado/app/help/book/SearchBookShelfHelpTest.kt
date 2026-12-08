@@ -9,6 +9,10 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 上架书架接线验收：空输入 / 拒插 / 既有书合并三条边界，锁定插入次数、跳过计数与排序口径；
+ * 桩件 FakeStore 替代真实书架，不触发 IO。
+ */
 class SearchBookShelfHelpTest {
 
     @Test
@@ -138,7 +142,7 @@ class SearchBookShelfHelpTest {
         assertEquals(0, result.added)
         assertEquals(1, result.skipped)
         assertEquals(1, store.insertAttempts)
-        assertTrue(store.books.isEmpty())
+        assertEquals(emptyList<Book>(), store.books)
     }
 
     @Test

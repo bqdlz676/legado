@@ -2,7 +2,6 @@ package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import kotlin.test.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -190,7 +189,7 @@ class ArtifactTaxonomyTreeTest {
         assertTrue(cycled.cycle.contains("器用"))
         assertTrue(cycled.cycle.contains("酒器"))
         assertTrue(cycled.reason.isNotBlank())
-        assertNotNull(cycled.tree)
+        requireNotNull(cycled.tree)
     }
 
     @Test

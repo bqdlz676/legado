@@ -167,7 +167,7 @@ class ChapterDownloadStateTest {
         assertTrue(state.canBatch(1))
         assertFalse(state.canBatch(2))
         assertTrue(state.claimBatch(listOf(2), manual = false).isEmpty())
-        assertNotNull(state.claimManual(2))
+        requireNotNull(state.claimManual(2))
     }
 
     @Test

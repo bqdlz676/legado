@@ -1,9 +1,15 @@
 package io.legado.app
 
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 
+/**
+ * 迁移后 RecyclerView payload 与 Compose 宿主的 Bundle 平台口径契约验收（纯 JVM，JUnit4）。
+ *
+ * 负向契约：适配器 / 对话框入口直接用 `android.os.Bundle`，不回退 `androidx.core.os.bundleOf`；
+ * Compose 化画面层不泄漏 bundleOf；书架单路与画板自绘入口文件存在且可读。
+ */
 class BundlePayloadContractTest {
 
     @Test
@@ -23,9 +29,10 @@ class BundlePayloadContractTest {
             }
         }
 
-        assertTrue(
+        assertEquals(
             "Migrated RecyclerView payloads must use android.os.Bundle directly: $violations",
-            violations.isEmpty(),
+            emptyList<String>(),
+            violations,
         )
     }
 
@@ -38,7 +45,7 @@ class BundlePayloadContractTest {
     fun `compose list hosts do not leak androidx bundleOf`() {
         val sourceRoot = sourceRoot()
         val missing = composeHostSources.filterNot { File(sourceRoot, it).isFile }
-        assertTrue("Compose host sources missing: $missing", missing.isEmpty())
+        assertEquals("Compose host sources missing: $missing", emptyList<String>(), missing)
 
         val leaks = composeHostSources.mapNotNull { relativePath ->
             val source = File(sourceRoot, relativePath).readText()
@@ -47,9 +54,10 @@ class BundlePayloadContractTest {
             val callsBundleOf = Regex("""\bbundleOf\s*\(""").containsMatchIn(source)
             if (importsAndroidxBundleOf || callsBundleOf) relativePath else null
         }
-        assertTrue(
+        assertEquals(
             "Compose host sources must not use androidx.core.os.bundleOf: $leaks",
-            leaks.isEmpty(),
+            emptyList<String>(),
+            leaks,
         )
     }
 
@@ -61,7 +69,7 @@ class BundlePayloadContractTest {
     fun `bookshelf single-path entry sources exist and stay readable`() {
         val sourceRoot = sourceRoot()
         val missing = bookshelfEntrySources.filterNot { File(sourceRoot, it).isFile }
-        assertTrue("Bookshelf single-path entry sources missing: $missing", missing.isEmpty())
+        assertEquals("Bookshelf single-path entry sources missing: $missing", emptyList<String>(), missing)
 
         val leaks = bookshelfEntrySources.mapNotNull { relativePath ->
             val source = File(sourceRoot, relativePath).readText()
@@ -70,9 +78,10 @@ class BundlePayloadContractTest {
             val callsBundleOf = Regex("""\bbundleOf\s*\(""").containsMatchIn(source)
             if (importsAndroidxBundleOf || callsBundleOf) relativePath else null
         }
-        assertTrue(
+        assertEquals(
             "Bookshelf entry sources must not use androidx.core.os.bundleOf: $leaks",
-            leaks.isEmpty(),
+            emptyList<String>(),
+            leaks,
         )
     }
 

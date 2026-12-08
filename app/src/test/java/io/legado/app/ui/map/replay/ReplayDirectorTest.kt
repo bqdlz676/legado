@@ -2,7 +2,6 @@ package io.legado.app.ui.map.replay
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -123,7 +122,7 @@ class ReplayDirectorTest {
     fun `信息卡三秒超时收回`() {
         val (director, clock) = director()
         director.showInfo(ReplayInfoKind.PIECE, "白起", "主力 · 士气高昂")
-        assertNotNull(director.infoCard)
+        requireNotNull(director.infoCard)
         clock.set(ReplayConfig.INFO_CARD_TTL_MS)
         director.update(0)
         assertFalse(director.infoCard != null)
@@ -202,7 +201,7 @@ class ReplayDirectorTest {
         val rout = ArmyPiece("r1", "溃兵", "b", 35.0, 112.0, 5, "militia",
             Morale.ROUT, Intent.RETREAT)
         val visual = PieceVisual.of(rout, SideRole.ENEMY, selected = false, routElapsedMs = 0)
-        assertNotNull(visual.routShards)
+        requireNotNull(visual.routShards)
         assertTrue(visual.routShards!!.size in ReplayConfig.ROUT_SHARDS_MIN..ReplayConfig.ROUT_SHARDS_MAX)
         val late = PieceVisual.of(rout, SideRole.ENEMY, selected = false,
             routElapsedMs = ReplayConfig.ROUT_DURATION_MS + 1)

@@ -2,7 +2,6 @@ package io.legado.app.help.bubble
 
 import io.legado.app.help.chrono.Chronology
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -30,18 +29,15 @@ class EraTimelineTest {
         assertEquals("己未", snap.ganzhi)
         assertTrue("对照行不得为空", snap.entries.isNotEmpty())
 
-        val lu = entry(snap, "鲁")
-        val zhou = entry(snap, "周")
-        val zheng = entry(snap, "郑")
-        assertNotNull("应有鲁国行", lu)
-        assertNotNull("应有周王行", zhou)
-        assertNotNull("应有郑国行", zheng)
+        val lu = requireNotNull(entry(snap, "鲁")) { "应有鲁国行" }
+        val zhou = requireNotNull(entry(snap, "周")) { "应有周王行" }
+        val zheng = requireNotNull(entry(snap, "郑")) { "应有郑国行" }
 
-        assertEquals("隐公", lu!!.ruler)
+        assertEquals("隐公", lu.ruler)
         assertEquals(1, lu.nth)
-        assertEquals("平王", zhou!!.ruler)
+        assertEquals("平王", zhou.ruler)
         assertEquals(49, zhou.nth)
-        assertEquals("庄公", zheng!!.ruler)
+        assertEquals("庄公", zheng.ruler)
         assertEquals(22, zheng.nth)
 
         assertEquals("鲁", snap.focused?.state)
@@ -102,7 +98,7 @@ class EraTimelineTest {
     @Test
     fun `条目标签 国·称号 第几年 汉字年序`() {
         val snap = EraTimeline.forYear(-722, focusState = "鲁")
-        val zhou = entry(snap, "周")!!
+        val zhou = requireNotNull(entry(snap, "周")) { "应有周王行" }
         assertEquals("周·平王 第四十九年", zhou.label)
     }
 }

@@ -1,7 +1,6 @@
 package io.legado.app.help.chrono
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -24,9 +23,8 @@ class ChronoAnchorSourceTest {
 
     @Test
     fun `person anchor derives range from lifespan`() {
-        val anchor = Chronology.personAnchor("孔子")
-        assertNotNull(anchor)
-        assertEquals(-551, anchor!!.from)
+        val anchor = requireNotNull(Chronology.personAnchor("孔子")) { "孔子人物锚定应非空" }
+        assertEquals(-551, anchor.from)
         assertEquals(-479, anchor.to)
         assertNull(anchor.year)
         assertEquals("medium", anchor.confidence)
@@ -39,11 +37,12 @@ class ChronoAnchorSourceTest {
 
     @Test
     fun `place anchor derives existence range from D3`() {
-        val anchor = Chronology.placeAnchor("晋")
-        assertNotNull(anchor)
+        val anchor = requireNotNull(Chronology.placeAnchor("晋")) { "晋地锚定应非空" }
         // 春秋晋都绛 / 新田 / 晋国面的并集区间覆盖春秋
-        assertTrue(anchor!!.from!! <= -722)
-        assertTrue(anchor!!.to!! >= -453)
+        val from = requireNotNull(anchor.from) { "锚定起始年应非空" }
+        val to = requireNotNull(anchor.to) { "锚定结束年应非空" }
+        assertTrue(from <= -722)
+        assertTrue(to >= -453)
         assertEquals("medium", anchor.confidence)
     }
 
@@ -51,9 +50,8 @@ class ChronoAnchorSourceTest {
     fun `person catalog injected into text scan contributes range candidate`() {
         Chronology.personNameProvider = { listOf("孔子") }
         val cands = Chronology.anchorCandidates("孔子生于鲁")
-        val person = cands.firstOrNull { it.label == "孔子" }
-        assertNotNull(person)
-        assertEquals(-551, person!!.from)
+        val person = requireNotNull(cands.firstOrNull { it.label == "孔子" }) { "孔子候选应在旁证列表中" }
+        assertEquals(-551, person.from)
         assertEquals(-479, person.to)
     }
 

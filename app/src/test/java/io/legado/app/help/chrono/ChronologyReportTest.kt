@@ -2,7 +2,6 @@ package io.legado.app.help.chrono
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,7 +56,7 @@ class ChronologyReportTest {
     @Test
     fun `ganzhi only yields weak anchor without a fixed year`() {
         val weak = Chronology.anchorFromText("甲子")
-        assertNotNull(weak)
+        requireNotNull(weak)
         assertNull(weak!!.year)
         assertEquals(true, weak.weak)
         assertEquals("low", weak.confidence)

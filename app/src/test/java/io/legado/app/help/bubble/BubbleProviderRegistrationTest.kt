@@ -102,7 +102,7 @@ class BubbleProviderRegistrationTest {
     @Test
     fun `empty registration input yields empty chain without fallback slot`() {
         val assembled = BubbleProviderRegistry.assemble(emptyList())
-        assertTrue(assembled.isEmpty())
+        assertEquals(emptyList<BubbleRegistration>(), assembled)
     }
 
     @Test

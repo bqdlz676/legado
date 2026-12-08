@@ -1,6 +1,8 @@
 package io.legado.app.utils
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -72,5 +74,16 @@ class GroupRenameTest {
         assertNull(null.renameGroupExact("科幻", "幻想"))
         assertNull("".renameGroupExact("科幻", "幻想"))
         assertNull("科幻小说；硬科幻".renameGroupExact("科幻", "幻想"))
+    }
+
+    @Test
+    fun `trim boolean escape and replacement quoting helpers`() {
+        assertNull("  ".safeTrim())
+        assertEquals("a", " a ".safeTrim())
+        assertFalse("false".isTrue())
+        assertTrue("yes".isTrue())
+        assertTrue(null.isTrue(nullIsTrue = true))
+        assertEquals("a\\.b", "a.b".escapeRegex())
+        assertEquals("a\\\\b", "a\\b".quoteReplacementJs())
     }
 }

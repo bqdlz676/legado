@@ -20,6 +20,25 @@ class ParticleEmitterTest {
     }
 
     @Test
+    fun `same seed burst is field-for-field reproducible`() {
+        val first = emitter().apply { burst(100f, 100f, 10, seed = 42) }
+        val second = emitter().apply { burst(100f, 100f, 10, seed = 42) }
+        val fa = first.snapshot()
+        val sb = second.snapshot()
+        assertEquals(fa.size, sb.size)
+        fa.zip(sb).forEach { (a, b) ->
+            assertEquals(a.x, b.x, 0f)
+            assertEquals(a.y, b.y, 0f)
+            assertEquals(a.vx, b.vx, 0f)
+            assertEquals(a.vy, b.vy, 0f)
+            assertEquals(a.life, b.life, 0f)
+            assertEquals(a.maxLife, b.maxLife, 0f)
+            assertEquals(a.size, b.size, 0f)
+            assertEquals(a.seed, b.seed)
+        }
+    }
+
+    @Test
     fun `different seed produces different particle layout`() {
         val first = emitter().apply { burst(100f, 100f, 10, seed = 1) }
         val second = emitter().apply { burst(100f, 100f, 10, seed = 2) }
@@ -27,7 +46,16 @@ class ParticleEmitterTest {
         second.step(0.016f)
         val fa = first.snapshot()
         val sb = second.snapshot()
-        assertTrue(fa.zip(sb).any { (a, b) -> a.x != b.x || a.y != b.y })
+        assertEquals(10, fa.size)
+        assertEquals(10, sb.size)
+        val (a, b) = fa.zip(sb).first()
+        // 首粒在一步积分后，x 或 y 至少相差 0.5px（两 seed 布局必须可分辨）
+        assertTrue(
+            kotlin.math.abs(a.x - b.x) >= 0.5f ||
+                kotlin.math.abs(a.y - b.y) >= 0.5f
+        )
+        // 且整团槽位布局不重合
+        assertTrue(fa.zip(sb).any { (x, y) -> x.x != y.x || x.y != y.y })
     }
 
     @Test
@@ -64,9 +92,14 @@ class ParticleEmitterTest {
     fun `gravity pulls particles downward over steps`() {
         val e = emitter().apply { burst(100f, 100f, 16, seed = 7) }
         val before = e.snapshot().sumOf { it.y.toDouble() }
-        repeat(20) { e.step(0.016f) }
+        repeat(10) { e.step(0.016f) }
+        val mid = e.snapshot().sumOf { it.y.toDouble() }
+        repeat(10) { e.step(0.016f) }
         val after = e.snapshot().sumOf { it.y.toDouble() }
-        assertTrue(after > before)
+        // 10 步后整体已下移；10→20 步继续下移（单调）；20 步累计下移不少于 50px
+        assertTrue(mid > before)
+        assertTrue(after > mid)
+        assertTrue(after - before >= 50.0)
     }
 
     @Test

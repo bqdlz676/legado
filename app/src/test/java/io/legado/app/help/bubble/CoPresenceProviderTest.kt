@@ -7,7 +7,6 @@ import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -68,9 +67,8 @@ class CoPresenceProviderTest {
         assertEquals(listOf("同场乙", "同场丙"), hit.others.map { it.display })
         assertEquals("w06:cp-a2", hit.others.first().personId)
 
-        val bubble = CoPresenceProvider.query("同场甲", ContextAnchor)
-        assertNotNull(bubble)
-        assertEquals("同场甲 · 同场 2 人", bubble!!.headline)
+        val bubble = requireNotNull(CoPresenceProvider.query("同场甲", ContextAnchor)) { "同场甲气泡应非空" }
+        assertEquals("同场甲 · 同场 2 人", bubble.headline)
         assertFalse("命中条目不开放联网入口", bubble.allowWebSearch)
     }
 
@@ -83,9 +81,8 @@ class CoPresenceProviderTest {
         val result = CoPresenceProvider.resolve("同场丁", ContextAnchor)
         assertTrue("名册未注入应为 InsufficientRoster", result is CoPresenceResult.InsufficientRoster)
 
-        val bubble = CoPresenceProvider.query("同场丁", ContextAnchor)
-        assertNotNull("数据不足仍出一张显式气泡，不落 null", bubble)
-        assertTrue(bubble!!.body.contains("名册尚未载入"))
+        val bubble = requireNotNull(CoPresenceProvider.query("同场丁", ContextAnchor)) { "数据不足仍出一张显式气泡，不落 null" }
+        assertTrue(bubble.body.contains("名册尚未载入"))
         assertEquals(emptyList<BubbleCandidate>(), bubble.candidates)
         assertFalse("数据不足不塞同场假名单", bubble.allowNotebook)
     }
@@ -100,9 +97,8 @@ class CoPresenceProviderTest {
         val result = CoPresenceProvider.resolve("同场戊", ContextAnchor)
         assertTrue("名册已加载但为空应为 EmptyRoster", result is CoPresenceResult.EmptyRoster)
 
-        val bubble = CoPresenceProvider.query("同场戊", ContextAnchor)
-        assertNotNull(bubble)
-        assertTrue(bubble!!.body.contains("可辨人物为零"))
+        val bubble = requireNotNull(CoPresenceProvider.query("同场戊", ContextAnchor)) { "同场戊气泡应非空" }
+        assertTrue(bubble.body.contains("可辨人物为零"))
     }
 
     // ---------- 4. 同名多人且锚点未锁定：歧义分支，不默认命中 ----------
@@ -122,9 +118,8 @@ class CoPresenceProviderTest {
         val ambiguous = result as CoPresenceResult.Ambiguous
         assertEquals(2, ambiguous.candidates.size)
 
-        val bubble = CoPresenceProvider.query("同名甲", ContextAnchor)
-        assertNotNull(bubble)
-        assertTrue(bubble!!.body.contains("同名 2 人"))
+        val bubble = requireNotNull(CoPresenceProvider.query("同名甲", ContextAnchor)) { "同名甲气泡应非空" }
+        assertTrue(bubble.body.contains("同名 2 人"))
         assertEquals(2, bubble.candidates.size)
     }
 

@@ -5,6 +5,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
 
+/**
+ * JSoup DOM 规则解析验收（纯 JVM，JUnit4）。
+ *
+ * 覆盖：自闭合链接保留遗留直取文本节点；嵌套标签从 textNodes 排除后代文本；
+ * 书名链不被作者链顶替；论坛标题保留帖子链；链式选元素保持原文档与父级不变；
+ * 排除索引过滤不删文档节点；正负索引保持选择顺序与节点身份。
+ */
 class AnalyzeByJSoupDomTest {
 
     @Test
@@ -12,7 +19,7 @@ class AnalyzeByJSoupDomTest {
         val html = """
             <div class="chapter_content">您现在阅读的是<a href="https://www.303wx.com">303文学<a/>www.303wx.com提供的《示例》<br>正文第一段<br>正文第二段<br>【请收藏 303文学 303wx.com】</div>
         """.trimIndent()
-        val extracted = AnalyzeByJSoup(html).getString(".chapter_content@textNodes")!!
+        val extracted = requireNotNull(AnalyzeByJSoup(html).getString(".chapter_content@textNodes"))
         val cleaned = extracted.replace("【请收藏 303文学 303wx.com】|.*www.303wx.com.*|您现在阅读的是".toRegex(), "")
         assertEquals(listOf("正文第一段", "正文第二段"), cleaned.lines().filter { it.isNotBlank() })
     }
@@ -37,7 +44,7 @@ class AnalyzeByJSoupDomTest {
             """.trimIndent(),
         )
         val original = document.outerHtml()
-        val row = document.selectFirst(".row")!!
+        val row = requireNotNull(document.selectFirst(".row"))
         val parser = AnalyzeByJSoup(row)
 
         repeat(2) {
@@ -61,7 +68,8 @@ class AnalyzeByJSoupDomTest {
             """.trimIndent(),
         )
         val original = document.outerHtml()
-        val parser = AnalyzeByJSoup(document.selectFirst("tr")!!)
+        val row = requireNotNull(document.selectFirst("tr"))
+        val parser = AnalyzeByJSoup(row)
 
         assertEquals("Thread title", parser.getString("th@.bui_thlist_title@text||th@a.0@text"))
         assertEquals("Author", parser.getString(".by.0@a.0@text||a.2@text"))
@@ -73,7 +81,7 @@ class AnalyzeByJSoupDomTest {
     fun `chained element selection preserves the original document and parents`() {
         val document = Jsoup.parse("<div class=list><p><a href='/book'>Book</a></p></div>")
         val original = document.outerHtml()
-        val link = document.selectFirst("a")!!
+        val link = requireNotNull(document.selectFirst("a"))
         val parent = link.parent()
         val parser = AnalyzeByJSoup(document)
 

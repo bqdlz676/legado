@@ -6,7 +6,6 @@ import io.legado.app.help.artifact.seed.ArtifactSeedTable
 import io.legado.app.help.person.ConfidenceTier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -41,7 +40,7 @@ class ArtifactRegistryTest {
             assertTrue(registration.license.isNotBlank())
             assertTrue(registration.basis.isNotBlank())
             if (registration.route == ArtifactRoute.ENTITY_PROVIDER) {
-                assertNotNull(registration.schemaType)
+                requireNotNull(registration.schemaType)
                 assertTrue(registration.schemaType!!.isNotBlank())
             }
         }
@@ -94,9 +93,8 @@ class ArtifactRegistryTest {
 
     @Test
     fun `deity种子四十六条四体系分流五帝五神十名骨架字段兜底合规`() {
-        val registration = ArtifactRegistry.byId("deity")
-        assertNotNull(registration)
-        assertEquals("deity", registration!!.schemaTable)
+        val registration = requireNotNull(ArtifactRegistry.byId("deity"))
+        assertEquals("deity", registration.schemaTable)
         assertEquals(listOf("state_cult", "myth", "taoist", "folk"), registration.schemaTypes)
 
         val seeds = ArtifactSeedTable.forRegistration("deity")
@@ -168,7 +166,7 @@ class ArtifactRegistryTest {
         sourced.forEach { entry ->
             assertTrue(entry.body.isNotBlank())
             assertTrue(entry.detail.isNotBlank())
-            assertNotNull(entry.sourceAnchor)
+            requireNotNull(entry.sourceAnchor)
             assertTrue(entry.sourceAnchor!!.isNotBlank())
         }
     }
@@ -215,16 +213,15 @@ class ArtifactRegistryTest {
         assertEquals("deity", ArtifactRegistry.byType("myth")?.id)
         assertEquals("deity", ArtifactRegistry.byType("taoist")?.id)
         assertEquals("deity", ArtifactRegistry.byType("folk")?.id)
-        assertTrue(ArtifactRegistry.byType("no_such_type") == null)
+        assertNull(ArtifactRegistry.byType("no_such_type"))
     }
 
     @Test
     fun `山川独立landscape表不混入artifact表`() {
-        val landscape = ArtifactRegistry.byId("landscape")
-        assertNotNull(landscape)
-        assertEquals("landscape", landscape!!.schemaTable)
+        val landscape = requireNotNull(ArtifactRegistry.byId("landscape"))
+        assertEquals("landscape", landscape.schemaTable)
         ArtifactRegistry.byTable("artifact").forEach {
-            assertTrue(it.id != "landscape")
+            assertFalse(it.id == "landscape")
         }
     }
 

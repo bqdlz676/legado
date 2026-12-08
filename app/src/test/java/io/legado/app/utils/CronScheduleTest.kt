@@ -1,7 +1,6 @@
 package io.legado.app.utils
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,7 +15,7 @@ class CronScheduleTest {
     @Test
     fun parsesListsRangesAndSteps() {
         val schedule = CronSchedule.parse("5/10 8-10 1,15 * 1-5")
-        assertNotNull(schedule)
+        requireNotNull(schedule)
         val from = time(2026, 6, 1, 8, 4)
         assertEquals(time(2026, 6, 1, 8, 5), schedule!!.nextTimeAfter(from, utc))
         assertEquals(time(2026, 6, 1, 8, 15), schedule.nextTimeAfter(time(2026, 6, 1, 8, 5), utc))
@@ -101,6 +100,13 @@ class CronScheduleTest {
             time(2026, 6, 14, 12, 0),
             schedule.nextTimeAfter(time(2026, 6, 13, 12, 0), utc)
         )
+    }
+
+    @Test
+    fun rejectsBlankOrShortExpressions() {
+        assertNull(CronSchedule.parse(""))
+        assertNull(CronSchedule.parse("   "))
+        assertNull(CronSchedule.parse("0 0 1 1"))
     }
 
     private fun time(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long {

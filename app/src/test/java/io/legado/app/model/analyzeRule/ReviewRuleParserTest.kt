@@ -6,7 +6,6 @@ import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.rule.ReviewRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,6 +13,10 @@ import kotlin.coroutines.EmptyCoroutineContext
 import io.legado.app.RhinoEvalTest
 import org.junit.experimental.categories.Category
 
+/**
+ * 评论 / 回复解析规则验收：条目字段、徽章、回复层级与内联回复不重复挂接的口径；
+ * Rhino 脚本环境由注入桩件提供，不依赖真实书源。
+ */
 @Category(RhinoEvalTest::class)
 class ReviewRuleParserTest {
 
@@ -67,7 +70,7 @@ class ReviewRuleParserTest {
             context = EmptyCoroutineContext,
         )
 
-        assertNotNull(result)
+        requireNotNull(result)
         assertEquals(mapOf(2 to 3, 4 to 5), result!!.counts)
         assertEquals(mapOf(2 to "p2", 4 to "4"), result.keys)
     }
@@ -223,7 +226,7 @@ class ReviewRuleParserTest {
             assertEquals("https://example.com/reply.jpg", imageUrl)
             assertEquals("now", time)
             assertEquals(4, likeCount)
-            assertTrue(this.replies.isEmpty())
+            assertEquals(emptyList<ReviewRuleParser.DetailItem>(), this.replies)
         }
     }
 
@@ -251,7 +254,7 @@ class ReviewRuleParserTest {
         )
 
         assertEquals(1, result.items.size)
-        assertTrue(result.items.single().replies.isEmpty())
+        assertEquals(emptyList<ReviewRuleParser.DetailItem>(), result.items.single().replies)
         assertFalse(chapter.variableMap.containsKey("inlineReplyRule"))
     }
 
@@ -355,13 +358,13 @@ class ReviewRuleParserTest {
             assertEquals("root-1", id)
             assertEquals("Alice", name)
             assertEquals("Root comment", content)
-            assertTrue(badges.isEmpty())
+            assertEquals(emptyList<String>(), badges)
             assertEquals(1, replies.size)
             with(replies.single()) {
                 assertEquals("reply-1", id)
                 assertEquals("Bob", name)
                 assertEquals("Reply comment", content)
-                assertTrue(badges.isEmpty())
+                assertEquals(emptyList<String>(), badges)
             }
         }
     }

@@ -2,7 +2,6 @@ package io.legado.app.help.person
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import kotlin.test.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -335,7 +334,7 @@ class PersonBackfillTest {
         val entries = PersonAssets.parseAlias(readAsset("person_alias.txt"))
         assertTrue(entries.isNotEmpty())
         val ruler = entries.firstOrNull { it.alias.startsWith("@") } // @占位在别名列(alias=p[0])，owner 是归属通称(如卫侯)
-        assertNotNull(ruler)
+        requireNotNull(ruler)
         val named = requireNotNull(entries.firstOrNull { !it.alias.startsWith("@") })
         assertTrue(named.alias.isNotBlank())
     }

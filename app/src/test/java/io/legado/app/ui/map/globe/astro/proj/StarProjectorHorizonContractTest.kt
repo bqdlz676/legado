@@ -2,7 +2,6 @@ package io.legado.app.ui.map.globe.astro.proj
 
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Test
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -60,7 +59,7 @@ class StarProjectorHorizonContractTest {
     fun `三时刻天狼织女 投影反演高度方位角与手算值偏差不超1度`() {
         for (c in cases) {
             val recovered = recoverAltAz(c.raDeg, c.decDeg, c.lstDeg)
-            assertNotNull("${c.star} 双视角均被深度剔除，投影不可恢复", recovered)
+            requireNotNull(recovered) { "${c.star} 双视角均被深度剔除，投影不可恢复" }
             val (alt, az) = recovered!!
 
             val altDiff = abs(alt - c.expectedAltDeg)

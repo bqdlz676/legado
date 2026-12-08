@@ -2,7 +2,6 @@ package io.legado.app.ui.book.read.vertical
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -80,7 +79,7 @@ class VerticalLayoutEngineTest {
             secondParaFirst.y + secondParaFirst.height / 2f,
         )
 
-        assertNotNull(hit)
+        requireNotNull(hit)
         assertEquals('第', hit!!.char)
         assertEquals(7, hit.offset)
         assertEquals("第二段丁戊己。", hit.paragraphText)
@@ -121,7 +120,7 @@ class VerticalLayoutEngineTest {
 
         // 上翻可回退。
         val prev = engine.prev()
-        assertNotNull(prev)
+        requireNotNull(prev)
         assertEquals(steps - 1, prev!!.pageIndex)
     }
 
@@ -148,7 +147,7 @@ class VerticalLayoutEngineTest {
 
         val hit = engine.hitTest(cell.x + cell.width / 2f, cell.y + cell.height / 2f)
 
-        assertNotNull(hit)
+        requireNotNull(hit)
         assertEquals(cell.char, hit!!.char)
         assertEquals(cell.offset, hit.offset)
         assertEquals("城濮之战", hit.paragraphText)
@@ -164,7 +163,7 @@ class VerticalLayoutEngineTest {
         // 首字方框左上角闭区间边界。
         val hit = engine.hitTest(first.x, first.y)
 
-        assertNotNull(hit)
+        requireNotNull(hit)
         assertEquals(first.char, hit!!.char)
         assertEquals(first.offset, hit.offset)
     }
@@ -178,7 +177,7 @@ class VerticalLayoutEngineTest {
         // 末字方框右下角闭区间边界。
         val hit = engine.hitTest(last.x + last.width, last.y + last.height)
 
-        assertNotNull(hit)
+        requireNotNull(hit)
         assertEquals(last.char, hit!!.char)
         assertEquals(last.offset, hit.offset)
     }
@@ -224,7 +223,7 @@ class VerticalLayoutEngineTest {
         val midX = first.x + first.width / 2f
 
         val hit = engine.hitTest(midX, midY)
-        assertNotNull(hit)
+        requireNotNull(hit)
         val nearestOffset = if (abs(midY - (first.y + first.height / 2f)) <=
             abs(midY - (second.y + second.height / 2f))
         ) first.offset else second.offset
