@@ -36,8 +36,6 @@ import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.data.StarStore
 import io.legado.app.ui.map.globe.astro.data.StarStoreProvider
 import io.legado.app.ui.map.MapShellActivity
-import io.legado.app.ui.map.astro.SkyActivity
-import io.legado.app.ui.map.replay.ReplayActivity
 import io.legado.app.ui.map.globe.astro.ui.CsvSkyNameProvider
 import io.legado.app.ui.map.globe.astro.ui.SkyAttribution
 import io.legado.app.ui.map.globe.astro.ui.SkySheet
@@ -199,34 +197,6 @@ fun GlobeScreenHost(
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                 ),
-            )
-            // W906 闭环入口：顶栏「星图」跳转独立星空天象页（SkyActivity）。
-            BasicText(
-                text = "星图",
-                style = TextStyle(
-                    color = Color(GlobeTokens.brandGold),
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
-                ),
-                modifier = Modifier
-                    .padding(start = 16.dp)
-                    .pointerInput(Unit) {
-                        detectTapGestures { context.startActivity(Intent(context, SkyActivity::class.java)) }
-                    },
-            )
-            // W912 闭环入口：顶栏「回放」跳转独立战役回放页（ReplayActivity）。
-            BasicText(
-                text = "回放",
-                style = TextStyle(
-                    color = Color(GlobeTokens.brandGold),
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
-                ),
-                modifier = Modifier
-                    .padding(start = 16.dp)
-                    .pointerInput(Unit) {
-                        detectTapGestures { context.startActivity(Intent(context, ReplayActivity::class.java)) }
-                    },
             )
             // W938 闭环入口：顶栏「地图」跳转三模宿主（球面 / 平面 / 穿越 可切换容器）。
             BasicText(
