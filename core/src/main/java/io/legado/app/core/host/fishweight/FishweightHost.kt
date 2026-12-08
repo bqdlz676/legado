@@ -47,7 +47,8 @@ class FishweightHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按 Press 配比或 Reset 复位；
+     *  计数与分流在同一处收口，避免漏计事件或把复位误当成一次按压结论。 */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

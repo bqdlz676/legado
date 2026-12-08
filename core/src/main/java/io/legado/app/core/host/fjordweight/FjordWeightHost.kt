@@ -5,6 +5,7 @@ package io.legado.app.core.host.fjordweight
 class FjordWeightHost {
 
     // 主入口。mix 仅在混合方案下使用，默认对半。
+    // 先判空批与 TopK 合法性，再逐区挡下负/NaN/无穷，避免脏值进入份额分母拖偏归一化。
     fun rank(
         regions: List<FjordRegion>,
         scheme: FjordWeightScheme,
