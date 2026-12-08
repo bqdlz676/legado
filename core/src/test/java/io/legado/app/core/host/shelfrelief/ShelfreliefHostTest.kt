@@ -180,4 +180,23 @@ class ShelfreliefHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertEquals(ReliefSpec(0.5f, 0f), h.state.spec)
     }
+
+    // 主路径：浮凸高等于下限 0.5mm 不钳制，回读高度，不计 clamped（磨平标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfreliefHost()
+        h.dispatch(ShelfreliefEvent.SetHeight(0.5f))
+        assertEquals(0.5f, h.state.spec.reliefHeightMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：底纹密等于上限 1 不钳制，回读密度，不计 clamped。
+    @Test
+    fun `ground equal upper bound clamps neither`() {
+        val h = ShelfreliefHost()
+        h.dispatch(ShelfreliefEvent.SetHeight(12f))
+        h.dispatch(ShelfreliefEvent.SetGround(1f))
+        assertEquals(1f, h.state.spec.groundDensity, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

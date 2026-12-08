@@ -181,4 +181,23 @@ class ShelfreturnHostTest {
         val emptySnap = ShelfreturnStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：回环数等于下限 2 不钳制，回读环数，不计 clamped。
+    @Test
+    fun `loops equal lower bound clamps neither`() {
+        val h = ShelfreturnHost()
+        h.dispatch(ShelfreturnEvent.SetLoops(2))
+        assertEquals(2, h.state.spec.loopCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：线宽等于上限 6mm 不钳制，回读线宽，不计 clamped。
+    @Test
+    fun `width equal upper bound clamps neither`() {
+        val h = ShelfreturnHost()
+        h.dispatch(ShelfreturnEvent.SetLoops(30))
+        h.dispatch(ShelfreturnEvent.SetWidth(6f))
+        assertEquals(6f, h.state.spec.lineWidthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

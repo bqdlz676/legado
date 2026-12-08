@@ -143,4 +143,24 @@ class ShelfrelicHostTest {
         assertFalse(h.state.locked)
         assertEquals(0, h.stats.lockedCount)
     }
+
+    // 主路径：总册数等于下限 1 不钳制，回读总数，标记 PLAIN，不计 clamped。
+    @Test
+    fun `total equal lower bound clamps neither`() {
+        val h = ShelfrelicHost()
+        h.dispatch(ShelfrelicEvent.SetTotal(1))
+        assertEquals(1, h.state.spec.totalCount)
+        assertEquals(ShelfrelicMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：珍本册数等于上限 total（10/10）不钳制，回读册数，不计 clamped。
+    @Test
+    fun `relic equal upper bound clamps neither`() {
+        val h = ShelfrelicHost()
+        h.dispatch(ShelfrelicEvent.SetTotal(10))
+        h.dispatch(ShelfrelicEvent.SetRelic(10))
+        assertEquals(10, h.state.spec.relicCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
