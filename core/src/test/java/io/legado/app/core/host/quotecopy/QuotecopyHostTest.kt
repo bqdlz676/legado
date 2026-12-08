@@ -163,4 +163,30 @@ class QuotecopyHostTest {
         assertEquals(9, h.stats.lineCount)
         assertTrue(h.stats.snapshot().containsKey("omittedCount"))
     }
+
+    @Test
+    fun `event total and snapshot fields`() {
+        val h = host()
+        h.dispatch(QuoteEvent.Compose(input()))
+        h.dispatch(QuoteEvent.Compose(input(page = null)))
+        assertEquals(2, h.stats.eventTotal)
+        val snapshot = h.stats.snapshot()
+        assertTrue(snapshot.containsKey("composeCount"))
+        assertTrue(snapshot.containsKey("lineCount"))
+        assertTrue(snapshot.containsKey("eventTotal"))
+    }
+
+    @Test
+    fun `failed then reset and nonzero epoch`() {
+        val h = host()
+        h.dispatch(QuoteEvent.DataMissing("meta offline"))
+        h.dispatch(QuoteEvent.Reset)
+        assertEquals(QuoteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(QuoteVerdict.PLAIN, h.lastMark)
+
+        val h2 = host()
+        h2.dispatch(QuoteEvent.Compose(input(nowMs = 86_400_000L)))
+        assertTrue(h2.state.block.text.contains("1970-01-02 00:00:00"))
+    }
 }

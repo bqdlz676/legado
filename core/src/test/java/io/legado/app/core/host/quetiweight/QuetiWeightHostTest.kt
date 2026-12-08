@@ -1,6 +1,7 @@
 package io.legado.app.core.host.quetiweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -167,5 +168,40 @@ class QuetiWeightHostTest {
         val valid = host.validComponents(list)
         assertEquals(1, valid.size)
         assertEquals("甲", valid.first().name)
+    }
+
+    @Test
+    fun `lookup names counts helpers`() {
+        val r = host.rank(sample(), 3, WeightScheme.BALANCED)
+        assertEquals("甲", host.first(r)?.name)
+        assertEquals(host.first(r)?.name, host.topEntry(r)?.name)
+        assertNotNull(host.entryByName(r, "丙"))
+        assertEquals(3, host.topNames(r).size)
+        assertEquals(3, host.allNames(r).size)
+        assertEquals(3, host.entryCount(r))
+        assertEquals(1, host.zeroSpanCount(listOf(QuetiComponent("贴", 3, 0.0), QuetiComponent("跨", 2, 4.0))))
+        assertEquals(3, host.schemeLabels().size)
+
+        assertEquals("名分空白", host.reasonOf(QuetiComponent("", 1, 2.0)))
+        assertEquals("件数为负", host.reasonOf(QuetiComponent("乙", -2, 2.0)))
+        assertEquals("跨度非数值", host.reasonOf(QuetiComponent("丙", 1, Double.NaN)))
+        assertEquals("跨度为负", host.reasonOf(QuetiComponent("丁", 1, -1.0)))
+        assertEquals("合制", host.reasonOf(QuetiComponent("戊", 1, 2.0)))
+    }
+
+    @Test
+    fun `internal shares score closure`() {
+        assertEquals(10.0 / 17.0, host.countShare(10, 17), 1e-9)
+        assertEquals(2.0 / 15.0, host.spanShare(2.0, 15.0), 1e-9)
+        assertEquals(0.0, host.countShare(3, 0), 1e-9)
+        assertEquals(0.0, host.spanShare(3.0, 0.0), 1e-9)
+        assertEquals(3, host.clampK(5, 3))
+        assertEquals(0, host.clampK(0, 3))
+
+        assertTrue(WeightScheme.weightClosed(WeightScheme.BALANCED))
+        assertEquals(WeightScheme.SPAN_FIRST, WeightScheme.fromLabel("跨度优先"))
+        assertEquals(WeightScheme.BALANCED, WeightScheme.schemeOf("未知方案"))
+        assertTrue(host.shareClosed(listOf(0.5, 0.5)))
+        assertFalse(host.shareClosed(listOf(0.3, 0.3)))
     }
 }

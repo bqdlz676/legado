@@ -192,4 +192,30 @@ class QuiverBlankHostTest {
         assertTrue(QuiverBlankStats.allOk(board))
         assertEquals(BlankBucket.OK.label, QuiverBlankStats.summaryTag(board))
     }
+
+    @Test
+    fun `describe defaults order`() {
+        val ok = BlankCase(100.0, 40.0, 5.0, 20.0)
+        assertTrue(QuiverBlankHost.describe(QuiverBlankHost.classify(ok)).contains("正常"))
+        val def = QuiverBlankHost.defaultCase()
+        assertEquals(0.0, def.length, 1e-9)
+        assertEquals(0.0, def.overlap, 1e-9)
+        assertEquals(1.0e6, QuiverBlankHost.extremeMax(), 1e-12)
+        assertEquals(1.0e-9, QuiverBlankHost.extremeMin(), 1e-12)
+        assertEquals(BlankBucket.EXTREME_MIN.order, QuiverBlankHost.orderOf(BlankBucket.EXTREME_MIN))
+        assertEquals(7, QuiverBlankHost.allBuckets().size)
+    }
+
+    @Test
+    fun `first sanitized direct sanitize`() {
+        val cases = listOf(okCase(), BlankCase(100.0, 40.0, 0.0, 20.0))
+        assertEquals(100.0, QuiverBlankHost.firstSanitized(cases)?.length, 1e-9)
+        assertEquals(null, QuiverBlankHost.firstSanitized(emptyList()))
+
+        val nan = BlankCase(Double.NaN, Double.NaN, Double.NaN, Double.NaN)
+        assertEquals(QuiverBlankHost.defaultCase(), QuiverBlankHost.sanitize(nan, BlankBucket.ALL_NAN))
+        assertFalse(QuiverBlankHost.isNormal(BlankCase(100.0, 40.0, 5.0, -1.0)))
+    }
+
+    private fun okCase() = BlankCase(100.0, 40.0, 5.0, 20.0)
 }

@@ -162,4 +162,28 @@ class QuenchStageHostTest {
         )
         assertEquals(2.0 / 3.0, stats.advancedStageRatio(results), 1e-6)
     }
+
+    @Test
+    fun `profile transitions tier`() {
+        val smelt = host.profileFor(QuenchStage.SMELT)
+        assertEquals(1200, smelt.minTempC)
+        assertEquals(1400, smelt.maxTempC)
+        assertEquals(4.0, smelt.referenceHours, 1e-9)
+        assertEquals(5, host.allProfiles().size)
+        assertEquals(4, host.transitions().size)
+
+        assertEquals(CarbonTier.LOW, host.tierOf(0.10))
+        assertEquals(CarbonTier.MEDIUM, host.tierOf(0.45))
+        assertEquals(CarbonTier.HIGH, host.tierOf(1.00))
+        assertEquals(CarbonTier.LOW, host.tierOf(Double.NaN))
+    }
+
+    @Test
+    fun `distance final describe`() {
+        assertEquals(4, host.stageDistance(QuenchStage.SMELT, QuenchStage.TEMPER))
+        assertTrue(host.isFinalStage(QuenchStage.TEMPER))
+        assertFalse(host.isFinalStage(QuenchStage.QUENCH))
+        assertTrue(host.describe(host.classify(sample(0.10))).contains("冶炼"))
+        assertEquals(QuenchStage.SHAPE.ordinal, QuenchStage.SHAPE.ordinalIndex())
+    }
 }
