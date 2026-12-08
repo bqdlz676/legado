@@ -191,4 +191,21 @@ class ReadingherbariumHostTest {
         val emptySnap = ReadingherbariumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设册数 + 设干湿度两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingherbariumHost()
+        h.dispatch(ReadingherbariumEvent.SetBooks(100))
+        h.dispatch(ReadingherbariumEvent.SetDryness(0.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设册数 200、干湿度未设取 0，保存年限 = 200/200×0.3 + 0×0.7 = 0.3。
+    @Test
+    fun `books only blends zero dryness part`() {
+        val h = ReadingherbariumHost()
+        h.dispatch(ReadingherbariumEvent.SetBooks(200))
+        assertEquals(0.3f, h.state.preservation, 1e-4f)
+    }
 }

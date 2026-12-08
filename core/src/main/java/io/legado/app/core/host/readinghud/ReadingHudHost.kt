@@ -9,6 +9,8 @@ import io.legado.app.core.host.readinghud.ReadingHudStats
 
 /**
  * 阅读页 HUD 状态机迁移器（纯 JVM，可单测）。
+ * 为什么这样做：事件进、快照出，页码 / 电量钳制、样式回落与低电量常显收口在本类，
+ * 接线侧只能发事件不能就地改快照；适用条件：时钟文案由外部注入，Host 不取系统时钟、不碰平台类型。
  *
  * 迁移要点（对应派单 §2 判据）：
  * - 页码钳到 [1, totalPages]；totalPages ≤0 进 Empty；页码越界记 clamped；

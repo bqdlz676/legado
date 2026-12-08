@@ -147,4 +147,23 @@ class ReadingHudHostTest {
         assertEquals(0, snap["autoLowCount"])
         assertEquals(0, snap["invalidCount"])
     }
+
+    // 主路径：更新页码 + 设样式两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = host()
+        h.dispatch(HudEvent.Update(2, 10))
+        h.dispatch(HudEvent.SetStyle("FULL"))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = host()
+        h.dispatch(HudEvent.Update(2, 10))
+        h.dispatch(HudEvent.Battery(80))
+        h.dispatch(HudEvent.Clock("22:30"))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }
