@@ -4,7 +4,6 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.toDegrees
 
 /**
  * peakform 状态机与计算层：接收高程网格，输出山脊线走向、坡度极值与起伏度。
@@ -157,7 +156,7 @@ class PeakFormHost(
             sumCos += cos(rad)
         }
         if (sumSin == 0.0 && sumCos == 0.0) return 0.0
-        val mean = toDegrees(atan2(sumSin, sumCos))
+        val mean = Math.toDegrees(atan2(sumSin, sumCos))
         return foldHalfCircle(mean)
     }
 
@@ -181,7 +180,7 @@ class PeakFormHost(
             else -> 0.0
         }
         if (dzdx == 0.0 && dzdy == 0.0) return 0.0
-        return foldHalfCircle(toDegrees(atan2(dzdx, dzdy)))
+        return foldHalfCircle(Math.toDegrees(atan2(dzdx, dzdy)))
     }
 
     /** 无向山脊线没有箭头，把任意方向角折叠到 [0,180)，避免 179° 与 1° 被当成两条走向。 */

@@ -3,7 +3,6 @@ package io.legado.app.core.host.plowform
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.math.tan
-import kotlin.math.isfinite
 
 /**
  * 犁具器形计算主持者：先验量程，再按楔入几何成算切入深度、阻力系数与磨损率。

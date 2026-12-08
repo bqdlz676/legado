@@ -1,6 +1,5 @@
 package io.legado.app.core.host.sicklestep
 
-import kotlin.math.isfinite
 
 /**
  * 耕作强度落阶主持者：把 0–100 的强度指数归入五阶之一。

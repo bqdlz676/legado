@@ -2,7 +2,6 @@ package io.legado.app.core.host.shuttleform
 
 import kotlin.math.PI
 import kotlin.math.atan
-import kotlin.math.toDegrees
 
 /**
  * 梭身形制注记：输入梭长/梭宽/膛径，推算膛容积、可容纬纱长度与两端锥度。
@@ -148,7 +147,7 @@ object ShuttleFormMath {
         val taperZoneLength = spec.lengthMm * ShuttleFormBounds.TAPER_ZONE_RATIO
         val radialDrop = (spec.widthMm - spec.boreDiameterMm) / 2.0
         val taperAngleDeg = if (taperZoneLength > 0.0) {
-            toDegrees(atan(radialDrop / taperZoneLength))
+            Math.toDegrees(atan(radialDrop / taperZoneLength))
         } else {
             0.0
         }

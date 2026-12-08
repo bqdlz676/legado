@@ -1,7 +1,5 @@
 package io.legado.app.core.host.dawnform
 
-import kotlin.math.maxOf
-import kotlin.math.minOf
 
 /**
  * 一日形态统计量：把采样按地上 / 地平 / 地下分组计数，并算有限高度角均值与起伏幅度。

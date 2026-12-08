@@ -1,5 +1,6 @@
 package io.legado.app.core.host.guqinslabform
 
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

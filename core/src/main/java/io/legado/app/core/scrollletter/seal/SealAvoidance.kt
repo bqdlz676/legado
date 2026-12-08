@@ -1,7 +1,5 @@
 package io.legado.app.core.scrollletter.seal
 
-import kotlin.math.maxOf
-import kotlin.math.minOf
 
 /**
  * 印章避让纯函数 · 按字数算预留宽度、判同行横向重叠（无状态、无随机）。
