@@ -189,4 +189,22 @@ class ReadingscriptoriumHostTest {
         val emptySnap = ReadingscriptoriumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设抄手 + 设案台两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingscriptoriumHost()
+        h.dispatch(ReadingscriptoriumEvent.SetScribes(6))
+        h.dispatch(ReadingscriptoriumEvent.SetDesk(2400f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位抄手 12、案台未设取 600，产能 = 12/24×0.5 + 600/4000×0.5 = 0.25 + 0.075 = 0.325；案台未设前不判拥挤。
+    @Test
+    fun `scribes only blends minimum desk part`() {
+        val h = ReadingscriptoriumHost()
+        h.dispatch(ReadingscriptoriumEvent.SetScribes(12))
+        assertEquals(0.325f, h.state.throughput, 1e-4f)
+        assertFalse(h.state.crowded)
+    }
 }

@@ -166,4 +166,22 @@ class ReadingscriniumHostTest {
         val emptySnap = ReadingscriniumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设格宽 + 设卷轴两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingscriniumHost()
+        h.dispatch(ReadingscriniumEvent.SetWidth(300))
+        h.dispatch(ReadingscriniumEvent.SetScrolls(60))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位格宽 300、卷轴未设取 1，顺手 = 300/600×0.6 + (120−1)/120×0.4 ≈ 0.3 + 0.3967 = 0.6967；卷轴未越 90 不判挤压。
+    @Test
+    fun `width only blends minimum scroll part`() {
+        val h = ReadingscriniumHost()
+        h.dispatch(ReadingscriniumEvent.SetWidth(300))
+        assertEquals(0.6967f, h.state.extraction, 1e-3f)
+        assertFalse(h.state.squeezed)
+    }
 }
