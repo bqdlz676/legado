@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       baseline_full_test:
-        description: 'baseline 模式：单 job 跑全量单测对照（默认 false 走 4 分片并行）'
+        description: 'baseline 模式：单 job 跑全量单测对照（默认 false 走 app 6 分片 / core 8 分片并行）'
         type: boolean
         default: false
 
@@ -36,7 +36,7 @@ concurrency:
 # - 汇总 job 硬断言：各分片 JUnit XML 的 tests= 求和不得低于 app-test-baseline.json 中的基线；少于即 FAIL 并打印差值
 #   （防分片漏测的唯一保险）。基线文件缺失/损坏/非正整数同样 FAIL（fail-closed）。
 # - 全程不使用 continue-on-error、不用 if: always() 掩盖失败；测试类不静默删减——
-#   Q-246 起 Rhino 阻塞求值类从 4 分片排除，平移到独立 rhino-eval-tests job 执行，断言总数不变；
+#   Q-246 起 Rhino 阻塞求值类从 app 分片排除，平移到独立 rhino-eval-tests job 执行，断言总数不变；
 #   任一 shard / rhino job 失败都会阻断汇总。
 # - 缓存未命中时 actions/cache 自动跳过 restore，Gradle 正常走网络下载；任何位置都不加 --offline。
 # - 本文件由原 build.yml 验证侧 job 逐字搬运；出包 job 见 package.yml。
@@ -203,7 +203,7 @@ jobs:
           python3 data_scripts/check-gpu-contention.py
           python3 data_scripts/check-gpu-contention.py --selftest
 
-  # ---------- 分片 0：编译测试源码，枚举测试类并切成 4 份确定性清单 ----------
+  # ---------- 分片 0：编译测试源码，枚举测试类并切成 6 份确定性清单 ----------
   discover:
     name: Discover test classes (shard lists)
     needs: classify-paths
@@ -214,7 +214,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       # 不用 actions/setup-java：4 个分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
       # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
@@ -324,13 +324,44 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # 枚举编译产物 → 按磁盘源码逐条净化 → 排序 round-robin 切 4 份；
-      # 并集必须 == 净化后全集、两两不得重叠（脚本内断言，"分片并集=全集"第一道机制保证）。
-      # 净化在分片之前做：bench 引擎 object / 报告 data class / 分类标记 interface / 文件 facade /
-      # 无 @Test 辅助类不进 --tests 清单；@Category 打标类归 rhino/slow-bench 独立 job。
-      # 逻辑落在 data_scripts/emit-shard-lists.py：可回放既有 artifact 清单、可 --selftest 双向夹具。
-      - name: Enumerate, purify compiled test classes and split into 4 shards
-        run: python3 data_scripts/emit-shard-lists.py --from-build --out-dir .
+      # 枚举编译产物 → 按磁盘源码逐条净化（脚本内完成 object/interface/data/sealed/enum/abstract、
+      # facade、无 @Test 辅助类剔除；@Category 打标类归 rhino/slow-bench 独立 job）。
+      # 净化口径逻辑落在 data_scripts/emit-shard-lists.py：可回放既有 artifact 清单、可 --selftest
+      # 双向夹具。脚本内部仍按 4 路 round-robin 落盘；本步骤读取 manifest.shard_classes（= 净化后
+      # 全集）在 CI 内重切为 6 路 round-robin——净化/分类判定不复制、不改写，只扩大扇出份数。
+      # 并集必须 == 净化后全集、两两不得重叠（内联断言，"分片并集=全集"第一道机制保证）。
+      - name: Enumerate, purify compiled test classes and split into 6 shards
+        run: |
+          set -euo pipefail
+          python3 data_scripts/emit-shard-lists.py --from-build --out-dir .
+          python3 - <<'PY'
+          import glob, json, os
+          N = 6
+          with open('manifest.json', encoding='utf-8') as fh:
+              manifest = json.load(fh)
+          kept = sorted(manifest['shard_classes'])
+          if not kept:
+              raise SystemExit('::error::app 净化后无可执行测试类，拒绝空分片')
+          shards = [sorted(kept[i::N]) for i in range(N)]
+          # 守恒断言：并集 == 全集；两两不重叠（与脚本内 shard_round_robin 同一道保险）。
+          union = set().union(*map(set, shards))
+          if union != set(kept):
+              raise SystemExit('::error::app 6 分片并集 != 净化后全量清单')
+          for a in range(N):
+              for b in range(a + 1, N):
+                  overlap = set(shards[a]) & set(shards[b])
+                  if overlap:
+                      raise SystemExit(f'::error::app 分片 {a + 1} 与 {b + 1} 重叠: {sorted(overlap)[:5]}')
+          for stale in glob.glob('shard-*.txt'):
+              os.remove(stale)
+          for idx, shard in enumerate(shards, start=1):
+              with open(f'shard-{idx}.txt', 'w', encoding='utf-8') as fh:
+                  fh.write('\n'.join(shard) + ('\n' if shard else ''))
+          manifest['shard_count'] = N
+          with open('manifest.json', 'w', encoding='utf-8') as fh:
+              json.dump(manifest, fh, ensure_ascii=False, indent=1)
+          print(f'app 测试类 {len(kept)} 类 → 6 分片，各片 {[len(s) for s in shards]}')
+          PY
 
       - name: Upload test class lists
         uses: actions/upload-artifact@v4
@@ -341,25 +372,25 @@ jobs:
             manifest.json
           if-no-files-found: error
 
-  # ---------- 4 个分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
+  # ---------- 6 个分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
   test-shard:
-    name: Unit tests shard ${{ matrix.shard }}/4
+    name: Unit tests shard ${{ matrix.shard }}/6
     # 车道闸：仅码变车道拉起；docs-only / scripts-only 连 checkout/JDK/Gradle 都不进（needs 不挂本 job）。
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths, discover]
     runs-on: ubuntu-latest
-    # 超时 15 分钟：绿跑实测单片 ~5 分钟（268~320s），45 分钟只让"静默挂死"白等 40 分钟且拿不到证据；
+    # 超时 15 分钟：6 分片后单片负载约为原 4 片的 2/3；15 分钟只让"静默挂死"白等有限时长且拿不到证据；
     # 收到 15 分钟后 job 取消 → 可直接下载 job 日志，用 testLogging 的 STARTED 行定位最后用例（Q-261 起有此日志）。
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       # 不用 actions/setup-java：4 个分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
       # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
@@ -454,7 +485,7 @@ jobs:
           fi
           ARGS=()
           for c in "${CLASSES[@]}"; do ARGS+=(--tests "$c"); done
-          echo "shard ${{ matrix.shard }}/4: ${#CLASSES[@]} classes"
+          echo "shard ${{ matrix.shard }}/6: ${#CLASSES[@]} classes"
           # 不用 set -e：tee 之后要按 PIPESTATUS[0] 取 gradle 的真实退出码，
           # 否则失败信息会被管道吞掉、红因只剩一个空退出码。
           ./gradlew :app:testAppDebugUnitTest -PexcludeRhino -PexcludeSlowBench --no-daemon --build-cache --stacktrace "${ARGS[@]}" 2>&1 | tee "gradle-shard-${{ matrix.shard }}.log"
@@ -465,7 +496,7 @@ jobs:
         run: |
           LOG="gradle-shard-${{ matrix.shard }}.log"
           {
-            echo "### 分片 ${{ matrix.shard }}/4 失败诊断"
+            echo "### 分片 ${{ matrix.shard }}/6 失败诊断"
             echo "- 清单行数: $(wc -l < "class-lists/shard-${{ matrix.shard }}.txt" 2>/dev/null || echo NA)"
             echo "- 测试 XML 数: $(ls app/build/test-results/testAppDebugUnitTest/*.xml 2>/dev/null | wc -l)"
             echo "- 清单头 3 类: $(head -3 "class-lists/shard-${{ matrix.shard }}.txt" 2>/dev/null | tr '\n' ' ')"
@@ -480,9 +511,9 @@ jobs:
           # Gradle 的失败行形如 "com.x.MyTest > 方法名 FAILED"，统一按行尾 FAILED 抓取。
           FAILED_CASES="$(grep -E 'FAILED$' "$LOG" 2>/dev/null | sed 's/^ *//' | head -12 | tr '\n' ';')"
           if [ -n "$FAILED_CASES" ]; then
-            echo "::error::shard ${{ matrix.shard }}/4 失败用例: ${FAILED_CASES:0:900}"
+            echo "::error::shard ${{ matrix.shard }}/6 失败用例: ${FAILED_CASES:0:900}"
           else
-            echo "::error::shard ${{ matrix.shard }}/4 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
+            echo "::error::shard ${{ matrix.shard }}/6 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
           fi
 
       # 绿跑 XML：供 test-aggregate 下载求和（pattern: test-results-shard-*），
@@ -519,7 +550,7 @@ jobs:
 
   # ---------- Rhino 阻塞求值分类独立 job（Q-246）：只跑 @Category(RhinoEvalTest)，8 分钟超时。
   # 背景：Rhino eval/compile 同步阻塞且忽略 interrupt，JUnit @Test(timeout) 只能判失败不能杀线程；
-  # 这类测试混进分片会把 test worker 拖死（shard 2 挂死 30 分钟以上）。隔离后挂死只红本 job，不拖累 4 分片。
+  # 这类测试混进分片会把 test worker 拖死（shard 2 挂死 30 分钟以上）。隔离后挂死只红本 job，不拖累 app 分片。
   rhino-eval-tests:
     name: Rhino eval tests (isolated)
     # 车道闸：仅码变车道拉起；非码变车道不进 checkout/JDK/Gradle。
@@ -531,7 +562,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流（说明见 test-shard 同名步骤）。
       - name: Set up JDK 21 (preinstalled, no network)
@@ -667,7 +698,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流（说明见 test-shard 同名步骤）。
       - name: Set up JDK 21 (preinstalled, no network)
@@ -808,7 +839,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流。
       # 优先用镜像预装的 Temurin 21（零网络）；镜像没预装时才用 actions/setup-java 单路下载。
@@ -842,15 +873,25 @@ jobs:
       - name: Verify JDK 21 available
         run: java -version 2>&1 | head -3
 
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
       - name: Cache Gradle wrapper and modules
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-androidtest-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 统一缓存命名空间：与 discover/分片/rhino/bench/core 共用同一 key 与 restore-keys，
+          # 避免本 job 独占 gradle-androidtest- 前缀导致每次冷缓存重下依赖。
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
           restore-keys: |
-            gradle-androidtest-
+            gradle-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -925,15 +966,25 @@ jobs:
       - name: Verify JDK 21 available
         run: java -version 2>&1 | head -3
 
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
       - name: Cache Gradle wrapper and modules
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-compilecov-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 统一缓存命名空间：与 discover/分片/rhino/bench/core 共用同一 key 与 restore-keys，
+          # 避免本 job 独占 gradle-compilecov- 前缀导致每次冷缓存重下依赖。
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
           restore-keys: |
-            gradle-compilecov-
+            gradle-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-
 
       # 跨 runner / 跨 run 构建产物缓存：key 与既有 Gradle 作业逐字一致，只快照 build-cache-1。
       - name: Cache Gradle build cache (cross-runner)
@@ -1007,13 +1058,13 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # ---------- core 模块纯 JVM 单测：4 分片并行（2026-12-08 改造）----------
+  # ---------- core 模块纯 JVM 单测：8 分片并行（2026-12-08 二次提速）----------
   # 背景（run 47921549980 / 47897283530 实证）：原 core-unit-tests 单 job 一把全量跑
   # `:core:testDebugUnitTest`，不带 --tests 过滤；Gradle Test worker 默认 maxParallelForks=1，
   # 全部 core 测试类在单 fork 内串行。用例量随轮次上涨后两轮连续撞 job 20 分钟超时被 cancel
   # （run 47921549980 core job 时长 20m18s，超时步骤为 Run core module unit tests）。
-  # 改造口径对齐 app 侧 test-shard：discover 枚举源码测试类 → 确定性 round-robin 切 4 份清单，
-  # 4 个 core 分片并行；并集 == discover 全集（清单由脚本枚举生成，不删类、不缩覆盖）；
+  # 改造口径对齐 app 侧 test-shard：discover 枚举源码测试类 → 确定性 round-robin 切 8 份清单，
+  # 8 个 core 分片并行；并集 == discover 全集（清单由脚本枚举生成，不删类、不缩覆盖）；
   # 任一分片失败/取消都阻断下游汇总；XML 随绿跑与失败/取消两路兜底上传，便于取证 expected/actual。
   # 边界：不动业务代码与测试源码；不改 build 脚本（core/build.gradle 无 fork/并行配置，维持 Gradle 默认）。
   core-discover:
@@ -1026,7 +1077,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
         id: jdk
@@ -1055,29 +1106,40 @@ jobs:
       - name: Verify JDK 21 available
         run: java -version 2>&1 | head -3
 
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
       - name: Cache Gradle wrapper and modules
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-core-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 统一缓存命名空间：与 discover/分片/rhino/bench 共用同一 key 与 restore-keys，
+          # 避免 core job 独占 gradle-core- 前缀导致每次冷缓存重下依赖。
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
           restore-keys: |
-            gradle-core-
+            gradle-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
-      # 枚举 core/src/test 下含 @Test 的测试类，按全限定名排序后切片 4 份；
+      # 枚举 core/src/test 下含 @Test 的测试类，按全限定名排序后切片 8 份；
       # FQCN 取自源码 `package` 声明 + 顶层类声明名（不是文件路径/文件名），与编译产物
       # 真实全限定名对齐；不编译测试源码（清单只用于 --tests 过滤）。
       # 净化口径对齐 app 侧 emit-shard-lists.py：object/interface/data/sealed/enum/abstract
       # 等 JUnit4 无法实例化的顶层声明不进清单；并集守恒、两两不重叠由脚本内断言兜底。
-      - name: Enumerate core test classes and split into 4 shards
+      - name: Enumerate core test classes and split into 8 shards
         run: |
           python3 - <<'PY'
           import json, os, re
           root = 'core/src/test/java'
+          N = 8
           TEST_ANNOT = re.compile(r'@(?:org\.junit\.)?Test\b')
           DECL = re.compile(
               r'^((?:public |internal |private |protected |abstract |open |final |sealed |data |enum |value )*)'
@@ -1118,13 +1180,13 @@ jobs:
           classes = sorted(set(classes))
           if not classes:
               raise SystemExit('::error::core 未枚举到任何可执行测试类，拒绝空跑')
-          shards = [sorted(classes[i::4]) for i in range(4)]
+          shards = [sorted(classes[i::N]) for i in range(N)]
           # 并集守恒、两两不重叠断言（与 app 侧分片口径一致，防分片漏类/重类）。
           union = set().union(*map(set, shards))
           if union != set(classes):
               raise SystemExit('::error::core 分片并集 != 全量清单')
-          for a in range(4):
-              for b in range(a + 1, 4):
+          for a in range(N):
+              for b in range(a + 1, N):
                   overlap = set(shards[a]) & set(shards[b])
                   if overlap:
                       raise SystemExit(f'::error::core 分片 {a + 1} 与 {b + 1} 重叠: {sorted(overlap)[:5]}')
@@ -1132,9 +1194,9 @@ jobs:
               with open(f'core-shard-{idx}.txt', 'w', encoding='utf-8') as fh:
                   fh.write('\n'.join(shard) + ('\n' if shard else ''))
           with open('core-manifest.json', 'w', encoding='utf-8') as fh:
-              json.dump({'module': 'core', 'shards': 4, 'classes': classes, 'dropped': dropped},
+              json.dump({'module': 'core', 'shards': N, 'classes': classes, 'dropped': dropped},
                         fh, ensure_ascii=False, indent=2)
-          print(f'core 测试类枚举完成：{len(classes)} 类 → 4 分片，各片 {[len(s) for s in shards]}，净化剔除 {len(dropped)}')
+          print(f'core 测试类枚举完成：{len(classes)} 类 → {N} 分片，各片 {[len(s) for s in shards]}，净化剔除 {len(dropped)}')
           PY
 
       - name: Upload core class lists
@@ -1146,24 +1208,24 @@ jobs:
             core-manifest.json
           if-no-files-found: error
 
-  # ---------- core 4 分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
+  # ---------- core 8 分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
   core-test-shard:
-    name: Core unit tests shard ${{ matrix.shard }}/4
+    name: Core unit tests shard ${{ matrix.shard }}/8
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths, core-discover]
     runs-on: ubuntu-latest
-    # 超时 45 分钟：单片约承担全量 1/4 用例；45 分钟只让"静默挂死"白等有限时长，
+    # 超时 45 分钟：8 分片后单片负载约为原 4 片的一半；45 分钟只让"静默挂死"白等有限时长，
     # 超时取消仍由下面 failure()||cancelled() 兜底上传 XML 与日志留证。
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
         id: jdk
@@ -1192,15 +1254,25 @@ jobs:
       - name: Verify JDK 21 available
         run: java -version 2>&1 | head -3
 
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
       - name: Cache Gradle wrapper and modules
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-core-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 统一缓存命名空间：与 discover/分片/rhino/bench 共用同一 key 与 restore-keys，
+          # 避免 core job 独占 gradle-core- 前缀导致每次冷缓存重下依赖。
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
           restore-keys: |
-            gradle-core-
+            gradle-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -1222,7 +1294,7 @@ jobs:
           fi
           ARGS=()
           for c in "${CLASSES[@]}"; do ARGS+=(--tests "$c"); done
-          echo "core shard ${{ matrix.shard }}/4: ${#CLASSES[@]} classes"
+          echo "core shard ${{ matrix.shard }}/8: ${#CLASSES[@]} classes"
           ./gradlew :core:testDebugUnitTest --no-daemon --build-cache --stacktrace "${ARGS[@]}" 2>&1 | tee "gradle-core-shard-${{ matrix.shard }}.log"
           exit "${PIPESTATUS[0]}"
 
@@ -1231,7 +1303,7 @@ jobs:
         run: |
           LOG="gradle-core-shard-${{ matrix.shard }}.log"
           {
-            echo "### core 分片 ${{ matrix.shard }}/4 失败诊断"
+            echo "### core 分片 ${{ matrix.shard }}/8 失败诊断"
             echo "- 清单行数: $(wc -l < "core-class-lists/core-shard-${{ matrix.shard }}.txt" 2>/dev/null || echo NA)"
             echo "- 测试 XML 数: $(ls core/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)"
             echo "- 清单头 3 类: $(head -3 "core-class-lists/core-shard-${{ matrix.shard }}.txt" 2>/dev/null | tr '\n' ' ')"
@@ -1243,9 +1315,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           FAILED_CASES="$(grep -E 'FAILED$' "$LOG" 2>/dev/null | sed 's/^ *//' | head -12 | tr '\n' ';')"
           if [ -n "$FAILED_CASES" ]; then
-            echo "::error::core shard ${{ matrix.shard }}/4 失败用例: ${FAILED_CASES:0:900}"
+            echo "::error::core shard ${{ matrix.shard }}/8 失败用例: ${FAILED_CASES:0:900}"
           else
-            echo "::error::core shard ${{ matrix.shard }}/4 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
+            echo "::error::core shard ${{ matrix.shard }}/8 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
           fi
 
       # 绿跑 XML 供 core-test-aggregate 下载求和；默认 success() 条件，失败分片 XML 由兜底步骤上传。
@@ -1274,7 +1346,7 @@ jobs:
           path: gradle-core-shard-${{ matrix.shard }}.log
           if-no-files-found: warn
 
-  # ---------- core 汇总：下载 4 分片 XML，求和 tests= 并硬断言 core 基线、零失败零跳过 ----------
+  # ---------- core 汇总：下载 8 分片 XML，求和 tests= 并硬断言 core 基线、零失败零跳过 ----------
   core-test-aggregate:
     name: Core aggregate & assert test totals
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
@@ -1285,7 +1357,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Download core shard JUnit XML results
         uses: actions/download-artifact@v4
@@ -1380,19 +1452,23 @@ jobs:
                   fh.write(f'- core 各分片条数：{dict(sorted(per_shard.items()))}\n')
           PY
 
-  # ---------- 汇总：needs 全部分片、Rhino 与 slow-bench 独立 job，求和 XML tests= 并硬断言基线 ----------
+  # ---------- 汇总：needs app 分片、Rhino 与 slow-bench 独立 job，求和 XML tests= 并硬断言 app 基线 ----------
+  # 依赖解耦说明（2026-12-08 提速）：本 job 只下载/求和 app 侧 XML 并断言 app 基线；core 侧
+  # 条数/零失败/零跳过由 core-test-aggregate 独立硬断言，core 任一分片失败会让 core-test-aggregate
+  # 失败、整轮 run 随之失败（GitHub 按任一 job 失败记红），无需本 job 再 needs 它排队等待。
+  # 摘掉该等待边后，app 结论不必等 core 汇总收尾；core 覆盖与判红口径一字未减。
   test-aggregate:
     name: Aggregate & assert test totals
     # 车道闸：仅码变车道执行基线总数硬断言；非码变车道本 job 跳过，结论由 lane-summary 给出。
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
-    needs: [classify-paths, discover, test-shard, rhino-eval-tests, slow-bench-tests, core-test-aggregate]
+    needs: [classify-paths, discover, test-shard, rhino-eval-tests, slow-bench-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Download shard JUnit XML results
         uses: actions/download-artifact@v4
@@ -1535,7 +1611,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       # 不用 actions/setup-java：4 个分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
       # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
@@ -1645,7 +1721,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Run A/B gate report (collect-only, non-blocking)
         run: |
