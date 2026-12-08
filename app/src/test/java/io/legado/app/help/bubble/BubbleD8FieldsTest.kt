@@ -78,9 +78,8 @@ class BubbleD8FieldsTest {
         )
         CoPresenceProvider.bindRoster(listOf("同场甲", "同场乙"))
 
-        val bubble = CoPresenceProvider.query("同场甲", ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(1, bubble!!.coPresence.size)
+        val bubble = requireNotNull(CoPresenceProvider.query("同场甲", ContextAnchor)) { "同场甲应命中同场名单气泡" }
+        assertEquals(1, bubble.coPresence.size)
         assertEquals("同场乙", bubble.coPresence.first().display)
         assertNull("同场名单不夹带首末出场字段", bubble.appearance)
         assertNull("同场名单不夹带前缀回指字段", bubble.prefix)
@@ -95,11 +94,9 @@ class BubbleD8FieldsTest {
         record("d8:p-b1", "d8-book-1", "ch2", 2, "卷三", "末次段落")
         ContextAnchor.bookId = "d8-book-1"
 
-        val bubble = AppearIndexProvider.query("出场甲", ContextAnchor)
-        requireNotNull(bubble)
-        val appearance = bubble!!.appearance
-        requireNotNull(appearance)
-        assertEquals(2, appearance!!.recordCount)
+        val bubble = requireNotNull(AppearIndexProvider.query("出场甲", ContextAnchor)) { "出场甲应命中首末出场气泡" }
+        val appearance = requireNotNull(bubble.appearance) { "应挂首末出场摘要" }
+        assertEquals(2, appearance.recordCount)
         assertEquals(1, appearance.bookCount)
         assertTrue(appearance.firstLabel.contains("卷一"))
         assertTrue(appearance.lastLabel.contains("卷三"))
@@ -116,9 +113,9 @@ class BubbleD8FieldsTest {
 
         val bubble = matchedContent(result as PrefixResolveResult.Matched)
         assertEquals(BubbleKind.ALLUSION, bubble.kind)
-        requireNotNull(bubble.prefix)
-        assertEquals("论语", bubble.prefix!!.query)
-        assertEquals("论语（典籍）", bubble.prefix.display)
+        val prefix = requireNotNull(bubble.prefix) { "应挂前缀回指词条" }
+        assertEquals("论语", prefix.query)
+        assertEquals("论语（典籍）", prefix.display)
         assertTrue(bubble.body.contains("回指"))
     }
 
@@ -136,15 +133,13 @@ class BubbleD8FieldsTest {
         record("d8:p-c1", "d8-book-2", "ch1", 0, "卷一", "附场甲首段")
         ContextAnchor.bookId = "d8-book-2"
 
-        val bubble = PersonProvider.query("附场甲", ContextAnchor)
-        requireNotNull(bubble)
+        val bubble = requireNotNull(PersonProvider.query("附场甲", ContextAnchor)) { "附场甲应命中人名气泡" }
 
-        assertEquals(1, bubble!!.coPresence.size)
+        assertEquals(1, bubble.coPresence.size)
         assertEquals("附场乙", bubble.coPresence.first().display)
 
-        val appearance = bubble.appearance
-        requireNotNull(appearance)
-        assertEquals(1, appearance!!.recordCount)
+        val appearance = requireNotNull(bubble.appearance) { "应挂首末出场摘要" }
+        assertEquals(1, appearance.recordCount)
         assertTrue(appearance.firstLabel.contains("卷一"))
     }
 
@@ -152,9 +147,8 @@ class BubbleD8FieldsTest {
     fun `人名气泡 名册未注入且出场表未索引 附加字段回退空值`() {
         PersonDirectory.register(listOf(profile("d8:p-d1", "独行甲")))
 
-        val bubble = PersonProvider.query("独行甲", ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(emptyList<CoPresentPerson>(), bubble!!.coPresence)
+        val bubble = requireNotNull(PersonProvider.query("独行甲", ContextAnchor)) { "独行甲应命中人名气泡" }
+        assertEquals(emptyList<CoPresentPerson>(), bubble.coPresence)
         assertNull(bubble.appearance)
     }
 
@@ -162,21 +156,16 @@ class BubbleD8FieldsTest {
 
     @Test
     fun `年号气泡 timeline 携带前722 多政权对照与己未干支`() {
-        val bubble = DateProvider.query("鲁隐公元年", ContextAnchor)
-        requireNotNull(bubble)
-        val timeline = bubble!!.timeline
-        requireNotNull(timeline)
-        assertEquals(-722, timeline!!.year)
+        val bubble = requireNotNull(DateProvider.query("鲁隐公元年", ContextAnchor)) { "鲁隐公元年应命中年号气泡" }
+        val timeline = requireNotNull(bubble.timeline) { "应挂对照时间轴快照" }
+        assertEquals(-722, timeline.year)
         assertEquals("己未", timeline.ganzhi)
 
-        val lu = timeline.entries.firstOrNull { it.state == "鲁" }
-        val zhou = timeline.entries.firstOrNull { it.state == "周" }
-        val zheng = timeline.entries.firstOrNull { it.state == "郑" }
-        requireNotNull(lu)
-        requireNotNull(zhou)
-        requireNotNull(zheng)
-        assertEquals(1, lu!!.nth)
-        assertEquals(49, zhou!!.nth)
-        assertEquals(22, zheng!!.nth)
+        val lu = requireNotNull(timeline.entries.firstOrNull { it.state == "鲁" }) { "对照快照应有鲁行" }
+        val zhou = requireNotNull(timeline.entries.firstOrNull { it.state == "周" }) { "对照快照应有周行" }
+        val zheng = requireNotNull(timeline.entries.firstOrNull { it.state == "郑" }) { "对照快照应有郑行" }
+        assertEquals(1, lu.nth)
+        assertEquals(49, zhou.nth)
+        assertEquals(22, zheng.nth)
     }
 }

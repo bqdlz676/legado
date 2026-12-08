@@ -83,9 +83,8 @@ class BubbleResolverTest {
     @Test
     fun `resolve empty paragraph returns missing bubble, never crash`() {
         val r = resolver(nullStub, nullStub, nullStub, nullStub, nullStub, nullStub)
-        val bubble = r.resolve("", 0)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.MISSING, bubble!!.kind)
+        val bubble = requireNotNull(r.resolve("", 0)) { "应命中气泡" }
+        assertEquals(BubbleKind.MISSING, bubble.kind)
         assertTrue(bubble.allowWebSearch)
         assertTrue(bubble.allowNotebook)
     }
@@ -93,9 +92,8 @@ class BubbleResolverTest {
     @Test
     fun `resolve pos out of range falls back to last char missing bubble`() {
         val r = resolver(nullStub, nullStub, nullStub, nullStub, nullStub, nullStub)
-        val bubble = r.resolve("春秋", 99)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.MISSING, bubble!!.kind)
+        val bubble = requireNotNull(r.resolve("春秋", 99)) { "应命中气泡" }
+        assertEquals(BubbleKind.MISSING, bubble.kind)
         assertEquals("秋", bubble.token)
     }
 
@@ -103,9 +101,8 @@ class BubbleResolverTest {
     fun `skeleton providers all null fall back to missing with web and notebook flags`() {
         // 取字库未收的生僻字「龘」：真实骨架各 Provider 全空，走 Missing 兜底。
         // 「抽」已在 D1 种子字库内（见 CharProvider / ChineseDict 用例），不能用作兜底样本。
-        val bubble = BubbleResolver.resolve("龘", 0)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.MISSING, bubble!!.kind)
+        val bubble = requireNotNull(BubbleResolver.resolve("龘", 0)) { "应命中气泡" }
+        assertEquals(BubbleKind.MISSING, bubble.kind)
         assertEquals("龘", bubble.token)
         assertTrue(bubble.allowWebSearch)
         assertTrue(bubble.allowNotebook)
@@ -118,9 +115,8 @@ class BubbleResolverTest {
     fun `provider exception is caught and falls back to missing`() {
         val throwing = Stub("boom", throwOnCall = true)
         val r = resolver(throwing, throwing, throwing, throwing, throwing, throwing)
-        val bubble = r.resolve("晋", 0)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.MISSING, bubble!!.kind)
+        val bubble = requireNotNull(r.resolve("晋", 0)) { "应命中气泡" }
+        assertEquals(BubbleKind.MISSING, bubble.kind)
     }
 
     // ---------- 优先级链 ----------
@@ -151,9 +147,9 @@ class BubbleResolverTest {
             word = Stub("word"),
             char = Stub("char"),
         )
-        val bubble = r.resolve("鲁隐公元年", 3)
+        val bubble = requireNotNull(r.resolve("鲁隐公元年", 3)) { "应命中纪年气泡" }
         assertSame(hit, bubble)
-        assertEquals(BubbleKind.ERA, bubble!!.kind)
+        assertEquals(BubbleKind.ERA, bubble.kind)
     }
 
     @Test
@@ -167,9 +163,9 @@ class BubbleResolverTest {
             word = Stub("word"),
             char = Stub("char"),
         )
-        val bubble = r.resolve("退避三舍，以报楚成王", 1)
+        val bubble = requireNotNull(r.resolve("退避三舍，以报楚成王", 1)) { "应命中典故气泡" }
         assertSame(hit, bubble)
-        assertEquals(BubbleKind.ALLUSION, bubble!!.kind)
+        assertEquals(BubbleKind.ALLUSION, bubble.kind)
     }
 
     @Test
@@ -235,13 +231,13 @@ class BubbleResolverTest {
             word = nullStub,
             char = nullStub,
         )
-        val bubble = r.resolve("晋", 0)
+        val bubble = requireNotNull(r.resolve("晋", 0)) { "应命中地名气泡" }
         assertEquals(
             listOf(
                 BubbleCandidate("晋", "晋（诸侯国）"),
                 BubbleCandidate("晋", "晋（今山西晋城）"),
             ),
-            bubble!!.candidates,
+            bubble.candidates,
         )
     }
 
@@ -259,8 +255,7 @@ class BubbleResolverTest {
             char = nullStub,
         )
 
-        val switched = r.queryToken(candidate.query, ContextAnchor)
-        requireNotNull(switched)
+        val switched = requireNotNull(r.queryToken(candidate.query, ContextAnchor)) { "重查应返回气泡" }
         // 不再用硬编码字面量 "绛" 与 API 返回值互证（API-EXPECTED）：assertSame 已证明
         // switched 就是构造侧注入的 jiang 同一实例，token 相等由引用同一性传递得出，字面断言冗余。
         assertSame(jiang, switched)
@@ -380,31 +375,27 @@ class BubbleResolverTest {
 
     @Test
     fun `phase hit builds shuo wang hui bubble without context`() {
-        val bubble = DateProvider.hitAt("朔日，公及齐侯盟", 0, ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.PHASE, bubble!!.kind)
+        val bubble = requireNotNull(DateProvider.hitAt("朔日，公及齐侯盟", 0, ContextAnchor)) { "应命中气泡" }
+        assertEquals(BubbleKind.PHASE, bubble.kind)
         assertEquals("朔", bubble.token)
         assertTrue(bubble.body.contains("初一"))
     }
 
     @Test
     fun `ganzhi hit builds cycle bubble without context`() {
-        val bubble = DateProvider.hitAt("岁在辛酉，晋师灭赤狄", 2, ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.GANZHI, bubble!!.kind)
+        val bubble = requireNotNull(DateProvider.hitAt("岁在辛酉，晋师灭赤狄", 2, ContextAnchor)) { "应命中气泡" }
+        assertEquals(BubbleKind.GANZHI, bubble.kind)
         assertEquals("辛酉", bubble.token)
         assertTrue(bubble.detail.contains("六十"))
     }
 
     @Test
     fun `prince year mention resolves from built-in seed timeline`() {
-        val bubble = DateProvider.hitAt("鲁隐公元年春，公及邾仪父盟于蔑", 3, ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.ERA, bubble!!.kind)
+        val bubble = requireNotNull(DateProvider.hitAt("鲁隐公元年春，公及邾仪父盟于蔑", 3, ContextAnchor)) { "应命中气泡" }
+        assertEquals(BubbleKind.ERA, bubble.kind)
         assertEquals("鲁隐公元年", bubble.token)
-        val timeline = bubble.actions.filterIsInstance<Action.OpenTimeline>().singleOrNull()
-        requireNotNull(timeline)
-        assertEquals(-722, timeline!!.year)
+        val timeline = requireNotNull(bubble.actions.filterIsInstance<Action.OpenTimeline>().singleOrNull()) { "应挂对照时间轴快照" }
+        assertEquals(-722, timeline.year)
         assertTrue(bubble.detail.contains("对照") || bubble.body.contains("对照"))
         // 干支口径定案：前 722 = 己未（辛酉为前 720，不允许回退错值）。
         assertTrue(bubble.headline.contains("己未") || bubble.detail.contains("己未"))
@@ -415,9 +406,8 @@ class BubbleResolverTest {
 
     @Test
     fun `seed char resolves with senses shuowen and usage`() {
-        val bubble = CharProvider.query("一", ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.CHAR, bubble!!.kind)
+        val bubble = requireNotNull(CharProvider.query("一", ContextAnchor)) { "应命中气泡" }
+        assertEquals(BubbleKind.CHAR, bubble.kind)
         assertEquals("一", bubble.token)
         assertEquals("yi", bubble.phonetic)
         assertTrue(bubble.detail.contains("义项"))
@@ -434,19 +424,16 @@ class BubbleResolverTest {
         assertNull(WordProvider.matchAllusion("龘", 0, ContextAnchor))
         // 规格点名的「抽」在 D1 种子字库内：出字义 / 说文 / 用例字气泡，但绝不弹典故。
         assertNull(WordProvider.matchAllusion("抽", 0, ContextAnchor))
-        val charBubble = CharProvider.query("抽", ContextAnchor)
-        requireNotNull(charBubble)
-        assertEquals(BubbleKind.CHAR, charBubble!!.kind)
-        val bubble = BubbleResolver.resolve("龘", 0)
-        requireNotNull(bubble)
-        assertFalse(bubble!!.kind == BubbleKind.ALLUSION)
+        val charBubble = requireNotNull(CharProvider.query("抽", ContextAnchor)) { "应命中单字气泡" }
+        assertEquals(BubbleKind.CHAR, charBubble.kind)
+        val bubble = requireNotNull(BubbleResolver.resolve("龘", 0)) { "应命中气泡" }
+        assertFalse(bubble.kind == BubbleKind.ALLUSION)
     }
 
     @Test
     fun `underlined allusion word hits as allusion not split into chars`() {
-        val bubble = WordProvider.matchAllusion("退避三舍，以报楚成王", 1, ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.ALLUSION, bubble!!.kind)
+        val bubble = requireNotNull(WordProvider.matchAllusion("退避三舍，以报楚成王", 1, ContextAnchor)) { "应命中气泡" }
+        assertEquals(BubbleKind.ALLUSION, bubble.kind)
         assertEquals("退避三舍", bubble.token)
         assertTrue(bubble.source.contains("《"))
         assertTrue(bubble.detail.isNotBlank())
@@ -454,17 +441,15 @@ class BubbleResolverTest {
 
     @Test
     fun `common word hits word slot`() {
-        val bubble = WordProvider.matchWord("君子之儒，小人之比", 0, ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.WORD, bubble!!.kind)
+        val bubble = requireNotNull(WordProvider.matchWord("君子之儒，小人之比", 0, ContextAnchor)) { "应命中气泡" }
+        assertEquals(BubbleKind.WORD, bubble.kind)
         assertEquals("君子", bubble.token)
     }
 
     @Test
     fun `seed person resolves from in-memory profile without context`() {
-        val bubble = PersonProvider.query("孔子", ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.PERSON, bubble!!.kind)
+        val bubble = requireNotNull(PersonProvider.query("孔子", ContextAnchor)) { "应命中气泡" }
+        assertEquals(BubbleKind.PERSON, bubble.kind)
         assertEquals("孔子", bubble.token)
         assertTrue(bubble.actions.any { it is Action.OpenPerson })
         assertTrue(bubble.actions.any { it is Action.OpenRelation })
@@ -495,9 +480,8 @@ class BubbleResolverTest {
     @Test
     fun `same-name query keeps preferred record when anchor cannot split`() {
         ContextAnchor.setYear(-200, "西汉")
-        val bubble = PersonProvider.query("韩信", ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.PERSON, bubble!!.kind)
+        val bubble = requireNotNull(PersonProvider.query("韩信", ContextAnchor)) { "应命中气泡" }
+        assertEquals(BubbleKind.PERSON, bubble.kind)
         val personAction = bubble.actions.filterIsInstance<Action.OpenPerson>().single()
         assertEquals("seed:hanxin-huaiyin", personAction.personId)
         // 另一位同名者进候选清单，不丢弃。
@@ -509,9 +493,8 @@ class BubbleResolverTest {
     fun `anchor year range feeds person span overlap and default hit`() {
         ContextAnchor.setYear(-500, "春秋")
         val resolved = ContextAnchor.resolve("孔子", -500)
-        val person = resolved.singleOrNull { it.type == ContextAnchor.Type.PERSON }
-        requireNotNull(person)
-        assertTrue(person!!.isDefault)
+        val person = requireNotNull(resolved.singleOrNull { it.type == ContextAnchor.Type.PERSON }) { "应命中人物候选" }
+        assertTrue(person.isDefault)
         assertEquals("seed:kongzi", person.id)
     }
 
@@ -519,9 +502,8 @@ class BubbleResolverTest {
     fun `place anchored to spring and autumn lists modern reference as candidate`() {
         // 锚到《左传》春秋区间（前 722~前 453）：默认命中春秋晋地，今址参考层只进候选。
         ContextAnchor.setYearRange(-722..-453, "鲁")
-        val bubble = PlaceProvider.query("晋", ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.PLACE, bubble!!.kind)
+        val bubble = requireNotNull(PlaceProvider.query("晋", ContextAnchor)) { "应命中气泡" }
+        assertEquals(BubbleKind.PLACE, bubble.kind)
         assertTrue(bubble.actions.any { it is Action.OpenMap })
         assertTrue(bubble.candidates.any { it.display.contains("晋城") })
     }
@@ -530,12 +512,10 @@ class BubbleResolverTest {
     fun `place anchored to tang dynasty resolves jinzhou`() {
         // 读唐史（贞观年间）：同名异地晋州进入区间，春秋晋国出区间排后。
         ContextAnchor.setYear(629, "唐")
-        val bubble = PlaceProvider.query("晋", ContextAnchor)
-        requireNotNull(bubble)
-        assertEquals(BubbleKind.PLACE, bubble!!.kind)
-        val mapAction = bubble!!.actions.filterIsInstance<Action.OpenMap>().singleOrNull()
-        requireNotNull(mapAction)
-        assertEquals("P-JINZHOU", mapAction!!.placeId)
+        val bubble = requireNotNull(PlaceProvider.query("晋", ContextAnchor)) { "应命中气泡" }
+        assertEquals(BubbleKind.PLACE, bubble.kind)
+        val mapAction = requireNotNull(bubble.actions.filterIsInstance<Action.OpenMap>().singleOrNull()) { "应挂打开地图动作" }
+        assertEquals("P-JINZHOU", mapAction.placeId)
         assertTrue(bubble.body.contains("晋州") || bubble.detail.contains("晋州"))
     }
 

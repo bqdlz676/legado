@@ -78,13 +78,11 @@ class VerticalPageStateTest {
         val engine = newEngine()
         engine.layout(longText(), W, H)
 
-        val next = engine.next()
-        requireNotNull(next)
-        assertEquals(1, next!!.pageIndex)
+        val next = requireNotNull(engine.next()) { "下一页应存在" }
+        assertEquals(1, next.pageIndex)
 
-        val prev = engine.prev()
-        requireNotNull(prev)
-        assertEquals(0, prev!!.pageIndex)
+        val prev = requireNotNull(engine.prev()) { "上一页应存在" }
+        assertEquals(0, prev.pageIndex)
     }
 
     // ------------------------------------------------------------- 跳转收敛
@@ -99,17 +97,14 @@ class VerticalPageStateTest {
             i
         }
 
-        val below = engine.jumpTo(-10)
-        requireNotNull(below)
-        assertEquals(0, below!!.pageIndex)
+        val below = requireNotNull(engine.jumpTo(-10)) { "越界回跳应回到首页" }
+        assertEquals(0, below.pageIndex)
 
-        val above = engine.jumpTo(9999)
-        requireNotNull(above)
-        assertEquals(lastIndex, above!!.pageIndex)
+        val above = requireNotNull(engine.jumpTo(9999)) { "越界跳转应落到末页" }
+        assertEquals(lastIndex, above.pageIndex)
 
-        val middle = engine.jumpTo(lastIndex / 2)
-        requireNotNull(middle)
-        assertEquals(lastIndex / 2, middle!!.pageIndex)
+        val middle = requireNotNull(engine.jumpTo(lastIndex / 2)) { "中间页跳转应存在" }
+        assertEquals(lastIndex / 2, middle.pageIndex)
     }
 
     // ------------------------------------------------------------- 重排保页 / 换文归零

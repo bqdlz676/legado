@@ -74,13 +74,11 @@ class VerticalLayoutEngineTest {
 
         // 第一段 7 字；第二段首字 offset = 7。
         val secondParaFirst = flatCells(page).first { it.offset == 7 }
-        val hit = engine.hitTest(
+        val hit = requireNotNull(engine.hitTest(
             secondParaFirst.x + secondParaFirst.width / 2f,
             secondParaFirst.y + secondParaFirst.height / 2f,
-        )
-
-        requireNotNull(hit)
-        assertEquals('第', hit!!.char)
+        )) { "应命中第二段首字字框" }
+        assertEquals('第', hit.char)
         assertEquals(7, hit.offset)
         assertEquals("第二段丁戊己。", hit.paragraphText)
         assertEquals(0, hit.pos)
@@ -119,9 +117,8 @@ class VerticalLayoutEngineTest {
         assertEquals(1f, page.progress, 1e-6f)
 
         // 上翻可回退。
-        val prev = engine.prev()
-        requireNotNull(prev)
-        assertEquals(steps - 1, prev!!.pageIndex)
+        val prev = requireNotNull(engine.prev()) { "上一页应存在" }
+        assertEquals(steps - 1, prev.pageIndex)
     }
 
     @Test
@@ -145,10 +142,9 @@ class VerticalLayoutEngineTest {
         val page = engine.layout("城濮之战", W, H)
         val cell = flatCells(page).first()
 
-        val hit = engine.hitTest(cell.x + cell.width / 2f, cell.y + cell.height / 2f)
+        val hit = requireNotNull(engine.hitTest(cell.x + cell.width / 2f, cell.y + cell.height / 2f)) { "应命中首字字框" }
 
-        requireNotNull(hit)
-        assertEquals(cell.char, hit!!.char)
+        assertEquals(cell.char, hit.char)
         assertEquals(cell.offset, hit.offset)
         assertEquals("城濮之战", hit.paragraphText)
         assertEquals(0, hit.pos)
@@ -161,10 +157,8 @@ class VerticalLayoutEngineTest {
         val first = flatCells(page).first()
 
         // 首字方框左上角闭区间边界。
-        val hit = engine.hitTest(first.x, first.y)
-
-        requireNotNull(hit)
-        assertEquals(first.char, hit!!.char)
+        val hit = requireNotNull(engine.hitTest(first.x, first.y)) { "应命中首字左上角字框" }
+        assertEquals(first.char, hit.char)
         assertEquals(first.offset, hit.offset)
     }
 
@@ -175,10 +169,8 @@ class VerticalLayoutEngineTest {
         val last = flatCells(page).last()
 
         // 末字方框右下角闭区间边界。
-        val hit = engine.hitTest(last.x + last.width, last.y + last.height)
-
-        requireNotNull(hit)
-        assertEquals(last.char, hit!!.char)
+        val hit = requireNotNull(engine.hitTest(last.x + last.width, last.y + last.height)) { "应命中末字右下角字框" }
+        assertEquals(last.char, hit.char)
         assertEquals(last.offset, hit.offset)
     }
 
@@ -222,12 +214,11 @@ class VerticalLayoutEngineTest {
         val midY = (first.y + first.height + second.y) / 2f
         val midX = first.x + first.width / 2f
 
-        val hit = engine.hitTest(midX, midY)
-        requireNotNull(hit)
+        val hit = requireNotNull(engine.hitTest(midX, midY)) { "半行距内应回退到最近字" }
         val nearestOffset = if (abs(midY - (first.y + first.height / 2f)) <=
             abs(midY - (second.y + second.height / 2f))
         ) first.offset else second.offset
-        assertEquals(nearestOffset, hit!!.offset)
+        assertEquals(nearestOffset, hit.offset)
     }
 
     // ------------------------------------------------------------- page turn
