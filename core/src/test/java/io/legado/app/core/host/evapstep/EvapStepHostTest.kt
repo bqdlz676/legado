@@ -197,6 +197,6 @@ class EvapStepHostTest {
         assertEquals(listOf("e", "f"), stats.invalidSampleIds(samples))
         assertEquals(5, stats.actionBoard().size)
         assertEquals(listOf(120.0, 200.0, 280.0, 320.0), host.boundaries())
-        assertEquals(160.0, stats.avgConcentrationByStage(samples)[CrystallStage.FLOAT], 1e-9)
+        assertEquals(160.0, requireNotNull(stats.avgConcentrationByStage(samples)[CrystallStage.FLOAT]) { "FLOAT 阶段均值应存在" }, 1e-9)
     }
 }

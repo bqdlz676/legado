@@ -173,6 +173,7 @@ class WeirstepHostTest {
 
     @Test
     fun `rangeOf 首尾阶取无穷哨兵`() {
+        val h = host()
         val (lo, hi) = h.rangeOf(0)
         assertTrue(lo.isInfinite() && lo < 0.0)
         val (_, topHi) = h.rangeOf(4)
@@ -181,6 +182,7 @@ class WeirstepHostTest {
 
     @Test
     fun `shiftTier 夹回五阶区间`() {
+        val h = host()
         assertEquals(0, h.shiftTier(0, -1))
         assertEquals(4, h.shiftTier(4, 1))
         assertEquals(5, h.shiftTier(5, 0))
@@ -188,6 +190,7 @@ class WeirstepHostTest {
 
     @Test
     fun `adjacent tiers 首尾侧回负一`() {
+        val h = host()
         assertEquals(-1 to 1, h.adjacentTiers(0))
         assertEquals(3 to -1, h.adjacentTiers(4))
     }

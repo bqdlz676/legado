@@ -158,7 +158,7 @@ class EngraveStepHostTest {
         assertEquals(0, stats.unknownCount)
         assertEquals(1.0, stats.readableRatio, 1e-9)
         assertEquals(0.0, stats.unknownRatio, 1e-9)
-        assertEquals(1.0, stats.distributionPercent[EngraveStep.SLIGHT], 1e-9)
+        assertEquals(1.0, requireNotNull(stats.distributionPercent[EngraveStep.SLIGHT]) { "SLIGHT 占比应存在" }, 1e-9)
         assertEquals(EngraveStep.SLIGHT, stats.best)
         assertEquals(EngraveStep.SLIGHT, stats.worst)
         assertEquals(0, stats.levelSpread)

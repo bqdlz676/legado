@@ -167,8 +167,8 @@ class MillstonepairblankHostTest {
 
     @Test
     fun `merge sums per kind counts`() {
-        val a = BlankStats.fromOutcome(outcome(host().fallbackEmptyWheel(2.0, 3.0)))
-        val b = BlankStats.fromOutcome(outcome(host().fallbackZeroDiameter(3.0, 0.5)))
+        val a = BlankStats.fromOutcome(host().fallbackEmptyWheel(2.0, 3.0))
+        val b = BlankStats.fromOutcome(host().fallbackZeroDiameter(3.0, 0.5))
         val merged = BlankStats.merge(a, b)
         assertEquals(2, merged.outcomeCount)
         assertEquals(1, merged.emptyWheelCount)
@@ -177,7 +177,7 @@ class MillstonepairblankHostTest {
 
     @Test
     fun `merge with empty stats keeps other side`() {
-        val a = BlankStats.fromOutcome(outcome(host().fallbackAllNaN()))
+        val a = BlankStats.fromOutcome(host().fallbackAllNaN())
         val merged = BlankStats.merge(a, BlankStats.Empty)
         assertEquals(a.outcomeCount, merged.outcomeCount)
         assertEquals(a.allNaNCount, merged.allNaNCount)

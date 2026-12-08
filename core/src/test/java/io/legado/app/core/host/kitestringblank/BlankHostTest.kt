@@ -164,7 +164,7 @@ class BlankHostTest {
     fun `兜底与正常占比按混合批折算`() {
         val list = listOf(
             BlankParams(2.0, 4, 45.0, present = true),
-            BlankParams(0.0, 0, 0, present = false),
+            BlankParams(0.0, 0, 0.0, present = false),
             BlankParams(Double.NaN, 2, Double.NaN, present = true)
         )
         val results = list.map { host.evaluate(it) }

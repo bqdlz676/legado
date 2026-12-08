@@ -120,7 +120,7 @@ class ShelfperibolosHostTest {
     fun `spine equal lower bound clamps neither`() {
         val h = ShelfperibolosHost()
         h.dispatch(PeribolosEvent.SetCanvas(100f))
-        h.dispatch(PeribolosEvent.SetSpine(1))
+        h.dispatch(PeribolosEvent.SetSpine(1f))
         h.dispatch(PeribolosEvent.SetGap(10f))
         h.dispatch(PeribolosEvent.Pack)
         assertEquals(10, h.state.columns)

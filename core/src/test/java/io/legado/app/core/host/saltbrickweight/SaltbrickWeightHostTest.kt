@@ -88,7 +88,7 @@ class SaltbrickWeightHostTest {
     // 边界值：档位判定 `composite >= 0.7` 靠前、`>= 0.4` 中游（Host:97-98），包容性；
     // 手算：0.7 恰靠前、0.69 落中游、0.4 恰中游、0.39 落偏后。
     @Test
-    fun `综合分档位 0.7 与 0.4 边界归属`() {
+    fun `综合分档位 零点七 与 零点四 边界归属`() {
         assertEquals(ScoreBand.STRONG, host.compositeBand(0.7))
         assertEquals(ScoreBand.MIDDLE, host.compositeBand(0.69))
         assertEquals(ScoreBand.MIDDLE, host.compositeBand(0.4))

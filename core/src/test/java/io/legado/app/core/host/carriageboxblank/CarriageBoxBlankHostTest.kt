@@ -176,7 +176,7 @@ class CarriageBoxBlankHostTest {
 
     @Test
     fun `magnitude band three tiers`() {
-        val stats = CarriageBoxBlankHost.buildStats(normalSample())
+        val stats = CarriageBoxBlankHost.buildStats(CarriageBoxBlankHost.normalize(normalSample()))
         assertEquals("极巨", stats.magnitudeBand(2.0e15))
         assertEquals("极微", stats.magnitudeBand(1.0e-12))
         assertEquals("常规", stats.magnitudeBand(0.84))
@@ -193,7 +193,7 @@ class CarriageBoxBlankHostTest {
 
     @Test
     fun `flags text empty fallback and join`() {
-        val stats = CarriageBoxBlankHost.buildStats(normalSample())
+        val stats = CarriageBoxBlankHost.buildStats(CarriageBoxBlankHost.normalize(normalSample()))
         assertEquals("无旗标", stats.flagsText(emptyList()))
         assertEquals("a、b", stats.flagsText(listOf("a", "b")))
         assertTrue(stats.hasNoFlag())
@@ -201,7 +201,7 @@ class CarriageBoxBlankHostTest {
 
     @Test
     fun `snapshot exposes kind count and summary keys`() {
-        val stats = CarriageBoxBlankHost.buildStats(normalSample())
+        val stats = CarriageBoxBlankHost.buildStats(CarriageBoxBlankHost.normalize(normalSample()))
         val snap = stats.snapshot()
         assertEquals("OK", snap["kind"])
         assertEquals(0, snap["flagCount"])
@@ -210,7 +210,7 @@ class CarriageBoxBlankHostTest {
 
     @Test
     fun `magnitude boundaries equality stay regular`() {
-        val stats = CarriageBoxBlankHost.buildStats(normalSample())
+        val stats = CarriageBoxBlankHost.buildStats(CarriageBoxBlankHost.normalize(normalSample()))
         assertEquals("常规", stats.magnitudeBand(BlankDefaults.HUGE_LIMIT))
         assertEquals("常规", stats.magnitudeBand(BlankDefaults.TINY_FLOOR))
     }
@@ -227,7 +227,7 @@ class CarriageBoxBlankHostTest {
     fun `stats empty baseline and rank key`() {
         assertEquals(BlankKind.OK, CarriageBoxBlankStats.Empty.kind)
         assertEquals(0, CarriageBoxBlankStats.Empty.flagCount)
-        assertEquals(BlankKind.OK.ordinal, CarriageBoxBlankHost.buildStats(normalSample()).rankKey())
+        assertEquals(BlankKind.OK.ordinal, CarriageBoxBlankHost.buildStats(CarriageBoxBlankHost.normalize(normalSample())).rankKey())
     }
 
     @Test

@@ -49,7 +49,7 @@ class BlankSampleHostTest {
     // 边界值恰等于极浓下限 0.95：判定式 `concentration >= THICK`（Model:85），含端点；
     // 手算：0.95 不超 1，封顶 min(1,0.95)=0.95，归 SUPER_THICK 且浓度保留 0.95。
     @Test
-    fun `浓度恰 0.95 归极浓且不压到一`() {
+    fun `浓度恰 零点九五 归极浓且不压到一`() {
         val stats = host.resolve(BlankInput(5.0, 0.9, 0.95, listOf(0.9, 0.9))).stats
         assertEquals(BlankKind.SUPER_THICK, stats.kind)
         assertEquals(0.95, stats.concentration, 1e-6)
@@ -59,7 +59,7 @@ class BlankSampleHostTest {
     // 边界值恰等于极淡上限 0.05：判定式 `concentration <= THIN`（Model:86），含端点；
     // 手算：0.05 不低于 0，托底 max(0,0.05)=0.05，归 SUPER_THIN 且浓度保留 0.05。
     @Test
-    fun `浓度恰 0.05 归极淡且不压到零`() {
+    fun `浓度恰 零点零五 归极淡且不压到零`() {
         val stats = host.resolve(BlankInput(5.0, 0.2, 0.05, listOf(0.1, 0.1))).stats
         assertEquals(BlankKind.SUPER_THIN, stats.kind)
         assertEquals(0.05, stats.concentration, 1e-6)
@@ -67,7 +67,7 @@ class BlankSampleHostTest {
 
     // 边界内邻：0.06 高于极淡上限、0.94 低于极浓下限，均不命中极端分支，归 NORMAL 不走兜底。
     @Test
-    fun `浓度 0.06 与 0.94 落在正常段`() {
+    fun `浓度 零点零六 与 零点九四 落在正常段`() {
         val low = host.resolve(BlankInput(5.0, 0.6, 0.06, listOf(0.7, 0.5))).stats
         val high = host.resolve(BlankInput(5.0, 0.6, 0.94, listOf(0.7, 0.5))).stats
         assertEquals(BlankKind.NORMAL, low.kind)

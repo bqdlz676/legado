@@ -141,12 +141,12 @@ class GlowWeightHostTest {
 
     @Test
     fun `候选双阈值边界含等号入选率回查`() {
-        assertEquals(2, host.eligibleCount(lamps))
+        assertEquals(2, stats.eligibleCount(lamps))
         assertEquals(2.0 / 3.0, stats.eligibleRatio(lamps), 1e-9)
         val boundary = listOf(GlowLamp("贴线", 0.3, 0.8))
-        assertEquals(1, host.eligibleCount(boundary))
+        assertEquals(1, stats.eligibleCount(boundary))
         val overPaper = listOf(GlowLamp("超纸", 0.3, 0.81))
-        assertEquals(0, host.eligibleCount(overPaper))
+        assertEquals(0, stats.eligibleCount(overPaper))
         assertEquals(1, host.eligibleTopK(lamps, WeightScheme.BALANCED, 1).size)
     }
 

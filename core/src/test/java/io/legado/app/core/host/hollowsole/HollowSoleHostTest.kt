@@ -141,7 +141,7 @@ class HollowSoleHostTest {
     @Test
     fun `progress last stage boundary index and boundary flag`() {
         assertEquals(1.0, host.progressOf(host.lastStage()).ratio, 1e-9)
-        assertEquals(10.0, host.boundaryAt(0), 1e-9)
+        assertEquals(10.0, requireNotNull(host.boundaryAt(0)) { "边界序号 0 应存在" }, 1e-9)
         assertTrue(host.boundaryAt(4) == null)
         assertTrue(host.isBoundary(10.0))
     }

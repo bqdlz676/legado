@@ -201,7 +201,7 @@ class CurdlewHostTest {
     @Test
     fun `at rank lookup null out of range`() {
         val outcome = host.rank(sample(), CurdlewScheme.BALANCED, 0)
-        assertEquals("C", outcome.at(1)?.record.batchId)
+        assertEquals("C", outcome.at(1)?.record?.batchId)
         assertEquals(null, outcome.at(9))
     }
 

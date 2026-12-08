@@ -175,7 +175,7 @@ class GlossWeightHostTest {
         val entries = listOf(entry("a", 90.0, 20.0), entry("b", 60.0, 60.0))
         val result = host.rank(entries, WeightScheme.BALANCED, 5)
         val summary = stats.summarize(result)
-        assertEquals(0.5, stats.averageScore(entries, WeightScheme.BALANCED), 1e-9)
+        assertEquals(0.5, host.averageScore(entries, WeightScheme.BALANCED), 1e-9)
         assertEquals(1.0, stats.scoreConcentration(result), 1e-9)
         assertEquals(1, stats.excellentCount(summary))
         assertEquals(1, stats.poorCount(summary))

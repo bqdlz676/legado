@@ -156,7 +156,7 @@ class TerrainContourHostTest {
 
     // 边界：密度恰在 0.5 阈值等号，归中档标签 2，不归低档 3。
     @Test
-    fun `label threshold 0.5 equal yields two`() {
+    fun `label threshold zero point five equal yields two`() {
         val h = host()
         h.dispatch(ContourEvent.SetLevels(listOf(lvl(100f))))
         h.dispatch(ContourEvent.SetDensity(0.5f))

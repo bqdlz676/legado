@@ -162,7 +162,7 @@ class EarthenjarStepHostTest {
             host.classifyModel(20.0), host.classifyModel(30.0), host.classifyModel(-1.0)
         )
         assertEquals(EarthenjarStepTier.LI, stats.weakestTier(models))
-        assertEquals(0.2, stats.tierRatio(models)[EarthenjarStepTier.GU], 1e-9)
+        assertEquals(0.2, requireNotNull(stats.tierRatio(models)[EarthenjarStepTier.GU]) { "GU 阶占比应存在" }, 1e-9)
     }
 
     // 对账 · 指定阶平均度数回查，有效样本占比按总数均分。

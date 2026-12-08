@@ -168,12 +168,10 @@ class FormHostTest {
     @Test
     fun batchSuccessRate_emptyAndMixed() {
         assertEquals(0.0, host.batchSuccessRate(emptyList()), 1e-9)
-        val mixed = host.evaluateBatch(
-            listOf(
-                FormInput(70.0, 5.0, 65.0),
-                FormInput(30.0, 5.0, 65.0),
-                FormInput(70.0, 60.0, 65.0)
-            )
+        val mixed = listOf(
+            FormInput(70.0, 5.0, 65.0),
+            FormInput(30.0, 5.0, 65.0),
+            FormInput(70.0, 60.0, 65.0)
         )
         assertEquals(0.333, host.batchSuccessRate(mixed), 1e-3)
     }

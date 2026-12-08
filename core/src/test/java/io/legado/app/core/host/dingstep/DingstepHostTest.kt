@@ -149,7 +149,7 @@ class DingstepHostTest {
         val mid = host.resolve(1.5)
         assertEquals(0.5, host.distanceToBoundary(mid), 1e-9)
         val bad = host.resolve(-1.0)
-        assertTrue(Double.isNaN(host.distanceToBoundary(bad)))
+        assertTrue(host.distanceToBoundary(bad).isNaN())
     }
 
     // 对账 · 距阶界不足 0.05 记近界；非法落阶不记近界。

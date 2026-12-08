@@ -178,11 +178,11 @@ class NoonweightHostTest {
 
     @Test
     fun `empty stats snapshot and concentration split`() {
-        val stats = NoonweightStats().summarize(NoonweightStats.empty(WeightScheme.DUAL))
+        val stats = NoonweightStats().summarize(WeightStats.empty(WeightScheme.DUAL))
         assertEquals(0, stats.entryCount)
-        assertTrue(stats.isBalanced.not())
+        assertTrue(!NoonweightStats().isBalanced(stats))
         val dual = NoonweightStats().summarize(host().rank(sampleEntries(), WeightScheme.DUAL, 3))
-        assertTrue(dual.isDiverse)
-        assertEquals(100.0, dual.restSharePct() + dual.top1SharePct, 1e-6)
+        assertTrue(NoonweightStats().isDiverse(dual))
+        assertEquals(100.0, NoonweightStats().restSharePct(dual) + dual.top1SharePct, 1e-6)
     }
 }

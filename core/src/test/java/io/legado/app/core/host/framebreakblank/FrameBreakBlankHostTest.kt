@@ -154,7 +154,7 @@ class FrameBreakBlankHostTest {
         val clamped = host.clampRecover(400.0, 30.0, 6)
         assertEquals(BlankKind.OVERSIZE, clamped.kind)
         assertEquals(300.0, clamped.recoveredDiameter, 1e-12)
-        assertTrue(host.strategyKindConsistent(Triple(400.0, 30.0, 6)))
+        assertTrue(stats.strategyKindConsistent(Triple(400.0, 30.0, 6)))
     }
 
     @Test
