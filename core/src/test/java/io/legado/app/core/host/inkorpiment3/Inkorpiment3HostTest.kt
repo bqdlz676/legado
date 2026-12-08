@@ -183,4 +183,21 @@ class Inkorpiment3HostTest {
         val emptySnap = Inkorpiment3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names sulfur field`() {
+        val h = Inkorpiment3Host()
+        h.dispatch(Inkorpiment3Event.SetSulfur(Float.NaN))
+        assertTrue(h.reason!!.contains("硫比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkorpiment3Host()
+        h.dispatch(Inkorpiment3Event.SetSulfur(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkorpiment3Event.Reset)
+        assertEquals(Inkorpiment3Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkorpiment3Mark.PLAIN, h.lastMark)
+    }
 }

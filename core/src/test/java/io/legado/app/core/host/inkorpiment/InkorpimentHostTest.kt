@@ -163,4 +163,29 @@ class InkorpimentHostTest {
         val emptySnap = InkorpimentStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names orpiment field`() {
+        val h = InkorpimentHost()
+        h.dispatch(InkorpimentEvent.SetOrpiment(Float.NaN))
+        assertTrue(h.reason!!.contains("雌黄"))
+    }
+
+    @Test
+    fun `failed reason names glue field`() {
+        val h = InkorpimentHost()
+        h.dispatch(InkorpimentEvent.SetOrpiment(30f))
+        h.dispatch(InkorpimentEvent.SetGlue(Float.NaN))
+        assertTrue(h.reason!!.contains("胶比重"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkorpimentHost()
+        h.dispatch(InkorpimentEvent.SetOrpiment(Float.POSITIVE_INFINITY))
+        h.dispatch(InkorpimentEvent.Reset)
+        assertEquals(InkorpimentStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkorpimentMark.PLAIN, h.lastMark)
+    }
 }
