@@ -153,4 +153,21 @@ class InkindigoHostTest {
         val emptySnap = InkindigoStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names ferment field`() {
+        val h = InkindigoHost()
+        h.dispatch(InkindigoEvent.SetFerment(Float.NaN))
+        assertTrue(h.reason!!.contains("发酵度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkindigoHost()
+        h.dispatch(InkindigoEvent.SetFerment(Float.POSITIVE_INFINITY))
+        h.dispatch(InkindigoEvent.Reset)
+        assertEquals(InkindigoStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkindigoMark.PLAIN, h.lastMark)
+    }
 }

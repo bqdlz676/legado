@@ -216,4 +216,23 @@ class InkHeliotrope2HostTest {
         val emptySnap = InkHeliotrope2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names magenta field`() {
+        val h = InkHeliotrope2Host()
+        h.dispatch(Inkheliotrope2Event.SetPetals(8))
+        h.dispatch(Inkheliotrope2Event.SetMagenta(Float.NaN))
+        assertTrue(h.reason!!.contains("品红比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkHeliotrope2Host()
+        h.dispatch(Inkheliotrope2Event.SetPetals(8))
+        h.dispatch(Inkheliotrope2Event.SetMagenta(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkheliotrope2Event.Reset)
+        assertEquals(Inkheliotrope2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkheliotrope2Mark.PLAIN, h.lastMark)
+    }
 }
