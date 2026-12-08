@@ -1,6 +1,7 @@
 package io.legado.app.core.host.siftweight
 
 import kotlin.math.abs
+import kotlin.math.max
 
 /** 双权重排序统计宿主：方案对比、名次漂移、贡献分解汇总与幂等复核。 */
 class SiftWeightStats {
@@ -51,7 +52,7 @@ class SiftWeightStats {
         val savCostShare = saving.scores.sumOf { it.costShare }
         return SchemeCompare(
             overlap,
-            maxOf(balTop.size, savTop.size),
+            max(balTop.size, savTop.size),
             switches,
             balAvg,
             savAvg,
@@ -131,8 +132,8 @@ class SiftWeightStats {
     /** 综合分极差：榜首与末位分差，分差小说明批次水平接近，空列表回落零。 */
     fun compositeRange(result: SiftRankResult): Double {
         if (result.scores.isEmpty()) return 0.0
-        val max = result.scores.maxOf { it.composite }
-        val min = result.scores.minOf { it.composite }
+        val max = result.scores.maxOfOrNull { it.composite } ?: 0.0
+        val min = result.scores.minOfOrNull { it.composite } ?: 0.0
         return max - min
     }
 

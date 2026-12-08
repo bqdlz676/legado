@@ -1,5 +1,7 @@
 package io.legado.app.core.host.toneweight
 
+import kotlin.math.max
+
 /**
  * 双权重排序入口（toneweight Host）。
  *
@@ -117,7 +119,7 @@ class ToneWeightHost {
             return 0.0
         }
         val gap = result.entries[0].score - result.entries[1].score
-        return maxOf(0.0, gap)
+        return max(0.0, gap)
     }
 
     /**
