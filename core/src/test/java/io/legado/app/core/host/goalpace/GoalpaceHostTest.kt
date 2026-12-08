@@ -166,4 +166,19 @@ class GoalpaceHostTest {
         assertTrue(stats.snapshot().containsKey("reached"))
         assertEquals(0, GoalpaceStats.Empty.snapshot()["failed"])
     }
+
+    // 边界 · 册均页数超上界钳到两千。
+    @Test
+    fun `pages per book above max clamped`() {
+        val host = hostWith(pagesBook = 3000)
+        assertEquals(2000, host.state().target!!.pagesPerBook)
+        assertEquals(1, host.stats().clamped)
+    }
+
+    // 边界 · 每日页数整除时不额外进位。
+    @Test
+    fun `daily pages exact division rounds without extra`() {
+        val host = hostWith(goal = 4, finished = 3, days = 100, pagesBook = 300, baseline = 0)
+        assertEquals(3, host.state().pagesPerDay)
+    }
 }

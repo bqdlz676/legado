@@ -136,4 +136,22 @@ class GoalstreakHostTest {
         assertEquals(0, state.longestStreak)
         assertEquals(emptyList<Int>(), state.breakDays)
     }
+
+    // 边界 · 基准日不在活跃集：当前连击为 0，历史最长保留。
+    @Test
+    fun `current streak zero when now day inactive`() {
+        val host = seeded(listOf(entry(0, true), entry(1, true), entry(2, true)))
+        val state = host.accept(StreakEvent.Compile(nowDay = 3, nowMs = 0L)).state
+        assertEquals(0, state.currentStreak)
+        assertEquals(3, state.longestStreak)
+    }
+
+    // 边界 · 连续多个断档日按升序一并列入。
+    @Test
+    fun `multiple break days sorted ascending`() {
+        val host = seeded(listOf(entry(0, true), entry(1, false), entry(2, false), entry(3, true)))
+        val state = host.accept(StreakEvent.Compile(nowDay = 3, nowMs = 0L)).state
+        assertEquals(listOf(1, 2), state.breakDays)
+        assertEquals(4, state.coveredDays)
+    }
 }

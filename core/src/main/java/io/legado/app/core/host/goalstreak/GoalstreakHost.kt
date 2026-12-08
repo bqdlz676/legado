@@ -15,7 +15,7 @@ class GoalstreakHost {
     private var stage: StreakStage = StreakStage.Empty
     private val recorder = GoalstreakStatsRecorder()
 
-    /** 投递一个连击事件，返回回执。 */
+    /** 投递一个连击事件，返回回执；入口收口封闭事件，去重与连续段折算只此一处改内部条目，壳层不就地增删记录。 */
     fun accept(event: StreakEvent): StreakResult {
         recorder.recordEvent()
         return when (event) {
