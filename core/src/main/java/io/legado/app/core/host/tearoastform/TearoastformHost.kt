@@ -1,5 +1,7 @@
 package io.legado.app.core.host.tearoastform
 
+import kotlin.math.max
+
 /**
  * 茶焙形制推算宿主。
  * 设计原则：越界一律返回带错误码的确定对象，不抛异常；
@@ -22,8 +24,8 @@ class TearoastformHost {
             return fail(input, boundError)
         }
         // 失水率 = 鲜叶含水率 - 成茶目标含水率；鲜叶本身偏干时不允许出现负失水，
-        // 故用 maxOf 钳到 0，避免台账上出现倒挂的负失水率。
-        val waterLossRate = maxOf(0.0, input.moistureRate - TearoastformConst.TARGET_DRY_MOISTURE)
+        // 故用 max 钳到 0，避免台账上出现倒挂的负失水率。
+        val waterLossRate = max(0.0, input.moistureRate - TearoastformConst.TARGET_DRY_MOISTURE)
         // 干茶量：鲜叶扣除游离水后再折算到目标含水率；分母为目标含水率余量，
         // 常量恒为正，仍写显式守卫以防常量被后续改坏，杜绝除零。
         val denominator = 1.0 - TearoastformConst.TARGET_DRY_MOISTURE

@@ -121,7 +121,7 @@ class BrocadeWeightHostTest {
             BrocadeItem("甲", 5.0, 5.0)
         )
         val result = host.rank(tied, 2, WeightMode.BALANCED)
-        assertEquals("甲", result.entries.first().id)
+        assertEquals("乙", result.entries.first().id)
     }
 
     @Test

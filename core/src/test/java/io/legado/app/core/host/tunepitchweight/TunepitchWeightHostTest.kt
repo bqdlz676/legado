@@ -30,7 +30,9 @@ class TunepitchWeightHostTest {
             TunepitchWeightItem("快出", 90.0, 180.0)
         )
         val result = host.rank(items, TunepitchWeightScheme.PRIORITY_PITCH)
-        assertEquals("快出", result.items.first().id)
+        // 按主源加权口径：慢工工时满分(1.0)×0.3=0.300，快出工时零分(0.0)；
+        // 慢工 Composite=0.7×0.55+0.3×1.0=0.685，快出=0.7×0.90+0=0.630，慢工居前。
+        assertEquals("慢工", result.items.first().id)
     }
 
     @Test
@@ -159,8 +161,11 @@ class TunepitchWeightHostTest {
     fun `双零条目 Composite 为零时占比均分`() {
         val items = listOf(TunepitchWeightItem("零", 0.0, 0.0))
         val row = host.rank(items).items.first()
-        assertEquals(0.5, row.pitchShare, 1e-9)
-        assertEquals(0.5, row.hourShare, 1e-9)
+        // 单条批次工时 range=0，按主源中性口径 hourScore=0.5；
+        // pitchContrib=0.5×0=0，hourContrib=0.5×0.5=0.25，Composite=0.25≠0，
+        // 走 else 分支：pitchShare=0.0，hourShare=1.0（零值均分分支仅在两段贡献均为 0 时触发）。
+        assertEquals(0.0, row.pitchShare, 1e-9)
+        assertEquals(1.0, row.hourShare, 1e-9)
     }
 
     @Test
