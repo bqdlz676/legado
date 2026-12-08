@@ -153,6 +153,10 @@ class ShelfcymatiumHost {
         if (stage == ShelfcymatiumStage.Failed) {
             return reject()
         }
+        if (v.isNaN() || v.isInfinite()) {
+            fail("挑檐非有限值：$v")
+            return state
+        }
         // 判据⑥：未设弧背时挑檐上报被拒，快照保持 Empty。
         if (!heightKnown) {
             return reject()
