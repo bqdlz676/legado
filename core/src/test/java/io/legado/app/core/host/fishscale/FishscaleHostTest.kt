@@ -195,4 +195,43 @@ class FishscaleHostTest {
         assertEquals(0, h.state.advisedCount)
         assertEquals(ScaleStage.Degraded, h.stage)
     }
+
+    @Test
+    fun `综合批次六计数与快照键集合`() {
+        val h = host()
+        layout(h, 4, 100)
+        layout(h, 0, 30)
+        layout(h, 10, 100)
+        layout(h, 3, 36)
+        layout(h, -1, 40)
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(2, s.degradedCount)
+        assertEquals(2, s.crowdCount)
+        assertEquals(1, s.invalidCount)
+        val snap = s.snapshot()
+        assertEquals(6, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("crowdCount"))
+        assertTrue(snap.containsKey("degradedCount"))
+    }
+
+    @Test
+    fun `复位保留累计统计失败事件不冲抵前态计数`() {
+        val h = host()
+        layout(h, 4, 100)
+        h.dispatch(ScaleEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.readyCount)
+        assertEquals(0, h.stats.emptyCount)
+
+        val h2 = host()
+        layout(h2, 4, 100)
+        layout(h2, -2, 1)
+        assertEquals(1, h2.stats.readyCount)
+        assertEquals(1, h2.stats.invalidCount)
+        assertEquals(2, h2.stats.eventTotal)
+    }
 }

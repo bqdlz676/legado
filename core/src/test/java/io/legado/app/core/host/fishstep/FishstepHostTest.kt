@@ -208,4 +208,42 @@ class FishstepHostTest {
         h.dispatch(StepEvent.Reset)
         assertEquals(3, h.stats.eventTotal)
     }
+
+    @Test
+    fun `综合批次六计数与快照键集合`() {
+        val h = host()
+        sway(h, 40, 20)
+        sway(h, 40, 0)
+        sway(h, 40, 90)
+        sway(h, 0, 30)
+        val s = h.stats
+        assertEquals(4, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(1, s.outCount)
+        assertEquals(1, s.invalidCount)
+        val snap = s.snapshot()
+        assertEquals(6, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("outCount"))
+        assertTrue(snap.containsKey("degradedCount"))
+    }
+
+    @Test
+    fun `复位保留累计统计失败事件不冲抵前态计数`() {
+        val h = host()
+        sway(h, 40, 20)
+        h.dispatch(StepEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.readyCount)
+        assertEquals(0, h.stats.emptyCount)
+
+        val h2 = host()
+        sway(h2, 40, 20)
+        sway(h2, -2, 1)
+        assertEquals(1, h2.stats.readyCount)
+        assertEquals(1, h2.stats.invalidCount)
+        assertEquals(2, h2.stats.eventTotal)
+    }
 }
