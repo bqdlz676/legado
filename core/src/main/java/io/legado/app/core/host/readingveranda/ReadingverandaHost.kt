@@ -122,13 +122,10 @@ class ReadingverandaHost {
         verandaDepthDp = depth
         depthSet = true
         recompute()
+        sheltered = settleShelter()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (sheltered) {
-            degraded = true
-            stats = stats.copy(shelteredCount = stats.shelteredCount + 1)
         }
         lastMark = when {
             clamped -> ReadingverandaMark.CLAMPED
@@ -160,13 +157,10 @@ class ReadingverandaHost {
 
         railHeightDp = rail
         recompute()
+        sheltered = settleShelter()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (sheltered) {
-            degraded = true
-            stats = stats.copy(shelteredCount = stats.shelteredCount + 1)
         }
         lastMark = when {
             clamped -> ReadingverandaMark.CLAMPED
@@ -183,6 +177,16 @@ class ReadingverandaHost {
         val raw = railHeightDp / verandaDepthDp * BLOCK_FACTOR
         breezeBlock = min(BLOCK_MAX, raw.coerceIn(BLOCK_MIN, BLOCK_MAX))
         sheltered = breezeBlock > SHELTER_THRESHOLD
+    }
+
+    /** 避风为栏杆/廊深合取状态，边沿触发：仅 false→true 跃迁计一次，两入口共用；同一条记录多次合法提交最多 +1。 */
+    private fun settleShelter(): Boolean {
+        val next = breezeBlock > SHELTER_THRESHOLD
+        if (next && !state.sheltered) {
+            degraded = true
+            stats = stats.copy(shelteredCount = stats.shelteredCount + 1)
+        }
+        return next
     }
 
     private fun onReset(): VerandaState {

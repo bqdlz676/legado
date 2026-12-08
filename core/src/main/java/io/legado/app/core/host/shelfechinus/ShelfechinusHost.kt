@@ -185,18 +185,14 @@ class ShelfechinusHost {
 
         recomputeBearing()
         cracked = petals > CRACK_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfechinusMark.CLAMPED
-            }
-            cracked -> {
-                degraded = true
-                stats = stats.copy(crackedCount = stats.crackedCount + 1)
-                lastMark = ShelfechinusMark.CRACKED
-            }
-            else -> lastMark = ShelfechinusMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfechinusMark.CLAMPED
+        } else if (cracked) {
+            lastMark = ShelfechinusMark.CRACKED
+        } else {
+            lastMark = ShelfechinusMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

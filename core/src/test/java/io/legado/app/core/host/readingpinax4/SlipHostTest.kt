@@ -239,4 +239,25 @@ class SlipHostTest {
         assertEquals(0.0, host.score(), 1e-6)
         assertEquals(0, host.snapshot()["scorePermille"])
     }
+
+    @Test
+    fun `readingpinax4 spaced persists across second gap submit and counts once`() {
+        val host = SlipHost()
+        host.dispatch(SlipEvent.Cut(18, 9))
+        assertTrue(host.state().spaced)
+        host.dispatch(SlipEvent.Cut(18, 8))
+        assertTrue(host.state().spaced)
+        assertEquals(1, host.statsSnapshot()["spacedCount"])
+    }
+
+    @Test
+    fun `readingpinax4 spaced re-entry after fallback counts a second transition`() {
+        val host = SlipHost()
+        host.dispatch(SlipEvent.Cut(18, 9))
+        host.dispatch(SlipEvent.Cut(18, 3))
+        assertFalse(host.state().spaced)
+        host.dispatch(SlipEvent.Cut(18, 9))
+        assertTrue(host.state().spaced)
+        assertEquals(2, host.statsSnapshot()["spacedCount"])
+    }
 }

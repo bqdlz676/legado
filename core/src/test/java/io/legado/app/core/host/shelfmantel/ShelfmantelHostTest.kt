@@ -81,6 +81,30 @@ class ShelfmantelHostTest {
     }
 
     @Test
+    fun `width event keeps sags without double count`() {
+        val h = ShelfmantelHost()
+        h.dispatch(ShelfmantelEvent.SetWidth(300f))
+        h.dispatch(ShelfmantelEvent.DataReady(20))
+        assertTrue(h.state.sags)
+        h.dispatch(ShelfmantelEvent.SetWidth(350f))
+        assertTrue(h.state.sags)
+        assertEquals(1, h.stats.sagsCount)
+    }
+
+    @Test
+    fun `sags clears then re-enters counts second time`() {
+        val h = ShelfmantelHost()
+        h.dispatch(ShelfmantelEvent.SetWidth(300f))
+        h.dispatch(ShelfmantelEvent.DataReady(20))
+        assertEquals(1, h.stats.sagsCount)
+        h.dispatch(ShelfmantelEvent.DataReady(0))
+        assertFalse(h.state.sags)
+        h.dispatch(ShelfmantelEvent.DataReady(20))
+        assertTrue(h.state.sags)
+        assertEquals(2, h.stats.sagsCount)
+    }
+
+    @Test
     fun `repeated width event is idempotent`() {
         val h = ShelfmantelHost()
         h.dispatch(ShelfmantelEvent.SetWidth(600f))

@@ -141,7 +141,7 @@ class ShelfscotiaHost {
         rawDepth = v
 
         recomputeShadow()
-        refreshPooled()
+        settlePooled()
         when {
             clamped -> {
                 degraded = true
@@ -149,8 +149,6 @@ class ShelfscotiaHost {
                 lastMark = ShelfscotiaMark.CLAMPED
             }
             pooled -> {
-                degraded = true
-                stats = stats.copy(pooledCount = stats.pooledCount + 1)
                 lastMark = ShelfscotiaMark.POOLED
             }
             else -> lastMark = ShelfscotiaMark.PLAIN
@@ -187,7 +185,7 @@ class ShelfscotiaHost {
         rawRadius = v
 
         recomputeShadow()
-        refreshPooled()
+        settlePooled()
         when {
             clamped -> {
                 degraded = true
@@ -195,8 +193,6 @@ class ShelfscotiaHost {
                 lastMark = ShelfscotiaMark.CLAMPED
             }
             pooled -> {
-                degraded = true
-                stats = stats.copy(pooledCount = stats.pooledCount + 1)
                 lastMark = ShelfscotiaMark.POOLED
             }
             else -> lastMark = ShelfscotiaMark.PLAIN
@@ -214,9 +210,15 @@ class ShelfscotiaHost {
         shadow = min(SHADOW_MAX, rawShadow.coerceIn(SHADOW_MIN, SHADOW_MAX))
     }
 
-    /** 判据④：槽深 > 半径判积水；半径未上报前不判，标记只在此回读，计数由 when 分支落账。 */
-    private fun refreshPooled() {
-        pooled = radiusKnown && depth > radius
+    /** 积水 = 槽深 > 半径；两字段合取关系，边沿触发，仅 false→true 跃迁累计，两侧入口共用。 */
+    private fun settlePooled(): Boolean {
+        val next = radiusKnown && depth > radius
+        if (next && !pooled) {
+            degraded = true
+            stats = stats.copy(pooledCount = stats.pooledCount + 1)
+        }
+        pooled = next
+        return next
     }
 
     private fun onReset(): ScotiaState {

@@ -99,6 +99,17 @@ class ShelfreturnHostTest {
     }
 
     @Test
+    fun `loops event keeps broken mark without double count`() {
+        val h = ShelfreturnHost()
+        h.dispatch(ShelfreturnEvent.SetLoops(10))
+        h.dispatch(ShelfreturnEvent.SetWidth(0.8f))
+        assertTrue(h.state.broken)
+        h.dispatch(ShelfreturnEvent.SetLoops(12))
+        assertTrue(h.state.broken)
+        assertEquals(1, h.stats.brokenCount)
+    }
+
+    @Test
     fun `width exactly one millimeter does not break`() {
         val h = ShelfreturnHost()
         h.dispatch(ShelfreturnEvent.SetLoops(30))

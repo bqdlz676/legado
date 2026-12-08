@@ -76,6 +76,30 @@ class ShelfhingeHostTest {
     }
 
     @Test
+    fun `open event keeps double hinge without double count`() {
+        val h = ShelfhingeHost()
+        h.dispatch(ShelfhingeEvent.SetOpen(160f))
+        h.dispatch(ShelfhingeEvent.SetWeight(5f))
+        assertTrue(h.state.doubleHinge)
+        h.dispatch(ShelfhingeEvent.SetOpen(170f))
+        assertTrue(h.state.doubleHinge)
+        assertEquals(1, h.stats.doubleHingeCount)
+    }
+
+    @Test
+    fun `double hinge clears then re-enters counts second time`() {
+        val h = ShelfhingeHost()
+        h.dispatch(ShelfhingeEvent.SetOpen(160f))
+        h.dispatch(ShelfhingeEvent.SetWeight(5f))
+        assertEquals(1, h.stats.doubleHingeCount)
+        h.dispatch(ShelfhingeEvent.SetWeight(4.5f))
+        assertFalse(h.state.doubleHinge)
+        h.dispatch(ShelfhingeEvent.SetWeight(5f))
+        assertTrue(h.state.doubleHinge)
+        assertEquals(2, h.stats.doubleHingeCount)
+    }
+
+    @Test
     fun `double hinge boundary excludes equal thresholds`() {
         val h = ShelfhingeHost()
         h.dispatch(ShelfhingeEvent.SetOpen(150f))

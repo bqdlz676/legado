@@ -89,6 +89,16 @@ class Shelfcymatium5HostTest {
     }
 
     @Test
+    fun `pitch event keeps noisy mark without double count`() {
+        val h = Shelfcymatium5Host()
+        h.dispatch(Shelfcymatium5Event.SetWave(25))
+        assertTrue(h.state.noisy)
+        h.dispatch(Shelfcymatium5Event.SetPitch(30))
+        assertTrue(h.state.noisy)
+        assertEquals(1, h.stats.noisyCount)
+    }
+
+    @Test
     fun `wave at twenty four stays not noisy`() {
         val h = Shelfcymatium5Host()
         h.dispatch(Shelfcymatium5Event.SetWave(24))

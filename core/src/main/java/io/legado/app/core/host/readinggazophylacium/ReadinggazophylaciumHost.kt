@@ -134,7 +134,7 @@ class ReadinggazophylaciumHost {
         rawChest = n
 
         recomputeSafety()
-        // 锁检未设时不判失守：失守只在锁检已知语境下成立（判据④）。
+        // 失守由锁检闸门判定：柜匣事件只回读快照标记，不重复累计失守计数，避免同态双计。
         breached = rawCheck != null && lockChecks < BREACH_CHECK_GATE
         when {
             clamped -> {
@@ -142,11 +142,7 @@ class ReadinggazophylaciumHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadinggazophylaciumMark.CLAMPED
             }
-            breached -> {
-                degraded = true
-                stats = stats.copy(breachedCount = stats.breachedCount + 1)
-                lastMark = ReadinggazophylaciumMark.BREACHED
-            }
+            breached -> lastMark = ReadinggazophylaciumMark.BREACHED
             else -> lastMark = ReadinggazophylaciumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

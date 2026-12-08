@@ -57,6 +57,26 @@ class ShelfbevelHostTest {
     }
 
     @Test
+    fun `angle event keeps imbalance without double count`() {
+        val h = ShelfbevelHost()
+        h.dispatch(ShelfbevelEvent.SetWidth(25f))
+        h.dispatch(ShelfbevelEvent.SetAngle(20f))
+        assertTrue(h.state.unbalanced)
+        h.dispatch(ShelfbevelEvent.SetAngle(18f))
+        assertTrue(h.state.unbalanced)
+        assertEquals(1, h.stats.unbalancedCount)
+    }
+
+    @Test
+    fun `non finite angle enters failed`() {
+        val h = ShelfbevelHost()
+        h.dispatch(ShelfbevelEvent.SetWidth(12f))
+        h.dispatch(ShelfbevelEvent.SetAngle(Float.NaN))
+        assertEquals(ShelfbevelStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+    }
+
+    @Test
     fun `angle exactly twenty five does not imbalance`() {
         val h = ShelfbevelHost()
         h.dispatch(ShelfbevelEvent.SetWidth(25f))

@@ -120,11 +120,7 @@ class ReadingledgeHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingledgeMark.CLAMPED
             }
-            computeRisk() > RAIL_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(needsRailCount = stats.needsRailCount + 1)
-                lastMark = ReadingledgeMark.NEEDS_RAIL
-            }
+            settleRail() -> lastMark = ReadingledgeMark.NEEDS_RAIL
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ReadingledgeMark.IDEMPOTENT
@@ -144,6 +140,10 @@ class ReadingledgeHost {
         if (!depthSet) {
             return reject()
         }
+        if (mm.isNaN() || mm.isInfinite()) {
+            fail("书高非有限值：$mm")
+            return state
+        }
 
         val clamped = mm < HEIGHT_MIN || mm > HEIGHT_MAX
         height = mm.coerceIn(HEIGHT_MIN, HEIGHT_MAX)
@@ -158,11 +158,7 @@ class ReadingledgeHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingledgeMark.CLAMPED
             }
-            computeRisk() > RAIL_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(needsRailCount = stats.needsRailCount + 1)
-                lastMark = ReadingledgeMark.NEEDS_RAIL
-            }
+            settleRail() -> lastMark = ReadingledgeMark.NEEDS_RAIL
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ReadingledgeMark.IDEMPOTENT
@@ -226,5 +222,15 @@ class ReadingledgeHost {
         val ratio = height / depth
         val raw = ratio / RISK_DIV
         return min(RISK_MAX, raw.coerceIn(0f, RISK_MAX))
+    }
+
+    /** 挡条为书高/台深合取状态，边沿触发：仅 false→true 跃迁计一次，两入口共用；同一条记录多次合法提交最多 +1。 */
+    private fun settleRail(): Boolean {
+        val next = computeRisk() > RAIL_THRESHOLD
+        if (next && !state.needsRail) {
+            degraded = true
+            stats = stats.copy(needsRailCount = stats.needsRailCount + 1)
+        }
+        return next
     }
 }

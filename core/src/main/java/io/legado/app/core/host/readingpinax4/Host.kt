@@ -112,7 +112,8 @@ class SlipHost {
         if (slipsSet && next.tight && !model.tight) {
             stats.tightCount++
         }
-        if (gapSet && next.spaced) {
+        // spaced 仅在本事件把标记从 false 抬到 true 那一次计数；回落再入另计一次。
+        if (gapSet && next.spaced && !model.spaced) {
             stats.spacedCount++
         }
         model = next

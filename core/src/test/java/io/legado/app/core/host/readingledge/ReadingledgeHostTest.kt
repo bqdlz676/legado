@@ -192,4 +192,12 @@ class ReadingledgeHostTest {
         assertTrue(h.state.needsRail)
         assertEquals(2, h.stats.needsRailCount)
     }
+
+    @Test
+    fun `nan depth enters failed`() {
+        val h = ReadingledgeHost()
+        h.dispatch(ReadingledgeEvent.SetDepth(Float.NaN))
+        assertEquals(ReadingledgeStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+    }
 }

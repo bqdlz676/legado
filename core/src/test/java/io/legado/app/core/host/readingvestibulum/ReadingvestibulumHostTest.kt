@@ -183,4 +183,15 @@ class ReadingvestibulumHostTest {
         assertEquals(0.2f, h.state.buffer, 1e-4f)
         assertFalse(h.state.draft)
     }
+
+    @Test
+    fun `later door event keeps draft count without double count`() {
+        val h = ReadingvestibulumHost()
+        h.dispatch(ReadingvestibulumEvent.SetDoor(1800))
+        h.dispatch(ReadingvestibulumEvent.SetScreens(0))
+        assertTrue(h.state.draft)
+        h.dispatch(ReadingvestibulumEvent.SetDoor(1200))
+        assertTrue(h.state.draft)
+        assertEquals(1, h.stats.draftCount)
+    }
 }

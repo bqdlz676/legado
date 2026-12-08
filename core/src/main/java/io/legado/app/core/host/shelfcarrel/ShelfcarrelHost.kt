@@ -153,6 +153,10 @@ class ShelfcarrelHost {
         if (!cellKnown) {
             return reject()
         }
+        if (d.isNaN() || d.isInfinite()) {
+            fail("桌深非有限值：$d")
+            return state
+        }
 
         val clamped = d < DESK_MIN || d > DESK_MAX
         desk = d.coerceIn(DESK_MIN, DESK_MAX)

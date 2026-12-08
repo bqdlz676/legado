@@ -67,6 +67,16 @@ class Shelfabacus3HostTest {
     }
 
     @Test
+    fun `mouldings event keeps chipped mark without double count`() {
+        val h = Shelfabacus3Host()
+        h.dispatch(Shelfabacus3Event.SetPillar(10))
+        assertTrue(h.state.chipped)
+        h.dispatch(Shelfabacus3Event.SetMouldings(2))
+        assertTrue(h.state.chipped)
+        assertEquals(1, h.stats.chippedCount)
+    }
+
+    @Test
     fun `pillar below eight clamps to eight`() {
         val h = Shelfabacus3Host()
         h.dispatch(Shelfabacus3Event.SetPillar(3))

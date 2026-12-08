@@ -96,6 +96,30 @@ class ShelfscotiaHostTest {
     }
 
     @Test
+    fun `depth event keeps pooled without double count`() {
+        val h = host()
+        h.dispatch(ShelfscotiaEvent.SetDepth(40f))
+        h.dispatch(ShelfscotiaEvent.SetRadius(5f))
+        assertTrue(h.state.pooled)
+        h.dispatch(ShelfscotiaEvent.SetDepth(35f))
+        assertTrue(h.state.pooled)
+        assertEquals(1, h.stats.pooledCount)
+    }
+
+    @Test
+    fun `pooled clears then re-enters counts second time`() {
+        val h = host()
+        h.dispatch(ShelfscotiaEvent.SetDepth(40f))
+        h.dispatch(ShelfscotiaEvent.SetRadius(5f))
+        assertEquals(1, h.stats.pooledCount)
+        h.dispatch(ShelfscotiaEvent.SetRadius(40f))
+        assertFalse(h.state.pooled)
+        h.dispatch(ShelfscotiaEvent.SetRadius(5f))
+        assertTrue(h.state.pooled)
+        assertEquals(2, h.stats.pooledCount)
+    }
+
+    @Test
     fun `depth equal radius does not pool`() {
         val h = host()
         h.dispatch(ShelfscotiaEvent.SetDepth(10f))

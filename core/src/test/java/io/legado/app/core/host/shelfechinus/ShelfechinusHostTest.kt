@@ -100,6 +100,16 @@ class ShelfechinusHostTest {
     }
 
     @Test
+    fun `bulge event keeps cracked mark without double count`() {
+        val h = ShelfechinusHost()
+        h.dispatch(ShelfechinusEvent.SetPetals(25))
+        assertTrue(h.state.cracked)
+        h.dispatch(ShelfechinusEvent.SetBulge(0.775f))
+        assertTrue(h.state.cracked)
+        assertEquals(1, h.stats.crackedCount)
+    }
+
+    @Test
     fun `twenty four petals do not crack`() {
         val h = ShelfechinusHost()
         h.dispatch(ShelfechinusEvent.SetPetals(24))

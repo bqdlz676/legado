@@ -171,4 +171,27 @@ class ReadingverandaHostTest {
         assertEquals(0f, h.state.breezeBlock, 1e-4f)
         assertFalse(h.state.sheltered)
     }
+
+    @Test
+    fun `shelter persists across second legal submit and counts once`() {
+        val h = ReadingverandaHost()
+        h.dispatch(ReadingverandaEvent.SetDepth(400f))
+        h.dispatch(ReadingverandaEvent.SetRail(400f))
+        assertTrue(h.state.sheltered)
+        h.dispatch(ReadingverandaEvent.SetDepth(600f))
+        assertTrue(h.state.sheltered)
+        assertEquals(1, h.stats.shelteredCount)
+    }
+
+    @Test
+    fun `shelter re-entry after clear counts a second transition`() {
+        val h = ReadingverandaHost()
+        h.dispatch(ReadingverandaEvent.SetDepth(400f))
+        h.dispatch(ReadingverandaEvent.SetRail(400f))
+        h.dispatch(ReadingverandaEvent.SetDepth(800f))
+        assertFalse(h.state.sheltered)
+        h.dispatch(ReadingverandaEvent.SetDepth(400f))
+        assertTrue(h.state.sheltered)
+        assertEquals(2, h.stats.shelteredCount)
+    }
 }

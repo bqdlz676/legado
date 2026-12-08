@@ -147,11 +147,7 @@ class ReadingthermopoliumHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingthermopoliumMark.CLAMPED
             }
-            jammed -> {
-                degraded = true
-                stats = stats.copy(jammedCount = stats.jammedCount + 1)
-                lastMark = ReadingthermopoliumMark.JAMMED
-            }
+            jammed -> lastMark = ReadingthermopoliumMark.JAMMED
             else -> lastMark = ReadingthermopoliumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

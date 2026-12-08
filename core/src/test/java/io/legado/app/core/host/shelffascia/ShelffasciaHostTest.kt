@@ -99,6 +99,30 @@ class ShelffasciaHostTest {
     }
 
     @Test
+    fun `height event keeps cut short without double count`() {
+        val h = ShelffasciaHost()
+        h.dispatch(ShelffasciaEvent.SetHeight(20f))
+        h.dispatch(ShelffasciaEvent.SetProjection(30f))
+        assertTrue(h.state.cutShort)
+        h.dispatch(ShelffasciaEvent.SetHeight(10f))
+        assertTrue(h.state.cutShort)
+        assertEquals(1, h.stats.cutShortCount)
+    }
+
+    @Test
+    fun `cut short clears then re-enters counts second time`() {
+        val h = ShelffasciaHost()
+        h.dispatch(ShelffasciaEvent.SetHeight(20f))
+        h.dispatch(ShelffasciaEvent.SetProjection(30f))
+        assertEquals(1, h.stats.cutShortCount)
+        h.dispatch(ShelffasciaEvent.SetHeight(40f))
+        assertFalse(h.state.cutShort)
+        h.dispatch(ShelffasciaEvent.SetHeight(20f))
+        assertTrue(h.state.cutShort)
+        assertEquals(2, h.stats.cutShortCount)
+    }
+
+    @Test
     fun `projection equal to height does not cut short`() {
         val h = ShelffasciaHost()
         h.dispatch(ShelffasciaEvent.SetHeight(30f))

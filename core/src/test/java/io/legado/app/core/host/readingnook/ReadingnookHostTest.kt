@@ -185,4 +185,27 @@ class ReadingnookHostTest {
         assertEquals(1f, h.state.comfort, 1e-4f)
         assertFalse(h.state.tight)
     }
+
+    @Test
+    fun `tight persists across second legal submit and counts once`() {
+        val h = ReadingnookHost()
+        h.dispatch(ReadingnookEvent.SetNook(400f))
+        h.dispatch(ReadingnookEvent.SetFurniture(320f))
+        assertTrue(h.state.tight)
+        h.dispatch(ReadingnookEvent.SetFurniture(330f))
+        assertTrue(h.state.tight)
+        assertEquals(1, h.stats.tightCount)
+    }
+
+    @Test
+    fun `tight re-entry after clear counts a second transition`() {
+        val h = ReadingnookHost()
+        h.dispatch(ReadingnookEvent.SetNook(400f))
+        h.dispatch(ReadingnookEvent.SetFurniture(320f))
+        h.dispatch(ReadingnookEvent.SetFurniture(100f))
+        assertFalse(h.state.tight)
+        h.dispatch(ReadingnookEvent.SetFurniture(320f))
+        assertTrue(h.state.tight)
+        assertEquals(2, h.stats.tightCount)
+    }
 }

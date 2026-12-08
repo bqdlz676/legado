@@ -178,10 +178,6 @@ class ShelfanconHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (leaning) {
-            degraded = true
-            stats = stats.copy(leaningCount = stats.leaningCount + 1)
-        }
         lastMark = when {
             clamped -> ShelfanconMark.CLAMPED
             leaning -> ShelfanconMark.LEANING

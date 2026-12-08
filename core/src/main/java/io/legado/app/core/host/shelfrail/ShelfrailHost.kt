@@ -112,11 +112,6 @@ class ShelfrailHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfrailMark.CLAMPED
             }
-            blocksNow() -> {
-                degraded = true
-                stats = stats.copy(blocksCount = stats.blocksCount + 1)
-                lastMark = ShelfrailMark.BLOCKS
-            }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ShelfrailMark.IDEMPOTENT

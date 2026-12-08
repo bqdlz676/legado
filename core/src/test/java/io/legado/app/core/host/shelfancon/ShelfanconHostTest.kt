@@ -82,6 +82,16 @@ class ShelfanconHostTest {
     }
 
     @Test
+    fun `turns event keeps leaning mark without double count`() {
+        val h = ShelfanconHost()
+        h.dispatch(ShelfanconEvent.SetArm(321))
+        assertTrue(h.state.leaning)
+        h.dispatch(ShelfanconEvent.SetTurns(3))
+        assertTrue(h.state.leaning)
+        assertEquals(1, h.stats.leaningCount)
+    }
+
+    @Test
     fun `arm exactly three twenty does not lean`() {
         val h = ShelfanconHost()
         h.dispatch(ShelfanconEvent.SetArm(320))

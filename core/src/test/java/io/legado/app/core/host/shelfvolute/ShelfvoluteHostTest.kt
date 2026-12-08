@@ -80,6 +80,31 @@ class ShelfvoluteHostTest {
     }
 
     @Test
+    fun `eye event keeps collapsed without double count`() {
+        val h = ShelfvoluteHost()
+        h.dispatch(ShelfvoluteEvent.SetEye(4f))
+        h.dispatch(ShelfvoluteEvent.SetHeight(20f))
+        assertTrue(h.state.collapsed)
+        h.dispatch(ShelfvoluteEvent.SetEye(6f))
+        assertTrue(h.state.collapsed)
+        assertEquals(1, h.stats.collapsedCount)
+    }
+
+    @Test
+    fun `collapsed clears then re-enters counts second time`() {
+        val h = ShelfvoluteHost()
+        h.dispatch(ShelfvoluteEvent.SetEye(4f))
+        h.dispatch(ShelfvoluteEvent.SetHeight(20f))
+        assertEquals(1, h.stats.collapsedCount)
+        h.dispatch(ShelfvoluteEvent.SetHeight(160f))
+        assertFalse(h.state.collapsed)
+        h.dispatch(ShelfvoluteEvent.SetEye(4f))
+        h.dispatch(ShelfvoluteEvent.SetHeight(20f))
+        assertTrue(h.state.collapsed)
+        assertEquals(2, h.stats.collapsedCount)
+    }
+
+    @Test
     fun `high tension does not collapse`() {
         val h = ShelfvoluteHost()
         h.dispatch(ShelfvoluteEvent.SetEye(40f))

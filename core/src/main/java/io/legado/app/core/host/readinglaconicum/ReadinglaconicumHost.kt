@@ -155,10 +155,6 @@ class ReadinglaconicumHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (brittle) {
-            degraded = true
-            stats = stats.copy(brittleCount = stats.brittleCount + 1)
-        }
         lastMark = when {
             clamped -> ReadinglaconicumMark.CLAMPED
             brittle -> ReadinglaconicumMark.BRITTLE

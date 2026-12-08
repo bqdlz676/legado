@@ -123,6 +123,15 @@ class ShelfcarrelHostTest {
     }
 
     @Test
+    fun `non finite desk enters failed`() {
+        val h = ShelfcarrelHost()
+        h.dispatch(ShelfcarrelEvent.SetCell(900f))
+        h.dispatch(ShelfcarrelEvent.SetDesk(Float.NaN))
+        assertEquals(ShelfcarrelStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+    }
+
+    @Test
     fun `reset returns to empty but keeps accumulated stats`() {
         val h = ShelfcarrelHost()
         h.dispatch(ShelfcarrelEvent.SetCell(120f))

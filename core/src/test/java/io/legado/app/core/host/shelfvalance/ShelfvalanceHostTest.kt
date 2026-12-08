@@ -56,6 +56,30 @@ class ShelfvalanceHostTest {
     }
 
     @Test
+    fun `length event keeps dragging without double count`() {
+        val h = ShelfvalanceHost()
+        h.dispatch(ShelfvalanceEvent.SetLength(380f))
+        h.dispatch(ShelfvalanceEvent.SetWeight(500f))
+        assertTrue(h.state.dragging)
+        h.dispatch(ShelfvalanceEvent.SetLength(370f))
+        assertTrue(h.state.dragging)
+        assertEquals(1, h.stats.draggingCount)
+    }
+
+    @Test
+    fun `dragging clears then re-enters counts second time`() {
+        val h = ShelfvalanceHost()
+        h.dispatch(ShelfvalanceEvent.SetLength(380f))
+        h.dispatch(ShelfvalanceEvent.SetWeight(500f))
+        assertEquals(1, h.stats.draggingCount)
+        h.dispatch(ShelfvalanceEvent.SetWeight(200f))
+        assertFalse(h.state.dragging)
+        h.dispatch(ShelfvalanceEvent.SetWeight(500f))
+        assertTrue(h.state.dragging)
+        assertEquals(2, h.stats.draggingCount)
+    }
+
+    @Test
     fun `length three fifty and weight four hundred do not drag`() {
         val h = ShelfvalanceHost()
         h.dispatch(ShelfvalanceEvent.SetLength(350f))

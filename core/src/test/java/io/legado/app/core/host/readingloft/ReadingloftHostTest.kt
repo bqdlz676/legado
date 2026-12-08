@@ -206,4 +206,27 @@ class ReadingloftHostTest {
         assertEquals(0.3f, h.state.headroom, 1e-4f)
         assertFalse(h.state.knocksHead)
     }
+
+    @Test
+    fun `knock persists across second legal submit and counts once`() {
+        val h = ReadingloftHost()
+        h.dispatch(ReadingloftEvent.SetClearHeight(1200f))
+        h.dispatch(ReadingloftEvent.SetSlope(60f))
+        assertTrue(h.state.knocksHead)
+        h.dispatch(ReadingloftEvent.SetClearHeight(1300f))
+        assertTrue(h.state.knocksHead)
+        assertEquals(1, h.stats.knocksHeadCount)
+    }
+
+    @Test
+    fun `knock re-entry after clear counts a second transition`() {
+        val h = ReadingloftHost()
+        h.dispatch(ReadingloftEvent.SetClearHeight(1200f))
+        h.dispatch(ReadingloftEvent.SetSlope(60f))
+        h.dispatch(ReadingloftEvent.SetSlope(0f))
+        assertFalse(h.state.knocksHead)
+        h.dispatch(ReadingloftEvent.SetSlope(60f))
+        assertTrue(h.state.knocksHead)
+        assertEquals(2, h.stats.knocksHeadCount)
+    }
 }

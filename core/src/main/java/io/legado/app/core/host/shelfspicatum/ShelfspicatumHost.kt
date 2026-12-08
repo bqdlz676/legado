@@ -162,15 +162,7 @@ class ShelfspicatumHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (sparse) {
-            degraded = true
-            stats = stats.copy(sparseCount = stats.sparseCount + 1)
-        }
-        lastMark = when {
-            sparse -> ShelfspicatumMark.SPARSE
-            clamped -> ShelfspicatumMark.CLAMPED
-            else -> ShelfspicatumMark.PLAIN
-        }
+        lastMark = if (clamped) ShelfspicatumMark.CLAMPED else ShelfspicatumMark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()

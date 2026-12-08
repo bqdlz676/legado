@@ -145,11 +145,7 @@ class ReadingvestibulumHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingvestibulumMark.CLAMPED
             }
-            draft -> {
-                degraded = true
-                stats = stats.copy(draftCount = stats.draftCount + 1)
-                lastMark = ReadingvestibulumMark.DRAFT
-            }
+            draft -> lastMark = ReadingvestibulumMark.DRAFT
             else -> lastMark = ReadingvestibulumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

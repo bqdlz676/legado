@@ -167,4 +167,15 @@ class ReadinglaconicumHostTest {
         assertEquals(0.4f, h.state.dryness, 1e-4f)
         assertFalse(h.state.brittle)
     }
+
+    @Test
+    fun `later sources event keeps brittle count without double count`() {
+        val h = ReadinglaconicumHost()
+        h.dispatch(ReadinglaconicumEvent.SetTemp(90))
+        h.dispatch(ReadinglaconicumEvent.SetSources(2))
+        assertTrue(h.state.brittle)
+        h.dispatch(ReadinglaconicumEvent.SetSources(3))
+        assertTrue(h.state.brittle)
+        assertEquals(1, h.stats.brittleCount)
+    }
 }

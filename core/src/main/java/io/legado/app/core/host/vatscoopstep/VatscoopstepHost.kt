@@ -35,8 +35,6 @@ class VatscoopstepHost {
     var stats: VatscoopstepStats = VatscoopstepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /**
      * 事件入口。
      * 为什么事件收口在这一个分派：量程预检、分阶归属与烂浆降级只此一处改内部结论，
@@ -101,14 +99,12 @@ class VatscoopstepHost {
             nextAdvice = band.nextAdvice,
             beatTurn = 0,
         )
-        configured = true
         stage = if (pulped) StepStage.Degraded else StepStage.Ready
         return state
     }
 
     private fun onReset(): StepResolution {
         state = emptyResolution(0)
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

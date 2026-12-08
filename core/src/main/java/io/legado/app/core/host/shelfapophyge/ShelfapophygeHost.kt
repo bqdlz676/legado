@@ -140,18 +140,12 @@ class ShelfapophygeHost {
         recomputeCushion()
         // 断弧由过渡比闸门判定；半径事件只回读快照标记，不重复累计断弧计数，避免同态双计。
         broken = transitionKnown && transition < BROKEN_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfapophygeMark.CLAMPED
-            }
-            broken -> {
-                degraded = true
-                stats = stats.copy(brokenCount = stats.brokenCount + 1)
-                lastMark = ShelfapophygeMark.BROKEN
-            }
-            else -> lastMark = ShelfapophygeMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfapophygeMark.CLAMPED
+        } else {
+            lastMark = ShelfapophygeMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

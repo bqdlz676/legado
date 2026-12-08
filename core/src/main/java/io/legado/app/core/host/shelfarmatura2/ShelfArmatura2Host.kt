@@ -128,10 +128,6 @@ class ShelfArmatura2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (cracked) {
-            degraded = true
-            stats = stats.copy(crackedCount = stats.crackedCount + 1)
-        }
         lastMark = when {
             cracked -> ShelfArmatura2Mark.CRACKED
             clamped -> ShelfArmatura2Mark.CLAMPED

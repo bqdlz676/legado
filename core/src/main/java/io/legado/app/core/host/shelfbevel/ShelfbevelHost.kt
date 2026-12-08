@@ -144,8 +144,8 @@ class ShelfbevelHost {
         rawWidth = w
 
         recomputeLightness()
-        // 失衡由斜角闸门共同判定：斜边宽事件只回读快照标记，不重复累计失衡计数，避免同态双计。
-        unbalanced = angleKnown && angleDeg < UNBALANCED_ANGLE_GATE && widthMm > UNBALANCED_WIDTH_GATE
+        // 失衡由角宽合取判定：边沿触发，仅 false→true 跃迁累计，两侧入口共用。
+        settleUnbalanced()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -161,6 +161,10 @@ class ShelfbevelHost {
     private fun onSetAngle(a: Float): BevelState {
         if (stage == ShelfbevelStage.Failed) {
             return reject()
+        }
+        if (a.isNaN() || a.isInfinite()) {
+            fail("斜角非有限值：$a")
+            return state
         }
         // 判据⑥：未设斜边宽时斜角上报被拒，快照保持 Empty。
         if (!widthKnown) {
@@ -181,7 +185,7 @@ class ShelfbevelHost {
         rawAngle = a
 
         recomputeLightness()
-        unbalanced = angleDeg < UNBALANCED_ANGLE_GATE && widthMm > UNBALANCED_WIDTH_GATE
+        settleUnbalanced()
         when {
             clamped -> {
                 degraded = true
@@ -189,8 +193,6 @@ class ShelfbevelHost {
                 lastMark = ShelfbevelMark.CLAMPED
             }
             unbalanced -> {
-                degraded = true
-                stats = stats.copy(unbalancedCount = stats.unbalancedCount + 1)
                 lastMark = ShelfbevelMark.UNBALANCED
             }
             else -> lastMark = ShelfbevelMark.PLAIN
@@ -198,6 +200,17 @@ class ShelfbevelHost {
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
+    }
+
+    /** 失衡 = 角 < 25 且宽 > 20；合取状态边沿触发，仅 false→true 跃迁累计，两侧入口共用。 */
+    private fun settleUnbalanced(): Boolean {
+        val next = angleKnown && angleDeg < UNBALANCED_ANGLE_GATE && widthMm > UNBALANCED_WIDTH_GATE
+        if (next && !unbalanced) {
+            degraded = true
+            stats = stats.copy(unbalancedCount = stats.unbalancedCount + 1)
+        }
+        unbalanced = next
+        return next
     }
 
     /** 判据③：轻量 = min(1, 宽/30×0.6 + 角/80×0.4)，再钳到 [0, 1]。 */

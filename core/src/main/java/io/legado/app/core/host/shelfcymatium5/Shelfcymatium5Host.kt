@@ -178,18 +178,14 @@ class Shelfcymatium5Host {
 
         recomputeRhythm()
         noisy = wave > NOISY_ABOVE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = Shelfcymatium5Mark.CLAMPED
-            }
-            noisy -> {
-                degraded = true
-                stats = stats.copy(noisyCount = stats.noisyCount + 1)
-                lastMark = Shelfcymatium5Mark.NOISY
-            }
-            else -> lastMark = Shelfcymatium5Mark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = Shelfcymatium5Mark.CLAMPED
+        } else if (noisy) {
+            lastMark = Shelfcymatium5Mark.NOISY
+        } else {
+            lastMark = Shelfcymatium5Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

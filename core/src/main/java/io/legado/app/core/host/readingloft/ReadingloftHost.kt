@@ -135,18 +135,14 @@ class ReadingloftHost {
         rawHeight = h
 
         recomputeHeadroom()
-        knocksHead = headroom < KNOCK_GATE
+        knocksHead = settleKnock()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingloftMark.CLAMPED
             }
-            knocksHead -> {
-                degraded = true
-                stats = stats.copy(knocksHeadCount = stats.knocksHeadCount + 1)
-                lastMark = ReadingloftMark.KNOCKS_HEAD
-            }
+            knocksHead -> lastMark = ReadingloftMark.KNOCKS_HEAD
             else -> lastMark = ReadingloftMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -180,18 +176,14 @@ class ReadingloftHost {
         rawSlope = s
 
         recomputeHeadroom()
-        knocksHead = headroom < KNOCK_GATE
+        knocksHead = settleKnock()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingloftMark.CLAMPED
             }
-            knocksHead -> {
-                degraded = true
-                stats = stats.copy(knocksHeadCount = stats.knocksHeadCount + 1)
-                lastMark = ReadingloftMark.KNOCKS_HEAD
-            }
+            knocksHead -> lastMark = ReadingloftMark.KNOCKS_HEAD
             else -> lastMark = ReadingloftMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -220,6 +212,16 @@ class ReadingloftHost {
         val slopePart = (1f - slopeDeg / SLOPE_MAX) * SLOPE_WEIGHT
         val rawHeadroom = heightPart + slopePart
         headroom = min(HEADROOM_MAX, rawHeadroom.coerceIn(HEADROOM_MIN, HEADROOM_MAX))
+    }
+
+    /** 碰头为净高/斜角合取状态，边沿触发：仅 false→true 跃迁计一次，两入口共用；同一条记录多次合法提交最多 +1。 */
+    private fun settleKnock(): Boolean {
+        val next = headroom < KNOCK_GATE
+        if (next && !state.knocksHead) {
+            degraded = true
+            stats = stats.copy(knocksHeadCount = stats.knocksHeadCount + 1)
+        }
+        return next
     }
 
     private fun refreshStage() {

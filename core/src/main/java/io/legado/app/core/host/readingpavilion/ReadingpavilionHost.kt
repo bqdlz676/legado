@@ -134,18 +134,14 @@ class ReadingpavilionHost {
         rawPillars = pillarCount
 
         recomputeRatio()
-        leaky = coverRatio < LEAK_THRESHOLD
+        leaky = settleLeaky()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpavilionMark.CLAMPED
             }
-            leaky -> {
-                degraded = true
-                stats = stats.copy(leakyCount = stats.leakyCount + 1)
-                lastMark = ReadingpavilionMark.LEAKY
-            }
+            leaky -> lastMark = ReadingpavilionMark.LEAKY
             else -> lastMark = ReadingpavilionMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -175,18 +171,14 @@ class ReadingpavilionHost {
         rawPillars = n
 
         recomputeRatio()
-        leaky = coverRatio < LEAK_THRESHOLD
+        leaky = settleLeaky()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpavilionMark.CLAMPED
             }
-            leaky -> {
-                degraded = true
-                stats = stats.copy(leakyCount = stats.leakyCount + 1)
-                lastMark = ReadingpavilionMark.LEAKY
-            }
+            leaky -> lastMark = ReadingpavilionMark.LEAKY
             else -> lastMark = ReadingpavilionMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -214,6 +206,16 @@ class ReadingpavilionHost {
         val denom = max(spanDp / SPAN_DIV, DENOM_FLOOR)
         val rawRatio = pillarCount.toFloat() / denom
         coverRatio = min(RATIO_MAX, rawRatio.coerceIn(RATIO_MIN, RATIO_MAX))
+    }
+
+    /** 漏风为立柱/跨度合取状态，边沿触发：仅 false→true 跃迁计一次，两入口共用；同一条记录多次合法提交最多 +1。 */
+    private fun settleLeaky(): Boolean {
+        val next = coverRatio < LEAK_THRESHOLD
+        if (next && !state.leaky) {
+            degraded = true
+            stats = stats.copy(leakyCount = stats.leakyCount + 1)
+        }
+        return next
     }
 
     private fun refreshStage() {

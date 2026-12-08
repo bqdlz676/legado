@@ -71,6 +71,9 @@ class ShelfmantelHost {
     /** 当前器物数（钳制后）。 */
     private var count: Int = COUNT_MIN
 
+    /** 当前压弯标记（快照回读）。 */
+    private var sags: Boolean = false
+
     /** 上一条原始架长；用于判据⑤幂等比对。 */
     private var lastRawWidth: Float? = null
 
@@ -106,15 +109,14 @@ class ShelfmantelHost {
         lastRawWidth = mm
         lastRawCount = count
 
+        settleSags()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfmantelMark.CLAMPED
             }
-            computeLoad() > SAG_RATIO -> {
-                degraded = true
-                stats = stats.copy(sagsCount = stats.sagsCount + 1)
+            sags -> {
                 lastMark = ShelfmantelMark.SAGS
             }
             idempotent -> {
@@ -144,15 +146,14 @@ class ShelfmantelHost {
         lastRawWidth = width
         lastRawCount = n
 
+        settleSags()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfmantelMark.CLAMPED
             }
-            computeLoad() > SAG_RATIO -> {
-                degraded = true
-                stats = stats.copy(sagsCount = stats.sagsCount + 1)
+            sags -> {
                 lastMark = ShelfmantelMark.SAGS
             }
             idempotent -> {
@@ -170,6 +171,7 @@ class ShelfmantelHost {
         width = WIDTH_MIN
         count = COUNT_MIN
         hasWidth = false
+        sags = false
         lastRawWidth = null
         lastRawCount = null
         degraded = false
@@ -209,9 +211,20 @@ class ShelfmantelHost {
         state = MantelState(
             spec = MantelSpec(mantelWidthMm = width, objectCount = count),
             loadRatio = load,
-            sags = load > SAG_RATIO,
+            sags = sags,
         )
         return state
+    }
+
+    /** 压弯 = 承载比 > 0.75；count/width 合取，边沿触发，仅 false→true 跃迁累计，两侧入口共用。 */
+    private fun settleSags(): Boolean {
+        val next = computeLoad() > SAG_RATIO
+        if (next && !sags) {
+            degraded = true
+            stats = stats.copy(sagsCount = stats.sagsCount + 1)
+        }
+        sags = next
+        return next
     }
 
     /** 承载比 = 器物数 × 0.6 / (架长 / 600)，钳到 [0, 1]（判据③）；架长钳后 ≥ 300，不除零。 */

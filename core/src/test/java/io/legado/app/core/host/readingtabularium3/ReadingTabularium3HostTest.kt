@@ -164,4 +164,58 @@ class ReadingTabularium3HostTest {
         val emptySnap = Readingtabularium3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains rejected blocked idempotent counters`() {
+        val h = ReadingTabularium3Host()
+        h.dispatch(Readingtabularium3Event.SetAisle(1200))
+        h.dispatch(Readingtabularium3Event.SetCabinets(8))
+        h.dispatch(Readingtabularium3Event.SetAisle(800))
+        h.dispatch(Readingtabularium3Event.SetAisle(800))
+        h.dispatch(Readingtabularium3Event.Reset)
+        assertEquals(Readingtabularium3Stage.Empty, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(1, h.stats.blockedCount)
+        assertEquals(1, h.stats.idempotentCount)
+    }
+
+    @Test
+    fun `mixed batch tallies event success clamped`() {
+        val h = ReadingTabularium3Host()
+        h.dispatch(Readingtabularium3Event.SetCabinets(1))
+        h.dispatch(Readingtabularium3Event.SetAisle(300))
+        h.dispatch(Readingtabularium3Event.SetCabinets(8))
+        val snap = h.stats.snapshot()
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(2, snap["clampedCount"])
+    }
+
+    @Test
+    fun `aisle before cabinets does not count as success`() {
+        val h = ReadingTabularium3Host()
+        h.dispatch(Readingtabularium3Event.SetAisle(1200))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(0, h.stats.successCount)
+    }
+
+    @Test
+    fun `repeat rejected aisle before cabinets keeps empty stage`() {
+        val h = ReadingTabularium3Host()
+        h.dispatch(Readingtabularium3Event.SetAisle(1200))
+        h.dispatch(Readingtabularium3Event.SetAisle(1500))
+        assertEquals(Readingtabularium3Stage.Empty, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `later cabinets event keeps blocked count without double count`() {
+        val h = ReadingTabularium3Host()
+        h.dispatch(Readingtabularium3Event.SetCabinets(8))
+        h.dispatch(Readingtabularium3Event.SetAisle(800))
+        assertTrue(h.state.blocked)
+        h.dispatch(Readingtabularium3Event.SetCabinets(10))
+        assertTrue(h.state.blocked)
+        assertEquals(1, h.stats.blockedCount)
+    }
 }
