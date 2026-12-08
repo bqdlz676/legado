@@ -187,4 +187,21 @@ class SelectionMenuHostTest {
         assertEquals(a.visible, b.visible)
         assertEquals(a.actions, b.actions)
     }
+
+    // 主路径：初始可用动作全集为五个菜单项。
+    @Test
+    fun `all actions set holds five entries`() {
+        assertEquals(5, SelectionMenuHost.ALL_ACTIONS.size)
+    }
+
+    // 边界：底边距等于阈值 120 不翻转，119 小于阈值才朝下弹出。
+    @Test
+    fun `flip threshold is strict below`() {
+        val at = host()
+        at.dispatch(SelectionEvent.Select(sel("边界", bottom = 120)))
+        assertFalse(at.flipped)
+        val below = host()
+        below.dispatch(SelectionEvent.Select(sel("边界", bottom = 119)))
+        assertTrue(below.flipped)
+    }
 }

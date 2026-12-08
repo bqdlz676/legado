@@ -6,6 +6,7 @@ import io.legado.app.core.host.searchsuggest.SuggestEvent
 import io.legado.app.core.host.searchsuggest.SuggestHostState
 import io.legado.app.core.host.searchsuggest.SuggestItem
 import io.legado.app.core.host.searchsuggest.SuggestResult
+import io.legado.app.core.host.searchsuggest.SuggestStage
 import io.legado.app.core.host.searchsuggest.SuggestState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -224,5 +225,24 @@ class SearchSuggestHostTest {
         )
         assertFalse(SearchSuggestStats.Empty === stats)
         assertEquals(0, SearchSuggestStats.Empty.snapshot()["ordered"])
+    }
+
+    // 主路径：未输入 stage 为 Empty，全前缀结果上屏后 stage 转 Ready。
+    @Test
+    fun `stage starts empty and turns ready on prefix result`() {
+        val h = host()
+        assertEquals(SuggestStage.Empty, h.stage())
+        h.accept(SuggestEvent.Input("book"))
+        h.accept(SuggestEvent.Result(listOf(item("bookmark", 3))))
+        assertEquals(SuggestStage.Ready, h.stage())
+    }
+
+    // 边界：全部条目前缀命中时兜底置后条数为零。
+    @Test
+    fun `all prefix result has zero deprioritized`() {
+        val h = host()
+        h.accept(SuggestEvent.Input("se"))
+        h.accept(SuggestEvent.Result(listOf(item("sea", 9), item("seat", 7))))
+        assertEquals(0L, h.stats().deprioritized)
     }
 }

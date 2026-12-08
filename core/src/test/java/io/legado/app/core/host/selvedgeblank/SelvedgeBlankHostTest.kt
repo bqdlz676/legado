@@ -162,4 +162,26 @@ class SelvedgeBlankHostTest {
         assertEquals(0, empty.count)
         assertEquals(0.0, empty.recoveryRate, 1e-9)
     }
+
+    // 主路径：批次干净条目计数与占比按 OK 条目折算。
+    @Test
+    fun `clean count and ratio over mixed batch`() {
+        val results = host.resolveBatch(
+            listOf(
+                BlankInput(40.0, 16.0, 800L),
+                BlankInput(0.0, 10.0, 100L),
+                BlankInput(30.0, 0.0, 100L)
+            )
+        )
+        assertEquals(1, host.cleanCount(results))
+        assertEquals(1.0 / 3.0, host.cleanRatio(results), 1e-9)
+    }
+
+    // 边界：精度下限 1e-9 等于阈值不算极微，按正常入参通过。
+    @Test
+    fun `precision floor equal epsilon passes as ok`() {
+        val result = host.resolve(width = BLANK_MIN_EPS, density = 10.0, warps = 100L)
+        assertEquals(BlankCode.OK, result.code)
+        assertEquals(BLANK_MIN_EPS, result.safeWidth, 1e-9)
+    }
 }
