@@ -42,8 +42,6 @@ class DaphneblankHost {
     var stats: DaphneblankStats = DaphneblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /**
      * 事件入口。
      * 每来一条事件先累计 eventTotal 再分派，统计计数与判定路径解耦，复位后累计读数仍可追溯全部过往事件。
@@ -82,7 +80,6 @@ class DaphneblankHost {
                 clusterDiameter = e.clusterDiameter,
                 spikeCount = e.spikeCount,
             )
-            configured = true
             stage = BlankStage.Failed
             return state
         }
@@ -103,7 +100,6 @@ class DaphneblankHost {
                 clusterDiameter = e.clusterDiameter,
                 spikeCount = e.spikeCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -124,7 +120,6 @@ class DaphneblankHost {
                 clusterDiameter = e.clusterDiameter,
                 spikeCount = 0,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -141,7 +136,6 @@ class DaphneblankHost {
             clusterDiameter = e.clusterDiameter,
             spikeCount = e.spikeCount,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -156,7 +150,6 @@ class DaphneblankHost {
             clusterDiameter = 0,
             spikeCount = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

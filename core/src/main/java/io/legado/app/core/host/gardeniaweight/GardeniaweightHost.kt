@@ -43,8 +43,6 @@ class GardeniaweightHost {
     var stats: GardeniaweightStats = GardeniaweightStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；压深结论在此收口，避免旁路直接改状态。 */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -82,7 +80,6 @@ class GardeniaweightHost {
                 through = false,
                 suggestedDepth = 0,
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -108,7 +105,6 @@ class GardeniaweightHost {
                 through = true,
                 suggestedDepth = safeDepth,
             )
-            configured = true
             stage = WeightStage.Degraded
             return state
         }
@@ -127,7 +123,6 @@ class GardeniaweightHost {
             through = false,
             suggestedDepth = safeDepth,
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
@@ -144,7 +139,6 @@ class GardeniaweightHost {
             through = false,
             suggestedDepth = 0,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

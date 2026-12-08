@@ -37,8 +37,6 @@ class CutblankHost {
     var stats: CutblankStats = CutblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankReport {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -62,7 +60,6 @@ class CutblankHost {
                 adviceKey = "check-input",
                 nowMs = e.nowMs,
             )
-            configured = true
             stage = BlankStage.Failed
             return state
         }
@@ -79,7 +76,6 @@ class CutblankHost {
                 adviceKey = "add-book-first",
                 nowMs = e.nowMs,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -96,7 +92,6 @@ class CutblankHost {
                 adviceKey = "split-chapters",
                 nowMs = e.nowMs,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -113,7 +108,6 @@ class CutblankHost {
                 adviceKey = "check-margin",
                 nowMs = e.nowMs,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -130,7 +124,6 @@ class CutblankHost {
                 adviceKey = "widen-margin",
                 nowMs = e.nowMs,
             )
-            configured = true
             stage = BlankStage.Degraded
             return state
         }
@@ -146,7 +139,6 @@ class CutblankHost {
             adviceKey = "none",
             nowMs = e.nowMs,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -161,7 +153,6 @@ class CutblankHost {
             adviceKey = "",
             nowMs = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

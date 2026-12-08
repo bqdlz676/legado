@@ -46,8 +46,6 @@ class CassiastepHost {
     var stats: CassiastepStats = CassiastepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -87,7 +85,6 @@ class CassiastepHost {
                 needReduce = true,
                 advisedClusters = DEFAULT_CLUSTER_COUNT,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -112,7 +109,6 @@ class CassiastepHost {
                 needReduce = false,
                 advisedClusters = e.clusterCount,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -134,7 +130,6 @@ class CassiastepHost {
                 needReduce = false,
                 advisedClusters = e.clusterCount,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -170,7 +165,6 @@ class CassiastepHost {
                 needReduce = true,
                 advisedClusters = advisedClusters,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -191,7 +185,6 @@ class CassiastepHost {
             needReduce = false,
             advisedClusters = advisedClusters,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -210,7 +203,6 @@ class CassiastepHost {
             needReduce = false,
             advisedClusters = 0,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

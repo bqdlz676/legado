@@ -161,4 +161,14 @@ class BamboofluteFormHostTest {
         assertEquals("未知", host.frequencyBand(Double.NaN))
         assertEquals("未知", host.frequencyBand(0.0))
     }
+
+    @Test
+    fun `infinite parameter in either direction returns not finite code`() {
+        val posInf = host.compute(Double.POSITIVE_INFINITY, 18.0, 4.0)
+        assertFalse(posInf.ok)
+        assertEquals(BamboofluteFormResult.ERR_NOT_FINITE, posInf.errorCode)
+        val negInf = host.compute(Double.NEGATIVE_INFINITY, 18.0, 4.0)
+        assertFalse(negInf.ok)
+        assertEquals(BamboofluteFormResult.ERR_NOT_FINITE, negInf.errorCode)
+    }
 }

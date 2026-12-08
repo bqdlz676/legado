@@ -36,8 +36,6 @@ class ButterblankHost {
     var stats: ButterblankStats = ButterblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResult {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -110,7 +108,6 @@ class ButterblankHost {
             advice = branch.advice,
             matched = branch.matched,
         )
-        configured = true
         reasonCode = 0
         lastMark = branch.matched
         stats = stats.copy(
@@ -134,7 +131,6 @@ class ButterblankHost {
             advice = "",
             matched = BlankMark.READY,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

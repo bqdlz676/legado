@@ -67,7 +67,7 @@ class PrefetchcalcHost {
             state = EstimateState(emptyList(), 0, speed, nowMs, reason)
             return state
         }
-        val pageMs = 60000 / speed
+        val pageMs = MS_PER_MINUTE / speed
         val raw = rules.map { rule ->
             val pages = if (rule.wordCount <= 0) 0 else (rule.wordCount + WORDS_PER_PAGE - 1) / WORDS_PER_PAGE
             val saved = if (rule.alreadyCached) 0 else pages * pageMs

@@ -150,8 +150,8 @@ class BamboofluteFormHost {
     fun frequencyBand(fundamentalHz: Double): String {
         if (!fundamentalHz.isFinite() || fundamentalHz <= 0.0) return "未知"
         return when {
-            fundamentalHz < 260.0 -> "低音区"
-            fundamentalHz < 520.0 -> "中音区"
+            fundamentalHz < LOW_BAND_HZ -> "低音区"
+            fundamentalHz < MID_BAND_HZ -> "中音区"
             else -> "高音区"
         }
     }

@@ -72,3 +72,6 @@ sealed interface SlideStage {
 
     data object Failed : SlideStage
 }
+
+/** 进度量程上限：进度夹紧到 [0, PROGRESS_MAX]，按此比例折算平移距离。 */
+const val PROGRESS_MAX = 1000

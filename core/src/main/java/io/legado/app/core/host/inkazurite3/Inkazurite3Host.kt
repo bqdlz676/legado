@@ -135,19 +135,14 @@ class Inkazurite3Host {
         gritKnown = true
 
         recomputeDepthBlue()
+        // 浮粉由蓝比闸门判定：研度事件只回读快照标记，不重复累计浮粉计数，避免同态双计。
         powdery = blue > POWDERY_ABOVE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = Inkazurite3Mark.CLAMPED
-            }
-            powdery -> {
-                degraded = true
-                stats = stats.copy(powderyCount = stats.powderyCount + 1)
-                lastMark = Inkazurite3Mark.POWDERY
-            }
-            else -> lastMark = Inkazurite3Mark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = Inkazurite3Mark.CLAMPED
+        } else {
+            lastMark = Inkazurite3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

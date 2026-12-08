@@ -79,6 +79,10 @@ data class BamboofluteFormResult(
         // 参考温度：声速与温度挂钩，20℃ 为干空气参考口径。
         const val REF_TEMP_C = 20.0
 
+        // 频段分界：基频低于低音上限判低音区，低于中音上限判中音区，其余高音区。
+        const val LOW_BAND_HZ = 260.0
+        const val MID_BAND_HZ = 520.0
+
         /** 构造一条失败结果：派生量全部置零，便于下游做安全累加而不必判空。 */
         fun invalid(code: Int, message: String): BamboofluteFormResult = BamboofluteFormResult(
             ok = false,

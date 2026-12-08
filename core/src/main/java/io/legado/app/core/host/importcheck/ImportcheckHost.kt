@@ -93,7 +93,7 @@ class ImportcheckHost {
         if (size < 0L) {
             return fail(name, size, first, nowMs, ImportcheckReason.INVALID_INPUT, "check.input.negative-bytes", false, "retry-check")
         }
-        if (first < -1 || first > 255) {
+        if (first < BYTE_UNSET || first > BYTE_MAX) {
             return fail(name, size, first, nowMs, ImportcheckReason.INVALID_INPUT, "check.input.byte-range", false, "retry-check")
         }
         if (size == 0L) {
@@ -126,7 +126,7 @@ class ImportcheckHost {
 
     /** 首字节像可读文本：可打印 ASCII 或常见多字节语种引导字节。 */
     private fun looksText(first: Int): Boolean {
-        if (first == -1) {
+        if (first == BYTE_UNSET) {
             return false
         }
         return (first in 0x20..0x7E) || (first in 0x81..0xFE)
@@ -134,7 +134,7 @@ class ImportcheckHost {
 
     /** 首字节落入控制字符区间，疑似编码损坏。 */
     private fun isSuspectByte(first: Int): Boolean {
-        if (first == -1) {
+        if (first == BYTE_UNSET) {
             return false
         }
         if (first == 0xEF || first == 0xFF || first == 0xFE) {
@@ -237,7 +237,7 @@ class ImportcheckHost {
         action = "none",
         fileName = "",
         byteCount = 0L,
-        firstByte = -1,
+        firstByte = BYTE_UNSET,
         checkedAtMs = 0L,
     )
 
@@ -251,5 +251,11 @@ class ImportcheckHost {
 
         /** 单文件容量上限：200 MiB；超过判超大，避免整包灌入内存。 */
         const val MAX_BYTES: Long = 209_715_200L
+
+        /** 首字节未设哨兵：无首字节时置此值，不参与区间判定。 */
+        const val BYTE_UNSET: Int = -1
+
+        /** 单字节取值上界：首字节超出 [BYTE_UNSET, BYTE_MAX] 判非法。 */
+        const val BYTE_MAX: Int = 255
     }
 }

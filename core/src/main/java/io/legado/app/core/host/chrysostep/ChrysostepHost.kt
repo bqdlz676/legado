@@ -43,8 +43,6 @@ class ChrysostepHost {
     var stats: ChrysostepStats = ChrysostepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: RingEvent): RingResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -79,7 +77,6 @@ class ChrysostepHost {
                 totalPetals = 0,
                 capRings = false,
             )
-            configured = true
             stage = RingStage.Empty
             return state
         }
@@ -99,7 +96,6 @@ class ChrysostepHost {
                 totalPetals = 0,
                 capRings = false,
             )
-            configured = true
             stage = RingStage.Empty
             return state
         }
@@ -128,7 +124,6 @@ class ChrysostepHost {
                 totalPetals = total,
                 capRings = true,
             )
-            configured = true
             stage = RingStage.Degraded
             return state
         }
@@ -147,7 +142,6 @@ class ChrysostepHost {
             totalPetals = total,
             capRings = false,
         )
-        configured = true
         stage = RingStage.Ready
         return state
     }
@@ -174,7 +168,6 @@ class ChrysostepHost {
             totalPetals = 0,
             capRings = false,
         )
-        configured = false
         stage = RingStage.Empty
         reasonCode = 0
         lastMark = RingMark.READY

@@ -52,8 +52,6 @@ class ExplorestepHost {
     var stats: ExplorestepStats = ExplorestepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /**
      * 事件入口：每条事件先计入事件总数，再分派到步进探测或复位分支。
      * 先计总量是为了让观测打点连同非法与复位事件一起覆盖，不漏统计被拒收的入参。
@@ -101,7 +99,6 @@ class ExplorestepHost {
                 paddedContentWidth = 0,
                 padScreens = PAD_SCREENS,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -131,7 +128,6 @@ class ExplorestepHost {
                 paddedContentWidth = PAD_SCREENS * e.visibleWidth,
                 padScreens = PAD_SCREENS,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -167,7 +163,6 @@ class ExplorestepHost {
                     paddedContentWidth = paddedContentWidth,
                     padScreens = PAD_SCREENS,
                 )
-                configured = true
                 stage = StepStage.Ready
             }
             infiniteRight -> {
@@ -196,7 +191,6 @@ class ExplorestepHost {
                     paddedContentWidth = paddedContentWidth,
                     padScreens = PAD_SCREENS,
                 )
-                configured = true
                 stage = StepStage.Degraded
             }
             else -> {
@@ -222,7 +216,6 @@ class ExplorestepHost {
                     paddedContentWidth = paddedContentWidth,
                     padScreens = PAD_SCREENS,
                 )
-                configured = true
                 stage = StepStage.Ready
             }
         }
@@ -253,7 +246,6 @@ class ExplorestepHost {
             paddedContentWidth = 0,
             padScreens = PAD_SCREENS,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

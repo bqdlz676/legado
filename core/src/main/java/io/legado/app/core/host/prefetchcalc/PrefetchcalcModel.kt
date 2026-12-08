@@ -84,3 +84,6 @@ const val MIN_SPEED: Int = 1
 
 /** 低速阈值：速度不超过此值时估算偏粗，落 Degraded。 */
 const val LOW_SPEED: Int = 4
+
+/** 每分钟毫秒数：翻页等待毫秒 = 每分钟毫秒 / 每分钟页数。 */
+const val MS_PER_MINUTE: Int = 60_000
