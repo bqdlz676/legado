@@ -2,7 +2,6 @@ package io.legado.app.ui.map
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -30,9 +29,9 @@ class MapShellControllerTest {
         controller.select(MapMode.GLOBE)
 
         assertEquals(42, controller.readoutFor(MapMode.GLOBE))
-        assertTrue("球面切回后应保留", controller.isRetained(MapMode.GLOBE))
-        assertTrue("平面已进入过应保留", controller.isRetained(MapMode.PLANAR))
-        assertTrue("穿越已进入过应保留", controller.isRetained(MapMode.CROSSING))
+        assertEquals(true, controller.isRetained(MapMode.GLOBE), "球面切回后应保留")
+        assertEquals(true, controller.isRetained(MapMode.PLANAR), "平面已进入过应保留")
+        assertEquals(true, controller.isRetained(MapMode.CROSSING), "穿越已进入过应保留")
     }
 
     @Test
@@ -62,7 +61,7 @@ class MapShellControllerTest {
 
         // 失败集合只含平面；另两模未被连带判坏。
         assertEquals(setOf(MapMode.PLANAR), controller.failedModes())
-        assertTrue("平面失败时球面 / 穿越仍可用", controller.siblingsStillUsable(MapMode.PLANAR))
+        assertEquals(true, controller.siblingsStillUsable(MapMode.PLANAR), "平面失败时球面 / 穿越仍可用")
 
         // 失败模之外的两模照常可切、可渲染。
         controller.select(MapMode.GLOBE)

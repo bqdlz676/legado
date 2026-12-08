@@ -245,7 +245,7 @@ class SkyContractTest {
             latDeg = 0.0, lonDeg = 0.0, lstDeg = 0.0,
             out,
         )
-        assertTrue(ok)
+        assertEquals(true, ok)
         assertEquals(540f, out[0], 1e-3f)
         assertEquals(960f, out[1], 1e-3f)
         assertTrue(out[2] > 0f)
@@ -341,7 +341,7 @@ class SkyContractTest {
             latDeg = 0.0, lonDeg = 0.0, lstDeg = 0.0,
             out,
         )
-        assertTrue(ok)
+        assertEquals(true, ok)
         assertTrue(out[2] > 0f)
         assertEquals(540f, out[0], 1e-2f)
         assertEquals(860f, out[1], 1e-2f)
@@ -474,7 +474,7 @@ class SkyContractTest {
             latDeg = obs.latDeg, lonDeg = obs.lonDeg, lstDeg = frame.siderealTimeDeg,
             out = outFrame,
         )
-        assertTrue(okFrame)
+        assertEquals(true, okFrame)
         val outDirect = FloatArray(3)
         val okDirect = StarProjector.project(
             SkyViewMode.SKY_EARTH,
@@ -484,7 +484,7 @@ class SkyContractTest {
             latDeg = 0.0, lonDeg = 0.0, lstDeg = expectedLst,
             out = outDirect,
         )
-        assertTrue(okDirect)
+        assertEquals(true, okDirect)
         assertArrayEquals(outDirect, outFrame, 1e-4f)
     }
 }

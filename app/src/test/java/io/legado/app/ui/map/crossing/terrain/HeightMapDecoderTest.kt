@@ -153,7 +153,7 @@ class HeightMapDecoderTest {
         assertEquals(expect00, raster.valueAt(0), 1e-6f)
         val expect33 = (3 * 64 + 3 * 16) / 255f
         assertEquals(expect33, raster.valueAt(15), 1e-6f)
-        assertTrue(!raster.degraded)
+        assertEquals(false, raster.degraded)
     }
 
     @Test
@@ -206,7 +206,7 @@ class HeightMapDecoderTest {
         val a = HeightMapDecoder.synthesize("gaixia.png")
         val b = HeightMapDecoder.synthesize("gaixia.png")
         assertArrayEquals(a.toFloatArray(), b.toFloatArray(), 1e-7f)
-        assertTrue(a.degraded)
+        assertEquals(true, a.degraded)
         assertEquals(SourceKind.SYNTHETIC, a.source)
         assertTrue(a.toFloatArray().all { it in 0f..1f })
         assertEquals(HeightMapDecoder.DEFAULT_GRID_N, a.width)
@@ -263,12 +263,12 @@ class HeightMapDecoderTest {
     @Test
     fun `资产 reader 缺失或解码失败回落合成场并置降级标志`() {
         val raster = HeightMapDecoder.decode("gaixia.png", reader = null)
-        assertTrue(raster.degraded)
+        assertEquals(true, raster.degraded)
         assertEquals(SourceKind.SYNTHETIC, raster.source)
         assertTrue(raster.toFloatArray().all { it in 0f..1f })
 
         val badInline = HeightMapDecoder.decode("data:image/png;base64,@@@not-base64@@@", reader = null)
-        assertTrue(badInline.degraded)
+        assertEquals(true, badInline.degraded)
         assertEquals(SourceKind.SYNTHETIC, badInline.source)
     }
 
@@ -276,7 +276,7 @@ class HeightMapDecoderTest {
     fun `parser 既有 API 暴露解码器：无 reader 时回落合成栅格`() {
         // 经 CampaignJsonParser 暴露的既有 API 装配；model 暂未接纳栅格字段，壳层后续经此取栅格。
         val raster = CampaignJsonParser.decodeHeightMap("gaixia.png", null)
-        assertTrue(raster.degraded)
+        assertEquals(true, raster.degraded)
         assertTrue(raster.toFloatArray().all { it in 0f..1f })
     }
 

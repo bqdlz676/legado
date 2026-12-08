@@ -12,7 +12,6 @@ import io.legado.app.ui.map.crossing.model.SnapshotDiff
 import io.legado.app.ui.map.crossing.model.TurnSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -221,7 +220,7 @@ class SnapshotDiffTest {
     @Test
     fun `snapshot turn number falls back to non-null side`() {
         val diff = SnapshotDiff.diff(null, snap(7, emptyList()))
-        assertTrue(diff.missingSide)
+        assertEquals(true, diff.missingSide)
         assertEquals(7, diff.turn)
         assertFalse(diff.hasAnyDiff)
     }

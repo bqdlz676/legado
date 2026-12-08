@@ -91,8 +91,8 @@ class SkySheetFallbackTest {
         assertFalse("哨兵 100000.00 必须抑制", isValidDistanceLy(DISTANCE_SENTINEL_LY))
         assertFalse("null 距离不渲染", isValidDistanceLy(null))
         assertFalse("NaN 距离不渲染", isValidDistanceLy(Double.NaN))
-        assertTrue("有限正常值放行", isValidDistanceLy(81.37))
-        assertTrue("零距离属有效记录", isValidDistanceLy(0.0))
+        assertEquals(true, isValidDistanceLy(81.37), "有限正常值放行")
+        assertEquals(true, isValidDistanceLy(0.0), "零距离属有效记录")
     }
 
     @Test

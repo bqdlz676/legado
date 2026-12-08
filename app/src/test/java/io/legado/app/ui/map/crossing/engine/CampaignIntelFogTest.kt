@@ -38,7 +38,7 @@ class CampaignIntelFogTest {
         assertEquals("感知位置应取开局部署报告纬度", 0.40, reported.latLng.lat, 1e-9)
 
         val ownView = controller.snapshot().corps.first { it.id == "a1" }
-        assertTrue("本方军队应标记观测", ownView.observed)
+        assertEquals(true, ownView.observed, "本方军队应标记观测")
         assertNotNull("本方军队下发实时坐标", ownView.reportLat)
     }
 
@@ -50,7 +50,7 @@ class CampaignIntelFogTest {
         val real = controller.corps.first { it.id == "b1" }
         val enemyView = controller.snapshot().corps.first { it.id == "b1" }
 
-        assertTrue("同格近距离敌军应被标记观测", enemyView.observed)
+        assertEquals(true, enemyView.observed, "同格近距离敌军应被标记观测")
         val reportLat = assertNotNull(enemyView.reportLat)
         val reportLng = assertNotNull(enemyView.reportLng)
         assertEquals("上报纬度应刷新为实时真值", real.latLng.lat, reportLat, 1e-9)
