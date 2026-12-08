@@ -10,6 +10,12 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Test
 
+/**
+ * 章节下载与借阅状态机纯并发单测（纯 JVM，JUnit4；协程/超时段仅按入参时长记录，不改时钟）。
+ *
+ * 覆盖：一章一 owner、手动缓存请求穿越读者借阅与替换、失效旧 ticket、批次回退、
+ * 并发共读同一 owner、停手动后可再起。手动领取结果必须非空再交回状态机。
+ */
 class ChapterDownloadStateTest {
     @Test
     fun `shelf resource intent survives borrowing failure and replacement but stays in range`() {
@@ -25,10 +31,11 @@ class ChapterDownloadStateTest {
         assertFalse(state.finish(old, Result.success("obsolete")))
         state.finish(owner, Result.failure(IllegalStateException("offline")))
         assertTrue(state.requestsResourceRefresh(2))
-        val retry = state.claimManual(2)!!
+        val retry = assertNotNull(state.claimManual(2))
         state.finish(retry, Result.success("text only"), manualComplete = { false })
         assertTrue(state.requestsResourceRefresh(2))
-        state.finish(state.claimManual(2)!!, Result.success("complete resources"))
+        val secondManual = assertNotNull(state.claimManual(2))
+        state.finish(secondManual, Result.success("complete resources"))
         assertFalse(state.requestsResourceRefresh(2))
         assertTrue(state.requestsResourceRefresh(3))
         state.stopManual()
@@ -100,7 +107,8 @@ class ChapterDownloadStateTest {
         state.enqueue(listOf(1))
         state.finish(read, Result.success("text with images"), manualComplete = { false })
         assertEquals(listOf(1), state.waitingIndexes())
-        state.finish(state.claimManual(1)!!, Result.success("text with images"))
+        val manualTicket = assertNotNull(state.claimManual(1))
+        state.finish(manualTicket, Result.success("text with images"))
         assertTrue(state.isIdle)
     }
 
@@ -175,7 +183,8 @@ class ChapterDownloadStateTest {
     fun `terminal manual failure does not retry`() {
         val state = ChapterDownloadState()
         state.enqueue(listOf(1))
-        state.finish(state.claimManual(1)!!, Result.failure(IllegalStateException("offline")), retryManual = false)
+        val manualTicket = assertNotNull(state.claimManual(1))
+        state.finish(manualTicket, Result.failure(IllegalStateException("offline")), retryManual = false)
         assertTrue(state.isIdle)
     }
 

@@ -78,7 +78,7 @@ class BatchContentContextTest {
         context.markSaved(second)
 
         assertEquals(2, context.savedCount())
-        assertTrue(context.missingChapters().isEmpty())
+        assertEquals(emptyList<BookChapter>(), context.missingChapters())
         assertNull("多回存一次应报错而不是覆盖", context.resolveChapter("/read/1.html"))
     }
 
