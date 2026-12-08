@@ -176,4 +176,22 @@ class ReadingPhrontisterion2HostTest {
         val emptySnap = ReadingPhrontisterion2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设书案 + 设厅宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingPhrontisterion2Host()
+        h.dispatch(Readingphrontisterion2Event.SetDesks(18))
+        h.dispatch(Readingphrontisterion2Event.SetHall(3750))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅书案 18、厅宽未设取 0，笃学 = 18/18×0.45 + 0/6000×0.55 = 0.45；厅宽未设前不判静穆。
+    @Test
+    fun `desks only blends zero hall part`() {
+        val h = ReadingPhrontisterion2Host()
+        h.dispatch(Readingphrontisterion2Event.SetDesks(18))
+        assertEquals(0.45f, h.state.studious, 1e-4f)
+        assertFalse(h.state.hushed)
+    }
 }

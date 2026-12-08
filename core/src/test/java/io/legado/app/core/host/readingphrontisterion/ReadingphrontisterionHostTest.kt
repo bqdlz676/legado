@@ -189,4 +189,22 @@ class ReadingphrontisterionHostTest {
         val emptySnap = ReadingphrontisterionStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设坐席 + 设时段两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingphrontisterionHost()
+        h.dispatch(ReadingphrontisterionEvent.SetSeats(20))
+        h.dispatch(ReadingphrontisterionEvent.SetQuiet(5))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设坐席下限 1、时段未设取 0，专注 = (40-1)/39×0.4 + 0/10×0.6 = 0.4，时段未超 8 不昏沉。
+    @Test
+    fun `seats only blends zero hour part`() {
+        val h = ReadingphrontisterionHost()
+        h.dispatch(ReadingphrontisterionEvent.SetSeats(1))
+        assertEquals(0.4f, h.state.focus, 1e-4f)
+        assertFalse(h.state.drowsy)
+    }
 }
