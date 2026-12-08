@@ -7,7 +7,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -32,16 +31,16 @@ class SheetExitPhaseGateTest {
 
         val first = gate.tryOpen()
 
-        assertTrue(first)
+        assertEquals(true, first)
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
 
         val second = gate.tryOpen()
 
         assertFalse(second)
         // 拒收不改阶段：仍停留在首次 OPEN，不产生第二次会话登记。
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
     }
 
     @Test
@@ -57,8 +56,8 @@ class SheetExitPhaseGateTest {
         gate.finishExit()
 
         assertEquals(ReaderSheetExitPhase.REMOVED, gate.phase)
-        assertTrue(gate.canOpen)
-        assertTrue(gate.tryOpen())
+        assertEquals(true, gate.canOpen)
+        assertEquals(true, gate.tryOpen())
     }
 
     @Test
@@ -111,9 +110,9 @@ class SheetExitPhaseGateTest {
         gate.open(second)
 
         assertSame(second, gate.retainedRequest)
-        assertTrue(gate.isComposed)
-        assertTrue(gate.visible)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.isComposed)
+        assertEquals(true, gate.visible)
+        assertEquals(true, gate.canOpen)
     }
 
     @Test
@@ -132,7 +131,7 @@ class SheetExitPhaseGateTest {
         gate.finishExit() // 在场段直接收尾：非离场段，空操作，负载不清。
 
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
     }
 
     /** 逐字段比对两个守卫的派生取值；任一守卫口径漂移即失败。 */
