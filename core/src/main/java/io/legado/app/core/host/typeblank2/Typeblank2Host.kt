@@ -25,15 +25,15 @@ internal enum class Typeblank2Mark {
  */
 class Typeblank2Host {
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed。为什么：对外只暴露当前态供界面按态渲染，不开放外部直接跳转状态。 */
     var hostState: Typeblank2HostState = Typeblank2HostState.Empty
         private set
 
-    /** 当前不可变状态快照（外部只读）。 */
+    /** 当前不可变状态快照（外部只读）。为什么：快照不可变，防止上层改写历史结论与最新结果。 */
     var state: Typeblank2State = emptyState()
         private set
 
-    /** 只读累计统计，不参与判定。 */
+    /** 只读累计统计，不参与判定。为什么：统计与空态收口分离，避免计数变化反作用于状态判定。 */
     var stats: Typeblank2Stats = Typeblank2Stats.Empty
         private set
 
@@ -47,7 +47,7 @@ class Typeblank2Host {
 
     private val history: MutableList<Typeblank2Result> = mutableListOf()
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。为什么：先打点再收口，保证事件计数不漏，判定口径单一收口在 Host。 */
     fun dispatch(event: Typeblank2Event): Typeblank2State {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

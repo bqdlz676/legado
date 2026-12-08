@@ -26,15 +26,15 @@ internal enum class Typeline2Mark {
  */
 class Typeline2Host {
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed。为什么：对外只暴露当前态供界面按态渲染，不开放外部直接跳转状态。 */
     var hostState: Typeline2HostState = Typeline2HostState.Empty
         private set
 
-    /** 当前不可变状态快照（外部只读）。 */
+    /** 当前不可变状态快照（外部只读）。为什么：快照不可变，防止上层改写历史结论与最新结果。 */
     var state: Typeline2State = emptyState()
         private set
 
-    /** 只读累计统计，不参与判定。 */
+    /** 只读累计统计，不参与判定。为什么：统计与分行收口分离，避免计数变化反作用于状态判定。 */
     var stats: Typeline2Stats = Typeline2Stats.Empty
         private set
 
@@ -44,7 +44,7 @@ class Typeline2Host {
 
     private val history: MutableList<Typeline2Result> = mutableListOf()
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。为什么：先打点再收口，保证事件计数不漏，判定口径单一收口在 Host。 */
     fun dispatch(event: Typeline2Event): Typeline2State {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

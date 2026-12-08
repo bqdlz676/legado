@@ -57,7 +57,7 @@ class BlankStatsAccumulator {
     /** 正常通过条数：与异常条数互补。 */
     fun normalCount(): Int = caseCounts[BlankCase.NORMAL] ?: 0
 
-    /** 异常兜底条数：触发六类分支的总次数。 */
+    /** 异常兜底条数：触发六类分支的总次数。为什么：与正常条数互补，供异常占比取分子。 */
     fun abnormalCount(): Int = resolvedCount - normalCount()
 
     /** 最近一次是否被兜底：供调用方判断上一条输入是否需要返修。 */
@@ -90,7 +90,7 @@ class BlankStatsAccumulator {
     fun activeFallbackKinds(): Int =
         BlankCase.values().count { it != BlankCase.NORMAL && (caseCounts[it] ?: 0) > 0 }
 
-    /** 兜底压力档：异常占比六成以上为高压，三成以上为中压，其余为低压。 */
+    /** 兜底压力档：异常占比六成以上为高压，三成以上为中压，其余为低压。为什么：按兜底密度分级，供质检决定是否加派人手复检。 */
     fun pressureBand(): String {
         val ratio = fallbackRatio()
         return when {
@@ -104,12 +104,12 @@ class BlankStatsAccumulator {
     fun auditLine(): String =
         "总数=$resolvedCount 异常=${abnormalCount()} 最近=${lastCase.label}"
 
-    /** 高风险条数：全 NaN、极巨、极微三类合计。 */
+    /** 高风险条数：全 NaN、极巨、极微三类合计。为什么：与中风险分组对齐，供风险分布卡片按档计数。 */
     fun highRiskCount(): Int = countOf(BlankCase.ALL_NAN) +
         countOf(BlankCase.OVERSIZE) +
         countOf(BlankCase.UNDERSIZE)
 
-    /** 中风险条数：零网高、负网目两类合计。 */
+    /** 中风险条数：零网高、负网目两类合计。为什么：与高风险分组对齐，供风险分布卡片按档计数。 */
     fun midRiskCount(): Int =
         countOf(BlankCase.ZERO_HEIGHT) + countOf(BlankCase.NEGATIVE_MESH)
 
@@ -138,7 +138,7 @@ class BlankStatsAccumulator {
     /** 最近类别是否异常：与 lastPassed 互为正反判定。 */
     fun lastFellBack(): Boolean = lastIsFallback()
 
-    /** 兜底健康度：异常占比低于三成为健康，否则记需关注。 */
+    /** 兜底健康度：异常占比低于三成为健康，否则记需关注。为什么：给流水线一个可机读的健康信号，超线即触发复检提示。 */
     fun healthLabel(): String =
         if (fallbackRatio() < 0.3) "健康" else "需关注"
 }
