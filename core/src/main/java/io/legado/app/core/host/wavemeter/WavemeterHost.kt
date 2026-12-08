@@ -37,7 +37,11 @@ class WavemeterHost {
     private var maxIntervalMs: Long = 0L
     private var overBudget: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么事件分派收口在本方法：四态迁移与累计计数只随本入口推进，外部不就地改帧记录，
+     * 保证同一序列重放的掉帧与最大间隔可复算，Failed 落定后不被常规事件覆盖。
+     */
     fun dispatch(event: MeterEvent): MeterState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

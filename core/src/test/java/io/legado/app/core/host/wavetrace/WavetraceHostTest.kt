@@ -155,4 +155,31 @@ class WavetraceHostTest {
         assertFalse(h.state.configured)
         assertEquals(TraceStage.Empty, h.stage)
     }
+
+    @Test
+    fun `reset keeps accumulated sample and event totals`() {
+        val h = host()
+        define(h)
+        h.dispatch(TraceEvent.Sample(ratio = 0.5, nowMs = 10L))
+        h.dispatch(TraceEvent.Reset)
+        assertEquals(1, h.stats.sampleCount)
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `failed stage not overwritten by later legal sample`() {
+        val h = host()
+        define(h)
+        h.dispatch(TraceEvent.Sample(ratio = Double.POSITIVE_INFINITY, nowMs = 11L))
+        h.dispatch(TraceEvent.Sample(ratio = 0.5, nowMs = 12L))
+        assertEquals(TraceStage.Failed, h.stage)
+    }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = host()
+        define(h)
+        h.dispatch(TraceEvent.Sample(ratio = 0.5, nowMs = 13L))
+        assertEquals(2, h.stats.eventTotal)
+    }
 }
