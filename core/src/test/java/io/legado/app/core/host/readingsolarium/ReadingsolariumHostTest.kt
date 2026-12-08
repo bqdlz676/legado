@@ -138,4 +138,22 @@ class ReadingsolariumHostTest {
         assertEquals(0, h.stats.clampedCount)
         assertEquals(0, h.stats.harshCount)
     }
+
+    // 主路径：设台宽 + 设遮篷两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingsolariumHost()
+        h.dispatch(ReadingsolariumEvent.SetTerrace(3600))
+        h.dispatch(ReadingsolariumEvent.SetAwnings(4))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位台宽 3600、遮篷未设取 0，光感 = 3600/6000×0.6 + (8−0)/8×0.4 = 0.36 + 0.4 = 0.76；未越 0.8 不判刺眼。
+    @Test
+    fun `terrace only blends zero awning part`() {
+        val h = ReadingsolariumHost()
+        h.dispatch(ReadingsolariumEvent.SetTerrace(3600))
+        assertEquals(0.76f, h.state.glare, 1e-4f)
+        assertFalse(h.state.harsh)
+    }
 }

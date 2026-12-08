@@ -154,4 +154,22 @@ class ReadingshadowHostTest {
         val emptySnap = ReadingshadowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设投影 + 设高角两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingshadowHost()
+        h.dispatch(ReadingshadowEvent.SetCast(400f))
+        h.dispatch(ReadingshadowEvent.SetElevation(60f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位投影 400、高角未设取 90，阴影 = 400/800×0.6 + (1−90/90)×0.4 = 0.3；未越 0.75 不判过暗。
+    @Test
+    fun `cast only blends top elevation part`() {
+        val h = ReadingshadowHost()
+        h.dispatch(ReadingshadowEvent.SetCast(400f))
+        assertEquals(0.3f, h.state.shadeDepth, 1e-4f)
+        assertFalse(h.state.tooDark)
+    }
 }

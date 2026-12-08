@@ -204,4 +204,28 @@ class ReadingSprintHostTest {
         assertTrue(stats.snapshot().containsKey("noop"))
         assertTrue(stats.snapshot().containsKey("advanced"))
     }
+
+    // 主路径：Start + 一次正数 Tick 共两条事件，回执 OK，阶段内累计 12_000ms。
+    @Test
+    fun `start and positive tick count two events with ok mark`() {
+        val host = ReadingSprintHost()
+        val start = host.accept(ReadingSprintEvent.Start(SprintGoal(2, 5, 5)))
+        assertEquals(ReadingSprintMark.OK, start.mark)
+        val tick = host.accept(ReadingSprintEvent.Tick(12_000L))
+        assertEquals(ReadingSprintMark.OK, tick.mark)
+        assertEquals(2, host.stats().events)
+        assertEquals(12_000L, host.state().elapsedMs)
+    }
+
+    // 边界：零休息目标，FOCUS 满一轮时长后 BREAK 零时长直接进第 2 轮 FOCUS，本拍推进两段。
+    @Test
+    fun `zero break transitions straight to next focus in one tick`() {
+        val host = hostWithGoal(rounds = 2, minutesPerRound = 5, breakMinutes = 0)
+        val result = host.accept(ReadingSprintEvent.Tick(300_000L))
+        assertEquals(ReadingSprintMark.ADVANCED, result.mark)
+        assertEquals("FOCUS", host.state().phase)
+        assertEquals(2, host.state().round)
+        assertEquals(2, host.stats().advanced)
+        assertEquals(0L, host.state().elapsedMs)
+    }
 }
