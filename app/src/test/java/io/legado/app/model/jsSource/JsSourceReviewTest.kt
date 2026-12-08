@@ -14,6 +14,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
+/**
+ * 段评（评论）解析纯 JVM 单测：摘要计数 / 详情条目 / 分页回复 / 容错与降级。
+ *
+ * 覆盖：摘要条目计数与键位、非法条目与非正计数剔除、详情元数据分页与徽章、超大整数字符串 id、
+ * 结构化内容与徽章数组、递归回复展平、深回复无递归解析、null 回复与空白内容丢弃、分页回复上下文、
+ * 缺能力回落 null、畸形结果抛异常、null/非数组 items 回落；可空返回先值守卫再取成员。
+ * 脚本由 fixture 内联给出，不引网络；协程段走 `runBlocking`，await 解包保留 `requireNotNull`。
+ */
 class JsSourceReviewTest {
 
     private val book = Book(
@@ -97,12 +105,11 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val result = JsSourceReview.getReviewDetailAwait(
+        val result = assertNotNull(JsSourceReview.getReviewDetailAwait(
             source, book, chapter, 1, "token", 1,
-        )
+        ))
 
-        assertNotNull(result)
-        assertEquals("more", result!!.nextPageUrl)
+        assertEquals("more", result.nextPageUrl)
         assertEquals(1, result.items.size)
         val item = result.items.single()
         assertEquals("c1", item.id)
@@ -123,9 +130,10 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val item = JsSourceReview.getReviewDetailAwait(
+        val detail = assertNotNull(JsSourceReview.getReviewDetailAwait(
             source, book, chapter, 1, "", 1,
-        )!!.items.single()
+        ))
+        val item = detail.items.single()
 
         assertEquals("1051979893439332353", item.id)
     }
@@ -156,9 +164,10 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val item = JsSourceReview.getReviewDetailAwait(
+        val detail = assertNotNull(JsSourceReview.getReviewDetailAwait(
             source, book, chapter, 1, "", 1,
-        )!!.items.single()
+        ))
+        val item = detail.items.single()
 
         assertEquals(listOf("作者", "置顶"), item.badges)
         assertEquals("评论内容", item.content)
@@ -192,9 +201,10 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val item = JsSourceReview.getReviewDetailAwait(
+        val detail = assertNotNull(JsSourceReview.getReviewDetailAwait(
             source, book, chapter, 1, "", 1,
-        )!!.items.single()
+        ))
+        val item = detail.items.single()
 
         assertEquals(listOf("r1", "r2"), item.replies.map { it.id })
         assertTrue(item.replies.all { it.replies.isEmpty() })
@@ -224,8 +234,8 @@ class JsSourceReviewTest {
             )
         }
 
-        val replies = JsSourceReview.parseDetailObject(result, chapter.url)!!
-            .items.single().replies
+        val parsed = assertNotNull(JsSourceReview.parseDetailObject(result, chapter.url))
+        val replies = parsed.items.single().replies
 
         assertEquals(2_049, replies.size)
         assertTrue(replies.all { it.replies.isEmpty() })
@@ -246,9 +256,10 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val items = JsSourceReview.getReviewDetailAwait(
+        val detail = assertNotNull(JsSourceReview.getReviewDetailAwait(
             source, book, chapter, 1, "", 1,
-        )!!.items
+        ))
+        val items = detail.items
 
         assertEquals(1, items.size)
         assertEquals("ok", items.single().id)
@@ -272,9 +283,9 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val replies = JsSourceReview.getReviewRepliesAwait(
+        val replies = assertNotNull(JsSourceReview.getReviewRepliesAwait(
             source, book, chapter, 2, "token", "comment-1", 3,
-        )!!
+        ))
 
         assertEquals(listOf("r1", "r2"), replies.map { it.id })
         assertEquals("token:comment-1:3", replies[0].content)

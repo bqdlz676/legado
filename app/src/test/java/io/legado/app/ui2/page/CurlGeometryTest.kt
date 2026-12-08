@@ -30,52 +30,46 @@ class CurlGeometryTest {
 
     @Test
     fun `nearest corner is top left`() {
-        val g = curlFrom(60f, 20f, width, height, threshold)
-        assertNotNull(g)
-        assertEquals(Corner.TopLeft, g!!.corner)
+        val g = assertNotNull(curlFrom(60f, 20f, width, height, threshold))
+        assertEquals(Corner.TopLeft, g.corner)
     }
 
     @Test
     fun `nearest corner is top right`() {
-        val g = curlFrom(240f, 20f, width, height, threshold)
-        assertNotNull(g)
-        assertEquals(Corner.TopRight, g!!.corner)
+        val g = assertNotNull(curlFrom(240f, 20f, width, height, threshold))
+        assertEquals(Corner.TopRight, g.corner)
     }
 
     @Test
     fun `nearest corner is bottom left`() {
-        val g = curlFrom(60f, 180f, width, height, threshold)
-        assertNotNull(g)
-        assertEquals(Corner.BottomLeft, g!!.corner)
+        val g = assertNotNull(curlFrom(60f, 180f, width, height, threshold))
+        assertEquals(Corner.BottomLeft, g.corner)
     }
 
     @Test
     fun `nearest corner is bottom right`() {
-        val g = curlFrom(240f, 180f, width, height, threshold)
-        assertNotNull(g)
-        assertEquals(Corner.BottomRight, g!!.corner)
+        val g = assertNotNull(curlFrom(240f, 180f, width, height, threshold))
+        assertEquals(Corner.BottomRight, g.corner)
     }
 
     @Test
     fun `radius grows with drag distance`() {
-        val near = curlFrom(60f, 20f, width, height, threshold)!!
-        val far = curlFrom(120f, 40f, width, height, threshold)!!
+        val near = assertNotNull(curlFrom(60f, 20f, width, height, threshold))
+        val far = assertNotNull(curlFrom(120f, 40f, width, height, threshold))
         assertTrue(far.radius > near.radius)
     }
 
     @Test
     fun `x out of bounds is clamped into page`() {
-        val g = curlFrom(9999f, 60f, width, height, threshold)
-        assertNotNull(g)
-        assertTrue(g!!.anchorX in 0f..width)
+        val g = assertNotNull(curlFrom(9999f, 60f, width, height, threshold))
+        assertTrue(g.anchorX in 0f..width)
         assertTrue(g.anchorY in 0f..height)
     }
 
     @Test
     fun `y out of bounds is clamped into page`() {
-        val g = curlFrom(60f, 9999f, width, height, threshold)
-        assertNotNull(g)
-        assertTrue(g!!.anchorX in 0f..width)
+        val g = assertNotNull(curlFrom(60f, 9999f, width, height, threshold))
+        assertTrue(g.anchorX in 0f..width)
         assertTrue(g.anchorY in 0f..height)
     }
 
@@ -88,23 +82,22 @@ class CurlGeometryTest {
             240f to 180f,
             150f to 100f,
         ).forEach { (x, y) ->
-            val g = curlFrom(x, y, width, height, threshold)
-            assertNotNull(g)
-            assertTrue(g!!.angle >= 0f)
+            val g = assertNotNull(curlFrom(x, y, width, height, threshold))
+            assertTrue(g.angle >= 0f)
             assertTrue(g.angle <= CurlGeometry.MAX_ANGLE)
         }
     }
 
     @Test
     fun `angle grows with fold progress`() {
-        val near = curlFrom(60f, 20f, width, height, threshold)!!
-        val far = curlFrom(140f, 50f, width, height, threshold)!!
+        val near = assertNotNull(curlFrom(60f, 20f, width, height, threshold))
+        val far = assertNotNull(curlFrom(140f, 50f, width, height, threshold))
         assertTrue(far.angle >= near.angle)
     }
 
     @Test
     fun `anchor matches top left corner`() {
-        val g = curlFrom(60f, 20f, width, height, threshold)!!
+        val g = assertNotNull(curlFrom(60f, 20f, width, height, threshold))
         assertEquals(0f, g.anchorX, 1e-6f)
         assertEquals(0f, g.anchorY, 1e-6f)
     }
@@ -121,14 +114,12 @@ class CurlGeometryTest {
 
     @Test
     fun `negative threshold is coerced and geometry still builds`() {
-        val g = curlFrom(10f, 10f, width, height, -5f)
-        assertNotNull(g)
+        val g = assertNotNull(curlFrom(10f, 10f, width, height, -5f))
     }
 
     @Test
     fun `radius never exceeds short page side`() {
-        val g = curlFrom(240f, 180f, width, height, threshold)
-        assertNotNull(g)
-        assertTrue(g!!.radius <= minOf(width, height))
+        val g = assertNotNull(curlFrom(240f, 180f, width, height, threshold))
+        assertTrue(g.radius <= minOf(width, height))
     }
 }

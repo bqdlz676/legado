@@ -51,9 +51,8 @@ class PlaceGeoTimeDictTest {
         assertTrue(hit.isDefault)
         assertTrue(hit.aliases.contains("晋国"))
 
-        val modern = cands.firstOrNull { it.id == "P057" }
-        assertNotNull("现代晋城应进今址参考层候选", modern)
-        assertFalse(modern!!.isDefault)
+        val modern = assertNotNull("现代晋城应进今址参考层候选", cands.firstOrNull { it.id == "P057" })
+        assertFalse(modern.isDefault)
         assertEquals(ContextAnchor.Confidence.LOW, modern.confidence)
     }
 
@@ -262,27 +261,26 @@ class PlaceGeoTimeDictTest {
     fun `asset soul loop：jin zhou zheng lu resolve correctly at anchor years`() {
         val (idx, _, _) = loadMirror()
 
-        val (jinHit, jinOthers) = idx.resolve("晋", -700)
-        assertNotNull(jinHit)
-        assertEquals("P003", jinHit!!.id)
+        val jinResolved = idx.resolve("晋", -700)
+        val jinHit = assertNotNull(jinResolved.first)
+        assertEquals("P003", jinHit.id)
         assertTrue(idx.isDefault(jinHit, -700))
-        val jincheng = jinOthers.firstOrNull { it.id == "P057" }
-        assertNotNull(jincheng)
-        assertEquals("low", jincheng!!.confidence)
+        val jincheng = assertNotNull(jinResolved.second.firstOrNull { it.id == "P057" })
+        assertEquals("low", jincheng.confidence)
         assertFalse(idx.isDefault(jincheng, -700))
 
-        val (zhouHit, _) = idx.resolve("周", -700)
-        assertNotNull(zhouHit)
-        assertEquals("P042", zhouHit!!.id)
+        val zhouResolved = idx.resolve("周", -700)
+        val zhouHit = assertNotNull(zhouResolved.first)
+        assertEquals("P042", zhouHit.id)
         assertTrue(idx.isDefault(zhouHit, -700))
 
-        val (zhengHit, _) = idx.resolve("郑", -700)
-        assertNotNull(zhengHit)
-        assertEquals("P008", zhengHit!!.id)
+        val zhengResolved = idx.resolve("郑", -700)
+        val zhengHit = assertNotNull(zhengResolved.first)
+        assertEquals("P008", zhengHit.id)
 
-        val (luHit, _) = idx.resolve("鲁", -722)
-        assertNotNull(luHit)
-        assertEquals("P001", luHit!!.id)
+        val luResolved = idx.resolve("鲁", -722)
+        val luHit = assertNotNull(luResolved.first)
+        assertEquals("P001", luHit.id)
     }
 
     @Test
