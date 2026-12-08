@@ -3,6 +3,11 @@ package io.legado.app.lib.theme
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * 工具栏底色选择纯计算单测（纯 JVM，只用 org.junit；夹具色值在测试内定义）。
+ *
+ * 口径：透明栏取背景色保证内容可见，非透明栏取主色；两条分支各落一个具体色值断言。
+ */
 class ToolbarContrastTest {
 
     @Test
