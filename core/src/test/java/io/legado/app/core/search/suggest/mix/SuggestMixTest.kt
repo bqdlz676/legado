@@ -89,7 +89,7 @@ class SuggestMixTest {
     @Test
     fun mix_limitZeroReturnsEmpty() {
         val result = SuggestMix.mix(listOf(item(SuggestSource.HISTORY, "a", 5)), limit = 0)
-        assertTrue(result.items.isEmpty())
+        assertEquals(0, result.items.size)
         assertEquals(0, result.deduped)
     }
 
@@ -144,14 +144,14 @@ class SuggestMixTest {
         trace.markFallback()
         val snapshot = trace.snapshot()
         assertEquals(2, snapshot.deduped)
-        assertTrue(snapshot.fallback)
+        assertEquals(true, snapshot.fallback)
     }
 
     @Test
     fun trace_emptySnapshotZeroes() {
         val snapshot = SuggestTrace.empty().snapshot()
         assertEquals(0, snapshot.deduped)
-        assertFalse(snapshot.fallback)
+        assertEquals(false, snapshot.fallback)
         assertTrue(snapshot.contributions.values.all { it == 0 })
     }
 }

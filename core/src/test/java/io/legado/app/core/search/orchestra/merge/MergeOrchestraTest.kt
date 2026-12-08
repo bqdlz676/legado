@@ -117,11 +117,11 @@ class MergeOrchestraTest {
         val (merged, trace) = MergeHits.merge(emptyList())
         val (kept, afterTrace) = MergeLimit.apply(merged, 3, 5, trace)
 
-        assertTrue(merged.isEmpty())
-        assertTrue(kept.isEmpty())
+        assertEquals(0, merged.size)
+        assertEquals(0, kept.size)
         assertEquals(0, trace.inputCount)
         assertEquals(0, trace.dedupCount)
-        assertTrue(trace.perBookKept.isEmpty())
+        assertEquals(0, trace.perBookKept.size)
         assertEquals(0, afterTrace.droppedTotal)
     }
 }

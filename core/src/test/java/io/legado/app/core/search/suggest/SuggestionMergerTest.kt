@@ -2,6 +2,7 @@ package io.legado.app.core.search.suggest
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -41,7 +42,7 @@ class SuggestionMergerTest {
         assertEquals("字库补", top.source)
 
         val trace = result.traces[SuggestionMerger.traceKey(SuggestKind.Char, "ren")]
-        assertTrue(trace != null)
+        assertNotNull("跨域压制痕", trace)
         assertEquals(1, trace!!.suppressed.size)
         assertEquals("字库", trace.suppressed.single().source)
         assertEquals(700, trace.suppressed.single().score)
@@ -131,7 +132,7 @@ class SuggestionMergerTest {
             elapsedMs = mapOf("慢库" to 300L),
         )
 
-        assertFalse(invoked)
+        assertEquals(false, invoked)
         assertEquals(1, result.skipped.size)
         assertEquals(SuggestionBudget.RejectReason.TIMEOUT, result.skipped.single().reason)
         assertEquals(1, result.entries.size)
@@ -160,17 +161,17 @@ class SuggestionMergerTest {
     @Test
     fun emptyProviders_returnsEmptyNoThrow() {
         val result = SuggestionMerger.merge(query = "x", providers = emptyList())
-        assertTrue(result.entries.isEmpty())
-        assertTrue(result.failures.isEmpty())
-        assertTrue(result.skipped.isEmpty())
-        assertTrue(result.traces.isEmpty())
+        assertEquals(0, result.entries.size)
+        assertEquals(0, result.failures.size)
+        assertEquals(0, result.skipped.size)
+        assertEquals(0, result.traces.size)
     }
 
     /** 预算配额：已用次数达配额 → QUOTA_EXHAUSTED 拒绝。 */
     @Test
     fun budget_quotaExhausted_rejected() {
         val verdict = SuggestionBudget.evaluate(maxElapsedMs = 200, maxCalls = 1, elapsedMs = 0L, callsUsed = 1)
-        assertTrue(verdict is SuggestionBudget.Verdict.Rejected)
+        assertEquals(true, verdict is SuggestionBudget.Verdict.Rejected)
         assertEquals(
             SuggestionBudget.RejectReason.QUOTA_EXHAUSTED,
             (verdict as SuggestionBudget.Verdict.Rejected).reason,
@@ -180,7 +181,7 @@ class SuggestionMergerTest {
     /** 预算放行：耗时与次数均在配额内 → Allow。 */
     @Test
     fun budget_withinBudget_allowed() {
-        assertTrue(
+        assertEquals(true,
             SuggestionBudget.evaluate(maxElapsedMs = 200, maxCalls = 1, elapsedMs = 199L, callsUsed = 0)
                     is SuggestionBudget.Verdict.Allow,
         )
@@ -225,7 +226,7 @@ class SuggestionMergerTest {
         )
         assertEquals(1, result.entries.size)
         assertEquals("c3", result.entries.single().id)
-        assertTrue(result.failures.isEmpty())
+        assertEquals(0, result.failures.size)
     }
 
     /** explain 无压制时只报来源与原始分，不出现压制分句。 */

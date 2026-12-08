@@ -39,8 +39,8 @@ class AhoCorasickTest {
     fun `空模式表可扫描空机不抛`() {
         // 红点：空表 build 抛异常，或 scan 吐出臆造命中；本表必须为空且不抛。
         val ac = AhoCorasick.build(emptyList())
-        assertTrue(ac.scan("随便什么文字").isEmpty())
-        assertTrue(ac.scan("").isEmpty())
+        assertEquals(0, ac.scan("随便什么文字").size)
+        assertEquals(0, ac.scan("").size)
     }
 
     @Test
@@ -62,7 +62,7 @@ class AhoCorasickTest {
     fun `未出现的模式绝不返回命中`() {
         // 红点：失败链误吐不存在的词，本表非空即红。
         val ac = AhoCorasick.build(listOf("李白", "长安"))
-        assertTrue(ac.scan("杜甫作诗").isEmpty())
+        assertEquals(0, ac.scan("杜甫作诗").size)
     }
 
     @Test

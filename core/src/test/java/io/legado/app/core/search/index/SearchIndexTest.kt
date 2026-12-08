@@ -18,13 +18,13 @@ class SearchIndexTest {
     /** 空串返回空表：若产空词项，倒排表会挂空键。 */
     @Test
     fun `tokenize empty text returns empty list`() {
-        assertTrue(Tokenizer.tokenize("").isEmpty())
+        assertEquals(0, Tokenizer.tokenize("").size)
     }
 
     /** 纯标点空白也是空表：标点只做切分丢弃，不进索引。 */
     @Test
     fun `tokenize punctuation only returns empty list`() {
-        assertTrue(Tokenizer.tokenize("，。！ ？、").isEmpty())
+        assertEquals(0, Tokenizer.tokenize("，。！ ？、").size)
     }
 
     /** 单字中文只出单字：无相邻字可滑窗。 */
@@ -127,7 +127,7 @@ class SearchIndexTest {
     fun `unknown term postings is empty`() {
         val index = InvertedIndex()
         index.add(doc("d1", "松风"))
-        assertTrue(index.postings("云起").isEmpty())
+        assertEquals(0, index.postings("云起").size)
     }
 
     // ── 统计 monoid ───────────────────────────────────────

@@ -18,8 +18,8 @@ class ViewOrchestraTest {
         assertEquals("bar baz qux", snippet.text) // 刀口在空格词界处收住
         assertEquals(4, snippet.hitStart) // baz 在片段内 4 起始
         assertEquals(7, snippet.hitEnd)
-        assertTrue(snippet.trimmedLeft) // 左侧真切掉了前文
-        assertFalse(snippet.trimmedRight) // 贴段尾，右侧未裁
+        assertEquals(true, snippet.trimmedLeft) // 左侧真切掉了前文
+        assertEquals(false, snippet.trimmedRight) // 贴段尾，右侧未裁
     }
 
     @Test
@@ -29,8 +29,8 @@ class ViewOrchestraTest {
         assertEquals("", snippet.text)
         assertEquals(0, snippet.hitStart)
         assertEquals(0, snippet.hitEnd)
-        assertFalse(snippet.trimmedLeft)
-        assertFalse(snippet.trimmedRight)
+        assertEquals(false, snippet.trimmedLeft)
+        assertEquals(false, snippet.trimmedRight)
     }
 
     @Test
@@ -94,9 +94,9 @@ class ViewOrchestraTest {
 
         assertEquals(4, first.totalPages) // ceil(10/3)
         assertEquals(3, first.items.size)
-        assertTrue(first.hasMore)
+        assertEquals(true, first.hasMore)
         assertEquals(1, last.items.size) // 末页只余 1 条，不补空
-        assertFalse(last.hasMore)
+        assertEquals(false, last.hasMore)
         assertEquals(10, last.total)
     }
 
@@ -114,8 +114,8 @@ class ViewOrchestraTest {
         val page = HitPage.paginate(emptyList<Int>(), pageIndex = 0, pageSize = 3)
 
         assertEquals(0, page.totalPages)
-        assertTrue(page.items.isEmpty())
-        assertFalse(page.hasMore)
+        assertEquals(0, page.items.size)
+        assertEquals(false, page.hasMore)
     }
 
     // ---- HitEmpty ----
@@ -129,7 +129,7 @@ class ViewOrchestraTest {
         )
 
         assertEquals(EmptyReason.NO_MATCH, state.reason)
-        assertTrue(state.retryable)
+        assertEquals(true, state.retryable)
         assertEquals(listOf("水浒", "西游", "三国"), state.suggestions) // 原查询剔除、重复去重
         assertTrue(state.suggestions.isNotEmpty()) // 禁空列表裸奔
     }
@@ -147,7 +147,7 @@ class ViewOrchestraTest {
         val state = HitEmpty.emptyQuery()
 
         assertEquals(EmptyReason.EMPTY_QUERY, state.reason)
-        assertFalse(state.retryable)
+        assertEquals(false, state.retryable)
         assertTrue(state.suggestions.isNotEmpty())
     }
 }
