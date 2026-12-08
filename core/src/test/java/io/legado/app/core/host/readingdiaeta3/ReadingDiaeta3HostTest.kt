@@ -198,4 +198,47 @@ class ReadingDiaeta3HostTest {
         val emptySnap = Readingdiaeta3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains rejected cramped idempotent counters`() {
+        val h = host()
+        h.dispatch(Readingdiaeta3Event.SetCourt(4000))
+        h.dispatch(Readingdiaeta3Event.SetRooms(6))
+        h.dispatch(Readingdiaeta3Event.SetCourt(2800))
+        h.dispatch(Readingdiaeta3Event.SetCourt(2800))
+        h.dispatch(Readingdiaeta3Event.Reset)
+        assertEquals(Readingdiaeta3Stage.Empty, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(1, h.stats.crampedCount)
+        assertEquals(1, h.stats.idempotentCount)
+    }
+
+    @Test
+    fun `mixed batch tallies event success clamped`() {
+        val h = host()
+        h.dispatch(Readingdiaeta3Event.SetRooms(0))
+        h.dispatch(Readingdiaeta3Event.SetCourt(1000))
+        h.dispatch(Readingdiaeta3Event.SetRooms(6))
+        val snap = h.stats.snapshot()
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(2, snap["clampedCount"])
+    }
+
+    @Test
+    fun `court before rooms does not count as success`() {
+        val h = host()
+        h.dispatch(Readingdiaeta3Event.SetCourt(4000))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(0, h.stats.successCount)
+    }
+
+    @Test
+    fun `repeat rejected court before rooms keeps empty stage`() {
+        val h = host()
+        h.dispatch(Readingdiaeta3Event.SetCourt(4000))
+        h.dispatch(Readingdiaeta3Event.SetCourt(5000))
+        assertEquals(Readingdiaeta3Stage.Empty, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+    }
 }
