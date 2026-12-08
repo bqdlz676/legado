@@ -150,4 +150,46 @@ class LastfitstepHostTest {
         assertEquals(0, summary.total)
         assertEquals(0.0, stats.thickRatio(summary), 1e-9)
     }
+
+    /** 厚底及以上档占比按 G3/G4 折算。 */
+    @Test
+    fun `厚底占比为厚底特厚比合法件`() {
+        val results = listOf(host.judge(3.0), host.judge(5.0), host.judge(8.0), host.judge(0.0))
+        val summary = stats.summarize(results)
+        assertEquals(1.0 / 3.0, stats.thickRatio(summary), 1e-9)
+    }
+
+    /** 批次总工时按合法件档位工时求和。 */
+    @Test
+    fun `批次总工时为各档工时之和`() {
+        val results = listOf(host.judge(3.0), host.judge(5.0), host.judge(8.0))
+        assertEquals(8.0, stats.totalWorkload(results), 1e-9)
+    }
+
+    /** 最忙阶段取积压条数最多的阶段码。 */
+    @Test
+    fun `最忙阶段为排队最多工序`() {
+        val results = listOf(host.judge(3.0), host.judge(5.0), host.judge(8.0))
+        assertEquals(LastfitstepStage.STITCH_SOLE.code, stats.busiestStage(results))
+    }
+
+    /** 预估工时合法件取档位工时，非法件回零。 */
+    @Test
+    fun `预估工时随档位工时非法回零`() {
+        assertEquals(4.5, host.estimateLeadTime(8.0), 1e-9)
+        assertEquals(0.0, host.estimateLeadTime(0.0), 1e-9)
+    }
+
+    /** 空批次平均工时回零。 */
+    @Test
+    fun `空批平均工时回零`() {
+        assertEquals(0.0, stats.averageWorkload(emptyList()), 1e-9)
+    }
+
+    /** 档码反查未知码返回 null。 */
+    @Test
+    fun `档码反查未知码为空`() {
+        assertEquals(LastfitstepGrade.THIN, host.gradeByCode("G1"))
+        assertNull(host.gradeByCode("G99"))
+    }
 }

@@ -153,4 +153,54 @@ class Layout2Test {
         assertEquals(0L, LayoutStats.Empty.hitCount)
         assertEquals(0.0, LayoutStats.Empty.hitRate, 1.0e-12)
     }
+
+    /** 小容量测量缓存超上限踢最久未用宽。 */
+    @Test
+    fun `small measure cache evicts eldest beyond capacity`() {
+        val measure = Measure(maxEntries = 2)
+        measure.measure(1) { it * 10 }
+        measure.measure(2) { it * 10 }
+        measure.measure(3) { it * 10 }
+        val recheck = measure.measure(1) { it * 10 }
+        assertFalse(recheck.hit)
+    }
+
+    /** 缓存淘汰后持条数不超容量。 */
+    @Test
+    fun `cache size stays within capacity after eviction`() {
+        val cache = Cache2<String, Int>(capacity = 3)
+        cache.put("a", 1)
+        cache.put("b", 2)
+        cache.put("c", 3)
+        cache.put("d", 4)
+        assertEquals(3, cache.size())
+    }
+
+    /** 全部命中时命中率为一。 */
+    @Test
+    fun `all hits yield full hit rate`() {
+        val recorder = LayoutStatsRecorder()
+        recorder.recordMeasure(hit = true, invalid = false)
+        recorder.recordMeasure(hit = true, invalid = false)
+        assertEquals(1.0, recorder.snapshot().hitRate, 1.0e-12)
+    }
+
+    /** 全部未命中时命中率回落零。 */
+    @Test
+    fun `all misses yield zero hit rate`() {
+        val recorder = LayoutStatsRecorder()
+        recorder.recordMeasure(hit = false, invalid = false)
+        recorder.recordMeasure(hit = false, invalid = false)
+        assertEquals(0.0, recorder.snapshot().hitRate, 1.0e-12)
+    }
+
+    /** 负宽重复送入仍判 invalid，不回填缓存标命中。 */
+    @Test
+    fun `negative width never lands in cache`() {
+        val measure = Measure()
+        measure.measure(-1) { it }
+        val second = measure.measure(-1) { it }
+        assertTrue(second.invalid)
+        assertFalse(second.hit)
+    }
 }
