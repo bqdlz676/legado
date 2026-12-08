@@ -6,7 +6,6 @@ import io.legado.app.ui.book.read.ink.ReaderSheetExitPhase
 import io.legado.app.ui.config.settings.SheetExitController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -38,12 +37,12 @@ class B29R1HandleFileSheetExitTest {
         val controller = newController(gate)
 
         gate.open()
-        assertTrue(controller.visible)
-        assertTrue(controller.isComposed)
+        assertEquals(true, controller.visible)
+        assertEquals(true, controller.isComposed)
 
         gate.beginExit()
         assertFalse(controller.visible)
-        assertTrue(controller.isComposed) // 关闭瞬间子树保留，播组件内离场动画。
+        assertEquals(true, controller.isComposed) // 关闭瞬间子树保留，播组件内离场动画。
     }
 
     @Test
@@ -57,7 +56,7 @@ class B29R1HandleFileSheetExitTest {
 
         assertFalse(controller.visible)
         assertFalse(controller.isComposed)
-        assertTrue(controller.canOpen)
+        assertEquals(true, controller.canOpen)
         assertFalse(controller.isExiting)
     }
 
@@ -90,9 +89,9 @@ class B29R1HandleFileSheetExitTest {
         // 再用 EXITING 段四态位组合判迁移成功（visible=false 且 isComposed=true 且 canOpen=false 且 isExiting=true）。
         controller.beginExit()
 
-        assertTrue(controller.isExiting)
+        assertEquals(true, controller.isExiting)
         assertFalse(controller.visible)
-        assertTrue(controller.isComposed)
+        assertEquals(true, controller.isComposed)
         assertFalse(controller.canOpen)
     }
 
@@ -112,7 +111,7 @@ class B29R1HandleFileSheetExitTest {
         assertFalse(controller.isComposed)
         assertFalse(controller.visible)
         assertFalse(controller.isExiting)
-        assertTrue(controller.canOpen)
+        assertEquals(true, controller.canOpen)
     }
 
     @Test
@@ -135,9 +134,9 @@ class B29R1HandleFileSheetExitTest {
 
         gate.open()
 
-        assertTrue(gate.visible)
-        assertTrue(gate.isComposed)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.visible)
+        assertEquals(true, gate.isComposed)
+        assertEquals(true, gate.canOpen)
     }
 
     @Test
@@ -148,7 +147,7 @@ class B29R1HandleFileSheetExitTest {
         gate.beginExit()
 
         // 关闭瞬间子树保留：离场段仍按原内容组合；可见性已翻 false，播组件内离场动画。
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
         assertFalse(gate.visible)
         assertFalse(gate.canOpen)
     }
@@ -163,11 +162,11 @@ class B29R1HandleFileSheetExitTest {
 
         assertFalse(gate.isComposed)
         assertFalse(gate.visible)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.canOpen)
 
         gate.open()
-        assertTrue(gate.visible)
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.visible)
+        assertEquals(true, gate.isComposed)
     }
 
     private fun newController(gate: NoteDialogExitGate = NoteDialogExitGate()) =
