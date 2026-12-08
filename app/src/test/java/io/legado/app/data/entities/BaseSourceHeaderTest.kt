@@ -4,9 +4,12 @@ import com.script.ScriptBindings
 import kotlinx.coroutines.CancellationException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 书源头部脚本接线验收：legacy JSON / 空白混大小写包裹脚本可解析，取消异常向上透传且不写规则错误日志；
+ * 桩件 TestSource 替代真实脚本环境，不触网。
+ */
 class BaseSourceHeaderTest {
 
     @Test
@@ -17,7 +20,7 @@ class BaseSourceHeaderTest {
 
         assertEquals("https://example.com/", headers["Referer"])
         assertEquals("test", headers["User-Agent"])
-        assertTrue(source.logs.isEmpty())
+        assertEquals(emptyList<String>(), source.logs)
     }
 
     @Test
@@ -33,7 +36,7 @@ class BaseSourceHeaderTest {
             listOf("({ 'X-Test': 'tag' })", "({ 'X-Test': 'prefix' })"),
             source.evaluatedScripts,
         )
-        assertTrue(source.logs.isEmpty())
+        assertEquals(emptyList<String>(), source.logs)
     }
 
     @Test
@@ -46,7 +49,7 @@ class BaseSourceHeaderTest {
         assertThrows(CancellationException::class.java) {
             source.getHeaderMap()
         }
-        assertTrue(source.logs.isEmpty())
+        assertEquals(emptyList<String>(), source.logs)
     }
 
     private class TestSource : BaseSource {

@@ -51,8 +51,8 @@ class ArtifactAcIndexTest {
     @Test
     fun `空词表构建不抛异常扫描与精确匹配均为空`() {
         val index = ArtifactAcIndex(emptyList())
-        assertEquals(emptyList<AcHit>(), index.scanLongest("任意文本 abc 山水"))
-        assertEquals(emptyList<AcHit>(), index.occurrences("任意文本 abc"))
+        assertEquals(emptyList<ArtifactAcIndex.AcHit>(), index.scanLongest("任意文本 abc 山水"))
+        assertEquals(emptyList<ArtifactAcIndex.AcHit>(), index.occurrences("任意文本 abc"))
         // 构造一个不可能命中任何种子的 ASCII 占位串：空索引场景下任意查询都应为空，
         // 断言仍真实调用 exactMatches 并核验返回空列表，不是恒真空转。
         assertEquals(emptyList<ArtifactEntry>(), index.exactMatches("__no_such_entry__"))
