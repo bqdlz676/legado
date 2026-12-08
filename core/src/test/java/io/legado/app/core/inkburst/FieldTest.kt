@@ -80,6 +80,17 @@ class FieldTest {
     }
 
     @Test
+    fun `pair at exact radius boundary carries no repulsion`() {
+        // 红点：边界写成严格大于，恰在半径 10.0 上的近邻被误算排斥。
+        val items = listOf(particle(1, 0.0, 0.0), particle(2, 10.0, 0.0))
+        val deltas = Repulsion.compute(items, radius = 10.0, strength = 1.0)
+        for (d in deltas) {
+            assertTrue(kotlin.math.abs(d.dx) < 1e-9)
+            assertTrue(kotlin.math.abs(d.dy) < 1e-9)
+        }
+    }
+
+    @Test
     fun `non positive radius returns empty deltas`() {
         val items = listOf(particle(1, 0.0, 0.0), particle(2, 1.0, 0.0))
         assertTrue(Repulsion.compute(items, radius = 0.0, strength = 1.0).isEmpty())

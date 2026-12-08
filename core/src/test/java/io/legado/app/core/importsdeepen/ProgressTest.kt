@@ -91,6 +91,18 @@ class ProgressTest {
         assertEquals(0.5, r.progress, 1e-9)
     }
 
+    /** 满额：两条全部成功，分位封顶 1.0。 */
+    @Test
+    fun progress_full_batch_caps_at_one() {
+        val tracker = ProgressTracker()
+        tracker.begin(2, 1000L)
+        tracker.recordSuccess(1000L)
+        tracker.recordSuccess(1001L)
+        val r = tracker.snapshot(1001L)
+        assertEquals(1.0, r.progress, 1e-9)
+        assertEquals(2, r.count.done)
+    }
+
     /** 单调不回退：先出一次快照，再入账后快照分位不低于前一次。 */
     @Test
     fun progress_monotonic() {

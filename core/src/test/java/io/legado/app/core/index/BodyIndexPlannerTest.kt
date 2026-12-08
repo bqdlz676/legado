@@ -300,6 +300,15 @@ class BodyIndexPlannerTest {
     }
 
     @Test
+    fun `frozen constants match production values`() {
+        assertEquals("BIGRAM", BodyIndexPlanner.TOKEN_MODE)
+        assertEquals(4096, BodyIndexPlanner.DEFAULT_SHARD_CHAR_LIMIT)
+        assertEquals(0.30, BodyIndexPlanner.REBUILD_MODIFIED_RATIO, 1e-12)
+        assertEquals(8L, BodyIndexPlanner.BYTES_PER_ENTRY)
+        assertEquals(32L, BodyIndexPlanner.BYTES_PER_SHARD)
+    }
+
+    @Test
     fun `首建预估体积为正 总片数等于新片数`() {
         val plan = planOfNormal(
             BodyIndexPlanner.plan(listOf(chapter(0, "春秋左传")), 4096, null, changes()),
