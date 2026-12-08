@@ -7,7 +7,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -38,7 +37,7 @@ class ReaderSheetStateRestoreTest {
     @Test
     fun `场景一 进程重建 守卫基线纯数据保存恢复后逐项相等判 true`() {
         val before = ReaderSheetGuard()
-        assertTrue(before.open(snap(scroll = 320), alreadyOpen = false))
+        assertEquals(true, before.open(snap(scroll = 320), alreadyOpen = false))
         val savedBaseline = before.saveBaseline()
 
         // 进程重建：全新守卫从保存的纯数据基线恢复，无 Bundle / Context 依赖。
@@ -86,7 +85,7 @@ class ReaderSheetStateRestoreTest {
         state.open(live, snap(scroll = 320))
 
         assertSame(live, state.request)
-        assertTrue(state.isOpen)
+        assertEquals(true, state.isOpen)
     }
 
     @Test
@@ -125,7 +124,7 @@ class ReaderSheetStateRestoreTest {
         state.dismiss(snap(scroll = 999))
 
         assertSame(first, state.exitRequest)
-        assertTrue(state.isExiting)
+        assertEquals(true, state.isExiting)
         assertNull(state.request)
     }
 
@@ -140,7 +139,7 @@ class ReaderSheetStateRestoreTest {
 
         assertSame(first, state.exitRequest)
         assertNull(state.request)
-        assertTrue(state.isExiting)
+        assertEquals(true, state.isExiting)
     }
 
     @Test
