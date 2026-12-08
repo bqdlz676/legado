@@ -133,4 +133,22 @@ class StelaFormHostTest {
         assertFalse(result.valid)
         assertEquals(StelaFormCode.NEGATIVE_DIMENSION, result.code)
     }
+
+    // 主路径：单字格压在最小字格 6.0 等号，合法不判过密。
+    @Test
+    fun `cell at min six equal accepted`() {
+        val result = host.analyze(StelaFormInput(heightMm = 24.0, widthMm = 24.0, rows = 4, cols = 4))
+        assertTrue(result.valid)
+        assertEquals(StelaFormCode.OK, result.code)
+        assertEquals(6.0, result.cellWidthMm, 1e-9)
+        assertEquals(6.0, result.cellHeightMm, 1e-9)
+    }
+
+    // 边界：碑面尺寸压在上限 100000.0 等号，合法不判极巨。
+    @Test
+    fun `dimension at max equal accepted`() {
+        val result = host.analyze(StelaFormInput(heightMm = 100000.0, widthMm = 100000.0, rows = 1, cols = 1))
+        assertTrue(result.valid)
+        assertEquals(1L, result.capacity)
+    }
 }
