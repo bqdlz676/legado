@@ -16,6 +16,9 @@ import io.legado.app.core.host.tocsearch.TocSearchStats
  * - Next 到末尾回绕到 0，Prev 到 0 回绕到末尾，均计 wrapped；
  * - 空 matched 时 Next / Prev 被拒计 rejected；
  * - 三态 Ready / Degraded(有 wrapped) / Empty(无目录) / Failed。
+ *
+ * 为什么这样做：匹配、回绕与游标规则收口在本类，壳层只发事件、不就地改快照；
+ * 纯 JVM 口径，不读系统钟、不依赖平台类型。
  */
 class TocSearchHost {
 

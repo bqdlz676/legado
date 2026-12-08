@@ -174,4 +174,26 @@ class TouranchorHostTest {
         assertTrue(stats.snapshot().containsKey("degraded"))
         assertEquals(0, TouranchorStats.Empty.snapshot()["right"])
     }
+
+    // 主路径：目标 x 为 0 等号为非负下限，合法采纳，不判非法。
+    @Test
+    fun `zero target x equal lower bound valid`() {
+        val host = TouranchorHost()
+        val result = host.accept(
+            TouranchorEvent.Frame(TouranchorRect(0, 700, 300, 200), 300, 160, 1080, 1920),
+        )
+        assertEquals(TouranchorMark.OK, result.mark)
+        assertEquals(0, host.state().target!!.x)
+    }
+
+    // 边界：屏宽恰为上限 4096 等号，不触发上限钳位，原样落账。
+    @Test
+    fun `screen max size equal upper bound not clamped`() {
+        val host = TouranchorHost()
+        host.accept(
+            TouranchorEvent.Frame(TouranchorRect(10, 10, 100, 100), 200, 120, 4096, 4096),
+        )
+        assertEquals(4096, host.state().screenW)
+        assertEquals(4096, host.state().screenH)
+    }
 }
