@@ -166,4 +166,18 @@ class SolewearweightHostTest {
         assertEquals(100.0, score, 1e-9)
         assertFalse(score > 100.0)
     }
+
+    // 主路径：耐穿指数 0.0 为下限等号合法，不被钳制，得分归零。
+    @Test
+    fun `耐穿零分下限等号不钳`() {
+        val score = host.durabilityScore(0.0)
+        assertEquals(0.0, score, 1e-9)
+    }
+
+    // 边界：耐穿指数 100.0 为上限等号合法，不被钳制，仍为满分。
+    @Test
+    fun `耐穿满分上限等号不钳`() {
+        val score = host.durabilityScore(100.0)
+        assertEquals(100.0, score, 1e-9)
+    }
 }

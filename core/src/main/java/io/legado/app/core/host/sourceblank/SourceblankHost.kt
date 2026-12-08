@@ -2,6 +2,8 @@ package io.legado.app.core.host.sourceblank
 
 /**
  * 书源空态判定宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+ * 为什么这样做：空态归类与建议项收口在本类，壳层只交书源摘要与自定义建议、不就地改状态；
+ * 纯 JVM 口径，不读系统钟、不依赖平台类型。
  *
  * 判定口径：
  * - 过滤后无条目 → NoSource；有条目但无一启用 → AllDisabled；

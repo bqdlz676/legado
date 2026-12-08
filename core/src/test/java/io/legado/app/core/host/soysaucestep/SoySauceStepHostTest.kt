@@ -180,4 +180,22 @@ class SoySauceStepHostTest {
         val decision = host.decide(StepSample(18.0, 1.0))
         assertEquals("酒化", decision.stageLabel)
     }
+
+    // 主路径：糖度 0.0 为非负下限等号合法，落制曲阶，错误码 OK。
+    @Test
+    fun sugarZeroLowerBoundValid() {
+        val decision = host.decide(StepSample(0.0, 0.2))
+        assertEquals(StepStage.MAKING_KOJI, decision.stage)
+        assertEquals(SugarTier.SUGAR_T1, decision.sugarTier)
+        assertEquals(StepErrorCode.OK, decision.errorCode)
+    }
+
+    // 边界：酸度 0.0 为非负下限等号合法，酸档 T1，不触发降级。
+    @Test
+    fun acidZeroLowerBoundValid() {
+        val decision = host.decide(StepSample(10.0, 0.0))
+        assertEquals(AcidTier.ACID_T1, decision.acidTier)
+        assertFalse(decision.demotedByAcid)
+        assertEquals(StepErrorCode.OK, decision.errorCode)
+    }
 }

@@ -222,4 +222,24 @@ class SpirittabletformHostTest {
         assertEquals(0, snap["nanCount"])
         assertEquals(0, snap["oversizeCount"])
     }
+
+    // 主路径：面阔恰为极巨上限 MAX_DIM 等号合法，不判 OVERSIZE，落 Ready。
+    @Test
+    fun `width at max dim equal stays ready`() {
+        val h = host()
+        inspect(h, SpirittabletformHost.MAX_DIM, 6.0, 4)
+        assertEquals(FormErrCode.OK, h.state.errCode)
+        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(0, h.stats.oversizeCount)
+    }
+
+    // 边界：进深恰为极巨上限 MAX_DIM 等号合法，不判 OVERSIZE，落 Ready。
+    @Test
+    fun `depth at max dim equal stays ready`() {
+        val h = host()
+        inspect(h, 6.0, SpirittabletformHost.MAX_DIM, 4)
+        assertEquals(FormErrCode.OK, h.state.errCode)
+        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(0, h.stats.oversizeCount)
+    }
 }

@@ -164,4 +164,25 @@ class SourceblankHostTest {
         assertEquals(0, SourceblankStats.Empty.snapshot()["invalid"])
         assertEquals(setOf("events", "custom", "fallback", "invalid", "degraded"), host.stats().snapshot().keys)
     }
+
+    // 主路径：建议上限 1 为下限等号合法，三条自定义建议只留首条。
+    @Test
+    fun `suggestion limit one lower bound keeps first`() {
+        val host = SourceblankHost(maxSuggestions = 1)
+        val result = evaluate(
+            emptyList(),
+            custom = listOf("甲", "乙", "丙"),
+            host,
+        )
+        assertEquals(listOf("甲"), snapshotOf(result).suggestions)
+    }
+
+    // 边界：建议上限 8 为上限等号合法，八条自定义建议全部保留不截断。
+    @Test
+    fun `suggestion limit eight upper bound keeps all`() {
+        val host = SourceblankHost(maxSuggestions = 8)
+        val custom = listOf("一", "二", "三", "四", "五", "六", "七", "八")
+        val result = evaluate(emptyList(), custom = custom, host)
+        assertEquals(8, snapshotOf(result).suggestions.size)
+    }
 }
