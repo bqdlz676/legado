@@ -84,11 +84,10 @@ class ReadingcasementHost {
     /** 上一条原始角度；用于判据⑤幂等比对。 */
     private var lastRawAngle: Float? = null
 
-    /** 当前逆光标记（快照回读）。 */
-    private var backlit: Boolean = false
-
     /** 降级置位：发生过 clamped / backlit 即保持，Reset 才清。 */
     private var degraded: Boolean = false
+    /** ④ 的负向标记上次值：用于 false→true 跃迁落账，Reset 清。 */
+    private var backlit: Boolean = false
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadingcasementEvent): CasementState {
@@ -139,9 +138,7 @@ class ReadingcasementHost {
             }
             else -> lastMark = ReadingcasementMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -189,21 +186,19 @@ class ReadingcasementHost {
             }
             else -> lastMark = ReadingcasementMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
 
     private fun onReset(): CasementState {
+        backlit = false
         width = WIDTH_MIN
         angle = ANGLE_MIN
         widthSet = false
         angleSet = false
         lastRawWidth = null
         lastRawAngle = null
-        backlit = false
         degraded = false
         stage = ReadingcasementStage.Empty
         reason = null
@@ -236,12 +231,11 @@ class ReadingcasementHost {
     }
 
     private fun publish(): CasementState {
-        // 未设态下发显式空快照：派生通风量归 0、坏布尔 false；统计字段保留不清零。
-        val ventilation = if (widthSet) computeVentilation() else 0f
+        val ventilation = computeVentilation()
         state = CasementState(
             spec = CasementSpec(sashWidthDp = width, openAngleDeg = angle),
             ventilation = ventilation,
-            backlit = widthSet && angleSet && backlit,
+            backlit = angleSet && backlit,
         )
         return state
     }

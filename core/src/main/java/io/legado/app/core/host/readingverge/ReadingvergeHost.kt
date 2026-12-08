@@ -75,11 +75,10 @@ class ReadingvergeHost {
     /** 当前页高（dp，钳制后）。 */
     private var pageHeightDp: Float = 0f
 
-    /** 当前溢出标记（快照回读）。 */
-    private var overflow: Boolean = false
-
     /** 降级置位：发生过 clamped / overflow 即保持，Reset 才清。 */
     private var degraded: Boolean = false
+    /** ④ 的负向标记上次值：用于 false→true 跃迁落账，Reset 清。 */
+    private var overflow: Boolean = false
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadingvergeEvent): VergeState {
@@ -165,11 +164,11 @@ class ReadingvergeHost {
     }
 
     private fun onReset(): VergeState {
+        overflow = false
         countSet = false
         noteCount = 0
         heightSet = false
         pageHeightDp = 0f
-        overflow = false
         degraded = false
         stage = ReadingvergeStage.Empty
         reason = null

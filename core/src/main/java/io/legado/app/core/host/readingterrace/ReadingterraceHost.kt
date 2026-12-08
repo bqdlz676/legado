@@ -81,11 +81,10 @@ class ReadingterraceHost {
     /** 上一条原始围板高；用于判据⑤幂等比对。 */
     private var lastRawParapet: Float? = null
 
-    /** 当前外露标记（快照回读）。 */
-    private var exposed: Boolean = false
-
     /** 降级置位：发生过 clamped / exposed 即保持，Reset 才清。 */
     private var degraded: Boolean = false
+    /** ④ 的负向标记上次值：用于 false→true 跃迁落账，Reset 清。 */
+    private var exposed: Boolean = false
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadingterraceEvent): TerraceState {
@@ -195,13 +194,13 @@ class ReadingterraceHost {
     }
 
     private fun onReset(): TerraceState {
+        exposed = false
         width = WIDTH_MIN
         parapet = PARA_MIN
         hasWidth = false
         parapetSet = false
         lastRawWidth = null
         lastRawParapet = null
-        exposed = false
         degraded = false
         stage = ReadingterraceStage.Empty
         reason = null
