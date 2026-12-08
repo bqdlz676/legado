@@ -164,4 +164,22 @@ class ReadingchartophylaxHostTest {
         val emptySnap = ReadingchartophylaxStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingchartophylaxHost()
+        h.dispatch(ReadingchartophylaxEvent.SetCapsae(30))
+        h.dispatch(ReadingchartophylaxEvent.SetSeal(3))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设函匣、印级未设，印级项取 0，authority 折算 30/60×0.4 = 0.2，不判滞办。
+    @Test
+    fun `capsae only blends seal zero part`() {
+        val h = ReadingchartophylaxHost()
+        h.dispatch(ReadingchartophylaxEvent.SetCapsae(30))
+        assertEquals(0.2f, h.state.authority, 1e-4f)
+        assertFalse(h.state.pending)
+    }
 }

@@ -154,4 +154,22 @@ class ReadingcimeliarchiumHostTest {
         val emptySnap = ReadingcimeliarchiumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingcimeliarchiumHost()
+        h.dispatch(ReadingcimeliarchiumEvent.SetVolumes(150))
+        h.dispatch(ReadingcimeliarchiumEvent.SetClimate(3))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设珍本、档位未设取下限 1，safety = 300/300×0.3 + 1/5×0.7 = 0.44，不判受潮。
+    @Test
+    fun `volumes only blends tier one part`() {
+        val h = ReadingcimeliarchiumHost()
+        h.dispatch(ReadingcimeliarchiumEvent.SetVolumes(300))
+        assertEquals(0.44f, h.state.safety, 1e-4f)
+        assertFalse(h.state.damp)
+    }
 }
