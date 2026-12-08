@@ -120,7 +120,7 @@ class ShortcuthintHost {
             reason = "separator is blank"
             return state
         }
-        this.separator = separator.trim()
+        this.separator = separator
         stats = stats.copy(finishedCount = stats.finishedCount + 1)
         lastMark = HintMark.PLAIN
         lastHint = ""

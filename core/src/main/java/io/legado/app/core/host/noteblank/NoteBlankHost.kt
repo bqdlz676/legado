@@ -21,8 +21,8 @@ class NoteBlankHost {
     var stage: BlankStage = BlankStage.Empty
         private set
 
-    /** Empty / Failed 携带的原因码；常规态为空串。 */
-    var reason: String = ""
+    /** Empty / Failed 携带的原因码；初始空态落 [REASON_EMPTY]，常规态为空串。 */
+    var reason: String = REASON_EMPTY
         private set
 
     /** 最近一次事件处置标记。 */

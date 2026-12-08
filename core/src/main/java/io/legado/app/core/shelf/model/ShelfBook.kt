@@ -47,7 +47,7 @@ data class ShelfBook(
             else -> progress
         }
         val safeUnread = if (unread < 0) 0 else unread
-        val safeTitle = title.trim().ifEmpty { FALLBACK_TITLE }
+        val safeTitle = if (title.trim().isEmpty()) FALLBACK_TITLE else title
         return copy(progress = safeProgress, unread = safeUnread, title = safeTitle)
     }
 

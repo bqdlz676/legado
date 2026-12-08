@@ -27,7 +27,7 @@ class ImportEngine(
      * 取一个可跑任务执行一次并落状态；返回是否还有活（待跑或可重试）。
      *
      * @param nowMs 注入的时钟锚点，为后续按退避时长调度预留；纯编排阶段不阻塞等待。
-     * @return `true` 表示队列中仍有非终态或可重试任务；`false` 表示已排空。
+     * @return `true` 表示本步进取到并执行了一条任务；队列为空取不到任务时返回 `false`。
      */
     fun step(nowMs: Long): Boolean {
         val task = pick() ?: return false
@@ -38,7 +38,8 @@ class ImportEngine(
             TaskState.Running -> queue.markRunning(task.id)
             TaskState.Pending, TaskState.Skipped -> Unit
         }
-        return pick() != null
+        // 本步进已取到并执行过一条任务即视为「还有活刚被处理」；排空后下次 step 取空才返 false。
+        return true
     }
 
     /**

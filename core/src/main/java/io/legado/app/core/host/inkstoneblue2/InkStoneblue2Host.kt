@@ -225,7 +225,8 @@ class InkStoneblue2Host {
 
     private fun publish(): Stoneblue2State {
         val spec = Stoneblue2Spec(mineral = mineral ?: 0, azuriteRatio = azurite)
-        state = Stoneblue2State(spec = spec, slate = slateOf(), grainy = grainyOf())
+        val slate = if (azuriteSet) slateOf() else 0f
+        state = Stoneblue2State(spec = spec, slate = slate, grainy = grainyOf())
         return state
     }
 }

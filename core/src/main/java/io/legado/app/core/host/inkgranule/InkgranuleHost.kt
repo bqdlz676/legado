@@ -124,7 +124,7 @@ class InkgranuleHost {
         grindKnown = true
 
         // 判据⑤：连续同时长同胶比幂等，早退不改状态，避免重复累加再研 / 钳制计数。
-        val idempotent = rawGrind != null && rawGrind == min
+        val idempotent = rawGrind != null && rawGrind == min && rawGlue != null && rawGlue == glueRatio
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkgranuleMark.IDEMPOTENT
@@ -174,7 +174,7 @@ class InkgranuleHost {
         }
 
         // 判据⑤：连续同胶比同时长幂等，早退不改状态。
-        val idempotent = rawGlue != null && rawGlue == r
+        val idempotent = rawGlue != null && rawGlue == r && rawGrind != null && rawGrind == grindMin
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkgranuleMark.IDEMPOTENT
@@ -228,6 +228,10 @@ class InkgranuleHost {
 
     /** 判据③：细腻度 = min(1, 时长/45 × 0.7 + 胶重比 × 0.6)，钳到 [0, 1]。 */
     private fun recomputeFineness() {
+        if (!glueKnown) {
+            fineness = 0f
+            return
+        }
         val raw = grindMin / GRIND_BASE * GRIND_WEIGHT + glueRatio * GLUE_WEIGHT
         fineness = min(FINENESS_MAX, raw.coerceIn(0f, FINENESS_MAX))
     }

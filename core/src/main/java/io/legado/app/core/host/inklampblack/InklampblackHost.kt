@@ -190,6 +190,8 @@ class InklampblackHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
             lastMark = InklampblackMark.CLAMPED
+        } else if (blueCast) {
+            lastMark = InklampblackMark.BLUE
         } else {
             lastMark = InklampblackMark.PLAIN
         }

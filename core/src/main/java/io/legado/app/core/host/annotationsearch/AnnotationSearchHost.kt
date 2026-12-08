@@ -119,8 +119,11 @@ class AnnotationSearchHost {
     private fun normalize(raw: String): String =
         raw.trim().replace(Regex("\\s+"), " ").lowercase()
 
-    private fun matches(row: AnnoRow, field: SearchField, kw: String): Boolean =
-        fieldText(row, field).lowercase().contains(kw)
+    private fun matches(row: AnnoRow, field: SearchField, kw: String): Boolean {
+        val hay = fieldText(row, field).lowercase().replace(" ", "")
+        val needle = kw.lowercase().replace(" ", "")
+        return hay.contains(needle)
+    }
 
     private fun fieldText(row: AnnoRow, field: SearchField): String = when (field) {
         SearchField.TEXT -> row.text

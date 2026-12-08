@@ -208,6 +208,10 @@ class ReadingCancellus3Host {
 
     /** 判据③：格律感 = min(1, 开间/15×0.45 + 屏板厚/240×0.55)，再钳到 [0, 1]。 */
     private fun recomputeLattice() {
+        if (!screenSet) {
+            lattice = 0f
+            return
+        }
         val bayPart = (bays ?: 0).toFloat() / BAY_NORM * WEIGHT_BAY
         val screenPart = screenMm.toFloat() / SCREEN_NORM * WEIGHT_SCREEN
         lattice = minOf(1f, bayPart + screenPart).coerceIn(0f, 1f)
@@ -241,10 +245,7 @@ class ReadingCancellus3Host {
     }
 
     private fun publish(): Cancellus3State {
-        val spec = Cancellus3Spec(
-            bays = bays ?: BAY_MIN,
-            screenMm = if (screenSet) screenMm else SCREEN_MIN,
-        )
+        val spec = Cancellus3Spec(bays = bays ?: 0, screenMm = screenMm)
         state = Cancellus3State(spec = spec, lattice = lattice, opaque = opaqueOf())
         return state
     }

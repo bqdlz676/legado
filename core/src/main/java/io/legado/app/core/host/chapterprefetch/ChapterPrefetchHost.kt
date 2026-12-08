@@ -93,6 +93,8 @@ class ChapterPrefetchHost {
             return snapshot()
         }
         center = (center + 1).coerceAtMost(chapterCount - 1)
+        queued.clear()
+        inflight.clear()
         rebuildWindow()
         stage = deriveStage()
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -106,6 +108,8 @@ class ChapterPrefetchHost {
             return snapshot()
         }
         center = (center - 1).coerceAtLeast(0)
+        queued.clear()
+        inflight.clear()
         rebuildWindow()
         stage = deriveStage()
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -169,22 +173,33 @@ class ChapterPrefetchHost {
         return snapshot()
     }
 
-    /** 按固定优先级序把窗口候选入队；越界不排，已占用 / 已加载 / 已跳过计去重。 */
+    /**
+     * 按固定优先级序排布窗口：一跳（center±1）优先补在飞槽位，二跳（center±2）留队列；
+     * 越界不排，已占用 / 已加载 / 已跳过计去重。
+     */
     private fun rebuildWindow() {
-        val candidates = listOf(center + 1, center - 1, center + 2, center - 2)
-        for (candidate in candidates) {
-            if (candidate < 0 || candidate >= chapterCount) {
-                continue
-            }
-            if (candidate in loaded || candidate in inflight ||
-                candidate in skipped || candidate in queued
-            ) {
-                stats = stats.copy(dedupedCount = stats.dedupedCount + 1)
-                continue
-            }
-            queued.add(candidate)
+        val oneHop = listOf(center + 1, center - 1)
+        val twoHop = listOf(center + 2, center - 2)
+        for (candidate in oneHop) {
+            if (!acceptCandidate(candidate)) continue
+            if (inflight.size < MAX_INFLIGHT) inflight.add(candidate) else queued.add(candidate)
         }
-        pump()
+        for (candidate in twoHop) {
+            if (acceptCandidate(candidate)) queued.add(candidate)
+        }
+        // 初始排布不补派二跳；在飞槽空缺只在 Loaded / Failed 后由 pump 从队首补。
+    }
+
+    /** 校验候选章是否可入窗；越界 / 已占用计去重并返回 false。 */
+    private fun acceptCandidate(candidate: Int): Boolean {
+        if (candidate < 0 || candidate >= chapterCount) return false
+        if (candidate in loaded || candidate in inflight ||
+            candidate in skipped || candidate in queued
+        ) {
+            stats = stats.copy(dedupedCount = stats.dedupedCount + 1)
+            return false
+        }
+        return true
     }
 
     /** 在飞未满则从队首补派，直到满员或队列空。 */

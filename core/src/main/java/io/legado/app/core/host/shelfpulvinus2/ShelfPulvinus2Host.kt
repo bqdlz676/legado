@@ -208,6 +208,10 @@ class ShelfPulvinus2Host {
 
     /** 判据③：柔软感 = min(1, 垫数/8×0.5 + 床宽/320×0.5)，再钳到 [0, 1]。 */
     private fun recomputePillow() {
+        if (!bedSet) {
+            pillow = 0f
+            return
+        }
         val cushPart = (cushions ?: 0).toFloat() / CUSH_NORM * WEIGHT_CUSH
         val bedPart = bedMm.toFloat() / BED_NORM * WEIGHT_BED
         pillow = minOf(1f, cushPart + bedPart).coerceIn(0f, 1f)
@@ -241,10 +245,7 @@ class ShelfPulvinus2Host {
     }
 
     private fun publish(): Pulvinus2State {
-        val spec = Pulvinus2Spec(
-            cushions = cushions ?: CUSH_MIN,
-            bedMm = if (bedSet) bedMm else BED_MIN,
-        )
+        val spec = Pulvinus2Spec(cushions = cushions ?: 0, bedMm = bedMm)
         state = Pulvinus2State(spec = spec, pillow = pillow, flattened = flattenedOf())
         return state
     }

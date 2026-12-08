@@ -75,7 +75,7 @@ class SourceblankHost(maxSuggestions: Int = DEFAULT_MAX_SUGGESTIONS) {
     private fun failedGuard(): BlankResult? {
         if (state !is BlankHostState.Failed) return null
         recorder.recordInvalid()
-        return BlankResult(state, BlankMark.INVALID, "数据缺失态，事件被驳回")
+        return BlankResult(state, BlankMark.INVALID, state.snapshot.reason)
     }
 
     private fun resolveSuggestions(kind: BlankKind, custom: List<String>): List<String> {

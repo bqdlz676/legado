@@ -132,8 +132,8 @@ class ShelfspicatumHost {
             stats = stats.copy(sparseCount = stats.sparseCount + 1)
         }
         lastMark = when {
-            sparse -> ShelfspicatumMark.SPARSE
             clamped -> ShelfspicatumMark.CLAMPED
+            sparse -> ShelfspicatumMark.SPARSE
             else -> ShelfspicatumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -171,8 +171,8 @@ class ShelfspicatumHost {
             stats = stats.copy(sparseCount = stats.sparseCount + 1)
         }
         lastMark = when {
-            sparse -> ShelfspicatumMark.SPARSE
             clamped -> ShelfspicatumMark.CLAMPED
+            sparse -> ShelfspicatumMark.SPARSE
             else -> ShelfspicatumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

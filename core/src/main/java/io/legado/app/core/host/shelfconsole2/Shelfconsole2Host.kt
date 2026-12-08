@@ -86,7 +86,6 @@ class Shelfconsole2Host(
     private var rawScrolls: Int? = null
 
     init {
-        recomputeCurl()
         publish()
     }
 

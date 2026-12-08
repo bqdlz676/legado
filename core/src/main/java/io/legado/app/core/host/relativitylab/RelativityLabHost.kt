@@ -81,7 +81,7 @@ class RelativityLabHost {
         }
         loaded = true
         hasCycle = hasCycle(steps)
-        state = LabState(steps = steps, done = done.toSet(), current = resolveCurrent())
+        state = LabState(steps = steps, done = done.toSet(), current = resolveCurrent(steps))
         if (hasCycle) {
             stage = LabStage.Degraded
             stats = stats.copy(cycleCount = stats.cycleCount + 1)
@@ -119,7 +119,7 @@ class RelativityLabHost {
             stats = stats.copy(blockedCount = stats.blockedCount + 1)
             stage = LabStage.Degraded
             lastMark = LabMark.BLOCKED
-            lastHint = prev
+            lastHint = if (skipped.contains(prev)) "SKIPPED_STEP" else prev
             reason = "prev not satisfied"
             return state
         }
@@ -170,7 +170,7 @@ class RelativityLabHost {
     }
 
     private fun refresh() {
-        state = state.copy(done = done.toSet(), current = resolveCurrent())
+        state = state.copy(done = done.toSet(), current = resolveCurrent(state.steps))
         terminal = if (state.steps.all { it.id in done || it.id in skipped }) {
             LabTerminal.Done
         } else {
@@ -183,7 +183,8 @@ class RelativityLabHost {
         }
     }
 
-    private fun resolveCurrent(): String? = state.steps.firstOrNull { isRunnable(it) }?.id
+    private fun resolveCurrent(steps: List<LabStep>): String? =
+        steps.firstOrNull { isRunnable(it) }?.id
 
     private fun isRunnable(step: LabStep): Boolean =
         step.id !in done && step.id !in skipped &&
