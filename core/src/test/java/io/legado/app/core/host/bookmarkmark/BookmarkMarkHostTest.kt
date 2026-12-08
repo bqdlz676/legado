@@ -157,4 +157,15 @@ class BookmarkMarkHostTest {
         assertEquals(50, h.state.bookmarks.size)
         assertEquals(1, h.stats.dedupedCount)
     }
+
+    @Test
+    fun `reset after failed clears reason empty stage and plain mark`() {
+        val h = host()
+        h.dispatch(MarkEvent.DataMissing("bookmarks offline"))
+        h.dispatch(MarkEvent.Reset)
+        assertEquals(MarkStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(MarkMark.PLAIN, h.lastMark)
+        assertTrue(h.state.bookmarks.isEmpty())
+    }
 }

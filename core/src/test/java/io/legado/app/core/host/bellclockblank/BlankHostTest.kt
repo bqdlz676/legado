@@ -233,4 +233,18 @@ class BlankHostTest {
         assertEquals(BlankKind.EMPTY_VESSEL, report.degradedKinds.single())
         assertTrue(stats.needsFollowUp(report).isNotEmpty())
     }
+
+    @Test
+    fun `max and min equal edges stay normal`() {
+        val r = host.resolve(BlankInput(BlankBoundary.MAX_VALUE, BlankBoundary.MIN_VALUE, 0.2, ""))
+        assertEquals(BlankKind.NORMAL, r.kind)
+        assertEquals(BlankLevel.NORMAL, r.level)
+    }
+
+    @Test
+    fun `single infinite value falls into non finite degraded`() {
+        val r = host.resolve(BlankInput(1.0, Double.POSITIVE_INFINITY, 0.1, ""))
+        assertEquals(BlankKind.ALL_NAN, r.kind)
+        assertEquals(BlankLevel.DEGRADED, r.level)
+    }
 }
