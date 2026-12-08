@@ -20,7 +20,9 @@ enum class BlankKind {
     /** 极淡：浓度 ≤ 0.05，需要托底防归零误判。 */
     SUPER_THIN,
     /** 正常样本：不触发任何兜底分支。 */
-    NORMAL;
+    NORMAL,
+    /** 未识别类别：防御性兜底，正常数据流不应到达。 */
+    UNKNOWN_KIND;
 
     /** 该类别是否还需要读取样本数据；空与全 NaN 不再读样本。 */
     fun needsSampleData(): Boolean = when (this) {
@@ -37,6 +39,7 @@ enum class BlankKind {
         SUPER_THICK -> "极浓"
         SUPER_THIN -> "极淡"
         NORMAL -> "正常"
+        UNKNOWN_KIND -> "未知类别"
     }
 }
 

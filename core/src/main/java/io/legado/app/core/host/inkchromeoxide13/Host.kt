@@ -92,7 +92,7 @@ class ChromeBimodalHost {
             return 0
         }
         val dominant = if (stats.lowCount >= stats.highCount) stats.lowCount else stats.highCount
-        return roundToInt(SCALE.toDouble() * dominant.toDouble() / total.toDouble())
+        return (SCALE.toDouble() * dominant.toDouble() / total.toDouble()).roundToInt()
     }
 
     companion object {

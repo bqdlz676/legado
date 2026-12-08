@@ -82,7 +82,7 @@ class BeadBimodalHost {
     }
 
     private fun sampleMilli(bead: Int): Int =
-        roundToInt(SCALE.toDouble() * bead.toDouble() / BEAD_MAX.toDouble())
+        (SCALE.toDouble() * bead.toDouble() / BEAD_MAX.toDouble()).roundToInt()
 
     private fun sampleMilli(): Int = sampleMilli(model.bead)
 
@@ -92,7 +92,7 @@ class BeadBimodalHost {
             return 0
         }
         val dominant = if (stats.lowCount >= stats.highCount) stats.lowCount else stats.highCount
-        return roundToInt(SCALE.toDouble() * dominant.toDouble() / total.toDouble())
+        return (SCALE.toDouble() * dominant.toDouble() / total.toDouble()).roundToInt()
     }
 
     companion object {

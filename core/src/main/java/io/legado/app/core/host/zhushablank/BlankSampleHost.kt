@@ -45,6 +45,7 @@ class BlankSampleHost {
             BlankKind.SUPER_THICK -> superThickSnapshot(input, coverage)
             BlankKind.SUPER_THIN -> superThinSnapshot(input, coverage)
             BlankKind.NORMAL -> normalSnapshot(input, coverage)
+            BlankKind.UNKNOWN_KIND -> emptySnapshot(coverage).copy(kind = BlankKind.UNKNOWN_KIND)
         }
         snapshot = stats
         val code = if (kind == BlankKind.UNKNOWN_KIND) BlankErrorCode.UNKNOWN_KIND else BlankErrorCode.OK
