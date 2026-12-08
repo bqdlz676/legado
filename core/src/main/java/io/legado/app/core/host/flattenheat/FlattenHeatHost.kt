@@ -36,6 +36,7 @@ class FlattenHeatHost {
     /**
      * 主判定：温度小于 0 或大于 1000 → Failed；温度等于 0 → Empty；
      * 超安全上限 → Degraded；其余 → Ready。
+     * 先判整体越界再按纸性分安全上限，避免越界负值或超量程温度混进分档与焦黄判定。
      */
     fun judge(temperature: Int, paper: FlattenHeatPaper): FlattenHeatModel {
         if (temperature < 0 || temperature > maxTemperature) {

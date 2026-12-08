@@ -35,6 +35,7 @@ class FlattenPressHost {
     /**
      * 主判定：压力小于 0 或大于 1000，或页数小于 0 → Failed；
      * 压力等于 0 → Empty；需加压 → Degraded；其余 → Ready。
+     * 先判整体越界再算每页受压，避免负页数或越界压力混进整除与加压阈值比较。
      */
     fun judge(pressure: Int, pages: Int): FlattenPressModel {
         if (pressure < 0 || pressure > maxPressure || pages < 0) {

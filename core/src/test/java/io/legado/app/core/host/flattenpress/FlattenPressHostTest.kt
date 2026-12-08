@@ -173,4 +173,31 @@ class FlattenPressHostTest {
         assertEquals(1000, m.suggested)
         assertFalse(m.needMore)
     }
+
+    @Test
+    fun `边界二百零一页每面受压一判加压判定回带原值`() {
+        val edge = host.judge(201, 201)
+        assertEquals(FlattenPressState.Degraded, edge.state)
+        assertTrue(edge.needMore)
+        assertEquals(1, edge.perPage)
+        assertEquals(402, edge.suggested)
+        val ready = host.judge(500, 100)
+        assertEquals(500, ready.pressure)
+        assertEquals(100, ready.pages)
+    }
+
+    @Test
+    fun `四态批页数合计含空态均值排除失败`() {
+        val models = listOf(
+            host.judge(300, 300),
+            host.judge(500, 100),
+            host.judge(0, 300),
+            host.judge(-1, 100),
+        )
+        val s = stats.summarize(models)
+        assertEquals(700, s.totalPages)
+        assertEquals(2, s.averagePerPage)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.failedCount)
+    }
 }

@@ -153,4 +153,29 @@ class FlattenSettleHostTest {
         assertTrue(m.remainMs > 0L)
         assertEquals(2500L, m.remainMs)
     }
+
+    @Test
+    fun `判定回带时刻同一时刻冷却零`() {
+        val ready = host.judge(4000L, 1000L)
+        assertEquals(4000L, ready.nowMs)
+        assertEquals(1000L, ready.startMs)
+        val same = host.judge(1000L, 1000L)
+        assertEquals(0L, same.cooledMs)
+        assertEquals(3000L, same.remainMs)
+        assertEquals(FlattenSettleState.Degraded, same.state)
+    }
+
+    @Test
+    fun `纯合法批均冷却与最大剩余`() {
+        val models = listOf(
+            host.judge(4000L, 1000L),
+            host.judge(2000L, 1000L),
+        )
+        val s = stats.summarize(models)
+        assertEquals(2, s.total)
+        assertEquals(2000L, s.averageCooledMs)
+        assertEquals(2000L, s.maxRemainMs)
+        assertEquals(1, s.readyCount)
+        assertEquals(1, s.degradedCount)
+    }
 }
