@@ -126,4 +126,33 @@ class PageblankxHostTest {
         h.dispatch(BlankEvent.Probe("卷一", -1, 5, 1000L))
         assertEquals("blank.page.unknown", h.state.copyKey)
     }
+
+    @Test
+    fun `single blank mark hint and reason clears`() {
+        val single = host()
+        single.dispatch(BlankEvent.Probe("", 2, 5, 1000L))
+        assertEquals(BlankMark.BLANK, single.lastMark)
+        assertEquals("blank-single", single.lastHint)
+        assertEquals("", single.reason)
+        assertEquals(1, single.stats.blankSingleCount)
+
+        val ready = host()
+        ready.dispatch(BlankEvent.Probe("卷一", 2, 5, 1000L))
+        assertEquals(BlankMark.PLAIN, ready.lastMark)
+        assertEquals("", ready.lastHint)
+    }
+
+    @Test
+    fun `fail marks failed and reset clears hint`() {
+        val h = host()
+        h.dispatch(BlankEvent.Fail("blank-crash"))
+        assertEquals(BlankMark.FAILED, h.lastMark)
+        assertEquals("blank-failed", h.lastHint)
+        assertEquals("blank-crash", h.reason)
+
+        h.dispatch(BlankEvent.Reset)
+        assertEquals(BlankMark.PLAIN, h.lastMark)
+        assertEquals("", h.lastHint)
+        assertEquals("", h.reason)
+    }
 }

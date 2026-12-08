@@ -26,7 +26,7 @@ class DetailfoldHost {
         const val DEFAULT_BUDGET = 20
     }
 
-    /** 当前折叠快照（不可变，外部只读）。 */
+    /** 当前折叠快照（不可变，外部只读）；变更只能经 dispatch 写入，避免快照被旁路改乱。 */
     var state: FoldSnapshot = FoldSnapshot(
         total = 0,
         budget = DEFAULT_BUDGET,
@@ -36,11 +36,11 @@ class DetailfoldHost {
     )
         private set
 
-    /** 宿主显式四态。 */
+    /** 宿主显式四态：Ready/Degraded/Empty/Failed 落位固定，渲染层按态取弱化提示，不反推快照字段。 */
     var stage: DetailfoldStage = DetailfoldStage.Empty
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /** 最近一次事件的处置标记；标记与阶段分开，便于壳层按事件类型单独打点而不依赖当前阶段。 */
     var lastMark: DetailfoldMark = DetailfoldMark.PLAIN
         private set
 

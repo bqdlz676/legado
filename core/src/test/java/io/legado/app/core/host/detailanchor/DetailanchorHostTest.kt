@@ -143,4 +143,23 @@ class DetailanchorHostTest {
         val emptySnap = DetailanchorStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `章节号与成功计数快照`() {
+        val h = DetailanchorHost()
+        h.dispatch(DetailanchorEvent.SetChapters(4))
+        h.dispatch(DetailanchorEvent.Locate(2))
+        assertEquals(2, h.state.chapterNo)
+        assertEquals(333, h.state.position)
+        assertEquals(2, h.stats.successCount)
+        assertEquals(1, h.stats.locatedCount)
+    }
+
+    @Test
+    fun `负章节登记计入拒入`() {
+        val h = DetailanchorHost()
+        h.dispatch(DetailanchorEvent.SetChapters(-3))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(0, h.stats.successCount)
+    }
 }

@@ -176,4 +176,15 @@ class DetailstageHostTest {
         val emptySnap = DetailstageStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `成功计数与重试计数快照`() {
+        val h = DetailstageHost()
+        h.dispatch(DetailstageEvent.StartLoad(1000L))
+        h.dispatch(DetailstageEvent.Succeed(1200L, degraded = false))
+        assertEquals(2, h.stats.successCount)
+        h.dispatch(DetailstageEvent.Fail(1300L, "断网"))
+        h.dispatch(DetailstageEvent.Retry(2100L))
+        assertEquals(1, h.stats.retryCount)
+    }
 }

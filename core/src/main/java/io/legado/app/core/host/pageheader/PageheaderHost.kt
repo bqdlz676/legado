@@ -16,6 +16,7 @@ class PageheaderHost {
     var stats: HeaderStats = HeaderStats.Empty
         private set
 
+    /** 事件入口：先累计事件总数再分发；失败态保留已有段不回滚，窄槽按优先级从章节锚点起取舍。 */
     fun dispatch(event: HeaderEvent): HeaderState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

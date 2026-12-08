@@ -15,7 +15,7 @@ package io.legado.app.core.host.detailanchor
  */
 class DetailanchorHost {
 
-    /** 当前锚点快照（不可变，外部只读）。 */
+    /** 当前锚点快照（不可变，外部只读）；变更只能经 dispatch 写入，避免快照被旁路改乱。 */
     var state: AnchorSnapshot = AnchorSnapshot(
         chapterCount = 0,
         chapterNo = 0,
@@ -24,11 +24,11 @@ class DetailanchorHost {
     )
         private set
 
-    /** 宿主显式四态。 */
+    /** 宿主显式四态：Ready/Degraded/Empty/Failed 落位固定，渲染层按态取弱化提示，不反推快照字段。 */
     var stage: DetailanchorStage = DetailanchorStage.Empty
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /** 最近一次事件的处置标记；标记与阶段分开，便于壳层按事件类型单独打点而不依赖当前阶段。 */
     var lastMark: DetailanchorMark = DetailanchorMark.PLAIN
         private set
 

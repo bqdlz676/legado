@@ -125,4 +125,12 @@ class DetailfoldHostTest {
         val emptySnap = DetailfoldStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `成功计数与折叠段次快照`() {
+        val h = DetailfoldHost()
+        h.dispatch(DetailfoldEvent.SetParagraphs(total = 17, budget = 6))
+        assertEquals(1, h.stats.successCount)
+        assertEquals(11, h.stats.foldedCount)
+    }
 }
