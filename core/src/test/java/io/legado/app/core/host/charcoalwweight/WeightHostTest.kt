@@ -83,6 +83,16 @@ class WeightHostTest {
     }
 
     @Test
+    fun `无穷大批数被剔除`() {
+        val batches = samples() +
+            KilnBatch("P", Double.POSITIVE_INFINITY, 100.0) +
+            KilnBatch("Q", Double.NEGATIVE_INFINITY, 100.0)
+        val result = host.rank(batches, WeightScheme.BALANCED, 5)
+        assertEquals(WeightCode.ERR_BATCH, result.status)
+        assertEquals(3, result.total)
+    }
+
+    @Test
     fun `零耗柴不崩溃`() {
         val batches = listOf(KilnBatch("F", 20.0, 0.0))
         val result = host.rank(batches, WeightScheme.BALANCED, 1)

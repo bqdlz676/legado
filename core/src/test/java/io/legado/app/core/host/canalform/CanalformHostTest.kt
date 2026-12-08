@@ -82,6 +82,18 @@ class CanalformHostTest {
     }
 
     @Test
+    fun `width infinities fail with width code`() {
+        val hPos = host()
+        inspect(hPos, b = Double.POSITIVE_INFINITY)
+        assertFalse(hPos.state.resolved)
+        assertEquals(CanalFormReason.WIDTH_NAN, hPos.state.reason)
+        val hNeg = host()
+        inspect(hNeg, b = Double.NEGATIVE_INFINITY)
+        assertFalse(hNeg.state.resolved)
+        assertEquals(CanalFormReason.WIDTH_NAN, hNeg.state.reason)
+    }
+
+    @Test
     fun `negative width fails`() {
         val h = host()
         inspect(h, b = -1.0)

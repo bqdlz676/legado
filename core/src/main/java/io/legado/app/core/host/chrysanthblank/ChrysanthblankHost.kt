@@ -4,7 +4,7 @@ package io.legado.app.core.host.chrysanthblank
  * 菊族空态兜底状态机迁移器（纯 JVM，可单测；不读系统钟、不做 IO）。
  *
  * 判定优先级（写死，避免同一输入在两类退化间漂移）：
- * ① 非法：枝长 NaN/负、深度负 → Failed 错误码 1；
+ * ① 非法：枝长非有限（NaN/±∞）、负、深度负 → Failed 错误码 1；
  * ② 空骨架；③ 坐标全 NaN；④ 单节点；⑤ 退化零长枝；⑥ 层级极深（≥ DEPTH_MAX）；
  * ⑦ 层级极浅（≤1）；⑧ 正常。每一类都返确定对象：占位节点数 ≥1、占位层级夹在区间内，不返 null、不抛异常。
  */
@@ -56,7 +56,7 @@ class ChrysanthblankHost {
 
     private fun onInspect(e: BlankEvent.Inspect): BlankResolution {
         val nodes = e.nodes
-        if (nodes.any { it.length.isNaN() || it.length < 0.0 || it.depth < 0 }) {
+        if (nodes.any { !it.length.isFinite() || it.length < 0.0 || it.depth < 0 }) {
             // 非法入参先于一切退化判定：负长/负深度不是空态，是数据错误，交壳层报错。
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = BlankMark.INVALID

@@ -62,6 +62,16 @@ class CompassDialFormHostTest {
         assertEquals(CompassDialFormCode.ERR_DIAMETER_NAN.code, result.code)
     }
 
+    /** 非法入参：盘径低于工艺下限（极微件），回落非正错误码。 */
+    @Test
+    fun subMinDiameterRejected() {
+        val result = host.evaluate(
+            CompassDialFormSpec(CompassDialFormConstants.MIN_DIAMETER_MM / 2.0, 5, 36)
+        )
+        assertFalse(result.ok)
+        assertEquals(CompassDialFormCode.ERR_DIAMETER_NONPOS.code, result.code)
+    }
+
     /** 非法入参：盘径无穷大收口为 Inf 错误码。 */
     @Test
     fun infiniteDiameterRejected() {

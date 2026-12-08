@@ -162,6 +162,18 @@ class InkcraneHostTest {
     }
 
     @Test
+    fun `non finite density enters failed and later events are rejected`() {
+        val h = InkcraneHost()
+        h.dispatch(InkcraneEvent.SetNeck(50f))
+        h.dispatch(InkcraneEvent.SetDensity(Float.POSITIVE_INFINITY))
+        assertEquals(InkcraneStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("墨浓"))
+        h.dispatch(InkcraneEvent.SetNeck(50f))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(InkcraneMark.REJECTED, h.lastMark)
+    }
+
+    @Test
     fun `failed reason names neck field`() {
         val h = InkcraneHost()
         h.dispatch(InkcraneEvent.SetNeck(Float.NaN))

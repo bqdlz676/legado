@@ -73,6 +73,7 @@ class InkciteHost {
         }
         if (index.isEmpty()) {
             stats = stats.copy(missCount = stats.missCount + 1)
+            reason = REASON_EMPTY
             state = CiteState("", -1, x, y, 0)
             stage = CiteStage.Empty
             lastMark = CiteMark.PLAIN

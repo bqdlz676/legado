@@ -52,6 +52,9 @@ class ClipslotHost {
         if (lo < 0) {
             lo = 0
         }
+        if (hi < 0) {
+            hi = 0
+        }
         if (hi > total) {
             hi = total
         }

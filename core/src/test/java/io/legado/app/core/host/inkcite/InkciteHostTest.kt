@@ -67,6 +67,7 @@ class InkciteHostTest {
         assertEquals("", h.state.hitId)
         assertEquals(-1, h.state.position)
         assertEquals(1, h.stats.missCount)
+        assertEquals(InkciteHost.REASON_EMPTY, h.reason)
     }
 
     @Test

@@ -167,6 +167,10 @@ class InkcraneHost {
         if (!neckKnown) {
             return reject()
         }
+        if (d.isNaN() || d.isInfinite()) {
+            fail("墨浓非有限值：$d")
+            return state
+        }
 
         // 判据⑤：连续同墨浓同颈角幂等，早退不改状态。
         val idempotent = rawNeck != null && rawDensity != null && rawDensity == d

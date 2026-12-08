@@ -22,7 +22,7 @@ class RoughHost {
         }
 
         val fuzzThreads = roughness / 10 + thickness / 2
-        val fiberExposed = roughness > 700
+        val fiberExposed = roughness > exposedThreshold()
         val handfeel = 1000 - roughness
         val profile = RoughProfile(
             roughness = roughness,
@@ -34,7 +34,7 @@ class RoughHost {
         )
 
         return when {
-            roughness > 900 -> RoughState.Degraded(profile, "roughness>900")
+            roughness > degradedThreshold() -> RoughState.Degraded(profile, "roughness>900")
             thickness > 200 -> RoughState.Degraded(profile, "thickness>200")
             else -> RoughState.Ready(profile)
         }

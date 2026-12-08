@@ -84,15 +84,15 @@ class CoverfitHost {
 
     /** COVER：裁出与目标框同宽高比的最大居中矩形。 */
     private fun cropCover(query: CropQuery): CropResult {
-        val wide = query.srcW * query.boxH > query.srcH * query.boxW
+        val wide = query.srcW.toLong() * query.boxH > query.srcH.toLong() * query.boxW
         val cropW: Int
         val cropH: Int
         if (wide) {
             cropH = query.srcH
-            cropW = query.srcH * query.boxW / query.boxH
+            cropW = (query.srcH.toLong() * query.boxW / query.boxH).toInt()
         } else {
             cropW = query.srcW
-            cropH = query.srcW * query.boxH / query.boxW
+            cropH = (query.srcW.toLong() * query.boxH / query.boxW).toInt()
         }
         val clampedW = cropW.coerceIn(MIN_SIDE, query.srcW)
         val clampedH = cropH.coerceIn(MIN_SIDE, query.srcH)

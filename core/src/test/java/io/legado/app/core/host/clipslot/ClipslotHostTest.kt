@@ -57,6 +57,17 @@ class ClipslotHostTest {
     }
 
     @Test
+    fun `negative end clamps to zero and yields empty`() {
+        val h = host()
+        val r = h.split(0, -3, listOf(10), 100L)
+        assertEquals(SlotStage.Empty, h.stage())
+        assertEquals(0, r.clampedStart)
+        assertEquals(0, r.clampedEnd)
+        assertEquals(0, r.totalChars)
+        assertTrue(r.pieces.isEmpty())
+    }
+
+    @Test
     fun `end beyond total clamps to total`() {
         val h = host()
         val r = h.split(1, 99, listOf(10), 100L)

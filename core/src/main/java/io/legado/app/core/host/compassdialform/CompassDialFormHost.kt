@@ -28,6 +28,11 @@ class CompassDialFormHost {
             return CompassDialFormResult.error(CompassDialFormCode.ERR_DIAMETER_NONPOS, spec)
         }
 
+        // 第三步补：盘径低于工艺下限（极微件），交兜底包另作处置。
+        if (spec.diameterMm < CompassDialFormConstants.MIN_DIAMETER_MM) {
+            return CompassDialFormResult.error(CompassDialFormCode.ERR_DIAMETER_NONPOS, spec)
+        }
+
         // 第四步：盘径上限拦截。超出上限的极巨件交兜底包另作处置。
         if (spec.diameterMm > CompassDialFormConstants.MAX_DIAMETER_MM) {
             return CompassDialFormResult.error(CompassDialFormCode.ERR_DIAMETER_TOO_LARGE, spec)

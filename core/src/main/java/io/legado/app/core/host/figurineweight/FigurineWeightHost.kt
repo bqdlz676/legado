@@ -34,11 +34,7 @@ class FigurineWeightHost {
         // 此时工时效率统一回落 0，避免除以零。
         val maxHours = valid.maxOf { it.laborHours }
         val records = valid.map { item ->
-            val hoursEfficiency = if (maxHours > WeightBounds.HOURS_MIN) {
-                1.0 - item.laborHours / maxHours
-            } else {
-                0.0
-            }
+            val hoursEfficiency = efficiencyOf(item.laborHours, maxHours)
             // 两段贡献按方案权重展开：成品段为权重乘成品率，工时段为权重乘工时效率。
             val yieldContrib = scheme.yieldWeight * item.yieldRate
             val hourContrib = scheme.hourWeight * hoursEfficiency

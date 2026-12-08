@@ -92,10 +92,10 @@ class WeightHost {
         )
     }
 
-    /** 批次合法性：编号非空、两项非负且非 NaN；负数与缺测不参与排序。 */
+    /** 批次合法性：编号非空、两项非负且为有限值；负数、NaN、±∞ 与缺测不参与排序。 */
     private fun isValid(batch: KilnBatch): Boolean {
         if (batch.id.isBlank()) return false
-        if (isNan(batch.charcoalKg) || isNan(batch.woodKg)) return false
+        if (!batch.charcoalKg.isFinite() || !batch.woodKg.isFinite()) return false
         return batch.charcoalKg >= 0.0 && batch.woodKg >= 0.0
     }
 
@@ -139,11 +139,6 @@ class WeightHost {
     private fun clampTopK(topK: Int, total: Int): Int {
         if (topK <= 0) return 0
         return min(topK, total)
-    }
-
-    /** NaN 识别：NaN 不等于自身。 */
-    private fun isNan(value: Double): Boolean {
-        return value != value
     }
 
     /** 直取前列：只返回前 K 条条目，便于上层卡片直读；空批次返回空表。 */

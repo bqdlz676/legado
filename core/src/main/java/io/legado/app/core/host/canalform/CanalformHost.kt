@@ -136,7 +136,7 @@ class CanalformHost {
 
     /**
      * 入参有限性与符号校验；返回首个不通过的归因码。
-     * 顺位写死：宽 → 边坡 → 纵坡 → 水深 → 糙率，每一维先 NaN 后符号，测试按顺位断言。
+     * 顺位写死：宽 → 边坡 → 纵坡 → 水深 → 糙率，每一维先有限性（NaN/±∞）后符号，测试按顺位断言。
      */
     private fun validate(
         b: Double,
@@ -145,15 +145,15 @@ class CanalformHost {
         h: Double,
         n: Double,
     ): CanalFormReason {
-        if (b.isNaN()) return CanalFormReason.WIDTH_NAN
+        if (!b.isFinite()) return CanalFormReason.WIDTH_NAN
         if (b < 0.0) return CanalFormReason.WIDTH_NEG
-        if (m.isNaN()) return CanalFormReason.SIDE_NAN
+        if (!m.isFinite()) return CanalFormReason.SIDE_NAN
         if (m < 0.0) return CanalFormReason.SIDE_NEG
-        if (i.isNaN()) return CanalFormReason.SLOPE_NAN
+        if (!i.isFinite()) return CanalFormReason.SLOPE_NAN
         if (i <= 0.0) return CanalFormReason.SLOPE_NON_POSITIVE
-        if (h.isNaN()) return CanalFormReason.DEPTH_NAN
+        if (!h.isFinite()) return CanalFormReason.DEPTH_NAN
         if (h < 0.0) return CanalFormReason.DEPTH_NEG
-        if (n.isNaN()) return CanalFormReason.ROUGH_NAN
+        if (!n.isFinite()) return CanalFormReason.ROUGH_NAN
         if (n <= 0.0) return CanalFormReason.ROUGH_NON_POSITIVE
         return CanalFormReason.READY
     }
@@ -161,7 +161,7 @@ class CanalformHost {
     /** 用已存几何参数估算另一水深下的流量；未成功算过断面时回空结论，不臆造参数。 */
     fun capacityAtDepth(depth: Double): CanalFormResolution {
         if (!seeded || !state.resolved) return emptyResolution()
-        if (depth.isNaN() || depth <= 0.0) return emptyResolution(CanalFormReason.DEPTH_NEG)
+        if (!depth.isFinite() || depth <= 0.0) return emptyResolution(CanalFormReason.DEPTH_NEG)
         val b = state.bottomWidth
         val m = state.sideSlope
         val n = state.roughness
