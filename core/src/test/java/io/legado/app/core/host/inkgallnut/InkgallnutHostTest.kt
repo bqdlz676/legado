@@ -190,4 +190,29 @@ class InkgallnutHostTest {
         val emptySnap = InkgallnutStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names gallnut field`() {
+        val h = InkgallnutHost()
+        h.dispatch(InkgallnutEvent.SetGallnut(Float.NaN))
+        assertTrue(h.reason!!.contains("倍子"))
+    }
+
+    @Test
+    fun `failed reason names iron field`() {
+        val h = InkgallnutHost()
+        h.dispatch(InkgallnutEvent.SetGallnut(30f))
+        h.dispatch(InkgallnutEvent.SetIron(Float.POSITIVE_INFINITY))
+        assertTrue(h.reason!!.contains("铁盐"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkgallnutHost()
+        h.dispatch(InkgallnutEvent.SetGallnut(Float.NaN))
+        h.dispatch(InkgallnutEvent.Reset)
+        assertEquals(InkgallnutStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkgallnutMark.PLAIN, h.lastMark)
+    }
 }

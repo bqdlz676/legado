@@ -1,6 +1,7 @@
 package io.legado.app.core.host.inkfuse
 
 import io.legado.app.core.host.inkfuse.FuseEvent
+import io.legado.app.core.host.inkfuse.FuseMark
 import io.legado.app.core.host.inkfuse.FuseStage
 import io.legado.app.core.host.inkfuse.FuseStroke
 import io.legado.app.core.host.inkfuse.InkPoint
@@ -173,5 +174,15 @@ class InkfuseHostTest {
         h.dispatch(FuseEvent.Reset)
         assertEquals(FuseStage.Empty, h.stage)
         assertTrue(h.state.kept.isEmpty())
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkfuseHost()
+        h.dispatch(FuseEvent.DataMissing("LOAD_FAIL"))
+        h.dispatch(FuseEvent.Reset)
+        assertEquals(FuseStage.Empty, h.stage)
+        assertEquals("", h.reason)
+        assertEquals(FuseMark.PLAIN, h.lastMark)
     }
 }

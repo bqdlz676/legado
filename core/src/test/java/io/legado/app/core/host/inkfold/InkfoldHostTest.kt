@@ -157,4 +157,28 @@ class InkfoldHostTest {
         assertEquals(1, h.state.folds.size)
         assertEquals(0.3f, h.state.inkDepth, 1e-4f)
     }
+
+    @Test
+    fun `failed reason names distance field`() {
+        val h = InkfoldHost()
+        h.dispatch(InkfoldEvent.DataReady(listOf(Fold(0, Float.NaN))))
+        assertTrue(h.reason!!.contains("距离"))
+    }
+
+    @Test
+    fun `failed reason names depth field`() {
+        val h = InkfoldHost()
+        h.dispatch(InkfoldEvent.SetInkDepth(Float.POSITIVE_INFINITY))
+        assertTrue(h.reason!!.contains("积深"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkfoldHost()
+        h.dispatch(InkfoldEvent.DataReady(listOf(Fold(0, Float.NaN))))
+        h.dispatch(InkfoldEvent.Reset)
+        assertEquals(InkfoldStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkfoldMark.PLAIN, h.lastMark)
+    }
 }
