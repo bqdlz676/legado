@@ -131,7 +131,7 @@ class AbrasivestepHostTest {
         val results = listOf(host.classify(500.0), host.classify(300.0))
         val s = stats.summarize(results)
         assertEquals(2, s.okCount)
-        assertEquals(400.0, s.perStageAvgGrit[2], 1e-9)
+        assertEquals(400.0, s.perStageAvgGrit[2] ?: 0.0, 1e-9)
     }
 
     @Test

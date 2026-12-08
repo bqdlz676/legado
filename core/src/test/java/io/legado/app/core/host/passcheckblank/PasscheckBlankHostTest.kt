@@ -223,7 +223,7 @@ class PasscheckBlankHostTest {
         rec.record(PasscheckBlankHost.overLimit())
         rec.record(PasscheckBlankHost.guard(BlankInput(10.0, 20.0, 5.0)))
         val s = rec.snapshot()
-        assertEquals(0.5, s.fallbackRate(), 1e-9)
+        assertEquals(0.5, rec.fallbackRate(), 1e-9)
         val summary = rec.toSummary()
         assertEquals(2, summary.total)
         assertEquals(1, summary.fallback)

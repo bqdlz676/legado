@@ -134,8 +134,8 @@ class FurrowBlankHostTest {
         aggregator.add(host.resolve(BlankSpec(60.0, 2.0, 24.0)))
         val stats = aggregator.summarize()
         assertEquals(3, stats.total)
-        assertEquals(1, stats.countOf(BlankCase.BLANK_DISK))
-        assertEquals(1, stats.countOf(BlankCase.ZERO_DEPTH))
+        assertEquals(1, aggregator.countOf(BlankCase.BLANK_DISK))
+        assertEquals(1, aggregator.countOf(BlankCase.ZERO_DEPTH))
         assertEquals(1, stats.resolvedCount)
     }
 }

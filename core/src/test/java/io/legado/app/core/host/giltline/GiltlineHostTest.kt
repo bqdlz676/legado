@@ -50,8 +50,8 @@ class GiltlineHostTest {
         assertEquals(2, s.centerOffset)
         assertTrue(s.needCenter)
         assertEquals(1, h.stats().offsetCount)
-        assertEquals(GiltlineHost.KEY_OFFSET, r.reasonKey)
-        assertEquals(GiltlineHost.SUG_CENTER, r.suggestionKey)
+        assertEquals(GiltlineHost.KEY_OFFSET, (r as LineResult.Degraded).reasonKey)
+        assertEquals(GiltlineHost.SUG_CENTER, (r as LineResult.Degraded).suggestionKey)
     }
 
     @Test
@@ -93,8 +93,8 @@ class GiltlineHostTest {
         val h = GiltlineHost()
         val r = h.diagnose(LineInput(width = 0, spacing = 12, nowMs = 1000L))
         assertTrue(r is LineResult.Empty)
-        assertEquals(GiltlineHost.KEY_WIDTH_ZERO, r.reasonKey)
-        assertEquals(GiltlineHost.SUG_ADD_WIDTH, r.suggestionKey)
+        assertEquals(GiltlineHost.KEY_WIDTH_ZERO, (r as LineResult.Empty).reasonKey)
+        assertEquals(GiltlineHost.SUG_ADD_WIDTH, (r as LineResult.Empty).suggestionKey)
         assertEquals(1, h.stats().emptyCount)
     }
 
@@ -104,8 +104,8 @@ class GiltlineHostTest {
         val r = h.diagnose(LineInput(width = 10, spacing = 0, nowMs = 1000L))
         assertTrue(r is LineResult.Failed)
         assertEquals(GiltlineHost.CODE_ZERO_SPACING, (r as LineResult.Failed).code)
-        assertEquals(GiltlineHost.KEY_ZERO_SPACING, r.reasonKey)
-        assertEquals(GiltlineHost.SUG_PICK_SPACING, r.suggestionKey)
+        assertEquals(GiltlineHost.KEY_ZERO_SPACING, (r as LineResult.Failed).reasonKey)
+        assertEquals(GiltlineHost.SUG_PICK_SPACING, (r as LineResult.Failed).suggestionKey)
         assertEquals(1, h.stats().failedCount)
     }
 
@@ -137,7 +137,7 @@ class GiltlineHostTest {
         assertEquals(2, s.lines)
         assertEquals(0, s.remainder)
         assertEquals(1, h.stats().clampedCount)
-        assertEquals(GiltlineHost.KEY_CLAMPED, r.reasonKey)
+        assertEquals(GiltlineHost.KEY_CLAMPED, (r as LineResult.Degraded).reasonKey)
     }
 
     @Test

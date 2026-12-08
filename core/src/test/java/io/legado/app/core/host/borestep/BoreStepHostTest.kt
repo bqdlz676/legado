@@ -51,7 +51,7 @@ class BoreStepHostTest {
         val result = (host.classify(6.0, nowMs) as BoreStepState.Ready).result
         assertEquals(BoreStage.CUT_BLANK, result.stage)
         assertTrue(result.exactBoundary)
-        assertEquals(6.0, result.boundaryValueMm, 1e-9)
+        assertEquals(6.0, result.boundaryValueMm ?: 0.0, 1e-9)
         assertEquals(6.0, result.bandLowMm, 1e-9)
     }
 
