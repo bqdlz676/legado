@@ -141,4 +141,31 @@ class MenupickHostTest {
         assertEquals(0, h.state.input.selectionLength)
         assertTrue(h.state.input.hasDictionary.not())
     }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = host()
+        h.dispatch(PickEvent.ContextReady(PickInput(true, true, true, 12)))
+        assertEquals(1, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `snapshot exposes stable six keys`() {
+        val snap = host().stats.snapshot()
+        assertEquals(6, snap.size)
+        assertTrue(snap.containsKey("rejectedCount"))
+        assertTrue(snap.containsKey("invalidCount"))
+    }
+
+    @Test
+    fun `empty baseline snapshot all zero`() {
+        assertTrue(MenupickStats.Empty.snapshot().values.all { it == 0 })
+    }
+
+    @Test
+    fun `actionable count excludes more without dict or note`() {
+        val h = host()
+        h.dispatch(PickEvent.ContextReady(PickInput(true, false, false, 4)))
+        assertEquals(3, h.state.actionable)
+    }
 }

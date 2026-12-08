@@ -163,4 +163,42 @@ class MeshHoleHostTest {
         )
         assertEquals(2, host.resolveAll(inputs).size)
     }
+
+    @Test
+    fun `mesh band boundary values map by threshold`() {
+        assertEquals("粗", stats.meshBand(3.0))
+        assertEquals("中", stats.meshBand(12.0))
+        assertEquals("细", stats.meshBand(40.0))
+        assertEquals("未知", stats.meshBand(Double.POSITIVE_INFINITY))
+    }
+
+    @Test
+    fun `kind rate returns zero for empty batch`() {
+        assertEquals(0.0, stats.kindRate(emptyList(), MeshHoleKind.NORMAL), 1e-9)
+    }
+
+    @Test
+    fun `most patched kind returns null for empty batch`() {
+        assertTrue(stats.mostPatchedKind(emptyList()) == null)
+    }
+
+    @Test
+    fun `lower bound legal values classify normal`() {
+        val result = host.resolve(MeshHoleInput(60.0, 15.0, 4.0))
+        assertEquals(MeshHoleKind.NORMAL, result.kind)
+        assertEquals(0, result.patches.patchedCount)
+    }
+
+    @Test
+    fun `below lower bound diameter falls under limit`() {
+        val result = host.resolve(MeshHoleInput(59.9, 45.0, 24.0))
+        assertEquals(MeshHoleKind.UNDER_LIMIT, result.kind)
+    }
+
+    @Test
+    fun `invalid field names empty for normal input`() {
+        val result = host.resolve(MeshHoleInput(300.0, 45.0, 24.0))
+        assertTrue(host.invalidFieldNames(result.input).isEmpty())
+        assertTrue(host.patchedFieldNames(result).isEmpty())
+    }
 }

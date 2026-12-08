@@ -35,7 +35,11 @@ class MenugroupHost {
     private var capacity: Int = 3
     private var collapseOverride: Map<GroupDomain, Boolean> = emptyMap()
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么分组归一、容量折叠与禁用剔除收口在本入口：固定分组序、空 id 丢弃与折叠翻转只随本入口推进，
+     * 外部不就地改分组条目，保证同一批条目重复迁移四态结论一致，复位只清分组而累计台账不清零。
+     */
     fun dispatch(event: GroupEvent): GroupState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
