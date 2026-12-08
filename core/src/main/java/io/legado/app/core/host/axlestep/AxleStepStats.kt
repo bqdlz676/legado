@@ -12,7 +12,7 @@ data class AxleStepStats(
     val isLegal: Boolean
 ) {
 
-    /** 档位中文短名：非法阶返回“非法”；短名直取枚举标签，避免渲染层另造一套阶名。 */
+    /** 档位中文短名：非法阶返回“非法”。 */
     fun levelLabel(): String {
         return level.label
     }

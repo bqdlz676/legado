@@ -168,7 +168,8 @@ class WisterformHostTest {
         inspect(h, 0, 60)
         assertEquals(1, h.stats.denseCount)
         assertEquals(1, h.stats.emptyCount)
-        assertEquals(0, h.stats.readyCount)
+        assertFalse(h.state.resolved)
+        assertEquals(FormReason.CLUSTER_ZERO, h.state.reason)
     }
 
     @Test

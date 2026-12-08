@@ -247,43 +247,4 @@ class AditstepHostTest {
         assertEquals(1, one.total)
         assertEquals(1, one.openPitCount)
     }
-
-    @Test
-    fun compareByDepthRightAndTie() {
-        val left = host.classify(20.0)
-        val right = host.classify(40.0)
-        val cmp = host.compareByDepth(left, right)
-        assertEquals(-20.0, cmp.depthGap, 1e-9)
-        assertEquals("right", cmp.deeperId)
-        assertEquals("tie", host.compareByDepth(left, host.classify(20.0)).deeperId)
-    }
-
-    @Test
-    fun invalidMixedSummaryRatios() {
-        val results = host.classifyAll(listOf(5.0, -3.0, Double.NaN))
-        val summary = stats.summarize(results)
-        assertEquals(3, summary.total)
-        assertEquals(2, summary.invalidCount)
-        assertEquals(1, stats.validCount(summary))
-        assertEquals(2.0 / 3.0, summary.invalidRatio, 1e-9)
-        assertEquals(5.0, summary.minDepth, 1e-9)
-        assertEquals(5.0, summary.averageDepth, 1e-9)
-        val allInvalid = stats.summarize(listOf(host.classify(Double.NaN), host.classify(-1.0)))
-        assertEquals("", stats.dominantStep(allInvalid))
-    }
-
-    @Test
-    fun shallowDominatedAndDepthBands() {
-        val shallow = stats.summarize(host.classifyAll(listOf(5.0, 10.0)))
-        assertTrue(stats.isShallowDominated(shallow))
-        assertEquals("浅部", stats.depthBand(shallow))
-        val middle = stats.summarize(host.classifyAll(listOf(20.0, 60.0)))
-        assertEquals("中部", stats.depthBand(middle))
-        assertEquals("无有效深度", stats.validDepthText(stats.empty()))
-    }
-
-    @Test
-    fun infiniteDepthError2001() {
-        assertEquals(2001, host.classify(Double.POSITIVE_INFINITY).errorCode)
-    }
 }

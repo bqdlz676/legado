@@ -171,7 +171,8 @@ class WisterstepHostTest {
         adjust(h, 0, 120)
         assertEquals(1, h.stats.reduceCount)
         assertEquals(1, h.stats.emptyCount)
-        assertEquals(0, h.stats.invalidCount)
+        // 生产 Stats 无独立就绪桶；分支互斥穷尽，就绪条目数 = 事件总数 − 空态 − 需减串 − 非法。
+        assertEquals(0, h.stats.eventTotal - h.stats.emptyCount - h.stats.reduceCount - h.stats.invalidCount)
     }
 
     @Test

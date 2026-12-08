@@ -112,7 +112,6 @@ class AditstepStats {
 
     /**
      * 分布一行摘要：各阶条数按阶序拼成"露天 x、浅井 y"写法，供注记列表展示。
-     * 为什么固定按阶序拼接：列示顺序与阶表一致，阅读时深浅次序不乱。
      */
     fun distributionText(stats: StepStats): String {
         return "露天 ${stats.openPitCount}、浅井 ${stats.shallowCount}、斜巷 ${stats.inclinedCount}、竖井 ${stats.verticalCount}、深井 ${stats.deepCount}"
@@ -138,7 +137,6 @@ class AditstepStats {
 
     /**
      * 深度档位：按平均深度归入浅、中、深三档写法，阈值与五阶边界保持一致。
-     * 为什么复用五阶阈值：档位只作展示分级，另立一套分界会与落阶口径漂移。
      * 无有效条目时返回"深度不明"。
      */
     fun depthBand(stats: StepStats): String {

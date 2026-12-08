@@ -52,7 +52,6 @@ data class StepResult(
 
 /**
  * 分阶聚合统计口径：五阶各自计数，另记抵界条数、深度极值、抵界率与残缺率。
- * 为什么成只读快照：统计只作注记展示，判定不反查统计字段，避免计数结果回写落阶口径。
  */
 data class StepStats(
     val total: Int, // 传入落阶条目总数
@@ -73,7 +72,6 @@ data class StepStats(
 
 /**
  * 两阶对照口径：深浅次序、深度差与对照结论。
- * 为什么把结论与原始阶别一并带出：注记层直接渲染即可，不必回头重算对照。
  */
 data class StepComparison(
     val leftStep: MineStep, // 左条所属阶
