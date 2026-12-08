@@ -165,4 +165,22 @@ class ReadingvestibulumHostTest {
         val emptySnap = ReadingvestibulumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingvestibulumHost()
+        h.dispatch(ReadingvestibulumEvent.SetDoor(1800))
+        h.dispatch(ReadingvestibulumEvent.SetScreens(1))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位门洞 1800、影壁未设取 0，缓冲 = 1800/3600×0.4 + 0/3×0.6 = 0.2；影壁未设前不判穿堂风。
+    @Test
+    fun `door only blends zero screen part`() {
+        val h = ReadingvestibulumHost()
+        h.dispatch(ReadingvestibulumEvent.SetDoor(1800))
+        assertEquals(0.2f, h.state.buffer, 1e-4f)
+        assertFalse(h.state.draft)
+    }
 }
