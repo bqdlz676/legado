@@ -20,8 +20,9 @@ data class GuqinslabFormSpec(
     /** 条目条数口径位：规格恒为单条，空态分支另由 Host 判全缺。 */
     fun size(): Int = 1
 
-    /** 三项是否全部非有限值：全缺才走 Empty，部分缺走 Failed，口径不混。 */
-    fun allNonFinite(): Boolean = lengthCm.isNaN() && shoulderCm.isNaN() && panelThicknessMm.isNaN()
+    /** 三项是否全部非有限值：全缺才走 Empty，部分缺走 Failed，口径不混；有限性判定与 Host 守门一致，NaN 与 ±∞ 都算非有限。 */
+    fun allNonFinite(): Boolean =
+        !lengthCm.isFinite() && !shoulderCm.isFinite() && !panelThicknessMm.isFinite()
 
     /** 规格人读名：注记表条目列示用，不参与推算。 */
     fun displayName(): String = "琴体形制（长 ${lengthCm} / 肩 ${shoulderCm} / 板 ${panelThicknessMm}）"

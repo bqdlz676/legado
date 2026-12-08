@@ -47,7 +47,24 @@ class BracingpostStepHost {
 
     /** 批量落阶：逐条判定后原样交回清单，Stats 再做聚合；单条异常不影响其余条目。 */
     fun classifyAll(thicknessList: List<Double>): List<BracingpostStepResult> {
-        return thicknessList.map { classifyResult(it) }
+        return thicknessList.map { classifyGuarded(it) }
+    }
+
+    /** 批量单条守卫：与 [classify] 同一套有限性/非负闸，避免批处理路径裸跑落阶公式。 */
+    private fun classifyGuarded(thickness: Double): BracingpostStepResult {
+        if (!thickness.isFinite()) {
+            return BracingpostStepResult(
+                BracingStep.SELECT_MATERIAL, thickness, false,
+                BracingpostStepResult.CODE_NONFINITE, "厚度为 NaN 或无穷，无法落阶"
+            )
+        }
+        if (thickness < 0.0) {
+            return BracingpostStepResult(
+                BracingStep.SELECT_MATERIAL, thickness, false,
+                BracingpostStepResult.CODE_NEGATIVE, "厚度为负，按残误兜底"
+            )
+        }
+        return classifyResult(thickness)
     }
 
     /** 阶码反查：注记表落库后按码找回阶名，查不到返回空串而不抛异常。 */

@@ -136,7 +136,8 @@ object BlankHost {
         val bottom = repairDim(input.bottomDiameter)
         val height = repairDim(input.height)
         val spacing = input.stripSpacing?.let {
-            if (it.isNaN()) 0.0 else abs(it)
+            // 与 repairDim 同口径：非有限值（NaN/无穷）补零，避免无穷经 abs 原样留进修复值。
+            if (it.isNaN() || it.isInfinite()) 0.0 else abs(it)
         } ?: DEFAULT_SPACING
         return Quad(top, bottom, height, spacing)
     }
