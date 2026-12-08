@@ -137,7 +137,7 @@ class SearchInputHost {
         }
         // 判据③：超上限截断记 CLAMPED；以入列有效条目数为准，避免逐条截断吞掉超上限标记。
         if (kept > MAX_HISTORY) {
-            acc = acc.take(MAX_HISTORY)
+            acc = acc.take(MAX_HISTORY).toMutableList()
             clamped = true
         }
         history = acc

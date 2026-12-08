@@ -23,7 +23,7 @@ class PageCache(
     private var hits = 0
     private var misses = 0
 
-    val totalBytes: Long get() = entries.values.sumOf { it.byteSize }
+    val totalBytes: Long get() = entries.values.sumOf { it.byteSize.toLong() }
     val size: Int get() = entries.size
     val hitCount: Int get() = hits
     val missCount: Int get() = misses
