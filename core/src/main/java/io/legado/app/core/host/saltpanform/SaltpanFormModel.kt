@@ -34,6 +34,9 @@ const val DEPTH_MAX_M = 2.0
 const val EVAP_MIN_MM = 0.0
 const val EVAP_MAX_MM = 50.0
 
+// 毫米折米基准：日蒸发量 mm/日 折算 m/日 统一除以该基准，避免三处各写 1000 漂移。
+const val MM_PER_M = 1000.0
+
 // 错误码口径：0 成功；1 面积越界；2 水深越界；3 蒸发量越界；
 // 4 出现 NaN/Inf；5 零面积防除零。错误码只做判读，不抛异常。
 const val ERR_OK = 0

@@ -56,7 +56,7 @@ class SaltpanFormHost {
         // 卤水存量质量：体积乘卤水密度；密度取模型常量，近似口径，不做温度修正。
         val massT = volume * BRINE_DENSITY_T_PER_M3
         // 日蒸发水层 m：mm 折 m 除以 1000，供周期与出盐共用，避免两处各算一遍漂移。
-        val evapM = input.evapMmPerDay / 1000.0
+        val evapM = input.evapMmPerDay / MM_PER_M
         // 单位出盐量：每平米每日蒸发水层 × 卤水密度 × 含盐率，再折成 kg；
         // 为什么这样算：蒸发失水后盐留在晶面，析出量与失水量成正比；
         // 适用条件：近饱和卤水，老卤含盐率更高，需替换 BRINE_SALT_RATIO 后再用。
@@ -111,7 +111,7 @@ class SaltpanFormHost {
     /** 日失水体积 m³：面积乘日蒸发水层；蒸发停滞时记 0。 */
     fun dailyWaterLossM3(result: SaltpanFormResult): Double {
         if (result.errorCode != ERR_OK) return 0.0
-        val evapM = result.evapMmPerDay / 1000.0
+        val evapM = result.evapMmPerDay / MM_PER_M
         return result.area * evapM
     }
 
@@ -121,7 +121,7 @@ class SaltpanFormHost {
      */
     fun depthAfterDays(result: SaltpanFormResult, days: Int): Double {
         if (result.errorCode != ERR_OK || days <= 0) return result.depth
-        val evapM = result.evapMmPerDay / 1000.0
+        val evapM = result.evapMmPerDay / MM_PER_M
         if (evapM <= 0.0) return result.depth
         val remain = result.depth - evapM * days
         return max(0.0, remain)
