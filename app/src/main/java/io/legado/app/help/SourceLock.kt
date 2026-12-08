@@ -24,6 +24,10 @@ object SourceLock {
     private val flights = ConcurrentHashMap<String, FlightEntry>()
     private val locks = ConcurrentHashMap<String, LockEntry>()
 
+    /**
+     * 单飞：同键并发调用合并成一次执行；执行失败可再次进入重试。
+     * 为什么带 epoch：条目释放后后来者可能并入新一轮，epoch 比对让旧批次不搭新批次的便车。
+     */
     fun singleFlight(key: String, waitMs: Long, action: () -> Unit) {
         validateWait(waitMs)
         withEntry(flights, key, ::FlightEntry) { flight ->
@@ -42,6 +46,10 @@ object SourceLock {
         }
     }
 
+    /**
+     * 同键串行化：临界区一次只进一个调用方；等待超时抛错，不无限阻塞。
+     * 为什么按键加锁：不同源/不同任务互不阻塞，只对同一把临界区排队。
+     */
     fun lock(key: String, waitMs: Long, action: () -> Unit) {
         validateWait(waitMs)
         withEntry(locks, key, ::LockEntry) { entry ->
@@ -86,6 +94,10 @@ object SourceLock {
         }
     }
 
+    /**
+     * 每键取单调递增序号，到 Int 上限回绕；计数器表 LRU 限 4096 键。
+     * 为什么限键数：长会话下计数器表会随键名无限膨胀，LRU 淘汰最久未用条目控制内存。
+     */
     fun tick(key: String): Int = synchronized(counterLock) {
         val value = counters[key] ?: 0
         counters[key] = if (value == Int.MAX_VALUE) 0 else value + 1

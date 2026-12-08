@@ -184,4 +184,22 @@ class InkbonewhiteHostTest {
         // 降级锁存粘性：即便参数回到良好区间，阶段仍为 Degraded。
         assertEquals(InkbonewhiteStage.Degraded, h.stage)
     }
+
+    @Test
+    fun `failed reason names white field`() {
+        val h = InkbonewhiteHost()
+        h.dispatch(InkbonewhiteEvent.SetWhite(Float.NaN))
+        assertTrue(h.reason!!.contains("白度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkbonewhiteHost()
+        h.dispatch(InkbonewhiteEvent.SetWhite(0.5f))
+        h.dispatch(InkbonewhiteEvent.SetThin(Float.POSITIVE_INFINITY))
+        h.dispatch(InkbonewhiteEvent.Reset)
+        assertEquals(InkbonewhiteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkbonewhiteMark.PLAIN, h.lastMark)
+    }
 }

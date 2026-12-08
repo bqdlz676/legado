@@ -126,4 +126,21 @@ class InkbrazilwoodHostTest {
         host.dispatch(BrazilwoodEvent.Reset)
         assertEquals(BrazilwoodStage.Empty, host.stage)
     }
+
+    @Test
+    fun `infinite extract clamps to one and does not fail`() {
+        // 现状口径：非有限守卫只拦 NaN，Inf 走钳制落到上限 1，不落 Failed。
+        val host = BrazilwoodHost()
+        host.dispatch(BrazilwoodEvent.SetExtract(Float.POSITIVE_INFINITY))
+        assertEquals(1f, host.state.spec.extractRatio, 1e-6f)
+        assertFalse(host.stage == BrazilwoodStage.Failed)
+    }
+
+    @Test
+    fun `repeat same mordant counts idempotent`() {
+        val host = BrazilwoodHost()
+        host.dispatch(BrazilwoodEvent.SetMordant(4))
+        host.dispatch(BrazilwoodEvent.SetMordant(4))
+        assertEquals(1, host.stats.idempotentCount)
+    }
 }

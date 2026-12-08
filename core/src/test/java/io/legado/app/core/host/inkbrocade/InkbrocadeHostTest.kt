@@ -130,4 +130,24 @@ class InkbrocadeHostTest {
         val emptySnap = InkbrocadeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `title length five yields two units`() {
+        val h = InkbrocadeHost()
+        h.dispatch(InkbrocadeEvent.SetWeave("宋锦"))
+        h.dispatch(InkbrocadeEvent.SetTitleLength(5))
+        assertEquals(2, h.state.spec.unitCount)
+        assertEquals(2f / 24f, h.state.repeatDensity, 1e-4f)
+    }
+
+    @Test
+    fun `reset after invalid weave clears mark and fallback weave`() {
+        val h = InkbrocadeHost()
+        h.dispatch(InkbrocadeEvent.SetWeave("花罗"))
+        h.dispatch(InkbrocadeEvent.Reset)
+        assertEquals(InkbrocadeStage.Empty, h.stage)
+        assertEquals(InkbrocadeMark.PLAIN, h.lastMark)
+        assertEquals("素织", h.state.spec.weave)
+        assertEquals(0f, h.state.repeatDensity, 1e-4f)
+    }
 }
