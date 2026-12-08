@@ -193,4 +193,21 @@ class InkazuriteHostTest {
         val emptySnap = InkazuriteStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names powder field`() {
+        val h = InkazuriteHost()
+        h.dispatch(InkazuriteEvent.SetPowder(Float.NaN))
+        assertTrue(h.reason!!.contains("粉重"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkazuriteHost()
+        h.dispatch(InkazuriteEvent.SetPowder(Float.POSITIVE_INFINITY))
+        h.dispatch(InkazuriteEvent.Reset)
+        assertEquals(InkazuriteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkazuriteMark.PLAIN, h.lastMark)
+    }
 }

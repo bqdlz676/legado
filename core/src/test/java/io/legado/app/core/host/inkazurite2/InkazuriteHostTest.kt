@@ -178,4 +178,36 @@ class InkazuriteHostTest {
         val merged = InkazuriteStats.Empty.merge(h.stats)
         assertEquals(h.stats.eventTotal, merged.eventTotal)
     }
+
+    @Test
+    fun `non finite glue is invalid and leaves state unchanged`() {
+        val h = fresh()
+        val before = h.state.saturation
+        h.dispatch(InkazuriteEvent.SetGlue(Float.NaN))
+        assertEquals(AzuriteMark.INVALID, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(before, h.state.saturation, 1e-4f)
+    }
+
+    @Test
+    fun `merge two non empty stats sums each counter`() {
+        val g = fresh()
+        g.dispatch(InkazuriteEvent.SetGrind(-0.2f))
+        val k = fresh()
+        k.dispatch(InkazuriteEvent.SetGlue(0.3f))
+        k.dispatch(InkazuriteEvent.SetGlue(0.3f))
+        val merged = g.stats.merge(k.stats)
+        assertEquals(3, merged.eventTotal)
+        assertEquals(1, merged.clampedCount)
+        assertEquals(1, merged.idempotentCount)
+    }
+
+    @Test
+    fun `reset after invalid returns reset stage and plain mark`() {
+        val h = fresh()
+        h.dispatch(InkazuriteEvent.SetGrind(Float.POSITIVE_INFINITY))
+        h.dispatch(InkazuriteEvent.Reset)
+        assertEquals(AzuriteStage.Reset, h.stage)
+        assertEquals(AzuriteMark.PLAIN, h.lastMark)
+    }
 }
