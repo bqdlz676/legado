@@ -159,7 +159,7 @@ object GlobeSandboxScaleBridge {
         val paired = fromPlane != null && fromSphere != null
         val residual = if (paired) residualDeg(fromPlane!!, fromSphere!!) else Double.NaN
         val converged = paired && residual <= RESIDUAL_TOL_DEG
-        val center = fromSphere ?: fromPlane!!
+        val center = fromSphere ?: fromPlane ?: GeoLatLng(0.0, 0.0)
 
         val zoom = request.zoom.coerceAtMost(ZOOM_ABS_MAX)
         val ratio = zoomToRatio(zoom)
