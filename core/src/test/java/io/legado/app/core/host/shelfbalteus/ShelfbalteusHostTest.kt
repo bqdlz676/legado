@@ -168,4 +168,24 @@ class ShelfbalteusHostTest {
         val emptySnap = ShelfbalteusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：腰高等于下限 8mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `waist equal lower bound clamps neither`() {
+        val h = ShelfbalteusHost()
+        h.dispatch(ShelfbalteusEvent.SetWaist(8f))
+        assertEquals(8f, h.state.spec.waistHeightMm, 1e-6f)
+        assertEquals(ShelfbalteusMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：接缝数等于上限 20 不钳制，不计 clamped。
+    @Test
+    fun `joints equal upper bound clamps neither`() {
+        val h = ShelfbalteusHost()
+        h.dispatch(ShelfbalteusEvent.SetWaist(80f))
+        h.dispatch(ShelfbalteusEvent.SetJoints(20))
+        assertEquals(20, h.state.spec.jointCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

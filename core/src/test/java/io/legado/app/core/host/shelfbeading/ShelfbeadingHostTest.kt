@@ -180,4 +180,24 @@ class ShelfbeadingHostTest {
         val emptySnap = ShelfbeadingStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：珠径等于下限 2mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `diameter equal lower bound clamps neither`() {
+        val h = ShelfbeadingHost()
+        h.dispatch(ShelfbeadingEvent.SetDiameter(2f))
+        assertEquals(2f, h.state.spec.beadDiameterMm, 1e-4f)
+        assertEquals(ShelfbeadingMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：珠距等于上限 20mm 不钳制，不计 clamped。
+    @Test
+    fun `gap equal upper bound clamps neither`() {
+        val h = ShelfbeadingHost()
+        h.dispatch(ShelfbeadingEvent.SetDiameter(10f))
+        h.dispatch(ShelfbeadingEvent.SetGap(20f))
+        assertEquals(20f, h.state.spec.beadGapMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
