@@ -27,7 +27,11 @@ class LinemarkHost {
     private var collision: Boolean = false
     private var pageHeight: Float = 0f
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么版面参数校验、纵标折算与碰撞避让收口在本入口：版心上下边距、半行避让带与相邻间距只随本入口推进，
+     * 外部不就地改锚点位置，保证同一组偏移重复定位结论一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: LinemarkEvent): MarkState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

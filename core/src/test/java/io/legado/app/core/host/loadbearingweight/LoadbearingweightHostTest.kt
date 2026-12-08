@@ -189,4 +189,56 @@ class LoadbearingweightHostTest {
         val zero = host.rank(baseline(), WeightScheme.BALANCED, 0)
         assertTrue(zero.topK.isEmpty())
     }
+
+    // 得分极差等于最高减最低
+    @Test
+    fun `得分极差为最高减最低`() {
+        val result = host.rank(baseline(), WeightScheme.BALANCED, 3)
+        val stats = host.summarize(result)
+        assertEquals(stats.maxScore - stats.minScore, stats.scoreSpread, 1.0e-9)
+    }
+
+    // 负承重比判非法承重
+    @Test
+    fun `负承重比判非法`() {
+        val result = host.rank(listOf(WeightItem("X", -0.1, 5.0)), WeightScheme.BALANCED, 1)
+        assertEquals(WeightErrorCode.ERR_NEG_LOAD, result.entries.first().errorCode)
+    }
+
+    // 全非法批统计有效条数归零且首名留空
+    @Test
+    fun `全非法批统计首名留空`() {
+        val result = host.rank(
+            listOf(WeightItem("X", Double.NaN, 5.0), WeightItem("Y", 0.6, -1.0)),
+            WeightScheme.BALANCED, 1
+        )
+        val stats = host.summarize(result)
+        assertEquals(0, stats.validCount)
+        assertEquals("", stats.topId)
+        assertEquals(2, stats.invalidCount)
+    }
+
+    // 健康度严重度按承重与耗篾分档
+    @Test
+    fun `健康度严重度分档判定`() {
+        assertEquals(0, WeightDiagnostics.severityOf(WeightItem("OK", 0.6, 4.0)))
+        assertEquals(1, WeightDiagnostics.severityOf(WeightItem("WEAK", 0.3, 4.0)))
+        assertEquals(2, WeightDiagnostics.severityOf(WeightItem("HEAVY", 0.6, 9.0)))
+        assertEquals(-1, WeightDiagnostics.severityOf(WeightItem("BAD", Double.NaN, 4.0)))
+    }
+
+    // 严重度标签与码值对应
+    @Test
+    fun `严重度标签映射对应`() {
+        assertEquals("健康", WeightDiagnostics.labelOfSeverity(0))
+        assertEquals("承重偏弱", WeightDiagnostics.labelOfSeverity(1))
+        assertEquals("非法", WeightDiagnostics.labelOfSeverity(-1))
+    }
+
+    // 方案说明文案非空
+    @Test
+    fun `方案说明文案非空`() {
+        assertTrue(WeightDiagnostics.describeScheme(WeightScheme.BALANCED).isNotBlank())
+        assertTrue(WeightDiagnostics.describeScheme(WeightScheme.STRIP_SAVING).isNotBlank())
+    }
 }

@@ -122,4 +122,67 @@ class FormHostTest {
         assertEquals(FormModel.FormCode.INVALID_LENGTH, results[1].code)
         assertTrue(abs(results[2].stats.effectiveStrokeMm - 80.0 * cos(Math.PI / 4)) < 1.0E-9)
     }
+
+    @Test
+    fun `批量汇总分流合法非法与适配分级`() {
+        val models = listOf(
+            FormModel(100.0, 40.0, 0.0),
+            FormModel(80.0, 30.0, 45.0),
+            FormModel(-1.0, 40.0, 0.0)
+        )
+        val summary = host.summarize(models)
+        assertEquals(2, summary.validCount)
+        assertEquals(1, summary.invalidCount)
+        assertEquals(1, summary.adequateCount)
+        assertEquals(1, summary.gradeACount)
+        assertEquals(1, summary.gradeCCount)
+    }
+
+    @Test
+    fun `空批汇总全部归零`() {
+        val summary = host.summarize(emptyList())
+        assertEquals(0, summary.validCount)
+        assertEquals(0, summary.adequateCount)
+        assertEquals(0.0, summary.adequateRatio, 1.0E-9)
+    }
+
+    @Test
+    fun `两条合法构件冲程差按入参回减`() {
+        val delta = host.strokeDelta(
+            FormModel(100.0, 40.0, 0.0),
+            FormModel(80.0, 30.0, 0.0)
+        )
+        assertEquals(20.0, delta, 1.0E-9)
+    }
+
+    @Test
+    fun `诊断同时列出多处命中错误码`() {
+        val hits = FormModel(-1.0, -4.0, 120.0).diagnostics()
+        assertTrue(hits.contains(FormModel.FormCode.INVALID_LENGTH))
+        assertTrue(hits.contains(FormModel.FormCode.INVALID_WIDTH))
+        assertTrue(hits.contains(FormModel.FormCode.INVALID_ANGLE))
+        assertEquals(3, hits.size)
+    }
+
+    @Test
+    fun `长宽比形状分长件近方宽件`() {
+        assertEquals(FormModel.FormShape.LONG, FormModel(200.0, 40.0, 0.0).shape())
+        assertEquals(FormModel.FormShape.SQUARE, FormModel(60.0, 60.0, 0.0).shape())
+        assertEquals(FormModel.FormShape.WIDE, FormModel(40.0, 100.0, 0.0).shape())
+    }
+
+    @Test
+    fun `适配评级按余量分三段`() {
+        assertEquals("A", FormStats.gradeOf(6.0))
+        assertEquals("B", FormStats.gradeOf(2.0))
+        assertEquals("C", FormStats.gradeOf(-1.0))
+    }
+
+    @Test
+    fun `负角与正角冲程偏摆对称`() {
+        val plus = host.analyze(FormModel(100.0, 40.0, 30.0))
+        val minus = host.analyze(FormModel(100.0, 40.0, -30.0))
+        assertEquals(plus.stats.effectiveStrokeMm, minus.stats.effectiveStrokeMm, 1.0E-9)
+        assertEquals(plus.stats.longitudinalSwingMm, minus.stats.longitudinalSwingMm, 1.0E-9)
+    }
 }

@@ -36,7 +36,11 @@ class LoadspanweightHost {
 
     private val items: MutableList<CaseItem> = mutableListOf()
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么入账校验、候选集归一化与双方案对比收口在本入口：重复 id 拦截、跨距/耗材归一与名次兜底次序只随本入口推进，
+     * 外部不就地改候选集合，保证同一批案品重复出榜次序一致，复位只清候选榜单而累计台账不清零。
+     */
     fun dispatch(event: WeightEvent): RankingResult {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
