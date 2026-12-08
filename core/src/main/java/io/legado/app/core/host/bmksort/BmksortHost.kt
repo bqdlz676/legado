@@ -56,7 +56,7 @@ class BmksortHost {
      * page 从 0 起；越界页给空列表而不是异常，空态由统计层判。
      */
     fun slice(entries: List<BmksortEntry>, page: Int, pageSize: Int): List<Int> {
-        if (pageSize <= 0 || page < 0 || entries.isEmpty()) return emptyList()
+        if (pageSize <= 0 || pageSize > MAX_PAGE_SIZE || page < 0 || entries.isEmpty()) return emptyList()
         val sorted = entries.sortedWith(ORDER).map { it.id }
         val start = page.toLong() * pageSize.toLong()
         if (start >= sorted.size) return emptyList()
@@ -67,7 +67,7 @@ class BmksortHost {
 
     /** 总页数，向上取整；pageSize 非法给 0 页，避免除零。 */
     fun pageCount(entries: List<BmksortEntry>, pageSize: Int): Int {
-        if (pageSize <= 0 || entries.isEmpty()) return 0
+        if (pageSize <= 0 || pageSize > MAX_PAGE_SIZE || entries.isEmpty()) return 0
         return (entries.size + pageSize - 1) / pageSize
     }
 

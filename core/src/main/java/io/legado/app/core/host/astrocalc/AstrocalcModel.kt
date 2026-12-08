@@ -73,7 +73,7 @@ sealed interface AstrocalcEvent {
     /** 历法表缺失 / 无法装载，落 Failed。 */
     data class DataMissing(val reason: String) : AstrocalcEvent
 
-    /** 复位：清空条目与统计，回 Empty。 */
+    /** 复位：清空条目与状态，累计统计保留，回 Empty。 */
     data object Reset : AstrocalcEvent
 }
 
@@ -85,7 +85,7 @@ enum class CalcMark {
 }
 
 /**
- * 宿主四态：[Ready] 无拒收且无修正；[Degraded] 有拒收；[Empty] 零有效日期；
+ * 宿主四态：[Ready] 无拒收（立春修正与否不影响 Ready）；[Degraded] 有拒收；[Empty] 零有效日期；
  * [Failed] 历法表缺失，携带可读原因。
  */
 enum class CalcStage {
