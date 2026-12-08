@@ -129,6 +129,16 @@ class FleckseedHostTest {
     }
 
     @Test
+    fun `尺寸下限闭端一边格合法落屑`() {
+        // 纸面 [1,1024] 闭端：宽高恰为下限 1 不越界，金屑落点恒在唯一格内，装配成功。
+        val h = host()
+        h.seed(seed = 5L, total = 4, width = 1, height = 1, nowMs = 0L)
+        assertEquals(4, h.state.placedCount)
+        assertEquals(0, h.flakeAt(0).x)
+        assertEquals(0, h.flakeAt(0).y)
+    }
+
+    @Test
     fun `width above max dim fails invalid`() {
         val h = host()
         h.seed(seed = 5L, total = 4, width = 1025, height = 16, nowMs = 0L)

@@ -115,6 +115,45 @@ class JarKeepHostTest {
     }
 
     @Test
+    fun `三项上限闭端仍判正常回显原值`() {
+        // 重量 100000.0、果径 150.0、含水率 1.0 均为上限闭端，不越界，落正常态并原样回显。
+        val h = host()
+        guard(h, 100000.0, 1.0, 150.0)
+        assertEquals(BlankCase.NORMAL, h.state.case)
+        assertEquals(100000.0, h.state.fallbackWeight, 1e-9)
+        assertEquals(1.0, h.state.fallbackMoisture, 1e-9)
+        assertEquals(150.0, h.state.fallbackDiameter, 1e-9)
+    }
+
+    @Test
+    fun `重量果径下限闭端仍判正常不极微`() {
+        // 重量 1.0、果径 1.0 为最小正值闭端，不低于下限，落正常态，不抬到下限兜底。
+        val h = host()
+        guard(h, 1.0, 0.80, 1.0)
+        assertEquals(BlankCase.NORMAL, h.state.case)
+        assertEquals(1.0, h.state.fallbackWeight, 1e-9)
+        assertEquals(1.0, h.state.fallbackDiameter, 1e-9)
+    }
+
+    @Test
+    fun `紧邻重量上界外判极巨钳到上限`() {
+        // 100000.01 > WEIGHT_MAX=100000.0，越出闭区间，极巨并钳到上限 100000.0。
+        val h = host()
+        guard(h, 100000.01, 0.80, 55.0)
+        assertEquals(BlankCase.OVERSIZE, h.state.case)
+        assertEquals(100000.0, h.state.fallbackWeight, 1e-9)
+    }
+
+    @Test
+    fun `紧邻重量下界外判极微抬到下限`() {
+        // 0.99 < WEIGHT_MIN_POSITIVE=1.0，越出闭区间，极微并抬到下限 1.0。
+        val h = host()
+        guard(h, 0.99, 0.80, 55.0)
+        assertEquals(BlankCase.UNDERSIZE, h.state.case)
+        assertEquals(1.0, h.state.fallbackWeight, 1e-9)
+    }
+
+    @Test
     fun `oversize diameter clamped to upper bound`() {
         val h = host()
         guard(h, 800.0, 0.80, 200.0)

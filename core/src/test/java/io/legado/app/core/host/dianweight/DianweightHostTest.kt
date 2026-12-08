@@ -91,6 +91,27 @@ class DianweightHostTest {
     }
 
     @Test
+    fun `密度吸墨闭端零与一合法进榜`() {
+        // 归一化区间 [0,1] 闭端：密度 1.0、吸墨 0.0 恰在上下界，均不越界，进榜单。
+        val ranked = host.rank(listOf(PaperFiber("闭端", 1.0, 0.0)), WeightScheme.BALANCED)
+        assertEquals(1, ranked.size)
+    }
+
+    @Test
+    fun `紧邻密度上界外第一值不进榜单`() {
+        // 1.0001 > 1.0，越出 [0,1] 闭区间，判密度越界。
+        val ranked = host.rank(listOf(PaperFiber("密越界", 1.0001, 0.5)), WeightScheme.BALANCED)
+        assertTrue(ranked.isEmpty())
+    }
+
+    @Test
+    fun `紧邻吸墨下界外第一值不进榜单`() {
+        // -0.0001 < 0.0，越出 [0,1] 闭区间，判吸墨越界。
+        val ranked = host.rank(listOf(PaperFiber("墨越界", 0.5, -0.0001)), WeightScheme.BALANCED)
+        assertTrue(ranked.isEmpty())
+    }
+
+    @Test
     fun `吸墨率小于 0 不进榜单`() {
         val ranked = host.rank(listOf(PaperFiber("负值", 0.5, -0.3)), WeightScheme.BALANCED)
         assertTrue(ranked.isEmpty())

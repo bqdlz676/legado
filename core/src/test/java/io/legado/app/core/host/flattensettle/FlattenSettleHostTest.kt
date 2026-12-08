@@ -70,6 +70,20 @@ class FlattenSettleHostTest {
     }
 
     @Test
+    fun `达阈紧邻上侧仍可翻`() {
+        // 3001 为阈值 3000 紧邻上侧第一值，`>=` 成立，可翻；剩余毫秒记 0。
+        assertTrue(host.flippableOf(3001L))
+        assertEquals(0L, host.remainMsOf(3001L))
+    }
+
+    @Test
+    fun `开始时刻为零即便达阈仍记 Empty`() {
+        // startMs==0 优先于达阈判定：cooled=3000 已达阈，仍落 Empty 而非 Ready。
+        val m = host.judge(3000L, 0L)
+        assertEquals(FlattenSettleState.Empty, m.state)
+    }
+
+    @Test
     fun `当前时刻为负判 Failed`() {
         val m = host.judge(-1L, 1000L)
         assertEquals(FlattenSettleState.Failed, m.state)

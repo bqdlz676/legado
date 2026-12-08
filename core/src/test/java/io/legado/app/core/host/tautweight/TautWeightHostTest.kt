@@ -97,6 +97,31 @@ class TautWeightHostTest {
         assertEquals(WeightErrorCode.OUT_OF_RANGE, (state as TautWeightState.Failed).code)
     }
 
+    // 区间闭端：弹性 100.0、耗皮 0.0 恰在 [0,100] 界限上，不越界，校验 OK 落 Ready。
+    @Test
+    fun `弹性耗皮闭端合法落 Ready`() {
+        val items = listOf(item("ok", 100.0, 0.0))
+        val state = host().rank(items, WeightScheme.BALANCED, 1, nowMs)
+        assertEquals(WeightErrorCode.OK, host().validateDetail(items.first()))
+        assertTrue(state is TautWeightState.Ready)
+    }
+
+    // 紧邻弹性上界外第一值：100.01 > ScoreRange.MAX=100.0，越出闭区间，落越界。
+    @Test
+    fun `紧邻弹性上界外落越界错误码`() {
+        val items = listOf(item("over", 100.01, 20.0))
+        val state = host().rank(items, WeightScheme.BALANCED, 1, nowMs)
+        assertEquals(WeightErrorCode.OUT_OF_RANGE, (state as TautWeightState.Failed).code)
+    }
+
+    // 紧邻弹性下界外第一值：-0.01 < ScoreRange.MIN=0.0，越出闭区间，落越界。
+    @Test
+    fun `紧邻弹性下界外落越界错误码`() {
+        val items = listOf(item("under", -0.01, 20.0))
+        val state = host().rank(items, WeightScheme.BALANCED, 1, nowMs)
+        assertEquals(WeightErrorCode.OUT_OF_RANGE, (state as TautWeightState.Failed).code)
+    }
+
     @Test
     fun `负耗皮落越界错误码`() {
         val items = listOf(item("a", 80.0, -5.0))

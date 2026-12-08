@@ -148,6 +148,30 @@ class LipChipBlankHostTest {
         assertNull(LipChipBlankHost.detect(12.0, 8.0, 14.0))
     }
 
+    @Test
+    fun `三径上限闭端放行正常`() {
+        // mouth=30/DEPTH=20/BELLY=40 为各上限闭端，不越上限，detect 放行返 null。
+        assertNull(LipChipBlankHost.detect(30.0, 20.0, 40.0))
+    }
+
+    @Test
+    fun `三径下限闭端放行正常`() {
+        // mouth/depth/belly=0.5 为各下限闭端，不低于下限，detect 放行返 null。
+        assertNull(LipChipBlankHost.detect(0.5, 0.5, 0.5))
+    }
+
+    @Test
+    fun `紧邻口径上界外第一值判极巨`() {
+        // 30.01 > MOUTH_MAX=30.0，越出闭区间上限，归极巨。
+        assertEquals(BlankCase.OVERSIZE, LipChipBlankHost.detect(30.01, 8.0, 10.0))
+    }
+
+    @Test
+    fun `紧邻口径下界外第一值判极微`() {
+        // 0.49 < MOUTH_MIN=0.5，越出闭区间下限，归极微。
+        assertEquals(BlankCase.UNDERSIZE, LipChipBlankHost.detect(0.49, 0.8, 0.8))
+    }
+
     // 检测后出兜底对象：未命中回空洗身占位；NaN 清洗为零。
     @Test
     fun `检测后兜底对象与清洗`() {

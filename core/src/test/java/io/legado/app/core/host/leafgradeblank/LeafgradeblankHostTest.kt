@@ -117,6 +117,42 @@ class LeafgradeblankHostTest {
     }
 
     @Test
+    fun `鲜叶重阶界零点零一闭端侧归正常`() {
+        // WEIGHT_FLOOR_KG=0.01：极微判据为 0<weight<0.01，0.01 不小于阶界，不极微，落正常。
+        val r = host.normalize(0.01, 0.75, 2.0)
+        assertEquals(LeafgradeblankFallback.NORMAL.code, r.fallbackCode)
+    }
+
+    @Test
+    fun `紧邻鲜叶重阶界外第一值归极微`() {
+        // 0.009 < 0.01 且大于 0，落入 (0,0.01) 极微区间。
+        val r = host.normalize(0.009, 0.75, 2.0)
+        assertEquals(LeafgradeblankFallback.BELOW_LIMIT.code, r.fallbackCode)
+    }
+
+    @Test
+    fun `厚度下限闭端零点五归正常`() {
+        // THICKNESS_MIN_CM=0.5：极微判据 thickness<0.5，0.5 闭端侧不越界，落正常。
+        val r = host.normalize(10.0, 0.75, 0.5)
+        assertEquals(LeafgradeblankFallback.NORMAL.code, r.fallbackCode)
+    }
+
+    @Test
+    fun `紧邻厚度下界外第一值归极微`() {
+        // 0.49 < 0.5，越出厚度闭区间下限，归极微。
+        val r = host.normalize(10.0, 0.75, 0.49)
+        assertEquals(LeafgradeblankFallback.BELOW_LIMIT.code, r.fallbackCode)
+    }
+
+    @Test
+    fun `紧邻含水率上界外第一值归极巨`() {
+        // 0.951 > MOISTURE_MAX=0.95，越出闭区间上限，归极巨并钳到上限。
+        val r = host.normalize(10.0, 0.951, 2.0)
+        assertEquals(LeafgradeblankFallback.OVER_LIMIT.code, r.fallbackCode)
+        assertEquals(LeafgradeblankConst.MOISTURE_MAX, r.moistureRate, 1e-9)
+    }
+
+    @Test
     fun `汇总区分正常与兜底并给出兜底占比`() {
         val records = listOf(
             host.normalize(10.0, 0.75, 2.0),

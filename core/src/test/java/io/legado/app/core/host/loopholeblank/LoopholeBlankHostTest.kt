@@ -165,6 +165,27 @@ class LoopholeBlankHostTest {
         assertEquals(BLANK_BAR_MAX, LoopholeBlankHost.clampBar(100.0), 1e-9)
     }
 
+    @Test
+    fun `兽面径上下限闭端合法值原样保留`() {
+        // FACE_MAX=400.0、FACE_MIN=20.0 为闭端：恰等于界限不裁边，原值保留。
+        assertEquals(BLANK_FACE_MAX, LoopholeBlankHost.clampFace(400.0), 1e-9)
+        assertEquals(BLANK_FACE_MIN, LoopholeBlankHost.clampFace(20.0), 1e-9)
+    }
+
+    @Test
+    fun `兽面径紧邻界外第一值夹回界限`() {
+        // 400.01 紧邻上界外、19.99 紧邻下界外，分别夹回 400.0 与 20.0。
+        assertEquals(BLANK_FACE_MAX, LoopholeBlankHost.clampFace(400.01), 1e-9)
+        assertEquals(BLANK_FACE_MIN, LoopholeBlankHost.clampFace(19.99), 1e-9)
+    }
+
+    @Test
+    fun `检测紧邻兽面径界外分极巨极微`() {
+        // 400.01 > FACE_MAX 判极巨；19.99 < FACE_MIN 判极微。
+        assertEquals(CASE_HUGE, LoopholeBlankHost.detectCase(400.01, 140.0, 12.0))
+        assertEquals(CASE_TINY, LoopholeBlankHost.detectCase(19.99, 140.0, 12.0))
+    }
+
     // 标准样件三元组与偏离样件总差。
     @Test
     fun `样件三元组与偏离值`() {
