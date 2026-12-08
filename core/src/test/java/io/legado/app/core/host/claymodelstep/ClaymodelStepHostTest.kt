@@ -120,4 +120,66 @@ class ClaymodelStepHostTest {
         assertEquals(0, summary.total)
         assertEquals(0.0, summary.avgMoisture, 1e-9)
     }
+
+    private fun snap(m: Double) = ClaystepSnapshot(m, host.classify(m))
+
+    @Test
+    fun `describe valid label and invalid empty`() {
+        assertTrue(host.describe(30.0).contains("制泥"))
+        assertEquals("", host.describe(Double.NaN))
+    }
+
+    @Test
+    fun `groupByStage keeps valid only and splits wet dry`() {
+        val results = host.classifyAll(listOf(30.0, 20.0, Double.NaN))
+        val groups = host.groupByStage(results)
+        assertEquals(2, groups.size)
+        assertTrue(groups.containsKey(ClaystepStage.LIANI.index))
+        val (wet, dry) = host.splitWetDry(host.classifyAll(listOf(30.0, 10.0)))
+        assertEquals(1, wet.size)
+        assertEquals(1, dry.size)
+    }
+
+    @Test
+    fun `edge points fixed wet to dry order`() {
+        assertEquals(listOf(26.0, 22.0, 18.0, 14.0), host.edgePoints())
+    }
+
+    @Test
+    fun `registry range and label lookup`() {
+        assertEquals(26.0, ClaystepRegistry.rangeOf(1)!!.lower, 1e-9)
+        assertEquals("", ClaystepRegistry.labelOf(99))
+    }
+
+    @Test
+    fun `stats summarize valid invalid distribution and average`() {
+        val snaps = listOf(snap(30.0), snap(22.0), snap(10.0), snap(Double.NaN))
+        val summary = ClaymodelStepStats().summarize(snaps)
+        assertEquals(4, summary.total)
+        assertEquals(3, summary.valid)
+        assertEquals(1, summary.invalid)
+        assertEquals(1, summary.stageDistribution[ClaystepStage.LIANI.index])
+        assertEquals(20.666666666666668, summary.avgMoisture, 1e-9)
+        assertEquals(1, summary.boundaryHitCount)
+    }
+
+    @Test
+    fun `stats ratio boundary records wet ratio and hit ratio`() {
+        val snaps = listOf(snap(30.0), snap(22.0), snap(10.0), snap(Double.NaN))
+        val stats = ClaymodelStepStats()
+        assertEquals(1.0 / 3.0, stats.stageRatio(snaps)[ClaystepStage.LIANI.index]!!, 1e-9)
+        assertEquals(listOf(22.0), stats.boundaryRecords(snaps))
+        assertEquals(2.0 / 3.0, stats.wetRatio(snaps), 1e-9)
+        assertEquals(1.0 / 3.0, stats.boundaryHitRatio(snaps), 1e-9)
+    }
+
+    @Test
+    fun `stats average by stage records labels and dominant`() {
+        val snaps = listOf(snap(30.0), snap(22.0), snap(10.0), snap(Double.NaN))
+        val stats = ClaymodelStepStats()
+        assertEquals(30.0, stats.avgMoistureByStage(snaps)[ClaystepStage.LIANI.index]!!, 1e-9)
+        assertEquals(1, stats.recordsOfStage(snaps, ClaystepStage.RUYAO.index).size)
+        assertEquals(ClaystepStage.LIANI.label, stats.stageLabels(snaps)[ClaystepStage.LIANI.index])
+        assertEquals(ClaystepStage.LIANI.index, stats.dominantStage(snaps))
+    }
 }

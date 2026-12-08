@@ -152,4 +152,58 @@ class CitywallFormHostTest {
         assertEquals(CitywallFormStats.BAND_CLOSED, CitywallFormStats.bandOf(0.66))
         assertEquals(CitywallFormStats.BAND_OPEN, CitywallFormStats.bandOf(0.10))
     }
+
+    @Test
+    fun `point validator finite and in range`() {
+        assertTrue(CitywallFormHost.isValidPoint(pt(0.0, 0.0)))
+        assertFalse(CitywallFormHost.isValidPoint(pt(Double.NaN, 0.0)))
+        assertFalse(CitywallFormHost.isValidPoint(pt(2.0e6, 0.0)))
+    }
+
+    @Test
+    fun `longest and average segment length`() {
+        val points = listOf(pt(0.0, 0.0), pt(10.0, 0.0), pt(10.0, 10.0))
+        assertEquals(10.0, CitywallFormHost.longestSegment(points), 1e-9)
+        assertEquals(10.0, CitywallFormHost.averageSegmentLength(points), 1e-9)
+    }
+
+    @Test
+    fun `extent spans rectangle width and height`() {
+        val ext = CitywallFormHost.extent(listOf(pt(0.0, 0.0), pt(10.0, 10.0)))
+        assertEquals(0.0, ext.minX, 1e-9)
+        assertEquals(10.0, ext.maxX, 1e-9)
+        assertEquals(10.0, ext.width(), 1e-9)
+        assertEquals(10.0, ext.height(), 1e-9)
+    }
+
+    @Test
+    fun `joint angles count and polygon area`() {
+        val points = listOf(pt(0.0, 0.0), pt(10.0, 0.0), pt(10.0, 10.0))
+        assertEquals(1, CitywallFormHost.jointAngles(points).size)
+        val square = listOf(pt(0.0, 0.0), pt(10.0, 0.0), pt(10.0, 10.0), pt(0.0, 10.0))
+        assertEquals(100.0, CitywallFormHost.polygonArea(square), 1e-9)
+    }
+
+    @Test
+    fun `closed square detected and open line not`() {
+        val square = listOf(pt(0.0, 0.0), pt(10.0, 0.0), pt(10.0, 10.0), pt(0.0, 10.0), pt(0.0, 0.0))
+        assertTrue(CitywallFormHost.isClosed(square))
+        assertFalse(CitywallFormHost.isClosed(listOf(pt(0.0, 0.0), pt(10.0, 0.0))))
+    }
+
+    @Test
+    fun `stats band counts turns per segment and valid rate`() {
+        val results = listOf(
+            CitywallFormHost.analyze(listOf(pt(0.0, 0.0), pt(10.0, 0.0), pt(10.0, 10.0))),
+            CitywallFormHost.analyze(emptyList()),
+        )
+        val valid = CitywallFormStats.validResults(results)
+        val (open, half, closed) = CitywallFormStats.bandCounts(valid)
+        assertEquals(0, open)
+        assertEquals(0, half)
+        assertEquals(1, closed)
+        assertEquals(0.5, CitywallFormStats.validRate(results), 1e-9)
+        assertEquals(0.5, CitywallFormStats.turnsPerSegment(valid.first()), 1e-9)
+        assertEquals(0.0, CitywallFormStats.closureSpread(valid), 1e-9)
+    }
 }

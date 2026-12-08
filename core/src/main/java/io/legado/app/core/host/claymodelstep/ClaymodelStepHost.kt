@@ -47,7 +47,11 @@ class ClaymodelStepHost {
         )
     }
 
-    /** 批量落阶：逐条判定，单条非法不影响其余记录。 */
+    /**
+     * 批量落阶：逐条判定，单条非法不影响其余记录。
+     * 为什么逐条独立映射：一条坏记录只在自身回执里落错误码，不中断整批，
+     * 批量归属口径与单条 classify 共用同一套边界，避免批处理另立阈值。
+     */
     fun classifyAll(moistures: List<Double>): List<ClaystepResult> {
         // 逐条映射；空列表返回空表，调用方按空态处理，不补默认记录。
         return moistures.map { classify(it) }

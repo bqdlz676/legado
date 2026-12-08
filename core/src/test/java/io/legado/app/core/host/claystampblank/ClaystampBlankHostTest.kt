@@ -172,4 +172,49 @@ class ClaystampBlankHostTest {
         val summary = stats.summarize(snapshots)
         assertEquals(2, summary.safeCount)
     }
+
+    @Test
+    fun `reason lookup default note safe flag processed and triple`() {
+        assertTrue(host.reasonOf(BlankCode.BLANK_EMPTY).isNotEmpty())
+        assertEquals("", host.reasonOf(999))
+        assertTrue(host.defaultSpecNote().contains("20"))
+        assertTrue(host.isSafe(host.safeOf(20.0, 6.0, 2.0)))
+        assertFalse(host.isSafe(host.emptyBody()))
+        assertTrue(host.processed(host.emptyBody()))
+        val triple = host.safeTriple(host.emptyBody())
+        assertEquals(BlankBounds.DEFAULT_HEIGHT, triple.first, 1e-9)
+        assertEquals(BlankBounds.DEFAULT_SHOULDER, triple.second, 1e-9)
+        assertEquals(BlankBounds.DEFAULT_CLAY, triple.third, 1e-9)
+    }
+
+    @Test
+    fun `case labels and codes fixed six`() {
+        assertEquals(6, host.caseLabels().size)
+        assertEquals(6, host.caseCodes().size)
+    }
+
+    @Test
+    fun `stats ratios count labels codes safe list dominant fallback`() {
+        val stats = ClaystampBlankStats()
+        val snapshots = listOf(
+            BlankSnapshot(host.safeOf(20.0, 6.0, 2.0)),
+            BlankSnapshot(host.emptyBody()),
+            BlankSnapshot(host.negativeClay())
+        )
+        val summary = stats.summarize(snapshots)
+        assertEquals(3, summary.total)
+        assertEquals(1, summary.safeCount)
+        assertEquals(1, summary.clampedCount)
+        assertEquals(1, summary.filledCount)
+        assertEquals(1.0 / 3.0, stats.safeRate(snapshots), 1e-9)
+        assertEquals(1.0 / 3.0, stats.clampedRate(snapshots), 1e-9)
+        assertEquals(1.0 / 3.0, stats.filledRate(snapshots), 1e-9)
+        assertEquals(1.0 / 3.0, stats.caseRatio(snapshots)[BlankCode.OK_SAFE]!!, 1e-9)
+        assertEquals(1, stats.countOfCase(snapshots, BlankCode.BLANK_EMPTY))
+        assertEquals(2, stats.fallbackCount(snapshots))
+        assertEquals(BlankCode.BLANK_EMPTY, stats.dominantCode(snapshots))
+        assertTrue(stats.presentLabels(snapshots).contains("空俑体"))
+        assertEquals(3, stats.presentCodes(snapshots).size)
+        assertEquals(1, stats.safeList(snapshots).size)
+    }
 }
