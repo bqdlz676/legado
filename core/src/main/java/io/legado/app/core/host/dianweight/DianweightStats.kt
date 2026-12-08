@@ -30,7 +30,7 @@ data class WeightStats(
             if (records.isEmpty()) {
                 return empty(scheme).copy(total = totalInput, invalid = totalInput)
             }
-            val scores = records.map { it.score }
+            val scores: List<Double> = records.map { it.score }
             return WeightStats(
                 total = totalInput,
                 valid = records.size,
@@ -39,7 +39,7 @@ data class WeightStats(
                 topScore = scores.maxOrNull() ?: 0.0,
                 worstScore = scores.minOrNull() ?: 0.0,
                 scoreSpread = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0),
-                avgScore = scores.sum() / scores.size
+                avgScore = scores.fold(0.0) { acc, next -> acc + next } / scores.size
             )
         }
     }

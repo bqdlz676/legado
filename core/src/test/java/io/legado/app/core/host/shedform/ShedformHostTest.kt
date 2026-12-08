@@ -6,7 +6,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.tan
-import kotlin.math.toRadians
 
 /**
  * 仓廒形制测算 Host 验收：覆盖正常、边界、非法入参、幂等、对比、区间与空态汇总。
@@ -34,7 +33,7 @@ class ShedformHostTest {
     @Test
     fun `堆高等于短边一半乘正切`() {
         val result = host.analyze(10.0, 6.0, 30.0)
-        val expected = 3.0 * tan(toRadians(30.0))
+        val expected = 3.0 * tan(Math.toRadians(30.0))
         assertEquals(expected, result.measure!!.pileHeightM, 1e-6)
     }
 

@@ -57,7 +57,7 @@ class OfferingweightHost {
 
         val validEntries = entries.filter { reasonFor(it) == InvalidReason.VALID }
         val maxAlcove = validEntries.map { it.alcoveCount }.maxOrNull() ?: 0
-        val maxOffering = validEntries.maxOfOrNull { it.offeringAmount } ?: 0.0
+        val maxOffering: Double = validEntries.maxOfOrNull { it.offeringAmount } ?: 0.0
 
         val rows = entries.map { entry ->
             val reason = reasonFor(entry)
@@ -78,7 +78,7 @@ class OfferingweightHost {
                 )
             } else {
                 val normAlcove = if (maxAlcove > 0) entry.alcoveCount.toDouble() / maxAlcove else 0.0
-                val normOffering = if (maxOffering.toDouble() > 0.0) entry.offeringAmount.toDouble() / maxOffering.toDouble() else 0.0
+                val normOffering = if (maxOffering > 0.0) entry.offeringAmount / maxOffering else 0.0
                 val alcoveContribution = scheme.alcoveWeight * normAlcove
                 val offeringContribution = scheme.offeringWeight * normOffering
                 val total = alcoveContribution + offeringContribution

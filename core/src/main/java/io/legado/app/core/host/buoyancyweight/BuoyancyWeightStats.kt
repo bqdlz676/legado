@@ -36,7 +36,7 @@ object BuoyancyWeightStatsHost {
         val all = result.all
         if (all.isEmpty()) return BuoyancyWeightStats.empty(result.scheme)
 
-        val totalPoles = all.sumOf { it.item.poleCount }
+        val totalPoles = all.sumOf { it.item?.poleCount ?: 0 }
         val meanRatio = all.map { it.buoyRatio }.average()
         val meanPoles = if (all.isNotEmpty()) totalPoles.toDouble() / all.size else 0.0
         val topId = all.firstOrNull()?.item?.id ?: ""
@@ -96,7 +96,7 @@ object BuoyancyWeightStatsHost {
 
     /** 榜单额定载重合计（千克）。 */
     fun totalLoad(result: BuoyancyWeightRankResult): Double =
-        result.all.sumOf { it.item.ratedLoadKg }
+        result.all.sumOf { it.item?.ratedLoadKg ?: 0.0 }
 
     /** 每条筏次平均载重（千克/条）；空榜返回 0.0，禁除零。 */
     fun meanLoadPerItem(result: BuoyancyWeightRankResult): Double {
@@ -107,15 +107,15 @@ object BuoyancyWeightStatsHost {
     /** 前 n 名编号列表；n 非正时返回空表，超出榜单长度时按榜单长度取。 */
     fun topIds(result: BuoyancyWeightRankResult, n: Int): List<String> {
         if (n <= 0) return emptyList()
-        return result.all.take(n).map { it.item.id }
+        return result.all.take(n).mapNotNull { it.item?.id }
     }
 
     /** 队列省竹水平：总载重 / 总根数（整批浮载比）；无料返回 0.0，禁除零。 */
     fun cohortRatio(result: BuoyancyWeightRankResult): Double {
         val all = result.all
         if (all.isEmpty()) return 0.0
-        val totalLoad = all.sumOf { it.item.ratedLoadKg }
-        val totalPoles = all.sumOf { it.item.poleCount }
+        val totalLoad = all.sumOf { it.item?.ratedLoadKg ?: 0.0 }
+        val totalPoles = all.sumOf { it.item?.poleCount ?: 0 }
         if (totalPoles <= 0) return 0.0
         return totalLoad.toDouble() / totalPoles
     }

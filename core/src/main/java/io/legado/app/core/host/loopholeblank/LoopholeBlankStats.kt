@@ -42,7 +42,7 @@ object LoopholeBlankStats {
         val deviation = averageDeviation(outcomes)
         val maxDev = outcomes.maxOfOrNull { LoopholeBlankHost.deviationFromNominal(it) } ?: 0.0
         val pending = outcomes.filter { !it.recovered }.map { it.caseCode }.distinct()
-        val covered = REGISTERED.all { tally.containsKey(it) }
+        val covered = REGISTERED.all { case -> tally.containsKey(case) }
         return LoopholeBlankStatsSummary(
             total = outcomes.size,
             recoveredCount = recovered,

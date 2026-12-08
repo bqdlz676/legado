@@ -13,7 +13,7 @@ package io.legado.app.core.host.tagblank
  */
 class TagblankHost {
 
-    private companion object {
+    companion object {
         /** 反复出现阈值：同一空态连续上报达该值转 Degraded（判据②）。 */
         const val RECURRING_AT = 3
 
