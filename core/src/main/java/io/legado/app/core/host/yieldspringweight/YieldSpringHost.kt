@@ -26,9 +26,9 @@ class YieldSpringHost {
         val usageNormalization = if (maxUsage <= 0.0) null else maxUsage
 
         val scored = items.map { item ->
-            // 回弹截断到 [0,1]：越界回弹不参与放大，避免异常值垄断排序。
-            val resilience = item.resilience.coerceIn(0.0, 1.0)
-            val usage = item.ropeUsage.coerceAtLeast(0.0)
+            // 回弹截断到 [0,1]：非有限先落 0，越界回弹不参与放大，避免异常值垄断排序。
+            val resilience = if (item.resilience.isFinite()) item.resilience.coerceIn(0.0, 1.0) else 0.0
+            val usage = if (item.ropeUsage.isFinite()) item.ropeUsage.coerceAtLeast(0.0) else 0.0
 
             // 耗绳转正向得分：省绳得高分；零耗绳样本 ropeScore=1.0。
             val ropeScore = if (usageNormalization == null) {
@@ -88,8 +88,8 @@ class YieldSpringHost {
     fun normalizedItem(item: YieldSpringWeightItem): YieldSpringWeightItem {
         return YieldSpringWeightItem(
             id = item.id,
-            resilience = item.resilience.coerceIn(0.0, 1.0),
-            ropeUsage = item.ropeUsage.coerceAtLeast(0.0)
+            resilience = if (item.resilience.isFinite()) item.resilience.coerceIn(0.0, 1.0) else 0.0,
+            ropeUsage = if (item.ropeUsage.isFinite()) item.ropeUsage.coerceAtLeast(0.0) else 0.0
         )
     }
 

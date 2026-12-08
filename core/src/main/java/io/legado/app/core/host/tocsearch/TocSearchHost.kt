@@ -134,6 +134,7 @@ class TocSearchHost {
 
     private fun onReset(): TocSearchState {
         state = TocSearchState(emptyList(), "", emptyList(), -1)
+        degraded = false
         stage = TocSearchStage.Empty
         lastMark = TocSearchMark.PLAIN
         lastHint = null
