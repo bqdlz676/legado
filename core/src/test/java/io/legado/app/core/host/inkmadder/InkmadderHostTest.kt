@@ -177,4 +177,14 @@ class InkmadderHostTest {
         val emptySnap = InkmadderStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `reset after degraded clears mark and reason`() {
+        val h = InkmadderHost()
+        h.dispatch(InkmadderEvent.SetAge(-3))
+        h.dispatch(InkmadderEvent.Reset)
+        assertEquals(InkmadderStage.Empty, h.stage)
+        assertEquals(InkmadderMark.PLAIN, h.lastMark)
+        assertEquals(null, h.reason)
+    }
 }

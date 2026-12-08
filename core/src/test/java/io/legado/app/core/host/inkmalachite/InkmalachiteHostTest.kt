@@ -161,4 +161,30 @@ class InkmalachiteHostTest {
         assertEquals(1f, h.state.greenness, 0.0001f)
         assertFalse(h.state.yellowed)
     }
+
+    @Test
+    fun `failed reason names stone field`() {
+        val h = InkmalachiteHost()
+        h.dispatch(InkmalachiteEvent.SetStone(Float.NaN))
+        assertTrue(h.reason!!.contains("石量"))
+    }
+
+    @Test
+    fun `failed reason names glue field`() {
+        val h = InkmalachiteHost()
+        h.dispatch(InkmalachiteEvent.SetStone(45f))
+        h.dispatch(InkmalachiteEvent.SetGlue(Float.POSITIVE_INFINITY))
+        assertEquals(InkmalachiteStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("胶质"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkmalachiteHost()
+        h.dispatch(InkmalachiteEvent.SetStone(Float.NaN))
+        h.dispatch(InkmalachiteEvent.Reset)
+        assertEquals(InkmalachiteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkmalachiteMark.PLAIN, h.lastMark)
+    }
 }
