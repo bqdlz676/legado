@@ -140,4 +140,26 @@ class ShortcuthintHostTest {
         assertEquals(0, snap["deferredCount"])
         assertEquals(0, snap["placeholderCount"])
     }
+
+    // 主路径：编码 0 为下限等号（非负）合法渲染，键码 0 走编号兜底标签，Ready。
+    @Test
+    fun `zero code lower bound renders fallback label`() {
+        val h = host()
+        h.dispatch(HintEvent.Render(0, 20, 10L))
+        assertEquals(0, h.state.keyCode)
+        assertEquals("KEY#0", h.state.text)
+        assertEquals(HintStage.Ready, h.stage)
+        assertEquals(1, h.stats.renderCount)
+    }
+
+    // 边界：渲染时刻 0 为下限等号不拒，普通键渲染清净，renderCount=1。
+    @Test
+    fun `render at zero nowms succeeds`() {
+        val h = host()
+        h.dispatch(HintEvent.Render(65, 20, 0L))
+        assertEquals("A", h.state.text)
+        assertFalse(h.state.truncated)
+        assertEquals(HintStage.Ready, h.stage)
+        assertEquals(1, h.stats.renderCount)
+    }
 }

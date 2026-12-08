@@ -127,4 +127,22 @@ class ShopfrontstepHostTest {
         assertEquals(MarketTier.TOWN, summary.dominant)
         assertEquals(2, summary.tierCounts[MarketTier.TOWN.rank])
     }
+
+    // 主路径：摊档 1、客流 1 为村集下界等号，不向上升阶，两指标阶序均为 1。
+    @Test
+    fun `village lower bound one stays village`() {
+        val outcome = host.classify(1.0, 1.0) as StepOutcome.Ok
+        assertEquals(MarketTier.VILLAGE, outcome.result.tier)
+        assertEquals(1, outcome.result.stallRank)
+        assertEquals(1, outcome.result.visitorRank)
+    }
+
+    // 边界：摊档 801、客流 30001 为都会市下界等号，归属最高阶，两指标阶序均为 5。
+    @Test
+    fun `metropolis lower bound equal ranks metropolis`() {
+        val outcome = host.classify(801.0, 30001.0) as StepOutcome.Ok
+        assertEquals(MarketTier.METROPOLIS, outcome.result.tier)
+        assertEquals(5, outcome.result.stallRank)
+        assertEquals(5, outcome.result.visitorRank)
+    }
 }

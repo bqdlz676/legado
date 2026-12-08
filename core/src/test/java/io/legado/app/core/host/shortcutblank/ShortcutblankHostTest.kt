@@ -126,4 +126,26 @@ class ShortcutblankHostTest {
         assertEquals(0, snap["deferredCount"])
         assertEquals(0, snap["placeholderCount"])
     }
+
+    // 主路径：1 个自定义、0 冲突为最小非空态，落 Ready，计数回读 1 / 0。
+    @Test
+    fun `single custom with no conflict stays ready`() {
+        val h = host()
+        h.dispatch(BlankEvent.Evaluate(1, 0, 10L))
+        assertEquals(BlankKind.NONE, h.state.kind)
+        assertEquals(1, h.state.customCount)
+        assertEquals(0, h.state.conflictedCount)
+        assertEquals(BlankStage.Ready, h.stage)
+        assertEquals(1, h.stats.finishedCount)
+    }
+
+    // 边界：1 个自定义、1 冲突命中 ≥ 等号，归全部冲突，conflictCount=1。
+    @Test
+    fun `one conflict equal to one custom is all conflict`() {
+        val h = host()
+        h.dispatch(BlankEvent.Evaluate(1, 1, 10L))
+        assertEquals(BlankKind.ALL_CONFLICT, h.state.kind)
+        assertEquals(BlankStage.Degraded, h.stage)
+        assertEquals(1, h.stats.conflictCount)
+    }
 }

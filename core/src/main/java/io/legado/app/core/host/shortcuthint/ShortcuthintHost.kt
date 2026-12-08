@@ -9,6 +9,9 @@ package io.legado.app.core.host.shortcuthint
  * - 文案超出长度上限：按上限截断并补省略号，truncated 置真；
  * - 负编码 / 上限不足 1 / 负时刻 / 空白分隔符：落非法态，不抛异常；
  * - 四态 Ready / Degraded(截断过) / Empty(无渲染样本) / Failed(非法入参)。
+ *
+ * 为什么这样做：修饰位展开、段间拼接与长度截断收口在本类，壳层只发渲染 / 配置事件，
+ * 不就地拼组合键文案，避免各入口对同一编码各排一套顺序；适用条件：不读系统时钟，nowMs 由外部入参透传，不碰平台类型。
  */
 class ShortcuthintHost {
 

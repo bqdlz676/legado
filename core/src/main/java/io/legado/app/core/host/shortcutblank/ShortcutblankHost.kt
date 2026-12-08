@@ -9,6 +9,9 @@ package io.legado.app.core.host.shortcutblank
  * - 其余：非空态，文案键与建议键留空；
  * - 负计数 / 负时刻：落非法态，不抛异常；
  * - 四态 Ready / Degraded(全部冲突) / Empty(无自定义) / Failed(非法入参)。
+ *
+ * 为什么这样做：空态分类、文案键与建议键收口在本类，壳层只发评估事件不就地判空态，
+ * 避免各入口对同一绑定集合各判一套；适用条件：不读系统时钟，nowMs 由外部入参透传，不碰平台类型。
  */
 class ShortcutblankHost {
 
