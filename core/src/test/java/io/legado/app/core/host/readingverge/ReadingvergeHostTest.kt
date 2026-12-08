@@ -142,4 +142,22 @@ class ReadingvergeHostTest {
         val emptySnap = ReadingvergeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：批注就绪 + 设页高两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingvergeHost()
+        h.dispatch(ReadingvergeEvent.DataReady(10))
+        h.dispatch(ReadingvergeEvent.SetPageHeight(800f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设批注数 30、页高未设取默认 600，密度 = 30×8/600 = 0.4；占用 240 未超 600，不溢出。
+    @Test
+    fun `count only blends default height`() {
+        val h = ReadingvergeHost()
+        h.dispatch(ReadingvergeEvent.DataReady(30))
+        assertEquals(0.4f, h.state.tickDensity, 1e-6f)
+        assertFalse(h.state.overflow)
+    }
 }

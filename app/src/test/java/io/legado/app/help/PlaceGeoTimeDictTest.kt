@@ -4,7 +4,7 @@ import io.legado.app.help.chrono.ChronoPlaces
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
+import kotlin.test.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -51,7 +51,7 @@ class PlaceGeoTimeDictTest {
         assertTrue(hit.isDefault)
         assertTrue(hit.aliases.contains("晋国"))
 
-        val modern = assertNotNull("现代晋城应进今址参考层候选", cands.firstOrNull { it.id == "P057" })
+        val modern = assertNotNull(cands.firstOrNull { it.id == "P057" }, "现代晋城应进今址参考层候选")
         assertFalse(modern.isDefault)
         assertEquals(ContextAnchor.Confidence.LOW, modern.confidence)
     }

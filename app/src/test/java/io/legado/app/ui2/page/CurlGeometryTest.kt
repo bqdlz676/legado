@@ -4,7 +4,7 @@ import io.legado.app.ui2.page.curl.Corner
 import io.legado.app.ui2.page.curl.CurlGeometry
 import io.legado.app.ui2.page.curl.curlFrom
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import kotlin.test.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

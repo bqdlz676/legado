@@ -171,4 +171,25 @@ class DampHostTest {
         assertEquals(60, h.stats.peakResidual)
         assertEquals(110, h.stats.totalResidual)
     }
+
+    // 对账 · 复位只清零帧面孔，累计事件量与推进条数保留。
+    @Test
+    fun `reset keeps cumulative counts`() {
+        val h = host()
+        h.dispatch(DampEvent.Damp(10, 10, 90, 90, 500, 1000L))
+        h.dispatch(DampEvent.Damp(0, 0, 100, 0, 500, 1000L))
+        h.dispatch(DampEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(2, h.stats.dampCount)
+    }
+
+    // 对账 · 非法与越界分别进 failed / degraded 计数。
+    @Test
+    fun `failed and degraded counters are reported`() {
+        val h = host()
+        h.dispatch(DampEvent.Damp(10, 0, 90, 0, -1, 1000L))
+        h.dispatch(DampEvent.Damp(0, 0, 80, 0, 1200, 1000L))
+        assertEquals(1, h.stats.failedCount)
+        assertEquals(1, h.stats.degradedCount)
+    }
 }

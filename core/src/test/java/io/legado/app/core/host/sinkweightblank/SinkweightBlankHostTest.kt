@@ -76,6 +76,27 @@ class SinkweightBlankHostTest {
         assertEquals(BlankLimits.MAX_MESH_MM, result.recoveredMeshMm, 1e-9)
     }
 
+    // 紧邻维度上界外第一值：1_000_000.0 + 1 > MAX_DIM_MM，越出闭区间，归极巨。
+    @Test
+    fun `紧邻维度上界外判极巨`() {
+        val result = host.resolve(BlankSpec(BlankLimits.MAX_DIM_MM + 1.0, 50.0, 10.0))
+        assertEquals(BlankCase.OVERSIZE, result.case)
+    }
+
+    // 紧邻目径上界外第一值：500.01 > MAX_MESH_MM=500.0，越出闭区间，归极巨。
+    @Test
+    fun `紧邻目径上界外判极巨`() {
+        val result = host.resolve(BlankSpec(100.0, 50.0, 500.01))
+        assertEquals(BlankCase.OVERSIZE, result.case)
+    }
+
+    // 紧邻目径下界外第一值：0.09 < MIN_MESH_MM=0.1，越出闭区间，归极微。
+    @Test
+    fun `紧邻目径下界外判极微`() {
+        val result = host.resolve(BlankSpec(100.0, 50.0, 0.09))
+        assertEquals(BlankCase.UNDERSIZE, result.case)
+    }
+
     @Test
     fun `兜底结果字段全部有限且为正`() {
         val result = host.resolve(BlankSpec(Double.NaN, -2.0, 0.0))

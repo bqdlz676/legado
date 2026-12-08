@@ -9,6 +9,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 落文 · 手动 / 自动高亮渲染纯函数与源码接线契约单测（纯 JVM）。
+ *
+ * 纯函数侧：半开列区间相交、可高亮文本判定、规则末位优先与标题闸、字号缩放；
+ * 接线侧：按走查缝读生产源码，断言高亮区间、动作触发、画刷隔离、阴影归一与
+ * 位置长度等装配字面量仍在对应段；本类不反射取成员。
+ */
 class ManualHighlightRenderTest {
 
     @Test
@@ -88,8 +95,8 @@ class ManualHighlightRenderTest {
     fun `paragraph breaks alone cannot create an invisible highlight`() {
         assertFalse("".hasHighlightableText())
         assertFalse("\r\n".hasHighlightableText())
-        assertTrue(" ".hasHighlightableText())
-        assertTrue("text\n".hasHighlightableText())
+        assertEquals(true, " ".hasHighlightableText())
+        assertEquals(true, "text\n".hasHighlightableText())
     }
 
     @Test
@@ -179,7 +186,7 @@ class ManualHighlightRenderTest {
 
     @Test
     fun `click ranges use full half-open column intervals`() {
-        assertTrue(highlightRangeIntersects(0, 2, 1, 2))
+        assertEquals(true, highlightRangeIntersects(0, 2, 1, 2))
         assertFalse(highlightRangeIntersects(0, 1, 1, 2))
         assertFalse(highlightRangeIntersects(1, 1, 0, 2))
     }

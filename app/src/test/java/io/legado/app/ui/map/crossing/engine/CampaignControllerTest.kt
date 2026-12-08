@@ -10,7 +10,7 @@ import io.legado.app.ui.map.crossing.model.Intent
 import io.legado.app.ui.map.crossing.terrain.HeightRaster
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
+import kotlin.test.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -236,8 +236,8 @@ class CampaignControllerTest {
         val view = controller.snapshot().corps.first { it.id == "b1" }
 
         assertTrue("近距离敌军应被标记观测", view.observed)
-        assertNotNull("目睹后上报坐标非空", view.reportLat)
-        assertNotNull("目睹后上报经度非空", view.reportLng)
+        assertNotNull(view.reportLat, "目睹后上报坐标非空")
+        assertNotNull(view.reportLng, "目睹后上报经度非空")
         assertEquals("刚目睹半径为 0", 0, controller.reportRadiusCells("b1"))
         assertNull("已有报告的敌军不出盲区文案", controller.blindZoneLabel("b1"))
     }
@@ -259,7 +259,7 @@ class CampaignControllerTest {
         val view = controller.snapshot().corps.first { it.id == "b1" }
 
         assertTrue("接战后敌军应在本方报告中", view.observed)
-        assertNotNull("接触刷新后上报坐标非空", view.reportLat)
+        assertNotNull(view.reportLat, "接触刷新后上报坐标非空")
         assertEquals("接触视同贴脸侦察，半径为 0", 0, controller.reportRadiusCells("b1"))
         assertNull("接战后不再标盲区", controller.blindZoneLabel("b1"))
     }
@@ -289,7 +289,7 @@ class CampaignControllerTest {
 
         assertEquals(oldStyle.turn, controller.turn)
         assertNull("旧档无目睹记录，视图半径为 null", controller.reportRadiusCells("b1"))
-        assertNotNull("恢复后决策层情报按存档军位重新播种", controller.perceivedEnemiesOf("a1").firstOrNull { it.id == "b1" })
+        assertNotNull(controller.perceivedEnemiesOf("a1").firstOrNull { it.id == "b1" }, "恢复后决策层情报按存档军位重新播种")
         assertEquals(CampaignController.BLIND_ZONE_LABEL, controller.blindZoneLabel("b1"))
     }
 
@@ -543,7 +543,7 @@ class CampaignControllerTest {
         val unseen = snapshot.corps.first { it.id == "b2" }
 
         assertTrue("近距敌军应被本方目睹", observed.observed)
-        assertNotNull("已观测敌军下发上报纬度", observed.reportLat)
+        assertNotNull(observed.reportLat, "已观测敌军下发上报纬度")
         assertTrue("已观测敌军保留降级标识", observed.routeDegraded)
 
         assertFalse("远距敌军不应被标记观测", unseen.observed)
@@ -596,7 +596,7 @@ class CampaignControllerTest {
         val unseen = snapshot.corps.first { it.id == "b2" }
 
         assertTrue("近距敌军应被本方目睹", observed.observed)
-        assertNotNull("已观测敌军意图照常下发", observed.intent)
+        assertNotNull(observed.intent, "已观测敌军意图照常下发")
         val b1Target = assertNotNull(b1.target)
         val observedTargetLat = assertNotNull(observed.targetLat)
         val observedTargetLng = assertNotNull(observed.targetLng)
@@ -699,7 +699,7 @@ class CampaignControllerTest {
         // 断言③：常规兵视野半径 4，可见性闸门为闭区间（distCells <= visionRadiusCells）。
         val edge = snapshotAt(4).corps.first { it.id == "b1" }
         assertTrue("距 = 视野半径 4 应标记观测", edge.observed)
-        assertNotNull("贴边目睹应下发上报坐标", edge.reportLat)
+        assertNotNull(edge.reportLat, "贴边目睹应下发上报坐标")
 
         val beyond = snapshotAt(5).corps.first { it.id == "b1" }
         assertFalse("距 = 半径 + 1（5）不应标记观测", beyond.observed)

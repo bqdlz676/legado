@@ -149,6 +149,25 @@ class MarkWeightHostTest {
         assertEquals(0.0, m.marginShare, 1e-9)
     }
 
+    // 15b. 区间上界等值合法：灵敏度/余量恰为 1.0 仍落 0–1 闭区间，满分合成。
+    @Test
+    fun `上下限一区间等值合法满分`() {
+        // 校验为 `in 0.0..1.0` 闭区间，1.0 不排他。手算（BALANCED 权重 0.5/0.5）：
+        // sensPart=0.5*1.0=0.5，marginPart=0.5*1.0=0.5，score=0.5+0.5=1.0。
+        val m = host.scoreOf(MarkWeightInput("top", 1.0, 1.0), MarkWeightScheme.BALANCED)
+        assertEquals(MarkWeightCode.OK, m.errorCode)
+        assertEquals(1.0, m.score, 1e-9)
+    }
+
+    // 15c. 分段边界 0.33 归中段、0.66 归强段（等值归上段含）。
+    @Test
+    fun `分段边界等值归上段`() {
+        // MarkBand.of：`>=0.66` 强、`>=0.33` 中、余弱。手算：0.33 不 >=0.66、>=0.33 命中中；
+        // 0.66 >=0.66 命中强。
+        assertEquals(MarkBand.MID, MarkBand.of(0.33))
+        assertEquals(MarkBand.STRONG, MarkBand.of(0.66))
+    }
+
     // 16. 两方案对照：均衡 0.55、灵敏优先 0.69，分差 0.14。
     @Test
     fun `两方案对照分差取具体值`() {

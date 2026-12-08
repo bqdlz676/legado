@@ -22,7 +22,7 @@ class ReaderShellStateTest {
     fun `初始为隐藏气泡、底栏可见`() {
         val state = ReaderShellState(DispatchMode.ComposeOverlay)
         assertTrue(state.bubbleState is BubbleState.Hidden)
-        assertTrue(state.barVisible)
+        assertEquals(true, state.barVisible)
     }
 
     @Test
@@ -50,6 +50,6 @@ class ReaderShellStateTest {
         state.toggleBar()
         assertFalse(state.barVisible)
         state.showBar()
-        assertTrue(state.barVisible)
+        assertEquals(true, state.barVisible)
     }
 }

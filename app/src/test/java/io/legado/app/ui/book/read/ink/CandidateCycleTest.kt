@@ -3,7 +3,6 @@ package io.legado.app.ui.book.read.ink
 import io.legado.app.help.bubble.BubbleCandidate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -47,7 +46,7 @@ class CandidateCycleTest {
         assertEquals("晋州", picked.query)
         assertEquals("晋（今山西晋城）", picked.display)
         // 回传给解析链的只能是 query：括号装饰不得进重查词。
-        assertTrue(cycle.query!!.none { it == '（' || it == '）' })
+        assertEquals("", cycle.query!!.filter { it == '（' || it == '）' })
     }
 
     @Test

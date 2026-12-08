@@ -4,6 +4,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 落文 · 高亮绘制先后接线契约单测（纯 JVM，按走查缝读源码）。
+ *
+ * 覆盖：下划线先于正文绘制、删除线 / 方框留在正文之后；
+ * 按源码段内索引锁定前置绘制与正文绘制的先后位置。
+ */
 class HighlightDrawOrderTest {
 
     @Test

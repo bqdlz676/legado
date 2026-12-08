@@ -111,4 +111,19 @@ class DoutextHostTest {
         assertEquals("Ready", DoutextStats.stateOf(host.split("甲。")))
         assertEquals("Empty", DoutextStats.stateOf(host.split("")))
     }
+
+    // 对账 · 空句与超长分别进 empty/failed 计数。
+    @Test
+    fun `stats empty and failed counts`() {
+        val empty = DoutextStats.of(host.split(""))
+        val failed = DoutextStats.of(host.split("甲".repeat(DoutextHost.MAX_CHARS + 1)))
+        assertEquals(1, empty.emptyCount)
+        assertEquals(1, failed.failedCount)
+    }
+
+    // 对账 · 无可断内容时最长句文本回空串，不伪造句面。
+    @Test
+    fun `longestText empty result returns blank`() {
+        assertEquals("", host.longestText(host.split("")))
+    }
 }

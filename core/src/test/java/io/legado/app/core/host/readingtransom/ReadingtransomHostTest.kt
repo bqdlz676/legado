@@ -154,4 +154,23 @@ class ReadingtransomHostTest {
         val emptySnap = ReadingtransomStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingtransomHost()
+        h.dispatch(ReadingtransomEvent.SetVent(200f))
+        h.dispatch(ReadingtransomEvent.SetWind(0.4f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：窗高 200、风力 0.8，通风量 = 200/320×0.8 = 0.5，未超 0.6 不吹动。
+    @Test
+    fun `mid vent and moderate wind stays below flutter gate`() {
+        val h = ReadingtransomHost()
+        h.dispatch(ReadingtransomEvent.SetVent(200f))
+        h.dispatch(ReadingtransomEvent.SetWind(0.8f))
+        assertEquals(0.5f, h.state.draft, 1e-4f)
+        assertFalse(h.state.pageFlutter)
+    }
 }

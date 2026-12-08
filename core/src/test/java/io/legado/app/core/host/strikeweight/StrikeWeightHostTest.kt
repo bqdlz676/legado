@@ -95,6 +95,24 @@ class StrikeWeightHostTest {
         assertTrue(r.entries.isEmpty())
     }
 
+    // 紧邻响度上界外第一值：100.01 > LOUD_MAX=100.0，越出闭区间，剔除。
+    @Test
+    fun `紧邻响度上界外条目被剔除`() {
+        val items = listOf(StrikeWeightItem("over", 100.01, 100.0))
+        val r = StrikeWeightHost.rank(items, WeightScheme.BALANCED, 3)
+        assertTrue(r.entries.isEmpty())
+        assertEquals(listOf("over"), r.excluded)
+    }
+
+    // 紧邻响度下界外第一值：-0.01 < LOUD_MIN=0.0，越出闭区间，剔除。
+    @Test
+    fun `紧邻响度下界外条目被剔除`() {
+        val items = listOf(StrikeWeightItem("under", -0.01, 100.0))
+        val r = StrikeWeightHost.rank(items, WeightScheme.BALANCED, 3)
+        assertTrue(r.entries.isEmpty())
+        assertEquals(listOf("under"), r.excluded)
+    }
+
     // 边界值恰好等于响度下限 0.0 与上限 100.0：判定式为 `< LOUD_MIN || > LOUD_MAX`（Host:18-20），
     // 等于边界不命中；手算：两条均合法、耗铜均为 0（range=0，省铜度记 1.0），不进剔除表。
     @Test

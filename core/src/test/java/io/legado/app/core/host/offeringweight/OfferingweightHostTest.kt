@@ -121,6 +121,27 @@ class OfferingweightHostTest {
         assertFalse(h.report.all.first().valid)
     }
 
+    // 边界值：龛位 0、祭品 0 恰为合法下沿，判定式 `alcoveCount < 0`/`offer < 0`（Host:187,191）均不命中；
+    // 手算：两段最大值皆 0，归一回 0、总分为 0，条目仍判 VALID。
+    @Test
+    fun `龛位与祭品恰为零仍判合法`() {
+        val h = host()
+        rank(h, listOf(WeightEntry("Z", 0, 0.0)))
+        val row = h.report.all.first()
+        assertTrue(row.valid)
+        assertEquals(InvalidReason.VALID, row.invalidReason)
+    }
+
+    // 边界值：祭品为正无穷，判定式 `offer.isInfinite()`（Host:190）先于大小比较，归 INF_OFFERING 非法。
+    @Test
+    fun `无穷祭品量归 INF 非法`() {
+        val h = host()
+        rank(h, listOf(WeightEntry("I", 3, Double.POSITIVE_INFINITY)))
+        val row = h.report.all.first()
+        assertFalse(row.valid)
+        assertEquals(InvalidReason.INF_OFFERING, row.invalidReason)
+    }
+
     @Test
     fun `invalid entries trail behind valid ones`() {
         val h = host()
