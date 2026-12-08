@@ -142,4 +142,24 @@ class TerrainContourHostTest {
         h.dispatch(ContourEvent.ToggleLevel(999f))
         assertEquals(ContourStage.Degraded, h.stage)
     }
+
+    // 主路径：密度 0.0 等号为合法下限，不触发钳制，落低密度档标签 5。
+    @Test
+    fun `density zero equal lower bound not clamped`() {
+        val h = host()
+        h.dispatch(ContourEvent.SetLevels(listOf(lvl(100f))))
+        h.dispatch(ContourEvent.SetDensity(0.0f))
+        assertEquals(0f, h.state.density, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(5, h.state.levels.first().labelEvery)
+    }
+
+    // 边界：密度恰在 0.5 阈值等号，归中档标签 2，不归低档 3。
+    @Test
+    fun `label threshold 0.5 equal yields two`() {
+        val h = host()
+        h.dispatch(ContourEvent.SetLevels(listOf(lvl(100f))))
+        h.dispatch(ContourEvent.SetDensity(0.5f))
+        assertEquals(2, h.state.levels.first().labelEvery)
+    }
 }

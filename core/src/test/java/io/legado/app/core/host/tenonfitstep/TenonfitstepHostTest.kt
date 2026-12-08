@@ -184,4 +184,22 @@ class TenonfitstepHostTest {
         assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.readyCount)
     }
+
+    // 主路径：间隙 0.0、瑕疵 0 均为非负下限等号，刨光阶合法收口。
+    @Test
+    fun `zero clearance and defects accepted lower bound`() {
+        val h = host()
+        assess(h, 2, 0.0, defects = 0)
+        assertTrue(h.state.stagePass)
+        assertEquals(StepStage.Ready, h.stage)
+    }
+
+    // 边界：选料瑕疵恰为上限 3 等号，不超标，本阶合格。
+    @Test
+    fun `select defects equal max pass`() {
+        val h = host()
+        assess(h, 1, 20.0, defects = 3)
+        assertTrue(h.state.stagePass)
+        assertEquals(StepReason.READY, h.state.reason)
+    }
 }

@@ -140,4 +140,20 @@ class TiecordHostTest {
         assertEquals(2, s.recoveredCount)
         assertEquals(4, s.fallbackCount)
     }
+
+    // 主路径：长 10.0、重 0.1 压下限等号，不属超微，合法收口 NONE。
+    @Test
+    fun `lower bound equal values valid none`() {
+        val r = host().resolveBlank(10.0, 60.0, 0.5, 0.1)
+        assertEquals(BlankKind.NONE, r.kind)
+        assertTrue(r.recovered)
+    }
+
+    // 边界：长 500.0、孔隙 1.0、重 500.0 压上限等号，不属极巨，合法收口 NONE。
+    @Test
+    fun `upper bound equal values valid none`() {
+        val r = host().resolveBlank(500.0, 60.0, 1.0, 500.0)
+        assertEquals(BlankKind.NONE, r.kind)
+        assertTrue(r.recovered)
+    }
 }
