@@ -192,4 +192,37 @@ class GardeniastepHostTest {
         assertEquals(0, snap["countZeroCount"])
         assertEquals(0, snap["diameterZeroCount"])
     }
+
+    @Test
+    fun `综合批次就绪限圈零值非法各分项计数回查`() {
+        val h = host()
+        inspect(h, 80, 2)
+        inspect(h, 100, 1)
+        inspect(h, 80, 3)
+        inspect(h, 80, 0)
+        inspect(h, 0, 2)
+        inspect(h, -1, 2)
+        val s = h.stats
+        assertEquals(6, s.eventTotal)
+        assertEquals(2, s.readyCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(2, s.emptyCount)
+        assertEquals(1, s.countZeroCount)
+        assertEquals(1, s.diameterZeroCount)
+        assertEquals(1, s.capCount)
+        assertEquals(1, s.invalidCount)
+    }
+
+    @Test
+    fun `空态后再入合法恢复就绪复位保留统计`() {
+        val h = host()
+        inspect(h, 80, 0)
+        inspect(h, 80, 2)
+        assertEquals(StepStage.Ready, h.stage)
+        assertTrue(h.state.resolved)
+
+        h.dispatch(StepEvent.Reset)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(StepStage.Empty, h.stage)
+    }
 }
