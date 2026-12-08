@@ -1,14 +1,5 @@
 package io.legado.app.core.host.readingchartarium9
 
-/** 说明：类体属性初始化要用它，const 只能放顶层。 */
-private const val SHEETS_MIN: Int = 0
-private const val SHEETS_MAX: Int = 40
-private const val DEADBAND: Int = 4
-private const val SCORE_BASE: Int = 5000
-private const val SCORE_PER_UNIT: Int = 100
-private const val SCORE_MIN: Int = 0
-private const val SCORE_MAX: Int = 10000
-
 /**
  * 阅读图卷死区差分宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -98,4 +89,12 @@ class SheetDeadbandHost {
         /** 空基线宿主。 */
         val Empty = SheetDeadbandHost()
     }
+
+    private val SHEETS_MIN: Int = 0
+    private val SHEETS_MAX: Int = 40
+    private val DEADBAND: Int = 4
+    private val SCORE_BASE: Int = 5000
+    private val SCORE_PER_UNIT: Int = 100
+    private val SCORE_MIN: Int = 0
+    private val SCORE_MAX: Int = 10000
 }

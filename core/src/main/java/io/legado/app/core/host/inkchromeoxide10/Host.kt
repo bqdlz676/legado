@@ -1,11 +1,5 @@
 package io.legado.app.core.host.inkchromeoxide10
 
-/** 说明：类体属性初始化要用它，const 只能放顶层。 */
-private const val CHROME_MIN: Int = 0
-private const val CHROME_MAX: Int = 10
-private const val COEFFICIENT: Int = 600
-private const val OVERFLOW: Int = 10000
-
 /**
  * 丹铬累加宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -82,4 +76,9 @@ class ChromeAccumulateHost {
         /** 空基线宿主。 */
         val Empty = ChromeAccumulateHost()
     }
+
+    private val CHROME_MIN: Int = 0
+    private val CHROME_MAX: Int = 10
+    private val COEFFICIENT: Int = 600
+    private val OVERFLOW: Int = 10000
 }

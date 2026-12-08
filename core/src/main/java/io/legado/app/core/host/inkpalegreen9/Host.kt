@@ -1,15 +1,5 @@
 package io.legado.app.core.host.inkpalegreen9
 
-// 墨色域界、死区宽度与计分口径：const 只允许出现在顶层 / 命名对象 / companion，
-// 不能挂在类实例作用域；这些常量仅此文件使用，故提为顶层 private const。
-private const val CHALK_MIN: Int = 0
-private const val CHALK_MAX: Int = 10
-private const val DEADBAND: Int = 2
-private const val SCORE_BASE: Int = 5000
-private const val SCORE_PER_UNIT: Int = 100
-private const val SCORE_MIN: Int = 0
-private const val SCORE_MAX: Int = 10000
-
 /**
  * 淡墨青灰死区差分宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -99,4 +89,12 @@ class ChalkDeadbandHost {
         /** 空基线宿主。 */
         val Empty = ChalkDeadbandHost()
     }
+
+    private val CHALK_MIN: Int = 0
+    private val CHALK_MAX: Int = 10
+    private val DEADBAND: Int = 2
+    private val SCORE_BASE: Int = 5000
+    private val SCORE_PER_UNIT: Int = 100
+    private val SCORE_MIN: Int = 0
+    private val SCORE_MAX: Int = 10000
 }

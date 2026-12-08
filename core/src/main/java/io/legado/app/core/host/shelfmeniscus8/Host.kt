@@ -2,13 +2,6 @@ package io.legado.app.core.host.shelfmeniscus8
 
 import kotlin.math.round
 
-// 域界与命中带：const 只允许出现在顶层 / 命名对象 / companion，
-// 不能挂在类实例作用域；这些常量仅此文件使用，故提为顶层 private const。
-private const val SPAN_MIN: Int = 0
-private const val SPAN_MAX: Int = 20
-private const val BAND_MIN: Int = 6
-private const val BAND_MAX: Int = 14
-
 /**
  * 跨距闭区间命中率宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -96,4 +89,9 @@ class SpanBandRatioHost {
         /** 空基线宿主。 */
         val Empty = SpanBandRatioHost()
     }
+
+    private val SPAN_MIN: Int = 0
+    private val SPAN_MAX: Int = 20
+    private val BAND_MIN: Int = 6
+    private val BAND_MAX: Int = 14
 }

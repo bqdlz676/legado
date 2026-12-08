@@ -2,16 +2,6 @@ package io.legado.app.core.host.shelfabacus11
 
 import kotlin.math.round
 
-/** 说明：类体属性初始化要用它，const 只能放顶层。 */
-private const val BEAD_MIN: Int = 0
-private const val BEAD_MAX: Int = 24
-private const val LIFT_MIN: Int = 0
-private const val LIFT_MAX: Int = 16
-private const val BEAD_WEIGHT: Double = 7000.0
-private const val LIFT_WEIGHT: Double = 3000.0
-private const val EMA_PREV_WEIGHT: Int = 3
-private const val EMA_DIVISOR: Int = 4
-
 /**
  * 算珠抬升宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -135,4 +125,13 @@ class BeadLiftEmaHost {
         /** 空基线宿主。 */
         val Empty = BeadLiftEmaHost()
     }
+
+    private val BEAD_MIN: Int = 0
+    private val BEAD_MAX: Int = 24
+    private val LIFT_MIN: Int = 0
+    private val LIFT_MAX: Int = 16
+    private val BEAD_WEIGHT: Double = 7000.0
+    private val LIFT_WEIGHT: Double = 3000.0
+    private val EMA_PREV_WEIGHT: Int = 3
+    private val EMA_DIVISOR: Int = 4
 }

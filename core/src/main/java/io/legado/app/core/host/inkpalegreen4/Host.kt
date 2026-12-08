@@ -2,18 +2,6 @@ package io.legado.app.core.host.inkpalegreen4
 
 import kotlin.math.floor
 
-// 边界与判定阈值：const 只允许出现在顶层 / 命名对象 / companion，不能挂在类实例作用域；
-// 这些常量仅此文件使用，故提为顶层 private const。
-private const val CHALK_MIN: Double = 0.0
-private const val CHALK_MAX: Double = 10.0
-private const val WASH_MIN: Double = 0.0
-private const val WASH_MAX: Double = 2.0
-private const val TINT_MIN: Double = 0.0
-private const val TINT_MAX: Double = 1.0
-private const val MATTE_FLAG: Double = 7.5
-private const val FLUID_FLAG: Double = 1.5
-private const val TINTED_FLAG: Double = 0.6
-
 /**
  * 淡绿釉宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -186,5 +174,26 @@ class ChalkTintHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = ChalkTintHost()
+
+        // 为什么放在 companion：const 只允许顶层/命名对象/companion，类体实例属性不能加 const；
+        // 这些是编译期边界常量，不随实例变化，收敛到 companion 既合法又不重复建字段。
+        /** 白垩分量区间下界。 */
+        private const val CHALK_MIN: Double = 0.0
+        /** 白垩分量区间上界。 */
+        private const val CHALK_MAX: Double = 10.0
+        /** 水洗分量区间下界。 */
+        private const val WASH_MIN: Double = 0.0
+        /** 水洗分量区间上界。 */
+        private const val WASH_MAX: Double = 2.0
+        /** 罩色分量区间下界。 */
+        private const val TINT_MIN: Double = 0.0
+        /** 罩色分量区间上界。 */
+        private const val TINT_MAX: Double = 1.0
+        /** 哑光判定线：chalk >= 7.5 置 matte。 */
+        private const val MATTE_FLAG: Double = 7.5
+        /** 流釉判定线：wash >= 1.5 置 fluid。 */
+        private const val FLUID_FLAG: Double = 1.5
+        /** 罩色判定线：tint >= 0.6 置 tinted。 */
+        private const val TINTED_FLAG: Double = 0.6
     }
 }

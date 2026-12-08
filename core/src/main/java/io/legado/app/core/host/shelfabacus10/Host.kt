@@ -2,15 +2,6 @@ package io.legado.app.core.host.shelfabacus10
 
 import kotlin.math.floor
 
-/** 说明：类体属性初始化要用它，const 只能放顶层。 */
-private const val BEAD_MIN: Int = 0
-private const val BEAD_MAX: Int = 24
-private const val GAP_MIN: Int = 0
-private const val GAP_MAX: Int = 10
-private const val WINDOW_SIZE: Int = 3
-private const val BEAD_DENOM: Double = 24.0
-private const val GAP_DENOM: Double = 10.0
-
 /**
  * 珠隙滑动窗口宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -146,4 +137,12 @@ class BeadGapWindowHost {
         /** 空基线宿主。 */
         val Empty = BeadGapWindowHost()
     }
+
+    private val BEAD_MIN: Int = 0
+    private val BEAD_MAX: Int = 24
+    private val GAP_MIN: Int = 0
+    private val GAP_MAX: Int = 10
+    private val WINDOW_SIZE: Int = 3
+    private val BEAD_DENOM: Double = 24.0
+    private val GAP_DENOM: Double = 10.0
 }

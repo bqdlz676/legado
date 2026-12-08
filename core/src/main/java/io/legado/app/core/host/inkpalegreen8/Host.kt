@@ -2,13 +2,6 @@ package io.legado.app.core.host.inkpalegreen8
 
 import kotlin.math.round
 
-// 粉痕域界与命中带：const 只允许出现在顶层 / 命名对象 / companion，
-// 不能挂在类实例作用域；这些常量仅此文件使用，故提为顶层 private const。
-private const val CHALK_MIN: Int = 0
-private const val CHALK_MAX: Int = 9
-private const val BAND_MIN: Int = 2
-private const val BAND_MAX: Int = 5
-
 /**
  * 粉痕闭区间命中率宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -96,4 +89,9 @@ class ChalkBandRatioHost {
         /** 空基线宿主。 */
         val Empty = ChalkBandRatioHost()
     }
+
+    private val CHALK_MIN: Int = 0
+    private val CHALK_MAX: Int = 9
+    private val BAND_MIN: Int = 2
+    private val BAND_MAX: Int = 5
 }

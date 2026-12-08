@@ -2,17 +2,6 @@ package io.legado.app.core.host.readingpinax8
 
 import kotlin.math.round
 
-/** 域内边界、样本系数与 EMA 权重：const 只能放顶层（类体内 const val 非法、实例属性前向引用非法），仅此文件使用。 */
-private const val SLIPS_MIN: Int = 0
-private const val SLIPS_MAX: Int = 36
-private const val BAND_MIN: Int = 0
-private const val BAND_MAX: Int = 8
-private const val SAMPLE_SCALE: Double = 10000.0
-private const val SLIPS_WEIGHT: Double = 0.7
-private const val BAND_WEIGHT: Double = 0.3
-private const val EMA_PREV_WEIGHT: Int = 3
-private const val EMA_DIVISOR: Int = 4
-
 /**
  * 滑距束带宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -138,4 +127,14 @@ class SlipBandEmaHost {
         /** 空基线宿主。 */
         val Empty = SlipBandEmaHost()
     }
+
+    private val SLIPS_MIN: Int = 0
+    private val SLIPS_MAX: Int = 36
+    private val BAND_MIN: Int = 0
+    private val BAND_MAX: Int = 8
+    private val SAMPLE_SCALE: Double = 10000.0
+    private val SLIPS_WEIGHT: Double = 0.7
+    private val BAND_WEIGHT: Double = 0.3
+    private val EMA_PREV_WEIGHT: Int = 3
+    private val EMA_DIVISOR: Int = 4
 }

@@ -2,17 +2,6 @@ package io.legado.app.core.host.shelfmeniscus6
 
 import kotlin.math.floor
 
-/** 域内边界与滞回阈值/系数：const 只能放顶层（类体内 const val 非法、实例属性前向引用非法），仅此文件使用。 */
-private const val SPAN_MIN: Int = 0
-private const val SPAN_MAX: Int = 20
-private const val RISE_MIN: Int = 0
-private const val RISE_MAX: Int = 14
-private const val BROAD_ON: Int = 180
-private const val BROAD_OFF: Int = 120
-private const val STEEP_RISE_FACTOR: Int = 5
-private const val STEEP_SPAN_ON_FACTOR: Int = 3
-private const val STEEP_SPAN_OFF_FACTOR: Int = 2
-
 /**
  * 跨距拱起滞回宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -123,4 +112,14 @@ class SpanRiseHysteresisHost {
         /** 空基线宿主。 */
         val Empty = SpanRiseHysteresisHost()
     }
+
+    private val SPAN_MIN: Int = 0
+    private val SPAN_MAX: Int = 20
+    private val RISE_MIN: Int = 0
+    private val RISE_MAX: Int = 14
+    private val BROAD_ON: Int = 180
+    private val BROAD_OFF: Int = 120
+    private val STEEP_RISE_FACTOR: Int = 5
+    private val STEEP_SPAN_ON_FACTOR: Int = 3
+    private val STEEP_SPAN_OFF_FACTOR: Int = 2
 }

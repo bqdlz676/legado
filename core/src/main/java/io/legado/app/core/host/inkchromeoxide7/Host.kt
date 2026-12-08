@@ -2,15 +2,6 @@ package io.legado.app.core.host.inkchromeoxide7
 
 import kotlin.math.floor
 
-/** 说明：类体属性初始化要用它，const 只能放顶层。 */
-private const val CHROME_MIN: Int = 0
-private const val CHROME_MAX: Int = 10
-private const val SLIP_MIN: Int = 0
-private const val SLIP_MAX: Int = 6
-private const val WINDOW_SIZE: Int = 3
-private const val CHROME_DENOM: Double = 10.0
-private const val SLIP_DENOM: Double = 6.0
-
 /**
  * 铬滑滑动窗口宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -146,4 +137,12 @@ class ChromeSlipWindowHost {
         /** 空基线宿主。 */
         val Empty = ChromeSlipWindowHost()
     }
+
+    private val CHROME_MIN: Int = 0
+    private val CHROME_MAX: Int = 10
+    private val SLIP_MIN: Int = 0
+    private val SLIP_MAX: Int = 6
+    private val WINDOW_SIZE: Int = 3
+    private val CHROME_DENOM: Double = 10.0
+    private val SLIP_DENOM: Double = 6.0
 }

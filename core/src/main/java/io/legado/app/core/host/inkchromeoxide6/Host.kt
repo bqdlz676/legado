@@ -2,12 +2,6 @@ package io.legado.app.core.host.inkchromeoxide6
 
 import kotlin.math.round
 
-/** 说明：类体属性初始化要用它，const 只能放顶层。 */
-private const val CHROME_MIN: Int = 0
-private const val CHROME_MAX: Int = 10
-private const val BODY_MIN: Int = 0
-private const val BODY_MAX: Int = 5
-
 /**
  * 铬面胎体宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -115,4 +109,9 @@ class ChromeBodyHost {
         /** 空基线宿主。 */
         val Empty = ChromeBodyHost()
     }
+
+    private val CHROME_MIN: Int = 0
+    private val CHROME_MAX: Int = 10
+    private val BODY_MIN: Int = 0
+    private val BODY_MAX: Int = 5
 }

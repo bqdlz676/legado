@@ -2,15 +2,6 @@ package io.legado.app.core.host.readingchartarium5
 
 import kotlin.math.floor
 
-// 区间与判定阈值：const 只允许出现在顶层 / 命名对象 / companion，不能挂在类实例作用域；
-// 这些常量仅此文件使用，故提为顶层 private const。
-private const val SHEETS_MIN: Int = 0
-private const val SHEETS_MAX: Int = 40
-private const val MARGIN_MIN: Int = 0
-private const val MARGIN_MAX: Int = 12
-private const val PACKED_THRESHOLD: Int = 30
-private const val DENSE_THRESHOLD: Int = 300
-
 /**
  * 图表厅宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -143,5 +134,20 @@ class SheetDensityHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = SheetDensityHost()
+
+        // 为什么放在 companion：const 只允许顶层/命名对象/companion，类体实例属性不能加 const；
+        // 这些是编译期边界常量，不随实例变化，收敛到 companion 既合法又不重复建字段。
+        /** 图版读数区间下界。 */
+        private const val SHEETS_MIN: Int = 0
+        /** 图版读数区间上界。 */
+        private const val SHEETS_MAX: Int = 40
+        /** 边距读数区间下界。 */
+        private const val MARGIN_MIN: Int = 0
+        /** 边距读数区间上界。 */
+        private const val MARGIN_MAX: Int = 12
+        /** 满版判定线：sheets >= 30 置 packed（latch）。 */
+        private const val PACKED_THRESHOLD: Int = 30
+        /** 密排判定线：sheets * margin >= 300 置 dense（乘积，可回落）。 */
+        private const val DENSE_THRESHOLD: Int = 300
     }
 }

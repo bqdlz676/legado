@@ -2,16 +2,6 @@ package io.legado.app.core.host.readingchartarium6
 
 import kotlin.math.floor
 
-/** 说明：类体属性初始化要用它，const 只能放顶层。 */
-private const val SHEETS_MIN: Int = 0
-private const val SHEETS_MAX: Int = 40
-private const val MARGIN_MIN: Int = 0
-private const val MARGIN_MAX: Int = 14
-private const val PACKED_ON: Int = 30
-private const val PACKED_OFF: Int = 24
-private const val DENSE_ON: Int = 320
-private const val DENSE_OFF: Int = 260
-
 /**
  * 纸页边距滞回宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -122,4 +112,13 @@ class SheetMarginHysteresisHost {
         /** 空基线宿主。 */
         val Empty = SheetMarginHysteresisHost()
     }
+
+    private val SHEETS_MIN: Int = 0
+    private val SHEETS_MAX: Int = 40
+    private val MARGIN_MIN: Int = 0
+    private val MARGIN_MAX: Int = 14
+    private val PACKED_ON: Int = 30
+    private val PACKED_OFF: Int = 24
+    private val DENSE_ON: Int = 320
+    private val DENSE_OFF: Int = 260
 }
