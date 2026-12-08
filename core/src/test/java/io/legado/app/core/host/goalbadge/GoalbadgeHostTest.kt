@@ -158,4 +158,26 @@ class GoalbadgeHostTest {
         assertTrue(stats.snapshot().containsKey("badgesEarned"))
         assertEquals(0, GoalbadgeStats.Empty.snapshot()["duplicates"])
     }
+
+    // 边界 · 册数超上界钳到 500，三枚册数徽章仍全部命中并计 clamped。
+    @Test
+    fun `books above max clamped to five hundred`() {
+        val host = GoalbadgeHost()
+        host.accept(GoalbadgeEvent.Evaluate(0, 600))
+        assertEquals(1, host.stats().clamped)
+        assertEquals(3, host.state().awarded.size)
+        assertTrue(host.state().awarded.contains(BadgeId.SHELF_TWELVE))
+    }
+
+    // 边界 · 册数阈值五册临界；Reset 收回授予但累计新授予数不清零。
+    @Test
+    fun `book threshold boundary and earned retained after reset`() {
+        val below = evaluate(0, 4)
+        assertFalse(below.state().awarded.contains(BadgeId.SHELF_FIVE))
+        val at = evaluate(0, 5)
+        assertTrue(at.state().awarded.contains(BadgeId.SHELF_FIVE))
+        at.accept(GoalbadgeEvent.Reset)
+        assertTrue(at.state().awarded.isEmpty())
+        assertEquals(2, at.stats().badgesEarned)
+    }
 }

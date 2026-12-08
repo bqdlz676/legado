@@ -132,4 +132,28 @@ class GlyphscaleHostTest {
         assertEquals(1, snap["scaledCount"])
         assertEquals(0, snap["failedCount"])
     }
+
+    @Test
+    fun `基准字号边界八与九十六不钳位`() {
+        val h = GlyphscaleHost()
+        scale(h, 8, 100, 16)
+        assertFalse(h.state.result?.clipped ?: true)
+        scale(h, 96, 100000, 16)
+        assertFalse(h.state.result?.clipped ?: true)
+        assertEquals(GlyphscaleStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `综合批次就绪降级失败分项计数回查`() {
+        val h = GlyphscaleHost()
+        scale(h, 16, 100, 16)
+        scale(h, 16, 24, 16, 16, 16)
+        scale(h, 0, 100, 16)
+        val s = h.stats
+        assertEquals(3, s.eventTotal)
+        assertEquals(2, s.scaledCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(0, s.clampCount)
+    }
 }

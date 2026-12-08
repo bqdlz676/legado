@@ -130,4 +130,28 @@ class GlyphweightHostTest {
         assertEquals(3, h.state.result?.tracking)
         assertEquals(2, h.stats.eventTotal)
     }
+
+    @Test
+    fun `基准零值不判失败且不钳位`() {
+        val h = GlyphweightHost()
+        apply(h, WeightGrade.Regular, 0, 0)
+        assertEquals(GlyphweightStage.Ready, h.stage)
+        assertEquals(0, h.state.result?.stroke)
+        assertEquals(0, h.state.result?.tracking)
+        assertFalse(h.state.result?.clamped ?: true)
+    }
+
+    @Test
+    fun `综合批次就绪降级失败分项计数回查`() {
+        val h = GlyphweightHost()
+        apply(h, WeightGrade.Regular, 10, 2)
+        apply(h, WeightGrade.Thin, 0, 16)
+        apply(h, WeightGrade.Regular, -1, 2)
+        val s = h.stats
+        assertEquals(3, s.eventTotal)
+        assertEquals(2, s.applyCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(2, s.clampCount)
+    }
 }

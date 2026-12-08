@@ -55,7 +55,7 @@ class GoalbadgeHost {
         BadgeDef(BadgeId.STREAK_MONTH, "月轮长明", 30, 0),
     )
 
-    /** 投递一个徽章事件，返回迁移回执。 */
+    /** 投递一个徽章事件，返回迁移回执；入口收口封闭事件，壳层不直改授予集合，保证去重与统计口径一致。 */
     fun accept(event: GoalbadgeEvent): BadgeResult {
         recorder.recordEvent()
         return when (event) {
