@@ -31,10 +31,10 @@ class ChapterDownloadStateTest {
         assertFalse(state.finish(old, Result.success("obsolete")))
         state.finish(owner, Result.failure(IllegalStateException("offline")))
         assertTrue(state.requestsResourceRefresh(2))
-        val retry = assertNotNull(state.claimManual(2))
+        val retry = requireNotNull(state.claimManual(2))
         state.finish(retry, Result.success("text only"), manualComplete = { false })
         assertTrue(state.requestsResourceRefresh(2))
-        val secondManual = assertNotNull(state.claimManual(2))
+        val secondManual = requireNotNull(state.claimManual(2))
         state.finish(secondManual, Result.success("complete resources"))
         assertFalse(state.requestsResourceRefresh(2))
         assertTrue(state.requestsResourceRefresh(3))
@@ -107,7 +107,7 @@ class ChapterDownloadStateTest {
         state.enqueue(listOf(1))
         state.finish(read, Result.success("text with images"), manualComplete = { false })
         assertEquals(listOf(1), state.waitingIndexes())
-        val manualTicket = assertNotNull(state.claimManual(1))
+        val manualTicket = requireNotNull(state.claimManual(1))
         state.finish(manualTicket, Result.success("text with images"))
         assertTrue(state.isIdle)
     }
@@ -183,7 +183,7 @@ class ChapterDownloadStateTest {
     fun `terminal manual failure does not retry`() {
         val state = ChapterDownloadState()
         state.enqueue(listOf(1))
-        val manualTicket = assertNotNull(state.claimManual(1))
+        val manualTicket = requireNotNull(state.claimManual(1))
         state.finish(manualTicket, Result.failure(IllegalStateException("offline")), retryManual = false)
         assertTrue(state.isIdle)
     }

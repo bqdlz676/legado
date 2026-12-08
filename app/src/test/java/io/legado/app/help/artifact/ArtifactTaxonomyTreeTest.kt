@@ -2,7 +2,7 @@ package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
+import kotlin.test.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,8 +66,8 @@ class ArtifactTaxonomyTreeTest {
         assertEquals(listOf("器用", "酒器", "爵"), paths.first())
         assertEquals(listOf("礼制", "礼器", "爵"), paths.last())
 
-        val firstNode = assertNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, paths.first()))
-        val secondNode = assertNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, paths.last()))
+        val firstNode = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, paths.first()))
+        val secondNode = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, paths.last()))
         assertTrue("爵应同时挂在两个分支节点上", firstNode.entries.contains("爵"))
         assertTrue("爵应同时挂在两个分支节点上", secondNode.entries.contains("爵"))
     }
@@ -99,9 +99,9 @@ class ArtifactTaxonomyTreeTest {
         )
         val tree = (result as TaxonomyTreeResult.Built).tree
 
-        val vessel = assertNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用")))
-        val wine = assertNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "酒器")))
-        val jue = assertNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "酒器", "爵")))
+        val vessel = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用")))
+        val wine = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "酒器")))
+        val jue = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "酒器", "爵")))
 
         assertEquals(0, vessel.directEntryCount)
         assertEquals(0, wine.directEntryCount)
@@ -119,9 +119,9 @@ class ArtifactTaxonomyTreeTest {
         )
         val tree = (result as TaxonomyTreeResult.Built).tree
 
-        val vessel = assertNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用")))
-        val wine = assertNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "酒器")))
-        val rite = assertNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("礼制")))
+        val vessel = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用")))
+        val wine = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "酒器")))
+        val rite = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("礼制")))
 
         assertEquals(2, wine.subtreeEntryCount)
         assertEquals(2, vessel.subtreeEntryCount)
@@ -136,7 +136,7 @@ class ArtifactTaxonomyTreeTest {
         )
         val tree = (result as TaxonomyTreeResult.Built).tree
 
-        val hit = assertNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "酒器", "爵")))
+        val hit = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "酒器", "爵")))
         assertEquals("爵", hit.label)
 
         val missingBranch = ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "兵器", "剑"))
@@ -171,7 +171,7 @@ class ArtifactTaxonomyTreeTest {
         assertEquals(listOf("佚名"), partial.unmapped)
         assertTrue(partial.reason.isNotBlank())
 
-        val pending = assertNotNull(partial.tree.children.firstOrNull { it.label == ArtifactTaxonomyTree.UNCLASSIFIED_LABEL })
+        val pending = requireNotNull(partial.tree.children.firstOrNull { it.label == ArtifactTaxonomyTree.UNCLASSIFIED_LABEL })
         assertEquals(listOf("佚名"), pending.entries)
         assertEquals(2, partial.tree.subtreeEntryCount)
     }

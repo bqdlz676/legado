@@ -1,7 +1,6 @@
 package io.legado.app.model.jsSource
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -36,13 +35,12 @@ class JsSourceAuthorGuideTest {
 
     @Test
     fun `documented example remains importable`() {
-        val match = assertNotNull(
-            "Missing JavaScript source example markers",
+        val match = requireNotNull(
             Regex(
                 """<!-- js-source-example:start -->\s*```js\s*(.*?)\s*```\s*<!-- js-source-example:end -->""",
                 RegexOption.DOT_MATCHES_ALL,
             ).find(guide),
-        )
+        ) { "Missing JavaScript source example markers" }
 
         val script = match.groupValues[1].trim()
         val source = JsSourceConfig.extract(script)

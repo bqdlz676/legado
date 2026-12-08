@@ -2,7 +2,6 @@ package io.legado.app.help.chrono
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -26,14 +25,14 @@ class PlaceAnchorDisambiguationTest {
         val res = ChronoPlaces.resolve("晋", year = -722)
 
         assertTrue(res.anchored)
-        val hit = assertNotNull(res.hit)
+        val hit = requireNotNull(res.hit)
         assertEquals("P003", hit.id)
         assertEquals("绛", hit.name)
         assertEquals("春秋", hit.era)
         assertFalse(hit.refLayer)
         assertTrue(hit.confidenceTag.canDefault)
 
-        val modern = assertNotNull(res.others.firstOrNull { it.id == "P057" })
+        val modern = requireNotNull(res.others.firstOrNull { it.id == "P057" })
         assertTrue(modern.refLayer)
         assertEquals(ContextAnchor.Confidence.LOW, modern.confidenceTag)
         assertFalse(modern.confidenceTag.canDefault)
@@ -45,12 +44,12 @@ class PlaceAnchorDisambiguationTest {
         val res = ChronoPlaces.resolve("晋", range = -722..-453)
 
         assertTrue(res.anchored)
-        val hit = assertNotNull(res.hit)
+        val hit = requireNotNull(res.hit)
         assertEquals("春秋", hit.era)
         assertFalse(hit.refLayer)
         assertNull(res.others.firstOrNull { it.id == hit.id })
 
-        val modern = assertNotNull(res.candidates.firstOrNull { it.id == "P057" })
+        val modern = requireNotNull(res.candidates.firstOrNull { it.id == "P057" })
         assertTrue(modern.refLayer)
     }
 
@@ -60,7 +59,7 @@ class PlaceAnchorDisambiguationTest {
         assertTrue(res.anchored)
         // 前722 现代晋城尚未建置，区间内无命中 → 不设默认
         assertNull(res.hit)
-        val modern = assertNotNull(res.candidates.firstOrNull { it.id == "P057" })
+        val modern = requireNotNull(res.candidates.firstOrNull { it.id == "P057" })
         assertTrue(modern.refLayer)
     }
 
@@ -68,7 +67,7 @@ class PlaceAnchorDisambiguationTest {
     fun `tang era anchor surfaces jinzhou as non-default low candidate`() {
         val res = ChronoPlaces.resolve("晋", year = 700)
         assertTrue(res.anchored)
-        val jinzhou = assertNotNull("唐史语境应出现晋州候选", res.candidates.firstOrNull { it.id == "P-JINZHOU" })
+        val jinzhou = requireNotNull(res.candidates.firstOrNull { it.id == "P-JINZHOU" }) { "唐史语境应出现晋州候选" }
         assertTrue(jinzhou.inSpan(700))
         // tier3 文献推定单源 → low，不进默认命中
         assertEquals(ContextAnchor.Confidence.LOW, jinzhou.confidenceTag)

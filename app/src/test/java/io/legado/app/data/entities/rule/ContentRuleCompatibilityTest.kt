@@ -9,7 +9,6 @@ import io.legado.app.data.entities.BookSource
 import io.legado.app.help.rhino.NativeBaseSource
 import io.legado.app.utils.GSON
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Test
 import io.legado.app.RhinoEvalTest
 import org.junit.experimental.categories.Category
@@ -53,7 +52,7 @@ class ContentRuleCompatibilityTest {
         val converters = BookSource.Converters()
         for ((batch, size) in listOf(null to null) + batchSettings) {
             val original = legacyRule.copy(contentBatch = batch, maxBatchSize = size)
-            val restored = assertNotNull(converters.stringToContentRule(converters.contentRuleToString(original)))
+            val restored = requireNotNull(converters.stringToContentRule(converters.contentRuleToString(original)))
             assertEquals(original, restored)
 
             val result = evaluate(

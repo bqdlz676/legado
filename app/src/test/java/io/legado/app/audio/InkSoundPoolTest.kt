@@ -3,7 +3,6 @@ package io.legado.app.audio
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -90,9 +89,9 @@ class InkSoundPoolTest {
         assertEquals(2, silentEntries.size)
         assertEquals(SfxAssetKeys.SILENT, silentEntries.map { it.assetKey })
 
-        val bubble = assertNotNull(SfxAssetRegistry.entryFor(SfxAssetKeys.SFX_BUBBLE_DISMISS))
+        val bubble = requireNotNull(SfxAssetRegistry.entryFor(SfxAssetKeys.SFX_BUBBLE_DISMISS))
         assertTrue(bubble.silent)
-        val magnifier = assertNotNull(SfxAssetRegistry.entryFor(SfxAssetKeys.SFX_MAGNIFIER_DISMISS))
+        val magnifier = requireNotNull(SfxAssetRegistry.entryFor(SfxAssetKeys.SFX_MAGNIFIER_DISMISS))
         assertTrue(magnifier.silent)
         // 可播键逐条与切片-23:52 至 :63 preload 骨架映射对齐。
         assertEquals(

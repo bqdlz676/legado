@@ -2,7 +2,6 @@ package io.legado.app.model.login
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,7 +25,7 @@ class LoginUiV2Test {
 
     @Test
     fun `parses valid rows`() {
-        val rows = assertNotNull(LoginUiV2.parseRender("""{"rows":[
+        val rows = requireNotNull(LoginUiV2.parseRender("""{"rows":[
                 {"key":"phone","name":"手机号","type":"text","hint":"11位","value":"138"},
                 {"name":"说明","type":"label"},
                 {"key":"line","name":"线路","type":"select","options":["电信","联通"]},
@@ -69,7 +68,7 @@ class LoginUiV2Test {
                 "login":{"token":"t1"},"close":true,"typo":1}"""
         )
         assertEquals("""{"step":"code"}""", result.stateJson)
-        val error = assertNotNull(result.error)
+        val error = requireNotNull(result.error)
         assertEquals("格式不对", error["phone"])
         assertEquals("""{"token":"t1"}""", result.loginJson)
         assertTrue(result.close)

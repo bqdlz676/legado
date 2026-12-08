@@ -42,7 +42,7 @@ class ResourceCacheFilesTest {
             assertEquals("new image", image.readText())
             assertFalse(marker.exists())
             assertEquals("added image", added.readText())
-            val files = assertNotNull(root.listFiles())
+            val files = requireNotNull(root.listFiles())
             assertFalse(files.any { it.name.startsWith(".resource-backup-") })
         } finally { root.deleteRecursively() }
     }

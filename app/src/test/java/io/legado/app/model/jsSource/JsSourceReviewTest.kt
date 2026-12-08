@@ -8,7 +8,6 @@ import io.legado.app.data.entities.BookSource
 import io.legado.app.exception.NoStackTraceException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import kotlin.test.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
@@ -105,7 +104,7 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val result = assertNotNull(JsSourceReview.getReviewDetailAwait(
+        val result = requireNotNull(JsSourceReview.getReviewDetailAwait(
             source, book, chapter, 1, "token", 1,
         ))
 
@@ -130,7 +129,7 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val detail = assertNotNull(JsSourceReview.getReviewDetailAwait(
+        val detail = requireNotNull(JsSourceReview.getReviewDetailAwait(
             source, book, chapter, 1, "", 1,
         ))
         val item = detail.items.single()
@@ -164,7 +163,7 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val detail = assertNotNull(JsSourceReview.getReviewDetailAwait(
+        val detail = requireNotNull(JsSourceReview.getReviewDetailAwait(
             source, book, chapter, 1, "", 1,
         ))
         val item = detail.items.single()
@@ -201,7 +200,7 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val detail = assertNotNull(JsSourceReview.getReviewDetailAwait(
+        val detail = requireNotNull(JsSourceReview.getReviewDetailAwait(
             source, book, chapter, 1, "", 1,
         ))
         val item = detail.items.single()
@@ -234,7 +233,7 @@ class JsSourceReviewTest {
             )
         }
 
-        val parsed = assertNotNull(JsSourceReview.parseDetailObject(result, chapter.url))
+        val parsed = requireNotNull(JsSourceReview.parseDetailObject(result, chapter.url))
         val replies = parsed.items.single().replies
 
         assertEquals(2_049, replies.size)
@@ -256,7 +255,7 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val detail = assertNotNull(JsSourceReview.getReviewDetailAwait(
+        val detail = requireNotNull(JsSourceReview.getReviewDetailAwait(
             source, book, chapter, 1, "", 1,
         ))
         val items = detail.items
@@ -283,7 +282,7 @@ class JsSourceReviewTest {
             """.trimIndent(),
         )
 
-        val replies = assertNotNull(JsSourceReview.getReviewRepliesAwait(
+        val replies = requireNotNull(JsSourceReview.getReviewRepliesAwait(
             source, book, chapter, 2, "token", "comment-1", 3,
         ))
 

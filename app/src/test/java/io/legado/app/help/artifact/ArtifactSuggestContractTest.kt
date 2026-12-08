@@ -1,7 +1,6 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -236,7 +235,7 @@ class ArtifactSuggestContractTest {
         assertInstanceOf(ArtifactSuggestResult.Suggested::class.java, result)
         val suggestedResult = suggested(result)
         assertEquals(listOf("e1"), suggestedResult.items.map { it.entryId })
-        val corrected = assertNotNull(suggestedResult.corrected)
+        val corrected = requireNotNull(suggestedResult.corrected)
         assertEquals("e2", corrected.entryId)
         assertEquals(SuggestMatchKind.FUZZY, corrected.kind)
         assertEquals(1, corrected.editDistance)

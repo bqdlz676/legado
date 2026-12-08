@@ -4,7 +4,6 @@ import io.legado.app.ui.book.read.paragraph.ParagraphItem
 import io.legado.app.ui.book.read.paragraph.ParagraphPositionRange
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -132,8 +131,8 @@ class ParagraphSpeechQueueTest {
         )
         val queue = ParagraphSpeechQueue.build(items, 4)
         val middleOfSecond = queue.indexOfFirst { it.item.id == "second" } + 2
-        val previous = assertNotNull(ParagraphSpeechQueue.adjacentItemStart(queue, middleOfSecond, next = false))
-        val next = assertNotNull(ParagraphSpeechQueue.adjacentItemStart(queue, middleOfSecond, next = true))
+        val previous = requireNotNull(ParagraphSpeechQueue.adjacentItemStart(queue, middleOfSecond, next = false))
+        val next = requireNotNull(ParagraphSpeechQueue.adjacentItemStart(queue, middleOfSecond, next = true))
 
         assertEquals(0, previous)
         assertEquals("first", queue[previous].item.id)

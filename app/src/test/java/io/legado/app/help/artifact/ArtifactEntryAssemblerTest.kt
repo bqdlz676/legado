@@ -2,7 +2,7 @@ package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
+import kotlin.test.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -207,7 +207,7 @@ class ArtifactEntryAssemblerTest {
 
         assertInstanceOf(ArtifactEntryAssembly.Collapsed::class.java, result)
         val out = collapsed(result)
-        val merged = assertNotNull(out.blocks.firstOrNull { it.kind == ArtifactBlockKind.MERGED })
+        val merged = requireNotNull(out.blocks.firstOrNull { it.kind == ArtifactBlockKind.MERGED })
         assertEquals(2 + 2, merged.itemCount)
         assertTrue(out.reason.contains("合并"))
     }

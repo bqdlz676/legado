@@ -2,7 +2,6 @@ package io.legado.app.ci
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -71,7 +70,7 @@ class ReleaseWorkflowTest {
 
         // 落盘值本身必须是不低于地板的整数。
         val raw = versionCodeFile.readText().trim()
-        val value = assertNotNull(".versioncode 不是整数: '$raw'", raw.toIntOrNull())
+        val value = requireNotNull(raw.toIntOrNull()) { ".versioncode 不是整数: '$raw'" }
         assertTrue(".versioncode $value 低于硬地板 38000", value >= 38000)
     }
 

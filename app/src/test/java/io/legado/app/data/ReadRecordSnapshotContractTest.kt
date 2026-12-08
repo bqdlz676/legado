@@ -1,6 +1,5 @@
 package io.legado.app.data
 
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -22,7 +21,7 @@ class ReadRecordSnapshotContractTest {
         assertTrue(record.contains("var coverUrl: String? = null"))
 
         val database = projectFile("src/main/java/io/legado/app/data/AppDatabase.kt")
-        val versionMatch = assertNotNull(Regex("version = (\\d+)").find(database))
+        val versionMatch = requireNotNull(Regex("version = (\\d+)").find(database))
         assertTrue(versionMatch.groupValues[1].toInt() >= 105)
         val migrations = projectFile("src/main/java/io/legado/app/data/DatabaseMigrations.kt")
         assertTrue(migrations.contains("Migration(104, 105)"))

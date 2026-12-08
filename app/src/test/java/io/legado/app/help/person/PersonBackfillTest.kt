@@ -2,7 +2,7 @@ package io.legado.app.help.person
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
+import kotlin.test.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -109,7 +109,7 @@ class PersonBackfillTest {
         // 先注册孤证，再注册核验项；默认命中仍须是 L2
         PersonDirectory.register(listOf(l3, l2))
 
-        val hit = assertNotNull(PersonProfile.profileOf("分层客"))
+        val hit = requireNotNull(PersonProfile.profileOf("分层客"))
         assertEquals("tier:demo-l2", hit.personId)
         assertEquals(ConfidenceTier.L2, hit.tier)
 
@@ -131,7 +131,7 @@ class PersonBackfillTest {
         )
         PersonDirectory.register(listOf(medium))
 
-        val hit = assertNotNull(PersonProfile.profileOf("待校客"))
+        val hit = requireNotNull(PersonProfile.profileOf("待校客"))
         assertEquals(ConfidenceTier.L2, hit.tier)
         assertTrue("medium 落 L2 仍可默认命中", hit.tier.canDefault)
         assertEquals("待校", hit.reviewTag)
@@ -178,7 +178,7 @@ class PersonBackfillTest {
         val tag = group.first().tag()
         assertTrue(tag.contains("明") || tag.contains("唐"))
 
-        val dupTag = assertNotNull(PersonDirectory.dupTag("丁佑"))
+        val dupTag = requireNotNull(PersonDirectory.dupTag("丁佑"))
         assertTrue(dupTag.contains("同名 2 人"))
         assertTrue(PersonDirectory.dupGroupCount() > 0)
     }
@@ -190,7 +190,7 @@ class PersonBackfillTest {
             PersonDupRow("孤证客", null, null, "清", "孤证", ConfidenceTier.L3, emptyList()),
         )
         PersonDirectory.registerDuplicates(rows)
-        val tag = assertNotNull(PersonDirectory.dupTag("孤证客"))
+        val tag = requireNotNull(PersonDirectory.dupTag("孤证客"))
         assertTrue(tag.contains("1 条孤证"))
         val group = PersonProfile.duplicatesOf("孤证客")
         assertEquals(ConfidenceTier.L2, group.first().tier)
@@ -240,7 +240,7 @@ class PersonBackfillTest {
             order = 5, chapterTitle = "卷五", line = "孔明出场\t含制表符", eventTime = "208",
         )
         val line = AppearanceRecord.encode(rec)
-        val back = assertNotNull(AppearanceRecord.decode(line))
+        val back = requireNotNull(AppearanceRecord.decode(line))
         assertEquals(rec.personId, back.personId)
         assertEquals(rec.bookId, back.bookId)
         assertEquals(rec.order, back.order)
@@ -336,7 +336,7 @@ class PersonBackfillTest {
         assertTrue(entries.isNotEmpty())
         val ruler = entries.firstOrNull { it.alias.startsWith("@") } // @占位在别名列(alias=p[0])，owner 是归属通称(如卫侯)
         assertNotNull(ruler)
-        val named = assertNotNull(entries.firstOrNull { !it.alias.startsWith("@") })
+        val named = requireNotNull(entries.firstOrNull { !it.alias.startsWith("@") })
         assertTrue(named.alias.isNotBlank())
     }
 }

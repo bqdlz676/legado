@@ -2,7 +2,6 @@ package io.legado.app.help
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -72,8 +71,8 @@ class PowersLayerAssetTest {
     @Test
     fun `western and eastern jin are separate layers, disjoint from spring-autumn jin`() {
         val powers = loadPowers()
-        val xiJin = assertNotNull(powers.firstOrNull { it.name == "西晋" })
-        val dongJin = assertNotNull(powers.firstOrNull { it.name == "东晋" })
+        val xiJin = requireNotNull(powers.firstOrNull { it.name == "西晋" })
+        val dongJin = requireNotNull(powers.firstOrNull { it.name == "东晋" })
         assertEquals(265, xiJin.from)
         assertEquals(316, xiJin.to)
         assertEquals(317, dongJin.from)

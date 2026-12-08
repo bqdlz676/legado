@@ -6,7 +6,6 @@ import com.google.zxing.qrcode.QRCodeWriter
 import com.king.zxing.DecodeConfig
 import com.king.zxing.DecodeFormatManager
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,9 +30,9 @@ class QRCodeUtilsTest {
         }
         val source = RGBLuminanceSource(matrix.width, matrix.height, pixels)
 
-        val result = QRCodeUtils.parseCodeResult(source, DecodeFormatManager.QR_CODE_HINTS)
-
-        assertNotNull("生成的二维码必须能被解析出结果", result)
+        val result = requireNotNull(
+            QRCodeUtils.parseCodeResult(source, DecodeFormatManager.QR_CODE_HINTS)
+        ) { "生成的二维码必须能被解析出结果" }
         assertEquals(content, result.text)
     }
 

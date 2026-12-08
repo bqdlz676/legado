@@ -140,7 +140,7 @@ class ReviewRuleParserFallbackTest {
                 page = "1",
             )
 
-            assertEquals(emptyList<DetailItem>(), detail.items)
+            assertEquals(emptyList<ReviewRuleParser.DetailItem>(), detail.items)
             assertEquals(
                 1,
                 AppLog.logs.count {

@@ -8,7 +8,6 @@ import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -82,7 +81,7 @@ class AppearIndexProviderTest {
         assertEquals(2, hit.last.order)
         assertEquals("末次段落", hit.last.line)
 
-        val bubble = assertNotNull(AppearIndexProvider.query("出场甲", ContextAnchor))
+        val bubble = requireNotNull(AppearIndexProvider.query("出场甲", ContextAnchor))
         assertEquals("出场甲 · 首末出场", bubble.headline)
         assertTrue(bubble.body.contains("首次"))
         assertTrue(bubble.body.contains("末次"))
@@ -99,7 +98,7 @@ class AppearIndexProviderTest {
         val result = AppearIndexProvider.resolve("出场乙", ContextAnchor)
         assertTrue("当前书未索引应为 BookNotIndexed", result is AppearIndexResult.BookNotIndexed)
 
-        val bubble = assertNotNull(AppearIndexProvider.query("出场乙", ContextAnchor))
+        val bubble = requireNotNull(AppearIndexProvider.query("出场乙", ContextAnchor))
         assertTrue(bubble.body.contains("未建立出场索引"))
         assertFalse("未索引不开放联网入口", bubble.allowWebSearch)
     }
@@ -130,7 +129,7 @@ class AppearIndexProviderTest {
         val result = AppearIndexProvider.resolve("出场丁", ContextAnchor)
         assertTrue("行摘要缺失应为 PositionMissing", result is AppearIndexResult.PositionMissing)
 
-        val bubble = assertNotNull(AppearIndexProvider.query("出场丁", ContextAnchor))
+        val bubble = requireNotNull(AppearIndexProvider.query("出场丁", ContextAnchor))
         assertTrue(bubble.body.contains("位置缺失"))
     }
 
@@ -153,7 +152,7 @@ class AppearIndexProviderTest {
         val ambiguous = result as AppearIndexResult.AmbiguousCrossBook
         assertEquals(2, ambiguous.candidates.size)
 
-        val bubble = assertNotNull(AppearIndexProvider.query("同名出场", ContextAnchor))
+        val bubble = requireNotNull(AppearIndexProvider.query("同名出场", ContextAnchor))
         assertTrue(bubble.body.contains("跨作品同名"))
         assertEquals(2, bubble.candidates.size)
     }
@@ -184,7 +183,7 @@ class AppearIndexProviderTest {
         val result = AppearIndexProvider.resolve("出场己", ContextAnchor)
         assertTrue("全表无记录应为 BookNotIndexed", result is AppearIndexResult.BookNotIndexed)
 
-        val bubble = assertNotNull(AppearIndexProvider.query("出场己", ContextAnchor))
+        val bubble = requireNotNull(AppearIndexProvider.query("出场己", ContextAnchor))
         assertTrue(bubble.body.contains("未建立出场索引"))
         assertNull(AppearIndexProvider.query("w06:ai-无人", ContextAnchor))
     }

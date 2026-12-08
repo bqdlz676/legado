@@ -4,7 +4,6 @@ import io.legado.app.help.chrono.ChronoPlaces
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import kotlin.test.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -51,7 +50,7 @@ class PlaceGeoTimeDictTest {
         assertTrue(hit.isDefault)
         assertTrue(hit.aliases.contains("晋国"))
 
-        val modern = assertNotNull(cands.firstOrNull { it.id == "P057" }, "现代晋城应进今址参考层候选")
+        val modern = requireNotNull(cands.firstOrNull { it.id == "P057" }) { "现代晋城应进今址参考层候选" }
         assertFalse(modern.isDefault)
         assertEquals(ContextAnchor.Confidence.LOW, modern.confidence)
     }
@@ -262,24 +261,24 @@ class PlaceGeoTimeDictTest {
         val (idx, _, _) = loadMirror()
 
         val jinResolved = idx.resolve("晋", -700)
-        val jinHit = assertNotNull(jinResolved.first)
+        val jinHit = requireNotNull(jinResolved.first)
         assertEquals("P003", jinHit.id)
         assertTrue(idx.isDefault(jinHit, -700))
-        val jincheng = assertNotNull(jinResolved.second.firstOrNull { it.id == "P057" })
+        val jincheng = requireNotNull(jinResolved.second.firstOrNull { it.id == "P057" })
         assertEquals("low", jincheng.confidence)
         assertFalse(idx.isDefault(jincheng, -700))
 
         val zhouResolved = idx.resolve("周", -700)
-        val zhouHit = assertNotNull(zhouResolved.first)
+        val zhouHit = requireNotNull(zhouResolved.first)
         assertEquals("P042", zhouHit.id)
         assertTrue(idx.isDefault(zhouHit, -700))
 
         val zhengResolved = idx.resolve("郑", -700)
-        val zhengHit = assertNotNull(zhengResolved.first)
+        val zhengHit = requireNotNull(zhengResolved.first)
         assertEquals("P008", zhengHit.id)
 
         val luResolved = idx.resolve("鲁", -722)
-        val luHit = assertNotNull(luResolved.first)
+        val luHit = requireNotNull(luResolved.first)
         assertEquals("P001", luHit.id)
     }
 
