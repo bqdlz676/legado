@@ -135,4 +135,23 @@ class InkveinHostTest {
         val emptySnap = InkveinStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `density at lower and upper bounds stay plain`() {
+        val h = hostWithSeed(7)
+        h.dispatch(InkveinEvent.SetDensity(1))
+        assertEquals(1, h.state.veins.size)
+        h.dispatch(InkveinEvent.SetDensity(12))
+        assertEquals(12, h.state.veins.size)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `reset clears seed and mark`() {
+        val h = hostWithSeed(42)
+        h.dispatch(InkveinEvent.Reset)
+        assertEquals(0, h.state.seed)
+        assertEquals(InkveinMark.PLAIN, h.lastMark)
+        assertTrue(h.state.veins.isEmpty())
+    }
 }

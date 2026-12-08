@@ -197,4 +197,21 @@ class InkVandyke3HostTest {
         val emptySnap = InkVandyke3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names bitumen field`() {
+        val h = InkVandyke3Host()
+        h.dispatch(Inkvandyke3Event.SetBitumen(Float.NaN))
+        assertTrue(h.reason!!.contains("沥青比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkVandyke3Host()
+        h.dispatch(Inkvandyke3Event.SetBitumen(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkvandyke3Event.Reset)
+        assertEquals(Inkvandyke3Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkvandyke3Mark.PLAIN, h.lastMark)
+    }
 }

@@ -175,4 +175,23 @@ class Inkvandyke2HostTest {
         assertEquals(1, h.stats.clampedCount)
         assertEquals(2, h.stats.successCount)
     }
+
+    @Test
+    fun `failed reason names oil field`() {
+        val h = host()
+        h.dispatch(Inkvandyke2Event.SetEarth(8))
+        h.dispatch(Inkvandyke2Event.SetOil(Float.NaN))
+        assertTrue(h.reason!!.contains("油量比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        h.dispatch(Inkvandyke2Event.SetEarth(8))
+        h.dispatch(Inkvandyke2Event.SetOil(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkvandyke2Event.Reset)
+        assertEquals(Inkvandyke2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkvandyke2Mark.PLAIN, h.lastMark)
+    }
 }

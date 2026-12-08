@@ -155,4 +155,23 @@ class InkvarnishHostTest {
         val emptySnap = InkvarnishStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `infinite wear is rejected`() {
+        val h = InkvarnishHost()
+        h.dispatch(InkvarnishEvent.SetLayers(3))
+        h.dispatch(InkvarnishEvent.SetWear(Float.POSITIVE_INFINITY))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(InkvarnishMark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `layer count at lower and upper bounds stay plain`() {
+        val h = InkvarnishHost()
+        h.dispatch(InkvarnishEvent.SetLayers(1))
+        assertEquals(1, h.state.spec.layers)
+        h.dispatch(InkvarnishEvent.SetLayers(7))
+        assertEquals(7, h.state.spec.layers)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
