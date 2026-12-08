@@ -184,4 +184,31 @@ class ExportmarkHostTest {
         assertEquals(1, h.stats.snapshot().deduped)
         assertEquals(MarkStage.Degraded, h.stage)
     }
+
+    @Test
+    fun `规整条目进就绪态空原因回落占位复位保留统计`() {
+        val h = host()
+        h.dispatch(MarkEvent.Load(listOf(entry(chapter = 2, start = 5, end = 8, text = "齐整"))))
+        assertEquals(MarkStage.Ready, h.stage)
+        assertEquals(MarkVerdict.PLAIN, h.lastMark)
+        h.dispatch(MarkEvent.DataMissing(""))
+        assertEquals("source-missing", h.reason)
+        h.dispatch(MarkEvent.Reset)
+        assertEquals(3, h.stats.snapshot().eventTotal)
+        assertEquals(1, h.stats.snapshot().kept)
+        assertEquals(MarkStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `去重键与定位串口径及统计合并`() {
+        val e = entry(bookId = "b9", chapter = 3, start = 12, end = 18)
+        assertEquals("b9#3#12#18", markKey(e))
+        assertEquals("3@12-18", locatorOf(e))
+        val a = ExportmarkStats.Empty.bumpLoaded(2).bumpKept(1)
+        val b = ExportmarkStats.Empty.bumpLoaded(3).bumpKept(2).bumpDeduped(1)
+        val merged = a.merge(b)
+        assertEquals(5, merged.loaded)
+        assertEquals(3, merged.kept)
+        assertEquals(1, merged.deduped)
+    }
 }

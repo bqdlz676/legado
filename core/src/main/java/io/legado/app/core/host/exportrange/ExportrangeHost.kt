@@ -37,7 +37,7 @@ class ExportrangeHost {
     var stats: ExportrangeStats = ExportrangeStats.Empty
         private set
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按 Resolve 解析区间 / DataMissing 落失败 / Reset 清结果，解析与计数在同一处收口。 */
     fun dispatch(event: RangeEvent): RangeResult {
         stats = stats.bumpEvent(1)
         when (event) {
