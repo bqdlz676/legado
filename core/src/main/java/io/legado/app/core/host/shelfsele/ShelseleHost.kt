@@ -81,9 +81,6 @@ class ShelseleHost {
     /** 是否已设开口角（判据⑥ Empty 口径）。 */
     private var angleKnown: Boolean = false
 
-    /** 是否已设弧深；未设前不触发失衡回读，避免空数据误报。 */
-    private var depthKnown: Boolean = false
-
     /** 当前失衡标记（快照回读）。 */
     private var lopsided: Boolean = false
 
@@ -161,7 +158,6 @@ class ShelseleHost {
             fail("弧深非有限值：$v")
             return state
         }
-        depthKnown = true
 
         // 判据⑤：连续同深同角幂等，早退不改状态。
         val idempotent = rawDepth != null && rawDepth == v && rawAngle != null
@@ -201,7 +197,6 @@ class ShelseleHost {
         angle = 0
         depth = 0f
         angleKnown = false
-        depthKnown = false
         lopsided = false
         bite = 0f
         rawAngle = null

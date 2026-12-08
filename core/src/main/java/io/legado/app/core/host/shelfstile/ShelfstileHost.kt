@@ -90,9 +90,6 @@ class ShelfstileHost {
     /** 是否已设门槛（判据⑥ Empty 口径）。 */
     private var heightKnown: Boolean = false
 
-    /** 是否已设踏面深；未设前默认 80mm 不触发磕碰标记，避免空数据误报。 */
-    private var treadKnown: Boolean = false
-
     /** 当前磕碰标记（快照回读）。 */
     private var stubbed: Boolean = false
 
@@ -172,7 +169,6 @@ class ShelfstileHost {
             fail("踏面深非有限值：$d")
             return state
         }
-        treadKnown = true
 
         // 判据⑤：连续同深同高幂等，早退不改状态。
         val idempotent = rawHeight != null && rawTread != null && rawTread == d
@@ -213,7 +209,6 @@ class ShelfstileHost {
         thresholdHeightMm = 0f
         treadDepthMm = TREAD_MIN
         heightKnown = false
-        treadKnown = false
         stubbed = false
         ease = 0f
         rawHeight = null

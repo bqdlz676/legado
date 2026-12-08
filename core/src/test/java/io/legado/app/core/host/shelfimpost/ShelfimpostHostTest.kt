@@ -29,6 +29,15 @@ class ShelfimpostHostTest {
     }
 
     @Test
+    fun `width only without height does not mark undercut`() {
+        val h = ShelfimpostHost()
+        h.dispatch(ShelfimpostEvent.SetWidth(260f))
+        // 矢高未设：height=0 虽小于 8，但 heightKnown 未置真，宽度事件不置亏卷快照位。
+        assertFalse(h.state.undercut)
+        assertEquals(0, h.stats.undercutCount)
+    }
+
+    @Test
     fun `standard width and height compute support without undercut`() {
         val h = ShelfimpostHost()
         h.dispatch(ShelfimpostEvent.SetWidth(260f))

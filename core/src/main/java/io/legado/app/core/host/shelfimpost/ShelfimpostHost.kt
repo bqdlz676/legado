@@ -143,7 +143,7 @@ class ShelfimpostHost {
 
         recomputeSupport()
         // 亏卷由矢高闸门判定；宽度事件只回读快照标记，不重复累计亏卷计数，避免同态双计。
-        undercut = widthKnown && height < UNDERCUT_GATE
+        undercut = widthKnown && heightKnown && height < UNDERCUT_GATE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
