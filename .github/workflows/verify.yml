@@ -1138,7 +1138,7 @@ jobs:
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
-      # 枚举 core/src/test 下含 @Test 的测试类，按全限定名排序后切片 8 份；
+      # 枚举 core/src/test 下含 @Test 的测试类，按全限定名排序后交错轮转（idx % N）落 8 片；
       # FQCN 取自源码 `package` 声明 + 顶层类声明名（不是文件路径/文件名），与编译产物
       # 真实全限定名对齐；不编译测试源码（清单只用于 --tests 过滤）。
       # 净化口径对齐 app 侧 emit-shard-lists.py：object/interface/data/sealed/enum/abstract
@@ -1189,7 +1189,14 @@ jobs:
           classes = sorted(set(classes))
           if not classes:
               raise SystemExit('::error::core 未枚举到任何可执行测试类，拒绝空跑')
-          shards = [sorted(classes[i::N]) for i in range(N)]
+          # 分片口径：排序后按下标交错轮转（round-robin, idx % N）。
+          # 这一步不是为提速：历史取证显示同批同构的测试类若聚在同一片，整组同跑会触发
+          # test worker JVM 消失、Gradle 干等管道 EOF 的基础设施层挂死（逐类单跑均秒级通过）。
+          # 交错轮转把这类聚簇强制打散到 8 片，单片并发压力随之摊薄；并集/不重叠断言照旧兜底。
+          shards = [[] for _ in range(N)]
+          for _idx, _cls in enumerate(classes):
+              shards[_idx % N].append(_cls)
+          shards = [sorted(_s) for _s in shards]
           # 并集守恒、两两不重叠断言（与 app 侧分片口径一致，防分片漏类/重类）。
           union = set().union(*map(set, shards))
           if union != set(classes):
@@ -1304,7 +1311,12 @@ jobs:
           ARGS=()
           for c in "${CLASSES[@]}"; do ARGS+=(--tests "$c"); done
           echo "core shard ${{ matrix.shard }}/8: ${#CLASSES[@]} classes"
-          ./gradlew :core:testDebugUnitTest --no-daemon --build-cache --stacktrace "${ARGS[@]}" 2>&1 | tee "gradle-core-shard-${{ matrix.shard }}.log"
+          # 并发/内存约束：单片最多 2 个 test worker 并行，Kotlin 守护进程堆上限 2g；
+          # 降低 worker JVM 被 OOM 或 runner 探针杀掉后 Gradle 干等管道 EOF 的概率。
+          # 除 --no-daemon 外不引入任何实验性开关；既有 --tests 包含式过滤口径不变。
+          ./gradlew :core:testDebugUnitTest --no-daemon --build-cache --stacktrace \
+            -Dorg.gradle.workers.max=2 -Dkotlin.daemon.jvmargs=-Xmx2g \
+            "${ARGS[@]}" 2>&1 | tee "gradle-core-shard-${{ matrix.shard }}.log"
           exit "${PIPESTATUS[0]}"
 
       - name: Dump core shard failure diagnostics
@@ -1327,6 +1339,34 @@ jobs:
             echo "::error::core shard ${{ matrix.shard }}/8 失败用例: ${FAILED_CASES:0:900}"
           else
             echo "::error::core shard ${{ matrix.shard }}/8 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
+          fi
+
+      # 结论分档：cancelled() 通常是 22 分钟超时熔断（TIMEOUT），failure() 是测试断言/编译失败。
+      # 本步骤只写 summary 标注与 annotation，不改退出码、不吞失败；两类红灯在汇总里必须可区分。
+      - name: Record core shard outcome (TIMEOUT vs FAILURE)
+        if: failure() || cancelled()
+        run: |
+          LOG="gradle-core-shard-${{ matrix.shard }}.log"
+          SUMMARY="${GITHUB_STEP_SUMMARY:-}"
+          # 日志命中用例断言/构建失败特征判 FAILURE；否则（无 XML、worker 消失、停在等待）判 TIMEOUT。
+          if grep -Eq 'FAILED$|BUILD FAILED|AssertionError|ComparisonFailure|error: ' "$LOG" 2>/dev/null; then
+              STAGE="FAILURE"
+              NOTE="测试断言/编译失败，见上方失败诊断与分片日志"
+          else
+              STAGE="TIMEOUT"
+              NOTE="22 分钟超时熔断；无测试失败特征，按 worker 管道挂死取证（对照 -log-failed 产物）"
+          fi
+          echo "core shard ${{ matrix.shard }}/8 outcome=$STAGE"
+          if [ -n "$SUMMARY" ]; then
+              {
+                  echo "### core 分片 ${{ matrix.shard }}/8 结论：${STAGE}"
+                  echo "- ${NOTE}"
+              } >> "$SUMMARY"
+          fi
+          if [ "$STAGE" = "TIMEOUT" ]; then
+              echo "::error title=Core shard TIMEOUT::core 分片 ${{ matrix.shard }}/8 TIMEOUT（22 分钟熔断，非测试断言失败）"
+          else
+              echo "::error title=Core shard FAILURE::core 分片 ${{ matrix.shard }}/8 FAILURE（测试失败）"
           fi
 
       # 绿跑 XML 供 core-test-aggregate 下载求和；默认 success() 条件，失败分片 XML 由兜底步骤上传。
@@ -1456,9 +1496,13 @@ jobs:
               print(f'::notice::core 总数较基线新增 {total - BASELINE} 条（新增测试需在台账登记）')
           summary = os.environ.get('GITHUB_STEP_SUMMARY')
           if summary:
+              present = {int(k) for k in per_shard if k.isdigit()}
+              missing = [s for s in range(1, 9) if s not in present]
               with open(summary, 'a') as fh:
                   fh.write(f'- core 测试总条数：{total}（基线 {BASELINE}）；failures={failures} errors={errors} skipped={skipped}\n')
                   fh.write(f'- core 各分片条数：{dict(sorted(per_shard.items()))}\n')
+                  if missing:
+                      fh.write(f'- core 无 XML 分片：{missing}（TIMEOUT/未产出报告，需对照对应分片 -log-failed 日志）\n')
           PY
 
   # ---------- 汇总：needs app 分片、Rhino 与 slow-bench 独立 job，求和 XML tests= 并硬断言 app 基线 ----------
