@@ -21,7 +21,11 @@ class LimekilnFormHost {
     /** 当前状态：只读暴露，外部无法直接替换状态对象。 */
     fun state(): LimekilnFormState = state
 
-    /** 事件入口：按事件类型分发到评估或复位；返回迁移后的最新状态。 */
+    /**
+     * 事件入口：按事件类型分发到评估或复位；返回迁移后的最新状态。
+     * 为什么校验、容积折算与密度分档收口在本入口：口径/高度/装料的先后拦截顺序与各项派生量只随本入口推进，
+     * 外部不就地改规格，保证同一规格重复评估结果一致，复位回空闲态而累计计数随批次清零。
+     */
     fun dispatch(event: LimekilnFormEvent): LimekilnFormState = when (event) {
         is LimekilnFormEvent.Evaluate -> evaluate(event.spec)
         LimekilnFormEvent.Reset -> reset()
