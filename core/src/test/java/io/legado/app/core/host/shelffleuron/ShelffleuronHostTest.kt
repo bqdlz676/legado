@@ -110,6 +110,16 @@ class ShelffleuronHostTest {
     }
 
     @Test
+    fun `lobes dispatch after rigid curve does not double count rigid`() {
+        val h = host()
+        h.dispatch(FleuronEvent.SetCurve(0.1f))
+        h.dispatch(FleuronEvent.SetLobes(12))
+        assertEquals(1, h.stats.rigidCount)
+        h.dispatch(FleuronEvent.SetLobes(15))
+        assertEquals(1, h.stats.rigidCount)
+    }
+
+    @Test
     fun `curve at rigid threshold is not rigid`() {
         val h = host()
         h.dispatch(FleuronEvent.SetLobes(12))

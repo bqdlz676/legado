@@ -170,4 +170,14 @@ class ShelfGorge2HostTest {
         assertEquals(1, h.stats.successCount)
         assertEquals(1, h.stats.clampedCount)
     }
+
+    @Test
+    fun `second groove dispatch does not double count shallow`() {
+        val h = Shelfgorge2Host()
+        h.dispatch(Shelfgorge2Event.SetGroove(20))
+        h.dispatch(Shelfgorge2Event.SetDepth(7))
+        assertEquals(1, h.stats.shallowCount)
+        h.dispatch(Shelfgorge2Event.SetGroove(10))
+        assertEquals(1, h.stats.shallowCount)
+    }
 }

@@ -131,11 +131,6 @@ class ReadingapronHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingapronMark.CLAMPED
             }
-            isStooping() -> {
-                degraded = true
-                stats = stats.copy(stoopingCount = stats.stoopingCount + 1)
-                lastMark = ReadingapronMark.STOOPING
-            }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ReadingapronMark.IDEMPOTENT

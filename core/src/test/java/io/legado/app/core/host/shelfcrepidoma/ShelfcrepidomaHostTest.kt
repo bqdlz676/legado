@@ -100,6 +100,16 @@ class ShelfcrepidomaHostTest {
         assertEquals(CrepidomaMark.STEEP, result.mark)
     }
 
+    @Test
+    fun `steps dispatch after steep height does not double count steep`() {
+        val host = ShelfcrepidomaHost()
+        host.accept(CrepidomaEvent.SetHeight(300))
+        host.accept(CrepidomaEvent.SetSteps(1))
+        assertEquals(1, host.stats().steep.toInt())
+        host.accept(CrepidomaEvent.SetSteps(2))
+        assertEquals(1, host.stats().steep.toInt())
+    }
+
     // §A 判据④：单阶恰为 220 不过陡；221 过陡（严格大于）。
     @Test
     fun `steep boundary stays off at two twenty`() {

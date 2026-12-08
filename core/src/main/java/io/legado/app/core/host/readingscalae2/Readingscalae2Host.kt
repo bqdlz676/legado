@@ -136,16 +136,12 @@ class Readingscalae2Host {
         risersKnown = true
 
         recomputeClimb()
+        // 陡窄由踏面闸门决定：级数事件不累计陡窄计数，避免同态双计；计数只在踏面 setter 收口。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Readingscalae2Mark.CLAMPED
-            }
-            steep -> {
-                degraded = true
-                stats = stats.copy(steepCount = stats.steepCount + 1)
-                lastMark = Readingscalae2Mark.STEEP
             }
             else -> lastMark = Readingscalae2Mark.PLAIN
         }

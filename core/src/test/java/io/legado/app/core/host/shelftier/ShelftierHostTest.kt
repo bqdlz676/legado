@@ -77,6 +77,16 @@ class ShelftierHostTest {
     }
 
     @Test
+    fun `second tier dispatch does not double count squeezed`() {
+        val h = ShelftierHost()
+        h.dispatch(ShelftierEvent.SetTier(150f))
+        h.dispatch(ShelftierEvent.SetBook(420f))
+        assertEquals(1, h.stats.squeezedCount)
+        h.dispatch(ShelftierEvent.SetTier(200f))
+        assertEquals(1, h.stats.squeezedCount)
+    }
+
+    @Test
     fun `squeeze boundary excludes exactly zero one ratio`() {
         val h = ShelftierHost()
         h.dispatch(ShelftierEvent.SetTier(300f))

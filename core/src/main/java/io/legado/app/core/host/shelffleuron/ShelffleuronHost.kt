@@ -75,7 +75,7 @@ class ShelffleuronHost {
         val clamped = n != clampedLobes
         lobes = clampedLobes
         lobesSet = true
-        evaluate(clamped)
+        evaluate(clamped, countRigid = false)
     }
 
     private fun onSetCurve(v: Float) {
@@ -95,7 +95,7 @@ class ShelffleuronHost {
         val clamped = v != clampedCurve
         curve = clampedCurve
         curveSet = true
-        evaluate(clamped)
+        evaluate(clamped, countRigid = true)
     }
 
     private fun onReset() {
@@ -110,7 +110,7 @@ class ShelffleuronHost {
     }
 
     /** 规格齐套后落定快照；任一维度未设则回 Empty。 */
-    private fun evaluate(clamped: Boolean) {
+    private fun evaluate(clamped: Boolean, countRigid: Boolean) {
         if (!lobesSet || !curveSet) {
             stage = FleuronStage.Empty
             reason = null
@@ -124,7 +124,7 @@ class ShelffleuronHost {
         val degraded = clamped || rigid
         stats = stats.copy(
             clampedCount = stats.clampedCount + if (clamped) 1 else 0,
-            rigidCount = stats.rigidCount + if (rigid) 1 else 0,
+            rigidCount = stats.rigidCount + if (countRigid && rigid) 1 else 0,
             settleCount = stats.settleCount + 1,
         )
         stage = if (degraded) FleuronStage.Degraded else FleuronStage.Ready

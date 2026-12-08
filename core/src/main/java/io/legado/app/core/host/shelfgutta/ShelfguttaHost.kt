@@ -146,11 +146,6 @@ class ShelfguttaHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfguttaMark.CLAMPED
             }
-            overflowing -> {
-                degraded = true
-                stats = stats.copy(overflowingCount = stats.overflowingCount + 1)
-                lastMark = ShelfguttaMark.OVERFLOWING
-            }
             else -> lastMark = ShelfguttaMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

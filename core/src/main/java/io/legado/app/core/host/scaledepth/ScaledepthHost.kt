@@ -89,8 +89,8 @@ class ScaledepthHost {
         }
         val reliefHeight = e.pressDepth
         val margin = e.scaleThickness - e.pressDepth
-        val percent = e.pressDepth * 100 / e.scaleThickness
-        val threshold = e.scaleThickness * 3 / 4
+        val percent = (e.pressDepth.toLong() * 100 / e.scaleThickness).toInt()
+        val threshold = (e.scaleThickness.toLong() * 3 / 4).toInt()
         val tooDeep = e.pressDepth > threshold
         val suggestedDepth = if (tooDeep) threshold else e.pressDepth
         state = DepthResult(

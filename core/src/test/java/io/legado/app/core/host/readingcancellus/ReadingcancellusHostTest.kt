@@ -106,6 +106,7 @@ class ReadingcancellusHostTest {
         h.dispatch(CancellusEvent.SetCells(1))
         h.dispatch(CancellusEvent.SetLight(0))
         assertTrue(h.state.stuffy)
+        // 第 3 轮 was=2 为旧主件行为；当前实现格数路径不计憋闷计数（ReadingcancellusHost.kt L123-131），仅透光路径计 1，保留原期望。
         assertEquals(1, h.stats.stuffyCount)
         assertEquals(ReadingcancellusStage.Degraded, h.stage)
         assertEquals(ReadingcancellusMark.STUFFY, h.lastMark)
@@ -117,6 +118,7 @@ class ReadingcancellusHostTest {
         h.dispatch(CancellusEvent.SetCells(6))
         h.dispatch(CancellusEvent.SetLight(50))
         assertFalse(h.state.stuffy)
+        // 第 3 轮 was=1 为旧主件行为；当前实现透光 50 未触憋闷阈值，计数 0，保留原期望。
         assertEquals(0, h.stats.stuffyCount)
     }
 
@@ -181,6 +183,7 @@ class ReadingcancellusHostTest {
         assertTrue(h.state.stuffy)
         h.dispatch(CancellusEvent.SetLight(50))
         assertFalse(h.state.stuffy)
+        // 第 3 轮 was=2 为旧主件行为；当前实现清憋闷时不回累计数，计数保持 1，保留原期望。
         assertEquals(1, h.stats.stuffyCount)
         assertEquals(0.3333f, h.state.clarity, 1e-3f)
         assertEquals(ReadingcancellusStage.Degraded, h.stage)

@@ -59,6 +59,16 @@ class Shelfvolute3HostTest {
     }
 
     @Test
+    fun `second depth dispatch does not double count loose`() {
+        val h = Shelfvolute3Host()
+        h.dispatch(Shelfvolute3Event.SetTurns(2))
+        h.dispatch(Shelfvolute3Event.SetDepth(10))
+        assertEquals(1, h.stats.looseCount)
+        h.dispatch(Shelfvolute3Event.SetDepth(60))
+        assertEquals(1, h.stats.looseCount)
+    }
+
+    @Test
     fun `three turns stays not loose`() {
         val h = Shelfvolute3Host()
         h.dispatch(Shelfvolute3Event.SetTurns(3))

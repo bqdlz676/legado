@@ -178,4 +178,14 @@ class ReadingtablinumHostTest {
         assertEquals(0.255f, h.state.reach, 1e-4f)
         assertFalse(h.state.crowded)
     }
+
+    @Test
+    fun `second tiers dispatch does not double count crowded`() {
+        val h = ReadingtablinumHost()
+        h.dispatch(ReadingtablinumEvent.SetTiers(3))
+        h.dispatch(ReadingtablinumEvent.SetScrolls(301))
+        assertEquals(1, h.stats.crowdedCount)
+        h.dispatch(ReadingtablinumEvent.SetTiers(2))
+        assertEquals(1, h.stats.crowdedCount)
+    }
 }

@@ -181,4 +181,14 @@ class ShelfcymaHostTest {
         assertEquals(40f, h.state.spec.amplitudeMm, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `second waves dispatch does not double count fractured`() {
+        val h = ShelfcymaHost()
+        h.dispatch(ShelfcymaEvent.SetWaves(8))
+        h.dispatch(ShelfcymaEvent.SetAmplitude(36f))
+        assertEquals(1, h.stats.fracturedCount)
+        h.dispatch(ShelfcymaEvent.SetWaves(6))
+        assertEquals(1, h.stats.fracturedCount)
+    }
 }

@@ -59,6 +59,14 @@ class ShelfhoopHostTest {
     }
 
     @Test
+    fun `second width dispatch does not double count over compressed`() {
+        val h = hostWithHoop(20f, 70f)
+        assertEquals(1, h.stats.overCompressedCount)
+        h.dispatch(ShelfhoopEvent.SetWidth(30f))
+        assertEquals(1, h.stats.overCompressedCount)
+    }
+
+    @Test
     fun `tension exactly sixty does not over compress`() {
         val h = hostWithHoop(20f, 60f)
         // 紧力严格大于 60 才压伤，闸门等号不成立。

@@ -132,18 +132,13 @@ class ReadingdiaetaHost {
         rawWindows = n
 
         recomputeLuminance()
-        // 眩光由照度闸门判定：窗数事件只回读快照标记，不重复累计眩光计数，避免同态双计。
+        // 眩光由窗数/遮阳双字段折算的 luminance 决定：窗数事件只回读快照标记，不重复累计眩光计数，避免同态双计；计数只在遮阳 setter 收口。
         glare = luminance > GLARE_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingdiaetaMark.CLAMPED
-            }
-            glare -> {
-                degraded = true
-                stats = stats.copy(glareCount = stats.glareCount + 1)
-                lastMark = ReadingdiaetaMark.GLARE
             }
             else -> lastMark = ReadingdiaetaMark.PLAIN
         }

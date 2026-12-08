@@ -43,8 +43,6 @@ class WanloopHost {
     var stats: WanloopStats = WanloopStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: LoopEvent): LoopResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -79,7 +77,6 @@ class WanloopHost {
                 clearance = 0,
                 needReduce = false,
             )
-            configured = true
             stage = LoopStage.Empty
             return state
         }
@@ -105,7 +102,6 @@ class WanloopHost {
                 clearance = clearance,
                 needReduce = true,
             )
-            configured = true
             stage = LoopStage.Degraded
             return state
         }
@@ -124,7 +120,6 @@ class WanloopHost {
             clearance = clearance,
             needReduce = false,
         )
-        configured = true
         stage = LoopStage.Ready
         return state
     }
@@ -141,7 +136,6 @@ class WanloopHost {
             clearance = 0,
             needReduce = false,
         )
-        configured = false
         stage = LoopStage.Empty
         reasonCode = 0
         lastMark = LoopMark.READY

@@ -194,4 +194,14 @@ class ShelfarchitraveHostTest {
         assertEquals(600, h.state.spec.spanMm)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `second beam dispatch does not double count sagging`() {
+        val h = ShelfarchitraveHost()
+        h.dispatch(ShelfarchitraveEvent.SetBeam(600f))
+        h.dispatch(ShelfarchitraveEvent.SetSpan(5000))
+        assertEquals(1, h.stats.saggingCount)
+        h.dispatch(ShelfarchitraveEvent.SetBeam(300f))
+        assertEquals(1, h.stats.saggingCount)
+    }
 }

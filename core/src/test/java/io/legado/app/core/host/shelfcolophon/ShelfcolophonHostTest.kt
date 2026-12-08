@@ -178,4 +178,14 @@ class ShelfcolophonHostTest {
         assertEquals(1f, h.state.spec.glyphDensity, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `second width dispatch does not double count crowded`() {
+        val h = ShelfcolophonHost()
+        h.dispatch(ShelfcolophonEvent.SetWidth(20f))
+        h.dispatch(ShelfcolophonEvent.SetDensity(1f))
+        assertEquals(1, h.stats.crowdedCount)
+        h.dispatch(ShelfcolophonEvent.SetWidth(30f))
+        assertEquals(1, h.stats.crowdedCount)
+    }
 }

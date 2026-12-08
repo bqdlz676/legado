@@ -193,4 +193,14 @@ class ReadingBasilica2HostTest {
         h.dispatch(Readingbasilica2Event.SetSpan(15000))
         assertEquals(3, h.stats.eventTotal)
     }
+
+    @Test
+    fun `second naves dispatch does not double count squat`() {
+        val h = ReadingBasilica2Host()
+        h.dispatch(Readingbasilica2Event.SetNaves(3))
+        h.dispatch(Readingbasilica2Event.SetSpan(8000))
+        assertEquals(1, h.stats.squatCount)
+        h.dispatch(Readingbasilica2Event.SetNaves(2))
+        assertEquals(1, h.stats.squatCount)
+    }
 }

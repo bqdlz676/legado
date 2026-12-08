@@ -124,16 +124,12 @@ class ReadingBasilica2Host {
         naves = navesClamped
         navesSet = true
         recompute()
+        // 低矮由跨度闸门决定：殿身事件不累计低矮计数，避免同态双计；计数只在跨度 setter 收口。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (squat) {
-            degraded = true
-            stats = stats.copy(squatCount = stats.squatCount + 1)
-        }
         lastMark = when {
-            squat -> Readingbasilica2Mark.SQUAT
             clamped -> Readingbasilica2Mark.CLAMPED
             else -> Readingbasilica2Mark.PLAIN
         }

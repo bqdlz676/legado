@@ -179,4 +179,14 @@ class ReadingaediculaHostTest {
         assertEquals(0, h.state.spec.nicheWidthMm)
         assertEquals(0, h.state.spec.lamps)
     }
+
+    @Test
+    fun `second width dispatch does not double count spill`() {
+        val h = ReadingaediculaHost()
+        h.dispatch(ReadingaediculaEvent.SetWidth(1000))
+        h.dispatch(ReadingaediculaEvent.SetLamps(5))
+        assertEquals(1, h.stats.spillCount)
+        h.dispatch(ReadingaediculaEvent.SetWidth(1200))
+        assertEquals(1, h.stats.spillCount)
+    }
 }

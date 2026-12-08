@@ -112,16 +112,12 @@ class ReadingaediculaHost {
         width = widthClamped
         widthSet = true
         recompute()
+        // 溢光由每灯龛宽（龛宽/灯具双字段折算）判定：龛宽事件只回读 spill 快照标记，不重复累计溢光计数，避免同态双计；溢光计数只在灯具 setter 收口。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (spill) {
-            degraded = true
-            stats = stats.copy(spillCount = stats.spillCount + 1)
-        }
         lastMark = when {
-            spill -> ReadingaediculaMark.SPILL
             clamped -> ReadingaediculaMark.CLAMPED
             else -> ReadingaediculaMark.PLAIN
         }

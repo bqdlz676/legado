@@ -196,4 +196,14 @@ class ReadingapronHostTest {
         h.dispatch(ReadingapronEvent.SetApron(100f))
         assertEquals(ReadingapronStage.Failed, h.stage)
     }
+
+    @Test
+    fun `second depth dispatch does not double count stooping`() {
+        val h = ReadingapronHost()
+        h.dispatch(ReadingapronEvent.SetDepth(300f))
+        h.dispatch(ReadingapronEvent.SetApron(0f))
+        assertEquals(1, h.stats.stoopingCount)
+        h.dispatch(ReadingapronEvent.SetDepth(200f))
+        assertEquals(1, h.stats.stoopingCount)
+    }
 }

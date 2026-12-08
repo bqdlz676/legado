@@ -139,18 +139,13 @@ class ReadingAuditorium3Host {
         tiersKnown = true
 
         recomputeAcoustics()
-        // 闷塞由起坡决定：起坡未设前不回读，避免首字段刚设置、第二字段仍是默认值时误判。
+        // 闷塞由起坡决定：起坡未设前不回读，层数事件不累计闷塞计数，避免同态双计；计数只在起坡 setter 收口。
         muffled = riseKnown && rise < MUFFLED_BELOW
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Readingauditorium3Mark.CLAMPED
-            }
-            muffled -> {
-                degraded = true
-                stats = stats.copy(muffledCount = stats.muffledCount + 1)
-                lastMark = Readingauditorium3Mark.MUFFLED
             }
             else -> lastMark = Readingauditorium3Mark.PLAIN
         }

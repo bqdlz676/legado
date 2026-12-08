@@ -168,4 +168,14 @@ class ReadingmodiusHostTest {
         assertEquals(0.65f, h.state.fullness, 1e-3f)
         assertFalse(h.state.spilling)
     }
+
+    @Test
+    fun `second scoops dispatch does not double count spilling`() {
+        val h = ReadingmodiusHost()
+        h.dispatch(ReadingmodiusEvent.SetScoops(12))
+        h.dispatch(ReadingmodiusEvent.SetBin(1600))
+        assertEquals(1, h.stats.spillingCount)
+        h.dispatch(ReadingmodiusEvent.SetScoops(10))
+        assertEquals(1, h.stats.spillingCount)
+    }
 }

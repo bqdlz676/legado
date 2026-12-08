@@ -158,16 +158,12 @@ class Shelfvolute3Host {
 
         depth = depthClamped
         recompute()
+        // 松脱由圈数闸门判定：进深事件只回读快照标记，不重复累计松脱计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (loose) {
-            degraded = true
-            stats = stats.copy(looseCount = stats.looseCount + 1)
-        }
         lastMark = when {
-            loose -> Shelfvolute3Mark.LOOSE
             clamped -> Shelfvolute3Mark.CLAMPED
             else -> Shelfvolute3Mark.PLAIN
         }

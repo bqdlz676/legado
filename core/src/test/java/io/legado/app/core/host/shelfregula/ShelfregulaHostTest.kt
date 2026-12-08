@@ -102,6 +102,16 @@ class ShelfregulaHostTest {
     }
 
     @Test
+    fun `second line dispatch does not double count drifted`() {
+        val h = ShelfregulaHost()
+        h.dispatch(ShelfregulaEvent.SetLine(24f))
+        h.dispatch(ShelfregulaEvent.SetPanels(17))
+        assertEquals(1, h.stats.driftedCount)
+        h.dispatch(ShelfregulaEvent.SetLine(12f))
+        assertEquals(1, h.stats.driftedCount)
+    }
+
+    @Test
     fun `sixteen panels are not drifted`() {
         val h = ShelfregulaHost()
         h.dispatch(ShelfregulaEvent.SetLine(24f))

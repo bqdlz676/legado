@@ -169,4 +169,32 @@ class ReadingfaucesHostTest {
         val emptySnap = ReadingfaucesStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设进深 + 设侧龛两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingfaucesHost()
+        h.dispatch(ReadingfaucesEvent.SetDepth(3000))
+        h.dispatch(ReadingfaucesEvent.SetNiches(3))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设进深 6000、侧龛未设取 0，过渡 = 6000/6000×0.6 + 0/6×0.4 = 0.6，不拥堵。
+    @Test
+    fun `depth only blends zero niche part`() {
+        val h = ReadingfaucesHost()
+        h.dispatch(ReadingfaucesEvent.SetDepth(6000))
+        assertEquals(0.6f, h.state.transition, 1e-4f)
+        assertFalse(h.state.congested)
+    }
+
+    @Test
+    fun `second depth dispatch does not double count congested`() {
+        val h = ReadingfaucesHost()
+        h.dispatch(ReadingfaucesEvent.SetDepth(3000))
+        h.dispatch(ReadingfaucesEvent.SetNiches(5))
+        assertEquals(1, h.stats.congestedCount)
+        h.dispatch(ReadingfaucesEvent.SetDepth(2000))
+        assertEquals(1, h.stats.congestedCount)
+    }
 }

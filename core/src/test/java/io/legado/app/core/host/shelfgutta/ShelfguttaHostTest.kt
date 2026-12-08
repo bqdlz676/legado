@@ -99,6 +99,16 @@ class ShelfguttaHostTest {
     }
 
     @Test
+    fun `second spacing dispatch does not double count overflowing`() {
+        val h = ShelfguttaHost()
+        h.dispatch(ShelfguttaEvent.SetSpacing(42f))
+        h.dispatch(ShelfguttaEvent.SetDepth(4f))
+        assertEquals(1, h.stats.overflowingCount)
+        h.dispatch(ShelfguttaEvent.SetSpacing(61f))
+        assertEquals(1, h.stats.overflowingCount)
+    }
+
+    @Test
     fun `depth exactly five millimeters does not overflow`() {
         val h = ShelfguttaHost()
         h.dispatch(ShelfguttaEvent.SetSpacing(42f))

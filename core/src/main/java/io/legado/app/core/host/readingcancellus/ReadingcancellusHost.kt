@@ -120,17 +120,13 @@ class ReadingcancellusHost {
         cellsKnown = true
 
         recomputeClarity()
+        // 憋闷由格数/透光双字段折算的 clarity 决定：格数事件不累计憋闷计数，避免同态双计；计数只在透光 setter 收口。
         stuffy = clarity < STUFFY_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcancellusMark.CLAMPED
-            }
-            stuffy -> {
-                degraded = true
-                stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
-                lastMark = ReadingcancellusMark.STUFFY
             }
             else -> lastMark = ReadingcancellusMark.PLAIN
         }

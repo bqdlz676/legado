@@ -134,17 +134,13 @@ class ReadingvestiariumHost {
         rawHooks = n
 
         recomputeFlow()
+        // 积压由周转闸门决定：挂架事件不累计积压计数，避免同态双计；计数只在周转 setter 收口。
         backlogged = turnover > BACKLOG_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingvestiariumMark.CLAMPED
-            }
-            backlogged -> {
-                degraded = true
-                stats = stats.copy(backloggedCount = stats.backloggedCount + 1)
-                lastMark = ReadingvestiariumMark.BACKLOGGED
             }
             else -> lastMark = ReadingvestiariumMark.PLAIN
         }

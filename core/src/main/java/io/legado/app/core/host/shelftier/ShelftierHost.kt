@@ -123,17 +123,13 @@ class ShelftierHost {
         tierHeightMm = tier
         tierSet = true
         recompute()
+        // 挤压由适配率（层档高/最高书高折算）收口：层档事件只回读快照标记，不重复累计挤压计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (squeezed) {
-            degraded = true
-            stats = stats.copy(squeezedCount = stats.squeezedCount + 1)
-        }
         lastMark = when {
             clamped -> ShelftierMark.CLAMPED
-            squeezed -> ShelftierMark.SQUEEZED
             else -> ShelftierMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

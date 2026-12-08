@@ -164,4 +164,32 @@ class ReadingdiaetaHostTest {
         assertEquals(0.3f, h.state.luminance, 1e-5f)
         assertFalse(h.state.glare)
     }
+
+    // 主路径：两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = host()
+        h.dispatch(ReadingdiaetaEvent.SetWindows(8))
+        h.dispatch(ReadingdiaetaEvent.SetShade(20))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设窗数 8、遮阳未设取 0，照度 = 8/8×0.6 + (100−0)/100×0.4 = 1.0，判眩光。
+    @Test
+    fun `windows only blends zero shade part`() {
+        val h = host()
+        h.dispatch(ReadingdiaetaEvent.SetWindows(8))
+        assertEquals(1f, h.state.luminance, 1e-5f)
+        assertTrue(h.state.glare)
+    }
+
+    @Test
+    fun `second windows dispatch does not double count glare`() {
+        val h = host()
+        h.dispatch(ReadingdiaetaEvent.SetWindows(8))
+        h.dispatch(ReadingdiaetaEvent.SetShade(20))
+        assertEquals(1, h.stats.glareCount)
+        h.dispatch(ReadingdiaetaEvent.SetWindows(6))
+        assertEquals(1, h.stats.glareCount)
+    }
 }

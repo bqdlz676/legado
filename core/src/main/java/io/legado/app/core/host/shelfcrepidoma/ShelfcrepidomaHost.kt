@@ -74,11 +74,8 @@ class ShelfcrepidomaHost {
             recorder.recordIdempotent()
         }
         steps = clampedValue
+        // 过陡由单阶高度折算收口：阶数事件只回读快照标记，不重复累计过陡计数，避免同态双计。
         val steep = effectiveStepper() > STEEP_LIMIT
-        if (steep) {
-            recorder.recordSteep()
-            everSteep = true
-        }
         return publish(mark(repeat, steep, wasClamped), null)
     }
 

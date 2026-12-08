@@ -194,4 +194,14 @@ class ReadingvestiariumHostTest {
         assertEquals(0.2f, h.state.flow, 1e-4f)
         assertFalse(h.state.backlogged)
     }
+
+    @Test
+    fun `second hooks dispatch does not double count backlogged`() {
+        val h = ReadingvestiariumHost()
+        h.dispatch(ReadingvestiariumEvent.SetHooks(60))
+        h.dispatch(ReadingvestiariumEvent.SetTurnover(35))
+        assertEquals(1, h.stats.backloggedCount)
+        h.dispatch(ReadingvestiariumEvent.SetHooks(40))
+        assertEquals(1, h.stats.backloggedCount)
+    }
 }

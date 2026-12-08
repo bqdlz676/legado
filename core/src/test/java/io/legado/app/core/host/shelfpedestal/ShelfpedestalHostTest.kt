@@ -78,6 +78,16 @@ class ShelfpedestalHostTest {
     }
 
     @Test
+    fun `second base dispatch does not double count anchor wall`() {
+        val h = ShelfpedestalHost()
+        h.dispatch(ShelfpedestalEvent.SetBase(40f))
+        h.dispatch(ShelfpedestalEvent.SetWeight(200f))
+        assertEquals(1, h.stats.anchorWallCount)
+        h.dispatch(ShelfpedestalEvent.SetBase(60f))
+        assertEquals(1, h.stats.anchorWallCount)
+    }
+
+    @Test
     fun `anchor boundary excludes exactly zero four five stability`() {
         val h = ShelfpedestalHost()
         h.dispatch(ShelfpedestalEvent.SetBase(300f))
