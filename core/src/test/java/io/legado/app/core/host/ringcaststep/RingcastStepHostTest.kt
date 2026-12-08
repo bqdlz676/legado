@@ -77,6 +77,25 @@ class RingcastStepHostTest {
     }
 
     @Test
+    fun `恰在量程下限负五十摄氏度判合法归制范阶`() {
+        // 量程校验为 `< TEMP_MIN || > TEMP_MAX` 才判越界，等值端点放行；
+        // 手算：-50.0 不小于 -50.0、不大于 1600.0，validate=OK；
+        // classify 中 -50.0 < B1(650.0)，落首阶 STAGE_MOLD。
+        val r = RingcastStepHost.evaluate(TEMP_MIN)
+        assertEquals(STEP_OK, r.status)
+        assertEquals(STAGE_MOLD, r.stageCode)
+    }
+
+    @Test
+    fun `恰在量程上限一千六百摄氏度判合法归上环阶`() {
+        // 手算：1600.0 不大于 1600.0，validate=OK；
+        // classify 中 1600.0 不小于任一 B1–B4，末段 else 落 STAGE_FIT。
+        val r = RingcastStepHost.evaluate(TEMP_MAX)
+        assertEquals(STEP_OK, r.status)
+        assertEquals(STAGE_FIT, r.stageCode)
+    }
+
+    @Test
     fun `五阶名称均不为空`() {
         for (code in listOf(STAGE_MOLD, STAGE_MELT, STAGE_POUR, STAGE_CHASE, STAGE_FIT)) {
             assertTrue(RingcastStepHost.stageName(code).isNotEmpty())

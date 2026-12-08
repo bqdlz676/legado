@@ -50,6 +50,20 @@ class RinseWeightHostTest {
         }
     }
 
+    // 边界值：容水比判定式 `waterRatio in 0.0..1.0`、耗釉 `glazeUse >= 0.0`（Host:18-19），包容性。
+    // 手算：lo 容水 0.0/耗釉 0.0、hi 容水 1.0/耗釉 0.0，两条均合法入榜；
+    // 耗釉全相等归一回退中性 0.5，hi 容水归一为 1、lo 为 0，故 hi 居首。
+    @Test
+    fun `容水比 0 与 1、耗釉 0 均为合法记录`() {
+        val records = listOf(
+            RinseRecord("lo", 0.0, 0.0),
+            RinseRecord("hi", 1.0, 0.0)
+        )
+        val result = RinseWeightHost.rank(records, WeightScheme.BALANCED, 2)
+        assertEquals(2, result.entries.size)
+        assertEquals("hi", result.entries.first().id)
+    }
+
     @Test
     fun `空记录列表返回空输入错误码`() {
         val result = RinseWeightHost.rank(emptyList(), WeightScheme.BALANCED, 3)

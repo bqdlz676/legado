@@ -1,6 +1,7 @@
 package io.legado.app.core.host.cocoonboilstep
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -133,7 +134,9 @@ class CocoonBoilHostTest {
         val model = CocoonBoilModel.fromTemperatures("b1", listOf(24.0, 60.0, 85.0, 95.0, 101.0))
         assertEquals("b1", model.batchId)
         assertEquals(5, model.samples.size)
-        assertEquals("", model.samples[0].timeLabel)
+        assertEquals("P1", model.samples[0].timeLabel)
+        assertEquals("P5", model.samples[4].timeLabel)
+        assertEquals(listOf("P1", "P2", "P3", "P4", "P5"), model.sampleLabels())
         assertEquals(101.0, model.samples[4].temperature, 1e-9)
         assertEquals(listOf(24.0, 60.0, 85.0, 95.0, 101.0), model.temperatures)
     }
@@ -150,7 +153,57 @@ class CocoonBoilHostTest {
         val model = CocoonBoilModel.fromTemperatures("b2", listOf(85.5))
         assertEquals(1, model.samples.size)
         assertEquals(85.5, model.samples[0].temperature, 1e-9)
-        assertEquals("", model.samples[0].timeLabel)
+        assertEquals("P1", model.samples[0].timeLabel)
+    }
+
+    @Test
+    fun `阈值二十五与七十度两侧落阶`() {
+        assertEquals(0, CocoonBoilHost.classify(24.9))
+        assertEquals("选茧", CocoonBoilHost.stageName(CocoonBoilHost.classify(24.9)))
+        assertEquals(1, CocoonBoilHost.classify(25.0))
+        assertEquals("煮茧", CocoonBoilHost.stageName(CocoonBoilHost.classify(25.0)))
+        assertEquals(1, CocoonBoilHost.classify(69.9))
+        assertEquals("煮茧", CocoonBoilHost.stageName(CocoonBoilHost.classify(69.9)))
+        assertEquals(2, CocoonBoilHost.classify(70.0))
+        assertEquals("索绪", CocoonBoilHost.stageName(CocoonBoilHost.classify(70.0)))
+    }
+
+    @Test
+    fun `阈值九十与一百度两侧落阶`() {
+        assertEquals(2, CocoonBoilHost.classify(89.9))
+        assertEquals("索绪", CocoonBoilHost.stageName(CocoonBoilHost.classify(89.9)))
+        assertEquals(3, CocoonBoilHost.classify(90.0))
+        assertEquals("缫丝", CocoonBoilHost.stageName(CocoonBoilHost.classify(90.0)))
+        assertEquals(3, CocoonBoilHost.classify(99.9))
+        assertEquals("缫丝", CocoonBoilHost.stageName(CocoonBoilHost.classify(99.9)))
+        assertEquals(4, CocoonBoilHost.classify(100.0))
+        assertEquals("络丝", CocoonBoilHost.stageName(CocoonBoilHost.classify(100.0)))
+    }
+
+    @Test
+    fun `全量落阶列表 有效无效逐条对齐`() {
+        val stages = CocoonBoilHost.classifyAll(listOf(20.0, Double.NaN, 70.0, 100.0))
+        assertEquals(listOf(0, -1, 2, 4), stages)
+    }
+
+    @Test
+    fun `边界温度计数 恰好命中四档边界`() {
+        assertEquals(
+            3,
+            CocoonBoilHost.boundaryCount(listOf(25.0, 40.0, 70.0, 90.0, 95.0))
+        )
+        assertTrue(CocoonBoilHost.isBoundary(25.0))
+        assertFalse(CocoonBoilHost.isBoundary(24.9))
+    }
+
+    @Test
+    fun `空批次汇总标记无有效样本`() {
+        val stats = CocoonBoilHost.summarize(batch(emptyList()))
+        assertEquals(CocoonBoilStats.ERR_EMPTY, stats.errorCode)
+        assertEquals(0, stats.total)
+        assertFalse(stats.hasValidSample)
+        assertEquals(0, stats.sampleTotal)
+        assertTrue(stagesAllZero(stats))
     }
 
     private fun stagesAllZero(stats: CocoonBoilStats): Boolean =

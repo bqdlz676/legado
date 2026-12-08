@@ -46,6 +46,30 @@ class PeaktierweightHostTest {
         assertEquals(2, report.topK)
     }
 
+    /** TopK 恰等于条目数：不截断，全量保留，topK 记实际条数。 */
+    @Test
+    fun `TopK 恰等于条目数返回全量`() {
+        // 手算：3 条，k=3 未超条数边界，subList(0,3) 全量；名次 1..3。
+        val items = listOf(
+            PeaktierweightItem("A", 10, 5.0),
+            PeaktierweightItem("B", 6, 2.0),
+            PeaktierweightItem("C", 8, 8.0),
+        )
+        val report = host.rank(items, PeaktierweightScheme.BALANCED, 3)
+        assertEquals(3, report.entries.size)
+        assertEquals(3, report.topK)
+    }
+
+    /** 零 TopK：钳在 0 边界，返空条目，报告 topK 记 0。 */
+    @Test
+    fun `零 TopK 返回空条目`() {
+        // 手算：k=0 既非负也未超量，走 k==0 空表分支；与负 K 同收口为空。
+        val items = listOf(PeaktierweightItem("A", 10, 5.0))
+        val report = host.rank(items, PeaktierweightScheme.BALANCED, 0)
+        assertTrue(report.entries.isEmpty())
+        assertEquals(0, report.topK)
+    }
+
     /** 贡献分解闭合：笔位段占比 + 工时段占比 = 总分。 */
     @Test
     fun `两段贡献占比之和等于总分`() {

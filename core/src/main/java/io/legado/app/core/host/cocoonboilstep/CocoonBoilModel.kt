@@ -31,15 +31,16 @@ data class CocoonBoilModel(
 
     companion object {
         /**
-         * 由纯温度列表构造模型：按列表顺序逐点映射为采样点，`timeLabel` 一律置空串
-         * （不生成固定间隔、序号或时间戳），温度值原样保留，单位沿用调用方传入的
-         * 摄氏度，工厂不做换算与有限性校验。
-         *
-         * 现状备注：无标签的采样点在追溯展示中无法按时点区分；如需时点标注，
-         * 请直接构造 [CocoonBoilSample] 列表后传入主构造器。
+         * 由纯温度列表构造模型。纯温度列表不带真实时点，工厂按列表顺序补单调递增的
+         * 位次标签 `P1`、`P2`……（1 起始），保证展示与追溯顺序稳定、可按位次定位；
+         * 不编造时间戳或固定间隔。温度值原样保留，单位沿用调用方传入的摄氏度，
+         * 工厂不做换算与有限性校验。
          */
         fun fromTemperatures(batchId: String, temperatures: List<Double>): CocoonBoilModel =
-            CocoonBoilModel(batchId, temperatures.map { CocoonBoilSample("", it) })
+            CocoonBoilModel(
+                batchId,
+                temperatures.mapIndexed { index, temp -> CocoonBoilSample("P${index + 1}", temp) }
+            )
 
         /** 一阶（选茧）上界：低于 25.0°C 停留在选茧段。 */
         const val EDGE_SELECT = 25.0
@@ -85,7 +86,7 @@ data class CocoonBoilModel(
     fun labeledTemperatures(): List<Pair<String, Double>> =
         samples.map { it.timeLabel to it.temperature }
 
-    /** 时点标注清单；空标注保留空串，不补造标签。 */
+    /** 时点标注清单；原样返回各采样点标签，工厂路径为位次标签，主构造器可传空串。 */
     fun sampleLabels(): List<String> = samples.map { it.timeLabel }
 
     /** 批次是否带编号标注；无编号时日志用空串占位。 */

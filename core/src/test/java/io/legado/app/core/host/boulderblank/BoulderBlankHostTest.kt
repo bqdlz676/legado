@@ -116,6 +116,16 @@ class BoulderBlankHostTest {
     }
 
     @Test
+    fun maxAtHighThreshold_staysNormal() {
+        // 极高判定为 `max > 8000.0` 严格高于；最高高程恰为 8000.0 不判极高。
+        // 手算：网格 [7999.0, 8000.0]，min=7999.0、max=8000.0，非全平；
+        // 坡度样本仅右侧一对 |8000.0-7999.0|=1.0，均值 1.0 ≥ 0.001 不判极缓，落正常。
+        val g = grid(1, 2, listOf(listOf(7999.0, 8000.0)))
+        val s = host.inspect(g)
+        assertEquals(BlankKind.NORMAL, s.kind)
+    }
+
+    @Test
     fun slopeAtThreshold_isNotLowSlope() {
         // 坡度恰为 0.001，规则为“低于”阈值才判极缓，边界归入正常。
         val g = grid(1, 2, listOf(listOf(0.0, 0.001)))
