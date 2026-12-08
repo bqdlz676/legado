@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.folded
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -65,14 +66,13 @@ class FoldSpreadTest {
     @Test
     fun `each page yields half gutter and shares equal height`() {
         val spread = Spread.spread(spec, 0)
-        val left = spread.left
-        val right = spread.right
-        assertTrue(left != null && right != null)
+        val left = assertNotNull(spread.left)
+        val right = assertNotNull(spread.right)
 
         val halfGutter = 40.0 / 2.0
-        assertEquals(0.0, left!!.x, 1e-9)
+        assertEquals(0.0, left.x, 1e-9)
         assertEquals(400.0 - halfGutter, left.w, 1e-9)
-        assertEquals(400.0 + halfGutter, right!!.x, 1e-9)
+        assertEquals(400.0 + halfGutter, right.x, 1e-9)
         assertEquals(400.0 - halfGutter, right.w, 1e-9)
         assertEquals(left.h, right.h, 1e-9)
         assertEquals(600.0, left.h, 1e-9)
@@ -85,8 +85,12 @@ class FoldSpreadTest {
         val clamped = Spread.spread(spec, -3)
         assertTrue(clamped.clamped)
         val atZero = Spread.spread(spec, 0)
-        assertEquals(atZero.left!!.x, clamped.left!!.x, 1e-9)
-        assertEquals(atZero.right!!.x, clamped.right!!.x, 1e-9)
+        val atZeroLeft = assertNotNull(atZero.left)
+        val clampedLeft = assertNotNull(clamped.left)
+        val atZeroRight = assertNotNull(atZero.right)
+        val clampedRight = assertNotNull(clamped.right)
+        assertEquals(atZeroLeft.x, clampedLeft.x, 1e-9)
+        assertEquals(atZeroRight.x, clampedRight.x, 1e-9)
     }
 
     // —— ⑥ 中缝让出后页宽 ≤0 判 vanished 返空该页 ——
@@ -146,8 +150,8 @@ class FoldSpreadTest {
     @Test
     fun `creep shift moves horizontal only and keeps heights`() {
         val spread = Spread.spread(spec, 0)
-        val left = spread.left!!
-        val right = spread.right!!
+        val left = assertNotNull(spread.left)
+        val right = assertNotNull(spread.right)
         val comp = Creep.creep(spec, 3).compensation
 
         val shifted = Creep.shift(left, comp)

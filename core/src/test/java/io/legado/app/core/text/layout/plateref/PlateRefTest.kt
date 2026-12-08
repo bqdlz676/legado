@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.plateref
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -154,8 +155,8 @@ class PlateRefTest {
         val result = Bind.bind(refs, plates)
 
         // jump：p1 多条引用取章节序最前（ch0 off10）
-        val early = Jump.jump(result.bindings, "p1")
-        assertEquals("p1", early!!.plateId)
+        val early = assertNotNull(Jump.jump(result.bindings, "p1"))
+        assertEquals("p1", early.plateId)
         assertEquals(0, early.chapterIndex)
         assertEquals(10, early.charOffset)
 
@@ -163,15 +164,15 @@ class PlateRefTest {
         assertNull(Jump.jump(result.bindings, "ghost"))
 
         // back：给定第 1 章，就近命中第 1 章 p1
-        val nearest = Jump.back(result.bindings, chapterIndex = 1, charOffset = 99)
-        assertTrue(nearest!!.nearest)
+        val nearest = assertNotNull(Jump.back(result.bindings, chapterIndex = 1, charOffset = 99))
+        assertTrue(nearest.nearest)
         assertFalse(nearest.futureOnly)
         assertEquals("p1", nearest.plateId)
         assertEquals(1, nearest.chapterIndex)
 
         // back：给定 -1 章，全部更晚 → futureOnly 返章节序最前一条
-        val future = Jump.back(result.bindings, chapterIndex = -1, charOffset = 0)
-        assertTrue(future!!.futureOnly)
+        val future = assertNotNull(Jump.back(result.bindings, chapterIndex = -1, charOffset = 0))
+        assertTrue(future.futureOnly)
         assertFalse(future.nearest)
         assertEquals("p1", future.plateId)
         assertEquals(0, future.chapterIndex)
@@ -202,10 +203,10 @@ class PlateRefTest {
         builder.recordBind(result)
 
         builder.recordJump(Jump.jump(result.bindings, "ghost") == null)
-        val nearest = Jump.back(result.bindings, chapterIndex = 1, charOffset = 99)
-        builder.recordBack(nearest!!.nearest, nearest.futureOnly)
-        val future = Jump.back(result.bindings, chapterIndex = -1, charOffset = 0)
-        builder.recordBack(future!!.nearest, future.futureOnly)
+        val nearest = assertNotNull(Jump.back(result.bindings, chapterIndex = 1, charOffset = 99))
+        builder.recordBack(nearest.nearest, nearest.futureOnly)
+        val future = assertNotNull(Jump.back(result.bindings, chapterIndex = -1, charOffset = 0))
+        builder.recordBack(future.nearest, future.futureOnly)
 
         val stats = builder.build()
 

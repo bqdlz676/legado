@@ -19,9 +19,8 @@ class QuoteKernelTest {
     /** ① 识别完整引号块：开闭引号同段闭合，正文成行、无引出语。 */
     @Test
     fun `complete quoted block detected`() {
-        val block = detect.detect(listOf("「蒹葭苍苍，白露为霜。」"))
-        assertNotNull(block)
-        assertEquals(1, block!!.bodyLineCount)
+        val block = assertNotNull(detect.detect(listOf("「蒹葭苍苍，白露为霜。」")))
+        assertEquals(1, block.bodyLineCount)
         assertEquals("「蒹葭苍苍，白露为霜。」", block.bodyLines.first())
         assertNull(block.lead)
         assertEquals(1, block.depth)
@@ -38,9 +37,8 @@ class QuoteKernelTest {
     /** ③ 引出语与引文分离：同行前缀「孔子云」拆到 lead，正文只留引文。 */
     @Test
     fun `lead separated from quoted body`() {
-        val block = detect.detect(listOf("孔子云：「三人行必有我师焉。」"))
-        assertNotNull(block)
-        assertEquals("孔子云", block!!.lead)
+        val block = assertNotNull(detect.detect(listOf("孔子云：「三人行必有我师焉。」")))
+        assertEquals("孔子云", block.lead)
         assertEquals(1, block.bodyLineCount)
         assertTrue(block.bodyLines.first().contains("三人行必有我师焉。"))
     }
@@ -48,9 +46,8 @@ class QuoteKernelTest {
     /** ③补 独立引出语行：「诗云：」独占一行，引文自下一行起。 */
     @Test
     fun `standalone lead line precedes body`() {
-        val block = detect.detect(listOf("诗云：", "「关关雎鸠，在河之洲。」"))
-        assertNotNull(block)
-        assertEquals("诗云", block!!.lead)
+        val block = assertNotNull(detect.detect(listOf("诗云：", "「关关雎鸠，在河之洲。」")))
+        assertEquals("诗云", block.lead)
         assertEquals(1, block.bodyLineCount)
     }
 
@@ -145,9 +142,8 @@ class QuoteKernelTest {
     /** ⑨补 识别时拆出尾注出处：闭引号后的书名号注记归入 source，不留在正文行。 */
     @Test
     fun `detect splits trailing source book mark`() {
-        val block = detect.detect(listOf("「蒹葭苍苍，白露为霜。」《诗经·秦风》"))
-        assertNotNull(block)
-        assertEquals("《诗经·秦风》", block!!.source)
+        val block = assertNotNull(detect.detect(listOf("「蒹葭苍苍，白露为霜。」《诗经·秦风》")))
+        assertEquals("《诗经·秦风》", block.source)
     }
 
     /** ⑩ 识别失败返回 null 不抛：散文特征不足直出 null；扫描器计入 failed 计数。 */

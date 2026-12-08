@@ -61,9 +61,8 @@ class LumaKernelTest {
     fun `中位分位介于上下端点之间`() {
         val hist = Histogram.build(healthy, 64)
         val ends = StretchEnds.ends(hist, lowPct = 0.1, highPct = 0.9, floorLum = 16, ceilLum = 239)
-        val median = Percentile.pct(hist, 0.5).level
-        assertNotNull(median)
-        assertTrue(ends.low <= median!!)
+        val median = assertNotNull(Percentile.pct(hist, 0.5).level)
+        assertTrue(ends.low <= median)
         assertTrue(median <= ends.high)
     }
 
@@ -75,10 +74,10 @@ class LumaKernelTest {
         val hi = Percentile.pct(hist, 1.4)
         assertTrue(lo.clamped)
         assertTrue(hi.clamped)
-        assertNotNull(lo.level)
-        assertNotNull(hi.level)
-        assertTrue(lo.level!! in 0..255)
-        assertTrue(hi.level!! in 0..255)
+        val loLevel = assertNotNull(lo.level)
+        val hiLevel = assertNotNull(hi.level)
+        assertTrue(loLevel in 0..255)
+        assertTrue(hiLevel in 0..255)
     }
 
     /** ⑥跳空桶超上限标 sparse：两端成簇、中间大段空桶，插值跨隙超 4。 */
@@ -91,8 +90,8 @@ class LumaKernelTest {
         val hist = Histogram.build(gapFixture, 64)
         val p = Percentile.pct(hist, 0.5)
         assertTrue(p.sparse)
-        assertNotNull(p.level)
-        assertTrue(p.level!! in 0..255)
+        val pLevel = assertNotNull(p.level)
+        assertTrue(pLevel in 0..255)
     }
 
     /** ⑦端点被保护边界钳制标 clamped：上端点超 ceilLum 压回边界。 */
@@ -156,13 +155,14 @@ class LumaKernelTest {
         val hist = Histogram.build(healthy, 64)
         val medianResult = Percentile.pct(hist, 0.5)
         val ends = StretchEnds.ends(hist, lowPct = 0.1, highPct = 0.9, floorLum = 16, ceilLum = 239)
-        val mapped = LumaMap.map(ends, medianResult.level!!)
+        val medianLevel = assertNotNull(medianResult.level)
+        val mapped = LumaMap.map(ends, medianLevel)
         val stats = LumaStats()
         stats.recordHistogram(hist)
         stats.recordPercentile(medianResult)
         stats.recordEnds(ends)
         stats.recordMapped(mapped)
-        stats.setMedian(medianResult.level!!, mapped.value)
+        stats.setMedian(medianLevel, mapped.value)
         val snap = stats.snapshot()
         assertEquals(64, snap.bins)
         assertEquals(ends.low, snap.low)
