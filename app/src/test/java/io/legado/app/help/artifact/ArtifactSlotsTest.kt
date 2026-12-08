@@ -1,6 +1,7 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,9 +45,9 @@ class ArtifactSlotsTest {
         assertEquals(15, ArtifactSlots.entitySlots.size)
         ArtifactSlots.entitySlots.forEach { slot ->
             assertEquals(ArtifactRoute.ENTITY_PROVIDER, slot.route)
-            assertTrue(!slot.schemaType.isNullOrBlank())
+            assertFalse(slot.schemaType.isNullOrBlank())
             assertNull(slot.existingSlot)
-            assertTrue(!slot.schemaTable.isNullOrBlank())
+            assertFalse(slot.schemaTable.isNullOrBlank())
         }
     }
 
@@ -69,9 +70,9 @@ class ArtifactSlotsTest {
     @Test
     fun `实体链类别不含人物地名典故防双轨`() {
         val entityWires = ArtifactSlots.entitySlots.map { it.category.wire }.toSet()
-        assertTrue(!entityWires.contains("人物"))
-        assertTrue(!entityWires.contains("地名"))
-        assertTrue(!entityWires.contains("典故"))
+        assertFalse(entityWires.contains("人物"))
+        assertFalse(entityWires.contains("地名"))
+        assertFalse(entityWires.contains("典故"))
     }
 
     @Test

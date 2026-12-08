@@ -8,6 +8,7 @@ import io.legado.app.help.artifact.registry.ArtifactRegistry
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.contract.MISSING_SOURCE
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -60,9 +61,9 @@ class RegistryEntityProviderTest {
         val content = provider.query("测试名", "no_such_type", null)
         assertNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
-        assertTrue(content.candidates.isEmpty())
-        assertTrue(content.actions.isEmpty())
-        assertTrue(content.body.isEmpty())
+        assertEquals(emptyList(), content.candidates)
+        assertEquals(emptyList<Action>(), content.actions)
+        assertEquals("", content.body)
     }
 
     @Test
@@ -72,7 +73,7 @@ class RegistryEntityProviderTest {
         val cross = provider.query("赤兔", "sword", null)
         assertEquals(MISSING_SOURCE, cross.source)
         val hit = provider.query("赤兔", "horse", null)
-        assertTrue(hit.source != MISSING_SOURCE)
+        assertFalse(hit.source == MISSING_SOURCE)
         assertEquals("赤兔", hit.token)
         // 反向：龙泉是名剑种子；用名马 type 查同样未命中。
         val reverse = provider.query("龙泉", "horse", null)
@@ -86,8 +87,8 @@ class RegistryEntityProviderTest {
         val place = provider.query("洛阳", "place", null)
         assertEquals(MISSING_SOURCE, person.source)
         assertEquals(MISSING_SOURCE, place.source)
-        assertTrue(person.actions.isEmpty())
-        assertTrue(place.actions.isEmpty())
+        assertEquals(emptyList<Action>(), person.actions)
+        assertEquals(emptyList<Action>(), place.actions)
     }
 
     @Test
@@ -96,7 +97,7 @@ class RegistryEntityProviderTest {
         val content = provider.query("白马寺", "temple", null)
         assertNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
-        assertTrue(content.actions.isEmpty())
+        assertEquals(emptyList<Action>(), content.actions)
     }
 
     @Test
@@ -189,7 +190,7 @@ class RegistryEntityProviderTest {
     fun `懒加载策略对未驻留类别触发按需加载`() {
         val strategy = RecordingStrategy()
         val provider = RegistryEntityProvider(loadStrategy = strategy)
-        assertTrue(strategy.loaded.isEmpty())
+        assertEquals(emptySet<ArtifactCategory>(), strategy.loaded)
         provider.query("桃", "plant", null)
         assertTrue(strategy.loaded.contains(ArtifactCategory.PLANT))
     }
@@ -242,6 +243,6 @@ class RegistryEntityProviderTest {
         val miss = provider.query("昊天上帝", "no_such_type", null)
         assertNotNull(miss)
         assertEquals(MISSING_SOURCE, miss.source)
-        assertTrue(miss.actions.isEmpty())
+        assertEquals(emptyList<Action>(), miss.actions)
     }
 }

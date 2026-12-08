@@ -110,8 +110,8 @@ class BubbleResolverTest {
         assertEquals("龘", bubble.token)
         assertTrue(bubble.allowWebSearch)
         assertTrue(bubble.allowNotebook)
-        assertTrue(bubble.actions.isEmpty())
-        assertTrue(bubble.candidates.isEmpty())
+        assertEquals(emptyList<Action>(), bubble.actions)
+        assertEquals(emptyList(), bubble.candidates)
         assertNotNull(bubble.source)
     }
 
@@ -375,8 +375,8 @@ class BubbleResolverTest {
         assertEquals(BubbleKind.MISSING, bubble.kind)
         assertTrue(bubble.allowWebSearch)
         assertTrue(bubble.allowNotebook)
-        assertTrue(bubble.actions.isEmpty())
-        assertTrue(bubble.candidates.isEmpty())
+        assertEquals(emptyList<Action>(), bubble.actions)
+        assertEquals(emptyList(), bubble.candidates)
     }
 
     @Test
@@ -489,8 +489,8 @@ class BubbleResolverTest {
         PersonProvider.bindAnchorProvider()
         val candidates = ContextAnchor.personProvider!!.invoke("韩信")
         assertEquals(2, candidates.size)
-        assertTrue(candidates.all { it.type == ContextAnchor.Type.PERSON })
-        assertTrue(candidates.all { it.name == "韩信" })
+        assertEquals(2, candidates.count { it.type == ContextAnchor.Type.PERSON })
+        assertEquals(2, candidates.count { it.name == "韩信" })
     }
 
     @Test
