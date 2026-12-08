@@ -47,7 +47,7 @@ class GooseformHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；排布口径只在本宿主管，壳层不直改阵形结果。 */
     fun dispatch(event: FormEvent): FormResult {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

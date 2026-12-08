@@ -42,7 +42,7 @@ class GooseblankHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；判定口径只在本宿主管，壳层不直改巡检结果。 */
     fun dispatch(event: BlankEvent): BlankResult {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

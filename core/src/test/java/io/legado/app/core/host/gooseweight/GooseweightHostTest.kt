@@ -201,4 +201,25 @@ class GooseweightHostTest {
         assertEquals(7, h.stats.depthTotal)
         assertEquals(10, h.stats.paperTotal)
     }
+
+    @Test
+    fun `压穿空态非法分项计数回查`() {
+        val h = host()
+        press(h, 7, 10)
+        press(h, 4, 0)
+        press(h, -1, 10)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.pierceCount)
+        assertEquals(1, h.stats.emptyCount)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `两条合规压深纸厚合计回查`() {
+        val h = host()
+        press(h, 6, 10)
+        press(h, 9, 15)
+        assertEquals(15, h.stats.depthTotal)
+        assertEquals(25, h.stats.paperTotal)
+    }
 }

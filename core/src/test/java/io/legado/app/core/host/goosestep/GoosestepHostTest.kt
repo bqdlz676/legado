@@ -195,4 +195,25 @@ class GoosestepHostTest {
         assertEquals(20, h.stats.gapTotal)
         assertEquals(12, h.stats.widthTotal)
     }
+
+    @Test
+    fun `重叠空态非法分项计数回查`() {
+        val h = host()
+        step(h, 10, 12)
+        step(h, 0, 8)
+        step(h, -1, 5)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.overlapCount)
+        assertEquals(1, h.stats.emptyCount)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `两条合规雁距雁宽合计回查`() {
+        val h = host()
+        step(h, 20, 12)
+        step(h, 16, 7)
+        assertEquals(36, h.stats.gapTotal)
+        assertEquals(19, h.stats.widthTotal)
+    }
 }

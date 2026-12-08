@@ -213,4 +213,21 @@ class GooseformHostTest {
         assertEquals(10, h.stats.countTotal)
         assertEquals(45, h.stats.angleTotal)
     }
+
+    @Test
+    fun `下标为负按零起算偏移`() {
+        val h = host()
+        form(h, 2, 90)
+        assertEquals(0, h.offsetXAt(-1))
+        assertEquals(0, h.offsetYAt(-1))
+    }
+
+    @Test
+    fun `阵宽恰满二百四十不触发减雁`() {
+        val h = host()
+        form(h, 16, 0)
+        assertEquals(240, h.state.formationWidth)
+        assertFalse(h.state.needTrim)
+        assertEquals(FormStage.Ready, h.stage)
+    }
 }
