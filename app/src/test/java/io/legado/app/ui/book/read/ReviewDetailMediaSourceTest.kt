@@ -5,6 +5,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 评论详情媒体与条目绑定源码契约单测：图片 / 预览保留抓取来源、音频复用来源感知媒体项、
+ * 回复徽标与头名前缀、点赞仅正数展示、内嵌回复展开、图片缓存宽高、暂停期不刷新 Diff。
+ */
 class ReviewDetailMediaSourceTest {
 
     @Test

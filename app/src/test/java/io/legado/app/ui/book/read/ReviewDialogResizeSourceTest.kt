@@ -4,6 +4,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 评论详情弹窗缩放手柄源码契约单测：隔离有界拖动手柄、拖动夹紧高度并按比例回写。
+ */
 class ReviewDialogResizeSourceTest {
 
     @Test

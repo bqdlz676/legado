@@ -4,6 +4,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 阅读标题附加区「仅章节名」偏好源码契约单测：偏好键持久化与旧版默认关闭、
+ * 切换后刷新两处标题菜单且不丢 URL 动作、多语言文案落地。
+ */
 class Issue1046ReadTitleAdditionTest {
 
     @Test

@@ -5,6 +5,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * JS 源评论调度源码契约单测：JS 规则先于声明式规则闸门、详情复用抓取章节与分页态、
+ * 回复复用上下文并递增页码、摘要刷新主线程保留朗读位置。
+ */
 class JsSourceReviewDispatchSourceTest {
 
     @Test
