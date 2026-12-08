@@ -1,6 +1,7 @@
 package io.legado.app.core.host.anvilweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -197,5 +198,35 @@ class AnvilWeightHostTest {
     fun `describe summary reads stable fields`() {
         val stats = readyStats(host().resolve(model(AnvilWeightMode.CAPACITY_FIRST, 3, *sampleItems())))
         assertEquals("mode=CAPACITY_FIRST count=3 total=6000.0 top=3", stats.describe())
+    }
+
+    @Test
+    fun `model helpers expose size names lookup and clamp`() {
+        val m = model(AnvilWeightMode.CAPACITY_FIRST, 3, *sampleItems())
+        assertEquals(3, m.size())
+        assertFalse(m.isEmpty())
+        assertEquals(listOf("甲", "乙", "丙"), m.names())
+        assertEquals("甲", m.at(0).name)
+        assertEquals("甲", m.at(-1).name)
+        assertEquals("丙", m.at(99).name)
+        assertTrue(m.hasName("甲"))
+        assertFalse(m.hasName("缺名"))
+        val empty = model(AnvilWeightMode.CAPACITY_FIRST, 3)
+        assertEquals(0, empty.size())
+        assertTrue(empty.isEmpty())
+        assertEquals(emptyList<String>(), empty.names())
+    }
+
+    @Test
+    fun `entry and stats snapshot carry stable keys`() {
+        val stats = readyStats(host().resolve(model(AnvilWeightMode.CAPACITY_FIRST, 3, *sampleItems())))
+        val top = stats.entries.first()
+        assertEquals("丙", top.snapshot()["name"])
+        assertEquals(1, top.snapshot()["rank"])
+        assertEquals(2000.0, top.snapshot()["energy"])
+        val snap = stats.snapshot()
+        assertEquals(3, snap["entryCount"])
+        assertEquals(0, snap["errorCode"])
+        assertEquals(listOf("丙", "甲", "乙"), snap["topNames"])
     }
 }

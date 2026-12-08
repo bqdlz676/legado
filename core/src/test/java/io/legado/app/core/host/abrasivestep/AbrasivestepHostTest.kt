@@ -1,6 +1,7 @@
 package io.legado.app.core.host.abrasivestep
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -131,12 +132,95 @@ class AbrasivestepHostTest {
         val results = listOf(host.classify(500.0), host.classify(300.0))
         val s = stats.summarize(results)
         assertEquals(2, s.okCount)
-        assertEquals(400.0, s.perStageAvgGrit[2], 1e-9)
+        assertEquals(400.0, s.perStageAvgGrit[2] ?: 0.0, 1e-9)
     }
 
     @Test
     fun `档序枚举可按序号取回`() {
         assertEquals(Abrasivestage.FINE_GRIND, Abrasivestage.byIndex(3))
         assertTrue(Abrasivestage.byIndex(99) == null)
+    }
+
+    @Test
+    fun `stage neighbors move up and down with null ends`() {
+        assertEquals(Abrasivestage.COARSE_GRIND, host.nextStage(1))
+        assertEquals(Abrasivestage.ROUGH_CUT, host.previousStage(2))
+        assertTrue(host.nextStage(5) == null)
+        assertTrue(host.previousStage(1) == null)
+    }
+
+    @Test
+    fun `coarser comparison guards dirty grit`() {
+        assertTrue(host.isCoarser(500.0, 300.0))
+        assertFalse(host.isCoarser(300.0, 500.0))
+        assertFalse(host.isCoarser(Double.NaN, 1.0))
+        assertFalse(host.isCoarser(-1.0, 1.0))
+    }
+
+    @Test
+    fun `labels range and purpose resolve by index`() {
+        assertEquals("63–250 µm", host.rangeText(3))
+        assertEquals("开料", host.stageLabel(1))
+        assertEquals("封护表面，补足温润光泽", host.purposeOf(5))
+        assertEquals("", host.rangeText(99))
+        assertEquals("", host.stageLabel(99))
+        assertEquals("", host.purposeOf(99))
+    }
+
+    @Test
+    fun `boundary list index and nearest boundary settle on fixed values`() {
+        assertEquals(listOf(1000.0, 250.0, 63.0, 10.0), host.boundaryList())
+        assertEquals(4, host.boundaryCount())
+        assertEquals(5, host.stageTotal())
+        assertEquals("µm", host.gritUnit())
+        assertEquals(2, host.boundaryIndex(250.0))
+        assertEquals(0, host.boundaryIndex(12.0))
+        assertEquals(0, host.boundaryIndex(Double.NaN))
+        assertEquals(250.0, host.nearestBoundary(250.0), 1e-9)
+        assertEquals(10.0, host.nearestBoundary(12.0), 1e-9)
+        assertEquals(0.0, host.nearestBoundary(Double.NaN), 1e-9)
+    }
+
+    @Test
+    fun `progression and coarse-to-fine follow stage order`() {
+        assertEquals(listOf(1, 5), host.progression(listOf(2000.0, 5.0)))
+        assertTrue(host.isCoarseToFine(listOf(2000.0, 500.0, 100.0, 30.0, 5.0)))
+        assertFalse(host.isCoarseToFine(listOf(5.0, 2000.0)))
+    }
+
+    @Test
+    fun `describe renders stage range or error message`() {
+        assertEquals("粗琢（250–1000 µm）", host.describe(host.classify(500.0)))
+        assertEquals("粒径为 NaN", host.describe(host.classify(Double.NaN)))
+    }
+
+    @Test
+    fun `first and last stage flags`() {
+        assertTrue(host.isFirstStage(1))
+        assertTrue(host.isLastStage(5))
+        assertFalse(host.isFirstStage(2))
+        assertFalse(host.isLastStage(4))
+    }
+
+    @Test
+    fun `stats aggregate counts range and ratios`() {
+        val results = host.classifyAll(listOf(2000.0, 500.0, 100.0, 30.0, 5.0, Double.NaN))
+        val summary = stats.summarize(results)
+        assertEquals(5, stats.validCount(results))
+        assertEquals(1, stats.errorCount(results))
+        assertEquals(5, stats.coveredStages(summary))
+        assertTrue(stats.allStagesCovered(summary))
+        assertEquals(listOf("开料", "粗琢", "细琢", "抛光", "上蜡"), stats.coveredStageLabels(summary))
+        assertEquals(527.0, stats.averageGrit(results), 1e-9)
+        assertEquals(2000.0, stats.coarsestGrit(results), 1e-9)
+        assertEquals(5.0, stats.finestGrit(results), 1e-9)
+        assertEquals(5.0 to 2000.0, stats.gritRange(results))
+        assertEquals(2635.0, stats.totalGrit(results), 1e-9)
+        assertEquals(0.2, stats.stageRatios(summary)[2] ?: -1.0, 1e-9)
+        assertEquals(listOf("粒径为 NaN"), stats.errorMessages(results))
+        assertEquals(5, stats.stageCount())
+        assertEquals(500.0, stats.maxGritByStage(results)[2] ?: -1.0, 1e-9)
+        assertEquals(500.0, stats.minGritByStage(results)[2] ?: -1.0, 1e-9)
+        assertTrue(stats.maxGritByStage(emptyList()).isEmpty())
     }
 }

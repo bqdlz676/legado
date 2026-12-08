@@ -90,7 +90,10 @@ class AbrasivestepHost {
         return boundaries.minByOrNull { kotlin.math.abs(it - gritUm) } ?: 0.0
     }
 
-    /** 逐件落阶序：返回与入参等长的阶序列，非法料记 0。 */
+    /**
+     * 逐件落阶序：返回与入参等长的阶序列，非法料记 0。
+     * 为什么保序映射：序列位置与入参一一对应，便于按原始槽位核对哪一件落了哪一阶。
+     */
     fun progression(gritList: List<Double>): List<Int> =
         gritList.map { classify(it).stageIndex }
 
@@ -108,7 +111,10 @@ class AbrasivestepHost {
     fun stageLabel(stageIndex: Int): String =
         Abrasivestage.byIndex(stageIndex)?.label ?: ""
 
-    /** 取某阶的工序目的描述；阶序非法返回空串。 */
+    /**
+     * 取某阶的工序目的描述；阶序非法返回空串。
+     * 为什么标签与目的分开取：标签用于落榜短名，目的用于工序说明，两处复用同一枚举源。
+     */
     fun purposeOf(stageIndex: Int): String =
         Abrasivestage.byIndex(stageIndex)?.purpose ?: ""
 
@@ -137,7 +143,10 @@ class AbrasivestepHost {
     fun classifyAll(gritList: List<Double>): List<AbrasivestepResult> =
         gritList.map { classify(it) }
 
-    /** 工序档总数：五阶固定，供上层校验档位结构是否完整。 */
+    /**
+     * 工序档总数：五阶固定，供上层校验档位结构是否完整。
+     * 为什么从枚举取值：档数随枚举增减，不在 Host 另写常量，避免两处档数口径漂移。
+     */
     fun stageTotal(): Int = Abrasivestage.entries.size
 
     /** 是否首阶（开料）：流程起点判定；非法阶序记 false。 */
@@ -146,14 +155,20 @@ class AbrasivestepHost {
     /** 是否末阶（上蜡）：流程终点判定；非法阶序记 false。 */
     fun isLastStage(stageIndex: Int): Boolean = stageIndex == Abrasivestage.WAX.index
 
-    /** 五阶目的文案列表：按阶序排列，供工序说明整段展示。 */
+    /**
+     * 五阶目的文案列表：按阶序排列，供工序说明整段展示。
+     * 为什么整段一次取出：流程说明按固定阶序展开，逐条查表会打乱相邻工序顺序。
+     */
     fun stagePurposeList(): List<String> =
         Abrasivestage.entries.map { "${it.label}：${it.purpose}" }
 
     /** 粒径计量单位：全单统一微米，供展示文案拼接，不另作换算。 */
     fun gritUnit(): String = "µm"
 
-    /** 边界道数：四道分界固定，供校验边界表是否完整。 */
+    /**
+     * 边界道数：四道分界固定，供校验边界表是否完整。
+     * 为什么与边界列表同源：道数由列表长度得出，边界增减时计数自动跟随，不另维护。
+     */
     fun boundaryCount(): Int = boundaryList().size
 
     /**
