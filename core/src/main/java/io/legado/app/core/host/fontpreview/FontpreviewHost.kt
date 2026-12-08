@@ -53,7 +53,7 @@ class FontpreviewHost {
     /** 是否已拿到有效版面。 */
     private var pageSet: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；装配与复位两条支路在此收口，避免旁路直接改态。 */
     fun dispatch(event: FontpreviewEvent): FontpreviewState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

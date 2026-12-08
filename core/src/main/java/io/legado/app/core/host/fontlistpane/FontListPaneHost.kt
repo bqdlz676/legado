@@ -56,7 +56,7 @@ class FontListPaneHost {
         }
     }
 
-    /** 当前可见条目：不在缺失集合内且命中筛选词。 */
+    /** 当前可见条目：不在缺失集合内且命中筛选词；面板只渲染这一交集，避免把不可选字体呈现给用户。 */
     fun visibleItems(): List<FontItem> = items.filter { matches(it.family) }
 
     private fun onDataReady(list: List<FontItem>): FontListState {

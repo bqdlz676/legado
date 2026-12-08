@@ -147,4 +147,50 @@ class FontListPaneHostTest {
         assertEquals(0, snap["missingCount"])
         assertEquals(0, snap["invalidCount"])
     }
+
+    @Test
+    fun `筛选不命中返回空集多条负尺寸归一计数`() {
+        val h = FontListPaneHost()
+        h.dispatch(
+            FontListPaneEvent.DataReady(
+                listOf(
+                    FontItem("Songti SC", "/fonts/song.ttf", -1L, selected = false),
+                    FontItem("Heiti SC", "/fonts/hei.ttf", -2L, selected = false),
+                ),
+            ),
+        )
+        h.dispatch(FontListPaneEvent.SetFilter("ghost"))
+        assertTrue(h.visibleItems().isEmpty())
+        assertEquals(2, h.stats.invalidCount)
+        assertEquals(0L, h.state.items[0].sizeBytes)
+        assertEquals(0L, h.state.items[1].sizeBytes)
+    }
+
+    @Test
+    fun `综合批次独占缺失拒收非法计数复位保留统计`() {
+        val h = FontListPaneHost()
+        h.dispatch(
+            FontListPaneEvent.DataReady(
+                listOf(
+                    FontItem("Songti SC", "/fonts/song.ttf", 1024L, selected = false),
+                    FontItem("Heiti SC", "/fonts/hei.ttf", -10L, selected = false),
+                    FontItem("Kaiti SC", "/fonts/kai.ttf", 512L, selected = false),
+                ),
+            ),
+        )
+        h.dispatch(FontListPaneEvent.Select("Heiti SC"))
+        h.dispatch(FontListPaneEvent.MarkMissing(listOf("Kaiti SC")))
+        h.dispatch(FontListPaneEvent.Select("Kaiti SC"))
+        h.dispatch(FontListPaneEvent.Select("Ghost Font"))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.exclusiveCount)
+        assertEquals(1, s.missingCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(2, s.rejectedCount)
+
+        h.dispatch(FontListPaneEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(FontListPaneStage.Empty, h.stage)
+    }
 }

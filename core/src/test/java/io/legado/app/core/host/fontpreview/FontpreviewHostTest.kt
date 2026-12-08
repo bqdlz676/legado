@@ -126,4 +126,45 @@ class FontpreviewHostTest {
         assertEquals(0, h.state.capacityChars)
         assertTrue(h.stats.eventTotal >= 2)
     }
+
+    @Test
+    fun `边界含等号合法下界越界回落默认`() {
+        val low = host()
+        low.dispatch(FontpreviewEvent.Assemble(100, 100, 1080, 1200, sample(10)))
+        assertEquals(FontpreviewStage.Ready, low.stage)
+        assertEquals(100, low.state.sizeX10)
+        assertEquals(100, low.state.ratioX100)
+
+        val high = host()
+        high.dispatch(FontpreviewEvent.Assemble(320, 240, 1080, 1200, sample(10)))
+        assertEquals(FontpreviewStage.Ready, high.stage)
+        assertEquals(320, high.state.sizeX10)
+        assertEquals(240, high.state.ratioX100)
+
+        val below = host()
+        below.dispatch(FontpreviewEvent.Assemble(99, 99, 1080, 1200, sample(10)))
+        assertEquals(FontpreviewStage.Degraded, below.stage)
+        assertEquals(180, below.state.sizeX10)
+        assertEquals(170, below.state.ratioX100)
+    }
+
+    @Test
+    fun `综合批次装配空文本拒收降级计数回查`() {
+        val h = host()
+        h.dispatch(FontpreviewEvent.Assemble(180, 170, 1080, 1200, sample(100)))
+        h.dispatch(FontpreviewEvent.Assemble(400, 170, 1080, 1200, sample(50)))
+        h.dispatch(FontpreviewEvent.Assemble(180, 170, 1080, 1200, ""))
+        h.dispatch(FontpreviewEvent.Assemble(180, 170, 0, 1200, sample(20)))
+        h.dispatch(FontpreviewEvent.Assemble(180, 170, 1080, -1, sample(20)))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.assembleCount)
+        assertEquals(1, s.emptyTextCount)
+        assertEquals(2, s.rejectedCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(1, s.fallbackCount)
+        assertEquals(0, s.truncatedCount)
+        assertEquals(FontpreviewStage.Failed, h.stage)
+    }
 }

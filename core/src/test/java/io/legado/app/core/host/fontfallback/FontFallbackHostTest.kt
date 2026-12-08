@@ -166,4 +166,40 @@ class FontFallbackHostTest {
         assertEquals(0, snap["missCount"])
         assertEquals(0, snap["cycleCount"])
     }
+
+    @Test
+    fun `注销未知家族拒收空白主字体拒收截断保留首见`() {
+        val h = FontFallbackHost()
+        register(h, "serif", listOf("song"), listOf(0x00..0x00))
+        h.dispatch(FontEvent.Unregister("ghost"))
+        assertEquals(1, h.stats.rejectedCount)
+
+        h.dispatch(FontEvent.Register(FontChain("", emptyList()), Coverage(emptyList())))
+        assertEquals(2, h.stats.rejectedCount)
+        assertEquals(FontStage.Failed, h.stage)
+
+        val clip = FontFallbackHost()
+        register(clip, "serif", listOf("f1", "f2", "f3", "f4", "f5"), listOf(0x00..0x00))
+        assertEquals(listOf("f1", "f2", "f3"), clip.state.chains["serif"]?.fallbacks)
+    }
+
+    @Test
+    fun `综合批次裁决注销截断环计数回查`() {
+        val h = FontFallbackHost()
+        register(h, "serif", listOf("f1", "f2", "f3", "f4"), listOf(0x00..0x00))
+        register(h, "serif2", listOf("serif2", "dup"), listOf(0x00..0x00))
+        h.dispatch(FontEvent.Resolve("serif", 0xffff))
+        h.dispatch(FontEvent.Resolve("ghost", 1))
+        h.dispatch(FontEvent.Unregister("ghost"))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(2, s.missCount)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.cycleCount)
+        assertEquals(1, s.clampedCount)
+
+        h.dispatch(FontEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertTrue(h.state.chains.isEmpty())
+    }
 }
