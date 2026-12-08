@@ -88,6 +88,8 @@ class KilnFormHost {
         var maxTemp = samples[0].temp
         var peakTimeMs = samples[0].timeMs
         var tempSum = 0.0
+        val firstTime = samples.first().timeMs
+        val lastTime = samples.last().timeMs
         for (sample in samples) {
             tempSum += sample.temp
             if (sample.temp < minTemp) minTemp = sample.temp
@@ -154,8 +156,6 @@ class KilnFormHost {
             meanRise < KilnFormStats.GENTLE_LIMIT -> KilnFormStats.BAND_GENTLE
             else -> KilnFormStats.BAND_FAST
         }
-        val firstTime = samples.first().timeMs
-        val lastTime = samples.last().timeMs
 
         // 峰值是否落在末端：末点即峰说明曲线一路冲到顶，保温与冷却段无从衔接。
         val peakIsTerminal = peakTimeMs == lastTime
