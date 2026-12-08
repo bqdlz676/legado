@@ -163,4 +163,21 @@ class RootgrainweightHostTest {
         assertTrue(kotlin.math.abs(RootgrainweightScheme.BALANCED.weightSum() - 1.0) < 1e-12)
         assertTrue(kotlin.math.abs(RootgrainweightScheme.AREA_FIRST.weightSum() - 1.0) < 1e-12)
     }
+
+    @Test
+    fun `zero area and hours sit on lower bound and stay valid`() {
+        val report = host.rank(
+            listOf(RootgrainweightPiece("z", 0.0, 0.0)),
+            RootgrainweightScheme.BALANCED
+        )
+        assertEquals(RootgrainweightCode.OK, report.code)
+        assertEquals(1, report.ranks.size)
+    }
+
+    @Test
+    fun `topK beyond length returns full list`() {
+        val report = host.rank(sample(), RootgrainweightScheme.BALANCED)
+        val top = host.topK(report.ranks, 99)
+        assertEquals(3, top.size)
+    }
 }
