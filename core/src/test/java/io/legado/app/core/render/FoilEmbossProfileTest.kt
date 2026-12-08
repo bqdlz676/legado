@@ -1,6 +1,7 @@
 package io.legado.app.core.render
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
@@ -218,8 +219,8 @@ class FoilEmbossProfileTest {
         assertTrue("高粗糙度应落 Flattened",
             outcome is FoilEmbossProfileContract.FoilEmbossOutcome.Flattened)
         val flattened = outcome as FoilEmbossProfileContract.FoilEmbossOutcome.Flattened
-        assertTrue("压平态仍回传基础材质", flattened.foil != null)
-        val relief = flattened.foil!!.relief
+        val foil = assertNotNull(flattened.foil)
+        val relief = foil.relief
         assertEquals("压平态亮暗两侧增益相等", relief.litRatio, relief.shadowRatio, 1e-9)
     }
 

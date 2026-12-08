@@ -3,6 +3,7 @@ package io.legado.app.core.text.layout.gesture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -31,7 +32,7 @@ class GestureKernelTest {
     ): TouchTrack {
         val start = TouchPoint(x0, y0, startMs, pointerId)
         val end = TouchPoint(x1, y1, endMs, pointerId)
-        return TouchTrack.from(listOf(start, end))!!
+        return assertNotNull(TouchTrack.from(listOf(start, end)))
     }
 
     @Test

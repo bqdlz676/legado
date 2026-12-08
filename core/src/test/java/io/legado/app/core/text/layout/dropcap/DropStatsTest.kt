@@ -1,6 +1,7 @@
 package io.legado.app.core.text.layout.dropcap
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -37,7 +38,8 @@ class DropStatsTest {
         assertEquals(1, snapshot.skippedCount)
         assertEquals(1, snapshot.voidCount)
         assertEquals(3, snapshot.narrowedLineCount)
-        assertEquals(70f, snapshot.narrowestWidth!!, 0.001f)
+        val narrowestWidth = assertNotNull(snapshot.narrowestWidth)
+        assertEquals(70f, narrowestWidth, 0.001f)
     }
 
     @Test

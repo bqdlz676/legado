@@ -1,6 +1,7 @@
 package io.legado.app.core.text.layout.ladder
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -61,7 +62,8 @@ class LadderStatsTest {
         assertEquals(1, snapshot.jumpedCount)
         assertEquals(1, snapshot.movedCount)
         assertEquals(1, snapshot.oversizeCount)
-        assertEquals(2f, snapshot.minTierGapPx!!, 0.001f)
+        val minTierGapPx = assertNotNull(snapshot.minTierGapPx)
+        assertEquals(2f, minTierGapPx, 0.001f)
         assertEquals(16f, snapshot.totalDecorHeightPx, 0.001f)
     }
 

@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.palette
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -41,7 +42,7 @@ class DominantHueTest {
     fun `权重最大桶回桶内平均色`() {
         val outcome = DominantHue.dominant(listOf(red, red, red, blue), buckets = 12)
         assertFalse(outcome.empty)
-        val dominant = outcome.color!!
+        val dominant = assertNotNull(outcome.color)
         assertTrue(dominant.red > dominant.green)
         assertTrue(dominant.red > dominant.blue)
         assertEquals(3, outcome.members)

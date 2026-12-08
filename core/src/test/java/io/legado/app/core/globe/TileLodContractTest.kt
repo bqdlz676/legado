@@ -46,9 +46,8 @@ class TileLodContractTest {
     }
 
     private fun insufficient(result: TileLodResult): TileInsufficientReason {
-        val r = result as? TileLodResult.InsufficientData
-        assertNotNull("应 InsufficientData，实得 $result", r)
-        return r!!.reason
+        val r = assertNotNull("应 InsufficientData，实得 $result", result as? TileLodResult.InsufficientData)
+        return r.reason
     }
 
     // ─────────────────────────── 主路径 ───────────────────────────
@@ -79,12 +78,10 @@ class TileLodContractTest {
     fun `zoom change raises effective lod level`() {
         val low = TileLodContract.plan(viewport(zoom = 1), fullTable(1))
         val high = TileLodContract.plan(viewport(zoom = 3), fullTable(3))
-        val lowTiled = low as? TileLodResult.Tiled
-        val highTiled = high as? TileLodResult.Tiled
-        assertNotNull("低倍应 Tiled", lowTiled)
-        assertNotNull("高倍应 Tiled", highTiled)
-        assertEquals(1, lowTiled!!.effectiveZoom)
-        assertEquals(3, highTiled!!.effectiveZoom)
+        val lowTiled = assertNotNull("低倍应 Tiled", low as? TileLodResult.Tiled)
+        val highTiled = assertNotNull("高倍应 Tiled", high as? TileLodResult.Tiled)
+        assertEquals(1, lowTiled.effectiveZoom)
+        assertEquals(3, highTiled.effectiveZoom)
         assertTrue(highTiled.tiles.all { it.lod == 3 })
         assertTrue(lowTiled.tiles.all { it.lod == 1 })
     }

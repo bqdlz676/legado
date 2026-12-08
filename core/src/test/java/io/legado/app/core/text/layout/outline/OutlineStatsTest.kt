@@ -1,6 +1,7 @@
 package io.legado.app.core.text.layout.outline
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 /**
@@ -23,7 +24,7 @@ class OutlineStatsTest {
     fun `统计计数与输入一致`() {
         val build = build()
         val name = OutlineName.nameIndex(build)
-        val path = OutlinePath.path(build, "v1")!!
+        val path = assertNotNull(OutlinePath.path(build, "v1"))
 
         val stats = OutlineStats.summarize(build, name, listOf(path), missCount = 1)
 

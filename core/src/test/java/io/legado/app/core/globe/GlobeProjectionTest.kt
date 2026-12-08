@@ -70,9 +70,8 @@ class GlobeProjectionTest {
         // 圆盘之外：r² = 2 > 1，不凭空造点位。
         assertNull(proj.unproject(0f, 0f))
         // 圆心反投影有限且朝正面半球。
-        val center = proj.unproject(50f, 50f)
-        assertNotNull(center)
-        assertTrue(center!!.z > 0.0)
+        val center = assertNotNull(proj.unproject(50f, 50f))
+        assertTrue(center.z > 0.0)
     }
 
     @Test

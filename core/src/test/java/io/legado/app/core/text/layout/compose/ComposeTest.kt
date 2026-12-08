@@ -6,6 +6,7 @@ import io.legado.app.core.text.layout.floatbox.FlowPath
 import io.legado.app.core.text.layout.footnote.NoteRef
 import io.legado.app.core.text.layout.justify.Justifier
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -146,9 +147,7 @@ class ComposeTest {
         val page = result.plan.pages.first()
         assertTrue(page.floats.isNotEmpty())
         val placed = page.floats.first()
-        assertTrue(placed.rect != null)
-
-        val rect = placed.rect!!
+        val rect = assertNotNull(placed.rect)
         val segments = FlowPath(60f).segmentsOf(rect.y, listOf(rect))
         // 文字可用段的横向区间都不进入图占位矩形内部。
         for (segment in segments) {

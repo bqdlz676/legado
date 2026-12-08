@@ -128,9 +128,7 @@ class AnnotationRubyLayoutTest {
         )
         assertTrue(decision is AnnotationDecision.Laid)
         val placement = (decision as AnnotationDecision.Laid).placements.first()
-        val note = placement.note
-        assertNotNull(note)
-        note!!
+        val note = assertNotNull(placement.note)
         assertEquals("相国", note.noteText)
         assertEquals(AnnotationRubyLayout.NOTE_OUTER_GAP_CELLS, note.outerGapCells, 1e-6f)
         assertEquals(AnnotationRubyLayout.NOTE_INNER_GAP_CELLS, note.innerGapCells, 1e-6f)

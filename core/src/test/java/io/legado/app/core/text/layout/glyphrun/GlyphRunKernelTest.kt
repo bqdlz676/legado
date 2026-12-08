@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.glyphrun
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.roundToInt
@@ -221,7 +222,8 @@ class GlyphRunKernelTest {
         assertEquals(built.runs.countByKind(), stats.countsByKind)
 
         val bodyCount = built.runs.countOf(GlyphKind.BODY)
-        assertEquals(bodyCount.toFloat() / built.runs.size, stats.ratioByKind[GlyphKind.BODY]!!, 1e-6f)
+        val bodyRatio = assertNotNull(stats.ratioByKind[GlyphKind.BODY])
+        assertEquals(bodyCount.toFloat() / built.runs.size, bodyRatio, 1e-6f)
         assertEquals(
             built.roundingDeviation / built.runs.size,
             stats.averageRoundingDeviation,
