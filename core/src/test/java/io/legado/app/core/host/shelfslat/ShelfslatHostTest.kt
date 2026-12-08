@@ -49,7 +49,8 @@ class ShelfslatHostTest {
         val h = ShelfslatHost()
         h.dispatch(ShelfslatEvent.DataReady(5))
         h.dispatch(ShelfslatEvent.SetSpacing(2f))
-        assertEquals(8f, h.state.specs[0].spacingDp, 1e-4f)
+        // clamp 到下限 8 后再乘密度因子 (1-5/60)=55/60：8×55/60≈7.3333。
+        assertEquals(8f * (55f / 60f), h.state.specs[0].spacingDp, 1e-4f)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(ShelfslatStage.Degraded, h.stage)
     }
@@ -59,7 +60,8 @@ class ShelfslatHostTest {
         val h = ShelfslatHost()
         h.dispatch(ShelfslatEvent.DataReady(5))
         h.dispatch(ShelfslatEvent.SetSpacing(90f))
-        assertEquals(48f, h.state.specs[0].spacingDp, 1e-4f)
+        // clamp 到上限 48 后再乘密度因子 55/60：48×55/60=44。
+        assertEquals(48f * (55f / 60f), h.state.specs[0].spacingDp, 1e-4f)
         assertEquals(1, h.stats.clampedCount)
     }
 
@@ -87,7 +89,8 @@ class ShelfslatHostTest {
         h.dispatch(ShelfslatEvent.DataReady(40))
         assertEquals(0.4f, h.state.dim, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
-        assertEquals(ShelfslatStage.Ready, h.stage)
+        // 40 条 > 上限 32，trimmed 置 degraded latch（dim 未越界）。
+        assertEquals(ShelfslatStage.Degraded, h.stage)
     }
 
     @Test
@@ -108,7 +111,8 @@ class ShelfslatHostTest {
         val before = h.state.specs[0].spacingDp
         h.dispatch(ShelfslatEvent.SetSpacing(40f))
         assertTrue(h.state.specs[0].spacingDp > before)
-        assertEquals(40f * (1f - 1f / 60f), h.state.specs[0].spacingDp, 1e-4f)
+        // 未越界，基础条距 40 乘密度因子 (1-5/60)=55/60：40×55/60≈36.6667。
+        assertEquals(40f * (55f / 60f), h.state.specs[0].spacingDp, 1e-4f)
     }
 
     @Test

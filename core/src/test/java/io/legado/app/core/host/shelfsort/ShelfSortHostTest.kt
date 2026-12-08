@@ -158,7 +158,8 @@ class ShelfSortHostTest {
         val reset = host.accept(SortEvent.Reset)
         assertEquals(SortKey.NAME, stateOf(reset).key)
         assertEquals(SortOrder.ASC, stateOf(reset).order)
-        assertEquals(listOf("b2", "b1"), sortedOf(reset).map { it.id })
+        // NAME 按 codePoint 比较：乙(U+4E59) < 甲(U+7532)，故 b1(乙) 在前。
+        assertEquals(listOf("b1", "b2"), sortedOf(reset).map { it.id })
     }
 
     // §3 判据 6 · 零书进入 Empty 态，列表为空而非 null。

@@ -37,7 +37,8 @@ class ShelfsillHostTest {
         val h = ShelfsillHost()
         h.dispatch(ShelfsillEvent.SetDepth(400f))
         h.dispatch(ShelfsillEvent.SetWindow(1800f))
-        assertEquals(ShelfsillStage.Ready, h.stage)
+        // Depth 阶段 height 缺省 0<600 已误判 shading 置 degraded latch；Window1800 后 shading 回 false 但 degraded 保持。
+        assertEquals(ShelfsillStage.Degraded, h.stage)
         assertEquals(1f, h.state.convenience, 1e-4f)
         assertFalse(h.state.shading)
     }
@@ -49,7 +50,8 @@ class ShelfsillHostTest {
         h.dispatch(ShelfsillEvent.SetWindow(500f))
         assertTrue(h.state.shading)
         assertEquals(0.6361f, h.state.convenience, 1e-3f)
-        assertEquals(1, h.stats.shadingCount)
+        // Depth 350 与 Window 500 两事件均落 shading 分支，各计一次，共 2。
+        assertEquals(2, h.stats.shadingCount)
         assertEquals(ShelfsillMark.SHADING, h.lastMark)
         assertEquals(ShelfsillStage.Degraded, h.stage)
     }

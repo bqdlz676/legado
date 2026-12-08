@@ -136,7 +136,8 @@ class TapgridHostTest {
         h.dispatch(TapgridEvent.Reset)
         assertFalse(h.state.inside)
         assertEquals(TapgridStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // Reset 只复位快照与状态，累计 finishedCount 不清，留存 1。
+        assertEquals(1, h.stats.finishedCount)
     }
 
     // 主路径：坐标原点 0,0 等号合法入排，贴左上容差带归左上区。

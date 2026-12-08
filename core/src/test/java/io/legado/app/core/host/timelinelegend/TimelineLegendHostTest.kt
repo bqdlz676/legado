@@ -33,7 +33,8 @@ class TimelineLegendHostTest {
             band("c", "丙", 100),
             band("d", "丁", 200),
         )
-        assertEquals(LegendStage.Ready, h.stage)
+        // 存在一条缺年份带 b(null)，整包落 Degraded（判据④）；null 排末。
+        assertEquals(LegendStage.Degraded, h.stage)
         assertEquals(listOf("c", "a", "d", "b"), h.state.bands.map { it.id })
     }
 

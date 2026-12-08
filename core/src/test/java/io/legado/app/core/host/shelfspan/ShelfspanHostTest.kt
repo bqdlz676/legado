@@ -131,7 +131,8 @@ class ShelfspanHostTest {
         assertEquals(ShelfspanStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ShelfspanEvent.SetLoad(20f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail 分支本身已 rejected+1，后续 reject 再 +1，共 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ShelfspanMark.REJECTED, h.lastMark)
     }
 

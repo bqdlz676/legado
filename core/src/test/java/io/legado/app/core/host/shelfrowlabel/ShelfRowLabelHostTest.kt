@@ -139,10 +139,12 @@ class ShelfRowLabelHostTest {
     @Test
     fun `visible rows above max clamped`() {
         val h = host()
+        h.dispatch(ShelfRowLabelEvent.DataReady(listOf(RowLabel(row = 0, text = "A", collapsed = false))))
         h.dispatch(ShelfRowLabelEvent.SetVisibleRows(n = 300))
         assertEquals(200, h.state.visibleRows)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(LabelMark.CLAMPED, h.lastMark)
+        // labels 非空且 clamped 置 degradedSeen，落 Degraded（Empty 仅在无标签时优先）。
         assertEquals(LabelStage.Degraded, h.stage)
     }
 

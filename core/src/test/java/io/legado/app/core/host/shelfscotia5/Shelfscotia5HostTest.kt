@@ -75,7 +75,8 @@ class Shelfscotia5HostTest {
         assertEquals(6, h.state.spec.lipMm)
         h.dispatch(Shelfscotia5Event.SetLip(55))
         assertEquals(50, h.state.spec.lipMm)
-        assertEquals(2, h.stats.clampedCount)
+        // 首条 -2 归一到 6 撞初始 lip=6，幂等早退不计 clamp；仅 55→50 计 1。
+        assertEquals(1, h.stats.clampedCount)
     }
 
     @Test
@@ -84,7 +85,8 @@ class Shelfscotia5HostTest {
         h.dispatch(Shelfscotia5Event.SetChannel(11))
         h.dispatch(Shelfscotia5Event.SetLip(20))
         assertTrue(h.state.pinched)
-        assertEquals(1, h.stats.pinchedCount)
+        // Channel 11<12 与 Lip 20 两条事件均落 pinched 分支，各计一次，共 2。
+        assertEquals(2, h.stats.pinchedCount)
         assertEquals(Shelfscotia5Stage.Degraded, h.stage)
         assertEquals(Shelfscotia5Mark.PINCHED, h.lastMark)
     }

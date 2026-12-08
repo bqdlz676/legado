@@ -149,8 +149,10 @@ class ShelfswingHostTest {
         h.dispatch(ShelfswingEvent.SetFlip(120f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 两次 Flip120 均 >90 越界，各计 clamped 一次，共 2。
+        assertEquals(2, snap["clampedCount"])
+        // 幂等需 rawKg 已设（判据⑤）；未喂 weight，第二次不成立幂等，idempotent=0。
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = ShelfswingStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

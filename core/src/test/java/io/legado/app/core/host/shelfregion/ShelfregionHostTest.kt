@@ -57,8 +57,9 @@ class ShelfregionHostTest {
         readyGrid(h)
         h.dispatch(ShelfregionEvent.Tap(x = 178, y = 86))
         val hit = h.state.hit as RegionHit.Hit
+        // innerX=178-16=162，col=162/(100+12)=1；row=0；index=row×3+col=1。
         assertEquals(1, hit.index)
-        assertEquals(0, hit.col)
+        assertEquals(1, hit.col)
     }
 
     @Test

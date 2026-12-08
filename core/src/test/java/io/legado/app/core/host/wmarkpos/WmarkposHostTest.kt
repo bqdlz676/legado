@@ -183,7 +183,8 @@ class WmarkposHostTest {
         h.dispatch(WmarkposEvent.Locate(0, 1L))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        // Layout 与 Locate 两事件各计 success 一次，共 2。
+        assertEquals(2, snap["successCount"])
         val emptySnap = WmarkposStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

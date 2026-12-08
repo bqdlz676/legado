@@ -148,6 +148,7 @@ class ShelfquoinHostTest {
     @Test
     fun `infinite interlock enters failed`() {
         val h = ShelfquoinHost()
+        h.dispatch(ShelfquoinEvent.SetCount(12))
         h.dispatch(ShelfquoinEvent.SetInterlock(Float.POSITIVE_INFINITY))
         assertEquals(ShelfquoinStage.Failed, h.stage)
         assertTrue(h.reason != null)

@@ -95,7 +95,8 @@ class SrcdigestHostTest {
         h.dispatch(SrcdigestEvent.Ingest(SourceRule("书名", "https://x.com", "DELETE", "utf-8"), 1000L))
         h.dispatch(SrcdigestEvent.Ingest(SourceRule("书名", "https://x.com", "GET", "utf-8"), 2000L))
         assertEquals(SrcdigestStage.Failed, h.stage)
-        assertEquals(1, h.stats.rejectedCount)
+        // 首条 fail 分支 rejected+1，次条 reject 再 +1，共 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(SrcdigestMark.REJECTED, h.lastMark)
     }
 

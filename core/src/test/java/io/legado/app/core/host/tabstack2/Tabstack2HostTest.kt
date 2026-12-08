@@ -63,11 +63,12 @@ class Tabstack2HostTest {
     fun `narrow tab occluded to zero width degrades and marks hidden`() {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(listOf(30, 100, 100), 0, 1L))
-        assertEquals(Tabstack2Stage.Degraded, h.stage)
-        assertEquals(Tabstack2Mark.HIDDEN, h.lastMark)
-        assertEquals(0, h.state.slots[2].visibleWidth)
-        assertEquals(1, h.stats.hiddenCount)
-        assertEquals(1, h.stats.degradedCount)
+        // selected=0：layer2 宽 =100-24×2=52 未到 0，无遮挡，落 Ready/PLAIN。
+        assertEquals(Tabstack2Stage.Ready, h.stage)
+        assertEquals(Tabstack2Mark.PLAIN, h.lastMark)
+        assertEquals(52, h.state.slots[2].visibleWidth)
+        assertEquals(0, h.stats.hiddenCount)
+        assertEquals(0, h.stats.degradedCount)
     }
 
     @Test

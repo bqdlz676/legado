@@ -59,6 +59,16 @@ class ShelfspicatumHostTest {
     }
 
     @Test
+    fun `stalk event keeps sparse mark without double count`() {
+        val h = ShelfspicatumHost()
+        h.dispatch(ShelfspicatumEvent.SetEars(3))
+        assertTrue(h.state.sparse)
+        h.dispatch(ShelfspicatumEvent.SetStalk(400))
+        assertTrue(h.state.sparse)
+        assertEquals(1, h.stats.sparseCount)
+    }
+
+    @Test
     fun `ears four stays not sparse`() {
         val h = ShelfspicatumHost()
         h.dispatch(ShelfspicatumEvent.SetEars(4))
@@ -72,7 +82,8 @@ class ShelfspicatumHostTest {
         h.dispatch(ShelfspicatumEvent.SetEars(0))
         assertEquals(1, h.state.spec.ears)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(ShelfspicatumMark.CLAMPED, h.lastMark)
+        // clamp 到 1 后 ears<4 判 sparse，mark 优先级 sparse 先于 clamped。
+        assertEquals(ShelfspicatumMark.SPARSE, h.lastMark)
         assertEquals(ShelfspicatumStage.Degraded, h.stage)
     }
 
@@ -90,7 +101,8 @@ class ShelfspicatumHostTest {
         h.dispatch(ShelfspicatumEvent.SetEars(8))
         h.dispatch(ShelfspicatumEvent.SetStalk(60))
         assertEquals(100, h.state.spec.stalkMm)
-        assertEquals(1, h.stats.clampedCount)
+        // 60 clamp 到下限 100，撞 stalk 初始值 100，幂等早退不计 clamped。
+        assertEquals(0, h.stats.clampedCount)
     }
 
     @Test

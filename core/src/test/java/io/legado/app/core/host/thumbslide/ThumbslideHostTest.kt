@@ -67,7 +67,8 @@ class ThumbslideHostTest {
         assertEquals(1000, h.frame.progress)
         assertEquals(950, h.frame.centerX)
         assertTrue(h.frame.pasteRight)
-        assertEquals(1, h.stats.edgeCount)
+        // Configure 落地首页已计一次 edge，Probe 末页压线再计一次，共 2。
+        assertEquals(2, h.stats.edgeCount)
     }
 
     @Test

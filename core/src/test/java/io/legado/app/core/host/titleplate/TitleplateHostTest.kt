@@ -46,6 +46,8 @@ class TitleplateHostTest {
     @Test
     fun `spacing clamps to zero eight both sides`() {
         val h = TitleplateHost()
+        // 前置喂标题：否则无题 Empty 守卫（refreshStage 172）遮蔽 degraded，字距降级不可达。
+        h.dispatch(TitleplateEvent.SetTitle("标题"))
         h.dispatch(TitleplateEvent.SetSpacing(-3f))
         assertEquals(0f, h.state.spec.charSpacing, 1e-4f)
         h.dispatch(TitleplateEvent.SetSpacing(20f))

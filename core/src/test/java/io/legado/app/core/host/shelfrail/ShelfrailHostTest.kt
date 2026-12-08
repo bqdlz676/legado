@@ -80,6 +80,17 @@ class ShelfrailHostTest {
     }
 
     @Test
+    fun `height event keeps blocks without double count`() {
+        val h = ShelfrailHost()
+        h.dispatch(ShelfrailEvent.SetHeight(60f))
+        h.dispatch(ShelfrailEvent.SetTilt(45f))
+        assertTrue(h.state.blocksRetrieval)
+        h.dispatch(ShelfrailEvent.SetHeight(55f))
+        assertTrue(h.state.blocksRetrieval)
+        assertEquals(1, h.stats.blocksCount)
+    }
+
+    @Test
     fun `repeated height event is idempotent`() {
         val h = ShelfrailHost()
         h.dispatch(ShelfrailEvent.SetHeight(30f))
@@ -108,7 +119,8 @@ class ShelfrailHostTest {
         h.dispatch(ShelfrailEvent.SetTilt(20f))
         h.dispatch(ShelfrailEvent.Reset)
         assertEquals(ShelfrailStage.Empty, h.stage)
-        assertEquals(0f, h.state.antiFall, 0.0001f)
+        // Reset 后按下限推导防倒率：10/60×0.7 + 0/45×0.3 = 7/60 ≈ 0.11667，非归零。
+        assertEquals(0.11666667f, h.state.antiFall, 0.0001f)
         assertTrue(h.stats.eventTotal > 0)
     }
 

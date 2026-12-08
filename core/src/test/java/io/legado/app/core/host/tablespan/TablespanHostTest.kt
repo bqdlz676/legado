@@ -203,7 +203,8 @@ class TablespanHostTest {
         )
         h.dispatch(TablespanEvent.Reset)
         assertEquals(TablespanStage.Empty, h.stage)
-        assertEquals(1, h.stats.eventTotal)
+        // eventTotal 每条事件 +1（含 Reset），Expand 与 Reset 共 2；计数复位不清。
+        assertEquals(2, h.stats.eventTotal)
         assertEquals(2, h.stats.placedCount)
         assertEquals(1, h.stats.conflictCount)
         assertEquals(1, h.stats.successCount)

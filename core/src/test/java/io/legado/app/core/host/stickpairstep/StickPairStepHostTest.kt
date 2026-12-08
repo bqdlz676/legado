@@ -1,6 +1,7 @@
 package io.legado.app.core.host.stickpairstep
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -144,5 +145,15 @@ class StickPairStepHostTest {
         assertEquals(StepCode.OK, r.code)
         assertEquals(5, r.stageIndex)
         assertEquals(5.0, r.deltaMm, 1e-9)
+    }
+
+    // 负向保护：双 +Inf 过 NaN/负值/次序校验，相减得 NaN；NaN 只进相等比较与落阶，不进乘法链。
+    @Test
+    fun `双 Inf 头尾径差值为 NaN 落开口阶不传染不抛异常`() {
+        val r = StickPairStepHost.classify(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY)
+        assertEquals(StepCode.OK, r.code)
+        assertTrue(r.deltaMm.isNaN())
+        assertFalse(r.boundaryHit)
+        assertEquals(5, r.stageIndex)
     }
 }

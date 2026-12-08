@@ -148,7 +148,8 @@ class TablewrapHostTest {
         h.dispatch(TablewrapEvent.Wrap("abcdef", 4, 3, 1000L))
         h.dispatch(TablewrapEvent.Reset)
         assertEquals(TablewrapStage.Empty, h.stage)
-        assertEquals(1, h.stats.eventTotal)
+        // eventTotal 每条事件 +1（含 Reset），Wrap 与 Reset 共 2；计数复位不清。
+        assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.wrapCount)
         assertEquals(1, h.stats.successCount)
     }

@@ -17,10 +17,11 @@ class TimereadHostTest {
     fun `plain chapter minutes divide to seconds`() {
         val h = estimate(listOf(ReadRule(0, 300)))
         val entry = h.state.entries.first()
-        assertEquals(300, entry.seconds)
+        // 300 字 / 120 字每分：2 分钟余 60 字 → 2×60 + 60×60/120 = 150 秒。
+        assertEquals(150, entry.seconds)
         assertEquals(120, entry.speedWordsPerMin)
         assertEquals(ReadStage.Ready, h.stage)
-        assertEquals(300, h.state.totalSeconds)
+        assertEquals(150, h.state.totalSeconds)
     }
 
     @Test
@@ -90,7 +91,8 @@ class TimereadHostTest {
     @Test
     fun `total seconds sums every entry`() {
         val h = estimate(listOf(ReadRule(0, 300), ReadRule(1, 300)))
-        assertEquals(600, h.state.totalSeconds)
+        // 两章各 150 秒，合计 300。
+        assertEquals(300, h.state.totalSeconds)
         assertEquals(2, h.state.entries.size)
     }
 

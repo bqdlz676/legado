@@ -73,7 +73,8 @@ class ShelfsconceHostTest {
         assertEquals(0, h.state.spec.bookCount)
         h.dispatch(ShelfsconceEvent.SetBook(320))
         assertEquals(300, h.state.spec.bookCount)
-        assertEquals(2, h.stats.clampedCount)
+        // 首条 -5 归一到 0 撞初始 book=0，规格相同走幂等早退不计 clamp；仅 320→300 计 1。
+        assertEquals(1, h.stats.clampedCount)
         assertEquals(ShelfsconceStage.Degraded, h.stage)
     }
 

@@ -63,7 +63,8 @@ class WmarktileHostTest {
         assertEquals(0, h.state.total)
         assertEquals(WmarktileStage.Degraded, h.stage)
         assertEquals(WmarktileMark.ZERO_TILE, h.lastMark)
-        assertEquals(1, h.stats.zeroTileCount)
+        // Canvas 首次 tileKnown=false 早退不计；TileSize、Gap 两次重算 cols=0 各计一次，共 2。
+        assertEquals(2, h.stats.zeroTileCount)
     }
 
     @Test

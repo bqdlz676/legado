@@ -178,7 +178,8 @@ class TocSearchHostTest {
         h.dispatch(TocSearchEvent.Next)
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
-        assertEquals(1, snap["hitCount"])
+        // 「落花」命中 row0、row2 共 2 条。
+        assertEquals(2, snap["hitCount"])
         assertEquals(0, snap["rejectedCount"])
         assertEquals(0, snap["wrappedCount"])
     }
