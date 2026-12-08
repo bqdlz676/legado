@@ -122,4 +122,26 @@ class I18nwrapHostTest {
         assertEquals(3, snap["lineTotal"])
         assertTrue(WrapStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `failed stage rejects later wrap`() {
+        val h = I18nwrapHost()
+        h.dispatch(I18nwrapEvent.Wrap(WrapRequest("abc", 0), 1000L))
+        val before = h.stats.rejectedCount
+        h.dispatch(I18nwrapEvent.Wrap(WrapRequest("甲乙", 4), 2000L))
+        assertEquals(WrapStage.Failed, h.stage)
+        assertEquals(WrapMark.FAILED, h.lastMark)
+        assertEquals(before + 1, h.stats.rejectedCount)
+        assertEquals(1000L, h.state.nowMs)
+    }
+
+    @Test
+    fun `blank text then wrap recovers ready`() {
+        val h = I18nwrapHost()
+        h.dispatch(I18nwrapEvent.Wrap(WrapRequest("   ", 8), 1000L))
+        h.dispatch(I18nwrapEvent.Wrap(WrapRequest("甲乙", 4), 2000L))
+        assertEquals(WrapStage.Ready, h.stage)
+        assertEquals(1, h.state.lines.size)
+        assertEquals(2000L, h.state.nowMs)
+    }
 }

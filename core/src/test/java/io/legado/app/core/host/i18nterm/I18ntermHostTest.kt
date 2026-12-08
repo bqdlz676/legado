@@ -122,4 +122,25 @@ class I18ntermHostTest {
         assertEquals(2, snap["conflictEntries"])
         assertTrue(TermStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `failed stage rejects later check`() {
+        val h = I18ntermHost()
+        h.dispatch(I18ntermEvent.Check(listOf(TermEntry("  ", "译")), 1000L))
+        val before = h.stats.rejectedCount
+        h.dispatch(I18ntermEvent.Check(listOf(TermEntry("a", "甲")), 2000L))
+        assertEquals(TermStage.Failed, h.stage)
+        assertEquals(before + 1, h.stats.rejectedCount)
+        assertEquals(1000L, h.state.nowMs)
+    }
+
+    @Test
+    fun `empty entries then check recovers ready`() {
+        val h = I18ntermHost()
+        h.dispatch(I18ntermEvent.Check(emptyList(), 1000L))
+        h.dispatch(I18ntermEvent.Check(listOf(TermEntry("a", "甲")), 2000L))
+        assertEquals(TermStage.Ready, h.stage)
+        assertEquals(1, h.state.totalEntries)
+        assertEquals(2000L, h.state.nowMs)
+    }
 }

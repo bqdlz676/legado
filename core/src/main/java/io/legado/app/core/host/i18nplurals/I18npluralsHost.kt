@@ -7,14 +7,23 @@ package io.legado.app.core.host.i18nplurals
  */
 class I18npluralsHost {
 
+    /** 当前复数结论快照（不可变，外部只读）；快照只经事件入口更新，防止旁路改写。 */
     var state: PluralState = PluralState(PluralState.EMPTY_ENTRY, 0L)
         private set
+
+    /** 宿主显式四态；外露给接线侧判定，不在 Host 内部隐式流转。 */
     var stage: PluralStage = PluralStage.Empty
         private set
+
+    /** Failed 携带的拦截原因；常规态为空串，避免残留上一次失败说明。 */
     var reason: String = ""
         private set
+
+    /** 最近一次事件的处置标记；随事件留痕，便于观测是否落到兜底档或脏数据挡回。 */
     var lastMark: PluralMark = PluralMark.PLAIN
         private set
+
+    /** 累计统计只读快照；统计只做上报，不参与状态迁移判定。 */
     var stats: PluralStats = PluralStats.Empty
         private set
 
