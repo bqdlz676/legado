@@ -42,7 +42,7 @@ class BookCoverMosaicHost {
     /** 是否曾出现非法 / 钳制 / 占位：Degraded 靠这个标志判，不能看当前快照长度。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部状态，归一与排序口径只此一处。 */
     fun dispatch(event: MosaicEvent): MosaicState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

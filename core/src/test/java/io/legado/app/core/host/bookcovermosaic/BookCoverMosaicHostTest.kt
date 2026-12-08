@@ -160,4 +160,63 @@ class BookCoverMosaicHostTest {
         assertEquals(0, snap["placeholderCount"])
         assertEquals(0, snap["invalidCount"])
     }
+
+    @Test
+    fun `boundary columns and gap accepted`() {
+        val h = host()
+        h.dispatch(MosaicEvent.SetColumns(2))
+        assertEquals(2, h.state.columns)
+        h.dispatch(MosaicEvent.SetColumns(6))
+        assertEquals(6, h.state.columns)
+        h.dispatch(MosaicEvent.SetGap(0f))
+        assertEquals(0f, h.state.gapDp, 0.0001f)
+        h.dispatch(MosaicEvent.SetGap(16f))
+        assertEquals(16f, h.state.gapDp, 0.0001f)
+        assertEquals(0, h.stats.invalidCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `mixed batch splits invalid and placeholder`() {
+        val h = host()
+        h.dispatch(
+            MosaicEvent.DataReady(
+                listOf(
+                    CoverCell("a", "/a.jpg", -1f),
+                    CoverCell("b", null, 2f),
+                    CoverCell("c", "/c.jpg", 4f)
+                )
+            )
+        )
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(1, h.stats.placeholderCount)
+        assertEquals(3, h.state.cells.size)
+        assertEquals(listOf("c", "b", "a"), h.state.cells.map { it.id })
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+    }
+
+    @Test
+    fun `data ready recovers after missing and reset keeps stats`() {
+        val h = host()
+        h.dispatch(MosaicEvent.DataReady(listOf(CoverCell("a", "/a.jpg", 1f))))
+        h.dispatch(MosaicEvent.DataMissing("封面源不可用"))
+        h.dispatch(MosaicEvent.DataReady(listOf(CoverCell("b", "/b.jpg", 2f))))
+        assertEquals(MosaicStage.Ready, h.stage)
+        assertEquals(1, h.state.cells.size)
+        h.dispatch(MosaicEvent.Reset)
+        assertEquals(MosaicStage.Empty, h.stage)
+        assertEquals(4, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `empty data ready still counts success`() {
+        val h = host()
+        h.dispatch(MosaicEvent.DataReady(emptyList()))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(1, snap["successCount"])
+        assertEquals(0, snap["placeholderCount"])
+    }
 }

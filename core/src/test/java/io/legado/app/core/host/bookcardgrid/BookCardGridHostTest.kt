@@ -172,4 +172,62 @@ class BookCardGridHostTest {
         assertEquals(3, h.state.spanCount)
         assertTrue(h.stats.eventTotal > 0)
     }
+
+    @Test
+    fun `failed stage locks later regular events`() {
+        val h = host()
+        h.dispatch(GridEvent.DataReady(listOf(item(1, "甲", "作者甲", 10))))
+        h.dispatch(GridEvent.DataMissing("offline"))
+        h.dispatch(GridEvent.DataReady(listOf(item(2, "乙", "作者乙", 20))))
+        h.dispatch(GridEvent.Resize(720))
+        assertEquals(GridStage.Failed, h.stage)
+        assertEquals("offline", h.reason)
+        assertEquals(1, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `normal display passthrough and mixed batch counts`() {
+        val h = host()
+        h.dispatch(GridEvent.DataReady(listOf(
+            item(1, "甲", "作者甲", 150),
+            item(2, "", "作者乙", -20),
+            item(3, "丙", "作者丙", 30)
+        )))
+        assertEquals("甲", h.displayTitle(h.state.items[0]))
+        assertEquals("作者丙", h.displayAuthor(h.state.items[2]))
+        assertEquals(2, h.stats.clampedCount)
+        assertEquals(1, h.stats.fallbackCount)
+        assertEquals(GridStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `snapshot keys and derived rows`() {
+        val h = host()
+        h.dispatch(GridEvent.DataReady(listOf(
+            item(1, "甲", "作者甲", 10),
+            item(2, "乙", "作者乙", 20),
+            item(3, "丙", "作者丙", 30),
+            item(4, "丁", "作者丁", 40)
+        )))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(1, snap["derivedCount"])
+        assertEquals(2, h.state.layoutRows)
+        h.dispatch(GridEvent.SetSize(CardSize.LARGE))
+        assertEquals(2, h.state.spanCount)
+        assertEquals(2, h.state.layoutRows)
+    }
+
+    @Test
+    fun `reset clears reason and hint keeps stats`() {
+        val h = host()
+        h.dispatch(GridEvent.Resize(0))
+        h.dispatch(GridEvent.Reset)
+        assertEquals(GridStage.Empty, h.stage)
+        assertTrue(h.reason == null)
+        assertTrue(h.lastHint == null)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.rejectedCount)
+    }
 }
