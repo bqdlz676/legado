@@ -4,6 +4,7 @@ import io.legado.app.help.artifact.policy.ArtifactLoadStrategy
 import io.legado.app.help.artifact.policy.CacheStatus
 import io.legado.app.help.artifact.store.LandscapeStore
 import io.legado.app.help.artifact.store.PlaceStore
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.contract.MISSING_SOURCE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -89,10 +90,11 @@ class ArtifactContractTest {
         assertEquals("龙泉剑", content.token)
         assertEquals("龙泉剑", content.headline)
         assertNull(content.phonetic)
-        assertNotNull(content.body)
-        assertNotNull(content.detail)
-        assertTrue(content.actions.isEmpty())
-        assertTrue(content.candidates.isEmpty())
+        // 空壳兜底不造正文：body / detail 落具体空串，而非仅判非空。
+        assertEquals("", content.body)
+        assertEquals("", content.detail)
+        assertEquals(emptyList<Action>(), content.actions)
+        assertEquals(emptyList<String>(), content.candidates)
         assertEquals(MISSING_SOURCE, content.source)
     }
 
@@ -103,10 +105,10 @@ class ArtifactContractTest {
             val content = provider.queryByCategory("测试名", category, null)
             assertNotNull(content)
             assertEquals(MISSING_SOURCE, content.source)
-            assertTrue(content.actions.isEmpty())
-            assertTrue(content.candidates.isEmpty())
-            assertNotNull(content.body)
-            assertNotNull(content.detail)
+            assertEquals(emptyList<Action>(), content.actions)
+            assertEquals(emptyList<String>(), content.candidates)
+            assertEquals("", content.body)
+            assertEquals("", content.detail)
         }
     }
 
@@ -119,11 +121,11 @@ class ArtifactContractTest {
         assertEquals(FallbackState.AMBIGUOUS, ambiguousResult.state)
         assertEquals(candidates, content.candidates)
         assertEquals(2, content.candidates.size)
-        assertTrue(content.actions.isEmpty())
+        assertEquals(emptyList<Action>(), content.actions)
         assertEquals(MISSING_SOURCE, content.source)
 
         val degraded = ArtifactFallback.ambiguous("无名", ArtifactCategory.LANDSCAPE, emptyList()).content
-        assertTrue(degraded.candidates.isEmpty())
+        assertEquals(emptyList<String>(), degraded.candidates)
         assertEquals(MISSING_SOURCE, degraded.source)
     }
 
@@ -139,10 +141,10 @@ class ArtifactContractTest {
         assertNotNull(content)
         assertEquals("龙泉剑", content.token)
         assertEquals(MISSING_SOURCE, content.source)
-        assertTrue(content.actions.isEmpty())
-        assertTrue(content.candidates.isEmpty())
-        assertNotNull(content.body)
-        assertNotNull(content.detail)
+        assertEquals(emptyList<Action>(), content.actions)
+        assertEquals(emptyList<String>(), content.candidates)
+        assertEquals("", content.body)
+        assertEquals("", content.detail)
 
         // 阈值单点：全包唯一超时阈值常量，值可回读，实现层不得另立第二份。
         assertEquals(5_000L, ArtifactLoadStrategy.LOAD_TIMEOUT_MS)
@@ -176,8 +178,8 @@ class ArtifactContractTest {
         val content = provider.query("未知物", "no_such_type", null)
         assertNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
-        assertTrue(content.candidates.isEmpty())
-        assertTrue(content.actions.isEmpty())
+        assertEquals(emptyList<String>(), content.candidates)
+        assertEquals(emptyList<Action>(), content.actions)
     }
 
     @Test
@@ -215,7 +217,7 @@ class ArtifactContractTest {
         assertTrue(LandscapeStore::class.java.isInterface)
         assertTrue(PlaceStore::class.java.isInterface)
         assertFalse(LandscapeStore::class.java == PlaceStore::class.java)
-        assertNotNull(LandscapeStore::class.java.methods.firstOrNull { it.name == "queryByName" })
-        assertNotNull(PlaceStore::class.java.methods.firstOrNull { it.name == "queryByName" })
+        assertTrue(LandscapeStore::class.java.methods.any { it.name == "queryByName" })
+        assertTrue(PlaceStore::class.java.methods.any { it.name == "queryByName" })
     }
 }

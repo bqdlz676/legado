@@ -179,8 +179,8 @@ class ArtifactBubbleProviderTest {
             assertNotNull(result.content)
             assertEquals(MISSING_SOURCE, result.content.source)
             assertTrue(result.fallbackMessage.isNotBlank())
-            assertTrue(result.content.actions.isEmpty())
-            assertTrue(result.content.candidates.isEmpty())
+            assertEquals(emptyList<Action>(), result.content.actions)
+            assertEquals(emptyList<String>(), result.content.candidates)
         }
         assertEquals(
             "查无此项",
@@ -259,9 +259,9 @@ class ArtifactBubbleProviderTest {
         adapter.query("退避三舍", ContextAnchor)
         val allowed = ArtifactSlots.entitySlots.mapNotNull { it.schemaType }.toSet()
         recorded.forEach { assertTrue(allowed.contains(it)) }
-        assertTrue(!recorded.contains("person"))
-        assertTrue(!recorded.contains("place"))
-        assertTrue(!recorded.contains("allusion"))
+        assertFalse(recorded.contains("person"))
+        assertFalse(recorded.contains("place"))
+        assertFalse(recorded.contains("allusion"))
         assertEquals(ArtifactSlots.entitySlots.size * 3, recorded.size)
     }
 

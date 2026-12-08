@@ -46,7 +46,7 @@ class InkSlateModelTest {
             .finishStroke()
         assertEquals(1, state.strokes.size)
         assertNull(state.currentStroke)
-        assertTrue(state.redoStack.isEmpty())
+        assertEquals(emptyList<Stroke>(), state.redoStack)
         assertEquals(2, state.strokes.first().points.size)
     }
 
@@ -67,17 +67,17 @@ class InkSlateModelTest {
             .beginStroke(1f, 1f, 0.9f).extendStroke(2f, 2f, 0.9f).finishStroke()
             .beginStroke(3f, 3f, 0.9f).extendStroke(4f, 4f, 0.9f).finishStroke()
         assertEquals(2, drawn.strokes.size)
-        assertTrue(drawn.canUndo)
+        assertEquals(true, drawn.canUndo)
         assertFalse(drawn.canRedo)
 
         val undone = drawn.undo()
         assertEquals(1, undone.strokes.size)
         assertEquals(1, undone.redoStack.size)
-        assertTrue(undone.canRedo)
+        assertEquals(true, undone.canRedo)
 
         val redone = undone.redo()
         assertEquals(2, redone.strokes.size)
-        assertTrue(redone.redoStack.isEmpty())
+        assertEquals(emptyList<Stroke>(), redone.redoStack)
 
         val emptyUndo = blank().undo()
         assertFalse(emptyUndo.canUndo)
@@ -88,7 +88,7 @@ class InkSlateModelTest {
     fun `进行中笔迹先收笔再撤销`() {
         val inFlight = blank().beginStroke(5f, 5f, 0.7f)
         val undone = inFlight.undo()
-        assertTrue(undone.strokes.isEmpty())
+        assertEquals(emptyList<Stroke>(), undone.strokes)
         assertNull(undone.currentStroke)
     }
 

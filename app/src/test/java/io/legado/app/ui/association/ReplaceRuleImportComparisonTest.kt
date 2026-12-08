@@ -5,9 +5,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 替换规则导入比对验收：查询按批次分块、重复键去重；已有规则按导入顺序回位、未命中置 null；
+ * 未选中态随内容差异判定；空导入不触库，已有规则与选中清单均为空。
+ */
 class ReplaceRuleImportComparisonTest {
 
     @Test
@@ -74,8 +77,8 @@ class ReplaceRuleImportComparisonTest {
         }
 
         assertEquals(0, queryCount)
-        assertTrue(comparison.existingRules.isEmpty())
-        assertTrue(comparison.selectStatus.isEmpty())
+        assertEquals(emptyList<ReplaceRule?>(), comparison.existingRules)
+        assertEquals(emptyList<Boolean>(), comparison.selectStatus)
     }
 
     @Test
@@ -91,6 +94,6 @@ class ReplaceRuleImportComparisonTest {
         }
 
         assertFalse(comparison.selectStatus[0])
-        assertTrue(comparison.selectStatus[1])
+        assertEquals(true, comparison.selectStatus[1])
     }
 }
