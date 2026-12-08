@@ -9,6 +9,10 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
+/**
+ * 高亮与目录集成契约单测（纯 JVM + 源码 / XML 回证）：重排后章节 URL 定章、正文位置排序、
+ * 目录承载高亮页、视图内生命周期、搜索不堆叠收集器、坐标等待与稳定书主。
+ */
 class HighlightTocIntegrationTest {
 
     @Test
