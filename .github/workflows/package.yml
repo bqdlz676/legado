@@ -96,7 +96,9 @@ jobs:
 
           # 码变白名单（与 verify.yml classify-paths 逐字对齐）：应用/模块/截图/三方源码、
           # Gradle 构建面、CI 配置与 composite action、版本号、两个被 workflow 直接调用的数据脚本。
-          CODE_PREFIXES = ('app/', 'modules/', 'screenshot/', 'third_party/',
+          # 与 verify.yml classify-paths 逐字对齐：补回 core/、data/。旧清单漏了这两个前缀，
+          # 纯 core/ 或 data/ 改动在 verify 判码变、在 package 却落 docs-only 被跳过出包（口径分裂）。
+          CODE_PREFIXES = ('app/', 'core/', 'data/', 'modules/', 'screenshot/', 'third_party/',
                            'gradle/', 'buildSrc/', '.github/')
           CODE_EXACT = {'build.gradle', 'settings.gradle', 'settings.gradle.kts',
                         'gradle.properties', 'gradlew', 'gradlew.bat',
@@ -133,13 +135,18 @@ jobs:
           print('changed_files=%s' % files)
           PY
 
-  # ---------- 出包（分片路径）：verify 车道全绿 + 本轮落码变车道后由双闸门放行 ----------
+  # ---------- 出包（verify 闸门码变车道）：verify 全绿 + 本轮落码变车道后放行 ----------
   build-shard:
-    name: Build & verify APKs (shard path)
+    name: Build & verify APKs (verify-gated code lane)
     needs: [classify-paths]
-    if: ${{ (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    # 仅 workflow_run（verify 全绿闸门）的码变车道走这条。workflow_dispatch 不挂 verify 产物，
+    # 统一落到 build-baseline 单 job 全量出包；本仓 package.yml 已无 download-artifact 步骤，
+    # "shard 路径消费 verify 分片产物"是旧单体 build.yml 的遗留命名，dispatch 走这条没有产物可依赖。
+    if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 旧值 60：上一轮挂死 job 占满整 60 分钟才被超时杀掉（run 48104372834，16:26→17:26:18 cancelled）。
+    # 收紧到 30：冷缓存 assemble debug+release 实测预留窗口；真挂死必须在 30 分钟内失败暴露，不永久挂起。
+    timeout-minutes: 30
     steps:
 
       - name: Checkout
@@ -284,12 +291,15 @@ jobs:
           path: apk-budget-report.txt
           if-no-files-found: warn
 
-  # ---------- 出包（baseline 路径）：仅手动 workflow_dispatch 勾选 baseline_full_test 时运行 ----------
+  # ---------- 出包（单 job 全量）：手动 workflow_dispatch 的唯一出包路径 ----------
   build-baseline:
-    name: Build & verify APKs (baseline path)
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.baseline_full_test == true }}
+    name: Build & verify APKs (single-job full build)
+    needs: [classify-paths]
+    # dispatch 没有 verify run、也不消费分片产物，直接在本 job 内全量编译 + 打包。
+    # baseline_full_test 输入保留以兼容旧手动入口，不再用它把 dispatch 分流到 shard 车道。
+    if: ${{ github.event_name == 'workflow_dispatch' && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
 
       - name: Checkout

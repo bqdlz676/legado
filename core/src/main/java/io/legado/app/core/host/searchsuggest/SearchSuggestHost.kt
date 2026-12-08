@@ -4,6 +4,7 @@ import io.legado.app.core.host.searchsuggest.SearchSuggestStatsRecorder
 import io.legado.app.core.host.searchsuggest.SuggestEvent
 import io.legado.app.core.host.searchsuggest.SuggestItem
 import io.legado.app.core.host.searchsuggest.SuggestState
+import io.legado.app.core.text.order.LabelOrder
 
 /**
  * 建议态显式四态：Ready / Degraded / Empty / Failed。
@@ -35,7 +36,7 @@ sealed interface SuggestHostState {
     ) : SuggestHostState
 }
 
-/** 事件回执标记：OK 正常通过；INVALID 被规则拦截，状态不动。 */
+/** 事件回执标记：OK 正常通过；INVALID 被规则拦截。 */
 enum class SuggestMark {
 
     OK,
@@ -128,9 +129,11 @@ class SearchSuggestHost {
 
     private fun onResult(itemsIn: List<SuggestItem>): SuggestResult {
         recorder.recordOrdered()
+        // 排序链（判据②，全结果统一序，不在兜底组二次重排）：
+        //   ① weight 降序；② 同权重按 text 字典序（复用 [LabelOrder]，UTF-16 码元序兜底）。
         val sorted = itemsIn.sortedWith(
             compareByDescending<SuggestItem> { it.weight }
-                .thenBy { it.text },
+                .thenComparator { a, b -> LabelOrder.compare(a.text, b.text) },
         )
         val head = mutableListOf<SuggestItem>()
         val tail = mutableListOf<SuggestItem>()
@@ -141,8 +144,8 @@ class SearchSuggestHost {
                 tail.add(item)
             }
         }
-        // 兜底组沿用整体权重降序 / 词面字典序次序（tail 来自已排序序列），不再按词面二次重排，
-        // 否则权重次序在兜底组内被丢掉。
+        // 兜底组沿用全局已排序序列（权重降序 · 同权词面升序），不按词面再做一次整体重排；
+        // 否则权重次序会在兜底组内被丢掉。头/尾两组各自保留上一步的确定性次序。
         val tailOrdered = tail
         for (item in tailOrdered) {
             recorder.recordDeprioritized()

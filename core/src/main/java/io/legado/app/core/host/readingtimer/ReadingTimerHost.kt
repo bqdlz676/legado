@@ -166,7 +166,9 @@ class ReadingTimerHost {
         var cursor = startMs
         while (true) {
             val key = weekKeyOf(cursor)
-            val boundary = (mondayOf(cursor) + 1) * DAY_MS
+            // 周界 = 下一个周一 00:00：mondayOf(cursor) 是本周一的天序号，
+            // 下周一需再加 7 天；写成 +1 会退回本周一，游标不前进，跨周/同周入账都死循环。
+            val boundary = (mondayOf(cursor) + 7) * DAY_MS
             if (endMs <= boundary) {
                 addToWeek(key, endMs - cursor)
                 break
