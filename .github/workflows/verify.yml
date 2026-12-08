@@ -29,12 +29,13 @@ permissions:
 # 代价是会打断在飞验证（K-20 实证 push 会 cancelled 在飞 run）。验证车道只跑测试，红反馈优先，保留 true。
 # cancel-in-progress 只取消旧 run，不跳过测试、不削弱汇总断言。
 concurrency:
+  # 组键按 ref：跨分支互不干扰（其它工作线的免费/付费 runner 占用不互相取消）。
   group: verify-${{ github.ref }}
-  # 为什么改 false：连推时 cancel-in-progress 会把上一轮正在跑的 shard 连同失败 XML 一起掐掉，
-  # 等于"每个新提交都销毁前一轮证据"（2026-11-26 实测 f590b58/a10e0b3 两轮 Verify 全 cancelled，零结论）。
-  # 改为排队：新 run 等到旧 run 结束再跑，证据链完整；代价是最多等一轮，可接受。
-  # PR 上后推取消旧 run（PR 不承载证据链，只要最新一条结论）；push 仍排队保证据完整。
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # 同 ref 后推即取消旧 run —— 这是"30~40 秒一次连推把队列打满"的唯一有效解法：
+  # 只保留最新一次尝试，历史被后续提交取代的排队 run 直接作废，不再囤积占 runner。
+  # 代价：被取代 commit 的失败 XML 不留证；但真正的证据链以每个 ref 的 HEAD 一轮为准，
+  # 且失败排查一直是在 HEAD 上取 XML，不受影响。需要保留某一轮的证据时，把该 ref 独占后再推。
+  cancel-in-progress: true
 
 # 口径与护栏（改动前先读）：
 # - app 基线单一来源：data_scripts/app-test-baseline.json（历史 3185 出自 run 45404217394 / commit a978f15；

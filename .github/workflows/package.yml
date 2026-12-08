@@ -7,8 +7,10 @@ on:
   workflow_run:
     workflows: ["Verify (unit tests)"]
     types: [completed]
-    # 只跟 main 与 wip/* 的 verify；历史/临时分支的完成事件不再拉起打包 run。
-    branches: [ main, 'wip/**' ]
+    # 只跟 main 的 verify 完成事件：wip/* 每条 verify 完成都拉起一条 APK run 是本轮
+    # "run 数量翻倍 + 队列积压"的第二大来源，且这些包构建的是 main 的 HEAD，对 wip 无意义。
+    # 需要 wip 出包时用 workflow_dispatch 手动触发。
+    branches: [ main ]
   # 保留手动入口（baseline 对照模式直接出包等场景）。
   workflow_dispatch:
     inputs:
@@ -32,7 +34,9 @@ permissions:
 #   的提交，最后必有一个完成态 APK；不会出现"跑到一半被取消、没有可用包"。
 concurrency:
   group: package-${{ github.ref }}
-  cancel-in-progress: false
+  # 同 ref 后推取消旧包：排队语义在"verify 完成事件频繁"时会形成无限积压，
+  # 且每轮都是 ~10 分钟长杆；只保留最新一次尝试，队尾那条始终对应当前 HEAD。
+  cancel-in-progress: true
 
 # 口径与护栏（改动前先读）：
 # - 本文件由原 build.yml 出包侧 job 逐字搬运；测试 job 见 verify.yml。
