@@ -41,7 +41,10 @@ class EmbosspatHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再分派到排布判定或复位分支。
+     * 先计总量是为了让观测打点连同非法与复位事件一起覆盖，不漏统计被拒收的入参。
+     */
     fun dispatch(event: PatternEvent): PatternResult {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

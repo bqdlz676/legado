@@ -161,4 +161,24 @@ class EmbossstrokeHostTest {
         assertEquals(2, h.stats.readyCount)
         assertEquals(EmbossstrokeStage.Ready, h.stage)
     }
+
+    // 对账 · 复位只清笔画面孔，事件总数与糊笔计数保留具体值。
+    @Test
+    fun `reset keeps exact accumulated counts`() {
+        val h = host()
+        h.dispatch(StrokeEvent.Evaluate(2, 80, 1000L))
+        h.dispatch(StrokeEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.blurCount)
+    }
+
+    // 对账 · 快照键回查事件总数与正常计数。
+    @Test
+    fun `snapshot carries event and ready counters`() {
+        val h = host()
+        h.dispatch(StrokeEvent.Evaluate(8, 80, 1000L))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(1, snap["readyCount"])
+    }
 }
