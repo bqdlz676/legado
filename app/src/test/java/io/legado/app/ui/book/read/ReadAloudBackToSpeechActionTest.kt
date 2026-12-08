@@ -5,6 +5,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 回到朗读位置动作契约单测（源码 / XML / 资源回证）：悬浮条持有回位控件、朗读弹窗不重复绑定、
+ * 回位恢复跟随并跨章跳读到朗读位置、文案本地化。
+ */
 class ReadAloudBackToSpeechActionTest {
 
     @Test
