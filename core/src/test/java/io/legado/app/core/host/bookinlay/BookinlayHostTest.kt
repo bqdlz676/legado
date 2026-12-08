@@ -153,4 +153,56 @@ class BookinlayHostTest {
         assertEquals(BookinlayStage.Failed, h.stage)
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `failed stage locks later events`() {
+        val h = BookinlayHost()
+        h.dispatch(BookinlayEvent.SetKind("玉"))
+        h.dispatch(BookinlayEvent.SetWidth(Float.NaN))
+        h.dispatch(BookinlayEvent.SetKind("贝"))
+        h.dispatch(BookinlayEvent.SetWidth(80f))
+        assertEquals(BookinlayStage.Failed, h.stage)
+        assertEquals(3, h.stats.rejectedCount)
+        assertEquals("玉", h.state.spec.kind)
+    }
+
+    @Test
+    fun `clean ready run success counters`() {
+        val h = BookinlayHost()
+        h.dispatch(BookinlayEvent.SetKind("玉"))
+        h.dispatch(BookinlayEvent.SetWidth(100f))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(0, snap["invalidCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["oversizeCount"])
+        assertEquals(0, snap["idempotentCount"])
+        assertEquals(BookinlayStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `reset keeps counters and restores default fit`() {
+        val h = BookinlayHost()
+        h.dispatch(BookinlayEvent.SetKind("玉"))
+        h.dispatch(BookinlayEvent.SetWidth(150f))
+        h.dispatch(BookinlayEvent.Reset)
+        assertEquals(BookinlayStage.Empty, h.stage)
+        assertTrue(h.state.fit)
+        assertEquals(6f, h.state.insetMm, 0.0001f)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(2, h.stats.successCount)
+    }
+
+    @Test
+    fun `inset floor at low width and ceiling at high width`() {
+        val low = BookinlayHost()
+        low.dispatch(BookinlayEvent.SetKind("贝"))
+        low.dispatch(BookinlayEvent.SetWidth(10f))
+        assertEquals(6f, low.state.insetMm, 0.0001f)
+        val high = BookinlayHost()
+        high.dispatch(BookinlayEvent.SetKind("漆"))
+        high.dispatch(BookinlayEvent.SetWidth(200f))
+        assertEquals(12f, high.state.insetMm, 0.0001f)
+    }
 }

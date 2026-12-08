@@ -48,7 +48,7 @@ class BookDetailPaneHost {
     var stats: BookDetailPaneStats = BookDetailPaneStats.Empty
         private set
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部状态，去重与占位口径只此一处。 */
     fun dispatch(event: DetailEvent): DetailState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -66,7 +66,7 @@ class BookDetailPaneHost {
 
     /** 字段展示值：null 或纯空白返回 [UNKNOWN_PLACEHOLDER]，否则返回原值。 */
     fun displayValue(field: DetailField): String =
-        if (field.value.isNullOrBlank()) UNKNOWN_PLACEHOLDER else field.value!!
+        if (field.value.isNullOrBlank()) UNKNOWN_PLACEHOLDER else field.value ?: UNKNOWN_PLACEHOLDER
 
     private fun onDataReady(title: String, fields: List<DetailField>, coverPath: String?): DetailState {
         val normalized = dedupe(fields)

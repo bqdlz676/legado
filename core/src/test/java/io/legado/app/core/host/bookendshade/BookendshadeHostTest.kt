@@ -130,4 +130,34 @@ class BookendshadeHostTest {
         val emptySnap = BookendshadeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `clean small batch success counters`() {
+        val h = hostWith(5)
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(1, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["limitedCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(5, h.state.totalBooks)
+    }
+
+    @Test
+    fun `rejected count accumulates on repeated bad input`() {
+        val h = BookendshadeHost()
+        h.dispatch(BookendshadeEvent.DataReady(0))
+        h.dispatch(BookendshadeEvent.DataReady(-2))
+        assertEquals(2, h.stats.rejectedCount)
+        assertEquals(ShadeStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `limited endpoint indices kept in order`() {
+        val h = hostWith(41)
+        val indices = h.state.shades.map { it.index }
+        assertEquals(listOf(0, 1, 2, 38, 39, 40), indices)
+        assertEquals(0.35f, h.state.shades.first().intensity, 1e-6f)
+        assertEquals(0.35f, h.state.shades.last().intensity, 1e-6f)
+    }
 }

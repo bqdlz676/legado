@@ -242,4 +242,45 @@ class BookDetailPaneHostTest {
         assertEquals(0, BookDetailPaneStats.Empty.eventTotal)
         assertNull(h.reason)
     }
+
+    @Test
+    fun `failed keeps reason and copy still accepts existing field`() {
+        val h = host()
+        h.dispatch(
+            DetailEvent.DataReady(
+                title = "篇目",
+                fields = listOf(field("title", "赤壁赋"), field("author", "苏轼")),
+                coverPath = null,
+            ),
+        )
+        h.dispatch(DetailEvent.DataMissing("network down"))
+        h.dispatch(DetailEvent.CopyField("author"))
+        assertEquals(DetailStage.Failed, h.stage)
+        assertEquals("network down", h.reason)
+        assertEquals("author", h.lastCopiedKey)
+        assertEquals(0, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `mixed snapshot counters and reset clears copied key`() {
+        val h = host()
+        h.dispatch(
+            DetailEvent.DataReady(
+                title = "混档",
+                fields = listOf(field("a", "一"), field("a", "二"), field("b", null)),
+                coverPath = null,
+            ),
+        )
+        h.dispatch(DetailEvent.CopyField("a"))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(1, snap["overwriteCount"])
+        assertEquals(1, snap["fallbackCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals("a", h.lastCopiedKey)
+        h.dispatch(DetailEvent.Reset)
+        assertNull(h.lastCopiedKey)
+        assertTrue(h.visibleFields().isEmpty())
+        assertEquals(3, h.stats.eventTotal)
+    }
 }
