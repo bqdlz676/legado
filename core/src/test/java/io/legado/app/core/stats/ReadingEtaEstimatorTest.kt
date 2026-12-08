@@ -116,7 +116,7 @@ class ReadingEtaEstimatorTest {
     @Test
     fun `单样本落样本不足且低置信`() {
         val outcome = ReadingEtaEstimator.estimate(params(2_000L, 0L), listOf(sample(100.0)))
-        assertTrue(outcome is EtaOutcome.SparseSamples)
+        assertEquals(true, outcome is EtaOutcome.SparseSamples)
         val e = estimateOf(outcome)
         assertEquals(EtaConfidence.LOW, e.confidence)
         assertTrue(e.lowMinutes > 0.0)
@@ -125,7 +125,7 @@ class ReadingEtaEstimatorTest {
     @Test
     fun `双样本落样本不足`() {
         val outcome = ReadingEtaEstimator.estimate(params(2_000L, 0L), listOf(sample(100.0), sample(102.0)))
-        assertTrue(outcome is EtaOutcome.SparseSamples)
+        assertEquals(true, outcome is EtaOutcome.SparseSamples)
     }
 
     @Test
@@ -139,7 +139,7 @@ class ReadingEtaEstimatorTest {
     @Test
     fun `空样本序列落数据不足`() {
         val outcome = ReadingEtaEstimator.estimate(params(1_000L, 0L), emptyList())
-        assertTrue(outcome is EtaOutcome.InsufficientData)
+        assertEquals(true, outcome is EtaOutcome.InsufficientData)
     }
 
     @Test
@@ -153,7 +153,7 @@ class ReadingEtaEstimatorTest {
     @Test
     fun `负速度落数据不足`() {
         val outcome = ReadingEtaEstimator.estimate(params(1_000L, 0L), listOf(sample(-5.0)))
-        assertTrue(outcome is EtaOutcome.InsufficientData)
+        assertEquals(true, outcome is EtaOutcome.InsufficientData)
     }
 
     @Test
@@ -173,25 +173,25 @@ class ReadingEtaEstimatorTest {
     @Test
     fun `总量为 0 落数据不足`() {
         val outcome = ReadingEtaEstimator.estimate(params(0L, 0L), listOf(sample(100.0)))
-        assertTrue(outcome is EtaOutcome.InsufficientData)
+        assertEquals(true, outcome is EtaOutcome.InsufficientData)
     }
 
     @Test
     fun `总量为负不可受理`() {
         val outcome = ReadingEtaEstimator.estimate(params(-1L, 0L), listOf(sample(100.0)))
-        assertTrue(outcome is EtaOutcome.Rejected)
+        assertEquals(true, outcome is EtaOutcome.Rejected)
     }
 
     @Test
     fun `当前位置为负不可受理`() {
         val outcome = ReadingEtaEstimator.estimate(params(1_000L, -1L), listOf(sample(100.0)))
-        assertTrue(outcome is EtaOutcome.Rejected)
+        assertEquals(true, outcome is EtaOutcome.Rejected)
     }
 
     @Test
     fun `起点时刻为负不可受理`() {
         val outcome = ReadingEtaEstimator.estimate(params(1_000L, 0L, start = -1L), listOf(sample(100.0)))
-        assertTrue(outcome is EtaOutcome.Rejected)
+        assertEquals(true, outcome is EtaOutcome.Rejected)
     }
 
     @Test
@@ -213,7 +213,7 @@ class ReadingEtaEstimatorTest {
         val outcome = ReadingEtaEstimator.estimate(
             params(1_000L, 0L, segmented = true, daily = null), listOf(sample(100.0)),
         )
-        assertTrue(outcome is EtaOutcome.Rejected)
+        assertEquals(true, outcome is EtaOutcome.Rejected)
     }
 
     @Test
@@ -231,7 +231,7 @@ class ReadingEtaEstimatorTest {
     fun `位置等于总量判已完成`() {
         val outcome = ReadingEtaEstimator.estimate(params(1_000L, 1_000L), listOf(sample(100.0)))
         val e = estimateOf(outcome)
-        assertTrue(e.isCompleted)
+        assertEquals(true, e.isCompleted)
         assertEquals(0L, e.remainingAmount)
         assertEquals(0.0, e.pointMinutes, 0.0)
         assertEquals(0.0, e.lowMinutes, 0.0)
@@ -243,7 +243,7 @@ class ReadingEtaEstimatorTest {
     fun `位置超过总量判已完成并留痕超量`() {
         val outcome = ReadingEtaEstimator.estimate(params(1_000L, 1_200L), emptyList())
         val e = estimateOf(outcome)
-        assertTrue(e.isCompleted)
+        assertEquals(true, e.isCompleted)
         assertTrue(e.traces.any { it.kind == "overshoot" })
     }
 
@@ -277,7 +277,7 @@ class ReadingEtaEstimatorTest {
             params(100L, 0L, segmented = true, daily = 60L),
             listOf(sample(100.0), sample(100.0), sample(100.0), sample(100.0), sample(100.0)),
         )
-        assertFalse(estimateOf(outcome).crossDay)
+        assertEquals(false, estimateOf(outcome).crossDay)
         assertEquals("2026-12-02", estimateOf(outcome).completionDateKey)
     }
 
@@ -286,7 +286,7 @@ class ReadingEtaEstimatorTest {
         val outcome = ReadingEtaEstimator.estimate(
             params(1_000L, 0L, start = 0L), listOf(sample(100.0), sample(100.0), sample(100.0)),
         )
-        assertFalse(outcome is EtaOutcome.Rejected)
+        assertEquals(false, outcome is EtaOutcome.Rejected)
     }
 
     @Test

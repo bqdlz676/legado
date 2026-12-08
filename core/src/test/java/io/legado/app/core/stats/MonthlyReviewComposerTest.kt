@@ -1,7 +1,7 @@
 package io.legado.app.core.stats
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -47,10 +47,10 @@ class MonthlyReviewComposerTest {
         )
         val result = compose(current)
 
-        assertTrue(result.verdict is ReviewVerdict.Normal)
+        assertEquals(true, result.verdict is ReviewVerdict.Normal)
         assertEquals(8, result.sections.size)
         assertEquals(8, result.sectionCount)
-        assertFalse(result.isOnboardingDegraded)
+        assertEquals(false, result.isOnboardingDegraded)
         assertEquals(MonthlyReviewComposer.CARD_TITLE_KEY, result.cardTextKey)
     }
 
@@ -94,14 +94,14 @@ class MonthlyReviewComposerTest {
     fun `仅一分钟与零分钟都落隐藏兜底不渲染裸零`() {
         val one = compose(stats(minutes = 1)).sections.on(ReviewDimension.MINUTES)
         assertEquals(ReviewTier.HIDDEN, one.tier)
-        assertTrue(one.needsFallback)
+        assertEquals(true, one.needsFallback)
         assertEquals("review.fallback.minutes", one.textKey)
         assertEquals("", one.formattedValue)
-        assertTrue(one.numericValue != null)
+        assertNotNull(one.numericValue)
 
         val zero = compose(stats(minutes = 0)).sections.on(ReviewDimension.MINUTES)
         assertEquals(ReviewTier.HIDDEN, zero.tier)
-        assertTrue(zero.needsFallback)
+        assertEquals(true, zero.needsFallback)
         assertEquals("", zero.formattedValue)
     }
 
@@ -111,7 +111,7 @@ class MonthlyReviewComposerTest {
         val section = result.sections.on(ReviewDimension.MINUTES)
 
         assertEquals(ReviewTier.HIDDEN, section.tier)
-        assertTrue(section.needsFallback)
+        assertEquals(true, section.needsFallback)
         assertEquals(ReviewDirection.NO_COMPARISON, section.comparison)
         assertEquals(null, section.numericValue)
     }
@@ -120,7 +120,7 @@ class MonthlyReviewComposerTest {
     fun `读完零本落兜底键`() {
         val section = compose(stats(finished = 0)).sections.on(ReviewDimension.FINISHED)
         assertEquals(ReviewTier.HIDDEN, section.tier)
-        assertTrue(section.needsFallback)
+        assertEquals(true, section.needsFallback)
         assertEquals("review.fallback.finished", section.textKey)
     }
 
@@ -128,18 +128,18 @@ class MonthlyReviewComposerTest {
     fun `连续一天不构成连续两天才上屏`() {
         val oneDay = compose(stats(streak = 1)).sections.on(ReviewDimension.STREAK)
         assertEquals(ReviewTier.HIDDEN, oneDay.tier)
-        assertTrue(oneDay.needsFallback)
+        assertEquals(true, oneDay.needsFallback)
 
         val twoDay = compose(stats(streak = 2)).sections.on(ReviewDimension.STREAK)
         assertEquals(ReviewTier.PRIMARY, twoDay.tier)
-        assertFalse(twoDay.needsFallback)
+        assertEquals(false, twoDay.needsFallback)
         assertEquals("2", twoDay.formattedValue)
     }
 
     @Test
     fun `摘录十万条原样上屏不折万`() {
         val section = compose(stats(quotes = 100_000)).sections.on(ReviewDimension.QUOTES)
-        assertFalse(section.needsFallback)
+        assertEquals(false, section.needsFallback)
         assertEquals("100000", section.formattedValue)
         assertEquals("条", section.unit)
     }
@@ -148,14 +148,14 @@ class MonthlyReviewComposerTest {
     fun `书签两条落兜底键`() {
         val section = compose(stats(bookmarks = 2)).sections.on(ReviewDimension.BOOKMARKS)
         assertEquals(ReviewTier.HIDDEN, section.tier)
-        assertTrue(section.needsFallback)
+        assertEquals(true, section.needsFallback)
         assertEquals("review.fallback.bookmarks", section.textKey)
     }
 
     @Test
     fun `夜间占比百分百正常上屏`() {
         val section = compose(stats(night = 1.0)).sections.on(ReviewDimension.NIGHT)
-        assertFalse(section.needsFallback)
+        assertEquals(false, section.needsFallback)
         assertEquals("100%", section.formattedValue)
         assertEquals(ReviewDirection.NO_COMPARISON, section.comparison)
     }
@@ -164,7 +164,7 @@ class MonthlyReviewComposerTest {
     fun `夜间占比两成以下落兜底`() {
         val section = compose(stats(night = 0.10)).sections.on(ReviewDimension.NIGHT)
         assertEquals(ReviewTier.HIDDEN, section.tier)
-        assertTrue(section.needsFallback)
+        assertEquals(true, section.needsFallback)
         assertEquals("review.fallback.night", section.textKey)
     }
 
@@ -173,7 +173,7 @@ class MonthlyReviewComposerTest {
         val result = compose(stats(night = 1.5))
         val section = result.sections.on(ReviewDimension.NIGHT)
         assertEquals(ReviewTier.HIDDEN, section.tier)
-        assertTrue(section.needsFallback)
+        assertEquals(true, section.needsFallback)
         assertTrue(result.traces.isNotEmpty())
     }
 
@@ -181,13 +181,13 @@ class MonthlyReviewComposerTest {
     fun `八维度全缺失落全部缺失并整卡引导`() {
         val result = compose(stats())
 
-        assertTrue(result.verdict is ReviewVerdict.AllMissing)
-        assertTrue(result.isOnboardingDegraded)
+        assertEquals(true, result.verdict is ReviewVerdict.AllMissing)
+        assertEquals(true, result.isOnboardingDegraded)
         assertEquals(1, result.sections.size)
         assertEquals(1, result.sectionCount)
         assertEquals(MonthlyReviewComposer.ONBOARDING_TITLE_KEY, result.cardTextKey)
         assertEquals(MonthlyReviewComposer.ONBOARDING_CTA_KEY, result.sections.first().textKey)
-        assertTrue(result.sections.first().needsFallback)
+        assertEquals(true, result.sections.first().needsFallback)
     }
 
     @Test
@@ -197,8 +197,8 @@ class MonthlyReviewComposerTest {
                 quotes = 0, bookmarks = 0, night = 0.0, covered = 0),
         )
 
-        assertTrue(result.verdict is ReviewVerdict.Normal)
-        assertTrue(result.isOnboardingDegraded)
+        assertEquals(true, result.verdict is ReviewVerdict.Normal)
+        assertEquals(true, result.isOnboardingDegraded)
         assertEquals(1, result.sections.size)
         assertEquals(MonthlyReviewComposer.ONBOARDING_TITLE_KEY, result.cardTextKey)
     }
@@ -213,24 +213,24 @@ class MonthlyReviewComposerTest {
         )
         for ((month, reference) in cases) {
             val result = compose(stats(minutes = 60), month = month, reference = reference)
-            assertTrue(result.verdict is ReviewVerdict.Invalid)
-            assertTrue(result.sections.isEmpty())
+            assertEquals(true, result.verdict is ReviewVerdict.Invalid)
+            assertEquals(0, result.sections.size)
             assertEquals(0, result.sectionCount)
-            assertFalse(result.isOnboardingDegraded)
+            assertEquals(false, result.isOnboardingDegraded)
         }
     }
 
     @Test
     fun `无参考月不做未来月判定`() {
         val result = compose(stats(), month = "2026-12")
-        assertTrue(result.verdict is ReviewVerdict.AllMissing)
-        assertFalse(result.verdict is ReviewVerdict.Invalid)
+        assertEquals(true, result.verdict is ReviewVerdict.AllMissing)
+        assertEquals(false, result.verdict is ReviewVerdict.Invalid)
     }
 
     @Test
     fun `参考月畸形留痕并跳过未来月判定`() {
         val result = compose(stats(minutes = 60, finished = 2), reference = "bad-month")
-        assertTrue(result.verdict is ReviewVerdict.PartialMissing)
+        assertEquals(true, result.verdict is ReviewVerdict.PartialMissing)
         assertTrue(result.traces.any { it.kind == "reference-malformed" })
     }
 
@@ -312,6 +312,6 @@ class MonthlyReviewComposerTest {
         val result = compose(stats(), month = "not-a-month")
         val invalid = result.verdict as ReviewVerdict.Invalid
         assertTrue(invalid.reason.isNotBlank())
-        assertTrue(result.traces.isEmpty())
+        assertEquals(0, result.traces.size)
     }
 }

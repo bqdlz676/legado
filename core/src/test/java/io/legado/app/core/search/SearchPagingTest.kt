@@ -1,8 +1,6 @@
 package io.legado.app.core.search
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** [SearchPaging] 去重 / 分页 / 双路归并单测（纯 JVM，只用 org.junit，不引平台 / ui 类型）。 */

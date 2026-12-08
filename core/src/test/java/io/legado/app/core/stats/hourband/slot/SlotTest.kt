@@ -72,7 +72,7 @@ class SlotTest {
 
     @Test
     fun `普通区间包含两端与中间小时`() {
-        val range = SlotRange.of(9, 11)!!
+        val range = assertNotNull(SlotRange.of(9, 11))
         assertTrue(range.contains(9))
         assertTrue(range.contains(10))
         assertTrue(range.contains(11))
@@ -82,8 +82,8 @@ class SlotTest {
 
     @Test
     fun `跨零点拆两段并包含首尾夜段`() {
-        val range = SlotRange.of(22, 2)!!
-        assertTrue(range.wrapsMidnight)
+        val range = assertNotNull(SlotRange.of(22, 2))
+        assertEquals(true, range.wrapsMidnight)
         assertTrue(range.contains(22))
         assertTrue(range.contains(23))
         assertTrue(range.contains(0))
