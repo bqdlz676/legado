@@ -167,4 +167,21 @@ class InkmiltosHostTest {
         val emptySnap = InkmiltosStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names hematite field`() {
+        val h = InkmiltosHost()
+        h.dispatch(InkmiltosEvent.SetHematite(Float.NaN))
+        assertTrue(h.reason!!.contains("含铁量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkmiltosHost()
+        h.dispatch(InkmiltosEvent.SetHematite(Float.POSITIVE_INFINITY))
+        h.dispatch(InkmiltosEvent.Reset)
+        assertEquals(InkmiltosStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkmiltosMark.PLAIN, h.lastMark)
+    }
 }

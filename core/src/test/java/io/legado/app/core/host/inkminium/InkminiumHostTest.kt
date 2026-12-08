@@ -184,4 +184,21 @@ class InkminiumHostTest {
         val emptySnap = InkminiumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names lead field`() {
+        val h = InkminiumHost()
+        h.dispatch(InkminiumEvent.SetLead(Float.NaN))
+        assertTrue(h.reason!!.contains("铅丹"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkminiumHost()
+        h.dispatch(InkminiumEvent.SetLead(Float.POSITIVE_INFINITY))
+        h.dispatch(InkminiumEvent.Reset)
+        assertEquals(InkminiumStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkminiumMark.PLAIN, h.lastMark)
+    }
 }
