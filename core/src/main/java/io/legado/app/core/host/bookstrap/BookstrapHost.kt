@@ -83,7 +83,7 @@ class BookstrapHost {
         val baseWidth: Float,
     )
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；统一收口分派，外部不直接改内部带序列，钳制与去重口径只此一处。 */
     fun dispatch(event: BookstrapEvent): StrapState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

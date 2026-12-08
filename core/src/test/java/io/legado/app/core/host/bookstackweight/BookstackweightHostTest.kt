@@ -204,4 +204,62 @@ class BookstackweightHostTest {
         val result = host.rank(entries, BookstackweightScheme.BALANCED, 10)
         assertEquals(BookstackweightEntry.MAX_COUNT, result.scores.first().seats)
     }
+
+    @Test
+    fun `topK larger than entries falls back to entry count`() {
+        val entries = listOf(
+            BookstackweightEntry("a", "甲", 10, 10),
+            BookstackweightEntry("b", "乙", 20, 20),
+            BookstackweightEntry("c", "丙", 30, 30)
+        )
+        val result = host.rank(entries, BookstackweightScheme.BALANCED, 10)
+        assertEquals(3, result.topK)
+        assertEquals(3, result.scores.size)
+        assertEquals(3, result.entryCount)
+    }
+
+    @Test
+    fun `clamped count records truncated entry`() {
+        val entries = listOf(
+            BookstackweightEntry("a", "甲", -30, 100),
+            BookstackweightEntry("b", "乙", 20, 100)
+        )
+        val result = host.rank(entries, BookstackweightScheme.BALANCED, 10)
+        assertEquals(1, result.clampedCount)
+    }
+
+    @Test
+    fun `leader count covers both segment winners`() {
+        val entries = listOf(
+            BookstackweightEntry("a", "席首", 100, 10),
+            BookstackweightEntry("b", "藏首", 10, 100)
+        )
+        val result = host.rank(entries, BookstackweightScheme.BALANCED, 10)
+        assertEquals(2, result.leaderCount)
+    }
+
+    @Test
+    fun `entry label classifies empty and seat-only`() {
+        val entries = listOf(
+            BookstackweightEntry("a", "空", 0, 0),
+            BookstackweightEntry("b", "席", 10, 0)
+        )
+        val result = host.rank(entries, BookstackweightScheme.BALANCED, 10)
+        assertEquals("席藏俱无", result.scores.first { it.id == "a" }.entryLabel)
+        assertEquals("有席无藏", result.scores.first { it.id == "b" }.entryLabel)
+    }
+
+    @Test
+    fun `grade high for full score and weak for empty`() {
+        val full = host.rank(
+            listOf(BookstackweightEntry("a", "甲", 100, 100)),
+            BookstackweightScheme.BALANCED, 10
+        )
+        assertEquals("优", full.scores.first().grade)
+        val empty = host.rank(
+            listOf(BookstackweightEntry("b", "乙", 0, 0)),
+            BookstackweightScheme.BALANCED, 10
+        )
+        assertEquals("弱", empty.scores.first().grade)
+    }
 }

@@ -156,4 +156,41 @@ class BookstrapHostTest {
         val emptySnap = BookstrapStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `clean run counters`() {
+        val h = hostWithThickness(40f)
+        h.dispatch(BookstrapEvent.DataReady(listOf(BandSpec(0, 0.2f, 4f), BandSpec(1, 0.8f, 5f))))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["dedupedCount"])
+        assertEquals(BookstrapStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `failed stage rejects later events and keeps reason`() {
+        val h = BookstrapHost()
+        h.dispatch(BookstrapEvent.SetThickness(Float.NaN))
+        h.dispatch(BookstrapEvent.SetThickness(40f))
+        h.dispatch(BookstrapEvent.DataReady(listOf(BandSpec(0, 0.5f, 4f))))
+        assertEquals(BookstrapStage.Failed, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+        assertTrue(h.reason != null)
+    }
+
+    @Test
+    fun `reset retains counters and clears bands`() {
+        val h = hostWithThickness(40f)
+        h.dispatch(BookstrapEvent.DataReady(listOf(BandSpec(0, 0.5f, 4f))))
+        h.dispatch(BookstrapEvent.Reset)
+        assertEquals(BookstrapStage.Empty, h.stage)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(2, h.stats.successCount)
+        assertTrue(h.state.bands.isEmpty())
+        assertTrue(h.reason == null)
+        assertEquals(BookstrapMark.PLAIN, h.lastMark)
+    }
 }

@@ -147,4 +147,49 @@ class BooktasselHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertEquals(0, BooktasselStats.Empty.eventTotal)
     }
+
+    @Test
+    fun `clean run counters`() {
+        val h = hostWithLength(5f)
+        h.dispatch(BooktasselEvent.Swing(0.3f))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["tangledCount"])
+        assertEquals(0, snap["idempotentCount"])
+        assertEquals(BooktasselStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `failed stage rejects later events and keeps reason`() {
+        val h = BooktasselHost()
+        h.dispatch(BooktasselEvent.SetLength(Float.POSITIVE_INFINITY))
+        h.dispatch(BooktasselEvent.SetLength(5f))
+        h.dispatch(BooktasselEvent.Swing(0.3f))
+        assertEquals(BooktasselStage.Failed, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+        assertTrue(h.reason != null)
+    }
+
+    @Test
+    fun `reset retains counters and clears phase`() {
+        val h = hostWithLength(6f)
+        h.dispatch(BooktasselEvent.Swing(0.3f))
+        h.dispatch(BooktasselEvent.Reset)
+        assertEquals(BooktasselStage.Empty, h.stage)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(2, h.stats.successCount)
+        assertEquals(0f, h.state.phase, 1e-4f)
+        assertTrue(h.reason == null)
+        assertEquals(BooktasselMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `length exactly ten does not tangle`() {
+        val h = hostWithLength(10f)
+        assertFalse(h.state.tangled)
+        assertEquals(10, h.state.spec.strandCount)
+    }
 }
