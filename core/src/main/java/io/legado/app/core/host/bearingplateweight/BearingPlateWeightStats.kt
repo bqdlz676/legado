@@ -163,6 +163,6 @@ data class BearingPlateWeightStatsSnapshot(
     /** 提交最多的方案名；空账回落空串。 */
     fun dominantScheme(): String {
         if (schemeDistribution.isEmpty()) return ""
-        return schemeDistribution.entries.maxByOrNull { it.value }!!.key
+        return schemeDistribution.entries.maxByOrNull { it.value }?.key ?: ""
     }
 }

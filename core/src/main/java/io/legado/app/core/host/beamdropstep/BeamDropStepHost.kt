@@ -4,8 +4,10 @@ package io.legado.app.core.host.beamdropstep
 
 class BeamDropStepHost {
 
-    // 主入口：工序序号 + 分度值 → 落阶模型。
-    // 为什么先判分度值再判工序：两轴独立，任一非法都回错误码，互不覆盖注记。
+    /**
+     * 主入口：工序序号 + 分度值 → 落阶模型。
+     * 为什么先判分度值再判工序：两轴独立，任一非法都回错误码，互不覆盖注记。
+     */
     fun resolve(stepIndex: Int, divisionValue: Double): BeamDropStepModel {
         // 1. 分度值有限性：NaN/Inf 无法与边界比较，先归 DIV_INVALID。
         if (!divisionValue.isFinite()) {
@@ -40,24 +42,28 @@ class BeamDropStepHost {
     // 分档结果载体：档级码、档级名、是否命中边界。
     data class Tier(val code: Int, val name: String, val boundaryHit: Boolean)
 
-    // 分度值分档（公开供统计与对照调用）。
-    // 归属写死：0.01 归毫档、0.05 归小档、0.2 归中档——即上闭区间。
-    // 理由见 Model 头注：临界值按更细一档校对，防止粗档放过临界误差。
+    /**
+     * 分度值分档（公开供统计与对照调用）。
+     * 归属写死：0.01 归毫档、0.05 归小档、0.2 归中档——即上闭区间。
+     * 理由见 Model 头注：临界值按更细一档校对，防止粗档放过临界误差。
+     */
     fun tierOf(d: Double): Tier {
         return when {
             // 毫档：d ≤ 0.01，含边界 0.01。
-            d <= BeamDropTier.BOUND_LOW -> Tier(BeamDropTier.TINY, BeamDropTier.NAMES[BeamDropTier.TINY]!!, d == BeamDropTier.BOUND_LOW)
+            d <= BeamDropTier.BOUND_LOW -> Tier(BeamDropTier.TINY, BeamDropTier.NAMES[BeamDropTier.TINY] ?: "未分档", d == BeamDropTier.BOUND_LOW)
             // 小档：0.01 < d ≤ 0.05，含边界 0.05。
-            d <= BeamDropTier.BOUND_MID -> Tier(BeamDropTier.SMALL, BeamDropTier.NAMES[BeamDropTier.SMALL]!!, d == BeamDropTier.BOUND_MID)
+            d <= BeamDropTier.BOUND_MID -> Tier(BeamDropTier.SMALL, BeamDropTier.NAMES[BeamDropTier.SMALL] ?: "未分档", d == BeamDropTier.BOUND_MID)
             // 中档：0.05 < d ≤ 0.2，含边界 0.2。
-            d <= BeamDropTier.BOUND_HIGH -> Tier(BeamDropTier.MID, BeamDropTier.NAMES[BeamDropTier.MID]!!, d == BeamDropTier.BOUND_HIGH)
+            d <= BeamDropTier.BOUND_HIGH -> Tier(BeamDropTier.MID, BeamDropTier.NAMES[BeamDropTier.MID] ?: "未分档", d == BeamDropTier.BOUND_HIGH)
             // 大档：d > 0.2，无上限边界。
-            else -> Tier(BeamDropTier.LARGE, BeamDropTier.NAMES[BeamDropTier.LARGE]!!, false)
+            else -> Tier(BeamDropTier.LARGE, BeamDropTier.NAMES[BeamDropTier.LARGE] ?: "未分档", false)
         }
     }
 
-    // 工序必做项清单：按工序返回动作条目；
-    // 为什么每工序留三条：校零/定点/刻星各有先后动作，缺一项则工序不算完成。
+    /**
+     * 工序必做项清单：按工序返回动作条目；
+     * 为什么每工序留三条：校零/定点/刻星各有先后动作，缺一项则工序不算完成。
+     */
     fun checklist(stepIndex: Int): List<BeamCheckItem> {
         if (stepIndex !in BeamDropStage.ZERO..BeamDropStage.RECAL) {
             return emptyList()
@@ -91,24 +97,28 @@ class BeamDropStepHost {
         }
     }
 
-    // 工序推进：返回下一工序序号；复校之后归 0 收束，越界归 -1。
+    /** 工序推进：返回下一工序序号；复校之后归 0 收束，越界归 -1，保证排程有确定终点。 */
     fun nextOf(stepIndex: Int): Int {
         return BeamDropStage.nextOf(stepIndex)
     }
 
-    // 四档边界表：导出区间与归属说明，供验收对照；
-    // 适用条件：边界口径与 tierOf 写死一致，改边界必须两处同改。
+    /**
+     * 四档边界表：导出区间与归属说明，供验收对照；
+     * 适用条件：边界口径与 tierOf 写死一致，改边界必须两处同改。
+     */
     fun boundaryTable(): List<BeamBoundary> {
         return listOf(
-            BeamBoundary(BeamDropTier.TINY, BeamDropTier.NAMES[BeamDropTier.TINY]!!, 0.0, BeamDropTier.BOUND_LOW, "0.01 归毫档"),
-            BeamBoundary(BeamDropTier.SMALL, BeamDropTier.NAMES[BeamDropTier.SMALL]!!, BeamDropTier.BOUND_LOW, BeamDropTier.BOUND_MID, "0.05 归小档"),
-            BeamBoundary(BeamDropTier.MID, BeamDropTier.NAMES[BeamDropTier.MID]!!, BeamDropTier.BOUND_MID, BeamDropTier.BOUND_HIGH, "0.2 归中档"),
-            BeamBoundary(BeamDropTier.LARGE, BeamDropTier.NAMES[BeamDropTier.LARGE]!!, BeamDropTier.BOUND_HIGH, Double.POSITIVE_INFINITY, "大于 0.2 归大档")
+            BeamBoundary(BeamDropTier.TINY, BeamDropTier.NAMES[BeamDropTier.TINY] ?: "未分档", 0.0, BeamDropTier.BOUND_LOW, "0.01 归毫档"),
+            BeamBoundary(BeamDropTier.SMALL, BeamDropTier.NAMES[BeamDropTier.SMALL] ?: "未分档", BeamDropTier.BOUND_LOW, BeamDropTier.BOUND_MID, "0.05 归小档"),
+            BeamBoundary(BeamDropTier.MID, BeamDropTier.NAMES[BeamDropTier.MID] ?: "未分档", BeamDropTier.BOUND_MID, BeamDropTier.BOUND_HIGH, "0.2 归中档"),
+            BeamBoundary(BeamDropTier.LARGE, BeamDropTier.NAMES[BeamDropTier.LARGE] ?: "未分档", BeamDropTier.BOUND_HIGH, Double.POSITIVE_INFINITY, "大于 0.2 归大档")
         )
     }
 
-    // 复校偏差判定：零点偏差与往返偏差都折成星，双阈值内通过；
-    // 为什么双阈值：零点偏了起点，往返偏了一致性，两项各管一面。
+    /**
+     * 复校偏差判定：零点偏差与往返偏差都折成星，双阈值内通过；
+     * 为什么双阈值：零点偏了起点，往返偏了一致性，两项各管一面。
+     */
     fun deviationCheck(zeroErr: Double, repeatErr: Double): BeamDeviation {
         // 非有限偏差按超限处理，避免 NaN 比较漏判。
         val z = if (zeroErr.isFinite()) zeroErr else Double.POSITIVE_INFINITY
@@ -122,7 +132,7 @@ class BeamDropStepHost {
         )
     }
 
-    // 批量落阶：逐条独立判定，保留原顺序；空批返回空表。
+    /** 批量落阶：逐条独立判定，保留原顺序；空批返回空表，避免单条非法拖垮整批。 */
     fun resolveAll(items: List<Pair<Int, Double>>): List<BeamDropStepModel> {
         return items.map { resolve(it.first, it.second) }
     }
