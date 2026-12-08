@@ -135,4 +135,21 @@ class HexagramStepHostTest {
         val s = stats.summarize(outcome)
         assertTrue(stats.isConcentrated(s))
     }
+
+    // 对账 · 越界条数与单阶命中：坏位单独计数，缺阶回零。
+    @Test
+    fun `invalid count and count of stage`() {
+        val outcome = host.classifyHexagram(listOf(1, 9, 3))
+        assertEquals(1, host.invalidPlacementCount(outcome))
+        assertEquals(1, host.countOfStage(outcome, 2))
+        assertEquals(0, host.countOfStage(outcome, 4))
+    }
+
+    // 对账 · 贴边界条数：整卦六位均贴本阶边界；越界位阶名回未知阶。
+    @Test
+    fun `boundary placement count and unknown title`() {
+        val outcome = host.classifyHexagram(host.standardPositions())
+        assertEquals(6, host.boundaryPlacementCount(outcome))
+        assertEquals("未知阶", host.stageTitleOf(7))
+    }
 }

@@ -11,6 +11,7 @@ class HexagramStepHost {
     /**
      * 判定单爻位落在哪一阶。
      * 位序不在一至六时返回 INVALID 兜底与无效标记，调用方按 isValid 分流。
+     * 落阶规则随枚举写死，保证同一爻位跨批次落到同一阶，分布表可横向复算。
      */
     fun classify(position: Int): StepPlacement {
         if (position < 1 || position > 6) {

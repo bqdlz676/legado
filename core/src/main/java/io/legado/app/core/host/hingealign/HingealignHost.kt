@@ -7,6 +7,10 @@ package io.legado.app.core.host.hingealign
  */
 class HingealignHost {
 
+    /**
+     * 诊断主入口：把偏差与页宽折成错位像素并判定四态，建议压力只在需重压时给出。
+     * 判定与文案键集中在本层，壳层只按键渲染，避免各态阈值与建议口径散落到界面代码。
+     */
     fun diagnose(input: HingealignInput): HingealignResult {
         if (input.deviation < 0 || input.pageWidth < 0) {
             return HingealignResult.Failed(

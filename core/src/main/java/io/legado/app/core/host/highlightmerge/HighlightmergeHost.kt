@@ -38,7 +38,10 @@ class HighlightmergeHost {
     /** 当前有效高亮（未合并前的归一化列表）。 */
     private var marks: List<HighlightMark> = emptyList()
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 每条事件先计入累计统计再分发，事件总数只增不清，便于回放整批高亮的处置轨迹。
+     */
     fun dispatch(event: MergeEvent): MergeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {
