@@ -69,6 +69,7 @@ object UrlUtil {
     ): String? {
         // HEAD方式获取链接响应头信息
         val conn: HttpURLConnection = url.openConnection() as HttpURLConnection
+        return try {
         conn.requestMethod = "HEAD"
         // 下载链接可能还需要header才能成功访问
         headerMap?.forEach { (key, value) ->
@@ -132,6 +133,9 @@ object UrlUtil {
         } else {
             AppLog.put("Cannot obtain URL file name, enable recordLog for response header")
             null
+        }
+        } finally {
+            conn.disconnect()
         }
     }
     
