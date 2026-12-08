@@ -122,6 +122,10 @@ object NetworkUtils {
         return !needEncode
     }
 
+    /**
+     * 表单值是否已按表单编码规范；白名单比 query 更窄，只留字母数字与 `*-._`。
+     * 为什么两套白名单：表单字段与 query 参数的保留字符集不同，共用一份会误放过表单非法字符。
+     */
     fun encodedForm(str: String): Boolean {
         var needEncode = false
         var i = 0
@@ -156,7 +160,8 @@ object NetworkUtils {
     }
 
     /**
-     * 获取绝对地址
+     * 按来源页把相对路径拼成绝对地址；来源缺失时原样返回相对路径。
+     * 为什么空基准不强行拼：没有基准域时拼接只会丢路径，回退原值让调用方保留线索。
      */
     fun getAbsoluteURL(baseURL: String?, relativePath: String): String {
         if (baseURL.isNullOrEmpty()) return relativePath.trim()
@@ -170,7 +175,8 @@ object NetworkUtils {
     }
 
     /**
-     * 获取绝对地址
+     * 按基准 URL 解析相对路径；绝对地址、data 地址与 javascript 协议短路原样返回。
+     * 为什么先判绝对/ data：这些路径不依赖基准，直接透传比走 URL 拼接更安全。
      */
     fun getAbsoluteURL(baseURL: URL?, relativePath: String): String {
         val relativePathTrim = relativePath.trim()
@@ -189,6 +195,10 @@ object NetworkUtils {
         return relativeUrl
     }
 
+    /**
+     * 取传输层基准地址；先剥离 `@js:` 包裹再校验 host。
+     * 为什么先拆包裹：被包在 data 串里的 JS 内容不能参与 host 校验，只取 `@js:` 之前的传输域。
+     */
     fun getBaseUrl(url: String?): String? {
         url ?: return null
         // A source may wrap a data URL as `https://host@js:'data:...'`.
@@ -223,6 +233,10 @@ object NetworkUtils {
         }.getOrDefault(baseUrl)
     }
 
+    /**
+     * 取可挂 cookie 的短域名；解析失败回 null，而不是原值。
+     * 为什么与 getSubDomain 分两套：需要空值判断的场景拿到原值会误判成有效域，回 null 更安全。
+     */
     fun getSubDomainOrNull(url: String): String? {
         val baseUrl = getBaseUrl(url) ?: return null
         return kotlin.runCatching {
@@ -236,6 +250,10 @@ object NetworkUtils {
         }.getOrDefault(null)
     }
 
+    /**
+     * 取完整 host，不做 TLD 折叠。
+     * 为什么保留子域：需要逐站比对完整主机名时，折叠成短域名会把不同子站混为一档。
+     */
     fun getDomain(url: String): String {
         val baseUrl = getBaseUrl(url) ?: return url
         return kotlin.runCatching {
@@ -285,6 +303,7 @@ object NetworkUtils {
 
     /**
      * Check if valid IPV6 address.
+     * 为什么先查冒号：IPv4 地址不含冒号，含冒号再走格式校验，可先排除绝大多数 IPv4 串。
      */
     fun isIPv6Address(input: String?): Boolean {
         return input != null && input.contains(":") && Validator.isIpv6(input)

@@ -41,6 +41,7 @@ object QRCodeUtils {
      * @param logo 二维码中间的logo
      * @param ratio  logo所占比例 因为二维码的最大容错率为30%，所以建议ratio的范围小于0.3
      * @param errorCorrectionLevel
+     * 为什么走 hints 统一配置：字符集、容错、边距集中在一份映射里，生成口径可整体替换。
      */
     fun createQRCode(
         content: String,
@@ -68,6 +69,7 @@ object QRCodeUtils {
      * @param hints
      * @param codeColor 二维码的颜色
      * @return
+     * 为什么编码失败回 null：写码异常不打断调用流程，由上层按空图兜底展示。
      */
     fun createQRCode(
         content: String?,
@@ -187,6 +189,10 @@ object QRCodeUtils {
      * @param hints 解析编码类型
      * @return
      */
+    /**
+     * 解析图片编码；过大先压缩再交亮度源，避免大图占用过多内存。
+     * 为什么先缩后解：实拍原图分辨率常远高于识别所需，压缩不影响定位又能省内存。
+     */
     fun parseCodeResult(
         bitmap: Bitmap,
         reqWidth: Int = DEFAULT_REQ_WIDTH,
@@ -205,6 +211,10 @@ object QRCodeUtils {
      * @param source
      * @param hints
      * @return
+     */
+    /**
+     * 多策略解码：先正常二值化，失败再反色、逆时针旋转各试一次。
+     * 为什么叠反色/旋转兜底：实拍图常存在反白或方向偏转，单一二值化容易漏识别。
      */
     fun parseCodeResult(source: LuminanceSource?, hints: Map<DecodeHintType, Any?>?): Result? {
         var result: Result? = null
@@ -244,6 +254,10 @@ object QRCodeUtils {
      * @param reqWidth 请求目标宽度，如果实际图片宽度大于此值，会自动进行压缩处理，当 reqWidth 和 reqHeight都小于或等于0时，则不进行压缩处理
      * @param reqHeight 请求目标高度，如果实际图片高度大于此值，会自动进行压缩处理，当 reqWidth 和 reqHeight都小于或等于0时，则不进行压缩处理
      * @return
+     */
+    /**
+     * 解析二维码图片；限定二维码专用 hints，避免一维码规则参与干扰。
+     * 为什么单独入口：二维码与一维码的定位特征不同，分开设 hint 比全量通配更准。
      */
     fun parseQRCodeResult(
         bitmapPath: String?,
@@ -376,6 +390,10 @@ object QRCodeUtils {
      * @param textSize
      * @param codeColor
      * @return
+     */
+    /**
+     * 生成条形码；空内容直接回 null，不生成空条码图。
+     * 为什么先判空：条码内容为空时写码无意义，提前拦截比让编码器抛异常更稳。
      */
     fun createBarCode(
         content: String?,
