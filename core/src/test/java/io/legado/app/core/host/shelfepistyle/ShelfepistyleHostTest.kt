@@ -193,4 +193,25 @@ class ShelfepistyleHostTest {
         assertEquals(1, h.stats.clampedCount)
         assertEquals(2, h.stats.successCount)
     }
+
+    // 主路径：柱数等于下限 2 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `columns equal lower bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfepistyleEvent.SetColumns(2))
+        assertEquals(2, h.state.spec.columns)
+        assertEquals(ShelfepistyleMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：楣高等于上限 1200mm 不钳制，不计 clamped。
+    @Test
+    fun `architrave equal upper bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfepistyleEvent.SetColumns(6))
+        h.dispatch(ShelfepistyleEvent.SetDiameter(600))
+        h.dispatch(ShelfepistyleEvent.SetArchitrave(1200))
+        assertEquals(1200, h.state.spec.architraveMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
