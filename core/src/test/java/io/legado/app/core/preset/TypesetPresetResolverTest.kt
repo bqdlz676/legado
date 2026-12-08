@@ -6,8 +6,6 @@ import io.legado.app.core.preset.TypesetPresetResolver.PresetLayer
 import io.legado.app.core.preset.TypesetPresetResolver.ResolvedTypeset
 import io.legado.app.core.preset.TypesetPresetResolver.TypesetLayer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,8 +45,7 @@ class TypesetPresetResolverTest {
         val resolved = resolvedOf(decision)
         assertEquals(PresetLayer.DEFAULT, resolved.fontSize.source)
         assertEquals(0, resolved.fontSize.overriddenCount)
-        val fontSize = resolved.fontSize.value
-        assertNotNull(fontSize)
+        val fontSize = requireNotNull(resolved.fontSize.value) { "字号不应为空" }
         assertEquals(18.0, fontSize, 1e-9)
         assertEquals(PresetLayer.DEFAULT, resolved.fontFamily.source)
     }
@@ -69,8 +66,7 @@ class TypesetPresetResolverTest {
         val resolved = resolvedOf(decision)
         assertEquals(PresetLayer.DEVICE, resolved.fontSize.source)
         assertEquals(1, resolved.fontSize.overriddenCount)
-        val fontSize = resolved.fontSize.value
-        assertNotNull(fontSize)
+        val fontSize = requireNotNull(resolved.fontSize.value) { "字号不应为空" }
         assertEquals(16.0, fontSize, 1e-9)
     }
 
@@ -90,8 +86,7 @@ class TypesetPresetResolverTest {
         val resolved = resolvedOf(decision)
         assertEquals(PresetLayer.USER, resolved.fontSize.source)
         assertEquals(2, resolved.fontSize.overriddenCount)
-        val fontSize = resolved.fontSize.value
-        assertNotNull(fontSize)
+        val fontSize = requireNotNull(resolved.fontSize.value) { "字号不应为空" }
         assertEquals(20.0, fontSize, 1e-9)
     }
 
@@ -111,8 +106,7 @@ class TypesetPresetResolverTest {
         val resolved = resolvedOf(decision)
         assertEquals(PresetLayer.BOOK, resolved.fontSize.source)
         assertEquals(3, resolved.fontSize.overriddenCount)
-        val fontSize = resolved.fontSize.value
-        assertNotNull(fontSize)
+        val fontSize = requireNotNull(resolved.fontSize.value) { "字号不应为空" }
         assertEquals(22.0, fontSize, 1e-9)
     }
 
@@ -169,12 +163,10 @@ class TypesetPresetResolverTest {
             bookLayer = emptyLayer(),
         )
         val resolved = resolvedOf(decision)
-        val lineHeight = resolved.lineHeight.value
-        assertNotNull(lineHeight)
+        val lineHeight = requireNotNull(resolved.lineHeight.value) { "行距不应为空" }
         assertEquals(18.0, lineHeight, 1e-9)
         assertEquals(true, resolved.lineHeight.clamped)
-        val note = resolved.lineHeight.note
-        assertNotNull(note)
+        val note = requireNotNull(resolved.lineHeight.note) { "注释不应为空" }
         assertTrue(note.contains("行距"))
         assertTrue(resolved.traces.any { it.action == "clamp" && it.paramName == "行距" })
     }
@@ -193,8 +185,7 @@ class TypesetPresetResolverTest {
             bookLayer = emptyLayer(),
         )
         val resolved = resolvedOf(decision)
-        val paragraphSpacing = resolved.paragraphSpacing.value
-        assertNotNull(paragraphSpacing)
+        val paragraphSpacing = requireNotNull(resolved.paragraphSpacing.value) { "段距不应为空" }
         assertEquals(0.0, paragraphSpacing, 1e-9)
         assertEquals(true, resolved.paragraphSpacing.clamped)
         assertTrue(resolved.traces.any { it.action == "clamp" && it.paramName == "段距" })
@@ -215,10 +206,8 @@ class TypesetPresetResolverTest {
         )
         val resolved = resolvedOf(decision)
         val cap = TypesetPresetResolver.MIN_USABLE_WIDTH * TypesetPresetResolver.SIDE_MARGIN_MAX_RATIO
-        val marginLeft = resolved.marginLeft.value
-        val marginRight = resolved.marginRight.value
-        assertNotNull(marginLeft)
-        assertNotNull(marginRight)
+        val marginLeft = requireNotNull(resolved.marginLeft.value) { "左边距不应为空" }
+        val marginRight = requireNotNull(resolved.marginRight.value) { "右边距不应为空" }
         assertEquals(cap, marginLeft + marginRight, 1e-9)
         assertEquals(108.0, marginLeft, 1e-9)
         assertEquals(108.0, marginRight, 1e-9)
@@ -241,10 +230,8 @@ class TypesetPresetResolverTest {
             bookLayer = emptyLayer(),
         )
         val resolved = resolvedOf(decision)
-        val marginLeft = resolved.marginLeft.value
-        val marginRight = resolved.marginRight.value
-        assertNotNull(marginLeft)
-        assertNotNull(marginRight)
+        val marginLeft = requireNotNull(resolved.marginLeft.value) { "左边距不应为空" }
+        val marginRight = requireNotNull(resolved.marginRight.value) { "右边距不应为空" }
         assertEquals(0.0, marginLeft, 1e-9)
         assertEquals(true, resolved.marginLeft.clamped)
         assertEquals(20.0, marginRight, 1e-9)
@@ -284,8 +271,7 @@ class TypesetPresetResolverTest {
         )
         val invalid = decision as PresetDecision.FontSizeInvalid
         assertEquals(true, decision is PresetDecision.FontSizeInvalid)
-        assertNotNull(invalid.size)
-        assertEquals(0.0, invalid.size, 1e-9)
+        assertEquals(0.0, requireNotNull(invalid.size) { "字号不应为空" }, 1e-9)
     }
 
     /**
@@ -303,8 +289,7 @@ class TypesetPresetResolverTest {
         )
         val invalid = decision as PresetDecision.FontSizeInvalid
         assertEquals(true, decision is PresetDecision.FontSizeInvalid)
-        assertNotNull(invalid.size)
-        assertEquals(201.0, invalid.size, 1e-9)
+        assertEquals(201.0, requireNotNull(invalid.size) { "字号不应为空" }, 1e-9)
     }
 
     /**
@@ -322,8 +307,7 @@ class TypesetPresetResolverTest {
         )
         val invalid = decision as PresetDecision.DeviceTierInvalid
         assertEquals(true, decision is PresetDecision.DeviceTierInvalid)
-        assertNotNull(invalid.tierId)
-        assertEquals("ULTRA", invalid.tierId)
+        assertEquals("ULTRA", requireNotNull(invalid.tierId) { "档位标识不应为空" })
     }
 
     /**
@@ -362,8 +346,7 @@ class TypesetPresetResolverTest {
         )
         val resolved = resolvedOf(decision)
         assertEquals(PresetLayer.BOOK, resolved.fontSize.source)
-        val fontSize = resolved.fontSize.value
-        assertNotNull(fontSize)
+        val fontSize = requireNotNull(resolved.fontSize.value) { "字号不应为空" }
         assertEquals(24.0, fontSize, 1e-9)
         assertEquals(3, resolved.fontSize.overriddenCount)
     }
@@ -425,8 +408,7 @@ class TypesetPresetResolverTest {
         )
         val resolved = resolvedOf(decision)
         assertEquals(PresetLayer.DEVICE, resolved.fontSize.source)
-        val fontSize = resolved.fontSize.value
-        assertNotNull(fontSize)
+        val fontSize = requireNotNull(resolved.fontSize.value) { "字号不应为空" }
         assertEquals(17.0, fontSize, 1e-9)
     }
 }

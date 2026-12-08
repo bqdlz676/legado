@@ -1,7 +1,6 @@
 package io.legado.app.core.search
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -207,10 +206,9 @@ class BookSearchSchedulerTest {
         val o = outcome(v)
         assertEquals(true, o.oldCursorInvalidated)
         assertEquals(2, o.nextCursor)
-        val bp = o.breakpoint
-        assertNotNull("断点", bp)
-        assertEquals("new", bp!!.queryFingerprint)
-        assertEquals(0, bp!!.collectedHits)
+        val bp = requireNotNull(o.breakpoint) { "断点" }
+        assertEquals("new", bp.queryFingerprint)
+        assertEquals(0, bp.collectedHits)
     }
 
     @Test
@@ -221,9 +219,8 @@ class BookSearchSchedulerTest {
         val o = outcome(v)
         assertEquals(true, o.oldCursorInvalidated)
         assertEquals(2, o.nextCursor)
-        val bp = o.breakpoint
-        assertNotNull("断点", bp)
-        assertEquals(0, bp!!.collectedHits)
+        val bp = requireNotNull(o.breakpoint) { "断点" }
+        assertEquals(0, bp.collectedHits)
     }
 
     @Test
@@ -246,9 +243,8 @@ class BookSearchSchedulerTest {
     fun `续搜游标推进到下一章`() {
         val o = outcome(BookSearchScheduler.plan(req(batch = 3)))
         assertEquals(5, o.nextCursor)
-        val bp = o.breakpoint
-        assertNotNull("断点", bp)
-        assertEquals(5, bp!!.nextChapter)
+        val bp = requireNotNull(o.breakpoint) { "断点" }
+        assertEquals(5, bp.nextChapter)
     }
 
     @Test

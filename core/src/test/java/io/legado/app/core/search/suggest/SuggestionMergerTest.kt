@@ -2,7 +2,6 @@ package io.legado.app.core.search.suggest
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -41,9 +40,8 @@ class SuggestionMergerTest {
         assertEquals(900, top.score)
         assertEquals("字库补", top.source)
 
-        val trace = result.traces[SuggestionMerger.traceKey(SuggestKind.Char, "ren")]
-        assertNotNull("跨域压制痕", trace)
-        assertEquals(1, trace!!.suppressed.size)
+        val trace = requireNotNull(result.traces[SuggestionMerger.traceKey(SuggestKind.Char, "ren")]) { "跨域压制痕" }
+        assertEquals(1, trace.suppressed.size)
         assertEquals("字库", trace.suppressed.single().source)
         assertEquals(700, trace.suppressed.single().score)
     }

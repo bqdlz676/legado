@@ -2,7 +2,6 @@ package io.legado.app.core.timeline.topic
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -123,9 +122,8 @@ class RouteLineTest {
             null,
         )
         val segment = line.segments.first()
-        val startLon = segment.points.first().lon
-        assertNotNull("起点坐标由登记册补回", startLon)
-        assertEquals("起点坐标由登记册补回", 6.6414, startLon!!, 0.0001)
+        val startLon = requireNotNull(segment.points.first().lon) { "起点坐标由登记册补回" }
+        assertEquals("起点坐标由登记册补回", 6.6414, startLon, 0.0001)
         assertEquals("终点登记册缺考仍记断档", true, segment.hasGap)
         assertEquals("仅终点一个缺考槽位", 1, line.gapNodeCount)
     }

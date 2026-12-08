@@ -1,7 +1,6 @@
 package io.legado.app.core.search
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -45,9 +44,8 @@ class SearchRecallRankerTest {
         val entry = entriesOf(result).single()
         assertEquals("a", entry.candidate.id)
         assertEquals(1.0f, entry.totalScore, 1e-6f)
-        val titleScore = entry.dimensionScores[MatchField.TITLE]
-        assertNotNull("标题维度得分", titleScore)
-        assertEquals(1.0f, titleScore!!, 1e-6f)
+        val titleScore = requireNotNull(entry.dimensionScores[MatchField.TITLE]) { "标题维度得分" }
+        assertEquals(1.0f, titleScore, 1e-6f)
         assertEquals(setOf(MatchReason.EXACT_CONTAIN), entry.reasons)
         assertEquals(false, entry.corrected)
     }

@@ -1,7 +1,6 @@
 package io.legado.app.core.stats
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -97,7 +96,7 @@ class MonthlyReviewComposerTest {
         assertEquals(true, one.needsFallback)
         assertEquals("review.fallback.minutes", one.textKey)
         assertEquals("", one.formattedValue)
-        assertNotNull(one.numericValue)
+        requireNotNull(one.numericValue) { "隐藏兜底也应带数值位" }
 
         val zero = compose(stats(minutes = 0)).sections.on(ReviewDimension.MINUTES)
         assertEquals(ReviewTier.HIDDEN, zero.tier)

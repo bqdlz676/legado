@@ -2,7 +2,6 @@ package io.legado.app.core.stats.hourband.dist
 
 import io.legado.app.core.stats.hourband.slot.HourSlot
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -62,7 +61,7 @@ class DistTest {
 
     @Test
     fun `峰值格取最大秒数`() {
-        val peak = assertNotNull(HourPeak.analyze(mainHistogram()).peak)
+        val peak = requireNotNull(HourPeak.analyze(mainHistogram()).peak) { "峰值格应在场" }
         assertEquals(21, peak.hour)
         assertEquals(600, peak.seconds)
     }
@@ -73,13 +72,13 @@ class DistTest {
             listOf(entry(5, 500), entry(18, 500)),
             0,
         )
-        val peak = assertNotNull(HourPeak.analyze(hist).peak)
+        val peak = requireNotNull(HourPeak.analyze(hist).peak) { "峰值格应在场" }
         assertEquals(5, peak.hour)
     }
 
     @Test
     fun `谷值取最小含零格`() {
-        val trough = assertNotNull(HourPeak.analyze(mainHistogram()).trough)
+        val trough = requireNotNull(HourPeak.analyze(mainHistogram()).trough) { "谷值格应在场" }
         assertEquals(0, trough.hour)
         assertEquals(0, trough.seconds)
     }
@@ -92,7 +91,7 @@ class DistTest {
             listOf(entry(10, 200), entry(15, 200), entry(20, 500)),
             0,
         )
-        val trough = assertNotNull(HourPeak.analyze(hist).trough)
+        val trough = requireNotNull(HourPeak.analyze(hist).trough) { "谷值格应在场" }
         assertEquals(0, trough.hour)
         assertEquals(0L, trough.seconds)
     }

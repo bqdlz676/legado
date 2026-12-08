@@ -3,7 +3,6 @@ package io.legado.app.core.data.source
 import io.legado.app.core.data.DataDomain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -45,12 +44,11 @@ class AssetResolverTest {
     @Test
     fun `清单缺失 在场文件落Unlisted 降级可读`() {
         val resolver = resolverWith(mapOf("entity/measure.tsv" to ByteArray(33)), null)
-        val asset = resolver.resolve(DataDomain.MEASURE, "entity/measure.tsv")
-        assertNotNull("解析结果不应为 null", asset)
-        assertEquals("清单缺失应 Unlisted", ResolveStatus.Unlisted, asset!!.status)
+        val asset = requireNotNull(resolver.resolve(DataDomain.MEASURE, "entity/measure.tsv")) { "解析结果不应为 null" }
+        assertEquals("清单缺失应 Unlisted", ResolveStatus.Unlisted, asset.status)
         assertTrue("Unlisted 仍应带可读句柄", asset.handle != null)
         assertNull("Unlisted 无清单条目", asset.manifest)
-        assertNotNull("降级原因应留痕", asset.degradeReason)
+        requireNotNull(asset.degradeReason) { "降级原因应留痕" }
         assertFalse("Unlisted 不应标 healthy", asset.healthy)
     }
 
@@ -58,22 +56,20 @@ class AssetResolverTest {
     fun `域未登记 契约与清单双缺 降级可读`() {
         val resolver = resolverWith(mapOf("entity/animal.tsv" to ByteArray(20)), twoEntryManifest)
         // PERSON 域下查 animal 表：注册表契约无此资产，清单条目里也没有此路径。
-        val asset = resolver.resolve(DataDomain.PERSON, "entity/animal.tsv")
-        assertNotNull("解析结果不应为 null", asset)
-        assertEquals("双缺应 Unlisted", ResolveStatus.Unlisted, asset!!.status)
+        val asset = requireNotNull(resolver.resolve(DataDomain.PERSON, "entity/animal.tsv")) { "解析结果不应为 null" }
+        assertEquals("双缺应 Unlisted", ResolveStatus.Unlisted, asset.status)
         assertNull("契约未登记应为 null", asset.contract)
         assertTrue("未登记仍应带可读句柄", asset.handle != null)
-        assertNotNull("降级原因应留痕", asset.degradeReason)
+        requireNotNull(asset.degradeReason) { "降级原因应留痕" }
     }
 
     @Test
     fun `文件缺失 落Missing 句柄null并记issue`() {
         val resolver = resolverWith(emptyMap(), twoEntryManifest)
-        val asset = resolver.resolve(DataDomain.CURRENCY, "entity/currency.tsv")
-        assertNotNull("Missing 也应返回结果对象", asset)
-        assertEquals("文件缺失应 Missing", ResolveStatus.Missing, asset!!.status)
+        val asset = requireNotNull(resolver.resolve(DataDomain.CURRENCY, "entity/currency.tsv")) { "Missing 也应返回结果对象" }
+        assertEquals("文件缺失应 Missing", ResolveStatus.Missing, asset.status)
         assertNull("Missing 句柄应为 null", asset.handle)
-        assertNotNull("降级原因应留痕", asset.degradeReason)
+        requireNotNull(asset.degradeReason) { "降级原因应留痕" }
         val snapshot = resolver.degradationSnapshot()
         assertTrue("Missing 应记入降级缓冲", snapshot.any { it.path == "entity/currency.tsv" })
     }
@@ -81,10 +77,10 @@ class AssetResolverTest {
     @Test
     fun `字节数漂移 落Drifted 可读并记issue`() {
         val resolver = resolverWith(mapOf("entity/measure.tsv" to ByteArray(40)), twoEntryManifest)
-        val asset = resolver.resolve(DataDomain.MEASURE, "entity/measure.tsv")
-        assertEquals("字节不符应 Drifted", ResolveStatus.Drifted, asset!!.status)
+        val asset = requireNotNull(resolver.resolve(DataDomain.MEASURE, "entity/measure.tsv")) { "解析结果不应为 null" }
+        assertEquals("字节不符应 Drifted", ResolveStatus.Drifted, asset.status)
         assertTrue("Drifted 仍应带可读句柄", asset.handle != null)
-        assertNotNull("漂移原因应留痕", asset.degradeReason)
+        requireNotNull(asset.degradeReason) { "漂移原因应留痕" }
         val snapshot = resolver.degradationSnapshot()
         assertTrue("Drifted 应记入降级缓冲", snapshot.any { it.path == "entity/measure.tsv" })
     }
@@ -92,11 +88,11 @@ class AssetResolverTest {
     @Test
     fun `正常路径 清单登记且字节相符 标healthy`() {
         val resolver = resolverWith(mapOf("entity/measure.tsv" to ByteArray(33)), twoEntryManifest)
-        val asset = resolver.resolve(DataDomain.MEASURE, "entity/measure.tsv")
-        assertEquals("相符应 Healthy", ResolveStatus.Healthy, asset!!.status)
+        val asset = requireNotNull(resolver.resolve(DataDomain.MEASURE, "entity/measure.tsv")) { "解析结果不应为 null" }
+        assertEquals("相符应 Healthy", ResolveStatus.Healthy, asset.status)
         assertTrue("Healthy 应标 healthy", asset.healthy)
         assertNull("Healthy 无降级原因", asset.degradeReason)
-        assertNotNull("Healthy 应带清单条目", asset.manifest)
+        requireNotNull(asset.manifest) { "Healthy 应带清单条目" }
     }
 
     @Test
@@ -104,7 +100,7 @@ class AssetResolverTest {
         val assetsDir = locateAssetsDir()
         assumeTrue("测试环境无仓内 assets 目录，跳过真实资产抽样", assetsDir != null)
 
-        val source = FileAssetSource(assetsDir!!)
+        val source = FileAssetSource(requireNotNull(assetsDir) { "测试环境无仓内 assets 目录" })
         val catalog = ManifestCatalog.load(source)
         assertTrue("真实清单应在场", catalog.available)
         val resolver = AssetResolver(source, catalog)
@@ -136,13 +132,12 @@ class AssetResolverTest {
         assertEquals("抽样应正好 20 条", 20, sample.size)
 
         for ((path, domain) in sample) {
-            assertNotNull("清单应登记 $path", catalog.entryOf(path))
+            requireNotNull(catalog.entryOf(path)) { "清单应登记 $path" }
             val check = catalog.verifySize(path, source)
             assertTrue("字节核对应 Match 或 Drifted：$path",
                 check is SizeCheck.Match || check is SizeCheck.Drifted)
-            val asset = resolver.resolve(domain, path)
-            assertNotNull("解析结果不应为 null：$path", asset)
-            assertNotNull("应带可读句柄：$path", asset!!.handle)
+            val asset = requireNotNull(resolver.resolve(domain, path)) { "解析结果不应为 null：$path" }
+            requireNotNull(asset.handle) { "应带可读句柄：$path" }
             // 仅字节相符才标 healthy；实测漂移件降级可读，issue 已入降级缓冲。
             if (check is SizeCheck.Match) assertTrue("相符应标 healthy：$path", asset.healthy)
         }

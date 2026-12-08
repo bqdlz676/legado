@@ -218,7 +218,8 @@ class PrefetchWindowPlannerTest {
         val missing = plan.ordered.first { it.chapterIndex == 4 }
         assertEquals(200L, missing.estimatedBytes)
         assertEquals(true, plan.bytesEstimated)
-        assertTrue(plan.estimateNote!!.contains("均值"))
+        val estimateNote = requireNotNull(plan.estimateNote) { "估算留痕应在场" }
+        assertTrue(estimateNote.contains("均值"))
     }
 
     @Test
@@ -229,7 +230,8 @@ class PrefetchWindowPlannerTest {
             PrefetchWindowPlanner.FALLBACK_CHAPTER_BYTES,
             plan.ordered.first().estimatedBytes,
         )
-        assertTrue(plan.estimateNote!!.contains("兜底"))
+        val estimateNote = requireNotNull(plan.estimateNote) { "估算留痕应在场" }
+        assertTrue(estimateNote.contains("兜底"))
     }
 
     @Test

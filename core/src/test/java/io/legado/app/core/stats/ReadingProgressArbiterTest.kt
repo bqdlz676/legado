@@ -7,7 +7,6 @@ import io.legado.app.core.stats.ReadingProgressArbiter.ReaderPosition
 import io.legado.app.core.stats.ReadingProgressArbiter.Volume
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -183,23 +182,19 @@ class ReadingProgressArbiterTest {
     @Test
     fun `口径切换换算含标点侧给剔除后与按页等价比`() {
         val r = ready(arbiter(standardCounts(), 1, 100, ProgressCaliber.WITH_PUNCT))
-        val stripped = r.otherCaliberPercents[ProgressCaliber.STRIPPED]
-        assertNotNull("剔除后口径换算", stripped)
-        assertEquals(50.0, stripped!!, DELTA)
-        val byPage = r.otherCaliberPercents[ProgressCaliber.BY_PAGE]
-        assertNotNull("按页口径换算", byPage)
-        assertEquals(58.33, byPage!!, DELTA)
+        val stripped = requireNotNull(r.otherCaliberPercents[ProgressCaliber.STRIPPED]) { "剔除后口径换算" }
+        assertEquals(50.0, stripped, DELTA)
+        val byPage = requireNotNull(r.otherCaliberPercents[ProgressCaliber.BY_PAGE]) { "按页口径换算" }
+        assertEquals(58.33, byPage, DELTA)
     }
 
     @Test
     fun `口径切到不含标点侧换算回含标点与按页`() {
         val r = ready(arbiter(standardCounts(), 1, 80, ProgressCaliber.STRIPPED))
-        val withPunct = r.otherCaliberPercents[ProgressCaliber.WITH_PUNCT]
-        assertNotNull("含标点口径换算", withPunct)
-        assertEquals(50.0, withPunct!!, DELTA)
-        val byPage = r.otherCaliberPercents[ProgressCaliber.BY_PAGE]
-        assertNotNull("按页口径换算", byPage)
-        assertEquals(58.33, byPage!!, DELTA)
+        val withPunct = requireNotNull(r.otherCaliberPercents[ProgressCaliber.WITH_PUNCT]) { "含标点口径换算" }
+        assertEquals(50.0, withPunct, DELTA)
+        val byPage = requireNotNull(r.otherCaliberPercents[ProgressCaliber.BY_PAGE]) { "按页口径换算" }
+        assertEquals(58.33, byPage, DELTA)
     }
 
     @Test

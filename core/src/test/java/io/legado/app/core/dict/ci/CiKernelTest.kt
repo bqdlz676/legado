@@ -2,7 +2,6 @@ package io.legado.app.core.dict.ci
 
 import io.legado.app.core.data.source.DegradationLog
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -133,7 +132,7 @@ class CiKernelTest {
     @Test
     fun exactHitAndMiss() {
         val lookup = CiLookup.from(buildStore())
-        val hit = assertNotNull(lookup.exact("天下"))
+        val hit = requireNotNull(lookup.exact("天下")) { "命中条目应查到" }
         assertEquals("指中国；世间", hit.gloss)
         assertEquals("天", hit.headChar)
         assertNull(lookup.exact("不存在的词"))

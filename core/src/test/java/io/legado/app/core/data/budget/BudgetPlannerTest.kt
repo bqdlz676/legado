@@ -2,7 +2,6 @@ package io.legado.app.core.data.budget
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -45,8 +44,8 @@ class BudgetPlannerTest {
             ),
             device = device(heap = 600),
         )
-        val high = assertNotNull(plan.entryOf("high"))
-        val low = assertNotNull(plan.entryOf("low"))
+        val high = requireNotNull(plan.entryOf("high")) { "高位诉求应入档" }
+        val low = requireNotNull(plan.entryOf("low")) { "低位诉求应入档" }
         assertEquals(ResidentTier.RESIDENT, high.tier)
         assertEquals(false, low.tier == ResidentTier.RESIDENT)
         assertTrue(BudgetVerdict.canResident(plan, "high"))
@@ -63,8 +62,8 @@ class BudgetPlannerTest {
             ),
             device = device(heap = 400),
         )
-        val small = assertNotNull(plan.entryOf("small"))
-        val big = assertNotNull(plan.entryOf("big"))
+        val small = requireNotNull(plan.entryOf("small")) { "小字节诉求应入档" }
+        val big = requireNotNull(plan.entryOf("big")) { "大字节诉求应入档" }
         assertEquals(ResidentTier.RESIDENT, small.tier)
         assertEquals(false, big.tier == ResidentTier.RESIDENT)
     }
@@ -79,7 +78,7 @@ class BudgetPlannerTest {
             ),
             device = device(heap = 500),
         )
-        val big = assertNotNull(plan.entryOf("big"))
+        val big = requireNotNull(plan.entryOf("big")) { "溢出诉求应入档" }
         assertEquals(ResidentTier.INDEX_ONLY, big.tier)
         assertEquals(100L, big.usedBytes)
     }
@@ -93,7 +92,7 @@ class BudgetPlannerTest {
             ),
             device = device(heap = 100),
         )
-        val huge = assertNotNull(plan.entryOf("huge"))
+        val huge = requireNotNull(plan.entryOf("huge")) { "超量诉求应入档" }
         assertEquals(ResidentTier.ON_DEMAND, huge.tier)
         assertEquals(0L, huge.usedBytes)
         assertEquals(100L, huge.indexShortfallBytes)
@@ -141,8 +140,7 @@ class BudgetPlannerTest {
             device = device(heap = 600),
         )
         assertFalse(BudgetVerdict.canResident(plan, "victim"))
-        val why = BudgetVerdict.whyNot(plan, "victim")
-        assertNotNull(why)
+        val why = requireNotNull(BudgetVerdict.whyNot(plan, "victim")) { "whyNot 应留痕原因句" }
         assertTrue(why.contains("300"))
         assertTrue(why.contains("blocker"))
         assertEquals(null, BudgetVerdict.whyNot(plan, "blocker"))
@@ -179,7 +177,7 @@ class BudgetPlannerTest {
             ),
             device = device(heap = 1000),
         )
-        val lazy = assertNotNull(plan.entryOf("lazy"))
+        val lazy = requireNotNull(plan.entryOf("lazy")) { "未常驻诉求应入档" }
         assertEquals(false, lazy.tier == ResidentTier.RESIDENT)
         assertEquals(ResidentTier.INDEX_ONLY, lazy.tier)
     }

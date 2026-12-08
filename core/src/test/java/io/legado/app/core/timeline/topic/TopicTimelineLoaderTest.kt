@@ -1,7 +1,6 @@
 package io.legado.app.core.timeline.topic
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -114,12 +113,10 @@ class TopicTimelineLoaderTest {
         val cpc = loader.entries.first { it.topic == "cpc" }
         assertEquals(TimelineKind.EVENT, cpc.kind)
         assertEquals("detail 缺考回落 summary", "一大召开。", cpc.detail)
-        val cpcLon = cpc.lon
-        val cpcLat = cpc.lat
-        assertNotNull("经度回落 lng", cpcLon)
-        assertNotNull("纬度保留", cpcLat)
-        assertEquals("经度回落 lng", 121.47, cpcLon!!, 0.0001)
-        assertEquals("纬度保留", 31.23, cpcLat!!, 0.0001)
+        val cpcLon = requireNotNull(cpc.lon) { "经度回落 lng" }
+        val cpcLat = requireNotNull(cpc.lat) { "纬度保留" }
+        assertEquals("经度回落 lng", 121.47, cpcLon, 0.0001)
+        assertEquals("纬度保留", 31.23, cpcLat, 0.0001)
         assertEquals("日字段保留", 23, cpc.day)
     }
 

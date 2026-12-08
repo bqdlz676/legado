@@ -121,7 +121,7 @@ class TsvTableTest {
     fun `集成测 真实干支日表表头与行数对账`() {
         val text = ParseTestAssets.readText("calendar/ganzhi_days.tsv")
         assumeTrue("干支日表未随包注入，跳过集成测", text != null)
-        val table = TsvTableParser.parse(text!!)
+        val table = TsvTableParser.parse(requireNotNull(text) { "干支日表文本应在场" })
         assertEquals(
             listOf("date", "ganzhi_day", "weekday", "julian_day"),
             table.header,

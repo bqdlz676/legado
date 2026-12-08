@@ -41,9 +41,9 @@ class MeasureCurrencyTablesTest {
     @Test
     fun `同基准量纲 线性换算`() {
         val tables = load()
-        val result = tables.convert(2.0, "亩（东汉）", "亩（周）")
+        val result = requireNotNull(tables.convert(2.0, "亩（东汉）", "亩（周）")) { "同基准应折算成功" }
         val expected = 2.0 * 489.7 / 192.1
-        assertEquals(expected, result!!, 1e-9)
+        assertEquals(expected, result, 1e-9)
     }
 
     /** 跨量纲拒折：面积对长度 / 重量不硬折算，返回 null。 */

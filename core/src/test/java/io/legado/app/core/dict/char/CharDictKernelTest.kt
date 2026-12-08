@@ -2,7 +2,6 @@ package io.legado.app.core.dict.char
 
 import io.legado.app.core.data.source.DegradationLog
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,7 +34,7 @@ class CharDictKernelTest {
         val index = CharDictIndex.build(
             loader(cnRows("# ch\tpy\tmean", "一\tyī\t数词最小正整数")),
         )
-        val entry = assertNotNull(index.of("一"))
+        val entry = requireNotNull(index.of("一")) { "在册字应查到条目" }
         assertEquals(listOf("yī"), entry.pinyin)
         assertEquals("数词最小正整数", entry.gloss)
         assertNull(entry.radical)
@@ -52,7 +51,7 @@ class CharDictKernelTest {
             pinyin to listOf("行\txíng,háng,xìng\tkangxi;unihan\thigh"),
         )
         val index = CharDictIndex.build(loader(rows))
-        val entry = assertNotNull(index.of("行"))
+        val entry = requireNotNull(index.of("行")) { "在册字应查到条目" }
         assertEquals(listOf("xíng", "háng", "xìng"), entry.pinyin)
         assertEquals("道路", entry.gloss)
     }
@@ -71,7 +70,7 @@ class CharDictKernelTest {
             ),
         )
         val index = CharDictIndex.build(loader(rows))
-        val entry = assertNotNull(index.of("丘"))
+        val entry = requireNotNull(index.of("丘")) { "在册字应查到条目" }
         assertEquals(listOf("㐀", "㐁"), entry.variants)
     }
 
@@ -90,7 +89,7 @@ class CharDictKernelTest {
         )
         val index = CharDictIndex.build(loader(rows))
         assertEquals(2, index.skipped)
-        assertNotNull(index.of("七"))
+        requireNotNull(index.of("七")) { "在册字应查到条目" }
     }
 
     // ---- ⑤ 缺文件空索引且记日志 ----
@@ -184,6 +183,6 @@ class CharDictKernelTest {
             loader(cnRows("# ch\tpy\tmean", "丁\tdīnɡ\t象形钉子")),
         )
         assertEquals(0, index.skipped)
-        assertNotNull(index.of("丁"))
+        requireNotNull(index.of("丁")) { "在册字应查到条目" }
     }
 }
