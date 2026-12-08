@@ -24,7 +24,11 @@ class DictlayerHost {
         reason = "",
     )
 
-    /** 投递一个定位事件，返回迁移回执。 */
+    /**
+     * 投递一个定位事件，返回迁移回执。
+     * 为什么事件收口在这一个入口：校验、水平居中夹边与上下翻转只此一处改内部锚点，
+     * 外部不就地改坐标，保证 Ready/Degraded/Empty/Failed 四态与朝向判定口径一致。
+     */
     fun accept(event: LayerEvent): LayerPlacement = when (event) {
         is LayerEvent.Place -> place(
             event.rect,

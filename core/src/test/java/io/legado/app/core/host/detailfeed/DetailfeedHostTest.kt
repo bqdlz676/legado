@@ -152,4 +152,51 @@ class DetailfeedHostTest {
         val emptySnap = DetailfeedStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains cumulative counters but clears flow`() {
+        val h = DetailfeedHost()
+        h.dispatch(DetailfeedEvent.AddEntry("keep", FeedKind.Chapter, 33, "保留"))
+        h.dispatch(DetailfeedEvent.AddEntry("", FeedKind.Tag, 50, "丢弃"))
+        h.dispatch(DetailfeedEvent.Reset)
+        assertEquals(1, h.stats.snapshot()["successCount"])
+        assertEquals(1, h.stats.snapshot()["rejectedCount"])
+        assertEquals(1, h.stats.snapshot()["droppedCount"])
+        assertEquals(0, h.state.accepted)
+        assertEquals(0, h.state.totalWeight)
+    }
+
+    @Test
+    fun `mixed batch tallies event success clamped rejected assembled`() {
+        val h = DetailfeedHost()
+        h.dispatch(DetailfeedEvent.AddEntry("ok1", FeedKind.Tag, 10, "甲"))
+        h.dispatch(DetailfeedEvent.AddEntry("low", FeedKind.Tag, -40, "低位"))
+        h.dispatch(DetailfeedEvent.AddEntry("", FeedKind.Tag, 50, "丢弃"))
+        h.dispatch(DetailfeedEvent.ReplaceAll(listOf(FeedEntry("n1", FeedKind.Chapter, 60, "新章节"))))
+        val snap = h.stats.snapshot()
+        assertEquals(4, snap["eventTotal"])
+        assertEquals(3, snap["successCount"])
+        assertEquals(1, snap["clampedCount"])
+        assertEquals(1, snap["rejectedCount"])
+        assertEquals(1, snap["droppedCount"])
+        assertEquals(1, snap["assembledCount"])
+    }
+
+    @Test
+    fun `replace all with clamped entry keeps degraded and clamped count`() {
+        val h = DetailfeedHost()
+        h.dispatch(DetailfeedEvent.ReplaceAll(listOf(FeedEntry("n1", FeedKind.Tag, 5000, "高位"))))
+        assertEquals(DetailfeedStage.Degraded, h.stage)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(1000, h.state.items[0].entry.weight)
+    }
+
+    @Test
+    fun `empty replace batch leaves total weight at zero`() {
+        val h = DetailfeedHost()
+        h.dispatch(DetailfeedEvent.AddEntry("x", FeedKind.Tag, 10, "条目"))
+        h.dispatch(DetailfeedEvent.ReplaceAll(emptyList()))
+        assertEquals(0, h.state.totalWeight)
+        assertEquals(0, h.state.accepted)
+    }
 }

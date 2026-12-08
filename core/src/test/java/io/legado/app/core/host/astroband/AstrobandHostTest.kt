@@ -123,4 +123,33 @@ class AstrobandHostTest {
         val empty = AstrobandStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains invalid and clamped counters`() {
+        val h = hostWith(-3, 100)
+        h.dispatch(AstrobandEvent.DataMissing("节气表断了"))
+        h.dispatch(AstrobandEvent.Reset)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(1, h.stats.invalidCount)
+        assertTrue(h.state.entries.isEmpty())
+        assertEquals(BandStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `mixed batch located and clamped tallies`() {
+        val h = hostWith(10, 200, 400)
+        assertEquals(3, h.state.locatedCount)
+        assertEquals(1, h.state.clampedCount)
+        assertEquals(1, h.stats.snapshot()["eventTotal"])
+        assertEquals(0, h.stats.snapshot()["dedupedCount"])
+        assertEquals(0, h.stats.snapshot()["unknownCount"])
+    }
+
+    @Test
+    fun `data missing after ready lands failed with reason`() {
+        val h = hostWith(10)
+        h.dispatch(AstrobandEvent.DataMissing("源缺失"))
+        assertEquals(BandStage.Failed, h.stage)
+        assertTrue(h.reason?.isNotBlank() == true)
+    }
 }

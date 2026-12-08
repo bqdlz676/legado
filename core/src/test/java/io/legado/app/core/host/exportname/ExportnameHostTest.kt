@@ -146,4 +146,47 @@ class ExportnameHostTest {
         assertEquals(2, snap.composed)
         assertEquals(5, s.snapshot().composed)
     }
+
+    @Test
+    fun `reset retains composed sanitized counters`() {
+        val h = host()
+        compose(h, title = "庄子")
+        compose(h, title = "a/b")
+        h.dispatch(NameEvent.Reset)
+        assertEquals(2, h.stats.snapshot().composed)
+        assertEquals(1, h.stats.snapshot().sanitized)
+        assertEquals("", h.result.fileName)
+        assertEquals(NameStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `data missing empty reason falls back to source missing`() {
+        val h = host()
+        h.dispatch(NameEvent.DataMissing(""))
+        assertEquals(NameStage.Failed, h.stage)
+        assertEquals("source-missing", h.reason)
+        assertEquals("", h.result.fileName)
+    }
+
+    @Test
+    fun `stats merge fieldwise and empty baseline zero`() {
+        val a = ExportnameStats.Empty.bumpComposed(2).bumpSanitized(1)
+        val b = ExportnameStats.Empty.bumpComposed(3).bumpFallback(1)
+        val merged = a.merge(b)
+        assertEquals(5, merged.snapshot().composed)
+        assertEquals(1, merged.snapshot().sanitized)
+        assertEquals(1, merged.snapshot().fallbackUsed)
+        assertTrue(ExportnameStats.Empty.snapshot().eventTotal == 0)
+    }
+
+    @Test
+    fun `mixed batch event total and composed tally`() {
+        val h = host()
+        compose(h)
+        compose(h, title = "a/b")
+        h.dispatch(NameEvent.DataMissing("断了"))
+        val snap = h.stats.snapshot()
+        assertEquals(3, snap.eventTotal)
+        assertEquals(2, snap.composed)
+    }
 }
