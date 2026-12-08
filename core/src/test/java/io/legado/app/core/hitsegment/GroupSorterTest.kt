@@ -1,5 +1,5 @@
 // 分组验收：空组丢弃、排序降序与同数字典序、双上限不裁；仅用 JUnit
-package io.legado.app.core.hitsegment.list
+package io.legado.app.core.hitsegment
 
 import io.legado.app.core.hitsegment.context.ContextWindow
 import io.legado.app.core.hitsegment.find.HitRange

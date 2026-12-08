@@ -1,4 +1,4 @@
-package io.legado.app.core.covercolor.sample
+package io.legado.app.core.covercolor
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

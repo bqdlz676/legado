@@ -1,4 +1,4 @@
-package io.legado.app.core.covercolor.pick
+package io.legado.app.core.covercolor
 
 import io.legado.app.core.covercolor.sample.Histogram
 import io.legado.app.core.covercolor.sample.HistogramBuilder
