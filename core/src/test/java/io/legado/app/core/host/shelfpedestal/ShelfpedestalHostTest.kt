@@ -154,4 +154,24 @@ class ShelfpedestalHostTest {
         val emptySnap = ShelfpedestalStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：基座高等于下限 40mm 不钳制，回读规格值，标记 PLAIN，不计 clamped。
+    @Test
+    fun `base equal lower bound clamps neither`() {
+        val h = ShelfpedestalHost()
+        h.dispatch(ShelfpedestalEvent.SetBase(40f))
+        assertEquals(40f, h.state.spec.baseHeightMm, 1e-4f)
+        assertEquals(ShelfpedestalMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：总重等于上限 200kg 不钳制，回读总重，不计 clamped。
+    @Test
+    fun `weight equal upper bound clamps neither`() {
+        val h = ShelfpedestalHost()
+        h.dispatch(ShelfpedestalEvent.SetBase(150f))
+        h.dispatch(ShelfpedestalEvent.SetWeight(200f))
+        assertEquals(200f, h.state.spec.totalWeightKg, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

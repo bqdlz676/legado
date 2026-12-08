@@ -114,4 +114,30 @@ class ShelfperibolosHostTest {
         assertTrue(h.stats.eventTotal > 0)
         assertTrue(ShelfperibolosStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：书脊宽等于下限 1px 不钳制，落 10 列，不计 clamped。
+    @Test
+    fun `spine equal lower bound clamps neither`() {
+        val h = ShelfperibolosHost()
+        h.dispatch(PeribolosEvent.SetCanvas(100f))
+        h.dispatch(PeribolosEvent.SetSpine(1))
+        h.dispatch(PeribolosEvent.SetGap(10f))
+        h.dispatch(PeribolosEvent.Pack)
+        assertEquals(10, h.state.columns)
+        assertEquals(100f, h.state.occupiedPx, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：屏宽等于上限 4096px 不钳制，落 136 列，不计 clamped。
+    @Test
+    fun `canvas equal upper bound clamps neither`() {
+        val h = ShelfperibolosHost()
+        h.dispatch(PeribolosEvent.SetCanvas(4096f))
+        h.dispatch(PeribolosEvent.SetSpine(20f))
+        h.dispatch(PeribolosEvent.SetGap(10f))
+        h.dispatch(PeribolosEvent.Pack)
+        assertEquals(136, h.state.columns)
+        assertEquals(4070f, h.state.occupiedPx, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

@@ -8,7 +8,8 @@ import io.legado.app.core.host.shelfperibolos.ShelfperibolosStats
 import kotlin.math.floor
 
 /**
- * 外沿排布状态机迁移器（纯 JVM，可单测；事件进、快照出；不依赖系统时钟、不碰平台类型）。
+ * 外沿排布状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，规格钳制、
+ * 列数与留白折算收口在本类，接线侧只能发事件不能就地改状态；不依赖系统时钟、不碰平台类型）。
  * 判据：① n=floor((W+g)/(s+g))，W<s 时 n=0；② 留白=余量/2；③ 占用=n×s+(n-1)×g；
  * ④ 规格越界钳制计 clamped；⑤ 零列 Pack 被拒；⑥ 四态 Ready/Degraded/Empty/Failed。
  */
