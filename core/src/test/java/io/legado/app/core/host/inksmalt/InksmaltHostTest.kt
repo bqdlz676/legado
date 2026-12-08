@@ -174,4 +174,29 @@ class InksmaltHostTest {
         assertFalse(h.state.purpling)
         assertEquals(InksmaltStage.Ready, h.stage)
     }
+
+    @Test
+    fun `failed reason names cobalt field`() {
+        val h = InksmaltHost()
+        h.dispatch(InksmaltEvent.SetCobalt(Float.NaN))
+        assertTrue(h.reason!!.contains("钴料量"))
+    }
+
+    @Test
+    fun `failed reason names temp field`() {
+        val h = InksmaltHost()
+        h.dispatch(InksmaltEvent.SetCobalt(30f))
+        h.dispatch(InksmaltEvent.SetTemp(Float.NaN))
+        assertTrue(h.reason!!.contains("烧成温"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InksmaltHost()
+        h.dispatch(InksmaltEvent.SetCobalt(Float.POSITIVE_INFINITY))
+        h.dispatch(InksmaltEvent.Reset)
+        assertEquals(InksmaltStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InksmaltMark.PLAIN, h.lastMark)
+    }
 }

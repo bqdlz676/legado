@@ -182,4 +182,23 @@ class Inkslate2HostTest {
         val emptySnap = Inkslate2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names glue field`() {
+        val h = Inkslate2Host()
+        h.dispatch(Inkslate2Event.SetStone(10))
+        h.dispatch(Inkslate2Event.SetGlue(Float.NaN))
+        assertTrue(h.reason!!.contains("胶比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkslate2Host()
+        h.dispatch(Inkslate2Event.SetStone(10))
+        h.dispatch(Inkslate2Event.SetGlue(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkslate2Event.Reset)
+        assertEquals(Inkslate2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkslate2Mark.PLAIN, h.lastMark)
+    }
 }
