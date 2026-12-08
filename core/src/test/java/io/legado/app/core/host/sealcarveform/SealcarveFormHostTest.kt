@@ -198,4 +198,20 @@ class SealcarveFormHostTest {
         assertEquals(0.5, stats.successRate(), 0.0001)
         assertEquals(FormErrorCode.EMPTY_SIDE, stats.lastFailedCode)
     }
+
+    // 主路径：十三字超十二字阈值，归丛印体裁。
+    @Test
+    fun `thirteen chars grade as cluster seal`() {
+        val result = host.evaluate(FormSpec(25.0, 9.0, 13))
+        val layout = (result as FormResult.Success).layout
+        assertEquals(FormGrade.CLUSTER_SEAL, layout.grade)
+    }
+
+    // 边界：小料边长 5.0 比例边框压成 0.4，被下限夹逼到 0.6 毫米。
+    @Test
+    fun `small seal border clamps to lower bound`() {
+        val result = host.evaluate(FormSpec(5.0, 2.0, 1))
+        val layout = (result as FormResult.Success).layout
+        assertEquals(0.6, layout.borderWidthMm, 0.0001)
+    }
 }

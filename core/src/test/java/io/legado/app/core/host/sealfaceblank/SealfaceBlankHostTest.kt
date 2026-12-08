@@ -146,4 +146,21 @@ class SealfaceBlankHostTest {
     private fun assertFalseValid(fallback: BlankFallback) {
         assertTrue(!fallback.valid)
     }
+
+    // 主路径：无输入迂回返回全 NaN 类别，修复回默认闲章尺度。
+    @Test
+    fun `default fallback carries all nan and default scale`() {
+        val fallback = host.defaultFallback()
+        assertEquals(BlankKind.ALL_NAN, fallback.kind)
+        assertEquals(BLANK_DEFAULT_SIDE_MM, fallback.repairedSideMm, 0.0001)
+        assertEquals(BLANK_DEFAULT_PLINTH_MM, fallback.repairedPlinthMm, 0.0001)
+        assertEquals(BLANK_DEFAULT_CHARS, fallback.repairedChars)
+    }
+
+    // 边界：合规直通原值恰等于默认尺度，复核判定记真。
+    @Test
+    fun `直通原值等于默认尺度判为修回默认`() {
+        val fallback = host.repair(BlankInput(20.0, 8.0, 4))
+        assertTrue(host.repairedToDefault(fallback))
+    }
 }

@@ -154,4 +154,18 @@ class SealWeightHostTest {
         assertTrue(r.isOk)
         assertEquals(2, r.ranking.size)
     }
+
+    // 主路径：两套预设权重单维在 0–1 且之和为 1，自检通过。
+    @Test
+    fun `preset schemes pass weight self check`() {
+        assertTrue(SealWeightHost.schemeIsValid(WeightScheme.DISTANCE_FIRST))
+        assertTrue(SealWeightHost.schemeIsValid(WeightScheme.TIME_FIRST))
+    }
+
+    // 边界：0.20 落优先档，0.90 落备选档。
+    @Test
+    fun `score band maps low to preferred and high to reserve`() {
+        assertEquals(ScoreBand.PREFERRED, SealWeightHost.bandOf(0.20))
+        assertEquals(ScoreBand.RESERVE, SealWeightHost.bandOf(0.90))
+    }
 }
