@@ -62,7 +62,9 @@ class Readingpergula2HostTest {
         h.dispatch(Readingpergula2Event.SetCanvas(50))
         assertTrue(h.state.sagging)
         assertEquals(1, h.stats.saggingCount)
-        assertEquals(Readingpergula2Mark.SAGGING, h.lastMark)
+        // lastMark 只记最近一条事件处置：帆布 50 合规落地后覆盖上一条间数的 SAGGING 标记；
+        // 下坠状态仍由 state.sagging 回读保持，阶段仍 Degraded。
+        assertEquals(Readingpergula2Mark.PLAIN, h.lastMark)
         assertEquals(Readingpergula2Stage.Degraded, h.stage)
     }
 

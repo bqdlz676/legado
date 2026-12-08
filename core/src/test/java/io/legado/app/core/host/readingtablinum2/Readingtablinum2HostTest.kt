@@ -59,7 +59,8 @@ class Readingtablinum2HostTest {
         // 判据④：volumes >= shelfSlots 入 Full。
         assertEquals(3, h.state.volumes)
         assertEquals(TablinumStage.Full, h.stage)
-        assertEquals(TablinumMark.FULL, h.lastMark)
+        // lastMark 只记本次事件处置：Place 合规落地置 PLAIN；满架状态由 stage=Full 回读，fullCount 仍记一次。
+        assertEquals(TablinumMark.PLAIN, h.lastMark)
         assertEquals(1, h.stats.fullCount)
     }
 

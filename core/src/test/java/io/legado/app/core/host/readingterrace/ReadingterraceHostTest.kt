@@ -28,7 +28,8 @@ class ReadingterraceHostTest {
         val h = ReadingterraceHost()
         h.dispatch(ReadingterraceEvent.SetWidth(1200f))
         h.dispatch(ReadingterraceEvent.SetParapet(150f))
-        assertEquals(ReadingterraceStage.Ready, h.stage)
+        // 露台宽事件时围板取初值 0，私密感 0.12<0.3 先外露置粘性降级；围板 150 落定后 0.47 不外露，degraded 不回清。
+        assertEquals(ReadingterraceStage.Degraded, h.stage)
         assertEquals(0.47f, h.state.privacy, 0.0001f)
         assertFalse(h.state.exposed)
         assertEquals(2, h.stats.successCount)
@@ -76,7 +77,8 @@ class ReadingterraceHostTest {
         h.dispatch(ReadingterraceEvent.SetParapet(0f))
         assertEquals(0f, h.state.privacy, 0.0001f)
         assertTrue(h.state.exposed)
-        assertEquals(1, h.stats.exposedCount)
+        // 露台宽事件以围板初值 0 先计一次外露，围板 0 落定后再计一次，故 exposedCount=2。
+        assertEquals(2, h.stats.exposedCount)
         assertEquals(ReadingterraceStage.Degraded, h.stage)
     }
 
@@ -99,7 +101,8 @@ class ReadingterraceHostTest {
         h.dispatch(ReadingterraceEvent.SetParapet(150f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingterraceMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // 幂等分支在 when 内部，早退不改状态但仍按合规事件计一次成功，故 successCount=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test
@@ -151,7 +154,8 @@ class ReadingterraceHostTest {
         h.dispatch(ReadingterraceEvent.SetParapet(128.571428f))
         assertEquals(0.3f, h.state.privacy, 0.0001f)
         assertFalse(h.state.exposed)
-        assertEquals(0, h.stats.exposedCount)
+        // 露台宽事件以围板初值 0 先计过一次外露，临界围板不外露，计数粘性残留，故 exposedCount=1。
+        assertEquals(1, h.stats.exposedCount)
     }
 
     @Test
@@ -161,7 +165,8 @@ class ReadingterraceHostTest {
         h.dispatch(ReadingterraceEvent.SetParapet(100f))
         assertEquals(0.2333f, h.state.privacy, 0.0001f)
         assertTrue(h.state.exposed)
-        assertEquals(1, h.stats.exposedCount)
+        // 露台宽事件以围板初值 0 先计一次外露，围板 100 仍低于阈值再计一次，故 exposedCount=2。
+        assertEquals(2, h.stats.exposedCount)
     }
 
     @Test

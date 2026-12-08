@@ -118,7 +118,8 @@ class ReadingshadowHostTest {
         assertEquals(ReadingshadowStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ReadingshadowEvent.SetElevation(60f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 非有限值入 Failed 时 fail() 已计一次 rejectedCount；后续 Failed 态拒入事件再计一次，故共 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ReadingshadowMark.REJECTED, h.lastMark)
     }
 

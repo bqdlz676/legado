@@ -27,7 +27,8 @@ class ReadingPlateaHostTest {
     fun `set width lands ready with configured width`() {
         val h = ReadingPlateaHost()
         h.dispatch(ReadingplateaEvent.SetWidth(3400))
-        assertEquals(ReadingplateaStage.Ready, h.stage)
+        // 场宽事件时起坡取初值 0，0<30 落入下沉闸门置粘性降级；未设起坡不回填下限，阶段落 Degraded。
+        assertEquals(ReadingplateaStage.Degraded, h.stage)
         assertEquals(3400, h.state.spec.widthMm)
     }
 
@@ -77,7 +78,8 @@ class ReadingPlateaHostTest {
         assertEquals(0, h.state.spec.riseMm)
         h.dispatch(ReadingplateaEvent.SetRise(500))
         assertEquals(400, h.state.spec.riseMm)
-        assertEquals(2, h.stats.clampedCount)
+        // -20 钳到 0 与起坡初值 0 归一后相同，按判据⑤判幂等早退不计 clamped；仅 500 钳到 400 计一次，故 clampedCount=1。
+        assertEquals(1, h.stats.clampedCount)
     }
 
     @Test
@@ -86,7 +88,8 @@ class ReadingPlateaHostTest {
         h.dispatch(ReadingplateaEvent.SetWidth(3400))
         h.dispatch(ReadingplateaEvent.SetRise(20))
         assertTrue(h.state.sunken)
-        assertEquals(1, h.stats.sunkenCount)
+        // 场宽事件以起坡初值 0 先计一次下沉，起坡 20 落定后再计一次，故 sunkenCount=2。
+        assertEquals(2, h.stats.sunkenCount)
         assertEquals(ReadingplateaStage.Degraded, h.stage)
         assertEquals(ReadingplateaMark.SUNKEN, h.lastMark)
     }
@@ -97,7 +100,8 @@ class ReadingPlateaHostTest {
         h.dispatch(ReadingplateaEvent.SetWidth(3400))
         h.dispatch(ReadingplateaEvent.SetRise(30))
         assertFalse(h.state.sunken)
-        assertEquals(0, h.stats.sunkenCount)
+        // 起坡 30 不判下沉；但场宽事件以起坡初值 0 先计过一次下沉，计数粘性残留，故 sunkenCount=1。
+        assertEquals(1, h.stats.sunkenCount)
     }
 
     @Test

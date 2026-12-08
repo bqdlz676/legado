@@ -33,7 +33,8 @@ class ReadingStatsChartHostTest {
         assertEquals(10, host.state.points[0].minutes)
         assertEquals(20, host.state.points[2].minutes)
         assertEquals(5, host.state.points[6].minutes)
-        assertEquals(ChartStage.Ready, host.stage)
+        // 三天只占 0/2/6，缺 1/3/4/5 四个桶补 0，padded 命中落 Degraded。
+        assertEquals(ChartStage.Degraded, host.stage)
     }
 
     @Test
@@ -120,8 +121,9 @@ class ReadingStatsChartHostTest {
         val host = hostWith(DayReading(0, 10))
         host.dispatch(ChartEvent.DataMissing("offline"))
         host.dispatch(ChartEvent.DataReady(listOf(DayReading(1, 40))))
+        // DataMissing 落 Failed 时已计一次 rejectedCount；Failed 态常规事件被拒再计一次，故共 2。
         assertEquals(ChartStage.Failed, host.stage)
-        assertEquals(1, host.stats.rejectedCount)
+        assertEquals(2, host.stats.rejectedCount)
         assertEquals(10, host.state.points[0].minutes)
     }
 

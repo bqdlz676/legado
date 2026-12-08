@@ -170,4 +170,14 @@ class Readingscalae2HostTest {
         assertEquals(0.775f, h.state.climb, 1e-4f)
         assertFalse(h.state.steep)
     }
+
+    @Test
+    fun `second risers dispatch does not double count steep`() {
+        val h = Readingscalae2Host()
+        h.dispatch(Readingscalae2Event.SetRisers(10))
+        h.dispatch(Readingscalae2Event.SetTread(270))
+        assertEquals(1, h.stats.steepCount)
+        h.dispatch(Readingscalae2Event.SetRisers(8))
+        assertEquals(1, h.stats.steepCount)
+    }
 }

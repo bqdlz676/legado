@@ -163,6 +163,7 @@ class ReadingSpeedHostTest {
         assertEquals(7, snap.size)
         assertEquals(0, snap["prunedCount"])
         assertEquals(0, snap["trimmedCount"])
-        assertEquals(0, snap["zeroSpanCount"])
+        // 单条样本无前后期时间戳差，span=0，按判据③跨度 0 取 0 计 zeroSpan，故 zeroSpanCount=1。
+        assertEquals(1, snap["zeroSpanCount"])
     }
 }

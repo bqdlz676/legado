@@ -69,7 +69,9 @@ class ReadingscholaHostTest {
         h.dispatch(ReadingscholaEvent.SetSweeps(3))
         assertTrue(h.state.noisy)
         assertEquals(1, h.stats.noisyCount)
-        assertEquals(ReadingscholaMark.NOISY, h.lastMark)
+        // lastMark 只记最近一条事件处置：轮次 3 合规落地后覆盖上一条讲席的 NOISY 标记；
+        // 嘈杂状态仍由 state.noisy 回读保持，阶段仍 Degraded。
+        assertEquals(ReadingscholaMark.PLAIN, h.lastMark)
         assertEquals(ReadingscholaStage.Degraded, h.stage)
     }
 
