@@ -1,7 +1,7 @@
 package io.legado.app.core.a11y
 
 import io.legado.app.core.a11y.speech.ProgressAnnouncer
-import io.legado.app.core.a11y.speech.AnnounceResult
+import io.legado.app.core.a11y.speech.ProgressAnnouncer.AnnounceResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
