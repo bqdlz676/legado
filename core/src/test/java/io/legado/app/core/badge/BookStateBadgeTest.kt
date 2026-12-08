@@ -333,4 +333,32 @@ class BookStateBadgeTest {
             assertTrue(priorities[i - 1] >= priorities[i])
         }
     }
+
+    @Test
+    fun nanProgress_invalid() {
+        assertTrue(BookStateBadge.adjudicate(snapshot(progress = Double.NaN), NOW) is BadgeResult.InvalidProgress)
+    }
+
+    @Test
+    fun staleExactlyThirtyDays_shown() {
+        val state = snapshot(progress = 0.2, lastOpenedAt = NOW - 30 * DAY)
+        val result = ready(BookStateBadge.adjudicate(state, NOW))
+        val badge = badgeOf(result, BadgeType.STALE)
+        assertEquals("30 天", badge.detail)
+    }
+
+    @Test
+    fun blankOverrideFallsBackToBuiltin() {
+        val state = snapshot(hasAnnotation = true)
+        val overridden = ready(
+            BookStateBadge.adjudicate(
+                state,
+                NOW,
+                textOverrides = mapOf("badge.annotation" to "   "),
+            ),
+        )
+        val badge = badgeOf(overridden, BadgeType.ANNOTATION)
+        assertEquals("有批注", badge.resolvedText)
+        assertEquals(listOf("badge.annotation"), overridden.fallbackTextKeys)
+    }
 }

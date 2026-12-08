@@ -209,4 +209,19 @@ class AnnotationAnchorTest {
         assertEquals("bc", captured.contextBefore)
         assertEquals("de", captured.contextAfter)
     }
+
+    @Test
+    fun `excerpt shorter than minimum length insufficient`() {
+        val outcome = AnnotationAnchor.relocate(
+            record(excerpt = "松"),
+            chapters(bodyA),
+        )
+        assertTrue(outcome is InsufficientData)
+    }
+
+    @Test
+    fun `empty chapter list insufficient`() {
+        val outcome = AnnotationAnchor.relocate(record(), chapters())
+        assertTrue(outcome is InsufficientData)
+    }
 }

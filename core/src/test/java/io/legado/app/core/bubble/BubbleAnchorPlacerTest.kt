@@ -283,5 +283,18 @@ class BubbleAnchorPlacerTest {
         assertTrue(outcome is BubbleAnchorOutcome.Unplaceable)
     }
 
+    @Test
+    fun panelBelowMinimumHeight_unplaceable() {
+        val outcome = BubbleAnchorPlacer.place(request(panelH = 20f))
+        assertTrue(outcome is BubbleAnchorOutcome.Unplaceable)
+    }
+
+    @Test
+    fun negativeInsets_unplaceable() {
+        val bad = BubbleSafeInsets(top = -1f, bottom = 0f, left = 0f, right = 0f)
+        val outcome = BubbleAnchorPlacer.place(request(insets = bad))
+        assertTrue(outcome is BubbleAnchorOutcome.Unplaceable)
+    }
+
     private fun req(): BubblePlacementRequest = request()
 }
