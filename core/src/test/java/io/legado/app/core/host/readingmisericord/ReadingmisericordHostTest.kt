@@ -157,4 +157,22 @@ class ReadingmisericordHostTest {
         val emptySnap = ReadingmisericordStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设座宽 + 设倚靠两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingmisericordHost()
+        h.dispatch(ReadingmisericordEvent.SetWidth(520f))
+        h.dispatch(ReadingmisericordEvent.SetRecline(45))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满座宽 520、倚靠未设取 0，耐受 = 520/520×0.55 + 0/45×0.45 = 0.55，不麻木。
+    @Test
+    fun `width only blends zero recline part`() {
+        val h = ReadingmisericordHost()
+        h.dispatch(ReadingmisericordEvent.SetWidth(520f))
+        assertEquals(0.55f, h.state.endurance, 1e-4f)
+        assertFalse(h.state.numbed)
+    }
 }

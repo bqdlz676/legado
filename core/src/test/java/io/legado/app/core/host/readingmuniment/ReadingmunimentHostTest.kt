@@ -177,4 +177,21 @@ class ReadingmunimentHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertEquals(MunimentSpec(1, 0), h.state.spec)
     }
+
+    // 主路径：设契箱 + 设等级两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingmunimentHost()
+        h.dispatch(ReadingmunimentEvent.SetChests(40))
+        h.dispatch(ReadingmunimentEvent.SetGrade(3))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满契箱 80、等级未设取 0，防护 = 80/80×0.4 + 0/5×0.6 = 0.4。
+    @Test
+    fun `chests only blends zero grade part`() {
+        val h = ReadingmunimentHost()
+        h.dispatch(ReadingmunimentEvent.SetChests(80))
+        assertEquals(0.4f, h.state.protection, 1e-4f)
+    }
 }

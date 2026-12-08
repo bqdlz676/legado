@@ -168,4 +168,22 @@ class ReadingnarthexHostTest {
         h.dispatch(ReadingnarthexEvent.SetColumns(24))
         assertEquals(ReadingnarthexStage.Degraded, h.stage)
     }
+
+    // 主路径：设廊柱 + 设门洞两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingnarthexHost()
+        h.dispatch(ReadingnarthexEvent.SetColumns(12))
+        h.dispatch(ReadingnarthexEvent.SetPortal(2000f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满廊柱 24、门洞未设取 800，缓冲 = 24/24×0.4 + 800/4000×0.6 = 0.52，不穿堂。
+    @Test
+    fun `columns only blends minimum portal part`() {
+        val h = ReadingnarthexHost()
+        h.dispatch(ReadingnarthexEvent.SetColumns(24))
+        assertEquals(0.52f, h.state.buffer, 1e-4f)
+        assertFalse(h.state.draughty)
+    }
 }
