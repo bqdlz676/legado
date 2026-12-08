@@ -217,4 +217,25 @@ class BeadLoadHostTest {
         assertEquals(8000, host.snapshot()["scorePermille"])
         assertEquals(1, host.statsSnapshot()["clampedCount"])
     }
+
+    // 主路径：Slide 只改珠数，组合 loaded 按旧档位与新珠数共同回读。
+    @Test
+    fun `slide recomputes loaded with old rail and new bead`() {
+        val host = BeadLoadHost()
+        host.dispatch(BeadLoadEvent.Set(9, 10))
+        assertFalse(host.state().loaded)
+        host.dispatch(BeadLoadEvent.Slide(4))
+        assertEquals(14, host.state().bead)
+        assertTrue(host.state().loaded)
+    }
+
+    // 边界：rail 14 与 bead 22 等于上界均不钳制，clamped 计数为零。
+    @Test
+    fun `shelfabacus8 upper bounds equal clamp neither`() {
+        val host = BeadLoadHost()
+        host.dispatch(BeadLoadEvent.Set(14, 22))
+        assertEquals(0, host.statsSnapshot()["clampedCount"])
+        assertEquals(14, host.state().rail)
+        assertEquals(22, host.state().bead)
+    }
 }
