@@ -179,6 +179,14 @@ class HerbmillformHostTest {
         assertEquals(0, host.passesPerStroke(60.0, -1.0))
     }
 
+    // 对账 · 行程碾次：非有限槽长/轮径（NaN/±Inf）按无计返零，不饱和成 Int.MAX。
+    @Test
+    fun `passes per stroke returns zero for non finite input`() {
+        assertEquals(0, host.passesPerStroke(Double.POSITIVE_INFINITY, 10.0))
+        assertEquals(0, host.passesPerStroke(60.0, Double.NEGATIVE_INFINITY))
+        assertEquals(0, host.passesPerStroke(Double.NaN, 10.0))
+    }
+
     // 对账 · 投料档位：常规槽落中料档；批次轮次非正时批次产量回零。
     @Test
     fun `feed level medium and batch output zero for non positive cycles`() {

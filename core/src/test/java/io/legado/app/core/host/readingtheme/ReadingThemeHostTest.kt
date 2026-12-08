@@ -151,6 +151,21 @@ class ReadingThemeHostTest {
     }
 
     @Test
+    fun `infinite contrast fails and counts invalid`() {
+        val h = host()
+        val inf = ThemePalette(1, 2, 3, Float.POSITIVE_INFINITY)
+        h.dispatch(ReadingThemeEvent.Override(inf))
+        assertEquals(ThemeStage.Failed, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(ThemeMark.INVALID, h.lastMark)
+        val h2 = host()
+        val negInf = ThemePalette(1, 2, 3, Float.NEGATIVE_INFINITY)
+        h2.dispatch(ReadingThemeEvent.Override(negInf))
+        assertEquals(ThemeStage.Failed, h2.stage)
+        assertEquals(1, h2.stats.invalidCount)
+    }
+
+    @Test
     fun `reset restores day empty and keeps accumulated stats`() {
         val h = host()
         h.dispatch(ReadingThemeEvent.AutoNight(true))

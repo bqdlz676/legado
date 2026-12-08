@@ -168,6 +168,13 @@ class DyebathstepHostTest {
     }
 
     @Test
+    fun `氧化轮次对非有限浸染次数返零`() {
+        assertEquals(0, host.oxidationRounds(Double.POSITIVE_INFINITY))
+        assertEquals(0, host.oxidationRounds(Double.NEGATIVE_INFINITY))
+        assertEquals(0, host.oxidationRounds(Double.NaN))
+    }
+
+    @Test
     fun `完整档案工序提示与末阶文案`() {
         val profile = host.profileOf(7.0)
         assertEquals(DyeStage.RE_DYE, profile.result.stage)

@@ -117,6 +117,31 @@ class BracketArmBlankHostTest {
     fun wildInput_doesNotThrow() {
         val fallback = host.resolve(Int.MIN_VALUE, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY)
         assertTrue(fallback.case != null)
+        // 檐高与柱径均非有限（±Inf），先命中“双非有限”回填分支：间数回填缺省，檐高/柱径回填缺省值。
+        assertEquals(BlankCase.ALL_NAN, fallback.case)
+        assertEquals(RecoveryAction.FILL_DEFAULT, fallback.action)
+        assertEquals(BlankDefaults.DEFAULT_BAYS, fallback.bays)
+        assertEquals(BlankDefaults.DEFAULT_HEIGHT, fallback.eaveHeight, 1e-9)
+        assertEquals(BlankDefaults.DEFAULT_DIAMETER, fallback.columnDiameter, 1e-9)
+        assertTrue(fallback.recovered)
+        assertFalse(fallback.eaveHeight.isInfinite())
+        assertFalse(fallback.columnDiameter.isInfinite())
+    }
+
+    @Test
+    fun infiniteHeight_isReplacedWithDefault() {
+        val fallback = host.resolve(3, Double.POSITIVE_INFINITY, 0.30)
+        assertTrue(fallback.recovered)
+        assertFalse(fallback.eaveHeight.isInfinite())
+        assertEquals(BlankDefaults.DEFAULT_HEIGHT, fallback.eaveHeight, 1e-9)
+    }
+
+    @Test
+    fun infiniteDiameter_isReplacedWithDefault() {
+        val fallback = host.resolve(3, 3.0, Double.POSITIVE_INFINITY)
+        assertTrue(fallback.recovered)
+        assertFalse(fallback.columnDiameter.isInfinite())
+        assertEquals(BlankDefaults.DEFAULT_DIAMETER, fallback.columnDiameter, 1e-9)
     }
 
     @Test
@@ -161,6 +186,13 @@ class BracketArmBlankHostTest {
         val check = host.checkBoundary(3, Double.NaN, Double.NaN)
         assertFalse(check.heightOutOfRange)
         assertFalse(check.diameterOutOfRange)
+    }
+
+    @Test
+    fun checkBoundaryFlagsInfiniteAsOutOfRange() {
+        val check = host.checkBoundary(3, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)
+        assertTrue(check.heightOutOfRange)
+        assertTrue(check.diameterOutOfRange)
     }
 
     @Test

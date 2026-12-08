@@ -61,6 +61,20 @@ class TerrainContourHostTest {
     }
 
     @Test
+    fun `non finite density rejected and keeps previous density`() {
+        val h = host()
+        h.dispatch(ContourEvent.SetDensity(0.6f))
+        assertEquals(0.6f, h.state.density, 1e-6f)
+        h.dispatch(ContourEvent.SetDensity(Float.NaN))
+        h.dispatch(ContourEvent.SetDensity(Float.POSITIVE_INFINITY))
+        h.dispatch(ContourEvent.SetDensity(Float.NEGATIVE_INFINITY))
+        assertEquals(0.6f, h.state.density, 1e-6f)
+        assertEquals(3, h.stats.invalidCount)
+        assertEquals(ContourMark.INVALID, h.lastMark)
+        assertEquals("NON_FINITE", h.lastHint)
+    }
+
+    @Test
     fun `high density yields label every one`() {
         val h = host()
         h.dispatch(ContourEvent.SetLevels(listOf(lvl(100f), lvl(200f))))

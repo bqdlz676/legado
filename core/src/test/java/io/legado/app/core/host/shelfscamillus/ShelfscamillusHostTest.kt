@@ -123,6 +123,16 @@ class ShelfscamillusHostTest {
     }
 
     @Test
+    fun `width event before setback is known does not set eccentric flag`() {
+        // 未设回落展距前，宽事件不触发偏心回读（setbackKnown 闸门），空数据不误报偏心位。
+        val h = ShelfscamillusHost()
+        h.dispatch(ShelfscamillusEvent.SetWidth(22.5f))
+        h.dispatch(ShelfscamillusEvent.SetWidth(24f))
+        assertFalse(h.state.eccentric)
+        assertEquals(0, h.stats.eccentricCount)
+    }
+
+    @Test
     fun `raising setback out of gate clears eccentric flag but keeps degraded sticky`() {
         val h = ShelfscamillusHost()
         h.dispatch(ShelfscamillusEvent.SetWidth(22.5f))

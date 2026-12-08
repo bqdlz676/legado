@@ -151,6 +151,17 @@ class ShelfcymatiumHostTest {
     }
 
     @Test
+    fun `non finite projection enters failed and later events are rejected`() {
+        val h = ShelfcymatiumHost()
+        h.dispatch(ShelfcymatiumEvent.SetProjection(Float.NaN))
+        assertEquals(ShelfcymatiumStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        h.dispatch(ShelfcymatiumEvent.SetHeight(30f))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(ShelfcymatiumMark.REJECTED, h.lastMark)
+    }
+
+    @Test
     fun `reset returns to empty but keeps accumulated stats`() {
         val h = ShelfcymatiumHost()
         h.dispatch(ShelfcymatiumEvent.SetHeight(30f))

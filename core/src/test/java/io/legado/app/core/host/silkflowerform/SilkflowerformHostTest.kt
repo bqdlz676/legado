@@ -197,6 +197,14 @@ class SilkflowerformHostTest {
     }
 
     @Test
+    fun `非有限料面反推花数按无计返零`() {
+        val h = host()
+        assertEquals(0, h.flowersPerArea(Double.POSITIVE_INFINITY, 100.0))
+        assertEquals(0, h.flowersPerArea(10.0, Double.NEGATIVE_INFINITY))
+        assertEquals(0, h.flowersPerArea(Double.NaN, 100.0))
+    }
+
+    @Test
     fun `只校验入口全过返 OK 越界返对应码`() {
         val h = host()
         assertEquals(FormCode.OK, h.inspectCode(20.0, 12, 3))

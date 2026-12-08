@@ -186,4 +186,12 @@ class RollcrushstepHostTest {
     fun `空批次达标率记零`() {
         assertEquals(0.0, stats.fineRate(emptyList()), 1e-9)
     }
+
+    @Test
+    fun `工时基础值为正无穷时归下限兜底不产生 Inf 工时`() {
+        val safe = host.estimateStageMinutes(MillStage.CLEAN, Double.POSITIVE_INFINITY)
+        assertFalse(safe.isInfinite())
+        assertFalse(safe.isNaN())
+        assertEquals(RollcrushstepBounds.MIN_STAGE_MINUTES * 0.15, safe, 1e-9)
+    }
 }

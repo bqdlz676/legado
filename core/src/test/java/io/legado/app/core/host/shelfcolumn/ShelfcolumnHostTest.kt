@@ -140,6 +140,17 @@ class ShelfcolumnHostTest {
     }
 
     @Test
+    fun `non finite tier enters failed and later events are rejected`() {
+        val h = ShelfcolumnHost()
+        h.dispatch(ShelfcolumnEvent.SetTier(Float.POSITIVE_INFINITY))
+        assertEquals(ShelfcolumnStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        h.dispatch(ShelfcolumnEvent.SetSection(200f))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(ShelfcolumnMark.REJECTED, h.lastMark)
+    }
+
+    @Test
     fun `reset returns to empty but keeps accumulated stats`() {
         val h = ShelfcolumnHost()
         h.dispatch(ShelfcolumnEvent.SetSection(200f))
