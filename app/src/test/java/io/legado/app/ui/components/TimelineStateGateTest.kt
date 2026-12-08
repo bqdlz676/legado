@@ -32,8 +32,8 @@ class TimelineStateGateTest {
 
     @Test
     fun `state 入口 默认为空数据态 Body 事件按契约放行`() {
-        assertTrue(timelineBodyEventsAllowed(ComponentVisualState.DEFAULT, offline = false))
-        assertTrue(timelineBodyEventsAllowed(ComponentVisualState.EMPTY, offline = false))
+        assertEquals(true, timelineBodyEventsAllowed(ComponentVisualState.DEFAULT, offline = false))
+        assertEquals(true, timelineBodyEventsAllowed(ComponentVisualState.EMPTY, offline = false))
     }
 
     // ───────────────────────── 纯函数：offline 布尔入口 × 并集闸 ─────────────────────────
@@ -45,15 +45,15 @@ class TimelineStateGateTest {
         // 只传 offline 布尔、state 留 DEFAULT 的入口：布尔必须并入闸门
         assertFalse(timelineBodyEventsAllowed(ComponentVisualState.DEFAULT, offline = true))
         // 两条入口放行档一致：DEFAULT 且 offline=false 仍放行
-        assertTrue(timelineBodyEventsAllowed(ComponentVisualState.DEFAULT, offline = false))
+        assertEquals(true, timelineBodyEventsAllowed(ComponentVisualState.DEFAULT, offline = false))
     }
 
     @Test
     fun `布尔入口 offline 为假不额外禁点`() {
-        assertTrue(timelineBodyEventsAllowed(ComponentVisualState.EMPTY, offline = false))
-        assertTrue(timelineBodyEventsAllowed(ComponentVisualState.HOVERED, offline = false))
-        assertTrue(timelineBodyEventsAllowed(ComponentVisualState.PRESSED, offline = false))
-        assertTrue(timelineBodyEventsAllowed(ComponentVisualState.SELECTED, offline = false))
+        assertEquals(true, timelineBodyEventsAllowed(ComponentVisualState.EMPTY, offline = false))
+        assertEquals(true, timelineBodyEventsAllowed(ComponentVisualState.HOVERED, offline = false))
+        assertEquals(true, timelineBodyEventsAllowed(ComponentVisualState.PRESSED, offline = false))
+        assertEquals(true, timelineBodyEventsAllowed(ComponentVisualState.SELECTED, offline = false))
     }
 
     // ───────────────────────── 纯函数：箭头闸（Body 闸 ∧ 模型边界）─────────────────────────
@@ -75,8 +75,8 @@ class TimelineStateGateTest {
 
     @Test
     fun `箭头闸 默认与空数据态按模型边界放行`() {
-        assertTrue(timelineArrowAllowed(ComponentVisualState.DEFAULT, offline = false, canNavigate = true))
-        assertTrue(timelineArrowAllowed(ComponentVisualState.EMPTY, offline = false, canNavigate = true))
+        assertEquals(true, timelineArrowAllowed(ComponentVisualState.DEFAULT, offline = false, canNavigate = true))
+        assertEquals(true, timelineArrowAllowed(ComponentVisualState.EMPTY, offline = false, canNavigate = true))
         // 模型边界不成立（首节点 / 末节点）时，即便契约放行也不可点
         assertFalse(timelineArrowAllowed(ComponentVisualState.DEFAULT, offline = false, canNavigate = false))
         assertFalse(timelineArrowAllowed(ComponentVisualState.EMPTY, offline = false, canNavigate = false))
@@ -108,7 +108,7 @@ class TimelineStateGateTest {
             1e-6f,
         )
         // EMPTY 既放行也不压淡，双向都不误伤
-        assertTrue(timelineBodyEventsAllowed(ComponentVisualState.EMPTY, offline = false))
+        assertEquals(true, timelineBodyEventsAllowed(ComponentVisualState.EMPTY, offline = false))
         assertEquals(1f, timelineContentAlpha(ComponentVisualState.EMPTY, offline = false), 1e-6f)
     }
 
