@@ -11,6 +11,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.coroutines.EmptyCoroutineContext
 
+/**
+ * 段评解析兜底路径验收：可选字段缺失、JSONPath 损坏、条目解析为空时应落空结果并记日志，
+ * 而不是抛异常中断阅读流。主路径打分与排序见 ReviewRuleParserTest。
+ */
 class ReviewRuleParserFallbackTest {
 
     @Test
@@ -68,12 +72,12 @@ class ReviewRuleParserFallbackTest {
             assertEquals(listOf("Alice"), result.items.map { it.name })
             with(result.items.single()) {
                 assertNull(avatar)
-                assertTrue(badges.isEmpty())
+                assertEquals(emptyList<String>(), badges)
                 assertEquals(listOf("Bob"), replies.map { it.name })
                 assertNull(replies.single().avatar)
-                assertTrue(replies.single().badges.isEmpty())
+                assertEquals(emptyList<String>(), replies.single().badges)
             }
-            assertTrue(AppLog.logs.isEmpty())
+            assertEquals(emptyList<Triple<Long, String, Throwable?>>(), AppLog.logs)
         } finally {
             AppLog.clear()
         }
@@ -136,7 +140,7 @@ class ReviewRuleParserFallbackTest {
                 page = "1",
             )
 
-            assertTrue(detail.items.isEmpty())
+            assertEquals(emptyList<DetailItem>(), detail.items)
             assertEquals(
                 1,
                 AppLog.logs.count {
@@ -211,7 +215,7 @@ class ReviewRuleParserFallbackTest {
 
             assertEquals(mapOf(1 to 2, 2 to 3), result?.counts)
             assertEquals(mapOf(1 to "first", 2 to "2"), result?.keys)
-            assertTrue(AppLog.logs.isEmpty())
+            assertEquals(emptyList<Triple<Long, String, Throwable?>>(), AppLog.logs)
         } finally {
             AppLog.clear()
         }

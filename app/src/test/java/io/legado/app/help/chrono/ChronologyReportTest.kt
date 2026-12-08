@@ -59,7 +59,7 @@ class ChronologyReportTest {
         val weak = Chronology.anchorFromText("甲子")
         assertNotNull(weak)
         assertNull(weak!!.year)
-        assertTrue(weak.weak)
+        assertEquals(true, weak.weak)
         assertEquals("low", weak.confidence)
     }
 

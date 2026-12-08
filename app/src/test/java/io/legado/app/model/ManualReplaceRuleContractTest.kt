@@ -8,6 +8,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 手动替换规则接线契约验收：规则 id 随阅读配置序列化往返不丢；手动模式与全局候选/阅读器
+ * 规则在 DAO、处理器、阅读页各边界保持隔离，防止手动改动污染全局替换。
+ */
 class ManualReplaceRuleContractTest {
 
     @Test
@@ -17,8 +21,8 @@ class ManualReplaceRuleContractTest {
         val restoredLegacy = GSON.fromJsonObject<Book.ReadConfig>("{}").getOrThrow()
 
         assertEquals(listOf(9L, 4L), restored.manualReplaceRuleIds)
-        assertTrue(Book.ReadConfig().manualReplaceRuleIds.isEmpty())
-        assertTrue(restoredLegacy.manualReplaceRuleIds.isEmpty())
+        assertEquals(emptyList<Long>(), Book.ReadConfig().manualReplaceRuleIds)
+        assertEquals(emptyList<Long>(), restoredLegacy.manualReplaceRuleIds)
     }
 
     @Test
