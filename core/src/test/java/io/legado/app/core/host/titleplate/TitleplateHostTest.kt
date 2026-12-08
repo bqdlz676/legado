@@ -138,4 +138,23 @@ class TitleplateHostTest {
         val emptySnap = TitleplateStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：字距恰为下限 0f 等号，不触发钳制，常规 PLAIN 落账。
+    @Test
+    fun `spacing zero equal lower bound not clamped`() {
+        val h = TitleplateHost()
+        h.dispatch(TitleplateEvent.SetSpacing(0f))
+        assertEquals(0f, h.state.spec.charSpacing, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(TitleplateMark.PLAIN, h.lastMark)
+    }
+
+    // 边界：字距恰为上限 8f 等号，不触发钳制，常规 PLAIN 落账。
+    @Test
+    fun `spacing eight equal upper bound not clamped`() {
+        val h = TitleplateHost()
+        h.dispatch(TitleplateEvent.SetSpacing(8f))
+        assertEquals(8f, h.state.spec.charSpacing, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
