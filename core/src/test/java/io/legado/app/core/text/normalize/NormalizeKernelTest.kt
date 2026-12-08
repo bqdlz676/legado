@@ -2,6 +2,7 @@ package io.legado.app.core.text.normalize
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -89,9 +90,8 @@ class NormalizeKernelTest {
         val raw = "後" + "\u200B" + "人"
         val result = normalizer.normalize(raw)
         assertEquals("后人", result.text)
-        val zeroWidthHit = result.hits.firstOrNull { it.ruleId == NormalizeRule.RULE_DROP_ZERO_WIDTH }
-        assertTrue("应留痕剔零宽命中", zeroWidthHit != null)
-        assertEquals(1, zeroWidthHit!!.start)
+        val zeroWidthHit = assertNotNull(result.hits.firstOrNull { it.ruleId == NormalizeRule.RULE_DROP_ZERO_WIDTH })
+        assertEquals(1, zeroWidthHit.start)
         assertEquals(2, zeroWidthHit.end)
         assertEquals("", zeroWidthHit.target)
     }

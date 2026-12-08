@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.frame2
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -124,16 +123,16 @@ class Frame2Test {
         val left = border("LEFT", thickness = 1.0, inset = 5.0)
         val corners = Corner.corner(listOf(top, left))
 
-        val topLeft = assertNotNull(corners[CornerKind.TOP_LEFT])
+        val topLeft = requireNotNull(corners[CornerKind.TOP_LEFT]) { "左上角应在场" }
         assertTrue(topLeft.mismatch)
         assertEquals(3.0, topLeft.thicknessPx, 1e-9)
         assertTrue(topLeft.insetDiff)
         assertEquals(2.0, topLeft.insetPx, 1e-9)
 
         // 仅单面到场的角不算无角；两面皆无（BR）才标 noCorner。
-        val topRight = assertNotNull(corners[CornerKind.TOP_RIGHT])
-        val bottomLeft = assertNotNull(corners[CornerKind.BOTTOM_LEFT])
-        val bottomRight = assertNotNull(corners[CornerKind.BOTTOM_RIGHT])
+        val topRight = requireNotNull(corners[CornerKind.TOP_RIGHT]) { "右上角应在场" }
+        val bottomLeft = requireNotNull(corners[CornerKind.BOTTOM_LEFT]) { "左下角应在场" }
+        val bottomRight = requireNotNull(corners[CornerKind.BOTTOM_RIGHT]) { "右下角应在场" }
         assertFalse(topRight.noCorner)
         assertFalse(bottomLeft.noCorner)
         assertTrue(bottomRight.noCorner)

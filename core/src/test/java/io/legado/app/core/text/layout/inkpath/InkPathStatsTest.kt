@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.inkpath
 
 import kotlin.math.hypot
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 /**
@@ -42,17 +41,17 @@ class InkPathStatsTest {
         assertEquals(cleaned.clamped + spline.clamped + widths.clamped, snapshot.clamped)
 
         val expectedAvg = widths.widths.average().toFloat()
-        val avgWidth = assertNotNull(snapshot.avgWidth)
+        val avgWidth = requireNotNull(snapshot.avgWidth) { "平均笔宽应在场" }
         assertEquals(expectedAvg, avgWidth, 1e-6f)
 
         val anchors = thinned.points
         val expectedLengths = (0 until anchors.size - 1).map { i ->
             hypot(anchors[i + 1].x - anchors[i].x, anchors[i + 1].y - anchors[i].y)
         }
-        val minLen = assertNotNull(expectedLengths.minOrNull())
-        val maxLen = assertNotNull(expectedLengths.maxOrNull())
-        val minSegment = assertNotNull(snapshot.minSegmentLen)
-        val maxSegment = assertNotNull(snapshot.maxSegmentLen)
+        val minLen = requireNotNull(expectedLengths.minOrNull()) { "最短段长应在场" }
+        val maxLen = requireNotNull(expectedLengths.maxOrNull()) { "最长段长应在场" }
+        val minSegment = requireNotNull(snapshot.minSegmentLen) { "快照最短段长应在场" }
+        val maxSegment = requireNotNull(snapshot.maxSegmentLen) { "快照最长段长应在场" }
         assertEquals(minLen, minSegment, 1e-6f)
         assertEquals(maxLen, maxSegment, 1e-6f)
     }

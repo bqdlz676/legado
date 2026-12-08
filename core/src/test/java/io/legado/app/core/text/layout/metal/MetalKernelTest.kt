@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.metal
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -211,15 +210,15 @@ class MetalKernelTest {
         assertEquals(1, snap.excessCount)
 
         val expectedAvgReflectivity = (f1.reflectivity + f2.reflectivity + f3.reflectivity) / 3.0
-        val avgReflectivity = assertNotNull(snap.avgReflectivity)
+        val avgReflectivity = requireNotNull(snap.avgReflectivity) { "平均反射率应在场" }
         assertEquals(expectedAvgReflectivity, avgReflectivity, 1e-9)
 
         val expectedMaxSpecular = maxOf(s1.intensity, s2.intensity, s3.intensity)
-        val maxSpecular = assertNotNull(snap.maxSpecular)
+        val maxSpecular = requireNotNull(snap.maxSpecular) { "最大高光应在场" }
         assertEquals(expectedMaxSpecular, maxSpecular, 1e-9)
 
         val expectedAvgHue = (h1.shiftDeg + h2.shiftDeg + h3.shiftDeg) / 3.0
-        val avgHueShift = assertNotNull(snap.avgHueShift)
+        val avgHueShift = requireNotNull(snap.avgHueShift) { "平均色相偏移应在场" }
         assertEquals(expectedAvgHue, avgHueShift, 1e-9)
 
         assertEquals(2, snap.gradeSamples[gold.name])

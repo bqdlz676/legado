@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.folded
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -66,8 +65,8 @@ class FoldSpreadTest {
     @Test
     fun `each page yields half gutter and shares equal height`() {
         val spread = Spread.spread(spec, 0)
-        val left = assertNotNull(spread.left)
-        val right = assertNotNull(spread.right)
+        val left = requireNotNull(spread.left) { "左页应在场" }
+        val right = requireNotNull(spread.right) { "右页应在场" }
 
         val halfGutter = 40.0 / 2.0
         assertEquals(0.0, left.x, 1e-9)
@@ -85,10 +84,10 @@ class FoldSpreadTest {
         val clamped = Spread.spread(spec, -3)
         assertTrue(clamped.clamped)
         val atZero = Spread.spread(spec, 0)
-        val atZeroLeft = assertNotNull(atZero.left)
-        val clampedLeft = assertNotNull(clamped.left)
-        val atZeroRight = assertNotNull(atZero.right)
-        val clampedRight = assertNotNull(clamped.right)
+        val atZeroLeft = requireNotNull(atZero.left) { "零页左页应在场" }
+        val clampedLeft = requireNotNull(clamped.left) { "钳制左页应在场" }
+        val atZeroRight = requireNotNull(atZero.right) { "零页右页应在场" }
+        val clampedRight = requireNotNull(clamped.right) { "钳制右页应在场" }
         assertEquals(atZeroLeft.x, clampedLeft.x, 1e-9)
         assertEquals(atZeroRight.x, clampedRight.x, 1e-9)
     }
@@ -150,8 +149,8 @@ class FoldSpreadTest {
     @Test
     fun `creep shift moves horizontal only and keeps heights`() {
         val spread = Spread.spread(spec, 0)
-        val left = assertNotNull(spread.left)
-        val right = assertNotNull(spread.right)
+        val left = requireNotNull(spread.left) { "左页应在场" }
+        val right = requireNotNull(spread.right) { "右页应在场" }
         val comp = Creep.creep(spec, 3).compensation
 
         val shifted = Creep.shift(left, comp)

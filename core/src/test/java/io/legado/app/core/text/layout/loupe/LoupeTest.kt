@@ -1,7 +1,6 @@
 package io.legado.app.core.text.layout.loupe
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -108,8 +107,8 @@ class LoupeTest {
         val l = lens()
         val rect = Place.place(l, fingerX = 50f, fingerY = 80f).rect
 
-        val content = assertNotNull(Map.mapToContent(l, rect, screenX = 45f, screenY = 60f))
-        val back = assertNotNull(Map.mapToScreen(l, rect, content.x, content.y))
+        val content = requireNotNull(Map.mapToContent(l, rect, screenX = 45f, screenY = 60f)) { "内容点应在场" }
+        val back = requireNotNull(Map.mapToScreen(l, rect, content.x, content.y)) { "回映点应在场" }
 
         assertEquals(MapStatus.EXACT, back.status)
         assertEquals(45f, back.x, 0.5f)
@@ -130,7 +129,7 @@ class LoupeTest {
         val l = lens()
         val rect = Place.place(l, fingerX = 50f, fingerY = 80f).rect
 
-        val drifted = assertNotNull(Map.mapToContent(l, rect, screenX = 45f, screenY = 60f, tolerancePx = 0f))
+        val drifted = requireNotNull(Map.mapToContent(l, rect, screenX = 45f, screenY = 60f, tolerancePx = 0f)) { "漂移点应在场" }
 
         // 纯代数往返误差为 0，零容差下仍归 EXACT；误差量留痕 ≥0。
         assertEquals(MapStatus.EXACT, drifted.status)
@@ -152,8 +151,8 @@ class LoupeTest {
         val edge = Flip.flip(lens(w = 120f), LensRect(x = 0f, y = 50f, w = 120f, h = 30f))
 
         val rect = okPlace.rect
-        val exact = assertNotNull(Map.mapToContent(okLens, rect, screenX = 45f, screenY = 60f))
-        val drift = assertNotNull(Map.mapToContent(okLens, rect, screenX = 46f, screenY = 61f, tolerancePx = 0f))
+        val exact = requireNotNull(Map.mapToContent(okLens, rect, screenX = 45f, screenY = 60f)) { "精确点应在场" }
+        val drift = requireNotNull(Map.mapToContent(okLens, rect, screenX = 46f, screenY = 61f, tolerancePx = 0f)) { "统计漂移点应在场" }
         val outside: MappedPoint? = null
 
         val stats = LensStats.summarize(

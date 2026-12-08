@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.luma
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -61,7 +60,7 @@ class LumaKernelTest {
     fun `中位分位介于上下端点之间`() {
         val hist = Histogram.build(healthy, 64)
         val ends = StretchEnds.ends(hist, lowPct = 0.1, highPct = 0.9, floorLum = 16, ceilLum = 239)
-        val median = assertNotNull(Percentile.pct(hist, 0.5).level)
+        val median = requireNotNull(Percentile.pct(hist, 0.5).level) { "中位亮度应在场" }
         assertTrue(ends.low <= median)
         assertTrue(median <= ends.high)
     }
@@ -74,8 +73,8 @@ class LumaKernelTest {
         val hi = Percentile.pct(hist, 1.4)
         assertTrue(lo.clamped)
         assertTrue(hi.clamped)
-        val loLevel = assertNotNull(lo.level)
-        val hiLevel = assertNotNull(hi.level)
+        val loLevel = requireNotNull(lo.level) { "低分位亮度应在场" }
+        val hiLevel = requireNotNull(hi.level) { "高分位亮度应在场" }
         assertTrue(loLevel in 0..255)
         assertTrue(hiLevel in 0..255)
     }
@@ -90,7 +89,7 @@ class LumaKernelTest {
         val hist = Histogram.build(gapFixture, 64)
         val p = Percentile.pct(hist, 0.5)
         assertTrue(p.sparse)
-        val pLevel = assertNotNull(p.level)
+        val pLevel = requireNotNull(p.level) { "分位亮度应在场" }
         assertTrue(pLevel in 0..255)
     }
 
@@ -155,7 +154,7 @@ class LumaKernelTest {
         val hist = Histogram.build(healthy, 64)
         val medianResult = Percentile.pct(hist, 0.5)
         val ends = StretchEnds.ends(hist, lowPct = 0.1, highPct = 0.9, floorLum = 16, ceilLum = 239)
-        val medianLevel = assertNotNull(medianResult.level)
+        val medianLevel = requireNotNull(medianResult.level) { "快照中位亮度应在场" }
         val mapped = LumaMap.map(ends, medianLevel)
         val stats = LumaStats()
         stats.recordHistogram(hist)

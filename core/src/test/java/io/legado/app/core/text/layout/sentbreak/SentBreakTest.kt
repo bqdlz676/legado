@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.sentbreak
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -106,15 +105,15 @@ class SentBreakTest {
     fun `anchor clamps out of range flags at start and invalid on empty`() {
         val sentences = Split.split("春天来了。桃花开了。")
 
-        val beforeFirst = assertNotNull(Anchor.anchor(sentences, -3))
+        val beforeFirst = requireNotNull(Anchor.anchor(sentences, -3)) { "钳首锚点应在场" }
         assertEquals(0, beforeFirst.sentenceIndex)
         assertTrue(AnchorFlag.CLAMPED in beforeFirst.flags)
 
-        val afterLast = assertNotNull(Anchor.anchor(sentences, 99))
+        val afterLast = requireNotNull(Anchor.anchor(sentences, 99)) { "钳末锚点应在场" }
         assertEquals(sentences.lastIndex, afterLast.sentenceIndex)
         assertTrue(AnchorFlag.CLAMPED in afterLast.flags)
 
-        val atStart = assertNotNull(Anchor.anchor(sentences, 5))
+        val atStart = requireNotNull(Anchor.anchor(sentences, 5)) { "句首锚点应在场" }
         assertTrue(AnchorFlag.AT_START in atStart.flags)
 
         assertNull(Anchor.anchor(emptyList(), 0))
@@ -164,9 +163,9 @@ class SentBreakTest {
     fun `stats match input`() {
         val source = "春天来了。桃花开了。"
         val sentences = Split.split(source)
-        val anchorZero = assertNotNull(Anchor.anchor(sentences, 0))
-        val anchorFive = assertNotNull(Anchor.anchor(sentences, 5))
-        val anchorEnd = assertNotNull(Anchor.anchor(sentences, 99))
+        val anchorZero = requireNotNull(Anchor.anchor(sentences, 0)) { "首句锚点应在场" }
+        val anchorFive = requireNotNull(Anchor.anchor(sentences, 5)) { "句中锚点应在场" }
+        val anchorEnd = requireNotNull(Anchor.anchor(sentences, 99)) { "末句锚点应在场" }
         val anchors = listOf(anchorZero, anchorFive, anchorEnd)
         val merge = Merge.merge(sentences, maxChars = 20)
 
