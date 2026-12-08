@@ -133,4 +133,50 @@ class PalmfanformHostTest {
         assertEquals(0.0, stats.averageArea, 1e-9)
         assertEquals(0.0, stats.maxArm, 1e-9)
     }
+
+    @Test
+    fun `模型派生查询与摘要口径一致`() {
+        val m = host.compute(20.0, 10.0, 12)
+        assertEquals(10.0 * Math.PI / 12.0, m.ribSpacing(), 1e-6)
+        assertEquals(10.0 * Math.PI / 2.0, m.arcLength(), 1e-6)
+        assertEquals(m.area / 12.0, m.areaPerRib(), 1e-6)
+        assertTrue(!m.isLargeFan())
+        assertTrue(m.isLightHandle())
+        assertEquals("20.0|10.0|12", m.fingerprint())
+        assertTrue(m.summary().contains("骨 12"))
+        assertTrue(m.summary().contains("叶 2 张"))
+
+        val large = host.compute(30.0, 10.0, 12)
+        assertTrue(large.isLargeFan())
+    }
+
+    @Test
+    fun `Host 校验器与统计辅助函数口径一致`() {
+        assertEquals(FORM_OK, host.validate(20.0, 10.0, 12))
+        assertEquals(FORM_ERR_DIAMETER, host.validate(0.0, 10.0, 12))
+        assertEquals(FORM_ERR_HANDLE, host.validate(20.0, -1.0, 12))
+        assertEquals(FORM_ERR_RIBS, host.validate(20.0, 10.0, 0))
+
+        assertEquals(10.0 * Math.PI / 2.0, host.arcLength(20.0), 1e-6)
+        assertEquals(0.0, host.arcLength(0.0), 1e-9)
+        assertEquals(2, host.leafBudget(157.0))
+        assertEquals(0, host.leafBudget(0.0))
+        assertTrue(host.inRange(20.0, 10.0))
+        assertTrue(!host.inRange(0.0, 10.0))
+
+        val items = host.computeBatch(
+            listOf(
+                Triple(20.0, 10.0, 12),
+                Triple(0.0, 10.0, 12),
+                Triple(20.0, -1.0, 12)
+            )
+        )
+        val collector = PalmfanformStatsCollector()
+        assertEquals(1, host.validOnly(items).size)
+        assertEquals(2.0 / 3.0, collector.rejectRate(items), 1e-9)
+        assertEquals(0, collector.largeFanCount(items))
+        assertEquals(1, collector.lightHandleCount(items))
+        assertEquals(2, collector.totalLeaves(items))
+        assertEquals(10.0 * Math.PI / 2.0, collector.totalArc(items), 1e-6)
+    }
 }

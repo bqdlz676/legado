@@ -200,4 +200,45 @@ class PaibanBlankHostTest {
         assertEquals("负步距", stats.labelOfCode(PaibanBlankKind.NEGATIVE_STEP.code))
         assertEquals("未知空态", stats.labelOfCode(999))
     }
+
+    /** 报告打包、默认三元组、预检与归一化三者口径一致。 */
+    @Test
+    fun reportDefaultsPrecheckNormalized() {
+        assertEquals(Triple(120.0, 0.0, 30.0), host.defaults())
+
+        assertEquals(PaibanBlankKind.TINY, host.precheck(100.0, 2.0E-10, 30.0))
+        assertEquals(null, host.precheck(100.0, 20.0, 30.0))
+
+        val norm = host.normalized(0.0, 10.0, 20.0)
+        assertEquals(120.0, norm.first, 1.0E-12)
+        assertEquals(10.0, norm.second, 1.0E-12)
+        assertEquals(20.0, norm.third, 1.0E-12)
+
+        val outcome = host.guard(100.0, 20.0, 30.0)
+        val report = host.reportOf(outcome)
+        assertEquals(PaibanBlankKind.EMPTY_POSE, report.kind)
+        assertEquals(0, report.code)
+        assertEquals(Triple(100.0, 20.0, 30.0), report.normalized)
+    }
+
+    /** 统计辅助函数：最高分桶、修复清单、压力分与类别序列口径一致。 */
+    @Test
+    fun statsHelpersMirrorOutcomes() {
+        val outs = host.guardAll(
+            listOf(
+                Triple(100.0, 0.0, 20.0),
+                Triple(0.0, 0.0, 20.0),
+                Triple(100.0, 0.0, -5.0)
+            )
+        )
+        val summary = stats.summarize(outs)
+        assertEquals(1, summary.validCount)
+        assertEquals(2, summary.recoveredCount)
+        assertEquals(1.0 / 3.0, summary.validRatio, 1.0E-12)
+        assertTrue(stats.worstKind(summary) != null)
+        assertEquals(2, stats.recoveredOutcomes(outs).size)
+        assertEquals(2.0 / 3.0, stats.pressureScore(summary), 1.0E-12)
+        assertEquals(listOf(null, PaibanBlankKind.ZERO_SLEEVE, PaibanBlankKind.NEGATIVE_STEP), stats.kindSequence(outs))
+        assertEquals("零袖长", stats.kindLabel(PaibanBlankKind.ZERO_SLEEVE))
+    }
 }

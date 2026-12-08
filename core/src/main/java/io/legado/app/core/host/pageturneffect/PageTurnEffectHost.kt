@@ -58,7 +58,7 @@ class PageTurnEffectHost {
     /** 拖拽锚点 x；null 表示尚未开始拖拽。 */
     private var anchorX: Float? = null
 
-    /** 事件入口。 */
+    /** 事件入口：先累计事件总数再分发；坏输入落 Failed 不改已有手势态，手势态只由封闭事件迁移。 */
     fun dispatch(event: PageTurnEvent): TurnState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
