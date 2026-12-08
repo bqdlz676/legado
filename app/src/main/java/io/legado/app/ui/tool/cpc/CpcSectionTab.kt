@@ -3,6 +3,7 @@ package io.legado.app.ui.tool.cpc
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -161,7 +162,7 @@ internal fun AreaSheetContent(area: CpcAreaView) {
 
 /** Sheet 单行：标签 + 值。 */
 @Composable
-internal fun SheetRow(label: String, value: String) {
+private fun SheetRow(label: String, value: String) {
     Row(Modifier.padding(vertical = 3.dp)) {
         BasicText(
             text = "$label：",
