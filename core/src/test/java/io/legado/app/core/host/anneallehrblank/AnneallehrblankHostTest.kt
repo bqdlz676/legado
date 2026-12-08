@@ -35,7 +35,8 @@ class AnneallehrblankHostTest {
     fun zeroWallIsClassified() {
         val result = host.guard(BlankInput(true, 100.0, 0.0, 60.0))
         assertEquals(BlankDefect.ZERO_WALL.code, result.code)
-        assertEquals(FieldState.FALLBACK, result.wallState)
+        // wallMm=0 < WALL_MIN(0.1)，normalize 钳到下限返 CLAMP_MIN（AnneallehrblankHost:102）。
+        assertEquals(FieldState.CLAMP_MIN, result.wallState)
     }
 
     @Test

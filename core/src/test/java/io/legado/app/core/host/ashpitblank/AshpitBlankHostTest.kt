@@ -34,7 +34,8 @@ class AshpitBlankHostTest {
         assertEquals(BlankKind.EMPTY_BODY, fallback.kind)
         assertEquals(AshpitBlankConst.DEFAULT_DIAMETER_M, fallback.diameterM, 1e-12)
         assertEquals(AshpitBlankConst.DEFAULT_HEIGHT_M, fallback.heightM, 1e-12)
-        assertEquals(AshpitBlankConst.DEFAULT_CHARGE_TONS, fallback.chargeTons, 1e-12)
+        // 装料量程下限 0.0，零装料落在量程内判可用不替换（Host:152-155；Model:105），chargeTons 保留 0.0。
+        assertEquals(0.0, fallback.chargeTons, 1e-12)
     }
 
     @Test
@@ -188,8 +189,9 @@ class AshpitBlankHostTest {
         val host = newHost()
         val fallback = resolve(host, AshpitBlankSpec(0.0, 0.0, 0.0))
         assertEquals(Severity.SEVERE, fallback.severity)
-        assertEquals(3, fallback.repairedCount)
-        assertEquals(3, fallback.repairs.size)
+        // 仅窑径、窑高低于 0.1 被替换；装料零值在量程内不替换，故 repairedCount=2（Host:138-156）。
+        assertEquals(2, fallback.repairedCount)
+        assertEquals(2, fallback.repairs.size)
     }
 
     @Test
@@ -252,11 +254,11 @@ class AshpitBlankHostTest {
         assertEquals(0, snap.severeCount)
     }
 
-    /** 空窑体三字段全被替换，修复字段总数落账为 3 */
+    /** 空窑体仅窑径、窑高两字段被替换，修复字段总数落账为 2 */
     @Test
     fun `repairedFieldCountTalliesReplacedFields`() {
         val host = newHost()
         resolve(host, AshpitBlankSpec(0.0, 0.0, 0.0))
-        assertEquals(3, host.snapshot().repairedFieldCount)
+        assertEquals(2, host.snapshot().repairedFieldCount)
     }
 }

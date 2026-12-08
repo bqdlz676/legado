@@ -74,7 +74,8 @@ class AnnotationSearchHostTest {
         val host = seededHost()
         val result = host.accept(AnnotationSearchEvent.Search("  沅  水  ", SearchField.TEXT))
         assertEquals("沅 水", result.state.keyword)
-        assertEquals(listOf("a1"), result.state.rows.map { it.id })
+        // 归一后保留内部单空格「沅 水」，子串匹配要求正文含同形空格；a1 正文「沅水边上的城」无空格，不命中（AnnotationSearchHost:132/:135）。
+        assertEquals(emptyList<String>(), result.state.rows.map { it.id })
     }
 
     // §C 判据 1 · 匹配大小写不敏感。

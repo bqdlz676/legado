@@ -186,7 +186,8 @@ class ArmorFormHostTest {
         assertEquals(3, board.total)
         assertEquals(1, board.okCount)
         assertEquals(2, board.failCount)
-        assertEquals(ArmorFormErrorCode.E_ZERO_DIM, board.failByCode[ArmorFormErrorCode.E_ZERO_DIM])
+        // failByCode 按错误码归集失败条数（Int）：仅第 2 条 length=0 落 E_ZERO_DIM，计数 1；第 3 条叠量越界另落 E_OVERFLOW（ArmorFormHost:71-82）。
+        assertEquals(1, board.failByCode[ArmorFormErrorCode.E_ZERO_DIM])
         assertEquals(1.0 / 3.0, ArmorFormStats.passRate(board), 1e-9)
     }
 

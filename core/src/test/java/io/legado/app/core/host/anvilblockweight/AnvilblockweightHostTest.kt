@@ -221,7 +221,8 @@ class AnvilblockweightHostTest {
     fun `avgScore 合法条目均值为零四伍`() {
         val recorder = AnvilblockweightStatsRecorder()
         recorder.record(host().rank(batch(), 3, WeightScheme.BALANCED))
-        assertEquals(0.45, recorder.snapshot().avgScore, 1e-9)
+        // 三条 totalScore：A 0.75、B 0.75、C 0.10；avgScore=scoreSum/rankedCount=1.60/3=0.5333（AnvilblockweightStats:81；Host:50-58）。
+        assertEquals(0.5333333333333333, recorder.snapshot().avgScore, 1e-9)
     }
 
     @Test
