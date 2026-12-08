@@ -159,4 +159,72 @@ class FormHostTest {
         assertTrue(report.orificeFraction.isFinite())
         assertTrue(report.volumePerGraduation.isFinite())
     }
+
+    @Test
+    fun checkpoints_four_fractions_and_empty_on_failure() {
+        val r = host.evaluate(okInput())
+        val cps = host.checkpoints(r, 1.0)
+        assertEquals(4, cps.size)
+        assertEquals(0.25, cps[0].fraction, 1e-9)
+        assertEquals(0.75, cps[0].remainingHeight, 1e-9)
+        val bad = host.evaluate(okInput().copy(orifice = 0.0))
+        assertTrue(host.checkpoints(bad, 1.0).isEmpty())
+    }
+
+    @Test
+    fun vessel_radius_half_diameter_zero_when_nonpositive() {
+        assertEquals(1.0, host.vesselRadius(2.0), 1e-9)
+        assertEquals(0.0, host.vesselRadius(0.0), 1e-9)
+    }
+
+    @Test
+    fun last_graduation_drop_to_start() {
+        val r = host.evaluate(okInput())
+        val list = host.graduations(r, 1.0)
+        assertEquals(0.0, list.last().dropFromStart, 1e-9)
+    }
+
+    @Test
+    fun report_volume_per_graduation_ratio_margin_drop() {
+        val report = stats.report(host.evaluate(okInput()))
+        assertEquals(Math.PI / 10.0, report.volumePerGraduation, 1e-9)
+        assertEquals(0.1, report.diameterRatio, 1e-9)
+        assertEquals(0.9, report.craftMargin, 1e-9)
+        assertTrue(report.heightDropPerSecond.isFinite())
+    }
+
+    private fun manualResult(drain: Double, divisions: Int, orificeArea: Double, vesselArea: Double) =
+        FormResult(
+            code = FormCode.OK,
+            effluxVelocity = 1.0,
+            orificeArea = orificeArea,
+            vesselArea = vesselArea,
+            vesselVolume = 1.0,
+            flowRate = 1.0,
+            fullDrainSeconds = drain,
+            graduationSpacing = 0.1,
+            divisionCount = divisions,
+            notes = emptyList()
+        )
+
+    @Test
+    fun drain_band_medium_long_unknown() {
+        assertEquals(DrainBand.MEDIUM, stats.report(manualResult(10000.0, 10, 0.01, Math.PI)).band)
+        assertEquals(DrainBand.LONG, stats.report(manualResult(100000.0, 10, 0.01, Math.PI)).band)
+        assertEquals(DrainBand.UNKNOWN, stats.report(manualResult(0.0, 10, 0.01, Math.PI)).band)
+    }
+
+    @Test
+    fun oversized_orifice_and_dense_divisions_flags() {
+        val report = stats.report(manualResult(100.0, 1000, 0.5, 1.0))
+        assertTrue(report.orificeOversized)
+        assertTrue(report.divisionsDense)
+    }
+
+    @Test
+    fun collect_diagnostics_merges_reports() {
+        val a = stats.report(manualResult(100000.0, 10, 0.01, Math.PI))
+        val b = stats.report(manualResult(100.0, 10, 0.01, Math.PI))
+        assertEquals(a.diagnostics.size + b.diagnostics.size, stats.collectDiagnostics(listOf(a, b)).size)
+    }
 }

@@ -11,6 +11,9 @@ class ClimbLoadWeightHost {
     /**
      * 主入口：对候选梯品按允许荷载与耗竹量双权重排序。
      *
+     * 为什么收口在这一个入口：校验、双向归一化、权重折算与打平次序只此一处，
+     * 外部只取 Ranked 条目，避免接线侧另写一套归一化或自定并列规则导致名次漂移。
+     *
      * @param candidates 候选列表，空列表返回 Empty 态
      * @param topK 取前 K 名，必须 ≥ 1
      * @param scheme 权重方案：均衡 / 省竹优先

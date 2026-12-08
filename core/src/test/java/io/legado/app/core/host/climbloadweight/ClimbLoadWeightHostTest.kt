@@ -137,4 +137,50 @@ class ClimbLoadWeightHostTest {
         assertEquals(1L, stats.savingCount)
         assertEquals(1L, stats.failCount)
     }
+
+    @Test
+    fun schemeNoteAndTopRankFlag() {
+        val ranked = host.rank(listOf(cand("a", 60.0, 3.0)), 1, WeightScheme.Balanced, 1L)
+        val entries = (ranked as WeightState.Ranked).entries
+        assertTrue(ranked.schemeNote.contains("均衡"))
+        assertTrue(entries[0].isTopRank)
+    }
+
+    @Test
+    fun gradeAndTiersConcreteValues() {
+        val entries = (host.rank(listOf(cand("a", 60.0, 3.0)), 1, WeightScheme.Balanced, 1L)
+            as WeightState.Ranked).entries
+        assertEquals("中品", entries[0].grade)
+        assertEquals("重载", entries[0].loadTier)
+        assertEquals("费料", entries[0].usageTier)
+    }
+
+    @Test
+    fun statsScoreSumTierCountsAndRates() {
+        val balanced = host.rank(listOf(cand("a", 60.0, 3.0)), 1, WeightScheme.Balanced, 1L)
+        val saving = host.rank(listOf(cand("b", 60.0, 2.0)), 1, WeightScheme.BambooSaving, 1L)
+        val bad = host.rank(listOf(cand("c", -1.0, 2.0)), 1, WeightScheme.Balanced, 1L)
+        var stats = WeightStats.Empty
+        stats = WeightStats.accumulate(stats, balanced)
+        stats = WeightStats.accumulate(stats, saving)
+        stats = WeightStats.accumulate(stats, bad)
+        assertEquals(0.85, stats.totalScoreSum, 1e-9)
+        assertEquals(0L, stats.highGradeCount)
+        assertEquals(2L, stats.heavyLoadCount)
+        assertEquals(0L, stats.savingTierCount)
+        assertEquals(2L, stats.topRankCount)
+        assertEquals(2.0 / 3.0, WeightStats.schemeCoverage(stats), 1e-9)
+        assertEquals(0.425, WeightStats.averageScore(stats), 1e-9)
+        assertEquals(0.0, WeightStats.savingTierRate(stats), 1e-9)
+        assertEquals(2.0 / 3.0, WeightStats.topRankRate(stats), 1e-9)
+    }
+
+    @Test
+    fun emptyStateNotCountedAndEmptyStatsZero() {
+        var stats = WeightStats.Empty
+        stats = WeightStats.accumulate(stats, host.rank(emptyList(), 3, WeightScheme.Balanced, 1L))
+        assertEquals(0L, stats.rankings)
+        assertEquals(0.0, WeightStats.averageScore(stats), 1e-9)
+        assertTrue(WeightStats.Empty.snapshot().candidatesScored == 0L)
+    }
 }

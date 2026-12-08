@@ -165,4 +165,78 @@ class ClothshoeformHostTest {
         assertTrue(host.describe(ok).contains("袼褙"))
         assertTrue(host.describe(bad).contains("码"))
     }
+
+    @Test
+    fun `派生标量厚度码数克重沿条余量`() {
+        assertEquals(2, host.pairPieceCount())
+        assertEquals(10.8, host.soleThicknessMm(9), 1e-9)
+        assertEquals(50.0, host.shoeSizeCode(250.0), 1e-9)
+        assertEquals(5.472, host.upperWeightGram(30400.0), 1e-9)
+        assertEquals(690.0, host.bindingMm(250.0, 95.0), 1e-9)
+        assertEquals(70.0, host.fitMarginMm(260.0, 95.0), 1e-9)
+    }
+
+    @Test
+    fun `单层面积损耗单层纳线厚底标记尺码文案`() {
+        assertEquals(30400.0 / 9.0, host.areaPerLayer(30400.0, 9), 1e-9)
+        assertEquals(2432.0, host.pieceWasteMm2(30400.0), 1e-9)
+        assertEquals(15980.0 / 9.0, host.stitchPerLayer(15980.0, 9), 1e-9)
+        assertTrue(host.isThickSole(9))
+        assertTrue(host.sizeLabel(250.0).contains("50.0"))
+    }
+
+    @Test
+    fun `单字段校验边界与非有限`() {
+        assertEquals(ClothshoeformError.OK, host.validateLength(120.0))
+        assertEquals(ClothshoeformError.ERR_LENGTH, host.validateLength(0.0))
+        assertEquals(ClothshoeformError.OK, host.validateWidth(50.0))
+        assertEquals(ClothshoeformError.OK, host.validateGirth(150.0))
+        assertEquals(ClothshoeformError.ERR_NAN, host.validateGirth(Double.NaN))
+    }
+
+    @Test
+    fun `报价记录装配全部字段`() {
+        val input = ClothshoeformInput(250.0, 95.0, 260.0)
+        val result = host.judge(input)
+        val quote = host.buildQuote(input, result)
+        assertEquals(50.0, quote.sizeCode, 1e-9)
+        assertEquals(10.8, quote.thicknessMm, 1e-9)
+        assertEquals(5.472, quote.weightGram, 1e-9)
+        assertEquals(690.0, quote.bindingMm, 1e-9)
+        assertEquals(70.0, quote.fitMarginMm, 1e-9)
+        assertEquals(30400.0 / 9.0, quote.areaPerLayerMm2, 1e-9)
+    }
+
+    @Test
+    fun `批次汇总面积纳线片数厚度分布与索引`() {
+        val ok1 = host.judge(ClothshoeformInput(250.0, 95.0, 260.0))
+        val ok2 = host.judge(ClothshoeformInput(240.0, 90.0, 250.0))
+        val bad = host.judge(ClothshoeformInput(0.0, 95.0, 260.0))
+        val results = listOf(ok1, ok2, bad)
+        assertEquals(58048.0, stats.totalArea(results), 1e-9)
+        assertEquals(30380.0, stats.totalStitch(results), 1e-9)
+        assertEquals(4, stats.batchPieceCount(results))
+        assertEquals(10.8, stats.averageSoleThickness(results), 1e-9)
+        assertEquals(58048.0 * 0.08, stats.wasteArea(results), 1e-9)
+        assertEquals(0, stats.largestAreaIndex(results))
+        assertEquals(2, stats.summarize(results).layerDistribution[9])
+        assertEquals(1, stats.summarize(results).errorCodeDistribution[ClothshoeformError.ERR_LENGTH])
+        assertEquals(15980.0, stats.summarize(results).maxStitchMm, 1e-9)
+    }
+
+    @Test
+    fun `批次备料返工风险克重单层纳线厚度区间`() {
+        val ok1 = host.judge(ClothshoeformInput(250.0, 95.0, 260.0))
+        val ok2 = host.judge(ClothshoeformInput(240.0, 90.0, 250.0))
+        val bad = host.judge(ClothshoeformInput(0.0, 95.0, 260.0))
+        val results = listOf(ok1, ok2, bad)
+        val summary = stats.summarize(results)
+        assertEquals(10, stats.reserveLayers(summary))
+        assertTrue(stats.needsRecheck(summary))
+        assertEquals(5.472 + 27648.0 * 0.00018, stats.totalWeight(results), 1e-9)
+        assertEquals((15980.0 + 14400.0) / 9.0 / 2.0, stats.averageStitchPerLayer(results), 1e-9)
+        val (minT, maxT) = stats.thicknessRange(results)
+        assertEquals(10.8, minT, 1e-9)
+        assertEquals(10.8, maxT, 1e-9)
+    }
 }
