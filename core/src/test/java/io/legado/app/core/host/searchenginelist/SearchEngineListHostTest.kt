@@ -5,6 +5,7 @@ import io.legado.app.core.host.searchenginelist.EngineHostState
 import io.legado.app.core.host.searchenginelist.EngineItem
 import io.legado.app.core.host.searchenginelist.EngineMark
 import io.legado.app.core.host.searchenginelist.EngineResult
+import io.legado.app.core.host.searchenginelist.EngineStage
 import io.legado.app.core.host.searchenginelist.EngineState
 import io.legado.app.core.host.searchenginelist.SearchEngineListHost
 import io.legado.app.core.host.searchenginelist.SearchEngineListStats
@@ -213,5 +214,25 @@ class SearchEngineListHostTest {
         )
         assertFalse(SearchEngineListStats.Empty === stats)
         assertEquals(0, SearchEngineListStats.Empty.snapshot()["fallback"])
+    }
+
+    // 主路径：空清单 stage 为 Empty，干净数据上报后 stage 转 Ready。
+    @Test
+    fun `stage starts empty and turns ready on clean data`() {
+        val h = host()
+        assertEquals(EngineStage.Empty, h.stage())
+        h.accept(EngineEvent.DataReady(listOf(engine("e1", "一"))))
+        assertEquals(EngineStage.Ready, h.stage())
+    }
+
+    // 边界：存在引擎禁用后再启用，启用态随开关翻转。
+    @Test
+    fun `existing engine enabled flag flips on toggle`() {
+        val h = host()
+        h.accept(EngineEvent.DataReady(listOf(engine("e1", "一"))))
+        val off = h.accept(EngineEvent.SetEnabled("e1", false))
+        assertFalse(stateOf(off).engines.first().enabled)
+        val on = h.accept(EngineEvent.SetEnabled("e1", true))
+        assertTrue(stateOf(on).engines.first().enabled)
     }
 }

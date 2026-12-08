@@ -159,4 +159,28 @@ class SearchfacetHostTest {
         assertEquals(2001, snap.years[0].label.toInt())
         assertEquals(2022, host.summary().years[0].label.toInt())
     }
+
+    // 主路径：facet 纯函数直调，三条有效条目汇总 total 为 3。
+    @Test
+    fun `facet pure function reports total`() {
+        val host = SearchfacetHost()
+        val summary = host.facet(listOf(item("a"), item("b"), item("c")))
+        assertEquals(3, summary.total)
+    }
+
+    // 边界：四份里两份占 50%，一份占 25%，四舍五入到整。
+    @Test
+    fun `percent half and quarter round to integer`() {
+        val host = SearchfacetHost()
+        val summary = host.facet(
+            listOf(
+                item("a", year = 1),
+                item("b", year = 1),
+                item("c", year = 2),
+                item("d", year = 3),
+            ),
+        )
+        assertEquals(50, summary.years.first { it.label == "1" }.percent)
+        assertEquals(25, summary.years.first { it.label == "2" }.percent)
+    }
 }
