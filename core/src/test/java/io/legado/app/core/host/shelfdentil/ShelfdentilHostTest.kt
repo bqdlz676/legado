@@ -191,4 +191,24 @@ class ShelfdentilHostTest {
         val emptySnap = ShelfdentilStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：齿数等于下限 4 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `dentils equal lower bound clamps neither`() {
+        val h = ShelfdentilHost()
+        h.dispatch(ShelfdentilEvent.SetDentils(4))
+        assertEquals(4, h.state.spec.dentilCount)
+        assertEquals(ShelfdentilMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：间距等于上限 30mm 不钳制，不计 clamped。
+    @Test
+    fun `gap equal upper bound clamps neither`() {
+        val h = ShelfdentilHost()
+        h.dispatch(ShelfdentilEvent.SetDentils(32))
+        h.dispatch(ShelfdentilEvent.SetGap(30f))
+        assertEquals(30f, h.state.spec.gapMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

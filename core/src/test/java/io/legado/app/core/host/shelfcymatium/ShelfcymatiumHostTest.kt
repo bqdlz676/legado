@@ -183,4 +183,24 @@ class ShelfcymatiumHostTest {
         val emptySnap = ShelfcymatiumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：弧背高等于下限 4mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfcymatiumHost()
+        h.dispatch(ShelfcymatiumEvent.SetHeight(4f))
+        assertEquals(4f, h.state.spec.ogeeHeightMm, 1e-4f)
+        assertEquals(ShelfcymatiumMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：挑檐量等于上限 40mm 不钳制，不计 clamped。
+    @Test
+    fun `projection equal upper bound clamps neither`() {
+        val h = ShelfcymatiumHost()
+        h.dispatch(ShelfcymatiumEvent.SetHeight(60f))
+        h.dispatch(ShelfcymatiumEvent.SetProjection(40f))
+        assertEquals(40f, h.state.spec.projectionMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

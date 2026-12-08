@@ -161,4 +161,24 @@ class ShelfcymaHostTest {
         val emptySnap = ShelfcymaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：波峰数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `waves equal lower bound clamps neither`() {
+        val h = ShelfcymaHost()
+        h.dispatch(ShelfcymaEvent.SetWaves(1))
+        assertEquals(1, h.state.spec.waveCount)
+        assertEquals(ShelfcymaMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：波幅等于上限 40mm 不钳制，不计 clamped。
+    @Test
+    fun `amplitude equal upper bound clamps neither`() {
+        val h = ShelfcymaHost()
+        h.dispatch(ShelfcymaEvent.SetWaves(8))
+        h.dispatch(ShelfcymaEvent.SetAmplitude(40f))
+        assertEquals(40f, h.state.spec.amplitudeMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

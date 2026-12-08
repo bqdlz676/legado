@@ -151,4 +151,22 @@ class ShelfdividerHostTest {
         val empty = ShelfdividerStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    // 主路径：厚度等于下限 2dp 不钳制，不计 clamped。
+    @Test
+    fun `thickness equal lower bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfdividerEvent.DataReady(listOf(spec(0, 2f), spec(1, 6f))))
+        assertEquals(2f, h.state.specs.first().thicknessDp, 0f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：厚度等于上限 12dp 不钳制，不计 clamped。
+    @Test
+    fun `thickness equal upper bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfdividerEvent.DataReady(listOf(spec(0, 12f), spec(1, 6f))))
+        assertEquals(12f, h.state.specs.first().thicknessDp, 0f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
