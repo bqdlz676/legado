@@ -162,4 +162,21 @@ class InkochreHostTest {
         val emptySnap = InkochreStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names iron field`() {
+        val h = InkochreHost()
+        h.dispatch(InkochreEvent.SetIron(Float.NaN))
+        assertTrue(h.reason!!.contains("含铁"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkochreHost()
+        h.dispatch(InkochreEvent.SetIron(Float.POSITIVE_INFINITY))
+        h.dispatch(InkochreEvent.Reset)
+        assertEquals(InkochreStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkochreMark.PLAIN, h.lastMark)
+    }
 }

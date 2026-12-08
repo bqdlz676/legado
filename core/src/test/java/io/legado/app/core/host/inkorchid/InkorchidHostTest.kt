@@ -156,4 +156,28 @@ class InkorchidHostTest {
         val emptySnap = InkorchidStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names leaf field`() {
+        val h = InkorchidHost()
+        h.dispatch(InkorchidEvent.SetLeaf(Float.NEGATIVE_INFINITY))
+        assertTrue(h.reason!!.contains("叶宽"))
+    }
+
+    @Test
+    fun `failed reason names moisture field`() {
+        val h = InkorchidHost()
+        h.dispatch(InkorchidEvent.SetMoisture(Float.NaN))
+        assertTrue(h.reason!!.contains("墨润"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkorchidHost()
+        h.dispatch(InkorchidEvent.SetLeaf(Float.POSITIVE_INFINITY))
+        h.dispatch(InkorchidEvent.Reset)
+        assertEquals(InkorchidStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkorchidMark.PLAIN, h.lastMark)
+    }
 }
