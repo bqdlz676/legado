@@ -140,4 +140,46 @@ class TablerankHostTest {
             merged.snapshot(),
         )
     }
+
+    @Test
+    fun `failed host recovers on next valid frame`() {
+        val h = host()
+        h.probe(frame(listOf("a", "b"), listOf(listOf("x", "y", "z"))), 1000L)
+        h.probe(frame(listOf("a", "b"), listOf(listOf("1", "甲"), listOf("2", "乙"))), 2000L)
+        assertEquals(TablerankStage.Ready, h.stage())
+        assertEquals(1, h.stats().misses)
+        assertEquals(2, h.stats().probes)
+    }
+
+    @Test
+    fun `consecutive empty rows tally misses`() {
+        val h = host()
+        h.probe(frame(listOf("a", "b"), emptyList()), 1000L)
+        h.probe(frame(listOf("a", "b"), emptyList()), 2000L)
+        assertEquals(TablerankStage.Empty, h.stage())
+        assertEquals(2, h.stats().probes)
+        assertEquals(2, h.stats().misses)
+    }
+
+    @Test
+    fun `degraded weak signal counts as hit not miss`() {
+        val h = host()
+        h.probe(frame(listOf("字", "注"), listOf(listOf("山", "注"), listOf("山", "注"))), 1000L)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap.probes)
+        assertEquals(0, snap.misses)
+        assertTrue((h.state() as TablerankState.Degraded).weak)
+    }
+
+    @Test
+    fun `mixed batch tally matches probes hits misses`() {
+        val h = host()
+        h.probe(frame(listOf("a", "b"), listOf(listOf("1", "甲"), listOf("2", "乙"))), 1000L)
+        h.probe(frame(listOf("a", "b"), listOf(listOf("x", "y", "z"))), 2000L)
+        h.probe(frame(listOf("a", "b"), emptyList()), 3000L)
+        val snap = h.stats().snapshot()
+        assertEquals(3, snap.probes)
+        assertEquals(2, snap.misses)
+        assertEquals(2, snap.scoredColumns)
+    }
 }

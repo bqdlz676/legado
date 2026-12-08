@@ -55,6 +55,8 @@ class TablereadHost {
 
     /**
      * 切分 [text]，调用时刻 [nowMs] 由外部传入。返回迁移后的状态；非法入参不抛异常，落 Failed。
+     * 为什么切表收口在这一个入口：分隔符切列、规整列宽与表头选取只此一处改内部行表，
+     * 外部不就地改写单元格与行号，保证 Ready/Degraded/Empty/Failed 四态口径一致。
      */
     fun parse(text: String, nowMs: Long): TablereadState {
         stats = stats.bumpProbe(nowMs)

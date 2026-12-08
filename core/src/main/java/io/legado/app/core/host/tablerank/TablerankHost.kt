@@ -54,6 +54,8 @@ class TablerankHost {
 
     /**
      * 判别 [frame]，调用时刻 [nowMs] 由外部传入。返回迁移后的状态；非法入参不抛异常，落 Failed。
+     * 为什么判别收口在这一个入口：列分加权、主键/排序键选取与弱信号降级只此一处改内部快照，
+     * 外部不就地改列分与键位，保证 Ready/Degraded/Empty/Failed 四态口径一致。
      */
     fun probe(frame: TableFrame, nowMs: Long): TablerankState {
         stats = stats.bumpProbe(nowMs)
