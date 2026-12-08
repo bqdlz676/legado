@@ -9,8 +9,12 @@ import kotlin.math.sqrt
  */
 class CrossbowformHost {
 
-    // 主推算方法：先做数值合法性与量程校验，再按等腰三角几何推跨距、拱高、余量与射程。
-    // 校验顺序：先 NaN/Inf，再臂长，再弦长，再张弦力；先拦脏值，避免后续除零与开方出脏量。
+    /**
+     * 主推算方法：先做数值合法性与量程校验，再按等腰三角几何推跨距、拱高、余量与射程。
+     * 为什么校验顺序与几何装配收口在这一个入口：脏值先于量程、三角闭合最后判定，
+     * 外部不另拼拱高/射程公式，避免各调用方对臂弦力边界与不闭合条目各写一套口径。
+     * 校验顺序：先 NaN/Inf，再臂长，再弦长，再张弦力；先拦脏值，避免后续除零与开方出脏量。
+     */
     fun compute(limbLength: Double, stringLength: Double, drawForce: Double): CrossbowformModel {
         if (!usableNumber(limbLength) || !usableNumber(stringLength) || !usableNumber(drawForce)) {
             return fail(limbLength, stringLength, drawForce, FORM_ERR_NUMERIC)

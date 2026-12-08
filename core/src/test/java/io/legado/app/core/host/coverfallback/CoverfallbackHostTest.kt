@@ -5,6 +5,7 @@ import io.legado.app.core.host.coverfallback.CoverfallbackHost
 import io.legado.app.core.host.coverfallback.CoverfallbackStage
 import io.legado.app.core.host.coverfallback.FallbackQuery
 import io.legado.app.core.host.coverfallback.GlyphShape
+import io.legado.app.core.host.coverfallback.MAX_SIZE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -146,5 +147,50 @@ class CoverfallbackHostTest {
         render(h, "史记", 32)
         assertEquals(255, h.state.result?.bgColor?.ushr(24))
         assertEquals(255, h.state.result?.fgColor?.ushr(24))
+    }
+
+    @Test
+    fun `reset retains cumulative counters and clears result`() {
+        val h = CoverfallbackHost()
+        render(h, "史记", 32)
+        render(h, "", 32)
+        render(h, "史记", 0)
+        h.dispatch(CoverfallbackEvent.Reset)
+        assertEquals(1, h.stats.readyCount)
+        assertEquals(1, h.stats.emptyCount)
+        assertEquals(1, h.stats.failedCount)
+        assertEquals(null, h.state.result)
+        assertEquals(CoverfallbackStage.Empty, h.stage)
+        assertEquals(CoverfallbackMark.EMPTY, h.lastMark)
+    }
+
+    @Test
+    fun `snapshot event total mixed and empty snapshot zero`() {
+        val h = CoverfallbackHost()
+        render(h, "史记", 32)
+        render(h, "", 32)
+        render(h, "史记", 0)
+        assertEquals(3, h.stats.snapshot()["eventTotal"])
+        assertTrue(CoverfallbackStats.Empty.snapshot().values.all { it == 0 })
+    }
+
+    @Test
+    fun `marks plain long empty invalid`() {
+        val plain = CoverfallbackHost(); render(plain, "史记", 32)
+        assertEquals(CoverfallbackMark.PLAIN, plain.lastMark)
+        val long = CoverfallbackHost(); render(long, "书".repeat(16), 30)
+        assertEquals(CoverfallbackMark.LONG, long.lastMark)
+        val empty = CoverfallbackHost(); render(empty, "", 32)
+        assertEquals(CoverfallbackMark.EMPTY, empty.lastMark)
+        val failed = CoverfallbackHost(); render(failed, "史记", 0)
+        assertEquals(CoverfallbackMark.INVALID, failed.lastMark)
+    }
+
+    @Test
+    fun `font size clamped to bounds`() {
+        val high = CoverfallbackHost(); render(high, "史记", 500)
+        assertEquals(MAX_SIZE, high.state.result?.fontSize)
+        val low = CoverfallbackHost(); render(low, "史记", 0)
+        assertEquals(CoverfallbackStage.Failed, low.stage)
     }
 }

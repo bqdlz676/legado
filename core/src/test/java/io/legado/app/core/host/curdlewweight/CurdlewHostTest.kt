@@ -197,4 +197,62 @@ class CurdlewHostTest {
         assertEquals(1, entries.size)
         assertTrue(entries.first().reason.isNotBlank())
     }
+
+    @Test
+    fun `at rank lookup null out of range`() {
+        val outcome = host.rank(sample(), CurdlewScheme.BALANCED, 0)
+        assertEquals("C", outcome.at(1)?.record.batchId)
+        assertEquals(null, outcome.at(9))
+    }
+
+    @Test
+    fun `invalid reasons blank nan negative`() {
+        val records = sample() + listOf(
+            CurdlewRecord("", 0.2, 3.0),
+            CurdlewRecord("G", Double.NaN, 3.0),
+            CurdlewRecord("E", -0.1, 3.0)
+        )
+        val entries = host.invalidEntries(records)
+        assertEquals("批次号为空", entries[0].reason)
+        assertEquals("出成率为 NaN", entries[1].reason)
+        assertEquals("出成率为负", entries[2].reason)
+    }
+
+    @Test
+    fun `compare schemes pair and tie count`() {
+        val pairs = host.compareSchemes(sample())
+        assertEquals(3, pairs.size)
+        assertTrue(pairs["A"]?.first in 1..3)
+        assertEquals(1, host.tieCount(host.rank(sample(), CurdlewScheme.BALANCED, 0)))
+    }
+
+    @Test
+    fun `band reason name and NaN fallback`() {
+        val top = host.bandOf(0.9)
+        assertEquals("优", top.bandName)
+        assertTrue(top.reason.isNotBlank())
+        assertEquals(CurdlewBand.C, host.bandOf(Double.NaN).bandCode)
+    }
+
+    @Test
+    fun `stats parts ids scores dominant share`() {
+        val outcome = host.rank(sample(), CurdlewScheme.BALANCED, 0)
+        assertTrue(stats.totalYieldPart(outcome) > 0.0)
+        assertTrue(stats.totalFuelPart(outcome) > 0.0)
+        assertEquals(3, stats.rankedIds(outcome).size)
+        assertEquals(0.55, stats.maxScore(outcome), 1e-9)
+        assertEquals(0.5, stats.minScore(outcome), 1e-9)
+        assertTrue(stats.dominantSegment(outcome).contains("主导"))
+        assertTrue(stats.avgYieldShare(outcome) in 0.0..1.0)
+    }
+
+    @Test
+    fun `stats band counts spread rank delta tie`() {
+        val outcome = host.rank(sample(), CurdlewScheme.BALANCED, 0)
+        assertEquals(0, stats.countBandA(outcome, host))
+        assertEquals(0, stats.countBandC(outcome, host))
+        assertEquals(0.05, stats.scoreSpread(outcome), 1e-9)
+        assertTrue(stats.maxRankDelta(sample(), host) >= 0)
+        assertEquals(1, stats.tieCount(outcome, host))
+    }
 }
