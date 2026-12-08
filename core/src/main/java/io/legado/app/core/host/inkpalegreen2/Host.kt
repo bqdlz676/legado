@@ -39,7 +39,11 @@ class PalegreenHost {
     /** 当前不可变状态。 */
     fun state(): PalegreenModel = model
 
-    /** 投递一个事件；eventTotal 先记，拒绝路径只再加 rejectedCount。 */
+    /**
+     * 投递一个事件；eventTotal 先记，拒绝路径只再加 rejectedCount。
+     * 为什么事件收口在这一个分派：有限性校验、区间钳制与 flag 回读只此一处改内部 Model，
+     * 外部不就地改氧化物/稀释度，保证接受、拒绝与幂等三条计数口径一致。
+     */
     fun dispatch(event: PalegreenEvent) {
         stats.eventTotal++
         when (event) {

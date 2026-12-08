@@ -157,4 +157,45 @@ class GoalchainHostTest {
         assertTrue(stats.snapshot().containsKey("longAbsence"))
         assertEquals(0, GoalchainStats.Empty.snapshot()["missDays"])
     }
+
+    @Test
+    fun `reset retains invalid and miss day counters but clears streak`() {
+        val host = hostWith(0 to true, 1 to false)
+        host.accept(GoalchainEvent.RecordDay(-1, true))
+        host.accept(GoalchainEvent.Reset)
+        assertEquals(1, host.stats().missDays)
+        assertEquals(1, host.stats().invalid)
+        assertEquals(0, host.state().loggedDays)
+        assertEquals(0, host.state().currentStreak)
+        assertEquals(0, host.state().longestStreak)
+    }
+
+    @Test
+    fun `mixed batch tallies events invalid streak grown`() {
+        val host = GoalchainHost()
+        host.accept(GoalchainEvent.RecordDay(0, true))
+        host.accept(GoalchainEvent.RecordDay(1, true))
+        host.accept(GoalchainEvent.RecordDay(3, true))
+        host.accept(GoalchainEvent.RecordDay(-1, true))
+        assertEquals(4, host.stats().events)
+        assertEquals(1, host.stats().invalid)
+        assertEquals(2, host.stats().streakGrown)
+        assertEquals(0, host.stats().longAbsence)
+    }
+
+    @Test
+    fun `day index above max bound rejected`() {
+        val host = GoalchainHost()
+        val result = host.accept(GoalchainEvent.RecordDay(2_000_000_001, true))
+        assertEquals(GoalchainMark.INVALID, result.mark)
+        assertEquals(0, host.state().loggedDays)
+    }
+
+    @Test
+    fun `failed long absence stays failed after later valid record`() {
+        val host = hostWith(0 to true, 40 to true, 41 to true)
+        assertEquals(GoalchainStage.Failed, host.stage())
+        assertEquals(1, host.stats().longAbsence)
+        assertEquals(3, host.state().loggedDays)
+    }
 }
