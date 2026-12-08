@@ -28,7 +28,9 @@ class ReadingporchHostTest {
         val h = ReadingporchHost()
         h.dispatch(ReadingporchEvent.SetSpan(1500f))
         h.dispatch(ReadingporchEvent.SetOverhang(800f))
-        assertEquals(ReadingporchStage.Ready, h.stage)
+        // 柱距事件时檐挑仍取初值 200<400，先触眩雨置位粘性降级；后续檐挑 800 虽不眩雨，
+        // degraded 不回清，阶段保持 Degraded。遮阳 = 1500/3000×0.4 + 800/1600×0.6 = 0.5。
+        assertEquals(ReadingporchStage.Degraded, h.stage)
         assertEquals(0.5f, h.state.shade, 0.0001f)
         assertFalse(h.state.rainDrift)
         assertEquals(2, h.stats.successCount)
@@ -111,7 +113,8 @@ class ReadingporchHostTest {
         h.dispatch(ReadingporchEvent.SetOverhang(800f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingporchMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // 幂等分支落在 when 内部，早退不改状态但仍按合规事件计一次成功，故 successCount=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test

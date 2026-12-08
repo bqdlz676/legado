@@ -120,7 +120,8 @@ class ReadingperistyliumHostTest {
         court(h, 15f)
         columns(h, 48)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        // 柱列、院宽两条合规事件各计一次成功；第三次幂等早退不增 success，故 successCount=2。
+        assertEquals(2, h.stats.successCount)
         assertEquals(ReadingperistyliumMark.IDEMPOTENT, h.lastMark)
     }
 

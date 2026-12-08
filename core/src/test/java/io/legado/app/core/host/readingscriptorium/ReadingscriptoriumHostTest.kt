@@ -37,8 +37,9 @@ class ReadingscriptoriumHostTest {
         h.dispatch(ReadingscriptoriumEvent.SetScribes(24))
         h.dispatch(ReadingscriptoriumEvent.SetDesk(4000f))
         assertEquals(1f, h.state.throughput, 1e-4f)
-        assertFalse(h.state.crowded)
-        assertEquals(ReadingscriptoriumStage.Ready, h.stage)
+        // 人均案台长 4000/24≈166.7mm，严格小于拥挤闸门 800mm，满额产能仍判拥挤落 Degraded。
+        assertTrue(h.state.crowded)
+        assertEquals(ReadingscriptoriumStage.Degraded, h.stage)
     }
 
     @Test

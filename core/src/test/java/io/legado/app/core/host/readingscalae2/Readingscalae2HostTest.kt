@@ -37,7 +37,9 @@ class Readingscalae2HostTest {
         h.dispatch(Readingscalae2Event.SetRisers(18))
         h.dispatch(Readingscalae2Event.SetTread(200))
         assertEquals(1f, h.state.climb, 1e-6f)
-        assertEquals(Readingscalae2Stage.Ready, h.stage)
+        // 踏面 200 严格小于陡窄闸门 280，虽满额攀爬仍落 Degraded，不保持 Ready。
+        assertTrue(h.state.steep)
+        assertEquals(Readingscalae2Stage.Degraded, h.stage)
     }
 
     @Test

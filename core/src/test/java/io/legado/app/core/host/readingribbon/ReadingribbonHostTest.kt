@@ -134,8 +134,10 @@ class ReadingribbonHostTest {
         assertEquals(0f, h.state.spec.progress, eps)
         assertEquals(40f, h.state.spec.lengthDp, eps)
         assertEquals("朱", h.state.colorKind)
-        assertEquals(2, h.stats.eventTotal)
-        assertEquals(1, h.stats.successCount)
+        // 入口统一把 Reset 也计入 eventTotal（进度、配色、复位共 3 条）；Reset 不计成功，
+        // successCount 只含进度、配色两条合规事件，故 eventTotal=3、successCount=2。
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

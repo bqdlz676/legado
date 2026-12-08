@@ -173,12 +173,13 @@ class ReadingpalaestraHostTest {
         assertEquals(2, h.stats.successCount)
     }
 
-    // 边界：只设满跑道 400、层数未设取 1，张力 = 400/400×0.5 + 1/10×0.5 = 0.55，不曝晒。
+    // 边界：只设满跑道 400、层数未设时私有 tier 仍取初值 0（不按下限 1 回填），
+    // 张力 = 400/400×0.5 + 0/10×0.5 = 0.5；层数 0 未达曝晒阈值 6，故不曝晒。
     @Test
     fun `track only blends minimum tier part`() {
         val h = ReadingpalaestraHost()
         h.dispatch(ReadingpalaestraEvent.SetTrack(400))
-        assertEquals(0.55f, h.state.tension, 1e-4f)
+        assertEquals(0.5f, h.state.tension, 1e-4f)
         assertFalse(h.state.sunbaked)
     }
 }

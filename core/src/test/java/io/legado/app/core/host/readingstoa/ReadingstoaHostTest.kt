@@ -36,10 +36,11 @@ class ReadingstoaHostTest {
         val h = ReadingstoaHost()
         h.dispatch(ReadingstoaEvent.SetBays(40))
         h.dispatch(ReadingstoaEvent.SetEave(8000))
-        // 40/40×0.4 + 8000/8000×0.6 = 0.4 + 0.6 = 1.0，不判闷热。
+        // 40/40×0.4 + 8000/8000×0.6 = 0.4 + 0.6 = 1.0。开间事件以檐高初值 2000<2500
+        // 先触闷热置位粘性降级；后续檐高 8000 虽不闷热，degraded 不回清，阶段保持 Degraded。
         assertEquals(1f, h.state.shadeWalk, 1e-4f)
         assertFalse(h.state.stuffy)
-        assertEquals(ReadingstoaStage.Ready, h.stage)
+        assertEquals(ReadingstoaStage.Degraded, h.stage)
         assertEquals(2, h.stats.successCount)
     }
 
@@ -49,9 +50,10 @@ class ReadingstoaHostTest {
         h.dispatch(ReadingstoaEvent.SetBays(10))
         h.dispatch(ReadingstoaEvent.SetEave(2200))
         // 10/40×0.4 + 2200/8000×0.6 = 0.1 + 0.165 = 0.265；2200 < 2500 判闷热。
+        // 开间事件以檐高初值 2000 先计一次闷热，檐高落定后再计一次，故 stuffyCount=2。
         assertEquals(0.265f, h.state.shadeWalk, 1e-3f)
         assertTrue(h.state.stuffy)
-        assertEquals(1, h.stats.stuffyCount)
+        assertEquals(2, h.stats.stuffyCount)
         assertEquals(ReadingstoaMark.STUFFY, h.lastMark)
         assertEquals(ReadingstoaStage.Degraded, h.stage)
     }

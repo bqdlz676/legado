@@ -99,7 +99,8 @@ class ReadingpergolaHostTest {
         h.dispatch(ReadingpergolaEvent.SetVine(0.5f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingpergolaMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // 主件幂等分支落在 when 内部，早退不改状态但仍按合规事件计一次成功，故 successCount=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test

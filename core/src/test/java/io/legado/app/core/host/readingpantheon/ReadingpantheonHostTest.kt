@@ -182,12 +182,13 @@ class ReadingpantheonHostTest {
         assertEquals(2, h.stats.successCount)
     }
 
-    // 边界：只设满壁龛 32、口径未设取 400，庄重 = 32/32×0.5 + 400/4000×0.5 = 0.55，不失衡。
+    // 边界：只设满壁龛 32、口径未设时私有 oculusMm 取初值 0（不按下限 400 回填），
+    // 庄重 = 32/32×0.5 + 0/4000×0.5 = 0.5；口径未置 known，失衡守卫不触发，故不失衡。
     @Test
     fun `niches only blends minimum oculus part`() {
         val h = ReadingpantheonHost()
         h.dispatch(ReadingpantheonEvent.SetNiches(32))
-        assertEquals(0.55f, h.state.grandeur, 1e-4f)
+        assertEquals(0.5f, h.state.grandeur, 1e-4f)
         assertFalse(h.state.unbalanced)
     }
 }

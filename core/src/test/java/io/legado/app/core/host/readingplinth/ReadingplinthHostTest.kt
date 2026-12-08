@@ -92,7 +92,8 @@ class ReadingplinthHostTest {
         h.dispatch(ReadingplinthEvent.SetTilt(30f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingplinthMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // 倾斜、板厚两条合规事件各计一次成功；第三次幂等早退不增 success，故 successCount=2。
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

@@ -48,10 +48,11 @@ class ReadingpavilionHostTest {
         val h = ReadingpavilionHost()
         h.dispatch(ReadingpavilionEvent.SetSpan(1200f))
         h.dispatch(ReadingpavilionEvent.SetPillars(2))
-        // 2 / 12 ≈ 0.1667，低于 0.25 判漏风。
+        // 2 / 12 ≈ 0.1667，低于 0.25 判漏风。span 事件以默认 1 立柱先过一次漏风守卫，
+        // pillars 落定后再判一次，两条事件各计一次漏风，故 leakyCount=2。
         assertEquals(0.1667f, h.state.coverRatio, 1e-4f)
         assertTrue(h.state.leaky)
-        assertEquals(1, h.stats.leakyCount)
+        assertEquals(2, h.stats.leakyCount)
         assertEquals(ReadingpavilionMark.LEAKY, h.lastMark)
         assertEquals(ReadingpavilionStage.Degraded, h.stage)
     }

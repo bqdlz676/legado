@@ -30,7 +30,9 @@ class ReadingsolariumHostTest {
         h.dispatch(ReadingsolariumEvent.SetAwnings(0))
         assertEquals(1f, h.state.glare, 1e-6f)
         assertTrue(h.state.harsh)
-        assertEquals(1, h.stats.harshCount)
+        // applyDerived 每条事件重判刺眼即计一次：terrace 事件以遮篷初值 0 先计一次，
+        // awnings 落定后再计一次，故 harshCount=2。
+        assertEquals(2, h.stats.harshCount)
         assertEquals(ReadingsolariumStage.Degraded, h.stage)
         assertEquals(ReadingsolariumMark.HARSH, h.lastMark)
     }

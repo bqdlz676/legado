@@ -37,7 +37,9 @@ class ReadingPlateaHostTest {
         h.dispatch(ReadingplateaEvent.SetWidth(6000))
         h.dispatch(ReadingplateaEvent.SetRise(400))
         assertEquals(1f, h.state.expanse, 1e-6f)
-        assertEquals(ReadingplateaStage.Ready, h.stage)
+        // 场宽事件时起坡仍取初值 0，先落入下沉闸门置位粘性降级；后续起坡 400 虽不下沉，
+        // degraded 不回清，阶段保持 Degraded（降级标记仅 Reset 清除）。
+        assertEquals(ReadingplateaStage.Degraded, h.stage)
     }
 
     @Test

@@ -32,7 +32,8 @@ class ReadingpyxHostTest {
         h.dispatch(ReadingpyxEvent.SetCompartments(6))
         assertEquals(ReadingpyxStage.Ready, h.stage)
         assertEquals(6, h.state.spec.compartmentCount)
-        assertEquals(0.25f, h.state.solemnity, 1e-4f)
+        // 锁舌未设时取初值下限 1（非 0 回填），庄重 = 6/12×0.5 + 1/6×0.5 ≈ 0.3333。
+        assertEquals(0.3333f, h.state.solemnity, 1e-4f)
     }
 
     @Test

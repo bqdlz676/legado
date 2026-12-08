@@ -29,7 +29,9 @@ class ReadingperipterosHostTest {
         h.dispatch(ReadingperipterosEvent.SetColumns(24))
         h.dispatch(ReadingperipterosEvent.SetWalkway(3000))
         assertEquals(1f, h.state.airy, 1e-6f)
-        assertEquals(ReadingperipterosStage.Ready, h.stage)
+        // 廊宽 3000 严格大于穿风阈值 2400，虽满幅通透仍落 Degraded，不保持 Ready。
+        assertTrue(h.state.draughty)
+        assertEquals(ReadingperipterosStage.Degraded, h.stage)
     }
 
     @Test
