@@ -193,4 +193,22 @@ class ReadingBasilica3HostTest {
         assertEquals(1, h.stats.clampedCount)
         assertEquals(1, h.stats.lowCount)
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingBasilica3Host()
+        h.dispatch(Readingbasilica3Event.SetApses(3))
+        h.dispatch(Readingbasilica3Event.SetNave(17000))
+        h.dispatch(Readingbasilica3Event.SetNave(17000))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `processional partial concrete with low nave`() {
+        val h = ReadingBasilica3Host()
+        h.dispatch(Readingbasilica3Event.SetApses(3))
+        h.dispatch(Readingbasilica3Event.SetNave(8000))
+        assertEquals(0.51538f, h.state.processional, 1e-3f)
+        assertTrue(h.state.low)
+    }
 }

@@ -155,4 +155,26 @@ class ReadingbasisHostTest {
         val emptySnap = ReadingbasisStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `squat clears when plinth narrowed`() {
+        val h = ReadingbasisHost()
+        h.dispatch(ReadingbasisEvent.SetSteps(5))
+        h.dispatch(ReadingbasisEvent.SetPlinth(1300))
+        assertTrue(h.state.squat)
+        h.dispatch(ReadingbasisEvent.SetPlinth(850))
+        assertFalse(h.state.squat)
+        assertEquals(1, h.stats.squatCount)
+        assertEquals(0.5611f, h.state.stance, 1e-3f)
+        assertEquals(ReadingbasisStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingbasisHost()
+        h.dispatch(ReadingbasisEvent.SetSteps(5))
+        h.dispatch(ReadingbasisEvent.SetPlinth(850))
+        h.dispatch(ReadingbasisEvent.SetPlinth(850))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }
