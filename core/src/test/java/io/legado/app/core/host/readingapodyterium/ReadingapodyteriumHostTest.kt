@@ -174,4 +174,14 @@ class ReadingapodyteriumHostTest {
         h.dispatch(ApodyteriumEvent.SetBench(1400))
         assertEquals(3, h.stats.eventTotal)
     }
+
+    @Test
+    fun `repeated bench keeps cluttered count without double count`() {
+        val h = ReadingapodyteriumHost()
+        h.dispatch(ApodyteriumEvent.SetLockers(10))
+        h.dispatch(ApodyteriumEvent.SetBench(1200))
+        h.dispatch(ApodyteriumEvent.SetBench(1300))
+        assertTrue(h.state.cluttered)
+        assertEquals(1, h.stats.clutteredCount)
+    }
 }
