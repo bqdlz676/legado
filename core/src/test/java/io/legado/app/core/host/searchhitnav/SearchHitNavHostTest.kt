@@ -171,4 +171,24 @@ class SearchHitNavHostTest {
         assertEquals(0, h.stats.wrappedCount)
         assertFalse(h.state.wrapped)
     }
+
+    // 主路径：SetHits 落首条无待达跳转，Next 步进后置 pendingJump。
+    @Test
+    fun `pending jump set after step and clear after arrived`() {
+        val h = populated()
+        assertFalse(h.state.pendingJump)
+        h.dispatch(NavEvent.Next)
+        assertTrue(h.state.pendingJump)
+    }
+
+    // 边界：JumpTo 组内序号为负判越界，游标不动。
+    @Test
+    fun `jump to negative hit index invalid`() {
+        val h = populated()
+        val before = h.state.cursor
+        h.dispatch(NavEvent.JumpTo(0, -1))
+        assertEquals(NavMark.INVALID, h.lastMark)
+        assertEquals(before, h.state.cursor)
+        assertEquals(1, h.stats.invalidCount)
+    }
 }

@@ -5,6 +5,7 @@ import io.legado.app.core.host.searchhint.HintEvent
 import io.legado.app.core.host.searchhint.HintHostState
 import io.legado.app.core.host.searchhint.HintMark
 import io.legado.app.core.host.searchhint.HintState
+import io.legado.app.core.host.searchhint.HintStage
 import io.legado.app.core.host.searchhint.HintTier
 import io.legado.app.core.host.searchhint.SearchhintHost
 import io.legado.app.core.host.searchhint.SearchhintStats
@@ -255,5 +256,24 @@ class SearchhintHostTest {
         h.accept(HintEvent.Input("x"))
         val result = h.accept(HintEvent.Result(listOf(cand("", "")), 8))
         assertTrue(snap(result).ranked.isEmpty())
+    }
+
+    // 主路径：只输入关键词 stage 为 Empty，全前缀候选上屏后 stage 转 Ready。
+    @Test
+    fun `stage starts empty and turns ready on prefix result`() {
+        val h = host()
+        h.accept(HintEvent.Input("se"))
+        assertEquals(HintStage.Empty, h.stage())
+        h.accept(HintEvent.Result(listOf(cand("sea"), cand("seat")), 8))
+        assertEquals(HintStage.Ready, h.stage())
+    }
+
+    // 边界：两字前缀候选档位分 3000 减词长 2，分数 2998。
+    @Test
+    fun `prefix score subtracts text length`() {
+        val h = host()
+        h.accept(HintEvent.Input("aa"))
+        val result = h.accept(HintEvent.Result(listOf(cand("aa")), 8))
+        assertEquals(2998, snap(result).ranked.first().score)
     }
 }

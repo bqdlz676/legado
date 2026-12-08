@@ -5,6 +5,7 @@ import io.legado.app.core.host.searchhistory.HistoryEvent
 import io.legado.app.core.host.searchhistory.HistoryHostState
 import io.legado.app.core.host.searchhistory.HistoryMark
 import io.legado.app.core.host.searchhistory.HistoryResult
+import io.legado.app.core.host.searchhistory.HistoryStage
 import io.legado.app.core.host.searchhistory.HistoryState
 import io.legado.app.core.host.searchhistory.SearchHistoryHost
 import io.legado.app.core.host.searchhistory.SearchHistoryStats
@@ -233,5 +234,27 @@ class SearchHistoryHostTest {
         )
         assertFalse(SearchHistoryStats.Empty === stats)
         assertEquals(0, SearchHistoryStats.Empty.snapshot()["merged"])
+    }
+
+    // 主路径：初始 stage 为 Empty，记录一条干净历史后 stage 转 Ready。
+    @Test
+    fun `stage starts empty and turns ready after record`() {
+        val h = host()
+        assertEquals(HistoryStage.Empty, h.stage())
+        h.accept(HistoryEvent.Record("book", 1000L))
+        assertEquals(HistoryStage.Ready, h.stage())
+    }
+
+    // 边界：同时刻超容量，按字典序最前者逐出。
+    @Test
+    fun `same timestamp evicts lexical first`() {
+        val h = host()
+        h.accept(HistoryEvent.SetCapacity(5))
+        listOf("f", "e", "d", "c", "b", "a").forEach {
+            h.accept(HistoryEvent.Record(it, 500L))
+        }
+        val snap = (h.state() as HistoryHostState.Ready).snapshot
+        assertEquals(5, snap.entries.size)
+        assertFalse(snap.entries.any { it.keyword == "a" })
     }
 }
