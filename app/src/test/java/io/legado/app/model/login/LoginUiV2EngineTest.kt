@@ -5,10 +5,17 @@ import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 登录 UI v2 纯 JVM 单测（JS 脚本由 fixture 内联给出，不引网络与时钟）。
+ *
+ * 覆盖：显式状态渲染、跨 JSON 边界派发动作、声明式登录脚本报登录地址、book/chapter 上下文透传；
+ * 渲染列表与动作结果内可空字段先值守卫再取成员，避免裸 `!!` 掩盖空返回。
+ */
 class LoginUiV2EngineTest {
 
     private val source = BookSource(
@@ -39,11 +46,11 @@ class LoginUiV2EngineTest {
 
     @Test
     fun `renders from explicit state`() {
-        val first = LoginUiV2.parseRender(source.evalLoginUiV2("{}"))
-        assertEquals("phone", first!![0].key)
+        val first = assertNotNull(LoginUiV2.parseRender(source.evalLoginUiV2("{}")))
+        assertEquals("phone", first[0].key)
 
-        val second = LoginUiV2.parseRender(source.evalLoginUiV2("""{"step":"code"}"""))
-        assertEquals("code", second!![0].key)
+        val second = assertNotNull(LoginUiV2.parseRender(source.evalLoginUiV2("""{"step":"code"}""")))
+        assertEquals("code", second[0].key)
         assertEquals(60, second[1].countdown)
     }
 
@@ -56,13 +63,15 @@ class LoginUiV2EngineTest {
                 """{"phone":"13800000000"}""",
             )
         )
-        assertTrue(state.stateJson!!.contains("+8613800000000"))
+        val stateJson = assertNotNull(state.stateJson)
+        assertTrue(stateJson.contains("+8613800000000"))
         assertNull(state.error)
 
         val error = LoginUiV2.parseActionResult(
             source.evalLoginActionV2("sendCode", "{}", "{}")
         )
-        assertEquals("手机号必填", error.error!!["phone"])
+        val errorMap = assertNotNull(error.error)
+        assertEquals("手机号必填", errorMap["phone"])
 
         val neutral = LoginUiV2.parseActionResult(
             source.evalLoginActionV2("noop", "{}", "{}")
@@ -87,8 +96,8 @@ class LoginUiV2EngineTest {
             """.trimIndent(),
         )
 
-        val rows = LoginUiV2.parseRender(declarative.evalLoginUiV2("{}"))
-        assertEquals("account", rows!![0].key)
+        val rows = assertNotNull(LoginUiV2.parseRender(declarative.evalLoginUiV2("{}")))
+        assertEquals("account", rows[0].key)
         val result = LoginUiV2.parseActionResult(
             declarative.evalLoginActionV2("submit", "{}", """{"account":"reader"}""")
         )
@@ -114,8 +123,8 @@ class LoginUiV2EngineTest {
         val book = Book(bookUrl = "book://context")
         val chapter = BookChapter(bookUrl = book.bookUrl, index = 7)
 
-        val rows = LoginUiV2.parseRender(source.evalLoginUiV2("{}", book, chapter))
-        assertEquals("book://context:7", rows!![0].name)
+        val rows = assertNotNull(LoginUiV2.parseRender(source.evalLoginUiV2("{}", book, chapter)))
+        assertEquals("book://context:7", rows[0].name)
 
         val result = LoginUiV2.parseActionResult(
             source.evalLoginActionV2("submit", "{}", "{}", book, chapter)
