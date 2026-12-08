@@ -99,13 +99,13 @@ class DrillheadweightHost {
         )
     }
 
-    /** 成器段归一：极差为零记满分 1.0，否则线性拉伸到 0–1。 */
+    /** 成器段归一：极差为零记满分 1.0，否则线性拉伸到 0–1；极差为零说明样本成器率无差别，不压成零分。 */
     fun normalizeYield(yieldRate: Double, bounds: DrillheadweightBounds): Double {
         if (bounds.maxYield == bounds.minYield) return 1.0
         return (yieldRate - bounds.minYield) / (bounds.maxYield - bounds.minYield)
     }
 
-    /** 工时段反向归一：工时越低越好；极差为零记 1.0。 */
+    /** 工时段反向归一：工时越低越好；极差为零记 1.0，工时无差别时不把样本压成零分。 */
     fun normalizeHour(workHours: Double, bounds: DrillheadweightBounds): Double {
         if (bounds.maxHours == bounds.minHours) return 1.0
         return (bounds.maxHours - workHours) / (bounds.maxHours - bounds.minHours)
@@ -117,7 +117,7 @@ class DrillheadweightHost {
             compareByDescending<DrillheadweightItem> { it.yieldRate }.thenBy { it.pieceId }
         )
 
-    /** 单看工时排序：工时越低越靠前，并列按件号升序。 */
+    /** 单看工时排序：工时越低越靠前，并列按件号升序；与成器单列对照，可分离双权重里的工效贡献。 */
     fun rankByHours(items: List<DrillheadweightItem>): List<DrillheadweightItem> =
         items.sortedWith(
             compareBy<DrillheadweightItem> { it.workHours }.thenBy { it.pieceId }
@@ -153,7 +153,7 @@ class DrillheadweightHost {
         return scheme.yieldWeight * normYield + scheme.hourWeight * normHour
     }
 
-    /** 可选方案标签列表：供上层方案切换枚举，顺序固定。 */
+    /** 可选方案标签列表；枚举标签集中导出，上层切换控件不另写文案，避免标签与方案漂移。 */
     fun schemeLabels(): List<String> = WeightScheme.entries.map { it.label }
 
     /** 取方案成器段权重：供复核加权口径，不另存副本。 */

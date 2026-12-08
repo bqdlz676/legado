@@ -171,4 +171,32 @@ class DripweightHostTest {
         assertTrue(s.avgDripShare in 0.0..1.0)
         assertTrue(s.avgTinShare in 0.0..1.0)
     }
+
+    @Test
+    fun `名次回查前列标识与方案套数`() {
+        val items = listOf(DripItem("a", 2.0, 2.0), DripItem("b", 8.0, 1.0))
+        val r = host.rank(items, WeightScheme.BALANCED, 2)
+        assertEquals(1, host.rankOf("b", r))
+        assertEquals(0, host.rankOf("missing", r))
+        assertEquals(listOf("b", "a"), host.topIds(r))
+        assertEquals(2, host.schemeCount())
+    }
+
+    @Test
+    fun `方案权重与理论得分区间`() {
+        val (drip, tin) = host.schemeWeights(WeightScheme.BALANCED)
+        assertEquals(0.5, drip, 1e-9)
+        assertEquals(0.5, tin, 1e-9)
+        val (lo, hi) = host.theoreticalRange(WeightScheme.BALANCED)
+        assertEquals(0.0, lo, 1e-9)
+        assertEquals(1.0, hi, 1e-9)
+    }
+
+    @Test
+    fun `有效清单过滤负值且标识按名次序`() {
+        val items = listOf(DripItem("a", -1.0, 1.0), DripItem("b", 2.0, 1.0))
+        assertEquals(listOf("b"), host.validItems(items).map { it.id })
+        val r = host.rank(items, WeightScheme.BALANCED, 2)
+        assertEquals(listOf("b"), host.idsOf(r))
+    }
 }

@@ -53,18 +53,18 @@ class DrumheadWeightStats {
         )
     }
 
-    /** 领头人编号：空排名返回 null。 */
+    /** 领头人编号：空排名返回 null，界面据此区分「无人上榜」与「榜首为空串」。 */
     fun leaderOf(result: DrumheadWeightResult): String? =
         result.all.firstOrNull()?.id
 
-    /** 首尾分差：衡量队头与队尾拉开的距离。 */
+    /** 首尾分差：衡量队头与队尾拉开的距离；分差大说明梯队分化明显，小则成员水平接近。 */
     fun spreadOf(result: DrumheadWeightResult): Double {
         if (result.all.isEmpty()) return 0.0
         val scores = result.all.map { it.total }
         return (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
     }
 
-    /** 人均总分：空队列记 0。 */
+    /** 人均总分：空队列记 0；均值只取已排名行，非法成员不参与摊薄。 */
     fun averageOf(result: DrumheadWeightResult): Double {
         if (result.all.isEmpty()) return 0.0
         return result.all.map { it.total }.average()
@@ -102,7 +102,7 @@ class DrumheadWeightStats {
         return result.all.map { it.syncPart }.average()
     }
 
-    /** 总分档位：按综合得分判断成员所处梯队。 */
+    /** 总分档位：按综合得分判断成员所处梯队；档界写死在此函数，便于测试等值归属。 */
     fun scoreBand(total: Double): String = when {
         total <= 0.0 -> "未得分"
         total < 0.35 -> "跟随档"
@@ -110,7 +110,7 @@ class DrumheadWeightStats {
         else -> "领头档"
     }
 
-    /** 榜单切片：取前 k 名；k 超人数时返回全量，负数返回空表。 */
+    /** 榜单切片：取前 k 名；k 超人数时返回全量、负数返回空表，边界口径与 Host TopK 一致。 */
     fun sliceTop(result: DrumheadWeightResult, k: Int): List<DrumheadWeightRank> {
         if (k <= 0) return emptyList()
         return result.all.take(k)

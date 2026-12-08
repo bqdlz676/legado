@@ -71,7 +71,7 @@ class DrillheadweightStats {
         else (sorted[mid - 1] + sorted[mid]) / 2.0
     }
 
-    /** 末位件号：全量最后一名；空排序返回空串。 */
+    /** 末位件号：全量最后一名；空排序返回空串，不补零分件号冒充末位。 */
     fun worstPieceId(ranking: DrillheadweightRanking): String =
         ranking.all.lastOrNull()?.pieceId ?: ""
 
@@ -104,7 +104,7 @@ class DrillheadweightStats {
     fun availableSchemes(): List<String> =
         WeightScheme.entries.map { DrillheadweightSchemes.description(it) }
 
-    /** 得分极差：最高减最低，衡量批次成绩离散度；空排序记零。 */
+    /** 得分极差：最高减最低，衡量批次成绩离散度；空排序记零，避免空批除零出 NaN。 */
     fun scoreSpread(ranking: DrillheadweightRanking): Double {
         if (ranking.all.isEmpty()) return 0.0
         return ranking.all.maxOf { it.score } - ranking.all.minOf { it.score }

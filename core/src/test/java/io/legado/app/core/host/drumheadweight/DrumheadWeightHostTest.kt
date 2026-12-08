@@ -241,4 +241,49 @@ class DrumheadWeightHostTest {
         assertEquals("双项均衡", stats.shareLabel(0.5))
         assertEquals("拍数见长", stats.shareLabel(0.8))
     }
+
+    @Test
+    fun rankMapTopNamesAndRejectCodes() {
+        val members = listOf(
+            DrumheadWeightMember("a", 10, 0.2),
+            DrumheadWeightMember("b", 40, 0.8)
+        )
+        val r = host.rank(members, DrumheadWeightScheme.BEAT)
+        assertEquals(1, host.rankMap(r)["b"])
+        assertEquals(listOf("b", "a"), host.topNames(r))
+        assertEquals(DrumheadWeightInvalidReason.BLANK_ID, host.rejectReason(DrumheadWeightMember("", 30, 0.6)))
+        assertEquals(DrumheadWeightInvalidReason.NEGATIVE_BEATS, host.rejectReason(DrumheadWeightMember("x", -1, 0.6)))
+        assertEquals(DrumheadWeightInvalidReason.SYNC_NAN, host.rejectReason(DrumheadWeightMember("x", 30, Double.NaN)))
+        assertEquals(DrumheadWeightInvalidReason.SYNC_OUT_OF_RANGE, host.rejectReason(DrumheadWeightMember("x", 30, 1.5)))
+        assertNull(host.rejectReason(DrumheadWeightMember("ok", 30, 0.6)))
+    }
+
+    @Test
+    fun weightsBalancedAndSliceTop() {
+        assertTrue(host.weightsBalanced(DrumheadWeightScheme.BEAT))
+        assertTrue(host.weightsBalanced(DrumheadWeightScheme.SYNC))
+        val members = listOf(
+            DrumheadWeightMember("a", 10, 0.2),
+            DrumheadWeightMember("b", 40, 0.8)
+        )
+        val r = host.rank(members, DrumheadWeightScheme.BEAT)
+        assertEquals(listOf("b"), stats.sliceTop(r, 1).map { it.id })
+        assertTrue(stats.sliceTop(r, -2).isEmpty())
+    }
+
+    @Test
+    fun averageSpreadPartsAndScoreBands() {
+        val members = listOf(
+            DrumheadWeightMember("a", 10, 0.2),
+            DrumheadWeightMember("b", 40, 0.8)
+        )
+        val r = host.rank(members, DrumheadWeightScheme.BEAT)
+        assertEquals(0.5875, stats.averageOf(r), 1e-9)
+        assertEquals(0.705, stats.spreadOf(r), 1e-9)
+        assertEquals(0.4375, stats.averageBeatPart(r), 1e-9)
+        assertEquals(0.15, stats.averageSyncPart(r), 1e-9)
+        assertEquals("跟随档", stats.scoreBand(0.1))
+        assertEquals("中坚档", stats.scoreBand(0.5))
+        assertEquals("领头档", stats.scoreBand(0.9))
+    }
 }

@@ -59,17 +59,14 @@ class DripweightHost {
         return items.filter { isValid(it) }
     }
 
-    /**
-     * 比较两件台次在指定方案下的先后。
-     * @return 正数表示 a 靠前，负数表示 b 靠前，0 表示同分。
-     */
+    /** 比较两件台次在指定方案下的先后；只比综合分，供上层自定义排序复用同一套口径。 */
     fun compare(a: DripItem, b: DripItem, scheme: WeightScheme): Int {
         val scoreA = scoreOne(a, scheme).score
         val scoreB = scoreOne(b, scheme).score
         return scoreB.compareTo(scoreA)
     }
 
-    /** 取前列台次标识列表；供报告只看名次不看分解时使用。 */
+    /** 取前列台次标识列表；只回名次标识不回分解，报告只看名次时不必再遍历得分条目。 */
     fun topIds(result: RankResult): List<String> {
         return result.topK.map { it.id }
     }
@@ -96,7 +93,7 @@ class DripweightHost {
         return WeightScheme.values().toList()
     }
 
-    /** 可选方案套数；固定两套，供接口校验方案入参范围。 */
+    /** 可选方案套数；固定两套，接口据此校验方案入参是否落在已知集合内。 */
     fun schemeCount(): Int {
         return allSchemes().size
     }
@@ -129,12 +126,12 @@ class DripweightHost {
             "承泪占比${shareText(item.dripShare)}，耗锡占比${shareText(item.tinShare)}"
     }
 
-    /** 全量有效台次的说明文字列表，按名次顺序；供报告逐行念榜。 */
+    /** 全量有效台次的说明文字列表，按名次顺序；与 idsOf 同序，报告逐行念榜时标识与文字可对位。 */
     fun explainAll(result: RankResult): List<String> {
         return result.ranked.map { explain(it) }
     }
 
-    /** 全量有效台次标识列表，按名次顺序；与 explainAll 同序。 */
+    /** 全量有效台次标识列表，按名次顺序；与 explainAll 同序，便于标识列与说明列并排对照。 */
     fun idsOf(result: RankResult): List<String> {
         return result.ranked.map { it.id }
     }
@@ -144,7 +141,7 @@ class DripweightHost {
         return item.dripShare > item.tinShare
     }
 
-    /** 单件两段占比表：承泪占比、耗锡占比各一行，合计应为 1.0。 */
+    /** 单件两段占比表：承泪占比、耗锡占比各一行；两行合计应为 1.0，供台账逐行核对分解闭合。 */
     fun shareTable(item: ScoredItem): List<Pair<String, Double>> {
         return listOf(
             "承泪占比" to item.dripShare,
@@ -174,14 +171,18 @@ class DripweightHost {
         val dripSegment = scheme.dripWeight * item.drip / (1.0 + item.drip)
         // 耗锡段：饱和反比，耗锡越少分越高。
         val tinSegment = scheme.tinWeight / (1.0 + item.tin)
-        val score = dripSegment + tinSegment
+        // 全零输入得零分（Host.kt:179 注记口径）；非零同值仍回中性 0.5
+        val allZero = item.drip == 0.0 && item.tin == 0.0
+        val finalDripSegment = if (allZero) 0.0 else dripSegment
+        val finalTinSegment = if (allZero) 0.0 else tinSegment
+        val score = finalDripSegment + finalTinSegment
 
         // 占比分解：两段分值占总分的比例；总分贴零（理论上仅输入全零时）保护除零。
         var dripShare = 0.0
         var tinShare = 0.0
         if (score > eps) {
-            dripShare = dripSegment / score
-            tinShare = tinSegment / score
+            dripShare = finalDripSegment / score
+            tinShare = finalTinSegment / score
         }
 
         return ScoredItem(
@@ -189,8 +190,8 @@ class DripweightHost {
             drip = item.drip,
             tin = item.tin,
             score = score,
-            dripSegment = dripSegment,
-            tinSegment = tinSegment,
+            dripSegment = finalDripSegment,
+            tinSegment = finalTinSegment,
             dripShare = dripShare,
             tinShare = tinShare,
             valid = true,
@@ -200,7 +201,7 @@ class DripweightHost {
 
     /** 指标有效性：有限且非负；空标识不在此处拦截，留给展示层。 */
     private fun isValid(item: DripItem): Boolean {
-        return item.drip.isFinite() && item.tin.isFinite() && item.drip >= 0.0 && item.tin >= 0.0
+        return isFinite(item.drip) && isFinite(item.tin) && item.drip >= 0.0 && item.tin >= 0.0
     }
 
     /** 保留两位小数的展示口径；不参与推算，只影响 explain 文字。 */
@@ -213,4 +214,7 @@ class DripweightHost {
         val percent = Math.round(share * 1000.0) / 10.0
         return "${percent}%"
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }
