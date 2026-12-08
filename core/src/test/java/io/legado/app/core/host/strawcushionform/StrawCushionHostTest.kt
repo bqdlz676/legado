@@ -160,4 +160,19 @@ class StrawCushionHostTest {
         assertEquals(1, summary.errorCodes[StrawCushionFormResult.CODE_ROPE_RANGE])
         assertEquals(1, summary.errorCodes[StrawCushionFormResult.CODE_DIAMETER_RANGE])
     }
+
+    @Test
+    fun bundleCount_nonFinite_returnsZero() {
+        // 绳长或束长为 Inf/NaN 时不进折算，统一回 0 捆。
+        assertEquals(0, host.estimateBundleCount(Double.POSITIVE_INFINITY, 500.0))
+        assertEquals(0, host.estimateBundleCount(Double.NaN, 500.0))
+        assertEquals(0, host.estimateBundleCount(1200.0, Double.POSITIVE_INFINITY))
+        assertEquals(0, host.estimateBundleCount(1200.0, Double.NaN))
+    }
+
+    @Test
+    fun bundleCount_normal_ceilUp() {
+        // 1200 厘米 / 500 厘米每捆 = 2.4，向上取整为 3 捆。
+        assertEquals(3, host.estimateBundleCount(1200.0, 500.0))
+    }
 }

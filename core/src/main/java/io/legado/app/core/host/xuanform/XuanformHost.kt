@@ -44,8 +44,6 @@ class XuanformHost {
     var stats: XuanformStats = XuanformStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: FormEvent): FormResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -106,7 +104,6 @@ class XuanformHost {
                 haloRadius = 0,
                 centerConcentration = 0,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -130,7 +127,6 @@ class XuanformHost {
                 haloRadius = e.radius * HALO_NUM / HALO_DEN,
                 centerConcentration = 0,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -157,7 +153,6 @@ class XuanformHost {
                 haloRadius = haloRadius,
                 centerConcentration = centerConcentration,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -181,7 +176,6 @@ class XuanformHost {
                 haloRadius = haloRadius,
                 centerConcentration = centerConcentration,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -200,7 +194,6 @@ class XuanformHost {
             haloRadius = haloRadius,
             centerConcentration = centerConcentration,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -217,7 +210,6 @@ class XuanformHost {
             haloRadius = 0,
             centerConcentration = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

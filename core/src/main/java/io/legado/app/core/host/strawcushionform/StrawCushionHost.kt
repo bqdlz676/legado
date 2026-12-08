@@ -98,10 +98,12 @@ class StrawCushionHost {
 
     /**
      * 成捆数量：需绳总长按每捆标准长度折算，向上取整，保证用料估足不欠。
-     * @param bundleLengthCm 每捆绳标准长度，默认 500 厘米；非正数回 0 捆，防除零。
+     * @param bundleLengthCm 每捆绳标准长度，默认 500 厘米；非有限或非正数回 0 捆，防除零。
      */
     fun estimateBundleCount(ropeLengthCm: Double, bundleLengthCm: Double = 500.0): Int {
-        if (bundleLengthCm <= 0.0 || ropeLengthCm <= 0.0) {
+        if (!isFinite(ropeLengthCm) || !isFinite(bundleLengthCm) ||
+            ropeLengthCm <= 0.0 || bundleLengthCm <= 0.0
+        ) {
             return 0
         }
         val raw = ropeLengthCm / bundleLengthCm

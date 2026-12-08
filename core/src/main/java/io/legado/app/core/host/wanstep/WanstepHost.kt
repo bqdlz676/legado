@@ -46,8 +46,6 @@ class WanstepHost {
     var stats: WanstepStats = WanstepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -84,7 +82,6 @@ class WanstepHost {
                 totalHeight = 0,
                 needOffset = false,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -106,7 +103,6 @@ class WanstepHost {
                 totalHeight = 0,
                 needOffset = false,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -136,7 +132,6 @@ class WanstepHost {
                 totalHeight = totalHeight,
                 needOffset = true,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -157,7 +152,6 @@ class WanstepHost {
             totalHeight = totalHeight,
             needOffset = false,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -176,7 +170,6 @@ class WanstepHost {
             totalHeight = 0,
             needOffset = false,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY
