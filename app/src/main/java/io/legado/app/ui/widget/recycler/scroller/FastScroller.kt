@@ -63,6 +63,11 @@ class FastScroller : LinearLayout {
     private val handler = Handler(Looper.getMainLooper())
     private val mScrollbarHider = Runnable { this.hideScrollbar() }
 
+    override fun onDetachedFromWindow() {
+        handler.removeCallbacks(mScrollbarHider)
+        super.onDetachedFromWindow()
+    }
+
     private val mScrollListener = object : RecyclerView.OnScrollListener() {
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
             if (!mHandleView.isSelected && isEnabled) {
