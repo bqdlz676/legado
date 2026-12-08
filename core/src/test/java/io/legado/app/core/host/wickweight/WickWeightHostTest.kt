@@ -148,4 +148,21 @@ class WickWeightHostTest {
         assertEquals(1, slice.size)
         assertEquals(result.items.first().lampId, slice.first().lampId)
     }
+
+    // 主路径：照度 0.0、损耗 0.0 压非负下限等号，合法入榜，不判负值。
+    @Test
+    fun zeroIllumLossAcceptedLowerBound() {
+        val items = listOf(WickWeightInput("A", 0.0, 0.0))
+        val result = host.rank(items, WeightScheme.ILLUM_FIRST, 1)
+        assertTrue(result.isValid)
+    }
+
+    // 边界：批次内最低照度条目归一化照度贡献落零等号（下限不钳成满分）。
+    @Test
+    fun lowestIllumPartZeroLowerBound() {
+        val result = host.rank(sampleItems(), WeightScheme.ILLUM_FIRST, 3)
+        val lowest = result.items.minByOrNull { it.illum }
+        assertNotNull(lowest)
+        assertEquals(0.0, lowest!!.illumPart, 1.0e-12)
+    }
 }

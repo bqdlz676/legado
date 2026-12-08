@@ -182,4 +182,22 @@ class WarpcheckblankHostTest {
         assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.readyCount)
     }
+
+    // 主路径：三围恰为下限 1.0 等号，不判极微，正常就绪。
+    @Test
+    fun `lower bound equal dimensions ready`() {
+        val h = host()
+        probe(h, 1.0, 1.0, 1.0)
+        assertTrue(h.state.resolved)
+        assertEquals(BlankReason.READY, h.state.reason)
+    }
+
+    // 边界：三围恰为上限 5000 / 2000 / 200 等号，不判极巨，正常就绪。
+    @Test
+    fun `upper bound equal dimensions ready`() {
+        val h = host()
+        probe(h, WarpcheckblankHost.MAX_LENGTH_MM, WarpcheckblankHost.MAX_WIDTH_MM, WarpcheckblankHost.MAX_THICK_MM)
+        assertTrue(h.state.resolved)
+        assertEquals(BlankReason.READY, h.state.reason)
+    }
 }

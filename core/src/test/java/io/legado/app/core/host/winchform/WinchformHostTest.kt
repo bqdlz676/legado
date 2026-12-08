@@ -168,4 +168,28 @@ class WinchformHostTest {
         assertEquals(0.0, result.liftTimeSeconds, 1e-9)
         assertEquals(0.0, result.leverageRatio, 1e-9)
     }
+
+    // 主路径：三项恰为正向下限 1e-6 等号，不判低于下限，合法通过。
+    @Test
+    fun minPositiveEqualBoundsValid() {
+        val result = host.compute(
+            WinchformConstants.MIN_POSITIVE_M,
+            WinchformConstants.MIN_POSITIVE_M,
+            WinchformConstants.MIN_POSITIVE_M
+        )
+        assertTrue(result.isOk)
+        assertEquals(0, result.errorCode)
+    }
+
+    // 边界：三项恰为形制上限 2.0 / 1.5 / 200.0 等号，不判超上限，合法通过。
+    @Test
+    fun maxEqualBoundsValid() {
+        val result = host.compute(
+            WinchformConstants.MAX_DIAMETER_M,
+            WinchformConstants.MAX_CRANK_M,
+            WinchformConstants.MAX_DEPTH_M
+        )
+        assertTrue(result.isOk)
+        assertEquals(0, result.errorCode)
+    }
 }
