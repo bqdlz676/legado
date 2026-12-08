@@ -155,4 +155,26 @@ class DotblankHostTest {
         assertEquals(1, snap["invalid"])
         assertEquals(1700000000005L, snap["lastStamp"])
     }
+
+    @Test
+    fun `snapshot carries all six stat keys and fresh baseline zero`() {
+        val h = host()
+        h.classify(30, 10, 30, 1L)
+        val snap = h.stats().snapshot()
+        assertEquals(
+            setOf("gauges", "noPitch", "badDiameter", "noDepth", "invalid", "lastStamp"),
+            snap.keys,
+        )
+        val fresh = host().stats().snapshot()
+        assertTrue(fresh.values.all { it == 0L })
+    }
+
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.classify(-1, 10, 30, 1L)
+        h.accept(BlankEvent.Reset)
+        assertEquals(1, h.stats().invalid)
+        assertEquals(1, h.stats().gauges)
+    }
 }

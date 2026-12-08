@@ -18,13 +18,13 @@ class DotblankHost {
     private var last: BlankState = BlankState(0, 0, 0, BlankKind.None, "", "", "")
     private var lastMark: BlankMark = BlankMark.OK
 
-    /** 投递一个判定事件，返回空态只读快照。 */
+    /** 投递一个判定事件，返回空态只读快照；统一入口分流到归类或复位，外部不直接改写内部状态。 */
     fun accept(event: BlankEvent): BlankState = when (event) {
         is BlankEvent.Classify -> classify(event.pitch, event.diameter, event.depth, event.nowMs)
         is BlankEvent.Reset -> onReset()
     }
 
-    /** 归类一组空态信号，返回命中类别、文案键与建议。 */
+    /** 归类一组空态信号，返回命中类别、文案键与建议；判定与文案键收口在此，上层不就地拼文案。 */
     fun classify(pitch: Int, diameter: Int, depth: Int, nowMs: Long): BlankState {
         recorder.recordGauge(nowMs)
         if (pitch < MIN_VALUE || diameter < MIN_VALUE || depth < MIN_VALUE) {
@@ -89,10 +89,10 @@ class DotblankHost {
         return last
     }
 
-    /** 当前空态只读快照。 */
+    /** 当前空态只读快照；返回的是不可变数据副本，外部改不动宿主内的上一态。 */
     fun state(): BlankState = last
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态；按最近处置标记分流四态，界面只认枚举、不解析内部字段。 */
     fun stage(): BlankStage = when {
         !initialized -> BlankStage.Empty
         lastMark == BlankMark.NO_PITCH -> BlankStage.Empty
@@ -102,7 +102,7 @@ class DotblankHost {
         else -> BlankStage.Ready
     }
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照；复制一份计数对外，外部改不动内部累计账本。 */
     fun stats(): DotblankStats = recorder.snapshot()
 
     private fun fail(pitch: Int, diameter: Int, depth: Int, reason: String): BlankState {

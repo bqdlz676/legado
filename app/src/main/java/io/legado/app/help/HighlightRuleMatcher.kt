@@ -2,6 +2,10 @@ package io.legado.app.help
 
 object HighlightRuleMatcher {
 
+    /**
+     * 高亮规则：id、模式、是否正则、样式、超时与标题/正文开关。
+     * 为什么超时与分道挂在规则上：每条规则可独立配置上限与作用域，互不拖累。
+     */
     data class Rule(
         val id: Long,
         val pattern: String,
@@ -12,6 +16,7 @@ object HighlightRuleMatcher {
         val applyToBody: Boolean = true
     )
 
+    /** 命中区间 + 规则归属 + 分道标记；回传 ruleId 便于上层按规则聚合、撤销或单独调样式。 */
     data class RuleMatch(
         val start: Int,
         val end: Int,
@@ -21,11 +26,13 @@ object HighlightRuleMatcher {
         val applyToBody: Boolean = true
     )
 
+    /** 命中列表 + 是否跑完全部规则；超时/取消/撞上限时 completed=false，上层据此补跑或提示。 */
     data class MatchResult(
         val matches: List<RuleMatch>,
         val completed: Boolean
     )
 
+    /** 便捷入口：只取命中列表；需要判断规则是否跑完（超时/取消/撞上限）时走 [matchDetailed]。 */
     fun match(
         text: String,
         rules: List<Rule>,
@@ -35,6 +42,10 @@ object HighlightRuleMatcher {
     ): List<RuleMatch> =
         matchDetailed(text, rules, shouldContinue, maxMatches, titleLength).matches
 
+    /**
+     * 逐条规则扫描并收命中；空文本/空规则/零上限直接回空并标完成。
+     * 为什么正则套截止时间包装序列：灾难性回溯会卡住主线，逐字符检查 deadline 可在超时处中断，不让一条坏规则拖垮整章匹配。
+     */
     internal fun matchDetailed(
         text: String,
         rules: List<Rule>,

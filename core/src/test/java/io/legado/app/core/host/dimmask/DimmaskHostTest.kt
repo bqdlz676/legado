@@ -163,4 +163,30 @@ class DimmaskHostTest {
         val emptySnap = DimmaskStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `accepted events increment success count`() {
+        val h = host()
+        compose(h, 0.50f, 0.30f)
+        assertEquals(2, h.stats.successCount)
+    }
+
+    @Test
+    fun `snapshot carries all seven stat keys`() {
+        val h = host()
+        compose(h, 0.50f, 0.30f)
+        val snap = h.stats.snapshot()
+        assertEquals(
+            setOf("eventTotal", "rejectedCount", "invalidCount", "clampedCount", "floorHoldCount", "cappedCount", "successCount"),
+            snap.keys,
+        )
+    }
+
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        compose(h, 1.50f, 0.20f)
+        h.dispatch(DimmaskEvent.Reset)
+        assertEquals(1, h.stats.clampedCount)
+    }
 }
