@@ -255,4 +255,23 @@ class CurdlewHostTest {
         assertTrue(stats.maxRankDelta(sample(), host) >= 0)
         assertEquals(1, stats.tieCount(outcome, host))
     }
+
+    @Test
+    fun `band threshold equality maps a and b`() {
+        assertEquals(CurdlewBand.A, host.bandOf(CurdlewBand.A_MIN).bandCode)
+        assertEquals(CurdlewBand.B, host.bandOf(CurdlewBand.B_MIN).bandCode)
+    }
+
+    @Test
+    fun `negative fuel rejected as invalid`() {
+        val records = sample() + CurdlewRecord("N", 0.27, -1.0)
+        val outcome = host.rank(records, CurdlewScheme.BALANCED, 0)
+        assertEquals(3, outcome.validCount)
+        assertTrue(outcome.invalidIds.contains("N"))
+    }
+
+    @Test
+    fun `unknown band name falls back`() {
+        assertEquals("未定档", CurdlewBandName.of(99))
+    }
 }

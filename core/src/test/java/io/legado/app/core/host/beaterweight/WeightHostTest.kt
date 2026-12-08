@@ -164,4 +164,36 @@ class WeightHostTest {
         assertTrue(a.validate() == WeightSpec.WeightCode.OK)
         assertTrue(a.diagnostics().isEmpty())
     }
+
+    @Test
+    fun `zero density is valid sparse boundary`() {
+        val zero = WeightSpec("Z", 0.0, 0.0)
+        assertEquals(WeightSpec.WeightCode.OK, zero.validate())
+    }
+
+    @Test
+    fun `density category dense and sparse boundaries`() {
+        assertEquals("稠密", WeightSpec("D", 100.0, 100.0).densityCategory())
+        assertEquals("稀疏", WeightSpec("S", 30.0, 30.0).densityCategory())
+    }
+
+    @Test
+    fun `score band three thresholds`() {
+        assertEquals("高", WeightStats.bandOf(70.0))
+        assertEquals("中", WeightStats.bandOf(30.0))
+        assertEquals("低", WeightStats.bandOf(29.0))
+    }
+
+    @Test
+    fun `compare all weft lean side`() {
+        val compare = host.compareAll(specs)
+        assertEquals("纬向", compare.first { it.id == "B" }.leanSide)
+    }
+
+    @Test
+    fun `invalid entry rank and top rank flag`() {
+        assertEquals(-1, WeightStats.invalid().rank)
+        val result = host.rank(specs, WeightSpec.WeightScheme.BALANCED, 10)
+        assertTrue(result.ranked.first().isTopRank())
+    }
 }

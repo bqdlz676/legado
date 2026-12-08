@@ -213,4 +213,33 @@ class BeacontowerFormHostTest {
         assertEquals(1, grades.size)
         assertEquals(BeaconFormStats.meanBurn(results), summary.totalBurnMinutes / 2, 1e-9)
     }
+
+    @Test
+    fun `weather boundary zero and one pass`() {
+        assertEquals(BeaconFormCode.OK, BeaconFormHost.evaluate(input(10.0, 10.0, 0.0)).status)
+        assertEquals(BeaconFormCode.OK, BeaconFormHost.evaluate(input(10.0, 10.0, 1.0)).status)
+    }
+
+    @Test
+    fun `grade boundaries three thresholds`() {
+        assertEquals(ViewGrade.MID, BeaconFormHost.gradeOf(3.0))
+        assertEquals(ViewGrade.FAR, BeaconFormHost.gradeOf(8.0))
+        assertEquals(ViewGrade.EXTREME, BeaconFormHost.gradeOf(15.0))
+    }
+
+    @Test
+    fun `plume drift capped at thirty meters`() {
+        assertTrue(BeaconFormHost.plumeDrift(1_000_000.0, 0.0) <= 30.0)
+    }
+
+    @Test
+    fun `stats failure reasons max plume and dominant grade`() {
+        val results = listOf(
+            BeaconFormHost.evaluate(input(10.0, 10.0, 0.8)),
+            BeaconFormHost.evaluate(input(-1.0, 10.0, 0.8)),
+        )
+        assertTrue(BeaconFormStats.failureReasons(results).isNotEmpty())
+        assertTrue(BeaconFormStats.maxPlume(results) > 0.0)
+        assertTrue(BeaconFormStats.dominantGrade(results).isNotBlank())
+    }
 }
