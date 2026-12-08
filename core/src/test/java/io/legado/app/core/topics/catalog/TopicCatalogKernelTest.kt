@@ -2,7 +2,6 @@ package io.legado.app.core.topics.catalog
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,8 +48,8 @@ class TopicCatalogKernelTest {
             is JsonOutcome.Ok -> {
                 val root = TopicJson.obj(outcome.value)
                 val nested = TopicJson.arr(TopicJson.obj(root["obj"])["nested"])
-                assertEquals(1.0, assertNotNull(TopicJson.num(nested[0])), 0.0)
-                assertEquals(2.5, assertNotNull(TopicJson.num(nested[1])), 0.0)
+                assertEquals(1.0, requireNotNull(TopicJson.num(nested[0])) { "不应为空" }, 0.0)
+                assertEquals(2.5, requireNotNull(TopicJson.num(nested[1])) { "不应为空" }, 0.0)
                 assertEquals(true, TopicJson.bool(nested[2]))
                 assertNull(nested[3])
                 assertEquals("甲", TopicJson.str(nested[4]))
@@ -93,7 +92,7 @@ class TopicCatalogKernelTest {
                 null
             }
             assertFalse("畸形件不得抛穿透：$bad", threw)
-            assertNotNull(outcome)
+            requireNotNull(outcome) { "不应为空" }
             assertTrue("应判畸形：$bad", outcome is JsonOutcome.Malformed)
             assertTrue((outcome as JsonOutcome.Malformed).reason.isNotEmpty())
         }
@@ -109,17 +108,17 @@ class TopicCatalogKernelTest {
         val catalog = TopicCatalog.load(FakeSource(blobs, listOf("demo", "broken")))
         assertEquals(2, catalog.size())
 
-        val good = assertNotNull(catalog.topic("demo"))
+        val good = requireNotNull(catalog.topic("demo")) { "不应为空" }
         assertFalse(good.degraded)
-        val goodManifest = assertNotNull(good.manifest)
+        val goodManifest = requireNotNull(good.manifest) { "不应为空" }
         assertEquals("演示专题", goodManifest.title)
         assertEquals(3, goodManifest.declaredNodes)
         assertEquals(2, goodManifest.unresolvedCount)
         assertTrue(goodManifest.hasUnresolved)
 
-        val bad = assertNotNull(catalog.topic("broken"))
+        val bad = requireNotNull(catalog.topic("broken")) { "不应为空" }
         assertTrue(bad.degraded)
-        val badReason = assertNotNull(bad.reason)
+        val badReason = requireNotNull(bad.reason) { "不应为空" }
         assertTrue(badReason.startsWith("清单 JSON 畸形"))
         // 降级清单不污染正常专题统计
         assertEquals(1, catalog.degraded().size)
@@ -252,11 +251,11 @@ class TopicCatalogKernelTest {
         val blobs = mapOf("demo/topic_demo_manifest.json" to goodManifest())
         val catalog = TopicCatalog.load(FakeSource(blobs, listOf("demo", "ghost")))
         assertEquals(2, catalog.size())
-        val ghost = assertNotNull(catalog.topic("ghost"))
+        val ghost = requireNotNull(catalog.topic("ghost")) { "不应为空" }
         assertTrue(ghost.degraded)
-        val ghostReason = assertNotNull(ghost.reason)
+        val ghostReason = requireNotNull(ghost.reason) { "不应为空" }
         assertTrue(ghostReason.startsWith("清单缺件"))
-        assertNotNull(catalog.topic("demo"))
+        requireNotNull(catalog.topic("demo")) { "不应为空" }
     }
 
     private fun fail(message: String): Nothing = throw AssertionError(message)

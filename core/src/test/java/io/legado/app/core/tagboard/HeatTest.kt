@@ -6,7 +6,6 @@ import io.legado.app.core.tagboard.heat.HeatOutcome
 import io.legado.app.core.tagboard.heat.HeatStatsRecorder
 import io.legado.app.core.tagboard.heat.HeatTier
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -41,9 +40,9 @@ class HeatTest {
         )
         assertTrue(result is HeatOutcome.Ranked)
         val ranked = result as HeatOutcome.Ranked
-        assertEquals(HeatTier.HOT, assertNotNull(rankOf(ranked, "高热")).tier)
-        assertEquals(HeatTier.WARM, assertNotNull(rankOf(ranked, "温和")).tier)
-        assertEquals(HeatTier.COLD, assertNotNull(rankOf(ranked, "冷门")).tier)
+        assertEquals(HeatTier.HOT, requireNotNull(rankOf(ranked, "高热")) { "不应为空" }.tier)
+        assertEquals(HeatTier.WARM, requireNotNull(rankOf(ranked, "温和")) { "不应为空" }.tier)
+        assertEquals(HeatTier.COLD, requireNotNull(rankOf(ranked, "冷门")) { "不应为空" }.tier)
     }
 
     @Test
@@ -56,8 +55,8 @@ class HeatTest {
         )
         assertTrue(result is HeatOutcome.Ranked)
         val ranked = result as HeatOutcome.Ranked
-        assertEquals(HeatTier.WARM, assertNotNull(rankOf(ranked, "甲")).tier)
-        assertEquals(HeatTier.HOT, assertNotNull(rankOf(ranked, "乙")).tier)
+        assertEquals(HeatTier.WARM, requireNotNull(rankOf(ranked, "甲")) { "不应为空" }.tier)
+        assertEquals(HeatTier.HOT, requireNotNull(rankOf(ranked, "乙")) { "不应为空" }.tier)
     }
 
     @Test
@@ -70,8 +69,8 @@ class HeatTest {
         )
         assertTrue(result is HeatOutcome.Ranked)
         val ranked = result as HeatOutcome.Ranked
-        assertEquals(HeatTier.COLD, assertNotNull(rankOf(ranked, "甲")).tier)
-        assertEquals(HeatTier.HOT, assertNotNull(rankOf(ranked, "乙")).tier)
+        assertEquals(HeatTier.COLD, requireNotNull(rankOf(ranked, "甲")) { "不应为空" }.tier)
+        assertEquals(HeatTier.HOT, requireNotNull(rankOf(ranked, "乙")) { "不应为空" }.tier)
     }
 
     @Test
@@ -82,8 +81,8 @@ class HeatTest {
         )
         assertTrue(result is HeatOutcome.Ranked)
         val ranked = result as HeatOutcome.Ranked
-        assertEquals(HeatTier.COLD, assertNotNull(rankOf(ranked, "零值")).tier)
-        assertEquals(HeatTier.COLD, assertNotNull(rankOf(ranked, "负值")).tier)
+        assertEquals(HeatTier.COLD, requireNotNull(rankOf(ranked, "零值")) { "不应为空" }.tier)
+        assertEquals(HeatTier.COLD, requireNotNull(rankOf(ranked, "负值")) { "不应为空" }.tier)
         assertEquals(2, ranked.trace.zeroCount)
     }
 
@@ -108,7 +107,7 @@ class HeatTest {
         assertTrue(result is HeatOutcome.Ranked)
         val ranked = result as HeatOutcome.Ranked
         assertEquals(1, ranked.ranks.size)
-        assertEquals(9, assertNotNull(rankOf(ranked, "甲")).count)
+        assertEquals(9, requireNotNull(rankOf(ranked, "甲")) { "不应为空" }.count)
         assertEquals(1, ranked.trace.mergedDuplicateCount)
     }
 
@@ -147,9 +146,9 @@ class HeatTest {
         )
         assertTrue(result is HeatOutcome.Ranked)
         val ranked = result as HeatOutcome.Ranked
-        assertEquals(listOf("热"), assertNotNull(ranked.tiers[HeatTier.HOT]).map { it.tag })
-        assertEquals(listOf("温"), assertNotNull(ranked.tiers[HeatTier.WARM]).map { it.tag })
-        assertEquals(listOf("冷"), assertNotNull(ranked.tiers[HeatTier.COLD]).map { it.tag })
+        assertEquals(listOf("热"), requireNotNull(ranked.tiers[HeatTier.HOT]) { "不应为空" }.map { it.tag })
+        assertEquals(listOf("温"), requireNotNull(ranked.tiers[HeatTier.WARM]) { "不应为空" }.map { it.tag })
+        assertEquals(listOf("冷"), requireNotNull(ranked.tiers[HeatTier.COLD]) { "不应为空" }.map { it.tag })
     }
 
     @Test

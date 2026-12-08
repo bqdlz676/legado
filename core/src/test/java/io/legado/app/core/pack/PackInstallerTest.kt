@@ -3,7 +3,6 @@ package io.legado.app.core.pack
 import io.legado.app.core.port.ClockPort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
@@ -51,7 +50,7 @@ class PackInstallerTest {
         val store = PackStore(disk, FixedClock(1_700_000_000_000L))
         val member = "字典条目".toByteArray(Charsets.UTF_8)
         val archive = buildZip(mapOf("dict/p1.bin" to member))
-        assertNotNull(disk.openWrite("pack/p1.part")).use { it.write(archive) }
+        requireNotNull(disk.openWrite("pack/p1.part")) { "写入通道不应为空" }.use { it.write(archive) }
         val spec = spec("p1", archive, listOf("dict/p1.bin"))
 
         val outcome = newInstaller(disk, store).install(spec)
@@ -61,7 +60,7 @@ class PackInstallerTest {
         assertFalse("临时件应清除", disk.exists("pack/p1.part"))
         assertFalse("暂存目录应清除", disk.exists("pack/p1.staging"))
         assertTrue(store.isInstalled("p1"))
-        assertEquals(member.toList(), assertNotNull(disk.openRead("pack/p1/dict/p1.bin")).readBytes().toList())
+        assertEquals(member.toList(), requireNotNull(disk.openRead("pack/p1/dict/p1.bin")) { "读取通道不应为空" }.readBytes().toList())
     }
 
     @Test
@@ -69,7 +68,7 @@ class PackInstallerTest {
         val disk = MemPackDisk()
         val store = PackStore(disk, FixedClock(1_700_000_000_000L))
         val archive = buildZip(mapOf("dict/p1.bin" to "x".toByteArray()))
-        assertNotNull(disk.openWrite("pack/p1.part")).use { it.write(archive) }
+        requireNotNull(disk.openWrite("pack/p1.part")) { "写入通道不应为空" }.use { it.write(archive) }
         val spec = spec("p1", archive, listOf("dict/p1.bin"), sha = "wrongsha")
 
         val outcome = newInstaller(disk, store).install(spec)
@@ -85,7 +84,7 @@ class PackInstallerTest {
         val disk = MemPackDisk()
         val store = PackStore(disk, FixedClock(1_700_000_000_000L))
         val archive = buildZip(mapOf("dict/other.bin" to "y".toByteArray()))
-        assertNotNull(disk.openWrite("pack/p1.part")).use { it.write(archive) }
+        requireNotNull(disk.openWrite("pack/p1.part")) { "写入通道不应为空" }.use { it.write(archive) }
         val spec = spec("p1", archive, listOf("dict/p1.bin"))
 
         val outcome = newInstaller(disk, store).install(spec)
@@ -98,9 +97,9 @@ class PackInstallerTest {
     @Test
     fun `启动清理 断电残留part与staging被删正式目录保留`() {
         val disk = MemPackDisk()
-        assertNotNull(disk.openWrite("pack/old.part")).use { it.write(ByteArray(10)) }
-        assertNotNull(disk.openWrite("pack/old.staging/member.txt")).use { it.write("残留".toByteArray()) }
-        assertNotNull(disk.openWrite("pack/keep/member.txt")).use { it.write("正式".toByteArray()) }
+        requireNotNull(disk.openWrite("pack/old.part")) { "写入通道不应为空" }.use { it.write(ByteArray(10)) }
+        requireNotNull(disk.openWrite("pack/old.staging/member.txt")) { "写入通道不应为空" }.use { it.write("残留".toByteArray()) }
+        requireNotNull(disk.openWrite("pack/keep/member.txt")) { "写入通道不应为空" }.use { it.write("正式".toByteArray()) }
         val store = PackStore(disk, FixedClock(1_700_000_000_000L))
 
         val cleaned = newInstaller(disk, store).cleanupOrphans()

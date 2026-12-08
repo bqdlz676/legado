@@ -2,8 +2,6 @@ package io.legado.app.core.topic.satellite
 
 import io.legado.app.core.observer.Observer
 import io.legado.app.core.observer.ObserverSource
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeNotNull
 import org.junit.Test
@@ -41,7 +39,7 @@ class PassPredictorTest {
     @Test
     fun `predict finds iss overhead pass around epoch`() {
         val events = predictor().predict(observer(0.0, 0.0), -600_000L, 600_000L, stepSec = 10L)
-        val iss = assertNotNull("epoch 附近应出现 ISS 过境", events.firstOrNull { it.satelliteId == "iss" })
+        val iss = requireNotNull(events.firstOrNull { it.satelliteId == "iss" }) { "epoch 附近应出现 ISS 过境" }
         assertTrue(iss.riseUtcMillis < iss.culminationUtcMillis)
         assertTrue(iss.culminationUtcMillis < iss.setUtcMillis)
         assertTrue(iss.maxElevationDeg >= 10.0)

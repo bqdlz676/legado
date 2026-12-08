@@ -7,7 +7,6 @@ import io.legado.app.core.tagboard.column.BoardOutcome
 import io.legado.app.core.tagboard.column.ColumnStatsRecorder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -47,7 +46,7 @@ class ColumnTest {
             listOf(BoardItem(0, "甲", 100), BoardItem(1, "甲", 300), BoardItem(2, "甲", 200)),
         )
         assertTrue(result is BoardOutcome.Boarded)
-        val column = assertNotNull(columnOf(result as BoardOutcome.Boarded, "甲"))
+        val column = requireNotNull(columnOf(result as BoardOutcome.Boarded, "甲")) { "栏位不应为空" }
         assertEquals(listOf(300L, 200L, 100L), column.entries.map { it.atMs })
     }
 
@@ -58,7 +57,7 @@ class ColumnTest {
             listOf(BoardItem(1, "甲", 200), BoardItem(0, "甲", 200)),
         )
         assertTrue(result is BoardOutcome.Boarded)
-        val column = assertNotNull(columnOf(result as BoardOutcome.Boarded, "甲"))
+        val column = requireNotNull(columnOf(result as BoardOutcome.Boarded, "甲")) { "栏位不应为空" }
         assertEquals(listOf(0, 1), column.entries.map { it.originalIndex })
     }
 
@@ -71,7 +70,7 @@ class ColumnTest {
         )
         assertTrue(result is BoardOutcome.Boarded)
         val boarded = result as BoardOutcome.Boarded
-        val placeholder = assertNotNull(columnOf(boarded, "丙"))
+        val placeholder = requireNotNull(columnOf(boarded, "丙")) { "栏位不应为空" }
         assertTrue(placeholder.placeholder)
         assertEquals(emptyList<String>(), placeholder.entries.map { it.tag })
     }
@@ -184,7 +183,7 @@ class ColumnTest {
         assertTrue(result is BoardOutcome.Boarded)
         val boarded = result as BoardOutcome.Boarded
         assertEquals(1, boarded.columns.size)
-        val column = assertNotNull(columnOf(boarded, "甲"))
+        val column = requireNotNull(columnOf(boarded, "甲")) { "栏位不应为空" }
         assertFalse(column.placeholder)
         assertEquals(2, column.entries.size)
     }

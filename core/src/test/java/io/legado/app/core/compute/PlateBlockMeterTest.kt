@@ -10,7 +10,6 @@ import io.legado.app.core.compute.PlateBlockMeter.PlateResourceEntry
 import io.legado.app.core.compute.PlateBlockMeter.TextLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -192,7 +191,7 @@ class PlateBlockMeterTest {
     @Test
     fun `图注并入同块带高`() {
         val reading = measureOne(segment(), resource(caption = "图一 城濮之战阵势图"))
-        val caption = assertNotNull(reading.caption)
+        val caption = requireNotNull(reading.caption) { "图注不应为空" }
         assertTrue(caption.includedInBlock)
         assertFalse(caption.deferred)
         // 图版 30 + 气口 0.5 + 图注 1 行 = 31.5，未超单块上限 34。
@@ -204,7 +203,7 @@ class PlateBlockMeterTest {
     fun `图注超高分离顺延`() {
         val longCaption = "图注".repeat(100)
         val reading = measureOne(segment(), resource(caption = longCaption))
-        val caption = assertNotNull(reading.caption)
+        val caption = requireNotNull(reading.caption) { "图注不应为空" }
         assertFalse(caption.includedInBlock)
         assertTrue(caption.deferred)
         assertEquals(30f, reading.measuredHeightCells, 0.01f)
@@ -219,7 +218,7 @@ class PlateBlockMeterTest {
             resource(caption = longCaption),
             st = strategy(allowSep = false),
         )
-        val caption = assertNotNull(reading.caption)
+        val caption = requireNotNull(reading.caption) { "图注不应为空" }
         assertTrue(caption.includedInBlock)
         assertFalse(caption.deferred)
         assertTrue(reading.measuredHeightCells > 30f)

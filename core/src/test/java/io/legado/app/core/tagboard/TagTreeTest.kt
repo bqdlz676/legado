@@ -5,7 +5,6 @@ import io.legado.app.core.tagboard.tree.TagInput
 import io.legado.app.core.tagboard.tree.TagTreeMerger
 import io.legado.app.core.tagboard.tree.TreeStatsRecorder
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -44,7 +43,7 @@ class TagTreeTest {
         val result = TagTreeMerger.merge(listOf(TagInput(0, "玄幻/仙侠")))
         assertTrue(result is TreeOutcome.Built)
         val built = result as TreeOutcome.Built
-        val node = assertNotNull(topChild(built, "玄幻"))
+        val node = requireNotNull(topChild(built, "玄幻")) { "子节点不应为空" }
         assertEquals(listOf("仙侠"), node.children.map { it.label })
     }
 
@@ -54,7 +53,7 @@ class TagTreeTest {
         val result = TagTreeMerger.merge(listOf(TagInput(0, "玄幻/仙侠"), TagInput(1, "玄幻/仙侠")))
         assertTrue(result is TreeOutcome.Built)
         val built = result as TreeOutcome.Built
-        val node = assertNotNull(topChild(built, "玄幻"))
+        val node = requireNotNull(topChild(built, "玄幻")) { "子节点不应为空" }
         assertEquals(1, node.children.size)
     }
 
@@ -64,7 +63,7 @@ class TagTreeTest {
         val result = TagTreeMerger.merge(listOf(TagInput(0, "玄幻/玄幻/仙侠")))
         assertTrue(result is TreeOutcome.Built)
         val built = result as TreeOutcome.Built
-        val node = assertNotNull(topChild(built, "玄幻"))
+        val node = requireNotNull(topChild(built, "玄幻")) { "子节点不应为空" }
         assertEquals(listOf("仙侠"), node.children.map { it.label })
     }
 
@@ -76,7 +75,7 @@ class TagTreeTest {
         val built = result as TreeOutcome.Built
         assertEquals(1, built.trace.deepPaths.size)
         assertEquals(3, built.trace.deepPaths.first().keptDepth)
-        var cursor = assertNotNull(topChild(built, "a"))
+        var cursor = requireNotNull(topChild(built, "a")) { "子节点不应为空" }
         assertEquals("b", cursor.children.first().label)
         cursor = cursor.children.first()
         assertEquals("c", cursor.children.first().label)

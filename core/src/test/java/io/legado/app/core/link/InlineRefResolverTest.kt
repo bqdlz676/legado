@@ -11,6 +11,7 @@ import io.legado.app.core.link.InlineRefResolver.RefVerdict
 import io.legado.app.core.link.InlineRefResolver.RefForm.NOTE_MARK
 import io.legado.app.core.link.InlineRefResolver.RefForm.VOLUME_POINTER
 import io.legado.app.core.link.InlineRefResolver.RefVerdict.UnclosedBracket
+import io.legado.app.core.link.InlineRefResolver.UnresolvedReason
 import io.legado.app.core.link.InlineRefResolver.UnrecognizedSpan
 import io.legado.app.core.link.InlineRefResolver.JumpIntent.Unresolved
 import io.legado.app.core.link.InlineRefResolver.UnresolvedReason.CHAPTER_NOT_IN_LIST

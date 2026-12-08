@@ -1,7 +1,6 @@
 package io.legado.app.core.compute
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -77,7 +76,7 @@ class BookPlateLayoutTest {
         // 红点：作者块丢失或越出签框边界，非空断言与矩形内含断言会红。
         val result = BookPlateLayout.plan(standardVertical())
         val plate = (result as BookPlateLayoutResult.Laid).plate
-        val author = assertNotNull(plate.author)
+        val author = requireNotNull(plate.author) { "作者署名不应为空" }
         assertEquals("雪芹", author.text)
         val frame = plate.signFrame
         assertTrue(author.rect.xCells >= frame.xCells - 1e-6f)
@@ -90,8 +89,8 @@ class BookPlateLayoutTest {
         // 红点：卷次与作者同档或反而更大，行高比较断言会红。
         val result = BookPlateLayout.plan(standardVertical())
         val plate = (result as BookPlateLayoutResult.Laid).plate
-        val volume = assertNotNull(plate.volume)
-        val author = assertNotNull(plate.author)
+        val volume = requireNotNull(plate.volume) { "卷次不应为空" }
+        val author = requireNotNull(plate.author) { "作者署名不应为空" }
         assertTrue(volume.lineHeightCells < author.lineHeightCells)
         assertEquals("上卷", volume.text)
     }
@@ -105,7 +104,7 @@ class BookPlateLayoutTest {
             ),
         )
         val plate = (result as BookPlateLayoutResult.Laid).plate
-        val spine = assertNotNull(plate.spine)
+        val spine = requireNotNull(plate.spine) { "脊签不应为空" }
         assertEquals(0.8f, spine.shrinkRatio, 1e-6f)
         assertEquals(0.8f, spine.glyphBodyCells, 1e-6f)
         assertTrue(spine.glyphGapCells > 0f)
@@ -125,7 +124,7 @@ class BookPlateLayoutTest {
             is BookPlateLayoutResult.Wrapped -> result.plate
             else -> error("不可能分支")
         }
-        val spine = assertNotNull(plate.spine)
+        val spine = requireNotNull(plate.spine) { "脊签不应为空" }
         assertEquals(3, spine.text.length)
         assertTrue(spine.shrinkRatio < 1f)
         assertTrue(spine.shrinkRatio >= BookPlateLayout.MIN_SPINE_CHAR_CELLS)
@@ -225,7 +224,7 @@ class BookPlateLayoutTest {
             ),
         )
         val plate = (result as BookPlateLayoutResult.Laid).plate
-        val seal = assertNotNull(plate.seal)
+        val seal = requireNotNull(plate.seal) { "印章不应为空" }
         val frame = plate.signFrame
         assertTrue(seal.xCells >= frame.xCells - 1e-6f)
         assertTrue(seal.yCells >= frame.yCells - 1e-6f)

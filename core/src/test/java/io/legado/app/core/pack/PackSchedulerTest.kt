@@ -3,7 +3,6 @@ package io.legado.app.core.pack
 import io.legado.app.core.port.ClockPort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
@@ -144,7 +143,7 @@ class PackSchedulerTest {
             },
             selection = PackSelection(chosen = setOf("a", "b")),
         )
-        val scheduler = assertNotNull(schedulerRef)
+        val scheduler = requireNotNull(schedulerRef) { "调度器不应为空" }
 
         val first = scheduler.runBatch(NetworkState(true, true), PowerState(true, 100))
         assertEquals(listOf("a"), first.completed)

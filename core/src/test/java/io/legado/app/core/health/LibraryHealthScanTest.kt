@@ -9,6 +9,7 @@ import io.legado.app.core.health.LibraryHealthScan.ProblemCode
 import io.legado.app.core.health.LibraryHealthScan.ReadingProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**

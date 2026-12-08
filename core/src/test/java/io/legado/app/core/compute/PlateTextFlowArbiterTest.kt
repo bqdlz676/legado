@@ -2,7 +2,6 @@ package io.legado.app.core.compute
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -181,12 +180,12 @@ class PlateTextFlowArbiterTest {
             context(),
         )
         val placed = standaloneOf(verdict)
-        val caption = assertNotNull(placed.caption)
+        val caption = requireNotNull(placed.caption) { "图注不应为空" }
         assertTrue(caption.samePage)
         assertFalse(caption.deferred)
         assertEquals(PlateTextFlowArbiter.CAPTION_PLATE_GAP_CELLS, caption.gapCells, 1e-6f)
         // 图注顶边 = 图版底边 + 气口。
-        val captionRect = assertNotNull(caption.rect)
+        val captionRect = requireNotNull(caption.rect) { "图注矩形不应为空" }
         assertEquals(
             placed.plate.rect.yCells + placed.plate.rect.heightCells +
                 PlateTextFlowArbiter.CAPTION_PLATE_GAP_CELLS,
@@ -203,7 +202,7 @@ class PlateTextFlowArbiterTest {
             context(remainH = 3f),
         )
         val broken = breakOf(verdict)
-        val caption = assertNotNull(broken.caption)
+        val caption = requireNotNull(broken.caption) { "图注不应为空" }
         assertTrue(caption.samePage)
         assertEquals(broken.plate.plateNo, caption.plateNo)
     }
@@ -230,7 +229,7 @@ class PlateTextFlowArbiterTest {
             context(remainH = 8f, policy = CrossPagePolicy.SPLIT_ALLOWED),
         )
         val placed = standaloneOf(verdict)
-        val seam = assertNotNull(placed.seam)
+        val seam = requireNotNull(placed.seam) { "跨页接缝不应为空" }
         assertEquals(SeamAxis.HEIGHT_SEAM, seam.axis)
         assertEquals(8f, seam.upper.rect.heightCells, 1e-6f)
         assertEquals(12f, seam.lower.rect.heightCells, 1e-6f)
@@ -248,7 +247,7 @@ class PlateTextFlowArbiterTest {
             context(remainW = 8f, policy = CrossPagePolicy.SPLIT_ALLOWED),
         )
         val placed = standaloneOf(verdict)
-        val seam = assertNotNull(placed.seam)
+        val seam = requireNotNull(placed.seam) { "跨页接缝不应为空" }
         assertEquals(SeamAxis.WIDTH_SEAM, seam.axis)
         assertEquals(8f, seam.upper.rect.widthCells, 1e-6f)
         assertEquals(12f, seam.lower.rect.widthCells, 1e-6f)

@@ -2,7 +2,6 @@ package io.legado.app.core.globe
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -13,7 +12,7 @@ import org.junit.Test
 class TileCoordinateContractTest {
 
     private fun <T> resolved(result: TileContractResult<T>): T {
-        val r = assertNotNull("应 Resolved，实得 $result", result as? TileContractResult.Resolved<T>)
+        val r = requireNotNull(result as? TileContractResult.Resolved<T>) { "应 Resolved，实得 $result" }
         return r.value
     }
 
@@ -83,16 +82,16 @@ class TileCoordinateContractTest {
         val entries = resolved(GlobeTileContract.neighbors(GlobeTileCoord(1, 0, 0)))
         assertEquals(8, entries.size)
 
-        val east = assertNotNull("东向邻接应 Present", entryOf(entries, GlobeNeighborDir.E) as? GlobeNeighborEntry.Present)
+        val east = requireNotNull(entryOf(entries, GlobeNeighborDir.E) as? GlobeNeighborEntry.Present) { "东向邻接应 Present" }
         assertEquals(GlobeTileCoord(1, 1, 0), east.coord)
 
-        val west = assertNotNull("西向回绕邻接应 Present", entryOf(entries, GlobeNeighborDir.W) as? GlobeNeighborEntry.Present)
+        val west = requireNotNull(entryOf(entries, GlobeNeighborDir.W) as? GlobeNeighborEntry.Present) { "西向回绕邻接应 Present" }
         assertEquals(GlobeTileCoord(1, 1, 0), west.coord)
 
-        val south = assertNotNull("南向邻接应 Present", entryOf(entries, GlobeNeighborDir.S) as? GlobeNeighborEntry.Present)
+        val south = requireNotNull(entryOf(entries, GlobeNeighborDir.S) as? GlobeNeighborEntry.Present) { "南向邻接应 Present" }
         assertEquals(GlobeTileCoord(1, 0, 1), south.coord)
 
-        val north = assertNotNull("北向行向越界应 Absent", entryOf(entries, GlobeNeighborDir.N) as? GlobeNeighborEntry.Absent)
+        val north = requireNotNull(entryOf(entries, GlobeNeighborDir.N) as? GlobeNeighborEntry.Absent) { "北向行向越界应 Absent" }
         assertEquals(-1, north.coord.y)
         assertTrue(north.reason.isNotEmpty())
     }
@@ -111,7 +110,7 @@ class TileCoordinateContractTest {
     @Test
     fun `negative zoom returns out of range`() {
         val result = GlobeTileContract.tileAt(lat = 0.0, lng = 0.0, z = -1)
-        val oor = assertNotNull("负层级应 OutOfRange，实得 $result", result as? TileContractResult.OutOfRange)
+        val oor = requireNotNull(result as? TileContractResult.OutOfRange) { "负层级应 OutOfRange，实得 $result" }
         assertEquals("zoom", oor.dimension)
         assertEquals(-1.0, oor.requested, 0.0)
     }
@@ -119,7 +118,7 @@ class TileCoordinateContractTest {
     @Test
     fun `zoom above maximum returns out of range`() {
         val result = GlobeTileContract.tileCount(GlobeTileContract.MAX_ZOOM + 1)
-        val oor = assertNotNull("超上限层级应 OutOfRange，实得 $result", result as? TileContractResult.OutOfRange)
+        val oor = requireNotNull(result as? TileContractResult.OutOfRange) { "超上限层级应 OutOfRange，实得 $result" }
         assertEquals("zoom", oor.dimension)
         assertEquals((GlobeTileContract.MAX_ZOOM + 1).toDouble(), oor.requested, 0.0)
     }
@@ -128,7 +127,7 @@ class TileCoordinateContractTest {
     fun `zero tile pixel size returns out of range division guard`() {
         // tilePx=0 会让画布宽高除零，必须显式 OutOfRange，不静默换默认边长。
         val result = GlobeTileContract.geoToPixel(lat = 0.0, lng = 0.0, z = 1, tilePx = 0)
-        val oor = assertNotNull("零边长应 OutOfRange，实得 $result", result as? TileContractResult.OutOfRange)
+        val oor = requireNotNull(result as? TileContractResult.OutOfRange) { "零边长应 OutOfRange，实得 $result" }
         assertEquals("tilePx", oor.dimension)
         assertEquals(0.0, oor.requested, 0.0)
     }
@@ -138,14 +137,14 @@ class TileCoordinateContractTest {
     @Test
     fun `polar latitude returns insufficient data`() {
         val result = GlobeTileContract.tileAt(lat = 89.0, lng = 0.0, z = 2)
-        val insufficient = assertNotNull("极区应 InsufficientData，实得 $result", result as? TileContractResult.InsufficientData)
+        val insufficient = requireNotNull(result as? TileContractResult.InsufficientData) { "极区应 InsufficientData，实得 $result" }
         assertTrue(insufficient.reason.contains("极区"))
     }
 
     @Test
     fun `non finite coordinate returns insufficient data`() {
         val result = GlobeTileContract.tileAt(lat = Double.NaN, lng = 0.0, z = 2)
-        val insufficient = assertNotNull("非有限坐标应 InsufficientData，实得 $result", result as? TileContractResult.InsufficientData)
+        val insufficient = requireNotNull(result as? TileContractResult.InsufficientData) { "非有限坐标应 InsufficientData，实得 $result" }
         assertTrue(insufficient.reason.contains("非有限"))
     }
 
@@ -154,7 +153,7 @@ class TileCoordinateContractTest {
         val coord = GlobeTileCoord(2, 1, 1)
         val present = setOf(GlobeTileCoord(2, 0, 0))
         val result = GlobeTileContract.lookup(coord, present)
-        val missing = assertNotNull("未收录瓦片应 MissingTile，实得 $result", result as? TileContractResult.MissingTile)
+        val missing = requireNotNull(result as? TileContractResult.MissingTile) { "未收录瓦片应 MissingTile，实得 $result" }
         assertEquals(coord, missing.coord)
     }
 

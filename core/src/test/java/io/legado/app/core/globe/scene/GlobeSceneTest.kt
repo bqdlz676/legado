@@ -5,7 +5,6 @@ import io.legado.app.core.observer.ObserverSource
 import io.legado.app.core.terrain.TerrainSampler
 import io.legado.app.core.terrain.TerrariumTile
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,7 +56,7 @@ class GlobeSceneTest {
         assertEquals(25, scene.terrain.sampleCount)
         assertEquals(100f, scene.terrain.minElevM)
         assertEquals(100f, scene.terrain.maxElevM)
-        val terrainPoints = assertNotNull(scene.terrain.points)
+        val terrainPoints = requireNotNull(scene.terrain.points) { "点位不应为空" }
         assertEquals(25, terrainPoints.size)
         assertNull(scene.terrain.reason)
 
@@ -67,9 +66,9 @@ class GlobeSceneTest {
         assertNull(scene.satellites.reason)
 
         // 地平弧非空，端点方位角对齐输入朝向 90°（硬线③，容差 0.5°）。
-        val horizonPoints = assertNotNull(scene.horizon.points)
+        val horizonPoints = requireNotNull(scene.horizon.points) { "地平线点位不应为空" }
         assertTrue(horizonPoints.isNotEmpty())
-        val endpoint = assertNotNull(scene.horizon.endpointAzDeg)
+        val endpoint = requireNotNull(scene.horizon.endpointAzDeg) { "端点方位角不应为空" }
         val diff = abs(((endpoint - 90.0) % 360.0 + 540.0) % 360.0 - 180.0)
         assertTrue(diff < 0.5)
         assertNull(scene.horizon.reason)
@@ -87,12 +86,12 @@ class GlobeSceneTest {
         assertEquals(0, scene.terrain.sampleCount)
         assertNull(scene.terrain.minElevM)
         assertNull(scene.terrain.maxElevM)
-        val terrainReason = assertNotNull(scene.terrain.reason)
+        val terrainReason = requireNotNull(scene.terrain.reason) { "原因不应为空" }
         assertTrue(terrainReason.isNotBlank())
 
         // 其余两项不受牵连：缺地形不拖垮锚点与地平弧。
         assertEquals(6, scene.satellites.entries.size)
-        assertTrue(assertNotNull(scene.horizon.points).isNotEmpty())
+        assertTrue(requireNotNull(scene.horizon.points) { "地平线点位不应为空" }.isNotEmpty())
     }
 
     @Test
@@ -104,11 +103,11 @@ class GlobeSceneTest {
         ).assemble(observer(), atUtcMillis = 0L, zoom = 2, exaggeration = 1.0)
 
         assertEquals(0, scene.satellites.entries.size)
-        val satellitesReason = assertNotNull(scene.satellites.reason)
+        val satellitesReason = requireNotNull(scene.satellites.reason) { "原因不应为空" }
         assertTrue(satellitesReason.isNotBlank())
-        val terrainPoints = assertNotNull(scene.terrain.points)
+        val terrainPoints = requireNotNull(scene.terrain.points) { "点位不应为空" }
         assertEquals(25, terrainPoints.size)
-        assertTrue(assertNotNull(scene.horizon.points).isNotEmpty())
+        assertTrue(requireNotNull(scene.horizon.points) { "地平线点位不应为空" }.isNotEmpty())
     }
 
     @Test
@@ -121,9 +120,9 @@ class GlobeSceneTest {
 
         assertNull(scene.horizon.points)
         assertNull(scene.horizon.endpointAzDeg)
-        val horizonReason = assertNotNull(scene.horizon.reason)
+        val horizonReason = requireNotNull(scene.horizon.reason) { "原因不应为空" }
         assertTrue(horizonReason.isNotBlank())
-        val terrainPoints = assertNotNull(scene.terrain.points)
+        val terrainPoints = requireNotNull(scene.terrain.points) { "点位不应为空" }
         assertEquals(25, terrainPoints.size)
         assertEquals(6, scene.satellites.entries.size)
     }
@@ -143,7 +142,7 @@ class GlobeSceneTest {
         assertEquals(1_700_000_000_000L, scene.assembledAtUtcMillis)
         assertEquals(25, scene.terrain.sampleCount)
         assertEquals(6, scene.satellites.entries.size)
-        assertTrue(assertNotNull(scene.horizon.points).isNotEmpty())
+        assertTrue(requireNotNull(scene.horizon.points) { "地平线点位不应为空" }.isNotEmpty())
     }
 
     @Test

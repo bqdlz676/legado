@@ -1,7 +1,6 @@
 package io.legado.app.core.compute
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -67,7 +66,7 @@ class VerticalRubyBandContractTest {
         assertTrue(decision is VerticalRubyBandDecision.Allocated)
         val allocated = decision as VerticalRubyBandDecision.Allocated
         assertEquals(2, allocated.bands.size)
-        val margin = assertNotNull(allocated.margin)
+        val margin = requireNotNull(allocated.margin) { "页眉边距不应为空" }
         assertEquals(1f, margin.barCells, eps)
         assertEquals(0, margin.deferredEntries)
     }
@@ -271,7 +270,7 @@ class VerticalRubyBandContractTest {
         )
         val decision = VerticalRubyBandContract.plan(page)
         assertTrue(decision is VerticalRubyBandDecision.Allocated)
-        val margin = assertNotNull((decision as VerticalRubyBandDecision.Allocated).margin)
+        val margin = requireNotNull((decision as VerticalRubyBandDecision.Allocated).margin) { "页眉边距不应为空" }
         assertEquals(1.2f, margin.barCells, eps)
         assertEquals(VerticalRubyBandContract.BAND_GAP_CELLS, margin.gapCells, eps)
         assertEquals(0, margin.deferredEntries)
