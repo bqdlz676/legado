@@ -114,6 +114,15 @@ class BookplateframeHost {
             refreshStage()
             return state
         }
+        // 判据③：内边距非有限值拒入；coerceIn 救不回 NaN/Inf，须先判有限性。
+        if (!rawPad.isNaN() && !rawPad.isInfinite()) {
+            // 有限值才进入夹紧流程。
+        } else {
+            lastMark = BookplateframeMark.REJECTED
+            stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
+            refreshStage()
+            return state
+        }
 
         // 判据②：内边距钳到 [2, min(宽,高)/4]。
         val minDim = min(state.spec.widthMm, state.spec.heightMm)

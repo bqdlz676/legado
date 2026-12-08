@@ -10,7 +10,7 @@ class FrameBreakBlankHost {
      * 解析一组形制入参。
      *
      * 判定顺序（先窄后宽，先异常后极值）：
-     *  1. 径、高均非有限 → 参数全 NaN
+     *  1. 径或高非有限 → 参数全 NaN
      *  2. 径、高、面数全为零 → 空灯筐
      *  3. 骨架径为零 → 零骨架径
      *  4. 灯高为负 → 负灯高
@@ -38,7 +38,7 @@ class FrameBreakBlankHost {
 
     /** 类别识别：纯判定，不做回落，便于单测逐条核对归属。 */
     fun classify(diameter: Double, height: Double, faces: Int): BlankKind {
-        if (!diameter.isFinite() && !height.isFinite()) {
+        if (!diameter.isFinite() || !height.isFinite()) {
             return BlankKind.ALL_NAN
         }
         if (diameter == 0.0 && height == 0.0 && faces == 0) {
@@ -70,7 +70,7 @@ class FrameBreakBlankHost {
         BlankKind.EMPTY_BASKET -> "空灯筐无骨架，回落常规六面小灯筐缺省值"
         BlankKind.ZERO_DIAMETER -> "骨架径为零无法成筐，径回落缺省值"
         BlankKind.NEGATIVE_HEIGHT -> "灯高为负不合形制，高回落缺省值"
-        BlankKind.ALL_NAN -> "径高均非有限值，整组回落缺省值"
+        BlankKind.ALL_NAN -> "径或高为非有限值，整组回落缺省值"
         BlankKind.OVERSIZE -> "尺寸超标定上限，按缺省形制兜底"
         BlankKind.UNDERSIZE -> "尺寸低于成型下限，按缺省形制兜底"
     }

@@ -39,6 +39,22 @@ class FrameBreakBlankHostTest {
     }
 
     @Test
+    fun `单侧非有限径或高仍识别为参数全 NaN 并兜底`() {
+        val loneNaN = host.resolve(Double.NaN, 20.0, 6)
+        assertEquals(BlankKind.ALL_NAN, loneNaN.kind)
+        assertTrue(loneNaN.fallback)
+        assertTrue(host.recoveredInRange(loneNaN))
+
+        val loneNegInfHeight = host.resolve(20.0, Double.NEGATIVE_INFINITY, 6)
+        assertEquals(BlankKind.ALL_NAN, loneNegInfHeight.kind)
+        assertTrue(loneNegInfHeight.fallback)
+
+        val loneNegInfDiameter = host.resolve(Double.NEGATIVE_INFINITY, 20.0, 6)
+        assertEquals(BlankKind.ALL_NAN, loneNegInfDiameter.kind)
+        assertTrue(loneNegInfDiameter.fallback)
+    }
+
+    @Test
     fun `尺寸超上限识别为极巨`() {
         val r = host.resolve(400.0, 30.0, 6)
         assertEquals(BlankKind.OVERSIZE, r.kind)

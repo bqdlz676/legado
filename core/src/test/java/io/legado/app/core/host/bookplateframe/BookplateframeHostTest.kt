@@ -55,6 +55,21 @@ class BookplateframeHostTest {
     }
 
     @Test
+    fun `non finite pad rejected and keeps prior finite pad`() {
+        val h = host()
+        h.dispatch(BookplateframeEvent.SetSize(40f, 40f))
+        h.dispatch(BookplateframeEvent.SetPad(Float.NaN))
+        assertFalse(h.state.spec.innerPadMm.isNaN())
+        assertEquals(2f, h.state.spec.innerPadMm, 0.0001f)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(BookplateframeMark.REJECTED, h.lastMark)
+        h.dispatch(BookplateframeEvent.SetPad(Float.POSITIVE_INFINITY))
+        assertFalse(h.state.spec.innerPadMm.isNaN())
+        assertEquals(2f, h.state.spec.innerPadMm, 0.0001f)
+        assertEquals(2, h.stats.rejectedCount)
+    }
+
+    @Test
     fun `wide extreme aspect marks invalid`() {
         val h = host()
         h.dispatch(BookplateframeEvent.SetSize(60f, 20f))

@@ -68,6 +68,20 @@ fun `负氧分压返回负值错误码`() {
 }
 
 @Test
+fun `无穷大读数返回非有限错误码`() {
+    assertEquals(CopperRedStepError.PO2_NAN, host.classify(Double.POSITIVE_INFINITY).errorCode)
+    assertEquals(CopperRedStepError.PO2_NAN, host.classify(Double.NEGATIVE_INFINITY).errorCode)
+}
+
+@Test
+fun `无穷大读数不计入合法分布`() {
+    val outputs = host.classifyMany(listOf(21.0, Double.POSITIVE_INFINITY))
+    val summary = stats.summarize(outputs)
+    assertEquals(1, summary.distribution.invalidCount)
+    assertEquals(0.0, summary.meanStageIndex, 0.001)
+}
+
+@Test
 fun `同一读数两次落阶一致（幂等）`() {
     val first = host.classify(0.5)
     val second = host.classify(0.5)

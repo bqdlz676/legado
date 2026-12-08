@@ -78,6 +78,13 @@ class DynastySliderHost {
     }
 
     private fun onDrag(delta: Float): SliderState {
+        // 判据③：增量非有限值拒入；coerceIn 救不回 NaN/Inf，须先判有限性，状态保持不变。
+        if (!delta.isFinite()) {
+            lastMark = SliderMark.INVALID
+            lastHint = null
+            stats = stats.copy(invalidCount = stats.invalidCount + 1)
+            return slider
+        }
         val raw = slider.offset + delta
         val clamped = raw < 0f || raw > 1f
         val newOffset = raw.coerceIn(0f, 1f)

@@ -196,6 +196,12 @@ class FanribformHostTest {
     }
 
     @Test
+    fun `外缘包边余量取规格常量且非负`() {
+        assertEquals(FANRIB_EDGE_MARGIN_MM, host.edgeMarginMm(), 1e-9)
+        assertTrue(host.edgeMarginMm() >= 0.0)
+    }
+
+    @Test
     fun `骨数档位疏匀密待定`() {
         assertEquals("待定", fanribDensityLabel(1))
         assertEquals("疏骨", fanribDensityLabel(16))

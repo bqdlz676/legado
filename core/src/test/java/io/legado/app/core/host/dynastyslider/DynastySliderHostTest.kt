@@ -32,6 +32,17 @@ class DynastySliderHostTest {
     }
 
     @Test
+    fun `non finite drag delta rejected and keeps offset`() {
+        val h = hostWith(band("a", 0, 100), band("b", 100, 200))
+        val before = h.slider.offset
+        h.dispatch(SliderEvent.Drag(Float.NaN))
+        h.dispatch(SliderEvent.Drag(Float.POSITIVE_INFINITY))
+        assertEquals(before, h.slider.offset, 1e-6f)
+        assertEquals(SliderMark.INVALID, h.lastMark)
+        assertEquals(2, h.stats.invalidCount)
+    }
+
+    @Test
     fun `offset above one clamps to one`() {
         val h = hostWith(band("a", 0, 100), band("b", 100, 200))
         h.dispatch(SliderEvent.Drag(2f))

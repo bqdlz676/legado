@@ -3,7 +3,7 @@ package io.legado.app.core.host.bookplateframe
 /**
  * 书票框统计快照（只读累计，不参与状态判定）。
  *
- * 口径：eventTotal = Host 收到的事件总数；rejectedCount = 非法画幅改内边距或非有限尺寸拒入；
+ * 口径：eventTotal = Host 收到的事件总数；rejectedCount = 非法画幅改内边距、非有限尺寸或非有限内边距拒入；
  * clampedCount = 长宽比越界被钳；extremeCount = 极端长宽比判否；
  * reclampedCount = 尺寸变化后内边距按新上限重钳。空序列记 Empty，不除零。
  */

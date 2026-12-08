@@ -121,6 +121,9 @@ class FanribformHost {
         return 2.0 * boneLengthMm + arcLengthMm
     }
 
+    /** 外缘包边余量（毫米）：下料沿弧外扩的预留量，供排料取边距口径。 */
+    fun edgeMarginMm(): Double = FANRIB_EDGE_MARGIN_MM
+
     /** 骨数校验单列：便于上层只问骨数是否成立，不必跑完整折算。 */
     internal fun checkBoneCount(boneCount: Int): Boolean {
         return boneCount in FANRIB_MIN_BONES..FANRIB_MAX_BONES

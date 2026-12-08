@@ -98,6 +98,14 @@ class FlingedgeHostTest {
     }
 
     @Test
+    fun `viewport beyond upper bound enters failed`() {
+        val h = FlingedgeHost()
+        h.dispatch(EdgeEvent.Assess(contentHeight = 1000L, viewportHeight = EdgeSpec.MAX_VIEWPORT + 1L, offsetPx = 0L, velocityPxS = 0, nowMs = 47L))
+        assertTrue(h.state is EdgeHostState.Failed)
+        assertEquals(1, h.stats.rejectedCount)
+    }
+
+    @Test
     fun `negative content height enters failed`() {
         val h = FlingedgeHost()
         h.dispatch(EdgeEvent.Assess(contentHeight = -10L, viewportHeight = 300L, offsetPx = 0L, velocityPxS = 0, nowMs = 48L))

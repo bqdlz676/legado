@@ -19,7 +19,7 @@ enum class CopperRedStep(
     STRONG_REDUCTION("强还原", 4, "极致缺氧，易出还原斑与黑烟", "仅特定釉色短时使用，防粘窑")
 }
 
-/** 分阶错误码：OK 为落阶成功；NAN 为非数值；NEGATIVE 为负氧分压（物理上不可能）。 */
+/** 分阶错误码：OK 为落阶成功；NAN 为非有限读数（NaN 或无穷大）；NEGATIVE 为有限负氧分压（物理上不可能）。 */
 enum class CopperRedStepError {
     OK,
     PO2_NAN,

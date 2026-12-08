@@ -6,15 +6,15 @@ import kotlin.math.tan
 
 /**
  * 仓廪空态主持者：先分流六种失实类别，再按类别给出修复或占位取值。
- * 分流顺序写死为「全 NaN → 负尺寸 → 空尺寸 → 零刃角 → 极巨 → 极微 → 正常」，
+ * 分流顺序写死为「非有限 → 负尺寸 → 空尺寸 → 零刃角 → 极巨 → 极微 → 正常」，
  * 顺序即优先级：一条记录同时踩中多种失实时，只归最先命中的类别，保证口径唯一。
  */
 class GranaryBlankHost {
 
     /** 分流主入口：只判类别，不做修复；写死优先级保证一条记录同时踩中多种失实时口径唯一，测试按此次序断言。 */
     fun classify(input: GranaryBlankInput): GranaryBlankKind {
-        val allNan = input.lengthMm.isNaN() && input.widthMm.isNaN() && input.edgeAngleDeg.isNaN()
-        if (allNan) return GranaryBlankKind.ALL_NAN
+        val allNonFinite = !isFinite(input.lengthMm) || !isFinite(input.widthMm) || !isFinite(input.edgeAngleDeg)
+        if (allNonFinite) return GranaryBlankKind.ALL_NAN
 
         val negative = input.lengthMm < 0.0 || input.widthMm < 0.0
         if (negative) return GranaryBlankKind.NEGATIVE_SIZE
@@ -58,7 +58,7 @@ class GranaryBlankHost {
         return inputs.map { resolve(it) }
     }
 
-    /** 全 NaN：三项整体脱失，直接回填默认器形并标记已修复。 */
+    /** 非有限：三项任一脱失，直接回填默认器形并标记已修复。 */
     private fun resolveAllNan(input: GranaryBlankInput): GranaryBlankResult {
         val safe = computeSafe(
             GranaryBlankRange.DEFAULT_LENGTH,

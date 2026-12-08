@@ -10,15 +10,15 @@ class CopperRedStepHost {
 
     /**
      * 单点落阶。
-     * 校验顺序：NaN 先判（NaN 比较恒 false，后置会被误当强还原）；再判负值；最后落阶。
+     * 校验顺序：非有限（NaN/无穷大）先判（NaN 比较恒 false，Inf 会被误当强氧）；再判负值；最后落阶。
      * 边界规则见 Model 边界注释：等于边界值归入高阶（更还原一侧）。
      */
     fun classify(pO2Kpa: Double): CopperRedStepOutput {
-        if (pO2Kpa.isNaN()) {
+        if (!pO2Kpa.isFinite()) {
             return CopperRedStepOutput(
                 step = CopperRedStep.STRONG_REDUCTION,
                 stageIndex = CopperRedStep.STRONG_REDUCTION.stageIndex,
-                boundaryNote = "非数值读数，兜底强还原阶待复测",
+                boundaryNote = "非有限读数（NaN/无穷大），兜底强还原阶待复测",
                 errorCode = CopperRedStepError.PO2_NAN
             )
         }

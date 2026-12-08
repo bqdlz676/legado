@@ -19,10 +19,10 @@ data class FlambeFormBatchSummary(
 /** 形制聚合器。分档阈值写在内部常量处，改口径只动这里。 */
 class FlambeFormStats {
 
-    /** 呈色深度浅档上界：0–33 为浅。 */
-    private val shallowCap = 33.0
-    /** 呈色深度中档上界：33–66 为中，66–100 为深。 */
-    private val mediumCap = 66.0
+    /** 呈色深度浅档上界：对齐中档下沿，与枚举阈值单源。 */
+    private val shallowCap = FlambeDepthBand.MID.lowerBound
+    /** 呈色深度中档上界：对齐深档下沿，与枚举阈值单源。 */
+    private val mediumCap = FlambeDepthBand.DEEP.lowerBound
 
     /** 汇总整批输出；空批返回全零摘要，不抛异常、不除零。 */
     fun summarize(outputs: List<FlambeFormOutput>): FlambeFormBatchSummary {

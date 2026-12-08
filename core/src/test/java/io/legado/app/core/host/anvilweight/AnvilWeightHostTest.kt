@@ -206,15 +206,18 @@ class AnvilWeightHostTest {
         assertEquals(3, m.size())
         assertFalse(m.isEmpty())
         assertEquals(listOf("甲", "乙", "丙"), m.names())
-        assertEquals("甲", m.at(0).name)
-        assertEquals("甲", m.at(-1).name)
-        assertEquals("丙", m.at(99).name)
+        assertEquals("甲", m.at(0)?.name)
+        assertEquals("甲", m.at(-1)?.name)
+        assertEquals("丙", m.at(99)?.name)
         assertTrue(m.hasName("甲"))
         assertFalse(m.hasName("缺名"))
         val empty = model(AnvilWeightMode.CAPACITY_FIRST, 3)
         assertEquals(0, empty.size())
         assertTrue(empty.isEmpty())
         assertEquals(emptyList<String>(), empty.names())
+        // 空列表取下标返 null，不抛 IllegalArgumentException（coerceIn 0..-1 会崩）
+        assertTrue(empty.at(0) == null)
+        assertTrue(empty.at(-1) == null)
     }
 
     @Test

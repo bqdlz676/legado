@@ -45,8 +45,9 @@ data class AnvilWeightModel(
     /** 条目名清单：查重与展示用，回传副本避免内部表被改写。 */
     fun names(): List<String> = items.map { it.name }
 
-    /** 按下标取条目：越界回退到最近端点，Host 内部抽查用，不抛出越界异常。 */
-    fun at(index: Int): AnvilWeightItem {
+    /** 按下标取条目：空列表返回 null；非空时越界回退到最近端点，不抛出越界异常。 */
+    fun at(index: Int): AnvilWeightItem? {
+        if (items.isEmpty()) return null
         val safe = index.coerceIn(0, items.size - 1)
         return items[safe]
     }

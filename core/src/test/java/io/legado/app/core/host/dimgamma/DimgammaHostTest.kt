@@ -81,6 +81,17 @@ class DimgammaHostTest {
     }
 
     @Test
+    fun `all three channels stay within byte range`() {
+        val h = host()
+        h.dispatch(DimgammaEvent.SetGrade(GammaGrade.SOFT))
+        h.dispatch(DimgammaEvent.SetTempBias(100))
+        h.dispatch(DimgammaEvent.SetGamma(2.6f))
+        assertTrue(h.state.gain.r in 0..255)
+        assertTrue(h.state.gain.g in 0..255)
+        assertTrue(h.state.gain.b in 0..255)
+    }
+
+    @Test
     fun `soft grade keeps green under gamma two`() {
         val h = host()
         h.dispatch(DimgammaEvent.SetGrade(GammaGrade.SOFT))

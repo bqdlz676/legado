@@ -168,7 +168,7 @@ class DimgammaHost {
         val b = (base.b / gamma).roundToInt()
         val gain = GammaGain(
             r = (r + shift).coerceIn(0, CHANNEL_MAX),
-            g = g,
+            g = g.coerceIn(0, CHANNEL_MAX),
             b = (b - shift).coerceIn(0, CHANNEL_MAX),
         )
         state = GammaState(grade = grade, bias = bias, gamma = gamma, gain = gain)

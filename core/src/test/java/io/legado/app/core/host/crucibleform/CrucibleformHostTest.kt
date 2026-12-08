@@ -83,6 +83,19 @@ class CrucibleformHostTest {
     }
 
     @Test
+    fun `infinite volume airflow anvil return nan code and zeroed result`() {
+        val infVolume = compute(Double.POSITIVE_INFINITY, 20.0, 6.0)
+        assertEquals(FormErrorCode.VOLUME_NAN, infVolume.errorCode)
+        assertEquals(0.0, infVolume.copperMassKg, 1e-9)
+        val infAirflow = compute(10.0, Double.POSITIVE_INFINITY, 6.0)
+        assertEquals(FormErrorCode.AIRFLOW_NAN, infAirflow.errorCode)
+        assertEquals(0.0, infAirflow.peakTempC, 1e-9)
+        val infAnvil = compute(10.0, 20.0, Double.POSITIVE_INFINITY)
+        assertEquals(FormErrorCode.ANVIL_NAN, infAnvil.errorCode)
+        assertEquals(0.0, infAnvil.deformationPerBlow, 1e-9)
+    }
+
+    @Test
     fun `negative volume returns volume negative code`() {
         val r = compute(-1.0, 20.0, 6.0)
         assertEquals(FormErrorCode.VOLUME_NEGATIVE, r.errorCode)
