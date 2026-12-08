@@ -1,6 +1,7 @@
 package io.legado.app.core.host.bracketarmblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -135,5 +136,54 @@ class BracketArmBlankHostTest {
         val summary = BracketArmBlankStats().summarize(emptyList())
         assertEquals(0, summary.total)
         assertEquals(0.0, summary.recoveryRate, 1e-9)
+    }
+
+    @Test
+    fun checkBoundaryNormalReportsAllInRange() {
+        val check = host.checkBoundary(3, 3.0, 0.30)
+        assertFalse(check.baysOutOfRange)
+        assertFalse(check.heightOutOfRange)
+        assertFalse(check.diameterOutOfRange)
+        assertFalse(check.anyOutOfRange)
+    }
+
+    @Test
+    fun checkBoundaryFlagsOutOfRange() {
+        val check = host.checkBoundary(0, 40.0, 3.0)
+        assertTrue(check.baysOutOfRange)
+        assertTrue(check.heightOutOfRange)
+        assertTrue(check.diameterOutOfRange)
+        assertTrue(check.anyOutOfRange)
+    }
+
+    @Test
+    fun checkBoundaryDoesNotCountNaNAsOutOfRange() {
+        val check = host.checkBoundary(3, Double.NaN, Double.NaN)
+        assertFalse(check.heightOutOfRange)
+        assertFalse(check.diameterOutOfRange)
+    }
+
+    @Test
+    fun resolveAllKeepsLengthAndMixesRecovery() {
+        val inputs = listOf(
+            BlankInput(0, 3.0, 0.30),
+            BlankInput(3, 3.0, 0.30)
+        )
+        val results = host.resolveAll(inputs)
+        assertEquals(2, results.size)
+        assertEquals(1, results.count { it.recovered })
+        assertEquals(1, results.count { !it.recovered })
+    }
+
+    @Test
+    fun summaryBucketsCaseAndAction() {
+        val results = listOf(
+            host.resolve(0, 3.0, 0.30),
+            host.resolve(3, 3.0, 0.30)
+        )
+        val summary = BracketArmBlankStats().summarize(results)
+        assertEquals(1, summary.caseCounts[BlankCase.EMPTY_ARCH])
+        assertEquals(1, summary.fillDefaultCount)
+        assertEquals(0, summary.clampCount)
     }
 }

@@ -147,4 +147,84 @@ class BridleweightHostTest {
         assertEquals(0, WeightStats.Empty.scoredCount)
         assertEquals(0.0, WeightStats.Empty.avgTopScore, 1e-9)
     }
+
+    @Test
+    fun `gradeOf thresholds`() {
+        assertEquals(WeightGrade.A, host.gradeOf(0.8))
+        assertEquals(WeightGrade.B, host.gradeOf(0.6))
+        assertEquals(WeightGrade.C, host.gradeOf(0.3))
+        assertTrue(host.isGradeA(0.75))
+        assertTrue(!host.isGradeA(0.74))
+    }
+
+    @Test
+    fun `leaderGap compares to leader and zero leader`() {
+        assertEquals(6.0, host.leaderGap(4.0, 10.0), 1e-9)
+        assertEquals(0.0, host.leaderGap(4.0, 0.0), 1e-9)
+    }
+
+    @Test
+    fun `averageScore and spread handle empty and values`() {
+        assertEquals(0.0, host.averageScore(emptyList()), 1e-9)
+        val roster = listOf(horse("A", 100.0, 2), horse("B", 60.0, 10))
+        val state = host.rank(roster, WeightScheme.BALANCED, 2, 0L)
+        assertEquals(1.5, host.averageScore(listOf(score(1.0), score(2.0))), 1e-9)
+        assertEquals(2.0, host.scoreSpread(listOf(score(1.0), score(3.0))), 1e-9)
+        assertEquals(0.0, host.scoreSpread(emptyList()), 1e-9)
+    }
+
+    @Test
+    fun `rankOf looks up present and missing`() {
+        val state = host.rank(listOf(horse("A", 100.0, 2)), WeightScheme.BALANCED, 1, 0L)
+        assertEquals(1, host.rankOf("A", state.scores))
+        assertEquals(0, host.rankOf("ghost", state.scores))
+    }
+
+    @Test
+    fun `invalidCount counts bad entries`() {
+        val roster = listOf(horse(" ", 100.0, 2), horse("B", 10.0, -1))
+        assertEquals(2, host.invalidCount(roster))
+    }
+
+    @Test
+    fun `compareSchemes swaps order and records tops`() {
+        val roster = listOf(horse("A", 100.0, 2), horse("B", 60.0, 10))
+        val compare = host.compareSchemes(roster)
+        assertEquals("B", compare.balancedTopId)
+        assertEquals("A", compare.rangeFirstTopId)
+        assertEquals(2, compare.swapCount)
+    }
+
+    @Test
+    fun `breakdownOf empty roster returns zeros`() {
+        val b = host.breakdownOf(horse("A", 10.0, 1), WeightScheme.BALANCED, emptyList())
+        assertEquals(0.0, b.normRange, 1e-9)
+        assertEquals(0.0, b.normRelay, 1e-9)
+    }
+
+    @Test
+    fun `summarize state counts average spread and top`() {
+        val state = host.rank(listOf(horse("A", 100.0, 2), horse("B", 60.0, 10)), WeightScheme.BALANCED, 2, 0L)
+        val summary = host.summarize(state)
+        assertEquals(2, summary.count)
+        assertTrue(summary.averageScore > 0.0)
+        assertTrue(summary.spread > 0.0)
+        assertEquals("B", summary.topId)
+    }
+
+    @Test
+    fun `scheme count and list agree`() {
+        assertEquals(2, host.schemeCount())
+        assertEquals(2, host.schemes().size)
+    }
+
+    @Test
+    fun `fromState counts grade A`() {
+        val state = host.rank(listOf(horse("A", 100.0, 2), horse("B", 60.0, 10)), WeightScheme.BALANCED, 2, 0L)
+        val stats = WeightStats.fromState(state)
+        assertEquals(2, stats.scoredCount)
+        assertEquals(1, stats.gradeACount)
+    }
+
+    private fun score(v: Double) = WeightScore("x", v, 0.5, 0.5, 0.5, 0.5, 1)
 }

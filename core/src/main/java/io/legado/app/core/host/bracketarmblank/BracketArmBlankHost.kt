@@ -8,7 +8,7 @@ package io.legado.app.core.host.bracketarmblank
 class BracketArmBlankHost {
 
     /**
-     * 兜底主入口。
+     * 兜底主入口：六类异常与直通各出确定对象，统一收口在此分派，接线侧只拿结果不就地判区间；
      * @param bays 开间数
      * @param eaveHeight 檐高（米），可为 NaN、负数或极值
      * @param columnDiameter 柱径（米），可为 NaN、零或极值

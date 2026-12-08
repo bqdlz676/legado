@@ -178,4 +178,26 @@ class ReadingauditoriumHostTest {
         val emptySnap = ReadingauditoriumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `reverberant clears when sources reduced`() {
+        val h = ReadingauditoriumHost()
+        h.dispatch(ReadingauditoriumEvent.SetRows(20))
+        h.dispatch(ReadingauditoriumEvent.SetSources(7))
+        assertTrue(h.state.reverberant)
+        h.dispatch(ReadingauditoriumEvent.SetSources(5))
+        assertFalse(h.state.reverberant)
+        assertEquals(1, h.stats.reverberantCount)
+        assertEquals(0.56891f, h.state.clarity, 1e-4f)
+        assertEquals(ReadingauditoriumStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingauditoriumHost()
+        h.dispatch(ReadingauditoriumEvent.SetRows(20))
+        h.dispatch(ReadingauditoriumEvent.SetSources(4))
+        h.dispatch(ReadingauditoriumEvent.SetSources(4))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

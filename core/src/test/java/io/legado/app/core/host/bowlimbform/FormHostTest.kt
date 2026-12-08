@@ -1,6 +1,7 @@
 package io.legado.app.core.host.bowlimbform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -162,5 +163,50 @@ class FormHostTest {
         val ranking = stats.tensionRanking(results)
         assertEquals(2, ranking.size)
         assertTrue(ranking[0].tensionKgf >= ranking[1].tensionKgf)
+    }
+
+    @Test
+    fun batchSuccessRate_emptyAndMixed() {
+        assertEquals(0.0, host.batchSuccessRate(emptyList()), 1e-9)
+        val mixed = host.evaluateBatch(
+            listOf(
+                FormInput(70.0, 5.0, 65.0),
+                FormInput(30.0, 5.0, 65.0),
+                FormInput(70.0, 60.0, 65.0)
+            )
+        )
+        assertEquals(0.333, host.batchSuccessRate(mixed), 1e-3)
+    }
+
+    @Test
+    fun chordRatio_zeroLimbAndNormal() {
+        assertEquals(0.0, host.chordRatio(FormInput(0.0, 5.0, 65.0)), 1e-9)
+        assertEquals(0.929, host.chordRatio(FormInput(70.0, 5.0, 65.0)), 1e-3)
+    }
+
+    @Test
+    fun tensionPerCm_zeroLimbReturnsZero() {
+        assertEquals(0.0, host.tensionPerCm(FormInput(0.0, 5.0, 65.0)), 1e-9)
+    }
+
+    @Test
+    fun inspect_reportsThreeChecksForGoodAndBad() {
+        val good = host.inspect(FormInput(70.0, 5.0, 65.0))
+        assertEquals(3, good.size)
+        assertTrue(good.all { it.ok })
+        val bad = host.inspect(FormInput(0.0, 5.0, 65.0))
+        assertEquals(FormCode.LIMB_OUT_OF_RANGE, host.evaluate(FormInput(0.0, 5.0, 65.0)).code)
+        assertFalse(bad[0].ok)
+    }
+
+    @Test
+    fun summarizeSingleSuccessKeepsAverages() {
+        val results = host.evaluateBatch(listOf(FormInput(70.0, 5.0, 65.0)))
+        val summary = stats.summarize(results)
+        assertEquals(1, summary.successCount)
+        assertEquals(0, summary.failureCount)
+        assertTrue(summary.avgTensionKgf > 0.0)
+        assertTrue(summary.maxRangeM > 0.0)
+        assertEquals(1.0, summary.successRate, 1e-9)
     }
 }

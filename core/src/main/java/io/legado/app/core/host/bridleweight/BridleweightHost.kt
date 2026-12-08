@@ -8,7 +8,7 @@ package io.legado.app.core.host.bridleweight
 class BridleweightHost {
 
     /**
-     * 排序入口。
+     * 排序入口：校验、归一化、加权与 TopK 截取统一收口在此，接线侧只拿确定状态不就地算分；
      * @param horses 待排序名册；scheme 权重方案；topK 取前几名；nowMs 仅追溯入参。
      * @return 确定的 WeightState；任何非法情形不抛异常。
      */

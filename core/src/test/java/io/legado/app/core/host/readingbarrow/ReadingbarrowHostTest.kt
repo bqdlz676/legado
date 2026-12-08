@@ -155,4 +155,26 @@ class ReadingbarrowHostTest {
         val emptySnap = ReadingbarrowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `needs wheel clears when wheel enlarged`() {
+        val h = ReadingbarrowHost()
+        h.dispatch(ReadingbarrowEvent.DataReady(120))
+        h.dispatch(ReadingbarrowEvent.SetWheel(30f))
+        assertTrue(h.state.needsWheel)
+        h.dispatch(ReadingbarrowEvent.SetWheel(200f))
+        assertFalse(h.state.needsWheel)
+        assertEquals(1, h.stats.needsWheelCount)
+        assertEquals(0.6667f, h.state.resistance, 1e-3f)
+        assertEquals(ReadingbarrowStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingbarrowHost()
+        h.dispatch(ReadingbarrowEvent.DataReady(30))
+        h.dispatch(ReadingbarrowEvent.SetWheel(100f))
+        h.dispatch(ReadingbarrowEvent.SetWheel(100f))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

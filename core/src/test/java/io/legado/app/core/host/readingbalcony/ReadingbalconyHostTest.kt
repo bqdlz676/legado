@@ -152,4 +152,26 @@ class ReadingbalconyHostTest {
         val emptySnap = ReadingbalconyStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `unsafe clears when rail raised`() {
+        val h = ReadingbalconyHost()
+        h.dispatch(ReadingbalconyEvent.SetCantilever(800f))
+        h.dispatch(ReadingbalconyEvent.SetRail(99f))
+        assertTrue(h.state.unsafe)
+        h.dispatch(ReadingbalconyEvent.SetRail(150f))
+        assertFalse(h.state.unsafe)
+        assertEquals(1, h.stats.unsafeCount)
+        assertEquals(1.0f, h.state.daylight, 1e-4f)
+        assertEquals(ReadingbalconyStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingbalconyHost()
+        h.dispatch(ReadingbalconyEvent.SetCantilever(800f))
+        h.dispatch(ReadingbalconyEvent.SetRail(100f))
+        h.dispatch(ReadingbalconyEvent.SetRail(100f))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

@@ -163,4 +163,26 @@ class ReadingAuditorium3HostTest {
         assertEquals(Readingauditorium3Stage.Ready, h.stage)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `muffled clears when rise raised`() {
+        val h = ReadingAuditorium3Host()
+        h.dispatch(Readingauditorium3Event.SetTiers(14))
+        h.dispatch(Readingauditorium3Event.SetRise(450))
+        assertTrue(h.state.muffled)
+        h.dispatch(Readingauditorium3Event.SetRise(1050))
+        assertFalse(h.state.muffled)
+        assertEquals(1, h.stats.muffledCount)
+        assertEquals(0.77083f, h.state.acoustics, 1e-3f)
+        assertEquals(Readingauditorium3Stage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingAuditorium3Host()
+        h.dispatch(Readingauditorium3Event.SetTiers(8))
+        h.dispatch(Readingauditorium3Event.SetRise(1050))
+        h.dispatch(Readingauditorium3Event.SetRise(1050))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }
