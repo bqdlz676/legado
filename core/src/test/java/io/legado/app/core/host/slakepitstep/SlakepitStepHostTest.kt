@@ -186,4 +186,28 @@ class SlakepitStepHostTest {
         assertEquals(1, snap.invalidTemperatureCount)
         assertEquals(1, snap.outOfRangeCount)
     }
+
+    // 主路径：量程下限 0.0 等号可用，采石阶温区下界 0、上界 40，停留 0 分钟、负荷 0.55。
+    @Test
+    fun `量程下限零落采石并带回温区与负荷具体值`() {
+        val host = newHost()
+        val state = host.dispatch(SlakepitStepEvent.Classify(SlakepitStepSpec(0.0)))
+        val result = (state as SlakepitStepState.Ready).result
+        assertEquals(0.0, result.bandLow, 1e-9)
+        assertEquals(40.0, result.bandHigh, 1e-9)
+        assertEquals(0L, result.suggestedHoldMin)
+        assertEquals(0.55, result.fuelLoad, 1e-9)
+        assertEquals(0.0, result.bandPosition, 1e-9)
+    }
+
+    // 边界：量程上限 2000.0 等号合法，落入出灰阶，不进 OutOfRange。
+    @Test
+    fun `量程上限两千等号落出灰不越界`() {
+        val host = newHost()
+        val state = host.dispatch(SlakepitStepEvent.Classify(SlakepitStepSpec(2000.0)))
+        val result = (state as SlakepitStepState.Ready).result
+        assertEquals(SlakepitStep.DISCHARGE, result.step)
+        assertEquals(2000.0, result.bandHigh, 1e-9)
+        assertEquals(0, host.snapshot().outOfRangeCount)
+    }
 }

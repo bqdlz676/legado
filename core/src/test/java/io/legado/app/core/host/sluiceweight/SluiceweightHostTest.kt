@@ -159,4 +159,24 @@ class SluiceweightHostTest {
         assertEquals((10.0 + 8.0 + 6.0) / 3.0, h.state.meanDischarge, 1e-9)
         assertEquals((0.1 + 0.5 + 0.2) / 3.0, h.state.meanLeakage, 1e-9)
     }
+
+    // 主路径：渗漏率 0.0 为下限等号合法，参与排序不剔出。
+    @Test
+    fun `leakage zero lower bound accepted`() {
+        val h = host()
+        rank(h, listOf(SluiceSegment("A", 5.0, 0.0)))
+        assertTrue(h.state.resolved)
+        assertEquals(0, h.state.invalidCount)
+        assertEquals(listOf("A"), h.state.scores.map { it.id })
+    }
+
+    // 边界：渗漏率 1.0 为上限等号合法，参与排序不剔出。
+    @Test
+    fun `leakage one upper bound accepted`() {
+        val h = host()
+        rank(h, listOf(SluiceSegment("A", 5.0, 1.0)))
+        assertTrue(h.state.resolved)
+        assertEquals(0, h.state.invalidCount)
+        assertEquals(listOf("A"), h.state.scores.map { it.id })
+    }
 }

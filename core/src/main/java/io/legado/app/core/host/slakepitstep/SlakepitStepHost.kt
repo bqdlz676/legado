@@ -3,7 +3,10 @@ package io.legado.app.core.host.slakepitstep
 // 宿主件：只维护落阶状态与事件投递；非法读数走 Failed 与错误码，不抛异常。
 // 边界归属写死：恰在边界值上归入低阶（当前阶），理由见 classifyByTemperature 注释。
 
-/** 煅烧分阶宿主：按窑温判定当前工艺阶、温区边界、建议停留时长与热工分区。 */
+/** 煅烧分阶宿主：按窑温判定当前工艺阶、温区边界、建议停留时长与热工分区。
+ * 为什么这样做：读数只进事件、落阶与边界归属收口在本类，非法值走确定错误码不抛异常；
+ * 纯 JVM 口径，不读系统钟、不依赖平台类型。
+ */
 class SlakepitStepHost {
 
     private var state: SlakepitStepState = SlakepitStepState.Idle

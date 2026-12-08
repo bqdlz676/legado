@@ -171,4 +171,24 @@ class SmokeWeightHostTest {
         assertEquals(1L, stats.countOf(WeightScheme.SMOKE_FIRST))
         assertTrue(stats.eligibilityRate() > 0.0)
     }
+
+    // 主路径：两项度量 0.0 为非负下限等号合法，不被剔出，归一后总分归零仍入排。
+    @Test
+    fun `zero measure lower bound eligible`() {
+        val host = SmokeWeightHost()
+        val result = host.rank(listOf(SmokeItem("Z", 0.0, 0.0)), 3, WeightScheme.FLAME_FIRST)
+        assertEquals(SmokeWeightError.OK, result.errorCode)
+        assertEquals(1, result.eligibleCount)
+        assertEquals("Z", result.ranks.first().id)
+        assertEquals(0.0, result.ranks.first().composite, 1.0e-9)
+    }
+
+    // 边界：K=1 为交付条数下限等号合法，TopK 返一条。
+    @Test
+    fun `k one lower bound returns single rank`() {
+        val host = SmokeWeightHost()
+        val result = host.rank(sampleItems(), 1, WeightScheme.FLAME_FIRST)
+        assertEquals(SmokeWeightError.OK, result.errorCode)
+        assertEquals(1, result.ranks.size)
+    }
 }
