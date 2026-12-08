@@ -12,6 +12,8 @@ package io.legado.app.core.host.reviewthread
  * - 四态 Ready / Degraded(孤根/环/重复) / Empty(未建楼) / Failed（判据⑥）。
  *
  * 边界兜底：父链成环打断落根，不递归爆栈；空批次返回空森林。
+ *
+ * 收口取舍：折叠取严格大于、阈值等号不折，是为了让「贴线楼层」留在展开区而不是被误收；阈值负值只钳到 0 不拒收事件，孤根 / 环 / 重复也落位进森林而不是整条丢弃，异常另以 orphan / cycle / duplicate 标记和计数留痕，保证面板始终看到完整楼层全貌。
  */
 class ReviewthreadHost {
 

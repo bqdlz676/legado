@@ -168,4 +168,25 @@ class RibbonstackHostTest {
         val emptySnap = RibbonstackStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0L })
     }
+
+    @Test
+    fun `pos zero sits on lower bound without clamp`() {
+        val h = RibbonstackHost()
+        h.dispatch(RibbonstackEvent.Bind(pageH = 800, nowMs = 1000L))
+        h.dispatch(RibbonstackEvent.Add(posY = 0, nowMs = 1001L))
+        assertEquals(0, h.state.entries[0].sourcePos)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(RibbonstackMark.PLAIN, h.lastMark)
+        assertEquals(RibbonstackStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `pos page height sits on upper bound without clamp`() {
+        val h = RibbonstackHost()
+        h.dispatch(RibbonstackEvent.Bind(pageH = 800, nowMs = 1000L))
+        h.dispatch(RibbonstackEvent.Add(posY = 800, nowMs = 1001L))
+        assertEquals(800, h.state.entries[0].sourcePos)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(RibbonstackMark.PLAIN, h.lastMark)
+    }
 }

@@ -11,6 +11,8 @@ package io.legado.app.core.host.ribbonblank
  * - ④ 无书签落 Empty。
  * - ⑤ 失效书签落 Degraded。
  * - ⑥ 四态 Ready / Degraded / Empty / Failed；条数为负进 Failed。
+ *
+ * 收口取舍：三案按固定优先级（零页 > 无书签 > 失效 > 正常）兜底，同一输入只落一个文案键，避免面板同时挂两条提示；条数为负直接进 Failed 并挡回后续事件，是把脏输入隔离在状态机外而不是按 0 静默收编；归一后结果相同走幂等不改状态，避免重复评估抬高计数。
  */
 class RibbonblankHost {
 

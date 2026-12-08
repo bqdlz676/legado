@@ -157,4 +157,27 @@ class RibbonplaceHostTest {
         val emptySnap = RibbonplaceStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0L })
     }
+
+    @Test
+    fun `drag zero sits on lower bound without clamp`() {
+        val h = RibbonplaceHost()
+        h.dispatch(RibbonplaceEvent.Bind(pageH = 800, nowMs = 1000L))
+        h.dispatch(RibbonplaceEvent.Drop(dragY = 0, nowMs = 1001L))
+        assertEquals(0, h.state.result.rawY)
+        assertEquals(0, h.state.result.permille)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(RibbonplaceMark.PLAIN, h.lastMark)
+        assertEquals(RibbonplaceStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `drag page height sits on upper bound without clamp`() {
+        val h = RibbonplaceHost()
+        h.dispatch(RibbonplaceEvent.Bind(pageH = 800, nowMs = 1000L))
+        h.dispatch(RibbonplaceEvent.Drop(dragY = 800, nowMs = 1001L))
+        assertEquals(800, h.state.result.rawY)
+        assertEquals(1000, h.state.result.permille)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(RibbonplaceMark.PLAIN, h.lastMark)
+    }
 }
