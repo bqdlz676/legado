@@ -179,20 +179,6 @@
             android:exported="false"
             android:label="舆图地球仪"
             android:theme="@style/AppTheme.Light" />
-        <!-- 星空天象独立页（astro 层闭环入口） -->
-        <activity
-            android:name="io.legado.app.ui.map.astro.SkyActivity"
-            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
-            android:exported="false"
-            android:label="星图天象"
-            android:theme="@style/AppTheme.Light" />
-        <!-- 战役回放独立页（replay 层闭环入口） -->
-        <activity
-            android:name="io.legado.app.ui.map.replay.ReplayActivity"
-            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
-            android:exported="false"
-            android:label="战役回放"
-            android:theme="@style/AppTheme.Light" />
         <!-- 舆图三模宿主：球面 / 平面 / 穿越 可切换容器 -->
         <activity
             android:name="io.legado.app.ui.map.MapShellActivity"
