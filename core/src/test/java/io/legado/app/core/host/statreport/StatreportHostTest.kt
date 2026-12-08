@@ -155,4 +155,22 @@ class StatreportHostTest {
         assertEquals(-100, delta.percent)
         assertEquals(Trend.Down, delta.trend)
     }
+
+    // 主路径：上期本期双零为非负下限等号合法，走不可比支路，百分比 0、趋势 None。
+    @Test
+    fun `zero previous and current comparable none`() {
+        val host = seededHost(listOf(metric("words", 0, 0)))
+        val delta = host.accept(ReportEvent.Assemble).card.deltas.first()
+        assertEquals(0, delta.percent)
+        assertEquals(Trend.None, delta.trend)
+    }
+
+    // 边界：涨幅 1/3 整除截断为 33%，不进位，趋势 Up。
+    @Test
+    fun `small rise truncates percent to thirty three`() {
+        val host = seededHost(listOf(metric("minutes", 3, 4)))
+        val delta = host.accept(ReportEvent.Assemble).card.deltas.first()
+        assertEquals(33, delta.percent)
+        assertEquals(Trend.Up, delta.trend)
+    }
 }

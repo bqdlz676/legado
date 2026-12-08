@@ -112,4 +112,21 @@ class StatgazetteHostTest {
         assertEquals(GazetteStage.Failed, host.stage())
         assertTrue(result.summary.totalPages == 0)
     }
+
+    // 主路径：零页数为合法下限等号，不被剔除；计入总页但不计活跃日。
+    @Test
+    fun `zero pages valid but not active day`() {
+        val summary = seededHost(listOf(rec(0, 0), rec(1, 10))).accept(GazetteEvent.Compile).summary
+        assertEquals(10, summary.totalPages)
+        assertEquals(1, summary.activeDays)
+        assertEquals(1, summary.longestStreak)
+    }
+
+    // 边界：仅一个活跃日，连续段长度压在下限 1。
+    @Test
+    fun `single active day streak length one`() {
+        val summary = seededHost(listOf(rec(0, 5))).accept(GazetteEvent.Compile).summary
+        assertEquals(1, summary.activeDays)
+        assertEquals(1, summary.longestStreak)
+    }
 }

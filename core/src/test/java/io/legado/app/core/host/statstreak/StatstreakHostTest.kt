@@ -145,4 +145,23 @@ class StatstreakHostTest {
         assertEquals(0, snapshot.longestStreak)
         assertEquals(emptyList<Int>(), snapshot.breakDays)
     }
+
+    // 主路径：基准日活跃但前一日不在活跃集，当前连读止于基准日，长度 1。
+    @Test
+    fun `active today with gap before current streak one`() {
+        val host = seededHost(listOf(day(4, true), day(6, true)))
+        val snapshot = host.accept(StreakEvent.Compile(nowDay = 6)).snapshot
+        assertEquals(1, snapshot.currentStreak)
+        assertEquals(1, snapshot.longestStreak)
+        assertEquals(emptyList<Int>(), snapshot.breakDays)
+    }
+
+    // 边界：两日连续活跃，历史最长连读压在 2 等号，当前连读同为 2。
+    @Test
+    fun `two day consecutive longest streak two`() {
+        val host = seededHost(listOf(day(0, true), day(1, true)))
+        val snapshot = host.accept(StreakEvent.Compile(nowDay = 1)).snapshot
+        assertEquals(2, snapshot.longestStreak)
+        assertEquals(2, snapshot.currentStreak)
+    }
 }
