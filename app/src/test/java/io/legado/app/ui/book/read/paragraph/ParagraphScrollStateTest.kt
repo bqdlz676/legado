@@ -1,16 +1,20 @@
 package io.legado.app.ui.book.read.paragraph
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 落文 · 段落滚动状态机单测（纯 JVM）：朗读跟随请求与程序化定位的现行性判定，
+ * 用户翻页 / 换章 / 旧布局回调使待办失效，手动滚动与程序化完成的边界口径在此断言。
+ */
 class ParagraphScrollStateTest {
     @Test
     fun imageLayoutDoesNotCancelPendingSpeechFollow() {
         val state = ParagraphScrollState()
         val request = state.requestSpeechFollow()
         state.onScrolled()
-        assertTrue(state.isSpeechRequestCurrent(request))
+        assertEquals(true, state.isSpeechRequestCurrent(request))
     }
 
     @Test
@@ -30,8 +34,8 @@ class ParagraphScrollStateTest {
         val old = state.beginProgrammaticScroll()
         val restored = state.beginProgrammaticScroll()
         assertFalse(state.completeProgrammaticScroll(old))
-        assertTrue(state.isProgrammatic)
-        assertTrue(state.completeProgrammaticScroll(restored))
+        assertEquals(true, state.isProgrammatic)
+        assertEquals(true, state.completeProgrammaticScroll(restored))
         assertFalse(state.isProgrammatic)
     }
 
@@ -43,7 +47,7 @@ class ParagraphScrollStateTest {
         state.onIdle()
         val request = state.requestSpeechFollow()
         state.onScrolled()
-        assertTrue(state.isSpeechRequestCurrent(request))
+        assertEquals(true, state.isSpeechRequestCurrent(request))
     }
 
     @Test

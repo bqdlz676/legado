@@ -21,6 +21,10 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
+/**
+ * 落文 · 下划线配置单测（纯 JVM）：宽度 / 距离量程与默认值、新旧样式归一化与布尔字段
+ * 往返、透明色保留、零宽保留与源快照失效判定；渲染边界与对话框接线由源码契约断言覆盖。
+ */
 class UnderlineConfigTest {
 
     @Test
@@ -58,7 +62,7 @@ class UnderlineConfigTest {
         assertEquals(config.underlineWidth, restored.underlineWidth, 0.001f)
         assertEquals(config.underlineDistance, restored.underlineDistance, 0.001f)
         assertFalse(restored.underlineBodyEnabled)
-        assertTrue(restored.underlineTitleEnabled)
+        assertEquals(true, restored.underlineTitleEnabled)
         assertEquals(4.5f, config.toMap()["underlineWidth"])
         assertEquals(12.5f, config.toMap()["underlineDistance"])
     }
@@ -74,8 +78,8 @@ class UnderlineConfigTest {
         assertEquals(2, disabled.underlineMode)
         assertEquals(1f, enabled.underlineWidth, 0.001f)
         assertEquals(4f, enabled.underlineDistance, 0.001f)
-        assertTrue(enabled.underlineBodyEnabled)
-        assertTrue(enabled.underlineTitleEnabled)
+        assertEquals(true, enabled.underlineBodyEnabled)
+        assertEquals(true, enabled.underlineTitleEnabled)
         assertEquals(1, enabled.underlineConfigVersion)
     }
 
@@ -95,9 +99,9 @@ class UnderlineConfigTest {
 
         assertEquals(10f, first.underlineWidth, 0.001f)
         assertEquals(0f, first.underlineDistance, 0.001f)
-        assertTrue(first.underlineColorSet)
+        assertEquals(true, first.underlineColorSet)
         assertFalse(second.underlineBodyEnabled)
-        assertTrue(second.underlineColorSet)
+        assertEquals(true, second.underlineColorSet)
     }
 
     @Test
@@ -139,7 +143,7 @@ class UnderlineConfigTest {
         val replacement = ReadBookConfig.Config(underlineConfigVersion = 1)
 
         assertFalse(underlineConfigReferencesChanged(listOf(old), listOf(old)))
-        assertTrue(underlineConfigReferencesChanged(listOf(old), listOf(replacement)))
+        assertEquals(true, underlineConfigReferencesChanged(listOf(old), listOf(replacement)))
     }
 
     @Test
