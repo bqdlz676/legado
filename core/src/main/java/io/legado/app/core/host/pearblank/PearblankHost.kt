@@ -38,7 +38,6 @@ class PearblankHost {
     var stats: PearblankStats = PearblankStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
@@ -66,7 +65,6 @@ class PearblankHost {
                     resolved = false,
                     code = e.code,
                 )
-                configured = true
                 stage = BlankStage.Empty
             }
             CODE_DIAMETER_INVALID -> {
@@ -84,7 +82,6 @@ class PearblankHost {
                     resolved = false,
                     code = e.code,
                 )
-                configured = true
                 stage = BlankStage.Empty
             }
             CODE_FLOWER_ZERO -> {
@@ -102,7 +99,6 @@ class PearblankHost {
                     resolved = false,
                     code = e.code,
                 )
-                configured = true
                 stage = BlankStage.Empty
             }
             else -> {
@@ -117,7 +113,6 @@ class PearblankHost {
                     resolved = false,
                     code = e.code,
                 )
-                configured = true
                 stage = BlankStage.Failed
             }
         }
@@ -132,7 +127,6 @@ class PearblankHost {
             resolved = false,
             code = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.UNKNOWN

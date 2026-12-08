@@ -44,7 +44,6 @@ class PeachformHost {
     var stats: PeachformStats = PeachformStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: FormEvent): FormResolution {
@@ -83,7 +82,6 @@ class PeachformHost {
                 flat = true,
                 suggestedHeight = 0,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -106,7 +104,6 @@ class PeachformHost {
                 flat = true,
                 suggestedHeight = e.fruitWidth * FLAT_BOUND / 1000,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -136,7 +133,6 @@ class PeachformHost {
                 flat = true,
                 suggestedHeight = suggestedHeight,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -155,7 +151,6 @@ class PeachformHost {
             flat = false,
             suggestedHeight = suggestedHeight,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -172,7 +167,6 @@ class PeachformHost {
             flat = false,
             suggestedHeight = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

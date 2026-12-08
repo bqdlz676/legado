@@ -41,7 +41,6 @@ class PlumblankHost {
     var stats: PlumblankStats = PlumblankStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
@@ -78,7 +77,6 @@ class PlumblankHost {
                 branchLength = e.branchLength,
                 segmentCount = e.segmentCount,
             )
-            configured = true
             stage = BlankStage.Failed
             return state
         }
@@ -99,7 +97,6 @@ class PlumblankHost {
                 branchLength = e.branchLength,
                 segmentCount = e.segmentCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -120,7 +117,6 @@ class PlumblankHost {
                 branchLength = e.branchLength,
                 segmentCount = 0,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -133,7 +129,6 @@ class PlumblankHost {
             branchLength = e.branchLength,
             segmentCount = e.segmentCount,
         )
-        configured = true
         reasonCode = 0
         lastMark = BlankMark.READY
         lastHint = ""
@@ -151,7 +146,6 @@ class PlumblankHost {
             branchLength = 0,
             segmentCount = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY
