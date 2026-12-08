@@ -6,8 +6,6 @@ package io.legado.app.core.host.screenstep
 /**
  * 遮蔽阶宿主。
  * 宿主保留当前状态，连续落阶之间可回显上一档；复位动作回到空态。
- * 为什么状态留在宿主：落阶与复位是带先后顺序的动作，集中在宿主才能回显当前档，
- * 纯 JVM 折叠不挂平台时钟与随机源。
  */
 class ScreenStepHost {
 

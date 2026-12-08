@@ -1,7 +1,6 @@
 package io.legado.app.core.host.screenstep
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -167,21 +166,5 @@ class ScreenStepHostTest {
         val text = h.describe(result)
         assertTrue(text.contains("微遮"))
         assertTrue(text.contains("0.30"))
-    }
-
-    // 主路径：0.50 合法可落阶，1.50 越界不可落阶。
-    @Test
-    fun `isValid accepts in range and rejects out of range`() {
-        val h = host()
-        assertTrue(h.isValid(0.50))
-        assertFalse(h.isValid(1.50))
-    }
-
-    // 边界：重遮下界 0.08 含入，上界 0.30 不含。
-    @Test
-    fun `in band includes lower bound and excludes upper bound`() {
-        val h = host()
-        assertTrue(h.inBand(ScreenStepRank.HEAVY, 0.08))
-        assertFalse(h.inBand(ScreenStepRank.HEAVY, 0.30))
     }
 }

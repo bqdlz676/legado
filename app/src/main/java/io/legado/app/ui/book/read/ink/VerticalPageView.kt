@@ -194,6 +194,12 @@ class VerticalPageView @JvmOverloads constructor(
         }
     }
 
+    override fun onDetachedFromWindow() {
+        frameCallback?.let { choreographer.removeFrameCallback(it) }
+        frameCallback = null
+        super.onDetachedFromWindow()
+    }
+
     override fun onDraw(canvas: Canvas) {
         val drawStart = System.nanoTime()
         super.onDraw(canvas)
