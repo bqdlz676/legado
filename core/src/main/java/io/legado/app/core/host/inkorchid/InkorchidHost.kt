@@ -129,20 +129,26 @@ class InkorchidHost {
             return publish()
         }
 
+        val wasStiff = stiff
         leafWidthMm = leaf
         leafSet = true
         recompute()
+        // 判据④：次维未齐套前不据默认零值判板滞；齐套后按 false→true 跃迁落账一次。
+        val stiffNow = moistureSet && grace < STIFF_THRESHOLD
+        stiff = stiffNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (stiff) {
+        if (stiffNow) {
             degraded = true
-            stats = stats.copy(stiffCount = stats.stiffCount + 1)
+            if (!wasStiff) {
+                stats = stats.copy(stiffCount = stats.stiffCount + 1)
+            }
         }
         lastMark = when {
             clamped -> InkorchidMark.CLAMPED
-            stiff -> InkorchidMark.STIFF
+            stiffNow -> InkorchidMark.STIFF
             else -> InkorchidMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -168,20 +174,26 @@ class InkorchidHost {
             return publish()
         }
 
+        val wasStiff = stiff
         inkMoisture = moist
         moistureSet = true
         recompute()
+        // 判据④：首维未齐套前不据默认零值判板滞；齐套后按 false→true 跃迁落账一次。
+        val stiffNow = leafSet && grace < STIFF_THRESHOLD
+        stiff = stiffNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (stiff) {
+        if (stiffNow) {
             degraded = true
-            stats = stats.copy(stiffCount = stats.stiffCount + 1)
+            if (!wasStiff) {
+                stats = stats.copy(stiffCount = stats.stiffCount + 1)
+            }
         }
         lastMark = when {
             clamped -> InkorchidMark.CLAMPED
-            stiff -> InkorchidMark.STIFF
+            stiffNow -> InkorchidMark.STIFF
             else -> InkorchidMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

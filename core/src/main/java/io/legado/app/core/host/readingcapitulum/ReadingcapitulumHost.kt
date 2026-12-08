@@ -188,16 +188,19 @@ class ReadingcapitulumHost {
 
         recomputeConsensus()
         deadlock = minutes > DEADLOCK_GATE
+        // 钳制与僵持为两条独立支路：同时命中时各自落账，互不抢占。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-            lastMark = ReadingcapitulumMark.CLAMPED
-        } else if (deadlock) {
+        }
+        if (deadlock) {
             degraded = true
             stats = stats.copy(deadlockCount = stats.deadlockCount + 1)
-            lastMark = ReadingcapitulumMark.DEADLOCK
-        } else {
-            lastMark = ReadingcapitulumMark.PLAIN
+        }
+        lastMark = when {
+            clamped -> ReadingcapitulumMark.CLAMPED
+            deadlock -> ReadingcapitulumMark.DEADLOCK
+            else -> ReadingcapitulumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

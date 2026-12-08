@@ -187,7 +187,7 @@ class InkcicadaHost {
     private fun recompute() {
         val raw = 1f - inkWet * WET_COEF - brushPressure * PRESSURE_COEF
         wingClarity = min(CLARITY_MAX, raw.coerceIn(CLARITY_MIN, CLARITY_MAX))
-        smeared = wingClarity < SMEAR_THRESHOLD
+        smeared = wingClarity < SMEAR_THRESHOLD - 1e-6f
     }
 
     private fun onReset(): CicadaState {

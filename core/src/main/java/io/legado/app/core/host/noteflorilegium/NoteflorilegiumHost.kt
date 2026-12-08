@@ -34,6 +34,7 @@ class NoteflorilegiumHost {
 
     private fun onDataReady(entries: List<FlorilegiumEntry>): FlorilegiumResult {
         source = entries
+        selection = FlorilegiumSelection(emptyList(), emptyList(), emptyList())
         stage = if (entries.isEmpty()) FlorilegiumStage.Empty else FlorilegiumStage.Ready
         return FlorilegiumResult(selection, FlorilegiumMark.Ok, null)
     }

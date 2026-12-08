@@ -125,7 +125,7 @@ class SearchEngineListHostTest {
     @Test
     fun `select enabled engine succeeds`() {
         val h = host()
-        h.accept(EngineEvent.DataReady(listOf(engine("e1", "一"), engine("e2", "二"))))
+        h.accept(EngineEvent.DataReady(listOf(engine("e1", "一", order = 0), engine("e2", "二", order = 1))))
         val result = h.accept(EngineEvent.Select("e2"))
         assertEquals(EngineMark.OK, result.mark)
         assertEquals("e2", stateOf(result).currentId)
@@ -193,10 +193,10 @@ class SearchEngineListHostTest {
     @Test
     fun `degraded with fallback or tie and ready otherwise`() {
         val degraded = host()
-        degraded.accept(EngineEvent.DataReady(listOf(engine("x", ""), engine("y", "二"))))
+        degraded.accept(EngineEvent.DataReady(listOf(engine("x", "", order = 0), engine("y", "二", order = 1))))
         assertTrue(degraded.state() is EngineHostState.Degraded)
         val ready = host()
-        ready.accept(EngineEvent.DataReady(listOf(engine("x", "一"), engine("y", "二"))))
+        ready.accept(EngineEvent.DataReady(listOf(engine("x", "一", order = 0), engine("y", "二", order = 1))))
         assertTrue(ready.state() is EngineHostState.Ready)
     }
 

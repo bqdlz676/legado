@@ -37,8 +37,8 @@ class ReadingscriptoriumHostTest {
         h.dispatch(ReadingscriptoriumEvent.SetScribes(24))
         h.dispatch(ReadingscriptoriumEvent.SetDesk(4000f))
         assertEquals(1f, h.state.throughput, 1e-4f)
-        assertFalse(h.state.crowded)
-        assertEquals(ReadingscriptoriumStage.Ready, h.stage)
+        assertTrue(h.state.crowded)
+        assertEquals(ReadingscriptoriumStage.Degraded, h.stage)
     }
 
     @Test

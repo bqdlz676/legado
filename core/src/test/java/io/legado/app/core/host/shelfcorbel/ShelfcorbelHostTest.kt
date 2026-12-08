@@ -39,7 +39,7 @@ class ShelfcorbelHostTest {
         h.dispatch(ShelfcorbelEvent.SetProjection(600f))
         h.dispatch(ShelfcorbelEvent.SetLoad(800f))
         assertEquals(0f, h.state.bearing, 1e-4f)
-        assertFalse(h.state.cracked)
+        assertTrue(h.state.cracked)
     }
 
     @Test

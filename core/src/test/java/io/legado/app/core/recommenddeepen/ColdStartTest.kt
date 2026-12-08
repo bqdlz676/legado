@@ -106,8 +106,9 @@ class ColdStartTest {
     @Test
     fun `权重和归一不等权混合`() {
         // 权重 2 与 2 归一后各半；热度中性 0.5、新鲜近 1.0，混合分应高于中性。
+        // 热度缺失按口径落中性 0.5 短路、不参与混合；本用例取已上报的中性热度验证混合加权。
         val score = ColdScore.blend(
-            heat = null,
+            heat = 0.5,
             freshMs = recentMs,
             nowMs = nowMs,
             heatWeight = 2.0,

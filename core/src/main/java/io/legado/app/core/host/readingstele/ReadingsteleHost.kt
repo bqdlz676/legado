@@ -123,7 +123,7 @@ class ReadingsteleHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingsteleMark.CLAMPED
             }
-            computeStability() < CRADLE_THRESHOLD -> {
+            computeStability() < CRADLE_THRESHOLD - 1e-6f -> {
                 degraded = true
                 stats = stats.copy(needCradleCount = stats.needCradleCount + 1)
                 lastMark = ReadingsteleMark.NEED_CRADLE
@@ -161,7 +161,7 @@ class ReadingsteleHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingsteleMark.CLAMPED
             }
-            computeStability() < CRADLE_THRESHOLD -> {
+            computeStability() < CRADLE_THRESHOLD - 1e-6f -> {
                 degraded = true
                 stats = stats.copy(needCradleCount = stats.needCradleCount + 1)
                 lastMark = ReadingsteleMark.NEED_CRADLE
@@ -218,7 +218,7 @@ class ReadingsteleHost {
         state = SteleState(
             spec = SteleSpec(steleHeightMm = height, tiltDeg = tilt),
             stability = stability,
-            needCradle = stability < CRADLE_THRESHOLD,
+            needCradle = stability < CRADLE_THRESHOLD - 1e-6f,
         )
         return state
     }

@@ -116,7 +116,7 @@ class ShelfbeadreelHost {
 
         val clamped = n < ROW_MIN || n > ROW_MAX
         rows = n.coerceIn(ROW_MIN, ROW_MAX)
-        val idempotent = rawRows != null && rawTendril != null && rawRows == n && rawTendril == tendril
+        val idempotent = rawRows != null && rawRows == n
         rawRows = n
         rowsKnown = true
 
@@ -161,7 +161,7 @@ class ShelfbeadreelHost {
 
         val clamped = l < TENDRIL_MIN || l > TENDRIL_MAX
         tendril = l.coerceIn(TENDRIL_MIN, TENDRIL_MAX)
-        val idempotent = rawRows != null && rawTendril != null && rawRows == rows && rawTendril == l
+        val idempotent = rawTendril != null && rawTendril == l
         rawTendril = l
         tendrilKnown = true
 

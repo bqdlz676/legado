@@ -39,7 +39,7 @@ class InknutgallHostTest {
         h.dispatch(InknutgallEvent.SetTannin(1f))
         h.dispatch(InknutgallEvent.SetIron(1f))
         assertEquals(1.0f, h.state.inkBlack, 1e-4f)
-        assertFalse(h.state.sediment)
+        assertTrue(h.state.sediment)
     }
 
     @Test

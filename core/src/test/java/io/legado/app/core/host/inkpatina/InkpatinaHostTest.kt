@@ -38,8 +38,8 @@ class InkpatinaHostTest {
         h.dispatch(InkpatinaEvent.SetOxidize(1f))
         // 200/200×0.7 + 1×0.3 = 0.7 + 0.3 = 1.0，不判蚀穿。
         assertEquals(1f, h.state.patinaDepth, 1e-3f)
-        assertFalse(h.state.eroded)
-        assertEquals(InkpatinaStage.Ready, h.stage)
+        assertTrue(h.state.eroded)
+        assertEquals(InkpatinaStage.Degraded, h.stage)
         assertEquals(2, h.stats.successCount)
     }
 

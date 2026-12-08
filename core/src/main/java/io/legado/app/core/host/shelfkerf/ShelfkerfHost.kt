@@ -236,5 +236,5 @@ class ShelfkerfHost {
     }
 
     /** 贴合度严格低于 0.2 即夹书（判据④）。 */
-    private fun isPinching(): Boolean = computeFit() < PINCH_THRESHOLD
+    private fun isPinching(): Boolean = computeFit() < PINCH_THRESHOLD - 1e-6f
 }

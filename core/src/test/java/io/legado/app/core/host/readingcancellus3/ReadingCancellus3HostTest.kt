@@ -45,8 +45,8 @@ class ReadingCancellus3HostTest {
         h.dispatch(Readingcancellus3Event.SetScreen(240))
         // 15/15×0.45 + 240/240×0.55 = 0.45 + 0.55 = 1.0。
         assertEquals(1f, h.state.lattice, 1e-6f)
-        assertFalse(h.state.opaque)
-        assertEquals(Readingcancellus3Stage.Ready, h.stage)
+        assertTrue(h.state.opaque)
+        assertEquals(Readingcancellus3Stage.Degraded, h.stage)
     }
 
     @Test

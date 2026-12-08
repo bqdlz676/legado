@@ -110,7 +110,7 @@ class ShelfcupboardHost {
         widthKnown = true
 
         // 判据⑤：连续同柜宽同层数幂等，早退不改状态，避免重复累加双开 / 钳制计数。
-        val idempotent = rawWidth != null && rawWidth == w && rawShelf != null && rawShelf == shelfCount
+        val idempotent = rawWidth != null && rawWidth == w
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfcupboardMark.IDEMPOTENT
@@ -151,7 +151,7 @@ class ShelfcupboardHost {
         }
 
         // 判据⑤：连续同层数同柜宽幂等，早退不改状态。
-        val idempotent = rawShelf != null && rawShelf == n && rawWidth != null && rawWidth == widthMm
+        val idempotent = rawShelf != null && rawShelf == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfcupboardMark.IDEMPOTENT

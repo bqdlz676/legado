@@ -68,7 +68,7 @@ object MarxTable {
             val trimmed = raw.trim()
             if (trimmed.isEmpty() || trimmed.startsWith("#")) return@forEachIndexed
 
-            val fields = trimmed.split("\t")
+            val fields = trimmed.split("\t", limit = COLUMN_COUNT)
             if (fields.size < COLUMN_COUNT) {
                 warnings.add("第 $lineNo 行缺列：${fields.size}/$COLUMN_COUNT，缺失列按空处理，行保留")
             }

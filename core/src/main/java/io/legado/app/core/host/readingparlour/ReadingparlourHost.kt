@@ -128,7 +128,7 @@ class ReadingparlourHost {
         chairsKnown = true
 
         // 判据⑤：连续同位同茶幂等，早退不改状态，避免重复累计冷场 / 钳制计数。
-        val idempotent = rawChairs != null && rawChairs == n && rawTea != null && rawTea == tea
+        val idempotent = rawChairs != null && rawChairs == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingparlourMark.IDEMPOTENT
@@ -166,7 +166,7 @@ class ReadingparlourHost {
         teaKnown = true
 
         // 判据⑤：连续同茶同位幂等，早退不改状态。
-        val idempotent = rawChairs != null && rawTea != null && rawTea == n
+        val idempotent = rawTea != null && rawTea == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingparlourMark.IDEMPOTENT

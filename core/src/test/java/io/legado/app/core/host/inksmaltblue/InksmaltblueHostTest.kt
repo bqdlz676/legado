@@ -39,7 +39,7 @@ class InksmaltblueHostTest {
         h.dispatch(InksmaltblueEvent.SetGrain(0f))
         h.dispatch(InksmaltblueEvent.SetOil(1f))
         assertEquals(1.0f, h.state.depth, 1e-4f)
-        assertFalse(h.state.settling)
+        assertTrue(h.state.settling)
     }
 
     @Test

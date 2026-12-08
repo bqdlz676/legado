@@ -122,20 +122,26 @@ class InklotusHost {
             return publish()
         }
 
+        val wasMushy = mushy
         petalLayers = layers
         layersSet = true
         recompute()
+        // 判据④：次维未齐套前不据默认零值判糊；齐套后按 false→true 跃迁落账一次。
+        val mushyNow = lightnessSet && layering < MUSHY_THRESHOLD
+        mushy = mushyNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (mushy) {
+        if (mushyNow) {
             degraded = true
-            stats = stats.copy(mushyCount = stats.mushyCount + 1)
+            if (!wasMushy) {
+                stats = stats.copy(mushyCount = stats.mushyCount + 1)
+            }
         }
         lastMark = when {
             clamped -> InklotusMark.CLAMPED
-            mushy -> InklotusMark.MUSHY
+            mushyNow -> InklotusMark.MUSHY
             else -> InklotusMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -161,20 +167,26 @@ class InklotusHost {
             return publish()
         }
 
+        val wasMushy = mushy
         inkLightness = lightness
         lightnessSet = true
         recompute()
+        // 判据④：首维未齐套前不据默认零值判糊；齐套后按 false→true 跃迁落账一次。
+        val mushyNow = layersSet && layering < MUSHY_THRESHOLD
+        mushy = mushyNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (mushy) {
+        if (mushyNow) {
             degraded = true
-            stats = stats.copy(mushyCount = stats.mushyCount + 1)
+            if (!wasMushy) {
+                stats = stats.copy(mushyCount = stats.mushyCount + 1)
+            }
         }
         lastMark = when {
             clamped -> InklotusMark.CLAMPED
-            mushy -> InklotusMark.MUSHY
+            mushyNow -> InklotusMark.MUSHY
             else -> InklotusMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

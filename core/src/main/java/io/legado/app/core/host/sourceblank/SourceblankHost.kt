@@ -73,9 +73,10 @@ class SourceblankHost(maxSuggestions: Int = DEFAULT_MAX_SUGGESTIONS) {
     }
 
     private fun failedGuard(): BlankResult? {
-        if (state !is BlankHostState.Failed) return null
+        val cur = state
+        if (cur !is BlankHostState.Failed) return null
         recorder.recordInvalid()
-        return BlankResult(state, BlankMark.INVALID, state.snapshot.reason)
+        return BlankResult(cur, BlankMark.INVALID, cur.snapshot.reason)
     }
 
     private fun resolveSuggestions(kind: BlankKind, custom: List<String>): List<String> {

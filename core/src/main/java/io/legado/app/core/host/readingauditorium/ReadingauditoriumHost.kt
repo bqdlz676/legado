@@ -119,7 +119,7 @@ class ReadingauditoriumHost {
         rowsKnown = true
 
         // 判据⑤：连续同座序同声源幂等，早退不改状态，避免重复累计混响 / 钳制计数。
-        val idempotent = rawRows != null && rawRows == n && rawSources != null && rawSources == sources
+        val idempotent = rawRows != null && rawRows == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingauditoriumMark.IDEMPOTENT
@@ -158,7 +158,7 @@ class ReadingauditoriumHost {
         sourcesKnown = true
 
         // 判据⑤：连续同声源同座序幂等，早退不改状态。
-        val idempotent = rawRows != null && rawSources != null && rawSources == k
+        val idempotent = rawSources != null && rawSources == k
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingauditoriumMark.IDEMPOTENT

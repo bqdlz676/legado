@@ -122,20 +122,26 @@ class InkpineHost {
             return publish()
         }
 
+        val wasRigid = rigid
         branchLayers = layers
         layersSet = true
         recompute()
+        // 判据④：次维未齐套前不据默认零值判僵硬；齐套后按 false→true 跃迁落账一次。
+        val rigidNow = drynessSet && vigor < RIGID_THRESHOLD
+        rigid = rigidNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (rigid) {
+        if (rigidNow) {
             degraded = true
-            stats = stats.copy(rigidCount = stats.rigidCount + 1)
+            if (!wasRigid) {
+                stats = stats.copy(rigidCount = stats.rigidCount + 1)
+            }
         }
         lastMark = when {
             clamped -> InkpineMark.CLAMPED
-            rigid -> InkpineMark.RIGID
+            rigidNow -> InkpineMark.RIGID
             else -> InkpineMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -161,20 +167,26 @@ class InkpineHost {
             return publish()
         }
 
+        val wasRigid = rigid
         inkDryness = dry
         drynessSet = true
         recompute()
+        // 判据④：首维未齐套前不据默认零值判僵硬；齐套后按 false→true 跃迁落账一次。
+        val rigidNow = layersSet && vigor < RIGID_THRESHOLD
+        rigid = rigidNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (rigid) {
+        if (rigidNow) {
             degraded = true
-            stats = stats.copy(rigidCount = stats.rigidCount + 1)
+            if (!wasRigid) {
+                stats = stats.copy(rigidCount = stats.rigidCount + 1)
+            }
         }
         lastMark = when {
             clamped -> InkpineMark.CLAMPED
-            rigid -> InkpineMark.RIGID
+            rigidNow -> InkpineMark.RIGID
             else -> InkpineMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

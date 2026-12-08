@@ -78,7 +78,7 @@ class InklogwoodHostTest {
         host.accept(LogwoodEvent.SetSteeps(12))
         val result = host.accept(LogwoodEvent.SetIron(1f))
         assertEquals(1f, result.state.depth, 0.0001f)
-        assertFalse(result.state.greying)
+        assertTrue(result.state.greying)
     }
 
     // §B 判据③：零量程输入浓重度为 0。

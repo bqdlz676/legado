@@ -130,9 +130,9 @@ class InkblueblackHost {
         rawGall = v
 
         recomputeCoolness()
-        // 判据④：次维蓝靛未上报时不据默认零值判锈蚀；齐套后按 false→true 跃迁落账一次。
+        // 判据④：锈蚀归属五倍子维度，gall 越阈即判锈蚀，按 false→true 跃迁落账一次。
         val wasRusty = rusty
-        val rustyNow = indigoKnown && gall > RUSTY_GATE
+        val rustyNow = gall > RUSTY_GATE
         rusty = rustyNow
         when {
             clamped -> {

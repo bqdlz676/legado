@@ -53,12 +53,12 @@ object ForceSettler {
         notes += ForceNote.DefenseCasualtyApplied
         notes += ForceNote.AttackCasualtyApplied
 
-        // 钳零：原始差值为负才记钳零痕；未触底不凑留痕。
+        // 钳零：折损落到底（剩余钳零，不为负）即记钳零痕；未触底不凑留痕。
         val attackerRaw = attacker.strength - attackerLoss
         val defenderRaw = defender.strength - defenderLoss
         val attackerAfter = ForceRules.clampNonNegative(attackerRaw)
         val defenderAfter = ForceRules.clampNonNegative(defenderRaw)
-        if (attackerRaw < 0.0 || defenderRaw < 0.0) notes += ForceNote.ForceClampedToZero
+        if (attackerRaw <= 0.0 || defenderRaw <= 0.0) notes += ForceNote.ForceClampedToZero
 
         // 安全比例：分母为 0（空编制）时返 0，并留痕说明兜底口径。
         val attackerRatio = ForceRules.safeRatio(attackerLoss, attacker.strength)

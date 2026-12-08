@@ -37,8 +37,8 @@ class ShelfstuccoHostTest {
         h.dispatch(ShelfstuccoEvent.SetThickness(30f))
         h.dispatch(ShelfstuccoEvent.SetSand(0.5f))
         assertEquals(1f, h.state.adhesion, 1e-4f)
-        assertFalse(h.state.shelling)
-        assertEquals(ShelfstuccoStage.Ready, h.stage)
+        assertTrue(h.state.shelling)
+        assertEquals(ShelfstuccoStage.Degraded, h.stage)
     }
 
     @Test

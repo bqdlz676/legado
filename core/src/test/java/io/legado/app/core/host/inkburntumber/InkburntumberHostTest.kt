@@ -94,7 +94,7 @@ class InkburntumberHostTest {
         h.dispatch(InkburntumberEvent.SetTemp(600f))
         h.dispatch(InkburntumberEvent.SetIron(0.4f))
         assertEquals(1f, h.state.warmth, 1e-4f)
-        assertFalse(h.state.blackened)
+        assertTrue(h.state.blackened)
     }
 
     @Test

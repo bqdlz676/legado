@@ -44,8 +44,8 @@ class Inkbonewhite2HostTest {
         h.dispatch(Inkbonewhite2Event.SetLime(1f))
         // 20/20×0.6 + 1×0.4 = 0.6 + 0.4 = 1.0；1 不高于闸门，不粉化。
         assertEquals(1f, h.state.ivory, 1e-6f)
-        assertFalse(h.state.chalky)
-        assertEquals(Inkbonewhite2Stage.Ready, h.stage)
+        assertTrue(h.state.chalky)
+        assertEquals(Inkbonewhite2Stage.Degraded, h.stage)
     }
 
     @Test

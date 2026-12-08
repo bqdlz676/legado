@@ -56,8 +56,8 @@ class FontListPaneHost {
         }
     }
 
-    /** 当前可见条目：不在缺失集合内且命中筛选词。 */
-    fun visibleItems(): List<FontItem> = items.filter { matches(it.family) }
+    /** 当前可见条目：不在缺失集合内且命中筛选词；缺失标记只移出可选集合，条目仍留在 items。 */
+    fun visibleItems(): List<FontItem> = items.filter { it.family !in missing && matches(it.family) }
 
     private fun onDataReady(list: List<FontItem>): FontListState {
         items.clear()

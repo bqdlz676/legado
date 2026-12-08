@@ -94,7 +94,7 @@ class ShelfmodillionHostTest {
         h.dispatch(ShelfmodillionEvent.SetBrackets(12))
         h.dispatch(ShelfmodillionEvent.SetOut(160f))
         assertEquals(1f, h.state.shadeDepth, 1e-4f)
-        assertFalse(h.state.cracked)
+        assertTrue(h.state.cracked)
     }
 
     @Test

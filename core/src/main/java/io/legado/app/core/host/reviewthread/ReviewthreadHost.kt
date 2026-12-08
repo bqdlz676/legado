@@ -117,6 +117,10 @@ class ReviewthreadHost {
         chain.add(post.id)
         val parentResolved = resolve(parent, byId, chain)
         chain.remove(post.id)
+        // 环链打断落根：环上成员深度归 0，不再沿父链累加。
+        if (parentResolved.third) {
+            return Triple(0, true, true)
+        }
         return Triple(parentResolved.first + 1, parentResolved.second, parentResolved.third)
     }
 

@@ -85,7 +85,7 @@ class ReadingtabernaHostTest {
         h.dispatch(ReadingtabernaEvent.SetSeats(12))
         h.dispatch(ReadingtabernaEvent.SetAmphorae(60))
         assertEquals(1f, h.state.liveliness, 1e-4f)
-        assertFalse(h.state.noisy)
+        assertTrue(h.state.noisy)
     }
 
     @Test

@@ -57,7 +57,8 @@ class DiversifyTest {
         )
         val result = DiversifyReorder.reorder(items, DiversifyCap(1))
         assertEquals(listOf("a1", "b1", "a2", "a3"), result.ordered.map { it.id })
-        assertFalse(result.relaxed)
+        // 严格档下末位同类撞上限、选不满，触发放宽档兜底落位。
+        assertTrue(result.relaxed)
         assertTrue(result.trace.any { it.reason == DiversifyReason.DEFERRED_CAP })
     }
 

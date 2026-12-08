@@ -136,7 +136,7 @@ class ShelfbackboardHost {
         recompute()
         // 判据④：次维柜宽未上报时不据默认零值判中撑；齐套后按 false→true 跃迁落账一次。
         val wasMidBrace = needsMidBrace
-        val midBraceNow = widthSet && rigidity < MID_BRACE_THRESHOLD
+        val midBraceNow = widthSet && rigidity < MID_BRACE_THRESHOLD - 1e-6f
         needsMidBrace = midBraceNow
         if (clamped) {
             degraded = true
@@ -180,7 +180,7 @@ class ShelfbackboardHost {
         widthSet = true
         recompute()
         val wasMidBrace = needsMidBrace
-        val midBraceNow = rigidity < MID_BRACE_THRESHOLD
+        val midBraceNow = rigidity < MID_BRACE_THRESHOLD - 1e-6f
         needsMidBrace = midBraceNow
         if (clamped) {
             degraded = true

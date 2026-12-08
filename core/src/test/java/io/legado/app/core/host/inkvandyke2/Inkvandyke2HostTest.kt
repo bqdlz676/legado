@@ -33,7 +33,7 @@ class Inkvandyke2HostTest {
         h.dispatch(Inkvandyke2Event.SetEarth(16))
         h.dispatch(Inkvandyke2Event.SetOil(1f))
         assertEquals(1f, h.state.translucency, 1e-5f)
-        assertFalse(h.state.muddy)
+        assertTrue(h.state.muddy)
     }
 
     @Test

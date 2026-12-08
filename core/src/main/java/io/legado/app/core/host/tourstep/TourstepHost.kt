@@ -99,7 +99,7 @@ class TourstepHost {
             return TourstepResult(state(), TourstepMark.REJECTED, "引导已完成，前进被驳回")
         }
         current++
-        if (current >= total - 1) {
+        if (current >= total) {
             finished = true
             recorder.recordCompleted()
         }

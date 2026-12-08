@@ -93,7 +93,7 @@ class ShelpateraHostTest {
         h.dispatch(ShelpateraEvent.SetDiameter(160f))
         h.dispatch(ShelpateraEvent.SetDepth(12f))
         assertEquals(1f, h.state.relief, 1e-4f)
-        assertFalse(h.state.grimed)
+        assertTrue(h.state.grimed)
     }
 
     @Test

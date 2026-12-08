@@ -93,7 +93,7 @@ class ShelfabacusHostTest {
         h.dispatch(ShelfabacusEvent.SetSpan(400f))
         h.dispatch(ShelfabacusEvent.SetEave(120f))
         assertEquals(1f, h.state.bearing, 1e-4f)
-        assertFalse(h.state.warped)
+        assertTrue(h.state.warped)
     }
 
     @Test

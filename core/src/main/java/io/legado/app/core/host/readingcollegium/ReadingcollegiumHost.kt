@@ -119,7 +119,7 @@ class ReadingcollegiumHost {
         seatsKnown = true
 
         // 判据⑤：连续同座圈同册数幂等，早退不改状态，避免重复累加喧闹 / 钳制计数。
-        val idempotent = rawSeats != null && rawSeats == n && rawVolumes != null && rawVolumes == volumes
+        val idempotent = rawSeats != null && rawSeats == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingcollegiumMark.IDEMPOTENT
@@ -157,7 +157,7 @@ class ReadingcollegiumHost {
         volumesKnown = true
 
         // 判据⑤：连续同册数同座圈幂等，早退不改状态。
-        val idempotent = rawSeats != null && rawVolumes != null && rawVolumes == v
+        val idempotent = rawVolumes != null && rawVolumes == v
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingcollegiumMark.IDEMPOTENT

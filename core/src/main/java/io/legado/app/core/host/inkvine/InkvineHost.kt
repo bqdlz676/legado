@@ -113,7 +113,7 @@ class InkvineHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = VineMark.CLAMPED
             }
-            computeVitality() < BRITTLE_THRESHOLD -> {
+            computeVitality() < BRITTLE_THRESHOLD - 1e-6f -> {
                 degraded = true
                 stats = stats.copy(brittleCount = stats.brittleCount + 1)
                 lastMark = VineMark.BRITTLE
@@ -155,7 +155,7 @@ class InkvineHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = VineMark.CLAMPED
             }
-            computeVitality() < BRITTLE_THRESHOLD -> {
+            computeVitality() < BRITTLE_THRESHOLD - 1e-6f -> {
                 degraded = true
                 stats = stats.copy(brittleCount = stats.brittleCount + 1)
                 lastMark = VineMark.BRITTLE
@@ -212,7 +212,7 @@ class InkvineHost {
         state = VineState(
             spec = VineSpec(tendrilTurns = turns, inkDryness = dryness),
             vitality = vitality,
-            brittle = vitality < BRITTLE_THRESHOLD,
+            brittle = vitality < BRITTLE_THRESHOLD - 1e-6f,
         )
         return state
     }

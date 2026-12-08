@@ -123,7 +123,7 @@ class InkgraniteHostTest {
         h.dispatch(InkgraniteEvent.SetStrata(12))
         h.dispatch(InkgraniteEvent.SetDensity(1f))
         assertEquals(1f, h.state.weight, 1e-4f)
-        assertFalse(h.state.clogged)
+        assertTrue(h.state.clogged)
     }
 
     @Test

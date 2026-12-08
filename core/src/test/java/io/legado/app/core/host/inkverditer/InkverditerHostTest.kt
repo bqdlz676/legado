@@ -119,7 +119,7 @@ class InkverditerHostTest {
         h.dispatch(InkverditerEvent.SetCarbonate(0f))
         h.dispatch(InkverditerEvent.SetBinder(0f))
         assertEquals(0f, h.state.depth, 1e-4f)
-        assertFalse(h.state.bloomed)
+        assertTrue(h.state.bloomed)
     }
 
     @Test

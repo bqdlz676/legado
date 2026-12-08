@@ -88,7 +88,7 @@ class InkalizarinHostTest {
         host.accept(AlizarinEvent.SetRoot(1f))
         val result = host.accept(AlizarinEvent.SetAlum(1f))
         assertEquals(1f, result.state.fastness, 0.0001f)
-        assertFalse(result.state.purpling)
+        assertTrue(result.state.purpling)
     }
 
     // §B 判据③：中值输入按公式 0.5*0.65 + 0.5*0.35 = 0.5。

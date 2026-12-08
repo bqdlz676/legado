@@ -113,21 +113,16 @@ class ShelffriezeHost {
             return state
         }
 
-        // 判据⑤：本维重复入参早退判幂等，不进 clamped/interrupted 分支，也不计成功数。
-        val idempotent = rawHeight != null && rawHeight == v
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = ShelffriezeMark.IDEMPOTENT
-            refreshStage()
-            return publish()
-        }
         val clamped = v < HEIGHT_MIN || v > HEIGHT_MAX
+        val prevRaw = rawHeight
         height = v.coerceIn(HEIGHT_MIN, HEIGHT_MAX)
         rawHeight = v
         heightKnown = true
 
         recompute()
         interrupted = isInterrupted()
+        // 判据⑤：仅非钳制的同参重复早退判幂等；钳制重复仍按判据①每次计 clamped，不记幂等。
+        val idempotent = !clamped && prevRaw != null && prevRaw == v
         when {
             clamped -> {
                 degraded = true
@@ -139,9 +134,15 @@ class ShelffriezeHost {
                 degraded = true
                 lastMark = ShelffriezeMark.INTERRUPTED
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = ShelffriezeMark.IDEMPOTENT
+            }
             else -> lastMark = ShelffriezeMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -155,20 +156,15 @@ class ShelffriezeHost {
             return reject()
         }
 
-        // 判据⑤：本维重复入参早退判幂等，不进 clamped/interrupted 分支，也不计成功数。
-        val idempotent = rawBlocks != null && rawBlocks == n
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = ShelffriezeMark.IDEMPOTENT
-            refreshStage()
-            return publish()
-        }
         val clamped = n < BLOCKS_MIN || n > BLOCKS_MAX
+        val prevRaw = rawBlocks
         blocks = n.coerceIn(BLOCKS_MIN, BLOCKS_MAX)
         rawBlocks = n
 
         recompute()
         interrupted = isInterrupted()
+        // 判据⑤：仅非钳制的同参重复早退判幂等；钳制重复仍按判据①每次计 clamped，不记幂等。
+        val idempotent = !clamped && prevRaw != null && prevRaw == n
         when {
             clamped -> {
                 degraded = true
@@ -180,9 +176,15 @@ class ShelffriezeHost {
                 stats = stats.copy(interruptedCount = stats.interruptedCount + 1)
                 lastMark = ShelffriezeMark.INTERRUPTED
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = ShelffriezeMark.IDEMPOTENT
+            }
             else -> lastMark = ShelffriezeMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
