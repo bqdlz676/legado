@@ -61,7 +61,7 @@ object DictionaryLookup {
 
         // 精确 / 前缀分流：全等归精确，开头匹配归前缀，互斥不重复计数。
         val exact = alive.filter { it.word == foldedQuery }
-        val prefix = alive.filter { it.word != foldedQuery && it.word.startsWith(foldedQuery) }
+        val prefix = alive.filter { it.word != foldedQuery && it.word?.startsWith(foldedQuery) == true }
 
         if (exact.isNotEmpty() || prefix.isNotEmpty()) {
             val exactEntries = exact
@@ -86,7 +86,7 @@ object DictionaryLookup {
         // 近词兜底：同首字候选；查询至少一个字符（空白已在前面拦截），first() 安全。
         val limit = clampNearLimit(nearLimit)
         val firstChar = foldedQuery.first()
-        val near = alive.filter { it.word.first() == firstChar }
+        val near = alive.filter { it.word?.first() == firstChar }
             .groupByWord(exact = false, prefixOf = null)
             .sortedWith(compareBy({ it.word.length }, { it.word }))
             .take(limit)

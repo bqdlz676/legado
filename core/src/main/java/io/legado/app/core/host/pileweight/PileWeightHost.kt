@@ -3,7 +3,7 @@ package io.legado.app.core.host.pileweight
 import io.legado.app.core.host.pileweight.PileWeightCode.ERR_EMPTY
 import io.legado.app.core.host.pileweight.PileWeightCode.ERR_INVALID_K
 import io.legado.app.core.host.pileweight.PileWeightCode.ERR_NAN
-import io.legado.app.core.host.pileweight.PileWeightCode.ERR_OK
+import io.legado.app.core.host.pileweight.PileWeightCode.OK
 import io.legado.app.core.host.pileweight.PileWeightScheme.BALANCED
 import io.legado.app.core.host.pileweight.PileWeightScheme.DENSITY_FIRST
 
@@ -70,7 +70,7 @@ class PileWeightHost {
             ok = true,
             allRanked = withRank,
             topK = topK,
-            errorCode = ERR_OK
+            errorCode = OK
         )
     }
 

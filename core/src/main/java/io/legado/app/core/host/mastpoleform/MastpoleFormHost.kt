@@ -1,7 +1,6 @@
 package io.legado.app.core.host.mastpoleform
 
 import kotlin.math.sin
-import kotlin.math.toRadians
 
 /**
  * 桅帆推算主机：输入桅高、帆面积、受风角，输出推进力、倾覆力矩、稳度余量。
@@ -80,8 +79,11 @@ class MastpoleFormHost {
 
     /** 投影帆面：帆面与来风夹角的正弦决定有效受风面积；0 与 180 度投影为零。 */
     fun projectedAreaOf(sailArea: Double, windAngleDeg: Double): Double {
-        return sailArea * sin(toRadians(windAngleDeg))
+        return sailArea * sin(degToRad(windAngleDeg))
     }
+
+    /** 角度转弧度：kotlin.math 未提供该顶层函数，按 π/180 折算。 */
+    private fun degToRad(deg: Double): Double = deg * Math.PI / 180.0
 
     /** 回正力矩基线：桅高代理稳度的经验折算，单独暴露便于注记与对照。 */
     fun rightingMomentOf(mastHeight: Double): Double {

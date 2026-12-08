@@ -84,13 +84,13 @@ class BracingpostStepHostTest {
     fun `非有限值失败码2001`() {
         val state = host.classify(Double.NaN)
         assertTrue(state is BracingpostStepState.Failed)
-        assertEquals(CODE_NONFINITE, (state as BracingpostStepState.Failed).errorCode)
+        assertEquals(BracingpostStepResult.CODE_NONFINITE, (state as BracingpostStepState.Failed).errorCode)
     }
 
     @Test
     fun `负厚度失败码2002`() {
         val state = host.classify(-0.1)
-        assertEquals(CODE_NEGATIVE, (state as BracingpostStepState.Failed).errorCode)
+        assertEquals(BracingpostStepResult.CODE_NEGATIVE, (state as BracingpostStepState.Failed).errorCode)
     }
 
     @Test

@@ -127,6 +127,7 @@ class BattlelossHost {
         is BattlelossState.Degraded -> BattlelossStage.Degraded
         is BattlelossState.Empty -> BattlelossState.Empty
         is BattlelossState.Failed -> BattlelossStage.Failed
+        else -> BattlelossStage.Failed
     }
 
     /** 当前累计统计只读快照。 */

@@ -181,7 +181,10 @@ class SootBeatingStepHost {
     /** 次数落阶后的中文标签：阶段名加次数；非法次数回传错误说明 */
     fun stageLabelOf(hits: Int): String {
         val result = classify(hits)
-        return if (result is StepResult.Ok) "${result.info.label()}·${hits}锤" else result.reason
+        return when (result) {
+            is StepResult.Ok -> "${result.info.label()}·${hits}锤"
+            is StepResult.Fail -> result.reason
+        }
     }
 
     companion object {

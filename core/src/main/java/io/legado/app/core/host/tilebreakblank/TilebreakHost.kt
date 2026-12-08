@@ -1,7 +1,7 @@
 package io.legado.app.core.host.tilebreakblank
 
 import kotlin.math.cos
-import kotlin.math.toRadians
+import kotlin.math.PI
 
 /**
  * 六种兜底工况入口（Host 层）。
@@ -184,7 +184,7 @@ class TilebreakHost {
 
     /** 坡面展开面积：水平宽除以坡角余弦得斜长，再乘长；角度已钳制，不会除零。 */
     private fun areaOf(lengthM: Double, widthM: Double, angleDeg: Double): Double {
-        val rad = angleDeg.toRadians()
+        val rad = angleDeg * PI / 180.0
         val slope = widthM / cos(rad)
         return lengthM * slope
     }

@@ -31,6 +31,13 @@ class GlobeActivity : AppCompatActivity() {
             deityId = intent.getStringExtra(EXTRA_DEITY_ID),
             cosmoAnchor = intent.getStringExtra(EXTRA_COSMO_ANCHOR),
         )
+        // §七.1 phase×mode 矩阵：非法格回退（SHI×* / COSMO×MAP → EARTH×MAP；GUOXUE×SKY → GUOXUE×COSMO）；
+        // 无 extra 基线 EARTH×MAP；仅合法道相格 enterCosmo，其余 exitCosmo 保零残留。
+        val matrix = CosmoPhaseMatrix.resolve(
+            phase = intent.getStringExtra(EXTRA_PHASE),
+            mode = intent.getStringExtra(EXTRA_MODE),
+        )
+        if (matrix.isCosmo) host.enterCosmo() else host.exitCosmo()
         // 闭环十条反跳：定位既有五方锚点（中央组落中原 34N/112E，不造第六锚点）；非闭环 / 查不到不飞行。
         host.cosmoFocus?.deityId?.let { deityId ->
             DeityClosure.viewRouteForId(deityId)?.let { route ->
@@ -61,5 +68,8 @@ class GlobeActivity : AppCompatActivity() {
         const val EXTRA_PHASE: String = "phase"
         const val EXTRA_DEITY_ID: String = "deityId"
         const val EXTRA_COSMO_ANCHOR: String = "cosmoAnchor"
+
+        /** extra 键（§七.1）：模式键（MAP / SKY / GUOXUE）；缺失按 MAP 基线收口。 */
+        const val EXTRA_MODE: String = "mode"
     }
 }

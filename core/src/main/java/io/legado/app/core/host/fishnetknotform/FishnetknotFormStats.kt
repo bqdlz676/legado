@@ -85,10 +85,13 @@ class FormStatsAccumulator {
     fun borderLineTotalMm(): Double = borderLineTotalMm
 
     /** 利用率档位：填充率九成以上为高利用，七成以上为中利用，其余为低利用。 */
-    fun utilizationBand(): String = when {
-        fillRatio >= 0.9 -> "高利用"
-        fillRatio >= 0.7 -> "中利用"
-        else -> "低利用"
+    fun utilizationBand(): String {
+        val avgFill = if (evaluatedCount > 0) fillRatioSum / evaluatedCount else 0.0
+        return when {
+            avgFill >= 0.9 -> "高利用"
+            avgFill >= 0.7 -> "中利用"
+            else -> "低利用"
+        }
     }
 
     /** 用料均衡性：目内线占比与纲线占比越接近，结构越均衡。 */

@@ -18,7 +18,7 @@ enum class WeightScheme(val dripWeight: Double, val tinWeight: Double, val label
     TIN_SAVING(0.35, 0.65, "省锡优先");
 
     /** 方案说明文字，供报告标注口径，避免两套方案被混读。 */
-    fun describe(): String = "$label方案：承泪权重 $dripWeight，耗锡权重 $tinWeight"
+    fun describe(): String = "${label}方案：承泪权重 $dripWeight，耗锡权重 $tinWeight"
 }
 
 /**

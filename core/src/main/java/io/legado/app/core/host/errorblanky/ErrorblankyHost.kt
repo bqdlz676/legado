@@ -1,7 +1,7 @@
 package io.legado.app.core.host.errorblanky
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
-private enum class ErrorblankyMark {
+/** 最近一次事件的处置标记；与公开只读属性同可见性，避免私有类型外泄。 */
+enum class ErrorblankyMark {
     PLAIN,
     ASSEMBLED,
     DISMISSED,

@@ -1,0 +1,95 @@
+package io.legado.app.ui.map.globe.astro.cosmo
+
+/**
+ * N-020 国学宇宙观层 · 五行五方锚点表 + 五行当令 / 德行表（纯 JVM 内核）。
+ *
+ * 出处：切片-27 T1（418–425 行，五方锚点）、T6（459–464 行，五行当令与德行）、
+ * 冲突 15（209–213 行，相对中原的示意偏移）、冲突 8（161–166 行，单字不进全局词典）。
+ * 口径：五锚点标 tier3「方位示意」，不画扇区衬底，不压既有城池标签；
+ * 德行短语逐字照录《尚书·洪范》（`app/src/main/assets/books/尚书.txt:307`）；
+ * 长夏（土）归季月末段，条目内注明「季夏归土」通行说（T6 第 4 条未验证项）。
+ * 适用条件：供道相五方锚点布置、季节段读法与名物卡五行行呈现；本对象不做命理语义。
+ */
+object Wuxing {
+
+    /**
+     * 五行枚举（§4.6.2.7 `reigningElement: Wuxing`；木 / 火 / 土 / 金 / 水）。
+     * @param element 行名；@param direction 五方；@param virtue 《洪范》德行短语；@param seasonRange 当令季节段。
+     */
+    enum class Wuxing(val element: String, val direction: String, val virtue: String, val seasonRange: String) {
+        MU("木", "东", "曲直", "春"),
+        HUO("火", "南", "炎上", "夏"),
+        TU("土", "中", "稼穑", "长夏"),
+        JIN("金", "西", "从革", "秋"),
+        SHUI("水", "北", "润下", "冬");
+    }
+
+    /**
+     * 五方锚点（T1 第 2 条字段：element / direction / lat / lng / colorToken / reignSeason）。
+     * @param colorToken 当令取色 token 名（`brandGold`）；非当令映射 `textTertiary` alpha 0.35（§4.3 第 4 条）。
+     */
+    data class Anchor(
+        val element: Wuxing,
+        val direction: String,
+        val lat: Double,
+        val lng: Double,
+        val colorToken: String,
+        val reignSeason: String,
+    )
+
+    /**
+     * 五行德行行（T6 第 1 条字段：element / seasonRange / direction / virtue / shengKe）。
+     * @param shengKe 相生相克短语（知识呈现，不做推演命理）；相生在前，相克在后。
+     */
+    data class WuxingRow(
+        val element: Wuxing,
+        val seasonRange: String,
+        val direction: String,
+        val virtue: String,
+        val shengKe: List<String>,
+    )
+
+    /**
+     * 五方锚点表（T1 第 3 条数值逐字：中原 (34.0,112.0)、东 (34.0,117.0)、西 (34.0,107.0)、
+     * 南 (30.0,112.0)、北 (38.0,112.0)）。出处：《礼记·月令》五位帝神行；
+     * 《春秋左传·昭公二十九年》五官段（`app/src/main/assets/books/春秋左传.txt:3439`）。
+     */
+    val ANCHORS: List<Anchor> = listOf(
+        Anchor(Wuxing.MU, "东", 34.0, 117.0, "brandGold", "春"),
+        Anchor(Wuxing.HUO, "南", 30.0, 112.0, "brandGold", "夏"),
+        Anchor(Wuxing.TU, "中", 34.0, 112.0, "brandGold", "长夏"),
+        Anchor(Wuxing.JIN, "西", 34.0, 107.0, "brandGold", "秋"),
+        Anchor(Wuxing.SHUI, "北", 38.0, 112.0, "brandGold", "冬"),
+    )
+
+    /**
+     * 五行德行表（T6 第 3 条：德行短语与《洪范》原文逐字；相生相克为通行知识呈现）。
+     * 旁证《春秋繁露》五行义（仓内 `app/src/main/assets/books/春秋繁露.txt`，条目回源对应篇句）。
+     */
+    val ROWS: List<WuxingRow> = listOf(
+        WuxingRow(Wuxing.MU, "春", "东", "曲直", listOf("木生火", "木克土")),
+        WuxingRow(Wuxing.HUO, "夏", "南", "炎上", listOf("火生土", "火克金")),
+        WuxingRow(Wuxing.TU, "长夏", "中", "稼穑", listOf("土生金", "土克水")),
+        WuxingRow(Wuxing.JIN, "秋", "西", "从革", listOf("金生水", "金克木")),
+        WuxingRow(Wuxing.SHUI, "冬", "北", "润下", listOf("水生木", "水克火")),
+    )
+
+    /**
+     * 由太阳黄经判当令五行（四立为界，长夏归土；§4.6.2.7）。
+     * 区间按黄经：木 [315,45)、火 [45,105)、土 [105,135)、金 [135,225)、水 [225,315)。
+     * 边界幂等：同一黄经重复调用逐字段相等；入参越界先归一化。
+     */
+    fun reigningElementAt(solarLongitudeDeg: Double): Wuxing {
+        val lon = Jieqi.normalizeDeg(solarLongitudeDeg)
+        return when {
+            lon < 45.0 || lon >= 315.0 -> Wuxing.MU
+            lon < 105.0 -> Wuxing.HUO
+            lon < 135.0 -> Wuxing.TU
+            lon < 225.0 -> Wuxing.JIN
+            else -> Wuxing.SHUI
+        }
+    }
+
+    /** 按五行取锚点；枚举闭合，不返回 null。 */
+    fun anchorOf(element: Wuxing): Anchor = ANCHORS.first { it.element == element }
+}

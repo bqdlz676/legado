@@ -42,7 +42,7 @@ data class FormStats(
     companion object {
 
         /** 空统计：一切计数归零，供冷启动与兜底场景取用。 */
-        val Empty: FormStats = FormStats(0, 0, 0, 0, 0, 0, 0, 0.0)
+        val Empty: FormStats = FormStats(0, 0, 0, 0, 0, 0, 0, 0, 0.0)
 
         /**
          * 累加一次宿主状态。

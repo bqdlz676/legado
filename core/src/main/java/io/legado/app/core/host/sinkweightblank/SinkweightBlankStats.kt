@@ -102,7 +102,7 @@ class BlankStatsAccumulator {
 
     /** 审计摘要：总数、异常数、最近类别，单行留档。 */
     fun auditLine(): String =
-        "总数=$resolvedCount 异常=$abnormalCount() 最近=${lastCase.label}"
+        "总数=$resolvedCount 异常=${abnormalCount()} 最近=${lastCase.label}"
 
     /** 高风险条数：全 NaN、极巨、极微三类合计。 */
     fun highRiskCount(): Int = countOf(BlankCase.ALL_NAN) +

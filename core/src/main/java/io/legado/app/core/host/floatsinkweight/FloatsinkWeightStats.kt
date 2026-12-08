@@ -78,7 +78,7 @@ class WeightStatsAccumulator {
     fun schemeBias(): String = schemeLabel
 
     /** 排序区分度：最高分与均分之差，差值越小说明条目实力越接近。 */
-    fun scoreSpread(): Double = maxScore - avgScore
+    fun scoreSpread(): Double = maxScore - if (totalItems > 0) scoreSum / totalItems else 0.0
 
     /** 前列规模档：TopK 条数个位数为精选，十位以内为小榜，其余为大榜。 */
     fun topKBand(): String = when {

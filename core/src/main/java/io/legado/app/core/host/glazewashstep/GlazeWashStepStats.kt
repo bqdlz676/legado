@@ -95,7 +95,7 @@ object GlazeWashStepStats {
     fun averageStageIndex(results: List<GlazeStepResult>): Double {
         val usable = results.filter { GlazeWashStepHost.isUsable(it) }
         if (usable.isEmpty()) return GlazeStage.CLAY.index.toDouble()
-        return usable.sumOf { it.stageIndex } / usable.size
+        return usable.sumOf { it.stageIndex }.toDouble() / usable.size
     }
 
     /** 各阶进度量均值；空阶记 0，供批次对照每阶用料厚薄。 */

@@ -1,6 +1,5 @@
 package io.legado.app.core.host.tuftstep
 
-import io.legado.app.core.host.tuftstep.TuftStepCode.ERR_OK
 import io.legado.app.core.host.tuftstep.TuftStepTier.Companion.byTier
 
 /**
@@ -29,7 +28,7 @@ class TuftStepStats {
 
         for (input in inputs) {
             val result = host.classify(input)
-            if (result.errorCode != ERR_OK) {
+            if (result.errorCode != TuftStepCode.ERR_OK) {
                 errorCount++
                 continue
             }

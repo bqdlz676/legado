@@ -104,7 +104,9 @@ class BoreholeStepStats {
     fun directionMix(results: List<BoreholeStepResult>): Map<String, Double> {
         val summary = summarize(results)
         if (summary.total == 0) return emptyMap()
-        return summary.byDirection.mapValues { (_, count) -> count.toDouble() / summary.total }
+        return summary.byDirection
+            .mapKeys { it.key.label }
+            .mapValues { (_, count) -> count.toDouble() / summary.total }
     }
 
     /** 四档标签清单：供台账表头固定铺排，避免档位顺序随批次漂移。 */

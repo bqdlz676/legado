@@ -191,7 +191,7 @@ class JarKeepHost {
         }
 
         // 正常入参：兜底字段原样回显，标记已解析。
-        resolve(
+        return resolve(
             blank = BlankCase.NORMAL,
             reason = GuardReason.OK,
             mark = GuardMark.OK,

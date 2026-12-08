@@ -37,10 +37,10 @@ class RootpolishstepStatsHost {
         val avgMinutes = if (valid.isEmpty()) 0.0 else valid.map { it.estimateMinutes }.sum() / valid.size
 
         val plans = valid.map { host.buildPlan(it.diameterMm) }
-        val avgPlanLength = if (plans.isEmpty()) 0.0 else plans.map { it.items.size }.sum() / plans.size
+        val avgPlanLength = if (plans.isEmpty()) 0.0 else plans.map { it.items.size }.sum().toDouble() / plans.size
         val totalPlanMinutes = plans.sumOf { host.planTotalMinutes(it) }
         val totalAllowance = plans.sumOf { host.planAllowanceTotal(it) }
-        val avgTools = if (plans.isEmpty()) 0.0 else plans.map { host.planToolCount(it) }.sum() / plans.size
+        val avgTools = if (plans.isEmpty()) 0.0 else plans.map { host.planToolCount(it) }.sum().toDouble() / plans.size
         val firstCount = valid.count { RootpolishstepStage.isFirstStage(it.stageIndex) }
         val lastCount = valid.count { RootpolishstepStage.isLastStage(it.stageIndex) }
 

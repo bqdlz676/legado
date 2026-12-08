@@ -64,6 +64,9 @@ enum class TabblankMark {
     /** 可见页签全部被隐藏。 */
     ALL_HIDDEN,
 
+    /** 条目未通过校验被拒收；计入 rejectedCount，区别于非法入参。 */
+    REJECTED,
+
     /** 入参不可解释，进 Failed。 */
     INVALID,
 }

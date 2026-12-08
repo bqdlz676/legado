@@ -1,0 +1,172 @@
+package io.legado.app.ui.map.globe.astro.ui.cosmo
+
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.legado.app.ui.card.CardTokens
+import io.legado.app.ui.map.globe.GlobeTokens
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoParams
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
+import io.legado.app.ui.map.globe.astro.cosmo.Jieqi
+import io.legado.app.ui.map.globe.astro.layer.CosmoGeometry
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+
+/**
+ * 节气盘（道相右下拇指区主控；冲突 14 第 1 条）。
+ *
+ * 〔两套语义不混用〕拖拽过程指针连续跟手（纬度轴连续 φ）；松手吸附到最近节气刻度（离散落点）；
+ * 中央轻点回到实时时刻。卦条是刻度件、连续推进，不在本盘内复用吸附规则。
+ *
+ * 〔规格锚点〕盘径 ≥96dp（§4.2.6）；外圈节气刻字 / 中央名 14sp（字号下限）；中央轻点热区 48dp；
+ * 吸附弹簧复用卡片基座弹簧参数（250ms 量级，§4.7.4）；颜色只引 [GlobeTokens] token（§4.3）。
+ *
+ * @param state 当前道相状态；null = 未入道相，盘体不渲染（零残留，冲突 13）。
+ * @param onSnapToJieqi 松手吸附到最近节气刻度后的回调（宿主据此推演时刻）。
+ * @param onResetToLive 中央轻点：回到系统实时时刻。
+ */
+@Composable
+fun JieqiDial(
+    state: CosmoState?,
+    onSnapToJieqi: (Jieqi.Jieqi) -> Unit,
+    onResetToLive: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (state == null) return
+
+    // 拖拽中的连续黄经；null = 未拖拽，指针跟随实时 state（连续读数不吸附）。
+    var draggedLon by remember { mutableStateOf<Double?>(null) }
+
+    val shownLon = draggedLon ?: state.solarLongitudeDeg
+    val snapped = CosmoGeometry.snapToJieqi(shownLon)
+    val targetDeg = CosmoGeometry.longitudeToDialDeg(shownLon)
+
+    // 吸附回弹：复用卡片基座同一弹簧（250ms 量级），不另造动效时长档（§4.7.4）。
+    val animatedDeg by animateFloatAsState(
+        targetValue = targetDeg.toFloat(),
+        animationSpec = spring(
+            dampingRatio = CardTokens.cardSpringDamping,
+            stiffness = CardTokens.cardSpringStiffness,
+        ),
+        label = "jieqiDialPointer",
+    )
+
+    Box(
+        modifier = modifier
+            .size(CosmoParams.PANEL_MIN_DIAMETER_DP.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onResetToLive() })
+            }
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDragStart = { offset ->
+                        draggedLon = CosmoGeometry.dialDegToLongitude(dialDegOf(offset, size))
+                    },
+                    onDrag = { change, _ ->
+                        draggedLon = CosmoGeometry.dialDegToLongitude(dialDegOf(change.position, size))
+                    },
+                    onDragEnd = {
+                        // 松手吸附：离散落点回调宿主；拖拽连续态清空，指针回到实时 / 吸附落点。
+                        onSnapToJieqi(CosmoGeometry.snapToJieqi(draggedLon ?: state.solarLongitudeDeg))
+                        draggedLon = null
+                    },
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(CosmoParams.PANEL_MIN_DIAMETER_DP.dp)) {
+            val cx = size.width / 2f
+            val cy = size.height / 2f
+            val radius = minOf(cx, cy) * 0.82f
+
+            // 辉光底盘：colorGlow 暖金辉光（§4.3 第 2 条直射点同色族）。
+            drawCircle(
+                color = Color(GlobeTokens.colorGlow),
+                center = Offset(cx, cy),
+                radius = radius,
+            )
+
+            // 外圈环：非当令灰褐描边 2dp（回归线线宽同档 ≤2dp，§4.2.3）。
+            drawCircle(
+                color = Color(GlobeTokens.textTertiary).copy(alpha = CosmoParams.ANCHOR_ALPHA_DORMANT),
+                center = Offset(cx, cy),
+                radius = radius,
+                style = Stroke(width = 2f),
+            )
+
+            // 四正刻度：上夏至、下冬至、左秋分、右春分（冲突 14 第 3 条锚点口径）。
+            tickAngles.forEach { deg ->
+                val rad = deg * PI / 180.0
+                val inner = Offset(cx + radius * 0.70 * sin(rad), cy - radius * 0.70 * cos(rad))
+                val outer = Offset(cx + radius * 0.92 * sin(rad), cy - radius * 0.92 * cos(rad))
+                drawLine(
+                    color = Color(GlobeTokens.textTertiary),
+                    start = inner,
+                    end = outer,
+                    strokeWidth = 2f,
+                )
+            }
+
+            // 指针：brandGold 暖金；拖拽连续跟手，松手吸附走弹簧回弹。
+            val pointerRad = animatedDeg * PI / 180.0
+            val pointerEnd = Offset(
+                cx + radius * 0.70 * sin(pointerRad),
+                cy - radius * 0.70 * cos(pointerRad),
+            )
+            drawLine(
+                color = Color(GlobeTokens.brandGold),
+                start = Offset(cx, cy),
+                end = pointerEnd,
+                strokeWidth = 2.5f,
+            )
+            drawCircle(
+                color = Color(GlobeTokens.brandGold),
+                center = Offset(cx, cy),
+                radius = 4f,
+            )
+        }
+
+        // 中央节气名 14sp；中央轻点热区整盘 ≥48dp（§4.2.6）。
+        BasicText(
+            text = snapped.name,
+            style = TextStyle(
+                color = Color(GlobeTokens.brandGold),
+                fontSize = CosmoParams.GUA_LABEL_FONT_SP.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+    }
+}
+
+/** 指针角 → 盘心极角：0° 盘顶（夏至），顺时针计量；与 [CosmoGeometry.longitudeToDialDeg] 同口径。 */
+private fun dialDegOf(offset: Offset, size: IntSize): Double {
+    val cx = size.width / 2.0
+    val cy = size.height / 2.0
+    return atan2(offset.x - cx, cy - offset.y) * 180.0 / PI
+}
+
+/** 四正刻度角：上 0°（夏至 90°）、右 90°（春分 0°）、下 180°（冬至 270°）、左 270°（秋分 180°）。 */
+private val tickAngles: List<Double> = listOf(0.0, 90.0, 180.0, 270.0)

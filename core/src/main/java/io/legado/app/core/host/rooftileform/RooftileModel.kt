@@ -3,7 +3,6 @@ package io.legado.app.core.host.rooftileform
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.ceil
-import kotlin.math.toRadians
 
 /**
  * 屋面形制（瓦作—铺瓦阶—覆瓦量）的数据模型。
@@ -127,7 +126,7 @@ object RooftileGuard {
 
     /** 由水平投影宽与坡角求坡面斜长；调用方须已保证坡角在区间内，避免除零。 */
     fun slopeLength(widthM: Double, angleDeg: Double): Double {
-        val rad = angleDeg.toRadians()
+        val rad = angleDeg * Math.PI / 180.0
         // 坡角在区间内时余弦恒为正，斜长不会除零或变负
         return widthM / cos(rad)
     }

@@ -133,7 +133,7 @@ class GesturetapHost {
         val durationMs = nowMs - downTimeMs
         val dx = (x - state.downX).toFloat()
         val dy = (y - state.downY).toFloat()
-        val displacement = Math.sqrt(dx * dx + dy * dy)
+        val displacement = Math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
         hasDown = false
         state = state.copy(
             durationMs = durationMs,

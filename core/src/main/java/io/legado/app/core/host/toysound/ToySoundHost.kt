@@ -34,13 +34,13 @@ class ToySoundHost {
         }
         val huge = input.volumeCm3 > SoundBounds.VOLUME_MAX_CM3 ||
             input.wallMm > SoundBounds.WALL_MAX_MM ||
-            input.mouthMm2 > SoundBounds.MOUTH_MAX_MM
+            input.mouthMm2 > SoundBounds.MOUTH_MAX_MM2
         if (huge) {
             return huge()
         }
         val tiny = input.volumeCm3 < SoundBounds.VOLUME_MIN_CM3 ||
             input.wallMm < SoundBounds.WALL_MIN_MM ||
-            input.mouthMm2 < SoundBounds.MOUTH_MIN_MM
+            input.mouthMm2 < SoundBounds.MOUTH_MIN_MM2
         if (tiny) {
             return tiny()
         }

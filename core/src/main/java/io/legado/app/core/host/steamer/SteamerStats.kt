@@ -125,7 +125,7 @@ class SteamerStatsAggregator {
     fun avgStepIndex(items: List<SteamerModel>): Double {
         val resolved = items.filter { it.isResolved }
         if (resolved.isEmpty()) return 0.0
-        return resolved.sumOf { it.stepIndex } / resolved.size
+        return resolved.sumOf { it.stepIndex }.toDouble() / resolved.size
     }
 
     /** 中位档位索引：索引排序后取中间值；偶数条取两档均值的下取整。 */

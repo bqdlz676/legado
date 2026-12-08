@@ -42,19 +42,22 @@ data class BadgeState(val entries: List<BadgeEntry>)
 
 /** 事件封闭集合：迁移规则收口在 [TocBadgeHost]。 */
 sealed interface BadgeEvent {
+    /** 事件时刻：各分支统一携带，供统计回填最近事件时间。 */
+    val nowMs: Long
+
     /** 装载全卷徽标输入；nowMs 为调用方传入的事件时刻。 */
-    data class SetVolumes(val volumes: List<BadgeVolume>, val nowMs: Long = 0L) : BadgeEvent
+    data class SetVolumes(val volumes: List<BadgeVolume>, override val nowMs: Long = 0L) : BadgeEvent
 
     /** 刷新单卷的未读数与缓存状态。 */
     data class RefreshVolume(
         val volumeIndex: Int,
         val unreadChapters: Int,
         val cached: Boolean,
-        val nowMs: Long = 0L,
+        override val nowMs: Long = 0L,
     ) : BadgeEvent
 
     /** 目录数据缺失 / 无法装载，落 Failed。 */
-    data class DataMissing(val reason: String, val nowMs: Long = 0L) : BadgeEvent
+    data class DataMissing(val reason: String, override val nowMs: Long = 0L) : BadgeEvent
 }
 
 /** 本包内收口标记。[PLAIN] 常规；[CLAMPED] 未读章数被钳到 0；[INVALID] 刷新目标卷不存在；[DEGRADED] 输入被降级处置。 */

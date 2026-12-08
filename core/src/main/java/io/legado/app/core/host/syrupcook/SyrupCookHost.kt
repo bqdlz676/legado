@@ -135,7 +135,7 @@ class SyrupCookHost {
             nextLabel = nextLabel,
             stageAdvice = advice,
         )
-        stage = CookStageHost.Ready
+        this.stage = CookStageHost.Ready
         return state
     }
 

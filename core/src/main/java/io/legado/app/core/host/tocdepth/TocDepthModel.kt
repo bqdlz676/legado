@@ -25,14 +25,17 @@ data class DepthState(
 
 /** 事件封闭集合：迁移规则收口在 [TocDepthHost]。 */
 sealed interface DepthEvent {
+    /** 事件时刻：由调用方传入，宿主不取系统钟；各子事件缺省记 0L。 */
+    val nowMs: Long
+
     /** 批量推断标题序列；nowMs 为调用方传入的事件时刻。 */
-    data class Analyze(val titles: List<String>, val nowMs: Long = 0L) : DepthEvent
+    data class Analyze(val titles: List<String>, override val nowMs: Long = 0L) : DepthEvent
 
     /** 追加单条标题参与推断。 */
-    data class AnalyzeOne(val title: String, val nowMs: Long = 0L) : DepthEvent
+    data class AnalyzeOne(val title: String, override val nowMs: Long = 0L) : DepthEvent
 
     /** 标题数据缺失 / 无法装载，落 Failed。 */
-    data class DataMissing(val reason: String, val nowMs: Long = 0L) : DepthEvent
+    data class DataMissing(val reason: String, override val nowMs: Long = 0L) : DepthEvent
 }
 
 /** 本包内收口标记。[PLAIN] 常规；[CLAMPED] 深度被钳制；[INVALID] 单条无法识别；[DEGRADED] 序列含异常编号。 */

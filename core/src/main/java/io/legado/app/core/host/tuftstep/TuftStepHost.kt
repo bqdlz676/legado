@@ -2,7 +2,6 @@ package io.legado.app.core.host.tuftstep
 
 import io.legado.app.core.host.tuftstep.TuftStepCode.ERR_NAN
 import io.legado.app.core.host.tuftstep.TuftStepCode.ERR_NON_POSITIVE
-import io.legado.app.core.host.tuftstep.TuftStepCode.ERR_OK
 import io.legado.app.core.host.tuftstep.TuftStepCode.ERR_OUT_OF_RANGE
 import io.legado.app.core.host.tuftstep.TuftStepSpec.ADJACENT_BAND_MM
 import io.legado.app.core.host.tuftstep.TuftStepSpec.BOUND_1
@@ -29,7 +28,7 @@ class TuftStepHost {
      */
     fun classify(input: TuftStepInput): TuftStepResult {
         val code = validate(input.heightMm)
-        if (code != ERR_OK) {
+        if (code != TuftStepCode.ERR_OK) {
             return TuftStepResult(
                 tier = FALLBACK_TIER,
                 tierName = FALLBACK_NAME,
@@ -50,7 +49,7 @@ class TuftStepHost {
         if (heightMm.isNaN()) return ERR_NAN
         if (heightMm <= 0.0) return ERR_NON_POSITIVE
         if (heightMm > MAX_HEIGHT_MM) return ERR_OUT_OF_RANGE
-        return ERR_OK
+        return TuftStepCode.ERR_OK
     }
 
     /**
@@ -85,7 +84,7 @@ class TuftStepHost {
             intervalText = interval,
             blurb = tier.blurb,
             isAdjacent = adjacent,
-            errorCode = ERR_OK
+            errorCode = TuftStepCode.ERR_OK
         )
     }
 
@@ -134,7 +133,7 @@ class TuftStepHost {
      */
     fun describeHeight(heightMm: Double): String {
         val result = classify(TuftStepInput(heightMm))
-        return if (result.errorCode == ERR_OK) {
+        return if (result.errorCode == TuftStepCode.ERR_OK) {
             "${result.tierName} ${result.intervalText}"
         } else {
             result.tierName

@@ -2,7 +2,6 @@ package io.legado.app.core.host.tallyblank
 
 import kotlin.math.min
 import kotlin.math.tan
-import kotlin.math.toRadians
 
 /**
  * 空态兜底 Host：六种病态输入分别走确定分支，全部产出非空有限对象。
@@ -152,7 +151,7 @@ class TallyblankHost {
         note: String
     ): BlankMeasure {
         val area = length * width
-        val height = min(length, width) / 2.0 * tan(toRadians(angle))
+        val height = min(length, width) / 2.0 * tan(angle * Math.PI / 180.0)
         return BlankMeasure(
             kind = kind,
             status = status,

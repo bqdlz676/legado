@@ -30,7 +30,7 @@ enum class CapacityTier {
  * @param tierCounts 容水量三档各自的合法条目数
  * @param smallCount 小洗数量，mediumCount 中洗，largeCount 大洗
  */
-data class BrushWasherStats(
+data class BrushWasherStatsSnapshot(
     val totalCount: Int,
     val validCount: Int,
     val invalidCount: Int,
@@ -61,13 +61,13 @@ object BrushWasherStats {
      * 均值分母先用 validCount 判断，为零直接返回零值，避免出现 0/0 的 NaN。
      * 分档计数在一次遍历中完成，避免重复遍历列表带来的二阶开销。
      */
-    fun summarize(forms: List<BrushWasherForm>): BrushWasherStats {
+    fun summarize(forms: List<BrushWasherForm>): BrushWasherStatsSnapshot {
         val total = forms.size
         val valid = forms.filter { BrushWasherHost.isUsable(it) }
         val invalid = total - valid.size
 
         if (valid.isEmpty()) {
-            return BrushWasherStats(
+            return BrushWasherStatsSnapshot(
                 totalCount = total,
                 validCount = 0,
                 invalidCount = invalid,
@@ -94,7 +94,7 @@ object BrushWasherStats {
         val medium = valid.count { it.sizeTier == WasherSizeTier.MEDIUM }
         val large = valid.count { it.sizeTier == WasherSizeTier.LARGE }
 
-        return BrushWasherStats(
+        return BrushWasherStatsSnapshot(
             totalCount = total,
             validCount = valid.size,
             invalidCount = invalid,

@@ -98,13 +98,13 @@ data class SchemePair(
 ) {
     /** 两方案榜首 id 成对取出；空表对应位置记 null。 */
     fun leaders(): Pair<String?, String?> =
-        balanced.firstOrNull()?.item.id to saver.firstOrNull()?.item.id
+        balanced.firstOrNull()?.item?.id to saver.firstOrNull()?.item?.id
 
     /** 对照表条目总数：两表长度应一致，供自检有无漏排。 */
     fun size(): Int = balanced.size
 
     /** 省皮方案榜首 id；空表返回 null。 */
-    fun saverLeader(): String? = saver.firstOrNull()?.item.id
+    fun saverLeader(): String? = saver.firstOrNull()?.item?.id
 }
 
 /** 排序结果条目：名次、复合分、两段原始贡献、两段占比逐条留痕。 */

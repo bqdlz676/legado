@@ -4,7 +4,7 @@ package io.legado.app.core.host.rimbreakblank
  * 兜底批次汇总：统计各兜底分支命中数量与兜底占比。
  * 空批次给出零值确定对象，不抛异常。
  */
-data class RimBreakBlankStats(
+data class RimBreakBlankSummary(
     val total: Int,
     val normalCount: Int,
     val fallbackCount: Int,
@@ -32,7 +32,7 @@ object RimBreakBlankStats {
      * allResolved 恒为 true：宿主契约保证每个结果都是非空确定对象；
      * 该字段留在汇总里是为了让上层一处断言整批无 null、无异常漏网。
      */
-    fun summarize(results: List<RimBreakBlankResult>): RimBreakBlankStats {
+    fun summarize(results: List<RimBreakBlankResult>): RimBreakBlankSummary {
         val total = results.size
         val kindCounts = tally(results)
         val normalCount = kindCounts[FallbackKind.NORMAL] ?: 0
@@ -42,7 +42,7 @@ object RimBreakBlankStats {
         for (r in results) {
             codeBreakdown[r.code] = (codeBreakdown[r.code] ?: 0) + 1
         }
-        return RimBreakBlankStats(
+        return RimBreakBlankSummary(
             total = total,
             normalCount = normalCount,
             fallbackCount = fallbackCount,

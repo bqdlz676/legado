@@ -118,12 +118,20 @@ class VoluteHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = VoluteHost()
-    }
 
-    private val BAND_MIN: Int = 0
-    private val BAND_MAX: Int = 360
-    private val SCROLL_MIN: Int = 0
-    private val SCROLL_MAX: Int = 28
-    private val DENSE_BAND_FLAG: Int = 288
-    private val FULL_SCROLL_FLAG: Int = 24
+        // 为什么放在 companion：const 只允许顶层/命名对象/companion，类体实例属性不能加 const；
+        // 这些是编译期边界常量，不随实例变化，收敛到 companion 既合法又不重复建字段。
+        /** 花带角区间下界。 */
+        private const val BAND_MIN: Int = 0
+        /** 花带角区间上界。 */
+        private const val BAND_MAX: Int = 360
+        /** 卷须圈数区间下界。 */
+        private const val SCROLL_MIN: Int = 0
+        /** 卷须圈数区间上界。 */
+        private const val SCROLL_MAX: Int = 28
+        /** 密花带判定线：band >= 288 置 denseBand（latch）。 */
+        private const val DENSE_BAND_FLAG: Int = 288
+        /** 满卷须判定线：scroll >= 24 置 fullScroll（latch）。 */
+        private const val FULL_SCROLL_FLAG: Int = 24
+    }
 }

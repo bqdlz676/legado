@@ -88,7 +88,8 @@ data class StepGrid(
         for (r in 0 until rows) {
             val line = heights.getOrNull(r) ?: continue
             for (c in 0 until cols) {
-                if (!line.getOrNull(c).isNaN()) out.add(Pair(r, c))
+                val value = line.getOrNull(c)
+                if (value != null && !value.isNaN()) out.add(Pair(r, c))
             }
         }
         return out
@@ -104,5 +105,9 @@ data class StepGrid(
     fun finiteMax(): Double = validSequence().maxOrNull() ?: Double.NaN
 
     /** 有效高程均值；无有效点返回 NaN，供居中阶别参考。 */
-    fun averageValid(): Double = validSequence().averageOrNull() ?: Double.NaN
+    fun averageValid(): Double {
+        val seq = validSequence()
+        if (seq.isEmpty()) return Double.NaN
+        return seq.average()
+    }
 }

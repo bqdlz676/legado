@@ -9,6 +9,7 @@ package io.legado.app.core.host.driftlock
  * - lockCount = 落入锁定态的采样条数；unlockCount = 放开漂移的采样条数；
  * - blockedCount = 锁定且仍有位移、被拦住漂移的次数；
  * - zeroedCount = 锁定时位移已归零的次数；
+ * - failedCount = 非法通道事件进入 Failed 的次数；
  * - recoveredFramesTotal = 恢复帧数累计和；peakLockedAbs = 历史锁定位移长度峰值。
  */
 data class LockStats(
@@ -18,6 +19,7 @@ data class LockStats(
     val unlockCount: Int = 0,
     val blockedCount: Int = 0,
     val zeroedCount: Int = 0,
+    val failedCount: Int = 0,
     val recoveredFramesTotal: Int = 0,
     val peakLockedAbs: Int = 0,
 ) {
@@ -30,6 +32,7 @@ data class LockStats(
         "unlockCount" to unlockCount,
         "blockedCount" to blockedCount,
         "zeroedCount" to zeroedCount,
+        "failedCount" to failedCount,
         "recoveredFramesTotal" to recoveredFramesTotal,
         "peakLockedAbs" to peakLockedAbs,
     )

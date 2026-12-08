@@ -124,7 +124,7 @@ class InkirisblueHost {
         }
         val leadened = grey > LEADEN_THRESHOLD
         val raw = root * ROOT_WEIGHT + (1f - grey) * GREY_WEIGHT
-        val elegance = min(1f, raw).coerceIn(MIN, MAX)
+        val elegance = raw.coerceAtMost(1f).coerceIn(MIN, MAX)
         val degraded = clamped || leadened
         stats = stats.copy(
             clampedCount = stats.clampedCount + if (clamped) 1 else 0,

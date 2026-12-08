@@ -36,7 +36,7 @@ data class RankedCandidate(
     val capacityScore: Double,
     val smoothnessScore: Double,
     val capacityShare: Double,
-    val smoothnessShare: Double,
+    val smoothShare: Double,
     val totalScore: Double,
     val rank: Int
 )
@@ -100,7 +100,7 @@ object WeftWeightMath {
                 capacityScore = cScore,
                 smoothnessScore = sScore,
                 capacityShare = capacityShare,
-                smoothnessShare = smoothShare,
+                smoothShare = smoothShare,
                 totalScore = total,
                 rank = 0
             )

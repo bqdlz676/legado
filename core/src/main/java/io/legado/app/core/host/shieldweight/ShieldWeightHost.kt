@@ -56,12 +56,12 @@ object ShieldWeightHost {
             )
         }
         // 第五步：总分降序，平局按编号升序兜底；编号次序写死，保证重复排序结果一致。
-        rows.sortWith(
+        val sorted = rows.sortedWith(
             compareByDescending<WeightRanked> { it.score }
                 .thenBy { it.id }
         )
         // 第六步：名次一起；名次只在排好序的表上赋，不占比列之外的语义。
-        val ranked = rows.mapIndexed { index, row -> row.copy(rank = index + 1) }
+        val ranked = sorted.mapIndexed { index, row -> row.copy(rank = index + 1) }
         return WeightBoard(
             scheme = scheme,
             totalCount = totalCount,

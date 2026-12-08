@@ -76,8 +76,8 @@ object BrickteaStepHost {
 
     // 两批阶位对比：按序值定高低；同阶记 SAME，不掺交易额差值口径。
     fun compare(left: StepVerdict, right: StepVerdict): StepCompareDir {
-        val l = left.tierIndex()
-        val r = right.tierIndex()
+        val l = tierIndex(left.step)
+        val r = tierIndex(right.step)
         return when {
             l < r -> StepCompareDir.LOWER
             l > r -> StepCompareDir.HIGHER

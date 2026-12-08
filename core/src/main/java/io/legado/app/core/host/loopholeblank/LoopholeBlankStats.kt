@@ -10,7 +10,7 @@ import kotlin.math.abs
  */
 
 /** 兜底批次统计结果。 */
-data class LoopholeBlankStats(
+data class LoopholeBlankStatsSnapshot(
     val total: Int,
     val recoveredCount: Int,
     val withinBoundsCount: Int,
@@ -31,7 +31,7 @@ object LoopholeBlankStats {
     )
 
     /** 汇总主入口：空列表直接给零值统计。 */
-    fun summarize(outcomes: List<LoopholeBlankOutcome>): LoopholeBlankStats {
+    fun summarize(outcomes: List<LoopholeBlankOutcome>): LoopholeBlankStatsSnapshot {
         if (outcomes.isEmpty()) {
             return zero()
         }
@@ -43,7 +43,7 @@ object LoopholeBlankStats {
         val maxDev = outcomes.maxOfOrNull { LoopholeBlankHost.deviationFromNominal(it) } ?: 0.0
         val pending = outcomes.filter { !it.recovered }.map { it.caseCode }.distinct()
         val covered = REGISTERED.all { tally.containsKey(it) }
-        return LoopholeBlankStats(
+        return LoopholeBlankStatsSnapshot(
             total = outcomes.size,
             recoveredCount = recovered,
             withinBoundsCount = within,
@@ -57,17 +57,17 @@ object LoopholeBlankStats {
     }
 
     /** 指定类别出现次数；表中缺该类别时记 0。 */
-    fun countOf(stats: LoopholeBlankStats, caseCode: String): Int {
+    fun countOf(stats: LoopholeBlankStatsSnapshot, caseCode: String): Int {
         return stats.caseTally[caseCode] ?: 0
     }
 
     /** 指定类别已恢复条数：未登记类别回 0，供分类别追踪待补录项。 */
-    fun recoveredCountOf(stats: LoopholeBlankStats, caseCode: String): Int {
+    fun recoveredCountOf(stats: LoopholeBlankStatsSnapshot, caseCode: String): Int {
         return stats.caseTally[caseCode] ?: 0
     }
 
     /** 区间合格率：落在合法区间的条数 / 总条数；总条数为 0 时回 0。 */
-    fun withinBoundsRate(stats: LoopholeBlankStats): Double {
+    fun withinBoundsRate(stats: LoopholeBlankStatsSnapshot): Double {
         if (stats.total == 0) {
             return 0.0
         }
@@ -75,18 +75,18 @@ object LoopholeBlankStats {
     }
 
     /** 未恢复条数：总数减已恢复；供台账追踪待补录项。 */
-    fun unrecoveredCount(stats: LoopholeBlankStats): Int {
+    fun unrecoveredCount(stats: LoopholeBlankStatsSnapshot): Int {
         return stats.total - stats.recoveredCount
     }
 
     /** 最大偏离样件值：偏离最大的兜底项最需要复核原始录入，优先排期。 */
-    fun maxDeviation(stats: LoopholeBlankStats): Double {
+    fun maxDeviation(stats: LoopholeBlankStatsSnapshot): Double {
         return stats.maxDeviation
     }
 
     /** 空批次零值统计。 */
-    private fun zero(): LoopholeBlankStats {
-        return LoopholeBlankStats(
+    private fun zero(): LoopholeBlankStatsSnapshot {
+        return LoopholeBlankStatsSnapshot(
             total = 0,
             recoveredCount = 0,
             withinBoundsCount = 0,

@@ -4,7 +4,7 @@ package io.legado.app.core.host.winnowerform
  * 箕身形制批次汇总。
  * 只统计已推算结果，不重新推算；空批次给出零值确定对象，不抛异常。
  */
-data class WinnowerFormStats(
+data class WinnowerFormSummary(
     val total: Int,
     val valid: Int,
     val invalid: Int,
@@ -33,7 +33,7 @@ object WinnowerFormStats {
      * 合格样本才进容量均值与篾条最大值；不合格样本产物为 0，混入均值会拉低基线，故剔除。
      * 空批次：均值与最大值均置 0，避免除零。
      */
-    fun summarize(results: List<WinnowerFormResult>): WinnowerFormStats {
+    fun summarize(results: List<WinnowerFormResult>): WinnowerFormSummary {
         val total = results.size
         val validResults = results.filter { it.code == FORM_OK }
         val valid = validResults.size
@@ -64,7 +64,7 @@ object WinnowerFormStats {
             val band = WinnowerFormHost.bandOf(r.capacityLiter)
             bandCounts[band] = (bandCounts[band] ?: 0) + 1
         }
-        return WinnowerFormStats(
+        return WinnowerFormSummary(
             total = total,
             valid = valid,
             invalid = invalid,

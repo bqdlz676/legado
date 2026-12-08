@@ -3,7 +3,7 @@
 package io.legado.app.core.host.dengsteelyform
 
 // 形制汇总结果：均值在空批时置零，避免上层除零读到 NaN。
-data class DengSteelyStats(
+data class DengSteelySummary(
     val total: Int,                  // 入注总条数
     val valid: Int,                  // 错误码为 OK 的条数
     val invalid: Int,                // 越界条数
@@ -20,7 +20,7 @@ class DengSteelyStats {
 
     // 汇总入口：只对有效模型求均值，越界条计入错误分布；
     // 为什么分开算：越界模型派生量为零，混入均值会把臂比间距拉低失真。
-    fun summarize(models: List<DengSteelyModel>): DengSteelyStats {
+    fun summarize(models: List<DengSteelyModel>): DengSteelySummary {
         val total = models.size
         // 错误码逐条归集，便于台账定位哪类越界最多。
         val tally = LinkedHashMap<Int, Int>()
@@ -55,7 +55,7 @@ class DengSteelyStats {
         val avgRatio = if (valid > 0) ratioSum / valid else 0.0
         val avgSpacing = if (valid > 0) spacingSum / valid else 0.0
 
-        return DengSteelyStats(
+        return DengSteelySummary(
             total = total,
             valid = valid,
             invalid = total - valid,
@@ -98,7 +98,7 @@ class DengSteelyStats {
 
     // 批质量评语：改进级建议为零且有效率达标才判稳；
     // 适用条件：只作台账注记，不回写任何模型字段。
-    fun verdict(stats: DengSteelyStats, advice: Map<String, Int>): String {
+    fun verdict(stats: DengSteelySummary, advice: Map<String, Int>): String {
         val improvements = advice["改进"] ?: 0
         return when {
             stats.valid == 0 -> "全批越界，需重修入参"

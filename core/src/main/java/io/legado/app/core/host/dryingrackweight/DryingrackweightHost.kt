@@ -88,7 +88,7 @@ class DryingrackweightHost {
             return WeightIssue(batch.id, WeightErr.ERR_NAN_MOISTURE, "含水率为非有限值")
         }
         if (batch.moisture < MOISTURE_LOW || batch.moisture > MOISTURE_HIGH) {
-            return WeightIssue(batch.id, WeightErr.MOISTURE_RANGE, "含水率超出 [0,100]")
+            return WeightIssue(batch.id, WeightErr.ERR_MOISTURE_RANGE, "含水率超出 [0,100]")
         }
         return null
     }

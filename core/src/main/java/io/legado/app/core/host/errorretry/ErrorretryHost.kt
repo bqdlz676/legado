@@ -34,8 +34,7 @@ class ErrorretryHost {
         private set
 
     /** 最近一次事件处置标记。 */
-    var lastMark: ErrorretryMark = ErrorretryMark.PLAIN
-        private set
+    private var lastMark: ErrorretryMark = ErrorretryMark.PLAIN
 
     /** 最近一次替代动作（无则空串，不做 null 兜底）。 */
     var lastHint: String = ""

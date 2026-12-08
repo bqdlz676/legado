@@ -63,7 +63,7 @@ object MoatStepStats {
     fun topStage(items: List<StageAssigned>): DefenseStage {
         val counts = countByStage(items)
         if (counts.values.all { it == 0 }) return DefenseStage.HANGTU
-        return counts.toList().maxWith(compareBy({ -it.second }, { it.first.ordinal })).first.first
+        return counts.toList().maxWith(compareBy({ -it.second }, { it.first.ordinal })).first
     }
 
     /** 阶差：最高阶名次减最低阶名次；空批次返回 0。 */
@@ -135,7 +135,7 @@ object MoatStepStats {
     /** 样本最少的阶；平票取阶序低者，空批次兜底夯土。 */
     fun stageWithFewest(items: List<StageAssigned>): DefenseStage {
         val counts = countByStage(items)
-        return counts.toList().minWith(compareBy({ it.second }, { it.first.ordinal })).first.first
+        return counts.toList().minWith(compareBy({ it.second }, { it.first.ordinal })).first
     }
 
     /** 边界分占比：边界样本 / 合法样本；无合法样本返回 0.0。 */

@@ -30,7 +30,7 @@ class SieveFrameStats {
         val tpMin = valid.minByOrNull { it.throughputPerHour }?.throughputPerHour ?: 0.0
         val weightSum = valid.sumOf { it.stripWeightG }
         val laborAvg = avg(valid.map { laborOf(it) })
-        val grades = valid.groupingBy { gradeOf(it) }.eachCount()
+        val grades = valid.mapNotNull { gradeOf(it) }.groupingBy { it }.eachCount()
         val breakdown = results.groupingBy { it.err }.eachCount()
         return Summary(
             results.size,

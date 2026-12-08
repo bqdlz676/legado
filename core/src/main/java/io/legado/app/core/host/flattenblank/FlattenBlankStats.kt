@@ -5,7 +5,7 @@ package io.legado.app.core.host.flattenblank
  * total：样本数；tempZero/pagesZero/pressureIllegal/noneCount：分类分桶；
  * blankCount：三种空态合计；blankRate：空态占比（整除百分比）。
  */
-data class FlattenBlankStats(
+data class FlattenBlankStatsSnapshot(
     val total: Int,
     val tempZeroCount: Int,
     val pagesZeroCount: Int,
@@ -21,7 +21,7 @@ class FlattenBlankStats {
     /** None 不计空态；其余三类均计入。 */
     fun isBlank(kind: FlattenBlankKind): Boolean = kind != FlattenBlankKind.None
 
-    fun summarize(models: List<FlattenBlankModel>): FlattenBlankStats {
+    fun summarize(models: List<FlattenBlankModel>): FlattenBlankStatsSnapshot {
         var tempZero = 0
         var pagesZero = 0
         var illegal = 0
@@ -36,7 +36,7 @@ class FlattenBlankStats {
         }
         val blank = tempZero + pagesZero + illegal
         val rate = if (models.isEmpty()) 0 else blank * 100 / models.size
-        return FlattenBlankStats(
+        return FlattenBlankStatsSnapshot(
             total = models.size,
             tempZeroCount = tempZero,
             pagesZeroCount = pagesZero,

@@ -96,7 +96,9 @@ class FanleafblankStats {
                 count = list.size,
             )
         }
-        return notes.sortedBy { it.sortKey }
+        return notes.sortedWith(
+            compareBy<BlankRepairNote> { it.sortKey.first }.thenBy { it.sortKey.second }
+        )
     }
 
     /** 队列首位：最优先补录的一类；空队列回 null。 */

@@ -16,7 +16,7 @@ package io.legado.app.core.host.rinseweight
  * @param waterFavorCount 容水段占比高于耗釉段的条目数
  * @param schemeLabel 本次方案中文注记
  */
-data class RinseWeightStats(
+data class RinseWeightSummary(
     val entryCount: Int,
     val avgScore: Double,
     val top1Score: Double,
@@ -30,10 +30,10 @@ data class RinseWeightStats(
 object RinseWeightStats {
 
     /** 单方案聚合主入口。 */
-    fun summarize(result: RinseRankResult): RinseWeightStats {
+    fun summarize(result: RinseRankResult): RinseWeightSummary {
         val entries = result.entries
         if (entries.isEmpty()) {
-            return RinseWeightStats(
+            return RinseWeightSummary(
                 entryCount = 0,
                 avgScore = 0.0,
                 top1Score = 0.0,
@@ -50,7 +50,7 @@ object RinseWeightStats {
         val avgGlaze = entries.sumOf { it.glazeShare } / entries.size
         val glazeFavor = entries.count { it.glazeShare > it.waterShare }
         val waterFavor = entries.count { it.waterShare > it.glazeShare }
-        return RinseWeightStats(
+        return RinseWeightSummary(
             entryCount = entries.size,
             avgScore = avgScore,
             top1Score = top1,

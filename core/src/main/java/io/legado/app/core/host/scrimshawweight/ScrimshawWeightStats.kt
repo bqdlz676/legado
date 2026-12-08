@@ -39,8 +39,8 @@ class ScrimshawWeightStats {
         finePriority: ScrimshawWeightResult
     ): Map<String, String> {
         return mapOf(
-            "balancedTop" to balanced.ranks.firstOrNull()?.id ?: "",
-            "fineTop" to finePriority.ranks.firstOrNull()?.id ?: "",
+            "balancedTop" to (balanced.ranks.firstOrNull()?.id ?: ""),
+            "fineTop" to (finePriority.ranks.firstOrNull()?.id ?: ""),
             "flipped" to (balanced.ranks.firstOrNull()?.id != finePriority.ranks.firstOrNull()?.id).toString()
         )
     }

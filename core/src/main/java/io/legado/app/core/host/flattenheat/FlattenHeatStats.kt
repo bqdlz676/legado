@@ -5,7 +5,7 @@ package io.legado.app.core.host.flattenheat
  * total：样本数；ready/degraded/empty/failedCount：四态分桶；scorchedCount：焦黄样本数；
  * averageTemp：非失败样本均温（整除）；maxTemp：非失败样本最高温。
  */
-data class FlattenHeatStats(
+data class FlattenHeatSummary(
     val total: Int,
     val readyCount: Int,
     val degradedCount: Int,
@@ -26,7 +26,7 @@ class FlattenHeatStats {
     private fun countable(model: FlattenHeatModel): Boolean =
         model.state != FlattenHeatState.Failed
 
-    fun summarize(models: List<FlattenHeatModel>): FlattenHeatStats {
+    fun summarize(models: List<FlattenHeatModel>): FlattenHeatSummary {
         var ready = 0
         var degraded = 0
         var empty = 0
@@ -50,7 +50,7 @@ class FlattenHeatStats {
             }
         }
         val average = if (counted == 0) 0 else sum / counted
-        return FlattenHeatStats(
+        return FlattenHeatSummary(
             total = models.size,
             readyCount = ready,
             degradedCount = degraded,

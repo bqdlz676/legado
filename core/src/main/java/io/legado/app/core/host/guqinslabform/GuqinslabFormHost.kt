@@ -1,8 +1,19 @@
 package io.legado.app.core.host.guqinslabform
 
 // 区间口径、贴界容差、弦长系数与错误码均定义在 Measure 的 companion object；
-// 同包跨类裸引用需显式导入其伴生成员，否则编译期解析不到这些常量。
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.*
+// 伴生成员只能逐条显式导入，不能 on-demand 通配导入。
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.LENGTH_MIN
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.LENGTH_MAX
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.SHOULDER_MIN
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.SHOULDER_MAX
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.THICK_MIN
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.THICK_MAX
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.STRING_RATIO
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.EDGE_TOLERANCE
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.CODE_NONFINITE
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.CODE_NEGATIVE
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.CODE_ZERO_LENGTH
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.CODE_OUT_OF_BOUNDS
 
 /**
  * 琴体形制主机：三项实测推面板面积、槽腹容积、有效弦长，越界以错误码收口。

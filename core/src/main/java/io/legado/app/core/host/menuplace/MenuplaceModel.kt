@@ -19,6 +19,9 @@ data class PlaceRect(
     /** 右边界 = x + width。 */
     val right: Int get() = x + width
 
+    /** 上边界 = y。 */
+    val top: Int get() = y
+
     /** 下边界 = y + height。 */
     val bottom: Int get() = y + height
 }
