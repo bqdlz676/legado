@@ -153,4 +153,21 @@ class InklotusHostTest {
         val emptySnap = InklotusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names lightness field`() {
+        val h = InklotusHost()
+        h.dispatch(InklotusEvent.SetLightness(Float.NaN))
+        assertTrue(h.reason!!.contains("墨淡"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InklotusHost()
+        h.dispatch(InklotusEvent.SetLightness(Float.POSITIVE_INFINITY))
+        h.dispatch(InklotusEvent.Reset)
+        assertEquals(InklotusStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InklotusMark.PLAIN, h.lastMark)
+    }
 }

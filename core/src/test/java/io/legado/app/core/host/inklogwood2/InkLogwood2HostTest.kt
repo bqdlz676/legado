@@ -201,4 +201,22 @@ class InkLogwood2HostTest {
         h.dispatch(Inklogwood2Event.SetHematin(0.7f))
         assertEquals(Logwood2Spec(chips = 10, hematinRatio = 0.7f), h.state.spec)
     }
+
+    @Test
+    fun `failed reason names hematin field`() {
+        val h = InkLogwood2Host()
+        h.dispatch(Inklogwood2Event.SetHematin(Float.NaN))
+        assertTrue(h.reason!!.contains("红比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkLogwood2Host()
+        h.dispatch(Inklogwood2Event.SetChips(8))
+        h.dispatch(Inklogwood2Event.SetHematin(Float.POSITIVE_INFINITY))
+        h.dispatch(Inklogwood2Event.Reset)
+        assertEquals(Inklogwood2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inklogwood2Mark.PLAIN, h.lastMark)
+    }
 }
