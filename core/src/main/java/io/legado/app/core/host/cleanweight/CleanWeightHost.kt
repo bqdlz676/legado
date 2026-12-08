@@ -157,35 +157,35 @@ object CleanWeightHost {
         )
     }
 
-    // 权重和：两段权重相加，供上层校验方案是否配比失衡；不必为 1，分解占比另行归一。
+    /** 权重和：两段权重相加，供上层校验方案是否配比失衡；不必为 1，分解占比另行归一。 */
     fun weightSum(scheme: WeightScheme): Double = scheme.cleanWeight + scheme.costWeight
 
-    // 按 id 取名次：查不到返回 -1，不抛异常；名次从 1 起。
+    /** 按 id 取名次：查不到返回 -1，不抛异常；名次从 1 起。 */
     fun rankOf(ranking: WeightRanking, id: String): Int =
         ranking.rows.firstOrNull { it.id == id }?.rank ?: -1
 
-    // 按 id 取分值：查不到返回 0.0，供单点核对。
+    /** 按 id 取分值：查不到返回 0.0，供单点核对。 */
     fun scoreOf(ranking: WeightRanking, id: String): Double =
         ranking.rows.firstOrNull { it.id == id }?.score ?: 0.0
 
-    // 方案是否对称：两段权重差小于 0.05 视为均衡配比，用于区分经验方案与偏置方案。
+    /** 方案是否对称：两段权重差小于 0.05 视为均衡配比，用于区分经验方案与偏置方案。 */
     fun isBalancedScheme(scheme: WeightScheme): Boolean =
         kotlin.math.abs(scheme.cleanWeight - scheme.costWeight) < 0.05
 
-    // 清单样本总数：空表为 0，供报表与问题清单对账。
+    /** 清单样本总数：空表为 0，供报表与问题清单对账。 */
     fun itemCount(items: List<CleanItem>): Int = items.size
 
-    // 坏样本数：与 issuesOf 同口径，供一眼看出清单清洗量。
+    /** 坏样本数：与 issuesOf 同口径，供一眼看出清单清洗量。 */
     fun badItemCount(items: List<CleanItem>): Int = issuesOf(items).size
 
-    // 可用方案数：目录内两套权重方案，供方案选择器列项。
+    /** 可用方案数：目录内两套权重方案，供方案选择器列项。 */
     fun schemeCount(): Int = 2
 
-    // 方案名清单：均衡与省篾优先，顺序固定，供下拉控件逐项渲染。
+    /** 方案名清单：均衡与省篾优先，顺序固定，供下拉控件逐项渲染。 */
     fun schemeNames(): List<String> =
         listOf(WeightSchemeCatalog.BALANCE.name, WeightSchemeCatalog.STRIP_FIRST.name)
 
-    // 便捷重载：按方案名取方案，k 缺省取前 3。
+    /** 便捷重载：按方案名取方案，k 缺省取前 3。 */
     fun evaluate(items: List<CleanItem>, schemeName: String, k: Int = 3): WeightRanking =
         evaluate(items, WeightSchemeCatalog.byName(schemeName), k)
 }

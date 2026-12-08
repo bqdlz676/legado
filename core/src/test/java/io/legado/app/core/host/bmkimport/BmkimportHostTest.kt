@@ -143,4 +143,27 @@ class BmkimportHostTest {
         assertEquals(0, snap["resetCount"])
     }
 
+    @Test
+    fun `lastHint 覆盖全好混杂全空全坏空文本五态`() {
+        val ready = host()
+        ready.dispatch(BmkimportEvent.Parse("0|1|甲", 1800L))
+        assertEquals("import.ok", ready.lastHint)
+
+        val partial = host()
+        partial.dispatch(BmkimportEvent.Parse("0|1|甲\n1|x|坏", 1801L))
+        assertEquals("import.partial-bad", partial.lastHint)
+
+        val allEmpty = host()
+        allEmpty.dispatch(BmkimportEvent.Parse("   \n  ", 1802L))
+        assertEquals("import.all-empty", allEmpty.lastHint)
+
+        val allBad = host()
+        allBad.dispatch(BmkimportEvent.Parse("x|1|甲\n0|-2|乙", 1803L))
+        assertEquals("import.all-bad", allBad.lastHint)
+
+        val emptyText = host()
+        emptyText.dispatch(BmkimportEvent.Parse("", 1804L))
+        assertEquals("import.empty-text", emptyText.lastHint)
+    }
+
 }
