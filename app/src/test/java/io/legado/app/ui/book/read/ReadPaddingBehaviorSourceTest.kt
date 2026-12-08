@@ -5,6 +5,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 阅读边距行为源码契约单测：滑杆回调顺序与进度状态自持、待处理正文编辑作用域不丢、
+ * 跟踪期锁区域动作且重置回配置默认、面板居中不遮页脚。
+ */
 class ReadPaddingBehaviorSourceTest {
 
     @Test

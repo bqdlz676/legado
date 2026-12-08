@@ -6,6 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 文本操作菜单源码契约单测：选区弹窗底部锚定在选中文本上方、阅读器弹窗取弹窗窗口坐标高度。
+ */
 class TextActionMenuSourceTest {
 
     @Test
