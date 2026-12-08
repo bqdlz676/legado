@@ -146,4 +146,41 @@ class AstromarkHostTest {
         val empty = AstromarkStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `last mark and reason track stage`() {
+        val ready = hostWith(star("a", 10))
+        assertEquals(MarkMark.PLAIN, ready.lastMark)
+        assertEquals(null, ready.reason)
+
+        val degraded = hostWith(star("  ", 5), star("ok", 20))
+        assertEquals(MarkMark.DEGRADED, degraded.lastMark)
+
+        val failed = hostWith(star("a", 10))
+        failed.dispatch(AstromarkEvent.DataMissing("星表断了"))
+        assertEquals(MarkMark.INVALID, failed.lastMark)
+        assertEquals("星表断了", failed.reason)
+    }
+
+    @Test
+    fun `event total accumulates and zero branches stay zero`() {
+        val h = hostWith(star("a", 10))
+        h.dispatch(AstromarkEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        val snap = h.stats.snapshot()
+        assertEquals(0, snap["dedupedCount"])
+        assertEquals(0, snap["unknownCount"])
+        assertEquals(0, snap["clampedCount"])
+    }
+
+    @Test
+    fun `mixed visible and invisible split counts`() {
+        val h = hostWith(star("v", 10), star("f", 90))
+        assertEquals(MarkStage.Ready, h.stage)
+        assertEquals(2, h.state.entries.size)
+        assertEquals(1, h.state.visibleCount)
+        assertEquals(1, h.state.invisibleCount)
+        assertEquals(12, h.state.entries[0].radius)
+        assertEquals(90, h.state.entries[0].opacity)
+    }
 }

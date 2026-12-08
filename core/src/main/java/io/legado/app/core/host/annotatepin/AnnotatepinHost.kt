@@ -11,11 +11,17 @@ package io.legado.app.core.host.annotatepin
  */
 class AnnotatepinHost {
 
-    /** 当前定位快照（不可变，外部只读）。 */
+    /**
+     * 当前定位快照（不可变，外部只读）。
+     * 快照只经事件入口更新，外部只读可防止定位结果被旁路改写。
+     */
     var state: PinState = PinState(PinPoint(0, 0), 0, 0)
         private set
 
-    /** 宿主显式状态。 */
+    /**
+     * 宿主显式状态。
+     * 四态显式暴露给接线侧判定，不在 Host 内部隐式流转。
+     */
     var stage: PinStage = PinStage.Empty
         private set
 
@@ -23,7 +29,10 @@ class AnnotatepinHost {
     var reason: String? = null
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /**
+     * 最近一次事件的处置标记。
+     * 标记随事件留痕，便于观测定位是否被钳制或判为非法。
+     */
     var lastMark: PinVerdict = PinVerdict.PLAIN
         private set
 
@@ -31,7 +40,10 @@ class AnnotatepinHost {
     var stats: AnnotatepinStats = AnnotatepinStats.Empty
         private set
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 所有迁移只走此入口收口，保证状态变更可追溯、可回放。
+     */
     fun dispatch(event: PinEvent): PinState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {

@@ -183,4 +183,29 @@ class AnnotationSearchHostTest {
         assertEquals(0, AnnotationSearchStats.Empty.snapshot()["normalized"])
         assertTrue(stats.snapshot().containsKey("ordered"))
     }
+
+    // 边界：无源数据上直接检索，不落 Failed，hits = 0，仍为 Empty。
+    @Test
+    fun `search on empty source yields zero hits and empty stage`() {
+        val host = AnnotationSearchHost()
+        val result = host.accept(AnnotationSearchEvent.Search("边城", SearchField.TEXT))
+        assertEquals(AnnotationSearchStage.Empty, host.stage())
+        assertEquals(0, result.state.hits)
+        assertTrue(result.state.rows.isEmpty())
+        assertEquals(AnnotationSearchMark.OK, result.mark)
+    }
+
+    // 边界：二次 DataReady 整体替换源数据，旧行不残留。
+    @Test
+    fun `data ready replaces previous source`() {
+        val host = seededHost()
+        host.accept(
+            AnnotationSearchEvent.DataReady(
+                listOf(row("n1", "新书", "新正文", "新笔记"))
+            ),
+        )
+        assertEquals(1, host.state().rows.size)
+        assertEquals("n1", host.state().rows.first().id)
+        assertEquals(AnnotationSearchStage.Ready, host.stage())
+    }
 }

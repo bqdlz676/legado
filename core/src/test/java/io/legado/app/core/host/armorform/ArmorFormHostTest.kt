@@ -216,4 +216,36 @@ class ArmorFormHostTest {
         assertEquals(null, ArmorFormStats.dominantBand(board))
         assertEquals(null, ArmorFormStats.dominantRigidity(board))
     }
+
+    @Test
+    fun `dominant failure and band pass rate settle on counts`() {
+        val items = listOf(
+            RawScales(100.0, 40.0, 5.0, 20.0),
+            RawScales(0.0, 40.0, 5.0, 2.0),
+            RawScales(100.0, 0.0, 5.0, 2.0),
+            RawScales(100.0, 40.0, 5.0, 120.0)
+        )
+        val board = ArmorFormStats.tally(items)
+        assertEquals(ArmorFormErrorCode.E_ZERO_DIM, ArmorFormStats.dominantFailure(board))
+        assertEquals(0.25, ArmorFormStats.bandPassRate(board, CoverageBand.HIGH), 1e-9)
+    }
+
+    @Test
+    fun `outcome extrema averages and dominant band rigidity`() {
+        val items = listOf(
+            RawScales(100.0, 40.0, 5.0, 20.0),
+            RawScales(80.0, 30.0, 4.0, 10.0)
+        )
+        val board = ArmorFormStats.tally(items)
+        assertEquals(2, board.okCount)
+        assertEquals(0.8375, board.avgCoverage, 1e-9)
+        assertEquals(0.8375, board.avgMobility, 1e-9)
+        assertEquals(5.25, board.avgEqThickness, 1e-9)
+        assertEquals(0.8, board.minCoverage, 1e-9)
+        assertEquals(0.875, board.maxCoverage, 1e-9)
+        assertEquals(0.8, board.minMobility, 1e-9)
+        assertEquals(0.875, board.maxMobility, 1e-9)
+        assertEquals(CoverageBand.HIGH, ArmorFormStats.dominantBand(board))
+        assertEquals(Rigidity.MID, ArmorFormStats.dominantRigidity(board))
+    }
 }
