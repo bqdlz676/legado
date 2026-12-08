@@ -2,7 +2,6 @@ package io.legado.app.ui.main.bookshelf
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -63,7 +62,7 @@ class ShelfOverlayGuardTest {
 
         assertFalse("首帧关闭守卫位必须保持 false", transition.hasOpened)
         assertEquals(ShelfSearch.LifecycleAction.Idle, transition.action)
-        assertTrue("首帧关闭不得触发 attach", recorder.attachedArgs.isEmpty())
+        assertEquals(emptyList<Pair<String?, String?>>(), recorder.attachedArgs)
         assertEquals("首帧关闭不得触发 detach（冷启空挂接后立刻被取消的回归）", 0, recorder.detachedCount)
     }
 
@@ -75,7 +74,7 @@ class ShelfOverlayGuardTest {
         val transition = ShelfSearch.overlayTransition(isOpen = true, hasOpened = false)
         drive(transition, recorder)
 
-        assertTrue("打开后守卫位必须置 true", transition.hasOpened)
+        assertEquals(true, transition.hasOpened)
         assertEquals(ShelfSearch.LifecycleAction.Attach, transition.action)
         assertEquals(listOf<Pair<String?, String?>>(null to null), recorder.attachedArgs)
         assertEquals("打开分支不得触发 detach", 0, recorder.detachedCount)
@@ -92,7 +91,7 @@ class ShelfOverlayGuardTest {
         assertFalse("关闭后守卫位必须复位 false", transition.hasOpened)
         assertEquals(ShelfSearch.LifecycleAction.Detach, transition.action)
         assertEquals("曾打开后关闭必须触发一次 detach", 1, recorder.detachedCount)
-        assertTrue("关闭分支不得触发 attach", recorder.attachedArgs.isEmpty())
+        assertEquals(emptyList<Pair<String?, String?>>(), recorder.attachedArgs)
     }
 
     // 4. 序列桩：打开 → 关闭 → 再次关闭（effect 重跑 / 重组二次观察关闭态）。守卫位复位后
@@ -128,7 +127,7 @@ class ShelfOverlayGuardTest {
         val transition = ShelfSearch.overlayTransition(isOpen = true, hasOpened = true)
         drive(transition, recorder)
 
-        assertTrue("重复打开守卫位保持 true", transition.hasOpened)
+        assertEquals(true, transition.hasOpened)
         assertEquals(ShelfSearch.LifecycleAction.Attach, transition.action)
         assertEquals("重复打开不得触发 detach", 0, recorder.detachedCount)
     }

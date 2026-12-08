@@ -5,16 +5,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * RSS 源导入比对验收：请求闸门单次放行；查询按批次分块、重复键去重；已有源按导入顺序回位、
+ * 未命中置 null；按更新时间挑新增 / 更新、当前或更旧不选；空导入不触库，已有源与选中清单均为空。
+ */
 class RssSourceImportComparisonTest {
 
     @Test
     fun `only the first import request starts`() {
         val gate = RssSourceImportRequestGate()
 
-        assertTrue(gate.tryStart())
+        assertEquals(true, gate.tryStart())
         assertFalse(gate.tryStart())
     }
 
@@ -86,8 +89,8 @@ class RssSourceImportComparisonTest {
         }
 
         assertEquals(0, queryCount)
-        assertTrue(comparison.existingSources.isEmpty())
-        assertTrue(comparison.selectStatus.isEmpty())
+        assertEquals(emptyList<RssSource?>(), comparison.existingSources)
+        assertEquals(emptyList<Boolean>(), comparison.selectStatus)
     }
 
     @Test

@@ -1,6 +1,9 @@
 package io.legado.app.ui.main.discover
 
+import io.legado.app.ui.card.BattleCardData
+import io.legado.app.ui.card.ClassicBook
 import io.legado.app.ui.card.HeroKind
+import io.legado.app.ui.card.TopicCardData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -88,11 +91,11 @@ class DiscoverViewModelTest {
         assertEquals(RegionStatus.LOADING, state.topic.status)
         assertEquals(RegionStatus.LOADING, state.hero.status)
         assertEquals(RegionStatus.LOADING, state.notebook.status)
-        assertTrue(state.battle.items.isEmpty())
-        assertTrue(state.classic.items.isEmpty())
-        assertTrue(state.topic.items.isEmpty())
-        assertTrue(state.hero.items.isEmpty())
-        assertTrue(state.notebook.items.isEmpty())
+        assertEquals(emptyList<BattleCardData>(), state.battle.items)
+        assertEquals(emptyList<ClassicBook>(), state.classic.items)
+        assertEquals(emptyList<TopicCardData>(), state.topic.items)
+        assertEquals(emptyList<HeroCardDraft>(), state.hero.items)
+        assertEquals(emptyList<NotebookEntryCard>(), state.notebook.items)
         assertFalse(state.battle.offline)
         assertEquals("", state.battle.errorMessage)
     }
@@ -129,7 +132,7 @@ class DiscoverViewModelTest {
         assertEquals(RegionStatus.EMPTY, state.topic.status)
         assertEquals(RegionStatus.EMPTY, state.hero.status)
         assertEquals(RegionStatus.EMPTY, state.notebook.status)
-        assertTrue(state.battle.items.isEmpty())
+        assertEquals(emptyList<BattleCardData>(), state.battle.items)
         // 生字本区口径：不是「零卡」，而是恒带一张入口卡，空态由 count==0 表达（本区只计数、
         // 不做掌握态判定）。这是 B6-05 装配时要注意的：EMPTY 状态也有一张卡，壳层不得再叠空态卡。
         assertEquals(1, state.notebook.items.size)
@@ -152,7 +155,7 @@ class DiscoverViewModelTest {
         model.refreshHero()
         val state = model.heroState()
         assertEquals(RegionStatus.EMPTY, state.status)
-        assertTrue(state.items.isEmpty())
+        assertEquals(emptyList<HeroCardDraft>(), state.items)
         assertFalse(state.offline)
         assertEquals("", state.errorMessage)
     }
@@ -174,8 +177,8 @@ class DiscoverViewModelTest {
         model.refreshHero()
         val state = model.heroState()
         assertEquals(RegionStatus.OFFLINE, state.status)
-        assertTrue(state.offline)
-        assertTrue(state.items.isEmpty())
+        assertEquals(true, state.offline)
+        assertEquals(emptyList<HeroCardDraft>(), state.items)
         assertEquals(SourceOrigin.WEAK_NETWORK, state.origin)
         assertEquals("read timed out", state.errorMessage)
     }
@@ -264,7 +267,7 @@ class DiscoverViewModelTest {
         model.refreshClassic()
         val state = model.classicState()
         assertEquals(RegionStatus.EMPTY, state.status)
-        assertTrue(state.items.isEmpty())
+        assertEquals(emptyList<ClassicBook>(), state.items)
         assertEquals(2, state.dropped)
     }
 
