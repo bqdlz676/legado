@@ -227,7 +227,7 @@ class RssSourceImportTest {
 
         assertEquals("Old feed", candidate.original.sourceName)
         assertEquals("New feed", candidate.replaced?.sourceName)
-        assertTrue(candidate.canImport(useReplacement = true))
+        assertEquals(true, candidate.canImport(useReplacement = true))
     }
 
     @Test
@@ -275,8 +275,8 @@ class RssSourceImportTest {
         assertEquals(null, candidate.replaced)
         assertTrue(candidate.replacedJson?.contains("\"sourceUrl\"") == true)
         assertTrue(candidate.replacementError?.isNotBlank() == true)
-        assertTrue(candidate.canImport(useReplacement = false))
-        assertTrue(!candidate.canImport(useReplacement = true))
+        assertEquals(true, candidate.canImport(useReplacement = false))
+        assertEquals(false, candidate.canImport(useReplacement = true))
     }
 
     @Test

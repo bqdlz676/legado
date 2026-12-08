@@ -1,8 +1,8 @@
 package io.legado.app.ui.components
 
 import io.legado.app.ui.components.contract.ComponentVisualState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -25,7 +25,7 @@ class InkEmptyStateRetryGateTest {
             loading = false,
         )
 
-        assertTrue("离线空态「重试」作为恢复入口必须可点", allowed)
+        assertEquals(true, allowed, "离线空态「重试」作为恢复入口必须可点")
     }
 
     @Test
@@ -79,6 +79,6 @@ class InkEmptyStateRetryGateTest {
             loading = false,
         )
 
-        assertTrue("EMPTY 态沿用旧口径可点，本单不动其语义", allowed)
+        assertEquals(true, allowed, "EMPTY 态沿用旧口径可点，本单不动其语义")
     }
 }

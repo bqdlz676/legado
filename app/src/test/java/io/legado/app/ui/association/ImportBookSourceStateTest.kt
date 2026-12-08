@@ -46,7 +46,7 @@ class ImportBookSourceStateTest {
         val update = ImportBookSourceStatus(isNew = false, isUpdate = true)
         val existing = ImportBookSourceStatus(isNew = false, isUpdate = false)
 
-        assertTrue(resolveImportSourceSelection(update, manualSelection = null))
+        assertEquals(true, resolveImportSourceSelection(update, manualSelection = null))
         assertFalse(resolveImportSourceSelection(existing, manualSelection = null))
     }
 
@@ -58,7 +58,7 @@ class ImportBookSourceStateTest {
         assertFalse(resolveImportSourceSelection(newSource, manualSelection = false))
         assertFalse(resolveImportSourceSelection(existing, manualSelection = false))
         assertFalse(resolveImportSourceSelection(newSource, manualSelection = false))
-        assertTrue(resolveImportSourceSelection(existing, manualSelection = true))
+        assertEquals(true, resolveImportSourceSelection(existing, manualSelection = true))
     }
 
     @Test
@@ -309,7 +309,7 @@ class ImportBookSourceStateTest {
     @Test
     fun `reimport explicitly selects same timestamp source while allowing cancellation`() {
         val same = ImportBookSourceStatus(isNew = false, isUpdate = false)
-        assertTrue(resolveImportSourceSelection(same, manualSelection = null, selectExisting = true))
+        assertEquals(true, resolveImportSourceSelection(same, manualSelection = null, selectExisting = true))
         assertFalse(resolveImportSourceSelection(same, manualSelection = false, selectExisting = true))
     }
 

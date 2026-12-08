@@ -190,7 +190,7 @@ class CrossingV1BaselineTest {
         )
         assertEquals(2.0, outcome.attackerLoss, 1e-9)
         assertEquals(2.0, outcome.defenderLoss, 1e-9)
-        assertTrue(outcome.attackerWon)
+        assertEquals(true, outcome.attackerWon)
         assertFalse(outcome.defenderRetreated)
     }
 
@@ -206,7 +206,7 @@ class CrossingV1BaselineTest {
         )
         assertEquals(4.0 * 100.0 / 300.0, outcome.attackerLoss, 1e-9)
         assertEquals(4.0 * 200.0 / 300.0, outcome.defenderLoss, 1e-9)
-        assertTrue(outcome.attackerWon)
+        assertEquals(true, outcome.attackerWon)
     }
 
     @Test
@@ -223,7 +223,7 @@ class CrossingV1BaselineTest {
         assertEquals(4.0 * 150.0 / 250.0, outcome.attackerLoss, 1e-9)
         assertEquals(4.0 * 100.0 / 250.0, outcome.defenderLoss, 1e-9)
         assertFalse(outcome.attackerWon)
-        assertTrue(outcome.defenderRetreated)
+        assertEquals(true, outcome.defenderRetreated)
     }
 
     // ── 维度 3：确定性推演场景（HOLD 平场三回合）────────────────
@@ -242,7 +242,7 @@ class CrossingV1BaselineTest {
 
         // HOLD 零行军：marchCells=0 → 不扣补给、不增疲劳（MoraleSystem.kt:34-40）。
         controller.corps.forEach { c ->
-            assertTrue("维度=兵力存活：${c.id} 应存活", c.alive)
+            assertEquals(true, c.alive, "维度=兵力存活：${c.id} 应存活")
             assertEquals("维度=疲劳：${c.id} 疲劳保持 0", 0.0, c.fatigue, 1e-9)
             assertEquals("维度=补给：${c.id} 补给保持 5", 5, c.supply)
         }
@@ -354,7 +354,7 @@ class CrossingV1BaselineTest {
         val near = CampaignController.load(NEAR_JSON, flatPlainRaster())
         near.step()
         val nearView = near.snapshot().corps.first { it.id == "b1" }
-        assertTrue("近距离敌军应被标记观测", nearView.observed)
+        assertEquals(true, nearView.observed, "近距离敌军应被标记观测")
         assertEquals("内部出口：刚目睹半径为 0", 0, near.reportRadiusCells("b1"))
         assertNull("v1 已观测视图同样未下发半径字段", nearView.reportRadiusCells)
         assertNull(nearView.blindZoneLabel)

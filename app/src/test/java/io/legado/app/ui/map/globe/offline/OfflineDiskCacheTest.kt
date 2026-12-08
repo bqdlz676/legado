@@ -53,7 +53,7 @@ class OfflineDiskCacheTest {
         assertEquals(TextureKind.entries.size, resolutions.size)
         resolutions.forEach { res ->
             assertFalse("${res.kind} 目录被删后仍报真实纹理", res.status.hasRealTexture)
-            assertTrue(res.useFallback)
+            assertEquals(true, res.useFallback)
             assertNotNull(res.fallback)
             assertTrue(res.fallback.ordinal >= 0)
         }
@@ -81,7 +81,7 @@ class OfflineDiskCacheTest {
 
         val res = reloaded.resolve(TextureKind.STAR_SKY)
         assertFalse("0 字节损坏标记不应判为真实缓存", res.status.hasRealTexture)
-        assertTrue(res.useFallback)
+        assertEquals(true, res.useFallback)
         assertNotNull(res.fallback)
         assertEquals(FallbackKind.PROCEDURAL_STAR_FIELD, res.fallback)
     }
@@ -97,7 +97,7 @@ class OfflineDiskCacheTest {
         val cache = TextureCache(baseDir = blocked)
         // 改坏推演：writeMarker 若不吞 IOException/SecurityException，下一行 record 直接抛红。
         cache.record(TextureKind.DAY_SATELLITE, AssetStatus.READY_CACHED, "handle")
-        assertTrue(cache.isDiskFault)
+        assertEquals(true, cache.isDiskFault)
 
         val reloaded = OfflineFallback(cache)
         reloaded.online = false
@@ -107,7 +107,7 @@ class OfflineDiskCacheTest {
         assertEquals(TextureKind.entries.size, resolutions.size)
         resolutions.forEach { res ->
             assertFalse("目录不可写时不应留下真实纹理缓存", res.status.hasRealTexture)
-            assertTrue(res.useFallback)
+            assertEquals(true, res.useFallback)
             assertNotNull(res.fallback)
         }
     }
