@@ -1,14 +1,5 @@
 package io.legado.app.core.host.typeblank2
 
-/** 最近一次事件的处置标记；模块内可见，不对外暴露动作。 */
-internal enum class Typeblank2Mark {
-    PLAIN,
-    OK,
-    DEGRADED,
-    EMPTY,
-    FAIL,
-}
-
 /**
  * 排版空态评估器（纯 JVM，可单测，整数口径）。
  *
@@ -37,10 +28,6 @@ class Typeblank2Host {
     var stats: Typeblank2Stats = Typeblank2Stats.Empty
         private set
 
-    /** 最近一次事件处置标记。 */
-    private var lastMark: Typeblank2Mark = Typeblank2Mark.PLAIN
-        private set
-
     /** 最近一次可读提示码（无则空串，不做 null 兜底）。 */
     var lastHint: String = ""
         private set
@@ -65,7 +52,6 @@ class Typeblank2Host {
         if (fontPx < 0 || ratioPerMille < 0 || viewportHeightPx < 0) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             history.add(invalidResult(fontPx, ratioPerMille, viewportHeightPx, nowMs))
-            lastMark = Typeblank2Mark.FAIL
             lastHint = "type.input.invalid"
             refreshHostState()
             return snapshot()
@@ -86,10 +72,6 @@ class Typeblank2Host {
             Typeblank2Scene.FONT_OUT_OF_RANGE -> stats.copy(fontCount = stats.fontCount + 1)
             Typeblank2Scene.LINE_RATIO_INVALID -> stats.copy(ratioCount = stats.ratioCount + 1)
             Typeblank2Scene.VIEWPORT_TOO_SMALL -> stats.copy(viewportCount = stats.viewportCount + 1)
-        }
-        lastMark = when (scene) {
-            Typeblank2Scene.NONE -> Typeblank2Mark.OK
-            else -> Typeblank2Mark.EMPTY
         }
         lastHint = advice.copyKey
         refreshHostState()
@@ -153,7 +135,6 @@ class Typeblank2Host {
     private fun onReset(): Typeblank2State {
         history.clear()
         stats = stats.copy(resetCount = stats.resetCount + 1)
-        lastMark = Typeblank2Mark.PLAIN
         lastHint = ""
         refreshHostState()
         return snapshot()

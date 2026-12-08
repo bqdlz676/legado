@@ -15,7 +15,6 @@ class RingpitchweightHost {
 
     /** 最近一次入参留存：切换权重方案时用同一批样本重排，避免界面二次录入。 */
     private var lastSamples: List<RingpitchSample> = emptyList()
-    private var lastScheme: WeightScheme = WeightScheme.BALANCED
     private var lastTopK: Int = 0
 
     fun state(): RingpitchweightState = currentState
@@ -54,7 +53,6 @@ class RingpitchweightHost {
             return currentState
         }
         lastSamples = samples
-        lastScheme = scheme
         lastTopK = topK
         currentState = produceRanked(samples, topK, scheme)
         stats = when (currentState) {

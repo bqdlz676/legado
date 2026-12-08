@@ -1,13 +1,5 @@
 package io.legado.app.core.host.typetrack
 
-/** 最近一次事件的处置标记；内部封闭，不对外暴露动作。 */
-internal enum class TypetrackMark {
-    PLAIN,
-    OK,
-    DEGRADED,
-    FAIL,
-}
-
 /**
  * 字距量宽器（纯 JVM，可单测，整数运算）。
  *
@@ -38,10 +30,6 @@ class TypetrackHost {
     var stats: TypetrackStats = TypetrackStats.Empty
         private set
 
-    /** 最近一次事件处置标记。 */
-    private var lastMark: TypetrackMark = TypetrackMark.PLAIN
-        private set
-
     private val history: MutableList<TypetrackResult> = mutableListOf()
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
@@ -62,7 +50,6 @@ class TypetrackHost {
         if (fontPx <= 0 || glyphCount < 0) {
             stats = stats.copy(failedCount = stats.failedCount + 1)
             history.add(invalidResult(mode, glyphCount, fontPx, nowMs))
-            lastMark = TypetrackMark.FAIL
             refreshHostState()
             return snapshot()
         }
@@ -85,10 +72,6 @@ class TypetrackHost {
         }
         if (earlyWrap) {
             stats = stats.copy(earlyWrapCount = stats.earlyWrapCount + 1)
-        }
-        lastMark = when {
-            glyphCount == 0 -> TypetrackMark.DEGRADED
-            else -> TypetrackMark.OK
         }
         refreshHostState()
         return snapshot()
@@ -114,7 +97,6 @@ class TypetrackHost {
     private fun onReset(): TypetrackState {
         history.clear()
         stats = stats.copy(resetCount = stats.resetCount + 1)
-        lastMark = TypetrackMark.PLAIN
         refreshHostState()
         return snapshot()
     }

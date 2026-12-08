@@ -1,13 +1,5 @@
 package io.legado.app.core.host.typescale
 
-/** 最近一次事件的处置标记；模块内可见，不对外暴露动作。 */
-internal enum class TypescaleMark {
-    PLAIN,
-    OK,
-    DEGRADED,
-    FAIL,
-}
-
 /**
  * 竖排字号分级器（纯 JVM，可单测，整数运算）。
  *
@@ -38,10 +30,6 @@ class TypescaleHost {
     var stats: TypescaleStats = TypescaleStats.Empty
         private set
 
-    /** 最近一次事件处置标记。 */
-    private var lastMark: TypescaleMark = TypescaleMark.PLAIN
-        private set
-
     private val history: MutableList<TypescaleResult> = mutableListOf()
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
@@ -61,7 +49,6 @@ class TypescaleHost {
         if (baseFontPx <= 0 || baseFontPx > MAX_BASE_FONT || level < MIN_LEVEL || level > MAX_LEVEL) {
             stats = stats.copy(failedCount = stats.failedCount + 1)
             history.add(invalidResult(baseFontPx, level, nowMs))
-            lastMark = TypescaleMark.FAIL
             refreshHostState()
             return snapshot()
         }
@@ -84,7 +71,6 @@ class TypescaleHost {
         } else {
             stats.copy(readyCount = stats.readyCount + 1)
         }
-        lastMark = if (edge) TypescaleMark.DEGRADED else TypescaleMark.OK
         refreshHostState()
         return snapshot()
     }
@@ -112,7 +98,6 @@ class TypescaleHost {
     private fun onReset(): TypescaleState {
         history.clear()
         stats = stats.copy(resetCount = stats.resetCount + 1)
-        lastMark = TypescaleMark.PLAIN
         refreshHostState()
         return snapshot()
     }

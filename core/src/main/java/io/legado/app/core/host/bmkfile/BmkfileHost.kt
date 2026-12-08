@@ -1,14 +1,5 @@
 package io.legado.app.core.host.bmkfile
 
-/** 最近一次事件的处置标记；模块内可见，不对外暴露动作。 */
-internal enum class BmkfileMark {
-    PLAIN,
-    ACCEPTED,
-    BATCH,
-    EMPTY,
-    FAIL,
-}
-
 /**
  * 文件名规划迁移器（纯 JVM，可单测）。
  *
@@ -37,10 +28,6 @@ class BmkfileHost {
     var stats: BmkfileStats = BmkfileStats.Empty
         private set
 
-    /** 最近一次事件处置标记。 */
-    private var lastMark: BmkfileMark = BmkfileMark.PLAIN
-        private set
-
     /** 最近一次可读提示码（无则空串，不做 null 兜底）。 */
     var lastHint: String = ""
         private set
@@ -62,7 +49,6 @@ class BmkfileHost {
             stats = stats.copy(invalidRuleCount = stats.invalidRuleCount + 1)
             val plan = invalidPlan(ruleCheck, nowMs)
             history.add(plan)
-            lastMark = BmkfileMark.FAIL
             lastHint = ruleCheck
             refreshHostState()
             return snapshot()
@@ -96,11 +82,6 @@ class BmkfileHost {
             batchPlanCount = stats.batchPlanCount + if (needBatch) 1 else 0,
             singlePlanCount = stats.singlePlanCount + if (needBatch) 0 else 1,
         )
-        lastMark = when {
-            lineCount == 0 -> BmkfileMark.EMPTY
-            needBatch -> BmkfileMark.BATCH
-            else -> BmkfileMark.ACCEPTED
-        }
         lastHint = when {
             lineCount == 0 -> "file.empty-text"
             needBatch -> "file.need-batch"
@@ -214,7 +195,6 @@ class BmkfileHost {
     private fun onReset(): BmkfileState {
         history.clear()
         stats = stats.copy(resetCount = stats.resetCount + 1)
-        lastMark = BmkfileMark.PLAIN
         lastHint = ""
         refreshHostState()
         return snapshot()

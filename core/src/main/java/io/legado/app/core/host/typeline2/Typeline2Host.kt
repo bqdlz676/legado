@@ -1,13 +1,5 @@
 package io.legado.app.core.host.typeline2
 
-/** 最近一次事件的处置标记；模块内可见，不对外暴露动作。 */
-internal enum class Typeline2Mark {
-    PLAIN,
-    OK,
-    DEGRADED,
-    FAIL,
-}
-
 /**
  * 字号 × 行距倍率分行器（纯 JVM，可单测，整数运算）。
  *
@@ -38,10 +30,6 @@ class Typeline2Host {
     var stats: Typeline2Stats = Typeline2Stats.Empty
         private set
 
-    /** 最近一次事件处置标记。 */
-    private var lastMark: Typeline2Mark = Typeline2Mark.PLAIN
-        private set
-
     private val history: MutableList<Typeline2Result> = mutableListOf()
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。为什么：先打点再收口，保证事件计数不漏，判定口径单一收口在 Host。 */
@@ -63,7 +51,6 @@ class Typeline2Host {
         if (inputInvalid) {
             stats = stats.copy(failedCount = stats.failedCount + 1)
             history.add(invalidResult(fontPx, ratioPerMille, viewportHeightPx, nowMs))
-            lastMark = Typeline2Mark.FAIL
             refreshHostState()
             return snapshot()
         }
@@ -72,7 +59,6 @@ class Typeline2Host {
         if (lineHeightPx <= 0) {
             stats = stats.copy(failedCount = stats.failedCount + 1)
             history.add(invalidResult(fontPx, ratioPerMille, viewportHeightPx, nowMs))
-            lastMark = Typeline2Mark.FAIL
             refreshHostState()
             return snapshot()
         }
@@ -81,7 +67,6 @@ class Typeline2Host {
         if (linesPerPage == 0) {
             stats = stats.copy(failedCount = stats.failedCount + 1)
             history.add(invalidResult(fontPx, ratioPerMille, viewportHeightPx, nowMs))
-            lastMark = Typeline2Mark.FAIL
             refreshHostState()
             return snapshot()
         }
@@ -103,7 +88,6 @@ class Typeline2Host {
         } else {
             stats.copy(readyCount = stats.readyCount + 1)
         }
-        lastMark = if (edge) Typeline2Mark.DEGRADED else Typeline2Mark.OK
         refreshHostState()
         return snapshot()
     }
@@ -122,7 +106,6 @@ class Typeline2Host {
     private fun onReset(): Typeline2State {
         history.clear()
         stats = stats.copy(resetCount = stats.resetCount + 1)
-        lastMark = Typeline2Mark.PLAIN
         refreshHostState()
         return snapshot()
     }
