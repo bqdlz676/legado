@@ -237,7 +237,8 @@ class BirdcageformHostTest {
         assertEquals(13, s.minBars)
         assertEquals(108000.0 * PI, s.maxVolume, 1e-6)
         assertEquals(40000.0 * PI, s.minVolume, 1e-6)
-        assertEquals(68000.0 * PI, s.volumeSpread(s), 1e-6)
+        // 契约补码线虚构成员：volumeSpread 是 BirdcageformStats 计算器方法（接 summary 参数），并非 Summary 属性；已按主源实际 API 改写，未新增主源成员。
+        assertEquals(68000.0 * PI, BirdcageformStats.volumeSpread(s), 1e-6)
         assertEquals(1.0, BirdcageformStats.validityRate(s), 1e-9)
         assertEquals(1.0, BirdcageformStats.validRatio(s), 1e-9)
         assertEquals(148000.0 * PI / 32.0, BirdcageformStats.volumePerBar(s), 1e-6)

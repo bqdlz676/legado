@@ -209,7 +209,10 @@ class QuiverBlankHostTest {
     @Test
     fun `first sanitized direct sanitize`() {
         val cases = listOf(okCase(), BlankCase(100.0, 40.0, 0.0, 20.0))
-        assertEquals(100.0, QuiverBlankHost.firstSanitized(cases)?.length, 1e-9)
+        // 笔误回正：firstSanitized 返回可空 BlankCase?，长度是 Double；先 assertNotNull 再取非空长度，避免 Double? 传给 Double 形参，未新增主源成员。
+        val first = QuiverBlankHost.firstSanitized(cases)
+        assertNotNull(first)
+        assertEquals(100.0, first!!.length, 1e-9)
         assertEquals(null, QuiverBlankHost.firstSanitized(emptyList()))
 
         val nan = BlankCase(Double.NaN, Double.NaN, Double.NaN, Double.NaN)

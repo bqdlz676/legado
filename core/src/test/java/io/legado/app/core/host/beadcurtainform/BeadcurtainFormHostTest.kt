@@ -180,9 +180,10 @@ class BeadcurtainFormHostTest {
 
     @Test
     fun `labelFor 三档密度落档`() {
-        assertEquals(BeadcurtainFormLabel.SPARSE, h().labelFor(0.01))
-        assertEquals(BeadcurtainFormLabel.EVEN, h().labelFor(0.10))
-        assertEquals(BeadcurtainFormLabel.DENSE, h().labelFor(0.50))
+        // 笔误回正：本地工厂名为 host()，原误写成 h()；按主源实际 API 改写，未新增主源成员。
+        assertEquals(BeadcurtainFormLabel.SPARSE, host().labelFor(0.01))
+        assertEquals(BeadcurtainFormLabel.EVEN, host().labelFor(0.10))
+        assertEquals(BeadcurtainFormLabel.DENSE, host().labelFor(0.50))
     }
 
     @Test

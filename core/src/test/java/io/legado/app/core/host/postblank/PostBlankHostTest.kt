@@ -170,8 +170,9 @@ class PostBlankHostTest {
         val stops = listOf(
             stop("甲", x = Double.NaN, y = 0.0, miles = 1.0),
             stop("乙", x = 0.0, y = 0.0, miles = Double.NaN),
-            stop("丙", label = "同名", miles = 1.0),
-            stop("丁", label = "同名", miles = 2.0),
+            // 笔误回正：stop 的首参 label 已按位置传入，重复再写 label = 会触发同一实参重复；按主源签名改为位置传参，未新增主源成员。
+            stop("同名", miles = 1.0),
+            stop("同名", miles = 2.0),
             stop("戊", miles = 3.0)
         )
         val inspection = PostBlankHost.inspect(stops)

@@ -159,7 +159,8 @@ class WeightHostTest {
         assertTrue(a.isWarpLeanDensity())
         assertFalse(a.isWeftLeanDensity())
         assertEquals("常规", a.densityCategory())
-        assertTrue(WeightSpec.schemeWeightsValid(WeightSpec.WeightScheme.WARP_LEAN))
+        // 契约补码线虚构成员：schemeWeightsValid 是 WeightSpec 实例方法（非伴生静态）；已按主源实际 API 改为实例调用，未新增主源成员。
+        assertTrue(a.schemeWeightsValid(WeightSpec.WeightScheme.WARP_LEAN))
         assertTrue(a.validate() == WeightSpec.WeightCode.OK)
         assertTrue(a.diagnostics().isEmpty())
     }

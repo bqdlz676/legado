@@ -151,17 +151,22 @@ class DuskstepHostTest {
         val h = host()
         assertTrue(h.describe(boundaries()).contains("300"))
         assertEquals(SegmentLabel.DAY, SegmentLabel.byOrdinal(2))
-        assertTrue(DuskstepStats().summarize(h.plan(boundaries())).isComplete)
+        // 契约补码线虚构成员：isComplete 是 DuskstepStats 计算器方法（接 stats 参数），并非 StepStats 属性；已按主源实际 API 改写，未新增主源成员。
+        val calc = DuskstepStats()
+        val stats = calc.summarize(h.plan(boundaries()))
+        assertTrue(calc.isComplete(stats))
     }
 
     @Test
     fun `昼夜差昼长暮色占比与最长段`() {
-        val stats = DuskstepStats().summarize(host().plan(boundaries()))
-        assertEquals(-120, stats.nightMinusDay)
-        assertTrue(stats.isDayLonger)
-        assertTrue(!stats.isNightLonger)
-        assertEquals(240, stats.twilightTotal)
-        assertEquals(1.0 / 6.0, stats.twilightShare, 1e-9)
+        val calc = DuskstepStats()
+        val stats = calc.summarize(host().plan(boundaries()))
+        // 契约补码线虚构成员：nightMinusDay/isDayLonger/isNightLonger/twilightTotal/twilightShare 均为计算器方法（接 stats 参数），非 StepStats 属性；已按主源实际 API 改写，未新增主源成员。
+        assertEquals(-120, calc.nightMinusDay(stats))
+        assertTrue(calc.isDayLonger(stats))
+        assertTrue(!calc.isNightLonger(stats))
+        assertEquals(240, calc.twilightTotal(stats))
+        assertEquals(1.0 / 6.0, calc.twilightShare(stats), 1e-9)
         assertEquals(SegmentLabel.DAY, stats.longestLabel)
     }
 }

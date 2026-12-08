@@ -204,7 +204,8 @@ class BeacontowerFormHostTest {
         assertEquals(BeaconFormStats.totalBurn(results), summary.totalBurnMinutes, 1e-9)
         assertEquals(BeaconFormStats.averagePlume(results), summary.meanPlumeM, 1e-9)
         assertEquals(BeaconFormStats.medianView(results), summary.meanViewKm, 1e-9)
-        assertEquals(BeaconFormStats.shortestView(results), summary.longestView(results), 1e-9)
+        // 契约补码线虚构成员：longestView 是 BeaconFormStats 计算器方法（接 results 参数），并非 Summary 成员；已把接收方从 summary 改回 Stats，未新增主源成员。
+        assertEquals(BeaconFormStats.shortestView(results), BeaconFormStats.longestView(results), 1e-9)
         assertEquals(0.0, BeaconFormStats.viewSpread(results), 1e-9)
         assertEquals(1.0 / 3.0, BeaconFormStats.errorRate(results), 1e-9)
         assertEquals(1, BeaconFormStats.countByCode(results, BeaconFormCode.BAD_HEIGHT))
