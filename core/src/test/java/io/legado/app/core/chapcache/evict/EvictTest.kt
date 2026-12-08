@@ -154,7 +154,7 @@ class EvictTest {
         val report = EvictPlanner.plan(
             listOf(entry(0, -1L, 100L)),
             thresholds(),
-            current = 5,
+            currentChapter = 5,
             nowMs = nowMs,
         )
         assertTrue(report is EvictReport.Rejected)
@@ -165,7 +165,7 @@ class EvictTest {
         val report = EvictPlanner.plan(
             listOf(entry(0, 100L, -1L)),
             thresholds(),
-            current = 5,
+            currentChapter = 5,
             nowMs = nowMs,
         )
         assertTrue(report is EvictReport.Rejected)
@@ -176,7 +176,7 @@ class EvictTest {
         val report = EvictPlanner.plan(
             listOf(entry(0, 100L, 100L)),
             thresholds(idleMs = 0L),
-            current = 5,
+            currentChapter = 5,
             nowMs = nowMs,
         )
         assertTrue(report is EvictReport.Rejected)
@@ -187,7 +187,7 @@ class EvictTest {
         val report = EvictPlanner.plan(
             listOf(entry(0, 100L, 100L)),
             thresholds(),
-            current = 5,
+            currentChapter = 5,
             nowMs = -1L,
         )
         assertTrue(report is EvictReport.Rejected)
@@ -198,7 +198,7 @@ class EvictTest {
         val report = EvictPlanner.plan(
             listOf(entry(0, 100L, 100L)),
             thresholds(),
-            current = -1,
+            currentChapter = -1,
             nowMs = nowMs,
         )
         assertTrue(report is EvictReport.Rejected)
