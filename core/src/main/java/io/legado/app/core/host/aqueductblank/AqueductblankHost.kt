@@ -215,7 +215,7 @@ object AqueductblankHost {
     }
 
     /**
-     * 便捷重载：五个数值直接入参，内部包成 spec。
+     * 便捷重载：五个数值直接入参，内部包成 spec；判定与清洗口径与 spec 入口完全一致，避免两条链路分叉。
      */
     fun inspect(
         diameterM: Double,

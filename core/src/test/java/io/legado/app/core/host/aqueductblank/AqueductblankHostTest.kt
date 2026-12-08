@@ -160,6 +160,41 @@ class AqueductblankHostTest {
         assertEquals(stats, stats.snapshot())
     }
 
+    @Test
+    fun `五参重载与 spec 入口同口径`() {
+        val report = reportOf(AqueductblankHost.inspect(1.0, 10.0, 20.0, 12.0, 0.5))
+        assertEquals(AqueductblankScenario.Ok, report.scenario)
+        assertEquals(5, report.finiteFields)
+    }
+
+    @Test
+    fun `场景与严重度标签直读`() {
+        assertEquals("正常", AqueductblankHost.labelOf(AqueductblankScenario.Ok))
+        assertEquals("全缺测", AqueductblankHost.labelOf(AqueductblankScenario.AllNaN))
+        assertEquals("提示", AqueductblankHost.labelOf(AqueductblankSeverity.Info))
+        assertEquals("致命", AqueductblankHost.labelOf(AqueductblankSeverity.Fatal))
+    }
+
+    @Test
+    fun `describe 拼出严重度场景与建议一行成文`() {
+        val report = reportOf(AqueductblankHost.inspect(spec()))
+        assertEquals("[提示] 正常：入参在界内，可直接进入折算", AqueductblankHost.describe(report))
+    }
+
+    @Test
+    fun `统计件按场景分栏累计正常与致命`() {
+        var stats = AqueductblankStats.Empty
+        stats = stats.record(AqueductblankHost.inspect(spec()))
+        stats = stats.record(
+            AqueductblankHost.inspect(Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN)
+        )
+        assertEquals(2, stats.inspected)
+        assertEquals(1, stats.ok)
+        assertEquals(1, stats.allNaN)
+        assertEquals(1, stats.fatalCount)
+        assertEquals(5, stats.totalFiniteFields)
+    }
+
     private fun assertNotNull(value: Any?) {
         assertTrue("报告对象不应为 null", value != null)
     }

@@ -208,4 +208,28 @@ class AnvilblockweightHostTest {
         assertEquals(1, s.schemeBreakdown[WeightScheme.BALANCED])
         assertTrue(s.topScore > 0.0)
     }
+
+    @Test
+    fun `state 快照与最近回执一致空批兜底`() {
+        val h = host()
+        assertEquals(WeightErrorCode.EMPTY_BATCH, h.state.errorCode)
+        h.rank(batch(), 3, WeightScheme.BALANCED)
+        assertEquals("A", h.state.topK[0].stationId)
+    }
+
+    @Test
+    fun `avgScore 合法条目均值为零四伍`() {
+        val recorder = AnvilblockweightStatsRecorder()
+        recorder.record(host().rank(batch(), 3, WeightScheme.BALANCED))
+        assertEquals(0.45, recorder.snapshot().avgScore, 1e-9)
+    }
+
+    @Test
+    fun `invalidRatio 非法占比全非法为一空批为零`() {
+        val fresh = AnvilblockweightStats.Empty
+        assertEquals(0.0, fresh.invalidRatio, 1e-9)
+        val recorder = AnvilblockweightStatsRecorder()
+        recorder.record(host().rank(listOf(StationInput("  ", 5.0, 3)), 5, WeightScheme.BALANCED))
+        assertEquals(1.0, recorder.snapshot().invalidRatio, 1e-9)
+    }
 }

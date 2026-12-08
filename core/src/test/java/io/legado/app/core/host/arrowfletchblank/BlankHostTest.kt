@@ -1,6 +1,7 @@
 package io.legado.app.core.host.arrowfletchblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -172,5 +173,87 @@ class BlankHostTest {
         assertEquals(1, summary.rejectedCount)
         assertEquals(1, summary.clampedCount)
         assertEquals(1, summary.defaultCount)
+    }
+
+    /** 安全默认器物：常量与规格表一致，兜底估算有限 */
+    @Test
+    fun defaultRaw_matchesSpecAndFinite() {
+        val raw = host.defaultRaw()
+        assertEquals(70.0, raw.limbLengthCm, 1e-9)
+        assertEquals(5.0, raw.reflexCm, 1e-9)
+        assertEquals(65.0, raw.stringLengthCm, 1e-9)
+        assertTrue(stats.finiteEstimateCount(listOf(host.rescue(raw))) == 1)
+    }
+
+    /** 弓臂或弦长为零才命中；反曲为零属合法顺直 */
+    @Test
+    fun zeroLimbOrString_detectsOnlyMissingComponents() {
+        assertTrue(host.hasZeroLimbOrString(BlankRaw(0.0, 5.0, 65.0)))
+        assertTrue(host.hasZeroLimbOrString(BlankRaw(70.0, 5.0, 0.0)))
+        assertFalse(host.hasZeroLimbOrString(BlankRaw(70.0, 5.0, 65.0)))
+        assertFalse(host.hasZeroLimbOrString(BlankRaw(70.0, 0.0, 65.0)))
+    }
+
+    /** 估算有限判定：NaN 张力不通过，零值仍属有限 */
+    @Test
+    fun estimateIsFinite_rejectsNaNButKeepsZero() {
+        val rejected = host.rescue(BlankRaw(0.0, 5.0, 65.0))
+        assertTrue(host.estimateIsFinite(rejected))
+        val broken = BlankOutcome(
+            BlankKind.ALL_NAN, BlankStatus.SAFE_DEFAULT,
+            Double.NaN, 0.0, 0.0, "断线样例"
+        )
+        assertFalse(host.estimateIsFinite(broken))
+    }
+
+    /** 可估算条目数：拒绝条目不计入 */
+    @Test
+    fun rescuableCount_excludesRejected() {
+        val outcomes = host.rescueBatch(
+            listOf(BlankRaw(0.0, 5.0, 65.0), BlankRaw(70.0, -3.0, 65.0))
+        )
+        assertEquals(1, stats.rescuableCount(outcomes))
+    }
+
+    /** 可估算条目平均张力：拒绝条目零张力不纳入均值 */
+    @Test
+    fun averageRescuedTension_skipsRejected() {
+        val outcomes = host.rescueBatch(
+            listOf(BlankRaw(0.0, 5.0, 65.0), BlankRaw(70.0, -3.0, 65.0))
+        )
+        assertEquals(5.2, stats.averageRescuedTension(outcomes), 1e-9)
+        assertEquals(0.0, stats.averageRescuedTension(emptyList()), 1e-9)
+    }
+
+    /** 有限估算计数：注入 NaN 后只算有限条目 */
+    @Test
+    fun finiteEstimateCount_countsOnlyFinite() {
+        val outcomes = host.rescueBatch(listOf(BlankRaw(70.0, -3.0, 65.0)))
+        assertEquals(1, stats.finiteEstimateCount(outcomes))
+        val mixed = outcomes + BlankOutcome(
+            BlankKind.ALL_NAN, BlankStatus.SAFE_DEFAULT, Double.NaN, 0.0, 0.0, "断线"
+        )
+        assertEquals(1, stats.finiteEstimateCount(mixed))
+    }
+
+    /** 拒绝注记分布：空弓臂与零弦长各归一档 */
+    @Test
+    fun rejectedReasons_groupsByNote() {
+        val outcomes = host.rescueBatch(
+            listOf(BlankRaw(0.0, 5.0, 65.0), BlankRaw(70.0, 5.0, 0.0))
+        )
+        val reasons = stats.rejectedReasons(outcomes)
+        assertEquals(2, reasons.size)
+        assertTrue(reasons.values.all { it == 1 })
+    }
+
+    /** 按状态直取计数 */
+    @Test
+    fun countByStatus_countsTargetStatus() {
+        val outcomes = host.rescueBatch(
+            listOf(BlankRaw(0.0, 5.0, 65.0), BlankRaw(70.0, 5.0, 0.0))
+        )
+        assertEquals(2, stats.countByStatus(outcomes, BlankStatus.REJECTED))
+        assertEquals(0, stats.countByStatus(outcomes, BlankStatus.CLAMPED))
     }
 }

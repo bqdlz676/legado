@@ -35,7 +35,7 @@ object ArchbridgeStepHost {
         )
     }
 
-    /** 便捷重载：直接传标量跨径。 */
+    /** 便捷重载：直接传标量跨径，免去组装 Input；落阶与错误口径与 Input 入口完全一致，避免两条链路分叉。 */
     fun classify(spanM: Double): ArchbridgeStepResult =
         classify(ArchbridgeStepInput(spanM))
 
