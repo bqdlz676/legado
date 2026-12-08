@@ -160,4 +160,29 @@ class InkweldHostTest {
         h.dispatch(InkweldEvent.SetWeld(70f))
         assertEquals(InkweldStage.Degraded, h.stage)
     }
+
+    @Test
+    fun `failed reason names weld field`() {
+        val h = InkweldHost()
+        h.dispatch(InkweldEvent.SetWeld(Float.NaN))
+        assertTrue(h.reason!!.contains("木犀草量"))
+    }
+
+    @Test
+    fun `failed reason names alum field`() {
+        val h = InkweldHost()
+        h.dispatch(InkweldEvent.SetWeld(35f))
+        h.dispatch(InkweldEvent.SetAlum(Float.NaN))
+        assertTrue(h.reason!!.contains("明矾比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkweldHost()
+        h.dispatch(InkweldEvent.SetWeld(Float.POSITIVE_INFINITY))
+        h.dispatch(InkweldEvent.Reset)
+        assertEquals(InkweldStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkweldMark.PLAIN, h.lastMark)
+    }
 }

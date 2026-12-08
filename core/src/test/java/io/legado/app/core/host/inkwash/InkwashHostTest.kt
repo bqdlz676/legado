@@ -174,4 +174,23 @@ class InkwashHostTest {
         assertTrue(h.state.bled)
         assertEquals(1, h.stats.bledCount)
     }
+
+    @Test
+    fun `failed reason names seepage field`() {
+        val h = InkwashHost()
+        h.dispatch(InkwashEvent.SetLayers(4))
+        h.dispatch(InkwashEvent.SetSeepage(Float.NaN))
+        assertTrue(h.reason!!.contains("墨渗度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkwashHost()
+        h.dispatch(InkwashEvent.SetLayers(4))
+        h.dispatch(InkwashEvent.SetSeepage(Float.POSITIVE_INFINITY))
+        h.dispatch(InkwashEvent.Reset)
+        assertEquals(InkwashStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkwashMark.PLAIN, h.lastMark)
+    }
 }

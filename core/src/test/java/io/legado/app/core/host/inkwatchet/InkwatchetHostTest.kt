@@ -182,4 +182,29 @@ class InkwatchetHostTest {
         val emptySnap = InkwatchetStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names dilution field`() {
+        val h = InkwatchetHost()
+        h.dispatch(InkwatchetEvent.SetDilution(Float.NaN))
+        assertTrue(h.reason!!.contains("稀释度"))
+    }
+
+    @Test
+    fun `failed reason names grey field`() {
+        val h = InkwatchetHost()
+        h.dispatch(InkwatchetEvent.SetDilution(0.5f))
+        h.dispatch(InkwatchetEvent.SetGrey(Float.NaN))
+        assertTrue(h.reason!!.contains("灰白调"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkwatchetHost()
+        h.dispatch(InkwatchetEvent.SetDilution(Float.POSITIVE_INFINITY))
+        h.dispatch(InkwatchetEvent.Reset)
+        assertEquals(InkwatchetStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkwatchetMark.PLAIN, h.lastMark)
+    }
 }
