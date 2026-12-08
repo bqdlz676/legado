@@ -142,4 +142,53 @@ class InkPasteFormHostTest {
         stats.reset()
         assertEquals(0, stats.snapshot().totalCalls)
     }
+
+    @Test
+    fun `按印面边长推荐盒样`() {
+        val ok = host.recommendForSeal(30.0)
+        assertEquals(FormCode.OK, ok.code)
+        assertTrue(ok.diameterMm >= 30.0)
+        val bad = host.recommendForSeal(-5.0)
+        assertEquals(FormCode.ERR_DIAMETER, bad.code)
+    }
+
+    @Test
+    fun `对比两盒容量大小与越界兜底`() {
+        val left = host.evaluate(40.0, 20.0, 50.0)
+        val right = host.evaluate(30.0, 20.0, 30.0)
+        val cmp = host.compare(left, right)
+        assertEquals("left", cmp.larger)
+        assertTrue(cmp.capacityDeltaMl > 0.0)
+        val same = host.compare(left, host.evaluate(40.0, 20.0, 40.0))
+        assertEquals("tie", same.larger)
+        val broken = host.evaluate(5.0, 20.0, 30.0)
+        val fallback = host.compare(broken, right)
+        assertEquals("tie", fallback.larger)
+        assertEquals(0.0, fallback.capacityDeltaMl, 1e-12)
+    }
+
+    @Test
+    fun `印面占地比合格为正越界为零`() {
+        val ok = host.evaluate(40.0, 20.0, 50.0)
+        val ratio = host.sealFootprintRatio(ok, 20.0)
+        assertTrue(ratio > 0.0)
+        assertTrue(ratio < 1.0)
+        val broken = host.evaluate(5.0, 20.0, 30.0)
+        assertEquals(0.0, host.sealFootprintRatio(broken, 20.0), 1e-12)
+        assertEquals(0.0, host.sealFootprintRatio(ok, 0.0), 1e-12)
+    }
+
+    @Test
+    fun `统计厚边只数极差与错误码分档`() {
+        val stats = InkPasteFormStats()
+        stats.record(host.evaluate(40.0, 20.0, 50.0))
+        stats.record(host.evaluate(30.0, 20.0, 30.0))
+        stats.record(host.evaluate(5.0, 20.0, 30.0))
+        val s = stats.snapshot()
+        assertEquals(2, stats.boxesWithRimAtLeast(0.0))
+        assertEquals(1, stats.boxesWithRimAtLeast(5.0))
+        assertTrue(stats.capacitySpread() > 0.0)
+        assertEquals(1, s.errByCode[FormCode.ERR_DIAMETER])
+        assertEquals(2.0 / 3.0, stats.okRatio(), 1e-12)
+    }
 }

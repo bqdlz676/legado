@@ -175,4 +175,21 @@ class InkpararealgarHostTest {
         val emptySnap = InkpararealgarStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names powder field`() {
+        val h = InkpararealgarHost()
+        h.dispatch(InkpararealgarEvent.SetPowder(Float.NaN))
+        assertTrue(h.reason!!.contains("矿粉"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkpararealgarHost()
+        h.dispatch(InkpararealgarEvent.SetPowder(Float.POSITIVE_INFINITY))
+        h.dispatch(InkpararealgarEvent.Reset)
+        assertEquals(InkpararealgarStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkpararealgarMark.PLAIN, h.lastMark)
+    }
 }

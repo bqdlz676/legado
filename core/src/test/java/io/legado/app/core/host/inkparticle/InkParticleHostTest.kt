@@ -166,4 +166,31 @@ class InkParticleHostTest {
         assertEquals(0, h.state.emitted)
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `failed reason names fps field`() {
+        val h = InkParticleHost()
+        h.dispatch(InkParticleEvent.Frame(Float.NaN))
+        assertTrue(h.reason!!.contains("帧率"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkParticleHost()
+        h.dispatch(InkParticleEvent.Frame(Float.POSITIVE_INFINITY))
+        h.dispatch(InkParticleEvent.Reset)
+        assertEquals(InkStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `tier boundary frames pick correct factor`() {
+        val high = hostAfter(55f)
+        assertEquals(600, high.budgetCapacity)
+        val mid = hostAfter(30f)
+        assertEquals(420, mid.budgetCapacity)
+        val low = hostAfter(29f)
+        assertEquals(240, low.budgetCapacity)
+    }
 }

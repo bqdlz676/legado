@@ -153,4 +153,21 @@ class InkPaletteFlowHostTest {
         val emptySnap = InkPaletteFlowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names background field`() {
+        val h = InkPaletteFlowHost()
+        h.dispatch(PaletteEvent.SetBackground(Float.NaN))
+        assertTrue(h.reason!!.contains("底色"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkPaletteFlowHost()
+        h.dispatch(PaletteEvent.SetBackground(Float.POSITIVE_INFINITY))
+        h.dispatch(PaletteEvent.Reset)
+        assertEquals(PaletteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(PaletteMark.PLAIN, h.lastMark)
+    }
 }
