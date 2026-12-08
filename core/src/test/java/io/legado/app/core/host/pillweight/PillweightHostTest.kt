@@ -197,4 +197,33 @@ class PillweightHostTest {
         assertEquals(PillweightError.OK, result.error)
         assertEquals(3, result.state.ranking.size)
     }
+
+    @Test
+    fun `reports and invalid count`() {
+        val host = PillweightHost()
+        val result = host.compose(baseSpec(WeightScheme.BALANCED, 3))
+        assertEquals(3, result.state.reports.size)
+        assertEquals(0, result.state.invalidCount)
+        assertTrue(result.state.reports.all { it.valid })
+
+        val bad = PillweightSpec(listOf(item("甲", -1, 2.0)), WeightScheme.BALANCED, 2)
+        val badResult = host.compose(bad)
+        assertEquals(PillweightError.NEGATIVE_TASTE, badResult.state.error)
+    }
+
+    @Test
+    fun `shares means and coefficient`() {
+        val host = PillweightHost()
+        val result = host.compose(baseSpec(WeightScheme.BALANCED, 3))
+        val state = result.state
+        assertEquals(6.0, state.totalDose, 1e-9)
+        assertEquals(6, state.tasteTotal)
+        assertEquals(1.0 / 3.0, state.meanDoseShare, 1e-9)
+        assertEquals(0.5, state.coefficient.tasteWeight, 1e-9)
+        assertEquals(0.5, state.coefficient.doseWeight, 1e-9)
+
+        val top = state.ranking.first()
+        assertTrue(top.tasteShare in 0.0..1.0)
+        assertTrue(top.doseShare in 0.0..1.0)
+    }
 }

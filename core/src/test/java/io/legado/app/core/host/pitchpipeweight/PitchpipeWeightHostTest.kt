@@ -1,6 +1,7 @@
 package io.legado.app.core.host.pitchpipeweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -141,5 +142,43 @@ class PitchpipeWeightHostTest {
         val ranked = host.rankAll(sampleItems(), PitchpipeWeightScheme.COUNT_FIRST)
         val stats = summarizer.summarize(ranked)
         assertTrue(summarizer.countContributionRatio(stats) in 0.0..1.0)
+    }
+
+    @Test
+    fun `scheme compare pairs helpers`() {
+        val ranked = host.rankAll(sampleItems(), PitchpipeWeightScheme.COUNT_FIRST)
+        val schemes = host.compareSchemes(sampleItems())
+        assertEquals(2, schemes.size)
+        assertTrue(schemes.containsKey(PitchpipeWeightScheme.COUNT_FIRST))
+        assertTrue(schemes.containsKey(PitchpipeWeightScheme.SPAN_FIRST))
+
+        val pairs = host.schemePairs(sampleItems())
+        assertEquals(3, pairs.size)
+        assertEquals(1, pairs.first { it.itemId == "A" }.countFirstRank)
+        assertEquals("A", host.compareTwo(
+            PitchpipeWeightItem("A", 10, 100.0),
+            PitchpipeWeightItem("B", 5, 300.0),
+            PitchpipeWeightScheme.COUNT_FIRST))
+        assertTrue(host.holdsRank(ranked, 1, "A"))
+        assertTrue(host.holdsRank(ranked, 2, "C"))
+        assertTrue(host.schemeDescription(PitchpipeWeightScheme.COUNT_FIRST).contains("枚数优先"))
+    }
+
+    @Test
+    fun `math tie and breakdown`() {
+        assertEquals(1.0, PitchpipeWeightMath.weightSum(PitchpipeWeightScheme.COUNT_FIRST), 1e-9)
+        assertTrue(PitchpipeWeightMath.isDegenerate(6.0, 6.0))
+        assertFalse(PitchpipeWeightMath.isDegenerate(5.0, 8.0))
+        assertEquals(0.7, PitchpipeWeightMath.countSideRatio(0.7, 0.3), 1e-9)
+        assertEquals(0.0, PitchpipeWeightMath.countSideRatio(0.0, 0.0), 1e-9)
+
+        val tied = listOf(
+            PitchpipeWeightItem("B", 6, 120.0),
+            PitchpipeWeightItem("A", 6, 120.0)
+        )
+        val ranked = host.rankAll(tied, PitchpipeWeightScheme.COUNT_FIRST)
+        assertEquals(listOf("A", "B"), host.tieGroupIds(ranked, ranked.first().totalScore))
+        assertTrue(host.breakdownText(ranked.first()).contains("总分"))
+        assertEquals(PitchpipeWeightScheme.COUNT_FIRST, PitchpipeWeightScheme.safeOf("nope"))
     }
 }
