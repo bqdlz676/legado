@@ -178,7 +178,7 @@ class NoonweightHostTest {
 
     @Test
     fun `empty stats snapshot and concentration split`() {
-        val stats = NoonweightStats().summarize(WeightStats.empty(WeightScheme.DUAL))
+        val stats = NoonweightStats().summarize(WeightResult.invalid(WeightCode.EMPTY, WeightScheme.DUAL, "空态兜底"))
         assertEquals(0, stats.entryCount)
         assertTrue(!NoonweightStats().isBalanced(stats))
         val dual = NoonweightStats().summarize(host().rank(sampleEntries(), WeightScheme.DUAL, 3))

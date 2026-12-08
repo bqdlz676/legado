@@ -73,7 +73,7 @@ class SettingDependencyResolverTest {
 
         val verdict = SettingDependencyResolver.resolve(defs, current, ChangeRequest("y", SettingValue.Bool(true)))
 
-        assertEquals(true, verdict is ResolverVerdict.Applied)
+        assertTrue(verdict is ResolverVerdict.Applied)
         val next = (verdict as ResolverVerdict.Applied).snapshot
         assertEquals("后改者 y 保持开", true, (next.entries["y"]!!.value as SettingValue.Bool).on)
         assertEquals("同组 x 被关掉", false, (next.entries["x"]!!.value as SettingValue.Bool).on)
@@ -96,7 +96,7 @@ class SettingDependencyResolverTest {
 
         val verdict = SettingDependencyResolver.resolve(defs, current, ChangeRequest("parent", SettingValue.Bool(false)))
 
-        assertEquals(true, verdict is ResolverVerdict.Applied)
+        assertTrue(verdict is ResolverVerdict.Applied)
         val child = (verdict as ResolverVerdict.Applied).snapshot.entries["child"]!!
         assertFalse("父档关闭后子项禁用", child.enabled)
         assertEquals("子项回落默认 false", false, (child.value as SettingValue.Bool).on)
@@ -119,9 +119,9 @@ class SettingDependencyResolverTest {
 
         val verdict = SettingDependencyResolver.resolve(defs, current, ChangeRequest("parent", SettingValue.Bool(true)))
 
-        assertEquals(true, verdict is ResolverVerdict.Applied)
+        assertTrue(verdict is ResolverVerdict.Applied)
         val child = (verdict as ResolverVerdict.Applied).snapshot.entries["child"]!!
-        assertEquals(true, child.enabled, "依赖满足后解禁")
+        assertTrue("依赖满足后解禁", child.enabled)
         assertEquals("解禁不改值，保留先前 true", true, (child.value as SettingValue.Bool).on)
         assertTrue(
             verdict.traces.any { it.kind == TraceKind.REENABLED_KEPT && it.itemId == "child" },
@@ -142,7 +142,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("a", SettingValue.Bool(true)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.CycleDetected)
+        assertTrue(verdict is ResolverVerdict.CycleDetected)
         val cycle = (verdict as ResolverVerdict.CycleDetected).cycle
         assertTrue("环路径含 a", cycle.contains("a"))
         assertTrue("环路径含 b", cycle.contains("b"))
@@ -160,7 +160,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("ghost", SettingValue.Bool(true)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.UnknownItem)
+        assertTrue(verdict is ResolverVerdict.UnknownItem)
         assertEquals("ghost", (verdict as ResolverVerdict.UnknownItem).id)
     }
 
@@ -178,7 +178,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("a", SettingValue.Bool(true)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.DuplicateDefinition)
+        assertTrue(verdict is ResolverVerdict.DuplicateDefinition)
         val dup = verdict as ResolverVerdict.DuplicateDefinition
         assertEquals("a", dup.id)
         assertEquals(0, dup.firstIndex)
@@ -202,7 +202,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("a", SettingValue.Bool(true)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.IllegalDefinition)
+        assertTrue(verdict is ResolverVerdict.IllegalDefinition)
         assertEquals("a", (verdict as ResolverVerdict.IllegalDefinition).id)
     }
 
@@ -219,7 +219,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("a", SettingValue.Bool(true)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.DanglingDependency)
+        assertTrue(verdict is ResolverVerdict.DanglingDependency)
         val dangling = verdict as ResolverVerdict.DanglingDependency
         assertEquals("a", dangling.id)
         assertEquals("missing", dangling.missing)
@@ -237,7 +237,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("a", SettingValue.Bool(false)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.NoChange)
+        assertTrue(verdict is ResolverVerdict.NoChange)
         val next = (verdict as ResolverVerdict.NoChange).snapshot
         assertEquals("false", false, (next.entries["a"]!!.value as SettingValue.Bool).on)
     }
@@ -256,9 +256,9 @@ class SettingDependencyResolverTest {
             snapshot(),
             ChangeRequest("a", SettingValue.Bool(true)),
         )
-        assertEquals(true, first is ResolverVerdict.Applied)
+        assertTrue(first is ResolverVerdict.Applied)
         val afterA = (first as ResolverVerdict.Applied).snapshot
-        assertEquals(true, afterA.entries["b"]!!.enabled, "a 开后 b 解禁")
+        assertTrue("a 开后 b 解禁", afterA.entries["b"]!!.enabled)
         assertFalse("b 未开，c 仍禁用", afterA.entries["c"]!!.enabled)
 
         val second = SettingDependencyResolver.resolve(
@@ -266,9 +266,9 @@ class SettingDependencyResolverTest {
             afterA,
             ChangeRequest("b", SettingValue.Bool(true)),
         )
-        assertEquals(true, second is ResolverVerdict.Applied)
+        assertTrue(second is ResolverVerdict.Applied)
         val afterB = (second as ResolverVerdict.Applied).snapshot
-        assertEquals(true, afterB.entries["c"]!!.enabled, "b 开后 c 解禁")
+        assertTrue("b 开后 c 解禁", afterB.entries["c"]!!.enabled)
     }
 
     @Test
@@ -314,11 +314,11 @@ class SettingDependencyResolverTest {
             ChangeRequest("q", SettingValue.Bool(true)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.Applied)
+        assertTrue(verdict is ResolverVerdict.Applied)
         val next = (verdict as ResolverVerdict.Applied).snapshot
-        assertEquals(false, (next.entries["p"]!!.value as SettingValue.Bool).on)
-        assertEquals(true, (next.entries["q"]!!.value as SettingValue.Bool).on)
-        assertEquals(false, (next.entries["r"]!!.value as SettingValue.Bool).on)
+        assertFalse((next.entries["p"]!!.value as SettingValue.Bool).on)
+        assertTrue((next.entries["q"]!!.value as SettingValue.Bool).on)
+        assertFalse((next.entries["r"]!!.value as SettingValue.Bool).on)
     }
 
     @Test
@@ -344,7 +344,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("gate", SettingValue.Bool(false)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.Applied)
+        assertTrue(verdict is ResolverVerdict.Applied)
         val note = (verdict as ResolverVerdict.Applied).snapshot.entries["note"]!!
         assertFalse(note.enabled)
         assertEquals("draft", (note.value as SettingValue.Text).value)
@@ -361,7 +361,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("count", SettingValue.Text("three")),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.IllegalDefinition)
+        assertTrue(verdict is ResolverVerdict.IllegalDefinition)
         assertEquals("count", (verdict as ResolverVerdict.IllegalDefinition).id)
     }
 
@@ -376,7 +376,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("item-0", SettingValue.Bool(true)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.TooManyItems)
+        assertTrue(verdict is ResolverVerdict.TooManyItems)
         assertEquals(SettingDependencyResolver.MAX_ITEMS + 1, (verdict as ResolverVerdict.TooManyItems).count)
     }
 
@@ -398,7 +398,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("beta", SettingValue.Text("b")),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.NoChange)
+        assertTrue(verdict is ResolverVerdict.NoChange)
         val next = (verdict as ResolverVerdict.NoChange).snapshot
         assertEquals("a", (next.entries["alpha"]!!.value as SettingValue.Text).value)
         assertEquals("b", (next.entries["beta"]!!.value as SettingValue.Text).value)
@@ -415,7 +415,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("self", SettingValue.Bool(true)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.CycleDetected)
+        assertTrue(verdict is ResolverVerdict.CycleDetected)
         val cycle = (verdict as ResolverVerdict.CycleDetected).cycle
         assertEquals(listOf("self", "self"), cycle)
     }
@@ -431,7 +431,7 @@ class SettingDependencyResolverTest {
             ChangeRequest("nobody", SettingValue.Bool(true)),
         )
 
-        assertEquals(true, verdict is ResolverVerdict.DanglingDependency)
+        assertTrue(verdict is ResolverVerdict.DanglingDependency)
         assertNotNull(verdict)
     }
 }

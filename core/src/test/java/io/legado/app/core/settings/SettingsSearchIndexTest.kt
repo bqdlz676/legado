@@ -7,6 +7,7 @@ import io.legado.app.core.settings.SettingsSearchIndex.SearchVerdict
 import io.legado.app.core.settings.SettingsSearchIndex.SettingItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -38,7 +39,7 @@ class SettingsSearchIndexTest {
 
     /** 夹具：从 Matched 结论取命中列表；非 Matched 直接断言失败。 */
     private fun hitsOf(verdict: SearchVerdict): List<SearchHit> {
-        assertEquals(true, verdict is SearchVerdict.Matched, "应为 Matched 结论，实际 $verdict")
+        assertTrue("应为 Matched 结论，实际 $verdict", verdict is SearchVerdict.Matched)
         return (verdict as SearchVerdict.Matched).hits
     }
 
@@ -47,7 +48,7 @@ class SettingsSearchIndexTest {
         // 红点：空清单被兜底成空 Matched 或抛异常，下面类型与回带查询断言会红。
         val verdict = SettingsSearchIndex.search(emptyList(), "字体")
 
-        assertEquals(true, verdict is SearchVerdict.EmptyCatalog)
+        assertTrue(verdict is SearchVerdict.EmptyCatalog)
         assertEquals("字体", (verdict as SearchVerdict.EmptyCatalog).query)
     }
 
@@ -62,7 +63,7 @@ class SettingsSearchIndexTest {
 
         val verdict = SettingsSearchIndex.search(items, "")
 
-        assertEquals(true, verdict is SearchVerdict.BlankQuery)
+        assertTrue(verdict is SearchVerdict.BlankQuery)
         val fallback = (verdict as SearchVerdict.BlankQuery).items
         assertEquals("空查询兜底返回全部三项", listOf("a", "c", "b"), fallback.map { it.key })
     }
@@ -74,7 +75,7 @@ class SettingsSearchIndexTest {
 
         val verdict = SettingsSearchIndex.search(items, "　 ")
 
-        assertEquals(true, verdict is SearchVerdict.BlankQuery)
+        assertTrue(verdict is SearchVerdict.BlankQuery)
         assertEquals(1, (verdict as SearchVerdict.BlankQuery).items.size)
     }
 
@@ -85,7 +86,7 @@ class SettingsSearchIndexTest {
 
         val verdict = SettingsSearchIndex.search(items, "亮度")
 
-        assertEquals(true, verdict is SearchVerdict.NoMatch)
+        assertTrue(verdict is SearchVerdict.NoMatch)
         assertEquals("亮度", (verdict as SearchVerdict.NoMatch).query)
     }
 
@@ -149,7 +150,7 @@ class SettingsSearchIndexTest {
 
         assertEquals(MatchTier.TITLE_PINYIN, hits[0].tier)
         val zone = hits[0].zone
-        assertEquals(true, zone is MatchZone.Title)
+        assertTrue(zone is MatchZone.Title)
         val spans = (zone as MatchZone.Title).spans
         assertEquals("首字母 z 对「字」(0)", listOf(0, 1), spans.map { it.start })
     }
@@ -175,7 +176,7 @@ class SettingsSearchIndexTest {
         assertEquals("点号按字面子串命中", "dot", hits[0].item.key)
 
         val verdict = SettingsSearchIndex.search(items, "*+?()[]")
-        assertEquals(true, verdict is SearchVerdict.NoMatch, "元字符组合无命中也不抛异常")
+        assertTrue("元字符组合无命中也不抛异常", verdict is SearchVerdict.NoMatch)
     }
 
     @Test
@@ -185,7 +186,7 @@ class SettingsSearchIndexTest {
 
         val verdict = SettingsSearchIndex.search(items, "字体")
 
-        assertEquals(true, verdict is SearchVerdict.DuplicateKey)
+        assertTrue(verdict is SearchVerdict.DuplicateKey)
         val dup = verdict as SearchVerdict.DuplicateKey
         assertEquals("same", dup.key)
         assertEquals(0, dup.firstIndex)
@@ -204,7 +205,7 @@ class SettingsSearchIndexTest {
 
         assertEquals("隐藏项仍在命中集", listOf("visible", "hidden"), hits.map { it.item.key })
         assertFalse("可见项未隐藏", hits[0].hidden)
-        assertEquals(true, hits[1].hidden, "隐藏项显式标记")
+        assertTrue("隐藏项显式标记", hits[1].hidden)
     }
 
     @Test
@@ -239,7 +240,7 @@ class SettingsSearchIndexTest {
         val hits = hitsOf(SettingsSearchIndex.search(items, "夜读"))
 
         val zone = hits[0].zone
-        assertEquals(true, zone is MatchZone.Alias)
+        assertTrue(zone is MatchZone.Alias)
         assertEquals("夜读", (zone as MatchZone.Alias).alias)
     }
 
@@ -251,7 +252,7 @@ class SettingsSearchIndexTest {
         val hits = hitsOf(SettingsSearchIndex.search(items, "字行"))
 
         val zone = hits[0].zone
-        assertEquals(true, zone is MatchZone.Subtitle)
+        assertTrue(zone is MatchZone.Subtitle)
         val spans = (zone as MatchZone.Subtitle).spans
         assertEquals("跳字逐字区间", listOf(0, 3), spans.map { it.start })
         assertEquals(MatchTier.SUBTITLE_SKIP, hits[0].tier)
@@ -265,7 +266,7 @@ class SettingsSearchIndexTest {
 
         val verdict = SettingsSearchIndex.search(items, longQuery)
 
-        assertEquals(true, verdict is SearchVerdict.QueryTooLong)
+        assertTrue(verdict is SearchVerdict.QueryTooLong)
         val tooLong = verdict as SearchVerdict.QueryTooLong
         assertEquals(SettingsSearchIndex.MAX_QUERY_LENGTH + 1, tooLong.actualLength)
         assertEquals(SettingsSearchIndex.MAX_QUERY_LENGTH, tooLong.limit)
