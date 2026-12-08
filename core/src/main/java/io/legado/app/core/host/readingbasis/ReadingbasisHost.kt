@@ -124,12 +124,8 @@ class ReadingbasisHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (squat) {
-            degraded = true
-            stats = stats.copy(squatCount = stats.squatCount + 1)
-        }
+        // 矮趴由基座宽主维度判定并收口，级数事件只回读快照，不累计 squat 计数、不打 SQUAT 标记。
         lastMark = when {
-            squat -> ReadingbasisMark.SQUAT
             clamped -> ReadingbasisMark.CLAMPED
             else -> ReadingbasisMark.PLAIN
         }

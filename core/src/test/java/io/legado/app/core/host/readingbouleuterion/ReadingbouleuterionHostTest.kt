@@ -188,6 +188,16 @@ class ReadingbouleuterionHostTest {
     }
 
     @Test
+    fun `sight blocked counted once when rings re-dispatched after blocked`() {
+        val h = ReadingbouleuterionHost()
+        h.dispatch(ReadingbouleuterionEvent.SetRings(8))
+        h.dispatch(ReadingbouleuterionEvent.SetDais(1300))
+        h.dispatch(ReadingbouleuterionEvent.SetRings(10))
+        assertTrue(h.state.sightBlocked)
+        assertEquals(1, h.stats.sightBlockedCount)
+    }
+
+    @Test
     fun `sight blocked clears when dais lowered`() {
         val h = ReadingbouleuterionHost()
         h.dispatch(ReadingbouleuterionEvent.SetRings(8))

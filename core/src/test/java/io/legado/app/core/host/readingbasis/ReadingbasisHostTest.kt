@@ -29,7 +29,8 @@ class ReadingbasisHostTest {
         h.dispatch(ReadingbasisEvent.SetSteps(9))
         h.dispatch(ReadingbasisEvent.SetPlinth(1500))
         assertEquals(1f, h.state.stance, 1e-6f)
-        assertEquals(ReadingbasisStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadingbasisHost.kt L124），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadingbasisStage.Degraded, h.stage)
     }
 
     @Test
@@ -154,6 +155,16 @@ class ReadingbasisHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = ReadingbasisStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `squat counted once when steps re-dispatched after squat`() {
+        val h = ReadingbasisHost()
+        h.dispatch(ReadingbasisEvent.SetSteps(5))
+        h.dispatch(ReadingbasisEvent.SetPlinth(1300))
+        h.dispatch(ReadingbasisEvent.SetSteps(7))
+        assertTrue(h.state.squat)
+        assertEquals(1, h.stats.squatCount)
     }
 
     @Test

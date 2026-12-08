@@ -89,6 +89,9 @@ class ReadingarcadeHost {
     /** 当前是否压抑。 */
     private var oppressive: Boolean = false
 
+    /** 上一帧压抑态：合取派生标记只在 false→true 跃迁时计一次，用于边沿触发。 */
+    private var wasOppressive: Boolean = false
+
     /** 降级置位：发生过 clamped / oppressive 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -127,10 +130,7 @@ class ReadingarcadeHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (oppressive) {
-            degraded = true
-            stats = stats.copy(oppressiveCount = stats.oppressiveCount + 1)
-        }
+        commitOppressiveTransition()
         lastMark = when {
             clamped -> ReadingarcadeMark.CLAMPED
             oppressive -> ReadingarcadeMark.OPPRESSIVE
@@ -165,10 +165,7 @@ class ReadingarcadeHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (oppressive) {
-            degraded = true
-            stats = stats.copy(oppressiveCount = stats.oppressiveCount + 1)
-        }
+        commitOppressiveTransition()
         lastMark = when {
             clamped -> ReadingarcadeMark.CLAMPED
             oppressive -> ReadingarcadeMark.OPPRESSIVE
@@ -177,6 +174,19 @@ class ReadingarcadeHost {
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
+    }
+
+    /**
+     * 压抑由拱高与跨宽合取派生，不归任一 setter：只在 false→true 跃迁时计一次，
+     * 两入口共用本段，避免同一压抑态被第二个字段事件重复累计。
+     */
+    private fun commitOppressiveTransition() {
+        val became = oppressive && !wasOppressive
+        if (became) {
+            degraded = true
+            stats = stats.copy(oppressiveCount = stats.oppressiveCount + 1)
+        }
+        wasOppressive = oppressive
     }
 
     /** 明暗比 = 拱高/max(跨宽,1) × 0.5（钳到 [0,1]）；压抑 = 明暗比 < 0.4（判据③④）。 */
@@ -193,6 +203,7 @@ class ReadingarcadeHost {
         spanWidthDp = 0f
         lightRatio = 0f
         oppressive = false
+        wasOppressive = false
         degraded = false
         stage = ReadingarcadeStage.Empty
         reason = null

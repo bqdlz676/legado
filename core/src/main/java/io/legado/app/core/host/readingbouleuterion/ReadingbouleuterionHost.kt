@@ -137,18 +137,13 @@ class ReadingbouleuterionHost {
         rawRings = n
 
         recomputeProjection()
-        // 遮挡由讲台闸门判定：圈数事件只回读快照标记，不重复累计遮挡计数，避免同态双计。
+        // 遮挡由讲台闸门判定：圈数事件只回读快照标记，不累计遮挡计数、不打 SIGHTBLOCKED 标记。
         sightBlocked = dais > SIGHT_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingbouleuterionMark.CLAMPED
-            }
-            sightBlocked -> {
-                degraded = true
-                stats = stats.copy(sightBlockedCount = stats.sightBlockedCount + 1)
-                lastMark = ReadingbouleuterionMark.SIGHTBLOCKED
             }
             else -> lastMark = ReadingbouleuterionMark.PLAIN
         }

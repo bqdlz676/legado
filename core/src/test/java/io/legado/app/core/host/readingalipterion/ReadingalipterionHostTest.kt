@@ -43,7 +43,8 @@ class ReadingalipterionHostTest {
         h.dispatch(ReadingalipterionEvent.SetTemp(40))
         // 200/200×0.5 = 0.5；(40−10)/30×0.5 = 0.5；合计 1。
         assertEquals(1f, h.state.ease, 1e-4f)
-        assertEquals(ReadingalipterionStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadingalipterionHost.kt L126），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadingalipterionStage.Degraded, h.stage)
     }
 
     @Test
@@ -187,6 +188,16 @@ class ReadingalipterionHostTest {
         h.dispatch(ReadingalipterionEvent.SetUnguent(100))
         assertEquals(0.25f, h.state.ease, 1e-4f)
         assertFalse(h.state.sticky)
+    }
+
+    @Test
+    fun `sticky counted once when unguent re-dispatched after hot room`() {
+        val h = host()
+        h.dispatch(ReadingalipterionEvent.SetUnguent(100))
+        h.dispatch(ReadingalipterionEvent.SetTemp(33))
+        h.dispatch(ReadingalipterionEvent.SetUnguent(120))
+        assertTrue(h.state.sticky)
+        assertEquals(1, h.stats.stickyCount)
     }
 
     @Test

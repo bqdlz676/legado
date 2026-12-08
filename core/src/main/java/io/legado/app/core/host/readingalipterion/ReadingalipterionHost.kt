@@ -126,13 +126,9 @@ class ReadingalipterionHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (sticky) {
-            degraded = true
-            stats = stats.copy(stickyCount = stats.stickyCount + 1)
-        }
+        // 黏滞由室温主维度判定并收口，油膏事件只回读快照，不累计黏滞计数、不打 STICKY 标记。
         lastMark = when {
             clamped -> ReadingalipterionMark.CLAMPED
-            sticky -> ReadingalipterionMark.STICKY
             else -> ReadingalipterionMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

@@ -155,6 +155,15 @@ class ReadingarcadeHostTest {
     }
 
     @Test
+    fun `oppressive counted once when second field event keeps it oppressive`() {
+        val h = ReadingarcadeHost()
+        h.dispatch(ReadingarcadeEvent.SetSpan(1600f))
+        h.dispatch(ReadingarcadeEvent.SetArch(400f))
+        assertTrue(h.state.oppressive)
+        assertEquals(1, h.stats.oppressiveCount)
+    }
+
+    @Test
     fun `oppressive clears when arch raised`() {
         val h = ReadingarcadeHost()
         h.dispatch(ReadingarcadeEvent.SetArch(400f))

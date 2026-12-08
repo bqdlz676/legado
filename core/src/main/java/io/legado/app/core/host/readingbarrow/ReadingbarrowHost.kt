@@ -90,6 +90,9 @@ class ReadingbarrowHost {
     /** 当前加轮标志（快照回读）。 */
     private var needsWheel: Boolean = false
 
+    /** 上一帧加轮标志：合取派生标记只在 false→true 跃迁时计一次，用于边沿触发。 */
+    private var wasNeedsWheel: Boolean = false
+
     /** 当前阻力（快照回读）。 */
     private var resistance: Float = 0f
 
@@ -132,17 +135,14 @@ class ReadingbarrowHost {
 
         recomputeResistance()
         needsWheel = resistance > NEEDS_WHEEL_RESISTANCE
+        commitNeedsWheelTransition()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingbarrowMark.CLAMPED
             }
-            needsWheel -> {
-                degraded = true
-                stats = stats.copy(needsWheelCount = stats.needsWheelCount + 1)
-                lastMark = ReadingbarrowMark.NEEDS_WHEEL
-            }
+            needsWheel -> lastMark = ReadingbarrowMark.NEEDS_WHEEL
             else -> lastMark = ReadingbarrowMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -179,17 +179,14 @@ class ReadingbarrowHost {
 
         recomputeResistance()
         needsWheel = resistance > NEEDS_WHEEL_RESISTANCE
+        commitNeedsWheelTransition()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingbarrowMark.CLAMPED
             }
-            needsWheel -> {
-                degraded = true
-                stats = stats.copy(needsWheelCount = stats.needsWheelCount + 1)
-                lastMark = ReadingbarrowMark.NEEDS_WHEEL
-            }
+            needsWheel -> lastMark = ReadingbarrowMark.NEEDS_WHEEL
             else -> lastMark = ReadingbarrowMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -203,6 +200,7 @@ class ReadingbarrowHost {
         loadKnown = false
         wheelKnown = false
         needsWheel = false
+        wasNeedsWheel = false
         resistance = 0f
         rawWheel = null
         rawCount = null
@@ -211,6 +209,19 @@ class ReadingbarrowHost {
         reason = null
         lastMark = ReadingbarrowMark.PLAIN
         return publish()
+    }
+
+    /**
+     * 加轮由载书数与轮径合取派生，不归任一 setter：只在 false→true 跃迁时计一次，
+     * 两入口共用本段，避免同一加轮态被第二个字段事件重复累计。
+     */
+    private fun commitNeedsWheelTransition() {
+        val became = needsWheel && !wasNeedsWheel
+        if (became) {
+            degraded = true
+            stats = stats.copy(needsWheelCount = stats.needsWheelCount + 1)
+        }
+        wasNeedsWheel = needsWheel
     }
 
     /** 判据③：阻力 = min(1, 载书数 / 90 × (100 / 轮径))，钳到 [0, 1]。 */
