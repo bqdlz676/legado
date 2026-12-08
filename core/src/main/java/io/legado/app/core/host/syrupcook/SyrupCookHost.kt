@@ -83,7 +83,7 @@ class SyrupCookHost {
         // 边界归属写死归低阶：判等用 ≤，恰等于 15/30/45/60 时留在当前阶。
         // 理由：糖度压在上边界即本阶收尾浓度，尚未越过边界；升入下一阶要求严格高于边界，
         // 这样同一段糖度不会在两阶之间悬空，复测时归属唯一。
-        val stage = when {
+        val cookStage = when {
             e.brix <= BOUND_FRUIT -> CookStage.SELECT
             e.brix <= BOUND_PEEL -> CookStage.PEEL
             e.brix <= BOUND_MACERATE -> CookStage.MACERATE
@@ -97,24 +97,24 @@ class SyrupCookHost {
         val note = if (onBoundary) {
             "边界值 ${e.brix} 归低阶：未越过边界仍按本阶收尾，复测归属唯一。"
         } else {
-            "区间内落阶：${stage.label} 覆盖 ${stage.lowerBound}–${stage.upperBound} Brix。"
+            "区间内落阶：${cookStage.label} 覆盖 ${cookStage.lowerBound}–${cookStage.upperBound} Brix。"
         }
         // 下一工序提示：末阶之后为出缸；序号与工序名同步给出，便于壳层直接排程。
-        val nextOrder = if (stage.order < CookStage.entries.size) stage.order + 1 else 0
-        val nextLabel = if (stage.order < CookStage.entries.size) {
-            CookStage.entries[stage.order].label
+        val nextOrder = if (cookStage.order < CookStage.entries.size) cookStage.order + 1 else 0
+        val nextLabel = if (cookStage.order < CookStage.entries.size) {
+            CookStage.entries[cookStage.order].label
         } else {
             "出缸"
         }
-        val advice = adviceFor(stage)
+        val advice = adviceFor(cookStage)
         stats = stats.copy(
             classifiedCount = stats.classifiedCount + 1,
             boundaryCount = stats.boundaryCount + if (onBoundary) 1 else 0,
-            selectCount = stats.selectCount + if (stage == CookStage.SELECT) 1 else 0,
-            peelCount = stats.peelCount + if (stage == CookStage.PEEL) 1 else 0,
-            macerateCount = stats.macerateCount + if (stage == CookStage.MACERATE) 1 else 0,
-            boilCount = stats.boilCount + if (stage == CookStage.BOIL) 1 else 0,
-            dryCount = stats.dryCount + if (stage == CookStage.DRY) 1 else 0,
+            selectCount = stats.selectCount + if (cookStage == CookStage.SELECT) 1 else 0,
+            peelCount = stats.peelCount + if (cookStage == CookStage.PEEL) 1 else 0,
+            macerateCount = stats.macerateCount + if (cookStage == CookStage.MACERATE) 1 else 0,
+            boilCount = stats.boilCount + if (cookStage == CookStage.BOIL) 1 else 0,
+            dryCount = stats.dryCount + if (cookStage == CookStage.DRY) 1 else 0,
         )
         lastMark = CookMark.CLASSIFIED
         lastHint = ""
@@ -122,12 +122,12 @@ class SyrupCookHost {
         state = CookResolution(
             reason = CookReason.CLASSIFIED,
             messageKey = "syrupcook-classified",
-            stage = stage,
-            stageOrder = stage.order,
-            stageLabel = stage.label,
+            stage = cookStage,
+            stageOrder = cookStage.order,
+            stageLabel = cookStage.label,
             brix = e.brix,
-            lowerBound = stage.lowerBound,
-            upperBound = stage.upperBound,
+            lowerBound = cookStage.lowerBound,
+            upperBound = cookStage.upperBound,
             onBoundary = onBoundary,
             classified = true,
             boundaryNote = note,
@@ -135,7 +135,7 @@ class SyrupCookHost {
             nextLabel = nextLabel,
             stageAdvice = advice,
         )
-        stage = CookStageHost.Ready
+        this.stage = CookStageHost.Ready
         return state
     }
 

@@ -71,6 +71,7 @@ fun List<LayerCountScore>.summarizeLayercount(scheme: LayerCountScheme): Layerco
     val averageScore = if (size > 0) sumOf { it.score } / size.toDouble() else 0.0
     val averageShare = if (size > 0) sumOf { it.volumeShare } / size.toDouble() else 0.0
     val median = medianOf(scores = map { it.score })
+    val aboveMedian = count { it.score >= median }
 
     return LayercountStats(
         scheme = scheme,
@@ -81,12 +82,12 @@ fun List<LayerCountScore>.summarizeLayercount(scheme: LayerCountScheme): Layerco
         totalPasses = sumOf { it.item.passes.coerceAtLeast(0) },
         volumeSegmentSum = round3(sumOf { it.volumeSegment }),
         passSegmentSum = round3(sumOf { it.passSegment }),
-        aboveMedianCount = count { it.score >= median },
+        aboveMedianCount = aboveMedian,
         averageVolumeSegment = round3(if (isNotEmpty()) sumOf { it.volumeSegment } / size else 0.0),
         averagePassSegment = round3(if (isNotEmpty()) sumOf { it.passSegment } / size else 0.0),
-        aboveMedianRatio = round3(if (isNotEmpty()) aboveMedianCount.toDouble() / size else 0.0),
+        aboveMedianRatio = round3(if (isNotEmpty()) aboveMedian.toDouble() / size else 0.0),
         topVolumeShare = firstOrNull()?.volumeShare ?: 0.0,
-        topId = firstOrNull()?.item.id ?: "",
+        topId = firstOrNull()?.item?.id ?: "",
         topIds = take(3).map { it.item.id },
         averageVolumeShare = round3(averageShare)
     )
@@ -100,7 +101,7 @@ fun compareSchemeTops(
         return LayerCountScheme.values().associateWith { "" }
     }
     return LayerCountScheme.values().associateWith { scheme ->
-        LayercountHost.topOne(items, scheme)?.item.id ?: ""
+        LayercountHost.topOne(items, scheme)?.item?.id ?: ""
     }
 }
 

@@ -1,6 +1,7 @@
 package io.legado.app.core.host.siftweight
 
 import kotlin.math.abs
+import kotlin.math.maxOf
 
 /** 双权重排序统计宿主：方案对比、名次漂移、贡献分解汇总与幂等复核。 */
 class SiftWeightStats {
@@ -107,8 +108,10 @@ class SiftWeightStats {
         result.scores.firstOrNull()?.batch?.id
 
     /** 末位标识：综合分最低的批次，供复盘投料结构使用。 */
-    fun bottomBatchId(result: SiftRankResult): String? =
-        result.scores.lastOrNull()?.batch.id
+    fun bottomBatchId(result: SiftRankResult): String? {
+        val last = result.scores.lastOrNull() ?: return null
+        return last.batch?.id
+    }
 
     /** 榜首驱动段：净段占比高于耗段占比记净率驱动，反之记耗篾驱动。 */
     fun topDriveSegment(result: SiftRankResult): String {

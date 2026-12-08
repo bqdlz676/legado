@@ -1,8 +1,5 @@
 package io.legado.app.core.scrollletter.seal
 
-import kotlin.math.maxOf
-import kotlin.math.minOf
-
 /**
  * 印章避让纯函数 · 按字数算预留宽度、判同行横向重叠（无状态、无随机）。
  * 为什么单列：避让宽度与重叠判定是「下移一行」决策的判据端口；门面只调用判据、不内联公式，
@@ -21,7 +18,7 @@ object SealAvoidance {
     fun reservedWidth(label: String, stampSizeCells: Float): Float {
         val chars = label.trim().length
         val textWidth = chars * SealConstants.CELLS_PER_CHAR + SealConstants.PADDING_CELLS * 2f
-        return maxOf(stampSizeCells, textWidth)
+        return Math.max(stampSizeCells, textWidth)
     }
 
     /**
@@ -33,8 +30,8 @@ object SealAvoidance {
      * @param w2 第二带宽（格）。
      */
     fun overlaps(x1: Float, w1: Float, x2: Float, w2: Float): Boolean {
-        val left = maxOf(x1, x2)
-        val right = minOf(x1 + w1, x2 + w2)
+        val left = Math.max(x1, x2)
+        val right = Math.min(x1 + w1, x2 + w2)
         return right - left > SealConstants.EPSILON
     }
 }

@@ -1,5 +1,8 @@
 package io.legado.app.core.host.moatstep
 
+import kotlin.math.maxOf
+import kotlin.math.minOf
+
 /**
  * 防御等级五阶判定宿主。
  * 口径：百分制分值落入夯/版筑/砖包/瓮城/多重五阶；阶边界与等值归属写死，

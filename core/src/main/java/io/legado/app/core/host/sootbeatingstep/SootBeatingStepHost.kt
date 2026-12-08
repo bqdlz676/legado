@@ -105,7 +105,7 @@ class SootBeatingStepHost {
     fun describe(record: BeatingRecord): String {
         val result = classify(record)
         if (result is StepResult.Fail) {
-            return result.reason
+            return (result as StepResult.Fail).reason
         }
         val ok = result as StepResult.Ok
         val remain = hitsToNextStage(record)
@@ -181,7 +181,11 @@ class SootBeatingStepHost {
     /** 次数落阶后的中文标签：阶段名加次数；非法次数回传错误说明 */
     fun stageLabelOf(hits: Int): String {
         val result = classify(hits)
-        return if (result is StepResult.Ok) "${result.info.label()}·${hits}锤" else result.reason
+        if (result is StepResult.Fail) {
+            return (result as StepResult.Fail).reason
+        }
+        val ok = result as StepResult.Ok
+        return "${ok.info.label()}·${hits}锤"
     }
 
     companion object {

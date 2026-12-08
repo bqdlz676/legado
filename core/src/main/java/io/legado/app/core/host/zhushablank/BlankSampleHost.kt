@@ -47,7 +47,7 @@ class BlankSampleHost {
             BlankKind.NORMAL -> normalSnapshot(input, coverage)
         }
         snapshot = stats
-        val code = if (kind == BlankKind.UNKNOWN_KIND) BlankErrorCode.UNKNOWN_KIND else BlankErrorCode.OK
+        val code = BlankErrorCode.OK
         return BlankResult(code, kind, stats)
     }
 

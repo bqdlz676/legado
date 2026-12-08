@@ -1,20 +1,5 @@
 package io.legado.app.core.host.guqinslabform
 
-// 区间口径、贴界容差、弦长系数与错误码均定义在 Measure 的 companion object；
-// 同包跨类裸引用需显式导入其伴生成员，否则编译期解析不到这些常量。
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.LENGTH_MIN
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.LENGTH_MAX
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.SHOULDER_MIN
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.SHOULDER_MAX
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.THICK_MIN
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.THICK_MAX
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.STRING_RATIO
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.EDGE_TOLERANCE
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.CODE_NONFINITE
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.CODE_NEGATIVE
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.CODE_ZERO_LENGTH
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.CODE_OUT_OF_BOUNDS
-
 /**
  * 琴体形制主机：三项实测推面板面积、槽腹容积、有效弦长，越界以错误码收口。
  * 分层理由：Model 管口径与四态，Host 管校验顺序、近似系数与贴界判定，Stats 只做分布聚合。
@@ -34,22 +19,22 @@ class GuqinslabFormHost {
 
         // 非有限扫描：NaN 与无穷会污染面积与容积乘积，必须在推算前整段拦下。
         if (!spec.lengthCm.isFinite() || !spec.shoulderCm.isFinite() || !spec.panelThicknessMm.isFinite()) {
-            return GuqinslabFormState.Failed(CODE_NONFINITE, "规格含 NaN 或无穷值，无法推算形制")
+            return GuqinslabFormState.Failed(GuqinslabFormMeasure.CODE_NONFINITE, "规格含 NaN 或无穷值，无法推算形制")
         }
 
         // 负值扫描：木工尺寸不可为负，先于越界判定，避免负长被极微口径吞掉。
         if (spec.lengthCm < 0.0 || spec.shoulderCm < 0.0 || spec.panelThicknessMm < 0.0) {
-            return GuqinslabFormState.Failed(CODE_NEGATIVE, "规格出现负值，木工尺寸不可为负")
+            return GuqinslabFormState.Failed(GuqinslabFormMeasure.CODE_NEGATIVE, "规格出现负值，木工尺寸不可为负")
         }
 
         // 零琴长：琴体不成形，单列错误码以便注记表筛出空坯条目。
         if (spec.lengthCm == 0.0) {
-            return GuqinslabFormState.Failed(CODE_ZERO_LENGTH, "琴长为零，琴体不成形")
+            return GuqinslabFormState.Failed(GuqinslabFormMeasure.CODE_ZERO_LENGTH, "琴长为零，琴体不成形")
         }
 
         // 越界扫描：任一项出合法区间即形制存疑，数值不算入面积容积。
         if (outOfBounds(spec.lengthCm, spec.shoulderCm, spec.panelThicknessMm)) {
-            return GuqinslabFormState.Failed(CODE_OUT_OF_BOUNDS, "规格越出合法区间，形制存疑")
+            return GuqinslabFormState.Failed(GuqinslabFormMeasure.CODE_OUT_OF_BOUNDS, "规格越出合法区间，形制存疑")
         }
 
         val measure = compute(spec.lengthCm, spec.shoulderCm, spec.panelThicknessMm)
@@ -63,23 +48,23 @@ class GuqinslabFormHost {
 
     /** 越界判定：三项分别对照各自合法区间，NaN 已在前面拦下，此处只比大小。 */
     private fun outOfBounds(length: Double, shoulder: Double, thick: Double): Boolean {
-        return length < LENGTH_MIN || length > LENGTH_MAX ||
-            shoulder < SHOULDER_MIN || shoulder > SHOULDER_MAX ||
-            thick < THICK_MIN || thick > THICK_MAX
+        return length < GuqinslabFormMeasure.LENGTH_MIN || length > GuqinslabFormMeasure.LENGTH_MAX ||
+            shoulder < GuqinslabFormMeasure.SHOULDER_MIN || shoulder > GuqinslabFormMeasure.SHOULDER_MAX ||
+            thick < GuqinslabFormMeasure.THICK_MIN || thick > GuqinslabFormMeasure.THICK_MAX
     }
 
     /** 贴界判定：按相对距离对照容差；区间宽度很小的项用绝对差兜底，避免比值失真。 */
     private fun nearEdge(length: Double, shoulder: Double, thick: Double): Boolean {
-        return near(length, LENGTH_MIN, LENGTH_MAX) ||
-            near(shoulder, SHOULDER_MIN, SHOULDER_MAX) ||
-            near(thick, THICK_MIN, THICK_MAX)
+        return near(length, GuqinslabFormMeasure.LENGTH_MIN, GuqinslabFormMeasure.LENGTH_MAX) ||
+            near(shoulder, GuqinslabFormMeasure.SHOULDER_MIN, GuqinslabFormMeasure.SHOULDER_MAX) ||
+            near(thick, GuqinslabFormMeasure.THICK_MIN, GuqinslabFormMeasure.THICK_MAX)
     }
 
     /** 单项贴界：距上下界相对差均不足容差即贴界。 */
     private fun near(value: Double, min: Double, max: Double): Boolean {
         val lowGap = (value - min) / min
         val highGap = (max - value) / max
-        return lowGap <= EDGE_TOLERANCE || highGap <= EDGE_TOLERANCE
+        return lowGap <= GuqinslabFormMeasure.EDGE_TOLERANCE || highGap <= GuqinslabFormMeasure.EDGE_TOLERANCE
     }
 
     /**
@@ -91,7 +76,7 @@ class GuqinslabFormHost {
         val panelArea = length * shoulder
         val thickCm = thickMm / 10.0
         val cavityVolume = panelArea * thickCm
-        val stringLength = length * STRING_RATIO
+        val stringLength = length * GuqinslabFormMeasure.STRING_RATIO
         return GuqinslabFormMeasure(
             panelAreaCm2 = panelArea,
             cavityVolumeCm3 = cavityVolume,
@@ -126,7 +111,7 @@ class GuqinslabFormHost {
     /** 有效弦长单算：系数固定，缺实测徽位时用；琴长非法返回零。 */
     fun stringLengthOf(lengthCm: Double): Double {
         if (!lengthCm.isFinite() || lengthCm <= 0.0) return 0.0
-        return lengthCm * STRING_RATIO
+        return lengthCm * GuqinslabFormMeasure.STRING_RATIO
     }
 
     /** 两项形制对照：面积比与容积比；任一无效返回 0，不抛异常。 */
@@ -145,15 +130,17 @@ class GuqinslabFormHost {
 
     /** 合法区间人读写法：注记页固定列示三项口径，不参与判定。 */
     fun boundsText(): String {
-        return "长 ${LENGTH_MIN}–${LENGTH_MAX} cm；肩 ${SHOULDER_MIN}–${SHOULDER_MAX} cm；板 ${THICK_MIN}–${THICK_MAX} mm"
+        return "长 ${GuqinslabFormMeasure.LENGTH_MIN}–${GuqinslabFormMeasure.LENGTH_MAX} cm；" +
+            "肩 ${GuqinslabFormMeasure.SHOULDER_MIN}–${GuqinslabFormMeasure.SHOULDER_MAX} cm；" +
+            "板 ${GuqinslabFormMeasure.THICK_MIN}–${GuqinslabFormMeasure.THICK_MAX} mm"
     }
 
     /** 错误码人读说明：注记表按码定位问题类别，未知码回退「未分类」。 */
     fun messageOf(errorCode: Int): String = when (errorCode) {
-        CODE_NONFINITE -> "含非有限值"
-        CODE_NEGATIVE -> "出现负值"
-        CODE_ZERO_LENGTH -> "琴长为零"
-        CODE_OUT_OF_BOUNDS -> "越出合法区间"
+        GuqinslabFormMeasure.CODE_NONFINITE -> "含非有限值"
+        GuqinslabFormMeasure.CODE_NEGATIVE -> "出现负值"
+        GuqinslabFormMeasure.CODE_ZERO_LENGTH -> "琴长为零"
+        GuqinslabFormMeasure.CODE_OUT_OF_BOUNDS -> "越出合法区间"
         else -> "未分类"
     }
 

@@ -1,5 +1,6 @@
 package io.legado.app.core.host.sinkweightblank
 
+import kotlin.math.maxOf
 
 /**
  * 兜底宿主：对六类异常输入逐条分类，并把非法值回填到安全区间。

@@ -27,7 +27,7 @@ class RootcrackblankStatsHost {
         val actions = results.groupingBy { if (it.degraded) "clamp-or-fallback" else "passthrough" }.eachCount()
         val withinBounds = results.all { host.validateSafe(it) }
         val covered = results.map { it.scenario }.distinct().size
-        val avgKnots = if (results.isEmpty()) 0.0 else results.map { it.safeKnotCount }.sum() / results.size
+        val avgKnots = if (results.isEmpty()) 0.0 else results.map { it.safeKnotCount.toDouble() }.average()
 
         return RootcrackblankStats(
             total = results.size,

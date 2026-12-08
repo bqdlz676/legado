@@ -104,11 +104,11 @@ class JadeweightStats {
 
     /** 内部取最高分：汇总层复用，避免重复遍历极值。 */
     private fun WeightResult.statsMax(): Double {
-        return this.ranked.maxByOrNull { it.contribution.total }?.contribution.total ?: 0.0
+        return this.ranked.maxByOrNull { it.contribution.total }?.contribution?.total ?: 0.0
     }
 
     /** 内部取最低分：汇总层复用，空榜记零。 */
     private fun WeightResult.statsMin(): Double {
-        return this.ranked.minByOrNull { it.contribution.total }?.contribution.total ?: 0.0
+        return this.ranked.minByOrNull { it.contribution.total }?.contribution?.total ?: 0.0
     }
 }

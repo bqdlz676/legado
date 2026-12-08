@@ -21,7 +21,7 @@ object DrainholeWeightStatsKeeper {
     fun summarize(rows: List<DrainholeScoreRow>): DrainholeWeightStats {
         val total = rows.size
         val avg = if (total == 0) 0.0 else rows.map { it.score }.average()
-        val max = rows.maxOrNull()?.score ?: 0.0
+        val max = rows.maxByOrNull { it.score }?.score ?: 0.0
         val top1 = rows.firstOrNull()?.id ?: ""
         val scheme = rows.firstOrNull()?.scheme ?: WeightScheme.BALANCED
         return DrainholeWeightStats(

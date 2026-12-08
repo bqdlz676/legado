@@ -72,7 +72,7 @@ class SpeckseedHost {
         }
         seededOnce = true
 
-        var rng = seed xor 0x9E3779B97F4A7C15L
+        var rng = seed xor -7046029254386353131L
         if (rng == 0L) rng = 0x2545F4914F6CDD1DL
 
         val bag = ArrayList<SpeckPoint>()

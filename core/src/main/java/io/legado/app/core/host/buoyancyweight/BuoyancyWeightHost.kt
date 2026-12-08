@@ -157,7 +157,7 @@ object BuoyancyWeightHost {
      */
     fun winnersByScheme(items: List<BuoyancyWeightItem>): Map<WeightScheme, String> {
         return WeightScheme.values().associateWith { scheme ->
-            rank(items, scheme, 1).topK.firstOrNull()?.item.id ?: ""
+            rank(items, scheme, 1).topK.firstOrNull()?.item?.id ?: ""
         }
     }
 

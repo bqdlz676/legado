@@ -150,7 +150,8 @@ object DictionaryLookup {
     private fun List<DictRecord>.groupByWord(exact: Boolean, prefixOf: String?): List<Group> {
         val byWord = LinkedHashMap<String, MutableList<DictRecord>>()
         for (r in this) {
-            byWord.getOrPut(r.word!!) { mutableListOf() } += r
+            val word = r.word ?: continue
+            byWord.getOrPut(word) { mutableListOf() } += r
         }
         return byWord.map { (word, rs) ->
             val sources = mutableListOf<String>()

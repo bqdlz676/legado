@@ -52,15 +52,15 @@ enum class InkStep(
     // 是否比另一阶深：order 越小越深，与枚举排列方向一致。
     fun isDeeperThan(other: InkStep): Boolean = order < other.order
 
-    // 阶别中文名单：按由深到浅顺序输出，供报表表头固定列序。
-    fun labelsInOrder(): List<String> = ordered().map { it.label }
-
     companion object {
         // 按序号反查阶；越序返 null，由调用方兜底。
         fun byOrder(order: Int): InkStep? = entries.firstOrNull { it.order == order }
 
         // 由深到浅排序的阶表：统计分布时固定此顺序。
         fun ordered(): List<InkStep> = entries.sortedBy { it.order }
+
+        // 阶别中文名单：按由深到浅顺序输出，供报表表头固定列序。
+        fun labelsInOrder(): List<String> = ordered().map { it.label }
 
         // 全部边界值：落阶判定与测试等值断言共用，避免边界值两处抄写。
         fun boundaries(): List<Double> = listOf(JIAO.lower, NONG.lower, ZHONG.lower, DAN.lower, QING.lower)

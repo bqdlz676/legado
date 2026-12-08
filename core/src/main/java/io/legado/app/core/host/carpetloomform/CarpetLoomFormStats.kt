@@ -42,6 +42,8 @@ class CarpetLoomFormStats {
                 meanYarnPerSqmG = 0.0,
                 meanWarpCount = 0.0,
                 meanTotalLengthM = 0.0,
+                meanPileYarnLengthM = 0.0,
+                warpShareRatio = 0.0,
                 meanCoverageAreaSqm = 0.0,
                 maxYieldSqm = 0.0,
                 minYieldSqm = 0.0,

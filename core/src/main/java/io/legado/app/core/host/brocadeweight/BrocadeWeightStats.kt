@@ -80,13 +80,13 @@ class BrocadeWeightStats {
     /** 档位计数：按轻 / 中 / 重三档汇总条目数，返回齐全映射，空档记 0。 */
     fun tierCounts(result: RankResult): Map<WeightTier, Int> {
         val host = BrocadeWeightHost()
-        val maxTotal = maxTotal(result)
+        val cap = maxTotal(result)
         val counts = LinkedHashMap<WeightTier, Int>()
         for (tier in WeightTier.values()) {
             counts[tier] = 0
         }
         for (entry in result.entries) {
-            val tier = host.tierOf(entry, maxTotal)
+            val tier = host.tierOf(entry, cap)
             counts[tier] = (counts[tier] ?: 0) + 1
         }
         return counts

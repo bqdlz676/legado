@@ -37,7 +37,7 @@ data class TeahorseFormStats(
 
     // 摘要串：固定分段计数，供注记落纸；不依赖平台格式化器。
     fun summarize(): String =
-        "轮次 $rounds｜合法 ${validRounds()}｜空态 $emptyCount｜废单 ${invalidRounds()}｜偏沉 $heavyRounds()"
+        "轮次 $rounds｜合法 ${validRounds()}｜空态 $emptyCount｜废单 ${invalidRounds()}｜偏沉 ${heavyRounds()}"
 }
 
 /** 累加器：私有可变计数，对外只出不可变快照；读侧重复调用 snapshot 不改变累计值。 */
