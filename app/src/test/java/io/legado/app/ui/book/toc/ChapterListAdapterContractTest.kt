@@ -7,6 +7,10 @@ import org.junit.Test
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
+/**
+ * 目录列表适配器契约单测（源码 / 并发快照回证，纯 JVM）：展示标题缓存按 item.key 落位、
+ * 全量刷新先清缓存再重置条目、标题工作线程持有隔离快照、过期工作写不进替换后的缓存。
+ */
 class ChapterListAdapterContractTest {
 
     @Test

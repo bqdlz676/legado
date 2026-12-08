@@ -4,6 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 正文编辑投影单测（纯 JVM）：隐藏标签在可见文本之外保留、可见偏移与原始偏移双向映射、
+ * 替换后投影文本与原串替换结果一致。
+ */
 class ContentEditProjectionTest {
     @Test fun editsKeepHiddenMarkupAndMapVisiblePositions() {
         val image = "<img src=\"https://example.org/image.png\">"
