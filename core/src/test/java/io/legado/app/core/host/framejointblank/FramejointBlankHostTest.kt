@@ -133,4 +133,39 @@ class FramejointBlankHostTest {
         assertEquals(2, snap.normalCount)
         assertTrue(snap.allSafeFinite)
     }
+
+    @Test
+    fun `边界含等号合法零字数兜底非有限回默认`() {
+        val min = host.resolve(1.0, 1.0, 1)
+        assertEquals(BlankCase.NORMAL, min.caseTag)
+        val max = host.resolve(600.0, 35.0, 1)
+        assertEquals(BlankCase.NORMAL, max.caseTag)
+        val noCount = host.resolve(120.0, 40.0, 0)
+        assertEquals(BlankCase.UNDERSIZE, noCount.caseTag)
+
+        assertEquals(100.0, host.clampLength(Double.NaN), 1e-9)
+        assertEquals(35.0, host.clampHeight(Double.POSITIVE_INFINITY), 1e-9)
+    }
+
+    @Test
+    fun `混合批次兜底占比情形计数与最大幅度复算`() {
+        val rows = listOf(
+            host.emptyPlaque(),
+            host.zeroLength(),
+            host.negativeHeight(),
+            host.allNaN(),
+            host.oversize(),
+            host.undersize(),
+            host.resolve(120.0, 40.0, 4)
+        )
+        val stats = FramejointBlankStats()
+        val snap = stats.summarize(rows)
+        assertEquals(7, snap.total)
+        assertEquals(6, snap.fallbackCount)
+        assertEquals(1, snap.normalCount)
+        assertEquals(1, stats.countByCase(rows, BlankCase.NORMAL))
+        assertEquals(6.0 / 7.0, stats.fallbackRatio(rows), 1e-9)
+        assertEquals(1.0 / 7.0, stats.normalRatio(rows), 1e-9)
+        assertEquals(500.0, stats.maxDeviation(rows), 1e-9)
+    }
 }

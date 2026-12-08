@@ -80,7 +80,7 @@ class FrayEdgeHost {
 
         // 兜底拦截：任一字段非有限值（单个 NaN/Inf）在此收口，回默认值，
         // 避免非有限值原样透传到正常分支污染上层计算。
-        if (!d.isFinite() || !h.isFinite() || !r.isFinite()) {
+        if (!isFinite(d) || !isFinite(h) || !isFinite(r)) {
             return recovered(
                 FrayEdgeBlankResult.CASE_ALL_NAN,
                 "含非有限值，已回安全默认值",
@@ -158,13 +158,13 @@ class FrayEdgeHost {
      * 适用条件：排障用，只报告第一个坏字段，避免一次刷屏；不改变纠正结果。
      */
     fun firstBrokenField(d: Double, h: Double, r: Double): String {
-        if (!d.isFinite()) {
+        if (!isFinite(d)) {
             return "diameter"
         }
-        if (!h.isFinite()) {
+        if (!isFinite(h)) {
             return "thickness"
         }
-        if (!r.isFinite()) {
+        if (!isFinite(r)) {
             return "rope"
         }
         return "none"
@@ -176,20 +176,23 @@ class FrayEdgeHost {
      */
     private fun sanitize(d: Double, h: Double, r: Double): Triple<Double, Double, Double> {
         val safeD = when {
-            !d.isFinite() -> FrayEdgeBlankResult.DEFAULT_DIAMETER
+            !isFinite(d) -> FrayEdgeBlankResult.DEFAULT_DIAMETER
             d < 0.0 -> abs(d).coerceIn(FrayEdgeBlankResult.DIAMETER_MIN, FrayEdgeBlankResult.DIAMETER_MAX)
             else -> d.coerceIn(FrayEdgeBlankResult.DIAMETER_MIN, FrayEdgeBlankResult.DIAMETER_MAX)
         }
         val safeH = when {
-            !h.isFinite() -> FrayEdgeBlankResult.DEFAULT_THICKNESS
+            !isFinite(h) -> FrayEdgeBlankResult.DEFAULT_THICKNESS
             h < 0.0 -> abs(h).coerceIn(FrayEdgeBlankResult.THICKNESS_MIN, FrayEdgeBlankResult.THICKNESS_MAX)
             else -> h.coerceIn(FrayEdgeBlankResult.THICKNESS_MIN, FrayEdgeBlankResult.THICKNESS_MAX)
         }
         val safeR = when {
-            !r.isFinite() -> FrayEdgeBlankResult.DEFAULT_ROPE
+            !isFinite(r) -> FrayEdgeBlankResult.DEFAULT_ROPE
             r < 0.0 -> abs(r).coerceIn(FrayEdgeBlankResult.ROPE_MIN, FrayEdgeBlankResult.ROPE_MAX)
             else -> r.coerceIn(FrayEdgeBlankResult.ROPE_MIN, FrayEdgeBlankResult.ROPE_MAX)
         }
         return Triple(safeD, safeH, safeR)
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

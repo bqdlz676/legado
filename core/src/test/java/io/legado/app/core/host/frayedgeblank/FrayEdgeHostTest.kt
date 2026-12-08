@@ -180,4 +180,34 @@ class FrayEdgeHostTest {
         val avg = stats.averageRecoveredDiameter(results)
         assertEquals(FrayEdgeBlankResult.DIAMETER_MAX, avg, 1e-9)
     }
+
+    @Test
+    fun boundary_equal_to_min_max_firstBrokenField_order() {
+        val atMin = host.resolve(true, 1.0, 0.5, 0.05)
+        assertEquals(FrayEdgeBlankResult.CASE_TINY, atMin.caseKey)
+        val atMax = host.resolve(true, 200.0, 30.0, 3.0)
+        assertEquals(FrayEdgeBlankResult.CASE_NORMAL, atMax.caseKey)
+
+        assertEquals("diameter", host.firstBrokenField(Double.NaN, 5.0, 0.8))
+        assertEquals("thickness", host.firstBrokenField(20.0, Double.NaN, 0.8))
+        assertEquals("rope", host.firstBrokenField(20.0, 5.0, Double.NaN))
+        assertEquals("none", host.firstBrokenField(20.0, 5.0, 0.8))
+    }
+
+    @Test
+    fun mixedBatch_recoveryRate_caseRatio_avgSafeDiameter() {
+        val results = listOf(
+            host.resolve(true, 30.0, 5.0, 0.8),
+            host.resolve(true, 300.0, 5.0, 0.5),
+            host.resolve(true, 0.3, 5.0, 0.5),
+            host.resolve(true, -5.0, 5.0, 0.5)
+        )
+        val summary = stats.summarize(results)
+        assertEquals(4, summary.total)
+        assertEquals(3, summary.recoveredCount)
+        assertEquals(1, summary.normalCount)
+        assertEquals(0.25, stats.ratioOfCase(results, FrayEdgeBlankResult.CASE_HUGE), 1e-9)
+        val avg = stats.averageSafeDimensions(results)
+        assertEquals((200.0 + 1.0 + 5.0) / 3.0, avg.first, 1e-9)
+    }
 }
