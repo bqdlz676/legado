@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * Brotli 解码依赖接线契约静态扫描（纯 JVM，只用 org.junit；只读版本目录与构建脚本）。
+ *
+ * 覆盖：直连 org.brotli:dec 0.1.2，不经 okhttp-brotli 包装；应用构建按直连依赖引入。
+ * 断言以版本目录与构建脚本包含为准。
+ */
 class BrotliDependencyTest {
 
     @Test
