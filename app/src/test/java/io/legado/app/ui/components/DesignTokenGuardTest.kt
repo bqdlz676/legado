@@ -105,9 +105,9 @@ class DesignTokenGuardTest {
 
         // 单源定义文件本身豁免；其余命中必须全部落在遗留基线内
         val unexpected = actualHexFiles - tokenSourceFiles - legacyBaseline
-        assertTrue("基线外文件夹带裸十六进制色值：$unexpected", unexpected.isEmpty())
+        assertEquals(emptySet<String>(), unexpected)
         val stale = legacyBaseline - actualHexFiles
-        assertTrue("基线条目已无裸色值却未移出基线：$stale", stale.isEmpty())
+        assertEquals(emptySet<String>(), stale)
     }
 
     @Test
@@ -124,7 +124,7 @@ class DesignTokenGuardTest {
                     }
                 }
             }
-        assertTrue("UI 层代码不得引用 MaterialTheme：$violations", violations.isEmpty())
+        assertEquals(emptyList<String>(), violations)
     }
 
     private fun assertEasing(actual: FloatArray, x1: Float, y1: Float, x2: Float, y2: Float) {

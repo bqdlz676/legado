@@ -233,7 +233,7 @@ class DiscoverViewModelTest {
         val state = model.heroState()
         assertEquals(RegionStatus.OFFLINE, state.status)
         assertEquals(SourceOrigin.OFFLINE, state.origin)
-        assertTrue(state.offline)
+        assertEquals(true, state.offline)
     }
 
     // ─────────────────────────── 坏条目 ───────────────────────────
@@ -279,8 +279,8 @@ class DiscoverViewModelTest {
         model.refreshBattle()
         val state = model.battleState()
         assertEquals(RegionStatus.OFFLINE, state.status)
-        assertTrue(state.offline)
-        assertTrue(state.items.isEmpty())
+        assertEquals(true, state.offline)
+        assertEquals(emptyList<BattleCardData>(), state.items)
         assertEquals("断网", state.errorMessage)
     }
 
@@ -307,7 +307,7 @@ class DiscoverViewModelTest {
         model.refreshBattle()
         val state = model.battleState()
         assertEquals(RegionStatus.ERROR, state.status)
-        assertTrue(state.offline)
+        assertEquals(true, state.offline)
         assertEquals(1, state.items.size)
         assertEquals("长平之战", state.items.first().title)
     }
@@ -390,7 +390,7 @@ class DiscoverViewModelTest {
         model.refreshNotebook()
         val state = model.notebookState()
         assertEquals(RegionStatus.ERROR, state.status)
-        assertTrue(state.offline)
+        assertEquals(true, state.offline)
         assertEquals(1, state.items.size)
         assertEquals(1, state.items.first().count)
         assertEquals("生字本断网", state.errorMessage)
@@ -402,8 +402,8 @@ class DiscoverViewModelTest {
         model.refreshNotebook()
         val state = model.notebookState()
         assertEquals(RegionStatus.OFFLINE, state.status)
-        assertTrue(state.offline)
-        assertTrue(state.items.isEmpty())
+        assertEquals(true, state.offline)
+        assertEquals(emptyList<NotebookEntryCard>(), state.items)
         assertEquals("生字本不可达", state.errorMessage)
     }
 

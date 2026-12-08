@@ -58,11 +58,11 @@ class ShelfSearchD25Test {
         assertFalse(state.isOpen)
 
         state = ShelfSearch.open(state)
-        assertTrue(state.isOpen)
+        assertEquals(true, state.isOpen)
 
         state = ShelfSearch.updateQuery(state, "左传")
         assertEquals("左传", state.query)
-        assertTrue(state.isOpen)
+        assertEquals(true, state.isOpen)
 
         // 收起即清空：下次打开是一次新搜索，不留陈旧查询。
         state = ShelfSearch.close(state)
@@ -108,7 +108,7 @@ class ShelfSearchD25Test {
         )
         // 旧导航图标族不得残留
         val allRes = drawableDir.listFiles { it.name.startsWith("ic_bottom_") }.orEmpty()
-        assertTrue("旧 ic_bottom_* 导航图标应全部清零", allRes.isEmpty())
+        assertEquals("旧 ic_bottom_* 导航图标应全部清零", 0, allRes.size)
 
         // 规格口径：线宽 1.5px、默认暗铜、选中暖金，无填充渐变
         listOf("ic_tab_bookshelf_e", "ic_tab_discover_e", "ic_tab_settings_e").forEach { name ->

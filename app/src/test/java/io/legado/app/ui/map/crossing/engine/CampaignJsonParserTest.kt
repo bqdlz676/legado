@@ -1,5 +1,11 @@
 package io.legado.app.ui.map.crossing.engine
 
+import io.legado.app.ui.map.crossing.model.ArmyDef
+import io.legado.app.ui.map.crossing.model.DiplomacyDef
+import io.legado.app.ui.map.crossing.model.EventDef
+import io.legado.app.ui.map.crossing.model.RidgeDef
+import io.legado.app.ui.map.crossing.model.RiverDef
+import io.legado.app.ui.map.crossing.model.SideDef
 import io.legado.app.ui.map.crossing.model.VictoryType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -22,7 +28,7 @@ class CampaignJsonParserTest {
     fun `空字符串走兜底中立定义`() {
         val def = CampaignJsonParser.parse(null)
         assertTrue(def.degraded)
-        assertTrue(def.armies.isEmpty())
+        assertEquals(emptyList<ArmyDef>(), def.armies)
         assertEquals(CampaignJsonParser.DEFAULT_DURATION, def.duration)
     }
 
@@ -45,7 +51,7 @@ class CampaignJsonParserTest {
         }
         """
         val def = CampaignJsonParser.parse(json)
-        assertTrue(def.events.isEmpty())
+        assertEquals(emptyList<EventDef>(), def.events)
         assertTrue(def.warnings.any { it.contains("action 未知") })
     }
 
@@ -112,7 +118,7 @@ class CampaignJsonParserTest {
         }
         """
         val def = CampaignJsonParser.parse(json)
-        assertTrue("畸形点列不得抛穿解析层", def.terrain.rivers.isEmpty())
+        assertEquals("畸形点列不得抛穿解析层", emptyList<RiverDef>(), def.terrain.rivers)
         assertTrue(def.degraded)
         assertTrue(def.warnings.any { it.contains("有效点列不足") })
     }
@@ -132,7 +138,7 @@ class CampaignJsonParserTest {
         }
         """
         val def = CampaignJsonParser.parse(json)
-        assertTrue("非数 / 对象 / 无穷坐标不得抛穿解析层", def.terrain.rivers.isEmpty())
+        assertEquals("非数 / 对象 / 无穷坐标不得抛穿解析层", emptyList<RiverDef>(), def.terrain.rivers)
         assertTrue(def.degraded)
         assertTrue(def.warnings.any { it.contains("有效点列不足") })
     }
@@ -149,7 +155,7 @@ class CampaignJsonParserTest {
         }
         """
         val def = CampaignJsonParser.parse(json)
-        assertTrue("空点列不得抛穿解析层", def.terrain.rivers.isEmpty())
+        assertEquals("空点列不得抛穿解析层", emptyList<RiverDef>(), def.terrain.rivers)
         assertTrue(def.degraded)
         assertTrue(def.warnings.any { it.contains("有效点列不足") })
     }
@@ -169,12 +175,12 @@ class CampaignJsonParserTest {
         }
         """
         val def = CampaignJsonParser.parse(json)
-        assertTrue("类型错位字段不得抛穿解析层", def.sides.isEmpty())
-        assertTrue(def.diplomacy.isEmpty())
-        assertTrue(def.armies.isEmpty())
-        assertTrue(def.events.isEmpty())
-        assertTrue(def.terrain.rivers.isEmpty())
-        assertTrue(def.terrain.ridges.isEmpty())
+        assertEquals("类型错位字段不得抛穿解析层", emptyList<SideDef>(), def.sides)
+        assertEquals(emptyList<DiplomacyDef>(), def.diplomacy)
+        assertEquals(emptyList<ArmyDef>(), def.armies)
+        assertEquals(emptyList<EventDef>(), def.events)
+        assertEquals(emptyList<RiverDef>(), def.terrain.rivers)
+        assertEquals(emptyList<RidgeDef>(), def.terrain.ridges)
         assertTrue(def.degraded)
     }
 
@@ -195,7 +201,7 @@ class CampaignJsonParserTest {
         }
         """
         val def = CampaignJsonParser.parse(json)
-        assertTrue("六类畸形点列不得抛穿解析层", def.terrain.rivers.isEmpty())
+        assertEquals("六类畸形点列不得抛穿解析层", emptyList<RiverDef>(), def.terrain.rivers)
         assertEquals("每条畸形河流各记一条 warning", 6, def.warnings.count { it.contains("rivers") })
         assertTrue(def.degraded)
     }
@@ -234,7 +240,7 @@ class CampaignJsonParserTest {
         }
         """
         val def = CampaignJsonParser.parse(json)
-        assertTrue(def.terrain.rivers.isEmpty())
+        assertEquals(emptyList<RiverDef>(), def.terrain.rivers)
         assertTrue(def.warnings.any { it.contains("rivers 类型错位") })
     }
 
@@ -255,6 +261,6 @@ class CampaignJsonParserTest {
         assertEquals(1, def.terrain.rivers.size)
         assertEquals(2, def.terrain.rivers.first().pts.size)
         assertTrue("合法战役不应置降级标志", !def.degraded)
-        assertTrue(def.warnings.isEmpty())
+        assertEquals(emptyList<String>(), def.warnings)
     }
 }
