@@ -202,4 +202,42 @@ class WeavestageHostTest {
         assertEquals(1, stats.invalidBreakdown[StageErrorCode.ERR_NAN])
         assertEquals(1, stats.invalidBreakdown[StageErrorCode.ERR_NON_POSITIVE])
     }
+
+    @Test
+    fun `相邻跃迁跨度一且方向升阶`() {
+        val report = host.transition(WeaveStage.BASE, WeaveStage.BODY)
+        assertEquals(1, report.span)
+        assertTrue(report.adjacent)
+        assertEquals("升阶", report.direction)
+    }
+
+    @Test
+    fun `跨两阶跃迁非相邻`() {
+        val report = host.transition(WeaveStage.SPLIT, WeaveStage.RIM)
+        assertEquals(2, report.span)
+        assertFalse(report.adjacent)
+    }
+
+    @Test
+    fun `同位跃迁跨度零不相邻`() {
+        val report = host.transition(WeaveStage.BODY, WeaveStage.BODY)
+        assertEquals(0, report.span)
+        assertFalse(report.adjacent)
+        assertEquals("同位", report.direction)
+    }
+
+    @Test
+    fun `相邻不同阶记一次跳档且跨度均值为一`() {
+        val outs = host.classifyAll(listOf(WeaveStageInput(0.5), WeaveStageInput(1.5)))
+        val stats = host.summarize(outs)
+        assertEquals(1, stats.consecutiveJumps)
+        assertEquals(1.0, stats.averageSpan, 1.0e-9)
+    }
+
+    @Test
+    fun `工序名清单按出现顺序保留`() {
+        val outs = host.classifyAll(listOf(WeaveStageInput(0.5), WeaveStageInput(4.0)))
+        val stats = host.summarize(outs)
+        assertEquals(listOf(WeaveStage.SPLIT.label, WeaveStage.RIM.label), stats.orderedLabels)
+    }
 }

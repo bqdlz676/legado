@@ -190,4 +190,40 @@ class WedgeblockweightHostTest {
         assertEquals(1, stats.rankedCount)
         assertEquals(1, stats.rejectedCount)
     }
+
+    @Test
+    fun `全非法条目落 AllInvalid 空态`() {
+        val allBad = listOf(
+            WorkshopEntry("n1", "坏坊", Double.NaN, 5.0),
+            WorkshopEntry("n2", "坏坊", 0.30, -1.0)
+        )
+        val state = host.rank(allBad, WeightScheme.BALANCED, 3, nowMs)
+        assertEquals(WeightError.AllInvalid, state.error)
+        assertTrue(state.items.isEmpty())
+        assertEquals(2, state.rejected.size)
+    }
+
+    @Test
+    fun `reset 清空排名计数与榜首`() {
+        host.rank(sampleEntries(), WeightScheme.BALANCED, 3, nowMs)
+        host.reset(nowMs)
+        val stats = host.stats()
+        assertEquals(0, stats.rankedCount)
+        assertEquals(null, stats.top1Id)
+    }
+
+    @Test
+    fun `合法占比等于合法除以整批`() {
+        val mixed = listOf(
+            WorkshopEntry("ok", "正坊", 0.30, 5.0),
+            WorkshopEntry("bad", "坏坊", 0.30, -1.0)
+        )
+        host.rank(mixed, WeightScheme.BALANCED, 3, nowMs)
+        assertEquals(0.5, host.stats().validRatio(), 1.0e-9)
+    }
+
+    @Test
+    fun `空态统计合法占比归零`() {
+        assertEquals(0.0, WedgeblockweightStats.Empty.validRatio(), 1.0e-9)
+    }
 }

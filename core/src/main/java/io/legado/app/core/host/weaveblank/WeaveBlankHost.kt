@@ -13,7 +13,11 @@ class WeaveBlankHost {
     /** 极疏下限：低于此密度织纹已不可分辨，按空态兜底。 */
     private val sparseMin = 1.0e-3
 
-    /** 入口：无论输入多残缺，都返回非空的 [BlankOutcome]，不抛异常。 */
+    /**
+     * 入口：无论输入多残缺，都返回非空的 [BlankOutcome]，不抛异常。
+     * 为什么六类判定收口在本方法：判定优先级与中性兜底值只在此处固定，外部不就地改类别与兜底字段，
+     * 保证同一输入重复归类结果一致，残缺帧也带回确定的中性值而不留脏参数。
+     */
     fun inspect(sampleSize: Int, density: Double, tension: Double): BlankOutcome {
         when {
             sampleSize <= 0 -> return outcome(BlankKind.EMPTY)
