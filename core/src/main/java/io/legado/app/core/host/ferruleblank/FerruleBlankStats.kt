@@ -31,6 +31,10 @@ object FerruleBlankStats {
         val fallbackRate: Double
     )
 
+    /**
+     * 批次汇总：一趟遍历同时累计案例计数、兜底数、完整度与有效恢复值；
+     * 空批次各比率与均值回零，不做除零；案例顺序与 [CASE_ORDER] 对齐便于逐列核对。
+     */
     fun summarize(results: List<FerruleBlankResult>): FerruleBlankStatsReport {
         val counts = MutableList(CASE_ORDER.size) { 0 }
         var fallbackCount = 0

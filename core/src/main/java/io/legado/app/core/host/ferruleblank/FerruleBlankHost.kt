@@ -148,27 +148,38 @@ object FerruleBlankHost {
         return count / 3.0
     }
 
-    private fun finiteOrFallback(v: Double?, fallback: Double): Double =
-        if (finite(v)) v!! else fallback
+    private fun finiteOrFallback(v: Double?, fallback: Double): Double {
+        if (!finite(v)) return fallback
+        val x = v ?: return fallback
+        return x
+    }
 
     private fun allNaN(len: Double?, dia: Double?, mod: Double?): Boolean {
         val list = listOf(len, dia, mod)
         return list.all { it != null && it.isNaN() }
     }
 
-    private fun anyAboveMax(len: Double?, dia: Double?, mod: Double?): Boolean =
-        (finite(len) && len!! > FerruleBlankLimits.MAX_LENGTH_M) ||
-            (finite(dia) && dia!! > FerruleBlankLimits.MAX_DIAMETER_M) ||
-            (finite(mod) && mod!! > FerruleBlankLimits.MAX_MODULUS_GPA)
+    private fun anyAboveMax(len: Double?, dia: Double?, mod: Double?): Boolean {
+        val l = len.takeIf { finite(it) }
+        val d = dia.takeIf { finite(it) }
+        val m = mod.takeIf { finite(it) }
+        return (l != null && l > FerruleBlankLimits.MAX_LENGTH_M) ||
+            (d != null && d > FerruleBlankLimits.MAX_DIAMETER_M) ||
+            (m != null && m > FerruleBlankLimits.MAX_MODULUS_GPA)
+    }
 
-    private fun anyBelowMin(len: Double?, dia: Double?, mod: Double?): Boolean =
-        (finite(len) && len!! < FerruleBlankLimits.MIN_LENGTH_M) ||
-            (finite(dia) && dia!! < FerruleBlankLimits.MIN_DIAMETER_M) ||
-            (finite(mod) && mod!! < FerruleBlankLimits.MIN_MODULUS_GPA)
+    private fun anyBelowMin(len: Double?, dia: Double?, mod: Double?): Boolean {
+        val l = len.takeIf { finite(it) }
+        val d = dia.takeIf { finite(it) }
+        val m = mod.takeIf { finite(it) }
+        return (l != null && l < FerruleBlankLimits.MIN_LENGTH_M) ||
+            (d != null && d < FerruleBlankLimits.MIN_DIAMETER_M) ||
+            (m != null && m < FerruleBlankLimits.MIN_MODULUS_GPA)
+    }
 
     private fun clampOrFallback(v: Double?, min: Double, max: Double): Double {
         if (!finite(v)) return fallbackForRange(min, max)
-        val x = v!!
+        val x = v ?: return fallbackForRange(min, max)
         return when {
             x > max -> max
             x < min -> min

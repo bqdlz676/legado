@@ -142,4 +142,45 @@ class FerryBlankHostTest {
         assertTrue(host.isRecoverable(BlankKind.ZERO_DRAFT))
         assertFalse(host.isRecoverable(BlankKind.ALL_NAN))
     }
+
+    @Test
+    fun `正常束长宽比方形系数稳性与量级辅助`() {
+        val input = FerryBlankInput(12.0, 3.0, 1.5, normalSamples())
+        val report = host.evaluate(input)
+        assertEquals(4.0, report.fallbackAspect, 1e-12)
+        assertEquals(0.44, report.fallbackBlock, 1e-12)
+        val bundle = host.fallbackBundle(input)
+        assertEquals(0.20, bundle.stability, 1e-12)
+        assertEquals("正常", bundle.magnitude)
+        assertFalse(host.isDegraded(report))
+        assertEquals(0, host.dimensionIssueCount(input))
+        assertEquals("检查上游数据源脏值", host.repairHint(BlankKind.ALL_NAN))
+        assertEquals(RepairPriority.P1_SOURCE, host.repairPriority(BlankKind.HUGE))
+        assertEquals(RepairPriority.P2_RESAMPLE, host.repairPriority(BlankKind.TINY))
+        assertEquals(RepairPriority.P3_OBSERVE, host.repairPriority(BlankKind.NORMAL))
+        assertEquals(0, host.severityRank(BlankKind.HUGE))
+        assertEquals(1, host.severityRank(BlankKind.TINY))
+        assertEquals("极巨", host.magnitudeBand(FerryBlankInput(1.0e7, 3.0, 1.5, normalSamples())))
+    }
+
+    @Test
+    fun `统计可用占比可恢复占比退化占比与优先序列表`() {
+        val reports = listOf(
+            host.evaluate(FerryBlankInput(12.0, 3.0, 1.5, emptyList())),
+            host.evaluate(FerryBlankInput(12.0, 3.0, 0.0, normalSamples())),
+            host.evaluate(FerryBlankInput(12.0, 3.0, 1.5, normalSamples()))
+        )
+        val statsHost = FerryBlankStatsHost()
+        val stats = statsHost.summarize(reports)
+        assertEquals(1.0 / 3.0, statsHost.validRatio(stats), 1e-12)
+        assertEquals(1.0 / 3.0, statsHost.recoverableRatio(stats), 1e-12)
+        assertEquals(2.0 / 3.0, statsHost.degradedRatio(stats), 1e-12)
+        assertEquals(listOf("空型线", "零吃水"), statsHost.presentDegradedLabels(stats))
+        assertEquals(BlankKind.EMPTY_HULL, statsHost.mostCommonKind(stats))
+        assertEquals("差", statsHost.qualityGrade(stats))
+        assertEquals(listOf(BlankKind.EMPTY_HULL, BlankKind.ZERO_DRAFT), statsHost.repairPriorityList(stats))
+        assertTrue(statsHost.hasKind(stats, BlankKind.EMPTY_HULL))
+        assertFalse(statsHost.hasKind(stats, BlankKind.HUGE))
+        assertEquals(1, statsHost.recoverableByKind(reports)[BlankKind.ZERO_DRAFT])
+    }
 }

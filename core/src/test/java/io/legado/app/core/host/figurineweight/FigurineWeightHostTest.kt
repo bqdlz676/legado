@@ -148,4 +148,36 @@ class FigurineWeightHostTest {
         assertEquals(0, summary.valid)
         assertEquals(0.0, summary.avgScore, 1e-9)
     }
+
+    @Test
+    fun `名次取回拆解文案与方案标签说明`() {
+        val ranking = host.rank(sampleItems(), WeightScheme.BALANCED, 2)
+        assertEquals("陶俑乙", host.recordAt(ranking, 1)!!.name)
+        assertEquals(null, host.recordAt(ranking, 9))
+        assertTrue(host.breakdownText(host.recordAt(ranking, 1)!!).contains("成品段"))
+        assertEquals("均衡方案", host.schemeLabel(WeightScheme.BALANCED))
+        assertEquals(2, host.schemeDescriptions().size)
+    }
+
+    @Test
+    fun `汇总均分中位最低分数线主导段与档位`() {
+        val stats = FigurineWeightStats()
+        val ranking = host.rank(sampleItems(), WeightScheme.BALANCED, 2)
+        val summary = stats.summarize(ranking)
+        assertEquals(0.575, summary.avgScore, 1e-9)
+        assertEquals(0.575, stats.medianScore(ranking), 1e-9)
+        assertEquals(0.45, stats.lowestScore(ranking), 1e-9)
+        assertEquals(0.575, summary.topThreshold, 1e-9)
+        assertEquals("成品段主导", stats.dominantSegment(ranking))
+        assertEquals(listOf("陶俑乙", "陶俑丙"), stats.topNames(ranking, 2))
+        val bands = stats.scoreBands(ranking)
+        assertEquals(1, bands["高"])
+        assertEquals(2, bands["中"])
+        assertEquals(0, bands["低"])
+        assertEquals(2, stats.aboveAverage(ranking).size)
+        assertEquals(1.125, stats.contributionTotals(ranking).first, 1e-9)
+        assertEquals(0.60, stats.contributionTotals(ranking).second, 1e-9)
+        assertEquals(listOf("b", "c", "a"), stats.rankedIds(ranking))
+        assertEquals(3, stats.validSize(ranking))
+    }
 }

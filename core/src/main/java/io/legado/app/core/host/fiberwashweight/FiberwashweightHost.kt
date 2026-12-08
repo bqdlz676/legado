@@ -36,7 +36,7 @@ class FiberwashweightHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按 Rank 出榜 / Reset 清结论，判定与计数在同一处收口。 */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

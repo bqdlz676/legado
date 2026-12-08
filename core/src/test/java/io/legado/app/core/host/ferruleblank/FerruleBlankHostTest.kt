@@ -159,4 +159,30 @@ class FerruleBlankHostTest {
         val s = FerruleBlankStats.summarize(results)
         assertTrue(s.allRecoveredValid)
     }
+
+    @Test
+    fun `完整度按有限项占比默认杖同源恢复值有效`() {
+        val ok = FerruleBlankHost.dispatch(FerruleBlankInput(0.9, 0.024, 12.0))
+        assertEquals(1.0, ok.completeness, 1e-12)
+        val zero = FerruleBlankHost.handleZeroDiameter(0.9, 12.0)
+        assertEquals(2.0 / 3.0, zero.completeness, 1e-12)
+        assertEquals(FerruleBlankHost.handleEmptyStaff().caseCode, FerruleBlankHost.defaultStaff().caseCode)
+        assertTrue(FerruleBlankHost.isRecoveredValid(ok))
+    }
+
+    @Test
+    fun `批次兜底占比完整度覆盖度与平均杖长`() {
+        val results = listOf(
+            FerruleBlankHost.handleEmptyStaff(),
+            FerruleBlankHost.handleZeroDiameter(0.9, 12.0),
+            FerruleBlankHost.handleExtremeLarge(3.0, 0.1, 300.0),
+            FerruleBlankHost.dispatch(FerruleBlankInput(0.9, 0.024, 12.0))
+        )
+        val s = FerruleBlankStats.summarize(results)
+        assertEquals(0.75, s.fallbackRate, 1e-12)
+        assertEquals(4, s.coveredCases)
+        assertEquals(0, s.invalidRecoveryCount)
+        assertEquals(0.666667, s.avgCompleteness, 1e-6)
+        assertEquals(1.175, s.avgRecoveredLengthM, 1e-12)
+    }
 }
