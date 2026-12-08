@@ -425,43 +425,35 @@ object ErrataCollation {
             val mapped = mutableMapOf<Int, MutableList<Char>>()
             var lastSelfIndex = -1
             val pendingInsert = mutableListOf<Char>()
-            fun flushPending(slot: Int) {
+            // 为什么挂在「前一对应位置」而不是「下一个 Keep 的位置」：第三版独有的增字在语义上
+            // 属于它前面那个已对上的字之后（抄手在上一字后面补字），挂到下一 Keep 会跨过中间的
+            // 删除位，把字错排到后一句；同时末尾的增字没有「下一个 Keep」，必须有一次收尾 flush，
+            // 否则整段新增会被静默丢弃（合并冲突时曾漏掉这行，导致末尾增字丢失）。
+            fun flushPending() {
                 if (pendingInsert.isNotEmpty()) {
-                    mapped.getOrPut(slot) { mutableListOf() }.addAll(pendingInsert)
+                    if (lastSelfIndex >= 0) {
+                        mapped.getOrPut(lastSelfIndex) { mutableListOf() }.addAll(pendingInsert)
+                    }
                     pendingInsert.clear()
                 }
             }
             lcsOps(self, third).forEach { op ->
                 when (op) {
                     is EditOp.Keep -> {
-                        flushPending(op.baseIndex)
+                        flushPending()
                         mapped.getOrPut(op.baseIndex) { mutableListOf() }.add(third[op.otherIndex])
                         lastSelfIndex = op.baseIndex
                     }
                     is EditOp.Delete -> {
-                        flushPending(op.baseIndex)
+                        flushPending()
                         lastSelfIndex = op.baseIndex
                     }
                     is EditOp.Insert -> {
                         pendingInsert += third[op.otherIndex]
                     }
                 }
-                pendingDel = mutableListOf()
-                pendingIns = mutableListOf()
             }
-
-            lcsOps(self, third).forEach { op ->
-                when (op) {
-                    is EditOp.Keep -> {
-                        flushRun()
-                        mapped.getOrPut(op.baseIndex) { mutableListOf() }.add(third[op.otherIndex])
-                        lastSelfIndex = op.baseIndex
-                    }
-                    is EditOp.Delete -> pendingDel.add(op.baseIndex)
-                    is EditOp.Insert -> pendingIns.add(op.otherIndex)
-                }
-            }
-            flushRun()
+            flushPending()
             return mapped
         }
         return ThirdAlignment(alignSide(base), alignSide(other))
