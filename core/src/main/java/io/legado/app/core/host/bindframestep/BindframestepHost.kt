@@ -7,7 +7,7 @@ package io.legado.app.core.host.bindframestep
  */
 class BindframestepHost {
 
-    // 单件落阶：先拦脏值与越界，再按四段边界比较；比较顺序由低到高，命中即返回。
+    /** 单件落阶：先拦脏值与越界，再按四段边界比较；比较顺序由低到高，命中即返回，保证同径扇不会在两阶间反复横跳。 */
     fun classify(diameter: Double): BindframestepModel {
         if (!usableStepNumber(diameter)) {
             return unknown(diameter, STEP_ERR_NUMERIC)
@@ -36,7 +36,7 @@ class BindframestepHost {
         return settled(diameter, STAGE_HANDLE, BOUND_4, STEP_DIAMETER_MAX)
     }
 
-    // 批量落阶：逐条判阶；单条非法不阻断其余条目，结果仍为确定模型列表。
+    /** 批量落阶：逐条判阶；单条非法不阻断其余条目，结果仍为确定模型列表。 */
     fun classifyBatch(diameters: List<Double>): List<BindframestepModel> {
         val out = ArrayList<BindframestepModel>()
         for (d in diameters) {
@@ -45,31 +45,31 @@ class BindframestepHost {
         return out
     }
 
-    // 只回阶号：供工序看板取数；脏值与越界回落未定阶。
+    /** 只回阶号：供工序看板取数；脏值与越界回落未定阶，避免看板拿到越界阶号。 */
     fun stageOf(diameter: Double): Int {
         return classify(diameter).stage
     }
 
-    // 下一阶：末阶之后停在末阶不下溢；未定阶按选叶阶起算。
+    /** 下一阶：末阶之后停在末阶不下溢；未定阶按选叶阶起算，保证排程有确定终点。 */
     fun nextStage(stage: Int): Int {
         if (stage < STAGE_PICK || stage >= STAGE_HANDLE) return STAGE_HANDLE
         return stage + 1
     }
 
-    // 上一阶：选叶之前停在选叶阶不上溢；未定阶回选叶阶。
+    /** 上一阶：选叶之前停在选叶阶不上溢；未定阶回选叶阶，避免工序链上溢到不存在的前阶。 */
     fun prevStage(stage: Int): Int {
         if (stage <= STAGE_PICK) return STAGE_PICK
         return stage - 1
     }
 
-    // 四档边界只读回写：供外部画分阶刻度，边界口径与落阶判定保持一致。
+    /** 四档边界只读回写：供外部画分阶刻度，边界口径与落阶判定保持一致，改边界只动一处。 */
     fun boundaries(): List<Double> {
         return BOUNDARIES
     }
 
-    // 阶号取中文名：查表兜底未定阶，避免阶号散落时出现空名。
+    /** 阶号取中文名：查表兜底未定阶，避免阶号散落时出现空名。 */
     fun nameOf(stage: Int): String {
-        return STAGE_NAMES[stage] ?: STAGE_NAMES[STAGE_UNKNOWN]!!
+        return STAGE_NAMES[stage] ?: STAGE_NAMES[STAGE_UNKNOWN] ?: "未定阶"
     }
 
     // 落阶回包：带上所属段上下界，供台账按段复核。

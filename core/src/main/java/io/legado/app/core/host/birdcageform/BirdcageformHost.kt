@@ -33,7 +33,7 @@ class BirdcageformHost {
         )
     }
 
-    /** 重载：从模型入参对象进入，行为与数值入口一致。 */
+    /** 重载：从模型入参对象进入，行为与数值入口一致；复用同一校验路径，避免两套口径漂移。 */
     fun evaluate(input: BirdcageformInput): BirdcageformResult =
         evaluate(input.diameter, input.height, input.spacing)
 
@@ -147,18 +147,18 @@ class BirdcageformHost {
     fun batchEvaluate(inputs: List<BirdcageformInput>): List<BirdcageformResult> =
         inputs.map { evaluate(it) }
 
-    /** 两件腔体积比较：前者大返回 1，小返回 -1，持平 0；非法件按零体积计。 */
+    /** 两件腔体积比较：前者大返回 1，小返回 -1，持平 0；非法件按零体积计，排序口径确定可复现。 */
     fun compareVolume(a: BirdcageformResult, b: BirdcageformResult): Int =
         a.cavityVolume.compareTo(b.cavityVolume)
 
-    /** 取默认可行区间对象。 */
+    /** 取默认可行区间对象；区间口径与包内常量同源，外部不另配一套边界。 */
     fun bounds(): BirdcageformBounds = defaultBounds()
 
     /** 是否落在可行区间：复用校验逻辑，不另立一套判断口径。 */
     fun isWithinBounds(diameter: Double, height: Double, spacing: Double): Boolean =
         validate(diameter, height, spacing) == FORMAT_OK
 
-    /** 上下圈数量：常规笼作固定两道圈。 */
+    /** 上下圈数量：常规笼作固定两道圈；圈数不随入参浮动，排料按固定二圈备料。 */
     fun ringCount(): Int = RING_COUNT
 
     /**

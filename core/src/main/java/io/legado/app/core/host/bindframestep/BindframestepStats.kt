@@ -79,7 +79,7 @@ class BindframestepStatsCollector {
         )
     }
 
-    // 指定工序的件数：按阶号取计数，未登记阶号回落零。
+    /** 指定工序的件数：按阶号取计数，未登记阶号回落零，调用方不必判空。 */
     fun countOf(stats: BindframestepStats, stage: Int): Int {
         return when (stage) {
             STAGE_PICK -> stats.pickCount
@@ -91,7 +91,7 @@ class BindframestepStatsCollector {
         }
     }
 
-    // 工序负荷最满的一阶：并列时取工序号较小者，结果确定可复现。
+    /** 工序负荷最满的一阶：并列时取工序号较小者，结果确定可复现，不随遍历次序漂移。 */
     fun busiestStage(stats: BindframestepStats): Int {
         val pairs = listOf(
             STAGE_PICK to stats.pickCount,
@@ -111,19 +111,19 @@ class BindframestepStatsCollector {
         return best
     }
 
-    // 单阶负荷率：该阶件数除以已落阶总数；空批回落零，分母先判零。
+    /** 单阶负荷率：该阶件数除以已落阶总数；空批回落零，分母先判零避免除零。 */
     fun loadRate(stats: BindframestepStats, stage: Int): Double {
         if (stats.settled == 0) return 0.0
         return countOf(stats, stage).toDouble() / stats.settled
     }
 
-    // 未定阶率：未落阶条目占批量比例；空批回落零，分母先判零。
+    /** 未定阶率：未落阶条目占批量比例；空批回落零，分母先判零。 */
     fun unsettledRate(stats: BindframestepStats): Double {
         if (stats.total == 0) return 0.0
         return stats.unsettled.toDouble() / stats.total
     }
 
-    // 五阶件数有序表：按工序先后排列，供看板逐阶取数与绘图。
+    /** 五阶件数有序表：按工序先后排列，供看板逐阶取数与绘图。 */
     fun orderedCounts(stats: BindframestepStats): List<Int> {
         return listOf(
             stats.pickCount,

@@ -65,12 +65,12 @@ data class BindframestepModel(
     val message: String
 ) {
 
-    // 是否已落到有效工序阶；未定阶不参与工序统计。
+    /** 是否已落到有效工序阶；未定阶不参与工序统计。 */
     fun isSettled(): Boolean {
         return stage != STAGE_UNKNOWN
     }
 
-    // 阶段文字描述：左闭右开，末阶上界开口；越界条目回落未定段。
+    /** 阶段文字描述：左闭右开，末阶上界开口；越界条目回落未定段。 */
     fun segmentLabel(): String {
         return when (stage) {
             STAGE_PICK -> "[0, $BOUND_1)"
@@ -82,12 +82,12 @@ data class BindframestepModel(
         }
     }
 
-    // 是否末阶装柄：末阶之后无后续工序，排产时据此收口。
+    /** 是否末阶装柄：末阶之后无后续工序，排产时据此收口。 */
     fun isLastStage(): Boolean {
         return stage == STAGE_HANDLE
     }
 
-    // 段宽：上界减下界；末阶按量程上限收口，未定条目回落零。
+    /** 段宽：上界减下界；末阶按量程上限收口，未定条目回落零。 */
     fun segmentWidth(): Double {
         if (!isSettled()) return 0.0
         return upper - lower

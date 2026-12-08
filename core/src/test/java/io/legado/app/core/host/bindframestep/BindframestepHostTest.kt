@@ -129,4 +129,53 @@ class BindframestepHostTest {
         assertEquals("[$BOUND_2, $BOUND_3)", model.segmentLabel())
         assertTrue(model.isSettled())
     }
+
+    @Test
+    fun `边界表与落阶边界一致`() {
+        assertEquals(listOf(BOUND_1, BOUND_2, BOUND_3, BOUND_4), host.boundaries())
+    }
+
+    @Test
+    fun `阶号回退与上下阶收口`() {
+        assertEquals(STAGE_PRESS, host.nextStage(STAGE_PICK))
+        assertEquals(STAGE_HANDLE, host.nextStage(STAGE_HANDLE))
+        assertEquals(STAGE_PICK, host.prevStage(STAGE_PICK))
+        assertEquals(STAGE_PRESS, host.prevStage(STAGE_CUT))
+        assertEquals(STAGE_UNKNOWN, host.stageOf(Double.NaN))
+        assertEquals("未定阶", host.nameOf(STAGE_UNKNOWN))
+    }
+
+    @Test
+    fun `末阶与段宽判读`() {
+        val last = host.classify(BOUND_4)
+        assertTrue(last.isLastStage())
+        assertEquals(STEP_DIAMETER_MAX - BOUND_4, last.segmentWidth(), 1e-9)
+        val unknown = host.classify(-1.0)
+        assertEquals(0.0, unknown.segmentWidth(), 1e-9)
+    }
+
+    @Test
+    fun `批量统计极值均值与分账`() {
+        val items = host.classifyBatch(listOf(5.0, 8.0, 16.0, 24.0, 32.0))
+        val stats = BindframestepStatsCollector().tally(items)
+        assertEquals(5, stats.total)
+        assertEquals(0, stats.unsettled)
+        assertEquals(5.0, stats.minDiameter, 1e-9)
+        assertEquals(32.0, stats.maxDiameter, 1e-9)
+        assertEquals(17.0, stats.averageDiameter, 1e-9)
+        assertEquals(1, BindframestepStatsCollector().countOf(stats, STAGE_PRESS))
+        assertEquals(0, BindframestepStatsCollector().countOf(stats, 99))
+        assertEquals(STAGE_PICK, BindframestepStatsCollector().busiestStage(stats))
+        assertEquals(0.2, BindframestepStatsCollector().loadRate(stats, STAGE_PICK), 1e-9)
+        assertEquals(0.0, BindframestepStatsCollector().unsettledRate(stats), 1e-9)
+        assertEquals(listOf(1, 1, 1, 1, 1), BindframestepStatsCollector().orderedCounts(stats))
+    }
+
+    @Test
+    fun `空批负荷率与未定率回落零`() {
+        val stats = BindframestepStatsCollector().tally(emptyList())
+        assertEquals(0.0, BindframestepStatsCollector().loadRate(stats, STAGE_PICK), 1e-9)
+        assertEquals(0.0, BindframestepStatsCollector().unsettledRate(stats), 1e-9)
+        assertEquals(STAGE_UNKNOWN, BindframestepStatsCollector().busiestStage(stats))
+    }
 }

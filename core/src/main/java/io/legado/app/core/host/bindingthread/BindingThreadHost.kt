@@ -68,7 +68,7 @@ class BindingThreadHost {
     /** 当前批次是否不足三孔（判据②）。 */
     private var tooFew: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；统一收口分派，外部不直接改内部状态，迁移口径只此一处。 */
     fun dispatch(event: BindingThreadEvent): ThreadState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
