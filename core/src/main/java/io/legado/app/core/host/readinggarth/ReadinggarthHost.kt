@@ -132,7 +132,7 @@ class ReadinggarthHost {
         val clamped = e < RATIO_MIN || e > RATIO_MAX
         enclosureRatio = e.coerceIn(RATIO_MIN, RATIO_MAX)
         rawEnclosure = e
-        rawCanopy = canopyCover
+        // 次维（盖度）首次投递前不得用默认零值播种其原始入参，避免首条盖度被误判同参重复（R02）。
 
         recomputeCalm()
         // 暴露归属盖度维度：围合事件只回读快照标记，不重复累计暴露计数，避免同态双计。
@@ -158,8 +158,8 @@ class ReadinggarthHost {
             return reject()
         }
 
-        // 判据⑤：连续同盖度幂等，早退不改状态。
-        val idempotent = rawCanopy != null && rawCanopy == c
+        // 判据⑤：连续同盖度幂等，早退不改状态；首条盖度投递（盖度尚未设）不得判重复（R02）。
+        val idempotent = canopyKnown && rawCanopy != null && rawCanopy == c
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinggarthMark.IDEMPOTENT

@@ -118,10 +118,11 @@ object RecommendationScorer {
         nowMs: Long,
         w: ScoreWeights,
     ): ScoredCandidate {
-        val freshness = freshnessFactor(candidate, nowMs)
-        val completion = completionFactor(candidate)
-        val similarity = similarityFactor(candidate, authors, tags)
-        val source = sourceFactor(candidate)
+        // 权重为 0 的因子直接归零：分项快照不落原始归一值，避免零权重因子被误读为命中信号。
+        val freshness = if (w.freshness > 0.0) freshnessFactor(candidate, nowMs) else 0.0
+        val completion = if (w.completion > 0.0) completionFactor(candidate) else 0.0
+        val similarity = if (w.similarity > 0.0) similarityFactor(candidate, authors, tags) else 0.0
+        val source = if (w.source > 0.0) sourceFactor(candidate) else 0.0
 
         val factors = FactorScore(freshness, completion, similarity, source)
         val total = w.freshness * freshness +

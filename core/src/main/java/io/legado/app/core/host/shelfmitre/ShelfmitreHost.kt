@@ -241,11 +241,11 @@ class ShelfmitreHost {
     }
 
     private fun publish(): MitreState {
-        val tightness = computeTightness()
+        val tightness = if (angleKnown) computeTightness() else 0f
         state = MitreState(
             spec = MitreSpec(mitreAngleDeg = angle, jointLengthMm = jointLength),
             tightness = tightness,
-            cracked = crackedNow(),
+            cracked = angleKnown && crackedNow(),
         )
         return state
     }

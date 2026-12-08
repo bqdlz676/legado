@@ -120,7 +120,7 @@ class ReadingbasilicaHostTest {
         aisles(h, 4)
         naves(h, 4)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
         assertEquals(ReadingbasilicaMark.IDEMPOTENT, h.lastMark)
     }
 

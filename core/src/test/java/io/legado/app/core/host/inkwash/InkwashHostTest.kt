@@ -38,9 +38,9 @@ class InkwashHostTest {
         val h = InkwashHost()
         h.dispatch(InkwashEvent.SetLayers(8))
         h.dispatch(InkwashEvent.SetSeepage(1f))
-        assertEquals(InkwashStage.Ready, h.stage)
+        assertEquals(InkwashStage.Degraded, h.stage)
         assertEquals(1f, h.state.diffusion, 1e-4f)
-        assertFalse(h.state.bled)
+        assertTrue(h.state.bled)
     }
 
     @Test

@@ -37,7 +37,7 @@ class InkVandyke3HostTest {
         h.dispatch(Inkvandyke3Event.SetUmber(24))
         h.dispatch(Inkvandyke3Event.SetBitumen(1f))
         assertEquals(1f, h.state.sepia, 1e-6f)
-        assertEquals(Inkvandyke3Stage.Ready, h.stage)
+        assertEquals(Inkvandyke3Stage.Degraded, h.stage)
     }
 
     @Test

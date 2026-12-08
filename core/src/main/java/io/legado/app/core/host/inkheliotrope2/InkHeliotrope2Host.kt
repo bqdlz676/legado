@@ -139,11 +139,11 @@ class InkHeliotrope2Host {
             refreshStage()
             return publish()
         }
+        // 判据④：只在 false→true 跃迁时落一次坏账，同态不双计；旧值须在状态变更前取。
+        val wasWashed = washedOf()
         val clamped = raw < MAGENTA_MIN || raw > MAGENTA_MAX
         magenta = raw.coerceIn(MAGENTA_MIN, MAGENTA_MAX)
         magentaSet = true
-        // 判据④：只在 false→true 跃迁时落一次坏账，同态不双计。
-        val wasWashed = washedOf()
         val washedNow = magenta > WASHED_ABOVE
         if (clamped) {
             degraded = true

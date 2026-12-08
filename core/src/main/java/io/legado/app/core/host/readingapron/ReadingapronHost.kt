@@ -233,11 +233,11 @@ class ReadingapronHost {
     }
 
     private fun publish(): ApronState {
-        val support = computeSupport()
+        val support = if (hasDepth) computeSupport() else 0f
         state = ApronState(
             spec = ApronSpec(counterDepthMm = depth, apronHeightMm = height),
             support = support,
-            stooping = isStooping(),
+            stooping = hasDepth && isStooping(),
         )
         return state
     }

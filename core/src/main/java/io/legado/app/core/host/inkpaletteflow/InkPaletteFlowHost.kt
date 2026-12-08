@@ -108,7 +108,8 @@ class InkPaletteFlowHost {
         }
 
         // 判据④：Pick 只写 current 与 recent，底色亮度原样保留。
-        val wasLow = isLowContrast()
+        // 首条选墨前 current 为占位默认，旧值按未选墨处理，避免拿默认墨色误判。
+        val wasLow = initialized && isLowContrast()
         state = state.copy(current = tone, recent = recent)
         initialized = true
 
@@ -137,6 +138,8 @@ class InkPaletteFlowHost {
             fail("底色亮度非有限值：$luma")
             return state
         }
+        // 旧低对比状态须在底色变更前取；底色未上报前不参与旧值判定。
+        val wasLow = backgroundSet && isLowContrast()
         val clamped = luma.coerceIn(0f, 1f)
         if (clamped != luma) {
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -144,7 +147,7 @@ class InkPaletteFlowHost {
         state = state.copy(backgroundLuma = clamped)
         backgroundSet = true
         if (initialized) {
-            reevaluateContrast()
+            reevaluateContrast(wasLow)
         }
         lastMark = PaletteMark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -162,8 +165,7 @@ class InkPaletteFlowHost {
     }
 
     /** 底色变更后按当前墨色重算对比度，同步 Degraded / Ready；只在跃迁时落账。 */
-    private fun reevaluateContrast() {
-        val wasLow = isLowContrast()
+    private fun reevaluateContrast(wasLow: Boolean) {
         val lowNow = contrastRatio(FOREGROUND_LUMA.getValue(state.current), state.backgroundLuma) < LOW_CONTRAST_AT
         if (lowNow) {
             stage = PaletteStage.Degraded

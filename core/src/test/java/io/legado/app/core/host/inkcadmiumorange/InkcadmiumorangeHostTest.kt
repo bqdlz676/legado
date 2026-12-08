@@ -122,7 +122,7 @@ class InkcadmiumorangeHostTest {
         yellow(h, 0.4f)
         red(h, 0.6f)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
         assertEquals(CadmiumorangeMark.IDEMPOTENT, h.lastMark)
     }
 

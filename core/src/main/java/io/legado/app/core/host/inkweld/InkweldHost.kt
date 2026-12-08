@@ -114,7 +114,7 @@ class InkweldHost {
 
         val clamped = g < WELD_MIN || g > WELD_MAX
         weld = g.coerceIn(WELD_MIN, WELD_MAX)
-        val idempotent = rawWeld != null && rawAlum != null && rawWeld == g && rawAlum == alum
+        val idempotent = rawWeld != null && rawWeld == g
         rawWeld = g
         weldKnown = true
 
@@ -157,7 +157,7 @@ class InkweldHost {
 
         val clamped = r < ALUM_MIN || r > ALUM_MAX
         alum = r.coerceIn(ALUM_MIN, ALUM_MAX)
-        val idempotent = rawWeld != null && rawAlum != null && rawWeld == weld && rawAlum == r
+        val idempotent = rawAlum != null && rawAlum == r
         rawAlum = r
 
         recomputeClarity()

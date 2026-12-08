@@ -29,7 +29,7 @@ class InkCadmiumorange2HostTest {
         h.dispatch(Inkcadmiumorange2Event.SetCharge(18))
         h.dispatch(Inkcadmiumorange2Event.SetCadmium(1f))
         assertEquals(1f, h.state.fiery, 1e-6f)
-        assertEquals(Inkcadmiumorange2Stage.Ready, h.stage)
+        assertEquals(Inkcadmiumorange2Stage.Degraded, h.stage)
     }
 
     @Test

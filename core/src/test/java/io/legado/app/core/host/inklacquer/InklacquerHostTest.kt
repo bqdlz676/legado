@@ -102,7 +102,7 @@ class InklacquerHostTest {
         h.dispatch(InklacquerEvent.SetCoat(1))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(InklacquerMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

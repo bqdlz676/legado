@@ -91,9 +91,14 @@ class MenublankHost {
     }
 
     private fun onReset(): BlankState {
+        val wasEmpty = stage == BlankStage.Empty
         stage = BlankStage.Empty
         reason = ""
-        lastMark = BlankMark.PLAIN
+        // 空态下的复位按被拒处置，计 rejected 并落 INVALID 标记；常规复位归 PLAIN。
+        lastMark = if (wasEmpty) BlankMark.INVALID else BlankMark.PLAIN
+        if (wasEmpty) {
+            stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
+        }
         publish(BlankState(null, "", "", "", blank = false))
         return state
     }

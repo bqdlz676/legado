@@ -1,5 +1,7 @@
 package io.legado.app.core.battle.sim.turn
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 回合行动序纯规则集（无副作用：不读时钟、不随机、不碰平台类型）。
  *
@@ -21,7 +23,7 @@ internal object TurnRules {
     fun compare(a: TurnPlan.ActTicket, b: TurnPlan.ActTicket): Int {
         if (b.speed != a.speed) return b.speed.compareTo(a.speed)
         // 典序打破平局：名字靠前的先动；空白名已在闸门拦截，这里不会拿空串比较。
-        return a.actorName.compareTo(b.actorName)
+        return LabelOrder.compare(a.actorName, b.actorName)
     }
 
     /** 排序返回新列表：不就地改入参（入参列表可能被上层复用，纯函数不得产生副作用）。 */

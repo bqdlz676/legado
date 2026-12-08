@@ -104,12 +104,18 @@ class ShelfmantelHost {
             return fail("架长非有限值：$mm")
         }
 
+        // 判据⑤：本维重复入参早退判幂等，不进 clamped/sags 坏标记分支，也不计成功数。
+        val idempotent = lastRawWidth != null && lastRawWidth == mm
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelfmantelMark.IDEMPOTENT
+            refreshStage()
+            return publish()
+        }
         val wasSags = computeLoad() > SAG_RATIO
         val clamped = mm < WIDTH_MIN || mm > WIDTH_MAX
         width = mm.coerceIn(WIDTH_MIN, WIDTH_MAX)
         hasWidth = true
-        val idempotent = lastRawWidth != null && lastRawCount != null &&
-            lastRawWidth == mm && lastRawCount == count
         lastRawWidth = mm
         lastRawCount = count
 
@@ -128,15 +134,9 @@ class ShelfmantelHost {
                 }
                 lastMark = ShelfmantelMark.SAGS
             }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelfmantelMark.IDEMPOTENT
-            }
             else -> lastMark = ShelfmantelMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -150,12 +150,18 @@ class ShelfmantelHost {
             return reject()
         }
 
+        // 判据⑤：本维重复入参早退判幂等，不进 clamped/sags 坏标记分支，也不计成功数。
+        val idempotent = lastRawCount != null && lastRawCount == n
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelfmantelMark.IDEMPOTENT
+            refreshStage()
+            return publish()
+        }
         val wasSags = computeLoad() > SAG_RATIO
         val clamped = n < COUNT_MIN || n > COUNT_MAX
         count = n.coerceIn(COUNT_MIN, COUNT_MAX)
         countKnown = true
-        val idempotent = lastRawWidth != null && lastRawCount != null &&
-            lastRawWidth == width && lastRawCount == n
         lastRawWidth = width
         lastRawCount = n
 
@@ -173,15 +179,9 @@ class ShelfmantelHost {
                 }
                 lastMark = ShelfmantelMark.SAGS
             }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelfmantelMark.IDEMPOTENT
-            }
             else -> lastMark = ShelfmantelMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

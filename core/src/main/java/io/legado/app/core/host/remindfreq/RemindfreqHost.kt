@@ -112,7 +112,11 @@ class RemindfreqHost {
             configured = configured,
         )
         stage = deriveStage(active)
-        stats = stats.copy(keptCount = stats.keptCount + kept, successCount = stats.successCount + 1)
+        stats = stats.copy(
+            keptCount = stats.keptCount + kept,
+            excludedCount = stats.excludedCount + excluded,
+            successCount = stats.successCount + 1,
+        )
         return state
     }
 

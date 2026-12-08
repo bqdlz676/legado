@@ -138,7 +138,7 @@ class ReadingparlourHost {
         val clamped = n < CHAIR_MIN || n > CHAIR_MAX
         chairs = n.coerceIn(CHAIR_MIN, CHAIR_MAX)
         rawChairs = n
-        rawTea = tea
+        // 茶叙尚未上报时不得用占位 0 充当原始茶叙，否则首条茶叙被误判幂等而漏计冷场。
 
         recomputeWarmth()
         // 冷场由茶叙闸门判定；座椅事件只回读快照标记，不重复累计冷场计数，避免同态双计。

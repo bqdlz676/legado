@@ -34,9 +34,15 @@ data class EaseCurve(
             t <= 0.0 -> return 0.0
             t >= 1.0 -> return 1.0
         }
+        // 线性恒等曲线（控制点即端点）：y=t 直接返回，不走二分求参，避免求解残差。
+        if (isLinearIdentity) return t
         val u = solveParameter(t)
         return bezierY(u)
     }
+
+    /** 是否为线性恒等曲线 [LINEAR]：两端点控制点重合，贝塞尔退化为 y=x。 */
+    private val isLinearIdentity: Boolean
+        get() = x1 == 0.0 && y1 == 0.0 && x2 == 1.0 && y2 == 1.0
 
     /**
      * 单调性校验：均匀采样若干点，y 非递减即视为单调；采样数入参，禁随机。

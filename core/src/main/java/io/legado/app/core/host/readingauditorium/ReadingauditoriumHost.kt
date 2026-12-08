@@ -129,7 +129,7 @@ class ReadingauditoriumHost {
         val clamped = n < ROWS_MIN || n > ROWS_MAX
         seatRows = n.coerceIn(ROWS_MIN, ROWS_MAX)
         rawRows = n
-        rawSources = sources
+        // 声源尚未上报时不得用占位 0 充当原始声源，否则首条声源被误判幂等而漏计钳制。
 
         recomputeClarity()
         // 混响由声源闸门判定：座序事件只回读快照标记，不重复累计混响计数，也不发混响标记，避免同态双计；

@@ -114,7 +114,7 @@ class ShelfprogressringHostTest {
         assertEquals(0, h.state.spec.read)
         assertEquals(0, h.state.spec.total)
         assertEquals(0, h.state.arcTurns)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

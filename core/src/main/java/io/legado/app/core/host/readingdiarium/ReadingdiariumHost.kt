@@ -123,7 +123,7 @@ class ReadingdiariumHost {
         val clamped = n < JOURNAL_MIN || n > JOURNAL_MAX
         journals = n.coerceIn(JOURNAL_MIN, JOURNAL_MAX)
         rawJournals = n
-        rawSpan = span
+        // 跨度尚未上报时不得用占位 0 充当原始跨度，否则首条跨度被误判幂等而漏计钳制。
 
         recomputeContinuity()
         // 断档由册数与跨度关系判定：跨度事件只回读快照标记，不重复累计断档计数，避免同态双计。

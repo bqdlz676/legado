@@ -94,7 +94,7 @@ class MapParchmentHostTest {
         assertFalse(h.state.labelsVisible)
         h.dispatch(ParchmentEvent.ToggleLabels)
         assertTrue(h.state.labelsVisible)
-        assertEquals(2, h.stats.successCount)
+        assertEquals(3, h.stats.successCount)
     }
 
     @Test

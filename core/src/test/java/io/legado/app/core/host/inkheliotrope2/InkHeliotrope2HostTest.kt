@@ -37,7 +37,7 @@ class InkHeliotrope2HostTest {
         h.dispatch(Inkheliotrope2Event.SetPetals(16))
         h.dispatch(Inkheliotrope2Event.SetMagenta(1f))
         assertEquals(1f, h.state.lilac, 1e-6f)
-        assertEquals(Inkheliotrope2Stage.Ready, h.stage)
+        assertEquals(Inkheliotrope2Stage.Degraded, h.stage)
     }
 
     @Test

@@ -47,24 +47,25 @@ object ArrangeGroupMerger {
             val norm = normalizeName(seed)
             if (!buckets.containsKey(norm)) {
                 buckets[norm] = mutableListOf()
-                firstRaw[norm] = seed.trim()
+                firstRaw[norm] = seed
             }
         }
 
         for (book in books) {
             val norm = normalizeName(book.rawGroup)
-            val rawTrimmed = book.rawGroup.trim()
+            val rawOriginal = book.rawGroup
             val bucket = buckets.getOrPut(norm) { mutableListOf() }
 
             // 别名留痕：同规范化名下出现另一种非空原文拼写时记一次；同一别名只记一次，防重复刷痕。
+            // 比对与留痕均用未折叠的原文拼写（不能先 trim，否则「武侠 」与「武侠」被当成同拼写漏记别名）。
             val knownRaw = firstRaw[norm]
             if (knownRaw == null) {
-                firstRaw[norm] = rawTrimmed
-            } else if (knownRaw != rawTrimmed && rawTrimmed.isNotEmpty() && recordedAliases.add(rawTrimmed)) {
+                firstRaw[norm] = rawOriginal
+            } else if (knownRaw != rawOriginal && rawOriginal.isNotEmpty() && recordedAliases.add(rawOriginal)) {
                 traces.add(
                     ArrangeGroupTrace(
                         kind = ArrangeGroupTraceKind.MERGED_ALIAS,
-                        detail = "$rawTrimmed → $norm",
+                        detail = "$rawOriginal → $norm",
                     ),
                 )
             }

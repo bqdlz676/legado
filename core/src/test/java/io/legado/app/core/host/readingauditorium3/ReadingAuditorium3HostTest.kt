@@ -156,11 +156,11 @@ class ReadingAuditorium3HostTest {
         val h = ReadingAuditorium3Host()
         h.dispatch(Readingauditorium3Event.SetTiers(2))
         h.dispatch(Readingauditorium3Event.SetRise(300))
-        assertEquals(Readingauditorium3Stage.Ready, h.stage)
+        assertEquals(Readingauditorium3Stage.Degraded, h.stage)
         assertEquals(0, h.stats.clampedCount)
         h.dispatch(Readingauditorium3Event.SetTiers(14))
         h.dispatch(Readingauditorium3Event.SetRise(1800))
-        assertEquals(Readingauditorium3Stage.Ready, h.stage)
+        assertEquals(Readingauditorium3Stage.Degraded, h.stage)
         assertEquals(0, h.stats.clampedCount)
     }
 }

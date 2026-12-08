@@ -114,6 +114,8 @@ object SessionSplitter {
         }
 
         val ordered = clean.sortedBy { it.seenAtMs }
+        // 整条流仅一页时才判点击噪声；被间隔 / 换书拆开的单页会话有相邻页为证，不按噪声剔除。
+        val loneWholeStream = clean.size == 1
         val rawGroups = mutableListOf<MutableList<SessionPage>>()
         var current = mutableListOf(ordered.first())
         for (index in 1 until ordered.size) {
@@ -138,7 +140,7 @@ object SessionSplitter {
             val end = group.last().seenAtMs
             val active = end - start
             // 单页会话跨度天然为 0；跨度不足噪声阈值视为误触点击，整段剔除留痕。
-            val isNoise = group.size == 1 && active < noise
+            val isNoise = group.size == 1 && active < noise && loneWholeStream
             if (isNoise) {
                 traces += SessionTrace(
                     reason = REASON_NOISE_SINGLE_PAGE,

@@ -138,7 +138,7 @@ class ReadingodeonHostTest {
         h.dispatch(ReadingodeonEvent.SetBoxes(5))
         h.dispatch(ReadingodeonEvent.SetProscenium(30))
         assertEquals(0, h.stats.clampedCount)
-        assertEquals(ReadingodeonStage.Ready, h.stage)
+        assertEquals(ReadingodeonStage.Degraded, h.stage)
     }
 
     @Test

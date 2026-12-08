@@ -159,22 +159,23 @@ class InkpalegoldHost {
 
         recomputeLuster()
         greyed = isGreyed()
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkpalegoldMark.CLAMPED
-            }
-            greyed -> {
-                degraded = true
-                stats = stats.copy(greyedCount = stats.greyedCount + 1)
-                lastMark = InkpalegoldMark.GREYED
-            }
+        // 钳制与泛灰各自独立落账：钳到上限后仍泛灰时，两条计数都要计。
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (greyed) {
+            degraded = true
+            stats = stats.copy(greyedCount = stats.greyedCount + 1)
+        }
+        lastMark = when {
+            clamped -> InkpalegoldMark.CLAMPED
+            greyed -> InkpalegoldMark.GREYED
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = InkpalegoldMark.IDEMPOTENT
+                InkpalegoldMark.IDEMPOTENT
             }
-            else -> lastMark = InkpalegoldMark.PLAIN
+            else -> InkpalegoldMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

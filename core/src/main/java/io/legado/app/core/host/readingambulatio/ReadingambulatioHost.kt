@@ -110,7 +110,7 @@ class ReadingambulatioHost {
         val clamped = raw < GARDEN_MIN || raw > GARDEN_MAX
         gardenMm = raw.coerceIn(GARDEN_MIN, GARDEN_MAX)
         gardenSet = true
-        val open = gardenMm!! > OPEN_ABOVE
+        val open = (gardenMm ?: GARDEN_MAX) > OPEN_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -149,7 +149,11 @@ class ReadingambulatioHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        lastMark = if (clamped) ReadingambulatioMark.CLAMPED else ReadingambulatioMark.PLAIN
+        lastMark = when {
+            openOf() -> ReadingambulatioMark.OPEN
+            clamped -> ReadingambulatioMark.CLAMPED
+            else -> ReadingambulatioMark.PLAIN
+        }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()

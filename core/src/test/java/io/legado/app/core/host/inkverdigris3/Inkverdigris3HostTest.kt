@@ -37,7 +37,7 @@ class Inkverdigris3HostTest {
         h.dispatch(Inkverdigris3Event.SetTarnish(24))
         h.dispatch(Inkverdigris3Event.SetCopper(1f))
         assertEquals(1f, h.state.green, 1e-6f)
-        assertEquals(Inkverdigris3Stage.Ready, h.stage)
+        assertEquals(Inkverdigris3Stage.Degraded, h.stage)
     }
 
     @Test

@@ -119,9 +119,13 @@ class ShelfswingHost {
         }
         flipKnown = true
 
-        // 判据⑤：连续同翻角同书重幂等；守卫按本维 raw 入参 + 另一维未设或相等判定，
-        // 幂等不抢先于钳制 / 锁止判定，IDEMPOTENT 不顶掉 CLAMPED / LATCH。
-        val idempotent = rawDeg != null && rawDeg == deg && (rawKg == null || rawKg == bookKg)
+        // 判据⑤：本维 raw 重复提交幂等，早退不改状态，不重复累加钳制 / 锁止计数。
+        val idempotent = rawDeg != null && rawDeg == deg
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelfswingMark.IDEMPOTENT
+            return publish()
+        }
 
         val clamped = deg < FLIP_MIN || deg > FLIP_MAX
         flipDeg = deg.coerceIn(FLIP_MIN, FLIP_MAX)
@@ -145,15 +149,9 @@ class ShelfswingHost {
                 }
                 lastMark = ShelfswingMark.LATCH
             }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelfswingMark.IDEMPOTENT
-            }
             else -> lastMark = ShelfswingMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -171,8 +169,13 @@ class ShelfswingHost {
             return state
         }
 
-        // 判据⑤：连续同书重同翻角幂等；守卫按本维 raw 入参 + 另一维未设或相等判定。
-        val idempotent = rawKg != null && rawKg == kg && (rawDeg == null || rawDeg == flipDeg)
+        // 判据⑤：本维 raw 重复提交幂等，早退不改状态，不重复累加钳制 / 锁止计数。
+        val idempotent = rawKg != null && rawKg == kg
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelfswingMark.IDEMPOTENT
+            return publish()
+        }
 
         val clamped = kg < WEIGHT_MIN || kg > WEIGHT_MAX
         bookKg = kg.coerceIn(WEIGHT_MIN, WEIGHT_MAX)
@@ -196,15 +199,9 @@ class ShelfswingHost {
                 }
                 lastMark = ShelfswingMark.LATCH
             }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelfswingMark.IDEMPOTENT
-            }
             else -> lastMark = ShelfswingMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

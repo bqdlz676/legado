@@ -144,7 +144,7 @@ class ReadingfoldHostTest {
         h.dispatch(ReadingfoldEvent.Flip)
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        assertEquals(2, snap["successCount"])
         val emptySnap = ReadingfoldStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

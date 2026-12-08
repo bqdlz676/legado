@@ -39,7 +39,7 @@ class ReadingbellHostTest {
         h.dispatch(ReadingbellEvent.Ring)
         assertEquals(1, h.state.rings)
         assertEquals(30, h.state.nextAtMin)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

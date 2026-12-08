@@ -126,7 +126,7 @@ class ShelfarmillaHost {
         ringKnown = true
 
         // 判据⑤：连续同环径同箍数幂等，早退不改状态，避免重复累加松脱 / 钳制计数。
-        val idempotent = rawRing != null && rawRing == v && rawBand != null
+        val idempotent = rawRing != null && rawRing == v
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfarmillaMark.IDEMPOTENT
@@ -173,7 +173,7 @@ class ShelfarmillaHost {
         }
 
         // 判据⑤：连续同箍数同环径幂等，早退不改状态。
-        val idempotent = rawBand != null && rawBand == n && rawRing != null
+        val idempotent = rawBand != null && rawBand == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfarmillaMark.IDEMPOTENT

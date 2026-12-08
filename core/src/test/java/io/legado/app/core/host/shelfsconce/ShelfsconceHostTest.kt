@@ -94,7 +94,7 @@ class ShelfsconceHostTest {
         h.dispatch(ShelfsconceEvent.SetLamp(1))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ShelfsconceMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

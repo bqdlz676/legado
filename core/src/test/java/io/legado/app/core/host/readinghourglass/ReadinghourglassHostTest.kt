@@ -119,7 +119,7 @@ class ReadinghourglassHostTest {
         assertEquals(ReadinghourglassStage.Empty, h.stage)
         assertEquals(0, h.state.spec.totalMin)
         assertTrue(h.stats.eventTotal > 0)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

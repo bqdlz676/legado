@@ -118,7 +118,7 @@ class ReadingStatsChartHost {
         failed = true
         this.reason = reason
         lastMark = ChartMark.FAILED
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
+        // 落 Failed 的 INVALID 收口本身不计 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
         stage = ChartStage.Failed
         return state
     }

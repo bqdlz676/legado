@@ -15,12 +15,12 @@ package io.legado.app.core.host.dictpick
  * @property longest 触发最长有效词挑选的次数。
  */
 data class DictpickStats(
-    val parses: Long,
-    val stripped: Long,
-    val variants: Long,
-    val empty: Long,
-    val invalid: Long,
-    val longest: Long,
+    val parses: Int,
+    val stripped: Int,
+    val variants: Int,
+    val empty: Int,
+    val invalid: Int,
+    val longest: Int,
 ) {
 
     companion object {
@@ -30,7 +30,7 @@ data class DictpickStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
+    fun snapshot(): Map<String, Int> = mapOf(
         "parses" to parses,
         "stripped" to stripped,
         "variants" to variants,
@@ -43,12 +43,12 @@ data class DictpickStats(
 /** 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 */
 class DictpickStatsRecorder {
 
-    private var parses = 0L
-    private var stripped = 0L
-    private var variants = 0L
-    private var empty = 0L
-    private var invalid = 0L
-    private var longest = 0L
+    private var parses = 0
+    private var stripped = 0
+    private var variants = 0
+    private var empty = 0
+    private var invalid = 0
+    private var longest = 0
 
     /** 登记一次解析。 */
     fun recordParse() {

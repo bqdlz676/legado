@@ -142,10 +142,11 @@ class ShelfPeribolos2Host {
             return publish()
         }
 
+        // 判据④：只在 false→true 跃迁时落一次敞口账，重复落定事件不重复累计；
+        // 旧值须在改 court 之前捕获，否则新旧同值，跃迁漏判。
+        val wasOpen = openOf()
         court = courtClamped
         courtSet = true
-        // 判据④：只在 false→true 跃迁时落一次敞口账，重复落定事件不重复累计。
-        val wasOpen = openOf()
         val open = openOf()
         if (clamped) {
             degraded = true

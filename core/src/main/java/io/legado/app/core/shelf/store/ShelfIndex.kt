@@ -25,13 +25,16 @@ class ShelfIndex(books: List<ShelfBook>) {
     /** 按状态桶取成员；保留输入次序。 */
     fun byGroup(g: ShelfGroup): List<ShelfBook> = current.filter { it.group == g }
 
-    /** 按标题 / 作者关键词模糊匹配；忽略大小写与首尾空白；空关键词返回全量。 */
+    /** 标题 / 作者 / 关键词归一：小写、去首尾空白、剔除内部所有空白后再比较。 */
+    private fun normText(s: String): String = Regex("\\s+").replace(s.trim().lowercase(), "")
+
+    /** 按标题 / 作者关键词模糊匹配；忽略大小写与所有空白；空关键词返回全量。 */
     fun byKeyword(k: String): List<ShelfBook> {
-        val norm = k.trim().lowercase()
+        val norm = normText(k)
         if (norm.isEmpty()) return current.toList()
         return current.filter {
-            it.title.trim().lowercase().contains(norm) ||
-                it.author.trim().lowercase().contains(norm)
+            normText(it.title).contains(norm) ||
+                normText(it.author).contains(norm)
         }
     }
 }

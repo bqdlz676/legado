@@ -147,12 +147,12 @@ class Inkterreverte2Host {
             refreshStage()
             return publish()
         }
+        // 判据④：只在 false→true 跃迁时落一次发浑坏账，同态不双计；旧值须在变更前取。
+        val wasMuddy = muddyOf()
         val clamped = raw < IRON_MIN || raw > IRON_MAX
         iron = raw.coerceIn(IRON_MIN, IRON_MAX)
         ironSet = true
         lastRawIron = raw
-        // 判据④：只在 false→true 跃迁时落一次发浑坏账，同态不双计。
-        val wasMuddy = muddyOf()
         val muddyNow = iron > MUDDY_ABOVE
         if (clamped) {
             degraded = true

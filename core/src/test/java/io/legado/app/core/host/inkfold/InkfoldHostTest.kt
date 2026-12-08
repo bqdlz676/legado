@@ -99,7 +99,7 @@ class InkfoldHostTest {
         val h = hostWithFolds(Fold(0, 30f))
         h.dispatch(InkfoldEvent.SetInkDepth(-0.2f))
         assertEquals(0f, h.state.inkDepth, 1e-4f)
-        assertEquals(2, h.stats.clampedCount)
+        assertEquals(1, h.stats.clampedCount)
     }
 
     @Test

@@ -124,7 +124,7 @@ class InkgranuleHost {
         grindKnown = true
 
         // 判据⑤：连续同时长同胶比幂等，早退不改状态，避免重复累加再研 / 钳制计数。
-        val idempotent = rawGrind != null && rawGrind == min && rawGlue != null && rawGlue == glueRatio
+        val idempotent = rawGrind != null && rawGrind == min
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkgranuleMark.IDEMPOTENT
@@ -174,7 +174,7 @@ class InkgranuleHost {
         }
 
         // 判据⑤：连续同胶比同时长幂等，早退不改状态。
-        val idempotent = rawGlue != null && rawGlue == r && rawGrind != null && rawGrind == grindMin
+        val idempotent = rawGlue != null && rawGlue == r
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkgranuleMark.IDEMPOTENT

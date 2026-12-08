@@ -129,7 +129,7 @@ class ReadingcollegiumHost {
         val clamped = n < SEAT_MIN || n > SEAT_MAX
         seats = n.coerceIn(SEAT_MIN, SEAT_MAX)
         rawSeats = n
-        rawVolumes = volumes
+        // 卷数尚未上报时不得用占位 0 充当原始卷数，否则首条卷数被误判幂等而漏计钳制。
 
         recomputeLiveliness()
         // 喧闹由热度闸门判定：座圈事件只回读快照标记，不重复累计喧闹计数，避免同态双计。

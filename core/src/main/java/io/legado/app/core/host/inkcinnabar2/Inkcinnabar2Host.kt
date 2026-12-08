@@ -60,6 +60,11 @@ class Inkcinnabar2Host(initial: CinnabarSpec) {
     /** 当前朱光明艳（判据③折算结果）。 */
     private var vermilion: Float = 0f
 
+    init {
+        // 基线配比在构造时即折算明艳，避免无 Set 事件时初始 vermilion 停在 0。
+        recomputeVermilion()
+    }
+
     /** 是否已封存成功；下一次 Set 事件清除（判据⑥ Sealed）。 */
     private var sealedFlag: Boolean = false
 

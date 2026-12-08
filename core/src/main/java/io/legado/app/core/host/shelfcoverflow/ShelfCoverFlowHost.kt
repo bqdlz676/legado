@@ -92,6 +92,7 @@ class ShelfCoverFlowHost {
         }
         this.items = items
         placeholderCount = items.count { it.coverPath == null }
+        stats = stats.copy(placeholderCount = placeholderCount)
         firstVisible = 0
         recomputeRange()
         stage = if (placeholderCount > 0) CoverStage.Degraded else CoverStage.Ready

@@ -115,7 +115,7 @@ class ShelfledgeHost {
         stripKnown = true
 
         // 判据⑤：连续同厚同宽幂等，早退不改状态，避免重复累加塌边 / 钳制计数。
-        val idempotent = rawStrip != null && rawStrip == mm && rawWidth != null && rawWidth == bookWidthMm
+        val idempotent = rawStrip != null && rawStrip == mm
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfledgeMark.IDEMPOTENT
@@ -165,7 +165,7 @@ class ShelfledgeHost {
         }
 
         // 判据⑤：连续同宽同厚幂等，早退不改状态。
-        val idempotent = rawWidth != null && rawWidth == mm && rawStrip != null && rawStrip == stripThickMm
+        val idempotent = rawWidth != null && rawWidth == mm
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfledgeMark.IDEMPOTENT

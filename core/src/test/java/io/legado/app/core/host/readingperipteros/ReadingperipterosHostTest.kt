@@ -29,7 +29,7 @@ class ReadingperipterosHostTest {
         h.dispatch(ReadingperipterosEvent.SetColumns(24))
         h.dispatch(ReadingperipterosEvent.SetWalkway(3000))
         assertEquals(1f, h.state.airy, 1e-6f)
-        assertEquals(ReadingperipterosStage.Ready, h.stage)
+        assertEquals(ReadingperipterosStage.Degraded, h.stage)
     }
 
     @Test

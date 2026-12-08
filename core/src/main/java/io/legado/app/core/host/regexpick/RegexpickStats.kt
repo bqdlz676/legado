@@ -11,11 +11,11 @@ package io.legado.app.core.host.regexpick
  * @property winners 产出榜首的轮次。
  */
 data class RegexpickStats(
-    val rankings: Long,
-    val candidates: Long,
-    val allMiss: Long,
-    val invalid: Long,
-    val winners: Long,
+    val rankings: Int,
+    val candidates: Int,
+    val allMiss: Int,
+    val invalid: Int,
+    val winners: Int,
 ) {
 
     companion object {
@@ -25,7 +25,7 @@ data class RegexpickStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
+    fun snapshot(): Map<String, Int> = mapOf(
         "rankings" to rankings,
         "candidates" to candidates,
         "allMiss" to allMiss,
@@ -37,11 +37,11 @@ data class RegexpickStats(
 /** 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 */
 class RegexpickStatsRecorder {
 
-    private var rankings = 0L
-    private var candidates = 0L
-    private var allMiss = 0L
-    private var invalid = 0L
-    private var winners = 0L
+    private var rankings = 0
+    private var candidates = 0
+    private var allMiss = 0
+    private var invalid = 0
+    private var winners = 0
 
     /** 登记一轮排序进入。 */
     fun recordRanking() {

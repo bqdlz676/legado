@@ -1,5 +1,7 @@
 package io.legado.app.core.a11yspeak.focusorder
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 跨栏阅读序排序纯计算件：先按显式阅读序，未给阅读序的项退回栏 → 行几何序。
  *
@@ -34,14 +36,12 @@ object CrossColumnOrder {
     fun order(items: List<FocusItem>): List<OrderedFocus> {
         val indexed = items.mapIndexed { inputIndex, item -> item to inputIndex }
         val sorted = indexed.sortedWith(
-            compareBy(
-                { if (it.first.readingSeq >= 0) 0 else 1 },
-                { if (it.first.readingSeq >= 0) it.first.readingSeq else Int.MAX_VALUE },
-                { it.first.column },
-                { it.first.row },
-                { it.first.id },
-                { it.second },
-            ),
+            compareBy<Pair<FocusItem, Int>>({ if (it.first.readingSeq >= 0) 0 else 1 })
+                .thenBy { if (it.first.readingSeq >= 0) it.first.readingSeq else Int.MAX_VALUE }
+                .thenBy { it.first.column }
+                .thenBy { it.first.row }
+                .thenComparator { a, b -> LabelOrder.compare(a.first.id, b.first.id) }
+                .thenBy { it.second },
         )
         return sorted.mapIndexed { seq, (item, _) ->
             OrderedFocus(seq = seq, item = item, column = item.column, row = item.row)

@@ -220,11 +220,11 @@ class ShelfkerfHost {
     }
 
     private fun publish(): KerfState {
-        val fit = computeFit()
+        val fit = if (hasGap) computeFit() else 0f
         state = KerfState(
             spec = KerfSpec(gapWidthMm = gap, bookThicknessDeltaMm = delta),
             fit = fit,
-            pinching = isPinching(),
+            pinching = hasGap && isPinching(),
         )
         return state
     }

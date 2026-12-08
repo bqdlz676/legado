@@ -145,7 +145,7 @@ class SealcaseHostTest {
         h.dispatch(SealcaseEvent.ToggleCase)
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        assertEquals(2, snap["successCount"])
         val emptySnap = SealcaseStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

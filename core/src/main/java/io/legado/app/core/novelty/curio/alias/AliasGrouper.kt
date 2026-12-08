@@ -1,5 +1,7 @@
 package io.legado.app.core.novelty.curio.alias
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 别称聚类与主名选取（纯规则内核，零平台依赖）。
  *
@@ -51,16 +53,12 @@ object AliasGrouper {
      * 为什么全字段入比较器：只比长度会让同长短名乱序；确定性要求任何平局都有
      * 第三把尺子收口，不依赖哈希迭代顺序。
      */
-    private val PrimaryOrder = compareBy<AliasEntry>(
-        { it.alias.length },
-        { it.alias },
-        { it.sourceOrder },
-    )
+    private val PrimaryOrder = compareBy<AliasEntry>({ it.alias.length })
+        .thenComparator { a, b -> LabelOrder.compare(a.alias, b.alias) }
+        .thenBy { it.sourceOrder }
 
     /** 簇间次序比较器：主名长度 → 主名字典序 → 首成员录入次序，与主名规则同向。 */
-    private val ClusterOrder = compareBy<Cluster>(
-        { it.primary.length },
-        { it.primary },
-        { it.members.first().sourceOrder },
-    )
+    private val ClusterOrder = compareBy<Cluster>({ it.primary.length })
+        .thenComparator { a, b -> LabelOrder.compare(a.primary, b.primary) }
+        .thenBy { it.members.first().sourceOrder }
 }

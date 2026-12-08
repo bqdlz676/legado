@@ -37,7 +37,7 @@ class Inkazurite3HostTest {
         h.dispatch(Inkazurite3Event.SetGrit(18))
         h.dispatch(Inkazurite3Event.SetBlue(1f))
         assertEquals(1f, h.state.depthBlue, 1e-6f)
-        assertEquals(Inkazurite3Stage.Ready, h.stage)
+        assertEquals(Inkazurite3Stage.Degraded, h.stage)
     }
 
     @Test

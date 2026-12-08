@@ -48,7 +48,7 @@ class TrimTest {
     @Test
     fun longSenseCutAtSentenceBoundary() {
         val text = "甲乙丙丁。".repeat(6)
-        val result = trimmed(SenseTrimmer.trim(listOf(item(0, text)), maxChars = 20))
+        val result = trimmed(SenseTrimmer.trim(listOf(item(0, text)), maxChars = 20, keepFirstIntact = false))
         val sense = result.senses.first()
         assertTrue(sense.truncated)
         assertTrue(sense.text.endsWith(SenseTrimmer.ELLIPSIS))
@@ -60,7 +60,7 @@ class TrimTest {
     @Test
     fun longSenseHardCutWithoutEnder() {
         val text = "字".repeat(40)
-        val result = trimmed(SenseTrimmer.trim(listOf(item(0, text)), maxChars = 20))
+        val result = trimmed(SenseTrimmer.trim(listOf(item(0, text)), maxChars = 20, keepFirstIntact = false))
         val sense = result.senses.first()
         assertTrue(sense.truncated)
         assertEquals(20, sense.cutAt)

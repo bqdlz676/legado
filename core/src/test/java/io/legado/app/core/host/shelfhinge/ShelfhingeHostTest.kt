@@ -94,7 +94,7 @@ class ShelfhingeHostTest {
         h.dispatch(ShelfhingeEvent.SetOpen(90f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ShelfhingeMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

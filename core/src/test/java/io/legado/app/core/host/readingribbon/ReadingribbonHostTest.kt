@@ -134,8 +134,8 @@ class ReadingribbonHostTest {
         assertEquals(0f, h.state.spec.progress, eps)
         assertEquals(40f, h.state.spec.lengthDp, eps)
         assertEquals("朱", h.state.colorKind)
-        assertEquals(2, h.stats.eventTotal)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

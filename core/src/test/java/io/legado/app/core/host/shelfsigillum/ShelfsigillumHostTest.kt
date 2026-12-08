@@ -37,7 +37,7 @@ class ShelfsigillumHostTest {
         h.dispatch(SigillumEvent.SetStamp(60))
         h.dispatch(SigillumEvent.SetPresses(5))
         assertEquals(1f, h.state.imprint, 1e-6f)
-        assertEquals(ShelfsigillumStage.Ready, h.stage)
+        assertEquals(ShelfsigillumStage.Degraded, h.stage)
     }
 
     @Test

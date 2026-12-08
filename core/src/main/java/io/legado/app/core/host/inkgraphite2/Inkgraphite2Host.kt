@@ -83,6 +83,9 @@ class Inkgraphite2Host {
     /** 当前归一后的黏土比例。 */
     private var clay: Float = CLAY_MIN
 
+    /** 黏土是否已设置；齐套前占位默认值不参与幂等旧值判定。 */
+    private var claySet: Boolean = false
+
     /** 当前墨面光泽。 */
     private var sheen: Float = 0f
 
@@ -109,7 +112,7 @@ class Inkgraphite2Host {
         val clamped = n < POWDER_MIN || n > POWDER_MAX
         val powderClamped = n.coerceIn(POWDER_MIN, POWDER_MAX)
         // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (powderSet && powderClamped == powder && clay == this.clay) {
+        if (powderSet && claySet && powderClamped == powder && clay == this.clay) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkgraphite2Mark.IDEMPOTENT
             return publish()
@@ -152,14 +155,15 @@ class Inkgraphite2Host {
 
         val clamped = v < CLAY_MIN || v > CLAY_MAX
         val clayClamped = v.coerceIn(CLAY_MIN, CLAY_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (powderSet && clayClamped == clay && powder == this.powder) {
+        // 判据⑤：归一后规格完全相同才幂等；黏土齐套前占位值不参与旧值判定。
+        if (claySet && clayClamped == clay && powder == this.powder) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkgraphite2Mark.IDEMPOTENT
             return publish()
         }
 
         clay = clayClamped
+        claySet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -191,6 +195,7 @@ class Inkgraphite2Host {
         powderSet = false
         powder = POWDER_MIN
         clay = CLAY_MIN
+        claySet = false
         sheen = 0f
         gritty = false
         degraded = false

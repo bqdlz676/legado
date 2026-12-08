@@ -154,7 +154,7 @@ class InkdropshadowHostTest {
         h.dispatch(DropshadowEvent.Fade(0.5f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        assertEquals(2, snap["successCount"])
         val emptySnap = InkdropshadowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

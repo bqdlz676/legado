@@ -37,7 +37,7 @@ class Readingscalae2HostTest {
         h.dispatch(Readingscalae2Event.SetRisers(18))
         h.dispatch(Readingscalae2Event.SetTread(200))
         assertEquals(1f, h.state.climb, 1e-6f)
-        assertEquals(Readingscalae2Stage.Ready, h.stage)
+        assertEquals(Readingscalae2Stage.Degraded, h.stage)
     }
 
     @Test

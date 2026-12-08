@@ -29,7 +29,7 @@ class InkChromegreen3HostTest {
         h.dispatch(Inkchromegreen3Event.SetFrit(18))
         h.dispatch(Inkchromegreen3Event.SetChromium(1f))
         assertEquals(1f, h.state.emerald, 1e-6f)
-        assertEquals(Inkchromegreen3Stage.Ready, h.stage)
+        assertEquals(Inkchromegreen3Stage.Degraded, h.stage)
     }
 
     @Test

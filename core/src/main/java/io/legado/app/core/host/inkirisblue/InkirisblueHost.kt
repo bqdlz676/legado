@@ -52,8 +52,9 @@ class InkirisblueHost {
     private var rootSet: Boolean = false
     private var greySet: Boolean = false
 
-    /** 降级锁存：钳制 / 发铅一旦置位保持，Reset 才清。 */
-    private var degraded: Boolean = false
+    /** 各维钳制留痕：齐套前先到的钳制标记不丢，待两维齐套后一并落账。 */
+    private var rootClamped: Boolean = false
+    private var greyClamped: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: IrisblueEvent): IrisblueState {
@@ -81,10 +82,10 @@ class InkirisblueHost {
         }
         val clampedRoot = v.coerceIn(MIN, MAX)
         val clamped = v != clampedRoot
-        if (clamped) degraded = true
         root = clampedRoot
         rootSet = true
-        evaluate(clamped)
+        rootClamped = clamped
+        evaluate()
     }
 
     private fun onSetGrey(v: Float) {
@@ -102,10 +103,10 @@ class InkirisblueHost {
         }
         val clampedGrey = v.coerceIn(MIN, MAX)
         val clamped = v != clampedGrey
-        if (clamped) degraded = true
         grey = clampedGrey
         greySet = true
-        evaluate(clamped)
+        greyClamped = clamped
+        evaluate()
     }
 
     private fun onReset() {
@@ -113,7 +114,8 @@ class InkirisblueHost {
         grey = 0f
         rootSet = false
         greySet = false
-        degraded = false
+        rootClamped = false
+        greyClamped = false
         stage = IrisblueStage.Empty
         reason = null
         lastMark = IrisblueVerdict.PLAIN
@@ -121,7 +123,7 @@ class InkirisblueHost {
     }
 
     /** 规格齐套后落定快照；浸提未设则回 Empty。 */
-    private fun evaluate(clamped: Boolean) {
+    private fun evaluate() {
         if (!rootSet || !greySet) {
             stage = IrisblueStage.Empty
             reason = null
@@ -129,11 +131,11 @@ class InkirisblueHost {
             state = IrisblueState(IrisblueSpec(root, grey), elegance = 0f, leadened = false)
             return
         }
+        val clamped = rootClamped || greyClamped
         val leadened = grey > LEADEN_THRESHOLD
         val raw = root * ROOT_WEIGHT + (1f - grey) * GREY_WEIGHT
         val elegance = min(1f, raw).coerceIn(MIN, MAX)
-        val degradedNow = clamped || leadened
-        if (degradedNow) degraded = true
+        val degraded = clamped || leadened
         stats = stats.copy(
             clampedCount = stats.clampedCount + if (clamped) 1 else 0,
             leadenedCount = stats.leadenedCount + if (leadened) 1 else 0,

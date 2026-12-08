@@ -124,12 +124,15 @@ class LibrariumHost {
     }
 
     private fun snapshot(): LibrariumState {
+        // 空态派生量回零基线：两维均未设时不按钳制下限默认值重算保全度（Q4）。
+        val known = cubbies != null || dry != null
         val curCubbies = cubbies ?: CUBBY_MIN
         val curDry = dry ?: DRY_MIN
-        val mouldering = curDry < MOULDER_ROUND
+        val preservation = if (known) derivePreservation(curCubbies, curDry) else 0f
+        val mouldering = known && curDry < MOULDER_ROUND
         state = LibrariumState(
             spec = LibrariumSpec(cubbyCount = curCubbies, dryRounds = curDry),
-            preservation = derivePreservation(curCubbies, curDry),
+            preservation = preservation,
             mouldering = mouldering,
             stage = stage,
         )

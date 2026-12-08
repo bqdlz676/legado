@@ -37,7 +37,7 @@ class InksoldierredHostTest {
         h.dispatch(SoldierredEvent.SetWoad(18))
         h.dispatch(SoldierredEvent.SetAlum(1f))
         assertEquals(1f, h.state.evenness, 1e-6f)
-        assertEquals(SoldierredStage.Ready, h.stage)
+        assertEquals(SoldierredStage.Degraded, h.stage)
     }
 
     @Test

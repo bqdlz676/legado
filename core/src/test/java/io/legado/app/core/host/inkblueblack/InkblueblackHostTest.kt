@@ -118,7 +118,7 @@ class InkblueblackHostTest {
         indigo(h, 0.5f)
         gall(h, 0.5f)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
         assertEquals(InkblueblackMark.IDEMPOTENT, h.lastMark)
     }
 

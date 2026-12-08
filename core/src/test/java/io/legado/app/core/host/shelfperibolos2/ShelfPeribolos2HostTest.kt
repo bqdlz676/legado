@@ -29,7 +29,7 @@ class ShelfPeribolos2HostTest {
         h.dispatch(Shelfperibolos2Event.SetWalls(12))
         h.dispatch(Shelfperibolos2Event.SetCourt(5000))
         assertEquals(1f, h.state.enclosure, 1e-6f)
-        assertEquals(ShelfPeribolos2Stage.Ready, h.stage)
+        assertEquals(ShelfPeribolos2Stage.Degraded, h.stage)
     }
 
     @Test

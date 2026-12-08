@@ -1,5 +1,7 @@
 package io.legado.app.core.host.searchfacet
 
+import io.legado.app.core.text.order.LabelOrder
+
 /** 三档分面统计状态机（纯 JVM，可单测；不读系统钟）。占比四舍五入到整，空白标签与缺失年份归“未知”。 */
 class SearchfacetHost {
 
@@ -84,7 +86,7 @@ class SearchfacetHost {
         return counts.entries
             .sortedWith(
                 compareByDescending<Map.Entry<String, Int>> { it.value }
-                    .thenBy { it.key },
+                    .thenComparator { a, b -> LabelOrder.compare(a.key, b.key) },
             )
             .map { FacetBucket(it.key, it.value, percent(it.value, total)) }
     }

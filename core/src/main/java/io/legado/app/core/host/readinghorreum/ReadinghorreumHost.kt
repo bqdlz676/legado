@@ -116,7 +116,7 @@ class ReadinghorreumHost {
         }
 
         // 判据⑤：原始入参与上一条完全相同则幂等，不改状态。
-        if (bayKnown && rawBay == n && rawVent != null) {
+        if (bayKnown && rawBay == n) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinghorreumMark.IDEMPOTENT
             return publish()
@@ -153,7 +153,7 @@ class ReadinghorreumHost {
         }
 
         // 判据⑤：原始入参与上一条完全相同则幂等，不改状态。
-        if (bayKnown && rawVent == v && rawBay != null) {
+        if (bayKnown && rawVent == v) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinghorreumMark.IDEMPOTENT
             return publish()

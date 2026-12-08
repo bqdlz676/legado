@@ -37,7 +37,7 @@ class Shelfechinus2HostTest {
         h.dispatch(Shelfechinus2Event.SetLobes(20))
         h.dispatch(Shelfechinus2Event.SetFlare(90))
         assertEquals(1f, h.state.cushion, 1e-6f)
-        assertEquals(Shelfechinus2Stage.Ready, h.stage)
+        assertEquals(Shelfechinus2Stage.Degraded, h.stage)
     }
 
     @Test

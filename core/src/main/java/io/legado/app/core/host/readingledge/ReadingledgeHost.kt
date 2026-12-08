@@ -72,6 +72,9 @@ class ReadingledgeHost {
     /** 台深是否已设置；未设置落 Empty（判据⑥）。 */
     private var depthSet: Boolean = false
 
+    /** 书高是否已设置；未齐套前不按次维默认值折算风险（判据①齐套守卫）。 */
+    private var heightSet: Boolean = false
+
     /** 当前台深（钳制后）。 */
     private var depth: Float = DEPTH_MIN
 
@@ -120,7 +123,7 @@ class ReadingledgeHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingledgeMark.CLAMPED
             }
-            computeRisk() > RAIL_THRESHOLD -> {
+            heightSet && computeRisk() > RAIL_THRESHOLD -> {
                 degraded = true
                 stats = stats.copy(needsRailCount = stats.needsRailCount + 1)
                 lastMark = ReadingledgeMark.NEEDS_RAIL
@@ -147,6 +150,7 @@ class ReadingledgeHost {
 
         val clamped = mm < HEIGHT_MIN || mm > HEIGHT_MAX
         height = mm.coerceIn(HEIGHT_MIN, HEIGHT_MAX)
+        heightSet = true
         val idempotent = lastRawDepth != null && lastRawHeight != null &&
             lastRawDepth == depth && lastRawHeight == mm
         lastRawDepth = depth
@@ -178,6 +182,7 @@ class ReadingledgeHost {
         depth = DEPTH_MIN
         height = HEIGHT_MIN
         depthSet = false
+        heightSet = false
         lastRawDepth = null
         lastRawHeight = null
         degraded = false
@@ -211,11 +216,12 @@ class ReadingledgeHost {
     }
 
     private fun publish(): LedgeState {
-        val risk = computeRisk()
+        // 次维未齐套：派生风险回零基线，不按默认书高折算（D1 / Q4）。
+        val risk = if (heightSet) computeRisk() else 0f
         state = LedgeState(
             spec = LedgeSpec(depthMm = depth, bookHeightMm = height),
             slipRisk = risk,
-            needsRail = risk > RAIL_THRESHOLD,
+            needsRail = heightSet && risk > RAIL_THRESHOLD,
         )
         return state
     }

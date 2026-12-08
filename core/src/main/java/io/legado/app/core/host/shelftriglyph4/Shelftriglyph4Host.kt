@@ -107,12 +107,12 @@ class Shelftriglyph4Host {
             refreshStage()
             return publish()
         }
+        // 判据④：只在 false→true 跃迁时落一次拥挤账；旧值须在变更前取。
+        val wasCrowded = crowdedOf()
         val clamped = raw < GROOVES_MIN || raw > GROOVES_MAX
         grooves = raw.coerceIn(GROOVES_MIN, GROOVES_MAX)
         groovesSet = true
         crowdSet = true
-        // 判据④：只在 false→true 跃迁时落一次拥挤账，重复落定事件不重复累计。
-        val wasCrowded = crowdedOf()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)

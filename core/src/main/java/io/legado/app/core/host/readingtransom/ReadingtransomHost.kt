@@ -117,7 +117,7 @@ class ReadingtransomHost {
         ventKnown = true
 
         // 判据⑤：连续同窗高同风力幂等，早退不改状态，避免重复累加吹动 / 钳制计数。
-        val idempotent = rawVent != null && rawVent == h && rawWind != null && rawWind == windLevel
+        val idempotent = rawVent != null && rawVent == h
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingtransomMark.IDEMPOTENT
@@ -167,7 +167,7 @@ class ReadingtransomHost {
         }
 
         // 判据⑤：连续同风力同窗高幂等，早退不改状态。
-        val idempotent = rawWind != null && rawWind == v && rawVent != null && rawVent == ventHeightDp
+        val idempotent = rawWind != null && rawWind == v
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingtransomMark.IDEMPOTENT

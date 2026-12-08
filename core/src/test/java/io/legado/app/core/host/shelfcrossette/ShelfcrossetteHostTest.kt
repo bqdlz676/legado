@@ -120,7 +120,7 @@ class ShelfcrossetteHostTest {
         outrigger(h, 60f)
         curls(h, 4)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
         assertEquals(ShelfcrossetteMark.IDEMPOTENT, h.lastMark)
     }
 

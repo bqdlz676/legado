@@ -138,9 +138,9 @@ class InksoldierredHost {
             return publish()
         }
         val clamped = raw < ALUM_MIN || raw > ALUM_MAX
+        val wasBlotchy = blotchyOf()
         alum = raw.coerceIn(ALUM_MIN, ALUM_MAX)
         alumSet = true
-        val wasBlotchy = blotchyOf()
         val blotchyNow = alum > BLOTCHY_ABOVE
         if (clamped) {
             degraded = true

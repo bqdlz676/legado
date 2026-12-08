@@ -212,11 +212,11 @@ class ShelfpostHost {
     }
 
     private fun publish(): PostState {
-        val stability = computeStability()
+        val stability = if (hasDiameter) computeStability() else 0f
         state = PostState(
             spec = PostSpec(postDiameterMm = diameter, sideDepthMm = depth),
             stability = stability,
-            needsBrace = stability < BRACE_STABILITY,
+            needsBrace = hasDiameter && stability < BRACE_STABILITY,
         )
         return state
     }

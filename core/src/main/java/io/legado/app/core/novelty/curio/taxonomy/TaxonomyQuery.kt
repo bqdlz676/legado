@@ -1,5 +1,7 @@
 package io.legado.app.core.novelty.curio.taxonomy
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 分类树只读查询（纯函数，不改入参映射）。
  *
@@ -63,9 +65,7 @@ object TaxonomyQuery {
         nodes.values.sortedWith(Order)
 
     /** 同层排序比较器：rank 升序 → 标签字典序 → id 字典序；三把尺子依次收口。 */
-    val Order: Comparator<TaxonNode> = compareBy(
-        { it.rank },
-        { it.label },
-        { it.id },
-    )
+    val Order: Comparator<TaxonNode> = compareBy<TaxonNode>({ it.rank })
+        .thenComparator { a, b -> LabelOrder.compare(a.label, b.label) }
+        .thenBy { it.id }
 }

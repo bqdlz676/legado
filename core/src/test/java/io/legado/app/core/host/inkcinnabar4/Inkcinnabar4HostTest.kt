@@ -37,7 +37,7 @@ class Inkcinnabar4HostTest {
         h.dispatch(Inkcinnabar4Event.SetGrade(12))
         h.dispatch(Inkcinnabar4Event.SetTemper(1f))
         assertEquals(1f, h.state.vermilion, 1e-6f)
-        assertEquals(Inkcinnabar4Stage.Ready, h.stage)
+        assertEquals(Inkcinnabar4Stage.Degraded, h.stage)
     }
 
     @Test

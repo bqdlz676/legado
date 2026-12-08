@@ -93,6 +93,9 @@ class InkboleHost {
     /** 上一条原始淘洗次数；用于判据⑤幂等比对。 */
     private var rawWash: Int? = null
 
+    /** 淘洗维度是否已上报；未上报前首条淘洗事件不判幂等（判据⑤）。 */
+    private var washKnown: Boolean = false
+
     /** 降级置位：发生过 clamped / sandy 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -153,8 +156,8 @@ class InkboleHost {
             return reject()
         }
 
-        // 判据⑤：连续同淘洗同土量幂等，早退不改状态。
-        val idempotent = rawBole != null && rawWash != null && rawWash == n
+        // 判据⑤：连续同淘洗同土量幂等，早退不改状态；淘洗维度未上报前不判幂等。
+        val idempotent = washKnown && rawBole != null && rawWash != null && rawWash == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkboleMark.IDEMPOTENT
@@ -164,6 +167,7 @@ class InkboleHost {
         val clamped = n < WASH_MIN || n > WASH_MAX
         washTimes = n.coerceIn(WASH_MIN, WASH_MAX)
         rawWash = n
+        washKnown = true
 
         recomputeFineness()
         sandy = washTimes <= SANDY_THRESHOLD
@@ -193,6 +197,7 @@ class InkboleHost {
         fineness = 0f
         rawBole = null
         rawWash = null
+        washKnown = false
         degraded = false
         stage = InkboleStage.Empty
         reason = null

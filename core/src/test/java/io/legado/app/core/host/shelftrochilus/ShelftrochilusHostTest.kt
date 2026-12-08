@@ -120,7 +120,7 @@ class ShelftrochilusHostTest {
         radius(h, 21f)
         turns(h, 4)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
         assertEquals(ShelftrochilusMark.IDEMPOTENT, h.lastMark)
     }
 

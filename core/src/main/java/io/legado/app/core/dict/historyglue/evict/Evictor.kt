@@ -1,5 +1,7 @@
 package io.legado.app.core.dict.historyglue.evict
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 查词历史淘汰与召回纯 JVM 内核：容量上限 LRU 汰除，同刻确定性汰除，
  * 被汰词保留触发词供下次召回，容量 ≤0 全汰不崩。
@@ -66,7 +68,7 @@ object Evictor {
         val ranked = alive.sortedWith(
             compareByDescending<HistorySlot> { it.lastSeenAt }
                 .thenByDescending { it.frequency }
-                .thenBy { it.word },
+                .thenComparator { a, b -> LabelOrder.compare(a.word, b.word) },
         )
         val kept = ranked.take(capacity)
         val evicted = ranked.drop(capacity).map { it.toSeed() }

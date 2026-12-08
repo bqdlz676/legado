@@ -212,11 +212,11 @@ class ReadingloggiaHost {
     }
 
     private fun publish(): LoggiaState {
-        val ready = computeRainReady()
+        val ready = if (baySet) computeRainReady() else 0f
         state = LoggiaState(
             spec = LoggiaSpec(bayWidthDp = bay, eaveOverhangDp = eave),
             rainReady = ready,
-            splashed = ready < SPLASHED_THRESHOLD,
+            splashed = baySet && ready < SPLASHED_THRESHOLD,
         )
         return state
     }

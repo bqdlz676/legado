@@ -45,10 +45,12 @@ object SettingsCodec {
 
         fun parseFloat(key: String, fallback: Float): Float {
             val raw = m[key] ?: return fallback
-            return raw.toFloatOrNull() ?: run {
+            val parsed = raw.toFloatOrNull()
+            if (parsed == null || !parsed.isFinite()) {
                 issues += "$key 坏值 '$raw'，取默认 $fallback"
-                fallback
+                return fallback
             }
+            return parsed
         }
 
         fun parseInt(key: String, fallback: Int): Int {

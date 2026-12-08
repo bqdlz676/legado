@@ -241,7 +241,10 @@ class ReadingCancellus3Host {
     }
 
     private fun publish(): Cancellus3State {
-        val spec = Cancellus3Spec(bays = bays ?: 0, screenMm = screenMm)
+        val spec = Cancellus3Spec(
+            bays = bays ?: BAY_MIN,
+            screenMm = if (screenSet) screenMm else SCREEN_MIN,
+        )
         state = Cancellus3State(spec = spec, lattice = lattice, opaque = opaqueOf())
         return state
     }

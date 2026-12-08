@@ -135,9 +135,9 @@ class InkprussianHost {
             return publish()
         }
         val clamped = raw < ACID_MIN || raw > ACID_MAX
+        val wasBronzing = bronzingOf()
         acid = raw.coerceIn(ACID_MIN, ACID_MAX)
         acidSet = true
-        val wasBronzing = bronzingOf()
         val bronzingNow = acid > BRONZING_ABOVE
         if (clamped) {
             degraded = true

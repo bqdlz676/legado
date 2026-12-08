@@ -29,7 +29,7 @@ class ReadingbasisHostTest {
         h.dispatch(ReadingbasisEvent.SetSteps(9))
         h.dispatch(ReadingbasisEvent.SetPlinth(1500))
         assertEquals(1f, h.state.stance, 1e-6f)
-        assertEquals(ReadingbasisStage.Ready, h.stage)
+        assertEquals(ReadingbasisStage.Degraded, h.stage)
     }
 
     @Test

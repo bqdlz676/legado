@@ -37,7 +37,7 @@ class Inkmalachite5HostTest {
         h.dispatch(Inkmalachite5Event.SetBand(14))
         h.dispatch(Inkmalachite5Event.SetGreen(1f))
         assertEquals(1f, h.state.verdant, 1e-6f)
-        assertEquals(Inkmalachite5Stage.Ready, h.stage)
+        assertEquals(Inkmalachite5Stage.Degraded, h.stage)
     }
 
     @Test

@@ -37,7 +37,7 @@ class Shelfmutule5HostTest {
         h.dispatch(Shelfmutule5Event.SetBlock(140))
         h.dispatch(Shelfmutule5Event.SetGuttae(18))
         assertEquals(1f, h.state.relief, 1e-6f)
-        assertEquals(Shelfmutule5Stage.Ready, h.stage)
+        assertEquals(Shelfmutule5Stage.Degraded, h.stage)
     }
 
     @Test

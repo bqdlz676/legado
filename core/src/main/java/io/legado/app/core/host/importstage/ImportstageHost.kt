@@ -58,7 +58,7 @@ class ImportstageHost {
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ImportstageEvent): ImportstageState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
-        return when (event) {
+        val result = when (event) {
             is ImportstageEvent.BeginSelect -> onBeginSelect()
             is ImportstageEvent.SelectAccepted -> onSelectAccepted(event.fileName, event.bytes, event.nowMs)
             is ImportstageEvent.ValidatePassed -> onValidatePassed(event.nowMs)
@@ -68,6 +68,9 @@ class ImportstageHost {
             is ImportstageEvent.Retry -> onRetry(event.nowMs)
             ImportstageEvent.Reset -> onReset()
         }
+        // 各处理器只更新内部字段并返回快照；此处把最新快照回写公共 state，避免外部始终读到初始空态。
+        state = snapshot()
+        return result
     }
 
     /** 判据①：仅 IDLE 可进入选文件。BeginSelect 为无载荷对象，初始迁移时间戳记 0L。 */

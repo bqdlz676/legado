@@ -116,9 +116,13 @@ class InkstainHost {
         }
         dropKnown = true
 
-        // 判据⑤：连续同半径同吸墨性幂等；守卫按本维 raw 入参 + 另一维未设或相等判定，
-        // 幂等不抢先于钳制 / 透背判定，IDEMPOTENT 不顶掉 CLAMPED / BLEED_THROUGH。
-        val idempotent = rawDrop != null && rawDrop == r && (rawAbsorb == null || rawAbsorb == absorb)
+        // 判据⑤：本维 raw 重复提交幂等，早退不改状态，不重复累加钳制 / 透背计数。
+        val idempotent = rawDrop != null && rawDrop == r
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = InkstainMark.IDEMPOTENT
+            return publish()
+        }
 
         val clamped = r < DROP_MIN || r > DROP_MAX
         dropRadiusMm = r.coerceIn(DROP_MIN, DROP_MAX)
@@ -142,15 +146,9 @@ class InkstainHost {
                 }
                 lastMark = InkstainMark.BLEED_THROUGH
             }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = InkstainMark.IDEMPOTENT
-            }
             else -> lastMark = InkstainMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -168,8 +166,13 @@ class InkstainHost {
             return state
         }
 
-        // 判据⑤：连续同吸墨性同半径幂等；守卫按本维 raw 入参 + 另一维未设或相等判定。
-        val idempotent = rawAbsorb != null && rawAbsorb == a && (rawDrop == null || rawDrop == dropRadiusMm)
+        // 判据⑤：本维 raw 重复提交幂等，早退不改状态，不重复累加钳制 / 透背计数。
+        val idempotent = rawAbsorb != null && rawAbsorb == a
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = InkstainMark.IDEMPOTENT
+            return publish()
+        }
 
         val clamped = a < ABSORB_MIN || a > ABSORB_MAX
         absorb = a.coerceIn(ABSORB_MIN, ABSORB_MAX)
@@ -193,15 +196,9 @@ class InkstainHost {
                 }
                 lastMark = InkstainMark.BLEED_THROUGH
             }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = InkstainMark.IDEMPOTENT
-            }
             else -> lastMark = InkstainMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

@@ -141,12 +141,14 @@ class SearchSuggestHost {
                 tail.add(item)
             }
         }
-        for (item in tail) {
+        // 兜底组不随权重裸排，组内按词面字典序升序，保证非前缀条目次序可复现。
+        val tailSorted = tail.sortedBy { it.text }
+        for (item in tailSorted) {
             recorder.recordDeprioritized()
         }
-        this.items = (head + tail).toMutableList()
+        this.items = (head + tailSorted).toMutableList()
         tailTexts.clear()
-        tailTexts.addAll(tail.map { it.text })
+        tailTexts.addAll(tailSorted.map { it.text })
         pending = false
         rebuild()
         return SuggestResult(state, SuggestMark.OK, null)

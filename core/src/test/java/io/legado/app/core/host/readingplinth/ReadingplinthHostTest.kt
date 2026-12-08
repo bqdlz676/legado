@@ -92,7 +92,7 @@ class ReadingplinthHostTest {
         h.dispatch(ReadingplinthEvent.SetTilt(30f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingplinthMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

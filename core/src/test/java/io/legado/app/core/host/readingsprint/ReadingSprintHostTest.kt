@@ -138,7 +138,7 @@ class ReadingSprintHostTest {
         val high = ReadingSprintHost()
         high.accept(ReadingSprintEvent.Start(SprintGoal(99, 5, 5)))
         assertEquals(12, high.state().goal!!.rounds)
-        assertEquals(2, high.stats().clamped)
+        assertEquals(1, high.stats().clamped)
     }
 
     // §B 判据⑥：minutesPerRound 低于 5 钳到 5，高于 90 钳到 90，计 clamped。

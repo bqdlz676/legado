@@ -37,7 +37,7 @@ class InkSmaltblue2HostTest {
         h.dispatch(Inksmaltblue2Event.SetMill(24))
         h.dispatch(Inksmaltblue2Event.SetCobalt(1f))
         assertEquals(1f, h.state.vitreous, 1e-6f)
-        assertEquals(Inksmaltblue2Stage.Ready, h.stage)
+        assertEquals(Inksmaltblue2Stage.Degraded, h.stage)
     }
 
     @Test

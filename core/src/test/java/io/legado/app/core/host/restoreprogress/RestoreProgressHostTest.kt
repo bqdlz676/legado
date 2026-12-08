@@ -179,7 +179,7 @@ class RestoreProgressHostTest {
         h.dispatch(RestoreProgressEvent.StepDone)
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        assertEquals(2, snap["successCount"])
         val empty = RestoreProgressStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }

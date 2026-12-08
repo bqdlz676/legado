@@ -37,7 +37,7 @@ class Shelfcymatium5HostTest {
         h.dispatch(Shelfcymatium5Event.SetWave(30))
         h.dispatch(Shelfcymatium5Event.SetPitch(10))
         assertEquals(1f, h.state.rhythm, 1e-6f)
-        assertEquals(Shelfcymatium5Stage.Ready, h.stage)
+        assertEquals(Shelfcymatium5Stage.Degraded, h.stage)
     }
 
     @Test

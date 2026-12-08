@@ -113,9 +113,16 @@ class ShelffriezeHost {
             return state
         }
 
+        // 判据⑤：本维重复入参早退判幂等，不进 clamped/interrupted 分支，也不计成功数。
+        val idempotent = rawHeight != null && rawHeight == v
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelffriezeMark.IDEMPOTENT
+            refreshStage()
+            return publish()
+        }
         val clamped = v < HEIGHT_MIN || v > HEIGHT_MAX
         height = v.coerceIn(HEIGHT_MIN, HEIGHT_MAX)
-        val idempotent = rawHeight != null && rawBlocks != null && rawHeight == v && rawBlocks == blocks
         rawHeight = v
         heightKnown = true
 
@@ -131,10 +138,6 @@ class ShelffriezeHost {
                 // 断裂归属块数维度：壁高事件只回读标记，不重复累计 interruptedCount。
                 degraded = true
                 lastMark = ShelffriezeMark.INTERRUPTED
-            }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelffriezeMark.IDEMPOTENT
             }
             else -> lastMark = ShelffriezeMark.PLAIN
         }
@@ -152,9 +155,16 @@ class ShelffriezeHost {
             return reject()
         }
 
+        // 判据⑤：本维重复入参早退判幂等，不进 clamped/interrupted 分支，也不计成功数。
+        val idempotent = rawBlocks != null && rawBlocks == n
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ShelffriezeMark.IDEMPOTENT
+            refreshStage()
+            return publish()
+        }
         val clamped = n < BLOCKS_MIN || n > BLOCKS_MAX
         blocks = n.coerceIn(BLOCKS_MIN, BLOCKS_MAX)
-        val idempotent = rawHeight != null && rawBlocks != null && rawBlocks == n && rawHeight == height
         rawBlocks = n
 
         recompute()
@@ -169,10 +179,6 @@ class ShelffriezeHost {
                 degraded = true
                 stats = stats.copy(interruptedCount = stats.interruptedCount + 1)
                 lastMark = ShelffriezeMark.INTERRUPTED
-            }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ShelffriezeMark.IDEMPOTENT
             }
             else -> lastMark = ShelffriezeMark.PLAIN
         }

@@ -1,5 +1,7 @@
 package io.legado.app.core.bookmark.batch.remove
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 批量删除分组：把有效删除项按所属书归组，输出稳定排序的分组清单。
  *
@@ -29,7 +31,7 @@ internal object RemoveGrouper {
                     .sortedWith(compareBy({ it.chapterIndex }, { it.id }))
                 RemoveGroup(bookId = bookId, entries = entries)
             }
-            .sortedBy { it.bookId }
+            .sortedWith { a, b -> LabelOrder.compare(a.bookId, b.bookId) }
         val skipped = validation.skipped.sortedWith(SKIP_ORDER)
         return Planned(groups = groups, skipped = skipped)
     }

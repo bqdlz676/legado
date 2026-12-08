@@ -37,7 +37,7 @@ class InkChromegreen4HostTest {
         h.dispatch(Inkchromegreen4Event.SetOxide(19))
         h.dispatch(Inkchromegreen4Event.SetChrome(1f))
         assertEquals(1f, h.state.bottle, 1e-6f)
-        assertEquals(InkChromegreen4Stage.Ready, h.stage)
+        assertEquals(InkChromegreen4Stage.Degraded, h.stage)
     }
 
     @Test

@@ -214,7 +214,6 @@ class LayoutbreakHost {
         stage = when {
             maxWidth == null -> BreakStage.Empty
             oversize -> BreakStage.Degraded
-            segments.isEmpty() -> BreakStage.Empty
             else -> BreakStage.Ready
         }
     }

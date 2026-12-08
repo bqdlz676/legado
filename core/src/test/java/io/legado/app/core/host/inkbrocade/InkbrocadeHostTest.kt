@@ -126,7 +126,7 @@ class InkbrocadeHostTest {
         h.dispatch(InkbrocadeEvent.SetTitleLength(8))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        assertEquals(2, snap["successCount"])
         val emptySnap = InkbrocadeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

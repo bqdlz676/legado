@@ -12,16 +12,17 @@ import io.legado.app.core.reading.pagecache.key.PageKey
  */
 data class PageEntry(
     val key: PageKey,
-    val byteSize: Long,
-    val lastAccessMs: Long,
+    val byteSize: Int,
+    val lastAccessMs: Int,
 ) {
 
     /** 返一条访问时刻刷新为 [nowMs] 的副本；其余字段不变。 */
-    fun touch(nowMs: Long): PageEntry = copy(lastAccessMs = nowMs)
+    fun touch(nowMs: Long): PageEntry = copy(lastAccessMs = nowMs.toInt())
 
     companion object {
         /** 组装；键非法返 null，字节估算负夹到 0，不抛异常。 */
         fun of(key: PageKey, byteSize: Long, lastAccessMs: Long): PageEntry? =
-            if (!key.valid) null else PageEntry(key, byteSize.coerceAtLeast(0), lastAccessMs)
+            if (!key.valid) null else
+                PageEntry(key, byteSize.coerceAtLeast(0).toInt(), lastAccessMs.toInt())
     }
 }

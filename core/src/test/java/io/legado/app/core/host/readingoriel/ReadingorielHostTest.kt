@@ -38,9 +38,9 @@ class ReadingorielHostTest {
         val h = ReadingorielHost()
         h.dispatch(ReadingorielEvent.SetProjection(900f))
         h.dispatch(ReadingorielEvent.SetGlass(1f))
-        assertEquals(ReadingorielStage.Ready, h.stage)
+        assertEquals(ReadingorielStage.Degraded, h.stage)
         assertEquals(1f, h.state.outlook, 1e-4f)
-        assertFalse(h.state.sunBaked)
+        assertTrue(h.state.sunBaked)
     }
 
     @Test

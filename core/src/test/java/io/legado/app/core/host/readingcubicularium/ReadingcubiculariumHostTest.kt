@@ -37,7 +37,7 @@ class ReadingcubiculariumHostTest {
         h.dispatch(ReadingcubiculariumEvent.SetCells(1))
         h.dispatch(ReadingcubiculariumEvent.SetDesk(1800))
         assertEquals(1f, h.state.seclusion, 1e-3f)
-        assertEquals(ReadingcubiculariumStage.Ready, h.stage)
+        assertEquals(ReadingcubiculariumStage.Degraded, h.stage)
     }
 
     @Test

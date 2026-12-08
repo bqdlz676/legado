@@ -118,8 +118,8 @@ class InkSmaltblue2Host {
             return reject()
         }
         val clamped = n < MILL_MIN || n > MILL_MAX
-        // 判据⑤：本维 raw 入参 + 两维已设标志才判幂等。
-        if (millSet && lastRawMill != null && n == lastRawMill && cobaltSet) {
+        // 判据⑤：本维 raw 入参比对即判幂等；另一维未设不影响本维重复判定。
+        if (millSet && lastRawMill != null && n == lastRawMill) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inksmaltblue2Mark.IDEMPOTENT
             refreshStage()

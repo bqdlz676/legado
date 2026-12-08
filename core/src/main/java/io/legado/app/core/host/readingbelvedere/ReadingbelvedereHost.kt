@@ -226,11 +226,12 @@ class ReadingbelvedereHost {
     }
 
     private fun publish(): BelvedereState {
-        val vista = computeVista()
+        // 空态派生量回零基线：未设楼高时不按钳制下限默认值重算开阔度（Q4）。
+        val vista = if (heightSet) computeVista() else 0f
         state = BelvedereState(
             spec = BelvedereSpec(towerHeightDp = height, windowRatio = ratio),
             vista = vista,
-            dizzy = isDizzy(),
+            dizzy = heightSet && isDizzy(),
         )
         return state
     }

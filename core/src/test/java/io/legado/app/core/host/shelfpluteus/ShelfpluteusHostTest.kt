@@ -37,7 +37,7 @@ class ShelfpluteusHostTest {
         h.dispatch(PluteusEvent.SetShelf(1600))
         h.dispatch(PluteusEvent.SetBrackets(8))
         assertEquals(0.4f, h.state.rigidity, 1e-6f)
-        assertEquals(PluteusStage.Ready, h.stage)
+        assertEquals(PluteusStage.Degraded, h.stage)
     }
 
     @Test

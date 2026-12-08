@@ -125,7 +125,7 @@ class ShelvesplineHost {
         countKnown = true
 
         // 判据⑤：连续同槽数同键宽幂等，早退不改状态，避免重复累加打滑 / 钳制计数。
-        val idempotent = rawCount != null && rawCount == n && rawWidth != null
+        val idempotent = rawCount != null && rawCount == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelvesplineMark.IDEMPOTENT
@@ -176,7 +176,7 @@ class ShelvesplineHost {
         }
 
         // 判据⑤：连续同键宽同槽数幂等，早退不改状态。
-        val idempotent = rawWidth != null && rawWidth == w && rawCount != null
+        val idempotent = rawWidth != null && rawWidth == w
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelvesplineMark.IDEMPOTENT

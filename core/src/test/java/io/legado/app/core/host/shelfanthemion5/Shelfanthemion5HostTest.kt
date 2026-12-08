@@ -37,7 +37,7 @@ class Shelfanthemion5HostTest {
         h.dispatch(Shelfanthemion5Event.SetPetals(18))
         h.dispatch(Shelfanthemion5Event.SetRidge(90))
         assertEquals(1f, h.state.bloom, 1e-6f)
-        assertEquals(Shelfanthemion5Stage.Ready, h.stage)
+        assertEquals(Shelfanthemion5Stage.Degraded, h.stage)
     }
 
     @Test

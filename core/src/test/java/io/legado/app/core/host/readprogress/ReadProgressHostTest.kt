@@ -150,7 +150,7 @@ class ReadProgressHostTest {
         h.dispatch(ProgressEvent.Update(1, 4))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        assertEquals(2, snap["successCount"])
         val empty = ReadProgressStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }

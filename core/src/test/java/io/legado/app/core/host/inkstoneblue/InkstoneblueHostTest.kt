@@ -37,7 +37,7 @@ class InkstoneblueHostTest {
         h.dispatch(InkstoneblueEvent.SetAzurite(14))
         h.dispatch(InkstoneblueEvent.SetBinder(0f))
         assertEquals(1f, h.state.coolness, 1e-6f)
-        assertEquals(InkstoneblueStage.Ready, h.stage)
+        assertEquals(InkstoneblueStage.Degraded, h.stage)
     }
 
     @Test

@@ -1,5 +1,7 @@
 package io.legado.app.core.shelf.arrange.order
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 书架排序门面 · 四档纯规则（纯 JVM，零平台 / 协程 / IO / 日志 / 随机 / 系统钟依赖）。
  *
@@ -44,7 +46,7 @@ object ArrangeOrderSorter {
         if (primary != 0) return primary
 
         // 同值兜底：先按书名确定性字典序；书名仍并列再按 id，消除同键并列抖动。
-        val title = compareText(a.title, b.title)
+        val title = compareLabel(a.title, b.title)
         if (title != 0) return title
         return a.id.compareTo(b.id)
     }
@@ -60,7 +62,7 @@ object ArrangeOrderSorter {
     /** 主键比较：时间降序，文本 / 手动序升序；缺失条目已在沉底闸拦截，此处只比有效值。 */
     private fun primaryCompare(key: ArrangeOrderKey, a: ArrangeOrderBook, b: ArrangeOrderBook): Int = when (key) {
         ArrangeOrderKey.RECENT_READ -> b.lastReadAt.compareTo(a.lastReadAt)
-        ArrangeOrderKey.TITLE -> compareText(a.title, b.title)
+        ArrangeOrderKey.TITLE -> compareLabel(a.title, b.title)
         ArrangeOrderKey.AUTHOR -> compareText(a.author, b.author)
         ArrangeOrderKey.MANUAL -> a.manualOrder.compareTo(b.manualOrder)
     }
@@ -68,6 +70,10 @@ object ArrangeOrderSorter {
     /** 文本比较：先折叠空白再按 UTF-16 代码单元字典序；不引 Collator，避免 Locale 导致单测漂移。 */
     private fun compareText(x: String, y: String): Int =
         normalizeText(x).compareTo(normalizeText(y))
+
+    /** 书名 / 占位标签比较：天干序数优先，其余字符回落码元序；口径见 [LabelOrder]。 */
+    private fun compareLabel(x: String, y: String): Int =
+        LabelOrder.compare(normalizeText(x), normalizeText(y))
 
     private fun normalizeText(raw: String): String =
         raw.trim().replace(WHITESPACE_RUN, " ")

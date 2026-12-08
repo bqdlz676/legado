@@ -1,5 +1,7 @@
 package io.legado.app.core.geo.place.ancient
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 古名今地解析器：表册精确匹配 → 候选按置信度降序排序 → 命中 / 查无两态归类。
  *
@@ -32,7 +34,7 @@ object AncientResolver {
         // 置信度先钳到 [0,1]：外部传入越权值不污染排序比较器。
         val ranked = record.candidates.sortedWith(
             compareByDescending<AncientCandidate> { it.confidence.coerceIn(0.0, 1.0) }
-                .thenBy { it.modernName },
+                .thenComparator { a, b -> LabelOrder.compare(a.modernName, b.modernName) },
         )
         return AncientResult.Found(record = record, ranked = ranked, top = ranked.first())
     }

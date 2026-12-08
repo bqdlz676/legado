@@ -219,11 +219,11 @@ class InkreedHost {
     }
 
     private fun publish(): ReedState {
-        val sparse = computeSparse()
+        val sparse = if (stalkSet) computeSparse() else 0f
         state = ReedState(
             spec = ReedSpec(stalkCount = stalk, inkWetness = wet),
             sparse = sparse,
-            messy = sparse > MESSY_SPARSE,
+            messy = stalkSet && sparse > MESSY_SPARSE,
         )
         return state
     }

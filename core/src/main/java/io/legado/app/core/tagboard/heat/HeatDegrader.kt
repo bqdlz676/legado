@@ -1,5 +1,7 @@
 package io.legado.app.core.tagboard.heat
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 热度降级纯 JVM 内核：冷 / 温 / 热三档阈值可调；同计数并列按标签字典序兜底；
  * 无数据（计数 ≤0）归冷档；不编造热度、不落库。
@@ -102,11 +104,9 @@ object HeatDegrader {
         // 出榜次序：热 → 温 → 冷；档内标签字典序升序，并列首见下标升序。
         val tierOrder = listOf(HeatTier.HOT, HeatTier.WARM, HeatTier.COLD)
         val sorted = ranks.sortedWith(
-            compareBy(
-                { tierOrder.indexOf(it.tier) },
-                { it.tag },
-                { it.originalIndex },
-            ),
+            compareBy<HeatRank>({ tierOrder.indexOf(it.tier) })
+                .thenComparator { a, b -> LabelOrder.compare(a.tag, b.tag) }
+                .thenBy { it.originalIndex },
         )
         val tiers = tierOrder.associateWith { tier -> sorted.filter { it.tier == tier } }
 

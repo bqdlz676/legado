@@ -120,7 +120,7 @@ class ShelfcupboardHost {
         val clamped = w < WIDTH_MIN || w > WIDTH_MAX
         widthMm = w.coerceIn(WIDTH_MIN, WIDTH_MAX)
         rawWidth = w
-        rawShelf = shelfCount
+        // 层数尚未上报时不得用占位 0 充当原始层数，否则首条层数被误判幂等而漏计钳制。
 
         recomputeDoor()
         when {

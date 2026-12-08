@@ -37,7 +37,7 @@ class Inkcobalt3HostTest {
         h.dispatch(Inkcobalt3Event.SetFrit(16))
         h.dispatch(Inkcobalt3Event.SetCobalt(1f))
         assertEquals(1f, h.state.royalBlue, 1e-6f)
-        assertEquals(Inkcobalt3Stage.Ready, h.stage)
+        assertEquals(Inkcobalt3Stage.Degraded, h.stage)
     }
 
     @Test

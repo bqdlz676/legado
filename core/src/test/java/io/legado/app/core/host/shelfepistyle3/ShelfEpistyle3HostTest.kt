@@ -37,7 +37,7 @@ class ShelfEpistyle3HostTest {
         h.dispatch(Shelfepistyle3Event.SetBeams(7))
         h.dispatch(Shelfepistyle3Event.SetSpan(4800))
         assertEquals(1f, h.state.lintel, 1e-6f)
-        assertEquals(Shelfepistyle3Stage.Ready, h.stage)
+        assertEquals(Shelfepistyle3Stage.Degraded, h.stage)
     }
 
     @Test
@@ -156,11 +156,11 @@ class ShelfEpistyle3HostTest {
         val h = ShelfEpistyle3Host()
         h.dispatch(Shelfepistyle3Event.SetBeams(1))
         h.dispatch(Shelfepistyle3Event.SetSpan(1200))
-        assertEquals(Shelfepistyle3Stage.Ready, h.stage)
+        assertEquals(Shelfepistyle3Stage.Degraded, h.stage)
         assertEquals(0, h.stats.clampedCount)
         h.dispatch(Shelfepistyle3Event.SetBeams(7))
         h.dispatch(Shelfepistyle3Event.SetSpan(4800))
-        assertEquals(Shelfepistyle3Stage.Ready, h.stage)
+        assertEquals(Shelfepistyle3Stage.Degraded, h.stage)
         assertEquals(0, h.stats.clampedCount)
     }
 }

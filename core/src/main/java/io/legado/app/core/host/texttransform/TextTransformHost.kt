@@ -69,21 +69,28 @@ class TextTransformHost {
 
     private fun onApply(kind: TransformKind): TransformState {
         val transformed = applyKind(kind, current)
+        val isSimpTrad = kind == TransformKind.SIMPLIFIED || kind == TransformKind.TRADITIONAL
+        val missed = if (isSimpTrad) countUnmapped(current) else 0
         if (transformed == current) {
-            lastMark = TextTransformMark.IDEMPOTENT
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            // 未命中汉字原样保留时文本虽未变，仍须落未命中账；不能被幂等早退吞掉。
+            if (missed > 0) {
+                hasMiss = true
+                stats = stats.copy(missedCount = stats.missedCount + missed)
+                lastMark = TextTransformMark.MISS
+            } else {
+                lastMark = TextTransformMark.IDEMPOTENT
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            }
+            stage = deriveStage()
             return snapshot()
         }
         history.add(current)
         current = transformed
         applied.add(kind)
-        if (kind == TransformKind.SIMPLIFIED || kind == TransformKind.TRADITIONAL) {
-            val missed = countUnmapped(current)
-            if (missed > 0) {
-                hasMiss = true
-                stats = stats.copy(missedCount = stats.missedCount + missed)
-                lastMark = TextTransformMark.MISS
-            }
+        if (isSimpTrad && missed > 0) {
+            hasMiss = true
+            stats = stats.copy(missedCount = stats.missedCount + missed)
+            lastMark = TextTransformMark.MISS
         }
         stage = deriveStage()
         return snapshot()

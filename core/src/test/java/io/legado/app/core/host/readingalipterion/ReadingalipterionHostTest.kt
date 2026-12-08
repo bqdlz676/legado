@@ -43,7 +43,7 @@ class ReadingalipterionHostTest {
         h.dispatch(ReadingalipterionEvent.SetTemp(40))
         // 200/200×0.5 = 0.5；(40−10)/30×0.5 = 0.5；合计 1。
         assertEquals(1f, h.state.ease, 1e-4f)
-        assertEquals(ReadingalipterionStage.Ready, h.stage)
+        assertEquals(ReadingalipterionStage.Degraded, h.stage)
     }
 
     @Test

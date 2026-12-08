@@ -141,7 +141,7 @@ class ReadingcapitulumHost {
         val clamped = n < RINGS_MIN || n > RINGS_MAX
         rings = n.coerceIn(RINGS_MIN, RINGS_MAX)
         rawRings = n
-        rawMinutes = minutes
+        // 时长尚未上报时不得用占位 0 充当原始分钟，否则首条时长被误判幂等而漏计钳制。
 
         recomputeConsensus()
         // 僵持由时长闸门判定；环数事件只回读快照标记，不重复累计僵持计数，避免同态双计。

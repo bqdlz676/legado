@@ -38,7 +38,7 @@ class Readingatrium3HostTest {
         h.dispatch(Readingatrium3Event.SetCourt(8000))
         h.dispatch(Readingatrium3Event.SetPorticoes(8))
         assertEquals(1f, h.state.airiness, 1e-6f)
-        assertEquals(Readingatrium3Stage.Ready, h.stage)
+        assertEquals(Readingatrium3Stage.Degraded, h.stage)
     }
 
     @Test
