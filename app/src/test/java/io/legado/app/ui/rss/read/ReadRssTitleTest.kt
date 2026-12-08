@@ -3,9 +3,14 @@ package io.legado.app.ui.rss.read
 import io.legado.app.data.entities.RssArticle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * RSS 阅读页标题与加载目标解析单测（纯 JVM，无 Android / Compose 依赖）。
+ *
+ * 覆盖：标题三级回落（intent 标题 → 源名 → 链接）、缓存内容 / 源规则 / 历史链接 / 正文 URL
+ * 加载目标分流；刷新时是否保留文章谓词按 description / content 规则有无裁决。
+ */
 class ReadRssTitleTest {
 
     @Test
@@ -126,9 +131,9 @@ class ReadRssTitleTest {
 
     @Test
     fun `description source preserves the article when refreshing`() {
-        assertTrue(shouldPreserveRssArticleOnRefresh("description rule", "article rule"))
-        assertTrue(shouldPreserveRssArticleOnRefresh("description rule", null))
-        assertTrue(shouldPreserveRssArticleOnRefresh(null, null))
+        assertEquals(true, shouldPreserveRssArticleOnRefresh("description rule", "article rule"))
+        assertEquals(true, shouldPreserveRssArticleOnRefresh("description rule", null))
+        assertEquals(true, shouldPreserveRssArticleOnRefresh(null, null))
     }
 
     @Test

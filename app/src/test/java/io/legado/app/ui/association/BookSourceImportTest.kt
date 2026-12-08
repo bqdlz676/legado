@@ -151,7 +151,7 @@ class BookSourceImportTest {
 
         assertEquals("Old name", candidate.original.bookSourceName)
         assertEquals("New name", candidate.replaced?.bookSourceName)
-        assertTrue(candidate.canImport(useReplacement = true))
+        assertEquals(true, candidate.canImport(useReplacement = true))
     }
 
     @Test
@@ -252,7 +252,7 @@ class BookSourceImportTest {
         )
         assertTrue(candidate.replacementError?.isNotBlank() == true)
         assertFalse(candidate.canImport(useReplacement = true))
-        assertTrue(candidate.canImport(useReplacement = false))
+        assertEquals(true, candidate.canImport(useReplacement = false))
     }
 
     @Test
@@ -269,8 +269,8 @@ class BookSourceImportTest {
             scopeContent = true,
         )
         val restored = GSON.fromJsonObject<ReplaceRule>(GSON.toJson(rule)).getOrThrow()
-        assertTrue(restored.scopeTitle)
-        assertTrue(restored.scopeSource)
-        assertTrue(restored.scopeContent)
+        assertEquals(true, restored.scopeTitle)
+        assertEquals(true, restored.scopeSource)
+        assertEquals(true, restored.scopeContent)
     }
 }
