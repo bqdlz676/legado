@@ -161,4 +161,28 @@ class InkpalegreenHostTest {
         val emptySnap = InkpalegreenStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names base field`() {
+        val h = InkpalegreenHost()
+        h.dispatch(InkpalegreenEvent.SetBase(Float.NaN))
+        assertTrue(h.reason!!.contains("铜绿"))
+    }
+
+    @Test
+    fun `failed reason names white field`() {
+        val h = InkpalegreenHost()
+        h.dispatch(InkpalegreenEvent.SetWhite(Float.NaN))
+        assertTrue(h.reason!!.contains("白调"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkpalegreenHost()
+        h.dispatch(InkpalegreenEvent.SetBase(Float.POSITIVE_INFINITY))
+        h.dispatch(InkpalegreenEvent.Reset)
+        assertEquals(InkpalegreenStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkpalegreenMark.PLAIN, h.lastMark)
+    }
 }

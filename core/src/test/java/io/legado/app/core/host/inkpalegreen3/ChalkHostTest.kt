@@ -202,4 +202,41 @@ class ChalkHostTest {
         assertEquals(0.85, host.score(), 1e-6)
         assertEquals(8500, host.snapshot()["scorePermille"])
     }
+
+    // 闸门下界：chalk 低于 9.0 不置 matte；wash 仍达 1.0 置 fluid。
+    @Test
+    fun `chalk3 matte below threshold stays false`() {
+        val host = ChalkHost()
+        host.dispatch(ChalkEvent.Blend(8.999, 1.0))
+        assertFalse(host.state().matte)
+        assertTrue(host.state().fluid)
+    }
+
+    // 闸门下界：wash 低于 1.0 不置 fluid；chalk 仍达 9.0 置 matte。
+    @Test
+    fun `chalk3 fluid below threshold stays false`() {
+        val host = ChalkHost()
+        host.dispatch(ChalkEvent.Blend(9.0, 0.999))
+        assertTrue(host.state().matte)
+        assertFalse(host.state().fluid)
+    }
+
+    // 拒绝：Thin 增量 NaN，状态不动，rejected +1。
+    @Test
+    fun `chalk3 reject nan thin`() {
+        val host = ChalkHost()
+        host.dispatch(ChalkEvent.Thin(Double.NaN))
+        assertEquals(1, host.statsSnapshot()["rejectedCount"])
+        assertEquals(0.0, host.state().wash, 1e-6)
+    }
+
+    // 有限负增量放行：Add(-2.0) 从 6.0 回落到 4.0，不拒绝。
+    @Test
+    fun `chalk3 finite negative delta accepted`() {
+        val host = ChalkHost()
+        host.dispatch(ChalkEvent.Blend(6.0, 0.5))
+        host.dispatch(ChalkEvent.Add(-2.0))
+        assertEquals(4.0, host.state().chalk, 1e-6)
+        assertEquals(0, host.statsSnapshot()["rejectedCount"])
+    }
 }

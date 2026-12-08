@@ -202,4 +202,21 @@ class InkPalesiennaHostTest {
         assertEquals(2, h.stats.successCount)
         assertEquals(InkpalesiennaMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `failed reason names iron field`() {
+        val h = InkPalesiennaHost()
+        h.dispatch(InkpalesiennaEvent.SetIron(Float.NaN))
+        assertTrue(h.reason!!.contains("铁比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkPalesiennaHost()
+        h.dispatch(InkpalesiennaEvent.SetIron(Float.POSITIVE_INFINITY))
+        h.dispatch(InkpalesiennaEvent.Reset)
+        assertEquals(InkpalesiennaStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkpalesiennaMark.PLAIN, h.lastMark)
+    }
 }
