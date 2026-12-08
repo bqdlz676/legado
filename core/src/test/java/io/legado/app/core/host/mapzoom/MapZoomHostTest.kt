@@ -153,4 +153,50 @@ class MapZoomHostTest {
         val emptySnap = MapZoomStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `drag rejected under empty stage`() {
+        val h = MapZoomHost()
+        h.dispatch(ZoomEvent.Drag(0.2f, 0.1f))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(ZoomMark.INVALID, h.lastMark)
+    }
+
+    @Test
+    fun `non positive pinch rejected and level kept`() {
+        val h = hostAt(3f)
+        h.dispatch(ZoomEvent.Pinch(0f))
+        assertEquals(1, h.stats.rejectedCount)
+        expectLevel(h, 3f)
+    }
+
+    @Test
+    fun `reset keeps accumulated success tally`() {
+        val h = hostAt(8f)
+        h.dispatch(ZoomEvent.Reset)
+        assertTrue(h.stats.successCount >= 1)
+    }
+
+    @Test
+    fun `snapshot exposes stable six keys`() {
+        val snap = MapZoomHost().stats.snapshot()
+        assertEquals(6, snap.size)
+        assertTrue(snap.containsKey("clampedCount"))
+        assertTrue(snap.containsKey("snappedCount"))
+    }
+
+    @Test
+    fun `non finite pinch fails with reason`() {
+        val h = MapZoomHost()
+        h.dispatch(ZoomEvent.Pinch(Float.NaN))
+        assertEquals(ZoomStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+    }
+
+    @Test
+    fun `double tap at top tier stays at top`() {
+        val h = hostAt(20f)
+        h.dispatch(ZoomEvent.DoubleTap(0.5f, 0.5f))
+        expectLevel(h, 20f)
+    }
 }

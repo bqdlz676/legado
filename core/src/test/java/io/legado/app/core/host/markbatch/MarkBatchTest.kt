@@ -196,4 +196,35 @@ class MarkBatchTest {
         assertEquals(3, snap.deleted)
         assertEquals(3, snap.retagged)
     }
+
+    @Test
+    fun `second load clears previous selection`() {
+        val h = host()
+        h.load(seed())
+        h.toggle(keyOf(h.all()[0]))
+        h.load(seed())
+        assertTrue(h.selected().isEmpty())
+    }
+
+    @Test
+    fun `empty load yields empty export`() {
+        val h = host()
+        h.load(emptyList())
+        assertEquals(0, h.size())
+        assertTrue(h.exportLines().isEmpty())
+    }
+
+    @Test
+    fun `repeated select all adds nothing`() {
+        val h = host()
+        h.load(seed())
+        assertEquals(3, h.selectAll())
+        assertEquals(0, h.selectAll())
+    }
+
+    @Test
+    fun `empty stats is merge identity`() {
+        val b = MarkBatchStats(1, 2, 3, 4)
+        assertEquals(b, MarkBatchStats.Empty.merge(b))
+    }
 }

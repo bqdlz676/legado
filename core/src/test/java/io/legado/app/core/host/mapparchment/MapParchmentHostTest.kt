@@ -164,4 +164,43 @@ class MapParchmentHostTest {
         assertEquals(ParchmentStage.Failed, h.stage)
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `non finite vignette fails with reason`() {
+        val h = host()
+        h.dispatch(ParchmentEvent.SetSpec(spec(InkAge.FRESH, Float.NaN)))
+        assertEquals(ParchmentStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `reset keeps accumulated success tally`() {
+        val h = readyHost()
+        h.dispatch(ParchmentEvent.Reset)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `toggle labels rejected under empty stage`() {
+        val h = host()
+        h.dispatch(ParchmentEvent.ToggleLabels)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(ParchmentMark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `vignette clamp degrades stage`() {
+        val h = host()
+        h.dispatch(ParchmentEvent.SetSpec(spec(InkAge.FRESH, 0.9f)))
+        assertEquals(ParchmentStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `snapshot exposes stable seven keys`() {
+        val snap = host().stats.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("rejectedCount"))
+        assertTrue(snap.containsKey("autoHiddenCount"))
+    }
 }

@@ -204,4 +204,57 @@ class MapRouteHostTest {
         assertEquals(1, host.stats().deduped)
         assertEquals(MapRouteStage.Degraded, host.stage())
     }
+
+    // 边界坐标 0 与 1 落在合法域内，原样保留。
+    @Test
+    fun `boundary zero and one kept valid`() {
+        val host = MapRouteHost()
+        host.accept(
+            MapRouteEvent.DataReady(
+                listOf(wp("lo", 0f, 0f), wp("hi", 1f, 1f)),
+            ),
+        )
+        assertEquals(2, host.state().points.size)
+        assertEquals(0, host.stats().dropped)
+    }
+
+    // 复位保留已累计的 dropped 计数。
+    @Test
+    fun `reset retains dropped tally`() {
+        val host = MapRouteHost()
+        host.accept(
+            MapRouteEvent.DataReady(
+                listOf(wp("a", 0.1f, 0.2f), wp("bad", 1.7f, 0.5f), wp("b", 0.8f, 0.9f)),
+            ),
+        )
+        host.accept(MapRouteEvent.Reset)
+        assertEquals(1, host.stats().dropped)
+    }
+
+    // 初始快照游标为 0、缩放为默认 1.0。
+    @Test
+    fun `initial cursor and zoom defaults`() {
+        val host = MapRouteHost()
+        assertEquals(0, host.state().cursor)
+        assertEquals(1.0f, host.state().zoom, 1e-4f)
+    }
+
+    // 快照固定七个键。
+    @Test
+    fun `snapshot exposes seven fixed keys`() {
+        val snap = MapRouteHost().stats().snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("events"))
+        assertTrue(snap.containsKey("rejected"))
+    }
+
+    // 全空清单无法成线，计 tooFew 且路线为空。
+    @Test
+    fun `empty list ready too few`() {
+        val host = MapRouteHost()
+        val result = host.accept(MapRouteEvent.DataReady(emptyList()))
+        assertEquals(MapRouteMark.TOO_FEW, result.mark)
+        assertTrue(host.state().points.isEmpty())
+        assertEquals(1, host.stats().tooFew)
+    }
 }
