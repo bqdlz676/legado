@@ -1,5 +1,7 @@
 package io.legado.app.core.host.battleloss
 
+import kotlin.math.max
+
 /**
  * 伤亡估算统计只读快照（供壳层接线观测打点，不参与胜负判定）。
  *
@@ -41,7 +43,7 @@ class BattlelossStats(
         probes = probes + other.probes,
         resolved = resolved + other.resolved,
         misses = misses + other.misses,
-        lastProbeMs = maxOf(lastProbeMs, other.lastProbeMs),
+        lastProbeMs = max(lastProbeMs, other.lastProbeMs),
     )
 
     /** 只读快照：字段名稳定，供观测层消费。 */

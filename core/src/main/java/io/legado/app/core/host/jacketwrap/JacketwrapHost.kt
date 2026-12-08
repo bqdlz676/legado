@@ -1,5 +1,7 @@
 package io.legado.app.core.host.jacketwrap
 
+import kotlin.math.min
+
 /**
  * 护封套合诊断宿主。
  * 为什么要有这一层：展开总宽与四边包边余量的判定口径集中在这里，壳层只翻译 key，
@@ -67,7 +69,7 @@ class JacketwrapHost {
         val leftEdge = leftRaw / DIV_SIDE
         val rightEdge = leftRaw - leftEdge
 
-        val edgeWrap = minOf(topEdge, bottomEdge, leftEdge, rightEdge)
+        val edgeWrap = min(min(min(topEdge, bottomEdge), leftEdge), rightEdge)
         if (edgeWrap < MIN_WRAP_AT) {
             return JacketwrapResult.Degraded(
                 unfoldTotal = unfoldTotal,

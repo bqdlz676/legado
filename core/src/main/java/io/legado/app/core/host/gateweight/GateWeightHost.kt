@@ -1,5 +1,7 @@
 package io.legado.app.core.host.gateweight
 
+import kotlin.math.min
+
 /**
  * 墙段双权重排序宿主。
  * 口径：按墙高与墙厚双权重算段位排序，输出 TopK 与贡献分解；
@@ -95,7 +97,7 @@ object GateWeightHost {
         val ordered = scored
             .sortedWith(compareByDescending<SegmentScore> { it.score }.thenBy { it.id })
             .mapIndexed { index, item -> item.copy(rank = index + 1) }
-        val k = minOf(topK, ordered.size)
+        val k = min(topK, ordered.size)
         return RankingResult(ordered.take(k), scheme.name, ordered.size, ERR_OK)
     }
 
@@ -163,7 +165,7 @@ object GateWeightHost {
     fun clampTopK(topK: Int, size: Int): Int {
         if (size <= 0) return 0
         val k = if (topK < 1) DEFAULT_TOP_K else topK
-        return minOf(k, size)
+        return min(k, size)
     }
 
     /**

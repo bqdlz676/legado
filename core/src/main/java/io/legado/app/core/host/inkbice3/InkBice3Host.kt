@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkbice3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkbice3.Bice3Spec
 import io.legado.app.core.host.inkbice3.Bice3State
 import io.legado.app.core.host.inkbice3.InkBice3Mark
@@ -169,7 +171,7 @@ class InkBice3Host {
     private fun ceruleanOf(): Float {
         val grindPart = (grind ?: 0).toFloat() / GRIND_FULL * WEIGHT_GRIND
         val azuritePart = azurite * WEIGHT_AZURITE
-        val raw = minOf(1f, grindPart + azuritePart)
+        val raw = min(1f, grindPart + azuritePart)
         return raw.coerceIn(0f, 1f)
     }
 

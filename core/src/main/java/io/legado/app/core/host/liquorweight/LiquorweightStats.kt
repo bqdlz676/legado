@@ -1,5 +1,8 @@
 package io.legado.app.core.host.liquorweight
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 双权重排序汇总：累计排序批次、入榜/被拒分布、方案使用次数、平均总分、最佳条目与档位分布。
  *
@@ -70,8 +73,8 @@ class LiquorweightStats {
             scoreSum += w.score
             schemeEntryCounts[result.scheme] = (schemeEntryCounts[result.scheme] ?: 0) + 1
             schemeScoreSums[result.scheme] = (schemeScoreSums[result.scheme] ?: 0.0) + w.score
-            scoreMin = if (scoreMin == 0.0) w.score else minOf(scoreMin, w.score)
-            scoreMax = if (scoreMax == 0.0) w.score else maxOf(scoreMax, w.score)
+            scoreMin = if (scoreMin == 0.0) w.score else min(scoreMin, w.score)
+            scoreMax = if (scoreMax == 0.0) w.score else max(scoreMax, w.score)
             bandCounts[w.band] = (bandCounts[w.band] ?: 0) + 1
             val lead = hostProbe.leadingDimension(w)
             leadCounts[lead] = (leadCounts[lead] ?: 0) + 1

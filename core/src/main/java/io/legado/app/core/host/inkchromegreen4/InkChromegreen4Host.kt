@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkchromegreen4
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkchromegreen4.Chromegreen4Spec
 import io.legado.app.core.host.inkchromegreen4.Chromegreen4State
 import io.legado.app.core.host.inkchromegreen4.Inkchromegreen4Event
@@ -198,7 +200,7 @@ class InkChromegreen4Host {
         val oxidePart = oxide.toFloat() / OXIDE_NORM * WEIGHT_OXIDE
         val chromePart = chrome * WEIGHT_CHROME
         val raw = oxidePart + chromePart
-        bottle = minOf(BOTTLE_MAX, raw).coerceIn(0f, BOTTLE_MAX)
+        bottle = min(BOTTLE_MAX, raw).coerceIn(0f, BOTTLE_MAX)
         speckled = chrome > SPECKLED_ABOVE
     }
 

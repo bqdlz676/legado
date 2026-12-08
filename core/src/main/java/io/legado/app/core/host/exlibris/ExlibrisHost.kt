@@ -6,6 +6,7 @@ import io.legado.app.core.host.exlibris.ExlibrisStage
 import io.legado.app.core.host.exlibris.ExlibrisState
 import io.legado.app.core.host.exlibris.ExlibrisStats
 import io.legado.app.core.host.exlibris.PlateRect
+import kotlin.math.min
 
 /**
  * 贴附度量状态机迁移器（纯 JVM 整数几何，可单测）。
@@ -119,7 +120,7 @@ class ExlibrisHost {
             // 判零：pW、pH、bW、bH 均已 > 0，除方可安全。
             val sx = bW * SCALE_MAX / pW
             val sy = bH * SCALE_MAX / pH
-            minOf(sx, sy).coerceIn(SCALE_MIN, SCALE_MAX)
+            min(sx, sy).coerceIn(SCALE_MIN, SCALE_MAX)
         } else {
             SCALE_MAX
         }

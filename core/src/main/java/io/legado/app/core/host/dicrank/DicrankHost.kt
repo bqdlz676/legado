@@ -1,5 +1,8 @@
 package io.legado.app.core.host.dicrank
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 候选排序宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
  *
@@ -100,7 +103,7 @@ class DicrankHost {
             PosTag.Adjective -> ADJ_WEIGHT
             PosTag.Other -> OTHER_WEIGHT
         }
-        val freqPoints = minOf(maxOf(item.frequency, 0), FREQ_CAPACITY) / FREQ_UNIT
+        val freqPoints = min(max(item.frequency, 0), FREQ_CAPACITY) / FREQ_UNIT
         val literalBonus = if (item.isLiteral) LITERAL_BONUS else 0
         return posWeight + freqPoints + literalBonus
     }

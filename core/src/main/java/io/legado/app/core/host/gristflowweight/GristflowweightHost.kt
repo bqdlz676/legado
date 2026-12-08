@@ -1,5 +1,7 @@
 package io.legado.app.core.host.gristflowweight
 
+import kotlin.math.min
+
 /**
  * 双权重排序宿主：纯函数排序，无平台依赖、无随机、无系统钟。
  * 二阶影响：榜单只做注记对照，不回写磨坊条目，也不跨包联动。
@@ -206,6 +208,6 @@ class GristflowweightHost(private val nowMs: Long) {
     /** TopK 收口：K ≤ 0 取全量，K 超条目数取条目数；保证榜单不空不越界。 */
     private fun clampTopK(topK: Int, size: Int): Int {
         if (topK <= 0) return size
-        return minOf(topK, size)
+        return min(topK, size)
     }
 }

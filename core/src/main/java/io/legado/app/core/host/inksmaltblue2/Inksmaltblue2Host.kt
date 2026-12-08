@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inksmaltblue2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inksmaltblue2.Inksmaltblue2Event
 import io.legado.app.core.host.inksmaltblue2.Inksmaltblue2Mark
 import io.legado.app.core.host.inksmaltblue2.Inksmaltblue2Stage
@@ -197,7 +199,7 @@ class InkSmaltblue2Host {
         val millPart = mill.toFloat() / MILL_NORM * WEIGHT_MILL
         val cobaltPart = cobalt * WEIGHT_COBALT
         val raw = millPart + cobaltPart
-        vitreous = minOf(VITREOUS_MAX, raw).coerceIn(0f, VITREOUS_MAX)
+        vitreous = min(VITREOUS_MAX, raw).coerceIn(0f, VITREOUS_MAX)
         gritty = cobalt > GRITTY_ABOVE
     }
 

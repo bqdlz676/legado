@@ -1,5 +1,6 @@
 package io.legado.app.core.host.clogform
 
+import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
@@ -86,7 +87,7 @@ class ClogFormHost {
      * 适用条件：工艺排料时先看最短边是否够料；返回值非负，空态由上层另拦。
      */
     fun shortestEdge(length: Double, width: Double, toothHeight: Double): Double {
-        return minOf(length, width, toothHeight)
+        return min(min(length, width), toothHeight)
     }
 
     /**

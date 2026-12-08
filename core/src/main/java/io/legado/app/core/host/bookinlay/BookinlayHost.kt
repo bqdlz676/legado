@@ -6,6 +6,7 @@ import io.legado.app.core.host.bookinlay.BookinlayStage
 import io.legado.app.core.host.bookinlay.BookinlayStats
 import io.legado.app.core.host.bookinlay.InlaySpec
 import io.legado.app.core.host.bookinlay.InlayState
+import kotlin.math.max
 
 /**
  * 镶嵌状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，种类白名单 / 宽度钳制与
@@ -181,7 +182,7 @@ class BookinlayHost {
     }
 
     private fun publish(): InlayState {
-        val inset = maxOf(INSET_MIN, width * INSET_RATIO)
+        val inset = max(INSET_MIN, width * INSET_RATIO)
         val fit = if (widthSet) width <= COVER_WIDTH else true
         state = InlayState(
             spec = InlaySpec(kind = kind ?: FALLBACK_KIND, widthMm = width),

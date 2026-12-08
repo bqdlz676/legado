@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkverdigris3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkverdigris3.Inkverdigris3Event
 import io.legado.app.core.host.inkverdigris3.Inkverdigris3Mark
 import io.legado.app.core.host.inkverdigris3.Inkverdigris3Stage
@@ -202,7 +204,7 @@ class Inkverdigris3Host {
         val tarnishPart = tarnish.toFloat() / TARNISH_BASE * TARNISH_WEIGHT
         val copperPart = copper * COPPER_WEIGHT
         val rawGreen = tarnishPart + copperPart
-        green = minOf(GREEN_MAX, rawGreen.coerceIn(GREEN_MIN, GREEN_MAX))
+        green = min(GREEN_MAX, rawGreen.coerceIn(GREEN_MIN, GREEN_MAX))
     }
 
     private fun onReset(): Verdigris3State {

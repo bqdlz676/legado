@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkchromeoxide
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkchromeoxide.ChromeoxideSpec
 import io.legado.app.core.host.inkchromeoxide.ChromeoxideState
 import io.legado.app.core.host.inkchromeoxide.InkchromeoxideEvent
@@ -172,7 +174,7 @@ class InkchromeoxideHost {
     private fun vividnessOf(): Float {
         val greenPart = (green ?: 0).toFloat() / GREEN_BASE * WEIGHT_GREEN
         val alkaliPart = (1f - alkali) * WEIGHT_ALKALI
-        val raw = minOf(1f, greenPart + alkaliPart)
+        val raw = min(1f, greenPart + alkaliPart)
         return raw.coerceIn(0f, 1f)
     }
 

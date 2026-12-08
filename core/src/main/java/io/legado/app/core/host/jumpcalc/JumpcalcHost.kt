@@ -1,5 +1,7 @@
 package io.legado.app.core.host.jumpcalc
 
+import kotlin.math.min
+
 /**
  * 跳转目标计算宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
  *
@@ -45,7 +47,7 @@ class JumpcalcHost {
         if (clamped) {
             recorder.recordClamped()
         }
-        val chapterIdx = minOf(totalChapters - 1, clampedSlider * totalChapters / SLIDER_MAX)
+        val chapterIdx = min(totalChapters - 1, clampedSlider * totalChapters / SLIDER_MAX)
         val segmentLen = SLIDER_MAX / totalChapters
         val chapterOffset = if (totalChapters == 1) {
             clampedSlider

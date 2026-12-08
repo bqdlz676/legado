@@ -1,5 +1,8 @@
 package io.legado.app.core.host.bamboocarveform
 
+import kotlin.math.max
+import kotlin.math.min
+
 // 竹段形制编排层：入口校验 → 合法性复核 → 派生计算。
 // 所有越界与非法入参都返回错误码信封，不抛异常；除法只在直径为正之后发生。
 
@@ -114,8 +117,8 @@ class FormHost {
             if (result.code == FormCode.OK) {
                 accepted += 1
                 areaSum += result.stats.usableArea
-                minDia = minOf(minDia, input.outerDiameter)
-                maxDia = maxOf(maxDia, input.outerDiameter)
+                minDia = min(minDia, input.outerDiameter)
+                maxDia = max(maxDia, input.outerDiameter)
             } else {
                 rejected += 1
             }

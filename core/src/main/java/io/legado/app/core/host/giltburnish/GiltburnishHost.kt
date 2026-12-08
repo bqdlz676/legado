@@ -1,5 +1,7 @@
 package io.legado.app.core.host.giltburnish
 
+import kotlin.math.min
+
 /**
  * 刷金打磨测算宿主（纯 JVM，可单测；不取系统时钟、不碰平台类型）。
  *
@@ -41,8 +43,8 @@ class GiltburnishHost {
             )
         }
 
-        val pressure = minOf(input.pressure, PRESSURE_MAX)
-        val gloss = minOf(input.gloss, GLOSS_MAX)
+        val pressure = min(input.pressure, PRESSURE_MAX)
+        val gloss = min(input.gloss, GLOSS_MAX)
         val clamped = pressure != input.pressure || gloss != input.gloss
 
         val reflect = pressure * gloss / SCALE
@@ -50,7 +52,7 @@ class GiltburnishHost {
         val suggestedPressure = when {
             met -> pressure
             gloss == 0 -> PRESSURE_MAX
-            else -> minOf(PRESSURE_MAX, ceilDiv(THRESHOLD * SCALE, gloss))
+            else -> min(PRESSURE_MAX, ceilDiv(THRESHOLD * SCALE, gloss))
         }
         val avgPerUnit = reflect / pressure
         val snapshot = BurnishSnapshot(

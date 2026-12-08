@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkstrontium2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkstrontium2.Inkstrontium2Event
 import io.legado.app.core.host.inkstrontium2.Inkstrontium2Mark
 import io.legado.app.core.host.inkstrontium2.Inkstrontium2Stage
@@ -178,7 +180,7 @@ class Inkstrontium2Host {
         }
         val yellowPart = (yellow ?: 0).toFloat() / YELLOW_DENOM * WEIGHT_YELLOW
         val varnishPart = varnish * WEIGHT_VARNISH
-        val raw = minOf(1f, yellowPart + varnishPart)
+        val raw = min(1f, yellowPart + varnishPart)
         return raw.coerceIn(0f, 1f)
     }
 

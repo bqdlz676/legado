@@ -1,5 +1,7 @@
 package io.legado.app.core.host.battlemap
 
+import kotlin.math.max
+
 /**
  * 行军路径统计只读快照（供壳层接线观测打点，不参与路径判定）。
  *
@@ -41,7 +43,7 @@ class BattlemapStats(
         probes = probes + other.probes,
         routed = routed + other.routed,
         misses = misses + other.misses,
-        lastProbeMs = maxOf(lastProbeMs, other.lastProbeMs),
+        lastProbeMs = max(lastProbeMs, other.lastProbeMs),
     )
 
     /** 只读快照：字段名稳定，供观测层消费。 */

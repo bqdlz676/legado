@@ -1,5 +1,7 @@
 package io.legado.app.core.host.longpress
 
+import kotlin.math.max
+
 import io.legado.app.core.host.longpress.LongpressEvent
 import io.legado.app.core.host.longpress.LongpressMark
 import io.legado.app.core.host.longpress.LongpressSnapshot
@@ -184,7 +186,7 @@ class LongpressHost {
 
     /** 切比雪夫距离：横纵偏移的最大值。 */
     private fun chebyshev(x: Int, y: Int, ox: Int, oy: Int): Int =
-        maxOf(abs(x - ox), abs(y - oy))
+        max(abs(x - ox), abs(y - oy))
 
     private fun abs(v: Int): Int = if (v < 0) -v else v
 

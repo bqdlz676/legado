@@ -85,6 +85,7 @@ class DengSteelyStats {
     }
 
     // 单条错误码归类查询：供台账按码过滤；未知码归入兜底桶。
+    // 为什么码到文案集中一处：台账与 Host 分流共用同一套释义，避免两处各写一套叫法。
     fun bucketName(code: Int): String {
         return when (code) {
             DengSteelyCode.OK -> "有效"

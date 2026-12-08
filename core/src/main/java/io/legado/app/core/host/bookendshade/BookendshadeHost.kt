@@ -6,6 +6,7 @@ import io.legado.app.core.host.bookendshade.ShadeMark
 import io.legado.app.core.host.bookendshade.ShadeSpec
 import io.legado.app.core.host.bookendshade.ShadeStage
 import io.legado.app.core.host.bookendshade.ShadeState
+import kotlin.math.min
 
 /**
  * 书挡阴影状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，衰减与限额规则
@@ -103,7 +104,7 @@ class BookendshadeHost {
         val built = mutableListOf<ShadeSpec>()
         var clamped = 0
         for (i in indices) {
-            val distance = minOf(i, count - 1 - i)
+            val distance = min(i, count - 1 - i)
             val raw = if (distance >= REACH) {
                 0f
             } else {

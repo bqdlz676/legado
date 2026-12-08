@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkalizarin
 
+import kotlin.math.min
+
 /**
  * 状态机回执：下一态 + 标记 + 可读原因；FAILED 时状态保持上一有效快照。
  *
@@ -126,7 +128,7 @@ class InkalizarinHost {
 
     private fun fastness(r: Float, a: Float): Float {
         val raw = r * 0.65f + a * 0.35f
-        return minOf(1f, raw).coerceIn(0f, 1f)
+        return min(1f, raw).coerceIn(0f, 1f)
     }
 
     private fun refreshStage(): AlizarinStage = when {

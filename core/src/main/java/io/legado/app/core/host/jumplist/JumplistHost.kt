@@ -1,5 +1,7 @@
 package io.legado.app.core.host.jumplist
 
+import kotlin.math.max
+
 /**
  * 跳转历史栈宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
  *
@@ -84,7 +86,7 @@ class JumplistHost(capacity: Int = DEFAULT_CAPACITY) {
     fun state(): ListState = ListState(
         entries = past.toList(),
         currentIndex = if (past.isEmpty()) -1 else past.size - 1,
-        backCount = maxOf(0, past.size - 1),
+        backCount = max(0, past.size - 1),
         forwardCount = forward.size,
         hasCurrent = past.isNotEmpty(),
         reason = lastReason,

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.dryrack
 
+import kotlin.math.min
+
 /**
  * 双权重批次排序宿主（纯 JVM，可单测；不读系统钟、不做 IO）。
  *
@@ -145,7 +147,7 @@ class DryRackHost {
         // 排序：得分降序；同分按批次标识升序兜底，保证同输入两次排序结果一致（幂等）。
         val sorted = built.sortedWith(compareByDescending<RankEntry> { it.score }.thenBy { it.batchId })
         val entries = sorted.mapIndexed { index, entry -> entry.copy(rank = index + 1) }
-        val topSize = if (e.k > 0) minOf(e.k, entries.size) else 0
+        val topSize = if (e.k > 0) min(e.k, entries.size) else 0
         val topK = if (topSize > 0) entries.subList(0, topSize) else emptyList()
         // 汇总指标：平均得分、头名与末位标识；空表一律归零/空串，不抛异常。
         val avgScore = if (entries.isNotEmpty()) entries.map { it.score }.average() else 0.0

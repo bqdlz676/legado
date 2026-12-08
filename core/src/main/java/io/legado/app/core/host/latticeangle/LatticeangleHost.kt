@@ -1,5 +1,8 @@
 package io.legado.app.core.host.latticeangle
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 菱格压印 · 角度测算状态机迁移器（纯 JVM 整数，可单测）。
  *
@@ -74,8 +77,8 @@ class LatticeangleHost {
         val qLong = twice * (1000 + cosA) / 1000
         val rawShort = isqrt(qShort)
         val rawLong = isqrt(qLong)
-        val diagShort = minOf(rawShort, rawLong)
-        val diagLong = maxOf(rawShort, rawLong)
+        val diagShort = min(rawShort, rawLong)
+        val diagLong = max(rawShort, rawLong)
         val flat = diagShort < edge
         val degenerate = angle == 0 || angle == 180
         val acute = if (angle <= 90) angle else 180 - angle

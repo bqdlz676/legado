@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkbice2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkbice2.Bice2Spec
 import io.legado.app.core.host.inkbice2.Bice2State
 import io.legado.app.core.host.inkbice2.Inkbice2Event
@@ -183,7 +185,7 @@ class Inkbice2Host {
     private fun recompute() {
         val bluePart = blue.toFloat() / BLUE_FULL * WEIGHT_BLUE
         val whitePart = (1f - white) * WEIGHT_WHITE
-        freshness = minOf(1f, bluePart + whitePart).coerceIn(0f, 1f)
+        freshness = min(1f, bluePart + whitePart).coerceIn(0f, 1f)
         powdery = white > POWDERY_ABOVE
     }
 

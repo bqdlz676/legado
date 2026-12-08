@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkdutchpink2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkdutchpink2.Dutchpink2Spec
 import io.legado.app.core.host.inkdutchpink2.Dutchpink2State
 import io.legado.app.core.host.inkdutchpink2.Inkdutchpink2Event
@@ -198,7 +200,7 @@ class InkDutchpink2Host {
         val powderPart = powder.toFloat() / POWDER_NORM * WEIGHT_POWDER
         val lakesPart = lakes * WEIGHT_LAKES
         val raw = powderPart + lakesPart
-        rose = minOf(ROSE_MAX, raw).coerceIn(0f, ROSE_MAX)
+        rose = min(ROSE_MAX, raw).coerceIn(0f, ROSE_MAX)
         gritty = lakes < GRITTY_BELOW
     }
 

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkcadmiumorange2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkcadmiumorange2.Cadmiumorange2Spec
 import io.legado.app.core.host.inkcadmiumorange2.Cadmiumorange2State
 import io.legado.app.core.host.inkcadmiumorange2.Inkcadmiumorange2Event
@@ -189,7 +191,7 @@ class InkCadmiumorange2Host {
     private fun recompute() {
         val chargePart = charge.toFloat() / CHARGE_FULL * WEIGHT_CHARGE
         val cadmiumPart = cadmium * WEIGHT_CADMIUM
-        fiery = minOf(1f, chargePart + cadmiumPart).coerceIn(0f, 1f)
+        fiery = min(1f, chargePart + cadmiumPart).coerceIn(0f, 1f)
         muddy = cadmiumSet && cadmium > MUDDY_ABOVE
     }
 

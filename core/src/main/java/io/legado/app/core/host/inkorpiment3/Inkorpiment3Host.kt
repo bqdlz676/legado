@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkorpiment3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkorpiment3.Inkorpiment3Event
 import io.legado.app.core.host.inkorpiment3.Inkorpiment3Mark
 import io.legado.app.core.host.inkorpiment3.Inkorpiment3Stage
@@ -182,7 +184,7 @@ class Inkorpiment3Host {
     private fun recompute() {
         val grainPart = grain.toFloat() / GRAIN_FULL * WEIGHT_GRAIN
         val sulfurPart = sulfur * WEIGHT_SULFUR
-        gold = minOf(1f, grainPart + sulfurPart).coerceIn(0f, 1f)
+        gold = min(1f, grainPart + sulfurPart).coerceIn(0f, 1f)
         grimy = sulfur > GRIMY_ABOVE
     }
 

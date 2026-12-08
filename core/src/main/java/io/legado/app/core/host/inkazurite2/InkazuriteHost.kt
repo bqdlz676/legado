@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkazurite2
 
+import kotlin.math.min
+
 /**
  * 石青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，细度 / 胶料钳制、
  * 饱和度折算与鲜妍判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型）。
@@ -213,5 +215,5 @@ class InkazuriteHost(initial: AzuriteSpec) {
     )
 
     private fun computeSaturation(g: Float, l: Float): Float =
-        minOf(SATURATION_MAX, g * GRIND_WEIGHT + l * GLUE_WEIGHT)
+        min(SATURATION_MAX, g * GRIND_WEIGHT + l * GLUE_WEIGHT)
 }

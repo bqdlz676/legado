@@ -1,5 +1,7 @@
 package io.legado.app.core.host.embosspat
 
+import kotlin.math.min
+
 /**
  * 图案行列与间距状态机迁移器（纯 JVM，可单测；不读系统钟、不做 IO）。
  *
@@ -58,7 +60,7 @@ class EmbosspatHost {
             lastEventMs = e.nowMs
             return state
         }
-        val span = minOf(e.frameWidth, e.frameHeight)
+        val span = min(e.frameWidth, e.frameHeight)
         val gapLimit = span / 2
         val gapClamped: Boolean
         val gapAdj: Int

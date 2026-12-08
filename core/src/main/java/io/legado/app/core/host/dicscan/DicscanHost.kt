@@ -1,5 +1,8 @@
 package io.legado.app.core.host.dicscan
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 正文扫描取词宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
  *
@@ -65,7 +68,7 @@ class DicscanHost(maxWindow: Int) {
         val before = collectBefore(text, caret)
         val after = collectAfter(text, caret)
         val candidates = mutableListOf<ScanCandidate>()
-        for (k in 1..minOf(window, before.length)) {
+        for (k in 1..min(window, before.length)) {
             val word = before.substring(before.length - k)
             candidates.add(
                 ScanCandidate(
@@ -76,7 +79,7 @@ class DicscanHost(maxWindow: Int) {
                 ),
             )
         }
-        for (k in 1..minOf(window, after.length)) {
+        for (k in 1..min(window, after.length)) {
             val word = after.substring(0, k)
             candidates.add(
                 ScanCandidate(
@@ -92,7 +95,7 @@ class DicscanHost(maxWindow: Int) {
             stats = stats.bumpMiss()
             return state
         }
-        val clipped = maxOf(0, before.length - window) + maxOf(0, after.length - window)
+        val clipped = max(0, before.length - window) + max(0, after.length - window)
         state = if (clipped > 0) {
             DicscanState.Degraded(candidates.toList(), clipped)
         } else {

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkboneglue
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkboneglue.BoneglueSpec
 import io.legado.app.core.host.inkboneglue.BoneglueState
 import io.legado.app.core.host.inkboneglue.InkboneglueEvent
@@ -172,7 +174,7 @@ class InkboneglueHost {
     private fun tackOf(): Float {
         val gluePart = (glue ?: 0) / 20f * WEIGHT_GLUE
         val waterPart = (1f - water) * WEIGHT_WATER
-        val raw = minOf(1f, gluePart + waterPart)
+        val raw = min(1f, gluePart + waterPart)
         return raw.coerceIn(0f, 1f)
     }
 

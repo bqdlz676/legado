@@ -1,5 +1,7 @@
 package io.legado.app.core.host.cometform
 
+import kotlin.math.max
+
 /**
  * 轨迹统计快照。
  * 为什么用 data class：Stats 不手写 copy/equals/hashCode，交给编译器生成；
@@ -71,14 +73,14 @@ class CometFormStatsCalculator {
                 cursor = obs
             } else {
                 if (start != null && cursor != null) {
-                    best = maxOf(best, cursor.t - start.t)
+                    best = max(best, cursor.t - start.t)
                 }
                 start = null
                 cursor = null
             }
         }
         if (start != null && cursor != null) {
-            best = maxOf(best, cursor.t - start.t)
+            best = max(best, cursor.t - start.t)
         }
         return best
     }
@@ -96,5 +98,5 @@ class CometFormStatsCalculator {
     }
 
     /** 峰值超额倍数：比值减一即为超出平均亮度的幅度，负值说明峰值未高于均值，按零截断。 */
-    fun peakExcess(stats: CometFormStats): Double = maxOf(0.0, stats.peakToMeanRatio - 1.0)
+    fun peakExcess(stats: CometFormStats): Double = max(0.0, stats.peakToMeanRatio - 1.0)
 }

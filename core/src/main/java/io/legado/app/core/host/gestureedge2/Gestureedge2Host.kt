@@ -5,6 +5,7 @@ import io.legado.app.core.host.gestureedge2.Edge2Mark
 import io.legado.app.core.host.gestureedge2.Edge2Side
 import io.legado.app.core.host.gestureedge2.Edge2Stage
 import io.legado.app.core.host.gestureedge2.Edge2State
+import kotlin.math.max
 
 /**
  * 边缘手势判定宿主（纯 JVM，可单测）。
@@ -106,7 +107,7 @@ class Gestureedge2Host(
             Edge2Side.NONE -> 0
         }
         val extent = if (side == Edge2Side.LEFT || side == Edge2Side.RIGHT) e.canvasW else e.canvasH
-        val drag = maxOf(inward, 0)
+        val drag = max(inward, 0)
         val raw = if (extent > 0) ((drag.toLong() * 1000L) / extent.toLong()).toInt() else 0
         val ratio = raw.coerceIn(0, 1000)
         state = Edge2State(

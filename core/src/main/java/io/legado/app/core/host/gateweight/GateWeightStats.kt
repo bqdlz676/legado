@@ -1,5 +1,8 @@
 package io.legado.app.core.host.gateweight
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 排序批次汇总快照。
  * 为什么贡献占比按上榜样本汇总：TopK 才是形制注记真正采纳的段位，
@@ -113,7 +116,7 @@ object GateWeightStats {
      * 适用条件：衡量方案切换对前段排序的扰动；空榜计 0。
      */
     fun commonPrefix(a: RankingResult, b: RankingResult): Int {
-        val limit = minOf(a.top.size, b.top.size)
+        val limit = min(a.top.size, b.top.size)
         var count = 0
         for (i in 0 until limit) {
             if (a.top[i].id == b.top[i].id) count += 1 else break
@@ -127,7 +130,7 @@ object GateWeightStats {
 
     /** 前 n 名段 id 列表；n 为负按 0 处理，超过上榜数取全部。 */
     fun topIds(result: RankingResult, n: Int): List<String> {
-        val limit = minOf(maxOf(n, 0), result.top.size)
+        val limit = min(max(n, 0), result.top.size)
         return result.top.take(limit).map { it.id }
     }
 

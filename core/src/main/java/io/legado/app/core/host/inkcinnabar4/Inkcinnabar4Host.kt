@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkcinnabar4
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkcinnabar4.Cinnabar4Spec
 import io.legado.app.core.host.inkcinnabar4.Cinnabar4State
 import io.legado.app.core.host.inkcinnabar4.Inkcinnabar4Event
@@ -201,7 +203,7 @@ class Inkcinnabar4Host {
         val gradePart = grade.toFloat() / GRADE_BASE * GRADE_WEIGHT
         val temperPart = temper * TEMPER_WEIGHT
         val rawVermilion = gradePart + temperPart
-        vermilion = minOf(VERMILION_MAX, rawVermilion.coerceIn(VERMILION_MIN, VERMILION_MAX))
+        vermilion = min(VERMILION_MAX, rawVermilion.coerceIn(VERMILION_MIN, VERMILION_MAX))
     }
 
     private fun onReset(): Cinnabar4State {

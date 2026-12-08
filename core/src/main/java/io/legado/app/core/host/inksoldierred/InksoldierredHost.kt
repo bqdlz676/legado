@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inksoldierred
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inksoldierred.SoldierredEvent
 import io.legado.app.core.host.inksoldierred.SoldierredMark
 import io.legado.app.core.host.inksoldierred.SoldierredStage
@@ -178,7 +180,7 @@ class InksoldierredHost {
         }
         val woadPart = (woad ?: 0) / WOAD_DENOM * WEIGHT_WOAD
         val alumPart = alum * WEIGHT_ALUM
-        val raw = minOf(1f, woadPart + alumPart)
+        val raw = min(1f, woadPart + alumPart)
         return raw.coerceIn(0f, 1f)
     }
 

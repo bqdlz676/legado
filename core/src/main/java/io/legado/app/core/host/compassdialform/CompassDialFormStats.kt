@@ -1,5 +1,8 @@
 package io.legado.app.core.host.compassdialform
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 形制结果统计：累计提交次数、成功失败数、面积与弧长、环宽合计及均值。
  *
@@ -35,8 +38,8 @@ class CompassDialFormStats {
                 maxArea = area
                 areaExtremesSet = true
             } else {
-                minArea = minOf(minArea, area)
-                maxArea = maxOf(maxArea, area)
+                minArea = min(minArea, area)
+                maxArea = max(maxArea, area)
             }
         } else {
             errorCount += 1
@@ -126,8 +129,8 @@ class CompassDialFormStats {
                 maxArea = other.maxArea
                 areaExtremesSet = true
             } else {
-                minArea = minOf(minArea, other.minArea)
-                maxArea = maxOf(maxArea, other.maxArea)
+                minArea = min(minArea, other.minArea)
+                maxArea = max(maxArea, other.maxArea)
             }
         }
     }

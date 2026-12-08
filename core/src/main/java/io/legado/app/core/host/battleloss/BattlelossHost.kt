@@ -1,6 +1,7 @@
 package io.legado.app.core.host.battleloss
 
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.sqrt
 
 /**
@@ -97,7 +98,7 @@ class BattlelossHost {
         val aSq = aPower * a0 * a0
         val bSq = bPower * b0 * b0
         val diff = aSq - bSq
-        val scale = maxOf(aSq, bSq, 1.0)
+        val scale = max(max(aSq, bSq), 1.0)
         if (diff != 0.0 && abs(diff) <= NEAR_TIE_EPS * scale) {
             state = BattlelossState.Degraded(
                 LossOutcome(0.0, 0.0, Verdict.Draw),
@@ -109,11 +110,11 @@ class BattlelossHost {
         val outcome = when {
             diff > 0.0 -> {
                 val radicand = a0 * a0 - (bPower / aPower) * b0 * b0
-                LossOutcome(sqrt(maxOf(radicand, 0.0)), 0.0, Verdict.AWon)
+                LossOutcome(sqrt(max(radicand, 0.0)), 0.0, Verdict.AWon)
             }
             diff < 0.0 -> {
                 val radicand = b0 * b0 - (aPower / bPower) * a0 * a0
-                LossOutcome(0.0, sqrt(maxOf(radicand, 0.0)), Verdict.BWon)
+                LossOutcome(0.0, sqrt(max(radicand, 0.0)), Verdict.BWon)
             }
             else -> LossOutcome(0.0, 0.0, Verdict.Draw)
         }

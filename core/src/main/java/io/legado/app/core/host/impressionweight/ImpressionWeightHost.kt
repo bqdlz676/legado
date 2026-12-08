@@ -1,5 +1,7 @@
 package io.legado.app.core.host.impressionweight
 
+import kotlin.math.min
+
 /**
  * 双权重排序宿主：纯函数打分与排序，不读写外部状态。
  * 印张数走 min-max 归一化后乘印张权重；成品率本身已是 0–1 口径，直接乘成品率权重。
@@ -45,7 +47,7 @@ object ImpressionWeightHost {
 
         val k = when {
             topK <= 0 -> 0
-            else -> minOf(topK, ordered.size)
+            else -> min(topK, ordered.size)
         }
         val top = ordered.subList(0, k)
         val code = if (invalidCount > 0) ImpressionWeightCode.PARTIAL_INVALID else ImpressionWeightCode.OK

@@ -1,5 +1,8 @@
 package io.legado.app.core.host.charcoalkilnform
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 窑体形制批次统计：汇总多窑推算结果，给出总量、均值与极值。
  * 空列表返回全零确定对象，不抛异常；非法窑次不计入有效合计。
@@ -41,8 +44,8 @@ class FormStats {
                     earth += result.sealingEarthKg
                     charcoal += result.charcoalKg
                     fillSum += result.fillRatio
-                    maxChar = maxOf(maxChar, result.charcoalKg)
-                    minChar = minOf(minChar, result.charcoalKg)
+                    maxChar = max(maxChar, result.charcoalKg)
+                    minChar = min(minChar, result.charcoalKg)
                 }
                 FormCode.ERR_OVERLOAD -> overload += 1
                 else -> {

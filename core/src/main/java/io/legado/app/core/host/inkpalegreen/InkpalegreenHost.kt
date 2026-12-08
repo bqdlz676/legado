@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkpalegreen
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkpalegreen.InkpalegreenEvent
 import io.legado.app.core.host.inkpalegreen.InkpalegreenMark
 import io.legado.app.core.host.inkpalegreen.InkpalegreenStage
@@ -173,7 +175,7 @@ class InkpalegreenHost {
     private fun freshnessOf(): Float {
         val basePart = (base ?: 0f) * WEIGHT_BASE
         val whitePart = (1f - white) * WEIGHT_WHITE
-        val raw = minOf(1f, basePart + whitePart)
+        val raw = min(1f, basePart + whitePart)
         return raw.coerceIn(0f, 1f)
     }
 

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.bellowsstep
 
+import kotlin.math.min
+
 /**
  * 锻打力度五阶判定器（纯 JVM：不读时钟、不做 IO、不持线程）。
  *
@@ -141,7 +143,7 @@ class BellowsstepHost(
         if (force <= lower) return lower
         if (upper.isInfinite()) return force
         val innerUpper = upper - 1e-9
-        return minOf(force, innerUpper)
+        return min(force, innerUpper)
     }
 
     /** 两阶是否相邻：相邻阶才可在工序间顺滑过渡，跳阶需要换工装。 */

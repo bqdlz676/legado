@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkpalesienna
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkpalesienna.InkpalesiennaEvent
 import io.legado.app.core.host.inkpalesienna.InkpalesiennaMark
 import io.legado.app.core.host.inkpalesienna.InkpalesiennaStage
@@ -173,7 +175,7 @@ class InkPalesiennaHost {
     private fun buffOf(): Float {
         val sandPart = (sand ?: 0).toFloat() / 18f * WEIGHT_SAND
         val ironPart = iron * WEIGHT_IRON
-        val raw = minOf(1f, sandPart + ironPart)
+        val raw = min(1f, sandPart + ironPart)
         return raw.coerceIn(0f, 1f)
     }
 

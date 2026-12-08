@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inksepia2
 
+import kotlin.math.min
+
 /**
  * 乌贼墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，提取率 / 盐料钳制、
  * 浓度折算与固定判定收口在本类，接线侧只能发事件不能就地改状态；
@@ -207,5 +209,5 @@ class Inksepia2Host(initial: SepiaSpec) {
     }
 
     private fun derive(extract: Float, salt: Float): Float =
-        minOf(DENSITY_MAX, extract * EXTRACT_WEIGHT + salt * SALT_WEIGHT)
+        min(DENSITY_MAX, extract * EXTRACT_WEIGHT + salt * SALT_WEIGHT)
 }

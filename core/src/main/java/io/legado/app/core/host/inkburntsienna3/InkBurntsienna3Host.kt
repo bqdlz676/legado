@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkburntsienna3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkburntsienna3.Burntsienna3Spec
 import io.legado.app.core.host.inkburntsienna3.Burntsienna3State
 import io.legado.app.core.host.inkburntsienna3.Inkburntsienna3Event
@@ -197,7 +199,7 @@ class InkBurntsienna3Host {
         val sinterPart = sinter.toFloat() / SINTER_NORM * WEIGHT_SINTER
         val ironPart = iron * WEIGHT_IRON
         val raw = sinterPart + ironPart
-        russet = minOf(RUSSET_MAX, raw).coerceIn(0f, RUSSET_MAX)
+        russet = min(RUSSET_MAX, raw).coerceIn(0f, RUSSET_MAX)
         chalky = iron < CHALKY_BELOW
     }
 

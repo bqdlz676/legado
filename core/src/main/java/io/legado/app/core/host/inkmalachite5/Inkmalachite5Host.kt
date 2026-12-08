@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkmalachite5
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkmalachite5.Inkmalachite5Event
 import io.legado.app.core.host.inkmalachite5.Inkmalachite5Mark
 import io.legado.app.core.host.inkmalachite5.Inkmalachite5Stage
@@ -177,7 +179,7 @@ class Inkmalachite5Host {
     private fun verdantOf(): Float {
         val bandPart = (band ?: 0).toFloat() / 14f * WEIGHT_BAND
         val greenPart = green * WEIGHT_GREEN
-        val raw = minOf(1f, bandPart + greenPart)
+        val raw = min(1f, bandPart + greenPart)
         return raw.coerceIn(0f, 1f)
     }
 

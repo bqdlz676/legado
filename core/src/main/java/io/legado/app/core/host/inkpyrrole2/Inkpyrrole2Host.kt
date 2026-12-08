@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkpyrrole2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkpyrrole2.Inkpyrrole2Event
 import io.legado.app.core.host.inkpyrrole2.Inkpyrrole2Mark
 import io.legado.app.core.host.inkpyrrole2.Inkpyrrole2Stage
@@ -172,7 +174,7 @@ class Inkpyrrole2Host {
     private fun densityOf(): Float {
         val redPart = (red ?: 0).toFloat() / RED_MAX.toFloat() * WEIGHT_RED
         val zincPart = zinc * WEIGHT_ZINC
-        val raw = minOf(1f, redPart + zincPart)
+        val raw = min(1f, redPart + zincPart)
         return raw.coerceIn(0f, 1f)
     }
 

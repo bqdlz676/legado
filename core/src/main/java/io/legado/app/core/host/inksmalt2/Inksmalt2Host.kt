@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inksmalt2
 
+import kotlin.math.min
+
 /**
  * 花青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，钴 / 灰配比钳制、
  * 成色纯度折算与夹灰粒判定收口在本类，接线侧只能发事件不能就地改状态；
@@ -196,7 +198,7 @@ class Inksmalt2Host(initial: SmaltSpec) {
     )
 
     private fun computePurity(c: Float, a: Float): Float =
-        minOf(PURITY_MAX, c * COBALT_WEIGHT + a * ASH_WEIGHT)
+        min(PURITY_MAX, c * COBALT_WEIGHT + a * ASH_WEIGHT)
 
     private fun computeGrainy(a: Float): Boolean = a > GRAINY_GATE
 }

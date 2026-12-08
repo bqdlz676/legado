@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkchromegreen3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkchromegreen3.Chromegreen3Spec
 import io.legado.app.core.host.inkchromegreen3.Chromegreen3State
 import io.legado.app.core.host.inkchromegreen3.Inkchromegreen3Event
@@ -198,7 +200,7 @@ class InkChromegreen3Host {
         val fritPart = frit.toFloat() / FRIT_NORM * WEIGHT_FRIT
         val chromPart = chromium * WEIGHT_CHROM
         val raw = fritPart + chromPart
-        emerald = minOf(EMERALD_MAX, raw).coerceIn(0f, EMERALD_MAX)
+        emerald = min(EMERALD_MAX, raw).coerceIn(0f, EMERALD_MAX)
         muddy = chromium > MUDDY_ABOVE
     }
 

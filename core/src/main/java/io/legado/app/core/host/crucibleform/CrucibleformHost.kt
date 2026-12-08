@@ -1,5 +1,7 @@
 package io.legado.app.core.host.crucibleform
 
+import kotlin.math.min
+
 /**
  * 熔铸配比计算器（纯 JVM：不读系统钟、不做 IO、不持线程）。
  *
@@ -85,7 +87,7 @@ class CrucibleformHost(
      */
     private fun peakTemp(airflow: Double): Double {
         val raised = constants.meltingPointC + airflow * constants.airflowPerDegree
-        return minOf(raised, constants.tempCapC)
+        return min(raised, constants.tempCapC)
     }
 
     /**
@@ -139,7 +141,7 @@ class CrucibleformHost(
      */
     fun airflowForTemp(targetC: Double): Double {
         if (targetC.isNaN()) return 0.0
-        val cappedTarget = minOf(targetC, constants.tempCapC)
+        val cappedTarget = min(targetC, constants.tempCapC)
         if (cappedTarget <= constants.meltingPointC) return 0.0
         return (cappedTarget - constants.meltingPointC) / constants.airflowPerDegree
     }

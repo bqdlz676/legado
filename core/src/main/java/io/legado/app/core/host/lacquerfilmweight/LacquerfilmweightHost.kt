@@ -1,5 +1,7 @@
 package io.legado.app.core.host.lacquerfilmweight
 
+import kotlin.math.max
+
 
 /**
  * 双权重排序宿主。
@@ -181,7 +183,7 @@ class LacquerfilmweightHost {
         val nextBest = when {
             !sample.ok -> stats.bestComposite
             stats.rankedCount == 0 -> sample.bestComposite
-            else -> maxOf(stats.bestComposite, sample.bestComposite)
+            else -> max(stats.bestComposite, sample.bestComposite)
         }
         return stats.copy(
             rankedCount = stats.rankedCount + if (sample.ok) 1 else 0,

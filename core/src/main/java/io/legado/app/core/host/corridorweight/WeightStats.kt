@@ -1,5 +1,7 @@
 package io.legado.app.core.host.corridorweight
 
+import kotlin.math.max
+
 /**
  * 权重结果汇总：贡献占比、均分、头部景点、档位分布，以及两套方案的头部重合度与稳定度。
  * 空结果返回全零确定对象，不抛异常、不返回 null。
@@ -74,7 +76,7 @@ class WeightStats {
      */
     fun stability(a: WeightResult, b: WeightResult): SchemeStability {
         val comparison = compareSchemes(a, b)
-        val denom = maxOf(a.topK.size, b.topK.size)
+        val denom = max(a.topK.size, b.topK.size)
         val rate = if (denom == 0) 0.0 else comparison.overlapCount.toDouble() / denom
         return SchemeStability(a.schemeName, b.schemeName, comparison.overlapCount, rate)
     }

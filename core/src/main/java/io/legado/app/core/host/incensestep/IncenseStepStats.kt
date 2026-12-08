@@ -1,5 +1,8 @@
 package io.legado.app.core.host.incensestep
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 燃时阶运行统计。
  * 按五阶分别计数，另记错误次数与时长汇总；不可变累加，每次 record 产出新快照。
@@ -46,12 +49,12 @@ data class IncenseStepStats(
             durationSum
         }
         val nextLongest = if (isOk && outcome.durationSeconds.isFinite()) {
-            maxOf(longest, outcome.durationSeconds)
+            max(longest, outcome.durationSeconds)
         } else {
             longest
         }
         val nextShortest = if (isOk && outcome.durationSeconds.isFinite()) {
-            minOf(shortest, outcome.durationSeconds)
+            min(shortest, outcome.durationSeconds)
         } else {
             shortest
         }

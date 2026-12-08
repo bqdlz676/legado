@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inksaffron2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inksaffron2.Inksaffron2Event
 import io.legado.app.core.host.inksaffron2.Inksaffron2Mark
 import io.legado.app.core.host.inksaffron2.Inksaffron2Stage
@@ -182,7 +184,7 @@ class Inksaffron2Host {
         } else {
             0f
         }
-        warmth = minOf(WARMTH_MAX, threadTerm + sunTerm).coerceIn(0f, WARMTH_MAX)
+        warmth = min(WARMTH_MAX, threadTerm + sunTerm).coerceIn(0f, WARMTH_MAX)
         faded = threadsSet && sunSet && sun > FADED_ABOVE
     }
 

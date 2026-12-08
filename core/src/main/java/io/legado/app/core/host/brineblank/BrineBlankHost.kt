@@ -1,5 +1,7 @@
 package io.legado.app.core.host.brineblank
 
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * 兜底宿主：六类脏数据逐一钳成确定安全值；
@@ -134,22 +136,22 @@ class BrineBlankHost {
         if (isNaN) DEFAULT_EVAP_MM else v
 
     private fun clampAreaHuge(v: Double, isNaN: Boolean): Double =
-        if (isNaN) DEFAULT_AREA_M2 else minOf(v, AREA_MAX_M2)
+        if (isNaN) DEFAULT_AREA_M2 else min(v, AREA_MAX_M2)
 
     private fun clampDepthHuge(v: Double, isNaN: Boolean): Double =
-        if (isNaN) DEFAULT_DEPTH_M else minOf(v, DEPTH_MAX_M)
+        if (isNaN) DEFAULT_DEPTH_M else min(v, DEPTH_MAX_M)
 
     private fun clampEvapHuge(v: Double, isNaN: Boolean): Double =
-        if (isNaN) DEFAULT_EVAP_MM else minOf(v, EVAP_MAX_MM)
+        if (isNaN) DEFAULT_EVAP_MM else min(v, EVAP_MAX_MM)
 
     private fun clampAreaTiny(v: Double, isNaN: Boolean): Double =
-        if (isNaN) DEFAULT_AREA_M2 else maxOf(AREA_MIN_M2, v)
+        if (isNaN) DEFAULT_AREA_M2 else max(AREA_MIN_M2, v)
 
     private fun clampDepthTiny(v: Double, isNaN: Boolean): Double =
-        if (isNaN) DEFAULT_DEPTH_M else maxOf(0.0, v)
+        if (isNaN) DEFAULT_DEPTH_M else max(0.0, v)
 
     private fun clampEvapTiny(v: Double, isNaN: Boolean): Double =
-        if (isNaN) DEFAULT_EVAP_MM else maxOf(0.0, v)
+        if (isNaN) DEFAULT_EVAP_MM else max(0.0, v)
 
     /**
      * 只判类型不建安全值：复用同一套优先级分支，供 Stats 先分桶再取安全值；

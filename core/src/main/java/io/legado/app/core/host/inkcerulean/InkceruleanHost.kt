@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkcerulean
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkcerulean.CeruleanSpec
 import io.legado.app.core.host.inkcerulean.CeruleanState
 import io.legado.app.core.host.inkcerulean.InkceruleanEvent
@@ -172,7 +174,7 @@ class InkceruleanHost {
     private fun skyOf(): Float {
         val cobaltPart = (cobalt ?: 0).toFloat() / 12f * WEIGHT_COBALT
         val waxPart = (1f - wax) * WEIGHT_WAX
-        val raw = minOf(1f, cobaltPart + waxPart)
+        val raw = min(1f, cobaltPart + waxPart)
         return raw.coerceIn(0f, 1f)
     }
 

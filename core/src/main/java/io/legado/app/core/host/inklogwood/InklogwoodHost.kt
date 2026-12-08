@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inklogwood
 
+import kotlin.math.min
+
 /**
  * 状态机回执：下一态 + 标记 + 可读原因；FAILED 时状态保持上一有效快照。
  *
@@ -125,7 +127,7 @@ class InklogwoodHost {
 
     private fun depth(s: Int, i: Float): Float {
         val raw = s / 12f * 0.65f + i * 0.35f
-        return minOf(1f, raw).coerceIn(0f, 1f)
+        return min(1f, raw).coerceIn(0f, 1f)
     }
 
     private fun refreshStage(): LogwoodStage = when {

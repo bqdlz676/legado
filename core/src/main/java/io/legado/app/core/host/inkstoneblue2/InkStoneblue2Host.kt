@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkstoneblue2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkstoneblue2.Inkstoneblue2Event
 import io.legado.app.core.host.inkstoneblue2.Inkstoneblue2Mark
 import io.legado.app.core.host.inkstoneblue2.Inkstoneblue2Stage
@@ -193,7 +195,7 @@ class InkStoneblue2Host {
     private fun slateOf(): Float {
         val mineralPart = (mineral ?: 0).toFloat() / MINERAL_FULL * WEIGHT_MINERAL
         val azuritePart = azurite * WEIGHT_AZURITE
-        val rawValue = minOf(1f, mineralPart + azuritePart)
+        val rawValue = min(1f, mineralPart + azuritePart)
         return rawValue.coerceIn(0f, 1f)
     }
 

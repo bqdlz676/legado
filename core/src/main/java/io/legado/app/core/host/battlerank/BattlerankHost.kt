@@ -1,5 +1,7 @@
 package io.legado.app.core.host.battlerank
 
+import kotlin.math.max
+
 /**
  * 战功排序宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
  *
@@ -81,7 +83,7 @@ class BattlerankHost {
                 rank = index + 1,
             )
         }
-        val clipped = maxOf(0, rows.size - MAX_ROWS)
+        val clipped = max(0, rows.size - MAX_ROWS)
         val kept = if (rows.size > MAX_ROWS) rows.subList(0, MAX_ROWS) else rows
         state = if (clipped > 0) {
             BattlerankState.Degraded(kept.toList(), clipped, rows.size)

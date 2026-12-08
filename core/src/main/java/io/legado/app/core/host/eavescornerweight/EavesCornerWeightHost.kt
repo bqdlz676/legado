@@ -1,5 +1,7 @@
 package io.legado.app.core.host.eavescornerweight
 
+import kotlin.math.min
+
 /** 排序结果密封类：Ok 携带方案、TopK 与全量分解；Err 携带错误码。两态均为确定对象。 */
 sealed class WeightResult {
     /** 排序成功：topK 为截断后的榜单，all 为含非法条目的全量分解。 */
@@ -44,7 +46,7 @@ class EavesCornerWeightHost {
         )
 
         // TopK 截断：K 非正返回空；K 过大时截到合法条目数为止。
-        val limit = if (topK <= 0) 0 else minOf(topK, sorted.size)
+        val limit = if (topK <= 0) 0 else min(topK, sorted.size)
         val top = if (limit == 0) emptyList() else sorted.subList(0, limit)
 
         return WeightResult.Ok(scheme = scheme, topK = top, all = all)

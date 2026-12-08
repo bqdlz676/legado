@@ -1,5 +1,7 @@
 package io.legado.app.core.host.battlerank
 
+import kotlin.math.max
+
 /**
  * 战功排序统计只读快照（供壳层接线观测打点，不参与排序判定）。
  *
@@ -41,7 +43,7 @@ class BattlerankStats(
         probes = probes + other.probes,
         ranked = ranked + other.ranked,
         misses = misses + other.misses,
-        lastProbeMs = maxOf(lastProbeMs, other.lastProbeMs),
+        lastProbeMs = max(lastProbeMs, other.lastProbeMs),
     )
 
     /** 只读快照：字段名稳定，供观测层消费。 */

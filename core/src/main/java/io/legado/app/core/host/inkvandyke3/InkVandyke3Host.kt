@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkvandyke3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkvandyke3.Inkvandyke3Event
 import io.legado.app.core.host.inkvandyke3.Inkvandyke3Mark
 import io.legado.app.core.host.inkvandyke3.Inkvandyke3Stage
@@ -172,7 +174,7 @@ class InkVandyke3Host {
     private fun sepiaOf(): Float {
         val umberPart = (umber ?: 0) / UMBER_MAX.toFloat() * WEIGHT_UMBER
         val bitumenPart = bitumen * WEIGHT_BITUMEN
-        val raw = minOf(1f, umberPart + bitumenPart)
+        val raw = min(1f, umberPart + bitumenPart)
         return raw.coerceIn(0f, 1f)
     }
 

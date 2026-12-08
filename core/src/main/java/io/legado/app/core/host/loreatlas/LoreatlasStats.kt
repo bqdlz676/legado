@@ -1,5 +1,7 @@
 package io.legado.app.core.host.loreatlas
 
+import kotlin.math.max
+
 /**
  * 人物志索引统计只读快照（供壳层接线观测打点，不参与索引判定）。
  *
@@ -50,7 +52,7 @@ class LoreatlasStats(
         emitted = emitted + other.emitted,
         collisions = collisions + other.collisions,
         misses = misses + other.misses,
-        lastMs = maxOf(lastMs, other.lastMs),
+        lastMs = max(lastMs, other.lastMs),
     )
 
     /** 只读快照：字段名稳定，供观测层消费。 */

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkcinnabar5
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkcinnabar5.Cinnabar5Spec
 import io.legado.app.core.host.inkcinnabar5.Cinnabar5State
 import io.legado.app.core.host.inkcinnabar5.Inkcinnabar5Event
@@ -198,7 +200,7 @@ class Inkcinnabar5Host {
         val grindPart = grind.toFloat() / GRIND_BASE * GRIND_WEIGHT
         val ratioPart = ratio * RATIO_WEIGHT
         val rawRed = grindPart + ratioPart
-        cinnabarRed = minOf(RED_MAX, rawRed.coerceIn(RED_MIN, RED_MAX))
+        cinnabarRed = min(RED_MAX, rawRed.coerceIn(RED_MIN, RED_MAX))
     }
 
     private fun onReset(): Cinnabar5State {

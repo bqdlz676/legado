@@ -1,5 +1,7 @@
 package io.legado.app.core.host.charcoalwweight
 
+import kotlin.math.min
+
 /**
  * 双权重排序宿主：出炭率与耗柴归一后按方案权重合成综合分，输出名次与贡献分解。
  * 除零全部钳制；非法批次剔除留痕，不抛异常。
@@ -136,7 +138,7 @@ class WeightHost {
     /** TopK 钳制：负数与零取 0，超出总数取总数。 */
     private fun clampTopK(topK: Int, total: Int): Int {
         if (topK <= 0) return 0
-        return minOf(topK, total)
+        return min(topK, total)
     }
 
     /** NaN 识别：NaN 不等于自身。 */

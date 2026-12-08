@@ -1,5 +1,8 @@
 package io.legado.app.core.host.camdrivestep
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 抬锤分阶宿主：按抬锤角把一次抬锤切进五阶之一。
  *
@@ -135,8 +138,8 @@ class CamDriveStepHost {
      * 适用条件：两端角度为有限值；区间倒置时先交换再判定。
      */
     fun stepsCovering(fromDeg: Double, toDeg: Double): List<CamDriveStep> {
-        val lo = minOf(fromDeg, toDeg)
-        val hi = maxOf(fromDeg, toDeg)
+        val lo = min(fromDeg, toDeg)
+        val hi = max(fromDeg, toDeg)
         return CamDriveStepTable.all().filter { step ->
             step.lowerDeg < hi && step.upperDeg > lo
         }

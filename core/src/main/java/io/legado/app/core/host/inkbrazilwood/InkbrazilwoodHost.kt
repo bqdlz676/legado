@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkbrazilwood
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkbrazilwood.BrazilwoodEvent
 import io.legado.app.core.host.inkbrazilwood.BrazilwoodMark
 import io.legado.app.core.host.inkbrazilwood.BrazilwoodSpec
@@ -121,7 +123,7 @@ class BrazilwoodHost {
     /** 艳丽度唯一推导处：浓度贡献 0.7 权重、媒染次数贡献 0.3 权重。 */
     private fun deriveScarlet(extract: Float, rounds: Int): Float {
         val raw = extract * 0.7f + rounds / MORDANT_MAX.toFloat() * 0.3f
-        return minOf(1f, raw).coerceIn(0f, 1f)
+        return min(1f, raw).coerceIn(0f, 1f)
     }
 
     private fun deriveStage(): BrazilwoodStage {

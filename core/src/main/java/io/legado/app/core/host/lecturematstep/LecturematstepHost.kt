@@ -2,6 +2,8 @@
 // 职责：五阶落阶判定执行层；称谓映射、序号印证、规模交叉判定，非标准归属写死归低阶。
 package io.legado.app.core.host.lecturematstep
 
+import kotlin.math.min
+
 /**
  * 讲学层级落阶宿主。
  * 为什么判定规则全部写死在 Host：归并口径属史料制度注记，不允许运行时临时推断；
@@ -36,7 +38,7 @@ class LecturematstepHost {
         // 为什么取低阶：品级认定宜守不宜攻，疑则从下，避免把低阶书院拔高为府学
         val finalTier = when {
             nameTier != 0 && noTier != 0 -> {
-                val merged = minOf(nameTier, noTier)
+                val merged = min(nameTier, noTier)
                 // 序号把称谓阶压低时，归并标记置真，理由补充序号印证
                 if (merged != nameTier) {
                     attributed = true

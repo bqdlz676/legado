@@ -1,5 +1,7 @@
 package io.legado.app.core.host.dicfuzzy
 
+import kotlin.math.min
+
 /**
  * 模糊匹配宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
  *
@@ -112,7 +114,7 @@ class DicfuzzyHost(maxDistance: Int) {
             cur[0] = i
             for (j in 1..b.length) {
                 val cost = if (a[i - 1] == b[j - 1]) 0 else 1
-                cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+                cur[j] = min(min(prev[j] + 1, cur[j - 1] + 1), prev[j - 1] + cost)
             }
             val swap = prev
             prev = cur

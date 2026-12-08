@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkbonewhite2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkbonewhite2.Bonewhite2Spec
 import io.legado.app.core.host.inkbonewhite2.Bonewhite2State
 import io.legado.app.core.host.inkbonewhite2.Inkbonewhite2Event
@@ -198,7 +200,7 @@ class Inkbonewhite2Host {
         val ashPart = ash.toFloat() / ASH_NORM * WEIGHT_ASH
         val limePart = lime * WEIGHT_LIME
         val raw = ashPart + limePart
-        ivory = minOf(IVORY_MAX, raw).coerceIn(0f, IVORY_MAX)
+        ivory = min(IVORY_MAX, raw).coerceIn(0f, IVORY_MAX)
         chalky = lime > CHALKY_ABOVE
     }
 

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.ashglazeweight
 
+import kotlin.math.max
+
 // Stats 对评分报告做二次聚合：分数离散度、两段贡献均值、两套方案下 TopK 的重合度。
 // 为什么算方案重合度：选样决策前要看两套口径结论是否一致；重合低说明样间发色与成色互有取舍，
 // 需要人工复核而不是直接采信单一方案。
@@ -50,7 +52,7 @@ class AshGlazeWeightStats {
     fun rankDrift(first: AshGlazeWeightReport, second: AshGlazeWeightReport): Int {
         val firstRank = first.scores.associate { it.sampleId to it.rank }
         val secondRank = second.scores.associate { it.sampleId to it.rank }
-        val fallback = maxOf(first.scores.size, second.scores.size) + 1
+        val fallback = max(first.scores.size, second.scores.size) + 1
         var drift = 0
         for (id in firstRank.keys) {
             val r1 = firstRank.getValue(id)

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.diziweight
 
+import kotlin.math.max
+
 /**
  * 笛音排序汇总统计：把排序结果归并成候选数、极值与均值。
  * 适用条件：结果对象已由 Host 产出；这里只做归并，不重新加权。
@@ -115,7 +117,7 @@ class DiziWeightStats {
         val meanScore = if (ranked == 0) 0.0 else {
             (first.meanScore * first.rankedCount + second.meanScore * second.rankedCount) / ranked
         }
-        val maxScore = maxOf(first.maxScore, second.maxScore)
+        val maxScore = max(first.maxScore, second.maxScore)
         return WeightStats(
             candidateCount = first.candidateCount + second.candidateCount,
             rankedCount = ranked,

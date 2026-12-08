@@ -1,5 +1,7 @@
 package io.legado.app.core.host.coverfit
 
+import kotlin.math.min
+
 /**
  * 书封裁切状态机迁移器（纯 JVM，纯整数算法；事件进结论出）。
  *
@@ -105,7 +107,7 @@ class CoverfitHost {
     private fun fitContain(query: CropQuery): CropResult {
         val scaleW = query.boxW * PER_MILLE / query.srcW
         val scaleH = query.boxH * PER_MILLE / query.srcH
-        val scale = minOf(scaleW, scaleH)
+        val scale = min(scaleW, scaleH)
         val rect = CropRect(x = 0, y = 0, w = query.srcW, h = query.srcH)
         return CropResult(rect = rect, scalePerMille = scale, upscaled = scale > PER_MILLE)
     }

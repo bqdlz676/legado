@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkstibnite2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkstibnite2.Inkstibnite2Event
 import io.legado.app.core.host.inkstibnite2.Inkstibnite2Mark
 import io.legado.app.core.host.inkstibnite2.Inkstibnite2Stage
@@ -185,7 +187,7 @@ class Inkstibnite2Host {
     private fun recompute() {
         val needlePart = needle.toFloat() / NEEDLE_FULL * WEIGHT_NEEDLE
         val sheenPart = sheen * WEIGHT_SHEEN
-        glint = minOf(1f, needlePart + sheenPart).coerceIn(0f, 1f)
+        glint = min(1f, needlePart + sheenPart).coerceIn(0f, 1f)
         brittle = sheen < BRITTLE_BELOW
     }
 

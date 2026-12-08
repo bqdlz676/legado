@@ -1,6 +1,7 @@
 package io.legado.app.core.host.battlescan
 
 import kotlin.math.hypot
+import kotlin.math.max
 
 /**
  * 战场态势扫描宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
@@ -81,7 +82,7 @@ class BattlescanHost {
             for (r in right) {
                 val distance = hypot(l.x - r.x, l.y - r.y)
                 if (distance <= l.range || distance <= r.range) {
-                    pairs.add(Engagement(l.id, r.id, distance, maxOf(l.range, r.range)))
+                    pairs.add(Engagement(l.id, r.id, distance, max(l.range, r.range)))
                 }
             }
         }
@@ -91,7 +92,7 @@ class BattlescanHost {
             return state
         }
         pairs.sortWith(compareBy({ it.distance }, { it.leftId }, { it.rightId }))
-        val clipped = maxOf(0, pairs.size - MAX_PAIRS)
+        val clipped = max(0, pairs.size - MAX_PAIRS)
         val kept = if (pairs.size > MAX_PAIRS) pairs.subList(0, MAX_PAIRS) else pairs
         state = if (clipped > 0) {
             BattlescanState.Degraded(kept.toList(), clipped, pairs.size)

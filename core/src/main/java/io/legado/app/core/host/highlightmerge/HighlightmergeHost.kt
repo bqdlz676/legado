@@ -1,5 +1,8 @@
 package io.legado.app.core.host.highlightmerge
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 高亮合并状态机迁移器（纯 JVM，可单测）。
  *
@@ -117,8 +120,8 @@ class HighlightmergeHost {
             var ids = mutableListOf(ordered.first().id)
             for (next in ordered.drop(1)) {
                 if (next.start <= curEnd) {
-                    curStart = minOf(curStart, next.start)
-                    curEnd = maxOf(curEnd, next.end)
+                    curStart = min(curStart, next.start)
+                    curEnd = max(curEnd, next.end)
                     count += 1
                     ids.add(next.id)
                 } else {

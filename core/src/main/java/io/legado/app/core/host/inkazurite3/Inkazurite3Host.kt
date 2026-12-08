@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkazurite3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkazurite3.Azurite3Spec
 import io.legado.app.core.host.inkazurite3.Azurite3State
 import io.legado.app.core.host.inkazurite3.Inkazurite3Event
@@ -202,7 +204,7 @@ class Inkazurite3Host {
         val gritPart = grit.toFloat() / GRIT_BASE * GRIT_WEIGHT
         val bluePart = blue * BLUE_WEIGHT
         val rawDepth = gritPart + bluePart
-        depthBlue = minOf(DEPTH_MAX, rawDepth.coerceIn(DEPTH_MIN, DEPTH_MAX))
+        depthBlue = min(DEPTH_MAX, rawDepth.coerceIn(DEPTH_MIN, DEPTH_MAX))
     }
 
     private fun onReset(): Azurite3State {

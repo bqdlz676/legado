@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkcobalt3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkcobalt3.Cobalt3Spec
 import io.legado.app.core.host.inkcobalt3.Cobalt3State
 import io.legado.app.core.host.inkcobalt3.Inkcobalt3Event
@@ -201,7 +203,7 @@ class Inkcobalt3Host {
         val fritPart = frit.toFloat() / FRIT_BASE * FRIT_WEIGHT
         val cobaltPart = cobalt * COBALT_WEIGHT
         val rawRoyal = fritPart + cobaltPart
-        royalBlue = minOf(ROYAL_MAX, rawRoyal.coerceIn(ROYAL_MIN, ROYAL_MAX))
+        royalBlue = min(ROYAL_MAX, rawRoyal.coerceIn(ROYAL_MIN, ROYAL_MAX))
     }
 
     private fun onReset(): Cobalt3State {
