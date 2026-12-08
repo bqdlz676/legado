@@ -1,7 +1,6 @@
 package io.legado.app.core.host.bronzetripodform
 
 import kotlin.math.PI
-import kotlin.math.isFinite
 
 /**
  * 鼎形器形制推算主机（form 包执行层）。

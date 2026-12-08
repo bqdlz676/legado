@@ -1,6 +1,5 @@
 package io.legado.app.core.host.hollowsole
 
-import kotlin.math.isFinite
 
 /**
  * 凿齿分阶模型：把齿高（毫米）落到五道工序阶上。

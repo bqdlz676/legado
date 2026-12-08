@@ -1,6 +1,5 @@
 package io.legado.app.core.host.clogform
 
-import kotlin.math.isFinite
 
 /**
  * 屐板形制模型：屐长、屐宽、齿高（毫米）三类输入在此规约，

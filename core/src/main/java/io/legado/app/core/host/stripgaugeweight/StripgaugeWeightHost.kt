@@ -1,6 +1,5 @@
 package io.legado.app.core.host.stripgaugeweight
 
-import kotlin.math.isNaN
 
 /**
  * 双权重排序入口（Host 层）。

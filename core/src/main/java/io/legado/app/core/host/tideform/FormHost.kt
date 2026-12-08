@@ -3,7 +3,6 @@ package io.legado.app.core.host.tideform
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.isFinite
 import kotlin.math.sin
 
 /**

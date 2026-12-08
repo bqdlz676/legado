@@ -1,6 +1,5 @@
 package io.legado.app.core.host.pugmillstep
 
-import kotlin.math.isFinite
 
 /**
  * 装烧密度分阶执行层：把装填率落入五阶之一，并写死边界归属。

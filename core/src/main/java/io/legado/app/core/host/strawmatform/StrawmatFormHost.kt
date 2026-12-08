@@ -1,7 +1,6 @@
 package io.legado.app.core.host.strawmatform
 
 import kotlin.math.ceil
-import kotlin.math.isNaN
 
 /**
  * 席面形制推算入口（Host 层）。

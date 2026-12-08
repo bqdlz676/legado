@@ -1,6 +1,5 @@
 package io.legado.app.core.host.saltbrickweight
 
-import kotlin.math.isFinite
 import kotlin.math.max
 import kotlin.math.min
 

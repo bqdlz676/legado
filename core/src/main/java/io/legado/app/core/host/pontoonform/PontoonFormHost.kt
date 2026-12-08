@@ -1,6 +1,5 @@
 package io.legado.app.core.host.pontoonform
 
-import kotlin.math.isFinite
 import kotlin.math.min
 import kotlin.math.sqrt
 

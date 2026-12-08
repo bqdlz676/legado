@@ -2,7 +2,6 @@ package io.legado.app.core.host.brushwasherform
 
 import kotlin.math.PI
 import kotlin.math.floor
-import kotlin.math.isFinite
 
 /**
  * 笔洗形制计算宿主：口径 / 洗深 / 腹径 → 容水量、洗口内缘坡度、可容笔支数。

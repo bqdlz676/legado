@@ -1,6 +1,5 @@
 package io.legado.app.core.host.lacquerfilmweight
 
-import kotlin.math.isNaN
 import kotlin.math.maxOf
 
 /**

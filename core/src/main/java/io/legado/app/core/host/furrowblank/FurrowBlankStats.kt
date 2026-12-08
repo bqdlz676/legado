@@ -76,7 +76,7 @@ class BlankStatsAggregator {
         labelCounts.keys.toList()
 
     /** 是否存在任一兜底案例；全正常返回 false。 */
-    fun hasFallback(): Boolean = fallbackCount > 0
+    fun hasFallback(): Boolean = total > resolved
 
     /** 回落字段总次数：跨条目累计，反映字段级兜底压力。 */
     fun fallbackFieldTotal(): Int = fieldCounts.values.sum()

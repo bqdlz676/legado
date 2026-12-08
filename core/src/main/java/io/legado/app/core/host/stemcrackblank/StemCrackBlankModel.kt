@@ -1,6 +1,5 @@
 package io.legado.app.core.host.stemcrackblank
 
-import kotlin.math.isFinite
 
 /**
  * 兜底归一模型：六种残缺/极端输入各返回确定对象，禁止 null、禁止抛异常。

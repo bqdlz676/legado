@@ -1,6 +1,5 @@
 package io.legado.app.core.host.dripweight
 
-import kotlin.math.isFinite
 
 /**
  * 双权重排序入口。
