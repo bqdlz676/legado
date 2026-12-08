@@ -3,7 +3,6 @@ package io.legado.app.core.data
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -137,10 +136,9 @@ class DataAssetRegistryTest {
             override fun load(domain: DataDomain, assetName: String): String? =
                 if (assetName == "calendar/ganzhi_days.tsv") "date\tganzhi_day\n1900-01-01\t甲戌\n" else null
         })
-        val reader = DataAssetRegistry.open(DataDomain.CALENDAR, "calendar/ganzhi_days.tsv")
-        assertNotNull("登记资产应开出句柄", reader)
-        assertEquals("甲戌", reader?.text?.split("\t")?.last()?.trim())
-        assertEquals("干支日契约行下限应回源 73414", 73414, reader!!.contract.minRows)
+        val reader = requireNotNull(DataAssetRegistry.open(DataDomain.CALENDAR, "calendar/ganzhi_days.tsv")) { "登记资产应开出句柄" }
+        assertEquals("甲戌", reader.text?.split("\t")?.last()?.trim())
+        assertEquals("干支日契约行下限应回源 73414", 73414, reader.contract.minRows)
         assertEquals(AssetFormat.TSV, reader.contract.format)
     }
 
@@ -154,9 +152,8 @@ class DataAssetRegistryTest {
     /** 工厂入口：供给未注入时句柄仍可开出，文本落 null 交解析器走降级态。 */
     @Test
     fun `open 供给未注入 句柄在文本null`() {
-        val reader = DataAssetRegistry.open(DataDomain.MEASURE, "entity/measure.tsv")
-        assertNotNull("契约登记即开句柄", reader)
-        assertNull("无供给文本应为 null", reader?.text)
+        val reader = requireNotNull(DataAssetRegistry.open(DataDomain.MEASURE, "entity/measure.tsv")) { "契约登记即开句柄" }
+        assertNull("无供给文本应为 null", reader.text)
     }
 
     /** 新五域契约齐备：历法 / 度量衡 / 货币 / 星官 / 古地名坐标均有登记条目。 */
@@ -172,12 +169,12 @@ class DataAssetRegistryTest {
         for (domain in newDomains) {
             assertTrue("域 ${domain.wire} 应有契约条目", DataAssetRegistry.contracts.any { it.domain == domain })
         }
-        val measure = DataAssetRegistry.contractOf(DataDomain.MEASURE, "entity/measure.tsv")
+        val measure = requireNotNull(DataAssetRegistry.contractOf(DataDomain.MEASURE, "entity/measure.tsv")) { "度量衡契约应已登记" }
         assertTrue("度量衡必填列应含基准值与基准单位",
-            listOf("value_in_base", "base_unit").all { it in measure!!.requiredFields })
-        val ancient = DataAssetRegistry.contractOf(DataDomain.ANCIENT_COORD, "map/ancient/ancient_coords.tsv")
+            listOf("value_in_base", "base_unit").all { it in measure.requiredFields })
+        val ancient = requireNotNull(DataAssetRegistry.contractOf(DataDomain.ANCIENT_COORD, "map/ancient/ancient_coords.tsv")) { "古地名坐标契约应已登记" }
         assertTrue("古地名坐标必填列应含经度纬度",
-            listOf("lon", "lat").all { it in ancient!!.requiredFields })
+            listOf("lon", "lat").all { it in ancient.requiredFields })
     }
 
     /** 准入闸对新域生效：历法探测字段齐 → Admitted。 */
