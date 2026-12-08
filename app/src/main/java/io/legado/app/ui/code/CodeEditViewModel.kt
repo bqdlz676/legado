@@ -163,15 +163,17 @@ class CodeEditViewModel(application: Application, private val savedState: SavedS
             var start = 0
             val indexS = text.indexOf("<js>")
             if (indexS >= 0) {
-                if (indexS > 0) {
-                    result += text.substring(start, indexS).trim()
-                }
                 val indexE = text.indexOf("</js>", indexS)
-                val jsCode = text.substring(indexS + 4, indexE)
-                result += "<js>\n"
-                result += webFormatCode(jsCode)
-                result += "\n</js>"
-                start = indexE + 5
+                if (indexE >= 0) {
+                    if (indexS > 0) {
+                        result += text.substring(start, indexS).trim()
+                    }
+                    val jsCode = text.substring(indexS + 4, indexE)
+                    result += "<js>\n"
+                    result += webFormatCode(jsCode)
+                    result += "\n</js>"
+                    start = indexE + 5
+                }
             }
             val indexS2 = text.indexOf("@js:")
             if (indexS2 >= 0) {

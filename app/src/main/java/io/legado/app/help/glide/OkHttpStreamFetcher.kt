@@ -30,6 +30,7 @@ import splitties.init.appCtx
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
+import java.util.concurrent.ConcurrentHashMap
 
 
 class OkHttpStreamFetcher(
@@ -50,7 +51,7 @@ class OkHttpStreamFetcher(
     private var call: Call? = null
 
     companion object {
-        private val failUrl = hashSetOf<String>()
+        private val failUrl = ConcurrentHashMap.newKeySet<String>()
     }
 
     override fun loadData(priority: Priority, callback: DataFetcher.DataCallback<in InputStream>) {
@@ -115,6 +116,7 @@ class OkHttpStreamFetcher(
     override fun onResponse(call: Call, response: Response) {
         responseBody = response.body
         if (!response.isSuccessful) {
+            responseBody?.close()
             if (!manga) {
                 failUrl.add(url.toStringUrl())
             }
