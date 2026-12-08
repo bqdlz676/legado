@@ -121,8 +121,8 @@ class ReadingapothecaHost {
         }
         tiersKnown = true
 
-        // 判据⑤：连续同层同笼幂等，早退不改状态，避免重复累加积尘 / 钳制计数。
-        val idempotent = rawTiers != null && rawTiers == n && rawChests != null
+        // 判据⑤：连续同层同笼幂等，早退不改状态；本维已设即比对，不要求另一维先到。
+        val idempotent = rawTiers != null && rawTiers == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingapothecaMark.IDEMPOTENT

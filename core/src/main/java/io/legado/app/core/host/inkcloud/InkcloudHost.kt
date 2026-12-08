@@ -185,8 +185,8 @@ class InkcloudHost {
             return
         }
         stage = when {
-            layers.isEmpty() -> InkcloudStage.Empty
             degraded -> InkcloudStage.Degraded
+            layers.isEmpty() -> InkcloudStage.Empty
             else -> InkcloudStage.Ready
         }
     }

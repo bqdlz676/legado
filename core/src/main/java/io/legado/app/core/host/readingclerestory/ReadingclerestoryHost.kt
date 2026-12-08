@@ -102,6 +102,9 @@ class ReadingclerestoryHost {
     /** 上一轮眩目标记；false→true 跳变才计 glaring，避免持续眩目重复计数。 */
     private var glareLatched: Boolean = false
 
+    /** 当前采光快照（回读字段；Reset 后归零）。 */
+    private var topLight: Float = 0f
+
     /** 降级置位：发生过 clamped / glaring 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -170,6 +173,7 @@ class ReadingclerestoryHost {
 
     /** 成功路径收口：钳制计数、眩目跳变计数、标记与态刷新统一在此落账。 */
     private fun applyChange(clamped: Boolean) {
+        recomputeTopLight()
         val glareNow = glaringNow()
         if (clamped) {
             degraded = true
@@ -189,12 +193,12 @@ class ReadingclerestoryHost {
         refreshStage()
     }
 
-    /** 判据③：采光 = min(1, 高度项×0.5 + 长度项×0.5)，再钳到 [0, 1]。 */
-    private fun computeTopLight(): Float {
+    /** 判据③：采光 = min(1, 高度项×0.5 + 长度项×0.5)，再钳到 [0, 1]，回读入快照字段。 */
+    private fun recomputeTopLight() {
         val heightPart = height / HEIGHT_BASE * HEIGHT_WEIGHT
         val lengthPart = length / LENGTH_BASE * LENGTH_WEIGHT
         val raw = heightPart + lengthPart
-        return min(LIGHT_MAX, raw.coerceIn(LIGHT_MIN, LIGHT_MAX))
+        topLight = min(LIGHT_MAX, raw.coerceIn(LIGHT_MIN, LIGHT_MAX))
     }
 
     /** 判据④：高度与长度双超闸门才眩目，两条均为严格大于。 */
@@ -208,6 +212,7 @@ class ReadingclerestoryHost {
         rawHeight = null
         rawLength = null
         glareLatched = false
+        topLight = 0f
         degraded = false
         stage = ReadingclerestoryStage.Empty
         reason = null
@@ -242,7 +247,7 @@ class ReadingclerestoryHost {
     private fun publish(): ClerestoryState {
         state = ClerestoryState(
             spec = ClerestorySpec(bandHeightDp = height, bandLengthDp = length),
-            topLight = computeTopLight(),
+            topLight = topLight,
             glaring = glaringNow(),
         )
         return state

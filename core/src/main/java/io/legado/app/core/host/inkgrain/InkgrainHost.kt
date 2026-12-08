@@ -90,6 +90,12 @@ class InkgrainHost {
     /** 当前归一后的纸纹密度。 */
     private var paperGrain: Float = 0f
 
+    /** 上一条原始墨量；幂等按原始入参比对（判据⑤）。 */
+    private var rawInk: Float? = null
+
+    /** 上一条原始纸纹；幂等按原始入参比对（判据⑤）。 */
+    private var rawPaper: Float? = null
+
     /** 当前颗粒粗细。 */
     private var grainSize: Float = 0f
 
@@ -120,14 +126,15 @@ class InkgrainHost {
 
         val clamped = v < INK_MIN || v > INK_MAX
         val ink = v.coerceIn(INK_MIN, INK_MAX)
-        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (inkSet && ink == inkLoad && paperGrain == this.paperGrain) {
+        // 判据⑤：同墨量同纸纹重复提交幂等，按原始入参比对，钳后同值不算幂等。
+        if (rawInk != null && rawInk == v && rawPaper != null) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkgrainMark.IDEMPOTENT
             return publish()
         }
 
         inkLoad = ink
+        rawInk = v
         inkSet = true
         recompute()
         if (clamped) {
@@ -159,14 +166,15 @@ class InkgrainHost {
 
         val clamped = v < PAPER_MIN || v > PAPER_MAX
         val paper = v.coerceIn(PAPER_MIN, PAPER_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (inkSet && paper == paperGrain && inkLoad == this.inkLoad) {
+        // 判据⑤：同纸纹同墨量重复提交幂等，按原始入参比对，钳后同值不算幂等。
+        if (rawPaper != null && rawPaper == v && rawInk != null) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkgrainMark.IDEMPOTENT
             return publish()
         }
 
         paperGrain = paper
+        rawPaper = v
         recompute()
         if (clamped) {
             degraded = true
@@ -197,6 +205,8 @@ class InkgrainHost {
         inkSet = false
         inkLoad = 0f
         paperGrain = 0f
+        rawInk = null
+        rawPaper = null
         grainSize = 0f
         blooming = false
         degraded = false

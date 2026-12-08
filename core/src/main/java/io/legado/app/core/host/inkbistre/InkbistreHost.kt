@@ -160,6 +160,11 @@ class InkbistreHost {
         if (stage == InkbistreStage.Failed) {
             return reject()
         }
+        // 反例边界：非有限温度直接落 Failed，优先于未设茶汤的拒绝支路。
+        if (!t.isFinite()) {
+            fail("烘焙温非有限值：$t")
+            return state
+        }
         // 判据⑥：未设茶汤时烘焙温上报被拒，快照保持 Empty。
         if (!liquorKnown) {
             return reject()

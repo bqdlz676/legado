@@ -177,18 +177,19 @@ class InkredochreHost {
 
         recomputeBrick()
         darkened = fine < DARKENED_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkredochreMark.CLAMPED
-            }
-            darkened -> {
-                degraded = true
-                stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
-                lastMark = InkredochreMark.DARKENED
-            }
-            else -> lastMark = InkredochreMark.PLAIN
+        // 钳制与发暗两条判定独立：可同时成立，两条计数各落一笔，互不挤占。
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (darkened) {
+            degraded = true
+            stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
+        }
+        lastMark = when {
+            clamped -> InkredochreMark.CLAMPED
+            darkened -> InkredochreMark.DARKENED
+            else -> InkredochreMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

@@ -82,6 +82,12 @@ class Inkorpiment3Host {
     /** 当前归一后的硫比。 */
     private var sulfur: Float = SULFUR_MIN
 
+    /** 上一条原始粒份；幂等按原始入参比对（判据⑤）。 */
+    private var rawGrain: Int? = null
+
+    /** 上一条原始硫比；幂等按原始入参比对（判据⑤）。 */
+    private var rawSulfur: Float? = null
+
     /** 当前金黄调。 */
     private var gold: Float = 0f
 
@@ -107,14 +113,15 @@ class Inkorpiment3Host {
         }
         val clamped = n < GRAIN_MIN || n > GRAIN_MAX
         val grainClamped = n.coerceIn(GRAIN_MIN, GRAIN_MAX)
-        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (grainSet && grainClamped == grain && sulfur == this.sulfur) {
+        // 判据⑤：同粒份同硫比重复提交幂等，按原始入参比对，钳后同值不算幂等。
+        if (rawGrain != null && rawGrain == n && rawSulfur != null) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkorpiment3Mark.IDEMPOTENT
             return publish()
         }
 
         grain = grainClamped
+        rawGrain = n
         grainSet = true
         recompute()
         if (clamped) {
@@ -151,14 +158,15 @@ class Inkorpiment3Host {
 
         val clamped = v < SULFUR_MIN || v > SULFUR_MAX
         val sulfurClamped = v.coerceIn(SULFUR_MIN, SULFUR_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (grainSet && sulfurClamped == sulfur && grain == this.grain) {
+        // 判据⑤：同硫比同粒份重复提交幂等，按原始入参比对，钳后同值不算幂等。
+        if (rawSulfur != null && rawSulfur == v && rawGrain != null) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkorpiment3Mark.IDEMPOTENT
             return publish()
         }
 
         sulfur = sulfurClamped
+        rawSulfur = v
         recompute()
         if (clamped) {
             degraded = true
@@ -190,6 +198,8 @@ class Inkorpiment3Host {
         grainSet = false
         grain = GRAIN_MIN
         sulfur = SULFUR_MIN
+        rawGrain = null
+        rawSulfur = null
         gold = 0f
         grimy = false
         degraded = false

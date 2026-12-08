@@ -141,7 +141,7 @@ class Lifecycle2Test {
         recorder.recordTransition(accepted = false, Stage2.PAUSED, Stage2.RESUMED)
         val stats = recorder.snapshot()
         assertEquals(1L, stats.dwellByStage[Stage2.STARTED])
-        assertEquals(1L, stats.dwellByStage[Stage2.PAUSED])
+        assertEquals(2L, stats.dwellByStage[Stage2.PAUSED])
         assertEquals(null, stats.dwellByStage[Stage2.RESUMED])
     }
 

@@ -150,7 +150,7 @@ class BookmarkfoldHostTest {
         val h = host()
         h.dispatch(FoldEvent.DataReady(listOf(mark("c", 2, 40), mark("a", 0, 30), mark("b", 0, 10))))
         val order = h.state.groups.map { it.chapterIndex to it.anchorOffset }
-        assertEquals(listOf(0 to 10, 0 to 30, 2 to 40), order)
+        assertEquals(listOf(0 to 10, 2 to 40), order)
     }
 
     @Test

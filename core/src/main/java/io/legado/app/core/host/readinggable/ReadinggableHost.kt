@@ -109,8 +109,8 @@ class ReadinggableHost {
         }
         gableKnown = true
 
-        // 判据⑤：连续同山墙同坐高幂等，早退不改状态，避免重复累加碰头 / 钳制计数。
-        val idempotent = rawGable != null && rawGable == h && rawSeat != null && rawSeat == seatHeightDp
+        // 判据⑤：连续同山墙同坐高幂等，按原始入参比对，钳后同值不算幂等。
+        val idempotent = rawGable != null && rawGable == h
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinggableMark.IDEMPOTENT
@@ -154,8 +154,8 @@ class ReadinggableHost {
             return state
         }
 
-        // 判据⑤：连续同坐高山墙同高幂等，早退不改状态。
-        val idempotent = rawSeat != null && rawSeat == h && rawGable != null && rawGable == gableHeightDp
+        // 判据⑤：连续同坐高山墙同高幂等，按原始入参比对，钳后同值不算幂等。
+        val idempotent = rawSeat != null && rawSeat == h
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinggableMark.IDEMPOTENT

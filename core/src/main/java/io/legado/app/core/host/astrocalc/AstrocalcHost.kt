@@ -139,7 +139,7 @@ class AstrocalcHost {
         private const val STEM_COUNT: Int = 10
         private const val BRANCH_COUNT: Int = 12
         private const val BRANCH_YIN: Int = 2
-        private const val BRANCH_CHOU: Int = 11
+        private const val BRANCH_CHOU: Int = 1
 
         /** 十天干。 */
         private val STEMS: List<String> = listOf(

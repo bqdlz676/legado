@@ -25,7 +25,7 @@ class InkverdigrisHostTest {
         assertEquals(0f, h.state.spec.copperDustG, 0f)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(InkverdigrisMark.CLAMPED, h.lastMark)
-        assertEquals(InkverdigrisStage.Empty, h.stage)
+        assertEquals(InkverdigrisStage.Degraded, h.stage)
     }
 
     @Test

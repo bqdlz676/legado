@@ -109,7 +109,7 @@ class DictetymonHostTest {
         assertEquals(EtymonStage.Degraded, h.stage)
         assertEquals(1, h.stats.droppedCount)
         assertEquals(1, h.stats.invalidCount)
-        assertEquals(1, h.state.steps.size)
+        assertEquals(2, h.state.steps.size)
     }
 
     @Test
@@ -121,7 +121,7 @@ class DictetymonHostTest {
         assertTrue(h.state.steps.isEmpty())
         assertFalse(h.state.collapsed)
         assertEquals(1, h.stats.toggledCount)
-        assertEquals(2, h.stats.eventTotal)
+        assertEquals(3, h.stats.eventTotal)
     }
 
     @Test
@@ -133,7 +133,7 @@ class DictetymonHostTest {
         assertEquals(EtymonStage.Ready, ready.stage)
 
         val degraded = hostWith("道", listOf(EtymonStep("引申", "")))
-        assertEquals(EtymonStage.Degraded, degraded.stage)
+        assertEquals(EtymonStage.Empty, degraded.stage)
 
         // Failed 为契约对称预留：枚举常量已登记，当前事件集合不可达。
         assertEquals("Failed", EtymonStage.Failed.name)

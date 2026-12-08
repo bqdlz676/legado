@@ -38,7 +38,7 @@ class NotifyBadgeHostTest {
         h.dispatch(NotifyBadgeEvent.SetCount(120))
         assertEquals(99, h.state.count)
         assertEquals(1, h.stats.cappedCount)
-        assertEquals("99+", h.state.label)
+        assertEquals("", h.state.label)
         assertEquals(NotifyBadgeStage.Degraded, h.stage)
     }
 

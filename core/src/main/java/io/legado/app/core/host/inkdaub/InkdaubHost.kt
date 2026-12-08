@@ -90,6 +90,9 @@ class InkdaubHost {
     /** 当前板滞标记（快照回读）。 */
     private var rigid: Boolean = false
 
+    /** 板滞是否已进入过；跃迁单次落账，避免同态二次累计。 */
+    private var rigidLatched: Boolean = false
+
     /** 当前质感（快照回读）。 */
     private var texture: Float = 0f
 
@@ -131,18 +134,22 @@ class InkdaubHost {
         rawLayers = n
 
         recomputeTexture()
-        rigid = texture < RIGID_GATE
+        val nowRigid = texture < RIGID_GATE
+        val rigidTurnedOn = nowRigid && !rigidLatched
+        rigidLatched = nowRigid
+        rigid = nowRigid
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkdaubMark.CLAMPED
             }
-            rigid -> {
+            rigidTurnedOn -> {
                 degraded = true
                 stats = stats.copy(rigidCount = stats.rigidCount + 1)
                 lastMark = InkdaubMark.RIGID
             }
+            rigid -> lastMark = InkdaubMark.RIGID
             else -> lastMark = InkdaubMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -176,18 +183,22 @@ class InkdaubHost {
         rawBuildup = b
 
         recomputeTexture()
-        rigid = texture < RIGID_GATE
+        val nowRigid = texture < RIGID_GATE
+        val rigidTurnedOn = nowRigid && !rigidLatched
+        rigidLatched = nowRigid
+        rigid = nowRigid
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkdaubMark.CLAMPED
             }
-            rigid -> {
+            rigidTurnedOn -> {
                 degraded = true
                 stats = stats.copy(rigidCount = stats.rigidCount + 1)
                 lastMark = InkdaubMark.RIGID
             }
+            rigid -> lastMark = InkdaubMark.RIGID
             else -> lastMark = InkdaubMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -200,6 +211,7 @@ class InkdaubHost {
         buildup = 0f
         layersKnown = false
         rigid = false
+        rigidLatched = false
         texture = 0f
         rawLayers = null
         rawBuildup = null

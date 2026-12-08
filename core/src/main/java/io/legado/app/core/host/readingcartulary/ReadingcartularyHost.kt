@@ -126,9 +126,9 @@ class ReadingcartularyHost {
         val clamped = n < CHARTER_MIN || n > CHARTER_MAX
         charterCount = n.coerceIn(CHARTER_MIN, CHARTER_MAX)
         rawCharters = n
-        rawDepth = indexDepth
 
         recomputeRetrieval()
+        // 卷宗事件只读回读失序标记；失序计数由索引深事件落账，避免同态双计。
         disordered = indexDepth <= DISORDER_DEPTH && charterCount > DISORDER_CHARTERS
         when {
             clamped -> {
@@ -136,11 +136,7 @@ class ReadingcartularyHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcartularyMark.CLAMPED
             }
-            disordered -> {
-                degraded = true
-                stats = stats.copy(disorderedCount = stats.disorderedCount + 1)
-                lastMark = ReadingcartularyMark.DISORDERED
-            }
+            disordered -> lastMark = ReadingcartularyMark.DISORDERED
             else -> lastMark = ReadingcartularyMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

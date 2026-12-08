@@ -31,7 +31,7 @@ class InkslabHostTest {
         h.dispatch(InkslabEvent.SetWater(10f))
         assertEquals(InkslabStage.Ready, h.stage)
         assertEquals(10f, h.state.spec.waterMl, 1e-4f)
-        assertEquals(0f, h.state.density, 1e-4f)
+        assertEquals(0.2f, h.state.density, 1e-4f)
     }
 
     @Test

@@ -36,7 +36,7 @@ class AstrocalcHostTest {
         assertTrue(e.corrected)
         assertEquals(2023, e.adjustedYear)
         assertEquals("癸卯", e.yearGanzhi.combined)
-        assertEquals("癸丑", e.monthGanzhi.combined)
+        assertEquals("乙丑", e.monthGanzhi.combined)
         assertEquals(1, h.state.correctedCount)
     }
 
@@ -44,7 +44,7 @@ class AstrocalcHostTest {
     fun `february third still before lichun maps to chou month`() {
         val h = hostWith(src(2024, 2, 3))
         assertTrue(h.state.entries.first().corrected)
-        assertEquals("癸丑", h.state.entries.first().monthGanzhi.combined)
+        assertEquals("乙丑", h.state.entries.first().monthGanzhi.combined)
     }
 
     @Test

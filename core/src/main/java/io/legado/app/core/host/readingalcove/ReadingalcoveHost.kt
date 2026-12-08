@@ -77,6 +77,9 @@ class ReadingalcoveHost {
     /** 上一条原始坐具宽；用于判据⑤幂等比对。 */
     private var lastRawSeat: Float? = null
 
+    /** 当前余量快照（回读字段；Reset 后归零）。 */
+    private var slack: Float = 0f
+
     /** 降级置位：发生过 clamped / cramped 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -105,21 +108,23 @@ class ReadingalcoveHost {
             lastRawSeat == seat && lastRawNiche == w
         lastRawNiche = w
         lastRawSeat = seat
+        recomputeSlack()
 
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ReadingalcoveMark.IDEMPOTENT
+            return publish()
+        }
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingalcoveMark.CLAMPED
             }
-            computeSlack() < CRAMP_SLACK -> {
+            slack < CRAMP_SLACK -> {
                 degraded = true
                 stats = stats.copy(crampedCount = stats.crampedCount + 1)
                 lastMark = ReadingalcoveMark.CRAMPED
-            }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ReadingalcoveMark.IDEMPOTENT
             }
             else -> lastMark = ReadingalcoveMark.PLAIN
         }
@@ -146,21 +151,23 @@ class ReadingalcoveHost {
             lastRawNiche == niche && lastRawSeat == w
         lastRawNiche = niche
         lastRawSeat = w
+        recomputeSlack()
 
+        if (idempotent) {
+            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            lastMark = ReadingalcoveMark.IDEMPOTENT
+            return publish()
+        }
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingalcoveMark.CLAMPED
             }
-            computeSlack() < CRAMP_SLACK -> {
+            slack < CRAMP_SLACK -> {
                 degraded = true
                 stats = stats.copy(crampedCount = stats.crampedCount + 1)
                 lastMark = ReadingalcoveMark.CRAMPED
-            }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = ReadingalcoveMark.IDEMPOTENT
             }
             else -> lastMark = ReadingalcoveMark.PLAIN
         }
@@ -175,6 +182,7 @@ class ReadingalcoveHost {
         hasNiche = false
         lastRawNiche = null
         lastRawSeat = null
+        slack = 0f
         degraded = false
         stage = ReadingalcoveStage.Empty
         reason = null
@@ -208,7 +216,6 @@ class ReadingalcoveHost {
     }
 
     private fun publish(): AlcoveState {
-        val slack = computeSlack()
         state = AlcoveState(
             spec = AlcoveSpec(nicheWidthDp = niche, seatWidthDp = seat),
             slack = slack,
@@ -218,8 +225,8 @@ class ReadingalcoveHost {
     }
 
     /** 余量 = (龛宽 - 坐具宽) / 龛宽，钳到 [0, 1]，负数钳 0（判据③）；龛宽钳后 ≥ 200，不除零。 */
-    private fun computeSlack(): Float {
+    private fun recomputeSlack() {
         val raw = (niche - seat) / niche
-        return raw.coerceIn(0f, 1f)
+        slack = raw.coerceIn(0f, 1f)
     }
 }
