@@ -200,4 +200,22 @@ class InkchineseinkHostTest {
         val emptySnap = InkchineseinkStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names soot field`() {
+        val h = InkchineseinkHost()
+        h.dispatch(InkchineseinkEvent.SetSoot(Float.NaN))
+        assertTrue(h.reason!!.contains("松烟"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkchineseinkHost()
+        h.dispatch(InkchineseinkEvent.SetSoot(0.5f))
+        h.dispatch(InkchineseinkEvent.SetGlue(Float.POSITIVE_INFINITY))
+        h.dispatch(InkchineseinkEvent.Reset)
+        assertEquals(InkchineseinkStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkchineseinkMark.PLAIN, h.lastMark)
+    }
 }

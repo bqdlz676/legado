@@ -153,4 +153,21 @@ class InkchalkHostTest {
         val emptySnap = InkchalkStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names calcite field`() {
+        val h = InkchalkHost()
+        h.dispatch(InkchalkEvent.SetCalcite(Float.NaN))
+        assertTrue(h.reason!!.contains("纯度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkchalkHost()
+        h.dispatch(InkchalkEvent.SetCalcite(Float.POSITIVE_INFINITY))
+        h.dispatch(InkchalkEvent.Reset)
+        assertEquals(InkchalkStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkchalkMark.PLAIN, h.lastMark)
+    }
 }

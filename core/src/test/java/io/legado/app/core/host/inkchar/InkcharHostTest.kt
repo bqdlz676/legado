@@ -168,4 +168,22 @@ class InkcharHostTest {
         assertEquals(InkcharStage.Failed, h.stage)
         assertEquals(2, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `failed reason names area field`() {
+        val h = InkcharHost()
+        h.dispatch(InkcharEvent.SetArea(Float.NaN))
+        assertTrue(h.reason!!.contains("面积占比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcharHost()
+        h.dispatch(InkcharEvent.SetArea(0.5f))
+        h.dispatch(InkcharEvent.SetScorch(Float.POSITIVE_INFINITY))
+        h.dispatch(InkcharEvent.Reset)
+        assertEquals(InkcharStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcharMark.PLAIN, h.lastMark)
+    }
 }
