@@ -154,21 +154,21 @@ class JamblowblankHostTest {
     }
 
     @Test
-    fun tiny speed raised to minimum() {
+    fun `tiny speed raised to minimum`() {
         val host = JamblowblankHost()
         val result = host.inspect(spec(0.6, 1e-13, 0.25))
         assertEquals(JamblowblankHost.SPEED_MIN, result.repairedSpeed, 1e-9)
     }
 
     @Test
-    fun huge area clamped to maximum() {
+    fun `huge area clamped to maximum`() {
         val host = JamblowblankHost()
         val result = host.inspect(spec(0.6, 240.0, 2e15))
         assertEquals(JamblowblankHost.AREA_MAX, result.repairedArea, 1e-9)
     }
 
     @Test
-    fun stats entry count and repaired field count() {
+    fun `stats entry count and repaired field count`() {
         val host = JamblowblankHost()
         host.inspect(spec(Double.NaN, Double.NaN, Double.NaN))
         val stats = host.stats()
@@ -177,7 +177,7 @@ class JamblowblankHostTest {
     }
 
     @Test
-    fun dispatch inspect action produces report() {
+    fun `dispatch inspect action produces report`() {
         val host = JamblowblankHost()
         val result = host.dispatch(JamblowblankAction.Inspect(spec(0.6, 240.0, 0.25)))
         assertEquals(BlankKind.NORMAL, result.kind)
@@ -185,7 +185,7 @@ class JamblowblankHostTest {
     }
 
     @Test
-    fun repaired entries carry three fields() {
+    fun `repaired entries carry three fields`() {
         val host = JamblowblankHost()
         host.inspect(spec(-0.3, 240.0, 0.25))
         assertEquals(3, host.repairedEntries().size)

@@ -109,14 +109,14 @@ class DoumarkHostTest {
 
     // 对账 · 最大标注位置回查；无标注回 -1 而不是缺省值。
     @Test
-    fun maxPos returns largest or minus one() {
+    fun `maxPos returns largest or minus one`() {
         assertEquals(5, host.maxPos(listOf(3, 1, 5)))
         assertEquals(-1, host.maxPos(emptyList()))
     }
 
     // 对账 · 无标注与空原文分别进 empty/failed 计数。
     @Test
-    fun stats empty and failed counts() {
+    fun `stats empty and failed counts`() {
         val empty = DoumarkStats.of(host.apply(DoumarkInput("甲乙", emptyList())))
         val failed = DoumarkStats.of(host.apply(DoumarkInput("", listOf(0))))
         assertEquals(1, empty.emptyCount)

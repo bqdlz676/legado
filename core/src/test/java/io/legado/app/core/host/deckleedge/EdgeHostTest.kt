@@ -161,7 +161,7 @@ class EdgeHostTest {
 
     // 对账 · 页高三十九低于四十档，固定四点、间距取整数商。
     @Test
-    fun pageHeightThirtyNine uses fixed points() {
+    fun `pageHeightThirtyNine uses fixed points`() {
         val profile = readyProfile(depth = 4, pageHeight = 39)
         assertEquals(4, profile.samplePoints)
         assertEquals(9, profile.peakSpacing)
@@ -169,7 +169,7 @@ class EdgeHostTest {
 
     // 对账 · 降级件仍计入轮廓条数，其限深标记同样进限深计数。
     @Test
-    fun degraded profile counts toward profiled and limited() {
+    fun `degraded profile counts toward profiled and limited`() {
         val stats = EdgeStats()
         val state = host.evaluate(2000, 960, 1L)
         assertTrue(state is EdgeState.Degraded)

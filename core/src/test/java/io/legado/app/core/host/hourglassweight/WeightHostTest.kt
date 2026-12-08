@@ -194,7 +194,7 @@ class WeightHostTest {
 
     // 对账 · 按标识回查条目；归一极值区间回查最小最大误差与时长。
     @Test
-    fun find by id and normal range bounds() {
+    fun `find by id and normal range bounds`() {
         val conclusion = host.evaluate(sample(), WeightScheme.BALANCED, 3)
         assertEquals("C", host.findById(conclusion.entries, "C")!!.id)
         val range = host.normalRange(sample())
@@ -206,7 +206,7 @@ class WeightHostTest {
 
     // 对账 · 有效率与 TopK 容量：三条全有效、全量取回，比率均为一。
     @Test
-    fun validity rate and topk capacity full() {
+    fun `validity rate and topk capacity full`() {
         val conclusion = host.evaluate(sample(), WeightScheme.BALANCED, 3)
         val report = stats.analyze(conclusion)
         assertEquals(1.0, report.validityRate, 1e-9)

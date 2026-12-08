@@ -164,7 +164,7 @@ class WashHostTest {
 
     // 对账 · 降级件仍计入轮廓条数并累计累计色差与建议次数。
     @Test
-    fun degraded profile counts toward profiled and totals() {
+    fun `degraded profile counts toward profiled and totals`() {
         val stats = WashStats()
         stats.record(host.evaluate(8, 100, 1L))
         stats.record(host.evaluate(2, 100, 1L))
@@ -175,7 +175,7 @@ class WashHostTest {
 
     // 对账 · 已停洗件优先停洗、不再进接近降级；停洗标记进停洗计数。
     @Test
-    fun stopped profile stays ready and counts stop() {
+    fun `stopped profile stays ready and counts stop`() {
         val stats = WashStats()
         val state = host.evaluate(20, 100, 1L)
         assertTrue(state is WashState.Ready)
