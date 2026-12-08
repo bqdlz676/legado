@@ -193,6 +193,7 @@ class PotterybowlformHostTest {
         val batch = host.measureAll(listOf(validSpec, PotterybowlformSpec(0.0, 0.0, 0.0)))
         assertEquals(2, batch.size)
         assertEquals(2, host.summarizeAll(batch).size)
-        assertTrue(host.state() is PotterybowlformState.Ready)
+        // why：measureAll 逐条经 measure 刷新 currentState（PotterybowlformHost.kt L29-33、L54-55），第二条零规格落 Invalid，末态随最后一条为 Invalid；旧值为旧主件行为。
+        assertTrue(host.state() is PotterybowlformState.Invalid)
     }
 }

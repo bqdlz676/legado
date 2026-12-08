@@ -173,7 +173,8 @@ class InksmokeHostTest {
         val h = InksmokeHost()
         h.dispatch(InksmokeEvent.SetWisps(4))
         h.dispatch(InksmokeEvent.SetDispersion(Float.NaN))
-        assertTrue(h.reason!!.contains("墨散度"))
+        val reason = requireNotNull(h.reason) { "failed reason names dispersion field 用例应产出 reason" }
+        assertTrue(reason.contains("墨散度"))
     }
 
     @Test

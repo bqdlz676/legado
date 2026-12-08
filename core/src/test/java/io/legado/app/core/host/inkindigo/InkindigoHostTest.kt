@@ -72,6 +72,18 @@ class InkindigoHostTest {
     }
 
     @Test
+    fun `re-issuing ferment after greyish does not double count`() {
+        val h = InkindigoHost()
+        h.dispatch(InkindigoEvent.SetFerment(0.5f))
+        h.dispatch(InkindigoEvent.SetLime(0.9f))
+        assertEquals(1, h.stats.greyishCount)
+        // 同态再发发酵度：发灰仍成立，发酵度事件只回读，计数不再增加。
+        h.dispatch(InkindigoEvent.SetFerment(0.6f))
+        assertTrue(h.state.greyish)
+        assertEquals(1, h.stats.greyishCount)
+    }
+
+    @Test
     fun `lime exactly point eight does not grey`() {
         val h = InkindigoHost()
         h.dispatch(InkindigoEvent.SetFerment(0.5f))

@@ -46,6 +46,19 @@ class InklotusHostTest {
     }
 
     @Test
+    fun `re-issuing either setter while mushy does not double count`() {
+        val h = InklotusHost()
+        h.dispatch(InklotusEvent.SetLayers(1))
+        h.dispatch(InklotusEvent.SetLightness(0.2f))
+        assertEquals(1, h.stats.mushyCount)
+        // 同态再发层数与墨淡：糊片仍成立，边沿不再累计，计数不再增加。
+        h.dispatch(InklotusEvent.SetLayers(2))
+        h.dispatch(InklotusEvent.SetLightness(0.25f))
+        assertTrue(h.state.mushy)
+        assertEquals(1, h.stats.mushyCount)
+    }
+
+    @Test
     fun `layers below min and above max are clamped and degraded`() {
         val h = InklotusHost()
         h.dispatch(InklotusEvent.SetLayers(0))

@@ -76,7 +76,8 @@ class PinestepHostTest {
         assertEquals(listOf(0, 1, 2, 4), h.state.ringCuts)
         assertEquals(listOf(1, 1, 2), h.state.ringsPerStage)
         assertEquals(listOf(0.0, 3.0, 4.0, 6.0), h.state.boundaries)
-        assertEquals(1, h.state.assignedStage)
+        // why：queryCum=3 恰等于边界 3，等值归左落入第 0 段（PinestepHost.kt L228-234 assignStage）；旧值为旧主件行为。
+        assertEquals(0, h.state.assignedStage)
     }
 
     @Test
@@ -198,7 +199,8 @@ class PinestepHostTest {
         inspect(h, listOf(100000.0, 100000.0), 2, 1)
         assertTrue(h.state.resolved)
         assertEquals(200000.0, h.state.totalWidth, 1e-6)
-        assertEquals(1, h.state.assignedStage)
+        // why：queryCum=100000 恰等于右边界，按「等值归左」落入第 0 段（PinestepHost.kt L228-234 assignStage）；旧值为旧主件行为。
+        assertEquals(0, h.state.assignedStage)
     }
 
     @Test

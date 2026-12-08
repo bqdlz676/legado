@@ -152,7 +152,8 @@ class PaperPasteStepHostTest {
         assertEquals(null, done.next)
         assertTrue(done.remaining.isEmpty())
 
-        assertEquals(PasteStep.FRAME, host.nextStage(1))
+        // why：plan(1) 当前阶为 FRAME（层数 1≤边界2，PaperPasteStepHost.kt L42），next 取序号大于 FRAME 的第一阶 PASTE（L111-114）；旧值为旧主件行为。
+        assertEquals(PasteStep.PASTE, host.nextStage(1))
         assertEquals(listOf(PasteStep.SPLIT, PasteStep.FRAME, PasteStep.PASTE, PasteStep.PAINT, PasteStep.CANDLE), host.flowOrder())
         assertEquals(4, host.gapBetween(PasteStep.SPLIT, PasteStep.CANDLE))
     }

@@ -167,7 +167,8 @@ class InkcraneHostTest {
         h.dispatch(InkcraneEvent.SetNeck(50f))
         h.dispatch(InkcraneEvent.SetDensity(Float.POSITIVE_INFINITY))
         assertEquals(InkcraneStage.Failed, h.stage)
-        assertTrue(h.reason!!.contains("墨浓"))
+        val reason = requireNotNull(h.reason) { "non finite density 用例应产出 reason" }
+        assertTrue(reason.contains("墨浓"))
         h.dispatch(InkcraneEvent.SetNeck(50f))
         assertEquals(1, h.stats.rejectedCount)
         assertEquals(InkcraneMark.REJECTED, h.lastMark)

@@ -172,7 +172,8 @@ class InkrealgarHostTest {
     fun `failed reason names realgar field`() {
         val h = InkrealgarHost()
         h.dispatch(InkrealgarEvent.SetRealgar(Float.NaN))
-        assertTrue(h.reason!!.contains("雄黄量"))
+        val reason = requireNotNull(h.reason) { "failed reason names realgar field 用例应产出 reason" }
+        assertTrue(reason.contains("雄黄量"))
     }
 
     @Test
@@ -180,7 +181,8 @@ class InkrealgarHostTest {
         val h = InkrealgarHost()
         h.dispatch(InkrealgarEvent.SetRealgar(30f))
         h.dispatch(InkrealgarEvent.SetWine(Float.NaN))
-        assertTrue(h.reason!!.contains("酒研比"))
+        val reason = requireNotNull(h.reason) { "failed reason names wine field 用例应产出 reason" }
+        assertTrue(reason.contains("酒研比"))
     }
 
     @Test

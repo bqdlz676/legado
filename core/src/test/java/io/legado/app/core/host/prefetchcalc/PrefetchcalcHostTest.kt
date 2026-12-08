@@ -26,9 +26,11 @@ class PrefetchcalcHostTest {
     @Test
     fun `priority orders by saved benefit desc`() {
         val h = estimate(listOf(EstimateRule(0, 600, false), EstimateRule(1, 900, false)))
-        assertEquals(9000, h.state.entries[1].savedMs)
-        assertEquals(1, h.state.entries[1].priority)
-        assertEquals(2, h.state.entries[0].priority)
+        // why：rank 按 savedMs 降序、并列按下标升序（PrefetchcalcHost.kt L94-95），9000 收益最高落 entries[0]、priority 1；6000 落 entries[1]、priority 2；旧值为旧主件行为。
+        assertEquals(9000, h.state.entries[0].savedMs)
+        assertEquals(1, h.state.entries[0].priority)
+        assertEquals(6000, h.state.entries[1].savedMs)
+        assertEquals(2, h.state.entries[1].priority)
     }
 
     @Test

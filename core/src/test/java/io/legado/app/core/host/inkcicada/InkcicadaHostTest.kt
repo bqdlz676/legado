@@ -78,6 +78,19 @@ class InkcicadaHostTest {
     }
 
     @Test
+    fun `re-issuing either setter while smeared does not double count`() {
+        val h = InkcicadaHost()
+        h.dispatch(InkcicadaEvent.SetPressure(1f))
+        h.dispatch(InkcicadaEvent.SetWet(1f))
+        assertEquals(1, h.stats.smearedCount)
+        // 同态再发笔压与墨湿：糊翼仍成立，边沿不再累计，计数不再增加。
+        h.dispatch(InkcicadaEvent.SetPressure(0.9f))
+        h.dispatch(InkcicadaEvent.SetWet(0.9f))
+        assertTrue(h.state.smeared)
+        assertEquals(1, h.stats.smearedCount)
+    }
+
+    @Test
     fun `smear boundary excludes exactly zero three five clarity`() {
         val h = InkcicadaHost()
         h.dispatch(InkcicadaEvent.SetPressure(0.2f))

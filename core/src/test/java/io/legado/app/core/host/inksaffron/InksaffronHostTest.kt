@@ -193,7 +193,8 @@ class InksaffronHostTest {
     fun `failed reason names ratio field`() {
         val h = InksaffronHost()
         h.dispatch(InksaffronEvent.SetRatio(Float.NaN))
-        assertTrue(h.reason!!.contains("花丝占比"))
+        val reason = requireNotNull(h.reason) { "failed reason names ratio field 用例应产出 reason" }
+        assertTrue(reason.contains("花丝占比"))
     }
 
     @Test

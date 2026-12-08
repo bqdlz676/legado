@@ -79,6 +79,18 @@ class InkochreHostTest {
     }
 
     @Test
+    fun `re-issuing iron after dulled does not double count`() {
+        val h = InkochreHost()
+        h.dispatch(InkochreEvent.SetIron(0.5f))
+        h.dispatch(InkochreEvent.SetTemp(701))
+        assertEquals(1, h.stats.dulledCount)
+        // 同态再发含铁：发暗仍成立，含铁事件只回读，计数不再增加。
+        h.dispatch(InkochreEvent.SetIron(0.6f))
+        assertTrue(h.state.dulled)
+        assertEquals(1, h.stats.dulledCount)
+    }
+
+    @Test
     fun `temp exactly seven hundred does not dull`() {
         val h = InkochreHost()
         h.dispatch(InkochreEvent.SetIron(0.5f))

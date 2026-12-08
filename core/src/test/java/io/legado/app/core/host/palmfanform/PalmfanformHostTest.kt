@@ -138,7 +138,8 @@ class PalmfanformHostTest {
     fun `模型派生查询与摘要口径一致`() {
         val m = host.compute(20.0, 10.0, 12)
         assertEquals(10.0 * Math.PI / 12.0, m.ribSpacing(), 1e-6)
-        assertEquals(10.0 * Math.PI / 2.0, m.arcLength(), 1e-6)
+        // why：半圆弧长口径为 π·r（r=径/2=10），主件 PalmfanformModel.kt L107-109；旧值为旧主件行为。
+        assertEquals(10.0 * Math.PI, m.arcLength(), 1e-6)
         assertEquals(m.area / 12.0, m.areaPerRib(), 1e-6)
         assertTrue(!m.isLargeFan())
         assertTrue(m.isLightHandle())
@@ -157,7 +158,8 @@ class PalmfanformHostTest {
         assertEquals(FORM_ERR_HANDLE, host.validate(20.0, -1.0, 12))
         assertEquals(FORM_ERR_RIBS, host.validate(20.0, 10.0, 0))
 
-        assertEquals(10.0 * Math.PI / 2.0, host.arcLength(20.0), 1e-6)
+        // why：arcLength(径20) 按 π·d/2=π·r，r=10，主件 PalmfanformHost.kt L92-94；旧值为旧主件行为。
+        assertEquals(10.0 * Math.PI, host.arcLength(20.0), 1e-6)
         assertEquals(0.0, host.arcLength(0.0), 1e-9)
         assertEquals(2, host.leafBudget(157.0))
         assertEquals(0, host.leafBudget(0.0))
@@ -177,6 +179,7 @@ class PalmfanformHostTest {
         assertEquals(0, collector.largeFanCount(items))
         assertEquals(1, collector.lightHandleCount(items))
         assertEquals(2, collector.totalLeaves(items))
-        assertEquals(10.0 * Math.PI / 2.0, collector.totalArc(items), 1e-6)
+        // why：totalArc 汇总唯一合法条目（径20，r=10）的半圆弧长 π·r=10π，与主件 arcLength 口径一致；旧值为旧主件行为。
+        assertEquals(10.0 * Math.PI, collector.totalArc(items), 1e-6)
     }
 }

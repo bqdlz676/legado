@@ -148,7 +148,8 @@ class InkRippleHostTest {
     fun `failed reason names coordinate field`() {
         val h = InkRippleHost()
         h.dispatch(RippleEvent.Drop(Float.NaN, 0.5f, 1L))
-        assertTrue(h.reason!!.contains("落点坐标"))
+        val reason = requireNotNull(h.reason) { "failed reason names coordinate field 用例应产出 reason" }
+        assertTrue(reason.contains("落点坐标"))
     }
 
     @Test

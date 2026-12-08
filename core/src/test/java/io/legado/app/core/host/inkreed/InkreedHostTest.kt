@@ -170,7 +170,8 @@ class InkreedHostTest {
         val h = InkreedHost()
         h.dispatch(InkreedEvent.SetStalks(10))
         h.dispatch(InkreedEvent.SetWetness(Float.NaN))
-        assertTrue(h.reason!!.contains("墨润"))
+        val reason = requireNotNull(h.reason) { "failed reason names wetness field 用例应产出 reason" }
+        assertTrue(reason.contains("墨润"))
     }
 
     @Test

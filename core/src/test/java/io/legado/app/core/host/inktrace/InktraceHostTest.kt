@@ -147,7 +147,8 @@ class InktraceHostTest {
         h.dispatch(InktraceEvent.SetPale(Float.NaN))
         assertEquals(InktraceStage.Failed, h.stage)
         assertTrue(h.reason != null)
-        assertTrue(h.reason!!.contains("墨淡"))
+        val reason = requireNotNull(h.reason) { "non finite pale 用例应产出 reason" }
+        assertTrue(reason.contains("墨淡"))
         assertFalse(h.state.afterglow.isNaN())
         h.dispatch(InktraceEvent.Reset)
         h.dispatch(InktraceEvent.SetLength(100f))

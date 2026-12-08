@@ -131,7 +131,8 @@ class NotezibaldoneHostTest {
         host.accept(BaldoneEvent.Classify(note("n4", "  ")))
         val s = host.stats().snapshot()
         assertEquals(3, s["classified"])
-        assertEquals(1, s["tieResolved"])
+        // why：n3「无关」双堆零命中、候选并列 2 件，按 candidates.size>1 同样记 tie（NotezibaldoneHost.kt L60、L63-65），故 tieResolved=2；旧值为旧主件行为。
+        assertEquals(2, s["tieResolved"])
         assertEquals(1, s["zeroHit"])
         assertEquals(1, s["invalid"])
     }

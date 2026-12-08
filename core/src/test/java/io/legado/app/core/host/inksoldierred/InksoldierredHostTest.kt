@@ -190,7 +190,8 @@ class InksoldierredHostTest {
         val h = InksoldierredHost()
         h.dispatch(SoldierredEvent.SetWoad(9))
         h.dispatch(SoldierredEvent.SetAlum(Float.NaN))
-        assertTrue(h.reason!!.contains("明矾比"))
+        val reason = requireNotNull(h.reason) { "failed reason names alum field 用例应产出 reason" }
+        assertTrue(reason.contains("明矾比"))
     }
 
     @Test

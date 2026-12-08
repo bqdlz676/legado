@@ -183,7 +183,8 @@ class InkshadeHostTest {
     fun `failed reason names area field`() {
         val h = InkshadeHost()
         h.dispatch(InkshadeEvent.SetArea(Float.NaN))
-        assertTrue(h.reason!!.contains("背光比"))
+        val reason = requireNotNull(h.reason) { "failed reason names area field 用例应产出 reason" }
+        assertTrue(reason.contains("背光比"))
     }
 
     @Test
@@ -191,7 +192,8 @@ class InkshadeHostTest {
         val h = InkshadeHost()
         h.dispatch(InkshadeEvent.SetArea(0.5f))
         h.dispatch(InkshadeEvent.SetGrayness(Float.NaN))
-        assertTrue(h.reason!!.contains("灰度"))
+        val reason = requireNotNull(h.reason) { "failed reason names grayness field 用例应产出 reason" }
+        assertTrue(reason.contains("灰度"))
     }
 
     @Test

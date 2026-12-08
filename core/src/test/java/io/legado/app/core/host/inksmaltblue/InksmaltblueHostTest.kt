@@ -160,14 +160,16 @@ class InksmaltblueHostTest {
     fun `failed reason names grain field`() {
         val h = InksmaltblueHost()
         h.dispatch(InksmaltblueEvent.SetGrain(Float.NaN))
-        assertTrue(h.reason!!.contains("玻璃粉粗细"))
+        val reason = requireNotNull(h.reason) { "failed reason names grain field 用例应产出 reason" }
+        assertTrue(reason.contains("玻璃粉粗细"))
     }
 
     @Test
     fun `failed reason names oil field`() {
         val h = InksmaltblueHost()
         h.dispatch(InksmaltblueEvent.SetOil(Float.NaN))
-        assertTrue(h.reason!!.contains("油量"))
+        val reason = requireNotNull(h.reason) { "failed reason names oil field 用例应产出 reason" }
+        assertTrue(reason.contains("油量"))
     }
 
     @Test

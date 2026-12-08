@@ -188,7 +188,8 @@ class Inkslate2HostTest {
         val h = Inkslate2Host()
         h.dispatch(Inkslate2Event.SetStone(10))
         h.dispatch(Inkslate2Event.SetGlue(Float.NaN))
-        assertTrue(h.reason!!.contains("胶比"))
+        val reason = requireNotNull(h.reason) { "failed reason names glue field 用例应产出 reason" }
+        assertTrue(reason.contains("胶比"))
     }
 
     @Test

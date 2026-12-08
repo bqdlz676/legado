@@ -208,7 +208,8 @@ class InkredochreHostTest {
     fun `failed reason names iron field`() {
         val h = InkredochreHost()
         h.dispatch(InkredochreEvent.SetIron(Float.NaN))
-        assertTrue(h.reason!!.contains("含铁量"))
+        val reason = requireNotNull(h.reason) { "failed reason names iron field 用例应产出 reason" }
+        assertTrue(reason.contains("含铁量"))
     }
 
     @Test

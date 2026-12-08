@@ -179,7 +179,8 @@ class InksmaltHostTest {
     fun `failed reason names cobalt field`() {
         val h = InksmaltHost()
         h.dispatch(InksmaltEvent.SetCobalt(Float.NaN))
-        assertTrue(h.reason!!.contains("钴料量"))
+        val reason = requireNotNull(h.reason) { "failed reason names cobalt field 用例应产出 reason" }
+        assertTrue(reason.contains("钴料量"))
     }
 
     @Test
@@ -187,7 +188,8 @@ class InksmaltHostTest {
         val h = InksmaltHost()
         h.dispatch(InksmaltEvent.SetCobalt(30f))
         h.dispatch(InksmaltEvent.SetTemp(Float.NaN))
-        assertTrue(h.reason!!.contains("烧成温"))
+        val reason = requireNotNull(h.reason) { "failed reason names temp field 用例应产出 reason" }
+        assertTrue(reason.contains("烧成温"))
     }
 
     @Test

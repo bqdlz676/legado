@@ -161,7 +161,8 @@ class InkslabHostTest {
     fun `failed reason names water field`() {
         val h = InkslabHost()
         h.dispatch(InkslabEvent.SetWater(Float.NaN))
-        assertTrue(h.reason!!.contains("水量"))
+        val reason = requireNotNull(h.reason) { "failed reason names water field 用例应产出 reason" }
+        assertTrue(reason.contains("水量"))
     }
 
     @Test

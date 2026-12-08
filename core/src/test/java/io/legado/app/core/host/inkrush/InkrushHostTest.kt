@@ -164,7 +164,8 @@ class InkrushHostTest {
         val h = InkrushHost()
         h.dispatch(InkrushEvent.SetClumps(6))
         h.dispatch(InkrushEvent.SetMomentum(Float.NaN))
-        assertTrue(h.reason!!.contains("墨势"))
+        val reason = requireNotNull(h.reason) { "failed reason names momentum field 用例应产出 reason" }
+        assertTrue(reason.contains("墨势"))
     }
 
     @Test
