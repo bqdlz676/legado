@@ -12,8 +12,6 @@ import io.legado.app.ui.map.crossing.model.TerrainFocus
 import io.legado.app.ui.map.crossing.model.TriggerDef
 import io.legado.app.ui.map.crossing.model.ArmyType
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -66,19 +64,19 @@ class TriggerEngineTest {
         val events = listOf(event(TriggerDef(turn = 3, null, null, null, null)))
         val army = listOf(corps("a"))
 
-        assertFalse(TriggerEngine.evaluate(events, army, turn = 2, fired = emptySet(), focus, gridN).isNotEmpty())
+        assertEquals(emptyList<TriggerEngine.Match>(), TriggerEngine.evaluate(events, army, turn = 2, fired = emptySet(), focus, gridN))
         val firedFirst = TriggerEngine.evaluate(events, army, turn = 3, fired = emptySet(), focus, gridN)
         assertEquals(1, firedFirst.size)
         // 已触发下标再次求值不得重复点燃。
         val firedAgain = TriggerEngine.evaluate(events, army, turn = 4, fired = setOf(firedFirst.first().index), focus, gridN)
-        assertTrue(firedAgain.isEmpty())
+        assertEquals(emptyList<TriggerEngine.Match>(), firedAgain)
     }
 
     @Test
     fun `兵力阈值低于才触发，高于不触发`() {
         val events = listOf(event(TriggerDef(null, "a", 3.0, null, null)))
         val strong = listOf(corps("a", strength = 5.0))
-        assertTrue(TriggerEngine.evaluate(events, strong, 1, emptySet(), focus, gridN).isEmpty())
+        assertEquals(emptyList<TriggerEngine.Match>(), TriggerEngine.evaluate(events, strong, 1, emptySet(), focus, gridN))
 
         val weak = listOf(corps("a", strength = 2.0))
         assertEquals(1, TriggerEngine.evaluate(events, weak, 1, emptySet(), focus, gridN).size)
@@ -91,25 +89,25 @@ class TriggerEngineTest {
         assertEquals(1, TriggerEngine.evaluate(events, wavering, 1, emptySet(), focus, gridN).size)
 
         val steady = listOf(corps("a", morale = Morale.STEADY))
-        assertTrue(TriggerEngine.evaluate(events, steady, 1, emptySet(), focus, gridN).isEmpty())
+        assertEquals(emptyList<TriggerEngine.Match>(), TriggerEngine.evaluate(events, steady, 1, emptySet(), focus, gridN))
     }
 
     @Test
     fun `绑定其他军队不触发`() {
         val events = listOf(event(TriggerDef(null, "b", null, null, null), target = "b"))
         val army = listOf(corps("a"))
-        assertTrue(TriggerEngine.evaluate(events, army, 1, emptySet(), focus, gridN).isEmpty())
+        assertEquals(emptyList<TriggerEngine.Match>(), TriggerEngine.evaluate(events, army, 1, emptySet(), focus, gridN))
     }
 
     @Test
     fun `多条件 AND 同时满足才触发`() {
         val events = listOf(event(TriggerDef(turn = 3, "a", 3.0, null, null)))
         val weak = listOf(corps("a", strength = 2.0))
-        assertTrue(TriggerEngine.evaluate(events, weak, 2, emptySet(), focus, gridN).isEmpty())
+        assertEquals(emptyList<TriggerEngine.Match>(), TriggerEngine.evaluate(events, weak, 2, emptySet(), focus, gridN))
         assertEquals(1, TriggerEngine.evaluate(events, weak, 3, emptySet(), focus, gridN).size)
 
         val strong = listOf(corps("a", strength = 5.0))
-        assertTrue(TriggerEngine.evaluate(events, strong, 3, emptySet(), focus, gridN).isEmpty())
+        assertEquals(emptyList<TriggerEngine.Match>(), TriggerEngine.evaluate(events, strong, 3, emptySet(), focus, gridN))
     }
 
     @Test

@@ -104,13 +104,13 @@ class CampaignBranchIsolationTest {
         val controller = CampaignController.load(NO_POINT_JSON, null)
         controller.step()
         val branch = controller.saveBranch()
-        assertTrue("无胜利点时计数表为空", branch.captureHold.isEmpty())
-        assertTrue("无胜利点时归属表为空", branch.pointHolders.isEmpty())
+        assertEquals(emptyMap<String, Int>(), branch.captureHold)
+        assertEquals(emptyMap<String, String>(), branch.pointHolders)
 
         controller.restoreBranch(branch)
         val again = controller.saveBranch()
-        assertTrue("恢复后计数表仍为空", again.captureHold.isEmpty())
-        assertTrue("恢复后归属表仍为空", again.pointHolders.isEmpty())
+        assertEquals(emptyMap<String, Int>(), again.captureHold)
+        assertEquals(emptyMap<String, String>(), again.pointHolders)
         controller.runToEnd(3)
     }
 
@@ -157,8 +157,8 @@ class CampaignBranchIsolationTest {
         )
         controller.restoreBranch(emptyBranch)
         val reopened = controller.saveBranch()
-        assertTrue("空军队存档计数表为空", reopened.captureHold.isEmpty())
-        assertTrue("空军队存档归属表为空", reopened.pointHolders.isEmpty())
+        assertEquals(emptyMap<String, Int>(), reopened.captureHold)
+        assertEquals(emptyMap<String, String>(), reopened.pointHolders)
         controller.step()
         controller.runToEnd(2)
     }
