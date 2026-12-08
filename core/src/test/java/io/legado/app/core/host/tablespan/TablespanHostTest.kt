@@ -190,4 +190,63 @@ class TablespanHostTest {
         assertEquals(1, snap["conflictCount"])
         assertTrue(TablespanStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains accumulated placed conflict success counters`() {
+        val h = TablespanHost()
+        h.dispatch(
+            TablespanEvent.Expand(
+                2, 2,
+                listOf(SpanInput(0, 0, 1, 2, "甲"), SpanInput(0, 1, 1, 1, "乙")),
+                1000L,
+            ),
+        )
+        h.dispatch(TablespanEvent.Reset)
+        assertEquals(TablespanStage.Empty, h.stage)
+        assertEquals(1, h.stats.eventTotal)
+        assertEquals(2, h.stats.placedCount)
+        assertEquals(1, h.stats.conflictCount)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `failed stage rejected expand does not grow success`() {
+        val h = TablespanHost()
+        h.dispatch(TablespanEvent.Expand(1, 1, listOf(SpanInput(0, 0, 2, 1, "甲")), 1000L))
+        h.dispatch(TablespanEvent.Expand(2, 2, listOf(SpanInput(0, 0, 1, 1, "乙")), 1000L))
+        assertEquals(2, h.stats.rejectedCount)
+        assertEquals(0, h.stats.successCount)
+    }
+
+    @Test
+    fun `empty spans counts success without placed conflict`() {
+        val h = TablespanHost()
+        h.dispatch(TablespanEvent.Expand(2, 2, emptyList(), 1000L))
+        assertEquals(1, h.stats.successCount)
+        assertEquals(0, h.stats.placedCount)
+        assertEquals(0, h.stats.conflictCount)
+    }
+
+    @Test
+    fun `mixed batch tally matches expands`() {
+        val h = TablespanHost()
+        h.dispatch(
+            TablespanEvent.Expand(
+                2, 2,
+                listOf(SpanInput(0, 0, 1, 2, "甲"), SpanInput(0, 1, 1, 1, "乙")),
+                1000L,
+            ),
+        )
+        h.dispatch(
+            TablespanEvent.Expand(
+                2, 2,
+                listOf(SpanInput(0, 0, 1, 1, "甲"), SpanInput(1, 1, 1, 1, "乙")),
+                2000L,
+            ),
+        )
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(4, h.stats.placedCount)
+        assertEquals(1, h.stats.conflictCount)
+        assertEquals(2, h.stats.successCount)
+    }
 }

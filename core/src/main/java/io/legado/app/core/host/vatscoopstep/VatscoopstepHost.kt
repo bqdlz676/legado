@@ -37,7 +37,11 @@ class VatscoopstepHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么事件收口在这一个分派：量程预检、分阶归属与烂浆降级只此一处改内部结论，
+     * 外部不就地改阶位与原因码，保证 Ready/Degraded/Empty/Failed 四态迁移与分阶口径一致。
+     */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

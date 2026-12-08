@@ -6,7 +6,11 @@ package io.legado.app.core.host.vatchamberblank
  */
 class VatChamberBlankHost {
 
-    /** 兜底主入口：按场景分派到对应归一化分支，再挂边界复核报告；返回值字段全部非空有限。 */
+    /**
+     * 兜底主入口：按场景分派到对应归一化分支，再挂边界复核报告；返回值字段全部非空有限。
+     * 为什么分派与复核收口在这一个入口：各场景归一化限值与边界回查只此一处串起来，
+     * 避免场景分支各自校验造成口径漂移，上层拿到的结果字段必然在档。
+     */
     fun triage(input: BlankInput): BlankResult {
         val result = when (input.kind) {
             BlankKind.EMPTY_VAT -> emptyVat(input.feedKg, input.kojiRatio, input.agingDays)

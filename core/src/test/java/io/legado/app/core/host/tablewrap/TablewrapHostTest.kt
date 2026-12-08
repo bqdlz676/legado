@@ -141,4 +141,44 @@ class TablewrapHostTest {
         assertEquals(1, snap["truncatedCount"])
         assertTrue(TablewrapStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains accumulated wrap success counters`() {
+        val h = TablewrapHost()
+        h.dispatch(TablewrapEvent.Wrap("abcdef", 4, 3, 1000L))
+        h.dispatch(TablewrapEvent.Reset)
+        assertEquals(TablewrapStage.Empty, h.stage)
+        assertEquals(1, h.stats.eventTotal)
+        assertEquals(1, h.stats.wrapCount)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `failed stage rejected wrap does not grow success`() {
+        val h = TablewrapHost()
+        h.dispatch(TablewrapEvent.Wrap("abc", 0, 3, 1000L))
+        h.dispatch(TablewrapEvent.Wrap("abc", 4, 3, 1000L))
+        assertEquals(2, h.stats.rejectedCount)
+        assertEquals(0, h.stats.successCount)
+    }
+
+    @Test
+    fun `empty text counts success without wrap truncated`() {
+        val h = TablewrapHost()
+        h.dispatch(TablewrapEvent.Wrap("", 4, 3, 1000L))
+        assertEquals(1, h.stats.successCount)
+        assertEquals(0, h.stats.wrapCount)
+        assertEquals(0, h.stats.truncatedCount)
+    }
+
+    @Test
+    fun `mixed batch tally matches wraps`() {
+        val h = TablewrapHost()
+        h.dispatch(TablewrapEvent.Wrap("abcdefgh", 2, 2, 1000L))
+        h.dispatch(TablewrapEvent.Wrap("abcd", 4, 3, 2000L))
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(2, h.stats.wrapCount)
+        assertEquals(1, h.stats.truncatedCount)
+        assertEquals(2, h.stats.successCount)
+    }
 }

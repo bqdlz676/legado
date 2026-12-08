@@ -21,7 +21,11 @@ class TablespanHost {
 
     private var grids: List<SpanGrid> = emptyList()
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么事件收口在这一个分派：区间占位、冲突归属与同标签重复识别只此一处改内部网格，
+     * 外部不就地改占位格与冲突标记，保证 Ready/Degraded/Empty/Failed 四态迁移与占位口径一致。
+     */
     fun dispatch(event: TablespanEvent): SpanState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
