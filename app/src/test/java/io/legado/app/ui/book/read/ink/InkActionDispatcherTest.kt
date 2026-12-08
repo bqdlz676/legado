@@ -159,8 +159,8 @@ class InkActionDispatcherTest {
             Action.OpenRelation("孔子"),
         )
         actions.forEach { action ->
-            assertTrue(InkActionDispatcher.canDispatch(action, ContextAnchor))
-            assertTrue(InkActionDispatcher.route(action, ContextAnchor) != null)
+            assertEquals(true, InkActionDispatcher.canDispatch(action, ContextAnchor))
+            assertNotNull(InkActionDispatcher.route(action, ContextAnchor))
         }
     }
 }

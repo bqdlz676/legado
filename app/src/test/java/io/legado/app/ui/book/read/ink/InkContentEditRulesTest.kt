@@ -18,30 +18,26 @@ class InkContentEditRulesTest {
 
     @Test
     fun `正文逐字比对 首尾空白改动也算脏`() {
-        assertTrue(InkContentEditRules.contentDirty("原文", "原文 "))
+        assertEquals(true, InkContentEditRules.contentDirty("原文", "原文 "))
         assertFalse(InkContentEditRules.contentDirty("原文", "原文"))
     }
 
     @Test
     fun `标题 trim 后比对 首尾空白不算改动`() {
-        assertTrue(InkContentEditRules.titleDirty("旧标题", "新标题"))
+        assertEquals(true, InkContentEditRules.titleDirty("旧标题", "新标题"))
         assertFalse(InkContentEditRules.titleDirty("旧标题", " 旧标题 "))
     }
 
     @Test
     fun `整体脏数据 正文或标题任一变动即脏`() {
-        assertTrue(
-            InkContentEditRules.isDirty(
-                contentBaseline = "正文", contentCurrent = "正文改",
-                titleBaseline = "标题", titleCurrent = "标题",
-            ),
-        )
-        assertTrue(
-            InkContentEditRules.isDirty(
-                contentBaseline = "正文", contentCurrent = "正文",
-                titleBaseline = "标题", titleCurrent = "标题改",
-            ),
-        )
+        assertEquals(true, InkContentEditRules.isDirty(
+            contentBaseline = "正文", contentCurrent = "正文改",
+            titleBaseline = "标题", titleCurrent = "标题",
+        ))
+        assertEquals(true, InkContentEditRules.isDirty(
+            contentBaseline = "正文", contentCurrent = "正文",
+            titleBaseline = "标题", titleCurrent = "标题改",
+        ))
         assertFalse(
             InkContentEditRules.isDirty(
                 contentBaseline = "正文", contentCurrent = "正文",
@@ -135,7 +131,7 @@ class InkContentEditRulesTest {
         val range = InkContentEditRules.clampSelection("", 3, 5)
         assertEquals(0, range.first)
         assertEquals(0, range.last)
-        assertTrue(range.first == range.last)
+        assertEquals(range.last, range.first)
     }
 
     @Test
