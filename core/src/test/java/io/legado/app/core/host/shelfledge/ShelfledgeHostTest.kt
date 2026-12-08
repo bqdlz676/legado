@@ -155,4 +155,23 @@ class ShelfledgeHostTest {
         val emptySnap = ShelfledgeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：压条厚度等于下限 0.5mm 不钳制，回读厚度与 clamped 计数，不臆断塌边标记方向。
+    @Test
+    fun `strip equal lower bound clamps neither`() {
+        val h = ShelfledgeHost()
+        h.dispatch(ShelfledgeEvent.SetStrip(0.5f))
+        assertEquals(0.5f, h.state.spec.stripThickMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：书宽等于上限 400mm 不钳制，不计 clamped。
+    @Test
+    fun `width equal upper bound clamps neither`() {
+        val h = ShelfledgeHost()
+        h.dispatch(ShelfledgeEvent.SetStrip(2f))
+        h.dispatch(ShelfledgeEvent.SetWidth(400f))
+        assertEquals(400f, h.state.spec.bookWidthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

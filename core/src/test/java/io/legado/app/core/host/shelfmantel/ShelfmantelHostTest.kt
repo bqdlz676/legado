@@ -153,4 +153,24 @@ class ShelfmantelHostTest {
         assertFalse(h.state.sags)
         assertEquals(0, h.stats.sagsCount)
     }
+
+    // 主路径：架长等于下限 300mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfmantelHost()
+        h.dispatch(ShelfmantelEvent.SetWidth(300f))
+        assertEquals(300f, h.state.spec.mantelWidthMm, 0.0001f)
+        assertEquals(ShelfmantelMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：器物数等于上限 20 件不钳制，回读器物数与 clamped 计数，不臆断压弯标记方向。
+    @Test
+    fun `count equal upper bound clamps neither`() {
+        val h = ShelfmantelHost()
+        h.dispatch(ShelfmantelEvent.SetWidth(600f))
+        h.dispatch(ShelfmantelEvent.DataReady(20))
+        assertEquals(20, h.state.spec.objectCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

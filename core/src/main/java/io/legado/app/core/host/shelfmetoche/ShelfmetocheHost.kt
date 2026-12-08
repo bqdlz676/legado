@@ -8,7 +8,8 @@ import io.legado.app.core.host.shelfmetoche.ShelfmetocheStats
 import kotlin.math.abs
 
 /**
- * 层间对齐状态机迁移器（纯 JVM，可单测；事件进、快照出；不依赖系统时钟、不碰平台类型）。
+ * 层间对齐状态机迁移器（纯 JVM，可单测；为什么这样做：首末错位、修正量与容差判定收口在本类，
+ * 接线侧只发层位序列不就地拼对齐规则，避免同一对层在壳层各算一套；适用条件：不依赖系统时钟、不碰平台类型）。
  * 判据：① 首列错位=lower.first-upper.first；② 末列错位=lower.last-upper.last；
  * ③ 修正量=(首+末)/2；④ 首末错位均在容差内判对齐；⑤ 空层 / 错长被拒；⑥ 四态。
  */

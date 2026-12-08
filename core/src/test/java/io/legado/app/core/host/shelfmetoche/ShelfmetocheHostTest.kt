@@ -119,4 +119,20 @@ class ShelfmetocheHostTest {
         assertTrue(h.stats.eventTotal > 0)
         assertTrue(ShelfmetocheStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：容差等于下限 0px 不钳制，不计 clamped。
+    @Test
+    fun `tolerance equal lower bound clamps neither`() {
+        val h = ShelfmetocheHost()
+        h.dispatch(MetocheEvent.SetTolerance(0f))
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：容差等于上限 400px 不钳制，不计 clamped。
+    @Test
+    fun `tolerance equal upper bound clamps neither`() {
+        val h = ShelfmetocheHost()
+        h.dispatch(MetocheEvent.SetTolerance(400f))
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

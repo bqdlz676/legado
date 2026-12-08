@@ -188,4 +188,24 @@ class ShelfkeystoneHostTest {
         val emptySnap = ShelfkeystoneStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：石数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `count equal lower bound clamps neither`() {
+        val h = ShelfkeystoneHost()
+        h.dispatch(ShelfkeystoneEvent.SetCount(1))
+        assertEquals(1, h.state.spec.stoneCount)
+        assertEquals(ShelfkeystoneMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：嵌紧度等于上限 1 不钳制，不计 clamped。
+    @Test
+    fun `fit equal upper bound clamps neither`() {
+        val h = ShelfkeystoneHost()
+        h.dispatch(ShelfkeystoneEvent.SetCount(6))
+        h.dispatch(ShelfkeystoneEvent.SetFit(1f))
+        assertEquals(1f, h.state.spec.wedgeFit, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
