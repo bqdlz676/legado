@@ -119,4 +119,28 @@ class PatterncardFormHostTest {
         assertEquals(1, summary.validCount)
         assertEquals(1, summary.errorCount)
     }
+
+    @Test
+    fun `batch validate and capacity margin`() {
+        val inputs = listOf(
+            PatterncardFormInput(24, 120.0, 6.0),
+            PatterncardFormInput(36, 100.0, 5.0)
+        )
+        val outs = host.evaluateAll(inputs)
+        assertEquals(2, outs.size)
+        assertEquals(FORM_OK, host.validateCode(inputs[0]))
+        assertEquals(FORM_ERR_HOLES, host.validateCode(PatterncardFormInput(-3, 100.0, 5.0)))
+        assertEquals(9976, host.holeCapacityMargin(PatterncardFormInput(24, 120.0, 6.0)))
+    }
+
+    @Test
+    fun `derived values grades and swap`() {
+        val r = host.evaluate(PatterncardFormInput(24, 120.0, 6.0))
+        assertEquals(0.2, r.holeDensity, 1e-9)
+        assertEquals(14.4, r.boardWeight, 1e-9)
+        assertEquals(0.062, r.stiffness, 1e-6)
+        assertEquals(StiffnessGrade.SOFT, r.stiffnessGrade)
+        assertEquals(1.78, r.swapSeconds, 1e-6)
+        assertEquals(SwapGrade.FAST, r.swapGrade)
+    }
 }

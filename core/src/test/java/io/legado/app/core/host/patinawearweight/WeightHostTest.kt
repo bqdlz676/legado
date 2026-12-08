@@ -147,4 +147,32 @@ class WeightHostTest {
         assertEquals(1.0, WeightScheme.BALANCED.areaWeight + WeightScheme.BALANCED.depthWeight, 1e-9)
         assertEquals(1.0, WeightScheme.AREA_FIRST.areaWeight + WeightScheme.AREA_FIRST.depthWeight, 1e-9)
     }
+
+    @Test
+    fun `summary and top ids`() {
+        val summary = host.summarize(sampleItems(), WeightScheme.BALANCED, 3)
+        assertEquals(3, summary.total)
+        assertEquals(3, summary.accepted)
+        assertEquals(0, summary.rejected)
+        assertEquals("C", summary.topId)
+        assertEquals(200.0, summary.averageArea, 1e-9)
+        assertEquals(2.0, summary.averageDepth, 1e-9)
+
+        assertEquals(listOf("C", "B", "A"), host.rankedIds(sampleItems(), WeightScheme.BALANCED))
+        assertEquals(listOf("C", "B"), host.topIds(sampleItems(), WeightScheme.BALANCED, 2))
+        assertEquals(listOf("均衡", "面积优先"), host.schemeNames())
+    }
+
+    @Test
+    fun `queries worst above dominant ties`() {
+        val worst = host.worstItem(sampleItems(), WeightScheme.BALANCED)
+        assertEquals("A", worst.id)
+        assertEquals(3, host.countAbove(sampleItems(), WeightScheme.BALANCED, -1.0))
+        assertEquals("持平", host.dominantOf("C", sampleItems(), WeightScheme.BALANCED))
+        assertEquals(0, host.tieCount(sampleItems(), WeightScheme.BALANCED))
+
+        assertEquals(WeightScheme.AREA_FIRST, host.schemeByLabel("面积优先"))
+        assertEquals(WeightScheme.BALANCED, host.schemeByLabel("未知方案"))
+        assertTrue(host.describe(host.rank(sampleItems(), WeightScheme.BALANCED, 1)).contains("C"))
+    }
 }

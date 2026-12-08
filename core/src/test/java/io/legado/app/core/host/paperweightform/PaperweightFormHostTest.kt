@@ -139,4 +139,33 @@ class PaperweightFormHostTest {
         assertEquals(1, s.areaInvalidCount)
         assertEquals(1, s.heightInvalidCount)
     }
+
+    @Test
+    fun `model derived helpers direct`() {
+        assertEquals(30.0, PaperweightFormModel.volumeCm3(1000.0, 30.0), 1e-9)
+        assertEquals(78.0, PaperweightFormModel.weightG(30.0, 2.6), 1e-9)
+        assertEquals(1.0, PaperweightFormModel.marginToNextRank(4.0, 1), 1e-9)
+        assertEquals(0.0, PaperweightFormModel.marginToNextRank(60.0, 5), 1e-9)
+
+        assertEquals(StoneFamily.SANDSTONE, PaperweightFormModel.stoneFamily(1.9))
+        assertEquals(StoneFamily.BLUESTONE, PaperweightFormModel.stoneFamily(2.3))
+        assertEquals(StoneFamily.MARBLE, PaperweightFormModel.stoneFamily(2.7))
+        assertEquals(StoneFamily.WHITE_STONE, PaperweightFormModel.stoneFamily(2.9))
+
+        assertEquals(0.9487, PaperweightFormModel.slenderness(1000.0, 30.0), 1e-3)
+        assertFalse(PaperweightFormModel.isStable(0.9487))
+        assertTrue(PaperweightFormModel.isStable(0.2))
+    }
+
+    @Test
+    fun `stats nan and density invalid counted`() {
+        val h = host()
+        h.evaluate(Double.NaN, 30.0, 2.6)
+        h.evaluate(1000.0, 30.0, 0.0)
+        val s = h.stats()
+        assertEquals(2, s.eventTotal)
+        assertEquals(1, s.nanCount)
+        assertEquals(1, s.densityInvalidCount)
+        assertEquals(2, s.invalidCount)
+    }
 }
