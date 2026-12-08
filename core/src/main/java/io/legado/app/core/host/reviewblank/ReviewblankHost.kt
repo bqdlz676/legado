@@ -12,6 +12,8 @@ package io.legado.app.core.host.reviewblank
  * - 四态 Ready / Degraded / Empty / Failed（判据⑥）。
  *
  * 边界兜底：断网优先于一切内容空态；空批次不抛错。
+ *
+ * 收口取舍：裁决优先级固定为断网 > 无书评 > 评分不足 > 齐备，多重命中归属唯一可对账；评分样本下限等号归 READY，贴线不降级；计数负值钳到 0 并记 invalid 留痕，不抛异常；断网优先于一切内容空态；空批次不抛错，回默认快照。
  */
 class ReviewblankHost {
 

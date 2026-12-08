@@ -183,4 +183,21 @@ class RestoreProgressHostTest {
         val empty = RestoreProgressStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `zero percent stays valid at lower bound`() {
+        val h = startedHost()
+        h.dispatch(RestoreProgressEvent.SetPercent(0f))
+        assertEquals(0f, h.state.percent, eps)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(RestoreProgressMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `one percent stays valid at upper bound`() {
+        val h = startedHost()
+        h.dispatch(RestoreProgressEvent.SetPercent(1f))
+        assertEquals(1f, h.state.percent, eps)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

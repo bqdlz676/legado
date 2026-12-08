@@ -19,6 +19,8 @@ import io.legado.app.core.host.reviewpanel.Sentiment
  * - sortByStars 时按 stars 降序，同星按 content 长度升序（确定性），计 ordered；
  * - content 为空用 [CONTENT_PLACEHOLDER] 占位，计 fallback；
  * - Ready / Degraded（有 clamped / derived / fallback）/ Empty / Failed 显式落态。
+ *
+ * 收口取舍：星级闭区间 [1,5]，端点等号原样接受、越界才钳并记 clamped；情感一律由星级推导覆盖外部传入，避免脏标签与星级脱节；空内容落占位并记 fallback；排序确定性按星级降序、同星正文长度升序；筛选 null 表示不过滤；有任一 clamped / derived / fallback 即 Degraded，全干净才 Ready。
  */
 class ReviewPanelHost {
 

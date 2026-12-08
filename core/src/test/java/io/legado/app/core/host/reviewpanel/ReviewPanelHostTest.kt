@@ -242,4 +242,20 @@ class ReviewPanelHostTest {
         assertEquals(0, ReviewPanelStats.Empty.eventTotal)
         assertNull(h.reason)
     }
+
+    @Test
+    fun `star one stays valid at lower bound`() {
+        val h = host()
+        h.dispatch(ReviewEvent.DataReady(listOf(review("r1", "甲", 1, "差", Sentiment.NEGATIVE))))
+        assertEquals(1, h.state.reviews.first().stars)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `star five stays valid at upper bound`() {
+        val h = host()
+        h.dispatch(ReviewEvent.DataReady(listOf(review("r1", "甲", 5, "赞", Sentiment.POSITIVE))))
+        assertEquals(5, h.state.reviews.first().stars)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

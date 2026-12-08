@@ -17,6 +17,8 @@ import io.legado.app.core.host.restoreprogress.RestoreStep
  * - 判据④：步骤顺序严格（每次只推一格）；Retry 后不重置 percent，进度单调不减；
  * - 判据⑤：[RestoreProgressEvent.Reset] 全清 retries=0；
  * - 判据⑥：五态 [RestoreStep] 如上；Degraded = 有 retries>0。
+ *
+ * 收口取舍：步骤顺序严格沿五态表每次推一格，不提供跳步事件；进度单调不减，回退被拒，Retry 只清失败标记不回退 percent；重试上限 3，达上限再试拒计 exhausted；越界进度钳到 [0,1] 并记 clamped，NaN 直接拒不参与比较；失败未处理前不允许推进，须先 Retry；degraded 由 retries>0 派生，Reset 回落。
  */
 class RestoreProgressHost {
 

@@ -161,4 +161,22 @@ class RestangleweightHostTest {
         val stats = WeightStats.compute(results, WeightScheme.BALANCED)
         assertEquals(1, stats.invalidCount)
     }
+
+    @Test
+    fun `upper bound endpoints keep normalized full score`() {
+        val items = listOf(PillowScoreItem("a", 100.0, 2.0))
+        val r = host.rank(items, WeightScheme.BALANCED, 1).first()
+        assertEquals(1.0, r.evennessNorm, 1e-9)
+        assertEquals(1.0, r.glazeNorm, 1e-9)
+        assertEquals(1.0, r.totalScore, 1e-9)
+        assertEquals(100.0, r.scorePercent, 1e-9)
+    }
+
+    @Test
+    fun `score equal to good threshold stays in good band`() {
+        val items = listOf(PillowScoreItem("a", 100.0, 0.4))
+        val r = host.rank(items, WeightScheme.BALANCED, 1).first()
+        assertEquals(60.0, r.scorePercent, 1e-9)
+        assertEquals("良", r.band)
+    }
 }
