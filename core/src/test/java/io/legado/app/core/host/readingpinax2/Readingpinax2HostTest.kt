@@ -145,4 +145,22 @@ class Readingpinax2HostTest {
         val emptySnap = Readingpinax2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设版数 + 设架宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = Readingpinax2Host()
+        h.dispatch(Readingpinax2Event.SetTablets(5))
+        h.dispatch(Readingpinax2Event.SetRail(1250))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设版数下限 1、架宽未设取 500，顺手 = 500/2000×0.6 + (10-1)/9×0.4 = 0.55；默认架宽 500 落 700 闸门内。
+    @Test
+    fun `tablets only blends minimum rail part`() {
+        val h = Readingpinax2Host()
+        h.dispatch(Readingpinax2Event.SetTablets(1))
+        assertEquals(0.55f, h.state.reach, 1e-3f)
+        assertTrue(h.state.cramped)
+    }
 }
