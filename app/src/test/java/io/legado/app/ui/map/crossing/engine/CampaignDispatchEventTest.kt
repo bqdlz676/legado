@@ -42,10 +42,10 @@ class CampaignDispatchEventTest {
         controller.step()
 
         val target = controller.corps.first { it.id == "c_target" }
-        assertNotNull(target.target)
+        val targetPos = assertNotNull(target.target)
         // targetPos 数组口径 [lng, lat]；夹具给 [0.90, 0.30]。
-        assertEquals(0.30, target.target!!.lat, 1e-6)
-        assertEquals(0.90, target.target!!.lng, 1e-6)
+        assertEquals(0.30, targetPos.lat, 1e-6)
+        assertEquals(0.90, targetPos.lng, 1e-6)
     }
 
     @Test

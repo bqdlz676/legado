@@ -129,6 +129,6 @@ class PhaseTest {
         val s = PhaseStats.Empty
         assertEquals(0L, s.migrations)
         assertEquals(0L, s.rejected)
-        assertTrue(s.dwell.isEmpty())
+        assertEquals(emptyMap<String, Long>(), s.dwell)
     }
 }

@@ -41,9 +41,8 @@ class PersonPreloadTest {
     fun `预载后 L1 人物本名可查 分层与在位起讫齐备`() {
         preloadCore()
 
-        val jinwen = PersonProfile.profileOf("晋文公")
-        assertNotNull("预载后应可查晋文公", jinwen)
-        assertEquals("晋文公", jinwen!!.name)
+        val jinwen = assertNotNull("预载后应可查晋文公", PersonProfile.profileOf("晋文公"))
+        assertEquals("晋文公", jinwen.name)
         assertEquals(ConfidenceTier.L1, jinwen.tier)
         assertNull("手校 high 行不应带待校标", jinwen.reviewTag)
         assertEquals(Pair(-636, -628), PersonProfile.reignOf("晋文公"))
@@ -59,9 +58,8 @@ class PersonPreloadTest {
         preloadCore()
 
         // alias 资产：晋文公 · 重耳 · 字（非 @国 占位，归并到本名档案）
-        val byCourtesy = PersonProfile.profileOf("重耳")
-        assertNotNull("别名「重耳」应归并到晋文公", byCourtesy)
-        assertEquals("晋文公", byCourtesy!!.name)
+        val byCourtesy = assertNotNull("别名「重耳」应归并到晋文公", PersonProfile.profileOf("重耳"))
+        assertEquals("晋文公", byCourtesy.name)
         assertEquals("晋文公", PersonProfile.canonical("重耳"))
     }
 
