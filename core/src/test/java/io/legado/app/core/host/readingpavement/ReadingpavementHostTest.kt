@@ -169,4 +169,22 @@ class ReadingpavementHostTest {
         val emptySnap = ReadingpavementStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设缝宽 + 设摩擦两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingpavementHost()
+        h.dispatch(ReadingpavementEvent.SetJoint(10f))
+        h.dispatch(ReadingpavementEvent.SetFriction(0.7f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设缝宽下限 0、摩擦未设取 0，安稳度 = 0×0.8 + (1−0/20)×0.2 = 0.2，未设摩擦不判打滑。
+    @Test
+    fun `joint only blends zero friction part`() {
+        val h = ReadingpavementHost()
+        h.dispatch(ReadingpavementEvent.SetJoint(0f))
+        assertEquals(0.2f, h.state.steadiness, 1e-4f)
+        assertFalse(h.state.slippery)
+    }
 }

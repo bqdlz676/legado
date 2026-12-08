@@ -153,4 +153,22 @@ class ReadingpergolaHostTest {
         assertFalse(h.state.tooDark)
         assertEquals(0, h.stats.tooDarkCount)
     }
+
+    // 主路径：设架高 + 设藤蔓两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingpergolaHost()
+        h.dispatch(ReadingpergolaEvent.SetHeight(300f))
+        h.dispatch(ReadingpergolaEvent.SetVine(0.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设架高下限 220、藤蔓未设取 0，遮阴 = 0×(1−0) = 0，不过暗。
+    @Test
+    fun `height only blends zero vine part`() {
+        val h = ReadingpergolaHost()
+        h.dispatch(ReadingpergolaEvent.SetHeight(220f))
+        assertEquals(0f, h.state.shade, 0.0001f)
+        assertFalse(h.state.tooDark)
+    }
 }

@@ -175,4 +175,22 @@ class ReadingparlourHostTest {
         val emptySnap = ReadingparlourStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设座椅 + 设茶叙两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingparlourHost()
+        h.dispatch(ReadingparlourEvent.SetChairs(12))
+        h.dispatch(ReadingparlourEvent.SetTea(3))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设座椅下限 2、茶叙未设取 0，谈兴 = (24−2)/22×0.4 + 0/6×0.6 = 0.4，未设茶叙不判冷场。
+    @Test
+    fun `chairs only blends zero tea part`() {
+        val h = ReadingparlourHost()
+        h.dispatch(ReadingparlourEvent.SetChairs(2))
+        assertEquals(0.4f, h.state.warmth, 1e-4f)
+        assertFalse(h.state.chill)
+    }
 }

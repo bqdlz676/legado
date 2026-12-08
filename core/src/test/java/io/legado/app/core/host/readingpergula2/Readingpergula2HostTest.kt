@@ -150,4 +150,22 @@ class Readingpergula2HostTest {
         val emptySnap = Readingpergula2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设间数 + 设覆盖率两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = Readingpergula2Host()
+        h.dispatch(Readingpergula2Event.SetBays(4))
+        h.dispatch(Readingpergula2Event.SetCanvas(50))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅间数 8、帆布未设取 0，遮阴 = 0 + 8/8×0.3 = 0.3；间数 > 6 判下坠。
+    @Test
+    fun `bays only blends zero canvas part`() {
+        val h = Readingpergula2Host()
+        h.dispatch(Readingpergula2Event.SetBays(8))
+        assertEquals(0.3f, h.state.shade, 1e-4f)
+        assertTrue(h.state.sagging)
+    }
 }
