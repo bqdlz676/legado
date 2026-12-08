@@ -4,6 +4,7 @@ import io.legado.app.ui.map.sandbox.DemTerrainElevation
 import io.legado.app.ui.map.sandbox.TerrainElevation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -127,8 +128,10 @@ class ReplayTerrainTest {
             elevation = dem,
         )
         val visuals = director.visuals().associate { it.piece.id to it.groundHeight }
-        assertEquals(0.0, visuals["nw"]!!, 1e-9)
-        assertEquals(63.0, visuals["se"]!!, 1e-9)
+        val nw = assertNotNull(visuals["nw"])
+        val se = assertNotNull(visuals["se"])
+        assertEquals(0.0, nw, 1e-9)
+        assertEquals(63.0, se, 1e-9)
         assertTrue(visuals.values.all { it.isFinite() })
     }
 
@@ -173,7 +176,7 @@ class ReplayTerrainTest {
     fun `多边形顶点不足 3 个采样返回空序列`() {
         val sector = ReplayFrontSector("f2", "残部", SideRole.OWN,
             listOf(LatLng(35.0, 112.0), LatLng(35.1, 112.1)))
-        assertTrue(sector.sampleSurface(twoByTwo()).isEmpty())
+        assertEquals(emptyList<GroundPoint>(), sector.sampleSurface(twoByTwo()))
     }
 
     @Test

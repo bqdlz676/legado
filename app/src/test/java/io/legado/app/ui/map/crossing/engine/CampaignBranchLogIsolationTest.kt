@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.crossing.engine
 
 import io.legado.app.ui.map.crossing.model.BranchSnapshot
+import io.legado.app.ui.map.crossing.model.EventEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -71,7 +72,7 @@ class CampaignBranchLogIsolationTest {
             corps = emptyList(),
             firedEventIds = emptySet(),
         )
-        assertTrue("旧档缺省日志为空", oldStyle.eventLog.isEmpty())
+        assertEquals("旧档缺省日志为空", emptyList<EventEntry>(), oldStyle.eventLog)
 
         controller.restoreBranch(oldStyle)
         val reopened = controller.saveBranch()

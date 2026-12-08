@@ -162,7 +162,7 @@ class B18ShelfGateTest {
             }
             .map { uiRoot.toPath().relativize(it.toPath()).toString() }
             .toList()
-        assertTrue("main 源码不得残留 componentStateOf 调用：$residual", residual.isEmpty())
+        assertEquals("main 源码不得残留 componentStateOf 调用：$residual", emptyList<String>(), residual)
     }
 
     // ─────────────────────────── 判据 6：契约枚举语义未改 ───────────────────────────

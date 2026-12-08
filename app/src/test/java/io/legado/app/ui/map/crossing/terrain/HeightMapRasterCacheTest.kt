@@ -48,7 +48,7 @@ class HeightMapRasterCacheTest {
     @Test
     fun `导出副本互相独立 改写副本不污染缓存源栅格`() {
         HeightMapRasterCache.resetCache()
-        val raster = HeightMapRasterCache.getOrDecode("q247-iso") { stubRaster(0.2f) }!!
+        val raster = assertNotNull(HeightMapRasterCache.getOrDecode("q247-iso") { stubRaster(0.2f) })
         val originalFirst = raster.valueAt(0)
 
         val copyA = raster.toFloatArray()
@@ -65,7 +65,7 @@ class HeightMapRasterCacheTest {
     @Test
     fun `两个调用方各取副本读值互不影响`() {
         HeightMapRasterCache.resetCache()
-        val raster = HeightMapRasterCache.getOrDecode("q247-two") { stubRaster(0.3f) }!!
+        val raster = assertNotNull(HeightMapRasterCache.getOrDecode("q247-two") { stubRaster(0.3f) })
         val sourceThird = raster.valueAt(2)
 
         val callerA = raster.toFloatArray()

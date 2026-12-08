@@ -95,7 +95,7 @@ class GlobeHostControllerTest {
     @Test
     fun `播放按时间推进回合，重置归零`() {
         val host = newHost()
-        val rounds = host.currentCampaign!!.rounds
+        val rounds = assertNotNull(host.currentCampaign).rounds
         host.play()
         repeat(rounds + 2) { host.frame(dtSec = 1.0, utcMillis = System.currentTimeMillis()) }
         assertEquals(rounds.toDouble(), host.turn, 1e-9)
@@ -108,7 +108,7 @@ class GlobeHostControllerTest {
     @Test
     fun `seek 钳制在零到总回合之间`() {
         val host = newHost()
-        val rounds = host.currentCampaign!!.rounds
+        val rounds = assertNotNull(host.currentCampaign).rounds
         host.seekTurn(-5.0)
         assertEquals(0.0, host.turn, 1e-9)
         host.seekTurn(9999.0)

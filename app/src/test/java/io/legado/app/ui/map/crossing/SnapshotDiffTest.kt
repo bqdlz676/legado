@@ -2,6 +2,7 @@ package io.legado.app.ui.map.crossing
 
 import io.legado.app.ui.map.crossing.model.ArmyType
 import io.legado.app.ui.map.crossing.model.BattleStatus
+import io.legado.app.ui.map.crossing.model.CorpsDiff
 import io.legado.app.ui.map.crossing.model.CorpsView
 import io.legado.app.ui.map.crossing.model.DiffField
 import io.legado.app.ui.map.crossing.model.FactionRole
@@ -212,7 +213,7 @@ class SnapshotDiffTest {
                     assertEquals(case.title, fields, byId.getValue(id).fields)
                 }
             } else {
-                assertTrue(case.title, diff.corps.isEmpty())
+                assertEquals(case.title, emptyList<CorpsDiff>(), diff.corps)
             }
         }
     }

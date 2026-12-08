@@ -72,8 +72,8 @@ class SkyInputHandlerPyramidTriggerTest {
         handler.evaluatePyramidDemand()
         // 改坏：若无冷却，第二次评估会再追加 level 记录，下一行条数等值断言变红。
         assertEquals(firstPass, requested.size)
-        assertNotNull("坏片必须回填错误态提示", errorMsg)
-        assertTrue(errorMsg!!.contains("回落内置亮星层"))
+        val msg = assertNotNull("坏片必须回填错误态提示", errorMsg)
+        assertTrue(msg.contains("回落内置亮星层"))
     }
 
     @Test
@@ -119,7 +119,7 @@ class SkyInputHandlerPyramidTriggerTest {
         assertNull(errorMsg)
         background.forEach { it() }
         foreground.forEach { it() }
-        assertNotNull("坏片错误态必须经前台执行器回填", errorMsg)
-        assertTrue(errorMsg!!.contains("回落内置亮星层"))
+        val msg = assertNotNull("坏片错误态必须经前台执行器回填", errorMsg)
+        assertTrue(msg.contains("回落内置亮星层"))
     }
 }

@@ -2,12 +2,18 @@ package io.legado.app.ui.theme
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
+/**
+ * 圆角按钮背景资源契约单测（纯 JVM，解析 res 下 XML 校验）。
+ *
+ * 覆盖：圆角 ripple 带圆角蒙版 mask；布局不再引用旧 fillet 选择器，
+ * 旧选择器与旧形状 XML 已拆除。
+ */
 class FilletButtonBackgroundTest {
 
     @Test
@@ -29,7 +35,7 @@ class FilletButtonBackgroundTest {
             .asSequence()
             .map { items.item(it) as Element }
             .firstOrNull { it.getAttributeNS(ANDROID_NS, "id") == "@android:id/mask" }
-        assertTrue("Ripple should be clipped to the rounded button shape", mask != null)
+        assertNotNull("Ripple should be clipped to the rounded button shape", mask)
     }
 
     @Test
@@ -41,7 +47,7 @@ class FilletButtonBackgroundTest {
             .map { it.relativeTo(resourceRoot).path }
             .toList()
 
-        assertTrue("Legacy selector references remain: $legacyReferences", legacyReferences.isEmpty())
+        assertEquals("Legacy selector references remain: $legacyReferences", emptyList<String>(), legacyReferences)
         assertFalse(projectFile("src/main/res/drawable/selector_fillet_btn_bg.xml").exists())
         assertFalse(projectFile("src/main/res/drawable/shape_fillet_btn.xml").exists())
     }

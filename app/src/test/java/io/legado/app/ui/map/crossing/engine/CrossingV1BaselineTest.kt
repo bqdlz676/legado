@@ -315,7 +315,7 @@ class CrossingV1BaselineTest {
 
         val fired = matches.map { it.index }.toSet()
         val again = TriggerEngine.evaluate(events, army, turn = 1, fired = fired, focus, gridN)
-        assertTrue("维度=一次性语义：已点燃事件不得重复命中", again.isEmpty())
+        assertEquals("维度=一次性语义：已点燃事件不得重复命中", emptyList<TriggerEngine.Match>(), again)
     }
 
     @Test
