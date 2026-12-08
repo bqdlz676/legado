@@ -200,4 +200,24 @@ class ShelfapophygeHostTest {
         val emptySnap = ShelfapophygeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：起弧半径等于下限 2 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `radius equal lower bound clamps neither`() {
+        val h = ShelfapophygeHost()
+        h.dispatch(ShelfapophygeEvent.SetRadius(2f))
+        assertEquals(2f, h.state.spec.radiusMm, 1e-4f)
+        assertEquals(ShelfapophygeMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：过渡比等于上限 1 不钳制，不计 clamped。
+    @Test
+    fun `transition equal upper bound clamps neither`() {
+        val h = ShelfapophygeHost()
+        h.dispatch(ShelfapophygeEvent.SetRadius(10f))
+        h.dispatch(ShelfapophygeEvent.SetTransition(1f))
+        assertEquals(1f, h.state.spec.transitionRatio, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

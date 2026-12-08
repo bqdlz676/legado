@@ -174,4 +174,24 @@ class ShelfarchitraveHostTest {
         assertEquals(1f, h.state.stiffness, 1e-4f)
         assertFalse(h.state.sagging)
     }
+
+    // 主路径：梁高等于下限 80mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `beam equal lower bound clamps neither`() {
+        val h = ShelfarchitraveHost()
+        h.dispatch(ShelfarchitraveEvent.SetBeam(80f))
+        assertEquals(80f, h.state.spec.beamHeightMm, 1e-4f)
+        assertEquals(ShelfarchitraveMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：跨度等于下限 600mm 不钳制，不计 clamped。
+    @Test
+    fun `span equal lower bound clamps neither`() {
+        val h = ShelfarchitraveHost()
+        h.dispatch(ShelfarchitraveEvent.SetBeam(300f))
+        h.dispatch(ShelfarchitraveEvent.SetSpan(600))
+        assertEquals(600, h.state.spec.spanMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
