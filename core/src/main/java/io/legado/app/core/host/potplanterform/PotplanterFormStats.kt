@@ -105,7 +105,7 @@ object PotplanterFormStatsKeeper {
 
     /** 有效样里口径最阔的盆样 id 占位：返回口径数值，便于横向比阔。 */
     fun widestMouth(outcomes: List<PotplanterFormOutcome>): Double =
-        outcomes.filter { it.isValid }.maxOfOrNull { it.measure.rimCircumference } ?: 0.0
+        outcomes.filter { it.isValid }.maxOrNull()?.measure?.rimCircumference ?: 0.0
 
     /** 全部有效样盆口面积合计，用于批量备口沿片料。 */
     fun totalMouthArea(outcomes: List<PotplanterFormOutcome>): Double =

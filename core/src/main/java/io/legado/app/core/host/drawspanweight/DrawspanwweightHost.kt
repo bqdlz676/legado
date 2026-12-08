@@ -100,7 +100,8 @@ class DrawspanweightHost {
         for (item in items) {
             entries.add(entry(item, scheme, 0))
         }
-        val valid = validOnly(entries).sortedWith(
+        val valid = validOnly(entries)
+        valid.sortWith(
             compareByDescending<DrawspanweightModel> { it.score }
                 .thenBy { it.id }
         )

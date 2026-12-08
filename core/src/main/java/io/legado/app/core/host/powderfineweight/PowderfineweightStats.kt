@@ -32,7 +32,7 @@ class PowderfineweightStats {
             meanScore = scoreSum / rows.size,
             meanQualContrib = qualSum / rows.size,
             meanTimeContrib = timeSum / rows.size,
-            topScore = rows.maxOfOrNull { it.score } ?: 0.0,
+            topScore = rows.maxOrNull()?.score ?: 0.0,
             belowThresholdCount = rows.count { it.score < threshold },
             tierCounts = tierCounts
         )

@@ -1,5 +1,6 @@
 package io.legado.app.core.host.potterybowlform
 
+import kotlin.math.isNaN
 
 /**
  * 陶碗身形制注记（potterybowlform）。

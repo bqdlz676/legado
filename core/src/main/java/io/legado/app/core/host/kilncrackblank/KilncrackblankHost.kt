@@ -1,6 +1,7 @@
 package io.legado.app.core.host.kilncrackblank
 
 import kotlin.math.abs
+import kotlin.math.isNaN
 import kotlin.math.max
 import kotlin.math.min
 

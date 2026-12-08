@@ -1,5 +1,6 @@
 package io.legado.app.core.host.ringpitchweight
 
+import kotlin.math.isNaN
 
 /**
  * 双权重碗品排序注记（ringpitchweight）。

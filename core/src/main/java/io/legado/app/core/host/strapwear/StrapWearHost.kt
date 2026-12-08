@@ -1,5 +1,6 @@
 package io.legado.app.core.host.strapwear
 
+import kotlin.math.isFinite
 
 /**
  * 双权重排序宿主：归一化 → 两路加权 → 降序取 TopK → 逐条拆贡献占比。

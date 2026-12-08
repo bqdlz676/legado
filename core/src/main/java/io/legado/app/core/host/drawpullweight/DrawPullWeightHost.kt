@@ -1,5 +1,6 @@
 package io.legado.app.core.host.drawpullweight
 
+import kotlin.math.isFinite
 
 /**
  * 双权重排序 Host：校验 → 批次内归一化 → 加权打分 → 贡献分解 → TopK。
