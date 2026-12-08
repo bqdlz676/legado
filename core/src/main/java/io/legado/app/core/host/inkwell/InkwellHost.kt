@@ -58,6 +58,12 @@ class InkwellHost {
     /** 当前墨量 ml。 */
     private var level: Float = 0f
 
+    /** 当前干涩预警标记（快照回读）。 */
+    private var dryWarn: Boolean = false
+
+    /** 上一帧干涩状态：用于 false→true 边沿触发，避免同一记录被多个入口重复计次。 */
+    private var wasDryWarn: Boolean = false
+
     /** 降级置位：发生过 clamped / starved / overflow 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -92,9 +98,7 @@ class InkwellHost {
         } else {
             lastMark = InkwellMark.PLAIN
         }
-        if (currentDryWarn()) {
-            stats = stats.copy(warnedCount = stats.warnedCount + 1)
-        }
+        refreshDryWarn()
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -125,9 +129,7 @@ class InkwellHost {
         } else {
             lastMark = InkwellMark.PLAIN
         }
-        if (currentDryWarn()) {
-            stats = stats.copy(warnedCount = stats.warnedCount + 1)
-        }
+        refreshDryWarn()
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -157,9 +159,7 @@ class InkwellHost {
         } else {
             lastMark = InkwellMark.PLAIN
         }
-        if (currentDryWarn()) {
-            stats = stats.copy(warnedCount = stats.warnedCount + 1)
-        }
+        refreshDryWarn()
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -168,6 +168,8 @@ class InkwellHost {
     private fun onReset(): InkwellState {
         capacity = null
         level = 0f
+        dryWarn = false
+        wasDryWarn = false
         degraded = false
         stage = InkwellStage.Empty
         reason = null
@@ -179,6 +181,16 @@ class InkwellHost {
     private fun currentDryWarn(): Boolean {
         val cap = capacity ?: return false
         return level < cap * DRY_RATIO
+    }
+
+    /** 合取从属标记：只在 false→true 边沿累计，三个入口共用本段判定，同一条记录不双计。 */
+    private fun refreshDryWarn() {
+        val next = currentDryWarn()
+        if (next && !wasDryWarn) {
+            stats = stats.copy(warnedCount = stats.warnedCount + 1)
+        }
+        wasDryWarn = next
+        dryWarn = next
     }
 
     private fun refreshStage() {
@@ -207,7 +219,7 @@ class InkwellHost {
     private fun publish(): InkwellState {
         state = InkwellState(
             spec = WellSpec(level = level, capacityMl = capacity ?: 0f),
-            dryWarn = currentDryWarn(),
+            dryWarn = dryWarn,
         )
         return state
     }

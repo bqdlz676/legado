@@ -124,16 +124,12 @@ class InkblossomHost {
 
         recomputeBloom()
         smeared = inkBleed > SMEAR_BLEED
+        // 晕染由渗墨闸门判定；花瓣事件只回读快照标记，不重复累计晕染计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkblossomMark.CLAMPED
-            }
-            smeared -> {
-                degraded = true
-                stats = stats.copy(smearedCount = stats.smearedCount + 1)
-                lastMark = InkblossomMark.SMEARED
             }
             else -> lastMark = InkblossomMark.PLAIN
         }

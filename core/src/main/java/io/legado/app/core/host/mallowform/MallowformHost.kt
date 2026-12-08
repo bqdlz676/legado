@@ -43,7 +43,6 @@ class MallowformHost {
     var stats: MallowformStats = MallowformStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: FormEvent): FormResolution {
@@ -79,7 +78,6 @@ class MallowformHost {
                 petalLength = 0,
                 needReduce = false,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -105,7 +103,6 @@ class MallowformHost {
                 petalLength = petalLength,
                 needReduce = true,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -124,7 +121,6 @@ class MallowformHost {
             petalLength = petalLength,
             needReduce = false,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -141,7 +137,6 @@ class MallowformHost {
             petalLength = 0,
             needReduce = false,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

@@ -140,18 +140,12 @@ class InkturquoiseHost {
         recomputeSaturation()
         // 失透由铜比闸门判定；粒度事件只回读快照标记，不重复累计失透计数，避免同态双计。
         dulled = copperKnown && copper < DULLED_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkturquoiseMark.CLAMPED
-            }
-            dulled -> {
-                degraded = true
-                stats = stats.copy(dulledCount = stats.dulledCount + 1)
-                lastMark = InkturquoiseMark.DULLED
-            }
-            else -> lastMark = InkturquoiseMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = InkturquoiseMark.CLAMPED
+        } else {
+            lastMark = InkturquoiseMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

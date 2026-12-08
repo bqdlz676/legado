@@ -125,16 +125,12 @@ class InkmaygreenHost {
 
         recomputeVerdancy()
         chalky = limeRatio > CHALK_GATE
+        // 泛白由石灰比闸门判定；键树汁事件只回读快照标记，不重复累计泛白计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkmaygreenMark.CLAMPED
-            }
-            chalky -> {
-                degraded = true
-                stats = stats.copy(chalkyCount = stats.chalkyCount + 1)
-                lastMark = InkmaygreenMark.CHALKY
             }
             else -> lastMark = InkmaygreenMark.PLAIN
         }

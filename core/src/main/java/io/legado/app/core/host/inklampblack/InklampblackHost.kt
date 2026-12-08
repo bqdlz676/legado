@@ -90,9 +90,6 @@ class InklampblackHost {
     /** 是否已设烟炱（判据⑥ Empty 口径）。 */
     private var sootKnown: Boolean = false
 
-    /** 是否已设灯芯；未设前不触发泛蓝标记，避免空数据误报。 */
-    private var wickKnown: Boolean = false
-
     /** 当前泛蓝标记（快照回读）。 */
     private var blueCast: Boolean = false
 
@@ -170,7 +167,6 @@ class InklampblackHost {
         if (!sootKnown) {
             return reject()
         }
-        wickKnown = true
 
         // 判据⑤：连续同芯同炱幂等，早退不改状态。
         val idempotent = rawSoot != null && rawWick != null && rawWick == n
@@ -210,7 +206,6 @@ class InklampblackHost {
         soot = SOOT_MIN
         wick = WICK_MIN
         sootKnown = false
-        wickKnown = false
         blueCast = false
         blackness = 0f
         rawSoot = null

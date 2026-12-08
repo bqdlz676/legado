@@ -135,18 +135,13 @@ class InkPalecadmium3Host {
         chargeKnown = true
 
         recomputeLemon()
-        // 浮粉由镉比决定：镉比未设前不回读，避免首字段刚设置、第二字段仍是默认值时误判。
+        // 浮粉由镉比决定：装料事件只回读快照标记，不重复累计浮粉计数，避免同态双计。
         powdery = cadmiumKnown && cadmium < POWDERY_BELOW
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkpalecadmium3Mark.CLAMPED
-            }
-            powdery -> {
-                degraded = true
-                stats = stats.copy(powderyCount = stats.powderyCount + 1)
-                lastMark = Inkpalecadmium3Mark.POWDERY
             }
             else -> lastMark = Inkpalecadmium3Mark.PLAIN
         }

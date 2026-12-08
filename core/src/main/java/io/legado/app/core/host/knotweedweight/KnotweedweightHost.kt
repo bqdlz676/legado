@@ -45,8 +45,6 @@ class KnotweedweightHost {
     var stats: KnotweedweightStats = KnotweedweightStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -83,7 +81,6 @@ class KnotweedweightHost {
                 advisedDepth = advisedDepth.toInt(),
                 capturedAt = e.nowMs,
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -109,7 +106,6 @@ class KnotweedweightHost {
                 advisedDepth = advisedDepth.toInt(),
                 capturedAt = e.nowMs,
             )
-            configured = true
             stage = WeightStage.Degraded
             return state
         }
@@ -129,7 +125,6 @@ class KnotweedweightHost {
             advisedDepth = advisedDepth.toInt(),
             capturedAt = e.nowMs,
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
@@ -147,7 +142,6 @@ class KnotweedweightHost {
             advisedDepth = 0,
             capturedAt = 0L,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

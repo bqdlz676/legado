@@ -146,11 +146,6 @@ class InknaplesyellowHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InknaplesyellowMark.CLAMPED
             }
-            blackened -> {
-                degraded = true
-                stats = stats.copy(blackenedCount = stats.blackenedCount + 1)
-                lastMark = InknaplesyellowMark.BLACKENED
-            }
             else -> lastMark = InknaplesyellowMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

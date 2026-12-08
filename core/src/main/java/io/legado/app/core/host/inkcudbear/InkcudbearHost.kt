@@ -137,15 +137,8 @@ class InkcudbearHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (greyed) {
-            degraded = true
-            stats = stats.copy(greyedCount = stats.greyedCount + 1)
-        }
-        lastMark = when {
-            clamped -> InkcudbearMark.CLAMPED
-            greyed -> InkcudbearMark.GREYED
-            else -> InkcudbearMark.PLAIN
-        }
+        // 失灰由碱比闸门判定；浸取事件只回读快照标记，不重复累计失灰计数，避免同态双计。
+        lastMark = if (clamped) InkcudbearMark.CLAMPED else InkcudbearMark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()

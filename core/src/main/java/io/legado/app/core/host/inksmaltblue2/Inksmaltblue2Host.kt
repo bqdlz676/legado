@@ -127,15 +127,8 @@ class InkSmaltblue2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (gritty) {
-            degraded = true
-            stats = stats.copy(grittyCount = stats.grittyCount + 1)
-        }
-        lastMark = when {
-            gritty -> Inksmaltblue2Mark.GRITTY
-            clamped -> Inksmaltblue2Mark.CLAMPED
-            else -> Inksmaltblue2Mark.PLAIN
-        }
+        // 粗砺由钴比闸门判定；研磨事件只回读快照标记，不重复累计粗砺计数，避免同态双计。
+        lastMark = if (clamped) Inksmaltblue2Mark.CLAMPED else Inksmaltblue2Mark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()

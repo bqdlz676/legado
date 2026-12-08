@@ -33,7 +33,6 @@ class MenugroupHost {
 
     private var items: List<GroupItem> = emptyList()
     private var capacity: Int = 3
-    private var collapseOverride: Map<GroupDomain, Boolean> = emptyMap()
 
     /**
      * 事件入口。
@@ -56,7 +55,6 @@ class MenugroupHost {
         val valid = raw.filter { it.id.isNotBlank() }
         this.items = valid
         this.capacity = capacity
-        collapseOverride = emptyMap()
 
         val groups = GroupDomain.values().map { domain ->
             val ids = valid.filter { it.enabled && it.domain == domain }.map { it.id }
@@ -100,7 +98,6 @@ class MenugroupHost {
             return state
         }
         val current = state.groups.first { it.domain == domain }.collapsed
-        collapseOverride = collapseOverride + (domain to !current)
         val groups = state.groups.map { entry ->
             if (entry.domain == domain) entry.copy(collapsed = !current) else entry
         }
@@ -112,7 +109,6 @@ class MenugroupHost {
 
     private fun onItemsMissing(reason: String): GroupState {
         items = emptyList()
-        collapseOverride = emptyMap()
         stage = GroupStage.Failed
         this.reason = reason
         lastMark = GroupMark.INVALID
@@ -127,7 +123,6 @@ class MenugroupHost {
             return state
         }
         items = emptyList()
-        collapseOverride = emptyMap()
         stage = GroupStage.Empty
         reason = ""
         lastMark = GroupMark.PLAIN

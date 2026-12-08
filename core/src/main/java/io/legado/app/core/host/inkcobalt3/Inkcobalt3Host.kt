@@ -135,16 +135,12 @@ class Inkcobalt3Host {
         fritKnown = true
 
         recomputeRoyalBlue()
+        // 花斑由钴比闸门判定；熔块事件只回读快照标记，不重复累计花斑计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkcobalt3Mark.CLAMPED
-            }
-            streaky -> {
-                degraded = true
-                stats = stats.copy(streakyCount = stats.streakyCount + 1)
-                lastMark = Inkcobalt3Mark.STREAKY
             }
             else -> lastMark = Inkcobalt3Mark.PLAIN
         }

@@ -107,16 +107,12 @@ class InkgraniteHost {
         lastRawStrata = n
         lastRawDensity = density
 
+        // 淤塞由密度闸门判定；岩层事件只回读快照标记，不重复累计淤塞计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkgraniteMark.CLAMPED
-            }
-            density > CLOG_GATE -> {
-                degraded = true
-                stats = stats.copy(cloggedCount = stats.cloggedCount + 1)
-                lastMark = InkgraniteMark.CLOGGED
             }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)

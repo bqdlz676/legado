@@ -84,6 +84,12 @@ class InkwashpanHost {
     /** 上一条原始笔数；用于判据⑤幂等比对。 */
     private var lastRawBrush: Int? = null
 
+    /** 当前换水标记（快照回读）。 */
+    private var changeWater: Boolean = false
+
+    /** 上一帧换水状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasChangeWater: Boolean = false
+
     /** 降级置位：发生过 clamped / changeWater 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -114,17 +120,14 @@ class InkwashpanHost {
         lastRawWater = ml
         lastRawBrush = brush
 
+        refreshChangeWater()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkwashpanMark.CLAMPED
             }
-            computeMurkiness() > CHANGE_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(changeWaterCount = stats.changeWaterCount + 1)
-                lastMark = InkwashpanMark.CHANGE_WATER
-            }
+            changeWater -> lastMark = InkwashpanMark.CHANGE_WATER
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = InkwashpanMark.IDEMPOTENT
@@ -152,17 +155,14 @@ class InkwashpanHost {
         lastRawWater = water
         lastRawBrush = n
 
+        refreshChangeWater()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkwashpanMark.CLAMPED
             }
-            computeMurkiness() > CHANGE_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(changeWaterCount = stats.changeWaterCount + 1)
-                lastMark = InkwashpanMark.CHANGE_WATER
-            }
+            changeWater -> lastMark = InkwashpanMark.CHANGE_WATER
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = InkwashpanMark.IDEMPOTENT
@@ -178,6 +178,8 @@ class InkwashpanHost {
         water = WATER_MIN
         brush = 0
         waterKnown = false
+        changeWater = false
+        wasChangeWater = false
         lastRawWater = null
         lastRawBrush = null
         degraded = false
@@ -215,7 +217,7 @@ class InkwashpanHost {
         state = WashState(
             spec = WashSpec(waterMl = water, brushCount = brush),
             murkiness = murkiness,
-            changeWater = murkiness > CHANGE_THRESHOLD,
+            changeWater = changeWater,
         )
         return state
     }
@@ -224,5 +226,16 @@ class InkwashpanHost {
     private fun computeMurkiness(): Float {
         val raw = brush.toFloat() * MURK_BASE / water
         return min(MURK_MAX, raw.coerceIn(0f, MURK_MAX))
+    }
+
+    /** 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。 */
+    private fun refreshChangeWater() {
+        val next = computeMurkiness() > CHANGE_THRESHOLD
+        if (next && !wasChangeWater) {
+            degraded = true
+            stats = stats.copy(changeWaterCount = stats.changeWaterCount + 1)
+        }
+        wasChangeWater = next
+        changeWater = next
     }
 }

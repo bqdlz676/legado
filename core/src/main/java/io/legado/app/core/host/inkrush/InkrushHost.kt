@@ -75,6 +75,9 @@ class InkrushHost {
     /** 当前倒伏标记（快照回读）。 */
     private var lodged: Boolean = false
 
+    /** 上一帧倒伏状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasLodged: Boolean = false
+
     /** 当前挺拙度（快照回读）。 */
     private var upright: Float = 0f
 
@@ -117,18 +120,13 @@ class InkrushHost {
         rawMomentum = momentum
 
         recomputeUpright()
-        lodged = upright < LODGED
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkrushMark.CLAMPED
             }
-            lodged -> {
-                degraded = true
-                stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
-                lastMark = InkrushMark.LODGED
-            }
+            lodged -> lastMark = InkrushMark.LODGED
             else -> lastMark = InkrushMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -162,18 +160,13 @@ class InkrushHost {
         rawMomentum = m
 
         recomputeUpright()
-        lodged = upright < LODGED
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkrushMark.CLAMPED
             }
-            lodged -> {
-                degraded = true
-                stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
-                lastMark = InkrushMark.LODGED
-            }
+            lodged -> lastMark = InkrushMark.LODGED
             else -> lastMark = InkrushMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -186,6 +179,7 @@ class InkrushHost {
         momentum = 0f
         clumpsKnown = false
         lodged = false
+        wasLodged = false
         upright = 0f
         rawClumps = null
         rawMomentum = null
@@ -201,6 +195,14 @@ class InkrushHost {
         val clumpPart = clumps.toFloat() / CLUMPS_MAX.toFloat() * 0.4f
         val momentumPart = momentum * 0.6f
         upright = min(1f, clumpPart + momentumPart).coerceIn(0f, 1f)
+        val nextLodged = upright < LODGED
+        // 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。
+        if (nextLodged && !wasLodged) {
+            degraded = true
+            stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
+        }
+        wasLodged = nextLodged
+        lodged = nextLodged
     }
 
     private fun refreshStage() {

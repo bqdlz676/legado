@@ -44,7 +44,6 @@ class LilacweightHost {
     var stats: LilacweightStats = LilacweightStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: WeightEvent): WeightResolution {
@@ -81,7 +80,6 @@ class LilacweightHost {
                 pierce = false,
                 advisedDepth = advisedDepth.toInt(),
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -106,7 +104,6 @@ class LilacweightHost {
                 pierce = true,
                 advisedDepth = advisedDepth.toInt(),
             )
-            configured = true
             stage = WeightStage.Degraded
             return state
         }
@@ -125,7 +122,6 @@ class LilacweightHost {
             pierce = false,
             advisedDepth = advisedDepth.toInt(),
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
@@ -142,7 +138,6 @@ class LilacweightHost {
             pierce = false,
             advisedDepth = 0,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

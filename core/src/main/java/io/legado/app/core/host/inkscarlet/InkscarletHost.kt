@@ -121,15 +121,8 @@ class InkscarletHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (darkened) {
-            degraded = true
-            stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
-        }
-        lastMark = when {
-            darkened -> InkscarletMark.DARKENED
-            clamped -> InkscarletMark.CLAMPED
-            else -> InkscarletMark.PLAIN
-        }
+        // 发暗由粘合剂比闸门判定；银朱事件只回读快照标记，不重复累计发暗计数，避免同态双计。
+        lastMark = if (clamped) InkscarletMark.CLAMPED else InkscarletMark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
