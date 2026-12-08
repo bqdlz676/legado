@@ -168,4 +168,25 @@ class InkapricotHostTest {
         val emptySnap = InkapricotStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `nan dot enters failed and names field`() {
+        val h = InkapricotHost()
+        h.dispatch(InkapricotEvent.SetFruits(5))
+        h.dispatch(InkapricotEvent.SetDot(Float.NaN))
+        assertEquals(InkapricotStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("墨密"))
+        assertEquals(InkapricotMark.INVALID, h.lastMark)
+    }
+
+    @Test
+    fun `reset after failed clears reason and returns empty`() {
+        val h = InkapricotHost()
+        h.dispatch(InkapricotEvent.SetFruits(5))
+        h.dispatch(InkapricotEvent.SetDot(Float.POSITIVE_INFINITY))
+        h.dispatch(InkapricotEvent.Reset)
+        assertEquals(InkapricotStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkapricotMark.PLAIN, h.lastMark)
+    }
 }

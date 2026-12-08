@@ -160,4 +160,21 @@ class InkantimonyHostTest {
         val emptySnap = InkantimonyStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names powder field`() {
+        val h = InkantimonyHost()
+        h.dispatch(InkantimonyEvent.SetPowder(Float.NaN))
+        assertTrue(h.reason!!.contains("矿粉细度"))
+    }
+
+    @Test
+    fun `reset clears failed reason and mark`() {
+        val h = InkantimonyHost()
+        h.dispatch(InkantimonyEvent.SetPowder(Float.NaN))
+        h.dispatch(InkantimonyEvent.Reset)
+        assertEquals(InkantimonyStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkantimonyMark.PLAIN, h.lastMark)
+    }
 }

@@ -192,4 +192,23 @@ class InkalizarinHostTest {
         assertEquals(AlizarinMark.FAILED, result.mark)
         assertNotNull(result.reason)
     }
+
+    // 半设规格：只设茜根时明矾回落 0，牢度按 0.5×0.65 计，不判泛紫。
+    @Test
+    fun `partial spec state and fastness`() {
+        val host = InkalizarinHost()
+        host.accept(AlizarinEvent.SetRoot(0.5f))
+        assertEquals(0.5f, host.state().spec.rootStrength, 0.0001f)
+        assertEquals(0f, host.state().spec.alumRatio, 0.0001f)
+        assertEquals(0.325f, host.state().fastness, 0.0001f)
+        assertFalse(host.state().purpling)
+    }
+
+    // Failed 原因文案：茜根非有限值带字段名回源。
+    @Test
+    fun `failed reason names root field`() {
+        val host = InkalizarinHost()
+        val result = host.accept(AlizarinEvent.SetRoot(Float.NaN))
+        assertTrue(result.reason!!.contains("茜根浓度"))
+    }
 }
