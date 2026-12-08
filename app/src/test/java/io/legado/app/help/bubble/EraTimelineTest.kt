@@ -103,6 +103,6 @@ class EraTimelineTest {
     fun `条目标签 国·称号 第几年 汉字年序`() {
         val snap = EraTimeline.forYear(-722, focusState = "鲁")
         val zhou = entry(snap, "周")!!
-        assertEquals("周·平王 第49年", zhou.label)
+        assertEquals("周·平王 第四十九年", zhou.label)
     }
 }

@@ -12,8 +12,8 @@ package io.legado.app.core.host.excerptcard
  */
 class ExcerptCardHost {
 
-    /** 只读累计统计，不参与渲染判定。 */
-    var stats: ExcerptCardStats = ExcerptCardStats.Empty
+    /** 只读累计统计，不参与渲染判定；每个 Host 持有独立实例，避免复用共享单例导致计数跨实例泄漏。 */
+    var stats: ExcerptCardStats = ExcerptCardStats()
         private set
 
     /**

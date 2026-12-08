@@ -29,14 +29,19 @@ object RowOrder {
         return Comparator { a, b ->
             val av = a[key.field]?.takeIf { it.isNotBlank() }
             val bv = b[key.field]?.takeIf { it.isNotBlank() }
-            val cmp = when {
+            // 空值恒排末位，不随升降序翻转；仅非空值的字典序按方向翻向。
+            val nullCmp = when {
                 av == null && bv == null -> 0
                 av == null -> 1
                 bv == null -> -1
-                else -> av.compareTo(bv)
+                else -> 0
+            }
+            if (nullCmp != 0) {
+                val r = nullCmp
+                if (r != 0 || next == null) return@Comparator r else return@Comparator next.compare(a, b)
             }
             val dir = if (key.descending) -1 else 1
-            val r = cmp * dir
+            val r = av!!.compareTo(bv!!) * dir
             if (r != 0 || next == null) r else next.compare(a, b)
         }
     }

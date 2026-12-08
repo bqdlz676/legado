@@ -16,8 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui2.reading.state.Empty
-import io.legado.app.ui2.reading.state.Error
 import io.legado.app.ui2.reading.state.ReadingEvent
 import io.legado.app.ui2.reading.state.ReadingUiState
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -37,18 +35,18 @@ fun ReadingEmptyError(
     val spec = LocalSkin.current
 
     val glyph = when (state) {
-        is Empty -> "空"
-        is Error -> "!"
+        is ReadingUiState.Empty -> "空"
+        is ReadingUiState.Error -> "!"
         else -> return
     }
     val message = when (state) {
-        is Empty -> state.hint
-        is Error -> state.reason
+        is ReadingUiState.Empty -> state.hint
+        is ReadingUiState.Error -> state.reason
         else -> ""
     }
     val glyphColor = when (state) {
-        is Empty -> Color(spec.palette.textSecondary)
-        is Error -> Color(spec.palette.warn)
+        is ReadingUiState.Empty -> Color(spec.palette.textSecondary)
+        is ReadingUiState.Error -> Color(spec.palette.warn)
         else -> Color(spec.palette.textTertiary)
     }
 
@@ -78,10 +76,10 @@ fun ReadingEmptyError(
             )
 
             when (state) {
-                is Empty -> state.actionLabel?.let { label ->
+                is ReadingUiState.Empty -> state.actionLabel?.let { label ->
                     ActionButton(label) { onEvent(ReadingEvent.TapCenter) }
                 }
-                is Error -> if (state.retryable) {
+                is ReadingUiState.Error -> if (state.retryable) {
                     ActionButton("重试") { onEvent(ReadingEvent.TapCenter) }
                 }
                 else -> Unit

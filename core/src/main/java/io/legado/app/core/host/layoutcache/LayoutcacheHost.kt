@@ -185,7 +185,6 @@ class LayoutcacheHost {
         if (stage == CacheStage.Failed) return
         stage = when {
             capacity == null -> CacheStage.Empty
-            entries.isEmpty() -> CacheStage.Empty
             evictCount > 0 -> CacheStage.Degraded
             else -> CacheStage.Ready
         }

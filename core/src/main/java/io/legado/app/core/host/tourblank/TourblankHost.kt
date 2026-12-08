@@ -94,8 +94,8 @@ class TourblankHost {
     }
 
     private fun refreshStage(): TourblankStage = when {
-        !evaluated -> TourblankStage.Empty
         hasInvalid -> TourblankStage.Failed
+        !evaluated -> TourblankStage.Empty
         kind == TourblankKind.Unmounted -> TourblankStage.Degraded
         else -> TourblankStage.Ready
     }

@@ -5,6 +5,7 @@ import io.legado.app.core.host.readingtholos.TholosSpec
 import io.legado.app.core.host.readingtholos.TholosStage
 import io.legado.app.core.host.readingtholos.TholosState
 import io.legado.app.core.host.readingtholos.TholosVerdict
+import kotlin.math.min
 
 /**
  * 圆堂状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。

@@ -189,12 +189,15 @@ class SpringMotionHost {
         return SpringMotionStage.Ready
     }
 
-    private fun snapshot(): SpringState = SpringState(
-        spec = spec,
-        from = from,
-        to = to,
-        position = position,
-        velocity = velocity,
-        settled = settled,
-    )
+    private fun snapshot(): SpringState {
+        state = SpringState(
+            spec = spec,
+            from = from,
+            to = to,
+            position = position,
+            velocity = velocity,
+            settled = settled,
+        )
+        return state
+    }
 }

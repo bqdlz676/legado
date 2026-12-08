@@ -5,6 +5,7 @@ import io.legado.app.core.host.inkbonebrown.BonebrownSpec
 import io.legado.app.core.host.inkbonebrown.BonebrownStage
 import io.legado.app.core.host.inkbonebrown.BonebrownState
 import io.legado.app.core.host.inkbonebrown.BonebrownVerdict
+import kotlin.math.min
 
 /**
  * 骨褐状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。

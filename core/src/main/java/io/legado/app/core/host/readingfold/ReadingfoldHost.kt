@@ -201,9 +201,12 @@ class ReadingfoldHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): FoldState = FoldState(
-        spec = FoldSpec(folds = folds, linesPerFold = linesPerFold),
-        leftLines = leftLines,
-        rightLines = rightLines,
-    )
+    private fun publish(): FoldState {
+        state = FoldState(
+            spec = FoldSpec(folds = folds, linesPerFold = linesPerFold),
+            leftLines = leftLines,
+            rightLines = rightLines,
+        )
+        return state
+    }
 }

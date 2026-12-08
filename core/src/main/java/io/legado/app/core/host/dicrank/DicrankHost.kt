@@ -64,12 +64,12 @@ class DicrankHost {
                 frequency = item.frequency,
             )
         }
-        scored.sortWith(
+        val ordered = scored.sortedWith(
             compareByDescending<RankedItem> { it.score }
                 .thenByDescending { it.frequency }
                 .thenBy { it.word },
         )
-        val ranked = scored.take(clippedLimit)
+        val ranked = ordered.take(clippedLimit)
         val dropped = items.size - ranked.size
         stats = stats.bumpRanked(ranked.size).bumpDropped(dropped)
         state = when {

@@ -200,6 +200,10 @@ class RibbonmarkHost {
         stage = RibbonmarkStage.Empty
         reason = ""
         lastMark = RibbonmarkMark.PLAIN
+        state = state.copy(
+            rect = RibbonRect(x = 0, y = 0, w = 0, h = 0),
+            triangle = RibbonTriangle(IntPoint(0, 0), IntPoint(0, 0), IntPoint(0, 0)),
+        )
         return publish()
     }
 

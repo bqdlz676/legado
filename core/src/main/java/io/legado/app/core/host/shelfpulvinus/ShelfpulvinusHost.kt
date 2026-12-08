@@ -246,7 +246,6 @@ class ShelfpulvinusHost {
         reason = reasonText
         stage = ShelfpulvinusStage.Failed
         lastMark = ShelfpulvinusMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): PulvinusState {

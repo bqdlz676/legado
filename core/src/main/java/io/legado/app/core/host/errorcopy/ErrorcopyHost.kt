@@ -1,7 +1,7 @@
 package io.legado.app.core.host.errorcopy
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
-private enum class ErrorcopyMark {
+/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */
+enum class ErrorcopyMark {
     PLAIN,
     COMPOSED,
     DISMISSED,
@@ -105,7 +105,7 @@ class ErrorcopyHost {
             titleKey = titleKey,
             bodyKey = bodyKey,
             switchSource = switchSource,
-            attempt = attempt,
+            attempt = raw,
             atMs = nowMs,
         )
     }
@@ -155,10 +155,13 @@ class ErrorcopyHost {
         }
     }
 
-    private fun snapshot(): ErrorcopyState = ErrorcopyState(
-        latest = history.lastOrNull() ?: placeholderBundle(),
-        history = history.toList(),
-    )
+    private fun snapshot(): ErrorcopyState {
+        state = ErrorcopyState(
+            latest = history.lastOrNull() ?: placeholderBundle(),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderBundle(): CopyBundle = CopyBundle(
         kind = CopyKind.UNKNOWN,

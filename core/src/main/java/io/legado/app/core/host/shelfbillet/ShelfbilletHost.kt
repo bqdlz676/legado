@@ -156,13 +156,13 @@ class ShelfbilletHost {
         if (stage == ShelfbilletStage.Failed) {
             return reject()
         }
-        // 判据⑥：未设条数时间距上报被拒，快照保持 Empty。
-        if (!countKnown) {
-            return reject()
-        }
         if (v.isNaN() || v.isInfinite()) {
             fail("条间距非有限值：$v")
             return state
+        }
+        // 判据⑥：未设条数时间距上报被拒，快照保持 Empty。
+        if (!countKnown) {
+            return reject()
         }
 
         // 判据⑤：连续同距同条幂等，早退不改状态。
@@ -179,19 +179,20 @@ class ShelfbilletHost {
         rawSpacing = v
 
         recomputeRhythm()
+        // 钳制与断续两条判定独立：各自计数，标记按优先口径落 CLAMPED。
         broken = spacing < BROKEN_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfbilletMark.CLAMPED
-            }
-            broken -> {
-                degraded = true
-                stats = stats.copy(brokenCount = stats.brokenCount + 1)
-                lastMark = ShelfbilletMark.BROKEN
-            }
-            else -> lastMark = ShelfbilletMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (broken) {
+            degraded = true
+            stats = stats.copy(brokenCount = stats.brokenCount + 1)
+        }
+        lastMark = when {
+            clamped -> ShelfbilletMark.CLAMPED
+            broken -> ShelfbilletMark.BROKEN
+            else -> ShelfbilletMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

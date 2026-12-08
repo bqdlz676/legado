@@ -26,7 +26,10 @@ object RecordClock {
     /** a 是否早于 b（时钟序严格在前）。 */
     fun isBefore(a: ProgressRecord, b: ProgressRecord): Boolean = compare(a, b) < 0
 
-    /** 取时钟序更靠后的一条；并列按设备标识定序；两条完全同键时返回 a。 */
-    fun latestOf(a: ProgressRecord, b: ProgressRecord): ProgressRecord =
-        if (compare(a, b) >= 0) a else b
+    /** 取时钟序更靠后的一条；并列按设备标识字典序小者定序；两条完全同键时返回 a。 */
+    fun latestOf(a: ProgressRecord, b: ProgressRecord): ProgressRecord {
+        val byTime = a.updatedAtMs.compareTo(b.updatedAtMs)
+        if (byTime != 0) return if (byTime > 0) a else b
+        return if (a.deviceId <= b.deviceId) a else b
+    }
 }

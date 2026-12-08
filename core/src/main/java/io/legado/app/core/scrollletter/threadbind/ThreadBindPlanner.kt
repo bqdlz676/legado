@@ -64,7 +64,7 @@ object ThreadBindPlanner {
         // 单栏宽闸：均分后容不下一栏，回数据不足，不产零宽栏槽。
         if (columnWidth <= ThreadBindConstants.EPSILON) {
             return ThreadBindResult.InsufficientData(
-                "均分后单栏宽 $columnWidth 格 ≤ 0，版心容不下 $columnCount 栏；" +
+                "均分后单栏宽 $columnWidth 格 ≤ 0，版心容不下 ${spec.columnCount} 栏；" +
                     "须上层放大页宽、收窄栏距或减少栏数",
             )
         }

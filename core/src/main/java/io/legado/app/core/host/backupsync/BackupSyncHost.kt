@@ -168,7 +168,7 @@ class BackupSyncHost {
         failed = true
         this.reason = reason
         lastMark = SyncMark.FAILED
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
+        // Fail 属 FAILED 收口，不计 rejectedCount；拒数只记被挡回的动作。
         phase = SyncPhase.FAILED
         return snapshot()
     }

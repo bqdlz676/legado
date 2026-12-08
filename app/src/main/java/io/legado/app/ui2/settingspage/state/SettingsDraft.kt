@@ -67,8 +67,11 @@ class SettingsDraft(private val origin: List<SettingGroup>) {
         return true
     }
 
-    /** 是否存在与原值不同的待保存改动。 */
-    fun isDirty(): Boolean = items.any { originValue[it.id] != edits[it.id] }
+    /** 是否存在与原值不同的待保存改动；缺席编辑（未触碰的条目）视为未改，不参与比较。 */
+    fun isDirty(): Boolean = items.any { item ->
+        val edit = edits[item.id]
+        edit != null && originValue[item.id] != edit
+    }
 
     /** 撤销全部草稿改动，回到原始分组状态。 */
     fun revert() {

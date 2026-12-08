@@ -102,6 +102,21 @@ object AppearIndexProvider : BubbleProvider {
         return AppearIndexResult.Hit(selected, first, last, scope)
     }
 
+    /**
+     * 把 [AppearIndexResult.Hit] 转成 D8 附加字段 [BubbleAppearance]：
+     * 首 / 末标签复用 [chapterLabel] 口径，段数与书数与 [hitContent] 明细一致。
+     * 仅命中分支走本入口；未索引 / 位置缺失 / 歧义 / 无人物等分支由调用方判空，不经过这里。
+     */
+    fun appearanceOf(hit: AppearIndexResult.Hit): BubbleAppearance {
+        val books = hit.records.map { it.bookId }.distinct()
+        return BubbleAppearance(
+            firstLabel = chapterLabel(hit.first),
+            lastLabel = chapterLabel(hit.last),
+            recordCount = hit.records.size,
+            bookCount = books.size,
+        )
+    }
+
     // ---------- 内部 ----------
 
     /** 按主键直查出档记录；称呼 → 主键的二次消歧不在此重复，避免同名共享档案时错配到空档。 */
@@ -167,6 +182,7 @@ object AppearIndexProvider : BubbleProvider {
             actions = listOf(Action.OpenPerson(person.name, person.personId)),
             candidates = emptyList(),
             source = person.source.label,
+            appearance = appearanceOf(hit),
         )
     }
 

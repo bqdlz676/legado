@@ -69,7 +69,7 @@ class ShelftriglyphHostTest {
     }
 
     @Test
-    fun `判据3 派生量按公式槽深0.8刻符6得0.71`() {
+    fun `判据3 派生量按公式槽深0点8刻符6得0点71`() {
         val h = ShelftriglyphHost(TriglyphSpec(0.8f, 6))
         assertEquals(0.71f, h.state.carved, 1e-6f)
     }

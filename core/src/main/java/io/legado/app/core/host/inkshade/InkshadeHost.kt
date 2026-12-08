@@ -240,7 +240,6 @@ class InkshadeHost {
         reason = reasonText
         stage = InkshadeStage.Failed
         lastMark = InkshadeMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): ShadeState {

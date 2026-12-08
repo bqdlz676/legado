@@ -209,9 +209,13 @@ class InkRippleHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): RippleState = RippleState(
-        active = active.toList(),
-        maxActive = maxActive,
-        lifeMs = lifeMs,
-    )
+    private fun publish(): RippleState {
+        val next = RippleState(
+            active = active.toList(),
+            maxActive = maxActive,
+            lifeMs = lifeMs,
+        )
+        state = next
+        return next
+    }
 }

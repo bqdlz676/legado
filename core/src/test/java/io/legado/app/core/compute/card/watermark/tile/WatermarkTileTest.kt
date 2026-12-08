@@ -23,12 +23,12 @@ class WatermarkTileTest {
         lattice.cells.forEach { cell ->
             assertTrue(cell.x >= 0)
             assertTrue(cell.y >= 0)
-            assertTrue(cell.rightPx <= 300)
-            assertTrue(cell.bottomPx <= 400)
+            assertTrue(cell.x + cell.width <= 300)
+            assertTrue(cell.y + cell.height <= 400)
         }
         val last = lattice.cells.last()
-        assertEquals(300, last.rightPx)
-        assertEquals(400, last.bottomPx)
+        assertEquals(300, last.x + last.width)
+        assertEquals(400, last.y + last.height)
     }
 
     @Test

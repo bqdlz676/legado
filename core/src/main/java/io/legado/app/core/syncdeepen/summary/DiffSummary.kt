@@ -14,7 +14,7 @@ object DiffSummary {
      * @param remoteTotal 远端侧条目总数，不得为负。
      * @throws IllegalArgumentException 任一侧总数为负时抛出；不静默兜底成 0。
      */
-    fun summarize(entries: List<DiffEntry>, localTotal: Int, remoteTotal: Int): DiffSummary {
+    fun summarize(entries: List<DiffEntry>, localTotal: Int, remoteTotal: Int): DiffSummaryResult {
         require(localTotal >= 0 && remoteTotal >= 0) { "条目总数不得为负" }
 
         val byCategory = DiffCategory.values().associateWith { category ->
@@ -22,7 +22,7 @@ object DiffSummary {
         }
         val counts = DiffCounts(localTotal = localTotal, remoteTotal = remoteTotal, byCategory = byCategory)
         val text = if (counts.upToDate) "已是最新" else render(counts)
-        return DiffSummary(counts = counts, text = text, upToDate = counts.upToDate)
+        return DiffSummaryResult(counts = counts, text = text, upToDate = counts.upToDate)
     }
 
     /** 拼装人读一句话：非零类别按 新增/更新/删除 顺序列出，后附两侧条数对比。 */
@@ -48,7 +48,7 @@ object DiffSummary {
  * @param text 一句话人读摘要；空差为「已是最新」。
  * @param upToDate 是否已是最新，口径同 [DiffCounts.upToDate]。
  */
-data class DiffSummary(
+data class DiffSummaryResult(
     val counts: DiffCounts,
     val text: String,
     val upToDate: Boolean,

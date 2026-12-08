@@ -1,7 +1,7 @@
 package io.legado.app.core.pageflip.curve
 
+import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.pi
 import kotlin.math.sin
 
 /**
@@ -10,8 +10,8 @@ import kotlin.math.sin
  * 〔为什么选它〕中段柔、两端平，贴合绢面翻页的起收；端点斜率解析可得，便于校验。
  */
 private object SineInOut : FlipEase {
-    override fun map(t: Double): Double = 0.5 - 0.5 * cos(pi * t)
-    override fun slopeAt(t: Double): Double = 0.5 * pi * sin(pi * t)
+    override fun map(t: Double): Double = 0.5 - 0.5 * cos(PI * t)
+    override fun slopeAt(t: Double): Double = 0.5 * PI * sin(PI * t)
 }
 
 /**

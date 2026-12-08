@@ -229,7 +229,6 @@ class InkblossomHost {
         reason = reasonText
         stage = InkblossomStage.Failed
         lastMark = InkblossomMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): BlossomState {

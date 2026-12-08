@@ -191,8 +191,12 @@ class InkdropshadowHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): DropshadowState = DropshadowState(
-        shadows = shadows,
-        opacity = opacity,
-    )
+    private fun publish(): DropshadowState {
+        val next = DropshadowState(
+            shadows = shadows,
+            opacity = opacity,
+        )
+        state = next
+        return next
+    }
 }

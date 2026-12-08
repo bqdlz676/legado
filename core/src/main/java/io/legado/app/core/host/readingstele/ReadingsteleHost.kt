@@ -211,7 +211,6 @@ class ReadingsteleHost {
         reason = reasonText
         stage = ReadingsteleStage.Failed
         lastMark = ReadingsteleMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): SteleState {

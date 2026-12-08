@@ -13,11 +13,11 @@ package io.legado.app.core.host.dictstack
  * @property merged 多源并入同一释义序列的次数（预留同口径字段）。
  */
 data class DictstackStats(
-    val pushes: Long,
-    val deduped: Long,
-    val sources: Long,
-    val rejected: Long,
-    val merged: Long,
+    val pushes: Int,
+    val deduped: Int,
+    val sources: Int,
+    val rejected: Int,
+    val merged: Int,
 ) {
 
     companion object {
@@ -27,7 +27,7 @@ data class DictstackStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
+    fun snapshot(): Map<String, Int> = mapOf(
         "pushes" to pushes,
         "deduped" to deduped,
         "sources" to sources,
@@ -39,11 +39,11 @@ data class DictstackStats(
 /** 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 */
 class DictstackStatsRecorder {
 
-    private var pushes = 0L
-    private var deduped = 0L
-    private var sources = 0L
-    private var rejected = 0L
-    private var merged = 0L
+    private var pushes = 0
+    private var deduped = 0
+    private var sources = 0
+    private var rejected = 0
+    private var merged = 0
 
     /** 登记一次合并。 */
     fun recordPush() {
@@ -57,7 +57,7 @@ class DictstackStatsRecorder {
 
     /** 登记当前来源数（覆盖式记录最后一帧）。 */
     fun recordSources(count: Int) {
-        sources = count.toLong()
+        sources = count
     }
 
     /** 登记一次脏条目剔除。 */

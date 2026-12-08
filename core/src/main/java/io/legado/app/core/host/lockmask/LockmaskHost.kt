@@ -178,11 +178,15 @@ class LockmaskHost {
         }
     }
 
-    private fun publish(): MaskState = MaskState(
-        order = order,
-        nextIndex = nextIndex,
-        clearedCount = cleared,
-        allCleared = nextIndex >= order.size,
-        reason = reason,
-    )
+    private fun publish(): MaskState {
+        val next = MaskState(
+            order = order,
+            nextIndex = nextIndex,
+            clearedCount = cleared,
+            allCleared = nextIndex >= order.size,
+            reason = reason,
+        )
+        state = next
+        return next
+    }
 }

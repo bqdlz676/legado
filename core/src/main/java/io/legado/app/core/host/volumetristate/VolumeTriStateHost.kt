@@ -65,7 +65,7 @@ class VolumeTriStateHost {
     }
 
     private fun onToggle(): VolumeState {
-        val next = ORDER[state.mode.ordinal]
+        val next = ORDER[(state.mode.ordinal + 1) % ORDER.size]
         applyMode(next)
         return state
     }

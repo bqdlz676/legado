@@ -21,6 +21,11 @@ class SourcestateHostTest {
         return host
     }
 
+    private fun resultWith(entries: List<StateEntry>): StateResult {
+        val host = SourcestateHost()
+        return host.accept(StateEvent.DataReady(entries))
+    }
+
     private fun entriesOf(result: StateResult): List<StateEntry> = when (result.state) {
         is StateHostState.Ready -> result.state.entries
         is StateHostState.Degraded -> result.state.entries
@@ -102,7 +107,7 @@ class SourcestateHostTest {
     // 判据 6 · 空列表进入 Empty 态。
     @Test
     fun `empty list yields empty state`() {
-        val result = hostWith(emptyList())
+        val result = resultWith(emptyList())
         assertTrue(result.state is StateHostState.Empty)
         assertTrue(entriesOf(result).isEmpty())
     }

@@ -1,7 +1,7 @@
 package io.legado.app.core.host.importmap
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
-private enum class ImportmapMark {
+/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */
+enum class ImportmapMark {
     PLAIN,
     MAPPED,
     CLAMPED,
@@ -49,11 +49,13 @@ class ImportmapHost {
     private var monotonic: Boolean = true
     private val samples: MutableList<ImportmapSample> = mutableListOf()
 
-    /** 事件入口：每条事件先计入采样总数，再按封闭集合分发。 */
+    /** 事件入口：采样事件计入采样总数；Reset 不占采样口径，再按封闭集合分发。 */
     fun dispatch(event: ImportmapEvent): ImportmapState {
-        stats = stats.copy(observedCount = stats.observedCount + 1)
         return when (event) {
-            is ImportmapEvent.Observe -> onObserve(event.offset, event.total, event.nowMs)
+            is ImportmapEvent.Observe -> {
+                stats = stats.copy(observedCount = stats.observedCount + 1)
+                onObserve(event.offset, event.total, event.nowMs)
+            }
             ImportmapEvent.Reset -> onReset()
         }
     }
@@ -126,13 +128,17 @@ class ImportmapHost {
         }
     }
 
-    private fun snapshot(): ImportmapState = ImportmapState(
-        lastOffset = lastOffset,
-        lastPercent = lastPercent,
-        total = total,
-        monotonic = monotonic,
-        samples = samples.toList(),
-    )
+    private fun snapshot(): ImportmapState {
+        val next = ImportmapState(
+            lastOffset = lastOffset,
+            lastPercent = lastPercent,
+            total = total,
+            monotonic = monotonic,
+            samples = samples.toList(),
+        )
+        state = next
+        return next
+    }
 
     private fun emptyState(): ImportmapState = ImportmapState(
         lastOffset = 0L,

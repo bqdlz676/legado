@@ -108,7 +108,7 @@ class TableciteHost {
         is TableciteState.Ready -> TableciteStage.Ready
         is TableciteState.Degraded -> TableciteStage.Degraded
         is TableciteState.Empty -> TableciteStage.Empty
-        is TableciteState.Failed -> TableciteState.Failed
+        is TableciteState.Failed -> TableciteStage.Failed
     }
 
     /** 当前累计统计只读快照。 */

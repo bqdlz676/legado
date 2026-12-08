@@ -41,7 +41,7 @@ class GoalchainHostTest {
     fun `miss day breaks current streak`() {
         val host = hostWith(0 to true, 1 to false, 2 to true)
         assertEquals(1, host.state().currentStreak)
-        assertEquals(1, host.state().broken)
+        assertTrue(host.state().broken)
         assertEquals(1, host.stats().missDays)
     }
 

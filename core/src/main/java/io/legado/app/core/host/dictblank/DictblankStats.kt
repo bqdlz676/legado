@@ -25,11 +25,11 @@ data class DictblankStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
-        "shown" to shown,
-        "custom" to custom,
-        "fallback" to fallback,
-        "invalid" to invalid,
+    fun snapshot(): Map<String, Int> = mapOf(
+        "shown" to shown.toInt(),
+        "custom" to custom.toInt(),
+        "fallback" to fallback.toInt(),
+        "invalid" to invalid.toInt(),
     )
 }
 

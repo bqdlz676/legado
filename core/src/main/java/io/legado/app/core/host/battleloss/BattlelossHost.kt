@@ -106,12 +106,16 @@ class BattlelossHost {
             stats = stats.bumpHit()
             return state
         }
-        val outcome = if (diff > 0.0) {
-            val radicand = a0 * a0 - (bPower / aPower) * b0 * b0
-            LossOutcome(sqrt(maxOf(radicand, 0.0)), 0.0, Verdict.AWon)
-        } else {
-            val radicand = b0 * b0 - (aPower / bPower) * a0 * a0
-            LossOutcome(0.0, sqrt(maxOf(radicand, 0.0)), Verdict.BWon)
+        val outcome = when {
+            diff > 0.0 -> {
+                val radicand = a0 * a0 - (bPower / aPower) * b0 * b0
+                LossOutcome(sqrt(maxOf(radicand, 0.0)), 0.0, Verdict.AWon)
+            }
+            diff < 0.0 -> {
+                val radicand = b0 * b0 - (aPower / bPower) * a0 * a0
+                LossOutcome(0.0, sqrt(maxOf(radicand, 0.0)), Verdict.BWon)
+            }
+            else -> LossOutcome(0.0, 0.0, Verdict.Draw)
         }
         state = BattlelossState.Ready(outcome)
         stats = stats.bumpHit()
@@ -125,7 +129,7 @@ class BattlelossHost {
     fun stage(): BattlelossStage = when (state) {
         is BattlelossState.Ready -> BattlelossStage.Ready
         is BattlelossState.Degraded -> BattlelossStage.Degraded
-        is BattlelossState.Empty -> BattlelossState.Empty
+        is BattlelossState.Empty -> BattlelossStage.Empty
         is BattlelossState.Failed -> BattlelossStage.Failed
     }
 

@@ -220,6 +220,8 @@ class SilkTextureHost {
 
     private fun publish(): SilkState {
         val current = spec ?: SilkSpec(grainScale = DEFAULT_GRAIN, weaveAngleDeg = 0f, opacity = DEFAULT_OPACITY, seed = 0)
-        return SilkState(spec = current, dpiBucket = bucket, tileCount = tileCount)
+        val next = SilkState(spec = current, dpiBucket = bucket, tileCount = tileCount)
+        state = next
+        return next
     }
 }

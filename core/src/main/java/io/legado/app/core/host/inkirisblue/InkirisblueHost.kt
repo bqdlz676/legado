@@ -5,6 +5,7 @@ import io.legado.app.core.host.inkirisblue.IrisblueSpec
 import io.legado.app.core.host.inkirisblue.IrisblueStage
 import io.legado.app.core.host.inkirisblue.IrisblueState
 import io.legado.app.core.host.inkirisblue.IrisblueVerdict
+import kotlin.math.min
 
 /**
  * 鸢尾蓝状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。

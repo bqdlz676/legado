@@ -1,7 +1,7 @@
 package io.legado.app.core.host.shelfcrepidoma2
 
 import io.legado.app.core.host.shelfcrepidoma2.Shelfcrepidoma2Event
-import io.legado.app.core.host.shelfcrepidoma2.Shelfcrepidoma2Host
+import io.legado.app.core.host.shelfcrepidoma2.ShelfCrepidoma2Host
 import io.legado.app.core.host.shelfcrepidoma2.Shelfcrepidoma2Mark
 import io.legado.app.core.host.shelfcrepidoma2.Shelfcrepidoma2Stage
 import io.legado.app.core.host.shelfcrepidoma2.ShelfCrepidoma2Stats
@@ -17,7 +17,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `fresh host starts empty with zero podium and not buried`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         assertEquals(Shelfcrepidoma2Stage.Empty, h.stage)
         assertEquals(0f, h.state.podium, 1e-6f)
         assertFalse(h.state.buried)
@@ -25,7 +25,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `full steps and full platform computes full podium`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(7))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(900))
         assertEquals(1f, h.state.podium, 1e-6f)
@@ -34,7 +34,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `min steps and min platform computes low podium`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(1))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(150))
         assertEquals(0.156f, h.state.podium, 1e-3f)
@@ -42,7 +42,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `mid steps and mid platform computes middle podium`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(525))
         assertEquals(0.5779f, h.state.podium, 1e-3f)
@@ -50,7 +50,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `platform two hundred is buried and two fifty is not`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(200))
         assertTrue(h.state.buried)
@@ -60,7 +60,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `steps below one and above seven both clamp`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(-3))
         assertEquals(1, h.state.spec.steps)
         h.dispatch(Shelfcrepidoma2Event.SetSteps(12))
@@ -71,7 +71,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `platform below one fifty and above nine hundred both clamp`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(80))
         assertEquals(150, h.state.spec.platformMm)
@@ -82,7 +82,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `setting platform before steps stays empty and rejected`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(300))
         assertEquals(Shelfcrepidoma2Stage.Empty, h.stage)
         assertEquals(1, h.stats.rejectedCount)
@@ -91,7 +91,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `repeated identical steps is idempotent`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(525))
         h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
@@ -102,7 +102,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `repeated identical platform is idempotent`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(525))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(525))
@@ -112,7 +112,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `low platform marks buried and counts`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(200))
         assertTrue(h.state.buried)
@@ -123,7 +123,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `platform two forty nine is buried and two fifty stays open`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(249))
         assertTrue(h.state.buried)
@@ -134,7 +134,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `clamped steps marks clamped and degrades`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(12))
         assertEquals(Shelfcrepidoma2Mark.CLAMPED, h.lastMark)
         assertEquals(Shelfcrepidoma2Stage.Degraded, h.stage)
@@ -142,7 +142,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `reset returns to empty but keeps accumulated stats`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(12))
         h.dispatch(Shelfcrepidoma2Event.SetPlatform(1200))
         h.dispatch(Shelfcrepidoma2Event.Reset)
@@ -154,7 +154,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `snapshot carries counters and empty baseline all zero`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(12))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])
@@ -165,7 +165,7 @@ class ShelfCrepidoma2HostTest {
 
     @Test
     fun `buried flag does not fire before platform is set`() {
-        val h = Shelfcrepidoma2Host()
+        val h = ShelfCrepidoma2Host()
         h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
         assertFalse(h.state.buried)
         assertEquals(0, h.stats.buriedCount)

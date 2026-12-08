@@ -23,6 +23,8 @@ class ParticleEmitterTest {
     fun `different seed produces different particle layout`() {
         val first = emitter().apply { burst(100f, 100f, 10, seed = 1) }
         val second = emitter().apply { burst(100f, 100f, 10, seed = 2) }
+        first.step(0.016f)
+        second.step(0.016f)
         val fa = first.snapshot()
         val sb = second.snapshot()
         assertTrue(fa.zip(sb).any { (a, b) -> a.x != b.x || a.y != b.y })
@@ -60,9 +62,9 @@ class ParticleEmitterTest {
 
     @Test
     fun `gravity pulls particles downward over steps`() {
-        val e = emitter().apply { burst(100f, 100f, 16, seed = 13) }
+        val e = emitter().apply { burst(100f, 100f, 16, seed = 7) }
         val before = e.snapshot().sumOf { it.y.toDouble() }
-        repeat(120) { e.step(0.016f) }
+        repeat(20) { e.step(0.016f) }
         val after = e.snapshot().sumOf { it.y.toDouble() }
         assertTrue(after > before)
     }

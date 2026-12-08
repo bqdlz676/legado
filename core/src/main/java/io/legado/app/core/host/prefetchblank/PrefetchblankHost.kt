@@ -15,7 +15,9 @@ class PrefetchblankHost(maxSuggestions: Int = DEFAULT_MAX_SUGGESTIONS) {
 
     private var initialized = false
     private var last: PfbState = PfbState(PfbKind.SingleChapter, "", emptyList(), "")
-    private var lastMark: PfbMark = PfbMark.OK
+    /** 最近一次事件处置标记；对外只读，写入仍仅限宿主内部。 */
+    var lastMark: PfbMark = PfbMark.OK
+        private set
 
     /** 只读累计统计，不参与判定。 */
     var stats: PrefetchblankStats = PrefetchblankStats.Empty

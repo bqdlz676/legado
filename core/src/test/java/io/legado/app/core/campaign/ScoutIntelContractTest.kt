@@ -46,9 +46,9 @@ class ScoutIntelContractTest {
     /** 取合成快照：InsufficientData 不带快照，直接判失败，避免把边界态当结论读。 */
     private fun snapshot(outcome: ScoutIntelContract.ScoutIntelOutcome): ScoutIntelContract.SynthesizedIntel {
         when (outcome) {
-            is ScoutIntelContract.ScoutIntelOutcome.Judged -> outcome.intel
-            is ScoutIntelContract.ScoutIntelOutcome.Conflicted -> outcome.intel
-            is ScoutIntelContract.ScoutIntelOutcome.Unreliable -> outcome.intel
+            is ScoutIntelContract.ScoutIntelOutcome.Judged -> return outcome.intel
+            is ScoutIntelContract.ScoutIntelOutcome.Conflicted -> return outcome.intel
+            is ScoutIntelContract.ScoutIntelOutcome.Unreliable -> return outcome.intel
             is ScoutIntelContract.ScoutIntelOutcome.InsufficientData ->
                 throw AssertionError("应带合成快照，实得 InsufficientData：${outcome.reason}")
         }
@@ -57,7 +57,7 @@ class ScoutIntelContractTest {
     /** 取整体置信：仅 Judged 态携带显式置信；其余态直接判失败。 */
     private fun judgedConfidence(outcome: ScoutIntelContract.ScoutIntelOutcome): Double {
         when (outcome) {
-            is ScoutIntelContract.ScoutIntelOutcome.Judged -> outcome.confidence
+            is ScoutIntelContract.ScoutIntelOutcome.Judged -> return outcome.confidence
             else -> throw AssertionError("应落 Judged，实得：${outcome::class.simpleName}")
         }
     }

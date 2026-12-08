@@ -155,7 +155,7 @@ class SourceRuleTest {
     // —— SelectorChain ——
 
     @Test
-    fun `chain 按 >> 分隔多步`() {
+    fun `chain 按双层右箭头分隔多步`() {
         val chain = parseChain("@css:.list >> @json:items >> @regex:name##1")
         assertEquals(3, chain.steps.size)
         assertTrue(chain.steps[0] is RuleExpr.Css)

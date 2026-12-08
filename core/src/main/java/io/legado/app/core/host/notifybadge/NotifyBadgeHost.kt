@@ -147,10 +147,13 @@ class NotifyBadgeHost {
         return NotifyBadgeStage.Ready
     }
 
-    private fun snapshot(): BadgeState = BadgeState(
-        kind = kind,
-        count = count,
-        cap = cap,
-        visible = visible,
-    )
+    private fun snapshot(): BadgeState {
+        state = BadgeState(
+            kind = kind,
+            count = count,
+            cap = cap,
+            visible = visible,
+        )
+        return state
+    }
 }

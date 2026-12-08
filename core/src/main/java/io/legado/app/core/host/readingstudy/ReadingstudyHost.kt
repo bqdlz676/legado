@@ -250,9 +250,13 @@ class ReadingstudyHost {
         lastMark = ReadingstudyMark.INVALID
     }
 
-    private fun publish(): StudyState = StudyState(
-        spec = StudySpec(deskCount = desks, windowLightRatio = light),
-        focus = focus,
-        glare = glare,
-    )
+    private fun publish(): StudyState {
+        val next = StudyState(
+            spec = StudySpec(deskCount = desks, windowLightRatio = light),
+            focus = focus,
+            glare = glare,
+        )
+        state = next
+        return next
+    }
 }

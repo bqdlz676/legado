@@ -72,6 +72,9 @@ class InkchalkHost {
     /** 是否已设纯度（判据⑥ Empty 口径）。 */
     private var calciteKnown: Boolean = false
 
+    /** 是否已设胶量；未设前不触发粉化标记，避免空数据误报。 */
+    private var binderKnown: Boolean = false
+
     /** 当前归一后的纯度比例。 */
     private var calciteRatio: Float = 0f
 
@@ -83,6 +86,12 @@ class InkchalkHost {
 
     /** 当前粉化标记（快照回读）。 */
     private var powdery: Boolean = false
+
+    /** 上一条原始纯度；用于判据⑤幂等比对。 */
+    private var rawCalcite: Float? = null
+
+    /** 上一条原始胶量；用于判据⑤幂等比对。 */
+    private var rawBinder: Float? = null
 
     /** 降级置位：发生过 clamped / powdery 即保持，Reset 才清。 */
     private var degraded: Boolean = false
@@ -106,26 +115,26 @@ class InkchalkHost {
             return state
         }
 
-        val clampedCalcite = c.coerceIn(CALCITE_MIN, CALCITE_MAX)
-        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (calciteKnown && clampedCalcite == calciteRatio && binderRatio == this.binderRatio) {
+        // 判据⑤：连续同比幂等，早退不改状态，避免重复累加粉化 / 钳制计数。
+        val idempotent = rawCalcite != null && rawCalcite == c
+        if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkchalkMark.IDEMPOTENT
             return publish()
         }
 
         val clamped = c < CALCITE_MIN || c > CALCITE_MAX
-        calciteRatio = clampedCalcite
+        calciteRatio = c.coerceIn(CALCITE_MIN, CALCITE_MAX)
         calciteKnown = true
-        recompute()
+        rawCalcite = c
+        rawBinder = binderRatio
 
+        recompute()
+        // 粉化归属胶量维度：纯度事件只回读快照标记，不重复累计粉化计数，避免同态双计。
+        powdery = binderKnown && binderRatio < POWDER_THRESHOLD
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (powdery) {
-            degraded = true
-            stats = stats.copy(powderyCount = stats.powderyCount + 1)
         }
         lastMark = when {
             clamped -> InkchalkMark.CLAMPED
@@ -146,18 +155,22 @@ class InkchalkHost {
             return reject()
         }
 
-        val clampedBinder = b.coerceIn(BINDER_MIN, BINDER_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (calciteKnown && clampedBinder == binderRatio && calciteRatio == this.calciteRatio) {
+        // 判据⑤：连续同胶幂等，早退不改状态。
+        val idempotent = rawBinder != null && rawBinder == b
+        if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkchalkMark.IDEMPOTENT
             return publish()
         }
 
         val clamped = b < BINDER_MIN || b > BINDER_MAX
-        binderRatio = clampedBinder
-        recompute()
+        binderRatio = b.coerceIn(BINDER_MIN, BINDER_MAX)
+        binderKnown = true
+        rawBinder = b
+        rawCalcite = calciteRatio
 
+        recompute()
+        powdery = binderRatio < POWDER_THRESHOLD
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -187,8 +200,11 @@ class InkchalkHost {
         calciteRatio = 0f
         binderRatio = 0f
         calciteKnown = false
+        binderKnown = false
         whiteness = 0f
         powdery = false
+        rawCalcite = null
+        rawBinder = null
         degraded = false
         stage = InkchalkStage.Empty
         reason = null
@@ -214,10 +230,10 @@ class InkchalkHost {
     }
 
     private fun fail(reasonText: String) {
+        // 非有限输入进 Failed 属 INVALID 收口，不计 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
         reason = reasonText
         stage = InkchalkStage.Failed
         lastMark = InkchalkMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): ChalkState {

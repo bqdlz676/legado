@@ -78,7 +78,8 @@ class SettingsSearchTest {
     @Test
     fun `results follow flat group order`() {
         val result = search(groups(), "体")
-        assertEquals(listOf("choice-font", "plain-theme"), result.map { it.id })
+        // plain-theme 标题为「主题版本」（含「题」），副标题不含「体」，子串检索不命中；仅 choice-font 命中。
+        assertEquals(listOf("choice-font"), result.map { it.id })
     }
 
     @Test

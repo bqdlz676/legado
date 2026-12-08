@@ -67,7 +67,7 @@ class JumpblankHostTest {
         val s = h.show(BlankKind.ProgressInvalid, context, emptyList())
         assertEquals("jump.blank.invalid", s.copyKey)
         assertEquals(BlankStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -84,8 +84,8 @@ class JumpblankHostTest {
         h.show(BlankKind.NoProgress, "夜读", emptyList())
         h.show(BlankKind.NoProgress, "夜读", listOf("自定义甲"))
         val snap = h.stats().snapshot()
-        assertEquals(2, snap["shown"])
-        assertEquals(1, snap["custom"])
+        assertEquals(2L, snap["shown"])
+        assertEquals(1L, snap["custom"])
     }
 
     @Test
@@ -100,7 +100,7 @@ class JumpblankHostTest {
     fun `empty custom list does not record fallback`() {
         val h = host()
         h.show(BlankKind.ProgressInvalid, "夜读", emptyList())
-        assertEquals(0, h.stats().snapshot()["fallback"])
+        assertEquals(0L, h.stats().snapshot()["fallback"])
     }
 
     @Test

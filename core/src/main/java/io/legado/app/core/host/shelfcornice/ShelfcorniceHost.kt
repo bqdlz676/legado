@@ -246,9 +246,13 @@ class ShelfcorniceHost {
         lastMark = ShelfcorniceMark.INVALID
     }
 
-    private fun publish(): CorniceState = CorniceState(
-        spec = CorniceSpec(mouldingCount = moulding, projectionMm = projection),
-        rhythm = rhythm,
-        dusty = dusty,
-    )
+    private fun publish(): CorniceState {
+        val next = CorniceState(
+            spec = CorniceSpec(mouldingCount = moulding, projectionMm = projection),
+            rhythm = rhythm,
+            dusty = dusty,
+        )
+        state = next
+        return next
+    }
 }

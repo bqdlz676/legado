@@ -55,7 +55,14 @@ class TocShutHost {
 
     /** 事件入口。 */
     fun dispatch(event: ShutEvent): ShutState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1, lastEventMs = event.nowMs)
+        val eventMs = when (event) {
+            is ShutEvent.SetTree -> event.nowMs
+            is ShutEvent.ExpandVolume -> event.nowMs
+            is ShutEvent.CollapseVolume -> event.nowMs
+            is ShutEvent.LocateChapter -> event.nowMs
+            is ShutEvent.DataMissing -> event.nowMs
+        }
+        stats = stats.copy(eventTotal = stats.eventTotal + 1, lastEventMs = eventMs)
         when (event) {
             is ShutEvent.SetTree -> onSetTree(event.volumes)
             is ShutEvent.ExpandVolume -> onExpand(event.volumeIndex)

@@ -67,7 +67,6 @@ class BrazilwoodHost {
         if (raw.isNaN()) {
             failed = true
             lastMark = BrazilwoodMark.FAILED
-            stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
             stage = BrazilwoodStage.Failed
             return snapshot()
         }

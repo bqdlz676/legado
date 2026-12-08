@@ -35,7 +35,7 @@ private fun TypoSheet() {
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
     ) {
         BodyText("临江仙·夜归临皋", kind = TypeKind.Title)
-        DropCap("夜")
+        DropCap('夜')
         BodyText("夜饮东坡醒复醉，归来仿佛三更。家童鼻息已雷鸣。敲门都不应，倚杖听江声。")
         RubyText(base = "山", ruby = "shān")
         AnnotationText("夹批：此句心境旷达。\n下一批：用字宜细辨。")

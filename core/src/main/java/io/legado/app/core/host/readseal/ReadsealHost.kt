@@ -165,8 +165,12 @@ class ReadsealHost {
         return publish()
     }
 
-    private fun publish(): ReadsealState = ReadsealState(
-        dots = dots,
-        sealGap = sealGap,
-    )
+    private fun publish(): ReadsealState {
+        val next = ReadsealState(
+            dots = dots,
+            sealGap = sealGap,
+        )
+        state = next
+        return next
+    }
 }

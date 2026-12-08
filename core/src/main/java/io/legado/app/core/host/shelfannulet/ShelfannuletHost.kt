@@ -234,7 +234,6 @@ class ShelfannuletHost {
         reason = reasonText
         stage = ShelfannuletStage.Failed
         lastMark = ShelfannuletMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): AnnuletState {

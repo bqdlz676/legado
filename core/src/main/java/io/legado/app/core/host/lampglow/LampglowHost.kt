@@ -118,7 +118,7 @@ class LampglowHost {
         }
         if (raw.isNaN() || raw.isInfinite()) {
             fail("环境亮度含非有限浮点值：$raw")
-            return state
+            return publish()
         }
         val previous = lastRaw
         if (previous != null && previous == raw) {
@@ -229,11 +229,13 @@ class LampglowHost {
         reason = reasonText
         stage = LampglowStage.Failed
         lastMark = LampglowMark.REJECTED
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
-    private fun publish(): LampState = LampState(
-        spec = LampSpec(warmth = warmth, breath = breath, tempK = tempK),
-        nightMode = nightMode,
-    )
+    private fun publish(): LampState {
+        state = LampState(
+            spec = LampSpec(warmth = warmth, breath = breath, tempK = tempK),
+            nightMode = nightMode,
+        )
+        return state
+    }
 }

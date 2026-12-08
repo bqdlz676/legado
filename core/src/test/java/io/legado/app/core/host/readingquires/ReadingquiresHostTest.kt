@@ -75,7 +75,7 @@ class ReadingquiresHostTest {
     @Test
     fun `boundary empty chapter lands empty`() {
         val h = ReadingquiresHost()
-        h.dispatch(QuiresEvent.LoadChapter(emptyList(), capacity = 4))
+        h.dispatch(QuiresEvent.LoadChapter(emptyList(), charsPerQuire = 4))
         assertEquals(QuiresStage.Empty, h.stage)
         assertTrue(h.state.quires.isEmpty())
         assertEquals(0, h.state.totalChars)
@@ -84,7 +84,7 @@ class ReadingquiresHostTest {
     @Test
     fun `illegal non positive capacity fails`() {
         val h = ReadingquiresHost()
-        h.dispatch(QuiresEvent.LoadChapter(listOf(p("a", "甲乙")), capacity = 0))
+        h.dispatch(QuiresEvent.LoadChapter(listOf(p("a", "甲乙")), charsPerQuire = 0))
         assertEquals(QuiresStage.Failed, h.stage)
         assertEquals(1, h.stats.invalidCount)
         assertTrue(h.state.quires.isEmpty())

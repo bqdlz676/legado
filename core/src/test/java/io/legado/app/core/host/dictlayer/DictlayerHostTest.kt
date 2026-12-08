@@ -102,7 +102,7 @@ class DictlayerHostTest {
         val h = host()
         val r = h.place(rect(100, 50, 160, 80), 400, 800, 0, 120)
         assertEquals(LayerMark.INVALID, r.mark)
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -118,10 +118,10 @@ class DictlayerHostTest {
         val h = host()
         h.place(rect(100, 50, 160, 80), 400, 800, 200, 120)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["placements"])
-        assertEquals(1, snap["below"])
-        assertEquals(0, snap["above"])
-        assertEquals(0, snap["flips"])
+        assertEquals(1L, snap["placements"])
+        assertEquals(1L, snap["below"])
+        assertEquals(0L, snap["above"])
+        assertEquals(0L, snap["flips"])
     }
 
     @Test
@@ -129,9 +129,9 @@ class DictlayerHostTest {
         val h = host()
         h.place(rect(100, 700, 160, 760), 400, 800, 200, 120)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["flips"])
-        assertEquals(1, snap["above"])
-        assertEquals(0, snap["below"])
+        assertEquals(1L, snap["flips"])
+        assertEquals(1L, snap["above"])
+        assertEquals(0L, snap["below"])
     }
 
     @Test

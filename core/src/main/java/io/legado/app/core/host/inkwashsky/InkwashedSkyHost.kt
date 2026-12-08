@@ -217,6 +217,8 @@ class InkwashedSkyHost {
     }
 
     private fun publish(): SkyState {
-        return SkyState(layers = layers, phaseMs = phaseMs, tint = tint)
+        val next = SkyState(layers = layers, phaseMs = phaseMs, tint = tint)
+        state = next
+        return next
     }
 }

@@ -26,16 +26,16 @@ data class HeatGrid(
     val cells: List<HeatCell>,
     val shape: GridShape,
     val monthBoundaries: List<DayKey>,
-)
+) {
 
-/**
- * 网格摊薄纯函数件：把一批日读数归到区间内按周对齐的格子。
- *
- * 口径：同日重复读数取最大（打平保留首现，保证确定性）；区间外读数不进格；缺日补强度 0、
- * 标记 [HeatCell.backfilled]；月份分界只标每月首日，区间起点若不是首日由渲染层自行锚定。
- * 纯度：不读系统钟、不持可变状态；同一份输入两次调用结果完全一致。
- */
-object HeatGrid {
+    /**
+     * 网格摊薄纯函数件：把一批日读数归到区间内按周对齐的格子。
+     *
+     * 口径：同日重复读数取最大（打平保留首现，保证确定性）；区间外读数不进格；缺日补强度 0、
+     * 标记 [HeatCell.backfilled]；月份分界只标每月首日，区间起点若不是首日由渲染层自行锚定。
+     * 纯度：不读系统钟、不持可变状态；同一份输入两次调用结果完全一致。
+     */
+    companion object {
 
     /**
      * 构建网格。
@@ -71,6 +71,7 @@ object HeatGrid {
             cells.add(HeatCell(day, row, col, tier, seconds, !recorded))
             if (day.day == 1) boundaries.add(day)
         }
-        return HeatGrid(cells, shape, boundaries)
+            return HeatGrid(cells, shape, boundaries)
+        }
     }
 }

@@ -32,7 +32,7 @@ object RepairPick {
         if (previous == null) {
             return PickResult(RepairOption.ADOPT_NEW, true, "无旧进度可对照，采用新记录作为初始进度")
         }
-        when (kind) {
+        return when (kind) {
             AnomalyKind.CHAPTER_BACKWARD -> {
                 val chapterDrop = previous.chapter - (current?.chapter ?: previous.chapter)
                 return when {

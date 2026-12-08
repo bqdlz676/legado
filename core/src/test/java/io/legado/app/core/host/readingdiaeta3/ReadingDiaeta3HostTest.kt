@@ -1,7 +1,7 @@
 package io.legado.app.core.host.readingdiaeta3
 
 import io.legado.app.core.host.readingdiaeta3.Readingdiaeta3Event
-import io.legado.app.core.host.readingdiaeta3.Readingdiaeta3Host
+import io.legado.app.core.host.readingdiaeta3.ReadingDiaeta3Host
 import io.legado.app.core.host.readingdiaeta3.Readingdiaeta3Mark
 import io.legado.app.core.host.readingdiaeta3.Readingdiaeta3Stage
 import io.legado.app.core.host.readingdiaeta3.Readingdiaeta3Stats

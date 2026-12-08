@@ -67,7 +67,7 @@ class TourstepHost {
     /** 当前宿主显式状态。 */
     fun stage(): TourstepStage = refreshStage()
 
-    private fun remaining(): Int = if (total == 0) 0 else total - current
+    private fun remaining(): Int = if (total == 0 || finished) 0 else total - current
 
     private fun onBegin(raw: Int): TourstepResult {
         if (raw < MIN_STEPS) {
@@ -98,11 +98,10 @@ class TourstepHost {
             recorder.recordRejected()
             return TourstepResult(state(), TourstepMark.REJECTED, "引导已完成，前进被驳回")
         }
-        if (current == total - 1) {
+        current++
+        if (current >= total - 1) {
             finished = true
             recorder.recordCompleted()
-        } else {
-            current++
         }
         return TourstepResult(state(), TourstepMark.OK, null)
     }

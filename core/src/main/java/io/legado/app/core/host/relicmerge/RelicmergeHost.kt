@@ -92,7 +92,7 @@ class RelicmergeHost {
     fun stage(): RelicmergeStage = when (state) {
         is RelicmergeState.Ready -> RelicmergeStage.Ready
         is RelicmergeState.Degraded -> RelicmergeStage.Degraded
-        is RelicmergeState.Empty -> RelicmergeState.Empty
+        is RelicmergeState.Empty -> RelicmergeStage.Empty
         is RelicmergeState.Failed -> RelicmergeStage.Failed
     }
 
@@ -117,7 +117,7 @@ class RelicmergeHost {
 
     private fun normalize(raw: String): String {
         val variant = variantOnly(raw)
-        return variant.trim(MODIFIER_CHARS)
+        return variant.trim { it in MODIFIER_CHARS }
     }
 
     private fun variantOnly(raw: String): String = raw.map { VARIANT_MAP[it] ?: it }.joinToString("")

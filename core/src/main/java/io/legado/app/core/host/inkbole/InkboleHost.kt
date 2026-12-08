@@ -229,7 +229,6 @@ class InkboleHost {
         reason = reasonText
         stage = InkboleStage.Failed
         lastMark = InkboleMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): BoleState {

@@ -205,13 +205,16 @@ class ChapterPrefetchHost {
         return PrefetchStage.Ready
     }
 
-    private fun snapshot(): PrefetchState = PrefetchState(
-        center = center,
-        windowPrev = WINDOW_PREV,
-        windowNext = WINDOW_NEXT,
-        queued = queued.toList(),
-        loaded = loaded.toSet(),
-        inflight = inflight.size,
-        failCount = failCount.toMap(),
-    )
+    private fun snapshot(): PrefetchState {
+        state = PrefetchState(
+            center = center,
+            windowPrev = WINDOW_PREV,
+            windowNext = WINDOW_NEXT,
+            queued = queued.toList(),
+            loaded = loaded.toSet(),
+            inflight = inflight.size,
+            failCount = failCount.toMap(),
+        )
+        return state
+    }
 }

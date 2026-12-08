@@ -1,5 +1,8 @@
 package io.legado.app.ui2.sourcepage.state
 
+import java.text.Collator
+import java.util.Locale
+
 /**
  * 书源启用态筛选三档：仅启用 / 仅停用 / 全部。
  * 纯枚举 + 纯函数，零 Compose 依赖；筛选与分组全程稳定排序，不改写原列表。
@@ -33,8 +36,8 @@ fun apply(list: List<SourceItemUi>, mode: SourceFilterMode): List<SourceItemUi> 
 
 /**
  * 按分组名归组：分组名去空白，空白归 [UNGROUPED]；
- * 组名按字典序升序落表，组内保持原列表相对顺序（Kotlin 集合排序稳定）。
- * 空列表返回空 Map，不抛异常。
+ * 组名按中文拼音字典序升序落表（与书源名排序口径一致），组内保持原列表相对顺序
+ * （Kotlin 集合排序稳定）。空列表返回空 Map，不抛异常。
  */
 fun groupBy(list: List<SourceItemUi>): Map<String, List<SourceItemUi>> {
     val buckets = LinkedHashMap<String, MutableList<SourceItemUi>>()
@@ -42,5 +45,6 @@ fun groupBy(list: List<SourceItemUi>): Map<String, List<SourceItemUi>> {
         val key = item.group.trim().ifBlank { UNGROUPED }
         buckets.getOrPut(key) { mutableListOf() }.add(item)
     }
-    return buckets.keys.sorted().associateWith { buckets[it].orEmpty() }
+    val collator = Collator.getInstance(Locale.CHINA)
+    return buckets.keys.sortedWith(collator).associateWith { buckets[it].orEmpty() }
 }

@@ -234,18 +234,16 @@ class TerrainReliefHost {
 
     /** 按视口面积与层数估算网格顶点，超 40000 封顶（判据④）。 */
     private fun recomputeMesh() {
-        if (!viewportSet || !specSet) {
-            state = state.copy(meshVertices = 0)
-            return
-        }
+        val ready = viewportSet && specSet
         val area = wDp * hDp
         val segments = ceil(area / AREA_UNIT).toInt()
-        val raw = segments * effectiveLayers() * VERTICES_PER_UNIT_LAYER
-        val capped = raw > MAX_VERTICES
+        val raw = if (ready) segments * effectiveLayers() * VERTICES_PER_UNIT_LAYER else 0
+        val capped = ready && raw > MAX_VERTICES
         val vertices = if (capped) MAX_VERTICES else raw
         if (capped) {
             degraded = true
             stats = stats.copy(cappedCount = stats.cappedCount + 1)
+            lastMark = ReliefMark.CAPPED
         }
         state = state.copy(
             spec = spec,

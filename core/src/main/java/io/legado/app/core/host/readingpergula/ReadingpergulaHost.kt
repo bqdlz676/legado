@@ -89,6 +89,9 @@ class ReadingpergulaHost {
     /** 是否已携入廊柱信息（判据⑥ Empty 口径）。 */
     private var colonnadeKnown: Boolean = false
 
+    /** 是否已设跨距；未设前不触发漏光标记，避免空数据误报。 */
+    private var spanKnown: Boolean = false
+
     /** 当前是否漏光（判据④）。 */
     private var leaking: Boolean = false
 
@@ -121,7 +124,7 @@ class ReadingpergulaHost {
         // 首条携入廊柱信息的事件落地后，廊况视为已知。
         colonnadeKnown = true
 
-        // 判据⑤：连续相同廊柱 + 跨距幂等，不改状态。
+        // 判据⑤：连续相同廊柱幂等，不改状态。
         if (lastRawColonnade != null && lastRawColonnade == n) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingpergulaMark.IDEMPOTENT
@@ -131,16 +134,15 @@ class ReadingpergulaHost {
         val clamped = n < COL_MIN || n > COL_MAX
         colonnade = n.coerceIn(COL_MIN, COL_MAX)
         lastRawColonnade = n
+        lastRawSpan = eaveSpanM
 
         applyDerived()
+        // 漏光归属跨距维度：廊柱事件只回读快照标记，不重复累计漏光计数，避免同态双计。
+        leaking = spanKnown && eaveSpanM < LEAK_THRESHOLD
 
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (leaking) {
-            degraded = true
-            stats = stats.copy(leakingCount = stats.leakingCount + 1)
         }
         lastMark = when {
             clamped -> ReadingpergulaMark.CLAMPED
@@ -165,7 +167,7 @@ class ReadingpergulaHost {
             return reject()
         }
 
-        // 判据⑤：连续相同廊柱 + 跨距幂等，不改状态。
+        // 判据⑤：连续相同跨距幂等，不改状态。
         if (lastRawSpan != null && lastRawSpan == v) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingpergulaMark.IDEMPOTENT
@@ -174,9 +176,12 @@ class ReadingpergulaHost {
 
         val clamped = v < SPAN_MIN || v > SPAN_MAX
         eaveSpanM = v.coerceIn(SPAN_MIN, SPAN_MAX)
+        spanKnown = true
         lastRawSpan = v
+        lastRawColonnade = colonnade
 
         applyDerived()
+        leaking = eaveSpanM < LEAK_THRESHOLD
 
         if (clamped) {
             degraded = true
@@ -208,6 +213,7 @@ class ReadingpergulaHost {
         colonnade = COL_MIN
         eaveSpanM = SPAN_MIN
         colonnadeKnown = false
+        spanKnown = false
         leaking = false
         shade = SHADE_MIN
         lastRawColonnade = null
@@ -237,10 +243,10 @@ class ReadingpergulaHost {
     }
 
     private fun fail(reasonText: String) {
+        // 非有限输入进 Failed 属 INVALID 收口，不计 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
         reason = reasonText
         stage = ReadingpergulaStage.Failed
         lastMark = ReadingpergulaMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): PergulaState {

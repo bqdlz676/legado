@@ -176,7 +176,6 @@ class LayoutcellHost {
         stage = when {
             lineHeight == null -> CellStage.Empty
             overflow -> CellStage.Degraded
-            rows.isEmpty() -> CellStage.Empty
             else -> CellStage.Ready
         }
     }

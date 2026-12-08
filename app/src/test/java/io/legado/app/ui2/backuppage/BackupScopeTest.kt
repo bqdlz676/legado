@@ -61,7 +61,15 @@ class BackupScopeTest {
 
     @Test
     fun `one on counts one`() {
-        val scope = BackupScopeUi(books = true)
+        // 默认构造下 progress / marks / settings 为 true；单开用例须显式把其余五项置 false。
+        val scope = BackupScopeUi(
+            books = true,
+            progress = false,
+            marks = false,
+            settings = false,
+            sources = false,
+            covers = false,
+        )
         assertEquals(1, scope.selectedCount())
     }
 

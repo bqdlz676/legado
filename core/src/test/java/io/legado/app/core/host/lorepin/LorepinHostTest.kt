@@ -100,8 +100,8 @@ class LorepinHostTest {
         val h = host()
         val state = h.locate("太白", listOf(PinEntry("e1", "字太白")), 11000L)
         val ready = state as LorepinState.Ready
-        assertEquals(2, ready.hit.start)
-        assertEquals(4, ready.hit.end)
+        assertEquals(1, ready.hit.start)
+        assertEquals(3, ready.hit.end)
     }
 
     @Test

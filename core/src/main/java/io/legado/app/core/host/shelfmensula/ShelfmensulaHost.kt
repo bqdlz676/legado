@@ -5,6 +5,7 @@ import io.legado.app.core.host.shelfmensula.MensulaSpec
 import io.legado.app.core.host.shelfmensula.MensulaStage
 import io.legado.app.core.host.shelfmensula.MensulaState
 import io.legado.app.core.host.shelfmensula.MensulaVerdict
+import kotlin.math.min
 
 /**
  * 小几状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。

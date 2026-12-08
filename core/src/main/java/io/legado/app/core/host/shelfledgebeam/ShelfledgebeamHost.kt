@@ -209,7 +209,6 @@ class ShelfledgebeamHost {
         reason = reasonText
         stage = ShelfledgebeamStage.Failed
         lastMark = ShelfledgebeamMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): LedgeBeamState {

@@ -69,12 +69,8 @@ class ReadingchartariumHost {
             recorder.recordIdempotent()
         }
         rows = clampedValue
-        val piled = effectiveSlots() < clampedValue / 4
-        if (piled) {
-            recorder.recordPiled()
-            everPiled = true
-        }
-        return publish(mark(repeat, piled, wasClamped), null)
+        // 堆压归属阅案位维度：架列事件只回读快照标记，不累计堆压计数，避免空数据误报与同态双计。
+        return publish(mark(repeat, false, wasClamped), null)
     }
 
     private fun onSetSlots(raw: Int): ChartariumResult {

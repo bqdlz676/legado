@@ -234,12 +234,15 @@ class LocktimeoutHost {
         }
     }
 
-    private fun publish(): TimeoutState = TimeoutState(
-        locked = locked,
-        remainingGraceSec = remainingMs / SECOND_MS,
-        inBackground = inBackground,
-        lastActivityMs = lastActivityMs,
-        reason = reason,
-        tickCount = ticks,
-    )
+    private fun publish(): TimeoutState {
+        state = TimeoutState(
+            locked = locked,
+            remainingGraceSec = remainingMs / SECOND_MS,
+            inBackground = inBackground,
+            lastActivityMs = lastActivityMs,
+            reason = reason,
+            tickCount = ticks,
+        )
+        return state
+    }
 }

@@ -40,7 +40,7 @@ class AnnotListHostTest {
             ann("c", "b1", 0, 0, AnnotKind.HIGHLIGHT),
             ann("d", "b2", 0, 0, AnnotKind.UNDERLINE),
         )
-        assertEquals(listOf("c", "a", "b", "d"), h.state.items.map { it.id })
+        assertEquals(listOf("c", "b", "a", "d"), h.state.items.map { it.id })
     }
 
     @Test

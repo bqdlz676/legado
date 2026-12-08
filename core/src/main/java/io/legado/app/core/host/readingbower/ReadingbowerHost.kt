@@ -222,7 +222,6 @@ class ReadingbowerHost {
         reason = reasonText
         stage = ReadingbowerStage.Failed
         lastMark = ReadingbowerMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): BowerState {

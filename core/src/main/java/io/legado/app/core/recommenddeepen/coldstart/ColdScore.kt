@@ -44,10 +44,9 @@ object ColdScore {
         heatWeight: Double = DEFAULT_HEAT_WEIGHT,
         freshWeight: Double = DEFAULT_FRESH_WEIGHT,
     ): Double {
-        val heatVal = when (heat) {
-            null -> NEUTRAL_HEAT
-            else -> heat.coerceIn(0.0, 1.0)
-        }
+        // 热度缺失：落中性分 0.5，不再与新鲜度混合，避免中性热度被新鲜度拉开偏移。
+        if (heat == null) return NEUTRAL_HEAT
+        val heatVal = heat.coerceIn(0.0, 1.0)
         val freshVal = freshness(freshMs, nowMs)
 
         val hw = heatWeight.coerceAtLeast(0.0)

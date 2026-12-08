@@ -45,7 +45,7 @@ class InkParticleHost {
 
     /** 当前粒子快照（不可变，外部只读）。 */
     var state: InkState = InkState(
-        budget = ParticleBudget(target = DEFAULT_TARGET, current = 0, quality = InkQuality.MID.name),
+        budget = ParticleBudget(target = DEFAULT_TARGET, current = 0, quality = InkQuality.HIGH.name),
         emitted = 0,
         dropped = 0,
         fps = 0f,
@@ -69,7 +69,7 @@ class InkParticleHost {
         private set
 
     /** 当前画质档位。 */
-    private var quality: InkQuality = InkQuality.MID
+    private var quality: InkQuality = InkQuality.HIGH
 
     /** 当前帧率档位；未开始帧为 null。 */
     private var tier: InkFpsTier? = null
@@ -113,7 +113,7 @@ class InkParticleHost {
         }
         if (!frameFps.isFinite()) {
             fail("帧率非有限值：$frameFps")
-            return state
+            return publish()
         }
         val newTier = tierOf(frameFps)
         if (started && newTier != tier) {
@@ -178,7 +178,7 @@ class InkParticleHost {
     }
 
     private fun onReset(): InkState {
-        quality = InkQuality.MID
+        quality = InkQuality.HIGH
         tier = null
         current = 0
         emitted = 0
@@ -264,10 +264,13 @@ class InkParticleHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): InkState = InkState(
-        budget = ParticleBudget(target = DEFAULT_TARGET, current = current, quality = quality.name),
-        emitted = emitted,
-        dropped = dropped,
-        fps = fps,
-    )
+    private fun publish(): InkState {
+        state = InkState(
+            budget = ParticleBudget(target = DEFAULT_TARGET, current = current, quality = quality.name),
+            emitted = emitted,
+            dropped = dropped,
+            fps = fps,
+        )
+        return state
+    }
 }

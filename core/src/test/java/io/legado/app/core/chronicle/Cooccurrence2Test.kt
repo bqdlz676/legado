@@ -28,7 +28,7 @@ class Cooccurrence2Test {
         val pairs = Cooccurrence2.extractCooccurrence2(docs, entities, window = 1)
         assertEquals(3, pairs.size)
 
-        val liuGuan = pairs.first { it.a == "刘备" && it.b == "关羽" }
+        val liuGuan = pairs.first { it.a == "关羽" && it.b == "刘备" }
         assertEquals(2, liuGuan.count)
         assertEquals(0, liuGuan.firstDoc)
         assertEquals(0, liuGuan.firstPos)
@@ -49,7 +49,7 @@ class Cooccurrence2Test {
 
         val pairs = Cooccurrence2.extractCooccurrence2(docs, entities, window = 0)
         assertEquals(1, pairs.size)
-        assertEquals(pair("刘备", "关羽", 2), pairs[0])
+        assertEquals(pair("关羽", "刘备", 2), pairs[0])
     }
 
     @Test

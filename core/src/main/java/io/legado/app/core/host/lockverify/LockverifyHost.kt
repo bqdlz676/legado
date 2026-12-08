@@ -219,11 +219,14 @@ class LockverifyHost {
         }
     }
 
-    private fun publish(): LockverifyState = LockverifyState(
-        reference = reference,
-        lastInput = lastInput,
-        matched = matched,
-        reason = reason,
-        attemptCount = attempts,
-    )
+    private fun publish(): LockverifyState {
+        state = LockverifyState(
+            reference = reference,
+            lastInput = lastInput,
+            matched = matched,
+            reason = reason,
+            attemptCount = attempts,
+        )
+        return state
+    }
 }

@@ -150,9 +150,13 @@ class FontListPaneHost {
         return FontListPaneStage.Ready
     }
 
-    private fun snapshot(): FontListState = FontListState(
-        items = items.toList(),
-        filter = filter,
-        missing = missing.toList(),
-    )
+    private fun snapshot(): FontListState {
+        val next = FontListState(
+            items = items.toList(),
+            filter = filter,
+            missing = missing.toList(),
+        )
+        state = next
+        return next
+    }
 }

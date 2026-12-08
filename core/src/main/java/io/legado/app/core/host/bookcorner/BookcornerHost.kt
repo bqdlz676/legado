@@ -212,7 +212,6 @@ class BookcornerHost {
         reason = reasonText
         stage = BookcornerStage.Failed
         lastMark = BookcornerMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): CornerState {

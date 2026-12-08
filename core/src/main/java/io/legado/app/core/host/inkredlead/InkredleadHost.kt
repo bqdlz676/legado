@@ -238,7 +238,6 @@ class InkredleadHost {
         reason = reasonText
         stage = InkredleadStage.Failed
         lastMark = InkredleadMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): RedleadState {

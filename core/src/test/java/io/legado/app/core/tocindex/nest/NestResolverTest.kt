@@ -132,9 +132,9 @@ class NestResolverTest {
         )
         val chapters = result.volumes[0].chapters
 
-        assertEquals(1, chapters[0].ordinalInParent)
-        assertEquals(2, chapters[1].ordinalInParent)
-        assertEquals(3, chapters[2].ordinalInParent)
+        assertEquals(1, chapters[0].ordinalInVolume)
+        assertEquals(2, chapters[1].ordinalInVolume)
+        assertEquals(3, chapters[2].ordinalInVolume)
     }
 
     @Test

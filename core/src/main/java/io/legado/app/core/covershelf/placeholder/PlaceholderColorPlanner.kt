@@ -36,11 +36,13 @@ object PlaceholderColorPlanner {
 
         val hashKey = stableHash(normalized)
         // 前景取散列低位列；底色取散列右移 8 位后的另一列位，避免前景 / 底色同号联动。
+        // 下标先在 Long 域取模再转 Int：散列高位置位时 `.toInt()` 会变负，负余数取下标越界；
+        // Long 域模结果恒在 [0, size)，不改变低位置位散列的正常取值。
         val foreground = PlaceholderPaletteConstants.FOREGROUND[
-            (hashKey and PlaceholderPaletteConstants.MASK32).toInt() %
-                PlaceholderPaletteConstants.FOREGROUND.size]
+            ((hashKey and PlaceholderPaletteConstants.MASK32) %
+                PlaceholderPaletteConstants.FOREGROUND.size).toInt()]
         val background = PlaceholderPaletteConstants.BACKGROUND[
-            (hashKey ushr 8).toInt() % PlaceholderPaletteConstants.BACKGROUND.size]
+            ((hashKey ushr 8) % PlaceholderPaletteConstants.BACKGROUND.size).toInt()]
 
         val ratio = contrastRatio(foreground, background)
         // 底线闸：散列对对比不足时强制安全对；打 fellBack 标记录留痕，不静默保留弱对比对。

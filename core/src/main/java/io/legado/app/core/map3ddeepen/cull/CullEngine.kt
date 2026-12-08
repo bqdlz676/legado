@@ -34,7 +34,7 @@ object CullEngine {
         if (!item.x.isFinite() || !item.y.isFinite()) {
             return Verdict(item, CullReason.INVALID_PROJECTION, visible = false)
         }
-        if (rect.contains(item.x, item.y)) {
+        if (!item.hasBox() && rect.contains(item.x, item.y)) {
             return Verdict(item, CullReason.INSIDE, visible = true)
         }
         if (!item.hasBox()) {

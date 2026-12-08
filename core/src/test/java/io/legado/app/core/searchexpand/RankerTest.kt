@@ -29,7 +29,7 @@ class RankerTest {
         return result as RankOutcome.Empty
     }
 
-    private fun cand(index: Int, surface: String, position: Int, length: Int) =
+    private fun cand(index: Int, surface: String, position: Int = 0, length: Int = 0) =
         RankCandidate(originalIndex = index, surface = surface, hitPosition = position, matchLength = length)
 
     // ---- 位置加权 ----

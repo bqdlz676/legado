@@ -59,7 +59,7 @@ class JumpcalcHostTest {
         assertEquals(0, s.slider)
         assertEquals(1, s.targetChapter)
         assertEquals(CalcStage.Degraded, h.stage())
-        assertEquals(1, h.stats().snapshot()["clamped"])
+        assertEquals(1L, h.stats().snapshot()["clamped"])
     }
 
     @Test
@@ -76,7 +76,7 @@ class JumpcalcHostTest {
         val s = h.compute(300, 0, 1L)
         assertEquals("total chapters invalid", s.reason)
         assertEquals(CalcStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -100,7 +100,7 @@ class JumpcalcHostTest {
         h.compute(100, 5, 1700000000001L)
         h.compute(200, 5, 1700000000002L)
         val snap = h.stats().snapshot()
-        assertEquals(2, snap["computed"])
+        assertEquals(2L, snap["computed"])
         assertEquals(1700000000002L, snap["lastStamp"])
     }
 

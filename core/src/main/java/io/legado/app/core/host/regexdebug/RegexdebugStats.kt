@@ -22,11 +22,11 @@ data class RegexdebugStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
-        "inspects" to inspects,
-        "clipped" to clipped,
-        "invalid" to invalid,
-        "empty" to empty,
+    fun snapshot(): Map<String, Int> = mapOf(
+        "inspects" to inspects.toInt(),
+        "clipped" to clipped.toInt(),
+        "invalid" to invalid.toInt(),
+        "empty" to empty.toInt(),
     )
 }
 

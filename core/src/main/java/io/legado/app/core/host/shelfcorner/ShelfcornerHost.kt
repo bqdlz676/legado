@@ -209,7 +209,6 @@ class ShelfcornerHost {
         reason = reasonText
         stage = ShelfcornerStage.Failed
         lastMark = ShelfcornerMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): CornerState {

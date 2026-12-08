@@ -167,8 +167,11 @@ class InkbrocadeHost {
         return (unitCount.toFloat() / DENSITY_DENOM.toFloat()).coerceIn(0f, 1f)
     }
 
-    private fun publish(): InkbrocadeState = InkbrocadeState(
-        spec = BrocadeSpec(weave = weave, unitCount = unitCount),
-        repeatDensity = computeDensity(),
-    )
+    private fun publish(): InkbrocadeState {
+        state = InkbrocadeState(
+            spec = BrocadeSpec(weave = weave, unitCount = unitCount),
+            repeatDensity = computeDensity(),
+        )
+        return state
+    }
 }

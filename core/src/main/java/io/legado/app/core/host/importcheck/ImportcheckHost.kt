@@ -1,7 +1,7 @@
 package io.legado.app.core.host.importcheck
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
-private enum class ImportcheckMark {
+/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */
+enum class ImportcheckMark {
     PLAIN,
     ACCEPTED,
     WARN,
@@ -217,10 +217,13 @@ class ImportcheckHost {
         }
     }
 
-    private fun snapshot(): ImportcheckState = ImportcheckState(
-        latest = history.lastOrNull() ?: placeholderResult(),
-        history = history.toList(),
-    )
+    private fun snapshot(): ImportcheckState {
+        state = ImportcheckState(
+            latest = history.lastOrNull() ?: placeholderResult(),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderResult(): ImportcheckResult = ImportcheckResult(
         verdict = ImportcheckVerdict.PASS,

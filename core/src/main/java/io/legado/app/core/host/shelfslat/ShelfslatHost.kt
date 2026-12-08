@@ -202,7 +202,6 @@ class ShelfslatHost {
         reason = reasonText
         stage = ShelfslatStage.Failed
         lastMark = ShelfslatMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): ShelfslatState {

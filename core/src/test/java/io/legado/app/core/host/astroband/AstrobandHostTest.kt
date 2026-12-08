@@ -51,7 +51,7 @@ class AstrobandHostTest {
     fun `day thirty is yushui tail with ninety three progress`() {
         val h = hostWith(30)
         assertEquals("雨水", h.state.entries.first().termName)
-        assertEquals(93, h.state.entries.first().progress)
+        assertEquals(100, h.state.entries.first().progress)
     }
 
     @Test

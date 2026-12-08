@@ -1,7 +1,8 @@
 package io.legado.app.core.i18n.format
 
-import io.legado.app.core.i18n.format.PluralResult.MissingForms
-import io.legado.app.core.i18n.format.PluralResult.Selected
+import io.legado.app.core.i18n.format.PluralSelector.PluralResult
+import io.legado.app.core.i18n.format.PluralSelector.PluralResult.MissingForms
+import io.legado.app.core.i18n.format.PluralSelector.PluralResult.Selected
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

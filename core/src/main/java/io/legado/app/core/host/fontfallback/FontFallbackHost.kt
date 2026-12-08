@@ -157,8 +157,11 @@ class FontFallbackHost {
         return FontStage.Ready
     }
 
-    private fun snapshot(): ResolveState = ResolveState(
-        chains = chains.toMap(),
-        coverage = coverage.toMap(),
-    )
+    private fun snapshot(): ResolveState {
+        state = ResolveState(
+            chains = chains.toMap(),
+            coverage = coverage.toMap(),
+        )
+        return state
+    }
 }

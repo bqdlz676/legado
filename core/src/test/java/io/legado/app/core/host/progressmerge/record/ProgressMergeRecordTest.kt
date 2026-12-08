@@ -85,7 +85,8 @@ class ProgressMergeRecordTest {
 
     @Test
     fun `filter keeps legal record`() {
-        val result = RecordFilter().filter(listOf(rec()), nowMs, retentionMs)
+        // 默认 5_000 早于保留窗口边界 9_000，会按过期剔除；本用例只验合法性，记录取在窗口内。
+        val result = RecordFilter().filter(listOf(rec(atMs = nowMs)), nowMs, retentionMs)
         assertEquals(1, result.keptCount)
         assertEquals(0, result.droppedCount)
     }
@@ -166,7 +167,7 @@ class ProgressMergeRecordTest {
     @Test
     fun `keptFor returns book subset`() {
         val result = RecordFilter().filter(
-            listOf(rec(bookId = "b1"), rec(bookId = "b2")),
+            listOf(rec(bookId = "b1", atMs = nowMs), rec(bookId = "b2", atMs = nowMs)),
             nowMs,
             retentionMs,
         )

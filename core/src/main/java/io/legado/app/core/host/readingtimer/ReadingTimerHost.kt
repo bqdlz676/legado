@@ -198,10 +198,13 @@ class ReadingTimerHost {
         return TimerStage.Ready
     }
 
-    private fun snapshot(): TimerState = TimerState(
-        sessionStartMs = sessionStartMs,
-        accumulatedMs = accumulatedMs,
-        weekKey = weekKey,
-        foreground = foreground,
-    )
+    private fun snapshot(): TimerState {
+        state = TimerState(
+            sessionStartMs = sessionStartMs,
+            accumulatedMs = accumulatedMs,
+            weekKey = weekKey,
+            foreground = foreground,
+        )
+        return state
+    }
 }
