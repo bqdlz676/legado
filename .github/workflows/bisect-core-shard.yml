@@ -11,6 +11,7 @@ on:
     branches: [ 'wip/**' ]
     paths:
       - '.github/workflows/bisect-core-shard.yml'
+      - '.github/bisect/classes.txt'
   workflow_dispatch:
 
 permissions:
@@ -31,6 +32,14 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import json, os, re
+          if os.path.exists('.github/bisect/classes.txt'):
+              todo = [l.strip() for l in open('.github/bisect/classes.txt', encoding='utf-8')
+                      if l.strip() and not l.startswith('#')]
+              chunks = [[c] for c in todo] + [[] for _ in range(16 - len(todo))]
+              with open('chunks.json', 'w', encoding='utf-8') as fh:
+                  json.dump(chunks[:16], fh, ensure_ascii=False)
+              print('explicit class list mode:', len(todo), 'classes')
+              raise SystemExit(0)
           root = 'core/src/test/java'
           N = 8
           TARGET = 4
@@ -89,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     # 12 分钟：正常块（约 8 个类）不到 2 分钟；挂死块撞上限被取消，
     # 取消前日志里最后一条 "STARTED" 即嫌疑类。
-    timeout-minutes: 12
+    timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
