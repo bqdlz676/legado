@@ -128,7 +128,8 @@ class BookstackweightHostTest {
             BookstackweightEntry("a", "甲", 30, 300)
         )
         val result = host.rank(entries, BookstackweightScheme.BALANCED, 10)
-        assertEquals("a", result.scores.first().id)
+        // 同分同席按名称码点升序：乙 U+4E59 < 甲 U+7532，故“乙”(id b) 在前（Host:164-169 thenBy { it.name }）
+        assertEquals("b", result.scores.first().id)
     }
 
     // 组内最大席数条目座席段得分为 1

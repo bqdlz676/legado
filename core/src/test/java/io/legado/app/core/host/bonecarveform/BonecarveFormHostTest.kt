@@ -196,7 +196,8 @@ class BonecarveFormHostTest {
         assertEquals(0, stats.worstYieldIndex(results))
         assertEquals(2.0 / 3.0, stats.validRatio(results), 1e-9)
         assertEquals(0.66, stats.avgWasteRate(results), 1e-9)
-        assertEquals(792.0, stats.totalRemovableVolume(results), 1e-9)
+        // totalRemovableVolume 与 summary.totalRemovable 同口径，两批合计 880.0（Host:93-96）。
+        assertEquals(880.0, stats.totalRemovableVolume(results), 1e-9)
     }
 
     @Test
