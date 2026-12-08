@@ -301,4 +301,44 @@ class CardInteractionContractTest {
 
         assertTrue("空白标识必须拒绝", result is Transition.Rejected)
     }
+
+    @Test
+    fun `tap on expanded stays ignored`() {
+        val expanded = snapshot(phase = CardPhase.Expanded, expandedCardId = SELF)
+        val result = CardInteractionContract.apply(expanded, CardInteractionEvent.Tap(SELF), NOW)
+        assertTrue("展开态点按合法忽略", result is Transition.Ignored)
+    }
+
+    @Test
+    fun `tap on pending rejected`() {
+        val pending = snapshot(phase = CardPhase.Pending, pendingUntil = NOW + 500L)
+        val result = CardInteractionContract.apply(pending, CardInteractionEvent.Tap(SELF), NOW)
+        assertTrue("悬置态点按必须拒绝", result is Transition.Rejected)
+    }
+
+    @Test
+    fun `cancel expanded collapses and clears mark`() {
+        val expanded = snapshot(phase = CardPhase.Expanded, expandedCardId = SELF)
+        val result = CardInteractionContract.apply(
+            expanded, CardInteractionEvent.Cancel(SELF, "遮罩点击"), NOW,
+        )
+        assertTrue("取消展开应合法转移", result is Transition.Transitioned)
+        val next = (result as Transition.Transitioned).next
+        assertEquals("取消后回落 Collapsed", CardPhase.Collapsed, next.phase)
+        assertNull("取消后清空展开标记", next.expandedCardId)
+    }
+
+    @Test
+    fun `timeout rejected when phase drifted from pending`() {
+        val drifted = snapshot(phase = CardPhase.Expanded, pendingUntil = NOW + 500L)
+        val result = CardInteractionContract.apply(drifted, CardInteractionEvent.Timeout(SELF), NOW)
+        assertTrue("相位漂移的超时必须拒绝", result is Transition.Rejected)
+    }
+
+    @Test
+    fun `repeat drag start rejected while dragging`() {
+        val dragging = snapshot(phase = CardPhase.Dragging)
+        val result = CardInteractionContract.apply(dragging, CardInteractionEvent.DragStart(SELF), NOW)
+        assertTrue("拖拽中重复起拖必须拒绝", result is Transition.Rejected)
+    }
 }

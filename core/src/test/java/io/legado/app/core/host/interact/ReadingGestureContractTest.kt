@@ -317,4 +317,54 @@ class ReadingGestureContractTest {
 
         assertEquals("同输入两次判定必须逐位一致", first, second)
     }
+
+    @Test
+    fun `system cancel rejected`() {
+        val events = listOf(
+            sample(x = 180.0, y = 320.0, t = 0L, phase = PointerPhase.DOWN),
+            sample(x = 180.0, y = 320.0, t = 40L, phase = PointerPhase.CANCEL),
+        )
+        assertTrue("系统取消应拒绝", recognize(events) is GestureOutcome.Rejected)
+    }
+
+    @Test
+    fun `coordinate outside viewport rejected`() {
+        val events = listOf(
+            sample(x = 400.0, y = 320.0, t = 0L, phase = PointerPhase.DOWN),
+            sample(x = 400.0, y = 320.0, t = 40L, phase = PointerPhase.UP),
+        )
+        assertTrue("越出视口应拒绝", recognize(events) is GestureOutcome.Rejected)
+    }
+
+    @Test
+    fun `illegal viewport spec rejected`() {
+        val events = listOf(
+            sample(x = 180.0, y = 320.0, t = 0L, phase = PointerPhase.DOWN),
+            sample(x = 180.0, y = 320.0, t = 40L, phase = PointerPhase.UP),
+        )
+        val badViewport = ViewportSpec(0.0, H, null)
+        assertTrue("视口非法应拒绝",
+            ReadingGestureContract.recognize(events, badViewport) is GestureOutcome.Rejected)
+    }
+
+    @Test
+    fun `two finger not both lifted pending`() {
+        val events = listOf(
+            sample(id = 0, x = 100.0, y = 300.0, t = 0L, phase = PointerPhase.DOWN),
+            sample(id = 1, x = 260.0, y = 300.0, t = 0L, phase = PointerPhase.DOWN),
+            sample(id = 0, x = 100.0, y = 300.0, t = 40L, phase = PointerPhase.UP),
+        )
+        assertTrue("双指未齐抬应悬置", recognize(events) is GestureOutcome.Pending)
+    }
+
+    @Test
+    fun `edge swipe below min distance falls back to drag`() {
+        val events = listOf(
+            sample(x = 10.0, y = 300.0, t = 0L, phase = PointerPhase.DOWN),
+            sample(x = 30.0, y = 300.0, t = 40L, phase = PointerPhase.MOVE),
+            sample(x = 30.0, y = 300.0, t = 80L, phase = PointerPhase.UP),
+        )
+        val intent = recognized(recognize(events))
+        assertTrue("内滑不足最小位移应走拖动通道", intent is GestureIntent.DragTurn)
+    }
 }

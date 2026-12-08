@@ -155,4 +155,43 @@ class InlaygoldHostTest {
         val out = InlaygoldHost.diagnose(InlaygoldHost.rescueUnderscaled())
         assertTrue(out.fallbackVolumeMl >= 0.0)
     }
+
+    @Test
+    fun `clamp area finite and bounds`() {
+        assertEquals(0.0, InlaygoldHost.clampArea(Double.NaN), 0.0)
+        assertEquals(InlaygoldRescueResult.AREA_LOWER_LIMIT,
+            InlaygoldHost.clampArea(1.0e-9), 0.0)
+        assertEquals(InlaygoldRescueResult.AREA_UPPER_LIMIT,
+            InlaygoldHost.clampArea(1.0e9), 0.0)
+    }
+
+    @Test
+    fun `clamp curvature to zero one and nan`() {
+        assertEquals(1.0, InlaygoldHost.clampCurvature(2.0), 0.0)
+        assertEquals(0.0, InlaygoldHost.clampCurvature(Double.NaN), 0.0)
+    }
+
+    @Test
+    fun `rule lookup and fallback kinds count`() {
+        assertEquals(InlaygoldStatus.OK, InlaygoldHost.ruleFor(InlaygoldStatus.OK).status)
+        assertEquals(6, InlaygoldHost.fallbackKinds().size)
+    }
+
+    @Test
+    fun `negative volume clamped to zero`() {
+        val out = InlaygoldHost.diagnose(true, 200.0, 0.3, 2, -5.0)
+        assertEquals(0.0, out.fallbackVolumeMl, 0.0)
+    }
+
+    @Test
+    fun `stats max area ok ratio and fallback kind count`() {
+        val list = listOf(
+            InlaygoldHost.diagnose(InlaygoldHost.rescueOversized()),
+            InlaygoldHost.diagnose(true, 300.0, 0.4, 4, 36.0),
+        )
+        val stats = list.summarizeInlaygold()
+        assertTrue(stats.maxFallbackAreaCm2 > 0.0)
+        assertEquals(0.5, stats.okRatio, 0.001)
+        assertEquals(1, stats.fallbackKindCount)
+    }
 }

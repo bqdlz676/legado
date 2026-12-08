@@ -222,4 +222,36 @@ class IncisecraftStepHostTest {
         val results = host.classifyBatch(listOf(0.10, 3.00))
         assertEquals(listOf(1 to 1, 2 to 0, 3 to 0, 4 to 0, 5 to 1), stats.orderedDistribution(results))
     }
+
+    @Test
+    fun `infinite depth judged not finite`() {
+        val r = host.classify(Double.POSITIVE_INFINITY)
+        assertEquals(IncisecraftStepCode.NOT_FINITE, r.status)
+    }
+
+    @Test
+    fun `upper limit depth passes as valid`() {
+        val r = host.classify(IncisecraftLimits.MAX_DEPTH)
+        assertTrue(r.isValid)
+    }
+
+    @Test
+    fun `boundary hits counted by stage`() {
+        val results = host.classifyBatch(listOf(0.20, 0.60, 0.40))
+        val byStage = stats.boundaryCountByStage(results)
+        assertEquals(1, byStage[1])
+        assertEquals(1, byStage[2])
+    }
+
+    @Test
+    fun `stage by index lookup and out of range null`() {
+        assertEquals(IncisecraftStage.FINE_CARVE, IncisecraftStage.byIndex(3))
+        assertEquals(null, IncisecraftStage.byIndex(99))
+    }
+
+    @Test
+    fun `polish band ratio saturates to one`() {
+        val r = host.classify(3.00)
+        assertEquals(1.0, r.bandRatio, 1e-9)
+    }
 }
