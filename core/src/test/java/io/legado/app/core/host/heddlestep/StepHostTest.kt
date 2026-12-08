@@ -115,4 +115,25 @@ class StepHostTest {
         assertEquals(StepModel.StepLevel.RAPID, results[1].stats.level)
         assertEquals(StepModel.StepLevel.FLIGHT, results[2].stats.level)
     }
+
+    // 对账 · 汇总合法非法、高速与停车计数及快慢极值。
+    @Test
+    fun `summary distribution high speed and stopped counts`() {
+        val models = listOf(StepModel(60.0), StepModel(300.0), StepModel(500.0), StepModel(0.0))
+        val s = host.summarize(models)
+        assertEquals(3, s.validCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(2, s.highSpeedCount)
+        assertEquals(1, s.stoppedCount)
+        assertEquals(StepModel.StepLevel.FLIGHT, s.fastestLevel)
+        assertEquals(StepModel.StepLevel.SLOW, s.slowestLevel)
+    }
+
+    // 对账 · 平均间隔按合法条目取均值；阶别顺序差回查。
+    @Test
+    fun `average interval and order delta`() {
+        val results = host.classifyAll(listOf(StepModel(60.0), StepModel(300.0)))
+        assertEquals(600.0, host.averageInterval(results), 1e-9)
+        assertEquals(3, host.orderDelta(StepModel(300.0), StepModel(60.0)))
+    }
 }

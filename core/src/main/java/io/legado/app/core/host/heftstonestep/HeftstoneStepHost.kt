@@ -17,6 +17,7 @@ class HeftstoneStepHost {
 
     /**
      * 入口判定：粗糙度原样交模型，结论回写 state 并按归因码累加统计。
+     * 每条结论先回写不可变 state，再按归因码挂统计槽，非法件只进 invalid 不计工序档，保证分档计数不漏不错。
      * 适用条件：入参可为非法值；本方法不抛异常，非法口径见模型归因枚举。
      */
     fun evaluate(ra: Double): HeftstoneStepResult {

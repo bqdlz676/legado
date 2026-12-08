@@ -151,4 +151,27 @@ class HeelWearHostTest {
         assertTrue(snapshot.fallbackRatio >= 0.0)
         assertTrue(snapshot.normalRatio >= 0.0)
     }
+
+    // 对账 · 批量报告兜底数与正常数各计一条。
+    @Test
+    fun `batch report splits fallback and normal counts`() {
+        val report = host.batchReport(
+            listOf(
+                Triple(220.0, 85.0, 25.0),
+                Triple(0.0, 0.0, 0.0)
+            )
+        )
+        assertEquals(1, report.fallbackCount)
+        assertEquals(1, report.normalCount)
+        assertEquals(2, report.outcomes.size)
+    }
+
+    // 对账 · 类别清单七类、异常六类；回执码按正常/兜底分流。
+    @Test
+    fun `kind list sizes and code mapping`() {
+        assertEquals(7, host.kindList().size)
+        assertEquals(6, host.fallbackKindList().size)
+        assertEquals(BlankCode.OK, host.codeOf(BlankKind.NORMAL))
+        assertEquals(BlankCode.FALLBACK, host.codeOf(BlankKind.OVERSIZE))
+    }
 }

@@ -60,7 +60,8 @@ class StepHost {
         )
     }
 
-    /** 主入口：先校验再落阶；非法值返回错误码与兜底零值。 */
+    /** 主入口：先校验再落阶；非法值返回错误码与兜底零值。
+     * 校验先于区间判定，NaN 与零值各成独立错误码，避免脏转速混进落阶分布。 */
     fun classify(model: StepModel): StepResult {
         val code = model.validate()
         if (code != StepModel.StepCode.OK) {

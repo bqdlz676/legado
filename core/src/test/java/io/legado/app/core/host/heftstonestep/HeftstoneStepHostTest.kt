@@ -136,4 +136,31 @@ class HeftstoneStepHostTest {
         assertEquals(1, s.polishCount)
         assertEquals(1, s.negativeCount)
     }
+
+    // 边界 · 擦线 80 达晋级门槛；末道抛光不晋级、进度满档、缺口记零。
+    @Test
+    fun `ready at boundary and polish final closes gap`() {
+        val edge = host().evaluate(80.0)
+        assertEquals(0.0, edge.gapUm, 1e-9)
+        assertTrue(edge.readyForNext)
+        val polish = host().evaluate(3.0)
+        assertFalse(polish.readyForNext)
+        assertTrue(polish.isFinal)
+        assertEquals(0.0, polish.gapUm, 1e-9)
+        assertEquals(1.0, polish.progressRatio, 1e-9)
+    }
+
+    // 对账 · 五道工序落档合计等于成立条数；末道与粗段计数回查。
+    @Test
+    fun `staged count equals ready count and stage buckets`() {
+        val h = host()
+        h.evaluate(100.0)
+        h.evaluate(3.0)
+        val s = h.stats()
+        assertEquals(2, s.stagedCount())
+        assertEquals(s.readyCount, s.stagedCount())
+        assertEquals(1, s.finalCount)
+        assertEquals(1, s.roughCount)
+        assertEquals(1, s.readyForNextCount)
+    }
 }

@@ -1,6 +1,7 @@
 package io.legado.app.core.host.heatspreadweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -130,5 +131,25 @@ class HeatSpreadWeightHostTest {
         val items = sample() + HeatSpreadWeightItem("", 90.0, 20.0)
         val scores = HeatSpreadWeightHost.rank(items, HeatSpreadWeightHost.SCHEME_BALANCED, 10)
         assertEquals(2, scores.size)
+    }
+
+    // 对账 · 批次极值归一化基准回查；方案清单两条。
+    @Test
+    fun `batch maxima and scheme list`() {
+        assertEquals(120.0, HeatSpreadWeightHost.maxAreaOf(sample()), 1e-9)
+        assertEquals(40.0, HeatSpreadWeightHost.maxIronOf(sample()), 1e-9)
+        assertEquals(2, HeatSpreadWeightHost.schemes().size)
+    }
+
+    // 对账 · 重名条目进重复清单，名号唯一性判否。
+    @Test
+    fun `duplicate names listed and uniqueness false`() {
+        val items = listOf(
+            HeatSpreadWeightItem("甲", 60.0, 20.0),
+            HeatSpreadWeightItem("甲", 50.0, 10.0),
+        )
+        val scores = HeatSpreadWeightHost.rank(items, HeatSpreadWeightHost.SCHEME_BALANCED, 2)
+        assertEquals(listOf("甲"), HeatSpreadWeightHost.duplicateNames(scores))
+        assertFalse(HeatSpreadWeightStatsBuilder.hasUniqueNames(scores))
     }
 }
