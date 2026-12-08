@@ -206,4 +206,29 @@ class InkverditerHostTest {
         val emptySnap = InkverditerStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names carbonate field`() {
+        val h = host()
+        h.dispatch(InkverditerEvent.SetCarbonate(Float.NaN))
+        assertTrue(h.reason!!.contains("碳酸铜比例"))
+    }
+
+    @Test
+    fun `failed reason names binder field`() {
+        val h = host()
+        h.dispatch(InkverditerEvent.SetCarbonate(0.5f))
+        h.dispatch(InkverditerEvent.SetBinder(Float.NaN))
+        assertTrue(h.reason!!.contains("胶量比例"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        h.dispatch(InkverditerEvent.SetCarbonate(Float.POSITIVE_INFINITY))
+        h.dispatch(InkverditerEvent.Reset)
+        assertEquals(InkverditerStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkverditerMark.PLAIN, h.lastMark)
+    }
 }

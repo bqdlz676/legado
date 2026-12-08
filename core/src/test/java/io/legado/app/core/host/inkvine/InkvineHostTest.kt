@@ -151,4 +151,23 @@ class InkvineHostTest {
         val emptySnap = InkvineStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names dryness field`() {
+        val h = InkvineHost()
+        h.dispatch(InkvineEvent.SetTurns(6))
+        h.dispatch(InkvineEvent.SetDryness(Float.NaN))
+        assertTrue(h.reason!!.contains("墨干度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkvineHost()
+        h.dispatch(InkvineEvent.SetTurns(6))
+        h.dispatch(InkvineEvent.SetDryness(Float.POSITIVE_INFINITY))
+        h.dispatch(InkvineEvent.Reset)
+        assertEquals(VineStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(VineMark.PLAIN, h.lastMark)
+    }
 }
