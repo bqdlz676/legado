@@ -99,7 +99,7 @@ class BookSourceEditActivity : FragmentActivity(), SourceEditActions, VariableDi
         lifecycleScope.launch {
             val text = withContext(Dispatchers.IO) {
                 runCatching {
-                    contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
+                    contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
                 }.getOrNull()
             }
             if (text.isNullOrBlank()) {

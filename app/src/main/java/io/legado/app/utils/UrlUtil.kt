@@ -113,7 +113,11 @@ object UrlUtil {
                     .replace("\"$".toRegex(), "")
                 if (it.contains("filename*")) {
                     val data = fileName.split("''")
-                    names.add(URLDecoder.decode(data[1], data[0]))
+                    if (data.size >= 2) {
+                        names.add(URLDecoder.decode(data[1], data[0]))
+                    } else {
+                        names.add(fileName)
+                    }
                 } else {
                     names.add(fileName)
                     /* 好像不用这样

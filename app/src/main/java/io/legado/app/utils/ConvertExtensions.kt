@@ -97,17 +97,14 @@ object ConvertUtils {
     fun toString(`is`: InputStream, charset: String = "utf-8"): String {
         val sb = StringBuilder()
         kotlin.runCatching {
-            val reader = BufferedReader(InputStreamReader(`is`, charset))
-            while (true) {
-                val line = reader.readLine()
-                if (line == null) {
-                    break
-                } else {
-                    sb.append(line).append("\n")
+            `is`.use { stream ->
+                BufferedReader(InputStreamReader(stream, charset)).use { reader ->
+                    while (true) {
+                        val line = reader.readLine() ?: break
+                        sb.append(line).append("\n")
+                    }
                 }
             }
-            reader.close()
-            `is`.close()
         }
         return sb.toString()
     }
