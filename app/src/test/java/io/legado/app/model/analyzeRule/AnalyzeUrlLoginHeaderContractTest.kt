@@ -4,6 +4,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 登录请求头的同源放行契约守卫（源码静态闸门）。
+ *
+ * 守的边界：登录头只在同源站点带上——命中登录头且目标域与书源主域忽略大小写相等才放行，避免登录凭证跨站泄漏。
+ */
 class AnalyzeUrlLoginHeaderContractTest {
 
     @Test

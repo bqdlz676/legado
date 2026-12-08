@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * RSS 源分组过滤的成员拆解契约守卫（DAO + UI 源码静态闸门）。
+ *
+ * 守的边界：分组条件用递归 CTE 把分号 / 中文逗号归一后逐成员完整匹配，不用 like；启用分组额外要求 enabled=1；
+ * UI 侧只取 `group:` 前缀后的 key 直传查询，不拼通配符。
+ */
 class RssSourceDaoGroupFilterContractTest {
 
     private val daoSource by lazy {

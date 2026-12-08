@@ -7,6 +7,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * HTTP TTS 辅助字段的往返与编辑绑定契约守卫。
+ *
+ * 守的边界：jsLib、启用 CookieJar 字段在导入 / 导出 / 序列化往返中保留；旧记录缺省时 jsLib 为 null、CookieJar 为 false；
+ * 编辑对话框控件与这两个字段双向绑定，不丢辅助配置。
+ */
 class HttpTtsCookieJarTest {
 
     @Test

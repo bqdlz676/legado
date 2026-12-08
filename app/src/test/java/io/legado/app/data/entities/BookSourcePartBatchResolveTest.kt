@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 书源分片查询与结果回填的契约守卫。
+ *
+ * 守的边界：分块大小取 900，给 sqlite 绑定参数留余量；查询 key 去重且每块不超限；解析结果保持原选择顺序、过滤缺失项、重复项保留；
+ * 空选择不产生数据库块。
+ */
 class BookSourcePartBatchResolveTest {
 
     @Test

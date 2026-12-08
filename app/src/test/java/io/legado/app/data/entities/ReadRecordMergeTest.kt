@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/**
+ * 阅读记录合并的快照取舍契约守卫。
+ *
+ * 守的边界：章节索引更新即保留新章节，即便累计时长更短；更老备份时长再长也不能回退快照；旧备份不抹已知元数据；
+ * 标题不借自不同索引；不同作者 / 设备 / 书名不能继承现有时长或快照；合并作者桶不拆成单作者记录。
+ */
 class ReadRecordMergeTest {
     private val current = ReadRecord(
         deviceId = "local", bookName = "Book", readTime = 100, lastRead = 10,

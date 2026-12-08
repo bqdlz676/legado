@@ -18,6 +18,12 @@ import java.net.Inet6Address
 import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 
+/**
+ * AnalyzeUrl 网络选项的解析与作用域契约守卫。
+ *
+ * 守的边界：Cookie 域跟随解析后的请求 URL、合成源走源命名空间；超时 / 布尔选项非法值回落 null，布尔只认 true/false/0/1；
+ * DNS 覆盖只解析 IP 字面量、只作用于目标主机，且与代理互斥；客户端超时有界、重定向策略可配、可摘指定拦截器，无配置时回退原 client。
+ */
 class AnalyzeUrlNetworkOptionsTest {
 
     @Test

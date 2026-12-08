@@ -7,6 +7,12 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
 
+/**
+ * 模拟阅读配置的日期序列化契约守卫。
+ *
+ * 守的边界：LocalDate 以 ISO 字符串持久化；兼容旧版 LocalDate 对象反序列化；非法旧对象与非法 ISO 日期都置空，
+ * 缺日期时模拟总章数走兜底算法，不抛解析异常。
+ */
 class SimulatedReadingConfigTest {
 
     @Test

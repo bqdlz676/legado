@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 
+/**
+ * 书签搜索谓词的作用域契约守卫（DAO 源码静态闸门）。
+ *
+ * 守的边界：章节名 / 正文关键词匹配必须同时受 bookName + bookAuthor 双条件约束，不能跨书命中；
+ * 结果按 chapterIndex 排序；该作用域谓词在查询内出现两处（流式与普通查询各一）。
+ */
 class BookmarkDaoSearchContractTest {
 
     private val source by lazy {

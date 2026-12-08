@@ -3,6 +3,12 @@ package io.legado.app.data.entities
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * 源分组增删的保序契约守卫。
+ *
+ * 守的边界：加组追加到末尾、去组保留其余相对顺序，分号 / 中文逗号 / 中文分号归一为英文逗号；
+ * 书源、分片、RSS 源、替换规则四类实体的分组行为一致。
+ */
 class SourceGroupOrderTest {
 
     @Test

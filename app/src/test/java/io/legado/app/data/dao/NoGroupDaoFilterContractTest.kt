@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 「未分组」过滤的取值契约守卫（DAO 源码静态闸门）。
+ *
+ * 守的边界：无分组过滤只认空值或完整旧标签「未分组」，用 trim(coalesce(...)) in ('', '未分组') 精确匹配，
+ * 不写 like 模糊串、不上递归 CTE；书源 / RSS / 替换规则三段各用自己的常量与列名。
+ */
 class NoGroupDaoFilterContractTest {
 
     private val bookSourceDao by lazy {

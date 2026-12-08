@@ -12,6 +12,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 音频播放偏好的全局继承与字段保留契约守卫。
+ *
+ * 守的边界：跳读支持全局继承与单书覆盖，切回全局保留已存 credits；播放模式 / 语速更新保留未知读配置字段；
+ * 缺省或损坏的 config 初始化为全局继承；语速先钳制在 0.5–3.0，服务未运行时也落书籍并广播事件。
+ */
 class AudioPlaybackPreferenceTest {
 
     @Test
