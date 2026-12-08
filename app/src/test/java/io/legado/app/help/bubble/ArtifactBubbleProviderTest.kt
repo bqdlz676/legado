@@ -259,9 +259,9 @@ class ArtifactBubbleProviderTest {
         adapter.query("退避三舍", ContextAnchor)
         val allowed = ArtifactSlots.entitySlots.mapNotNull { it.schemaType }.toSet()
         recorded.forEach { assertTrue(allowed.contains(it)) }
-        assertTrue(!recorded.contains("person"))
-        assertTrue(!recorded.contains("place"))
-        assertTrue(!recorded.contains("allusion"))
+        assertFalse(recorded.contains("person"))
+        assertFalse(recorded.contains("place"))
+        assertFalse(recorded.contains("allusion"))
         assertEquals(ArtifactSlots.entitySlots.size * 3, recorded.size)
     }
 
