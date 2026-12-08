@@ -141,9 +141,9 @@ class BucketFormStats {
      * 为什么重复一份轻量校验：调用方在算板之前想先预检合法性，不必构造完整结果。
      */
     fun validateCode(input: BucketFormInput): Int {
-        if (!isFinite(input.topDiameter)) return BucketFormCode.ERR_TOP_NOT_FINITE
-        if (!isFinite(input.bottomDiameter)) return BucketFormCode.ERR_BOTTOM_NOT_FINITE
-        if (!isFinite(input.height)) return BucketFormCode.ERR_HEIGHT_NOT_FINITE
+        if (!input.topDiameter.isFinite()) return BucketFormCode.ERR_TOP_NOT_FINITE
+        if (!input.bottomDiameter.isFinite()) return BucketFormCode.ERR_BOTTOM_NOT_FINITE
+        if (!input.height.isFinite()) return BucketFormCode.ERR_HEIGHT_NOT_FINITE
         if (input.topDiameter > BucketFormLimits.MAX_DIAMETER_CM ||
             input.bottomDiameter > BucketFormLimits.MAX_DIAMETER_CM ||
             input.height > BucketFormLimits.MAX_HEIGHT_CM

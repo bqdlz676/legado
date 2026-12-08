@@ -2,6 +2,8 @@
 // 职责：汇总一批形制模型的有效率、臂比与间距均值、错误码分布、戥型与建议分布；空批回零不产 NaN。
 package io.legado.app.core.host.dengsteelyform
 
+import kotlin.math.min
+
 // 形制汇总结果：均值在空批时置零，避免上层除零读到 NaN。
 data class DengSteelyStatsSummary(
     val total: Int,                  // 入注总条数
@@ -39,7 +41,7 @@ class DengSteelyStats {
                 spacingSum += m.spacing
                 starTotal += m.divisionCount
                 // 最短杆长：首条直接记，之后逐条比较更新。
-                minRod = if (valid == 1) m.rodLength else minOf(minRod, m.rodLength)
+                minRod = if (valid == 1) m.rodLength else min(minRod, m.rodLength)
                 // 戥型归集：按分度值落型，同一型累加。
                 val grade = host.gradeOf(m)
                 gradeTally[grade] = (gradeTally[grade] ?: 0) + 1
