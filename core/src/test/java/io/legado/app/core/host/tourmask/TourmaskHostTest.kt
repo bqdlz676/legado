@@ -161,4 +161,22 @@ class TourmaskHostTest {
         assertTrue(stats.snapshot().containsKey("bands"))
         assertEquals(0, TourmaskStats.Empty.snapshot()["rounded"])
     }
+
+    // 主路径：屏尺寸恰为下限 1 等号，合法采纳，不判非法。
+    @Test
+    fun `screen min size equal lower bound valid`() {
+        val host = TourmaskHost()
+        val result = host.accept(TourmaskEvent.Frame(TourmaskRect(0, 0, 1, 1), 1, 1))
+        assertEquals(TourmaskMark.OK, result.mark)
+        assertTrue(host.state().target != null)
+    }
+
+    // 边界：屏宽恰为上限 4096 等号，不触发上限钳位，原样落账。
+    @Test
+    fun `screen max size equal upper bound not clamped`() {
+        val host = TourmaskHost()
+        host.accept(TourmaskEvent.Frame(TourmaskRect(10, 10, 100, 100), 4096, 4096))
+        assertEquals(4096, host.state().screenW)
+        assertEquals(4096, host.state().screenH)
+    }
 }
