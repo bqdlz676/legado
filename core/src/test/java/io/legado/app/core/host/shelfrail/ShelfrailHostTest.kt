@@ -152,4 +152,24 @@ class ShelfrailHostTest {
         assertFalse(h.state.blocksRetrieval)
         assertEquals(0, h.stats.blocksCount)
     }
+
+    // 主路径：挡条高等于下限 10mm 不钳制，回读规格值，标记 PLAIN，不计 clamped。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfrailHost()
+        h.dispatch(ShelfrailEvent.SetHeight(10f))
+        assertEquals(10f, h.state.spec.railHeightMm, 0.0001f)
+        assertEquals(ShelfrailMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：倾角等于上限 45° 不钳制，回读倾角，不计 clamped。
+    @Test
+    fun `tilt equal upper bound clamps neither`() {
+        val h = ShelfrailHost()
+        h.dispatch(ShelfrailEvent.SetHeight(60f))
+        h.dispatch(ShelfrailEvent.SetTilt(45f))
+        assertEquals(45f, h.state.spec.tiltDeg, 0.0001f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
