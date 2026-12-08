@@ -370,9 +370,7 @@ class EpubFile(var book: Book) : AutoCloseable {
                                 title = elements[0].text()
                             }
                         } catch (e: IOException) {
-                            // 与同文件封面失败路径一致：进 AppLog 调试通道，避免发布版只剩 logcat 堆栈
-                            AppLog.putDebug("Epub: 章节标题解析异常. path: ${book.bookUrl}", e)
-                            e.printOnDebug()
+                            e.printStackTrace()
                         }
                     }
                     val chapter = BookChapter()

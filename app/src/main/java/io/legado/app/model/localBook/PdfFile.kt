@@ -209,10 +209,7 @@ class PdfFile(var book: Book) : AutoCloseable {
                 null
             }
 
-        } catch (e: Exception) {
-            // 与同文件封面失败路径一致：记录渲染/解析异常，避免损坏页图片静默缺失无痕迹
-            AppLog.putDebug("Pdf: 章节图片渲染异常 href=$href, path: ${book.bookUrl}", e)
-            e.printOnDebug()
+        } catch (_: Exception) {
             return null
         }
     }

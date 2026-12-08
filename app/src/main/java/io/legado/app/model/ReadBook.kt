@@ -1442,11 +1442,8 @@ object ReadBook : CoroutineScope by MainScope() {
                     contentToken,
                 )
                 if (BookHelp.isContentSaveCurrent(contentToken)) success?.invoke()
-            } catch (e: CancellationException) {
-                // 对齐本文件 520/1364 路径：取消必须向上传递，不能被正文失败分支吞掉
-                throw e
             } catch (e: Exception) {
-                AppLog.put("加载正文出错\n${e.localizedMessage}", e)
+                AppLog.put("加载正文出错\n${e.localizedMessage}")
             } finally {
                 synchronized(this@ReadBook) {
                     if (ReadBook.book?.bookUrl == book.bookUrl && BookHelp.isContentSaveCurrent(contentToken)) {

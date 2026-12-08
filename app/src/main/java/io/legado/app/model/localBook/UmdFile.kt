@@ -1,6 +1,5 @@
 package io.legado.app.model.localBook
 
-import io.legado.app.constant.AppLog
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.utils.DebugLog
@@ -90,8 +89,6 @@ class UmdFile(var book: Book) {
                 FileUtils.writeBytes(book.coverUrl!!, it.cover.coverData)
             }
         } catch (e: Exception) {
-            // 对齐 EpubFile/MobiFile 封面失败路径：AppLog 记录原因后再调试堆栈
-            AppLog.put("加载书籍封面失败\n${e.localizedMessage}", e)
             e.printOnDebug()
         }
     }

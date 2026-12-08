@@ -305,10 +305,10 @@ fun Context.shareWithQr(
     } else {
         try {
             val file = File(externalCacheDir, "qr.png")
-            FileOutputStream(file).use { fOut ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, fOut)
-                fOut.flush()
-            }
+            val fOut = FileOutputStream(file)
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, fOut)
+            fOut.flush()
+            fOut.close()
             file.setReadable(true, false)
             val contentUri = FileProvider.getUriForFile(this, AppConst.authority, file)
             val intent = Intent(Intent.ACTION_SEND)
