@@ -184,4 +184,16 @@ class Readingatrium3HostTest {
         h.dispatch(Readingatrium3Event.SetPorticoes(4))
         assertEquals(3, h.stats.eventTotal)
     }
+
+    @Test
+    fun `repeated porticoes event does not re-count draughty`() {
+        val h = Readingatrium3Host()
+        h.dispatch(Readingatrium3Event.SetCourt(7000))
+        h.dispatch(Readingatrium3Event.SetPorticoes(4))
+        assertTrue(h.state.draughty)
+        assertEquals(1, h.stats.draughtyCount)
+        h.dispatch(Readingatrium3Event.SetPorticoes(5))
+        assertTrue(h.state.draughty)
+        assertEquals(1, h.stats.draughtyCount)
+    }
 }

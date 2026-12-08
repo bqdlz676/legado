@@ -212,4 +212,50 @@ class RingpitchweightHostTest {
         assertEquals(1, stats.rankedCount)
         assertEquals(1, stats.excludedCount)
     }
+
+    @Test
+    fun `infinite wall thickness sample is excluded`() {
+        val host = RingpitchweightHost()
+        val ranked = host.rank(
+            listOf(
+                sample("A", 1600.0, listOf(Double.POSITIVE_INFINITY, 5.0)),
+                sample("B", 1600.0, listOf(5.0, 5.0))
+            ),
+            2,
+            WeightScheme.BALANCED
+        ) as RingpitchweightState.Ranked
+        assertEquals("B", ranked.entries.first().sampleId)
+        assertEquals(1, host.stats().excludedCount)
+    }
+
+    @Test
+    fun `negative wall thickness sample is excluded`() {
+        val host = RingpitchweightHost()
+        val ranked = host.rank(
+            listOf(
+                sample("A", 1600.0, listOf(-3.0, 5.0)),
+                sample("B", 1600.0, listOf(5.0, 5.0))
+            ),
+            2,
+            WeightScheme.BALANCED
+        ) as RingpitchweightState.Ranked
+        assertEquals(1, ranked.entries.size)
+        assertEquals("B", ranked.entries.first().sampleId)
+        assertEquals(1, host.stats().excludedCount)
+    }
+
+    @Test
+    fun `infinite pitch sample is excluded`() {
+        val host = RingpitchweightHost()
+        val ranked = host.rank(
+            listOf(
+                sample("A", Double.POSITIVE_INFINITY, listOf(5.0, 5.0)),
+                sample("B", 1600.0, listOf(5.0, 5.0))
+            ),
+            2,
+            WeightScheme.BALANCED
+        ) as RingpitchweightState.Ranked
+        assertEquals("B", ranked.entries.first().sampleId)
+        assertEquals(1, host.stats().excludedCount)
+    }
 }

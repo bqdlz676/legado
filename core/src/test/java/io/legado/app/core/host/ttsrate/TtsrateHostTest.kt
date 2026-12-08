@@ -115,6 +115,21 @@ class TtsrateHostTest {
     }
 
     @Test
+    fun `infinite rate bounds fails and counts invalid`() {
+        val h = host()
+        h.dispatch(RateEvent.LoadContext(0, 100, Double.POSITIVE_INFINITY, 3.0))
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(RateMark.INVALID, h.lastMark)
+        assertEquals(RateStage.Failed, h.stage)
+
+        val h2 = host()
+        h2.dispatch(RateEvent.LoadContext(0, 100, 0.5, Double.NEGATIVE_INFINITY))
+        assertEquals(1, h2.stats.invalidCount)
+        assertEquals(RateMark.INVALID, h2.lastMark)
+        assertEquals(RateStage.Failed, h2.stage)
+    }
+
+    @Test
     fun `finished count increments on each convert`() {
         val h = host()
         loadDefault(h)

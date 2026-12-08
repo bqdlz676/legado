@@ -185,4 +185,44 @@ class IvoryPolishBlankHostTest {
         val results = host.resolveBatch(cases)
         assertEquals(1, stats.cleanResults(results).size)
     }
+
+    @Test
+    fun `positiveInf length correction stays finite in stats`() {
+        val infResult = IvoryBlankResult(
+            status = IvoryBlankCode.OVERSIZE,
+            inLength = Double.POSITIVE_INFINITY,
+            inWidth = 30.0,
+            inWall = 4.0,
+            outLength = 1000.0,
+            outWidth = 30.0,
+            outWall = 4.0,
+            recovered = true,
+            note = "inf input clamped"
+        )
+        val avg = stats.averageCorrection(listOf(infResult))
+        assertTrue(avg["length"]!!.isFinite())
+        assertFalse(avg["length"]!!.isNaN())
+        assertEquals(1000.0, avg["length"]!!, 1e-9)
+    }
+
+    @Test
+    fun `negativeInf length correction does not leak NaN into snapshot`() {
+        val negResult = IvoryBlankResult(
+            status = IvoryBlankCode.NEGATIVE_LENGTH,
+            inLength = Double.NEGATIVE_INFINITY,
+            inWidth = 30.0,
+            inWall = 4.0,
+            outLength = 1000.0,
+            outWidth = 30.0,
+            outWall = 4.0,
+            recovered = true,
+            note = "neg inf clamped"
+        )
+        val avg = stats.averageCorrection(listOf(negResult))
+        assertTrue(avg["length"]!!.isFinite())
+        assertFalse(avg["length"]!!.isNaN())
+        assertFalse(avg["length"]!!.isInfinite())
+        // 负 Inf 入参被 safeIn 归零，纠正偏差 = |1000.0 - 0.0| = 1000.0，与正 Inf 用例对称。
+        assertEquals(1000.0, avg["length"]!!, 1e-9)
+    }
 }

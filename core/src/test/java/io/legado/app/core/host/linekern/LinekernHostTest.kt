@@ -72,6 +72,18 @@ class LinekernHostTest {
     }
 
     @Test
+    fun `infinite glyph width fails`() {
+        val h = LinekernHost()
+        h.dispatch(LinekernEvent.Kern(listOf(KernGlyph('x', Float.POSITIVE_INFINITY)), 1000L))
+        assertEquals(LinekernStage.Failed, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        // -∞ 同为非有限，同样拒收
+        val neg = LinekernHost()
+        neg.dispatch(LinekernEvent.Kern(listOf(KernGlyph('x', Float.NEGATIVE_INFINITY)), 1000L))
+        assertEquals(LinekernStage.Failed, neg.stage)
+    }
+
+    @Test
     fun `empty glyph list lands empty`() {
         val h = LinekernHost()
         h.dispatch(LinekernEvent.Kern(emptyList(), 1000L))

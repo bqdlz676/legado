@@ -154,4 +154,16 @@ class RoadsidePavilionFormHostTest {
         assertEquals("高", RoadsidePavilionFormStats.bandOf(31.0))
         assertEquals("", RoadsidePavilionFormStats.bandOf(0.0))
     }
+
+    @Test
+    fun `正无穷比值回退未知档不落通透`() {
+        assertEquals("未知", host.ratioBand(Double.POSITIVE_INFINITY))
+        assertTrue(host.ratioBand(Double.POSITIVE_INFINITY) != "通透")
+    }
+
+    @Test
+    fun `正无穷面积归档为空串不落高档`() {
+        assertEquals("", RoadsidePavilionFormStats.bandOf(Double.POSITIVE_INFINITY))
+        assertTrue(RoadsidePavilionFormStats.bandOf(Double.POSITIVE_INFINITY) != "高")
+    }
 }

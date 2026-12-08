@@ -248,6 +248,40 @@ class MapRouteHostTest {
         assertTrue(snap.containsKey("rejected"))
     }
 
+    @Test
+    fun `positiveInf waypoint dropped and kept finite`() {
+        val host = MapRouteHost()
+        host.accept(
+            MapRouteEvent.DataReady(
+                listOf(
+                    wp("a", 0.1f, 0.2f),
+                    wp("inf", Float.POSITIVE_INFINITY, 0.5f),
+                    wp("b", 0.8f, 0.9f),
+                ),
+            ),
+        )
+        assertEquals(2, host.state().points.size)
+        assertEquals(1, host.stats().dropped)
+        assertFalse(host.state().points.any { !it.x.isFinite() || !it.y.isFinite() })
+    }
+
+    @Test
+    fun `negativeInf waypoint rejected without entering route`() {
+        val host = MapRouteHost()
+        host.accept(
+            MapRouteEvent.DataReady(
+                listOf(
+                    wp("a", 0.2f, 0.3f),
+                    wp("neg", Float.NEGATIVE_INFINITY, 0.7f),
+                    wp("b", 0.6f, 0.4f),
+                ),
+            ),
+        )
+        assertEquals(2, host.state().points.size)
+        assertEquals(1, host.stats().dropped)
+        assertFalse(host.state().points.any { !it.x.isFinite() || !it.y.isFinite() })
+    }
+
     // 全空清单无法成线，计 tooFew 且路线为空。
     @Test
     fun `empty list ready too few`() {

@@ -174,4 +174,16 @@ class ReadingcloisterHostTest {
         assertEquals(1f, h.state.quietness, 1e-4f)
         assertFalse(h.state.noisy)
     }
+
+    @Test
+    fun `repeated width event does not re-count noisy`() {
+        val h = ReadingcloisterHost()
+        h.dispatch(ReadingcloisterEvent.SetWidth(600f))
+        h.dispatch(ReadingcloisterEvent.SetGap(1200f))
+        assertTrue(h.state.noisy)
+        assertEquals(1, h.stats.noisyCount)
+        h.dispatch(ReadingcloisterEvent.SetWidth(700f))
+        assertTrue(h.state.noisy)
+        assertEquals(1, h.stats.noisyCount)
+    }
 }

@@ -183,4 +183,15 @@ class ShelfankonHostTest {
         assertEquals(3000, h.state.spec.loadG)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `remaining overloaded on arm event does not increment count again`() {
+        val h = host()
+        h.dispatch(AnkonEvent.SetArm(160))
+        h.dispatch(AnkonEvent.SetLoad(2500))
+        assertEquals(1, h.stats.overloadedCount)
+        h.dispatch(AnkonEvent.SetArm(180))
+        assertEquals(1, h.stats.overloadedCount)
+        assertTrue(h.state.overloaded)
+    }
 }

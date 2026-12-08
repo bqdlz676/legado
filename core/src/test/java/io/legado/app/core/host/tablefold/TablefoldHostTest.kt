@@ -131,4 +131,46 @@ class TablefoldHostTest {
             merged.snapshot(),
         )
     }
+
+    @Test
+    fun `failed host recovers on next valid table`() {
+        val h = host()
+        h.expand(table(listOf(listOf("a", "b"), listOf("c"))), 1000L)
+        h.expand(table(listOf(listOf("a", "b"), listOf("c", "d"))), 2000L)
+        assertEquals(TablefoldStage.Ready, h.stage())
+        assertEquals(1, h.stats().misses)
+        assertEquals(2, h.stats().probes)
+    }
+
+    @Test
+    fun `consecutive empty rows tally misses`() {
+        val h = host()
+        h.expand(table(emptyList()), 1000L)
+        h.expand(table(emptyList()), 2000L)
+        assertEquals(TablefoldStage.Empty, h.stage())
+        assertEquals(2, h.stats().probes)
+        assertEquals(2, h.stats().misses)
+    }
+
+    @Test
+    fun `degraded unresolved counts as hit not miss`() {
+        val h = host()
+        h.expand(table(listOf(listOf(""), listOf("甲"))), 1000L)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap.probes)
+        assertEquals(0, snap.misses)
+        assertEquals(1, (h.state() as TablefoldState.Degraded).unresolved)
+    }
+
+    @Test
+    fun `mixed batch tally matches probes hits misses`() {
+        val h = host()
+        h.expand(table(listOf(listOf("a", "b"), listOf("同上", ""))), 1000L)
+        h.expand(table(listOf(listOf("a", "b"), listOf("c"))), 2000L)
+        h.expand(table(emptyList()), 3000L)
+        val snap = h.stats().snapshot()
+        assertEquals(3, snap.probes)
+        assertEquals(2, snap.misses)
+        assertEquals(4, snap.foldedCells)
+    }
 }

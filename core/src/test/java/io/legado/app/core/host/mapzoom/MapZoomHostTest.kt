@@ -186,6 +186,27 @@ class MapZoomHostTest {
     }
 
     @Test
+    fun `positiveInf pinch fails and keeps finite level`() {
+        val h = MapZoomHost()
+        h.dispatch(ZoomEvent.Pinch(Float.POSITIVE_INFINITY))
+        assertEquals(ZoomStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(1, h.stats.invalidCount)
+        assertTrue(h.state.level.isFinite())
+        assertFalse(h.state.level.isNaN())
+    }
+
+    @Test
+    fun `negativeInf drag rejected keeps focal finite`() {
+        val h = hostAt(2f)
+        h.dispatch(ZoomEvent.Drag(Float.NEGATIVE_INFINITY, 0f))
+        assertEquals(ZoomStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertTrue(h.state.focalX.isFinite())
+        assertTrue(h.state.focalY.isFinite())
+    }
+
+    @Test
     fun `non finite pinch fails with reason`() {
         val h = MapZoomHost()
         h.dispatch(ZoomEvent.Pinch(Float.NaN))

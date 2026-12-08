@@ -123,6 +123,22 @@ class SolarFormHostTest {
     }
 
     @Test
+    fun `混入 Inf 时只在有效样本上计算`() {
+        val samples = listOf(sample(300, Double.POSITIVE_INFINITY), sample(600, 9.0), sample(900, Double.NEGATIVE_INFINITY))
+        val r = host.analyze(samples)
+        assertEquals(SolarFormCode.OK, r.errorCode)
+        assertEquals(1, r.validSampleCount)
+        assertEquals(9.0, r.maxAltitude, 1e-9)
+    }
+
+    @Test
+    fun `全部 Inf 返回 ALL_NAN 兜底不抛异常`() {
+        val r = host.analyze(listOf(sample(300, Double.POSITIVE_INFINITY), sample(600, Double.NEGATIVE_INFINITY)))
+        assertEquals(SolarFormCode.ALL_NAN, r.errorCode)
+        assertTrue(r.maxMinute < 0)
+    }
+
+    @Test
     fun `极大高度角不崩溃`() {
         val r = host.analyze(listOf(sample(720, 90.0)))
         assertEquals(SolarFormCode.OK, r.errorCode)

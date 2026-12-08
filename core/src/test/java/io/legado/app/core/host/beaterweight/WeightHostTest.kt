@@ -178,6 +178,13 @@ class WeightHostTest {
     }
 
     @Test
+    fun `正无穷合计回退未知档不落稠密`() {
+        val inf = WeightSpec("I", Double.POSITIVE_INFINITY, 1.0)
+        assertEquals("未知", inf.densityCategory())
+        assertTrue(inf.densityCategory() != "稠密")
+    }
+
+    @Test
     fun `score band three thresholds`() {
         assertEquals("高", WeightStats.bandOf(70.0))
         assertEquals("中", WeightStats.bandOf(30.0))

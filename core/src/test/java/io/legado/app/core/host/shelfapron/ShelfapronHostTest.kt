@@ -209,4 +209,15 @@ class ShelfapronHostTest {
         assertEquals(100f, h.state.spec.floorClearanceMm, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `remaining stub on height event does not increment count again`() {
+        val h = ShelfapronHost()
+        h.dispatch(ShelfapronEvent.SetHeight(120f))
+        h.dispatch(ShelfapronEvent.SetClearance(10f))
+        assertEquals(1, h.stats.toeStubCount)
+        h.dispatch(ShelfapronEvent.SetHeight(150f))
+        assertEquals(1, h.stats.toeStubCount)
+        assertTrue(h.state.toeStub)
+    }
 }

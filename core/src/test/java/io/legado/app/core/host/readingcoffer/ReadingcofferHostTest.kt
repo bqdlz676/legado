@@ -186,4 +186,16 @@ class ReadingcofferHostTest {
         assertEquals(0.4f, h.state.reverberation, 1e-6f)
         assertFalse(h.state.noisy)
     }
+
+    @Test
+    fun `repeated cells event does not re-count noisy`() {
+        val h = ReadingcofferHost()
+        h.dispatch(ReadingcofferEvent.SetCells(64))
+        h.dispatch(ReadingcofferEvent.SetDepth(300f))
+        assertTrue(h.state.noisy)
+        assertEquals(1, h.stats.noisyCount)
+        h.dispatch(ReadingcofferEvent.SetCells(60))
+        assertTrue(h.state.noisy)
+        assertEquals(1, h.stats.noisyCount)
+    }
 }

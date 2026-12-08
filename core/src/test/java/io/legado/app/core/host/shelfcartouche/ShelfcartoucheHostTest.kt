@@ -247,4 +247,26 @@ class ShelfcartoucheHostTest {
         assertEquals(8, h.state.spec.curlTurns)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `remaining crushed on curls event does not increment count again`() {
+        val h = ShelfcartoucheHost()
+        h.dispatch(ShelfcartoucheEvent.SetWidth(100f))
+        h.dispatch(ShelfcartoucheEvent.SetHeight(30f))
+        assertEquals(1, h.stats.crushedCount)
+        h.dispatch(ShelfcartoucheEvent.SetCurls(4))
+        assertEquals(1, h.stats.crushedCount)
+        assertTrue(h.state.crushed)
+    }
+
+    @Test
+    fun `remaining crushed on width event does not increment count again`() {
+        val h = ShelfcartoucheHost()
+        h.dispatch(ShelfcartoucheEvent.SetWidth(100f))
+        h.dispatch(ShelfcartoucheEvent.SetHeight(30f))
+        assertEquals(1, h.stats.crushedCount)
+        h.dispatch(ShelfcartoucheEvent.SetWidth(110f))
+        assertEquals(1, h.stats.crushedCount)
+        assertTrue(h.state.crushed)
+    }
 }

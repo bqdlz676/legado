@@ -235,6 +235,12 @@ class CurdlewHostTest {
     }
 
     @Test
+    fun `正无穷分数回退最低档C不落优档`() {
+        assertEquals(CurdlewBand.C, host.bandOf(Double.POSITIVE_INFINITY).bandCode)
+        assertTrue(host.bandOf(Double.POSITIVE_INFINITY).bandCode != CurdlewBand.A)
+    }
+
+    @Test
     fun `stats parts ids scores dominant share`() {
         val outcome = host.rank(sample(), CurdlewScheme.BALANCED, 0)
         assertTrue(stats.totalYieldPart(outcome) > 0.0)

@@ -81,6 +81,24 @@ class BronzeblankHostTest {
     }
 
     @Test
+    fun singleValueInfiniteReturnsDefaults() {
+        val sample = host.singleValue(Double.POSITIVE_INFINITY)
+        assertEquals(BLANK_DEFAULT_RIM, sample.rimDiameter, 1e-9)
+        assertEquals(BLANK_DEFAULT_RIM, sample.bellyDepth, 1e-9)
+        assertEquals(BLANK_DEFAULT_RIM, sample.legHeight, 1e-9)
+        assertTrue(sample.normalized)
+        assertFalse(sample.rimDiameter.isInfinite())
+    }
+
+    @Test
+    fun hugeClampedInfiniteClampedToBound() {
+        val sample = host.hugeClamped(Double.POSITIVE_INFINITY, 100.0, 50.0)
+        assertTrue(sample.rimDiameter <= BLANK_MAX_MM)
+        assertFalse(sample.rimDiameter.isInfinite())
+        assertEquals(BlankKind.HUGE_CLAMPED, sample.kind)
+    }
+
+    @Test
     fun hugeClampedRepeatable() {
         val first = host.hugeClamped(9000.0, 100.0, 50.0)
         val second = host.hugeClamped(9000.0, 100.0, 50.0)

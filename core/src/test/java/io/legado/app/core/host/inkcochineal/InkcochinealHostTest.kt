@@ -205,4 +205,14 @@ class InkcochinealHostTest {
         assertEquals(null, h.reason)
         assertEquals(InkcochinealMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second lac dispatch does not double count precipitated`() {
+        val h = InkcochinealHost()
+        h.dispatch(InkcochinealEvent.SetLac(0.6f))
+        h.dispatch(InkcochinealEvent.SetAlum(0.4f))
+        assertEquals(1, h.stats.precipitatedCount)
+        h.dispatch(InkcochinealEvent.SetLac(0.8f))
+        assertEquals(1, h.stats.precipitatedCount)
+    }
 }

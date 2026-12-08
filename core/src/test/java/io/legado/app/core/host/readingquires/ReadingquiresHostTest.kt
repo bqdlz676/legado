@@ -115,4 +115,51 @@ class ReadingquiresHostTest {
         assertTrue(h.state.quires.isEmpty())
         assertEquals(0, h.state.totalChars)
     }
+
+    @Test
+    fun `reset retains invalid overflow quire counters`() {
+        val h = hostWith(p("a", "甲乙丙丁戊"), capacity = 3)
+        h.dispatch(QuiresEvent.MarkBreak(7))
+        h.dispatch(QuiresEvent.Reset)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(1, h.stats.overflowCount)
+        assertEquals(1, h.stats.quireCount)
+        assertTrue(h.state.quires.isEmpty())
+    }
+
+    @Test
+    fun `mixed batch tallies event invalid overflow quire`() {
+        val h = ReadingquiresHost()
+        h.dispatch(QuiresEvent.LoadChapter(listOf(p("a", "甲乙"), p("b", "丙丁")), 4))
+        h.dispatch(QuiresEvent.LoadChapter(listOf(p("a", "甲乙丙丁戊")), 3))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(1, snap["overflowCount"])
+        assertEquals(1, snap["quireCount"])
+    }
+
+    @Test
+    fun `negative mark break index rejected as invalid`() {
+        val h = hostWith(p("a", "甲乙"), capacity = 2)
+        h.dispatch(QuiresEvent.MarkBreak(-1))
+        assertEquals(QuiresMark.INVALID, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `mark break on empty host rejected as invalid`() {
+        val h = ReadingquiresHost()
+        h.dispatch(QuiresEvent.MarkBreak(0))
+        assertEquals(QuiresStage.Empty, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `failed non positive capacity recovers on later valid load`() {
+        val h = ReadingquiresHost()
+        h.dispatch(QuiresEvent.LoadChapter(listOf(p("a", "甲乙")), 0))
+        h.dispatch(QuiresEvent.LoadChapter(listOf(p("a", "甲乙"), p("b", "丙丁")), 4))
+        assertEquals(QuiresStage.Ready, h.stage)
+        assertEquals(1, h.state.quires.size)
+    }
 }

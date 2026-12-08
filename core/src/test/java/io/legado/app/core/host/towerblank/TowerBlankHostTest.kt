@@ -1,6 +1,7 @@
 package io.legado.app.core.host.towerblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -133,6 +134,30 @@ class TowerBlankHostTest {
     fun `类别与错误码一一对应`() {
         val out = TowerBlankHost.safeAnalyze(emptyList())
         assertEquals(TowerBlankHost.errorCodeOf(out.category), out.errorCode)
+    }
+
+    @Test
+    fun `positiveInf coordinates rejected as all nan and length finite`() {
+        val out = TowerBlankHost.safeAnalyze(
+            listOf(pt(Double.POSITIVE_INFINITY, 0.0), pt(1.0, 1.0))
+        )
+        assertEquals(BlankCategory.ALL_NAN, out.category)
+        assertEquals(TowerBlankHost.ERR_ALL_NAN, out.errorCode)
+        assertTrue(out.safeLength.isFinite())
+        assertTrue(out.closure.isFinite())
+        assertFalse(out.safeLength.isNaN())
+        assertFalse(out.closure.isNaN())
+    }
+
+    @Test
+    fun `negativeInf coordinates do not overflow into snapshot`() {
+        val out = TowerBlankHost.safeAnalyze(
+            listOf(pt(Double.NEGATIVE_INFINITY, 1.0), pt(2.0, 1.0))
+        )
+        assertEquals(BlankCategory.ALL_NAN, out.category)
+        assertEquals(0.0, out.safeLength, 1.0e-9)
+        assertEquals(0.0, out.closure, 1.0e-9)
+        assertTrue(out.safeLength.isFinite())
     }
 
     @Test

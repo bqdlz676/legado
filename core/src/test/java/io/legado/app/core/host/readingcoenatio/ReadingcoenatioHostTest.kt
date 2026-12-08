@@ -184,4 +184,16 @@ class ReadingcoenatioHostTest {
         assertEquals(0.3717f, host.state().smoothness, 1e-3f)
         assertTrue(host.state().jostling)
     }
+
+    // 抢读状态延续到席数事件时，席数事件只回读标记，不二次累计抢读计数。
+    @Test
+    fun `remaining jostling on readers event does not increment count again`() {
+        val host = ReadingcoenatioHost()
+        host.accept(CoenatioEvent.SetReaders(13))
+        host.accept(CoenatioEvent.SetBeat(2))
+        assertEquals(1, host.stats().jostling.toInt())
+        host.accept(CoenatioEvent.SetReaders(14))
+        assertTrue(host.state().jostling)
+        assertEquals(1, host.stats().jostling.toInt())
+    }
 }

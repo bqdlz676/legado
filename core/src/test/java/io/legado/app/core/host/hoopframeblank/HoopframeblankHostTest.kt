@@ -91,6 +91,24 @@ class HoopframeblankHostTest {
     }
 
     @Test
+    fun `oversize width in zero spacing and negative thread branches clamps to max`() {
+        val h = host()
+        inspect(h, 1000000.0, 1000000.0, 0.0, 0.2)
+        assertEquals(BlankReason.ZERO_SPACING, h.state.reason)
+        assertTrue(h.state.recovered)
+        assertEquals(100000.0, h.state.safeWidthMm, 1e-9)
+        assertEquals(100000.0, h.state.safeHeightMm, 1e-9)
+        assertEquals(BlankMark.ZERO_SPACING, h.lastMark)
+
+        val h2 = host()
+        inspect(h2, 1000000.0, 30.0, 2.0, -0.3)
+        assertEquals(BlankReason.NEGATIVE_THREAD, h2.state.reason)
+        assertTrue(h2.state.recovered)
+        assertEquals(100000.0, h2.state.safeWidthMm, 1e-9)
+        assertEquals(BlankMark.NEGATIVE_THREAD, h2.lastMark)
+    }
+
+    @Test
     fun `negative thread falls back to default thread`() {
         val h = host()
         inspect(h, 50.0, 30.0, 2.0, -0.3)

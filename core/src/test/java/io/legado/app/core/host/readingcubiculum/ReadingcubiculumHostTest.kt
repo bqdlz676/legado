@@ -165,4 +165,34 @@ class ReadingcubiculumHostTest {
         val emptySnap = ReadingcubiculumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingcubiculumHost()
+        h.dispatch(ReadingcubiculumEvent.SetCouches(2))
+        h.dispatch(ReadingcubiculumEvent.SetWindows(2))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设榻位 1、窗洞未设取 0，私密 = (4−1)/3×0.6 + (4−0)/4×0.4 = 1.0，不判闷气。
+    @Test
+    fun `couches only blends zero window part`() {
+        val h = ReadingcubiculumHost()
+        h.dispatch(ReadingcubiculumEvent.SetCouches(1))
+        assertEquals(1f, h.state.privacy, 1e-4f)
+        assertFalse(h.state.stuffy)
+    }
+
+    @Test
+    fun `repeated couches event does not re-count stuffy`() {
+        val h = ReadingcubiculumHost()
+        h.dispatch(ReadingcubiculumEvent.SetCouches(2))
+        h.dispatch(ReadingcubiculumEvent.SetWindows(0))
+        assertTrue(h.state.stuffy)
+        assertEquals(1, h.stats.stuffyCount)
+        h.dispatch(ReadingcubiculumEvent.SetCouches(3))
+        assertTrue(h.state.stuffy)
+        assertEquals(1, h.stats.stuffyCount)
+    }
 }

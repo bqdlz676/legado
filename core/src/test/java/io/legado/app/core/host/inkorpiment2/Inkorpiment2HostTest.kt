@@ -159,4 +159,16 @@ class Inkorpiment2HostTest {
         assertEquals(OrpimentMark.PLAIN, h.lastMark)
         assertEquals(1, h.stats.invalidCount)
     }
+
+    @Test
+    fun `infinite sulfur in either direction enters invalid`() {
+        val h = fresh()
+        h.dispatch(Inkorpiment2Event.SetSulfur(Float.POSITIVE_INFINITY))
+        assertEquals(OrpimentMark.INVALID, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+        assertFalse(h.state.spec.sulfurRatio.isInfinite())
+        h.dispatch(Inkorpiment2Event.SetSulfur(Float.NEGATIVE_INFINITY))
+        assertEquals(OrpimentMark.INVALID, h.lastMark)
+        assertEquals(2, h.stats.invalidCount)
+    }
 }

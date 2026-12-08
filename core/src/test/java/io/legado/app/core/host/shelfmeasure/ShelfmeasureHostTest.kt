@@ -149,4 +149,15 @@ class ShelfmeasureHostTest {
         val emptySnap = ShelfmeasureStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `remaining crowded on tier event does not increment count again`() {
+        val h = ShelfmeasureHost()
+        h.dispatch(ShelfmeasureEvent.SetTier(60f))
+        h.dispatch(ShelfmeasureEvent.DataReady(30))
+        assertEquals(1, h.stats.crowdedCount)
+        h.dispatch(ShelfmeasureEvent.SetTier(70f))
+        assertEquals(1, h.stats.crowdedCount)
+        assertTrue(h.state.crowded)
+    }
 }

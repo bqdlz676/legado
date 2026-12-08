@@ -96,6 +96,22 @@ class PatternRepeatWeightHostTest {
     }
 
     @Test
+    fun `工时含正无穷钳到零`() {
+        val items = listOf(WeightItem("Y", repeatRate = 0.6, workHours = Double.POSITIVE_INFINITY))
+        val outcome = host.rank(items)
+        assertEquals(1, outcome.invalidCount)
+        assertEquals(0.0, outcome.entries.first().workContrib, 1e-9)
+    }
+
+    @Test
+    fun `工时含负无穷钳到零`() {
+        val items = listOf(WeightItem("Y", repeatRate = 0.6, workHours = Double.NEGATIVE_INFINITY))
+        val outcome = host.rank(items)
+        assertEquals(1, outcome.invalidCount)
+        assertEquals(0.0, outcome.entries.first().workContrib, 1e-9)
+    }
+
+    @Test
     fun `并列时按 id 升序兜底排序稳定`() {
         val items = listOf(
             WeightItem("b", repeatRate = 0.5, workHours = 10.0),

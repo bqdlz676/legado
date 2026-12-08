@@ -212,4 +212,15 @@ class ShelfhipHostTest {
         assertEquals(3600f, h.state.spec.totalLengthMm, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `remaining segment on thickness event does not increment count again`() {
+        val h = ShelfhipHost()
+        h.dispatch(ShelfhipEvent.SetThickness(8f))
+        h.dispatch(ShelfhipEvent.SetLength(3600f))
+        assertEquals(1, h.stats.segmentCount)
+        h.dispatch(ShelfhipEvent.SetThickness(10f))
+        assertEquals(1, h.stats.segmentCount)
+        assertTrue(h.state.needsSegment)
+    }
 }

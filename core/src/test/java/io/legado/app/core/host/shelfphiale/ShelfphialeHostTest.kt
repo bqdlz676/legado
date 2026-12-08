@@ -194,4 +194,15 @@ class ShelfphialeHostTest {
         assertEquals(120, h.state.spec.dishDepthMm)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `remaining slipping on depth event does not increment count again`() {
+        val h = host()
+        h.dispatch(ShelfphialeEvent.SetDia(100))
+        h.dispatch(ShelfphialeEvent.SetDepth(5))
+        assertEquals(1, h.stats.slippingCount)
+        h.dispatch(ShelfphialeEvent.SetDepth(6))
+        assertEquals(1, h.stats.slippingCount)
+        assertTrue(h.state.slipping)
+    }
 }

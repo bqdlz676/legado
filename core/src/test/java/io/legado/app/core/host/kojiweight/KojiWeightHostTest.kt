@@ -250,4 +250,13 @@ class KojiWeightHostTest {
         assertEquals(0.5, result.all[0].yieldShare, 1e-9)
         assertEquals(0.5, result.all[0].agingShare, 1e-9)
     }
+
+    // 出品率 +Inf 属非有限脏值：归一兜底为零出品段，不被钳成满格抬高名次，并计入无效计数。
+    @Test
+    fun infiniteYield_neutralizedToZeroAndCountedInvalid() {
+        val records = listOf(BatchRecord("X", Double.POSITIVE_INFINITY, 10L))
+        val result = host.rank(records, WeightScheme.BALANCED, 1)
+        assertEquals(0.0, result.all[0].yieldSegment, 1e-9)
+        assertEquals(1, result.invalidCount)
+    }
 }

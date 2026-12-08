@@ -102,6 +102,19 @@ class RavineWeightHostTest {
         assertEquals(1, s.peakCount)
     }
 
+    // 中心 +Inf 高程不被当成局部高峰；Inf 点按缺测跳过，不得进峰体识别与归一基准。
+    @Test
+    fun infiniteCenter_notDetectedAsPeak() {
+        val g = grid(3, 3, listOf(
+            listOf(2.0, 2.0, 2.0),
+            listOf(2.0, Double.POSITIVE_INFINITY, 2.0),
+            listOf(2.0, 2.0, 2.0)
+        ))
+        val s = host.compute(g)
+        assertEquals(WeightError.NO_PEAK, s.error)
+        assertEquals(0, s.peakCount)
+    }
+
     @Test
     fun tieOrder_stableByIdAscending() {
         val g = grid(3, 5, listOf(

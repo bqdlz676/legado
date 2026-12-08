@@ -178,4 +178,17 @@ class ReadingpinacothecaHostTest {
         assertEquals(0.5625f, h.state.circulation, 1e-4f)
         assertFalse(h.state.glaring)
     }
+
+    // 眩光状态延续到画框事件时，画框事件只回读标记，不二次累计眩光计数。
+    @Test
+    fun `remaining glaring on frames event does not increment count again`() {
+        val h = ReadingpinacothecaHost()
+        h.dispatch(ReadingpinacothecaEvent.SetFrames(60))
+        h.dispatch(ReadingpinacothecaEvent.SetLights(7))
+        assertTrue(h.state.glaring)
+        assertEquals(1, h.stats.glaringCount)
+        h.dispatch(ReadingpinacothecaEvent.SetFrames(50))
+        assertTrue(h.state.glaring)
+        assertEquals(1, h.stats.glaringCount)
+    }
 }

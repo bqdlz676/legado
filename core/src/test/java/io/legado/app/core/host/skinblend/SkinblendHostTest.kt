@@ -153,6 +153,18 @@ class SkinblendHostTest {
     }
 
     @Test
+    fun `infinite weight moves host to failed stage`() {
+        val h = SkinblendHost()
+        h.dispatch(BlendEvent.Mix(a = a, b = b, weight = Float.POSITIVE_INFINITY, nowMs = 1L))
+        assertEquals(BlendStage.Failed, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        // -∞ 同为非有限，同样拒收
+        val neg = SkinblendHost()
+        neg.dispatch(BlendEvent.Mix(a = a, b = b, weight = Float.NEGATIVE_INFINITY, nowMs = 1L))
+        assertEquals(BlendStage.Failed, neg.stage)
+    }
+
+    @Test
     fun `stats snapshot carries counters and empty baseline all zero`() {
         val h = mix(1.6f)
         val snap = h.stats.snapshot()

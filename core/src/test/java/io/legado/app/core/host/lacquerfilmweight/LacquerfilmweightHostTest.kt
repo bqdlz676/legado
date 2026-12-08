@@ -94,6 +94,20 @@ class LacquerfilmweightHostTest {
     }
 
     @Test
+    fun `面积含正无穷拒绝`() {
+        val bad = listOf(WeightItem("丁", Double.POSITIVE_INFINITY, 1.0))
+        val result = host.rank(bad, 1, WeightScheme.BALANCED)
+        assertEquals(WeightErrorCode.NAN_INPUT, result.code)
+    }
+
+    @Test
+    fun `工时含负无穷拒绝`() {
+        val bad = listOf(WeightItem("丁", 0.20, Double.NEGATIVE_INFINITY))
+        val result = host.rank(bad, 1, WeightScheme.BALANCED)
+        assertEquals(WeightErrorCode.NAN_INPUT, result.code)
+    }
+
+    @Test
     fun `负面积拒绝`() {
         val bad = listOf(WeightItem("丁", -0.10, 1.0))
         val result = host.rank(bad, 1, WeightScheme.BALANCED)

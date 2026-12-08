@@ -211,4 +211,16 @@ class ReadingBasilica3HostTest {
         assertEquals(0.51538f, h.state.processional, 1e-3f)
         assertTrue(h.state.low)
     }
+
+    @Test
+    fun `repeated apses event does not re-count low`() {
+        val h = ReadingBasilica3Host()
+        h.dispatch(Readingbasilica3Event.SetApses(3))
+        h.dispatch(Readingbasilica3Event.SetNave(10000))
+        assertTrue(h.state.low)
+        assertEquals(1, h.stats.lowCount)
+        h.dispatch(Readingbasilica3Event.SetApses(2))
+        assertTrue(h.state.low)
+        assertEquals(1, h.stats.lowCount)
+    }
 }

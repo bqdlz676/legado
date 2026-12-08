@@ -117,6 +117,14 @@ class BellowsstepHostTest {
     }
 
     @Test
+    fun `positive infinity does not fall into sledge tier`() {
+        val r = classify(Double.POSITIVE_INFINITY)
+        assertEquals(StepErrorCode.FORCE_NAN, r.errorCode)
+        assertEquals(StepTier.TAP, r.tier)
+        assertFalse(r.boundaryHit)
+    }
+
+    @Test
     fun `repeated classify with same force is idempotent`() {
         val h = host()
         val first = h.classify(45.0)

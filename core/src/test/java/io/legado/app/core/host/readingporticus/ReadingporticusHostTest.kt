@@ -220,4 +220,17 @@ class ReadingporticusHostTest {
         assertEquals(0f, h.state.shelter, 1e-4f)
         assertFalse(h.state.leaking)
     }
+
+    // 漏雨状态延续到跨度事件时，跨度事件只回读标记，不二次累计漏雨计数。
+    @Test
+    fun `remaining leaking on span event does not increment count again`() {
+        val h = host()
+        h.dispatch(ReadingporticusEvent.SetSpan(1800))
+        h.dispatch(ReadingporticusEvent.SetBay(1000))
+        assertTrue(h.state.leaking)
+        assertEquals(1, h.stats.leakingCount)
+        h.dispatch(ReadingporticusEvent.SetSpan(1600))
+        assertTrue(h.state.leaking)
+        assertEquals(1, h.stats.leakingCount)
+    }
 }

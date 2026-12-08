@@ -75,6 +75,18 @@ class LinemarkHostTest {
     }
 
     @Test
+    fun `infinite page height fails`() {
+        val h = LinemarkHost()
+        h.dispatch(LinemarkEvent.Locate(listOf(10f), 20f, 20f, 20f, Float.POSITIVE_INFINITY, 1000L))
+        assertEquals(LinemarkStage.Failed, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        // -∞ 偏移同为非有限，同样拒收
+        val neg = LinemarkHost()
+        neg.dispatch(LinemarkEvent.Locate(listOf(Float.NEGATIVE_INFINITY), 20f, 20f, 20f, 200f, 1000L))
+        assertEquals(LinemarkStage.Failed, neg.stage)
+    }
+
+    @Test
     fun `offset beyond text height fails`() {
         val h = LinemarkHost()
         h.dispatch(LinemarkEvent.Locate(listOf(200f), 20f, 20f, 20f, 200f, 1000L))
