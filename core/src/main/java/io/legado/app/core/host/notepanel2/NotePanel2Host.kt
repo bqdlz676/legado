@@ -38,7 +38,11 @@ class NotePanel2Host {
     /** 装配后的全量条目（已排序、已去重、已拒收非法坐标）。 */
     private var raw: List<Panel2Entry> = emptyList()
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口。
+     * 为什么去重拒收与章节分组排序收口在本入口：面板分组快照与四态迁移只随本入口推进，
+     * 外部不就地改条目表或分组键，同一批条目重复装载结论一致，复位只清当前分组而累计台账不清零。
+     */
     fun dispatch(event: Panel2Event): Panel2State {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {

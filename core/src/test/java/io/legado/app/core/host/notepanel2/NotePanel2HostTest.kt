@@ -170,4 +170,20 @@ class NotePanel2HostTest {
         assertEquals(1, snap["dedupedCount"])
         assertTrue(NotePanel2Stats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `snapshot six keys and always zero counters`() {
+        val h = hostWith(entry("a", 0, 0))
+        assertEquals(6, h.stats.snapshot().size)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(0, h.stats.missingChapterCount)
+    }
+
+    @Test
+    fun `reset keeps rejected and deduped ledger`() {
+        val h = hostWith(entry("a", -1, 0), entry("a", 0, 0))
+        h.dispatch(Panel2Event.Reset)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(1, h.stats.dedupedCount)
+    }
 }
