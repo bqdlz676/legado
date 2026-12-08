@@ -158,4 +158,20 @@ class ProofsheetBlankHostTest {
         assertEquals(0.5, result.frameWidth, 1e-9)
         assertTrue(result.frameHeight >= 0.5)
     }
+
+    @Test
+    fun `rows and chars at upper bound stay normal`() {
+        val result = ProofsheetBlankHost.resolve(240.0, 150.0, 200, 100)
+        assertEquals(BlankKind.NORMAL, result.kind)
+        assertEquals(200, result.rowCount)
+        assertEquals(100, result.charsPerLine)
+    }
+
+    @Test
+    fun `rows and chars at lower bound stay normal`() {
+        val result = ProofsheetBlankHost.resolve(240.0, 150.0, 1, 1)
+        assertEquals(BlankKind.NORMAL, result.kind)
+        assertEquals(1, result.rowCount)
+        assertEquals(1, result.charsPerLine)
+    }
 }

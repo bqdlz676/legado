@@ -230,4 +230,10 @@ class PressmoldHostTest {
         assertEquals(PressmoldConst.DRY_MIN, host.clampDry(0.00001), 1e-9)
         assertEquals(0.0, host.clampDry(null), 1e-9)
     }
+
+    @Test
+    fun `clampDry keeps bound endpoints at equality`() {
+        assertEquals(PressmoldConst.DRY_MAX, host.clampDry(PressmoldConst.DRY_MAX), 1e-9)
+        assertEquals(PressmoldConst.DRY_MIN, host.clampDry(PressmoldConst.DRY_MIN), 1e-9)
+    }
 }

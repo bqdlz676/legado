@@ -144,4 +144,18 @@ class PressPowderStepHostTest {
         assertEquals(PowderStage.SPREAD, rs[0].stage)
         assertEquals(PowderStage.LIFT, rs[1].stage)
     }
+
+    @Test
+    fun `force at lower bound zero stays valid`() {
+        val r = host.resolve(0.0)
+        assertTrue(r.ok)
+        assertEquals(PowderStage.SPREAD, r.stage)
+    }
+
+    @Test
+    fun `force at upper bound hundred stays valid`() {
+        val r = host.resolve(100.0)
+        assertTrue(r.ok)
+        assertEquals(PowderStage.LIFT, r.stage)
+    }
 }

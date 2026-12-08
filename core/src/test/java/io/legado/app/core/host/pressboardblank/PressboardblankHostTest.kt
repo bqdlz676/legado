@@ -230,4 +230,20 @@ class PressboardblankHostTest {
         assertEquals(0, snap["overMaxCount"])
         assertEquals(0, snap["underMinCount"])
     }
+
+    @Test
+    fun `width at lower bound passes through ready`() {
+        val h = host()
+        inspect(h, PressboardblankHost.MIN_VALUE, 24.0, 24.0)
+        assertEquals(BlankKind.READY, h.state.kind)
+        assertEquals(BlankStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `width at upper bound passes through ready`() {
+        val h = host()
+        inspect(h, PressboardblankHost.MAX_VALUE, 24.0, 24.0)
+        assertEquals(BlankKind.READY, h.state.kind)
+        assertEquals(BlankStage.Ready, h.stage)
+    }
 }

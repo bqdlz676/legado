@@ -11,6 +11,8 @@ package io.legado.app.core.host.progressguard
  * - ⑤ 位置倒退：回到更早章节，或同章页退步 ≥2 页 → [GuardReason.Regress] 拒绝；
  *    同章回读 1 页在容差内放过；
  * - ⑥ 其余（首次落表 / 正常前进 / 容差内回读）→ [GuardReason.Ok] 接受。
+ *
+ * 收口取舍：拦截优先级自上而下——空白 bookId 先拒，再未来时刻、再旧时刻、再同位置幂等、再倒退，其余接受；未来时刻按 nowMs + 容差闭边界，等号内接受、超出才拒；同章回读 1 页在容差内放过，退步 ≥2 页或跨章回退才 Regress；同书同位置幂等刷新时刻与内容；被拒记录保持原样；参考时钟由构造器注入，不读系统钟。
  */
 class ProgressGuardHost(
     private val nowMs: Long,
