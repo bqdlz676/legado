@@ -119,6 +119,7 @@ class DepthWeightHost {
     /**
      * 生成单条得分的人话分解。
      * 口径：先报综合分，再拆印色段与耗硃段占比；非法样直接给占位说明，不拼除法。
+     * 为什么直读已算条目：占比取自打分阶段算好的两段，展示层不再重算除法，避免两处口径漂移。
      */
     fun explain(entry: DepthWeightEntry): String {
         if (!entry.valid) {

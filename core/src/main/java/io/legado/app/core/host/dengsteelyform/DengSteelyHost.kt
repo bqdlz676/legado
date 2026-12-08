@@ -160,6 +160,7 @@ class DengSteelyHost {
 
     // 戥型分级：按单星分度值归大/中/小/毫戥；
     // 边界口径与校星分阶包呼应：0.01 以下毫戥，0.05 以下小戥，0.2 以下中戥，其余大戥。
+    // 为什么只按分度值落型：档级只作注记分组，阈值复用校星口径，本包不另立分界。
     fun gradeOf(model: DengSteelyModel): String {
         if (model.errorCode != DengSteelyCode.OK) {
             return "未定型"

@@ -10,6 +10,7 @@ import kotlin.math.sqrt
 class DeltaFormHost {
 
     // 主入口：先做结构与脏值校验，再算几何；任何一步失败都返回 Failure，不抛异常。
+    // 为什么校验前置：把脏坐标挡在求和公式之外，避免 NaN/Inf 顺着面积周长静默扩散。
     fun analyze(sample: DeltaFormSample): DeltaFormResult {
         val pts = sample.points
 
@@ -103,6 +104,7 @@ class DeltaFormHost {
     }
 
     // 外包矩形：返回纬度与经度的上下界，供注记层定视图范围；失败样本不调用本方法。
+    // 为什么在 Host 内一次算好：渲染层直接取四界定位视图，不必再遍历一遍采样点。
     fun boundingBox(sample: DeltaFormSample): BoundingBox? {
         val pts = sample.points
         if (pts.isEmpty()) return null
@@ -126,6 +128,7 @@ class DeltaFormHost {
     }
 
     // 轮廓一句话描述：把面积、周长、紧凑度拼成中文短语，供侧栏摘要直接展示。
+    // 为什么描述与判定分开：文案只拼展示串，分档仍由 compactness 决定，拼文案分支不反写结果。
     fun describe(success: DeltaFormSuccess): String {
         val band = DeltaCompactBand.of(success.compactness)
         return "面积 ${format(success.areaDeg2)} 平方度，周长 ${format(success.perimeterDeg)} 度，轮廓${band.label}"

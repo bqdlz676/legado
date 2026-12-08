@@ -1,6 +1,7 @@
 package io.legado.app.core.host.deltaform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -138,5 +139,56 @@ class DeltaFormHostTest {
         val largest = statsHost.largestArea(listOf(small, big))
         assertTrue(largest != null)
         assertEquals(0.5, largest!!.areaDeg2, 1e-9)
+    }
+
+    @Test
+    fun `外包矩形取四界空序列回 null`() {
+        val box = host.boundingBox(DeltaFormSample(listOf(DeltaGeoPoint(0.0, 0.0), DeltaGeoPoint(0.0, 1.0), DeltaGeoPoint(1.0, 0.0))))
+        assertTrue(box != null)
+        assertEquals(0.0, box!!.latMin, 1e-9)
+        assertEquals(1.0, box.latMax, 1e-9)
+        assertEquals(0.0, box.lonMin, 1e-9)
+        assertEquals(1.0, box.lonMax, 1e-9)
+        assertEquals(null, host.boundingBox(DeltaFormSample(emptyList())))
+    }
+
+    @Test
+    fun `方形圆整直角三角不圆整`() {
+        val square = host.analyze(
+            DeltaFormSample(listOf(DeltaGeoPoint(0.0, 0.0), DeltaGeoPoint(0.0, 1.0), DeltaGeoPoint(1.0, 1.0), DeltaGeoPoint(1.0, 0.0)), closed = true)
+        ) as DeltaFormResult.Success
+        val triangle = host.analyze(
+            DeltaFormSample(listOf(DeltaGeoPoint(0.0, 0.0), DeltaGeoPoint(0.0, 1.0), DeltaGeoPoint(1.0, 0.0)))
+        ) as DeltaFormResult.Success
+        assertTrue(host.isRound(square.value))
+        assertFalse(host.isRound(triangle.value))
+    }
+
+    @Test
+    fun `描述文案拼面积周长与档位`() {
+        val square = host.analyze(
+            DeltaFormSample(listOf(DeltaGeoPoint(0.0, 0.0), DeltaGeoPoint(0.0, 1.0), DeltaGeoPoint(1.0, 1.0), DeltaGeoPoint(1.0, 0.0)), closed = true)
+        ) as DeltaFormResult.Success
+        val text = host.describe(square.value)
+        assertTrue(text.contains("1.000"))
+        assertTrue(text.contains("4.000"))
+        assertTrue(text.contains("圆整"))
+    }
+
+    @Test
+    fun `统计成功率失败率最小紧凑度与面积合计`() {
+        val statsHost = DeltaFormStatsHost()
+        val triangle = host.analyze(DeltaFormSample(listOf(DeltaGeoPoint(0.0, 0.0), DeltaGeoPoint(0.0, 1.0), DeltaGeoPoint(1.0, 0.0))))
+        val empty = host.analyze(DeltaFormSample(emptyList()))
+        val results = listOf(triangle, empty)
+        val stats = statsHost.summarize(results)
+        assertEquals(0.5, statsHost.successRate(stats), 1e-9)
+        assertEquals(0.5, statsHost.failureRatio(results), 1e-9)
+        assertEquals(0.539735, statsHost.minCompactness(results), 1e-6)
+        assertEquals(0.5, statsHost.totalArea(results), 1e-9)
+        assertTrue(statsHost.hasBand(stats, DeltaCompactBand.MILD))
+        assertTrue(statsHost.activeBandLabels(stats).contains("中等"))
+        assertEquals(0.539735, stats.avgCompactness, 1e-6)
+        assertEquals(0.5, stats.maxAreaDeg2, 1e-9)
     }
 }

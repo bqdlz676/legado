@@ -142,4 +142,87 @@ class DengSteelyHostTest {
         assertEquals(1, stats.invalid)
         assertEquals(1, stats.errorTally[DengSteelyCode.ROD_INVALID])
     }
+
+    // 18. 批量入注：顺序保留，单条越界不连累其余。
+    @Test
+    fun designAllIsolatesInvalid() {
+        val models = host.designAll(listOf(Triple(30.0, 2.0, 50.0), Triple(-1.0, 2.0, 50.0)))
+        assertEquals(2, models.size)
+        assertEquals(DengSteelyCode.OK, models[0].errorCode)
+        assertEquals(DengSteelyCode.ROD_INVALID, models[1].errorCode)
+    }
+
+    // 19. 星档表百等分：首颗间距与半星值，末颗抵砣臂、累计满称量。
+    @Test
+    fun starPositionsListHundredStars() {
+        val m = host.design(30.0, 2.0, 50.0)
+        val stars = host.starPositions(m)
+        assertEquals(100, stars.size)
+        assertEquals(1, stars.first().index)
+        assertEquals(m.spacing, stars.first().position, 1e-9)
+        assertEquals(0.5, stars.first().divisionValue, 1e-9)
+        assertEquals(100, stars.last().index)
+        assertEquals(m.pivotFromTail, stars.last().position, 1e-9)
+        assertEquals(50.0, stars.last().divisionValue, 1e-9)
+    }
+
+    // 20. 越界模型不出星档表。
+    @Test
+    fun starPositionsEmptyForInvalid() {
+        val bad = host.design(-1.0, 2.0, 50.0)
+        assertTrue(host.starPositions(bad).isEmpty())
+    }
+
+    // 21. 零点砣位：正常折算约 0.588，零皮重在支点，越界回零。
+    @Test
+    fun zeroPositionNormalAndZeroTare() {
+        val m = host.design(30.0, 2.0, 50.0)
+        assertEquals(0.588235, host.zeroPosition(m), 1e-6)
+        assertEquals(0.0, host.zeroPosition(host.design(30.0, 0.0, 50.0)), 1e-9)
+        assertEquals(0.0, host.zeroPosition(host.design(-1.0, 2.0, 50.0)), 1e-9)
+    }
+
+    // 22. 力矩复核：空盘压住，满载砣位逼近杆尾不算自洽。
+    @Test
+    fun momentCheckZeroBalancedFullNot() {
+        val m = host.design(30.0, 2.0, 50.0)
+        val check = host.checkMoments(m)
+        assertTrue(check.zeroBalanced)
+        assertFalse(check.fullLoadBalanced)
+    }
+
+    // 23. 建议级别：本例含一条改进，两条提示。
+    @Test
+    fun adviseLevelsIncludeImprovement() {
+        val advices = host.advise(host.design(30.0, 2.0, 50.0))
+        assertTrue(advices.any { it.level == "改进" })
+        assertEquals(2, advices.count { it.level == "提示" })
+    }
+
+    // 24. 戥型按单星分度值归四档，越界回未定型。
+    @Test
+    fun gradeByDivisionValue() {
+        assertEquals(DengGrade.LARGE, host.gradeOf(host.design(30.0, 2.0, 50.0)))
+        assertEquals(DengGrade.MID, host.gradeOf(host.design(30.0, 2.0, 12.0)))
+        assertEquals(DengGrade.SMALL, host.gradeOf(host.design(30.0, 2.0, 3.0)))
+        assertEquals(DengGrade.TINY, host.gradeOf(host.design(30.0, 2.0, 1.0)))
+        assertEquals("未定型", host.gradeOf(host.design(-1.0, 2.0, 50.0)))
+    }
+
+    // 25. 统计极值星档戥型归集、建议归集、错误码释义与批评语。
+    @Test
+    fun statsDerivedMinRodStarsGradeAndVerdict() {
+        val statsHost = DengSteelyStats()
+        val models = listOf(host.design(30.0, 2.0, 50.0), host.design(-1.0, 2.0, 50.0))
+        val stats = statsHost.summarize(models)
+        assertEquals(0.5, stats.validRate, 1e-9)
+        assertEquals(30.0, stats.minRod, 1e-9)
+        assertEquals(100, stats.starTotal)
+        assertEquals(1, stats.gradeTally[DengGrade.LARGE])
+        val advice = statsHost.adviceTally(models)
+        assertEquals(1, advice["改进"])
+        assertEquals("杆长非法", statsHost.bucketName(DengSteelyCode.ROD_INVALID))
+        assertEquals("未归类", statsHost.bucketName(999))
+        assertEquals("存在改进项，先返工刻星与支点", statsHost.verdict(stats, advice))
+    }
 }

@@ -135,6 +135,7 @@ class DeltaFormStatsHost {
     }
 
     // 有样本的档位文案列表面向图例；按枚举顺序输出，空档跳过。
+    // 为什么固定枚举顺序：图例排列稳定，不会因本次命中档位不同而左右抖动。
     fun activeBandLabels(stats: DeltaFormStats): List<String> {
         val out = ArrayList<String>()
         for (band in DeltaCompactBand.values()) {

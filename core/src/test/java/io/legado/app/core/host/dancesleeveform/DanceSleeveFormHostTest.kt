@@ -225,4 +225,73 @@ class DanceSleeveFormHostTest {
         assertEquals("极巨值拦截", host.explain(DanceSleeveFormCode.ERR_EXTREME))
         assertEquals("未知错误码", host.explain(999))
     }
+
+    /** 预设换算：垂袖直立弧长为零、半径等于袖长加半步；三预设全有效。 */
+    @Test
+    fun presetsEvaluateAllValid() {
+        val presetOut = host.evaluatePreset(DanceSleevePreset.HANG)
+        assertTrue(presetOut.ok)
+        assertEquals(0.0, presetOut.arcLength, 1.0E-9)
+        assertEquals(110.0, presetOut.radius, 1.0E-9)
+        val all = host.evaluatePresets()
+        assertEquals(3, all.size)
+        assertTrue(all.all { it.ok })
+    }
+
+    /** 预设按名反查：未知名回落垂袖，调用方拿不到 null。 */
+    @Test
+    fun presetByNameFallsBackToHang() {
+        assertEquals(DanceSleevePreset.HANG, DanceSleevePreset.byName("HANG"))
+        assertEquals(DanceSleevePreset.HANG, DanceSleevePreset.byName("no_such"))
+    }
+
+    /** 同一条舞姿自比：偏差幅度为零，判同姿。 */
+    @Test
+    fun compareIdenticalGivesZeroMagnitude() {
+        val a = host.evaluate(100.0, 0.0, 40.0)
+        val delta = host.compare(a, a)
+        assertEquals(0.0, delta.magnitude, 1.0E-9)
+        assertEquals("同姿", host.deltaBand(delta))
+    }
+
+    /** 偏差档位阈值：30 小变势、70 中变势、150 大变势。 */
+    @Test
+    fun deltaBandThresholds() {
+        assertEquals("小变势", host.deltaBand(DanceSleeveFormDelta(0.0, 0.0, 0.0, 30.0)))
+        assertEquals("中变势", host.deltaBand(DanceSleeveFormDelta(0.0, 0.0, 0.0, 70.0)))
+        assertEquals("大变势", host.deltaBand(DanceSleeveFormDelta(0.0, 0.0, 0.0, 150.0)))
+    }
+
+    /** 可展示判定：有效条目真，无效条目假。 */
+    @Test
+    fun presentableFiltersInvalid() {
+        assertTrue(stats.presentable(host.evaluate(100.0, 0.0, 20.0)))
+        assertFalse(stats.presentable(host.evaluate(0.0, 0.0, 20.0)))
+    }
+
+    /** 分桶只计有效条目：110 半径落中袖，0.15 延迟落轻滞后。 */
+    @Test
+    fun bandBucketsCountValidOnly() {
+        val outs = listOf(host.evaluate(100.0, 0.0, 20.0))
+        assertEquals(1, stats.radiusBands(outs)["中袖"])
+        assertEquals(1, stats.delayBands(outs)["轻滞后"])
+    }
+
+    /** 最滞后条目：返回延迟最大的有效结果。 */
+    @Test
+    fun slowestReturnsMaxDelay() {
+        val a = host.evaluate(100.0, 0.0, 40.0)
+        val b = host.evaluate(100.0, 45.0, 20.0)
+        assertEquals(b, stats.slowest(listOf(a, b)))
+    }
+
+    /** 汇总极值与延迟合计：两条全有效，最大半径 120，延迟合计约 3.667。 */
+    @Test
+    fun summaryMaxRadiusDelayAndAllValid() {
+        val outs = listOf(host.evaluate(100.0, 0.0, 40.0), host.evaluate(100.0, 45.0, 20.0))
+        val s = stats.summarize(outs)
+        assertTrue(s.allValid)
+        assertEquals(120.0, s.maxRadius, 1.0E-9)
+        assertEquals(3.66717, s.totalFollowDelay, 1.0E-6)
+    }
 }

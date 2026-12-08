@@ -63,7 +63,7 @@ class DanceSleeveFormStats {
         )
     }
 
-    /** 单条几何量是否落在可展示区间：半径与弧长为负即视为异常展示。 */
+    /** 单条几何量是否落在可展示区间：半径与弧长为负即视为异常展示。展示前过滤负值几何量，避免界面画出负尺度。 */
     fun presentable(item: DanceSleeveFormOutput): Boolean =
         item.ok && item.arcLength >= 0.0 && item.radius >= 0.0 && item.followDelay >= 0.0
 
@@ -83,7 +83,7 @@ class DanceSleeveFormStats {
         else -> "重滞后"
     }
 
-    /** 半径档位分桶：有效条目按小/中/大袖归类计数，空桶记 0。 */
+    /** 半径档位分桶：有效条目按小/中/大袖归类计数，空桶记 0。固定四桶，列示顺序与空桶口径都稳定。 */
     fun radiusBands(outputs: List<DanceSleeveFormOutput>): Map<String, Int> {
         val bucket = mutableMapOf("无迹" to 0, "小袖" to 0, "中袖" to 0, "大袖" to 0)
         for (item in outputs) {
@@ -95,7 +95,7 @@ class DanceSleeveFormStats {
         return bucket.toMap()
     }
 
-    /** 延迟档位分桶：轻/中/重滞后分别计数，供编排层预估甩袖时值。 */
+    /** 延迟档位分桶：轻/中/重滞后分别计数，供编排层预估甩袖时值。固定三桶加无滞后，空桶同样记 0。 */
     fun delayBands(outputs: List<DanceSleeveFormOutput>): Map<String, Int> {
         val bucket = mutableMapOf("无滞后" to 0, "轻滞后" to 0, "中滞后" to 0, "重滞后" to 0)
         for (item in outputs) {
