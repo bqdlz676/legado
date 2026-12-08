@@ -153,4 +153,21 @@ class HollowCarveStepHostTest {
         val model = host.resolveStage(18.0)
         assertTrue(stats.isCriticalStage(model))
     }
+
+    // 对账 · 反推壁厚：腹径 60、膛深 30 单边壁厚 15，落掏膛，下一阶为开音孔。
+    @Test
+    fun `dimensions derive thickness hollow and next label`() {
+        val model = host.resolveFromDimensions(60.0, 30.0)
+        assertEquals(15.0, model.wallThickness, 1e-9)
+        assertEquals(HollowCarveStage.HOLLOW, model.stage)
+        assertEquals("开音孔", host.nextStageLabel(model))
+    }
+
+    // 对账 · 工序名顺序与掏膛进度归一。
+    @Test
+    fun `stage sequence labels and hollow progress`() {
+        assertEquals(listOf("选木", "开料", "掏膛", "开音孔", "打磨"), host.stageSequence())
+        val hollow = host.resolveStage(18.0)
+        assertEquals(0.5, stats.progress(hollow), 1e-9)
+    }
 }

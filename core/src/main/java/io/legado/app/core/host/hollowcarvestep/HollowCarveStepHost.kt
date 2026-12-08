@@ -163,7 +163,10 @@ class HollowCarveStepHost {
         return next == null || !canAdvance(model.stage, next)
     }
 
-    /** 五阶工序名顺序表，供工序编排对照。 */
+    /**
+     * 五阶工序名顺序表，供工序编排对照。
+     * 顺序与枚举 code 一一对应，避免排程表手抄工序名时漏阶或串阶。
+     */
     fun stageSequence(): List<String> {
         return HollowCarveStage.values().map { it.label }
     }

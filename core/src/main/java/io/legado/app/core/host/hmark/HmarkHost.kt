@@ -15,6 +15,7 @@ class HmarkHost {
 
     /**
      * 高亮入口：先挡时刻非法与尺寸负值，再挡类型非法，随后挡缺参、过粗，最后出 Ready。
+     * 校验按固定顺序逐级收口，非法输入在几何折算前被拦下，避免脏尺寸算出不可用的画笔参数。
      */
     fun evaluate(input: MarkInput): MarkResult {
         if (input.nowMs < 0L) {

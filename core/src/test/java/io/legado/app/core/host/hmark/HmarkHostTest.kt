@@ -183,4 +183,25 @@ class HmarkHostTest {
         assertEquals(HmarkHost.SUG_NONE, h.suggestionOf(r))
         assertFalse(h.hasAction(r))
     }
+
+    // 对账 · 状态名回查：过粗降级与缺参空态各自映射固定状态串。
+    @Test
+    fun `state of degraded and empty`() {
+        val h = HmarkHost()
+        val degraded = h.evaluate(input(glyph = 20, stroke = 12))
+        val empty = h.evaluate(input(glyph = 0))
+        assertEquals(HmarkStats.STATE_DEGRADED, HmarkStats.stateOf(degraded))
+        assertEquals(HmarkStats.STATE_EMPTY, HmarkStats.stateOf(empty))
+    }
+
+    // 对账 · 非失败态错误码回零；空态时刻仍按入参回传。
+    @Test
+    fun `code zero for non failed and empty ms echoed`() {
+        val h = HmarkHost()
+        val ready = h.evaluate(input())
+        val empty = h.evaluate(input(glyph = 0, nowMs = 4242L))
+        assertEquals(0, h.codeOf(ready))
+        assertEquals(0, h.codeOf(empty))
+        assertEquals(4242L, h.snapshotMs(empty))
+    }
 }
