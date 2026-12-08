@@ -238,4 +238,47 @@ class CallusstepHostTest {
         val results = listOf(host.classify(CallusStepInput(50.0)))
         assertTrue(stats.idempotent(results))
     }
+
+    /** 无穷分数同样归非有限错误码，不落任何一阶。 */
+    @Test
+    fun `infinite score returns nonfinite error`() {
+        val result = host.classify(CallusStepInput(Double.POSITIVE_INFINITY))
+        assertEquals(CallusStepCode.ERR_NONFINITE, result.errorCode)
+    }
+
+    /** 边界识别真值：四条内边界与两端点命中，阶内中点不命中。 */
+    @Test
+    fun `boundary predicate true on edges and endpoints`() {
+        assertTrue(host.isBoundary(20.0))
+        assertTrue(host.isBoundary(100.0))
+        assertTrue(host.isBoundary(0.0))
+        assertFalse(host.isBoundary(50.0))
+    }
+
+    /** 轻阶相邻：驻的下一阶是行；两端点已在 neighbor 用例覆盖。 */
+    @Test
+    fun `lighter neighbor of zhu is xing`() {
+        assertEquals(CallusStepStage.XING, host.lighterNeighbor(CallusStepStage.ZHU))
+    }
+
+    /** 按排名取阶：5 取顿，越界排名返空。 */
+    @Test
+    fun `byRank resolves stage or null`() {
+        assertEquals(CallusStepStage.DUN, CallusStepTable.byRank(5))
+        assertEquals(null, CallusStepTable.byRank(0))
+    }
+
+    /** 高阶带宽闭区间多算 1 分；动作描述拼阶名与笔法字。 */
+    @Test
+    fun `stage band width and describe`() {
+        assertEquals(21.0, CallusStepStage.DUN.bandWidth(), 1e-9)
+        assertEquals("顿按", CallusStepStage.DUN.describe())
+    }
+
+    /** 校验直返码：区间内 OK，越界 RANGE。 */
+    @Test
+    fun `validate returns ok and range codes`() {
+        assertEquals(CallusStepCode.OK, host.validate(CallusStepInput(50.0)))
+        assertEquals(CallusStepCode.ERR_RANGE, host.validate(CallusStepInput(101.0)))
+    }
 }

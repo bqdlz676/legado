@@ -170,4 +170,52 @@ class BronzeblankHostTest {
         assertEquals(1, stats.fallbackCount)
         assertTrue(stats.deterministic)
     }
+
+    @Test
+    fun resolveZeroBellyRoutesZeroBellyBranch() {
+        val sample = host.resolve(60.0, 0.0, 20.0)
+        assertEquals(BlankKind.ZERO_BELLY, sample.kind)
+    }
+
+    @Test
+    fun resolveHugeAndTinyRouteClampBranches() {
+        assertEquals(BlankKind.HUGE_CLAMPED, host.resolve(9000.0, 40.0, 20.0).kind)
+        assertEquals(BlankKind.TINY_CLAMPED, host.resolve(0.2, 40.0, 20.0).kind)
+    }
+
+    @Test
+    fun resolveEqualTripleRoutesSingleValue() {
+        assertEquals(BlankKind.SINGLE_VALUE, host.resolve(70.0, 70.0, 70.0).kind)
+    }
+
+    @Test
+    fun clampBoundariesEqualStayNormal() {
+        assertEquals(BlankKind.NORMAL, host.resolve(BLANK_MAX_MM, 40.0, 20.0).kind)
+        assertEquals(BlankKind.NORMAL, host.resolve(BLANK_MIN_MM, 40.0, 20.0).kind)
+    }
+
+    @Test
+    fun normalPredicateAndRouteKindAndDefaultSample() {
+        val normal = host.resolve(60.0, 40.0, 20.0)
+        assertTrue(host.isNormal(normal))
+        assertFalse(host.isNormal(host.emptySample()))
+        assertEquals(BlankKind.NORMAL, host.routeKind(60.0, 40.0, 20.0))
+        val default = host.defaultSample()
+        assertEquals(BLANK_DEFAULT_RIM, default.rimDiameter, 1e-9)
+        assertEquals(BlankKind.NORMAL, default.kind)
+    }
+
+    @Test
+    fun statsKindBucketsRatiosAndOrder() {
+        val samples = listOf(
+            host.resolve(60.0, 40.0, 20.0),
+            host.emptySample()
+        )
+        val stats = BronzeblankStats()
+        assertEquals(1, stats.countByKind(samples, BlankKind.NORMAL))
+        assertEquals(0.5, stats.fallbackRatio(samples), 1e-9)
+        assertEquals(0.5, stats.normalRatio(samples), 1e-9)
+        assertEquals(7, stats.orderedKinds().size)
+        assertEquals(BlankKind.NORMAL.label, stats.kindLabel(BlankKind.NORMAL))
+    }
 }

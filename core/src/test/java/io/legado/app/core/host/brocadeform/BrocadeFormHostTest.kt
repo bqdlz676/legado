@@ -187,4 +187,56 @@ class BrocadeFormHostTest {
         val bad = host.rescaleByLength(base, 0.0)
         assertTrue(bad.code != FormCode.OK)
     }
+
+    @Test
+    fun `upper bound equality passes`() {
+        val outcome = host.compute(
+            widthCm = FORM_MAX_WIDTH_CM,
+            density = 20.0,
+            warpEnds = FORM_MAX_WARP_ENDS,
+            lengthCm = 100.0
+        )
+        assertEquals(FormCode.OK, outcome.code)
+        assertEquals(FORM_MAX_WARP_ENDS / FORM_MAX_WIDTH_CM, outcome.model.warpDensity, 1e-9)
+    }
+
+    @Test
+    fun `infinite input rejected as dirty`() {
+        val outcome = host.compute(
+            widthCm = Double.POSITIVE_INFINITY,
+            density = 20.0,
+            warpEnds = 1000L,
+            lengthCm = 100.0
+        )
+        assertEquals(FormCode.ERR_NAN, outcome.code)
+    }
+
+    @Test
+    fun `rescale overflow and negative new length own codes`() {
+        val base = host.compute(40.0, 10.0, 800L, lengthCm = 20.0).model
+        val overflow = host.rescaleByLength(base, FORM_MAX_LENGTH_CM + 1.0)
+        assertEquals(FormCode.ERR_OVERFLOW, overflow.code)
+        val negative = host.rescaleByLength(base, -1.0)
+        assertEquals(FormCode.ERR_NEGATIVE, negative.code)
+    }
+
+    @Test
+    fun `helper alias and per-area density`() {
+        val m = host.compute(50.0, 20.0, 1000L, lengthCm = 100.0).model
+        assertEquals(m.warpDensity, m.warpEndsPerCm(), 1e-9)
+        assertEquals(0.4, m.weftsPerArea(), 1e-9)
+    }
+
+    @Test
+    fun `stats valid count and per-area weft ratio`() {
+        val a = host.compute(20.0, 10.0, 400L, 50.0).model
+        val b = host.compute(30.0, 20.0, 900L, 60.0).model
+        assertEquals(2, stats.validFormCount(listOf(a, b)))
+        assertEquals(1700.0 / 2800.0, stats.averageWeftsPerArea(listOf(a, b)), 1e-9)
+    }
+
+    @Test
+    fun `empty batch heaviest falls back to empty model`() {
+        assertEquals(FORM_EMPTY_MODEL, stats.heaviestByArea(emptyList()))
+    }
 }

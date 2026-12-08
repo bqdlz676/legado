@@ -1,6 +1,7 @@
 package io.legado.app.core.host.caravanweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -245,7 +246,7 @@ class CaravanWeightHostTest {
     }
 
     @Test
-    fun scheme weights count and labels fixed() {
+    fun `scheme weights count and labels fixed`() {
         assertEquals(0.5 to 0.5, CaravanWeightHost.schemeWeights(WeightScheme.BALANCED))
         assertEquals(0.7 to 0.3, CaravanWeightHost.schemeWeights(WeightScheme.TEA_FIRST))
         assertEquals(2, CaravanWeightHost.schemeCount())
@@ -253,7 +254,7 @@ class CaravanWeightHostTest {
     }
 
     @Test
-    fun top size empty report leading id() {
+    fun `top size empty report leading id`() {
         val r = CaravanWeightHost.rank(samples(), WeightScheme.BALANCED, 10)
         assertEquals(3, CaravanWeightHost.topSize(r))
         assertFalse(CaravanWeightHost.isEmptyReport(r))
@@ -264,14 +265,14 @@ class CaravanWeightHostTest {
     }
 
     @Test
-    fun batch validity finite and non negative() {
+    fun `batch validity finite and non negative`() {
         assertTrue(CaravanWeightHost.isValidBatch(TradeBatch("B", 50.0, 8.0)))
         assertFalse(CaravanWeightHost.isValidBatch(TradeBatch("A", -1.0, 2.0)))
         assertFalse(CaravanWeightHost.isValidBatch(TradeBatch("A", Double.NaN, 2.0)))
     }
 
     @Test
-    fun filter valid counts dropped and sums() {
+    fun `filter valid counts dropped and sums`() {
         val bad = listOf(TradeBatch("A", -1.0, 2.0), TradeBatch("B", 50.0, 8.0))
         val (kept, dropped) = CaravanWeightHost.filterValid(bad)
         assertEquals(1, dropped)
@@ -281,7 +282,7 @@ class CaravanWeightHostTest {
     }
 
     @Test
-    fun share row carries normalized parts() {
+    fun `share row carries normalized parts`() {
         val r = CaravanWeightHost.rank(samples(), WeightScheme.BALANCED, 10)
         val row = CaravanWeightHost.shareRows(r).first { it.id == "B" }
         assertEquals(50.0 / 350.0, row.teaNorm, 1e-9)
@@ -289,7 +290,7 @@ class CaravanWeightHostTest {
     }
 
     @Test
-    fun recorder usable rounds and bucket getters() {
+    fun `recorder usable rounds and bucket getters`() {
         val rec = CaravanWeightStatsRecorder()
         rec.record(CaravanWeightHost.rank(samples(), WeightScheme.BALANCED, 2))
         rec.record(CaravanWeightHost.rank(emptyList(), WeightScheme.TEA_FIRST, 10))
@@ -298,5 +299,44 @@ class CaravanWeightHostTest {
         assertEquals(0, s.invalidRounds())
         assertEquals(1, s.emptyRounds())
         assertTrue(s.summarize().contains("轮次 2"))
+    }
+
+    @Test
+    fun `infinite batch rejected as invalid`() {
+        assertFalse(CaravanWeightHost.isValidBatch(TradeBatch("A", 100.0, Double.POSITIVE_INFINITY)))
+    }
+
+    @Test
+    fun `empty batch sums fall back to zero`() {
+        assertEquals(0.0, CaravanWeightHost.sumTea(emptyList()), 1e-12)
+        assertEquals(0.0, CaravanWeightHost.sumHorse(emptyList()), 1e-12)
+    }
+
+    @Test
+    fun `scheme labels fixed`() {
+        assertEquals("均衡", CaravanWeightHost.schemeLabel(WeightScheme.BALANCED))
+        assertEquals("茶量优先", CaravanWeightHost.schemeLabel(WeightScheme.TEA_FIRST))
+    }
+
+    @Test
+    fun `single batch score from normalized parts`() {
+        val score = CaravanWeightHost.scoreBatch(
+            TradeBatch("B", 50.0, 8.0), 350.0, 11.0, WeightScheme.BALANCED
+        )
+        assertEquals(67.0 / 154.0, score.score, 1e-9)
+    }
+
+    @Test
+    fun `scheme comparison empty board heads blank`() {
+        val cmp = CaravanWeightHost.compareSchemes(emptyList(), 10)
+        assertEquals("", cmp.headA)
+        assertEquals("", cmp.headB)
+        assertFalse(cmp.swapped)
+    }
+
+    @Test
+    fun `stats empty baseline zeroed`() {
+        assertEquals(0, CaravanWeightStats.Empty.rounds)
+        assertEquals(0, CaravanWeightStats.Empty.invalidCount)
     }
 }
