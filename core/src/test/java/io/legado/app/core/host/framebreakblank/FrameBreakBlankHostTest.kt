@@ -140,4 +140,42 @@ class FrameBreakBlankHostTest {
         assertEquals(BlankKind.EMPTY_BASKET, r.kind)
         assertFalse(r.kind == BlankKind.ZERO_DIAMETER)
     }
+
+    @Test
+    fun `边界归属面数夹紧与夹紧策略取值回查`() {
+        val atMin = host.resolve(1.0, 20.0, 6)
+        assertEquals(BlankKind.UNDERSIZE, atMin.kind)
+        val atMax = host.resolve(20.0, 300.0, 6)
+        assertEquals(BlankKind.NORMAL, atMax.kind)
+
+        assertEquals(3, host.recoverFaces(2))
+        assertEquals(24, host.recoverFaces(30))
+
+        val clamped = host.clampRecover(400.0, 30.0, 6)
+        assertEquals(BlankKind.OVERSIZE, clamped.kind)
+        assertEquals(300.0, clamped.recoveredDiameter, 1e-12)
+        assertTrue(host.strategyKindConsistent(Triple(400.0, 30.0, 6)))
+    }
+
+    @Test
+    fun `混合批次严重度可夹紧缺省策略与合格率复算`() {
+        val results = host.resolveAll(
+            listOf(
+                Triple(18.0, 24.0, 6),
+                Triple(0.0, 0.0, 0),
+                Triple(0.0, 20.0, 6),
+                Triple(20.0, -1.0, 6),
+                Triple(Double.NaN, Double.NaN, 6),
+                Triple(400.0, 30.0, 6),
+                Triple(0.2, 20.0, 6)
+            )
+        )
+        val summary = stats.summarize(results)
+        assertEquals(7, summary.total)
+        assertEquals(6, summary.fallbackCount)
+        assertEquals(2, stats.severeCount(results))
+        assertEquals(4, stats.clampableCount(results))
+        assertEquals(6, stats.defaultStrategyCount(results))
+        assertTrue(stats.auditAllPass(results))
+    }
 }

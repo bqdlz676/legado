@@ -158,4 +158,41 @@ class FrameBlankHostTest {
         val emptySnap = FrameBlankStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `综合批次成功空态失败拒收计数时刻回查`() {
+        val h = FrameBlankHost()
+        h.dispatch(FrameBlankEvent.SetBlank(300, 200, 10, 2, 1000L))
+        h.dispatch(FrameBlankEvent.SetBlank(0, 200, 10, 2, 1001L))
+        h.dispatch(FrameBlankEvent.SetBlank(300, 200, -1, 2, 1002L))
+        h.dispatch(FrameBlankEvent.SetBlank(300, 200, 10, 0, 1003L))
+        h.dispatch(FrameBlankEvent.SetBlank(-1, 200, 10, 2, 1004L))
+        h.dispatch(FrameBlankEvent.SetBlank(300, 200, 10, 2, 1005L))
+        val s = h.stats
+        assertEquals(6, s.eventTotal)
+        assertEquals(1, s.successCount)
+        assertEquals(3, s.blankCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(0, s.idempotentCount)
+        assertEquals(1003L, s.lastSeenMs)
+
+        h.dispatch(FrameBlankEvent.Reset)
+        assertEquals(6, h.stats.eventTotal)
+        assertEquals(FrameBlankStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `内距非法优先于线粗零失败后面孔保留前态`() {
+        val h = FrameBlankHost()
+        h.dispatch(FrameBlankEvent.SetBlank(300, 200, -1, 0, 2000L))
+        assertEquals(BlankKind.InsetIllegal, h.state.kind)
+
+        val keep = FrameBlankHost()
+        keep.dispatch(FrameBlankEvent.SetBlank(300, 200, 10, 2, 2001L))
+        keep.dispatch(FrameBlankEvent.SetBlank(300, -2, 10, 2, 2002L))
+        assertEquals(FrameBlankStage.Failed, keep.stage)
+        assertEquals(300, keep.state.pageW)
+        assertEquals(10, keep.state.inset)
+    }
 }

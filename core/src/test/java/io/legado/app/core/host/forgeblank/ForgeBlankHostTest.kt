@@ -180,4 +180,31 @@ class ForgeBlankHostTest {
         assertEquals(42.0, stats.firstTemp, 1e-9)
         assertEquals(42.0, stats.lastTemp, 1e-9)
     }
+
+    @Test
+    fun `速率阈值与恒温容差边界含等号归类`() {
+        val steep = resultStats(host().resolve(model(sample(0, 20.0), sample(1000, 520.0))))
+        assertEquals(ForgeBlankStats.BAND_STEEP, steep.steepBand)
+        assertEquals(500.0, steep.maxRisePerSec, 1e-9)
+
+        val gradual = resultStats(host().resolve(model(sample(0, 20.0), sample(1000, 21.0))))
+        assertEquals(ForgeBlankStats.BAND_GRADUAL, gradual.steepBand)
+        assertEquals(1.0, gradual.maxRisePerSec, 1e-9)
+
+        val plateau = resultStats(host().resolve(model(sample(0, 20.0), sample(1000, 21.5))))
+        assertTrue(plateau.plateau)
+        assertEquals(ForgeBlankStats.ARCH_CONSTANT, plateau.archetype)
+    }
+
+    @Test
+    fun `升降互见归混合峰值偏移与非终点回查`() {
+        val stats = resultStats(
+            host().resolve(model(sample(0, 20.0), sample(1000, 80.0), sample(2000, 50.0)))
+        )
+        assertEquals("MIXED", stats.trend)
+        assertEquals(1, stats.risingCount)
+        assertEquals(1, stats.fallingCount)
+        assertEquals(1000L, stats.peakOffsetMs)
+        assertFalse(stats.peakIsTerminal)
+    }
 }
