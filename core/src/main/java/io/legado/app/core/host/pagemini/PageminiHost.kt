@@ -16,6 +16,7 @@ class PageminiHost {
     var stats: MiniStats = MiniStats.Empty
         private set
 
+    /** 事件入口：先累计事件总数再分发；失败态保留已有刻度不回滚，越界页码就近夹取到端点。 */
     fun dispatch(event: MiniEvent): MiniState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

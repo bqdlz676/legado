@@ -130,4 +130,33 @@ class PageminiHostTest {
         assertEquals(2, snap["marksCount"])
         assertEquals(2, snap["mappedCount"])
     }
+
+    @Test
+    fun `clamped hint and plain reason clear`() {
+        val clamped = host()
+        clamped.dispatch(MiniEvent.Map(-3, 5, listOf(5), 1000L))
+        assertEquals(MiniMark.DEGRADED, clamped.lastMark)
+        assertEquals("current-clamped", clamped.lastHint)
+        assertEquals(1, clamped.stats.clampedCount)
+        assertEquals(1, clamped.stats.degradedCount)
+
+        val ready = host()
+        ready.dispatch(MiniEvent.Map(2, 5, listOf(2, 3), 1000L))
+        assertEquals(MiniMark.PLAIN, ready.lastMark)
+        assertEquals("", ready.lastHint)
+        assertEquals("", ready.reason)
+    }
+
+    @Test
+    fun `fail reset clear hint`() {
+        val failed = host()
+        failed.dispatch(MiniEvent.Fail("mini-crash"))
+        assertEquals(MiniMark.FAILED, failed.lastMark)
+        assertEquals("mini-failed", failed.lastHint)
+
+        failed.dispatch(MiniEvent.Reset)
+        assertEquals(MiniMark.PLAIN, failed.lastMark)
+        assertEquals("", failed.lastHint)
+        assertEquals("", failed.reason)
+    }
 }

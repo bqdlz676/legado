@@ -145,4 +145,30 @@ class PagerulerHostTest {
         assertEquals(40, h.state.stepPx)
         assertEquals(7, h.state.linesPerScreen)
     }
+
+    @Test
+    fun `ready clears hint and reason`() {
+        val h = host()
+        h.dispatch(RulerEvent.Measure(readySpec(), 1000L))
+        assertEquals(RulerMark.PLAIN, h.lastMark)
+        assertEquals("", h.lastHint)
+        assertEquals("", h.reason)
+    }
+
+    @Test
+    fun `fail reset clear hint and invalid count`() {
+        val failed = host()
+        failed.dispatch(RulerEvent.Fail("measure-crash"))
+        assertEquals(RulerMark.FAILED, failed.lastMark)
+        assertEquals("ruler-failed", failed.lastHint)
+
+        failed.dispatch(RulerEvent.Reset)
+        assertEquals(RulerMark.PLAIN, failed.lastMark)
+        assertEquals("", failed.lastHint)
+        assertEquals("", failed.reason)
+
+        val bad = host()
+        bad.dispatch(RulerEvent.Measure(readySpec().copy(charHeight = 0), 1000L))
+        assertEquals(1, bad.stats.invalidCount)
+    }
 }

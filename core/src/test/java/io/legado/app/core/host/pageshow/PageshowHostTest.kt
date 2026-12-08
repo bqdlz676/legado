@@ -129,4 +129,32 @@ class PageshowHostTest {
         assertEquals(ShowStage.Empty, h.stage)
         assertFalse(h.state.resolved)
     }
+
+    @Test
+    fun `toggle without baseline marks empty hint`() {
+        val h = host()
+        h.dispatch(ShowEvent.Toggle(ShowElement.TOOLBAR, false, 1000L))
+        assertEquals(ShowMark.EMPTY, h.lastMark)
+        assertEquals("show-no-baseline", h.lastHint)
+        assertEquals(1, h.stats.toggledCount)
+    }
+
+    @Test
+    fun `fail reset clear hint and ready reason`() {
+        val failed = host()
+        failed.dispatch(ShowEvent.Fail("show-crash"))
+        assertEquals(ShowMark.FAILED, failed.lastMark)
+        assertEquals("show-failed", failed.lastHint)
+
+        failed.dispatch(ShowEvent.Reset)
+        assertEquals(ShowMark.PLAIN, failed.lastMark)
+        assertEquals("", failed.lastHint)
+        assertEquals("", failed.reason)
+
+        val ready = host()
+        ready.dispatch(ShowEvent.Resolve(ShowMode.NORMAL, 1000L))
+        assertEquals(ShowMark.PLAIN, ready.lastMark)
+        assertEquals("", ready.lastHint)
+        assertEquals("", ready.reason)
+    }
 }

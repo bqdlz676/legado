@@ -19,6 +19,7 @@ class PagerulerHost {
     private var configured: Boolean = false
     private var hasDegraded: Boolean = false
 
+    /** 事件入口：先累计事件总数再分发；失败态保留已有基线不回滚，越界规格直接落 Failed 不进排算。 */
     fun dispatch(event: RulerEvent): RulerState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
