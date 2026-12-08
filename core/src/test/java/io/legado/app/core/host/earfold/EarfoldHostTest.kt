@@ -176,4 +176,22 @@ class EarfoldHostTest {
         val emptySnap = EarfoldStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 对账 · 事件时间戳原样打点，不取系统钟。
+    @Test
+    fun `last seen ms carries input timestamp`() {
+        val h = EarfoldHost()
+        h.dispatch(EarfoldEvent.SetEar(40, 300, 1000L))
+        assertEquals(1000L, h.stats.lastSeenMs)
+    }
+
+    // 对账 · 复位只清几何面孔，事件总数与成功计数保留。
+    @Test
+    fun `reset keeps exact accumulated counts`() {
+        val h = EarfoldHost()
+        h.dispatch(EarfoldEvent.SetEar(40, 300, 1000L))
+        h.dispatch(EarfoldEvent.Reset)
+        assertEquals(1, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+    }
 }

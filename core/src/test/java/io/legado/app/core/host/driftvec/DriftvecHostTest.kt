@@ -171,4 +171,25 @@ class DriftvecHostTest {
         h.dispatch(VecEvent.Tilt(1, 1, 10, 1700000000000L))
         assertEquals(1700000000000L, h.lastEventMs)
     }
+
+    // 对账 · 复位只清零矢量面孔，累计事件量与采样条数保留。
+    @Test
+    fun `reset keeps cumulative counts`() {
+        val h = host()
+        h.dispatch(VecEvent.Tilt(90, 0, 100, 1000L))
+        h.dispatch(VecEvent.Tilt(30, 30, 90, 1000L))
+        h.dispatch(VecEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(2, h.stats.tiltCount)
+    }
+
+    // 对账 · 非法量程与越界倾角分别进 failed / degraded 计数。
+    @Test
+    fun `failed and degraded counters are reported`() {
+        val h = host()
+        h.dispatch(VecEvent.Tilt(0, 0, -5, 1000L))
+        h.dispatch(VecEvent.Tilt(120, 0, 100, 1000L))
+        assertEquals(1, h.stats.failedCount)
+        assertEquals(1, h.stats.degradedCount)
+    }
 }
