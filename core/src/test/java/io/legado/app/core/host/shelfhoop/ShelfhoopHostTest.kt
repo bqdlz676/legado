@@ -150,4 +150,22 @@ class ShelfhoopHostTest {
         val emptySnap = ShelfhoopStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：带宽等于下限 5mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfhoopHost()
+        h.dispatch(ShelfhoopEvent.SetWidth(5f))
+        assertEquals(5f, h.state.spec.bandWidthMm, 1e-4f)
+        assertEquals(ShelfhoopMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：箍紧力等于上限 80N 不钳制，不计 clamped。
+    @Test
+    fun `tension equal upper bound clamps neither`() {
+        val h = hostWithHoop(20f, 80f)
+        assertEquals(80f, h.state.spec.tensionN, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
