@@ -180,4 +180,29 @@ class InkruddleHostTest {
         val emptySnap = InkruddleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names powder field`() {
+        val h = InkruddleHost()
+        h.dispatch(InkruddleEvent.SetPowder(Float.NaN))
+        assertTrue(h.reason!!.contains("粉量"))
+    }
+
+    @Test
+    fun `failed reason names viscosity field`() {
+        val h = InkruddleHost()
+        h.dispatch(InkruddleEvent.SetPowder(40f))
+        h.dispatch(InkruddleEvent.SetViscosity(Float.NaN))
+        assertTrue(h.reason!!.contains("黏度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkruddleHost()
+        h.dispatch(InkruddleEvent.SetPowder(Float.POSITIVE_INFINITY))
+        h.dispatch(InkruddleEvent.Reset)
+        assertEquals(InkruddleStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkruddleMark.PLAIN, h.lastMark)
+    }
 }

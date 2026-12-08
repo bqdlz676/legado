@@ -188,4 +188,21 @@ class InksaffronHostTest {
         h.dispatch(InksaffronEvent.SetRatio(0.7f))
         assertEquals(true, h.state.browned)
     }
+
+    @Test
+    fun `failed reason names ratio field`() {
+        val h = InksaffronHost()
+        h.dispatch(InksaffronEvent.SetRatio(Float.NaN))
+        assertTrue(h.reason!!.contains("花丝占比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InksaffronHost()
+        h.dispatch(InksaffronEvent.SetRatio(Float.POSITIVE_INFINITY))
+        h.dispatch(InksaffronEvent.Reset)
+        assertEquals(InksaffronStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InksaffronMark.PLAIN, h.lastMark)
+    }
 }
