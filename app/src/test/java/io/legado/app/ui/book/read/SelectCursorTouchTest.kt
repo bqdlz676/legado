@@ -6,6 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 选区光标触摸区几何单测（纯 JVM + 源码 / XML 回证）：触摸范围对齐系统手柄尺寸、
+ * 内边距向外向下扩不向内向上、单字选区手柄不重叠、拖影偏移与两侧内边距落位。
+ */
 class SelectCursorTouchTest {
 
     // 与布局一致 (按 1px = 1dp 计算): 24dp 图标, 向选区外侧扩大 20dp, 向下扩大 16dp,
