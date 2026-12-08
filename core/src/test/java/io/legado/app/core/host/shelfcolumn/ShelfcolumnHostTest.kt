@@ -160,4 +160,25 @@ class ShelfcolumnHostTest {
         val emptySnap = ShelfcolumnStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：层高等于下限 200mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `tier equal lower bound clamps neither`() {
+        val h = ShelfcolumnHost()
+        h.dispatch(ShelfcolumnEvent.SetSection(200f))
+        h.dispatch(ShelfcolumnEvent.SetTier(200f))
+        assertEquals(200f, h.state.spec.tierHeightMm, 1e-4f)
+        assertEquals(ShelfcolumnMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：截面等于上限 200mm 不钳制，不计 clamped。
+    @Test
+    fun `section equal upper bound clamps neither`() {
+        val h = ShelfcolumnHost()
+        h.dispatch(ShelfcolumnEvent.SetSection(200f))
+        h.dispatch(ShelfcolumnEvent.SetTier(200f))
+        assertEquals(200f, h.state.spec.sectionMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

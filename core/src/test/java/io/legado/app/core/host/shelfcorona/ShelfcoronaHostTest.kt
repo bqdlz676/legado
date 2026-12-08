@@ -163,4 +163,23 @@ class ShelfcoronaHostTest {
         val merged = ShelfcoronaStats.Empty.merge(h.stats)
         assertEquals(h.stats.eventTotal, merged.eventTotal)
     }
+
+    // 主路径：齿饰个数等于下限 0 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `dentils equal lower bound clamps neither`() {
+        val h = fresh()
+        h.dispatch(ShelfcoronaEvent.SetDentils(0))
+        assertEquals(0, h.state.spec.dentilCount)
+        assertEquals(CoronaMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：冠高等于上限 1 不钳制，不计 clamped。
+    @Test
+    fun `crown equal upper bound clamps neither`() {
+        val h = fresh()
+        h.dispatch(ShelfcoronaEvent.SetCrown(1f))
+        assertEquals(1f, h.state.spec.crownHeight, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

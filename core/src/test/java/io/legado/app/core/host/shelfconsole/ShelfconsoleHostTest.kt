@@ -161,4 +161,24 @@ class ShelfconsoleHostTest {
         assertEquals(1f, h.state.depth, 0.0001f)
         assertTrue(h.state.tilted)
     }
+
+    // 主路径：托台数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `brackets equal lower bound clamps neither`() {
+        val h = ShelfconsoleHost()
+        h.dispatch(ShelfconsoleEvent.SetBrackets(1))
+        assertEquals(1, h.state.spec.bracketCount)
+        assertEquals(ShelfconsoleMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：出挑比等于上限 1 不钳制，不计 clamped。
+    @Test
+    fun `projection equal upper bound clamps neither`() {
+        val h = ShelfconsoleHost()
+        h.dispatch(ShelfconsoleEvent.SetBrackets(8))
+        h.dispatch(ShelfconsoleEvent.SetProjection(1f))
+        assertEquals(1f, h.state.spec.projectionRatio, 0.0001f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
