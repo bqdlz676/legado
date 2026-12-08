@@ -170,4 +170,29 @@ class InkverdigrisHostTest {
         val empty = InkverdigrisStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names dust field`() {
+        val h = host()
+        h.dispatch(InkverdigrisEvent.SetDust(Float.NaN))
+        assertTrue(h.reason!!.contains("铜尘量"))
+    }
+
+    @Test
+    fun `failed reason names humidity field`() {
+        val h = host()
+        h.dispatch(InkverdigrisEvent.SetDust(20f))
+        h.dispatch(InkverdigrisEvent.SetHumidity(Float.NaN))
+        assertTrue(h.reason!!.contains("碱湿度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        h.dispatch(InkverdigrisEvent.SetDust(Float.POSITIVE_INFINITY))
+        h.dispatch(InkverdigrisEvent.Reset)
+        assertEquals(InkverdigrisStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkverdigrisMark.PLAIN, h.lastMark)
+    }
 }

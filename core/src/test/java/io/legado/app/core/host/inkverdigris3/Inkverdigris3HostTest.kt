@@ -183,4 +183,23 @@ class Inkverdigris3HostTest {
         val emptySnap = Inkverdigris3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names copper field`() {
+        val h = Inkverdigris3Host()
+        h.dispatch(Inkverdigris3Event.SetTarnish(12))
+        h.dispatch(Inkverdigris3Event.SetCopper(Float.NaN))
+        assertTrue(h.reason!!.contains("铜占比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkverdigris3Host()
+        h.dispatch(Inkverdigris3Event.SetTarnish(12))
+        h.dispatch(Inkverdigris3Event.SetCopper(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkverdigris3Event.Reset)
+        assertEquals(Inkverdigris3Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkverdigris3Mark.PLAIN, h.lastMark)
+    }
 }
