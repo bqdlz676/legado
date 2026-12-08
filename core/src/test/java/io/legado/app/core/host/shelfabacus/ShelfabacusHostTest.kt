@@ -172,4 +172,16 @@ class ShelfabacusHostTest {
         assertEquals(0, h.stats.clampedCount)
         assertEquals(0.6f, h.state.bearing, 1e-4f)
     }
+
+    @Test
+    fun `repeated span event does not re-count warped`() {
+        val h = ShelfabacusHost()
+        h.dispatch(ShelfabacusEvent.SetSpan(200f))
+        h.dispatch(ShelfabacusEvent.SetEave(100f))
+        assertTrue(h.state.warped)
+        assertEquals(1, h.stats.warpedCount)
+        h.dispatch(ShelfabacusEvent.SetSpan(200f))
+        assertTrue(h.state.warped)
+        assertEquals(1, h.stats.warpedCount)
+    }
 }

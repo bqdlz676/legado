@@ -130,17 +130,13 @@ class ShelfabacusHost {
         rawEave = eaveMm
 
         recomputeBearing()
+        // 翘曲由出檐闸门决定：板宽事件只回读快照标记，不重复累计翘曲计数，避免同态双计。
         warped = eaveMm > WARP_THRESHOLD
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfabacusMark.CLAMPED
-            }
-            warped -> {
-                degraded = true
-                stats = stats.copy(warpedCount = stats.warpedCount + 1)
-                lastMark = ShelfabacusMark.WARPED
             }
             else -> lastMark = ShelfabacusMark.PLAIN
         }
