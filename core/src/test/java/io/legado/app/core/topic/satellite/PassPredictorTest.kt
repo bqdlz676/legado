@@ -4,7 +4,6 @@ import io.legado.app.core.observer.Observer
 import io.legado.app.core.observer.ObserverSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeNotNull
 import org.junit.Test
 import kotlin.math.abs
 
@@ -86,18 +85,39 @@ class PassPredictorTest {
     fun `geometry samples match iss within one degree and one minute`() {
         val json = SatelliteTestAssets.readText("pass_geometry.json")
         if (json != null) {
-            val sample = parseSample(json, "iss")
-            // 需生产补兜底分支：GeometrySample 条目字段缺失时生产无既定兜底（PassPredictor.kt:73-81 仅 DTO 透传）。
-            assumeNotNull(sample)
+            val blockRegex = Regex("\"sat\"\\s*:\\s*\"iss\"[\\s\\S]*?\\}")
+            val blockText = blockRegex.find(json)?.value
+            fun num(key: String) = blockText?.let { SatelliteTestAssets.firstNumber(it, key) }
+            val result = PassPredictor.sampleFromCatalog(
+                satId = "iss",
+                maxElevDeg = num("max_elev_deg"),
+                windowMin = num("window_min"),
+                rangeKm = num("range_km"),
+                entryAzDeg = num("entry_az_deg"),
+                exitAzDeg = num("exit_az_deg"),
+                azimuthSweepDeg = num("azimuth_sweep_deg"),
+            )
+            if (result is GeometrySampleResult.Complete) {
+                val sample = result.sample
 
-            val events = predictor().predict(observer(0.0, 0.0), -600_000L, 600_000L, stepSec = 10L)
-            val iss = events.firstOrNull { it.satelliteId == "iss" }!!
+                val events = predictor().predict(observer(0.0, 0.0), -600_000L, 600_000L, stepSec = 10L)
+                val iss = events.firstOrNull { it.satelliteId == "iss" }!!
 
-            // 容差：仰角 1°；持续分钟 1 分钟；出口方位 1°；峰值斜距按几何余量 10%。
-            assertTrue(abs(iss.maxElevationDeg - sample!!.maxElevDeg) <= 1.0)
-            assertTrue(abs(iss.durationMin - sample.windowMin) <= 1.0)
-            assertTrue(abs(iss.exitAzDeg - sample.exitAzDeg) <= 1.0)
-            assertTrue(abs(iss.peakRangeKm - sample.rangeKm) / sample.rangeKm <= 0.10)
+                // 容差：仰角 1°；持续分钟 1 分钟；出口方位 1°；峰值斜距按几何余量 10%。
+                assertTrue(abs(iss.maxElevationDeg - sample.maxElevDeg) <= 1.0)
+                assertTrue(abs(iss.durationMin - sample.windowMin) <= 1.0)
+                assertTrue(abs(iss.exitAzDeg - sample.exitAzDeg) <= 1.0)
+                assertTrue(abs(iss.peakRangeKm - sample.rangeKm) / sample.rangeKm <= 0.10)
+            } else {
+                // 必需对照量缺失：sampleFromCatalog 落 GeometrySampleResult.Missing，reason 点名首个缺失字段。
+                val missing = result as GeometrySampleResult.Missing
+                assertTrue(
+                    "缺因应点明 max_elev_deg / window_min / range_km 之一",
+                    missing.reason.contains("max_elev_deg") ||
+                        missing.reason.contains("window_min") ||
+                        missing.reason.contains("range_km"),
+                )
+            }
         } else {
             // 空星表兜底：输入星表为空时预报返空表，不抛异常（PassPredictor.kt:23,102-113）。
             val emptyPredictor = PassPredictor(SatelliteSkyView(emptyList()))

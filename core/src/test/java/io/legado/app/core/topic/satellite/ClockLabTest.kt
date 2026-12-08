@@ -2,7 +2,6 @@ package io.legado.app.core.topic.satellite
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeNotNull
 import org.junit.Test
 import kotlin.math.abs
 
@@ -82,10 +81,38 @@ class ClockLabTest {
             // net_us_per_day 首处是跨高度曲线的 -0.0；ISS 锚点在 points 数组内，需切片后再取。
             val pointsJson = json.substringAfter("\"points\"")
             val issNet = SatelliteTestAssets.firstNumber(pointsJson, "net_us_per_day")
-            // 需生产补兜底分支（23）：cross_altitude_km 字段缺失时 ClockLab 无缺失分支（ClockLab.kt:26,108）。
-            assumeNotNull(cross)
-            // 需生产补兜底分支（24）：单条锚点 / 曲线点净差字段缺失时生产无查询兜底。
-            assumeNotNull(issNet)
+
+            val labResult = ClockLab.fromCatalog(
+                sourceAvailable = true,
+                points = emptyList(),
+                crossAltitudeKm = cross,
+            )
+            if (labResult is ClockLabResult.Missing) {
+                // cross_altitude_km 缺失：fromCatalog 落 ClockLabResult.Missing，reason 点名 cross_altitude_km。
+                assertTrue(
+                    "缺因应点明 cross_altitude_km",
+                    labResult.reason.contains("cross_altitude_km"),
+                )
+                return
+            }
+
+            val pointResult = ClockLab.LabCurvePoint.fromCatalog(
+                altitudeKm = null,
+                speedKms = null,
+                srUsPerDay = null,
+                grUsPerDay = null,
+                netUsPerDay = issNet,
+                eccTermUsPerDay = null,
+            )
+            if (pointResult is CurvePointResult.Missing) {
+                // 曲线点净差缺失：fromCatalog 落 CurvePointResult.Missing，reason 点名 net_us_per_day。
+                assertTrue(
+                    "缺因应点明 net_us_per_day",
+                    pointResult.reason.contains("net_us_per_day"),
+                )
+                return
+            }
+
             assertEquals(3189.0, cross!!, 1e-6)
             assertTrue(abs(issNet!! - (-24.7209)) < 1e-3)
         } else {

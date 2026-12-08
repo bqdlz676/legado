@@ -4,7 +4,6 @@ import io.legado.app.core.observer.Observer
 import io.legado.app.core.observer.ObserverSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeNotNull
 import org.junit.Test
 import kotlin.math.abs
 import kotlin.math.sin
@@ -121,16 +120,52 @@ class SatelliteOrbitTest {
     @Test
     fun `asset satellites json iss period matches catalog within one percent`() {
         val json = SatelliteTestAssets.readText("satellites.json")
-        assumeNotNull(json)
+        if (json == null) {
+            // 目录不可读：fromCatalog 落 OrbitEntryResult.Missing，reason 点名 satellites.json。
+            val entry = OrbitalElements.fromCatalog(
+                sourceAvailable = false,
+                aKm = null, e = null, iDeg = null, raanDeg = null,
+                argpDeg = null, m0Deg = null, epochUtcMillis = null,
+            )
+            assertTrue(entry is OrbitEntryResult.Missing)
+            assertTrue(
+                "缺因应点明目录不可读",
+                (entry as OrbitEntryResult.Missing).reason.contains("satellites.json 不可读"),
+            )
+            return
+        }
 
-        val aKm = SatelliteTestAssets.firstNumber(json!!, "a_km")
-        val catalogPeriodMin = SatelliteTestAssets.firstNumber(json!!, "period_min")
-        assumeNotNull(aKm)
-        assumeNotNull(catalogPeriodMin)
+        val aKm = SatelliteTestAssets.firstNumber(json, "a_km")
+        val catalogPeriodMin = SatelliteTestAssets.firstNumber(json, "period_min")
 
-        val n = sqrt(SatelliteOrbitMath.GM_KM3_PER_S2 / (aKm!! * aKm * aKm))
+        if (aKm == null) {
+            // 根数缺失：fromCatalog 落 OrbitEntryResult.Missing，reason 点名首个缺失根数 a_km。
+            val entry = OrbitalElements.fromCatalog(
+                sourceAvailable = true,
+                aKm = null, e = null, iDeg = null, raanDeg = null,
+                argpDeg = null, m0Deg = null, epochUtcMillis = null,
+            )
+            assertTrue(entry is OrbitEntryResult.Missing)
+            assertTrue(
+                "缺因应点明 a_km",
+                (entry as OrbitEntryResult.Missing).reason.contains("a_km"),
+            )
+            return
+        }
+
+        val periodResult = SatelliteOrbitMath.periodCheck(aKm, catalogPeriodMin)
+        if (periodResult is PeriodCheckResult.CatalogMissing) {
+            // period_min 缺失：periodCheck 落 CatalogMissing，reason 点名 period_min。
+            assertTrue(
+                "缺因应点明 period_min",
+                periodResult.reason.contains("period_min"),
+            )
+            return
+        }
+
+        val n = sqrt(SatelliteOrbitMath.GM_KM3_PER_S2 / (aKm * aKm * aKm))
         val ourPeriodMin = (2.0 * Math.PI / n) / 60.0
-        val relError = abs(ourPeriodMin - catalogPeriodMin!!) / catalogPeriodMin
+        val relError = abs(ourPeriodMin - catalogPeriodMin!!) / catalogPeriodMin!!
         assertTrue("周期 实得 $ourPeriodMin 目录 $catalogPeriodMin，相对误差 $relError", relError < 0.01)
     }
 }
