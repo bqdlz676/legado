@@ -262,4 +262,25 @@ class BookstackweightHostTest {
         )
         assertEquals("弱", empty.scores.first().grade)
     }
+
+    @Test
+    fun `entry labels cover both equipped and book-only`() {
+        val entries = listOf(
+            BookstackweightEntry("a", "俱", 10, 20),
+            BookstackweightEntry("b", "藏", 0, 30)
+        )
+        val result = host.rank(entries, BookstackweightScheme.BALANCED, 10)
+        assertEquals("席藏俱备", result.scores.first { it.id == "a" }.entryLabel)
+        assertEquals("有藏无席", result.scores.first { it.id == "b" }.entryLabel)
+    }
+
+    @Test
+    fun `balanced split lands middle grade`() {
+        val entries = listOf(
+            BookstackweightEntry("a", "席", 100, 0),
+            BookstackweightEntry("b", "藏", 0, 100)
+        )
+        val result = host.rank(entries, BookstackweightScheme.BALANCED, 10)
+        assertTrue(result.scores.all { it.grade == "中" })
+    }
 }

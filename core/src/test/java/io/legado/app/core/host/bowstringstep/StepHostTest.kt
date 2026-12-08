@@ -183,4 +183,20 @@ class StepHostTest {
         val results = host.classifyBatch(listOf(30.0, 45.0))
         assertEquals(0.5, stats.boundaryRatio(results), 1e-9)
     }
+
+    @Test
+    fun `boundary and interval exports settle counts`() {
+        assertEquals(4, host.boundaryCount())
+        assertEquals(4, host.boundaries().size)
+        assertEquals(5, host.intervals().size)
+        assertEquals(5, host.validTiers().size)
+    }
+
+    @Test
+    fun `nearest boundary distance and describe text`() {
+        val nearest = host.nearestBoundary(45.0)
+        assertEquals(30.0, nearest!!.upperBoundM, 1e-9)
+        assertEquals(15.0, host.distanceToNearestBoundary(45.0), 1e-9)
+        assertTrue(host.describe(host.classify(45.0)).contains("中"))
+    }
 }

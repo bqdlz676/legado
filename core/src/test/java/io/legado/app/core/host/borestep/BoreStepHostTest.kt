@@ -136,4 +136,27 @@ class BoreStepHostTest {
         assertTrue(host.lastState is BoreStepState.Empty)
         assertEquals(0, host.snapshot().callCount)
     }
+
+    @Test
+    fun `stage labels adjacency and endpoints settle`() {
+        assertEquals(5, host.stageLabels().size)
+        val (stageCount, boundaryCount) = host.counts()
+        assertEquals(5, stageCount)
+        assertEquals(4, boundaryCount)
+
+        val first = host.adjacent(BoreStage.SELECT_WOOD)
+        assertEquals(null, first.first)
+        assertEquals(BoreStage.CUT_BLANK, first.second)
+
+        val last = host.adjacent(BoreStage.POLISH)
+        assertEquals(BoreStage.REED_SET, last.first)
+        assertEquals(null, last.second)
+
+        val firstEndpoint = host.isEndpoint(BoreStage.SELECT_WOOD)
+        assertTrue(firstEndpoint.first)
+        assertFalse(firstEndpoint.second)
+        val lastEndpoint = host.isEndpoint(BoreStage.POLISH)
+        assertFalse(lastEndpoint.first)
+        assertTrue(lastEndpoint.second)
+    }
 }

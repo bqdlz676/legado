@@ -204,4 +204,25 @@ class BrickcarveFormHostTest {
         assertEquals(0, empty.readyCalls)
         assertEquals(0, empty.invalidCalls)
     }
+
+    @Test
+    fun `lower and upper bound endpoints stay legal`() {
+        val host = BrickcarveFormHost()
+        val low = host.compute(spec(0.5, 0.5, 0.5, 0.5))
+        assertTrue(low is BrickcarveFormState.Ready)
+        val high = host.compute(spec(500.0, 500.0, 50.0, 0.5))
+        assertTrue(high is BrickcarveFormState.Ready)
+    }
+
+    @Test
+    fun `legal spec predicate and current readbacks settle`() {
+        val host = BrickcarveFormHost()
+        assertTrue(host.isLegalSpec(spec(24.0, 12.0, 4.0, 0.5)))
+        assertFalse(host.isLegalSpec(spec(0.0, 12.0, 4.0, 0.5)))
+        host.compute(spec(24.0, 12.0, 4.0, 0.5))
+        assertEquals(288.0, host.currentFaceArea(), 1e-6)
+        assertEquals(1152.0, host.currentRawVolume(), 1e-6)
+        assertEquals(1, host.currentColCount())
+        assertEquals(1, host.currentRowCount())
+    }
 }
