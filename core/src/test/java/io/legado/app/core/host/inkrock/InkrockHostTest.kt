@@ -151,4 +151,23 @@ class InkrockHostTest {
         val emptySnap = InkrockStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names accumulation field`() {
+        val h = InkrockHost()
+        h.dispatch(InkrockEvent.SetEdges(9))
+        h.dispatch(InkrockEvent.SetAccumulation(Float.NaN))
+        assertTrue(h.reason!!.contains("墨积"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkrockHost()
+        h.dispatch(InkrockEvent.SetEdges(9))
+        h.dispatch(InkrockEvent.SetAccumulation(Float.POSITIVE_INFINITY))
+        h.dispatch(InkrockEvent.Reset)
+        assertEquals(InkrockStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkrockMark.PLAIN, h.lastMark)
+    }
 }

@@ -143,4 +143,30 @@ class InkRippleHostTest {
         assertEquals(RippleStage.Degraded, h.stage)
         assertEquals(1, h.stats.clampedCount)
     }
+
+    @Test
+    fun `failed reason names coordinate field`() {
+        val h = InkRippleHost()
+        h.dispatch(RippleEvent.Drop(Float.NaN, 0.5f, 1L))
+        assertTrue(h.reason!!.contains("落点坐标"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkRippleHost()
+        h.dispatch(RippleEvent.Drop(Float.POSITIVE_INFINITY, 0.5f, 1L))
+        h.dispatch(RippleEvent.Reset)
+        assertEquals(RippleStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(RippleMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `tick at exactly life ms keeps ripple alive`() {
+        val h = InkRippleHost()
+        h.dispatch(RippleEvent.Drop(0.5f, 0.5f, 0L))
+        h.dispatch(RippleEvent.Tick(900L))
+        assertEquals(1, h.state.active.size)
+        assertEquals(0, h.stats.expiredCount)
+    }
 }
