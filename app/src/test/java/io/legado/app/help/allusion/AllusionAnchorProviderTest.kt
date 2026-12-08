@@ -59,6 +59,7 @@ class AllusionAnchorProviderTest {
         val allusion = resolved.firstOrNull { it.type == ContextAnchor.Type.ALLUSION }
         assertNotNull(allusion)
         assertEquals("破釜沉舟", allusion!!.name)
+        assertEquals("seed:pofuchenzhou", allusion!!.id)
     }
 
     @Test

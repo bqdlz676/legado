@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -185,13 +186,9 @@ class AllusionDictTest {
         assertEquals("测试新典", AllusionDict.find("测试新典")!!.word)
 
         val dup = valid.copy(id = "seed:test-dup")
-        var thrown = false
-        try {
+        assertThrows(IllegalArgumentException::class.java) {
             AllusionDict.register(listOf(dup))
-        } catch (e: IllegalArgumentException) {
-            thrown = true
         }
-        assertTrue("撞词条目必须拒绝注册", thrown)
     }
 
     @Test
@@ -205,13 +202,9 @@ class AllusionDictTest {
             detail = "x",
             source = "",
         )
-        var thrown = false
-        try {
+        assertThrows(IllegalArgumentException::class.java) {
             AllusionDict.register(listOf(noSource))
-        } catch (e: IllegalArgumentException) {
-            thrown = true
         }
-        assertTrue("无出处条目必须拒绝", thrown)
         assertNull(AllusionDict.find("测试无出处"))
 
         val badLength = AllusionEntry(
@@ -223,12 +216,8 @@ class AllusionDictTest {
             detail = "x",
             source = "《测试》（公版）",
         )
-        thrown = false
-        try {
+        assertThrows(IllegalArgumentException::class.java) {
             AllusionDict.register(listOf(badLength))
-        } catch (e: IllegalArgumentException) {
-            thrown = true
         }
-        assertTrue("词长越界条目必须拒绝", thrown)
     }
 }
