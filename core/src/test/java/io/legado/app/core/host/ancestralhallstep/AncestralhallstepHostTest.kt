@@ -223,4 +223,41 @@ class AncestralhallstepHostTest {
         assign(h, -0.5)
         assertEquals("入参非法：未序", h.state.boundaryNote)
     }
+
+    @Test
+    fun `rank contains matches closed-open intervals`() {
+        assertTrue(StepRank.TAI_ZU.contains(0.0))
+        assertFalse(StepRank.TAI_ZU.contains(0.5))
+        assertTrue(StepRank.ZHAO_YI.contains(1.0))
+        assertTrue(StepRank.ZHAO_YI.contains(0.5))
+        assertFalse(StepRank.ZHAO_YI.contains(0.0))
+        assertTrue(StepRank.MU_ER.contains(4.0))
+        assertTrue(StepRank.MU_ER.contains(3.5))
+        assertFalse(StepRank.UNASSIGNED.contains(0.0))
+    }
+
+    @Test
+    fun `rank side flags and hint keys`() {
+        assertTrue(StepRank.ZHAO_YI.isZhao)
+        assertFalse(StepRank.ZHAO_YI.isMu)
+        assertTrue(StepRank.MU_YI.isMu)
+        assertFalse(StepRank.TAI_ZU.isZhao)
+        assertFalse(StepRank.TAI_ZU.isMu)
+
+        val h = host()
+        assign(h, 1.0)
+        assertEquals("", h.lastHint)
+        assertEquals("昭", h.state.sideLabel)
+        assertEquals("ancestralhallstep-ready", h.state.messageKey)
+        assertEquals("ancestralhallstep-advice-none", h.state.adviceKey)
+
+        val outer = host()
+        assign(outer, 4.5)
+        assertEquals("ancestralhallstep-outer", outer.lastHint)
+
+        val bad = host()
+        assign(bad, -1.0)
+        assertEquals("ancestralhallstep-negative-distance", bad.lastHint)
+        assertEquals("ancestralhallstep-advice-check-distance", bad.state.adviceKey)
+    }
 }

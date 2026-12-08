@@ -57,7 +57,10 @@ class AnchorstockBlankStats {
         )
     }
 
-    /** 清空累加状态；复用实例前调用。 */
+    /**
+     * 清空累加状态；复用实例前调用。
+     * 为什么类别表一并清：不清空旧类别计数，下一批次的众数与占比会带上上一批残留。
+     */
     fun reset() {
         total = 0
         fallback = 0
@@ -65,7 +68,10 @@ class AnchorstockBlankStats {
         counts.clear()
     }
 
-    /** 便捷批量入口：喂入整批记录并返回快照。 */
+    /**
+     * 便捷批量入口：喂入整批记录并返回快照。
+     * 为什么不另写批量累加：逐条委托 add，批量与单条计数口径一致，避免两套算法漂移。
+     */
     fun collect(records: List<AnchorstockBlankRecord>): AnchorstockBlankStatsSnapshot {
         records.forEach { add(it) }
         return snapshot()
@@ -101,7 +107,10 @@ class AnchorstockBlankStats {
         return AnchorstockBlankKind.fromCode(dominantCode)
     }
 
-    /** 某类别条数：未出现返回零。 */
+    /**
+     * 某类别条数：未出现返回零。
+     * 为什么按枚举取 code 查：计数表以 code 为键，枚举与落库口径同源，避免手写码值错位。
+     */
     fun countOf(kind: AnchorstockBlankKind): Int {
         return counts[kind.code] ?: 0
     }
@@ -109,6 +118,9 @@ class AnchorstockBlankStats {
     /** 是否全批兜底：没有一条正常输入时返回真，供展示层切换空态版式。 */
     fun isAllFallback(): Boolean = total > 0 && normal == 0
 
-    /** 正常条目条数直取：供表单层统计有效提交数。 */
+    /**
+     * 正常条目条数直取：供表单层统计有效提交数。
+     * 为什么与兜底数分列：有效提交与兜底条目用途不同，分列后展示层不必再从总数反推。
+     */
     fun normalCount(): Int = normal
 }

@@ -170,4 +170,41 @@ class AnneallehrblankHostTest {
         assertEquals(BlankDefect.EMPTY_PARISON.code, results[1].code)
         assertEquals(BlankDefect.NEGATIVE_MASS.code, results[2].code)
     }
+
+    @Test
+    fun `describe and guide align with defect`() {
+        val ok = host.guard(BlankInput(true, 100.0, 2.0, 60.0))
+        assertEquals("正常：料重 100.0 g，壁厚 2.0 mm", host.describe(ok))
+        val neg = host.guard(BlankInput(true, -5.0, 2.0, 60.0))
+        assertEquals("负料团重：料团重为负，按下限料重出件", host.describe(neg))
+        assertEquals("复核称量记录，排除录入负号", host.guide(neg))
+        val empty = host.guard(BlankInput(false, Double.NaN, Double.NaN, Double.NaN))
+        assertEquals("回到录入环节补料坯信息", host.guide(empty))
+    }
+
+    @Test
+    fun `stats tally buckets field states and guide`() {
+        host.guard(BlankInput(true, 100.0, 2.0, 60.0))
+        val neg = host.guard(BlankInput(true, -5.0, 2.0, 60.0))
+        host.guard(BlankInput(true, Double.NaN, Double.NaN, Double.NaN))
+        host.guide(neg)
+        val snap = host.snapshot.snapshot()
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(1, snap["okCount"])
+        assertEquals(2, snap["fallbackAppliedCount"])
+        assertEquals(1, snap["negativeMassCount"])
+        assertEquals(1, snap["allNanCount"])
+        assertEquals(3, snap["fieldFallbackCount"])
+        assertEquals(1, snap["clampMinCount"])
+        assertEquals(0, snap["clampMaxCount"])
+        assertEquals(1, snap["guideServedCount"])
+    }
+
+    @Test
+    fun `consistency rejects wall not below diameter`() {
+        val ok = host.guard(BlankInput(true, 100.0, 2.0, 60.0))
+        assertTrue(host.consistent(ok))
+        val bad = host.guard(BlankInput(true, 100.0, 60.0, 2.0))
+        assertFalse(host.consistent(bad))
+    }
 }

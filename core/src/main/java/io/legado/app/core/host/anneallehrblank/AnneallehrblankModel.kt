@@ -58,6 +58,10 @@ enum class BlankDefect(val code: Int, val label: String) {
 
 /** 各类缺陷的处置指引；只作台账提示，不替工序下返工结论。 */
 object DefectGuide {
+    /**
+     * 按缺陷取处置指引；指引与枚举同源，台账提示不另写一份文案表。
+     * 为什么只提示不下结论：返工判定属工序决策，兜底层只给方向建议。
+     */
     fun of(defect: BlankDefect): String = when (defect) {
         BlankDefect.OK -> "直接进入成形工序"
         BlankDefect.EMPTY_PARISON -> "回到录入环节补料坯信息"

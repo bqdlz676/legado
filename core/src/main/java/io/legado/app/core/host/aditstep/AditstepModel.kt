@@ -20,11 +20,13 @@ enum class MineStep(
 
     /**
      * 是否为边界深度：深度恰等于本阶上界时为真，供注记标注"抵界"。
+     * 为什么单独判定：抵界条目需在注记里提示"已抵上限"，与阶内中段区别留痕。
      */
     fun isAtUpperBound(depth: Double): Boolean = depth == upperBound
 
     /**
      * 本阶是否浅于另一阶：按阶序比较，阶序小者更浅。
+     * 为什么用阶序而非深度：阶别先于具体深度确定，跨阶深浅以阶序为准，避免同阶内深度差干扰。
      */
     fun shallowerThan(other: MineStep): Boolean = order < other.order
 }
@@ -40,7 +42,10 @@ data class StepResult(
     val errorCode: Int, // 0 成功；2001 深度非有限；2002 深度为负
     val message: String // 人读说明，供注记与排查
 ) {
-    /** 是否为有效落阶：错误码为 0 才算通过 */
+    /**
+     * 是否为有效落阶：错误码为 0 才算通过。
+     * 为什么以错误码为准：兜底阶别可能与正常阶同名，单凭 step 字段无法区分合法与残误条目。
+     */
     val isOk: Boolean
         get() = errorCode == 0
 }

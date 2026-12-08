@@ -1,5 +1,8 @@
 package io.legado.app.core.host.aditstep
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 分阶聚合宿主：统计各阶条数、抵界数、无效数、深度极值与两类比例。
  * 口径取舍：无效条目只计入 invalidCount，不摊进任何一阶，避免残误把露天阶计数撑大。
@@ -45,8 +48,8 @@ class AditstepStats {
             validCount += 1
             depthSum += result.depth
             // 极值首条直接赋值，之后逐段比较；避免用 0 初始化把负深度误判成极小值
-            minDepth = if (validCount == 1) result.depth else minOf(minDepth, result.depth)
-            maxDepth = if (validCount == 1) result.depth else maxOf(maxDepth, result.depth)
+            minDepth = if (validCount == 1) result.depth else min(minDepth, result.depth)
+            maxDepth = if (validCount == 1) result.depth else max(maxDepth, result.depth)
         }
 
         // 均值以有效条目数为分母；分母为零返回 0.0，禁止除零
@@ -78,6 +81,7 @@ class AditstepStats {
 
     /**
      * 单条便捷汇总：注记页只落一段时直接取统计对象。
+     * 为什么不另写单条口径：逐条委托 summarize，单条计数与批量口径保持一致，避免两套算法漂移。
      */
     fun summarizeOne(result: StepResult): StepStats {
         return summarize(listOf(result))
@@ -85,6 +89,7 @@ class AditstepStats {
 
     /**
      * 空清单兜底：与 summarize(emptyList()) 等价，显式表达"无段可分阶"。
+     * 为什么单列工厂：注记层空态可直接取零值对象，不必先拼一个空列表再走汇总。
      */
     fun empty(): StepStats {
         return summarize(emptyList())
