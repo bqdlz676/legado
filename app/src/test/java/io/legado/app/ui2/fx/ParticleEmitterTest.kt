@@ -25,8 +25,8 @@ class ParticleEmitterTest {
         val second = emitter().apply { burst(100f, 100f, 10, seed = 2) }
         val fa = first.snapshot()
         val sb = second.snapshot()
-        // 爆发点由调用方给定，两团都出生在 (100f,100f)，x/y 必然逐个相同；
-        // seed 经 hash01 派生的是 vx/vy/life/size，比速度分量才度量得到「不同 seed 不同形态」。
+        // 爆发点由调用方给定，两团都出生在 (100f,100f)（ParticleEmitter.kt:44-46），x/y 必然逐个相同；
+        // seed 经 hash01 派生的是 vx/vy/life/size（ParticleEmitter.kt:40-43），比速度分量才度量得到「不同 seed 不同形态」。
         assertTrue(fa.zip(sb).any { (a, b) -> a.vx != b.vx || a.vy != b.vy })
     }
 
@@ -62,10 +62,11 @@ class ParticleEmitterTest {
 
     @Test
     fun `gravity pulls particles downward over steps`() {
-        // 为什么不比「位置和变大」：初速最大 220px/s、重力终端仅约 0.64px/s，
+        // 为什么不比「位置和变大」：初速最大 220px/s（ParticleEmitter.kt:41）、重力终端仅约 0.64px/s，
         // 净位移朝上还是朝下由 seed 派生的初速符号决定，黑盒位置断言会随种子抛硬币；
-        // 原来的 120 步 × 0.016s = 1.92s 也已越过 life 上限 1.2s，粒子全被回收、快照为空。
-        // 因此改到最短寿命窗口内（20×0.016=0.32s < 0.5s，不触发回收）核对积分递推本身：
+        // 原来的 120 步 × 0.016s = 1.92s 也已越过 life 上限 1.2s（寿命 0.5–1.2s，ParticleEmitter.kt:42），粒子全被回收、快照为空。
+        // 因此改到最短寿命窗口内（20×0.016=0.32s < 0.5s，不触发回收）核对积分递推本身；
+        // y 向下为正（Particle.kt:7），递推式见 ParticleEmitter.kt:76-80，常量 :100-101：
         // vy_n = (vy_{n-1} + 0.6f·dt) · 0.985^(dt·60)，y_n = y_{n-1} + vy_{n-1}·dt。
         val dt = 0.016f
         val gravity = 0.6f
