@@ -138,6 +138,46 @@ class FlingedgeHostTest {
         assertEquals(0, snap["rejectedCount"])
     }
 
+    @Test
+    fun `速度内容越界判失败偏移恰上限合法快照回带时刻`() {
+        val overVelocity = FlingedgeHost()
+        overVelocity.dispatch(EdgeEvent.Assess(contentHeight = 1000L, viewportHeight = 300L, offsetPx = 0L, velocityPxS = 1_000_001, nowMs = 1L))
+        assertTrue(overVelocity.state is EdgeHostState.Failed)
+
+        val overContent = FlingedgeHost()
+        overContent.dispatch(EdgeEvent.Assess(contentHeight = 100_000_001L, viewportHeight = 300L, offsetPx = 0L, velocityPxS = 0, nowMs = 1L))
+        assertTrue(overContent.state is EdgeHostState.Failed)
+
+        val atLimit = FlingedgeHost()
+        atLimit.dispatch(EdgeEvent.Assess(contentHeight = 100_000_000L, viewportHeight = 300L, offsetPx = EdgeSpec.MAX_OFFSET, velocityPxS = 0, nowMs = 1L))
+        assertTrue(atLimit.state !is EdgeHostState.Failed)
+
+        val ready = FlingedgeHost()
+        ready.dispatch(EdgeEvent.Assess(contentHeight = 1000L, viewportHeight = 300L, offsetPx = 200L, velocityPxS = 500, nowMs = 41L))
+        assertEquals(41L, ready.state.snapshot().nowMs)
+    }
+
+    @Test
+    fun `综合批次各计数与复位保留统计`() {
+        val h = FlingedgeHost()
+        h.dispatch(EdgeEvent.Assess(contentHeight = 1000L, viewportHeight = 300L, offsetPx = 200L, velocityPxS = 500, nowMs = 1L))
+        h.dispatch(EdgeEvent.Assess(contentHeight = 200L, viewportHeight = 300L, offsetPx = 0L, velocityPxS = 0, nowMs = 2L))
+        h.dispatch(EdgeEvent.Assess(contentHeight = 1000L, viewportHeight = 300L, offsetPx = 0L, velocityPxS = 500, nowMs = 3L))
+        h.dispatch(EdgeEvent.Assess(contentHeight = 1000L, viewportHeight = 300L, offsetPx = 700L, velocityPxS = -300, nowMs = 4L))
+        h.dispatch(EdgeEvent.Assess(contentHeight = 1000L, viewportHeight = 0L, offsetPx = 0L, velocityPxS = 0, nowMs = 5L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(2, s.edgeHitCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(4, s.assessCount)
+
+        h.dispatch(EdgeEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(2, h.stats.edgeHitCount)
+        assertTrue(h.state is EdgeHostState.Empty)
+    }
+
     private fun EdgeHostState.snapshot(): EdgeSnapshot = when (this) {
         is EdgeHostState.Ready -> snapshot
         is EdgeHostState.Degraded -> snapshot
