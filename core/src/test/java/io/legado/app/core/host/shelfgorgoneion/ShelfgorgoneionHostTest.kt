@@ -182,4 +182,24 @@ class ShelfgorgoneionHostTest {
         val emptySnap = ShelfgorgoneionStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：目距等于下限 10mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `eyespan equal lower bound clamps neither`() {
+        val h = ShelfgorgoneionHost()
+        h.dispatch(ShelfgorgoneionEvent.SetEyeSpan(10f))
+        assertEquals(10f, h.state.spec.eyeSpanMm, 1e-4f)
+        assertEquals(ShelfgorgoneionMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：獠牙长度等于上限 120mm 不钳制，不计 clamped。
+    @Test
+    fun `fang equal upper bound clamps neither`() {
+        val h = ShelfgorgoneionHost()
+        h.dispatch(ShelfgorgoneionEvent.SetEyeSpan(100f))
+        h.dispatch(ShelfgorgoneionEvent.SetFang(120f))
+        assertEquals(120f, h.state.spec.fangLengthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

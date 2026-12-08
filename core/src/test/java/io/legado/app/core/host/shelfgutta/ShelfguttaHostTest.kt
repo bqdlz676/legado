@@ -180,4 +180,23 @@ class ShelfguttaHostTest {
         val emptySnap = ShelfguttaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：间距等于下限 4mm 不钳制，回读间距值与 clamped 计数，不臆断溢出标记方向。
+    @Test
+    fun `spacing equal lower bound clamps neither`() {
+        val h = ShelfguttaHost()
+        h.dispatch(ShelfguttaEvent.SetSpacing(4f))
+        assertEquals(4f, h.state.spec.dropSpacingMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：槽深等于上限 30mm 不钳制，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelfguttaHost()
+        h.dispatch(ShelfguttaEvent.SetSpacing(42f))
+        h.dispatch(ShelfguttaEvent.SetDepth(30f))
+        assertEquals(30f, h.state.spec.channelDepthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
