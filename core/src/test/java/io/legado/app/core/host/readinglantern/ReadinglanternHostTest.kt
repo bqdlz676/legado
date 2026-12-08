@@ -172,4 +172,22 @@ class ReadinglanternHostTest {
         assertFalse(h.state.glaring)
         assertEquals(0, h.stats.glaringCount)
     }
+
+    // 主路径：设灯芯 + 设透光率两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadinglanternHost()
+        h.dispatch(ReadinglanternEvent.SetWick(250f))
+        h.dispatch(ReadinglanternEvent.SetShade(0.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设灯芯 500、透光率未设取 0，照度 = 500/500 × 0 = 0，不刺目。
+    @Test
+    fun `wick only blends zero shade part`() {
+        val h = ReadinglanternHost()
+        h.dispatch(ReadinglanternEvent.SetWick(500f))
+        assertEquals(0f, h.state.illuminance, 0.0001f)
+        assertFalse(h.state.glaring)
+    }
 }

@@ -157,4 +157,23 @@ class ReadinginfirmaryHostTest {
         assertEquals(h.stats.successCount * 2, merged.successCount)
         assertTrue(ReadinginfirmaryStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：休养 + 投诉两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = host()
+        h.dispatch(InfirmaryEvent.Rest(0.4f))
+        h.dispatch(InfirmaryEvent.Complain)
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = host()
+        h.dispatch(InfirmaryEvent.Rest(0.4f))
+        h.dispatch(InfirmaryEvent.Complain)
+        h.dispatch(InfirmaryEvent.markHealthy)
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

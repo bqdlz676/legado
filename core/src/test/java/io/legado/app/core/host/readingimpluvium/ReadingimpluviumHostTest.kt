@@ -192,4 +192,21 @@ class ReadingimpluviumHostTest {
         val emptySnap = ReadingimpluviumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设面积 + 设挑出两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingimpluviumHost()
+        h.dispatch(ReadingimpluviumEvent.SetArea(15f))
+        h.dispatch(ReadingimpluviumEvent.SetOverhang(1250))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设面积 30、挑出未设取下限 200，反射度 = 30/30×0.5 + 200/2500×0.5 = 0.54。
+    @Test
+    fun `area only blends minimum overhang part`() {
+        val h = ReadingimpluviumHost()
+        h.dispatch(ReadingimpluviumEvent.SetArea(30f))
+        assertEquals(0.54f, h.state.reflection, 1e-4f)
+    }
 }
