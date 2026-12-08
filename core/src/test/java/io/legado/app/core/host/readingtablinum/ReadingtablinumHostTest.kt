@@ -160,4 +160,22 @@ class ReadingtablinumHostTest {
         val emptySnap = ReadingtablinumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设层数 + 设卷轴两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingtablinumHost()
+        h.dispatch(ReadingtablinumEvent.SetTiers(3))
+        h.dispatch(ReadingtablinumEvent.SetScrolls(200))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位层 3、卷轴未设取 10，可达 = (6−3)/5×0.4 + 10/400×0.6 = 0.24 + 0.015 = 0.255；卷轴未越 300 不判拥挤。
+    @Test
+    fun `tiers only blends minimum scroll part`() {
+        val h = ReadingtablinumHost()
+        h.dispatch(ReadingtablinumEvent.SetTiers(3))
+        assertEquals(0.255f, h.state.reach, 1e-4f)
+        assertFalse(h.state.crowded)
+    }
 }

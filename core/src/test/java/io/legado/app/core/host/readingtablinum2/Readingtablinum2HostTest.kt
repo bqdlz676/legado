@@ -159,4 +159,23 @@ class Readingtablinum2HostTest {
         assertEquals(a, Readingtablinum2Stats.Empty.merge(a))
         assertTrue(Readingtablinum2Stats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：上架 + 调采光两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = fresh()
+        h.dispatch(TablinumEvent.Place(2))
+        h.dispatch(TablinumEvent.SetLight(0.8f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：档数 5 上架 2 册未触顶，册数 2、落 Filling，不计钳制。
+    @Test
+    fun `partial place stays filling without clamp`() {
+        val h = fresh(TablinumSpec(shelfSlots = 5, lightLevel = 0.6f))
+        h.dispatch(TablinumEvent.Place(2))
+        assertEquals(2, h.state.volumes)
+        assertEquals(TablinumStage.Filling, h.stage)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

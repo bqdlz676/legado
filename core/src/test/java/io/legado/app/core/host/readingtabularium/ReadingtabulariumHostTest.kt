@@ -155,4 +155,22 @@ class ReadingtabulariumHostTest {
         val emptySnap = ReadingtabulariumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设柜列 + 设检索牌两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingtabulariumHost()
+        h.dispatch(ReadingtabulariumEvent.SetColumns(20))
+        h.dispatch(ReadingtabulariumEvent.SetTags(2000))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位柜列 20、检索牌未设取 0，速率 = 20/40×0.3 + 0/4000×0.7 = 0.15；检索牌未设前不判积压。
+    @Test
+    fun `columns only blends zero tag part`() {
+        val h = ReadingtabulariumHost()
+        h.dispatch(ReadingtabulariumEvent.SetColumns(20))
+        assertEquals(0.15f, h.state.lookupRate, 1e-4f)
+        assertFalse(h.state.backlogged)
+    }
 }

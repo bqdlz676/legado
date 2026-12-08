@@ -172,4 +172,21 @@ class ReadingterraceHostTest {
         assertEquals(ReadingterraceStage.Failed, h.stage)
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    // 主路径：设露台宽 + 设围板高两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingterraceHost()
+        h.dispatch(ReadingterraceEvent.SetWidth(1200f))
+        h.dispatch(ReadingterraceEvent.SetParapet(150f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位宽 1200、围板未设取 0，私密 = 0/300×0.7 + (1−1200/2000)×0.3 = 0.12；单设首字段路径只断言主指标数值。
+    @Test
+    fun `width only blends zero parapet part`() {
+        val h = ReadingterraceHost()
+        h.dispatch(ReadingterraceEvent.SetWidth(1200f))
+        assertEquals(0.12f, h.state.privacy, 0.0001f)
+    }
 }
