@@ -1,6 +1,7 @@
 package io.legado.app.core.host.linegrid
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -81,6 +82,21 @@ class LinegridHostTest {
         assertEquals(LinegridStage.Failed, h.stage)
         assertTrue(h.reason.isNotEmpty())
         assertEquals(1, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `non finite layout params fail and snapshot keeps finite height`() {
+        val h = LinegridHost()
+        h.dispatch(LinegridEvent.Layout(2, Float.POSITIVE_INFINITY, 16f, 0f, 0f, 1000L))
+        assertEquals(LinegridStage.Failed, h.stage)
+        assertFalse(h.state.contentHeight.isNaN())
+        h.dispatch(LinegridEvent.Reset)
+        h.dispatch(LinegridEvent.Layout(2, 20f, Float.NaN, 0f, 0f, 1000L))
+        assertEquals(LinegridStage.Failed, h.stage)
+        assertFalse(h.state.contentHeight.isNaN())
+        h.dispatch(LinegridEvent.Reset)
+        h.dispatch(LinegridEvent.Layout(2, 20f, 16f, Float.NEGATIVE_INFINITY, 0f, 1000L))
+        assertEquals(LinegridStage.Failed, h.stage)
     }
 
     @Test

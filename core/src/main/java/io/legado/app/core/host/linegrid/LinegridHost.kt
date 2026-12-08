@@ -45,6 +45,10 @@ class LinegridHost {
         nowMs: Long,
     ): GridState {
         if (stage == LinegridStage.Failed) return reject()
+        if (!lineHeight.isFinite() || !baseline.isFinite() || !firstDrop.isFinite() || !tailSpace.isFinite()) {
+            fail("排版参数含非有限浮点值：lineHeight=$lineHeight, baseline=$baseline, firstDrop=$firstDrop, tailSpace=$tailSpace")
+            return publish(nowMs)
+        }
         if (lineHeight <= 0f) {
             fail("行高非正：lineHeight=$lineHeight")
             return publish(nowMs)
