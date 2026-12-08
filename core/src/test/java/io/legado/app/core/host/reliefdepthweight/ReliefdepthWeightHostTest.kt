@@ -221,4 +221,23 @@ class ReliefdepthWeightHostTest {
         assertEquals(0, host.rankCallCount())
         assertEquals(0, host.invalidCallCount())
     }
+
+    @Test
+    fun `zero volume and hours stay valid at lower bound`() {
+        val host = ReliefdepthWeightHost()
+        val ranked = balancedRanked(host, listOf(piece("A", 0.0, 0.0)))
+        assertEquals(1, ranked.scores.size)
+        val a = ranked.scores.first { it.pieceId == "A" }
+        assertEquals(0.25, a.volumePart, 1e-6)
+        assertEquals(0.25, a.laborPart, 1e-6)
+        assertEquals(0.5, a.totalScore, 1e-6)
+    }
+
+    @Test
+    fun `topK equal to total size keeps all entries`() {
+        val host = ReliefdepthWeightHost()
+        val pieces = listOf(piece("A", 100.0, 10.0), piece("B", 200.0, 20.0))
+        val ranked = balancedRanked(host, pieces, 2)
+        assertEquals(2, ranked.topK.size)
+    }
 }

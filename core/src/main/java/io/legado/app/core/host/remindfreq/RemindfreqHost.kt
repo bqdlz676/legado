@@ -19,6 +19,8 @@ import io.legado.app.core.host.remindfreq.RemindfreqStats
  * - 四态 Ready / Degraded(有 invalid) / Empty(无样本) / Failed（判据⑥）。
  *
  * 边界兜底：负 nowMs 按 0 收；窗口外样本静默排除，不计非法。
+ *
+ * 收口取舍：档位阈值按活跃日数闭区间等号归属，5 日即每日、2 日即每三日，贴线不跨档；同日多次打开只计一个活跃日，避免同日重复打卡抬高档位；窗口外样本静默排除不计非法，未来与负值才记 invalid；平均间隔首尾跨度除以（活跃日 -1）向下取整，单活跃日间隔记 0 禁除零；nowMs 负值钳零并记 invalid，不读系统钟。
  */
 class RemindfreqHost {
 

@@ -147,4 +147,20 @@ class RemindfreqHostTest {
         assertEquals(0, snap["invalidCount"])
         assertEquals(1, snap["keptCount"])
     }
+
+    @Test
+    fun `five active days sits at daily lower bound`() {
+        val h = RemindfreqHost()
+        h.dispatch(RemindfreqEvent.Evaluate(nowMs, listOf(at(5), at(6), at(7), at(8), at(9))))
+        assertEquals(FreqBand.DAILY, h.state.band)
+        assertEquals(5, h.state.activeDays)
+    }
+
+    @Test
+    fun `two active days sits at every third lower bound`() {
+        val h = RemindfreqHost()
+        h.dispatch(RemindfreqEvent.Evaluate(nowMs, listOf(at(8), at(9))))
+        assertEquals(FreqBand.EVERY_THIRD_DAY, h.state.band)
+        assertEquals(2, h.state.activeDays)
+    }
 }

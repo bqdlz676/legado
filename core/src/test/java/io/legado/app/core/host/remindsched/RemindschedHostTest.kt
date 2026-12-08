@@ -154,4 +154,22 @@ class RemindschedHostTest {
         assertEquals(0, snap["invalidCount"])
         assertEquals(0, snap["pushedDndCount"])
     }
+
+    @Test
+    fun `zero hour and minute stay valid at lower bound`() {
+        val h = RemindschedHost()
+        h.dispatch(RemindschedEvent.Schedule(noon, 0, 0, 0, 0, 0, 0))
+        assertEquals(0, h.state.targetHour)
+        assertEquals(0, h.state.targetMinute)
+        assertEquals(0, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `hour twenty three and minute fifty nine stay valid at upper bound`() {
+        val h = RemindschedHost()
+        h.dispatch(RemindschedEvent.Schedule(noon, 23, 59, 0, 0, 0, 0))
+        assertEquals(23, h.state.targetHour)
+        assertEquals(59, h.state.targetMinute)
+        assertEquals(0, h.stats.invalidCount)
+    }
 }

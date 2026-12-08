@@ -3,6 +3,8 @@ package io.legado.app.core.host.resistfoldweight
 /**
  * 双权重排序 Host：归一化 → 双线性加权 → 贡献分解 → TopK 截取。
  * 适用条件：深度与耗靛均为非负相对值；同值批次按批次号升序兜底，保证排序确定可复现。
+ *
+ * 收口取舍：非法条目先剔出归一化样本，脏值不拉偏 min/max；耗靛先归一化再取反作为省靛效率，低耗靛才高分；退化区间取中位 FLAT_NORM 不除零；TopK 钳到 [1, 合法条数]，K 小于 1 取一、超量取全；得分下限保护不出现负分；同分按批次号升序兜底，两次排序顺序确定。
  */
 class ResistfoldweightHost {
 

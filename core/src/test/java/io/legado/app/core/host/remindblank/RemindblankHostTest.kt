@@ -139,4 +139,20 @@ class RemindblankHostTest {
         assertEquals(0, snap["invalidCount"])
         assertEquals(0, snap["permissionCount"])
     }
+
+    @Test
+    fun `zero unread stays valid at lower bound`() {
+        val h = RemindblankHost()
+        h.dispatch(RemindblankEvent.Assess(false, false, true, 0, 1_700_000_000_000L))
+        assertEquals(0, h.state.unread)
+        assertEquals(0, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `unread equal to cap keeps value without clamp`() {
+        val h = RemindblankHost()
+        h.dispatch(RemindblankEvent.Assess(false, false, true, 999, 1_700_000_000_000L))
+        assertEquals(999, h.state.unread)
+        assertEquals(0, h.stats.invalidCount)
+    }
 }
