@@ -138,4 +138,43 @@ class FurrowBlankHostTest {
         assertEquals(1, aggregator.countOf(BlankCase.ZERO_DEPTH))
         assertEquals(1, stats.resolvedCount)
     }
+
+    @Test
+    fun `边界等值入参正常字段报告状态归类`() {
+        val lo = host.resolve(BlankSpec(10.0, 0.5, 1.0))
+        assertEquals(BlankCase.NORMAL, lo.case)
+        val hi = host.resolve(BlankSpec(500.0, 30.0, 300.0))
+        assertEquals(BlankCase.NORMAL, hi.case)
+
+        val reports = host.fieldReports(BlankSpec(null, Double.NaN, 0.0))
+        assertEquals(FieldState.MISSING, reports[0].state)
+        assertEquals(FieldState.NON_FINITE, reports[1].state)
+        assertEquals(FieldState.NON_POSITIVE, reports[2].state)
+    }
+
+    @Test
+    fun `混合批次回落占比字段分布与去重案例清单复算`() {
+        val outcomes = host.resolveBatch(
+            listOf(
+                BlankSpec(60.0, 2.0, 24.0),
+                BlankSpec(null, 2.0, 24.0),
+                BlankSpec(60.0, 0.0, 24.0),
+                BlankSpec(9999.0, 2.0, 24.0)
+            )
+        )
+        val aggregator = BlankStatsAggregator()
+        aggregator.addAll(outcomes)
+        val stats = aggregator.summarize()
+        assertEquals(4, stats.total)
+        assertEquals(1, stats.resolvedCount)
+        assertEquals(3, stats.fallbackCount)
+        assertEquals(0.75, stats.fallbackRatio, 1e-9)
+        assertEquals(2, aggregator.fallbackFieldTotal())
+        assertEquals(1, aggregator.countOfField(BlankField.DIAMETER))
+        assertEquals(1, aggregator.countOfField(BlankField.DEPTH))
+        assertEquals(
+            listOf(BlankCase.BLANK_DISK, BlankCase.ZERO_DEPTH, BlankCase.OVERSIZE),
+            host.fallbackCasesHit(outcomes)
+        )
+    }
 }

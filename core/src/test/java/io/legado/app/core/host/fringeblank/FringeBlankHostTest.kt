@@ -176,4 +176,36 @@ class FringeBlankHostTest {
         assertTrue(result.normalizedWidthM.isFinite())
         assertTrue(result.message.isNotEmpty())
     }
+
+    /** 上限边界值：恰等于上限不被再钳制，原样保留；轻重级别回查。 */
+    @Test
+    fun upperLimitValuesKeptAndSeverityTagged() {
+        val result = host.resolve(FringeBlankInput(OVERSIZE, 10.0, 50.0, 2000.0))
+        assertEquals(10.0, result.normalizedWidthM, 1.0e-9)
+        assertEquals(50.0, result.normalizedHeightMm, 1.0e-9)
+        assertEquals(2000.0, result.normalizedDensityPerM, 1.0e-9)
+
+        val light = host.resolve(FringeBlankInput(EMPTY_WIDTH, 0.0, 12.0, 400.0))
+        assertEquals(1, light.severity)
+        val severe = host.resolve(FringeBlankInput(NEGATIVE_HEIGHT, 2.0, -6.0, 400.0))
+        assertEquals(2, severe.severity)
+    }
+
+    /** 批次占比：两类各计，百分比按总量摊分，恢复率为全恢复。 */
+    @Test
+    fun batchTallyPercentagesAndRecoveryRate() {
+        val inputs = listOf(
+            FringeBlankInput(EMPTY_WIDTH, 0.0, 12.0, 400.0),
+            FringeBlankInput(EMPTY_WIDTH, 0.0, 12.0, 400.0),
+            FringeBlankInput(OVERSIZE, 12.0, 80.0, 3000.0)
+        )
+        val tally = stats.summarize(inputs)
+        assertEquals(3, tally.totalCount)
+        assertEquals(3, tally.recoveredCount)
+        assertEquals(0, tally.rejectedCount)
+        assertEquals(1.0, tally.recoveryRate, 1.0e-9)
+        assertEquals(listOf(2, 0, 0, 0, 1, 0), tally.kindCounts)
+        assertEquals(2.0 / 3.0, tally.kindPercentages[0], 1.0e-9)
+        assertEquals(1.0 / 3.0, tally.kindPercentages[4], 1.0e-9)
+    }
 }

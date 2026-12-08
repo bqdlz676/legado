@@ -210,4 +210,45 @@ class FrostGlassHostTest {
         assertEquals(FrostGlassStage.Failed, h.stage)
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `阈值恰十六不降档边界上限保留不钳制`() {
+        val atThreshold = host()
+        atThreshold.dispatch(FrostGlassEvent.SetMode(GlassMode.MEDIUM))
+        atThreshold.dispatch(FrostGlassEvent.SetSpec(GlassSpec(16f, 0.20f, 1.20f, 0.10f)))
+        assertEquals(GlassMode.MEDIUM, atThreshold.state.mode)
+        assertEquals(0, atThreshold.stats.autoDownCount)
+
+        val bounds = host()
+        bounds.dispatch(FrostGlassEvent.SetMode(GlassMode.MEDIUM))
+        bounds.dispatch(FrostGlassEvent.SetSpec(GlassSpec(32f, 0.50f, 1.50f, 0.20f)))
+        assertEquals(32f, bounds.state.spec.blurRadiusDp, eps)
+        assertEquals(0.50f, bounds.state.spec.tintAlpha, eps)
+        assertEquals(1.50f, bounds.state.spec.saturate, eps)
+        assertEquals(0, bounds.stats.clampedCount)
+    }
+
+    @Test
+    fun `综合批次覆盖回落恢复降档计数回查`() {
+        val h = host()
+        h.dispatch(FrostGlassEvent.SetMode(GlassMode.MEDIUM))
+        h.dispatch(FrostGlassEvent.SetSpec(GlassSpec(9f, 0.22f, 1.18f, 0.16f)))
+        h.dispatch(FrostGlassEvent.SetSupported(false))
+        h.dispatch(FrostGlassEvent.SetSupported(true))
+        h.dispatch(FrostGlassEvent.SetSpec(GlassSpec(18f, 0.22f, 1.18f, 0.16f)))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(5, s.successCount)
+        assertEquals(1, s.overriddenCount)
+        assertEquals(1, s.fallbackCount)
+        assertEquals(1, s.autoDownCount)
+        assertEquals(0, s.cachedCount)
+        assertEquals(0, s.clampedCount)
+        assertEquals(0, s.rejectedCount)
+        assertEquals(0, s.invalidCount)
+
+        h.dispatch(FrostGlassEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(FrostGlassStage.Empty, h.stage)
+    }
 }
