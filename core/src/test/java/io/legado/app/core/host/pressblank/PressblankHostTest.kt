@@ -135,4 +135,20 @@ class PressblankHostTest {
         assertEquals(PressblankStage.Empty, h.stage)
         assertEquals(0, h.stats.finishedCount)
     }
+
+    @Test
+    fun `x at edge band boundary stays in body`() {
+        val h = host()
+        h.probe(24, 500, 1080, 1920, 24, 80, 60, 0L)
+        assertEquals(PressblankZone.BLANK_BODY, h.state.zone)
+        assertTrue(h.state.actionable)
+    }
+
+    @Test
+    fun `y at decor top boundary stays in body`() {
+        val h = host()
+        h.probe(540, 80, 1080, 1920, 24, 80, 60, 0L)
+        assertEquals(PressblankZone.BLANK_BODY, h.state.zone)
+        assertTrue(h.state.actionable)
+    }
 }

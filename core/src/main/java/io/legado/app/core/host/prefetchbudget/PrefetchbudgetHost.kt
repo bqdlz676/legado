@@ -8,6 +8,8 @@ package io.legado.app.core.host.prefetchbudget
  * - 档位映射：>=3072 充裕（5 章 / 不压缩）；>=1024 正常（3 章 / 轻压缩）；
  *   >=256 紧张（1 章 / 强压缩）；否则告急（0 章 / 强压缩）；
  * - 紧张与告急档落 Degraded 并留痕 TIERED；其余档位 Ready。
+ *
+ * 收口取舍：原始内存与预留任一为负进 Failed 留痕；扣减预留后余量为负同样 Failed，扣减后为零不判负；档位阈值按整数 KB 等号归属，贴线归较高一档；紧张 / 告急落 Degraded 并记 TIERED，充裕 / 正常 Ready；nowMs 注入透传，不读系统钟；累计统计不参与判定。
  */
 class PrefetchbudgetHost {
 

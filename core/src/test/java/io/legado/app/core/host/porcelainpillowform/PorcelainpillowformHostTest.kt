@@ -145,4 +145,19 @@ class PorcelainpillowformHostTest {
         assertEquals(r1.area, r2.area, 1e-9)
         assertEquals(r1.valid, r2.valid)
     }
+
+    @Test
+    fun `dimensions at upper bound stay valid`() {
+        val r = host.evaluate(PILLOW_LENGTH_MAX, PILLOW_WIDTH_MAX, PILLOW_HEIGHT_MAX)
+        assertTrue(r.valid)
+        assertEquals(ERR_OK, r.errorCode)
+    }
+
+    @Test
+    fun `aspect ratio at square and long thresholds stays inclusive`() {
+        val square = host.evaluate(12.0, 10.0, 8.0)
+        assertEquals(SHAPE_SQUARE, square.shapeLabel)
+        val long = host.evaluate(18.0, 10.0, 8.0)
+        assertEquals(SHAPE_LONG, long.shapeLabel)
+    }
 }

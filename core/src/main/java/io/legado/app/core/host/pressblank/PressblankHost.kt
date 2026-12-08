@@ -15,6 +15,8 @@ import io.legado.app.core.host.pressblank.PressblankStats
  * - 每区给稳定文案键与可读提示；仅正文空白间隙声明可接续动作；
  * - 尺寸非正、带宽为负、时刻为负：落对应拒收或非法态，不抛异常；
  * - 四态 Ready / Degraded(有损耗) / Empty(无样本) / Failed(非法入参)。
+ *
+ * 收口取舍：分区判定先越界、再页边、再装饰、余归正文，命中唯一可对账；坐标与带宽闭区间按等号归属，贴线不跨入邻区；尺寸非正、带宽为负、时刻为负落非法拒收不抛异常；仅正文间隙声明可接续动作；有拒收 / 损耗即 Degraded，纯正文 Ready；Failed 落定不被常规事件覆盖。
  */
 class PressblankHost {
 
