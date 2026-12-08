@@ -17,7 +17,10 @@ class DotfieldHost {
     private var last: FieldState = FieldState(0, 0, 0, 0, 0, 0L, 0, 0, false, FieldKind.None, "", "", "")
     private var lastMark: FieldMark = FieldMark.OK
 
-    /** 投递一个判定事件，返回版心只读快照。 */
+    /**
+     * 投递一个判定事件，返回版心只读快照。
+     * 事件先归入判定或复位两条支路，判定前先累计 gauges 并登记时间戳，统计与点阵口径解耦，复位只清轨迹不清累计。
+     */
     fun accept(event: FieldEvent): FieldState = when (event) {
         is FieldEvent.Gauge -> gauge(event.pageWidth, event.pageHeight, event.pitch, event.nowMs)
         is FieldEvent.Reset -> onReset()

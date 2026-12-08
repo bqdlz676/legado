@@ -18,7 +18,10 @@ class DotstepHost {
     private var last: StepState = StepState(0, 0, 0, false, 0, StepKind.None, "", "", "")
     private var lastMark: StepMark = StepMark.OK
 
-    /** 投递一个判定事件，返回间距只读快照。 */
+    /**
+     * 投递一个判定事件，返回间距只读快照。
+     * 事件先归入判定或复位两条支路，判定前先累计 gauges 并登记时间戳，统计与净距口径解耦，复位只清轨迹不清累计。
+     */
     fun accept(event: StepEvent): StepState = when (event) {
         is StepEvent.Gauge -> gauge(event.pitch, event.diameter, event.nowMs)
         is StepEvent.Reset -> onReset()

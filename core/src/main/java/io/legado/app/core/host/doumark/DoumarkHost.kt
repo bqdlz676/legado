@@ -8,6 +8,10 @@ package io.legado.app.core.host.doumark
  */
 class DoumarkHost {
 
+    /**
+     * 渲染入口：先拦空原文与空标注，越界位置先剔除再按原文位置升序一次拼装。
+     * 位置按原文坐标排序后再插，不边插边改坐标，避免后插的标注把前序位置顶漂；越界件计入丢弃但不崩。
+     */
     fun apply(input: DoumarkInput, mark: Char = MARK_COMMA): DoumarkResult {
         if (input.text.isEmpty()) {
             return DoumarkResult.Failed(CODE_EMPTY_TEXT, KEY_EMPTY_TEXT)

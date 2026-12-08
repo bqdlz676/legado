@@ -180,4 +180,24 @@ class DotfieldHostTest {
         assertEquals(1, snap["invalid"])
         assertEquals(1700000000004L, snap["lastStamp"])
     }
+
+    // 对账 · 复位只清轨迹，累计检查次数与最近时间戳保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.gauge(120, 90, 30, 7L)
+        h.accept(FieldEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["gauges"])
+        assertEquals(7L, snap["lastStamp"])
+    }
+
+    // 对账 · 横向不足一点时总点数为零，不足一点计数进统计。
+    @Test
+    fun `narrow total dots zero and narrow count`() {
+        val h = host()
+        val s = h.gauge(20, 90, 30, 1L)
+        assertEquals(0L, s.totalDots)
+        assertEquals(1, h.stats().snapshot()["narrow"])
+    }
 }

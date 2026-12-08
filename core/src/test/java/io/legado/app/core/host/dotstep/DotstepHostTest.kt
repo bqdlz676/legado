@@ -165,4 +165,24 @@ class DotstepHostTest {
         assertEquals(1, snap["invalid"])
         assertEquals(1700000000005L, snap["lastStamp"])
     }
+
+    // 对账 · 复位只清轨迹，累计检查次数与最近时间戳保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.gauge(30, 10, 7L)
+        h.accept(StepEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["gauges"])
+        assertEquals(7L, snap["lastStamp"])
+    }
+
+    // 对账 · 粘连件仍给出保两净距的建议点径，粘连计数进统计。
+    @Test
+    fun `touched suggested diameter and touched count`() {
+        val h = host()
+        val s = h.gauge(30, 30, 1L)
+        assertEquals(28, s.suggestedDiameter)
+        assertEquals(1, h.stats().snapshot()["touched"])
+    }
 }
