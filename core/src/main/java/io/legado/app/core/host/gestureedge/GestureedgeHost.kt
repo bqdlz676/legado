@@ -62,7 +62,8 @@ class GestureedgeHost {
     /** 是否完成过至少一次探测。 */
     private var probedOnce: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：先累计事件总数，再按封闭集合分发到探测 / 配置 / 复位。
+     * 为什么单设入口：壳层只发事件不直改内部字段，保证探测与配置共用同一套计数口径。 */
     fun dispatch(event: EdgeEvent): EdgeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

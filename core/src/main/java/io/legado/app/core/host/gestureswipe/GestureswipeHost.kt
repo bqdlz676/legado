@@ -62,7 +62,8 @@ class GestureswipeHost {
     /** 是否完成过至少一次成功分析。 */
     private var analyzedOnce: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：先累计事件总数，再按封闭集合分发到采样 / 配置 / 分析 / 复位。
+     * 为什么单设入口：壳层只发事件不直改采样点列表与阈值，保证各类动作共用同一计数口径。 */
     fun dispatch(event: SwipeEvent): SwipeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
