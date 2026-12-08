@@ -126,12 +126,20 @@ class CoatHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = CoatHost()
-    }
 
-    private val COAT_MIN: Double = 0.0
-    private val COAT_MAX: Double = 7.0
-    private val DAMP_MIN: Double = 0.0
-    private val DAMP_MAX: Double = 2.5
-    private val CRUSTED_FLAG: Double = 5.25
-    private val HUMID_FLAG: Double = 1.75
+        // 为什么放在 companion：const 只允许顶层/命名对象/companion，类体实例属性不能加 const；
+        // 这些是编译期边界常量，不随实例变化，收敛到 companion 既合法又不重复建字段。
+        /** 沉积厚度区间下界。 */
+        private const val COAT_MIN: Double = 0.0
+        /** 沉积厚度区间上界。 */
+        private const val COAT_MAX: Double = 7.0
+        /** 湿度区间下界。 */
+        private const val DAMP_MIN: Double = 0.0
+        /** 湿度区间上界。 */
+        private const val DAMP_MAX: Double = 2.5
+        /** 结壳判定线：coat >= 5.25 置 crusted。 */
+        private const val CRUSTED_FLAG: Double = 5.25
+        /** 潮湿判定线：damp >= 1.75 置 humid。 */
+        private const val HUMID_FLAG: Double = 1.75
+    }
 }
