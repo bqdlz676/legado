@@ -25,15 +25,20 @@ data class CocoonBoilModel(
     val samples: List<CocoonBoilSample>
 ) {
 
-    /** 由纯温度列表构造模型，时间标注留空。 */
-    constructor(batchId: String, temperatures: List<Double>) :
-        this(batchId, temperatures.map { CocoonBoilSample("", it) })
-
     /** 批量取出温度序列，供汇总逐点判定。 */
     val temperatures: List<Double>
         get() = samples.map { it.temperature }
 
     companion object {
+        /**
+         * 由纯温度列表构造模型，时间标注留空。
+         *
+         * 为什么是工厂而不是第二构造器：`(String, List<CocoonBoilSample>)` 与 `(String, List<Double>)`
+         * 擦除后同为 `<init>(String, List)`，Kotlin 会报 Platform declaration clash（CI 实证）。
+         * 适用：凡两种元素类型的同形集合入参，一律在主构造器保留强类型版本，弱类型入口走命名工厂。
+         */
+        fun fromTemperatures(batchId: String, temperatures: List<Double>): CocoonBoilModel =
+            CocoonBoilModel(batchId, temperatures.map { CocoonBoilSample("", it) })
         /** 一阶（选茧）上界：低于 25.0°C 停留在选茧段。 */
         const val EDGE_SELECT = 25.0
 
