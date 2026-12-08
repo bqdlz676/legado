@@ -141,4 +141,50 @@ class LashJointStepHostTest {
         assertEquals(listOf(2.0, 4.0, 6.0, 8.0), LashJointStepHost.boundaries())
         assertTrue(LashJointStepHost.ownershipText().contains("归低阶"))
     }
+
+    @Test
+    fun `非正根数耗工回零`() {
+        assertEquals(0.0, LashJointStepHost.estimateLabor(LashJointStage.SHAVE, -1), 1e-9)
+        assertEquals(0.0, LashJointStepHost.estimateLabor(LashJointStage.SHAVE, 0), 1e-9)
+    }
+
+    @Test
+    fun `正常耗工为每根耗工乘根数`() {
+        assertEquals(3.0, LashJointStepHost.estimateLabor(LashJointStage.SHAVE, 3), 1e-9)
+    }
+
+    @Test
+    fun `递减工序序列判非单调`() {
+        assertFalse(LashJointStepHost.isMonotonic(listOf(3, 2, 1)))
+    }
+
+    @Test
+    fun `瓶颈阶取压料最多工序`() {
+        val results = listOf(
+            LashJointStepHost.classify(3.0),
+            LashJointStepHost.classify(3.0),
+            LashJointStepHost.classify(1.0)
+        )
+        assertEquals(LashJointStage.SHAVE, LashJointStepHost.bottleneck(results))
+    }
+
+    @Test
+    fun `非法占比为非法条数比总数`() {
+        val results = listOf(
+            LashJointStepHost.classify(3.0),
+            LashJointStepHost.classify(1.0),
+            LashJointStepHost.classify(-1.5)
+        )
+        assertEquals(1.0 / 3.0, LashJointStepStatsHost.invalidRatio(results), 1e-9)
+    }
+
+    @Test
+    fun `阶内平均竹径按该阶合法料折算`() {
+        val results = listOf(
+            LashJointStepHost.classify(3.0),
+            LashJointStepHost.classify(3.0),
+            LashJointStepHost.classify(1.0)
+        )
+        assertEquals(3.0, LashJointStepStatsHost.meanDiameterOfStage(results, LashJointStage.SHAVE), 1e-9)
+    }
 }

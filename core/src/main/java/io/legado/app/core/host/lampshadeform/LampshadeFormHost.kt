@@ -12,7 +12,11 @@ import kotlin.math.sin
  */
 class LampshadeFormHost {
 
-    /** 主入口：高 / 径 / 孔 → 遮光角、照度衰减率、均匀度。 */
+    /**
+     * 主入口：高 / 径 / 孔 → 遮光角、照度衰减率、均匀度。
+     * 为什么六道闸与几何折算收口在本入口：非有限/负向/零径/超孔/零高/超量程的先后拦截顺序只随本入口固定，
+     * 外部不就地改尺寸口径，保证同一入参重复评估错误码与几何值一致，非法件落成带错误码的确定快照。
+     */
     fun evaluate(heightMm: Double, diameterMm: Double, apertureMm: Double): LampshadeFormModel {
         // 第一道闸：NaN/Inf 会让任何算术扩散成 NaN，必须在入口拦下，不进几何公式。
         if (!heightMm.isFinite() || !diameterMm.isFinite() || !apertureMm.isFinite()) {

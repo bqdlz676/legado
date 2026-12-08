@@ -37,6 +37,8 @@ class LanternFormHost {
     /**
      * 推算一组形制参数。
      * 校验不通过时直接回落 invalid 对象，派生量不做半成品计算。
+     * 为什么校验与派生收口在本入口：弦长、竹篾总长、糊纸面积与通量只随本入口闭式推算，外部不就地改几何口径，
+     * 保证同一入参重复推算用料一致，非法件落成派生量全零的确定对象。
      */
     fun compute(input: LanternFormInput): LanternFormResult {
         val code = validate(input)
