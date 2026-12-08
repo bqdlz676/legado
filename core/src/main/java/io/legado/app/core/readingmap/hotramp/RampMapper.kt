@@ -14,6 +14,9 @@ object RampMapper {
     /**
      * 映射入口。
      *
+     * 为什么收口在本入口：格内强度与档表只由上层注入，本入口不就地改写；落档取色只随
+     * 本入口推进，同输入重复映射结论一致。
+     *
      * @param value 格内强度
      * @param stops 升序色阶档表（[RampStop.minValue] 单调不减）
      */
