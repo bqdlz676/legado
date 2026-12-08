@@ -345,7 +345,7 @@ class CurlAnalyzeUrlConverterTest {
     fun `unclosed shell quotes are rejected`() {
         val input = """curl 'https://example.com"""
 
-        assertTrue(CurlAnalyzeUrlConverter.looksLikeCurl(input))
+        assertEquals(true, CurlAnalyzeUrlConverter.looksLikeCurl(input))
         assertFailure(ErrorReason.INVALID_CURL) {
             CurlAnalyzeUrlConverter.curlToAnalyzeUrl(input)
         }

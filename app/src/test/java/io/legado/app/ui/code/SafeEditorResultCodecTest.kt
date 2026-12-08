@@ -34,7 +34,7 @@ class SafeEditorResultCodecTest {
 
         assertEquals(text, result?.text)
         assertEquals(17, result?.cursorPosition)
-        assertTrue(result?.dirty == true)
+        assertEquals(true, result?.dirty)
     }
 
     @Test
@@ -89,7 +89,7 @@ class SafeEditorResultCodecTest {
 
         assertEquals("changed\n", resolved?.text)
         assertEquals(8, resolved?.cursorPosition)
-        assertTrue(resolved?.dirty == true)
+        assertEquals(true, resolved?.dirty)
     }
 
     @Test
@@ -180,7 +180,7 @@ class SafeEditorResultCodecTest {
         val beforeFormat = content.toString()
 
         content.replace(0, content.length, "function demo() { return 1; }")
-        assertTrue(content.canUndo())
+        assertEquals(true, content.canUndo())
         content.undo()
         assertEquals(beforeFormat, content.toString())
         content.undo()

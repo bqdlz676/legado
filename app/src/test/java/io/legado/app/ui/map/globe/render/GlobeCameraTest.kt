@@ -26,7 +26,7 @@ class GlobeCameraTest {
     @Test
     fun `正面方向可见且深度为正`() {
         val p = camera.project(Vec3.UNIT_Z)
-        assertTrue("正面应可见", p.visible)
+        assertEquals(true, p.visible, "正面应可见")
         assertTrue("深度应为正", p.depth > 0f)
         assertEquals(500f, p.x, 1e-2f)
         // UNIT_Z 经地轴 23.5° 倾斜后纵向偏离屏幕中心（y≈579.7）；x 不受绕 X 轴倾斜影响仍居中。
@@ -38,7 +38,7 @@ class GlobeCameraTest {
     fun `背面方向深度为负且不可见`() {
         val p = camera.project(Vec3(0.0, 0.0, -1.0))
         assertTrue("背面深度应为负", p.depth < 0f)
-        assertTrue("背面不可见", !p.visible)
+        assertEquals(false, p.visible, "背面不可见")
     }
 
     @Test

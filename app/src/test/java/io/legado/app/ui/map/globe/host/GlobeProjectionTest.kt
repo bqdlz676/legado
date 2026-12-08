@@ -2,11 +2,9 @@ package io.legado.app.ui.map.globe.host
 
 import io.legado.app.ui.map.globe.math.Vec3
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
 
 /**
  * 宿主投影器单测（纯 JVM）：正面 / 背面剔除、圆盘边界、反投影往返、数值有限性、
@@ -26,26 +24,25 @@ class GlobeProjectionTest {
     @Test
     fun `正面方向可见且落在圆盘半径内`() {
         val p = projection.project(Vec3.UNIT_Z)
-        assertTrue("正面应可见", p.visible)
-        assertTrue("深度应为正", p.depth > 0f)
-        val cx = 500f
-        val cy = 500f
-        assertTrue(abs(p.x - cx) <= 200f + 1e-3f)
-        assertTrue(abs(p.y - cy) <= 200f + 1e-3f)
+        assertEquals(true, p.visible, "正面应可见")
+        // UNIT_Z 绕 X 倾 23.5° 后 x 分量为 0，水平回圆心；y 分量 = -sin(23.5°)，屏幕 y 取反下移；深度 = cos(23.5°)。
+        assertEquals(500f, p.x, 1e-2f)
+        assertEquals(579.75f, p.y, 1e-2f)
+        assertEquals(0.91706f, p.depth, 1e-4f)
     }
 
     @Test
     fun `背面方向剔除不可见`() {
         val p = projection.project(Vec3(0.0, 0.0, -1.0))
         assertTrue("背面深度应为负", p.depth < 0f)
-        assertTrue("背面不可见", !p.visible)
+        assertEquals(false, p.visible, "背面不可见")
     }
 
     @Test
     fun `反投影圆盘中心往返一致`() {
-        val dir = projection.unproject(500f, 500f)
-        assertNotNull(dir)
-        val back = projection.project(dir!!)
+        val dir = requireNotNull(projection.unproject(500f, 500f))
+        assertEquals(1.0, dir.length, 1e-6)
+        val back = projection.project(dir)
         assertEquals(500f, back.x, 1e-2f)
         assertEquals(500f, back.y, 1e-2f)
     }
@@ -72,8 +69,8 @@ class GlobeProjectionTest {
     @Test
     fun `地轴倾斜确实施加到模型法线`() {
         val tilted = projection.transform(Vec3.UNIT_Y)
-        // 绕 X 轴倾斜 23.5° 后，Y 轴方向会带上 Z 分量，不再是纯 Y。
-        assertTrue(abs(tilted.z) > 1e-6)
+        // 绕 X 轴倾斜 23.5° 后，Y 轴 z 分量 = sin(23.5°) ≈ 0.398749，旋转不改变长度。
+        assertEquals(0.398749, tilted.z, 1e-6)
         assertEquals(1.0, tilted.length, 1e-6)
     }
 
@@ -81,7 +78,7 @@ class GlobeProjectionTest {
     fun `偏航俯仰改变投影方位`() {
         val rotated = GlobeProjection(1000f, 1000f, 200f, yawDeg = 90.0, pitchDeg = 0.0)
         val p = rotated.project(Vec3.UNIT_Z)
-        // 绕 Y 转 90° 后原 Z 方向落到屏幕侧方，不应仍在圆心。
-        assertTrue(abs(p.x - 500f) > 1f)
+        // 倾斜后 z 分量 = cos(23.5°)≈0.91706，绕 Y 转 90° 落到 x 方向：x = 500 + 200·0.91706。
+        assertEquals(683.412f, p.x, 1e-2f)
     }
 }

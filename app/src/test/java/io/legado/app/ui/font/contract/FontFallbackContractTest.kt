@@ -3,7 +3,6 @@ package io.legado.app.ui.font.contract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -50,8 +49,8 @@ class FontFallbackContractTest {
 
     @Test
     fun `positive missing glyphs triggers fallback`() {
-        assertTrue(shouldFallback("Noto Serif", 3))
-        assertTrue(shouldFallback("", 1))
+        assertEquals(true, shouldFallback("Noto Serif", 3))
+        assertEquals(true, shouldFallback("", 1))
     }
 
     @Test
