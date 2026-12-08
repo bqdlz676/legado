@@ -43,11 +43,15 @@ class CrossingBenchTest {
     fun `单回合主循环在预算内`() {
         repeat(WARM_ROUNDS) { CampaignController.demo().step() }
 
+        // 计时口径：demo() 内部是 load(CHISHUI_JSON)，把它塞进计时区间就成了量「构造+一步」。
+        // 故 20 个 controller 全部在计时区间外先造好，区间内只跑真实 step()。
+        val controllers = List(20) { CampaignController.demo() }
+
         // 多批次取最优批次，排除共享 CI 的 GC/调度偶发停顿；预算不放宽（仍 5ms）。
         var best = Double.MAX_VALUE
-        repeat(20) {
+        for (controller in controllers) {
             val start = System.nanoTime()
-            repeat(50) { CampaignController.demo().step() }
+            repeat(50) { controller.step() }
             val perCall = (System.nanoTime() - start) / 1_000_000.0 / 50.0
             if (perCall < best) best = perCall
         }
