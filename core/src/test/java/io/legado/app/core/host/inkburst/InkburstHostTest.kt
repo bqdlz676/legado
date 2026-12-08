@@ -160,4 +160,22 @@ class InkburstHostTest {
         assertEquals(0, h.state.spec.count)
         assertFalse(h.state.clamped)
     }
+
+    @Test
+    fun `failed reason names hard coordinate boundary`() {
+        val h = InkburstHost()
+        h.dispatch(InkburstEvent.SetBurst(cx = 300_000, cy = 0, strength = 100, count = 4))
+        assertTrue(h.reason.contains("硬边界"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and particles`() {
+        val h = InkburstHost()
+        h.dispatch(InkburstEvent.SetBurst(cx = 300_000, cy = 0, strength = 100, count = 4))
+        h.dispatch(InkburstEvent.Reset)
+        assertEquals(InkburstStage.Empty, h.stage)
+        assertEquals("", h.reason)
+        assertEquals(InkburstMark.PLAIN, h.lastMark)
+        assertTrue(h.state.particles.isEmpty())
+    }
 }

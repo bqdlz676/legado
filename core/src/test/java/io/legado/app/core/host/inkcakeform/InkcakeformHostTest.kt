@@ -1,6 +1,7 @@
 package io.legado.app.core.host.inkcakeform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -172,5 +173,46 @@ class InkcakeformHostTest {
         val note = InkcakeformHost.describe(outcome)
         assertNotNull(note)
         assertTrue(note.startsWith("未入墨"))
+    }
+
+    // 纯函数直测：体积 / 饱和墨量 / 浓度 / 干湿比 / 蒸发 / 每毫升字数 / 可写字数均给具体值。
+    @Test
+    fun pureHelpersReturnConcreteValues() {
+        val shape = CakeShape(10.0, 10.0, 5.0)
+        assertEquals(500.0, InkcakeformHost.cakeVolume(shape), 1e-9)
+        assertEquals(250.0, InkcakeformHost.releasedInkVolume(shape, 30.0), 1e-9)
+        assertEquals(250.0 / 252.0, InkcakeformHost.concentrationOf(250.0, 2.0), 1e-9)
+        assertEquals(1.0, InkcakeformHost.concentrationOf(250.0, 0.0), 1e-9)
+        assertEquals(0.0, InkcakeformHost.concentrationOf(0.0, 0.0), 1e-9)
+        assertEquals(125.0, InkcakeformHost.dryWetRatio(250.0, 2.0), 1e-9)
+        assertEquals(0.0, InkcakeformHost.dryWetRatio(250.0, 0.0), 1e-9)
+        assertEquals(0.01, InkcakeformHost.evaporationOf(0.0), 1e-9)
+        assertEquals(0.014, InkcakeformHost.evaporationOf(100.0), 1e-9)
+        assertEquals(120.0, InkcakeformHost.charsPerMl(1.0, 0.0), 1e-9)
+        assertEquals(240.0, InkcakeformHost.writableCharsOf(2.0, 1.0, 0.0), 1e-9)
+        assertTrue(InkcakeformHost.isValid(shape, GrindRecord(30.0, 2.0)))
+        assertFalse(InkcakeformHost.isValid(shape, GrindRecord(-1.0, 2.0)))
+    }
+
+    // Stats 助手：合法率 / 极差 / 高带占比 / 分档文案 / 批次对比均给具体值。
+    @Test
+    fun statsHelpersBandRatioAndSpreadConcrete() {
+        val high = FormOutcome(true, 0, "ok", FormMeasure(0.9, 100.0, 0.1))
+        val low = FormOutcome(true, 0, "ok", FormMeasure(0.2, 40.0, 0.2))
+        val invalid = FormOutcome(false, 1, "x", FormMeasure(0.0, 0.0, 0.0))
+        val outcomes = listOf(high, low, invalid)
+        assertEquals(2.0 / 3.0, InkcakeformStats.validRatio(outcomes), 1e-9)
+        assertEquals(0.7, InkcakeformStats.concentrationSpread(outcomes), 1e-9)
+        assertEquals(0.1, InkcakeformStats.evaporationSpread(outcomes), 1e-9)
+        assertEquals(0.5, InkcakeformStats.highBandShare(outcomes), 1e-9)
+        assertTrue(InkcakeformStats.isHighBand(0.7))
+        assertFalse(InkcakeformStats.isHighBand(0.69))
+        assertEquals("浓墨带", InkcakeformStats.bandLabel(0.7))
+        assertEquals("中墨带", InkcakeformStats.bandLabel(0.5))
+        assertEquals("淡墨带", InkcakeformStats.bandLabel(0.2))
+        val highSummary = InkcakeformStats.summarize(listOf(high))
+        val lowSummary = InkcakeformStats.summarize(listOf(low))
+        assertEquals(1, InkcakeformStats.compareByConcentration(highSummary, lowSummary))
+        assertEquals(0.0, InkcakeformStats.validRatio(emptyList()), 1e-9)
     }
 }

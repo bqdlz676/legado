@@ -175,4 +175,22 @@ class InkcadmiumorangeHostTest {
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("successCount"))
     }
+
+    @Test
+    fun `failed reason names red field`() {
+        val h = host()
+        red(h, Float.NaN)
+        assertTrue(h.reason!!.contains("镉红"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        red(h, 0.6f)
+        yellow(h, Float.POSITIVE_INFINITY)
+        h.dispatch(CadmiumorangeEvent.Reset)
+        assertEquals(CadmiumorangeStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(CadmiumorangeMark.PLAIN, h.lastMark)
+    }
 }

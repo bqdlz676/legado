@@ -194,4 +194,23 @@ class InkCadmiumorange2HostTest {
         assertFalse(h.state.muddy)
         assertEquals(0, h.stats.muddyCount)
     }
+
+    @Test
+    fun `failed reason names cadmium field`() {
+        val h = InkCadmiumorange2Host()
+        h.dispatch(Inkcadmiumorange2Event.SetCharge(9))
+        h.dispatch(Inkcadmiumorange2Event.SetCadmium(Float.NaN))
+        assertTrue(h.reason!!.contains("镉比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkCadmiumorange2Host()
+        h.dispatch(Inkcadmiumorange2Event.SetCharge(9))
+        h.dispatch(Inkcadmiumorange2Event.SetCadmium(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkcadmiumorange2Event.Reset)
+        assertEquals(Inkcadmiumorange2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkcadmiumorange2Mark.PLAIN, h.lastMark)
+    }
 }
