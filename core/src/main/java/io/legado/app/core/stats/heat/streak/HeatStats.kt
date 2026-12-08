@@ -33,7 +33,7 @@ data class HeatStats(
  * 除零兜底：有读日数为 0 时日均取 0.0，不做除以零；同日重复取最大；峰值并列按日期升序，
  * 严格更大才替换，较早日期稳定保留。
  */
-object HeatStats {
+object HeatStatsAggregator {
 
     /**
      * 汇总日读数列表。

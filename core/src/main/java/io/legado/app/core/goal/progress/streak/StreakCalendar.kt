@@ -18,7 +18,7 @@ object StreakCalendar {
      */
     fun localDayIndex(nowMs: Long, offsetSeconds: Int): Long {
         val localMs = nowMs + offsetSeconds.toLong() * 1000L
-        return floorDiv(localMs, DAY_MS)
+        return Math.floorDiv(localMs, DAY_MS)
     }
 
     /**
@@ -59,16 +59,16 @@ object StreakCalendar {
      */
     private fun civilFromDayIndex(z: Long): Triple<Int, Int, Int> {
         val zz = z + 719468L
-        val era = floorDiv(zz, 146097L)
+        val era = Math.floorDiv(zz, 146097L)
         val doe = zz - era * 146097L
-        val yoe = floorDiv(
-            doe - floorDiv(doe, 1460L) + floorDiv(doe, 36524L) - floorDiv(doe, 146096L),
+        val yoe = Math.floorDiv(
+            doe - Math.floorDiv(doe, 1460L) + Math.floorDiv(doe, 36524L) - Math.floorDiv(doe, 146096L),
             365L,
         )
         val y = yoe + era * 400L
-        val doy = doe - (365L * yoe + floorDiv(yoe, 4L) - floorDiv(yoe, 100L))
-        val mp = floorDiv(5L * doy + 2L, 153L)
-        val d = (doy - floorDiv(153L * mp + 2L, 5L) + 1L).toInt()
+        val doy = doe - (365L * yoe + Math.floorDiv(yoe, 4L) - Math.floorDiv(yoe, 100L))
+        val mp = Math.floorDiv(5L * doy + 2L, 153L)
+        val d = (doy - Math.floorDiv(153L * mp + 2L, 5L) + 1L).toInt()
         val m = (if (mp < 10L) mp + 3L else mp - 9L).toInt()
         val year = (if (m <= 2) y + 1L else y).toInt()
         return Triple(year, m, d)
@@ -80,11 +80,11 @@ object StreakCalendar {
      */
     private fun daysFromCivil(yearIn: Int, month: Int, day: Int): Long {
         val y = (if (month <= 2) yearIn - 1 else yearIn).toLong()
-        val era = floorDiv(y, 400L)
+        val era = Math.floorDiv(y, 400L)
         val yoe = y - era * 400L
         val mp = if (month > 2) month - 3 else month + 9
-        val doy = floorDiv(153L * mp + 2L, 5L) + day - 1L
-        val doe = yoe * 365L + floorDiv(yoe, 4L) - floorDiv(yoe, 100L) + doy
+        val doy = Math.floorDiv(153L * mp + 2L, 5L) + day - 1L
+        val doe = yoe * 365L + Math.floorDiv(yoe, 4L) - Math.floorDiv(yoe, 100L) + doy
         return era * 146097L + doe - 719468L
     }
 }
