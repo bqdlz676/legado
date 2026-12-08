@@ -300,9 +300,8 @@ class PickAndSelectionArbiterTest {
     fun `城池光柱载荷：虚线圆环 + 半屏 Sheet，柱高 12 单位`() {
         val c = cand("city-1", CITY_POINT, CITY_PILLAR, tier = CAPITAL, atlasIndex = 7)
         val d = PickAndSelectionArbiter.adjudicate(input(candidates = listOf(c)))
-        val p = d.payload
-        assertNotNull(p)
-        assertTrue(p!!.ringDashed)
+        val p = assertNotNull(d.payload)
+        assertTrue(p.ringDashed)
         assertTrue(p.sheetDetail)
         assertFalse(p.bambooCard)
         assertEquals(PickAndSelectionArbiter.PILLAR_CAPITAL_UNITS, p.pillarHeightUnits, 1e-9)
@@ -313,9 +312,8 @@ class PickAndSelectionArbiterTest {
     fun `光针载荷：穿出 4 单位 + 竹简卡片`() {
         val c = cand("place-1", PERSON_ANCHOR, PLACE_NEEDLE, tier = NEEDLE)
         val d = PickAndSelectionArbiter.adjudicate(input(candidates = listOf(c)))
-        val p = d.payload
-        assertNotNull(p)
-        assertEquals(PickAndSelectionArbiter.NEEDLE_LENGTH_UNITS, p!!.needleLengthUnits, 1e-9)
+        val p = assertNotNull(d.payload)
+        assertEquals(PickAndSelectionArbiter.NEEDLE_LENGTH_UNITS, p.needleLengthUnits, 1e-9)
         assertEquals(PickAndSelectionArbiter.NEEDLE_LENGTH_UNITS, p.pillarHeightUnits, 1e-9)
         assertTrue(p.bambooCard)
         assertFalse(p.ringDashed)

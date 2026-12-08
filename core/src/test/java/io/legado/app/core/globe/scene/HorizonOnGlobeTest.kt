@@ -5,6 +5,7 @@ import io.legado.app.core.terrain.HorizonSource
 import io.legado.app.core.terrain.TerrainSampler
 import io.legado.app.core.terrain.TerrariumTile
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,9 +52,8 @@ class HorizonOnGlobeTest {
         )
         val arc = projector.arc(observation(heading = 90.0), zoom = 2)
         assertTrue(arc.points.isNotEmpty())
-        val endpoint = arc.endpointAzDeg
-        assertTrue(endpoint != null)
-        assertNearDeg(endpoint!!, 90.0, 0.5)
+        val endpoint = assertNotNull(arc.endpointAzDeg)
+        assertNearDeg(endpoint, 90.0, 0.5)
     }
 
     @Test
@@ -79,7 +79,8 @@ class HorizonOnGlobeTest {
 
         val across = projector.arc(observation(lat = 10.0, lng = 179.0, heading = 90.0), zoom = 2)
         assertTrue(across.points.all { it.x.isFinite() && it.y.isFinite() && it.z.isFinite() })
-        assertTrue(across.endpointAzDeg!!.isFinite())
+        val acrossEndpoint = assertNotNull(across.endpointAzDeg)
+        assertTrue(acrossEndpoint.isFinite())
     }
 
     @Test

@@ -37,9 +37,8 @@ class PackManifestTest {
         assertNull("解析错误应为空", manifest.parseError)
         assertEquals("条目数应为 1", 1, manifest.specs.size)
 
-        val spec = manifest.specOf("p1-zh-ci")
-        assertNotNull("按 id 应取到条目", spec)
-        assertEquals(PackTier.P1, spec!!.tier)
+        val spec = assertNotNull("按 id 应取到条目", manifest.specOf("p1-zh-ci"))
+        assertEquals(PackTier.P1, spec.tier)
         assertEquals(307L, spec.bytes)
         assertEquals("abc123", spec.sha256)
         assertEquals(listOf("dict/zh_ci.bin"), spec.memberPaths)
@@ -81,8 +80,7 @@ class PackManifestTest {
 
         assertTrue(manifest.available)
         assertEquals("两条畸形条目跳过，只留合法条", 1, manifest.specs.size)
-        val good = manifest.specOf("good")
-        assertNotNull(good)
-        assertEquals(PackTier.P2, good!!.tier)
+        val good = assertNotNull(manifest.specOf("good"))
+        assertEquals(PackTier.P2, good.tier)
     }
 }

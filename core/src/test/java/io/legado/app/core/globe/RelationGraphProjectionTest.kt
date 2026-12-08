@@ -2,6 +2,7 @@ package io.legado.app.core.globe
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.hypot
@@ -115,8 +116,8 @@ class RelationGraphProjectionTest {
 
         val result = projected(RelationGraphProjection.project(nodes, emptyList(), 400.0, 300.0))
 
-        val aLabel = result.nodes[0].label!!
-        val bLabel = result.nodes[1].label!!
+        val aLabel = assertNotNull(result.nodes[0].label)
+        val bLabel = assertNotNull(result.nodes[1].label)
         assertEquals(LabelSlot.TOP_RIGHT, aLabel.slot)
         assertFalse(bLabel.hidden)
         assertTrue(bLabel.slot != LabelSlot.TOP_RIGHT)
@@ -133,7 +134,7 @@ class RelationGraphProjectionTest {
         val degraded = result as RelationGraphProjected.Degraded
         assertEquals(ProjectionDegradationReason.TOO_DENSE_LABELS, degraded.reason)
         assertEquals(5, degraded.partial.nodes.size)
-        assertTrue(degraded.partial.nodes.all { it.label!!.hidden })
+        assertTrue(degraded.partial.nodes.all { assertNotNull(it.label).hidden })
     }
 
     @Test

@@ -2,6 +2,7 @@ package io.legado.app.core.globe
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -292,7 +293,8 @@ class GlobeSandboxScaleBridgeTest {
         assertTrue(r is ScaleBridgeResult.OutOfRange)
         val oob = r as ScaleBridgeResult.OutOfRange
         assertEquals(OutOfRangeReason.LNG_OUT_OF_RANGE, oob.reason)
-        assertEquals(40.0, oob.wrappedLng!!, 1e-9)
+        val wrappedLng = assertNotNull(oob.wrappedLng)
+        assertEquals(40.0, wrappedLng, 1e-9)
     }
 
     @Test
@@ -301,8 +303,9 @@ class GlobeSandboxScaleBridgeTest {
         assertTrue(r is ScaleBridgeResult.OutOfRange)
         val oob = r as ScaleBridgeResult.OutOfRange
         assertEquals(OutOfRangeReason.PLANE_OUT_OF_BOUNDS, oob.reason)
-        assertEquals(300.0, oob.plane!!.x, 1e-9)
-        assertEquals(0.0, oob.plane!!.y, 1e-9)
+        val plane = assertNotNull(oob.plane)
+        assertEquals(300.0, plane.x, 1e-9)
+        assertEquals(0.0, plane.y, 1e-9)
     }
 
     // ─────────────────────────── 极点 / 极端输入 / 相机建议 ───────────────────────────
