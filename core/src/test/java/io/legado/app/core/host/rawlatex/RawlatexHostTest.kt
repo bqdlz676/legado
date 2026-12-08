@@ -151,4 +151,41 @@ class RawlatexHostTest {
             assertEquals(stage.recommendedPasses, RawlatexHost.recommendedPassesOf(stage))
         }
     }
+
+    @Test
+    fun `meta stage neighbors compare`() {
+        val base = RawlatexHost.metaOf(RawlatexStage.BASE)
+        assertEquals(0, base.orderIndex)
+        assertTrue(base.isFirst)
+        assertFalse(base.isLast)
+        val gold = RawlatexHost.metaOf(RawlatexStage.GOLD)
+        assertEquals(240.0, gold.midUm, 1e-9)
+        assertTrue(gold.isLast)
+
+        assertEquals(RawlatexStage.TOP, RawlatexHost.nextStage(RawlatexStage.MID))
+        assertEquals(RawlatexStage.GOLD, RawlatexHost.nextStage(RawlatexStage.GOLD))
+        assertEquals(RawlatexStage.MID, RawlatexHost.previousStage(RawlatexStage.TOP))
+        assertTrue(RawlatexHost.compare(RawlatexStage.BASE, RawlatexStage.GOLD) < 0)
+        assertEquals(0.0, RawlatexHost.progressOf(RawlatexStage.BASE), 1e-9)
+        assertEquals(1.0, RawlatexHost.progressOf(RawlatexStage.GOLD), 1e-9)
+        assertTrue(RawlatexHost.isNearBoundary(20.0))
+        assertFalse(RawlatexHost.isNearBoundary(80.0))
+    }
+
+    @Test
+    fun `group count helpers`() {
+        val list = listOf(
+            RawlatexHost.classify(10.0),
+            RawlatexHost.classify(30.0),
+            RawlatexHost.classify(30.0)
+        )
+        assertEquals(2, RawlatexHost.countStage(list, RawlatexStage.MID))
+        assertEquals(8, RawlatexHost.totalPasses(list))
+        assertEquals(2, RawlatexHost.groupByStage(list).size)
+        assertTrue(RawlatexHost.isValidThickness(50.0))
+        assertFalse(RawlatexHost.isValidThickness(Double.NaN))
+        assertEquals(5, RawlatexHost.stageCount())
+        assertEquals(5, RawlatexHost.stageLabels().size)
+        assertTrue(RawlatexHost.describe(RawlatexStage.MID).contains("中涂"))
+    }
 }

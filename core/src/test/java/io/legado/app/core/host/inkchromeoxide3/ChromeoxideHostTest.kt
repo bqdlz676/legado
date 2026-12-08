@@ -207,4 +207,26 @@ class ChromeoxideHostTest {
         assertEquals(0.882143, host.score(), 1e-6)
         assertEquals(8821, host.snapshot()["scorePermille"])
     }
+
+    // 闸门下界：silica 10.9 < 11.0 不玻化，flux 1.4 < 1.5 不流釉。
+    @Test
+    fun `gates below threshold stay false`() {
+        val host = ChromeoxideHost()
+        host.dispatch(ChromeoxideEvent.Batch(10.9, 1.4))
+        assertEquals(10.9, host.state().silica, 1e-6)
+        assertEquals(1.4, host.state().flux, 1e-6)
+        assertFalse(host.state().glassy)
+        assertFalse(host.state().runny)
+    }
+
+    // 满分上界：silica 14.0 / flux 2.0，score 1.0、permille 10000，两 flag 置真。
+    @Test
+    fun `full saturation score capped at one`() {
+        val host = ChromeoxideHost()
+        host.dispatch(ChromeoxideEvent.Batch(14.0, 2.0))
+        assertEquals(1.0, host.score(), 1e-6)
+        assertEquals(10000, host.snapshot()["scorePermille"])
+        assertTrue(host.state().glassy)
+        assertTrue(host.state().runny)
+    }
 }

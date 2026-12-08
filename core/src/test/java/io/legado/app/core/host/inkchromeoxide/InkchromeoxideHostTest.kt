@@ -174,4 +174,23 @@ class InkchromeoxideHostTest {
         val emptySnap = InkchromeoxideStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names alkali field`() {
+        val h = InkchromeoxideHost()
+        h.dispatch(InkchromeoxideEvent.SetGreen(7))
+        h.dispatch(InkchromeoxideEvent.SetAlkali(Float.NaN))
+        assertTrue(h.reason!!.contains("碱比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkchromeoxideHost()
+        h.dispatch(InkchromeoxideEvent.SetGreen(7))
+        h.dispatch(InkchromeoxideEvent.SetAlkali(Float.POSITIVE_INFINITY))
+        h.dispatch(InkchromeoxideEvent.Reset)
+        assertEquals(InkchromeoxideStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkchromeoxideMark.PLAIN, h.lastMark)
+    }
 }

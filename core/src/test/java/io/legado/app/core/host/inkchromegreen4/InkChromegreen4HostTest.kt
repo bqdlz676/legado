@@ -186,4 +186,21 @@ class InkChromegreen4HostTest {
         assertEquals(0f, h.state.bottle, 1e-6f)
         assertFalse(h.state.speckled)
     }
+
+    @Test
+    fun `failed reason names chrome field`() {
+        val h = InkChromegreen4Host()
+        h.dispatch(Inkchromegreen4Event.SetChrome(Float.NaN))
+        assertTrue(h.reason!!.contains("铬比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkChromegreen4Host()
+        h.dispatch(Inkchromegreen4Event.SetChrome(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkchromegreen4Event.Reset)
+        assertEquals(InkChromegreen4Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkChromegreen4Mark.PLAIN, h.lastMark)
+    }
 }

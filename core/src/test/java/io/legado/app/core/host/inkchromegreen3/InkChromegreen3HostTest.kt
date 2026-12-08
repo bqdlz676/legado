@@ -172,4 +172,21 @@ class InkChromegreen3HostTest {
         val emptySnap = Inkchromegreen3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names chromium field`() {
+        val h = InkChromegreen3Host()
+        h.dispatch(Inkchromegreen3Event.SetChromium(Float.NaN))
+        assertTrue(h.reason!!.contains("铬比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkChromegreen3Host()
+        h.dispatch(Inkchromegreen3Event.SetChromium(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkchromegreen3Event.Reset)
+        assertEquals(Inkchromegreen3Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkchromegreen3Mark.PLAIN, h.lastMark)
+    }
 }
