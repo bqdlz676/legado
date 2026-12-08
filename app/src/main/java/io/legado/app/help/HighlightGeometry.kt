@@ -9,9 +9,13 @@ object HighlightGeometry {
 
     const val GLYPH_BOX_CENTER_RATIO = 0.37f
 
+    /** 填色带上下边界并列；渲染只取 top/bottom，不必再回传基线与字高。 */
     data class Band(val top: Float, val bottom: Float)
 
-    /** Minimum ink-to-edge distance that retains the requested horizontal cap radius. */
+    /**
+     * Minimum ink-to-edge distance that retains the requested horizontal cap radius.
+     * 为什么按椭圆墨盒反推余量：端帽要包住字形，可用边距不足时先算清所需最小间距，避免圆帽压到边框。
+     */
     fun pillClearance(radius: Float, inkTop: Float, inkBottom: Float,
         top: Float, bottom: Float, border: Float): Float {
         val radiusY = (bottom - top) / 2f - border
@@ -22,7 +26,10 @@ object HighlightGeometry {
         return border + (radius - border).coerceAtLeast(0f) * (1f - sqrt(1f - vertical * vertical)) + 0.01f
     }
 
-    /** Largest horizontal end radius whose inner ellipse still contains this glyph's ink box. */
+    /**
+     * Largest horizontal end radius whose inner ellipse still contains this glyph's ink box.
+     * 为什么余量不足就收窄水平半径：椭圆内沿要包住墨盒，硬留圆帽会撞进边框，故余量够才给所求半径。
+     */
     fun pillRadiusX(
         desired: Float,
         clearance: Float,
@@ -44,6 +51,10 @@ object HighlightGeometry {
         return minOf(desired, border + (clearance - border) / intrusion).coerceAtLeast(0f)
     }
 
+    /**
+     * 按填充形状落填色带；各形状依字体度量算上下界，再夹到行高范围内。
+     * 为什么先算后夹：填色跑出文字行会压到上下行，夹到 [0, height] 内保证色带只占本行。
+     */
     fun fillBand(
         baseline: Float,
         textSize: Float,
@@ -70,10 +81,15 @@ object HighlightGeometry {
         return Band(clampedTop, bottom.coerceIn(clampedTop, height))
     }
 
+    /** 删除线纵坐标：取升部与降部的视觉中点，而不是贴基线，保证划线压在字身中间。 */
     fun strikeY(baseline: Float, ascent: Float, descent: Float): Float {
         return baseline + (ascent + descent) / 2f
     }
 
+    /**
+     * 下划线渲染底边；双线/波浪按线型加额外 extent。
+     * 为什么分型加宽：双线与波浪视觉上比单线更厚，底缘随线型下移，避免粗线压到下一行字。
+     */
     fun underlineRenderBottom(
         baseline: Float,
         distancePx: Float,
@@ -90,14 +106,20 @@ object HighlightGeometry {
         return baseline + distance + extent
     }
 
+    /** 字形上界：基线加升部，再夹在行高内；避免上行笔画被行框裁掉。 */
     fun glyphTop(baseline: Float, ascent: Float, height: Float): Float {
         return (baseline + ascent).coerceIn(0f, height)
     }
 
+    /** 字形下界：基线加降部，再夹在行高内；避免下行笔画（如钩、捺）被行框裁掉。 */
     fun glyphBottom(baseline: Float, descent: Float, height: Float): Float {
         return (baseline + descent).coerceIn(0f, height)
     }
 
+    /**
+     * 波浪线采样点：按波长取正弦，等步长取点；非法区间/步长/波长返回空数组。
+     * 为什么先判非法：除零与负步长会造成死循环或 NaN，提前回空避免渲染链路拿到坏点。
+     */
     fun wavePoints(
         x0: Float,
         x1: Float,

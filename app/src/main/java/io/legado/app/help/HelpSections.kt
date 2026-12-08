@@ -1,11 +1,19 @@
 package io.legado.app.help
 
+/**
+ * 帮助文档一个章节：标题、正文片段、层级并列。
+ * 为什么带 depth：顶层与子节在目录树里缩进不同，渲染方按层级区分，不必再二次解析标题级别。
+ */
 internal data class HelpSection(
     val title: String,
     val markdown: String,
     val depth: Int = 0,
 )
 
+/**
+ * 切分帮助文档章节；先按 H2 切，H2 不足两条才回退 H3。
+ * 为什么 H2 优先：H2 存在时其下 H3 作为子节带出并标 depth=1，避免目录只剩顶层或把子节漏掉。
+ */
 internal fun parseHelpSections(markdown: String): List<HelpSection> {
     val lines = markdown.lines()
     val parentSections = splitHelpSections(lines, 2)
