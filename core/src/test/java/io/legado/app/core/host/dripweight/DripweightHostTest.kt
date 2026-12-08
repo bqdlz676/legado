@@ -87,6 +87,20 @@ class DripweightHostTest {
         assertEquals("b", r.ranked.first().id)
     }
 
+    // 边界值成对：耗锡恰 0 为合法下沿（判定式 `tin >= 0`，Host:204），紧邻界外第一值 -0.001 判无效；
+    // 特殊值：正无穷耗锡同样被有限性拦截，不被饱和函数夹紧。
+    @Test
+    fun `耗锡零为合法负耗锡与无穷耗锡判无效`() {
+        val items = listOf(
+            DripItem("ok", 2.0, 0.0),
+            DripItem("neg", 2.0, -0.001),
+            DripItem("inf", 2.0, Double.POSITIVE_INFINITY)
+        )
+        val r = host.rank(items, WeightScheme.BALANCED, 3)
+        assertEquals(2, r.invalidCount)
+        assertEquals("ok", r.ranked.first().id)
+    }
+
     @Test
     fun `全零指标视为有效且得分零`() {
         val r = host.rank(listOf(DripItem("a", 0.0, 0.0)), WeightScheme.BALANCED, 1)

@@ -14,9 +14,6 @@ package io.legado.app.core.host.dripweight
  */
 class DripweightHost {
 
-    /** 数值容差：总分贴零时占比不做除法。 */
-    private val eps = 1.0e-6
-
     /**
      * 按指定方案给台次排序并输出 TopK。
      *
@@ -168,9 +165,9 @@ class DripweightHost {
         }
 
         // 承泪段：饱和正比，承泪越多分越高。
-        val dripSegment = scheme.dripWeight * item.drip / (1.0 + item.drip)
+        val dripSegment = scheme.dripWeight * item.drip / (ScoreAssumption.SATURATION_OFFSET + item.drip)
         // 耗锡段：饱和反比，耗锡越少分越高。
-        val tinSegment = scheme.tinWeight / (1.0 + item.tin)
+        val tinSegment = scheme.tinWeight / (ScoreAssumption.SATURATION_OFFSET + item.tin)
         // 全零输入得零分（Host.kt:179 注记口径）；非零同值仍回中性 0.5
         val allZero = item.drip == 0.0 && item.tin == 0.0
         val finalDripSegment = if (allZero) 0.0 else dripSegment
@@ -180,7 +177,7 @@ class DripweightHost {
         // 占比分解：两段分值占总分的比例；总分贴零（理论上仅输入全零时）保护除零。
         var dripShare = 0.0
         var tinShare = 0.0
-        if (score > eps) {
+        if (score > ScoreAssumption.EPS) {
             dripShare = finalDripSegment / score
             tinShare = finalTinSegment / score
         }

@@ -91,6 +91,16 @@ class DyeStepHostTest {
         assertEquals(DyeStepCode.ERR_TOO_DEEP, out.errorCode)
     }
 
+    // 紧邻界外第一值成对：下界 0.0 包容（判定式 `depth >= MIN_DEPTH`，Host:37），
+    // 贴边 -1e-9 仍判负值；上界 1.0 包容（`depth <= MAX_DEPTH`），贴边 1.0+1e-9 仍判过深。
+    @Test
+    fun `贴边上下界外第一值分别判负与过深`() {
+        val below = host.classify(DyeStepInput(-1.0e-9))
+        assertEquals(DyeStepCode.ERR_NEGATIVE, below.errorCode)
+        val above = host.classify(DyeStepInput(1.0 + 1.0e-9))
+        assertEquals(DyeStepCode.ERR_TOO_DEEP, above.errorCode)
+    }
+
     @Test
     fun `同一深度两次落阶一致`() {
         val first = host.classify(DyeStepInput(0.55))

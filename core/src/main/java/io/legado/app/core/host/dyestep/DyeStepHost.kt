@@ -14,7 +14,9 @@ import kotlin.math.min
 class DyeStepHost {
 
     /** 五阶边界，相邻两界夹一阶；末阶闭到 1.0。 */
-    private val bounds = doubleArrayOf(0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
+    private val bounds = DoubleArray(DyeStepLevel.values().size + 1) { i ->
+        DyeStepRule.MIN_DEPTH + i * DyeStepRule.LEVEL_SPAN
+    }
 
     /** 入口：判定一条深度；非法输入返回带错误码的占位结果，指标字段不保留 NaN。 */
     fun classify(input: DyeStepInput): DyeStepOutcome {
@@ -34,8 +36,8 @@ class DyeStepHost {
     /** 校验顺序：先 NaN，再负值，再超过 1.0；顺序固定便于边界测试逐条对照。 */
     private fun validate(depth: Double): Int {
         if (depth.isNaN()) return ERR_NAN
-        if (depth < 0.0) return ERR_NEGATIVE
-        if (depth > 1.0) return ERR_TOO_DEEP
+        if (depth < DyeStepRule.MIN_DEPTH) return ERR_NEGATIVE
+        if (depth > DyeStepRule.MAX_DEPTH) return ERR_TOO_DEEP
         return OK
     }
 
