@@ -185,4 +185,22 @@ class ReadingcryptHostTest {
         val emptySnap = ReadingcryptStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingcryptHost()
+        h.dispatch(ReadingcryptEvent.SetDepth(6f))
+        h.dispatch(ReadingcryptEvent.SetDensity(0.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设窖深、密度未设取 0，阴凉度 = 12/12×0.5 + 0 = 0.5，不判回潮。
+    @Test
+    fun `depth only blends zero density part`() {
+        val h = ReadingcryptHost()
+        h.dispatch(ReadingcryptEvent.SetDepth(12f))
+        assertEquals(0.5f, h.state.coolness, 1e-4f)
+        assertFalse(h.state.damp)
+    }
 }
