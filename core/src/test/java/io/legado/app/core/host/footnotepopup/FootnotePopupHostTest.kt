@@ -160,4 +160,43 @@ class FootnotePopupHostTest {
         assertNull(h.state.openedId)
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `锚点边界含等号合法不钳制`() {
+        val lo = host()
+        lo.dispatch(PopupEvent.DataReady(sampleNotes()))
+        lo.dispatch(PopupEvent.Open(id = "n1", anchorY = FootnotePopupHost.ANCHOR_MIN))
+        assertEquals(FootnotePopupHost.ANCHOR_MIN, lo.state.anchorY)
+        assertEquals(0, lo.stats.clampedCount)
+        assertEquals(PopupMark.PLAIN, lo.lastMark)
+
+        val hi = host()
+        hi.dispatch(PopupEvent.DataReady(sampleNotes()))
+        hi.dispatch(PopupEvent.Open(id = "n1", anchorY = FootnotePopupHost.ANCHOR_MAX))
+        assertEquals(FootnotePopupHost.ANCHOR_MAX, hi.state.anchorY)
+        assertEquals(0, hi.stats.clampedCount)
+    }
+
+    @Test
+    fun `综合批次命中空注拒收覆盖计数回查`() {
+        val h = host()
+        h.dispatch(PopupEvent.DataReady(sampleNotes()))
+        h.dispatch(PopupEvent.Open(id = "n1", anchorY = 120))
+        h.dispatch(PopupEvent.Close)
+        h.dispatch(PopupEvent.Open(id = "n1", anchorY = 120))
+        h.dispatch(PopupEvent.Open(id = "n2", anchorY = 60))
+        h.dispatch(PopupEvent.Open(id = "nX", anchorY = 60))
+        h.dispatch(PopupEvent.DataReady(listOf(Footnote(id = "n1", label = "注 1 改", text = "更新后的正文。"))))
+        val s = h.stats
+        assertEquals(7, s.eventTotal)
+        assertEquals(1, s.hitCount)
+        assertEquals(1, s.emptyNoteCount)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.overwriteCount)
+        assertEquals(0, s.clampedCount)
+
+        h.dispatch(PopupEvent.Reset)
+        assertEquals(7, h.stats.eventTotal)
+        assertTrue(h.state.footnotes.isEmpty())
+    }
 }

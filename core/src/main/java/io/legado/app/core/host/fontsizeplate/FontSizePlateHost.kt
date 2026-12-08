@@ -59,7 +59,7 @@ class FontSizePlateHost {
     var stats: FontSizePlateStats = FontSizePlateStats.Empty
         private set
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；预设、微调、直设与提交在此收口，避免旁路直接改态。 */
     fun dispatch(event: PlateEvent): PlateState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

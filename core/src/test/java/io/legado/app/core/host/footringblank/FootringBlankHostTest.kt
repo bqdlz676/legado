@@ -163,4 +163,38 @@ class FootringBlankHostTest {
         assertTrue(out.clampedBase.isFinite())
         assertTrue(out.clampedHeight.isFinite())
     }
+
+    @Test
+    fun `工艺边界含等号合法透传非有限值归零`() {
+        val min = FootringBlankHost.guard(FootringBlankInput(1.0, 1.0, 1.0, false))
+        assertEquals(BlankReason.OK, min.reason)
+        val max = FootringBlankHost.guard(FootringBlankInput(1000.0, 1000.0, 1000.0, false))
+        assertEquals(BlankReason.OK, max.reason)
+
+        assertEquals(0.0, FootringBlankHost.safeMouth(Double.NaN), 1e-12)
+        assertEquals(0.0, FootringBlankHost.safeMouth(Double.POSITIVE_INFINITY), 1e-12)
+        assertEquals(0.0, FootringBlankHost.safeBase(Double.NEGATIVE_INFINITY), 1e-12)
+    }
+
+    @Test
+    fun `混合批次软硬兜底可修复与健康率复算`() {
+        val outs = FootringBlankHost.guardAll(
+            listOf(
+                FootringBlankInput(20.0, 12.0, 15.0, false),
+                FootringBlankInput(0.0, 12.0, 15.0, false),
+                FootringBlankInput.empty(),
+                FootringBlankInput(1200.0, 12.0, 15.0, false),
+                FootringBlankInput(0.5, 12.0, 15.0, false)
+            )
+        )
+        val stats = FootringBlankStatsKeeper.summarize(outs)
+        assertEquals(5, stats.total)
+        assertEquals(1, stats.normal)
+        assertEquals(4, stats.fallback)
+        assertEquals(0.8, stats.fallbackRate, 1e-12)
+        assertEquals(1, FootringBlankStatsKeeper.hardFallbackCount(outs))
+        assertEquals(4, FootringBlankStatsKeeper.recoverableCount(outs))
+        assertEquals(0.2, FootringBlankStatsKeeper.healthyRate(stats), 1e-12)
+        assertNotNull(FootringBlankStatsKeeper.mostFrequentReason(outs))
+    }
 }

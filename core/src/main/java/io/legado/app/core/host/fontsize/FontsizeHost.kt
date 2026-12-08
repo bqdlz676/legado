@@ -50,7 +50,7 @@ class FontsizeHost {
     /** 是否已拿到有效屏宽。 */
     private var widthSet: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；设置、重排、步进与复位在此收口，避免旁路直接改态。 */
     fun dispatch(event: FontsizeEvent): FontsizeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

@@ -144,4 +144,47 @@ class FontsizeHostTest {
         assertNull(h.lastHint)
         assertTrue(h.stats.eventTotal >= 3)
     }
+
+    @Test
+    fun `屏宽字号边界含等号合法外侧过窄`() {
+        val minWidth = host()
+        minWidth.dispatch(FontsizeEvent.Resize(240))
+        assertEquals(FontsizeStage.Ready, minWidth.stage)
+        val belowWidth = host()
+        belowWidth.dispatch(FontsizeEvent.Resize(239))
+        assertEquals(FontsizeStage.Degraded, belowWidth.stage)
+
+        val minSize = host()
+        minSize.dispatch(FontsizeEvent.Resize(1080))
+        minSize.dispatch(FontsizeEvent.SetSize(100))
+        assertEquals(100, minSize.state.sizeX10)
+        val maxSize = host()
+        maxSize.dispatch(FontsizeEvent.Resize(1080))
+        maxSize.dispatch(FontsizeEvent.SetSize(320))
+        assertEquals(320, maxSize.state.sizeX10)
+    }
+
+    @Test
+    fun `综合批次步进过窄拒收计数复位保留统计`() {
+        val h = host()
+        h.dispatch(FontsizeEvent.Resize(1080))
+        h.dispatch(FontsizeEvent.SetSize(200))
+        h.dispatch(FontsizeEvent.StepUp)
+        h.dispatch(FontsizeEvent.StepDown)
+        h.dispatch(FontsizeEvent.Resize(200))
+        h.dispatch(FontsizeEvent.Resize(0))
+        val s = h.stats
+        assertEquals(6, s.eventTotal)
+        assertEquals(1, s.stepUpCount)
+        assertEquals(1, s.stepDownCount)
+        assertEquals(1, s.narrowCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(1, s.fallbackCount)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(0, s.clampedCount)
+
+        h.dispatch(FontsizeEvent.Reset)
+        assertEquals(6, h.stats.eventTotal)
+        assertEquals(FontsizeStage.Empty, h.stage)
+    }
 }
