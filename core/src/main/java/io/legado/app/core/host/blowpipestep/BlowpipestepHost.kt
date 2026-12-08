@@ -9,7 +9,7 @@ class BlowpipestepHost {
 
     private val stats = BlowpipestepStats()
 
-    /** 只读累计计数快照；接线观测走这里。 */
+    /** 只读累计计数快照；外部拿到的是不可变统计对象，拿不到宿主内部可变引用，计数不可反向改动。 */
     val snapshot: BlowpipestepStats
         get() = stats
 
@@ -92,7 +92,7 @@ class BlowpipestepHost {
         return inputs.map { evaluate(it) }
     }
 
-    /** 结果一句话摘要；拒入条目只回错误说明，不拼接兜底阶位。 */
+    /** 结果一句话摘要；拒入条目只回错误说明，不拼接兜底阶位，避免看板把错误料误挂到工序上。 */
     fun describe(result: StepResult): String {
         if (!result.valid) {
             return "拒入：${result.message}"

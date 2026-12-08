@@ -188,4 +188,52 @@ class BoltstepHostTest {
         assertEquals(0, snap["ironCount"])
         assertEquals(0, snap["hiddenCount"])
     }
+
+    @Test
+    fun `zero and low score wood bar gaps`() {
+        val h = host()
+        inspect(h, 0, 0, 0)
+        assertEquals(0, h.state.score)
+        assertEquals(StepTier.WOOD_BAR, h.state.tier)
+        assertEquals(0, h.state.lowerGap)
+        assertEquals(20, h.state.upperGap)
+        inspect(h, 1, 1, 0)
+        assertEquals(15, h.state.score)
+        assertEquals(5, h.state.upperGap)
+        assertEquals(10, h.state.springPart)
+        assertEquals(5, h.state.toothPart)
+    }
+
+    @Test
+    fun `valid inspect recovers from failed input`() {
+        val h = host()
+        inspect(h, -1, 3, 10)
+        inspect(h, 2, 0, 0)
+        assertEquals(StepStage.Ready, h.stage)
+        assertEquals(StepTier.BRASS_SPRING, h.state.tier)
+        assertEquals(0, h.reasonCode)
+        assertEquals("", h.lastHint)
+        assertEquals(0, h.state.torquePart)
+    }
+
+    @Test
+    fun `reset clears reason and hint but keeps event total`() {
+        val h = host()
+        inspect(h, -1, 3, 10)
+        h.dispatch(StepEvent.Reset)
+        assertEquals(0, h.reasonCode)
+        assertEquals("", h.lastHint)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `zero tooth and torque still compose score`() {
+        val h = host()
+        inspect(h, 2, 0, 0)
+        assertEquals(20, h.state.score)
+        assertEquals(0, h.state.toothPart)
+        assertEquals(0, h.state.torquePart)
+        assertEquals(StepTier.BRASS_SPRING, h.state.tier)
+    }
 }

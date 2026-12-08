@@ -135,4 +135,86 @@ class BonecarveFormHostTest {
         val r = host.evaluateRaw(1.0, 1.0, 1.0)
         assertTrue(r.isValid)
     }
+
+    @Test
+    fun `面积拆解与侧沿占比`() {
+        val (r, bd) = host.evaluateWithBreakdown(BonecarveFormInput(10.0, 5.0, 2.0))
+        assertTrue(r.isValid)
+        assertEquals(100.0, bd.frontBackArea, 1e-9)
+        assertEquals(60.0, bd.edgeRimArea, 1e-9)
+        assertEquals(160.0, bd.totalArea, 1e-9)
+        assertEquals(0.375, bd.edgeShare, 1e-9)
+        assertTrue(host.describe(r).contains("刻面"))
+    }
+
+    @Test
+    fun `壁厚配比区间自查与合法判定`() {
+        assertEquals(0.4, host.wallRatio(BonecarveFormInput(10.0, 5.0, 2.0)), 1e-9)
+        assertEquals(0.0, host.wallRatio(BonecarveFormInput(10.0, 0.0, 2.0)), 1e-9)
+        assertTrue(host.isWithinBounds(60.0))
+        assertFalse(host.isWithinBounds(2000.0))
+        assertFalse(host.isWithinBounds(Double.NaN))
+        val r = host.evaluateRaw(10.0, 5.0, 2.0)
+        assertTrue(host.sanityRemovable(r.removableVolume, 100.0))
+        assertFalse(host.sanityRemovable(-1.0, 100.0))
+    }
+
+    @Test
+    fun `批量有效件比较与去料率`() {
+        val a = host.evaluateRaw(10.0, 5.0, 2.0)
+        val b = host.evaluateRaw(30.0, 20.0, 3.0)
+        assertEquals(-1, host.compareYield(a, b))
+        assertEquals(1, host.compareYield(b, a))
+        assertEquals(0, host.compareYield(a, a))
+        assertEquals(0.88, a.wasteRate, 1e-9)
+        assertTrue(host.validResults(listOf(a, host.evaluateRaw(-1.0, 40.0, 5.0))).size == 1)
+    }
+
+    @Test
+    fun `双有效汇总极值配比与分桶`() {
+        val inputs = listOf(
+            BonecarveFormInput(10.0, 5.0, 2.0),
+            BonecarveFormInput(30.0, 20.0, 3.0),
+            BonecarveFormInput(0.0, 40.0, 5.0)
+        )
+        val results = host.evaluateBatch(inputs)
+        val summary = stats.summarizeWithInputs(results, inputs)
+        assertEquals(3, summary.total)
+        assertEquals(2, summary.validCount)
+        assertEquals(1, summary.invalidCount)
+        assertEquals(1660.0, summary.totalArea, 1e-9)
+        assertEquals(880.0, summary.totalRemovable, 1e-9)
+        assertEquals(0.34, summary.avgYield, 1e-9)
+        assertEquals(0.12, summary.minYield, 1e-9)
+        assertEquals(0.56, summary.maxYield, 1e-9)
+        assertEquals(0.275, summary.avgWallRatio, 1e-9)
+        val buckets = stats.yieldBuckets(results)
+        assertEquals(1, buckets["低"])
+        assertEquals(1, buckets["中"])
+        assertEquals(0, buckets["高"])
+        assertEquals(1, stats.bestYieldIndex(results))
+        assertEquals(0, stats.worstYieldIndex(results))
+        assertEquals(2.0 / 3.0, stats.validRatio(results), 1e-9)
+        assertEquals(0.66, stats.avgWasteRate(results), 1e-9)
+        assertEquals(792.0, stats.totalRemovableVolume(results), 1e-9)
+    }
+
+    @Test
+    fun `错误码分组面积桶与空批归零`() {
+        val results = host.evaluateBatch(
+            listOf(BonecarveFormInput(10.0, 5.0, 2.0), BonecarveFormInput(0.0, 40.0, 5.0))
+        )
+        val byStatus = stats.countByStatus(results)
+        assertEquals(1, byStatus[BonecarveFormCode.OK])
+        assertEquals(1, byStatus[BonecarveFormCode.INVALID_LENGTH])
+        val area = stats.areaBuckets(results)
+        assertEquals(1, area["small"])
+        assertEquals(0, area["mid"])
+        assertEquals(0, area["large"])
+        val empty = stats.summarize(emptyList())
+        assertEquals(0, empty.validCount)
+        assertEquals(-1, stats.bestYieldIndex(emptyList()))
+        assertEquals(-1, stats.worstYieldIndex(emptyList()))
+        assertEquals(0.0, stats.validRatio(emptyList()), 1e-9)
+    }
 }

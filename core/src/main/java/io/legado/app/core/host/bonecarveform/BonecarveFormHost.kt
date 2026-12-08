@@ -15,7 +15,7 @@ class BonecarveFormHost {
         const val MIN_DIM: Double = BonecarveFormLimits.MIN_DIM
     }
 
-    /** 入口重载：直接吃三件原始尺寸，省去调用方先拼 Input 的步骤。 */
+    /** 入口重载：直接吃三件原始尺寸，省去调用方先拼 Input 的步骤；复用同一校验路径，避免两套口径漂移。 */
     fun evaluateRaw(length: Double, width: Double, wallThickness: Double): BonecarveFormResult {
         return evaluate(BonecarveFormInput(length, width, wallThickness))
     }

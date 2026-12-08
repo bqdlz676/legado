@@ -62,22 +62,22 @@ class BodyCrackBlankHost {
             "安全 腹${model.safeBelly} 口${model.safeMouth} 高${model.safeHeight}"
     }
 
-    /** 空瓮坯兜底：三项全零。 */
+    /** 空瓮坯兜底：三项全零；工厂固定典型异常样例，供测试与接线侧直接取数，不必重复拼量纲。 */
     fun emptyBlank(): BodyCrackBlankModel = evaluate(0.0, 0.0, 0.0)
 
-    /** 零口沿径兜底：腹径器高尚可，口沿为零。 */
+    /** 零口沿径兜底：腹径器高尚可，口沿为零；同上，工厂口径固定一处。 */
     fun zeroMouth(): BodyCrackBlankModel = evaluate(300.0, 0.0, 400.0)
 
-    /** 负器高兜底：器高为负。 */
+    /** 负器高兜底：器高为负；工厂口径固定一处。 */
     fun negHeight(): BodyCrackBlankModel = evaluate(300.0, 120.0, -50.0)
 
-    /** 参数全 NaN 兜底：三项均为非数值。 */
+    /** 参数全 NaN 兜底：三项均为非数值；工厂口径固定一处。 */
     fun allNan(): BodyCrackBlankModel = evaluate(Double.NaN, Double.NaN, Double.NaN)
 
-    /** 极巨兜底：腹径远超上限。 */
+    /** 极巨兜底：腹径远超上限；工厂口径固定一处。 */
     fun overMax(): BodyCrackBlankModel = evaluate(9999.0, 200.0, 400.0)
 
-    /** 极微兜底：三项为正但都低于下限。 */
+    /** 极微兜底：三项为正但都低于下限；工厂口径固定一处。 */
     fun underMin(): BodyCrackBlankModel = evaluate(10.0, 5.0, 10.0)
 
     /** 任一项超过上限即判极巨。 */
