@@ -145,11 +145,7 @@ class ReadingcryptoporticusHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcryptoporticusMark.CLAMPED
             }
-            damp -> {
-                degraded = true
-                stats = stats.copy(dampCount = stats.dampCount + 1)
-                lastMark = ReadingcryptoporticusMark.DAMP
-            }
+            damp -> lastMark = ReadingcryptoporticusMark.DAMP
             else -> lastMark = ReadingcryptoporticusMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

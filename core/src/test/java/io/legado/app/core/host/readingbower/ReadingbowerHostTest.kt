@@ -179,4 +179,27 @@ class ReadingbowerHostTest {
         assertEquals(1, h.stats.stuffyCount)
         assertEquals(ReadingbowerStage.Degraded, h.stage)
     }
+
+    @Test
+    fun `stuffy persists across second legal submit and counts once`() {
+        val h = ReadingbowerHost()
+        h.dispatch(ReadingbowerEvent.SetFrame(400f))
+        h.dispatch(ReadingbowerEvent.SetShade(0.95f))
+        assertTrue(h.state.stuffy)
+        h.dispatch(ReadingbowerEvent.SetFrame(450f))
+        assertTrue(h.state.stuffy)
+        assertEquals(1, h.stats.stuffyCount)
+    }
+
+    @Test
+    fun `stuffy re-entry after clear counts a second transition`() {
+        val h = ReadingbowerHost()
+        h.dispatch(ReadingbowerEvent.SetFrame(400f))
+        h.dispatch(ReadingbowerEvent.SetShade(0.95f))
+        h.dispatch(ReadingbowerEvent.SetShade(0.5f))
+        assertFalse(h.state.stuffy)
+        h.dispatch(ReadingbowerEvent.SetShade(0.97f))
+        assertTrue(h.state.stuffy)
+        assertEquals(2, h.stats.stuffyCount)
+    }
 }

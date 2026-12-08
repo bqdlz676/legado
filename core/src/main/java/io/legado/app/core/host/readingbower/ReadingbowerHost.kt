@@ -124,17 +124,14 @@ class ReadingbowerHost {
         lastRawFrame = h
         lastRawShade = shade
 
+        val nextStuffy = settleStuffy()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingbowerMark.CLAMPED
             }
-            isStuffy() -> {
-                degraded = true
-                stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
-                lastMark = ReadingbowerMark.STUFFY
-            }
+            nextStuffy -> lastMark = ReadingbowerMark.STUFFY
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ReadingbowerMark.IDEMPOTENT
@@ -166,17 +163,14 @@ class ReadingbowerHost {
         lastRawFrame = frame
         lastRawShade = s
 
+        val nextStuffy = settleStuffy()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingbowerMark.CLAMPED
             }
-            isStuffy() -> {
-                degraded = true
-                stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
-                lastMark = ReadingbowerMark.STUFFY
-            }
+            nextStuffy -> lastMark = ReadingbowerMark.STUFFY
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ReadingbowerMark.IDEMPOTENT
@@ -236,6 +230,16 @@ class ReadingbowerHost {
 
     /** 闷热双条件：遮度 > 0.9 且棚高 < 500（判据④），均按钳后值判定。 */
     private fun isStuffy(): Boolean = shade > STUFFY_SHADE && frame < STUFFY_FRAME
+
+    /** 闷热为合取状态，边沿触发：仅 false→true 跃迁计一次，两入口共用；同一条记录多次合法提交最多 +1。 */
+    private fun settleStuffy(): Boolean {
+        val next = isStuffy()
+        if (next && !state.stuffy) {
+            degraded = true
+            stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
+        }
+        return next
+    }
 
     /** 荫蔽率 = min(1, 遮度×0.7 + (1 − |棚高−700|/700)×0.3)，钳到 [0, 1]（判据③）。 */
     private fun computeShadow(): Float {
