@@ -167,4 +167,27 @@ class ShelfmouldingHostTest {
         assertEquals(h.stats.successCount * 2, merged.successCount)
         assertTrue(ShelfmouldingStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：深度等于下限 0、道数等于下限 1 不钳制，relief = 0×0.7 + 1×0.03 = 0.03。
+    @Test
+    fun `depth and courses at lower bound do not clamp and relief matches`() {
+        val h = host()
+        h.dispatch(MouldingEvent.SetProfile(0f))
+        h.dispatch(MouldingEvent.SetCourses(1))
+        assertEquals(0f, h.state.spec.profileDepth, 1e-6f)
+        assertEquals(1, h.state.spec.courseCount)
+        assertEquals(0.03f, h.state.relief, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：深度等于上限 1、道数等于下限 1 不钳制，relief = 1×0.7 + 1×0.03 = 0.73。
+    @Test
+    fun `depth at upper bound and courses at lower bound do not clamp`() {
+        val h = host()
+        h.dispatch(MouldingEvent.SetProfile(1f))
+        h.dispatch(MouldingEvent.SetCourses(1))
+        assertEquals(1f, h.state.spec.profileDepth, 1e-6f)
+        assertEquals(0.73f, h.state.relief, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

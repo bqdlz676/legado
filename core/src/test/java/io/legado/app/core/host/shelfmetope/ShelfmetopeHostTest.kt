@@ -199,4 +199,24 @@ class ShelfmetopeHostTest {
         h.dispatch(ShelfmetopeEvent.SetWidth(260f))
         assertEquals(true, h.state.hollow)
     }
+
+    // 主路径：板宽等于下限 40mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfmetopeHost()
+        h.dispatch(ShelfmetopeEvent.SetWidth(40f))
+        assertEquals(40f, h.state.spec.panelWidthMm, 1e-6f)
+        assertEquals(ShelfmetopeMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：浮雕深度等于上限 60mm 不钳制，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelfmetopeHost()
+        h.dispatch(ShelfmetopeEvent.SetWidth(200f))
+        h.dispatch(ShelfmetopeEvent.SetDepth(60f))
+        assertEquals(60f, h.state.spec.reliefDepthMm, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

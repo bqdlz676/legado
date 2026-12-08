@@ -163,4 +163,24 @@ class ShelfmodillionHostTest {
         assertEquals(0, h.stats.crackedCount)
         assertEquals(ShelfmodillionMark.PLAIN, h.lastMark)
     }
+
+    // 主路径：托石数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `brackets equal lower bound clamps neither`() {
+        val h = ShelfmodillionHost()
+        h.dispatch(ShelfmodillionEvent.SetBrackets(1))
+        assertEquals(1, h.state.spec.bracketCount)
+        assertEquals(ShelfmodillionMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：挑出量等于上限 160mm 不钳制，回读挑出量与 clamped 计数，不臆断裂标记方向。
+    @Test
+    fun `out equal upper bound clamps neither`() {
+        val h = ShelfmodillionHost()
+        h.dispatch(ShelfmodillionEvent.SetBrackets(6))
+        h.dispatch(ShelfmodillionEvent.SetOut(160f))
+        assertEquals(160f, h.state.spec.corbelOutMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

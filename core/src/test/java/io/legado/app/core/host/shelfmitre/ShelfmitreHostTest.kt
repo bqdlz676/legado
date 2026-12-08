@@ -172,4 +172,23 @@ class ShelfmitreHostTest {
         val emptySnap = ShelfmitreStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：斜接角等于下限 30° 不钳制，回读角度与 clamped 计数，不臆断开裂标记方向。
+    @Test
+    fun `angle equal lower bound clamps neither`() {
+        val h = ShelfmitreHost()
+        h.dispatch(ShelfmitreEvent.SetAngle(30f))
+        assertEquals(30f, h.state.spec.mitreAngleDeg, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：接缝长等于上限 300mm 不钳制，不计 clamped。
+    @Test
+    fun `length equal upper bound clamps neither`() {
+        val h = ShelfmitreHost()
+        h.dispatch(ShelfmitreEvent.SetAngle(45f))
+        h.dispatch(ShelfmitreEvent.SetLength(300f))
+        assertEquals(300f, h.state.spec.jointLengthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
