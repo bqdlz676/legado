@@ -121,7 +121,7 @@ class TallyblankHostTest {
         }
         val stats = TallyblankStats().summarize(measures)
         assertEquals(6, stats.countsByKind.size)
-        assertTrue(stats.countsByKind.values().all { it == 1 })
+        assertTrue(stats.countsByKind.values.all { it == 1 })
     }
 
     @Test

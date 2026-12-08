@@ -41,8 +41,8 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 0, passes = 2, pressure = 500, nowMs = 1000L))
         assertTrue(r is BlankResult.Empty)
-        assertEquals(GiltblankHost.KEY_THICK_ZERO, r.reasonKey)
-        assertEquals(GiltblankHost.SUG_ADD_BOARD, r.suggestionKey)
+        assertEquals(GiltblankHost.KEY_THICK_ZERO, h.reasonOf(r))
+        assertEquals(GiltblankHost.SUG_ADD_BOARD, h.suggestionOf(r))
         assertEquals(1, h.stats().emptyCount)
         assertEquals(1, h.stats().thickZeroCount)
         assertTrue(h.hasAction(r))
@@ -53,8 +53,8 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 24, passes = 0, pressure = 500, nowMs = 1000L))
         assertTrue(r is BlankResult.Empty)
-        assertEquals(GiltblankHost.KEY_PASS_ZERO, r.reasonKey)
-        assertEquals(GiltblankHost.SUG_ADD_PASS, r.suggestionKey)
+        assertEquals(GiltblankHost.KEY_PASS_ZERO, h.reasonOf(r))
+        assertEquals(GiltblankHost.SUG_ADD_PASS, h.suggestionOf(r))
         assertEquals(1, h.stats().emptyCount)
         assertEquals(1, h.stats().passZeroCount)
         assertTrue(h.hasAction(r))
@@ -78,7 +78,7 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 24, passes = 2, pressure = 1200, nowMs = 1000L))
         assertTrue(r is BlankResult.Failed)
-        assertEquals(GiltblankHost.KEY_PRESSURE_ILLEGAL, r.reasonKey)
+        assertEquals(GiltblankHost.KEY_PRESSURE_ILLEGAL, h.reasonOf(r))
         assertEquals(1, h.stats().pressureIllegalCount)
     }
 
@@ -101,8 +101,8 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 240, passes = 2, pressure = 500, nowMs = 1000L))
         assertTrue(r is BlankResult.Degraded)
-        assertEquals(GiltblankHost.KEY_OVERSTOCK, r.reasonKey)
-        assertEquals(GiltblankHost.SUG_REDUCE, r.suggestionKey)
+        assertEquals(GiltblankHost.KEY_OVERSTOCK, h.reasonOf(r))
+        assertEquals(GiltblankHost.SUG_REDUCE, h.suggestionOf(r))
         assertEquals(1, h.stats().degradedCount)
         assertTrue(h.hasAction(r))
     }
@@ -112,7 +112,7 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 24, passes = 20, pressure = 500, nowMs = 1000L))
         assertTrue(r is BlankResult.Degraded)
-        assertEquals(GiltblankHost.KEY_OVERSTOCK, r.reasonKey)
+        assertEquals(GiltblankHost.KEY_OVERSTOCK, h.reasonOf(r))
         assertEquals(1, h.stats().degradedCount)
     }
 

@@ -163,7 +163,7 @@ class RuyiblankHostTest {
         assertEquals(1, h.stats.headZeroCount)
         assertEquals(1, h.stats.widthInvalidCount)
         assertEquals(1, h.stats.edgeZeroCount)
-        assertEquals(0, h.stats.readyCount)
+        assertEquals(0, h.stats.invalidCount)
     }
 
     @Test

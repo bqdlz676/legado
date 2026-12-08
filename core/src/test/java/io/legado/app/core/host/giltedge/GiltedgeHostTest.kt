@@ -69,8 +69,8 @@ class GiltedgeHostTest {
         assertTrue(s.needTouchUp)
         assertEquals(90, s.totalGold)
         assertEquals(1, h.stats().touchUpCount)
-        assertEquals(GiltedgeHost.KEY_TOUCHUP, r.reasonKey)
-        assertEquals(GiltedgeHost.SUG_REPASS, r.suggestionKey)
+        assertEquals(GiltedgeHost.KEY_TOUCHUP, h.reasonOf(r))
+        assertEquals(GiltedgeHost.SUG_REPASS, h.suggestionOf(r))
     }
 
     @Test
@@ -78,8 +78,8 @@ class GiltedgeHostTest {
         val h = GiltedgeHost()
         val r = h.diagnose(EdgeInput(thickness = 0, passes = 2, nowMs = 1000L))
         assertTrue(r is EdgeResult.Empty)
-        assertEquals(GiltedgeHost.KEY_THICK_ZERO, r.reasonKey)
-        assertEquals(GiltedgeHost.SUG_ADD_BOARD, r.suggestionKey)
+        assertEquals(GiltedgeHost.KEY_THICK_ZERO, h.reasonOf(r))
+        assertEquals(GiltedgeHost.SUG_ADD_BOARD, h.suggestionOf(r))
         assertEquals(1, h.stats().emptyCount)
     }
 
@@ -88,8 +88,8 @@ class GiltedgeHostTest {
         val h = GiltedgeHost()
         val r = h.diagnose(EdgeInput(thickness = 24, passes = 0, nowMs = 1000L))
         assertTrue(r is EdgeResult.Empty)
-        assertEquals(GiltedgeHost.KEY_PASS_ZERO, r.reasonKey)
-        assertEquals(GiltedgeHost.SUG_ADD_PASS, r.suggestionKey)
+        assertEquals(GiltedgeHost.KEY_PASS_ZERO, h.reasonOf(r))
+        assertEquals(GiltedgeHost.SUG_ADD_PASS, h.suggestionOf(r))
         assertEquals(1, h.stats().emptyCount)
     }
 
@@ -99,7 +99,7 @@ class GiltedgeHostTest {
         val r = h.diagnose(EdgeInput(thickness = -1, passes = 2, nowMs = 1000L))
         assertTrue(r is EdgeResult.Failed)
         assertEquals(GiltedgeHost.CODE_NEGATIVE, (r as EdgeResult.Failed).code)
-        assertEquals(GiltedgeHost.KEY_NEGATIVE, r.reasonKey)
+        assertEquals(GiltedgeHost.KEY_NEGATIVE, h.reasonOf(r))
         assertEquals(1, h.stats().failedCount)
     }
 
@@ -122,7 +122,7 @@ class GiltedgeHostTest {
         assertEquals(600, s.perPassGold)
         assertEquals(1200, s.totalGold)
         assertEquals(1, h.stats().clampedCount)
-        assertEquals(GiltedgeHost.KEY_CLAMPED, r.reasonKey)
+        assertEquals(GiltedgeHost.KEY_CLAMPED, h.reasonOf(r))
     }
 
     @Test

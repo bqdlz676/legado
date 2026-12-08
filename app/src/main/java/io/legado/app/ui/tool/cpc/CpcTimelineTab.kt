@@ -217,18 +217,3 @@ internal fun EventSheetContent(entry: TimelineEntry) {
         )
     }
 }
-
-/** Sheet 单行：标签 + 值。 */
-@Composable
-internal fun SheetRow(label: String, value: String) {
-    Row(Modifier.padding(vertical = 3.dp)) {
-        BasicText(
-            text = "$label：",
-            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 11.sp),
-        )
-        BasicText(
-            text = value,
-            style = TextStyle(color = InkTokens.TEXT_PRIMARY, fontSize = 11.sp),
-        )
-    }
-}

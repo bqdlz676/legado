@@ -49,7 +49,7 @@ class TrysquareblankHostTest {
     }
 
     @Test
-    fun 全 NaN 识别为全空兜底() {
+    fun 全NaN识别为全空兜底() {
         val result = host.resolve(Double.NaN, Double.NaN, Double.NaN, Double.NaN)
         assertEquals(TrysquareblankArchetype.ALL_NAN.code, result.archetypeCode)
         assertEquals(0.0, result.bodyLength, 1e-9)
@@ -57,7 +57,7 @@ class TrysquareblankHostTest {
     }
 
     @Test
-    fun 单项 NaN 优先归入全空原型() {
+    fun 单项NaN优先归入全空原型() {
         val result = host.resolve(120.0, Double.NaN, 12.0, 6.0)
         assertEquals(TrysquareblankArchetype.ALL_NAN.code, result.archetypeCode)
     }
@@ -85,7 +85,7 @@ class TrysquareblankHostTest {
     }
 
     @Test
-    fun 六种兜底结果字段均为有限值无 null 逃逸() {
+    fun 六种兜底结果字段均为有限值无null逃逸() {
         val cases = listOf(
             host.emptyBody(0.0, 0.0, 2.0, 1.0),
             host.zeroReel(120.0, 80.0, 0.0, 6.0),

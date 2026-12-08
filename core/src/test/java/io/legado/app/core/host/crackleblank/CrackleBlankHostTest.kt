@@ -3,7 +3,6 @@ package io.legado.app.core.host.crackleblank
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertDoesNotThrow
 import org.junit.Test
 
 // 兜底包测试：六类触发路径、归一化界内、非空非 null、幂等、合法直通、边界值归属、覆盖统计。
@@ -73,16 +72,16 @@ fun `兜底归一化值落在界内`() {
 
 @Test
 fun `各类非法入参批量分拣不抛异常`() {
-    assertDoesNotThrow {
-        listOf(
-            host.resolve(2.0, 10.0, 0),
-            host.resolve(0.0, 10.0, 1),
-            host.resolve(2.0, -1.0, 1),
-            host.resolve(Double.NaN, Double.NaN, 1),
-            host.resolve(9.9, 10.0, 1),
-            host.resolve(0.01, 10.0, 1)
-        )
-    }
+    val items = listOf(
+        host.resolve(2.0, 10.0, 0),
+        host.resolve(0.0, 10.0, 1),
+        host.resolve(2.0, -1.0, 1),
+        host.resolve(Double.NaN, Double.NaN, 1),
+        host.resolve(9.9, 10.0, 1),
+        host.resolve(0.01, 10.0, 1)
+    )
+    assertEquals(6, items.size)
+    assertTrue(items.all { stats.withinBounds(it) })
 }
 
 @Test

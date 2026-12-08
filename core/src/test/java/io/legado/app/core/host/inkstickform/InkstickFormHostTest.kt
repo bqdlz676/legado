@@ -113,13 +113,13 @@ class InkstickFormHostTest {
     }
 
     @Test
-    fun `最小边界尺寸 0.1 通过校验`() {
+    fun `最小边界尺寸零点一通过校验`() {
         val result = host.calculate(0.1, 0.1, 0.1)
         assertTrue(result is FormResult.Ok)
     }
 
     @Test
-    fun `最大边界尺寸 30.0 通过校验`() {
+    fun `最大边界尺寸三十通过校验`() {
         val result = host.calculate(30.0, 30.0, 30.0)
         assertTrue(result is FormResult.Ok)
     }

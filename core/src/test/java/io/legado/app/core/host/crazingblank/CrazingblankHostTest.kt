@@ -92,14 +92,14 @@ class CrazingblankHostTest {
 
     @Test
     fun `工厂极巨返回确定对象`() {
-        val r = host.oversize(120.0, 80.0, 40.0)
+        val r = host.oversize(120.0, 80.0, 40.0, 0)
         assertEquals(BlankKind.OVERSIZE, r.kind)
         assertEquals(120.0, r.length, 1e-9)
     }
 
     @Test
     fun `工厂极微返回确定对象`() {
-        val r = host.undersize(0.01, 10.0, 10.0)
+        val r = host.undersize(0.01, 10.0, 10.0, 0)
         assertEquals(BlankKind.UNDERSIZE, r.kind)
         assertEquals(0.01, r.length, 1e-9)
     }

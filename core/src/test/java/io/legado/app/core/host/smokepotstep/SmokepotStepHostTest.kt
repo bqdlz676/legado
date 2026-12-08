@@ -129,7 +129,7 @@ class SmokepotStepHostTest {
             SmokepotStepHost.bandOf(-5.0)
         )
         val summary = SmokepotStepStats.summarize(results)
-        assertEquals(0.5, summary.percentages[1], 1e-9)
+        assertEquals(0.5, summary.percentages[1] ?: 0.0, 1e-9)
         assertEquals(1, summary.invalidCount)
     }
 }

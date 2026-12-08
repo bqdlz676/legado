@@ -138,7 +138,7 @@ class SilkfoldweightHostTest {
     fun `按名次回取条目`() {
         val board = host.rank(sample(), WeightScheme.AREA_FIRST)
         val first = SilkfoldweightStats().byRank(board, 1)
-        assertEquals("A", first?.item.id)
+        assertEquals("A", first?.item?.id)
     }
 
     @Test

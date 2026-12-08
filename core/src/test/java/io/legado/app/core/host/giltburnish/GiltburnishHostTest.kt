@@ -66,8 +66,8 @@ class GiltburnishHostTest {
         assertEquals(300, s.reflect)
         assertFalse(s.met)
         assertEquals(1000, s.suggestedPressure)
-        assertEquals(GiltburnishHost.KEY_BELOW, r.reasonKey)
-        assertEquals(GiltburnishHost.SUG_RAISE_PRESSURE, r.suggestionKey)
+        assertEquals(GiltburnishHost.KEY_BELOW, (r as BurnishResult.Degraded).reasonKey)
+        assertEquals(GiltburnishHost.SUG_RAISE_PRESSURE, (r as BurnishResult.Degraded).suggestionKey)
     }
 
     @Test
@@ -95,8 +95,8 @@ class GiltburnishHostTest {
         val h = GiltburnishHost()
         val r = h.diagnose(BurnishInput(pressure = 0, gloss = 900, nowMs = 1000L))
         assertTrue(r is BurnishResult.Empty)
-        assertEquals(GiltburnishHost.KEY_IDLE, r.reasonKey)
-        assertEquals(GiltburnishHost.SUG_START, r.suggestionKey)
+        assertEquals(GiltburnishHost.KEY_IDLE, (r as BurnishResult.Empty).reasonKey)
+        assertEquals(GiltburnishHost.SUG_START, (r as BurnishResult.Empty).suggestionKey)
         assertEquals(1, h.stats().emptyCount)
     }
 
@@ -127,7 +127,7 @@ class GiltburnishHostTest {
         assertEquals(1000, s.pressure)
         assertEquals(900, s.reflect)
         assertEquals(1, h.stats().clampedCount)
-        assertEquals(GiltburnishHost.KEY_CLAMPED, r.reasonKey)
+        assertEquals(GiltburnishHost.KEY_CLAMPED, (r as BurnishResult.Degraded).reasonKey)
     }
 
     @Test

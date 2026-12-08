@@ -160,6 +160,6 @@ class StemCrackBlankHostTest {
         val summary = stats.summarize(emptyList())
         assertEquals(0, summary.total)
         assertEquals(0.0, stats.clampedRatio(summary), 1e-9)
-        assertEquals(0.0, stats.averageDiameterMm, 1e-9)
+        assertEquals(0.0, summary.averageDiameterMm, 1e-9)
     }
 }
