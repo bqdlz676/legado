@@ -26,6 +26,10 @@ data class PasscheckBlankStats(
     // 分桶合计：兜底加正常应等于 rounds，供快照自洽校验。
     fun bucketTotal(): Int = fallbackRounds() + plainCount
 
+    // 兜底占比：兜底轮次 / 总轮次；总轮次为 0 回 0，避免除零。
+    fun fallbackRate(): Double =
+        if (rounds > 0) fallbackRounds().toDouble() / rounds.toDouble() else 0.0
+
     // 摘要串：固定分段计数，供注记落纸；不依赖平台格式化器。
     fun summarize(): String =
         "轮次 $rounds｜兜底 ${fallbackRounds()}｜正常 $plainCount｜" +
@@ -87,12 +91,16 @@ class PasscheckBlankStatsRecorder {
     )
 
     // 各桶直取：供上层按种类读计数，不必展开数据类字段表。
-    fun emptyBrickRounds(): Int = emptyBrickCount
+    fun emptyBrickRounds(): Int = emptyBrick
     fun zeroRounds(): Int = zeroCount
-    fun negativeHorseRounds(): Int = negativeHorseCount
-    fun allNanRounds(): Int = allNanCount
-    fun overLimitRounds(): Int = overLimitCount
-    fun underLimitRounds(): Int = underLimitCount
+    fun negativeHorseRounds(): Int = negativeHorse
+    fun allNanRounds(): Int = allNan
+    fun overLimitRounds(): Int = overLimit
+    fun underLimitRounds(): Int = underLimit
+
+    // 兜底轮次：六种合计，不含正常批次；与快照同口径，供占比与汇总复用。
+    fun fallbackRounds(): Int =
+        emptyBrick + zeroCount + negativeHorse + allNan + overLimit + underLimit
 
     // 兜底占比：兜底轮次 / 总轮次；总轮次为 0 回 0，避免除零。
     fun fallbackRate(): Double =
@@ -102,7 +110,7 @@ class PasscheckBlankStatsRecorder {
     fun toSummary(): FallbackSummary = FallbackSummary(
         total = rounds,
         fallback = fallbackRounds(),
-        plain = plainCount,
+        plain = plain,
         fallbackRate = fallbackRate(),
     )
 }
