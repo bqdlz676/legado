@@ -25,15 +25,15 @@ data class CocoonBoilModel(
     val samples: List<CocoonBoilSample>
 ) {
 
-    /** 由纯温度列表构造模型，时间标注留空。 */
-    constructor(batchId: String, temperatures: List<Double>) :
-        this(batchId, temperatures.map { CocoonBoilSample("", it) })
-
     /** 批量取出温度序列，供汇总逐点判定。 */
     val temperatures: List<Double>
         get() = samples.map { it.temperature }
 
     companion object {
+        /** 由纯温度列表构造模型，时间标注留空。 */
+        fun fromTemperatures(batchId: String, temperatures: List<Double>): CocoonBoilModel =
+            CocoonBoilModel(batchId, temperatures.map { CocoonBoilSample("", it) })
+
         /** 一阶（选茧）上界：低于 25.0°C 停留在选茧段。 */
         const val EDGE_SELECT = 25.0
 
