@@ -190,4 +190,25 @@ class DaylilyformHostTest {
         assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.readyCount)
     }
+
+    // 对账 · 复位后面孔回退：错误码归零、提示清空、标记回到 READY。
+    @Test
+    fun `reset reverts mark hint and reason code`() {
+        val h = host()
+        inspect(h, 10, 120)
+        h.dispatch(FormEvent.Reset)
+        assertEquals(0, h.reasonCode)
+        assertEquals("", h.lastHint)
+        assertEquals(FormMark.READY, h.lastMark)
+    }
+
+    // 对账 · 负下标按零起算；就绪计数进快照键。
+    @Test
+    fun `negative index clamps to zero and snapshot keys`() {
+        val h = host()
+        inspect(h, 10, 120)
+        assertEquals(0, h.spacingAt(-1))
+        assertEquals(1, h.stats.snapshot()["readyCount"])
+        assertEquals(1, h.stats.snapshot()["eventTotal"])
+    }
 }

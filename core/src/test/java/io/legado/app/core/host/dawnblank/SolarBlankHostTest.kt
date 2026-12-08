@@ -128,4 +128,26 @@ class SolarBlankHostTest {
         )
         assertTrue(summary.nullFree)
     }
+
+    // 对账 · 正常态昼长取高于地平线样本首末分钟差，最高高度角回查。
+    @Test
+    fun `normal day length from above horizon span`() {
+        val r = host.resolve(listOf(sample(300, -3.0), sample(600, 10.0), sample(900, 2.0)))
+        assertEquals(BlankCategory.NORMAL, r.category)
+        assertEquals(300, r.dayLengthMinutes)
+        assertEquals(10.0, r.maxAltitude, 1e-9)
+    }
+
+    // 对账 · 空批次汇总全零占比归零，出现类别集合为空。
+    @Test
+    fun `empty batch summary zeros and category set empty`() {
+        val summary = stats.summarize(emptyList())
+        assertEquals(0, summary.total)
+        assertEquals(0, summary.fallbackCount)
+        assertEquals(0, summary.normalCount)
+        assertEquals(0.0, summary.fallbackRatio, 1.0e-9)
+        assertEquals(0, summary.presentCount)
+        assertTrue(summary.nullFree)
+        assertEquals(emptySet<BlankCategory>(), stats.presentCategories(emptyList()))
+    }
 }

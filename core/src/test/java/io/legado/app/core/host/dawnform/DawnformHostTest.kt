@@ -160,4 +160,30 @@ class DawnformHostTest {
         assertEquals(-5.0 / 3.0, stats.meanAltitude, 1e-9)
         assertFalse(stats.meanAltitude.isNaN())
     }
+
+    // 对账 · 公开分组计数：地上/地平/地下各计一条，互不串侧。
+    @Test
+    fun `public side counts above horizon below`() {
+        val h = host()
+        val samples = listOf(sample(1, -10.0), sample(2, 0.0), sample(3, 5.0))
+        assertEquals(1, h.countAbove(samples))
+        assertEquals(1, h.countHorizon(samples))
+        assertEquals(1, h.countBelow(samples))
+    }
+
+    // 对账 · 昼长夜长占比互补；非法结果两类占比均回 0。
+    @Test
+    fun `day night ratio complement and invalid zero`() {
+        val h = host()
+        val samples = listOf(
+            sample(0, -10.0), sample(360, 5.0), sample(720, 20.0),
+            sample(1080, 5.0), sample(1439, -10.0)
+        )
+        val ok = h.compute(samples)
+        assertEquals(960.0 / 1440.0, h.dayRatio(ok), 1e-9)
+        assertEquals(1.0 - 960.0 / 1440.0, h.nightRatio(ok), 1e-9)
+        val bad = h.compute(emptyList())
+        assertEquals(0.0, h.dayRatio(bad), 1e-9)
+        assertEquals(0.0, h.nightRatio(bad), 1e-9)
+    }
 }

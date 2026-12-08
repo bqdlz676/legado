@@ -182,4 +182,26 @@ class DaylilyblankHostTest {
         assertEquals(5, h.state.flowerCount)
         assertEquals(30, h.state.stemLength)
     }
+
+    // 对账 · 复位后面孔回退：错误码归零、提示清空、标记回到 READY。
+    @Test
+    fun `reset reverts mark hint and reason code`() {
+        val h = host()
+        inspect(h, 5, 30, 3)
+        h.dispatch(BlankEvent.Reset)
+        assertEquals(0, h.reasonCode)
+        assertEquals("", h.lastHint)
+        assertEquals(BlankMark.READY, h.lastMark)
+    }
+
+    // 对账 · 三项同时为负仍归非法输入；非法计数进快照键。
+    @Test
+    fun `all three negative invalid and snapshot keys`() {
+        val h = host()
+        inspect(h, -1, -2, -3)
+        assertEquals(BlankMark.INVALID, h.lastMark)
+        assertEquals(1, h.reasonCode)
+        assertEquals(1, h.stats.snapshot()["invalidCount"])
+        assertEquals(1, h.stats.snapshot()["eventTotal"])
+    }
 }

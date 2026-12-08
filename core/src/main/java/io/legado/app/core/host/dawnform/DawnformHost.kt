@@ -15,6 +15,7 @@ class DawnformHost {
 
     /**
      * 主入口：整批采样算一日形态。
+     * 空列表与非法入参在排序、取峰与穿零插值之前先拦下，缺参或越界不会进入除零与相邻段推算。
      * @return 确定的 FormResult，code 标识成败；失败时形态字段为默认值。
      */
     fun compute(samples: List<SolarSample>): FormResult {
