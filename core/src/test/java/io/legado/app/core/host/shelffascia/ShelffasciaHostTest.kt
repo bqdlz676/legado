@@ -180,4 +180,24 @@ class ShelffasciaHostTest {
         val emptySnap = ShelffasciaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：带高等于下限 6mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelffasciaHost()
+        h.dispatch(ShelffasciaEvent.SetHeight(6f))
+        assertEquals(6f, h.state.spec.bandHeightMm, 1e-4f)
+        assertEquals(ShelffasciaMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：出挑量等于上限 50mm 不钳制，不计 clamped。
+    @Test
+    fun `projection equal upper bound clamps neither`() {
+        val h = ShelffasciaHost()
+        h.dispatch(ShelffasciaEvent.SetHeight(42f))
+        h.dispatch(ShelffasciaEvent.SetProjection(50f))
+        assertEquals(50f, h.state.spec.projectionMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

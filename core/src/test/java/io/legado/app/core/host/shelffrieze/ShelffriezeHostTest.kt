@@ -181,4 +181,24 @@ class ShelffriezeHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertEquals(FriezeSpec(40f, 1), h.state.spec)
     }
+
+    // 主路径：壁高等于下限 40mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelffriezeHost()
+        h.dispatch(ShelffriezeEvent.SetHeight(40f))
+        assertEquals(40f, h.state.spec.bandHeightMm, 1e-4f)
+        assertEquals(ShelffriezeMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：浮雕块数等于上限 24 块不钳制，不计 clamped。
+    @Test
+    fun `blocks equal upper bound clamps neither`() {
+        val h = ShelffriezeHost()
+        h.dispatch(ShelffriezeEvent.SetHeight(200f))
+        h.dispatch(ShelffriezeEvent.SetBlocks(24))
+        assertEquals(24, h.state.spec.reliefBlockCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

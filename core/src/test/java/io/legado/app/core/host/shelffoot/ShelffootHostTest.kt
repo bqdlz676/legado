@@ -172,4 +172,24 @@ class ShelffootHostTest {
         val emptySnap = ShelffootStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：脚垫厚度等于下限 0mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `pad equal lower bound clamps neither`() {
+        val h = ShelffootHost()
+        h.dispatch(ShelffootEvent.SetPad(0f))
+        assertEquals(0f, h.state.spec.padThicknessMm, 1e-4f)
+        assertEquals(ShelffootMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：地面坡度等于上限 5° 不钳制，不计 clamped。
+    @Test
+    fun `slope equal upper bound clamps neither`() {
+        val h = ShelffootHost()
+        h.dispatch(ShelffootEvent.SetPad(15f))
+        h.dispatch(ShelffootEvent.SetSlope(5f))
+        assertEquals(5f, h.state.spec.floorSlopeDeg, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

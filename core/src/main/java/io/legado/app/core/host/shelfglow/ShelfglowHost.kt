@@ -8,7 +8,9 @@ import io.legado.app.core.host.shelfglow.ShelfglowState
 import io.legado.app.core.host.shelfglow.ShelfglowStats
 
 /**
- * 书架柔光状态机迁移器（纯 JVM，可单测）。
+ * 书架柔光状态机迁移器（纯 JVM，可单测；为什么这样做：光斑序列、选中位置与距离衰减 / 钳制
+ * 规则收口在本类，视觉侧只发事件不就地改光斑强度，避免同一选中位在壳层各算一套；
+ * 适用条件：不依赖系统时钟、不碰平台类型）。
  *
  * 职责：接收 [ShelfglowEvent]，依据本包冻结的迁移规则产出下一个 [ShelfglowState] 与显式
  * [ShelfglowStage]。视觉侧不得就地改状态，只能发事件；本包不读系统时钟。
