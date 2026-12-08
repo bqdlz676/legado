@@ -180,4 +180,24 @@ class ReadingalipterionHostTest {
         val emptySnap = ReadingalipterionStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `unguent only ease keeps unguent term`() {
+        val h = host()
+        h.dispatch(ReadingalipterionEvent.SetUnguent(100))
+        assertEquals(0.25f, h.state.ease, 1e-4f)
+        assertFalse(h.state.sticky)
+    }
+
+    @Test
+    fun `sticky flips off when temp cooled`() {
+        val h = host()
+        h.dispatch(ReadingalipterionEvent.SetUnguent(100))
+        h.dispatch(ReadingalipterionEvent.SetTemp(33))
+        assertTrue(h.state.sticky)
+        h.dispatch(ReadingalipterionEvent.SetTemp(25))
+        assertFalse(h.state.sticky)
+        assertEquals(1, h.stats.stickyCount)
+        assertEquals(ReadingalipterionStage.Degraded, h.stage)
+    }
 }

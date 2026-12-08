@@ -153,4 +153,26 @@ class ReadingalcoveHostTest {
         assertFalse(h.state.cramped)
         assertEquals(0, h.stats.crampedCount)
     }
+
+    @Test
+    fun `negative slack clamps to zero and cramped`() {
+        val h = ReadingalcoveHost()
+        h.dispatch(ReadingalcoveEvent.SetNiche(200f))
+        h.dispatch(ReadingalcoveEvent.SetSeat(300f))
+        assertEquals(0f, h.state.slack, 0.0001f)
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+    }
+
+    @Test
+    fun `non finite seat fails and event total`() {
+        val h = ReadingalcoveHost()
+        h.dispatch(ReadingalcoveEvent.SetNiche(400f))
+        h.dispatch(ReadingalcoveEvent.SetSeat(Float.NaN))
+        assertEquals(ReadingalcoveStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(2, h.stats.eventTotal)
+        h.dispatch(ReadingalcoveEvent.SetSeat(240f))
+        assertEquals(ReadingalcoveStage.Failed, h.stage)
+    }
 }
