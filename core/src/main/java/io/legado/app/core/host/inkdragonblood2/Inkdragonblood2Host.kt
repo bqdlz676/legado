@@ -118,17 +118,14 @@ class Inkdragonblood2Host {
 
         recomputeDepth()
         cloudy = spirit > CLOUDY_GATE
+        // 发浑由酒精比单字段决定：树脂份事件只回读快照标记，不重复累计发浑计数。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkdragonblood2Mark.CLAMPED
             }
-            cloudy -> {
-                degraded = true
-                stats = stats.copy(cloudyCount = stats.cloudyCount + 1)
-                lastMark = Inkdragonblood2Mark.CLOUDY
-            }
+            cloudy -> lastMark = Inkdragonblood2Mark.CLOUDY
             else -> lastMark = Inkdragonblood2Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

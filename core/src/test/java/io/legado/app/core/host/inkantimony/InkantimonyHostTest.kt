@@ -82,6 +82,15 @@ class InkantimonyHostTest {
     }
 
     @Test
+    fun `powder event after exuded does not double count`() {
+        val h = InkantimonyHost()
+        h.dispatch(InkantimonyEvent.SetPowder(40f))
+        h.dispatch(InkantimonyEvent.SetTemp(1000))
+        h.dispatch(InkantimonyEvent.SetPowder(30f))
+        assertEquals(1, h.stats.exudedCount)
+    }
+
+    @Test
     fun `oven within range keeps exuded false`() {
         val h = InkantimonyHost()
         h.dispatch(InkantimonyEvent.SetPowder(40f))

@@ -111,7 +111,6 @@ class SealRotHost {
         }
         configured = true
         reasonCode = 0
-        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return state
     }

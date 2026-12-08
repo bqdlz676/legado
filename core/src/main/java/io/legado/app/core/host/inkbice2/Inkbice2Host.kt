@@ -124,10 +124,7 @@ class Inkbice2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (powdery) {
-            degraded = true
-            stats = stats.copy(powderyCount = stats.powderyCount + 1)
-        }
+        // 发粉由白比单字段决定：石绿份事件只回读快照标记，不重复累计发粉计数。
         lastMark = when {
             powdery -> Inkbice2Mark.POWDERY
             clamped -> Inkbice2Mark.CLAMPED

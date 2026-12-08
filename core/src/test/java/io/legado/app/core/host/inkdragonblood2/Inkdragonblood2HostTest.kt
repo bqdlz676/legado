@@ -103,6 +103,15 @@ class Inkdragonblood2HostTest {
     }
 
     @Test
+    fun `resin event after cloudy does not double count`() {
+        val h = host()
+        h.dispatch(Inkdragonblood2Event.SetResin(10))
+        h.dispatch(Inkdragonblood2Event.SetSpirit(0.9f))
+        h.dispatch(Inkdragonblood2Event.SetResin(8))
+        assertEquals(1, h.stats.cloudyCount)
+    }
+
+    @Test
     fun `spirit at eighty stays not cloudy`() {
         val h = host()
         h.dispatch(Inkdragonblood2Event.SetResin(10))

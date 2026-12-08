@@ -46,7 +46,6 @@ class DaylilystemHost {
     var stats: DaylilystemStats = DaylilystemStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 各段累计偏移轨迹：第 0 项为起点 0，供 [offsetAt] 回查。 */
     private var trace: List<Int> = listOf(0)
@@ -91,7 +90,6 @@ class DaylilystemHost {
                 outOfFrame = false,
                 advisedBend = FRAME_BEND_MAX,
             )
-            configured = true
             stage = StemStage.Empty
             return state
         }
@@ -128,7 +126,6 @@ class DaylilystemHost {
                 outOfFrame = true,
                 advisedBend = FRAME_BEND_MAX,
             )
-            configured = true
             stage = StemStage.Degraded
             return state
         }
@@ -149,7 +146,6 @@ class DaylilystemHost {
             outOfFrame = false,
             advisedBend = FRAME_BEND_MAX,
         )
-        configured = true
         stage = StemStage.Ready
         return state
     }
@@ -169,7 +165,6 @@ class DaylilystemHost {
             advisedBend = FRAME_BEND_MAX,
         )
         trace = listOf(0)
-        configured = false
         stage = StemStage.Empty
         reasonCode = 0
         lastMark = StemMark.READY

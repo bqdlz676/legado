@@ -44,7 +44,6 @@ class CurlstepHost {
     var stats: CurlstepStats = CurlstepStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: StepEvent): StepResolution {
@@ -80,7 +79,6 @@ class CurlstepHost {
                 stuck = true,
                 suggestedDrop = e.lineWidth + STEP_SAFETY,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -100,7 +98,6 @@ class CurlstepHost {
                 stuck = false,
                 suggestedDrop = e.diameterDrop,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -126,7 +123,6 @@ class CurlstepHost {
                 stuck = true,
                 suggestedDrop = suggestedDrop,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -145,7 +141,6 @@ class CurlstepHost {
             stuck = false,
             suggestedDrop = suggestedDrop,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -162,7 +157,6 @@ class CurlstepHost {
             stuck = false,
             suggestedDrop = 0,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

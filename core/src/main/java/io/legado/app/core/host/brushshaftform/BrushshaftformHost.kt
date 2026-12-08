@@ -48,7 +48,6 @@ class BrushshaftformHost {
     var stats: BrushshaftformStats = BrushshaftformStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部形制结论，区间与零值口径只此一处。 */
     fun dispatch(event: FormEvent): FormResolution {
@@ -102,7 +101,6 @@ class BrushshaftformHost {
                 inkCapacity = 0.0,
                 reasonCode = CODE_SHAFT_ZERO,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -124,7 +122,6 @@ class BrushshaftformHost {
                 inkCapacity = 0.0,
                 reasonCode = CODE_DIAMETER_ZERO,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -149,7 +146,6 @@ class BrushshaftformHost {
                 inkCapacity = 0.0,
                 reasonCode = CODE_OUT_OF_RANGE,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -174,7 +170,6 @@ class BrushshaftformHost {
             inkCapacity = inkCapacity,
             reasonCode = 0,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -212,7 +207,6 @@ class BrushshaftformHost {
             inkCapacity = 0.0,
             reasonCode = code,
         )
-        configured = true
         stage = FormStage.Failed
         return state
     }
@@ -231,7 +225,6 @@ class BrushshaftformHost {
             inkCapacity = 0.0,
             reasonCode = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

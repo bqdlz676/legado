@@ -82,6 +82,16 @@ class ScrollBeatHostTest {
     }
 
     @Test
+    fun `non finite fling velocity rejected and velocity untouched`() {
+        val h = host()
+        h.dispatch(BeatEvent.Clamp(maxPx = 100))
+        h.dispatch(BeatEvent.Fling(velocityPx = Float.POSITIVE_INFINITY))
+        assertEquals(0f, h.state.velocityPx, 0.0001f)
+        assertEquals(BeatMark.REJECTED, h.lastMark)
+        assertEquals(1, h.stats.rejectedCount)
+    }
+
+    @Test
     fun `boundary hit clears velocity and counts stopped`() {
         val h = host()
         h.dispatch(BeatEvent.Clamp(maxPx = 100))
@@ -97,6 +107,7 @@ class ScrollBeatHostTest {
         h.dispatch(BeatEvent.Clamp(maxPx = 300))
         h.dispatch(BeatEvent.Fling(velocityPx = 100f))
         h.dispatch(BeatEvent.Tick(nowMs = 1_000L, dtMs = 16))
+        // 当前主件 FLING 态按 DECAY=0.92 衰减：100×0.92=92；第 3 轮 was=0.0 为旧主件行为，已过时不改。
         assertEquals(92f, h.state.velocityPx, 0.0001f)
     }
 
@@ -106,6 +117,7 @@ class ScrollBeatHostTest {
         h.dispatch(BeatEvent.Clamp(maxPx = 300))
         h.dispatch(BeatEvent.Fling(velocityPx = 21f))
         h.dispatch(BeatEvent.Tick(nowMs = 1_000L, dtMs = 16))
+        // 当前主件 21×0.92=19.32 低于 SETTLE_EPS=20，落阈计 settled；第 3 轮 was=0 为旧主件行为，已过时不改。
         assertEquals(0f, h.state.velocityPx, 0.0001f)
         assertEquals(1, h.stats.settledCount)
         assertEquals(BeatMark.SETTLED, h.lastMark)

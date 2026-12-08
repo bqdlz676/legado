@@ -60,6 +60,15 @@ class Inkbice2HostTest {
     }
 
     @Test
+    fun `blue event after powdery does not double count`() {
+        val h = Inkbice2Host()
+        h.dispatch(Inkbice2Event.SetBlue(5))
+        h.dispatch(Inkbice2Event.SetWhite(0.8f))
+        h.dispatch(Inkbice2Event.SetBlue(3))
+        assertEquals(1, h.stats.powderyCount)
+    }
+
+    @Test
     fun `white seventy five stays not powdery`() {
         val h = Inkbice2Host()
         h.dispatch(Inkbice2Event.SetBlue(5))
