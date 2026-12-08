@@ -2,7 +2,6 @@ package io.legado.app.ui.widget.code
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EditSafetyTest {
@@ -11,35 +10,35 @@ class EditSafetyTest {
     fun `combining mark bomb is detected`() {
         val bomb = "a" + "\u0301".repeat(12) + "b"
 
-        assertTrue(EditSafety.isCombiningHeavy(bomb))
+        assertEquals(true, EditSafety.isCombiningHeavy(bomb))
     }
 
     @Test
     fun `many scattered combining marks are detected`() {
         val text = buildString { repeat(70) { append('e').append('\u0301') } }
 
-        assertTrue(EditSafety.isCombiningHeavy(text))
+        assertEquals(true, EditSafety.isCombiningHeavy(text))
     }
 
     @Test
     fun `combining mark bomb after a long prefix is detected`() {
         val text = "a".repeat(5_000) + "b" + "\u0301".repeat(8)
 
-        assertTrue(EditSafety.isCombiningHeavy(text))
+        assertEquals(true, EditSafety.isCombiningHeavy(text))
     }
 
     @Test
     fun `dense scattered marks after a long prefix are detected`() {
         val denseSuffix = buildString { repeat(20) { append('e').append('\u0301') } }
 
-        assertTrue(EditSafety.isCombiningHeavy("a".repeat(5_000) + denseSuffix))
+        assertEquals(true, EditSafety.isCombiningHeavy("a".repeat(5_000) + denseSuffix))
     }
 
     @Test
     fun `supplementary combining marks are detected`() {
         val combiningMark = String(Character.toChars(0x1D167))
 
-        assertTrue(EditSafety.isCombiningHeavy("note" + combiningMark.repeat(8)))
+        assertEquals(true, EditSafety.isCombiningHeavy("note" + combiningMark.repeat(8)))
     }
 
     @Test
@@ -88,19 +87,19 @@ class EditSafetyTest {
         val presentation = EditSafety.presentation(original, "placeholder")
 
         assertEquals(original, presentation.text)
-        assertTrue(presentation.isInlineEditable)
+        assertEquals(true, presentation.isInlineEditable)
     }
 
     @Test
     fun `long text is routed away from inline editor`() {
         assertFalse(EditSafety.isTooLongForInline("x".repeat(EditSafety.MAX_INLINE_TEXT_LENGTH)))
-        assertTrue(EditSafety.isTooLongForInline("x".repeat(EditSafety.MAX_INLINE_TEXT_LENGTH + 1)))
+        assertEquals(true, EditSafety.isTooLongForInline("x".repeat(EditSafety.MAX_INLINE_TEXT_LENGTH + 1)))
     }
 
     @Test
     fun `very long text is routed away from native editor`() {
         assertFalse(EditSafety.isTooLongForNativeEditor("x".repeat(EditSafety.MAX_NATIVE_EDITOR_TEXT_LENGTH)))
-        assertTrue(EditSafety.isTooLongForNativeEditor("x".repeat(EditSafety.MAX_NATIVE_EDITOR_TEXT_LENGTH + 1)))
-        assertTrue(EditSafety.requiresSafeEditor("x".repeat(EditSafety.MAX_NATIVE_EDITOR_TEXT_LENGTH + 1)))
+        assertEquals(true, EditSafety.isTooLongForNativeEditor("x".repeat(EditSafety.MAX_NATIVE_EDITOR_TEXT_LENGTH + 1)))
+        assertEquals(true, EditSafety.requiresSafeEditor("x".repeat(EditSafety.MAX_NATIVE_EDITOR_TEXT_LENGTH + 1)))
     }
 }

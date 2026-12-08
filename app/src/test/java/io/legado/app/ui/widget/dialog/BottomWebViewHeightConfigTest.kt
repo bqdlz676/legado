@@ -5,7 +5,6 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BottomWebViewHeightConfigTest {
@@ -87,8 +86,8 @@ class BottomWebViewHeightConfigTest {
         assertEquals(BottomSheetBehavior.STATE_EXPANDED, spec.state)
         assertEquals(480, spec.peekHeight)
         assertEquals(480, spec.maxHeight)
-        assertTrue(spec.skipCollapsed == true)
-        assertTrue(spec.fitToContents == true)
+        assertEquals(true, spec.skipCollapsed)
+        assertEquals(true, spec.fitToContents)
         assertFalse(spec.draggableOnNestedScroll == true)
     }
 
@@ -110,7 +109,7 @@ class BottomWebViewHeightConfigTest {
         assertEquals(640, spec.maxHeight)
         assertFalse(spec.skipCollapsed == true)
         assertFalse(spec.fitToContents == true)
-        assertTrue(spec.draggableOnNestedScroll == true)
+        assertEquals(true, spec.draggableOnNestedScroll)
     }
 
     @Test
@@ -130,8 +129,8 @@ class BottomWebViewHeightConfigTest {
         assertEquals(BottomSheetBehavior.PEEK_HEIGHT_AUTO, spec.peekHeight)
         assertEquals(-1, spec.maxHeight)
         assertFalse(spec.skipCollapsed == true)
-        assertTrue(spec.fitToContents == true)
-        assertTrue(spec.draggableOnNestedScroll == true)
+        assertEquals(true, spec.fitToContents)
+        assertEquals(true, spec.draggableOnNestedScroll)
     }
 
     @Test
@@ -212,8 +211,8 @@ class BottomWebViewHeightConfigTest {
         assertEquals(400, spec.peekHeight)
         assertEquals(800, spec.maxHeight)
         assertFalse(spec.skipCollapsed == true)
-        assertTrue(spec.fitToContents == true)
-        assertTrue(spec.draggableOnNestedScroll == true)
+        assertEquals(true, spec.fitToContents)
+        assertEquals(true, spec.draggableOnNestedScroll)
     }
 
     @Test
@@ -234,7 +233,7 @@ class BottomWebViewHeightConfigTest {
         assertEquals(BottomSheetBehavior.STATE_EXPANDED, spec.state)
         assertEquals(360, spec.peekHeight)
         assertEquals(760, spec.maxHeight)
-        assertTrue(spec.skipCollapsed == true)
+        assertEquals(true, spec.skipCollapsed)
         assertFalse(spec.fitToContents == true)
         assertFalse(spec.draggableOnNestedScroll == true)
     }

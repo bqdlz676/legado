@@ -20,14 +20,14 @@ class CampaignJsonParserTest {
     @Test
     fun `非法 JSON 不抛异常并标记降级`() {
         val def = CampaignJsonParser.parse("{{{broken")
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
         assertTrue(def.warnings.isNotEmpty())
     }
 
     @Test
     fun `空字符串走兜底中立定义`() {
         val def = CampaignJsonParser.parse(null)
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
         assertEquals(emptyList<ArmyDef>(), def.armies)
         assertEquals(CampaignJsonParser.DEFAULT_DURATION, def.duration)
     }
@@ -35,7 +35,7 @@ class CampaignJsonParserTest {
     @Test
     fun `空对象给保守默认值`() {
         val def = CampaignJsonParser.parse("{}")
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
         assertEquals(CampaignJsonParser.DEFAULT_DURATION, def.duration)
         assertEquals(VictoryType.ANNIHILATE, def.victory.type)
     }
@@ -84,7 +84,7 @@ class CampaignJsonParserTest {
         """
         val def = CampaignJsonParser.parse(json)
         assertTrue("畸形点列不得抛穿解析层", def.terrain.rivers.size == 1)
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
         assertTrue(def.warnings.any { it.contains("rivers") })
     }
 
@@ -119,7 +119,7 @@ class CampaignJsonParserTest {
         """
         val def = CampaignJsonParser.parse(json)
         assertEquals("畸形点列不得抛穿解析层", emptyList<RiverDef>(), def.terrain.rivers)
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
         assertTrue(def.warnings.any { it.contains("有效点列不足") })
     }
 
@@ -139,7 +139,7 @@ class CampaignJsonParserTest {
         """
         val def = CampaignJsonParser.parse(json)
         assertEquals("非数 / 对象 / 无穷坐标不得抛穿解析层", emptyList<RiverDef>(), def.terrain.rivers)
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
         assertTrue(def.warnings.any { it.contains("有效点列不足") })
     }
 
@@ -156,7 +156,7 @@ class CampaignJsonParserTest {
         """
         val def = CampaignJsonParser.parse(json)
         assertEquals("空点列不得抛穿解析层", emptyList<RiverDef>(), def.terrain.rivers)
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
         assertTrue(def.warnings.any { it.contains("有效点列不足") })
     }
 
@@ -181,7 +181,7 @@ class CampaignJsonParserTest {
         assertEquals(emptyList<EventDef>(), def.events)
         assertEquals(emptyList<RiverDef>(), def.terrain.rivers)
         assertEquals(emptyList<RidgeDef>(), def.terrain.ridges)
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
     }
 
     @Test
@@ -203,7 +203,7 @@ class CampaignJsonParserTest {
         val def = CampaignJsonParser.parse(json)
         assertEquals("六类畸形点列不得抛穿解析层", emptyList<RiverDef>(), def.terrain.rivers)
         assertEquals("每条畸形河流各记一条 warning", 6, def.warnings.count { it.contains("rivers") })
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
     }
 
     @Test
@@ -228,7 +228,7 @@ class CampaignJsonParserTest {
         assertEquals("两条合法河流必须保留", 2, def.terrain.rivers.size)
         assertEquals(2, def.terrain.rivers.first().pts.size)
         assertEquals("四条畸形河流各记一条 warning", 4, def.warnings.count { it.contains("rivers") })
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
     }
 
     @Test
@@ -260,7 +260,7 @@ class CampaignJsonParserTest {
         assertEquals(1, def.armies.size)
         assertEquals(1, def.terrain.rivers.size)
         assertEquals(2, def.terrain.rivers.first().pts.size)
-        assertTrue("合法战役不应置降级标志", !def.degraded)
+        assertEquals(false, def.degraded)
         assertEquals(emptyList<String>(), def.warnings)
     }
 }
