@@ -141,4 +141,62 @@ class EvapStepHostTest {
         assertEquals(1, rows.sumOf { it.count })
         assertEquals(2, stats.invalidCount(listOf(StepSample("b", Double.NaN), StepSample("c", -1.0))))
     }
+
+    @Test
+    fun `边界差值趋势注记与反查阶段`() {
+        assertEquals(40.0, host.gapToNextBoundary(80.0), 1e-9)
+        assertEquals(40.0, host.gapToNextBoundary(160.0), 1e-9)
+        assertEquals(20.0, host.gapToNextBoundary(300.0), 1e-9)
+        assertEquals(0.0, host.gapToNextBoundary(350.0), 1e-9)
+        assertEquals(0.0, host.gapToNextBoundary(Double.NaN), 1e-9)
+        assertEquals(Trend.RISING, host.trend(100.0, 130.0))
+        assertEquals(Trend.FALLING, host.trend(130.0, 100.0))
+        assertEquals(Trend.STABLE, host.trend(100.0, 103.0))
+        assertEquals(Trend.UNKNOWN, host.trend(Double.NaN, 103.0))
+        assertEquals("落阶完成", host.messageOf(STEP_OK))
+        assertEquals("浓度为负", host.messageOf(STEP_NEGATIVE))
+        assertEquals("不可测", host.densityLabel(Double.NaN))
+        assertEquals("偏淡", host.densityLabel(80.0))
+        assertEquals("适中", host.densityLabel(240.0))
+        assertEquals("偏咸", host.densityLabel(350.0))
+        assertEquals(CrystallStage.INITIAL, host.stageByCode(0))
+        assertEquals(CrystallStage.INITIAL, host.stageByCode(99))
+    }
+
+    @Test
+    fun `行动建议起盐收池阶数与批次上行判定`() {
+        assertEquals("收池晒底", host.adviceFor(CrystallStage.SALTING).nextLabel)
+        assertEquals(CrystallStage.FLOAT, host.adviceFor(CrystallStage.INITIAL).nextLabel)
+        val okInit = host.classify("x", 80.0)
+        assertEquals(4, host.stagesToSalting(okInit))
+        val okSalt = host.classify("y", 350.0)
+        assertEquals(0, host.stagesToSalting(okSalt))
+        val bad = host.classify("z", Double.NaN)
+        assertEquals(4, host.stagesToSalting(bad))
+        assertTrue(host.isBatchRising(mapOf(Trend.RISING to 2, Trend.FALLING to 1)))
+        assertFalse(host.isBatchRising(mapOf(Trend.RISING to 1, Trend.FALLING to 2)))
+    }
+
+    @Test
+    fun `批次统计跨度集中阶起盐池数与均值差`() {
+        val stats = EvapStepStats()
+        val samples = listOf(
+            StepSample("a", 80.0),
+            StepSample("b", 160.0),
+            StepSample("c", 160.0),
+            StepSample("d", 350.0),
+            StepSample("e", Double.NaN),
+            StepSample("f", -1.0)
+        )
+        assertEquals(3, stats.coveredStageCount(samples))
+        assertEquals(CrystallStage.FLOAT, stats.dominantStage(samples))
+        assertEquals(1, stats.saltingPoolCount(samples))
+        assertEquals(1, stats.maturePoolCount(samples))
+        assertEquals(Pair(80.0, 350.0), stats.concentrationSpan(samples))
+        assertEquals(30.0, stats.avgGapToNext(samples), 1e-9)
+        assertEquals(listOf("e", "f"), stats.invalidSampleIds(samples))
+        assertEquals(5, stats.actionBoard().size)
+        assertEquals(listOf(120.0, 200.0, 280.0, 320.0), host.boundaries())
+        assertEquals(160.0, stats.avgConcentrationByStage(samples)[CrystallStage.FLOAT], 1e-9)
+    }
 }

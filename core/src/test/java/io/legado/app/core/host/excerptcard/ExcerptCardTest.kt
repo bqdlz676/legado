@@ -189,4 +189,27 @@ class ExcerptCardTest {
         stats.bumpTruncated(2)
         assertEquals(CardStatsSnapshot(1, 0, 0), frozen)
     }
+
+    @Test
+    fun `一张卡片多条缺陷逐条出提示`() {
+        val host = ExcerptCardHost()
+        val issues = host.validate(
+            card(book = "  ", text = "", note = "注".repeat(ExcerptCardHost.NOTE_MAX + 1))
+        )
+        assertEquals(listOf("书名不能为空", "正文不能为空", "批注超出最大长度 500 字"), issues)
+        assertEquals(1, host.stats.snapshot().rejected)
+    }
+
+    @Test
+    fun `负计数不回退且空章节落款仍拼三段`() {
+        val stats = ExcerptCardStats()
+        stats.bumpBuilt(-5)
+        stats.bumpTruncated(-2)
+        stats.bumpRejected(-1)
+        assertEquals(CardStatsSnapshot(0, 0, 0), stats.snapshot())
+
+        val host = ExcerptCardHost()
+        val render = host.build(card(chapter = ""), options(), fmt)
+        assertEquals("长恨歌 ·  · t-$ts", render.footer)
+    }
 }
