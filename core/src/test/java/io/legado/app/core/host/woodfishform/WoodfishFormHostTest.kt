@@ -52,6 +52,32 @@ class WoodfishFormHostTest {
     }
 
     @Test
+    fun `鱼长腹径膛深恰在下限判合法`() {
+        // 区间判定为闭区间 `>= MIN && <= MAX`。手算：length=60.0 不小于 60.0、
+        // belly=30.0 不小于 30.0、depth=0.0 不小于 0.0，三项均落在下限内，落 OK。
+        val model = host.validate(
+            WoodfishFormBounds.LENGTH_MIN,
+            WoodfishFormBounds.BELLY_MIN,
+            WoodfishFormBounds.DEPTH_MIN
+        )
+        assertEquals(WoodfishFormCode.OK, model.statusCode)
+        assertTrue(model.isValid)
+    }
+
+    @Test
+    fun `鱼长腹径膛深恰在上限判合法`() {
+        // 闭区间含上界。手算：length=600.0 不大于 600.0、belly=200.0 不大于 200.0、
+        // depth=150.0 不大于 150.0；depth 150 < belly 200 未掏穿，落 OK。
+        val model = host.validate(
+            WoodfishFormBounds.LENGTH_MAX,
+            WoodfishFormBounds.BELLY_MAX,
+            WoodfishFormBounds.DEPTH_MAX
+        )
+        assertEquals(WoodfishFormCode.OK, model.statusCode)
+        assertTrue(model.isValid)
+    }
+
+    @Test
     fun `膛深为零边界仍放行但体积为零`() {
         val model = host.validate(120.0, 60.0, 0.0)
         assertEquals(WoodfishFormCode.OK, model.statusCode)

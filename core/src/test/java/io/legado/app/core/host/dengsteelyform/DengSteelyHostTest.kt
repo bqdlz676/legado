@@ -74,6 +74,38 @@ class DengSteelyHostTest {
         assertEquals(DengSteelyCode.ROD_OVER, m.errorCode)
     }
 
+    // 9a. 杆长恰为下限 5 寸：闭区间收下，判有效。
+    @Test
+    fun rodAtLowerBoundAccepted() {
+        // 手算：rod=5.0 不满足 `<DENG_MIN_ROD`，皮重 2<称量 50，全闸通过。
+        val m = host.design(DENG_MIN_ROD, 2.0, 50.0)
+        assertEquals(DengSteelyCode.OK, m.errorCode)
+    }
+
+    // 9b. 杆长低于下限 0.1 寸：判杆长非法（复用 ROD_INVALID）。
+    @Test
+    fun rodBelowLowerBoundRejected() {
+        // 手算：rod=4.9 <5.0，落入下限闸；尚未走到上限与称量判定。
+        val m = host.design(4.9, 2.0, 50.0)
+        assertEquals(DengSteelyCode.ROD_INVALID, m.errorCode)
+    }
+
+    // 9c. 杆长恰为上限 300 寸：闭区间收下，判有效。
+    @Test
+    fun rodAtUpperBoundAccepted() {
+        // 手算：rod=300.0 不满足 `>DENG_MAX_ROD`，其余入参合法。
+        val m = host.design(DENG_MAX_ROD, 2.0, 50.0)
+        assertEquals(DengSteelyCode.OK, m.errorCode)
+    }
+
+    // 9d. 最大称量恰为上限 1000 两：闭区间收下，判有效。
+    @Test
+    fun loadAtUpperBoundAccepted() {
+        // 手算：maxLoad=1000.0 不满足 `>DENG_MAX_LOAD`，皮重 2<1000，全闸通过。
+        val m = host.design(30.0, 2.0, DENG_MAX_LOAD)
+        assertEquals(DengSteelyCode.OK, m.errorCode)
+    }
+
     // 10. 皮重为负：判皮重非法。
     @Test
     fun negativeTareIsInvalid() {

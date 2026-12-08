@@ -80,6 +80,37 @@ class FanleafblankHostTest {
     }
 
     @Test
+    fun `三项下限闭端输入仍成立`() {
+        // 骨数 2=MIN_BONES、骨长 10.0=MIN_LENGTH、开度角 0.0，均在闭区间内，不归极微也不归负开度。
+        val r = host.classify(2, 10.0, 0.0)
+        assertEquals(BLANK_OK, r.reasonCode)
+        assertFalse(r.matched)
+    }
+
+    @Test
+    fun `三项上限闭端输入仍成立`() {
+        // 骨数 64=MAX_BONES、骨长 1000.0=MAX_LENGTH、开度角 180.0=MAX_ANGLE，等于上限不触发极巨。
+        val r = host.classify(64, 1000.0, 180.0)
+        assertEquals(BLANK_OK, r.reasonCode)
+        assertFalse(r.matched)
+    }
+
+    @Test
+    fun `同优先级同码条目归并为一条队列项`() {
+        // 两条 OVERSIZE 同码 5、同优先级 5，队列按 (priority, code) 排序后聚成一条、条数记 2，不重复排位。
+        val results = host.evaluateAll(
+            listOf(
+                FanleafblankInput(100, 150.0, 90.0),
+                FanleafblankInput(101, 150.0, 90.0),
+            ),
+        )
+        val queue = FanleafblankStats().repairQueue(results)
+        assertEquals(1, queue.size)
+        assertEquals(BLANK_OVERSIZE, queue.first().code)
+        assertEquals(2, queue.first().count)
+    }
+
+    @Test
     fun `兜底对象永不为 null`() {
         val r = host.classify(0, Double.NaN, -1.0)
         assertNotNull(r)

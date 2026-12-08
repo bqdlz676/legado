@@ -155,6 +155,24 @@ class DryingrackweightHostTest {
     }
 
     @Test
+    fun `含水率上下限闭端零与一百合法入账`() {
+        // 合法区间 [0,100] 闭端：0.0 与 100.0 都不越界，均进合法批次；株数相同，含水率高者居前。
+        val mixed = listOf(WeightBatch("L", 10L, 0.0), WeightBatch("H", 10L, 100.0))
+        val state = host.rank(mixed, WeightScheme.BALANCED, 5)
+        assertEquals(2, state.validCount)
+        assertEquals(0, state.invalidCount)
+        assertEquals("H", state.ranked[0].id)
+    }
+
+    @Test
+    fun `含水率低于零下界判非法`() {
+        // 下界外第一值：-0.1 < 0.0，越出 [0,100] 闭区间，单列非法。
+        val mixed = listOf(WeightBatch("N", 40L, -0.1))
+        val state = host.rank(mixed, WeightScheme.BALANCED, 5)
+        assertEquals(1, state.invalidCount)
+    }
+
+    @Test
     fun `校验问题码权重快照名次表与极差`() {
         assertEquals(WeightErr.ERR_BLANK_ID, host.validate(WeightBatch(" ", 40L, 30.0))!!.code)
         assertEquals(WeightErr.ERR_NEGATIVE_COUNT, host.validate(WeightBatch("C", -1L, 30.0))!!.code)

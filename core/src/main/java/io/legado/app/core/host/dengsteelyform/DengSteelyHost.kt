@@ -15,23 +15,27 @@ class DengSteelyHost {
         if (rodLength <= 0.0) {
             return fail(DengSteelyCode.ROD_INVALID, rodLength, tare, maxLoad, "杆长非正，戥杆不成立")
         }
-        // 3. 杆长越上限：超长杆弯曲挠度不可控，刻度失准。
+        // 3. 杆长低于工艺下限：短杆无握持与刻星余量，复用 ROD_INVALID 回注（不新造码）。
+        if (rodLength < DENG_MIN_ROD) {
+            return fail(DengSteelyCode.ROD_INVALID, rodLength, tare, maxLoad, "杆长低于工艺下限，短杆不成立")
+        }
+        // 4. 杆长越上限：超长杆弯曲挠度不可控，刻度失准。
         if (rodLength > DENG_MAX_ROD) {
             return fail(DengSteelyCode.ROD_OVER, rodLength, tare, maxLoad, "杆长超上限，超出手工戥杆量程")
         }
-        // 4. 皮重有限且非负：皮重是盘与杆自重的折算量，不可能为负。
+        // 5. 皮重有限且非负：皮重是盘与杆自重的折算量，不可能为负。
         if (!tare.isFinite() || tare < 0.0) {
             return fail(DengSteelyCode.TARE_NEGATIVE, rodLength, tare, maxLoad, "皮重非法（为负或非有限）")
         }
-        // 5. 最大称量必须为正且有限：零称量无星档可刻。
+        // 6. 最大称量必须为正且有限：零称量无星档可刻。
         if (!maxLoad.isFinite() || maxLoad <= 0.0) {
             return fail(DengSteelyCode.LOAD_INVALID, rodLength, tare, maxLoad, "最大称量非正或非有限")
         }
-        // 6. 最大称量越上限：超出量程则砣行程与星档密度都不成立。
+        // 7. 最大称量越上限：超出量程则砣行程与星档密度都不成立。
         if (maxLoad > DENG_MAX_LOAD) {
             return fail(DengSteelyCode.LOAD_OVER, rodLength, tare, maxLoad, "最大称量超上限")
         }
-        // 7. 皮重压过称量：盘自重已占满量程，挂货无余量，判为形制不成立。
+        // 8. 皮重压过称量：盘自重已占满量程，挂货无余量，判为形制不成立。
         if (tare > maxLoad) {
             return fail(DengSteelyCode.TARE_OVER_LOAD, rodLength, tare, maxLoad, "皮重压过最大称量，秤无余量")
         }

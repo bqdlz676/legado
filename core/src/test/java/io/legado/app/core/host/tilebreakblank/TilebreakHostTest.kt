@@ -70,6 +70,31 @@ class TilebreakHostTest {
         assertTrue(r.recovered)
     }
 
+    // 手算：尺寸极巨判定为 `length/width > MAX_DIM_M(1000)`，等于 1000 不越界；
+    // 坡角 30、垄距 0.3 均在界内，落 NORMAL。
+    @Test
+    fun `长恰等于尺寸上限一千归 NORMAL`() {
+        val r = host.resolve(TilebreakConst.MAX_DIM_M, 6.0, 30.0, 0.3)
+        assertEquals(BlankCase.NORMAL, r.case)
+    }
+
+    // 手算：坡角极巨判定为 `angleDeg >= MAX_ANGLE_DEG(89.5)`，等于 89.5 即命中；
+    // 尺寸正常，归 OVERSIZE。
+    @Test
+    fun `坡角恰等于角度上限八十九点五归 OVERSIZE`() {
+        val r = host.resolve(10.0, 6.0, TilebreakConst.MAX_ANGLE_DEG, 0.3)
+        assertEquals(BlankCase.OVERSIZE, r.case)
+    }
+
+    // 手算：极微判定为 `length in 0.0..MIN_DIM_M(0.01)` 闭区间，等于 0.01 命中 TINY；
+    // 钳制后长仍为下限 0.01。
+    @Test
+    fun `长恰等于尺寸下限零点零一归 TINY`() {
+        val r = host.resolve(TilebreakConst.MIN_DIM_M, 6.0, 30.0, 0.3)
+        assertEquals(BlankCase.TINY, r.case)
+        assertEquals(TilebreakConst.MIN_DIM_M, r.lengthM, 1e-9)
+    }
+
     /** 正常输入：不触发兜底。 */
     @Test
     fun `正常输入 归 NORMAL`() {

@@ -57,6 +57,28 @@ class ToySoundHostTest {
     }
 
     @Test
+    fun `三量恰在工艺上限判正常`() {
+        // 极巨判定 `> MAX` 严格高于，等值边界放行。手算：volume=5000.0 不 >5000.0、
+        // wall=20.0 不 >20.0、mouth=500.0 不 >500.0；极微 `< MIN` 亦不触发，落 NORMAL。
+        val result = host.resolve(
+            SoundInput(SoundBounds.VOLUME_MAX_CM3, SoundBounds.WALL_MAX_MM, SoundBounds.MOUTH_MAX_MM2, 4, "哨")
+        )
+        assertEquals(FallbackKind.NORMAL, result.kind)
+        assertTrue(result.valid)
+    }
+
+    @Test
+    fun `三量恰在工艺下限判正常`() {
+        // 极微判定 `< MIN` 严格低于，等值边界放行。手算：volume=1.0 不 <1.0、
+        // wall=0.5 不 <0.5、mouth=1.0 不 <1.0；极巨不触发，落 NORMAL。
+        val result = host.resolve(
+            SoundInput(SoundBounds.VOLUME_MIN_CM3, SoundBounds.WALL_MIN_MM, SoundBounds.MOUTH_MIN_MM2, 4, "哨")
+        )
+        assertEquals(FallbackKind.NORMAL, result.kind)
+        assertTrue(result.valid)
+    }
+
+    @Test
     fun `兜底结果消息非空`() {
         val result = host.resolve(SoundInput(-1.0, 0.0, 0.0, 0, ""))
         assertTrue(result.message.isNotBlank())
