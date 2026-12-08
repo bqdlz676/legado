@@ -227,4 +227,21 @@ class InkStoneblue2HostTest {
         val emptySnap = Inkstoneblue2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names azurite field`() {
+        val h = host()
+        h.dispatch(Inkstoneblue2Event.SetAzurite(Float.NaN))
+        assertTrue(h.reason!!.contains("石青比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        h.dispatch(Inkstoneblue2Event.SetAzurite(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkstoneblue2Event.Reset)
+        assertEquals(Inkstoneblue2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkstoneblue2Mark.PLAIN, h.lastMark)
+    }
 }

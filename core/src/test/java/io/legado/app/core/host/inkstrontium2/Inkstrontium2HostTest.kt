@@ -180,4 +180,21 @@ class Inkstrontium2HostTest {
         val emptySnap = Inkstrontium2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names varnish field`() {
+        val h = Inkstrontium2Host()
+        h.dispatch(Inkstrontium2Event.SetVarnish(Float.NaN))
+        assertTrue(h.reason!!.contains("清漆比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkstrontium2Host()
+        h.dispatch(Inkstrontium2Event.SetVarnish(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkstrontium2Event.Reset)
+        assertEquals(Inkstrontium2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkstrontium2Mark.PLAIN, h.lastMark)
+    }
 }

@@ -177,4 +177,29 @@ class InktableHostTest {
         assertEquals("镇纸", h.state.items.first().name)
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `desk width at lower and upper bounds stay plain`() {
+        val h = host()
+        h.dispatch(InktableEvent.SetDesk(InktableHost.DESK_MIN))
+        assertEquals(320f, h.state.deskWidth, 0.0001f)
+        h.dispatch(InktableEvent.SetDesk(InktableHost.DESK_MAX))
+        assertEquals(1600f, h.state.deskWidth, 0.0001f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `infinite coordinate item rejected and dropped`() {
+        val h = host()
+        h.dispatch(
+            InktableEvent.DataReady(
+                listOf(
+                    TableItem("笔架", 0.2f, Float.POSITIVE_INFINITY),
+                    TableItem("镇纸", 0.2f, 0.3f),
+                ),
+            ),
+        )
+        assertEquals(1, h.state.items.size)
+        assertEquals(1, h.stats.rejectedCount)
+    }
 }
