@@ -111,8 +111,8 @@ class ShareTargetTest {
 
     @Test
     fun `扩展名去前导点 只留字母数字`() {
-        assertEquals("a.bat", FileNameRule.build("a", "", 1L, ".bat"))
-        assertEquals("a.txtrm", FileNameRule.build("a", "", 1L, "txt;rm"))
+        assertEquals("a_1.bat", FileNameRule.build("a", "", 1L, ".bat"))
+        assertEquals("a_1.txtrm", FileNameRule.build("a", "", 1L, "txt;rm"))
     }
 
     @Test

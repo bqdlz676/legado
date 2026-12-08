@@ -149,7 +149,14 @@ class BooksealHost {
             return reject()
         }
         stamped = true
-        lastMark = BooksealRole.STAMPED
+        // 负向标记（钳制 / 非法 / 残缺 / 拒入）由归属事件落账；落印动作只回读快照，不覆写既有标记。
+        val locked = lastMark == BooksealRole.CLAMPED ||
+            lastMark == BooksealRole.INVALID ||
+            lastMark == BooksealRole.CHIPPED ||
+            lastMark == BooksealRole.REJECTED
+        if (!locked) {
+            lastMark = BooksealRole.STAMPED
+        }
         stats = stats.copy(stampedCount = stats.stampedCount + 1)
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

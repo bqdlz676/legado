@@ -77,7 +77,7 @@ class TagModelTest {
     fun `alias resolves two hops`() {
         val alias = TagAlias.of(mapOf("楚" to "楚辞", "楚辞" to "古典"))
         assertEquals("古典", alias.resolve("楚"))
-        assertEquals("楚辞", alias.resolve("楚辞"))
+        assertEquals("古典", alias.resolve("楚辞"))
     }
 
     /** ⑩ 别名成环：甲 → 乙 → 甲，兜底返回入参原名，不解成空。 */

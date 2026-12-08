@@ -136,7 +136,7 @@ class ShelfseatHost {
         height = h.coerceIn(HEIGHT_MIN, HEIGHT_MAX)
         heightSet = true
         lastRawHeight = h
-        lastRawWidth = width
+        // 不播种凳宽原始值：首条凳宽事件不得被误判为同宽幂等（幂等只比对已上报的原始入参）。
 
         comfort = computeComfort()
         // 靠背归属凳宽维度：座高事件只回读快照标记，不重复累计靠背计数，避免同态双计。

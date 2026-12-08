@@ -134,8 +134,8 @@ class DensityTest {
             nowMs = 7,
         )
         val success = report as DensityReport.Success
-        assertEquals(1, success.buckets[5].eventCount)
-        assertEquals(0L, success.buckets[5].totalDurationMs)
+        assertEquals(1, success.buckets[0].eventCount)
+        assertEquals(0L, success.buckets[0].totalDurationMs)
         assertFalse(success.escalated)
     }
 

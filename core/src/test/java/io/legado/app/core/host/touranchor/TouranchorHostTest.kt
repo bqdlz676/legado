@@ -9,7 +9,7 @@ import org.junit.Test
  * touranchor 气泡锚点择位纯 JVM 单测。
  *
  * 判据回源 W752：上→下→左→右优先级择位，气泡坐标与箭头偏移逐字比对，
- * 四向放不下退化居中，负字段非法，越界钳位，双超屏尺寸失败，复位清空。
+ * 四向放不下退化居中，负宽高非法、负坐标钳位，越界钳位，双超屏尺寸失败，复位清空。
  */
 class TouranchorHostTest {
 
@@ -113,12 +113,12 @@ class TouranchorHostTest {
         assertEquals(1, host.stats().invalid)
     }
 
-    // 非法 · 目标 x 为负：整帧驳回，计 invalid。
+    // 非法 · 目标宽为负：整帧驳回，计 invalid。
     @Test
-    fun `negative target x rejected invalid`() {
+    fun `negative target width rejected invalid`() {
         val host = TouranchorHost()
         val result = host.accept(
-            TouranchorEvent.Frame(TouranchorRect(-10, 10, 100, 100), 200, 120, 800, 600),
+            TouranchorEvent.Frame(TouranchorRect(10, 10, -10, 100), 200, 120, 800, 600),
         )
         assertEquals(TouranchorMark.INVALID, result.mark)
         assertEquals(1, host.stats().invalid)

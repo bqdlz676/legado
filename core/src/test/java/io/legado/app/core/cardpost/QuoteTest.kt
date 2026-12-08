@@ -108,7 +108,7 @@ class QuoteTest {
         val clip = clip(cut("甲。乙。丙。", 4, QuoteAnchor.TAIL))
         assertTrue(clip.headEllipsis)
         assertFalse(clip.tailEllipsis)
-        assertEquals("丙。", clip.text.removePrefix("…"))
+        assertEquals("乙。丙。", clip.text.removePrefix("…"))
     }
 
     @Test

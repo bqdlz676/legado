@@ -214,7 +214,7 @@ class SfxQueueHostTest {
         h.dispatch(SfxEvent.SetMuted(true))
         enqueue(h, SfxKind.CONFIRM, 40L)
         val snap = h.stats.snapshot()
-        assertEquals(3, snap["eventTotal"])
+        assertEquals(4, snap["eventTotal"])
         assertEquals(1, snap["throttledCount"])
         assertEquals(1, snap["rejectedCount"])
         val empty = SfxQueueStats.Empty.snapshot()

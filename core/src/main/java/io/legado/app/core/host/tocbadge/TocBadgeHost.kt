@@ -75,7 +75,12 @@ class TocBadgeHost {
             }
             else -> {
                 stage = BadgeStage.Ready
-                lastMark = BadgeMark.PLAIN
+                // 未读章数被钳到 0 的条目存在时，本轮落 CLAMPED 标记（与钳制计数同口径）。
+                lastMark = if (raw.any { it.unreadChapters < 0 }) {
+                    BadgeMark.CLAMPED
+                } else {
+                    BadgeMark.PLAIN
+                }
             }
         }
         reason = ""

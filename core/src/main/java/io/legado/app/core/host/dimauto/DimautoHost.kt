@@ -163,11 +163,17 @@ class DimautoHost {
             brightness = brightness,
             nowMs = nowMs,
         )
-        lastMark = when {
+        val nextMark = when {
             lastClamped -> DimautoMark.CLAMPED
             continuityCounted -> DimautoMark.CONTINUITY
             night -> DimautoMark.NIGHT
             else -> DimautoMark.DAY
+        }
+        // 亮度回读事件不覆写时刻事件刚落账的连续性标记（归属维度锁存）。
+        lastMark = if (!updateNight && nextMark == DimautoMark.NIGHT && lastMark == DimautoMark.CONTINUITY) {
+            DimautoMark.CONTINUITY
+        } else {
+            nextMark
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

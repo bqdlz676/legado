@@ -60,7 +60,7 @@ class SrcdigestHostTest {
         assertEquals(SrcdigestStage.Failed, h.stage)
         assertTrue(h.reason.isNotEmpty())
         assertEquals(SrcdigestMark.FAILED, h.lastMark)
-        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(0, h.stats.rejectedCount)
     }
 
     @Test

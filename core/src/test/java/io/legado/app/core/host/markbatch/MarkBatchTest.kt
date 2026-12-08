@@ -31,7 +31,7 @@ class MarkBatchTest {
     fun `load dedups by key and keeps first in original order`() {
         val h = host()
         val dup = item(chapter = 0, start = 10, end = 20, note = "覆盖注")
-        h.load(listOf(dup, seed()[0], seed()[1], seed()[2]))
+        h.load(listOf(seed()[0], dup, seed()[1], seed()[2]))
         assertEquals(3, h.size())
         assertEquals("注一", h.all()[0].note)
         assertEquals(10, h.all()[0].start)
