@@ -34,6 +34,7 @@ class HeatBlankHost {
      * 判定空态。
      * 非法（entryCount/zeroCount/target/nowMs 为负，或 zeroCount > entryCount）→ Failed；
      * 命中空态 → Empty；非空且无空白日 → Ready；非空但混有空白日 → Degraded。
+     * 优先级按 NoData→TargetZero→AllZero→None 逐级收口，先命中先返回，避免多态同时命中互相覆盖。
      */
     fun classify(entryCount: Int, zeroCount: Int, target: Int, nowMs: Long): HeatBlankModel {
         if (nowMs < 0 || entryCount < 0 || zeroCount < 0 || target < 0 || zeroCount > entryCount) {

@@ -36,6 +36,7 @@ class HeatCellHost {
      * 解析单日热力格。
      * 非法（dayIndex/words/target 为负，nowMs 为负）→ Failed；
      * 目标为 0 或字数为 0 → Empty；达标 → Ready；未达标 → Degraded。
+     * 先拦非法负值与负时刻，再分 Empty/Ready/Degraded；档位与完成率在合法前提下才计算，避免负字数参与除法。
      */
     fun resolve(dayIndex: Int, words: Int, target: Int, nowMs: Long): HeatCellModel {
         if (dayIndex < 0 || words < 0 || target < 0 || nowMs < 0) {

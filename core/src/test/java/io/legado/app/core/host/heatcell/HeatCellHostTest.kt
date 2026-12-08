@@ -193,4 +193,24 @@ class HeatCellHostTest {
         assertEquals(0, s.avgWords)
         assertEquals(0, s.totalWords)
     }
+
+    // 边界 · 日序号为负解析为 Failed。
+    @Test
+    fun `negative day index enters failed`() {
+        val cell = host.resolve(-1, 800, 2000, 1000L)
+        assertEquals(HeatCellState.Failed, cell.state)
+    }
+
+    // 对账 · Failed 独立入失败桶，与 Ready 合计总数守恒。
+    @Test
+    fun `failed bucket counted separately in summary`() {
+        val cells = listOf(
+            host.resolve(-1, 800, 2000, 1L),
+            host.resolve(1, 2000, 2000, 1L),
+        )
+        val s = stats.summarize(cells)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.readyCount)
+        assertEquals(2, s.total)
+    }
 }

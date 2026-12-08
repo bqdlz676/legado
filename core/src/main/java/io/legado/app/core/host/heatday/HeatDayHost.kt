@@ -60,6 +60,7 @@ class HeatDayHost {
      * 分析一段日序。
      * nowMs 为负 → Failed；空序列 → Empty；负序号/负字数/重复/逆序 → Failed；
      * 日序有缺口 → Degraded；其余 → Ready。
+     * 先验字段合法性与日序单调性，再算连续段与最热日；缺口只降级不丢弃，统计仍按实际条目归集。
      */
     fun analyze(entries: List<HeatDayEntry>, nowMs: Long): HeatDayModel {
         if (nowMs < 0) return failed(entries)

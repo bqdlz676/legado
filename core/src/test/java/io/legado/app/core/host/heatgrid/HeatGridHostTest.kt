@@ -189,4 +189,24 @@ class HeatGridHostTest {
         assertEquals(0, s.rowCount)
         assertEquals(0, s.weekendCount)
     }
+
+    // 边界 · 月份长度为负解析为 Failed。
+    @Test
+    fun `negative month length enters failed`() {
+        val m = host.resolve(3, 0, 7, -1, 1000L)
+        assertEquals(HeatGridState.Failed, m.state)
+    }
+
+    // 对账 · Empty 与 Failed 各自入桶，合计总数守恒。
+    @Test
+    fun `empty and failed buckets counted separately`() {
+        val cells = listOf(
+            host.resolve(3, 0, 0, 0, 1L),
+            host.resolve(-1, 0, 7, 5, 1L),
+        )
+        val s = stats.summarize(cells, listOf(0, 6))
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(2, s.total)
+    }
 }

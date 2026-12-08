@@ -179,4 +179,23 @@ class HeatBlankHostTest {
         assertEquals(1, s.noneCount)
         assertEquals(0, s.blankCount)
     }
+
+    // 对账 · 目标为零建议带出具体目标字数。
+    @Test
+    fun `target zero suggestion carries target number`() {
+        val s = host.suggestionOf(HeatBlankKind.TargetZero, 500)
+        assertTrue(s.contains("500"))
+    }
+
+    // 对账 · 两条一条空态，空态占比整除为 50%。
+    @Test
+    fun `blank rate integer division halves`() {
+        val models = listOf(
+            host.classify(3, 0, 1000, 1L),
+            host.classify(0, 0, 1000, 1L),
+        )
+        val s = stats.summarize(models)
+        assertEquals(1, s.blankCount)
+        assertEquals(50, s.blankRate)
+    }
 }

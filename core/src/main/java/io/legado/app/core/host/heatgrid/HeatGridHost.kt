@@ -34,6 +34,7 @@ class HeatGridHost {
      * 解析某日网格坐标。
      * 非法（dayIndex/monthStartIndex/monthLength 为负，nowMs 为负）→ Failed；
      * monthLength == 0 → Empty；在月份内 → Ready；在月份外 → Degraded。
+     * 偏移先归一到 0..6 再算行列，保证负偏移回绕一致；月份归属只看区间左闭右开，不依赖系统星期。
      */
     fun resolve(
         dayIndex: Int,
