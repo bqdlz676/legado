@@ -68,13 +68,13 @@ class ShelfBookUiTest {
         assertEquals(0.3f, ui.progress, 1e-6f)
         assertEquals("30%", ui.percentText)
         assertEquals("隐公元年", ui.chapterText)
-        assertTrue(ui.isNew)
+        assertEquals(true, ui.isNew)
     }
 
     @Test
     fun `新书判定以 7 天窗口为准`() {
         val window = ShelfTokens.NEW_BOOK_WINDOW_MS
-        assertTrue(ShelfBookMath.isNew(NOW - window / 2, NOW))
+        assertEquals(true, ShelfBookMath.isNew(NOW - window / 2, NOW))
         assertFalse(ShelfBookMath.isNew(NOW - window - 1, NOW))
         assertFalse(ShelfBookMath.isNew(0L, NOW))
     }

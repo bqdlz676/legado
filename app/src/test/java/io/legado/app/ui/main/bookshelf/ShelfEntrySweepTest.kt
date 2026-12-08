@@ -147,7 +147,7 @@ class ShelfEntrySweepTest {
             text.contains("InkSearchActivity.start") ||
                 text.contains("import io.legado.app.ui.main.search.InkSearchActivity")
         }
-        assertTrue("旧独立搜索入口残留: $violations", violations.none())
+        assertEquals("旧独立搜索入口残留: $violations", emptyList<Pair<String, String>>(), violations)
 
         val shell = File(javaRoot, "io/legado/app/ui/main/search/InkSearchActivity.kt")
         assertFalse("独立搜索壳文件应已删除", shell.isFile)

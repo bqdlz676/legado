@@ -4,6 +4,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 书详情目录入口契约单测（源码 / 字符串资源回证，纯 JVM）：缺书提示与保存流程、
+ * 章节结果回写进度与高亮坐标延后、中外文案本地化。
+ */
 class BookInfoTocEntryTest {
 
     @Test

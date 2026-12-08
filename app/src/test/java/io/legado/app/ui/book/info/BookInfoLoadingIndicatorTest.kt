@@ -12,6 +12,10 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
+/**
+ * 书详情加载指示器单测（纯 JVM）：多读进度 / 目录标题兜底、网络加载计数重叠态、
+ * 指示器布局与颜色回证、刷新失败保留上一份章节与元数据。
+ */
 class BookInfoLoadingIndicatorTest {
 
     @Test
