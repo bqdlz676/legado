@@ -1,6 +1,5 @@
 package io.legado.app.core.host.throwingstep
 
-import kotlin.math.isFinite
 
 /**
  * 拉坯分阶主机：按坯壁厚度判定当前所处工序。

@@ -1,6 +1,5 @@
 package io.legado.app.core.host.netmeshstep
 
-import kotlin.math.isFinite
 
 /**
  * 分阶宿主：目径先过有限性、正负、上下限三道校验，再按左闭右开区间落阶。

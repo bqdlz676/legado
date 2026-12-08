@@ -1,0 +1,146 @@
+package io.legado.app.core.host.bmkimport
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * 书签导入单测：逐条对照派单判据，断言均为具体值——改坏行为即变红。
+ */
+class BmkimportHostTest {
+
+    private fun host() = BmkimportHost()
+
+    @Test
+    fun `initial state is empty with placeholder result`() {
+        val h = host()
+        assertEquals(BmkimportHostState.Empty, h.hostState)
+        assertEquals(0, h.state.latest.goodLineCount)
+        assertTrue(h.state.latest.entries.isEmpty())
+        assertTrue(h.state.history.isEmpty())
+    }
+
+    @Test
+    fun `single good line parses entry fields and source line`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("0|12|第一章 启程", 100L))
+        assertEquals(BmkimportHostState.Ready, h.hostState)
+        assertEquals(1, h.state.latest.goodLineCount)
+        val entry = h.state.latest.entries[0]
+        assertEquals(0, entry.chapterIndex)
+        assertEquals(12, entry.offset)
+        assertEquals("第一章 启程", entry.title)
+        assertEquals(1, entry.sourceLine)
+    }
+
+    @Test
+    fun `empty text lands in empty state`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("", 300L))
+        assertEquals(BmkimportHostState.Empty, h.hostState)
+        assertEquals(1, h.stats.emptyInputCount)
+        assertTrue(h.state.latest.entries.isEmpty())
+    }
+
+    @Test
+    fun `blank line counts as empty line not bad line`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("   \n0|1|甲", 400L))
+        assertEquals(1, h.state.latest.emptyLineCount)
+        assertEquals(0, h.state.latest.badLineCount)
+        assertEquals(1, h.state.latest.goodLineCount)
+        assertEquals(BmkimportReason.EMPTY_LINE, h.state.latest.issues[0].reason)
+    }
+
+    @Test
+    fun `wrong segment count is rejected`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("0|1|标题|多余段", 500L))
+        assertEquals(1, h.state.latest.badLineCount)
+        assertEquals(BmkimportReason.SEGMENT_COUNT, h.state.latest.issues[0].reason)
+        assertEquals("import.segment-count", h.state.latest.issues[0].reasonKey)
+    }
+
+    @Test
+    fun `non numeric chapter is rejected`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("ab|1|标题", 600L))
+        assertEquals(BmkimportReason.CHAPTER_NOT_NUMBER, h.state.latest.issues[0].reason)
+        assertEquals("import.chapter-not-number", h.state.latest.issues[0].reasonKey)
+    }
+
+    @Test
+    fun `negative chapter is rejected`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("-3|1|标题", 700L))
+        assertEquals(BmkimportReason.CHAPTER_NEGATIVE, h.state.latest.issues[0].reason)
+    }
+
+    @Test
+    fun `non numeric offset is rejected`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("0|abc|标题", 800L))
+        assertEquals(BmkimportReason.OFFSET_NOT_NUMBER, h.state.latest.issues[0].reason)
+        assertEquals("import.offset-not-number", h.state.latest.issues[0].reasonKey)
+    }
+
+    @Test
+    fun `negative offset is rejected`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("0|-7|标题", 900L))
+        assertEquals(BmkimportReason.OFFSET_NEGATIVE, h.state.latest.issues[0].reason)
+    }
+
+    @Test
+    fun `blank title is rejected`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("0|1|   ", 1000L))
+        assertEquals(BmkimportReason.TITLE_BLANK, h.state.latest.issues[0].reason)
+        assertEquals("import.title-blank", h.state.latest.issues[0].reasonKey)
+    }
+
+    @Test
+    fun `mixed good and bad lines degrade with split counters`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("0|1|甲\n1|x|坏偏移\n2|3|乙", 1100L))
+        assertEquals(BmkimportHostState.Degraded, h.hostState)
+        assertEquals(2, h.state.latest.goodLineCount)
+        assertEquals(1, h.state.latest.badLineCount)
+        assertEquals(1, h.stats.badCount)
+    }
+
+    @Test
+    fun `all bad lines land in failed state`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("x|1|甲\n0|-2|乙", 1200L))
+        assertEquals(BmkimportHostState.Failed, h.hostState)
+        assertEquals(0, h.state.latest.goodLineCount)
+        assertEquals(2, h.state.latest.badLineCount)
+    }
+
+    @Test
+    fun `reset clears history but keeps accumulated stats`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("0|1|甲", 1500L))
+        h.dispatch(BmkimportEvent.Parse("bad", 1600L))
+        h.dispatch(BmkimportEvent.Reset)
+        assertTrue(h.state.history.isEmpty())
+        assertTrue(h.stats.eventTotal > 0)
+        assertEquals(1, h.stats.badCount)
+        assertEquals(1, h.stats.resetCount)
+    }
+
+    @Test
+    fun `stats snapshot exposes stable keys`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("0|1|甲", 1700L))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(1, snap["parsedCount"])
+        assertEquals(0, snap["badCount"])
+        assertEquals(0, snap["emptyLineCount"])
+        assertEquals(0, snap["emptyInputCount"])
+        assertEquals(0, snap["resetCount"])
+    }
+
+}

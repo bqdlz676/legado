@@ -1,6 +1,5 @@
 package io.legado.app.core.host.torrentstep
 
-import kotlin.math.isFinite
 
 /**
  * 水位五级分级：枯、低、常、高、汛。

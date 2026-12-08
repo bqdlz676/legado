@@ -1,6 +1,5 @@
 package io.legado.app.core.host.pulleyweight
 
-import kotlin.math.isFinite
 
 /**
  * 双权重排序宿主：批内 min-max 归一后两路加权，TopK 截断并落贡献分解。

@@ -1,6 +1,5 @@
 package io.legado.app.core.host.saltpanform
 
-import kotlin.math.isFinite
 import kotlin.math.max
 
 /**

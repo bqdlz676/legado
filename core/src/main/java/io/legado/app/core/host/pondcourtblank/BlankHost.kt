@@ -1,6 +1,5 @@
 package io.legado.app.core.host.pondcourtblank
 
-import kotlin.math.isNaN
 
 /**
  * 空态兜底门面：识别六类异常输入，给出确定判定与归一后的安全场景。

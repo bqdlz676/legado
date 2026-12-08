@@ -1,6 +1,5 @@
 package io.legado.app.core.host.blendcinnabarstep
 
-import kotlin.math.isFinite
 
 /**
  * 捣硃分阶注记——判定层。

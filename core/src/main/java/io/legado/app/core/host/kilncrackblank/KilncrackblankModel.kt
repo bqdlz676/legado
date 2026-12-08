@@ -1,6 +1,5 @@
 package io.legado.app.core.host.kilncrackblank
 
-import kotlin.math.isNaN
 
 /**
  * 六种输入兜底注记（kilncrackblank）。

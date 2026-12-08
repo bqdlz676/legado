@@ -1,6 +1,5 @@
 package io.legado.app.core.host.glazewashstep
 
-import kotlin.math.isFinite
 
 /**
  * 施釉分阶宿主：把工艺进度量判定到五个烧制阶段之一。

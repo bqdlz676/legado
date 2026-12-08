@@ -1,6 +1,5 @@
 package io.legado.app.core.host.reflectblank
 
-import kotlin.math.isNaN
 import kotlin.math.max
 import kotlin.math.min
 

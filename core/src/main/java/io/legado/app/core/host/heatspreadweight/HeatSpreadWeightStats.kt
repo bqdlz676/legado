@@ -1,5 +1,8 @@
 package io.legado.app.core.host.heatspreadweight
 
+import io.legado.app.core.host.heatspreadweight.HeatSpreadWeightHost.SCHEME_BALANCED
+import io.legado.app.core.host.heatspreadweight.HeatSpreadWeightHost.SCHEME_IRON_SAVING
+
 /**
  * 双权重排序批量统计：汇总参评条目、淘汰条目与评分水平。
  *

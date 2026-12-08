@@ -1,7 +1,6 @@
 package io.legado.app.core.host.rinseweight
 
 import kotlin.math.abs
-import kotlin.math.isFinite
 
 /**
  * 双权重排序宿主。

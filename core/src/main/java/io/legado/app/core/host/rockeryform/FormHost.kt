@@ -1,7 +1,6 @@
 package io.legado.app.core.host.rockeryform
 
 import kotlin.math.floor
-import kotlin.math.isFinite
 
 /**
  * 园景形态测算门面。

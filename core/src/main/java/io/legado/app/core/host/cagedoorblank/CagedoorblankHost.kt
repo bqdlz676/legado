@@ -1,7 +1,6 @@
 package io.legado.app.core.host.cagedoorblank
 
 import kotlin.math.abs
-import kotlin.math.isNaN
 
 /**
  * 兜底宿主。

@@ -1,7 +1,6 @@
 package io.legado.app.core.host.oilpaperumbrellaform
 
 import kotlin.math.PI
-import kotlin.math.isNaN
 import kotlin.math.sqrt
 
 /**

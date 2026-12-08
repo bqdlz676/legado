@@ -1,8 +1,5 @@
 package io.legado.app.core.host.brineblank
 
-import kotlin.math.isFinite
-import kotlin.math.maxOf
-import kotlin.math.minOf
 
 /**
  * 兜底宿主：六类脏数据逐一钳成确定安全值；

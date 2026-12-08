@@ -1,6 +1,5 @@
 package io.legado.app.core.host.heelwear
 
-import kotlin.math.isFinite
 
 /**
  * 六种兜底模型：空屐板、零齿高、负屐长、参数全 NaN、极巨、极微六类异常输入，

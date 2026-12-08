@@ -1,9 +1,6 @@
 package io.legado.app.core.host.umbribarchordstep
 
 import kotlin.math.PI
-import kotlin.math.isNaN
-import kotlin.math.maxOf
-import kotlin.math.minOf
 
 /**
  * 分阶宿主：校验 → 算间距 → 落阶 → 出结果。

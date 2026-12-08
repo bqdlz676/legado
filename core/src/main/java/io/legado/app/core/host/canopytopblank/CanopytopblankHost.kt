@@ -2,7 +2,6 @@ package io.legado.app.core.host.canopytopblank
 
 import kotlin.math.PI
 import kotlin.math.ceil
-import kotlin.math.isNaN
 
 /**
  * 兜底宿主：分类 → 给确定兜底对象 → 出结果。

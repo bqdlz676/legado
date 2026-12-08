@@ -90,12 +90,12 @@ class TuningpegBlankHost {
 
     /** 极巨判定：越过任一上界即成立；NaN 已在前面单独归类。 */
     private fun isTooHigh(length: Double, shoulder: Double, thick: Double): Boolean {
-        return length > LENGTH_MAX || shoulder > SHOULDER_MAX || thick > THICK_MAX
+        return length > TuningpegBlankRecord.LENGTH_MAX || shoulder > TuningpegBlankRecord.SHOULDER_MAX || thick > TuningpegBlankRecord.THICK_MAX
     }
 
     /** 极微判定：琴长 / 肩宽 / 板厚任一路低于下限；负板厚已在前面单独归类。 */
     private fun isTooLow(length: Double, shoulder: Double, thick: Double): Boolean {
-        return length < LENGTH_MIN || shoulder < SHOULDER_MIN || thick < THICK_MIN
+        return length < TuningpegBlankRecord.LENGTH_MIN || shoulder < TuningpegBlankRecord.SHOULDER_MIN || thick < TuningpegBlankRecord.THICK_MIN
     }
 
     /** 构造记录：先把 NaN 替成下界，再逐项夹到合法区间，保证安全值永不出界。 */
@@ -106,9 +106,9 @@ class TuningpegBlankHost {
         thick: Double,
         note: String
     ): TuningpegBlankRecord {
-        val safeLength = sanitize(length, LENGTH_MIN, LENGTH_MAX)
-        val safeShoulder = sanitize(shoulder, SHOULDER_MIN, SHOULDER_MAX)
-        val safeThick = sanitize(thick, THICK_MIN, THICK_MAX)
+        val safeLength = sanitize(length, TuningpegBlankRecord.LENGTH_MIN, TuningpegBlankRecord.LENGTH_MAX)
+        val safeShoulder = sanitize(shoulder, TuningpegBlankRecord.SHOULDER_MIN, TuningpegBlankRecord.SHOULDER_MAX)
+        val safeThick = sanitize(thick, TuningpegBlankRecord.THICK_MIN, TuningpegBlankRecord.THICK_MAX)
         return TuningpegBlankRecord(
             kind = kind,
             safeLengthCm = safeLength,
@@ -166,11 +166,11 @@ class TuningpegBlankHost {
     }
 
     /** 琴长安全值：单独暴露清洗口径，供表单层在提交前预收拢数值。 */
-    fun safeLength(value: Double): Double = sanitize(value, LENGTH_MIN, LENGTH_MAX)
+    fun safeLength(value: Double): Double = sanitize(value, TuningpegBlankRecord.LENGTH_MIN, TuningpegBlankRecord.LENGTH_MAX)
 
     /** 肩宽安全值：单独暴露清洗口径。 */
-    fun safeShoulder(value: Double): Double = sanitize(value, SHOULDER_MIN, SHOULDER_MAX)
+    fun safeShoulder(value: Double): Double = sanitize(value, TuningpegBlankRecord.SHOULDER_MIN, TuningpegBlankRecord.SHOULDER_MAX)
 
     /** 面板厚安全值：单独暴露清洗口径。 */
-    fun safeThickness(value: Double): Double = sanitize(value, THICK_MIN, THICK_MAX)
+    fun safeThickness(value: Double): Double = sanitize(value, TuningpegBlankRecord.THICK_MIN, TuningpegBlankRecord.THICK_MAX)
 }

@@ -1,6 +1,5 @@
 package io.legado.app.core.host.pipebowlform
 
-import kotlin.math.isFinite
 
 /**
  * 斗身形制 Host：校验入参 → 计算容积与耗丝口径 → 组装结果。

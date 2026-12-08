@@ -2,7 +2,6 @@ package io.legado.app.core.host.inkpasteform
 
 import kotlin.math.PI
 import kotlin.math.floor
-import kotlin.math.isFinite
 
 /**
  * 印泥盒身形制注记——判定层。

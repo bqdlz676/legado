@@ -1,6 +1,5 @@
 package io.legado.app.core.host.pondcourtblank
 
-import kotlin.math.isNaN
 
 /**
  * 空态兜底汇总：类别计数、缺陷率、回收安全核对与类别标签对照。

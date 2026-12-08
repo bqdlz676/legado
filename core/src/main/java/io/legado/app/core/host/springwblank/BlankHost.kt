@@ -1,7 +1,5 @@
 package io.legado.app.core.host.springwblank
 
-import kotlin.math.isFinite
-import kotlin.math.isNaN
 
 /**
  * 退化输入兜底 Host。
