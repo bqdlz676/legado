@@ -184,4 +184,65 @@ class MortarstonestepHostTest {
         assertEquals(0, stats.classifiedCount())
         assertEquals(0.0, stats.validRatio(), 0.0)
     }
+
+    @Test
+    fun `first classification has invalid transition`() {
+        val first = host.classify(60.0, nowMs)
+        assertEquals(Transition.INVALID, first.transition)
+    }
+
+    @Test
+    fun `infinite pressure returns invalid state`() {
+        val state = host.classify(Double.POSITIVE_INFINITY, nowMs)
+        assertNull(state.stage)
+        assertEquals(StepError.InvalidPressure, state.error)
+    }
+
+    @Test
+    fun `forward order checks stage sequence`() {
+        assertTrue(host.isForwardOrder(PressStage.LOADING, PressStage.DRAINING))
+        assertFalse(host.isForwardOrder(PressStage.WEDGING, PressStage.PRELIMINARY))
+    }
+
+    @Test
+    fun `direction counters accumulate forward and backward`() {
+        host.classify(10.0, nowMs)
+        host.classify(150.0, nowMs)
+        host.classify(60.0, nowMs)
+        val stats = host.stats()
+        assertEquals(1, stats.forwardCount)
+        assertEquals(1, stats.backwardCount)
+        assertEquals(0, stats.holdCount)
+        assertEquals(2, stats.transitionCount())
+    }
+
+    @Test
+    fun `valid and stage ratio on mixed batch`() {
+        host.classify(10.0, nowMs)
+        host.classify(60.0, nowMs)
+        host.classify(150.0, nowMs)
+        host.classify(Double.NaN, nowMs)
+        val stats = host.stats()
+        assertEquals(4, stats.submissions)
+        assertEquals(3, stats.classifiedCount())
+        assertEquals(0.75, stats.validRatio(), 1.0e-9)
+        assertEquals(1.0 / 3.0, stats.ratioOf(PressStage.LOADING), 1.0e-9)
+    }
+
+    @Test
+    fun `reset clears counters back to empty`() {
+        host.classify(150.0, nowMs)
+        host.reset(nowMs)
+        val stats = host.stats()
+        assertEquals(0, stats.submissions)
+        assertEquals(0, stats.classifiedCount())
+        assertNull(host.current().stage)
+    }
+
+    @Test
+    fun `custom spec boundary injects tier branch`() {
+        val custom = MortarstonestepHost(StepSpec(50.0, 100.0, 150.0, 200.0))
+        assertEquals(PressStage.LOADING, custom.classify(40.0, nowMs).stage)
+        assertEquals(PressStage.PRELIMINARY, custom.classify(50.0, nowMs).stage)
+    }
 }
