@@ -9,7 +9,7 @@ import org.junit.Test
  */
 class CocoonBoilHostTest {
 
-    private fun batch(temps: List<Double>) = CocoonBoilModel("B-1", temps)
+    private fun batch(temps: List<Double>) = CocoonBoilModel.fromTemperatures("B-1", temps)
 
     @Test
     fun `常温二十度落入选茧阶`() {
