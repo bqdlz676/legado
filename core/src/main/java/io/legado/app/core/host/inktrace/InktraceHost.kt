@@ -162,6 +162,10 @@ class InktraceHost {
         if (!lengthKnown) {
             return reject()
         }
+        if (p.isNaN() || p.isInfinite()) {
+            fail("墨淡非有限值：$p")
+            return state
+        }
 
         // 判据⑤：连续同墨淡同痕长幂等，早退不改状态。
         val idempotent = rawLength != null && rawLength == traceLengthMm && rawPale != null && rawPale == p

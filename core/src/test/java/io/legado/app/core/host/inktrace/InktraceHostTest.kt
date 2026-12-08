@@ -139,6 +139,22 @@ class InktraceHostTest {
     }
 
     @Test
+    fun `non finite pale enters failed and snapshot keeps finite afterglow`() {
+        val h = InktraceHost()
+        h.dispatch(InktraceEvent.SetLength(100f))
+        h.dispatch(InktraceEvent.SetPale(Float.NaN))
+        assertEquals(InktraceStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertTrue(h.reason!!.contains("墨淡"))
+        assertFalse(h.state.afterglow.isNaN())
+        h.dispatch(InktraceEvent.Reset)
+        h.dispatch(InktraceEvent.SetLength(100f))
+        h.dispatch(InktraceEvent.SetPale(Float.POSITIVE_INFINITY))
+        assertEquals(InktraceStage.Failed, h.stage)
+        assertFalse(h.state.afterglow.isNaN())
+    }
+
+    @Test
     fun `reset returns to empty but keeps accumulated stats`() {
         val h = InktraceHost()
         h.dispatch(InktraceEvent.SetLength(200f))

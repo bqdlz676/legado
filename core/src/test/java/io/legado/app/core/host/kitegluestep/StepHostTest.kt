@@ -95,6 +95,19 @@ class StepHostTest {
     }
 
     @Test
+    fun `正负无穷直径落非法码不误落削竹阶`() {
+        val pos = host.classify(Double.POSITIVE_INFINITY)
+        assertFalse(pos.ok)
+        assertEquals(STEP_CODE_NAN, pos.code)
+        val neg = host.classify(Double.NEGATIVE_INFINITY)
+        assertFalse(neg.ok)
+        assertEquals(STEP_CODE_NAN, neg.code)
+        assertFalse(host.isValidDiameter(Double.POSITIVE_INFINITY))
+        assertFalse(host.isValidDiameter(Double.NEGATIVE_INFINITY))
+        assertFalse(host.isValidDiameter(Double.NaN))
+    }
+
+    @Test
     fun `非边界值不打边界标记`() {
         assertFalse(host.classify(6.4).hitBoundary)
     }

@@ -24,8 +24,8 @@ class StepHost {
      */
     fun classify(params: StepParams): StepResult {
         val d = params.diameterMm
-        if (d.isNaN()) {
-            return StepResult.fail(STEP_CODE_NAN, "直径为 NaN，无法落阶", params)
+        if (!d.isFinite()) {
+            return StepResult.fail(STEP_CODE_NAN, "直径非有限值（NaN / 无穷），无法落阶", params)
         }
         if (d <= 0.0) {
             return StepResult.fail(STEP_CODE_NON_POS, "直径必须为正，当前为 $d", params)
@@ -75,7 +75,7 @@ class StepHost {
 
     /** 校验直径是否合法（正数且非 NaN），供预检复用。 */
     fun isValidDiameter(d: Double): Boolean {
-        return !d.isNaN() && d > 0.0
+        return d.isFinite() && d > 0.0
     }
 
     /**
