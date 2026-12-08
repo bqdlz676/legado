@@ -153,4 +153,39 @@ class PotplanterFormHostTest {
         assertFalse(out.isValid)
         assertTrue(out.measure.volume.isFinite())
     }
+
+    @Test
+    fun `geometry ratios and profile`() {
+        approx(36.0 * PI, PotplanterFormHost.baseArea(12.0))
+        approx(100.0 * PI, PotplanterFormHost.mouthArea(20.0))
+        assertEquals(16.0, PotplanterFormHost.meanDiameter(20.0, 12.0), 1e-9)
+        approx(0.75, PotplanterFormHost.deepRatio(15.0, 20.0))
+        approx(4.0 / 15.0, PotplanterFormHost.wallSlope(20.0, 12.0, 15.0))
+        approx(4.0, PotplanterFormHost.sideOffset(20.0, 12.0))
+
+        val profile = PotplanterFormHost.profile(PotplanterFormInput(20.0, 12.0, 15.0))
+        approx(0.75, profile.deepRatio)
+        approx(8.0, profile.mouthBaseDiff)
+        approx(16.0, profile.meanDia)
+        val vol = PotplanterFormHost.compute(20.0, 12.0, 15.0).measure.volume
+        approx(vol / 15.0, profile.volumePerHeight)
+    }
+
+    @Test
+    fun `size class stable review`() {
+        assertEquals(PotplanterFormSizeClass.SMALL, PotplanterFormHost.sizeClass(5.0))
+        assertEquals(PotplanterFormSizeClass.MEDIUM, PotplanterFormHost.sizeClass(8.0))
+        assertEquals(PotplanterFormSizeClass.LARGE, PotplanterFormHost.sizeClass(20.0))
+        assertEquals(PotplanterFormSizeClass.XLARGE, PotplanterFormHost.sizeClass(30.0))
+
+        assertTrue(PotplanterFormHost.isStable(20.0, 12.0))
+        assertFalse(PotplanterFormHost.isStable(20.0, 8.0))
+        approx(8.0, PotplanterFormHost.mouthBaseDiff(20.0, 12.0))
+        approx(20.0 / 12.0, PotplanterFormHost.mouthBaseRatio(20.0, 12.0))
+        approx(15.0 / 12.0, PotplanterFormHost.heightBaseRatio(15.0, 12.0))
+
+        val review = PotplanterFormHost.review(PotplanterFormInput(20.0, 12.0, 15.0))
+        assertTrue(review.stable)
+        assertEquals(PotplanterFormSizeClass.LARGE, review.sizeClass)
+    }
 }

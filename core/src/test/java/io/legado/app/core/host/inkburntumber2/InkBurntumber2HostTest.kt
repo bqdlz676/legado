@@ -183,4 +183,22 @@ class InkBurntumber2HostTest {
         val emptySnap = InkBurntumber2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names manganese field`() {
+        val h = InkBurntumber2Host()
+        h.dispatch(Inkburntumber2Event.SetManganese(Float.NaN))
+        assertTrue(h.reason!!.contains("锰比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkBurntumber2Host()
+        h.dispatch(Inkburntumber2Event.SetRoast(10))
+        h.dispatch(Inkburntumber2Event.SetManganese(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkburntumber2Event.Reset)
+        assertEquals(Inkburntumber2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkburntumber2Mark.PLAIN, h.lastMark)
+    }
 }

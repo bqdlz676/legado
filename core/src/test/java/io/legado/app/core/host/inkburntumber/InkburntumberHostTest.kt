@@ -163,4 +163,22 @@ class InkburntumberHostTest {
         assertEquals(0.5f, h.state.warmth, 1e-4f)
         assertFalse(h.state.blackened)
     }
+
+    @Test
+    fun `failed reason names iron field`() {
+        val h = InkburntumberHost()
+        h.dispatch(InkburntumberEvent.SetTemp(300f))
+        h.dispatch(InkburntumberEvent.SetIron(Float.NaN))
+        assertTrue(h.reason!!.contains("铁氧比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkburntumberHost()
+        h.dispatch(InkburntumberEvent.SetTemp(Float.POSITIVE_INFINITY))
+        h.dispatch(InkburntumberEvent.Reset)
+        assertEquals(InkburntumberStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkburntumberMark.PLAIN, h.lastMark)
+    }
 }

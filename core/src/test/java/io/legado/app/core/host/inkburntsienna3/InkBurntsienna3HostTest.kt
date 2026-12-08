@@ -189,4 +189,22 @@ class InkBurntsienna3HostTest {
         val emptySnap = Inkburntsienna3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names iron field`() {
+        val h = InkBurntsienna3Host()
+        h.dispatch(Inkburntsienna3Event.SetIron(Float.NaN))
+        assertTrue(h.reason!!.contains("铁比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkBurntsienna3Host()
+        h.dispatch(Inkburntsienna3Event.SetSinter(9))
+        h.dispatch(Inkburntsienna3Event.SetIron(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkburntsienna3Event.Reset)
+        assertEquals(Inkburntsienna3Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkburntsienna3Mark.PLAIN, h.lastMark)
+    }
 }

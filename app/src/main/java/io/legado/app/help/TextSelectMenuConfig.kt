@@ -7,8 +7,13 @@ data class TextSelectMenuConfig(
     val more: List<String> = emptyList()
 ) {
 
+    /** 序列化为 JSON 落盘；选区菜单的分区与顺序跨会话保留，不必每次重排。 */
     fun toJson(): String = gson.toJson(this)
 
+    /**
+     * 归一配置：剔除未知与重复项并保序；新动作进 more，已存 bar 条目不被挪动。
+     * 为什么新动作进 more：对齐旧偏好口径，避免版本升级把用户收起的菜单项顶回主栏。
+     */
     fun normalized(knownKeys: List<String> = ALL_KEYS): TextSelectMenuConfig {
         val known = knownKeys.toHashSet()
         val seen = LinkedHashSet<String>()
@@ -18,6 +23,10 @@ data class TextSelectMenuConfig(
         return TextSelectMenuConfig(normalizedBar, normalizedMore)
     }
 
+    /**
+     * 按配置把内置项与整组「处理文本」应用分到 bar/more；未配置的未来项落 more。
+     * 为什么处理文本整组移动：外部应用是一组条目，要么随主栏要么随更多栏，不能拆散。
+     */
     fun <T> partitionItems(
         builtInItems: Map<String, T>,
         processTextItems: List<T>,
@@ -75,8 +84,13 @@ data class TextSelectMenuConfig(
 
         private val gson = Gson()
 
+        /** 初始默认：主栏与更多栏按出厂排布，对齐首次长按选中时的菜单。 */
         fun default() = TextSelectMenuConfig(DEFAULT_BAR, DEFAULT_MORE)
 
+        /**
+         * 从 JSON 还原；空串/坏 JSON 回退默认。
+         * 为什么回退默认：偏好解析失败不能让选区菜单空白，缺省排布比空菜单更可用。
+         */
         fun fromJson(json: String?): TextSelectMenuConfig {
             if (json.isNullOrBlank()) return default()
             val parsed = runCatching {
@@ -86,6 +100,10 @@ data class TextSelectMenuConfig(
             return TextSelectMenuConfig(parsed.bar ?: emptyList(), parsed.more ?: emptyList())
         }
 
+        /**
+         * 旧「展开文本菜单」开关迁移：开启则全部动作进主栏，否则回默认排布。
+         * 为什么保留旧开关口径：老版本开启过展开菜单的用户，升级后不应被收回到更多栏。
+         */
         fun migrateFrom(expandTextMenu: Boolean): TextSelectMenuConfig {
             return if (expandTextMenu) {
                 TextSelectMenuConfig(ALL_KEYS, emptyList())
@@ -96,6 +114,7 @@ data class TextSelectMenuConfig(
     }
 }
 
+/** 分区结果：主栏与更多栏条目并列；泛型保留内置项与外部应用项的实际类型。 */
 data class TextSelectMenuPartition<T>(
     val bar: List<T>,
     val more: List<T>

@@ -52,10 +52,12 @@ object SourceSharePassphrase {
         AUTO_TASK("rw");
 
         companion object {
+            /** 码表反查类型；未知码回 null，交解码层判为 Invalid，不擅自兜底类型。 */
             fun fromCode(code: String): Type? = entries.firstOrNull { it.code == code }
         }
     }
 
+    /** 解码成功的口令值：链接、类型、过期时刻与自定义词并列，供导入链路落库。 */
     data class Value(
         val url: String,
         val type: Type,
@@ -63,6 +65,7 @@ object SourceSharePassphrase {
         val customWord: String,
     )
 
+    /** 解码结论四态封闭：成功/非口令/损坏/过期；禁 null 兜底，调用方按态分支处理。 */
     sealed interface DecodeResult {
         data class Success(val value: Value) : DecodeResult
         data object NotFound : DecodeResult
@@ -70,10 +73,18 @@ object SourceSharePassphrase {
         data object Expired : DecodeResult
     }
 
+    /**
+     * 是否可出口令：支持的 scheme/host 且不含映射符与结构分隔符。
+     * 为什么先排歧义符：这些字符既是编码替代源也是分隔结构，混进 URL 会让解码错段或撞替代词。
+     */
     fun canEncode(url: String): Boolean {
         return isSupportedUrl(url) && unsafeUrlTokens.none(url::contains)
     }
 
+    /**
+     * 签发口令：URL 片段按映射表换成异体字/表情，同一原文随机选替代；有效期折算到过期时刻。
+     * 为什么带随机替代：同一链接每次口令字形不同，避免凭固定词表直接反推链接；0 天表示不过期。
+     */
     fun encode(
         url: String,
         type: Type,
@@ -107,6 +118,10 @@ object SourceSharePassphrase {
         return "$PREFIX${encodedUrl}！${type.code}©${expiryToken}¥${CUSTOM_WORD}^"
     }
 
+    /**
+     * 解码口令；全前缀缺失回 NotFound，结构/类型/时间戳非法回 Invalid，已过期回 Expired。
+     * 为什么四态分离：上层可分别提示「不是口令」「口令损坏」「已过期」，不把坏口令当成无结果。
+     */
     fun decode(
         text: String,
         // 时间敏感点：口令过期判定基准时刻；显式传 time 的调用方口径不变。

@@ -150,4 +150,22 @@ class InkburntsiennaHostTest {
         val emptySnap = InkburntsiennaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names roast field`() {
+        val h = InkburntsiennaHost()
+        h.dispatch(InkburntsiennaEvent.SetRoast(Float.NaN))
+        assertTrue(h.reason!!.contains("焙烧度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkburntsiennaHost()
+        h.dispatch(InkburntsiennaEvent.SetRoast(0.5f))
+        h.dispatch(InkburntsiennaEvent.SetOil(Float.POSITIVE_INFINITY))
+        h.dispatch(InkburntsiennaEvent.Reset)
+        assertEquals(InkburntsiennaStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkburntsiennaMark.PLAIN, h.lastMark)
+    }
 }
