@@ -7,6 +7,12 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.File
 
+/**
+ * 图片解码器与 HEIF/HEIC 识别的契约守卫（静态源码闸门 + 字节桩）。
+ *
+ * 守的边界：Glide 位图走平台解码器；解码入口有 API 等级守卫、用软件分配器；HEIF 签名 / 路径识别不解析像素，
+ * 路径判断忽略 query 与 fragment，过短缓冲直接拒绝；尺寸从 ispe 元数据盒读出，识别不了回空。
+ */
 class ImageDecoderContractTest {
 
     @Test

@@ -14,6 +14,12 @@ import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
+/**
+ * 压缩包解压路径的防穿越契约守卫（临时目录 + 桩 zip）。
+ *
+ * 守的边界：`../` 同名兄弟目录、Unix / Windows / 盘符绝对路径、指向目的地外的符号链接都抛 SecurityException 且不落盘；
+ * 正常子路径（含 `nested/..` 归约）必须留在目的地内；空串、`.`、目录条目放行；符号链接不可用的环境 assume 跳过。
+ */
 class ArchivePathUtilsTest {
 
     @Test

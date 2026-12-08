@@ -20,6 +20,12 @@ import org.junit.experimental.categories.Category
 import java.io.File
 import java.net.URI
 
+/**
+ * MCP 服务工具集与安全边界的契约守卫（静态源码闸门 + Rhino 求值桩）。
+ *
+ * 守的边界：鉴权校验先于受保护路由安装；工具按本地读 / 本地写 / 开放世界写三类挂保守行为注解；请求上下文求值并归一化 JS 回包；
+ * 取消能中断死循环脚本；帮助 markdown 作只读资源、URI 唯一可读；文档与混淆规则不放宽这条安全边界。
+ */
 @Category(RhinoEvalTest::class)
 class McpServiceContractTest {
 
@@ -362,7 +368,7 @@ class McpServiceContractTest {
     private fun projectFile(path: String): String = projectPath(path).readText()
 
     private fun projectPath(path: String): File {
-        var root = File(requireNotNull(System.getProperty("user.dir")))
+        var root = File(requireNotNull(System.getProperty("user.dir")) { "工作目录系统属性应存在" })
         repeat(6) {
             val candidate = File(root, path)
             if (candidate.exists()) return candidate

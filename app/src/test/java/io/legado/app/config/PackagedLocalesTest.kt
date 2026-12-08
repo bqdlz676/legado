@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 
+/**
+ * 打包语言与运行时资源裁剪的清单契约守卫。
+ *
+ * 守两条：① `resourceConfigurations` 必须覆盖全部实际翻译目录再加 en / zh-rCN，漏配会让对应语言随包丢掉；
+ * ② 运行时资源排除只收窄到 proto、kotlin_builtins、源码与转码表几类，清单放宽会误剔随包资源。
+ */
 class PackagedLocalesTest {
 
     @Test
@@ -64,7 +70,7 @@ class PackagedLocalesTest {
     }
 
     private fun repositoryRoot(): File {
-        val userDirectory = File(requireNotNull(System.getProperty("user.dir"))).absoluteFile
+        val userDirectory = File(requireNotNull(System.getProperty("user.dir")) { "工作目录系统属性应存在" }).absoluteFile
         return generateSequence(userDirectory) { it.parentFile }
             .first { File(it, "app/src/main").isDirectory }
     }

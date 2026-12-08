@@ -5,6 +5,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 
+/**
+ * textmate 高亮静态资产的清单与格式契约守卫。
+ *
+ * 守两条：① 高亮 json 清单固定，新增 / 删除主题或语法都要同步这份清单，缺漏会让资产随包丢失或多余打包；
+ * ② 每份 json 必须可解析且为规范紧凑格式，不带多余空白换行，避免静态资产无谓膨胀。
+ */
 class StaticAssetOptimizationTest {
 
     @Test
@@ -30,7 +36,7 @@ class StaticAssetOptimizationTest {
     }
 
     private fun repositoryRoot(): File {
-        val userDirectory = File(requireNotNull(System.getProperty("user.dir"))).absoluteFile
+        val userDirectory = File(requireNotNull(System.getProperty("user.dir")) { "工作目录系统属性应存在" }).absoluteFile
         return generateSequence(userDirectory) { it.parentFile }
             .first { File(it, "app/src/main").isDirectory }
     }

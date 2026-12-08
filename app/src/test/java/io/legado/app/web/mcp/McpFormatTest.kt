@@ -8,6 +8,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * MCP 出参格式化与校验汇总的契约守卫。
+ *
+ * 守的边界：格式探测按前导空白 / BOM / 首字符分 json 与 js，空串归 js；源摘要可按名称过滤并标出 JS 源；
+ * 截断带字符上限与「已截断」提示；校验汇总拆成失败 / 通过 / 无法校验 / 未完成四档计数，已变更 / 已删除请求要保留未写回原因。
+ */
 class McpFormatTest {
 
     @Test

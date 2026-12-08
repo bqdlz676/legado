@@ -3,6 +3,12 @@ package io.legado.app.utils
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * 下拉菜单垂直定位的翻折契约守卫。
+ *
+ * 守的边界：下方放得下就向下贴锚点（留 gap 间距）；下方不足才翻到上方；上方可用空间要扣掉可见框顶边；
+ * 恰在「弹层高 + gap == 下方空间」的临界上仍判向下，避免边界来回翻转。
+ */
 class DropDownPositionTest {
 
     @Test

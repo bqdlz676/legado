@@ -7,6 +7,12 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * MCP 书源入库解析的格式与体积契约守卫。
+ *
+ * 守的边界：声明式 JSON 容忍 BOM 前缀；JSON 模式下夹带 `mainJs` 的 JS 源按格式不符拒绝；
+ * 正文超过 1 MiB 体积上限拒收，不进持久层。
+ */
 class McpSourceStoreTest {
 
     @Test

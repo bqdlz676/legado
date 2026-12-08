@@ -7,6 +7,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 正文 / 简介 HTML 清洗与图片链接解析的格式契约守卫。
+ *
+ * 守的边界：正文格式化保留段落首行缩进；简介只剥标记、不替手动缩进补造空白；来源回包里的转义换行（`\n` / `\r\n`）归一为真实换行；
+ * 相对图片地址按章节 URL 解析成绝对地址；null 与纯文本走兜底；书籍简介入口统一只走简介格式化分支。
+ */
 class HtmlFormatterTest {
 
     @Test
@@ -95,7 +101,7 @@ class HtmlFormatterTest {
     }
 
     private val repositoryRoot: File by lazy {
-        val userDir = requireNotNull(System.getProperty("user.dir"))
+        val userDir = requireNotNull(System.getProperty("user.dir")) { "工作目录系统属性应存在" }
         generateSequence(File(userDir)) { it.parentFile }
             .first { File(it, "app/src/main").isDirectory }
     }

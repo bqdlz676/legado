@@ -16,6 +16,12 @@ import io.modelcontextprotocol.kotlin.sdk.types.ServerCapabilities
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * MCP 路由鉴权与来源校验的端到端契约守卫（Ktor 测试应用）。
+ *
+ * 守的边界：缺 / 错令牌在解析正文之前就拒 401；合法令牌才进 SDK 路由（坏正文落 400）；即便关掉令牌保护，
+ * Host 与 Origin 仍要在白名单内，越界 Host / Origin 拒 403；拒绝与回包都带 no-store。
+ */
 class McpApplicationTest {
 
     // 超时护栏：testApplication 内构建 MCP SDK Server，后台会话协程若泄漏会拖住测试线程；

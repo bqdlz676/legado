@@ -5,6 +5,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * Cronet 原生依赖的打包 / 混淆契约守卫（静态源码闸门）。
+ *
+ * 守三条：① `.so` 文件名按 ABI 显式拼接并加引号，不用无引号占位，避免占位符被当文件名歧义解析；
+ * ② release 混淆要抑制 future platform 类的警告、保留 protobuf 消息字段成员；
+ * ③ 更新脚本须同步共享与通用两套混淆规则，缺一套混淆后反射丢字段。
+ */
 class CronetDownloadTaskTest {
 
     private val downloadTask by lazy {
@@ -54,7 +61,7 @@ class CronetDownloadTaskTest {
     }
 
     private fun readProjectFile(path: String): String {
-        val userDir = requireNotNull(System.getProperty("user.dir"))
+        val userDir = requireNotNull(System.getProperty("user.dir")) { "工作目录系统属性应存在" }
         return generateSequence(File(userDir)) {
             it.parentFile
         }.map {

@@ -5,6 +5,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 图片接口的上下文隔离契约守卫（静态源码闸门，不启路由）。
+ *
+ * 守三条边界：① 空 bookUrl 必须在取缓存上下文之前被拦下，否则裸图链接会穿出书籍作用域；
+ * ② 并发读图只复用一份 `@Volatile` 快照上下文，按 bookUrl 命中才沿用，避免多请求串书；
+ * ③ 控制器不得自持可变 `book` / `bookUrl` 字段、也不加独立锁，书籍与图源都从快照带入。
+ */
 class BookControllerImageIsolationTest {
 
     private val source by lazy {

@@ -6,6 +6,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * URL 解析与地址校验的契约守卫。
+ *
+ * 守的边界：baseUrl 剥掉 path / query / fragment，但保留认证信息、端口、IPv6 与国际化域名；短主机名不吃掉首个路径分隔符；
+ * 兼容书源 js 包装串；非法或不支持协议（ftp / httpx / 缺主机）返回 null；相对地址按基址解析、绝对地址直通；
+ * IPv4 / IPv6 按段边界判定，越界段不通过。
+ */
 class NetworkUtilsTest {
 
     @Test

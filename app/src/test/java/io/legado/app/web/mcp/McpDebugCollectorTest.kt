@@ -12,6 +12,12 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * MCP 调试日志采集器的缓冲与占用契约守卫。
+ *
+ * 守的边界：日志累计到完成信号收尾；超时也要回传已收到的部分；缓冲超截断上限被裁掉并带截断提示，仍接受完成；
+ * 调试通道已被占用时不替换既有回调、抛「占用中」；外层协程取消必须原样上抛，不能被误判成超时。
+ */
 class McpDebugCollectorTest {
 
     @Test

@@ -6,6 +6,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/**
+ * 分组标签精确改名 / 删除的字符串契约守卫。
+ *
+ * 守的边界：只替换完整成员、不按子串截断；兼容 `,` `；` `，` 等分隔符；新组名为空即删除旧组；
+ * `%` `_` 按字面匹配、不当通配符；新组名同样按分隔符拆成多个标签；传入空值或无关成员原样忽略。
+ */
 class GroupRenameTest {
 
     @Test

@@ -9,6 +9,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 自动任务（定时脚本）持久化与调度生命周期契约守卫（静态源码闸门 + 实体回环）。
+ *
+ * 守的边界：任务表按 customOrder 有序存储、批量改 cron / 启用只动指定列并在变更后刷新一次调度；
+ * 清日志保留 lastRunAt；搜索过滤不丢已选 id；备份恢复含任务表且先还原偏好再 upsert 再刷新；
+ * 任务服务常驻、取消与释放槽位顺序固定；启动刷新留在后台、通知拒绝不致命。
+ */
 class AutoTaskPersistenceContractTest {
 
     private val root = repositoryRoot()
@@ -35,7 +42,7 @@ class AutoTaskPersistenceContractTest {
             ?.groupValues
             ?.get(1)
             ?.toInt()
-        assertTrue(requireNotNull(databaseVersion) >= 94)
+        assertTrue(requireNotNull(databaseVersion) { "数据库版本号应解析为整数" } >= 94)
         assertTrue(database.contains("AutoMigration(from = 93, to = 94)"))
         assertTrue(database.contains("AutoTaskRule::class"))
         assertTrue(dao.contains("ORDER BY customOrder"))

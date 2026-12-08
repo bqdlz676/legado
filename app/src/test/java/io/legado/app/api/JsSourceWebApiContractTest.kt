@@ -7,6 +7,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * JS 书源 Web / MCP 接口的契约守卫（静态源码闸门 + 入参校验，不启服务）。
+ *
+ * 守的边界：写路由先过令牌与请求体校验、再解析正文；令牌缺省开启且只随会话存储、不落 localStorage；
+ * 正文限长（1 MiB）、禁 chunked；取消异常必须先于通用异常被重抛；调试会话失败要释放占用者；
+ * 文档、备份规则、前端会话存储与编辑器字段与后端口径一致。
+ */
 class JsSourceWebApiContractTest {
 
     @Test
