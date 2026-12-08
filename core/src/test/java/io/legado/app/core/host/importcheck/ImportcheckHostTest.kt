@@ -168,4 +168,24 @@ class ImportcheckHostTest {
         assertEquals(2, h.state.history.size)
         assertEquals(10L, h.state.history[0].byteCount)
     }
+
+    @Test
+    fun `lastMark follows latest verdict`() {
+        val h = host()
+        h.dispatch(ImportcheckEvent.Check("a.txt", 10L, 0x41, 1L))
+        assertEquals(ImportcheckMark.ACCEPTED, h.lastMark)
+        h.dispatch(ImportcheckEvent.Check("blob.bin", 100L, 0x01, 2L))
+        assertEquals(ImportcheckMark.FAIL, h.lastMark)
+        h.dispatch(ImportcheckEvent.Check("notes.xyz", 100L, 0x62, 3L))
+        assertEquals(ImportcheckMark.WARN, h.lastMark)
+    }
+
+    @Test
+    fun `invalid input reports failed and carries reason hint`() {
+        val h = host()
+        h.dispatch(ImportcheckEvent.Check("a.txt", -5L, 0x41, 100L))
+        assertEquals(ImportcheckHostState.Failed, h.hostState)
+        assertEquals("check.input.negative-bytes", h.lastHint)
+        assertEquals(ImportcheckMark.FAIL, h.lastMark)
+    }
 }

@@ -25,11 +25,11 @@ enum class ImportcheckMark {
  */
 class ImportcheckHost {
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；外露给接线侧判定，不在 Host 内部隐式流转。 */
     var hostState: ImportcheckHostState = ImportcheckHostState.Empty
         private set
 
-    /** 当前不可变状态快照（外部只读）。 */
+    /** 当前不可变状态快照（外部只读）；快照每次现取不可变，防止内部历史被外部引用旁路修改。 */
     var state: ImportcheckState = emptyState()
         private set
 
@@ -37,7 +37,7 @@ class ImportcheckHost {
     var stats: ImportcheckStats = ImportcheckStats.Empty
         private set
 
-    /** 最近一次事件处置标记。 */
+    /** 最近一次事件处置标记；随事件留痕，便于观测校验结论走向。 */
     var lastMark: ImportcheckMark = ImportcheckMark.PLAIN
         private set
 

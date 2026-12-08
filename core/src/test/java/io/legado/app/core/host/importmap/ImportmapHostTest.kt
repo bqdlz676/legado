@@ -147,4 +147,28 @@ class ImportmapHostTest {
         assertEquals(333L, h.state.lastOffset)
         assertEquals(33, h.state.lastPercent)
     }
+
+    @Test
+    fun `mark and hint follow mapped and clamped`() {
+        val h = host()
+        h.dispatch(ImportmapEvent.Observe(500L, 1000L, 1L))
+        assertEquals(ImportmapMark.MAPPED, h.lastMark)
+        assertEquals("mapped", h.lastHint)
+        h.dispatch(ImportmapEvent.Observe(1000L, 1000L, 2L))
+        assertEquals(ImportmapMark.CLAMPED, h.lastMark)
+        assertEquals("clamped", h.lastHint)
+    }
+
+    @Test
+    fun `regress and invalid carry their marks and hints`() {
+        val h = host()
+        h.dispatch(ImportmapEvent.Observe(800L, 1000L, 1L))
+        h.dispatch(ImportmapEvent.Observe(300L, 1000L, 2L))
+        assertEquals(ImportmapMark.REGRESS, h.lastMark)
+        assertEquals("regress", h.lastHint)
+        val h2 = host()
+        h2.dispatch(ImportmapEvent.Observe(-1L, 1000L, 3L))
+        assertEquals(ImportmapMark.INVALID, h2.lastMark)
+        assertEquals("invalid-input", h2.lastHint)
+    }
 }

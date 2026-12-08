@@ -23,11 +23,11 @@ enum class ImportmapMark {
  */
 class ImportmapHost {
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；外露给接线侧判定，不在 Host 内部隐式流转。 */
     var hostState: ImportmapHostState = ImportmapHostState.Empty
         private set
 
-    /** 当前不可变状态快照（外部只读）。 */
+    /** 当前不可变状态快照（外部只读）；快照每次现取不可变，防止内部采样历史被外部引用旁路修改。 */
     var state: ImportmapState = emptyState()
         private set
 
@@ -35,11 +35,11 @@ class ImportmapHost {
     var stats: ImportmapStats = ImportmapStats.Empty
         private set
 
-    /** 最近一次事件处置标记。 */
+    /** 最近一次事件处置标记；随事件留痕，便于观测映射、钳位、回退与非法走向。 */
     var lastMark: ImportmapMark = ImportmapMark.PLAIN
         private set
 
-    /** 最近一次可读提示码（无则空串，不做 null 兜底）。 */
+    /** 最近一次可读提示码（无则空串，不做 null 兜底）；空串占位避免调用方判空。 */
     var lastHint: String = ""
         private set
 
