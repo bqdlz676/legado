@@ -176,4 +176,20 @@ class StrawknitstepHostTest {
         val rolledBack = listOf(host.classify(20.0), host.classify(10.0))
         assertFalse(stats.isNonDecreasingStages(rolledBack))
     }
+
+    // 主路径：7.99 贴近 8 边界内侧，仍办理草阶，不命中边界标志。
+    @Test
+    fun justBelow8Organize() {
+        val m = host.classify(7.99)
+        assertEquals(1, m.stageCode)
+        assertFalse(m.onBoundary)
+    }
+
+    // 边界：密度 64.1 超量程上限，判量程越界 201，不落工序阶。
+    @Test
+    fun aboveMaxDensityError201() {
+        val m = host.classify(64.1)
+        assertEquals(201, m.errorCode)
+        assertFalse(m.isValid)
+    }
 }

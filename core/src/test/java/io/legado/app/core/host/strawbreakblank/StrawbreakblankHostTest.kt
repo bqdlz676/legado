@@ -176,4 +176,20 @@ class StrawbreakblankHostTest {
         assertEquals(0, s.sampleCount)
         assertEquals(0.0, stats.averageSafeCover(emptyList()), 1e-9)
     }
+
+    // 主路径：衣长 30.0、肩宽 20.0、下摆 40.0 压在下限等号，成形不走兜底。
+    @Test
+    fun lowerBoundEqualInputsNormal() {
+        val m = host.resolve(30.0, 20.0, 40.0)
+        assertFalse(m.isFallback)
+        assertEquals(0, m.kindCode)
+    }
+
+    // 边界：衣长 180.0、肩宽 120.0、下摆 240.0 压在上限等号，成形不走兜底。
+    @Test
+    fun upperBoundEqualInputsNormal() {
+        val m = host.resolve(180.0, 120.0, 240.0)
+        assertFalse(m.isFallback)
+        assertEquals(0, m.kindCode)
+    }
 }
