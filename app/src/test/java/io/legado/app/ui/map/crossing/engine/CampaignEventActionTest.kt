@@ -41,14 +41,14 @@ class CampaignEventActionTest {
 
         // capture：被俘出局
         assertFalse(corps("c_cap").alive)
-        assertTrue(corps("c_cap").surrendered)
+        assertEquals(true, corps("c_cap").surrendered)
 
         // annihilate：覆没出局
         assertFalse(corps("c_annih").alive)
         assertFalse("覆没不等于投降", corps("c_annih").surrendered)
 
         // feignedRetreat：中计追击，位置暴露
-        assertTrue(corps("c_feign").exposed)
+        assertEquals(true, corps("c_feign").exposed)
     }
 
     @Test

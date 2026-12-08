@@ -99,12 +99,12 @@ class StarStorePyramidTest {
         val idx = out[0]
         // 改坏：若查询不扫金字塔层，矩形内命中为 0，下一行 count 断言先红；
         // 若编码基准错位，isPyramidIndex 判定变红。
-        assertTrue(store.isPyramidIndex(idx))
+        assertEquals(true, store.isPyramidIndex(idx))
         assertEquals(0, store.pyramidSlot(idx))
         assertEquals(2004L, store.pyramidIdAt(store.pyramidSlot(idx)))
 
         val nearest = store.nearest(12.5, 30.0)
-        assertTrue(store.isPyramidIndex(nearest))
+        assertEquals(true, store.isPyramidIndex(nearest))
         assertEquals(0, store.pyramidSlot(nearest))
     }
 }

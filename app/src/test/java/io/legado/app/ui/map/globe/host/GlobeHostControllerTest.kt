@@ -99,7 +99,7 @@ class GlobeHostControllerTest {
         host.play()
         repeat(rounds + 2) { host.frame(dtSec = 1.0, utcMillis = System.currentTimeMillis()) }
         assertEquals(rounds.toDouble(), host.turn, 1e-9)
-        assertTrue(!host.playing)
+        assertEquals(false, host.playing)
 
         host.resetReplay()
         assertEquals(0.0, host.turn, 1e-9)
@@ -139,7 +139,7 @@ class GlobeHostControllerTest {
 
         assertFalse(host.autoRotate)
         host.toggleAutoRotate()
-        assertTrue(host.autoRotate)
+        assertEquals(true, host.autoRotate)
         host.toggleAutoRotate()
         assertFalse(host.autoRotate)
     }

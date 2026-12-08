@@ -2,7 +2,6 @@ package io.legado.app.ui.association
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SourceImportFilterTest {
@@ -22,6 +21,6 @@ class SourceImportFilterTest {
         assertEquals(emptyList<Int>(), matches("group:RS"))
         assertEquals(names.indices.toList(), matches(""))
         assertFalse(matchesSourceImportSearch("anything", null, null, null, null))
-        assertTrue(matchesSourceImportSearch("[", "literal [ bracket", null, null, null))
+        assertEquals(true, matchesSourceImportSearch("[", "literal [ bracket", null, null, null))
     }
 }

@@ -27,7 +27,7 @@ class InertiaRotatorTest {
         rotator.onDragStart()
         rotator.onDrag(200.0, 0.0)
         rotator.onDragEnd()
-        assertTrue(rotator.isCoasting)
+        assertEquals(true, rotator.isCoasting)
 
         // 推进超过衰减窗口，速度应归零
         repeat(10) { rotator.update(0.1) }

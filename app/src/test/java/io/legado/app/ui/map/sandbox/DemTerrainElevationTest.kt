@@ -2,7 +2,6 @@ package io.legado.app.ui.map.sandbox
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -75,14 +74,14 @@ class DemTerrainElevationTest {
         // 显式标注 null 类型：create 同时有 IntArray? / ByteArray? 两个重载，裸 null 会触发重载歧义。
         val emptyData: IntArray? = null
         val dem = DemTerrainElevation.create(0, 0, emptyData, bbox)
-        assertTrue(dem.degraded)
+        assertEquals(true, dem.degraded)
         assertEquals(0.0, dem.heightAt(33.0, 113.0), 1e-9)
     }
 
     @Test
     fun `数组长度与尺寸不符时兜底 0`() {
         val dem = DemTerrainElevation.create(2, 2, IntArray(3), bbox)
-        assertTrue(dem.degraded)
+        assertEquals(true, dem.degraded)
         assertEquals(0.0, dem.heightAt(33.0, 113.0), 1e-9)
     }
 
@@ -92,7 +91,7 @@ class DemTerrainElevationTest {
             south = 42.0, north = 24.0, west = 104.0, east = 122.0,
         )
         val dem = DemTerrainElevation.create(2, 2, intArrayOf(0, 255, 0, 255), badBbox)
-        assertTrue(dem.degraded)
+        assertEquals(true, dem.degraded)
         assertEquals(0.0, dem.heightAt(33.0, 113.0), 1e-9)
     }
 

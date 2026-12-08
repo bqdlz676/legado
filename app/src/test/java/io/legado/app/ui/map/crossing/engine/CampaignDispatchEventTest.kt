@@ -32,7 +32,7 @@ class CampaignDispatchEventTest {
         controller.step()
 
         val target = controller.corps.first { it.id == "c_surr" }
-        assertTrue(target.surrendered)
+        assertEquals(true, target.surrendered)
         assertFalse("投降出局后不应仍存活", target.alive)
     }
 
@@ -79,7 +79,7 @@ class CampaignDispatchEventTest {
             controller.warnings.any { it.contains("action 未知") },
         )
         val unknown = controller.corps.first { it.id == "c_nuke" }
-        assertTrue("未知动作不得改动目标状态", unknown.alive)
+        assertEquals(true, unknown.alive, "未知动作不得改动目标状态")
         assertEquals(10.0, unknown.strength, 1e-6)
     }
 
