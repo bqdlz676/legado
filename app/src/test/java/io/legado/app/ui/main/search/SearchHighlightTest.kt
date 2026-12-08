@@ -2,7 +2,6 @@ package io.legado.app.ui.main.search
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -12,7 +11,7 @@ class SearchHighlightTest {
 
     @Test
     fun `empty text yields empty segments`() {
-        assertTrue(SearchHighlight.split("", "左传").isEmpty())
+        assertEquals(emptyList<MatchSegment>(), SearchHighlight.split("", "左传"))
     }
 
     @Test
@@ -66,7 +65,7 @@ class SearchHighlightTest {
     @Test
     fun `case insensitive latin match`() {
         val seg = SearchHighlight.split("Spring and Autumn", "spring")
-        assertTrue(seg.first().highlighted)
+        assertEquals(true, seg.first().highlighted)
         assertEquals("Spring", seg.first().text)
     }
 
@@ -82,7 +81,7 @@ class SearchHighlightTest {
         // "aa" 命中两次相邻 → 合并为一段高亮 "aaaa"
         val seg = SearchHighlight.split("aaaa", "aa")
         assertEquals(1, seg.size)
-        assertTrue(seg.single().highlighted)
+        assertEquals(true, seg.single().highlighted)
         assertEquals("aaaa", seg.single().text)
     }
 
@@ -90,7 +89,7 @@ class SearchHighlightTest {
     fun `cjk substring match at head and tail`() {
         val seg = SearchHighlight.split("史记·廉颇蔺相如列传", "史记")
         assertEquals("史记", seg.first().text)
-        assertTrue(seg.first().highlighted)
+        assertEquals(true, seg.first().highlighted)
     }
 
     @Test
@@ -103,7 +102,7 @@ class SearchHighlightTest {
         // 不抛异常；超长 needle 先截断到上限，只拿前缀命中；高亮段长度等于上限而非 10k；
         // 片段拼回仍等于原文，总长不增、不越界。
         assertEquals(2, seg.size)
-        assertTrue(seg.first().highlighted)
+        assertEquals(true, seg.first().highlighted)
         assertEquals(prefix, seg.first().text)
         assertEquals(SearchHighlight.MAX_HIGHLIGHT_NEEDLE_LENGTH, seg.first().text.length)
         assertFalse(seg.last().highlighted)
@@ -118,7 +117,7 @@ class SearchHighlightTest {
         val seg = SearchHighlight.split(hay, needle)
 
         assertEquals(2, seg.size)
-        assertTrue(seg.first().highlighted)
+        assertEquals(true, seg.first().highlighted)
         assertEquals(SearchHighlight.MAX_HIGHLIGHT_NEEDLE_LENGTH, seg.first().text.length)
         assertEquals(hay.length, seg.sumOf { it.text.length })
     }
@@ -139,7 +138,7 @@ class SearchHighlightTest {
         val hay = "Spring and Autumn Annals"
         val seg = SearchHighlight.split(hay, "SPRING and autumn")
 
-        assertTrue(seg.first().highlighted)
+        assertEquals(true, seg.first().highlighted)
         assertEquals("Spring and Autumn", seg.first().text)
         assertEquals(hay.length, seg.sumOf { it.text.length })
     }

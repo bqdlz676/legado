@@ -2,7 +2,6 @@ package io.legado.app.ui.main.search
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -30,12 +29,12 @@ class SearchMatcherTest {
         val item = item(title = "春秋左传")
         assertFalse(SearchMatcher.matches(item, "   "))
         assertEquals(-1, SearchMatcher.score(item, ""))
-        assertTrue(SearchMatcher.rank(listOf(item), "").isEmpty())
+        assertEquals(emptyList<SearchResultItem>(), SearchMatcher.rank(listOf(item), ""))
     }
 
     @Test
     fun `empty candidates rank to empty`() {
-        assertTrue(SearchMatcher.rank(emptyList(), "左传").isEmpty())
+        assertEquals(emptyList<SearchResultItem>(), SearchMatcher.rank(emptyList(), "左传"))
     }
 
     @Test
@@ -62,8 +61,8 @@ class SearchMatcherTest {
     @Test
     fun `match is case insensitive`() {
         val item = item(title = "Spring")
-        assertTrue(SearchMatcher.matches(item, "spring"))
-        assertTrue(SearchMatcher.matches(item, "SPRING"))
+        assertEquals(true, SearchMatcher.matches(item, "spring"))
+        assertEquals(true, SearchMatcher.matches(item, "SPRING"))
     }
 
     @Test
