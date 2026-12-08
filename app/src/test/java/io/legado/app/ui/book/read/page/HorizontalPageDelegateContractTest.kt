@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 落文 · 横向翻页代理接线契约单测（纯 JVM，按走查缝读源码）。
+ *
+ * 覆盖：多点触控焦点坐标（focusX/focusY）参与起点 / 触点落位，
+ * 方向可按 delta 正负反转；旧的求和坐标口径不得残留。
+ */
 class HorizontalPageDelegateContractTest {
 
     @Test
