@@ -2,7 +2,6 @@ package io.legado.app.core.stats.rank.agg
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -73,14 +72,14 @@ class RankAggTest {
     fun `零读数整条忽略不建条`() {
         val agg = BookAgg()
         agg.add(read("b1", "甲", 0, 1_000L, 30, 1_000L))
-        assertTrue(agg.stats().isEmpty())
+        assertEquals(0, agg.stats().size)
     }
 
     @Test
     fun `负读数整条忽略不建条`() {
         val agg = BookAgg()
         agg.add(read("b1", "甲", -5, 1_000L, 30, 1_000L))
-        assertTrue(agg.stats().isEmpty())
+        assertEquals(0, agg.stats().size)
     }
 
     @Test
@@ -119,7 +118,7 @@ class RankAggTest {
 
     @Test
     fun `空输入折叠返空列表`() {
-        assertTrue(AggFold.fold(emptyList()).isEmpty())
+        assertEquals(0, AggFold.fold(emptyList()).size)
     }
 
     // ---- AggGuard 异常留痕与封顶 ----

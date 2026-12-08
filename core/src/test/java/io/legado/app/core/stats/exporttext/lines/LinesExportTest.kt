@@ -100,7 +100,7 @@ class LinesExportTest {
     @Test
     fun `截断标记原样留痕`() {
         val trace = ExportTrace.of("x\n", truncated = true)
-        assertTrue(trace.truncated)
+        assertEquals(true, trace.truncated)
         assertEquals(1, trace.rowCount)
         assertEquals(2, trace.byteEstimate)
     }
@@ -110,6 +110,6 @@ class LinesExportTest {
         val trace = ExportTrace.of("", truncated = false)
         assertEquals(0, trace.rowCount)
         assertEquals(0, trace.byteEstimate)
-        assertFalse(trace.truncated)
+        assertEquals(false, trace.truncated)
     }
 }
