@@ -182,4 +182,24 @@ class ShelfanthemiaHostTest {
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("successCount"))
     }
+
+    // 主路径：花瓣数等于下限 3 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `petals equal lower bound clamps neither`() {
+        val h = host()
+        petals(h, 3)
+        assertEquals(3, h.state.spec.petals)
+        assertEquals(AnthemiaMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：卷须节距等于上限 60mm 不钳制，不计 clamped。
+    @Test
+    fun `pitch equal upper bound clamps neither`() {
+        val h = host()
+        petals(h, 12)
+        pitch(h, 60f)
+        assertEquals(60f, h.state.spec.tendrilPitchMm, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

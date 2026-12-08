@@ -185,4 +185,24 @@ class ShelfantaHostTest {
         val emptySnap = ShelfantaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：端头宽等于下限 20 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfantaHost()
+        h.dispatch(ShelfantaEvent.SetWidth(20f))
+        assertEquals(20f, h.state.spec.endWidthMm, 1e-4f)
+        assertEquals(ShelfantaMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：收分率等于上限 0.6 不钳制，不计 clamped。
+    @Test
+    fun `taper equal upper bound clamps neither`() {
+        val h = ShelfantaHost()
+        h.dispatch(ShelfantaEvent.SetWidth(260f))
+        h.dispatch(ShelfantaEvent.SetTaper(0.6f))
+        assertEquals(0.6f, h.state.spec.taperRatio, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

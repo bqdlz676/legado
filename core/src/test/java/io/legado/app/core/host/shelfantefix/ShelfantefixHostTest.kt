@@ -186,4 +186,24 @@ class ShelfantefixHostTest {
         val emptySnap = ShelfantefixStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：尖饰数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `finials equal lower bound clamps neither`() {
+        val h = ShelfantefixHost()
+        h.dispatch(ShelfantefixEvent.SetFinials(1))
+        assertEquals(1, h.state.spec.finialCount)
+        assertEquals(ShelfantefixMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：仰角等于上限 60 度不钳制，不计 clamped。
+    @Test
+    fun `tilt equal upper bound clamps neither`() {
+        val h = ShelfantefixHost()
+        h.dispatch(ShelfantefixEvent.SetFinials(24))
+        h.dispatch(ShelfantefixEvent.SetTilt(60f))
+        assertEquals(60f, h.state.spec.tiltDeg, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
