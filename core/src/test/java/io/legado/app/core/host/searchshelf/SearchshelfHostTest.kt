@@ -218,4 +218,46 @@ class SearchshelfHostTest {
         assertFalse(SearchshelfStats.Empty === stats)
         assertEquals(0, SearchshelfStats.Empty.snapshot()["pendingImport"])
     }
+
+    @Test
+    fun `reset retains rejected duplicate pending counters`() {
+        val h = host()
+        h.accept(ShelfEvent.Layout(0))
+        h.accept(ShelfEvent.Layout(3))
+        h.accept(ShelfEvent.Place(listOf(place("d0"), place("d0"))))
+        h.accept(ShelfEvent.Hit(listOf(hit("ghost"))))
+        h.accept(ShelfEvent.Reset)
+        assertTrue(h.state() is ShelfHostState.Empty)
+        assertEquals(1L, h.stats().rejected)
+        assertEquals(1L, h.stats().duplicatePlacements)
+        assertEquals(1L, h.stats().pendingImport)
+    }
+
+    @Test
+    fun `mixed batch tallies mounted and pending`() {
+        val h = host()
+        h.accept(ShelfEvent.Layout(3))
+        h.accept(ShelfEvent.Place(listOf(place("a"), place("b"))))
+        h.accept(ShelfEvent.Hit(listOf(hit("a"), hit("zz"))))
+        val snap = h.stats().snapshot()
+        assertEquals(3, snap["events"])
+        assertEquals(1, snap["mounted"])
+        assertEquals(1, snap["pendingImport"])
+    }
+
+    @Test
+    fun `place before layout does not count mounted`() {
+        val h = host()
+        h.accept(ShelfEvent.Place(listOf(place("a"))))
+        assertEquals(1L, h.stats().rejected)
+        assertEquals(0L, h.stats().mounted)
+    }
+
+    @Test
+    fun `negative columns rejected with reason code`() {
+        val h = host()
+        val result = h.accept(ShelfEvent.Layout(-2))
+        assertEquals(ShelfMark.INVALID, result.mark)
+        assertEquals("columnsNonPositive", result.reasonCode)
+    }
 }
