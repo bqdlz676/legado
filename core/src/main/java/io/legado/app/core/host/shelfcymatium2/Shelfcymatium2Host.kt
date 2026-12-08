@@ -1,5 +1,7 @@
 package io.legado.app.core.host.shelfcymatium2
 
+import kotlin.math.min
+
 /**
  * 反曲线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，弧弯深 / 卷挑档钳制、
  * 浪形扫过度折算与扫过达成判定收口在本类，接线侧只能发事件不能就地改状态；
@@ -199,5 +201,5 @@ class Shelfcymatium2Host(initial: CymatiumSpec) {
     )
 
     private fun computeSweep(depth: Float, rolled: Int): Float =
-        minOf(SWEEP_MAX, depth * DEPTH_WEIGHT + rolled * ROLL_WEIGHT)
+        min(SWEEP_MAX, depth * DEPTH_WEIGHT + rolled * ROLL_WEIGHT)
 }

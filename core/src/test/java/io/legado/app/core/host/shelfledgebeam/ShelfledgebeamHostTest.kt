@@ -69,6 +69,18 @@ class ShelfledgebeamHostTest {
     }
 
     @Test
+    fun `re-issuing span after prop does not double count`() {
+        val h = ShelfledgebeamHost()
+        h.dispatch(ShelfledgebeamEvent.SetDepth(12f))
+        h.dispatch(ShelfledgebeamEvent.SetSpan(1800f))
+        assertEquals(1, h.stats.needsPropCount)
+        // 同态再发跨距：加撑仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfledgebeamEvent.SetSpan(1600f))
+        assertTrue(h.state.needsProp)
+        assertEquals(1, h.stats.needsPropCount)
+    }
+
+    @Test
     fun `set span before depth set is rejected and stays empty`() {
         val h = ShelfledgebeamHost()
         h.dispatch(ShelfledgebeamEvent.SetSpan(900f))

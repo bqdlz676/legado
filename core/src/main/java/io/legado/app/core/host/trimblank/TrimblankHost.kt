@@ -1,5 +1,7 @@
 package io.legado.app.core.host.trimblank
 
+import kotlin.math.min
+
 /**
  * 裁边空态宿主（纯 JVM，无 IO、无系统时钟、无协程、无正则、无随机）。
  *
@@ -56,7 +58,7 @@ class TrimblankHost {
             last = TrimBlankOut(KEY_ZERO, MSG_ZERO, SUG_ZERO, REASON_ZERO, nowMs)
             return last
         }
-        val shortSide = minOf(pageWidth, pageHeight)
+        val shortSide = min(pageWidth, pageHeight)
         if (trim * 2 >= shortSide) {
             recorder.recordDegraded()
             recorder.recordTrimOversize()

@@ -1,5 +1,8 @@
 package io.legado.app.core.host.winchform
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 形制聚合宿主：统计转数、耗时、提水量、出力比的极值与均值。
  * 口径取舍：无效条目只计入 invalidCount，不摊进有效极值与均值，避免残误把均值拉偏。
@@ -38,12 +41,12 @@ class WinchformStats {
             volumeSum += result.volumePerTurnL
             leverageSum += result.leverageRatio
             // 极值首条直接赋值，之后逐段比较；避免用 0 初始化把合法小值误判成极小值
-            minTurns = if (valid == 1) result.turns else minOf(minTurns, result.turns)
-            maxTurns = if (valid == 1) result.turns else maxOf(maxTurns, result.turns)
-            minTime = if (valid == 1) result.liftTimeSeconds else minOf(minTime, result.liftTimeSeconds)
-            maxTime = if (valid == 1) result.liftTimeSeconds else maxOf(maxTime, result.liftTimeSeconds)
-            minDepth = if (valid == 1) result.input.wellDepth else minOf(minDepth, result.input.wellDepth)
-            maxDepth = if (valid == 1) result.input.wellDepth else maxOf(maxDepth, result.input.wellDepth)
+            minTurns = if (valid == 1) result.turns else min(minTurns, result.turns)
+            maxTurns = if (valid == 1) result.turns else max(maxTurns, result.turns)
+            minTime = if (valid == 1) result.liftTimeSeconds else min(minTime, result.liftTimeSeconds)
+            maxTime = if (valid == 1) result.liftTimeSeconds else max(maxTime, result.liftTimeSeconds)
+            minDepth = if (valid == 1) result.input.wellDepth else min(minDepth, result.input.wellDepth)
+            maxDepth = if (valid == 1) result.input.wellDepth else max(maxDepth, result.input.wellDepth)
         }
 
         // 各均值以有效条目数为分母；分母为零返回 0.0，禁止除零

@@ -157,8 +157,9 @@ class WeightHost {
         return batches.count { !isValid(it) }
     }
 
-    /** 单条出炭率直算：分母非正返回 0，供注记快速查值。 */
+    /** 单条出炭率直算：非有限（NaN / ±Inf）或分母非正返回 0，供注记快速查值。 */
     fun rateOf(batch: KilnBatch): Double {
+        if (!batch.charcoalKg.isFinite() || !batch.woodKg.isFinite()) return 0.0
         if (batch.woodKg > 0.0) return batch.charcoalKg / batch.woodKg
         return 0.0
     }

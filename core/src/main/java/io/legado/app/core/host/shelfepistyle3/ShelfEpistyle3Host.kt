@@ -6,6 +6,7 @@ import io.legado.app.core.host.shelfepistyle3.Shelfepistyle3Event
 import io.legado.app.core.host.shelfepistyle3.Shelfepistyle3Mark
 import io.legado.app.core.host.shelfepistyle3.Shelfepistyle3Stage
 import io.legado.app.core.host.shelfepistyle3.ShelfEpistyle3Stats
+import kotlin.math.min
 
 /**
  * 额枋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，梁数 / 跨度钳制、
@@ -110,7 +111,11 @@ class ShelfEpistyle3Host {
     /** 降级置位：发生过 clamped / sagging 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么事件收口在这一个分派：梁数/跨度钳制、横担感折算与下挠判定只此一处改内部规格，
+     * 外部不就地改梁数跨度，保证 Ready/Degraded/Empty/Failed 四态迁移与折算口径一致。
+     */
     fun dispatch(event: Shelfepistyle3Event): Epistyle3State {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -139,20 +144,14 @@ class ShelfEpistyle3Host {
         beamsKnown = true
 
         recomputeLintel()
-        // 下挠由跨度决定：跨度未设前不回读，避免首字段刚设置、第二字段仍是默认值时误判。
+        // 下挠由跨度决定：梁数事件只回读快照标记，不重复累计 saggingCount，避免同态双计。
         sagging = spanKnown && span > SAGGING_ABOVE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = Shelfepistyle3Mark.CLAMPED
-            }
-            sagging -> {
-                degraded = true
-                stats = stats.copy(saggingCount = stats.saggingCount + 1)
-                lastMark = Shelfepistyle3Mark.SAGGING
-            }
-            else -> lastMark = Shelfepistyle3Mark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = Shelfepistyle3Mark.CLAMPED
+        } else {
+            lastMark = Shelfepistyle3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -205,7 +204,7 @@ class ShelfEpistyle3Host {
         val beamPart = beams.toFloat() / BEAM_BASE * BEAM_WEIGHT
         val spanPart = span.toFloat() / SPAN_BASE * SPAN_WEIGHT
         val rawLintel = beamPart + spanPart
-        lintel = minOf(LINTEL_MAX, rawLintel.coerceIn(LINTEL_MIN, LINTEL_MAX))
+        lintel = min(LINTEL_MAX, rawLintel.coerceIn(LINTEL_MIN, LINTEL_MAX))
     }
 
     private fun onReset(): Epistyle3State {

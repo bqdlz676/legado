@@ -73,7 +73,7 @@ class PowderfineweightHost {
     private fun normalize(batch: WeightBatch): WeightBatch {
         val rate = if (batch.qualifiedRate.isNaN()) 0.0 else batch.qualifiedRate.coerceIn(0.0, 1.0)
         val minutes = when {
-            batch.workMinutes.isNaN() -> 0.0
+            !batch.workMinutes.isFinite() -> 0.0
             batch.workMinutes < 0.0 -> 0.0
             else -> batch.workMinutes
         }

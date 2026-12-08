@@ -76,6 +76,18 @@ class ReadingtabulariumHostTest {
     }
 
     @Test
+    fun `columns reset after backlog does not double count backlogged`() {
+        val h = ReadingtabulariumHost()
+        h.dispatch(ReadingtabulariumEvent.SetColumns(10))
+        h.dispatch(ReadingtabulariumEvent.SetTags(300))
+        assertEquals(1, h.stats.backloggedCount)
+        // 柜列重设：积压持续，计数不再增加。
+        h.dispatch(ReadingtabulariumEvent.SetColumns(12))
+        assertEquals(1, h.stats.backloggedCount)
+        assertTrue(h.state.backlogged)
+    }
+
+    @Test
     fun `tags per column exactly forty does not backlog`() {
         val h = ReadingtabulariumHost()
         h.dispatch(ReadingtabulariumEvent.SetColumns(10))

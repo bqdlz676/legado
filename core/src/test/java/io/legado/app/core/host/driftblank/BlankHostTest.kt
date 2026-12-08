@@ -153,4 +153,24 @@ class BlankHostTest {
         assertEquals("drift.blank.damping_illegal", h.state.textKey)
         assertEquals("999", h.state.detail)
     }
+
+    // 对账 · 复位只清空态面孔，累计事件量与分类计数保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.dispatch(BlankEvent.MaxZero(1000L))
+        h.dispatch(BlankEvent.Reset)
+        assertEquals(1, h.stats.eventTotal)
+        assertEquals(1, h.stats.maxZeroCount)
+    }
+
+    // 对账 · 事件时间戳原样带入，复位后最近时间戳仍保留。
+    @Test
+    fun `event timestamp carried through`() {
+        val h = host()
+        h.dispatch(BlankEvent.AngleMissing(2000L))
+        assertEquals(2000L, h.lastEventMs)
+        h.dispatch(BlankEvent.Reset)
+        assertEquals(2000L, h.lastEventMs)
+    }
 }

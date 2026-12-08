@@ -1,6 +1,7 @@
 package io.legado.app.core.host.jadepolishform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,6 +47,27 @@ class JadepolishformHostTest {
         val soft = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 1.0, "bead"))
         val hard = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 10.0, "bead"))
         assertTrue(hard.workHours > soft.workHours)
+    }
+
+    @Test
+    fun `positiveInf length rejected as input nan with zero volume`() {
+        val r = host.evaluate(JadepolishformInput(Double.POSITIVE_INFINITY, 30.0, 8.0, 6.0, "disc"))
+        assertFalse(r.ok)
+        assertEquals(JadepolishformError.INPUT_NAN, r.errorCode)
+        assertEquals(0.0, r.initialVolumeMm3, delta)
+        assertEquals(0.0, r.workHours, delta)
+        assertTrue(r.initialVolumeMm3.isFinite())
+        assertFalse(r.initialVolumeMm3.isNaN())
+    }
+
+    @Test
+    fun `negativeInf thickness rejected does not leak NaN yield`() {
+        val r = host.evaluate(JadepolishformInput(40.0, 30.0, Double.NEGATIVE_INFINITY, 6.0, "disc"))
+        assertFalse(r.ok)
+        assertEquals(JadepolishformError.INPUT_NAN, r.errorCode)
+        assertEquals(0.0, r.yieldRate, delta)
+        assertTrue(r.yieldRate.isFinite())
+        assertFalse(r.yieldRate.isNaN())
     }
 
     @Test

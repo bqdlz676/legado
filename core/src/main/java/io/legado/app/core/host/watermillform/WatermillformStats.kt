@@ -1,5 +1,7 @@
 package io.legado.app.core.host.watermillform
 
+import kotlin.math.max
+
 /**
  * 形制统计件：只承载一次或一批推算的汇总数值；不手写 copy/equals/hashCode，交给 data class。
  * 为什么单列统计件：宿主状态可随动作流转，统计件保持扁平可序列化，便于上层做对照表。
@@ -53,7 +55,7 @@ data class FormStats(
                 totalLossWatts = a.totalLossWatts + b.totalLossWatts,
                 avgRpm = weightedRpm / total,
                 avgDailyFlourKg = weightedFlour / total,
-                peakDailyFlourKg = maxOf(a.peakDailyFlourKg, b.peakDailyFlourKg)
+                peakDailyFlourKg = max(a.peakDailyFlourKg, b.peakDailyFlourKg)
             )
         }
     }

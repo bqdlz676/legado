@@ -81,6 +81,18 @@ class ShelfpostHostTest {
     }
 
     @Test
+    fun `re-issuing depth after brace does not double count`() {
+        val h = ShelfpostHost()
+        h.dispatch(ShelfpostEvent.SetDiameter(20f))
+        h.dispatch(ShelfpostEvent.SetDepth(600f))
+        assertEquals(1, h.stats.needsBraceCount)
+        // 同态再发进深：加撑仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfpostEvent.SetDepth(520f))
+        assertTrue(h.state.needsBrace)
+        assertEquals(1, h.stats.needsBraceCount)
+    }
+
+    @Test
     fun `repeated diameter event is idempotent`() {
         val h = ShelfpostHost()
         h.dispatch(ShelfpostEvent.SetDiameter(80f))

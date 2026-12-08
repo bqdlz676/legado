@@ -201,4 +201,17 @@ class WeaveBlankHostTest {
         assertEquals("单点", host.sampleLabel(1))
         assertEquals("多条", host.sampleLabel(4))
     }
+
+    // 负向保护：safeTension 只挡 NaN 与负值，+Inf 原样透传；主链路 NORMAL 快照带 Inf 张力，包内无除法不产 NaN。
+    @Test
+    fun `张力安全夹取对 Inf 原样透传现状留痕`() {
+        assertEquals(WeaveBlankHost.FALLBACK_TENSION, host.safeTension(Double.NaN), 1.0e-12)
+        assertEquals(0.0, host.safeTension(-1.0), 1.0e-12)
+        assertTrue(host.safeTension(Double.POSITIVE_INFINITY).isInfinite())
+
+        val out = host.inspect(4, 100.0, Double.POSITIVE_INFINITY)
+        assertEquals(BlankKind.NORMAL, out.kind)
+        assertFalse(out.recovered)
+        assertTrue(out.safeTension.isInfinite())
+    }
 }

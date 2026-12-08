@@ -1,5 +1,7 @@
 package io.legado.app.core.host.themedye
 
+import kotlin.math.min
+
 /**
  * 基色派生状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，浅化 /
  * 加深 / 暖度算术收口在本类，接线侧只能发事件不能就地改状态；适用条件：不取
@@ -84,7 +86,7 @@ class ThemedyeHost {
         val r = red(base)
         val g = green(base)
         val b = blue(base)
-        val stepTwo = minOf(stepClamped * 2, STEP_MAX)
+        val stepTwo = min(stepClamped * 2, STEP_MAX)
 
         val entry = DyeEntry(
             base = base,

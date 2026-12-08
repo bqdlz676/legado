@@ -90,6 +90,18 @@ class ShelfVitta2HostTest {
     }
 
     @Test
+    fun `re-issuing bands after frayed does not double count`() {
+        val h = ShelfVitta2Host()
+        h.dispatch(Shelfvitta2Event.SetBands(3))
+        h.dispatch(Shelfvitta2Event.SetRibbon(16))
+        assertEquals(1, h.stats.frayedCount)
+        // 同态再发束数：散边仍成立，束数事件只回读，计数不再增加。
+        h.dispatch(Shelfvitta2Event.SetBands(2))
+        assertTrue(h.state.frayed)
+        assertEquals(1, h.stats.frayedCount)
+    }
+
+    @Test
     fun `ribbon twenty stays not frayed`() {
         val h = ShelfVitta2Host()
         h.dispatch(Shelfvitta2Event.SetBands(3))

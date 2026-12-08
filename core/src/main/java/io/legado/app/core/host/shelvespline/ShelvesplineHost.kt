@@ -134,19 +134,14 @@ class ShelvesplineHost {
         rawCount = n
 
         recomputeSmoothness()
+        // 打滑由键宽闸门判定：槽数事件只回读快照标记，不重复累计打滑计数，避免同态双计。
         slipping = keyWidthMm < SLIP_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelvesplineMark.CLAMPED
-            }
-            slipping -> {
-                degraded = true
-                stats = stats.copy(slippingCount = stats.slippingCount + 1)
-                lastMark = ShelvesplineMark.SLIPPING
-            }
-            else -> lastMark = ShelvesplineMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelvesplineMark.CLAMPED
+        } else {
+            lastMark = ShelvesplineMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

@@ -97,6 +97,9 @@ class ShelfplinthHost {
     /** 当前是否需贴墙。 */
     private var snugAgainstWall: Boolean = false
 
+    /** 上一帧贴墙状态：用于 false→true 边沿触发，避免同一条记录被两个 setter 重复计次。 */
+    private var wasSnug: Boolean = false
+
     /** 降级置位：发生过 clamped / snugAgainstWall 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -135,10 +138,6 @@ class ShelfplinthHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (snugAgainstWall) {
-            degraded = true
-            stats = stats.copy(snugAgainstWallCount = stats.snugAgainstWallCount + 1)
-        }
         lastMark = when {
             clamped -> ShelfplinthMark.CLAMPED
             snugAgainstWall -> ShelfplinthMark.SNUG_AGAINST_WALL
@@ -173,10 +172,6 @@ class ShelfplinthHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (snugAgainstWall) {
-            degraded = true
-            stats = stats.copy(snugAgainstWallCount = stats.snugAgainstWallCount + 1)
-        }
         lastMark = when {
             clamped -> ShelfplinthMark.CLAMPED
             snugAgainstWall -> ShelfplinthMark.SNUG_AGAINST_WALL
@@ -192,7 +187,14 @@ class ShelfplinthHost {
         val heightPart = plinthHeightMm / HEIGHT_FULL * HEIGHT_WEIGHT
         val gapPart = (1f - wallGapMm / GAP_FULL) * GAP_WEIGHT
         dampMargin = min(MARGIN_MAX, (heightPart + gapPart).coerceIn(MARGIN_MIN, MARGIN_MAX))
-        snugAgainstWall = dampMargin < SNUG_THRESHOLD
+        val nextSnug = dampMargin < SNUG_THRESHOLD
+        // 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。
+        if (nextSnug && !wasSnug) {
+            degraded = true
+            stats = stats.copy(snugAgainstWallCount = stats.snugAgainstWallCount + 1)
+        }
+        wasSnug = nextSnug
+        snugAgainstWall = nextSnug
     }
 
     private fun onReset(): PlinthState {
@@ -201,6 +203,7 @@ class ShelfplinthHost {
         wallGapMm = 0f
         dampMargin = 0f
         snugAgainstWall = false
+        wasSnug = false
         degraded = false
         stage = ShelfplinthStage.Empty
         reason = null

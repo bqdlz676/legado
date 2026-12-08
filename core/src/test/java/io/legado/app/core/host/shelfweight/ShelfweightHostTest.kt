@@ -78,6 +78,18 @@ class ShelfweightHostTest {
     }
 
     @Test
+    fun `re-issuing mass after overload does not double count`() {
+        val h = ShelfweightHost()
+        h.dispatch(ShelfweightEvent.SetMass(3f))
+        h.dispatch(ShelfweightEvent.SetStack(330f))
+        assertEquals(1, h.stats.overloadedCount)
+        // 同态再发石重：过载仍成立，石重事件只回读，计数不再增加。
+        h.dispatch(ShelfweightEvent.SetMass(2f))
+        assertTrue(h.state.overloaded)
+        assertEquals(1, h.stats.overloadedCount)
+    }
+
+    @Test
     fun `height above three twenty flags overloaded`() {
         val h = ShelfweightHost()
         h.dispatch(ShelfweightEvent.SetMass(3f))

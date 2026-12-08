@@ -164,4 +164,16 @@ class ShelfstileHostTest {
         val emptySnap = ShelfstileStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `infinite height in either direction lands failed`() {
+        val pos = ShelfstileHost()
+        pos.dispatch(ShelfstileEvent.SetHeight(Float.POSITIVE_INFINITY))
+        assertEquals(ShelfstileStage.Failed, pos.stage)
+        assertEquals(ShelfstileMark.INVALID, pos.lastMark)
+        val neg = ShelfstileHost()
+        neg.dispatch(ShelfstileEvent.SetHeight(Float.NEGATIVE_INFINITY))
+        assertEquals(ShelfstileStage.Failed, neg.stage)
+        assertEquals(ShelfstileMark.INVALID, neg.lastMark)
+    }
 }

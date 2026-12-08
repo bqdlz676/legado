@@ -92,7 +92,7 @@ class AnvilblockweightHost {
      */
     private fun validate(entry: StationInput, seen: Set<String>): WeightErrorCode {
         if (entry.stationId.trim().isEmpty()) return WeightErrorCode.BLANK_ID
-        if (entry.meltKg.isNaN()) return WeightErrorCode.MELT_NAN
+        if (!entry.meltKg.isFinite()) return WeightErrorCode.MELT_NAN
         if (entry.meltKg < 0.0) return WeightErrorCode.MELT_NEGATIVE
         if (entry.hammerCount < 0) return WeightErrorCode.HAMMER_NEGATIVE
         if (seen.contains(entry.stationId)) return WeightErrorCode.DUPLICATE_ID

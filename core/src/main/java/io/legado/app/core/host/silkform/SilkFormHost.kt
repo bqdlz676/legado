@@ -5,6 +5,8 @@ import io.legado.app.core.host.silkform.SilkFormCode.ERR_NEGATIVE
 import io.legado.app.core.host.silkform.SilkFormCode.OK
 import io.legado.app.core.host.silkform.SilkFormCode.ERR_OUT_OF_RANGE
 import io.legado.app.core.host.silkform.SilkFormCode.ERR_ZERO_DENSITY
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Host：对单条经纬采样做换算。
@@ -33,9 +35,9 @@ class SilkFormHost {
         return compute(sample)
     }
 
-    /** 校验顺序写死：先 NaN，再负值，再零密度，最后量级越界；顺序固定便于测试逐条对照。 */
+    /** 校验顺序写死：先非有限（NaN / ±∞），再负值，再零密度，最后量级越界；顺序固定便于测试逐条对照。 */
     private fun validate(sample: SilkFormSample): Int {
-        if (anyNaNs(sample)) return ERR_NAN
+        if (anyNonFinite(sample)) return ERR_NAN
         if (anyNegative(sample)) return ERR_NEGATIVE
         if (sample.warpDensity <= 0.0 || sample.weftDensity <= 0.0) return ERR_ZERO_DENSITY
         if (sample.warpDensity > maxDensity || sample.weftDensity > maxDensity) return ERR_OUT_OF_RANGE
@@ -43,9 +45,9 @@ class SilkFormHost {
         return OK
     }
 
-    private fun anyNaNs(s: SilkFormSample): Boolean {
-        return s.warpDensity.isNaN() || s.weftDensity.isNaN() ||
-            s.warpTension.isNaN() || s.weftTension.isNaN()
+    private fun anyNonFinite(s: SilkFormSample): Boolean {
+        return !s.warpDensity.isFinite() || !s.weftDensity.isFinite() ||
+            !s.warpTension.isFinite() || !s.weftTension.isFinite()
     }
 
     private fun anyNegative(s: SilkFormSample): Boolean {
@@ -70,8 +72,8 @@ class SilkFormHost {
 
     /** 各向异性：周期大者比小者，结果恒 ≥1；相等时为 1，代表经纬对称、无方向偏向。 */
     private fun anisotropyOf(pw: Double, pwe: Double): Double {
-        val high = maxOf(pw, pwe)
-        val low = minOf(pw, pwe)
+        val high = max(pw, pwe)
+        val low = min(pw, pwe)
         return high / low
     }
 

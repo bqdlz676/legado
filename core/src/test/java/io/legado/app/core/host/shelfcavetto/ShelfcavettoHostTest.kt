@@ -67,6 +67,18 @@ class ShelfcavettoHostTest {
     }
 
     @Test
+    fun `re-issuing radius after nick does not double count`() {
+        val h = ShelfcavettoHost()
+        h.dispatch(ShelfcavettoEvent.SetRadius(10f))
+        h.dispatch(ShelfcavettoEvent.SetProjection(30f))
+        assertEquals(1, h.stats.nickedCount)
+        // 同态再发半径：啃边仍成立，半径事件只回读，计数不再增加。
+        h.dispatch(ShelfcavettoEvent.SetRadius(8f))
+        assertTrue(h.state.nicked)
+        assertEquals(1, h.stats.nickedCount)
+    }
+
+    @Test
     fun `projection equal radius does not nick`() {
         val h = ShelfcavettoHost()
         h.dispatch(ShelfcavettoEvent.SetRadius(20f))

@@ -155,6 +155,8 @@ class AbrasivestepHostTest {
         assertFalse(host.isCoarser(300.0, 500.0))
         assertFalse(host.isCoarser(Double.NaN, 1.0))
         assertFalse(host.isCoarser(-1.0, 1.0))
+        assertFalse(host.isCoarser(Double.POSITIVE_INFINITY, 1.0))
+        assertFalse(host.isCoarser(1.0, Double.POSITIVE_INFINITY))
     }
 
     @Test

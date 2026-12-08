@@ -87,6 +87,9 @@ class ShelfsconceHost {
     /** 降级置位：发生过 clamped / needMore 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧补灯状态：用于 false→true 边沿触发，避免同一条记录被两个 setter 重复计次。 */
+    private var wasNeedMore: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfsconceEvent): SconceState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -117,10 +120,6 @@ class ShelfsconceHost {
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (needMore) {
-            degraded = true
-            stats = stats.copy(needMoreCount = stats.needMoreCount + 1)
         }
         lastMark = when {
             clamped -> ShelfsconceMark.CLAMPED
@@ -157,10 +156,6 @@ class ShelfsconceHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (needMore) {
-            degraded = true
-            stats = stats.copy(needMoreCount = stats.needMoreCount + 1)
-        }
         lastMark = when {
             clamped -> ShelfsconceMark.CLAMPED
             needMore -> ShelfsconceMark.NEED_MORE
@@ -180,7 +175,14 @@ class ShelfsconceHost {
             val raw = lamp.toFloat() * BOOK_PER_LAMP / book.toFloat()
             raw.coerceIn(0f, COVER_MAX)
         }
-        needMore = book > BOOK_MIN && coverage < NEED_MORE_THRESHOLD
+        val nextNeedMore = book > BOOK_MIN && coverage < NEED_MORE_THRESHOLD
+        // 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。
+        if (nextNeedMore && !wasNeedMore) {
+            degraded = true
+            stats = stats.copy(needMoreCount = stats.needMoreCount + 1)
+        }
+        wasNeedMore = nextNeedMore
+        needMore = nextNeedMore
     }
 
     private fun onReset(): SconceState {
@@ -189,6 +191,7 @@ class ShelfsconceHost {
         book = 0
         coverage = 0f
         needMore = false
+        wasNeedMore = false
         degraded = false
         stage = ShelfsconceStage.Empty
         reason = null

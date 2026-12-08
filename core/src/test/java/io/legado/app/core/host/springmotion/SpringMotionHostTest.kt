@@ -139,6 +139,31 @@ class SpringMotionHostTest {
     }
 
     @Test
+    fun `positiveInf target enters failed without polluting snapshot`() {
+        val h = SpringMotionHost()
+        h.dispatch(SpringMotionEvent.To(Float.POSITIVE_INFINITY))
+        assertEquals(SpringMotionStage.Failed, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        assertTrue(h.state.position.isFinite())
+        assertTrue(h.state.velocity.isFinite())
+        assertFalse(h.state.position.isNaN())
+        assertFalse(h.state.velocity.isNaN())
+    }
+
+    @Test
+    fun `negativeInf step rejected keeps position finite`() {
+        val h = SpringMotionHost()
+        h.dispatch(SpringMotionEvent.To(10f))
+        h.dispatch(SpringMotionEvent.Step(Float.NEGATIVE_INFINITY))
+        assertEquals(SpringMotionStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(SpringMotionMark.REJECTED, h.lastMark)
+        assertEquals(1, h.stats.rejectedCount)
+        assertTrue(h.state.position.isFinite())
+        assertFalse(h.state.position.isNaN())
+    }
+
+    @Test
     fun `non finite target enters failed`() {
         val h = SpringMotionHost()
         h.dispatch(SpringMotionEvent.To(Float.NaN))

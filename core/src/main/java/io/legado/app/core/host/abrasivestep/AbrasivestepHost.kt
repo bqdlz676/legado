@@ -67,11 +67,11 @@ class AbrasivestepHost {
 
     /**
      * 比较两料粗细：粒径大者更粗。
-     * 为什么先判 NaN：NaN 比较恒为 false，若不排除会把脏料误判为不粗；
-     * 任一为 NaN 或负值返回 false，交由 classify 兜底。
+     * 为什么先判非有限：NaN/±Inf 比较不可靠，若不排除会把脏料误判为不粗；
+     * 任一为非有限（NaN/±Inf）或负值返回 false，交由 classify 兜底。
      */
     fun isCoarser(gritA: Double, gritB: Double): Boolean {
-        if (gritA.isNaN() || gritB.isNaN() || gritA < 0.0 || gritB < 0.0) return false
+        if (!gritA.isFinite() || !gritB.isFinite() || gritA < 0.0 || gritB < 0.0) return false
         return gritA > gritB
     }
 

@@ -78,6 +78,18 @@ class ShelfmetopeHostTest {
     }
 
     @Test
+    fun `re-issuing width after hollow does not double count`() {
+        val h = ShelfmetopeHost()
+        h.dispatch(ShelfmetopeEvent.SetWidth(200f))
+        h.dispatch(ShelfmetopeEvent.SetDepth(2f))
+        assertEquals(1, h.stats.hollowCount)
+        // 同态再发板宽：空洞仍成立，板宽事件只回读，计数不再增加。
+        h.dispatch(ShelfmetopeEvent.SetWidth(180f))
+        assertTrue(h.state.hollow)
+        assertEquals(1, h.stats.hollowCount)
+    }
+
+    @Test
     fun `depth equal five does not mark hollow`() {
         val h = ShelfmetopeHost()
         h.dispatch(ShelfmetopeEvent.SetWidth(200f))

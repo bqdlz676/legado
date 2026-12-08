@@ -46,8 +46,6 @@ class RuyiloopHost {
     var stats: RuyiloopStats = RuyiloopStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: LoopEvent): LoopResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -83,7 +81,6 @@ class RuyiloopHost {
                 gap = 0,
                 needReduce = false,
             )
-            configured = true
             stage = LoopStage.Empty
             return state
         }
@@ -104,7 +101,6 @@ class RuyiloopHost {
                 gap = 0,
                 needReduce = false,
             )
-            configured = true
             stage = LoopStage.Empty
             return state
         }
@@ -132,7 +128,6 @@ class RuyiloopHost {
                 gap = gap,
                 needReduce = true,
             )
-            configured = true
             stage = LoopStage.Degraded
             return state
         }
@@ -152,7 +147,6 @@ class RuyiloopHost {
             gap = gap,
             needReduce = false,
         )
-        configured = true
         stage = LoopStage.Ready
         return state
     }
@@ -170,7 +164,6 @@ class RuyiloopHost {
             gap = 0,
             needReduce = false,
         )
-        configured = false
         stage = LoopStage.Empty
         reasonCode = 0
         lastMark = LoopMark.READY

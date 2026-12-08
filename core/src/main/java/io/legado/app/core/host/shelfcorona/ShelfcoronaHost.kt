@@ -1,5 +1,7 @@
 package io.legado.app.core.host.shelfcorona
 
+import kotlin.math.min
+
 /**
  * 檐冠线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，冠高 / 齿饰钳制、
  * 轮廓度折算与冠峰判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型）。
@@ -202,5 +204,5 @@ class ShelfcoronaHost(initial: CoronaSpec) {
     )
 
     private fun computeSilhouette(c: Float, d: Int): Float =
-        minOf(SILHOUETTE_MAX, c * CROWN_WEIGHT + d * DENTIL_WEIGHT)
+        min(SILHOUETTE_MAX, c * CROWN_WEIGHT + d * DENTIL_WEIGHT)
 }

@@ -99,6 +99,9 @@ class ReadingtabulariumHost {
     /** 降级置位：发生过 clamped / backlogged 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧积压标记：边沿触发计数，false→true 才累计 backloggedCount。 */
+    private var wasBacklogged: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadingtabulariumEvent): TabulariumState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -129,7 +132,7 @@ class ReadingtabulariumHost {
         rawTags = tagCount
 
         recomputeRate()
-        // 柜列事件不重算积压标记：空数据（检索牌尚未上报）不误报积压，标记由检索牌事件置位。
+        commitBackloggedTransition()
         when {
             clamped -> {
                 degraded = true
@@ -138,7 +141,6 @@ class ReadingtabulariumHost {
             }
             backlogged -> {
                 degraded = true
-                stats = stats.copy(backloggedCount = stats.backloggedCount + 1)
                 lastMark = ReadingtabulariumMark.BACKLOGGED
             }
             else -> lastMark = ReadingtabulariumMark.PLAIN
@@ -171,7 +173,7 @@ class ReadingtabulariumHost {
         tagsKnown = true
 
         recomputeRate()
-        backlogged = isBacklogged()
+        commitBackloggedTransition()
         when {
             clamped -> {
                 degraded = true
@@ -180,7 +182,6 @@ class ReadingtabulariumHost {
             }
             backlogged -> {
                 degraded = true
-                stats = stats.copy(backloggedCount = stats.backloggedCount + 1)
                 lastMark = ReadingtabulariumMark.BACKLOGGED
             }
             else -> lastMark = ReadingtabulariumMark.PLAIN
@@ -196,6 +197,7 @@ class ReadingtabulariumHost {
         columnsKnown = false
         tagsKnown = false
         backlogged = false
+        wasBacklogged = false
         lookupRate = 0f
         rawColumns = null
         rawTags = null
@@ -212,6 +214,15 @@ class ReadingtabulariumHost {
         val tagRatio = tagCount.toFloat() / TAG_BASE
         val raw = colRatio * COL_WEIGHT + tagRatio * TAG_WEIGHT
         lookupRate = min(RATE_MAX, raw.coerceIn(0f, RATE_MAX))
+        backlogged = tagsKnown && isBacklogged()
+    }
+
+    /** 积压为检索牌/柜列合取派生：边沿触发，仅 false→true 累计一次，避免同条记录双计。 */
+    private fun commitBackloggedTransition() {
+        if (backlogged && !wasBacklogged) {
+            stats = stats.copy(backloggedCount = stats.backloggedCount + 1)
+        }
+        wasBacklogged = backlogged
     }
 
     /** 判据④：检索牌 / 柜列严格小于 40 判积压；柜列钳制后恒 ≥2，不会除零。 */

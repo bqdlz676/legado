@@ -58,6 +58,15 @@ class SilkFormHostTest {
     }
 
     @Test
+    fun `密度无穷大返回非有限错误码`() {
+        val result = host.analyze(SilkFormSample(Double.POSITIVE_INFINITY, 100.0, 50.0, 50.0))
+        assertEquals(SilkFormCode.ERR_NAN, result.errorCode)
+        // -∞ 同为非有限，同样拒收
+        val neg = host.analyze(SilkFormSample(100.0, Double.NEGATIVE_INFINITY, 50.0, 50.0))
+        assertEquals(SilkFormCode.ERR_NAN, neg.errorCode)
+    }
+
+    @Test
     fun `张力为负返回负值错误码`() {
         val result = host.analyze(SilkFormSample(100.0, 100.0, -1.0, 50.0))
         assertEquals(SilkFormCode.ERR_NEGATIVE, result.errorCode)

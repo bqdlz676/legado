@@ -168,6 +168,10 @@ class ShelfstileHost {
         if (!heightKnown) {
             return reject()
         }
+        if (d.isNaN() || d.isInfinite()) {
+            fail("踏面深非有限值：$d")
+            return state
+        }
         treadKnown = true
 
         // 判据⑤：连续同深同高幂等，早退不改状态。

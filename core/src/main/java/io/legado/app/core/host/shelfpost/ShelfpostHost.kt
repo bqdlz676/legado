@@ -80,6 +80,9 @@ class ShelfpostHost {
     /** 降级置位：发生过 clamped / needsBrace 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧加撑状态：用于 false→true 边沿触发，避免同一条记录被两个 setter 重复计次。 */
+    private var wasNeedsBrace: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfpostEvent): PostState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -112,11 +115,7 @@ class ShelfpostHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfpostMark.CLAMPED
             }
-            computeStability() < BRACE_STABILITY -> {
-                degraded = true
-                stats = stats.copy(needsBraceCount = stats.needsBraceCount + 1)
-                lastMark = ShelfpostMark.NEEDS_BRACE
-            }
+            evaluateBrace() -> lastMark = ShelfpostMark.NEEDS_BRACE
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ShelfpostMark.IDEMPOTENT
@@ -153,11 +152,7 @@ class ShelfpostHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfpostMark.CLAMPED
             }
-            computeStability() < BRACE_STABILITY -> {
-                degraded = true
-                stats = stats.copy(needsBraceCount = stats.needsBraceCount + 1)
-                lastMark = ShelfpostMark.NEEDS_BRACE
-            }
+            evaluateBrace() -> lastMark = ShelfpostMark.NEEDS_BRACE
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ShelfpostMark.IDEMPOTENT
@@ -175,6 +170,7 @@ class ShelfpostHost {
         hasDiameter = false
         lastRawDiameter = null
         lastRawDepth = null
+        wasNeedsBrace = false
         degraded = false
         stage = ShelfpostStage.Empty
         reason = null
@@ -221,5 +217,16 @@ class ShelfpostHost {
     private fun computeStability(): Float {
         val raw = (diameter / DIAM_MAX) * 0.5f + (1f - depth / DEPTH_MAX) * 0.5f
         return raw.coerceIn(0f, 1f)
+    }
+
+    /** 合取从属标记：false→true 边沿才累计加撑计数，两个 setter 共用本段判定，同记录不双计。 */
+    private fun evaluateBrace(): Boolean {
+        val nextBrace = computeStability() < BRACE_STABILITY
+        if (nextBrace && !wasNeedsBrace) {
+            degraded = true
+            stats = stats.copy(needsBraceCount = stats.needsBraceCount + 1)
+        }
+        wasNeedsBrace = nextBrace
+        return nextBrace
     }
 }

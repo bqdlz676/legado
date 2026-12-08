@@ -98,7 +98,7 @@ class StripgaugeWeightHost {
 
     /** 条目合法性：面积与工时都必须为有限正数。 */
     private fun isValid(e: GaugeEntry): Boolean {
-        if (e.areaCm2.isNaN() || e.workMinutes.isNaN()) return false
+        if (!e.areaCm2.isFinite() || !e.workMinutes.isFinite()) return false
         if (e.areaCm2 <= 0.0 || e.workMinutes <= 0.0) return false
         if (e.id.isBlank()) return false
         return true

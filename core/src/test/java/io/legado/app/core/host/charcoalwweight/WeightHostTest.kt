@@ -176,4 +176,11 @@ class WeightHostTest {
         val batches = samples() + KilnBatch("H", -1.0, -2.0)
         assertEquals(1, host.invalidCount(batches))
     }
+
+    @Test
+    fun `直算出炭率遇 Inf 返回零`() {
+        assertEquals(0.0, host.rateOf(KilnBatch("X", Double.POSITIVE_INFINITY, 100.0)), 1e-9)
+        assertEquals(0.0, host.rateOf(KilnBatch("Y", 20.0, Double.NEGATIVE_INFINITY)), 1e-9)
+        assertEquals(0.0, host.rateOf(KilnBatch("Z", Double.NaN, 100.0)), 1e-9)
+    }
 }

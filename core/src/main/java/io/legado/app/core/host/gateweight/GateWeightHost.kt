@@ -15,7 +15,7 @@ object GateWeightHost {
     /** 错误码 1：待排列表为空，无从打分。 */
     const val ERR_EMPTY = 1
 
-    /** 错误码 2：含非法段（空 id、NaN、负高度或负厚度）。 */
+    /** 错误码 2：含非法段（空 id、非有限高度/厚度、负高度或负厚度）。 */
     const val ERR_INVALID_SEGMENT = 2
 
     /** 错误码 3：TopK 小于 1，上榜数非法。 */
@@ -37,9 +37,9 @@ object GateWeightHost {
     /** 兜底方案：方案名解析失败时回落的默认方案。 */
     fun defaultScheme(): WeightScheme = SCHEMES.first()
 
-    /** 归一化截断到 [0,1]：超基准记满分，负值记零分。 */
+    /** 归一化截断到 [0,1]：NaN 或 ±Inf 记零分，负值记零分，超基准记满分。 */
     private fun clamp01(v: Double): Double {
-        if (v.isNaN()) return 0.0
+        if (!v.isFinite()) return 0.0
         if (v < 0.0) return 0.0
         if (v > 1.0) return 1.0
         return v
@@ -57,7 +57,7 @@ object GateWeightHost {
      */
     fun isValidSegment(segment: GateSegment): Boolean {
         if (segment.id.isBlank()) return false
-        if (segment.height.isNaN() || segment.thickness.isNaN()) return false
+        if (!segment.height.isFinite() || !segment.thickness.isFinite()) return false
         if (segment.height < 0.0 || segment.thickness < 0.0) return false
         return true
     }

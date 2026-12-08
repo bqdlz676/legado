@@ -6,6 +6,7 @@ import io.legado.app.core.host.shelfprothyrum2.Shelfprothyrum2Event
 import io.legado.app.core.host.shelfprothyrum2.Shelfprothyrum2Mark
 import io.legado.app.core.host.shelfprothyrum2.Shelfprothyrum2Stage
 import io.legado.app.core.host.shelfprothyrum2.ShelfProthyrum2Stats
+import kotlin.math.min
 
 /**
  * 门廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱数 / 雨棚宽钳制与
@@ -169,7 +170,7 @@ class ShelfProthyrum2Host {
     private fun portalOf(): Float {
         val postPart = (posts ?: 0).toFloat() / 10f * WEIGHT_POST
         val canopyPart = canopyMm.toFloat() / 1600f * WEIGHT_CANOPY
-        val raw = minOf(1f, postPart + canopyPart)
+        val raw = min(1f, postPart + canopyPart)
         return raw.coerceIn(0f, 1f)
     }
 

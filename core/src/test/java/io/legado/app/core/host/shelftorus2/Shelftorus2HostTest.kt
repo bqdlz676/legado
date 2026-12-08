@@ -104,6 +104,17 @@ class Shelftorus2HostTest {
     }
 
     @Test
+    fun `re-issuing bulge after beaded does not double count`() {
+        val h = host(beads = 3)
+        h.dispatch(Torus2Event.SetBulge(1f))
+        assertEquals(1, h.stats.beadedCount)
+        // 同态再发系数：成珠仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(Torus2Event.SetBulge(0.9f))
+        assertEquals(Torus2Stage.Beaded, h.stage)
+        assertEquals(1, h.stats.beadedCount)
+    }
+
+    @Test
     fun `judge4 even beads do not read beaded`() {
         val h = host(beads = 4)
         h.dispatch(Torus2Event.SetBulge(1f))

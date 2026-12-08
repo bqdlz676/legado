@@ -84,6 +84,9 @@ class ShelfledgebeamHost {
     /** 降级置位：发生过 clamped / needsProp 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧加撑状态：用于 false→true 边沿触发，避免同一条记录被两个 setter 重复计次。 */
+    private var wasNeedsProp: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfledgebeamEvent): LedgeBeamState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -117,11 +120,7 @@ class ShelfledgebeamHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfledgebeamMark.CLAMPED
             }
-            computeDeflection() > PROP_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(needsPropCount = stats.needsPropCount + 1)
-                lastMark = ShelfledgebeamMark.NEEDS_PROP
-            }
+            evaluateProp() -> lastMark = ShelfledgebeamMark.NEEDS_PROP
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ShelfledgebeamMark.IDEMPOTENT
@@ -159,11 +158,7 @@ class ShelfledgebeamHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfledgebeamMark.CLAMPED
             }
-            computeDeflection() > PROP_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(needsPropCount = stats.needsPropCount + 1)
-                lastMark = ShelfledgebeamMark.NEEDS_PROP
-            }
+            evaluateProp() -> lastMark = ShelfledgebeamMark.NEEDS_PROP
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ShelfledgebeamMark.IDEMPOTENT
@@ -181,6 +176,7 @@ class ShelfledgebeamHost {
         depthSet = false
         lastRawDepth = null
         lastRawSpan = null
+        wasNeedsProp = false
         degraded = false
         stage = ShelfledgebeamStage.Empty
         reason = null
@@ -226,5 +222,16 @@ class ShelfledgebeamHost {
         val spanTerm = span / SPAN_MAX * 0.6f
         val depthTerm = (1f - depth / DEPTH_MAX) * 0.4f
         return min(DEFLECTION_MAX, (spanTerm + depthTerm).coerceIn(0f, DEFLECTION_MAX))
+    }
+
+    /** 合取从属标记：false→true 边沿才累计加撑计数，两个 setter 共用本段判定，同记录不双计。 */
+    private fun evaluateProp(): Boolean {
+        val nextNeed = computeDeflection() > PROP_THRESHOLD
+        if (nextNeed && !wasNeedsProp) {
+            degraded = true
+            stats = stats.copy(needsPropCount = stats.needsPropCount + 1)
+        }
+        wasNeedsProp = nextNeed
+        return nextNeed
     }
 }

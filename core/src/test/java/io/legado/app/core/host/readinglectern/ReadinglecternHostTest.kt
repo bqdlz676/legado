@@ -170,4 +170,12 @@ class ReadinglecternHostTest {
         val emptySnap = ReadinglecternStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `nan slope enters failed`() {
+        val h = ReadinglecternHost()
+        h.dispatch(ReadinglecternEvent.SetSlope(Float.NaN))
+        assertEquals(ReadinglecternStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+    }
 }

@@ -178,4 +178,31 @@ class GlazeWeightHostTest {
         val stats = (state as GlazeWeightState.Ready).stats
         assertTrue(stats.leaderUnique)
     }
+
+    @Test
+    fun `成色三档计数极差领先差与平均件数回查`() {
+        val state = host.evaluate(sampleEntries(), 3)
+        val stats = (state as GlazeWeightState.Ready).stats
+        assertEquals(1, stats.primeCount)
+        assertEquals(2, stats.passCount)
+        assertEquals(0, stats.reworkCount)
+        assertEquals(9.25, stats.scoreSpread, 1e-9)
+        assertEquals(4.5, stats.leaderGap, 1e-9)
+        assertEquals(35.0 / 3.0, stats.averageCount, 1e-9)
+        assertEquals(220.0 / 3.0, stats.averageGrade, 1e-6)
+    }
+
+    @Test
+    fun `两段贡献占比互补均衡成色标签回查`() {
+        val state = host.evaluate(sampleEntries(), 3)
+        val stats = (state as GlazeWeightState.Ready).stats
+        assertEquals(12.25, stats.yieldGrandContrib, 1e-9)
+        assertEquals(13.0, stats.gradeGrandContrib, 1e-9)
+        assertEquals(48.5149, stats.yieldGrandShare, 1e-3)
+        assertEquals(51.4851, stats.gradeGrandShare, 1e-3)
+        assertTrue(stats.balancedContrib)
+        assertTrue(!stats.concentrated)
+        assertEquals("优质", stats.rows.first { it.batchId == "A" }.tierLabel)
+        assertEquals("合格", stats.rows.first { it.batchId == "B" }.tierLabel)
+    }
 }

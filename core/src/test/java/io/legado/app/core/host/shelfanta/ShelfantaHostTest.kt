@@ -101,6 +101,18 @@ class ShelfantaHostTest {
     }
 
     @Test
+    fun `re-issuing width after collision does not double count collision`() {
+        val h = ShelfantaHost()
+        h.dispatch(ShelfantaEvent.SetWidth(260f))
+        h.dispatch(ShelfantaEvent.SetTaper(0.5f))
+        assertEquals(1, h.stats.collidedCount)
+        // 二次下发同态端宽：碰撞由收分率已成立，端宽事件只回读快照，计数不再增加。
+        h.dispatch(ShelfantaEvent.SetWidth(250f))
+        assertTrue(h.state.collided)
+        assertEquals(1, h.stats.collidedCount)
+    }
+
+    @Test
     fun `taper exactly forty five hundredths does not collide`() {
         val h = ShelfantaHost()
         h.dispatch(ShelfantaEvent.SetWidth(260f))

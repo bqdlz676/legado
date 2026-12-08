@@ -140,18 +140,12 @@ class ShelfantaHost {
         recomputeClosure()
         // 碰撞由收分率闸门判定：端宽事件只回读快照标记，不重复累计碰撞计数，避免同态双计。
         collided = taperKnown && taper > COLLIDE_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfantaMark.CLAMPED
-            }
-            collided -> {
-                degraded = true
-                stats = stats.copy(collidedCount = stats.collidedCount + 1)
-                lastMark = ShelfantaMark.COLLIDED
-            }
-            else -> lastMark = ShelfantaMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfantaMark.CLAMPED
+        } else {
+            lastMark = ShelfantaMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

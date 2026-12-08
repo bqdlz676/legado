@@ -96,6 +96,9 @@ class ShelfswingHost {
     /** 降级置位：发生过 clamped / latch 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧锁止状态：用于 false→true 边沿触发，避免同一条记录被两个 setter 重复计次。 */
+    private var wasLatch: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfswingEvent): SwingState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -136,11 +139,7 @@ class ShelfswingHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfswingMark.CLAMPED
             }
-            latch -> {
-                degraded = true
-                stats = stats.copy(latchCount = stats.latchCount + 1)
-                lastMark = ShelfswingMark.LATCH
-            }
+            evaluateLatch() -> lastMark = ShelfswingMark.LATCH
             else -> lastMark = ShelfswingMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -181,11 +180,7 @@ class ShelfswingHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfswingMark.CLAMPED
             }
-            latch -> {
-                degraded = true
-                stats = stats.copy(latchCount = stats.latchCount + 1)
-                lastMark = ShelfswingMark.LATCH
-            }
+            evaluateLatch() -> lastMark = ShelfswingMark.LATCH
             else -> lastMark = ShelfswingMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -201,6 +196,7 @@ class ShelfswingHost {
         resistance = 0f
         rawDeg = null
         rawKg = null
+        wasLatch = false
         degraded = false
         stage = ShelfswingStage.Empty
         reason = null
@@ -212,6 +208,17 @@ class ShelfswingHost {
     private fun recomputeResistance() {
         val raw = bookKg / WEIGHT_BASE * (flipDeg / FLIP_BASE)
         resistance = min(RESISTANCE_MAX, raw.coerceIn(0f, RESISTANCE_MAX))
+    }
+
+    /** 合取从属标记：false→true 边沿才累计锁止计数，两个 setter 共用本段判定，同记录不双计。 */
+    private fun evaluateLatch(): Boolean {
+        val nextLatch = resistance > LATCH_RESISTANCE
+        if (nextLatch && !wasLatch) {
+            degraded = true
+            stats = stats.copy(latchCount = stats.latchCount + 1)
+        }
+        wasLatch = nextLatch
+        return nextLatch
     }
 
     private fun refreshStage() {

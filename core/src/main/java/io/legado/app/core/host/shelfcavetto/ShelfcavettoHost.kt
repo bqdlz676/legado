@@ -138,19 +138,14 @@ class ShelfcavettoHost {
         rawRadius = v
 
         recomputeShading()
+        // 啃边归属出挑维度：半径事件只回读快照标记，不重复累计 nickedCount，避免同态双计。
         nicked = projection > radius
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfcavettoMark.CLAMPED
-            }
-            nicked -> {
-                degraded = true
-                stats = stats.copy(nickedCount = stats.nickedCount + 1)
-                lastMark = ShelfcavettoMark.NICKED
-            }
-            else -> lastMark = ShelfcavettoMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfcavettoMark.CLAMPED
+        } else {
+            lastMark = ShelfcavettoMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

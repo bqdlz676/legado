@@ -138,19 +138,14 @@ class ShelfweightHost {
         rawMass = m
 
         recomputeSteadiness()
+        // 过载由堆高闸门判定：石重事件只回读快照标记，不重复累计过载计数，避免同态双计。
         overloaded = height > OVERLOAD_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfweightMark.CLAMPED
-            }
-            overloaded -> {
-                degraded = true
-                stats = stats.copy(overloadedCount = stats.overloadedCount + 1)
-                lastMark = ShelfweightMark.OVERLOADED
-            }
-            else -> lastMark = ShelfweightMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfweightMark.CLAMPED
+        } else {
+            lastMark = ShelfweightMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

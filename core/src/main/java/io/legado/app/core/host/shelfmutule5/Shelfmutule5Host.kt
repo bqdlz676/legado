@@ -6,6 +6,7 @@ import io.legado.app.core.host.shelfmutule5.Shelfmutule5Event
 import io.legado.app.core.host.shelfmutule5.Shelfmutule5Mark
 import io.legado.app.core.host.shelfmutule5.Shelfmutule5Stage
 import io.legado.app.core.host.shelfmutule5.Shelfmutule5Stats
+import kotlin.math.min
 
 /**
  * 檐底托块状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，托深 / 钉数钳制与
@@ -136,18 +137,14 @@ class Shelfmutule5Host {
         blockKnown = true
 
         recomputeRelief()
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = Shelfmutule5Mark.CLAMPED
-            }
-            crowded -> {
-                degraded = true
-                stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
-                lastMark = Shelfmutule5Mark.CROWDED
-            }
-            else -> lastMark = Shelfmutule5Mark.PLAIN
+        // 拥挤归属钉数维度：托深事件只回读快照标记，不重复累计 crowdedCount，避免同态双计。
+        crowded = guttaeKnown && guttae > CROWDED_ABOVE
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = Shelfmutule5Mark.CLAMPED
+        } else {
+            lastMark = Shelfmutule5Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -200,7 +197,7 @@ class Shelfmutule5Host {
         val blockPart = block.toFloat() / BLOCK_BASE * BLOCK_WEIGHT
         val guttaePart = guttae.toFloat() / GUTTAE_BASE * GUTTAE_WEIGHT
         val rawRelief = blockPart + guttaePart
-        relief = minOf(RELIEF_MAX, rawRelief.coerceIn(RELIEF_MIN, RELIEF_MAX))
+        relief = min(RELIEF_MAX, rawRelief.coerceIn(RELIEF_MIN, RELIEF_MAX))
     }
 
     private fun onReset(): Mutule5State {

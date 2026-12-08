@@ -97,6 +97,9 @@ class ShelfbackboardHost {
     /** 当前是否需中撑。 */
     private var needsMidBrace: Boolean = false
 
+    /** 上一帧中撑状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasNeedsMidBrace: Boolean = false
+
     /** 降级置位：发生过 clamped / midBrace 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -135,10 +138,6 @@ class ShelfbackboardHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (needsMidBrace) {
-            degraded = true
-            stats = stats.copy(midBraceCount = stats.midBraceCount + 1)
-        }
         lastMark = when {
             clamped -> ShelfbackboardMark.CLAMPED
             needsMidBrace -> ShelfbackboardMark.MID_BRACE
@@ -173,10 +172,6 @@ class ShelfbackboardHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (needsMidBrace) {
-            degraded = true
-            stats = stats.copy(midBraceCount = stats.midBraceCount + 1)
-        }
         lastMark = when {
             clamped -> ShelfbackboardMark.CLAMPED
             needsMidBrace -> ShelfbackboardMark.MID_BRACE
@@ -192,7 +187,14 @@ class ShelfbackboardHost {
         val thickPart = thicknessMm / THICK_FULL * THICK_WEIGHT
         val widthPart = (1f - cabinetWidthMm / WIDTH_FULL) * WIDTH_WEIGHT
         rigidity = min(RIGIDITY_MAX, (thickPart + widthPart).coerceIn(RIGIDITY_MIN, RIGIDITY_MAX))
-        needsMidBrace = rigidity < MID_BRACE_THRESHOLD
+        val nextMidBrace = rigidity < MID_BRACE_THRESHOLD
+        // 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。
+        if (nextMidBrace && !wasNeedsMidBrace) {
+            degraded = true
+            stats = stats.copy(midBraceCount = stats.midBraceCount + 1)
+        }
+        wasNeedsMidBrace = nextMidBrace
+        needsMidBrace = nextMidBrace
     }
 
     private fun onReset(): BackboardState {
@@ -201,6 +203,7 @@ class ShelfbackboardHost {
         cabinetWidthMm = 0f
         rigidity = 0f
         needsMidBrace = false
+        wasNeedsMidBrace = false
         degraded = false
         stage = ShelfbackboardStage.Empty
         reason = null

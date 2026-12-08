@@ -156,6 +156,10 @@ class ReadinglecternHost {
         if (!slopeKnown) {
             return reject()
         }
+        if (f.isNaN() || f.isInfinite()) {
+            fail("夹力非有限值：$f")
+            return state
+        }
 
         // 判据⑤：连续同夹力同倾角幂等，早退不改状态。
         val idempotent = rawSlope != null && rawClip != null && rawClip == f

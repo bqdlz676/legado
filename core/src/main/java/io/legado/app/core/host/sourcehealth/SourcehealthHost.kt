@@ -1,5 +1,8 @@
 package io.legado.app.core.host.sourcehealth
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 书源健康度打分宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
  *
@@ -101,10 +104,10 @@ class SourcehealthHost {
 
     private fun penalty(record: HealthRecord, nowMs: Long): Int {
         if (record.failure == 0) return 0
-        val ageMs = maxOf(0L, nowMs - record.lastFailAt)
+        val ageMs = max(0L, nowMs - record.lastFailAt)
         val ageHours = ageMs / 3_600_000L
         val raw = (ageHours * 3L).toInt()
-        return maxOf(0, 30 - raw)
+        return max(0, 30 - raw)
     }
 
     private fun gradeOf(score: Int): HealthGrade = when {
@@ -124,7 +127,7 @@ class SourcehealthHost {
     private fun compareCodePoints(x: String, y: String): Int {
         val xp = codePoints(x)
         val yp = codePoints(y)
-        val common = minOf(xp.size, yp.size)
+        val common = min(xp.size, yp.size)
         for (i in 0 until common) {
             if (xp[i] != yp[i]) return xp[i] - yp[i]
         }

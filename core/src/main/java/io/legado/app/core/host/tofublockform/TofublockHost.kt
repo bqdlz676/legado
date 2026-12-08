@@ -44,7 +44,7 @@ class TofublockHost {
 
     /** 干豆重校验：先 NaN 后负值；0 公斤视为空批，交统计层剔除，这里不拦。 */
     private fun checkDry(dryBeanKg: Double): Int = when {
-        dryBeanKg.isNaN() -> TofublockCode.DRY_NAN
+        !dryBeanKg.isFinite() -> TofublockCode.DRY_NAN
         dryBeanKg < 0.0 -> TofublockCode.DRY_NEG
         else -> TofublockCode.OK
     }
@@ -110,7 +110,9 @@ class TofublockHost {
      * 干豆为零时记 0，防止除零；供台账核对称重与录入倍数是否对得上。
      */
     fun wetDryRatio(input: TofublockInput): Double {
-        if (input.dryBeanKg <= 0.0 || input.soakRatio.isNaN() || input.soakRatio <= 0.0) return 0.0
+        if (!input.dryBeanKg.isFinite() || input.dryBeanKg <= 0.0 ||
+            !input.soakRatio.isFinite() || input.soakRatio <= 0.0
+        ) return 0.0
         return (input.dryBeanKg * input.soakRatio) / input.dryBeanKg
     }
 

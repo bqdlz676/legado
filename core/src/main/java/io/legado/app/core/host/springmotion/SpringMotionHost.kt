@@ -121,6 +121,15 @@ class SpringMotionHost {
     }
 
     private fun onStep(dtMs: Float): SpringState {
+        // 非有限帧间隔先于积分拒回：NaN / ±∞ 进入半隐式欧拉会把位移与速度染成非有限，
+        // 即使下游积分溢出分支截住，Failed 快照仍会回写脏值；对齐 onTo 非有限目标的 Failed 写法。
+        if (!dtMs.isFinite()) {
+            stage = SpringMotionStage.Failed
+            reason = "帧间隔非有限：$dtMs"
+            lastMark = SpringMotionMark.REJECTED
+            stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
+            return snapshot()
+        }
         if (dtMs <= 0f) {
             lastMark = SpringMotionMark.REJECTED
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
