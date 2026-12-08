@@ -1,0 +1,12 @@
+{
+  "round": 2,
+  "locked_group": "B",
+  "baseline": "0bd1c044a6",
+  "groups": {
+    "a": 33,
+    "b": 32,
+    "c": 0,
+    "d": 0
+  },
+  "note": "round1 run 48099115965 locked B (rc=124 timeout); halves a=B[0:33] b=B[33:65]"
+}

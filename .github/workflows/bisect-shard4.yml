@@ -1,0 +1,179 @@
+name: Bisect core shard 4 hang (experiment)
+
+# 一次性诊断工作流：定位 core 第 4/8 分片"整片同跑静默挂死、单类单跑通过"的触发组/嫌疑类。
+# 仅在本文件或 .github/bisect4/** 变更时随 push 触发，不参与 verify 判定，不改业务/测试源码。
+# 口径对齐 verify.yml 的 core 分片：JDK21、--no-daemon、--build-cache、max-workers=2、
+# kotlin daemon -Xmx2g、:core:testDebugUnitTest + --tests 包含式过滤，保证复现现场。
+#
+# 两种模式（由 .github/bisect4/ 下的标记文件决定）：
+#   分组模式（默认）：A/B/C/D 四组串行；每组内再按 20 类一切片逐片调 Gradle，
+#     每片前后打 `date +%T` 心跳并记 head/tail 类名，挂死可直接定位到 20 类切片。
+#   前缀模式（存在 mode-prefix.txt 时）：258 类按顺序一把串行，每 50 类一片打心跳，
+#     用于"四组单独跑都正常、属累积效应"的补充取证。
+#
+# 不使用 continue-on-error；仅日志/产物上传步骤用 if: always() 留证。组内单片失败/超时
+# 不中断后续切片，便于一次 run 看全；收尾断言任一组/片非 0 即 job 失败（不掩盖）。
+
+on:
+  push:
+    branches: [ 'wip/**' ]
+    paths:
+      - '.github/bisect4/**'
+      - '.github/workflows/bisect-shard4.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bisect-shard4-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bisect-shard4:
+    name: Bisect shard4 groups A-D
+    runs-on: ubuntu-latest
+    # 冷编译 + 13 片 × 单片 4 分钟硬超时的余量；挂死时最多占 runner 此上限。
+    timeout-minutes: 50
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Detect preinstalled JDK 21 (fallback)
+        id: jdk
+        run: |
+          set -euo pipefail
+          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
+            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"; echo "$H/bin" >> "$GITHUB_PATH"
+              echo "found=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          done
+          echo "found=false" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 21 (fallback, single job)
+        if: steps.jdk.outputs.found != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Verify JDK 21 available
+        run: java -version 2>&1 | head -3
+
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Gradle wrapper and modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          restore-keys: |
+            gradle-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+
+      - name: Warm compile core unit-test sources
+        timeout-minutes: 12
+        run: |
+          set -uo pipefail
+          ./gradlew :core:compileDebugUnitTestKotlin --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-warm-compile.log
+
+      - name: Run bisect slices with heartbeat (group or prefix mode)
+        timeout-minutes: 40
+        run: |
+          set -uo pipefail
+          : > slices.tsv
+          MODE=group
+          if [ -f .github/bisect4/mode-prefix.txt ]; then MODE=prefix; fi
+          echo "=== bisect mode=$MODE at $(date -u +%T) ==="
+
+          run_slice() {
+            local tag="$1"; shift
+            local head="$1"; shift
+            local tail="$1"; shift
+            local -a args=("$@")
+            local start end rc
+            echo "--- $tag START n=${#args[@]} head=$head tail=$tail heartbeat=$(date -u +%T)"
+            start=$(date +%s)
+            set +e
+            timeout --signal=KILL 240 ./gradlew :core:testDebugUnitTest --no-daemon --build-cache --stacktrace \
+              -Dorg.gradle.workers.max=2 -Dkotlin.daemon.jvmargs=-Xmx2g "${args[@]}" > "slice-${tag}.log" 2>&1
+            rc=$?
+            end=$(date +%s)
+            set -e
+            echo "--- $tag DONE rc=$rc elapsed=$((end-start))s heartbeat=$(date -u +%T) head=$head tail=$tail"
+            printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$tag" "$rc" "${#args[@]}" "$((end-start))" "$head" "$tail" >> slices.tsv
+          }
+
+          if [ "$MODE" = "prefix" ]; then
+            # 前缀模式：258 类按顺序合并，每 50 类一片。
+            : > prefix-all.txt
+            for g in a b c d; do cat ".github/bisect4/classes-${g}.txt" >> prefix-all.txt; done
+            mapfile -t ALL < prefix-all.txt
+            CHUNK=50
+            total=${#ALL[@]}
+            i=0; idx=0
+            while [ "$i" -lt "$total" ]; do
+              slice=("${ALL[@]:$i:$CHUNK}")
+              idx=$((idx+1))
+              args=(); for c in "${slice[@]}"; do [ -n "$c" ] && args+=(--tests "$c"); done
+              run_slice "p${idx}" "${slice[0]}" "${slice[-1]}" "${args[@]}"
+              i=$((i+CHUNK))
+            done
+          else
+            # 分组模式：A/B/C/D 串行，每组内 20 类一切片。
+            CHUNK=20
+            for g in a b c d; do
+              f=".github/bisect4/classes-${g}.txt"
+              [ -f "$f" ] || continue
+              mapfile -t CLS < "$f"
+              total=${#CLS[@]}
+              echo "=== GROUP_$g classes=$total heartbeat=$(date -u +%T) ==="
+              i=0; idx=0
+              while [ "$i" -lt "$total" ]; do
+                slice=("${CLS[@]:$i:$CHUNK}")
+                idx=$((idx+1))
+                args=(); for c in "${slice[@]}"; do [ -n "$c" ] && args+=(--tests "$c"); done
+                run_slice "${g}${idx}" "${slice[0]}" "${slice[-1]}" "${args[@]}"
+                i=$((i+CHUNK))
+              done
+            done
+          fi
+
+          echo '==== SLICES SUMMARY (tag / rc / n / elapsed_s / head / tail) ===='
+          column -t slices.tsv || cat slices.tsv
+          echo '==== JUnit XML 产出计数 ===='
+          find core/build/test-results -name '*.xml' 2>/dev/null | wc -l
+          echo '==== 崩溃 / OOM 痕迹（无 dump 即非堆溢出退出）===='
+          find . /tmp /home/runner -maxdepth 4 \( -name 'hs_err_pid*.log' -o -name '*.hprof' \) 2>/dev/null | head -10 || true
+          echo '==== 各片日志尾部 ===='
+          for L in slice-*.log; do [ -f "$L" ] && { echo "--- $L tail ---"; tail -n 12 "$L"; }; done
+
+          # 收尾断言：任一片 rc != 0 即 job 失败（不掩盖）。
+          if awk -F'\t' '$2 != "0" {bad=1} END {exit !bad}' slices.tsv; then
+            echo "::error::存在失败/超时切片，见 slices.tsv 与 slice-*.log"
+            exit 1
+          fi
+
+      - name: Upload bisect logs and summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bisect-shard4-logs
+          path: |
+            slices.tsv
+            slice-*.log
+            gradle-warm-compile.log
+          if-no-files-found: warn
