@@ -157,4 +157,23 @@ class SearchInputHostTest {
         h.dispatch(InputEvent.RestoreHistory(listOf("a", "b")))
         assertEquals(InputStage.Ready, h.stage)
     }
+
+    // 主路径：一次成功提交计入 successCount，历史词落队首。
+    @Test
+    fun `successful submit increments success count`() {
+        val h = host()
+        h.dispatch(InputEvent.Type("落花", composing = false))
+        h.dispatch(InputEvent.Submit)
+        assertEquals(1, h.stats.successCount)
+        assertEquals("落花", h.history.first())
+    }
+
+    // 边界：回填历史单条目超长，截断到 200 字符。
+    @Test
+    fun `restored long history entry clamps to two hundred`() {
+        val h = host()
+        h.dispatch(InputEvent.RestoreHistory(listOf("字".repeat(205))))
+        assertEquals(200, h.history.first().length)
+        assertEquals(InputMark.CLAMPED, h.lastMark)
+    }
 }

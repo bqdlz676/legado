@@ -174,4 +174,23 @@ class SearchrecallHostTest {
         assertEquals(2, RecallField.Author.weight)
         assertEquals(1, RecallField.Body.weight)
     }
+
+    // 主路径：rank 纯函数直调，标题档命中得分 3 居首。
+    @Test
+    fun `rank pure function orders title first`() {
+        val ranking = SearchrecallHost().rank(
+            listOf(hit("b", RecallField.Body), hit("a", RecallField.Title)),
+        )
+        assertEquals(listOf("a", "b"), ranking.ids)
+        assertEquals(3, ranking.scores["a"])
+    }
+
+    // 边界：空命中归并回空榜单，得分与来源映射均为空。
+    @Test
+    fun `rank empty hits returns empty ranking`() {
+        val ranking = SearchrecallHost().rank(emptyList())
+        assertTrue(ranking.ids.isEmpty())
+        assertTrue(ranking.scores.isEmpty())
+        assertTrue(ranking.sources.isEmpty())
+    }
 }
